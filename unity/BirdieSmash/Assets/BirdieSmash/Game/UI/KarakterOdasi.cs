@@ -313,9 +313,9 @@ namespace BirdieSmash.Game
             // 2026-11-07 (yasin: "tek Raket bölümü"; ölçüler profesyonel düzeyde): raketle ilgili her şey burada. Tüm raket görünümünde
             // önce işlev (kimlik, sap, gerginlik), sonra görünüş, en altta teknik sayfa. Parça seçilince o parçanın işlevi ve görünüşü:
             // Kordaj → gerginlik + renk, Grip → sap ölçüsü + renk. Model alımı yuva kademeleriyle birlikte Atölye'de kalır.
-            if (ps == null) { RaketKimlikKart(c, true); TelKur(c); }
-            else if (ps == "kordaj") TelKur(c);
-            else if (ps == "grip") RaketKimlikKart(c, true);   // 2026-11-19: Tutuş buraya açar; raketin kimliği (özellikleri) sap seçiciyle birlikte, teknik sayfa sonda
+            // 2026-11-28 (yasin finalize turu, seçim 1A "işaretli şekilde devam et"; 7 Kas "tek Raket bölümü" kararının yerine):
+            // raket iki yerde öğretiliyordu. Dolap yalnız görünüş; sap, gerginlik, model ve teknik sayfa Atölye'de. Tek satır yönlendirir.
+            var tk = Dugme(L.T("Teknik ayrıntı Atölye'de") + "  ›", () => { Tik(); SekmeAc(Sekme.Atolye); }, "kucuk-dugme"); tk.style.alignSelf = Align.FlexStart; tk.style.marginTop = 8; c.Add(tk);
             c.Add(Grup(L.T("Görünüş"))); GorunumRozet(c);
             if (ps == null || ps == "kafa") KafaSekliSira(c);
             if (ps == null || ps == "cerceve")
