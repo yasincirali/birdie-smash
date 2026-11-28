@@ -316,6 +316,30 @@ namespace BirdieSmash.Game
             }).StartingIn(150).Every(100).Until(() => bitti);
         }
 
+        // 2026-11-28 inceleme (fikir 22:06 #2): Oyna'daki "Sv n ödülü" çubuğu maç dönüşünde son hâliyle kuruluyordu; basamak
+        // çubuğu dolarken seviye çubuğu "ilerledim" demiyordu (Brawl Stars kupa yolu, Tennis Clash seviye çubuğu dönüşte dolar).
+        // BasamakDolar kalıbı: oturum içi bellek (yeni tuytop anahtarı yok); aynı seviyede (Efsane'de aynı kademede, anahtar
+        // 1000 + n) oran arttıysa dolu kısım eski genişlikten yeniye .35 sn ölçeklenir (scale, yerleşim yok), bitince tek "tick".
+        // Seviye/kademe değişince, soğuk açılışta ve hareketi azaltta oynamaz; maç sonu perdesi kalkmadan başlamaz (en çok 6 sn).
+        // Takılma: ayırma yok, tek öğede stil geçişi.
+        static int sonXpAnahtar = -1; static float sonXpOran = -1f;
+        void XpDolar(VisualElement cubuk, int anahtar, float oran)
+        {
+            bool oynat = !Ayar.reduce && sonXpAnahtar == anahtar && sonXpOran >= 0f && oran > sonXpOran + .001f && cubuk.childCount > 0;
+            float eski = sonXpOran; sonXpAnahtar = anahtar; sonXpOran = oran;
+            if (!oynat) return;
+            var d = cubuk[0]; d.AddToClassList("cubuk-dolu--dolar"); d.style.scale = new Scale(new Vector3(Mathf.Clamp01(eski / oran), 1f, 1f));
+            float t0 = Time.realtimeSinceStartup; bool bitti = false;
+            d.schedule.Execute(() =>
+            {
+                if (bitti) return;
+                if (d.panel == null) { bitti = true; return; }   // yüzey yeniden kuruldu: yeni öğe son hâlde
+                var hud = root.HudKatman; if (hud != null && hud.PerdeVar && Time.realtimeSinceStartup - t0 < 6f) return;
+                bitti = true; Kalite.Hareket(); d.style.scale = new Scale(Vector3.one);
+                d.schedule.Execute(() => { if (d.panel != null) Yerel.Hap("tick"); }).StartingIn(350);
+            }).StartingIn(150).Every(100).Until(() => bitti);
+        }
+
         // ---- Hızlı maç alt sayfası ----
         // ---- Seviye yolu (2026-11-10) ----
         // Seviye atlamak bugüne kadar yalnız kilit kaldırıyordu ve sıradaki ödül hiçbir yerde görünmüyordu (Profil'de tek cümle).
@@ -341,7 +365,7 @@ namespace BirdieSmash.Game
             var d = new VisualElement(); d.AddToClassList("sv-hedef");
             var sol = new VisualElement(); sol.AddToClassList("sv-hedef-sol"); sol.pickingMode = PickingMode.Ignore; d.Add(sol);
             sol.Add(Yazi(L.T("Sv {0} ödülü · {1} XP kaldı", sv, gerek - kalan), 14, "kalin"));
-            var c2 = Cubuk(kalan / (float)gerek, LIMON, 5); c2.AddToClassList("sv-hedef-cubuk"); sol.Add(c2); // 2026-11-20 yasin karar kartı "A · Limon": seviye/XP = limon, turuncu yalnız eylem/seçim (§8)
+            var c2 = Cubuk(kalan / (float)gerek, LIMON, 5); c2.AddToClassList("sv-hedef-cubuk"); sol.Add(c2); XpDolar(c2, sv, kalan / (float)gerek); // 2026-11-20 yasin karar kartı "A · Limon": seviye/XP = limon, turuncu yalnız eylem/seçim (§8)
             var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; d.Add(sag);
             string bas = L.T("Sv {0} ödülü · {1} XP kaldı", sv, gerek - kalan);
             if (SvSagGelisim(d, sag, bas)) return d;
@@ -370,7 +394,7 @@ namespace BirdieSmash.Game
             var d = new VisualElement(); d.AddToClassList("sv-hedef");
             var sol = new VisualElement(); sol.AddToClassList("sv-hedef-sol"); sol.pickingMode = PickingMode.Ignore; d.Add(sol);
             sol.Add(Yazi(bas, 14, "kalin"));
-            var c2 = Cubuk(kalan / (float)Gear.EFSANE_XP, ALTIN, 5); c2.AddToClassList("sv-hedef-cubuk"); sol.Add(c2);
+            var c2 = Cubuk(kalan / (float)Gear.EFSANE_XP, ALTIN, 5); c2.AddToClassList("sv-hedef-cubuk"); sol.Add(c2); XpDolar(c2, 1000 + n, kalan / (float)Gear.EFSANE_XP);
             var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; d.Add(sag);
             if (SvSagGelisim(d, sag, bas)) return d;
             sag.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); sag.Add(Yazi("+" + Gear.EFSANE_TUY, 16, "rakam"));
@@ -383,22 +407,22 @@ namespace BirdieSmash.Game
             var c = AltSayfaKur(L.T("Seviye yolu"));
             int L_, kalan, gerek; Ayar.gear.OyuncuSv(out L_, out kalan, out gerek);
             int en, ek_; bool ef = Ayar.gear.EfsaneIlerleme(out en, out ek_);
-            c.Add(Yazi(gerek > 0 ? L.T("Sv {0} · sonraki seviyeye {1} XP", L_, gerek - kalan) : en > 0 ? L.T("Sv 30 · Efsane {0}", en) : L.T("Sv 30 · en üst seviye"), 15, "kalin"));
+            c.Add(Yazi(gerek > 0 ? L.T("Sv {0} · sonraki seviyeye {1} XP", L_, gerek - kalan) : en > 0 ? L.T("Sv 30 · Efsane {0}", en) : L.T("Sv 30 · en üst seviye"), 16, "kalin"));
             if (gerek > 0) { var cb = Cubuk(kalan / (float)gerek, LIMON, 8); cb.style.marginTop = 6; cb.style.marginBottom = 4; c.Add(cb); }
             else if (ef)
             {
                 // Sv 30: liste boş kalırdı; sayfa Efsane kademesini anlatır (tek kart, sabit ödül, rastgelelik yok).
                 var cb = Cubuk(ek_ / (float)Gear.EFSANE_XP, ALTIN, 8); cb.style.marginTop = 6; cb.style.marginBottom = 4; c.Add(cb);
                 var k = new VisualElement(); k.AddToClassList("sv-yol"); k.AddToClassList("sv-yol--buyuk"); k.AddToClassList("sv-yol--siradaki");
-                var no = Yazi((en + 1).ToString(), 18, "kalin"); no.AddToClassList("sv-yol-no"); k.Add(no);
+                var no = Yazi((en + 1).ToString(), 24, "kalin"); no.AddToClassList("sv-yol-no"); k.Add(no);
                 var or2 = new VisualElement(); or2.AddToClassList("esnek-yatay"); k.Add(or2);
                 or2.Add(Yazi(L.T("Efsane {0} · {1} XP kaldı", en + 1, Sayi(Gear.EFSANE_XP - ek_)), 14, "kalin"));
                 var sg = Satir(); sg.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); sg.Add(Yazi("+" + Gear.EFSANE_TUY, 16, "rakam")); k.Add(sg);
                 Erisim.Etiket(k, L.T("Efsane {0} · {1} XP kaldı", en + 1, Sayi(Gear.EFSANE_XP - ek_)) + ", " + L.T("+{0} Tüy", Gear.EFSANE_TUY), "metin");
-                var ea = Yazi(L.T("Sv 30'dan sonra her {0} XP bir Efsane kademesi ve {1} Tüy verir. Kademe yalnız gösteriştir: güç ya da kapı açmaz.", Sayi(Gear.EFSANE_XP), Gear.EFSANE_TUY), 13, "soluk"); ea.style.whiteSpace = WhiteSpace.Normal; ea.style.marginBottom = 6;
+                var ea = Yazi(L.T("Sv 30'dan sonra her {0} XP bir Efsane kademesi ve {1} Tüy verir. Kademe yalnız gösteriştir: güç ya da kapı açmaz.", Sayi(Gear.EFSANE_XP), Gear.EFSANE_TUY), 12, "soluk"); ea.style.whiteSpace = WhiteSpace.Normal; ea.style.marginBottom = 6;
                 c.Add(ea); c.Add(k); return;
             }
-            var acik = Yazi(L.T("Her seviye Tüy ve bir gelişim puanı verir, 5'in katları büyük ödül. Açılanlar Dolap ve Atölye'de seni bekler."), 13, "soluk"); acik.style.whiteSpace = WhiteSpace.Normal; acik.style.marginBottom = 6; c.Add(acik);
+            var acik = Yazi(L.T("Her seviye Tüy ve bir gelişim puanı verir, 5'in katları büyük ödül. Açılanlar Dolap ve Atölye'de seni bekler."), 12, "soluk"); acik.style.whiteSpace = WhiteSpace.Normal; acik.style.marginBottom = 6; c.Add(acik);
             // 2026-11-26 inceleme (fikir 22:06 #3, §7.4 kademeli açma): Sv 1'deki oyuncu 29 eşit kartı alt alta kaydırıyordu; asıl
             // soru "sıradaki ne, büyük ödül ne zaman". Sıradaki 5 seviye görünür, altında tek satır "Sv n–30'u
             // göster ›": dokununca satır kalkar, kalan kartlar sırayla aynı sayfaya eklenir (yeni sayfa yok). Kurulumda 29 yerine 5 kart.
@@ -430,12 +454,14 @@ namespace BirdieSmash.Game
         {
             bool buyuk = sv % 5 == 0; string ac = SvAcilanOzet(sv, 3);
             var k = new VisualElement(); k.AddToClassList("sv-yol"); if (buyuk) k.AddToClassList("sv-yol--buyuk"); if (sv == L_ + 1) k.AddToClassList("sv-yol--siradaki"); c.Add(k);
-            var no = Yazi(L.T("Sv {0}", sv), 20, "rakam"); no.AddToClassList("sv-yol-no"); k.Add(no);
+            // 2026-11-28 inceleme (fikir 22:06 #3, §10.3 basamaklar 12/14/16/24): numara 20 idi; büyük ödül kartında 24 (kartın
+            // kahramanı), diğerlerinde 16. "Açılır" 13 → 14, açıklamalar 13 → 12, başlık 15 → 16, Efsane numarası 18 → 24.
+            var no = Yazi(L.T("Sv {0}", sv), buyuk ? 24 : 16, "rakam"); no.AddToClassList("sv-yol-no"); k.Add(no);
             var orta = new VisualElement(); orta.AddToClassList("sv-yol-orta"); k.Add(orta);
             var tr = new VisualElement(); tr.AddToClassList("sv-yol-tuy"); orta.Add(tr);
             tr.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); tr.Add(Yazi(L.T("+{0} Tüy", Gear.SvOdul(sv)), 16, "kalin"));
             if (buyuk) { var be = Yazi(L.T("Büyük ödül"), 12, "sv-yol-etiket"); tr.Add(be); }
-            if (ac != null) { var ay = Yazi(L.T("Açılır: {0}", ac), 13, "soluk"); ay.style.whiteSpace = WhiteSpace.Normal; orta.Add(ay); }
+            if (ac != null) { var ay = Yazi(L.T("Açılır: {0}", ac), 14, "soluk"); ay.style.whiteSpace = WhiteSpace.Normal; orta.Add(ay); }
             Erisim.Etiket(k, L.T("Sv {0}", sv) + ", " + (buyuk ? L.T("Büyük ödül") + ", " : "") + L.T("+{0} Tüy", Gear.SvOdul(sv)) + (ac != null ? ", " + L.T("Açılır: {0}", ac) : ""), "metin");
             if (resimli) SvYolResim(k, sv);
             return k;
