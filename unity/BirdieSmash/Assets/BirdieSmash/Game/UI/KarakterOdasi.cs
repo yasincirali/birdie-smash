@@ -333,7 +333,7 @@ namespace BirdieSmash.Game
                 if (Ayar.RGOR["desen"] == "iki") RenkSira(c, "Çapraz teller", "tel2");
             }
             // Yönlendirme sayfanın sonunda: görünüş sayfasının ilk satırı teknik olmasın (ilk tur karesi, 28 Kas).
-            var tk = GitSatir(L.T("Sap, gerginlik, teknik sayfa"), L.T("Atölye"), () => SekmeAc(Sekme.Atolye)); tk.style.marginTop = 16; c.Add(tk);
+            var tk = GitSatir(L.T("Raket ayarı"), L.T("Atölye"), () => SekmeAc(Sekme.Atolye)); tk.style.marginTop = 16; c.Add(tk);
         }
         // Kafa şekli: üç biçim, örnek kare içinde biçimin kendisi çizili (yalnız adla değil); seçili ✓ + kalın çerçeve.
         void KafaSekliSira(VisualElement c)
