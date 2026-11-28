@@ -137,8 +137,10 @@ namespace BirdieSmash.Game
             var p = Ayar.ilerleme; int b = KariyerVeri.BasOf(g); bool gecti = p.Kazanildi(g), simdi = g == sira && p.Acik(g), acik = p.Acik(g), final = KariyerVeri.Final(g);
             var roz = new VisualElement(); roz.AddToClassList("dugum-rozet"); roz.AddToClassList(gecti ? "dugum-rozet--gecti" : simdi ? "dugum-rozet--simdi" : acik ? "dugum-rozet--acik" : "dugum-rozet--kilit");
             if (simdi) roz.style.backgroundImage = new StyleBackground(Ikonlar.GunesDisk);
-            if (gecti) { var tik = Ikon(Ikonlar.Tik, 20, KOYU); roz.Add(tik); if (g >= basAniDen && g < basAniA) BasamakBuyut(tik, .6f, 120); }
+            // 2026-11-29 inceleme (fikir 02:06 #2): tik zincirin dışındaydı (geçilen düğümde ✓ + rakam üst üste) ve basamak
+            // animasyonu kendi dalını tutuyordu (yeni durağa gelişte yüz ve numara yoktu). İçerik tek zincir, büyüme ayrı satır.
             if (simdi && g == basAniA && basAniDen >= 0) BasamakBuyut(roz, .8f, 300);
+            if (gecti) { var tik = Ikon(Ikonlar.Tik, 20, KOYU); roz.Add(tik); if (g >= basAniDen && g < basAniA) BasamakBuyut(tik, .6f, 120); }
             else if (final) roz.Add(Ikon(Ikonlar.Kupa, 18, simdi ? KOYU : acik ? ALTIN : SOLUK));
             else if (!acik) roz.Add(Ikon(Ikonlar.Kilit, 16, SOLUK));
             else if (simdi)
