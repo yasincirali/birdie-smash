@@ -680,6 +680,8 @@
 .parca-kaydir .kategori-ray { margin: 4px 0 4px 0; }
 .sekil-ornek { height: 64px; flex-basis: 28%; }
 .sekil-ornek .renk-kilit-yazi { color: var(--tx); }   /* 2026-11-21 (fikir 12:06 #4): ham Color.white yerine; zemin --navy2 */
+/* 2026-11-28 (finalize turu, r312 yazı taşması): ×2'de kilit hapındaki "Sv 12" 44 pt karoya sığmıyor, komşu karoya ve ışın ◆ işaretine biniyordu. Büyük yazıda hapta yalnız kilit kalır; koşul erişim etiketinde ve dokununca. */
+.buyuk-yazi .renk-kilit-hap .renk-kilit-yazi { display: none; }
 .buyuk-yazi .kategori-ray { flex-wrap: nowrap; }
 /* 2026-11-07 (r127 Dolap ×2): ".buyuk-yazi .segment .segment-cip { flex-basis: 40% }" daha özgül olduğu için yatay kayan
    kategori şeridinde her çip içerik genişliğinin %40'ı (≈415 pt) oluyordu, ekranda tek çip görünüyordu. */

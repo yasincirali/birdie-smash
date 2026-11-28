@@ -346,7 +346,7 @@ namespace BirdieSmash.Game
                 d.Add(Ikon(RaketSekil.Ikon(id), 30, on ? TURUNCU : Color.white));
                 // 2026-11-21 inceleme (fikir 12:06 #4): ad 10 pt ham beyazdı, seçili yalnız ikon rengiyle ayrılıyordu. 12 pt, renk USS'ten
                 // (.sekil-ornek .renk-kilit-yazi), seçiliye ortak Cip'teki ✓ (renk körü oyuncu için yalnız renk değil).
-                var y = Yazi(L.T(RaketSekil.Ad(id)), 12, "renk-kilit-yazi"); d.Add(y);
+                var y = Yazi(L.T(RaketSekil.Ad(id)), 12, "renk-kilit-yazi"); SozcukSigdir(y); d.Add(y);   // 2026-11-28: ×2'de "İzometrik" hece ortasından bölünüyordu
                 if (on) { var tk = Ikon(Ikonlar.Tik, 16, TURUNCU); tk.AddToClassList("renk-isin-isaret"); d.Add(tk); }
                 if (!on) d.AddManipulator(new Clickable(() => { Ayar.RGOR["kafa"] = k; Ayar.KaydetSonra(); Tik(); root.vitrin.Yenile(); root.vitrin.RaketParca("kafa", true); SoyunmaGovdeKur(true); }));
                 Erisim.Etiket(d, L.T("Kafa şekli") + ", " + L.T(RaketSekil.Ad(id)), "dugme", on); s.Add(d);
