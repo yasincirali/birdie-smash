@@ -868,8 +868,8 @@ namespace BirdieSmash.Game
             // 2026-11-26 inceleme (fikir 17:06 #3): Stadyum Pop kesinleşti (23 Kas secim.md); gizli disk yine 20 Hz döndürülüyor,
             // koyu sekme kesiti gizliyken yerleştiriliyordu. Disk, kesit, bant, iz ve döndürme kalktı; GunesDisk dokusu Kariyer'de kalır.
             salonIsik = new Image { image = Ikonlar.Isik, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(1, 1, 1, .22f) }; salonIsik.AddToClassList("salon-isik"); salonIsik.pickingMode = PickingMode.Ignore; zemin.Add(salonIsik);
-            // Gündüz salonu (yasin 2026-11-29, görsel seçimi 3B): tribünlü painter2D sahnenin yerine pencereli gündüz salonu
-            // illüstrasyonu. Yalnız arka katman: yazı, karakter, kart ve düğme kodda kalır (görsel üretim kuralı, 2026-11-29). Görsel
+            // Salon görseli (yasin 2026-11-29, görsel seçimi 3B "Gündüz salonu"; aynı gece pencereli taslak yerine ışıklı arena
+            // taslağını seçti: "bu olsun"): tribünlü painter2D sahnenin yerine illüstrasyon. Dosya adı ilk seçimden kaldı. Yalnız arka katman: yazı, karakter, kart ve düğme kodda kalır (görsel üretim kuralı, 2026-11-29). Görsel
             // ChatGPT'de üretildi (API kredisi yoktu), Resources/ui/oyna_gunduz_salon.jpg; yoksa eski çizim aynen çalışır.
             // Aynı dikdörtgeni paylaşır (ZeminYerlestir) ve "kort-zemin" sınıfını taşır ki büyük yazıda aynı soluklaşma uygulansın.
             var gs = Resources.Load<Texture2D>("ui/oyna_gunduz_salon");
