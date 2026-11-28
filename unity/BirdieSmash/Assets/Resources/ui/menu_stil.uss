@@ -950,6 +950,8 @@
 .serit--duz .serit-yazi { color: var(--mu); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
 /* Basamak dolumu (AnaEkran.BasamakDolar): soldan sağa scale, yerleşim yeniden hesaplanmaz. Hareketi azaltta kod hiç başlatmaz. */
 .plaka .basamak--dolar { transform-origin: 0 50%; transition-property: scale; transition-duration: 0.35s; transition-timing-function: ease-out; }
+/* 2026-11-28 inceleme (fikir 22:06 #2): Oyna XP çubuğu dönüşte aynı kalıpla dolar (AnaEkran.XpDolar). */
+.cubuk-dolu--dolar { transform-origin: 0 50%; transition-property: scale; transition-duration: 0.35s; transition-timing-function: ease-out; }
 /* 2026-11-16 inceleme (fikir 02:05 #3, HIG segmented control): zorluk satırı normal yazıda tek cam kapsül, içinde dört segment.
    Seçili segment bir kat açık cam (--cam3) + 1,5 pt turuncu çerçeve + ✓; seçili olmayan segment zeminsiz. Dokunma alanı 44 pt
    (çip min-height), kapsül 48. Büyük yazıda sınıf eklenmez, bugünkü sarma kalır. */
