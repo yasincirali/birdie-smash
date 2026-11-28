@@ -488,23 +488,24 @@ namespace BirdieSmash.Game
         {
             var eski = Ayar.ilerleme;
             var p = new Ilerleme(); p.tur[0][0] = 7; p.tur[0][1] = 3; p.tur[0][2] = 5; p.tur[0][3] = 1; Ayar.ilerleme = p;
-            ui.KariyerTurSec(0); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur1");
+            ui.KariyerTurSec(0); yield return new WaitForSecondsRealtime(.9f);   // 2026-11-29 (fikir 02:06 #7): KayarakGir 380 ms + .28 sn; yazılım GL'de 20 kare kısa kalıp rakipsiz kare çekiliyordu
+            yield return Cek("menu_" + ek + "harita_tur1");
             ui.KariyerTurSec(1); yield return Bekle(15); yield return Cek("menu_" + ek + "harita_tur2_kilitli");
             ui.KariyerTurSec(0); ui.MacKartAc(KariyerVeri.Global(0, 4)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti");
             ui.Geri(); ui.MacKartAc(KariyerVeri.Global(0, 5)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti_final_kilitli"); ui.Geri();
             var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = b % 2 == 0 ? 7 : 3; q.tur[1][0] = 3; q.tur[1][1] = 1; Ayar.ilerleme = q;
-            ui.KariyerTurSec(1); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur2");
+            ui.KariyerTurSec(1); yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_" + ek + "harita_tur2");
             ui.MacKartAc(KariyerVeri.Global(1, 2)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti_tur2"); ui.Geri();
             // 2026-10-26 adım 9: Tur 3 (Avrupa) ve Tur 4 (Dünya Finalleri) örnek ilerlemeyle, Usta yolu kilitli ve açık
             var r = new Ilerleme(); for (int t = 0; t < 2; t++) for (int b = 0; b < 6; b++) r.tur[t][b] = b % 3 == 0 ? 7 : 3; r.tur[2][0] = 7; r.tur[2][1] = 3; r.tur[2][2] = 1; Ayar.ilerleme = r;
-            ui.KariyerTurSec(2); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur3");
+            ui.KariyerTurSec(2); yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_" + ek + "harita_tur3");
             ui.MacKartAc(KariyerVeri.Global(2, 3)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti_tur3"); ui.Geri();
             ui.KariyerTurSec(3); yield return Bekle(15); yield return Cek("menu_" + ek + "harita_tur4_kilitli");
             for (int b = 0; b < 6; b++) r.tur[2][b] = 3; r.tur[3][0] = 7; r.tur[3][1] = 3;
-            ui.KariyerTurSec(3); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur4");
+            ui.KariyerTurSec(3); yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_" + ek + "harita_tur4");
             ui.MacKartAc(KariyerVeri.Global(3, 2)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti_tur4_imza"); ui.Geri();
             for (int b = 0; b < 6; b++) r.tur[3][b] = 3; r.UstaIsle(0, true, true); r.UstaIsle(1, true, false); r.UstaIsle(2, false, true);
-            ui.KariyerTurSec(3); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur4_usta");
+            ui.KariyerTurSec(3); yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_" + ek + "harita_tur4_usta");
             ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); yield return Cek("menu_" + ek + "oyna_usta"); ui.SekmeAc(Sekme.Kariyer);
             Ayar.ilerleme = eski; ui.Kirlet(); ui.KariyerTurSec(-1); yield return Bekle(5);
         }
