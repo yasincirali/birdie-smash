@@ -378,7 +378,14 @@ namespace BirdieSmash.Game
             // kaldı" bir maç daha oynatır. Sayılamayanda sağ sütun boş. Erişim etiketi durumu söylemeye devam eder.
             r.Add(Yazi(ad, 16, "esnek-yatay")); string d = L.T(var_ ? "Kazanıldı" : "Henüz değil");
             int n, e;
-            if (!var_ && BasarimIlerleme(id, out n, out e)) { string ie = n + "/" + e; r.Add(Yazi(ie, 12, "soluk")); d = L.T("Kilitli") + ", " + ie; }
+            // 2026-11-28 inceleme (fikir 22:06 #1): sayının altında 3 pt limon çubuk (Clash Royale/Brawl Stars görev satırı kalıbı;
+            // limon = ilerleme rengi, §8). Sayı yazısı kalır: renk tek başına anlam taşımaz. Satır yüksekliği değişmez.
+            if (!var_ && BasarimIlerleme(id, out n, out e))
+            {
+                string ie = n + "/" + e; var ik = new VisualElement(); ik.pickingMode = PickingMode.Ignore; ik.style.alignItems = Align.FlexEnd;
+                ik.Add(Yazi(ie, 12, "soluk")); var cb = Cubuk(n / (float)e, LIMON, 3); cb.style.width = 36; cb.style.marginTop = 2; ik.Add(cb);
+                r.Add(ik); d = L.T("Kilitli") + ", " + ie;
+            }
             Erisim.Etiket(r, ad + ", " + d, "metin");
         }
 
@@ -391,6 +398,16 @@ namespace BirdieSmash.Game
             if (id == Basarim.RALLI20) { n = Ayar.bestRally; e = 20; }
             else if (id == Basarim.EFSANE) { int sv, k, g; Ayar.gear.OyuncuSv(out sv, out k, out g); n = sv; e = 30; }
             else if (id == Basarim.ANTRENOR) { n = Ayar.ilerleme.AntrenmanYildiz; e = Basarim.ANTRENOR_YILDIZ; }
+            // 2026-11-28 inceleme (fikir 22:06 #1): ilerlemesi olmayan başarımlar "en yakın 3"te −1 alıp veri sırasına düşüyordu.
+            // İkisi koşulla birebir: imza sayacı (GameRoot ImzaOkuSay ile aynı eşik) ve tur finali = o turun BASAMAK (6) basamağı sırayla
+            // kazanılır, final son basamak (fikir "/8" diyordu; veri 6). Kilitli turda sayı yok (0/6 "başladın" gibi okunurdu).
+            else if (id == Basarim.IMZA_OKUR) { n = Ayar.ilerleme.ImzaOkunan; e = Basarim.IMZA_OKUR_HEDEF; }
+            else if (id.StartsWith("bs_tur_"))
+            {
+                int no; if (!int.TryParse(id.Substring(7), out no) || no < 2) return false;
+                int t = no - 1; var p = Ayar.ilerleme; if (t >= KariyerVeri.Turlar.Length || !p.TurAcik(t)) return false;
+                e = KariyerVeri.BASAMAK; for (int b = 0; b < e; b++) if (p.Kazanildi(KariyerVeri.Global(t, b))) n++;
+            }
             else return false;
             if (n < 0) n = 0;
             return n < e;
