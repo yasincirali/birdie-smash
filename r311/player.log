@@ -1,0 +1,2048 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/Managed'
+Mono config path = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 800x1300 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 800 x 1300 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 21.1.8, 256 bits)
+Vendor:   Mesa
+Version:  4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp 
+GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OV
+R_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 1085918992
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.063 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 800 x 1300 @ 0 Hz
+UnloadTime: 0.668047 ms
+Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=259090938 rules=939 complexSelectors=1027 m_Rules=939 m_ComplexSelectors=1027 imports=0
+EkranTuru başladı: /home/runner/work/_temp/ekran
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru GameRoot True
+EkranTuru kare 2 t=9.2 → 00_ilk_kare
+EkranTuru bekçi: kare 21 adım 00_ilk_kare
+Assertion failed
+EkranTuru kare 54 t=19.1 → menu_ilk_oyna
+EkranTuru kare 74 t=22.9 → menu_oyna
+EkranTuru bekçi: kare 76 adım menu_oyna
+EkranTuru kare 94 t=25.0 → menu_kariyer
+EkranTuru kare 114 t=26.3 → menu_harita_tur1
+EkranTuru kare 129 t=27.2 → menu_harita_tur2_kilitli
+EkranTuru kare 149 t=28.3 → menu_mac_karti
+EkranTuru kare 169 t=28.9 → menu_mac_karti_final_kilitli
+EkranTuru kare 189 t=29.9 → menu_harita_tur2
+EkranTuru kare 209 t=30.5 → menu_mac_karti_tur2
+EkranTuru kare 229 t=30.8 → menu_harita_tur3
+EkranTuru kare 249 t=31.2 → menu_mac_karti_tur3
+EkranTuru kare 264 t=31.9 → menu_harita_tur4_kilitli
+EkranTuru kare 284 t=32.2 → menu_harita_tur4
+EkranTuru kare 304 t=32.6 → menu_mac_karti_tur4_imza
+EkranTuru kare 324 t=33.1 → menu_harita_tur4_usta
+EkranTuru bekçi: kare 328 adım menu_harita_tur4_usta
+EkranTuru kare 344 t=34.6 → menu_oyna_usta
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 379 t=40.1 → menu_soyunma
+EkranTuru kare 399 t=42.0 → menu_soyunma_oyun
+EkranTuru kare 409 t=42.2 → menu_soyunma_oyun_taban
+EkranTuru bekçi: kare 411 adım menu_soyunma_oyun_taban
+EkranTuru kare 429 t=44.9 → menu_soyunma_gorunum
+EkranTuru kare 494 t=51.8 → menu_dolap_cip_8_eski
+EkranTuru kare 519 t=53.1 → menu_dolap_cip_2_eski
+EkranTuru bekçi: kare 521 adım menu_dolap_cip_2_eski
+EkranTuru kare 544 t=55.5 → menu_dolap_cip_4_eski
+EkranTuru kare 569 t=57.1 → menu_dolap_cip_7_eski
+EkranTuru kare 634 t=61.7 → menu_dolap_cip_8
+EkranTuru bekçi: kare 642 adım menu_dolap_cip_8
+EkranTuru kare 659 t=65.7 → menu_dolap_cip_2
+EkranTuru kare 684 t=67.3 → menu_dolap_cip_4
+EkranTuru kare 709 t=68.9 → menu_dolap_cip_7
+EkranTuru kare 749 t=70.1 → menu_dolap_raket
+EkranTuru kare 759 t=70.3 → menu_dolap_raket_teknik
+EkranTuru kare 799 t=73.5 → menu_dolap_incele
+Ignoring color surface load action as it is memoryless
+Ignoring color surface store action as it is memoryless
+Ignoring depth surface load action as it is memoryless
+Ignoring depth surface store action as it is memoryless
+EkranTuru bekçi: kare 806 adım menu_dolap_incele
+EkranTuru kare 839 t=78.1 → menu_dolap_tam
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 889 t=82.0 → menu_karakter_sapka_kep
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 913 adım menu_karakter_sapka_kep
+EkranTuru kare 919 t=84.3 → menu_karakter_sapka_buyucu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 959 t=87.0 → menu_karakter_yuz_gunes
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 999 t=89.1 → menu_dolap_hepsini_al
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 1029 t=90.0 → menu_dolap_hedef_yap
+EkranTuru kare 1049 t=90.3 → menu_dolap_hedefin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 1074 t=91.8 → menu_sevinc
+EkranTuru kare 1104 t=93.7 → sevinc_kollar
+EkranTuru bekçi: kare 1109 adım sevinc_kollar
+EkranTuru kare 1122 t=94.8 → sevinc_zipla
+EkranTuru kare 1152 t=96.6 → sevinc_alkis
+EkranTuru kare 1182 t=98.5 → sevinc_zafer
+EkranTuru kare 1212 t=100.4 → sevinc_egil
+EkranTuru kare 1242 t=102.3 → sevinc_iyi_oyun
+EkranTuru bekçi: kare 1268 adım sevinc_iyi_oyun
+EkranTuru kare 1272 t=104.2 → sevinc_ter
+EkranTuru kare 1302 t=106.2 → sevinc_tel
+EkranTuru kare 1324 t=107.6 → dans_robot_1
+EkranTuru kare 1337 t=108.5 → dans_robot_2
+EkranTuru kare 1359 t=109.9 → dans_tavuk_1
+EkranTuru kare 1372 t=110.7 → dans_tavuk_2
+EkranTuru kare 1394 t=112.1 → dans_twist_1
+EkranTuru kare 1407 t=113.0 → dans_twist_2
+EkranTuru bekçi: kare 1423 adım dans_twist_2
+EkranTuru kare 1429 t=114.3 → dans_dalga_1
+EkranTuru kare 1442 t=115.2 → dans_dalga_2
+EkranTuru kare 1464 t=116.5 → dans_helikopter_1
+EkranTuru kare 1477 t=117.4 → dans_helikopter_2
+EkranTuru kare 1499 t=118.8 → dans_gitar_1
+EkranTuru kare 1512 t=119.7 → dans_gitar_2
+EkranTuru kare 1534 t=121.2 → dans_fiskiye_1
+EkranTuru kare 1547 t=122.1 → dans_fiskiye_2
+EkranTuru kare 1569 t=123.4 → dans_ucak_1
+EkranTuru bekçi: kare 1578 adım dans_ucak_1
+EkranTuru kare 1582 t=124.3 → dans_ucak_2
+EkranTuru kare 1604 t=125.6 → dans_yildiz_1
+EkranTuru kare 1617 t=126.4 → dans_yildiz_2
+EkranTuru kare 1639 t=127.8 → dans_aglak_1
+EkranTuru kare 1652 t=128.6 → dans_aglak_2
+EkranTuru kare 1674 t=130.1 → dans_kulak_1
+EkranTuru kare 1687 t=130.9 → dans_kulak_2
+EkranTuru kare 1709 t=132.4 → dans_toz_1
+EkranTuru kare 1722 t=133.2 → dans_toz_2
+EkranTuru bekçi: kare 1734 adım dans_toz_2
+EkranTuru kare 1744 t=134.6 → dans_esne_1
+EkranTuru kare 1757 t=135.5 → dans_esne_2
+EkranTuru kare 1779 t=136.9 → dans_kivir_1
+EkranTuru kare 1792 t=137.7 → dans_kivir_2
+EkranTuru kare 1814 t=139.1 → dans_disko_1
+EkranTuru kare 1827 t=139.9 → dans_disko_2
+EkranTuru kare 1849 t=141.3 → dans_nanik_1
+EkranTuru kare 1862 t=142.2 → dans_nanik_2
+EkranTuru kare 1884 t=143.6 → dans_gelgel_1
+EkranTuru bekçi: kare 1888 adım dans_gelgel_1
+EkranTuru kare 1897 t=145.2 → dans_gelgel_2
+EkranTuru kare 1919 t=146.6 → dans_opucuk_1
+EkranTuru kare 1932 t=147.5 → dans_opucuk_2
+EkranTuru kare 1954 t=148.8 → dans_cikcik_1
+EkranTuru kare 1967 t=149.7 → dans_cikcik_2
+EkranTuru kare 1971 t=149.9 → smac_duz_once
+EkranTuru kare 1975 t=150.2 → smac_duz_sonra
+EkranTuru kare 1979 t=150.5 → smac_yay_once
+EkranTuru kare 1983 t=150.7 → smac_yay_sonra
+EkranTuru kare 1987 t=151.0 → smac_makas_once
+EkranTuru kare 1991 t=151.3 → smac_makas_sonra
+EkranTuru kare 1995 t=151.6 → smac_donerek_once
+EkranTuru kare 1999 t=151.8 → smac_donerek_sonra
+EkranTuru kare 2029 t=153.7 → menu_karakter_tip
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2042 adım menu_karakter_tip
+EkranTuru kare 2059 t=155.6 → menu_karakter_tip_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2099 t=158.8 → menu_karakter_sac_yuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2139 t=161.0 → menu_karakter_sac_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2179 t=162.8 → menu_karakter_ayakkabi_ayak
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2209 t=163.4 → menu_karakter_ayakkabi_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2224 adım menu_karakter_ayakkabi_deneme
+EkranTuru kare 2239 t=165.3 → menu_karakter_ten
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2269 t=166.7 → menu_karakter_ten_t1
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2299 t=167.3 → menu_karakter_ten_t5
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2339 t=169.2 → menu_yakin_tutus_forehand
+EkranTuru kare 2379 t=171.1 → menu_yakin_tutus_backhand
+EkranTuru kare 2439 t=172.6 → menu_raket_incele
+EkranTuru kare 2484 t=173.3 → menu_raket_incele_2
+EkranTuru bekçi: kare 2512 adım menu_raket_incele_2
+EkranTuru kare 2574 t=176.0 → menu_tezgah_kafa
+EkranTuru kare 2664 t=178.8 → menu_tezgah_cerceve
+EkranTuru kare 2754 t=181.1 → menu_tezgah_saft
+EkranTuru kare 2844 t=182.9 → menu_tezgah_grip
+EkranTuru bekçi: kare 2901 adım menu_tezgah_grip
+EkranTuru kare 2934 t=185.2 → menu_tezgah_kordaj
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2984 t=186.5 → menu_tezgah_sekil_oval
+EkranTuru kare 3034 t=187.9 → menu_tezgah_sekil_oval_kordaj
+EkranTuru kare 3084 t=190.1 → menu_tezgah_sekil_izometrik
+EkranTuru kare 3134 t=192.0 → menu_tezgah_sekil_izometrik_kordaj
+EkranTuru kare 3184 t=193.9 → menu_tezgah_sekil_kalp
+EkranTuru bekçi: kare 3199 adım menu_tezgah_sekil_kalp
+EkranTuru kare 3234 t=195.8 → menu_tezgah_sekil_kalp_kordaj
+EkranTuru kare 3294 t=198.6 → menu_tutus_kalp
+EkranTuru kare 3354 t=201.2 → menu_raket_isin_isin_gok
+EkranTuru kare 3414 t=202.3 → menu_raket_isin_isin_kizil
+EkranTuru kare 3474 t=203.4 → menu_raket_isin_isin_zumrut
+EkranTuru kare 3534 t=204.4 → menu_raket_isin_isin_mor
+EkranTuru bekçi: kare 3536 adım menu_raket_isin_isin_mor
+EkranTuru kare 3594 t=208.6 → menu_tezgah_isin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 3614 t=209.0 → menu_atolye
+Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+- Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+- If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+EkranTuru kare 3734 t=211.8 → menu_dukkan
+EkranTuru kare 3764 t=213.0 → menu_yuva_raket
+EkranTuru kare 3789 t=213.7 → menu_yuva_kordaj
+EkranTuru kare 3814 t=214.3 → menu_profil
+EkranTuru bekçi: kare 3823 adım menu_profil
+EkranTuru kare 3834 t=214.8 → menu_profil_tum
+EkranTuru kare 3874 t=215.4 → menu_seviye_ani
+EkranTuru kare 3914 t=216.3 → menu_tur_toren
+EkranTuru kare 3954 t=217.0 → menu_tur_toren_bronz
+EkranTuru kare 3979 t=217.9 → menu_hizli
+EkranTuru kare 3999 t=218.6 → menu_seviye_yolu
+EkranTuru kare 4019 t=219.1 → menu_arkadas
+EkranTuru kare 4027 t=219.3 → menu_arkadas_oda
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru kare 4035 t=219.5 → menu_arkadas_gc
+EkranTuru kare 4055 t=219.8 → menu_hareket_sec
+EkranTuru kare 4075 t=220.4 → menu_gelisim
+EkranTuru kare 4095 t=221.0 → menu_ayarlar
+EkranTuru kare 4120 t=222.2 → menu_antrenman
+EkranTuru kare 4130 t=222.4 → menu_antrenman_alt
+EkranTuru kare 4150 t=223.0 → menu_gorev_karti
+EkranTuru kare 4175 t=223.4 → menu_gunun_maci
+EkranTuru kare 4195 t=223.9 → menu_oyna_gunluk_alindi
+EkranTuru bekçi: kare 4212 adım menu_oyna_gunluk_alindi
+EkranTuru kare 4220 t=224.7 → menu_x2_oyna
+EkranTuru kare 4240 t=225.4 → menu_x2_kariyer
+EkranTuru kare 4260 t=225.7 → menu_x2_harita_tur1
+EkranTuru kare 4275 t=226.0 → menu_x2_harita_tur2_kilitli
+EkranTuru kare 4295 t=226.3 → menu_x2_mac_karti
+EkranTuru kare 4315 t=226.7 → menu_x2_mac_karti_final_kilitli
+EkranTuru kare 4335 t=227.0 → menu_x2_harita_tur2
+EkranTuru kare 4355 t=227.4 → menu_x2_mac_karti_tur2
+EkranTuru kare 4375 t=227.9 → menu_x2_harita_tur3
+EkranTuru kare 4395 t=228.3 → menu_x2_mac_karti_tur3
+EkranTuru kare 4410 t=228.5 → menu_x2_harita_tur4_kilitli
+EkranTuru kare 4430 t=228.9 → menu_x2_harita_tur4
+EkranTuru kare 4450 t=229.2 → menu_x2_mac_karti_tur4_imza
+EkranTuru kare 4470 t=229.6 → menu_x2_harita_tur4_usta
+EkranTuru kare 4490 t=230.2 → menu_x2_oyna_usta
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 4525 t=231.9 → menu_x2_soyunma
+EkranTuru kare 4545 t=232.6 → menu_x2_soyunma_oyun
+EkranTuru kare 4555 t=232.8 → menu_x2_soyunma_oyun_taban
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 4575 t=234.1 → menu_x2_soyunma_gorunum
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 4583 adım menu_x2_soyunma_gorunum
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 4779 adım menu_x2_soyunma_gorunum
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 4895 t=249.5 → menu_x2_dolap_raket
+EkranTuru kare 4905 t=249.7 → menu_x2_dolap_raket_teknik
+EkranTuru kare 4945 t=252.4 → menu_x2_dolap_incele
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 4984 adım menu_x2_dolap_incele
+EkranTuru kare 4985 t=254.6 → menu_x2_dolap_tam
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5035 t=257.3 → menu_x2_karakter_sapka_kep
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 5065 t=258.7 → menu_x2_karakter_sapka_buyucu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5105 t=260.4 → menu_x2_karakter_yuz_gunes
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 5145 t=262.0 → menu_x2_dolap_hepsini_al
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 5175 t=262.6 → menu_x2_dolap_hedef_yap
+EkranTuru kare 5195 t=262.9 → menu_x2_dolap_hedefin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5220 t=264.2 → menu_x2_sevinc
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 5225 adım menu_x2_sevinc
+EkranTuru kare 5250 t=265.8 → menu_x2_karakter_tip
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5280 t=267.3 → menu_x2_karakter_tip_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5320 t=269.0 → menu_x2_karakter_sac_yuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 5360 t=270.7 → menu_x2_karakter_sac_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5400 t=272.1 → menu_x2_karakter_ayakkabi_ayak
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 5430 t=272.8 → menu_x2_karakter_ayakkabi_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5460 t=274.0 → menu_x2_karakter_ten
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 5468 adım menu_x2_karakter_ten
+EkranTuru kare 5490 t=275.0 → menu_x2_karakter_ten_t1
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5520 t=275.6 → menu_x2_karakter_ten_t5
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5560 t=277.3 → menu_x2_yakin_tutus_forehand
+EkranTuru kare 5600 t=279.0 → menu_x2_yakin_tutus_backhand
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5660 t=280.4 → menu_x2_raket_incele
+EkranTuru kare 5705 t=281.2 → menu_x2_raket_incele_2
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5795 t=283.5 → menu_x2_tezgah_kafa
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 5818 adım menu_x2_tezgah_kafa
+EkranTuru kare 5885 t=286.0 → menu_x2_tezgah_cerceve
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 5975 t=287.6 → menu_x2_tezgah_saft
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6065 t=289.2 → menu_x2_tezgah_grip
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6155 t=291.3 → menu_x2_tezgah_kordaj
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6205 t=292.6 → menu_x2_tezgah_sekil_oval
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6255 t=293.9 → menu_x2_tezgah_sekil_oval_kordaj
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 6272 adım menu_x2_tezgah_sekil_oval_kordaj
+EkranTuru kare 6305 t=295.6 → menu_x2_tezgah_sekil_izometrik
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6355 t=297.3 → menu_x2_tezgah_sekil_izometrik_kordaj
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6405 t=298.9 → menu_x2_tezgah_sekil_kalp
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6455 t=300.6 → menu_x2_tezgah_sekil_kalp_kordaj
+EkranTuru kare 6515 t=303.1 → menu_x2_tutus_kalp
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 6551 adım menu_x2_tutus_kalp
+EkranTuru kare 6575 t=305.2 → menu_x2_raket_isin_isin_gok
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6635 t=306.3 → menu_x2_raket_isin_isin_kizil
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6695 t=307.3 → menu_x2_raket_isin_isin_zumrut
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 6755 t=308.4 → menu_x2_raket_isin_isin_mor
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 6775 t=308.7 → menu_x2_atolye
+EkranTuru kare 6895 t=310.7 → menu_x2_dukkan
+EkranTuru kare 6925 t=311.2 → menu_x2_yuva_raket
+EkranTuru kare 6950 t=311.7 → menu_x2_yuva_kordaj
+EkranTuru kare 6975 t=312.1 → menu_x2_profil
+EkranTuru kare 6995 t=312.5 → menu_x2_profil_tum
+EkranTuru kare 7035 t=313.4 → menu_x2_seviye_ani
+EkranTuru kare 7075 t=314.0 → menu_x2_tur_toren
+EkranTuru bekçi: kare 7095 adım menu_x2_tur_toren
+EkranTuru kare 7115 t=314.9 → menu_x2_tur_toren_bronz
+EkranTuru kare 7140 t=315.9 → menu_x2_hizli
+EkranTuru kare 7160 t=316.5 → menu_x2_seviye_yolu
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru kare 7180 t=317.4 → menu_x2_arkadas
+EkranTuru kare 7188 t=317.6 → menu_x2_arkadas_oda
+EkranTuru kare 7196 t=317.7 → menu_x2_arkadas_gc
+EkranTuru kare 7216 t=318.1 → menu_x2_hareket_sec
+EkranTuru kare 7236 t=318.8 → menu_x2_gelisim
+EkranTuru kare 7256 t=319.1 → menu_x2_ayarlar
+EkranTuru kare 7281 t=319.8 → menu_x2_antrenman
+EkranTuru kare 7291 t=320.0 → menu_x2_antrenman_alt
+EkranTuru kare 7311 t=320.6 → menu_x2_gorev_karti
+EkranTuru kare 7336 t=321.4 → menu_x2_gunun_maci
+EkranTuru kare 7356 t=321.9 → menu_x2_oyna_gunluk_alindi
+EkranTuru kare 7386 t=322.8 → menu_tr_oyna
+EkranTuru kare 7406 t=323.1 → menu_tr_kariyer
+EkranTuru kare 7426 t=323.5 → menu_tr_harita_tur1
+EkranTuru kare 7441 t=323.8 → menu_tr_harita_tur2_kilitli
+EkranTuru kare 7461 t=324.1 → menu_tr_mac_karti
+EkranTuru kare 7481 t=324.5 → menu_tr_mac_karti_final_kilitli
+EkranTuru bekçi: kare 7488 adım menu_tr_mac_karti_final_kilitli
+EkranTuru kare 7501 t=324.8 → menu_tr_harita_tur2
+EkranTuru kare 7521 t=325.2 → menu_tr_mac_karti_tur2
+EkranTuru kare 7541 t=325.5 → menu_tr_harita_tur3
+EkranTuru kare 7561 t=325.8 → menu_tr_mac_karti_tur3
+EkranTuru kare 7576 t=326.1 → menu_tr_harita_tur4_kilitli
+EkranTuru kare 7596 t=326.4 → menu_tr_harita_tur4
+EkranTuru kare 7616 t=326.8 → menu_tr_mac_karti_tur4_imza
+EkranTuru kare 7636 t=327.1 → menu_tr_harita_tur4_usta
+EkranTuru kare 7656 t=327.6 → menu_tr_oyna_usta
+EkranTuru kare 7691 t=329.6 → menu_tr_soyunma
+EkranTuru kare 7711 t=330.0 → menu_tr_soyunma_oyun
+EkranTuru kare 7721 t=330.2 → menu_tr_soyunma_oyun_taban
+EkranTuru kare 7741 t=331.1 → menu_tr_soyunma_gorunum
+EkranTuru bekçi: kare 7806 adım menu_tr_soyunma_gorunum
+EkranTuru bekçi: kare 7979 adım menu_tr_soyunma_gorunum
+EkranTuru kare 8061 t=348.5 → menu_tr_dolap_raket
+EkranTuru kare 8071 t=348.6 → menu_tr_dolap_raket_teknik
+EkranTuru kare 8111 t=351.3 → menu_tr_dolap_incele
+EkranTuru kare 8151 t=353.6 → menu_tr_dolap_tam
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 8166 adım menu_tr_dolap_tam
+EkranTuru kare 8201 t=356.6 → menu_tr_karakter_sapka_kep
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8231 t=358.3 → menu_tr_karakter_sapka_buyucu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8271 t=360.4 → menu_tr_karakter_yuz_gunes
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8311 t=362.3 → menu_tr_dolap_hepsini_al
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8341 t=362.9 → menu_tr_dolap_hedef_yap
+EkranTuru kare 8361 t=363.2 → menu_tr_dolap_hedefin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 8383 adım menu_tr_dolap_hedefin
+EkranTuru kare 8386 t=364.8 → menu_tr_sevinc
+EkranTuru kare 8416 t=366.6 → menu_tr_karakter_tip
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8446 t=368.4 → menu_tr_karakter_tip_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8486 t=370.6 → menu_tr_karakter_sac_yuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8526 t=372.8 → menu_tr_karakter_sac_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8566 t=374.5 → menu_tr_karakter_ayakkabi_ayak
+EkranTuru bekçi: kare 8566 adım menu_tr_karakter_ayakkabi_ayak
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8596 t=375.2 → menu_tr_karakter_ayakkabi_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8626 t=376.7 → menu_tr_karakter_ten
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8656 t=377.5 → menu_tr_karakter_ten_t1
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8686 t=378.2 → menu_tr_karakter_ten_t5
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8726 t=380.1 → menu_tr_yakin_tutus_forehand
+EkranTuru kare 8766 t=382.1 → menu_tr_yakin_tutus_backhand
+EkranTuru kare 8826 t=383.5 → menu_tr_raket_incele
+EkranTuru kare 8871 t=384.3 → menu_tr_raket_incele_2
+EkranTuru bekçi: kare 8882 adım menu_tr_raket_incele_2
+EkranTuru kare 8961 t=386.7 → menu_tr_tezgah_kafa
+EkranTuru kare 9051 t=389.0 → menu_tr_tezgah_cerceve
+EkranTuru kare 9141 t=390.9 → menu_tr_tezgah_saft
+EkranTuru kare 9231 t=392.8 → menu_tr_tezgah_grip
+EkranTuru bekçi: kare 9285 adım menu_tr_tezgah_grip
+EkranTuru kare 9321 t=395.2 → menu_tr_tezgah_kordaj
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 9371 t=396.8 → menu_tr_tezgah_sekil_oval
+EkranTuru kare 9421 t=398.4 → menu_tr_tezgah_sekil_oval_kordaj
+EkranTuru kare 9471 t=400.4 → menu_tr_tezgah_sekil_izometrik
+EkranTuru kare 9521 t=402.4 → menu_tr_tezgah_sekil_izometrik_kordaj
+EkranTuru kare 9571 t=404.2 → menu_tr_tezgah_sekil_kalp
+EkranTuru bekçi: kare 9579 adım menu_tr_tezgah_sekil_kalp
+EkranTuru kare 9621 t=406.1 → menu_tr_tezgah_sekil_kalp_kordaj
+EkranTuru kare 9681 t=409.1 → menu_tr_tutus_kalp
+EkranTuru kare 9741 t=411.6 → menu_tr_raket_isin_isin_gok
+EkranTuru kare 9801 t=412.7 → menu_tr_raket_isin_isin_kizil
+EkranTuru kare 9861 t=413.8 → menu_tr_raket_isin_isin_zumrut
+EkranTuru bekçi: kare 9906 adım menu_tr_raket_isin_isin_zumrut
+EkranTuru kare 9921 t=414.8 → menu_tr_raket_isin_isin_mor
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 9941 t=415.2 → menu_tr_atolye
+EkranTuru kare 10061 t=417.2 → menu_tr_dukkan
+EkranTuru kare 10091 t=417.7 → menu_tr_yuva_raket
+EkranTuru kare 10116 t=418.1 → menu_tr_yuva_kordaj
+EkranTuru kare 10141 t=418.6 → menu_tr_profil
+EkranTuru kare 10161 t=418.9 → menu_tr_profil_tum
+EkranTuru kare 10201 t=419.6 → menu_tr_seviye_ani
+EkranTuru kare 10241 t=420.3 → menu_tr_tur_toren
+EkranTuru kare 10281 t=421.0 → menu_tr_tur_toren_bronz
+EkranTuru kare 10306 t=421.4 → menu_tr_hizli
+EkranTuru kare 10326 t=421.8 → menu_tr_seviye_yolu
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru kare 10346 t=422.2 → menu_tr_arkadas
+EkranTuru kare 10354 t=422.4 → menu_tr_arkadas_oda
+EkranTuru kare 10362 t=422.5 → menu_tr_arkadas_gc
+EkranTuru kare 10382 t=422.9 → menu_tr_hareket_sec
+EkranTuru kare 10402 t=423.2 → menu_tr_gelisim
+EkranTuru kare 10422 t=423.6 → menu_tr_ayarlar
+EkranTuru kare 10447 t=424.1 → menu_tr_antrenman
+EkranTuru kare 10457 t=424.3 → menu_tr_antrenman_alt
+EkranTuru bekçi: kare 10474 adım menu_tr_antrenman_alt
+EkranTuru kare 10477 t=424.6 → menu_tr_gorev_karti
+EkranTuru kare 10502 t=425.1 → menu_tr_gunun_maci
+EkranTuru kare 10522 t=425.7 → menu_tr_oyna_gunluk_alindi
+EkranTuru kare 10547 t=426.3 → menu_x2_tr_oyna
+EkranTuru kare 10567 t=426.7 → menu_x2_tr_kariyer
+EkranTuru kare 10587 t=427.0 → menu_x2_tr_harita_tur1
+EkranTuru kare 10602 t=427.3 → menu_x2_tr_harita_tur2_kilitli
+EkranTuru kare 10622 t=427.6 → menu_x2_tr_mac_karti
+EkranTuru kare 10642 t=428.0 → menu_x2_tr_mac_karti_final_kilitli
+EkranTuru kare 10662 t=428.3 → menu_x2_tr_harita_tur2
+EkranTuru kare 10682 t=428.7 → menu_x2_tr_mac_karti_tur2
+EkranTuru kare 10702 t=429.0 → menu_x2_tr_harita_tur3
+EkranTuru kare 10722 t=429.3 → menu_x2_tr_mac_karti_tur3
+EkranTuru kare 10737 t=429.6 → menu_x2_tr_harita_tur4_kilitli
+EkranTuru kare 10757 t=429.9 → menu_x2_tr_harita_tur4
+EkranTuru kare 10777 t=430.3 → menu_x2_tr_mac_karti_tur4_imza
+EkranTuru kare 10797 t=430.6 → menu_x2_tr_harita_tur4_usta
+EkranTuru kare 10817 t=431.0 → menu_x2_tr_oyna_usta
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 10852 t=432.7 → menu_x2_tr_soyunma
+EkranTuru kare 10872 t=433.1 → menu_x2_tr_soyunma_oyun
+EkranTuru kare 10882 t=433.3 → menu_x2_tr_soyunma_oyun_taban
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 10902 t=434.1 → menu_x2_tr_soyunma_gorunum
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 10917 adım menu_x2_tr_soyunma_gorunum
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 11127 adım menu_x2_tr_soyunma_gorunum
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11222 t=448.5 → menu_x2_tr_dolap_raket
+EkranTuru kare 11232 t=448.7 → menu_x2_tr_dolap_raket_teknik
+EkranTuru kare 11272 t=451.3 → menu_x2_tr_dolap_incele
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11312 t=453.4 → menu_x2_tr_dolap_tam
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 11336 adım menu_x2_tr_dolap_tam
+EkranTuru kare 11362 t=455.7 → menu_x2_tr_karakter_sapka_kep
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 11392 t=457.0 → menu_x2_tr_karakter_sapka_buyucu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11432 t=458.7 → menu_x2_tr_karakter_yuz_gunes
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 11472 t=460.3 → menu_x2_tr_dolap_hepsini_al
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 11502 t=460.9 → menu_x2_tr_dolap_hedef_yap
+EkranTuru kare 11522 t=461.2 → menu_x2_tr_dolap_hedefin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11547 t=462.5 → menu_x2_tr_sevinc
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11577 t=464.0 → menu_x2_tr_karakter_tip
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 11589 adım menu_x2_tr_karakter_tip
+EkranTuru kare 11607 t=465.5 → menu_x2_tr_karakter_tip_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11647 t=467.1 → menu_x2_tr_karakter_sac_yuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 11687 t=468.7 → menu_x2_tr_karakter_sac_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11727 t=470.2 → menu_x2_tr_karakter_ayakkabi_ayak
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 11757 t=470.8 → menu_x2_tr_karakter_ayakkabi_deneme
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11787 t=472.0 → menu_x2_tr_karakter_ten
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11817 t=472.9 → menu_x2_tr_karakter_ten_t1
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11847 t=473.5 → menu_x2_tr_karakter_ten_t5
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 11873 adım menu_x2_tr_karakter_ten_t5
+EkranTuru kare 11887 t=475.2 → menu_x2_tr_yakin_tutus_forehand
+EkranTuru kare 11927 t=476.9 → menu_x2_tr_yakin_tutus_backhand
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 11987 t=478.3 → menu_x2_tr_raket_incele
+EkranTuru kare 12032 t=479.1 → menu_x2_tr_raket_incele_2
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12122 t=481.2 → menu_x2_tr_tezgah_kafa
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12212 t=483.1 → menu_x2_tr_tezgah_cerceve
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 12289 adım menu_x2_tr_tezgah_cerceve
+EkranTuru kare 12302 t=484.8 → menu_x2_tr_tezgah_saft
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12392 t=486.4 → menu_x2_tr_tezgah_grip
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12482 t=488.5 → menu_x2_tr_tezgah_kordaj
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12532 t=489.8 → menu_x2_tr_tezgah_sekil_oval
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12582 t=491.1 → menu_x2_tr_tezgah_sekil_oval_kordaj
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12632 t=492.8 → menu_x2_tr_tezgah_sekil_izometrik
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12682 t=494.4 → menu_x2_tr_tezgah_sekil_izometrik_kordaj
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 12687 adım menu_x2_tr_tezgah_sekil_izometrik_kordaj
+EkranTuru kare 12732 t=496.0 → menu_x2_tr_tezgah_sekil_kalp
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12782 t=497.7 → menu_x2_tr_tezgah_sekil_kalp_kordaj
+EkranTuru kare 12842 t=500.2 → menu_x2_tr_tutus_kalp
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12902 t=502.4 → menu_x2_tr_raket_isin_isin_gok
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 12962 t=503.4 → menu_x2_tr_raket_isin_isin_kizil
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 13022 t=504.5 → menu_x2_tr_raket_isin_isin_zumrut
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 13025 adım menu_x2_tr_raket_isin_isin_zumrut
+EkranTuru kare 13082 t=505.6 → menu_x2_tr_raket_isin_isin_mor
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 13102 t=505.9 → menu_x2_tr_atolye
+EkranTuru kare 13222 t=507.9 → menu_x2_tr_dukkan
+EkranTuru kare 13252 t=508.4 → menu_x2_tr_yuva_raket
+EkranTuru kare 13277 t=508.9 → menu_x2_tr_yuva_kordaj
+EkranTuru kare 13302 t=509.3 → menu_x2_tr_profil
+EkranTuru kare 13322 t=509.6 → menu_x2_tr_profil_tum
+EkranTuru kare 13362 t=510.3 → menu_x2_tr_seviye_ani
+EkranTuru kare 13402 t=511.0 → menu_x2_tr_tur_toren
+EkranTuru kare 13442 t=511.7 → menu_x2_tr_tur_toren_bronz
+EkranTuru kare 13467 t=512.2 → menu_x2_tr_hizli
+EkranTuru kare 13487 t=512.6 → menu_x2_tr_seviye_yolu
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru kare 13507 t=513.0 → menu_x2_tr_arkadas
+EkranTuru kare 13515 t=513.1 → menu_x2_tr_arkadas_oda
+EkranTuru kare 13523 t=513.3 → menu_x2_tr_arkadas_gc
+EkranTuru kare 13543 t=513.7 → menu_x2_tr_hareket_sec
+EkranTuru kare 13563 t=514.1 → menu_x2_tr_gelisim
+EkranTuru kare 13583 t=514.5 → menu_x2_tr_ayarlar
+EkranTuru bekçi: kare 13589 adım menu_x2_tr_ayarlar
+EkranTuru kare 13608 t=514.9 → menu_x2_tr_antrenman
+EkranTuru kare 13618 t=515.1 → menu_x2_tr_antrenman_alt
+EkranTuru kare 13638 t=515.4 → menu_x2_tr_gorev_karti
+EkranTuru kare 13663 t=515.9 → menu_x2_tr_gunun_maci
+EkranTuru kare 13683 t=516.5 → menu_x2_tr_oyna_gunluk_alindi
+EkranTuru kare 13737 t=518.2 → gecis_kapanis_0030
+EkranTuru kare 13741 t=519.3 → gecis_kapanis_0100
+EkranTuru kare 13745 t=520.3 → gecis_kapanis_0160
+EkranTuru kare 13749 t=521.4 → gecis_kapanis_0240
+EkranTuru kare 13753 t=522.5 → gecis_kapanis_0320
+EkranTuru kare 13757 t=523.6 → gecis_kapanis_0400
+EkranTuru bekçi: kare 13760 adım gecis_kapanis_0400
+EkranTuru kare 13761 t=524.7 → gecis_kapali
+EkranTuru kare 13765 t=525.8 → gecis_bekle
+EkranTuru kare 13769 t=526.9 → gecis_acilis_0080
+EkranTuru kare 13773 t=527.9 → gecis_acilis_0180
+EkranTuru kare 13777 t=529.0 → gecis_acilis_0280
+EkranTuru kare 13781 t=530.1 → gecis_azalt_kapanis_0100
+EkranTuru kare 13785 t=531.2 → gecis_azalt_kapali
+EkranTuru kare 13789 t=532.3 → gecis_azalt_acilis_0120
+EkranTuru kare 13793 t=533.4 → acilis_0000
+EkranTuru kare 13797 t=534.6 → acilis_0120
+EkranTuru bekçi: kare 13797 adım acilis_0120
+EkranTuru kare 13801 t=535.7 → acilis_0250
+EkranTuru kare 13805 t=536.7 → acilis_0400
+EkranTuru kare 13809 t=537.9 → acilis_0600
+EkranTuru kare 13813 t=539.0 → acilis_0850
+EkranTuru kare 13817 t=540.1 → acilis_1100
+EkranTuru kare 13821 t=541.2 → acilis_1300
+EkranTuru kare 13825 t=542.3 → acilis_bekle
+EkranTuru kare 13827 t=542.9 → acilis_tur_00
+EkranTuru kare 13829 t=543.4 → acilis_tur_01
+EkranTuru kare 13831 t=544.0 → acilis_tur_02
+EkranTuru kare 13833 t=544.5 → acilis_tur_03
+EkranTuru bekçi: kare 13833 adım acilis_tur_03
+EkranTuru kare 13835 t=545.1 → acilis_tur_04
+EkranTuru kare 13837 t=545.6 → acilis_tur_05
+EkranTuru kare 13839 t=546.2 → acilis_tur_06
+EkranTuru kare 13841 t=546.8 → acilis_tur_07
+EkranTuru kare 13843 t=547.3 → acilis_tur_08
+EkranTuru kare 13845 t=547.9 → acilis_tur_09
+EkranTuru kare 13847 t=548.4 → acilis_tur_10
+EkranTuru kare 13849 t=549.0 → acilis_tur_11
+EkranTuru kare 13851 t=549.5 → acilis_tur_12
+EkranTuru kare 13853 t=550.1 → acilis_tur_13
+EkranTuru kare 13855 t=550.7 → acilis_tur_14
+EkranTuru kare 13857 t=551.2 → acilis_tur_15
+EkranTuru kare 13859 t=551.8 → acilis_tur_16
+EkranTuru kare 13861 t=552.3 → acilis_tur_17
+EkranTuru kare 13863 t=552.9 → acilis_tur_18
+EkranTuru kare 13865 t=553.4 → acilis_tur_19
+EkranTuru kare 13867 t=554.0 → acilis_tur_20
+EkranTuru kare 13869 t=554.5 → acilis_tur_21
+EkranTuru bekçi: kare 13869 adım acilis_tur_21
+EkranTuru kare 13871 t=555.1 → acilis_tur_22
+EkranTuru kare 13873 t=555.6 → acilis_tur_23
+EkranTuru kare 13875 t=556.2 → acilis_tur_24
+EkranTuru kare 13877 t=556.7 → acilis_tur_25
+EkranTuru kare 13879 t=557.3 → acilis_tur_26
+EkranTuru kare 13881 t=557.8 → acilis_tur_27
+EkranTuru kare 13883 t=558.4 → acilis_tur_28
+EkranTuru kare 13885 t=558.9 → acilis_tur_29
+EkranTuru kare 13887 t=559.5 → acilis_tur_30
+EkranTuru kare 13889 t=560.1 → acilis_tur_31
+EkranTuru kare 13891 t=560.6 → acilis_tur_32
+EkranTuru kare 13893 t=561.2 → acilis_tur_33
+EkranTuru kare 13895 t=561.7 → acilis_tur_34
+EkranTuru kare 13897 t=562.3 → acilis_tur_35
+EkranTuru kare 13899 t=562.8 → acilis_tur_36
+EkranTuru kare 13901 t=563.4 → acilis_tur_37
+EkranTuru kare 13903 t=564.0 → acilis_tur_38
+EkranTuru kare 13905 t=564.5 → acilis_tur_39
+EkranTuru bekçi: kare 13905 adım acilis_tur_39
+EkranTuru kare 13907 t=565.1 → acilis_tur_40
+EkranTuru kare 13909 t=565.7 → acilis_tur_41
+EkranTuru kare 13911 t=566.3 → acilis_tur_42
+EkranTuru kare 13913 t=566.8 → acilis_tur_43
+EkranTuru kare 13915 t=567.4 → acilis_tur_44
+EkranTuru kare 13917 t=567.9 → acilis_tur_45
+EkranTuru kare 13919 t=568.5 → acilis_tur_46
+EkranTuru kare 13921 t=569.1 → acilis_tur_47
+EkranTuru kare 13923 t=569.6 → acilis_tur_48
+EkranTuru kare 13925 t=570.2 → acilis_tur_49
+EkranTuru kare 13927 t=570.8 → acilis_tur_50
+EkranTuru kare 13929 t=571.3 → acilis_tur_51
+EkranTuru kare 13931 t=571.9 → acilis_tur_52
+EkranTuru kare 13933 t=572.4 → acilis_tur_53
+EkranTuru kare 13935 t=573.0 → acilis_tur_54
+EkranTuru kare 13937 t=573.5 → acilis_tur_55
+EkranTuru kare 13939 t=574.1 → acilis_tur_56
+EkranTuru kare 13941 t=574.6 → acilis_tur_57
+EkranTuru bekçi: kare 13941 adım acilis_tur_57
+EkranTuru kare 13943 t=575.1 → acilis_tur_58
+EkranTuru kare 13945 t=575.7 → acilis_tur_59
+EkranTuru kare 13947 t=576.3 → acilis_tur_60
+EkranTuru kare 13949 t=576.8 → acilis_tur_61
+EkranTuru kare 13951 t=577.3 → acilis_tur_62
+EkranTuru kare 13953 t=577.9 → acilis_tur_63
+EkranTuru kare 13955 t=578.4 → acilis_tur_64
+EkranTuru kare 13957 t=579.0 → acilis_tur_65
+EkranTuru kare 13961 t=580.1 → acilis_patlama_0080
+EkranTuru kare 13965 t=581.2 → acilis_patlama_0180
+EkranTuru kare 13969 t=582.3 → acilis_azalt
+EkranTuru kare 14019 t=584.1 → oyuncak_01_menu
+EkranTuru bekçi: kare 14022 adım oyuncak_01_menu
+EkranTuru kare 14064 t=593.1 → oyuncak_02_servis_once
+EkranTuru bekçi: kare 14067 adım oyuncak_02_servis_once
+EkranTuru kare 14084 t=598.5 → oyuncak_10_ralli
+EkranTuru kare 14098 t=601.3 → oyuncak_11_ralli
+EkranTuru kare 14112 t=604.1 → oyuncak_12_ralli
+EkranTuru bekçi: kare 14114 adım oyuncak_12_ralli
+EkranTuru kare 14126 t=607.0 → oyuncak_13_ralli
+EkranTuru kare 14140 t=609.8 → oyuncak_14_ralli
+EkranTuru kare 14154 t=612.7 → oyuncak_15_ralli
+EkranTuru bekçi: kare 14163 adım oyuncak_15_ralli
+EkranTuru kare 14168 t=615.4 → oyuncak_16_ralli
+EkranTuru kare 14182 t=618.2 → oyuncak_17_ralli
+EkranTuru kare 14196 t=621.1 → oyuncak_18_ralli
+EkranTuru kare 14210 t=624.0 → oyuncak_19_ralli
+EkranTuru bekçi: kare 14211 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14252 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14293 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14318 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14366 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14416 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14464 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14513 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14562 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14611 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14633 adım oyuncak_19_ralli
+EkranTuru bekçi: kare 14651 adım oyuncak_19_ralli
+EkranTuru kare 14726 t=739.1 → model_vitrin_tip_atlet
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14751 t=740.7 → model_vitrin_tip_kadin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14776 t=742.3 → model_vitrin_tip_uzun
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14801 t=743.9 → model_vitrin_tip_guclu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 14813 adım model_vitrin_tip_guclu
+EkranTuru kare 14851 t=746.6 → model_vitrin_sac_kisa
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14871 t=747.7 → model_vitrin_sac_yan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14891 t=748.8 → model_vitrin_sac_atkuyrugu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14911 t=749.6 → model_vitrin_sac_kazima
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14931 t=750.0 → model_vitrin_sac_kel
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14951 t=751.0 → model_vitrin_sac_topuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14971 t=752.3 → model_vitrin_sac_anime
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 14991 t=753.5 → model_vitrin_sac_orgu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 15010 adım model_vitrin_sac_orgu
+EkranTuru kare 15011 t=754.6 → model_vitrin_sac_afro
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15031 t=756.0 → model_vitrin_sac_rasta
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15051 t=757.1 → model_vitrin_sac_mullet
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15071 t=758.3 → model_vitrin_sac_mohikan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15091 t=759.5 → model_vitrin_sac_kirpi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15111 t=760.6 → model_vitrin_sac_iki_orgu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15131 t=761.7 → model_vitrin_sac_uzay
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15151 t=762.8 → model_vitrin_sac_pompadur
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15171 t=764.1 → model_vitrin_sac_ananas
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 15180 adım model_vitrin_sac_ananas
+EkranTuru kare 15191 t=765.2 → model_vitrin_sac_kase
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15211 t=766.4 → model_vitrin_sac_dalgali
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15231 t=767.5 → model_vitrin_sac_perde
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15251 t=768.7 → model_vitrin_sac_kut_bob
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15271 t=769.8 → model_vitrin_sac_duz_tepe
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15291 t=771.0 → model_vitrin_sac_daginik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15311 t=772.2 → model_vitrin_sac_kivircik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15331 t=773.4 → model_vitrin_sac_bukle
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 15350 adım model_vitrin_sac_bukle
+EkranTuru kare 15351 t=774.6 → model_vitrin_sac_kalp_topuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15371 t=775.8 → model_vitrin_sac_anten
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15391 t=777.1 → model_vitrin_sac_brokoli
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15411 t=778.3 → model_vitrin_sac_ibik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15431 t=779.6 → model_vitrin_sac_spagetti
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15451 t=780.8 → model_vitrin_sac_ruzgar
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15471 t=781.8 → model_vitrin_sac_gokkusagi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15491 t=782.9 → model_vitrin_sac_bulut
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15511 t=784.2 → model_vitrin_sac_alev
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 15517 adım model_vitrin_sac_alev
+EkranTuru kare 15531 t=785.4 → model_vitrin_sac_tuy_topuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15551 t=786.6 → model_vitrin_sac_yildirim
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15606 t=788.8 → model_vitrin_ayk_klasik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15631 t=789.3 → model_vitrin_ayk_hafif
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15656 t=789.7 → model_vitrin_ayk_yastikli
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15681 t=790.2 → model_vitrin_ayk_bilekli
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15706 t=790.7 → model_vitrin_ayk_karbon
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15760 t=791.9 → model_vitrin_sapka_kep
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15784 t=792.4 → model_vitrin_sapka_kep_ters
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15808 t=792.9 → model_vitrin_sapka_bere
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15832 t=793.4 → model_vitrin_sapka_kedi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15856 t=793.9 → model_vitrin_sapka_kulaklik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15880 t=794.4 → model_vitrin_sapka_tavsan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 15885 adım model_vitrin_sapka_tavsan
+EkranTuru kare 15904 t=794.9 → model_vitrin_sapka_ayi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15928 t=795.4 → model_vitrin_sapka_seytan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15952 t=795.9 → model_vitrin_sapka_buyucu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 15976 t=796.4 → model_vitrin_sapka_yildiz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16000 t=796.9 → model_vitrin_sapka_demir
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16024 t=797.7 → model_vitrin_sapka_boynuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16048 t=798.5 → model_vitrin_sapka_sovalye
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16072 t=799.0 → model_vitrin_sapka_tac
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16096 t=799.6 → model_vitrin_sapka_kapson
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16120 t=800.1 → model_vitrin_sapka_kemik_buyucu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16144 t=800.6 → model_vitrin_sapka_hale
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16168 t=801.1 → model_vitrin_sapka_pervane
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16192 t=801.6 → model_vitrin_sapka_tencere
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16216 t=802.1 → model_vitrin_sapka_mantar
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16240 t=802.6 → model_vitrin_sapka_kaktus
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16264 t=803.1 → model_vitrin_sapka_ordek
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16288 t=803.6 → model_vitrin_sapka_top_sapka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16312 t=804.1 → model_vitrin_sapka_simit
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 16335 adım model_vitrin_sapka_simit
+EkranTuru kare 16336 t=804.6 → model_vitrin_sapka_ufo
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16360 t=805.1 → model_vitrin_sapka_noel_sapka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16384 t=805.6 → model_vitrin_sapka_geyik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16408 t=806.2 → model_vitrin_sapka_hediye_sapka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16432 t=806.7 → model_vitrin_sapka_isik_tac
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16456 t=807.2 → model_vitrin_sapka_kardan_sapka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16480 t=807.7 → model_vitrin_sapka_cam_agaci
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16504 t=808.2 → model_vitrin_sapka_orumcek
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16528 t=808.7 → model_vitrin_sapka_hayalet
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16552 t=809.2 → model_vitrin_sapka_balkabagi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16576 t=809.8 → model_vitrin_sapka_cicek_tac
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16600 t=810.3 → model_vitrin_sapka_kurbaga
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16624 t=810.8 → model_vitrin_sapka_tek_boynuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16648 t=811.3 → model_vitrin_sapka_kirmizi_baslik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16672 t=811.8 → model_vitrin_sapka_fes
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16696 t=812.3 → model_vitrin_sapka_hasir
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16720 t=812.8 → model_vitrin_sapka_viking
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16744 t=813.3 → model_vitrin_sapka_sombrero
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16768 t=813.8 → model_vitrin_sapka_kavuk
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16792 t=814.3 → model_vitrin_sapka_dondurma
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 16803 adım model_vitrin_sapka_dondurma
+EkranTuru kare 16816 t=814.8 → model_vitrin_sapka_cupcake
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16840 t=815.4 → model_vitrin_sapka_dev_tuy
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16894 t=816.4 → model_vitrin_yuz_gunes
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16918 t=816.9 → model_vitrin_yuz_yuvarlak
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16942 t=817.4 → model_vitrin_yuz_boya
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16966 t=817.9 → model_vitrin_yuz_biyik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 16990 t=818.4 → model_vitrin_yuz_korsan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17014 t=818.9 → model_vitrin_yuz_kirmizi_burun
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17038 t=819.5 → model_vitrin_yuz_noel_sakal
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17062 t=819.9 → model_vitrin_yuz_vampir_dis
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17086 t=820.4 → model_vitrin_yuz_pirilti
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17110 t=820.9 → model_vitrin_yuz_pos_biyik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17134 t=821.4 → model_vitrin_yuz_krema_biyik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17158 t=821.9 → model_vitrin_yuz_nefes_bandi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17182 t=822.4 → model_vitrin_yuz_yara_bandi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17206 t=822.9 → model_vitrin_yuz_kalin_kas
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17230 t=823.4 → model_vitrin_yuz_kare_gozluk
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17254 t=823.9 → model_vitrin_yuz_spor_gozluk
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17278 t=824.4 → model_vitrin_yuz_kecisakal
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 17285 adım model_vitrin_yuz_kecisakal
+EkranTuru kare 17302 t=824.9 → model_vitrin_yuz_monokl
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17326 t=825.4 → model_vitrin_yuz_duduk
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17350 t=825.9 → model_vitrin_yuz_pilot
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17374 t=826.4 → model_vitrin_yuz_yildiz_gozluk
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17398 t=826.9 → model_vitrin_yuz_kalp_gozluk
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17422 t=827.4 → model_vitrin_yuz_dalgic
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17446 t=827.9 → model_vitrin_yuz_sakiz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17470 t=828.4 → model_vitrin_yuz_tuy_biyik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17494 t=828.9 → model_vitrin_yuz_vizor
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17524 t=829.6 → menu_karakter_sirt
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17548 t=830.2 → model_vitrin_sirt_gezgin_pelerin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17572 t=830.8 → model_vitrin_sirt_ayi_pelerin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17596 t=831.4 → model_vitrin_sirt_jetpack
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17620 t=831.9 → model_vitrin_sirt_sovalye_pelerin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17644 t=832.5 → model_vitrin_sirt_yarasa_kanat
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17668 t=833.0 → model_vitrin_sirt_yildiz_pelerin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17692 t=833.6 → model_vitrin_sirt_golge_pelerin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17716 t=834.2 → model_vitrin_sirt_ruh_pelerin
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 17733 adım model_vitrin_sirt_ruh_pelerin
+EkranTuru kare 17740 t=834.8 → model_vitrin_sirt_melek_kanat
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17764 t=835.3 → model_vitrin_sirt_top_tupu
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17788 t=835.8 → model_vitrin_sirt_kurma
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17812 t=836.4 → model_vitrin_sirt_kaplumbaga
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17836 t=836.9 → model_vitrin_sirt_balon
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17860 t=837.5 → model_vitrin_sirt_tavus
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17884 t=838.1 → model_vitrin_sirt_seker_baston
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17908 t=838.9 → model_vitrin_sirt_hediye_cuvali
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17932 t=839.5 → model_vitrin_sirt_havai_fisek
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17956 t=840.0 → model_vitrin_sirt_cam_sirt
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 17980 t=840.6 → model_vitrin_sirt_supurge
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18004 t=841.2 → model_vitrin_sirt_fasulye
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18028 t=841.7 → model_vitrin_sirt_kelebek_kanat
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18052 t=842.3 → model_vitrin_sirt_ejderha_kanat
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18076 t=842.9 → model_vitrin_sirt_saz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18100 t=843.5 → model_vitrin_sirt_davul
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18124 t=844.0 → model_vitrin_sirt_yelpaze
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18148 t=844.6 → model_vitrin_sirt_lolipop
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 18149 adım model_vitrin_sirt_lolipop
+EkranTuru kare 18172 t=845.1 → model_vitrin_sirt_raket_canta
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18196 t=845.8 → model_vitrin_kol_kapak
+EkranTuru kare 18200 t=846.0 → model_vitrin_kol_kapak_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18224 t=846.6 → model_vitrin_kol_kalkan
+EkranTuru kare 18228 t=846.8 → model_vitrin_kol_kalkan_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18252 t=847.4 → model_vitrin_kol_dur
+EkranTuru kare 18256 t=847.6 → model_vitrin_kol_dur_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18280 t=848.2 → model_vitrin_kol_pizza
+EkranTuru kare 18284 t=848.4 → model_vitrin_kol_pizza_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18308 t=849.0 → model_vitrin_kol_yildiz_kalkan
+EkranTuru kare 18312 t=849.2 → model_vitrin_kol_yildiz_kalkan_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18336 t=849.8 → model_vitrin_kol_kurabiye
+EkranTuru kare 18340 t=850.0 → model_vitrin_kol_kurabiye_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18364 t=850.7 → model_vitrin_kol_celenk
+EkranTuru kare 18368 t=850.9 → model_vitrin_kol_celenk_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18392 t=851.5 → model_vitrin_kol_kar_tanesi
+EkranTuru kare 18396 t=851.7 → model_vitrin_kol_kar_tanesi_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18420 t=852.3 → model_vitrin_kol_kabak_kalkan
+EkranTuru kare 18424 t=852.5 → model_vitrin_kol_kabak_kalkan_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18448 t=853.1 → model_vitrin_kol_ag_kalkan
+EkranTuru kare 18452 t=853.3 → model_vitrin_kol_ag_kalkan_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18476 t=853.9 → model_vitrin_kol_dev_yuzuk
+EkranTuru kare 18480 t=854.1 → model_vitrin_kol_dev_yuzuk_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 18502 adım model_vitrin_kol_dev_yuzuk_2
+EkranTuru kare 18504 t=854.8 → model_vitrin_kol_ugur_bocegi
+EkranTuru kare 18508 t=854.9 → model_vitrin_kol_ugur_bocegi_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18532 t=855.6 → model_vitrin_kol_tef
+EkranTuru kare 18536 t=855.8 → model_vitrin_kol_tef_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18560 t=856.4 → model_vitrin_kol_kilim
+EkranTuru kare 18564 t=856.6 → model_vitrin_kol_kilim_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18588 t=857.2 → model_vitrin_kol_donut
+EkranTuru kare 18592 t=857.4 → model_vitrin_kol_donut_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18616 t=858.1 → model_vitrin_kol_tuy_kalkan
+EkranTuru kare 18620 t=858.2 → model_vitrin_kol_tuy_kalkan_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18644 t=858.9 → model_vitrin_bel_tutu
+EkranTuru kare 18648 t=859.1 → model_vitrin_bel_tutu_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18672 t=859.7 → model_vitrin_bel_noel_kemer
+EkranTuru kare 18676 t=859.9 → model_vitrin_bel_noel_kemer_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18700 t=860.5 → model_vitrin_bel_seytan_kuyruk
+EkranTuru kare 18704 t=860.7 → model_vitrin_bel_seytan_kuyruk_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18728 t=861.3 → model_vitrin_bel_simit_bel
+EkranTuru kare 18732 t=861.5 → model_vitrin_bel_simit_bel_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18756 t=862.1 → model_vitrin_bel_kedi_kuyruk
+EkranTuru kare 18760 t=862.3 → model_vitrin_bel_kedi_kuyruk_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18784 t=862.9 → model_vitrin_bel_kazan
+EkranTuru kare 18788 t=863.1 → model_vitrin_bel_kazan_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18812 t=863.7 → model_vitrin_bel_yaprak_etek
+EkranTuru kare 18816 t=863.9 → model_vitrin_bel_yaprak_etek_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18840 t=864.5 → model_vitrin_bel_ejderha_kuyruk
+EkranTuru bekçi: kare 18843 adım model_vitrin_bel_ejderha_kuyruk
+EkranTuru kare 18844 t=864.7 → model_vitrin_bel_ejderha_kuyruk_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18868 t=865.3 → model_vitrin_bel_obi
+EkranTuru kare 18872 t=865.5 → model_vitrin_bel_obi_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18896 t=866.1 → model_vitrin_bel_pullu_kusak
+EkranTuru kare 18900 t=866.3 → model_vitrin_bel_pullu_kusak_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18924 t=866.9 → model_vitrin_bel_kilt
+EkranTuru kare 18928 t=867.1 → model_vitrin_bel_kilt_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18952 t=867.7 → model_vitrin_bel_makaron_kusak
+EkranTuru kare 18956 t=867.9 → model_vitrin_bel_makaron_kusak_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 18980 t=868.5 → model_vitrin_bel_havlu
+EkranTuru kare 18984 t=868.7 → model_vitrin_bel_havlu_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19014 t=869.3 → menu_karakter_ayak
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19038 t=869.8 → model_vitrin_ayak_kanvas
+EkranTuru kare 19042 t=869.9 → model_vitrin_ayak_kanvas_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19066 t=870.5 → model_vitrin_ayak_tombul_taban
+EkranTuru kare 19070 t=870.6 → model_vitrin_ayak_tombul_taban_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19094 t=871.1 → model_vitrin_ayak_cizme
+EkranTuru kare 19098 t=871.2 → model_vitrin_ayak_cizme_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19122 t=871.8 → model_vitrin_ayak_yuksek_bilek
+EkranTuru kare 19126 t=871.9 → model_vitrin_ayak_yuksek_bilek_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19150 t=872.4 → model_vitrin_ayak_takunya
+EkranTuru kare 19154 t=872.5 → model_vitrin_ayak_takunya_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19178 t=873.0 → model_vitrin_ayak_elf
+EkranTuru kare 19182 t=873.2 → model_vitrin_ayak_elf_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19206 t=873.7 → model_vitrin_ayak_kabak_pabuc
+EkranTuru kare 19210 t=873.8 → model_vitrin_ayak_kabak_pabuc_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19234 t=874.3 → model_vitrin_ayak_ordek_terlik
+EkranTuru kare 19238 t=874.5 → model_vitrin_ayak_ordek_terlik_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 19244 adım model_vitrin_ayak_ordek_terlik_2
+EkranTuru kare 19262 t=875.0 → model_vitrin_ayak_tavsan_patik
+EkranTuru kare 19266 t=875.1 → model_vitrin_ayak_tavsan_patik_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19290 t=875.6 → model_vitrin_ayak_paten
+EkranTuru kare 19294 t=875.8 → model_vitrin_ayak_paten_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19318 t=876.3 → model_vitrin_ayak_dinozor
+EkranTuru kare 19322 t=876.4 → model_vitrin_ayak_dinozor_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19346 t=876.9 → model_vitrin_ayak_yayli
+EkranTuru kare 19350 t=877.1 → model_vitrin_ayak_yayli_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19374 t=877.6 → model_vitrin_ayak_roket
+EkranTuru kare 19378 t=877.7 → model_vitrin_ayak_roket_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19402 t=878.2 → model_vitrin_ayak_bulut_taban
+EkranTuru kare 19406 t=878.3 → model_vitrin_ayak_bulut_taban_2
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 19430 t=879.4 → menu_karakter_sirt_hepsini_al
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 19459 adım menu_karakter_sirt_hepsini_al
+EkranTuru bekçi: kare 19506 adım menu_karakter_sirt_hepsini_al
+EkranTuru bekçi: kare 19553 adım menu_karakter_sirt_hepsini_al
+EkranTuru bekçi: kare 19600 adım menu_karakter_sirt_hepsini_al
+EkranTuru bekçi: kare 19644 adım menu_karakter_sirt_hepsini_al
+EkranTuru bekçi: kare 19690 adım menu_karakter_sirt_hepsini_al
+EkranTuru bekçi: kare 19737 adım menu_karakter_sirt_hepsini_al
+EkranTuru bekçi: kare 19785 adım menu_karakter_sirt_hepsini_al
+EkranTuru kare 19815 t=961.4 → model_mac_isin_ralli
+EkranTuru kare 19825 t=964.6 → model_dizilis_mac
+EkranTuru bekçi: kare 19825 adım model_dizilis_mac
+EkranTuru bekçi: kare 19837 adım model_dizilis_mac
+EkranTuru bekçi: kare 19879 adım model_dizilis_mac
+EkranTuru kare 19885 t=985.7 → model_gecis_oyuncak
+EkranTuru kare 19925 t=987.5 → model_gecis_oyuncak_vitrin
+EkranTuru kare 20005 t=991.4 → desen_sayfa
+EkranTuru kare 20033 t=993.1 → desen_duz
+EkranTuru kare 20039 t=993.5 → desen_duz_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 20052 adım desen_duz_arka
+EkranTuru kare 20057 t=994.9 → desen_k_hafif
+EkranTuru kare 20063 t=995.2 → desen_k_hafif_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20081 t=995.7 → desen_k_nefes
+EkranTuru kare 20087 t=996.0 → desen_k_nefes_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20105 t=997.2 → desen_k_esnek
+EkranTuru kare 20111 t=997.6 → desen_k_esnek_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20129 t=998.8 → desen_gogus
+EkranTuru kare 20135 t=999.2 → desen_gogus_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20153 t=1000.3 → desen_yan_serit
+EkranTuru kare 20159 t=1000.6 → desen_yan_serit_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20177 t=1001.4 → desen_cift_serit
+EkranTuru kare 20183 t=1001.6 → desen_cift_serit_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20201 t=1002.1 → desen_omuz
+EkranTuru kare 20207 t=1002.3 → desen_omuz_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20225 t=1002.8 → desen_degrade
+EkranTuru kare 20231 t=1003.0 → desen_degrade_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20249 t=1003.4 → desen_v_kusak
+EkranTuru kare 20255 t=1003.6 → desen_v_kusak_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20273 t=1004.1 → desen_amblem
+EkranTuru kare 20279 t=1004.3 → desen_amblem_arka
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 20293 adım desen_amblem_arka
+EkranTuru kare 20297 t=1004.8 → desen_gogus_beyaz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20328 t=1005.7 → desen_v_kusak_kedi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 20374 t=1007.3 → tuycuk_01_menu
+EkranTuru kare 20404 t=1009.0 → tuycuk_01_soyunma
+EkranTuru kare 20434 t=1010.1 → model_tuycuk_karakter_ayakkabi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20474 t=1010.9 → model_tuycuk_sapka_tavsan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20518 t=1011.9 → model_tuycuk_sirt
+EkranTuru kare 20543 t=1012.5 → model_tuycuk_vitrin_ayakkabi_klasik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20568 t=1013.0 → model_tuycuk_vitrin_ayakkabi_hafif
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20593 t=1013.5 → model_tuycuk_vitrin_ayakkabi_yastikli
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20618 t=1014.1 → model_tuycuk_vitrin_ayakkabi_bilekli
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20643 t=1014.6 → model_tuycuk_vitrin_ayakkabi_karbon
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 20643 adım model_tuycuk_vitrin_ayakkabi_karbon
+EkranTuru kare 20673 t=1015.2 → model_tuycuk_karakter_kiyafet
+EkranTuru kare 20693 t=1015.6 → model_tuycuk_vitrin_forma_mavi
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20713 t=1016.0 → model_tuycuk_vitrin_forma_fistik
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20733 t=1016.5 → model_tuycuk_vitrin_forma_mor
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20753 t=1016.9 → model_tuycuk_vitrin_arka
+EkranTuru kare 20773 t=1017.3 → model_tuycuk_vitrin_yuz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 20793 t=1017.7 → model_tuycuk_vitrin_bant_ter
+EkranTuru kare 20813 t=1018.1 → model_tuycuk_vitrin_tutus_drive
+EkranTuru kare 20833 t=1018.5 → model_tuycuk_vitrin_tutus_bh_drive
+EkranTuru kare 20853 t=1018.9 → model_tuycuk_vitrin_tutus_net
+EkranTuru kare 20873 t=1019.3 → model_tuycuk_vitrin_tutus_serve
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 20906 adım model_tuycuk_vitrin_tutus_serve
+EkranTuru kare 20923 t=1027.9 → tuycuk_02_servis_once
+EkranTuru kare 20941 t=1032.4 → tuycuk_10_ralli
+EkranTuru bekçi: kare 20952 adım tuycuk_10_ralli
+EkranTuru kare 20955 t=1035.2 → tuycuk_11_ralli
+EkranTuru kare 20969 t=1038.0 → tuycuk_12_ralli
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 20998 adım tuycuk_12_ralli
+EkranTuru kare 21034 t=1053.2 → saha_neon
+EkranTuru bekçi: kare 21040 adım saha_neon
+EkranTuru bekçi: kare 21080 adım saha_neon
+EkranTuru kare 21094 t=1068.1 → saha_turnuva
+EkranTuru bekçi: kare 21127 adım saha_turnuva
+EkranTuru kare 21154 t=1079.7 → saha_okul
+EkranTuru bekçi: kare 21179 adım saha_okul
+EkranTuru kare 21214 t=1091.3 → saha_park
+EkranTuru bekçi: kare 21230 adım saha_park
+EkranTuru kare 21274 t=1103.4 → kamera_alcak
+EkranTuru bekçi: kare 21280 adım kamera_alcak
+EkranTuru kare 21309 t=1110.6 → kadraj_tepe_ben_alcak
+EkranTuru bekçi: kare 21329 adım kadraj_tepe_ben_alcak
+EkranTuru kare 21343 t=1117.2 → kadraj_tepe_rakip_alcak
+EkranTuru bekçi: kare 21375 adım kadraj_tepe_rakip_alcak
+EkranTuru kare 21403 t=1131.1 → kamera_ust
+EkranTuru bekçi: kare 21418 adım kamera_ust
+EkranTuru kare 21438 t=1139.2 → kadraj_tepe_ben_ust
+EkranTuru bekçi: kare 21461 adım kadraj_tepe_ben_ust
+EkranTuru kare 21472 t=1146.9 → kadraj_tepe_rakip_ust
+EkranTuru bekçi: kare 21509 adım kadraj_tepe_rakip_ust
+EkranTuru kare 21532 t=1159.2 → kamera_yayin
+EkranTuru bekçi: kare 21558 adım kamera_yayin
+EkranTuru kare 21567 t=1166.5 → kadraj_tepe_ben_yayin
+EkranTuru kare 21597 t=1168.0 → menu_kadraj_donus
+EkranTuru kare 21631 t=1174.5 → kadraj_tepe_rakip_yayin
+EkranTuru bekçi: kare 21631 adım kadraj_tepe_rakip_yayin
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru bekçi: kare 21677 adım kadraj_tepe_rakip_yayin
+EkranTuru kare 21702 t=1190.0 → kamera_alcak_se
+EkranTuru bekçi: kare 21723 adım kamera_alcak_se
+EkranTuru kare 21737 t=1197.7 → kadraj_tepe_ben_alcak_se
+EkranTuru bekçi: kare 21769 adım kadraj_tepe_ben_alcak_se
+EkranTuru kare 21771 t=1205.1 → kadraj_tepe_rakip_alcak_se
+EkranTuru bekçi: kare 21809 adım kadraj_tepe_rakip_alcak_se
+EkranTuru kare 21831 t=1220.0 → kamera_ust_se
+EkranTuru bekçi: kare 21849 adım kamera_ust_se
+EkranTuru kare 21866 t=1228.7 → kadraj_tepe_ben_ust_se
+EkranTuru bekçi: kare 21890 adım kadraj_tepe_ben_ust_se
+EkranTuru kare 21900 t=1236.9 → kadraj_tepe_rakip_ust_se
+EkranTuru bekçi: kare 21935 adım kadraj_tepe_rakip_ust_se
+EkranTuru kare 21960 t=1250.1 → kamera_yayin_se
+EkranTuru bekçi: kare 21980 adım kamera_yayin_se
+EkranTuru kare 21995 t=1257.9 → kadraj_tepe_ben_yayin_se
+EkranTuru bekçi: kare 22026 adım kadraj_tepe_ben_yayin_se
+EkranTuru kare 22029 t=1265.3 → kadraj_tepe_rakip_yayin_se
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru kare 22074 t=1274.6 → kadraj_tepe_ben_yayin_azalt
+EkranTuru bekçi: kare 22074 adım kadraj_tepe_ben_yayin_azalt
+EkranTuru kare 22108 t=1281.5 → kadraj_tepe_rakip_yayin_azalt
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru bekçi: kare 22122 adım kadraj_tepe_rakip_yayin_azalt
+EkranTuru kare 22154 t=1291.8 → kadraj_tepe_ben_yayin_pm
+EkranTuru bekçi: kare 22166 adım kadraj_tepe_ben_yayin_pm
+EkranTuru kare 22188 t=1299.3 → kadraj_tepe_rakip_yayin_pm
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru bekçi: kare 22212 adım kadraj_tepe_rakip_yayin_pm
+EkranTuru bekçi: kare 22256 adım kadraj_tepe_rakip_yayin_pm
+EkranTuru bekçi: kare 22300 adım kadraj_tepe_rakip_yayin_pm
+EkranTuru bekçi: kare 22342 adım kadraj_tepe_rakip_yayin_pm
+EkranTuru bekçi: kare 22387 adım kadraj_tepe_rakip_yayin_pm
+EkranTuru bekçi: kare 22431 adım kadraj_tepe_rakip_yayin_pm
+EkranTuru kare 22470 t=1363.2 → imza_mermi_yok
+EkranTuru bekçi: kare 22476 adım imza_mermi_yok
+EkranTuru bekçi: kare 22521 adım imza_mermi_yok
+EkranTuru bekçi: kare 22566 adım imza_mermi_yok
+EkranTuru bekçi: kare 22611 adım imza_mermi_yok
+EkranTuru bekçi: kare 22655 adım imza_mermi_yok
+EkranTuru bekçi: kare 22699 adım imza_mermi_yok
+EkranTuru bekçi: kare 22743 adım imza_mermi_yok
+EkranTuru kare 22745 t=1425.0 → imza_duvar_azalt_yok
+EkranTuru kare 22759 t=1427.5 → rakip_giris
+EkranTuru bekçi: kare 22792 adım rakip_giris
+EkranTuru bekçi: kare 22840 adım rakip_giris
+EkranTuru bekçi: kare 22888 adım rakip_giris
+EkranTuru bekçi: kare 22936 adım rakip_giris
+EkranTuru bekçi: kare 22984 adım rakip_giris
+EkranTuru bekçi: kare 23032 adım rakip_giris
+EkranTuru bekçi: kare 23079 adım rakip_giris
+EkranTuru bekçi: kare 23127 adım rakip_giris
+EkranTuru bekçi: kare 23175 adım rakip_giris
+EkranTuru bekçi: kare 23222 adım rakip_giris
+EkranTuru kare 23239 t=1528.2 → sonsuz_oyun
+EkranTuru bekçi: kare 23270 adım sonsuz_oyun
+EkranTuru kare 23281 t=1536.9 → guc_yayi_drop
+EkranTuru kare 23313 t=1543.7 → guc_yayi_clear
+EkranTuru bekçi: kare 23317 adım guc_yayi_clear
+EkranTuru bekçi: kare 23367 adım guc_yayi_clear
+EkranTuru bekçi: kare 23416 adım guc_yayi_clear
+EkranTuru kare 23441 t=1569.7 → guc_yayi_smac
+EkranTuru bekçi: kare 23469 adım guc_yayi_smac
+EkranTuru bekçi: kare 23516 adım guc_yayi_smac
+EkranTuru bekçi: kare 23564 adım guc_yayi_smac
+EkranTuru bekçi: kare 23613 adım guc_yayi_smac
+EkranTuru bekçi: kare 23659 adım guc_yayi_smac
+EkranTuru bekçi: kare 23708 adım guc_yayi_smac
+EkranTuru bekçi: kare 23754 adım guc_yayi_smac
+EkranTuru bekçi: kare 23803 adım guc_yayi_smac
+EkranTuru kare 23806 t=1645.3 → gorev_kose_oyun
+EkranTuru bekçi: kare 23851 adım gorev_kose_oyun
+EkranTuru kare 23882 t=1661.1 → gorev_ilk_top
+EkranTuru bekçi: kare 23899 adım gorev_ilk_top
+EkranTuru kare 23910 t=1666.7 → gorev_gosterim
+EkranTuru bekçi: kare 23947 adım gorev_gosterim
+EkranTuru bekçi: kare 23995 adım gorev_gosterim
+EkranTuru bekçi: kare 24043 adım gorev_gosterim
+EkranTuru kare 24084 t=1703.3 → gorev_lab_kart
+EkranTuru bekçi: kare 24090 adım gorev_lab_kart
+EkranTuru kare 24138 t=1714.3 → gorev_sonuc
+EkranTuru bekçi: kare 24138 adım gorev_sonuc
+EkranTuru bekçi: kare 24192 adım gorev_sonuc
+EkranTuru bekçi: kare 24244 adım gorev_sonuc
+EkranTuru bekçi: kare 24297 adım gorev_sonuc
+EkranTuru kare 24318 t=1748.5 → gunun_maci_oyun
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 8095 unused Assets to reduce memory usage. Loaded Objects now: 5773.
+Total: 48.994152 ms (FindLiveObjects: 0.733056 ms CreateObjectMapping: 0.399516 ms MarkObjects: 32.344286 ms  DeleteObjects: 15.516888 ms)
+
+EkranTuru kare 24346 t=1753.8 → zafer_an_0.45
+EkranTuru kare 24349 t=1754.3 → zafer_an_1.00
+EkranTuru bekçi: kare 24351 adım zafer_an_1.00
+EkranTuru kare 24383 t=1758.0 → sonuc_galibiyet_tuy_1.00
+EkranTuru kare 24386 t=1758.3 → sonuc_galibiyet_tuy_1.35
+EkranTuru kare 24408 t=1760.5 → sonuc_galibiyet
+EkranTuru bekçi: kare 24435 adım sonuc_galibiyet
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 253 unused Assets to reduce memory usage. Loaded Objects now: 5780.
+Total: 32.764285 ms (FindLiveObjects: 0.427287 ms CreateObjectMapping: 0.102962 ms MarkObjects: 32.076493 ms  DeleteObjects: 0.157095 ms)
+
+EkranTuru kare 24502 t=1771.3 → sonuc_galibiyet_azalt
+EkranTuru bekçi: kare 24523 adım sonuc_galibiyet_azalt
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 253 unused Assets to reduce memory usage. Loaded Objects now: 5780.
+Total: 32.756641 ms (FindLiveObjects: 0.322755 ms CreateObjectMapping: 0.075703 ms MarkObjects: 32.219222 ms  DeleteObjects: 0.138470 ms)
+
+EkranTuru kare 24596 t=1783.1 → sonuc_buyuk_galibiyet
+EkranTuru bekçi: kare 24609 adım sonuc_buyuk_galibiyet
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 253 unused Assets to reduce memory usage. Loaded Objects now: 5785.
+Total: 46.860459 ms (FindLiveObjects: 0.316593 ms CreateObjectMapping: 0.076322 ms MarkObjects: 46.321740 ms  DeleteObjects: 0.145328 ms)
+
+EkranTuru kare 24665 t=1792.4 → sonuc_tr_galibiyet_tuy_1.00
+EkranTuru kare 24668 t=1792.7 → sonuc_tr_galibiyet_tuy_1.35
+EkranTuru bekçi: kare 24689 adım sonuc_tr_galibiyet_tuy_1.35
+EkranTuru kare 24691 t=1794.9 → sonuc_tr_galibiyet
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 253 unused Assets to reduce memory usage. Loaded Objects now: 5785.
+Total: 36.911756 ms (FindLiveObjects: 0.315712 ms CreateObjectMapping: 0.075361 ms MarkObjects: 36.397944 ms  DeleteObjects: 0.122371 ms)
+
+EkranTuru kare 24739 t=1803.1 → sonuc_yenilgi
+EkranTuru bekçi: kare 24751 adım sonuc_yenilgi
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 253 unused Assets to reduce memory usage. Loaded Objects now: 5785.
+Total: 30.793744 ms (FindLiveObjects: 0.332185 ms CreateObjectMapping: 0.083541 ms MarkObjects: 30.255063 ms  DeleteObjects: 0.122577 ms)
+
+EkranTuru bekçi: kare 24832 adım sonuc_yenilgi
+EkranTuru kare 24835 t=1815.0 → sonuc_seviye
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 253 unused Assets to reduce memory usage. Loaded Objects now: 5785.
+Total: 36.268840 ms (FindLiveObjects: 0.466471 ms CreateObjectMapping: 0.119321 ms MarkObjects: 35.544926 ms  DeleteObjects: 0.137541 ms)
+
+EkranTuru bekçi: kare 24908 adım sonuc_seviye
+EkranTuru kare 24930 t=1826.8 → sonuc_hedef_buyuk
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 253 unused Assets to reduce memory usage. Loaded Objects now: 5790.
+Total: 35.053846 ms (FindLiveObjects: 0.450871 ms CreateObjectMapping: 0.121731 ms MarkObjects: 34.356382 ms  DeleteObjects: 0.124397 ms)
+
+EkranTuru bekçi: kare 24986 adım sonuc_hedef_buyuk
+EkranTuru kare 25026 t=1838.4 → sonuc_hedef_hazir
+EkranTuru bekçi: kare 25062 adım sonuc_hedef_hazir
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru kare 25138 t=1854.0 → menu_se_oyna
+EkranTuru kare 25158 t=1854.3 → menu_se_kariyer
+EkranTuru kare 25178 t=1854.7 → menu_se_mac_karti
+EkranTuru bekçi: kare 25179 adım menu_se_mac_karti
+EkranTuru kare 25208 t=1856.3 → menu_se_soyunma
+EkranTuru kare 25228 t=1856.8 → menu_se_atolye
+EkranTuru kare 25258 t=1858.2 → menu_se_karakter
+EkranTuru kare 25283 t=1858.7 → menu_se_profil
+EkranTuru kare 25303 t=1859.8 → menu_se_hizli
+EkranTuru kare 25323 t=1862.1 → menu_se_seviye_yolu
+EkranTuru kare 25343 t=1862.9 → menu_se_gelisim
+EkranTuru kare 25363 t=1863.2 → menu_se_ayarlar
+EkranTuru kare 25388 t=1863.6 → menu_se_antrenman
+EkranTuru kare 25408 t=1864.2 → menu_se_gorev_karti
+EkranTuru kare 25433 t=1864.6 → menu_se_gunun_maci
+EkranTuru bekçi: kare 25436 adım menu_se_gunun_maci
+EkranTuru kare 25468 t=1865.3 → menu_se_x2_oyna
+EkranTuru kare 25488 t=1865.6 → menu_se_x2_kariyer
+EkranTuru kare 25508 t=1866.2 → menu_se_x2_mac_karti
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:667.00) world rect: (x:0.00, y:0.00, width:375.00, height:667.00)
+EkranTuru kare 25538 t=1867.6 → menu_se_x2_soyunma
+EkranTuru kare 25558 t=1868.0 → menu_se_x2_atolye
+EkranTuru kare 25578 t=1868.4 → menu_se_x2_profil
+EkranTuru kare 25598 t=1868.7 → menu_se_x2_hizli
+EkranTuru kare 25618 t=1869.1 → menu_se_x2_seviye_yolu
+EkranTuru kare 25638 t=1869.5 → menu_se_x2_gelisim
+EkranTuru kare 25658 t=1869.8 → menu_se_x2_ayarlar
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 894 unused Assets to reduce memory usage. Loaded Objects now: 5790.
+Total: 36.683773 ms (FindLiveObjects: 0.514635 ms CreateObjectMapping: 0.151224 ms MarkObjects: 35.368498 ms  DeleteObjects: 0.648930 ms)
+
+EkranTuru bekçi: kare 25698 adım menu_se_x2_ayarlar
+EkranTuru kare 25765 t=1881.5 → sonuc_se
+EkranTuru bekçi: kare 25786 adım sonuc_se
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 253 unused Assets to reduce memory usage. Loaded Objects now: 5805.
+Total: 49.782779 ms (FindLiveObjects: 0.321268 ms CreateObjectMapping: 0.077549 ms MarkObjects: 49.235716 ms  DeleteObjects: 0.147889 ms)
+
+EkranTuru kare 25862 t=1892.8 → sonuc_se_buyuk
+EkranTuru bekçi: kare 25876 adım sonuc_se_buyuk
+EkranTuru bekçi: kare 25922 adım sonuc_se_buyuk
+EkranTuru kare 25927 t=1905.7 → oyun_se
+EkranTuru kare 25930 t=1906.3 → oyun_se_sayi_yazi
+EkranTuru kare 25935 t=1907.5 → duraklat_se
+EkranTuru kare 25943 t=1909.3 → oyun_se_buyuk_sayi_yazi
+EkranTuru kare 25948 t=1910.4 → duraklat_se_buyuk
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru kare 25991 t=1912.3 → menu_13_oyna
+EkranTuru kare 26011 t=1912.6 → menu_13_kariyer
+EkranTuru kare 26031 t=1913.0 → menu_13_mac_karti
+EkranTuru kare 26061 t=1914.7 → menu_13_soyunma
+EkranTuru bekçi: kare 26061 adım menu_13_soyunma
+EkranTuru kare 26081 t=1915.1 → menu_13_atolye
+EkranTuru kare 26111 t=1916.8 → menu_13_karakter
+EkranTuru kare 26136 t=1917.4 → menu_13_profil
+EkranTuru kare 26156 t=1917.8 → menu_13_hizli
+EkranTuru kare 26176 t=1918.2 → menu_13_seviye_yolu
+EkranTuru kare 26196 t=1918.6 → menu_13_gelisim
+EkranTuru kare 26216 t=1918.9 → menu_13_ayarlar
+EkranTuru kare 26241 t=1919.4 → menu_13_antrenman
+EkranTuru kare 26261 t=1919.7 → menu_13_gorev_karti
+EkranTuru kare 26286 t=1920.5 → menu_13_gunun_maci
+EkranTuru bekçi: kare 26313 adım menu_13_gunun_maci
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 665 unused Assets to reduce memory usage. Loaded Objects now: 5825.
+Total: 31.072855 ms (FindLiveObjects: 0.333491 ms CreateObjectMapping: 0.084669 ms MarkObjects: 30.043781 ms  DeleteObjects: 0.610383 ms)
+
+EkranTuru kare 26381 t=1932.2 → sonuc_13
+EkranTuru bekçi: kare 26398 adım sonuc_13
+EkranTuru bekçi: kare 26445 adım sonuc_13
+EkranTuru kare 26446 t=1944.8 → oyun_13
+EkranTuru kare 26450 t=1945.6 → oyun_13_sayi_yazi
+EkranTuru kare 26455 t=1946.7 → duraklat_13
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru kare 26498 t=1948.6 → menu_pm_oyna
+EkranTuru kare 26518 t=1949.0 → menu_pm_kariyer
+EkranTuru kare 26538 t=1949.4 → menu_pm_mac_karti
+EkranTuru kare 26568 t=1951.3 → menu_pm_soyunma
+EkranTuru kare 26588 t=1951.8 → menu_pm_atolye
+EkranTuru kare 26618 t=1953.8 → menu_pm_karakter
+EkranTuru kare 26643 t=1954.3 → menu_pm_profil
+EkranTuru bekçi: kare 26645 adım menu_pm_profil
+EkranTuru kare 26663 t=1955.2 → menu_pm_hizli
+EkranTuru kare 26683 t=1955.7 → menu_pm_seviye_yolu
+EkranTuru kare 26703 t=1956.2 → menu_pm_gelisim
+EkranTuru kare 26723 t=1956.6 → menu_pm_ayarlar
+EkranTuru kare 26748 t=1957.0 → menu_pm_antrenman
+EkranTuru kare 26768 t=1957.4 → menu_pm_gorev_karti
+EkranTuru kare 26793 t=1957.9 → menu_pm_gunun_maci
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 425 unused Assets to reduce memory usage. Loaded Objects now: 5830.
+Total: 35.013479 ms (FindLiveObjects: 0.474774 ms CreateObjectMapping: 0.123376 ms MarkObjects: 33.883358 ms  DeleteObjects: 0.531377 ms)
+
+EkranTuru bekçi: kare 26832 adım menu_pm_gunun_maci
+EkranTuru kare 26882 t=1969.9 → sonuc_pm
+EkranTuru bekçi: kare 26907 adım sonuc_pm
+EkranTuru kare 26947 t=1983.9 → oyun_pm
+EkranTuru kare 26950 t=1984.6 → oyun_pm_sayi_yazi
+EkranTuru bekçi: kare 26950 adım oyun_pm_sayi_yazi
+EkranTuru kare 26955 t=1985.8 → duraklat_pm
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru kare 26998 t=1988.2 → menu_ipad_oyna
+EkranTuru kare 27018 t=1988.8 → menu_ipad_kariyer
+EkranTuru kare 27038 t=1989.4 → menu_ipad_mac_karti
+EkranTuru kare 27068 t=1992.4 → menu_ipad_soyunma
+EkranTuru kare 27088 t=1992.9 → menu_ipad_atolye
+EkranTuru bekçi: kare 27106 adım menu_ipad_atolye
+EkranTuru kare 27118 t=1995.9 → menu_ipad_karakter
+EkranTuru kare 27143 t=1996.6 → menu_ipad_profil
+EkranTuru kare 27163 t=1997.4 → menu_ipad_hizli
+EkranTuru kare 27183 t=1998.2 → menu_ipad_seviye_yolu
+EkranTuru kare 27203 t=1999.0 → menu_ipad_gelisim
+EkranTuru kare 27223 t=1999.5 → menu_ipad_ayarlar
+EkranTuru kare 27248 t=2000.1 → menu_ipad_antrenman
+EkranTuru kare 27268 t=2000.6 → menu_ipad_gorev_karti
+EkranTuru kare 27293 t=2001.6 → menu_ipad_gunun_maci
+EkranTuru bekçi: kare 27307 adım menu_ipad_gunun_maci
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 430 unused Assets to reduce memory usage. Loaded Objects now: 5841.
+Total: 48.661094 ms (FindLiveObjects: 0.332555 ms CreateObjectMapping: 0.091778 ms MarkObjects: 47.854645 ms  DeleteObjects: 0.381624 ms)
+
+EkranTuru bekçi: kare 27352 adım menu_ipad_gunun_maci
+EkranTuru kare 27361 t=2016.1 → sonuc_ipad
+EkranTuru bekçi: kare 27389 adım sonuc_ipad
+EkranTuru bekçi: kare 27417 adım sonuc_ipad
+EkranTuru kare 27426 t=2037.7 → oyun_ipad
+EkranTuru kare 27429 t=2038.8 → oyun_ipad_sayi_yazi
+EkranTuru kare 27434 t=2040.7 → duraklat_ipad
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 800 x 1300 @ 0 Hz
+EkranTuru kare 27497 t=2044.0 → menu_macsonu_oyna
+EkranTuru kare 27517 t=2044.4 → menu_macsonu_kariyer
+EkranTuru bekçi: kare 27524 adım menu_macsonu_kariyer
+EkranTuru kare 27547 t=2046.2 → menu_macsonu_soyunma
+EkranTuru kare 27577 t=2047.1 → menu_park_oyna
+EkranTuru bekçi: kare 27620 adım menu_park_oyna
+EkranTuru kare 27652 t=2061.7 → duraklat
+EkranTuru kare 27682 t=2063.0 → menu_bekleyen_oyna
+EkranTuru bekçi: kare 27692 adım menu_bekleyen_oyna
+EkranTuru kare 27712 t=2069.1 → bekleyen_devam
+EkranTuru kare 27713 t=2069.5 → geri_sayim_3
+EkranTuru kare 27714 t=2069.7 → geri_sayim_1
+EkranTuru kare 27744 t=2073.9 → usta_kart
+EkranTuru bekçi: kare 27748 adım usta_kart
+EkranTuru bekçi: kare 27790 adım usta_kart
+EkranTuru kare 27802 t=2087.2 → usta_halka
+EkranTuru bekçi: kare 27838 adım usta_halka
+EkranTuru bekçi: kare 27885 adım usta_halka
+EkranTuru kare 27922 t=2112.5 → usta_durus
+EkranTuru bekçi: kare 27932 adım usta_durus
+EkranTuru kare 27947 t=2117.8 → sevinc_sayi
+EkranTuru kare 27997 t=2121.1 → oyuncu_sec
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 28037 t=2123.4 → oyuncu_sec_kart
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 28087 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 28334 adım oyuncu_sec_kart
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1328 unused Assets to reduce memory usage. Loaded Objects now: 5938.
+Total: 50.785476 ms (FindLiveObjects: 0.381678 ms CreateObjectMapping: 0.110347 ms MarkObjects: 49.357770 ms  DeleteObjects: 0.935250 ms)
+
+EkranTuru bekçi: kare 28533 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 28581 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 28628 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 28676 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 28724 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 28772 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 28821 adım oyuncu_sec_kart
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 28870 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 28917 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 28968 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29016 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29065 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29113 adım oyuncu_sec_kart
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 29163 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29212 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29260 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29302 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29353 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29401 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29450 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29497 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29546 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29594 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29642 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29690 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29738 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29786 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29835 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29884 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29933 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 29978 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30025 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30074 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30116 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30166 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30215 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30262 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30312 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30362 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30413 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30461 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30510 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30554 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30604 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30651 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30699 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30748 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30796 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30841 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30890 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30938 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 30986 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 31032 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 31082 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 31173 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 31265 adım oyuncu_sec_kart
+EkranTuru bekçi: kare 31341 adım oyuncu_sec_kart
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
