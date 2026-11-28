@@ -1094,7 +1094,7 @@
    seçili turun duraklar çizgisi (altı 44 pt düğüm, aşama etiketleri), sekiz tur kutusu (4 × 2, büyük yazıda 2 sütun).
    Sarı yalnız Oyna ve "şimdi"de; seçili tur kutusu beyaz çerçeve. VS beyaz + mürekkep konturu (.vs'nin konturu; .vs sınıfı mutlak konumlu olduğu için kullanılmaz). */
 .kar-hero { padding: 0; overflow: hidden; margin-top: 10px; }
-.kar-hero-sahne { height: 120px; }
+.kar-hero-sahne { height: 120px; overflow: hidden; }   /* 2026-11-29 (fikir 02:06 #3): BWF kortu kutudan taşıp kart yazılarını çizgilerin üstüne bırakıyordu */
 .kisa .kar-hero-sahne, .buyuk-yazi .kar-hero-sahne { height: 84px; }
 .kar-hero-govde { padding: 12px 14px 14px 14px; }
 .kar-hero-ust { flex-direction: row; align-items: center; }
@@ -1116,6 +1116,7 @@
 .kar-tur-olcu { flex-shrink: 0; margin-left: 8px; }
 .kar-tur .tur-alt, .kar-tur-not { margin-left: 8px; margin-right: 8px; }
 .kar-adim { margin-top: 10px; }
+.kar-tur-eksik { margin: 8px 8px 0 8px; }   /* 2026-11-29: eksik satırı duraklar altında, hikâye ile aynı yan boşluk */
 .kar-adim-cizgi { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .kar-adim-dugumler { flex-direction: row; }
 .kar-adim-slot { flex-grow: 1; flex-basis: 0; min-height: 48px; align-items: center; justify-content: center; }
