@@ -315,7 +315,7 @@ namespace BirdieSmash.Game
             // Kordaj → gerginlik + renk, Grip → sap ölçüsü + renk. Model alımı yuva kademeleriyle birlikte Atölye'de kalır.
             // 2026-11-28 (yasin finalize turu, seçim 1A "işaretli şekilde devam et"; 7 Kas "tek Raket bölümü" kararının yerine):
             // raket iki yerde öğretiliyordu. Dolap yalnız görünüş; sap, gerginlik, model ve teknik sayfa Atölye'de. Tek satır yönlendirir.
-            var tk = Dugme(L.T("Teknik ayrıntı Atölye'de") + "  ›", () => { Tik(); SekmeAc(Sekme.Atolye); }, "kucuk-dugme"); tk.style.alignSelf = Align.FlexStart; tk.style.marginTop = 8; c.Add(tk);
+            var tk = GitSatir(L.T("Sap, gerginlik, teknik sayfa"), L.T("Atölye"), () => SekmeAc(Sekme.Atolye)); tk.style.marginTop = 8; c.Add(tk);
             c.Add(Grup(L.T("Görünüş"))); GorunumRozet(c);
             if (ps == null || ps == "kafa") KafaSekliSira(c);
             if (ps == null || ps == "cerceve")

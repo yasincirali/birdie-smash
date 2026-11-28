@@ -196,6 +196,18 @@ namespace BirdieSmash.Game
             Erisim.Etiket(d, ad, "dugme", false, false, degerler[s]);
             return d;
         }
+        // Git satırı (2026-11-28 finalize): DegerSatir görünüşü (solda ad, sağda değer + ›), dokununca başka yeri açar. Tek başına
+        // duran küçük hap düğmeler (Saha, Nasıl oynanır, Atölye yönlendirmesi) iPad'de sahipsiz yüzüyordu; liste satırı tam genişlik.
+        VisualElement GitSatir(string ad, string deger, Action a)
+        {
+            var d = new VisualElement(); d.AddToClassList("liste-satir"); d.AddToClassList("anahtar-satir");
+            var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
+            yz.Add(Yazi(ad, 15, "dugme-yazi"));
+            var dg = Yazi((string.IsNullOrEmpty(deger) ? "" : deger + "  ") + "›", 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
+            d.AddManipulator(new Clickable(() => { Tik(); a(); }));
+            Erisim.Etiket(d, ad, "dugme", false, false, deger);
+            return ListeGrup(d);
+        }
         // §6.4 grup: satırlar tek cam kartta, aralarında 1 pt ayırıcı (simgesiz satırda inset 16), son satırdan sonra yok.
         VisualElement ListeGrup(params VisualElement[] satirlar)
         {

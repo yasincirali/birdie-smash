@@ -570,10 +570,10 @@ namespace BirdieSmash.Game
             // mat, file çizgisi; okulda tahta çizgileri, gecede yıldız) ve kısa ad. Seçili çip turuncu + ✓ (yalnız renk değil).
             // Doku yok: renkler CourtView.SAHA'dan, saha rengi değişince önizleme de değişir. Dar ekranda/büyük yazıda Sigdir küçültür.
             // 2026-11-28 (yasin: "ux olarak sıkıntılı kısımları çıkar"): Hızlı maçta dört seçim grubu vardı; saha en az değiştirilen.
-            // Kapalı gelir: "Saha: Neon ›" satırı son seçimi söyler, dokununca çipler açılır (kademeli açma, §7). Seçim zaten kalıcı.
+            // Kapalı gelir: "Saha · Neon ›" değer satırı son seçimi söyler, dokununca çipler açılır (kademeli açma, §7). Seçim zaten kalıcı.
             int si = System.Array.IndexOf(CourtView.SIRA, Ayar.saha); string sAd = si >= 0 ? L.T(SAHA_KISA[si]) : "";
             var s1 = Satir(); s1.AddToClassList("sigdir-grup");   // dört ad tek ölçüde (SigdirOlc grup)
-            if (!sahaAcik) { var ac = Dugme(L.T("Saha: {0}", sAd) + "  ›", () => { Tik(); sahaAcik = true; Degisti(); }, "kucuk-dugme"); ac.style.alignSelf = Align.FlexStart; ac.style.marginTop = 12; c.Add(ac); return; }
+            if (!sahaAcik) { var ac = GitSatir(L.T("Saha"), sAd, () => { sahaAcik = true; Degisti(); }); ac.style.marginTop = 12; c.Add(ac); return; }
             c.Add(s1);
             for (int i = 0; i < CourtView.SIRA.Length; i++)
             {
