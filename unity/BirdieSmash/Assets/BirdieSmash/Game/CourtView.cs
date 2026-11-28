@@ -283,6 +283,10 @@ namespace BirdieSmash.Game
         // Cevre null = bugünkü görünüm. GameRoot kort anahtarına Cevre'yi katar: tur değişince kort bir kez, maç perdesinin
         // arkasında (Kur → MacKur) yeniden kurulur; maç içinde hiçbir şey değişmez. Tur kimliği metinde, renk süs (anlam taşımaz).
         public static string Cevre; public static bool CevreFinal;
+        // Tur mekânı (yasin 2026-11-29: "her turnuvada oynarken o temada bir sahada oynama yapılabilir mi, arka plan tribünler buna
+        // göre"): kariyer maçında arka duvar, o turun Kariyer kartındaki illüstrasyonun üst kısmı olur (Resources/ui/mekan_<tur+1>).
+        // Kort, çizgiler, fizik ve ön tribün aynı; değişen yalnız rakibin arkasındaki duvar. -1 = kariyer dışı, bugünkü görünüm.
+        public static int CevreTur = -1;
         // {duvar üst, duvar alt, LED} + flama çifti sırası (cift dizisindeki indisler)
         static readonly Dictionary<string, string[]> CEVRE = new Dictionary<string, string[]> {
             {"asya",new[]{"#5a2a3e","#160b14","#ff7a5c"}},{"avrupa",new[]{"#2b3f66","#0c1220","#8fb8ff"}},{"dunya",new[]{"#3a2f63","#0d0b1e","#f2c14e"}},
@@ -297,6 +301,8 @@ namespace BirdieSmash.Game
         static Material FlamaMat(Color c) { Material m; if (!flamaMat.TryGetValue(c, out m) || m == null) flamaMat[c] = m = Kit.Unlit(c); return m; }
         static void ArkaPlan(Transform k, string saha)
         {
+            var mg = CevreTur >= 0 ? Resources.Load<Texture2D>("ui/mekan_" + (CevreTur + 1)) : null;
+            if (mg != null) { MekanDuvar(k, mg); return; }
             string[] r; if (!ARKA.TryGetValue(saha, out r)) r = ARKA["salon"];
             var cr = CevreRenk(saha); if (cr != null) r = cr;
             var tex = new Texture2D(1, 64, TextureFormat.RGBA32, false); tex.wrapMode = TextureWrapMode.Clamp; Color a = Kit.Hex(r[0]), b = Kit.Hex(r[1]);
@@ -316,6 +322,17 @@ namespace BirdieSmash.Game
             var yild = Kit.Clear(new Color(1, .96f, .85f, .8f), Kit.RadialTex());
             for (int i = 0; i < 26; i++) { float s = .05f + (float)rnd.NextDouble() * .07f;
                 Kit.Prim(PrimitiveType.Quad, "yildiz", k, Kit.W(Court.MID + ((float)rnd.NextDouble() - .5f) * GEN * .9f, Y + .05f, 4.2f + (float)rnd.NextDouble() * 4.3f), new Vector3(s, s, 1), yild); }
+        }
+
+        // Tur mekânı duvarı: görselin fileden yukarısı (gökyüzü, şehir, salon tavanı; v .42–1, yanlardan %4 kırpılır, en-boy duvara
+        // yakın) 22 × 9 m'lik arka duvara gerilir. Beyaz tüy açık gökyüzünün önünde de okunsun diye %70 parlaklık (6 Kas kuralı:
+        // topun arkası koyu kalır), final basamağında %58 ("final gecesi"). Görselin kendi tribünü/silueti olduğu için ikinci kat,
+        // armatür ve flamalar (UstSalon) bu duvarda kurulmaz. Doku maç perdesinin arkasında, kort kurulurken bir kez yüklenir.
+        static void MekanDuvar(Transform k, Texture2D mg)
+        {
+            const float Y = -3.6f, GEN = 22, YUK = 9; float p = CevreFinal ? .58f : .7f;
+            var m = Kit.Clear(new Color(p, p, p, 1), mg); m.mainTextureOffset = new Vector2(.04f, .42f); m.mainTextureScale = new Vector2(.92f, .58f);
+            Kit.Prim(PrimitiveType.Quad, "mekan_duvar", k, Kit.W(Court.MID, Y, YUK / 2 - .2f), new Vector3(GEN, YUK, 1), m);
         }
 
         // Salonun üstü (2026-11-06, yasin: "yüksek clearlarda daha gerçeğe uygun kaplamalarla doldurulmalı"; öneri artifact'i YAP).
