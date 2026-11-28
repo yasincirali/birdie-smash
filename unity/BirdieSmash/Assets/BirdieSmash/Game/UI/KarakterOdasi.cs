@@ -315,7 +315,6 @@ namespace BirdieSmash.Game
             // Kordaj → gerginlik + renk, Grip → sap ölçüsü + renk. Model alımı yuva kademeleriyle birlikte Atölye'de kalır.
             // 2026-11-28 (yasin finalize turu, seçim 1A "işaretli şekilde devam et"; 7 Kas "tek Raket bölümü" kararının yerine):
             // raket iki yerde öğretiliyordu. Dolap yalnız görünüş; sap, gerginlik, model ve teknik sayfa Atölye'de. Tek satır yönlendirir.
-            var tk = GitSatir(L.T("Sap, gerginlik, teknik sayfa"), L.T("Atölye"), () => SekmeAc(Sekme.Atolye)); tk.style.marginTop = 8; c.Add(tk);
             c.Add(Grup(L.T("Görünüş"))); GorunumRozet(c);
             if (ps == null || ps == "kafa") KafaSekliSira(c);
             if (ps == null || ps == "cerceve")
@@ -333,7 +332,8 @@ namespace BirdieSmash.Game
                 ds.Add(Cip(L.T("Ana ve çapraz ayrı"), Ayar.RGOR["desen"] == "iki", () => { Ayar.RGOR["desen"] = "iki"; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }));
                 if (Ayar.RGOR["desen"] == "iki") RenkSira(c, "Çapraz teller", "tel2");
             }
-            if (ps == null || ps == "grip") TeknikKur(c);
+            // Yönlendirme sayfanın sonunda: görünüş sayfasının ilk satırı teknik olmasın (ilk tur karesi, 28 Kas).
+            var tk = GitSatir(L.T("Sap, gerginlik, teknik sayfa"), L.T("Atölye"), () => SekmeAc(Sekme.Atolye)); tk.style.marginTop = 16; c.Add(tk);
         }
         // Kafa şekli: üç biçim, örnek kare içinde biçimin kendisi çizili (yalnız adla değil); seçili ✓ + kalın çerçeve.
         void KafaSekliSira(VisualElement c)
