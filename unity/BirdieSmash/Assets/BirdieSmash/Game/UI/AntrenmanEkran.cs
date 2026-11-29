@@ -39,6 +39,8 @@ namespace BirdieSmash.Game
             if (antSaha < 0) antSaha = Mathf.Clamp(PlayerPrefs.GetInt(SAHA_ANAHTAR, 0), 0, Dril.GRUP.Length - 1);
             // Üstte iki giriş: Sonsuz ralli (ödülsüz, yalnız rekor) ve Temel ders (durumu: bitti ya da 15 adım). Büyük yazıda alt alta.
             var ust = Satir("ant-cift"); c.Add(ust);
+            // 2026-11-28: "Nasıl oynanır" yalnız Ayarlar'ın içindeydi; öğrenme yeri Antrenman, giriş burada da (ikincil, küçük).
+            var nas = GitSatir(L.T("Nasıl oynanır"), null, () => SayfaAc(Gezinti.NASIL)); nas.style.marginBottom = 8; c.Insert(c.IndexOf(ust), nas);
             int rk = GameRoot.SonsuzRekor;
             var sk = Dugme(L.T("Sonsuz ralli"), () => root.SonsuzOyna(), "ikincil-kart", rk > 0 ? L.T("Rekorun {0} vuruş", rk) : L.T("Kaçırana kadar, her 5 vuruşta hızlanır")); ust.Add(sk);
             { var ska = sk.Q<Label>(className: "dugme-alt"); if (ska != null) ska.AddToClassList("sonsuz-alt"); }

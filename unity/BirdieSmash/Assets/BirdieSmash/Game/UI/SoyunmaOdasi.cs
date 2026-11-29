@@ -357,6 +357,8 @@ namespace BirdieSmash.Game
             var bas = Satir("arali"); bas.style.flexWrap = Wrap.Wrap; bas.Add(Yazi(L.T("Sahada"), 16, "kalin")); bas.Add(esc); atlSahada.Add(bas);
             atlSahadaIc = new VisualElement(); atlSahada.Add(atlSahadaIc); SahadaIc(atlSahadaIc);
             TarzSatir(c);
+            // 2026-11-28 (finalize 1A): sap ölçüsü ve tel gerginliği Dolap'tan buraya geldi; raketin işlevi tek yerde.
+            c.Add(Grup(L.T("Raket ayarı"))); var ra = Kart("raket-kimlik"); c.Add(ra); SapSecici(ra); TelKur(c);
             c.Add(Grup(L.T("Yuvalar"))); var iz = Satir("izgara"); iz.AddToClassList("yuva-izgara"); c.Add(iz);
             foreach (var Y in Gear.YUVA) iz.Add(YuvaKare(Y));
             c.Add(Grup(L.T("Ayakkabı tabanı"))); TabanBolum(c);
@@ -513,28 +515,7 @@ namespace BirdieSmash.Game
             if (atlTarzAcik) TarzGovde(tarzKap); else tarzKap.style.display = DisplayStyle.None;
         }
 
-        // 2026-11-07 (yasin: "kordaj gerginliği kaybolmuş"; ölçüler gerçek raket diliyle): Atölye'nin ana ekranında takılı raketin
-        // gövde satırı ("3U · G5 · 300 mm · sert · 21–29 lbs") ve gerginlik. Gerginlik eskiden yalnız Kordaj yuvasının alt sayfasındaydı.
-        void RaketKimlikKart(VisualElement c, bool dolap = false)
-        {
-            var gr = Ayar.gear; GearModel r; if (!Gear.GEAR["raket"].TryGetValue(gr.raket, out r)) return;
-            c.Add(Grup(L.T("Raketin")));
-            var k = Kart("raket-kimlik"); c.Add(k);
-            var bas = Satir("arali"); k.Add(bas); bas.Add(Yazi(L.T(r.ad), 16, "kalin"));
-            int tmin, tmax; Gear.TelAralik(gr.raket, out tmin, out tmax); int tel = Mathf.RoundToInt(gr.tel);
-            // Aralık dışı yalnız renkle verilmez (fikir 22:10 #5a): ok + kısa söz.
-            bas.Add(Yazi(tel + " lbs" + (tel > tmax ? " · " + L.T("↑ önerinin üstü") : tel < tmin ? " · " + L.T("↓ önerinin altı") : ""), 15, tel < tmin || tel > tmax ? "durum-kilit" : "durum-gecti"));
-            string kim = Gear.Kimlik(r, SapYazi(gr), r.saft != null ? L.T(r.saft) : null); if (kim != null) k.Add(Yazi(kim, 13, "kimlik-satir"));
-            GearModel kd; string kdAd = Gear.GEAR["kordaj"].TryGetValue(gr.kordaj, out kd) ? L.T(kd.ad) + (kd.kalinlik.HasValue ? " " + KalinlikYaz(kd.kalinlik.Value) : "") : "";
-            // 2026-11-08 (inceleme #3): "raketin önerisi" aralığı kimlik satırında zaten yazıyorsa tekrar edilmez; verisiz rakette kalır.
-            bool aralikYazili = kim != null && r != null && r.telMin.HasValue && r.telMax.HasValue;
-            k.Add(Yazi(L.T("Kordaj") + ": " + kdAd + (aralikYazili ? "" : " · " + L.T("raketin önerisi {0}–{1} lbs", tmin, tmax)), 12, "soluk"));
-            if (dolap) SapSecici(k);
-            var d = Satir("arali"); d.style.marginTop = 8; k.Add(d);
-            if (dolap) { d.Add(Dugme(L.T("Raket modelleri"), () => YuvaAc("raket"), "dugme--hayalet")); d.Add(Dugme(L.T("Kordaj modelleri"), () => YuvaAc("tel"), "dugme--hayalet")); }
-            else d.Add(Dugme(L.T("Dolap'ta raket: gerginlik, sap, teknik sayfa"), () => SoyunmaSegment(2), "dugme--hayalet"));
-            Erisim.Etiket(bas, L.T(r.ad) + ", " + (kim ?? "") + ", " + L.T("Tel gerginliği") + " " + tel + " lbs", "metin");
-        }
+        // 2026-11-28 (finalize 1A): RaketKimlikKart (Dolap'taki kimlik + sap kartı) kalktı; sap ve gerginlik Atölye'nin "Raket ayarı" bölümünde.
         // Sap ölçüsü (dev thread kararı 2026-11-07): G4 kalın · G5 · G6 ince, ücretsiz, toplamı nötr; sargı (grip yuvası) üstüne biner.
         void SapSecici(VisualElement k)
         {

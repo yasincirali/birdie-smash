@@ -222,7 +222,8 @@ namespace BirdieSmash.Game
         void ZorlukParca(VisualElement cta, VisualElement c)
         {
             var z = new VisualElement(); z.AddToClassList("cta-zorluk");
-            z.Add(Yazi(L.T("Zorluk"), 12, "cta-zorluk-ust"));   // 2026-11-27: 12 pt alt sınır, soluklaştırma kalktı (fikir 12:06 #3) z.Add(Yazi(L.T(Ayar.ZorlukAd), 15, "cta-zorluk-ad"));
+            z.Add(Yazi(L.T("Zorluk"), 12, "cta-zorluk-ust"));   // 2026-11-27: 12 pt alt sınır, soluklaştırma kalktı (fikir 12:06 #3)
+            z.Add(Yazi(L.T(Ayar.ZorlukAd), 15, "cta-zorluk-ad"));   // 2026-11-28: bu satır bir birleştirmede üstteki yorumun içine kaymıştı, Oyna kartında zorluk adı görünmüyordu
             int ik = cta.IndexOf(cta.Q<VisualElement>(null, "cta-ikon")); if (ik < 0) cta.Add(z); else cta.Insert(ik, z);
             var satir = Satir("zorluk-acilir"); satir.style.display = DisplayStyle.None; ZorlukSatir(satir, c, false); c.Add(satir);
             z.AddManipulator(new Clickable(() =>
@@ -563,12 +564,17 @@ namespace BirdieSmash.Game
             c.Add(Grup(L.T("Maç uzunluğu")));
             var u = Satir(); c.Add(u); UzunlukSatir(u, c);
             if (!saha) return;
-            c.Add(Grup(L.T("Saha")));
+            if (sahaAcik) c.Add(Grup(L.T("Saha")));   // kapalıyken satırın kendisi "Saha: …" der
             // 2026-11-07 inceleme (fikir 02:06 #5, defter): saha 2×2 yazı çipiydi ("Okul (ahşap)" parantezli) ve sahanın neye
             // benzediğini söylemiyordu. Şimdi tek sıra çip (2026-11-26 Neon salon ile beş); her birinde sahanın kendi renkleriyle çizilmiş küçük kort (çevre,
             // mat, file çizgisi; okulda tahta çizgileri, gecede yıldız) ve kısa ad. Seçili çip turuncu + ✓ (yalnız renk değil).
             // Doku yok: renkler CourtView.SAHA'dan, saha rengi değişince önizleme de değişir. Dar ekranda/büyük yazıda Sigdir küçültür.
-            var s1 = Satir(); s1.AddToClassList("sigdir-grup"); c.Add(s1);   // dört ad tek ölçüde (SigdirOlc grup)
+            // 2026-11-28 (yasin: "ux olarak sıkıntılı kısımları çıkar"): Hızlı maçta dört seçim grubu vardı; saha en az değiştirilen.
+            // Kapalı gelir: "Saha · Neon ›" değer satırı son seçimi söyler, dokununca çipler açılır (kademeli açma, §7). Seçim zaten kalıcı.
+            int si = System.Array.IndexOf(CourtView.SIRA, Ayar.saha); string sAd = si >= 0 ? L.T(SAHA_KISA[si]) : "";
+            var s1 = Satir(); s1.AddToClassList("sigdir-grup");   // dört ad tek ölçüde (SigdirOlc grup)
+            if (!sahaAcik) { var ac = GitSatir(L.T("Saha"), sAd, () => { sahaAcik = true; Degisti(); }); ac.style.marginTop = 12; c.Add(ac); return; }
+            c.Add(s1);
             for (int i = 0; i < CourtView.SIRA.Length; i++)
             {
                 string id = CourtView.SIRA[i]; var sh = CourtView.SAHA[id];
@@ -581,6 +587,7 @@ namespace BirdieSmash.Game
                 Sigdir(d); s1.Add(d);
             }
         }
+        static bool sahaAcik;   // oturum içinde açık kalır (çip seçimi sayfayı yeniden kurar)
         static readonly string[] SAHA_KISA = { "Neon", "Salon", "Turnuva", "Okul", "Gece" };   // CourtView.SIRA sırası; uzun ad erişim etiketinde
         static VisualElement MiniSaha(Saha sh)
         {

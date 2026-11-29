@@ -313,9 +313,8 @@ namespace BirdieSmash.Game
             // 2026-11-07 (yasin: "tek Raket bölümü"; ölçüler profesyonel düzeyde): raketle ilgili her şey burada. Tüm raket görünümünde
             // önce işlev (kimlik, sap, gerginlik), sonra görünüş, en altta teknik sayfa. Parça seçilince o parçanın işlevi ve görünüşü:
             // Kordaj → gerginlik + renk, Grip → sap ölçüsü + renk. Model alımı yuva kademeleriyle birlikte Atölye'de kalır.
-            if (ps == null) { RaketKimlikKart(c, true); TelKur(c); }
-            else if (ps == "kordaj") TelKur(c);
-            else if (ps == "grip") RaketKimlikKart(c, true);   // 2026-11-19: Tutuş buraya açar; raketin kimliği (özellikleri) sap seçiciyle birlikte, teknik sayfa sonda
+            // 2026-11-28 (yasin finalize turu, seçim 1A "işaretli şekilde devam et"; 7 Kas "tek Raket bölümü" kararının yerine):
+            // raket iki yerde öğretiliyordu. Dolap yalnız görünüş; sap, gerginlik, model ve teknik sayfa Atölye'de. Tek satır yönlendirir.
             c.Add(Grup(L.T("Görünüş"))); GorunumRozet(c);
             if (ps == null || ps == "kafa") KafaSekliSira(c);
             if (ps == null || ps == "cerceve")
@@ -333,7 +332,8 @@ namespace BirdieSmash.Game
                 ds.Add(Cip(L.T("Ana ve çapraz ayrı"), Ayar.RGOR["desen"] == "iki", () => { Ayar.RGOR["desen"] = "iki"; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }));
                 if (Ayar.RGOR["desen"] == "iki") RenkSira(c, "Çapraz teller", "tel2");
             }
-            if (ps == null || ps == "grip") TeknikKur(c);
+            // Yönlendirme sayfanın sonunda: görünüş sayfasının ilk satırı teknik olmasın (ilk tur karesi, 28 Kas).
+            var tk = GitSatir(L.T("Raket ayarı"), L.T("Atölye"), () => SekmeAc(Sekme.Atolye)); tk.style.marginTop = 16; c.Add(tk);
         }
         // Kafa şekli: üç biçim, örnek kare içinde biçimin kendisi çizili (yalnız adla değil); seçili ✓ + kalın çerçeve.
         void KafaSekliSira(VisualElement c)
@@ -346,7 +346,7 @@ namespace BirdieSmash.Game
                 d.Add(Ikon(RaketSekil.Ikon(id), 30, on ? TURUNCU : Color.white));
                 // 2026-11-21 inceleme (fikir 12:06 #4): ad 10 pt ham beyazdı, seçili yalnız ikon rengiyle ayrılıyordu. 12 pt, renk USS'ten
                 // (.sekil-ornek .renk-kilit-yazi), seçiliye ortak Cip'teki ✓ (renk körü oyuncu için yalnız renk değil).
-                var y = Yazi(L.T(RaketSekil.Ad(id)), 12, "renk-kilit-yazi"); d.Add(y);
+                var y = Yazi(L.T(RaketSekil.Ad(id)), 12, "renk-kilit-yazi"); SozcukSigdir(y); d.Add(y);   // 2026-11-28: ×2'de "İzometrik" hece ortasından bölünüyordu
                 if (on) { var tk = Ikon(Ikonlar.Tik, 16, TURUNCU); tk.AddToClassList("renk-isin-isaret"); d.Add(tk); }
                 if (!on) d.AddManipulator(new Clickable(() => { Ayar.RGOR["kafa"] = k; Ayar.KaydetSonra(); Tik(); root.vitrin.Yenile(); root.vitrin.RaketParca("kafa", true); SoyunmaGovdeKur(true); }));
                 Erisim.Etiket(d, L.T("Kafa şekli") + ", " + L.T(RaketSekil.Ad(id)), "dugme", on); s.Add(d);

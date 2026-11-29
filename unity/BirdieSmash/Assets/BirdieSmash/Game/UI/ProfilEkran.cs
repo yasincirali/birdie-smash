@@ -355,6 +355,12 @@ namespace BirdieSmash.Game
                 td = Dugme(L.T("Tümünü göster ({0})", ids.Count) + "  ›", () => { Tik(); basarimTum = true; liste.Clear(); var yeni = new System.Collections.Generic.List<VisualElement>(); foreach (var id in ids) { bool gorunurdu = Basarim.Var(id) || yakin.Contains(id); BasarimSatir(liste, id, BasarimAdi(id)); if (!gorunurdu) yeni.Add(liste[liste.childCount - 1]); } td.RemoveFromHierarchy(); if (!Ayar.reduce) Kademeli(yeni, 0, 30, .18f, 8, 8); }, "kucuk-dugme");
                 c.Add(td);
             }
+            // 2026-11-28 (yasin: "ulaşılması zor menüleri çıkar"): Tüy dükkânı (reklamsız, geri yükleme dahil) yalnız üstteki küçük
+            // "+" ile açılıyordu; satın almayı geri yüklemek isteyen oyuncu onu bulamıyordu. Profil'in dibinde sakin bir satır;
+            // eşya sayfaları dükkâna yönlendirmez (ısrar yok kuralı).
+            c.Add(Grup(L.T("Mağaza")));
+            c.Add(GitSatir(L.T("Tüy dükkânı · Reklamsız"), null, DukkanAc));
+            c.Add(Yazi(L.T("Tüy paketleri, reklamsız sürüm, satın alımları geri yükle"), 12, "soluk"));
             c.Add(Bosluk(20));
         }
 
