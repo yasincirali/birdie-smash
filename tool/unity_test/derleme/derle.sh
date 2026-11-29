@@ -8,9 +8,9 @@
 #           bash tool/unity_test/derleme/derle.sh --taban  (bilinçli API değişikliğinden sonra tabanı yeniden yaz)
 set -euo pipefail
 cd "$(dirname "$0")"
-if [ ! -d .ue/lib/net35 ]; then
+if [ ! -d ue_dll/lib/net35 ]; then
   curl -fsSL -o /tmp/ue.nupkg https://api.nuget.org/v3-flatcontainer/unityengine.modules/2021.3.33/unityengine.modules.2021.3.33.nupkg
-  rm -rf .ue && mkdir .ue && unzip -q /tmp/ue.nupkg 'lib/*' -d .ue
+  rm -rf ue_dll && mkdir ue_dll && unzip -q /tmp/ue.nupkg "lib/*" -d ue_dll
 fi
 dotnet build -nologo -v q "-clp:NoSummary;ForceNoAlign" Derleme.csproj > /tmp/derleme.log 2>&1 || true
 grep -E ': error ' /tmp/derleme.log | sed -E 's#^.*/Assets/BirdieSmash/##; s/\([0-9]+,[0-9]+\)//; s/ \[[^]]*\]$//' | sort -u > /tmp/derleme_hata.txt
