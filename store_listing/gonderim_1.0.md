@@ -32,8 +32,8 @@ shows random player names only; there is no chat. Ads: AdMob banner in menus, an
 final or online match a rewarded video with an intro screen that lets the player skip it. Restore Purchases is at the bottom of
 the Feather shop."
 
-Mağaza açıklaması (onayınla değişir): EN/TR description "NO INTERNET NEEDED" bölümü çevrim içi maçı anmıyor; "after a match
-you can choose to watch a short ad" otomatik ödüllü videoyu anmıyor. Öneri metni thread'de; sen "metni değiştir" demeden dokunulmaz.
+Mağaza açıklaması 29 Kas güncellendi (yasin "metni değiştir"): çevrim içi maç ve otomatik ödüllü video eklendi.
+8. adımda Description alanına `store_listing/<dil>/description.txt` yeni hâliyle yapıştırılır (EN 3999 karakter, sınır 4000).
 
 ## 1. Yetenekler (5 dk) → **yetenek**
 
