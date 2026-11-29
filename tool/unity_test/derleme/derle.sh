@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 if [ ! -d ue_dll/lib/net35 ]; then
   curl -fsSL -o /tmp/ue.nupkg https://api.nuget.org/v3-flatcontainer/unityengine.modules/2021.3.33/unityengine.modules.2021.3.33.nupkg
-  rm -rf ue_dll && mkdir ue_dll && unzip -q /tmp/ue.nupkg "lib/*" -d ue_dll
+  rm -rf ue_dll && mkdir ue_dll && unzip -q /tmp/ue.nupkg "lib/*" -d ue_dll && chmod -R u+rwX,go+rX ue_dll   # nupkg izinleri okumayı kapatabiliyor (CI MSB3246, 29 Kas)
 fi
 { echo '<Project><ItemGroup>'; for f in ue_dll/lib/net35/*.dll; do n=$(basename "$f" .dll); echo "<Reference Include=\"$n\"><HintPath>$PWD/$f</HintPath><Private>false</Private></Reference>"; done; echo '</ItemGroup></Project>'; } > ue_dll/basvuru.props
 dotnet build -nologo -v q "-clp:NoSummary;ForceNoAlign" Derleme.csproj > /tmp/derleme.log 2>&1 || true
