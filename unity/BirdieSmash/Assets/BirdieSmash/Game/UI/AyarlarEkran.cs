@@ -117,6 +117,10 @@ namespace BirdieSmash.Game
             // Sıra anlamla (2026-11-14 inceleme, fikir 22:05 #3): oyun hissi (hareket, kaydırma, kamera) → ses → görünüm (yazı boyutu,
             // dil). Yazı boyutu eskiden kamera ile kaydırmanın arasındaydı; "vuruş tutmuyor" diyen oyuncu hareket ve kaydırmayı yan
             // yana bulur. Yazı boyutu da diğer çipli gruplar gibi seçilinin tek soluk cümlesini alır. Anahtarlar aynı.
+            // 2026-11-28 (yasin: "ulaşılması zor menüleri çıkar"): "Nasıl oynanır" sekizinci bölümdeydi, çoğu oyuncu oraya inmiyordu.
+            // Oyun ayarlarının hemen ardına çıktı (Antrenman sayfasının başında da var); lisans/gizlilik/destek dipte "Hakkında" altında.
+            c.Add(Grup(L.T("Yardım")));
+            c.Add(Dugme(L.T("Nasıl oynanır") + "  ›", () => SayfaAc(Gezinti.NASIL), null, L.T("Vuruş, servis, nefes")));
             c.Add(Grup(L.T("Yazı boyutu"))); var yz = Satir(); c.Add(yz);
             string[] Yk = { "sistem", "normal", "buyuk" }, Ya = { "Sistem", "Normal", "Büyük" };
             // 2026-11-20 inceleme (fikir 12:06 #2, takılma kuralı): dokunuş Degisti() çağırıyordu; ölçek değişince bir sonraki karede
@@ -135,8 +139,7 @@ namespace BirdieSmash.Game
             dl.Add(Cip("English", !Ayar.dilSistem && Ayar.dil == "en", () => { Ayar.dilSistem = false; Ayar.dil = "en"; Ayar.KaydetSonra(); SecimYerinde(dl, 2, null, null, DIL_AD); }));
             // Game Center düğmesi buradan kalktı (2026-11-07 inceleme, fikir 20:09 #3): başlıksız, "Dil" grubunun parçası gibi
             // okunuyordu ve Profil › Başarımlar'da aynısı vardı. Başarımı gören oyuncu oradan geçer; Ayarlar bir öğe kısa.
-            c.Add(Grup(L.T("Yardım")));
-            c.Add(Dugme(L.T("Nasıl oynanır") + "  ›", () => SayfaAc(Gezinti.NASIL), null, L.T("Vuruş, servis, nefes")));
+            c.Add(Grup(L.T("Hakkında")));
             c.Add(Dugme(L.T("Lisanslar ve üçüncü taraf içerik") + "  ›", () => SayfaAc(Gezinti.LISANS)));
             // Gizlilik bağlantısı + sürüm (2026-11-07 inceleme, fikir 00:03 #1): Guideline 5.1.1(i) gizlilik politikasını uygulama
             // içinde de kolay erişilebilir ister; IAP'li oyunda inceleme arar. Sayfa store_listing/*/privacy_url.txt ile aynı adres.

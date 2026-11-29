@@ -537,6 +537,10 @@
 .plaka-rakip { flex-direction: row; align-items: center; flex-shrink: 1; flex-grow: 1; margin-right: 8px; }
 .plaka-nokta { width: 10px; height: 10px; border-radius: 5px; border-width: 0; }
 .plaka-rakip-yazi { -unity-font-definition: resource("fonts/Nunito-Bold"); flex-shrink: 1; }
+/* 2026-11-28 (finalize turu, r313 karesi): "Kiki · Driver" bol yer varken iki satıra kırılıp basamak çubuğunun üstüne iniyordu
+   (flex-shrink'li etiketin ölçüsü kısa adda dar kalıyor). Tek satır, sığmazsa üç nokta; büyük yazıda sarmaya izin kalır. */
+.plaka-rakip-yazi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.buyuk-yazi .plaka-rakip-yazi { white-space: normal; }
 .plaka .yildizlar { flex-shrink: 0; }
 .plaka .basamak-cubugu { margin-top: 10px; }
 .plaka .basamak { height: 5px; border-radius: 3px; margin-right: 5px; background-color: rgba(255, 255, 255, 0.14); }
@@ -680,6 +684,8 @@
 .parca-kaydir .kategori-ray { margin: 4px 0 4px 0; }
 .sekil-ornek { height: 64px; flex-basis: 28%; }
 .sekil-ornek .renk-kilit-yazi { color: var(--tx); }   /* 2026-11-21 (fikir 12:06 #4): ham Color.white yerine; zemin --navy2 */
+/* 2026-11-28 (finalize turu, r312 yazı taşması): ×2'de kilit hapındaki "Sv 12" 44 pt karoya sığmıyor, komşu karoya ve ışın ◆ işaretine biniyordu. Büyük yazıda hapta yalnız kilit kalır; koşul erişim etiketinde ve dokununca. */
+.buyuk-yazi .renk-kilit-hap .renk-kilit-yazi { display: none; }
 .buyuk-yazi .kategori-ray { flex-wrap: nowrap; }
 /* 2026-11-07 (r127 Dolap ×2): ".buyuk-yazi .segment .segment-cip { flex-basis: 40% }" daha özgül olduğu için yatay kayan
    kategori şeridinde her çip içerik genişliğinin %40'ı (≈415 pt) oluyordu, ekranda tek çip görünüyordu. */
@@ -902,6 +908,9 @@
 .gel-dugme--pasif:active { scale: 1 1; }
 .buyuk-yazi .gel-dugme { width: 56px; height: 56px; }
 .sv-hedef--gelisim { border-color: rgba(255, 201, 60, 0.70); }
+/* 2026-11-29 (fikir 07:08 #6): yeni gelişim puanı bir kez limon kenarla belirir (.6 sn), sonra turuncu kenara döner. */
+.sv-hedef--gelisim { transition-property: border-color; transition-duration: 0.25s; }
+.sv-hedef--isik { border-color: var(--lime); }
 .gel-kart { padding: 10px 12px; }
 /* 2026-11-26 Gelişim yetenek beşgeni + puan anı parlaması (GelisimEkran.GelRadarKur, KartParla). */
 .gel-radar-kap { height: 196px; margin: 4px 0 8px 0; align-items: center; justify-content: center; }
@@ -1094,7 +1103,7 @@
    seçili turun duraklar çizgisi (altı 44 pt düğüm, aşama etiketleri), sekiz tur kutusu (4 × 2, büyük yazıda 2 sütun).
    Sarı yalnız Oyna ve "şimdi"de; seçili tur kutusu beyaz çerçeve. VS beyaz + mürekkep konturu (.vs'nin konturu; .vs sınıfı mutlak konumlu olduğu için kullanılmaz). */
 .kar-hero { padding: 0; overflow: hidden; margin-top: 10px; }
-.kar-hero-sahne { height: 120px; }
+.kar-hero-sahne { height: 120px; overflow: hidden; }   /* 2026-11-29 (fikir 02:06 #3): BWF kortu kutudan taşıp kart yazılarını çizgilerin üstüne bırakıyordu */
 .kisa .kar-hero-sahne, .buyuk-yazi .kar-hero-sahne { height: 84px; }
 .kar-hero-govde { padding: 12px 14px 14px 14px; }
 .kar-hero-ust { flex-direction: row; align-items: center; }
@@ -1116,6 +1125,7 @@
 .kar-tur-olcu { flex-shrink: 0; margin-left: 8px; }
 .kar-tur .tur-alt, .kar-tur-not { margin-left: 8px; margin-right: 8px; }
 .kar-adim { margin-top: 10px; }
+.kar-tur-eksik { margin: 8px 8px 0 8px; }   /* 2026-11-29: eksik satırı duraklar altında, hikâye ile aynı yan boşluk */
 .kar-adim-cizgi { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .kar-adim-dugumler { flex-direction: row; }
 .kar-adim-slot { flex-grow: 1; flex-basis: 0; min-height: 48px; align-items: center; justify-content: center; }

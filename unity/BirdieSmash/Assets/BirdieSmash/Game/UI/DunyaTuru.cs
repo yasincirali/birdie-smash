@@ -18,14 +18,16 @@ namespace BirdieSmash.Game
         struct Tema { public Color ust, alt, siluet, pencere, zemin, kort; public bool salon, gunes; public int tohum; }
         static Tema T(string u, string a, string s, string p, string z, string k, bool salon, bool gunes, int tohum)
         { return new Tema { ust = Kit.Hex(u), alt = Kit.Hex(a), siluet = Kit.Hex(s), pencere = Kit.Hex(p), zemin = Kit.Hex(z), kort = Kit.Hex(k), salon = salon, gunes = gunes, tohum = tohum }; }
+        // 2026-11-29 inceleme (fikir 02:06 #4, önerilen A; yasin B/C diyebilir): kort her turda oyun kortuyla aynı yeşil, tema
+        // yalnız gökyüzü, siluet ve tribünde. İki gece temasındaki mavi kort (#3A5FCF) mavi kartla kaynaşıp kart kenarını siliyordu.
         static readonly Tema[] TEMA = {
             T("#3A2A24", "#6B4A35", "#2A1E19", "#FFE7B0", "#B9824C", "#2F8A57", true, false, 3),     // Yerel yol: mahalle salonu, ahşap zemin
             T("#FF9A76", "#FFD3A5", "#6B3A5A", "#FFE9C8", "#3E9A5C", "#2F8A57", false, true, 11),   // Asya: gün batımı
             T("#6C86A8", "#C7D3E0", "#3B4F6B", "#FFFFFF", "#4A7E6A", "#2F6A57", false, false, 5),  // Avrupa: bulutlu gri-mavi
-            T("#0E1433", "#26306A", "#151B40", "#FFE9B0", "#2A3570", "#3A5FCF", true, false, 9),   // Dünya Finalleri: gece arenası
+            T("#0E1433", "#26306A", "#151B40", "#FFE9B0", "#2A3570", "#2F8A57", true, false, 9),   // Dünya Finalleri: gece arenası
             T("#4FB3E8", "#BDE7F7", "#2A6F8F", "#FFFFFF", "#3E9A5C", "#2F8A57", false, true, 21),  // Pasifik: açık gün
             T("#F2784B", "#FFC56E", "#5A2E3A", "#FFE1A8", "#3E8A5C", "#2F7A57", false, true, 17),  // Amerika: akşam
-            T("#1E1633", "#4A3566", "#2A1F44", "#F9D272", "#2E2850", "#3A5FCF", false, false, 13), // Büyük Kupa: gece, altın pencereler
+            T("#1E1633", "#4A3566", "#2A1F44", "#F9D272", "#2E2850", "#2F8A57", false, false, 13), // Büyük Kupa: gece, altın pencereler
             T("#2BB3A3", "#BFF0E4", "#1C5E57", "#FFFFFF", "#3E9A6C", "#2F8A67", false, true, 7) }; // Efsaneler: Bali
         readonly int tur;
         // Mekân illüstrasyonu (yasin 2026-11-29: "sıra sıra üretilecek görselleri çizdirt"): Oyna'nın arena görseliyle aynı stilde,
@@ -209,6 +211,7 @@ namespace BirdieSmash.Game
             kart.Add(TurAlt(tr, tv));
             if (!acik) { var ky = Yazi(KilitNedeni(tr), 13, "soluk"); ky.AddToClassList("kar-tur-not"); ky.style.whiteSpace = WhiteSpace.Normal; kart.Add(ky); }
             if (veri) kart.Add(TurDuraklar(tr, sira));
+            var eks = EksikSatir(tr, tv); if (eks != null) kart.Add(eks);
             if (veri && tr == KariyerVeri.TUR - 1 && !p.HepsiBitti) kap.Add(UstaKart());   // 2026-10-26: Usta yolu son turun altında
         }
 
@@ -303,18 +306,22 @@ namespace BirdieSmash.Game
         {
             var kb = new VisualElement(); kb.AddToClassList("tur-alt");
             if (tv != null && tv.hikaye.Length > 0) { var hy = Yazi(L.T(tv.hikaye), 14, "soluk"); hy.AddToClassList("tur-hikaye"); kb.Add(hy); }
-            if (Ayar.ilerleme.TurAcik(t) && tv != null)
-            {
-                int ep = EkipmanPuani();
-                if (ep < tv.epMin)
-                {
-                    var hz = Satir("arali"); hz.style.alignItems = Align.Center; kb.Add(hz);
-                    // 2026-11-21 inceleme (#4): tek sayı; "Ekipman 0/3 · 3 yükseltme eksik" aynı eksiği iki kez söylüyordu.
-                    var ek = Yazi(L.T("{0} yükseltme eksik", tv.epMin - ep), 13, "kalin"); ek.AddToClassList("soluk");   // 2026-11-27 (fikir 17:06 #2): sarı yalnız Oyna ve "şimdi" düğümünde (§8.2 #6) ek.AddToClassList("esnek-yatay"); SozcukSigdir(ek); hz.Add(ek);
-                    hz.Add(Dugme(L.T("Atölye'ye git"), () => SekmeAc(Sekme.Atolye), "kucuk-dugme"));
-                }
-            }
             return kb;
+        }
+
+        // 2026-11-29 inceleme (fikir 02:06 #1, #6): eksik satırı hikâye ile duraklar arasındaydı, okuma akışını bölüyordu; artık
+        // kartın son satırı (ne, neden, nerede, ne yapmalı). 27 Kas'ta araya giren yorum satırın devamını yutmuş, "N yükseltme
+        // eksik" yazısı hiç eklenmiyordu; yalnız nedensiz "Atölye'ye git" kalmıştı.
+        VisualElement EksikSatir(int t, KariyerTur tv)
+        {
+            if (tv == null || !Ayar.ilerleme.TurAcik(t)) return null;
+            int ep = EkipmanPuani(); if (ep >= tv.epMin) return null;
+            var hz = Satir("arali"); hz.style.alignItems = Align.Center; hz.AddToClassList("kar-tur-eksik");
+            // 2026-11-21 inceleme (#4): tek sayı; "Ekipman 0/3 · 3 yükseltme eksik" aynı eksiği iki kez söylüyordu.
+            // 2026-11-27 (fikir 17:06 #2): sarı yalnız Oyna ve "şimdi" düğümünde (§8.2 #6), bu yazı soluk.
+            var ek = Yazi(L.T("{0} yükseltme eksik", tv.epMin - ep), 13, "kalin"); ek.AddToClassList("soluk"); ek.AddToClassList("esnek-yatay"); SozcukSigdir(ek); hz.Add(ek);
+            hz.Add(Dugme(L.T("Atölye'ye git"), () => SekmeAc(Sekme.Atolye), "kucuk-dugme"));
+            return hz;
         }
 
         // Grup turu (Dünya Finalleri, Efsaneler Kupası): ilk basamağın yeri "grup" içeriyorsa (kariyer.json ham verisi, çeviri

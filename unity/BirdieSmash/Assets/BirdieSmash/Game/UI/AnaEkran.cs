@@ -223,7 +223,7 @@ namespace BirdieSmash.Game
         {
             var z = new VisualElement(); z.AddToClassList("cta-zorluk");
             z.Add(Yazi(L.T("Zorluk"), 12, "cta-zorluk-ust"));   // 2026-11-27: 12 pt alt sınır, soluklaştırma kalktı (fikir 12:06 #3)
-            z.Add(Yazi(L.T(Ayar.ZorlukAd), 15, "cta-zorluk-ad"));   // 2026-11-29: birleştirmede yorumun içine düşmüştü, Oyna düğmesinde zorluk adı görünmüyordu (r318)
+            z.Add(Yazi(L.T(Ayar.ZorlukAd), 15, "cta-zorluk-ad"));   // 2026-11-28: bu satır bir birleştirmede üstteki yorumun içine kaymıştı, Oyna kartında zorluk adı görünmüyordu
             int ik = cta.IndexOf(cta.Q<VisualElement>(null, "cta-ikon")); if (ik < 0) cta.Add(z); else cta.Insert(ik, z);
             var satir = Satir("zorluk-acilir"); satir.style.display = DisplayStyle.None; ZorlukSatir(satir, c, false); c.Add(satir);
             z.AddManipulator(new Clickable(() =>
@@ -378,14 +378,32 @@ namespace BirdieSmash.Game
             return d;
         }
         // Dağıtılmamış puan varken sağ blok (2026-11-15): "Dağıt (n) ›", dokunuş Gelişim; true = satır hazır.
+        // 2026-11-29 inceleme (fikir 07:08 #6): seviye atlayıp menüye dönünce sağ blok "+Tüy"den "Dağıt (n) ›"e geçişsiz dönüyordu,
+        // puan çoğu zaman fark edilmeden bekliyordu (Tennis Clash yükseltme oku bir kez zıplar). Oturum içi bellek (yeni tuytop anahtarı
+        // yok): puan öncekinden arttıysa, maç sonu perdesi kalkınca kenar .6 sn limon ışır + tick. Tek sefer, nabız yok; soğuk açılışta
+        // ve hareketi azaltta yok. Takılma: tek öğede sınıf geçişi, ayırma yalnız o tek seferde.
+        static int sonGelBos = -1;
         bool SvSagGelisim(VisualElement d, VisualElement sag, string bas)
         {
-            int bos = Ayar.GelisimBos; if (bos <= 0) return false;
-            d.AddToClassList("sv-hedef--gelisim");
+            int bos = Ayar.GelisimBos; bool isik = !Ayar.reduce && sonGelBos >= 0 && bos > sonGelBos; sonGelBos = bos;
+            if (bos <= 0) return false;
+            d.AddToClassList("sv-hedef--gelisim"); if (isik) GelIsik(d);
             sag.Add(Yazi(L.T("Dağıt ({0})", bos) + " ›", 15, "kalin"));
             d.AddManipulator(new Clickable(() => { Tik(); GelisimAc(); }));
             Erisim.Etiket(d, bas + ", " + L.T("Dağıtılacak puan: {0}", bos) + ", " + L.T("Gelişim: oyuncunu güçlendir"), "dugme");
             return true;
+        }
+        void GelIsik(VisualElement d)
+        {
+            float t0 = Time.realtimeSinceStartup; bool bitti = false;
+            d.schedule.Execute(() =>
+            {
+                if (bitti) return;
+                if (d.panel == null) { bitti = true; return; }
+                var hud = root.HudKatman; if (hud != null && hud.PerdeVar && Time.realtimeSinceStartup - t0 < 6f) return;
+                bitti = true; d.AddToClassList("sv-hedef--isik"); Yerel.Hap("tick");
+                d.schedule.Execute(() => d.RemoveFromClassList("sv-hedef--isik")).StartingIn(600);
+            }).StartingIn(150).Every(100).Until(() => bitti);
         }
         // Sv 30'dan sonra satır boş kalıyordu (2026-11-10 Efsane kademeleri, Gear.EFSANE_XP): aynı kalıp, sıradaki kademe ve +300 Tüy.
         VisualElement EfsaneSatir()
@@ -564,12 +582,17 @@ namespace BirdieSmash.Game
             c.Add(Grup(L.T("Maç uzunluğu")));
             var u = Satir(); c.Add(u); UzunlukSatir(u, c);
             if (!saha) return;
-            c.Add(Grup(L.T("Saha")));
+            if (sahaAcik) c.Add(Grup(L.T("Saha")));   // kapalıyken satırın kendisi "Saha: …" der
             // 2026-11-07 inceleme (fikir 02:06 #5, defter): saha 2×2 yazı çipiydi ("Okul (ahşap)" parantezli) ve sahanın neye
             // benzediğini söylemiyordu. Şimdi tek sıra çip (2026-11-26 Neon salon ile beş); her birinde sahanın kendi renkleriyle çizilmiş küçük kort (çevre,
             // mat, file çizgisi; okulda tahta çizgileri, gecede yıldız) ve kısa ad. Seçili çip turuncu + ✓ (yalnız renk değil).
             // Doku yok: renkler CourtView.SAHA'dan, saha rengi değişince önizleme de değişir. Dar ekranda/büyük yazıda Sigdir küçültür.
-            var s1 = Satir(); s1.AddToClassList("sigdir-grup"); c.Add(s1);   // dört ad tek ölçüde (SigdirOlc grup)
+            // 2026-11-28 (yasin: "ux olarak sıkıntılı kısımları çıkar"): Hızlı maçta dört seçim grubu vardı; saha en az değiştirilen.
+            // Kapalı gelir: "Saha · Neon ›" değer satırı son seçimi söyler, dokununca çipler açılır (kademeli açma, §7). Seçim zaten kalıcı.
+            int si = System.Array.IndexOf(CourtView.SIRA, Ayar.saha); string sAd = si >= 0 ? L.T(SAHA_KISA[si]) : "";
+            var s1 = Satir(); s1.AddToClassList("sigdir-grup");   // dört ad tek ölçüde (SigdirOlc grup)
+            if (!sahaAcik) { var ac = GitSatir(L.T("Saha"), sAd, () => { sahaAcik = true; Degisti(); }); ac.style.marginTop = 12; c.Add(ac); return; }
+            c.Add(s1);
             for (int i = 0; i < CourtView.SIRA.Length; i++)
             {
                 string id = CourtView.SIRA[i]; var sh = CourtView.SAHA[id];
@@ -582,6 +605,7 @@ namespace BirdieSmash.Game
                 Sigdir(d); s1.Add(d);
             }
         }
+        static bool sahaAcik;   // oturum içinde açık kalır (çip seçimi sayfayı yeniden kurar)
         static readonly string[] SAHA_KISA = { "Neon", "Salon", "Turnuva", "Okul", "Gece" };   // CourtView.SIRA sırası; uzun ad erişim etiketinde
         static VisualElement MiniSaha(Saha sh)
         {
