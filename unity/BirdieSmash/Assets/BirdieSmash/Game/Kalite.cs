@@ -90,7 +90,11 @@ namespace BirdieSmash.Game
         public static void Canli() { canliSon = Time.unscaledTime; }
         static float canliSon = -99;
         // Menü son HAREKET_SURE içinde kıpırdamadı mı (Sfx ek ses sırası bunu bekler: kaydırma sırasında sentez yok, 2026-11-12).
-        public static bool MenuDurgun { get { return Time.unscaledTime - hareketSon >= HAREKET_SURE; } }
+        // 2026-11-29 (yasin: "sayfalarda kaydırırken kasıyor gibi"): eşik HAREKET_SURE (0,5 sn) idi. Kaydırırken iki fiske arası çoğu
+        // zaman 0,5 sn'yi geçer; ağır işler (portre çizimi, Atölye arka plan kurulumu, vitrin RT'si, ses sentezi) tam o aralığa
+        // düşüp bir sonraki dokunuşun ilk karelerini geciktiriyordu. Ağır iş artık 1,5 sn hiç kıpırtı olmayınca; 120 Hz eşiği aynı.
+        const float AGIR_BEKLE = 1.5f;
+        public static bool MenuDurgun { get { return Time.unscaledTime - hareketSon >= AGIR_BEKLE; } }
 
         public static Kalite Kur(GameObject g, Camera cam)
         {

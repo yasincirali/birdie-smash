@@ -324,6 +324,11 @@ namespace BirdieSmash.Game
         {
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.AddToClassList("kaydir"); sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             sv.verticalScrollerVisibility = ScrollerVisibility.Hidden; sv.touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic;
+            // 2026-11-29 (yasin: "sayfalarda kaydırırken kasıyor gibi, her sayfa akıcı olmalı her telefonda"): kaydırma içerik kabının
+            // konumunu değiştirir; ipucu yokken UI Toolkit her karede kabın altındaki bütün öğelerin (uzun sayfada binlerce yazı
+            // dörtgeni) köşelerini CPU'da yeniden dönüştürüp GPU'ya yüklüyordu. GroupTransform kabı tek dönüşümle kaydırır, köşeler
+            // yerinde kalır. Yalnız dikey sayfa gövdesine: içteki yatay şeritler (Dolap) kendi kabını küçük maliyetle taşır.
+            sv.contentContainer.usageHints = UsageHints.GroupTransform;
             // İnceleme 2026-11-20 22:10 (fikir 22:06 #6, HIG "kaydırma göstergesini koru"): Unity'nin masaüstü çubuğu gizli, yerine
             // hiçbir şey yoktu; uzun sayfada (Seviye yolu, Kariyer, Ayarlar, büyük yazı) nerede olduğun görünmüyordu. iOS kalıbı: ince
             // kapsül yalnız kaydırırken belirir, durunca 0,6 sn sonra solar. Yalnız değer değişince yazılır; boy değişmedikçe yerleşim
