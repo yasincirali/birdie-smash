@@ -778,8 +778,8 @@ namespace BirdieSmash.Game
 
         void HepsiniKur()
         {
-            sekmeCubugu.Clear(); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
-            bool etiket = K <= 1.5f;   // ×1,5 üstünde sekme etiketi kalkar, simge + ekran okuyucu etiketi kalır (§2.4)
+            Doku(sekmeCubugu, Ikonlar.JoleAcik); sekmeCubugu.Clear(); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
+            bool etiket = false;   // 2026-11-29 seçim 4B "Konsept birebir": etiketsiz, büyük hap; ekran okuyucu etiketi kalır (Erisim). Eskiden ×1,5 üstünde kalkıyordu (§2.4)
             var ik = new[] { Ikonlar.SekmeOyna, Ikonlar.SekmeKupa, Ikonlar.SekmeTisort, Ikonlar.SekmeKisi, Ikonlar.SekmeRaket };   // 2026-11-23: çizgi simgeler (UiOge)
             foreach (var s in SEKME_SIRA)
             {
@@ -787,7 +787,7 @@ namespace BirdieSmash.Game
                 var cizgi = new VisualElement(); cizgi.AddToClassList("sekme-cizgi"); cizgi.pickingMode = PickingMode.Ignore; d.Add(cizgi);
                 // 2026-11-07 (stüdyo AD4): simge 22 → 24, etiket 11 → 12; seçili simge USS'te büyür ve kalkar (stok iOS sekmesi gibiydi).
                 // 2026-11-23 yüzen hap (yasin "Alt bant C"): sarı yalnız simgenin arkasındaki kapta, yazı mürekkep; etiket 12 → 11.
-                var im = Ikon(ik[i], 24, s == gez.sekme ? CTA_MUREKKEP : SEKME_SOLUK); im.AddToClassList("sekme-ikon");
+                var im = Ikon(ik[i], 28, s == gez.sekme ? CTA_MUREKKEP : SEKME_SOLUK);   // 2026-11-29: etiketsiz, 24 → 28 im.AddToClassList("sekme-ikon");
                 var kap = new VisualElement(); kap.AddToClassList("sekme-ikon-kap"); kap.pickingMode = PickingMode.Ignore; kap.Add(im); d.Add(kap);
                 string ad = L.T(SEKME_AD[i]); if (etiket) d.Add(Yazi(ad, 11, "sekme-yazi"));
                 d.AddManipulator(new Clickable(() => SekmeAc(s))); Erisim.Etiket(d, ad, "sekme", s == gez.sekme);
@@ -822,7 +822,7 @@ namespace BirdieSmash.Game
         {
             ustKirli = false; ust.Clear(); var gr = Ayar.gear; int L_, kalan, gerek; gr.OyuncuSv(out L_, out kalan, out gerek);
             var sol = new VisualElement(); sol.AddToClassList("ust-sol"); ust.Add(sol);
-            var hap = new VisualElement(); hap.AddToClassList("ust-hap"); hap.AddToClassList("profil-hap"); sol.Add(hap);
+            var hap = new VisualElement(); hap.AddToClassList("ust-hap"); hap.AddToClassList("profil-hap"); Doku(hap, Ikonlar.JoleAcik); sol.Add(hap);   // 2026-11-29 seçim 3B: açık parlak hap
             var av = new VisualElement(); av.AddToClassList("ust-avatar"); av.pickingMode = PickingMode.Ignore; av.style.backgroundColor = Kit.Hex(Ayar.FORMA); hap.Add(av);
             // 2026-11-26 inceleme (fikir 02:06 #1, r267): avatar Portre.Benim()'in o anki RT'sini tutuyordu; RT sonradan yok edilince ya da
             // içeriği kaybolunca (Portre.Al eskisini Destroy edip yenisini çizer) hap boş beyaz daire kalıyordu, çünkü üst şerit ancak
@@ -835,15 +835,15 @@ namespace BirdieSmash.Game
             c.AddToClassList("ust-xp"); sv.Add(c);   // tur 2: yorumun içinde kalmıştı, üst çubuğun XP şeridi hiç eklenmiyordu
             hap.AddManipulator(new Clickable(() => SekmeAc(Sekme.Profil)));
             Erisim.Etiket(hap, L.T("Seviye {0}", L_) + (gerek > 0 ? ", " + L.T("Sonraki seviyeye {0} XP", gerek - kalan) : "") + ", " + L.T("Profil"), "dugme");
-            var tuy = new VisualElement(); tuy.AddToClassList("ust-hap"); tuy.AddToClassList("tuy-hap"); ust.Add(tuy);
+            var tuy = new VisualElement(); tuy.AddToClassList("ust-hap"); tuy.AddToClassList("tuy-hap"); Doku(tuy, Ikonlar.JoleAcik); ust.Add(tuy);
             tuy.AddManipulator(new Clickable(() => { Tik(); DukkanAc(); }));   // 2026-11-01 Tüy dükkânı'na açılır
-            tuy.Add(Ikon(Ikonlar.Tuy, 20, ALTIN)); var tz = Yazi(Sayi(gr.eko.tuy), 20, "rakam"); tz.AddToClassList("ust-tuy"); tuy.Add(tz);
+            tuy.Add(Ikon(Ikonlar.Tuy, 20, KOYU));   // 2026-11-29: açık hapta altın tüy kayboluyordu, mürekkep (konsept) var tz = Yazi(Sayi(gr.eko.tuy), 20, "rakam"); tz.AddToClassList("ust-tuy"); tuy.Add(tz);
             // 2026-11-22 Stadyum Pop: hap zaten dükkânı açıyordu ama düğme olduğu görünmüyordu; sağında beyaz "+" kutusu (para
             // çubuğu kalıbı). Beyaz, sarı değil: sarı ekranda yalnız Oyna'nın. Ayrı dokunma alanı yok, bütün hap 44 pt.
             var arti = new VisualElement(); arti.AddToClassList("tuy-arti"); arti.pickingMode = PickingMode.Ignore; arti.Add(Ikon(Ikonlar.Arti, 12, KOYU)); tuy.Add(arti);
             Erisim.Etiket(tuy, L.T("{0} Tüy", gr.eko.tuy) + ", " + L.T("Tüy dükkânı"), "dugme");
             OdulAnlari(tuy, tz, gr.eko.tuy, L_);
-            var ayar = new VisualElement(); ayar.AddToClassList("dugme"); ayar.AddToClassList("ikon-dugme"); ayar.Add(Ikon(Ikonlar.Disli, 22, SOLUK));
+            var ayar = new VisualElement(); ayar.AddToClassList("dugme"); ayar.AddToClassList("ikon-dugme"); ayar.AddToClassList("ust-disli"); Doku(ayar, Ikonlar.JoleSari); ayar.Add(Ikon(Ikonlar.Disli, 24, KOYU));   // 2026-11-29 seçim 3B: sarı yuvarlak dişli
             ayar.AddManipulator(new Clickable(AyarlarAc)); Erisim.Etiket(ayar, L.T("Ayarlar"), "dugme"); ust.Add(ayar);
         }
         // Binlik ayraçlı sayı (Türkçe nokta, İngilizce virgül): 1.240 Tüy.
@@ -1208,7 +1208,7 @@ namespace BirdieSmash.Game
         void GostergeKur()
         {
             gosterge = new VisualElement(); gosterge.AddToClassList("sekme-gosterge"); gosterge.pickingMode = PickingMode.Ignore;
-            gostergeIc = new VisualElement(); gostergeIc.AddToClassList("sekme-gosterge-ic"); gostergeIc.pickingMode = PickingMode.Ignore; gosterge.Add(gostergeIc);
+            gostergeIc = new VisualElement(); gostergeIc.AddToClassList("sekme-gosterge-ic"); gostergeIc.pickingMode = PickingMode.Ignore; Doku(gostergeIc, Ikonlar.JoleSari);   // 2026-11-29 seçim 4B: büyük parlak sarı hap gosterge.Add(gostergeIc);
             sekmeCubugu.Insert(0, gosterge); sekmeCubugu.RemoveFromClassList("gosterge-var");   // 2026-11-23: kapsül simgelerin ARKASINDA (ilk çocuk)
             if (!gostergeOlay) { gostergeOlay = true; sekmeCubugu.RegisterCallback<GeometryChangedEvent>(e => GostergeYerlestir(false)); }   // çubuk bir kez kurulur, olay bir kez
         }
@@ -1248,7 +1248,7 @@ namespace BirdieSmash.Game
             // 2026-11-23 (yasin: "alt bant ... zekice düşünülmüş detaylar", detay sayfası Sn5jD8h6dR7U8MAR8DGoik): gösterge artık simge
             // arkasındaki sarı kapsülün kendisi (44 birim, .sekme-ikon-kap ile aynı); sekmeden sekmeye ease-out-back yayla kayar,
             // seçili kabın kendi dolgusu gösterge varken söner (USS .gosterge-var). Eski dikey zıplama kalktı (kapsül havaya kalkıyordu).
-            float w = 44f, x = lb.x + (lb.width - w) / 2; bool az = !anim || Ayar.reduce;
+            float w = Mathf.Max(44f, lb.width - 6f), x = lb.x + (lb.width - w) / 2;   // 2026-11-29 seçim 4B: hap sekmenin tamamı (eskiden 44 birimlik simge kapsülü) bool az = !anim || Ayar.reduce;
             gosterge.EnableInClassList("anisiz", az); if (Mathf.Abs(gosterge.resolvedStyle.width - w) > .5f) gosterge.style.width = w;
             float once = gosterge.resolvedStyle.translate.x; gosterge.style.translate = new Translate(x, 0);
             sekmeCubugu.AddToClassList("gosterge-var");

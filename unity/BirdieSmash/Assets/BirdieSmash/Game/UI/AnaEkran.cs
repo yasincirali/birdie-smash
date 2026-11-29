@@ -155,7 +155,7 @@ namespace BirdieSmash.Game
         // başlamaz (2026-10-27 yön C: döngü değil, girişte bir kez; Supur). Basınca .96 ölçek (USS :active) ve hafif titreşim. Dokunma alanı ≥ 80 pt.
         VisualElement BuyukDugme(string t, string alt, System.Action a)
         {
-            var d = new VisualElement(); d.AddToClassList("cta"); Doku(d, Ikonlar.EgikLimon);
+            var d = new VisualElement(); d.AddToClassList("cta"); Doku(d, Ikonlar.JoleSariBuyuk);   // 2026-11-29 konsept birebir (seçim 1B)
             var sup = new Image { image = Ikonlar.Parilti, scaleMode = ScaleMode.StretchToFill }; sup.AddToClassList("cta-supurme"); sup.pickingMode = PickingMode.Ignore; d.Add(sup);
             var yz = new VisualElement(); yz.AddToClassList("cta-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
             yz.Add(Baslik(t, Px(40, 34), "cta-baslik"));   // kısa ekranda (SE) 34: düğme 80 yerine ~70 pt, afişe yer kalır
@@ -196,7 +196,7 @@ namespace BirdieSmash.Game
         // sığmıyor, yazı 11'in altına küçülmüyor; cümle düzeninde iki satıra sarılabilir), ortada dar italik değer, altta açıklama (isteğe bağlı simge).
         VisualElement Karo(Texture2D ikon, string etiket, string deger, string alt, Texture2D altIkon, System.Action a, string erisim, string cls = null)
         {
-            var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("karo"); if (cls != null) d.AddToClassList(cls);
+            var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("karo"); if (cls != null) d.AddToClassList(cls); Doku(d, Ikonlar.JoleCam);   // 2026-11-29 seçim 2B: camsı parlak yüzey
             var ust_ = new VisualElement(); ust_.AddToClassList("karo-ust"); ust_.pickingMode = PickingMode.Ignore; d.Add(ust_);
             ust_.Add(Ikon(ikon, 13, cls == "karo--altin" ? ALTIN : SOLUK)); var et = Yazi(etiket, 11, "karo-etiket"); ust_.Add(et);
             // 2026-11-02 (Ar-Ge 19:40 #1, r118): "8/63" karoya sığmayınca "8/6" satırda kalıp "3" alt satıra, yıldız ikonunun
@@ -244,7 +244,7 @@ namespace BirdieSmash.Game
             string altY = alindi ? L.T("Yarın: {0}", L.T(Gunluk.Bugun(System.DateTime.Now.AddDays(1)).deg.ad)) : L.T("+{0} Tüy", Gunluk.OdulTuy);
             var d = Karo(Ikonlar.Gunes, L.T("Günün maçı"), L.T(g.deg.ad), altY, alindi ? Ikonlar.Tik : Ikonlar.Tuy, GunlukAc,
                 L.T("Günün maçı") + ", " + L.T(g.deg.ad) + ", " + L.T("Rakip") + " " + st.isim + ", " + (alindi ? L.T("Bugün kazandın") + ", " + altY : altY), "karo--altin");
-            d.AddToClassList("karo--genis"); Doku(d, Ikonlar.AltinKaro); CipAlt(d, altY);
+            d.AddToClassList("karo--genis");   // 2026-11-29 seçim 2B: altın degrade yerine diğer kutucuklarla aynı parlak cam (Karo); altın yazı kalır CipAlt(d, altY);
             // 2026-11-22 inceleme (fikir 07:06 #3): günün rakibinin portresi Oyna durgunken bir kez ısıtılır; Günün maçı sayfası
             // açıldığı karede FBX çizmez (Kariyer şeridi kalıbı, kare başına en çok bir ısıtma).
             if (Portre.RakipHazir(st) == null)
