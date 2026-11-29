@@ -328,9 +328,16 @@ namespace BirdieSmash.Game
         // yakın) 22 × 9 m'lik arka duvara gerilir. Beyaz tüy açık gökyüzünün önünde de okunsun diye %70 parlaklık (6 Kas kuralı:
         // topun arkası koyu kalır), final basamağında %58 ("final gecesi"). Görselin kendi tribünü/silueti olduğu için ikinci kat,
         // armatür ve flamalar (UstSalon) bu duvarda kurulmaz. Doku maç perdesinin arkasında, kort kurulurken bir kez yüklenir.
+        // 2026-11-29 inceleme (fikir 12:06 #1): sabit %70 aydınlık turlarda yetmiyordu. Ölçüm: görselin duvara gerilen kısmında
+        // (v .42–1, u .04–.96) parlaklığın %90 dilimi × çarpan, beyaz tüye karşı WCAG kontrastı. %70'te tur 3: 3,5 · 5: 3,2 ·
+        // 6: 3,4 · 8: 2,9 (gökyüzü/pencere önünde tüy geç okunuyordu, zorluk sanattan geliyordu). Tablo her turu ≥4,5'e çeker;
+        // 1, 2, 4, 7 zaten ≥4,5, değişmedi. Final basamağı tablo × .83 (eski .58/.70 oranı, "final gecesi"). Görsel değişirse
+        // tablo yeniden ölçülür. shortcut: elle ölçülmüş tablo, görseller sık değişirse içe aktarmada ölçüme geç.
+        static readonly float[] MEKAN_PARLAK = { .70f, .70f, .60f, .70f, .58f, .60f, .70f, .54f };
         static void MekanDuvar(Transform k, Texture2D mg)
         {
-            const float Y = -3.6f, GEN = 22, YUK = 9; float p = CevreFinal ? .58f : .7f;
+            const float Y = -3.6f, GEN = 22, YUK = 9;
+            float p = CevreTur >= 0 && CevreTur < MEKAN_PARLAK.Length ? MEKAN_PARLAK[CevreTur] : .7f; if (CevreFinal) p *= .83f;
             var m = Kit.Clear(new Color(p, p, p, 1), mg); m.mainTextureOffset = new Vector2(.04f, .42f); m.mainTextureScale = new Vector2(.92f, .58f);
             Kit.Prim(PrimitiveType.Quad, "mekan_duvar", k, Kit.W(Court.MID, Y, YUK / 2 - .2f), new Vector3(GEN, YUK, 1), m);
         }

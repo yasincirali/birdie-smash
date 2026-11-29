@@ -285,10 +285,14 @@ namespace BirdieSmash.Game
               Erisim.Etiket(kys, L.T("Kariyer yıldızı") + ": " + Ayar.ilerleme.ToplamYildiz + "/" + TurSayisiVeri() * 18, "metin");
               c.Add(GrupSatir(L.T("Tur mühürleri"), kys)); }
             var mk = Kart("muhur-kart"); c.Add(mk);
+            // 2026-11-29 inceleme (fikir 12:06 #5, §7.3): yeni oyuncuda 8 satırın 7'si "Kilitli" idi ve Profil kaydırılmadan
+            // gelişim/mühür görünmüyordu. Kilitli turlar tek soluk satıra iner; adları erişim etiketinde, kupa rafı da 8 turu gösteriyor.
+            int kilitliN = 0; string kilitliAd = "";
             for (int mt = 0; mt < KariyerVeri.Turlar.Length; mt++)
             {
                 // 2026-11-08 inceleme (fikir 07:05 #2): kilitli tur "0/18" değil "Kilitli" der; tur yıldızları artık yalnız burada.
                 if (!KariyerVeri.Turlar[mt].Var) continue; bool mac = p.TurAcik(mt); int mh = mac ? p.Muhur(mt) : 0, ys = p.TurYildiz(mt);
+                if (!mac) { kilitliN++; kilitliAd += (kilitliAd.Length > 0 ? ", " : "") + L.T(TurAd(mt)); continue; }
                 // 2026-11-20 inceleme (fikir 07:06 #4): açık turun satırı Kariyer'de o turu açar (eksik yıldızı gören oyuncu ‹ › ile
                 // aramaz; Profil'in kariyer kartıyla aynı yol). 44 pt, sonda "›"; kilitli tur dokunulmaz.
                 var mr = Satir("arali"); mr.AddToClassList("muhur-satir"); mk.Add(mr);
@@ -302,6 +306,14 @@ namespace BirdieSmash.Game
                 var dy = Yazi(dr, 14, mh > 0 ? "durum-gecti" : "soluk"); dy.pickingMode = PickingMode.Ignore; sag.Add(dy);
                 if (mac) { var ok = Yazi("›", 16, "soluk"); ok.pickingMode = PickingMode.Ignore; ok.style.marginLeft = 6; sag.Add(ok); }
                 Erisim.Etiket(mr, L.T(TurAd(mt)) + ", " + (!mac ? L.T("Kilitli") : (mh >= 2 ? L.T("Altın tur mührü") : mh == 1 ? L.T("Bronz tur mührü") : L.T("{0}/{1} yıldız", ys, 18)) + ", " + L.T("Kariyer'de aç")), mac ? "dugme" : "metin");
+            }
+            if (kilitliN > 0)
+            {
+                var kr = Satir("arali"); kr.AddToClassList("muhur-satir"); kr.pickingMode = PickingMode.Ignore; mk.Add(kr);
+                var ks = Satir("rakip-satir"); ks.pickingMode = PickingMode.Ignore; kr.Add(ks);
+                ks.Add(Ikon(Ikonlar.Kilit, 18, SOLUK));
+                var ky = Yazi(L.T("{0} tur kilitli", kilitliN), 16, "soluk"); ky.style.marginLeft = 8; ks.Add(ky);
+                Erisim.Etiket(kr, L.T("{0} tur kilitli", kilitliN) + ": " + kilitliAd, "metin");
             }
             // 2026-11-21 inceleme (fikir 02:06 #5): dipnot tek satır eşik; "Satılmaz…" cümlesi her açılışta tekrardı (mühür dükkânda yok).
             mk.Add(Yazi(L.T("Bronz {0} yıldız · Altın {1} yıldız", Ilerleme.MUHUR_BRONZ, Ilerleme.MUHUR_ALTIN), 12, "soluk"));

@@ -867,15 +867,16 @@ namespace BirdieSmash.Game
             // kalır ama gizli (GunesYerlestir ve döndürme kodu dokunulmadan çalışsın); bant ve altın iz USS'te gizli.
             // 2026-11-26 inceleme (fikir 17:06 #3): Stadyum Pop kesinleşti (23 Kas secim.md); gizli disk yine 20 Hz döndürülüyor,
             // koyu sekme kesiti gizliyken yerleştiriliyordu. Disk, kesit, bant, iz ve döndürme kalktı; GunesDisk dokusu Kariyer'de kalır.
-            salonIsik = new Image { image = Ikonlar.Isik, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(1, 1, 1, .22f) }; salonIsik.AddToClassList("salon-isik"); salonIsik.pickingMode = PickingMode.Ignore; zemin.Add(salonIsik);
             // Salon görseli (yasin 2026-11-29, görsel seçimi 3B "Gündüz salonu"; aynı gece pencereli taslak yerine ışıklı arena
             // taslağını seçti: "bu olsun"): tribünlü painter2D sahnenin yerine illüstrasyon. Dosya adı ilk seçimden kaldı. Yalnız arka katman: yazı, karakter, kart ve düğme kodda kalır (görsel üretim kuralı, 2026-11-29). Görsel
             // ChatGPT'de üretildi (API kredisi yoktu), Resources/ui/oyna_gunduz_salon.jpg; yoksa eski çizim aynen çalışır.
             // Aynı dikdörtgeni paylaşır (ZeminYerlestir) ve "kort-zemin" sınıfını taşır ki büyük yazıda aynı soluklaşma uygulansın.
             var gs = Resources.Load<Texture2D>("ui/oyna_gunduz_salon");
+            // 2026-11-29 inceleme (fikir 12:06 #7): görsel opak; altındaki salon ışığı ve gizli painter kort her açılışta kurulup
+            // boyutlanıyordu (yarım ekran boş overdraw). Görsel varken ikisi kurulmaz; ZeminYerlestir null'a bakıyor.
+            if (gs == null) { salonIsik = new Image { image = Ikonlar.Isik, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(1, 1, 1, .22f) }; salonIsik.AddToClassList("salon-isik"); salonIsik.pickingMode = PickingMode.Ignore; zemin.Add(salonIsik); }
             if (gs != null) { salonGorsel = new Image { image = gs, scaleMode = ScaleMode.ScaleAndCrop }; salonGorsel.AddToClassList("kort-zemin"); salonGorsel.pickingMode = PickingMode.Ignore; zemin.Add(salonGorsel); }
-            kortZemin = new VisualElement(); kortZemin.AddToClassList("kort-zemin"); kortZemin.pickingMode = PickingMode.Ignore; kortZemin.generateVisualContent += KortCiz; zemin.Add(kortZemin);
-            if (salonGorsel != null) kortZemin.style.display = DisplayStyle.None;
+            if (salonGorsel == null) { kortZemin = new VisualElement(); kortZemin.AddToClassList("kort-zemin"); kortZemin.pickingMode = PickingMode.Ignore; kortZemin.generateVisualContent += KortCiz; zemin.Add(kortZemin); }
             zemin.RegisterCallback<GeometryChangedEvent>(e => ZeminYerlestir());
             var zi = new Image { image = Ikonlar.Gradyan, scaleMode = ScaleMode.StretchToFill }; zi.pickingMode = PickingMode.Ignore; zi.AddToClassList("tam"); zemin.Add(zi);
             afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.ScaleAndCrop }; afisImg.AddToClassList("afis"); afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
