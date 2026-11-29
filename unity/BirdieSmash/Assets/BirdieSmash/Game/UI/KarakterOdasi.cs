@@ -236,7 +236,7 @@ namespace BirdieSmash.Game
             var y = Yazi(L.T(KAR_AD[i]), 12, "dolap-yuva-yazi"); y.pickingMode = PickingMode.Ignore; d.Add(y);
             // 2026-11-26 inceleme (fikir 12:06 #5): denenen kategori 7 px sarı noktaydı, seçili ✓ ile aynı renk; yalnız renkle okunuyordu.
             // Artık sol üst köşede "Deneme" yazılı küçük etiket (✓ sağ üstte: şekil ve yazı ayrı).
-            var n = Yazi(L.T("Deneme"), 11, "dolap-yuva-deneme"); n.pickingMode = PickingMode.Ignore; d.Add(n);
+            var n = Yazi(L.T("Deneme"), 12, "dolap-yuva-deneme"); n.pickingMode = PickingMode.Ignore; d.Add(n);
             d.AddManipulator(new Clickable(() => KategoriSec(ii)));   // Tik KategoriSec'te
             Erisim.Etiket(d, L.T(KAR_AD[i]) + (sayim ? ", " + L.T("{0} eşyadan {1} tanesi senin", kt, ks) : "") + (dn ? ", " + L.T("deneniyor") : ""), "sekme", karAlt == i);
             yuvaEl[i] = d; YuvaDurum(d, karAlt == i); YuvaResim(i, d); return d;
@@ -267,7 +267,9 @@ namespace BirdieSmash.Game
             foreach (var kv in yuvaEl)
             {
                 if (kv.Value.panel == null) continue;   // Atölye/Profil yeniden kurulumu: eski yuvalar
-                bool dn = KategoriDeneniyor(kv.Key); kv.Value.EnableInClassList("dolap-yuva--deneniyor", dn);
+                bool dn = KategoriDeneniyor(kv.Key), once = kv.Value.ClassListContains("dolap-yuva--deneniyor"); kv.Value.EnableInClassList("dolap-yuva--deneniyor", dn);
+                // 2026-11-30 inceleme (fikir 02:06 #6): etiket yalnız yeni açılınca bir kez oturur; göz alt sayfadan yuvaya gider.
+                if (dn && !once && !Ayar.reduce) { var et = kv.Value.Q(className: "dolap-yuva-deneme"); if (et != null) { et.AddToClassList("dolap-yuva-deneme--pop"); et.schedule.Execute(() => et.RemoveFromClassList("dolap-yuva-deneme--pop")).StartingIn(16); } }
                 var eb = kv.Value.userData as ErisimBilgi; int ks, kt;
                 if (eb != null) eb.etiket = L.T(KAR_AD[kv.Key]) + (KarSayim(kv.Key, out ks, out kt) ? ", " + L.T("{0} eşyadan {1} tanesi senin", kt, ks) : "") + (dn ? ", " + L.T("deneniyor") : "");
                 YuvaResim(kv.Key, kv.Value);
@@ -826,23 +828,29 @@ namespace BirdieSmash.Game
             if (!setVar) su = null;
             if (setVar)
             {
-                var cs = Satir("cip-sarar"); cs.AddToClassList("koz-set"); c.Add(cs); System.Action yenile = () =>
+                // 2026-11-30 inceleme (fikir 02:06 #1, r330 Şapka): beş set çipi iki satıra sarıp yarım açık sayfada ızgarayı tamamen
+                // aşağı itiyordu (eşya seçmeye gelen oyuncu tek kart görmüyordu). Şerit tek satır, yatay kayar (Raket parça şeridiyle
+                // aynı kalıp); sağda yarım görünen çip devamı olduğunu söyler, seçili çip görünür alana getirilir. Büyük yazıda da sarma yok.
+                var csk = new ScrollView(ScrollViewMode.Horizontal); csk.AddToClassList("koz-set-kaydir");
+                csk.horizontalScrollerVisibility = ScrollerVisibility.Hidden; csk.verticalScrollerVisibility = ScrollerVisibility.Hidden; c.Add(csk);
+                var cs = Satir("koz-set"); csk.Add(cs); VisualElement csSec = null; System.Action yenile = () =>
                 {
                     c.Clear(); KozIzgaraIc(c, kat, baslik, dn, resim);
                     // 2026-11-22 inceleme (fikir 02:06 #7): yeni ızgara bir karede değişiyordu, süzgecin neyi ayırdığı hissedilmiyordu.
                     // Yalnız ızgara .12 sn opacity ile belirir (yerleşim yok, kademe yok); Hareketi azaltta solgun sınıfı hiç eklenmez (eklenirse ızgara bir kare boş kalırdı).
                     var yeni = c.Q(className: "koz-izgara"); if (yeni != null && !Ayar.reduce) { yeni.AddToClassList("koz-solgun"); yeni.schedule.Execute(() => yeni.RemoveFromClassList("koz-solgun")).StartingIn(16); }
                 };
-                cs.Add(Cip(L.T("Hepsi"), su == null, () => { if (su == null) return; kozSet.Remove(kat); yenile(); }));
+                var hc = Cip(L.T("Hepsi"), su == null, () => { if (su == null) return; kozSet.Remove(kat); yenile(); }); cs.Add(hc); if (su == null) csSec = hc;
                 for (int si = 0; si < SET_ID.Length; si++)
                 {
                     // 2026-11-13 (fikir 02:05 #5): çip setin bu bölümdeki ilerlemesini söyler ("Yılbaşı 2/7"); süzgeç de yalnız bu bölümün
                     // kartlarını gösterdiği için sayı gördüğün kartlarla aynıdır. Tamamlanınca ödül, rozet, süre yok (ekonomi geliştirme thread'inin).
                     string sid = SET_ID[si]; int sh = 0, ts = 0; foreach (var o in tum) if (o.koleksiyon == sid) { ts++; if (Kozmetik.Sahip(gr, kat, o.id)) sh++; }
                     if (ts == 0) continue; string ad = L.T(SET_AD[si]);
-                    var sc = Cip(ad + " " + sh + "/" + ts, su == sid, () => { if (su == sid) return; kozSet[kat] = sid; yenile(); }); cs.Add(sc);
+                    var sc = Cip(ad + " " + sh + "/" + ts, su == sid, () => { if (su == sid) return; kozSet[kat] = sid; yenile(); }); cs.Add(sc); if (su == sid) csSec = sc;
                     var eb = sc.userData as ErisimBilgi; if (eb != null) eb.etiket = ad + ", " + L.T("{0} eşyadan {1} tanesi senin", ts, sh);
                 }
+                if (csSec != null && su != null) OrtayaKaydir(csk, csSec);
             }
             var iz = Satir("izgara"); iz.AddToClassList("koz-izgara"); c.Add(iz); int ks = 0; bool ilk = true;
             foreach (var o in tum)
