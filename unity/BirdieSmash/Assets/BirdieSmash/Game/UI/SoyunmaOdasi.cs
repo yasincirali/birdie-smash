@@ -844,6 +844,9 @@ namespace BirdieSmash.Game
         void TelBitti()
         {
             if (!telDegisti) return; telDegisti = false; Ayar.KaydetSonra(); root.sfx.Deneme(); Yerel.Vurus("smash", "perfect", false);
+            // 2026-11-29 inceleme (fikir 22:06 #5, her olay üç kanal): tel ayarı ses + haptik veriyordu, raket tepkisizdi. Bırakınca
+            // vitrin raketi seçimdeki gibi 1,08 → 1 oturur (aşağıdaki yeniden kurulum RaketPopOynat'ı çağırır; alt sayfa açıksa kapanınca).
+            raketPop = gez.sekme == Sekme.Atolye;
             var sl = TelKaydirici(); if (sl != null) { var b = sl.userData as ErisimBilgi; if (b != null) b.deger = Mathf.RoundToInt(Ayar.gear.tel) + " lbs"; }
             // modellerin çubukları gerginliğe bağlı: bırakınca yuva sayfası ve Soyunma gövdesi yeniden kurulur (sürüklerken değil).
             sayfa.schedule.Execute(() => { if (gez.AcikAltSayfa == Gezinti.YUVA) { var eski = altSayfa != null ? altSayfa.Q<ScrollView>() : null; Vector2 of = eski != null ? eski.scrollOffset : Vector2.zero; YuvaSayfaKur(); KaydirmaGeri(altSayfa, of); } SoyunmaGovdeKur(true); }).StartingIn(16);

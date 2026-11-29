@@ -211,7 +211,7 @@ namespace BirdieSmash.Game
             VisualElement al = alinir == 0 ? Pasif(L.T("Henüz alınamaz"), kilitNot ?? L.T("Sv {0}'da açılır · seviye atladıkça", enAzSv))
                 : eksik > 0 && alinir == 1 ? HedefDugme(tek.kat, tek.id, eksik, ne + " · " + L.T("{0} Tüy daha gerekli", eksik), DenemeCubukKur)
                 : eksik > 0 ? Pasif(cta, ne + " · " + L.T("{0} Tüy daha gerekli", eksik))
-                : Dugme(cta, () => DenemeHepsiniAl(), "dugme--birincil", kilitNot != null ? ne + " · " + kilitNot : ne, 15);
+                : Dugme(cta, () => DenemeHepsiniAl(), "dugme--birincil", kilitNot != null ? ne + " · " + kilitNot : ne, 16);   // 2026-11-29 (fikir 22:06 #4, §10.3): 15 basamak dışıydı; tek birincil eylem 16
             al.AddToClassList("deneme-cubuk-al"); s.Add(al);
             var b = Dugme(L.T("Bırak"), () => { DenemeSil(); root.vitrin.Yenile(); Tik(); SoyunmaGovdeKur(true); }, "deneme-birak", null, 14); s.Add(b);
         }

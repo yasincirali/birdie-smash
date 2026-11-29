@@ -282,9 +282,10 @@ namespace BirdieSmash.Game
             float dx = Mathf.Max(0, x - kenarX), t = Time.realtimeSinceStartup, dt = t - kenarT;
             if (dt > 0) kenarHiz = Mathf.Lerp(kenarHiz, (dx - kenarDx) / dt, .5f); kenarT = t; kenarDx = dx;
             if (Ayar.reduce) { if (dx > 70) { kenarX = -1; Geri(); } return; }
-            if (!kenarSurukle && dx > 8) { kenarSurukle = true; KenarAlt(true); }
+            // 2026-11-29 inceleme (fikir 22:06 #3, TAKILMA YOK): süre her işaretçi hareketinde yeni listeyle yazılıyordu (120 Hz'de
+            // saniyede ~120 ayırma + stil geçersizleşmesi). Sürükleme başlarken bir kez, paylaşılan listeyle; harekette yalnız translate.
+            if (!kenarSurukle && dx > 8) { kenarSurukle = true; KenarAlt(true); sayfa.style.transitionDuration = SURE_SIFIR; }
             if (!kenarSurukle) return;
-            sayfa.style.transitionDuration = new List<TimeValue> { new TimeValue(0f, TimeUnit.Second) };
             sayfa.style.translate = new Translate(dx, 0, 0); Kalite.Hareket();
         }
         void KenarBirak()
@@ -328,22 +329,29 @@ namespace BirdieSmash.Game
             v.schedule.Execute(() => { altKapaniyor = false; if (altSayfa == v) AltKapat(); AltZeminSifirla(); }).StartingIn(Mathf.RoundToInt(sure * 1000) + 16);
         }
         // Sürükleme: sayfa parmakla iner (geçiş yok); bırakınca geçiş USS'e döner, inline translate kalkar, sayfa yerine yaylanır.
+        static readonly List<TimeValue> SURE_SIFIR = new List<TimeValue> { new TimeValue(0f, TimeUnit.Second) };
+        VisualElement altSurukEl; float altZeminSure = -1f;   // bırakmadan kapanan (AltKapatKay) sayfa yeni öğeyle açılır, öğe karşılaştırması yeter
         void AltSurukle(VisualElement v, float dy, bool basili)
         {
             if (v == null || altKapaniyor) return;
-            if (basili) { v.style.transitionDuration = new List<TimeValue> { new TimeValue(0f, TimeUnit.Second) }; v.style.translate = new Translate(0, dy, 0); }
-            else { v.style.transitionDuration = StyleKeyword.Null; v.style.translate = StyleKeyword.Null; }
+            if (basili) { if (altSurukEl != v) { altSurukEl = v; v.style.transitionDuration = SURE_SIFIR; } v.style.translate = new Translate(0, dy, 0); }
+            else { altSurukEl = null; v.style.transitionDuration = StyleKeyword.Null; v.style.translate = StyleKeyword.Null; }
             float h = Mathf.Max(1, v.resolvedStyle.height); AltZeminOran(basili ? 1f - Mathf.Clamp01(dy / h) : 1f, basili ? 0f : 0.22f);
             Kalite.Hareket();
         }
         void AltZeminOran(float k, float sure)
         {
             if (altZemin.a < 0) altZemin = altKatman.resolvedStyle.backgroundColor;   // USS rgba(10,6,14,.6); renk tek yerde kalsın
-            altKatman.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("background-color") };
-            altKatman.style.transitionDuration = new List<TimeValue> { new TimeValue(sure, TimeUnit.Second) };
+            // 2026-11-29 (fikir 22:06 #3): geçiş özelliği/süresi yalnız süre değişince yazılır (sürüklemede her olayda iki liste ayrılıyordu).
+            if (sure != altZeminSure)
+            {
+                altZeminSure = sure;
+                altKatman.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("background-color") };
+                altKatman.style.transitionDuration = new List<TimeValue> { new TimeValue(sure, TimeUnit.Second) };
+            }
             altKatman.style.backgroundColor = new Color(altZemin.r, altZemin.g, altZemin.b, altZemin.a * k);
         }
-        void AltZeminSifirla() { altKatman.style.backgroundColor = StyleKeyword.Null; altKatman.style.transitionDuration = StyleKeyword.Null; altKatman.style.transitionProperty = StyleKeyword.Null; }
+        void AltZeminSifirla() { altKatman.style.backgroundColor = StyleKeyword.Null; altKatman.style.transitionDuration = StyleKeyword.Null; altKatman.style.transitionProperty = StyleKeyword.Null; altZeminSure = -1f; }
         // Maçtan ana menüye dönüş (GameRoot.AnaMenu): açık sayfalar kapanır, Oyna sekmesi (kariyer maçı sonundan Kariyer, 2026-11-14).
         // Kirlet de Uygula'yı çağırır: Kariyer'de ilk Uygula atlanır, yoksa sekme iki kez kurulur ve basamak anı (bir kez oynar,
         // BasamakAniHazirla değeri hemen yazar) ilk, hemen sökülen kurulumda tükenir. Oyna yolu bugünkü gibi.
