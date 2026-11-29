@@ -48,7 +48,11 @@ namespace BirdieSmash.Game
             bool oyunda = root != null && root.ekran == Ekran.Oyun && !root.paused;
             // Menü yalnız hareket sürerken yüksek hızda (2026-10-28, yasin "her yerde smooth"): kaydırma, sürükleme, USS geçişi
             // ya da perde HAREKET_SURE içinde olduysa ProMotion'da 120, durunca 60 (pil). Durağan menü eskisi gibi 60.
-            bool menuHareket = !oyunda && (Time.unscaledTime - hareketSon < HAREKET_SURE || Time.unscaledTime - canliSon < HAREKET_SURE);
+            // 2026-11-29 (yasin: "titrer kasar gibi kayıyor"): parmak ekranda durunca (yavaş kaydırmada duraklama) 0,5 sn sonra 60'a
+            // iniyor, parmak yeniden kıpırdayınca 120'ye çıkıyordu; iOS her geçişte kare temposunu yeniden kurar, kaydırma sarsılır.
+            // Parmak ekrandayken (Basili) hız düşmez; bırakınca HAREKET_SURE 1,5 sn: fiskeler arası 60'a inip geri çıkmaz.
+            if (Basili && (oyunda || Time.unscaledTime - hareketSon > 5f)) Basili = false;   // bırakış olayı kaçarsa (sahne değişimi) takılı kalmasın
+            bool menuHareket = !oyunda && (Basili || Time.unscaledTime - hareketSon < HAREKET_SURE || Time.unscaledTime - canliSon < HAREKET_SURE);
             int hz = EkranHz(), hedef = 60;
             if ((oyunda || menuHareket) && !Kilitli && !yuksekKapali && !dusukGuc && Isil < 2 && Basamak == 2 && tavan == 2 && hz >= 90) hedef = Mathf.Min(120, hz);
             if (Application.targetFrameRate != hedef) Application.targetFrameRate = hedef;
@@ -80,7 +84,7 @@ namespace BirdieSmash.Game
             else isilIyi = 0;
         }
 
-        const float HAREKET_SURE = .5f, MENU_DURGUN = 3f; static float hareketSon = -99;
+        const float HAREKET_SURE = 1.5f, MENU_DURGUN = 3f; static float hareketSon = -99; public static bool Basili;
         // Menü bir şey kıpırdattığında çağırır (UiKok: dokunma/sürükleme/tekerlek/USS geçişi; Hud: perde).
         public static void Hareket() { hareketSon = Time.unscaledTime; }
         // 2026-11-19 (yasin: "sevinç hareketlerinin fps'lerini yükseltelim"): sevinç maç sonunda (Bitti) ve Dolap önizlemesinde
@@ -94,7 +98,7 @@ namespace BirdieSmash.Game
         // zaman 0,5 sn'yi geçer; ağır işler (portre çizimi, Atölye arka plan kurulumu, vitrin RT'si, ses sentezi) tam o aralığa
         // düşüp bir sonraki dokunuşun ilk karelerini geciktiriyordu. Ağır iş artık 1,5 sn hiç kıpırtı olmayınca; 120 Hz eşiği aynı.
         const float AGIR_BEKLE = 1.5f;
-        public static bool MenuDurgun { get { return Time.unscaledTime - hareketSon >= AGIR_BEKLE; } }
+        public static bool MenuDurgun { get { return !Basili && Time.unscaledTime - hareketSon >= AGIR_BEKLE; } }
 
         public static Kalite Kur(GameObject g, Camera cam)
         {
