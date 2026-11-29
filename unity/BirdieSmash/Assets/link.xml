@@ -1,0 +1,21 @@
+<!-- 2026-11-29: iOS kod küçültme Low açıldı (Editor/CiBuild.cs Ayarla). Bu derlemeler yansımayla ya da yerel köprüden çağrılır;
+     budayıcı kullanılmıyor sanıp silerse satın alma, reklam ya da çevrimiçi açılışta çöker. Tümü korunur; ignoreIfMissing: paket sürümü değişip bir derleme adı kalkarsa budayıcı hata vermesin. -->
+<linker>
+  <assembly fullname="UnityEngine.Purchasing" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="UnityEngine.Purchasing.Stores" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="UnityEngine.Purchasing.SecurityCore" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Services.Core" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Services.Core.Internal" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Services.Authentication" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Services.Leaderboards" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Services.Lobbies" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Services.Relay" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Networking.Transport" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Core" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Common" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.iOS" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Ump" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Ump.iOS" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Newtonsoft.Json" preserve="all" ignoreIfMissing="1"/>
+</linker>

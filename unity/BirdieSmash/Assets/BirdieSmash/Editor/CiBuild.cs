@@ -161,6 +161,12 @@ namespace BirdieSmash.EditorTools
             // küçültür; bedeli yalnız Xcode derleme süresi. Kod küçültme (ManagedStrippingLevel) bilerek varsayılanda: yansımayla
             // çağrılan IAP/AdMob kodu silinirse açılışta çöker; link.xml + TestFlight satın alma denemesiyle ayrı adım.
             PlayerSettings.SetIl2CppCompilerConfiguration(BuildTargetGroup.iOS, Il2CppCompilerConfiguration.Master);
+            // 2026-11-29 (yasin: "boyutu küçültebiliyor muyuz telefonda kapladığı alanı"): yukarıdaki "ayrı adım" bu. Kod küçültme Low
+            // (Unity'nin en temkinli budaması: yalnız hiç erişilmeyen derlemeleri ve türleri atar) + motor kodu budama. Yansımayla
+            // çağrılan IAP, AdMob ve UGS derlemeleri Assets/link.xml ile tümüyle korunur. TestFlight'ta satın alma ve ödüllü reklam
+            // denenir; açılışta çökme olursa önce link.xml'e eksik derleme eklenir, budama geri alınmaz.
+            PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.iOS, ManagedStrippingLevel.Low);
+            PlayerSettings.stripEngineCode = true;
             // Yalnız dikey (HTML kabuğuyla aynı): otomatik döndürme kapalı.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.allowedAutorotateToPortrait = true; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;

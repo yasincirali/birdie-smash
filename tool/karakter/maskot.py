@@ -414,8 +414,11 @@ def disa_aktar(hedef=RES):
     meta = json.load(open(os.path.join(RES, VERICI + '_clips.json'), encoding='utf-8'))
     hc = (H('head') + T_('head')) / 2   # bas__isaret; bant halkası ona göre (Unity Aksesuar şapkayı buna oturtur)
     meta['model'] = AD
-    # meta['klipKaynak'] = VERICI  # 2026-11-21 akşam geri alındı: Unity'de paylaşılan klipler maskotta örneklenmedi (ekran turu r227)
-    #   # 2026-11-21 boyut: Unity bu FBX'in animasyonunu almaz, Tüycük'ünkünü paylaşır (KarakterImport, PlayerView.KlipleriBagla)
+    # 2026-11-21 boyut: Unity bu FBX'in animasyonunu almaz, Tüycük'ünkünü paylaşır (KarakterImport, PlayerView.KlipleriBagla).
+    # 21 Kas akşam geri alınmıştı (r227: maskot donuk). Kök neden 29 Kas'ta bulundu: FBX'in kök boş nesnesi modelin adını taşıyor
+    # (kedi/oy_isk/...), Tüycük kliplerinin eğri yolu tuycuk/oy_isk/... — yol tutmayınca klip hiçbir kemiği sürmüyordu.
+    # PlayerView.KlipleriBagla kök nesneyi kaynağın adına çevirir; paylaşım geri açıldı.
+    meta['klipKaynak'] = VERICI
     meta['parts'] = sorted(o.name for o in cikan if o.type == 'MESH' and not o.name.endswith('__isaret'))
     meta['bant'] = {'dz': round(BANT_Z - hc.z, 4), 'df': round(BAS_C.y - hc.y, 4), 'r': round((BAS_R[0] + BAS_R[1]) / 2 * kf + .004, 4)}
     json.dump(meta, open(os.path.join(hedef, AD + '_clips.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
