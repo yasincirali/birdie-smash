@@ -6,6 +6,16 @@
 > kimliğe bağlı değil (Not Linked to You); Device ID ve Advertising Data için "Used to Track You" = Yes (ATT izniyle).
 > Kaynak: Google'ın "AdMob App Store data disclosure" sayfası; SDK sürümü değişince yeniden bakılır.
 
+> **2026-11-29: çevrim içi maç (1.0 gönderimi, ASC'de bu satırlar EKLENİR).** Unity Gaming Services (`Game/Ugs*.cs`):
+> anonim giriş (Authentication), Relay (maç verisi anlık geçer, saklanmaz → bildirilmez), Lobby (dereceli bekleme odası,
+> arama bitince silinir → bildirilmez), Leaderboards (kupa puanı + anonim oyuncu kimliği, kalıcı). Ek cevaplar:
+> - **Identifiers › User ID**: amaç **App Functionality**, Linked to You **Yes** (anonim UGS hesabına bağlı; temkinli cevap), Tracking **No**.
+> - **User Content › Gameplay Content** (sıralamadaki kupa puanı): **App Functionality**, Linked **Yes**, Tracking **No**.
+> - Oyuncunun yazdığı ad gönderilmez (`UgsSira.AD_ACIK = false`) → Name/Other User Content toplanmaz. Ad açılırsa Other User
+>   Content eklenir ve App Store 1.2 süzgeç + bildir/engelle ister.
+> - Game Center arkadaş listesi yalnız cihazda gösterilir, arkadaş maçı verisi Apple'dan geçer → Apple'ın verisi, bildirilmez.
+> Gizlilik politikası sürüm 3 (murphysoft `legal/birdie-smash/`) bu satırlarla aynı.
+
 Tarih: 2026-10-24 · Kod: `main` @ 9e781a2 · Sonuç (reklamsız sürüm): **Data Not Collected**. 2026-11-08: reklamlı 1.0 için satırlar aşağıda güncellendi (Unity oyunu, AdMob, uygulama içi satın alma, iCloud); 1.0 cevabı **Yes, we collect data** (üstteki not).
 
 ## Sorulacak ilk soru
