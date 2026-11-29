@@ -115,14 +115,19 @@ namespace BirdieSmash.Game
         // Menü durgunken UiKok yalnız maçta bırakılan RT'yi geri ayırır (hiç açılmamış Dolap için bellek baştan ayrılmasın).
         [System.NonSerialized] public bool Bosaltildi;
         public void RtIsit() { Bosaltildi = false; if (rt != null && !rt.IsCreated()) rt.Create(); }
-        public void Kapat() { sevinc = null; smacId = null; kam.enabled = false; suruk = false; gec = hedefGec = 0; parca = null; raKay = false; odak = TAM; poz = null; deneModel = null; deneTip = deneSac = deneAyk = deneSapka = deneYuz = deneSevinc = deneMacSonu = deneSirt = deneSmac = deneKol = deneBel = deneAyak = null; camVar = false; gameObject.SetActive(false); }
+        public void Kapat() { sevinc = null; smacId = null; kam.enabled = false; suruk = false; gec = hedefGec = 0; parca = null; raKay = false; odak = TAM; RaketGoster(); poz = null; deneModel = null; deneTip = deneSac = deneAyk = deneSapka = deneYuz = deneSevinc = deneMacSonu = deneSirt = deneSmac = deneKol = deneBel = deneAyak = null; camVar = false; gameObject.SetActive(false); }
         // Yakın plan seç (aynı odağa ikinci dokunuş Soyunma odasında Tüm boy'a döner). Tutuşa girerken el kameraya döner.
         public void Odak(int o, string klip = null)
         {
             o = Mathf.Clamp(o, TAM, TUTUS); if (o != TAM) hedefGec = 0;
             if (o == TUTUS && odak != TUTUS) { a = TUTUS_ACI; v = 0; }
-            odak = o; poz = o == TUTUS ? klip : null;
+            odak = o; poz = o == TUTUS ? klip : null; RaketGoster();
         }
+        // 2026-11-30 inceleme (fikir 02:06 #2): Yüz yakın planında durağan pozun raketi başın üstünde, kafası ve sapı
+        // denenen şapka/saç/yüzü örtüyordu. Raket figürde, sağ elde kalır (kural); yalnız o odakta çizilmez. Portre aynı
+        // nedenle raketi gizler. enabled yalnız odak ya da figür değişince yazılır (karede değil).
+        readonly List<Renderer> figRaket = new List<Renderer>();
+        void RaketGoster() { bool ac = odak != YUZ; foreach (var r in figRaket) if (r != null) r.enabled = ac; }
         const float OTURMA_SURE = .45f, OTURMA_ACI = 30f;
         float acSure = ACILIS_SURE, acTur = 360;
         const float KAHRAMAN_ACI = -20, ACILIS_SURE = 3f, BAKIN_BEKLE = 6f, BAKIN_GENLIK = 20f, BAKIN_SURE = 4f;   // tepe hız ≈ 180°/sn açılış, ≈31°/sn salınım
@@ -159,6 +164,7 @@ namespace BirdieSmash.Game
             if (fig.Model != null) foreach (var r in fig.Model.GetComponentsInChildren<Renderer>(true))
                 if (!(r is SkinnedMeshRenderer) && r.enabled && r.gameObject.name.StartsWith("raket_")) parts.Add(r);
             if (parts.Count == 0) foreach (var r in fig.kanal[1]) if (!(r is SkinnedMeshRenderer)) parts.Add(r);
+            figRaket.Clear(); figRaket.AddRange(parts);
             if (parts.Count > 0)
             {
                 var b = parts[0].bounds; foreach (var r in parts) b.Encapsulate(r.bounds);
@@ -174,6 +180,7 @@ namespace BirdieSmash.Game
                 ParcaOlc(ic);
             }
             raketPivot.gameObject.SetActive(false);
+            RaketGoster();   // kopyalardan sonra: kapalı renderer kopyaya da kapalı geçerdi
             OdakKemikleri();
         }
         // Yakın plan noktaları: baş, ayaklar, sağ el kemiği, raket sapı ve kafası (PlayerView.Calibrate ile aynı ad kuralları).

@@ -208,7 +208,9 @@ namespace BirdieSmash.Game
             // r100: hepsi kilitliyken "Hepsini al · 0 Tüy" yazıyordu; artık ne zaman açılacağını söyler.
             // 2026-11-02 hedef eşya: Tüy yetmeyen tek eşya denenirken pasif düğme yerine "Hedef yap" (birden çok eşyada pasif kalır:
             // hedef tektir, hangisi olduğu belirsiz olurdu).
-            VisualElement al = alinir == 0 ? Pasif(L.T("Henüz alınamaz"), kilitNot ?? L.T("Sv {0}'da açılır · seviye atladıkça", enAzSv))
+            // 2026-11-30 inceleme (fikir 02:06 #4, r330): hepsi kilitliyken çubuğun üçte ikisi dokunulamayan "Henüz alınamaz" kutusuydu
+            // (çıkmaz sokak). Artık düğme taklidi yok: ne zaman açılacağını söyleyen düz satır, yanında tek eylem Bırak.
+            VisualElement al = alinir == 0 ? Yazi(kilitNot ?? L.T("Sv {0}'da açılır · seviye atladıkça", enAzSv), 14, "deneme-kilit-not")
                 : eksik > 0 && alinir == 1 ? HedefDugme(tek.kat, tek.id, eksik, ne + " · " + L.T("{0} Tüy daha gerekli", eksik), DenemeCubukKur)
                 : eksik > 0 ? Pasif(cta, ne + " · " + L.T("{0} Tüy daha gerekli", eksik))
                 : Dugme(cta, () => DenemeHepsiniAl(), "dugme--birincil", kilitNot != null ? ne + " · " + kilitNot : ne, 16);   // 2026-11-29 (fikir 22:06 #4, §10.3): 15 basamak dışıydı; tek birincil eylem 16

@@ -130,6 +130,11 @@
 /* 2026-10-31: sayısı değişen çip satırı (Profil › Unvan): basis 0 tüm çipleri tek satırda eşit dar paylara bölüp sözcükleri
    harf harf kırıyordu. Burada çip yazısı kadar geniş başlar, satır sarar, kalan yer büyüyerek paylaşılır. */
 .satir.cip-sarar > .cip { flex-basis: auto; }
+/* 2026-11-30 inceleme (fikir 02:06 #1): Dolap set süzgeci tek satır, yatay kayar; çipler sarmaz, büzülmez. */
+.koz-set-kaydir { flex-shrink: 0; flex-grow: 0; margin: 0 0 4px 0; }
+.koz-set-kaydir .unity-scroll-view__content-container { flex-direction: row; }
+.satir.koz-set { flex-wrap: nowrap; flex-shrink: 0; }
+.satir.koz-set > .cip { flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
 /* 2026-11-13 (yasin: "simetriler göze hitap etsin"): Hızlı maç rakipleri 3+1 diziliyordu (Mika tek başına tam satır).
    İki sütunlu ızgara: 4 rakip 2×2, sayı arttıkça çiftler halinde; tek kalan ortada yarım genişlikte. Büyük yazıda içerik kadar. */
 .satir.cip-iki { justify-content: center; }
@@ -738,7 +743,11 @@
 .kombin-cip--yeni { scale: 1.15 1.15; }
 .buyuk-yazi .kombin-cip { flex-basis: 40%; }
 .kombin-kaydet { margin: 4px 4px 8px 4px; }
-.deneme-cubuk { flex-shrink: 0; margin: 0 16px 6px 16px; padding: 6px 8px; border-radius: 16px; background-color: var(--navy); border-width: 2px; border-color: var(--sky); }
+/* 2026-11-30 inceleme (fikir 02:06 #4, r330): 2 px gök çerçeve nadirlik rengiyle aynıydı, çubuğu düğme gibi okutuyordu; cam kenarı 1 px.
+   Hepsi kilitliyken düğme taklidi yapan pasif kutu yerine düz bilgi satırı (ne zaman açılır), tek eylem Bırak. */
+.deneme-cubuk { flex-shrink: 0; margin: 0 16px 6px 16px; padding: 6px 8px; border-radius: 16px; background-color: var(--navy); border-width: 1px; border-color: var(--cam-kenar); }
+.deneme-kilit-not { flex-grow: 1; flex-shrink: 1; margin: 0 8px 0 4px; white-space: normal; -unity-text-align: middle-left; color: var(--tx); }
+.buyuk-yazi .deneme-kilit-not { margin: 0 0 6px 0; }
 .deneme-cubuk-dugmeler { margin-top: 0; align-items: center; }
 .deneme-cubuk-al { flex-grow: 1; margin-right: 8px; }
 .deneme-cubuk .deneme-birak { margin-top: 0; min-width: 88px; }
@@ -1227,7 +1236,10 @@
 .dolap-yuva-resim { width: 28px; height: 28px; margin-bottom: 2px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.08); opacity: 1; transition-property: opacity; transition-duration: 0.2s; }
 .az-hareket .dolap-yuva-resim { transition-duration: 0s; }
 .kisa .dolap-yuva-resim { width: 22px; height: 22px; margin-bottom: 0; }
-.dolap-yuva-deneme { position: absolute; top: -7px; left: -6px; padding: 0 5px; border-radius: 8px; background-color: var(--sun); color: var(--cta-ink); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); display: none; }
+/* 2026-11-30 inceleme (fikir 02:06 #6): etiket kartın çerçevesine taşıyordu (-7/-6) ve bir karede beliriyordu; içeri yaklaştı,
+   yeni açılınca bir kez .6 → 1 oturur (yalnız scale; hareketi azaltta sınıf eklenmez). Yazı 11 → 12 (§10.3 basamağı). */
+.dolap-yuva-deneme { position: absolute; top: -4px; left: -2px; padding: 0 5px; border-radius: 8px; background-color: var(--sun); color: var(--cta-ink); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); display: none; scale: 1 1; transition-property: scale; transition-duration: 0.18s; transition-timing-function: ease-out-back; }
+.dolap-yuva-deneme--pop { scale: 0.6 0.6; transition-duration: 0s; }
 .dolap-yuva--deneniyor .dolap-yuva-deneme { display: flex; }
 .dolap-yuva-tik { scale: 1 1; transition-property: scale; transition-duration: 0.18s; transition-timing-function: ease-out-back; }
 .dolap-yuva-tik--gir { scale: 0.6 0.6; transition-duration: 0s; }
