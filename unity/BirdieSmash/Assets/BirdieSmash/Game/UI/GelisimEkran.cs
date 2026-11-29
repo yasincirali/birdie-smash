@@ -35,8 +35,8 @@ namespace BirdieSmash.Game
             // 2026-11-15 (inceleme, fikir 22:05 #5): iki varyantlı uzun paragraf her açılışta aynı kuralı tekrar ediyor, beş dal
             // kartını ilk ekranın altına itiyordu (büyük yazıda iki dal görünürdü). Tek kısa satır; Sv 1'de üst satır yeter.
             // 2026-11-27 inceleme (fikir 12:06 #4, §10.2): "en çok 10" her kartın "n/10"unu tekrar ediyordu; yeni bilgi yalnız geri alınabilmesi.
-            if (top > 0) { var ac = Yazi(L.T("Puanları istediğin an geri alabilirsin."), 13, "soluk"); ac.style.whiteSpace = WhiteSpace.Normal; ac.style.marginTop = 4; ac.style.marginBottom = 6; c.Add(ac); }
-            if (Ayar.gear.eko.esit && !Ayar.kariyerModu) { var es = Yazi(L.T("Eşit şartlar açık: gelişim bu maçlarda sayılmaz."), 13, "ipucu"); es.style.whiteSpace = WhiteSpace.Normal; es.style.marginBottom = 6; c.Add(es); }
+            if (top > 0) { var ac = Yazi(L.T("Puanları istediğin an geri alabilirsin."), 12, "soluk"); ac.style.whiteSpace = WhiteSpace.Normal; ac.style.marginTop = 4; ac.style.marginBottom = 6; c.Add(ac); }
+            if (Ayar.gear.eko.esit && !Ayar.kariyerModu) { var es = Yazi(L.T("Eşit şartlar açık: gelişim bu maçlarda sayılmaz."), 12, "ipucu"); es.style.whiteSpace = WhiteSpace.Normal; es.style.marginBottom = 6; c.Add(es); }
             if (top > 0) c.Add(GelRadarKur(p)); else gelRadar = null;
             foreach (var i in Gelisim.GORUNEN) c.Add(GelisimDal(i, p[i], bos > 0, top > 0));   // 2026-11-26: üç dal (Core/Gelisim)
         }
@@ -215,6 +215,17 @@ namespace BirdieSmash.Game
             return k;
         }
 
+        // 2026-11-29 (fikir 07:08 #3, takılma): basılı tutmada ~14 adım/sn, her adım yeni geçiş listeleri ayırıyordu (menüde
+        // saniyede ~40 küçük GC). Listeler bir kez kurulur, paylaşılır ve hiç değiştirilmez (yalnız atanır).
+        static readonly System.Collections.Generic.List<StylePropertyName> G_SCALE = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("scale") };
+        static readonly System.Collections.Generic.List<TimeValue> G_T0 = new System.Collections.Generic.List<TimeValue> { new TimeValue(0, TimeUnit.Second) },
+            G_T12 = new System.Collections.Generic.List<TimeValue> { new TimeValue(.12f, TimeUnit.Second) },
+            G_T18 = new System.Collections.Generic.List<TimeValue> { new TimeValue(.18f, TimeUnit.Second) },
+            G_T22 = new System.Collections.Generic.List<TimeValue> { new TimeValue(.22f, TimeUnit.Second) };
+        static readonly System.Collections.Generic.List<EasingFunction> G_E_IN = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseIn) },
+            G_E_OUT = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) },
+            G_E_BACK = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseOutBack) };
+
         // Puan verme anı (2026-11-11 inceleme, fikir 23:05 #4): ses ve tık vardı, göz bir şey görmüyordu; basamak tam dolu doğuyordu.
         // 2026-11-15'ten beri sayfa yeniden kurulmaz (GelisimAdim); yalnız o basamak soldan sağa 0,18 sn dolar.
         // Parıltı yok (sayfanın "süs yok" kuralı). Hareketi azaltta anında dolu; ses/tık aynı.
@@ -226,32 +237,32 @@ namespace BirdieSmash.Game
             if (Ayar.reduce) return;
             b.AddToClassList("gel-basamak--dolu");
             b.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(50));
-            b.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("scale") };
-            b.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(.12f, TimeUnit.Second) };
-            b.style.transitionTimingFunction = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseIn) };
+            b.style.transitionProperty = G_SCALE;
+            b.style.transitionDuration = G_T12;
+            b.style.transitionTimingFunction = G_E_IN;
             b.schedule.Execute(() => { b.style.scale = new Scale(new Vector3(0, 1, 1)); Kalite.Hareket(); }).StartingIn(16);
-            b.schedule.Execute(() => { b.RemoveFromClassList("gel-basamak--dolu"); b.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(0, TimeUnit.Second) }; b.style.scale = new Scale(Vector3.one); }).StartingIn(150);
+            b.schedule.Execute(() => { b.RemoveFromClassList("gel-basamak--dolu"); b.style.transitionDuration = G_T0; b.style.scale = new Scale(Vector3.one); }).StartingIn(150);
         }
         // Puan anı: sayı .9 → 1.15 → 1 yaylanır, dal kartı limon tonla bir kez parlar (.3 sn söner). Hareketi azaltta yalnız renk.
         static void SayiPop(VisualElement l)
         {
             if (Ayar.reduce) return;
-            l.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("scale") };
-            l.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(0, TimeUnit.Second) };
+            l.style.transitionProperty = G_SCALE;
+            l.style.transitionDuration = G_T0;
             l.style.transformOrigin = new TransformOrigin(Length.Percent(100), Length.Percent(50)); l.style.scale = new Scale(new Vector2(1.18f, 1.18f));
-            l.schedule.Execute(() => { l.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(.22f, TimeUnit.Second) };
-                l.style.transitionTimingFunction = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseOutBack) }; l.style.scale = new Scale(Vector2.one); Kalite.Hareket(); }).StartingIn(16);
+            l.schedule.Execute(() => { l.style.transitionDuration = G_T22;
+                l.style.transitionTimingFunction = G_E_BACK; l.style.scale = new Scale(Vector2.one); Kalite.Hareket(); }).StartingIn(16);
         }
         VisualElement gelPortre;
         // Portre tepkisi (2026-11-27): yalnız scale (yeniden yerleşim yok), SayiPop kalıbı; hareketi azaltta yok, ses/haptik kalır.
         static void PortrePop(VisualElement v, float k)
         {
             if (v == null || Ayar.reduce) return;
-            v.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("scale") };
-            v.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(0, TimeUnit.Second) };
+            v.style.transitionProperty = G_SCALE;
+            v.style.transitionDuration = G_T0;
             v.style.scale = new Scale(new Vector2(k, k));
-            v.schedule.Execute(() => { v.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(.18f, TimeUnit.Second) };
-                v.style.transitionTimingFunction = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseOutBack) }; v.style.scale = new Scale(Vector2.one); Kalite.Hareket(); }).StartingIn(16);
+            v.schedule.Execute(() => { v.style.transitionDuration = G_T18;
+                v.style.transitionTimingFunction = G_E_BACK; v.style.scale = new Scale(Vector2.one); Kalite.Hareket(); }).StartingIn(16);
         }
         static void KartParla(VisualElement k)
         {
@@ -263,9 +274,9 @@ namespace BirdieSmash.Game
             if (Ayar.reduce) return;
             b.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(50));
             b.style.scale = new Scale(new Vector3(0, 1, 1));
-            b.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("scale") };
-            b.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(.18f, TimeUnit.Second) };
-            b.style.transitionTimingFunction = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) };
+            b.style.transitionProperty = G_SCALE;
+            b.style.transitionDuration = G_T18;
+            b.style.transitionTimingFunction = G_E_OUT;
             b.schedule.Execute(() => { b.style.scale = new Scale(Vector3.one); Kalite.Hareket(); }).StartingIn(16);
         }
 
@@ -326,7 +337,7 @@ namespace BirdieSmash.Game
             // kez söylüyordu, "Dağıt" düğmeye benzemiyordu. Alt satır kalktı; sağ blok kardeş satırın (SvSagGelisim) "›" kalıbıyla.
             sol.Add(Yazi(L.T("Dağıtılacak puan: {0}", bos), 14, "kalin"));
             var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; d.Add(sag);
-            sag.Add(Yazi(L.T("Dağıt") + " ›", 15, "kalin"));
+            sag.Add(Yazi(L.T("Dağıt") + " ›", 16, "kalin"));
             d.AddManipulator(new Clickable(() => { Tik(); GelisimAc(); }));
             Erisim.Etiket(d, L.T("Dağıtılacak puan: {0}", bos) + ", " + L.T("Gelişim: oyuncunu güçlendir"), "dugme");
             return d;
@@ -345,12 +356,12 @@ namespace BirdieSmash.Game
             var kart = Kart("gel-kart"); kart.AddToClassList("dugme"); c.Add(kart);
             var r = Satir("arali"); r.pickingMode = PickingMode.Ignore; kart.Add(r);
             string ust = L.T("{0}/{1} puan", top - bos, top);
-            r.Add(Yazi(ust, 15, "kalin")); r.Add(Yazi("›", 18, "soluk"));
+            r.Add(Yazi(ust, 16, "kalin")); r.Add(Yazi("›", 16, "soluk"));
             // 2026-11-21 inceleme (fikir 17:06 #7): boş puan yokken "Dağılımı değiştir" kartın kendi işini söylüyordu; yerine oyuncunun
             // öne çıkan dalı (en yüksek, eşitlikte ilki). Hiç puan verilmemişse satır yok.
             int en = Gelisim.GORUNEN[0]; foreach (var i in Gelisim.GORUNEN) if (p[i] > p[en]) en = i;
             string alt = bos > 0 ? L.T("Dağıtılacak puan: {0}", bos) : p[en] > 0 ? L.T("Öne çıkan: {0} {1}", L.T(Gelisim.AD[en]), p[en]) : "";
-            if (alt != "") { var ay = Yazi(alt, 13, bos > 0 ? "altin" : "soluk"); ay.style.marginTop = 4; ay.pickingMode = PickingMode.Ignore; kart.Add(ay); }
+            if (alt != "") { var ay = Yazi(alt, 14, bos > 0 ? "altin" : "soluk"); ay.style.marginTop = 4; ay.pickingMode = PickingMode.Ignore; kart.Add(ay); }
             kart.AddManipulator(new Clickable(() => { Tik(); GelisimAc(); }));
             Erisim.Etiket(kart, L.T("Gelişim") + ": " + ust + (alt != "" ? ", " + alt : ""), "dugme");
         }

@@ -378,14 +378,32 @@ namespace BirdieSmash.Game
             return d;
         }
         // Dağıtılmamış puan varken sağ blok (2026-11-15): "Dağıt (n) ›", dokunuş Gelişim; true = satır hazır.
+        // 2026-11-29 inceleme (fikir 07:08 #6): seviye atlayıp menüye dönünce sağ blok "+Tüy"den "Dağıt (n) ›"e geçişsiz dönüyordu,
+        // puan çoğu zaman fark edilmeden bekliyordu (Tennis Clash yükseltme oku bir kez zıplar). Oturum içi bellek (yeni tuytop anahtarı
+        // yok): puan öncekinden arttıysa, maç sonu perdesi kalkınca kenar .6 sn limon ışır + tick. Tek sefer, nabız yok; soğuk açılışta
+        // ve hareketi azaltta yok. Takılma: tek öğede sınıf geçişi, ayırma yalnız o tek seferde.
+        static int sonGelBos = -1;
         bool SvSagGelisim(VisualElement d, VisualElement sag, string bas)
         {
-            int bos = Ayar.GelisimBos; if (bos <= 0) return false;
-            d.AddToClassList("sv-hedef--gelisim");
+            int bos = Ayar.GelisimBos; bool isik = !Ayar.reduce && sonGelBos >= 0 && bos > sonGelBos; sonGelBos = bos;
+            if (bos <= 0) return false;
+            d.AddToClassList("sv-hedef--gelisim"); if (isik) GelIsik(d);
             sag.Add(Yazi(L.T("Dağıt ({0})", bos) + " ›", 15, "kalin"));
             d.AddManipulator(new Clickable(() => { Tik(); GelisimAc(); }));
             Erisim.Etiket(d, bas + ", " + L.T("Dağıtılacak puan: {0}", bos) + ", " + L.T("Gelişim: oyuncunu güçlendir"), "dugme");
             return true;
+        }
+        void GelIsik(VisualElement d)
+        {
+            float t0 = Time.realtimeSinceStartup; bool bitti = false;
+            d.schedule.Execute(() =>
+            {
+                if (bitti) return;
+                if (d.panel == null) { bitti = true; return; }
+                var hud = root.HudKatman; if (hud != null && hud.PerdeVar && Time.realtimeSinceStartup - t0 < 6f) return;
+                bitti = true; d.AddToClassList("sv-hedef--isik"); Yerel.Hap("tick");
+                d.schedule.Execute(() => d.RemoveFromClassList("sv-hedef--isik")).StartingIn(600);
+            }).StartingIn(150).Every(100).Until(() => bitti);
         }
         // Sv 30'dan sonra satır boş kalıyordu (2026-11-10 Efsane kademeleri, Gear.EFSANE_XP): aynı kalıp, sıradaki kademe ve +300 Tüy.
         VisualElement EfsaneSatir()

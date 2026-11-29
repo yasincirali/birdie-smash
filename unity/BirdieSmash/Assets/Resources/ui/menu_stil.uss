@@ -908,6 +908,9 @@
 .gel-dugme--pasif:active { scale: 1 1; }
 .buyuk-yazi .gel-dugme { width: 56px; height: 56px; }
 .sv-hedef--gelisim { border-color: rgba(255, 201, 60, 0.70); }
+/* 2026-11-29 (fikir 07:08 #6): yeni gelişim puanı bir kez limon kenarla belirir (.6 sn), sonra turuncu kenara döner. */
+.sv-hedef--gelisim { transition-property: border-color; transition-duration: 0.25s; }
+.sv-hedef--isik { border-color: var(--lime); }
 .gel-kart { padding: 10px 12px; }
 /* 2026-11-26 Gelişim yetenek beşgeni + puan anı parlaması (GelisimEkran.GelRadarKur, KartParla). */
 .gel-radar-kap { height: 196px; margin: 4px 0 8px 0; align-items: center; justify-content: center; }
