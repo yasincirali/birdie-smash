@@ -1028,7 +1028,7 @@ namespace BirdieSmash.Game
             // açık şerit plaka kartının arkasında kalır.
             if (salonGorsel != null)
             {
-                var t = salonGorsel.image; float oran = t != null && t.height > 0 ? (float)t.width / t.height : 1.5f, gw = r.width / .76f;
+                var t = salonGorsel.image; float oran = t != null && t.height > 0 ? (float)t.width / t.height : 1.5f, gw = Mathf.Max(r.width, Mathf.Min(r.width / .76f, r.height * .4655f * oran));   // yasin (r321 iPad): geniş ekranda %76 kuralı görseli sahne yüksekliğinin çok üstüne büyütüyordu, kort Oyna düğmesine iniyordu; yükseklik sahneyle (%46,55) sınırlı, genişlik en az ekran
                 salonGorsel.scaleMode = ScaleMode.StretchToFill;
                 salonGorsel.style.left = (r.width - gw) / 2; salonGorsel.style.width = gw; salonGorsel.style.top = 0; salonGorsel.style.height = gw / oran;
             }
