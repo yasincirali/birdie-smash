@@ -382,8 +382,9 @@ namespace BirdieSmash.Game
             var k = Kart("atl-vitrin"); c.Add(k);
             var ik = Ikon(VitrinRaket(), 148, Color.white); ik.AddToClassList("atl-raket"); ik.pickingMode = PickingMode.Ignore; k.Add(ik);
             vitrinRaketIk = ik; RaketPopOynat();
-            var ad = Yazi(L.T(r.ad), 22, "kalin"); ad.AddToClassList("atl-ortala"); ad.pickingMode = PickingMode.Ignore; k.Add(ad);
-            var alt = Yazi(L.T("Takılı raket"), 13, "soluk"); alt.AddToClassList("atl-ortala"); alt.pickingMode = PickingMode.Ignore; k.Add(alt);
+            var ad = Yazi(L.T(r.ad), 24, "kalin"); ad.AddToClassList("atl-ortala"); ad.pickingMode = PickingMode.Ignore; k.Add(ad);
+            // 2026-11-29 inceleme (fikir 17:06 #3): raket adının altındaki 13 pt "Takılı raket" kalktı (sayfa ve vitrin aynı şeyi söylüyor);
+            // erişim etiketi aşağıda aynen. Atölye yazı basamakları 12/14/16/24 (§10.3; Kariyer, Antrenman, Gelişim #194–#198 ile aynı).
             Erisim.Etiket(ad, L.T("Takılı raket") + ": " + L.T(r.ad), "metin");
 
             int tmin, tmax; Gear.TelAralik(gr.raket, out tmin, out tmax); int tel = Mathf.RoundToInt(gr.tel);
@@ -401,7 +402,7 @@ namespace BirdieSmash.Game
                 L.T("Gevşek tel geniş tatlı nokta, sıkı tel his ve kontrol verir.") + " " + L.T("Bu raket için {0}–{1} lbs.", tmin, tmax)
                     + (tel > tmax ? " " + L.T("Seninki önerinin üstünde.") : tel < tmin ? " " + L.T("Seninki önerinin altında.") : "") };
             var cipler = new VisualElement[4];
-            var bilgi = Yazi("", 13, "atl-bilgi"); bilgi.pickingMode = PickingMode.Ignore; bool kurulu = false;   // ilk yazımda solma yok
+            var bilgi = Yazi("", 14, "atl-bilgi"); bilgi.pickingMode = PickingMode.Ignore; bool kurulu = false;   // ilk yazımda solma yok
             System.Action yaz = () =>
             {
                 int a = System.Array.IndexOf(ADLAR, atlBilgi);
@@ -460,10 +461,10 @@ namespace BirdieSmash.Game
                 bool arti = f > 0; string adi = L.T(Gear.CUBUK_AD[i]);
                 var r = new VisualElement(); r.AddToClassList("atl-delta"); r.pickingMode = PickingMode.Ignore; k.Add(r);
                 var ust = Satir("arali"); ust.pickingMode = PickingMode.Ignore; r.Add(ust);
-                ust.Add(Yazi(adi, 13, "atl-delta-ad"));
+                ust.Add(Yazi(adi, 12, "atl-delta-ad"));
                 var sag = Satir("rakip-satir"); sag.pickingMode = PickingMode.Ignore; sag.style.marginTop = 0; ust.Add(sag);
                 sag.Add(Ikon(arti ? Ikonlar.Yukari : Ikonlar.Asagi, 12, arti ? LIMON : KAYIP));
-                var sy = Yazi((arti ? "+" : "−") + Mathf.Abs(f), 13, arti ? "atl-arti" : "atl-eksi"); sag.Add(sy);
+                var sy = Yazi((arti ? "+" : "−") + Mathf.Abs(f), 12, arti ? "atl-arti" : "atl-eksi"); sag.Add(sy);
                 var iz = new VisualElement(); iz.AddToClassList("atl-delta-iz"); iz.pickingMode = PickingMode.Ignore; r.Add(iz);
                 var dl = new VisualElement(); dl.AddToClassList("atl-delta-dolu"); dl.AddToClassList(arti ? "atl-delta-dolu--arti" : "atl-delta-dolu--eksi"); dl.pickingMode = PickingMode.Ignore;
                 dl.style.width = Length.Percent(Mathf.Min(50, Mathf.Abs(f))); iz.Add(dl);
@@ -477,7 +478,7 @@ namespace BirdieSmash.Game
             // Boş durum tasarlanır (§10.3): tek cümle; 50 çizgisinin ne olduğu her durumda alt satırda.
             // 2026-11-26 inceleme (fikir 02:06 #5b): boş kutu iki açıklama cümlesiyle doluydu; boşken tek cümle (ne yapınca dolacağı),
             // "50 ortalama" dipnotu yalnız çubuk varken (çizginin ne olduğunu çubuk görünce sorar).
-            if (n == 0) { k.Add(Yazi(L.T("Raket ya da gelişim değişince fark burada görünür."), 13, "soluk")); return; }
+            if (n == 0) { k.Add(Yazi(L.T("Raket ya da gelişim değişince fark burada görünür."), 12, "soluk")); return; }
             var dn = Yazi(L.T("50 ortalama. Ekipman ve gelişimden gelir; tarz ve görünüm değiştirmez."), 12, "soluk"); dn.style.marginTop = 8; k.Add(dn);
         }
 
@@ -500,8 +501,8 @@ namespace BirdieSmash.Game
             // tarz + ›; bütün satır dokunma alanı (≥ 56 pt), açılınca sağdaki yazı "Kapat" olur. Yerinde açılan seçici aynı.
             var d = new VisualElement(); d.AddToClassList("liste-satir"); d.AddToClassList("anahtar-satir"); d.AddToClassList("atl-tarz");
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
-            yz.Add(Yazi(L.T("Tarz"), 15, "dugme-yazi"));
-            var dg = Yazi((atlTarzAcik ? L.T("Kapat") : ad) + "  ›", 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
+            yz.Add(Yazi(L.T("Tarz"), 16, "dugme-yazi"));
+            var dg = Yazi((atlTarzAcik ? L.T("Kapat") : ad) + "  ›", 16, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
             d.AddManipulator(new Clickable(() =>
             {
                 Tik(); atlTarzAcik = !atlTarzAcik;
@@ -520,7 +521,7 @@ namespace BirdieSmash.Game
         void SapSecici(VisualElement k)
         {
             var gr = Ayar.gear;
-            var bas = Satir("arali"); bas.style.marginTop = 10; k.Add(bas); bas.Add(Yazi(L.T("Sap ölçüsü"), 14, "kalin")); bas.Add(Yazi(Gear.SapMm(gr.sap, L.T("inç")), 13, "soluk"));
+            var bas = Satir("arali"); bas.style.marginTop = 10; k.Add(bas); bas.Add(Yazi(L.T("Sap ölçüsü"), 14, "kalin")); bas.Add(Yazi(Gear.SapMm(gr.sap, L.T("inç")), 12, "soluk"));
             // 2026-11-08 (yasin: "butonlarda taşan"): etki çip alt yazısıydı ("Bilek ve drive +3 · kontrol −3", 154 pt > 77 pt çip).
             // Çipte yalnız ölçü ve kısa ad; seçilenin etkisi altında tek satır, tarz haplarıyla aynı dil (▲ limon, ▼ soluk).
             var r = Satir("secim"); k.Add(r);
@@ -546,7 +547,7 @@ namespace BirdieSmash.Game
             var gr = Ayar.gear; GearModel r; if (!Gear.GEAR["raket"].TryGetValue(dene ?? gr.raket, out r) || r.u == null) return;
             c.Add(Grup(L.T("Teknik sayfa") + " · " + L.T(r.ad) + (dene != null ? " " + L.T("(deneniyor)") : "")));
             var k = Kart("teknik-kart"); c.Add(k);
-            string kim = Gear.Kimlik(r, SapYazi(gr), r.saft != null ? L.T(r.saft) : null); if (kim != null) k.Add(Yazi(kim, 13, "kimlik-satir"));
+            string kim = Gear.Kimlik(r, SapYazi(gr), r.saft != null ? L.T(r.saft) : null); if (kim != null) k.Add(Yazi(kim, 14, "kimlik-satir"));
             int dm = r.dengeMm ?? 290; string da = Gear.DengeAd(dm);
             // İnceleme 2026-11-15 12:05 #2: denerken sayfa yalnız denenenin sayısını yazıyordu; oyuncu iki sayfa arasında ezber
             // yapıyordu. Şimdi her satırda seçili rakete fark: işaretli sayı ya da "seninki …". Yalnız yazı (renk yok), aynıysa boş.
@@ -558,7 +559,7 @@ namespace BirdieSmash.Game
             TeknikSatir(k, "Şaft", L.T(r.saft ?? "orta"), "Esnek şaft affeder: zamanlama kaçsa da top yerine gider (tatlı nokta geniş, sapma az), ama topu bir an tutar, smaç yavaşlar. Sert şaft hızlı kolda gücü doğrudan aktarır; zamanlama ister, tatlı nokta daralır.", s0 != null && (s0.saft ?? "orta") != (r.saft ?? "orta") ? L.T("seninki {0}", L.T(s0.saft ?? "orta")) : null);
             TeknikSatir(k, "Önerilen gerginlik", tel, "Üreticinin gövdeye yazdığı aralık. Gevşek tel tramplen ve geniş tatlı nokta, sıkı tel his ve kontrol verir.", sTel != null && sTel != tel ? L.T("seninki {0}", sTel) : null);
             TeknikSatir(k, "Sap ölçüsü", gr.sap + " · " + Gear.SapMm(gr.sap, L.T("inç")), "Sap çevresi; sayı büyüdükçe incelir. Kalın sap (G4) sağlam tutuş ve kontrol, ince sap (G6) parmak ve bilek oyunu, hızlı drive.");
-            k.Add(Yazi(L.T("Maçta") + ": " + L.T(r.n), 13, "ipucu"));
+            k.Add(Yazi(L.T("Maçta") + ": " + L.T(r.n), 12, "ipucu"));
         }
         // İşaretli fark ("seninkinden −5 g"); eksi için tipografik eksi (U+2212), tire değil.
         static string Fark(int d, string birim) { return d == 0 ? null : L.T("seninkinden {0}", (d > 0 ? "+" : "\u2212") + System.Math.Abs(d) + birim); }
@@ -578,7 +579,7 @@ namespace BirdieSmash.Game
             var gr = Ayar.gear; int sv = gr.eko.sv[Y.k], f, kp; bool hazir = gr.YukseltOlur(Y.k, out f, out kp) || gr.AlinabilirVar(Y.m);
             var m = Gear.GEAR[Y.m][gr.Secili(Y.m)];
             var kart = Kart("yuva-kare"); kart.AddToClassList("dugme");
-            kart.Add(Yazi(L.T(Y.ad), 12, "soluk")); kart.Add(Yazi(L.T(m.ad), 15, "kalin"));
+            kart.Add(Yazi(L.T(Y.ad), 12, "soluk")); kart.Add(Yazi(L.T(m.ad), 16, "kalin"));
             var bol = Satir("seviye-bolme"); bol.pickingMode = PickingMode.Ignore; kart.Add(bol);
             for (int i = 0; i < 10; i++) { var b = new VisualElement(); b.AddToClassList("bolme"); b.AddToClassList("bolme--kucuk"); if (i < sv) b.AddToClassList("bolme--dolu"); b.pickingMode = PickingMode.Ignore; bol.Add(b); }
             var alt = Satir("rakip-satir"); alt.pickingMode = PickingMode.Ignore; kart.Add(alt); alt.Add(Yazi(L.T("Kademe {0}/10", sv), 12, "soluk"));
@@ -674,10 +675,10 @@ namespace BirdieSmash.Game
             // 2026-11-28 inceleme (fikir 12:06 #4): alınır kartta fiyat hem başlıkta hem düğmede yazıyordu, Tüy yetmezken başlıktaki tam
             // fiyat ile düğmedeki eksik yan yana karışıyordu. Fiyat yalnız düğmede (dükkân kalıbı); erişim etiketi durum'la söylemeye devam eder.
             if (du != ModelDurum.Alinir) { var dy = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dy.style.marginLeft = 4; dr.Add(dy); }
-            var ns = Yazi(L.T(m.n), 13, "ipucu"); kart.Add(ns);
+            var ns = Yazi(L.T(m.n), 12, "ipucu"); kart.Add(ns);
             if (Y.m == "raket") { string kim = Gear.Kimlik(m, Ayar.gear.sap); if (kim != null) kart.Add(Yazi(kim, 12, "kimlik-satir")); }   // gerçek raketin gövde satırı
             else if (Y.m == "kordaj" && m.kalinlik.HasValue) kart.Add(Yazi(L.T("Tel kalınlığı") + " " + KalinlikYaz(m.kalinlik.Value), 12, "soluk"));
-            if (m.renk != null) { var rr = Satir("rakip-satir"); rr.pickingMode = PickingMode.Ignore; kart.Add(rr); var n = new VisualElement(); n.AddToClassList("renk-nokta"); n.style.backgroundColor = Kit.Hex(m.renk); rr.Add(n); rr.Add(Yazi(L.T("Görünüm rengi"), 11, "soluk")); }
+            if (m.renk != null) { var rr = Satir("rakip-satir"); rr.pickingMode = PickingMode.Ignore; kart.Add(rr); var n = new VisualElement(); n.AddToClassList("renk-nokta"); n.style.backgroundColor = Kit.Hex(m.renk); rr.Add(n); rr.Add(Yazi(L.T("Görünüm rengi"), 12, "soluk")); }
             // 2026-11-07 inceleme (fikir 06:03 #5): model kartında 5 çubuk yok. Kategori sayfasında 4–6 model × 5 çubuk 20–30 çubuk
             // ediyordu; arcade oyuncu farkı çubuktan değil m.n cümlesinden ("Güç +6 · drive +4 · tatlı nokta dar") okur, kart yarıya
             // iner, büyük yazıda kaydırma azalır. Sayısal 5 çubuk sayfanın üstündeki "Takımın şimdi" kartında; seçince o kart yenilenir.
@@ -729,7 +730,7 @@ namespace BirdieSmash.Game
             var sol = new VisualElement(); sol.AddToClassList("yuva-sol"); sol.pickingMode = PickingMode.Ignore; r.Add(sol);
             // 2026-11-21 inceleme (fikir 07:06 #4): başlık her yuvada aynı "Yuva kademesi", asıl bilgi altta 12 pt soluk "4/10 · Tel"
             // idi; sayfa başlığı yuvayı zaten söylüyor. Büyük yazı kademenin kendisi (Tennis Clash "Seviye 4"), alt satır kalktı.
-            sol.Add(Yazi(L.T("Kademe {0}/10", sv), 15, "kalin"));
+            sol.Add(Yazi(L.T("Kademe {0}/10", sv), 16, "kalin"));
             var bol = Satir("seviye-bolme"); bol.pickingMode = PickingMode.Ignore; sol.Add(bol);
             for (int i = 0; i < 10; i++) { var b = new VisualElement(); b.AddToClassList("bolme"); if (i < sv) b.AddToClassList("bolme--dolu"); b.pickingMode = PickingMode.Ignore; bol.Add(b);
                 // 2026-11-21 inceleme (fikir 07:06 #3): yükseltme anında yeni dolan bölme sessizce dolu çiziliyordu (görüntü kanalı yalnız
@@ -875,7 +876,7 @@ namespace BirdieSmash.Game
             int sv = Ayar.gear.Seviye(); string cur = Ayar.Tarz; if (tarzOnizle == null) tarzOnizle = cur;
             TarzBilgi on = null; foreach (var t in Karakter.Tarzlar) if (t.id == tarzOnizle) on = t;
             if (on == null) { tarzOnizle = cur; foreach (var t in Karakter.Tarzlar) if (t.id == cur) on = t; }
-            c.Add(Yazi(L.T("Ücretsiz. Maç dışında istediğin an değiştir."), 13, "soluk"));   // 2026-11-05 (Ar-Ge 11:40 #3): 3 satır → tek cümle
+            c.Add(Yazi(L.T("Ücretsiz. Maç dışında istediğin an değiştir."), 12, "soluk"));   // 2026-11-05 (Ar-Ge 11:40 #3): 3 satır → tek cümle
             var hk = new ScrollView(ScrollViewMode.Horizontal); hk.AddToClassList("kategori-kaydir"); hk.AddToClassList("tarz-kaydir");
             hk.horizontalScrollerVisibility = ScrollerVisibility.Hidden; hk.verticalScrollerVisibility = ScrollerVisibility.Hidden; c.Add(hk);
             var ray = Satir("segment"); ray.AddToClassList("kategori-ray"); hk.Add(ray); VisualElement secEl = null;
@@ -904,7 +905,7 @@ namespace BirdieSmash.Game
             int n = 0;
             foreach (var a in Parcalar(on.arti)) { TarzCubuk(kart, L.T(a), a, false); n++; }
             foreach (var e in Parcalar(on.eksi)) { TarzCubuk(kart, L.T(e), e, true); n++; }
-            if (n == 0) kart.Add(Yazi(L.T("Hiçbir çubuk değişmez."), 13, "soluk"));
+            if (n == 0) kart.Add(Yazi(L.T("Hiçbir çubuk değişmez."), 12, "soluk"));
             Erisim.Etiket(bas, L.T(on.ad) + (!string.IsNullOrEmpty(on.oz) ? ", " + L.T(on.oz) : "") + ", " + durum, "metin", oSecili, !oAcik);
             if (oSecili) return;
             string ad = L.T(on.ad);
@@ -921,7 +922,7 @@ namespace BirdieSmash.Game
             var r = new VisualElement(); r.AddToClassList("tarz-cubuk"); r.pickingMode = PickingMode.Ignore; k.Add(r);
             var ust = Satir("rakip-satir"); ust.pickingMode = PickingMode.Ignore; r.Add(ust);
             ust.Add(Ikon(eksi ? Ikonlar.Asagi : Ikonlar.Yukari, 12, eksi ? SOLUK : LIMON));
-            var y = Yazi(yazi, 13, eksi ? "soluk" : null); y.style.marginLeft = 4; y.style.whiteSpace = WhiteSpace.Normal; y.style.flexShrink = 1; ust.Add(y);
+            var y = Yazi(yazi, 14, eksi ? "soluk" : null); y.style.marginLeft = 4; y.style.whiteSpace = WhiteSpace.Normal; y.style.flexShrink = 1; ust.Add(y);
             var iz = new VisualElement(); iz.AddToClassList("tarz-cubuk-iz"); iz.pickingMode = PickingMode.Ignore; r.Add(iz);
             var orta = new VisualElement(); orta.AddToClassList("tarz-cubuk-orta"); orta.pickingMode = PickingMode.Ignore; iz.Add(orta);
             var dl = new VisualElement(); dl.AddToClassList("tarz-cubuk-dolu"); dl.AddToClassList(eksi ? "tarz-cubuk-dolu--eksi" : "tarz-cubuk-dolu--arti"); dl.pickingMode = PickingMode.Ignore; iz.Add(dl);

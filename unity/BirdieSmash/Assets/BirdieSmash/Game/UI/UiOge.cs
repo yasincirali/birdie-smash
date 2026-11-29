@@ -357,7 +357,7 @@ namespace BirdieSmash.Game
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
-        public static Texture2D Tuy, Simsek, Hedef, Gunes, Carpi, AcikKilit, EgikLimon, EgikLimonKucuk, Plaka, Serit, AltinKaro, Parilti, Isinlar, Isik, GunesDisk, AltinIz;
+        public static Texture2D Tuy, Simsek, Hedef, Gunes, Carpi, AcikKilit, EgikLimonKucuk, Plaka, Serit, Parilti, Isinlar, Isik, GunesDisk;
         static bool hazir;
         public static void Hazirla()
         {
@@ -505,7 +505,8 @@ namespace BirdieSmash.Game
             // 2026-10-29 Tüycükler: Egik artık eğik değil, yuvarlak köşeli jöle düğme (aşağıda); ad ve dilimler geriye uyum için aynı.
             // 2026-11-06 ince kenar (yasin: "profesyonel ve lightweight"): alttaki 5 pt koyu dudak kalktı (golge 0); derinlik degradeden.
             // 2026-11-22 Stadyum Pop: koyu sarı alt dudak geri geldi (boyun %10'u; 3B tıknaz düğme), kontur USS'te mürekkep.
-            EgikLimon = Egik(96, 160, 28, UiKok.CTA_UST, UiKok.CTA_ORTA, UiKok.CTA_ALT, 16);
+            // 2026-11-29 inceleme (fikir 17:06 #6): Oyna artık JoleSariBuyuk; EgikLimon, AltinKaro ve AltinIz hiçbir yerde kullanılmıyordu
+            // ama her açılışta ana iş parçacığında piksel piksel üretiliyordu (~78 bin örnek, ~110 KB). Üretimleri kalktı; Egik, EgikDugme için durur.
             // 2026-11-29 (yasin düğme seçimi 1–4 "B · Konsept birebir", ChatGPT konsepti): parlak yuvarlak yüzey, üst yarıda beyaz
             // parlama, sol üstte yansıma çizgisi, altta koyu taban. Önerim parlaksız C idi (§10.1 jenerik kalıp); seçim onun, burada
             // birebir. Yazı, simge ve durumlar kodda kalır; doku yalnız yüzey. Yarıçap doku pikseli (USS dilim ölçeği 0,5 → 2 piksel/pt).
@@ -525,8 +526,6 @@ namespace BirdieSmash.Game
             Serit = new Texture2D(96, 10, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             var sp = new Color32[96 * 10]; for (int y = 0; y < 10; y++) for (int x = 0; x < 96; x++) { bool on = Mathf.Repeat(x + y * .36f, 12) < 6; sp[y * 96 + x] = on ? (Color32)LIMON_D : (Color32)new Color(LIMON_D.r, LIMON_D.g, LIMON_D.b, .35f); }
             Serit.SetPixels32(sp); Serit.Apply();
-            // Günün maçı kutucuğu (a-tile--gold): sol üstten altın %16 → %60'ta lacivert. Köşe yuvarlaması USS border-radius'ta.
-            AltinKaro = Sekil(64, 64, (x, y, ic) => true, (x, y) => { float k = Mathf.Clamp01(((x / 64f) + (1 - y / 64f)) / 2 / .6f); return Color.Lerp(Color.Lerp(NAVY, UiKok.ALTIN, .16f), NAVY, k); }, Color.clear, 0);
             // Işık süpürmesi (a-cta::after): beyaz, eğik, iki yandan sönen bant.
             Parilti = Sekil(64, 64, (x, y, ic) => true, (x, y) => { float k = (x - (y - 32) * .36f) / 64f; float a = Mathf.Clamp01(1 - Mathf.Abs(k - .5f) * 2); return new Color(1, 1, 1, a * a * .55f); }, Color.clear, 0);
             // Maç sonu ışınları (a-rays): 18 ışın, merkezden dışa sönen; Hud döndürür (hareketi azaltta yok).
@@ -559,8 +558,6 @@ namespace BirdieSmash.Game
                 GunesDisk = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
                 GunesDisk.SetPixels32(px2); GunesDisk.Apply(false, true);
             }
-            // Raket izi (perde P_IZ #F9D272): soldan sağa belirip uca doğru parlayan altın çizgi; bant kenarının yanında.
-            AltinIz = Sekil(128, 8, (x, y, ic) => true, (x, y) => { float k = x / 128f, d = 1 - Mathf.Abs(y - 4) / 4f; return new Color(UiKok.ALTIN.r, UiKok.ALTIN.g, UiKok.ALTIN.b, k * k * Mathf.Clamp01(d * 1.6f)); }, Color.clear, 0);
         }
         static readonly Color LIMON_D = Kit.Hex("#FFC93C");   // 2026-11-22 Stadyum Pop sarı   // 2026-10-27 yön C: şimdiki basamak deseni turuncu (seçili/şimdi rengi); ad A'dan
         // Yuvarlak köşeli kutu (r doku pikseli) + ince çerçeve: IMGUI maç sonu kartları ve düğmeleri için (GUIStyle.border = r+2,
