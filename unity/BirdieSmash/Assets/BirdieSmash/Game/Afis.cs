@@ -30,7 +30,12 @@ namespace BirdieSmash.Game
         // tüm uzuvlar görünmeli"): 6,6 m'de kadraj 3,5 m yüksek, ~3,0 m genişti; raket kalkınca uç (yerden ~2,6 m) üst kenarı,
         // aralık açılınca (2,2 m) senin kolun sol kenarı aşıyordu. Kamera 8,6 m: 4,6 × 3,9 m; bakış 1,0 m'ye kalktı ki ayaklar
         // yine plakanın hemen üstünde (~%27) kalsın. Raket ucu ~%85, yanlarda en geniş hamlede ~20 cm pay. Figürler ~%23 küçülür.
-        public static Vector3 KAMERA = new Vector3(.1f, .9f, 8.6f), BAKIS = new Vector3(.12f, .98f, -.5f);
+        // 2026-11-29 (yasin, iPhone ekranı: "karakterler küçük kalmış ... kollarını kaldırdıkları anlarda çerçeve dışında kalan kısım
+        // gözükmüyor"): görünmez çerçeve RT kutusunun üst kenarıydı (üst şeridin hemen altı); kalkan kol ve raket orada kesiliyordu.
+        // Kutu artık ekranın tepesine ve tam genişliğe uzar, kamera aynı kalır, yalnız frustum yukarı açılır (UstPay: alt kenar ve
+        // nokta başına ölçek aynı, ayaklar yine plakanın üstünde). Kesilme kalkınca 8,6 m'lik geri çekilmeye gerek kalmadı: 7,4 m,
+        // figürler ~%16 büyük; yanlarda kadraj ekran kenarı. Yükseklik ayakları ~%28'de tutacak kadar indi (.9 → .79).
+        public static Vector3 KAMERA = new Vector3(.1f, .79f, 7.4f), BAKIS = new Vector3(.12f, .87f, -.5f);
         public static float BEN_YON = 28, RAKIP_YON = -32, ACI = 30;
         // r17: −z'ye bakan kameranın ekran sağı dünya −x'tir; sabitler ekran gözüyle yazıldığı için (sol = ben) dünya
         // konumuna Ek() ile çevrilir (x ve yön işareti döner). r16–r17'de sen sağda, rakip solda çıkıyordu.
@@ -78,14 +83,26 @@ namespace BirdieSmash.Game
         // bulanıklaşıyordu (Dolap vitrinindeki sorunun aynısı). RT artık kutunun ekran pikseli boyunda, en-boy 640:748 sabit
         // (Duyarli.AfisYerlestir kutuyu bu orana göre kurar). Uzun kenar kalite basamağına göre 1600/1280/768 (düşük basamakta
         // ~1×). Boy %6'dan az değişirse RT yeniden kurulmaz.
-        public void Cozunurluk(float ph)
+        public void Cozunurluk(float ph, float asp = 640f / 748f)
         {
-            if (float.IsNaN(ph) || ph < 64) return;
+            if (float.IsNaN(ph) || ph < 64 || float.IsNaN(asp) || asp <= 0) return;
             float ust = Kalite.Basamak == 2 ? 1600 : Kalite.Basamak == 1 ? 1280 : 768;
-            int h = Mathf.RoundToInt(Mathf.Min(ph, ust)), w = Mathf.RoundToInt(h * 640f / 748f);
-            if (rt != null && Mathf.Abs(h - rt.height) < rt.height * .06f) return;
+            int h = Mathf.RoundToInt(Mathf.Min(ph, ust)), w = Mathf.RoundToInt(h * asp);
+            if (rt != null && Mathf.Abs(h - rt.height) < rt.height * .06f && Mathf.Abs(w - rt.width) < rt.width * .06f) { Projeksiyon(); return; }
             var eski = rt; rt = YeniRt(w, h); kam.targetTexture = rt;
             if (eski != null) { eski.Release(); Destroy(eski); }
+            Projeksiyon();
+        }
+        // Üst pay (2026-11-29): kutu ana yüksekliğin (ayak hizasını belirleyen kısım) üstüne ek * yükseklik kadar uzar. Frustum alt
+        // kenarı ve dikey açı başına nokta aynı kalır, üst kenar yukarı açılır (asimetrik frustum). Ana kamerada eğik izdüşüm
+        // kortu çarpıtmıştı (birdie-unity tuzakları); burada zeminsiz iki figür var, kayma yalnız boş gökyüzü ekler.
+        float ekUst;
+        public void UstPay(float ek) { ekUst = float.IsNaN(ek) ? 0 : Mathf.Clamp(ek, 0, 2); Projeksiyon(); }
+        void Projeksiyon()
+        {
+            if (kam == null || rt == null || rt.height <= 0) return;
+            float n = kam.nearClipPlane, t = Mathf.Tan(ACI * .5f * Mathf.Deg2Rad) * n, alt = -t, ust = t + 2 * t * ekUst, yari = (ust - alt) * .5f * rt.width / rt.height;
+            kam.projectionMatrix = Matrix4x4.Frustum(-yari, yari, alt, ust, n, kam.farClipPlane);
         }
         static Light Isik(Transform p, string ad, Vector3 yer, Color c, float guc, float menzil)
         {

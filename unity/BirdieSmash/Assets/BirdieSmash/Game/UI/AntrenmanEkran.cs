@@ -213,7 +213,10 @@ namespace BirdieSmash.Game
             // Usta'da ad aynı; zorluk başlığın yanında küçük etiket (Kariyer'deki zorluk etiketi gibi, yazıyla: yalnız renk değil).
             // 2026-11-19 inceleme (fikir 07:06 #6, §7 öğe bütçesi): zorluk kartta üç kez yazıyordu (başlık, rakip satırı, açıklama).
             // Artık yalnız bu etikette ve her kademede (önceden yalnız Usta'da; rakip satırından kalkınca bilgi kaybolmasın).
-            if (acik) { var bs = Satir(null); bs.Add(Yazi(L.T(Ayar.YolAd), 16, "kalin")); var ue = Yazi(L.T(Ayar.ZorlukAd), 12, "etiket"); ue.style.marginLeft = 8; bs.Add(ue); bas.Add(bs); }
+            // 2026-11-29 (yasin iPhone ekranı, Oyna'daki Şampiyon yolu kartı): "Pro" etiketi başlığın altına sarıp "Sıradaki" satırının
+            // üstüne biniyordu. .satir sarar, ama sarmayan .arali satırının içinde UI Toolkit sarılan satırın yüksekliğini saymıyordu.
+            // Başlık + etiket artık sarmaz (ortalı tek satır); yer yetmezse sağdaki sayaç alt satıra iner (bas sarar, kart sütun).
+            if (acik) { var bs = Satir(null); bs.style.flexWrap = Wrap.NoWrap; bs.style.alignItems = Align.Center; bs.style.marginRight = 8; bs.Add(Yazi(L.T(Ayar.YolAd), 16, "kalin")); var ue = Yazi(L.T(Ayar.ZorlukAd), 12, "etiket"); ue.style.marginLeft = 8; bs.Add(ue); bas.Add(bs); bas.style.flexWrap = Wrap.Wrap; }
             else bas.Add(Yazi(L.T(Ayar.YolAd), 16, "kalin"));
             // 2026-11-06 (unslop denetimi, öneri artifact'i YAP): altın "0 basamak geçildi" sıfırı başarı gibi gösteriyordu. Sıfırken
             // yazı yok; sonrasında soluk sayaç (ödül anı kariyer kartında, burada yalnız bilgi).

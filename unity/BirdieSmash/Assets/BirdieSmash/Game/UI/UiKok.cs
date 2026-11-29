@@ -1021,7 +1021,16 @@ namespace BirdieSmash.Game
             var r = zemin.contentRect; if (r.width <= 0 || r.height <= 0) return;
             // kort: afişteki ayakların hizasından (üst %19) plakanın arkasına (%36); salon ışığı üstte, genişliğin 1,4 katı
             if (kortZemin != null) { kortZemin.style.left = 0; kortZemin.style.width = r.width; kortZemin.style.top = 0; kortZemin.style.height = r.height * .4655f; }   // 2026-11-27: sahne tribünle birlikte tepeden başlar; ayaklar %36'da (KortCiz)
-            if (salonGorsel != null) { salonGorsel.style.left = 0; salonGorsel.style.width = r.width; salonGorsel.style.top = 0; salonGorsel.style.height = r.height * .4655f; }
+            // 2026-11-29 (yasin: "saha çok genişletilmiş ... filenin direklerini görebilmeliyiz"): ScaleAndCrop dar ekranda görselin
+            // yanlarını kesiyordu (direkler %15 ve %85'te, telefonda %17–83 görünüyordu), kort büyüyüp figürler küçük kalıyordu.
+            // Görsel artık genişliğin %76'sını ekrana sığdırır (direkler kenarın içinde), tepeden başlar, oranı korunur; alttaki
+            // açık şerit plaka kartının arkasında kalır.
+            if (salonGorsel != null)
+            {
+                var t = salonGorsel.image; float oran = t != null && t.height > 0 ? (float)t.width / t.height : 1.5f, gw = r.width / .76f;
+                salonGorsel.scaleMode = ScaleMode.StretchToFill;
+                salonGorsel.style.left = (r.width - gw) / 2; salonGorsel.style.width = gw; salonGorsel.style.top = 0; salonGorsel.style.height = gw / oran;
+            }
             if (salonIsik != null) { float s = r.width * 1.4f; salonIsik.style.width = s; salonIsik.style.height = s * .7f; salonIsik.style.left = (r.width - s) / 2; salonIsik.style.top = -s * .3f; }
         }
         // Afiş: Oyna görünürken açık. Rakip = Oyna'daki büyük düğmenin oynatacağı maçın rakibi (bekleyen maç, Usta yolu ya da
