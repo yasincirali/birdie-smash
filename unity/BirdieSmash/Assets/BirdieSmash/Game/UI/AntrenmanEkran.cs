@@ -44,6 +44,11 @@ namespace BirdieSmash.Game
             int rk = GameRoot.SonsuzRekor;
             var sk = Dugme(L.T("Sonsuz ralli"), () => root.SonsuzOyna(), "ikincil-kart", rk > 0 ? L.T("Rekorun {0} vuruş", rk) : L.T("Kaçırana kadar, her 5 vuruşta hızlanır")); ust.Add(sk);
             { var ska = sk.Q<Label>(className: "dugme-alt"); if (ska != null) ska.AddToClassList("sonsuz-alt"); }
+            // 2026-11-29 (yasin: "burayı tek rallinin yanında sonsuz devam eden bir antrenman da yapabiliriz. Sayı sayılmaz sadece
+            // vuruşlara odaklanılır. Bu sonsuz serbest antrenman halfcourt da full courtta olabilmeli"): Sonsuz rallinin yanında aynı
+            // ağırlıkta ikinci kart (aynı Dugme + ikincil-kart; .ant-cift satırı büyük yazıda alt alta iner). Alt yazı sabit: rekor
+            // yok. Aşağıdaki zorluk ve Yarım saha çipleri iki kart için ortak (Core/Sonsuz.SerbestTanim).
+            ust.Add(Dugme(L.T("Serbest antrenman"), () => root.SerbestOyna(), "ikincil-kart", L.T("Sayı yok, top hiç bitmez")));
             // 2026-11-27 (yasin: "sonsuz antrenmanda rakip zorluğunu seçebilelim"): kartın hemen altında dört çip, Oyna'daki zorluk
             // satırının adlarıyla. Rekor zorluk başına (Core/Sonsuz.AnahtarZ); kart seçilen zorluğun rekorunu yazar. Maç zorluğu
             // (Ayar.zorluk) değişmez.
@@ -63,7 +68,7 @@ namespace BirdieSmash.Game
                     var eb = zc[i].userData as ErisimBilgi; if (eb != null) eb.etiket = L.T("Sonsuz ralli") + ", " + L.T(Ayar.ZORLUK_AD[i]) + (r > 0 ? ", " + L.T("Rekorun {0} vuruş", r) : "");
                 }
                 CipDurum(yc, Sonsuz.yarim);
-                var ey = yc.userData as ErisimBilgi; if (ey != null) ey.etiket = L.T("Sonsuz ralli") + ", " + L.T("Yarım saha") + ", " + L.T("Topu sol koridorda tut");
+                var ey = yc.userData as ErisimBilgi; if (ey != null) ey.etiket = L.T("Sonsuz ralli") + ", " + L.T("Serbest antrenman") + ", " + L.T("Yarım saha") + ", " + L.T("Topu sol koridorda tut");
             };
             System.Action kartYaz = () =>
             {
@@ -85,7 +90,9 @@ namespace BirdieSmash.Game
             sy.Add(yc); yaz();
             // 2026-11-26 inceleme (fikir 17:06 #6, §7.2; Badminton League/Brawl Stars eğitimi bitince ana yüzeyde tutmaz): biten ders
             // Sonsuz ralli ile aynı ağırlıkta kart olarak duruyordu; artık görev listesinin dibinde tek satır, Sonsuz ralli tam genişlik.
-            if (!Ayar.antrenman) ust.Add(Dugme(L.T("Temel ders"), () => root.Antrenman(), "ikincil-kart", L.T("15 adım, skor yok")));
+            // 2026-11-29: Serbest antrenman kartı Sonsuz rallinin yanına geçince üç kart bir satıra sığmıyordu; Temel ders (yalnız
+            // görülmediyse) kendi .ant-cift satırında, iki kartın üstünde (yeni oyuncunun ilk adımı önce; çipler kartlarının dibinde kalır).
+            if (!Ayar.antrenman) { var td = Satir("ant-cift"); td.Add(Dugme(L.T("Temel ders"), () => root.Antrenman(), "ikincil-kart", L.T("15 adım, skor yok"))); c.Insert(c.IndexOf(ust), td); }
             // 2026-11-28 inceleme (fikir 17:06 #3, §10.3): sayfa 13/15/20 boylarıyla yedi basamaktaydı; Profil, Arkadaş ve dükkân gibi
             // 12/14/16/24: etiketler 12, ikincil açıklama 14, görev ipucu 16 (kartın asıl metni), yol adı 16 kalın, Günün maçı rakibi 24.
             var bas = Satir("arali"); c.Add(bas);

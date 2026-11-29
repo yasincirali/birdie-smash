@@ -782,7 +782,10 @@ namespace BirdieSmash.Game
         // 2026-11-23 (yasin "Beyaz alt bant incelmeli", seçim "Alt bant C"): sekme çubuğu kenarlardan ayrık yüzen beyaz hap.
         // Ev çizgisi payı artık çubuğun içine dolgu olarak girmiyor (bant o kadar kalınlaşıyordu); hap, payın bir kısmı kadar
         // yukarıda durur, altında zemin görünür. Akışta kalır: içerik hapın üstünde biter, her sayfaya ayrı alt boşluk gerekmez.
-        void CubukAltPay() { if (sekmeCubugu == null) return; sekmeCubugu.style.paddingBottom = 0f; sekmeCubugu.style.marginBottom = Mathf.Max(12f, altBosluk - 14f); }   // 2026-11-23 (yasin "biraz daha aşağı"): kapsülün altı ana ekran çizgisinin hemen üstünde (iPhone 34 pt güvenli alanda 12 pt); daha aşağısı çizginin hareket alanına girer, dokunuş sistemle çakışır. 2026-11-26 (yasin "alt barı biraz yukarı alabiliriz", Dolap'ta): 8 pt yukarı, 34 pt alanda 20 pt; ev çizgisi olmayan cihazda en az 12
+        void CubukAltPay() { if (sekmeCubugu == null) return; sekmeCubugu.style.paddingBottom = StyleKeyword.Null; sekmeCubugu.style.marginBottom = Mathf.Max(12f, altBosluk - 14f); }   // 2026-11-23 (yasin "biraz daha aşağı"): kapsülün altı ana ekran çizgisinin hemen üstünde (iPhone 34 pt güvenli alanda 12 pt); daha aşağısı çizginin hareket alanına girer, dokunuş sistemle çakışır. 2026-11-26 (yasin "alt barı biraz yukarı alabiliriz", Dolap'ta): 8 pt yukarı, 34 pt alanda 20 pt; ev çizgisi olmayan cihazda en az 12
+        // 2026-11-30 (yasin, yakın çekim: "navigation tabbar merkeze ortalanmamış, tam merkezde olmalı ikonlar"): alt iç pay burada 0'a
+        // çekiliyordu (eski tam genişlik bandın ev çizgisi dolgusundan kalma), üst pay 6 kalıyordu; simgeler çubuğun ve sarı hapın
+        // ortasından 3 pt aşağıdaydı. İç pay artık yalnız USS'ten, üstte ve altta eşit.
         void SekmeCubuguGorunur() { if (sekmeCubugu != null) sekmeCubugu.style.display = IlkAcilis ? DisplayStyle.None : DisplayStyle.Flex; }
 
         void HepsiniKur()
@@ -872,7 +875,9 @@ namespace BirdieSmash.Game
             BenAvatar(av, 24);
             var sv = new VisualElement(); sv.AddToClassList("ust-sv"); sv.pickingMode = PickingMode.Ignore; hap.Add(sv);
             sv.Add(Yazi(L.T("Sv {0}", L_), 18, "rakam"));
-            var c = Cubuk(gerek > 0 ? kalan / (float)gerek : 1, LIMON, 5);   // 2026-10-27 yön C: ilerleme turuncuydu (limon yalnız sen: avatar halkası)   // 2026-11-20 yasin karar kartı "A · Limon": seviye/XP ve gelişim = limon ("senin ilerlemen"), Tüy = altın; turuncu yalnız eylem/seçim (§8)
+            var c = Cubuk(gerek > 0 ? kalan / (float)gerek : 1, LIMON, 8);   // 2026-10-27 yön C: ilerleme turuncuydu (limon yalnız sen: avatar halkası)   // 2026-11-20 yasin karar kartı "A · Limon": seviye/XP ve gelişim = limon ("senin ilerlemen"), Tüy = altın; turuncu yalnız eylem/seçim (§8)
+            // 2026-11-30 (yasin: "sol üst level göstergesi okunmaz durumda"): açık hapın üstünde limon dolgu ve %10 beyaz iz seçilmiyordu
+            // (≈1,2:1). İz mürekkep, şerit 5 → 8 pt ve biraz uzun (USS .ust-xp): limon mürekkep üstünde ≈11:1, boş kısım da okunur.
             c.AddToClassList("ust-xp"); sv.Add(c);   // tur 2: yorumun içinde kalmıştı, üst çubuğun XP şeridi hiç eklenmiyordu
             hap.AddManipulator(new Clickable(() => SekmeAc(Sekme.Profil)));
             Erisim.Etiket(hap, L.T("Seviye {0}", L_) + (gerek > 0 ? ", " + L.T("Sonraki seviyeye {0} XP", gerek - kalan) : "") + ", " + L.T("Profil"), "dugme");

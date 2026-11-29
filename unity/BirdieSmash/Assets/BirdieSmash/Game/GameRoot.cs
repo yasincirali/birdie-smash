@@ -330,6 +330,7 @@ namespace BirdieSmash.Game
         {
             var M = match; var o = M.ogr; var d = o.dril; var p = Ayar.ilerleme;
             if (d == Sonsuz.Tanim) { SonsuzSonu(o.isabet); return; }
+            if (d == Sonsuz.SerbestTanim) { SerbestCik(); return; }   // serbest antrenman kendiliğinden bitmez; yine de sonuç ekranı yok
             ekran = Ekran.Bitti; Uyanik(false); sfx.Ugultu(false, 0); sfx.CrowdSus(); bittiIlk = false;
             int y = d.Yildiz(o.isabet), eski = p.DrilYildiz(d.id), yeni = p.DrilKaydet(d.id, y), enIyi = Mathf.Max(y, eski);
             p.DrilGecmisEkle(d.id, o.isabet, Mathf.Min(o.dene, d.top));
@@ -362,6 +363,11 @@ namespace BirdieSmash.Game
         public static void SonsuzYarimSec(bool y) { Sonsuz.yarim = y; PlayerPrefs.SetInt(Sonsuz.YARIM_ANAHTAR, y ? 1 : 0); }
         public static void SonsuzZorlukSec(int z) { Sonsuz.zorluk = Mathf.Clamp(z, 0, 3); PlayerPrefs.SetInt(Sonsuz.ZORLUK_ANAHTAR, Sonsuz.zorluk); }
         public void SonsuzOyna() { DrilOyna(Sonsuz.ID); }
+        // 2026-11-29 Serbest antrenman (yasin: "Sayı sayılmaz sadece vuruşlara odaklanılır"; Core/Sonsuz.SerbestTanim): zorluk ve
+        // yarım saha Sonsuz'un seçimi. Çıkış sessiz: sonuç ekranı, kutlama, kayıt yok; doğrudan Antrenman sayfası ("Antrenman
+        // görevleri" düğmesinin yolu: AnaMenu + AntrenmanAc). Duraklat › Ana menü de çıkar (ogr maçı beklemez).
+        public void SerbestOyna() { DrilOyna(Sonsuz.SERBEST_ID); }
+        void SerbestCik() { AnaMenu(); if (ui != null) ui.AntrenmanAc(); }
         void SonsuzSonu(int skor)
         {
             ekran = Ekran.Bitti; Uyanik(false); sfx.Ugultu(false, 0); sfx.CrowdSus(); bittiIlk = false; odul = null;
@@ -409,6 +415,7 @@ namespace BirdieSmash.Game
         public void OgrGec()
         {
             if (match.ogr == null) return;
+            if (match.ogr.dril == Sonsuz.SerbestTanim) { SerbestCik(); return; }   // serbest antrenman: Bitir = sessiz çıkış (sonuç yok)
             if (match.ogr.dril != null) { match.DrilBitir(); return; }   // görevde "geç" = görevi bitir (o ana kadarki isabetle)
             Ayar.antrenman = true; Ayar.Kaydet(); bool kisa = match.ogr.kisa;
             if (kisa) StartMatch(false, false, true); else StartMatch(false, false, false);

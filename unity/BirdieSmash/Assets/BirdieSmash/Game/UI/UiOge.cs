@@ -138,6 +138,11 @@ namespace BirdieSmash.Game
         VisualElement Cip(string t, bool secili, Action a, string alt = null)
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("cip"); if (secili) d.AddToClassList("cip--secili");
+            // 2026-11-30 (yasin, Profil › Unvan görseli: "butonlar hala standart hale gelememiş, ayrışma olmamalı"): seçim çipi de
+            // diğer düğmelerle aynı yüzeyi taşır: seçili değilken cam (ikincil), seçiliyken sarı. Sarı yüzey çipin içinde hazır
+            // durur, USS .cip--secili ile görünür; böylece seçimi sınıfla değiştiren her yer (CipDurum, Ayarlar, Antrenman) aynı
+            // kalır. Sekme şeridi ve kapsül segment çipleri yüzeysizdir (USS renk tonu saydam: alt çizgi ve kayan başparmak dili).
+            Doku(d, Ikonlar.JoleCam); var sy = new VisualElement(); sy.AddToClassList("cip-sari"); sy.pickingMode = PickingMode.Ignore; Doku(sy, Ikonlar.JoleSari); d.Add(sy);
             var ic = new VisualElement(); ic.AddToClassList("cip-ic"); ic.pickingMode = PickingMode.Ignore; d.Add(ic);
             if (secili) { var tk = Ikon(Ikonlar.Tik, 16, KOYU); tk.AddToClassList("cip-tik"); ic.Add(tk); }   // 2026-11-07: seçili dili turuncu çerçeve + ✓ (krem dolgu kalktı); segment sekmesinde ✓ gizli (USS); 2026-11-22 Stadyum Pop: sarı dolgu üstünde mürekkep ✓
             var yz = new VisualElement(); yz.AddToClassList("cip-yazilar"); yz.pickingMode = PickingMode.Ignore; ic.Add(yz);
@@ -414,7 +419,9 @@ namespace BirdieSmash.Game
             }, 0, .08f);
             const float W = .075f;
             System.Func<float, float, float, float, float, bool> Hal = (x, y, cx, cy, r) => Mathf.Abs(Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r) < W;
-            SekmeOyna = Ciz((x, y) => Hat(x, y, W, true, -.38f, .58f, .6f, 0, -.38f, -.58f));
+            // 2026-11-30 (yasin, yakın çekim: "tam merkezde olmalı ikonlar"): üçgen .11 birim (28 pt simgede 1,5 pt) sağdaydı; kutusu
+            // artık ortada, ağırlık merkezi için yalnız .04 sağ pay.
+            SekmeOyna = Ciz((x, y) => Hat(x, y, W, true, -.45f, .58f, .53f, 0, -.45f, -.58f));
             SekmeKupa = Ciz((x, y) => (Mathf.Abs(x) > .46f && Hal(Mathf.Abs(x), y, .6f, .5f, .16f)) || (y < .28f && Hal(x, y, 0, .28f, .46f))
                 || Hat(x, y, W, false, -.46f, .28f, -.46f, .72f, .46f, .72f, .46f, .28f) || Cizgi(x, y, 0, -.18f, 0, -.56f, W) || Cizgi(x, y, -.3f, -.62f, .3f, -.62f, W));
             SekmeTisort = Ciz((x, y) => Hat(x, y, W, false, -.2f, .64f, -.44f, .64f, -.8f, .3f, -.6f, .08f, -.42f, .2f, -.42f, -.7f, .42f, -.7f, .42f, .2f, .6f, .08f, .8f, .3f, .44f, .64f, .2f, .64f)
@@ -523,8 +530,7 @@ namespace BirdieSmash.Game
             JoleSari = Jole(44, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f);        // birincil 56 pt, dişli, sekme hapı
             JoleCam = Jole(32, new Color(.27f, .50f, .90f, .96f), new Color(.11f, .31f, .72f, .96f), Kit.Hex("#14306F"), .32f);   // ikincil kutucuk
             JoleAcik = Jole(44, Kit.Hex("#F6F8FF"), Kit.Hex("#D8E2FA"), Kit.Hex("#9FB4E6"), .7f);        // Tüy/profil hapı
-            JoleSariDuz = Jole(44, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f, true);   // seçili sekme hapı (tabansız)
-            JoleAcikDuz = Jole(44, Kit.Hex("#F6F8FF"), Kit.Hex("#D8E2FA"), Kit.Hex("#9FB4E6"), .7f, true);   // sekme çubuğu (tabansız)
+            JoleSariDuz = JoleSari; JoleAcikDuz = JoleAcik;   // 2026-11-30: bütün yüzeyler tabansız, ayrı doku gerekmez (aşağıda Jole)
             // Etiket şeridi (a-kick "SIRADAKİ MAÇ"): düz limon, küçük eğim (−12°), 22 pt.
             // 2026-10-27 yön C: dolgusuz altın çerçeve + altın yazı (C taslağı .etk span); ekranda tek doygun dolgu OYNA kalsın.
             // 2026-10-29 Tüycükler: eğik şerit yerine hap (yarıçap 20 doku pikseli; USS .serit yan dilimi 22). Dolgusuz altın çerçeve aynı.
@@ -598,12 +604,15 @@ namespace BirdieSmash.Game
         }
         // Parlak düğme yüzeyi (2026-11-29 konsept birebir). Kare doku, 9 dilim (dilim = r): köşeler sabit, orta satır/sütun gerilir.
         // Parlama ve yansıma çizgisi üst dilimde ve sol üst köşede durur ki gerilince bozulmasın; taban (r/4) alt dilimde.
-        // tabansiz (2026-11-29, yasin alt bant görseli: "altlarındaki gölgeyi kaldırsak, beğenmedim; ikonlar ortalı olmalı"): alt
+        // tabansız sürüm önce yalnız alt çubuk ve sekme hapındaydı (2026-11-29, yasin alt bant görseli: "altlarındaki gölgeyi kaldırsak, beğenmedim; ikonlar ortalı olmalı"): alt
         // sekme çubuğu ve seçili sekme hapı koyu taban bandı olmadan; bant hapın görsel ortasını yukarı kaydırıyor, simge aşağıda
         // duruyormuş gibi görünüyordu. Diğer düğmeler basılabilir yüzey olarak tabanını korur.
-        static Texture2D Jole(int r, Color ust, Color alt, Color taban, float parlak, bool tabansiz = false)
+        // 2026-11-30 (yasin: "buton tiplerindeki gölgeleri de kaldıralım, gölgeler kalitesiz gösteriyor"): koyu taban bandı hiçbir
+        // yüzeyde yok (Oyna, birincil, cam kutucuk, üst haplar, dişli, çipler). taban rengi imzada kalır: çağrılar değişmesin,
+        // karar geri dönerse tek satır. Basılma hissi basış animasyonundan gelir (USS :active), banttan değil.
+        static Texture2D Jole(int r, Color ust, Color alt, Color taban, float parlak)
         {
-            int n = 2 * r + 8, tb = tabansiz ? 0 : Mathf.Max(6, r / 4);
+            int n = 2 * r + 8, tb = 0;
             return Sekil(n, n, (x, y, ic) => YuvarlakIc(x, y, n, n, r, ic), (x, y) =>
             {
                 if (y < tb) return taban;

@@ -267,8 +267,11 @@ namespace BirdieSmash.Game
                 // yerel ayırma, karede ~6 nesne) yerine noktalar tek tek (en çok 14, ayırmasız); eğri ve renk yalnız biçim (akış/süper/smaç/düz) değişince.
                 int n = trailPts.Count; trail.positionCount = n; for (int i = 0; i < n; i++) trail.SetPosition(i, trailPts[i]);
                 Color c; float w, a;
-                if (M.flow && s.from == "me") { c = new Color(1, .82f, .23f); w = 2.5f; a = .9f; } else if (s.super) { c = new Color(1, .47f, .16f); w = 7; a = .8f; }   // 10/.9 idi: kalın eklemeli turuncu topun kendisini örtüyordu
-                else if (s.type == "smash") { c = s.from == "me" ? new Color(.85f, 1, .35f) : RAKIP_IZ; w = 6; a = .8f; } else { c = Fx.VurusRenk(s.type); w = 5.5f; a = .75f; }   // 2026-11-15: rakip smacı lila (Hud.RAKIP_HUD), limon yalnız benim. 2026-11-26 renkli maç: diğer vuruşların izi beyaz .45 yerine türünün renginde (Fx.VurusRenk)
+                // 2026-11-30 (yasin: "shuttle çizgisi biraz daha az ilgi çekici olabilir, odak oraya kayıyor"): iz inceldi ve soldu.
+                // Düz vuruşta tür rengi beyaza %60 açılır (renk ipucu kalır, çizgi topla yarışmaz), kalınlık 5,5 → 3,5, alfa .75 → .4;
+                // smaç 6/.8 → 4,5/.55, süper 7/.8 → 5,5/.6, akış .9 → .6. Uzunluk ve top fiziği aynı (yalnız görünüm).
+                if (M.flow && s.from == "me") { c = new Color(1, .82f, .23f); w = 2.5f; a = .6f; } else if (s.super) { c = new Color(1, .47f, .16f); w = 5.5f; a = .6f; }   // 10/.9 idi: kalın eklemeli turuncu topun kendisini örtüyordu
+                else if (s.type == "smash") { c = s.from == "me" ? new Color(.85f, 1, .35f) : RAKIP_IZ; w = 4.5f; a = .55f; } else { c = Color.Lerp(Fx.VurusRenk(s.type), Color.white, .6f); w = 3.5f; a = .4f; }   // 2026-11-15: rakip smacı lila (Hud.RAKIP_HUD), limon yalnız benim. 2026-11-26 renkli maç: diğer vuruşların izi beyaz .45 yerine türünün renginde (Fx.VurusRenk)
                 if (c != izC || w != izW || a != izA)
                 {
                     izC = c; izW = w; izA = a;
