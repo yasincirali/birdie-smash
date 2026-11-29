@@ -207,7 +207,17 @@ namespace BirdieSmash.Game
         bool BenKiskirtabilir() { if (Ayar.gear == null) return false; foreach (var d in KISKIRT) if (Kozmetik.Sahip(Ayar.gear, Kozmetik.SEVINC, d)) return true; return false; }
         static float Sure(string id) { return id == "dinlen" || id == "bel" ? 2.8f : PlayerView.Dans(id) ? PlayerView.SevincSure(id) : AKS_SURE; }
         public static System.Action<string> DansSes;
-        public void Sevinc() { benAks = PlayerView.SevincSecimi(); benSure = PlayerView.SevincSure(benAks); benT = 0; benAktif = true; durgun = 0; if (DansSes != null && PlayerView.Dans(benAks)) DansSes(benAks); }
+        // 2026-11-29 (yasin ekran kaydı: "Oyna'ya bastıkça animasyonda anormal hareketler oluyor"): hareket sürerken her dokunuş
+        // benT'yi 0'a çekiyordu; Agirlik(0) = 0 olduğu için figür o karede yarım kalan pozdan boşta duruşa sıçrıyor, sonra yeni
+        // hareket baştan açılıyordu (art arda dokununca kesik kesik sarsılma). Hareket sürerken dokunuş sıraya girer: süren hareket
+        // kendi .3 sn çıkışıyla biter, sevinç ardından başlar. Bekleyen sevinç varken yeni dokunuş bir şey eklemez.
+        bool sevincBekle;
+        public void Sevinc()
+        {
+            if (benAktif && benT >= 0) { sevincBekle = true; return; }
+            sevincBekle = false; benAks = PlayerView.SevincSecimi(); benSure = PlayerView.SevincSure(benAks); benT = 0; benAktif = true; durgun = 0;
+            if (DansSes != null && PlayerView.Dans(benAks)) DansSes(benAks);
+        }
         // benAktif/rakipAktif: eski "rakipT > -1" denetimi 1 sn'den uzun gecikmede rakibi hiç oynatmıyordu (gecikme −1,28'e
         // kadar çıkabiliyordu); cevap gecikmesi klip boyu kadar olabildiği için bekleme artık bayrakla, saat negatiften sayar.
         bool benAktif, rakipAktif;
@@ -230,7 +240,7 @@ namespace BirdieSmash.Game
             if (hareket)
             {   // her kare: süre ve faz ilerler (ph değişir, ShowPoz yeniden örnekler)
                 ph += dt * .45f; nefesBirik = 0;
-                if (benAktif) { benT += dt; if (benT > benSure) { benT = -1; benAktif = false; } }
+                if (benAktif) { benT += dt; if (benT > benSure) { benT = -1; benAktif = false; if (sevincBekle) Sevinc(); } }
                 if (rakipAktif) { rakipT += dt; if (rakipT > rakipSure) { rakipT = -1; rakipAktif = false; } }
             }
             else if (!Ayar.reduce) { nefesBirik += dt; if (nefesBirik >= NEFES_ADIM) { ph += nefesBirik * .45f; nefesBirik = 0; } }   // boşta duruş yavaş: nefes (yön A "oyuncu nefes alır")
