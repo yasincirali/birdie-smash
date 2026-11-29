@@ -603,7 +603,7 @@ namespace BirdieSmash.Game
                 }
                 if (isaret) { float nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(Time.unscaledTime * 6); Cerceve(new Rect(lx - 10 * u, by - 13 * u, rx - lx + 20 * u, 26 * u), new Color(.85f, 1, .35f, nab), 3); }
             }
-            if (M.Dril != null && M.Dril != Sonsuz.Tanim && root.ekran == Ekran.Oyun) VurusKart(M, H - bot - 30 * u);   // sonsuz rallide ölçüm kartı yok: tempo
+            if (M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim && root.ekran == Ekran.Oyun) VurusKart(M, H - bot - 30 * u);   // sonsuz rallide ve serbest antrenmanda ölçüm kartı yok: tempo
             float hy = H - bot - 34 * u;
             if (M.sc[0] + M.sc[1] < 2 && M.s != null && !ogr && (Ogretici || KosIpucu(M)))
             {
@@ -1087,6 +1087,17 @@ namespace BirdieSmash.Game
                 if (Button(new Rect(x + w - BH, y, BH, BH), "i")) ogrDetay = true;
                 return y + BH + 6 * u;
             }
+            // 2026-11-29 Serbest antrenman (yasin: "Sayı sayılmaz sadece vuruşlara odaklanılır"): aynı kenar kapsülü, sayı yerine
+            // doğrudan Bitir (sessiz çıkış, GameRoot.SerbestCik) ve "i". Sayaç, rekor, "Hızlanıyor" yok; vuruşun adı/kaçış nedeni
+            // sayı yazısında (Core DrilTop) kalır. Bitir eni OgrKartDar'daki gibi düğmenin kendi yazı stiliyle ölçülür (44 pt taban).
+            if (a.dril == Sonsuz.SerbestTanim && a.bilgi == null && !ogrDetay)
+            {
+                float sbW = Mathf.Max(BH, btn.CalcSize(Ic(L.T("Bitir"))).x + 24 * u);
+                blocks.Add(new Rect(x + w - BH - sbW - 6 * u, y, sbW + 6 * u + BH, BH));
+                if (Button(new Rect(x + w - BH - sbW - 6 * u, y, sbW, BH), "Bitir")) root.OgrGec();
+                if (Button(new Rect(x + w - BH, y, BH, BH), "i")) ogrDetay = true;
+                return y + BH + 6 * u;
+            }
             if (OgrGizli && a.bilgi == null)
             {
                 var b = new Rect(x + w - BH, y, BH, BH);
@@ -1099,8 +1110,9 @@ namespace BirdieSmash.Game
                 ogrSay = L.T("Antrenman {0}/{1}{2}", o.i + 1, o.liste.Count, ilr);
                 // 2026-10-26 antrenman görevi: sayaç top/isabet ve yıldız eşikleri (sayıyla; yıldız simgesi tek başına okunmaz)
                 if (a.dril == Sonsuz.Tanim) ogrSay = SonsuzSayacKisa(o);
+                else if (a.dril == Sonsuz.SerbestTanim) ogrSay = L.T("Sayı yok, top hiç bitmez");   // serbest antrenman: sayaç yok
                 else if (a.dril != null) ogrSay = L.T("Görev · Top {0}/{1} · Hedefte {2} · Yıldız eşikleri {3}", Mathf.Min(o.dene, a.dril.top), a.dril.top, o.isabet, string.Join("/", System.Array.ConvertAll(a.dril.esik, e => e.ToString())));
-                ogrSayac = a.dril == Sonsuz.Tanim ? SonsuzSayacKisa(o) : a.dril != null ? L.T("Top {0}/{1} · Hedefte {2}", Mathf.Min(o.dene, a.dril.top), a.dril.top, o.isabet) : a.drill ? L.T("Top {0}/{1} · Doğru {2}", o.dene, Match.OGR_CAGRI, o.isabet) : o.n + "/" + Match.OGR_TEKRAR;
+                ogrSayac = a.dril == Sonsuz.Tanim ? SonsuzSayacKisa(o) : a.dril == Sonsuz.SerbestTanim ? ogrSay : a.dril != null ? L.T("Top {0}/{1} · Hedefte {2}", Mathf.Min(o.dene, a.dril.top), a.dril.top, o.isabet) : a.drill ? L.T("Top {0}/{1} · Doğru {2}", o.dene, Match.OGR_CAGRI, o.isabet) : o.n + "/" + Match.OGR_TEKRAR;
                 ogrMet = (o.izsiz ? L.T("Bir daha, bu sefer iz yok. ") : "") + (a.servis == null && a.bilgi == null && !a.drill && a.dril == null && !o.dur ? L.T("Top sana gelince oyun duracak. ") : "") + L.T(a.met);
             }
             string say = ogrSay, met = ogrMet;
@@ -1139,7 +1151,7 @@ namespace BirdieSmash.Game
             if (canli != null) { GUI.color = canli.StartsWith("✓") ? Kit.Hex("#d8ff5a") : canli.StartsWith("✗") ? Kit.Hex("#ffd27a") : Kit.Hex("#cfe3dc"); Etk(new Rect(x + 12 * u, yy + 2 * u, iw, 20 * u), canli, leftB); GUI.color = Color.white; yy += 22 * u; }
             yy += 10 * u;
             if (a.bilgi != null) { if (Button(new Rect(x + 12 * u, yy, iw, BH), "Anladım, devam", true)) M.OgrBilgiGec(); yy += BH + 8 * u; }
-            if (Button(new Rect(x + 12 * u, yy, iw, BH), a.dril != null ? "Görevi bitir" : "Antrenmanı geç")) root.OgrGec();
+            if (Button(new Rect(x + 12 * u, yy, iw, BH), a.dril == Sonsuz.SerbestTanim ? "Bitir" : a.dril != null ? "Görevi bitir" : "Antrenmanı geç")) root.OgrGec();
             return y + h + 8 * u;
         }
 
@@ -1275,6 +1287,7 @@ namespace BirdieSmash.Game
             pzM = M; pzW = W; pzH = H; pzK = Ayar.YaziK; pzEn = L.En;
             string bilgi;
             if (M.Dril == Sonsuz.Tanim) bilgi = L.T(M.Dril.ad) + " · " + SonsuzSayac(M.ogr);
+            else if (M.Dril == Sonsuz.SerbestTanim) bilgi = L.T(M.Dril.ad) + " · " + L.T(Ayar.ZORLUK_AD[Sonsuz.zorluk]) + (M.YarimSaha ? " · " + L.T("Yarım saha") : "");   // serbest: sayı yok
             else if (M.Dril != null) bilgi = L.T(M.Dril.ad) + " · " + L.T("Top {0}/{1} · Hedefte {2}", Mathf.Min(M.ogr.dene, M.Dril.top), M.Dril.top, M.ogr.isabet);
             // 2026-11-14 inceleme (fikir 07:05 #6): kariyer yeri (şehir) kalktı; maç içinde hiçbir kararı etkilemiyor, maç kartında
             // ve kariyer sayfasında yazıyor. Büyük yazıda satır ikiye iniyordu.

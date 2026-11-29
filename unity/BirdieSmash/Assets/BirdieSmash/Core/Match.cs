@@ -318,7 +318,9 @@ namespace BirdieSmash.Core
         void Sinir(bool serve, out float x0, out float x1, out float y0, out float y1)
         {
             if (serve) { var b = serveBox; x0 = b.x0 == Court.MID ? Court.MID - LW / 2 : b.x0; x1 = b.x1 == Court.MID ? Court.MID + LW / 2 : b.x1; y0 = b.y0; y1 = b.y1; }
-            else { x0 = Court.SL; x1 = SonsuzYarim ? Court.MID + LW / 2 : Court.SR; y0 = 0; y1 = Court.L; }   // yarım saha: orta çizgi (dahil) sınır
+            // 2026-11-29 (yasin: "halfcourt trainingde çiftler çizgileri de oyun alanına dahil olur"): yarım saha sol çiftler
+            // çizgisinden (x 0, dış kenar; çizgi alana dahil) orta çizgiye (dahil); yan koridor içeri. Tam saha tekler (eski kural).
+            else { x0 = SonsuzYarim ? 0 : Court.SL; x1 = SonsuzYarim ? Court.MID + LW / 2 : Court.SR; y0 = 0; y1 = Court.L; }
         }
         // işaretli pay: >0 içeride, <0 dışarıda; mantarın kenarı ile alanın dış kenarı arasındaki en kısa mesafe (m)
         public float SinirPayi(float x, float y, bool serve)
@@ -960,8 +962,9 @@ namespace BirdieSmash.Core
             ImzaSifirla();
             GorevKontrol();
             Emit(Ev.Point, winner, s != null ? s.type : null, x, y, 0, rally, why, null, s != null && s.super);
-            bool rekor = rally > bestRally && rally >= 6;
-            if (rally > bestRally) { bestRally = rally; if (rally >= 6) { rekorBuMac = true; Say(null, "rekor", Court.MID, Court.NET, 2, "Yeni ralli rekoru: " + rally, 3); } }
+            // Serbest antrenman (2026-11-29, "Sayı sayılmaz"): ralli rekoru ne yazılır ne söylenir (GameRoot bestRally'yi kaydeder).
+            bool rekor = rally > bestRally && rally >= 6 && !Serbest;
+            if (rally > bestRally && !Serbest) { bestRally = rally; if (rally >= 6) { rekorBuMac = true; Say(null, "rekor", Court.MID, Court.NET, 2, "Yeni ralli rekoru: " + rally, 3); } }
             int a = sc[0], b = sc[1], cap = target == 21 ? 30 : target == 11 ? 15 : 7;
             matchDone = ogr == null && ((Math.Max(a, b) >= target && Math.Abs(a - b) >= 2) || Math.Max(a, b) >= cap);
             if (matchDone) { sovSayi = false; if (winner == "me" && !reduce) { slow = .3f; slowT = .9f; } betweenT = 1.4f; }   // kaybı ağır çekimde izletmek cezalandırır

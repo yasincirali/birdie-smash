@@ -878,6 +878,12 @@ static class BotMac
         Sonsuz.yarim = true;
         { var Y2 = new Match(70, new MatchOptions { easy = true, ogr = true, dril = Sonsuz.Tanim, target = 5 }); int yd = 0, yt = 0, g2 = 0;
           if (!Y2.YarimSaha || !Y2.IsOut(Court.MID + .8f, 3f, false) || Y2.IsOut(Court.SL + .5f, 3f, false)) Fail("yarım saha sınırı");
+          // 2026-11-29 (yasin: "halfcourt trainingde çiftler çizgileri de oyun alanına dahil olur"): sol çiftler yan koridoru
+          // (x 0 … SL) iki tarafta içeri, çiftler çizgisi dahil; orta çizginin sağı dışarı; hedef bandı (DrilAlan) aynı alanı çizer.
+          if (Y2.IsOut(.2f, 3f, false) || Y2.IsOut(.2f, Court.L - 3f, false) || Y2.IsOut(0f, 3f, false) || !Y2.IsOut(-.06f, 3f, false)
+              || !Y2.IsOut(Court.MID + .1f, Court.L - 3f, false) || Y2.IsOut(Court.MID, 3f, false)) Fail("yarım saha: çiftler koridoru içeri, orta çizgi sağı dışarı");
+          { var al = Y2.DrilAlan(); if (al == null || al[0] != 0f || al[1] != Court.MID) Fail("yarım saha hedef bandı çiftler çizgisinden orta çizgiye olmalı"); }
+          if (Sonsuz.AnahtarZY(0, true) != "tuytop_sonsuz_y") Fail("yarım saha rekor anahtarı değişmemeli");
           while (!Y2.ogr.bitti && g2++ < 60 * 300)
           {
               Reach re; if (Y2.ogr.isabet < 12 && Y2.ReachInfo(out re) && Rs.NextDouble() < .25) Y2.SwipeShot(new SwipeInput { dx = -30, dy = -200, speed = 1.3f, R = 40, dist = 5 });
@@ -888,7 +894,42 @@ static class BotMac
           Console.WriteLine("sonsuz yarım saha: isabet " + Y2.ogr.isabet + ", antrenör düşüşü " + yt + " (koridor dışı " + yd + ")");
           if (yd > 0) Fail("yarım saha: antrenör koridor dışına oynadı"); }
         Sonsuz.yarim = false;
+        SerbestAntrenman(Rs);
         Console.WriteLine("antrenman görevleri: 8 görev 12 topta biter, yıldız en iyi sonuç, ödül yalnız yeni yıldız (+" + Gear.DRIL_TUY + " Tüy)");
+    }
+
+    // 2026-11-29 Serbest antrenman (yasin: "Sayı sayılmaz sadece vuruşlara odaklanılır. Bu sonsuz serbest antrenman halfcourt
+    // da full courtta olabilmeli"): listede/yıldızda yok, Bul bulur; kaçan top bitirmez ve yeni top gelir; isabet, skor, ralli
+    // rekoru yazılmaz; kademe zorluğun BAS'ında sabit. Tam ve yarım sahada (yarımda antrenör koridora oynar).
+    static void SerbestAntrenman(Random Rs)
+    {
+        if (Array.IndexOf(Dril.Liste, Sonsuz.SerbestTanim) >= 0 || Dril.Bul(Sonsuz.SERBEST_ID) != Sonsuz.SerbestTanim) Fail("serbest antrenman listede olmamalı, Bul bulmalı");
+        for (int yi = 0; yi < 2; yi++)
+        {
+            Sonsuz.yarim = yi == 1; string ad = yi == 1 ? "yarım" : "tam";
+            var S = new Match(80 + yi, new MatchOptions { easy = true, ogr = true, dril = Sonsuz.SerbestTanim, target = 5, bestRally = 0 });
+            if (!S.SerbestAntrenman || S.YarimSaha != (yi == 1)) Fail("serbest antrenman kurulumu (" + ad + ")");
+            int kayip = 0, servis = 0, vurus = 0, disari = 0, kayiptanSonraServis = 0; bool kayipOldu = false;
+            for (int g = 0; g < 60 * 240; g++)
+            {
+                // ilk yarıda bot ara sıra vurur (karşılıklı ralli), sonra hiç vurmaz (her top kaçar)
+                Reach re; if (g < 60 * 120 && S.ReachInfo(out re) && Rs.NextDouble() < .25) { S.SwipeShot(new SwipeInput { dx = yi == 1 ? -30 : (float)(Rs.NextDouble() - .5) * 40, dy = -200, speed = 1.3f, R = 40, dist = 5 }); vurus++; }
+                S.Update(1f / 60f);
+                foreach (var e in S.events)
+                {
+                    if (e.kind == Ev.Point && e.who == "op") { kayip++; kayipOldu = true; }
+                    if (e.kind == Ev.Serve) { servis++; if (kayipOldu) { kayiptanSonraServis++; kayipOldu = false; } }
+                    if (yi == 1 && e.kind == Ev.Floor && e.who == "op" && e.x > Court.MID + .2f) disari++;
+                }
+                S.events.Clear();
+                if (S.over || S.ogr.bitti || S.DrilBitti) { Fail("serbest antrenman bitti (" + ad + "): top " + S.ogr.dene); break; }
+            }
+            Console.WriteLine("serbest antrenman " + ad + ": top " + S.ogr.dene + ", kaçan " + kayip + ", kaçandan sonra yeni top " + kayiptanSonraServis + ", isabet " + S.ogr.isabet + ", ralli rekoru " + S.bestRally);
+            if (kayip < 5 || kayiptanSonraServis < kayip - 1) Fail("serbest antrenman: kaçandan sonra yeni top gelmeli (" + ad + ")");
+            if (S.ogr.isabet != 0 || S.sc[0] + S.sc[1] != 0 || S.bestRally != 0 || S.YeniRekor) Fail("serbest antrenman: sayı/rekor yazıldı (" + ad + ")");
+            if (disari > 0) Fail("serbest yarım saha: antrenör koridor dışına oynadı");
+        }
+        Sonsuz.yarim = false;
     }
 
     // Günün maçı: altın tarih, aynı gün aynı maç, 60 günde arka arkaya aynı değiştirici/rakip yok, hepsi görünür, kancalar.

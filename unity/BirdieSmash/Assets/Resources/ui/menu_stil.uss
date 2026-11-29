@@ -1437,3 +1437,39 @@
    hapın üstünde ortalı; gölge yok. Yazı boyu koddan (16, büyük yazıda 24). */
 .sekme-balon { position: absolute; bottom: 100%; margin-bottom: 8px; translate: -50% 0; padding: 6px 14px; border-radius: 14px;
     background-color: var(--cta-ink); color: #FFFFFF; -unity-font-style: bold; white-space: nowrap; }
+
+/* 2026-11-30 (yasin, üç ekran görüntüsü): tek tip, gölgesiz düğmeler; ortalı alt çubuk; okunur seviye şeridi.
+   1 · Gölge yok: yüzey dokularında koyu taban bandı kalktı (UiOge Jole), bandı dengeleyen alt iç paylar da geri alındı; yazı ve
+       simge yüzeyin tam ortasında. Dokusuz düğmelerde (hayalet, pasif, simge düğmesi) kalın alt kenar da kalktı: dört kenar eşit. */
+.cta { padding-bottom: 12px; }
+.dugme--birincil, .dugme--birincil:active { padding-bottom: 10px; }
+.dugme--cam, .dugme--cam:active { padding-bottom: 10px; }
+.kucuk-dugme.dugme--cam { padding-bottom: 6px; }
+.ust-hap, .ust-hap:active { padding-bottom: 0; }
+.profil-hap, .profil-hap:active { padding-bottom: 3px; }
+.ust-disli, .ust-disli:active { padding-bottom: 0; }
+.dugme--hayalet, .dugme--pasif, .deneme-birak, .model-dugme { border-bottom-width: 2px; }
+/* basış: taban yokken 4 pt gömülme havada kalıyordu; 2 pt ve hafif ezilme */
+.cta:active, .dugme--birincil:active, .dugme--cam:active, .karo:active, .ust-hap:active, .ust-disli:active { translate: 0 2px; }
+.az-hareket .cta:active, .az-hareket .dugme--birincil:active, .az-hareket .dugme--cam:active, .az-hareket .karo:active, .az-hareket .ust-hap:active, .az-hareket .ust-disli:active { translate: 0 0; }
+/* 2 · Seçim çipi diğer düğmelerle aynı yüzey (UiOge.Cip): seçili değilken cam, seçiliyken sarı (.cip-sari katmanı). Kontur ve
+       dolgu rengi dokudan; seçim ayrıca ✓ ve kalın yazıyla okunur (yalnız renk değil). 44 pt altına inmez. */
+.cip, .cip:active, .cip--secili, .cip--secili:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5px; }
+.cip-sari { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none;
+       -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.36px; }
+.cip--secili > .cip-sari { display: flex; }
+.cip:active { scale: 0.97 0.95; }
+.az-hareket .cip:active { scale: 1 1; }
+/* sekme şeridi (alt çizgi) ve kapsül segment (kayan beyaz dil) kendi dilinde kalır: yüzey dokusu görünmez */
+.segment-cip, .segment-cip.cip--secili, .segment--kapsul > .cip, .segment--kapsul > .cip--secili { -unity-background-image-tint-color: rgba(0, 0, 0, 0); }
+.segment-cip > .cip-sari, .segment--kapsul > .cip > .cip-sari, .segment-cip.cip--secili > .cip-sari, .segment--kapsul > .cip--secili > .cip-sari { display: none; }
+.segment-cip, .segment-cip.cip--secili { border-bottom-width: 3px; }
+/* 3 · Alt çubuk: iç pay üstte ve altta eşit (UiKok.CubukAltPay artık alt payı sıfırlamıyor); sarı hap aynı payla oturur, simge
+       hem çubuğun hem hapın tam ortasında. */
+.sekme-cubugu, .kisa .sekme-cubugu { padding-top: 4px; padding-bottom: 4px; }
+.sekme, .kisa .sekme { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+.sekme-cubugu .sekme-gosterge, .kisa .sekme-cubugu .sekme-gosterge { top: 4px; bottom: 4px; }
+/* 4 · Seviye şeridi: mürekkep iz üstünde limon (≈11:1), 8 pt; açık hapın üstünde boş kısım da seçilir. */
+.ust-xp { width: 84px; height: 8px; margin: 2px 0 0 0; border-radius: 4px; background-color: var(--cta-ink); }
+.ust-xp .cubuk-dolu { border-radius: 4px; }

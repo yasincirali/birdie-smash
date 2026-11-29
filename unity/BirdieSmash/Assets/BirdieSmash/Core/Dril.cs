@@ -39,7 +39,7 @@ namespace BirdieSmash.Core
         public static DrilTanim[] Liste { get { Yukle(); return liste; } }
         public static int ToplamYildiz { get { return Liste.Length * YILDIZ; } }
         public static void Sifirla() { liste = null; }
-        public static DrilTanim Bul(string id) { if (id == Sonsuz.ID) return Sonsuz.Tanim; foreach (var d in Liste) if (d.id == id) return d; return null; }
+        public static DrilTanim Bul(string id) { if (id == Sonsuz.ID) return Sonsuz.Tanim; if (id == Sonsuz.SERBEST_ID) return Sonsuz.SerbestTanim; foreach (var d in Liste) if (d.id == id) return d; return null; }
 
         static void Yukle()
         {
@@ -116,6 +116,9 @@ namespace BirdieSmash.Core
         // 2026-11-28 (yasin: "endless'ta sadece halfcourt antrenman modu da olmalı, precision'ı artırır"): yarım saha. Oyun alanı
         // iki tarafta da sol koridor (sol tekler çizgisi … orta çizgi, oyuncunun bakışıyla solu; yasin'in görseli). Antrenör de bu
         // alana oynar, oyuncunun bu alanın dışına düşen topu "dışarı"dır. Rekor ayrı (anahtarın sonuna "_y"). Seçim tuytop_sonsuz_yarim.
+        // 2026-11-29 (yasin: "halfcourt trainingde çiftler çizgileri de oyun alanına dahil olur"): alan sol ÇİFTLER çizgisinden
+        // (dış çizgi, x 0) orta çizgiye; yan koridor içeridir (Match.Sinir, DrilAlan). Rekor anahtarı aynı (_y): oyuncunun
+        // yarım saha rekoru silinmez. Antrenörün beslemesi (YarimX) eski dar bantta kalır: yeni alanın içinde, dokunulmadı.
         public const string YARIM_ANAHTAR = "tuytop_sonsuz_yarim";
         public static bool yarim;
         public static string AnahtarZY(int z, bool y) { return AnahtarZ(z) + (y ? "_y" : ""); }
@@ -124,6 +127,17 @@ namespace BirdieSmash.Core
         public static readonly DrilTanim Tanim = new DrilTanim { id = ID, ad = "Sonsuz ralli", ogretir = "Kaçırana kadar her topu içeri düşür.",
             nasil = "Antrenör topu geri oynar ve sayı almaya çalışır; kaçırırsa elindeki toplardan hemen yenisini atar. Her 5 vuruşta besleme hızlanır. İlk kaçırdığın top oyunu bitirir.", besle = ID, olcu = ID, grup = "orta",
             top = 100000, esik = new[] { 0, 0, 0 } };
+        // 2026-11-29 Serbest antrenman (yasin: "burayı tek rallinin yanında sonsuz devam eden bir antrenman da yapabiliriz. Sayı
+        // sayılmaz sadece vuruşlara odaklanılır. Bu sonsuz serbest antrenman halfcourt da full courtta olabilmeli"): Sonsuz rallinin
+        // aynı altyapısı (olcu = ID: karşılıklı ralli, besleme havuzu, yarım saha), ama kaçan/dışarı/file top bitirmez, yeni top hemen
+        // gelir. Skor, rekor, yıldız, ödül, sonuç ekranı yok; isabet sayılmaz (ogr.isabet 0 kalır). Kademe sabit: seçili zorluğun
+        // BAS'ı (Match.SonsuzK). Neden sabit: sayaç yokken hızlanma habersiz gelirdi (2026-11-11 kuralı: yeni tür söylenmeden
+        // gelmez) ve Kolay'da oynayan 30 vuruş sonra Usta temposuna çıkardı; zorluk çipi tempoyu ve türleri belirler, deterministik.
+        // Zorluk ve yarım saha seçimi Sonsuz ile ortak (aynı çipler). Çıkış: Bitir → sessizce Antrenman sayfası (GameRoot.SerbestCik).
+        public const string SERBEST_ID = "serbest";
+        public static readonly DrilTanim SerbestTanim = new DrilTanim { id = SERBEST_ID, ad = "Serbest antrenman", ogretir = "Sayı yok, top hiç bitmez.",
+            nasil = "Antrenör topu geri oynar; kaçırsan da top bitmez, yenisi hemen gelir. Sayı ve rekor yok, yalnız vuruşlarına odaklan. Bitirmek için Bitir'e dokun.", besle = ID, olcu = ID, grup = "orta",
+            top = int.MaxValue, esik = new[] { 0, 0, 0 } };
         public static int Kademe(int isabet) { return Math.Min(TAVAN, BAS[Math.Max(0, Math.Min(BAS.Length - 1, zorluk))] + isabet / ADIM); }
         // Kademenin besleme havuzu: yeni tür sırayla girer, oyuncu önce ritmi bulsun.
         static readonly string[] SIRA = { "clear", "drive", "file", "yarim", "smash" };
@@ -159,7 +173,7 @@ namespace BirdieSmash.Core
         // Bu topun hedef alanı [x0, x1, y0, y1] (rakip yarısı); köşe görevinde sırayla sol ve sağ köşe. null = alan yok.
         public float[] DrilAlan()
         {
-            if (SonsuzYarim) return Alan4(Court.SL, Court.MID, 0, Court.NET);   // yarım saha: antrenörün sol koridoru
+            if (SonsuzYarim) return Alan4(0, Court.MID, 0, Court.NET);   // yarım saha: antrenörün sol koridoru, çiftler yan koridoru dahil (2026-11-29)
             var d = Dril; if (d == null || d.alan == null || d.olcu == "aldat" || d.olcu == "karsila" || d.olcu == "kill" || d.olcu == "split" || d.olcu == "cesit") return null;
             // Kısa servis: alanın genişliği servisin gittiği kutudan (çapraz; skor antrenmanda hep 0, kutu sabit), derinliği veriden.
             if (d.olcu == "servis" && serveBox != null) return Alan4(Math.Min(serveBox.x0, serveBox.x1), Math.Max(serveBox.x0, serveBox.x1), d.alan[2], d.alan[3]);
@@ -185,7 +199,7 @@ namespace BirdieSmash.Core
             else if (b == "cesit") { string yeni; do yeni = CESIT_BESLE[(int)(R01() * CESIT_BESLE.Length) % CESIT_BESLE.Length]; while (yeni == drBesleSu && ogr.dene > 0); b = yeni; }
             else if (b == Sonsuz.ID)
             {   // kademe havuzundan, iki tür varsa aynısını üst üste vermeden; ilk top hep clear (ritmi bul)
-                int n = Sonsuz.Havuz(Sonsuz.Kademe(ogr.isabet)); string yeni = "clear";
+                int n = Sonsuz.Havuz(SonsuzK); string yeni = "clear";
                 if (ogr.dene > 0 && n > 1) do yeni = Sonsuz.Tur((int)(R01() * n) % n); while (yeni == drBesleSu);
                 b = yeni;
             }
@@ -252,7 +266,7 @@ namespace BirdieSmash.Core
         // yana açılır (yay) ve smaç sertleşir. Sayılar görev beslemesinden; kademe 0 görevle aynı.
         void SonsuzBesle(string b, float hx, float hy)
         {
-            int k = Sonsuz.Kademe(ogr.isabet); float yay = 1 + .12f * k, vx, vy, vz;
+            int k = SonsuzK; float yay = 1 + .12f * k, vx, vy, vz;
             switch (b)
             {
                 case "drive":
@@ -293,12 +307,18 @@ namespace BirdieSmash.Core
         // antrenörün karşıladığı her topu bir isabet sayılır (SonsuzKarsilandi); antrenör yetişemezse sayı oyuncunun, antrenör
         // yerinden kalkıp yeni topu olduğu yerden besler (SetupServe konumları korur). Oyuncu kaçırınca oyun biter (eski kural).
         bool SonsuzKarsi { get { var d = Dril; return d != null && d.olcu == Sonsuz.ID; } }
+        // Serbest antrenman (2026-11-29, Sonsuz.SerbestTanim): Sonsuz rallinin karşılıklı akışı, bitişsiz ve sayısız.
+        bool Serbest { get { var d = Dril; return d != null && d.id == Sonsuz.SERBEST_ID; } }
+        public bool SerbestAntrenman { get { return Serbest; } }
+        // Beslemenin kademesi: Sonsuz'da isabetle artar, Serbest'te seçili zorlukta sabit (isabet sayılmaz, Sonsuz notu).
+        int SonsuzK { get { return Sonsuz.Kademe(Serbest ? 0 : ogr.isabet); } }
         bool yarimAcik;   // bu maç yarım saha mı (maç başında Sonsuz.yarim'den; menüde değişse de maç ortasında kural değişmez)
         bool SonsuzYarim { get { return SonsuzKarsi && yarimAcik; } }
         public bool YarimSaha { get { return SonsuzYarim; } }
         static float YarimX(float x) { return Math.Max(Court.SL + .3f, Math.Min(Court.MID - .3f, Court.SL + (x - Court.SL) * .5f)); }
         void SonsuzKarsilandi()
         {
+            if (Serbest) { drVurdu = false; return; }   // serbest: sayı yok, hızlanma yazısı yok
             ogr.isabet++; drVurdu = false;
             if (ogr.isabet % Sonsuz.ADIM == 0 && ogr.isabet <= Sonsuz.ADIM * Sonsuz.TAVAN) { string yeni = Sonsuz.YeniTurYazi(Sonsuz.Kademe(ogr.isabet)); Say(null, null, Court.MID, Court.NET - 2f, 0, "Hızlanıyor" + (yeni != null ? " · " + yeni : ""), 1); }
         }
@@ -396,6 +416,9 @@ namespace BirdieSmash.Core
             {   // ilk kaçan top biter; kademe atlayınca söylenir (oyuncu hızlanmayı hissetmeden önce bilsin)
                 // 2026-11-28 karşılıklı ralli: antrenörün kendi hatası (dışarı, file) oyunu bitirmez, sayılmaz; yeni top gelir.
                 if (winner == "me" && s != null && s.from == "op") return "Antrenör kaçırdı";
+                // 2026-11-29 Serbest antrenman: kaçan top bitirmez (bitisT yok), isabet sayılmaz; yazı yalnız topun ne olduğu:
+                // kaçtıysa nedeni (Dışarı, Fileye takıldı, Top kaçtı), antrenör yetişemediyse vuruşun adı (Dik smaç, File dibi…).
+                if (Serbest) return drBasari ? (drOlcum != null ? drOlcum.ad : "Rakip yetişemedi") : DrilNeden(why);
                 if (!drBasari) { if (ogr.bitisT <= 0 && !ogr.bitti) ogr.bitisT = 1.4f; return L_Bitti(why); }
                 ogr.isabet++;
                 if (!(ogr.isabet % Sonsuz.ADIM == 0 && ogr.isabet <= Sonsuz.ADIM * Sonsuz.TAVAN)) return ogr.isabet.ToString();

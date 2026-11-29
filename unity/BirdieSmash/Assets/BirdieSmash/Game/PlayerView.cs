@@ -1022,7 +1022,7 @@ namespace BirdieSmash.Game
         float KayK() { float u = 1 - kayT / KAY_SURE; return u * u * u; }   // kalan ofset payı: 1 → 0, kübik ease-out
         public void Show(Athlete o, Match M, float dt)
         {
-            if (!isMe && !hakem && M != null && M.Dril == Sonsuz.Tanim) yiginKare = Time.frameCount;   // antrenör top yığını (TopYigini)
+            if (!isMe && !hakem && M != null && (M.Dril == Sonsuz.Tanim || M.Dril == Sonsuz.SerbestTanim)) yiginKare = Time.frameCount;   // antrenör top yığını (TopYigini); serbest antrenmanda da (2026-11-29)
             KordajGuncelle();   // yalnız maçtaki rakipte dolu (KordajSeyrek); diğer figürlerde hemen döner
             // kendi bacağının adımı ve adım tavanı (Match.Athlete.adimBoy/ayakTurMax notu): tavan chassé adımı 0,99 m'den
             // kısaysa o oranda yükselir (en çok 6 tur/sn); gerçek oranlı modellerde adım ≥ 0,99, tavan aynen 3,6.

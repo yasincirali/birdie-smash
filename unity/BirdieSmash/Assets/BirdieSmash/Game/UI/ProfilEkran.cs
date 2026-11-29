@@ -220,7 +220,7 @@ namespace BirdieSmash.Game
 
             // unvanlar
             c.Add(Grup(L.T("Unvan")));
-            var kz = Karakter.Kazanilan(p, L_, p.AntrenmanYildiz); var us = Satir("cip-sarar"); c.Add(us);   // 2026-10-31 (yasin IMG_1517): 5 unvan eşit dar çipe sıkışıp harf harf bölünüyordu; çip yazısı kadar geniş, sığmayan alt satıra
+            var kz = Karakter.Kazanilan(p, L_, p.AntrenmanYildiz); var us = Satir("cip-sarar"); us.AddToClassList("cip-iki"); c.Add(us);   // 2026-11-30 (yasin görseli: unvan çipleri 2-3-2-2 dağınık diziliyordu): iki eşit sütun, tek kalan ortada   // 2026-10-31 (yasin IMG_1517): 5 unvan eşit dar çipe sıkışıp harf harf bölünüyordu; çip yazısı kadar geniş, sığmayan alt satıra
             // 2026-11-20 inceleme (fikir 02:06 #4): çipe dokunmak bütün Profil'i (portre, kupa rafı, son maçlar, listeler) silip
             // kuruyor, kaydırma 33 ms sonra yerine oturuyordu. Değişen yalnız kartın unvan yazısı, çiplerin seçili hâli ve kademe
             // satırı: bunlar yerinde güncellenir (Atölye TarzYerinde kalıbı), sayfa kurulmaz. Unvan yazısı .15 sn opaklıkla gelir.
