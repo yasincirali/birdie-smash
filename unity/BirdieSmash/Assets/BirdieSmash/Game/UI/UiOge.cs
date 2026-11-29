@@ -115,6 +115,10 @@ namespace BirdieSmash.Game
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); if (cls != null) d.AddToClassList(cls);
             if (cls == "dugme--birincil") Doku(d, Ikonlar.JoleSari);   // 2026-11-29 konsept birebir: parlak sarı yüzey (UiOge Jole)
+            // 2026-11-29 (yasin: "seçtiğimiz buton tipleri tüm uygulamada aynı olmamalı mı, ana sayfada cam diğer yerlerde farklı"):
+            // ikincil düğmeler (sınıfsız, ikincil kart, küçük düğme) ana sayfa kutucuklarıyla aynı camsı parlak yüzeyi alır. Sarı =
+            // birincil, cam = ikincil; hayalet, pasif ve seçim çipleri kendi görünüşünde kalır (anlamları farklı).
+            else if (cls == null || cls == "ikincil-kart" || cls == "kucuk-dugme") { Doku(d, Ikonlar.JoleCam); d.AddToClassList("dugme--cam"); }
             // 2026-11-22 inceleme (fikir 17:06 #2): sondaki "  ›" / "  ↗" yazının parçasıydı, VoiceOver her satırda oku da okuyordu
             // ve iki ok kalıbı vardı (Nasıl oynanır satırları oku ayrı öğe çiziyor). Ok burada ayrılır: sağda dokunulmaz ayrı öğe,
             // erişim adı oksuz; "↗" dış bağlantı demek, etikete "Tarayıcıda açılır" kendiliğinden eklenir. Çağrı yerleri aynı.
@@ -358,7 +362,7 @@ namespace BirdieSmash.Game
         // 2026-11-23 alt bant (yasin: "ikonlar daha minimalist olabilir"): sekme simgeleri tek kalınlıkta çizgi (iOS SF Symbols
         // kalıbı); dolu simgeler menünün içinde (Oyna düğmesi, karolar) kalır. Önizleme menu-ux-ui-2026-11-23/sekme_ikon.png.
         public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket;
-        public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
+        public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
@@ -518,7 +522,9 @@ namespace BirdieSmash.Game
             JoleSariBuyuk = Jole(64, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f);   // Oyna (80 pt; kısa ekranda 68)
             JoleSari = Jole(44, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f);        // birincil 56 pt, dişli, sekme hapı
             JoleCam = Jole(32, new Color(.27f, .50f, .90f, .96f), new Color(.11f, .31f, .72f, .96f), Kit.Hex("#14306F"), .32f);   // ikincil kutucuk
-            JoleAcik = Jole(44, Kit.Hex("#F6F8FF"), Kit.Hex("#D8E2FA"), Kit.Hex("#9FB4E6"), .7f);        // Tüy/profil hapı, sekme çubuğu
+            JoleAcik = Jole(44, Kit.Hex("#F6F8FF"), Kit.Hex("#D8E2FA"), Kit.Hex("#9FB4E6"), .7f);        // Tüy/profil hapı
+            JoleSariDuz = Jole(44, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f, true);   // seçili sekme hapı (tabansız)
+            JoleAcikDuz = Jole(44, Kit.Hex("#F6F8FF"), Kit.Hex("#D8E2FA"), Kit.Hex("#9FB4E6"), .7f, true);   // sekme çubuğu (tabansız)
             // Etiket şeridi (a-kick "SIRADAKİ MAÇ"): düz limon, küçük eğim (−12°), 22 pt.
             // 2026-10-27 yön C: dolgusuz altın çerçeve + altın yazı (C taslağı .etk span); ekranda tek doygun dolgu OYNA kalsın.
             // 2026-10-29 Tüycükler: eğik şerit yerine hap (yarıçap 20 doku pikseli; USS .serit yan dilimi 22). Dolgusuz altın çerçeve aynı.
@@ -592,9 +598,12 @@ namespace BirdieSmash.Game
         }
         // Parlak düğme yüzeyi (2026-11-29 konsept birebir). Kare doku, 9 dilim (dilim = r): köşeler sabit, orta satır/sütun gerilir.
         // Parlama ve yansıma çizgisi üst dilimde ve sol üst köşede durur ki gerilince bozulmasın; taban (r/4) alt dilimde.
-        static Texture2D Jole(int r, Color ust, Color alt, Color taban, float parlak)
+        // tabansiz (2026-11-29, yasin alt bant görseli: "altlarındaki gölgeyi kaldırsak, beğenmedim; ikonlar ortalı olmalı"): alt
+        // sekme çubuğu ve seçili sekme hapı koyu taban bandı olmadan; bant hapın görsel ortasını yukarı kaydırıyor, simge aşağıda
+        // duruyormuş gibi görünüyordu. Diğer düğmeler basılabilir yüzey olarak tabanını korur.
+        static Texture2D Jole(int r, Color ust, Color alt, Color taban, float parlak, bool tabansiz = false)
         {
-            int n = 2 * r + 8, tb = Mathf.Max(6, r / 4);
+            int n = 2 * r + 8, tb = tabansiz ? 0 : Mathf.Max(6, r / 4);
             return Sekil(n, n, (x, y, ic) => YuvarlakIc(x, y, n, n, r, ic), (x, y) =>
             {
                 if (y < tb) return taban;

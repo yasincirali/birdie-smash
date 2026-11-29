@@ -1392,6 +1392,14 @@
 .karo, .karo--altin, .cip-modu .karo { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
        -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5px; -unity-background-scale-mode: stretch-to-fill; }
 .karo:active { background-color: rgba(0, 0, 0, 0); }
+/* 2026-11-29 (yasin: "buton tipleri tüm uygulamada aynı ... font tipi falan da"): ikincil düğmeler kutucukla aynı cam yüzey
+   (UiOge.Dugme .dugme--cam); bütün düğme yazıları birincilin yazı tipiyle (Baloo 2 ExtraBold). Seçim çipi gövde yazısında kalır. */
+.dugme--cam, .dugme--cam:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5px; padding-bottom: 14px; }   /* alt pay +4: koyu taban bandı (4 pt) yüzeyden sayılmaz, yazı açık yüzeyin ortasında */
+.kucuk-dugme.dugme--cam { padding-bottom: 10px; }
+.dugme-yazi, .karo-etiket { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); }
+.cip .dugme-yazi { -unity-font-definition: resource("fonts/Nunito-SemiBold"); }
+.cip--secili .dugme-yazi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
 /* Üst çubuk: açık hap (Tüy, profil) mürekkep yazıyla; artı sarı daire; Ayarlar sarı yuvarlak. */
 .ust-hap, .ust-hap:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
        -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; padding-bottom: 3px; }
@@ -1400,10 +1408,11 @@
 .ust-disli, .ust-disli:active { width: 46px; height: 46px; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
        -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; padding-bottom: 3px; }
 /* Alt sekme çubuğu: açık parlak hap, etiketsiz; seçili sekmenin tamamını kaplayan büyük parlak sarı hap (UiKok.GostergeYerlestir). */
-.sekme-cubugu { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-bottom-width: 0; border-radius: 0; padding: 5px 6px 8px 6px;
+.sekme-cubugu { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-bottom-width: 0; border-radius: 0; padding: 6px 6px 6px 6px;
        -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; }
 .sekme, .kisa .sekme { min-height: 48px; }
-.sekme-cubugu .sekme-gosterge, .kisa .sekme-cubugu .sekme-gosterge { top: 5px; bottom: 8px; height: auto; }
+/* 2026-11-29 (yasin: "ikonlar ortalı, alttaki gölge kalksın"): çubuk ve hap tabansız (Ikonlar.*Duz); iç pay üstte ve altta eşit 6. */
+.sekme-cubugu .sekme-gosterge, .kisa .sekme-cubugu .sekme-gosterge { top: 6px; bottom: 6px; height: auto; }
 .sekme-cubugu .sekme-gosterge-ic { background-color: rgba(0, 0, 0, 0); border-radius: 0;
        -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; }
 .sekme-ikon-kap { width: 48px; height: 34px; border-radius: 17px; }
@@ -1411,10 +1420,10 @@
 
 /* 5 · Zıplayan basış: basınca 60 ms'de 4 pt gömülür ve hafif ezilir, bırakınca ease-out-back ile biraz taşıp yerine oturur.
    Ses ve titreşim basışta (UiKok.BasisSesiKur: pop + tick, birincil bas + hit). Hareketi azaltta gömülme ve yay yok. */
-.cta, .dugme--birincil, .karo, .ust-hap, .ust-disli { transition-property: scale, translate; transition-duration: 0.38s, 0.38s; transition-timing-function: ease-out-back, ease-out-back; }
-.cta:active, .dugme--birincil:active, .karo:active, .ust-hap:active, .ust-disli:active { translate: 0 4px; scale: 0.97 0.95; transition-duration: 0.06s, 0.06s; transition-timing-function: ease-out, ease-out; }
-.az-hareket .cta, .az-hareket .dugme--birincil, .az-hareket .karo, .az-hareket .ust-hap, .az-hareket .ust-disli { transition-duration: 0s, 0s; }
-.az-hareket .cta:active, .az-hareket .dugme--birincil:active, .az-hareket .karo:active, .az-hareket .ust-hap:active, .az-hareket .ust-disli:active { translate: 0 0; scale: 1 1; }
+.cta, .dugme--birincil, .dugme--cam, .karo, .ust-hap, .ust-disli { transition-property: scale, translate; transition-duration: 0.38s, 0.38s; transition-timing-function: ease-out-back, ease-out-back; }
+.cta:active, .dugme--birincil:active, .dugme--cam:active, .karo:active, .ust-hap:active, .ust-disli:active { translate: 0 4px; scale: 0.97 0.95; transition-duration: 0.06s, 0.06s; transition-timing-function: ease-out, ease-out; }
+.az-hareket .cta, .az-hareket .dugme--birincil, .az-hareket .dugme--cam, .az-hareket .karo, .az-hareket .ust-hap, .az-hareket .ust-disli { transition-duration: 0s, 0s; }
+.az-hareket .cta:active, .az-hareket .dugme--birincil:active, .az-hareket .dugme--cam:active, .az-hareket .karo:active, .az-hareket .ust-hap:active, .az-hareket .ust-disli:active { translate: 0 0; scale: 1 1; }
 
 /* 6 · Kayıp zıplayarak sekme geçişi: yeni sekme yönünden kısa kayar, biraz küçük başlar, hafif taşıp yerine oturur (0,3 sn).
    UiKok.Giris .giris sınıfını 33 ms sonra kaldırır; taban kuralın ease-out-back'i taşmayı verir. Hareketi azaltta Giris hiç çalışmaz. */
