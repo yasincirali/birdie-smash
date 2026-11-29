@@ -244,7 +244,7 @@ namespace BirdieSmash.Game
             string altY = alindi ? L.T("Yarın: {0}", L.T(Gunluk.Bugun(System.DateTime.Now.AddDays(1)).deg.ad)) : L.T("+{0} Tüy", Gunluk.OdulTuy);
             var d = Karo(Ikonlar.Gunes, L.T("Günün maçı"), L.T(g.deg.ad), altY, alindi ? Ikonlar.Tik : Ikonlar.Tuy, GunlukAc,
                 L.T("Günün maçı") + ", " + L.T(g.deg.ad) + ", " + L.T("Rakip") + " " + st.isim + ", " + (alindi ? L.T("Bugün kazandın") + ", " + altY : altY), "karo--altin");
-            d.AddToClassList("karo--genis");   // 2026-11-29 seçim 2B: altın degrade yerine diğer kutucuklarla aynı parlak cam (Karo); altın yazı kalır CipAlt(d, altY);
+            d.AddToClassList("karo--genis"); CipAlt(d, altY);   // 2026-11-29 seçim 2B: altın degrade yerine diğer kutucuklarla aynı parlak cam (Karo); altın yazı kalır
             // 2026-11-22 inceleme (fikir 07:06 #3): günün rakibinin portresi Oyna durgunken bir kez ısıtılır; Günün maçı sayfası
             // açıldığı karede FBX çizmez (Kariyer şeridi kalıbı, kare başına en çok bir ısıtma).
             if (Portre.RakipHazir(st) == null)
