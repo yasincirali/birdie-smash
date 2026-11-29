@@ -22,9 +22,14 @@ namespace BirdieSmash.Game
         public static async void Gonder(int kupa)
         {
             if (kupa < 0 || !Ugs.Bayrak) return;
-            try { if (!await Ugs.Baslat()) return; await AdGuncelle(); await LeaderboardsService.Instance.AddPlayerScoreAsync(LISTE, kupa); }
+            try { if (!await Ugs.Baslat()) return; if (AD_ACIK) await AdGuncelle(); await LeaderboardsService.Instance.AddPlayerScoreAsync(LISTE, kupa); }
             catch (Exception e) { Debug.LogWarning("[UgsSira] " + e.GetType().Name + ": " + e.Message); }
         }
+
+        // 2026-11-29 (1.0 mağaza gönderimi): oyuncunun yazdığı ad herkese açık listeye gitmez. Ad kullanıcı içeriği sayılır;
+        // App Store 1.2 o zaman küfür süzgeci, bildir/engelle ve iletişim yolu ister. Bunlar gelene kadar listede herkes UGS'nin
+        // rastgele adıyla görünür; adı açmak için süzgeç + bildir/engelle ile birlikte AD_ACIK = true.
+        const bool AD_ACIK = false;
 
         // Listede oyuncunun Profil'deki adı görünsün (UGS varsayılanı rastgele "Ad#1234"). UGS adı boşluk almaz: boşluk '_' olur,
         // gösterirken geri çevrilir (Temiz). Ad yoksa ya da değişmediyse ağa çıkılmaz; hata adı eski bırakır, skoru engellemez.

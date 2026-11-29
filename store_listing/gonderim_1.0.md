@@ -8,6 +8,33 @@ Repo tarafı bu PR'la hazır: sürüm adı 1.0.0 (ASC sürüm kaydıyla aynı ol
 "force" girdisi (profil yenileme). Mağaza metinleri, App Privacy cevapları, yaş anketi, 23 başarım görseli,
 ekran görüntüleri (6.9" ve 6.5", EN/TR) repoda.
 
+## Durum 2026-11-29: kalan adımlar (yeni oturum buradan başlar)
+
+Bitti (11-21 Kas): 1 yetenek, 2 AdMob (kimlikler, GDPR, IDFA mesajı, ödeme profili), 3 bilgi, 5 fiyat, 6 IAP (5 ürün;
+Reklamsız 149,99 ₺ kalır, karar 27 Kas), 7 Game Center (23 başarım). DSA atlandı (hesap tacir değil: AB mağazalarında
+görünmez, gönderimi engellemez). Kalan, sırayla:
+
+1. **Aday build.** 1.0.0, boyut küçültme build'i (29 Kas akşam; kod budama Low + link.xml) ve sıralama adı kapatma birlikte.
+   TestFlight'ta: bir Tüy paketi al (sandbox), maç sonu "Ödüle +%50" reklamı izle, bir final ya da çevrim içi maç sonunda otomatik
+   ödüllü videonun giriş ekranında Atla'yı dene, iki telefonla oda koduyla bir maç oyna, 3-4 maçta kasma yok. Sorun yoksa **aday tamam**.
+2. **App Privacy'ye iki satır ekle** (4. adımın üstüne): Identifiers › User ID ve User Content › Gameplay Content, ikisi de
+   App Functionality, Linked Yes, Tracking No (`app_privacy.md` 29 Kas bloğu). Privacy Policy URL aynı; metin sürüm 3.
+3. **Yaş derecesi anketi** (`yas_derecesi.md`): reklam Yes; kullanıcı içeriği / sohbet / mesajlaşma **No** (çevrim içi maçta
+   sohbet yok, sıralama yalnız rastgele ad gösterir).
+4. **8. adım sürüm sayfası**, şu farklarla: Build = 1. maddedeki build; **Game Center** kutusu işaretli; Copyright `2026 <Apple
+   hesabındaki adın>`; Keywords `store_listing/<dil>/keywords.txt`; App Review Notes aşağıdaki metin.
+5. **9. adım gönderim**: sürüm + 5 IAP aynı gönderimde, Submit for Review (senin elinden).
+
+App Review Notes (8. adım 6. maddenin yerine):
+"Single-player badminton game, no account or sign-in. Optional online play: match a Game Center friend, play with a 6-digit room
+code (Unity Relay), or find a ranked opponent; testing it needs two devices, the rest of the game works offline. The online ranking
+shows random player names only; there is no chat. Ads: AdMob banner in menus, an optional rewarded ad after a match, and after a
+final or online match a rewarded video with an intro screen that lets the player skip it. Restore Purchases is at the bottom of
+the Feather shop."
+
+Mağaza açıklaması 29 Kas güncellendi (yasin "metni değiştir"): çevrim içi maç ve otomatik ödüllü video eklendi.
+8. adımda Description alanına `store_listing/<dil>/description.txt` yeni hâliyle yapıştırılır (EN 3999 karakter, sınır 4000).
+
 ## 1. Yetenekler (5 dk) → **yetenek**
 
 developer.apple.com › Certificates, IDs & Profiles › Identifiers › `com.birdiesmash.app`:
