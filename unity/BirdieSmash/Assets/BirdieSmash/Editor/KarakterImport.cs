@@ -33,7 +33,8 @@ namespace BirdieSmash.EditorTools
         // önbelleğinde animasyonsuz içe aktarılmış maskot FBX'lerini yeniden içe aktartır.
         // 5: animasyon sıkıştırması KeyframeReduction → Optimal.
         // 6: forma ağına desen UV'si (OnPostprocessModel). 7–8: ön yönü düzeltmesi (8: kemik ölçütü).
-        public override uint GetVersion() { return 8; }
+        // 9 (2026-11-29, yasin: "boyutu küçültebiliyor muyuz"): paylaşım geri açıldı; donmanın nedeni kök nesne adıydı (PlayerView.KlipleriBagla).
+        public override uint GetVersion() { return 9; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 

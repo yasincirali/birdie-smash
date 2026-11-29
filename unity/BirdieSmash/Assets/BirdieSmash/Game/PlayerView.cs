@@ -228,6 +228,11 @@ namespace BirdieSmash.Game
                 if (kl.Length == 0) Debug.LogWarning("Birdie Smash: paylaşılan klip kaynağı boş: karakter/" + kaynak); else Debug.Log("Birdie Smash: paylaşılan klip " + kaynak + " · " + kl.Length + " klip");
             }
             if (kl.Length == 0) return anim;
+            // 2026-11-29: 21 Kas'taki donmanın kök nedeni. FBX'in kök boş nesnesi modelin adını taşır (kedi/oy_isk/root/...); kaynak
+            // kliplerin eğri yolu tuycuk/oy_isk/root/... ile başlıyor, yol tutmayınca klip hiçbir kemiği sürmüyordu (ekran turu r227:
+            // altı karede aynı poz). İskeleti taşıyan kök çocuğu kaynağın adına çevrilir; adla aranan başka nesne yok (kemikler,
+            // __isaret'ler ve parçalar kendi adlarıyla bulunur).
+            for (int i = 0; i < model.childCount; i++) { var c = model.GetChild(i); if (c.Find("oy_isk") != null) { if (c.name != kaynak) c.name = kaynak; break; } }
             if (anim == null) { anim = model.gameObject.AddComponent<Animation>(); anim.playAutomatically = false; }
             foreach (var c in kl) if (anim[c.name] == null) anim.AddClip(c, c.name);
             return anim;
