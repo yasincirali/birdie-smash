@@ -159,7 +159,7 @@ namespace BirdieSmash.Game
             if (me == null || modelId != Ayar.model || gorunumId != PlayerView.Benim().Anahtar()) Kur(match);
             vitrin.Yenile();
         }
-        public void SahaDegisti() { if (ekran != Ekran.Oyun) { match.saha = Ayar.saha; CourtView.Cevre = null; CourtView.CevreFinal = false; Kur(match); } }
+        public void SahaDegisti() { if (ekran != Ekran.Oyun) { match.saha = Ayar.saha; CourtView.Cevre = null; CourtView.CevreTur = -1; CourtView.CevreFinal = false; Kur(match); } }
         // 2026-11-13 inceleme #4: Hızlı maç saha çipi her dokunuşta bütün kortu (tribün, ışık, LED) dokunuşla aynı karede yıkıp
         // kuruyordu; menü açıkken ana kamera sahneyi çizmiyor (UiKok cullingMask 0), kurulan kort görünmüyordu. Çip artık yalnız
         // seçimi yazar; kort Oyna → StartMatch → MacKur → Kur(match) içinde, maç perdesinin arkasında kurulur. Ekran/mağaza
@@ -182,7 +182,7 @@ namespace BirdieSmash.Game
                 int g = Ayar.kariyerSecim >= 0 && Ayar.ilerleme.Acik(Ayar.kariyerSecim) ? Ayar.kariyerSecim : Ayar.ilerleme.Siradaki(); var kb = KariyerVeri.Al(g);
                 o.stil = Match.KariyerRakip(g); o.saha = kb.saha; if (kb.uzunluk > 0) o.target = kb.uzunluk; o.degistirici = kb.degistirici;   // kural maçı (veri; çoğu basamakta null)
                 // Tur çevresi (2026-11-16 inceleme, fikir 17:05 #1): turnuva sahasının duvarı/LED/flamaları tura göre; final basamağı kısık ışık.
-                var kt = KariyerVeri.Turlar; int ti = KariyerVeri.TurOf(g); CourtView.Cevre = kt != null && ti < kt.Length ? kt[ti].id : null; CourtView.CevreFinal = KariyerVeri.BasOf(g) == KariyerVeri.BASAMAK - 1;
+                var kt = KariyerVeri.Turlar; int ti = KariyerVeri.TurOf(g); CourtView.Cevre = kt != null && ti < kt.Length ? kt[ti].id : null; CourtView.CevreTur = CourtView.Cevre != null ? ti : -1; CourtView.CevreFinal = KariyerVeri.BasOf(g) == KariyerVeri.BASAMAK - 1;
             }
             else if (rovansSiradaki != null) o.stil = rovansSiradaki;   // Rövanş: az önce yenen rakip (saha Ayar.saha, zaten aynı)
             // 2026-11-26 (yasin: "Rakiplerin tipleri tekrar oyna deyince değişmemeli"): kazandıktan sonra ana düğme ("Bir maç daha")
@@ -204,7 +204,7 @@ namespace BirdieSmash.Game
         }
         MatchOptions Secenek(bool ogr)
         {
-            Ayar.GearHesap(); CourtView.Cevre = null; CourtView.CevreFinal = false;   // tur çevresi yalnız kariyer maçında (StartMatch Secenek'ten sonra yazar)
+            Ayar.GearHesap(); CourtView.Cevre = null; CourtView.CevreTur = -1; CourtView.CevreFinal = false;   // tur çevresi yalnız kariyer maçında (StartMatch Secenek'ten sonra yazar)
             // Usta daveti bayrağı burada TÜKETİLİR: Günün maçı/Usta yolu/görev StartMatch'e uğramadan Secenek çağırır, bayrak sızmasın.
             bool ud = ustaDeneBu && !ogr; ustaDeneBu = false; ustaDeneMac = ud;
             // 2026-11-14: Zor daveti de yalnız rakibi Zor'a alır; oyuncunun hareket ayarı (Ayar.hareket) olduğu gibi kalır.

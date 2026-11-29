@@ -30,7 +30,17 @@ namespace BirdieSmash.Game
             T("#1E1633", "#4A3566", "#2A1F44", "#F9D272", "#2E2850", "#2F8A57", false, false, 13), // Büyük Kupa: gece, altın pencereler
             T("#2BB3A3", "#BFF0E4", "#1C5E57", "#FFFFFF", "#3E9A6C", "#2F8A67", false, true, 7) }; // Efsaneler: Bali
         readonly int tur;
-        public MekanSahne(int tur) { this.tur = Mathf.Clamp(tur, 0, TEMA.Length - 1); pickingMode = PickingMode.Ignore; generateVisualContent += Ciz; }
+        // Mekân illüstrasyonu (yasin 2026-11-29: "sıra sıra üretilecek görselleri çizdirt"): Oyna'nın arena görseliyle aynı stilde,
+        // tur başına bir arka plan (Resources/ui/mekan_<tur+1>.jpg, ChatGPT'de üretildi). Görsel gelen tur onu gösterir, gelmeyen
+        // tur Painter2D sahnesini aynen çizer; sekiz görsel sırayla eklendiği için ikisi bir süre yan yana yaşar.
+        public MekanSahne(int tur)
+        {
+            this.tur = Mathf.Clamp(tur, 0, TEMA.Length - 1); pickingMode = PickingMode.Ignore;
+            var g = Resources.Load<Texture2D>("ui/mekan_" + (this.tur + 1));
+            if (g == null) { generateVisualContent += Ciz; return; }
+            var im = new Image { image = g, scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
+            im.style.position = Position.Absolute; im.style.left = 0; im.style.right = 0; im.style.top = 0; im.style.bottom = 0; Add(im);
+        }
 
         void Ciz(MeshGenerationContext mgc)
         {

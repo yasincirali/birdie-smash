@@ -868,7 +868,14 @@ namespace BirdieSmash.Game
             // 2026-11-26 inceleme (fikir 17:06 #3): Stadyum Pop kesinleşti (23 Kas secim.md); gizli disk yine 20 Hz döndürülüyor,
             // koyu sekme kesiti gizliyken yerleştiriliyordu. Disk, kesit, bant, iz ve döndürme kalktı; GunesDisk dokusu Kariyer'de kalır.
             salonIsik = new Image { image = Ikonlar.Isik, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(1, 1, 1, .22f) }; salonIsik.AddToClassList("salon-isik"); salonIsik.pickingMode = PickingMode.Ignore; zemin.Add(salonIsik);
+            // Salon görseli (yasin 2026-11-29, görsel seçimi 3B "Gündüz salonu"; aynı gece pencereli taslak yerine ışıklı arena
+            // taslağını seçti: "bu olsun"): tribünlü painter2D sahnenin yerine illüstrasyon. Dosya adı ilk seçimden kaldı. Yalnız arka katman: yazı, karakter, kart ve düğme kodda kalır (görsel üretim kuralı, 2026-11-29). Görsel
+            // ChatGPT'de üretildi (API kredisi yoktu), Resources/ui/oyna_gunduz_salon.jpg; yoksa eski çizim aynen çalışır.
+            // Aynı dikdörtgeni paylaşır (ZeminYerlestir) ve "kort-zemin" sınıfını taşır ki büyük yazıda aynı soluklaşma uygulansın.
+            var gs = Resources.Load<Texture2D>("ui/oyna_gunduz_salon");
+            if (gs != null) { salonGorsel = new Image { image = gs, scaleMode = ScaleMode.ScaleAndCrop }; salonGorsel.AddToClassList("kort-zemin"); salonGorsel.pickingMode = PickingMode.Ignore; zemin.Add(salonGorsel); }
             kortZemin = new VisualElement(); kortZemin.AddToClassList("kort-zemin"); kortZemin.pickingMode = PickingMode.Ignore; kortZemin.generateVisualContent += KortCiz; zemin.Add(kortZemin);
+            if (salonGorsel != null) kortZemin.style.display = DisplayStyle.None;
             zemin.RegisterCallback<GeometryChangedEvent>(e => ZeminYerlestir());
             var zi = new Image { image = Ikonlar.Gradyan, scaleMode = ScaleMode.StretchToFill }; zi.pickingMode = PickingMode.Ignore; zi.AddToClassList("tam"); zemin.Add(zi);
             afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.ScaleAndCrop }; afisImg.AddToClassList("afis"); afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
@@ -878,7 +885,7 @@ namespace BirdieSmash.Game
             // (dönmez, hareket yok), %20 opak; yazılar sekme başlığından sonra başladığı için kontrast değişmez. Yeni asset yok.
             // Stadyum Pop'ta (22 Kas) bu kesit USS'te gizlendi, 26 Kas'ta kodu da kalktı (yukarıdaki not).
         }
-        Image salonIsik; VisualElement kortZemin;
+        Image salonIsik, salonGorsel; VisualElement kortZemin;
         // Oyna sahnesi (2026-11-27, yasin: "oyna ekranının arkası cool bir sahne olsun, saha çizimi gerçek saha olsun, daha kort hissi,
         // biraz sonra maça girme hissi; tribün ve file de çizili"). Eski kort düz yeşil bir yamuktu (yalnız beş çizgi, file yok, tribün
         // yok). Şimdi tek painter2D çizimi: tribün (5 sıra seyirci, koltuk bandı), reklam şeridi, gerçek oranlı kort (çift/tek yan
@@ -1014,6 +1021,7 @@ namespace BirdieSmash.Game
             var r = zemin.contentRect; if (r.width <= 0 || r.height <= 0) return;
             // kort: afişteki ayakların hizasından (üst %19) plakanın arkasına (%36); salon ışığı üstte, genişliğin 1,4 katı
             if (kortZemin != null) { kortZemin.style.left = 0; kortZemin.style.width = r.width; kortZemin.style.top = 0; kortZemin.style.height = r.height * .4655f; }   // 2026-11-27: sahne tribünle birlikte tepeden başlar; ayaklar %36'da (KortCiz)
+            if (salonGorsel != null) { salonGorsel.style.left = 0; salonGorsel.style.width = r.width; salonGorsel.style.top = 0; salonGorsel.style.height = r.height * .4655f; }
             if (salonIsik != null) { float s = r.width * 1.4f; salonIsik.style.width = s; salonIsik.style.height = s * .7f; salonIsik.style.left = (r.width - s) / 2; salonIsik.style.top = -s * .3f; }
         }
         // Afiş: Oyna görünürken açık. Rakip = Oyna'daki büyük düğmenin oynatacağı maçın rakibi (bekleyen maç, Usta yolu ya da
