@@ -139,7 +139,20 @@ namespace BirdieSmash.Game
             // Oyna girişe katılmaz (inline geçiş .dugme basılma geçişini ezer, görünmez düğme de dokunuş alırdı). Yalnız transform/opacity (yeniden yerleşim yok); hareketi azaltta yok, ses/titreşim basamaktan kalır.
             if (basAniA == sira && basAniDen >= 0 && !Ayar.reduce)
             { KayarakGir(rav, 24f, 380); KayarakGir(ra, 24f, 380); BasamakBuyut(v, .9f, 480); }
+            // 2026-11-29 inceleme (fikir 12:06 #4): yeni tura geçişte salon resmi bir karede değişiyordu; tur bitirmenin ödülü olan
+            // "yeni yer" an olmuyordu. Basamak ✓'inden sonra sahne bir kez yerleşir (1,06→1 + belirme, .45 sn ease-out, yavaş).
+            // Yalnız transform/opacity, doku kurulumda yüklü. Hareketi azaltta yok; ses/titreşim basamaktan kalır.
+            if (basAniA == sira && basAniDen >= 0 && KariyerVeri.TurOf(basAniDen) != tr && !Ayar.reduce) MekanAcil(sh, 300);
             return k;
+        }
+
+        static void MekanAcil(VisualElement v, int gecikmeMs)
+        {
+            v.style.opacity = 0f; v.style.scale = new Scale(new Vector2(1.06f, 1.06f));
+            v.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("scale") };
+            v.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(.45f, TimeUnit.Second) };
+            v.style.transitionTimingFunction = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) };
+            v.schedule.Execute(() => { v.style.opacity = 1f; v.style.scale = new Scale(Vector2.one); Kalite.Hareket(); }).StartingIn(gecikmeMs);
         }
 
         static void KayarakGir(VisualElement v, float dx, int gecikmeMs)
