@@ -310,9 +310,9 @@ namespace BirdieSmash.Game
             if (kilitliN > 0)
             {
                 var kr = Satir("arali"); kr.AddToClassList("muhur-satir"); kr.pickingMode = PickingMode.Ignore; mk.Add(kr);
-                var ks = Satir("rakip-satir"); ks.pickingMode = PickingMode.Ignore; kr.Add(ks);
-                ks.Add(Ikon(Ikonlar.Kilit, 18, SOLUK));
-                var ky = Yazi(L.T("{0} tur kilitli", kilitliN), 16, "soluk"); ky.style.marginLeft = 8; ks.Add(ky);
+                var kls = Satir("rakip-satir"); kls.pickingMode = PickingMode.Ignore; kr.Add(kls);   // 2026-11-29: "ks" üstteki unvan sayacıyla çakışıyordu (CS0136, TestFlight derlemesi kırıldı)
+                kls.Add(Ikon(Ikonlar.Kilit, 18, SOLUK));
+                var ky = Yazi(L.T("{0} tur kilitli", kilitliN), 16, "soluk"); ky.style.marginLeft = 8; kls.Add(ky);
                 Erisim.Etiket(kr, L.T("{0} tur kilitli", kilitliN) + ": " + kilitliAd, "metin");
             }
             // 2026-11-21 inceleme (fikir 02:06 #5): dipnot tek satır eşik; "Satılmaz…" cümlesi her açılışta tekrardı (mühür dükkânda yok).
