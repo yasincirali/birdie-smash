@@ -93,13 +93,17 @@ namespace BirdieSmash.Game
             }
             else {
             var uc = Satir("uc-sayi"); uc.AddToClassList("profil-uc"); if (K >= 1.35f) uc.AddToClassList("uc-sayi--dikey"); c.Add(uc);
-            System.Action<string, string> Buyuk_ = (deger, et) => { var b = new VisualElement(); b.AddToClassList("uc-sayi-oge"); b.Add(Yazi(deger, 24, "rakam")); b.Add(Yazi(et, 12, "soluk")); Erisim.Etiket(b, et + " " + deger, "metin"); uc.Add(b); };
+            System.Action<string, string, bool> Buyuk_ = (deger, et, yeni) => { var b = new VisualElement(); b.AddToClassList("uc-sayi-oge"); b.Add(Yazi(deger, 24, "rakam")); b.Add(Yazi(et, 12, "soluk")); Erisim.Etiket(b, et + " " + deger, "metin"); uc.Add(b); if (yeni) ProfilYeniCizgi(b); };
+            // 2026-11-29 inceleme (fikir 17:06 #2): maçtan dönen oyuncu farkı aramasın; oturumda son görülen değerden artan sayının altında
+            // bir kez limon çizgi dolar ve söner. İlk açılışta (değer yokken) ve hareketi azaltta yok; ses/titreşim yok (an maç sonunda kutlandı).
+            bool ilkBakis = pGorRalli < 0, yR = !ilkBakis && Ayar.bestRally > pGorRalli, yS = !ilkBakis && smacRekor > pGorSmac, yW = !ilkBakis && Ayar.wins > pGorWins;
+            pGorRalli = Ayar.bestRally; pGorSmac = smacRekor; pGorWins = Ayar.wins;
             // 2026-11-13 inceleme #5: ortadaki sayı en hızlı smaç rekoru (tuytop_smac_rekor; maç sonunda yazılıyordu ama yalnız o maçın
             // kartında anılıyordu). Badmintonun herkesin bildiği tek rakamı smaç hızı; raket/gelişim seçiminin somut sonucu burada
             // görünür. Rekor yoksa eski toplam smaç sayısı; toplam ızgaraya iner. Üç sayı kalır.
-            Buyuk_(Ayar.bestRally.ToString(), L.T("Rekor ralli"));
-            if (smacRekor > 0) Buyuk_(L.T("{0} km/s", smacRekor), L.T("En hızlı smaç")); else Buyuk_(p.Smac.ToString(), L.T("Smaç"));
-            Buyuk_(Ayar.wins.ToString(), L.T("Galibiyet"));
+            Buyuk_(Ayar.bestRally.ToString(), L.T("Rekor ralli"), yR);
+            if (smacRekor > 0) Buyuk_(L.T("{0} km/s", smacRekor), L.T("En hızlı smaç"), yS); else Buyuk_(p.Smac.ToString(), L.T("Smaç"), false);
+            Buyuk_(Ayar.wins.ToString(), L.T("Galibiyet"), yW);
             }
             // sıradaki açılış (Sv 30'da yok): tek cümle; 23 Kas'tan beri kartın dışında, üç sayının altında (altın kart üstünde soluk yazı okunmaz)
             for (int s2 = L_ + 1; s2 <= 30; s2++)
@@ -168,6 +172,8 @@ namespace BirdieSmash.Game
             // gidiyorum"u değil on skoru okutuyordu; skor ve zorluk erişim etiketinde kalır. Harf + dolgu birlikte (yalnız renk değil:
             // G limon dolgu, M çerçeve). 19 Kas'tan beri oyuncu kartının hemen altında. Hiç maç yoksa satır yok.
             var sm = Ayar.SonMaclar();
+            // 2026-11-29 (fikir 17:06 #2): liste metni oturumda son görülenden farklıysa en yeni harf .6→1 ölçekle bir kez yerine oturur.
+            string smIz = PlayerPrefs.GetString(Ayar.SON_MACLAR, ""); bool smYeni = pGorSonMac != null && smIz != pGorSonMac; pGorSonMac = smIz;
             if (sm.Count > 0)
             {
                 var sk = Kart("profil-son"); c.Add(sk);
@@ -178,6 +184,7 @@ namespace BirdieSmash.Game
                 {
                     var m = sm[i]; if (m.g) gs++;
                     var h = Yazi(L.T(m.g ? "G" : "M"), 14, "kalin"); h.AddToClassList("profil-gm-harf"); h.AddToClassList(m.g ? "profil-gm-harf--g" : "profil-gm-harf--m"); gm.Add(h);
+                    if (i == 0 && smYeni && !Ayar.reduce) { h.style.scale = new Scale(new Vector2(.6f, .6f)); h.schedule.Execute(() => { ProfilGecis(h, P_SCALE, P_T20); h.style.scale = new Scale(Vector2.one); }).StartingIn(16); }
                     etk.Append(", ").Append(L.T(m.g ? "Kazanılan maç" : "Kaybedilen maç")).Append(" ").Append(m.ben).Append("–").Append(m.rakip).Append(" ").Append(L.T(Ayar.ZORLUK_AD[m.zorluk]));
                 }
                 Erisim.Etiket(sr, L.T("Son {0}: {1} galibiyet", n6, gs) + etk, "metin");
@@ -197,8 +204,7 @@ namespace BirdieSmash.Game
                 p.Ad = e.newValue; Ayar.KaydetSonra(); adY.text = p.Ad ?? L.T("Oyuncu"); kartEtiket(unSec[0]);
                 if (!Ayar.reduce)
                 {
-                    adY.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
-                    adY.style.transitionDuration = new List<TimeValue> { new TimeValue(.15f, TimeUnit.Second) };
+                    ProfilGecis(adY, P_OPAK, P_T15);
                     adY.style.opacity = 0f; adY.schedule.Execute(() => adY.style.opacity = 1f).StartingIn(16);
                 }
             });
@@ -236,8 +242,7 @@ namespace BirdieSmash.Game
                         unY.text = L.T(uu.ad) + Karakter.KademeEki(uu, p); kartEtiket(uu);
                         if (!Ayar.reduce)
                         {
-                            unY.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
-                            unY.style.transitionDuration = new List<TimeValue> { new TimeValue(.15f, TimeUnit.Second) };
+                            ProfilGecis(unY, P_OPAK, P_T15);
                             unY.style.opacity = 0f; unY.schedule.Execute(() => unY.style.opacity = 1f).StartingIn(16);
                         }
                         unvanKur(); Kalite.Hareket();
@@ -376,6 +381,23 @@ namespace BirdieSmash.Game
             c.Add(Bosluk(20));
         }
 
+        // 2026-11-29 (fikir 17:06 #2, #7): Profil geçiş listeleri bir kez kurulur (GelisimEkran G_* kalıbı; dokunuşta liste ayrılmaz).
+        static int pGorRalli = -1, pGorSmac = -1, pGorWins = -1; static string pGorSonMac;
+        static readonly List<StylePropertyName> P_OPAK = new List<StylePropertyName> { new StylePropertyName("opacity") },
+            P_SCALE = new List<StylePropertyName> { new StylePropertyName("scale") },
+            P_CIZGI = new List<StylePropertyName> { new StylePropertyName("width"), new StylePropertyName("opacity") };
+        static readonly List<TimeValue> P_T15 = new List<TimeValue> { new TimeValue(.15f, TimeUnit.Second) },
+            P_T20 = new List<TimeValue> { new TimeValue(.2f, TimeUnit.Second) }, P_T35 = new List<TimeValue> { new TimeValue(.35f, TimeUnit.Second) };
+        static readonly List<EasingFunction> P_CIK = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) };
+        static void ProfilGecis(VisualElement v, List<StylePropertyName> ozellik, List<TimeValue> sure) { v.style.transitionProperty = ozellik; v.style.transitionDuration = sure; v.style.transitionTimingFunction = P_CIK; }
+        static void ProfilYeniCizgi(VisualElement b)
+        {
+            if (Ayar.reduce) return;
+            var c = new VisualElement(); c.AddToClassList("profil-yeni-cizgi"); c.pickingMode = PickingMode.Ignore; c.style.width = Length.Percent(0); b.Add(c);
+            c.schedule.Execute(() => { ProfilGecis(c, P_CIZGI, P_T35); c.style.width = Length.Percent(100); }).StartingIn(16);
+            c.schedule.Execute(() => c.style.opacity = 0f).StartingIn(1100);
+            c.schedule.Execute(() => c.RemoveFromHierarchy()).StartingIn(1600);
+        }
         void Deger(VisualElement iz, string ad, string deger)
         {
             var k = Kart("deger-kart"); k.Add(Yazi(deger, 24, "deger")); k.Add(Yazi(ad, 12, "soluk")); Erisim.Etiket(k, ad + ", " + deger, "metin"); iz.Add(k);

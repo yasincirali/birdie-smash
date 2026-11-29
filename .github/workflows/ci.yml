@@ -25,3 +25,14 @@ jobs:
       # Çeviri sözlüğünde yinelenen anahtar oyunu açılışta düşürür; derleme yakalamaz.
       - name: Çeviri anahtarları tek
         run: node tool/lang_tekrar.js
+
+  # Unity'siz C# derleme kapısı (29 Kas): TestFlight'ı kıran ad çakışması/sözdizimi hatası PR'da kırmızı olsun.
+  # Roslyn + Unity modül başvuru DLL'leri; bilinen paket/API farkları tool/unity_test/derleme/derleme_taban.txt'de.
+  unity_csharp_derleme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: bash tool/unity_test/derleme/derle.sh
