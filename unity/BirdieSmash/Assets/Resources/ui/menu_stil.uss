@@ -777,7 +777,7 @@
    Satın alınan kart 0,6 sn altın çerçeve; hareketi azaltta geçiş yok. Büyük yazıda ızgara tek sütun (iki sütunda taşma adayı). */
 .dukkan-kart-bilgi { flex-grow: 1; }
 .dukkan-demet { margin-right: 6px; flex-shrink: 0; }
-.dukkan-hedef { margin: 6px 0 0 0; align-items: center; }   /* .satir eksi kenarı sıfırlanır, simge metin kolonunda */
+.dukkan-hedef { margin: 6px 0 0 0; align-items: center; min-height: 44px; }   /* 2026-11-29: satır dokunulur (hedefe git), HIG 44 pt */   /* .satir eksi kenarı sıfırlanır, simge metin kolonunda */
 .dukkan-hedef .yazi { color: var(--gold); margin-left: 4px; }   /* 2026-11-26: satır + Tüy simgesi (DukkanEkran) */
 .dukkan-yeter { align-items: center; margin-top: 4px; }
 .dukkan-yeter .kalin { color: var(--gold); margin-left: 4px; }

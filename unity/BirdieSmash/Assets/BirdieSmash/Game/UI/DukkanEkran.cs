@@ -13,6 +13,7 @@ namespace BirdieSmash.Game
 {
     public partial class UiKok
     {
+        const string GERI_YUKLE = "~geri";   // dukkanAlinan: sonuç notunun yeri (paket id, Reklamsız ya da geri yükleme)
         bool dukkanDinliyor, magazaIsitma; string dukkanNot, dukkanAlinan; bool dukkanHedefHazir; int dukkanUcusOnce = -1; float dukkanY; ScrollView dukkanSv;
 
         public void DukkanAc() { var once = gez.sekme; dukkanY = 0; Magaza.O.Baslat(); gez.Ac(Gezinti.DUKKAN); Uygula(once, true); }
@@ -98,16 +99,31 @@ namespace BirdieSmash.Game
                 int mt = Hedef.MacTahmini(eksik, PlayerPrefs.GetString(Hedef.SON_ANAHTAR, ""));
                 // 2026-11-26 inceleme (fikir 17:06 #5, §8.1): altın yalnız Tüy'ü anlatır, hep simgesiyle; satır simgesizdi. Renk aynı,
                 // başına 14 pt Tüy simgesi (Clash Royale'de eksik altın hep simgesiyle). "Hedefine yeter" satırında ✓ simgesi zaten var.
-                var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); hs.pickingMode = PickingMode.Ignore; ust.Add(hs);
+                // 2026-11-29 inceleme (fikir 22:06 #2): satır ölüydü; hedefe dükkândan ancak alım sonrası "Şimdi al" ile dönülüyordu.
+                // Artık 44 pt dokunulur satır, sonda "›": hedefin sayfasını açar (almadan çıkış yolu, baskısız). Dolgu yok, › yeter.
+                var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); ust.Add(hs);
                 hs.Add(Ikon(Ikonlar.Tuy, 14, ALTIN));
-                var hy = Yazi(L.T("Hedef: {0}", L.T(hd.ad)) + " · " + L.T("{0} Tüy eksik", UiKok.Sayi(eksik)) + (mt > 0 ? " · " + L.T("≈ {0} maç", mt) : ""), 12); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hs.Add(hy);
+                string hy0 = L.T("Hedef: {0}", L.T(hd.ad)) + " · " + L.T("{0} Tüy eksik", UiKok.Sayi(eksik)) + (mt > 0 ? " · " + L.T("≈ {0} maç", mt) : "");
+                var hy = Yazi(hy0 + "  ›", 12); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
+                string hgk = hd.kat, hgi = hd.id;
+                hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
+                Erisim.Etiket(hs, hy0 + ", " + L.T("hedefe git"), "dugme");
             }
             // 2026-11-14 inceleme (fikir 12:05 #5): Tüy'ün ne işe yaradığı yalnız hedef satırı yokken; hedef satırı "ne için" ve
             // "maçla kazanılır"ı zaten söylüyor, iki satır aynı şeyi anlatıyordu. Fiyat ızgarası bir satır yukarı çıkar (SE).
             else ust.Add(Yazi(L.T("Tüy'le Dolap'ta görünüm, Atölye'de ekipman alırsın. Maç oynayarak da kazanırsın."), 12, "soluk"));
-            if (!string.IsNullOrEmpty(dukkanNot)) { var n = Yazi(dukkanNot, 14, "kalin"); n.AddToClassList("dukkan-not"); c.Add(n); }
-            if (dukkanHedefHazir && !string.IsNullOrEmpty(dukkanNot) && hd.gecerli && eksik == 0)
-            { string hk = hd.kat, hi = hd.id; c.Add(Dugme(L.T("Şimdi al") + "  ›", () => { dukkanHedefHazir = false; dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hk, hi); }, "dugme--birincil")); }
+            // 2026-11-29 inceleme (fikir 22:06 #1): sonuç notu hep sayfanın tepesindeydi; alttaki pakete ya da Reklamsız'a dokunan oyuncu
+            // kaydırma geri geldiği için onu (ve "Şimdi al"ı) görmüyordu, hata hâlinde alım sessiz görünüyordu. Not artık işlemin
+            // yapıldığı bloğun hemen altında: paket ızgarası, Reklamsız kartı ya da geri yükleme düğmesi. Kaynağı belli değilse
+            // (açılışta tamamlanan bekleyen alım) eski yerinde. Metin aynı, tek kopya.
+            string notYer = string.IsNullOrEmpty(dukkanNot) ? null : dukkanAlinan == null ? "ust" : dukkanAlinan == TuyDukkan.REKLAMSIZ ? "rk" : dukkanAlinan == GERI_YUKLE ? "geri" : "iz";
+            bool simdiAl = dukkanHedefHazir && notYer != null && hd.gecerli && eksik == 0; string shk = hd.kat, shi = hd.id;
+            System.Action notEkle = () =>
+            {
+                var n = Yazi(dukkanNot, 14, "kalin"); n.AddToClassList("dukkan-not"); c.Add(n);
+                if (simdiAl) c.Add(Dugme(L.T("Şimdi al") + "  ›", () => { dukkanHedefHazir = false; dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(shk, shi); }, "dugme--birincil"));
+            };
+            if (notYer == "ust") notEkle();
 
             var m = Magaza.O;
             bool yukleniyor = m.durum == Magaza.Durum.Yukleniyor || m.durum == Magaza.Durum.Kapali, hata = m.durum == Magaza.Durum.Hata;
@@ -165,6 +181,7 @@ namespace BirdieSmash.Game
                 if (kk != null) { kk.AddToClassList("dukkan-kart--alindi"); kk.schedule.Execute(() => kk.RemoveFromClassList("dukkan-kart--alindi")).StartingIn(600); }
                 czSayi.schedule.Execute(() => TuyUcur(czIkon, czSayi, ucusOnce, tuy, kk)).StartingIn(250);   // yerleşim bitsin (kaynak ve hedefin yeri)
             }
+            if (notYer == "iz") notEkle();
 
             // 2026-11-08 Reklamsız (geliştirme kararı 7 Kas): Tüy paketlerinin altında tek kart; öne çıkarma, süreli etiket, "en
             // popüler" yok (dükkân baskısız). Ne kaldırdığı ve ne kaldırmadığı kartta yazılı: ödüllü reklam isteğe bağlı kalır.
@@ -177,7 +194,8 @@ namespace BirdieSmash.Game
             else if (hata) { }
             else if (yukleniyor) rk.Add(Pasif(L.T("Fiyat alınıyor…")));
             else rk.Add(rf == null ? Pasif(L.T("Satın alınamıyor")) : m.SurenMi(TuyDukkan.REKLAMSIZ) ? Pasif(L.T("İşleniyor…")) : m.Suruyor || m.GeriYukleniyor ? Pasif(rf)
-                : Dugme(rf, () => { dukkanNot = null; Magaza.O.Al(TuyDukkan.REKLAMSIZ); }));
+                : Dugme(rf, () => { dukkanNot = null; dukkanAlinan = TuyDukkan.REKLAMSIZ; Magaza.O.Al(TuyDukkan.REKLAMSIZ); }));
+            if (notYer == "rk") notEkle();
             Erisim.Etiket(rk, L.T("Reklamsız") + ", " + (rVar ? L.T("Alındı") : hata ? L.T("Mağazaya bağlanılamadı") : yukleniyor ? L.T("Fiyat alınıyor…") : rf ?? L.T("Satın alınamıyor")), "dugme", false, rVar || rf == null || hata || yukleniyor);
 
             c.Add(Bosluk(12));
@@ -185,9 +203,10 @@ namespace BirdieSmash.Game
             // ve görünürlük korunur (App Store gereği).
             if (m.GeriYukleniyor) c.Add(Pasif(L.T("Kontrol ediliyor…")));
             else if (m.Suruyor) c.Add(Pasif(L.T("Satın alımları geri yükle")));
-            else c.Add(Dugme(L.T("Satın alımları geri yükle"), () => { Magaza.O.GeriYukle(ok => { Reklam.Yenile(); dukkanHedefHazir = false; dukkanNot = ok ? L.T("Kaydın yeniden okundu.") : L.T("Geri yüklenecek bir şey bulunamadı."); ustKirli = true; DukkanYenile(); }); }, "dugme--hayalet"));
+            else c.Add(Dugme(L.T("Satın alımları geri yükle"), () => { dukkanNot = null; dukkanAlinan = GERI_YUKLE; Magaza.O.GeriYukle(ok => { Reklam.Yenile(); dukkanHedefHazir = false; dukkanNot = ok ? L.T("Kaydın yeniden okundu.") : L.T("Geri yüklenecek bir şey bulunamadı."); ustKirli = true; DukkanYenile(); }); }, "dugme--hayalet"));
             // 2026-11-22 inceleme (fikir 07:06 #7): dipte üç ayrı boyda dağınık blok vardı (13 pt iCloud, düğme, 12 pt dipnot). iCloud
             // cümlesi geri yükleme düğmesinin altına, tüketilen ürün dipnotuyla aynı 12 pt bloğa indi; App Store'un istediği bilgi aynı.
+            if (notYer == "geri") notEkle();
             c.Add(Yazi(Bulut.Acik ? L.T("İlerlemen ve aldığın Tüy iCloud'a yedekleniyor; uygulamayı silsen de geri gelir.")
                                   : L.T("iCloud kapalı: ilerlemen yalnız bu cihazda. Ayarlar'da iCloud'u açarsan yedeklenir."), 12, "soluk"));
             c.Add(Yazi(L.T("Tüy tüketilen bir üründür: harcayınca biter, süresi dolmaz. Rastgele ödül satılmaz."), 12, "soluk"));
