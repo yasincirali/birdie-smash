@@ -153,7 +153,7 @@ namespace BirdieSmash.Game
                 var av = new VisualElement(); av.AddToClassList("dugum-portre"); av.style.backgroundColor = Kit.Hex(Ayar.FORMA); av.pickingMode = PickingMode.Ignore;
                 BenAvatar(av, 28); roz.Add(av);
                 var no = new VisualElement(); no.AddToClassList("dugum-no"); no.pickingMode = PickingMode.Ignore; roz.Add(no);
-                var nl = Yazi((b + 1).ToString(), 11, "kalin"); nl.style.unityTextAlign = TextAnchor.MiddleCenter; nl.style.paddingTop = 0f; nl.style.paddingBottom = 0f; no.Add(nl);
+                var nl = Yazi((b + 1).ToString(), 12, "kalin"); nl.style.unityTextAlign = TextAnchor.MiddleCenter; nl.style.paddingTop = 0f; nl.style.paddingBottom = 0f; nl.style.fontSize = Mathf.Min(nl.style.fontSize.value.value, 15f); no.Add(nl);   // 2026-11-29 (fikir 07:08 #2): 12 pt alt sınır; büyük yazıda 22 px rozetten taşmasın diye eski tavan (11×1,4)
             }
             else
             {
@@ -181,7 +181,7 @@ namespace BirdieSmash.Game
             // satır oldu: "Güç 21 → 34 · Dünya 610." Rakibin büyüdüğü tek bakışta okunur, dar ekranda + büyük yazıda kart kısalır.
             // Ekran okuyucu ok işaretini okumasın diye erişim etiketleri (gs, ks) eski iki cümleyle kalır; yer adı orada.
             string gor = og >= 0 ? L.T("Güç {0} → {1} · Dünya {2}", Hikaye.Guc(og), Hikaye.Guc(g), SiraYaz(Hikaye.RakipSira(g))) : gs;
-            var gy = Yazi(gor, 13, "soluk"); gy.AddToClassList("rakip-guc"); gy.pickingMode = PickingMode.Ignore; ra.Add(gy);
+            var gy = Yazi(gor, 12, "soluk"); gy.AddToClassList("rakip-guc"); gy.pickingMode = PickingMode.Ignore; ra.Add(gy);
         }
         // Sıra yazımı: binlik ayırıcı dile göre (TR 1.840, EN 1,840).
         internal static string SiraYaz(int n) { return n >= 1000 ? (n / 1000) + (L.En ? "," : ".") + (n % 1000).ToString("000") : n.ToString(); }
@@ -252,7 +252,7 @@ namespace BirdieSmash.Game
             // 2026-11-19 inceleme (fikir 22:06 #6, §7.3 öğe bütçesi): saha ayrı satırdı; bağlam olduğu için etiket satırına katıldı
             // (sabit uzunlukta sayı da burada). Küçük telefonda Oyna'ya kadar bir satır eksik.
             int uz = kb.uzunluk > 0 ? kb.uzunluk : Ayar.target;
-            var et = Yazi(L.T(TurAd(tr)) + " · " + L.T("{0}. basamak", b + 1) + (final ? " · " + L.T("Final") : "") + " · " + L.T(CourtView.SAHA[kb.saha].ad) + (kb.uzunluk > 0 ? " · " + L.T("{0} sayı", uz) : ""), 13, "etiket");
+            var et = Yazi(L.T(TurAd(tr)) + " · " + L.T("{0}. basamak", b + 1) + (final ? " · " + L.T("Final") : "") + " · " + L.T(CourtView.SAHA[kb.saha].ad) + (kb.uzunluk > 0 ? " · " + L.T("{0} sayı", uz) : ""), 12, "etiket");
             et.style.whiteSpace = WhiteSpace.Normal; Erisim.Etiket(et, et.text, "metin"); c.Add(et);
             // rakip: renk yuvarlağı yanında ad ve tarz (renk tek başına anlam taşımaz)
             var rr = Satir("profil-ust"); c.Add(rr);
@@ -262,7 +262,7 @@ namespace BirdieSmash.Game
             // değilse baş harf + durgunda ısıtma, yüz .15 sn belirir.
             var ra = new VisualElement(); ra.AddToClassList("esnek-yatay"); rr.Add(ra);
             int kG = 0, kY = 0; bool karne = Ayar.Karne(Ayar.KarneAnahtar(st), out kG, out kY);   // karne (fikir 12:05 #4): maç kartıyla aynı biçim; üretilmiş rakip ad anahtarıyla (22:06 #5)
-            ra.Add(Yazi(st.isim, 20, "kalin")); ra.Add(Yazi(L.T(st.ad) + (karne ? " · " + kG + "–" + kY : ""), 14, "soluk"));
+            ra.Add(Yazi(st.isim, 24, "kalin")); ra.Add(Yazi(L.T(st.ad) + (karne ? " · " + kG + "–" + kY : ""), 14, "soluk"));
             string gs, ks; GucSatirlari(ra, g, out gs, out ks);
             Erisim.Etiket(rr, L.T("Rakip") + " " + st.isim + ", " + L.T(st.ad) + ", " + gs + (ks != null ? ", " + ks : "") + (karne ? ", " + L.T("Bu rakiple {0} galibiyet, {1} yenilgi", kG, kY) : ""), "metin");
             // 2026-11-20: üretilmiş rakibin özelliği tarzın ipucuna bir cümle ekler. İnceleme 22:10 (fikir 22:06 #4, §7.5): özellik adı
@@ -274,8 +274,8 @@ namespace BirdieSmash.Game
             {
                 var ik = Kart("imza-kart"); c.Add(ik);
                 var ir = Satir("rakip-satir"); ik.Add(ir); var isk = new VisualElement(); isk.AddToClassList("renk-nokta"); isk.style.backgroundColor = Kit.Hex(im.renk); ir.Add(isk);
-                ir.Add(Yazi(L.T("İmza vuruşu") + ": " + L.T(im.ad), 15, "kalin"));
-                ik.Add(Yazi(L.T(im.cevap), 13, "ipucu"));
+                ir.Add(Yazi(L.T("İmza vuruşu") + ": " + L.T(im.ad), 16, "kalin"));
+                ik.Add(Yazi(L.T(im.cevap), 14, "ipucu"));
                 Erisim.Etiket(ik, L.T("İmza vuruşu") + ": " + L.T(im.ad) + ". " + L.T(im.cevap), "metin");
             }
             // 2026-11-13 inceleme (fikir #6): uzunluk seçiliyse ("senin seçimin") çipler hemen altında; satır sayıyı ikinci kez
@@ -302,7 +302,7 @@ namespace BirdieSmash.Game
             {
                 string[] yKisa = { L.T("Kazan"), L.T("Basamak görevi"), L.T("Farkla kazan") }; string alinan = null;
                 for (int i = 0; i < 3; i++) if (!yv[i]) YildizSatir(c, false, yUzun[i]); else alinan = alinan == null ? yKisa[i] : alinan + " · " + yKisa[i];
-                if (alinan != null) { var al = Yazi(L.T("Alındı: {0}", alinan), 13, "soluk"); Erisim.Etiket(al, al.text, "metin"); c.Add(al); }
+                if (alinan != null) { var al = Yazi(L.T("Alındı: {0}", alinan), 12, "soluk"); Erisim.Etiket(al, al.text, "metin"); c.Add(al); }
             }
             // "Önerilen ekipman puanı" satırı kalktı (2026-11-07, inceleme 18:20 madde 3): tur giriş kartı aynı bilgiyi hazırlık
             // çubuğu + "Atölye'ye git" ile veriyor (stüdyo GD2); kartta sorun gösterip çözüm göstermeyen eski biçim kalmıştı.
@@ -324,7 +324,7 @@ namespace BirdieSmash.Game
             // 2026-11-21 inceleme (fikir 17:06 #4, §7.3): satır sonundaki 12 pt "Alındı/Henüz değil" kalktı; durum dolu/boş yıldız
             // şekliyle (yalnız renk değil) ve kilitli soluklaşmayla zaten okunuyor, ilk karşılaşmada üç kez "Henüz değil" yazıyordu.
             // Erişim etiketi durumu söylemeye devam eder.
-            r.Add(Yazi(ad, 15, "esnek-yatay")); string d = L.T(var_ ? "Alındı" : "Henüz değil");
+            r.Add(Yazi(ad, 16, "esnek-yatay")); string d = L.T(var_ ? "Alındı" : "Henüz değil");
             Erisim.Etiket(r, L.T("Yıldız") + ": " + ad + ", " + d, "metin");
         }
     }
