@@ -8,10 +8,11 @@
     <NoWarn>$(NoWarn);CS0618;CS0414;CS0169;CS0649;CS0219;CS0162;CS0168;CS8632</NoWarn>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <UE_DLL Condition="'$(UE_DLL)' == ''">$(MSBuildThisFileDirectory)ue_dll/lib/net35</UE_DLL>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../unity/BirdieSmash/Assets/BirdieSmash/Core/**/*.cs;../../../unity/BirdieSmash/Assets/BirdieSmash/Game/**/*.cs;Taslak.cs" />
-    <Reference Include="$(UE_DLL)/*.dll" Private="false" />
   </ItemGroup>
+  <!-- DLL başvuruları derle.sh'in yazdığı ue_dll/basvuru.props'tan (HintPath ile tek tek): CI'daki SDK 8.0.4xx Reference globunu
+       çözmedi (29 Kas, PR #205), açık liste her sürümde aynı. -->
+  <Import Project="ue_dll/basvuru.props" Condition="Exists('ue_dll/basvuru.props')" />
 </Project>
