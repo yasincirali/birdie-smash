@@ -31,7 +31,7 @@ namespace BirdieSmash.EditorTools
     public class DokuAyar : AssetPostprocessor
     {
         public override int GetPostprocessOrder() { return 100; }   // KarakterImport (0) tür/sRGB'yi yazdıktan sonra
-        public override uint GetVersion() { return 2; }             // değişince Unity dokuları yeniden içe aktarır
+        public override uint GetVersion() { return 3; }             // değişince Unity dokuları yeniden içe aktarır
 
         public struct Hedef { public string sinif; public TextureImporterFormat bicim; public int boy; public bool mip; public FilterMode suzme; public int aniso; public bool npotYok; public bool sikistirmasiz; }
 
@@ -53,6 +53,9 @@ namespace BirdieSmash.EditorTools
             // boy 1024: ASTC 4×4 + mip ~1,4 MB. Kare perdede ~%30 ekran (~350 px) çizilir, 256 kare oradan hafif büyür; kenar ince
             // ayrıntısı olmayan yumuşak bir top, fark görünmez. StreamingAssets kopyası (açılışın yerel katmanı) ayrı, değişmedi.
             if (ad == "tuy_don") return new Hedef { sinif = "tuy", bicim = TextureImporterFormat.ASTC_4x4, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 1, npotYok = true };
+            // 2026-11-29 inceleme (fikir 12:06 #2): tur mekânları ve Oyna salonu (1536×1024 illüstrasyon) ASTC 4×4'te görsel başına
+            // ~680 KB idi. Yumuşak resim, ince çizgi/yazı yok (yazı kodda): 6×6 farkı görünmez, ~300 KB. Boy, mip ve Clamp aynı.
+            if (p.Contains("Resources/ui/mekan_") || ad == "oyna_gunduz_salon") return new Hedef { sinif = "illustrasyon", bicim = TextureImporterFormat.ASTC_6x6, boy = 1024, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
             return new Hedef { sinif = "arayuz", bicim = TextureImporterFormat.ASTC_4x4, boy = 1024, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
         }
 
@@ -72,7 +75,7 @@ namespace BirdieSmash.EditorTools
             if (ti.anisoLevel != h.aniso && h.aniso > 0) { ti.anisoLevel = h.aniso; d = true; }
             if (ti.maxTextureSize > h.boy) { ti.maxTextureSize = h.boy; d = true; }
             if (h.npotYok && ti.npotScale != TextureImporterNPOTScale.None) { ti.npotScale = TextureImporterNPOTScale.None; d = true; }
-            if (h.sinif == "arayuz" && ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; d = true; }
+            if ((h.sinif == "arayuz" || h.sinif == "illustrasyon") && ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; d = true; }
             if (h.sikistirmasiz && ti.textureCompression != TextureImporterCompression.Uncompressed) { ti.textureCompression = TextureImporterCompression.Uncompressed; d = true; }
             foreach (var plat in new[] { "iPhone", "Android" })
             {
