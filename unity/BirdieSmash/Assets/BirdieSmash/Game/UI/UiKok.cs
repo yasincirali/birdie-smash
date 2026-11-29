@@ -791,6 +791,7 @@ namespace BirdieSmash.Game
                 var kap = new VisualElement(); kap.AddToClassList("sekme-ikon-kap"); kap.pickingMode = PickingMode.Ignore; kap.Add(im); d.Add(kap);
                 string ad = L.T(SEKME_AD[i]); if (etiket) d.Add(Yazi(ad, 11, "sekme-yazi"));
                 d.AddManipulator(new Clickable(() => SekmeAc(s))); Erisim.Etiket(d, ad, "sekme", s == gez.sekme);
+                if (!etiket) SekmeBalonBagla(d, ad);
                 sekmeCubugu.Add(d);
             }
             CubukAltPay();
@@ -799,6 +800,37 @@ namespace BirdieSmash.Game
             var eski = sayfa != null ? (sayfa.Q<ScrollView>(null, "govde-kaydir") ?? sayfa.Q<ScrollView>()) : null; Vector2 of = eski != null ? eski.scrollOffset : Vector2.zero;
             for (int i = 0; i < SEKME_N; i++) kirli[i] = true; ustKirli = true; Uygula(gez.sekme, false);
             if (eski != null) KaydirmaGeri(sayfa, of);
+        }
+
+        // 2026-11-29 inceleme (fikir 17:06 #4, HIG Large Content Viewer): sekmeler etiketsiz (seçim 4B) ve gören oyuncunun simgenin adını
+        // öğrenecek yolu yoktu. 0,45 sn basılı tutunca hapın üstünde ad balonu, parmak kalkınca söner; kısa dokunuş bugünkü gibi anında
+        // sekme değiştirir, bırakınca basılan sekme seçilir. Kaydırarak başka sekmeye geçiş (sistemdeki) bilinçli olarak yok: tek balon,
+        // tek hedef. Balon çubuk kurulurken bir kez yaratılır, yalnız metin/konum/görünürlük değişir (takılma yok). Hareketi azaltta solma yok.
+        Label sekmeBalon;
+        void SekmeBalonBagla(VisualElement d, string ad)
+        {
+            if (sekmeBalon == null || sekmeBalon.parent != sekmeCubugu)
+            {
+                sekmeBalon = new Label(); sekmeBalon.AddToClassList("sekme-balon"); sekmeBalon.pickingMode = PickingMode.Ignore;
+                sekmeBalon.style.display = DisplayStyle.None; sekmeCubugu.Add(sekmeBalon);
+            }
+            IVisualElementScheduledItem bekle = null;
+            d.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (bekle == null) bekle = d.schedule.Execute(() => SekmeBalonGoster(d, ad));
+                bekle.ExecuteLater(450);
+            }, TrickleDown.TrickleDown);
+            EventCallback<EventBase> bitir = e => { if (bekle != null) bekle.Pause(); if (sekmeBalon != null) sekmeBalon.style.display = DisplayStyle.None; };
+            d.RegisterCallback<PointerUpEvent>(e => bitir(e), TrickleDown.TrickleDown);
+            d.RegisterCallback<PointerCancelEvent>(e => bitir(e));
+            d.RegisterCallback<DetachFromPanelEvent>(e => bitir(e));
+        }
+        void SekmeBalonGoster(VisualElement d, string ad)
+        {
+            var b = sekmeBalon; if (b == null || b.parent != sekmeCubugu) return;
+            b.text = ad; b.style.fontSize = K >= 1.35f ? 24 : 16;
+            b.style.left = d.layout.center.x; b.style.display = DisplayStyle.Flex;
+            Yerel.Hap("tick");
         }
 
         void SekmeKur(Sekme s)

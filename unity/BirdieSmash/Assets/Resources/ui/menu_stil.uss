@@ -1422,3 +1422,9 @@
 .sekme-kok.giris { opacity: 0; translate: 40px 0; scale: 0.92 0.92; }
 .sekme-kok.giris--sol { translate: -40px 0; }
 .az-hareket .sekme-kok { transition-duration: 0s, 0s, 0s; }
+/* 2026-11-29 (fikir 17:06 #2): Profil üç sayıda artan rekorun altında bir kez dolan çizgi (genişlik + opaklık koddan). */
+.profil-yeni-cizgi { position: absolute; left: 0; bottom: 0; height: 2px; background-color: var(--lime); border-radius: 1px; }
+/* 2026-11-29 (fikir 17:06 #4): etiketsiz sekmede uzun basınca ad balonu (UiKok SekmeBalonBagla). Mürekkep zemin üstünde beyaz (≈15:1),
+   hapın üstünde ortalı; gölge yok. Yazı boyu koddan (16, büyük yazıda 24). */
+.sekme-balon { position: absolute; bottom: 100%; margin-bottom: 8px; translate: -50% 0; padding: 6px 14px; border-radius: 14px;
+    background-color: var(--cta-ink); color: #FFFFFF; -unity-font-style: bold; white-space: nowrap; }
