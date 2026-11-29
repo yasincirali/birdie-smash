@@ -114,6 +114,7 @@ namespace BirdieSmash.Game
         VisualElement Dugme(string t, Action a, string cls = null, string alt = null, float px = 16)
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); if (cls != null) d.AddToClassList(cls);
+            if (cls == "dugme--birincil") Doku(d, Ikonlar.JoleSari);   // 2026-11-29 konsept birebir: parlak sarı yüzey (UiOge Jole)
             // 2026-11-22 inceleme (fikir 17:06 #2): sondaki "  ›" / "  ↗" yazının parçasıydı, VoiceOver her satırda oku da okuyordu
             // ve iki ok kalıbı vardı (Nasıl oynanır satırları oku ayrı öğe çiziyor). Ok burada ayrılır: sağda dokunulmaz ayrı öğe,
             // erişim adı oksuz; "↗" dış bağlantı demek, etikete "Tarayıcıda açılır" kendiliğinden eklenir. Çağrı yerleri aynı.
@@ -352,6 +353,7 @@ namespace BirdieSmash.Game
         // 2026-11-23 alt bant (yasin: "ikonlar daha minimalist olabilir"): sekme simgeleri tek kalınlıkta çizgi (iOS SF Symbols
         // kalıbı); dolu simgeler menünün içinde (Oyna düğmesi, karolar) kalır. Önizleme menu-ux-ui-2026-11-23/sekme_ikon.png.
         public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket;
+        public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
@@ -504,6 +506,13 @@ namespace BirdieSmash.Game
             // 2026-11-06 ince kenar (yasin: "profesyonel ve lightweight"): alttaki 5 pt koyu dudak kalktı (golge 0); derinlik degradeden.
             // 2026-11-22 Stadyum Pop: koyu sarı alt dudak geri geldi (boyun %10'u; 3B tıknaz düğme), kontur USS'te mürekkep.
             EgikLimon = Egik(96, 160, 28, UiKok.CTA_UST, UiKok.CTA_ORTA, UiKok.CTA_ALT, 16);
+            // 2026-11-29 (yasin düğme seçimi 1–4 "B · Konsept birebir", ChatGPT konsepti): parlak yuvarlak yüzey, üst yarıda beyaz
+            // parlama, sol üstte yansıma çizgisi, altta koyu taban. Önerim parlaksız C idi (§10.1 jenerik kalıp); seçim onun, burada
+            // birebir. Yazı, simge ve durumlar kodda kalır; doku yalnız yüzey. Yarıçap doku pikseli (USS dilim ölçeği 0,5 → 2 piksel/pt).
+            JoleSariBuyuk = Jole(64, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f);   // Oyna (80 pt; kısa ekranda 68)
+            JoleSari = Jole(44, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f);        // birincil 56 pt, dişli, sekme hapı
+            JoleCam = Jole(32, new Color(.27f, .50f, .90f, .96f), new Color(.11f, .31f, .72f, .96f), Kit.Hex("#14306F"), .32f);   // ikincil kutucuk
+            JoleAcik = Jole(44, Kit.Hex("#F6F8FF"), Kit.Hex("#D8E2FA"), Kit.Hex("#9FB4E6"), .7f);        // Tüy/profil hapı, sekme çubuğu
             // Etiket şeridi (a-kick "SIRADAKİ MAÇ"): düz limon, küçük eğim (−12°), 22 pt.
             // 2026-10-27 yön C: dolgusuz altın çerçeve + altın yazı (C taslağı .etk span); ekranda tek doygun dolgu OYNA kalsın.
             // 2026-10-29 Tüycükler: eğik şerit yerine hap (yarıçap 20 doku pikseli; USS .serit yan dilimi 22). Dolgusuz altın çerçeve aynı.
@@ -578,6 +587,22 @@ namespace BirdieSmash.Game
                 float v = 1 - y / (float)h; Color c = v < .55f ? Color.Lerp(ust, orta, v / .55f) : Color.Lerp(orta, alt, (v - .55f) / .45f);
                 if (golge > 0 && y < golge) c = Color.Lerp(c, Color.black, .30f); return c;
             }, Color.clear, 0);
+        }
+        // Parlak düğme yüzeyi (2026-11-29 konsept birebir). Kare doku, 9 dilim (dilim = r): köşeler sabit, orta satır/sütun gerilir.
+        // Parlama ve yansıma çizgisi üst dilimde ve sol üst köşede durur ki gerilince bozulmasın; taban (r/4) alt dilimde.
+        static Texture2D Jole(int r, Color ust, Color alt, Color taban, float parlak)
+        {
+            int n = 2 * r + 8, tb = Mathf.Max(6, r / 4);
+            return Sekil(n, n, (x, y, ic) => YuvarlakIc(x, y, n, n, r, ic), (x, y) =>
+            {
+                if (y < tb) return taban;
+                float k = (y - tb) / (n - tb); Color c = Color.Lerp(alt, ust, k);
+                // üst parlama: içe çekilmiş yuvarlak bant, aşağı doğru sönen beyaz
+                if (YuvarlakIc(x - r * .22f, y - n * .55f, n - r * .44f, n * .45f - r * .14f, r * .7f, 0)) c = Color.Lerp(c, Color.white, parlak * Mathf.Clamp01((y - n * .55f) / (n * .3f)) * .8f + parlak * .2f);
+                // yansıma çizgisi: sol üst köşede kısa beyaz kapsül
+                float cy = n - r * .36f; if (Cizgi(x, y, r * .5f, cy - r * .03f, r * .92f, cy + r * .05f, r * .085f)) c = Color.Lerp(c, Color.white, .85f);
+                return c;
+            }, new Color(1, 1, 1, .35f), 2);
         }
         static bool YuvarlakIc(float x, float y, float w, float h, float r, float ic)
         {
