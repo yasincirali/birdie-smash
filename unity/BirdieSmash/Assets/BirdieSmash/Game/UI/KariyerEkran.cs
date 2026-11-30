@@ -190,7 +190,7 @@ namespace BirdieSmash.Game
         {
             gez.Kapat(Gezinti.KART); Uygula(gez.sekme, false);
             // 2026-11-21 (fikir 22:06 #1): ilk maça giden her yolda bir kez sorulur; sayfa kapatılırsa mod/seçim yazılmaz
-            HareketOnce(() => { Ayar.kariyerModu = true; Ayar.kariyerSecim = g; Ayar.GearHesap(); Ayar.Kaydet(); root.Oyna(); });
+            HareketOnce(() => { Ayar.kariyerModu = true; Ayar.kariyerSecim = g; Ayar.GearHesap(); Ayar.KaydetSonra(); root.Oyna(); });
         }
 
         // Rakip portresi dokunuş karesinde ÇİZİLMEZ (takılma kuralı): önbellekte varsa hemen konur, yoksa baş harf durur ve menü

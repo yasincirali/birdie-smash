@@ -355,8 +355,11 @@ namespace BirdieSmash.Game
             // "Tümünü göster" açılınca tam liste eski sırada kalır (oyuncu yerini bilir).
             var yakin = new System.Collections.Generic.List<string>();
             foreach (var id in ids) if (!Basarim.Var(id)) yakin.Add(id);
-            System.Func<string, float> bOran = id => { int n, e; return BasarimIlerleme(id, out n, out e) ? n / (float)e : -1f; };
-            for (int a = 1; a < yakin.Count; a++) { var x = yakin[a]; float ox = bOran(x); int b = a - 1; while (b >= 0 && bOran(yakin[b]) < ox) { yakin[b + 1] = yakin[b]; b--; } yakin[b + 1] = x; }
+            // 2026-11-30 inceleme (fikir 17:06 #8): oran her karşılaştırmada yeniden hesaplanıyordu (bs_tur_* için Substring + tur
+            // döngüsü, O(n²) çağrı); şimdi kimlik başına bir kez, sıralama oran dizisiyle birlikte (kararlı, sıra aynı).
+            var bOranD = new float[yakin.Count];
+            for (int i = 0; i < bOranD.Length; i++) { int n, e; bOranD[i] = BasarimIlerleme(yakin[i], out n, out e) ? n / (float)e : -1f; }
+            for (int a = 1; a < yakin.Count; a++) { var x = yakin[a]; float ox = bOranD[a]; int b = a - 1; while (b >= 0 && bOranD[b] < ox) { yakin[b + 1] = yakin[b]; bOranD[b + 1] = bOranD[b]; b--; } yakin[b + 1] = x; bOranD[b + 1] = ox; }
             if (yakin.Count > 3) yakin.RemoveRange(3, yakin.Count - 3);
             var liste = new VisualElement(); c.Add(liste); int gizli = 0;
             foreach (var id in ids)

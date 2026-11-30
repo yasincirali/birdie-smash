@@ -525,7 +525,7 @@ namespace BirdieSmash.Game
             AltEylem(oy = Dugme(L.T("Hızlı maç oyna"), () =>
             {
                 gez.Kapat(Gezinti.HIZLI); Uygula(gez.sekme, false);   // 2026-11-21 (fikir 22:06 #1): ilk maça giden her yolda bir kez sorulur; sayfa kapatılırsa mod yazılmaz
-                HareketOnce(() => { Ayar.kariyerModu = false; Ayar.GearHesap(); Ayar.Kaydet(); root.Oyna(); });
+                HareketOnce(() => { Ayar.kariyerModu = false; Ayar.GearHesap(); Ayar.KaydetSonra(); root.Oyna(); });
             }, "dugme--birincil", K > 1.35f ? null : HizliOzet(), 19));   // 2026-11-07 (UX2): büyük yazıda özet satırı CTA'yı 3 satıra büyütüp listeyi daraltıyordu; seçimler çiplerde zaten görünür
         }
 
