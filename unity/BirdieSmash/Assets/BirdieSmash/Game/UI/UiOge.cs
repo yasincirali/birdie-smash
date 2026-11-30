@@ -339,6 +339,44 @@ namespace BirdieSmash.Game
         {
             for (var p = t; p != null; p = p.hierarchy.parent) { var sv = p as ScrollView; if (sv != null && sv.elasticAnimationIntervalMs != 1) sv.elasticAnimationIntervalMs = 1; }
         }
+        // 2026-11-30 akşam (yasin build 225'i denedi: "slide edip bıraktığımda ... pürüzsüz akmıyor"): bırakış hızı Unity'nin kendi
+        // hesabıyla tutarsızdı. ScrollView (6000.0 ApplyTouchScrolling) hızı olay başına kaymayı sabit 1/240 sn'ye bölüp her olayda
+        // %4 ağırlıkla ortalıyor; iPhone dokunuşu kare başına bir olay verdiği için (120/60 Hz) uzun sürüklemede içerik bırakınca
+        // parmağın 2-4 katı hıza sıçrıyor, kısa fiskede yarı hızda kalıyor; parmak durup kalkınca da hız sönmüyor, sayfa yine fırlıyor.
+        // Bırakış anında hız parmağın son 0,1 sn'lik gerçek yolundan (zaman damgalı) hesaplanıp ScrollView'a yazılır; yavaşlama
+        // (0,135/sn = iOS "normal") ve sınır davranışı Unity'de kalır. Alan özel (m_Velocity): yansıma, link.xml'de korunur; alan
+        // bulunamazsa (Unity sürümü değişti) Unity'nin kendi hızı kalır. Kök TrickleDown, ScrollView'un bırakış işleyicisinden önce.
+        const int FISKE_N = 16; static readonly float[] fiskeT = new float[FISKE_N]; static readonly Vector2[] fiskeP = new Vector2[FISKE_N];
+        static int fiskeYaz, fiskeSay, fiskePid = -1;
+        static readonly System.Reflection.FieldInfo svHiz = typeof(ScrollView).GetField("m_Velocity", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        static void FiskeBasla(int pid, Vector2 p) { fiskePid = pid; fiskeSay = 0; FiskeEkle(pid, p); }
+        static void FiskeEkle(int pid, Vector2 p)
+        {
+            if (pid != fiskePid) return;
+            fiskeYaz = (fiskeYaz + 1) % FISKE_N; fiskeT[fiskeYaz] = Time.unscaledTime; fiskeP[fiskeYaz] = p; if (fiskeSay < FISKE_N) fiskeSay++;
+        }
+        static void FiskeBirak(int pid, VisualElement hedef)
+        {
+            if (pid != fiskePid || fiskeSay == 0 || svHiz == null) { fiskePid = -1; return; }
+            fiskePid = -1;
+            ScrollView sv = null; for (var p = hedef; p != null && sv == null; p = p.hierarchy.parent) sv = p as ScrollView;
+            // Yalnız gerçekten sürüklenen ScrollView (içerik kabı işaretçiyi yakalamış): düğmeye dokunuşta hız yazılsaydı bir sonraki
+            // dokunuş "kaymayı durdur" sayılıp yutulurdu.
+            if (sv == null || sv.scrollDecelerationRate <= 0 || hedef != sv.contentContainer || !sv.contentContainer.HasPointerCapture(pid)) return;
+            float simdi = Time.unscaledTime, tSon = fiskeT[fiskeYaz]; Vector2 pSon = fiskeP[fiskeYaz];
+            Vector2 v = Vector2.zero;
+            if (simdi - tSon <= .06f)   // parmak son 60 ms içinde kıpırdadı; daha uzun durduysa bırakış hızı 0 (iOS gibi)
+            {
+                int eski = fiskeYaz;
+                for (int k = 1; k < fiskeSay; k++) { int i = (fiskeYaz - k + FISKE_N) % FISKE_N; if (tSon - fiskeT[i] > .1f) break; eski = i; }
+                float dt = tSon - fiskeT[eski];
+                if (dt < .015f) return;   // tek karelik dokunuş: ölçülecek yol yok, Unity'nin değeri kalır
+                v = (pSon - fiskeP[eski]) / dt;
+            }
+            v = -v; if (sv.mode == ScrollViewMode.Vertical) v.x = 0; else if (sv.mode == ScrollViewMode.Horizontal) v.y = 0;
+            v = Vector2.ClampMagnitude(v, 8000f);
+            svHiz.SetValue(sv, v);
+        }
         // Dikey kaydırmalı gövde; içerik en az görünür alan kadar uzun (alttaki "boşluk" esnesin, birincil düğme başparmak
         // bölgesine insin).
         ScrollView Kaydirma(VisualElement ebeveyn, bool tamBoy = false)
