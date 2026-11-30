@@ -160,7 +160,8 @@ namespace BirdieSmash.Game
             var d = Dril.Bul(kartDril); if (d == null) { AltKapat(); return; }
             var pr = Ayar.ilerleme; int y = pr.DrilYildiz(d.id);
             var c = AltSayfaKur(L.T(d.ad));
-            c.Add(Yazi(L.T("Görev") + " · " + L.T("{0} top", d.top) + " · " + L.T("skor yok"), 12, "etiket"));
+            // 2026-11-30 inceleme (fikir 17:06 #6): "skor yok" hemen altındaki "12 topta N isabet" eşikleriyle çelişiyordu; etiket kısaldı.
+            c.Add(Yazi(L.T("Görev") + " · " + L.T("{0} top", d.top), 12, "etiket"));
             var ip = Yazi(L.T(d.ogretir), 16, "ipucu"); Erisim.Etiket(ip, ip.text, "metin"); c.Add(ip);
             var na = Yazi(L.T(d.nasil), 14); Erisim.Etiket(na, na.text, "metin"); c.Add(na);
             c.Add(Grup(L.T("Yıldızlar")));
@@ -173,8 +174,17 @@ namespace BirdieSmash.Game
                 string gecYazi = gec.Count > 1 ? L.T("Son {0} oturum: %{1} → %{2}", gec.Count, gec[0], gec[gec.Count - 1]) : L.T("Son oturum: %{0}", gec[0]);
                 var gy = Yazi(gecYazi, 12, "soluk"); gy.style.marginTop = 4; Erisim.Etiket(gy, gecYazi, "metin"); c.Add(gy);
             }
-            var od = Yazi(L.T("Her yeni yıldız +{0} Tüy, +{1} XP. Aynı yıldız ikinci kez ödül vermez.", Gear.DRIL_TUY, Gear.DRIL_XP), 12, "soluk"); Erisim.Etiket(od, od.text, "metin"); c.Add(od);
+            // 2026-11-30 inceleme (fikir 17:06 #6): ödül cümlesi liste başlığında zaten var ("+N Tüy, +N XP her yeni yıldız");
+            // burada yalnız yıldızı olan oyuncuya kural kısa hatırlatılır, ilk açılışta tekrar yok.
+            if (y >= 1) { var od = Yazi(L.T("Aynı yıldız ikinci kez ödül vermez."), 12, "soluk"); Erisim.Etiket(od, od.text, "metin"); c.Add(od); }
             string id = d.id;
+            // 2026-11-30 inceleme (fikir 17:06 #4): üç yıldızlı görevde tek düğme ödülsüz "Yeniden oyna" idi; oyuncuyu aynı sahadaki ilk
+            // eksik yıldızlı göreve götüren tek satır (GitSatir). Eksik yoksa satır yok; birincil düğme aynı kalır (pratik hakkı).
+            if (y >= 3)
+            {
+                DrilTanim sira = null; foreach (var o in Dril.Liste) if (o.grup == d.grup && o.id != d.id && pr.DrilYildiz(o.id) < 3) { sira = o; break; }
+                if (sira != null) { string sid = sira.id; var gs = GitSatir(L.T("Sıradaki"), L.T(sira.ad), () => { kartDril = sid; AltSayfaYenidenKur(Gezinti.DRIL); }); gs.style.marginTop = 12; c.Add(gs); }
+            }
             AltEylem(Dugme(L.T(y > 0 ? "Yeniden oyna" : "Başla"),   // 2026-11-05 unslop: görev adı sayfa başlığında; düğmede tekrarı iki satıra kırıyordu
                  () => { gez.AltKapat(); Uygula(gez.sekme, false); root.DrilOyna(id); }, "dugme--birincil", null, 19));
         }

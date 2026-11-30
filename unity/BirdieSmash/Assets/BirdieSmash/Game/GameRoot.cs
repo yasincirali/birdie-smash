@@ -167,7 +167,9 @@ namespace BirdieSmash.Game
         public void SahaSecildi() { if (ekran != Ekran.Oyun) match.saha = Ayar.saha; }
 
         // Perde (HTML start(): perde({hazir, ortunce: maciKur})): disk kapanınca maç kurulur, sonra açılır.
-        public void Oyna() { hud.Perde(() => { if (!Ayar.antrenman) StartMatch(true, true, false); else StartMatch(false, false, false); }); }
+        // 2026-11-30 inceleme (fikir 17:06 #3): Hızlı maç ve Kariyer Oyna'sı tam kaydı (senkron PlayerPrefs.Save) perdenin ilk
+        // karesinde yapıyordu; artık KaydetSonra ile kirli bırakır, perde ekranı örtünce (maç kurulumuyla aynı gizli karede) yazılır.
+        public void Oyna() { hud.Perde(() => { if (Ayar.KayitKirli) Ayar.Kaydet(); if (!Ayar.antrenman) StartMatch(true, true, false); else StartMatch(false, false, false); }); }
         public bool Hazir() { return sfx.Hazir; }   // perde ancak vuruş sesleri hazırlanınca açılır (HTML perde o.hazir)
         public void Antrenman() { hud.Perde(() => StartMatch(true, false, false)); }
 

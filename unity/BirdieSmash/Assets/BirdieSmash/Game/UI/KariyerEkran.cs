@@ -190,7 +190,7 @@ namespace BirdieSmash.Game
         {
             gez.Kapat(Gezinti.KART); Uygula(gez.sekme, false);
             // 2026-11-21 (fikir 22:06 #1): ilk maça giden her yolda bir kez sorulur; sayfa kapatılırsa mod/seçim yazılmaz
-            HareketOnce(() => { Ayar.kariyerModu = true; Ayar.kariyerSecim = g; Ayar.GearHesap(); Ayar.Kaydet(); root.Oyna(); });
+            HareketOnce(() => { Ayar.kariyerModu = true; Ayar.kariyerSecim = g; Ayar.GearHesap(); Ayar.KaydetSonra(); root.Oyna(); });
         }
 
         // Rakip portresi dokunuş karesinde ÇİZİLMEZ (takılma kuralı): önbellekte varsa hemen konur, yoksa baş harf durur ve menü
@@ -286,10 +286,14 @@ namespace BirdieSmash.Game
             // Zorluk kartın üstünde seçilir (yasin 2026-11-05 "kariyer patikasını Kolay modda da oynayabilmeliyim"): eskiden kariyer
             // yalnız Hızlı maç/Ayarlar'daki seçimi izliyordu ve kartta yalnız yazıydı; oyuncu kariyeri Usta'ya kilitli sanıyordu.
             // Aynı ayar (tuytop_zorluk, dört kademe): seçim her yerde aynı kalır.
+            // 2026-11-30 inceleme (fikir 12:06 #1, #5): iki satır Hızlı maçtaki gibi başlıklı (VoiceOver grubu, "Yıldızlar" başlığı
+            // üstteki seçimlere ait sanılmasın). Zorluk kartta yerinde değişir (kartta zorluğa bağlı başka yazı yok); uzunluk
+            // "Farkla kazan: rakip en çok N" satırını değiştirdiği için kartı yeniden kurar (sonra yok).
+            c.Add(Grup(L.T("Zorluk")));
             var zs = Satir(); c.Add(zs);
-            ZorlukSatir(zs, c);
+            ZorlukSatir(zs, c, true, OyunSecimKirlet);
             // 2026-11-08: basamak uzunluk vermiyorsa ("senin seçimin") seçim burada da yapılır (UzunlukSatir, aynı anahtar).
-            if (kb.uzunluk <= 0) { var us = Satir(); c.Add(us); UzunlukSatir(us, c); }
+            if (kb.uzunluk <= 0) { c.Add(Grup(L.T("Maç uzunluğu"))); var us = Satir(); c.Add(us); UzunlukSatir(us, c); }
             c.Add(Grup(L.T("Yıldızlar")));
             var gv = Match.GorevBul(kb.gorev);
             // Yeniden oynamada eksik yıldız üstte (2026-11-07, inceleme 18:20 madde 3): tamamlayıcı oyuncunun sorusu "hangisi eksik";

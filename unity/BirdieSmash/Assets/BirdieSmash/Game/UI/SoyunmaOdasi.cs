@@ -528,7 +528,7 @@ namespace BirdieSmash.Game
             foreach (var sp in new[] { "G4", "G5", "G6" })
             {
                 string s_ = sp;
-                r.Add(Cip(sp, gr.sap == sp, () => { if (gr.sap == s_) return; gr.sap = s_; Ayar.GearHesap(); Ayar.KaydetSonra(); Degisti(); SoyunmaGovdeKur(true); },
+                r.Add(Cip(sp, gr.sap == sp, () => { if (gr.sap == s_) return; gr.sap = s_; Ayar.GearHesap(); Ayar.KaydetSonra(); Degisti(); if (gez.Ust != null) SoyunmaGovdeKur(true); },
                     sp == "G4" ? L.T("Kalın") : sp == "G6" ? L.T("İnce") : L.T("Orta")));
             }
             var etki = Satir("tarz-haplar"); etki.pickingMode = PickingMode.Ignore; k.Add(etki);
@@ -690,7 +690,8 @@ namespace BirdieSmash.Game
                 if (gr.AlOlur(Y.m, id)) kart.Add(Dugme(L.T("Al · {0}", m.fiyat + " " + L.T("Tüy")), () => { if (gr.Al(Y.m, id)) { root.sfx.Yukselt(); Yerel.Hap("flow"); ModelSec(Y, id, true); } }, "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16));
                 else kart.Add(HedefDugme(Y.m, id, m.fiyat - gr.eko.tuy, L.T("{0} Tüy · {1} eksik", m.fiyat, m.fiyat - gr.eko.tuy), Degisti));   // 2026-11-02 hedef eşya
             }
-            else if (du == ModelDurum.Kilitli) kart.Add(Pasif(L.T("Sv {0} gerekli", m.sv), L.T("Seviye atladıkça açılır")));
+            // 2026-11-30 inceleme (fikir 12:06 #4, §7.3): kilitli kartın dibindeki "Sv N gerekli" pasif kutusu kalktı; başlıktaki kilit +
+            // "Sv N · K seviye kaldı" aynı bilgiyi veriyor (erişim etiketi durum'la söyler), kategori sayfası 3–4 ölü kutu kısaldı.
         }
 
         void RaketDene(string id)
@@ -718,7 +719,9 @@ namespace BirdieSmash.Game
             var gr = Ayar.gear; if (!gr.Sec(Y.m, id)) return; if (Y.m == "raket") { deneRaket = null; raketPop = gez.sekme == Sekme.Atolye; }
             Ayar.GearHesap(); Ayar.KaydetSonra(); root.vitrin.Yenile();
             if (!sessiz) { if (Y.m == "raket" || Y.m == "kordaj") { root.sfx.Deneme(); Yerel.Vurus("smash", "perfect", false); } else root.sfx.UiSes("kaydir"); }   // 2026-11-22: giyilen parça yerine oturur (kaydir)
-            Degisti(); SoyunmaGovdeKur(true);
+            // 2026-11-30 inceleme (fikir 17:06 #1): sap çipi ve model seçimi de Yükselt kalıbına geçti; sekme açıkken Degisti gövdeyi
+            // zaten kuruyor (SekmeYerindeKur), ardından SoyunmaGovdeKur ikinci kez kuruyordu: Atölye'nin en sık iki dokunuşu ×2 öğe.
+            Degisti(); if (gez.Ust != null) SoyunmaGovdeKur(true);
         }
 
         void YuvaKur(VisualElement c, Yuva Y, int L_)
