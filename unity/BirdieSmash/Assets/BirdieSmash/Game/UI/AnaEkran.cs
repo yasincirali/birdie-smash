@@ -26,6 +26,7 @@ namespace BirdieSmash.Game
         // Antrenman. Davranış eskisiyle aynı: plakaya dokunmak Kariyer'i, OYNA kariyerin sıradakini (ilk açılışta antrenmanı),
         // kutucuklar eskiden kartların açtığı sayfaları açar. Eski "Sıradaki: …" alt satırı kalktı (plaka zaten söylüyor);
         // yerine maçın şartı: "11 sayı · Turnuva sahası · Kolay". Büyük yazıda kutucuklar alt alta.
+        bool yeniMacOnay;   // bekleyen maçta "Yeni maç başlat" onay adımında mı (oturum içi, kaydedilmez)
         void OynaKur(VisualElement k)
         {
             k.Clear(); var sv = Kaydirma(k, true); var c = sv.contentContainer; c.AddToClassList("oyna-icerik");
@@ -60,10 +61,22 @@ namespace BirdieSmash.Game
             // 2026-11-23 Oyna B (yasin seçti, menu-ux-ui-2026-11-23/secim.md): zorluk şeridi Oyna'dan kalktı; seçim Ayarlar › Oyun'da ve
             // Kariyer'in maç kartında sürer (aynı tuytop_zorluk), Oyna düğmesinin alt satırı kademeyi söylemeye devam eder. Kazanılan
             // satır sahneye (afiş) gider: ekranın yarısı mekân ve iki oyuncu, altında tek Oyna.
+            // 2026-11-30 inceleme (fikir 07:06 #1, §7.7 "geri alınamayan işte onay"): "Yeni maç başlat" yarım maçı (ör. kariyer
+            // finali 18–19) tek dokunuşla siliyordu ve "Maça devam et" hangi maçın beklediğini söylemiyordu. Devam düğmesinin alt
+            // satırı skoru yazar; yeni maç iki adımlı ama diyalogsuz (Kombin "Vazgeç" kalıbı): ilk dokunuş düğmenin yerine uyarı
+            // satırı + "Yeni maça başla" + "Vazgeç" koyar. Yalnız yıkıcı yol bir dokunuş uzar; sayfa dokunuşta yeniden kurulur, karede iş yok.
+            if (!root.bekleyen) yeniMacOnay = false;
             if (root.bekleyen)
             {
-                c.Add(BuyukDugme(L.T("Maça devam et"), null, () => root.MacaDon()));
-                c.Add(Dugme(L.T("Yeni maç başlat"), () => root.Oyna()));
+                var sc = root.match.sc; string skor = sc[0] + "–" + sc[1];
+                c.Add(BuyukDugme(L.T("Maça devam et"), L.T("Skor {0}", skor), () => { yeniMacOnay = false; root.MacaDon(); }));
+                if (!yeniMacOnay) c.Add(Dugme(L.T("Yeni maç başlat"), () => { yeniMacOnay = true; k.schedule.Execute(() => OynaKur(k)); }));
+                else
+                {
+                    c.Add(Yazi(L.T("Yarım maç ({0}) silinir.", skor), 15, "soluk"));
+                    c.Add(Dugme(L.T("Yeni maça başla"), () => { yeniMacOnay = false; root.Oyna(); }));
+                    c.Add(Dugme(L.T("Vazgeç"), () => { yeniMacOnay = false; k.schedule.Execute(() => OynaKur(k)); }));
+                }
             }
             else if (!usta)
             {
@@ -236,6 +249,7 @@ namespace BirdieSmash.Game
         }
         // Günün maçı kutucuğu (a-tile--gold): değiştiricinin adı, altında Tüy simgesi + "+40 Tüy" (alındıysa ✓ + "Bugün kazandın").
         // r16: ödül değerin sağında mutlak konumdaydı (a-tile), "Long rally" gibi uzun adın üstüne biniyordu; alt satıra indi.
+        static int gunlukSonDurum = -1;   // oturumda son kurulan Günün maçı durumu: -1 bilinmiyor, 0 alınmadı, 1 alındı
         VisualElement GunlukKaro()
         {
             var g = Bugun(); var st = Match.STIL[g.stil]; bool alindi = Ayar.ilerleme.GunlukAlindi(g.tarih);
@@ -245,6 +259,11 @@ namespace BirdieSmash.Game
             var d = Karo(Ikonlar.Gunes, L.T("Günün maçı"), L.T(g.deg.ad), altY, alindi ? Ikonlar.Tik : Ikonlar.Tuy, GunlukAc,
                 L.T("Günün maçı") + ", " + L.T(g.deg.ad) + ", " + L.T("Rakip") + " " + st.isim + ", " + (alindi ? L.T("Bugün kazandın") + ", " + altY : altY), "karo--altin");
             d.AddToClassList("karo--genis"); CipAlt(d, altY);   // 2026-11-29 seçim 2B: altın degrade yerine diğer kutucuklarla aynı parlak cam (Karo); altın yazı kalır
+            // 2026-11-30 inceleme (fikir 07:06 #3): maçtan dönünce "+40 Tüy" satırı tek karede "Yarın: …"ya dönüyordu, oyuncu ödülün
+            // yerini görmüyordu. Oturumda alınmamış görülüp sonra alınmış kurulursa satır bir kez .6→1 oturur (Dolap deneme etiketi
+            // kalıbı, yalnız scale). Soğuk açılışta oynamaz (ilk kurulum yalnız durumu kaydeder); parıltı/ses yok (maç sonu çaldı), azaltta yok.
+            if (gunlukSonDurum == 0 && alindi && !Ayar.reduce) { var ca = d.Q(className: "cip-alt"); if (ca != null) { ca.AddToClassList("cip-alt--pop"); ca.schedule.Execute(() => ca.RemoveFromClassList("cip-alt--pop")).StartingIn(16); } }
+            gunlukSonDurum = alindi ? 1 : 0;
             // 2026-11-22 inceleme (fikir 07:06 #3): günün rakibinin portresi Oyna durgunken bir kez ısıtılır; Günün maçı sayfası
             // açıldığı karede FBX çizmez (Kariyer şeridi kalıbı, kare başına en çok bir ısıtma).
             if (Portre.RakipHazir(st) == null)

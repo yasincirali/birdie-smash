@@ -93,6 +93,9 @@ namespace BirdieSmash.Core
         // rakibi (karnesi tutulmaz, rövanş lafı yok); model = rakibin kendi modeli (null = oyuncunun modeli, eski davranış);
         // gor = üretilmiş görünüş (null = stil.json gorunum + tur döngüsü); ozellik = tek artı/eksili kişilik (stil.json ozellikler).
         public bool uretilen; public string model, ozellik, ozellikAd, ozellikN; public RakipGorunum gor;
+        // 2026-11-30 (yasin: "skinlerime para verdim ama rakip dereceli ve lobide benim tipimi olduğu gibi görmüyor"): online
+        // rakibin oyuncu kartı. Doluysa figür ve portre gor/stil.json yerine karttaki model ve kozmetiklerle kurulur (PlayerView.Rakip).
+        public OyuncuKarti kart;
         public Style Clone() { return (Style)MemberwiseClone(); }
     }
 

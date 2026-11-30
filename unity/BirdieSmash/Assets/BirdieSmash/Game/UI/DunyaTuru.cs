@@ -4,77 +4,32 @@
 // şeritte yan yana: oyuncu nerede olduğunu, neyin bittiğini ve sıradakinin neye benzediğini tek bakışta görür (oklarla tek tek
 // gezmek gerekmez). Kart dokunuşu turu seçer (KariyerTurSec, eski okların işi); seçili kart turuncu çerçeve + ✓ değil, "Seçili"
 // erişim adı ve çerçeve kalınlığıyla da ayrılır. Kilitli tur da seçilip incelenebilir (eski davranış).
-// Mekân görseli doku değil, Painter2D ile çizilen basit sahne (gökyüzü bantları, tohumlu şehir silueti ya da salon tavanı/tribün,
-// perspektif kort ve file): yeni varlık dosyası yok, boyut büyümez, her tur hep aynı görünür. Yalnız yerleşim değişince çizilir.
+// Mekân görseli ilk sürümde Painter2D ile çizilen basit sahneydi (gökyüzü bantları, siluet, perspektif kort); 2026-11-29'dan beri
+// tur başına illüstrasyon (Resources/ui/mekan_<n>.jpg), 2026-11-30'da çizim yolu kalktı (MekanSahne yorumu).
 using UnityEngine;
 using UnityEngine.UIElements;
 using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
 {
-    // Tur başına sahne: gökyüzü üst/alt, siluet rengi, salon mu, güneş/ay. Sıra kariyer.json tur sırasıyla aynı.
+    // Tur başına mekân görseli. Sıra kariyer.json tur sırasıyla aynı.
     public class MekanSahne : VisualElement
     {
-        struct Tema { public Color ust, alt, siluet, pencere, zemin, kort; public bool salon, gunes; public int tohum; }
-        static Tema T(string u, string a, string s, string p, string z, string k, bool salon, bool gunes, int tohum)
-        { return new Tema { ust = Kit.Hex(u), alt = Kit.Hex(a), siluet = Kit.Hex(s), pencere = Kit.Hex(p), zemin = Kit.Hex(z), kort = Kit.Hex(k), salon = salon, gunes = gunes, tohum = tohum }; }
-        // 2026-11-29 inceleme (fikir 02:06 #4, önerilen A; yasin B/C diyebilir): kort her turda oyun kortuyla aynı yeşil, tema
-        // yalnız gökyüzü, siluet ve tribünde. İki gece temasındaki mavi kort (#3A5FCF) mavi kartla kaynaşıp kart kenarını siliyordu.
-        static readonly Tema[] TEMA = {
-            T("#3A2A24", "#6B4A35", "#2A1E19", "#FFE7B0", "#B9824C", "#2F8A57", true, false, 3),     // Yerel yol: mahalle salonu, ahşap zemin
-            T("#FF9A76", "#FFD3A5", "#6B3A5A", "#FFE9C8", "#3E9A5C", "#2F8A57", false, true, 11),   // Asya: gün batımı
-            T("#6C86A8", "#C7D3E0", "#3B4F6B", "#FFFFFF", "#4A7E6A", "#2F6A57", false, false, 5),  // Avrupa: bulutlu gri-mavi
-            T("#0E1433", "#26306A", "#151B40", "#FFE9B0", "#2A3570", "#2F8A57", true, false, 9),   // Dünya Finalleri: gece arenası
-            T("#4FB3E8", "#BDE7F7", "#2A6F8F", "#FFFFFF", "#3E9A5C", "#2F8A57", false, true, 21),  // Pasifik: açık gün
-            T("#F2784B", "#FFC56E", "#5A2E3A", "#FFE1A8", "#3E8A5C", "#2F7A57", false, true, 17),  // Amerika: akşam
-            T("#1E1633", "#4A3566", "#2A1F44", "#F9D272", "#2E2850", "#2F8A57", false, false, 13), // Büyük Kupa: gece, altın pencereler
-            T("#2BB3A3", "#BFF0E4", "#1C5E57", "#FFFFFF", "#3E9A6C", "#2F8A67", false, true, 7) }; // Efsaneler: Bali
+        const int TUR_N = 8;   // kariyer.json tur sayısı; görseller mekan_1..8
         readonly int tur;
         // Mekân illüstrasyonu (yasin 2026-11-29: "sıra sıra üretilecek görselleri çizdirt"): Oyna'nın arena görseliyle aynı stilde,
-        // tur başına bir arka plan (Resources/ui/mekan_<tur+1>.jpg, ChatGPT'de üretildi). Görsel gelen tur onu gösterir, gelmeyen
-        // tur Painter2D sahnesini aynen çizer; sekiz görsel sırayla eklendiği için ikisi bir süre yan yana yaşar.
+        // tur başına bir arka plan (Resources/ui/mekan_<tur+1>.jpg, ChatGPT'de üretildi).
+        // 2026-11-30 inceleme (fikir 07:06 #5): sekiz görsel de geldi; görsel gelene kadar çizen Painter2D sahnesi (tur başına
+        // gökyüzü/siluet/kort renk tablosu + BWF kortu) ölü koda dönmüştü ve kort rengi tartışmasını (29 Kas #4) ikinci bir yola
+        // bölüyordu, silindi. Görsel yüklenemezse öğe boş kalır, kartın kendi zemini görünür (çökme yok).
         public MekanSahne(int tur)
         {
-            this.tur = Mathf.Clamp(tur, 0, TEMA.Length - 1); pickingMode = PickingMode.Ignore;
+            this.tur = Mathf.Clamp(tur, 0, TUR_N - 1); pickingMode = PickingMode.Ignore;
             var g = Resources.Load<Texture2D>("ui/mekan_" + (this.tur + 1));
-            if (g == null) { generateVisualContent += Ciz; return; }
+            if (g == null) return;
             var im = new Image { image = g, scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
             im.style.position = Position.Absolute; im.style.left = 0; im.style.right = 0; im.style.top = 0; im.style.bottom = 0; Add(im);
         }
-
-        void Ciz(MeshGenerationContext mgc)
-        {
-            float W = contentRect.width, H = contentRect.height; if (float.IsNaN(W) || W < 2 || H < 2) return;
-            var t = TEMA[tur]; var pz = mgc.painter2D; uint s = (uint)(t.tohum * 2654435761u + 1);
-            System.Func<float> r = () => { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return (s % 10000) / 10000f; };
-            float hz = H * .55f;
-            for (int i = 0; i < 10; i++) Dik(pz, 0, hz * i / 10f, W, hz / 10f + 1, Color.Lerp(t.ust, t.alt, i / 9f));   // gökyüzü: 10 bant, Painter2D degrade çizmez
-            if (t.salon)
-            {
-                for (int i = 0; i < 6; i++) { float x = W * (i + .5f) / 6; Daire(pz, new Vector2(x, hz * .18f), 4, t.pencere); }   // tavan ışıkları
-                for (int row = 0; row < 4; row++) for (float x = 3; x < W; x += 6 + r() * 3) Daire(pz, new Vector2(x, hz * .5f + row * hz * .11f + r() * 2), 1.5f + r(), new Color(1, 1, 1, .25f + r() * .3f));   // tribün
-            }
-            else
-            {
-                if (t.gunes) Daire(pz, new Vector2(W * .8f, hz * .3f), H * .1f, new Color(1, .95f, .8f, .85f));
-                float x = 0; while (x < W) { float w = 10 + r() * 20, h = hz * (.2f + r() * .5f); Dik(pz, x, hz - h, w, h, t.siluet); if (r() > .55f) for (int k = 0; k < 4; k++) Dik(pz, x + 3 + (k % 2) * 6, hz - h + 5 + (k / 2) * 7, 2.5f, 3.5f, t.pencere * new Color(1, 1, 1, .5f)); x += w + 1; }
-            }
-            Dik(pz, 0, hz, W, H - hz, t.zemin);
-            // 2026-11-27 (yasin: "saha çizimleri her yerde nizami olmalı"): mekân kortu artık Oyna sahnesiyle aynı BWF ölçüsünde
-            // (UiKok.BwfCizgiler/BwfFile): iğne deliği kamerası 2,2 m yükseklikte, file ekranın %80'i, tek/çift yan çizgi, kısa ve
-            // uzun servis, orta çizgi, 1,55 m file. Eskiden dört çizgi + düz şerit file idi. Uzak çizgi ufkun hemen altında.
-            const float MESAFE = 2f, UZUN = 13.4f, GENIS = 6.1f, KAM = 2.2f;
-            float F = (MESAFE + UZUN * .5f) * W * .8f / GENIS, yo = hz - F * KAM / (MESAFE + UZUN) + 3;
-            var P3 = UiKok.KortKamera(0, MESAFE + UZUN * .5f, KAM, F, W / 2, yo, 0, 0);   // önden (sapma 0): eski D = MESAFE + (1−v)·UZUN ile aynı
-            System.Func<float, float, Vector2> P = (u, v) => P3(u, v, 0);
-            pz.fillColor = t.kort; pz.BeginPath(); pz.MoveTo(P(0, 0)); pz.LineTo(P(1, 0)); pz.LineTo(P(1, 1)); pz.LineTo(P(0, 1)); pz.ClosePath(); pz.Fill();
-            pz.lineJoin = LineJoin.Round; pz.strokeColor = new Color(1, 1, 1, .85f); pz.lineWidth = 1.5f; UiKok.BwfCizgiler(pz, P);
-            UiKok.BwfFile(pz, P3, 1f);
-        }
-        static void Dik(Painter2D pz, float x, float y, float w, float h, Color c)
-        { pz.fillColor = c; pz.BeginPath(); pz.MoveTo(new Vector2(x, y)); pz.LineTo(new Vector2(x + w, y)); pz.LineTo(new Vector2(x + w, y + h)); pz.LineTo(new Vector2(x, y + h)); pz.ClosePath(); pz.Fill(); }
-        static void Daire(Painter2D pz, Vector2 m, float rr, Color c)
-        { pz.fillColor = c; pz.BeginPath(); pz.Arc(m, rr, Angle.Degrees(0), Angle.Degrees(360)); pz.ClosePath(); pz.Fill(); }
     }
 
     public partial class UiKok

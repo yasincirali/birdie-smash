@@ -1330,6 +1330,9 @@
 .cip-modu .karo-etiket { margin-left: 6px; }
 .cip-modu .cip-alt { display: flex; color: var(--mu); margin: 2px 0 0 19px; white-space: nowrap; -unity-font-definition: resource("fonts/Nunito-Bold"); }
 .cip-modu .karo--altin .cip-alt { color: var(--gold); }
+/* 2026-11-30 (fikir 07:06 #3): Günün maçı kazanılınca alt satır bir kez .6 → 1 oturur (yalnız scale; azaltta sınıf eklenmez). */
+.cip-modu .karo--altin .cip-alt { scale: 1 1; transition-property: scale; transition-duration: 0.3s; transition-timing-function: ease-out-back; }
+.cip-modu .karo--altin .cip-alt--pop { scale: 0.6 0.6; transition-duration: 0s; }
 .kisa .cip-modu .karo { min-height: 48px; padding: 5px 12px; }
 .buyuk-yazi .cip-modu .karo { flex-basis: 100%; }
 .buyuk-yazi .cip-modu .cip-alt { white-space: normal; }
