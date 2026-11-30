@@ -77,9 +77,14 @@ namespace BirdieSmash.Game
         }
 
         // Rastgele: sahip olunan/açık değerlerden; beden tipi ve ten dışarıda.
+        // 2026-11-30 inceleme (fikir 22:07 #3): Rastgele kaydedilmemiş görünüşü geri dönüşsüz eziyordu. Zarın ilk atışından önceki hâl
+        // tutulur; görünüş son zarın sonucundayken satırda "Geri al" çipi durur (ardışık zarlarda taban değişmez, başka bir değişiklikte
+        // çip kendiliğinden kalkar). Onay penceresi yok: sık ve geri alınabilir işlem (HIG).
+        Dictionary<string, object> rastgeleOnce, rastgeleSonra; int rastgeleOnceAktif = -1;
         void KombinRastgele()
         {
             var gr = Ayar.gear; int sv = gr.Seviye();
+            var once = KombinSimdi(); if (rastgeleOnce == null || !KombinAyni(rastgeleSonra, once)) { rastgeleOnce = once; rastgeleOnceAktif = kombinAktif; }
             foreach (var k in Kozmetik.KAT)
             {
                 if (k == Kozmetik.TIP || (k == Kozmetik.SAC && !Ayar.VaryantGorunur)) continue;
@@ -94,7 +99,7 @@ namespace BirdieSmash.Game
             var rl = new List<string>(); foreach (var m in Gear.RENK.Values) if (gr.RenkAcik(m.id, Ayar.sampiyon)) rl.Add(m.id);
             if (rl.Count > 0) gr.renk = rl[Random.Range(0, rl.Count)];
             foreach (var k in new[] { "grip", "tel" }) Ayar.RGOR[k] = Vitrin.RAK_SIRA[Random.Range(0, Vitrin.RAK_SIRA.Length)];
-            kombinAktif = -1; KombinYaz(); Tik(); KombinUygula();
+            kombinAktif = -1; KombinYaz(); Tik(); rastgeleSonra = KombinSimdi(); KombinUygula();
             // 2026-11-23 inceleme (fikir 07:06 #5): Rastgele bir zar gibi kullanılır, sonuç tek karede beliriyordu. Kayıtlı kombini
             // giyişle aynı an: vitrin parlar + giyilen parça sesi ("kaydir", Dolap 22 Kas kalıbı). Hareketi azaltta yalnız ses.
             root.sfx.UiSes("kaydir");
@@ -156,6 +161,13 @@ namespace BirdieSmash.Game
             // 2026-11-06: alt satır "sahip olduklarından" dar çipte dört satıra bölünüp hece ortasından kırılıyordu (r124); bilgi
             // ekran okuyucu etiketinde kalır, görsel çip tek kelime (komşu Kombin çipleriyle aynı yükseklik)
             Erisim.Etiket(r, L.T("Rastgele") + ", " + L.T("sahip olduklarından"), "dugme");
+            if (rastgeleOnce != null && KombinAyni(rastgeleSonra, simdi))
+            {
+                var ga = Cip(L.T("Geri al"), false, () => { var o = rastgeleOnce; rastgeleOnce = null; kombinAktif = rastgeleOnceAktif; KombinYaz(); KombinGiy(o); });
+                ga.AddToClassList("dar-cip"); ga.AddToClassList("kombin-cip"); Sigdir(ga); s.Add(ga);
+                Erisim.Etiket(ga, L.T("Geri al") + ", " + L.T("Rastgeleden önceki görünüş"), "dugme");
+            }
+            else rastgeleOnce = null;
             // Giyilen yuvadan sonra bir şey değişti: o yuvayı güncellemek tek dokunuş (yazıyla söylenir, sessizce yazılmaz).
             if (giyili < 0 && kombinAktif >= 0 && kombinler[kombinAktif] != null)
             {

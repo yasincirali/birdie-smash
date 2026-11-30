@@ -301,7 +301,10 @@ namespace BirdieSmash.Game
                 // 2026-11-20 inceleme (fikir 07:06 #4): açık turun satırı Kariyer'de o turu açar (eksik yıldızı gören oyuncu ‹ › ile
                 // aramaz; Profil'in kariyer kartıyla aynı yol). 44 pt, sonda "›"; kilitli tur dokunulmaz.
                 var mr = Satir("arali"); mr.AddToClassList("muhur-satir"); mk.Add(mr);
-                if (mac) { int tt = mt; mr.AddToClassList("muhur-satir--acik"); mr.AddToClassList("dokunulur"); mr.AddManipulator(new Clickable(() => { Tik(); KariyerTurSec(tt); SekmeAc(Sekme.Kariyer); })); }
+                // 2026-11-30 inceleme (fikir 22:07 #1): yıldızı eksik maç varsa satır doğrudan ilk eksik maçın kartını açar (törenin
+                // "Eksik yıldız" kısayoluyla aynı yol; Profil → Kariyer → durak → kart yerine iki dokunuş). Eksik yoksa turu açar.
+                int eN = 0, eG = mac ? IlkEksik(mt, out eN) : -1;
+                if (mac) { int tt = mt, gg = eG; mr.AddToClassList("muhur-satir--acik"); mr.AddToClassList("dokunulur"); mr.AddManipulator(new Clickable(() => { Tik(); if (gg >= 0) { KariyerTurSec(tt); SekmeAc(Sekme.Kariyer); MacKartAc(gg); } else { KariyerTurSec(tt); SekmeAc(Sekme.Kariyer); } })); }
                 else mr.pickingMode = PickingMode.Ignore;
                 var sol = Satir("rakip-satir"); sol.pickingMode = PickingMode.Ignore; mr.Add(sol);
                 sol.Add(Ikon(mh >= 2 ? Ikonlar.YildizDolu : Ikonlar.YildizBos, 18, mh >= 2 ? ALTIN : mh == 1 ? BRONZ : SOLUK));
@@ -310,7 +313,7 @@ namespace BirdieSmash.Game
                 var sag = Satir(null); sag.pickingMode = PickingMode.Ignore; sag.style.alignItems = Align.Center; mr.Add(sag);
                 var dy = Yazi(dr, 14, mh > 0 ? "durum-gecti" : "soluk"); dy.pickingMode = PickingMode.Ignore; sag.Add(dy);
                 if (mac) { var ok = Yazi("›", 16, "soluk"); ok.pickingMode = PickingMode.Ignore; ok.style.marginLeft = 6; sag.Add(ok); }
-                Erisim.Etiket(mr, L.T(TurAd(mt)) + ", " + (!mac ? L.T("Kilitli") : (mh >= 2 ? L.T("Altın tur mührü") : mh == 1 ? L.T("Bronz tur mührü") : L.T("{0}/{1} yıldız", ys, 18)) + ", " + L.T("Kariyer'de aç")), mac ? "dugme" : "metin");
+                Erisim.Etiket(mr, L.T(TurAd(mt)) + ", " + (!mac ? L.T("Kilitli") : (mh >= 2 ? L.T("Altın tur mührü") : mh == 1 ? L.T("Bronz tur mührü") : L.T("{0}/{1} yıldız", ys, 18)) + ", " + (eG >= 0 ? L.T("Eksik yıldız: {0} maç", eN) : L.T("Kariyer'de aç"))), mac ? "dugme" : "metin");
             }
             if (kilitliN > 0)
             {
