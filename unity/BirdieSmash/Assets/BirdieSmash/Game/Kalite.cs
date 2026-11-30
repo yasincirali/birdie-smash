@@ -84,7 +84,11 @@ namespace BirdieSmash.Game
             else isilIyi = 0;
         }
 
-        const float HAREKET_SURE = 1.5f, MENU_DURGUN = 3f; static float hareketSon = -99; public static bool Basili;
+        // 2026-11-30 (yasin, 1.0 öncesi, ikinci şikâyet): HAREKET_SURE 1,5 sn iken menüde gezinirken (okuma, düşünme) hız sık sık
+        // 60'a inip ilk dokunuşta 120'ye çıkıyordu; iOS her geçişte kare temposunu yeniden kurar ve kaydırmanın ilk kareleri
+        // sarsılır. Ayrıca ScrollView fiske hızını olay başına kaymadan ölçer: hız değişince aynı fiske farklı uzaklığa gider.
+        // 8 sn: menüde gezinme boyunca 120'de sabit, uzun duruşta (pil) 60. Ağır iş eşiği AGIR_BEKLE ayrı, değişmedi.
+        const float HAREKET_SURE = 8f, MENU_DURGUN = 3f; static float hareketSon = -99; public static bool Basili;
         // Menü bir şey kıpırdattığında çağırır (UiKok: dokunma/sürükleme/tekerlek/USS geçişi; Hud: perde).
         public static void Hareket() { hareketSon = Time.unscaledTime; }
         // 2026-11-19 (yasin: "sevinç hareketlerinin fps'lerini yükseltelim"): sevinç maç sonunda (Bitti) ve Dolap önizlemesinde

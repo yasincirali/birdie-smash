@@ -327,6 +327,18 @@ namespace BirdieSmash.Game
             var d = new VisualElement(); d.AddToClassList("cubuk-dolu"); d.style.width = Length.Percent(Mathf.Clamp01(oran) * 100); d.style.backgroundColor = c; z.Add(d);
             return z;
         }
+        // 2026-11-30 (yasin, 1.0 öncesi: "sayfaların akıcı scrolları düzelmeli"): parmak kalktıktan sonraki eylemsiz kayma ve kenar
+        // esnemesi ScrollView'un içindeki zamanlayıcıyla 16 ms'de bir adım atıyordu (Unity 6000.0 varsayılanı). Menü kaydırırken
+        // 120 Hz'de (Kalite) kare 8,3 ms: içerik bir karede kayıp bir karede duruyor, ara ara üç kare bekliyordu; gözle titreme.
+        // 1 ms = her karede bir adım (adım zaten geçen süreyle hesaplanır, hız kare hızından bağımsız kalır). Ayar ilk dokunuşta,
+        // ScrollView'un kendi PointerDown'undan önce (kök TrickleDown) yazılır: setter zamanlayıcıyı hemen başlatıyor ve ilk
+        // çalışmada sınırlar henüz sıfırsa geri yaylanma kaydırma yerini (KaydirmaGeri, OrtayaKaydir) 0'a atardı; ScrollView'un
+        // PointerDown'u sınırları kurup bu zamanlayıcıyı duraklatır, bırakışta devam ettirir. Fare olayında ScrollView duraklatmaz,
+        // o yüzden yalnız dokunuşta. Her ata ScrollView'a (sayfa gövdesi + içteki yatay şerit) bir kez, değer zaten 1 ise yazılmaz.
+        static void AkiciAtalet(VisualElement t)
+        {
+            for (var p = t; p != null; p = p.hierarchy.parent) { var sv = p as ScrollView; if (sv != null && sv.elasticAnimationIntervalMs != 1) sv.elasticAnimationIntervalMs = 1; }
+        }
         // Dikey kaydırmalı gövde; içerik en az görünür alan kadar uzun (alttaki "boşluk" esnesin, birincil düğme başparmak
         // bölgesine insin).
         ScrollView Kaydirma(VisualElement ebeveyn, bool tamBoy = false)
