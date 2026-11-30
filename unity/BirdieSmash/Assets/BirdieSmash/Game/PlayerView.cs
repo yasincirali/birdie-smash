@@ -105,12 +105,32 @@ namespace BirdieSmash.Game
         public static Gorunum Rakip(Style st, Color forma)
         {
             var g = new Gorunum { forma = forma, cerceve = Kit.Hex("#e9eef0") };
+            if (st != null && st.kart != null) return Karttan(st.kart, g);   // 2026-11-30 online rakip: Dolap görünüşü kartından
             if (st != null && st.model != null && Ayar.ModelVar(st.model)) g.model = st.model;   // 2026-11-20 üretilmiş rakibin modeli
             var r = st != null && st.gor != null ? st.gor : Kozmetik.RakipTur(st != null ? st.id : null, st != null ? RakipTur(st.id) : 0); if (r == null) return g;   // 2026-11-15: tip ve şapka maçtan maça değişir (Kozmetik.RakipTur)
             g.tip = r.tip; g.sacModel = r.sac; g.aykModel = r.ayakkabi; g.sapka = r.sapka;
             var o = r.sacRenk != null ? Karakter.Oge("sac", r.sacRenk) : null; if (o != null) g.sac = Renk(o.renk);
             o = r.ten != null ? Karakter.Oge("ten", r.ten) : null; if (o != null) g.ten = Renk(o.renk);
             o = r.aykRenk != null ? Karakter.Oge("ayakkabi", r.aykRenk) : null; if (o != null) g.ayakkabi = Renk(o.renk);
+            return g;
+        }
+        // Online rakibin kartındaki görünüş (2026-11-30). Kart OyuncuKarti.Oku'da doğrulanmış gelir: bilinmeyen kategori/öğe yoktur,
+        // eksik olan varsayılan kalır. Renkler Karakter öğesinden (Benim() ile aynı alanlar); "yok" kimliği takılı değil demektir (Aksesuar).
+        static Gorunum Karttan(OyuncuKarti k, Gorunum g)
+        {
+            if (k.model != null && Ayar.ModelVar(k.model)) g.model = k.model;
+            var d = k.gorunus; string v;
+            if (d.TryGetValue(Kozmetik.TIP, out v)) g.tip = v; if (d.TryGetValue(Kozmetik.SAC, out v)) g.sacModel = v;
+            if (d.TryGetValue(Kozmetik.SAPKA, out v)) g.sapka = v; if (d.TryGetValue(Kozmetik.YUZ, out v)) g.yuz = v;
+            if (d.TryGetValue(Kozmetik.SIRT, out v)) g.sirt = v; if (d.TryGetValue(Kozmetik.KOL, out v)) g.kol = v;
+            if (d.TryGetValue(Kozmetik.BEL, out v)) g.bel = v; if (d.TryGetValue(Kozmetik.AYAK, out v)) g.ayak = v;
+            if (d.TryGetValue("ayakkabi_model", out v)) g.aykModel = v;
+            GorunumOge o;
+            if (d.TryGetValue("ten", out v) && (o = Karakter.Oge("ten", v)) != null) g.ten = Renk(o.renk);
+            if (d.TryGetValue("sac", out v) && (o = Karakter.Oge("sac", v)) != null) { g.sac = Renk(o.renk); g.sacParla = o.parla && o.renk != null; }
+            if (d.TryGetValue("ayakkabi", out v) && (o = Karakter.Oge("ayakkabi", v)) != null) g.ayakkabi = Renk(o.renk);
+            if (d.TryGetValue("sort", out v) && (o = Karakter.Oge("sort", v)) != null) g.sort = Renk(o.renk);
+            if (d.TryGetValue("kaplama", out v) && (o = Karakter.Oge("kaplama", v)) != null && o.renk != null) { g.cerceve = Renk(o.renk); g.isin = o.parla; }
             return g;
         }
         // Uzak raketin kordajı (2026-10-30, yasin: "rakibin bazen raketi içi beyaz dolgu şeklinde gözüküyor"): maç kamerasından
@@ -1118,7 +1138,9 @@ namespace BirdieSmash.Game
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
             FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); ServisEller();
-            if (isMe && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(Secim(Kozmetik.SMAC), 1 - o.jump, M.reduce);
+            // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
+            string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
+            if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); GirmeKoru();   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
         }
 
@@ -1251,6 +1273,7 @@ namespace BirdieSmash.Game
         //   makas   : havada bacaklar ön-arka açılır, temasta yer değiştirir
         //   donerek : vuruştan sonra inerken kendi ekseninde bir tam tur, yere önü dönük iner
         const float SMAC_TEMAS = .47f;
+        static string RakipSmac(Match M) { string id; return M.stil != null && M.stil.kart != null && M.stil.kart.gorunus.TryGetValue(Kozmetik.SMAC, out id) ? id : null; }
         static float Pencere(float u, float a, float b, float yum) { return Mathf.SmoothStep(0, 1, Mathf.Clamp01((u - a) / yum)) * Mathf.SmoothStep(0, 1, Mathf.Clamp01((b - u) / yum)); }
         readonly float[] smUy = new float[2], smBa = new float[2];
         void SmacHareket(string id, float u, bool rm)

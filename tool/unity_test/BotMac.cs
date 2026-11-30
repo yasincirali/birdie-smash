@@ -2620,6 +2620,15 @@ static class BotMac
         if (o.seviye != 12 || o.kupa != 740 || o.model != "oyuncak" || o.unvan != Karakter.Unvanlar[0].id) Fail("kart alanları döndü değil");
         if (!o.gorunus.ContainsKey(Kozmetik.TIP) || o.gorunus[Kozmetik.TIP] != T[T.Length - 1].id || o.gorunus["raket"] != raket || o.gorunus["ten"] != "dogal") Fail("kart görünüşü döndü değil");
         if (o.gorunus.ContainsKey("sihir") || o.gorunus.ContainsKey(Kozmetik.SAPKA)) Fail("kart bilinmeyen kategori/öğe taşıdı");
+        // 2026-11-30 (yasin: online rakip kostümleri, sevinci ve smaç hareketini görmüyordu): Online.Kartim artık her Dolap kategorisini
+        // yazıyor. Her kategorinin en uzun kimliği + görünüm renkleri + ayakkabı görünüşü 1024 bayt sınırına sığmalı ve aynen dönmeli.
+        var tam = new OyuncuKarti { ad = "Ayse Nur Yilmaz12", model = "panda", seviye = 30, kupa = 1200 };
+        foreach (var kat in Kozmetik.KAT) { string en = null; foreach (var oge in Kozmetik.Liste(kat)) if (en == null || oge.id.Length > en.Length) en = oge.id; if (en != null) tam.gorunus[kat] = en; }
+        foreach (var kat in Karakter.GORUNUM_KAT) { var l = Karakter.Gorunum(kat); if (l.Length > 0) tam.gorunus[kat] = l[l.Length - 1].id; }
+        string tamY = tam.Yaz(); var tamO = OyuncuKarti.Oku(tamY);
+        if (tamO == null) Fail("tam görünüşlü kart okunamadı (" + tamY.Length + " bayt)");
+        else foreach (var kat in Kozmetik.KAT) if (tam.gorunus.ContainsKey(kat) && (!tamO.gorunus.ContainsKey(kat) || tamO.gorunus[kat] != tam.gorunus[kat])) Fail("kart kategorisi dönmedi: " + kat);
+        if (tamY.Length > 700) Fail("tam kart " + tamY.Length + " bayt; Oku sınırı 1024, yeni kategoriye pay kalmalı");
         if (OyuncuKarti.Oku("2|a|1|-1|||") != null || OyuncuKarti.Oku("1|a|1") != null || OyuncuKarti.Oku(new string('x', 2000)) != null) Fail("kart bozuk/eski sürümü kabul etti");
         var h = OyuncuKarti.Oku("1|Ali|500|99999999|uzayli|yok|tip=../../etc,sac_model=" + S[0].id);
         if (h == null || h.seviye != 99 || h.kupa != 99999 || h.model != null || h.unvan != null || h.gorunus.ContainsKey("tip") || !h.gorunus.ContainsKey(Kozmetik.SAC)) Fail("kart sınırları uygulanmadı");

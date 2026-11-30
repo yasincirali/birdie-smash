@@ -251,8 +251,11 @@ namespace BirdieSmash.Game
             // koşuyu oyuncunun kendi seçimi yapar (Yardımlı oyuncu otomatik koşar); yardım güç vermez, Match uzak maçta kolay modun
             // erişim, ivme ve vuruş notu kolaylığını kapatır (Match.KE). Eskiden herkes Yarı yardımlı oynuyordu.
             o.easy = Ayar.hareket == 0; o.kosuYardim = Ayar.hareket == 1; o.sert = false; o.target = 11; o.yardim = 0; o.uzak = true; o.uzakServis = ot.servisBende ? "me" : "op";
-            // Rakibin adı kartından (Game Center takma adı). Görünüşü henüz varsayılan tarz figürü: kart görünüş taşımıyor.
-            var st = Match.STIL[Match.STIL_SIRA[0]].Clone(); st.isim = ot.rakip != null && !string.IsNullOrEmpty(ot.rakip.ad) ? ot.rakip.ad : L.T("Rakip");
+            // Rakibin adı kartından (Game Center takma adı). 2026-11-30: görünüşü de kartından (Style.kart → PlayerView.Rakip):
+            // rakip senin Dolap'ta giydiğini görür. Kart yoksa (eski sürüm) varsayılan tarz figürü.
+            var st = Match.STIL[Match.STIL_SIRA[0]].Clone(); st.isim = ot.rakip != null && !string.IsNullOrEmpty(ot.rakip.ad) ? ot.rakip.ad : L.T("Rakip"); st.kart = ot.rakip;
+            // Sevinç ve maç sonu hareketi de kartından (yasin aynı gün: "sevinçlerimi, hareketlerimi de görmeli"); RakipSecim doğrular.
+            if (ot.rakip != null) { string sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.SEVINC, out sv)) st.sevinc = sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.MAC_SONU, out sv)) st.macSonu = sv; }
             o.stil = st;
             mod = Mod.Online; onlineOturum = ot; MacKur(seed++ * 7919 + (int)(Time.realtimeSinceStartup * 1000), o);
         }

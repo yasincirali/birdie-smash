@@ -103,7 +103,10 @@ namespace BirdieSmash.Game
         public static void Ara() { Kapat(); Giris(ok => { if (ok) YerelAra(); }); }
 
         // Kendi kartım: ad Game Center takma adı (Apple'ın denetlediği ad; serbest metin girişi yok), seviye ekipman seviyesi.
-        // Görünüş (model, kozmetik) henüz kartta değil: rakip varsayılan figürle çizilir.
+        // 2026-11-30 (yasin: satın aldığı kostümler rakibe görünmüyordu): kart 7 Kas'tan beri görünüşü taşıyabiliyordu ama burada
+        // yalnız ad/seviye/kupa yazılıyordu, rakip varsayılan figürü görüyordu. Şimdi model, unvan, Dolap kozmetikleri (Kozmetik.KAT),
+        // görünüm renkleri (yalnız seviyesi gelmiş, yani oyuncunun kendisinde de görünenler) ve ayakkabı görünüşü gider.
+        // Forma rengi gitmez: karşı telefon iki takımı ayırmak için kendi rakip rengini seçer (Match.OpRenk). Raket ekipman değil, görünüş.
         static OyuncuKarti Kartim()
         {
             string ad = null;
@@ -111,7 +114,11 @@ namespace BirdieSmash.Game
             try { ad = Social.localUser.userName; } catch (Exception) { }
             if (string.IsNullOrEmpty(ad) || ad == "Unauthenticated") ad = null;
 #endif
-            return new OyuncuKarti { ad = ad, seviye = Ayar.gear != null ? Ayar.gear.Seviye() : 1, kupa = Derece.Kupa };
+            var k = new OyuncuKarti { ad = ad, seviye = Ayar.gear != null ? Ayar.gear.Seviye() : 1, kupa = Derece.Kupa, model = Ayar.model, unvan = Ayar.ilerleme != null ? Ayar.ilerleme.Unvan : null };
+            foreach (var kat in Kozmetik.KAT) { string id; if (Ayar.KOZ.TryGetValue(kat, out id)) k.gorunus[kat] = id; }
+            foreach (var kat in Karakter.GORUNUM_KAT) { string id; if (kat != "desen" && Ayar.GORUNUM.TryGetValue(kat, out id) && Ayar.GorunumRenk(kat) != null) k.gorunus[kat] = id; }
+            string ayk = Ayar.AykGorunum; if (ayk != null) k.gorunus["ayakkabi_model"] = ayk;
+            return k;
         }
 
         // Her karede (GameRoot.Update başı). bag = süren online maçın ağ ucu, yoksa null.
