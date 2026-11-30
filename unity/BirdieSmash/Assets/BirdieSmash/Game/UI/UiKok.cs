@@ -86,7 +86,7 @@ namespace BirdieSmash.Game
             if (kok == null) { kok = KodIskelet(); r.Add(kok); }
             // Menü kıpırdarken ekran hızı yükselir (Kalite.Hareket, 2026-10-28): dokunma, basılı sürükleme, tekerlek ve
             // her USS geçişi (sekme çizgisi, sayfa kayması, düğme). TrickleDown: alt öğeler olayı tüketse de kök duyar.
-            kok.RegisterCallback<PointerDownEvent>(e => { Kalite.Hareket(); Kalite.Basili = true; dokunusSay++; if (e.pointerType != PointerType.mouse) AkiciAtalet(e.target as VisualElement); }, TrickleDown.TrickleDown);
+            kok.RegisterCallback<PointerDownEvent>(e => { Kalite.Hareket(); Kalite.Basili = true; dokunusSay++; if (e.pointerType != UnityEngine.UIElements.PointerType.mouse) AkiciAtalet(e.target as VisualElement); }, TrickleDown.TrickleDown);
             kok.RegisterCallback<PointerUpEvent>(e => { Kalite.Basili = false; Kalite.Hareket(); dokunusSay++; }, TrickleDown.TrickleDown);
             kok.RegisterCallback<PointerCancelEvent>(e => { Kalite.Basili = false; Kalite.Hareket(); }, TrickleDown.TrickleDown);   // Clickable bırakışta uygular: uzun basışta durgun ısıtma araya girmesin
             kok.RegisterCallback<PointerMoveEvent>(e => { if (e.pressedButtons != 0) Kalite.Hareket(); }, TrickleDown.TrickleDown);
