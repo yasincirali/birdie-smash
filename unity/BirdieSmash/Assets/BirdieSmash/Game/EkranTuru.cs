@@ -151,6 +151,7 @@ namespace BirdieSmash.Game
                     Ayar.model = "oyuncak"; Ayar.saha = sh; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = true;
                     yield return Bekle(60); yield return Cek("saha_" + sh); root.AnaMenu();
                 }
+                yield return MekanKareleri();
                 Ayar.saha = "neon"; root.SahaDegisti(); Ayar.antrenman = true; if (root.ui != null) { root.ui.Kirlet(); root.ui.SekmeAc(Sekme.Kariyer); root.ui.SekmeAc(Sekme.Oyna); yield return Bekle(40); yield return Cek("menu_neon_oyna"); for (int k = 1; k <= 5; k++) { yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_kiskirt_" + k); } }   // antrenman görüldü: Oyna afişi (sen, VS, rakip) çizilir; 26 Kas: kışkırtma düellosu ~1 sn arayla 5 kare
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
             }
@@ -642,6 +643,22 @@ namespace BirdieSmash.Game
             Ayar.ilerleme = eski; ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(Sekme.Profil); yield return Bekle(5);
         }
 
+        // 2026-11-30 tur mekânı kareleri: sekiz turun ilk basamağında kariyer maçı (arka duvar görselin kortsuz kısmı mı) ve
+        // o turun Kariyer kartı. Kırpım cihazda uygulanmıyordu ve hiçbir kare bunu göstermiyordu; bu kareler o boşluğu kapatır.
+        IEnumerator MekanKareleri()
+        {
+            var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu;
+            for (int t = 0; t < 8 && t < KariyerVeri.Turlar.Length; t++)
+            {
+                if (!KariyerVeri.Turlar[t].Var) continue;
+                var q = new Ilerleme(); for (int a = 0; a < t; a++) for (int b = 0; b < KariyerVeri.BASAMAK; b++) q.tur[a][b] = 1; Ayar.ilerleme = q;
+                Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(t, 0);
+                root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("mekan_" + (t + 1) + "_mac");
+                botAcik = false; root.AnaMenu(); Ayar.kariyerSecim = -1;
+                if (root.ui != null) { root.ui.Kirlet(); root.ui.SekmeAc(Sekme.Oyna); root.ui.SekmeAc(Sekme.Kariyer); yield return Bekle(30); yield return Cek("mekan_" + (t + 1) + "_kart"); }
+            }
+            Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1; if (root.ui != null) root.ui.Kirlet();
+        }
         // Patron maçında imza hazırlığı: örnek ilerlemeyle Tur 2 finali (Nova, mermi drive) ya da Tur 1 finali (Rocco, duvar
         // blok); bot oynar, hazırlık başlayınca (Athlete.imzaT > 0) birkaç kare sonra çekilir. En çok 60 sn beklenir.
         IEnumerator ImzaKare(string ad, int g, bool azalt)

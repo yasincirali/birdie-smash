@@ -27,7 +27,10 @@ namespace BirdieSmash.Game
             this.tur = Mathf.Clamp(tur, 0, TUR_N - 1); pickingMode = PickingMode.Ignore;
             var g = Resources.Load<Texture2D>("ui/mekan_" + (this.tur + 1));
             if (g == null) return;
-            var im = new Image { image = g, scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
+            // 2026-11-30 gece (yasin: "hala ortam arka planında kort çizili gözüküyor, kariyer adımında da atmosferi o şekilde
+            // olmalı"): kartta da görselin yalnız kortsuz üst kısmı (gökyüzü, şehir, salon; maçtaki arka duvarla aynı sınır
+            // CourtView.MEKAN_V0). Resimdeki kort ve file kartta ikinci bir saha gibi duruyordu; kort yalnız maçtaki gerçek korttur.
+            var im = new Image { image = g, scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore, uv = new Rect(0, CourtView.MEKAN_V0, 1, 1 - CourtView.MEKAN_V0) };
             im.style.position = Position.Absolute; im.style.left = 0; im.style.right = 0; im.style.top = 0; im.style.bottom = 0; Add(im);
         }
     }
