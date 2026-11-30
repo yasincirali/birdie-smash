@@ -1342,7 +1342,13 @@
 .cta-zorluk-ad { color: var(--cta-ink); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
 .cta-zorluk:active { scale: 0.94 0.94; transition-duration: 0.06s; }
 .cta-zorluk--acik .cta-zorluk-ad { -unity-text-align: middle-center; }
-.zorluk-acilir { margin: -6px 0 10px 0; }
+.zorluk-acilir { margin: -6px 0 10px 0; transition-property: opacity, translate; transition-duration: 0.16s; transition-timing-function: ease-out; }
+/* 2026-12-01 inceleme (fikir 02:06 #2–#3): zorluk parçasında aşağı ok (açıkken döner); satır bir kare yukarıda saydam başlar ve
+   süzülür. Hareketi azaltta ikisi de anlık. */
+.zorluk-acilir--gir { opacity: 0; translate: 0 -8px; }
+.cta-zorluk-ok { margin-left: 4px; transition-property: rotate; transition-duration: 0.16s; transition-timing-function: ease-out; }
+.cta-zorluk--acik .cta-zorluk-ok { rotate: 180deg; }
+.az-hareket .zorluk-acilir, .az-hareket .cta-zorluk-ok { transition-duration: 0s; }
 .buyuk-yazi .cta-zorluk { min-width: 0; padding: 0 8px; }
 
 /* 2026-11-23 ekran turu r256 düzeltmesi: Oyna sütunu ekrana sığmayınca UI Toolkit her öğeyi küçültüyordu (flex-shrink 1); plaka

@@ -45,7 +45,7 @@ namespace BirdieSmash.Game
 
     public partial class UiKok
     {
-        public const float KISA_ESIK = 700, GENIS_ESIK = 500, SUTUN_EN = 560, AFIS_ALT_PAY = .26f;
+        public const float KISA_ESIK = 700, GENIS_ESIK = 500, SUTUN_EN = 560, AFIS_ALT_PAY = .26f, AFIS_AYAK_KALDIR = .11f;
         public bool Kisa { get; private set; }
         public bool Genis { get; private set; }
         int dSonW = -1, dSonH = -1; Rect dSonSafe;
@@ -97,6 +97,11 @@ namespace BirdieSmash.Game
             asp = 640f / 748f;   // ölçek kutusu: figür boyu bu kutunun yüksekliğinden (eski yerleşimle aynı)
             float h = A / (1 - AFIS_ALT_PAY), w = h * asp; if (w > z.width) { w = z.width; h = w / asp; }
             float ust_ = plaka - (1 - AFIS_ALT_PAY) * h;
+            // 2026-12-01 inceleme (fikir 02:06 #1, r333 neon Oyna: iki oyuncunun ayakkabısı ve dizden aşağısı plakanın arkasında;
+            // yasin 26 Kas "rakip de bizim karakterimiz de full gözükmeli"). Hazır duruşta ayak çizgisi yorumdaki ~%28'in altında,
+            // plaka üst kenarının ~22 pt altındaydı. Ölçek (h) aynı kalır, yalnız kutu h'nin %11'i kadar yukarı kayar (~36 pt):
+            // ayaklar plakanın ~9 pt üstüne çıkar. Tepede yer yoksa kaydırma o kadarla sınırlı (baş üst kenardan kesilmesin).
+            ust_ -= Mathf.Min(AFIS_AYAK_KALDIR * h, Mathf.Max(0, ust_));
             // 2026-11-29 (yasin: kalkan kol "görünmez bir kare" ile kesiliyordu): kutu tam genişlik ve ekranın tepesine kadar; ölçek
             // aynı (Afis.UstPay frustumu yukarı açar), yalnız eskiden kesilen pay görünür. Üst şerit hapları figürün önünde kalır.
             float ek = Mathf.Max(0, ust_), H = h + ek, sol = 0; w = z.width; ust_ -= ek;
