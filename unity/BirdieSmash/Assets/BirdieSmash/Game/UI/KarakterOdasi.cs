@@ -818,7 +818,7 @@ namespace BirdieSmash.Game
             switch (n) { case "siradan": return L.T("Sıradan"); case "nadir": return L.T("Nadir"); case "destansi": return L.T("Destansı"); case "mistik": return "◆ " + L.T("Mistik"); default: return null; }
         }
         static readonly string[] SET_ID = { "yilbasi", "cadilar", "masal", "gelenek", "tatli", "kort" }, SET_AD = { "Yılbaşı", "Cadılar Bayramı", "Masallar", "Geleneksel", "Tatlıcı", "Kort" };   // 2026-11-13 beşinci set: Tatlıcı (yiyecek); 2026-11-21 altıncı: Kort (tüy top, raket çantası, havlu)
-        readonly Dictionary<string, string> kozSet = new Dictionary<string, string>();
+        readonly Dictionary<string, string> kozSet = new Dictionary<string, string>(); const string SENIN = "_senin";
         void KozIzgaraIc(VisualElement c, string kat, string baslik, string dn, bool resim)
         {
             var gr = Ayar.gear; string sec = Ayar.KOZ[kat];
@@ -827,8 +827,13 @@ namespace BirdieSmash.Game
             // olup ızgarayı katın altına itiyordu; tek eşyalı seti süzmek hiçbir kartı ayırmaz. Süzgeç yalnız bölüm üç ızgara satırını (9)
             // aşıyor ve en az bir set iki ya da daha çok eşya taşıyorsa çizilir; çizilmezse (eski) süzgeç seçimi de yok sayılır.
             if (tum.Length > 9) { var say = new Dictionary<string, int>(); foreach (var o in tum) if (o.koleksiyon != null) { int n; say.TryGetValue(o.koleksiyon, out n); say[o.koleksiyon] = ++n; if (n >= 2) { setVar = true; break; } } }
-            if (!setVar) su = null;
-            if (setVar)
+            // 2026-11-30 inceleme (fikir 22:07 #2): 40+ kartlık bölümde sahip olunan 3-5 eşya katalog sırasında dağınıktı; Dolap'ın en sık
+            // işi "sahip olduğumu giy". Şeridin başında "Senin n" çipi (Hepsi'nin yanında) yalnız sahip olunanları + seçiliyi gösterir.
+            // Şerit büyük bölümde (9+) en az bir sahip eşya varken de çizilir; set çipleri yine yalnız setVar iken. Seçim kaydedilmez.
+            int senN = 0; if (tum.Length > 9) foreach (var o in tum) if (Kozmetik.Sahip(gr, kat, o.id)) senN++;
+            bool seritVar = setVar || (senN >= 1 && senN < tum.Length);
+            if (!seritVar || (su == SENIN && senN == 0)) su = null;
+            if (seritVar)
             {
                 // 2026-11-30 inceleme (fikir 02:06 #1, r330 Şapka): beş set çipi iki satıra sarıp yarım açık sayfada ızgarayı tamamen
                 // aşağı itiyordu (eşya seçmeye gelen oyuncu tek kart görmüyordu). Şerit tek satır, yatay kayar (Raket parça şeridiyle
@@ -843,7 +848,12 @@ namespace BirdieSmash.Game
                     var yeni = c.Q(className: "koz-izgara"); if (yeni != null && !Ayar.reduce) { yeni.AddToClassList("koz-solgun"); yeni.schedule.Execute(() => yeni.RemoveFromClassList("koz-solgun")).StartingIn(16); }
                 };
                 var hc = Cip(L.T("Hepsi"), su == null, () => { if (su == null) return; kozSet.Remove(kat); yenile(); }); cs.Add(hc); if (su == null) csSec = hc;
-                for (int si = 0; si < SET_ID.Length; si++)
+                if (senN >= 1 && senN < tum.Length)
+                {
+                    var sn = Cip(L.T("Senin") + " " + senN, su == SENIN, () => { if (su == SENIN) return; kozSet[kat] = SENIN; yenile(); }); cs.Add(sn); if (su == SENIN) csSec = sn;
+                    var eb = sn.userData as ErisimBilgi; if (eb != null) eb.etiket = L.T("Senin") + ", " + L.T("{0} eşya", senN);
+                }
+                for (int si = 0; si < SET_ID.Length && setVar; si++)
                 {
                     // 2026-11-13 (fikir 02:05 #5): çip setin bu bölümdeki ilerlemesini söyler ("Yılbaşı 2/7"); süzgeç de yalnız bu bölümün
                     // kartlarını gösterdiği için sayı gördüğün kartlarla aynıdır. Tamamlanınca ödül, rozet, süre yok (ekonomi geliştirme thread'inin).
@@ -857,7 +867,7 @@ namespace BirdieSmash.Game
             var iz = Satir("izgara"); iz.AddToClassList("koz-izgara"); c.Add(iz); int ks = 0; bool ilk = true;
             foreach (var o in tum)
             {
-                bool goster = su == null || ilk || o.koleksiyon == su || o.id == sec || o.id == dn; ilk = false; if (!goster) continue;
+                bool goster = su == null || ilk || (su == SENIN ? Kozmetik.Sahip(gr, kat, o.id) : o.koleksiyon == su) || o.id == sec || o.id == dn; ilk = false; if (!goster) continue;
                 var du = Kozmetik.Durum(gr, kat, o.id, sec); string id = o.id; Texture2D ik; string durum = KozDurum(kat, o, du, out ik);
                 var k = Kart("koz-kart"); k.AddToClassList("dugme"); k.AddToClassList("koz-kart--kisa"); if (du == ModelDurum.Secili) k.AddToClassList("secili"); if (du == ModelDurum.Kilitli) k.AddToClassList("kilitli"); if (dn == o.id) k.AddToClassList("denenen");
                 if (o.nadir == "mistik") k.AddToClassList("koz-kart--mistik");

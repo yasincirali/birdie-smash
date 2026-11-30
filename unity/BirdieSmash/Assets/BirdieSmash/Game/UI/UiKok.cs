@@ -687,6 +687,29 @@ namespace BirdieSmash.Game
         public static void TorenBekle(int t, bool bitti, int m0, int m1) { torenTur = t; torenBitti = bitti; torenMuhur0 = m0; torenMuhur1 = m1; }
         public void TurTorenTur(int t, bool bitti, int m0, int m1) { TurToren(t, bitti, m0, m1, null); }   // EkranTuru
         static readonly Color BRONZ = Kit.Hex("#D9A066");
+        // 2026-11-30 inceleme (fikir 22:07 #4): yeni mühür ilk karede hazır duruyordu, turun koleksiyon ödülünün anı görünmüyordu.
+        // Kart açıldıktan 0,25 sn sonra bir kez "damga": 1,35 → 1 ölçek + saydamdan, 0,28 sn geri yaylanan eğri; inişte yükselme sesi
+        // + tık titreşimi. Hareketi azaltta yalnız ses ve titreşim. KupaIndir kalıbı: yalnız scale/opacity, sonda satır içi stil temizlenir.
+        void MuhurDamga(VisualElement v)
+        {
+            System.Action vur = () => { if (v.panel == null) return; root.sfx.Yukselt(); Yerel.Hap("tick"); };
+            if (Ayar.reduce) { v.schedule.Execute(vur).StartingIn(250); return; }
+            v.style.opacity = 0f; v.style.scale = new Scale(new Vector3(1.35f, 1.35f, 1f));
+            v.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("scale") };
+            v.style.transitionDuration = new List<TimeValue> { new TimeValue(.28f, TimeUnit.Second), new TimeValue(.28f, TimeUnit.Second) };
+            v.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOut), new EasingFunction(EasingMode.EaseOutBack) };
+            v.schedule.Execute(() => { v.style.opacity = 1f; v.style.scale = new Scale(Vector3.one); Kalite.Hareket(); }).StartingIn(250);
+            v.schedule.Execute(vur).StartingIn(500);
+            v.schedule.Execute(() => { v.style.opacity = StyleKeyword.Null; v.style.scale = StyleKeyword.Null; v.style.transitionProperty = StyleKeyword.Null; v.style.transitionDuration = StyleKeyword.Null; v.style.transitionTimingFunction = StyleKeyword.Null; }).StartingIn(620);
+        }
+        // 2026-11-30 inceleme (fikir 22:07 #1): turda kazanılmış ama 3 yıldızı olmayan ilk maç (yoksa -1) ve sayısı; tören ve Profil'in
+        // tur mührü satırı aynı yardımcıyı kullanır ki "eksik yıldız" iki yerde ayrı sayılmasın.
+        int IlkEksik(int t, out int n)
+        {
+            var p = Ayar.ilerleme; int ilk = -1; n = 0; if (p == null) return -1;
+            for (int b = 0; b < KariyerVeri.BASAMAK; b++) { int g = KariyerVeri.Global(t, b); if (KariyerVeri.Var(g) && p.Kazanildi(g) && p.Yildiz(g) < 3) { n++; if (ilk < 0) ilk = g; } }
+            return ilk;
+        }
         void TurToren(int t, bool bitti, int m0, int m1, System.Action sonra)
         {
             SeviyeAniKapat(); var p = Ayar.ilerleme; if (p == null || t < 0 || t >= KariyerVeri.Turlar.Length) { if (sonra != null) sonra(); return; }
@@ -710,6 +733,7 @@ namespace BirdieSmash.Game
             var mr = Satir("toren-muhur"); mr.pickingMode = PickingMode.Ignore; ic.Add(mr);
             // r147 büyük yazı: mühür yıldızı 56 → 40 (metne yer), satır tam genişlik (USS), metin sütunu kalan yeri alır ve sarar.
             var mi = Ikon(m1 >= 2 ? Ikonlar.YildizDolu : m1 == 1 ? Ikonlar.YildizBos : Ikonlar.YildizBos, K >= 1.35f ? 40 : 56, m1 >= 2 ? ALTIN : m1 == 1 ? BRONZ : SOLUK); mi.style.flexShrink = 0; mr.Add(mi);
+            if (yeniMuhur) MuhurDamga(mi);
             var my = new VisualElement(); my.pickingMode = PickingMode.Ignore; my.style.marginLeft = 10; my.style.flexShrink = 1; my.style.minWidth = 0f; mr.Add(my);   // r137 büyük yazı: alt satır kartın sağından taşıyordu
             if (K >= 1.35f) { my.style.flexGrow = 1; my.style.flexBasis = 0; }
             my.Add(Yazi(L.T("{0}/{1} yıldız", ys, 18), 20, "rakam"));
@@ -718,8 +742,7 @@ namespace BirdieSmash.Game
             // 2026-11-10 inceleme (fikir 02:05 #3): bronzda "altın için n yıldız" nereye gidileceğini söylemiyordu, oyuncu Kariyer'de
             // altı kartı tek tek açıyordu. Tek dokunulabilir satır: tören kapanır, Kariyer o turda ilk eksik yıldızlı maç kartı
             // açık gelir. Ödül vaadi yok (altın mühür kendi ödülü); altında ve mühürsüzde satır yok. 44 pt ikincil düğme.
-            int eksikG = -1, eksikN = 0;
-            if (m1 == 1) for (int b = 0; b < KariyerVeri.BASAMAK; b++) { int g = KariyerVeri.Global(t, b); if (KariyerVeri.Var(g) && p.Kazanildi(g) && p.Yildiz(g) < 3) { eksikN++; if (eksikG < 0) eksikG = g; } }
+            int eksikN = 0, eksikG = m1 == 1 ? IlkEksik(t, out eksikN) : -1;
             if (eksikG >= 0)
             {
                 int eg = eksikG, et = t;

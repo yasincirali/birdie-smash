@@ -122,6 +122,10 @@ namespace BirdieSmash.Game
             isik.type = LightType.Point; isik.range = 4; isik.intensity = 1.7f; isik.shadows = LightShadows.None; isik.renderMode = LightRenderMode.ForcePixel; isik.enabled = false;
         }
 
+        // 2026-11-30 inceleme (fikir 22:07 #5): her baş kartı figürün TÜM ağlarını pişirip her biri için yeni köşe dizisi ayırıyordu
+        // (40+ kartlık şapka ızgarasında sürekli GC). Baş bandına değmeyen ağ (sınır kutusu bandın altında/üstünde) pişirilmez; köşeler
+        // paylaşılan listeye okunur. Kadraj aynı: yalnız bandın dışındaki köşeler zaten atılıyordu; ölçüm boşsa yedek merkez kalır.
+        static readonly List<Vector3> basKose = new List<Vector3>(4096);
         static float BasOrtaX(Transform fig, float bY, float ust, float yedek)
         {
             float mn = float.MaxValue, mx = float.MinValue; var m = new Mesh();
@@ -130,8 +134,9 @@ namespace BirdieSmash.Game
                 foreach (var sk in fig.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
                     if (!sk.enabled || RaketAlti(sk.transform, fig)) continue;
-                    sk.BakeMesh(m, true); var M = Matrix4x4.TRS(sk.transform.position, sk.transform.rotation, Vector3.one); var vs = m.vertices;
-                    for (int i = 0; i < vs.Length; i++) { var w = M.MultiplyPoint3x4(vs[i]); if (w.y < bY || w.y > ust + .05f) continue; if (w.x < mn) mn = w.x; if (w.x > mx) mx = w.x; }
+                    var b = sk.bounds; if (b.max.y < bY || b.min.y > ust + .05f) continue;
+                    sk.BakeMesh(m, true); var M = Matrix4x4.TRS(sk.transform.position, sk.transform.rotation, Vector3.one); m.GetVertices(basKose); var vs = basKose;
+                    for (int i = 0; i < vs.Count; i++) { var w = M.MultiplyPoint3x4(vs[i]); if (w.y < bY || w.y > ust + .05f) continue; if (w.x < mn) mn = w.x; if (w.x > mx) mx = w.x; }
                 }
             }
             finally { Object.Destroy(m); }
