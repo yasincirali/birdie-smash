@@ -333,12 +333,18 @@ namespace BirdieSmash.Game
         // 6: 3,4 · 8: 2,9 (gökyüzü/pencere önünde tüy geç okunuyordu, zorluk sanattan geliyordu). Tablo her turu ≥4,5'e çeker;
         // 1, 2, 4, 7 zaten ≥4,5, değişmedi. Final basamağı tablo × .83 (eski .58/.70 oranı, "final gecesi"). Görsel değişirse
         // tablo yeniden ölçülür. shortcut: elle ölçülmüş tablo, görseller sık değişirse içe aktarmada ölçüme geç.
-        static readonly float[] MEKAN_PARLAK = { .70f, .70f, .60f, .70f, .58f, .60f, .70f, .54f };
+        // 2026-11-30 (yasin: "arka plana seçtiğimiz manzaralar içinde saha ve file de var, saçmalık oluyor"): v .42'den yukarısı
+        // görseldeki filenin üst bandını, direklerini ve kort kenarını da alıyordu; gerçek kortun arkasında ikinci bir file
+        // görünüyordu. Artık yalnız filenin üstü: v .64–1 (sekiz görselde direk ucu en yüksek v .63). Duvar 22 × 9 m kaldığı için
+        // en-boy bozulmasın diye yanlardan da kırpılır (u .207–.793, 900 × 369 px ≈ 2,44:1). Parlaklık tablosu yeni kırpımda aynı
+        // yöntemle yeniden ölçüldü: yalnız tur 3 .60 → .58 (4,45 → 4,71); ötekiler ≥4,5 (1: 5,1 · 2: 4,5 · 4: 9,9 · 5: 4,5 ·
+        // 6: 4,7 · 7: 12,9 · 8: 4,9). Kariyer kartındaki illüstrasyon (DunyaTuru) aynı kalır: orada kort mekânın resmidir.
+        static readonly float[] MEKAN_PARLAK = { .70f, .70f, .58f, .70f, .58f, .60f, .70f, .54f };
         static void MekanDuvar(Transform k, Texture2D mg)
         {
             const float Y = -3.6f, GEN = 22, YUK = 9;
             float p = CevreTur >= 0 && CevreTur < MEKAN_PARLAK.Length ? MEKAN_PARLAK[CevreTur] : .7f; if (CevreFinal) p *= .83f;
-            var m = Kit.Clear(new Color(p, p, p, 1), mg); m.mainTextureOffset = new Vector2(.04f, .42f); m.mainTextureScale = new Vector2(.92f, .58f);
+            var m = Kit.Clear(new Color(p, p, p, 1), mg); m.mainTextureOffset = new Vector2(.207f, .64f); m.mainTextureScale = new Vector2(.586f, .36f);
             Kit.Prim(PrimitiveType.Quad, "mekan_duvar", k, Kit.W(Court.MID, Y, YUK / 2 - .2f), new Vector3(GEN, YUK, 1), m);
         }
 

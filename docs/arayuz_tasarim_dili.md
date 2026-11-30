@@ -23,6 +23,7 @@ Kural ihlali bir tasarım tercihi değil, hatadır. Bir kuraldan bilerek sapıl�
 4. **Eşit öğe dizileri** (zorluk çipleri, maç noktaları, 2×2 rakip ızgarası): öğelerin genişlikleri ve aralıkları eşittir; dizinin tamamı kapsayıcısında ortalanır ya da iki kenara yaslanır, yarım kalmış bir son satır sola yığılmaz.
 5. **Sol kenar çizgisi**: aynı kartta başlık, açıklama, çubuk ve düğme aynı sol kenardan başlar. Çubuklar (`stat-iz`) yazıdan içeride başlamaz.
 6. **Sayılar**: tablo ve sayaçlarda sayılar sağa yaslıdır, değişen sayı yerleşimi kaydırmaz (sabit genişlik ya da `min-width`).
+7. **Hiçbir öğe kesilmez ve boşta kalmaz** (yasin, 30 Kasım 2026, Çevrimiçi › Oda'da sağ kenarı kesilen "Join" düğmesi: "bu tarz sorunların hiç olmaması lazım; her boyuttaki telefonda çalışmalı, taşmamalı ya da ortada kalmamalı"): düğme, çip, kutucuk, sekme ve yazı alanının tamamı her telefon boyunda (320×568'den 430×932'ye) ve her yazı boyunda içerik sütununun içindedir; kaydırma alanının ya da kartın kenarında kırpılmaz. Alan + düğme satırında alan esner, düğme içeriği kadar yer alır ve satır sarmaz; sığmıyorsa düğme alt satıra tam genişlikte iner. Tek başına kalan düğme ya satırı doldurur ya da kapsayıcısında ortalanır; yarım genişlikte bir kenarda asılı durmaz. `.satir` çipler içindir (yanlara 4 pt taşar); çip olmayan öğe konulan satırda yan pay sıfırlanır. Denetim: `EkranTuru.OgeTara` ("kesik öğe", `yazi_tasma.txt`).
 
 ## 3. Boyut, boşluk, renk
 
@@ -40,7 +41,7 @@ Kural ihlali bir tasarım tercihi değil, hatadır. Bir kuraldan bilerek sapıl�
 ## 5. Doğrulama (her UI PR'ında)
 
 1. Mono derleme (`birdie-unity` merdiveni).
-2. Ekran turu: `ekran/kisa-yazi-*` dalı menü turunu TR + EN, ×1 + ×2 yazı boyunda çeker. Tur `yazi_tasma.txt` (kesik, taşma, bölünen kelime, çevrilmemiş) ve `yazi_cakisma.txt` (yazı–yazı ve yazı–çubuk kesişmesi, yan boşluk asimetrisi) dosyalarını yazar. İkisinin de `toplam 0` olması beklenir; sıfır değilse PR'da nedeni açıklanır.
+2. Ekran turu: `ekran/kisa-yazi-*` dalı menü turunu TR + EN, ×1 + ×2 yazı boyunda çeker. 30 Kasım 2026'dan beri aynı tur EN ×1 ile 320×568 ve 430×932 boyunda da koşar (`kucuk_`, `buyuk_` kareleri). Tur `yazi_tasma.txt` (kesik, taşma, bölünen kelime, çevrilmemiş, kesik öğe: kenarda kırpılan düğme/çip/alan) ve `yazi_cakisma.txt` (yazı–yazı ve yazı–çubuk kesişmesi, yan boşluk asimetrisi) dosyalarını yazar. İkisinin de `toplam 0` olması beklenir; sıfır değilse PR'da nedeni açıklanır.
 3. Değişen ekranın bir karesine bakılır (küçük, tek kare).
 4. PR'da "HIG kontrolü" bölümü yazılır.
 
