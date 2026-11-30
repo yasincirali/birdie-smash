@@ -376,8 +376,9 @@ namespace BirdieSmash.Game
             // "+" ile açılıyordu; satın almayı geri yüklemek isteyen oyuncu onu bulamıyordu. Profil'in dibinde sakin bir satır;
             // eşya sayfaları dükkâna yönlendirmez (ısrar yok kuralı).
             c.Add(Grup(L.T("Mağaza")));
-            c.Add(GitSatir(L.T("Tüy dükkânı · Reklamsız"), null, DukkanAc));
-            c.Add(Yazi(L.T("Tüy paketleri, reklamsız sürüm, satın alımları geri yükle"), 12, "soluk"));
+            // 2026-11-30 inceleme (fikir 12:06 #7): satır + ayrı soluk açıklama yerine Ayarlar'ın "Nasıl oynanır" kalıbı: tek düğme,
+            // açıklama alt satırda ve dokunma alanının içinde.
+            c.Add(Dugme(L.T("Tüy dükkânı · Reklamsız") + "  ›", DukkanAc, null, L.T("Tüy paketleri, reklamsız sürüm, satın alımları geri yükle")));
             c.Add(Bosluk(20));
         }
 

@@ -21,15 +21,17 @@ namespace BirdieSmash.Game
         // Sayfa kurulmaz (2026-11-19, takılma kuralı): dokunuşta ayırma bir ✓ ikonu ve bir string.
         void SecimYerinde(VisualElement satir, int secili, Label acik, string[] acikTablo, string[] adTablo)
         {
-            for (int j = 0; j < satir.childCount; j++)
+            // 2026-11-30: kapsül satırında ilk çocuk thumb (AnaEkran.KapsulThumb); dizin yalnız çipleri sayar.
+            for (int i = 0, j = 0; i < satir.childCount; i++)
             {
-                var d = satir[j]; bool s = j == secili; d.EnableInClassList("cip--secili", s);
+                var d = satir[i]; if (d.ClassListContains("segment-thumb")) continue; bool s = j == secili; d.EnableInClassList("cip--secili", s);
                 var ic = d.Q(null, "cip-ic"); var tk = d.Q(null, "cip-tik");
                 if (s && tk == null && ic != null) { tk = Ikon(Ikonlar.Tik, 16, KOYU); tk.AddToClassList("cip-tik"); ic.Insert(0, tk); }
                 else if (!s && tk != null) tk.RemoveFromHierarchy();
                 // Açıklaması olmayan grup (Dil) yalnız adı okutur.
                 if (j < adTablo.Length && acikTablo == null) Erisim.Etiket(d, L.T(adTablo[j]), "dugme", s);
                 else if (j < adTablo.Length && j < acikTablo.Length) Erisim.Etiket(d, L.T(adTablo[j]) + ". " + L.T(acikTablo[j]), "dugme", s);
+                j++;
             }
             if (acik != null && acikTablo != null && secili >= 0 && secili < acikTablo.Length) { acik.text = L.T(acikTablo[secili]); acik.style.display = DisplayStyle.Flex; }
         }

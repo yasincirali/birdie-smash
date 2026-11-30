@@ -690,7 +690,8 @@ namespace BirdieSmash.Game
                 if (gr.AlOlur(Y.m, id)) kart.Add(Dugme(L.T("Al · {0}", m.fiyat + " " + L.T("Tüy")), () => { if (gr.Al(Y.m, id)) { root.sfx.Yukselt(); Yerel.Hap("flow"); ModelSec(Y, id, true); } }, "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16));
                 else kart.Add(HedefDugme(Y.m, id, m.fiyat - gr.eko.tuy, L.T("{0} Tüy · {1} eksik", m.fiyat, m.fiyat - gr.eko.tuy), Degisti));   // 2026-11-02 hedef eşya
             }
-            else if (du == ModelDurum.Kilitli) kart.Add(Pasif(L.T("Sv {0} gerekli", m.sv), L.T("Seviye atladıkça açılır")));
+            // 2026-11-30 inceleme (fikir 12:06 #4, §7.3): kilitli kartın dibindeki "Sv N gerekli" pasif kutusu kalktı; başlıktaki kilit +
+            // "Sv N · K seviye kaldı" aynı bilgiyi veriyor (erişim etiketi durum'la söyler), kategori sayfası 3–4 ölü kutu kısaldı.
         }
 
         void RaketDene(string id)

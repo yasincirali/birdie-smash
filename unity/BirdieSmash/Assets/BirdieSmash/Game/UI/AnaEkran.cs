@@ -519,8 +519,10 @@ namespace BirdieSmash.Game
         {
             var c = AltSayfaKur(L.T("Hızlı maç"));
             RakipSatir(c);
-            OyunSecenek(c, true);
-            AltEylem(Dugme(L.T("Hızlı maç oyna"), () =>
+            // 2026-11-30 inceleme (fikir 12:06 #1): zorluk/uzunluk seçimi sayfayı kurmadan yerinde değişir; düğmenin özet satırı da yerinde.
+            VisualElement oy = null;
+            OyunSecenek(c, true, () => { OyunSecimKirlet(); if (oy == null) return; var al = oy.Q<Label>(null, "dugme-alt"); if (al != null) al.text = HizliOzet(); Erisim.Etiket(oy, L.T("Hızlı maç oyna") + (al != null ? ", " + al.text : ""), "dugme"); });
+            AltEylem(oy = Dugme(L.T("Hızlı maç oyna"), () =>
             {
                 gez.Kapat(Gezinti.HIZLI); Uygula(gez.sekme, false);   // 2026-11-21 (fikir 22:06 #1): ilk maça giden her yolda bir kez sorulur; sayfa kapatılırsa mod yazılmaz
                 HareketOnce(() => { Ayar.kariyerModu = false; Ayar.GearHesap(); Ayar.Kaydet(); root.Oyna(); });
@@ -536,12 +538,12 @@ namespace BirdieSmash.Game
             c.Add(Grup(L.T("Rakip")));
             var r = Satir(); r.AddToClassList("cip-sarar"); r.AddToClassList("cip-iki"); c.Add(r);
             string sec = GameRoot.HizliSecili();
-            r.Add(Cip(L.T("Rastgele"), sec == null, () => { Ayar.hizliRakip = ""; Ayar.KaydetSonra(); Degisti(); }, L.T("her maç başka")));
+            r.Add(Cip(L.T("Rastgele"), sec == null, () => { Ayar.hizliRakip = ""; Ayar.KaydetSonra(); Degisti(true); }, L.T("her maç başka")));
             foreach (var id in KariyerVeri.HizliHavuz(Ayar.ilerleme))
             {
                 var st = KariyerVeri.Stil[id]; string sid = id;
                 int kG, kY; string alt = Ayar.Karne(id, out kG, out kY) ? L.T(st.ad) + " · " + kG + "–" + kY : L.T(st.ad);   // karne (fikir 23:05 #2): sayıyla, renkle değil
-                r.Add(Cip(st.isim, sec == id, () => { Ayar.hizliRakip = sid; Ayar.KaydetSonra(); Degisti(); }, alt));
+                r.Add(Cip(st.isim, sec == id, () => { Ayar.hizliRakip = sid; Ayar.KaydetSonra(); Degisti(true); }, alt));
             }
             // 2026-11-14 inceleme (fikir 02:05 #4): not havuz tamken de yazıyordu; yalnız kariyerde yenilmemiş rakip kaldıysa.
             if (KariyerVeri.HizliHavuzEksik(Ayar.ilerleme)) { var n = Yazi(L.T("Kariyerde yendiğin rakipler buraya eklenir."), 13, "soluk"); n.style.whiteSpace = WhiteSpace.Normal; c.Add(n); }
@@ -589,7 +591,7 @@ namespace BirdieSmash.Game
         }
 
         // Zorluk, maç uzunluğu (ve istenirse saha): Ayarlar ile Hızlı maç aynı işleyiciyi paylaşır (aynı anahtarlar).
-        void OyunSecenek(VisualElement c, bool saha)
+        void OyunSecenek(VisualElement c, bool saha, System.Action sonra = null)
         {
             // 2026-11-07 inceleme (fikir 00:03 #3): zorluk Ayarlar'dan kalktı; "bu maç nasıl olsun" kararı, oynamadan hemen önce
             // görülen iki yerde kalır (Hızlı maç sayfası, kariyer kartı). Ayarlar'da değişip kariyeri sessizce değiştirmiyor.
@@ -597,9 +599,9 @@ namespace BirdieSmash.Game
             var z = Satir(); z.AddToClassList("sigdir-grup"); c.Add(z);
             // 2026-11-05 unslop incelemesi (yasin "yap"): açıklama çipin içindeydi, çipler üç satıra kırılıyordu; "Kolay · topa kendin
             // gidersin" de ters okunuyordu (Kolay'da koşu otomatik). Çipte kısa ad, seçilenin açıklaması altında tek soluk satır.
-            ZorlukSatir(z, c); }
+            ZorlukSatir(z, c, true, sonra); }
             c.Add(Grup(L.T("Maç uzunluğu")));
-            var u = Satir(); c.Add(u); UzunlukSatir(u, c);
+            var u = Satir(); c.Add(u); UzunlukSatir(u, c, sonra);
             if (!saha) return;
             if (sahaAcik) c.Add(Grup(L.T("Saha")));   // kapalıyken satırın kendisi "Saha: …" der
             // 2026-11-07 inceleme (fikir 02:06 #5, defter): saha 2×2 yazı çipiydi ("Okul (ahşap)" parantezli) ve sahanın neye
@@ -610,12 +612,12 @@ namespace BirdieSmash.Game
             // Kapalı gelir: "Saha · Neon ›" değer satırı son seçimi söyler, dokununca çipler açılır (kademeli açma, §7). Seçim zaten kalıcı.
             int si = System.Array.IndexOf(CourtView.SIRA, Ayar.saha); string sAd = si >= 0 ? L.T(SAHA_KISA[si]) : "";
             var s1 = Satir(); s1.AddToClassList("sigdir-grup");   // dört ad tek ölçüde (SigdirOlc grup)
-            if (!sahaAcik) { var ac = GitSatir(L.T("Saha"), sAd, () => { sahaAcik = true; Degisti(); }); ac.style.marginTop = 12; c.Add(ac); return; }
+            if (!sahaAcik) { var ac = GitSatir(L.T("Saha"), sAd, () => { sahaAcik = true; Degisti(true); }); ac.style.marginTop = 12; c.Add(ac); return; }
             c.Add(s1);
             for (int i = 0; i < CourtView.SIRA.Length; i++)
             {
                 string id = CourtView.SIRA[i]; var sh = CourtView.SAHA[id];
-                var d = Cip(L.T(SAHA_KISA[i]), Ayar.saha == id, () => { Ayar.saha = id; Ayar.KaydetSonra(); root.SahaSecildi(); Degisti(); });
+                var d = Cip(L.T(SAHA_KISA[i]), Ayar.saha == id, () => { Ayar.saha = id; Ayar.KaydetSonra(); root.SahaSecildi(); Degisti(true); });
                 d.style.paddingLeft = d.style.paddingRight = 4f; d.style.minHeight = 44f;
                 Erisim.Etiket(d, L.T(sh.ad), "dugme", Ayar.saha == id, false);
                 var ic = d.Q(null, "cip-ic"); var alt = new VisualElement(); alt.style.flexDirection = FlexDirection.Row; alt.style.alignItems = Align.Center; alt.pickingMode = PickingMode.Ignore;
@@ -660,25 +662,55 @@ namespace BirdieSmash.Game
         // Maç uzunluğu çipleri (tuytop_target). 2026-11-08 (inceleme turu): Hızlı maç sayfası ve kariyer maç ayrıntısı aynı satırı
         // kullanır; Ayarlar › Oyun grubu kalktı. Kariyer kartı "senin seçimin" yazıp seçimi başka sayfada değiştiriyordu, Hızlı
         // maçta 21 seçen oyuncunun kariyeri sessizce 21 sayı oluyordu. Seçim oynamadan hemen önce görülen yerde; anahtar aynı.
-        void UzunlukSatir(VisualElement satir, VisualElement c)
+        // 2026-11-30 inceleme (fikir 12:06 #1, #3): sonra verilirse (Hızlı maç alt sayfası) dokunuş sayfayı kurmaz: çip, ✓, erişim ve
+        // açıklama yerinde değişir (SecimYerinde), kapsül thumb'ı kayar, bağlı yazıyı çağıran günceller. sonra yoksa (kariyer kartı:
+        // "Farkla kazan" satırı sayıya bağlı) eskisi gibi Degisti(true). Normal yazıda zorlukla aynı kapsül; büyük yazıda sarma kalır.
+        void UzunlukSatir(VisualElement satir, VisualElement c, System.Action sonra = null)
         {
             satir.AddToClassList("cip-sarar");
             // 2026-11-08 inceleme (fikir 07:05 #3): 5 sayının açıklaması "Hızlı maç" sayfasında mod adını tekrar ediyordu; süre kaldı.
-            int[] Ls = { 5, 11, 21 }; string[] La = { "5 sayı", "11 sayı", "21 sayı" }, Lb = { "Yaklaşık 2 dakika", "Kısa maç", "Resmî maç uzunluğu" };
+            int si = System.Array.IndexOf(UZ_SAYI, Ayar.target); bool kapsul = K <= 1.35f && si >= 0;
+            Label acik = si >= 0 ? Yazi(L.T(UZ_ACIK[si]), 12, "soluk") : null;
             for (int i = 0; i < 3; i++)
             {
-                int v = Ls[i]; var cp = Cip(L.T(La[i]), Ayar.target == v, () => { Ayar.target = v; Ayar.KaydetSonra(); Degisti(); });
-                Erisim.Etiket(cp, L.T(La[i]) + ". " + L.T(Lb[i]), "dugme", Ayar.target == v); satir.Add(cp);
+                int v = UZ_SAYI[i], ii = i;
+                var cp = Cip(L.T(UZ_AD[i]), Ayar.target == v, () =>
+                {
+                    Ayar.target = v; Ayar.KaydetSonra();
+                    if (sonra == null) { Degisti(true); return; }
+                    SecimYerinde(satir, ii, acik, UZ_ACIK, UZ_AD); ThumbKay(satir, ii); sonra();
+                });
+                Erisim.Etiket(cp, L.T(UZ_AD[i]) + ". " + L.T(UZ_ACIK[i]), "dugme", Ayar.target == v);
+                if (kapsul) { cp.style.flexGrow = 1f; cp.style.flexBasis = 0f; }
+                satir.Add(cp);
             }
-            int si = System.Array.IndexOf(Ls, Ayar.target); if (si >= 0) c.Add(Yazi(L.T(Lb[si]), 12, "soluk"));
+            if (kapsul) { satir.AddToClassList("segment--kapsul"); KapsulThumb(satir, si, si); }
+            if (acik != null) c.Add(acik);
         }
-        void ZorlukSatir(VisualElement satir, VisualElement c, bool aciklama = true)
+        static readonly int[] UZ_SAYI = { 5, 11, 21 };
+        static readonly string[] UZ_AD = { "5 sayı", "11 sayı", "21 sayı" }, UZ_ACIK = { "Yaklaşık 2 dakika", "Kısa maç", "Resmî maç uzunluğu" };
+        // Zorluk açıklaması + (Zor/Usta) ödül çarpanı (2026-11-30 inceleme, fikir 12:06 #2): ×1,25 hiçbir yerde yazmıyordu, oyuncu
+        // tırmanmanın karşılığını görmüyordu. Sayı Gear.ZOR_CARPAN'dan (elle ikinci kez yazılmaz). Uzunluk çarpanı yazılmaz: maç
+        // boyuyla orantılı (sayı başına adil), seçime bilgi katmıyor, "21 daha kârlı" diye yanlış okunurdu.
+        static string[] ZorlukAcikT()
+        {
+            var a = new string[4];
+            for (int i = 0; i < 4; i++) a[i] = L.T(ZORLUK_ACIK[i]) + (i >= 2 ? " · " + L.T("Ödül ×{0}", Gear.ZOR_CARPAN.ToString("0.##", L.Kultur)) : "");
+            return a;
+        }
+        void ZorlukSatir(VisualElement satir, VisualElement c, bool aciklama = true, System.Action sonra = null)
         {
             satir.AddToClassList("cip-sarar");   // dört çip: büyük yazıda sözcük kırılmaz, satır sarar
+            var za = ZorlukAcikT(); Label acik = aciklama ? Yazi(za[Mathf.Clamp(Ayar.zorluk, 0, 3)], 12, "soluk") : null;
             for (int i = 0; i < 4; i++)
             {   // VoiceOver: çip adı + kademenin açıklaması (açıklama satırı yalnız seçili için görünür; UX incelemesi 2026-11-05)
-                int v = i; var cp = Cip(L.T(Ayar.ZORLUK_AD[i]), Ayar.zorluk == v, () => { Ayar.zorluk = v; Ayar.KaydetSonra(); Degisti(true); });
-                Erisim.Etiket(cp, L.T(Ayar.ZORLUK_AD[i]) + ". " + L.T(ZORLUK_ACIK[i]), "dugme", Ayar.zorluk == v);
+                int v = i; var cp = Cip(L.T(Ayar.ZORLUK_AD[i]), Ayar.zorluk == v, () =>
+                {   // 2026-11-30 inceleme (fikir 12:06 #1): sonra varsa (alt sayfalar) yerinde; Oyna'daki açılır satır kurulup kapanır (bilerek)
+                    Ayar.zorluk = v; Ayar.KaydetSonra();
+                    if (sonra == null) { Degisti(true); return; }
+                    kapsulEski = v; SecimYerinde(satir, v, acik, za, Ayar.ZORLUK_AD); ThumbKay(satir, v); sonra();
+                });
+                Erisim.Etiket(cp, L.T(Ayar.ZORLUK_AD[i]) + ". " + za[i], "dugme", Ayar.zorluk == v);
                 // 2026-11-14 inceleme (ikinci göz, r168): dört kademe yazı genişliğinde ve seçilenin ✓'ü onu büyütüyordu; satır
                 // eğri duruyor, seçim değişince çipler yer değiştiriyordu (Maç uzunluğu satırı eşit). Normal yazıda dört eşit pay;
                 // büyük yazıda (K > 1,35) bugünkü sarma kalır.
@@ -690,43 +722,57 @@ namespace BirdieSmash.Game
             // 2026-11-16 12:05 inceleme (#1): sınıf genel ".segment" idi; Dolap/Karakter/Antrenman sekme şeritleri de "segment"
             // taşıdığı için cam kapsül + turuncu çerçeve onlara bulaşıyor, AD1'in "sekme = çizgi" dili bozuluyordu. Ayrı ad.
             // (#4, HIG UISegmentedControl): seçili zemin dört çipte değil tek "thumb" öğede; dokununca eski kademeden yenisine kayar.
-            if (K <= 1.35f) { satir.AddToClassList("segment--kapsul"); KapsulThumb(satir, Mathf.Clamp(Ayar.zorluk, 0, 3)); }
-            if (aciklama) c.Add(Yazi(L.T(ZORLUK_ACIK[Mathf.Clamp(Ayar.zorluk, 0, 3)]), 12, "soluk"));
+            if (K <= 1.35f) { int h = Mathf.Clamp(Ayar.zorluk, 0, 3); satir.AddToClassList("segment--kapsul"); KapsulThumb(satir, h, kapsulEski < 0 ? h : kapsulEski); kapsulEski = h; }
+            if (acik != null) c.Add(acik);
         }
         // Kapsül thumb'ı (2026-11-16 12:05 inceleme #4): zorluk dokunuşu yüzeyi baştan kuruyor (#124 kapsamı); thumb eski kademenin
         // yerinde, geçişsiz doğar, bir sonraki karede yeni kademeye translate ile kayar (.2 sn, USS). Yalnız transform: düzen yeniden
         // hesaplanmaz, sınıf yalnız kurulumda yazılır. Hareketi azaltta (.az-hareket) süre 0. Konum ölçülen çipten (yüzde değil):
         // kapsül iç boşluğu ve ✓ genişliği yüzdeyle kayardı. Eski kademe tek int; Oyna ve Kariyer aynı değeri paylaşır.
+        // 2026-11-30 (fikir 12:06 #1, #3): seçili kademe thumb'ın userData'sında (yerinde seçimde ThumbKay yazar; geometri geri
+        // çağrısı kurulumdaki hedefe geri sıçramasın). Segment sayısı satırdan (zorluk 4, uzunluk 3); eski kademe çağırandan.
         static int kapsulEski = -1;
-        void KapsulThumb(VisualElement satir, int hedef)
+        void KapsulThumb(VisualElement satir, int hedef, int eski)
         {
-            int eski = kapsulEski < 0 ? hedef : kapsulEski; kapsulEski = hedef;
-            var th = new VisualElement(); th.AddToClassList("segment-thumb"); th.AddToClassList("anisiz"); th.pickingMode = PickingMode.Ignore;
-            th.style.width = Length.Percent(25f); th.style.translate = new Translate(Length.Percent(eski * 100f), 0);
+            int n = Mathf.Max(1, satir.childCount);
+            var th = new VisualElement(); th.AddToClassList("segment-thumb"); th.AddToClassList("anisiz"); th.pickingMode = PickingMode.Ignore; th.userData = hedef;
+            th.style.width = Length.Percent(100f / n); th.style.translate = new Translate(Length.Percent(eski * 100f), 0);
             satir.Insert(0, th); bool ilk = true;
             satir.RegisterCallback<GeometryChangedEvent>(e =>
             {
-                int ci = ilk && eski != hedef ? eski : hedef; var cp = ci + 1 < satir.childCount ? satir[ci + 1] : null; if (cp == null) return;
+                int ci = ilk && eski != hedef ? eski : (int)th.userData; var cp = ci + 1 < satir.childCount ? satir[ci + 1] : null; if (cp == null) return;
                 th.style.width = cp.layout.width; th.style.translate = new Translate(cp.layout.x, 0);
                 if (!ilk) return; ilk = false;
                 if (eski == hedef) { th.RemoveFromClassList("anisiz"); return; }
                 th.schedule.Execute(() =>
                 {
-                    var hc = hedef + 1 < satir.childCount ? satir[hedef + 1] : null; if (hc == null) return;
+                    int g = (int)th.userData; var hc = g + 1 < satir.childCount ? satir[g + 1] : null; if (hc == null) return;
                     th.RemoveFromClassList("anisiz"); th.style.width = hc.layout.width; th.style.translate = new Translate(hc.layout.x, 0);
                 });
             });
         }
+        // Yerinde seçim: thumb yeni segmente kayar (USS .2 sn translate; eşit paylı segmentlerde genişlik değişmez).
+        static void ThumbKay(VisualElement satir, int hedef)
+        {
+            var th = satir.Q(null, "segment-thumb"); if (th == null) return; th.userData = hedef;
+            var hc = hedef + 1 < satir.childCount ? satir[hedef + 1] : null; if (hc == null || hc.layout.width <= 0) return;
+            th.style.width = hc.layout.width; th.style.translate = new Translate(hc.layout.x, 0);
+        }
+        // Oyun seçimi (zorluk, uzunluk, saha, rakip) değişti: onları gösteren Oyna ve Kariyer sonraki açılışta kurulur.
+        void OyunSecimKirlet() { kirli[(int)Sekme.Oyna] = true; kirli[(int)Sekme.Kariyer] = true; }
+
         // Ayar değişti: görünen yüzey (alt sayfa / sayfa / sekme) yeniden kurulur; kaydırma yeri ScrollView'de kalır.
         // yalnizZorluk (2026-11-16 inceleme, fikir 02:05 #4): zorluk çipi dört sekmeyi ve üst şeridi kirletiyordu; Dolap ve Profil
         // bir sonraki açılışta boşuna yeniden kuruluyordu. Zorluğu yalnız Oyna (çipler, OYNA alt satırı) ve Kariyer (maç kartı)
         // gösterir; yalnız onlar kirlenir, üst şerit kurulmaz. Görünen yüzey bugünkü gibi yeniden kurulur (✓ ölçüsü Sigdir'de).
+        // 2026-11-30 inceleme (fikir 12:06 #1): uzunluk, saha ve rakip de yalnız Oyna ve Kariyer'i ilgilendirir (üst şerit, Dolap,
+        // Profil onları okumuyor); üçü de true ile çağırır. Ad geniş anlamıyla "oyunSecimi".
         // Ayrı aşırı yükleme (isteğe bağlı parametre değil): Degisti yöntem grubu olarak Action'a veriliyor (KarakterOdasi, SoyunmaOdasi,
         // DegistiSonra); isteğe bağlı parametre o dönüşümü kırıyordu (r195 CS1503).
         void Degisti() { Degisti(false); }
-        void Degisti(bool yalnizZorluk)
+        void Degisti(bool oyunSecimi)
         {
-            if (yalnizZorluk) { kirli[(int)Sekme.Oyna] = true; kirli[(int)Sekme.Kariyer] = true; }
+            if (oyunSecimi) OyunSecimKirlet();
             else { for (int i = 0; i < 4; i++) kirli[i] = true; ustKirli = true; }
             string altS = gez.AcikAltSayfa;
             if (altS != null) { var eski = altSayfa != null ? altSayfa.Q<ScrollView>() : null; Vector2 of = eski != null ? eski.scrollOffset : Vector2.zero; AltSayfaYenidenKur(altS); KaydirmaGeri(altSayfa, of); }
