@@ -338,15 +338,25 @@ namespace BirdieSmash.Game
         // görünüyordu. Artık yalnız filenin üstü: v .64–1 (sekiz görselde direk ucu en yüksek v .63). Duvar 22 × 9 m kaldığı için
         // en-boy bozulmasın diye yanlardan da kırpılır (u .207–.793, 900 × 369 px ≈ 2,44:1). Parlaklık tablosu yeni kırpımda aynı
         // yöntemle yeniden ölçüldü: yalnız tur 3 .60 → .58 (4,45 → 4,71); ötekiler ≥4,5 (1: 5,1 · 2: 4,5 · 4: 9,9 · 5: 4,5 ·
-        // 6: 4,7 · 7: 12,9 · 8: 4,9). Kariyer kartındaki illüstrasyon (DunyaTuru) aynı kalır: orada kort mekânın resmidir.
+        // 6: 4,7 · 7: 12,9 · 8: 4,9). Kariyer kartı (DunyaTuru.MekanSahne) aynı gece aynı kortsuz kısma geçti (aşağıda MEKAN_V0).
         static readonly float[] MEKAN_PARLAK = { .70f, .70f, .58f, .70f, .58f, .60f, .70f, .54f };
         static void MekanDuvar(Transform k, Texture2D mg)
         {
             const float Y = -3.6f, GEN = 22, YUK = 9;
             float p = CevreTur >= 0 && CevreTur < MEKAN_PARLAK.Length ? MEKAN_PARLAK[CevreTur] : .7f; if (CevreFinal) p *= .83f;
-            var m = Kit.Clear(new Color(p, p, p, 1), mg); m.mainTextureOffset = new Vector2(.207f, .64f); m.mainTextureScale = new Vector2(.586f, .36f);
-            Kit.Prim(PrimitiveType.Quad, "mekan_duvar", k, Kit.W(Court.MID, Y, YUK / 2 - .2f), new Vector3(GEN, YUK, 1), m);
+            // 2026-11-30 gece (yasin TF'de: "hala ortam arka planında kort çizili gözüküyor"): kırpım malzemenin doku kaydırmasıyla
+            // (mainTextureOffset/Scale) veriliyordu, ama Kit.Clear'ın gölgelendiricisi Sprites/Default _MainTex_ST'yi okumaz; iki
+            // kırpım da (v .42 ve v .64) cihazda hiç uygulanmadı, görselin tamamı (kort ve file dahil) duvara geriliyordu. Kırpım
+            // artık ağın kendi UV'sinde: gölgelendiriciden bağımsız. Kare kilidi: ekran turu `saha` kipi mekan_<n> kareleri.
+            var m = Kit.Clear(new Color(p, p, p, 1), mg);
+            var g = Kit.Prim(PrimitiveType.Quad, "mekan_duvar", k, Kit.W(Court.MID, Y, YUK / 2 - .2f), new Vector3(GEN, YUK, 1), m);
+            var mf = g.GetComponent<MeshFilter>(); var ag = mf.mesh; var uv = ag.uv;   // .mesh: bu duvara özel kopya, paylaşılan Quad bozulmaz
+            for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(MEKAN_U0 + uv[i].x * (1 - 2 * MEKAN_U0), MEKAN_V0 + uv[i].y * (1 - MEKAN_V0));
+            ag.uv = uv;
         }
+        // Görselin kortsuz/filesiz kısmı: v MEKAN_V0'dan yukarısı (sekiz görselde direk ucu en yüksek v .63). Kariyer kartı
+        // (DunyaTuru.MekanSahne) aynı sınırı kullanır; görsel değişirse tek yerden.
+        public const float MEKAN_V0 = .64f, MEKAN_U0 = .207f;
 
         // Salonun üstü (2026-11-06, yasin: "yüksek clearlarda daha gerçeğe uygun kaplamalarla doldurulmalı"; öneri artifact'i YAP).
         // Top tepedeyken kamera tribünün üstüne bakıyor, orası tek degrade duvardı. Araştırma (BWF tesis şartnamesi, yayın
