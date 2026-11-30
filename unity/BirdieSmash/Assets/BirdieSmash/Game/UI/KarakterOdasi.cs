@@ -459,7 +459,9 @@ namespace BirdieSmash.Game
         void ModelCipleri(VisualElement c)
         {
             if (root.vitrin == null || root.vitrin.deneModel == null) modelAday = null;   // deneme bırakıldıysa (sekme/kategori) görmeden alma yok
-            c.Add(Grup(L.T("Oyuncu modeli"))); var m = Satir(); m.style.flexWrap = Wrap.Wrap; c.Add(m);
+            // 2026-11-30 (kesik öğe denetiminin ilk koşusu, r331): ×2 yazıda model çipleri sarmayıp ekranın sağından taşıyordu (Kedi 378..528,
+            // Panda 536..686 / 375). Büyük yazıda öteki seçim satırları gibi alt alta (.secim), normal boyda değişmez.
+            c.Add(Grup(L.T("Oyuncu modeli"))); var m = Satir(); m.AddToClassList("secim"); c.Add(m);
             for (int i = 0; i < Ayar.MODELLER.Length; i++)
             {
                 modelAltL[i] = null;

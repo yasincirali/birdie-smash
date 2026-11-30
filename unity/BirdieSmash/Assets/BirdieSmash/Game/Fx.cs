@@ -220,7 +220,10 @@ namespace BirdieSmash.Game
         static float[] HedefAlan(Match M)
         {
             var oa = M != null ? M.OgrA() : null; if (oa == null || oa.bilgi != null) return null;
-            if (oa.dril != null) return M.DrilAlan();
+            // 2026-11-30 (yasin: "halfcourtta sınır belirten çizgiler kaldırılabilir olmalı"): Sonsuz ralli ve Serbest antrenmanda bant
+            // yalnız yarım sahanın sınırını gösterir; tercih kapalıysa çizilmez (kural aynı). Yıldızlı görevlerin hedef bandı kalır:
+            // orada bant görevin kendisi.
+            if (oa.dril != null) { if (!GameRoot.antSinir && (oa.dril.id == Sonsuz.ID || oa.dril.id == Sonsuz.SerbestTanim.id)) return null; return M.DrilAlan(); }
             if (oa.servis != null) return null; string k = M.OgrIstenen(oa); float[] h;
             if (k == null || !Match.OGR_HEDEF.TryGetValue(k, out h)) return null; hBuf[0] = Court.SL; hBuf[1] = Court.SR; hBuf[2] = h[0]; hBuf[3] = h[1]; return hBuf;
         }

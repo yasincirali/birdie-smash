@@ -88,6 +88,13 @@ namespace BirdieSmash.Game
             var sy = Satir(); sy.AddToClassList("cip-sarar"); c.Add(sy);
             yc = Cip(L.T("Yarım saha"), Sonsuz.yarim, () => { GameRoot.SonsuzYarimSec(!Sonsuz.yarim); yaz(); kartYaz(); });
             sy.Add(yc); yaz();
+            // 2026-11-30 (yasin: "antrenman kısmında istenirse topu takip eden çizgi kaldırılabilsin; halfcourtta sınır belirten çizgiler
+            // kaldırılabilir olmalı"): aynı satırda iki aç/kapa çipi, varsayılan açık. Seçili = çiziliyor. Top izi bütün antrenmanlarda,
+            // saha sınırı Sonsuz ralli ve Serbest antrenmanın yarım saha bandında geçerli (GameRoot.antIz / antSinir).
+            VisualElement izc = null, snc = null;
+            izc = Cip(L.T("Top izi"), GameRoot.antIz, () => { GameRoot.AntIzSec(!GameRoot.antIz); CipDurum(izc, GameRoot.antIz); });
+            snc = Cip(L.T("Saha sınırı"), GameRoot.antSinir, () => { GameRoot.AntSinirSec(!GameRoot.antSinir); CipDurum(snc, GameRoot.antSinir); });
+            sy.Add(izc); sy.Add(snc);
             // 2026-11-26 inceleme (fikir 17:06 #6, §7.2; Badminton League/Brawl Stars eğitimi bitince ana yüzeyde tutmaz): biten ders
             // Sonsuz ralli ile aynı ağırlıkta kart olarak duruyordu; artık görev listesinin dibinde tek satır, Sonsuz ralli tam genişlik.
             // 2026-11-29: Serbest antrenman kartı Sonsuz rallinin yanına geçince üç kart bir satıra sığmıyordu; Temel ders (yalnız

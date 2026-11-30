@@ -1488,3 +1488,10 @@
 /* 4 · Seviye şeridi: mürekkep iz üstünde limon (≈11:1), 8 pt; açık hapın üstünde boş kısım da seçilir. */
 .ust-xp { width: 84px; height: 8px; margin: 2px 0 0 0; border-radius: 4px; background-color: var(--cta-ink); }
 .ust-xp .cubuk-dolu { border-radius: 4px; }
+
+/* 2026-11-30 (yasin: "close butonları güzel bir tasarımla çarpı işareti olabilir"): alt sayfa kapatma düğmesi, üst haplarla aynı
+   açık parlak yüzeyde yuvarlak 44 pt; içinde mürekkep çarpı (AnaEkran.AltSayfaAc). Kontur ve dolgu dokudan. */
+.kapat-dugme, .kapat-dugme:active { width: 44px; height: 44px; padding: 0; margin: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; }
+.kapat-dugme:active { scale: 0.92 0.92; }
+.az-hareket .kapat-dugme:active { scale: 1 1; }

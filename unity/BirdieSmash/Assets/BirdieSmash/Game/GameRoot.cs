@@ -363,8 +363,15 @@ namespace BirdieSmash.Game
         // ve 10/20/30 eşiği ilk kez geçildiyse tek satır. Kayıt tuytop_sonsuz (int, buluta gider). Düğme "Bir daha".
         public static int SonsuzRekor { get { return PlayerPrefs.GetInt(Sonsuz.Anahtar, 0); } }
         public static int SonsuzRekorZ(int z) { return PlayerPrefs.GetInt(Sonsuz.AnahtarZY(z, Sonsuz.yarim), 0); }
-        public static void SonsuzZorlukYukle() { Sonsuz.zorluk = Mathf.Clamp(PlayerPrefs.GetInt(Sonsuz.ZORLUK_ANAHTAR, 0), 0, 3); Sonsuz.yarim = PlayerPrefs.GetInt(Sonsuz.YARIM_ANAHTAR, 0) == 1; }
+        public static void SonsuzZorlukYukle() { Sonsuz.zorluk = Mathf.Clamp(PlayerPrefs.GetInt(Sonsuz.ZORLUK_ANAHTAR, 0), 0, 3); Sonsuz.yarim = PlayerPrefs.GetInt(Sonsuz.YARIM_ANAHTAR, 0) == 1; antIz = PlayerPrefs.GetInt(ANT_IZ_ANAHTAR, 1) == 1; antSinir = PlayerPrefs.GetInt(ANT_SINIR_ANAHTAR, 1) == 1; }
         // 2026-11-28 (yasin: "endlesta sadece halfcourt antrenman modu da olmalı"): yarım saha seçimi kalıcı, rekoru ayrı (Sonsuz.AnahtarZY).
+        // 2026-11-30 (yasin: "antrenman kısmında istenirse topu takip eden çizgi kaldırılabilsin; halfcourtta sınır belirten çizgiler
+        // kaldırılabilir olmalı"): iki görünüm tercihi, yalnız Antrenman'da geçerli (maçta iz ve çizgiler hep açık). Varsayılan
+        // açık; kural değişmez (yarım sahada dışarı yine dışarı), yalnız top izi ve hedef bandı çizilmez. Cihaz tercihi.
+        public const string ANT_IZ_ANAHTAR = "tuytop_ant_iz", ANT_SINIR_ANAHTAR = "tuytop_ant_sinir";
+        public static bool antIz = true, antSinir = true;
+        public static void AntIzSec(bool a) { antIz = a; PlayerPrefs.SetInt(ANT_IZ_ANAHTAR, a ? 1 : 0); }
+        public static void AntSinirSec(bool a) { antSinir = a; PlayerPrefs.SetInt(ANT_SINIR_ANAHTAR, a ? 1 : 0); }
         public static void SonsuzYarimSec(bool y) { Sonsuz.yarim = y; PlayerPrefs.SetInt(Sonsuz.YARIM_ANAHTAR, y ? 1 : 0); }
         public static void SonsuzZorlukSec(int z) { Sonsuz.zorluk = Mathf.Clamp(z, 0, 3); PlayerPrefs.SetInt(Sonsuz.ZORLUK_ANAHTAR, Sonsuz.zorluk); }
         public void SonsuzOyna() { DrilOyna(Sonsuz.ID); }

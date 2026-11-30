@@ -73,6 +73,14 @@ namespace BirdieSmash.Game
                 Ayar.antrenman = true; if (root.ui != null) root.ui.Kirlet(); rap.AppendLine("yazı turu: düzenli menü (antrenman=" + Ayar.antrenman + ", galibiyet=" + Ayar.wins + ")");
                 yield return MenuTuru("", true); Ayar.yaziTest = 2; yield return MenuTuru("x2_", true); Ayar.yaziTest = 0;
                 { string d0 = Ayar.dil; Ayar.dil = "tr"; root.ui.Kirlet(); yield return MenuTuru("tr_", true); Ayar.yaziTest = 2; yield return MenuTuru("x2_tr_", true); Ayar.yaziTest = 0; Ayar.dil = d0; root.ui.Kirlet(); }
+                // 2026-11-30 (yasin: "her boyuttaki telefonda da çalışabilmeli, taşmamalı"): aynı menü turu en küçük (320×568, 4 inç) ve
+                // en büyük (430×932) telefon boyunda da taranır; EN ×1 (en uzun metinler). Pencere sonunda eski boya döner.
+                {
+                    int yw = Screen.width, yh = Screen.height;
+                    yield return Boyut(320, 568); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("kucuk_", true);
+                    yield return Boyut(430, 932); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("buyuk_", true);
+                    yield return Boyut(yw, yh); root.ui.Kirlet();
+                }
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
             }
             if (kip == "gorsel")
@@ -1546,6 +1554,7 @@ namespace BirdieSmash.Game
                 string sinif = string.Join(".", te.GetClasses()); string tm = m.Replace("\n", " ⏎ ");
                 tasma.AppendLine(ad + " · " + neden + " · ." + sinif + " · \"" + tm + "\""); tasmaSay++;
             });
+            OgeTara(ad, k, pw, ph);
             File.WriteAllText(Path.Combine(dir, "yazi_tasma.txt"), "toplam " + tasmaSay + "\n" + tasma);
             Cakisma(ad, k, pw, ph);
         }
@@ -1557,6 +1566,42 @@ namespace BirdieSmash.Game
         //  - ekran genişliğinin %70'inden geniş kartın (.kart, .tur-kart, .bilgi-kart …) sol ve sağ boşluğu 1,5 px'ten fazla farklıysa
         //    "asimetri" (yatay kaydırmadaki kartlar hariç).
         readonly StringBuilder cakisma = new StringBuilder(); int cakismaSay;
+        // Kesilen dokunulur öğe taraması (2026-11-30, yasin, Çevrimiçi › Oda görseli: "Join butonu sığmamış, bu tarz sorunların hiç
+        // olmaması lazım, kural koyup bir denetim de koyalım; her boyuttaki telefonda çalışmalı, taşmamalı"; kural §2.7). YaziTara
+        // yalnız yazıyı ölçüyordu: "Join" yazısı kutusuna sığıyordu ama düğmenin kendisi kaydırma alanının sağ kenarında 4 pt
+        // kesikti. Burada görünen her düğme, çip, kutucuk, sekme ve yazı alanının çizilen kutusu, onu kırpan her atanın (kaydırma
+        // görünümü ya da koddan overflow: hidden) ve ekranın yatay sınırıyla karşılaştırılır; .75 pt'ten fazla dışarıdaysa "kesik öğe".
+        // Yatay kaydırmanın içindeki öğe sayılmaz (kenarda kırpılması kalıbın kendisi). Sonuç yazi_tasma.txt'e, aynı toplama.
+        static readonly string[] OGE_SINIF = { "dugme", "cip", "karo", "cta", "sekme", "dokunulur" };
+        void OgeTara(string ad, VisualElement k, float pw, float ph)
+        {
+            var gorulen = new HashSet<string>();
+            k.Query<VisualElement>().ForEach(v =>
+            {
+                bool oge = v is TextField; if (!oge) foreach (var c in OGE_SINIF) if (v.ClassListContains(c)) { oge = true; break; }
+                if (!oge) return;
+                for (VisualElement e = v; e != null; e = e.parent)
+                    if (e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden || e.resolvedStyle.opacity < .05f) return;
+                var wb = v.worldBound; if (float.IsNaN(wb.width) || wb.width <= 0 || wb.yMax < 0 || wb.yMin > ph) return;
+                float sol = 0, sag = pw; string kim = "ekran";
+                for (VisualElement e = v.parent; e != null; e = e.parent)
+                {
+                    if (e is ScrollView ys && ys.mode != ScrollViewMode.Vertical) return;
+                    bool kirpar = (e.style.overflow.keyword == StyleKeyword.Undefined && e.style.overflow.value == Overflow.Hidden) || (e.parent is ScrollView ks && ks.contentViewport == e);   // USS'ten gelen overflow çözülmüş stilde okunmuyor; kaydırma görünümü ve koddan kırpılanlar
+                    if (!kirpar) continue;
+                    var eb = e.worldBound; if (float.IsNaN(eb.width) || eb.width <= 0) continue;
+                    if (eb.yMax < wb.yMin || eb.yMin > wb.yMax) return;
+                    if (eb.xMin > sol) { sol = eb.xMin; kim = OgeAd(e); }
+                    if (eb.xMax < sag) { sag = eb.xMax; kim = OgeAd(e); }
+                }
+                if (wb.xMin >= sol - .75f && wb.xMax <= sag + .75f) return;
+                string neden = "kesik öğe x " + wb.xMin.ToString("F0") + ".." + wb.xMax.ToString("F0") + " / " + sol.ToString("F0") + ".." + sag.ToString("F0") + " (" + kim + ")";
+                var te = v.Q<TextElement>(); string m = te != null && !string.IsNullOrEmpty(te.text) ? te.text.Replace("\n", " ⏎ ") : "";
+                if (!gorulen.Add(m + neden)) return;
+                tasma.AppendLine(ad + " · " + neden + " · ." + string.Join(".", v.GetClasses()) + " · \"" + m + "\""); tasmaSay++;
+            });
+        }
+        static string OgeAd(VisualElement e) { foreach (var c in e.GetClasses()) return "." + c; return e.GetType().Name; }
         class YK { public Rect r; public TextElement te; public VisualElement kat; }
         readonly List<YK> yaziKutu = new List<YK>(); readonly HashSet<string> cakGor = new HashSet<string>();
         void CakYaz(string ad, string neden, string a, string b) { if (!cakGor.Add(neden + a + b)) return; cakisma.AppendLine(ad + " · " + neden + " · \"" + a.Replace("\n", " ⏎ ") + "\"" + (b != null ? " ↔ \"" + b.Replace("\n", " ⏎ ") + "\"" : "")); cakismaSay++; }
