@@ -124,7 +124,10 @@ namespace BirdieSmash.Game
                     return;
             }
             ugsKab.Add(Grup(L.T("Koda katıl")));
-            var sat = Satir("oda-katil"); sat.style.alignItems = Align.Center; ugsKab.Add(sat);
+            // 2026-11-30 (yasin, cihaz görseli: "Join butonu sığmamış, bu tarz sorunların hiç olmaması lazım"): .satir çipler için yanlara
+            // 4 pt taşar (çipin kendi 4 pt kenar payını yutar); düğmenin yan payı yok, sağ kenarı içerik sütununun 4 pt dışına çıkıp
+            // kaydırma alanında kesiliyordu. Bu satır taşmaz ve sarmaz: alan esner, düğme içeriği kadar. Denetim: EkranTuru.OgeTara.
+            var sat = Satir("oda-katil"); sat.style.alignItems = Align.Center; sat.style.marginLeft = 0f; sat.style.marginRight = 0f; sat.style.flexWrap = Wrap.NoWrap; ugsKab.Add(sat);
             var tf = new TextField { value = ugsGirdi, maxLength = 8 }; tf.AddToClassList("ad-alan"); tf.style.flexGrow = 1f; tf.style.flexShrink = 1f; tf.style.minWidth = 0f; tf.style.marginRight = 8;
             tf.RegisterValueChangedCallback(e => ugsGirdi = e.newValue);
             Erisim.Etiket(tf, L.T("Arkadaşının oda kodu"), "metin_alani", false, false, ugsGirdi); sat.Add(tf);
