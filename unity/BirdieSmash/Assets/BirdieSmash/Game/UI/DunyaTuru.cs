@@ -228,7 +228,9 @@ namespace BirdieSmash.Game
             {
                 bool simdi = false, tamam = true, acik = false;
                 for (int b = b0; b < b0 + n[i]; b++) { int g = KariyerVeri.Global(t, b); if (!p.Kazanildi(g)) tamam = false; if (p.Acik(g)) acik = true; if (g == sira && p.Acik(g)) simdi = true; }
-                var l = Yazi(L.T(ad[i]), 12, simdi ? "durum-simdi" : tamam || acik ? "kalin" : "soluk"); if (simdi) l.AddToClassList("kalin");
+                // 2026-12-01 inceleme (fikir 02:06 #4, r333): şimdiki grubun etiketi sarıydı; sarı halka ve sarı Oyna ile üçüncü sarı
+                // (27 Kas: sarı yalnız Oyna ve şimdi düğümünde). "Şimdi" bilgisi halkada ve "Durak 1/6"da, etiket beyaz kalın.
+                var l = Yazi(L.T(ad[i]), 12, tamam || acik || simdi ? "kalin" : "soluk");
                 l.style.flexGrow = n[i]; l.style.flexBasis = 0; l.style.unityTextAlign = TextAnchor.MiddleCenter; SozcukSigdir(l); et.Add(l);
             }
             return kap;

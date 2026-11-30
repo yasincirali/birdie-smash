@@ -110,7 +110,9 @@ namespace BirdieSmash.Game
             if (Ayar.antrenman && !root.bekleyen) row.Add(GunlukKaro());
             // 2026-11-23 Oyna A detayı: çipte ad + tek kısa veri satırı (önceki karonun bilgisi: sayı, yıldız, ödül); 2×2 dizilir.
             row.Add(Karo(Ikonlar.Simsek, L.T("Hızlı maç"), L.T("{0} sayı", Ayar.target), GameRoot.HizliSecili() != null ? KariyerVeri.Stil[GameRoot.HizliSecili()].isim : L.T("Rastgele rakip"), null, HizliMacAc, L.T("Hızlı maç") + ", " + HizliOzet()));
-            CipAlt(row[row.childCount - 1], L.T("{0} sayı", Ayar.target) + " · " + L.T(Ayar.ZorlukAd));
+            // 2026-12-01 inceleme (fikir 02:06 #5): çip, hemen üstteki Oyna'nın "5 sayı · Orta"sını tekrar ediyordu. Hızlı maçı
+            // kariyerden ayıran şey rakip: seçili tarz ya da "Rastgele rakip" (Karo'ya giden değer). Sayı ve zorluk yalnız Oyna'da.
+            CipAlt(row[row.childCount - 1], GameRoot.HizliSecili() != null ? KariyerVeri.Stil[GameRoot.HizliSecili()].isim : L.T("Rastgele rakip"));
             var p2 = Ayar.ilerleme;
             row.Add(Karo(Ikonlar.Hedef, L.T("Antrenman"), p2.AntrenmanYildiz + "/" + Dril.ToplamYildiz, L.T("yıldız"), Ikonlar.YildizDolu, AntrenmanAc,
                 L.T("Antrenman") + ", " + L.T("{0}/{1} yıldız · Temel ders ve {2} görev", p2.AntrenmanYildiz, Dril.ToplamYildiz, Dril.Liste.Length)));
@@ -236,12 +238,20 @@ namespace BirdieSmash.Game
         {
             var z = new VisualElement(); z.AddToClassList("cta-zorluk");
             z.Add(Yazi(L.T("Zorluk"), 12, "cta-zorluk-ust"));   // 2026-11-27: 12 pt alt sınır, soluklaştırma kalktı (fikir 12:06 #3)
-            z.Add(Yazi(L.T(Ayar.ZorlukAd), 15, "cta-zorluk-ad"));   // 2026-11-28: bu satır bir birleştirmede üstteki yorumun içine kaymıştı, Oyna kartında zorluk adı görünmüyordu
+            // 2026-12-01 inceleme (fikir 02:06 #2, r333): parça dokunulur görünmüyordu ("Medium" etiket gibi okunuyordu), yorumdaki
+            // aşağı ok hiç eklenmemişti. Adın sağında ok; açıkken 180° döner (#3, USS .cta-zorluk-ok, hareketi azaltta anlık).
+            var adSat = new VisualElement(); adSat.style.flexDirection = FlexDirection.Row; adSat.style.alignItems = Align.Center; adSat.pickingMode = PickingMode.Ignore;
+            adSat.Add(Yazi(L.T(Ayar.ZorlukAd), 15, "cta-zorluk-ad"));   // 2026-11-28: bu satır bir birleştirmede üstteki yorumun içine kaymıştı, Oyna kartında zorluk adı görünmüyordu
+            var ok = Ikon(Ikonlar.Asagi, 12, CTA_MUREKKEP); ok.AddToClassList("cta-zorluk-ok"); adSat.Add(ok); z.Add(adSat);
             int ik = cta.IndexOf(cta.Q<VisualElement>(null, "cta-ikon")); if (ik < 0) cta.Add(z); else cta.Insert(ik, z);
             var satir = Satir("zorluk-acilir"); satir.style.display = DisplayStyle.None; ZorlukSatir(satir, c, false); c.Add(satir);
             z.AddManipulator(new Clickable(() =>
             {
                 Tik(); bool ac = satir.resolvedStyle.display == DisplayStyle.None;
+                // 2026-12-01 inceleme (fikir 02:06 #3): satır tek karede beliriyordu, göz neyin açıldığını izlemiyordu. Açılışta bir kare
+                // .zorluk-acilir--gir (opacity 0, 8 px yukarıda) ile girer, sınıf kalkınca .16 sn süzülür. Yükseklik animasyonu yok
+                // (yerleşim turu pahalı); yalnız transform/opacity, ek ayırma yok.
+                if (ac) { satir.AddToClassList("zorluk-acilir--gir"); satir.schedule.Execute(() => satir.RemoveFromClassList("zorluk-acilir--gir")).StartingIn(16); }
                 satir.style.display = ac ? DisplayStyle.Flex : DisplayStyle.None; z.EnableInClassList("cta-zorluk--acik", ac);
                 Erisim.Etiket(z, L.T("Zorluk") + ", " + L.T(Ayar.ZorlukAd), "dugme", ac);
             }));

@@ -252,10 +252,17 @@ namespace BirdieSmash.Game
         void SozcukSigdir(Label l)
         {
             float taban = l.style.fontSize.value.value; if (taban <= 0) return;
+            // 2026-12-01 inceleme (fikir 02:06 #6, TAKILMA YOK): geri çağırım her yerleşim değişiminde (yalnız y kayması, kardeş
+            // büyümesi, zorluk satırı açılınca) metni Split ile bölüp ölçüyordu (her seferinde dizi + dizgiler). Genişlik, metin ve
+            // çözülmüş boyut aynıysa sonuç da aynı: atla. En uzun sözcük metin değişince bir kez bulunur. Boyut değişince bir tur
+            // daha koşar (eski davranıştaki doğrulama turu).
+            float sonW = -1, sonBoy = -1; string sonMetin = null, uzun = "";
             l.RegisterCallback<GeometryChangedEvent>(e =>
             {
                 float w = l.contentRect.width, simdi = l.resolvedStyle.fontSize; if (float.IsNaN(w) || w <= 1 || float.IsNaN(simdi) || simdi <= 0) return;
-                string uzun = ""; foreach (var sz in l.text.Split(' ', '\n')) if (sz.Length > uzun.Length) uzun = sz; if (uzun.Length < 2) return;
+                if (Mathf.Abs(w - sonW) < .5f && simdi == sonBoy && ReferenceEquals(l.text, sonMetin)) return;
+                if (!ReferenceEquals(l.text, sonMetin)) { uzun = ""; foreach (var sz in l.text.Split(' ', '\n')) if (sz.Length > uzun.Length) uzun = sz; }
+                sonW = w; sonBoy = simdi; sonMetin = l.text; if (uzun.Length < 2) return;
                 float gen = l.MeasureTextSize(uzun, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x * taban / simdi; if (gen <= 0) return;
                 float hedef = Mathf.Clamp(Mathf.Floor(taban * Mathf.Min(1, (w - 2) / gen) * 2) / 2, Mathf.Min(taban, YAZI_MIN), taban);
                 // 2026-11-19 inceleme (fikir 02:05 Ayarlar #1, r197 "Settings" 11 pt): büyümeyen etiketin genişliği yazının kendisi;
