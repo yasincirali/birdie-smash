@@ -373,8 +373,8 @@ namespace BirdieSmash.Game
             // (246 satır). (2) O dilimin ortadaki %59'u 22 m'lik duvara geriliyordu: duvarın tamamı ekrana sığdığı için ~600 kaynak
             // piksel 1170 ekran pikseline yayılıyordu (2 kat büyütme). Şimdi görsel dosyada kortsuz dilime kırpılı (1536×366, tam
             // boy içe aktarılır, DokuAyar) ve dilimin TAMAMI 22 m'ye oturur: 1536 kaynak piksel, büyütme yok. En-boy korunur,
-            // resim 5,24 m yüksek; üstü duvarın tepesine kadar resmin en üst satırıyla (dosyada yatayda düzleştirilmiş gökyüzü/tavan
-            // rengi) uzar ve yukarı doğru kararır: yüksek clear'da kameranın gördüğü yer boş kalmaz, top orada koyu zeminde okunur.
+            // resim 5,24 m yüksek; üstü duvarın tepesine kadar resmin en üst satırıyla (dosyada üst 64 satır gökyüzü/tavan rengine
+            // yumuşakça erir: palmiye ve kiriş düz kesilmez, yasin "long arc shotlarda da sırıtmamalı") uzar ve yukarı doğru kararır: yüksek clear'da kameranın gördüğü yer boş kalmaz, top orada koyu zeminde okunur.
             // Kırpım ağın UV'sinde (30 Kas: Sprites/Default _MainTex_ST okumaz). Kare kilidi: ekran turu `saha` kipi mekan_<n>_mac.
             // 2026-12-01 ikinci not (yasin: "manzara ortalanmalı"): resim duvarın dibinden başlıyordu; alttaki 2 m'yi ön tribün ve
             // seyirci örtüyor, ufuk çizgisi ve şehir silueti kafaların arkasında kalıyordu. r333 karesinden ölçüm: seyircinin üstü
