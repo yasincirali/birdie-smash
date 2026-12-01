@@ -140,25 +140,30 @@ namespace BirdieSmash.Game
             // sönerdi (inceleme ajanı bulgusu). Dış kap geçişsiz, yalnız yer tutar.
             liste.Clear(); var ic = new VisualElement(); ic.AddToClassList("ant-liste");
             if (gecis && !Ayar.reduce) { ic.AddToClassList("koz-solgun"); ic.schedule.Execute(() => ic.RemoveFromClassList("koz-solgun")).StartingIn(16); }
-            foreach (var d in Dril.Liste) if (d.grup == Dril.GRUP[antSaha]) ic.Add(DrilSatir(d));
+            // 2026-12-01 inceleme (fikir 12:06 #5): sayfada "buraya dokun" diyen öğe yoktu, sıradaki görev yıldızlardan çıkarılıyordu.
+            // Seçili sahadaki ilk 3 yıldızsız görev Kariyer'in şimdi düğümüyle aynı işaret (dugum.simdiki) + "Sıradaki" yazısı alır.
+            // Birincil sarı düğme eklenmez (iki kartın eşit ağırlığı, yasin 29 Kas).
+            bool siraVar = false;
+            foreach (var d in Dril.Liste) if (d.grup == Dril.GRUP[antSaha]) { bool sr = !siraVar && Ayar.ilerleme.DrilYildiz(d.id) < 3; siraVar |= sr; ic.Add(DrilSatir(d, sr)); }
             liste.Add(ic);
         }
 
-        VisualElement DrilSatir(DrilTanim d)
+        VisualElement DrilSatir(DrilTanim d, bool sira = false)
         {
             var pr = Ayar.ilerleme; int y = pr.DrilYildiz(d.id);
-            var kart = Kart("dugum"); string id = d.id; kart.AddManipulator(new Clickable(() => { Tik(); DrilKartAc(id); }));
+            var kart = Kart("dugum"); if (sira) kart.AddToClassList("simdiki"); string id = d.id; kart.AddManipulator(new Clickable(() => { Tik(); DrilKartAc(id); }));
             var r = Satir("basamak-satir"); r.pickingMode = PickingMode.Ignore; kart.Add(r);
             var orta = new VisualElement(); orta.AddToClassList("basamak-orta"); orta.pickingMode = PickingMode.Ignore; r.Add(orta);
             // 2026-11-10 (fikir 02:05 #6, r147): EN büyük yazıda "Behind-the-back" heceden bölünüyordu; en uzun kelime sığmazsa küçülür.
             var dad = Yazi(L.T(d.ad), 16, "kalin"); KelimeSigdir(dad); orta.Add(dad);
             orta.Add(Yazi(L.T(d.ogretir), 14, "soluk"));
             var yr = Satir("rakip-satir"); yr.pickingMode = PickingMode.Ignore; orta.Add(yr); yr.Add(UcYildiz((1 << y) - 1, 16)); var yy = Yazi(y + "/3", 12, "soluk"); yy.style.marginLeft = 4; yr.Add(yy);
+            if (sira) { var sy = Yazi(L.T("Sıradaki"), 12, "kalin"); sy.style.marginLeft = 8; yr.Add(sy); }
             // 2026-11-27 inceleme (fikir 17:06 #5): "Son N oturum" satırı görev sayfasına indi (DrilKartKur); listede satır ad, öğretir,
             // yıldız (§6.4 alt satır ≤ 2). Asıl ilerleme yıldız, gidişat bir dokunuş ötede.
             // 2026-11-06 13:40: "Yeni/Devam/Tamam" yazısı kalktı (21 satırın hepsinde aynı kelime bilgi taşımıyordu); durum yıldız + "n/3".
             string durum = L.T(y >= 3 ? "Tamam" : y > 0 ? "Devam" : "Yeni");   // yalnız ekran okuyucu için
-            Erisim.Etiket(kart, L.T("Görev") + ", " + L.T(d.ad) + ", " + L.T(d.ogretir) + ", " + L.T("{0}/3 yıldız", y) + ", " + durum, "dugme");
+            Erisim.Etiket(kart, (sira ? L.T("Sıradaki") + ", " : "") + L.T("Görev") + ", " + L.T(d.ad) + ", " + L.T(d.ogretir) + ", " + L.T("{0}/3 yıldız", y) + ", " + durum, "dugme");
             return kart;
         }
 
