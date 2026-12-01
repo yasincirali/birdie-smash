@@ -541,9 +541,12 @@ namespace BirdieSmash.Game
                     v.style.scale = new Scale(Vector3.one * Mathf.Lerp(1.15f, .7f, e));
                 }).OnCompleted(() => fi.RemoveFromHierarchy());
             }
+            // 2026-12-02 inceleme (fikir 02:05 #6): her karede yeni sayı yazısı biçimleniyordu (değer aynı olsa da); Kariyer sayacı
+            // gibi yalnız tamsayı değişince yazılır.
+            int sonTz = once;
             tz.experimental.animation.Start(0f, 1f, 820, (v, t) =>
             {
-                float k = Mathf.Clamp01((t - .35f) / .65f); tz.text = Sayi(Mathf.RoundToInt(Mathf.Lerp(once, hedef, k * (2 - k)))); Kalite.Canli();
+                float k = Mathf.Clamp01((t - .35f) / .65f); int n = Mathf.RoundToInt(Mathf.Lerp(once, hedef, k * (2 - k))); if (n != sonTz) { sonTz = n; tz.text = Sayi(n); } Kalite.Canli();
             }).OnCompleted(() => { tz.text = Sayi(hedef); root.sfx.Tik(1320); Yerel.Hap("tick"); });
             tuy.experimental.animation.Start(0f, 1f, 820, (v, t) => { float k = t < .6f ? 0 : (t - .6f) / .4f; v.style.scale = new Scale(Vector3.one * (1 + .12f * Mathf.Sin(k * Mathf.PI))); })
                 .OnCompleted(() => tuy.style.scale = StyleKeyword.Null);

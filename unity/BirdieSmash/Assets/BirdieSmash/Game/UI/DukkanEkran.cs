@@ -64,14 +64,17 @@ namespace BirdieSmash.Game
 
         // Paket büyüklüğü görselde (2026-11-12 inceleme, #2b): dört pakette aynı tek tüy vardı, 1.000 ile 20.000 yalnız rakamla
         // ayrılıyordu. Paketin sırası kadar tüy hafif yelpaze (aynı ikon, yeni varlık yok); büyüklük süs değil, anlam.
+        // 2026-12-02 inceleme (fikir 02:05 #1, r331 ×2 dükkân): Ikon() tüyü yazı ölçeğiyle (en çok 1,6) büyütüyordu, kap ve kaydırma
+        // sabitti; ×2'de 42 px tüy 26 px kaptan taşıp paket rakamının üstüne biniyordu. Kap ve kaydırma aynı ölçekle; normalde s = 1.
         VisualElement Demet(int n)
         {
+            float s = Mathf.Min(K, 1.6f);
             var d = new VisualElement(); d.AddToClassList("dukkan-demet"); d.pickingMode = PickingMode.Ignore;
-            d.style.width = 26 + (n - 1) * 8; d.style.height = 34;
+            d.style.width = Mathf.Round((26 + (n - 1) * 8) * s); d.style.height = Mathf.Round(34 * s);
             for (int i = 0; i < n; i++)
             {
                 var f = Ikon(Ikonlar.Tuy, 26, ALTIN); f.pickingMode = PickingMode.Ignore; f.style.position = Position.Absolute;
-                f.style.left = i * 8; f.style.top = 4 + Mathf.Abs(i - (n - 1) * .5f) * 2;
+                f.style.left = i * 8 * s; f.style.top = (4 + Mathf.Abs(i - (n - 1) * .5f) * 2) * s;
                 f.style.rotate = new Rotate(new Angle((i - (n - 1) * .5f) * 14f, AngleUnit.Degree)); d.Add(f);
             }
             return d;
@@ -125,6 +128,17 @@ namespace BirdieSmash.Game
             }
             // 2026-11-14 inceleme (fikir 12:05 #5): Tüy'ün ne işe yaradığı yalnız hedef satırı yokken; hedef satırı "ne için" ve
             // "maçla kazanılır"ı zaten söylüyor, iki satır aynı şeyi anlatıyordu. Fiyat ızgarası bir satır yukarı çıkar (SE).
+            // 2026-12-02 inceleme (fikir 02:05 #4): hedefi olmayan oyuncu iki genel cümle okuyordu (×2'de dört satır, paketler aşağı
+            // itiliyordu); hedef sistemi ("≈ N maç") ona hiç anlatılmıyordu. Tek dokunulur satır, olumlu kalıp, Tüy sayısı ve satış dili
+            // yok; Dolap'ta eşyaya "Hedef yap" denince satır "≈ N maç" satırına döner. Hedef hazır + alım notu hâlinde eski cümle kalır.
+            else if (!hd.gecerli)
+            {
+                var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); ust.Add(hs);
+                string hy0 = L.T("Bir hedef seç: Dolap'ta bir eşya");
+                var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
+                hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(Sekme.Soyunma); }));
+                Erisim.Etiket(hs, hy0, "dugme");
+            }
             else ust.Add(Yazi(L.T("Tüy'le Dolap'ta görünüm, Atölye'de ekipman alırsın. Maç oynayarak da kazanırsın."), 12, "soluk"));
             // 2026-11-29 inceleme (fikir 22:06 #1): sonuç notu hep sayfanın tepesindeydi; alttaki pakete ya da Reklamsız'a dokunan oyuncu
             // kaydırma geri geldiği için onu (ve "Şimdi al"ı) görmüyordu, hata hâlinde alım sessiz görünüyordu. Not artık işlemin
