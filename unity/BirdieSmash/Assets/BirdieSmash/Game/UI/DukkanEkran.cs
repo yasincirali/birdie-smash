@@ -14,7 +14,7 @@ namespace BirdieSmash.Game
     public partial class UiKok
     {
         const string GERI_YUKLE = "~geri";   // dukkanAlinan: sonuç notunun yeri (paket id, Reklamsız ya da geri yükleme)
-        bool dukkanDinliyor, magazaIsitma; string dukkanNot, dukkanAlinan; bool dukkanHedefHazir; int dukkanUcusOnce = -1; float dukkanY; ScrollView dukkanSv;
+        bool dukkanDinliyor, magazaIsitma; string dukkanNot, dukkanAlinan; bool dukkanHedefHazir, dukkanReklamsizYeni; int dukkanUcusOnce = -1; float dukkanY; ScrollView dukkanSv;
 
         public void DukkanAc() { var once = gez.sekme; dukkanY = 0; Magaza.O.Baslat(); gez.Ac(Gezinti.DUKKAN); Uygula(once, true); }
 
@@ -39,7 +39,7 @@ namespace BirdieSmash.Game
         {
             if (dukkanDinliyor) return; dukkanDinliyor = true;
             Magaza.O.Degisti += DukkanYenile;
-            Magaza.O.ReklamsizBitti += () => { dukkanNot = L.T("Reklamsız açık: menüdeki reklam şeridi kalktı."); root.sfx.UiSes("odul"); Yerel.Hap("win"); DukkanYenile(); };
+            Magaza.O.ReklamsizBitti += () => { dukkanNot = L.T("Reklamsız açık: menüdeki reklam şeridi kalktı."); root.sfx.UiSes("odul"); Yerel.Hap("win"); dukkanReklamsizYeni = true; DukkanYenile(); };
             Magaza.O.Bitti += n =>
             {
                 dukkanNot = n > 0 ? L.T("{0} Tüy cüzdanında.", UiKok.Sayi(n)) : L.T("Satın alma tamamlanmadı, ücret alınmadı.");
@@ -187,10 +187,26 @@ namespace BirdieSmash.Game
             // popüler" yok (dükkân baskısız). Ne kaldırdığı ve ne kaldırmadığı kartta yazılı: ödüllü reklam isteğe bağlı kalır.
             c.Add(Bosluk(12));
             var rk = Kart("dukkan-kart"); c.Add(rk);
-            rk.Add(Yazi(L.T("Reklamsız"), 16, "kalin"));
-            rk.Add(Yazi(L.T("Menüdeki reklam şeridi kalkar; maç sonu ödüllü reklam isteğe bağlı kalır. Tüy vermez, bir kez alınır."), 12, "soluk"));
             string rf = m.Fiyat(TuyDukkan.REKLAMSIZ); bool rVar = m.ReklamsizVar;
-            if (rVar) rk.Add(Pasif(L.T("Alındı")));
+            // 2026-12-01 inceleme (fikir 07:06 #6, §7.3): alındıktan sonra da açıklama + tam genişlik pasif "Alındı" kutusu duruyordu;
+            // alınacak bir şey yokken kart dükkânın en uzun öğesiydi. Alınmışsa tek satır: ad + sağda tik ve "Alındı". Alınmadan önceki
+            // kart aynı (ne kaldırdığını söyleyen açıklama App Store IAP şeffaflığı için kalır).
+            if (rVar)
+            {
+                var rs = new VisualElement(); rs.AddToClassList("satir"); rs.pickingMode = PickingMode.Ignore; rs.style.justifyContent = Justify.SpaceBetween; rs.style.alignItems = Align.Center; rs.style.flexWrap = Wrap.Wrap; rk.Add(rs);
+                rs.Add(Yazi(L.T("Reklamsız"), 16, "kalin"));
+                var ra = new VisualElement(); ra.AddToClassList("satir"); ra.pickingMode = PickingMode.Ignore; ra.style.alignItems = Align.Center; rs.Add(ra);
+                ra.Add(Ikon(Ikonlar.Tik, 14, ALTIN)); ra.Add(Yazi(L.T("Alındı"), 14, "soluk"));
+                // 2026-12-01 inceleme (fikir 07:06 #4): Tüy paketinde alınan kart 600 ms altın çerçeve alıyordu, Reklamsız kartı sessizce
+                // dönüyordu. Aynı sınıf, yalnız satın alma anında (geri yüklemede değil); çerçeve hareket değil, hareketi azaltta da kalır.
+                if (dukkanReklamsizYeni) { dukkanReklamsizYeni = false; rk.AddToClassList("dukkan-kart--alindi"); rk.schedule.Execute(() => rk.RemoveFromClassList("dukkan-kart--alindi")).StartingIn(600); }
+            }
+            else
+            {
+                rk.Add(Yazi(L.T("Reklamsız"), 16, "kalin"));
+                rk.Add(Yazi(L.T("Menüdeki reklam şeridi kalkar; maç sonu ödüllü reklam isteğe bağlı kalır. Tüy vermez, bir kez alınır."), 12, "soluk"));
+            }
+            if (rVar) { }
             else if (hata) { }
             else if (yukleniyor) rk.Add(Pasif(L.T("Fiyat alınıyor…")));
             else rk.Add(rf == null ? Pasif(L.T("Satın alınamıyor")) : m.SurenMi(TuyDukkan.REKLAMSIZ) ? Pasif(L.T("İşleniyor…")) : m.Suruyor || m.GeriYukleniyor ? Pasif(rf)
