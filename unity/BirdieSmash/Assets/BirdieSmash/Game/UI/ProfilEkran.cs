@@ -329,7 +329,10 @@ namespace BirdieSmash.Game
             c.Add(Grup(L.T("İstatistikler")));
             var iz = Satir("izgara"); c.Add(iz);
             // 2026-11-07 inceleme: Rekor ralli, Galibiyet, Smaç üstteki üç büyük sayıda (smaç rekoru varsa Smaç ızgarada, 2026-11-13); ızgarada tekrar edilmez (büyük yazıda üç satır kısa).
-            Deger(iz, L.T("Maç"), p.Mac.ToString());
+            // 2026-12-01 inceleme (fikir 12:06 #4): oyuncunun en çok merak ettiği "ne kadar iyiyim" sayısı elle bölme istiyordu.
+            // Oran kendi sayacından (Ilerleme.OranMac/OranGal) ve en az 10 maçtan sonra; az maçta %100/%0 gürültü olurdu.
+            string macY = p.Mac.ToString(); if (p.OranMac >= 10) macY += " · " + L.T("%{0}", Mathf.RoundToInt(100f * p.OranGal / p.OranMac));
+            Deger(iz, L.T("Maç"), macY);
             if (smacRekor > 0) Deger(iz, L.T("Smaç"), p.Smac.ToString());   // 2026-11-13: üstte smaç hızı varken toplam buraya iner
             Deger(iz, L.T("Görev"), Ayar.gorev.ToString());
             // Tur başına yıldızlar ızgaradan kalktı (2026-11-08 inceleme, fikir 07:05 #2): "Tur mühürleri" kartı aynı bilgiyi

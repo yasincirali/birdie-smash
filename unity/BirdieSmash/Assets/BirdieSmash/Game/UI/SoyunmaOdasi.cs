@@ -545,6 +545,7 @@ namespace BirdieSmash.Game
         void TeknikKur(VisualElement c, string dene = null)
         {
             var gr = Ayar.gear; GearModel r; if (!Gear.GEAR["raket"].TryGetValue(dene ?? gr.raket, out r) || r.u == null) return;
+            teknikAcik = null; teknikOk = null;
             c.Add(Grup(L.T("Teknik sayfa") + " · " + L.T(r.ad) + (dene != null ? " " + L.T("(deneniyor)") : "")));
             var k = Kart("teknik-kart"); c.Add(k);
             string kim = Gear.Kimlik(r, SapYazi(gr), r.saft != null ? L.T(r.saft) : null); if (kim != null) k.Add(Yazi(kim, 14, "kimlik-satir"));
@@ -565,12 +566,28 @@ namespace BirdieSmash.Game
         static string Fark(int d, string birim) { return d == 0 ? null : L.T("seninkinden {0}", (d > 0 ? "+" : "\u2212") + System.Math.Abs(d) + birim); }
         // fark (denerken, seçili rakete göre) değerin altında kendi satırında, sağa yaslı: değer sütunu daralmadığı için aynı
         // satıra eklenince büyük yazıda kart dışına taşardı.
+        // 2026-12-01 inceleme (fikir 12:06 #3, §7.5 kademeli açma): beş satırın her birinde her zaman açık 2–3 cümlelik paragraf
+        // vardı; büyük yazıda kart ekranı birkaç kez aşıyor, değerler paragrafların arasında kayboluyordu. Satır varsayılan
+        // "ad · değer (fark)"; satıra dokununca anlamı açılır, bir anda tek satır açık. Geçiş yok (hareketi azaltla aynı), yalnız
+        // display değişir, sayfa yeniden kurulmaz. Satır ≥ 44 pt. Ekran okuyucu anlamı kapalıyken de okur. "Maçta" satırı açık kalır.
+        VisualElement teknikAcik, teknikOk;
         void TeknikSatir(VisualElement k, string ad, string deger, string anlam, string fark = null)
         {
-            var s = Satir("arali"); s.style.marginTop = 8; k.Add(s); s.Add(Yazi(L.T(ad), 14, "kalin")); var v = Yazi(deger, 14, "rakam"); v.style.flexShrink = 0f; s.Add(v);
+            var s = Satir("arali"); s.style.marginTop = 4; s.style.minHeight = 44; k.Add(s); s.Add(Yazi(L.T(ad), 14, "kalin"));
+            var sag = Satir("rakip-satir"); sag.style.marginTop = 0; sag.style.flexShrink = 0f; sag.pickingMode = PickingMode.Ignore; s.Add(sag);
+            var v = Yazi(deger, 14, "rakam"); sag.Add(v);
+            var ok = Ikon(Ikonlar.Asagi, 12, SOLUK); ok.style.marginLeft = 6; sag.Add(ok);
             if (fark != null) { var f = Yazi(fark, 12, "rakam"); f.AddToClassList("soluk"); f.style.alignSelf = Align.FlexEnd; f.style.whiteSpace = WhiteSpace.Normal; f.style.unityTextAlign = TextAnchor.MiddleRight; k.Add(f); }
-            var a = Yazi(L.T(anlam), 12, "soluk"); a.style.whiteSpace = WhiteSpace.Normal; k.Add(a);
-            Erisim.Etiket(s, L.T(ad) + ", " + deger + (fark != null ? ", " + fark : ""), "metin");
+            var a = Yazi(L.T(anlam), 12, "soluk"); a.style.whiteSpace = WhiteSpace.Normal; a.style.display = DisplayStyle.None; k.Add(a);
+            s.AddManipulator(new Clickable(() =>
+            {
+                bool ac = teknikAcik != a;
+                if (teknikAcik != null) { teknikAcik.style.display = DisplayStyle.None; teknikOk.style.rotate = new Rotate(new Angle(0, AngleUnit.Degree)); }
+                teknikAcik = ac ? a : null; teknikOk = ac ? ok : null;
+                if (ac) { a.style.display = DisplayStyle.Flex; ok.style.rotate = new Rotate(new Angle(180, AngleUnit.Degree)); }
+                Tik();
+            }));
+            Erisim.Etiket(s, L.T(ad) + ", " + deger + (fark != null ? ", " + fark : "") + ", " + L.T(anlam), "dugme");
         }
 
         // Yuva kartı: dokununca yuva sayfası. "Hazır" = yükseltme alınabilir ya da seviyesi gelmiş, Tüy'ü yeten model var.
