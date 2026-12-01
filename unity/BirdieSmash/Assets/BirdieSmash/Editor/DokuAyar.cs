@@ -55,7 +55,11 @@ namespace BirdieSmash.EditorTools
             if (ad == "tuy_don") return new Hedef { sinif = "tuy", bicim = TextureImporterFormat.ASTC_4x4, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 1, npotYok = true };
             // 2026-11-29 inceleme (fikir 12:06 #2): tur mekânları ve Oyna salonu (1536×1024 illüstrasyon) ASTC 4×4'te görsel başına
             // ~680 KB idi. Yumuşak resim, ince çizgi/yazı yok (yazı kodda): 6×6 farkı görünmez, ~300 KB. Boy, mip ve Clamp aynı.
-            if (p.Contains("Resources/ui/mekan_") || ad == "oyna_gunduz_salon") return new Hedef { sinif = "illustrasyon", bicim = TextureImporterFormat.ASTC_6x6, boy = 1024, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
+            // 2026-12-01 (yasin TF'de: "arka plandaki görsellerin yüksek çözünürlüklü olmaları gerek, bulanık gibi görünüyor"): boy 1024
+            // 1536 genişliğindeki resmi üçte bir küçültüyordu. Boy 2048 = dosyanın kendi boyu. Tur mekânları aynı gün kortsuz dilime
+            // kırpıldı (1536×366; ikisi de 6'ya bölünür, ASTC blokları tam): görsel başına ~250 KB, eskisi ~311 KB. Oyna salonu
+            // 1536×1024'te ~700 KB (+390 KB); sekiz mekânın kazancı (~490 KB) bunu karşılar, uygulama boyutu büyümez.
+            if (p.Contains("Resources/ui/mekan_") || ad == "oyna_gunduz_salon") return new Hedef { sinif = "illustrasyon", bicim = TextureImporterFormat.ASTC_6x6, boy = 2048, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
             return new Hedef { sinif = "arayuz", bicim = TextureImporterFormat.ASTC_4x4, boy = 1024, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
         }
 
