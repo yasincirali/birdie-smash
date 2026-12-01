@@ -58,7 +58,7 @@ namespace BirdieSmash.Game
             // koşu burada. Üç eşit çip + seçilinin tek soluk cümlesi (kamera/kaydırma kalıbı). Maç sırasında değişmez.
             // Hareket, kaydırma ve kamera (2026-11-19 inceleme, fikir 02:05 Ayarlar #3): hiçbir sekmede görünmezler (salon kamerayı
             // kendisi izler), dokunuşta menü kurulmaz; seçim ve soluk cümle yerinde değişir (SecimYerinde). Degisti() yalnız yazı boyutunda.
-            c.Add(Grup(L.T("Oyuncu hareketi"))); var hr = Satir("sigdir-grup"); c.Add(hr);
+            c.Add(Grup(L.T("Oyuncu hareketi"))); var hr = Satir(); hr.AddToClassList("sigdir-grup"); c.Add(hr);   // 2026-12-02 inceleme (fikir 02:05 #2): "secim" yoktu, ×2'de 1+2 kırılıyordu; Kaydırma/Kamera/Zorluk gibi alt alta
             Label hrA = null;
             for (int i = 0; i < Ayar.HAREKET_AD.Length; i++)
             {

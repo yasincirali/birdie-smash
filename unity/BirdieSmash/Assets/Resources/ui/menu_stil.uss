@@ -390,6 +390,10 @@
 /* 2026-11-22 inceleme (fikir 17:06 #5): ok metni değişmez, açık madde 90° döner (yalnız dönüşüm, yerleşim yok). */
 .nasil-ok--acik { rotate: 90deg; }
 .az-hareket .nasil-ok { transition-duration: 0s; }
+/* 2026-12-02 inceleme (fikir 02:05 #3): Atölye Teknik satırının aşağı oku Nasıl oynanır okuyla aynı geçiş; aşağı ok olduğu için 180°. */
+.teknik-ok { transition-property: rotate; transition-duration: 0.15s; transition-timing-function: ease-out; }
+.teknik-ok--acik { rotate: 180deg; }
+.az-hareket .teknik-ok { transition-duration: 0s; }
 .nasil-dene { min-height: 44px; -unity-text-align: middle-left; color: var(--lime); }
 
 /* sekme çubuğu (49 + alt güvenli alan); seçili = üst çizgi + kalın yazı + tam opak simge */
