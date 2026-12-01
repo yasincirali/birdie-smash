@@ -362,7 +362,7 @@ namespace BirdieSmash.Game
         static readonly float[] MEKAN_PARLAK = { .70f, .70f, .58f, .70f, .58f, .60f, .70f, .54f };
         static void MekanDuvar(Transform k, Texture2D mg)
         {
-            const float Y = -3.6f, GEN = 22, YUK = 11.4f, MEKAN_TABAN = -.2f, MEKAN_ALT = 1.9f;   // duvar -0,2..11,2 m (geniş kadrajda üstü boş kalmasın)
+            const float Y = -3.6f, GEN = 22, YUK = 11.4f, MEKAN_TABAN = -.2f, MEKAN_ALT = .3f;   // duvar -0,2..11,2 m (geniş kadrajda üstü boş kalmasın)
             float p = CevreTur >= 0 && CevreTur < MEKAN_PARLAK.Length ? MEKAN_PARLAK[CevreTur] : .7f; if (CevreFinal) p *= .83f;
             // 2026-11-30 gece (yasin TF'de: "hala ortam arka planında kort çizili gözüküyor"): kırpım malzemenin doku kaydırmasıyla
             // (mainTextureOffset/Scale) veriliyordu, ama Kit.Clear'ın gölgelendiricisi Sprites/Default _MainTex_ST'yi okumaz; iki
@@ -376,11 +376,13 @@ namespace BirdieSmash.Game
             // resim 5,24 m yüksek; üstü duvarın tepesine kadar resmin en üst satırıyla (dosyada üst 64 satır gökyüzü/tavan rengine
             // yumuşakça erir: palmiye ve kiriş düz kesilmez, yasin "long arc shotlarda da sırıtmamalı") uzar ve yukarı doğru kararır: yüksek clear'da kameranın gördüğü yer boş kalmaz, top orada koyu zeminde okunur.
             // Kırpım ağın UV'sinde (30 Kas: Sprites/Default _MainTex_ST okumaz). Kare kilidi: ekran turu `saha` kipi mekan_<n>_mac.
-            // 2026-12-01 ikinci not (yasin: "manzara ortalanmalı"): resim duvarın dibinden başlıyordu; alttaki 2 m'yi ön tribün ve
-            // seyirci örtüyor, ufuk çizgisi ve şehir silueti kafaların arkasında kalıyordu. r333 karesinden ölçüm: seyircinin üstü
-            // duvarda ~1,9 m'ye, skor panosunun altı ~6 m'ye düşüyor. Resim MEKAN_ALT (1,9 m: seyircinin üst hizası) yukarıdan başlar: siluet (resmin alt-orta
-            // kısmı) seyircinin hemen üstünde, görünen pencerenin ortasında durur. Resmin altı ve üstü kendi kenar satırıyla uzar ve
-            // kararır (altı tribünün arkasında zaten görünmez). Yatayda duvar ve resim kort eksenine ortalı (Court.MID).
+            // 2026-12-01 ikinci not (yasin: "manzara ortalanmalı"): eski eşlemede dilimin yalnız ortadaki %59'u duvardaydı ve oyun
+            // kamerası duvarın ortadaki ~7,5 m'sini, seyircinin üstünde ~1–3 m'lik bandı görür: güneş, kule gibi odaklar kadrajın
+            // kenarında kesiliyordu. Dilimin tamamı 22 m'ye oturunca manzara %59 boyuna iner, odaklar kadraja girer. Düşeyde resim
+            // MEKAN_ALT'tan (0,3 m) başlar: siluet (resmin alt %10–45'i) 0,8–2,7 m'ye, seyircinin hemen üstündeki banda düşer.
+            // İlk deneme 1,9 m idi (geniş kadrajlı tek kareden ölçülmüştü): r334 karelerinde oyun kamerasında siluet ekranın üstüne
+            // çıktı, yalnız alt uzantının şeritleri göründü; geri alındı. Resmin altı ve üstü kendi kenar satırıyla uzar ve kararır
+            // (altı tribünün arkasında). Yatayda duvar ve resim kort eksenine ortalı (Court.MID).
             var m = Kit.Clear(new Color(p, p, p, 1), mg);
             var g = Kit.Prim(PrimitiveType.Quad, "mekan_duvar", k, Kit.W(Court.MID, Y, MEKAN_TABAN + YUK / 2), new Vector3(GEN, YUK, 1), m);
             float rh = GEN * mg.height / Mathf.Max(1, mg.width);                          // resmin duvardaki yüksekliği (en-boy korunur)
