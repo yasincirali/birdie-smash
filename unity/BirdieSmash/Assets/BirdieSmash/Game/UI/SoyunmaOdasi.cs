@@ -595,7 +595,7 @@ namespace BirdieSmash.Game
                 if (ac)
                 {
                     a.style.display = DisplayStyle.Flex; ok.AddToClassList("teknik-ok--acik");
-                    if (!Ayar.reduce) a.schedule.Execute(() => a.RemoveFromClassList("koz-solgun")).StartingIn(16);
+                    if (!Ayar.reduce) a.schedule.Execute(() => { if (teknikAcik == a) a.RemoveFromClassList("koz-solgun"); }).StartingIn(16);
                     Erisim.Etiket(s, et, "dugme", false, false, L.T("açık"));
                 }
                 Tik();
