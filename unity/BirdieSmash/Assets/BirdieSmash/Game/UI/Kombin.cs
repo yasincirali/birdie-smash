@@ -165,6 +165,9 @@ namespace BirdieSmash.Game
             {
                 var ga = Cip(L.T("Geri al"), false, () => { var o = rastgeleOnce; rastgeleOnce = null; kombinAktif = rastgeleOnceAktif; KombinYaz(); KombinGiy(o); });
                 ga.AddToClassList("dar-cip"); ga.AddToClassList("kombin-cip"); Sigdir(ga); s.Add(ga);
+                // 2026-12-01 inceleme (fikir 17:06 #4): beşinci çip ikinci satıra inip ızgarayı ~52 pt itiyordu, art arda Rastgele'de
+                // parmak altındaki içerik zıplıyordu. Beş çip tek satırda (USS %17); büyük yazıda %40 sarma kuralı kazanır.
+                s.EnableInClassList("kombin-satir--bes", !hicYok);
                 Erisim.Etiket(ga, L.T("Geri al") + ", " + L.T("Rastgeleden önceki görünüş"), "dugme");
             }
             else rastgeleOnce = null;
