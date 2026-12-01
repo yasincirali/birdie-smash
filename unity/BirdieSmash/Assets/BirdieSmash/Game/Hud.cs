@@ -618,6 +618,14 @@ namespace BirdieSmash.Game
                 Boya(new Rect((lx + rx - iw) / 2, hy + 14 * u - ih - 3 * u, iw, ih + 8 * u), hudKutu, Color.white);
                 Shadowed(new Rect(lx, hy + 14 * u - ih, rx - lx, ih + 2 * u), ip, ist, Color.white);
             }
+            if (root.DansGecAcik)
+            {   // 2026-12-01 (yasin: "kaybeden geçebilmeli 1 2 sn sonra"): online maç sonunda rakibin dansı izlenirken, 1,5 sn sonra.
+                // Koşu ipucuyla aynı yer ve kutu (o yalnız ilk iki sayıda çıkar: üst üste gelmez); dokunma alanı tüm ekran.
+                string gp = L.T("Geçmek için dokun"); var gst = Sigdir(Stil(small, Mathf.RoundToInt(12 * fu), FontStyle.Bold), gp, rx - lx); var gsz = gst.CalcSize(Ic(gp));
+                float gw = Mathf.Min(rx - lx, gsz.x + 20 * u); if (hudKutu == null) HudKutular();
+                Boya(new Rect((lx + rx - gw) / 2, hy + 14 * u - gsz.y - 3 * u, gw, gsz.y + 8 * u), hudKutu, Color.white);
+                Shadowed(new Rect(lx, hy + 14 * u - gsz.y, rx - lx, gsz.y + 2 * u), gp, gst, Color.white);
+            }
             if (M.s == null && !M.between && M.svPending == null && !ogr) ServisSeridi(M, hy);
             // Kalıcı "Nefes"/"Yorgun" etiketi kalktı (2026-11-14 inceleme, fikir 17:05 #3): yazı yerleşiminin dışındaydı, smaç/sayı
             // yazısıyla aynı banda düşebiliyordu. Bilgi üç yoldan kalıyor: ayak altı nefes halkası, tek seferlik "Nefes al"/"Rakip
