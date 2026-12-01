@@ -90,7 +90,11 @@ namespace BirdieSmash.Game
         void GelRadarCiz(MeshGenerationContext mgc)
         {
             var r = gelRadar; if (r == null) return; float W = r.contentRect.width, H = r.contentRect.height; if (float.IsNaN(W) || W < 10) return;
-            var pz = mgc.painter2D; var m = new Vector2(W / 2, H / 2); float yr = Mathf.Min(W, H) / 2 - 2;
+            RadarCiz(mgc.painter2D, new Vector2(W / 2, H / 2), Mathf.Min(W, H) / 2 - 2, gelRGor, 2.5f);
+        }
+        // Gelişim sayfasının radarı ve Profil kartının küçük durağan kopyası (2026-12-01) aynı çizimi paylaşır; v = dal doluluğu 0..1.
+        static void RadarCiz(Painter2D pz, Vector2 m, float yr, float[] v, float kalin)
+        {
             pz.lineJoin = LineJoin.Round;
             for (int h = 1; h <= 2; h++)
             {   // kılavuz halkaları (5 ve 10) + eksenler
@@ -98,10 +102,10 @@ namespace BirdieSmash.Game
                 pz.strokeColor = new Color(1, 1, 1, h == 2 ? .28f : .14f); pz.lineWidth = 1; pz.Stroke();
             }
             pz.BeginPath(); for (int i = 0; i < RN; i++) { pz.MoveTo(m); pz.LineTo(GelKose(i, m, yr)); } pz.strokeColor = new Color(1, 1, 1, .1f); pz.Stroke();
-            float top = 0; for (int i = 0; i < RN; i++) top += gelRGor[i]; if (top <= .001f) return;
+            float top = 0; for (int i = 0; i < RN; i++) top += v[i]; if (top <= .001f) return;
             pz.BeginPath();
-            for (int i = 0; i < RN; i++) { var k = GelKose(i, m, yr * Mathf.Max(.04f, gelRGor[i])); if (i == 0) pz.MoveTo(k); else pz.LineTo(k); }
-            pz.ClosePath(); pz.fillColor = new Color(LIMON.r, LIMON.g, LIMON.b, .38f); pz.Fill(); pz.strokeColor = LIMON; pz.lineWidth = 2.5f; pz.Stroke();
+            for (int i = 0; i < RN; i++) { var k = GelKose(i, m, yr * Mathf.Max(.04f, v[i])); if (i == 0) pz.MoveTo(k); else pz.LineTo(k); }
+            pz.ClosePath(); pz.fillColor = new Color(LIMON.r, LIMON.g, LIMON.b, .38f); pz.Fill(); pz.strokeColor = LIMON; pz.lineWidth = kalin; pz.Stroke();
         }
         void GelRadarGuncelle()
         {
@@ -354,14 +358,26 @@ namespace BirdieSmash.Game
             if (top == 0) return;
             c.Add(Grup(L.T("Gelişim")));
             var kart = Kart("gel-kart"); kart.AddToClassList("dugme"); c.Add(kart);
-            var r = Satir("arali"); r.pickingMode = PickingMode.Ignore; kart.Add(r);
+            // 2026-12-01 inceleme (fikir 07:06 #2, OYUNCUYU GÖSTER): kart yalnız yazıydı; oyuncunun yetenek şekli yalnız Gelişim
+            // sayfasındaydı. Sağda 56 pt durağan üçgen (sayfadaki çizimin aynısı; ad yok, animasyon yok, sayılar sayfada kalır).
+            // Kart boyu aynı; büyük yazıda sol sütun sarar, şekil küçülmez. Çizim yerleşimde bir kez (karede çizim yok).
+            var g = new VisualElement(); g.pickingMode = PickingMode.Ignore; g.style.flexDirection = FlexDirection.Row; g.style.alignItems = Align.Center; kart.Add(g);
+            var sol = new VisualElement(); sol.pickingMode = PickingMode.Ignore; sol.style.flexGrow = 1; sol.style.flexShrink = 1; g.Add(sol);
             string ust = L.T("{0}/{1} puan", top - bos, top);
-            r.Add(Yazi(ust, 16, "kalin")); r.Add(Yazi("›", 16, "soluk"));
+            var uy = Yazi(ust, 16, "kalin"); uy.style.whiteSpace = WhiteSpace.Normal; uy.pickingMode = PickingMode.Ignore; sol.Add(uy);
             // 2026-11-21 inceleme (fikir 17:06 #7): boş puan yokken "Dağılımı değiştir" kartın kendi işini söylüyordu; yerine oyuncunun
             // öne çıkan dalı (en yüksek, eşitlikte ilki). Hiç puan verilmemişse satır yok.
             int en = Gelisim.GORUNEN[0]; foreach (var i in Gelisim.GORUNEN) if (p[i] > p[en]) en = i;
             string alt = bos > 0 ? L.T("Dağıtılacak puan: {0}", bos) : p[en] > 0 ? L.T("Öne çıkan: {0} {1}", L.T(Gelisim.AD[en]), p[en]) : "";
-            if (alt != "") { var ay = Yazi(alt, 14, bos > 0 ? "altin" : "soluk"); ay.style.marginTop = 4; ay.pickingMode = PickingMode.Ignore; kart.Add(ay); }
+            if (alt != "") { var ay = Yazi(alt, 14, bos > 0 ? "altin" : "soluk"); ay.style.marginTop = 4; ay.style.whiteSpace = WhiteSpace.Normal; ay.pickingMode = PickingMode.Ignore; sol.Add(ay); }
+            if (p[en] > 0)
+            {
+                var v = new float[RN]; for (int i = 0; i < RN; i++) v[i] = p[Gelisim.GORUNEN[i]] / (float)Gelisim.TAVAN;
+                var mr = new VisualElement(); mr.pickingMode = PickingMode.Ignore; mr.style.width = mr.style.height = 56; mr.style.flexShrink = 0; mr.style.marginLeft = 12; mr.style.marginRight = 8;
+                mr.generateVisualContent += mgc => { float W = mr.contentRect.width; if (float.IsNaN(W) || W < 10) return; RadarCiz(mgc.painter2D, new Vector2(W / 2, W / 2), W / 2 - 2, v, 2f); };
+                g.Add(mr);
+            }
+            g.Add(Yazi("›", 16, "soluk"));
             kart.AddManipulator(new Clickable(() => { Tik(); GelisimAc(); }));
             Erisim.Etiket(kart, L.T("Gelişim") + ": " + ust + (alt != "" ? ", " + alt : ""), "dugme");
         }

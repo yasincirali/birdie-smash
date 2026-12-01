@@ -204,7 +204,9 @@ namespace BirdieSmash.Game
                 not.style.whiteSpace = WhiteSpace.Normal; not.style.marginTop = 10; arkListe.Add(not);
                 return;
             }
-            string m = d == Online.ARK_IZIN_YOK ? L.T("Arkadaş listesine izin verilmedi. iPhone Ayarlar › Game Center › Arkadaş Listesi'nden açabilirsin; davet için rastgele rakip de bulabilirsin.")
+            // 2026-12-01 inceleme (fikir 07:06 #5): izin yokken iki yönlü uzun cümle (yol + "rastgele rakip de bulabilirsin"); rastgele
+            // rakip hemen altındaki düğme, kendini anlatıyor. Tek sonraki adım, büyük yazıda üç satırdan bire.
+            string m = d == Online.ARK_IZIN_YOK ? L.T("Arkadaş listesi kapalı: Ayarlar › Game Center'dan açabilirsin.")
                 : d == Online.ARK_YOK ? L.T("Arkadaş listesi için Game Center'a giriş gerekiyor (iPhone Ayarlar › Game Center).")
                 : L.T("Arkadaşların yükleniyor…");
             arkListe.Add(Bilgi(m));
