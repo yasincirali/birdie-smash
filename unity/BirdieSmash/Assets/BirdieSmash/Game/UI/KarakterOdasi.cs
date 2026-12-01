@@ -757,23 +757,30 @@ namespace BirdieSmash.Game
         }
         struct KucukIs { public Image im; public string kat, id; }
         readonly List<KucukIs> kucukKuyruk = new List<KucukIs>();
-        IVisualElementScheduledItem kucukZaman;
+        IVisualElementScheduledItem kucukZaman; int kucukBos;
+        void KucukUyandir() { if (kucukZaman != null && kucukKuyruk.Count > 0) kucukZaman.Resume(); }
         void KucukTara()
         {
             float simdi = Time.realtimeSinceStartup;
             // 2026-11-26 inceleme (fikir 12:06 #2, takılma): parmak ızgarayı kaydırırken her yeni görünen kart ana iş parçacığında bir
             // FBX figürü kuruyordu; kare kaçışı tam akıcılığın en çok görüldüğü anda. Sayfa son 120 ms içinde kaydıysa çizim beklenir,
             // durunca sıradaki görünen çizilir (iOS koleksiyon görünümü kalıbı). Tek ofset karşılaştırması, ayırma yok.
-            if (simdi - sonKucuk >= .045f && !Kayiyor(simdi))
+            // 2026-12-01 inceleme (fikir 22:06 #3, pil): kuyrukta yalnız ekran dışı ya da gizli kart kalınca (ızgaranın altı, başka sekme)
+            // zamanlayıcı Dolap'tan çıkınca da 20 Hz uyanık kalıyordu. Sayfa durgunken 1 sn (20 adım) görünen iş çıkmazsa durur (yeni
+            // kurulan sayfanın yerleşimi bu sürede oturur); kaydırma ya da kaydırma alanının yerleşimi değişince (sekmeye dönüş)
+            // SoyunmaOdasi'ndaki iki kanca, yeni kart gelince KucukSiraya yeniden başlatır.
+            bool bekle = simdi - sonKucuk < .045f || Kayiyor(simdi), cizdi = false;
+            if (!bekle)
                 for (int i = 0; i < kucukKuyruk.Count; i++)
                 {
                     var j = kucukKuyruk[i];
                     if (j.im.panel == null) { kucukKuyruk.RemoveAt(i); i--; continue; }   // sayfa kapandı ya da yeniden kuruldu
                     var gid = j.im.userData as string; if (gid != null && (gid != j.id || Gizli(j.im))) { kucukKuyruk.RemoveAt(i); i--; continue; }   // yuva başka eşyaya geçti ya da yuvalar gizli (sonraki tazelemede yeniden girer; gizli iş zamanlayıcıyı uyanık tutmasın)
                     if (!Gorunur(j.im)) continue;
-                    kucukKuyruk.RemoveAt(i); sonKucuk = simdi; j.im.image = Portre.Dene(j.kat, j.id); j.im.RemoveFromClassList("koz-resim--bekle"); break;
+                    kucukKuyruk.RemoveAt(i); sonKucuk = simdi; j.im.image = Portre.Dene(j.kat, j.id); j.im.RemoveFromClassList("koz-resim--bekle"); cizdi = true; break;
                 }
-            if (kucukKuyruk.Count == 0) kucukZaman.Pause();
+            kucukBos = bekle || cizdi ? 0 : kucukBos + 1;
+            if (kucukKuyruk.Count == 0 || kucukBos >= 20) { kucukBos = 0; kucukZaman.Pause(); }
         }
         static float sonKucuk = -1;
         static bool Gizli(VisualElement e) { for (; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return true; return false; }

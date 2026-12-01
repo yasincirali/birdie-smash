@@ -913,7 +913,10 @@
 .gel-cubuk { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-width: 0; height: 12px; margin: 0 10px; }
 .gel-basamak { flex-grow: 1; flex-basis: 0; margin: 0 1px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.12); }
 .gel-basamak--dolu { background-color: var(--lime); }   /* 2026-11-20 yasin "A · Limon": gelişim = senin ilerlemen (§8) */
-.gel-dugme { width: 44px; height: 44px; min-height: 44px; flex-shrink: 0; align-items: center; justify-content: center; padding: 0; border-radius: 12px; border-width: 1px; border-color: rgba(255, 201, 60, 0.70); }
+/* 2026-12-01 inceleme (fikir 22:06 #1, §8.2.6): altı ± düğmesinin hepsi sarı konturluydu, sayfada sarı vurgu kalmıyordu. Kontur nötr;
+   sarı yalnız etkin "+" (dağıtılacak puan varken; puan yoksa "+" zaten pasif). "−" hep nötr. Beyaz .40 koyu zeminde ≥3:1. */
+.gel-dugme { width: 44px; height: 44px; min-height: 44px; flex-shrink: 0; align-items: center; justify-content: center; padding: 0; border-radius: 12px; border-width: 1px; border-color: rgba(255, 255, 255, 0.40); }
+.gel-dugme--arti { border-color: rgba(255, 201, 60, 0.70); }
 .gel-dugme--pasif { border-color: var(--ln); opacity: 0.45; }
 .gel-dugme--pasif:active { scale: 1 1; }
 .buyuk-yazi .gel-dugme { width: 56px; height: 56px; }
