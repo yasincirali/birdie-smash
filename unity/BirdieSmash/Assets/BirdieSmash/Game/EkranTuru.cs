@@ -152,6 +152,10 @@ namespace BirdieSmash.Game
                     yield return Bekle(60); yield return Cek("saha_" + sh); root.AnaMenu();
                 }
                 yield return MekanKareleri();
+                // 2026-12-01: antrenman ve online ortamları (mekan_14..18) hızlı maç akışında zorlanarak çekilir; hızlı maçınkiler saha_<ad> karelerinde.
+                Ayar.kariyerModu = false; Ayar.saha = "turnuva";
+                foreach (int mk in new[] { 13, 14, 15, 16, 17 }) { root.AnaMenu(); yield return Bekle(10); root.ekranMekan = mk; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("ortam_" + (mk + 1)); }
+                root.ekranMekan = -1; root.AnaMenu(); yield return Bekle(10);
                 yield return OnlineDansKareleri();
                 Ayar.saha = "neon"; root.SahaDegisti(); Ayar.antrenman = true; if (root.ui != null) { root.ui.Kirlet(); root.ui.SekmeAc(Sekme.Kariyer); root.ui.SekmeAc(Sekme.Oyna); yield return Bekle(40); yield return Cek("menu_neon_oyna"); for (int k = 1; k <= 5; k++) { yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_kiskirt_" + k); } }   // antrenman görüldü: Oyna afişi (sen, VS, rakip) çizilir; 26 Kas: kışkırtma düellosu ~1 sn arayla 5 kare
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;

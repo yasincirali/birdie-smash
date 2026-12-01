@@ -354,12 +354,24 @@ namespace BirdieSmash.Game
         // 7 kırmızı halı · 8 açık taş. Görsel değişirse yeniden örneklenir.
         static readonly string[][] MEKAN_ZEMIN = {
             new[]{"#765323","#402d13","#ffd9a0"}, new[]{"#6f402f","#3d231a","#ffb49a"}, new[]{"#61534e","#352d2b","#dfe6f2"}, new[]{"#17386a","#0b1424","#cfe0ff"},
-            new[]{"#6f4c29","#3c2916","#e6f6ff"}, new[]{"#725c57","#3e322f","#ffc0b0"}, new[]{"#5a1420","#2a0a10","#c2d2ff"}, new[]{"#7b6a5c","#433a32","#e8fbf0"} };
+            new[]{"#6f4c29","#3c2916","#e6f6ff"}, new[]{"#725c57","#3e322f","#ffc0b0"}, new[]{"#5a1420","#2a0a10","#c2d2ff"}, new[]{"#7b6a5c","#433a32","#e8fbf0"},
+            // 9–18 (2026-12-01, yasin: "hızlı maç, antrenman ve online için ortamlar"): aynı yöntemle örneklendi; gece/arena
+            // görsellerinde (11, 12, 13, 17) zemin örneği neredeyse siyah çıktı, çizgi ve gölge okunsun diye elle açıldı.
+            new[]{"#856645","#483826","#e5e8e9"}, new[]{"#72380f","#3e1f08","#ecd3c2"}, new[]{"#1c3a26","#0d1c13","#cec6e7"}, new[]{"#232458","#11122e","#c6c3ec"}, new[]{"#12274a","#0a1528","#b9c0cc"},
+            new[]{"#6a5f45","#3a3426","#e4eee8"}, new[]{"#8b593f","#4c3122","#dff2fe"}, new[]{"#3f301e","#221a10","#fbece9"}, new[]{"#0e2a5c","#081732","#b8c2d1"}, new[]{"#351e22","#1d1013","#fed5cc"} };
         static string mekanIsik, mekanDolgu;   // Build → Isik: o kortun tavan ışığı tonu ve manzara dolgusu (null = tur mekânı yok)
         // Manzaranın ufka yakın gök/ışık rengi (görselden): 1 salon lambası · 2 gün batımı · 3 bulutlu gök · 4 arena mavisi ·
         // 5 açık gök · 6 akşam pembesi · 7 gece stadyumu · 8 tropik gök.
-        static readonly string[] MEKAN_DOLGU = { "#ffb060", "#ff8a5c", "#9ca8bc", "#3a6ad0", "#4dbaf4", "#ff9a80", "#6f8fe0", "#6fd8e0" };
-        static readonly float[] MEKAN_PARLAK = { .70f, .70f, .58f, .70f, .58f, .60f, .70f, .54f };
+        static readonly string[] MEKAN_DOLGU = { "#ffb060", "#ff8a5c", "#9ca8bc", "#3a6ad0", "#4dbaf4", "#ff9a80", "#6f8fe0", "#6fd8e0",
+            "#a7b4b5", "#c06b34", "#5a42af", "#4038be", "#2a4a80", "#a6c5b2", "#93d3fd", "#f3c0b5", "#24509a", "#fb7256" };
+        static readonly float[] MEKAN_PARLAK = { .70f, .70f, .58f, .70f, .58f, .60f, .70f, .54f,
+            .62f, .70f, .70f, .70f, .70f, .58f, .60f, .62f, .70f, .70f };   // 9–18: aynı ölçüm (beyaz tüy / duvarın orta bandı ≥ 4,6)
+        // Kariyer dışı ortamlar (2026-12-01, yasin: "hızlı maç için de yeni ortamlar üretelim", "hızlı maç antrenman ve online için
+        // ortamlar ürettir"; görseller onun GPT üretimi, mekan_9..18.jpg, alt %10 zemin şeridi kırpılı). CevreTur dizini (dosya no - 1):
+        // hızlı maç sahaya göre sabit (oyuncu sahayı seçer, ortamı ona uyar), antrenman üçü arasında maç tohumuyla döner, online
+        // kariyer mekânları + iki online görseli arasından iki telefonda aynı (Oturum.ortak). Yalnız görünüm.
+        public static readonly Dictionary<string, int> MEKAN_HIZLI = new Dictionary<string, int> { {"salon",8},{"okul",9},{"park",10},{"neon",11},{"turnuva",12} };
+        public static readonly int[] MEKAN_ANTRENMAN = { 13, 14, 15 }, MEKAN_ONLINE = { 16, 17 };
         static void MekanDuvar(Transform k, Texture2D mg)
         {
             const float Y = -3.6f, GEN = 22, YUK = 11.4f, MEKAN_TABAN = -.2f, MEKAN_ALT = .3f;   // duvar -0,2..11,2 m (geniş kadrajda üstü boş kalmasın)

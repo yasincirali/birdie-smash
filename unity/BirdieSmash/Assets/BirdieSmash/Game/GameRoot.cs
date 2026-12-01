@@ -124,7 +124,7 @@ namespace BirdieSmash.Game
         // Sahneyi maça göre kur: saha değiştiyse kort, model değiştiyse oyuncular ve hakemler, rakip forması her maçta.
         void Kur(Match M)
         {
-            string ck = M.saha + "|" + CourtView.Cevre + (CourtView.CevreFinal ? "|f" : "");   // tur çevresi (2026-11-16) de kort anahtarında
+            string ck = M.saha + "|" + CourtView.Cevre + "|" + CourtView.CevreTur + (CourtView.CevreFinal ? "|f" : "");   // tur çevresi (2026-11-16) de kort anahtarında
             if (court == null || courtId != ck)
             {
                 if (court != null) Destroy(court); Color bg; court = CourtView.Build(transform, M.saha, out bg); cam.backgroundColor = bg; courtId = ck;
@@ -213,8 +213,18 @@ namespace BirdieSmash.Game
             return new MatchOptions { easy = Ayar.easy, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
         }
         // Maç kurulumunun ortak kuyruğu (2026-10-26: dört mod aynı yoldan; davranış eski StartMatch'le birebir).
+        [System.NonSerialized] public int ekranMekan = -1;
         void MacKur(int tohum, MatchOptions o)
         {
+            // Kariyer ve online ortamını kendi yazar (CevreTur ≥ 0); kalan her maç (hızlı maç, Günün maçı, Usta yolu) sahasının
+            // ortamında, antrenman ve driller antrenman ortamlarından birinde oynanır (2026-12-01, CourtView.MEKAN_HIZLI).
+            if (EkranTuru.Acik && ekranMekan >= 0) { CourtView.Cevre = null; CourtView.CevreTur = ekranMekan; }   // yalnız ekran turu: ortam_<n> kareleri
+            if (CourtView.CevreTur < 0)
+            {
+                int hi;
+                if (o.ogr || o.dril != null) CourtView.CevreTur = CourtView.MEKAN_ANTRENMAN[(tohum & 0x7fffffff) % CourtView.MEKAN_ANTRENMAN.Length];
+                else if (o.saha != null && CourtView.MEKAN_HIZLI.TryGetValue(o.saha, out hi)) CourtView.CevreTur = hi;
+            }
             match = new Match(tohum, o); Basarim.MacBasla();
             Kur(match); ekran = Ekran.Oyun; paused = false; Uyanik(true); ogrKayit = false; rakipKartT = o.ogr ? 0 : 1.5f; geriT = o.ogr || geriKapali ? 0 : GERI; erkenN = 0; System.Array.Clear(iskaN, 0, iskaN.Length); yerN = 0; yerTop = null; yardimN = 0; yardimTop = null; hazirN = 0; enerjiDolu = match.energy >= 1;
             fx.Temizle(); sfx.CrowdStart(); salonHey = 0; salonSicra = -1; salonDalga = -99; dalgaOldu = false; mpYan = -1; ledKod = int.MinValue; ledSmacT = 0; seriBen = 0; seriBasFark = 0; seriGeriDondu = false; ledSeriT = 0; pencere = false; sfx.SuAlti(false); ReklamKartKapat(); ReklamSdk.OdulluHazirla(); ReklamSdk.OtoHazirla(); odul = null; hud.MacBasi(); vitrin.Kapat(); afis.Kapat(); vitrin.Bosalt(); afis.Bosalt();
@@ -262,8 +272,12 @@ namespace BirdieSmash.Game
             // Ortam (2026-12-01, yasin: "online maçlarda da random ortam olsun, elimizdeki ortamlardan"): kariyer turlarının mekânlarından
             // biri, iki telefonda aynı (Oturum.ortak). Yalnız görünüm (duvar, zemin, ışık); saha kuralı ve fizik aynı. Eskiden her
             // telefon kendi Ayar.saha'sını gösteriyordu. Secenek çevreyi sıfırladığı için ondan sonra yazılır.
-            var okt = KariyerVeri.Turlar; int on = okt != null ? Mathf.Min(okt.Length, CourtView.MEKAN_SAYI) : 0;
-            if (on > 0) { int oi = (int)(((long)ot.ortak + ot.macNo++) % on); o.saha = "turnuva"; CourtView.Cevre = okt[oi].id; CourtView.CevreTur = oi; CourtView.CevreFinal = false; }
+            // Havuz: kariyerin sekiz mekânı + online için üretilen görseller (CourtView.MEKAN_ONLINE).
+            var okt = KariyerVeri.Turlar; int on = okt != null ? Mathf.Min(okt.Length, CourtView.MEKAN_SAYI) : 0, oh = on + CourtView.MEKAN_ONLINE.Length;
+            {
+                int oi = (int)(((long)ot.ortak + ot.macNo++) % oh); o.saha = "turnuva"; CourtView.CevreFinal = false;
+                if (oi < on) { CourtView.Cevre = okt[oi].id; CourtView.CevreTur = oi; } else { CourtView.Cevre = null; CourtView.CevreTur = CourtView.MEKAN_ONLINE[oi - on]; }
+            }
             mod = Mod.Online; onlineOturum = ot; MacKur(seed++ * 7919 + (int)(Time.realtimeSinceStartup * 1000), o);
         }
         // Arkadaş maçının sonu: yalnız sonuç. Tüy/XP, karne, kariyer, başarım ve mağaza puanı isteği yok (iki telefonla ödül
