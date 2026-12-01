@@ -2524,6 +2524,7 @@ static class BotMac
             string ek = " (gecikme " + (L * 1000).ToString("0") + " ms)";
             if (A == null || B == null) { Fail("oturum: selamlaşma bitmedi" + ek); continue; }
             if (oa.servisBende == ob.servisBende) Fail("oturum: servis kurası iki tarafta aynı çıktı" + ek);
+            if (oa.ortak != ob.ortak || oa.ortak < 0) Fail("oturum: ortak sayı (online ortam seçimi) iki tarafta farklı " + oa.ortak + "/" + ob.ortak + ek);
             if (oa.rakip == null || oa.rakip.ad != "Bora" || ob.rakip == null || ob.rakip.ad != "Ayse" || ob.rakip.seviye != 7) Fail("oturum: oyuncu kartı karşıya geçmedi" + ek);
             if (!(A.over && B.over)) Fail("oturum: maç bitmedi" + ek);
             else if (A.hukmen || B.hukmen || A.sc[0] != B.sc[1] || A.sc[1] != B.sc[0]) Fail("oturum: skor uyuşmadı " + A.sc[0] + "-" + A.sc[1] + " / " + B.sc[1] + "-" + B.sc[0] + ek);

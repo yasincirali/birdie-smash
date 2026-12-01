@@ -294,7 +294,7 @@ namespace BirdieSmash.Game
         // Tur mekânı (yasin 2026-11-29: "her turnuvada oynarken o temada bir sahada oynama yapılabilir mi, arka plan tribünler buna
         // göre"): kariyer maçında arka duvar, o turun Kariyer kartındaki illüstrasyonun üst kısmı olur (Resources/ui/mekan_<tur+1>).
         // Kort, çizgiler, fizik ve ön tribün aynı; değişen yalnız rakibin arkasındaki duvar. -1 = kariyer dışı, bugünkü görünüm.
-        public static int CevreTur = -1;
+        public static int CevreTur = -1; public const int MEKAN_SAYI = 8;   // Resources/ui/mekan_1..8
         // {duvar üst, duvar alt, LED} + flama çifti sırası (cift dizisindeki indisler)
         static readonly Dictionary<string, string[]> CEVRE = new Dictionary<string, string[]> {
             {"asya",new[]{"#5a2a3e","#160b14","#ff7a5c"}},{"avrupa",new[]{"#2b3f66","#0c1220","#8fb8ff"}},{"dunya",new[]{"#3a2f63","#0d0b1e","#f2c14e"}},

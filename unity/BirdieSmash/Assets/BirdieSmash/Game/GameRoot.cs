@@ -259,6 +259,11 @@ namespace BirdieSmash.Game
             // Sevinç ve maç sonu hareketi de kartından (yasin aynı gün: "sevinçlerimi, hareketlerimi de görmeli"); RakipSecim doğrular.
             if (ot.rakip != null) { string sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.SEVINC, out sv)) st.sevinc = sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.MAC_SONU, out sv)) st.macSonu = sv; }
             o.stil = st;
+            // Ortam (2026-12-01, yasin: "online maçlarda da random ortam olsun, elimizdeki ortamlardan"): kariyer turlarının mekânlarından
+            // biri, iki telefonda aynı (Oturum.ortak). Yalnız görünüm (duvar, zemin, ışık); saha kuralı ve fizik aynı. Eskiden her
+            // telefon kendi Ayar.saha'sını gösteriyordu. Secenek çevreyi sıfırladığı için ondan sonra yazılır.
+            var okt = KariyerVeri.Turlar; int on = okt != null ? Mathf.Min(okt.Length, CourtView.MEKAN_SAYI) : 0;
+            if (on > 0) { int oi = (int)(((long)ot.ortak + ot.macNo++) % on); o.saha = "turnuva"; CourtView.Cevre = okt[oi].id; CourtView.CevreTur = oi; CourtView.CevreFinal = false; }
             mod = Mod.Online; onlineOturum = ot; MacKur(seed++ * 7919 + (int)(Time.realtimeSinceStartup * 1000), o);
         }
         // Arkadaş maçının sonu: yalnız sonuç. Tüy/XP, karne, kariyer, başarım ve mağaza puanı isteği yok (iki telefonla ödül

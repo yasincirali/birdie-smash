@@ -31,6 +31,9 @@ namespace BirdieSmash.Core
         public string kopmaNeden;            // "sessiz" | "surum" | "baglanti"
         public OyuncuKarti rakip;            // null = kart okunamadı (varsayılan görünüş)
         public bool servisBende;
+        // İki telefonda aynı çıkan sayı (2026-12-01, yasin: "online maçlarda da random ortam olsun"): iki kura zarının XOR'u.
+        // Yeni paket yok, sürüm değişmez; maçın ortamı (GameRoot.OnlineMacKur) bundan seçilir. Kurala ve fiziğe girmez.
+        public int ortak, macNo;   // macNo: bu oturumda kurulan maç sayısı (rövanşta ortam değişsin; iki telefon da her maçı kurar)
         public float gecikme;                // tek yön, sn (RTT / 2, yumuşatılmış)
         public readonly List<byte[]> giden = new List<byte[]>();   // taşıma boşaltır
 
@@ -69,7 +72,7 @@ namespace BirdieSmash.Core
                     uint o = BitConverter.ToUInt32(b, 2);
                     if (o == zar) { Selamla(); return; }           // kura berabere: iki taraf da yeniden atar
                     rakip = OyuncuKarti.Oku(Encoding.UTF8.GetString(b, 6, b.Length - 6));
-                    servisBende = zar > o; durum = Durum.Hazir;
+                    servisBende = zar > o; ortak = (int)((zar ^ o) & 0x7fffffff); durum = Durum.Hazir;
                     break;
                 case PING:
                     if (b.Length != 5) return;
