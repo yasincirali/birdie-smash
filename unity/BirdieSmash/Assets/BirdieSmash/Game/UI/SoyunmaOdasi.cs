@@ -135,6 +135,7 @@ namespace BirdieSmash.Game
             kategoriKaydir.horizontalScrollerVisibility = ScrollerVisibility.Hidden; kategoriKaydir.verticalScrollerVisibility = ScrollerVisibility.Hidden; cekmeceIc.Add(kategoriKaydir);
             soyunmaSeg = SEG_KARAKTER; soyunmaSegment = Satir("segment"); soyunmaSegment.AddToClassList("kategori-ray"); kategoriKaydir.Add(soyunmaSegment); KategoriKur();
             soyunmaKaydir = Kaydirma(cekmeceIc); soyunmaKaydir.AddToClassList("govde-kaydir"); soyunmaKaydir.AddToClassList("soyunma-kaydir");
+            soyunmaKaydir.verticalScroller.valueChanged += v => KucukUyandir(); soyunmaKaydir.RegisterCallback<GeometryChangedEvent>(e => KucukUyandir());   // durmuş küçük resim kuyruğu (KucukTara)
             soyunmaGovde = soyunmaKaydir.contentContainer; soyunmaGovde.AddToClassList("sekme-icerik");
             // K4 (2026-10-31): satın alma alt çubuğu kaydırma alanının dışında, çekmecenin altında sabit (Kombin.cs).
             denemeCubuk = new VisualElement(); denemeCubuk.AddToClassList("deneme-cubuk"); denemeCubuk.style.display = DisplayStyle.None; cekmeceIc.Add(denemeCubuk);

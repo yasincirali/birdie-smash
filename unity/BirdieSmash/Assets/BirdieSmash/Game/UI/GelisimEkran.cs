@@ -286,7 +286,7 @@ namespace BirdieSmash.Game
 
         VisualElement GelisimDugme(string isaret, bool etkin, int dal, bool arti, string etiket)
         {
-            var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("gel-dugme"); if (!etkin) d.AddToClassList("gel-dugme--pasif");
+            var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("gel-dugme"); if (arti) d.AddToClassList("gel-dugme--arti"); if (!etkin) d.AddToClassList("gel-dugme--pasif");
             // "-" ASCII: U+2212 Nunito'da yoksa boş kutu çıkar. Büyük yazıda glif 56 pt düğmeyi aşmasın diye ölçek 1,4'te durur.
             var y = Yazi(isaret, 22 * Mathf.Min(K, 1.4f) / Mathf.Max(1f, K), "kalin"); y.pickingMode = PickingMode.Ignore; d.Add(y);
             // Pasiflik basışta sınıftan okunur (adımlar sınıfı yerinde değiştirir).
@@ -369,7 +369,8 @@ namespace BirdieSmash.Game
             // öne çıkan dalı (en yüksek, eşitlikte ilki). Hiç puan verilmemişse satır yok.
             int en = Gelisim.GORUNEN[0]; foreach (var i in Gelisim.GORUNEN) if (p[i] > p[en]) en = i;
             string alt = bos > 0 ? L.T("Dağıtılacak puan: {0}", bos) : p[en] > 0 ? L.T("Öne çıkan: {0} {1}", L.T(Gelisim.AD[en]), p[en]) : "";
-            if (alt != "") { var ay = Yazi(alt, 14, bos > 0 ? "altin" : "soluk"); ay.style.marginTop = 4; ay.style.whiteSpace = WhiteSpace.Normal; ay.pickingMode = PickingMode.Ignore; sol.Add(ay); }
+            // 2026-12-01 inceleme (fikir 22:06 #6, §8.1): altın Tüy/ödül rengi; simgesiz altın "puan" harcanacak Tüy sanılıyordu. Mürekkep beyaz kalın.
+            if (alt != "") { var ay = Yazi(alt, 14, bos > 0 ? "kalin" : "soluk"); ay.style.marginTop = 4; ay.style.whiteSpace = WhiteSpace.Normal; ay.pickingMode = PickingMode.Ignore; sol.Add(ay); }
             if (p[en] > 0)
             {
                 var v = new float[RN]; for (int i = 0; i < RN; i++) v[i] = p[Gelisim.GORUNEN[i]] / (float)Gelisim.TAVAN;
