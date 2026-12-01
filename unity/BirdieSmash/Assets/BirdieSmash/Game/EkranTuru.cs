@@ -152,6 +152,11 @@ namespace BirdieSmash.Game
                     yield return Bekle(60); yield return Cek("saha_" + sh); root.AnaMenu();
                 }
                 yield return MekanKareleri();
+                // 2026-12-01: antrenman ve online ortamları (mekan_14..18) hızlı maç akışında zorlanarak çekilir; hızlı maçınkiler saha_<ad> karelerinde.
+                Ayar.kariyerModu = false; Ayar.saha = "turnuva";
+                foreach (int mk in new[] { 13, 14, 15, 16, 17, 18, 19 }) { root.AnaMenu(); yield return Bekle(10); root.ekranMekan = mk; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("ortam_" + (mk + 1)); }
+                root.ekranMekan = -1; root.AnaMenu(); yield return Bekle(10);
+                yield return OnlineDansKareleri();
                 Ayar.saha = "neon"; root.SahaDegisti(); Ayar.antrenman = true; if (root.ui != null) { root.ui.Kirlet(); root.ui.SekmeAc(Sekme.Kariyer); root.ui.SekmeAc(Sekme.Oyna); yield return Bekle(40); yield return Cek("menu_neon_oyna"); for (int k = 1; k <= 5; k++) { yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_kiskirt_" + k); } }   // antrenman görüldü: Oyna afişi (sen, VS, rakip) çizilir; 26 Kas: kışkırtma düellosu ~1 sn arayla 5 kare
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
             }
@@ -645,6 +650,23 @@ namespace BirdieSmash.Game
 
         // 2026-11-30 tur mekânı kareleri: sekiz turun ilk basamağında kariyer maçı (arka duvar görselin kortsuz kısmı mı) ve
         // o turun Kariyer kartı. Kırpım cihazda uygulanmıyordu ve hiçbir kare bunu göstermiyordu; bu kareler o boşluğu kapatır.
+        // 2026-12-01 (yasin: online maç sonunda iki taraf kazananın dansını izlesin, kaybeden 1-2 sn sonra geçebilsin): kaybedenin
+        // gördüğü kareler. Online oturum CI'da kurulamaz; GameRoot.EkranOnlineDans aynı akışı çevrimdışı maçta açar. Kareler:
+        // 1, 4 ve 10 sn (CI'da kare yavaş, kamera oyun saatine bağlı: yolda, varmış, "Geçmek için dokun" çıkmış), sonra sonuç kartı.
+        // Turda bekleme uzatılır (GameRoot.DansTut dansDeneme); gerçek süreler (2,8 ve 1,5 sn) cihazda denenir.
+        IEnumerator OnlineDansKareleri()
+        {
+            Ayar.kariyerModu = false; root.AnaMenu(); yield return Bekle(10);
+            root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);
+            root.EkranOnlineDans(true); var m = root.match; int hd = m.target; m.sc[0] = hd - 4; m.sc[1] = hd - 1; botAcik = false;   // oyuncu oynamaz: sayıyı rakip alır
+            for (int bk = 0; bk < 1500 && !m.matchDone; bk++) yield return null;   // gerçek sayı: sevinç sayı değişince başlar
+            if (!m.matchDone) { m.sc[1] = hd; m.matchDone = true; m.between = true; m.betweenT = 1.4f; }   // servis bendeyse sayı gelmez: elle bitir
+            float tz = Time.realtimeSinceStartup;
+            foreach (var an in new[] { 1.0f, 4.0f, 10.0f }) { while (Time.realtimeSinceStartup - tz < an) yield return null; yield return Cek("online_dans_" + an.ToString("F1").Replace(",", ".")); rap.AppendLine("online_dans " + an + " · ekran " + root.ekran + " · geç yazısı " + root.DansGecAcik + " · skor " + m.sc[0] + "-" + m.sc[1]); }
+            root.EkranOnlineDans(false); for (int bk = 0; bk < 600 && root.ekran != Ekran.Bitti; bk++) yield return null;   // bekleme biter, kart gelir
+            yield return Bekle(30); yield return Cek("online_dans_kart"); rap.AppendLine("online_dans kart · ekran " + root.ekran);
+            root.AnaMenu(); yield return Bekle(10);
+        }
         IEnumerator MekanKareleri()
         {
             var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu;

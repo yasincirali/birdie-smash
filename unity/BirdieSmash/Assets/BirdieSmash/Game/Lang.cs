@@ -74,7 +74,7 @@ namespace BirdieSmash.Game
             {"Geçildi","Cleared"},{"Şimdi","Now"},{"Kilitli","Locked"},{"basamak","stage"},{"Yeniden oyna","Play again"},{"Kapat","Close"},
             {"Hızlı maç oyna","Play quick match"},
             {"Arkadaşınla oyna","Play a friend"},{"Arkadaş maçı","Friend match"},{"Yeni arkadaş maçı","New friend match"},
-            {"Rakip maçtan ayrıldı.","Your opponent left the match."},{"Maçtan ayrıldın.","You left the match."},{"Rakip her maçta rastgele. Kariyerde yendiğin rakipler de gelir.","The opponent is random each match. Rivals you beat in the career join too."},
+            {"Rakip maçtan ayrıldı.","Your opponent left the match."},{"Maçtan ayrıldın.","You left the match."},{"Geçmek için dokun","Tap to skip"},{"Rakip her maçta rastgele. Kariyerde yendiğin rakipler de gelir.","The opponent is random each match. Rivals you beat in the career join too."},
             {"İlk kez: 3 adımlık antrenman, sonra 5 sayılık maç","First time: 3-step training, then a 5-point match"},{"Sonraki seviyeye {0} XP","{0} XP to next level"},{"{0} tarz · {1} raketi","{0} style · {1} racket"},{"{0} raketi","{0} racket"},
             {"Tel gerginliği","String tension"},{"Tüy","Feathers"},{"Oyun","Game"},{"Hareket","Motion"},{"Yardım","Help"},{"Oyuncu","Player"},
             {"İstatistikler","Stats"},{"Kazanıldı","Earned"},{"Henüz değil","Not yet"},{"Antrenmanı bitir","Finish the training"},{"Akışa gir","Get into flow"},

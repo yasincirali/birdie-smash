@@ -1234,7 +1234,7 @@ namespace BirdieSmash.Game
             // 2026-11-04 (yasin: "galibiyet sevinci kısmı çok dandik duruyor"): zafer kamerası yan-önden (70°) geliyor, oyuncu ise
             // fileye bakmaya devam ediyordu; sevinç profilden, yüz görünmeden okunuyordu. Maç sonu sevincinde gövde kameraya
             // dönüyor (%85: tam karşıdan değil, raketli kol kadrajda kalsın diye hafif üç çeyrek). Hareketi azaltta dönüş kesme.
-            if (sevDongu && isMe && zaferBak.HasValue)
+            if (sevDongu && zaferBak.HasValue)   // 2026-12-01: online'da kaybedenin kamerası rakibe gider, rakip de kameraya döner (GameRoot.RakipZafer)
             {
                 Vector3 kb = zaferBak.Value - yaw.position; kb.y = 0; Vector3 fw0 = yaw.forward; fw0.y = 0;
                 if (kb.sqrMagnitude > .01f && fw0.sqrMagnitude > .01f)

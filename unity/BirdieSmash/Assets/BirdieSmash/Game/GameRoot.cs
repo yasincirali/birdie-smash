@@ -124,7 +124,7 @@ namespace BirdieSmash.Game
         // Sahneyi maça göre kur: saha değiştiyse kort, model değiştiyse oyuncular ve hakemler, rakip forması her maçta.
         void Kur(Match M)
         {
-            string ck = M.saha + "|" + CourtView.Cevre + (CourtView.CevreFinal ? "|f" : "");   // tur çevresi (2026-11-16) de kort anahtarında
+            string ck = M.saha + "|" + CourtView.Cevre + "|" + CourtView.CevreTur + (CourtView.CevreFinal ? "|f" : "");   // tur çevresi (2026-11-16) de kort anahtarında
             if (court == null || courtId != ck)
             {
                 if (court != null) Destroy(court); Color bg; court = CourtView.Build(transform, M.saha, out bg); cam.backgroundColor = bg; courtId = ck;
@@ -213,8 +213,18 @@ namespace BirdieSmash.Game
             return new MatchOptions { easy = Ayar.easy, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
         }
         // Maç kurulumunun ortak kuyruğu (2026-10-26: dört mod aynı yoldan; davranış eski StartMatch'le birebir).
+        [System.NonSerialized] public int ekranMekan = -1;
         void MacKur(int tohum, MatchOptions o)
         {
+            // Kariyer ve online ortamını kendi yazar (CevreTur ≥ 0); kalan her maç (hızlı maç, Günün maçı, Usta yolu) sahasının
+            // ortamında, antrenman ve driller antrenman ortamlarından birinde oynanır (2026-12-01, CourtView.MEKAN_HIZLI).
+            if (EkranTuru.Acik && ekranMekan >= 0) { CourtView.Cevre = null; CourtView.CevreTur = ekranMekan; }   // yalnız ekran turu: ortam_<n> kareleri
+            if (CourtView.CevreTur < 0)
+            {
+                int hi;
+                if (o.ogr || o.dril != null) CourtView.CevreTur = CourtView.MEKAN_ANTRENMAN[(tohum & 0x7fffffff) % CourtView.MEKAN_ANTRENMAN.Length];
+                else if (o.saha != null && CourtView.MEKAN_HIZLI.TryGetValue(o.saha, out hi)) CourtView.CevreTur = hi;
+            }
             match = new Match(tohum, o); Basarim.MacBasla();
             Kur(match); ekran = Ekran.Oyun; paused = false; Uyanik(true); ogrKayit = false; rakipKartT = o.ogr ? 0 : 1.5f; geriT = o.ogr || geriKapali ? 0 : GERI; erkenN = 0; System.Array.Clear(iskaN, 0, iskaN.Length); yerN = 0; yerTop = null; yardimN = 0; yardimTop = null; hazirN = 0; enerjiDolu = match.energy >= 1;
             fx.Temizle(); sfx.CrowdStart(); salonHey = 0; salonSicra = -1; salonDalga = -99; dalgaOldu = false; mpYan = -1; ledKod = int.MinValue; ledSmacT = 0; seriBen = 0; seriBasFark = 0; seriGeriDondu = false; ledSeriT = 0; pencere = false; sfx.SuAlti(false); ReklamKartKapat(); ReklamSdk.OdulluHazirla(); ReklamSdk.OtoHazirla(); odul = null; hud.MacBasi(); vitrin.Kapat(); afis.Kapat(); vitrin.Bosalt(); afis.Bosalt();
@@ -259,6 +269,15 @@ namespace BirdieSmash.Game
             // Sevinç ve maç sonu hareketi de kartından (yasin aynı gün: "sevinçlerimi, hareketlerimi de görmeli"); RakipSecim doğrular.
             if (ot.rakip != null) { string sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.SEVINC, out sv)) st.sevinc = sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.MAC_SONU, out sv)) st.macSonu = sv; }
             o.stil = st;
+            // Ortam (2026-12-01, yasin: "online maçlarda da random ortam olsun, elimizdeki ortamlardan"): kariyer turlarının mekânlarından
+            // biri, iki telefonda aynı (Oturum.ortak). Yalnız görünüm (duvar, zemin, ışık); saha kuralı ve fizik aynı. Eskiden her
+            // telefon kendi Ayar.saha'sını gösteriyordu. Secenek çevreyi sıfırladığı için ondan sonra yazılır.
+            // Havuz: kariyerin sekiz mekânı + online için üretilen görseller (CourtView.MEKAN_ONLINE).
+            var okt = KariyerVeri.Turlar; int on = okt != null ? Mathf.Min(okt.Length, CourtView.MEKAN_SAYI) : 0, oh = on + CourtView.MEKAN_ONLINE.Length;
+            {
+                int oi = (int)(((long)ot.ortak + ot.macNo++) % oh); o.saha = "turnuva"; CourtView.CevreFinal = false;
+                if (oi < on) { CourtView.Cevre = okt[oi].id; CourtView.CevreTur = oi; } else { CourtView.Cevre = null; CourtView.CevreTur = CourtView.MEKAN_ONLINE[oi - on]; }
+            }
             mod = Mod.Online; onlineOturum = ot; MacKur(seed++ * 7919 + (int)(Time.realtimeSinceStartup * 1000), o);
         }
         // Arkadaş maçının sonu: yalnız sonuç. Tüy/XP, karne, kariyer, başarım ve mağaza puanı isteği yok (iki telefonla ödül
@@ -1122,7 +1141,7 @@ namespace BirdieSmash.Game
                     if (mod != Mod.Online && geriT > 0 && geriT < GERI - .2f && YeniDokunus()) { geriT = 0; sfx.Tik(990); }
                     if (geriT <= 0) { geriT = 0; input.Reset(); }
                 }
-                else { ZaferAtla(); ReadInput(); bool araIdi = match.between; match.Update(dt); if (araIdi && !match.between) fx.IzSondur(); }   // servis kuruldu: düşüş izi servis yerinde asılı kalmasın (2026-11-13)
+                else { DansTut(); ZaferAtla(); ReadInput(); bool araIdi = match.between; match.Update(dt); if (araIdi && !match.between) fx.IzSondur(); }   // servis kuruldu: düşüş izi servis yerinde asılı kalmasın (2026-11-13)
                 bool w = match.HitWindow(); if (w) pencereTop = match.s; if (w != pencere) { pencere = w; if (!Ayar.reduce) sfx.SuAlti(w); if (w) { sfx.Tik(); Yerel.Hap("tick"); } }   // vuruş penceresi: su altı
                 Gicirti(dt);
                 foreach (var e in match.events) OnEvent(e); match.events.Clear();
@@ -1257,12 +1276,39 @@ namespace BirdieSmash.Game
         public bool ZaferVar { get { var M = match; return M != null && M.ogr == null && M.matchDone && M.sc[0] > M.sc[1] && (ekran == Ekran.Oyun || ekran == Ekran.Bitti); } }
         float zaferK, zaferYon; const float ZAFER_SURE = .9f, ZAFER_YAN = 70, ZAFER_YUKSEK = 8, ZAFER_BOY = 1.95f;
         static readonly float ZAFER_TV = Mathf.Tan(20 * Mathf.Deg2Rad);
+        // ---- Online maç sonu: iki taraf da kazananın dansını izler (2026-12-01, yasin: "tüm online maç sonunda kazanan tarafın
+        // dansını abartı olmayacak kadar izlemesi lazım", "kaybeden geçebilmeli 1 2 sn sonra") ----
+        // Eskiden kaybeden yayın açısında 1,4 sn bekleyip tam sonuç kartını görüyordu; kazananın dansı karşı telefonda hiç izlenmiyordu.
+        //  - Süre: sonuç kartı DANS_IZLE (2,8 sn, bir dans döngüsü 2,4 sn + yaklaşma) kadar bekler; ölçeksiz saat, iki telefonda aynı
+        //    (kazananın ağır çekimi süreyi uzatmaz). Yalnız görünüm: Core kuralı, paket ve skor değişmez; bekleme Match'in var olan
+        //    maç sonu arasını (betweenT) açık tutar. Hükmen biten maçta (between yok) ve çevrimdışı maçta yok.
+        //  - Kamera: kaybedende de zafer kamerası çalışır ama rakibe gider (RakipZafer); "kayıpta yakın çekim yok" kuralı çevrimdışı
+        //    için sürer (orada kaybı izletmek cezalandırır; online'da karşıdaki gerçek bir oyuncu ve dansı onun ödülü).
+        //  - Geç: DANS_GEC (1,5 sn) sonra dokunuş kartı getirir; kaybedene "Geçmek için dokun" yazısı çıkar (Hud.DansGecCiz).
+        //  - Abartı yok: rakibin inişinde tek halka + tek kıvılcım, titreşim yok; süre bir döngüyü geçmez.
+        const float DANS_IZLE = 2.8f, DANS_GEC = 1.5f; float dansT0 = -1; bool dansGecildi;
+        // Yalnız ekran turu: online oturum kurmadan aynı akışı çevrimdışı maçta çalıştırır (kare: online_dans_*). Mağaza build'inde çağıran yok.
+        bool dansDeneme; public void EkranOnlineDans(bool acik) { dansDeneme = acik && EkranTuru.Acik; }
+        bool DansModu { get { return mod == Mod.Online || dansDeneme; } }
+        public bool RakipZafer { get { var M = match; return DansModu && M != null && M.ogr == null && M.matchDone && !M.hukmen && M.sc[1] > M.sc[0] && (ekran == Ekran.Oyun || ekran == Ekran.Bitti); } }
+        // Kaybedenin "Geçmek için dokun" yazısı: bekleme sürerken ve geçme açıldıktan sonra.
+        public bool DansGecAcik { get { return dansT0 >= 0 && !dansGecildi && ekran == Ekran.Oyun && !paused && RakipZafer && Time.unscaledTime - dansT0 >= DANS_GEC; } }
+        void DansTut()
+        {
+            var M = match;
+            if (!DansModu || M == null || !M.matchDone || M.hukmen || !M.between) { if (M == null || !M.matchDone) { dansT0 = -1; dansGecildi = false; } return; }
+            if (dansT0 < 0) dansT0 = Time.unscaledTime;
+            if (!dansGecildi && Time.unscaledTime - dansT0 < (dansDeneme ? 60 : DANS_IZLE) && M.betweenT < .1f) M.betweenT = .1f;   // ekran turunda kare yavaş: bekleme kareler çekilene dek sürer
+        }
         void ZaferKamera(float dt, ref Vector3 p, ref Quaternion q, ref float tv)
         {
-            if (!ZaferVar) { zaferK = 0; me.zaferBak = null; zaferAn0 = -1; return; }
-            ZaferInis();
-            if (zaferK <= 0) zaferYon = match.me.x >= Court.MID ? 1 : -1;   // oyuncunun bulunduğu yanın dışından: arkasında kort kalır
-            zaferK = Ayar.reduce ? 1 : Mathf.MoveTowards(zaferK, 1, dt / ZAFER_SURE);
+            bool rakip = RakipZafer;
+            if (!ZaferVar && !rakip) { zaferK = 0; me.zaferBak = null; if (op != null) op.zaferBak = null; zaferAn0 = -1; return; }
+            ZaferInis(rakip);
+            // Kendi zaferimde oyuncunun bulunduğu yanın dışından (arkasında kort kalır). Rakipte kamera fileyi geçmez (aşağıda):
+            // rakibin durduğu yanın tersinden, kortun ortasına doğru kayar; arkasında köşe ve ortam görünür.
+            if (zaferK <= 0) zaferYon = rakip ? (match.op.x >= Court.MID ? -1 : 1) : (match.me.x >= Court.MID ? 1 : -1);
+            zaferK = Ayar.reduce ? 1 : Mathf.MoveTowards(zaferK, 1, dt / (rakip ? ZAFER_SURE * 1.25f : ZAFER_SURE));   // rakibe yol uzun (file ötesi): biraz daha yavaş
             // r108: döndürmeyi ayrı yumuşatmak yolda boş zemine ve hakem sandalyesine baktırıyordu; bakış noktası da kaysın
             // (yayın kamerasının yere baktığı noktadan karaktere), kamera yol boyunca hep oraya baksın.
             float e = Mathf.SmoothStep(0, 1, zaferK); Vector3 zp, zb; ZaferCekim(out zp, out zb);
@@ -1272,36 +1318,47 @@ namespace BirdieSmash.Game
         // 2026-11-04 (yasin: "galibiyet sevinci kısmı çok dandik"): sevincin zirvesinde (zafer: sıçrayıştan iniş) ayak dibinde altın
         // halka ve limon/altın kıvılcım; oyuncu kameraya döner (PlayerView.Sevinc, zaferBak). Konfeti kart gelince (MatchEnd) ayrıca.
         float zaferAn0 = -1;
-        void ZaferInis()
+        void ZaferInis(bool rakip)
         {
-            Vector3 zp, zb; ZaferCekim(out zp, out zb); me.zaferBak = zp;
-            float an = me.MacSonuAn, z = PlayerView.SevincZirve(me.MacSonuId);
+            var pv = rakip ? op : me; if (pv == null) return;
+            Vector3 zp, zb; ZaferCekim(out zp, out zb); pv.zaferBak = zp;
+            float an = pv.MacSonuAn, z = PlayerView.SevincZirve(pv.MacSonuId);
             if (an >= z && zaferAn0 >= 0 && zaferAn0 < z)
             {
-                var ayak = Kit.W(match.me.x, match.me.y, .02f);
-                fx.Dalga(ayak, Kit.Hex("#F9D272"), 110); fx.Burst(ayak + Vector3.up * 1.1f, Kit.Hex("#F9D272"), 26, 360, "spark"); fx.Burst(ayak + Vector3.up * 1.4f, Kit.Hex("#d8ff5a"), 18, 300, "spark");
-                Yerel.Hap("hit");   // iniş tıkı (maç sonu "win" deseni ayrıca çalar)
-                if (PlayerView.Dans(me.MacSonuId)) sfx.Dans(me.MacSonuId);   // dans imzası zirvede bir kez (2026-11-12, Sfx.Dans)
+                var ayak = rakip ? Kit.W(match.op.x, match.op.y, .02f) : Kit.W(match.me.x, match.me.y, .02f);
+                fx.Dalga(ayak, Kit.Hex("#F9D272"), 110); fx.Burst(ayak + Vector3.up * 1.1f, Kit.Hex("#F9D272"), 26, 360, "spark");
+                if (!rakip)
+                {   // ikinci kıvılcım ve iniş tıkı yalnız kendi zaferimde (rakibin dansı izlenir, kutlanmaz; 2026-12-01)
+                    fx.Burst(ayak + Vector3.up * 1.4f, Kit.Hex("#d8ff5a"), 18, 300, "spark");
+                    Yerel.Hap("hit");   // iniş tıkı (maç sonu "win" deseni ayrıca çalar)
+                }
+                if (PlayerView.Dans(pv.MacSonuId)) sfx.Dans(pv.MacSonuId);   // dans imzası zirvede bir kez (2026-11-12, Sfx.Dans)
             }
             zaferAn0 = an;
         }
         // Karakter (ayak 0, tepe ZAFER_BOY: şapka ve pelerin dahil) ekranın [zaferUst, zaferAlt] bandına %85 doluluk ile oturur.
         void ZaferCekim(out Vector3 pos, out Vector3 bak)
         {
-            float ust = hud != null ? hud.zaferUst : .12f, alt = hud != null ? hud.zaferAlt : .5f;
+            bool rakip = RakipZafer;   // rakipte kahraman kartı yok: karakter ekranın ortasının biraz üstünde, aynı uzaklıkta (bant aynı boy)
+            float ust = rakip ? .26f : hud != null ? hud.zaferUst : .12f, alt = rakip ? .54f : hud != null ? hud.zaferAlt : .5f;
             float nt = 1 - 2 * ust, nb = 1 - 2 * alt, bant = Mathf.Max(.25f, nt - nb), orta = (nt + nb) / 2;
             float d = Mathf.Clamp(ZAFER_BOY / (ZAFER_TV * bant * .85f), 3.5f, 9.5f);
-            var ayak = Kit.W(match.me.x, match.me.y, 0); float a = ZAFER_YAN * Mathf.Deg2Rad, el = ZAFER_YUKSEK * Mathf.Deg2Rad;
-            var yon = new Vector3(zaferYon * Mathf.Sin(a) * Mathf.Cos(el), Mathf.Sin(el), Mathf.Cos(a) * Mathf.Cos(el));   // +z = file yönü (karakterin önü)
+            // Rakip çekimi (2026-12-01, r336): ilk denemede kamera 70° yandan rakibin yarısına geçiyordu; yolu file direğinin ve hakem
+            // sandalyesinin üstünden geçti, 1 sn'lik uçuş savruk okundu. Artık kendi yarımızda kalır: rakibin önünden 20° yana,
+            // 16° yukarıdan (bakış çizgisi filenin üstünden geçer), yayın kamerasının rakibe yaklaşması gibi (rakip girişiyle aynı dil).
+            var ayak = rakip ? Kit.W(match.op.x, match.op.y, 0) : Kit.W(match.me.x, match.me.y, 0); float a = (rakip ? 20 : ZAFER_YAN) * Mathf.Deg2Rad, el = (rakip ? 16 : ZAFER_YUKSEK) * Mathf.Deg2Rad;
+            var yon = new Vector3(zaferYon * Mathf.Sin(a) * Mathf.Cos(el), Mathf.Sin(el), (rakip ? -1 : 1) * Mathf.Cos(a) * Mathf.Cos(el));   // +z = file yönü (karakterin önü; rakibin önü -z)
             var merkez = ayak + Vector3.up * (ZAFER_BOY / 2); pos = merkez + yon * d;
             bak = merkez - Vector3.up * (orta * d * ZAFER_TV);   // bant ortası ekranın ortası değilse bakış o kadar kayar
         }
         // Maç sonu beklemesinde dokunuş: kart hemen gelir, kamera kesmeyle yerine (ilk .25 sn sayılmaz: son vuruşun parmağı).
         void ZaferAtla()
         {
-            var M = match; if (ekran != Ekran.Oyun || paused || M == null || !M.matchDone || !M.between || M.betweenT > 1.15f) return;
+            var M = match; if (ekran != Ekran.Oyun || paused || M == null || !M.matchDone || !M.between) return;
+            if (dansT0 >= 0) { if (dansGecildi || Time.unscaledTime - dansT0 < DANS_GEC) return; }   // online: dans en az DANS_GEC izlenir
+            else if (M.betweenT > 1.15f) return;
             bool down = YeniDokunus();
-            if (!down) return; M.betweenT = 0; if (ZaferVar) zaferK = 1;
+            if (!down) return; M.betweenT = 0; dansGecildi = true; if (ZaferVar || RakipZafer) zaferK = 1;
         }
 
         // Baş hakem sayı bitince skoru girer (başı eğilir); servis el değişince yeni servisçinin tarafına döner. Servis hakemi
