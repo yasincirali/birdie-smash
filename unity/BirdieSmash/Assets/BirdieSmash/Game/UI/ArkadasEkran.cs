@@ -182,7 +182,8 @@ namespace BirdieSmash.Game
             if (d == Online.ARK_HAZIR)
             {
                 var l = Online.Arkadaslar();
-                if (l.Count == 0) { arkListe.Add(Bilgi(L.T("Game Center'da henüz arkadaşın yok. \"Arkadaş ekle\" ile davet bağlantısı gönderebilirsin."))); return; }
+                // 2026-12-01 inceleme (fikir 22:06 #4): cümle hemen alttaki "Arkadaş ekle" düğmesini tekrar ediyordu; kısa hâli yeter.
+                if (l.Count == 0) { arkListe.Add(Bilgi(L.T("Game Center'da henüz arkadaşın yok."))); return; }
                 foreach (var a in l)
                 {
                     string id = a.id, ad = a.ad;
