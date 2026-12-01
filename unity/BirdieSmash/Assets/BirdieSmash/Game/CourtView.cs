@@ -346,7 +346,9 @@ namespace BirdieSmash.Game
         // görünüyordu. Artık yalnız filenin üstü: v .64–1 (sekiz görselde direk ucu en yüksek v .63). Duvar 22 × 9 m kaldığı için
         // en-boy bozulmasın diye yanlardan da kırpılır (u .207–.793, 900 × 369 px ≈ 2,44:1). Parlaklık tablosu yeni kırpımda aynı
         // yöntemle yeniden ölçüldü: yalnız tur 3 .60 → .58 (4,45 → 4,71); ötekiler ≥4,5 (1: 5,1 · 2: 4,5 · 4: 9,9 · 5: 4,5 ·
-        // 6: 4,7 · 7: 12,9 · 8: 4,9). Kariyer kartı (DunyaTuru.MekanSahne) aynı gece aynı kortsuz kısma geçti (aşağıda MEKAN_V0).
+        // 6: 4,7 · 7: 12,9 · 8: 4,9). Kariyer kartı (DunyaTuru.MekanSahne) aynı gece aynı kortsuz kısma geçti.
+        // 2026-12-01: dosyalar kortsuz dilime kırpıldı ve dilimin tamamı duvara oturuyor (aşağıda); tablo tam dilimde yeniden
+        // ölçüldü, sekiz tur da ≥4,5 kaldı (1: 5,2 · 2: 4,6 · 3: 4,8 · 4: 9,2 · 5: 4,5 · 6: 4,7 · 7: 9,9 · 8: 5,0), değişmedi.
         // Tur başına {çevre zemin, dış zemin, ışık tonu}: mekan_<n>.jpg'nin zemin ve gökyüzü örneklerinden (ortanca renk; çevre
         // ×.55, dış ×.30). 1 salon ahşabı · 2 teras kiremiti · 3 taş döşeme · 4 arena mavisi · 5 ahşap iskele · 6 çatı betonu ·
         // 7 kırmızı halı · 8 açık taş. Görsel değişirse yeniden örneklenir.
@@ -363,15 +365,25 @@ namespace BirdieSmash.Game
             // (mainTextureOffset/Scale) veriliyordu, ama Kit.Clear'ın gölgelendiricisi Sprites/Default _MainTex_ST'yi okumaz; iki
             // kırpım da (v .42 ve v .64) cihazda hiç uygulanmadı, görselin tamamı (kort ve file dahil) duvara geriliyordu. Kırpım
             // artık ağın kendi UV'sinde: gölgelendiriciden bağımsız. Kare kilidi: ekran turu `saha` kipi mekan_<n> kareleri.
+            // 2026-12-01 (yasin TF'de: "arka plandaki görsellerin yüksek çözünürlüklü olmaları gerek, bulanık gibi görünüyor"):
+            // iki neden vardı. (1) 1536×1024 görsel 1024'e küçültülüp içe aktarılıyor, üstelik yalnız kortsuz %36'sı kullanılıyordu
+            // (246 satır). (2) O dilimin ortadaki %59'u 22 m'lik duvara geriliyordu: metre başına ~27 piksel, ekranda ~4 kat büyütme.
+            // Şimdi görsel dosyada kortsuz dilime kırpılı (1536×366, tam boy içe aktarılır, DokuAyar) ve dilimin TAMAMI 22 m'ye
+            // oturur: metre başına 70 piksel (2,6 kat keskin). En-boy korunur, resim 5,24 m yüksek kalır; üstü 8,8 m'ye kadar
+            // resmin en üst satırıyla (dosyada yatayda düzleştirilmiş gökyüzü/tavan rengi) uzar ve yukarı doğru kararır: yüksek
+            // clear'da kameranın gördüğü yer boş kalmaz, top orada koyu zeminde okunur. Kırpım ağın UV'sinde (30 Kas: Sprites/Default
+            // _MainTex_ST okumaz). Kare kilidi: ekran turu `saha` kipi mekan_<n>_mac.
             var m = Kit.Clear(new Color(p, p, p, 1), mg);
             var g = Kit.Prim(PrimitiveType.Quad, "mekan_duvar", k, Kit.W(Court.MID, Y, YUK / 2 - .2f), new Vector3(GEN, YUK, 1), m);
-            var mf = g.GetComponent<MeshFilter>(); var ag = mf.mesh; var uv = ag.uv;   // .mesh: bu duvara özel kopya, paylaşılan Quad bozulmaz
-            for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(MEKAN_U0 + uv[i].x * (1 - 2 * MEKAN_U0), MEKAN_V0 + uv[i].y * (1 - MEKAN_V0));
-            ag.uv = uv;
+            float ry = Mathf.Min(1f, GEN * mg.height / Mathf.Max(1, mg.width) / YUK) - .5f;   // resmin üst kenarı (yerel y, -.5..+.5)
+            var ag = new Mesh { name = "mekan_duvar" };
+            ag.vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(.5f, -.5f), new Vector3(-.5f, ry), new Vector3(.5f, ry), new Vector3(-.5f, .5f), new Vector3(.5f, .5f) };
+            ag.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(1, 1) };
+            var ust = new Color(.45f, .45f, .45f, 1);
+            ag.colors = new[] { Color.white, Color.white, Color.white, Color.white, ust, ust };
+            ag.triangles = new[] { 0, 3, 1, 3, 0, 2, 2, 5, 3, 5, 2, 4 }; ag.RecalculateBounds();
+            g.GetComponent<MeshFilter>().sharedMesh = ag;
         }
-        // Görselin kortsuz/filesiz kısmı: v MEKAN_V0'dan yukarısı (sekiz görselde direk ucu en yüksek v .63). Kariyer kartı
-        // (DunyaTuru.MekanSahne) aynı sınırı kullanır; görsel değişirse tek yerden.
-        public const float MEKAN_V0 = .64f, MEKAN_U0 = .207f;
 
         // Salonun üstü (2026-11-06, yasin: "yüksek clearlarda daha gerçeğe uygun kaplamalarla doldurulmalı"; öneri artifact'i YAP).
         // Top tepedeyken kamera tribünün üstüne bakıyor, orası tek degrade duvardı. Araştırma (BWF tesis şartnamesi, yayın
