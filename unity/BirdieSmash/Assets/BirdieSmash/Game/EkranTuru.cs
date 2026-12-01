@@ -652,7 +652,8 @@ namespace BirdieSmash.Game
         // o turun Kariyer kartı. Kırpım cihazda uygulanmıyordu ve hiçbir kare bunu göstermiyordu; bu kareler o boşluğu kapatır.
         // 2026-12-01 (yasin: online maç sonunda iki taraf kazananın dansını izlesin, kaybeden 1-2 sn sonra geçebilsin): kaybedenin
         // gördüğü kareler. Online oturum CI'da kurulamaz; GameRoot.EkranOnlineDans aynı akışı çevrimdışı maçta açar. Kareler:
-        // 1,0 sn (kamera rakibe varmış, yazı yok), 2,0 sn ("Geçmek için dokun" çıkmış), 3,6 sn (bekleme bitmiş, sonuç kartı).
+        // 1, 4 ve 10 sn (CI'da kare yavaş, kamera oyun saatine bağlı: yolda, varmış, "Geçmek için dokun" çıkmış), sonra sonuç kartı.
+        // Turda bekleme uzatılır (GameRoot.DansTut dansDeneme); gerçek süreler (2,8 ve 1,5 sn) cihazda denenir.
         IEnumerator OnlineDansKareleri()
         {
             Ayar.kariyerModu = false; root.AnaMenu(); yield return Bekle(10);
@@ -661,8 +662,10 @@ namespace BirdieSmash.Game
             for (int bk = 0; bk < 1500 && !m.matchDone; bk++) yield return null;   // gerçek sayı: sevinç sayı değişince başlar
             if (!m.matchDone) { m.sc[1] = hd; m.matchDone = true; m.between = true; m.betweenT = 1.4f; }   // servis bendeyse sayı gelmez: elle bitir
             float tz = Time.realtimeSinceStartup;
-            foreach (var an in new[] { 1.0f, 2.0f, 3.6f }) { while (Time.realtimeSinceStartup - tz < an) yield return null; yield return Cek("online_dans_" + an.ToString("F1").Replace(",", ".")); rap.AppendLine("online_dans " + an + " · ekran " + root.ekran + " · geç yazısı " + root.DansGecAcik + " · skor " + m.sc[0] + "-" + m.sc[1]); }
-            root.EkranOnlineDans(false); root.AnaMenu(); yield return Bekle(10);
+            foreach (var an in new[] { 1.0f, 4.0f, 10.0f }) { while (Time.realtimeSinceStartup - tz < an) yield return null; yield return Cek("online_dans_" + an.ToString("F1").Replace(",", ".")); rap.AppendLine("online_dans " + an + " · ekran " + root.ekran + " · geç yazısı " + root.DansGecAcik + " · skor " + m.sc[0] + "-" + m.sc[1]); }
+            root.EkranOnlineDans(false); for (int bk = 0; bk < 600 && root.ekran != Ekran.Bitti; bk++) yield return null;   // bekleme biter, kart gelir
+            yield return Bekle(30); yield return Cek("online_dans_kart"); rap.AppendLine("online_dans kart · ekran " + root.ekran);
+            root.AnaMenu(); yield return Bekle(10);
         }
         IEnumerator MekanKareleri()
         {

@@ -1298,14 +1298,16 @@ namespace BirdieSmash.Game
             var M = match;
             if (!DansModu || M == null || !M.matchDone || M.hukmen || !M.between) { if (M == null || !M.matchDone) { dansT0 = -1; dansGecildi = false; } return; }
             if (dansT0 < 0) dansT0 = Time.unscaledTime;
-            if (!dansGecildi && Time.unscaledTime - dansT0 < DANS_IZLE && M.betweenT < .1f) M.betweenT = .1f;
+            if (!dansGecildi && Time.unscaledTime - dansT0 < (dansDeneme ? 60 : DANS_IZLE) && M.betweenT < .1f) M.betweenT = .1f;   // ekran turunda kare yavaş: bekleme kareler çekilene dek sürer
         }
         void ZaferKamera(float dt, ref Vector3 p, ref Quaternion q, ref float tv)
         {
             bool rakip = RakipZafer;
             if (!ZaferVar && !rakip) { zaferK = 0; me.zaferBak = null; if (op != null) op.zaferBak = null; zaferAn0 = -1; return; }
             ZaferInis(rakip);
-            if (zaferK <= 0) zaferYon = (rakip ? match.op.x : match.me.x) >= Court.MID ? 1 : -1;   // kazananın bulunduğu yanın dışından: arkasında kort kalır
+            // Kendi zaferimde oyuncunun bulunduğu yanın dışından (arkasında kort kalır). Rakipte kamera fileyi geçmez (aşağıda):
+            // rakibin durduğu yanın tersinden, kortun ortasına doğru kayar; arkasında köşe ve ortam görünür.
+            if (zaferK <= 0) zaferYon = rakip ? (match.op.x >= Court.MID ? -1 : 1) : (match.me.x >= Court.MID ? 1 : -1);
             zaferK = Ayar.reduce ? 1 : Mathf.MoveTowards(zaferK, 1, dt / (rakip ? ZAFER_SURE * 1.25f : ZAFER_SURE));   // rakibe yol uzun (file ötesi): biraz daha yavaş
             // r108: döndürmeyi ayrı yumuşatmak yolda boş zemine ve hakem sandalyesine baktırıyordu; bakış noktası da kaysın
             // (yayın kamerasının yere baktığı noktadan karaktere), kamera yol boyunca hep oraya baksın.
@@ -1341,7 +1343,10 @@ namespace BirdieSmash.Game
             float ust = rakip ? .26f : hud != null ? hud.zaferUst : .12f, alt = rakip ? .54f : hud != null ? hud.zaferAlt : .5f;
             float nt = 1 - 2 * ust, nb = 1 - 2 * alt, bant = Mathf.Max(.25f, nt - nb), orta = (nt + nb) / 2;
             float d = Mathf.Clamp(ZAFER_BOY / (ZAFER_TV * bant * .85f), 3.5f, 9.5f);
-            var ayak = rakip ? Kit.W(match.op.x, match.op.y, 0) : Kit.W(match.me.x, match.me.y, 0); float a = ZAFER_YAN * Mathf.Deg2Rad, el = ZAFER_YUKSEK * Mathf.Deg2Rad;
+            // Rakip çekimi (2026-12-01, r336): ilk denemede kamera 70° yandan rakibin yarısına geçiyordu; yolu file direğinin ve hakem
+            // sandalyesinin üstünden geçti, 1 sn'lik uçuş savruk okundu. Artık kendi yarımızda kalır: rakibin önünden 20° yana,
+            // 16° yukarıdan (bakış çizgisi filenin üstünden geçer), yayın kamerasının rakibe yaklaşması gibi (rakip girişiyle aynı dil).
+            var ayak = rakip ? Kit.W(match.op.x, match.op.y, 0) : Kit.W(match.me.x, match.me.y, 0); float a = (rakip ? 20 : ZAFER_YAN) * Mathf.Deg2Rad, el = (rakip ? 16 : ZAFER_YUKSEK) * Mathf.Deg2Rad;
             var yon = new Vector3(zaferYon * Mathf.Sin(a) * Mathf.Cos(el), Mathf.Sin(el), (rakip ? -1 : 1) * Mathf.Cos(a) * Mathf.Cos(el));   // +z = file yönü (karakterin önü; rakibin önü -z)
             var merkez = ayak + Vector3.up * (ZAFER_BOY / 2); pos = merkez + yon * d;
             bak = merkez - Vector3.up * (orta * d * ZAFER_TV);   // bant ortası ekranın ortası değilse bakış o kadar kayar
