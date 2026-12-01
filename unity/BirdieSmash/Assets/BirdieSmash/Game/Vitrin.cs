@@ -132,6 +132,14 @@ namespace BirdieSmash.Game
         float acSure = ACILIS_SURE, acTur = 360;
         const float KAHRAMAN_ACI = -20, ACILIS_SURE = 3f, BAKIN_BEKLE = 6f, BAKIN_GENLIK = 20f, BAKIN_SURE = 4f;   // tepe hız ≈ 180°/sn açılış, ≈31°/sn salınım
         float acT = 1, figBos, salMerkezF; bool salYapildi;
+        // 2026-12-01 inceleme (fikir 12:06 #2): Oyuncunu seç'te hazır oyuncu (ya da Rastgele) seçilince figür tek karede başka
+        // biri oluyordu, hata gibi okunuyordu. Aynı 0,45 sn "yerine oturma" (−50° → −20°) bu anda da oynar: değişim "yeni oyuncum"
+        // diye gelir ve figür kurulum karesini örter. Yeni eğri/ayırma yok. Hareketi azaltta yok (açı hemen kahraman açısında).
+        public void Oturt()
+        {
+            if (Ayar.reduce) return;
+            acSure = OTURMA_SURE; acTur = OTURMA_ACI; acT = 0; a = KAHRAMAN_ACI - acTur; v = 0; figBos = 0; salYapildi = false;
+        }
         // Ok düğmesi / Sırt sekmesi açıyı elle koyar: açılış turu biter, o açı kalır (salınım yine o açının çevresinde).
         public void AciKoy(float x) { a = x; v = 0; acT = 1; figBos = 0; salYapildi = false; }
         void FigurBos(float dt)

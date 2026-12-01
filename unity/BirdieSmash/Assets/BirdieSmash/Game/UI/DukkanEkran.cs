@@ -104,7 +104,21 @@ namespace BirdieSmash.Game
                 var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); ust.Add(hs);
                 hs.Add(Ikon(Ikonlar.Tuy, 14, ALTIN));
                 string hy0 = L.T("Hedef: {0}", L.T(hd.ad)) + " · " + L.T("{0} Tüy eksik", UiKok.Sayi(eksik)) + (mt > 0 ? " · " + L.T("≈ {0} maç", mt) : "");
-                var hy = Yazi(hy0 + "  ›", 12); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
+                // 2026-12-01 inceleme (fikir 17:06 #6): 44 pt dokunulur eylem açıklama boyunda (12) kalmıştı; not/eylem basamağı 14.
+                var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
+                string hgk = hd.kat, hgi = hd.id;
+                hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
+                Erisim.Etiket(hs, hy0 + ", " + L.T("hedefe git"), "dugme");
+            }
+            // 2026-12-01 inceleme (fikir 17:06 #1): Tüy hedefe yettiğinde dükkân hedeften hiç söz etmiyordu (alım notu yalnız eşiği o
+            // alım geçtiyse); maçla biriktirip gelen oyuncu eşyayı kendisi arıyordu. Aynı satır ✓ ile "hazır", dokununca hedefin sayfası.
+            // Alım notu "Şimdi al" düğmesiyle aynı şeyi söylüyorsa (dukkanHedefHazir) satır çıkmaz, iki yön olmasın. Satış dili yok.
+            else if (hd.gecerli && !dukkanHedefHazir)
+            {
+                var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); ust.Add(hs);
+                hs.Add(Ikon(Ikonlar.Tik, 14, ALTIN));
+                string hy0 = L.T("Hedef: {0}", L.T(hd.ad)) + " · " + L.T("hazır");
+                var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
                 string hgk = hd.kat, hgi = hd.id;
                 hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
                 Erisim.Etiket(hs, hy0 + ", " + L.T("hedefe git"), "dugme");
@@ -219,7 +233,12 @@ namespace BirdieSmash.Game
             // ve görünürlük korunur (App Store gereği).
             if (m.GeriYukleniyor) c.Add(Pasif(L.T("Kontrol ediliyor…")));
             else if (m.Suruyor) c.Add(Pasif(L.T("Satın alımları geri yükle")));
-            else c.Add(Dugme(L.T("Satın alımları geri yükle"), () => { dukkanNot = null; dukkanAlinan = GERI_YUKLE; Magaza.O.GeriYukle(ok => { Reklam.Yenile(); dukkanHedefHazir = false; dukkanNot = ok ? L.T("Kaydın yeniden okundu.") : L.T("Geri yüklenecek bir şey bulunamadı."); ustKirli = true; DukkanYenile(); }); }, "dugme--hayalet"));
+            else c.Add(Dugme(L.T("Satın alımları geri yükle"), () => { dukkanNot = null; dukkanAlinan = GERI_YUKLE; bool rOnce = m.ReklamsizVar; Magaza.O.GeriYukle(ok => { Reklam.Yenile(); dukkanHedefHazir = false;
+                // 2026-12-01 inceleme (fikir 17:06 #2): ok=false Apple'da bağlantı yok ya da giriş iptal demek, "bulunamadı" değil; ödemiş oyuncu
+                // satın alımını kaybettiğini sanıyordu. Reklamsız bu geri yüklemede geldiyse ReklamsizBitti'nin notu korunur (ezilirdi).
+                if (!ok) dukkanNot = L.T("Geri yükleme tamamlanmadı. Bağlantını kontrol edip tekrar dene.");
+                else if (rOnce || !m.ReklamsizVar) dukkanNot = L.T("Geri yüklenecek satın alım yok.");
+                ustKirli = true; DukkanYenile(); }); }, "dugme--hayalet"));
             // 2026-11-22 inceleme (fikir 07:06 #7): dipte üç ayrı boyda dağınık blok vardı (13 pt iCloud, düğme, 12 pt dipnot). iCloud
             // cümlesi geri yükleme düğmesinin altına, tüketilen ürün dipnotuyla aynı 12 pt bloğa indi; App Store'un istediği bilgi aynı.
             if (notYer == "geri") notEkle();

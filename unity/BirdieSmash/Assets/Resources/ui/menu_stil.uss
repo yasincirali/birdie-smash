@@ -741,6 +741,7 @@
 /* 2026-11-21 (fikir 12:06 #2): kaydedilen/giyilen kombin çipi bir kez 1,15 → 1; süre --pop sınıfından (basma geri bildirimi 0,08 sn kalır) */
 .kombin-cip--pop { transition-duration: 0.18s; transition-timing-function: ease-out; }
 .kombin-cip--yeni { scale: 1.15 1.15; }
+.kombin-satir--bes .kombin-cip { flex-basis: 17%; }
 .buyuk-yazi .kombin-cip { flex-basis: 40%; }
 .kombin-kaydet { margin: 4px 4px 8px 4px; }
 /* 2026-11-30 inceleme (fikir 02:06 #4, r330): 2 px gök çerçeve nadirlik rengiyle aynıydı, çubuğu düğme gibi okutuyordu; cam kenarı 1 px.

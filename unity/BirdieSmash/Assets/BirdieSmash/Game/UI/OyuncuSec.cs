@@ -5,7 +5,7 @@
 //     Görünüşünü değiştirmiş eski oyuncuya hiç çıkmaz. Kayıt tuytop_oyuncu_sec ("1" = gösterildi).
 //   · Dolap'ın üstünde alt sayfa: vitrin üstte kalır, karta dokunmak oyuncuyu canlı değiştirir. Altı kart yalnız ücretsiz,
 //     Sv 1'de açık parçalardan: kilitli öğe, fiyat, Tüy yok (ilk dakikada "satın al" görmesin).
-//   · Rastgele (yine yalnız açık parçalar), "Bununla oyna" (kalır, Oyna'ya döner), "Atla" (eski görünüşe döner).
+//   · Rastgele (yine yalnız açık parçalar), "Bununla oyna" (kalır, Oyna'ya döner). "Atla" düğmesi 2026-12-01'de kalktı (aşağıda).
 //     Tutamakla aşağı çekip kapatmak seçili kartı bırakır (her şey Dolap'ta yine değişir, geri dönüşsüz bir şey yok).
 using System.Collections.Generic;
 using UnityEngine;
@@ -73,20 +73,20 @@ namespace BirdieSmash.Game
                 var sc = Karakter.Oge("sac", h[3]); if (sc != null && sc.renk != null) nk.Add(Nokta(sc.renk));
                 string alt = L.T(Kozmetik.Oge(Kozmetik.TIP, h[1]).ad) + " · " + L.T(Kozmetik.Oge(Kozmetik.SAC, h[2]).ad);
                 k.Add(Yazi(alt, 12, "ipucu"));
-                k.AddManipulator(new Clickable(() => { HazirSecGoster(ii); HazirUygula(HAZIR[ii]); Tik(); }));
+                k.AddManipulator(new Clickable(() => { HazirSecGoster(ii); HazirUygula(HAZIR[ii]); root.vitrin.Oturt(); Tik(); }));
                 Erisim.Etiket(k, L.T(h[0]) + ", " + alt, "dugme", on); iz.Add(k); hazirKart.Add(k);
             }
-            // r100: alt sayfa vitrini fazla örtüyordu; Rastgele ve Atla tek satırda (büyük yazıda alt alta, USS).
+            // r100: alt sayfa vitrini fazla örtüyordu; Rastgele tek satırda (büyük yazıda alt alta, USS).
             var ds = Satir("arali"); ds.AddToClassList("hazir-dugmeler"); c.Add(ds);
-            var rd = Dugme(L.T("Rastgele"), () => { HazirSecGoster(RastgeleHazir()); HazirUygula(HAZIR[oyuncuSecSecili]); Tik(); }, null, null, 15); rd.AddToClassList("hazir-dugme"); ds.Add(rd);
-            // 2026-11-20 inceleme (fikir 12:06 #5): "Atla" seçilen görünümü sessizce geri alıyordu. Kart seçilince gizlenir; tek
-            // birincil çıkış "Bununla oyna" kalır. Seçim yapılmadan önce bugünkü gibi görünür.
-            var at = Dugme(L.T("Atla"), OyuncuSecAtla, null, null, 15); at.AddToClassList("hazir-dugme"); ds.Add(at); hazirAtla = at;
-            if (oyuncuSecSecili >= 0) at.style.display = DisplayStyle.None;
+            var rd = Dugme(L.T("Rastgele"), () => { HazirSecGoster(RastgeleHazir()); HazirUygula(HAZIR[oyuncuSecSecili]); root.vitrin.Oturt(); Tik(); }, null, null, 15); rd.AddToClassList("hazir-dugme"); ds.Add(rd);
+            // 2026-11-20 inceleme (fikir 12:06 #5): "Atla" seçilen görünümü sessizce geri alıyordu, kart seçilince gizleniyordu.
+            // 2026-12-01 inceleme (fikir 12:06 #1): seçimden önce de "Bununla oyna" ile aynı sonucu veriyordu (görünüş hâlâ eskisi),
+            // ilk maçtan sonraki ilk menü anında aynı işi yapan iki çıkış vardı. Düğme kalktı; tek çıkış "Bununla oyna". Tutamakla
+            // kapatma aynı kalır. OyuncuSecAtla yalnız ekran turu için durur.
             AltEylem(Dugme(L.T("Bununla oyna"), () => { root.sfx.Yukselt(); OyuncuSecKapat(); SecimAni(); }, "dugme--birincil", null, 19));
         }
         // EkranTuru için: bir kartı seç / Atla.
-        public void OyuncuSecHazir(int i) { HazirSecGoster(i); HazirUygula(HAZIR[i]); }
+        public void OyuncuSecHazir(int i) { HazirSecGoster(i); HazirUygula(HAZIR[i]); }   // oturma dönüşü yok: kare sabit açıda alınsın
         // 2026-11-23 inceleme (fikir 22:06 #4): "Rastgele" seçili kartı da çekebiliyordu (1/6 ölü dokunuş); seçili varsa dışarıda.
         int RastgeleHazir()
         {
@@ -103,9 +103,8 @@ namespace BirdieSmash.Game
                 hazirTik[j].style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
                 var b = k.userData as ErisimBilgi; if (b != null) b.secili = on;
             }
-            oyuncuSecSecili = i; if (hazirAtla != null) hazirAtla.style.display = i >= 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            oyuncuSecSecili = i;
         }
-        VisualElement hazirAtla;
         // Kimlik anı (2026-11-20 inceleme, fikir 12:06 #4): "Bununla oyna"da figür durağandı. Kapanış Oyna sekmesine döner; orada
         // görünen figür VS afişindeki (vitrin Soyunma dışında kapalı), o yüzden afişin kendi sevinci (oyuncuya dokununca oynayan
         // aynı yol, süre PlayerView.SevincSure) bir kez oynar. Yeni ayırma yok. Hareketi azaltta yok (Yukselt sesi kalır).

@@ -732,8 +732,9 @@ static class BotMac
         if (Karakter.Gosterilen(p, 1, 0).id != "yerel" || Karakter.Kazanilan(p, 30, 0).Count != 3 || Karakter.Gosterilen(p, 30, 0).id != "efsane") Fail("Tur 1 → Yerel şampiyon, Sv 30 → Efsane");
         p.Unvan = "mahalle"; if (Karakter.Gosterilen(p, 30, 0).id != "mahalle") Fail("seçilen unvan gösterilmeli"); p.Unvan = "dunya"; if (Karakter.Gosterilen(p, 30, 0).id != "efsane") Fail("kazanılmamış seçili unvan düşmeli");
         // kayıt: tarz, unvan, ad, sayaçlar; bilinmeyen alan korunur
-        p.Tarz = "duvar"; p.Unvan = "yerel"; p.Ad = "  Yasin\u0007 Birdie Smash Oyuncusu  "; p.MacSay(4); p.MacSay(2);
+        p.Tarz = "duvar"; p.Unvan = "yerel"; p.Ad = "  Yasin\u0007 Birdie Smash Oyuncusu  "; p.MacSay(4); p.MacSay(2, 0, 0, true);
         var q = Ilerleme.Oku(p.Yaz(), 0, false);
+        if (q.OranMac != 2 || q.OranGal != 1) Fail("galibiyet oranı sayacı (2026-12-01): " + q.OranMac + "/" + q.OranGal);
         if (q.Tarz != "duvar" || q.Unvan != "yerel" || q.Ad != "Yasin Birdie Sma" || q.Mac != 2 || q.Smac != 6 || q.Tur1Gecilen() != 6) Fail("karakter kaydı: " + q.Yaz());
         if (Ilerleme.AdTemizle("   ") != null || new Ilerleme().Tarz != "dengeli" || new Ilerleme().Ad != null) Fail("boş ad / varsayılan tarz");
         // 2026-11-07 beceri unvanları: eşikte açılır, öncesinde açılmaz; sayaçlar kayda yazılır; seçim yoksa gösterilen kariyer unvanı kalır

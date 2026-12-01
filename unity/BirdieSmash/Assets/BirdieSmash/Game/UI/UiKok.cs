@@ -529,13 +529,15 @@ namespace BirdieSmash.Game
             {
                 var f = Ikon(Ikonlar.Tuy, 26, ALTIN); f.pickingMode = PickingMode.Ignore; f.style.position = Position.Absolute; kok.Add(f);
                 var sap = new Vector2((i - 2.5f) * 18, (i % 2 == 0 ? -1 : 1) * 14); int gec = i * 60;
-                f.style.left = bas.x + sap.x; f.style.top = bas.y + sap.y; f.style.opacity = 0f;
+                // 2026-12-01 inceleme (fikir 17:06 #5): uçuş her karede left/top yazıyordu (yerleşim özelliği: kök panelin yerleşimi
+                // ödül anında kare başına kirlenir). Yer bir kez left/top ile, hareket yalnız translate (dönüşüm, yerleşim çözülmez).
+                Vector2 b0 = bas + sap; f.style.left = b0.x - 13; f.style.top = b0.y - 13; f.style.opacity = 0f;
                 var fi = f;
                 fi.experimental.animation.Start(0f, 1f, 520 + gec, (v, t) =>
                 {
                     float k = Mathf.Clamp01((t * (520 + gec) - gec) / 520f); float e = k * k * (3 - 2 * k);   // yumuşak başla, yumuşak dur
                     var p = Vector2.Lerp(bas + sap, son, e) + new Vector2(0, -60 * Mathf.Sin(e * Mathf.PI));       // hafif yay
-                    v.style.left = p.x - 13; v.style.top = p.y - 13; v.style.opacity = k <= 0 ? 0 : k < .85f ? 1 : (1 - k) / .15f;
+                    v.style.translate = new Translate(p.x - b0.x, p.y - b0.y, 0); v.style.opacity = k <= 0 ? 0 : k < .85f ? 1 : (1 - k) / .15f;
                     v.style.scale = new Scale(Vector3.one * Mathf.Lerp(1.15f, .7f, e));
                 }).OnCompleted(() => fi.RemoveFromHierarchy());
             }
@@ -770,9 +772,13 @@ namespace BirdieSmash.Game
                 if (K < 1.35f) { var ry = Yazi(st.isim, 11, "soluk"); ry.style.whiteSpace = WhiteSpace.NoWrap; h.Add(ry); }   // büyük yazıda altı ad tek satıra sığmıyor (r137): yalnız nokta, ad erişilebilirlik etiketinde
             }
             int sonrakiT = t + 1; bool sonrakiVar = bitti && sonrakiT < KariyerVeri.Turlar.Length && KariyerVeri.Turlar[sonrakiT].Var;
+            // 2026-12-01 inceleme (fikir 17:06 #3): son turun (Efsaneler Kupası) töreninde yalnız "Tamam" vardı; Şampiyon yolu tam bu anda
+            // açılıyor ama söylenmiyordu, kariyerin en büyük anında sıradaki hedef yoktu. Usta yolu açıksa birincil "Sıradaki: Şampiyon
+            // yolu" Kariyer'i açar (HepsiBitti'de hero zaten UstaKart). "Yakında" dalı ölüydü (8/8 tur dolu): eksik turda sessiz kalınır.
+            bool ustaSirada = bitti && !sonrakiVar && sonrakiT >= KariyerVeri.Turlar.Length && UstaYolu.Acik(p);
             if (sonrakiVar) ey.Add(Dugme(L.T("Sıradaki: {0}", L.T(KariyerEkranTurAd(sonrakiT))), () => { kapat(); kariyerTur = sonrakiT; SekmeAc(Sekme.Kariyer); }, "dugme--birincil"));
-            else if (bitti && sonrakiT < KariyerVeri.TUR) ey.Add(Yazi(L.T("Yakında: bu tur sonraki güncellemede gelir"), 13, "soluk"));
-            ey.Add(Dugme(L.T("Tamam"), kapat, sonrakiVar ? "dugme--hayalet" : "dugme--birincil"));
+            else if (ustaSirada) ey.Add(Dugme(L.T("Sıradaki: {0}", L.T(Ayar.YolAd)), () => { kapat(); SekmeAc(Sekme.Kariyer); }, "dugme--birincil"));
+            ey.Add(Dugme(L.T("Tamam"), kapat, sonrakiVar || ustaSirada ? "dugme--hayalet" : "dugme--birincil"));
             Erisim.Etiket(ic, (bitti ? L.T("Tur tamam") : muhurAd) + ", " + L.T(KariyerEkranTurAd(t)) + ", " + L.T("{0}/{1} yıldız", ys, 18) + ", " + alt + (yenilenAd.Count > 0 ? ", " + string.Join(", ", yenilenAd) : ""), "metin");
             root.sfx.UiSes("odul"); Yerel.Hap(bitti || m1 >= 2 ? "flow" : "win");
             if (Ayar.reduce) return;
