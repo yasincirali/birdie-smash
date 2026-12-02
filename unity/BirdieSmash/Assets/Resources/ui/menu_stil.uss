@@ -1522,3 +1522,8 @@
    karo çerçeve + zemin + ✓ ile ayrışır. Padding telafisi kırılgan, ek katman yeni düğüm ister: ikisi de elendi. */
 .model-kart, .tarz-kart, .koz-kart, .sac-kare, .ayk-satir, .koz-kart--mistik { border-width: 2px; }
 .model-kart.secili, .tarz-kart.secili, .koz-kart.secili, .sac-kare.secili, .ayk-satir.secili, .koz-kart.denenen, .sac-kare.denenen, .ayk-satir.denenen { border-width: 2px; }
+/* 2026-12-03 inceleme (fikir 02:05 #1, §8.2 kural 6): aç/kapa çipi (UiOge.AnahtarCip) tek seçimli çipten ayrı okunur. Açıkken sarı
+   katman görünmez; cam yüzey + beyaz ✓ + kalın yazı (biçim, renkten bağımsız). Sarı birincil eylem, tek seçim ve aktif sekmede kalır. */
+.cip--anahtar.cip--secili > .cip-sari { display: none; }
+.cip--anahtar.cip--secili .dugme-yazi { color: var(--tx); }
+.cip--anahtar.cip--secili .dugme-alt { color: var(--mu2); }

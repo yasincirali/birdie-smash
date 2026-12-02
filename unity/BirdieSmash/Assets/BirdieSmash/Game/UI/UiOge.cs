@@ -155,9 +155,19 @@ namespace BirdieSmash.Game
         void CipDurum(VisualElement d, bool secili)
         {
             d.EnableInClassList("cip--secili", secili); var ic = d.Q(className: "cip-ic"); var tk = d.Q(className: "cip-tik");
-            if (secili && tk == null && ic != null) { tk = Ikon(Ikonlar.Tik, 16, KOYU); tk.AddToClassList("cip-tik"); ic.Insert(0, tk); }
+            if (secili && tk == null && ic != null) { tk = Ikon(Ikonlar.Tik, 16, d.ClassListContains("cip--anahtar") ? YAZI : KOYU); tk.AddToClassList("cip-tik"); ic.Insert(0, tk); }
             else if (!secili && tk != null) tk.RemoveFromHierarchy();
             var eb = d.userData as ErisimBilgi; if (eb != null) eb.secili = secili;
+        }
+        // Aç/kapa çipi (2026-12-03 inceleme, fikir 02:05 #1; §8.2 kural 6): Antrenman'da Top izi / Saha sınırı tek seçimli zorluk
+        // çipleriyle aynı sarıdaydı; ekranda beş sarı yüzey vardı ve oyuncu "Top izi"ni "Kolay" gibi dörtten bir seçim sanıyordu.
+        // Sarı yalnız birincil eylem + tek seçim + aktif sekme. Açık aç/kapa = cam yüzey + beyaz ✓ + kalın yazı (biçimle okunur,
+        // renkle değil); kapalı = bugünkü cam. Limon "sen/kazanç" rolünde olduğu için kenar rengi olarak kullanılmadı. Satır
+        // boyu yetmeyen yerde (Antrenman çip satırı) kullanılır; yer olan yerde AnahtarSatir tercih edilir.
+        VisualElement AnahtarCip(VisualElement d)
+        {
+            d.AddToClassList("cip--anahtar"); var tk = d.Q<Image>(className: "cip-tik"); if (tk != null) tk.tintColor = YAZI;
+            return d;
         }
         // Aç/kapa satırı (2026-11-10 inceleme, fikir 02:05 #2): Ayarlar'da Ses/Müzik/Titreşim/Hareket tek seçimli çiplerle aynı
         // görünüyordu (turuncu çerçeve + ✓) ve çip metni durumla değişiyordu ("Ses açık" ↔ "Ses kapalı"): eylem mi durum mu
