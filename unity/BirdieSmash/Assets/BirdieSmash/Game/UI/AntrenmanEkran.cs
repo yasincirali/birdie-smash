@@ -86,14 +86,18 @@ namespace BirdieSmash.Game
             }
             // Ekran turu r306: zorlukların yanında beşinci eşit çip "Yarım saha"yı 39 px'e kesti (TR/EN). Kendi satırında, doğal genişlikte.
             var sy = Satir(); sy.AddToClassList("cip-sarar"); c.Add(sy);
-            yc = Cip(L.T("Yarım saha"), Sonsuz.yarim, () => { GameRoot.SonsuzYarimSec(!Sonsuz.yarim); yaz(); kartYaz(); });
+            VisualElement izc = null, snc = null;
+            yc = AnahtarCip(Cip(L.T("Yarım saha"), Sonsuz.yarim, () => { GameRoot.SonsuzYarimSec(!Sonsuz.yarim); yaz(); kartYaz(); snc.style.display = Sonsuz.yarim ? DisplayStyle.Flex : DisplayStyle.None; }));
             sy.Add(yc); yaz();
             // 2026-11-30 (yasin: "antrenman kısmında istenirse topu takip eden çizgi kaldırılabilsin; halfcourtta sınır belirten çizgiler
             // kaldırılabilir olmalı"): aynı satırda iki aç/kapa çipi, varsayılan açık. Seçili = çiziliyor. Top izi bütün antrenmanlarda,
             // saha sınırı Sonsuz ralli ve Serbest antrenmanın yarım saha bandında geçerli (GameRoot.antIz / antSinir).
-            VisualElement izc = null, snc = null;
-            izc = Cip(L.T("Top izi"), GameRoot.antIz, () => { GameRoot.AntIzSec(!GameRoot.antIz); CipDurum(izc, GameRoot.antIz); });
-            snc = Cip(L.T("Saha sınırı"), GameRoot.antSinir, () => { GameRoot.AntSinirSec(!GameRoot.antSinir); CipDurum(snc, GameRoot.antSinir); });
+            // 2026-12-03 inceleme (fikir 02:05 #1–#2): üç çip de aç/kapa (AnahtarCip: sarı yok, beyaz ✓); sarı yalnız zorlukta kaldı.
+            // Saha sınırı bandı yalnız yarım sahada çiziliyor (Dril.DrilAlan, Fx): tam sahada çip hiçbir şeyi değiştirmeden seçili
+            // duruyordu. Yalnız Yarım saha açıkken görünür (§7 kademeli açma); tercih değeri korunur.
+            izc = AnahtarCip(Cip(L.T("Top izi"), GameRoot.antIz, () => { GameRoot.AntIzSec(!GameRoot.antIz); CipDurum(izc, GameRoot.antIz); }));
+            snc = AnahtarCip(Cip(L.T("Saha sınırı"), GameRoot.antSinir, () => { GameRoot.AntSinirSec(!GameRoot.antSinir); CipDurum(snc, GameRoot.antSinir); }));
+            snc.style.display = Sonsuz.yarim ? DisplayStyle.Flex : DisplayStyle.None;
             sy.Add(izc); sy.Add(snc);
             // 2026-11-26 inceleme (fikir 17:06 #6, §7.2; Badminton League/Brawl Stars eğitimi bitince ana yüzeyde tutmaz): biten ders
             // Sonsuz ralli ile aynı ağırlıkta kart olarak duruyordu; artık görev listesinin dibinde tek satır, Sonsuz ralli tam genişlik.

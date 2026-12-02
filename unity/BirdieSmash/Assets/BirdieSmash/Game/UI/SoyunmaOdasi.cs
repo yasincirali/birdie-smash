@@ -346,22 +346,29 @@ namespace BirdieSmash.Game
         {
             var gr = Ayar.gear;   // Seviye satırı kalktı (2026-11-05, Ar-Ge 11:40 #3): üst çubukta Sv + XP ve Tüy zaten var, Profil'de ayrıntı
             RaketVitrin(c);
-            atlSahada = Kart("atl-sahada"); c.Add(atlSahada);
             // 2026-11-22 inceleme (fikir 12:06 #6): çip bütün Atölye'yi kuruyordu. 2026-11-23 (Atölye A): eşit şartlar yalnız takım
             // çubuklarını değiştirir (Gear.KSv, GelisimCubuk), onları da artık yalnız Sahada kutusu gösterir: kutu yerinde kurulur.
             // 2026-11-26 inceleme (fikir 12:06 #3): çip Yuvalar ızgarasının altında, etkilediği kutudan bir ekran aşağıdaydı;
-            // dokununca değişen şey görüş alanı dışında kalıyordu (§7.3 yakınlık). Artık Sahada kutusunun başlık satırında, sağda.
-            // Başlık satırı kutunun içi yeniden kurulurken kalır (çipin basılma tepkisi kesilmez); dar ekranda/×2'de çip alta sarar.
-            VisualElement esc = null;
-            esc = Cip(L.T("Eşit şartlar"), gr.eko.esit, () =>
+            // dokununca değişen şey görüş alanı dışında kalıyordu (§7.3 yakınlık). Artık Sahada kutusunun içinde, başlığın altında.
+            // 2026-12-03 inceleme (fikir 02:05 #3): parlak çip + iki satır alt yazı sayfanın en ağır öğesiydi, bir ayar birincil eylem
+            // gibi okunuyordu ve ×2'de başlığın altına sarıyordu. Aç/kapa her yerde aynı görünsün diye Ayarlar'daki AnahtarSatir
+            // (solda ad + not, sağda anahtar; top yerinde kayar). Satır kutunun içi yeniden kurulurken kalır (geçiş kesilmez).
+            // 2026-12-03 inceleme (fikir 02:05 #4, Atölye A: ilk hafta göz raket + Tarz'a): hiçbir çubuk 50'den ayrılmıyorsa ve eşit
+            // şartlar kapalıysa kutu hiç kurulmaz (eşitlenecek bir şey yok, ~120 pt boş kutu Tarz'ı alt banda itiyordu). İlk fark
+            // doğunca (raket/gelişim) kutu gelir; eşit şartlar açıksa kapatabilsin diye her zaman görünür.
+            if (gr.eko.esit || SahadaFarkVar())
             {
-                gr.eko.esit = !gr.eko.esit; Ayar.GearHesap(); Ayar.KaydetSonra();
-                if (atlSahadaIc == null || atlSahadaIc.panel == null) { SoyunmaGovdeKur(true); return; }
-                atlSahadaIc.Clear(); SahadaIc(atlSahadaIc); CipDurum(esc, gr.eko.esit); RenkSonrasiKirli(); kirli[(int)Sekme.Profil] = true;
-            }, L.T("Serbest maçta yükseltmeler sayılmaz"));
-            esc.style.flexGrow = 0f; esc.style.flexBasis = StyleKeyword.Auto; esc.style.marginRight = 0f; esc.style.marginLeft = StyleKeyword.Auto;   // sarınca da sağda
-            var bas = Satir("arali"); bas.style.flexWrap = Wrap.Wrap; bas.Add(Yazi(L.T("Sahada"), 16, "kalin")); bas.Add(esc); atlSahada.Add(bas);
-            atlSahadaIc = new VisualElement(); atlSahada.Add(atlSahadaIc); SahadaIc(atlSahadaIc);
+                atlSahada = Kart("atl-sahada"); c.Add(atlSahada);
+                atlSahada.Add(Yazi(L.T("Sahada"), 16, "kalin"));
+                atlSahada.Add(AnahtarSatir(L.T("Eşit şartlar"), gr.eko.esit, () =>
+                {
+                    gr.eko.esit = !gr.eko.esit; Ayar.GearHesap(); Ayar.KaydetSonra();
+                    if (atlSahadaIc == null || atlSahadaIc.panel == null) { SoyunmaGovdeKur(true); return; }
+                    atlSahadaIc.Clear(); SahadaIc(atlSahadaIc); RenkSonrasiKirli(); kirli[(int)Sekme.Profil] = true;
+                }, L.T("Serbest maçta yükseltmeler sayılmaz")));
+                atlSahadaIc = new VisualElement(); atlSahada.Add(atlSahadaIc); SahadaIc(atlSahadaIc);
+            }
+            else { atlSahada = null; atlSahadaIc = null; }
             TarzSatir(c);
             // 2026-11-28 (finalize 1A): sap ölçüsü ve tel gerginliği Dolap'tan buraya geldi; raketin işlevi tek yerde.
             c.Add(Grup(L.T("Raket ayarı"))); var ra = Kart("raket-kimlik"); c.Add(ra); SapSecici(ra); TelKur(c);
@@ -488,6 +495,13 @@ namespace BirdieSmash.Game
             var dn = Yazi(L.T("50 ortalama. Ekipman ve gelişimden gelir; tarz ve görünüm değiştirmez."), 12, "soluk"); dn.style.marginTop = 8; k.Add(dn);
         }
 
+        // Sahada kutusunda gösterilecek en az bir fark var mı (SahadaIc ile aynı hesap, öğe kurmadan).
+        static bool SahadaFarkVar()
+        {
+            var v = Gear.Cubuklar(Ayar.GSE); var gel = Ayar.GelisimCubuk();
+            for (int i = 0; i < 5; i++) if (SahadaToplam(v, gel, i) != 50) return true;
+            return false;
+        }
         static int[] sahadaOnce, sahadaGel;   // önceki Sahada çubukları (ekipman + gelişim payı); yalnız değişeni oynatmak için
         static int SahadaToplam(int[] v, int[] gel, int i) { return v[i] + (gel != null ? Mathf.Min(gel[i], 100 - v[i]) : 0); }
         static void DeltaBuyu(VisualElement dl, bool arti)
