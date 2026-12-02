@@ -476,7 +476,10 @@ namespace BirdieSmash.Game
         float sesAcT = -1;
         // D5 (2026-10-31): arka planda iOS uygulamayı uyarısız kapatabilir; bekleyen kayıt ve PlayerPrefs diske yazılır.
         void OnApplicationQuit() { if (Ayar.KayitKirli) Ayar.Kaydet(); Cokme.Cikis(); }
-        void OnApplicationPause(bool p) { Cokme.Durum(p); if (p) { Duraklat(); BekleyenKayit(); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Bulut.Yaz(); } }   // arka plana geçince kendiliğinden duraklar; top bir anda üstüne düşmez
+        void OnApplicationPause(bool p) { Cokme.Durum(p); if (p) { Duraklat(); BekleyenKayit(); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Bulut.Yaz(); Portre.Bosalt(); } }   // arka plana geçince kendiliğinden duraklar; top bir anda üstüne düşmez
+        // 2026-12-02 inceleme (fikir 22:11 #2): Dolap küçük resim önbelleği (~8 MB RT) yalnız düşük bellek uyarısında bırakılıyordu; iOS arka
+        // plandaki uygulamayı ayak izine göre kapatır (jetsam). Arka plana geçişte en yeni KALAN kart dışı bırakılır; dönüşte Dolap mevcut
+        // kuyrukla (kare başına bir kart) tembel çizer. UnloadUnusedAssets/GC.Collect bilerek yok: arka plana geçiş süresi uzamasın.
         // Odak kaybı da duraklatır (2026-10-27, oyun incelemesi): Denetim Merkezi/Bildirim Merkezi açılması, gelen arama afişi,
         // Siri ve sistem uyarısı uygulamayı arka plana atmadan yalnız etkinliği alır (iOS willResignActive); oyun sürerken top
         // oyuncunun göremediği anda yere düşüyordu. Duraklat menüde ve maç sonunda hiçbir şey yapmaz. Yalnız telefonda: masaüstü

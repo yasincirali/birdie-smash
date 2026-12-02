@@ -141,7 +141,7 @@ namespace BirdieSmash.Game
             }
             if (!gor) { if (root.afis.Acik) root.afis.Kapat(); SahneCiz(true, false); ReklamSdk.Serit(null); return; }
             if (!temaFontVar) TemaFontOku();
-            float k = Ayar.MenuYaziK; if (Mathf.Abs(k - K) > .001f || sonDil != Ayar.dil) { K = k; sonDil = Ayar.dil; HepsiniKur(); }
+            float k = Ayar.MenuYaziK; if (Mathf.Abs(k - K) > .001f || sonDil != Ayar.dil) { K = k; sonDil = Ayar.dil; HepsiniKur(); KurSol(); }
             if (Ayar.reduce != sonReduce) { sonReduce = Ayar.reduce; kok.EnableInClassList("az-hareket", sonReduce); }
             GuvenliAlan();
             if (root.afis != null) root.afis.Dondur = gez.AcikAltSayfa != null;   // alt sayfa afişi örter: dans/nefes durur (Afis.Dondur)
@@ -822,11 +822,29 @@ namespace BirdieSmash.Game
         // ortasından 3 pt aşağıdaydı. İç pay artık yalnız USS'ten, üstte ve altta eşit.
         void SekmeCubuguGorunur() { if (sekmeCubugu != null) sekmeCubugu.style.display = IlkAcilis ? DisplayStyle.None : DisplayStyle.Flex; }
 
+        // 2026-12-02 inceleme (fikir 22:11 #4): yazı boyutu ya da dil değişince (Ayarlar ya da iOS Dynamic Type dönüşü) üst şerit ve
+        // açık sayfa aynı karede büyüyüp yeniden akıyordu; "bozuldu mu" hissi. iOS'taki gibi içerik saydamdan .15 sn ease-out ile
+        // gelir, kurulum karesi de örtülür. Sekme çubuğu solmaz (yer işareti). Yalnız opacity geçişi, ayırma yok; hareketi azaltta
+        // anında (bugünkü gibi). Önce süre 0 ile 0'a çekilir, bir sonraki karede geçiş kurulur; sonda satır içi stil temizlenir.
+        void KurSol()
+        {
+            if (Ayar.reduce || alan == null) return;
+            var v = alan; v.style.transitionDuration = SURE_SIFIR; v.style.opacity = 0f;
+            v.schedule.Execute(() =>
+            {
+                v.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+                v.style.transitionDuration = new List<TimeValue> { new TimeValue(.15f, TimeUnit.Second) };
+                v.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) };
+                v.style.opacity = 1f;
+            }).StartingIn(20);
+            v.schedule.Execute(() => { v.style.opacity = StyleKeyword.Null; v.style.transitionProperty = StyleKeyword.Null; v.style.transitionDuration = StyleKeyword.Null; v.style.transitionTimingFunction = StyleKeyword.Null; }).StartingIn(220);
+        }
+
         void HepsiniKur()
         {
             Doku(sekmeCubugu, Ikonlar.JoleAcikDuz); sekmeCubugu.Clear(); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
             bool etiket = false;   // 2026-11-29 seçim 4B "Konsept birebir": etiketsiz, büyük hap; ekran okuyucu etiketi kalır (Erisim). Eskiden ×1,5 üstünde kalkıyordu (§2.4)
-            var ik = new[] { Ikonlar.SekmeOyna, Ikonlar.SekmeKupa, Ikonlar.SekmeTisort, Ikonlar.SekmeKisi, Ikonlar.SekmeRaket };   // 2026-11-23: çizgi simgeler (UiOge)
+            var ik = new[] { Ikonlar.SekmeOyna, Ikonlar.SekmeKupa, Ikonlar.SekmeTisort, Ikonlar.SekmeKisi, Ikonlar.SekmeRaket };   // 2026-11-23: çizgi simgeler (UiOge). Statik diziye alınmaz: simgeler Ikonlar.Hazirla'da çizilir, sınıf açılışında null olurdu (2026-12-02)
             foreach (var s in SEKME_SIRA)
             {
                 int i = (int)s; var d = new VisualElement(); d.AddToClassList("sekme"); sekmeDugme[i] = d;
