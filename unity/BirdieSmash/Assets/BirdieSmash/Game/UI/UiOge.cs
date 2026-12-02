@@ -430,9 +430,16 @@ namespace BirdieSmash.Game
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
         public static Texture2D Tuy, Simsek, Hedef, Gunes, Carpi, AcikKilit, EgikLimonKucuk, Plaka, Serit, Parilti, Isinlar, Isik, GunesDisk;
         static bool hazir;
+        // 2026-12-02 inceleme (fikir 07:06 #5, TAKILMA YOK): ~31 simge ve düğme dokusu açılış karesinde CPU'da çiziliyor; süre
+        // bilinmiyordu. Önce ölçülür (Ayarlar > Tanı, FPS katmanı açıkken "Simgeler: N ms"); 20 ms'yi aşarsa Editor'de PNG'ye fırınlanır.
+        public static float HazirlaMs = -1f;
         public static void Hazirla()
         {
             if (hazir) return; hazir = true;
+            var sw = System.Diagnostics.Stopwatch.StartNew(); HazirlaIc(); HazirlaMs = (float)sw.Elapsed.TotalMilliseconds;
+        }
+        static void HazirlaIc()
+        {
             Tik = Ciz((x, y) => Cizgi(x, y, -.62f, .02f, -.15f, -.45f, .15f) || Cizgi(x, y, -.15f, -.45f, .66f, .52f, .15f));
             Geri = Ciz((x, y) => Cizgi(x, y, .28f, .62f, -.26f, 0, .13f) || Cizgi(x, y, -.26f, 0, .28f, -.62f, .13f));
             Ileri = Ciz((x, y) => Cizgi(x, y, -.28f, .62f, .26f, 0, .13f) || Cizgi(x, y, .26f, 0, -.28f, -.62f, .13f));

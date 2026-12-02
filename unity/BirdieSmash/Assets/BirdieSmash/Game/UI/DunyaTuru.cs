@@ -64,14 +64,14 @@ namespace BirdieSmash.Game
             var gv = new VisualElement(); gv.AddToClassList("kar-hero-govde"); k.Add(gv);
             if (!veri || !p.Acik(sira))
             {
-                var ad = Yazi(L.T(TurAd(tr)), 20, "kalin"); SozcukSigdir(ad); gv.Add(ad);
+                var ad = Yazi(L.T(TurAd(tr)), 16, "kalin"); SozcukSigdir(ad); gv.Add(ad);
                 var ky = Yazi(KilitNedeni(tr), 14, "soluk"); ky.style.whiteSpace = WhiteSpace.Normal; gv.Add(ky);
                 Erisim.Etiket(gv, L.T(TurAd(tr)) + ", " + KilitNedeni(tr), "metin");
                 return k;
             }
             var kb = KariyerVeri.Al(sira); var st = KariyerVeri.Rakip(sira);
             var ust = new VisualElement(); ust.AddToClassList("kar-hero-ust"); gv.Add(ust);
-            var et = Yazi(L.T(TurAd(tr)) + " · " + L.T(kb.yer), 13, "soluk"); et.AddToClassList("esnek-yatay-sifir"); et.style.whiteSpace = WhiteSpace.Normal; ust.Add(et);
+            var et = Yazi(L.T(TurAd(tr)) + " · " + L.T(kb.yer), 14, "soluk"); et.AddToClassList("esnek-yatay-sifir"); et.style.whiteSpace = WhiteSpace.Normal; ust.Add(et);
             var od = DurakOdul(sira); if (od != null) ust.Add(od);
             // Sen – VS – rakip: sen limon halkayla, rakip orkide (rol renkleri §8); adlar yazıyla da var, renk tek başına anlam taşımaz.
             // VS beyaz + mürekkep konturu: sarı yalnız Oyna'da kalsın (ekranda tek sarı eylem).
@@ -84,7 +84,7 @@ namespace BirdieSmash.Game
             // "kariyer çok zor" sanabiliyordu. "Sen"in altında bugünkü kademe (rakibin altındaki tarz satırıyla simetrik); satır yüzlerle
             // aynı dokunuş, maç kartında değişir. Yeni düğme yok.
             var zk = Yazi(L.T(Ayar.ZorlukAd), 12, "soluk"); SozcukSigdir(zk); sa.Add(zk);
-            var v = Yazi("VS", 20, "kar-vs-yazi"); vs.Add(v);   // r260: ortak .vs sınıfı mutlak konumlu (Oyna sahnesi) ve büyük yazıda gizli; burada akışta kendi sınıfı
+            var v = Yazi("VS", 20, "kar-vs-yazi"); vs.Add(v);   // 2026-12-02: 12/14/16 basamağı dışında kalan tek boy; iki harfli ayraç glifi, anlam adlarda. r260: ortak .vs sınıfı mutlak konumlu (Oyna sahnesi) ve büyük yazıda gizli; burada akışta kendi sınıfı
             var ra = new VisualElement(); ra.AddToClassList("kar-vs-ad"); ra.AddToClassList("kar-vs-ad--rakip"); ra.pickingMode = PickingMode.Ignore; vs.Add(ra);
             var rn = Yazi(st.isim, 16, "kalin"); SozcukSigdir(rn); ra.Add(rn); var rt = Yazi(L.T(st.ad), 12, "soluk"); SozcukSigdir(rt); ra.Add(rt);
             var rav = new VisualElement(); rav.AddToClassList("kar-yuz"); rav.AddToClassList("kar-yuz--rakip"); rav.style.backgroundColor = Kit.Hex(st.renk); rav.pickingMode = PickingMode.Ignore; vs.Add(rav);
@@ -171,7 +171,7 @@ namespace BirdieSmash.Game
             var p = Ayar.ilerleme; var tv = tr < KariyerVeri.Turlar.Length ? KariyerVeri.Turlar[tr] : null; bool veri = tv != null && tv.Var, acik = p.TurAcik(tr);
             var kart = Kart("kar-tur"); kap.Add(kart);
             var bas = new VisualElement(); bas.AddToClassList("kar-tur-bas"); kart.Add(bas);
-            var ad = Yazi(L.T("Tur {0}", tr + 1) + " · " + L.T(TurAd(tr)), 17, "kalin"); ad.AddToClassList("esnek-yatay-sifir"); ad.style.whiteSpace = WhiteSpace.Normal; bas.Add(ad);
+            var ad = Yazi(L.T("Tur {0}", tr + 1) + " · " + L.T(TurAd(tr)), 16, "kalin"); ad.AddToClassList("esnek-yatay-sifir"); ad.style.whiteSpace = WhiteSpace.Normal; bas.Add(ad);
             string olcu = null;
             if (veri && acik)
             {
@@ -181,7 +181,7 @@ namespace BirdieSmash.Game
             }
             Erisim.Etiket(bas, ad.text + (olcu != null ? ", " + olcu : ""), "baslik");
             kart.Add(TurAlt(tr, tv));
-            if (!acik) { var ky = Yazi(KilitNedeni(tr), 13, "soluk"); ky.AddToClassList("kar-tur-not"); ky.style.whiteSpace = WhiteSpace.Normal; kart.Add(ky); }
+            if (!acik) { var ky = Yazi(KilitNedeni(tr), 14, "soluk"); ky.AddToClassList("kar-tur-not"); ky.style.whiteSpace = WhiteSpace.Normal; kart.Add(ky); }
             if (veri) kart.Add(TurDuraklar(tr, sira));
             var eks = EksikSatir(tr, tv); if (eks != null) kart.Add(eks);
             if (veri && tr == KariyerVeri.TUR - 1 && !p.HepsiBitti) kap.Add(UstaKart());   // 2026-10-26: Usta yolu son turun altında
@@ -237,14 +237,14 @@ namespace BirdieSmash.Game
             return kap;
         }
 
-        // Sekiz tur kutusu (4 × 2; büyük yazıda 2 sütun): rozet (✓ bitti, sarı numara = buradasın, numara = açık, kilit) + tur adı.
+        // Sekiz tur kutusu (4 × 2; büyük yazıda 2 sütun): rozet (✓ bitti, sarı + oyuncu yüzü = buradasın, numara = açık, kilit) + tur adı.
         // Seçili kutu beyaz çerçeve (sarı "şimdi"ye ayrıldı) ve "Seçili" erişim adı. Başlık "Dünya turu" (n / 8 yalnız erişim adında).
         VisualElement TurKutular(int secili, int sira)
         {
             var p = Ayar.ilerleme; var kap = Kart("kar-turlar");
             int simdi = p.HepsiBitti || sira < 0 ? KariyerVeri.TUR : KariyerVeri.TurOf(sira) + 1;
             var bas = new VisualElement(); bas.AddToClassList("kar-tur-bas"); kap.Add(bas);
-            var ba = Yazi(L.T("Dünya turu"), 17, "kalin"); ba.AddToClassList("esnek-yatay-sifir"); bas.Add(ba);
+            var ba = Yazi(L.T("Dünya turu"), 16, "kalin"); ba.AddToClassList("esnek-yatay-sifir"); bas.Add(ba);
             // 2026-11-26 (fikir 07:06 #3): görünen "n / 8" kalktı (kutulardaki ✓ ve "buradasın" rozeti aynı şeyi söylüyor); erişimde kalır.
             Erisim.Etiket(bas, L.T("Dünya turu") + ", " + L.T("Tur {0}/{1}", Mathf.Min(simdi, KariyerVeri.TUR), KariyerVeri.TUR), "baslik");
             var iz = new VisualElement(); iz.AddToClassList("kar-tur-izgara"); kap.Add(iz);
@@ -262,11 +262,14 @@ namespace BirdieSmash.Game
             r.AddToClassList(bitti ? "kar-tur-rozet--bitti" : burada ? "kar-tur-rozet--simdi" : acik ? "kar-tur-rozet--acik" : "kar-tur-rozet--kilit");
             if (bitti) r.Add(Ikon(Ikonlar.Tik, 16, KOYU));
             else if (!acik) r.Add(Ikon(Ikonlar.Kilit, 14, SOLUK));
+            // 2026-12-02 inceleme (fikir 07:06 #2, §8 renk tek başına anlam taşımaz): "buradasın" ile "açık" farkı yalnız sarı dolguydu;
+            // muadil tur haritalarındaki gibi oyuncunun yüzü bulunduğu kutuda durur. Portre hazır değilse kişi simgesi, PortreIsit yeniler.
+            else if (burada) BenAvatar(r, 26);
             else
             {
-                // rozet 30 pt sabit; rakam en çok 18 pt (BasamakNokta'daki 44 pt halka kuralı), daralmaz, ortada
-                var nl = Yazi((t + 1).ToString(), 14, "kalin"); nl.style.fontSize = Mathf.Min(nl.style.fontSize.value.value, 18f); nl.style.flexShrink = 0f;
-                nl.style.paddingTop = 0f; nl.style.paddingBottom = 0f; nl.style.unityTextAlign = TextAnchor.MiddleCenter; nl.style.color = burada ? KOYU : YAZI; r.Add(nl);
+                // rozet 30 pt sabit; rakam en çok 16 pt (2026-12-02: 18 basamak dışıydı; sayfa 12/14/16), daralmaz, ortada
+                var nl = Yazi((t + 1).ToString(), 14, "kalin"); nl.style.fontSize = Mathf.Min(nl.style.fontSize.value.value, 16f); nl.style.flexShrink = 0f;
+                nl.style.paddingTop = 0f; nl.style.paddingBottom = 0f; nl.style.unityTextAlign = TextAnchor.MiddleCenter; nl.style.color = YAZI; r.Add(nl);
             }
             var ad = Yazi(L.T(TurAd(t)), 12, "kar-tur-ad"); ad.pickingMode = PickingMode.Ignore; SozcukSigdir(ad); k.Add(ad);
             int tt = t; k.AddManipulator(new Clickable(() => { Tik(k); if (tt != kariyerTur) TurSecYerinde(tt); }));
@@ -293,7 +296,7 @@ namespace BirdieSmash.Game
             var hz = Satir("arali"); hz.style.alignItems = Align.Center; hz.AddToClassList("kar-tur-eksik");
             // 2026-11-21 inceleme (#4): tek sayı; "Ekipman 0/3 · 3 yükseltme eksik" aynı eksiği iki kez söylüyordu.
             // 2026-11-27 (fikir 17:06 #2): sarı yalnız Oyna ve "şimdi" düğümünde (§8.2 #6), bu yazı soluk.
-            var ek = Yazi(L.T("{0} yükseltme eksik", tv.epMin - ep), 13, "kalin"); ek.AddToClassList("soluk"); ek.AddToClassList("esnek-yatay"); SozcukSigdir(ek); hz.Add(ek);
+            var ek = Yazi(L.T("{0} yükseltme eksik", tv.epMin - ep), 14, "kalin"); ek.AddToClassList("soluk"); ek.AddToClassList("esnek-yatay"); SozcukSigdir(ek); hz.Add(ek);
             hz.Add(Dugme(L.T("Atölye'ye git"), () => SekmeAc(Sekme.Atolye), "kucuk-dugme"));
             return hz;
         }

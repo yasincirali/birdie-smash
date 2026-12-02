@@ -157,9 +157,14 @@ namespace BirdieSmash.Game
             // Tanı (2026-11-11, Cokme.cs): yalnız gizli FPS katmanı açıkken. 2026-11-15: önceki oturumun izi her zaman, yeni çökme
             // varsa en üstte; eski çökme kaydı altta. Kayıt cihazda
             // kalır; paylaş düğmesi sistem sayfasıyla metni testçinin seçtiği yere gönderir, "Sil" kaydı kaldırır.
-            if (Ayar.fps && Cokme.Son != null)
+            // 2026-12-02 (fikir 07:06 #5): FPS katmanı açıkken grup her zaman; ilk satır açılıştaki simge çiziminin süresi.
+            if (Ayar.fps)
             {
                 c.Add(Grup(L.T("Tanı")));
+                if (Ikonlar.HazirlaMs >= 0f) c.Add(Yazi(L.T("Simgeler: {0} ms", Mathf.RoundToInt(Ikonlar.HazirlaMs)), 12, "soluk"));
+            }
+            if (Ayar.fps && Cokme.Son != null)
+            {
                 string ilk = Cokme.Son.Length > 160 ? Cokme.Son.Substring(0, 160) + "…" : Cokme.Son;
                 c.Add(Yazi(ilk, 12, "soluk"));
                 c.Add(Dugme(L.T("Çökme kaydını paylaş"), () => { Yerel.Paylas(Cokme.Son); }));

@@ -1509,3 +1509,10 @@
        -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; }
 .kapat-dugme:active { scale: 0.92 0.92; }
 .az-hareket .kapat-dugme:active { scale: 1 1; }
+
+/* 2026-12-02 inceleme (fikir 07:06 #1): Profil "n. seviyede açılır ›" satırı dokunulurken HIG 44 pt; yazı solda ortalı. */
+.profil-acilis { min-height: 44px; -unity-text-align: middle-left; }
+/* 2026-12-02 inceleme (fikir 07:06 #4, §6.2): tur kutusu seçimi tek karede sıçrıyordu; çerçeve ve zemin .15 sn söner/gelir.
+   .dokunulur'un scale geçişi korunur (sıra: scale, border-color, background-color). Dosya sonunda ki 1392'deki .3 sn ezmesin. */
+.kar-tur-kutu { transition-property: scale, border-color, background-color; transition-duration: 0.26s, 0.15s, 0.15s; transition-timing-function: ease-out-back, ease-out, ease-out; }
+.az-hareket .kar-tur-kutu { transition-duration: 0s, 0s, 0s; }
