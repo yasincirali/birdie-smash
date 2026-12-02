@@ -151,7 +151,7 @@ namespace BirdieSmash.Game
         // Arkadaşlar sekmesi: Game Center listesi ve davet (Apple eşleştirme sayfası); birincil eylem "Arkadaş ekle".
         void ArkadasGcKur(VisualElement c)
         {
-            c.Add(Bilgi(L.T("Game Center arkadaşlarını davet et; kabul edince maç başlar. Kupa değişmez.")));
+            c.Add(Bilgi(L.T("Game Center arkadaşına davet bildirim olarak gider; kabul edince maç başlar. Kupa değişmez.")));
             c.Add(Grup(L.T("Arkadaşların")));
             arkListe = new VisualElement(); c.Add(arkListe); ArkListeKur();
             var gr = Dugme(L.T("Game Center'da rastgele eşleş"), () => { gez.AltKapat(); Uygula(gez.sekme, true); root.OnlineAra(); }, "kucuk-dugme", null, 14);
@@ -199,10 +199,9 @@ namespace BirdieSmash.Game
                     Erisim.Etiket(dv, L.T("Davet et") + ", " + ad, "dugme");
                     arkListe.Add(r);
                 }
-                // 2026-11-21 (fikir 22:06 #7): iki cümlelik dipnot her durumda görünüyordu; boş liste ve izin yok kendi cümlesini
-                // söylüyor. Yalnız liste doluyken ve tek cümle; "çevrimiçi göstermiyor" sözü sunuculu aşamada zaten değişecek.
-                var not = Yazi(L.T("Davet bildirim olarak gider; kabul edince maç başlar."), 12, "soluk");
-                not.style.whiteSpace = WhiteSpace.Normal; not.style.marginTop = 10; arkListe.Add(not);
+                // 2026-11-21 (fikir 22:06 #7): iki cümlelik dipnot her durumda görünüyordu; yalnız liste doluyken tek cümleye inmişti.
+                // 2026-12-02 inceleme (fikir 22:11 #3): o cümle de üst bilginin "kabul edince maç başlar"ını tekrarlıyordu (§7 öğe
+                // bütçesi); "bildirim" sözü üst bilgiye girdi, dipnot kalktı.
                 return;
             }
             // 2026-12-01 inceleme (fikir 07:06 #5): izin yokken iki yönlü uzun cümle (yol + "rastgele rakip de bulabilirsin"); rastgele
