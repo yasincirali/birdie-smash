@@ -375,7 +375,7 @@ namespace BirdieSmash.Game
         // Seviye atlamak bugüne kadar yalnız kilit kaldırıyordu ve sıradaki ödül hiçbir yerde görünmüyordu (Profil'de tek cümle).
         // Kıyas: Fortnite/COD savaş geçidi şeridi (sıradaki ödül hep ekranda), Forza (her seviyede sabit ödül). Tablo sabit ve
         // rastgelesiz: Gear.SvOdul Tüy'ü + o seviyede açılanlar (Karakter.AcilanlarTurlu). 5'in katları "Büyük ödül" etiketiyle
-        // (yalnız renk değil). Satır dokunma hedefi değil, okunur liste; tek eylem Kapat.
+        // (yalnız renk değil). Satır dokunma hedefi değil, okunur liste; tek eylem Kapat (2026-12-02: resimli kart istisna, SvYolResim).
         static string SvAcilanOzet(int sv, int azami)
         {
             var tl = Karakter.AcilanlarTurlu(sv); if (tl.Count == 0) return null;
@@ -521,6 +521,12 @@ namespace BirdieSmash.Game
                 {
                     var im = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.AddToClassList("sv-yol-resim"); im.userData = o.id; k.Add(im);
                     var hazir = Portre.DeneHazir(kat, o.id); if (hazir != null) im.image = hazir; else KucukSiraya(im, kat, o.id);
+                    // 2026-12-02 inceleme (fikir 12:06 #2): resim "bana dokun" diyordu ama kart okunur listeydi; Profil'deki aynı ödül
+                    // satırı ve seviye anı eşyayı oyuncunun üstünde deniyor. Yalnız resimli kart dokunulur (aynı yol: SekmeAc alt
+                    // sayfayı da kapatır, SeviyeDene doğru Dolap sayfasını açar). "Dene ›" yazısı yok: resim + erişim etiketi.
+                    string dn = kat + "|" + o.id; k.AddToClassList("dokunulur");
+                    k.AddManipulator(new Clickable(() => { Tik(); SekmeAc(Sekme.Soyunma); SeviyeDene(dn); }));
+                    var eb = k.userData as ErisimBilgi; if (eb != null) { eb.rol = "dugme"; eb.etiket += ", " + L.T("Dolap'ta dene"); }
                     return;
                 }
         }

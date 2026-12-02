@@ -162,6 +162,7 @@ namespace BirdieSmash.Game
             {
                 c.Add(Grup(L.T("Tanı")));
                 if (Ikonlar.HazirlaMs >= 0f) c.Add(Yazi(L.T("Simgeler: {0} ms", Mathf.RoundToInt(Ikonlar.HazirlaMs)), 12, "soluk"));
+                { var ky = KurEnYavas(); if (ky != null) c.Add(Yazi(L.T("En yavaş kurulum: {0}", ky), 12, "soluk")); }   // 2026-12-02 (fikir 12:06 #5)
             }
             if (Ayar.fps && Cokme.Son != null)
             {

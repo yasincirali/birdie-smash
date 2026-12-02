@@ -376,9 +376,9 @@ namespace BirdieSmash.Game
             GostergeYerlestir(anim && s != once);   // 2026-10-27 yön C: üst çizgi yeni sekmeye yayla kayar
             IsaretGuncelle();
             ust.style.display = tam == null ? DisplayStyle.Flex : DisplayStyle.None;
-            if (tam != null) { SayfaKur(tam); sayfa.style.display = DisplayStyle.Flex; if (anim) Giris(sayfa); } else { sayfa.style.display = DisplayStyle.None; sayfa.Clear(); }
+            if (tam != null) { kurSw.Restart(); SayfaKur(tam); KurOlc(tam); sayfa.style.display = DisplayStyle.Flex; if (anim) Giris(sayfa); } else { sayfa.style.display = DisplayStyle.None; sayfa.Clear(); }
             string altS = gez.AcikAltSayfa;
-            if (altS != null) { AltSayfaYenidenKur(altS); altKatman.style.display = DisplayStyle.Flex; if (anim) Giris(altSayfa); } else { altKatman.style.display = DisplayStyle.None; altKatman.Clear(); altSayfa = null; }
+            if (altS != null) { kurSw.Restart(); AltSayfaYenidenKur(altS); KurOlc(altS); altKatman.style.display = DisplayStyle.Flex; if (anim) Giris(altSayfa); } else { altKatman.style.display = DisplayStyle.None; altKatman.Clear(); altSayfa = null; }
             // Alt sayfa sekme çubuğunu örter (iOS sayfa kalıbı; 2026-10-30 dil turu: maç kartı, Hızlı maç, görev ve günün maçı
             // sayfalarının alt düğmesi sekmelerin üstüne biniyordu, sekmeler de dokunuşu alıyordu: "dokunma alanı çakışıyor").
             sekmeCubugu.style.visibility = altS != null ? Visibility.Hidden : Visibility.Visible;
@@ -394,7 +394,7 @@ namespace BirdieSmash.Game
             else if (vitrinGerek && !root.vitrin.gameObject.activeSelf) { root.vitrin.Ac(); kirli[(int)Sekme.Soyunma] = true; }   // Kapat raket görünümünü sıfırladı: gövde ona göre
             // 2026-10-26 Yayın Gecesi: Oyna'nın VS afişi yalnız Oyna görünürken çizer (Vitrin ile aynı kural).
             AfisGuncelle(s == Sekme.Oyna && tam == null && root.ekran == Ekran.Menu);
-            if (tam == null && kirli[(int)s]) SekmeKur(s);
+            if (tam == null && kirli[(int)s]) { kurSw.Restart(); SekmeKur(s); KurOlc(SEKME_KOD[(int)s]); }
             if (tam == null && s != once && anim) Giris(sekmeKok[(int)s], System.Array.IndexOf(SEKME_SIRA, s) < System.Array.IndexOf(SEKME_SIRA, once));
             // portre: Dolap'ta görünüm değişince üst çubuğun avatarı da yenilensin (sekme değişiminde yoklanır)
             string pa = Ayar.model + PlayerView.Benim().Anahtar(); if (pa != portreAnah) { portreAnah = pa; ustKirli = true; kirli[(int)Sekme.Profil] = true; }
@@ -602,7 +602,9 @@ namespace BirdieSmash.Game
         {
             if (string.IsNullOrEmpty(katId)) return; int ay = katId.IndexOf('|'); if (ay <= 0) return;
             string kat = katId.Substring(0, ay), id = katId.Substring(ay + 1);
-            int sf = kat == Kozmetik.TIP ? KAR_TIP : kat == Kozmetik.SAC ? KAR_SAC : KAR_AYK;
+            // 2026-12-02 inceleme (fikir 12:06 #2): yalnız tip/saç kendi sayfasına gidiyor, şapka/yüz/sırt/kol/bel Ayakkabı sayfasında
+            // açılıyordu. Sayfa KarKat tablosunun tersinden bulunur (tek kaynak); tabloda olmayan (ayakkabı ekipmanı) eskisi gibi KAR_AYK.
+            int sf = KAR_AYK; foreach (var p in KarSayfalar()) { var ks = KarKat(p); if (ks != null && System.Array.IndexOf(ks, kat) >= 0) { sf = p; break; } }
             if (System.Array.IndexOf(KarSayfalar(), sf) < 0) return;
             KarakterAc(sf); KarakterDene(kat, id);
         }
@@ -877,6 +879,21 @@ namespace BirdieSmash.Game
             Yerel.Hap("tick");
         }
 
+        // 2026-12-02 inceleme (fikir 12:06 #5, TAKILMA YOK): sekme/sayfa/alt sayfa kurulumu dokunuş karesinde eşzamanlı; beş tur
+        // "bütün gövdeyi kuruyor" bulgusunu düzeltti ama hiçbiri cihazda ölçülmedi. Önce ölç: sayfa başına en kötü süre (Ikonlar.
+        // HazirlaMs kalıbı), Ayarlar > Tanı'da ilk iki. Davranış değişmez; 33 ms'yi geçen sayfa "yerinde güncelle" adayı.
+        // Stopwatch ayırmaz; anahtarlar sabit sayfa kimlikleri, tablo yalnız yeni rekorda yazılır.
+        static readonly System.Diagnostics.Stopwatch kurSw = new System.Diagnostics.Stopwatch();
+        static readonly string[] SEKME_KOD = System.Enum.GetNames(typeof(Sekme));
+        public static readonly Dictionary<string, float> KurEnKotu = new Dictionary<string, float>();
+        static void KurOlc(string ad) { float ms = (float)kurSw.Elapsed.TotalMilliseconds, e; if (!KurEnKotu.TryGetValue(ad, out e) || ms > e) KurEnKotu[ad] = ms; }
+        public static string KurEnYavas()
+        {
+            string a1 = null, a2 = null; float m1 = -1, m2 = -1;
+            foreach (var kv in KurEnKotu) { if (kv.Value > m1) { a2 = a1; m2 = m1; a1 = kv.Key; m1 = kv.Value; } else if (kv.Value > m2) { a2 = kv.Key; m2 = kv.Value; } }
+            if (a1 == null) return null;
+            return a1 + " " + Mathf.RoundToInt(m1) + " ms" + (a2 != null ? " · " + a2 + " " + Mathf.RoundToInt(m2) + " ms" : "");
+        }
         void SekmeKur(Sekme s)
         {
             var k = sekmeKok[(int)s]; kirli[(int)s] = false;
