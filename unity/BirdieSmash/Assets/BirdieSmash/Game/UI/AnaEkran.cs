@@ -73,7 +73,7 @@ namespace BirdieSmash.Game
                 if (!yeniMacOnay) c.Add(Dugme(L.T("Yeni maç başlat"), () => { yeniMacOnay = true; k.schedule.Execute(() => OynaKur(k)); }));
                 else
                 {
-                    c.Add(Yazi(L.T("Yarım maç ({0}) silinir.", skor), 15, "soluk"));
+                    c.Add(Yazi(L.T("Yarım maç ({0}) silinir.", skor), 14, "soluk"));
                     c.Add(Dugme(L.T("Yeni maça başla"), () => { yeniMacOnay = false; root.Oyna(); }));
                     c.Add(Dugme(L.T("Vazgeç"), () => { yeniMacOnay = false; k.schedule.Execute(() => OynaKur(k)); }));
                 }
@@ -158,8 +158,8 @@ namespace BirdieSmash.Game
         // İlk maç kartı (yalnız ilk açılış): plakanın yerinde, rakip ve basamak çizgisi yok (henüz kariyer başlamadı).
         VisualElement IlkKart()
         {
-            var kart = Kart("ilk-kart"); kart.Add(Yazi(L.T("İlk maçın"), 20, "kalin"));
-            kart.Add(Yazi(L.T("3 adım antrenman, sonra 5 sayı"), 15, "soluk"));
+            var kart = Kart("ilk-kart"); kart.Add(Yazi(L.T("İlk maçın"), 24, "kalin"));   // 2026-12-02 (fikir 17:07 #3): boylar 12/14/16/24 basamağında
+            kart.Add(Yazi(L.T("3 adım antrenman, sonra 5 sayı"), 14, "soluk"));
             Erisim.Etiket(kart, L.T("İlk maçın") + ", " + L.T("3 adım antrenman, sonra 5 sayı"), "metin"); return kart;
         }
 
@@ -178,12 +178,15 @@ namespace BirdieSmash.Game
             var ik = new VisualElement(); ik.AddToClassList("cta-ikon"); ik.pickingMode = PickingMode.Ignore; ik.Add(Ikon(Ikonlar.Oyna, 24, CTA_OK)); d.Add(ik);   // 2026-10-27 yön C: koyu daire içinde turuncu ok
             d.AddManipulator(new Clickable(() => { Tik(); PerdeKaynakYaz(d); a(); }));   // 2026-10-27: perde v2'nin 3B topu buradan kalkar
             Erisim.Etiket(d, string.IsNullOrEmpty(alt) ? t : t + ", " + alt, "dugme");
-            if (!Ayar.reduce) Supur(sup);
+            if (!Ayar.reduce && !supurOynadi) Supur(sup); else sup.style.display = DisplayStyle.None;
             return d;
         }
         // Işık süpürmesi: konum yüzde olarak (düğme genişliğinden bağımsız), 33 ms adımla; düğme panelden çıkınca durur.
         // 2026-10-26 gece: menü gizliyken (maçta kök display:none) ya da başka sekmedeyken de 30 Hz stil yazıyordu (yerleşim
         // kirlenir); görünmüyorsa adım atlanır. Ağaç yeniden kurulunca eski öğe panelden düşer ve iş durur (sızıntı yok).
+        // 2026-12-02 inceleme (fikir 17:07 #2): "girişte bir kez" ziyaret başına; zorluk seçimi ya da yarım maç onayı Oyna'yı yeniden
+        // kurunca süpürme yeniden geçiyordu. Bayrak süpürme gerçekten başlayınca konur, maçtan dönüşte (MenuyeDon) kalkar.
+        static bool supurOynadi;
         void Supur(VisualElement sup)
         {
             // Saat menü GERÇEKTEN göründüğünde başlar (tur 2 inceleme): soğuk açılışta menü açılış perdesinin (en az ,95 sn) altında,
@@ -199,7 +202,7 @@ namespace BirdieSmash.Game
                 // afişin nefesi): süpürme menü kurulunca bir kez, 0,6 sn bekleyip 0,9 sn'de geçer, sonra durur. Eskiden 3,2 sn'de bir
                 // döngüydü ve style.left yazıyordu (her adımda yerleşim); artık yalnız translate (USS left −40% sabit). Yüzde
                 // translate öğenin kendi genişliğine göredir: düğmenin %170'i = süpürmenin (%30) 5,67 katı.
-                if (t0 < 0) { var hud = root.HudKatman; if (hud != null && (hud.PerdeVar || hud.PerdeOrtu > 0)) return; t0 = Time.realtimeSinceStartup; }
+                if (t0 < 0) { var hud = root.HudKatman; if (hud != null && (hud.PerdeVar || hud.PerdeOrtu > 0)) return; t0 = Time.realtimeSinceStartup; supurOynadi = true; }
                 float e = (Time.realtimeSinceStartup - t0 - .6f) / .9f; if (e < 0) return;
                 float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(e));
                 sup.style.translate = new Translate(Length.Percent(k * 566.7f), 0);
@@ -241,7 +244,7 @@ namespace BirdieSmash.Game
             // 2026-12-01 inceleme (fikir 02:06 #2, r333): parça dokunulur görünmüyordu ("Medium" etiket gibi okunuyordu), yorumdaki
             // aşağı ok hiç eklenmemişti. Adın sağında ok; açıkken 180° döner (#3, USS .cta-zorluk-ok, hareketi azaltta anlık).
             var adSat = new VisualElement(); adSat.style.flexDirection = FlexDirection.Row; adSat.style.alignItems = Align.Center; adSat.pickingMode = PickingMode.Ignore;
-            adSat.Add(Yazi(L.T(Ayar.ZorlukAd), 15, "cta-zorluk-ad"));   // 2026-11-28: bu satır bir birleştirmede üstteki yorumun içine kaymıştı, Oyna kartında zorluk adı görünmüyordu
+            adSat.Add(Yazi(L.T(Ayar.ZorlukAd), 16, "cta-zorluk-ad"));   // 2026-11-28: bu satır bir birleştirmede üstteki yorumun içine kaymıştı, Oyna kartında zorluk adı görünmüyordu
             var ok = Ikon(Ikonlar.Asagi, 12, CTA_MUREKKEP); ok.AddToClassList("cta-zorluk-ok"); adSat.Add(ok); z.Add(adSat);
             int ik = cta.IndexOf(cta.Q<VisualElement>(null, "cta-ikon")); if (ik < 0) cta.Add(z); else cta.Insert(ik, z);
             var satir = Satir("zorluk-acilir"); satir.style.display = DisplayStyle.None; ZorlukSatir(satir, c, false); c.Add(satir);
@@ -291,7 +294,7 @@ namespace BirdieSmash.Game
         {
             var p = Ayar.ilerleme; int g = p.Siradaki(), tr = KariyerVeri.TurOf(g), i = KariyerVeri.BasOf(g); var kb = KariyerVeri.Al(g); var st = KariyerVeri.Rakip(g);
             bool tamam = p.HepsiBitti;
-            var kart = new VisualElement(); kart.AddToClassList("plaka"); Doku(kart, Ikonlar.Plaka); // 2026-10-26 (yasin onayı, ekran/inceleme ile aynı davranış): plakaya dokunmak o basamağın maç kartını açar; kariyer
+            var kart = new VisualElement(); kart.AddToClassList("plaka"); kart.AddToClassList("dokunulur"); Doku(kart, Ikonlar.Plaka);   // 2026-12-02 (fikir 17:07 #1): basınca ölü görünüyordu; Profil kartıyla aynı basma dili (§6.2) // 2026-10-26 (yasin onayı, ekran/inceleme ile aynı davranış): plakaya dokunmak o basamağın maç kartını açar; kariyer
             // bittiyse (sıradaki basamak yok) Kariyer sekmesi.
             // Birleşme (2026-10-26, A + Ar-Ge) titreşimi iki yola da koymuştu; SekmeAc sekme değişince zaten "tick" verir: Kariyer
             // yolunda iki titreşim olmasın diye yalnız maç kartı yolunda.
@@ -300,14 +303,15 @@ namespace BirdieSmash.Game
             // 2026-11-16 inceleme (fikir 02:05 #2, docs/arayuz_tasarim_dili.md §8): altın = ödül, turuncu = bas. "Sıradaki maç" bir
             // ödül değil; şeritsiz soluk etiket. Altın hap yalnız "Kariyer tamam" (gerçek ödül anı) kalır.
             var serit = new VisualElement(); serit.AddToClassList("serit"); if (tamam) Doku(serit, Ikonlar.EgikLimonKucuk); else serit.AddToClassList("serit--duz"); serit.pickingMode = PickingMode.Ignore; bas.Add(serit);
-            serit.Add(Yazi(L.T(tamam ? "Kariyer tamam" : "Sıradaki maç"), 13, "serit-yazi"));   // 2026-11-06 unslop: büyük harf + geniş aralık etiket yerine cümle düzeni
+            serit.Add(Yazi(L.T(tamam ? "Kariyer tamam" : "Sıradaki maç"), 12, "serit-yazi"));   // 2026-11-06 unslop: büyük harf + geniş aralık etiket yerine cümle düzeni
             bas.Add(Yazi(L.T(TurAd(tr)) + " · " + (i + 1) + "/" + KariyerVeri.BASAMAK, 12, "plaka-tur"));
-            if (K <= 1.35f) { var pb = Yazi(Buyuk(L.T(kb.yer)), Px(38, 32), "baslik"); pb.AddToClassList("plaka-baslik"); SatirSigdir(pb); kart.Add(pb); }   // 2026-11-16: tek satır (UiOge.SatirSigdir)
-            else kart.Add(Baslik(L.T(kb.yer), Px(38, 32), "plaka-baslik"));
+            if (K <= 1.35f) { var pb = Yazi(Buyuk(L.T(kb.yer)), Px(32, 28), "baslik"); pb.AddToClassList("plaka-baslik"); SatirSigdir(pb); kart.Add(pb); }   // 2026-11-16: tek satır (UiOge.SatirSigdir)
+            else kart.Add(Baslik(L.T(kb.yer), Px(32, 28), "plaka-baslik"));
+            // 2026-12-02 inceleme (fikir 17:07 #6, §7 tek birincil): yer adı 38/32 iken Oyna başlığıyla (40/34) göz için yarışıyordu; 32/28.
             var rk = new VisualElement(); rk.AddToClassList("plaka-meta"); rk.pickingMode = PickingMode.Ignore; kart.Add(rk);
             var sol = new VisualElement(); sol.AddToClassList("plaka-rakip"); sol.pickingMode = PickingMode.Ignore; rk.Add(sol);
             var nok = new VisualElement(); nok.AddToClassList("renk-nokta"); nok.AddToClassList("plaka-nokta"); nok.style.backgroundColor = Kit.Hex(st.renk); sol.Add(nok);
-            sol.Add(Yazi(st.isim + " · " + L.T(st.ad), 15, "plaka-rakip-yazi"));
+            sol.Add(Yazi(st.isim + " · " + L.T(st.ad), 14, "plaka-rakip-yazi"));
             rk.Add(UcYildiz(p.Maske(g), 18));
             var bc = Satir("basamak-cubugu"); bc.pickingMode = PickingMode.Ignore; kart.Add(bc);
             for (int j = 0; j < KariyerVeri.BASAMAK; j++)
@@ -375,7 +379,7 @@ namespace BirdieSmash.Game
         // Seviye atlamak bugüne kadar yalnız kilit kaldırıyordu ve sıradaki ödül hiçbir yerde görünmüyordu (Profil'de tek cümle).
         // Kıyas: Fortnite/COD savaş geçidi şeridi (sıradaki ödül hep ekranda), Forza (her seviyede sabit ödül). Tablo sabit ve
         // rastgelesiz: Gear.SvOdul Tüy'ü + o seviyede açılanlar (Karakter.AcilanlarTurlu). 5'in katları "Büyük ödül" etiketiyle
-        // (yalnız renk değil). Satır dokunma hedefi değil, okunur liste; tek eylem Kapat.
+        // (yalnız renk değil). Satır dokunma hedefi değil, okunur liste; tek eylem Kapat (2026-12-02: resimli kart istisna, SvYolResim).
         static string SvAcilanOzet(int sv, int azami)
         {
             var tl = Karakter.AcilanlarTurlu(sv); if (tl.Count == 0) return null;
@@ -521,6 +525,12 @@ namespace BirdieSmash.Game
                 {
                     var im = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.AddToClassList("sv-yol-resim"); im.userData = o.id; k.Add(im);
                     var hazir = Portre.DeneHazir(kat, o.id); if (hazir != null) im.image = hazir; else KucukSiraya(im, kat, o.id);
+                    // 2026-12-02 inceleme (fikir 12:06 #2): resim "bana dokun" diyordu ama kart okunur listeydi; Profil'deki aynı ödül
+                    // satırı ve seviye anı eşyayı oyuncunun üstünde deniyor. Yalnız resimli kart dokunulur (aynı yol: SekmeAc alt
+                    // sayfayı da kapatır, SeviyeDene doğru Dolap sayfasını açar). "Dene ›" yazısı yok: resim + erişim etiketi.
+                    string dn = kat + "|" + o.id; k.AddToClassList("dokunulur");
+                    k.AddManipulator(new Clickable(() => { Tik(); SekmeAc(Sekme.Soyunma); SeviyeDene(dn); }));
+                    var eb = k.userData as ErisimBilgi; if (eb != null) { eb.rol = "dugme"; eb.etiket += ", " + L.T("Dolap'ta dene"); }
                     return;
                 }
         }

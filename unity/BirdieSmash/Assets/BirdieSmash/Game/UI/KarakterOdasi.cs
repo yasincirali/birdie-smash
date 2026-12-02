@@ -419,7 +419,7 @@ namespace BirdieSmash.Game
         {
             var r = Satir("rakip-satir"); r.pickingMode = PickingMode.Ignore; r.style.marginBottom = 6; c.Add(r);
             var i = Ikon(Ikonlar.Tik, 13, CAMGOBEGI); i.style.marginRight = 6; r.Add(i);
-            var y = Yazi(L.T("Oyunu etkilemez · yalnız görünüş"), 13, "etiket"); r.Add(y); Erisim.Etiket(r, y.text, "metin");
+            var y = Yazi(L.T("Oyunu etkilemez · yalnız görünüş"), 14, "etiket"); r.Add(y); Erisim.Etiket(r, y.text, "metin");   // 2026-12-02 inceleme (fikir 12:06 #4, §10.3): Dolap ailesi 13/15/17 → 14/16 basamağı (Kariyer, Atölye, Dükkân ile aynı)
         }
 
         // Gerçekçi/Sade: ne sabit, ne değişir (2026-10-27). Ürün yalan söylemez: beden tipi ve saç biçimi bu modelde yok, o yüzden
@@ -432,7 +432,7 @@ namespace BirdieSmash.Game
                 : tc ? L.T("Beden, yüz ve tüy perçemi bu modelde sabit. Tüy rengi forma renginden gelir; ayakkabı, kafa bandı, bileklik ve raket değişir. Beden tipi ve saç biçimi Oyuncak 3B'de.")
                 : L.T("Beden ve saç biçimi bu modelde sabit. Forma, şort, ayakkabı rengi, ten, saç rengi, kafa bandı, bileklik ve raket değişir. Beden tipi ve saç biçimi Oyuncak 3B'de.");
             var kart = Kart("bilgi-kart"); c.Add(kart);
-            kart.Add(Yazi(bas, 15, "kalin")); kart.Add(Yazi(metin, 13, "ipucu"));
+            kart.Add(Yazi(bas, 16, "kalin")); kart.Add(Yazi(metin, 14, "ipucu"));
             ModelCipleri(kart);   // 2026-11-10: "Oyuncak 3B'ye geç" düğmesi yerine modelin kendisi burada seçilir
             Erisim.Etiket(kart, bas + ". " + metin, "metin");
         }
@@ -504,8 +504,8 @@ namespace BirdieSmash.Game
             int i = System.Array.IndexOf(Ayar.MODELLER, Ayar.model); string ad = L.T(i >= 0 ? Ayar.MODEL_AD[i] : Ayar.model);
             string metin = L.T("Şu an {0} modeli seçili. Ayakkabı modeli Oyuncak 3B ve Gerçekçi'de görünür, rengi burada da; seçimin kaydedilir.", ad);
             var kart = Kart("deneme-kart"); c.Add(kart); if (gez.sekme == Sekme.Soyunma) kart.AddToClassList("deneme-kart--dolap");
-            kart.Add(Yazi(L.T("Ayakkabı modeli bu modelde görünmez"), 15, "kalin"));
-            kart.Add(Yazi(metin, 13, "ipucu"));
+            kart.Add(Yazi(L.T("Ayakkabı modeli bu modelde görünmez"), 16, "kalin"));
+            kart.Add(Yazi(metin, 14, "ipucu"));
             if (Ayar.ModelVar("rocketbox")) kart.Add(Dugme(L.T("Gerçekçi'ye geç"), () => { Ayar.model = "rocketbox"; Ayar.KaydetSonra(); root.ModelDegisti(); Tik(); SoyunmaGovdeKur(true); }, "dugme--birincil", null, 16));
             Erisim.Etiket(kart, L.T("Ayakkabı modeli bu modelde görünmez") + ". " + metin, "metin");
         }
@@ -582,7 +582,7 @@ namespace BirdieSmash.Game
             if (id == null || du == ModelDurum.Secili || du == ModelDurum.Acik) return;
             var kart = Kart("deneme-kart"); c.Add(kart);
             var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; kart.Add(bas);
-            bas.Add(Yazi(L.T("Deneniyor: {0}", L.T(ad)), 15, "kalin"));
+            bas.Add(Yazi(L.T("Deneniyor: {0}", L.T(ad)), 16, "kalin"));
             var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; bas.Add(dr);
             if (du == ModelDurum.Kilitli) { dr.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); }
             var dy = Yazi(du == ModelDurum.Kilitli ? L.T("Sv {0} gerekli", sv) : fiyat + " " + L.T("Tüy"), 12, "durum-kilit"); dy.style.marginLeft = 4; dr.Add(dy);
@@ -668,11 +668,11 @@ namespace BirdieSmash.Game
                 : dn == gr.ayakkabi ? null : Gear.AyakkabiCubuklar(Gear.GEAR["ayakkabi"][gr.ayakkabi]);
             var du0 = gr.Durum("ayakkabi", gos);
             var kart = Kart("model-kart"); kart.AddToClassList(dn != null && du0 != ModelDurum.Secili ? "denenen" : "secili"); c.Add(kart);
-            var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; kart.Add(bas); bas.Add(Yazi(L.T(m.ad), 17, "kalin"));
+            var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; kart.Add(bas); bas.Add(Yazi(L.T(m.ad), 16, "kalin"));
             var dr0 = Satir("rakip-satir"); dr0.pickingMode = PickingMode.Ignore; bas.Add(dr0);
             if (du0 == ModelDurum.Secili) dr0.Add(Ikon(Ikonlar.Tik, 14, TURUNCU));
             dr0.Add(Yazi(du0 == ModelDurum.Secili ? L.T("Seçili") : L.T("deneniyor"), 12, du0 == ModelDurum.Secili ? "durum-gecti" : "durum-simdi"));
-            kart.Add(Yazi(L.T(m.n), 13, "ipucu"));
+            kart.Add(Yazi(L.T(m.n), 14, "ipucu"));
             CubukKart(kart, Gear.AyakkabiCubuklar(m), notr, false, Gear.AYK_CUBUK_AD);
             Erisim.Etiket(kart, L.T("Ayakkabı") + ", " + L.T(m.ad) + ", " + L.T(m.n) + ", " + (du0 == ModelDurum.Secili ? L.T("Seçili") : L.T("deneniyor")), "metin", du0 == ModelDurum.Secili);
             if (dn != null) DenemeKart(c, "ayakkabi", dn, m.ad, m.fiyat, m.sv, du0, gr.AlOlur("ayakkabi", dn));
@@ -682,7 +682,7 @@ namespace BirdieSmash.Game
             {
                 var du = gr.Durum("ayakkabi", a.id); string id = a.id;
                 var r = Kart("ayk-satir"); r.AddToClassList("dugme"); if (du == ModelDurum.Secili) r.AddToClassList("secili"); if (du == ModelDurum.Kilitli) r.AddToClassList("kilitli"); if (dn == a.id) r.AddToClassList("denenen"); c.Add(r);
-                var b = Satir("arali"); b.pickingMode = PickingMode.Ignore; r.Add(b); b.Add(Yazi(L.T(a.ad), 15, "kalin"));
+                var b = Satir("arali"); b.pickingMode = PickingMode.Ignore; r.Add(b); b.Add(Yazi(L.T(a.ad), 16, "kalin"));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; b.Add(dr); string durum;
                 if (du == ModelDurum.Secili) { dr.Add(Ikon(Ikonlar.Tik, 14, TURUNCU)); durum = L.T("Seçili"); }
                 else if (du == ModelDurum.Kilitli) { dr.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); durum = L.T("Sv {0}", a.sv) + " · " + a.fiyat + " " + L.T("Tüy"); }
@@ -985,7 +985,7 @@ namespace BirdieSmash.Game
             var Y = Gear.YuvaOf(yk); if (Y == null) return; string id = Ayar.gear.Secili(Y.m); GearModel m; Gear.GEAR[Y.m].TryGetValue(id, out m);
             string ad = m != null ? L.T(m.ad) : id; bool yok = id == "yok";
             var k = Kart("ayk-satir"); c.Add(k);
-            var b = Satir("arali"); b.pickingMode = PickingMode.Ignore; k.Add(b); b.Add(Yazi(L.T(Y.ad), 15, "kalin")); b.Add(Yazi(yok ? L.T("Takılı değil") : ad, 12, yok ? "durum-kilit" : "durum-gecti"));
+            var b = Satir("arali"); b.pickingMode = PickingMode.Ignore; k.Add(b); b.Add(Yazi(L.T(Y.ad), 16, "kalin")); b.Add(Yazi(yok ? L.T("Takılı değil") : ad, 12, yok ? "durum-kilit" : "durum-gecti"));
             k.Add(Yazi(yok ? L.T("Atölye'den takınca figürde görünür.") : not, 12, "ipucu"));
             k.Add(Dugme(L.T("{0} · Atölye", L.T(Y.ad)), () => { Tik(); YuvaAc(Y.k); }, null, null, 14));
             Erisim.Etiket(k, L.T(Y.ad) + ", " + (yok ? L.T("Takılı değil") : ad) + ", " + (yok ? L.T("Atölye'den takınca figürde görünür.") : not), "metin");

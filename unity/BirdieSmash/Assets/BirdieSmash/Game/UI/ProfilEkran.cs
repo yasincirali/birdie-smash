@@ -121,7 +121,6 @@ namespace BirdieSmash.Game
                 // 2026-11-26 inceleme (fikir 02:06 #3, §7.3): ilk gelişim puanı da bu seviyede geliyorsa aynı satırda söylenir; puanı 0
                 // iken ayrı "Gelişim" başlığı + kartı (GelisimKart) kurulmuyor (dokununca boş sayfa açan sahte düğmeydi).
                 bool ilkPuan = Gelisim.Toplam(L_) == 0 && Gelisim.Toplam(s2) > 0;
-                var sa = Yazi(ilkPuan ? L.T("{0}. seviyede {1} yeni eşya ve ilk gelişim puanın açılır", s2, parca.Count) : parca.Count > 2 ? L.T("{0}. seviyede {1} yeni eşya açılır", s2, parca.Count) : tam, 12, "soluk"); sa.style.marginTop = 10; sa.style.whiteSpace = WhiteSpace.Normal;
                 // 2026-11-21 inceleme (fikir 07:06 #1): satır düz yazıydı; seviye atlama sayfasındaki "Dolap'ta dene" kalıbı burada da
                 // (Brawl Stars / Clash Royale yolunda sıradaki ödüle dokunmak önizletir): Dolap eşyası varsa onu oyuncunun üstünde
                 // dener, yalnız Atölye eşyası varsa o yuvayı açar, ikisi de yoksa düz yazı kalır. Tarama yalnız bulunan seviyede.
@@ -131,9 +130,13 @@ namespace BirdieSmash.Game
                     if (dn == null && g[0] == "Dolap" && g.Length > 3 && g[3] != null) dn = g[3];
                     if (!atl && g[0] == "Atolye") { atl = true; yv = g[2]; }
                 }
-                if (dn != null || atl)
+                // 2026-12-02 inceleme (fikir 07:06 #1, HIG 44 pt): dokunulur satır 12 pt yazı + ~16 pt alandı, parmakla kaçıyordu.
+                // Dokunulurken 14 pt ve .profil-acilis (en az 44 pt, Dükkân hedef satırıyla aynı); düz yazı hâli değişmez.
+                bool dok = dn != null || atl;
+                var sa = Yazi(ilkPuan ? L.T("{0}. seviyede {1} yeni eşya ve ilk gelişim puanın açılır", s2, parca.Count) : parca.Count > 2 ? L.T("{0}. seviyede {1} yeni eşya açılır", s2, parca.Count) : tam, dok ? 14 : 12, "soluk"); sa.style.marginTop = 10; sa.style.whiteSpace = WhiteSpace.Normal;
+                if (dok)
                 {
-                    sa.text += " ›"; sa.AddToClassList("dokunulur"); string dn_ = dn, yv_ = yv;
+                    sa.text += " ›"; sa.AddToClassList("dokunulur"); sa.AddToClassList("profil-acilis"); string dn_ = dn, yv_ = yv;
                     sa.AddManipulator(new Clickable(() => { Tik(); if (dn_ != null) { SekmeAc(Sekme.Soyunma); SeviyeDene(dn_); } else if (yv_ != null) YuvaAc(yv_); else SekmeAc(Sekme.Atolye); }));
                     Erisim.Etiket(sa, tam + " · " + L.T(dn != null ? "Dolap'ta dene" : "Atölye'de gör"), "dugme");
                 }

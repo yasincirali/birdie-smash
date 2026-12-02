@@ -217,7 +217,12 @@ namespace BirdieSmash.Game
             var bsol = Satir("rakip-satir"); bsol.pickingMode = PickingMode.Ignore; bsol.style.marginTop = 0f; bsol.style.flexShrink = 0f; bas.Add(bsol);
             var av = new VisualElement(); av.AddToClassList("avatar"); av.pickingMode = PickingMode.Ignore; av.style.width = 36; av.style.height = 36;
             av.style.borderTopLeftRadius = av.style.borderTopRightRadius = av.style.borderBottomLeftRadius = av.style.borderBottomRightRadius = 18;
-            av.style.marginRight = 8; av.style.backgroundColor = Kit.Hex(Ayar.FORMA); bsol.Add(av);
+            av.style.backgroundColor = Kit.Hex(Ayar.FORMA);
+            // 2026-12-02 inceleme (fikir 17:07 #5): Profil'deki aynı yüz Dolap'ı açıyor, burada ölüydü. 44 pt dokunma kabı (eksi kenarla
+            // yerleşim aynı), portre içinde 36 pt; başlık yazısı dokunulmaz kalır. "Vitrin yok" kararı sürer: yalnız Dolap'a kapı.
+            var avK = new VisualElement(); avK.AddToClassList("dokunulur"); avK.style.width = 44; avK.style.height = 44; avK.style.marginLeft = -4; avK.style.marginRight = 4; avK.style.marginTop = avK.style.marginBottom = -4;
+            avK.style.alignItems = Align.Center; avK.style.justifyContent = Justify.Center; avK.style.flexShrink = 0f; avK.Add(av); bsol.Add(avK);
+            avK.AddManipulator(new Clickable(() => SekmeAc(Sekme.Soyunma))); Erisim.Etiket(avK, L.T("Görünümünü değiştir"), "dugme");
             var bp = Portre.BenimHazir(); AvatarIc(av, bp, 20);
             if (bp == null) { bool isitti = false; av.schedule.Execute(() => { if (isitti || !IsitmaSirasi()) return; isitti = true; var t = Portre.Benim(); if (t != null) { av.Clear(); AvatarIc(av, t, 20); } }).Every(300).Until(() => isitti || av.panel == null); }
             var bt = Yazi(L.T("Atölye"), 24, "sekme-baslik"); Erisim.Etiket(bt, L.T("Atölye"), "baslik"); bsol.Add(bt);
@@ -926,7 +931,7 @@ namespace BirdieSmash.Game
             if (on == null) return;
             bool oAcik = sv >= on.sv, oSecili = cur == on.id;
             var kart = Kart("tarz-kart"); if (oSecili) kart.AddToClassList("secili"); if (!oAcik) kart.AddToClassList("kilitli"); c.Add(kart);
-            var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; kart.Add(bas); bas.Add(Yazi(L.T(on.ad), 20, "kalin"));
+            var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; kart.Add(bas); bas.Add(Yazi(L.T(on.ad), 16, "kalin"));
             var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; bas.Add(dr); string durum;
             if (oSecili)
             {

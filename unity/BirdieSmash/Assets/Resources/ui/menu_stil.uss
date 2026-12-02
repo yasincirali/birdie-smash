@@ -1509,3 +1509,16 @@
        -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; }
 .kapat-dugme:active { scale: 0.92 0.92; }
 .az-hareket .kapat-dugme:active { scale: 1 1; }
+
+/* 2026-12-02 inceleme (fikir 07:06 #1): Profil "n. seviyede açılır ›" satırı dokunulurken HIG 44 pt; yazı solda ortalı. */
+.profil-acilis { min-height: 44px; -unity-text-align: middle-left; }
+/* 2026-12-02 inceleme (fikir 07:06 #4, §6.2): tur kutusu seçimi tek karede sıçrıyordu; çerçeve ve zemin .15 sn söner/gelir.
+   .dokunulur'un scale geçişi korunur (sıra: scale, border-color, background-color). Dosya sonunda ki 1392'deki .3 sn ezmesin. */
+.kar-tur-kutu { transition-property: scale, border-color, background-color; transition-duration: 0.26s, 0.15s, 0.15s; transition-timing-function: ease-out-back, ease-out, ease-out; }
+.az-hareket .kar-tur-kutu { transition-duration: 0s, 0s, 0s; }
+/* 2026-12-02 inceleme (fikir 12:06 #3, §6.2 tek davranış): UI Toolkit'te kenar yerleşimde yer kaplar; seçimde kenar 1 → 2/3 px
+   kalınlaşınca kartın içi 1–2 px kayıyor, Dolap karosunun resmi küçülüyordu. Taban kalınlık sabit 2 px, seçim yalnız renk ve
+   zemin (Dolap'taki .14 güneş zemini kalır). Dolap için 3 px yerine 2: soluk kenar 3 px'te ızgarayı ağırlaştırıyordu; seçili
+   karo çerçeve + zemin + ✓ ile ayrışır. Padding telafisi kırılgan, ek katman yeni düğüm ister: ikisi de elendi. */
+.model-kart, .tarz-kart, .koz-kart, .sac-kare, .ayk-satir, .koz-kart--mistik { border-width: 2px; }
+.model-kart.secili, .tarz-kart.secili, .koz-kart.secili, .sac-kare.secili, .ayk-satir.secili, .koz-kart.denenen, .sac-kare.denenen, .ayk-satir.denenen { border-width: 2px; }

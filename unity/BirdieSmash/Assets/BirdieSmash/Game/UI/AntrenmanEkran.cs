@@ -159,6 +159,16 @@ namespace BirdieSmash.Game
             orta.Add(Yazi(L.T(d.ogretir), 14, "soluk"));
             var yr = Satir("rakip-satir"); yr.pickingMode = PickingMode.Ignore; orta.Add(yr); yr.Add(UcYildiz((1 << y) - 1, 16)); var yy = Yazi(y + "/3", 12, "soluk"); yy.style.marginLeft = 4; yr.Add(yy);
             if (sira) { var sy = Yazi(L.T("Sıradaki"), 12, "kalin"); sy.style.marginLeft = 8; yr.Add(sy); }
+            // 2026-12-02 inceleme (fikir 12:06 #6): yıldız toplamanın en sık yolu tekrar deneme, o da satır → alt sayfa → "Yeniden
+            // oyna" iki dokunuştu. En az bir kez oynanmış görevde satırın sağında 44 pt nötr ▶ (sarı birincil değil, yasin 29 Kas)
+            // aynı yoldan doğrudan başlatır; hiç oynanmamış görevde yok (kural ve öğretilen hareket alt sayfada bir kez okunur).
+            // Satır gövdesi alt sayfayı açmaya devam eder; iç Clickable basışı tüketir, satırınki tetiklenmez.
+            if (y > 0)
+            {
+                var oy = new VisualElement(); oy.AddToClassList("dugme"); oy.AddToClassList("ikon-dugme"); oy.style.marginLeft = 8; oy.style.flexShrink = 0; oy.style.alignSelf = Align.Center;
+                oy.Add(Ikon(Ikonlar.Oyna, 18, Color.white)); oy.AddManipulator(new Clickable(() => { Tik(); root.DrilOyna(id); }));
+                Erisim.Etiket(oy, L.T("Yeniden oyna") + ": " + L.T(d.ad), "dugme"); r.Add(oy);
+            }
             // 2026-11-27 inceleme (fikir 17:06 #5): "Son N oturum" satırı görev sayfasına indi (DrilKartKur); listede satır ad, öğretir,
             // yıldız (§6.4 alt satır ≤ 2). Asıl ilerleme yıldız, gidişat bir dokunuş ötede.
             // 2026-11-06 13:40: "Yeni/Devam/Tamam" yazısı kalktı (21 satırın hepsinde aynı kelime bilgi taşımıyordu); durum yıldız + "n/3".

@@ -57,15 +57,15 @@ namespace BirdieSmash.Game
         void OyuncuSecKur()
         {
             var c = AltSayfaKur(L.T("Oyuncunu seç"));
-            c.Add(Yazi(L.T("Birini seç, üstte hemen gör. Her şeyi sonra Dolap'ta değiştirebilirsin."), 13, "etiket"));
+            c.Add(Yazi(L.T("Birini seç, üstte hemen gör. Her şeyi sonra Dolap'ta değiştirebilirsin."), 14, "etiket"));   // 2026-12-02 (fikir 12:06 #4, §10.3): 13/15 → 14/16
             var iz = Satir("izgara"); iz.AddToClassList("hazir-izgara"); c.Add(iz); hazirKart.Clear(); hazirTik.Clear();
             for (int i = 0; i < HAZIR.Length; i++)
             {
                 int ii = i; var h = HAZIR[i]; bool on = oyuncuSecSecili == i;
                 var k = Kart("hazir-kart"); k.AddToClassList("dugme"); if (on) k.AddToClassList("secili");
                 var ust = Satir("rakip-satir"); ust.pickingMode = PickingMode.Ignore; k.Add(ust);
-                { var ik = Ikon(Ikonlar.Tik, 14, KOYU); ik.style.marginRight = 4; ik.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; ust.Add(ik); hazirTik.Add(ik); }
-                ust.Add(Yazi(L.T(h[0]), 15, "kalin"));
+                { var ik = Ikon(Ikonlar.Tik, 14, KOYU); ik.style.marginRight = 4; ik.style.visibility = on ? Visibility.Visible : Visibility.Hidden; ust.Add(ik); hazirTik.Add(ik); }   // 2026-12-02 inceleme (fikir 12:06 #3): display açıp kapamak seçimde adı 18 pt sağa itiyordu; ✓ yerini hep tutar
+                ust.Add(Yazi(L.T(h[0]), 16, "kalin"));
                 // Üç renk noktası (forma, ten, saç) + yazıyla beden/saç: kart yalnız renkle ayırt edilmez.
                 var nk = Satir("rakip-satir"); nk.pickingMode = PickingMode.Ignore; k.Add(nk);
                 GearModel fm; if (Gear.RENK.TryGetValue(h[5], out fm) && fm.renk != null) nk.Add(Nokta(fm.renk));
@@ -100,7 +100,7 @@ namespace BirdieSmash.Game
             for (int j = 0; j < hazirKart.Count; j++)
             {
                 bool on = j == i; var k = hazirKart[j]; if (on) k.AddToClassList("secili"); else k.RemoveFromClassList("secili");
-                hazirTik[j].style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+                hazirTik[j].style.visibility = on ? Visibility.Visible : Visibility.Hidden;
                 var b = k.userData as ErisimBilgi; if (b != null) b.secili = on;
             }
             oyuncuSecSecili = i;
