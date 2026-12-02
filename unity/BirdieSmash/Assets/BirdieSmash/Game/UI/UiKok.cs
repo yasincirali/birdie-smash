@@ -356,7 +356,7 @@ namespace BirdieSmash.Game
         // Kirlet de Uygula'yı çağırır: Kariyer'de ilk Uygula atlanır, yoksa sekme iki kez kurulur ve basamak anı (bir kez oynar,
         // BasamakAniHazirla değeri hemen yazar) ilk, hemen sökülen kurulumda tükenir. Oyna yolu bugünkü gibi.
         public void MenuyeDon() { MenuyeDon(Sekme.Oyna); }
-        public void MenuyeDon(Sekme hedef) { MagazaOnIsit(); var once = gez.sekme; kariyerTur = -1; gez.SekmeSec(hedef); if (hedef == Sekme.Oyna) Uygula(once, false); Kirlet(); if (OyuncuSecGerekli()) OyuncuSecAc(); }   // harita yeniden sıradakinin turunu açar (yeni tur açılmış olabilir)
+        public void MenuyeDon(Sekme hedef) { supurOynadi = false; MagazaOnIsit(); var once = gez.sekme; kariyerTur = -1; gez.SekmeSec(hedef); if (hedef == Sekme.Oyna) Uygula(once, false); Kirlet(); if (OyuncuSecGerekli()) OyuncuSecAc(); }   // harita yeniden sıradakinin turunu açar (yeni tur açılmış olabilir)
 
         void Uygula(Sekme once, bool anim)
         {
@@ -376,9 +376,9 @@ namespace BirdieSmash.Game
             GostergeYerlestir(anim && s != once);   // 2026-10-27 yön C: üst çizgi yeni sekmeye yayla kayar
             IsaretGuncelle();
             ust.style.display = tam == null ? DisplayStyle.Flex : DisplayStyle.None;
-            if (tam != null) { kurSw.Restart(); SayfaKur(tam); KurOlc(tam); sayfa.style.display = DisplayStyle.Flex; if (anim) Giris(sayfa); } else { sayfa.style.display = DisplayStyle.None; sayfa.Clear(); }
+            if (tam != null) { KurBasla(); SayfaKur(tam); KurOlc(tam); sayfa.style.display = DisplayStyle.Flex; if (anim) Giris(sayfa); } else { sayfa.style.display = DisplayStyle.None; sayfa.Clear(); }
             string altS = gez.AcikAltSayfa;
-            if (altS != null) { kurSw.Restart(); AltSayfaYenidenKur(altS); KurOlc(altS); altKatman.style.display = DisplayStyle.Flex; if (anim) Giris(altSayfa); } else { altKatman.style.display = DisplayStyle.None; altKatman.Clear(); altSayfa = null; }
+            if (altS != null) { KurBasla(); AltSayfaYenidenKur(altS); KurOlc(altS); altKatman.style.display = DisplayStyle.Flex; if (anim) Giris(altSayfa); } else { altKatman.style.display = DisplayStyle.None; altKatman.Clear(); altSayfa = null; }
             // Alt sayfa sekme çubuğunu örter (iOS sayfa kalıbı; 2026-10-30 dil turu: maç kartı, Hızlı maç, görev ve günün maçı
             // sayfalarının alt düğmesi sekmelerin üstüne biniyordu, sekmeler de dokunuşu alıyordu: "dokunma alanı çakışıyor").
             sekmeCubugu.style.visibility = altS != null ? Visibility.Hidden : Visibility.Visible;
@@ -394,7 +394,7 @@ namespace BirdieSmash.Game
             else if (vitrinGerek && !root.vitrin.gameObject.activeSelf) { root.vitrin.Ac(); kirli[(int)Sekme.Soyunma] = true; }   // Kapat raket görünümünü sıfırladı: gövde ona göre
             // 2026-10-26 Yayın Gecesi: Oyna'nın VS afişi yalnız Oyna görünürken çizer (Vitrin ile aynı kural).
             AfisGuncelle(s == Sekme.Oyna && tam == null && root.ekran == Ekran.Menu);
-            if (tam == null && kirli[(int)s]) { kurSw.Restart(); SekmeKur(s); KurOlc(SEKME_KOD[(int)s]); }
+            if (tam == null && kirli[(int)s]) { KurBasla(); SekmeKur(s); KurOlc(SEKME_KOD[(int)s]); }
             if (tam == null && s != once && anim) Giris(sekmeKok[(int)s], System.Array.IndexOf(SEKME_SIRA, s) < System.Array.IndexOf(SEKME_SIRA, once));
             // portre: Dolap'ta görünüm değişince üst çubuğun avatarı da yenilensin (sekme değişiminde yoklanır)
             string pa = Ayar.model + PlayerView.Benim().Anahtar(); if (pa != portreAnah) { portreAnah = pa; ustKirli = true; kirli[(int)Sekme.Profil] = true; }
@@ -886,13 +886,23 @@ namespace BirdieSmash.Game
         static readonly System.Diagnostics.Stopwatch kurSw = new System.Diagnostics.Stopwatch();
         static readonly string[] SEKME_KOD = System.Enum.GetNames(typeof(Sekme));
         public static readonly Dictionary<string, float> KurEnKotu = new Dictionary<string, float>();
-        static void KurOlc(string ad) { float ms = (float)kurSw.Elapsed.TotalMilliseconds, e; if (!KurEnKotu.TryGetValue(ad, out e) || ms > e) KurEnKotu[ad] = ms; }
+        // 2026-12-02 inceleme (fikir 17:07 #4): süreyle birlikte kurulumun yönetilen bellek artışı (KB). TAKILMA YOK kuralı GC'yi de
+        // soruyor; sarsıntının bir kısmı kurulumun çöpünden sonraki karede gelen toplama. GC.GetTotalMemory(false) her platformda
+        // (IL2CPP dahil) çalışır, toplama yaptırmaz; arada GC koşarsa fark eksi çıkar, o ölçüm 0 sayılır (yaklaşık, sıralama için yeter).
+        static long kurBellek;
+        public static readonly Dictionary<string, int> KurKb = new Dictionary<string, int>();
+        static void KurBasla() { kurBellek = System.GC.GetTotalMemory(false); kurSw.Restart(); }
+        static void KurOlc(string ad) { float ms = (float)kurSw.Elapsed.TotalMilliseconds, e; if (!KurEnKotu.TryGetValue(ad, out e) || ms > e) { KurEnKotu[ad] = ms; KurKb[ad] = (int)(System.Math.Max(0, System.GC.GetTotalMemory(false) - kurBellek) / 1024); } }
         public static string KurEnYavas()
         {
             string a1 = null, a2 = null; float m1 = -1, m2 = -1;
             foreach (var kv in KurEnKotu) { if (kv.Value > m1) { a2 = a1; m2 = m1; a1 = kv.Key; m1 = kv.Value; } else if (kv.Value > m2) { a2 = kv.Key; m2 = kv.Value; } }
             if (a1 == null) return null;
-            return a1 + " " + Mathf.RoundToInt(m1) + " ms" + (a2 != null ? " · " + a2 + " " + Mathf.RoundToInt(m2) + " ms" : "");
+            return KurYazi(a1, m1) + (a2 != null ? " · " + KurYazi(a2, m2) : "");
+        }
+        static string KurYazi(string ad, float ms)
+        {
+            int kb; return ad + " " + Mathf.RoundToInt(ms) + " ms" + (KurKb.TryGetValue(ad, out kb) ? " " + kb + " KB" : "");
         }
         void SekmeKur(Sekme s)
         {
