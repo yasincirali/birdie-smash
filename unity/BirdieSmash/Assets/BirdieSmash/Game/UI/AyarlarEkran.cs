@@ -228,7 +228,7 @@ namespace BirdieSmash.Game
                     var dene = Yazi(L.T("Görevde dene ›"), 14, "kalin"); dene.AddToClassList("nasil-dene"); dene.AddToClassList("dokunulur"); Erisim.Etiket(dene, L.T("Görevde dene"), "dugme");
                     dene.AddManipulator(new Clickable(() => { Tik(); DrilKartAc(gid); })); g.Add(dene);
                 }
-                sr.AddManipulator(new Clickable(() =>
+                sr.AddToClassList("basilir"); sr.AddManipulator(new Clickable(() =>
                 {
                     // 2026-11-22 inceleme (fikir 17:06 #5): yalnız titreşim veriyordu, öbür düğmeler Tik() (ses + titreşim, §6.2).
                     // Ok metni "›" ↔ "⌄" değişiyordu (⌄ yazı tipinde doğrulanmadı); artık hep "›", açıkken 90° döner (.15 sn).

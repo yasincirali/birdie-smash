@@ -342,7 +342,7 @@ namespace BirdieSmash.Game
             sol.Add(Yazi(L.T("Dağıtılacak puan: {0}", bos), 14, "kalin"));
             var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; d.Add(sag);
             sag.Add(Yazi(L.T("Dağıt") + " ›", 16, "kalin"));
-            d.AddManipulator(new Clickable(() => { Tik(); GelisimAc(); }));
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() => { Tik(); GelisimAc(); }));
             Erisim.Etiket(d, L.T("Dağıtılacak puan: {0}", bos) + ", " + L.T("Gelişim: oyuncunu güçlendir"), "dugme");
             return d;
         }

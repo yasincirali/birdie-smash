@@ -155,7 +155,7 @@ namespace BirdieSmash.Game
         VisualElement DrilSatir(DrilTanim d, bool sira = false)
         {
             var pr = Ayar.ilerleme; int y = pr.DrilYildiz(d.id);
-            var kart = Kart("dugum"); if (sira) kart.AddToClassList("simdiki"); string id = d.id; kart.AddManipulator(new Clickable(() => { Tik(); DrilKartAc(id); }));
+            var kart = Kart("dugum"); if (sira) kart.AddToClassList("simdiki"); string id = d.id; kart.AddToClassList("basilir"); kart.AddManipulator(new Clickable(() => { Tik(); DrilKartAc(id); }));
             var r = Satir("basamak-satir"); r.pickingMode = PickingMode.Ignore; kart.Add(r);
             var orta = new VisualElement(); orta.AddToClassList("basamak-orta"); orta.pickingMode = PickingMode.Ignore; r.Add(orta);
             // 2026-11-10 (fikir 02:05 #6, r147): EN büyük yazıda "Behind-the-back" heceden bölünüyordu; en uzun kelime sığmazsa küçülür.

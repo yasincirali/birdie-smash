@@ -111,7 +111,7 @@ namespace BirdieSmash.Game
                 // 2026-12-01 inceleme (fikir 17:06 #6): 44 pt dokunulur eylem açıklama boyunda (12) kalmıştı; not/eylem basamağı 14.
                 var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
                 string hgk = hd.kat, hgi = hd.id;
-                hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
+                hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
                 Erisim.Etiket(hs, hy0 + ", " + L.T("hedefe git"), "dugme");
             }
             // 2026-12-01 inceleme (fikir 17:06 #1): Tüy hedefe yettiğinde dükkân hedeften hiç söz etmiyordu (alım notu yalnız eşiği o
@@ -124,7 +124,7 @@ namespace BirdieSmash.Game
                 string hy0 = L.T("Hedef: {0}", L.T(hd.ad)) + " · " + L.T("hazır");
                 var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
                 string hgk = hd.kat, hgi = hd.id;
-                hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
+                hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
                 Erisim.Etiket(hs, hy0 + ", " + L.T("hedefe git"), "dugme");
             }
             // 2026-11-14 inceleme (fikir 12:05 #5): Tüy'ün ne işe yaradığı yalnız hedef satırı yokken; hedef satırı "ne için" ve
@@ -137,7 +137,7 @@ namespace BirdieSmash.Game
                 var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); ust.Add(hs);
                 string hy0 = L.T("Bir hedef seç: Dolap'ta bir eşya");
                 var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
-                hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(Sekme.Soyunma); }));
+                hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(Sekme.Soyunma); }));
                 Erisim.Etiket(hs, hy0, "dugme");
             }
             else ust.Add(Yazi(L.T("Tüy'le Dolap'ta görünüm, Atölye'de ekipman alırsın. Maç oynayarak da kazanırsın."), 12, "soluk"));

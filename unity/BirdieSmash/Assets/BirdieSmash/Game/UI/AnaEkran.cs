@@ -258,7 +258,7 @@ namespace BirdieSmash.Game
             var ok = Ikon(Ikonlar.Asagi, 12, CTA_MUREKKEP); ok.AddToClassList("cta-zorluk-ok"); adSat.Add(ok); z.Add(adSat);
             int ik = cta.IndexOf(cta.Q<VisualElement>(null, "cta-ikon")); if (ik < 0) cta.Add(z); else cta.Insert(ik, z);
             var satir = Satir("zorluk-acilir"); satir.style.display = DisplayStyle.None; ZorlukSatir(satir, c, false); c.Add(satir);
-            z.AddManipulator(new Clickable(() =>
+            z.AddToClassList("basilir"); z.AddManipulator(new Clickable(() =>
             {
                 Tik(); bool ac = satir.resolvedStyle.display == DisplayStyle.None;
                 // 2026-12-01 inceleme (fikir 02:06 #3): satır tek karede beliriyordu, göz neyin açıldığını izlemiyordu. Açılışta bir kare
@@ -416,7 +416,7 @@ namespace BirdieSmash.Game
             sag.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); sag.Add(Yazi("+" + Gear.SvOdul(sv), 16, "rakam"));
             // açılan eşya sol blokta, çubuğun altında: sağda dururken 375 pt'te başlığı iki satıra sarıyordu
             if (ac != null && K <= 1.35f) { var a = Yazi(ac, 12, "soluk"); a.AddToClassList("sv-hedef-ac"); sol.Add(a); }
-            d.AddManipulator(new Clickable(() => { Tik(); SeviyeYoluAc(); }));
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() => { Tik(); SeviyeYoluAc(); }));
             Erisim.Etiket(d, bas + ", " + L.T("+{0} Tüy", Gear.SvOdul(sv)) + (ac != null ? ", " + ac : "") + ", " + L.T("Seviye yolu"), "dugme");
             return d;
         }
@@ -432,7 +432,7 @@ namespace BirdieSmash.Game
             if (bos <= 0) return false;
             d.AddToClassList("sv-hedef--gelisim"); if (isik) GelIsik(d);
             sag.Add(Yazi(L.T("Dağıt ({0})", bos) + " ›", 15, "kalin"));
-            d.AddManipulator(new Clickable(() => { Tik(); GelisimAc(); }));
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() => { Tik(); GelisimAc(); }));
             Erisim.Etiket(d, bas + ", " + L.T("Dağıtılacak puan: {0}", bos) + ", " + L.T("Gelişim: oyuncunu güçlendir"), "dugme");
             return true;
         }
@@ -460,7 +460,7 @@ namespace BirdieSmash.Game
             var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; d.Add(sag);
             if (SvSagGelisim(d, sag, bas)) return d;
             sag.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); sag.Add(Yazi("+" + Gear.EFSANE_TUY, 16, "rakam"));
-            d.AddManipulator(new Clickable(() => { Tik(); SeviyeYoluAc(); }));
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() => { Tik(); SeviyeYoluAc(); }));
             Erisim.Etiket(d, bas + ", " + L.T("+{0} Tüy", Gear.EFSANE_TUY) + ", " + L.T("Seviye yolu"), "dugme");
             return d;
         }

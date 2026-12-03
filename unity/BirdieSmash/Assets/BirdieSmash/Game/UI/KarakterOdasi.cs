@@ -164,7 +164,7 @@ namespace BirdieSmash.Game
             var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; d.Add(sag);
             sag.Add(Ikon(kilit ? Ikonlar.Kilit : Ikonlar.Tuy, 16, kilit ? SOLUK : ALTIN)); sag.Add(Yazi(kilit ? L.T("Sv {0}", o.sv) : Sayi(o.fiyat), 16, "rakam"));
             string sk = kat, sid = o.id;
-            d.AddManipulator(new Clickable(() => SiradakiDene(sk, sid)));
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() => SiradakiDene(sk, sid)));
             Erisim.Etiket(d, bas + ", " + (kilit ? L.T("Sv {0} ile açılır", o.sv) : o.fiyat + " " + L.T("Tüy")) + ", " + alt + ", " + L.T("dene"), "dugme");
         }
         // Sıradaki eşyaya git: kendi kategorisi açılır, figür onu dener (alma yine alttaki çubuktan, oyuncunun dokunuşuyla).
@@ -350,6 +350,7 @@ namespace BirdieSmash.Game
                 // (.sekil-ornek .renk-kilit-yazi), seçiliye ortak Cip'teki ✓ (renk körü oyuncu için yalnız renk değil).
                 var y = Yazi(L.T(RaketSekil.Ad(id)), 12, "renk-kilit-yazi"); SozcukSigdir(y); d.Add(y);   // 2026-11-28: ×2'de "İzometrik" hece ortasından bölünüyordu
                 if (on) { var tk = Ikon(Ikonlar.Tik, 16, TURUNCU); tk.AddToClassList("renk-isin-isaret"); d.Add(tk); }
+                if (!on) d.AddToClassList("basilir");
                 if (!on) d.AddManipulator(new Clickable(() => { Ayar.RGOR["kafa"] = k; Ayar.KaydetSonra(); Tik(); root.vitrin.Yenile(); root.vitrin.RaketParca("kafa", true); SoyunmaGovdeKur(true); }));
                 Erisim.Etiket(d, L.T("Kafa şekli") + ", " + L.T(RaketSekil.Ad(id)), "dugme", on); s.Add(d);
             }
