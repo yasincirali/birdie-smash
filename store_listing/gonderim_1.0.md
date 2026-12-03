@@ -8,6 +8,14 @@ Repo tarafı bu PR'la hazır: sürüm adı 1.0.0 (ASC sürüm kaydıyla aynı ol
 "force" girdisi (profil yenileme). Mağaza metinleri, App Privacy cevapları, yaş anketi, 23 başarım görseli,
 ekran görüntüleri (6.9" ve 6.5", EN/TR) repoda.
 
+## Durum 2026-12-03: aday 1.0.0 (237)
+
+yasin 3 Ara: "birdie yi mağazalara gönderelim artık". Aday **1.0.0 (237)** (main db4478ad, #232 + #233; günlükte Game Center +
+iCloud KV yetkisi, gerçek AdMob kimliği, ATT metni var). 227'den sonra menü cilası ve oda kodu değişti, bu yüzden 1. maddedeki
+TestFlight denemesi 237'de yeniden yapılır. Mağaza metinleri sınır içinde (EN açıklama 3998/4000, anahtar kelime 100/100).
+Ekran görüntüleri 5 Kas tarihli (menüler 22 Kas'ta yenilendi): oyun karelerini gösterdikleri için gönderimi engellemez,
+yenilemek isteğe bağlı. Android/Play hattı yok; bu gönderim yalnız App Store. Kalan adımlar aşağıdaki listeyle aynı.
+
 ## Durum 2026-11-29: kalan adımlar (yeni oturum buradan başlar)
 
 Bitti (11-21 Kas): 1 yetenek, 2 AdMob (kimlikler, GDPR, IDFA mesajı, ödeme profili), 3 bilgi, 5 fiyat, 6 IAP (5 ürün;
