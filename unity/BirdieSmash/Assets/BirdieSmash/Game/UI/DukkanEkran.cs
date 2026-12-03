@@ -184,7 +184,11 @@ namespace BirdieSmash.Game
                 ic.Add(Demet(i + 1)); ic.Add(Yazi(UiKok.Sayi(pk.tuy), 16, "rakam"));
                 // 2026-11-20 inceleme (fikir 12:06 #7): paketleri kıyaslatan bonus en küçük satırdı (12 pt, ayrı satır). Tüy sayısının
                 // yanına, 14 pt; dar kartta ve büyük yazıda satır sarar (binmez). Fiyat ve paket değerleri aynı (ekonomi dokunulmadı).
-                if (pk.ek > 0) { ic.style.flexWrap = Wrap.Wrap; ic.style.alignItems = Align.Center; var e = Yazi(L.T("+%{0} fazla", pk.ek), 14, "dukkan-ek"); e.style.marginLeft = 6; ic.Add(e); }
+                // 2026-12-03 (yasin: "market kısmı kritik, güzel gözükmeli"; r331 menu_dukkan): bonus telefonda her kartta alt satıra
+                // sarıyordu, bonusu olmayan ilk kartta o satır olmadığı için paket adı komşusundan bir satır yukarıda kalıyor, ızgara
+                // tırtıklı görünüyordu. Bonus artık her kartta kendi satırında; ilk kartta aynı yükseklikte boş satır durur (adlar
+                // ve fiyat düğmeleri dört kartta aynı hizada). Değerler ve fiyatlar aynı.
+                { var e = Yazi(pk.ek > 0 ? L.T("+%{0} fazla", pk.ek) : " ", 14, "dukkan-ek"); if (pk.ek <= 0) e.style.visibility = Visibility.Hidden; bilgi.Add(e); }
                 bilgi.Add(Yazi(L.T(pk.ad), 14, "kalin"));
                 if (i == yeter)
                 {

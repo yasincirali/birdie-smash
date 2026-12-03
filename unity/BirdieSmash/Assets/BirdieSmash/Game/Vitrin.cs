@@ -318,6 +318,22 @@ namespace BirdieSmash.Game
                 cam = m + new Vector3(.35f, .38f, .86f).normalized * d; hedef = m - Vector3.up * kay;
             }
             else if (odak == TUTUS && (bGrip != null || bEl != null)) TutusPoz(boy, out cam, out hedef);
+            // 2026-12-03 (yasin: "Dolapta biraz daha zoom out başlamalı karakter ama istenirse zoom in yapılmalı"): tüm boy kutuyu
+            // ağzına kadar dolduruyordu, şapka/ayakkabı yakın planı da yüzü kadrajdan taşıracak kadar sıkıydı (r331
+            // menu_dolap_hedef_yap). Kamera aynı bakış çizgisinde geri çekilir: tüm boyda baş üstü ve ayak altında hava kalır,
+            // yakın planda parça çevresiyle (baş + omuz, ayakkabı + bilek) görünür. Pencere hesapları aynen durur.
+            float uz = odak == TAM ? UZAK_TAM : odak == YUZ || odak == AYAK ? UZAK_PARCA : 1; cam = hedef + (cam - hedef) * uz;
+        }
+        const float UZAK_TAM = 1.18f, UZAK_PARCA = 1.35f;
+        // Kadraj geçişi yaylı (2026-12-03, yasin: "cool bir animasyonla"; önerilen A "yaylı odak"): üstel yaklaşma hedefe sürünerek
+        // varıyordu. Hafif az sönümlü yay (ω 13, ζ .68: ~0,45 sn, tek küçük aşım) kamerayı tek hamlede götürüp oturtur. Hedefe
+        // varınca tam değere kilitlenir (durağan vitrin kamerayı kapatabilsin). Hareketi azaltta kesme (çağıran).
+        Vector3 camV, hedefV;
+        static void Yay(ref Vector3 x, ref Vector3 v, Vector3 hedef, float dt)
+        {
+            const float W = 13, Z = .68f; dt = Mathf.Min(dt, .05f); int n = dt > .02f ? 2 : 1; float h = dt / n;
+            for (int i = 0; i < n; i++) { v += (W * W * (hedef - x) - 2 * Z * W * v) * h; x += v * h; }
+            if ((hedef - x).sqrMagnitude < 1e-7f && v.sqrMagnitude < 1e-5f) { x = hedef; v = Vector3.zero; }
         }
         bool Tuycuk { get { return fig != null && fig.PrefabAdi == "tuycuk"; } }
         // Baş kemiğinden ten tepesine yükseklik (gövde ağı sınırı; saç ayrı parça, dahil değil) boyun %14'ünden büyükse iri baş.
@@ -524,7 +540,8 @@ namespace BirdieSmash.Game
             fig.gameObject.SetActive(fK < .999f); raketPivot.gameObject.SetActive(rK > 0);
             raketPivot.rotation = Quaternion.Euler(0, ra, 0) * Quaternion.Euler(-12, 0, 0); raketPivot.localScale = Vector3.one * Mathf.Lerp(.6f, 1, rK);
             Vector3 oc, oh; OdakPoz(out oc, out oh);
-            float yk = rm || !camVar ? 1 : 1 - Mathf.Exp(-dt * 7); camS = Vector3.Lerp(camS, oc, yk); hedefS = Vector3.Lerp(hedefS, oh, yk); camVar = true;
+            if (rm || !camVar) { camS = oc; hedefS = oh; camV = hedefV = Vector3.zero; } else { Yay(ref camS, ref camV, oc, dt); Yay(ref hedefS, ref hedefV, oh, dt); }
+            camVar = true;
             Vector3 rc, rh; ParcaPoz(out rc, out rh); float ryk = rm || !rakVar ? 1 : 1 - Mathf.Exp(-dt * 7); rakCamS = Vector3.Lerp(rakCamS, rc, ryk); rakHedefS = Vector3.Lerp(rakHedefS, rh, ryk); rakVar = true;
             Vector3 figCam = camS, rakCam = rakCamS;
             var cp = Vector3.Lerp(figCam, rakCam, Mathf.SmoothStep(0, 1, gec)); var hedef = Vector3.Lerp(hedefS, rakHedefS, Mathf.SmoothStep(0, 1, gec));
