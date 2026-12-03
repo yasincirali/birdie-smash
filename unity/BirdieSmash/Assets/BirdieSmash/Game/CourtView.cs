@@ -171,6 +171,41 @@ namespace BirdieSmash.Game
                     Seyirciler.Add(sy);
                 }
             }
+            YanTribun(root, T, rnd, M, giysi, ten);
+        }
+
+        // Yan tribünler (2026-12-03, yasin 1.0 adayını denerken: "tüm maçlarda arkaplan tribünler ve kort bir ortam yaratmalı,
+        // online arkadaşlık maçında ve diğerinde de"). 22 Ekim kararı "yanlarda tribün yok" idi; kortun yanları düz zeminde boş
+        // kalıyor, salon hissi yalnız rakibin arkasından geliyordu. Her maç türü aynı Build'den geçtiği için tek yerde: kenar
+        // panolarının hemen arkasında (yan çizgiden 1,3 m dışarıda; dikey telefonda yalnız uzak yarının kenarı görünür) iki basamak, arka tribünle aynı seyirci, renk ve doluluk. Uzaklık:
+        // dip panodan file ötesine kadar (kamera arkadan baktığı için yakın yarının kenarı zaten ekran dışında; orada seyirci
+        // çizmek boşa). Maliyet: arka tribünle aynı örneklenmiş malzemeler (renk başına tek çizim), gölge yok, çarpıştırıcı yok.
+        // Seyirci TribunTick'te kendi yüzünün baktığı yöne (korta) eğilir (Seyirci.kor).
+        static void YanTribun(Transform root, Saha T, System.Random rnd, System.Func<string, Material> M, string[] giysi, string[] ten)
+        {
+            const float DIS = 1.3f, DER = .55f, YUK = .42f, Y0 = -1.0f;   // 1,6 m telefonda kadraj dışında kaldı (r342); panonun hemen arkası
+            float Y1 = Court.NET + 2.6f;
+            foreach (int yan in new[] { -1, 1 })
+            {
+                Vector3 kor = Kit.W(-yan * .06f, 0, 0) - Kit.W(0, 0, 0);   // korta doğru 6 cm
+                for (int r = 0; r < 2; r++)
+                {
+                    float xa = yan < 0 ? -DIS - r * DER : Court.CW + DIS + r * DER, z = .55f + r * YUK, xs = xa + yan * DER * .5f;
+                    var b = Kit.Prim(PrimitiveType.Cube, "yan_basamak", root, Kit.W(xs, (Y0 + Y1) / 2, z / 2), new Vector3(DER, z, Y1 - Y0), M(r == 0 ? "#1f2e37" : "#16222a"));
+                    b.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    for (float y = Y0 + .3f; y < Y1 - .2f; y += .55f)
+                    {
+                        if (rnd.NextDouble() > T.dol) continue; float yy = y + (float)(rnd.NextDouble() - .5) * .1f;
+                        var sy = new Seyirci { x = xs, sira = r, faz = (float)rnd.NextDouble() * 6.28f, guc = .6f + (float)rnd.NextDouble() * .4f, kor = kor };
+                        sy.govde = Kit.Prim(PrimitiveType.Capsule, "seyirci", root, Kit.W(xs, yy, z + .27f), new Vector3(.28f, .27f, .36f), M(giysi[rnd.Next(giysi.Length)])).transform;
+                        sy.bas = Kit.Prim(PrimitiveType.Sphere, "bas", root, Kit.W(xs, yy, z + .66f), Vector3.one * .22f, M(ten[rnd.Next(ten.Length)])).transform;
+                        if (rnd.NextDouble() < .55) sy.sac = Kit.Prim(PrimitiveType.Sphere, "sac", root, Kit.W(xs - yan * .015f, yy, z + .7f), new Vector3(.23f, .16f, .23f), M("#1e1610")).transform;
+                        sy.g0 = sy.govde.localPosition; sy.b0 = sy.bas.localPosition; if (sy.sac != null) sy.s0 = sy.sac.localPosition;
+                        foreach (var c in new Component[] { sy.govde, sy.bas, sy.sac }) if (c != null) { var rr = c.GetComponent<Renderer>(); rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; var cl = c.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl); }
+                        Seyirciler.Add(sy);
+                    }
+                }
+            }
         }
 
         // Kort kenarı panoları (yasin 2026-11-07: "reklam panosuna ya da sağa sola perspektifler eklenebilir mi?"). Gerçek
@@ -219,7 +254,7 @@ namespace BirdieSmash.Game
         //  - dalga (15+ ralli, bir kez): soldan sağa 7 m/sn, geçtiği kişi 14 cm kalkar.
         // Genlik bilerek küçük: hareket topun arkasında, gözü topa değil sahneye çekmeli (VFX kuralı: dikkat çekici ama dağıtmayan).
         // Hareketi azaltta hiç çağrılmaz (GameRoot), seyirci yerinde kalır.
-        public class Seyirci { public Transform govde, bas, sac; public Vector3 g0, b0, s0; public float x, faz, guc; public int sira; }
+        public class Seyirci { public Transform govde, bas, sac; public Vector3 g0, b0, s0, kor; public float x, faz, guc; public int sira; }   // kor: korta doğru eğilme (yan tribün); sıfırsa arka tribün yönü
         public static readonly List<Seyirci> Seyirciler = new List<Seyirci>();
         public static void TribunTick(float t, float heyecan, float sicra, float dalgaX)
         {
@@ -231,7 +266,7 @@ namespace BirdieSmash.Game
                 float gec = Mathf.Clamp01(sicra * 1.15f - Mathf.Abs(s.x - Court.MID) * .03f);
                 y += .15f * s.guc * Mathf.Sin(gec * Mathf.PI) * (sicra > 0 ? 1 : 0);
                 if (dalgaX > -50) { float d = Mathf.Abs(s.x - dalgaX); if (d < .8f) y += .14f * Mathf.Cos(d / .8f * Mathf.PI * .5f); }
-                Vector3 o = Vector3.up * y + one * heyecan * s.guc;
+                Vector3 o = Vector3.up * y + (s.kor.sqrMagnitude > 0 ? s.kor : one) * heyecan * s.guc;
                 s.govde.localPosition = s.g0 + o; s.bas.localPosition = s.b0 + o * 1.15f; if (s.sac != null) s.sac.localPosition = s.s0 + o * 1.15f;
             }
         }
