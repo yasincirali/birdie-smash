@@ -1281,7 +1281,9 @@ namespace BirdieSmash.Game
             // 2026-11-14 (tasarım dili §1.2, r170 ×2 Dükkân "Bac/k", "Şampiyonlar kupası" bölündü): geri düğmesi etiket gibi
             // daralmaz, kırılmaz; başlık daralır ve sözcük ortasından bölünmeden sarar (SozcukSigdir).
             g.style.flexShrink = 0f;
-            var gy = Yazi(L.T("Geri"), 15, "kalin"); gy.style.whiteSpace = WhiteSpace.NoWrap; gy.style.flexShrink = 0f;
+            // 2026-12-03 inceleme (fikir 12:06 #2, HIG gezinme çubuğu): geri öğesi normal ağırlık, başlık kalın; ağırlık hiyerarşiyi
+            // taşır. 15 kalın başlıkla yarışıyordu; 16 normal (§10.3 basamağı). Başlığın 19 → 24'ü SE ×2 karesi görülünce (gece turu).
+            var gy = Yazi(L.T("Geri"), 16); gy.style.whiteSpace = WhiteSpace.NoWrap; gy.style.flexShrink = 0f;
             g.Add(Ikon(Ikonlar.Geri, 18, Color.white)); g.Add(gy); g.AddManipulator(new Clickable(Geri)); Erisim.Etiket(g, L.T("Geri"), "dugme"); bas.Add(g);
             var t = Yazi(L.T(baslik), 19, "sayfa-baslik"); t.pickingMode = PickingMode.Position; t.style.flexShrink = 1f; t.style.flexGrow = 1f; t.style.minWidth = 0f; SozcukSigdir(t);   // flexGrow: genişlik = kalan yer (SozcukSigdir kullanılabilir genişlikle ölçer, 2026-11-19)
             Erisim.Etiket(t, L.T(baslik), "baslik"); bas.Add(t);
