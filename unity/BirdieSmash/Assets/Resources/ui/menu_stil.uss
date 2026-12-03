@@ -1485,10 +1485,19 @@
 
 /* 6 · Kayıp zıplayarak sekme geçişi: yeni sekme yönünden kısa kayar, biraz küçük başlar, hafif taşıp yerine oturur (0,3 sn).
    UiKok.Giris .giris sınıfını 33 ms sonra kaldırır; taban kuralın ease-out-back'i taşmayı verir. Hareketi azaltta Giris hiç çalışmaz. */
-.sekme-kok { transition-property: opacity, translate, scale; transition-duration: 0.18s, 0.3s, 0.3s; transition-timing-function: ease-out, ease-out-back, ease-out-back; }
-.sekme-kok.giris { opacity: 0; translate: 40px 0; scale: 0.92 0.92; }
-.sekme-kok.giris--sol { translate: -40px 0; }
+/* 2026-12-03 (yasin, 237: "alt navbar geçişlerinde sayfa açılışlar garip bir deneyim sunuyor, akıcı best-practice olmalı"): her
+   sekme değişiminde bütün sayfa 40 pt kayıp %92'den büyüyerek ve taşarak (ease-out-back) geliyordu; sık yapılan bir harekette
+   sayfanın tamamı zıplıyor, kurulumu ağır sekmede (Dolap, Kariyer) geçiş takılıyordu. Sekme değişimi yer değiştirme değil,
+   yerinde değişimdir (HIG sekme çubuğu): içerik yerinde, 0,14 sn'de solarak gelir; kayma, ölçek ve taşma yok. Yön duygusunu
+   alt banttaki kayan gösterge verir. Derine inen tam sayfa sağdan 24 pt (0,22 sn) ve alt sayfa aşağıdan gelmeye devam eder:
+   üç hareket, üç anlam. giris--sol sınıfı sekmede artık etkisiz. */
+.sekme-kok { transition-property: opacity, translate, scale; transition-duration: 0.14s, 0s, 0s; transition-timing-function: ease-out, ease-out, ease-out; }
+.sekme-kok.giris { opacity: 0; translate: 0 0; scale: 1 1; }
+.sekme-kok.giris--sol { translate: 0 0; }
 .az-hareket .sekme-kok { transition-duration: 0s, 0s, 0s; }
+/* 2026-12-03 (aynı istek): sınıfı "dugme/cip/karo..." olmayan dokunulur öğeler (UiKok.Basilir "basilir") basışta aynı sesi ve
+   titreşimi alır; kendi basılı görünüşü olmayanlar için tek ortak karşılık: hafif kararma (hareket değil, azaltta da kalır). */
+.basilir:active { opacity: 0.82; }
 /* 2026-11-29 (fikir 17:06 #2): Profil üç sayıda artan rekorun altında bir kez dolan çizgi (genişlik + opaklık koddan). */
 .profil-yeni-cizgi { position: absolute; left: 0; bottom: 0; height: 2px; background-color: var(--lime); border-radius: 1px; }
 /* 2026-11-29 (fikir 17:06 #4): etiketsiz sekmede uzun basınca ad balonu (UiKok SekmeBalonBagla). Mürekkep zemin üstünde beyaz (≈15:1),

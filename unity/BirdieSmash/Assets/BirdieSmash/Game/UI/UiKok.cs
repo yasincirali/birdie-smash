@@ -679,7 +679,7 @@ namespace BirdieSmash.Game
             if (puanVar && ilkGrup != null && gy != null)
             {
                 gy.text += " · " + L.T("Dağıt") + " ›"; gy.AddToClassList("seviye-gelisim--dokun");
-                gy.AddManipulator(new Clickable(() => { Tik(gy); kapat(); GelisimAc(); }));
+                gy.AddToClassList("basilir"); gy.AddManipulator(new Clickable(() => { Tik(gy); kapat(); GelisimAc(); }));
                 Erisim.Etiket(gy, L.T("+{0} gelişim puanı", System.Math.Min(sv - once, Ayar.GelisimBos)) + ", " + L.T("Puanı dağıt"), "dugme");
             }
             else if (puanVar) ey.Add(Dugme(L.T("Puanı dağıt"), () => { kapat(); GelisimAc(); }, ilkGrup != null ? "dugme--hayalet" : "dugme--birincil"));
@@ -974,10 +974,10 @@ namespace BirdieSmash.Game
             // 2026-11-30 (yasin: "sol üst level göstergesi okunmaz durumda"): açık hapın üstünde limon dolgu ve %10 beyaz iz seçilmiyordu
             // (≈1,2:1). İz mürekkep, şerit 5 → 8 pt ve biraz uzun (USS .ust-xp): limon mürekkep üstünde ≈11:1, boş kısım da okunur.
             c.AddToClassList("ust-xp"); sv.Add(c);   // tur 2: yorumun içinde kalmıştı, üst çubuğun XP şeridi hiç eklenmiyordu
-            hap.AddManipulator(new Clickable(() => SekmeAc(Sekme.Profil)));
+            hap.AddToClassList("basilir"); hap.AddManipulator(new Clickable(() => SekmeAc(Sekme.Profil)));
             Erisim.Etiket(hap, L.T("Seviye {0}", L_) + (gerek > 0 ? ", " + L.T("Sonraki seviyeye {0} XP", gerek - kalan) : "") + ", " + L.T("Profil"), "dugme");
             var tuy = new VisualElement(); tuy.AddToClassList("ust-hap"); tuy.AddToClassList("tuy-hap"); Doku(tuy, Ikonlar.JoleAcik); ust.Add(tuy);
-            tuy.AddManipulator(new Clickable(() => { Tik(); DukkanAc(); }));   // 2026-11-01 Tüy dükkânı'na açılır
+            tuy.AddToClassList("basilir"); tuy.AddManipulator(new Clickable(() => { Tik(); DukkanAc(); }));   // 2026-11-01 Tüy dükkânı'na açılır
             tuy.Add(Ikon(Ikonlar.Tuy, 20, KOYU)); var tz = Yazi(Sayi(gr.eko.tuy), 20, "rakam"); tz.AddToClassList("ust-tuy"); tuy.Add(tz);   // 2026-11-29: açık hapta altın tüy kayboluyordu, mürekkep (konsept)
             // 2026-11-22 Stadyum Pop: hap zaten dükkânı açıyordu ama düğme olduğu görünmüyordu; sağında beyaz "+" kutusu (para
             // çubuğu kalıbı). Beyaz, sarı değil: sarı ekranda yalnız Oyna'nın. Ayrı dokunma alanı yok, bütün hap 44 pt.
@@ -1311,7 +1311,11 @@ namespace BirdieSmash.Game
         {
             for (; e != null; e = e.parent)
                 if (e.ClassListContains("gel-dugme")) return null;   // Gelişim ± kendi adım sesini çalar (basılı tutunca tekrar)
-                else if (e.ClassListContains("dugme") || e.ClassListContains("sekme") || e.ClassListContains("cta") || e.ClassListContains("karo") || e.ClassListContains("cip") || e.ClassListContains("dokunulur")) return e;
+                // 2026-12-03 (yasin, 237: "menülerde dolaşmada tutarsızlık var; her buton click ya da action aynı aksiyonu yapmalı"):
+                // denetimde 26 dokunulur öğe bu sınıfların hiçbirini taşımıyordu (renk örnekleri, anahtar satırları, seviye/hedef
+                // kartları, üst haplar, zorluk rozeti, dükkân hedef satırı, antrenman düğümü...). Onlarda ses ve titreşim basışta
+                // değil parmak kalkınca geliyor ya da hiç gelmiyordu. "basilir" yalnız işarettir (görünüşü USS'te tek kural).
+                else if (e.ClassListContains("dugme") || e.ClassListContains("sekme") || e.ClassListContains("cta") || e.ClassListContains("karo") || e.ClassListContains("cip") || e.ClassListContains("dokunulur") || e.ClassListContains("basilir")) return e;
             return null;
         }
         void BasisSesiKur()

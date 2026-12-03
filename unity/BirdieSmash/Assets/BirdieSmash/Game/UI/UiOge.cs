@@ -188,6 +188,7 @@ namespace BirdieSmash.Game
             var top = new VisualElement(); top.AddToClassList("anahtar-top"); top.pickingMode = PickingMode.Ignore; ray.Add(top);
             var tik = Ikon(Ikonlar.Tik, 14, MUREKKEP); tik.pickingMode = PickingMode.Ignore; top.Add(tik); tik.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None;
             string etiket = string.IsNullOrEmpty(not) ? ad : ad + ", " + not; bool durum = acik;
+            if (a != null) d.AddToClassList("basilir");
             if (a != null) d.AddManipulator(new Clickable(() =>
             {
                 Yerel.Hap("tick"); durum = !durum;
@@ -208,7 +209,7 @@ namespace BirdieSmash.Game
             yz.Add(Yazi(ad, 15, "dugme-yazi"));
             int s = Mathf.Clamp(secili, 0, degerler.Length - 1);
             var dg = Yazi(degerler[s] + "  ›", 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
-            d.AddManipulator(new Clickable(() =>
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() =>
             {
                 Yerel.Hap("tick"); s = (s + 1) % degerler.Length; dg.text = degerler[s] + "  ›";
                 Erisim.Etiket(d, ad, "dugme", false, false, degerler[s]); a(s);
@@ -224,7 +225,7 @@ namespace BirdieSmash.Game
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
             yz.Add(Yazi(ad, 15, "dugme-yazi"));
             var dg = Yazi((string.IsNullOrEmpty(deger) ? "" : deger + "  ") + "›", 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
-            d.AddManipulator(new Clickable(() => { Tik(); a(); }));
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() => { Tik(); a(); }));
             Erisim.Etiket(d, ad, "dugme", false, false, deger);
             return ListeGrup(d);
         }
