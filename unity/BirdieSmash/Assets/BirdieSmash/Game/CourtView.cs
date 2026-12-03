@@ -177,13 +177,13 @@ namespace BirdieSmash.Game
         // Yan tribünler (2026-12-03, yasin 1.0 adayını denerken: "tüm maçlarda arkaplan tribünler ve kort bir ortam yaratmalı,
         // online arkadaşlık maçında ve diğerinde de"). 22 Ekim kararı "yanlarda tribün yok" idi; kortun yanları düz zeminde boş
         // kalıyor, salon hissi yalnız rakibin arkasından geliyordu. Her maç türü aynı Build'den geçtiği için tek yerde: kenar
-        // panolarının arkasında (yan çizgiden 1,6 m dışarıda) iki basamak, arka tribünle aynı seyirci, renk ve doluluk. Uzaklık:
+        // panolarının hemen arkasında (yan çizgiden 1,3 m dışarıda; dikey telefonda yalnız uzak yarının kenarı görünür) iki basamak, arka tribünle aynı seyirci, renk ve doluluk. Uzaklık:
         // dip panodan file ötesine kadar (kamera arkadan baktığı için yakın yarının kenarı zaten ekran dışında; orada seyirci
         // çizmek boşa). Maliyet: arka tribünle aynı örneklenmiş malzemeler (renk başına tek çizim), gölge yok, çarpıştırıcı yok.
         // Seyirci TribunTick'te kendi yüzünün baktığı yöne (korta) eğilir (Seyirci.kor).
         static void YanTribun(Transform root, Saha T, System.Random rnd, System.Func<string, Material> M, string[] giysi, string[] ten)
         {
-            const float DIS = 1.6f, DER = .55f, YUK = .42f, Y0 = -1.0f;
+            const float DIS = 1.3f, DER = .55f, YUK = .42f, Y0 = -1.0f;   // 1,6 m telefonda kadraj dışında kaldı (r342); panonun hemen arkası
             float Y1 = Court.NET + 2.6f;
             foreach (int yan in new[] { -1, 1 })
             {
