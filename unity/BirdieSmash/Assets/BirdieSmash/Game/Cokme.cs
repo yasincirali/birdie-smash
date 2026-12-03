@@ -20,7 +20,7 @@ namespace BirdieSmash.Game
         static string izYol, cokmeYol; static float yazT; static int dusukBellek; static bool kurulu;
         // Takılma izi (2026-11-15): oturumdaki en uzun kare ve 100 ms'yi aşan kare sayısı; "kasma" raporu sayıyla gelsin.
         static float enUzun; static int uzunN, ortaN; static string enUzunEkran = "";
-        static readonly string[] hata = new string[3]; static int hataN;
+        static readonly string[] hata = new string[3]; static int hataN; static string reklamSon;
         static readonly StringBuilder sb = new StringBuilder(512);
         public static string Son { get; private set; }   // önceki ön plan bitişi / CrashReport metni; yoksa null
 
@@ -75,6 +75,11 @@ namespace BirdieSmash.Game
 
         static void Gunluk(string m, string st, LogType t)
         {
+            // 2026-11-30 (yasin TF'de ne menü şeridini ne maç sonu reklamını görüyor): reklam SDK'sının yükleme/rıza hatası uyarı
+            // düzeyinde gelir ve hiçbir yerde görünmüyordu. Neden ("No fill", hesap onayı, ağ) Tanı'da okunsun diye reklam
+            // uyarısının sonuncusu iza "reklam:" satırı olarak yazılır. Hata halkasına girmez: "hata oldu" sayılıp çökme kaydı açmasın.
+            bool reklamUyari = t == LogType.Warning && m != null && (m.StartsWith("Reklam") || m.StartsWith("Ödüllü reklam") || m.StartsWith("Otomatik ödüllü"));
+            if (reklamUyari) { reklamSon = System.DateTime.Now.ToString("HH:mm:ss") + " " + m; return; }
             if (t != LogType.Exception && t != LogType.Assert) return;
             string s = m + " @ " + (st != null && st.Length > 300 ? st.Substring(0, 300) : st);
             hata[hataN % hata.Length] = System.DateTime.Now.ToString("HH:mm:ss") + " " + s; hataN++;
@@ -139,6 +144,9 @@ namespace BirdieSmash.Game
                     sb.Append('\n');
                 }
                 for (int i = 0; i < hata.Length; i++) { var h = hata[(hataN + i) % hata.Length]; if (h != null) sb.Append("hata: ").Append(h).Append('\n'); }
+                if (reklamSon != null) sb.Append("reklam: ").Append(reklamSon).Append('\n');
+                // Uyarı yoksa da neden görünmediği okunsun: reklamsız hakkı mı, ilk maç şartı mı, SDK mı, yükleme mi.
+                sb.Append("reklam durumu: alan ").Append(Reklam.ALAN ? "açık" : "kapalı (reklamsız)").Append(" · ilk maç ").Append(ReklamSdk.IlkMacBitti ? "bitti" : "bekliyor").Append(" · sdk ").Append(ReklamSdk.Hazir ? "hazır" : "başlamadı").Append(" · şerit ").Append(ReklamSdk.SeritYuklu ? "yüklü" : "yok").Append(" · ödüllü ").Append(ReklamSdk.OdulluHazir ? "hazır" : "yok").Append('\n');
                 File.WriteAllText(izYol, sb.ToString());
             }
             catch { }
