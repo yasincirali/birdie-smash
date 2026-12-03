@@ -908,6 +908,11 @@
 .liste-grup > .liste-satir:active { background-color: var(--cam3); }
 .liste-grup > .liste-ayirac { height: 1px; margin-left: 16px; background-color: var(--cam-kenar); }
 .az-hareket .liste-grup > .liste-satir { transition-duration: 0s; }
+/* Aldatıcı vuruşlar (2026-12-03 inceleme, fikir 22:06 #4): satır içi ad + açıklama + kapı satırları alt alta. Bilgi satırı basınca
+   zemin vermez (dokunulmaz olanın basma tepkisi yanlış sinyal); yalnız Atölye'ye giden satır grup zeminini alır. */
+.liste-grup > .aldatma-satir { flex-direction: column; align-items: stretch; }
+.liste-grup > .aldatma-satir:active { background-color: rgba(0, 0, 0, 0); }
+.liste-grup > .aldatma-satir.dokunulur-satir:active { background-color: var(--cam3); }
 .anahtar-satir--pasif { opacity: 0.6; }
 
 /* 2026-11-10 Seviye ödülü ve Seviye yolu (AnaEkran.SvHedefSatir / SeviyeYoluKur, UiKok.SeviyeAni). Oyna satırı ≥ 44 pt dokunma. */
