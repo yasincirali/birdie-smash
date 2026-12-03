@@ -318,7 +318,17 @@ namespace BirdieSmash.Game
                 var od = Dugme(L.T(p.Kazanildi(g) ? "Yeniden oyna" : "Oyna"), () => KariyerOyna(g), "dugme--birincil", null, 19);
                 Erisim.Etiket(od, L.T(p.Kazanildi(g) ? "Yeniden oyna" : "Oyna") + ": " + L.T(kb.yer), "dugme"); AltEylem(od);
             }
-            else AltEylem(Pasif(L.T("Kilitli"), b > 0 && p.TurAcik(tr) ? L.T("Önce {0} basamağını kazan", L.T(KariyerVeri.Al(g - 1).yer)) : KilitNedeni(tr)));
+            else if (b > 0 && p.TurAcik(tr))
+            {
+                // 2026-12-03 inceleme (fikir 17:06 #1, Kariyer A "sıradaki maç ilk bakışta"): kilitli basamakta pasif "Kilitli" çıkmaz
+                // sokaktı; oyuncu kartı kapatıp yolda doğru düğümü arıyordu. Tur açıkken ikincil (cam) düğme turdaki ilk kazanılmamış
+                // basamağın kartını aynı alt sayfada kurar. Sarı değil: birincil Oyna o kartta. Tur kilitliyse eski pasif + neden.
+                int ilk = g - b; while (ilk < g - 1 && p.Kazanildi(ilk)) ilk++;
+                string yer = L.T(KariyerVeri.Al(ilk).yer); int hedef = ilk;
+                var sd = Dugme(L.T("Sıradaki maça git"), () => { kartBasamak = hedef; MacKartKur(); }, null, L.T("Önce {0} basamağını kazan", L.T(KariyerVeri.Al(g - 1).yer)));
+                Erisim.Etiket(sd, L.T("Sıradaki maça git") + ": " + yer, "dugme"); AltEylem(sd);
+            }
+            else AltEylem(Pasif(L.T("Kilitli"), KilitNedeni(tr)));
         }
 
         void YildizSatir(VisualElement c, bool var_, string ad)

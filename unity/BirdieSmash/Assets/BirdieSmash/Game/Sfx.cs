@@ -675,7 +675,7 @@ namespace BirdieSmash.Game
             bool menu = menude != null && menude();
             if (menu && (digerT -= dt) <= 0) { digerT = 2; digerCaliyor = Yerel.DigerSesCaliyor(); }
             bool ac = menu && Ayar.muzik && Ayar.ses && !digerCaliyor;
-            muzikDuzey += ((ac ? MUZIK_DUZEY : 0) - muzikDuzey) * (1 - Mathf.Exp(-dt / (ac ? .8f : .35f)));
+            muzikDuzey += ((ac ? MUZIK_DUZEY * (Ayar.muzikAz ? .45f : 1f) : 0) - muzikDuzey) * (1 - Mathf.Exp(-dt / (ac ? .8f : .35f)));
             if (ac && !muzikCalar) { if (muzik.time > 0) muzik.UnPause(); else muzik.Play(); muzikCalar = true; }
             else if (!ac && muzikCalar && muzikDuzey < .002f) { muzik.Pause(); muzikCalar = false; muzikDuzey = 0; }
             muzik.volume = muzikDuzey;

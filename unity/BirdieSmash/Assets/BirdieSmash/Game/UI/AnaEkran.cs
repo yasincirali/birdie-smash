@@ -163,7 +163,12 @@ namespace BirdieSmash.Game
             Erisim.Etiket(kart, L.T("İlk maçın") + ", " + L.T("3 adım antrenman, sonra 5 sayı"), "metin"); return kart;
         }
 
-        string HizliOzet() { return L.T("{0} sayı · {1} · {2}", Ayar.target, L.T(Ayar.ZorlukAd), L.T(CourtView.SAHA[Ayar.saha].ad)); }
+        // 2026-12-03 (fikir 17:06 #2): rakip seçiliyse özetin başında adı; oyuncu seçimini CTA'da görür. Rastgele'de eski metin.
+        string HizliOzet()
+        {
+            string o = L.T("{0} sayı · {1} · {2}", Ayar.target, L.T(Ayar.ZorlukAd), L.T(CourtView.SAHA[Ayar.saha].ad));
+            string sec = GameRoot.HizliSecili(); return sec != null && KariyerVeri.Stil.ContainsKey(sec) ? KariyerVeri.Stil[sec].isim + " · " + o : o;
+        }
 
         // Büyük eğik düğme (a-cta): limon gradyanlı eğik doku (9 dilim), solda dar italik başlık + alt satır, sağda koyu daire
         // içinde oynat simgesi. Işık süpürmesi: 3,2 sn'de bir soldan sağa, tek öğe (her düğmede değil); hareketi azaltta hiç
@@ -192,17 +197,22 @@ namespace BirdieSmash.Game
             // Saat menü GERÇEKTEN göründüğünde başlar (tur 2 inceleme): soğuk açılışta menü açılış perdesinin (en az ,95 sn) altında,
             // maçtan dönüşte geçiş perdesinin altında kuruluyor; kurulumdan sayınca süpürme (,6 + ,9 sn) çoğu kez perdenin
             // arkasında geçip hiç görülmüyordu.
-            float t0 = -1;
+            float t0 = -1, tb = -1;
             IVisualElementScheduledItem is_ = null;
             is_ = sup.schedule.Execute(() =>
             {
                 if (sup.panel == null || Ayar.reduce) { sup.style.display = DisplayStyle.None; if (is_ != null) is_.Pause(); return; }
-                if (root.ekran != Ekran.Menu || gez.sekme != Sekme.Oyna || gez.Ust != null && !Gezinti.AltSayfa(gez.Ust)) return;
+                // 2026-12-03 inceleme (fikir 07:06 #6): süpürme bitmeden maça ya da başka sekmeye geçilince zamanlayıcı maç boyunca 30 Hz
+                // uyanıyordu (kökler display:none ile panelde kalır). Maçta ya da sekme Oyna değilken durur ve bu ziyaret için oynamış sayılır
+                // (MenuyeDon sıfırlar). Bitti ekranı (dönüş geçişi) ve üst sayfa bekler, eskisi gibi.
+                if (root.ekran == Ekran.Oyun || root.ekran == Ekran.Menu && gez.sekme != Sekme.Oyna) { sup.style.display = DisplayStyle.None; supurOynadi = true; is_.Pause(); return; }
+                if (root.ekran != Ekran.Menu || gez.Ust != null && !Gezinti.AltSayfa(gez.Ust)) return;
                 // 2026-10-27 yön C mikro hareket (araştırma §4.3: "girişte bir kez ışık süpürmesi, döngü yok"; ekranda tek döngü
                 // afişin nefesi): süpürme menü kurulunca bir kez, 0,6 sn bekleyip 0,9 sn'de geçer, sonra durur. Eskiden 3,2 sn'de bir
                 // döngüydü ve style.left yazıyordu (her adımda yerleşim); artık yalnız translate (USS left −40% sabit). Yüzde
                 // translate öğenin kendi genişliğine göredir: düğmenin %170'i = süpürmenin (%30) 5,67 katı.
-                if (t0 < 0) { var hud = root.HudKatman; if (hud != null && (hud.PerdeVar || hud.PerdeOrtu > 0)) return; t0 = Time.realtimeSinceStartup; supurOynadi = true; }
+                // perde beklemesi en çok 3 sn (takılı kalan perde zamanlayıcıyı sonsuza dek uyanık tutmasın)
+                if (t0 < 0) { if (tb < 0) tb = Time.realtimeSinceStartup; var hud = root.HudKatman; if (hud != null && (hud.PerdeVar || hud.PerdeOrtu > 0) && Time.realtimeSinceStartup - tb < 3f) return; t0 = Time.realtimeSinceStartup; supurOynadi = true; }
                 float e = (Time.realtimeSinceStartup - t0 - .6f) / .9f; if (e < 0) return;
                 float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(e));
                 sup.style.translate = new Translate(Length.Percent(k * 566.7f), 0);
@@ -538,10 +548,12 @@ namespace BirdieSmash.Game
         void HizliKur()
         {
             var c = AltSayfaKur(L.T("Hızlı maç"));
-            RakipSatir(c);
             // 2026-11-30 inceleme (fikir 12:06 #1): zorluk/uzunluk seçimi sayfayı kurmadan yerinde değişir; düğmenin özet satırı da yerinde.
+            // 2026-12-03 inceleme (fikir 17:06 #2): rakip çipi de aynı yoldan; tam alt sayfa kurulumu ve büyük yazıda kaydırma sıçraması kalktı.
             VisualElement oy = null;
-            OyunSecenek(c, true, () => { OyunSecimKirlet(); if (oy == null) return; var al = oy.Q<Label>(null, "dugme-alt"); if (al != null) al.text = HizliOzet(); Erisim.Etiket(oy, L.T("Hızlı maç oyna") + (al != null ? ", " + al.text : ""), "dugme"); });
+            System.Action ozetYaz = () => { OyunSecimKirlet(); if (oy == null) return; var al = oy.Q<Label>(null, "dugme-alt"); if (al != null) al.text = HizliOzet(); Erisim.Etiket(oy, L.T("Hızlı maç oyna") + (al != null ? ", " + al.text : ""), "dugme"); };
+            RakipSatir(c, ozetYaz);
+            OyunSecenek(c, true, ozetYaz);
             AltEylem(oy = Dugme(L.T("Hızlı maç oyna"), () =>
             {
                 gez.Kapat(Gezinti.HIZLI); Uygula(gez.sekme, false);   // 2026-11-21 (fikir 22:06 #1): ilk maça giden her yolda bir kez sorulur; sayfa kapatılırsa mod yazılmaz
@@ -553,21 +565,36 @@ namespace BirdieSmash.Game
         // oynanır"ı çalışamıyordu. "Rastgele" (varsayılan, bugünkü davranış) + havuzdaki tarzlar: ilk üç ve kariyerde yendiklerin;
         // yenilmemiş tarz listede yok (kilitli kalabalık değil). Çipte rakibin adı, altında tarzı; seçili turuncu + ✓ (Cip).
         // Satır sarar (cip-sarar), büyük yazıda çipler alt alta iner. Altında tek soluk satır: kariyerin listeyi büyüttüğü.
-        void RakipSatir(VisualElement c)
+        // 2026-12-03 (fikir 17:06 #2): seçim yerinde (SecimYerinde: çerçeve + ✓); erişim adı çipin kendi metni (rakip adı çevrilmez,
+        // L.T'den geçmesin diye SecimYerinde'ye ad tablosu verilmez). Dokunuşta ayırma bir ✓ ikonu ve özet dizesi.
+        void RakipSatir(VisualElement c, System.Action sonra)
         {
             c.Add(Grup(L.T("Rakip")));
             var r = Satir(); r.AddToClassList("cip-sarar"); r.AddToClassList("cip-iki"); c.Add(r);
-            string sec = GameRoot.HizliSecili();
-            r.Add(Cip(L.T("Rastgele"), sec == null, () => { Ayar.hizliRakip = ""; Ayar.KaydetSonra(); Degisti(true); }, L.T("her maç başka")));
-            foreach (var id in KariyerVeri.HizliHavuz(Ayar.ilerleme))
+            string sec = GameRoot.HizliSecili(); var ids = new System.Collections.Generic.List<string> { "" }; var et = new System.Collections.Generic.List<string>();
+            foreach (var id in KariyerVeri.HizliHavuz(Ayar.ilerleme)) ids.Add(id);
+            for (int i = 0; i < ids.Count; i++)
             {
-                var st = KariyerVeri.Stil[id]; string sid = id;
-                int kG, kY; string alt = Ayar.Karne(id, out kG, out kY) ? L.T(st.ad) + " · " + kG + "–" + kY : L.T(st.ad);   // karne (fikir 23:05 #2): sayıyla, renkle değil
-                r.Add(Cip(st.isim, sec == id, () => { Ayar.hizliRakip = sid; Ayar.KaydetSonra(); Degisti(true); }, alt));
+                string sid = ids[i], ad, alt; int no = i;
+                if (i == 0) { ad = L.T("Rastgele"); alt = L.T("her maç başka"); }
+                else
+                {
+                    var st = KariyerVeri.Stil[sid]; ad = st.isim;
+                    int kG, kY; alt = Ayar.Karne(sid, out kG, out kY) ? L.T(st.ad) + " · " + kG + "–" + kY : L.T(st.ad);   // karne (fikir 23:05 #2): sayıyla, renkle değil
+                }
+                et.Add(ad + ", " + alt);
+                r.Add(Cip(ad, i == 0 ? sec == null : sec == sid, () =>
+                {
+                    Ayar.hizliRakip = sid; Ayar.KaydetSonra(); SecimYerinde(r, no, null, null, BOS_AD);
+                    for (int j = 0, k = 0; j < r.childCount; j++) { var d = r[j]; if (d.ClassListContains("segment-thumb")) continue; if (k < et.Count) Erisim.Etiket(d, et[k], "dugme", k == no); k++; }
+                    if (sonra != null) sonra();
+                }, alt));
             }
             // 2026-11-14 inceleme (fikir 02:05 #4): not havuz tamken de yazıyordu; yalnız kariyerde yenilmemiş rakip kaldıysa.
-            if (KariyerVeri.HizliHavuzEksik(Ayar.ilerleme)) { var n = Yazi(L.T("Kariyerde yendiğin rakipler buraya eklenir."), 13, "soluk"); n.style.whiteSpace = WhiteSpace.Normal; c.Add(n); }
+            // 2026-12-03 (fikir 17:06 #2): 13 → 12 soluk (§10 basamağı).
+            if (KariyerVeri.HizliHavuzEksik(Ayar.ilerleme)) { var n = Yazi(L.T("Kariyerde yendiğin rakipler buraya eklenir."), 12, "soluk"); n.style.whiteSpace = WhiteSpace.Normal; c.Add(n); }
         }
+        static readonly string[] BOS_AD = new string[0];
 
         void AltSayfaYenidenKur(string altS) { if (altS == Gezinti.SEVIYE) SeviyeYoluKur(); else if (altS == Gezinti.GELISIM) GelisimKur(); else if (altS == Gezinti.KART) MacKartKur(); else if (altS == Gezinti.YUVA) YuvaSayfaKur(); else if (altS == Gezinti.DRIL) DrilKartKur(); else if (altS == Gezinti.GUNLUK) GunlukKartKur(); else if (altS == Gezinti.SEC) OyuncuSecKur(); else if (altS == Gezinti.ARKADAS) ArkadasKur(); else if (altS == Gezinti.HAREKET) HareketSecKur(); else HizliKur(); }
 

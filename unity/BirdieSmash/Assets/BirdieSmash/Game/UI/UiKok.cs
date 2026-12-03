@@ -616,14 +616,24 @@ namespace BirdieSmash.Game
             VisualElement odulSatir = null;
             System.Action kapat = () => { if (kapandi) return; kapandi = true; if (seviyeAni == o) seviyeAni = null; BekleyenTuyUcur(odulSatir); AniSondur(o); };
             VisualElement ey; var ic = AniIskelet(o, kapat, out ey);
-            ic.Add(Yazi(Buyuk(L.T("Seviye atladın")), 15, "seviye-ust"));
-            var sayi = Yazi(L.T("Sv {0}", sv), 64, "rakam"); sayi.AddToClassList("seviye-sayi"); ic.Add(sayi);
+            // 2026-12-03 inceleme (fikir 07:06 #4, §7.5): üst etiket büyük harf + 2 px aralıktı; cümle düzeni, 14 (Baloo başlık dışında büyük harf yok).
+            ic.Add(Yazi(L.T("Seviye atladın"), 14, "seviye-ust"));
+            // 2026-12-03 inceleme (fikir 07:06 #2, OYUNCUYU GÖSTER): seviyesi atlayan oyuncu kartta yoktu. Rakamın üstünde 64 px portre,
+            // yalnız önbellekte hazırsa (Portre.BenimHazir); değilse kart eskisi gibi: ödül anına çizim girmez (TAKILMA YOK).
+            VisualElement portre = null; var pt = Portre.BenimHazir();
+            if (pt != null) { portre = new VisualElement(); portre.AddToClassList("seviye-portre"); portre.pickingMode = PickingMode.Ignore; portre.style.backgroundColor = Kit.Hex(Ayar.FORMA); AvatarIc(portre, pt, 32); ic.Add(portre); }
+            // 2026-12-03 inceleme (fikir 07:06 #3): rakam ilk karede yeni seviyeydi, atlanan basamak görünmüyordu. Eskiden yeniye sayar:
+            // ölçek inişinin ortasında (200 ms) geçer, birden çok seviyede basamak başı 90 ms, en çok 3 adım. Dizeler burada bir kez kurulur.
+            string[] svDiz;
+            if (sv <= once || Ayar.reduce) svDiz = new[] { L.T("Sv {0}", sv) };
+            else { int ad = System.Math.Min(sv - once, 3); svDiz = new string[ad + 1]; svDiz[0] = L.T("Sv {0}", once); for (int k = 1; k <= ad; k++) svDiz[k] = L.T("Sv {0}", sv - ad + k); }
+            var sayi = Yazi(svDiz[0], 64, "rakam"); sayi.AddToClassList("seviye-sayi"); ic.Add(sayi);
             // 2026-11-10 seviye ödülü (Gear.SvOdul): sayının hemen altında, tüy simgesiyle; açılanlar listesinden önce (eline geçen şey).
             int svTuy = Gear.SvOdulAralik(once, sv);
-            if (svTuy > 0) { var or_ = new VisualElement(); or_.AddToClassList("seviye-odul"); or_.Add(Ikon(Ikonlar.Tuy, 22, ALTIN)); or_.Add(Yazi(L.T("+{0} Tüy", Sayi(svTuy)), 22, "rakam")); or_.Add(Yazi(L.T("Seviye ödülü"), 14, "soluk")); ic.Add(or_); odulSatir = or_; }
+            if (svTuy > 0) { var or_ = new VisualElement(); or_.AddToClassList("seviye-odul"); or_.Add(Ikon(Ikonlar.Tuy, 22, ALTIN)); or_.Add(Yazi(L.T("+{0} Tüy", Sayi(svTuy)), 24, "rakam")); or_.Add(Yazi(L.T("Seviye ödülü"), 14, "soluk")); ic.Add(or_); odulSatir = or_; }
             // 2026-11-10 oyuncu gelişimi: her seviye bir puan; an yalnız söyler, dağıtım Gelişim sayfasında (Oyna'daki satır götürür).
             Label gy = null;
-            if (sv > once && Ayar.GelisimBos > 0) { gy = Yazi(L.T("+{0} gelişim puanı", System.Math.Min(sv - once, Ayar.GelisimBos)), 15, "kalin"); gy.AddToClassList("seviye-gelisim"); ic.Add(gy); }
+            if (sv > once && Ayar.GelisimBos > 0) { gy = Yazi(L.T("+{0} gelişim puanı", System.Math.Min(sv - once, Ayar.GelisimBos)), 14, "kalin"); gy.AddToClassList("seviye-gelisim"); ic.Add(gy); }
             var acilan = Karakter.AcilanAralik(once, sv); var liste = new VisualElement(); liste.AddToClassList("seviye-liste"); ic.Add(liste);
             // 2026-11-07 stüdyo incelemesi (UX1, GD4): açılanlar nerede bulunacaklarıyla gruplu ("Dolapta", "Atölyede", "Ayrıca"),
             // grup başına en çok 3 satır; tek turuncu düğme ilk grubun yerine götürür (raket parçasıysa Atölye'de o yuva açık).
@@ -635,14 +645,14 @@ namespace BirdieSmash.Game
                 var ol = gr.FindAll(x => x[0] == GRUP[g]); if (ol.Count == 0) continue;
                 if (g == 0 && ilkDene == null) { var dn = ol.Find(x => x.Length > 3 && x[3] != null); if (dn != null) ilkDene = dn[3]; }
                 if (ilkGrup == null && g < 2) { ilkGrup = GRUP[g]; ilkYuva = ol[0][2]; }
-                var b = Yazi(L.T(BAS[g]), 13, "soluk"); b.AddToClassList("seviye-grup"); liste.Add(b);
+                var b = Yazi(L.T(BAS[g]), 12, "soluk"); b.AddToClassList("seviye-grup"); liste.Add(b);
                 // 2026-11-27 inceleme (fikir 22:06 #1): Seviye yolu eşyayı resimle gösteriyor, seviye anı yalnız adıyla sayıyordu (ödül en
                 // heyecanlı anda en soluk). Dolapta grubunda ilk resmi hazır eşyanın satırında 48 px küçük resim; yalnız Dolap kartlarının
                 // önbelleği (Portre.DeneHazir), yoksa satır yazı kalır: ödül anına çizim/kuyruk işi girmez (TAKILMA YOK).
                 bool resimVar = g != 0;
                 for (int i = 0; i < ol.Count && i < 3; i++)
                 {
-                    var y = Yazi(L.T(ol[i][1]), 17); y.AddToClassList("seviye-oge");
+                    var y = Yazi(L.T(ol[i][1]), 16); y.AddToClassList("seviye-oge");
                     Texture rs = null; string dk = ol[i].Length > 3 ? ol[i][3] : null; int ay = dk != null ? dk.IndexOf('|') : -1;
                     if (!resimVar && ay > 0) rs = Portre.DeneHazir(dk.Substring(0, ay), dk.Substring(ay + 1));
                     if (rs == null) { liste.Add(y); continue; }
@@ -654,7 +664,7 @@ namespace BirdieSmash.Game
             // 2026-11-27 inceleme (fikir 22:06 #5): an kapanınca "bir maç daha" için sebep görünmüyordu. Tek soluk satır sıradaki
             // seviyenin ödülünü söyler (Seviye yolu kartıyla aynı özet), 5'in katı "Büyük ödül" eki; dokunulmaz, son seviyede yok.
             int sSv = sv + 1; string sAc = SvAcilanOzet(sSv, 2);   // açılan yoksa (Sv 30 sonrası dahil) null: satır yok
-            if (sAc != null) { var sy = Yazi(L.T("Sıradaki: Sv {0}", sSv) + " · " + sAc + (sSv % 5 == 0 ? " · " + L.T("Büyük ödül") : ""), 13, "soluk"); sy.AddToClassList("seviye-siradaki"); liste.Add(sy); }
+            if (sAc != null) { var sy = Yazi(L.T("Sıradaki: Sv {0}", sSv) + " · " + sAc + (sSv % 5 == 0 ? " · " + L.T("Büyük ödül") : ""), 12, "soluk"); sy.AddToClassList("seviye-siradaki"); liste.Add(sy); }
             // "Dolap'ta dene" yalnız sekmeyi açıyordu, oyuncu açılan eşyayı listede kendisi arıyordu (inceleme 10 Kas 19:49 #5): artık ilk
             // denenebilir eşyanın sayfası açılır ve vitrinde giydirilir (kayda yazılmaz; "Denemeyi bırak" zaten var). Sayfa bu modelde
             // yoksa (tip/saç yalnız varyant görünürken) eski davranış: yalnız sekme.
@@ -678,8 +688,16 @@ namespace BirdieSmash.Game
             root.sfx.UiSes("odul"); Yerel.Hap("win");
             if (Ayar.reduce) return;
             o.style.opacity = 0f; o.experimental.animation.Start(0f, 1f, 220, (v, t) => v.style.opacity = t);
-            sayi.style.scale = new Scale(Vector3.one * 1.4f);
-            sayi.experimental.animation.Start(0f, 1f, 420, (v, t) => { float e = 1 - Mathf.Pow(1 - t, 3); v.style.scale = new Scale(Vector3.one * Mathf.Lerp(1.4f, 1f, e)); });
+            sayi.style.scale = new Scale(Vector3.one * 1.4f); if (portre != null) portre.style.scale = sayi.style.scale;
+            int svAdim = 0;
+            sayi.experimental.animation.Start(0f, 1f, 420, (v, t) =>
+            {
+                float e = 1 - Mathf.Pow(1 - t, 3); var sc = new Scale(Vector3.one * Mathf.Lerp(1.4f, 1f, e)); v.style.scale = sc; if (portre != null) portre.style.scale = sc;
+                // yalnız basamak değişince text yazılır (karede dize/ayırma yok); her geçişte tek tick
+                int hedef = svDiz.Length == 1 ? 0 : Mathf.Clamp(1 + Mathf.FloorToInt((t * 420f - 200f) / 90f), 0, svDiz.Length - 1);
+                if (t >= 1f) hedef = svDiz.Length - 1;
+                if (hedef != svAdim) { svAdim = hedef; sayi.text = svDiz[hedef]; Yerel.Hap("tick"); }
+            });
             int j = 0; foreach (var c in liste.Children()) { var cc = c; int gec = 260 + 60 * j++; cc.style.opacity = 0f; cc.schedule.Execute(() => cc.experimental.animation.Start(0f, 1f, 200, (v, t) => v.style.opacity = t)).StartingIn(gec); }
             CanliTut(o, Mathf.Max(420, 260 + 60 * j + 200));
         }
@@ -725,15 +743,15 @@ namespace BirdieSmash.Game
             System.Action kapat = () => { if (kapandi) return; kapandi = true; if (seviyeAni == o) seviyeAni = null; AniSondur(o); if (sonra != null) sonra(); };
             VisualElement ey; var ic = AniIskelet(o, kapat, out ey);
             bool yeniMuhur = m1 > m0; string muhurAd = m1 >= 2 ? L.T("Altın tur mührü") : L.T("Bronz tur mührü");
-            ic.Add(Yazi(Buyuk(bitti ? L.T("Tur tamam") : muhurAd), 15, "seviye-ust"));
-            var ad = Yazi(L.T(KariyerEkranTurAd(t)), 30, "kalin"); ad.AddToClassList("toren-ad"); ic.Add(ad);
+            ic.Add(Yazi(bitti ? L.T("Tur tamam") : muhurAd, 14, "seviye-ust"));   // 2026-12-03 inceleme (fikir 07:06 #4): cümle düzeni, 14
+            var ad = Yazi(L.T(KariyerEkranTurAd(t)), 24, "kalin"); ad.AddToClassList("toren-ad"); ic.Add(ad);
             // 2026-11-27 inceleme (fikir 22:06 #2): turun asıl ödülü kupa kartta yoktu, yalnız Profil rafında iniyordu (Profil'e gitmeyen
             // hiç görmüyordu). Final kazanılınca (bitti) adın altında altın kupa, rafla aynı iniş (KupaIndir); Profil'deki ilk görüş inişi
             // değişmez. Büyük yazıda küçük kupa, alt satır yok (ad erişim etiketinde). Hareketi azaltta iniş yok.
             if (bitti)
             {
                 var ku = Ikon(Ikonlar.Kupa, K >= 1.35f ? 40 : 56, ALTIN); ku.pickingMode = PickingMode.Ignore; ku.AddToClassList("toren-kupa"); ic.Add(ku);
-                if (K < 1.35f) { var kt = Yazi(L.T("Kupa rafına eklendi"), 13, "soluk"); kt.AddToClassList("toren-kupa-yazi"); ic.Add(kt); }
+                if (K < 1.35f) { var kt = Yazi(L.T("Kupa rafına eklendi"), 12, "soluk"); kt.AddToClassList("toren-kupa-yazi"); ic.Add(kt); }
                 if (!Ayar.reduce) KupaIndir(ku);
             }
             int ys = p.TurYildiz(t);
@@ -1263,7 +1281,9 @@ namespace BirdieSmash.Game
             // 2026-11-14 (tasarım dili §1.2, r170 ×2 Dükkân "Bac/k", "Şampiyonlar kupası" bölündü): geri düğmesi etiket gibi
             // daralmaz, kırılmaz; başlık daralır ve sözcük ortasından bölünmeden sarar (SozcukSigdir).
             g.style.flexShrink = 0f;
-            var gy = Yazi(L.T("Geri"), 15, "kalin"); gy.style.whiteSpace = WhiteSpace.NoWrap; gy.style.flexShrink = 0f;
+            // 2026-12-03 inceleme (fikir 12:06 #2, HIG gezinme çubuğu): geri öğesi normal ağırlık, başlık kalın; ağırlık hiyerarşiyi
+            // taşır. 15 kalın başlıkla yarışıyordu; 16 normal (§10.3 basamağı). Başlığın 19 → 24'ü SE ×2 karesi görülünce (gece turu).
+            var gy = Yazi(L.T("Geri"), 16); gy.style.whiteSpace = WhiteSpace.NoWrap; gy.style.flexShrink = 0f;
             g.Add(Ikon(Ikonlar.Geri, 18, Color.white)); g.Add(gy); g.AddManipulator(new Clickable(Geri)); Erisim.Etiket(g, L.T("Geri"), "dugme"); bas.Add(g);
             var t = Yazi(L.T(baslik), 19, "sayfa-baslik"); t.pickingMode = PickingMode.Position; t.style.flexShrink = 1f; t.style.flexGrow = 1f; t.style.minWidth = 0f; SozcukSigdir(t);   // flexGrow: genişlik = kalan yer (SozcukSigdir kullanılabilir genişlikle ölçer, 2026-11-19)
             Erisim.Etiket(t, L.T(baslik), "baslik"); bas.Add(t);
