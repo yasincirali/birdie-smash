@@ -710,7 +710,7 @@
 .seviye-kaydir { flex-grow: 0; flex-shrink: 1; }
 .seviye-eylem { flex-shrink: 0; align-self: stretch; }
 .seviye-eylem .dugme { align-self: stretch; margin-top: 8px; }
-.seviye-ust { color: var(--lime); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 2px; }
+.seviye-ust { color: var(--lime); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 0; }
 .seviye-sayi { color: var(--tx); margin: 4px 0 14px 0; }
 .seviye-liste { align-items: center; margin-bottom: 20px; }
 .seviye-oge { color: var(--tx); -unity-text-align: middle-center; white-space: normal; margin: 2px 0; }
@@ -1527,3 +1527,6 @@
 .cip--anahtar.cip--secili > .cip-sari { display: none; }
 .cip--anahtar.cip--secili .dugme-yazi { color: var(--tx); }
 .cip--anahtar.cip--secili .dugme-alt { color: var(--mu2); }
+
+/* 2026-12-03 inceleme (fikir 07:06 #2): seviye anında oyuncunun portresi, rakamın üstünde; Profil/şerit avatarıyla aynı güneş kenarı. */
+.seviye-portre { width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: var(--sun); overflow: hidden; align-self: center; align-items: center; justify-content: center; margin-top: 8px; }

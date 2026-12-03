@@ -103,7 +103,9 @@ namespace BirdieSmash.Game
             var sesBagli = new VisualElement[3];
             c.Add(ListeGrup(
                 AnahtarSatir(L.T("Ses"), Ayar.ses, () => { Ayar.ses = !Ayar.ses; AudioListener.volume = Ayar.ses ? 1 : 0; Ayar.KaydetSonra(); foreach (var sb in sesBagli) sb.EnableInClassList("anahtar-satir--pasif", !Ayar.ses); }),
-                sesBagli[0] = AnahtarSatir(L.T("Müzik"), Ayar.muzik, () => { Ayar.muzik = !Ayar.muzik; Ayar.KaydetSonra(); }),
+                // 2026-12-03 inceleme (fikir 07:06 #5): menü müziğini rahatsız bulanın tek yolu kapatmaktı; Seyirci ile aynı değerli satır
+                // Kapalı → Az → Normal. tuytop_muzik (aç/kapa) aynen kalır, Az ayrı anahtar (tuytop_muzik_az): eski sürüme dönen kayıt bozulmaz.
+                sesBagli[0] = DegerSatir(L.T("Müzik"), new[] { L.T("Kapalı"), L.T("Az"), L.T("Normal") }, !Ayar.muzik ? 0 : Ayar.muzikAz ? 1 : 2, v => { Ayar.muzik = v > 0; if (v > 0) Ayar.muzikAz = v == 1; Ayar.KaydetSonra(); }),
                 AnahtarSatir(L.T("Titreşim"), Ayar.titresim, () => { Ayar.titresim = !Ayar.titresim; Ayar.KaydetSonra(); if (Ayar.titresim) Yerel.Hap("tick"); }),
                 AnahtarSatir(L.T("Hareketi azalt"), Ayar.reduce, Ayar.reduceSistem ? (System.Action)null : () => { Ayar.reduceSecim = !Ayar.reduceSecim; Ayar.SistemOku(); Ayar.KaydetSonra(); DegistiSonra(); },
                     Ayar.reduceSistem ? L.T("Sistem ayarından") : null),

@@ -192,17 +192,22 @@ namespace BirdieSmash.Game
             // Saat menü GERÇEKTEN göründüğünde başlar (tur 2 inceleme): soğuk açılışta menü açılış perdesinin (en az ,95 sn) altında,
             // maçtan dönüşte geçiş perdesinin altında kuruluyor; kurulumdan sayınca süpürme (,6 + ,9 sn) çoğu kez perdenin
             // arkasında geçip hiç görülmüyordu.
-            float t0 = -1;
+            float t0 = -1, tb = -1;
             IVisualElementScheduledItem is_ = null;
             is_ = sup.schedule.Execute(() =>
             {
                 if (sup.panel == null || Ayar.reduce) { sup.style.display = DisplayStyle.None; if (is_ != null) is_.Pause(); return; }
-                if (root.ekran != Ekran.Menu || gez.sekme != Sekme.Oyna || gez.Ust != null && !Gezinti.AltSayfa(gez.Ust)) return;
+                // 2026-12-03 inceleme (fikir 07:06 #6): süpürme bitmeden maça ya da başka sekmeye geçilince zamanlayıcı maç boyunca 30 Hz
+                // uyanıyordu (kökler display:none ile panelde kalır). Maçta ya da sekme Oyna değilken durur ve bu ziyaret için oynamış sayılır
+                // (MenuyeDon sıfırlar). Bitti ekranı (dönüş geçişi) ve üst sayfa bekler, eskisi gibi.
+                if (root.ekran == Ekran.Oyun || root.ekran == Ekran.Menu && gez.sekme != Sekme.Oyna) { sup.style.display = DisplayStyle.None; supurOynadi = true; is_.Pause(); return; }
+                if (root.ekran != Ekran.Menu || gez.Ust != null && !Gezinti.AltSayfa(gez.Ust)) return;
                 // 2026-10-27 yön C mikro hareket (araştırma §4.3: "girişte bir kez ışık süpürmesi, döngü yok"; ekranda tek döngü
                 // afişin nefesi): süpürme menü kurulunca bir kez, 0,6 sn bekleyip 0,9 sn'de geçer, sonra durur. Eskiden 3,2 sn'de bir
                 // döngüydü ve style.left yazıyordu (her adımda yerleşim); artık yalnız translate (USS left −40% sabit). Yüzde
                 // translate öğenin kendi genişliğine göredir: düğmenin %170'i = süpürmenin (%30) 5,67 katı.
-                if (t0 < 0) { var hud = root.HudKatman; if (hud != null && (hud.PerdeVar || hud.PerdeOrtu > 0)) return; t0 = Time.realtimeSinceStartup; supurOynadi = true; }
+                // perde beklemesi en çok 3 sn (takılı kalan perde zamanlayıcıyı sonsuza dek uyanık tutmasın)
+                if (t0 < 0) { if (tb < 0) tb = Time.realtimeSinceStartup; var hud = root.HudKatman; if (hud != null && (hud.PerdeVar || hud.PerdeOrtu > 0) && Time.realtimeSinceStartup - tb < 3f) return; t0 = Time.realtimeSinceStartup; supurOynadi = true; }
                 float e = (Time.realtimeSinceStartup - t0 - .6f) / .9f; if (e < 0) return;
                 float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(e));
                 sup.style.translate = new Translate(Length.Percent(k * 566.7f), 0);

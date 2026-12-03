@@ -275,7 +275,9 @@ namespace BirdieSmash.Game
                 return kart;
             }
             var b = UstaYolu.Basamak(pr.Usta); var st = UstaYolu.Rakip(pr.Usta);
-            kart.Add(Yazi(L.T("Sıradaki") + ": " + L.T(b.yer) + (b.final ? " · " + L.T("Final") : ""), 16, "kalin"));
+            // 2026-12-03 inceleme (fikir 07:06 #1): final olmayan basamakta finale uzaklık yoktu; 6'lık çevrim Core'da (b.final = n % 6 == 5).
+            int finaleKalan = 5 - pr.Usta % 6;
+            kart.Add(Yazi(L.T("Sıradaki") + ": " + L.T(b.yer) + (b.final ? " · " + L.T("Final") : " · " + L.T("Finale {0}", finaleKalan)), 16, "kalin"));
             var rk = Satir("rakip-satir"); kart.Add(rk);
             // 2026-11-22 inceleme (fikir 07:06 #4, OYUNCUYU GÖSTER): sıradaki rakip yalnız yazıydı; Kariyer şeridindeki iki yüz (sen +
             // rakip, aynı 30 px daireler) renk noktasının yerine. Rakip portresi durgun karede ısıtılır (RakipAvatarIc).
@@ -283,8 +285,17 @@ namespace BirdieSmash.Game
             var ben = new VisualElement(); ben.AddToClassList("serit-av"); ben.style.backgroundColor = Kit.Hex(Ayar.FORMA); BenAvatar(ben, 16); cift.Add(ben);
             var rav = new VisualElement(); rav.AddToClassList("serit-av"); rav.AddToClassList("serit-av--rakip"); rav.style.backgroundColor = Kit.Hex(st.renk); RakipAvatarIc(rav, st, 16, 13); cift.Add(rav);
             { var rkY = Yazi(L.T("Rakip") + " " + st.isim + " · " + L.T(st.ad) + " · " + L.T("{0} sayı", b.uzunluk), 14, "soluk"); rkY.style.whiteSpace = WhiteSpace.Normal; rkY.style.flexShrink = 1; rk.Add(rkY); }
-            { var ac2 = Yazi(L.T("Kaybetmek geri düşürmez."), 12, "soluk"); ac2.style.whiteSpace = WhiteSpace.Normal; kart.Add(ac2); }
-            kart.Add(Dugme(L.T("Şampiyon yolunu oyna"), () => root.UstaOyna(), "dugme--birincil", L.T("{0}. basamak", pr.Usta + 1), 18));
+            // 2026-12-03 inceleme (fikir 07:06 #1): basamak görevi kartta yoktu; kayıpta da yıldız veren tek hedef, oyuncu ne yapacağını
+            // bilmeden oynuyordu (geçilen basamağa dönülmez, kaçan yıldız geri gelmez). Kariyer kartının yıldız satırı kalıbı; "Kaybetmek
+            // geri düşürmez" satırı göreve bağlandı ("kaybetsen de sayılır"), satır sayısı aynı.
+            {
+                var gv = Match.GorevBul(UstaYolu.GorevId(pr.Usta)); bool gb = pr.UstaGorevBitti(pr.Usta);
+                var gr = Satir("rakip-satir"); kart.Add(gr); gr.Add(Ikon(gb ? Ikonlar.YildizDolu : Ikonlar.YildizBos, 18, gb ? ALTIN : SOLUK));
+                string gYazi = L.T("Basamak görevi") + ": " + (gv != null ? L.Cumle(gv.ad) : "-") + (gb ? "" : " · " + L.T("kaybetsen de sayılır"));
+                var gy = Yazi(gYazi, 14, "soluk"); gy.style.marginLeft = 6; gy.style.whiteSpace = WhiteSpace.Normal; gy.style.flexShrink = 1; gr.Add(gy);
+                Erisim.Etiket(gr, L.T("Yıldız") + ": " + gYazi + ", " + L.T(gb ? "Alındı" : "Henüz değil"), "metin");
+            }
+            kart.Add(Dugme(L.T("Şampiyon yolunu oyna"), () => root.UstaOyna(), "dugme--birincil", L.T("{0}. basamak", pr.Usta + 1), 16));   // 2026-12-03: kart içi düğme 16 (21 Kas basamağı)
             Erisim.Etiket(kart, L.T(Ayar.YolAd) + ", " + L.T(Ayar.ZorlukAd) + ", " + L.T("{0} basamak geçildi", pr.Usta) + ", " + L.T("Sıradaki") + " " + L.T(b.yer), "metin");
             return kart;
         }
