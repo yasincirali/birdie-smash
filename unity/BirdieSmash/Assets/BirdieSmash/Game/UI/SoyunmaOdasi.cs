@@ -523,7 +523,7 @@ namespace BirdieSmash.Game
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
             yz.Add(Yazi(L.T("Tarz"), 16, "dugme-yazi"));
             var dg = Yazi((atlTarzAcik ? L.T("Kapat") : ad) + "  ›", 16, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
-            d.AddManipulator(new Clickable(() =>
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() =>
             {
                 Tik(); atlTarzAcik = !atlTarzAcik;
                 if (atlTarzAcik && tarzKap.childCount == 0) TarzGovde(tarzKap);
@@ -602,7 +602,7 @@ namespace BirdieSmash.Game
             if (fark != null) { var f = Yazi(fark, 12, "rakam"); f.AddToClassList("soluk"); f.style.alignSelf = Align.FlexEnd; f.style.whiteSpace = WhiteSpace.Normal; f.style.unityTextAlign = TextAnchor.MiddleRight; k.Add(f); }
             var a = Yazi(L.T(anlam), 12, "soluk"); a.style.whiteSpace = WhiteSpace.Normal; a.style.display = DisplayStyle.None; a.AddToClassList("ant-liste"); if (!Ayar.reduce) a.AddToClassList("koz-solgun"); k.Add(a);
             string et = L.T(ad) + ", " + deger + (fark != null ? ", " + fark : "") + ", " + L.T(anlam);
-            s.AddManipulator(new Clickable(() =>
+            s.AddToClassList("basilir"); s.AddManipulator(new Clickable(() =>
             {
                 bool ac = teknikAcik != a;
                 if (teknikAcik != null)
@@ -715,6 +715,7 @@ namespace BirdieSmash.Game
             var gr = Ayar.gear; var du = gr.Durum(Y.m, m.id); string id = m.id;
             var kart = Kart("model-kart"); if (du == ModelDurum.Secili) kart.AddToClassList("secili"); if (du == ModelDurum.Kilitli) kart.AddToClassList("kilitli"); c.Add(kart);
             bool denenir = Y.m == "raket" && du != ModelDurum.Secili; if (denenir && deneRaket == id) kart.AddToClassList("denenen");
+            if (denenir) kart.AddToClassList("basilir");
             if (denenir) kart.RegisterCallback<ClickEvent>(e => { for (var t = e.target as VisualElement; t != null && t != kart; t = t.parent) if (t.ClassListContains("dugme")) return; RaketDene(id); });
             var bas = Satir("arali"); kart.Add(bas); bas.Add(Yazi(L.T(m.ad), 16, "kalin"));
             var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; bas.Add(dr); string durum;
@@ -1025,6 +1026,7 @@ namespace BirdieSmash.Game
                 d.style.backgroundColor = o.renk != null ? Kit.Hex(o.renk) : Kit.Hex("#22343a");
                 if (o.doku != null) { d.style.backgroundImage = new StyleBackground(o.doku); }
                 OrnekIc(d, o, o.id == secili, baslik);
+                d.AddToClassList("basilir");
                 if (o.acik) { var oo = o; var dd = d; d.AddManipulator(new Clickable(() => OrnekDokun(s, g, l, oo, dd, baslik, sec, yerinde))); }
                 else { var oo = o; var dd = d; d.AddManipulator(new Clickable(() => KilitDokun(g, dd, oo, baslik))); }
                 s.Add(d);
@@ -1087,7 +1089,7 @@ namespace BirdieSmash.Game
                 string rid = id;
                 var d = new VisualElement(); d.AddToClassList("renk"); d.style.backgroundColor = Kit.Hex(Vitrin.RAK_RENK[id]);
                 RenkIc(d, ad, id, Ayar.RGOR[k] == id);
-                var dd = d; d.AddManipulator(new Clickable(() => RenkDokun(s, g, ad, k, rid, dd)));
+                var dd = d; d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() => RenkDokun(s, g, ad, k, rid, dd)));
                 s.Add(d);
             }
         }
