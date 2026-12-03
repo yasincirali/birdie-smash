@@ -1433,7 +1433,14 @@ namespace BirdieSmash.Game
         void SonucZaman()
         {
             bool b = root.ekran == Ekran.Bitti;
-            if (b && !overAcik) { overT0 = Time.unscaledTime; yildizHap = 0; sigK = 1; yolTik = false; ayrintiT = -1; }
+            if (b && !overAcik)
+            {
+                overT0 = Time.unscaledTime; yildizHap = 0; sigK = 1; yolTik = false; ayrintiT = -1;
+                // 2026-12-04 (fikir 02:05 #2, r98 sonuc_13 iki halkada kişi simgesi): maç başında alınan portre o anda çizilemediyse ya da
+                // sonradan yok edildiyse, önbellekte hazır olan alınır. Hazir sürümleri çizmez: kart açılış karesine FBX render düşmez.
+                if (portreBen == null) portreBen = Portre.BenimHazir();
+                if (portreRk == null && root.match != null) portreRk = Portre.RakipHazir(root.match.stil);
+            }
             overAcik = b;
             // Zafer kamerasının bandı (GameRoot.ZaferCekim): kart gelmeden tahmin, gelince ölçülen yer; kamera zıplamasın diye yumuşak.
             float hu = b && heroUst > 0 ? heroUst : ZAFER_UST0, ha = b && heroAlt > 0 ? heroAlt : ZAFER_ALT0, dz = Time.unscaledDeltaTime * .6f;
@@ -1608,7 +1615,8 @@ namespace BirdieSmash.Game
             if (EkranTuru.Acik && Event.current.type == EventType.Repaint) SonucTani = "sonuç " + W + "x" + H + " · s " + s.ToString("F2") + " sigK " + sigK.ToString("F2") + " yazı ×" + k.ToString("F2") + " (12'lik satır " + Mathf.RoundToInt(12 * k) + " px)"
                 + " · matris " + (GUI.matrix.isIdentity ? "düz" : "DÖNÜK") + " · ikincil düğme stili " + (aDug != null ? "var" : "YOK")   // tur 2: yoruma yapışan satırların kilidi
                 + (hero ? " · kahraman bandı %" + (zaferUst * 100).ToString("F0") + "–" + (zaferAlt * 100).ToString("F0") : "") + " · ikincil " + nIk + "/" + nTum + (R.hedef.gecerli ? " · hedef " + R.hedef.kat + ":" + R.hedef.id + (R.hedefHazir ? " hazır" : "") : "")
-                + " · alt düğme dibi " + son.ToString("F0") + " / sınır " + sinir.ToString("F0") + (son > sinir + 1 ? " · TAŞIYOR" : "") + " · üst " + top.ToString("F0") + " alt pay " + bot.ToString("F0");
+                + " · alt düğme dibi " + son.ToString("F0") + " / sınır " + sinir.ToString("F0") + (son > sinir + 1 ? " · TAŞIYOR" : "") + " · üst " + top.ToString("F0") + " alt pay " + bot.ToString("F0")
+                + " · portre ben " + PortreDurum(portreBen) + " rk " + PortreDurum(portreRk);   // 2026-12-04: simge görünürse nedeni (yok / içerik kayıp) raporda
             if (Event.current.type == EventType.Repaint && son > sinir + 1 && sigK > .6f)   // 2026-11-07: taban .7 → .6 (SE + büyük yazı)
                 sigK = Mathf.Max(.6f, Mathf.Floor(sigK * (sinir - top) / Mathf.Max(1, son - top) * 20) / 20);
         }
@@ -1623,6 +1631,7 @@ namespace BirdieSmash.Game
         }
         void Yaz(Rect r, string t, GUIStyle st, Color c, float a) { var g = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a); GUI.Label(r, t, st); GUI.color = g; }
         void KutuCiz(Rect r, GUIStyle st, float a) { if (Event.current.type != EventType.Repaint) return; var g = GUI.color; GUI.color = new Color(1, 1, 1, a); st.Draw(r, false, false, false, false); GUI.color = g; }
+        static string PortreDurum(Texture t) { var r = t as RenderTexture; return t == null ? "yok" : r != null && !r.IsCreated() ? "boş" : "var"; }
         // Oyuncu halkası: renkli halka (sen limon, rakip mercan; yer de anlatır: sol sen, sağ rakip, adlar altta) + portre.
         // Portre IMGUI'de maskelenemediği için halkanın iç karesine (.15 pay = çembere içten teğet kare) oturur, köşesi taşmaz.
         // Portre yoksa (model yüklenmedi) eski kişi simgesi.
