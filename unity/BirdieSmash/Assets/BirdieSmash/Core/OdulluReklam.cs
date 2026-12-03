@@ -4,8 +4,11 @@
 //
 //  - Ek ödül +%50 Tüy, yalnız Tüy: XP, yıldız ve görev değişmez. Taban maçın Tüy ödülüdür (zorluk çarpanı ve maç ekleri
 //    uygulanmış hâli, kartta görünen sayı). "Katla" denmez: ödül iki katı değil (düğme "Ödüle +%50 · reklam izle").
-//  - Günde en çok 1 (yerel gün). Gerekçe tool/ekonomi_denge.py: günlük ~527 Tüy, reklam +~44 (%8); Sv 30'da kozmetik payı
+//  - [Eski] Günde en çok 1 (yerel gün). Gerekçe tool/ekonomi_denge.py: günlük ~527 Tüy, reklam +~44 (%8); Sv 30'da kozmetik payı
 //    %34 → ~%43, hedef bandı %30–45. 2× ya da günde 2 bunu ~%53'e çıkarır ("her şeyi alamaz" kararı, yasin 1 Kas).
+//  - 2026-12-03 (yasin kartı, 1.0 testinde "maç sonu reklamı her zaman göstermeyelim mi"): GUNLUK 1 → 5, yani ilk 3 galibiyetten
+//    sonra her uygun maçta teklif, günde en çok 5 izleme. Gelir önceliği bilerek seçildi; kozmetik payı yukarıdaki %45 bandını
+//    aşabilir. Tüy kıtlığı şikâyeti gelirse ilk ayar burası (ya da Ek oranı), fiyat dosyaları değil.
 //  - İlk 3 galibiyete kadar hiç (yeni oyuncu önce oyunu tanır), maç başına en çok 1 (düğme tek yuvada, bir kez).
 //  - Kartın tek ikincil yuvası doluysa (antrenman önerisi, yükselt, Usta daveti, maçın anı…) o maç teklif yok; ana düğme
 //    hiç yer değiştirmez.
@@ -21,7 +24,7 @@ namespace BirdieSmash.Core
     public static class OdulluReklam
     {
         public const string ANAHTAR = "tuytop_odullu_reklam";
-        public const int ILK_GALIBIYET = 3, GUNLUK = 1, RET_SERI = 3, SUS_MAC = 3, ODUL_ESIK = 40;
+        public const int ILK_GALIBIYET = 3, GUNLUK = 5, RET_SERI = 3, SUS_MAC = 3, ODUL_ESIK = 40;
 
         // 2026-11-27 (yasin: "her kategori final maçı ve her online maç sonrası reklam gösterelim, tamamını izlerse %50 fazla
         // tüy; kapatmak istediğinde uyaralım; otomatik açılsın; best practice'e bak"). AdMob kuralı (support.google.com/admob

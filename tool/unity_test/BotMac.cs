@@ -1308,7 +1308,7 @@ static class BotMac
             if (Gear.Kimlik(Gear.GEAR["raket"]["denge"], "G6").IndexOf(" · G6 · ", StringComparison.Ordinal) < 0) Fail("kimlik satırı sap ölçüsünü yazmalı");
             int tmin, tmax; Gear.TelAralik("yok-boyle-raket", out tmin, out tmax); if (tmin != 20 || tmax != 28) Fail("gerginlik aralığı varsayılanı 20–28 olmalı");
         }
-        // (1e) maç sonu ödüllü reklam (2026-11-07, Core/OdulluReklam): +%50 yalnız Tüy, günde 1, ilk 3 galibiyette yok, başka ikincil
+        // (1e) maç sonu ödüllü reklam (2026-11-07, Core/OdulluReklam): +%50 yalnız Tüy, günde 5 (3 Ara; önce 1), ilk 3 galibiyette yok, başka ikincil
         // varken yok, 3 ardışık ret → 3 maç sus; XP ve seviye değişmez.
         {
             var od = new OdulluReklam.Durum(); string gn = OdulluReklam.Gun(new DateTime(2026, 11, 7, 20, 0, 0));
@@ -1322,7 +1322,9 @@ static class BotMac
             if (OdulluReklam.Ek(81) != 41 || OdulluReklam.Ek(0) != 0) Fail("ödüllü reklam: +%50 yuvarlama");
             if (OdulluReklam.Uygun(new OdulluReklam.Durum(), gn, 9, 15, false, false, true) || !OdulluReklam.Uygun(new OdulluReklam.Durum(), gn, 9, OdulluReklam.ODUL_ESIK, false, false, true)) Fail("ödüllü reklam: küçük ödülde (15 Tüy) çıkmamalı, en kısa galibiyet tabanında (40) çıkmalı");
             OdulluReklam.Izlendi(od, gn); OdulluReklam.KartKapandi(od, true, true);
-            if (OdulluReklam.Uygun(od, gn, 9, 80, false, false, true)) Fail("ödüllü reklam: günde en çok 1 (ikinci ödül yok)");
+            if (OdulluReklam.GUNLUK > 1 && !OdulluReklam.Uygun(od, gn, 9, 80, false, false, true)) Fail("ödüllü reklam: ilk izlemeden sonra aynı gün yine çıkmalı (günde " + OdulluReklam.GUNLUK + ")");
+            for (int i = 1; i < OdulluReklam.GUNLUK; i++) { OdulluReklam.Izlendi(od, gn); OdulluReklam.KartKapandi(od, true, true); }
+            if (OdulluReklam.Uygun(od, gn, 9, 80, false, false, true)) Fail("ödüllü reklam: günde en çok " + OdulluReklam.GUNLUK);
             string yarin = OdulluReklam.Gun(new DateTime(2026, 11, 8, 9, 0, 0));
             if (!OdulluReklam.Uygun(od, yarin, 9, 80, false, false, true)) Fail("ödüllü reklam: yeni günde yeniden çıkmalı");
             for (int i = 0; i < 3; i++) OdulluReklam.KartKapandi(od, true, false);
