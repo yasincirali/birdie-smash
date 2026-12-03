@@ -912,6 +912,12 @@ namespace BirdieSmash.Game
                 rap.AppendLine("perf_doku " + (string.IsNullOrEmpty(t.name) ? "(adsız)" : t.name) + " " + t.width + "x" + t.height + " " + t.format + " mip " + t.mipmapCount + " okunur " + t.isReadable + " süzme " + t.filterMode + " aniso " + t.anisoLevel + " · " + (b / 1024) + " KB");
             }
             rap.AppendLine("perf_doku toplam " + dn + " doku · " + (topB / 1024) + " KB (GetRuntimeMemorySizeLong; geliştirme dışı oyuncuda 0 olabilir)");
+            // 2026-12-03 inceleme (fikir 12:06 #5): sayfa kurulumunun en kötü süresi ve bellek artışı (UiKok.KurEnKotu) yalnız Ayarlar >
+            // Tanı'daydı; sekmelere bölüm eklendikçe ağırlaşan kurulum turdan tura karşılaştırılsın diye rapora en yavaş beş. CI ms'i
+            // cihazla aynı değil ama aynı makinede kıyaslanır; KB doğrudan anlamlı. Tur sonunda bir kez, ayırma önemsiz.
+            var kur = new List<KeyValuePair<string, float>>(UiKok.KurEnKotu); kur.Sort((x, y) => y.Value.CompareTo(x.Value));
+            if (kur.Count == 0) rap.AppendLine("perf_tani kurulum · ölçüm yok");
+            for (int i = 0; i < kur.Count && i < 5; i++) { int kb; UiKok.KurKb.TryGetValue(kur[i].Key, out kb); rap.AppendLine("perf_tani kurulum · " + kur[i].Key + " " + kur[i].Value.ToString("0.0") + " ms " + kb + " KB"); }
             // 2026-11-12 (model thread): yüklü animasyon klibi ve ağ belleği. KarakterImport anahtar azaltmasının oyuncuya ulaştığının
             // ve ne kazandırdığının ölçüsü (önce/sonra aynı satır karşılaştırılır). Geliştirme dışı oyuncuda 0 olabilir.
             long animB = 0; int an = 0; foreach (var k in Resources.FindObjectsOfTypeAll<AnimationClip>()) { if (k == null) continue; animB += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(k); an++; }
