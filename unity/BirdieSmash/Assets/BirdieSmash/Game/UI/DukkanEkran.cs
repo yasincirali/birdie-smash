@@ -66,14 +66,15 @@ namespace BirdieSmash.Game
         // ayrılıyordu. Paketin sırası kadar tüy hafif yelpaze (aynı ikon, yeni varlık yok); büyüklük süs değil, anlam.
         // 2026-12-02 inceleme (fikir 02:05 #1, r331 ×2 dükkân): Ikon() tüyü yazı ölçeğiyle (en çok 1,6) büyütüyordu, kap ve kaydırma
         // sabitti; ×2'de 42 px tüy 26 px kaptan taşıp paket rakamının üstüne biniyordu. Kap ve kaydırma aynı ölçekle; normalde s = 1.
-        VisualElement Demet(int n)
+        // 2026-12-03: b = paket kartındaki büyük demet (sahne karosu); ikon, kap ve kaydırma aynı çarpanla.
+        VisualElement Demet(int n, float b = 1f)
         {
-            float s = Mathf.Min(K, 1.6f);
+            float s = Mathf.Min(K, 1.6f) * b;
             var d = new VisualElement(); d.AddToClassList("dukkan-demet"); d.pickingMode = PickingMode.Ignore;
             d.style.width = Mathf.Round((26 + (n - 1) * 8) * s); d.style.height = Mathf.Round(34 * s);
             for (int i = 0; i < n; i++)
             {
-                var f = Ikon(Ikonlar.Tuy, 26, ALTIN); f.pickingMode = PickingMode.Ignore; f.style.position = Position.Absolute;
+                var f = Ikon(Ikonlar.Tuy, 26 * b, ALTIN); f.pickingMode = PickingMode.Ignore; f.style.position = Position.Absolute;
                 f.style.left = i * 8 * s; f.style.top = (4 + Mathf.Abs(i - (n - 1) * .5f) * 2) * s;
                 f.style.rotate = new Rotate(new Angle((i - (n - 1) * .5f) * 14f, AngleUnit.Degree)); d.Add(f);
             }
@@ -180,16 +181,16 @@ namespace BirdieSmash.Game
                 // 2026-11-12 inceleme (#2a): ilk kartın bonus satırı olmadığı için fiyat düğmesi komşusundan yukarıda kalıyor, ızgara
                 // tırtıklı görünüyordu. Bilgi üst blokta büyür, düğme kartın dibine yaslanır (aynı sıradaki kartlar eş boy).
                 var bilgi = new VisualElement(); bilgi.AddToClassList("dukkan-kart-bilgi"); bilgi.pickingMode = PickingMode.Ignore; k.Add(bilgi);
-                var ic = new VisualElement(); ic.AddToClassList("satir"); ic.pickingMode = PickingMode.Ignore; bilgi.Add(ic);
-                ic.Add(Demet(i + 1)); ic.Add(Yazi(UiKok.Sayi(pk.tuy), 16, "rakam"));
-                // 2026-11-20 inceleme (fikir 12:06 #7): paketleri kıyaslatan bonus en küçük satırdı (12 pt, ayrı satır). Tüy sayısının
-                // yanına, 14 pt; dar kartta ve büyük yazıda satır sarar (binmez). Fiyat ve paket değerleri aynı (ekonomi dokunulmadı).
-                // 2026-12-03 (yasin: "market kısmı kritik, güzel gözükmeli"; r331 menu_dukkan): bonus telefonda her kartta alt satıra
-                // sarıyordu, bonusu olmayan ilk kartta o satır olmadığı için paket adı komşusundan bir satır yukarıda kalıyor, ızgara
-                // tırtıklı görünüyordu. Bonus artık her kartta kendi satırında; ilk kartta aynı yükseklikte boş satır durur (adlar
-                // ve fiyat düğmeleri dört kartta aynı hizada). Değerler ve fiyatlar aynı.
-                { var e = Yazi(pk.ek > 0 ? L.T("+%{0} fazla", pk.ek) : " ", 14, "dukkan-ek"); if (pk.ek <= 0) e.style.visibility = Visibility.Hidden; bilgi.Add(e); }
-                bilgi.Add(Yazi(L.T(pk.ad), 14, "kalin"));
+                // 2026-12-03 (yasin: "market kısmı kritik, güzel gözükmeli"; öneri sayfası 4QAdSsZvzRWJy8AcNncUaC, "geliştirmelerini
+                // tamamla"): demet 26 pt ile kartın sol üstünde kayboluyor, kartın yarısı fiyat düğmesiydi; bonus telefonda alt satıra
+                // sarıyor, bonusu olmayan ilk kartta adlar bir satır yukarıda kalıyordu. Şimdi kartın üstünde koyu bir sahne karosu:
+                // demet 1,6 kat ve ortada, bonus yüzdesi karonun sağ üstünde küçük rozet (ilk kartta rozet yok, boş satır da yok);
+                // altında miktar ve ad ortalı. Dört kart aynı hizada. Değerler, fiyatlar ve erişim etiketi ("fazla" sözüyle) aynı.
+                var sahne = new VisualElement(); sahne.AddToClassList("dukkan-sahne"); sahne.pickingMode = PickingMode.Ignore; bilgi.Add(sahne);
+                sahne.Add(Demet(i + 1, 1.6f));
+                if (pk.ek > 0) { var e = Yazi(L.T("+%{0}", pk.ek), 12, "dukkan-ek"); e.AddToClassList("dukkan-rozet"); e.pickingMode = PickingMode.Ignore; sahne.Add(e); }
+                { var sy = Yazi(UiKok.Sayi(pk.tuy), 16, "rakam"); sy.AddToClassList("dukkan-orta"); bilgi.Add(sy); }
+                { var ad = Yazi(L.T(pk.ad), 12, "soluk"); ad.AddToClassList("dukkan-orta"); ad.style.whiteSpace = WhiteSpace.Normal; bilgi.Add(ad); }
                 if (i == yeter)
                 {
                     var ys = new VisualElement(); ys.AddToClassList("satir"); ys.AddToClassList("dukkan-yeter"); ys.pickingMode = PickingMode.Ignore; bilgi.Add(ys);
@@ -219,7 +220,7 @@ namespace BirdieSmash.Game
             // popüler" yok (dükkân baskısız). Ne kaldırdığı ve ne kaldırmadığı kartta yazılı: ödüllü reklam isteğe bağlı kalır.
             c.Add(Bosluk(12));
             var rk = Kart("dukkan-kart"); c.Add(rk);
-            string rf = m.Fiyat(TuyDukkan.REKLAMSIZ); bool rVar = m.ReklamsizVar;
+            string rf = m.Fiyat(TuyDukkan.REKLAMSIZ); bool rVar = m.ReklamsizVar; VisualElement rkSat = rk;
             // 2026-12-01 inceleme (fikir 07:06 #6, §7.3): alındıktan sonra da açıklama + tam genişlik pasif "Alındı" kutusu duruyordu;
             // alınacak bir şey yokken kart dükkânın en uzun öğesiydi. Alınmışsa tek satır: ad + sağda tik ve "Alındı". Alınmadan önceki
             // kart aynı (ne kaldırdığını söyleyen açıklama App Store IAP şeffaflığı için kalır).
@@ -235,13 +236,17 @@ namespace BirdieSmash.Game
             }
             else
             {
-                rk.Add(Yazi(L.T("Reklamsız"), 16, "kalin"));
-                rk.Add(Yazi(L.T("Menüdeki reklam şeridi kalkar; maç sonu ödüllü reklam isteğe bağlı kalır. Tüy vermez, bir kez alınır."), 12, "soluk"));
+                // 2026-12-03 (öneri sayfası): tam genişlik fiyat düğmesi paketlerin dördünden de büyüktü. Açıklama solda, fiyat sağda
+                // tek satır; dar ekranda ve büyük yazıda düğme alta sarar (kesilmez). Açıklama metni aynı (IAP şeffaflığı).
+                rkSat = new VisualElement(); rkSat.AddToClassList("dukkan-rk"); rk.Add(rkSat);
+                var ry = new VisualElement(); ry.AddToClassList("dukkan-rk-yazi"); ry.pickingMode = PickingMode.Ignore; rkSat.Add(ry);
+                ry.Add(Yazi(L.T("Reklamsız"), 16, "kalin"));
+                { var ra = Yazi(L.T("Menüdeki reklam şeridi kalkar; maç sonu ödüllü reklam isteğe bağlı kalır. Tüy vermez, bir kez alınır."), 12, "soluk"); ra.style.whiteSpace = WhiteSpace.Normal; ry.Add(ra); }
             }
             if (rVar) { }
             else if (hata) { }
-            else if (yukleniyor) rk.Add(Pasif(L.T("Fiyat alınıyor…")));
-            else rk.Add(rf == null ? Pasif(L.T("Satın alınamıyor")) : m.SurenMi(TuyDukkan.REKLAMSIZ) ? Pasif(L.T("İşleniyor…")) : m.Suruyor || m.GeriYukleniyor ? Pasif(rf)
+            else if (yukleniyor) rkSat.Add(Pasif(L.T("Fiyat alınıyor…")));
+            else rkSat.Add(rf == null ? Pasif(L.T("Satın alınamıyor")) : m.SurenMi(TuyDukkan.REKLAMSIZ) ? Pasif(L.T("İşleniyor…")) : m.Suruyor || m.GeriYukleniyor ? Pasif(rf)
                 : Dugme(rf, () => { dukkanNot = null; dukkanAlinan = TuyDukkan.REKLAMSIZ; Magaza.O.Al(TuyDukkan.REKLAMSIZ); }));
             if (notYer == "rk") notEkle();
             Erisim.Etiket(rk, L.T("Reklamsız") + ", " + (rVar ? L.T("Alındı") : hata ? L.T("Mağazaya bağlanılamadı") : yukleniyor ? L.T("Fiyat alınıyor…") : rf ?? L.T("Satın alınamıyor")), "dugme", false, rVar || rf == null || hata || yukleniyor);

@@ -131,13 +131,20 @@ namespace BirdieSmash.Game
             if (!Ugs.Bayrak) onlineSekme = 2;
             else
             {
-                var seg = Satir("segment"); c.Add(seg);
+                // 2026-12-03 (yasin: "online kısım kritik, güzel gözükmeli"; öneri sayfası 4QAdSsZvzRWJy8AcNncUaC, "geliştirmelerini
+                // tamamla"): üç sekme ince alt çizgiyle koyu sayfada kayboluyordu. Normal yazıda zorluk seçicisiyle aynı cam kapsül
+                // (dolu seçili segment + ✓; AnaEkran.KapsulThumb). Büyük yazıda eski alt çizgili sarma kalır (kapsül üç adı sığdırmaz).
+                // AD1 (sekme = alt çizgi) tam sayfa sekmeleri için sürer; bu, alt sayfanın içindeki üç yollu seçici.
+                bool kapsul = K <= 1.35f;
+                var seg = Satir(kapsul ? null : "segment"); c.Add(seg);
                 for (int i = 0; i < ONLINE_SEKME.Length; i++)
                 {
                     int ii = i;
                     var cp = Cip(L.T(ONLINE_SEKME[i]), onlineSekme == i, () => { if (onlineSekme == ii) return; onlineSekme = ii; Tik(); ArkadasKur(); });
-                    cp.AddToClassList("segment-cip"); var eb = cp.userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; seg.Add(cp);
+                    if (kapsul) { cp.style.flexGrow = 1f; cp.style.flexBasis = 0f; } else cp.AddToClassList("segment-cip");
+                    var eb = cp.userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; seg.Add(cp);
                 }
+                if (kapsul) { seg.AddToClassList("segment--kapsul"); seg.style.marginBottom = 8; KapsulThumb(seg, onlineSekme, onlineSekme); }
             }
             arkListe = null; ugsKab = null; onlineAlt = null;
             if (onlineSekme == 2) { ArkadasGcKur(c); return; }

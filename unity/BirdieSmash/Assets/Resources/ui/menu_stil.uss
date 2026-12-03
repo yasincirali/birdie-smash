@@ -790,6 +790,32 @@
    tırtıksız). Paket demeti ikonun yerinde; hedef satırı ve "Hedefine yeter" altın (Tüy rengi), yazı + ✓ ile (yalnız renk değil).
    Satın alınan kart 0,6 sn altın çerçeve; hareketi azaltta geçiş yok. Büyük yazıda ızgara tek sütun (iki sütunda taşma adayı). */
 .dukkan-kart-bilgi { flex-grow: 1; }
+/* 2026-12-03 Dükkân cilası (yasin: "market kısmı kritik"; öneri sayfası 4QAdSsZvzRWJy8AcNncUaC): paket kartında sahne karosu
+   (büyük demet ortada, bonus rozeti sağ üstte), miktar ve ad ortalı; Reklamsız'da açıklama solda, fiyat sağda. */
+.dukkan-sahne { min-height: 76px; border-radius: 10px; background-color: var(--navy3); align-items: center; justify-content: center; margin-bottom: 6px; padding: 8px 0; }
+.dukkan-sahne > .dukkan-demet { margin-right: 0; }
+.dukkan-rozet { position: absolute; right: 6px; top: 6px; padding: 1px 7px; border-radius: 10px; border-width: 1.5px; border-color: var(--gold); background-color: var(--navy3); }
+.dukkan-orta { -unity-text-align: middle-center; align-self: center; }
+.dukkan-rk { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.dukkan-rk-yazi { flex-grow: 1; flex-shrink: 1; flex-basis: 55%; min-width: 0; margin-right: 10px; }
+.dukkan-rk > .dugme { flex-grow: 0; flex-shrink: 0; min-height: 48px; padding-left: 16px; padding-right: 16px; margin-top: 6px; }
+.buyuk-yazi .dukkan-rk-yazi { flex-basis: 100%; margin-right: 0; }
+.buyuk-yazi .dukkan-rk > .dugme { flex-grow: 1; }
+/* Çevrimiçi cilası (aynı öneri sayfası): lig kartında kupa karosu + yerleşme basamakları; oda kodunda altı kutu. */
+.lig-ust { flex-direction: row; align-items: center; }
+.lig-kupa { width: 56px; height: 56px; border-radius: 14px; background-color: var(--navy3); align-items: center; justify-content: center; flex-shrink: 0; margin-right: 12px; }
+.lig-yazilar { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.lig-basamaklar { flex-direction: row; align-items: center; margin-top: 6px; }
+.lig-basamak { width: 22px; height: 8px; border-radius: 4px; margin-right: 6px; background-color: var(--navy3); border-width: 1px; border-color: var(--cam-kenar); }
+.lig-basamak--dolu { background-color: var(--sun); border-color: var(--sun); }
+.oda-kod { flex-direction: row; margin: 6px 0 10px 0; min-height: 52px; }
+.oda-kutu { flex-grow: 1; flex-basis: 0; height: 52px; margin-right: 6px; border-radius: 12px; background-color: var(--navy3); border-width: 2px; border-color: var(--cam-kenar); align-items: center; justify-content: center; }
+.oda-kutu--son { margin-right: 0; }
+.oda-kutu--sira { border-color: var(--tx); }
+.oda-kod > .ad-alan { position: absolute; left: 0; right: 0; top: 0; bottom: 0; opacity: 0; margin: 0; }
+.oda-yada { flex-direction: row; align-items: center; margin: 12px 0 0 0; }
+.oda-yada-cizgi { flex-grow: 1; height: 1px; background-color: var(--ln); }
+.oda-yada .yazi { margin: 0 10px; }
 .dukkan-demet { margin-right: 6px; flex-shrink: 0; }
 .dukkan-hedef { margin: 6px 0 0 0; align-items: center; min-height: 44px; }   /* 2026-11-29: satır dokunulur (hedefe git), HIG 44 pt */   /* .satir eksi kenarı sıfırlanır, simge metin kolonunda */
 .dukkan-hedef .yazi { color: var(--gold); margin-left: 4px; }   /* 2026-11-26: satır + Tüy simgesi (DukkanEkran) */
