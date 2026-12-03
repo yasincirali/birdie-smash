@@ -394,7 +394,10 @@
 .teknik-ok { transition-property: rotate; transition-duration: 0.15s; transition-timing-function: ease-out; }
 .teknik-ok--acik { rotate: 180deg; }
 .az-hareket .teknik-ok { transition-duration: 0s; }
-.nasil-dene { min-height: 44px; -unity-text-align: middle-left; color: var(--lime); }
+/* 2026-12-03 inceleme (fikir 17:06 #3): limon yalnız "sen ve ilerlemen" (§8); eylem bağlantısı metin renginde. */
+.nasil-dene { min-height: 44px; -unity-text-align: middle-left; color: var(--tx); }
+/* 2026-12-03 (fikir 17:06 #4, §6.2): akordeon satırı basılınca liste satırıyla aynı zemin; açılma .12 sn gelmeden dokunuş görünür. */
+.nasil-satir:active { background-color: rgba(255, 255, 255, 0.06); }
 
 /* sekme çubuğu (49 + alt güvenli alan); seçili = üst çizgi + kalın yazı + tam opak simge */
 /* 2026-10-26 yön A (a-tabs): lacivert çubuk; seçili sekme limon dolgulu yuvarlak hap + koyu simge + kalın yazı (durum biçimle de:
@@ -1277,7 +1280,7 @@
 .profil-kupa-raf { flex-direction: row; flex-wrap: wrap; margin-top: 8px; }
 .profil-kupa-yuva { width: 23%; height: 48px; margin: 0 1% 6px 1%; align-items: center; justify-content: center; border-radius: 12px; border-width: 2px; border-color: rgba(0, 0, 0, 0); background-color: rgba(255, 255, 255, 0.08); }
 .profil-kupa-raf--tek .profil-kupa-yuva { width: 11.5%; margin: 0 0.5% 0 0.5%; }
-.profil-kupa-yuva:active { scale: 0.94 0.94; }
+/* 2026-12-03 (fikir 17:06 #4): kupa yuvası .94'e geçişsiz atlıyordu; C# dokunulur sınıfı verir (%95, .06/.3 sn, hareketi azaltta 0). */
 .profil-kupa-yuva--var { background-color: rgba(249, 210, 114, 0.22); }
 .profil-kupa-yuva--sira { border-color: var(--mu); }
 .profil-kupa-yuva--yok Image { opacity: 0.6; }

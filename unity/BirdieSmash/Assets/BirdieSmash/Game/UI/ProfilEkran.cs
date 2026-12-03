@@ -133,7 +133,7 @@ namespace BirdieSmash.Game
                 // 2026-12-02 inceleme (fikir 07:06 #1, HIG 44 pt): dokunulur satır 12 pt yazı + ~16 pt alandı, parmakla kaçıyordu.
                 // Dokunulurken 14 pt ve .profil-acilis (en az 44 pt, Dükkân hedef satırıyla aynı); düz yazı hâli değişmez.
                 bool dok = dn != null || atl;
-                var sa = Yazi(ilkPuan ? L.T("{0}. seviyede {1} yeni eşya ve ilk gelişim puanın açılır", s2, parca.Count) : parca.Count > 2 ? L.T("{0}. seviyede {1} yeni eşya açılır", s2, parca.Count) : tam, dok ? 14 : 12, "soluk"); sa.style.marginTop = 10; sa.style.whiteSpace = WhiteSpace.Normal;
+                var sa = Yazi(ilkPuan ? L.T("{0}. seviyede {1} yeni eşya ve ilk gelişim puanın açılır", s2, parca.Count) : parca.Count > 2 ? L.T("{0}. seviyede {1} yeni eşya açılır", s2, parca.Count) : tam, dok ? 14 : 12, "soluk"); sa.style.marginTop = 8; sa.style.whiteSpace = WhiteSpace.Normal;
                 if (dok)
                 {
                     sa.text += " ›"; sa.AddToClassList("dokunulur"); sa.AddToClassList("profil-acilis"); string dn_ = dn, yv_ = yv;
@@ -158,7 +158,7 @@ namespace BirdieSmash.Game
             {
                 if (!KariyerVeri.Turlar[tu].Var) continue; top_++; int g = KariyerVeri.Global(tu, KariyerVeri.BASAMAK - 1); bool var_ = p.Kazanildi(g); if (var_) kz_++;
                 bool sira = !var_ && sira_ < 0; if (sira) sira_ = tu;
-                var hk = new VisualElement(); hk.AddToClassList("profil-kupa-yuva"); hk.AddToClassList(var_ ? "profil-kupa-yuva--var" : sira ? "profil-kupa-yuva--sira" : "profil-kupa-yuva--yok");
+                var hk = new VisualElement(); hk.AddToClassList("profil-kupa-yuva"); hk.AddToClassList("dokunulur"); hk.AddToClassList(var_ ? "profil-kupa-yuva--var" : sira ? "profil-kupa-yuva--sira" : "profil-kupa-yuva--yok");
                 var ik = Ikon(Ikonlar.Kupa, 24, var_ ? ALTIN : SOLUK); ik.pickingMode = PickingMode.Ignore; hk.Add(ik); int tt = tu;
                 hk.AddManipulator(new Clickable(() => { Tik(); KariyerTurSec(tt); SekmeAc(Sekme.Kariyer); }));
                 Erisim.Etiket(hk, L.T(TurAd(tu)) + ", " + L.T(var_ ? "Kazanıldı" : "Kazanılmadı"), "dugme"); raf.Add(hk);
@@ -431,7 +431,7 @@ namespace BirdieSmash.Game
             if (!var_ && BasarimIlerleme(id, out n, out e))
             {
                 string ie = n + "/" + e; var ik = new VisualElement(); ik.pickingMode = PickingMode.Ignore; ik.style.alignItems = Align.FlexEnd;
-                ik.Add(Yazi(ie, 12, "soluk")); var cb = Cubuk(n / (float)e, LIMON, 3); cb.style.width = 36; cb.style.marginTop = 2; ik.Add(cb);
+                ik.Add(Yazi(ie, 12, "soluk")); var cb = Cubuk(n / (float)e, LIMON, 3); cb.style.width = 36; cb.style.marginTop = 4; ik.Add(cb);
                 r.Add(ik); d = L.T("Kilitli") + ", " + ie;
             }
             Erisim.Etiket(r, ad + ", " + d, "metin");

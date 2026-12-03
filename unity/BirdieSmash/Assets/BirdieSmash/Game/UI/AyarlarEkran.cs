@@ -223,7 +223,9 @@ namespace BirdieSmash.Game
                 string gid = NASIL_GOREV[i];
                 if (gid != null && Dril.Bul(gid) != null)
                 {
-                    var dene = Yazi(L.T("Görevde dene ›"), 15, "kalin"); dene.AddToClassList("nasil-dene"); Erisim.Etiket(dene, L.T("Görevde dene"), "dugme");
+                    // 2026-12-03 inceleme (fikir 17:06 #3/#4): 15 → 14 (§10 basamağı, akordeon başlığı 16 ile yarışmasın); limon "senin ilerlemen"
+                    // demek (§8), eylem metni metin renginde + chevron (Profil "Görünümünü değiştir ›" kalıbı). dokunulur = %95 basma dili.
+                    var dene = Yazi(L.T("Görevde dene ›"), 14, "kalin"); dene.AddToClassList("nasil-dene"); dene.AddToClassList("dokunulur"); Erisim.Etiket(dene, L.T("Görevde dene"), "dugme");
                     dene.AddManipulator(new Clickable(() => { Tik(); DrilKartAc(gid); })); g.Add(dene);
                 }
                 sr.AddManipulator(new Clickable(() =>
@@ -247,7 +249,8 @@ namespace BirdieSmash.Game
             if (lisans == null) { var t = Resources.Load<TextAsset>("lisanslar"); lisans = t != null ? t.text : "Lisans metni bulunamadı (Resources/lisanslar.txt)."; }
             SayfaBasi(p, "Lisanslar");
             var sv = Kaydirma(p); sv.AddToClassList("govde-kaydir"); var c = sv.contentContainer; c.AddToClassList("sekme-icerik");
-            var k = Kart(); c.Add(k); var l = Yazi(lisans, 13); l.enableRichText = false; k.Add(l); c.Add(Bosluk(24));
+            var k = Kart(); c.Add(k); var l = Yazi(lisans, 12);   // 2026-12-03 (fikir 17:06 #3): 13 → 12, §10 basamağı; yoğun hukuki metin, soluk değil
+            l.enableRichText = false; k.Add(l); c.Add(Bosluk(24));
         }
     }
 }
