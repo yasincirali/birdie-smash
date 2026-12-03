@@ -66,9 +66,20 @@ namespace BirdieSmash.Game
         void UgsDereceliKur()
         {
             var lk = Kart("lig-kart"); lk.style.marginTop = 8; ugsKab.Add(lk);
-            lk.Add(Yazi(L.T("Ligin"), 12, "soluk"));
-            lk.Add(Yazi(Derece.LigAdi, 22, "kalin"));
-            if (Derece.Kupa >= 0) lk.Add(Yazi(Derece.Kupa + " " + L.T("kupa"), 16, null));
+            // 2026-12-03 (öneri sayfası 4QAdSsZvzRWJy8AcNncUaC): kart üç satır düz yazıydı. Solda kupa karosu; yerleşmemiş oyuncuda
+            // "0/5" yazısının altında beş basamak (oynanan kadar dolu): kaç yerleşme maçı kaldığını şekil de söyler, sayı başlıkta
+            // durur (yalnız renkle değil). Metinler aynı.
+            var lu = new VisualElement(); lu.AddToClassList("lig-ust"); lu.pickingMode = PickingMode.Ignore; lk.Add(lu);
+            var lkp = new VisualElement(); lkp.AddToClassList("lig-kupa"); lkp.pickingMode = PickingMode.Ignore; lkp.Add(Ikon(Ikonlar.Kupa, 28, ALTIN)); lu.Add(lkp);
+            var ly = new VisualElement(); ly.AddToClassList("lig-yazilar"); ly.pickingMode = PickingMode.Ignore; lu.Add(ly);
+            ly.Add(Yazi(L.T("Ligin"), 12, "soluk"));
+            { var la = Yazi(Derece.LigAdi, 22, "kalin"); la.style.whiteSpace = WhiteSpace.Normal; ly.Add(la); }
+            if (Derece.Kupa >= 0) ly.Add(Yazi(Derece.Kupa + " " + L.T("kupa"), 16, null));
+            else
+            {
+                var lb = new VisualElement(); lb.AddToClassList("lig-basamaklar"); lb.pickingMode = PickingMode.Ignore; ly.Add(lb);
+                for (int i = 0; i < BirdieSmash.Core.Lig.YERLESTIRME; i++) { var b = new VisualElement(); b.AddToClassList("lig-basamak"); if (i < Derece.Ben.mac) b.AddToClassList("lig-basamak--dolu"); lb.Add(b); }
+            }
             var ac = Bilgi(L.T("Puanına yakın biriyle 11 sayılık maç. Kazanınca kupa kazanırsın, kaybedince kupa gider. İlk 5 maç yerleşme.")); ac.style.marginTop = 6; lk.Add(ac);
             if (UgsAg.Aktif && !UgsEsles.Araniyor) { ugsKab.Add(Bilgi(L.T("Açık bir odan var. Dereceli aramak için Oda sekmesinden iptal et."))); }
             if (UgsEsles.Araniyor)
@@ -96,7 +107,10 @@ namespace BirdieSmash.Game
 
         void UgsOdaKur2()
         {
-            ugsKab.Add(Bilgi(L.T("Arkadaşınla özel maç: biri oda kurar ve 6 haneli kodu gönderir, öbürü kodu yazıp katılır. Kupa değişmez.")));
+            // 2026-12-03 (öneri sayfası): iki satırlık açıklama yalnız oda açıkken/kurulurken durur; boş hâlde sayfa kendini anlatır
+            // (kod kutuları, "ya da", alttaki "Oda kur") ve tek kısa satır kalır.
+            bool odaBos = !UgsEsles.Araniyor && UgsAg.hal != UgsAg.Hal.Kuruyor && UgsAg.hal != UgsAg.Hal.Bekliyor && UgsAg.hal != UgsAg.Hal.Bagli;
+            if (!odaBos) ugsKab.Add(Bilgi(L.T("Arkadaşınla özel maç: biri oda kurar ve 6 haneli kodu gönderir, öbürü kodu yazıp katılır. Kupa değişmez.")));
             if (UgsEsles.Araniyor) { ugsKab.Add(Bilgi(L.T("Dereceli arama sürüyor. Oda kurmak için Dereceli sekmesinden iptal et."))); return; }
             switch (UgsAg.hal)
             {
@@ -123,24 +137,43 @@ namespace BirdieSmash.Game
                     var ip = Dugme(L.T("Odayı kapat"), () => { Online.Kapat(); UgsKur(); }, null, null, 14); ip.style.marginTop = 6; ugsKab.Add(ip);
                     return;
             }
-            ugsKab.Add(Grup(L.T("Koda katıl")));
-            // 2026-11-30 (yasin, cihaz görseli: "Join butonu sığmamış, bu tarz sorunların hiç olmaması lazım"): .satir çipler için yanlara
-            // 4 pt taşar (çipin kendi 4 pt kenar payını yutar); düğmenin yan payı yok, sağ kenarı içerik sütununun 4 pt dışına çıkıp
-            // kaydırma alanında kesiliyordu. Bu satır taşmaz ve sarmaz: alan esner, düğme içeriği kadar. Denetim: EkranTuru.OgeTara.
-            var sat = Satir("oda-katil"); sat.style.alignItems = Align.Center; sat.style.marginLeft = 0f; sat.style.marginRight = 0f; sat.style.flexWrap = Wrap.NoWrap; ugsKab.Add(sat);
-            var tf = new TextField { value = ugsGirdi, maxLength = 8 }; tf.AddToClassList("ad-alan"); tf.style.flexGrow = 1f; tf.style.flexShrink = 1f; tf.style.minWidth = 0f; tf.style.marginRight = 8;
-            tf.RegisterValueChangedCallback(e => ugsGirdi = e.newValue);
+            ugsKab.Add(Grup(L.T("Arkadaşının kodunu yaz")));
+            // 2026-11-30 (yasin, cihaz görseli: "Join butonu sığmamış, bu tarz sorunların hiç olmaması lazım"): Katıl alanın yanında
+            // içerik sütununun dışına taşıp kesiliyordu. 2026-12-03 (öneri sayfası): kod tek satırlık alan yerine altı kutu (kaç hane
+            // kaldığı görünür, sıradaki kutu beyaz çerçeveli), Katıl altında tam genişlik ve altı hane dolunca canlanır; yan yana
+            // sığma sorunu kalmaz. Gerçek giriş yine aynı TextField: kutuların üstünde görünmez durur (klavye, yapıştırma, erişim
+            // etiketi onda), kutular yalnız değeri gösterir. Yeniden kurulum yok: yazarken yalnız altı etiketin metni değişir.
+            var sat = new VisualElement(); sat.AddToClassList("oda-kod"); ugsKab.Add(sat);
+            var kutu = new VisualElement[6]; var hane = new Label[6];
+            for (int i = 0; i < 6; i++)
+            {
+                var kt = new VisualElement(); kt.AddToClassList("oda-kutu"); if (i == 5) kt.AddToClassList("oda-kutu--son"); kt.pickingMode = PickingMode.Ignore;
+                var hn = Yazi("", 22, "kalin"); hn.pickingMode = PickingMode.Ignore; kt.Add(hn); kutu[i] = kt; hane[i] = hn; sat.Add(kt);
+            }
+            var tf = new TextField { value = ugsGirdi, maxLength = 6 }; tf.AddToClassList("ad-alan");
             Erisim.Etiket(tf, L.T("Arkadaşının oda kodu"), "metin_alani", false, false, ugsGirdi); sat.Add(tf);
-            // Yer tutucu biçimi gösterir (Profil'deki ad alanıyla aynı kendi etiketimiz; Unity 6 placeholder mono derlemesinde yok).
-            var ph = Yazi(L.T("6 haneli kod"), 16, "soluk"); ph.AddToClassList("ad-yer-tutucu"); ph.pickingMode = PickingMode.Ignore; tf.Add(ph);
+            var kd = Dugme(L.T("Katıl"), UgsKatil, null, null, 16);
             ugsYaziyor = false;
-            System.Action phG = () => ph.style.display = string.IsNullOrEmpty(tf.value) && !ugsYaziyor ? DisplayStyle.Flex : DisplayStyle.None;
-            tf.RegisterCallback<FocusInEvent>(e => { ugsYaziyor = true; ph.style.display = DisplayStyle.None; }); tf.RegisterCallback<FocusOutEvent>(e => { ugsYaziyor = false; phG(); }); tf.RegisterValueChangedCallback(e => phG()); phG();
-            var kd = Dugme(L.T("Katıl"), UgsKatil, null, null, 16); kd.style.flexShrink = 0f; sat.Add(kd);
+            System.Action yaz = () =>
+            {
+                string g = (tf.value ?? "").Trim(); int n = Mathf.Min(g.Length, 6);
+                for (int i = 0; i < 6; i++)
+                {
+                    hane[i].text = i < n ? char.ToUpperInvariant(g[i]).ToString() : "";
+                    if (i == n && ugsYaziyor) kutu[i].AddToClassList("oda-kutu--sira"); else kutu[i].RemoveFromClassList("oda-kutu--sira");
+                }
+                bool tam = n >= 6; kd.SetEnabled(tam); kd.style.opacity = tam ? 1f : .5f;
+            };
+            tf.RegisterValueChangedCallback(e => { ugsGirdi = e.newValue; yaz(); });
+            tf.RegisterCallback<FocusInEvent>(e => { ugsYaziyor = true; yaz(); }); tf.RegisterCallback<FocusOutEvent>(e => { ugsYaziyor = false; yaz(); });
+            ugsKab.Add(kd); yaz();
             Erisim.Etiket(kd, L.T("Koda katıl"), "dugme");
             if (UgsAg.hal == UgsAg.Hal.Hata)
                 ugsKab.Add(Bilgi(UgsAg.kodYanlis ? L.T("Bu kodla oda bulunamadı. Kodu kontrol et ya da arkadaşından yenisini iste.")
                                                  : L.T("Çevrimiçi oda şu an kurulamadı. Arkadaşlar sekmesinden Game Center ile çağırabilirsin.")));
+            var yd = new VisualElement(); yd.AddToClassList("oda-yada"); yd.pickingMode = PickingMode.Ignore; ugsKab.Add(yd);
+            { var c1 = new VisualElement(); c1.AddToClassList("oda-yada-cizgi"); yd.Add(c1); yd.Add(Yazi(L.T("ya da"), 12, "soluk")); var c2 = new VisualElement(); c2.AddToClassList("oda-yada-cizgi"); yd.Add(c2); }
+            { var oz = Bilgi(L.T("Özel maç, kupa değişmez.")); oz.style.unityTextAlign = TextAnchor.MiddleCenter; oz.style.marginTop = 6; ugsKab.Add(oz); }
         }
 
         // Sıralama sekme açılınca bir kez yüklenir; sayfa her açılışta tazeler (ArkadasAc ugsListe'yi sıfırlar).
