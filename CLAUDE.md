@@ -67,6 +67,31 @@ skill'ler ve `codebase-memory`/`dart`/`ui-ux-pro` sunucuları sandikapp'in
 `tool/bulut_kurulum.sh` betiğiyle her thread'e açılır.
 
 
+## Video ve görsel üretimi (yasin 2026-12-04: "tüm mobil uygulamalar için görsel ve video")
+
+Araçlar sandık ile aynı kurulumdur. Skill'lerin kendi paleti/teması **alınmaz**: videoda ve
+görselde Birdie Smash'in kendi kimliği (Stadyum Pop renkleri, `docs/arayuz_tasarim_dili.md`) geçer; skill'lerden yalnız hareket (motion) kuralları alınır.
+
+| İş | Skill / araç |
+|---|---|
+| Genel video, mağaza önizlemesi, özellik duyurusu, Reel/Short | `remotion-motion-graphics` (Remotion) |
+| Anlatımlı launch videosu | `brag` → Hyperframes (`hyperframes`, `hyperframes-cli`, `media-use`, `slideshow` …) |
+| Avatar / yapay ses | `heygen` MCP (`.mcp.json`, OAuth: yasin `/mcp` → heygen → giriş) |
+| Poster / statik görsel kompozisyon | `canvas-design` (yalnız kompozisyon; yeni maskot/arka plan/süs görseli üretimi yukarıdaki görsel üretim kuralına, OpenAI Image API'ye tabidir) |
+| Reklam metni ve varyasyonları | `ad-creative` |
+
+- **ffmpeg:** PATH'te yok. Hyperframes tam sürüm ffmpeg ister; Remotion'un compositor ffmpeg'i
+  kısıtlı build'dir, yetmez. Video klasöründeki `ffmpeg-static`'i render komutunda PATH'e ekle:
+  `export PATH="$(dirname "$(node -p "require('ffmpeg-static')")"):$PATH"`.
+- Remotion ve ffmpeg-static uygulamanın bağımlılıklarına **eklenmez**; yalnız video klasöründe durur.
+- **⚠️ HeyGen'e gönderilen her şey dışarı çıkar.** Gerçek kullanıcı verisi, hesap ekranı, ham kayıt
+  gönderme; demo verisiyle çalış.
+- Seslendirme: Kokoro'da Türkçe yok. Gerekirse sandikapp `store_listing/preview_video/scripts/seslendir_ema.py` (EMA Lightning, yerel GPU) bu repoya uyarlanır; henüz kurulmadı.
+- Hyperframes skill'leri `heygen-com/hyperframes` deposundan (Apache 2.0) `.claude/skills/` altına
+  kopyalandı (2026-12-04, commit ca03407); güncellemek için aynı klasörleri yeniden kopyala.
+  `brag`, `canvas-design`, `ad-creative`, `remotion-motion-graphics` sandikapp'te; bulut kurulum
+  betiği hepsini her thread'de `~/.claude/skills`'e koyar.
+
 ## Stüdyo ajanları (yasin 2026-11-05: claude-unity-game-studio "en verimli nasıl kullanırız")
 
 `.claude/agents/` 11 rol (kaynak ve neyin neden alınmadığı `.claude/agents/KAYNAK.md`). Ajan kullanıcıya soru sormaz,
