@@ -36,6 +36,9 @@ namespace BirdieSmash.Game
                 Ayar.dil = dil; if (root.ui != null) root.ui.Kirlet();
                 yield return MgSmac(dil + "_01_smac");
                 yield return MgRalli(dil + "_02_ralli");
+                // 2026-12-04 (yasin: "maç içi dikkat çekici görseller"): yayın kamerasında oyuncular küçük kalıyor; oyuncunun Ayarlar'dan
+                // seçebildiği alçak kamerayla ikinci smaç adayı. Hangisinin kullanılacağı tool/magaza_gorsel.py SECIM'inde.
+                Ayar.kamera = "alcak"; root.KameraDegisti(); yield return MgSmac(dil + "_06_smac_alcak"); Ayar.kamera = "yayin"; root.KameraDegisti();
                 yield return MgKariyer(dil + "_03_kariyer");
                 yield return MgKarakter(dil + "_04_karakter");
                 Ayar.saha = "turnuva"; root.SahaDegisti();
@@ -81,6 +84,9 @@ namespace BirdieSmash.Game
         IEnumerator MgSmac(string ad)
         {
             Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
+            // 2026-12-04: r328'de iki aday da açılış perdesine (dönen tüy top) denk geldi; ilk sahne olduğu için perde kalkmadan
+            // smaç atılıyordu. Perde kalkana dek beklenir.
+            yield return PerdeBekle();
             var M = root.match; M.sc[0] = 9; M.sc[1] = 7; M.sonTip = null;
             yield return IleriSar(m => false, 60, true);
             bool vurdu = M.sonTip != null; string tip = M.sonTip ?? "-";
