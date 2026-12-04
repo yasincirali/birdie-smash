@@ -52,6 +52,21 @@ namespace BirdieSmash.Game
         // iki parmak arası uzaklık Vitrin.yakin çarpanını değiştirir. Parmaklardan biri kalkınca kıstırma biter, kalan parmak
         // döndürmez (iOS Fotoğraflar kalıbı: kıstırmadan sonra yanlışlıkla çevirmek yok). Ayırma yok, iki alan.
         int vId = -1, kId = -1; Vector2 vPos, kPos; float kisD0, kisY0; bool kisma;
+        // 2026-12-04 inceleme (fikir 22:09 #1, #3, #6): sınırın ötesinde lastik direnç, 1,0'da tutunma (bir tık), boşlukta çift
+        // dokunuş tüm boya döndürür; altyazı yakınken dönüş yolunu, hiç kıstırmamış oyuncuya da jesti söyler.
+        float sonDokT = -1; Vector2 sonDokP; bool yaziYakin; const string KISTI_ANAHTAR = "tuytop_dolap_kisti";
+        static float Lastik(float y)
+        {
+            if (y < Vitrin.YAKIN_MIN) { float f = Vitrin.YAKIN_MIN - y; return Vitrin.YAKIN_MIN - f * .55f / (1 + f); }
+            if (y > Vitrin.YAKIN_MAX) { float f = y - Vitrin.YAKIN_MAX; return Vitrin.YAKIN_MAX + f * .55f / (1 + f); }
+            return y;
+        }
+        void YakinYaziTazele() { bool y = Mathf.Abs(root.vitrin.yakin - 1) > .001f; if (y != yaziYakin) VitrinYaziKur(); }
+        void KisBitir()
+        {
+            var vt = root.vitrin; vt.kisiyor = false; vt.yakin = Mathf.Clamp(vt.yakin, Vitrin.YAKIN_MIN, Vitrin.YAKIN_MAX); vt.sonumT = .8f;
+            if (PlayerPrefs.GetInt(KISTI_ANAHTAR, 0) == 0) { PlayerPrefs.SetInt(KISTI_ANAHTAR, 1); Ayar.KaydetSonra(); VitrinYaziKur(); } else YakinYaziTazele();
+        }
         int soyunmaSeg; string yuvaAcik = "raket", deneRaket;
         // Canlı çubuklar (tel kaydırıcısı sürüklenirken yeniden kurmadan güncellenir): dolgu + değer yazısı.
         readonly List<VisualElement> canliDolgu = new List<VisualElement>(); readonly List<Label> canliDeger = new List<Label>();
@@ -97,7 +112,7 @@ namespace BirdieSmash.Game
             // 2026-10-31 (Unity incelemesi O4): sürükleme iptal edilirse (sistem hareketi, ikinci parmak, yakalama kaybı) PointerUp
             // gelmiyordu; suruk açık kalıp vitrin kendiliğinden dönmeyi bırakıyordu. İptal ve yakalama kaybı da bırakma sayılır.
             vitrinIm.RegisterCallback<PointerCancelEvent>(e => VitrinIptal()); vitrinIm.RegisterCallback<PointerCaptureOutEvent>(e => VitrinIptal());
-            vitrinIm.RegisterCallback<WheelEvent>(e => { var v = root.vitrin; v.yakin = Mathf.Clamp(v.yakin * (1 + e.delta.y * .05f), Vitrin.YAKIN_MIN, Vitrin.YAKIN_MAX); e.StopPropagation(); });   // iPad izleme dörtgeni / fare
+            vitrinIm.RegisterCallback<WheelEvent>(e => { var v = root.vitrin; v.yakin = Mathf.Clamp(v.yakin * (1 + e.delta.y * .05f), Vitrin.YAKIN_MIN, Vitrin.YAKIN_MAX); YakinYaziTazele(); e.StopPropagation(); });   // iPad izleme dörtgeni / fare
             vitrinYazi = Yazi("", VitrinPx(12), "vitrin-yazi"); ust.Add(vitrinYazi);
             vitrinUst = ust; dolapIncele = false;
             buyutDugme = new VisualElement(); buyutDugme.AddToClassList("dugme"); buyutDugme.AddToClassList("ikon-dugme"); buyutDugme.AddToClassList("vitrin-buyut");
@@ -271,7 +286,8 @@ namespace BirdieSmash.Game
             {
                 if (kisma) return;   // üçüncü parmak yok sayılır
                 kisma = true; kId = e.pointerId; kPos = e.position; kisD0 = Mathf.Max(1, (kPos - vPos).magnitude); kisY0 = root.vitrin.yakin;
-                root.vitrin.suruk = true; root.vitrin.v = 0; root.vitrin.rv = 0; vitrinIm.CapturePointer(e.pointerId); e.StopPropagation(); return;
+                if (kisY0 >= 1) root.vitrin.KisOdak(VitrinVp(vitrinIm.WorldToLocal((vPos + kPos) * .5f)));   // yakınken odak yerinde kalır
+                root.vitrin.kisiyor = true; root.vitrin.suruk = true; root.vitrin.v = 0; root.vitrin.rv = 0; vitrinIm.CapturePointer(e.pointerId); e.StopPropagation(); return;
             }
             vId = e.pointerId; vPos = e.position;
             var vt = root.vitrin; vt.suruk = true; vBasili = true; vSonX = e.position.x; vSonT = Time.unscaledTime; vBas = e.position; vBasT = vSonT;
@@ -282,31 +298,45 @@ namespace BirdieSmash.Game
             if (kisma)
             {
                 if (e.pointerId == vId) vPos = e.position; else if (e.pointerId == kId) kPos = e.position; else return;
-                root.vitrin.yakin = Mathf.Clamp(kisY0 * kisD0 / Mathf.Max(1, (kPos - vPos).magnitude), Vitrin.YAKIN_MIN, Vitrin.YAKIN_MAX); return;
+                float y = Lastik(kisY0 * kisD0 / Mathf.Max(1, (kPos - vPos).magnitude)), once = root.vitrin.yakin;
+                if (Mathf.Abs(y - 1) < .04f) { y = 1; if (once != 1) Yerel.Hap("tick"); }   // iOS Fotoğraflar tutunması
+                root.vitrin.yakin = y; return;
             }
             if (e.pointerId != vId) return; vPos = e.position;
             var vt = root.vitrin; if (!vBasili) return; float w = Mathf.Max(1, vitrinIm.layout.width);
             float dx = e.position.x - vSonX, dt = Mathf.Max(.008f, Time.unscaledTime - vSonT); float deg = dx / w * 360; vSonX = e.position.x; vSonT = Time.unscaledTime;
             if (vt.hedefGec >= 1) { vt.ra += deg; vt.rv = deg / dt; } else { vt.a += deg; vt.v = deg / dt; }
         }
-        void VitrinIptal() { kisma = false; kId = -1; if (!vBasili) return; vBasili = false; root.vitrin.suruk = false; }
+        void VitrinIptal() { if (kisma) KisBitir(); kisma = false; kId = -1; if (!vBasili) return; vBasili = false; root.vitrin.suruk = false; }
         void VitrinBirak(PointerUpEvent e)
         {
             // yakalama bırakılmadan önce durum kapanır: PointerCaptureOut → VitrinIptal aynı anda gelirse dokunuş algısı kaybolmasın
-            if (kisma) { kisma = false; kId = -1; vBasili = false; root.vitrin.suruk = false; if (vitrinIm.HasPointerCapture(e.pointerId)) vitrinIm.ReleasePointer(e.pointerId); return; }   // kıstırma bitti: dokunuş sayılmaz
+            if (kisma) { KisBitir(); kisma = false; kId = -1; vBasili = false; root.vitrin.suruk = false; if (vitrinIm.HasPointerCapture(e.pointerId)) vitrinIm.ReleasePointer(e.pointerId); return; }   // kıstırma bitti: dokunuş sayılmaz
             if (e.pointerId != vId) { if (vitrinIm.HasPointerCapture(e.pointerId)) vitrinIm.ReleasePointer(e.pointerId); return; }
             var vt = root.vitrin; if (!vBasili) { vitrinIm.ReleasePointer(e.pointerId); return; } vBasili = false; vt.suruk = false; vitrinIm.ReleasePointer(e.pointerId);
             Vector2 vp; var lp = vitrinIm.WorldToLocal(e.position); var lb = vitrinIm.WorldToLocal(vBas);
             bool dokunus = (lp - lb).magnitude < 8 && Time.unscaledTime - vBasT < .4f;
             float W = vitrinIm.layout.width, H = vitrinIm.layout.height; float s = Mathf.Max(W / vt.rt.width, H / vt.rt.height), dw = vt.rt.width * s, dh = vt.rt.height * s;
-            // ScaleAndCrop: dokunuşun RT içindeki yeri (viewport 0..1)
-            var dv = new Vector2((lp.x - (W - dw) / 2) / dw, 1 - (lp.y - (H - dh) / 2) / dh);
+            var dv = VitrinVp(lp); bool raketV = false;
             if (dokunus && vt.hedefGec < 1 && vt.RaketYeri(out vp))
             {
                 var gp = new Vector2((W - dw) / 2 + vp.x * dw, (H - dh) / 2 + (1 - vp.y) * dh);
-                if ((lp - gp).magnitude < W * .14f) RaketGorunum(true);
+                if ((lp - gp).magnitude < W * .14f) { RaketGorunum(true); raketV = true; }
             }
             else if (dokunus && vt.hedefGec >= 1) { string p = vt.ParcaYeri(dv, W * .12f / dw); if (p != null && p != raketParca) RaketParcaSec(p); }   // tezgâhta parçaya dokunmak onu seçer
+            // Çift dokunuş yalnız raket dokunuşunun dışında ve yakınken iş görür; tek dokunuşa gecikme eklenmez.
+            if (dokunus && !raketV && vt.hedefGec < 1)
+            {
+                float t = Time.unscaledTime;
+                if (sonDokT >= 0 && t - sonDokT < .3f && (lp - sonDokP).magnitude <= 12 && vt.yakin != 1) { vt.yakin = 1; vt.sonumT = .8f; sonDokT = -1; Tik(); YakinYaziTazele(); }
+                else { sonDokT = t; sonDokP = lp; }
+            }
+        }
+        // ScaleAndCrop: vitrin içindeki yerel noktanın RT içindeki yeri (viewport 0..1)
+        Vector2 VitrinVp(Vector2 lp)
+        {
+            var rt = root.vitrin.rt; float W = vitrinIm.layout.width, H = vitrinIm.layout.height, s = Mathf.Max(W / rt.width, H / rt.height), dw = rt.width * s, dh = rt.height * s;
+            return new Vector2((lp.x - (W - dw) / 2) / dw, 1 - (lp.y - (H - dh) / 2) / dh);
         }
 
         // sol (2026-11-22 inceleme, fikir 17:06 #4): kategori değişince yeni gövde bir karede beliriyordu; içerik yeni doğan iç kaba
@@ -335,7 +365,9 @@ namespace BirdieSmash.Game
         {
             var vt = root.vitrin; bool raketG = vt.hedefGec >= 1; int od = vt.odak;
             string rp = vt.Parca; string rpAd = rp == "kafa" ? "Kafa şekli" : rp == "cerceve" ? "Çerçeve" : rp == "saft" ? "Şaft" : rp == "grip" ? "Grip" : rp == "kordaj" ? "Kordaj" : null;
-            vitrinYazi.text = raketG && rpAd != null ? L.T("Yakın plan: {0}", L.T(rpAd)) : L.T(raketG ? "Raketin, 360 derece görünüm" : od == Vitrin.YUZ ? "Yakın plan: yüz ve saç" : od == Vitrin.AYAK ? "Yakın plan: ayakkabılar" : od == Vitrin.TUTUS ? "Yakın plan: tutuş" : "Oyuncun, 360 derece görünüm");
+            yaziYakin = Mathf.Abs(vt.yakin - 1) > .001f;
+            string tam = yaziYakin ? "İki kez dokun: tüm boy" : PlayerPrefs.GetInt(KISTI_ANAHTAR, 0) == 0 ? "Kaydır: döndür · iki parmak: yaklaş" : "Oyuncun, 360 derece görünüm";
+            vitrinYazi.text = raketG && rpAd != null ? L.T("Yakın plan: {0}", L.T(rpAd)) : L.T(raketG ? "Raketin, 360 derece görünüm" : od == Vitrin.TUTUS ? "Yakın plan: tutuş" : od == Vitrin.YUZ ? "Yakın plan: yüz ve saç" : od == Vitrin.AYAK ? "Yakın plan: ayakkabılar" : tam);
             OdakDugmeleriKur();
         }
         public static bool KategoriUsteKaydir = true;   // EkranTuru eski davranışı karşılaştırmak için bir an kapatır

@@ -422,9 +422,11 @@
 .sekme--secili .sekme-yazi { color: var(--sun); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
 /* 2026-10-27 yön C mikro hareket: tek sekme göstergesi (UiKok GostergeYerlestir). Yalnız translate; genişlik yalnız yerleşim
    değişince yazılır. Hareketi azaltta süre 0. */
-.sekme-gosterge { position: absolute; left: 0; top: 0; height: 3px; transition-property: translate; transition-duration: 0.18s; transition-timing-function: ease-out; }
+/* 2026-12-04 inceleme (fikir 22:09 #4): Tüy dükkânı/Ayarlar'da kapsül tek karede kaybolup beliriyordu; artık .15 sn solar. */
+.sekme-gosterge { position: absolute; left: 0; top: 0; height: 3px; transition-property: translate, opacity; transition-duration: 0.18s, 0.15s; transition-timing-function: ease-out, ease-out; }
 .sekme-gosterge-ic { flex-grow: 1; border-radius: 2px; background-color: var(--sun); transition-property: translate; transition-duration: 0.09s; transition-timing-function: ease-out; }
-.sekme-gosterge.anisiz, .az-hareket .sekme-gosterge, .az-hareket .sekme-gosterge-ic { transition-duration: 0s; }
+.sekme-gosterge.anisiz { transition-duration: 0s, 0.15s; }
+.az-hareket .sekme-gosterge, .az-hareket .sekme-gosterge-ic { transition-duration: 0s; }
 .gosterge-var .sekme--secili .sekme-cizgi { display: none; }
 
 /* alt sayfa (Hızlı maç) */
