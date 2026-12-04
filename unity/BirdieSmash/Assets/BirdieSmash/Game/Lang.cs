@@ -59,6 +59,7 @@ namespace BirdieSmash.Game
             {"Smaç ve derin vuruş daha hızlı","Faster smashes and deep shots"},{"Vuruş nişan aldığın yere daha yakın düşer","Shots land closer to where you aim"},{"Temiz vuruş penceresi genişler","A wider window for clean hits"},
             {"Topa daha çabuk koşarsın","You get to the shuttle sooner"},{"Uzun rallide daha geç yorulursun","You tire later in long rallies"},
             {"{0}: bir puan geri al","{0}: take one point back"},{"{0}: bir puan ver","{0}: add one point"},{"Gelişim: oyuncunu güçlendir","Growth: strengthen your player"},{"Dağıt","Spend"},
+            {"+{0} Tüy · reklam izle","+{0} Feathers · watch an ad"},{"Reklam açılmadı, ödül eklenmedi","The ad didn't open, no reward added"},
             {"Dağılımı değiştir","Change the split"},{"İlk puanın Sv 2'de","Your first point comes at Lv 2"},{"{0} eşyadan {1} tanesi senin","you own {1} of {0} items"},{"+{0} gelişim puanı","+{0} growth point"},{"Hedefin {0} için Tüy'ün yetiyor.","You have enough Feathers for your goal: {0}."},{"Şimdi al","Get it now"},{"bir puanla {0}","{0} with one point"},
             {"Büyük ödül","Big reward"},{"Açılır: {0}","Unlocks: {0}"},{"İz geri geldi","Trail is back"},{"Lisanslar","Licences"},{"Tanı","Diagnostics"},{"Çökme kaydını paylaş","Share crash log"},{"Çökme kaydını sil","Delete crash log"},{"Yazı boyutu","Text size"},{"Sistem","System"},{"Normal","Normal"},{"Büyük","Large"},
             {"Game Center · Başarımlar","Game Center · Achievements"},{"Hareket azaltıldı · sistem","Reduced motion · system"},
