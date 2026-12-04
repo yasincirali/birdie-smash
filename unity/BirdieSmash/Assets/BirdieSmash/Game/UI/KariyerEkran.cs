@@ -115,13 +115,13 @@ namespace BirdieSmash.Game
                 if (l.panel == null) { it.Pause(); return; }
                 if (bas < 0) bas = Time.unscaledTime;
                 float t = Mathf.Clamp01((Time.unscaledTime - bas) / SURE), e = 1 - (1 - t) * (1 - t) * (1 - t);
-                int n = t >= 1 ? ds : Mathf.RoundToInt(Mathf.Lerp(once, ds, e)); if (n != son) { son = n; l.text = yaz(n); }
+                int n = t >= 1 ? ds : Mathf.RoundToInt(Mathf.Lerp(once, ds, e)); if (n != son) { son = n; l.text = yaz(n); } Kalite.Hareket();
                 if (t >= 1)
                 {
                     it.Pause(); if (root != null && root.sfx != null) root.sfx.Tik(1320); Yerel.Hap("tick");
                     if (ds == 1) BasamakBuyut(l, 1.12f, 0);
                 }
-            }).Every(16).StartingIn(gecikme);
+            }).Every(0).StartingIn(gecikme);   // fikir 12:06 #2: her kare; metin yalnız sayı değişince yazılır
         }
         static void BasamakBuyut(VisualElement v, float bas, int gecikmeMs)
         {

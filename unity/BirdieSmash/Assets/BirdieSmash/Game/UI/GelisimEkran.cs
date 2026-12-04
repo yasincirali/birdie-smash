@@ -120,7 +120,7 @@ namespace BirdieSmash.Game
                 for (int i = 0; i < RN; i++) gelRGor[i] = Mathf.LerpUnclamped(gelRBas[i], gelRHedef[i], e);
                 gelRadar.MarkDirtyRepaint(); Kalite.Hareket();
                 if (k >= 1) { gelRAni.Pause(); gelRAni = null; }
-            }).Every(16);
+            }).Every(0);   // fikir 12:06 #2: süre bazlı, ProMotion'da her kare
         }
         static string GelUstMetin(int top, int bos) { return top == 0 ? L.T("İlk puanın Sv 2'de") : bos > 0 ? L.T("Dağıtılacak puan: {0} / {1}", bos, top) : L.T("{0} puanın hepsi dağıtıldı", top); }
 
@@ -277,18 +277,22 @@ namespace BirdieSmash.Game
         {
             if (Ayar.reduce) return;
             b.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(50));
-            b.style.scale = new Scale(new Vector3(0, 1, 1));
+            // 2026-12-04 inceleme (fikir 12:06 #3): scale 0 ile .18 sn geçiş aynı karede yazılıyordu; basamak 1→0'a doğru geçişe
+            // başlayıp 16 ms sonra 1'e geri hedefleniyordu, "soldan dolma" görünmüyordu. Önce süre 0 ile anında 0, sonraki adımda
+            // süre .18 + scale 1 (SayiPop kalıbı).
             b.style.transitionProperty = G_SCALE;
-            b.style.transitionDuration = G_T18;
-            b.style.transitionTimingFunction = G_E_OUT;
-            b.schedule.Execute(() => { b.style.scale = new Scale(Vector3.one); Kalite.Hareket(); }).StartingIn(16);
+            b.style.transitionDuration = G_T0;
+            b.style.scale = new Scale(new Vector3(0, 1, 1));
+            b.schedule.Execute(() => { b.style.transitionDuration = G_T18; b.style.transitionTimingFunction = G_E_OUT; b.style.scale = new Scale(Vector3.one); Kalite.Hareket(); }).StartingIn(16);
         }
 
         VisualElement GelisimDugme(string isaret, bool etkin, int dal, bool arti, string etiket)
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("gel-dugme"); if (arti) d.AddToClassList("gel-dugme--arti"); if (!etkin) d.AddToClassList("gel-dugme--pasif");
             // "-" ASCII: U+2212 Nunito'da yoksa boş kutu çıkar. Büyük yazıda glif 56 pt düğmeyi aşmasın diye ölçek 1,4'te durur.
-            var y = Yazi(isaret, 22 * Mathf.Min(K, 1.4f) / Mathf.Max(1f, K), "kalin"); y.pickingMode = PickingMode.Ignore; d.Add(y);
+            // 2026-12-04 inceleme (fikir 12:06 #6, §10.3): 22·min(K,1,4) ×2'de 30,8 pt ediyordu, sayfanın 24'lük başlığından büyük ve
+            // ölçek dışı. Glif simge gibi davranır: 24 pt'de sabit (K<1'de küçülür), 56 pt kutu aynı.
+            var y = Yazi(isaret, 24 / Mathf.Max(1f, K), "kalin"); y.pickingMode = PickingMode.Ignore; d.Add(y);
             // Pasiflik basışta sınıftan okunur (adımlar sınıfı yerinde değiştirir).
             // 2026-11-20 (inceleme, fikir 17:06 #1; HIG / iOS UIStepper "gesture cancellation"): adım PointerDown'da verilip işaretçi
             // hemen düğmeye bağlanıyordu; sayfayı kaydırmak için başparmağını kenardaki ± üstüne koyan oyuncu istemeden puan veriyor

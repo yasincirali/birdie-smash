@@ -58,6 +58,10 @@ namespace BirdieSmash.Game
             // Kariyer'i de kirletiyordu; ikisi bu seçimi okumuyor ve çip yeniden doğunca basılma hâli görünmeden kayboluyordu. Artık
             // çiplerin seçili hâli (CipDurum), erişim adları ve kartın rekor satırı yerinde yazılır, .12 sn opaklıkla (azaltta yok).
             // "Tam saha" çipi kalktı: ikili seçim tek aç/kapa çipi (HIG toggle, §7.3 öğe bütçesi).
+            // 2026-12-04 inceleme (fikir 17:09 #1; ui-ux-pro UX #54 görünür etiket): çipler başlıksızdı, yalnız Sonsuz ralliye ait
+            // sanılıyordu ve VoiceOver "Sonsuz ralli, …" okuyordu; Serbest antrenmanı da etkilediği görünmüyordu. Kariyer'deki
+            // Grup("Zorluk") kalıbıyla başlık; erişim adı iki kartı kapsar, rekor Sonsuz'a ait olduğu için adıyla okunur.
+            c.Add(Grup(L.T("Rakip zorluğu")));
             var sz = Satir(); sz.AddToClassList("cip-sarar"); c.Add(sz);
             var zc = new VisualElement[4]; VisualElement yc = null;
             System.Action yaz = () =>
@@ -65,7 +69,7 @@ namespace BirdieSmash.Game
                 for (int i = 0; i < 4; i++)
                 {
                     int r = GameRoot.SonsuzRekorZ(i); CipDurum(zc[i], Sonsuz.zorluk == i);
-                    var eb = zc[i].userData as ErisimBilgi; if (eb != null) eb.etiket = L.T("Sonsuz ralli") + ", " + L.T(Ayar.ZORLUK_AD[i]) + (r > 0 ? ", " + L.T("Rekorun {0} vuruş", r) : "");
+                    var eb = zc[i].userData as ErisimBilgi; if (eb != null) eb.etiket = L.T("Antrenman rakibi") + ", " + L.T(Ayar.ZORLUK_AD[i]) + (r > 0 ? ", " + L.T("Sonsuz ralli") + ", " + L.T("Rekorun {0} vuruş", r) : "");
                 }
                 CipDurum(yc, Sonsuz.yarim);
                 var ey = yc.userData as ErisimBilgi; if (ey != null) ey.etiket = L.T("Sonsuz ralli") + ", " + L.T("Serbest antrenman") + ", " + L.T("Yarım saha") + ", " + L.T("Topu sol koridorda tut");

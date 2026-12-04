@@ -21,6 +21,11 @@ namespace BirdieSmash.Game
         static readonly string[,] BASARIM = {
             { Basarim.ANTRENMAN, "Antrenmanı bitir" }, { Basarim.AKIS, "Akışa gir" }, { Basarim.RALLI20, "20 vuruşluk ralli" },
             { Basarim.SICRAMA, "Sıçrayarak smaç" }, { Basarim.GOREV3, "Bir maçta 3 görev" } };
+        // 2026-12-04 inceleme (fikir 07:06 #5): "Akışa gir" ve "Sıçrayarak smaç" oyunda öğretilmeyen mekanikler; hedef görünüyor, yol
+        // görünmüyordu. Kilitli satıra dokununca altında tek cümle koşul açılır (metinler geliştirme thread'inden, Match.cs:705–712 ve :751).
+        static readonly string[,] BASARIM_IPUCU = {
+            { Basarim.AKIS, "Maçta üst üste dört vuruşu tam ortadan vur." },
+            { Basarim.SICRAMA, "Smaç gücün dolunca sıçrayarak smaç at ve sayıyı o vuruşla al." } };
 
         // Başarımın oyuncuya görünen adı (Profil listesi ve maç sonu kartı aynı adı kullanır; 2026-11-11).
         public static string BasarimAdi(string id)
@@ -66,16 +71,20 @@ namespace BirdieSmash.Game
             // farklı boydaydı. Dört basamak: 24 başlık/ad/rakam, 16 satır adı, 14 ikincil, 12 sayaç ve dipnot.
             int ds = Hikaye.OyuncuSira(Hikaye.Galibiyet(p));
             var dk = new VisualElement(); dk.AddToClassList("profil-sira"); dk.pickingMode = PickingMode.Ignore; r.Add(dk);
-            dk.Add(Yazi(SiraYaz(ds), 24, "rakam")); dk.Add(Yazi(L.T("Dünya"), 12, "kalin"));
+            dk.Add(Yazi(SiraYaz(ds), 24, "rakam")); dk.Add(Yazi(L.T("Dünya"), 12));
             int efN, efK; Ayar.gear.EfsaneIlerleme(out efN, out efK);
             // Seviye çubuğu tek yerde (22 Kas fikir 02:06 #4 üç yeri bire indirmişti; halka kalktı, çubuk karta geldi). En yüksek
             // seviyede aynı çubuk Efsane ilerlemesini gösterir.
             var cb = Cubuk(gerek > 0 ? kalan / (float)gerek : efK / (float)Gear.EFSANE_XP, CTA_MUREKKEP, 6); cb.AddToClassList("profil-cubuk"); kart.Add(cb);
             string svY = L.T("Seviye {0}", L_) + " · " + (gerek > 0 ? L.T("Sonraki seviyeye {0} XP", gerek - kalan) : efN > 0 ? L.T("Efsane {0}", efN) : L.T("En yüksek seviye"));
-            kart.Add(Yazi(svY, 12, "kalin"));
+            // 2026-12-04 inceleme (fikir 17:09 #4, §10.4): kartta beş kalın yazı yarışıyordu; kalın yalnız ad ve unvan.
+            kart.Add(Yazi(svY, 12));
             // 2026-11-26 inceleme (fikir 17:06 #1; Brawl Stars/Clash Royale profil kartında "Değiştir"): kartın Dolap'a götürdüğü yalnız
             // erişim etiketindeydi, gözle keşfedilmiyordu. Dipte tek satır + › (§7.4), yeni renk yok; erişim etiketi aynı.
-            var dg = Yazi(L.T("Görünümünü değiştir") + "  ›", 14, "kalin"); kart.Add(dg);
+            // 2026-12-04 inceleme (fikir 17:09 #4, §10.3): ok metne iki boşlukla ekliydi, EN ve ×2'de kayıyordu; ayrı öğe, metin daralır.
+            var dgS = new VisualElement(); dgS.pickingMode = PickingMode.Ignore; dgS.style.flexDirection = FlexDirection.Row; dgS.style.alignItems = Align.Center; kart.Add(dgS);
+            var dg = Yazi(L.T("Görünümünü değiştir"), 14); dg.pickingMode = PickingMode.Ignore; dg.style.flexShrink = 1; dgS.Add(dg);
+            var dgOk = Yazi("›", 14, "nasil-ok"); dgOk.pickingMode = PickingMode.Ignore; dgS.Add(dgOk);
             System.Action<UnvanBilgi> kartEtiket = u0 => Erisim.Etiket(kart, (p.Ad ?? L.T("Oyuncu")) + ", " + L.T(u0.ad) + Karakter.KademeEki(u0, p) + ", " + svY + ", " + L.T("Dünya sıralaman: {0}", SiraYaz(ds)) + ", " + L.T("Tarz") + " " + L.T(tz.ad) + ", " + L.T("{0} raketi", L.T(Gear.GEAR["raket"][gr.raket].ad)) + ". " + L.T("Görünümünü Dolap'ta değiştir"), "dugme");
             kartEtiket(un);
             // üç büyük sayı: kartın dışında, üç ayrı panel (taslak A). Büyük yazıda (K ≥ 1,35) alt alta.
@@ -381,7 +390,7 @@ namespace BirdieSmash.Game
             if (gizli > 0)
             {   // yerinde açılır (sayfa yeniden kurulmaz, kaydırma yeri korunur)
                 VisualElement td = null;
-                td = Dugme(L.T("Tümünü göster ({0})", ids.Count) + "  ›", () => { Tik(); basarimTum = true; liste.Clear(); var yeni = new System.Collections.Generic.List<VisualElement>(); foreach (var id in ids) { bool gorunurdu = Basarim.Var(id) || yakin.Contains(id); BasarimSatir(liste, id, BasarimAdi(id)); if (!gorunurdu) yeni.Add(liste[liste.childCount - 1]); } td.RemoveFromHierarchy(); if (!Ayar.reduce) Kademeli(yeni, 0, 30, .18f, 8, 8); }, "kucuk-dugme");
+                td = Dugme(L.T("Tümünü göster ({0})", ids.Count) + "  ›", () => { Tik(); basarimTum = true; liste.Clear(); var yeni = new System.Collections.Generic.List<VisualElement>(); foreach (var id in ids) { bool gorunurdu = Basarim.Var(id) || yakin.Contains(id); int once = liste.childCount; BasarimSatir(liste, id, BasarimAdi(id)); if (!gorunurdu) for (int j = once; j < liste.childCount; j++) yeni.Add(liste[j]); } td.RemoveFromHierarchy(); if (!Ayar.reduce) Kademeli(yeni, 0, 30, .18f, 8, 8); }, "kucuk-dugme");
                 c.Add(td);
             }
             // 2026-11-28 (yasin: "ulaşılması zor menüleri çıkar"): Tüy dükkânı (reklamsız, geri yükleme dahil) yalnız üstteki küçük
@@ -434,7 +443,12 @@ namespace BirdieSmash.Game
                 ik.Add(Yazi(ie, 12, "soluk")); var cb = Cubuk(n / (float)e, LIMON, 3); cb.style.width = 36; cb.style.marginTop = 4; ik.Add(cb);
                 r.Add(ik); d = L.T("Kilitli") + ", " + ie;
             }
-            Erisim.Etiket(r, ad + ", " + d, "metin");
+            string ip = null; for (int i = 0; i < BASARIM_IPUCU.GetLength(0); i++) if (BASARIM_IPUCU[i, 0] == id) ip = L.T(BASARIM_IPUCU[i, 1]);
+            if (var_ || ip == null) { Erisim.Etiket(r, ad + ", " + d, "metin"); return; }
+            // Tek Label, kapalı gelir; dokunuş yalnız görünürlüğü çevirir (sayfa yeniden kurulmaz).
+            var iy = Yazi(ip, 12, "ipucu"); iy.pickingMode = PickingMode.Ignore; iy.style.marginTop = 0; iy.style.marginBottom = 8; iy.style.display = DisplayStyle.None; c.Add(iy);
+            r.AddToClassList("basilir"); r.AddManipulator(new Clickable(() => { Tik(); bool ac = iy.style.display == DisplayStyle.None; iy.style.display = ac ? DisplayStyle.Flex : DisplayStyle.None; Erisim.Etiket(r, ad + ", " + d + (ac ? ", " + ip : ", " + L.T("dokun, nasıl alınır")), "dugme"); }));
+            Erisim.Etiket(r, ad + ", " + d + ", " + L.T("dokun, nasıl alınır"), "dugme");
         }
 
         // Kilitli başarımın sayılabilir ilerlemesi (2026-11-23, fikir 07:06 #1). Yalnız verisi başarımın koşuluyla birebir olanlar:

@@ -153,7 +153,7 @@ namespace BirdieSmash.Game
                 float k = Mathf.Clamp01((Time.unscaledTime - t0) / .25f); k = 1f - (1f - k) * (1f - k) * (1f - k);
                 son = Mathf.Lerp(y0, y1, k); sv.scrollOffset = new Vector2(sv.scrollOffset.x, son); Kalite.Hareket();
                 if (k >= 1f) bitti = true;
-            }).Every(16).Until(() => bitti);
+            }).Every(0).Until(() => bitti);   // 2026-12-04 inceleme (fikir 12:06 #2): Every(16) ProMotion'da (Kalite 120 Hz) değeri iki karede bir yazıyordu, kaydırma/sayaç titriyordu; değer süre bazlı (unscaledTime), Every(0) her karede.
         }
         static void KutuSecili(VisualElement k, bool s)
         {
@@ -216,8 +216,8 @@ namespace BirdieSmash.Game
                     if (cizgi.panel == null) { it.Pause(); return; }
                     if (bas < 0) bas = Time.unscaledTime;
                     float u = Mathf.Clamp01((Time.unscaledTime - bas) / .45f); dol = 1 - (1 - u) * (1 - u) * (1 - u);
-                    cizgi.MarkDirtyRepaint(); if (u >= 1) it.Pause();
-                }).Every(16).StartingIn(120);
+                    cizgi.MarkDirtyRepaint(); Kalite.Hareket(); if (u >= 1) it.Pause();
+                }).Every(0).StartingIn(120);   // fikir 12:06 #2: Every(0) + Kalite.Hareket, dolum 120 Hz'de akar
             }
             cizgi.generateVisualContent += mgc => YolCiz(mgc, cizgi, dugumler, gc, t, yDen, yA, dol);
             kap.RegisterCallback<GeometryChangedEvent>(e => cizgi.MarkDirtyRepaint());
