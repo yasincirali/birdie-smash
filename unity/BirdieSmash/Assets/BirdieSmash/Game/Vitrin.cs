@@ -115,13 +115,13 @@ namespace BirdieSmash.Game
         // Menü durgunken UiKok yalnız maçta bırakılan RT'yi geri ayırır (hiç açılmamış Dolap için bellek baştan ayrılmasın).
         [System.NonSerialized] public bool Bosaltildi;
         public void RtIsit() { Bosaltildi = false; if (rt != null && !rt.IsCreated()) rt.Create(); }
-        public void Kapat() { sevinc = null; smacId = null; kam.enabled = false; suruk = false; gec = hedefGec = 0; parca = null; raKay = false; odak = TAM; RaketGoster(); poz = null; deneModel = null; deneTip = deneSac = deneAyk = deneSapka = deneYuz = deneSevinc = deneMacSonu = deneSirt = deneSmac = deneKol = deneBel = deneAyak = null; camVar = false; gameObject.SetActive(false); }
+        public void Kapat() { yakin = 1; sevinc = null; smacId = null; kam.enabled = false; suruk = false; gec = hedefGec = 0; parca = null; raKay = false; odak = TAM; RaketGoster(); poz = null; deneModel = null; deneTip = deneSac = deneAyk = deneSapka = deneYuz = deneSevinc = deneMacSonu = deneSirt = deneSmac = deneKol = deneBel = deneAyak = null; camVar = false; gameObject.SetActive(false); }
         // Yakın plan seç (aynı odağa ikinci dokunuş Soyunma odasında Tüm boy'a döner). Tutuşa girerken el kameraya döner.
         public void Odak(int o, string klip = null)
         {
             o = Mathf.Clamp(o, TAM, TUTUS); if (o != TAM) hedefGec = 0;
             if (o == TUTUS && odak != TUTUS) { a = TUTUS_ACI; v = 0; }
-            odak = o; poz = o == TUTUS ? klip : null; RaketGoster();
+            if (o != odak) yakin = 1; odak = o; poz = o == TUTUS ? klip : null; RaketGoster();
         }
         // 2026-11-30 inceleme (fikir 02:06 #2): Yüz yakın planında durağan pozun raketi başın üstünde, kafası ve sapı
         // denenen şapka/saç/yüzü örtüyordu. Raket figürde, sağ elde kalır (kural); yalnız o odakta çizilmez. Portre aynı
@@ -322,9 +322,15 @@ namespace BirdieSmash.Game
             // ağzına kadar dolduruyordu, şapka/ayakkabı yakın planı da yüzü kadrajdan taşıracak kadar sıkıydı (r331
             // menu_dolap_hedef_yap). Kamera aynı bakış çizgisinde geri çekilir: tüm boyda baş üstü ve ayak altında hava kalır,
             // yakın planda parça çevresiyle (baş + omuz, ayakkabı + bilek) görünür. Pencere hesapları aynen durur.
-            float uz = odak == TAM ? UZAK_TAM : odak == YUZ || odak == AYAK ? UZAK_PARCA : 1; cam = hedef + (cam - hedef) * uz;
+            // 2026-12-04 (yasin, menü son taraması: "Dolapta daha uzaktan görelim karakteri ve zoom in zoom out yapabilelim demiştik"):
+            // 1.18 hâlâ yakın bulundu, tüm boy 1.4'e çekildi; iki parmakla kıstırma (SoyunmaOdasi) `yakin` çarpanını değiştirir.
+            // Tutuş yakın planı aday açı seçimiyle kurulu, çarpan oraya uygulanmaz.
+            float uz = odak == TAM ? UZAK_TAM : odak == YUZ || odak == AYAK ? UZAK_PARCA : 1; if (odak != TUTUS) uz *= yakin; cam = hedef + (cam - hedef) * uz;
         }
-        const float UZAK_TAM = 1.18f, UZAK_PARCA = 1.35f;
+        const float UZAK_TAM = 1.4f, UZAK_PARCA = 1.35f;
+        // Kıstırma çarpanı: 1 = varsayılan kadraj, küçüğü yakın. Odak değişince ve Dolap kapanınca 1'e döner (yeni kadraj tahmin edilir kalsın).
+        [System.NonSerialized] public float yakin = 1;
+        public const float YAKIN_MIN = .45f, YAKIN_MAX = 1.5f;
         // Kadraj geçişi yaylı (2026-12-03, yasin: "cool bir animasyonla"; önerilen A "yaylı odak"): üstel yaklaşma hedefe sürünerek
         // varıyordu. Hafif az sönümlü yay (ω 13, ζ .68: ~0,45 sn, tek küçük aşım) kamerayı tek hamlede götürüp oturtur. Hedefe
         // varınca tam değere kilitlenir (durağan vitrin kamerayı kapatabilsin). Hareketi azaltta kesme (çağıran).
