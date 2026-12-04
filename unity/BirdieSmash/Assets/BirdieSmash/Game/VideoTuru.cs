@@ -24,7 +24,7 @@ namespace BirdieSmash.Game
             Ayar.wins = Mathf.Max(Ayar.wins, 5); Ayar.kosIpucu = true; Ayar.fps = false; Ayar.easy = true; Ayar.reduce = false; Ayar.target = 11;
             Ayar.model = "oyuncak"; Ayar.kamera = "yayin"; root.ModelDegisti(); root.KameraDegisti();
             Guvenli.test = true; Guvenli.ust = 62 * VD_W / 440; Guvenli.alt = 34 * VD_W / 440; Guvenli.sol = 0; Guvenli.sag = 0;
-            yield return Boyut(VD_W, VD_H);
+            yield return Boyut(VD_W, VD_H); yield return PerdeBekle();
             Time.captureDeltaTime = 1f / VD_FPS; GameRoot.SabitDt = 1f / VD_FPS;
             yield return Bekle(3);
             // captureDeltaTime'ın ölçeksiz zamana etkisi belgede yazmıyor; menü animasyonları unscaledDeltaTime okur. Rapora yazılır.
@@ -32,7 +32,8 @@ namespace BirdieSmash.Game
 
             Ayar.dil = "tr"; if (root.ui != null) root.ui.Kirlet();
             yield return VdRalli("tr_ralli", 300);
-            yield return VdSmac("tr_smac", 330);
+            // Smaç alçak kamerada (oyuncunun Ayarlar'dan seçebildiği kamera): ralli geniş, smaç yakın; kurguda çeşitlilik.
+            Ayar.kamera = "alcak"; root.KameraDegisti(); yield return VdSmac("tr_smac", 330); Ayar.kamera = "yayin"; root.KameraDegisti();
             Ayar.saha = "turnuva"; root.SahaDegisti();
             yield return VdImza("tr_imza", KariyerVeri.Global(1, 5), 180);
             foreach (var dil in new[] { "tr", "en" })
@@ -44,6 +45,14 @@ namespace BirdieSmash.Game
             }
             Time.captureDeltaTime = 0; GameRoot.SabitDt = 0; Guvenli.test = false; Ayar.dil = "tr"; Ayar.saha = "salon"; root.SahaDegisti();
             yield return Boyut(w0, h0);
+        }
+
+        // Perde (açılış tüy topu / maç geçişi) kalkana dek bekle: r328'de smaç karesi açılış perdesine denk geldi.
+        IEnumerator PerdeBekle()
+        {
+            float t0 = Time.realtimeSinceStartup; var h = root.HudKatman;
+            while (h != null && h.PerdeVar && Time.realtimeSinceStartup - t0 < 90) yield return null;
+            if (h != null && h.PerdeVar) rap.AppendLine("video: perde 90 sn'de kalkmadı");
         }
 
         // Bir bölümün kareleri: her karede (varsa) adım işlevi, kare sonunda okuma. adim true dönerse bölüm erken biter.
@@ -65,7 +74,7 @@ namespace BirdieSmash.Game
         IEnumerator VdRalli(string ad, int n)
         {
             Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
-            var M = root.match; M.sc[0] = 6; M.sc[1] = 5;
+            yield return PerdeBekle(); var M = root.match; M.sc[0] = 6; M.sc[1] = 5;
             yield return IleriSar(m => m.rally >= 3 && m.s != null && !m.s.dead, 60);
             yield return VdKayit(ad, n, i => { BotAdim(M, false); return false; });
             rap.AppendLine("video " + ad + " · ralli " + M.rally + " (en uzun " + M.maxRally + ") · skor " + M.sc[0] + "–" + M.sc[1]);
@@ -76,7 +85,7 @@ namespace BirdieSmash.Game
         {
             root.AnaMenu(); yield return Bekle(5);
             Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
-            var M = root.match; M.sc[0] = 9; M.sc[1] = 7; M.sonTip = null;
+            yield return PerdeBekle(); var M = root.match; M.sc[0] = 9; M.sc[1] = 7; M.sonTip = null;
             yield return IleriSar(m => m.rally >= 2 && m.s != null && !m.s.dead, 60);
             int vurus = -1;
             yield return VdKayit(ad, n, i =>
@@ -95,7 +104,7 @@ namespace BirdieSmash.Game
             var eski = Ayar.ilerleme; var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = 1; for (int b = 0; b < 5; b++) q.tur[1][b] = 1; Ayar.ilerleme = q;
             bool km = Ayar.kariyerModu; Ayar.kariyerModu = true; Ayar.kariyerSecim = g;
             root.StartMatch(false, false, false); botAcik = false;
-            var M = root.match; M.sc[0] = 4; M.sc[1] = 3;
+            yield return PerdeBekle(); var M = root.match; M.sc[0] = 4; M.sc[1] = 3;
             yield return IleriSar(m => m.op.imzaT > 0 && m.op.imzaId != null, 60);
             bool var_ = M.op.imzaT > 0;
             yield return VdKayit(ad + (var_ ? "" : "_yok"), n, i => { BotAdim(M, false); return false; });
@@ -108,7 +117,7 @@ namespace BirdieSmash.Game
             var ui = root.ui; if (ui == null) yield break;
             var eski = Ayar.ilerleme;
             var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = b % 2 == 0 ? 7 : 3; q.tur[1][0] = 7; q.tur[1][1] = 3; q.tur[1][2] = 1; Ayar.ilerleme = q;
-            ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer);
+            ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); yield return PerdeBekle();
             // Önce tur listesi, 1,2 sn sonra Tur 2 açılır: geçiş animasyonu kayda girer.
             yield return VdKayit(ad, n, i => { if (i == 36) ui.KariyerTurSec(1); return false; });
             Ayar.ilerleme = eski; ui.Kirlet(); ui.KariyerTurSec(-1); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
