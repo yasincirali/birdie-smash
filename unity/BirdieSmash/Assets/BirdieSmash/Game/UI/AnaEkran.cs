@@ -215,9 +215,9 @@ namespace BirdieSmash.Game
                 if (t0 < 0) { if (tb < 0) tb = Time.realtimeSinceStartup; var hud = root.HudKatman; if (hud != null && (hud.PerdeVar || hud.PerdeOrtu > 0) && Time.realtimeSinceStartup - tb < 3f) return; t0 = Time.realtimeSinceStartup; supurOynadi = true; }
                 float e = (Time.realtimeSinceStartup - t0 - .6f) / .9f; if (e < 0) return;
                 float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(e));
-                sup.style.translate = new Translate(Length.Percent(k * 566.7f), 0);
+                sup.style.translate = new Translate(Length.Percent(k * 566.7f), 0); Kalite.Hareket();
                 if (e >= 1) { sup.style.display = DisplayStyle.None; is_.Pause(); }
-            }).Every(33);
+            }).Every(0);   // 2026-12-04 inceleme (fikir 17:09 #2): Every(33) 30 Hz'de adım adım geçiyordu (adım ~%19 genişlik); değer süre bazlı, her kare + Kalite.Hareket ki ProMotion 60'ta kalmasın
         }
 
         // Kutucuk (a-tile): üstte simge + küçük etiket (r55: büyük harf kalktı, "MATCH OF THE DAY" Nunito ExtraBold 11 px'te 105 px'e

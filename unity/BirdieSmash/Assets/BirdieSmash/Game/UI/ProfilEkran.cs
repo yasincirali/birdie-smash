@@ -71,16 +71,20 @@ namespace BirdieSmash.Game
             // farklı boydaydı. Dört basamak: 24 başlık/ad/rakam, 16 satır adı, 14 ikincil, 12 sayaç ve dipnot.
             int ds = Hikaye.OyuncuSira(Hikaye.Galibiyet(p));
             var dk = new VisualElement(); dk.AddToClassList("profil-sira"); dk.pickingMode = PickingMode.Ignore; r.Add(dk);
-            dk.Add(Yazi(SiraYaz(ds), 24, "rakam")); dk.Add(Yazi(L.T("Dünya"), 12, "kalin"));
+            dk.Add(Yazi(SiraYaz(ds), 24, "rakam")); dk.Add(Yazi(L.T("Dünya"), 12));
             int efN, efK; Ayar.gear.EfsaneIlerleme(out efN, out efK);
             // Seviye çubuğu tek yerde (22 Kas fikir 02:06 #4 üç yeri bire indirmişti; halka kalktı, çubuk karta geldi). En yüksek
             // seviyede aynı çubuk Efsane ilerlemesini gösterir.
             var cb = Cubuk(gerek > 0 ? kalan / (float)gerek : efK / (float)Gear.EFSANE_XP, CTA_MUREKKEP, 6); cb.AddToClassList("profil-cubuk"); kart.Add(cb);
             string svY = L.T("Seviye {0}", L_) + " · " + (gerek > 0 ? L.T("Sonraki seviyeye {0} XP", gerek - kalan) : efN > 0 ? L.T("Efsane {0}", efN) : L.T("En yüksek seviye"));
-            kart.Add(Yazi(svY, 12, "kalin"));
+            // 2026-12-04 inceleme (fikir 17:09 #4, §10.4): kartta beş kalın yazı yarışıyordu; kalın yalnız ad ve unvan.
+            kart.Add(Yazi(svY, 12));
             // 2026-11-26 inceleme (fikir 17:06 #1; Brawl Stars/Clash Royale profil kartında "Değiştir"): kartın Dolap'a götürdüğü yalnız
             // erişim etiketindeydi, gözle keşfedilmiyordu. Dipte tek satır + › (§7.4), yeni renk yok; erişim etiketi aynı.
-            var dg = Yazi(L.T("Görünümünü değiştir") + "  ›", 14, "kalin"); kart.Add(dg);
+            // 2026-12-04 inceleme (fikir 17:09 #4, §10.3): ok metne iki boşlukla ekliydi, EN ve ×2'de kayıyordu; ayrı öğe, metin daralır.
+            var dgS = new VisualElement(); dgS.pickingMode = PickingMode.Ignore; dgS.style.flexDirection = FlexDirection.Row; dgS.style.alignItems = Align.Center; kart.Add(dgS);
+            var dg = Yazi(L.T("Görünümünü değiştir"), 14); dg.pickingMode = PickingMode.Ignore; dg.style.flexShrink = 1; dgS.Add(dg);
+            var dgOk = Yazi("›", 14, "nasil-ok"); dgOk.pickingMode = PickingMode.Ignore; dgS.Add(dgOk);
             System.Action<UnvanBilgi> kartEtiket = u0 => Erisim.Etiket(kart, (p.Ad ?? L.T("Oyuncu")) + ", " + L.T(u0.ad) + Karakter.KademeEki(u0, p) + ", " + svY + ", " + L.T("Dünya sıralaman: {0}", SiraYaz(ds)) + ", " + L.T("Tarz") + " " + L.T(tz.ad) + ", " + L.T("{0} raketi", L.T(Gear.GEAR["raket"][gr.raket].ad)) + ". " + L.T("Görünümünü Dolap'ta değiştir"), "dugme");
             kartEtiket(un);
             // üç büyük sayı: kartın dışında, üç ayrı panel (taslak A). Büyük yazıda (K ≥ 1,35) alt alta.

@@ -68,6 +68,7 @@ namespace BirdieSmash.Game
 
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
         static BannerView serit; static bool seritAcik; static int sonX = int.MinValue, sonY = int.MinValue;
+        static Rect sonPx; static int sonSw, sonSh;
         static RewardedAd odullu; static bool odulluYukleniyor; static float odulluSonDeneme = -999;
         static RewardedInterstitialAd oto; static bool otoYukleniyor; static float otoSonDeneme = -999;
 
@@ -88,6 +89,10 @@ namespace BirdieSmash.Game
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
             if (!hazir) return;
             if (px == null) { if (serit != null && seritAcik) { serit.Hide(); seritAcik = false; } return; }
+            // 2026-12-04 inceleme (fikir 17:09 #5, pil): Oyna boştayken her kare yerel köprü (GetDeviceScale) + güvenli alan okunuyordu.
+            // Yer ve ekran boyu (Kalite basamağı çözünürlüğü değiştirir) aynıysa ve şerit açıksa hesap yok; gizleme yolu yukarıda aynı.
+            if (serit != null && seritAcik && px.Value == sonPx && Screen.width == sonSw && Screen.height == sonSh) return;
+            sonPx = px.Value; sonSw = Screen.width; sonSh = Screen.height;
             float olc = MobileAds.Utils.GetDeviceScale(); if (olc <= 0) olc = 1;
             // 2026-11-07 (yasin cihaz karesi: şerit kartların üstünde, sola yaslı): Kalite basamağı çözünürlüğü %85 / %70'e indiriyor
             // (Screen.SetResolution); Screen pikseli artık yerel piksel değil. Nokta = Screen pikseli / (ölçek × Screen/yerel genişlik).
