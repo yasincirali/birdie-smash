@@ -688,14 +688,17 @@ namespace BirdieSmash.Game
             // "artı n"; renk tek başına değil), Teknik sayfa o raketi anlatır. Sayfadan çıkınca deneme silinir (ayakkabı kipi gibi).
             // 2026-11-28 inceleme (fikir 12:06 #2): dene dokunuşu bütün alt sayfayı (yuva kartı, model listesi) baştan kuruyordu;
             // artık yalnız bu kap (Teknik + Takımın kartı) ve model kartlarının "denenen" sınıfı değişir (RaketDene).
-            denemeKap = new VisualElement(); c.Add(denemeKap); denemeKart.Clear(); denemeEtiket.Clear();
-            DenemeBolumKur(denemeKap, Y);
+            // 2026-12-04 inceleme (fikir 12:06 #4): raket yuvasında model seçmek için Yükselt, Kordaj ve Teknik + Takımın kabı
+            // kaydırılıyordu; asıl karar (hangi model) en alttaydı. Modeller artık deneme kabının üstünde; kap "ayrıntı" olarak
+            // altta kalır, denemenin anlık sonucu kartın kendi fark satırında (#1, DenemeFarkYaz).
+            denemeKap = new VisualElement(); denemeKart.Clear(); denemeEtiket.Clear(); denemeFark.Clear();
             c.Add(Grup(L.T("Modeller")));
             foreach (var m in Gear.GEAR[Y.m].Values) ModelKart(c, Y, m);
+            c.Add(denemeKap); DenemeBolumKur(denemeKap, Y);
             if (gr.eko.esit) c.Add(Yazi(L.T("Eşit şartlar açık: serbest maçta sayılmaz, kariyerde sayılır"), 12, "soluk"));
         }
 
-        VisualElement denemeKap; readonly Dictionary<string, VisualElement> denemeKart = new Dictionary<string, VisualElement>(); readonly Dictionary<string, string> denemeEtiket = new Dictionary<string, string>();
+        VisualElement denemeKap; readonly Dictionary<string, VisualElement> denemeKart = new Dictionary<string, VisualElement>(); readonly Dictionary<string, string> denemeEtiket = new Dictionary<string, string>(); readonly Dictionary<string, Label> denemeFark = new Dictionary<string, Label>();
         void DenemeBolumKur(VisualElement c, Yuva Y)
         {
             var gr0 = Ayar.gear; string dr_ = Y.k == "raket" && deneRaket != null && deneRaket != gr0.raket && Gear.GEAR["raket"].ContainsKey(deneRaket) ? deneRaket : null;
@@ -733,7 +736,15 @@ namespace BirdieSmash.Game
             // ediyordu; arcade oyuncu farkı çubuktan değil m.n cümlesinden ("Güç +6 · drive +4 · tatlı nokta dar") okur, kart yarıya
             // iner, büyük yazıda kaydırma azalır. Sayısal 5 çubuk sayfanın üstündeki "Takımın şimdi" kartında; seçince o kart yenilenir.
             Erisim.Etiket(kart, L.T(m.ad) + ", " + L.T(m.n) + ", " + durum + (denenir ? ", " + L.T(deneRaket == id ? "deneniyor" : "dokun, takımında dene") : ""), "metin", du == ModelDurum.Secili);
-            if (denenir) { denemeKart[id] = kart; denemeEtiket[id] = L.T(m.ad) + ", " + L.T(m.n) + ", " + durum; }
+            if (denenir)
+            {
+                denemeKart[id] = kart; denemeEtiket[id] = L.T(m.ad) + ", " + L.T(m.n) + ", " + durum;
+                // 2026-12-04 inceleme (fikir 12:06 #1): denemenin sonucu (Takımın kartı ▲/▼) listenin altında, görünmeyen yerde
+                // değişiyordu; dokunulan kartta "ne değişti" yoktu. Denenen kartta tek satır: en büyük artı ve en büyük eksi (işaret +
+                // yazı, renk tek başına değil). Satır kurulumda gizli durur, dokunuşta yalnız metin ve görünürlük yazılır.
+                var fark = Yazi("", 12, "kalin"); fark.pickingMode = PickingMode.Ignore; fark.style.marginTop = 6; kart.Add(fark); denemeFark[id] = fark;
+                DenemeFarkYaz(id);
+            }
             if (du == ModelDurum.Acik) kart.Add(Dugme(L.T("Seç"), () => ModelSec(Y, id), "model-dugme"));
             else if (du == ModelDurum.Alinir)
             {
@@ -742,6 +753,21 @@ namespace BirdieSmash.Game
             }
             // 2026-11-30 inceleme (fikir 12:06 #4, §7.3): kilitli kartın dibindeki "Sv N gerekli" pasif kutusu kalktı; başlıktaki kilit +
             // "Sv N · K seviye kaldı" aynı bilgiyi veriyor (erişim etiketi durum'la söyler), kategori sayfası 3–4 ölü kutu kısaldı.
+        }
+
+        void DenemeFarkYaz(string id)
+        {
+            if (!denemeFark.TryGetValue(id, out var f)) return;
+            bool d = id == deneRaket; f.style.display = d ? DisplayStyle.Flex : DisplayStyle.None; if (!d) return;
+            int[] yeni = Ayar.gear.CubuklarIle("raket", id), simdi = Gear.Cubuklar(Ayar.GSE); int ai = -1, ei = -1;
+            for (int i = 0; i < yeni.Length; i++)
+            {
+                int df = yeni[i] - simdi[i];
+                if (df > 0 && (ai < 0 || df > yeni[ai] - simdi[ai])) ai = i;
+                if (df < 0 && (ei < 0 || df < yeni[ei] - simdi[ei])) ei = i;
+            }
+            string a = ai >= 0 ? L.T(Gear.CUBUK_AD[ai]) + " +" + (yeni[ai] - simdi[ai]) : null, e = ei >= 0 ? L.T(Gear.CUBUK_AD[ei]) + " -" + (simdi[ei] - yeni[ei]) : null;
+            f.text = a != null && e != null ? a + " · " + e : a ?? e ?? L.T("Takımın değişmez");
         }
 
         void RaketDene(string id)
@@ -753,8 +779,9 @@ namespace BirdieSmash.Game
                 foreach (var kv in denemeKart)
                 {
                     bool d = kv.Key == deneRaket; kv.Value.EnableInClassList("denenen", d);
-                    Erisim.Etiket(kv.Value, denemeEtiket[kv.Key] + ", " + L.T(d ? "deneniyor" : "dokun, takımında dene"), "metin");
+                    Erisim.Etiket(kv.Value, denemeEtiket[kv.Key] + ", " + L.T(d ? "deneniyor" : "dokun, takımında dene") + (d ? ", " + denemeFark[kv.Key].text : ""), "metin");
                 }
+                foreach (var k in denemeFark.Keys) DenemeFarkYaz(k);
                 var Y = Gear.YuvaOf(yuvaAcik) ?? Gear.YUVA[0];
                 denemeKap.Clear(); DenemeBolumKur(denemeKap, Y);
                 if (!Ayar.reduce) { var k = denemeKap; k.AddToClassList("ant-liste"); k.AddToClassList("koz-solgun"); k.schedule.Execute(() => k.RemoveFromClassList("koz-solgun")).StartingIn(16); }

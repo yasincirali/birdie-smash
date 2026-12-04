@@ -257,7 +257,7 @@ namespace BirdieSmash.Game
             if (Ayar.reduce) { sv.scrollOffset = Vector2.zero; return; }
             float y0 = sv.scrollOffset.y, t0 = Time.realtimeSinceStartup;
             sv.schedule.Execute(() => { float t = Mathf.Clamp01((Time.realtimeSinceStartup - t0) / .25f); t = 1 - (1 - t) * (1 - t) * (1 - t); sv.scrollOffset = new Vector2(sv.scrollOffset.x, y0 * (1 - t)); Kalite.Hareket(); })
-                .Every(16).Until(() => sv.scrollOffset.y <= 0);
+                .Every(0).Until(() => sv.scrollOffset.y <= 0);   // 2026-12-04 inceleme (fikir 12:06 #2): Every(16) ProMotion'da (Kalite 120 Hz) değeri iki karede bir yazıyordu, kaydırma/sayaç titriyordu; değer süre bazlı (unscaledTime), Every(0) her karede.
         }
         public void AyarlarAc() { var once = gez.sekme; gez.Ac(Gezinti.AYAR); Uygula(once, true); }
         public void SeviyeYoluAc() { var once = gez.sekme; gez.Ac(Gezinti.SEVIYE); Uygula(once, true); }
