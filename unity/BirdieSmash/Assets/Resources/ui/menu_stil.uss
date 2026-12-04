@@ -934,7 +934,7 @@
 .sv-hedef-ac { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kisa .sv-hedef { margin-top: 6px; padding: 4px 12px; }
 .sv-yol { flex-direction: row; align-items: center; padding: 10px 12px; margin: 4px 0; border-radius: 12px; background-color: var(--cam); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt); }
-.sv-yol--buyuk { border-color: rgba(249, 210, 114, 0.45); }
+/* 2026-12-05 (fikir 02:09 #3): .sv-yol--buyuk altın kenarı kalktı; sayfada tek altın çerçeve sıradaki kart (numara + etiket büyüğü taşır). */
 .sv-yol--siradaki { border-color: rgba(255, 201, 60, 0.70); }
 .sv-yol-no { min-width: 64px; margin-right: 8px; flex-shrink: 0; }
 .sv-yol-orta { flex-grow: 1; flex-shrink: 1; min-width: 0; }

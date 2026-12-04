@@ -39,10 +39,11 @@ namespace BirdieSmash.Game
         // 2026-11-21 inceleme (fikir 22:06 #5): adın yanındaki "Yeni başlayan için" alt yazısı kalktı. ×2'de sarılıp kart başına üç
         // katman, ilk açılışta dokuz parça okutuyordu; ad + tek cümle Ayarlar'daki çip + cümleyle aynı dil. Fikirdeki "Önerilen"
         // rozeti alınmadı (rozet yok kuralı): öneri, Yardımlı'nın varsayılan seçili gelmesiyle zaten görünür.
+        // 2026-12-05 inceleme (fikir 02:09 #7): giriş ve Yarı yardımlı açıklaması üçer satırdı; ×2'de "Bununla başla" aşağı itiliyordu.
         void HareketSecKur()
         {
             var c = AltSayfaKur(L.T("Nasıl oynamak istersin?"));
-            var g = Yazi(L.T("Vuruşlar hep senin. Koşuyu ne kadar oyuncuna bırakacağını seç; Ayarlar'dan her zaman değişir."), 13, "etiket");
+            var g = Yazi(L.T("Vuruşlar hep senin. Koşuyu kime bırakacağını seç; Ayarlar'dan değişir."), 13, "etiket");
             g.style.whiteSpace = WhiteSpace.Normal; c.Add(g);
             hareketKart.Clear(); hareketTik.Clear();
             for (int i = 0; i < 3; i++)
