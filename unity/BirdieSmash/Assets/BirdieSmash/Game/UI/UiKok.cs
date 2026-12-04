@@ -369,7 +369,9 @@ namespace BirdieSmash.Game
             // (ör. Atölye) dükkânı o sekmenin altında sanıyordu. Bu sayfalarda çubukta seçim ve kapsül yok; gez.sekme değişmez,
             // Geri aynı sekmeye ve seçimine döner.
             bool sekmesiz = gez.Acik(Gezinti.DUKKAN) || gez.Acik(Gezinti.AYAR);
-            if (gosterge != null) { if (sekmesiz) gosterge.style.display = DisplayStyle.None; else gosterge.style.display = StyleKeyword.Null; }   // Null: USS kararı geri gelir (kısa/eski temalarda gizli)
+            // display değil opacity (2026-12-04 inceleme, fikir 22:09 #4): USS'in display kararı (kısa/eski temalarda gizli) hep geçerli,
+            // sekmesiz sayfada kapsül .15 sn solar, Geri'de aynı sürede belirir; hareketi azaltta anında (.az-hareket).
+            if (gosterge != null) { if (sekmesiz) gosterge.style.opacity = 0; else gosterge.style.opacity = StyleKeyword.Null; }
             for (int i = 0; i < SEKME_N; i++)
             {
                 bool on = (int)s == i; sekmeKok[i].style.display = on && tam == null ? DisplayStyle.Flex : DisplayStyle.None;
