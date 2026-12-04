@@ -5,20 +5,24 @@
 #   python3 tool/magaza_gorsel.py <kare klasörü> [çıktı = store_listing/gorsel]
 # Çıktı: <çıktı>/<dil>/<boy>/<NN>_<ad>.jpg, boy 6.9 (1320×2868) ve 6.5 (1284×2778). JPEG %92: PNG kare başı ~4 MB, depo
 # büyümesin; App Store ikisini de kabul eder, saydamlık yok.
-# Yerleşim: üstte Gün Batımı zemini (#1A1221, menüyle aynı) üstünde başlık (Baloo 2 ExtraBold, 2026-10-29 Tüycükler, oyunun
-# başlık yazısı) ve güneş turuncusu çizgi; altta oyun karesi %80 ölçekte, yuvarlak köşeli. Kare kırpılmaz: HUD (skor,
-# ralli) okunur kalır.
-# 6,5": aynı tuval 1284 genişliğe ölçeklenir (yükseklik 2790), ortadan 2778'e kırpılır (en-boy farkı %0,4; yalnız zemin
-# kırpılır, kare ve başlık değil).
-# Smaç sahnesinin iki adayı (_a, _b) vardır; SECIM'de hangisi kullanılacağı yazılır (gözle seçilir).
+# Yerleşim (2026-12-04, yasin: "maç içi dikkat çekici görseller"; menüler 22 Kas'ta Stadyum Pop mavisine geçti): zemin oyunun
+# --ink mavisi (#2659BE → #163C8E, docs/arayuz_tasarim_dili.md §8), başlık Baloo 2 ExtraBold beyaz, altında --sun çizgisi (tek vurgu).
+# Maç sahneleri "tam": kare tuval genişliğinde, alttan taşar (yalnız güç çubuğunun altı kırpılır); oyuncular ve kort %25 büyük
+# görünür. Menü sahneleri "kart": kare %80, yuvarlak köşeli, kırpılmaz (sekme çubuğu yarım kalmasın). Eski Gün Batımı düzeni kalktı.
+# Kare uydurulmaz, yalnız ölçeklenir/kırpılır (Apple 2.3.3: gerçek uygulama görüntüsü).
+# 6,5": aynı tuval 1284 genişliğe ölçeklenir (yükseklik 2790), ortadan 2778'e kırpılır (en-boy farkı %0,4).
+# Smaç sahnesinin adayları (_a/_b, alçak kamerada _06_smac_alcak_a/_b) vardır; SECIM dil başına hangisi (gözle seçilir).
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(KOK, 'unity', 'BirdieSmash', 'Assets', 'Resources', 'fonts')
-ZEMIN, GUNES, YAZI = (0x1A, 0x12, 0x21), (0xFF, 0xA0, 0x4D), (0xF3, 0xEA, 0xEE)
+UST, ALT, GUNES, YAZI, KENAR = (0x26, 0x59, 0xBE), (0x16, 0x3C, 0x8E), (0xFF, 0xC9, 0x3C), (0xFF, 0xFF, 0xFF), (0x14, 0x24, 0x4F)
+ZEMIN = ALT
 W, H = 1320, 2868
-SECIM = {'01_smac': '01_smac_a'}
+# r346: TR'de en iyi smaç anı yayın kamerasında, EN'de alçak kamerada (sıçrama + vuruş halkası, oyuncu büyük).
+SECIM = {('tr', '01_smac'): '01_smac_a', ('en', '01_smac'): '06_smac_alcak_a'}
+TAM = {'01_smac', '02_ralli', '05_imza'}
 BASLIK = {
     '01_smac':     {'tr': 'Sıçra, smaçla,\nsayıyı bitir',         'en': 'Jump. Smash.\nWin the point.'},
     '02_ralli':    {'tr': 'Uzun ralliler,\ncoşan tribünler',       'en': 'Long rallies,\nroaring crowds'},
@@ -27,31 +31,41 @@ BASLIK = {
     '05_imza':     {'tr': 'Her rakibin bir\nimza vuruşu var',      'en': 'Every rival has a\nsignature shot'},
 }
 
-def yuvarla(im, r):
-    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.size[0] - 1, im.size[1] - 1), r, fill=255)
-    out = Image.new('RGB', im.size, ZEMIN); out.paste(im, (0, 0), m); return out, m
+def zemin():
+    c = Image.new('RGB', (W, H)); d = ImageDraw.Draw(c)
+    for y in range(H): t = y / (H - 1); d.line([(0, y), (W, y)], fill=tuple(round(UST[i] + (ALT[i] - UST[i]) * t) for i in range(3)))
+    return c
 
-def tuval(kare, metin):
-    c = Image.new('RGB', (W, H), ZEMIN); d = ImageDraw.Draw(c)
-    f = ImageFont.truetype(os.path.join(FONT, 'Baloo2-ExtraBold.ttf'), 132)
-    ust = 150; d.multiline_text((W // 2, ust), metin, font=f, fill=YAZI, anchor='ma', align='center', spacing=10)
-    alt = d.multiline_textbbox((W // 2, ust), metin, font=f, anchor='ma', align='center', spacing=10)[3]
-    d.rounded_rectangle((W // 2 - 70, alt + 40, W // 2 + 70, alt + 52), 6, fill=GUNES)
-    y0 = alt + 110; kh = H - y0 - 70; k = kh / kare.size[1]; kw = int(kare.size[0] * k)
-    kare = kare.convert('RGB').resize((kw, kh), Image.LANCZOS); kare, m = yuvarla(kare, 56)
-    c.paste(kare, ((W - kw) // 2, y0), m); return c
+def baslik(c, metin):
+    d = ImageDraw.Draw(c); f = ImageFont.truetype(os.path.join(FONT, 'Baloo2-ExtraBold.ttf'), 132)
+    ust = 150; d.multiline_text((W // 2, ust), metin, font=f, fill=YAZI, anchor='ma', align='center', spacing=6)
+    alt = d.multiline_textbbox((W // 2, ust), metin, font=f, anchor='ma', align='center', spacing=6)[3]
+    d.rounded_rectangle((W // 2 - 70, alt + 36, W // 2 + 70, alt + 50), 7, fill=GUNES); return alt + 50
+
+def maske(w, h, r, alt_acik=False):
+    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1 + (r * 2 if alt_acik else 0)), r, fill=255); return m
+
+def tuval(kare, metin, tam):
+    c = zemin(); y0 = baslik(c, metin); kare = kare.convert('RGB')
+    if tam:   # tuval genişliği, alttan taşar
+        y0 += 80; k = kare.resize((W, round(kare.size[1] * W / kare.size[0])), Image.LANCZOS).crop((0, 0, W, H - y0))
+        c.paste(k, (0, y0), maske(W, H - y0, 64, True)); return c
+    y0 += 70; kh = H - y0 - 70; kw = round(kare.size[0] * kh / kare.size[1])
+    k = kare.resize((kw, kh), Image.LANCZOS); x0 = (W - kw) // 2
+    ImageDraw.Draw(c).rounded_rectangle((x0 - 5, y0 - 5, x0 + kw + 4, y0 + kh + 4), 61, fill=KENAR)
+    c.paste(k, (x0, y0), maske(kw, kh, 56)); return c
 
 def main():
     if len(sys.argv) < 2: print(__doc__ or 'kullanım: magaza_gorsel.py <kare klasörü> [çıktı]'); sys.exit(2)
     src = sys.argv[1]; dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(KOK, 'store_listing', 'gorsel'); n = 0
     for dil in ('tr', 'en'):
         for sahne, b in BASLIK.items():
-            ad = SECIM.get(sahne, sahne); p = os.path.join(src, f'{dil}_{ad}.png')
+            ad = SECIM.get((dil, sahne), sahne); p = os.path.join(src, f'{dil}_{ad}.png')
             if not os.path.exists(p): p = os.path.join(src, f'{dil}_{ad}_yok.png')
             if not os.path.exists(p): print('YOK:', dil, sahne); continue
             kare = Image.open(p)
             if kare.size != (W, H): print(f'UYARI {dil}_{ad}: kare {kare.size}, beklenen {(W, H)}')
-            c = tuval(kare, b[dil])
+            c = tuval(kare, b[dil], sahne in TAM)
             for boy, (bw, bh) in (('6.9', (W, H)), ('6.5', (1284, 2778))):
                 o = c if boy == '6.9' else c.resize((bw, round(H * bw / W)), Image.LANCZOS)
                 if o.size[1] != bh: t = (o.size[1] - bh) // 2; o = o.crop((0, t, bw, t + bh))

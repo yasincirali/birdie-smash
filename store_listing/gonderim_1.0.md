@@ -13,8 +13,9 @@ ekran görüntüleri (6.9" ve 6.5", EN/TR) repoda.
 yasin 3 Ara: "birdie yi mağazalara gönderelim artık". Aday **1.0.0 (237)** (main db4478ad, #232 + #233; günlükte Game Center +
 iCloud KV yetkisi, gerçek AdMob kimliği, ATT metni var). 227'den sonra menü cilası ve oda kodu değişti, bu yüzden 1. maddedeki
 TestFlight denemesi 237'de yeniden yapılır. Mağaza metinleri sınır içinde (EN açıklama 3998/4000, anahtar kelime 100/100).
-Ekran görüntüleri 5 Kas tarihli (menüler 22 Kas'ta yenilendi): oyun karelerini gösterdikleri için gönderimi engellemez,
-yenilemek isteğe bağlı. Android/Play hattı yok; bu gönderim yalnız App Store. Kalan adımlar aşağıdaki listeyle aynı.
+Ekran görüntüleri 4 Ara'da yenilendi (CI ekran turu r346, güncel menüler, Stadyum Pop mavisi): `store_listing/gorsel/<dil>/6.9`
+ve `6.5`. App Preview videosu (25,5 sn, 886×1920, TR/EN) `store_listing/preview_video/` ile üretilir; teslim dosyaları proje
+klasöründe `birdie-smash/magaza/onizleme-2026-12-04/` (repoya girmez). ASC › 6,9" ekran › App Previews'a dil başına yüklenir. Android/Play hattı yok; bu gönderim yalnız App Store. Kalan adımlar aşağıdaki listeyle aynı.
 
 ## Durum 2026-11-29: kalan adımlar (yeni oturum buradan başlar)
 
