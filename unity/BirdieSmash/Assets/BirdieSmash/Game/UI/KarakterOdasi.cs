@@ -370,8 +370,11 @@ namespace BirdieSmash.Game
             if (vitrinOdak == null) return; vitrinOdak.Clear(); var vt = root.vitrin;
             // raket tezgâhında figür görünmez: Yüz/Ayak/Tutuş anlamsız, parça rayı aşağıda (2026-10-30)
             if (vt.hedefGec >= 1) return;
-            var ad = new[] { "Yüz", "Ayak", "Tutuş" }; var od = new[] { Vitrin.YUZ, Vitrin.AYAK, Vitrin.TUTUS }; var sim = new[] { Ikonlar.Yuz, Ikonlar.Ayak, Ikonlar.Tutus };
-            for (int i = 0; i < 3; i++)
+            // 2026-12-04 (yasin, menü son taraması: "Dolapta yüz ayakkabıyı tekilleştirelim, alttaki simgeyi kaldırabiliriz"): Yüz ve
+            // Ayak yakın planı yan yuvalardaki Yüz/Ayakkabı düğmeleriyle aynı işi yapıyordu (KarakterOdakAyarla kamerayı oraya götürür).
+            // Alt satırda yalnız Tutuş kalır: yan yuvalarda karşılığı yok (Raket › Grip yakın planına tek dokunuşla gider).
+            var ad = new[] { "Tutuş" }; var od = new[] { Vitrin.TUTUS }; var sim = new[] { Ikonlar.Tutus };
+            for (int i = 0; i < ad.Length; i++)
             {
                 int o = od[i]; bool sec = vt.odak == o && vt.hedefGec < 1;
                 var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("odak-dugme"); if (sec) d.AddToClassList("odak-dugme--secili");

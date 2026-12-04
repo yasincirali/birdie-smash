@@ -364,11 +364,18 @@ namespace BirdieSmash.Game
             var s = gez.sekme; string ustS = gez.Ust; bool tamSayfa = ustS != null && !Gezinti.AltSayfa(ustS);
             // Yığındaki son tam sayfa (alt sayfa açıkken altında duran)
             string tam = null; if (tamSayfa) tam = ustS; else if (gez.Derinlik > 1) tam = gez.Acik(Gezinti.LISANS) ? Gezinti.LISANS : gez.Acik(Gezinti.NASIL) ? Gezinti.NASIL : gez.Acik(Gezinti.AYAR) ? Gezinti.AYAR : gez.Acik(Gezinti.ANTRENMAN) ? Gezinti.ANTRENMAN : null;
+            // 2026-12-04 (yasin, menü son taraması: "Tüy dükkanına gidince altta seçili sekmeyi kaldır, geri gelince previous state
+            // gelmeli"): üst çubuktan açılan Tüy dükkânı ve Ayarlar hiçbir sekmenin sayfası değil; altta sekme seçili görünmesi
+            // (ör. Atölye) dükkânı o sekmenin altında sanıyordu. Bu sayfalarda çubukta seçim ve kapsül yok; gez.sekme değişmez,
+            // Geri aynı sekmeye ve seçimine döner.
+            bool sekmesiz = gez.Acik(Gezinti.DUKKAN) || gez.Acik(Gezinti.AYAR);
+            if (gosterge != null) { if (sekmesiz) gosterge.style.display = DisplayStyle.None; else gosterge.style.display = StyleKeyword.Null; }   // Null: USS kararı geri gelir (kısa/eski temalarda gizli)
             for (int i = 0; i < SEKME_N; i++)
             {
                 bool on = (int)s == i; sekmeKok[i].style.display = on && tam == null ? DisplayStyle.Flex : DisplayStyle.None;
                 if (sekmeDugme[i] != null)
                 {
+                    on &= !sekmesiz;
                     sekmeDugme[i].EnableInClassList("sekme--secili", on); var b = sekmeDugme[i].userData as ErisimBilgi; if (b != null) b.secili = on;
                     var im = sekmeDugme[i].Q<Image>(null, "sekme-ikon"); if (im != null) im.tintColor = on ? CTA_MUREKKEP : SEKME_SOLUK;   // 2026-11-22 Stadyum Pop: beyaz çubuk, seçili sarı hap üstünde mürekkep   // seçili: limon dolgu üstünde koyu simge; 2026-10-27 yön C: dolgu yok, turuncu simge
                 }
