@@ -863,10 +863,16 @@
 .buyuk-yazi .ant-cift .ikincil-kart { flex-basis: auto; }
 
 /* 2026-11-06 reklam şeridi yer tutucusu (Game/Reklam.cs): sekme çubuğunun üstünde 50 pt, sekme çubuğuyla aynı zemin ailesi
-   (biraz koyu), üstte 1 pt çizgi; yazı küçük ve soluk, dikkat çekmez. SDK gelince şerit bu kutunun içine yerleşir. */
+   (biraz koyu), üstte 1 pt çizgi. SDK gelince şerit bu kutunun içine yerleşir. 2026-12-04: kutuda yazı yok (yer tutucu yazısı
+   2026-11-08'de kalktı); zemin bilerek tokenların biraz altında, şerit yüklenene kadar gözü çekmesin. */
 /* 2026-11-11: bant üstte (gövdenin ilk çocuğu, güvenli alanın altında); çizgi artık altında. */
 .reklam-alani { flex-shrink: 0; height: 50px; background-color: rgb(12, 30, 80); border-bottom-width: 1px; border-color: var(--ln);
-                align-items: center; justify-content: center; display: none; }
+                align-items: center; justify-content: center; display: none;
+                transition-property: height; transition-duration: 0.25s; transition-timing-function: ease-out; }
+/* 2026-12-04 inceleme (fikir 07:06 #4): şerit ağdan rastgele bir anda yüklenince bant 0 → 58 pt tek karede açılıp tüm Oyna'yı
+   itiyordu; .25 sn ease-out açılır (oturumda bir kez; yeniden kurulan menü yüksekliği doğrudan alır, geçiş yok). Native şerit
+   bant tam boya oturunca görünür (UiKok.ReklamSeritYeri "oturdu"). Hareketi azaltta anında. */
+.az-hareket .reklam-alani { transition-duration: 0s; }
 /* 2026-11-07 Profil ad alanı yer tutucusu (ProfilEkran): alanın içinde, metin başlangıcına hizalı, dokunuşu geçirir. */
 .ad-yer-tutucu { position: absolute; left: 12px; top: 0; bottom: 0; -unity-text-align: middle-left; }
 

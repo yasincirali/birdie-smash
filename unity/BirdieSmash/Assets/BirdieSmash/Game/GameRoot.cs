@@ -707,6 +707,15 @@ namespace BirdieSmash.Game
         bool rekKart, rekGoruldu, rekIzlendi, rekDenendi;
         static OdulluReklam.Durum RekDurum() { return OdulluReklam.Durum.Oku(PlayerPrefs.GetString(OdulluReklam.ANAHTAR, "")); }
         static void RekYaz(OdulluReklam.Durum d) { PlayerPrefs.SetString(OdulluReklam.ANAHTAR, d.Yaz()); PlayerPrefs.Save(); }
+        // 2026-12-04 inceleme (fikir 07:06 #1): teklif yüzde değil Tüy miktarını söyler ("+12 Tüy"); oyuncu yüzde hesaplamaz.
+        // Dizge yalnız ödül değişince kurulur (IMGUI her kare çizer, karede format/ayırma yok).
+        string rekEtiket; int rekEtiketTuy = -1;
+        public string ReklamEtiket()
+        {
+            int t = odul != null ? odul.tuy : 0;
+            if (t != rekEtiketTuy || rekEtiket == null) { rekEtiketTuy = t; rekEtiket = L.T("+{0} Tüy · reklam izle", OdulluReklam.Ek(t)); }
+            return rekEtiket;
+        }
         public bool ReklamUygun(bool baskaIkincil)
         {
             if (!rekKart || odul == null) return false;
@@ -720,9 +729,17 @@ namespace BirdieSmash.Game
             if (!rekKart || odul == null || rekDenendi) return; rekDenendi = true; var o = odul;
             ReklamSdk.OdulluGoster(k =>
             {
-                if (!k || o != odul) return;   // yarıda kapandı ya da kart değişti: ödül yok, düğme bu maç bir daha çıkmaz
-                Ayar.gear.ReklamOdulu(o); var d = RekDurum(); OdulluReklam.Izlendi(d, OdulluReklam.Gun(System.DateTime.Now)); RekYaz(d);
-                rekIzlendi = true; Yerel.Hap("tick"); PlayerPrefs.Save(); Bulut.Yaz();
+                // 2026-12-04 inceleme (fikir 07:06 #6): açılmadı/yarıda kapandıysa oyuncu nedenini görür (SDK ikisini ayırmıyor);
+                // eskiden düğme sessizce kayboluyordu. Ret sayacına dokunulmaz.
+                if (!k) { if (o == odul && ekran == Ekran.Bitti) bittiIpucu = L.T("Reklam açılmadı, ödül eklenmedi"); return; }
+                if (o != odul) return;   // kart değişti: ödül yok, düğme bu maç bir daha çıkmaz
+                // 2026-12-04 inceleme (fikir 07:06 #2, #3): ödül satırı (online yoldaki gibi) izlemenin karşılığını söyler; disk kaydı
+                // karta dönülen karede değil ertelenen kayıtta (TAKILMA YOK: Save + Bulut.Yaz perde arkasına). Sayaç SetString'le
+                // bellekte; Ayar.Kaydet PlayerPrefs.Save'i de yapar, arka plana geçişte OnApplicationPause kaydı kapsar.
+                int ek = Ayar.gear.ReklamOdulu(o); var d = RekDurum(); OdulluReklam.Izlendi(d, OdulluReklam.Gun(System.DateTime.Now));
+                PlayerPrefs.SetString(OdulluReklam.ANAHTAR, d.Yaz());
+                if (ek > 0) bittiIpucu = L.T("Reklam ödülü: +{0} Tüy", ek);
+                rekIzlendi = true; Yerel.Hap("tick"); ReklamKaydiErtele();
             });
         }
         // ---- final ve online maç sonu otomatik ödüllü reklam (2026-11-27; kural Core/OdulluReklam, giriş ekranı Hud.OtoRekCiz) ----
@@ -751,9 +768,10 @@ namespace BirdieSmash.Game
             {
                 if (!k || ekran != Ekran.Bitti || o != odul) return;   // yarıda kapandı (SDK uyardı) ya da kart değişti: ödül yok
                 if (onl) { Ayar.gear.ReklamOduluSabit(ek); bittiIpucu = L.T("Reklam ödülü: +{0} Tüy", ek); } else Ayar.gear.ReklamOdulu(o);
-                Yerel.Hap("tick"); PlayerPrefs.Save(); Bulut.Yaz();
+                Yerel.Hap("tick"); ReklamKaydiErtele();   // 2026-12-04 (fikir 07:06 #3): opt-in yoluyla aynı ertelenen kayıt
             });
         }
+        void ReklamKaydiErtele() { kaydetBekle = true; bulutBekle = true; kayitErteleT = Time.unscaledTime + KAYIT_ERTELE; }
         void OtoRekTik() { if (otoRek && ekran == Ekran.Bitti && OtoRekKalan <= 0) OtoRekIzle(); }
 
         void ReklamKartKapat()
@@ -1110,7 +1128,8 @@ namespace BirdieSmash.Game
         // 2026-10-31 (Unity incelemesi O1): görev tamamlanınca tam kayıt (JSON + ~20 PlayerPrefs anahtarı) vuruş anında yapılıyordu;
         // tek kare takılma. Sayı arasına, duraklatmaya ya da menüye ertelenir; arka plana geçişte de yazılır (OnApplicationPause).
         bool kaydetBekle; float kayitErteleT; const float KAYIT_ERTELE = 2.6f;   // maç sonu sevinci döngüsü 2,4 sn (PlayerView.SevincSure) + pay
-        void BekleyenKayit() { Basarim.Yaz(); if (!kaydetBekle) return; kaydetBekle = false; Ayar.Kaydet(); }
+        bool bulutBekle;   // reklam ödülü buluta da ertelenerek gider (2026-12-04, fikir 07:06 #3)
+        void BekleyenKayit() { Basarim.Yaz(); if (!kaydetBekle) return; kaydetBekle = false; Ayar.Kaydet(); if (bulutBekle) { bulutBekle = false; Bulut.Yaz(); } }
         void Update()
         {
             FitCamera(); Cokme.Tik(this);
