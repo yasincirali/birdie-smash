@@ -21,7 +21,7 @@ permissions:
 jobs:
   ekran:
     runs-on: ubuntu-latest
-    timeout-minutes: 90   # 2026-10-29: mağaza kareleri ayrı oyuncu çalıştırması (~10-20 dk eklenir)
+    timeout-minutes: 180   # 2026-12-05: video turu (~55 dk) + iki boyda mağaza kareleri (~45 dk) r352'de 120 dk sınırında kesildi, sonuç yazılamadı
     steps:
       - uses: actions/checkout@v4
 
@@ -75,8 +75,10 @@ jobs:
           # 2026-10-27 ikinci tur: altı dal yeni kare ekledi (r42 832 sn); sınır 1500 → 2400 sn, iş sınırı 60 dk.
           # 2026-11-12: tur r151'de 1875 sn sürdü; r152 ve r154 2400 sn sınırında kesildi (son bölümler ve perf satırları yazılmadı). Sınır 3300 sn.
           # 2026-11-12 kısa tur: `ekran/kisa-*` dalı yalnız Dolap vitrinini çeker (EkranTuru kip "dolap"); tam tur 90 dk iş sınırını aşıyordu.
+          # 2026-12-04 App Preview (`ekran/video-*`, Game/VideoTuru.cs): tam tur yerine sabit adımlı video kareleri; mağaza kareleri adımı da koşar.
           # 2026-11-13 görsel kısa tur: `ekran/kisa-gorsel-*` klip şeritleri (oyuncak), file çarpması ve Oyna afişi (EkranTuru kip "gorsel").
-          KIP=""; case "$GITHUB_REF_NAME" in ekran/kisa-yazi-*) KIP="-bskip yazi";; ekran/kisa-gorsel-*) KIP="-bskip gorsel";; ekran/kisa-saha-*) KIP="-bskip saha";; ekran/kisa-reklam-*) KIP="-bskip reklam";; ekran/kisa-sonsuz-*) KIP="-bskip sonsuz";; ekran/kisa-*) KIP="-bskip dolap";; esac
+          KIP=""; case "$GITHUB_REF_NAME" in ekran/kisa-yazi-*) KIP="-bskip yazi";; ekran/kisa-gorsel-*) KIP="-bskip gorsel";; ekran/kisa-saha-*) KIP="-bskip saha";; ekran/kisa-reklam-*) KIP="-bskip reklam";; ekran/kisa-sonsuz-*) KIP="-bskip sonsuz";; ekran/kisa-*) KIP="-bskip dolap";; ekran/video-*) KIP="-bskip video";; esac
+          case "$GITHUB_REF_NAME" in ekran/video-s-*) KIP="$KIP -bssec ${GITHUB_REF_NAME#ekran/video-s-}";; esac
           timeout 3300 xvfb-run -a -s "-screen 0 800x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -bsekran "$RUNNER_TEMP/ekran" $KIP &
           # Takılma tanısı: 150 sn sonra hâlâ ilk karelerdeyse yığın dökümü (gdb, tüm iş parçacıkları).
@@ -96,10 +98,22 @@ jobs:
           [ -n "$EXE" ] || { echo "oyuncu yok"; exit 0; }
           mkdir -p "$RUNNER_TEMP/ekran/magaza"
           export LIBGL_ALWAYS_SOFTWARE=1
-          timeout 1500 xvfb-run -a -s "-screen 0 1400x3000x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/magaza/player.log" -bsekran "$RUNNER_TEMP/ekran/magaza" -bskip magaza || echo "mağaza oyuncusu çıkış kodu $?"
+          SEC=""; case "$GITHUB_REF_NAME" in ekran/video-s-*) SEC="-bssec ${GITHUB_REF_NAME#ekran/video-s-}";; esac
+          timeout 3000 xvfb-run -a -s "-screen 0 2100x3000x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/magaza/player.log" -bsekran "$RUNNER_TEMP/ekran/magaza" -bskip magaza $SEC || echo "mağaza oyuncusu çıkış kodu $?"
           ls -la "$RUNNER_TEMP/ekran/magaza"
           grep -E "EkranTuru|Exception|Error" "$RUNNER_TEMP/ekran/magaza/player.log" | grep -v ALSA | tail -30 || true
+
+      # 2026-12-04 App Preview: VideoTuru'nun JPEG karelerini bölüm başına mp4'e çevirir (30 fps, H.264, kurgu kaynağı; yüksek
+      # kalite: kurguda yeniden kodlanacak). Kareler silinir ki ekran-sonuc dalı şişmesin.
+      - name: video bölümlerini kodla
+        if: always() && startsWith(github.ref_name, 'ekran/video-')
+        run: |
+          V="$RUNNER_TEMP/ekran/video"; [ -d "$V" ] || { echo "video karesi yok"; exit 0; }
+          which ffmpeg || { sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          for d in "$V"/*/; do n=$(basename "$d"); ls "$d"*.jpg > /dev/null 2>&1 || continue
+            ffmpeg -loglevel error -y -framerate 30 -i "$d%04d.jpg" -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p "$V/$n.mp4" && rm -rf "$d"; done
+          ls -la "$V"
 
       - uses: actions/upload-artifact@v4
         if: always()

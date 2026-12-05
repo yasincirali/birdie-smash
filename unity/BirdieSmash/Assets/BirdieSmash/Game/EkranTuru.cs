@@ -43,7 +43,7 @@ namespace BirdieSmash.Game
         {
             var a = System.Environment.GetCommandLineArgs(); string d = null;
             string kip = null;
-            for (int i = 0; i < a.Length - 1; i++) { if (a[i] == "-bsekran") d = a[i + 1]; if (a[i] == "-bskip") kip = a[i + 1]; }
+            for (int i = 0; i < a.Length - 1; i++) { if (a[i] == "-bsekran") d = a[i + 1]; if (a[i] == "-bskip") kip = a[i + 1]; if (a[i] == "-bssec") sec = a[i + 1].Split('+', ','); }
             if (d == null) return;
             var g = new GameObject("ekran_turu"); var t = g.AddComponent<EkranTuru>(); t.dir = d; t.kip = kip; DontDestroyOnLoad(g);
         }
@@ -60,6 +60,7 @@ namespace BirdieSmash.Game
             // Bekçi: ana döngü takılırsa nerede takıldığını günlükten görmek için 10 sn'de bir kare sayısı ve son adım.
             var bekci = new System.Threading.Thread(() => { for (int i = 0; i < 300; i++) { System.Threading.Thread.Sleep(10000); Debug.Log("EkranTuru bekçi: kare " + kare + " adım " + adim); } }); bekci.IsBackground = true; bekci.Start();
             GameRoot.geriKapali = true; UiKok.OdulAnlariKapali = true; L.EksikTopla = true; yield return null; root = FindFirstObjectByType<GameRoot>(); Debug.Log("EkranTuru GameRoot " + (root != null));
+            if (kip == "video") { yield return VideoTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-04: App Preview kareleri (Game/VideoTuru.cs)
             if (kip == "magaza") { yield return MagazaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-10-29: mağaza kareleri (Game/MagazaTuru.cs)
             // 2026-11-12 kısa tur (`ekran/kisa-*` dalı → `-bskip dolap`): katalog büyüdükçe tam tur + derleme 90 dk iş sınırını aştı (r157 kare
             // yazamadan iptal oldu). Dolap işi yalnız açılış, menü ve varyant/eşya vitrinini çeker; tam tur öteki `ekran/**` dallarında sürer.

@@ -1140,6 +1140,10 @@ namespace BirdieSmash.Game
         bool kaydetBekle; float kayitErteleT; const float KAYIT_ERTELE = 2.6f;   // maç sonu sevinci döngüsü 2,4 sn (PlayerView.SevincSure) + pay
         bool bulutBekle;   // reklam ödülü buluta da ertelenerek gider (2026-12-04, fikir 07:06 #3)
         void BekleyenKayit() { Basarim.Yaz(); if (!kaydetBekle) return; kaydetBekle = false; Ayar.Kaydet(); if (bulutBekle) { bulutBekle = false; Bulut.Yaz(); } }
+        // 2026-12-04 App Preview kaydı (EkranTuru.VideoTuru): yazılım GL'de kare hızı düşük; 0,05 sınırı oyunu yavaşlatırdı. >0 iken
+        // maç bu sabit adımla ilerler (kayıt 30 fps). Oyuncuda hep 0.
+        public static float SabitDt;
+
         // Kare sonunda tek disk yazımı (2026-12-05, fikir 07:09 #1): o karede kaç ekonomi yazımı olursa olsun bir PlayerPrefs.Save.
         // 2026-12-05 (stabilite/performans turu): maç bitiş karesinde Gear.Odul → EkoYaz bayrağı koyuyor, Save zafer sevincinin ilk
         // karesine düşüyordu (12 Kas kuralı: maç sonunda yazım sevinç bitince). Maç sürerken ve sevinçte disk yazımı ertelenen kayda
@@ -1153,7 +1157,7 @@ namespace BirdieSmash.Game
         void Update()
         {
             FitCamera(); Cokme.Tik(this);
-            float dt = Mathf.Min(.05f, Time.unscaledDeltaTime);
+            float dt = SabitDt > 0 ? SabitDt : Mathf.Min(.05f, Time.unscaledDeltaTime);
             OnlineTik(dt); OtoRekTik();
             if (sesAcT >= 0) { sesAcT += Time.unscaledDeltaTime; float sesK = Mathf.Min(1, sesAcT / .25f); AudioListener.volume = Ayar.ses ? sesK : 0; if (sesK >= 1 || paused) { if (paused) AudioListener.volume = Ayar.ses ? 1 : 0; sesAcT = -1; } }
             // 2026-11-12 (yasin: "sayı sonrası animasyonda kasma, maç sonu sevinçte donma"): kayıt (JSON + senkron PlayerPrefs.Save +
@@ -1437,6 +1441,7 @@ namespace BirdieSmash.Game
         void OnEvent(GameEvent e)
         {
             var at = Kit.W(e.x, e.y, e.z); bool mine = e.who == "me"; bool rm = Ayar.reduce; var M = match;
+            if (EkranTuru.OlayGunluk != null) EkranTuru.OlayGunluk(e);   // 2026-12-05 App Preview: ses olaylarının kare numarası (VideoTuru); oyuncuda hep null
             // Konum panı (Sfx.pan notu): ekrandaki yatay konum, kamera her ekranda farklı çözüldüğü için görüntü noktasından.
             if (sfx != null && cam != null) sfx.pan = Mathf.Clamp((cam.WorldToViewportPoint(at).x - .5f) * 2 * Sfx.PAN_AZAMI, -Sfx.PAN_AZAMI, Sfx.PAN_AZAMI);
             Color limon = Kit.Hex("#d8ff5a");

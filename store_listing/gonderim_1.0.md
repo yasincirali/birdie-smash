@@ -13,8 +13,11 @@ ekran görüntüleri (6.9" ve 6.5", EN/TR) repoda.
 yasin 3 Ara: "birdie yi mağazalara gönderelim artık". Aday **1.0.0 (237)** (main db4478ad, #232 + #233; günlükte Game Center +
 iCloud KV yetkisi, gerçek AdMob kimliği, ATT metni var). 227'den sonra menü cilası ve oda kodu değişti, bu yüzden 1. maddedeki
 TestFlight denemesi 237'de yeniden yapılır. Mağaza metinleri sınır içinde (EN açıklama 3998/4000, anahtar kelime 100/100).
-Ekran görüntüleri 5 Kas tarihli (menüler 22 Kas'ta yenilendi): oyun karelerini gösterdikleri için gönderimi engellemez,
-yenilemek isteğe bağlı. Android/Play hattı yok; bu gönderim yalnız App Store. Kalan adımlar aşağıdaki listeyle aynı.
+Ekran görüntüleri 5 Ara'da yenilendi (CI ekran turu r353, r361-r363; 7 sahne: smaç, galibiyet + Tüy, garip görünümler, tur
+mekânı, imza vuruşu, kariyer, ralli): `store_listing/gorsel/<dil>/6.9`, `6.5` ve `ipad13` (2064×2752; uygulama evrensel olduğu için
+iPad 13" seti zorunlu). App Preview videosu (25,3 sn, 886×1920, TR/EN, oyunun vuruş sesleriyle) `store_listing/preview_video/` ile
+üretilir; teslim dosyaları proje klasöründe `birdie-smash/magaza/onizleme-2026-12-05/` (repoya girmez). ASC › 6,9" ekran › App
+Previews'a dil başına yüklenir; iPad önizleme videosu yok (isteğe bağlı). Android/Play hattı yok; bu gönderim yalnız App Store. Kalan adımlar aşağıdaki listeyle aynı.
 
 ## Durum 2026-11-29: kalan adımlar (yeni oturum buradan başlar)
 
@@ -124,7 +127,8 @@ ASC › iOS App › **1.0 Prepare for Submission**:
 1. Sürüm numarası alanı **1.0.0** olsun (build'lerin sürüm adı artık 1.0.0; ASC "1.0" yazıyorsa düzelt).
 2. Her dil için: Promotional Text, Description, Keywords, Support URL ← `store_listing/<dil>/*.txt`. **Marketing URL** `https://murphysoft.app/birdie-smash/`
    (AdMob app-ads.txt dosyasını bu alan adında arar; dosya yayında).
-3. **Screenshots › iPhone 6.9"**: `store_listing/gorsel/<dil>/6.9/01…05` sırayla (6.5" isteğe bağlı, aynı klasörün 6.5'i).
+3. **Screenshots › iPhone 6.9"**: `store_listing/gorsel/<dil>/6.9/01…07` sırayla (6.5" isteğe bağlı, aynı klasörün 6.5'i).
+   **iPad 13"**: `store_listing/gorsel/<dil>/ipad13/01…07` (zorunlu).
 4. **Build** › + › 1.0.0 sürümlü en yeni build (bu PR birleştikten sonraki ilk TestFlight build'i ya da daha yenisi).
 5. Copyright: `2026 <adın soyadın>` (karar 2026-11-15: kendi adın, Apple hesabındaki yazımıyla; © yazma).
 6. **App Review Information**: ad, telefon, e-posta senin; **Sign-in required işaretsiz**; Notes:

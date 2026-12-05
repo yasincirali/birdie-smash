@@ -27,23 +27,41 @@ namespace BirdieSmash.Game
         {
             int w0 = Screen.width, h0 = Screen.height, wins0 = Ayar.wins; bool kos0 = Ayar.kosIpucu, fps0 = Ayar.fps; string d0 = Ayar.dil;
             Ayar.wins = Mathf.Max(Ayar.wins, 5); Ayar.kosIpucu = true; Ayar.fps = false; Ayar.easy = true; Ayar.reduce = false; Ayar.target = 11;
-            Ayar.model = "oyuncak"; Ayar.kamera = "yayin"; root.ModelDegisti(); root.KameraDegisti();
-            Guvenli.test = true; Guvenli.ust = MG_UST; Guvenli.alt = MG_ALT; Guvenli.sol = 0; Guvenli.sag = 0;
-            yield return Boyut(MG_W, MG_H);
-            if (Screen.width != MG_W || Screen.height != MG_H) rap.AppendLine("magaza: pencere " + Screen.width + "x" + Screen.height + " (istenen " + MG_W + "x" + MG_H + "); kareler yine çekilir, betik boyu denetler");
-            foreach (var dil in new[] { "tr", "en" })
+            // 2026-12-05 (yasin: "en ilgi çekici hâller"): maç kareleri alçak kamerada (oyuncular büyük); yayın açısı smaçta yedek aday.
+            Ayar.model = "oyuncak"; Ayar.kamera = "alcak"; root.ModelDegisti(); root.KameraDegisti();
+            yield return MgBoy("", MG_W, MG_H, MG_UST, MG_ALT);
+            // 2026-12-05 (yasin: iPhone ve iPad birlikte çıkacak): ASC 13" iPad görseli ister (2064×2752 = 1032×1376 pt @2×);
+            // aynı sahneler iPad boyunda bir kez daha, dosya adı "ipad_" önekli. Güvenli alan 24/20 pt (durum çubuğu, ana çizgi).
+            yield return MgBoy("ipad_", 2064, 2752, 24 * 2, 20 * 2);
+            Guvenli.test = false; Ayar.wins = wins0; Ayar.kosIpucu = kos0; Ayar.fps = fps0; Ayar.dil = d0; Ayar.saha = "salon"; root.SahaDegisti(); Ayar.kamera = "yayin"; root.KameraDegisti();
+            yield return Boyut(w0, h0);
+        }
+
+        IEnumerator MgBoy(string on, int w, int h, int ust, int alt)
+        {
+            string cihaz = on.Length > 0 ? on : "iphone_";
+            if (!Sec(cihaz + "tr") && !Sec(cihaz + "en")) yield break;
+            Guvenli.test = true; Guvenli.ust = ust; Guvenli.alt = alt; Guvenli.sol = 0; Guvenli.sag = 0;
+            yield return Boyut(w, h);
+            if (Screen.width != w || Screen.height != h) rap.AppendLine("magaza: pencere " + Screen.width + "x" + Screen.height + " (istenen " + w + "x" + h + "); kareler yine çekilir, betik boyu denetler");
+            foreach (var dil0 in new[] { "tr", "en" })
             {
-                Ayar.dil = dil; if (root.ui != null) root.ui.Kirlet();
+                string dil = on + dil0;
+                if (!Sec(cihaz + dil0)) continue;
+                Ayar.dil = dil0; if (root.ui != null) root.ui.Kirlet();
                 yield return MgSmac(dil + "_01_smac");
                 yield return MgRalli(dil + "_02_ralli");
+                // Yayın kamerasında yedek smaç adayı (4 Ara'da alçak kamera adaydı; 5 Ara'dan beri asıl kareler alçak kamerada).
+                Ayar.kamera = "yayin"; root.KameraDegisti(); yield return MgSmac(dil + "_06_smac_yayin"); Ayar.kamera = "alcak"; root.KameraDegisti();
+                yield return MgZafer(dil + "_07_zafer");
+                yield return MgMekan(dil + "_08_mekan", 4);
                 yield return MgKariyer(dil + "_03_kariyer");
                 yield return MgKarakter(dil + "_04_karakter");
+                yield return MgGarip(dil + "_09_garip");
                 Ayar.saha = "turnuva"; root.SahaDegisti();
                 yield return MgImza(dil + "_05_imza", KariyerVeri.Global(1, 5));
                 root.AnaMenu(); yield return Bekle(10);
             }
-            Guvenli.test = false; Ayar.wins = wins0; Ayar.kosIpucu = kos0; Ayar.fps = fps0; Ayar.dil = d0; Ayar.saha = "salon"; root.SahaDegisti();
-            yield return Boyut(w0, h0);
         }
 
         // r47 dersi (2026-10-29): CI'da kare hızı düşük (xvfb + yazılım GL, birkaç fps), maç gerçek zamanla ilerlediği için 90 sn'de
@@ -81,10 +99,14 @@ namespace BirdieSmash.Game
         IEnumerator MgSmac(string ad)
         {
             Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
+            // 2026-12-04: r328'de iki aday da açılış perdesine (dönen tüy top) denk geldi; ilk sahne olduğu için perde kalkmadan
+            // smaç atılıyordu. Perde kalkana dek beklenir.
+            yield return PerdeBekle();
             var M = root.match; M.sc[0] = 9; M.sc[1] = 7; M.sonTip = null;
             yield return IleriSar(m => false, 60, true);
             bool vurdu = M.sonTip != null; string tip = M.sonTip ?? "-";
-            yield return Bekle(1); yield return Cek(ad + "_a"); yield return Bekle(2); yield return Cek(ad + "_b");
+            // 2026-12-05: üçüncü aday (_c) temastan ~6 kare sonra: hız yazısı ("SIÇRAYARAK SMAÇ · 303 km/s") ve iz görünür (r347 videosu).
+            yield return Bekle(1); yield return Cek(ad + "_a"); yield return Bekle(2); yield return Cek(ad + "_b"); yield return Bekle(3); yield return Cek(ad + "_c");
             rap.AppendLine("magaza " + ad + " · " + (vurdu ? "vuruş " + tip + " (" + M.sonQ + ")" : "VURUŞ OLMADI") + " · skor " + M.sc[0] + "–" + M.sc[1] + " · " + Screen.width + "x" + Screen.height);
         }
 
@@ -111,6 +133,45 @@ namespace BirdieSmash.Game
             bool var_ = root.match.op.imzaT > 0; yield return Bekle(4); yield return Cek(ad + (var_ ? "" : "_yok"));
             rap.AppendLine("magaza " + ad + " · rakip imza hazırlığı " + (var_ ? "VAR (" + root.match.op.imzaId + ")" : "yok (ad _yok ekli)"));
             Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1;
+        }
+
+        // Zafer (2026-12-05): maç sayısını oyuncu alır (10–4'ten), zafer kamerası oyuncuya yaklaşır ve sevinç oynar. İki aday:
+        // kamera vardıktan sonra (_a) ve sevincin ortası (_b); gözle seçilir. Ardından sonuç kartı (_kart).
+        IEnumerator MgZafer(string ad)
+        {
+            Ayar.kariyerModu = false; Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
+            yield return PerdeBekle(); var M = root.match; M.sc[0] = M.target - 1; M.sc[1] = 4; M.stil = M.stil.Clone(); M.stil.hiz *= .45f;   // VdZafer notu: yorgun rakip
+            // Bot kaçırmaz; sayı smaçla gelir. IleriSar her smaçta durur: maç bitene dek yeniden sarılır (en çok 40 smaç).
+            for (int dn = 0; dn < 40 && !M.matchDone; dn++) { yield return IleriSar(m => m.matchDone, 20, true); if (!M.matchDone && M.sc[1] > 4) M.sc[1] = 4; /* r353 tr: rakip 10–12 aldı, zafer kartı yenilgi çıktı */ for (int i = 0; i < 4 && !M.matchDone; i++) { M.Update(1f / 60f); M.events.Clear(); } }
+            // Kare sayısıyla beklenir (CI'da kare başı oyun süresi 0,05 sn sınırında): 20 kare ≈ 1 sn, zafer kamerası 0,9 sn'de varır.
+            yield return Bekle(20); yield return Cek(ad + "_a"); yield return Bekle(8); yield return Cek(ad + "_b");
+            for (int i = 0; i < 900 && root.ekran != Ekran.Bitti; i++) yield return null;
+            yield return Bekle(40); yield return Cek(ad + "_kart");
+            rap.AppendLine("magaza " + ad + " · maç bitti " + M.matchDone + " · skor " + M.sc[0] + "–" + M.sc[1] + " · ekran " + root.ekran);
+            root.AnaMenu(); yield return Bekle(10);
+        }
+
+        // Tur mekânı (2026-12-05): t. turun ilk maçında ralli; şehir manzaralı arka duvar görünür.
+        IEnumerator MgMekan(string ad, int t)
+        {
+            KariyerMaci(t, 0); yield return PerdeBekle(); var M = root.match; M.sc[0] = 7; M.sc[1] = 6;
+            yield return IleriSar(m => m.rally >= 6 && m.s != null && !m.s.dead && m.s.z > 1.6f && Mathf.Abs(m.s.y - Court.NET) < 2.5f, 90);
+            int r = M.rally; yield return Cek(ad); rap.AppendLine("magaza " + ad + " · ralli " + r);
+            KariyerBitir(); root.AnaMenu(); yield return Bekle(10);
+        }
+
+        // Garip görünüm (2026-12-05, yasin: "en garip skinleri de göster"): VideoTuru.GARIP'teki denemelerin hepsi üst üste; iki aday:
+        // Şapka sayfasında (_a, kart ızgarası şapkaları gösterir) ve son sayfada (_b).
+        IEnumerator MgGarip(string ad)
+        {
+            var ui = root.ui; if (ui == null) yield break;
+            ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(UiKok.SEG_KARAKTER); yield return Bekle(20);
+            int g = 0; while (g < GARIP.Length) { GaripAdim(ui, ref g); yield return Bekle(6); }
+            yield return Bekle(30); yield return Cek(ad + "_b");
+            ui.KategoriGec(UiKok.KAR_SAPKA); yield return Bekle(40); yield return Cek(ad + "_a");
+            // r353: kategori kadrajı figürü kesiyor (şapkada ense, ayakkabıda baş dışarıda); tüm boy kadrajda üçüncü aday.
+            if (root.vitrin != null) { root.vitrin.Odak(Vitrin.TAM); yield return Bekle(50); yield return Cek(ad + "_tam"); }
+            ui.SoyunmaSegment(0); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
 
         // Kariyer haritası: örnek ilerleme (Tur 1 bitmiş, Tur 2 yarısı; EkranTuru.Harita ile aynı); Tur 2 görünür.
