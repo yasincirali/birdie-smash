@@ -208,10 +208,14 @@ namespace BirdieSmash.Game
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
             yz.Add(Yazi(ad, 15, "dugme-yazi"));
             int s = Mathf.Clamp(secili, 0, degerler.Length - 1);
-            var dg = Yazi(degerler[s] + "  ›", 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
+            // 2026-12-05 inceleme (fikir 07:09 #4): sağdaki "›" HIG'de "başka sayfaya gider" demek, burada değer yerinde dönüyordu
+            // (GitSatir'ın › işareti doğru kalır). İşaret kalktı; yeni değer .14 sn opaklıkla gelir (yalnız dokunuşta, USS geçişi),
+            // hareketi azaltta yalnız yazı değişir.
+            var dg = Yazi(degerler[s], 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
             d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() =>
             {
-                Yerel.Hap("tick"); s = (s + 1) % degerler.Length; dg.text = degerler[s] + "  ›";
+                Yerel.Hap("tick"); s = (s + 1) % degerler.Length; dg.text = degerler[s];
+                if (!Ayar.reduce) { dg.style.opacity = 0f; dg.schedule.Execute(() => dg.style.opacity = 1f).StartingIn(16); }
                 Erisim.Etiket(d, ad, "dugme", false, false, degerler[s]); a(s);
             }));
             Erisim.Etiket(d, ad, "dugme", false, false, degerler[s]);

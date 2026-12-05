@@ -39,7 +39,11 @@ namespace BirdieSmash.Game
     public class PrefsKayit : IKayit
     {
         public string Get(string k) { return PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k, null) : null; }
-        public void Set(string k, string v) { PlayerPrefs.SetString(k, v); PlayerPrefs.Save(); }
+        // 2026-12-05 inceleme (fikir 07:09 #1, TAKILMA YOK): her Set senkron PlayerPrefs.Save çağırıyordu; Core'un ekonomi yazımları
+        // (Kozmetik.Al, Gear.Al, EkoYaz/GearYaz, ödül) hep buradan geçtiği için Dolap "Hepsini al" n parça = n tam disk yazımı,
+        // tek Ayar.Kaydet = dört yazım. Şimdi Set yalnız belleğe yazar ve bayrak koyar; GameRoot.LateUpdate aynı karenin sonunda
+        // TEK Save yapar. Alım yine aynı karede diske iner (kayıp penceresi değişmedi), yalnız yazım sayısı bire indi.
+        public void Set(string k, string v) { PlayerPrefs.SetString(k, v); Ayar.DiskKirli = true; }
     }
 
     public static class Ayar
@@ -90,6 +94,9 @@ namespace BirdieSmash.Game
         // Kariyer ilerlemesi (yıldızlar, turlar). kariyerSecim: haritadan seçilen basamak (genel indeks); -1 = sıradaki.
         // Kaydedilmez: haritadan bir basamağı yeniden oynamak "sıradaki"yi değiştirmesin.
         public static Ilerleme ilerleme = new Ilerleme(); public static int kariyerSecim = -1;
+        // Son kariyer yenilgisi (2026-12-05 inceleme, fikir 07:09 #5): maç sonu "Tekrar dene" diyordu, menüdeki kart değişmeyen "Oyna".
+        // Yalnız oturum belleği (yeni kayıt anahtarı yok): uygulama yeniden açılınca dünkü yenilgiyi hatırlatmak gerekmiyor.
+        public static int kariyerSonG = -1; public static string kariyerSonSkor;
         // Oyun verisi (Core/KariyerVeri) Resources/veri'den: sahne yüklenmeden, her şeyden önce.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void VeriKaynagi() { KariyerVeri.Kaynak = ad => { var t = Resources.Load<TextAsset>("veri/" + ad); return t != null ? t.text : null; }; KariyerVeri.Sifirla(); }
@@ -339,6 +346,7 @@ namespace BirdieSmash.Game
         // eskisi gibi hemen Kaydet() çağırır (ekonomi güvenliği): kayıp penceresi en çok KAYIT_GECIK ve yalnız görünüş/ayar.
         public const float KAYIT_GECIK = .6f;
         public static bool KayitKirli { get; private set; }
+        public static bool DiskKirli;   // PrefsKayit.Set yazdı, kare sonunda tek PlayerPrefs.Save bekliyor (GameRoot.LateUpdate)
         public static float KayitT { get; private set; }
         public static void KaydetSonra() { KayitKirli = true; KayitT = Time.unscaledTime + KAYIT_GECIK; }
         public static void Kaydet()
@@ -353,7 +361,7 @@ namespace BirdieSmash.Game
             var rg = new Dictionary<string, object>(); foreach (var kv in RGOR) rg[kv.Key] = kv.Value; PlayerPrefs.SetString("tuytop_raket_gor", Json.Write(rg));
             var gv = new Dictionary<string, object>(); foreach (var kv in GORUNUM) gv[kv.Key] = kv.Value; foreach (var kv in KOZ) gv[kv.Key] = kv.Value; gv["ayk_gor"] = AYK_GOR; PlayerPrefs.SetString("tuytop_gorunum", Json.Write(gv));
             if (gear != null) { gear.GearYaz(); gear.EkoYaz(); }
-            PlayerPrefs.Save();
+            PlayerPrefs.Save(); DiskKirli = false;
         }
     }
 }
