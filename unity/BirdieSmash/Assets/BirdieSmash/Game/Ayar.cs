@@ -313,7 +313,12 @@ namespace BirdieSmash.Game
         public static int GelisimBos { get { return gear == null || gelisim == null ? 0 : Gelisim.Bos(gelisim, gear.Seviye()); } }
         public static bool GelisimVer(int dal) { if (!Gelisim.Ver(gelisim, dal, gear.Seviye())) return false; GelisimYaz(); return true; }
         public static bool GelisimGeriAl(int dal) { if (!Gelisim.GeriAl(gelisim, dal)) return false; GelisimYaz(); return true; }
-        static void GelisimYaz() { try { PlayerPrefs.SetString(Gelisim.ANAHTAR, Gelisim.Yaz(gelisim)); } catch { } KaydetSonra(); GearHesap(); }
+        // 2026-12-05 inceleme (fikir 12:09 #6): Gelişim'de basılı tutarken (~14 adım/sn) her adım dizge + SetString + tam GearHesap
+        // yapıyordu. Tutma sırasında yalnız dizi değişir (sayfa yalnız gelisim dizisini okur, GS'yi okuyan yüzey açık değil);
+        // yazım ve hesap bırakınca (GelisimTutmaBitti) ya da uygulama arka plana giderken (Kaydet) bir kez.
+        public static bool gelisimTutuluyor; static bool gelisimKirli;
+        public static void GelisimTutmaBitti() { gelisimTutuluyor = false; if (gelisimKirli) GelisimYaz(); }
+        static void GelisimYaz() { if (gelisimTutuluyor) { gelisimKirli = true; return; } gelisimKirli = false; try { PlayerPrefs.SetString(Gelisim.ANAHTAR, Gelisim.Yaz(gelisim)); } catch { } KaydetSonra(); GearHesap(); }
         // Aldatıcı vuruşlar (2026-10-26, Core/Aldatma): seviye kapısı maça buradan gider (her maç kurulumunda GearHesap çağrılır);
         // ilk fırsat açıklaması bir kez gösterilir, görülenler ilerleme kaydında (tuytop_ilerleme.aldatmaGor).
         static void AldatmaKur()
@@ -352,6 +357,7 @@ namespace BirdieSmash.Game
         public static void Kaydet()
         {
             KayitKirli = false;
+            if (gelisimKirli) { gelisimKirli = false; try { PlayerPrefs.SetString(Gelisim.ANAHTAR, Gelisim.Yaz(gelisim)); } catch { } GearHesap(); }
             if (ilerleme != null) { kariyer = ilerleme.Tur1Gecilen(); PlayerPrefs.SetString(Ilerleme.ANAHTAR, ilerleme.Yaz()); }
             kayit.Set("tuytop_v2", Json.Write(new Dictionary<string, object> { { "rally", (double)bestRally }, { "wins", (double)wins }, { "kariyer", (double)kariyer }, { "gorev", (double)gorev }, { "sampiyon", sampiyon } }));
             PlayerPrefs.SetString("tuytop_len", "len" + target); PlayerPrefs.SetString("tuytop_saha", saha); PlayerPrefs.SetString("tuytop_hizli_rakip", hizliRakip ?? ""); PlayerPrefs.SetString("tuytop_model", model); PlayerPrefs.SetString("tuytop_kamera", kamera);
