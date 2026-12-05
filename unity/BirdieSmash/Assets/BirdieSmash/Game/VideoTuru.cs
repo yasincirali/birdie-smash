@@ -198,6 +198,7 @@ namespace BirdieSmash.Game
                 int bitti = -1;
                 yield return VdKayit(ad, n, i =>
                 {
+                    if (bitti < 0 && i == 90) M.stil.hiz *= .1f;   // r367/r370: tr koşusunda .45 de yetmedi; 3 sn sonra rakip neredeyse durur
                     if (bitti < 0) { if (M.matchDone && M.sc[0] > M.sc[1]) bitti = i; else BotAdim(M, true); }
                     return (bitti >= 0 && i - bitti > 7 * VD_FPS) || (bitti < 0 && i > 270);   // 9 sn'de maç bitmediyse bu deneme bırakılır
                 }, VD_ALT);
