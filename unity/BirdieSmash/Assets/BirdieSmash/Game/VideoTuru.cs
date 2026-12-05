@@ -18,34 +18,57 @@ namespace BirdieSmash.Game
     {
         const int VD_W = 886, VD_H = 1920, VD_FPS = 30;
 
+        // 2026-12-05 (yasin: "oyunun en iyi, en eğlenceli, görsel olarak en ilgi çekici hâlleri ... smaç seslerini de koyabiliriz ...
+        // en güçlü özelliklerimizi müşteri görebilmeli"). İkinci kurgu:
+        //  - Maç bölümleri alçak kamerada (Ayarlar'daki seçenek): oyuncular yayın açısına göre belirgin büyük.
+        //  - Ralli tur mekânında (şehir manzaralı arka duvar), üç mekânlık kısa geçit, maç sayısı + zafer kamerası + sevinç + sonuç kartı.
+        //  - Oyna afişi (sen VS rakip, kışkırtma düellosu) açılış sahnesi.
+        //  - Ses: her bölümün yanına <ad>.olay.txt (kare, olay, tür, isabet, kim). Kurgu, vuruş anlarına oyunun kendi kayıtlarını
+        //    (Resources/ses/vurus_*.ogg) koyar. Oyuncunun sesi CI'da kaydedilemiyor (ses aygıtı yok, kare gerçek zamanlı değil).
+        public static System.Action<GameEvent> OlayGunluk;
+        System.Text.StringBuilder olay; int olayKare;
+
         IEnumerator VideoTuru()
         {
             int w0 = Screen.width, h0 = Screen.height;
             Ayar.wins = Mathf.Max(Ayar.wins, 5); Ayar.kosIpucu = true; Ayar.fps = false; Ayar.easy = true; Ayar.reduce = false; Ayar.target = 11;
-            Ayar.model = "oyuncak"; Ayar.kamera = "yayin"; root.ModelDegisti(); root.KameraDegisti();
+            Ayar.model = "oyuncak"; Ayar.kamera = "alcak"; root.ModelDegisti(); root.KameraDegisti();
             Guvenli.test = true; Guvenli.ust = 62 * VD_W / 440; Guvenli.alt = 34 * VD_W / 440; Guvenli.sol = 0; Guvenli.sag = 0;
             yield return Boyut(VD_W, VD_H); yield return PerdeBekle();
             Time.captureDeltaTime = 1f / VD_FPS; GameRoot.SabitDt = 1f / VD_FPS;
+            OlayGunluk = e => { if (olay != null) olay.AppendLine(olayKare + " " + e.kind + " " + (e.type ?? "-") + " " + (e.quality ?? "-") + " " + (e.who ?? "-") + " " + (e.big ? "buyuk" : "-") + " " + (e.serve ? "servis" : "-")); };
             yield return Bekle(3);
-            // captureDeltaTime'ın ölçeksiz zamana etkisi belgede yazmıyor; menü animasyonları unscaledDeltaTime okur. Rapora yazılır.
+            // captureDeltaTime ölçeksiz zamanı sabitlemiyor (r346: 0,054); menü animasyonları ölçeksiz zaman okur, kayıtta biraz hızlı akar.
             rap.AppendLine("video: dt " + Time.deltaTime.ToString("F4") + " · unscaledDt " + Time.unscaledDeltaTime.ToString("F4") + " · " + Screen.width + "x" + Screen.height);
 
             Ayar.dil = "tr"; if (root.ui != null) root.ui.Kirlet();
-            yield return VdRalli("tr_ralli", 300);
-            // Smaç alçak kamerada (oyuncunun Ayarlar'dan seçebildiği kamera): ralli geniş, smaç yakın; kurguda çeşitlilik.
-            Ayar.kamera = "alcak"; root.KameraDegisti(); yield return VdSmac("tr_smac", 330); Ayar.kamera = "yayin"; root.KameraDegisti();
-            Ayar.saha = "turnuva"; root.SahaDegisti();
+            yield return VdRalli("tr_ralli", 300, 4);
+            yield return VdSmac("tr_smac", 330);
             yield return VdImza("tr_imza", KariyerVeri.Global(1, 5), 180);
+            yield return VdMekan("tr_mekan", new[] { 2, 5, 7 }, 50);
             foreach (var dil in new[] { "tr", "en" })
             {
                 Ayar.dil = dil; root.AnaMenu(); yield return Bekle(10); if (root.ui != null) root.ui.Kirlet();
-                yield return VdKayit(dil + "_oyna", 75, null);
+                yield return VdZafer(dil + "_zafer", 900);
+                yield return VdOyna(dil + "_oyna", 120);
                 yield return VdKariyer(dil + "_kariyer", 105);
                 yield return VdKarakter(dil + "_karakter", 150);
             }
-            Time.captureDeltaTime = 0; GameRoot.SabitDt = 0; Guvenli.test = false; Ayar.dil = "tr"; Ayar.saha = "salon"; root.SahaDegisti();
+            OlayGunluk = null; Time.captureDeltaTime = 0; GameRoot.SabitDt = 0; Guvenli.test = false; Ayar.dil = "tr"; Ayar.saha = "salon"; root.SahaDegisti();
+            Ayar.kamera = "yayin"; root.KameraDegisti();
             yield return Boyut(w0, h0);
         }
+
+        // Kariyer maçı, t. turun b. basamağı (tur mekânı ve o turun rakibi); MekanKareleri ile aynı kurulum.
+        Ilerleme vdEski; bool vdKm;
+        void KariyerMaci(int t, int b)
+        {
+            vdEski = Ayar.ilerleme; vdKm = Ayar.kariyerModu;
+            var q = new Ilerleme(); for (int a = 0; a < t; a++) for (int c = 0; c < KariyerVeri.BASAMAK; c++) q.tur[a][c] = 1; for (int c = 0; c < b; c++) q.tur[t][c] = 1; Ayar.ilerleme = q;
+            Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(t, b);
+            root.StartMatch(false, false, false); botAcik = false;
+        }
+        void KariyerBitir() { Ayar.ilerleme = vdEski; Ayar.kariyerModu = vdKm; Ayar.kariyerSecim = -1; }
 
         // Perde (açılış tüy topu / maç geçişi) kalkana dek bekle: r328'de smaç karesi açılış perdesine denk geldi.
         IEnumerator PerdeBekle()
@@ -58,32 +81,33 @@ namespace BirdieSmash.Game
         // Bir bölümün kareleri: her karede (varsa) adım işlevi, kare sonunda okuma. adim true dönerse bölüm erken biter.
         IEnumerator VdKayit(string ad, int n, System.Func<int, bool> adimF)
         {
-            string d = Path.Combine(dir, "video", ad); Directory.CreateDirectory(d); adim = "video " + ad;
+            string d = Path.Combine(dir, "video", ad); Directory.CreateDirectory(d); adim = "video " + ad; olay = new System.Text.StringBuilder();
             var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); int i = 0;
             for (; i < n; i++)
             {
-                if (adimF != null && adimF(i)) break;
+                olayKare = i; if (adimF != null && adimF(i)) break;
                 yield return new WaitForEndOfFrame();
                 RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
                 File.WriteAllBytes(Path.Combine(d, i.ToString("D4") + ".jpg"), t.EncodeToJPG(95));
             }
+            File.WriteAllText(Path.Combine(dir, "video", ad + ".olay.txt"), olay.ToString()); olay = null;
             Destroy(t); rap.AppendLine("video " + ad + " · " + i + " kare (" + (i / (float)VD_FPS).ToString("F1") + " sn)");
         }
 
-        // Ralli: Turnuva salonu; ralli 3'e varana dek ileri sarılır (maç başı kartı ve servis beklemesi kayda girmesin), sonra canlı.
-        IEnumerator VdRalli(string ad, int n)
+        // Ralli: tur mekânında (t. tur, ilk basamak); ralli 3'e varana dek ileri sarılır (maç başı kartı kayda girmesin), sonra canlı.
+        IEnumerator VdRalli(string ad, int n, int t)
         {
-            Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
-            yield return PerdeBekle(); var M = root.match; M.sc[0] = 6; M.sc[1] = 5;
+            KariyerMaci(t, 0); yield return PerdeBekle(); var M = root.match; M.sc[0] = 6; M.sc[1] = 5;
             yield return IleriSar(m => m.rally >= 3 && m.s != null && !m.s.dead, 60);
             yield return VdKayit(ad, n, i => { BotAdim(M, false); return false; });
             rap.AppendLine("video " + ad + " · ralli " + M.rally + " (en uzun " + M.maxRally + ") · skor " + M.sc[0] + "–" + M.sc[1]);
+            KariyerBitir(); root.AnaMenu(); yield return Bekle(5);
         }
 
-        // Smaç: ralli 2'ye kadar ileri sarılır, sonra canlı; bot ilk baş üstü topta sıçrayıp smaçlar, sayı sevinci 2 sn daha kaydedilir.
+        // Smaç: Turnuva salonu; ralli 2'ye kadar ileri sarılır, sonra canlı; bot ilk baş üstü topta sıçrayıp smaçlar, ardından 2,5 sn
+        // (sayı, sevinç) daha kaydedilir.
         IEnumerator VdSmac(string ad, int n)
         {
-            root.AnaMenu(); yield return Bekle(5);
             Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
             yield return PerdeBekle(); var M = root.match; M.sc[0] = 9; M.sc[1] = 7; M.sonTip = null;
             yield return IleriSar(m => m.rally >= 2 && m.s != null && !m.s.dead, 60);
@@ -92,15 +116,15 @@ namespace BirdieSmash.Game
             {
                 if (vurus < 0) { if (BotAdim(M, true)) vurus = i; }
                 else if (M.s == null || M.s.dead) BotAdim(M, false);
-                return vurus >= 0 && i - vurus > 2 * VD_FPS;
+                return vurus >= 0 && i - vurus > 75;
             });
             rap.AppendLine("video " + ad + " · " + (vurus >= 0 ? "smaç karesi " + vurus + " (" + M.sonTip + ")" : "SMAÇ OLMADI") + " · skor " + M.sc[0] + "–" + M.sc[1]);
+            root.AnaMenu(); yield return Bekle(5);
         }
 
-        // İmza: patron basamağı; imza hazırlığı başlayınca 1 sn geri gidilemediği için hazırlık başladığı anda kayıt açılır.
+        // İmza: patron basamağı; hazırlık (ışık + poz) başladığı anda kayıt açılır.
         IEnumerator VdImza(string ad, int g, int n)
         {
-            root.AnaMenu(); yield return Bekle(5);
             var eski = Ayar.ilerleme; var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = 1; for (int b = 0; b < 5; b++) q.tur[1][b] = 1; Ayar.ilerleme = q;
             bool km = Ayar.kariyerModu; Ayar.kariyerModu = true; Ayar.kariyerSecim = g;
             root.StartMatch(false, false, false); botAcik = false;
@@ -109,7 +133,46 @@ namespace BirdieSmash.Game
             bool var_ = M.op.imzaT > 0;
             yield return VdKayit(ad + (var_ ? "" : "_yok"), n, i => { BotAdim(M, false); return false; });
             rap.AppendLine("video " + ad + " · imza " + (var_ ? M.op.imzaId : "yok"));
-            Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1;
+            Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1; root.AnaMenu(); yield return Bekle(5);
+        }
+
+        // Mekân geçidi: verilen turların ilk maçından kısa canlı ralli kesitleri (her biri ayrı klip: <ad>_<tur>).
+        IEnumerator VdMekan(string ad, int[] turlar, int n)
+        {
+            foreach (int t in turlar)
+            {
+                if (t >= KariyerVeri.Turlar.Length || !KariyerVeri.Turlar[t].Var) { rap.AppendLine("video " + ad + "_" + (t + 1) + " · tur yok"); continue; }
+                KariyerMaci(t, 0); yield return PerdeBekle(); var M = root.match;
+                yield return IleriSar(m => m.rally >= 2 && m.s != null && !m.s.dead, 60);
+                yield return VdKayit(ad + "_" + (t + 1), n, i => { BotAdim(M, false); return false; });
+                KariyerBitir(); root.AnaMenu(); yield return Bekle(5);
+            }
+        }
+
+        // Maç sayısı ve zafer: 10–4'te bot smaçla oynar; maç bitince zafer kamerası, sevinç ve sonuç kartı kaydedilir (maç bittikten
+        // sonra 7 sn). Maçın hangi karede bittiği rapora yazılır; kurgu oradan keser.
+        IEnumerator VdZafer(string ad, int n)
+        {
+            Ayar.kariyerModu = false; Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
+            yield return PerdeBekle(); var M = root.match; M.sc[0] = M.target - 1; M.sc[1] = 4;
+            yield return IleriSar(m => m.rally >= 2 && m.s != null && !m.s.dead, 60);
+            int bitti = -1;
+            yield return VdKayit(ad, n, i =>
+            {
+                if (bitti < 0) { if (M.matchDone) bitti = i; else BotAdim(M, true); }
+                return bitti >= 0 && i - bitti > 7 * VD_FPS;
+            });
+            rap.AppendLine("video " + ad + " · maç bitiş karesi " + bitti + " · skor " + M.sc[0] + "–" + M.sc[1] + " · ekran " + root.ekran);
+            root.AnaMenu(); yield return Bekle(10);
+        }
+
+        // Oyna afişi: sen VS rakip, kışkırtma düellosu (EkranTuru menu_kiskirt karelerinin kurulumu).
+        IEnumerator VdOyna(string ad, int n)
+        {
+            var ui = root.ui; if (ui == null) yield break;
+            bool a0 = Ayar.antrenman; Ayar.antrenman = true; ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return PerdeBekle(); yield return Bekle(20);
+            yield return VdKayit(ad, n, null);
+            Ayar.antrenman = a0;
         }
 
         IEnumerator VdKariyer(string ad, int n)
