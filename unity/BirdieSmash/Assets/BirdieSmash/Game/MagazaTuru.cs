@@ -43,6 +43,7 @@ namespace BirdieSmash.Game
                 yield return MgMekan(dil + "_08_mekan", 4);
                 yield return MgKariyer(dil + "_03_kariyer");
                 yield return MgKarakter(dil + "_04_karakter");
+                yield return MgGarip(dil + "_09_garip");
                 Ayar.saha = "turnuva"; root.SahaDegisti();
                 yield return MgImza(dil + "_05_imza", KariyerVeri.Global(1, 5));
                 root.AnaMenu(); yield return Bekle(10);
@@ -144,6 +145,18 @@ namespace BirdieSmash.Game
             yield return IleriSar(m => m.rally >= 6 && m.s != null && !m.s.dead && m.s.z > 1.6f && Mathf.Abs(m.s.y - Court.NET) < 2.5f, 90);
             int r = M.rally; yield return Cek(ad); rap.AppendLine("magaza " + ad + " · ralli " + r);
             KariyerBitir(); root.AnaMenu(); yield return Bekle(10);
+        }
+
+        // Garip görünüm (2026-12-05, yasin: "en garip skinleri de göster"): VideoTuru.GARIP'teki denemelerin hepsi üst üste; iki aday:
+        // Şapka sayfasında (_a, kart ızgarası şapkaları gösterir) ve son sayfada (_b).
+        IEnumerator MgGarip(string ad)
+        {
+            var ui = root.ui; if (ui == null) yield break;
+            ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(UiKok.SEG_KARAKTER); yield return Bekle(20);
+            int g = 0; while (g < GARIP.Length) { GaripAdim(ui, ref g); yield return Bekle(6); }
+            yield return Bekle(30); yield return Cek(ad + "_b");
+            ui.KategoriGec(UiKok.KAR_SAPKA); yield return Bekle(40); yield return Cek(ad + "_a");
+            ui.SoyunmaSegment(0); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
 
         // Kariyer haritası: örnek ilerleme (Tur 1 bitmiş, Tur 2 yarısı; EkranTuru.Harita ile aynı); Tur 2 görünür.

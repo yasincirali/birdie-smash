@@ -53,6 +53,7 @@ namespace BirdieSmash.Game
                 yield return VdOyna(dil + "_oyna", 120);
                 yield return VdKariyer(dil + "_kariyer", 105);
                 yield return VdKarakter(dil + "_karakter", 150);
+                yield return VdGarip(dil + "_garip", 215);
             }
             OlayGunluk = null; Time.captureDeltaTime = 0; GameRoot.SabitDt = 0; Guvenli.test = false; Ayar.dil = "tr"; Ayar.saha = "salon"; root.SahaDegisti();
             Ayar.kamera = "yayin"; root.KameraDegisti();
@@ -215,6 +216,30 @@ namespace BirdieSmash.Game
             if (Ayar.VaryantGorunur) { ui.KategoriGec(UiKok.KAR_TIP); yield return Bekle(5); }
             var l = Kozmetik.Liste(kat);
             yield return VdKayit(ad, n, i => { if (l.Length > 1 && i % VD_FPS == 15) ui.KarakterDene(kat, l[(1 + i / VD_FPS) % l.Length].id); return false; });
+            ui.SoyunmaSegment(0); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+        }
+
+        // Dolap'ta garip görünümler (2026-12-05, yasin: "tüy kazanma anını da koy, o tüylerle skinleri de gez, en garip skinleri de
+        // göster"): Soyunma › Karakter'de sayfa sayfa gezilir, her 0,67 sn'de bir "garip" işaretli öğe denenir (karakter.json
+        // garip: true). Denemeler birikir: sahne tepeden tırnağa garip bir oyuncuyla biter. Alınmamış öğe kayda yazılmaz.
+        static readonly string[][] GARIP = {
+            new[] { "s", "" + UiKok.KAR_SAPKA }, new[] { Kozmetik.SAPKA, "balkabagi" }, new[] { Kozmetik.SAPKA, "dondurma" }, new[] { Kozmetik.SAPKA, "ordek" },
+            new[] { "s", "" + UiKok.KAR_TEN }, new[] { Kozmetik.YUZ, "dalgic" }, new[] { Kozmetik.YUZ, "krema_biyik" },
+            new[] { "s", "" + UiKok.KAR_SIRT }, new[] { Kozmetik.SIRT, "supurge" }, new[] { Kozmetik.BEL, "tutu" }, new[] { Kozmetik.KOL, "pizza" },
+            new[] { "s", "" + UiKok.KAR_AYK }, new[] { Kozmetik.AYAK, "dinozor" }, new[] { Kozmetik.AYAK, "ordek_terlik" } };
+        void GaripAdim(UiKok ui, ref int g)
+        {
+            if (g >= GARIP.Length) return;
+            if (GARIP[g][0] == "s") { ui.KategoriGec(int.Parse(GARIP[g][1])); g++; if (g >= GARIP.Length) return; }
+            ui.KarakterDene(GARIP[g][0], GARIP[g][1]); g++;
+        }
+        IEnumerator VdGarip(string ad, int n)
+        {
+            var ui = root.ui; if (ui == null) yield break;
+            ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(UiKok.SEG_KARAKTER); yield return Bekle(10);
+            int g = 0;
+            yield return VdKayit(ad, n, i => { if (i % 20 == 8) GaripAdim(ui, ref g); return false; });
+            rap.AppendLine("video " + ad + " · " + g + "/" + GARIP.Length + " adım");
             ui.SoyunmaSegment(0); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
     }
