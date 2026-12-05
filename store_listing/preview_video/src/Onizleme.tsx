@@ -54,7 +54,7 @@ const Sesler: React.FC<{ klip: string; bas: number; sure: number }> = ({ klip, b
   );
 };
 
-const Sahn: React.FC<{ klip: string; bas: number; sure: number; baslik?: string; y: number; kart?: boolean; ilk: boolean }> = ({ klip, bas, sure, baslik, y, kart, ilk }) => {
+const Sahn: React.FC<{ klip: string; bas: number; sure: number; baslik?: string; y: number; kart?: boolean; hiz?: number; ilk: boolean }> = ({ klip, bas, sure, baslik, y, kart, hiz, ilk }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig(); const g = Math.round(fps / 4);
   const giris = ilk ? 1 : interpolate(f, [0, g], [0, 1], { easing: theme.ease.out, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
@@ -64,10 +64,10 @@ const Sahn: React.FC<{ klip: string; bas: number; sure: number; baslik?: string;
         {kart ? (
           <div style={{ position: "absolute", left: (886 - 660) / 2, top: 400, width: 660, height: 1430, borderRadius: 44, overflow: "hidden",
             border: `4px solid ${theme.colors.edge}` }}>
-            <OffthreadVideo src={staticFile(`shots/${klip}.mp4`)} startFrom={bas} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            <OffthreadVideo src={staticFile(`shots/${klip}.mp4`)} startFrom={bas} playbackRate={hiz ?? 1} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>
         ) : (
-          <OffthreadVideo src={staticFile(`shots/${klip}.mp4`)} startFrom={bas} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <OffthreadVideo src={staticFile(`shots/${klip}.mp4`)} startFrom={bas} playbackRate={hiz ?? 1} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         )}
       </AbsoluteFill>
       {baslik && <Baslik metin={baslik} sure={sure} y={y} kart={kart} />}
@@ -85,7 +85,7 @@ export const Onizleme: React.FC<{ dil: Dil }> = ({ dil }) => {
         const from = t; t += s.sure;
         return (
           <Sequence key={s.id} from={from} durationInFrames={s.sure}>
-            <Sahn klip={s.klip} bas={s.bas} sure={s.sure} baslik={s.baslik} y={s.y} kart={s.kart} ilk={i === 0} />
+            <Sahn klip={s.klip} bas={s.bas} sure={s.sure} baslik={s.baslik} y={s.y} kart={s.kart} hiz={s.hiz} ilk={i === 0} />
             {i > 0 && <Audio src={staticFile("audio/gecis.wav")} volume={0.18} />}
           </Sequence>
         );
