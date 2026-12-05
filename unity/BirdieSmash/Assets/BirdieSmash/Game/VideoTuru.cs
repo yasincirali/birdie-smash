@@ -28,6 +28,12 @@ namespace BirdieSmash.Game
         public static System.Action<GameEvent> OlayGunluk;
         System.Text.StringBuilder olay; int olayKare;
 
+        // 2026-12-05: bulanıklık alt adımları + yeniden denemelerle tam video turu 55 dk'lık oyuncu sınırına sığmadı (r353: yalnız
+        // tr maç bölümleri). `-bssec a+b` (dal `ekran/video-s-a+b`) yalnız adı bu öneklerden biriyle başlayan bölümleri koşar;
+        // bölümler ayrı dallarda yan yana çekilir. Verilmezse hepsi. Mağaza turunda önekler iphone_tr, ipad_en gibi.
+        static string[] sec;
+        static bool Sec(string ad) { if (sec == null) return true; foreach (var s in sec) if (s.Length > 0 && ad.StartsWith(s)) return true; return false; }
+
         IEnumerator VideoTuru()
         {
             int w0 = Screen.width, h0 = Screen.height;
@@ -45,15 +51,15 @@ namespace BirdieSmash.Game
             foreach (var dil in new[] { "tr", "en" })
             {
                 Ayar.dil = dil; root.AnaMenu(); yield return Bekle(10); if (root.ui != null) root.ui.Kirlet();
-                yield return VdRalli(dil + "_ralli", 300, 4);
-                yield return VdSmac(dil + "_smac", 300);
-                yield return VdImza(dil + "_imza", KariyerVeri.Global(1, 5), 180);
-                yield return VdMekan(dil + "_mekan", new[] { 2, 5, 7 }, 50);
-                yield return VdZafer(dil + "_zafer", 480);
-                yield return VdOyna(dil + "_oyna", 120);
-                yield return VdKariyer(dil + "_kariyer", 105);
-                yield return VdKarakter(dil + "_karakter", 150);
-                yield return VdGarip(dil + "_garip", 215);
+                if (Sec(dil + "_ralli")) yield return VdRalli(dil + "_ralli", 300, 4);
+                if (Sec(dil + "_smac")) yield return VdSmac(dil + "_smac", 300);
+                if (Sec(dil + "_imza")) yield return VdImza(dil + "_imza", KariyerVeri.Global(1, 5), 180);
+                if (Sec(dil + "_mekan")) yield return VdMekan(dil + "_mekan", new[] { 2, 5, 7 }, 50);
+                if (Sec(dil + "_zafer")) yield return VdZafer(dil + "_zafer", 480);
+                if (Sec(dil + "_oyna")) yield return VdOyna(dil + "_oyna", 120);
+                if (Sec(dil + "_kariyer")) yield return VdKariyer(dil + "_kariyer", 105);
+                if (Sec(dil + "_karakter")) yield return VdKarakter(dil + "_karakter", 150);
+                if (Sec(dil + "_garip")) yield return VdGarip(dil + "_garip", 215);
             }
             OlayGunluk = null; Time.captureDeltaTime = 0; GameRoot.SabitDt = 0; Guvenli.test = false; Ayar.dil = "tr"; Ayar.saha = "salon"; root.SahaDegisti();
             Ayar.kamera = "yayin"; root.KameraDegisti();

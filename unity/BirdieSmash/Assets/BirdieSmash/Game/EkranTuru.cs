@@ -43,7 +43,7 @@ namespace BirdieSmash.Game
         {
             var a = System.Environment.GetCommandLineArgs(); string d = null;
             string kip = null;
-            for (int i = 0; i < a.Length - 1; i++) { if (a[i] == "-bsekran") d = a[i + 1]; if (a[i] == "-bskip") kip = a[i + 1]; }
+            for (int i = 0; i < a.Length - 1; i++) { if (a[i] == "-bsekran") d = a[i + 1]; if (a[i] == "-bskip") kip = a[i + 1]; if (a[i] == "-bssec") sec = a[i + 1].Split('+', ','); }
             if (d == null) return;
             var g = new GameObject("ekran_turu"); var t = g.AddComponent<EkranTuru>(); t.dir = d; t.kip = kip; DontDestroyOnLoad(g);
         }

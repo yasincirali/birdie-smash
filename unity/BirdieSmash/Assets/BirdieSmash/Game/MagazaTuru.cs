@@ -39,12 +39,15 @@ namespace BirdieSmash.Game
 
         IEnumerator MgBoy(string on, int w, int h, int ust, int alt)
         {
+            string cihaz = on.Length > 0 ? on : "iphone_";
+            if (!Sec(cihaz + "tr") && !Sec(cihaz + "en")) yield break;
             Guvenli.test = true; Guvenli.ust = ust; Guvenli.alt = alt; Guvenli.sol = 0; Guvenli.sag = 0;
             yield return Boyut(w, h);
             if (Screen.width != w || Screen.height != h) rap.AppendLine("magaza: pencere " + Screen.width + "x" + Screen.height + " (istenen " + w + "x" + h + "); kareler yine çekilir, betik boyu denetler");
             foreach (var dil0 in new[] { "tr", "en" })
             {
                 string dil = on + dil0;
+                if (!Sec(cihaz + dil0)) continue;
                 Ayar.dil = dil0; if (root.ui != null) root.ui.Kirlet();
                 yield return MgSmac(dil + "_01_smac");
                 yield return MgRalli(dil + "_02_ralli");
