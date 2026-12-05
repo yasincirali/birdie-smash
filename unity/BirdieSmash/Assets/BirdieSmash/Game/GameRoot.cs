@@ -22,7 +22,7 @@ namespace BirdieSmash.Game
     public class GameRoot : MonoBehaviour
     {
         public Match match; public Camera cam; public Ekran ekran = Ekran.Menu; public bool paused;
-        public string bittiBaslik, bittiNot, bittiBilgi, bittiDugme, bittiIpucu, bittiYildiz; public List<Ozet.Kart> bittiKart = new List<Ozet.Kart>(); public bool bittiIlk, ustaDavet; public float rakipKartT; bool ustaDeneSonraki, ustaDeneBu, ustaDeneMac;
+        public string bittiBaslik, bittiNot, bittiBilgi, bittiDugme, bittiIpucu, bittiYildiz; public List<Ozet.Kart> bittiKart = new List<Ozet.Kart>(); public bool bittiIlk, ustaDavet, hareketOneri; public float rakipKartT; bool ustaDeneSonraki, ustaDeneBu, ustaDeneMac;
         // Geri sayım (2026-10-30, yasin "1 ok" + "maç başlarken de bir geri sayım"): maç başında ve ralli sürerken duraklatmadan
         // dönüşte oyun 3-2-1 boyunca donuk durur, top yerinde görünür. Toplam 1,2 sn: maç başında rakip kartıyla (1,5 sn) üst
         // üste biner, maç başını uzatmaz. Antrenmanda ve öğretici maçta yok; sayı arasındaki duraklatmadan dönüşte yok (top yok).
@@ -286,7 +286,7 @@ namespace BirdieSmash.Game
         void EndMatchOnline(bool won)
         {
             ekran = Ekran.Bitti; Uyanik(false); var M = match; bittiIlk = false; sfx.MacSonu(won); sfx.Ugultu(false, 0);
-            BittiSifirla(); bittiKazandi = won; ustaDavet = false; rovansStil = null; gunlukSonraOyna = false; odul = null;
+            BittiSifirla(); bittiKazandi = won; ustaDavet = false; hareketOneri = false; rovansStil = null; gunlukSonraOyna = false; odul = null;
             bittiBas = won ? (L.En ? "Victory" : "Galibiyet") : L.T("Bu sefer rakip aldı"); bittiBaslik = bittiBas;
             bittiUst = L.T("Arkadaş maçı") + " · " + M.RakipAd(false);
             if (M.hukmen) bittiAltNot = L.T(won ? "Rakip maçtan ayrıldı." : "Maçtan ayrıldın.");
@@ -541,6 +541,12 @@ namespace BirdieSmash.Game
             // Kolay'dan Usta'ya davet (stüdyo incelemesi 2026-11-05, oyun tasarımı 6): Kolay'da rahat kazanan oyuncuya (3+ galibiyet,
             // bu maçta 5+ tam orta) tek maçlık "Zor'u dene" (2026-11-05 dört kademe: önce Usta'ydı; Zor koşu yardımlı, adım daha küçük). Ayar değişmez, maç Usta ödülüyle (×1,25) oynanır; en çok 2 kez gösterilir.
             ustaDavet = won && Ayar.zorluk <= 1 && M.ogr == null && M.stil.usta < 0 && mod == Mod.Normal && !ustaDeneMac && Ayar.wins >= 3 && M.perfects >= 5 && PlayerPrefs.GetInt("tuytop_usta_davet", 0) < 2;
+            // Yarı yardımlı önerisi (2026-12-05, yasin "tüm yap fikirlerini yap"; fikir 5 Ara 02:09 #6, akıllı direksiyon kalıbı): kontrol
+            // bir kez, oyunu tanımadan seçiliyor; ustalaşan Yardımlı oyuncu üst kademeyi hiç duymayabiliyordu. Kariyerde en az 5
+            // galibiyetten sonraki ilk kariyer galibiyetinde, bir kez, tek ikincil düğme: dokununca kontrol seçimi açılır, hiçbir şey
+            // kendiliğinden değişmez. Yenilgide ve Zor daveti varken yok; Pro için ikinci öneri yok.
+            hareketOneri = won && !ustaDavet && Ayar.hareket == 0 && M.ogr == null && mod == Mod.Normal && Ayar.kariyerModu && KariyerVeri.Var(M.stil.kariyer)
+                && Ayar.ilerleme != null && Hikaye.Galibiyet(Ayar.ilerleme) >= HAREKET_ONERI_G && PlayerPrefs.GetInt(HAREKET_ONERI, 0) == 0;
             ustaDavetSayildi = false;   // hak düğme gerçekten çizilince düşer (UstaDavetGordu): tek ikincil yuvada başka düğme öndeyse yanmasın
             if (KariyerVeri.Var(M.stil.kariyer))
             {   // yıldızlar ve açılış Core/Ilerleme'de; Tur 1 sayısı (tuytop_v2.kariyer, başarımlar) ondan türer
@@ -782,6 +788,9 @@ namespace BirdieSmash.Game
         }
 
         public void UstaDavetGordu() { if (ustaDavetSayildi) return; ustaDavetSayildi = true; PlayerPrefs.SetInt("tuytop_usta_davet", PlayerPrefs.GetInt("tuytop_usta_davet", 0) + 1); kaydetBekle = true; }   // maç sonu kartı karesinde Save yok (2026-11-16 12:05 #5)
+        public const string HAREKET_ONERI = "tuytop_hareket_oneri"; public const int HAREKET_ONERI_G = 5;
+        // Öneri görünür görünmez hakkı biter (Zor davetinden farklı olarak tek sefer): dokunmasa da bir daha sorulmaz.
+        public void HareketOneriGordu() { if (PlayerPrefs.GetInt(HAREKET_ONERI, 0) == 1) return; PlayerPrefs.SetInt(HAREKET_ONERI, 1); kaydetBekle = true; }
         public void UstaDene() { ustaDeneSonraki = true; ustaDavet = false; TekrarOyna(); }
         Style rovansStil, rovansSiradaki, sonHizliStil; string tekrarId;   // rovansStil: maç sonu ekranında sunulan; rovansSiradaki: yalnız ana düğmeyle başlayan maça geçer
         public void TekrarOyna()

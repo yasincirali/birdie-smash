@@ -1309,6 +1309,13 @@
 .kart.profil-kart { background-color: var(--gold); border-width: 2px; border-bottom-width: 4px; border-color: var(--cta-ink); border-radius: 16px; padding: 12px; }
 .kart.profil-kart:active { scale: 0.98 0.98; }
 .profil-kart .yazi { color: var(--cta-ink); }
+/* 2026-12-05 ad kartta yerinde değişir: kalem 44 pt hedef, eksi kenar payı satırı büyütmez; alan satırı doldurur. Alan kartın
+   altın zemininde lacivert kalır (yazı açık, kontrast tema alanıyla aynı); yer tutucu ve gizlilik cümlesi mürekkep üstüne soluk değil. */
+.profil-ad-satir { flex-direction: row; align-items: center; }
+.profil-kalem { width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; margin: -10px -8px -10px 2px; }
+.profil-kalem:active { scale: 0.9 0.9; }
+.profil-ad-alan { flex-grow: 1; flex-shrink: 1; margin: 0; }
+.profil-kart .ad-yer-tutucu { color: var(--mu); }
 .profil-kart .profil-ust { margin: 0; }
 /* Büyük yazıda (K ≥ 1,35) yan yana sütunlar adı 24 px'e sıkıştırıp harf harf bölüyordu (r250 ×2): yüz, ad, sıra alt alta. */
 .profil-kart--dikey .profil-ust { flex-direction: column; align-items: flex-start; }
