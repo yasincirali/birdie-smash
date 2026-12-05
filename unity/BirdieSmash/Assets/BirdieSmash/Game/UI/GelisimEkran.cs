@@ -117,7 +117,8 @@ namespace BirdieSmash.Game
             gelRAni = gelRadar.schedule.Execute(() =>
             {
                 float k = Mathf.Clamp01((Time.unscaledTime - gelRAniT) / .28f), e = 1 + 2.2f * Mathf.Pow(k - 1, 3) + 1.2f * Mathf.Pow(k - 1, 2);   // ease-out-back
-                for (int i = 0; i < RN; i++) gelRGor[i] = Mathf.LerpUnclamped(gelRBas[i], gelRHedef[i], e);
+                // 2026-12-05 inceleme (fikir 22:10 #1): yay ara değerlerde kalır, tavanda (dış halka = 10) halkayı aşmaz; halka anlam taşır.
+                for (int i = 0; i < RN; i++) gelRGor[i] = Mathf.Min(1f, Mathf.LerpUnclamped(gelRBas[i], gelRHedef[i], e));
                 gelRadar.MarkDirtyRepaint(); Kalite.Hareket();
                 if (k >= 1) { gelRAni.Pause(); gelRAni = null; }
             }).Every(0);   // fikir 12:06 #2: süre bazlı, ProMotion'da her kare
