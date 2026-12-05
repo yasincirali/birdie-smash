@@ -165,7 +165,6 @@
 .logo { width: 84px; height: 84px; }
 .marka-ad { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); -unity-text-align: middle-center; margin-top: 2px; }
 .marka .soluk { -unity-text-align: middle-center; }
-.siradaki { border-color: rgba(249, 210, 114, 0.30); }
 .rakip-satir { flex-direction: row; align-items: center; margin-top: 4px; flex-wrap: nowrap; margin-left: 0; margin-right: 0; }
 .basamak-cubugu { flex-direction: row; align-items: center; margin-top: 12px; margin-left: 0; margin-right: 0; flex-wrap: nowrap; }
 .basamak { flex-grow: 1; height: 6px; margin-right: 4px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.2); }
@@ -1583,3 +1582,10 @@
 
 /* 2026-12-03 inceleme (fikir 07:06 #2): seviye anında oyuncunun portresi, rakamın üstünde; Profil/şerit avatarıyla aynı güneş kenarı. */
 .seviye-portre { width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: var(--sun); overflow: hidden; align-self: center; align-items: center; justify-content: center; margin-top: 8px; }
+
+/* 2026-12-05 inceleme (fikir 12:09 #5): kontrol seçiminde seçim tek karede atlıyordu. Kenar .12 sn, ✓ opaklık + ölçek .9→1 .15 sn;
+   seçim sönümlü, sıçramasız (apple-design). Hareketi azaltta anında. */
+.dugme.hareket-kart { transition-property: background-color, scale, border-color; transition-duration: 0.14s, 0.26s, 0.12s; transition-timing-function: ease-out, ease-out-back, ease-out; }
+.hareket-tik { opacity: 0; scale: 0.9 0.9; transition-property: opacity, scale; transition-duration: 0.15s; transition-timing-function: ease-out; }
+.hareket-kart.secili .hareket-tik { opacity: 1; scale: 1 1; }
+.az-hareket .hareket-kart, .az-hareket .hareket-tik { transition-duration: 0s; }

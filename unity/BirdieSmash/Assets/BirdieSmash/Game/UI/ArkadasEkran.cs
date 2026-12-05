@@ -51,7 +51,7 @@ namespace BirdieSmash.Game
                 int ii = i; bool on = hareketSecim == i;
                 var k = Kart("hareket-kart"); k.AddToClassList("dugme"); if (on) k.AddToClassList("secili");
                 var ust = Satir("rakip-satir"); ust.pickingMode = PickingMode.Ignore; k.Add(ust);
-                { var ik = Ikon(Ikonlar.Tik, 14, KOYU); ik.style.marginRight = 4; ik.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; ust.Add(ik); hareketTik.Add(ik); }
+                { var ik = Ikon(Ikonlar.Tik, 14, TURUNCU); ik.AddToClassList("hareket-tik"); ik.style.marginRight = 4; ust.Add(ik); hareketTik.Add(ik); }
                 ust.Add(Yazi(L.T(Ayar.HAREKET_AD[i]), 17, "kalin"));
                 var ac = Yazi(L.T(HAREKET_ACIK[i]), 13, "ipucu"); ac.style.whiteSpace = WhiteSpace.Normal; ac.pickingMode = PickingMode.Ignore; k.Add(ac);
                 k.AddManipulator(new Clickable(() => { HareketSecGoster(ii); Tik(); }));
@@ -60,13 +60,15 @@ namespace BirdieSmash.Game
             }
             AltEylem(Dugme(L.T("Bununla başla"), HareketOnayla, "dugme--birincil", null, 19));
         }
+        // 2026-12-05 inceleme (fikir 12:09 #1, #5): ✓ koyu lacivertti, mavi kartta ~2,1:1 okunmuyordu; seçili kenarla aynı sarı (~4,9:1).
+        // ✓ artık hep yerinde, görünürlüğü .secili sınıfından opaklık + ölçekle geçer (uss .hareket-tik); üç başlık aynı hizada durur
+        // ve dokunuşta satır içi stil yazılmaz.
         // Kart dokunuşu sayfayı baştan kurmaz (OyuncuSec ile aynı): yalnız seçili sınıf ve ✓ yer değiştirir.
         void HareketSecGoster(int i)
         {
             for (int j = 0; j < hareketKart.Count; j++)
             {
                 bool on = j == i; var k = hareketKart[j]; if (on) k.AddToClassList("secili"); else k.RemoveFromClassList("secili");
-                hareketTik[j].style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
                 var b = k.userData as ErisimBilgi; if (b != null) b.secili = on;
             }
             hareketSecim = i;

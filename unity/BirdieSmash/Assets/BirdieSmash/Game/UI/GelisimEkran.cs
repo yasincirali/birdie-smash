@@ -191,7 +191,7 @@ namespace BirdieSmash.Game
             if (etkin) d.RemoveFromClassList("gel-dugme--pasif"); else d.AddToClassList("gel-dugme--pasif");
             var b = d.userData as ErisimBilgi; if (b != null) b.pasif = !etkin;
         }
-        void GelTekrarDur() { gelBekle = false; if (gelTekrar != null) { gelTekrar.Pause(); gelTekrar = null; } }
+        void GelTekrarDur() { gelBekle = false; if (gelTekrar != null) { gelTekrar.Pause(); gelTekrar = null; } Ayar.GelisimTutmaBitti(); }
 
         // 2026-11-11 (inceleme, fikir 02:05 #2): Sv 1'de (hiç puan yok) beş kartta on soluk − / + düğmesi ve beş kez "0/10 · +%0"
         // ilk açan oyuncuya pasif düğme duvarı gösteriyordu; o durumda düğmeler çizilmez (kart: ad + cümle + basamaklar), üstteki
@@ -310,7 +310,7 @@ namespace BirdieSmash.Game
                         var tutan = d.panel != null ? d.panel.GetCapturingElement(pid) : null;
                         if (tutan != null && tutan != d) { GelTekrarDur(); return; }   // kaydırma başladı
                         if (Time.unscaledTime - gelBasT < .4f) return;
-                        gelBekle = false; d.CapturePointer(pid);
+                        gelBekle = false; d.CapturePointer(pid); Ayar.gelisimTutuluyor = true;   // yazım bırakınca (Ayar.GelisimTutmaBitti)
                         if (!GelisimAdim(dal, arti)) GelTekrarDur();
                         return;
                     }
