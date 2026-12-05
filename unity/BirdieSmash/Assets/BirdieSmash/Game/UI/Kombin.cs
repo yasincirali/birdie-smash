@@ -130,9 +130,12 @@ namespace BirdieSmash.Game
         {
             var c = kombinKab; c.Clear();
             KombinYukle(); var simdi = KombinSimdi();
-            c.Add(Grup(L.T("Kombinler")));
-            var s = Satir("secim"); s.AddToClassList("kombin-satir"); c.Add(s);
             int giyili = -1; for (int i = 0; i < KOMBIN_SAY; i++) if (KombinAyni(kombinler[i], simdi)) { giyili = i; break; }
+            // 2026-12-05 inceleme (fikir 22:10 #2): "Yerine kaydet" modunda dokunuş bir kombinin üstüne yazar (geri alma yok);
+            // durum 12 pt çip alt satırında kalıyordu. Başlık soruya döner; koşul aşağıdaki mod düğmesininkiyle aynı.
+            bool yerineMod = kombinYerine && giyili < 0 && kombinler[0] != null && kombinler[1] != null && kombinler[2] != null;
+            c.Add(Grup(yerineMod ? L.T("Hangi kombinin yerine?") : L.T("Kombinler")));
+            var s = Satir("secim"); s.AddToClassList("kombin-satir"); c.Add(s);
             // 2026-11-13 inceleme (fikir 02:05 #6, r161): yeni oyuncuda üç "Boş · kaydet" yuvası eşya ızgarasını ekranın son %15'ine
             // itiyordu. Hiç kayıt yokken tek çip "Bu görünüşü kaydet" (1. yuvaya yazar) + Rastgele; ilk kayıttan sonra üç yuva (K2 korunur).
             bool hicYok = true; for (int i = 0; i < KOMBIN_SAY; i++) if (kombinler[i] != null) { hicYok = false; break; }
@@ -146,10 +149,10 @@ namespace BirdieSmash.Game
             {
                 int ii = i; bool dolu = kombinler[i] != null, on = giyili == i;
                 string ad = L.T("Kombin {0}", i + 1), alt = !dolu ? L.T("Boş · kaydet") : on ? L.T("Giyili") : L.T("Giy");
-                if (kombinYerine && dolu) alt = L.T("Yerine kaydet");
+                if (yerineMod && dolu) alt = L.T("Yerine kaydet");
                 var d = Cip(ad, on, () =>
                 {
-                    if (kombinYerine) { kombinYerine = false; kombinler[ii] = KombinSimdi(); kombinAktif = ii; kombinPop = ii; KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); return; }
+                    if (yerineMod) { kombinYerine = false; kombinler[ii] = KombinSimdi(); kombinAktif = ii; kombinPop = ii; KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); return; }
                     if (kombinler[ii] == null) { kombinler[ii] = KombinSimdi(); kombinAktif = ii; kombinPop = ii; KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); }
                     else { kombinAktif = ii; kombinPop = ii; KombinYaz(); KombinGiy(kombinler[ii]); if (!Ayar.reduce && root.vitrin != null && root.vitrin.gameObject.activeSelf) root.vitrin.Parlat("forma"); }   // Tik Cip'in içinde (çift titreşimdi)
                 }, alt);
