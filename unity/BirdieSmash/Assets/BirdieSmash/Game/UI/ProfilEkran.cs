@@ -360,7 +360,7 @@ namespace BirdieSmash.Game
             // burası; uzun listenin dibinde aranmasın. Metin aynı anahtar ("Game Center'da aç" yeni çeviri isterdi).
             if (Basarim.acik) { c.Add(Dugme(L.T("Game Center · Başarımlar") + "  ›", () => { Basarim.Goster(); })); c.Add(Bosluk(6)); }
             // 2026-11-11 inceleme (fikir 19:05 #7): 23–25 satır alt alta, çoğu kilit + "Henüz değil"; sayfanın yarısı kilit duvarıydı.
-            // Kapalıyken: kazanılanlar (gurur) + listedeki sıradaki 3 kilitli hedef + "Tümünü göster (n)". Açınca eski tam liste.
+            // Kapalıyken: sıradaki 3 kilitli hedef + kazanılanlar (gurur) + "Tümünü göster (n)" (sıra 2026-12-05). Açınca eski tam liste.
             var ids = new System.Collections.Generic.List<string>();
             for (int i = 0; i < BASARIM.GetLength(0); i++) ids.Add(BASARIM[i, 0]);
             for (int i = 1; i <= Match.KARIYER.Length; i++) ids.Add("bs_kariyer_" + i);
@@ -379,11 +379,21 @@ namespace BirdieSmash.Game
             for (int i = 0; i < bOranD.Length; i++) { int n, e; bOranD[i] = BasarimIlerleme(yakin[i], out n, out e) ? n / (float)e : -1f; }
             for (int a = 1; a < yakin.Count; a++) { var x = yakin[a]; float ox = bOranD[a]; int b = a - 1; while (b >= 0 && bOranD[b] < ox) { yakin[b + 1] = yakin[b]; bOranD[b + 1] = bOranD[b]; b--; } yakin[b + 1] = x; bOranD[b + 1] = ox; }
             if (yakin.Count > 3) yakin.RemoveRange(3, yakin.Count - 3);
+            // 2026-12-05 inceleme (fikir 17:09 #3): oturumda son görülenden beri kazanılan başarımın ✓'i bir kez .9→1 büyür ve altında
+            // istatistiklerin limon çizgisi (ProfilYeniCizgi) dolar. pGorRalli kalıbı: ilk bakışta (oturum başı) ve hareketi azaltta yok,
+            // ses yok (an bildirimde çaldı); kayıt anahtarı yok, küme oturum boyu tek.
+            bool bIlk = pGorBasarim == null; if (bIlk) pGorBasarim = new HashSet<string>();
             var liste = new VisualElement(); c.Add(liste); int gizli = 0;
+            // 2026-12-05 inceleme (fikir 17:09 #2): kapalı görünümde sıradaki 3 hedef (en yakın önce) sayacın hemen altında, ardından
+            // kazanılanlar; önce veri sırasıyla kazanılanların arasına dağılıyordu, çubuklu hedef altın ✓ duvarında kayboluyordu.
+            // "Tümünü göster" ve açık görünüm eski tam sırada (oyuncu yerini bilir).
+            if (!basarimTum) foreach (var id in yakin) BasarimSatir(liste, id, BasarimAdi(id));
             foreach (var id in ids)
             {
-                if (basarimTum || Basarim.Var(id) || yakin.Contains(id)) BasarimSatir(liste, id, BasarimAdi(id));
-                else gizli++;
+                bool kaz = Basarim.Var(id);
+                if (kaz && !pGorBasarim.Contains(id)) { pGorBasarim.Add(id); if (!bIlk && !Ayar.reduce) { int once = liste.childCount; BasarimSatir(liste, id, BasarimAdi(id)); if (liste.childCount > once) BasarimYeni(liste[once]); continue; } }
+                if (basarimTum || kaz) BasarimSatir(liste, id, BasarimAdi(id));
+                else if (!yakin.Contains(id)) gizli++;
             }
             // 2026-11-19 inceleme (fikir 22:06 #5): "Tümünü göster" eskiden 15–25 satırı tek karede döküyordu; artık yalnız yeni
             // açılan satırlardan ilk 8'i kısa kademeli girer (eskiden görünenler yerinde durur), hareketi azaltta anında.
@@ -405,6 +415,14 @@ namespace BirdieSmash.Game
 
         // 2026-11-29 (fikir 17:06 #2, #7): Profil geçiş listeleri bir kez kurulur (GelisimEkran G_* kalıbı; dokunuşta liste ayrılmaz).
         static int pGorRalli = -1, pGorSmac = -1, pGorWins = -1; static string pGorSonMac;
+        static HashSet<string> pGorBasarim;
+        static void BasarimYeni(VisualElement r)
+        {
+            var ik = r.childCount > 0 ? r[0] : null; if (ik == null) return;
+            ik.style.scale = new Scale(new Vector2(.9f, .9f));
+            ik.schedule.Execute(() => { ProfilGecis(ik, P_SCALE, P_T20); ik.style.scale = new Scale(Vector2.one); }).StartingIn(16);
+            ProfilYeniCizgi(r);
+        }
         static readonly List<StylePropertyName> P_OPAK = new List<StylePropertyName> { new StylePropertyName("opacity") },
             P_SCALE = new List<StylePropertyName> { new StylePropertyName("scale") },
             P_CIZGI = new List<StylePropertyName> { new StylePropertyName("width"), new StylePropertyName("opacity") };
