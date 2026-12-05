@@ -78,18 +78,37 @@ namespace BirdieSmash.Game
             if (h != null && h.PerdeVar) rap.AppendLine("video: perde 90 sn'de kalkmadı");
         }
 
-        // Bir bölümün kareleri: her karede (varsa) adım işlevi, kare sonunda okuma. adim true dönerse bölüm erken biter.
-        IEnumerator VdKayit(string ad, int n, System.Func<int, bool> adimF)
+        // 2026-12-05 hareket bulanıklığı (yasin: "videodaki fps neden düşük geldi"): kayıtta kopya kare yok (ölçüldü), ama App Store
+        // önizlemesi en çok 30 fps ve oyunun kareleri keskin: telefonda 60-120 Hz izlenen oyun 30 keskin karede kesik kesik
+        // görünür. Kamera gibi davranılır: maç bölümlerinde her çıkış karesi için oyun 4 alt adım (1/120 sn) çizilir, son 3'ü
+        // ortalanır (270° obtüratör). Hızlı top ve raket iz bırakır, göz hareketi akıcı okur; duran HUD yazısı keskin kalır.
+        // Menü bölümleri tek adım: menü animasyonları ölçeksiz (gerçek) zaman okur, alt adım onları 4 kat hızlandırırdı.
+        const int VD_ALT = 4, VD_KARISIM = 3;
+        void AltAdim(int alt) { Time.captureDeltaTime = 1f / (VD_FPS * alt); GameRoot.SabitDt = 1f / (VD_FPS * alt); }
+
+        // Bir bölümün kareleri: her çıkış karesinde (varsa) adım işlevi, kare sonunda okuma. adimF true dönerse bölüm erken biter.
+        IEnumerator VdKayit(string ad, int n, System.Func<int, bool> adimF, int alt = 1)
         {
             string d = Path.Combine(dir, "video", ad); Directory.CreateDirectory(d); adim = "video " + ad; olay = new System.Text.StringBuilder();
             var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); int i = 0;
+            int[] top = alt > 1 ? new int[Screen.width * Screen.height * 3] : null; byte[] cik = alt > 1 ? new byte[Screen.width * Screen.height * 3] : null;
+            AltAdim(alt); int kar = Mathf.Min(VD_KARISIM, alt);
             for (; i < n; i++)
             {
                 olayKare = i; if (adimF != null && adimF(i)) break;
-                yield return new WaitForEndOfFrame();
-                RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
+                for (int k = 0; k < alt; k++)
+                {
+                    yield return new WaitForEndOfFrame();
+                    if (k < alt - kar) continue;
+                    RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+                    if (alt == 1) { t.Apply(); break; }
+                    var ham = t.GetRawTextureData(); bool ilk = k == alt - kar;
+                    if (ilk) for (int j = 0; j < top.Length; j++) top[j] = ham[j]; else for (int j = 0; j < top.Length; j++) top[j] += ham[j];
+                }
+                if (alt > 1) { for (int j = 0; j < top.Length; j++) cik[j] = (byte)((top[j] + kar / 2) / kar); t.LoadRawTextureData(cik); t.Apply(); }
                 File.WriteAllBytes(Path.Combine(d, i.ToString("D4") + ".jpg"), t.EncodeToJPG(95));
             }
+            AltAdim(1);
             File.WriteAllText(Path.Combine(dir, "video", ad + ".olay.txt"), olay.ToString()); olay = null;
             Destroy(t); rap.AppendLine("video " + ad + " · " + i + " kare (" + (i / (float)VD_FPS).ToString("F1") + " sn)");
         }
@@ -99,7 +118,7 @@ namespace BirdieSmash.Game
         {
             KariyerMaci(t, 0); yield return PerdeBekle(); var M = root.match; M.sc[0] = 6; M.sc[1] = 5;
             yield return IleriSar(m => m.rally >= 3 && m.s != null && !m.s.dead, 60);
-            yield return VdKayit(ad, n, i => { BotAdim(M, false); return false; });
+            yield return VdKayit(ad, n, i => { BotAdim(M, false); return false; }, VD_ALT);
             rap.AppendLine("video " + ad + " · ralli " + M.rally + " (en uzun " + M.maxRally + ") · skor " + M.sc[0] + "–" + M.sc[1]);
             KariyerBitir(); root.AnaMenu(); yield return Bekle(5);
         }
@@ -117,7 +136,7 @@ namespace BirdieSmash.Game
                 if (vurus < 0) { if (BotAdim(M, true)) vurus = i; }
                 else if (M.s == null || M.s.dead) BotAdim(M, false);
                 return vurus >= 0 && i - vurus > 75;
-            });
+            }, VD_ALT);
             rap.AppendLine("video " + ad + " · " + (vurus >= 0 ? "smaç karesi " + vurus + " (" + M.sonTip + ")" : "SMAÇ OLMADI") + " · skor " + M.sc[0] + "–" + M.sc[1]);
             root.AnaMenu(); yield return Bekle(5);
         }
@@ -131,7 +150,7 @@ namespace BirdieSmash.Game
             yield return PerdeBekle(); var M = root.match; M.sc[0] = 4; M.sc[1] = 3;
             yield return IleriSar(m => m.op.imzaT > 0 && m.op.imzaId != null, 60);
             bool var_ = M.op.imzaT > 0;
-            yield return VdKayit(ad + (var_ ? "" : "_yok"), n, i => { BotAdim(M, false); return false; });
+            yield return VdKayit(ad + (var_ ? "" : "_yok"), n, i => { BotAdim(M, false); return false; }, VD_ALT);
             rap.AppendLine("video " + ad + " · imza " + (var_ ? M.op.imzaId : "yok"));
             Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1; root.AnaMenu(); yield return Bekle(5);
         }
@@ -144,7 +163,7 @@ namespace BirdieSmash.Game
                 if (t >= KariyerVeri.Turlar.Length || !KariyerVeri.Turlar[t].Var) { rap.AppendLine("video " + ad + "_" + (t + 1) + " · tur yok"); continue; }
                 KariyerMaci(t, 0); yield return PerdeBekle(); var M = root.match;
                 yield return IleriSar(m => m.rally >= 2 && m.s != null && !m.s.dead, 60);
-                yield return VdKayit(ad + "_" + (t + 1), n, i => { BotAdim(M, false); return false; });
+                yield return VdKayit(ad + "_" + (t + 1), n, i => { BotAdim(M, false); return false; }, VD_ALT);
                 KariyerBitir(); root.AnaMenu(); yield return Bekle(5);
             }
         }
@@ -162,7 +181,7 @@ namespace BirdieSmash.Game
                 // r347 EN: 30 sn'de sayı gelmedi (smaç fırsatı beklerken ralli dönmedi); 8 sn sonra bot her topa vurur.
                 if (bitti < 0) { if (M.matchDone) bitti = i; else BotAdim(M, i < 8 * VD_FPS); }
                 return bitti >= 0 && i - bitti > 7 * VD_FPS;
-            });
+            }, VD_ALT);
             rap.AppendLine("video " + ad + " · maç bitiş karesi " + bitti + " · skor " + M.sc[0] + "–" + M.sc[1] + " · ekran " + root.ekran);
             root.AnaMenu(); yield return Bekle(10);
         }
