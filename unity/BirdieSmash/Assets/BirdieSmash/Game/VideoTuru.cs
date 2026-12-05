@@ -191,6 +191,9 @@ namespace BirdieSmash.Game
             {
                 Ayar.kariyerModu = false; Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
                 yield return PerdeBekle(); var M = root.match; M.sc[0] = M.target - 1; M.sc[1] = 4;
+                // r359/r360: bot rakip her smaçı karşıladı, 5 deneme 55 dk'yı yedi ve maç bitmedi. Rakibin koşu hızı bu sahnede
+                // yarıya iner (yorgun rakip): smaç yere düşer, maç sayısı gerçek oyun akışıyla gelir.
+                M.stil = M.stil.Clone(); M.stil.hiz *= .45f;
                 yield return IleriSar(m => m.rally >= 2 && m.s != null && !m.s.dead, 60);
                 int bitti = -1;
                 yield return VdKayit(ad, n, i =>

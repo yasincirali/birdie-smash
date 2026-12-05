@@ -140,7 +140,7 @@ namespace BirdieSmash.Game
         IEnumerator MgZafer(string ad)
         {
             Ayar.kariyerModu = false; Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
-            yield return PerdeBekle(); var M = root.match; M.sc[0] = M.target - 1; M.sc[1] = 4;
+            yield return PerdeBekle(); var M = root.match; M.sc[0] = M.target - 1; M.sc[1] = 4; M.stil = M.stil.Clone(); M.stil.hiz *= .45f;   // VdZafer notu: yorgun rakip
             // Bot kaçırmaz; sayı smaçla gelir. IleriSar her smaçta durur: maç bitene dek yeniden sarılır (en çok 40 smaç).
             for (int dn = 0; dn < 40 && !M.matchDone; dn++) { yield return IleriSar(m => m.matchDone, 20, true); if (!M.matchDone && M.sc[1] > 4) M.sc[1] = 4; /* r353 tr: rakip 10–12 aldı, zafer kartı yenilgi çıktı */ for (int i = 0; i < 4 && !M.matchDone; i++) { M.Update(1f / 60f); M.events.Clear(); } }
             // Kare sayısıyla beklenir (CI'da kare başı oyun süresi 0,05 sn sınırında): 20 kare ≈ 1 sn, zafer kamerası 0,9 sn'de varır.
