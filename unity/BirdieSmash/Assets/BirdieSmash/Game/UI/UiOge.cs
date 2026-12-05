@@ -438,7 +438,7 @@ namespace BirdieSmash.Game
         public static Texture2D Tik, Geri, Ileri, Halka, Disli, Kilit, Oyna, Kupa, Raket, Kisi, Tisort, Gradyan, YildizDolu, YildizBos, Yukari, Asagi, Yuz, Ayak, Tutus, Solma, Buyut, Arkadas, Arti;
         // 2026-11-23 alt bant (yasin: "ikonlar daha minimalist olabilir"): sekme simgeleri tek kalınlıkta çizgi (iOS SF Symbols
         // kalıbı); dolu simgeler menünün içinde (Oyna düğmesi, karolar) kalır. Önizleme menu-ux-ui-2026-11-23/sekme_ikon.png.
-        public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket;
+        public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket, Kalem;
         public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
@@ -506,6 +506,8 @@ namespace BirdieSmash.Game
             SekmeTisort = Ciz((x, y) => Hat(x, y, W, false, -.2f, .64f, -.44f, .64f, -.8f, .3f, -.6f, .08f, -.42f, .2f, -.42f, -.7f, .42f, -.7f, .42f, .2f, .6f, .08f, .8f, .3f, .44f, .64f, .2f, .64f)
                 || (y < .64f && Hal(x, y, 0, .64f, .2f)));
             SekmeKisi = Ciz((x, y) => Hal(x, y, 0, .36f, .25f) || (y > -.74f && Hal(x, y, 0, -.74f, .6f)));
+            // 2026-12-05 Profil kartında ad düzenleme: çizgi kalem (sekme simgeleriyle aynı kalınlık), 45° eğik gövde + uç + yüksük çizgisi.
+            Kalem = Ciz((x, y) => Hat(x, y, W, true, -.66f, -.66f, -.54f, -.26f, .4f, .68f, .68f, .4f, -.26f, -.54f) || Cizgi(x, y, .2f, .48f, .48f, .2f, W));
             // 2026-11-26 (yasin: raket görseli daha gerçekçi): gerçek oranlı raket, çizim ve gerekçe RaketCizim.SekmeIc'te. Önceki 34° eğik
             // oval kafa raket boyunun yarısıydı, büyüteç/tenis raketi gibi okunuyordu.
             SekmeRaket = Ciz((x, y) => RaketCizim.SekmeIc(x, y, W));
