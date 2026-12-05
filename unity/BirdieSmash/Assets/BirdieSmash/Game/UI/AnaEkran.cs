@@ -122,7 +122,6 @@ namespace BirdieSmash.Game
             if (Online.Bayrak && !root.bekleyen) CipAlt(row[row.childCount - 1], L.T("Dereceli ve oda"));
             // 2026-11-10 (yasin: "catch yok", kıyas: savaş geçidi şeridi, Forza seviye ödülü): sıradaki seviyenin ödülü ana ekranda
             // tek satır; dokununca Seviye yolu (Sv 30'a kadar bütün ödüller). Sv 30'da satır yok.
-            row.Query<Label>(null, "karo-etiket").ForEach(e => e.style.fontSize = e.style.fontSize.value.value * 13f / 11f);   // çipte ad tek bilgi: 11 → 13
             var sh = SvHedefSatir(); if (sh != null) c.Add(sh);
             // Menü ilk kez tam açılıyor (2026-11-12 inceleme, fikir 07:05 #3): öğreticiden sonra plaka, çipler, OYNA, kutucuklar ve
             // seviye satırı tek karede düşüyordu; nereye bakılacağı belli değildi. Yalnız bir kez (tuytop_menu_acildi): öğeler
@@ -226,7 +225,9 @@ namespace BirdieSmash.Game
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("karo"); if (cls != null) d.AddToClassList(cls); Doku(d, Ikonlar.JoleCam);   // 2026-11-29 seçim 2B: camsı parlak yüzey
             var ust_ = new VisualElement(); ust_.AddToClassList("karo-ust"); ust_.pickingMode = PickingMode.Ignore; d.Add(ust_);
-            ust_.Add(Ikon(ikon, 13, cls == "karo--altin" ? ALTIN : SOLUK)); var et = Yazi(etiket, 11, "karo-etiket"); ust_.Add(et);
+            // 2026-12-05 inceleme (fikir 17:09 #6, §10.3): Oyna çiplerinde ad tek bilgi; önce 11 pt kurulup Oyna'da Query + lambda ile
+            // 13/11 büyütülüyordu (13 basamak dışı, kurulumda ayırma). Karo yalnız Oyna çip sırasında: doğrudan 14 pt, simge 16.
+            ust_.Add(Ikon(ikon, 16, cls == "karo--altin" ? ALTIN : SOLUK)); var et = Yazi(etiket, 14, "karo-etiket"); ust_.Add(et);
             // 2026-11-02 (Ar-Ge 19:40 #1, r118): "8/63" karoya sığmayınca "8/6" satırda kalıp "3" alt satıra, yıldız ikonunun
             // altına düşüyordu (oyuncu hedefi geçmiş sanıyordu). Değer tek satır; sığmazsa %75'e kadar küçülür (Sigdir hesabı).
             // Kap ikonsuz: SigdirOlc yatay satırdaki ikonu genişlikten düşer, karonun üst satırındaki ikon burada sayılmasın.

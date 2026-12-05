@@ -468,6 +468,8 @@ namespace BirdieSmash.Game
             // 2026-11-27 inceleme (fikir 07:06 #8, takılma): maç başında bırakılan vitrin RT'si ilk Dolap dokunuşunda figür çizimi ve
             // Dolap kurulumuyla aynı karede yeniden ayrılıyordu. Menü durgunken yalnız ayırma (çizim yok); tikte tek ağır iş.
             if (root != null && root.ekran == Ekran.Menu && root.vitrin != null && !root.vitrin.gameObject.activeSelf && root.vitrin.Bosaltildi && Kalite.MenuDurgun) { root.vitrin.RtIsit(); return; }
+            // 2026-12-05 inceleme (fikir 17:09 #4): Kariyer kirliyken sıradaki turun mekân resmi arka planda (MekanSahne.Isit; tur aynıysa iş yok).
+            if (kirli[(int)Sekme.Kariyer] && gez.sekme != Sekme.Kariyer && root != null && root.ekran == Ekran.Menu && Kalite.MenuDurgun) { int sr = Ayar.ilerleme.Siradaki(); MekanSahne.Isit(sr >= 0 ? KariyerVeri.TurOf(sr) : KariyerVeri.TUR - 1); }
             if (root == null || root.vitrin == null || !root.vitrin.gameObject.activeSelf || !Kalite.MenuDurgun) return;
             if (dokunusSay == portreDokunus) return; portreDokunus = dokunusSay;
             string pa = Ayar.model + PlayerView.Benim().Anahtar(); if (pa == portreIsitilen) return;
@@ -1382,15 +1384,23 @@ namespace BirdieSmash.Game
         // 2026-11-23 alt bant detayları 2-4 (yasin: "zekice düşünülmüş detaylar", detay sayfası Sn5jD8h6dR7U8MAR8DGoik). Yalnız gerçek
         // veriden, sayı yok, baskı dili yok:
         //  - Atölye noktası: Tüy'ün ve seviyenin yettiği bir yükseltme ya da alınabilir model varsa (GameRoot.YukseltAlinir, maç
-        //    sonu kartının "hazır" kararıyla aynı hesap). Dolap ve Profil'de "yeni" kaydı tutulmadığı için nokta yok (uydurma yok).
+        //    sonu kartının "hazır" kararıyla aynı hesap). Profil'de "yeni" kaydı tutulmadığı için nokta yok (uydurma yok); Dolap noktası 2026-12-05'ten beri kayıtla (dolapNokta).
         //  - Kariyer halkası: kupa simgesinin çevresinde bu turun durak ilerlemesi (Durak n/6), Kariyer tamamsa yok.
         //  - Yarım maç: bitmemiş maç (root.bekleyen) varsa Oyna simgesinde küçük duraklat işareti.
         // Sekme değişince ve çubuk kurulunca hesaplanır (karede değil); öğeler simge kabının çocuğu, dokunuş almaz.
-        VisualElement atolyeNokta, devamIsaret;
+        VisualElement atolyeNokta, devamIsaret, dolapNokta;
+        // 2026-12-05 inceleme (fikir 17:09 #5): seviye atlayınca açılan görünüm eşyasının (forma/saç/ten rengi, tip, tarz, ayakkabı…;
+        // Atölye'nin raket modelleri sayılmaz) Dolap'a yolu yalnız maç sonu ve Profil satırındaydı. Kayıt artık var
+        // (tuytop_dolap_gorulen_sv = Dolap'a son girişteki seviye), nokta uydurma değil: aradaki seviyelerde görünüm eşyası açıldıysa
+        // Dolap simgesinde Atölye'nin yazısız noktası; Dolap açılınca söner. Mevcut oyuncuda ilk okumada kayıt bugünkü seviye (eski
+        // seviyeler için nokta yok). Sayı, "YENİ" yazısı, kart rozeti yok. Tarama yalnız seviye aralığı değişince.
+        const string DOLAP_SV = "tuytop_dolap_gorulen_sv";
+        int dolapGorSv = int.MinValue, dolapHesapA = -1, dolapHesapB = -1; bool dolapYeni;
         void IsaretKur()
         {
             VisualElement Kap(Sekme s) { var d = sekmeDugme[(int)s]; return d != null ? d.Q<VisualElement>(null, "sekme-ikon-kap") : null; }
             var ka = Kap(Sekme.Atolye); atolyeNokta = null; if (ka != null) { atolyeNokta = new VisualElement(); atolyeNokta.AddToClassList("sekme-nokta"); atolyeNokta.pickingMode = PickingMode.Ignore; ka.Add(atolyeNokta); }
+            var kd = Kap(Sekme.Soyunma); dolapNokta = null; if (kd != null) { dolapNokta = new VisualElement(); dolapNokta.AddToClassList("sekme-nokta"); dolapNokta.pickingMode = PickingMode.Ignore; kd.Add(dolapNokta); }
             // 2026-11-26 inceleme (fikir 02:06 #4): Kariyer simgesinin arkasındaki ilerleme halkası kalktı. Yeni oyuncuda yalnız gri iz
             // çiziliyordu (beyaz bantta "kilitli/basılı sekme" gibi okundu), dolgusu §8 rol tablosunda olmayan yeşildi; Kariyer A'da
             // ilerlemenin tek ölçüsü sayfanın içindeki duraklar. Alınacak bir şey olursa Atölye'nin tek nokta kalıbı (sekme-nokta).
@@ -1403,6 +1413,16 @@ namespace BirdieSmash.Game
         void IsaretGuncelle()
         {
             if (atolyeNokta != null) atolyeNokta.style.display = root != null && root.YukseltAlinir(Ayar.gear.Seviye()) ? DisplayStyle.Flex : DisplayStyle.None;
+            int sv = Ayar.gear.Seviye();
+            if (dolapGorSv == int.MinValue) { dolapGorSv = PlayerPrefs.GetInt(DOLAP_SV, -1); if (dolapGorSv < 0) dolapGorSv = -2; }
+            if (dolapGorSv == -2 || (gez.sekme == Sekme.Soyunma && dolapGorSv != sv)) { dolapGorSv = sv; PlayerPrefs.SetInt(DOLAP_SV, sv); Ayar.KaydetSonra(); }
+            if (dolapHesapA != dolapGorSv || dolapHesapB != sv)
+            {
+                dolapHesapA = dolapGorSv; dolapHesapB = sv; dolapYeni = false;
+                for (int s2 = dolapGorSv + 1; s2 <= sv && !dolapYeni; s2++) foreach (var a in Karakter.AcilanlarTurlu(s2)) if (a[0] != null && a[0] != "Unvan") { dolapYeni = true; break; }
+            }
+            if (dolapNokta != null) dolapNokta.style.display = dolapYeni ? DisplayStyle.Flex : DisplayStyle.None;
+            var db = sekmeDugme[(int)Sekme.Soyunma] != null ? sekmeDugme[(int)Sekme.Soyunma].userData as ErisimBilgi : null; if (db != null) db.deger = dolapYeni ? L.T("Yeni açılan eşya var") : null;
             bool yarim = root != null && root.bekleyen;
             if (devamIsaret != null) devamIsaret.style.display = yarim ? DisplayStyle.Flex : DisplayStyle.None;
             var ob = sekmeDugme[(int)Sekme.Oyna] != null ? sekmeDugme[(int)Sekme.Oyna].userData as ErisimBilgi : null; if (ob != null) ob.deger = yarim ? L.T("Yarım kalan maç var") : null;
