@@ -5,6 +5,7 @@ import React from "react";
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender } from "remotion";
 import { theme } from "./theme";
 import { Dil, sahneler } from "./kurgu";
+import olaylar from "./olaylar.json";
 
 const font = new FontFace(theme.font, `url(${staticFile("fonts/Baloo2-ExtraBold.ttf")})`);
 const bekle = delayRender("font");
@@ -33,7 +34,27 @@ const Baslik: React.FC<{ metin: string; sure: number; y: number; kart?: boolean 
   );
 };
 
-const Sahn: React.FC<{ klip: string; bas: number; sure: number; baslik: string; y: number; kart?: boolean; ilk: boolean }> = ({ klip, bas, sure, baslik, y, kart, ilk }) => {
+// Ses (2026-12-05): vuruş anlarına oyunun kendi kayıtları (Resources/ses/vurus_*.ogg), Sfx.Hit'teki eşlemeyle: servis, sıçrayarak
+// smaç, smaç, drop, drive, kalanı clear; rakibin vuruşu yarı düzeyde (oyundaki .5). Benim sayımda seyirci coşkusu (oyundaki
+// sentezin aynısı, scripts/muzik_sentez.py). Kareler *.olay.txt'ten: ses, görüntüdeki vuruşla aynı karede.
+type Olay = { kare: number; olay: string; tur: string; isabet: string; kim: string; buyuk: boolean; servis: boolean };
+const vurusDosya = (e: Olay, i: number) => e.servis ? "vurus_servis" : e.tur === "jump" || (e.tur === "smash" && e.buyuk) ? "vurus_jump"
+  : e.tur === "smash" || e.tur === "kill" ? `vurus_smash_${1 + (i % 2)}` : e.tur === "drop" || e.tur === "block" ? `vurus_drop_${1 + (i % 2)}`
+  : e.tur === "drive" || e.tur === "push" ? "vurus_drive" : "vurus_clear";
+const Sesler: React.FC<{ klip: string; bas: number; sure: number }> = ({ klip, bas, sure }) => {
+  const l = ((olaylar as Record<string, Olay[]>)[klip] ?? []).filter((e) => e.kare >= bas && e.kare < bas + sure - 3);
+  return (
+    <>
+      {l.map((e, i) => e.olay === "Hit" ? (
+        <Sequence key={i} from={e.kare - bas} layout="none"><Audio src={staticFile(`audio/oyun/${vurusDosya(e, i)}.ogg`)} volume={e.kim === "me" ? 1 : 0.5} /></Sequence>
+      ) : (e.olay === "Point" || e.olay === "MatchEnd") && e.kim === "me" ? (
+        <Sequence key={i} from={e.kare - bas} layout="none"><Audio src={staticFile("audio/cosku.wav")} volume={e.olay === "MatchEnd" ? 1 : 0.7} /></Sequence>
+      ) : null)}
+    </>
+  );
+};
+
+const Sahn: React.FC<{ klip: string; bas: number; sure: number; baslik?: string; y: number; kart?: boolean; ilk: boolean }> = ({ klip, bas, sure, baslik, y, kart, ilk }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig(); const g = Math.round(fps / 4);
   const giris = ilk ? 1 : interpolate(f, [0, g], [0, 1], { easing: theme.ease.out, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
@@ -43,13 +64,14 @@ const Sahn: React.FC<{ klip: string; bas: number; sure: number; baslik: string; 
         {kart ? (
           <div style={{ position: "absolute", left: (886 - 660) / 2, top: 400, width: 660, height: 1430, borderRadius: 44, overflow: "hidden",
             border: `4px solid ${theme.colors.edge}` }}>
-            <OffthreadVideo src={staticFile(`shots/${klip}`)} startFrom={bas} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            <OffthreadVideo src={staticFile(`shots/${klip}.mp4`)} startFrom={bas} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>
         ) : (
-          <OffthreadVideo src={staticFile(`shots/${klip}`)} startFrom={bas} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <OffthreadVideo src={staticFile(`shots/${klip}.mp4`)} startFrom={bas} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         )}
       </AbsoluteFill>
-      <Baslik metin={baslik} sure={sure} y={y} kart={kart} />
+      {baslik && <Baslik metin={baslik} sure={sure} y={y} kart={kart} />}
+      <Sesler klip={klip} bas={bas} sure={sure} />
     </AbsoluteFill>
   );
 };
@@ -58,13 +80,13 @@ export const Onizleme: React.FC<{ dil: Dil }> = ({ dil }) => {
   let t = 0;
   return (
     <AbsoluteFill style={{ background: theme.colors.inkDeep }}>
-      <Audio src={staticFile("audio/yatak.wav")} volume={0.8} />
-      {sahneler.map((s, i) => {
+      <Audio src={staticFile("audio/yatak.wav")} volume={0.42} />
+      {sahneler(dil).map((s, i) => {
         const from = t; t += s.sure;
         return (
           <Sequence key={s.id} from={from} durationInFrames={s.sure}>
-            <Sahn klip={s.klip(dil)} bas={s.bas} sure={s.sure} baslik={s.baslik[dil]} y={s.y} kart={s.kart} ilk={i === 0} />
-            {i > 0 && <Audio src={staticFile("audio/gecis.wav")} volume={0.25} />}
+            <Sahn klip={s.klip} bas={s.bas} sure={s.sure} baslik={s.baslik} y={s.y} kart={s.kart} ilk={i === 0} />
+            {i > 0 && <Audio src={staticFile("audio/gecis.wav")} volume={0.18} />}
           </Sequence>
         );
       })}

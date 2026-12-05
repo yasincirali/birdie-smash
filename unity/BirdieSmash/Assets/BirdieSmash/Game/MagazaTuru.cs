@@ -129,7 +129,8 @@ namespace BirdieSmash.Game
         {
             Ayar.kariyerModu = false; Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
             yield return PerdeBekle(); var M = root.match; M.sc[0] = M.target - 1; M.sc[1] = 4;
-            yield return IleriSar(m => m.matchDone, 90);
+            // Bot kaçırmaz; sayı smaçla gelir. IleriSar her smaçta durur: maç bitene dek yeniden sarılır (en çok 40 smaç).
+            for (int dn = 0; dn < 40 && !M.matchDone; dn++) { yield return IleriSar(m => m.matchDone, 20, true); for (int i = 0; i < 4 && !M.matchDone; i++) { M.Update(1f / 60f); M.events.Clear(); } }
             // Kare sayısıyla beklenir (CI'da kare başı oyun süresi 0,05 sn sınırında): 20 kare ≈ 1 sn, zafer kamerası 0,9 sn'de varır.
             yield return Bekle(20); yield return Cek(ad + "_a"); yield return Bekle(8); yield return Cek(ad + "_b");
             for (int i = 0; i < 900 && root.ekran != Ekran.Bitti; i++) yield return null;
