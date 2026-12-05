@@ -21,7 +21,7 @@ permissions:
 jobs:
   ekran:
     runs-on: ubuntu-latest
-    timeout-minutes: 120   # 2026-10-29: mağaza kareleri ayrı oyuncu çalıştırması (~10-20 dk eklenir)
+    timeout-minutes: 180   # 2026-12-05: video turu (~55 dk) + iki boyda mağaza kareleri (~45 dk) r352'de 120 dk sınırında kesildi, sonuç yazılamadı
     steps:
       - uses: actions/checkout@v4
 
