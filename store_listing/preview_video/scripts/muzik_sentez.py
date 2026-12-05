@@ -41,4 +41,12 @@ for b in range(nb):
 fade = np.minimum(1, np.minimum(t / 1.0, (DUR - t) / 1.5)); yaz('yatak.wav', np.stack([L * fade, R * fade], 1))
 tt = np.arange(int(.45 * SR)) / SR; z = rng.standard_normal(len(tt)); env = np.sin(np.pi * tt / .45) ** 2
 z = np.convolve(z, np.ones(30) / 30, 'same') * env; yaz('gecis.wav', np.stack([z, z], 1))
-print('yatak.wav, gecis.wav →', os.path.abspath(OUT))
+# Seyirci coşkusu: oyundaki sentezin aynısı (Game/Sfx.cs CheerKlip: 1200 Hz bant geçiren gürültü, sinüs zarf, 1,2 sn).
+# Oyunda sayı bende kalınca çalar; kurgu da Point olayına koyar. Unity'siz üretilsin diye buraya taşındı.
+import math
+nn = int(SR * 1.2); w0 = 2 * math.pi * 1200 / SR; al = math.sin(w0) / (2 * .6); a0 = 1 + al
+b0, b2, a1, a2 = al / a0, -al / a0, -2 * math.cos(w0) / a0, (1 - al) / a0
+x = rng.uniform(-1, 1, nn) * np.sin(np.pi * np.arange(nn) / nn) * (.6 + .4 * np.sin(np.arange(nn) / 900)); y = np.zeros(nn)
+for i in range(nn): y[i] = b0 * x[i] + (b2 * x[i - 2] if i > 1 else 0) - (a1 * y[i - 1] if i > 0 else 0) - (a2 * y[i - 2] if i > 1 else 0)
+yaz('cosku.wav', np.stack([y, y], 1))
+print('yatak.wav, gecis.wav, cosku.wav →', os.path.abspath(OUT))

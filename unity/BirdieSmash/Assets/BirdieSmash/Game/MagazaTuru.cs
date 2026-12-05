@@ -27,7 +27,8 @@ namespace BirdieSmash.Game
         {
             int w0 = Screen.width, h0 = Screen.height, wins0 = Ayar.wins; bool kos0 = Ayar.kosIpucu, fps0 = Ayar.fps; string d0 = Ayar.dil;
             Ayar.wins = Mathf.Max(Ayar.wins, 5); Ayar.kosIpucu = true; Ayar.fps = false; Ayar.easy = true; Ayar.reduce = false; Ayar.target = 11;
-            Ayar.model = "oyuncak"; Ayar.kamera = "yayin"; root.ModelDegisti(); root.KameraDegisti();
+            // 2026-12-05 (yasin: "en ilgi çekici hâller"): maç kareleri alçak kamerada (oyuncular büyük); yayın açısı smaçta yedek aday.
+            Ayar.model = "oyuncak"; Ayar.kamera = "alcak"; root.ModelDegisti(); root.KameraDegisti();
             Guvenli.test = true; Guvenli.ust = MG_UST; Guvenli.alt = MG_ALT; Guvenli.sol = 0; Guvenli.sag = 0;
             yield return Boyut(MG_W, MG_H);
             if (Screen.width != MG_W || Screen.height != MG_H) rap.AppendLine("magaza: pencere " + Screen.width + "x" + Screen.height + " (istenen " + MG_W + "x" + MG_H + "); kareler yine çekilir, betik boyu denetler");
@@ -36,16 +37,17 @@ namespace BirdieSmash.Game
                 Ayar.dil = dil; if (root.ui != null) root.ui.Kirlet();
                 yield return MgSmac(dil + "_01_smac");
                 yield return MgRalli(dil + "_02_ralli");
-                // 2026-12-04 (yasin: "maç içi dikkat çekici görseller"): yayın kamerasında oyuncular küçük kalıyor; oyuncunun Ayarlar'dan
-                // seçebildiği alçak kamerayla ikinci smaç adayı. Hangisinin kullanılacağı tool/magaza_gorsel.py SECIM'inde.
-                Ayar.kamera = "alcak"; root.KameraDegisti(); yield return MgSmac(dil + "_06_smac_alcak"); Ayar.kamera = "yayin"; root.KameraDegisti();
+                // Yayın kamerasında yedek smaç adayı (4 Ara'da alçak kamera adaydı; 5 Ara'dan beri asıl kareler alçak kamerada).
+                Ayar.kamera = "yayin"; root.KameraDegisti(); yield return MgSmac(dil + "_06_smac_yayin"); Ayar.kamera = "alcak"; root.KameraDegisti();
+                yield return MgZafer(dil + "_07_zafer");
+                yield return MgMekan(dil + "_08_mekan", 4);
                 yield return MgKariyer(dil + "_03_kariyer");
                 yield return MgKarakter(dil + "_04_karakter");
                 Ayar.saha = "turnuva"; root.SahaDegisti();
                 yield return MgImza(dil + "_05_imza", KariyerVeri.Global(1, 5));
                 root.AnaMenu(); yield return Bekle(10);
             }
-            Guvenli.test = false; Ayar.wins = wins0; Ayar.kosIpucu = kos0; Ayar.fps = fps0; Ayar.dil = d0; Ayar.saha = "salon"; root.SahaDegisti();
+            Guvenli.test = false; Ayar.wins = wins0; Ayar.kosIpucu = kos0; Ayar.fps = fps0; Ayar.dil = d0; Ayar.saha = "salon"; root.SahaDegisti(); Ayar.kamera = "yayin"; root.KameraDegisti();
             yield return Boyut(w0, h0);
         }
 
@@ -90,7 +92,8 @@ namespace BirdieSmash.Game
             var M = root.match; M.sc[0] = 9; M.sc[1] = 7; M.sonTip = null;
             yield return IleriSar(m => false, 60, true);
             bool vurdu = M.sonTip != null; string tip = M.sonTip ?? "-";
-            yield return Bekle(1); yield return Cek(ad + "_a"); yield return Bekle(2); yield return Cek(ad + "_b");
+            // 2026-12-05: üçüncü aday (_c) temastan ~6 kare sonra: hız yazısı ("SIÇRAYARAK SMAÇ · 303 km/s") ve iz görünür (r347 videosu).
+            yield return Bekle(1); yield return Cek(ad + "_a"); yield return Bekle(2); yield return Cek(ad + "_b"); yield return Bekle(3); yield return Cek(ad + "_c");
             rap.AppendLine("magaza " + ad + " · " + (vurdu ? "vuruş " + tip + " (" + M.sonQ + ")" : "VURUŞ OLMADI") + " · skor " + M.sc[0] + "–" + M.sc[1] + " · " + Screen.width + "x" + Screen.height);
         }
 
@@ -117,6 +120,30 @@ namespace BirdieSmash.Game
             bool var_ = root.match.op.imzaT > 0; yield return Bekle(4); yield return Cek(ad + (var_ ? "" : "_yok"));
             rap.AppendLine("magaza " + ad + " · rakip imza hazırlığı " + (var_ ? "VAR (" + root.match.op.imzaId + ")" : "yok (ad _yok ekli)"));
             Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1;
+        }
+
+        // Zafer (2026-12-05): maç sayısını oyuncu alır (10–4'ten), zafer kamerası oyuncuya yaklaşır ve sevinç oynar. İki aday:
+        // kamera vardıktan sonra (_a) ve sevincin ortası (_b); gözle seçilir. Ardından sonuç kartı (_kart).
+        IEnumerator MgZafer(string ad)
+        {
+            Ayar.kariyerModu = false; Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
+            yield return PerdeBekle(); var M = root.match; M.sc[0] = M.target - 1; M.sc[1] = 4;
+            yield return IleriSar(m => m.matchDone, 90);
+            // Kare sayısıyla beklenir (CI'da kare başı oyun süresi 0,05 sn sınırında): 20 kare ≈ 1 sn, zafer kamerası 0,9 sn'de varır.
+            yield return Bekle(20); yield return Cek(ad + "_a"); yield return Bekle(8); yield return Cek(ad + "_b");
+            for (int i = 0; i < 900 && root.ekran != Ekran.Bitti; i++) yield return null;
+            yield return Bekle(40); yield return Cek(ad + "_kart");
+            rap.AppendLine("magaza " + ad + " · maç bitti " + M.matchDone + " · skor " + M.sc[0] + "–" + M.sc[1] + " · ekran " + root.ekran);
+            root.AnaMenu(); yield return Bekle(10);
+        }
+
+        // Tur mekânı (2026-12-05): t. turun ilk maçında ralli; şehir manzaralı arka duvar görünür.
+        IEnumerator MgMekan(string ad, int t)
+        {
+            KariyerMaci(t, 0); yield return PerdeBekle(); var M = root.match; M.sc[0] = 7; M.sc[1] = 6;
+            yield return IleriSar(m => m.rally >= 6 && m.s != null && !m.s.dead && m.s.z > 1.6f && Mathf.Abs(m.s.y - Court.NET) < 2.5f, 90);
+            int r = M.rally; yield return Cek(ad); rap.AppendLine("magaza " + ad + " · ralli " + r);
+            KariyerBitir(); root.AnaMenu(); yield return Bekle(10);
         }
 
         // Kariyer haritası: örnek ilerleme (Tur 1 bitmiş, Tur 2 yarısı; EkranTuru.Harita ile aynı); Tur 2 görünür.

@@ -6,7 +6,7 @@
 // Maç bölümlerini mağaza botu (MagazaTuru.BotAdim) oynar; skor, ralli, smaç ve imza hazırlığı gerçek oyundan gelir.
 // Boy 886×1920: App Store 6,9" ve 6,5" önizlemesinin kabul ettiği dikey boy. Kareler JPEG (PNG kare başı ~3 MB, 1000+ kare);
 // CI her bölümü ffmpeg ile mp4'e çevirip kareleri siler.
-// Dil: maç bölümleri yalnız TR (HUD'da metin az, kurgu iki dilde aynı görüntüyü kullanır); menü bölümleri TR ve EN.
+// Dil: her bölüm TR ve EN (maç içi yazılar da çevrilir).
 using System.Collections;
 using System.IO;
 using UnityEngine;
@@ -41,14 +41,14 @@ namespace BirdieSmash.Game
             // captureDeltaTime ölçeksiz zamanı sabitlemiyor (r346: 0,054); menü animasyonları ölçeksiz zaman okur, kayıtta biraz hızlı akar.
             rap.AppendLine("video: dt " + Time.deltaTime.ToString("F4") + " · unscaledDt " + Time.unscaledDeltaTime.ToString("F4") + " · " + Screen.width + "x" + Screen.height);
 
-            Ayar.dil = "tr"; if (root.ui != null) root.ui.Kirlet();
-            yield return VdRalli("tr_ralli", 300, 4);
-            yield return VdSmac("tr_smac", 330);
-            yield return VdImza("tr_imza", KariyerVeri.Global(1, 5), 180);
-            yield return VdMekan("tr_mekan", new[] { 2, 5, 7 }, 50);
+            // r347: maç içi yazılar da dile bağlı ("SIÇRAYARAK SMAÇ · 303 km/s", "GALİBİYET"); her bölüm iki dilde kaydedilir.
             foreach (var dil in new[] { "tr", "en" })
             {
                 Ayar.dil = dil; root.AnaMenu(); yield return Bekle(10); if (root.ui != null) root.ui.Kirlet();
+                yield return VdRalli(dil + "_ralli", 300, 4);
+                yield return VdSmac(dil + "_smac", 330);
+                yield return VdImza(dil + "_imza", KariyerVeri.Global(1, 5), 180);
+                yield return VdMekan(dil + "_mekan", new[] { 2, 5, 7 }, 50);
                 yield return VdZafer(dil + "_zafer", 900);
                 yield return VdOyna(dil + "_oyna", 120);
                 yield return VdKariyer(dil + "_kariyer", 105);
@@ -159,7 +159,8 @@ namespace BirdieSmash.Game
             int bitti = -1;
             yield return VdKayit(ad, n, i =>
             {
-                if (bitti < 0) { if (M.matchDone) bitti = i; else BotAdim(M, true); }
+                // r347 EN: 30 sn'de sayı gelmedi (smaç fırsatı beklerken ralli dönmedi); 8 sn sonra bot her topa vurur.
+                if (bitti < 0) { if (M.matchDone) bitti = i; else BotAdim(M, i < 8 * VD_FPS); }
                 return bitti >= 0 && i - bitti > 7 * VD_FPS;
             });
             rap.AppendLine("video " + ad + " · maç bitiş karesi " + bitti + " · skor " + M.sc[0] + "–" + M.sc[1] + " · ekran " + root.ekran);
