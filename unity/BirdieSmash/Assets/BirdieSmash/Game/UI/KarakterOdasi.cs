@@ -773,7 +773,9 @@ namespace BirdieSmash.Game
             // zamanlayıcı Dolap'tan çıkınca da 20 Hz uyanık kalıyordu. Sayfa durgunken 1 sn (20 adım) görünen iş çıkmazsa durur (yeni
             // kurulan sayfanın yerleşimi bu sürede oturur); kaydırma ya da kaydırma alanının yerleşimi değişince (sekmeye dönüş)
             // SoyunmaOdasi'ndaki iki kanca, yeni kart gelince KucukSiraya yeniden başlatır.
-            bool bekle = simdi - sonKucuk < .045f || Kayiyor(simdi), cizdi = false;
+            // 2026-12-05 inceleme (fikir 02:09 #4): seviye yolu gibi alt sayfalar .22 sn translate ile girerken kuyruktaki 4-5 figür
+            // çizimi tam o kayışa düşüyordu. Alt sayfa son .3 sn içinde açıldıysa çizim bekler (tek float karşılaştırması).
+            bool bekle = simdi - sonKucuk < .045f || simdi - altAcildi < .3f || Kayiyor(simdi), cizdi = false;
             if (!bekle)
                 for (int i = 0; i < kucukKuyruk.Count; i++)
                 {
@@ -781,12 +783,21 @@ namespace BirdieSmash.Game
                     if (j.im.panel == null) { kucukKuyruk.RemoveAt(i); i--; continue; }   // sayfa kapandı ya da yeniden kuruldu
                     var gid = j.im.userData as string; if (gid != null && (gid != j.id || Gizli(j.im))) { kucukKuyruk.RemoveAt(i); i--; continue; }   // yuva başka eşyaya geçti ya da yuvalar gizli (sonraki tazelemede yeniden girer; gizli iş zamanlayıcıyı uyanık tutmasın)
                     if (!Gorunur(j.im)) continue;
-                    kucukKuyruk.RemoveAt(i); sonKucuk = simdi; j.im.image = Portre.Dene(j.kat, j.id); j.im.RemoveFromClassList("koz-resim--bekle"); cizdi = true; break;
+                    kucukKuyruk.RemoveAt(i); sonKucuk = simdi; j.im.image = Portre.Dene(j.kat, j.id); j.im.RemoveFromClassList("koz-resim--bekle"); if (j.im.ClassListContains("sv-yol-resim")) ResimBelir(j.im); cizdi = true; break;
                 }
             kucukBos = bekle || cizdi ? 0 : kucukBos + 1;
             if (kucukKuyruk.Count == 0 || kucukBos >= 20) { kucukBos = 0; kucukZaman.Pause(); }
         }
-        static float sonKucuk = -1;
+        static float sonKucuk = -1, altAcildi = -10;
+        // 2026-12-05 inceleme (fikir 02:09 #5): seviye yolu resmi boş kutudan tek karede çıkıyordu; kuyruktan gelen resim Kariyer'deki
+        // YuzBelir gibi .15 sn opaklıkla belirir (önbellekten hazır gelen anında). Yalnız opacity, bir kez; hareketi azaltta anında.
+        static void ResimBelir(VisualElement im)
+        {
+            if (Ayar.reduce) return;
+            im.style.opacity = 0f; im.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+            im.style.transitionDuration = new List<TimeValue> { new TimeValue(.15f, TimeUnit.Second) };
+            im.schedule.Execute(() => im.style.opacity = 1f).StartingIn(16);
+        }
         static bool Gizli(VisualElement e) { for (; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return true; return false; }
         ScrollView kaySv; Vector2 kayOf; float kayZaman = -1;
         bool Kayiyor(float simdi)

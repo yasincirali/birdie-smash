@@ -117,7 +117,8 @@ namespace BirdieSmash.Game
             gelRAni = gelRadar.schedule.Execute(() =>
             {
                 float k = Mathf.Clamp01((Time.unscaledTime - gelRAniT) / .28f), e = 1 + 2.2f * Mathf.Pow(k - 1, 3) + 1.2f * Mathf.Pow(k - 1, 2);   // ease-out-back
-                for (int i = 0; i < RN; i++) gelRGor[i] = Mathf.LerpUnclamped(gelRBas[i], gelRHedef[i], e);
+                // 2026-12-05 inceleme (fikir 22:10 #1): yay ara değerlerde kalır, tavanda (dış halka = 10) halkayı aşmaz; halka anlam taşır.
+                for (int i = 0; i < RN; i++) gelRGor[i] = Mathf.Min(1f, Mathf.LerpUnclamped(gelRBas[i], gelRHedef[i], e));
                 gelRadar.MarkDirtyRepaint(); Kalite.Hareket();
                 if (k >= 1) { gelRAni.Pause(); gelRAni = null; }
             }).Every(0);   // fikir 12:06 #2: süre bazlı, ProMotion'da her kare
@@ -191,7 +192,7 @@ namespace BirdieSmash.Game
             if (etkin) d.RemoveFromClassList("gel-dugme--pasif"); else d.AddToClassList("gel-dugme--pasif");
             var b = d.userData as ErisimBilgi; if (b != null) b.pasif = !etkin;
         }
-        void GelTekrarDur() { gelBekle = false; if (gelTekrar != null) { gelTekrar.Pause(); gelTekrar = null; } }
+        void GelTekrarDur() { gelBekle = false; if (gelTekrar != null) { gelTekrar.Pause(); gelTekrar = null; } Ayar.GelisimTutmaBitti(); }
 
         // 2026-11-11 (inceleme, fikir 02:05 #2): Sv 1'de (hiç puan yok) beş kartta on soluk − / + düğmesi ve beş kez "0/10 · +%0"
         // ilk açan oyuncuya pasif düğme duvarı gösteriyordu; o durumda düğmeler çizilmez (kart: ad + cümle + basamaklar), üstteki
@@ -310,7 +311,7 @@ namespace BirdieSmash.Game
                         var tutan = d.panel != null ? d.panel.GetCapturingElement(pid) : null;
                         if (tutan != null && tutan != d) { GelTekrarDur(); return; }   // kaydırma başladı
                         if (Time.unscaledTime - gelBasT < .4f) return;
-                        gelBekle = false; d.CapturePointer(pid);
+                        gelBekle = false; d.CapturePointer(pid); Ayar.gelisimTutuluyor = true;   // yazım bırakınca (Ayar.GelisimTutmaBitti)
                         if (!GelisimAdim(dal, arti)) GelTekrarDur();
                         return;
                     }

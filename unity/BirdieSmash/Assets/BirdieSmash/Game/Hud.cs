@@ -1131,16 +1131,20 @@ namespace BirdieSmash.Game
             string tip; float sp; root.CanliOkuma(out tip, out sp); bool canliVar = root.Parmak && (tip != null || sp > 0); string canli = null; bool ok = false; float igne = -1;
             if (a.bilgi == null && !(a.dril != null && a.dril.olcu == "split"))   // split görevinde vuruş türü ölçülmez: canlı okuma yanıltır
             {
-                if (canliVar) { ok = M.OgrUygunCanli(a, tip, false); igne = sp; canli = (ok ? "✓ " : "✗ ") + L.T("Şu an") + ": " + (tip != null ? L.T(Match.OGR_AD.ContainsKey(tip) ? Match.OGR_AD[tip] : tip) : L.T("Yukarı kaydır")); }
-                else if (o.sonSp >= 0 && M.realClock - o.sonT < 2.2f) { ok = M.OgrUygunCanli(a, o.sonTip, o.sonSlice); igne = o.sonSp; canli = (ok ? "✓ " : "✗ ") + L.T("Çıkan") + ": " + (o.sonTip != null ? (o.sonSlice ? "Slice" : L.T(Match.OGR_AD.ContainsKey(o.sonTip) ? Match.OGR_AD[o.sonTip] : o.sonTip)) : ""); }
-                else if (a.drill && o.cagri != null && M.s != null && M.s.from == "op") canli = L.T("Antrenör: ") + L.T(Match.OGR_AD[o.cagri]);
+                // 2026-12-05 (aynı tur): canlı okuma yazısı parmak ekrandayken her OnGUI çağrısında yeniden birleştiriliyordu; girdi
+                // (tür, uygunluk, kip) değişmedikçe önbellekteki dize kullanılır.
+                if (canliVar) { ok = M.OgrUygunCanli(a, tip, false); igne = sp; canli = CanliYazi(1, ok, tip, false); }
+                else if (o.sonSp >= 0 && M.realClock - o.sonT < 2.2f) { ok = M.OgrUygunCanli(a, o.sonTip, o.sonSlice); igne = o.sonSp; canli = CanliYazi(2, ok, o.sonTip, o.sonSlice); }
+                else if (a.drill && o.cagri != null && M.s != null && M.s.from == "op") canli = CanliYazi(3, false, o.cagri, false);
             }
             // Dar kart (2026-10-29, yasin: "antrenman kısmında instructionlar ekranı kaplıyor hiç bir şey görünmüyor"): tam kart
             // ekranın üst yarısını, yani hedef köşelerin ve rakip sahasının olduğu yeri örtüyordu. Talimat yalnız adımın ilk topundan
             // önce ya da "?" ile açılır; oynarken tek satır başlık + sayaç, hız bandı ve canlı okuma kalır (asıl geri bildirim).
             // Bilgi adımları (Anladım, devam) oyun durduğu için tam kalır.
-            string adimAnah = o.i + "/" + (a.dril != null ? a.dril.id : "");
-            if (adimAnah != ogrAdimAnah) { ogrAdimAnah = adimAnah; ogrDetay = false; }
+            // 2026-12-05 (stabilite/performans turu): adım anahtarı her OnGUI çağrısında (karede 2+) dize birleştirmesiyle kuruluyordu;
+            // aynı karşılaştırma sayı + başvuruyla, ayırmasız.
+            string adimDril = a.dril != null ? a.dril.id : "";
+            if (o.i != ogrAdimI || !ReferenceEquals(adimDril, ogrAdimDril)) { ogrAdimI = o.i; ogrAdimDril = adimDril; ogrDetay = false; }
             bool ilkTop = a.dril != null || a.drill ? o.dene == 0 : o.n == 0 && o.miss == 0;
             // 2026-10-30 (yasin: "ilk vuruşta da yazılar çok yer kaplıyor"): ilk top da dar karttır; tam kartın sayaç satırı,
             // "neden" paragrafı ve ayrı Görevi bitir satırı yerine başlık satırının altında yalnız talimat (met) durur. Neden ve
@@ -1163,7 +1167,16 @@ namespace BirdieSmash.Game
             return y + h + 8 * u;
         }
 
-        string ogrAdimAnah; bool ogrDetay;
+        int ogrAdimI = -1; string ogrAdimDril; bool ogrDetay;
+        string canliYazi, canliTip; int canliKip; bool canliOk, canliSlice, canliEn;
+        string CanliYazi(int kip, bool ok, string tip, bool slice)
+        {
+            if (canliYazi != null && kip == canliKip && ok == canliOk && slice == canliSlice && L.En == canliEn && ReferenceEquals(tip, canliTip)) return canliYazi;
+            canliKip = kip; canliOk = ok; canliTip = tip; canliSlice = slice; canliEn = L.En;
+            if (kip == 3) return canliYazi = L.T("Antrenör: ") + L.T(Match.OGR_AD[tip]);
+            string ad = tip == null ? (kip == 1 ? L.T("Yukarı kaydır") : "") : kip == 2 && slice ? "Slice" : L.T(Match.OGR_AD.ContainsKey(tip) ? Match.OGR_AD[tip] : tip);
+            return canliYazi = (ok ? "✓ " : "✗ ") + L.T(kip == 1 ? "Şu an" : "Çıkan") + ": " + ad;
+        }
         int snKenarN = -1; bool snKenarYeni; string snKenarYazi;
         static int ogrGizliK = -1;
         static bool OgrGizli
@@ -1568,7 +1581,7 @@ namespace BirdieSmash.Game
             var od2 = R.bittiDril != null ? Dril.Bul(R.bittiDril) : null; bool ayrintiVar = !string.IsNullOrEmpty(R.bittiBilgi);
             bool yuk = od != null && R.yukseltHazir, hdz = od != null && R.hedefHazir && R.hedef.gecerli;
             bool payl = R.mod == Mod.Gunluk && Yerel.PaylasVar && R.match != null && R.match.matchDone;
-            int nTum = (payl ? 1 : 0) + (R.ustaDavet ? 1 : 0) + (yuk ? 1 : 0) + (hdz ? 1 : 0) + (R.bittiIlk ? 1 : 0) + (od2 != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
+            int nTum = (payl ? 1 : 0) + (R.ustaDavet ? 1 : 0) + (R.hareketOneri ? 1 : 0) + (yuk ? 1 : 0) + (hdz ? 1 : 0) + (R.bittiIlk ? 1 : 0) + (od2 != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
             // 2026-11-07 ödüllü reklam (Core/OdulluReklam): yalnız tek ikincil yuva boşken; ana düğme yerinde kalır.
             // 2026-11-19: Maçın anı kaldırıldı (yasin); teklif yalnız diğer ikinciller yokken (antrenman, yükselt, paylaş… önceliklidir).
             bool rek = RekVar(R, od, nTum); if (rek) nTum = 1;
@@ -1599,6 +1612,7 @@ namespace BirdieSmash.Game
             // 2026-11-02 hedef eşya: yalnız bu maçın Tüy'ü hedefi yetişir yaptıysa (sonraki maçlarda satır "Hazır" der, düğme çıkmaz).
             if (hdz && ki < nIk) { if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Hedefin hazır"), al)) { var hk = R.hedef; root.AnaMenu(); if (root.ui != null) root.ui.HedefeGit(hk.kat, hk.id); } }
             if (R.ustaDavet && ki < nIk) { R.UstaDavetGordu(); if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Zor'u dene · bir maç"), al)) root.UstaDene(); }
+            if (R.hareketOneri && ki < nIk) { R.HareketOneriGordu(); if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Koşuyu sen yönet · Yarı yardımlı"), al)) { root.AnaMenu(); if (root.ui != null) root.ui.HareketSecAc(); } }
             if (payl && ki < nIk) { if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Sonucu paylaş"), al)) root.GunlukPaylas(); }
             if (R.bittiIlk && ki < nIk) { if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Tam antrenman"), al)) root.Antrenman(); }
             if (R.mod == Mod.Dril && ki < nIk) { if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Antrenman görevleri"), al)) { root.AnaMenu(); if (root.ui != null) { var dg = Dril.Bul(root.drilId); if (dg != null && dg != Sonsuz.Tanim) root.ui.AntrenmanGrup(dg.grup); root.ui.AntrenmanAc(); } } }
@@ -1612,7 +1626,7 @@ namespace BirdieSmash.Game
             float son = yb + bh, sinir = H - bot;
             // ölçü içerik + alt blok (r108: son − yIcerik aradaki boşluğu da sayıyordu, boşluk kendini koruyordu)
             if (hero && Event.current.type == EventType.Repaint) heroH = Mathf.Max(0, yIcerikSon - yIcerik) + 6 * s + blokH;
-            if (EkranTuru.Acik && Event.current.type == EventType.Repaint) SonucTani = "sonuç " + W + "x" + H + " · s " + s.ToString("F2") + " sigK " + sigK.ToString("F2") + " yazı ×" + k.ToString("F2") + " (12'lik satır " + Mathf.RoundToInt(12 * k) + " px)"
+            if (EkranTuru.Acik && !EkranTuru.Olcum && Event.current.type == EventType.Repaint) SonucTani = "sonuç " + W + "x" + H + " · s " + s.ToString("F2") + " sigK " + sigK.ToString("F2") + " yazı ×" + k.ToString("F2") + " (12'lik satır " + Mathf.RoundToInt(12 * k) + " px)"
                 + " · matris " + (GUI.matrix.isIdentity ? "düz" : "DÖNÜK") + " · ikincil düğme stili " + (aDug != null ? "var" : "YOK")   // tur 2: yoruma yapışan satırların kilidi
                 + (hero ? " · kahraman bandı %" + (zaferUst * 100).ToString("F0") + "–" + (zaferAlt * 100).ToString("F0") : "") + " · ikincil " + nIk + "/" + nTum + (R.hedef.gecerli ? " · hedef " + R.hedef.kat + ":" + R.hedef.id + (R.hedefHazir ? " hazır" : "") : "")
                 + " · alt düğme dibi " + son.ToString("F0") + " / sınır " + sinir.ToString("F0") + (son > sinir + 1 ? " · TAŞIYOR" : "") + " · üst " + top.ToString("F0") + " alt pay " + bot.ToString("F0")
@@ -1913,7 +1927,7 @@ namespace BirdieSmash.Game
         int DigerIkincil(GameRoot R, OdulSonuc od)
         {
             bool payl = R.mod == Mod.Gunluk && Yerel.PaylasVar && R.match != null && R.match.matchDone;
-            return (payl ? 1 : 0) + (R.ustaDavet ? 1 : 0) + (od != null && R.yukseltHazir ? 1 : 0) + (od != null && R.hedefHazir && R.hedef.gecerli ? 1 : 0)
+            return (payl ? 1 : 0) + (R.ustaDavet ? 1 : 0) + (R.hareketOneri ? 1 : 0) + (od != null && R.yukseltHazir ? 1 : 0) + (od != null && R.hedefHazir && R.hedef.gecerli ? 1 : 0)
                 + (R.bittiIlk ? 1 : 0) + (R.bittiDril != null && Dril.Bul(R.bittiDril) != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
         }
         // Alt bloğun yüksekliği (büyük düğme + ikincil + bağlantı satırı): isteğe bağlı satırlar çizilmeden önce yer var mı diye.

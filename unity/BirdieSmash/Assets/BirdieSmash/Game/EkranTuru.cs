@@ -50,6 +50,9 @@ namespace BirdieSmash.Game
 
         // 2026-11-23 inceleme (fikir 22:06 #1): Hud.SonucTani yalnız tur açıkken kurulur; oyuncuda maç sonu kartı tanı dizesi ayırmaz.
         public static bool Acik, ReklamZorla;
+        // 2026-12-05 (stabilite/performans turu): perf bölümü sürerken Hud.SonucTani kurulmaz. Tanı dizesi her Repaint'te ~10 KB
+        // birleştiriyordu ve "mac_sonu" GC satırına karışıyordu (oyuncuda hiç yok); ölçüm oyuncunun gördüğünü saysın.
+        public static bool Olcum;
         IEnumerator Start()
         {
             Acik = true; Directory.CreateDirectory(dir); QualitySettings.vSyncCount = 0;   // xvfb ekranı 0 Hz: dikey eşitleme ilk karede bekletiyordu (tahmin)
@@ -892,10 +895,10 @@ namespace BirdieSmash.Game
                 var olS = gameObject.AddComponent<KareOlcum>(); var olB = gameObject.AddComponent<KareOlcum>();
                 olS.filtre = () => root.match != null && root.ekran == Ekran.Oyun && root.match.between && !root.match.matchDone;
                 olB.filtre = () => root.match != null && (root.match.matchDone || root.ekran == Ekran.Bitti);
-                int atlas0 = Hud.AtlasN; olS.Basla(); olB.Basla();
+                int atlas0 = Hud.AtlasN; Olcum = true; olS.Basla(); olB.Basla();
                 int bk = 0; for (int i = 0; i < 12000 && root.ekran != Ekran.Bitti; i++) yield return null;
                 int atlasMac = Hud.AtlasN - atlas0; for (; bk < 200; bk++) yield return null;
-                rap.AppendLine(olS.Bitir("sayi_arasi")); rap.AppendLine(olB.Bitir("mac_sonu"));
+                Olcum = false; rap.AppendLine(olS.Bitir("sayi_arasi")); rap.AppendLine(olB.Bitir("mac_sonu"));
                 rap.AppendLine("perf_tani sayi · maç bitti " + (root.ekran == Ekran.Bitti ? "evet" : "HAYIR (süre doldu)") + " · font atlası yeniden kurulumu maçta " + atlasMac + " · maç sonunda " + (Hud.AtlasN - atlas0 - atlasMac));
                 botAcik = false; Destroy(olS); Destroy(olB);
             }

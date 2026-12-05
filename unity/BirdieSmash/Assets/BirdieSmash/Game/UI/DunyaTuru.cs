@@ -25,7 +25,7 @@ namespace BirdieSmash.Game
         public MekanSahne(int tur)
         {
             this.tur = Mathf.Clamp(tur, 0, TUR_N - 1); pickingMode = PickingMode.Ignore;
-            var g = Resources.Load<Texture2D>("ui/mekan_" + (this.tur + 1));
+            var g = isikTur == this.tur && isik != null ? isik : Resources.Load<Texture2D>("ui/mekan_" + (this.tur + 1));
             if (g == null) return;
             // 2026-11-30 gece (yasin: "hala ortam arka planında kort çizili gözüküyor, kariyer adımında da atmosferi o şekilde
             // olmalı"): kartta da görselin yalnız kortsuz üst kısmı (gökyüzü, şehir, salon; maçtaki arka duvarla aynı dilim). Resimdeki kort ve file kartta ikinci bir saha gibi duruyordu; kort yalnız maçtaki gerçek korttur.
@@ -33,6 +33,17 @@ namespace BirdieSmash.Game
             // 1:1'e yakın çizilir (yasin: "bulanık gibi görünüyor").
             var im = new Image { image = g, scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
             im.style.position = Position.Absolute; im.style.left = 0; im.style.right = 0; im.style.top = 0; im.style.bottom = 0; Add(im);
+        }
+        // 2026-12-05 inceleme (fikir 17:09 #4, takılma): tur bitince yeni turun resmi Kariyer'e dokunulan karede, sekme geçişi ve
+        // basamak/rakip girişiyle birlikte diskten eşzamanlı yükleniyordu (kariyerin en büyük ödül anı). Menü durgunken (UiKok.PortreIsit)
+        // sıradaki turun resmi bir kez arka planda yüklenip burada tutulur: en çok 1 doku (~250 KB), başvuru maçtaki UnloadUnusedAssets'e
+        // karşı da korur. Aynı tur için ikinci istek yok.
+        static Texture2D isik; static int isikTur = -1; static ResourceRequest isikIstek;
+        public static void Isit(int tur)
+        {
+            tur = Mathf.Clamp(tur, 0, TUR_N - 1); if (isikTur == tur || isikIstek != null) return;
+            int t = tur; isikIstek = Resources.LoadAsync<Texture2D>("ui/mekan_" + (t + 1));
+            isikIstek.completed += _ => { isik = isikIstek.asset as Texture2D; isikTur = t; isikIstek = null; };
         }
     }
 
@@ -91,8 +102,13 @@ namespace BirdieSmash.Game
             RakipAvatarIc(rav, st, 26, 20);
             vs.AddManipulator(new Clickable(() => { Tik(vs); MacKartAc(sira); }));
             Erisim.Etiket(vs, L.T("Maç ayrıntısı") + ": " + L.T("Sen") + (p.Ad != null ? ", " + p.Ad : "") + ", " + L.T("Zorluk") + " " + L.T(Ayar.ZorlukAd) + ", " + st.isim + ", " + L.T(st.ad), "dugme");
-            var oy = Dugme(L.T("Oyna"), () => KariyerOyna(sira), "dugme--birincil", null, 19); oy.AddToClassList("kar-oyna");
-            Erisim.Etiket(oy, L.T("Oyna") + ": " + L.T(kb.yer) + ", " + st.isim, "dugme"); gv.Add(oy);
+            // 2026-12-05 inceleme (fikir 07:09 #5): bu durakta son maç yenilgiyse maç sonu dili sürer: düğme "Tekrar dene", VS altında
+            // tek soluk skor satırı. Eylem ve konum aynı; seri/sayaç yok. Kazanınca durak değişir, satır kendiliğinden kalkar.
+            bool tekrar = Ayar.kariyerSonG == sira && Ayar.kariyerSonSkor != null;
+            if (tekrar) { var sk = Yazi(L.T("Son maç {0}", Ayar.kariyerSonSkor), 12, "soluk"); sk.style.unityTextAlign = TextAnchor.MiddleCenter; sk.style.marginTop = 4; gv.Add(sk); }
+            string oyAd = L.T(tekrar ? "Tekrar dene" : "Oyna");
+            var oy = Dugme(oyAd, () => KariyerOyna(sira), "dugme--birincil", null, 19); oy.AddToClassList("kar-oyna");
+            Erisim.Etiket(oy, oyAd + ": " + L.T(kb.yer) + ", " + st.isim, "dugme"); gv.Add(oy);
             // 2026-11-26 inceleme (fikir 07:06 #4): yeni durağa gelişte (basamak animasyonu, bir kez) yeni rakip kartta hazır duruyordu;
             // "yeni rakip geldi" anı yalnız alttaki çizgideydi. Basamaktan sonra rakip yüzü + adı sağdan kayarak girer, VS yaylanır,
             // Oyna girişe katılmaz (inline geçiş .dugme basılma geçişini ezer, görünmez düğme de dokunuş alırdı). Yalnız transform/opacity (yeniden yerleşim yok); hareketi azaltta yok, ses/titreşim basamaktan kalır.
@@ -105,21 +121,26 @@ namespace BirdieSmash.Game
             return k;
         }
 
+        // 2026-12-05 inceleme (fikir 17:09 #4): geçiş listeleri her çağrıda üç yeni liste ayırıyordu; Profil P_* kalıbıyla bir kez.
+        static readonly System.Collections.Generic.List<StylePropertyName> MG_OS = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("scale") },
+            MG_OT = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("translate") };
+        static readonly System.Collections.Generic.List<TimeValue> MG_T45 = new System.Collections.Generic.List<TimeValue> { new TimeValue(.45f, TimeUnit.Second) }, MG_T28 = new System.Collections.Generic.List<TimeValue> { new TimeValue(.28f, TimeUnit.Second) };
+        static readonly System.Collections.Generic.List<EasingFunction> MG_CIK = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) };
         static void MekanAcil(VisualElement v, int gecikmeMs)
         {
             v.style.opacity = 0f; v.style.scale = new Scale(new Vector2(1.06f, 1.06f));
-            v.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("scale") };
-            v.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(.45f, TimeUnit.Second) };
-            v.style.transitionTimingFunction = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) };
+            v.style.transitionProperty = MG_OS;
+            v.style.transitionDuration = MG_T45;
+            v.style.transitionTimingFunction = MG_CIK;
             v.schedule.Execute(() => { v.style.opacity = 1f; v.style.scale = new Scale(Vector2.one); Kalite.Hareket(); }).StartingIn(gecikmeMs);
         }
 
         static void KayarakGir(VisualElement v, float dx, int gecikmeMs)
         {
             v.style.opacity = 0f; v.style.translate = new Translate(dx, 0);
-            v.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("translate") };
-            v.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(.28f, TimeUnit.Second) };
-            v.style.transitionTimingFunction = new System.Collections.Generic.List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) };
+            v.style.transitionProperty = MG_OT;
+            v.style.transitionDuration = MG_T28;
+            v.style.transitionTimingFunction = MG_CIK;
             v.schedule.Execute(() => { v.style.opacity = 1f; v.style.translate = new Translate(0, 0); Kalite.Hareket(); }).StartingIn(gecikmeMs);
         }
 

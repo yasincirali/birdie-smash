@@ -54,15 +54,15 @@ Kaynak: yasin 14 Kasım 2026 gece ("menü kısımlarında butonları, listelerin
 | Seviye | Ne için | USS | Değer |
 |---|---|---|---|
 | Zemin | Sayfa arkası (gece moru + üstte soluk güneş) | `.sayfa`, `.kok.koyu` | opak, cam değil |
-| Cam kart | Kart, liste grubu, karo, yol/dal satırı | `.kart`, `.karo`, `.sv-yol`, `.gel-dal` | `--cam` (.80), üst kenar `--cam-ust`, yan `--cam-kenar`, alt `--cam-alt` |
-| Cam düğme / hap | İkincil düğme, simge düğme, üst haplar (seviye, Tüy) | `.dugme`, `.ikon-dugme`, `.ust-hap` | `--cam2` (.72), basılı `--cam3` |
+| Cam kart | Kart, liste grubu, karo, yol/dal satırı | `.kart`, `.karo`, `.sv-yol`, `.gel-dal` | `--cam` (.62), üst kenar `--cam-ust`, yan `--cam-kenar`, alt `--cam-alt` |
+| Cam düğme / hap | İkincil düğme, simge düğme, üst haplar (seviye, Tüy) | `.dugme`, `.ikon-dugme`, `.ust-hap` | `--cam2` (.94), basılı `--cam3` |
 | Sekme çubuğu | Alttaki 5 sekme | `.sekme-cubugu` | .86, üstte ışık çizgisi |
 | Alt sayfa | Uzun okuma, seçim listesi | `.alt-sayfa` | .97 (neredeyse opak), üstte ışık çizgisi |
 
 Cam kuralları (Apple HIG "Materials" + Liquid Glass ilkesiyle, 15 Kasım güncellemesi):
 0. **Katman sırası**: içerik (zemin, kartlar, listeler) altta; gezinme ve kontroller (üst haplar, sekme çubuğu, alt sayfa tutamağı, yüzen düğmeler) üstte. En belirgin cam üst katmandadır: üst haplar ve sekme çubuğu içerikten bir tık daha açık ve parlak kenarlı görünür, kart camı daha sakin kalır. Göz önce nerede olduğunu (gezinme), sonra ne yapacağını (içerik) okur.
 1. UI Toolkit'te arka plan bulanıklığı yok. Cam, yarı saydam mor dolgu + üstte açık + altta koyu kenar çizgisiyle kurulur. Gölge, parıltı ya da ışık süpürmesi eklenmez.
-2. Opaklık okunurluk içindir. Kart .80'in, düğme .72'nin altına inmez. Arkada salon resmi ya da güneş varken gövde yazısı ≥ 4,5:1 kalır.
+2. Opaklık okunurluk içindir. Düz Stadyum zemininde (#2659BE) kart `--cam` .62 (beyaz 10,3:1, soluk 7,9:1), düğme `--cam2` .94; bunların altına inilmez. Kart bir resmin (salon, mekân) üstüne konacaksa .80 kullanılır: .62'de salon resminin açık yerinde soluk yazı 3,3:1'e düşer. Her durumda gövde yazısı ≥ 4,5:1 kalır. (Değerler 22 Kasım Stadyum Pop'tan, 5 Aralık'ta ölçülüp metne işlendi.)
 3. Cam yalnız menüde kullanılır. Maç HUD'u kortun üstünde okunurluk kuralına bağlıdır (`Hud.cs`) ve cam değildir.
 4. Cam içinde cam olmaz. Kartın içindeki düğme `--cam2` olabilir, kartın içinde ikinci bir `.kart` olmaz; iç gruplama boşluk ve ayırıcıyla yapılır.
 5. Yeni ham renk yazılmaz, yalnız `--cam*` değişkenleri kullanılır. Koddan üretilen dokular (`UiOge.Plaka`) da aynı iki değeri kullanır (`CAM_UST` / `CAM_ALT`).

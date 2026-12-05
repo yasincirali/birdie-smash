@@ -1,4 +1,8 @@
 /* Birdie Smash menü biçimi (UI Toolkit, 2026-10-26; Game/UI/UiKok).
+   GÜNCEL PALET 2026-11-22 Stadyum Pop (aşağıdaki kök değişkenleri ve satır ~1215 bloğu): zemin --ink #2659BE, kart --navy
+   #1B4197, düğme --navy2 #1E4DB3, birincil --lime #C9EE4B (koyu yazı #141A08), --coral orkide #E99BFF, --gold #F9D272,
+   yazı #FFFFFF, soluk #D6E2FF. Ölçüm (5 Ara, düz zemin üstünde --cam .62 kart): beyaz 10,3:1, soluk 7,9:1, orkide 5,2:1.
+   Aşağıdaki "Yayın Gecesi" palet ve kontrast satırları tarihçedir, güncel değer değildir.
    2026-10-26 arayüz yönü A "Yayın Gecesi" (tasarım turu 2, faz 1; yasin yönü henüz onaylamadı, bu yüzden renkler tek yerde,
    değişkenlerde): ışıklı salon gecesi, spor yayını grafiği. Eski koyu kort ailesi (#0e1d20 / #081011, düğme #22343a,
    camgöbeği seçili) bırakıldı; HUD da sonraki fazda aynı dile geçer.
@@ -165,7 +169,6 @@
 .logo { width: 84px; height: 84px; }
 .marka-ad { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); -unity-text-align: middle-center; margin-top: 2px; }
 .marka .soluk { -unity-text-align: middle-center; }
-.siradaki { border-color: rgba(249, 210, 114, 0.30); }
 .rakip-satir { flex-direction: row; align-items: center; margin-top: 4px; flex-wrap: nowrap; margin-left: 0; margin-right: 0; }
 .basamak-cubugu { flex-direction: row; align-items: center; margin-top: 12px; margin-left: 0; margin-right: 0; flex-wrap: nowrap; }
 .basamak { flex-grow: 1; height: 6px; margin-right: 4px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.2); }
@@ -899,7 +902,7 @@
 .anahtar-yazilar { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: flex-start; margin-right: 12px; }
 .anahtar-satir .dugme-yazi { -unity-text-align: middle-left; white-space: normal; }
 .anahtar-satir .dugme-alt { -unity-text-align: middle-left; white-space: normal; }
-.anahtar-satir > .deger-yazi { flex-shrink: 0; margin-top: 0; -unity-text-align: middle-right; }   /* 2026-11-16 DegerSatir: sağdaki değer + ›, sığmazsa ad sarar, değer kısalmaz */
+.anahtar-satir > .deger-yazi { flex-shrink: 0; margin-top: 0; -unity-text-align: middle-right; transition-property: opacity; transition-duration: 0.14s; transition-timing-function: ease-out; }   /* 2026-11-16 DegerSatir: sağdaki değer, sığmazsa ad sarar, değer kısalmaz. 2026-12-05: › kalktı, yeni değer .14 sn solarak (reduce: inline opaklık hiç yazılmaz) */
 /* İnceleme 2026-11-15 12:05 #5: top align-items ile değil translate ile sağa gider, ki kayabilsin (.18 sn ease-out); ray rengi
    aynı sürede solar. 51 − 2×2 dolgu − 27 top = 20 px yol. Hareketi azaltta 0 sn. */
 .anahtar { width: 51px; height: 31px; border-radius: 16px; padding: 2px; flex-shrink: 0; justify-content: center; align-items: flex-start; background-color: rgba(255, 255, 255, 0.18); transition-property: background-color; transition-duration: 0.18s; transition-timing-function: ease-out; }
@@ -934,7 +937,7 @@
 .sv-hedef-ac { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kisa .sv-hedef { margin-top: 6px; padding: 4px 12px; }
 .sv-yol { flex-direction: row; align-items: center; padding: 10px 12px; margin: 4px 0; border-radius: 12px; background-color: var(--cam); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt); }
-.sv-yol--buyuk { border-color: rgba(249, 210, 114, 0.45); }
+/* 2026-12-05 (fikir 02:09 #3): .sv-yol--buyuk altın kenarı kalktı; sayfada tek altın çerçeve sıradaki kart (numara + etiket büyüğü taşır). */
 .sv-yol--siradaki { border-color: rgba(255, 201, 60, 0.70); }
 .sv-yol-no { min-width: 64px; margin-right: 8px; flex-shrink: 0; }
 .sv-yol-orta { flex-grow: 1; flex-shrink: 1; min-width: 0; }
@@ -1306,6 +1309,13 @@
 .kart.profil-kart { background-color: var(--gold); border-width: 2px; border-bottom-width: 4px; border-color: var(--cta-ink); border-radius: 16px; padding: 12px; }
 .kart.profil-kart:active { scale: 0.98 0.98; }
 .profil-kart .yazi { color: var(--cta-ink); }
+/* 2026-12-05 ad kartta yerinde değişir: kalem 44 pt hedef, eksi kenar payı satırı büyütmez; alan satırı doldurur. Alan kartın
+   altın zemininde lacivert kalır (yazı açık, kontrast tema alanıyla aynı); yer tutucu ve gizlilik cümlesi mürekkep üstüne soluk değil. */
+.profil-ad-satir { flex-direction: row; align-items: center; }
+.profil-kalem { width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; margin: -10px -8px -10px 2px; }
+.profil-kalem:active { scale: 0.9 0.9; }
+.profil-ad-alan { flex-grow: 1; flex-shrink: 1; margin: 0; }
+.profil-kart .ad-yer-tutucu { color: var(--mu); }
 .profil-kart .profil-ust { margin: 0; }
 /* Büyük yazıda (K ≥ 1,35) yan yana sütunlar adı 24 px'e sıkıştırıp harf harf bölüyordu (r250 ×2): yüz, ad, sıra alt alta. */
 .profil-kart--dikey .profil-ust { flex-direction: column; align-items: flex-start; }
@@ -1583,3 +1593,12 @@
 
 /* 2026-12-03 inceleme (fikir 07:06 #2): seviye anında oyuncunun portresi, rakamın üstünde; Profil/şerit avatarıyla aynı güneş kenarı. */
 .seviye-portre { width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: var(--sun); overflow: hidden; align-self: center; align-items: center; justify-content: center; margin-top: 8px; }
+
+/* 2026-12-05 inceleme (fikir 12:09 #5): kontrol seçiminde seçim tek karede atlıyordu. Kenar .12 sn, ✓ opaklık + ölçek .9→1 .15 sn;
+   seçim sönümlü, sıçramasız (apple-design). Hareketi azaltta anında. */
+.dugme.hareket-kart { transition-property: background-color, scale, border-color; transition-duration: 0.14s, 0.26s, 0.12s; transition-timing-function: ease-out, ease-out-back, ease-out; }
+.hareket-tik { opacity: 0; scale: 0.9 0.9; transition-property: opacity, scale; transition-duration: 0.15s; transition-timing-function: ease-out; }
+.hareket-kart.secili .hareket-tik { opacity: 1; scale: 1 1; }
+/* 2026-12-05 inceleme (fikir 17:09 #1): Oyuncunu seç kartı aynı kalıp (✓ turuncu, .secili ile opaklık + ölçek). */
+.hazir-kart.secili .hareket-tik { opacity: 1; scale: 1 1; }
+.az-hareket .hareket-kart, .az-hareket .hareket-tik { transition-duration: 0s; }
