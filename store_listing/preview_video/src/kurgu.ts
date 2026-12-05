@@ -12,7 +12,7 @@ export type Sahne = { id: string; klip: string; bas: number; sure: number; basli
 export const FPS = 30;
 // Koşu başına ölçüler (olay.txt): smac = smaç karesi; zaferSmac = sayıyı getiren vuruştan az önce (Point - 24); zaferBitis = MatchEnd.
 const KOSU: Record<Dil, { smac: number; zaferSmac: number; zaferBitis: number }> = {
-  tr: { smac: 153, zaferSmac: 0, zaferBitis: 0 },   // r353 tr_smac; zafer r367
+  tr: { smac: 153, zaferSmac: 169, zaferBitis: 235 },   // r353 tr_smac; zafer r370
   en: { smac: 117, zaferSmac: 123, zaferBitis: 189 },   // r355 en_smac; zafer r368
 };
 const M: Record<string, Record<Dil, string>> = {
