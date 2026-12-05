@@ -59,7 +59,7 @@ namespace BirdieSmash.Game
                 if (Sec(dil + "_oyna")) yield return VdOyna(dil + "_oyna", 120);
                 if (Sec(dil + "_kariyer")) yield return VdKariyer(dil + "_kariyer", 105);
                 if (Sec(dil + "_karakter")) yield return VdKarakter(dil + "_karakter", 150);
-                if (Sec(dil + "_garip")) yield return VdGarip(dil + "_garip", 215);
+                if (Sec(dil + "_garip")) yield return VdGarip(dil + "_garip", 250);
             }
             OlayGunluk = null; Time.captureDeltaTime = 0; GameRoot.SabitDt = 0; Guvenli.test = false; Ayar.dil = "tr"; Ayar.saha = "salon"; root.SahaDegisti();
             Ayar.kamera = "yayin"; root.KameraDegisti();
@@ -255,7 +255,7 @@ namespace BirdieSmash.Game
             var ui = root.ui; if (ui == null) yield break;
             ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(UiKok.SEG_KARAKTER); yield return Bekle(10);
             int g = 0;
-            yield return VdKayit(ad, n, i => { if (i % 20 == 8) GaripAdim(ui, ref g); return false; });
+            yield return VdKayit(ad, n, i => { if (i % 20 == 8) GaripAdim(ui, ref g); if (i == n - 45 && root.vitrin != null) root.vitrin.Odak(Vitrin.TAM); /* son 1,5 sn tüm boy: hepsi bir arada */ return false; });
             rap.AppendLine("video " + ad + " · " + g + "/" + GARIP.Length + " adım");
             ui.SoyunmaSegment(0); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
