@@ -20,16 +20,22 @@ FONT = os.path.join(KOK, 'unity', 'BirdieSmash', 'Assets', 'Resources', 'fonts')
 UST, ALT, GUNES, YAZI, KENAR = (0x26, 0x59, 0xBE), (0x16, 0x3C, 0x8E), (0xFF, 0xC9, 0x3C), (0xFF, 0xFF, 0xFF), (0x14, 0x24, 0x4F)
 ZEMIN = ALT
 W, H = 1320, 2868
-# r346: TR'de en iyi smaç anı yayın kamerasında, EN'de alçak kamerada (sıçrama + vuruş halkası, oyuncu büyük).
-SECIM = {('tr', '01_smac'): '01_smac_a', ('en', '01_smac'): '06_smac_alcak_a'}
-TAM = {'01_smac', '02_ralli', '05_imza'}
+# 2026-12-05 (yasin: "en eğlenceli, en ilgi çekici hâller; Tüy kazanma anı, en garip skinler"; iPhone + iPad birlikte çıkıyor):
+# sıra = mağazada görünme sırası. (çıktı adı, kare adı, tam mı). Kare adayları gözle seçildi (r353/r361-363); SECIM dil/cihaz
+# başına farklı adayı verir. iPad 13" (2064×2752) aynı düzen, kareler mağaza turunun "ipad_" geçişinden.
+SAHNE = [('01_smac', '01_smac_a', True), ('02_zafer', '07_zafer_kart', False), ('03_garip', '09_garip_tam', False), ('04_mekan', '08_mekan', True),
+         ('05_imza', '05_imza', True), ('06_kariyer', '03_kariyer', False), ('07_ralli', '02_ralli', True)]
+SECIM = {}
 BASLIK = {
-    '01_smac':     {'tr': 'Sıçra, smaçla,\nsayıyı bitir',         'en': 'Jump. Smash.\nWin the point.'},
-    '02_ralli':    {'tr': 'Uzun ralliler,\ncoşan tribünler',       'en': 'Long rallies,\nroaring crowds'},
-    '03_kariyer':  {'tr': 'Yerel salondan\nDünya Finallerine',     'en': 'From the local hall\nto the World Finals'},
-    '04_karakter': {'tr': 'Oyuncunu ve\nraketini seç',            'en': 'Pick your player\nand your racket'},
-    '05_imza':     {'tr': 'Her rakibin bir\nimza vuruşu var',      'en': 'Every rival has a\nsignature shot'},
+    '01_smac':    {'tr': 'Sıçra, smaçla,\nsayıyı bitir',         'en': 'Jump. Smash.\nWin the point.'},
+    '02_zafer':   {'tr': 'Kazan, Tüy topla,\nseviye atla',        'en': 'Win, earn Feathers,\nlevel up'},
+    '03_garip':   {'tr': 'En garip görünümleri\ndene',            'en': 'Try on the\nweirdest looks'},
+    '04_mekan':   {'tr': 'Dünya turunda\nşehir şehir oyna',       'en': 'Play city to city\non the world tour'},
+    '05_imza':    {'tr': 'Her rakibin bir\nimza vuruşu var',      'en': 'Every rival has a\nsignature shot'},
+    '06_kariyer': {'tr': 'Yerel salondan\nDünya Finallerine',     'en': 'From the local hall\nto the World Finals'},
+    '07_ralli':   {'tr': 'Uzun ralliler,\ncoşan tribünler',       'en': 'Long rallies,\nroaring crowds'},
 }
+BOY = {'iphone': ((1320, 2868), (('6.9', (1320, 2868)), ('6.5', (1284, 2778)))), 'ipad': ((2064, 2752), (('ipad13', (2064, 2752)),))}
 
 def zemin():
     c = Image.new('RGB', (W, H)); d = ImageDraw.Draw(c)
@@ -37,7 +43,7 @@ def zemin():
     return c
 
 def baslik(c, metin):
-    d = ImageDraw.Draw(c); f = ImageFont.truetype(os.path.join(FONT, 'Baloo2-ExtraBold.ttf'), 132)
+    d = ImageDraw.Draw(c); f = ImageFont.truetype(os.path.join(FONT, 'Baloo2-ExtraBold.ttf'), 132 if W < 2000 else 168)
     ust = 150; d.multiline_text((W // 2, ust), metin, font=f, fill=YAZI, anchor='ma', align='center', spacing=6)
     alt = d.multiline_textbbox((W // 2, ust), metin, font=f, anchor='ma', align='center', spacing=6)[3]
     d.rounded_rectangle((W // 2 - 70, alt + 36, W // 2 + 70, alt + 50), 7, fill=GUNES); return alt + 50
@@ -56,21 +62,23 @@ def tuval(kare, metin, tam):
     c.paste(k, (x0, y0), maske(kw, kh, 56)); return c
 
 def main():
-    if len(sys.argv) < 2: print(__doc__ or 'kullanım: magaza_gorsel.py <kare klasörü> [çıktı]'); sys.exit(2)
+    global W, H
+    if len(sys.argv) < 2: print('kullanım: magaza_gorsel.py <kare klasörü> [çıktı]'); sys.exit(2)
     src = sys.argv[1]; dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(KOK, 'store_listing', 'gorsel'); n = 0
-    for dil in ('tr', 'en'):
-        for sahne, b in BASLIK.items():
-            ad = SECIM.get((dil, sahne), sahne); p = os.path.join(src, f'{dil}_{ad}.png')
-            if not os.path.exists(p): p = os.path.join(src, f'{dil}_{ad}_yok.png')
-            if not os.path.exists(p): print('YOK:', dil, sahne); continue
-            kare = Image.open(p)
-            if kare.size != (W, H): print(f'UYARI {dil}_{ad}: kare {kare.size}, beklenen {(W, H)}')
-            c = tuval(kare, b[dil], sahne in TAM)
-            for boy, (bw, bh) in (('6.9', (W, H)), ('6.5', (1284, 2778))):
-                o = c if boy == '6.9' else c.resize((bw, round(H * bw / W)), Image.LANCZOS)
-                if o.size[1] != bh: t = (o.size[1] - bh) // 2; o = o.crop((0, t, bw, t + bh))
-                od = os.path.join(dst, dil, boy); os.makedirs(od, exist_ok=True)
-                o.save(os.path.join(od, f'{sahne}.jpg'), quality=92, optimize=True); n += 1
+    for cihaz, ((W, H), boylar) in BOY.items():
+        on = 'ipad_' if cihaz == 'ipad' else ''
+        for dil in ('tr', 'en'):
+            for sahne, kare_ad, tam in SAHNE:
+                ad = SECIM.get((cihaz, dil, sahne), kare_ad); p = os.path.join(src, f'{on}{dil}_{ad}.png')
+                if not os.path.exists(p): print('YOK:', cihaz, dil, sahne); continue
+                kare = Image.open(p)
+                if kare.size != (W, H): print(f'UYARI {on}{dil}_{ad}: kare {kare.size}, beklenen {(W, H)}')
+                c = tuval(kare, BASLIK[sahne][dil], tam)
+                for boy, (bw, bh) in boylar:
+                    o = c if (bw, bh) == (W, H) else c.resize((bw, round(H * bw / W)), Image.LANCZOS)
+                    if o.size[1] != bh: t = (o.size[1] - bh) // 2; o = o.crop((0, t, bw, t + bh))
+                    od = os.path.join(dst, dil, boy); os.makedirs(od, exist_ok=True)
+                    o.save(os.path.join(od, f'{sahne}.jpg'), quality=92, optimize=True); n += 1
     print(n, 'görsel →', dst)
 
 if __name__ == '__main__':
