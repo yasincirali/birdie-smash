@@ -560,6 +560,7 @@ namespace BirdieSmash.Game
                 // 2026-10-26 (tasarım §5.5): Tur 2+ finali yeni başarım (Tur 1 finali bs_kariyer_6 olarak zaten var). Kimlikler
                 // App Store Connect'e yasin ekler (YAPMAN_GEREKENLER); eklenmeden de yerel liste tutulur, sonra gönderilir.
                 if (r.turBitti && KariyerVeri.TurOf(g) > 0) Basarim.Ver("bs_tur_" + (KariyerVeri.TurOf(g) + 1));
+                Ayar.kariyerSonG = won ? -1 : g; if (!won) Ayar.kariyerSonSkor = M.sc[0] + "–" + M.sc[1];   // Kariyer kartı "Tekrar dene" (fikir 07:09 #5)
                 Ayar.kariyerSecim = won ? -1 : g;   // kazanınca "Sıradaki", kaybedince aynı basamak ("Tekrar dene")
                 int n = Ilerleme.Say(r.maske);
                 bittiYildiz = new string('★', n) + new string('☆', 3 - n) + " · " + L.T("{0}/3 yıldız", n) + (r.yeniYildiz > 0 ? " · " + L.T("{0} yeni", r.yeniYildiz) : "");
@@ -1130,6 +1131,8 @@ namespace BirdieSmash.Game
         bool kaydetBekle; float kayitErteleT; const float KAYIT_ERTELE = 2.6f;   // maç sonu sevinci döngüsü 2,4 sn (PlayerView.SevincSure) + pay
         bool bulutBekle;   // reklam ödülü buluta da ertelenerek gider (2026-12-04, fikir 07:06 #3)
         void BekleyenKayit() { Basarim.Yaz(); if (!kaydetBekle) return; kaydetBekle = false; Ayar.Kaydet(); if (bulutBekle) { bulutBekle = false; Bulut.Yaz(); } }
+        // Kare sonunda tek disk yazımı (2026-12-05, fikir 07:09 #1): o karede kaç ekonomi yazımı olursa olsun bir PlayerPrefs.Save.
+        void LateUpdate() { if (Ayar.DiskKirli) { Ayar.DiskKirli = false; PlayerPrefs.Save(); } }
         void Update()
         {
             FitCamera(); Cokme.Tik(this);

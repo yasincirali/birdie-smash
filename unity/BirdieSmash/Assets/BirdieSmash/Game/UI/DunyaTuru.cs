@@ -91,8 +91,13 @@ namespace BirdieSmash.Game
             RakipAvatarIc(rav, st, 26, 20);
             vs.AddManipulator(new Clickable(() => { Tik(vs); MacKartAc(sira); }));
             Erisim.Etiket(vs, L.T("Maç ayrıntısı") + ": " + L.T("Sen") + (p.Ad != null ? ", " + p.Ad : "") + ", " + L.T("Zorluk") + " " + L.T(Ayar.ZorlukAd) + ", " + st.isim + ", " + L.T(st.ad), "dugme");
-            var oy = Dugme(L.T("Oyna"), () => KariyerOyna(sira), "dugme--birincil", null, 19); oy.AddToClassList("kar-oyna");
-            Erisim.Etiket(oy, L.T("Oyna") + ": " + L.T(kb.yer) + ", " + st.isim, "dugme"); gv.Add(oy);
+            // 2026-12-05 inceleme (fikir 07:09 #5): bu durakta son maç yenilgiyse maç sonu dili sürer: düğme "Tekrar dene", VS altında
+            // tek soluk skor satırı. Eylem ve konum aynı; seri/sayaç yok. Kazanınca durak değişir, satır kendiliğinden kalkar.
+            bool tekrar = Ayar.kariyerSonG == sira && Ayar.kariyerSonSkor != null;
+            if (tekrar) { var sk = Yazi(L.T("Son maç {0}", Ayar.kariyerSonSkor), 12, "soluk"); sk.style.unityTextAlign = TextAnchor.MiddleCenter; sk.style.marginTop = 4; gv.Add(sk); }
+            string oyAd = L.T(tekrar ? "Tekrar dene" : "Oyna");
+            var oy = Dugme(oyAd, () => KariyerOyna(sira), "dugme--birincil", null, 19); oy.AddToClassList("kar-oyna");
+            Erisim.Etiket(oy, oyAd + ": " + L.T(kb.yer) + ", " + st.isim, "dugme"); gv.Add(oy);
             // 2026-11-26 inceleme (fikir 07:06 #4): yeni durağa gelişte (basamak animasyonu, bir kez) yeni rakip kartta hazır duruyordu;
             // "yeni rakip geldi" anı yalnız alttaki çizgideydi. Basamaktan sonra rakip yüzü + adı sağdan kayarak girer, VS yaylanır,
             // Oyna girişe katılmaz (inline geçiş .dugme basılma geçişini ezer, görünmez düğme de dokunuş alırdı). Yalnız transform/opacity (yeniden yerleşim yok); hareketi azaltta yok, ses/titreşim basamaktan kalır.

@@ -155,7 +155,12 @@ namespace BirdieSmash.Game
                 ? "https://murphysoft.app/birdie-smash/privacy/" : "https://murphysoft.app/birdie-smash/gizlilik/"); }));
             c.Add(Dugme(L.T("Destek") + "  ↗", () => { Application.OpenURL(en
                 ? "https://murphysoft.app/birdie-smash/support/" : "https://murphysoft.app/birdie-smash/destek/"); }));
-            c.Add(Bosluk(8)); c.Add(Yazi(L.T("Sürüm {0}", Application.version), 12, "soluk"));
+            // 2026-12-05 inceleme (fikir 07:09 #2): Dükkân "Ayarlar'da iCloud'u açarsan" diyordu, burada satır yoktu; iCloud zaten
+            // iPhone Ayarları'ndan açılır (uygulamanın iCloud ayarına derin bağlantı yok, app-settings: başka sayfa açar). Tek bilgi
+            // satırı, düğme değil: durum yazıyla (✓ yalnız süs, anlam cümlede), kapalıysa doğru yol.
+            c.Add(Bosluk(8)); c.Add(Yazi(Bulut.Acik ? "✓ " + L.T("İlerlemen iCloud'a yedekleniyor.")
+                                                : L.T("iCloud kapalı: iPhone Ayarları › adın › iCloud'da Birdie Smash'i açarsan ilerlemen yedeklenir."), 12, "soluk"));
+            c.Add(Bosluk(4)); c.Add(Yazi(L.T("Sürüm {0}", Application.version), 12, "soluk"));
             // Tanı (2026-11-11, Cokme.cs): yalnız gizli FPS katmanı açıkken. 2026-11-15: önceki oturumun izi her zaman, yeni çökme
             // varsa en üstte; eski çökme kaydı altta. Kayıt cihazda
             // kalır; paylaş düğmesi sistem sayfasıyla metni testçinin seçtiği yere gönderir, "Sil" kaydı kaldırır.

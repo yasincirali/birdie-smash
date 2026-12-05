@@ -14,6 +14,8 @@ namespace BirdieSmash.Game
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-05 inceleme (fikir 07:09 #2, #5): iCloud bilgi satırı, kariyer yenilgi skoru.
+            {"İlerlemen iCloud'a yedekleniyor.","Your progress is backed up to iCloud."},{"iCloud kapalı: iPhone Ayarları › adın › iCloud'da Birdie Smash'i açarsan ilerlemen yedeklenir.","iCloud is off: turn on Birdie Smash in iPhone Settings › your name › iCloud to back up your progress."},{"Son maç {0}","Last match {0}"},
             // 2026-11-14 kariyer hikâyesi (Core/Hikaye): dünya sırası, rakip gücü, son karşılaşma, bölümler, rövanş lafları.
             {"Dünya 1 numarası · unvanını koru","World No. 1 · defend your title"},{"Dünya sıralaman: {0}","Your world ranking: {0}"},{"Güç {0} · Dünya {1}","Power {0} · World No. {1}"},{"Dünya {0} (−{1})","World No. {0} (−{1})"},{"Dünya 1 numarası","World No. 1"},{"Güç {0} → {1} · Dünya {2}","Power {0} → {1} · World No. {2}"},{"Son karşılaşma: {0} · o gün güç {1}","Last meeting: {0} · power {1} then"},{"Güç {0}","Power {0}"},
             {"İlk raket","First racket"},{"İlk pasaport","First passport"},{"Adın duyuluyor","They know your name"},{"Kürsü","The podium"},{"Herkes seni çalışmış","Everyone has studied you"},{"Unvanı korumak","Defending the title"},{"Uzun final","The long final"},{"Altısı birden","All six at once"},

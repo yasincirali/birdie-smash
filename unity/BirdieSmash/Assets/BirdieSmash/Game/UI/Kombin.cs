@@ -264,8 +264,9 @@ namespace BirdieSmash.Game
             if (!biri) return;
             // 2026-11-19 inceleme (fikir 17:07 #4, TAKILMA YOK): kutlama karesinde Dolap gövdesi iki kez (Degisti açık sekmeyi zaten
             // kuruyor), üst çubuk iki kez kuruluyor ve PlayerPrefs.Save eşzamanlı yazılıyordu. Şimdi gövde ve üst çubuk birer kez (alt
-            // sayfa açıksa Degisti sekmeyi kurmaz, o zaman gövde ayrıca); diske yazma bir sonraki karede (alım bellekte kesin, kayıp
-            // penceresi tek kare). Dokunuş titreşimi "Hepsini al" düğmesinden (Tik), burada yalnız alım sesi.
+            // sayfa açıksa Degisti sekmeyi kurmaz, o zaman gövde ayrıca); tam kayıt bir sonraki karede. 2026-12-05 düzeltme (fikir 07:09
+            // #1/#6): bu yorum "diske bir sonraki karede" diyordu ama her alım EkoYaz'dan ayrıca senkron Save ödüyordu; artık alımlar
+            // bu karenin sonunda tek Save ile iner (PrefsKayit.Set + GameRoot.LateUpdate). Dokunuş titreşimi "Hepsini al" düğmesinden (Tik), burada yalnız alım sesi.
             root.sfx.Yukselt(); root.vitrin.Yenile(); kirli[(int)Sekme.Profil] = true; Degisti(); if (gez.Ust != null) SoyunmaGovdeKur(true); AlimAni();
             var sk = sekmeKok[(int)gez.sekme]; if (sk != null && sk.panel != null) sk.schedule.Execute(() => Ayar.Kaydet()).StartingIn(0); else Ayar.Kaydet();
         }
