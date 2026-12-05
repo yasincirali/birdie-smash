@@ -29,12 +29,23 @@ namespace BirdieSmash.Game
             Ayar.wins = Mathf.Max(Ayar.wins, 5); Ayar.kosIpucu = true; Ayar.fps = false; Ayar.easy = true; Ayar.reduce = false; Ayar.target = 11;
             // 2026-12-05 (yasin: "en ilgi çekici hâller"): maç kareleri alçak kamerada (oyuncular büyük); yayın açısı smaçta yedek aday.
             Ayar.model = "oyuncak"; Ayar.kamera = "alcak"; root.ModelDegisti(); root.KameraDegisti();
-            Guvenli.test = true; Guvenli.ust = MG_UST; Guvenli.alt = MG_ALT; Guvenli.sol = 0; Guvenli.sag = 0;
-            yield return Boyut(MG_W, MG_H);
-            if (Screen.width != MG_W || Screen.height != MG_H) rap.AppendLine("magaza: pencere " + Screen.width + "x" + Screen.height + " (istenen " + MG_W + "x" + MG_H + "); kareler yine çekilir, betik boyu denetler");
-            foreach (var dil in new[] { "tr", "en" })
+            yield return MgBoy("", MG_W, MG_H, MG_UST, MG_ALT);
+            // 2026-12-05 (yasin: iPhone ve iPad birlikte çıkacak): ASC 13" iPad görseli ister (2064×2752 = 1032×1376 pt @2×);
+            // aynı sahneler iPad boyunda bir kez daha, dosya adı "ipad_" önekli. Güvenli alan 24/20 pt (durum çubuğu, ana çizgi).
+            yield return MgBoy("ipad_", 2064, 2752, 24 * 2, 20 * 2);
+            Guvenli.test = false; Ayar.wins = wins0; Ayar.kosIpucu = kos0; Ayar.fps = fps0; Ayar.dil = d0; Ayar.saha = "salon"; root.SahaDegisti(); Ayar.kamera = "yayin"; root.KameraDegisti();
+            yield return Boyut(w0, h0);
+        }
+
+        IEnumerator MgBoy(string on, int w, int h, int ust, int alt)
+        {
+            Guvenli.test = true; Guvenli.ust = ust; Guvenli.alt = alt; Guvenli.sol = 0; Guvenli.sag = 0;
+            yield return Boyut(w, h);
+            if (Screen.width != w || Screen.height != h) rap.AppendLine("magaza: pencere " + Screen.width + "x" + Screen.height + " (istenen " + w + "x" + h + "); kareler yine çekilir, betik boyu denetler");
+            foreach (var dil0 in new[] { "tr", "en" })
             {
-                Ayar.dil = dil; if (root.ui != null) root.ui.Kirlet();
+                string dil = on + dil0;
+                Ayar.dil = dil0; if (root.ui != null) root.ui.Kirlet();
                 yield return MgSmac(dil + "_01_smac");
                 yield return MgRalli(dil + "_02_ralli");
                 // Yayın kamerasında yedek smaç adayı (4 Ara'da alçak kamera adaydı; 5 Ara'dan beri asıl kareler alçak kamerada).
@@ -48,8 +59,6 @@ namespace BirdieSmash.Game
                 yield return MgImza(dil + "_05_imza", KariyerVeri.Global(1, 5));
                 root.AnaMenu(); yield return Bekle(10);
             }
-            Guvenli.test = false; Ayar.wins = wins0; Ayar.kosIpucu = kos0; Ayar.fps = fps0; Ayar.dil = d0; Ayar.saha = "salon"; root.SahaDegisti(); Ayar.kamera = "yayin"; root.KameraDegisti();
-            yield return Boyut(w0, h0);
         }
 
         // r47 dersi (2026-10-29): CI'da kare hızı düşük (xvfb + yazılım GL, birkaç fps), maç gerçek zamanla ilerlediği için 90 sn'de
