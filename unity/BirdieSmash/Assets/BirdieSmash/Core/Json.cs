@@ -28,14 +28,21 @@ namespace BirdieSmash.Core
                 while (true) { l.Add(Val(s, ref i)); Ws(s, ref i); if (s[i] == ',') { i++; continue; } i++; return l; }
             }
             if (c == '"') return Str(s, ref i);
-            if (s.Substring(i).StartsWith("true")) { i += 4; return true; }
-            if (s.Substring(i).StartsWith("false")) { i += 5; return false; }
-            if (s.Substring(i).StartsWith("null")) { i += 4; return null; }
+            // 2026-12-05 (stabilite/performans turu): önce s.Substring(i).StartsWith(...) idi: her sayı/bool değerinde dizgenin KALANI
+            // üç kez kopyalanıyor (O(n²) ayırma) ve kültüre duyarlı karşılaştırma yapılıyordu. Açılışta karakter.json (40 KB) iki,
+            // stil.json üç kez okunuyor; kayıtlar da her yüklemede. Sıra karşılaştırması kopyasız ve sonuç aynı.
+            if (Kelime(s, i, "true")) { i += 4; return true; }
+            if (Kelime(s, i, "false")) { i += 5; return false; }
+            if (Kelime(s, i, "null")) { i += 4; return null; }
             int a = i; while (i < s.Length && "+-0123456789.eE".IndexOf(s[i]) >= 0) i++;
             return double.Parse(s.Substring(a, i - a), CultureInfo.InvariantCulture);
         }
+        static bool Kelime(string s, int i, string k) { return i + k.Length <= s.Length && string.CompareOrdinal(s, i, k, 0, k.Length) == 0; }
         static string Str(string s, ref int i)
         {
+            // Kaçışsız metin (anahtarların ve değerlerin hemen hepsi) StringBuilder'sız tek Substring (2026-12-05, aynı tur).
+            int q = i + 1; while (q < s.Length && s[q] != '"' && s[q] != '\\') q++;
+            if (q < s.Length && s[q] == '"') { string t = s.Substring(i + 1, q - i - 1); i = q + 1; return t; }
             var b = new StringBuilder(); i++;
             while (s[i] != '"')
             {
