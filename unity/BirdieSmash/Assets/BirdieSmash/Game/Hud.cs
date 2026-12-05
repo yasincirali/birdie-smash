@@ -1131,16 +1131,20 @@ namespace BirdieSmash.Game
             string tip; float sp; root.CanliOkuma(out tip, out sp); bool canliVar = root.Parmak && (tip != null || sp > 0); string canli = null; bool ok = false; float igne = -1;
             if (a.bilgi == null && !(a.dril != null && a.dril.olcu == "split"))   // split görevinde vuruş türü ölçülmez: canlı okuma yanıltır
             {
-                if (canliVar) { ok = M.OgrUygunCanli(a, tip, false); igne = sp; canli = (ok ? "✓ " : "✗ ") + L.T("Şu an") + ": " + (tip != null ? L.T(Match.OGR_AD.ContainsKey(tip) ? Match.OGR_AD[tip] : tip) : L.T("Yukarı kaydır")); }
-                else if (o.sonSp >= 0 && M.realClock - o.sonT < 2.2f) { ok = M.OgrUygunCanli(a, o.sonTip, o.sonSlice); igne = o.sonSp; canli = (ok ? "✓ " : "✗ ") + L.T("Çıkan") + ": " + (o.sonTip != null ? (o.sonSlice ? "Slice" : L.T(Match.OGR_AD.ContainsKey(o.sonTip) ? Match.OGR_AD[o.sonTip] : o.sonTip)) : ""); }
-                else if (a.drill && o.cagri != null && M.s != null && M.s.from == "op") canli = L.T("Antrenör: ") + L.T(Match.OGR_AD[o.cagri]);
+                // 2026-12-05 (aynı tur): canlı okuma yazısı parmak ekrandayken her OnGUI çağrısında yeniden birleştiriliyordu; girdi
+                // (tür, uygunluk, kip) değişmedikçe önbellekteki dize kullanılır.
+                if (canliVar) { ok = M.OgrUygunCanli(a, tip, false); igne = sp; canli = CanliYazi(1, ok, tip, false); }
+                else if (o.sonSp >= 0 && M.realClock - o.sonT < 2.2f) { ok = M.OgrUygunCanli(a, o.sonTip, o.sonSlice); igne = o.sonSp; canli = CanliYazi(2, ok, o.sonTip, o.sonSlice); }
+                else if (a.drill && o.cagri != null && M.s != null && M.s.from == "op") canli = CanliYazi(3, false, o.cagri, false);
             }
             // Dar kart (2026-10-29, yasin: "antrenman kısmında instructionlar ekranı kaplıyor hiç bir şey görünmüyor"): tam kart
             // ekranın üst yarısını, yani hedef köşelerin ve rakip sahasının olduğu yeri örtüyordu. Talimat yalnız adımın ilk topundan
             // önce ya da "?" ile açılır; oynarken tek satır başlık + sayaç, hız bandı ve canlı okuma kalır (asıl geri bildirim).
             // Bilgi adımları (Anladım, devam) oyun durduğu için tam kalır.
-            string adimAnah = o.i + "/" + (a.dril != null ? a.dril.id : "");
-            if (adimAnah != ogrAdimAnah) { ogrAdimAnah = adimAnah; ogrDetay = false; }
+            // 2026-12-05 (stabilite/performans turu): adım anahtarı her OnGUI çağrısında (karede 2+) dize birleştirmesiyle kuruluyordu;
+            // aynı karşılaştırma sayı + başvuruyla, ayırmasız.
+            string adimDril = a.dril != null ? a.dril.id : "";
+            if (o.i != ogrAdimI || !ReferenceEquals(adimDril, ogrAdimDril)) { ogrAdimI = o.i; ogrAdimDril = adimDril; ogrDetay = false; }
             bool ilkTop = a.dril != null || a.drill ? o.dene == 0 : o.n == 0 && o.miss == 0;
             // 2026-10-30 (yasin: "ilk vuruşta da yazılar çok yer kaplıyor"): ilk top da dar karttır; tam kartın sayaç satırı,
             // "neden" paragrafı ve ayrı Görevi bitir satırı yerine başlık satırının altında yalnız talimat (met) durur. Neden ve
@@ -1163,7 +1167,16 @@ namespace BirdieSmash.Game
             return y + h + 8 * u;
         }
 
-        string ogrAdimAnah; bool ogrDetay;
+        int ogrAdimI = -1; string ogrAdimDril; bool ogrDetay;
+        string canliYazi, canliTip; int canliKip; bool canliOk, canliSlice, canliEn;
+        string CanliYazi(int kip, bool ok, string tip, bool slice)
+        {
+            if (canliYazi != null && kip == canliKip && ok == canliOk && slice == canliSlice && L.En == canliEn && ReferenceEquals(tip, canliTip)) return canliYazi;
+            canliKip = kip; canliOk = ok; canliTip = tip; canliSlice = slice; canliEn = L.En;
+            if (kip == 3) return canliYazi = L.T("Antrenör: ") + L.T(Match.OGR_AD[tip]);
+            string ad = tip == null ? (kip == 1 ? L.T("Yukarı kaydır") : "") : kip == 2 && slice ? "Slice" : L.T(Match.OGR_AD.ContainsKey(tip) ? Match.OGR_AD[tip] : tip);
+            return canliYazi = (ok ? "✓ " : "✗ ") + L.T(kip == 1 ? "Şu an" : "Çıkan") + ": " + ad;
+        }
         int snKenarN = -1; bool snKenarYeni; string snKenarYazi;
         static int ogrGizliK = -1;
         static bool OgrGizli
