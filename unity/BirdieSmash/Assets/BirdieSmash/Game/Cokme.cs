@@ -22,6 +22,18 @@ namespace BirdieSmash.Game
         static float enUzun; static int uzunN, ortaN; static string enUzunEkran = "";
         static readonly string[] hata = new string[3]; static int hataN; static string reklamSon;
         static readonly StringBuilder sb = new StringBuilder(512);
+        // Donma izi (2026-12-07, yasin: "oynarken birden dondu ve kaldı", ekran kaydı: smaçtan sonra görüntü 9 sn tek karede, arka
+        // plana gidip dönünce de duraklat menüsü çizilmedi; paylaşılan iz sonraki oturumunkiydi ve donan oturumda hata satırı yoktu).
+        // İki ayrı durumu ayırmak için: (1) Bekçi: arka planda bir iş parçacığı ana döngünün sayacına saniyede bir bakar; ön plandayken
+        // 3 sn ilerlemezse son_donma.txt'ye o anki aşamayı (Update'in hangi bölümü ya da motorun çizimi) ve maç durumunu yazar, döngü
+        // dönünce süreyi ekler. Unity API'si çağırmaz (yalnız tamsayı alanları, DateTime, dosya). (2) Çizim durdu: Update dönüyor ama
+        // Hud.OnGUI'nin Repaint olayı 2 sn gelmiyorsa (görüntü donuk, kod çalışıyor) olay satırı + hemen iz yazımı. (3) Olay halkası:
+        // odak/arka plan, duraklatma ve hedef kare hızı değişimleri saatleriyle; donma anına ne eşlik ettiği okunsun.
+        public static volatile int asama; static volatile int anaSayac; static volatile bool arkada, odaksiz;
+        static volatile int dEkran, dRalli, dSkor0, dSkor1; static volatile bool dDurak, dAra;
+        static float sonCizimT = -1; static bool cizimDurdu; static int cizimDurduN; static string donmaYol;
+        static readonly string[] olay = new string[8]; static int olayN; static readonly object olayKilit = new object();
+        static readonly string[] ASAMA = { "?", "Update başı", "maç adımı", "maç olayları", "Update sonu / motor çizimi", "LateUpdate / motor çizimi", "OnGUI çizimi" };
         public static string Son { get; private set; }   // önceki ön plan bitişi / CrashReport metni; yoksa null
 
         public static void Basla()
@@ -42,6 +54,12 @@ namespace BirdieSmash.Game
                     if (s.StartsWith("onde")) yeni = "Önceki oturum oyun açıkken bitti (çökme ya da bellek)\n" + s;
                     else if (s.Contains("\nhata: ")) yeni = "Önceki oturumda hata oldu (oyun kapanmadı)\n" + s;
                 }
+            }
+            catch { }
+            donmaYol = Path.Combine(Application.persistentDataPath, "son_donma.txt");
+            try
+            {
+                if (File.Exists(donmaYol)) { yeni = File.ReadAllText(donmaYol) + (onceki != null ? "\n" + onceki : ""); File.Delete(donmaYol); }
             }
             catch { }
             try
@@ -69,7 +87,52 @@ namespace BirdieSmash.Game
             Application.logMessageReceived += Gunluk;
             Application.lowMemory += DusukBellek;
             Yaz("onde", null);
+            try { var t = new System.Threading.Thread(Bekci); t.IsBackground = true; t.Name = "BirdieBekci"; t.Start(); } catch { }
         }
+
+        static void Bekci()
+        {
+            int son = -1, ayni = 0; bool yazdi = false; System.DateTime bas = System.DateTime.Now;
+            while (true)
+            {
+                System.Threading.Thread.Sleep(1000);
+                int n = anaSayac;
+                if (n < 120) { son = n; continue; }   // açılış yüklemesi (ilk kareler perde arkasında) donma sayılmaz
+                if (arkada || odaksiz || n != son)
+                {
+                    if (yazdi && n != son) DonmaYaz(bas, (int)(System.DateTime.Now - bas).TotalSeconds, true);
+                    son = n; ayni = 0; yazdi = false; continue;
+                }
+                ayni++;
+                if (ayni == 1) bas = System.DateTime.Now.AddSeconds(-1);
+                if (ayni >= 3 && !yazdi) { yazdi = true; DonmaYaz(bas, 3, false); }
+            }
+        }
+        static void DonmaYaz(System.DateTime bas, int sn, bool dondu)
+        {
+            try
+            {
+                int a = asama; string ad = a >= 0 && a < ASAMA.Length ? ASAMA[a] : a.ToString();
+                string ek = dEkran == (int)Ekran.Oyun ? " · skor " + dSkor0 + "-" + dSkor1 + " · ralli " + dRalli + (dDurak ? " · duraklatıldı" : "") + (dAra ? " · sayı arası" : "") : "";
+                File.WriteAllText(donmaYol, "Önceki oturumda oyun dondu (ana döngü " + (dondu ? sn + " sn durdu, sonra devam etti" : "en az " + sn + " sn yanıt vermedi") + ")\n"
+                    + bas.ToString("yyyy-MM-dd HH:mm:ss") + " · aşama: " + ad + " · ekran " + (Ekran)dEkran + ek + "\n" + OlayMetni() + "\n");
+            }
+            catch { }
+        }
+        public static void Olay(string m)
+        {
+            if (!kurulu) return;
+            lock (olayKilit) { olay[olayN % olay.Length] = System.DateTime.Now.ToString("HH:mm:ss") + " " + m; olayN++; }
+        }
+        static string OlayMetni()
+        {
+            var b = new StringBuilder();
+            lock (olayKilit) for (int i = 0; i < olay.Length; i++) { var o = olay[(olayN + i) % olay.Length]; if (o != null) b.Append("olay: ").Append(o).Append('\n'); }
+            return b.ToString();
+        }
+        // Hud.OnGUI başında: Repaint geldiyse görüntü bu karede çizildi.
+        public static void Cizildi() { asama = 6; if (Event.current.type == EventType.Repaint) sonCizimT = Time.unscaledTime; }
+        public static void Odak(bool f) { odaksiz = !f; if (f) sonCizimT = -1; Olay(f ? "odak geldi" : "odak gitti"); }
 
         public static void Temizle() { Son = null; try { File.Delete(cokmeYol); } catch { } }
 
@@ -98,6 +161,17 @@ namespace BirdieSmash.Game
         public static void Tik(GameRoot root)
         {
             if (!kurulu) return;
+            anaSayac++; asama = 1;
+            var D = root.match; dEkran = (int)root.ekran; dDurak = root.paused;
+            if (D != null) { dRalli = D.rally; dAra = D.between; dSkor0 = D.sc[0]; dSkor1 = D.sc[1]; }
+            if (sonCizimT < 0) sonCizimT = Time.unscaledTime;
+            if (!cizimDurdu && !odaksiz && Time.frameCount > 120 && Time.unscaledTime - sonCizimT > 2)
+            {
+                cizimDurdu = true; cizimDurduN++;
+                Olay("çizim durdu (kod çalışıyor) · " + UzunYer(root) + " · hedef " + Application.targetFrameRate + " · aralık " + UnityEngine.Rendering.OnDemandRendering.renderFrameInterval);
+                Yaz("onde", root);
+            }
+            else if (cizimDurdu && Time.unscaledTime - sonCizimT < .5f) { cizimDurdu = false; Olay("çizim döndü"); }
             float dt = Time.unscaledDeltaTime;
             if (Time.frameCount > 30 && dt > .1f && dt < 30) { uzunN++; if (dt > enUzun) { enUzun = dt; enUzunEkran = UzunYer(root); } }   // ilk kareler açılış perdesinin arkasında; 30 sn üstü arka plandan dönüş
             else if (Time.frameCount > 30 && dt > .05f && dt <= .1f) ortaN++;
@@ -119,7 +193,7 @@ namespace BirdieSmash.Game
             if (root.ekran == Ekran.Menu && root.ui != null) return "Menu · " + root.ui.FpsAdi;
             return root.ekran.ToString();
         }
-        public static void Durum(bool arka) { if (kurulu) Yaz(arka ? "arka" : "onde", null); }
+        public static void Durum(bool arka) { if (!kurulu) return; arkada = arka; if (!arka) sonCizimT = -1; Olay(arka ? "arka plana geçti" : "ön plana döndü"); Yaz(arka ? "arka" : "onde", null); }
         public static void Cikis() { if (kurulu) Yaz("cikis", null); }
 
         static GameRoot sonRoot;
@@ -144,6 +218,8 @@ namespace BirdieSmash.Game
                     sb.Append('\n');
                 }
                 for (int i = 0; i < hata.Length; i++) { var h = hata[(hataN + i) % hata.Length]; if (h != null) sb.Append("hata: ").Append(h).Append('\n'); }
+                if (cizimDurduN > 0) sb.Append("çizim durması ").Append(cizimDurduN).Append(" kez\n");
+                sb.Append(OlayMetni());
                 if (reklamSon != null) sb.Append("reklam: ").Append(reklamSon).Append('\n');
                 // Uyarı yoksa da neden görünmediği okunsun: reklamsız hakkı mı, ilk maç şartı mı, SDK mı, yükleme mi.
                 sb.Append("reklam durumu: alan ").Append(Reklam.ALAN ? "açık" : "kapalı (reklamsız)").Append(" · ilk maç ").Append(ReklamSdk.IlkMacBitti ? "bitti" : "bekliyor").Append(" · sdk ").Append(ReklamSdk.Hazir ? "hazır" : "başlamadı").Append(" · şerit ").Append(ReklamSdk.SeritYuklu ? "yüklü" : "yok").Append(" · ödüllü ").Append(ReklamSdk.OdulluHazir ? "hazır" : "yok").Append('\n');
