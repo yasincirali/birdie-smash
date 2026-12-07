@@ -1241,7 +1241,10 @@ namespace BirdieSmash.Game
             // Stüdyo incelemesi (2026-11-05, teknik sanat 1 ve 4): vuruş donması sürerken itme ve sarsıntı sönmez; eskiden 80 ms
             // donmada punch yarıya iniyor, temas anı "tok" okunmuyordu. Sarsıntı kare başı beyaz gürültü yerine zamana bağlı
             // Perlin (22 Hz) + küçük roll: 60 ve 120 Hz'de aynı görünür, titreşim değil darbe gibi okunur. Hareketi azaltta shake hiç kurulmaz.
-            float sd = match != null && match.freeze > 0 ? 0 : dt;
+            // 2026-12-07 (yasin: "oynarken birden dondu, bir süre sonra ekranda görüntü titredi"): donma yalnız maç ilerlerken
+            // tutulur. Vuruş donması sürerken oyun duraklarsa (odak kaybı, arka plan, uzun takılma) Match.Update çağrılmadığı için
+            // freeze sıfırlanmıyor, sarsıntı hiç sönmüyor ve Perlin ölçeksiz saatle aktığı için kamera duraklatmada sürekli titriyordu.
+            float sd = match != null && match.freeze > 0 && ekran == Ekran.Oyun && !paused ? 0 : dt;
             shake *= Mathf.Pow(.002f, sd); punch = 1 + (punch - 1) * Mathf.Pow(.0005f, sd); if (punch < 1) punch = 1;
             Vector3 j = Vector3.zero; float roll = 0;
             if (shake > .01f) { float tt = Time.unscaledTime * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
