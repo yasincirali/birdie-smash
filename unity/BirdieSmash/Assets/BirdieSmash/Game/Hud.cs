@@ -451,6 +451,7 @@ namespace BirdieSmash.Game
 
         void OnGUI()
         {
+            Cokme.Cizildi();
             var M = root.match; Styles(); Layout(); blocks.Clear();
             if (isitBekle && perdeEvre == 2 && Event.current.type == EventType.Repaint) { isitBekle = false; PerdeIsit(); }
             if (Guvenli.reklamUst > 0) ReklamSerit();

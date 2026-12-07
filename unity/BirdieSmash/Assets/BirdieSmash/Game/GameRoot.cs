@@ -468,7 +468,7 @@ namespace BirdieSmash.Game
         public void MacaDon() { if (!bekleyen) return; bekleyen = false; ekran = Ekran.Oyun; paused = true; Devam(); }
         // Duraklatınca tüm ses susar (HTML AC.suspend), devamda kaldığı yerden sürer.
         public void Duraklat() { if (mod == Mod.Online && ekran == Ekran.Oyun) return;   // online maç durmaz (OnlineTik notu)
-            if (ekran == Ekran.Oyun && !paused) { paused = true; erkenT = 0; Uyanik(false); input.Reset(); sfx.Ugultu(false, 0); AudioListener.pause = true; } }
+            if (ekran == Ekran.Oyun && !paused) { Cokme.Olay("maç duraklatıldı"); paused = true; erkenT = 0; Uyanik(false); input.Reset(); sfx.Ugultu(false, 0); AudioListener.pause = true; } }
         // 2026-11-14 inceleme (fikir 07:05 #2, #5): geri sayım yalnız top gerçekten havadayken; sayı arasında top yere düşmüş ama
         // match.s servis kurulana dek duruyor (s.dead), dönen oyuncu boşuna 1,2 sn bekliyordu (29 Eki kararı "yalnız top havadayken").
         // Ses tek karede tam açılmasın: dinleyici 0,25 sn'de 0 → hedef (Update), kulaklıkta ani giriş yok.
@@ -515,7 +515,7 @@ namespace BirdieSmash.Game
 #endif
         }
 
-        void OnApplicationFocus(bool f) { if (f) { Ayar.SistemOku(); if (ui != null) ui.ArkadasDonus(); } else if (Application.isMobilePlatform) Duraklat(); }   // dönüşte sistem "Hareketi Azalt" ve yazı boyutu değişmiş olabilir
+        void OnApplicationFocus(bool f) { if (Application.isMobilePlatform) Cokme.Odak(f); if (f) { Ayar.SistemOku(); if (ui != null) ui.ArkadasDonus(); } else if (Application.isMobilePlatform) Duraklat(); }   // dönüşte sistem "Hareketi Azalt" ve yazı boyutu değişmiş olabilir
 
         void EndMatch(bool won)
         {
@@ -1139,13 +1139,14 @@ namespace BirdieSmash.Game
         // tek kare takılma. Sayı arasına, duraklatmaya ya da menüye ertelenir; arka plana geçişte de yazılır (OnApplicationPause).
         bool kaydetBekle; float kayitErteleT; const float KAYIT_ERTELE = 2.6f;   // maç sonu sevinci döngüsü 2,4 sn (PlayerView.SevincSure) + pay
         bool bulutBekle;   // reklam ödülü buluta da ertelenerek gider (2026-12-04, fikir 07:06 #3)
-        void BekleyenKayit() { Basarim.Yaz(); if (!kaydetBekle) return; kaydetBekle = false; Ayar.Kaydet(); if (bulutBekle) { bulutBekle = false; Bulut.Yaz(); } }
+        void BekleyenKayit() { Cokme.asama = 9; Basarim.Yaz(); if (!kaydetBekle) return; kaydetBekle = false; Ayar.Kaydet(); if (bulutBekle) { bulutBekle = false; Bulut.Yaz(); } }
         // Kare sonunda tek disk yazımı (2026-12-05, fikir 07:09 #1): o karede kaç ekonomi yazımı olursa olsun bir PlayerPrefs.Save.
         // 2026-12-05 (stabilite/performans turu): maç bitiş karesinde Gear.Odul → EkoYaz bayrağı koyuyor, Save zafer sevincinin ilk
         // karesine düşüyordu (12 Kas kuralı: maç sonunda yazım sevinç bitince). Maç sürerken ve sevinçte disk yazımı ertelenen kayda
         // (BekleyenKayit → Ayar.Kaydet, aynı Save) devredilir; menüde ve dükkân alımında bugünkü gibi aynı karenin sonunda.
         void LateUpdate()
         {
+            Cokme.asama = 5;
             if (!Ayar.DiskKirli) return;
             if ((ekran == Ekran.Oyun && !paused) || (ekran == Ekran.Bitti && Time.unscaledTime < kayitErteleT && !hud.PerdeKapali)) { kaydetBekle = true; return; }
             Ayar.DiskKirli = false; PlayerPrefs.Save();
@@ -1154,7 +1155,11 @@ namespace BirdieSmash.Game
         {
             FitCamera(); Cokme.Tik(this);
             float dt = Mathf.Min(.05f, Time.unscaledDeltaTime);
-            OnlineTik(dt); OtoRekTik();
+            // Uzun takılmadan sonra duraklat (2026-12-07, yasin'in kaydı: maçta bir kare 10 sn sürdü, sonra oyun kendiliğinden sürdü).
+            // dt .05'e kırpıldığı için top sıçramaz ama oyuncunun parmağı ve dikkati o sırada gitmiş olur; 1 sn'yi aşan karede ralli
+            // duraklat menüsüyle bekler, oyuncu Devam ile kendisi başlatır. Arka plandan dönüş zaten duraklatır; online maç durmaz (Duraklat).
+            if (Time.unscaledDeltaTime > 1f && Time.frameCount > 120 && ekran == Ekran.Oyun && !paused && Application.isMobilePlatform) { Cokme.Olay("uzun takılma sonrası duraklatıldı"); Duraklat(); }
+            Cokme.asama = 8; OnlineTik(dt); OtoRekTik(); Cokme.asama = 1;
             if (sesAcT >= 0) { sesAcT += Time.unscaledDeltaTime; float sesK = Mathf.Min(1, sesAcT / .25f); AudioListener.volume = Ayar.ses ? sesK : 0; if (sesK >= 1 || paused) { if (paused) AudioListener.volume = Ayar.ses ? 1 : 0; sesAcT = -1; } }
             // 2026-11-12 (yasin: "sayı sonrası animasyonda kasma, maç sonu sevinçte donma"): kayıt (JSON + senkron PlayerPrefs.Save +
             // Game Center) sayı arasının İLK karesinde, yani sayı sevinci ve yazısı başlarken yapılıyordu; maç sonunda da EndMatch
@@ -1183,10 +1188,10 @@ namespace BirdieSmash.Game
                     if (mod != Mod.Online && geriT > 0 && geriT < GERI - .2f && YeniDokunus()) { geriT = 0; sfx.Tik(990); }
                     if (geriT <= 0) { geriT = 0; input.Reset(); }
                 }
-                else { DansTut(); ZaferAtla(); ReadInput(); bool araIdi = match.between; match.Update(dt); if (araIdi && !match.between) fx.IzSondur(); }   // servis kuruldu: düşüş izi servis yerinde asılı kalmasın (2026-11-13)
+                else { DansTut(); ZaferAtla(); Cokme.asama = 7; ReadInput(); bool araIdi = match.between; Cokme.asama = 2; match.Update(dt); if (araIdi && !match.between) fx.IzSondur(); }   // servis kuruldu: düşüş izi servis yerinde asılı kalmasın (2026-11-13)
                 bool w = match.HitWindow(); if (w) pencereTop = match.s; if (w != pencere) { pencere = w; if (!Ayar.reduce) sfx.SuAlti(w); if (w) { sfx.Tik(); Yerel.Hap("tick"); } }   // vuruş penceresi: su altı
                 Gicirti(dt);
-                foreach (var e in match.events) OnEvent(e); match.events.Clear();
+                Cokme.asama = 3; foreach (var e in match.events) OnEvent(e); match.events.Clear();
                 if (match.bestRally > Ayar.bestRally) { Ayar.bestRally = match.bestRally; kaydetBekle = true; }   // rekor ralli: tam kayıt sayı anında değil, ertelenen kayıtta (2026-11-12)
                 var o = match.ogr;
                 if (o != null && o.dril != null) { if (o.macaGec && !ogrKayit) { ogrKayit = true; DrilSonu(); } }   // görev: "Görev bitti" yazısından sonra sonuç ekranı, maça geçmez
@@ -1236,7 +1241,10 @@ namespace BirdieSmash.Game
             // Stüdyo incelemesi (2026-11-05, teknik sanat 1 ve 4): vuruş donması sürerken itme ve sarsıntı sönmez; eskiden 80 ms
             // donmada punch yarıya iniyor, temas anı "tok" okunmuyordu. Sarsıntı kare başı beyaz gürültü yerine zamana bağlı
             // Perlin (22 Hz) + küçük roll: 60 ve 120 Hz'de aynı görünür, titreşim değil darbe gibi okunur. Hareketi azaltta shake hiç kurulmaz.
-            float sd = match != null && match.freeze > 0 ? 0 : dt;
+            // 2026-12-07 (yasin: "oynarken birden dondu, bir süre sonra ekranda görüntü titredi"): donma yalnız maç ilerlerken
+            // tutulur. Vuruş donması sürerken oyun duraklarsa (odak kaybı, arka plan, uzun takılma) Match.Update çağrılmadığı için
+            // freeze sıfırlanmıyor, sarsıntı hiç sönmüyor ve Perlin ölçeksiz saatle aktığı için kamera duraklatmada sürekli titriyordu.
+            float sd = match != null && match.freeze > 0 && ekran == Ekran.Oyun && !paused ? 0 : dt;
             shake *= Mathf.Pow(.002f, sd); punch = 1 + (punch - 1) * Mathf.Pow(.0005f, sd); if (punch < 1) punch = 1;
             Vector3 j = Vector3.zero; float roll = 0;
             if (shake > .01f) { float tt = Time.unscaledTime * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
