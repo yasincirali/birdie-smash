@@ -80,7 +80,7 @@ namespace BirdieSmash.Game
             {
                 if (yeni != null) File.WriteAllText(cokmeYol, yeni);
                 string eski = yeni == null && File.Exists(cokmeYol) ? File.ReadAllText(cokmeYol) : null;
-                Son = yeni ?? onceki;
+                Son = Gecmis(yeni ?? onceki);
                 if (eski != null) Son = (Son != null ? Son + "\n" : "") + "--- Eski çökme kaydı\n" + eski;
             }
             catch { Son = yeni ?? onceki; }
@@ -134,7 +134,30 @@ namespace BirdieSmash.Game
         public static void Cizildi() { asama = 6; if (Event.current.type == EventType.Repaint) sonCizimT = Time.unscaledTime; }
         public static void Odak(bool f) { odaksiz = !f; if (f) sonCizimT = -1; Olay(f ? "odak geldi" : "odak gitti"); }
 
-        public static void Temizle() { Son = null; try { File.Delete(cokmeYol); } catch { } }
+        public static void Temizle() { Son = null; try { File.Delete(cokmeYol); File.Delete(gecmisYol); } catch { } }
+
+        // Oturum geçmişi (2026-12-07, yasin: "önceki sessionları loglayacak şekilde olsun, log açıkken oynamıyorum sonuçta"): Tanı
+        // yalnız bir önceki oturumu gösteriyordu; donmadan sonra oyun bir kez daha açılınca donan oturumun izi siliniyordu (7 Ara'da
+        // paylaşılan kayıt donmadan sonraki oturumundu). Her açılışta önceki oturumun özeti oturum_gecmisi.txt'nin başına eklenir,
+        // son GECMIS_N oturum tutulur ve "Çökme kaydını paylaş" hepsini, en yeni üstte gönderir. Açılışta bir kez, birkaç KB dosya.
+        const int GECMIS_N = 8; const string AYRAC = "\n=====\n"; static string gecmisYol;
+        static string Gecmis(string giris)
+        {
+            gecmisYol = Path.Combine(Application.persistentDataPath, "oturum_gecmisi.txt");
+            string[] eskiler = File.Exists(gecmisYol) ? File.ReadAllText(gecmisYol).Split(new[] { AYRAC }, System.StringSplitOptions.RemoveEmptyEntries) : new string[0];
+            var liste = new System.Collections.Generic.List<string>(GECMIS_N);
+            if (!string.IsNullOrEmpty(giris)) liste.Add(giris.TrimEnd());
+            for (int i = 0; i < eskiler.Length && liste.Count < GECMIS_N; i++) liste.Add(eskiler[i]);
+            if (liste.Count == 0) return null;
+            File.WriteAllText(gecmisYol, string.Join(AYRAC, liste.ToArray()));
+            var b = new StringBuilder();
+            for (int i = 0; i < liste.Count; i++)
+            {
+                if (i > 0) b.Append("\n--- ").Append(i + 1).Append(" oturum önce\n");
+                b.Append(liste[i]).Append('\n');
+            }
+            return b.ToString();
+        }
 
         static void Gunluk(string m, string st, LogType t)
         {
