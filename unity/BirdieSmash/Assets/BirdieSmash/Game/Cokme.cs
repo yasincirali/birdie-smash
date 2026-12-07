@@ -33,7 +33,7 @@ namespace BirdieSmash.Game
         static volatile int dEkran, dRalli, dSkor0, dSkor1; static volatile bool dDurak, dAra;
         static float sonCizimT = -1; static bool cizimDurdu; static int cizimDurduN; static string donmaYol;
         static readonly string[] olay = new string[8]; static int olayN; static readonly object olayKilit = new object();
-        static readonly string[] ASAMA = { "?", "Update başı", "maç adımı", "maç olayları", "Update sonu / motor çizimi", "LateUpdate / motor çizimi", "OnGUI çizimi" };
+        static readonly string[] ASAMA = { "?", "Update başı", "maç adımı", "maç olayları", "Update sonu / motor çizimi", "LateUpdate / motor çizimi", "OnGUI çizimi", "dokunuş okuma", "online/reklam tik", "kayıt (PlayerPrefs/başarım)" };
         public static string Son { get; private set; }   // önceki ön plan bitişi / CrashReport metni; yoksa null
 
         public static void Basla()
@@ -196,7 +196,7 @@ namespace BirdieSmash.Game
             }
             else if (cizimDurdu && Time.unscaledTime - sonCizimT < .5f) { cizimDurdu = false; Olay("çizim döndü"); }
             float dt = Time.unscaledDeltaTime;
-            if (Time.frameCount > 30 && dt > .1f && dt < 30) { uzunN++; if (dt > enUzun) { enUzun = dt; enUzunEkran = UzunYer(root); } }   // ilk kareler açılış perdesinin arkasında; 30 sn üstü arka plandan dönüş
+            if (Time.frameCount > 30 && dt > .1f && dt < 30) { uzunN++; if (dt > enUzun) { enUzun = dt; enUzunEkran = UzunYer(root) + ", bitiş " + System.DateTime.Now.ToString("HH:mm:ss"); } }   // ilk kareler açılış perdesinin arkasında; 30 sn üstü arka plandan dönüş
             else if (Time.frameCount > 30 && dt > .05f && dt <= .1f) ortaN++;
             // 2026-11-15 inceleme: ralli sürerken periyodik yazım yok. Her yazım tarih/enum metni + StringBuilder.ToString + dosya G/Ç
             // (birkaç KB çöp); dakikada ~30 kez tam ralli ortasında GC başağrısı riski. yazT sıfırda bekler, sayı arası, duraklatma,
