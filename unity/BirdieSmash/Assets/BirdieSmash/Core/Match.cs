@@ -160,7 +160,7 @@ namespace BirdieSmash.Core
         // Görünüm FBX'in <model>_clips.json'undan günceller; varsayılanlar karakter.py CLIPS ile aynı.
         public static readonly Dictionary<string, int> CLIP_N = new Dictionary<string, int> {
             {"idle",8},{"run",8},{"smash",14},{"clear",14},{"drop",14},{"net",8},{"drive",8},{"kill",7},{"low",8},{"lunge",8},{"serve",20},{"serve_gec",20},{"serve_bh",10},{"serve_flick",10},{"block",6},
-            {"bh_over",10},{"bh_drive",8},{"bh_kill",7},{"bh_low",8},{"bh_lunge",8},{"split",7},{"chasse_r",8},{"chasse_l",8},{"fwd",8},{"back_r",8},{"back_l",8},{"jump",14},{"yorgun",10},{"kros_r",8},{"kros_l",8},{"geri_r",8},{"geri_l",8},{"rth",14},{"bh_drop",10},{"bh_net",8},{"net_spin",8},{"block_govde",6}};
+            {"bh_over",10},{"bh_drive",8},{"bh_kill",7},{"bh_low",8},{"bh_lunge",8},{"split",7},{"chasse_r",8},{"chasse_l",8},{"fwd",8},{"back_r",8},{"back_l",8},{"jump",14},{"yorgun",10},{"kros_r",8},{"kros_l",8},{"geri_r",8},{"geri_l",8},{"rth",14},{"bh_drop",10},{"bh_net",8},{"net_spin",8},{"block_govde",6},{"karsila",8}};
         // Raket HEP sağ elde (yasin 2026-10-19): backhand aynalama değil, kendi klibi.
         public static readonly Dictionary<string, string> BH = new Dictionary<string, string> {
             {"smash","bh_over"},{"clear","bh_over"},{"drop","bh_drop"},{"net","bh_net"},{"drive","bh_drive"},{"kill","bh_kill"},{"low","bh_low"},{"lunge","bh_lunge"},{"block","bh_drive"},{"jump","bh_over"}};
@@ -1290,6 +1290,15 @@ namespace BirdieSmash.Core
                     o.prepClip = ClipHand(o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, o.prepHand);
                 }
             }
+            // Online rakibin hazırlığı (2026-12-10, yasin: "online oynarken animasyonlar offline oynandığından farklı akışkanlıkta"):
+            // online'da rakibin kesişme planı yok (icpt = null, karşı telefon oynar), figür hazırlıksız koşuyor ve vuruş paketi
+            // gelince salınım doğrudan temas karesinden başlıyordu (geri salınım yok). Top rakibin yarısında ve ona yakınken (bendeki
+            // "yakin" kuralıyla aynı 2,6 m) topun o anki yüksekliğinden hazırlık pozu kurulur; temas klibi paketten gelir. Yalnız görünüm.
+            if (uzak != null && who == "op" && s != null && !s.dead && s.from == "me" && s.y < Court.NET && Hyp(s.x - o.x, s.y - o.y) < 2.6f)
+            {
+                tg = 1; o.prepShot = ShotClass("", s.z, s.y); o.prepHand = HandOf(o, "op", s.x, s.z);
+                o.prepClip = RthKlip(ClipHand(o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot, o.prepHand), o, who, s.x, s.z);
+            }
             // İmza hazırlığı (Core/Imza): rakip imza pozunu tutar (yıldırımda sıçrama, tülde file bileği, mermide eğik drive,
             // gölge flick'te drop duruşu: aldatma budur); duvar blokta top karşıdayken blok duruşu.
             if (who == "op" && I != null && I.who == "op" && I.imza != null && s != null && !s.dead && s.from != who && I.t - s.t < .7f)
@@ -1566,7 +1575,16 @@ namespace BirdieSmash.Core
             // yeni split (splitT = 0,3) ondan büyük olduğundan yeniden girer.
             else if (o.splitT > 0 && o.splitT > o.splitCik && (o.vAn < .6f || o.splitT > .3f * (1 - SPLIT_HAVA))) { clip = "split"; ph = 1 - o.splitT / .3f; }
             else if (o.yuru && o.ayakKlip != null) { if (o.splitT > 0) o.splitCik = o.splitT; clip = o.ayakKlip; ph = o.runPh; }
-            else { if (o.splitT > 0 && o.splitT <= .3f * (1 - SPLIT_HAVA)) o.splitCik = o.splitT; clip = "idle"; ph = (o.idlePh + (isMe ? 0 : .5f)) % 1f; }
+            else
+            {
+                if (o.splitT > 0 && o.splitT <= .3f * (1 - SPLIT_HAVA)) o.splitCik = o.splitT;
+                // Servis karşılama duruşu (2026-12-10, yasin: "servis karşılarken sporun doğasına uygun pozisyon almalı bacaklar,
+                // bacaklar garip duruyor"): karşılayan eskiden boşta duruşundaydı (ayaklar yan yana, iki diz eşit bükük). Servis
+                // kurulup karşı taraf topu atana kadar karsila klibi: sol ayak önde, sağ ayak arkada dışa dönük, raket yukarıda.
+                // Klibi olmayan eski FBX'te boşta kalır. Yalnız görünüm; konum ve kural değişmez.
+                bool karsilar = s == null && !between && server != who && HasClip("karsila");
+                clip = karsilar ? "karsila" : "idle"; ph = (o.idlePh + (isMe ? 0 : .5f)) % 1f;
+            }
             if (o.sw <= 0 && !(o.prepA > .08f && o.prepClip != null)) { o.hamleKilit = false; o.hamleGor = false; }
         }
         public const float SPLIT_HAVA = .45f;

@@ -96,7 +96,7 @@ namespace BirdieSmash.Core
     public partial class Match
     {
         public UzakBag uzak;
-        float uzakIleri, uzakKonumT, uzakHx = float.NaN, uzakHy;
+        float uzakIleri, uzakKonumT, uzakHx = float.NaN, uzakHy, uzakVx, uzakVy, uzakYas, uzakVurusT;
         bool uzakBekle, uzakSayiUyguluyor;
         public bool UzakBekliyor { get { return uzakBekle; } }   // top karşı kortta düştü, rakibin kararı bekleniyor
 
@@ -124,7 +124,11 @@ namespace BirdieSmash.Core
         // sayılmaz: rakip kendi çekirdeğinde yere değmeden yetişmiş olabilir ve paketi gecikme kadar sonra gelir. Bu payda top
         // zeminde durur (ses, sekme, çizgi kamerası yok), vuruş gelirse dirilir; pay bitince düşüş görünür, karar yine beklenir.
         float uzakYerAt = float.NaN;
-        public const float UZAK_YER_PAY = .06f;   // + gecikme × 1,5 (titreşim payı)
+        public const float UZAK_YER_PAY = .06f;
+        // Rakip görünümü (UzakTick): öngörü en çok 0,12 sn (bir paket + titreşim); 1,5 m'den büyük paket sıçraması ve 8 m/s
+        // üstü hız öngörülmez (diziliş ışınlaması, kopuk paket). Vuruşta temas noktasına kayış ~0,1 sn (salınımın ilk yarısı).
+        // Figür en çok 10 m/s kovalar (oyuncunun en yüksek koşusu ~6,8 m/s; daha büyük fark yalnız gecikmeden gelir).
+        public const float UZAK_ONGORU = .12f, UZAK_SICRAMA = 1.5f, UZAK_HIZ_TAVAN = 8f, UZAK_VURUS_SURE = .1f, UZAK_KOVALA = 10f;   // + gecikme × 1,5 (titreşim payı)
         bool UzakDusus()
         {
             if (s.from != "me") return false;
@@ -150,17 +154,42 @@ namespace BirdieSmash.Core
             }
             uzakKonumT -= dt;
             if (uzakKonumT <= 0) { uzakKonumT = UzakBag.KONUM_ARALIK; uzak.Gonder(new UzakPaket { tur = PaketTur.Konum, sira = rally, x = me.x, y = me.y }); }
-            if (!float.IsNaN(uzakHx) && op.sw <= 0)
-            {   // 10 Hz noktalar arası: 0,1 sn'de ~%86'sına varan üstel yaklaşım (ani ışınlanma yok, gecikme ~1 paket)
-                float k = 1 - (float)Math.Exp(-dt * 20);
-                op.x += (uzakHx - op.x) * k; op.y += (uzakHy - op.y) * k;
+            // Rakibin akışı (2026-12-10, yasin: "online oynarken animasyonlar offline oynandığından farklı akışkanlıkta"). Eskiden
+            // hedef her paketle (10 Hz) basamak atlıyor, figür ona üstel yaklaşıyordu: hız her 0,1 sn'de sıçrayıp sönüyordu, ayak
+            // işi klibi ve adım fazı (hızdan) testere dişi gibi atıyordu; vuruş anında ise figür paketteki temas noktasına
+            // ışınlanıyordu. Şimdi hedef son iki paketin hızıyla en çok UZAK_ONGORU kadar ileri kayar (dead reckoning), figür ona
+            // aynı yumuşatmayla yaklaşır: hız sürekli. Vuruş paketi gelince hedef temas noktası olur, figür salınım sırasında
+            // UZAK_VURUS_SURE içinde oraya kayar (ışınlanma yok). Yalnız görünüm: temas noktası, uçuş ve hakemlik paketten gelir.
+            uzakYas += dt;
+            if (!float.IsNaN(uzakHx))
+            {
+                if (uzakVurusT > 0) uzakVurusT -= dt;
+                float on = uzakVurusT > 0 ? 0 : Math.Min(uzakYas, UZAK_ONGORU);
+                float tx = uzakHx + uzakVx * on, ty = uzakHy + uzakVy * on;
+                float k = 1 - (float)Math.Exp(-dt * (uzakVurusT > 0 ? 3 / UZAK_VURUS_SURE : 20));
+                // Salınım sırasında da izler (eskiden op.sw > 0 iken donuyordu, salınım bitince birikmiş fark tek seferde
+                // kapanıyordu). Adım UZAK_KOVALA m/s ile sınırlı: gecikmeli temas noktası uzaksa figür koşarak yetişir, ışınlanmaz.
+                float mx = (tx - op.x) * k, my = (ty - op.y) * k, m = Hyp(mx, my), tavan = UZAK_KOVALA * dt;
+                if (m > tavan) { mx *= tavan / m; my *= tavan / m; }
+                op.x += mx; op.y += my;
             }
         }
 
         // 1 = uygulandı, -1 = bayat (atılır), 0 = henüz değil (bekler).
         int UzakUygula(UzakPaket p)
         {
-            if (p.tur == PaketTur.Konum) { uzakHx = AynaX(p.x); uzakHy = AynaY(p.y); return 1; }
+            if (p.tur == PaketTur.Konum)
+            {
+                float nx = AynaX(p.x), ny = AynaY(p.y);
+                if (float.IsNaN(uzakHx) || uzakVurusT > 0) { uzakVx = uzakVy = 0; }
+                else
+                {   // iki paket arası hız; servis dizilişi gibi sıçramada (> UZAK_SICRAMA) ya da hız tavanı üstünde öngörü yok
+                    float a = Math.Max(UzakBag.KONUM_ARALIK * .5f, uzakYas), vx = (nx - uzakHx) / a, vy = (ny - uzakHy) / a;
+                    bool sicra = Hyp(nx - uzakHx, ny - uzakHy) > UZAK_SICRAMA || Hyp(vx, vy) > UZAK_HIZ_TAVAN;
+                    uzakVx = sicra ? 0 : vx; uzakVy = sicra ? 0 : vy;
+                }
+                uzakHx = nx; uzakHy = ny; uzakYas = 0; return 1;
+            }
             if (p.tur == PaketTur.Ayrildi) { if (!over) HukmenBitir("me"); return 1; }   // rakip çekildi: sırayı beklemez, her an geçerli
             if (p.tur == PaketTur.Sayi)
             {
@@ -190,7 +219,11 @@ namespace BirdieSmash.Core
             if (p.servis && p.servisTur != null && SERVIS.ContainsKey(p.servisTur)) { op.svClip = SERVIS[p.servisTur].klip; servisTurSon = p.servisTur; }
             vurusAdi = p.vurus;
             float hx = AynaX(p.hx), hy = AynaY(p.hy);
-            op.x = hx; op.y = hy + (p.servis ? -.45f : 0);   // vuran yerinde görünür (servis temas noktası gövdenin .45 önü)
+            // Vuran yerinde görünür (servis temas noktası gövdenin .45 önü). Serviste figür zaten servis yerinde durur: anında.
+            // Rallide hedef temas noktası olur, figür salınım içinde oraya kayar (UzakTick; eskiden ışınlanıyordu).
+            float gy = hy + (p.servis ? -.45f : 0);
+            if (p.servis || float.IsNaN(uzakHx)) { op.x = hx; op.y = gy; }
+            uzakHx = hx; uzakHy = gy; uzakVx = uzakVy = 0; uzakYas = 0; uzakVurusT = p.servis ? 0 : UZAK_VURUS_SURE;
             uzakBekle = false;
             StartFlight("op", -p.vx, -p.vy, p.vz, hx, hy, p.hz, p.servis, p.tip ?? "clear", p.super, p.q, p.slice);
             uzakIleri += Math.Max(0, uzak.gecikme);   // karşıda geçen yolu yakala (Adim'in uçuş döngüsü tüketir)
