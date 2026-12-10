@@ -138,7 +138,7 @@ static class BotMac
         Console.WriteLine("sıçrayarak smaç: ben " + jumpN + " (temasta yükseklik en az " + (jumpN > 0 ? jumpMin.ToString("0.00") : "-") + "), rakip " + opJumpN + " (" + (opJumpN > 0 ? opJumpMin.ToString("0.00") : "-") + ")");
         var keys = clipSeen.Keys.ToList(); keys.Sort();
         Console.WriteLine("klipler: " + string.Join(", ", keys.Select(k => k + "=" + clipSeen[k])));
-        foreach (var need in new[] { "idle", "serve_bh", "serve_flick", "split", "smash", "clear", "low", "drive", "bh_over", "bh_low", "chasse_r", "chasse_l", "fwd", "jump" })
+        foreach (var need in new[] { "idle", "karsila", "serve_bh", "serve_flick", "split", "smash", "clear", "low", "drive", "bh_over", "bh_low", "chasse_r", "chasse_l", "fwd", "jump" })
             if (!clipSeen.ContainsKey(need)) Fail("hiç görülmeyen klip: " + need);
         foreach (var need in new[] { "kisa", "flick", "yuksek" }) if (!serveSeen.ContainsKey(need)) Fail("servis türü yok: " + need);
         if (maxRally < 4) Fail("ralli çok kısa");
@@ -2414,6 +2414,10 @@ static class BotMac
         float[] gec = { 0f, .08f, .15f, .25f };
         var trng = new Random(41);
         int uyusmaz = 0, takilan = 0, mac = 0; long bayt = 0; int vurus = 0, sayi = 0, sapN = 0, diril = 0, yerden = 0; float sapMax = 0, sapTop = 0;
+        // 2026-12-10 (yasin: "online oynarken animasyonlar offline oynandığından farklı akışkanlıkta"): A'nın ekranındaki uzak
+        // rakibin ralli içi akışı. Kare başına konum sıçraması (ışınlanma), hız değişimi (ivme, m/s²) ve vuruş paketinden önce
+        // hazırlık pozunda olma oranı. Eskiden vuruşta temas noktasına ışınlanma ve 10 Hz basamak hızı vardı.
+        float opSicraMax = 0, opHizOnce = float.NaN, opPx = float.NaN, opPy = float.NaN; var opIvme = new List<float>(); int opVurus = 0, opHazir = 0;
         foreach (float L in gec)
         {
             int ralliT = 0, sayiL = 0;
@@ -2435,7 +2439,15 @@ static class BotMac
                     A.uzak.giden.Clear(); B.uzak.giden.Clear();
                     while (yolAB.Count > 0 && yolAB[0].Key <= t) { B.uzak.Al(yolAB[0].Value); yolAB.RemoveAt(0); }
                     while (yolBA.Count > 0 && yolBA[0].Key <= t) { A.uzak.Al(yolBA[0].Value); yolBA.RemoveAt(0); }
-                    foreach (var e in A.events) { if (e.kind == Ev.Point) { sA.Add(e.who); ralliT += (int)e.k; sayiL++; } if (e.kind == Ev.Hit) vurus++; }
+                    bool ralli = A.s != null && !A.between && !A.over && !A.s.serve;
+                    if (ralli && !float.IsNaN(opPx))
+                    {
+                        float dd = (float)Math.Sqrt((A.op.x - opPx) * (A.op.x - opPx) + (A.op.y - opPy) * (A.op.y - opPy)), v = dd / dt;
+                        opSicraMax = Math.Max(opSicraMax, dd); if (!float.IsNaN(opHizOnce)) opIvme.Add(Math.Abs(v - opHizOnce) / dt); opHizOnce = v;
+                    }
+                    else opHizOnce = float.NaN;
+                    opPx = A.op.x; opPy = A.op.y;
+                    foreach (var e in A.events) { if (e.kind == Ev.Point) { sA.Add(e.who); ralliT += (int)e.k; sayiL++; } if (e.kind == Ev.Hit) { vurus++; if (e.who == "op" && A.s != null && !A.s.serve) { opVurus++; if (A.op.prepA > .3f) opHazir++; } } }
                     foreach (var e in B.events) if (e.kind == Ev.Point) sB.Add(e.who == "me" ? "op" : "me");
                     A.events.Clear(); B.events.Clear();
                 }
@@ -2456,6 +2468,10 @@ static class BotMac
         Console.WriteLine("ikiz maç temas sapması ort " + (sapTop / Math.Max(1, sapN)).ToString("0.000") + " m, en çok " + sapMax.ToString("0.000") + " m (" + sapN + " vuruş), payda yetişilen " + yerden + ", görünen düşüşten diriliş " + diril);
         if (diril > sapN / 50) Fail("ikiz maç: düşüşü görünen topların %2'sinden fazlası diriliyor (" + diril + ")");
         if (sapMax > .10f) Fail("ikiz maç: rakibin temas noktası topun yolundan " + sapMax.ToString("0.00") + " m uzak (çekirdekler ayrışıyor)");
+        opIvme.Sort(); float iv99 = opIvme.Count > 0 ? opIvme[(int)(opIvme.Count * .99f)] : 0, hazirOran = (float)opHazir / Math.Max(1, opVurus);
+        Console.WriteLine("ikiz maç uzak rakip akışı: kare sıçraması en çok " + opSicraMax.ToString("0.000") + " m, ivme p99 " + iv99.ToString("0") + " m/s², vuruştan önce hazırlıkta %" + (hazirOran * 100).ToString("0") + " (" + opVurus + " vuruş)");
+        if (opSicraMax > .25f) Fail("ikiz maç: uzak rakip ralli içinde ışınlanıyor (" + opSicraMax.ToString("0.00") + " m tek karede)");
+        if (hazirOran < .5f) Fail("ikiz maç: uzak rakip vuruşların yarısından fazlasına hazırlıksız giriyor (%" + (hazirOran * 100).ToString("0") + ")");
         // Paket gidiş-dönüş: her alan aynen döner, bozuk/eski sürüm paket null
         var p = new UzakPaket { tur = PaketTur.Vurus, sira = 7, hx = 1.5f, hy = 9.2f, hz = 2.1f, vx = -3, vy = -20, vz = 4, servis = false, super = true, slice = true, tip = "smash", vurus = "jump", q = "perfect" };
         var r2 = UzakPaket.Oku(p.Yaz());
