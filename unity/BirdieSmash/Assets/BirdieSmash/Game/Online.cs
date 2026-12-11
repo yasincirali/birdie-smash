@@ -138,6 +138,7 @@ namespace BirdieSmash.Game
             if (d != BAGLI) oturum.Kop("baglanti");
             oturum.Tik(dt, bag);
             for (int i = 0; i < oturum.giden.Count; i++) Gonder(oturum.giden[i]);
+            if (oturum.giden.Count > 0 && UgsAg.Aktif) UgsAg.Bosalt();   // aynı karede ağa çıksın (UgsAg.Bosalt notu)
             oturum.giden.Clear();
             if (!macIstendi && oturum.durum == Oturum.Durum.Hazir) { macIstendi = true; return true; }
             return false;

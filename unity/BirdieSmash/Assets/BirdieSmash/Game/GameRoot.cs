@@ -519,7 +519,7 @@ namespace BirdieSmash.Game
 
         void EndMatch(bool won)
         {
-            if (mod == Mod.Online) { EndMatchOnline(won); return; }
+            if (mod == Mod.Online) { if (match != null && match.uzak != null) Cokme.Olay("online maç bitti · tek yön gecikme " + Mathf.RoundToInt(match.uzak.gecikme * 1000) + " ms"); EndMatchOnline(won); return; }
             ekran = Ekran.Bitti; Uyanik(false); var M = match; bittiIlk = M.ilk; sfx.MacSonu(won); sfx.Ugultu(false, 0);
             if (won) Ayar.wins++;
             // 2026-11-20: üretilmiş rakip (Core/Rakipler) altı adlı rakibin karnesine yazılmaz.

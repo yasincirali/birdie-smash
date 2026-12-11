@@ -43,6 +43,7 @@ namespace BirdieSmash.Game
             {
                 if (!await Ugs.Baslat()) throw new Exception("kimlik yok");
                 var a = await RelayService.Instance.CreateAllocationAsync(1);
+                Cokme.Olay("online oda: Relay bölgesi " + a.Region);   // gecikme turu (2026-12-11): bölge seçimi ölçülsün (Tanı)
                 string k = await RelayService.Instance.GetJoinCodeAsync(a.AllocationId);
                 if (n != nesil) return false;
                 var rsd = new RelayServerData(a, "dtls");
@@ -114,6 +115,16 @@ namespace BirdieSmash.Game
                 if (surucu.BeginSend(boru, bag, out var w) != 0) return;
                 w.WriteBytes(b); surucu.EndSend(w);
             }
+            catch (Exception e) { hataNotu = e.GetType().Name + ": " + e.Message; Debug.LogWarning("[UgsAg] " + hataNotu); }
+        }
+
+        // Gönderim kuyruğunu hemen boşalt (2026-12-11, yasin gece turu: "online'daki gecikme"): EndSend paketi sürücünün kuyruğuna
+        // koyar, ağa çıkışı bir sonraki karenin ScheduleUpdate'inde olur; vuruş paketi karşıya bir kare (120 Hz'de 8, 60 Hz'de 17 ms)
+        // geç gidiyordu. Online.Tik o karede gönderdiği paketlerden sonra bir kez çağırır; paket yoksa çağrılmaz.
+        public static void Bosalt()
+        {
+            if (hal != Hal.Bagli || !surucuVar) return;
+            try { surucu.ScheduleFlushSend().Complete(); }
             catch (Exception e) { hataNotu = e.GetType().Name + ": " + e.Message; Debug.LogWarning("[UgsAg] " + hataNotu); }
         }
 
