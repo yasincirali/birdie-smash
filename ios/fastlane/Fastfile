@@ -310,6 +310,7 @@ platform :ios do
       output_name: "birdiesmash-unity.ipa",
       export_options: { provisioningProfiles: { BUNDLE_ID => profile } }
     )
+    boyut_raporu("./build/birdiesmash-unity.ipa")
 
     upload_to_testflight(
       api_key: api_key,
@@ -318,6 +319,25 @@ platform :ios do
     )
     sh("echo TF_BUILD_NUMBER=#{next_build_number} >> $GITHUB_ENV") if ENV["GITHUB_ENV"]
     UI.success("TestFlight'a yüklendi (Unity): #{version} (#{next_build_number})")
+  end
+
+  # Boyut raporu (2026-12-11, yasin: "App Store'da 140 MB gözüküyor, kaliteden ödün vermeden nasıl düşer"): Unity build raporu
+  # yalnız oyun varlıklarını sayıyor (~31 MB); kalan pay motor/IL2CPP kodu ve SDK çerçeveleri. IPA'daki sıkıştırılmamış
+  # boyutlar (kabaca kurulum boyutu) bölüm bölüm logda "BOYUT" satırlarıyla yazılır; hangi parçanın küçültüleceği buradan seçilir.
+  # Yalnız okur, build'i etkilemez; hata verirse yükleme sürer.
+  def boyut_raporu(ipa)
+    return unless File.exist?(ipa)
+    satirlar = `unzip -l #{ipa.shellescape}`.lines.map { |l| l.strip.split(/\s+/, 4) }.select { |p| p.size == 4 && p[0] =~ /^\d+$/ }
+    toplam = Hash.new(0)
+    satirlar.each do |b, _, _, ad|
+      parca = ad.sub(%r{^Payload/[^/]+\.app/}, "")
+      anahtar = parca.start_with?("Frameworks/") ? parca.split("/")[0, 2].join("/") : parca.start_with?("Data/") ? parca.split("/")[0, 2].join("/") : parca.split("/").first
+      toplam[anahtar] += b.to_i
+    end
+    UI.message("BOYUT ipa #{(File.size(ipa) / 1048576.0).round(1)} MB sıkıştırılmış · açılmış #{(toplam.values.sum / 1048576.0).round(1)} MB")
+    toplam.sort_by { |_, v| -v }.first(25).each { |k, v| UI.message(format("BOYUT %8.1f MB  %s", v / 1048576.0, k)) }
+  rescue StandardError => e
+    UI.important("BOYUT raporu yazılamadı: #{e.message}")
   end
 
   # ── App Store sürümü: kaydı aç, build'i bağla, notu yaz, istenirse incelemeye gönder ──

@@ -240,8 +240,18 @@ namespace BirdieSmash.Game
             string acik = L.T(g.deg.aciklama);
             dk.Add(Yazi(L.T(g.deg.ad), 16, "kalin")); dk.Add(Yazi(acik, 14, "ipucu"));
             Erisim.Etiket(dk, L.T(g.deg.ad) + ". " + acik, "metin");
-            string odM = alindi ? L.T("Bugünün ödülü alındı. Yarın yenisi.") : L.T("Kazanınca bir kez +{0} Tüy, +{1} XP. Kaybedersen normal maç ödülünü alırsın, bu ödül bugün açık kalır.", Gunluk.OdulTuy, Gunluk.OdulXp);
-            var od = alindi ? IkonYazi(true, odM, 14, "durum-gecti", SOLUK) : Yazi(odM, 14, "altin");
+            // 2026-12-11 (yasin gece turu: "menülerde tasarıma uymayan öğeler"): ödül cümlesinin tamamı altın renkteydi, tüy simgesi yoktu.
+            // Tasarım dili §8: altın yalnız ödül/Tüy için ve hep tüy simgesiyle; uzun paragraf vurgu renginde olmaz (sarı/altın kıtlığı).
+            // Ödül kısmı simge + altın kısa satır, kayıp kuralı ipucu renginde ayrı satır.
+            VisualElement od; string odM;
+            if (alindi) { odM = L.T("Bugünün ödülü alındı. Yarın yenisi."); od = IkonYazi(true, odM, 14, "durum-gecti", SOLUK); }
+            else
+            {
+                string odul = L.T("Kazanınca bir kez +{0} Tüy, +{1} XP", Gunluk.OdulTuy, Gunluk.OdulXp), kayip = L.T("Kaybedersen normal maç ödülünü alırsın, bu ödül bugün açık kalır.");
+                odM = odul + ". " + kayip; od = new VisualElement();
+                var ors = Satir(null); ors.Add(Ikon(Ikonlar.Tuy, 14, ALTIN)); var oy = Yazi(odul, 14, "altin"); oy.style.marginLeft = 4; oy.style.flexShrink = 1; oy.style.whiteSpace = WhiteSpace.Normal; ors.Add(oy); od.Add(ors);
+                od.Add(Yazi(kayip, 14, "ipucu"));
+            }
             Erisim.Etiket(od, odM, "metin"); c.Add(od);
             // 2026-11-13 (inceleme 12:05 #6): ayrı "Seri yok." satırı kalktı: olmayan kavramı anlatıyordu; kayıp ödülü ödül satırında.
             // 2026-11-22 inceleme (fikir 07:06 #5, §7.5): düğme sayfa başlığını tekrarlıyordu ("Oyna: Günün maçı"), büyük yazıda iki
