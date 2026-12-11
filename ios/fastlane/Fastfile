@@ -375,6 +375,18 @@ platform :ios do
       submission_information: { add_id_info_uses_idfa: options[:idfa].to_s == "true" },
       precheck_include_in_app_purchases: false # API anahtarı IAP precheck yapamaz
     )
+    # `deliver` build'i yalnız incelemeye gönderirken sürüme bağlıyor
+    # (skip_binary_upload + submit_for_review:false'ta bağlamıyor; 1.0.1 taslağı
+    # build'siz kaldı, 2026-12-11). Taslak da build'li olsun diye açıkça bağla.
+    unless gonder
+      Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
+      app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+      surum = app.get_app_store_versions(filter: { versionString: version }).first
+      yapi = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version, build_number: build, processing_states: "VALID").first
+      UI.user_error!("Build #{build} (#{version}) işlenmiş görünmüyor; birkaç dakika sonra tekrar dene") if yapi.nil? || surum.nil?
+      surum.select_build(build_id: yapi.id)
+      UI.message("Build #{build} sürüm #{version} taslağına bağlandı")
+    end
     UI.success(gonder ? "İncelemeye gönderildi: #{version} (#{build})" : "Hazırlandı (gönderilmedi): #{version} (#{build})")
   end
 end
