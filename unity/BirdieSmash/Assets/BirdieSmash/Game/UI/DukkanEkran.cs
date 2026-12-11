@@ -134,7 +134,9 @@ namespace BirdieSmash.Game
             // yok; Dolap'ta eşyaya "Hedef yap" denince satır "≈ N maç" satırına döner. Hedef hazır + alım notu hâlinde eski cümle kalır.
             else if (!hd.gecerli)
             {
-                var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); ust.Add(hs);
+                // 2026-12-11 gece turu 3 (yasin: "tasarıma uymayan ögeler"): bu satır simgesiz altın yazıydı; §8'de altın yalnız ödül ve
+                // hep tüy simgesiyle. Satır ödül değil Dolap'a bağlantı: beyaz bağlantı yazısı (.dukkan-hedef--bos), diğer iki dal aynı.
+                var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); hs.AddToClassList("dukkan-hedef--bos"); ust.Add(hs);
                 string hy0 = L.T("Bir hedef seç: Dolap'ta bir eşya");
                 var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
                 hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(Sekme.Soyunma); }));
