@@ -35,6 +35,7 @@ namespace BirdieSmash.Core
         // Yeni paket yok, sürüm değişmez; maçın ortamı (GameRoot.OnlineMacKur) bundan seçilir. Kurala ve fiziğe girmez.
         public int ortak, macNo;   // macNo: bu oturumda kurulan maç sayısı (rövanşta ortam değişsin; iki telefon da her maçı kurar)
         public float gecikme;                // tek yön, sn (RTT / 2, yumuşatılmış)
+        public float Sessiz { get { return sessiz; } }   // son bayttan beri geçen sn (2026-12-12: bekleyen tarafa "Rakip bekleniyor" sayacı)
         public readonly List<byte[]> giden = new List<byte[]>();   // taşıma boşaltır
 
         readonly List<byte[]> erken = new List<byte[]>();   // maç kurulmadan gelen maç paketleri
