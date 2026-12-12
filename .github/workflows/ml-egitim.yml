@@ -3,14 +3,12 @@ name: ML-Agents — eğitim ve rapor
 # 2026-12-13 (yasin: "ML-Agents'ı ekleyelim ve rapor çıkarttıralım"). Eğitim projesi unity/BirdieEgitim'i Linux binary olarak
 # derler, PPO ajanını eğitir (mlagents 1.1.0, CPU), sonra eğitilen ajanla bütün kariyer basamaklarını dört zorlukta oynatıp
 # raporu yazar. Rapor ve model `ml-rapor` dalına (rN/) ve iş özetine düşer. Oyunun build'ine, TestFlight'a dokunmaz.
-# Tetik: PR'a `ml-egitim` etiketi (birleşmeden önce dener), `ml/**` dalına push ya da elle (Actions › Run workflow).
+# Tetik: `ml/**` dalına push ya da elle (Actions › Run workflow). Yol süzgeci yok: yeni dal açılırken GitHub yalnız o push'taki
+# yeni commit'lere bakar, başka dalda duran commit'le açılan `ml/` dalı hiç koşmuyordu (13 Ara denemesi).
 
 on:
-  pull_request:
-    types: [labeled]
   push:
     branches: ['ml/**']
-    paths: ['unity/BirdieEgitim/**', 'unity/BirdieSmash/Assets/BirdieSmash/Core/**', 'tool/mlagents/**', '.github/workflows/ml-egitim.yml']
   workflow_dispatch:
     inputs:
       adim: { description: 'Eğitim adımı (karar)', default: '5000000' }
@@ -29,7 +27,6 @@ env:
 
 jobs:
   derle:
-    if: github.event_name != 'pull_request' || github.event.label.name == 'ml-egitim'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
