@@ -1,0 +1,9 @@
+name: zz deneme
+on:
+  push:
+    branches: ["ml/**"]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
