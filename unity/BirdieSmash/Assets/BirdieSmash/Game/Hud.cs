@@ -509,6 +509,7 @@ namespace BirdieSmash.Game
         {
             var gs = Ayar.GS; bool ogr = M.ogr != null;
             Halo(M); GucYayi(M); Kuyruk(M); Iz(M); TopIzi(M); if (ogr) OgrIz(M); HedefYazi(M);
+            if (M.uzak != null) OnlineBekleme(M);
             // skor kutusu: sayı alınca büyür (HTML pop: 24·(1+.5·sin(pop·π)))
             float cx = W / 2, sy = top; var kr = new Rect(cx - 62 * u, sy, 124 * u, 34 * u); Boya(kr, hudKutu, Color.white);
             if (!ogr)
@@ -785,6 +786,38 @@ namespace BirdieSmash.Game
         }
         HileTanim hfSon; int hfBoy; string hfYazi; GUIStyle hfStil; static readonly Color HF_RENK = new Color(0xc9 / 255f, 0xa0 / 255f, 1f);   // #c9a0ff
         static readonly Dictionary<string, string> PREV_TR = new Dictionary<string, string> { { "lift", "Lift" }, { "kill", "File vuruşu" }, { "jump", "Sıçrayarak smaç" }, { "smash", "Smaç" }, { "block", "Blok" }, { "drive", "Drive" }, { "push", "Push" }, { "drop", "Drop" }, { "clear", "Clear" } };
+        // Online bekleme ve AFK (2026-12-12, yasin: "bir tarafın beklediğinde otomatik atış yapacak, afk kalana adil şekilde davranacak
+        // bir yapı kuralım; benzer online mobil oyunları incele"). Kural Core'da zaten vardı (Uzak: 6 sn'de kısa servis kendiliğinden,
+        // üst üste 3. dolumda hükmen; Oturum: 10 sn hiç bayt gelmezse kopma = hükmen) ama ekranda görünmüyordu: oyuncu neden
+        // servisinin atıldığını ya da maçı neden kaybettiğini bilmiyor, bekleyen taraf da neyi beklediğini görmüyordu. Benzer oyunlarda
+        // (sıra saatli bilardo/golf, Free Fire AFK uyarısı) ortak kalıp: saat görünür, son saniyeler duyulur, ceza öncesi bir uyarı.
+        // Servis sırası bende: son 4 sn "Servis · n" + her saniye tık ve titreşim; ilk otomatik servisten sonra kuralın kendisi,
+        // ikinciden sonra "bir kez daha" uyarısı. Rakipten 3 sn bayt gelmezse "Rakip bekleniyor · n" (kopmaya kalan). Yazı yalnız
+        // saniye değişince kurulur (karede ayırma yok); hareketi azaltta da aynı (hareket yok, yalnız yazı).
+        int obSn = -1, obRk = -1; string obYazi, obRkYazi;
+        void OnlineBekleme(Match M)
+        {
+            float y = top + 52 * u, w = Mathf.Min(W - 32 * u, 320 * u);
+            var st = Stil(small, Mathf.RoundToInt(13 * fu), FontStyle.Bold);
+            float k = M.ServisKalan;
+            if (k >= 0 && k <= 4f)
+            {
+                int sn = Mathf.CeilToInt(k);
+                if (sn != obSn) { obSn = sn; obYazi = L.T("Servis · {0}", sn); if (sn <= 3 && sn > 0 && Event.current.type == EventType.Repaint) { root.sfx.Tik(sn == 1 ? 1320 : 990); Yerel.Hap("tick"); } }
+                Shadowed(new Rect((W - w) / 2, y, w, 20 * u), obYazi, st, LIMON); y += 22 * u;
+                if (M.otoServis > 0) Shadowed(new Rect((W - w) / 2, y, w, 18 * u), L.T(M.otoServis >= Match.OTO_SERVIS_HUKMEN - 1 ? "Bir kez daha süre dolarsa maç rakibe geçer" : "Süre dolunca servis kendiliğinden atılır"), Stil(small, Mathf.RoundToInt(11 * fu)), Color.white);
+                y += 22 * u;
+            }
+            else obSn = -1;
+            var ot = Online.oturum; float ss = ot != null && ot.durum == Oturum.Durum.Hazir ? ot.Sessiz : 0;
+            if (ss > 3f && !M.over)
+            {
+                int kl = Mathf.Max(0, Mathf.CeilToInt(Oturum.SESSIZ_KOPMA - ss));
+                if (kl != obRk) { obRk = kl; obRkYazi = L.T("Rakip bekleniyor · {0}", kl); }
+                Shadowed(new Rect((W - w) / 2, y, w, 20 * u), obRkYazi, st, Color.white);
+            }
+            else obRk = -1;
+        }
         void HedefYazi(Match M)
         {
             if (root.previewOn && root.Parmak && !root.ParmakVurdu)
