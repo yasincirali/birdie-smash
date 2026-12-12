@@ -166,6 +166,12 @@ namespace BirdieSmash.EditorTools
             // çağrılan IAP, AdMob ve UGS derlemeleri Assets/link.xml ile tümüyle korunur. TestFlight'ta satın alma ve ödüllü reklam
             // denenir; açılışta çökme olursa önce link.xml'e eksik derleme eklenir, budama geri alınmaz.
             PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.iOS, ManagedStrippingLevel.Low);
+            // 2026-12-12 (yasin: "App Store'da 140 MB… kaliteden ödün vermek istemiyoruz", "başla"): TF boyut dökümünde (Fastfile
+            // boyut_raporu) telefona inen ~117 MB'ın 65,5 MB'ı UnityFramework (IL2CPP kodu + SDK'lar). Dokular zaten ASTC (DokuAyar),
+            // animasyonlar Optimal (KarakterImport); kalan kaldıraç kod. OptimizeSize jenerik türler için ayrı C++ kopyası yerine
+            // tam paylaşılan kodu üretir: ikili küçülür, içerik ve görüntü kalitesi değişmez. Bedeli jenerik ağırlıklı sıcak yolda
+            // hafif yavaşlama; maç döngüsü ve Core ayırmasız düz dizilerle çalışır (5 Ara perf günü), ekran turu perf satırıyla izlenir.
+            PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.iOS, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
             PlayerSettings.stripEngineCode = true;
             // Yalnız dikey (HTML kabuğuyla aynı): otomatik döndürme kapalı.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
