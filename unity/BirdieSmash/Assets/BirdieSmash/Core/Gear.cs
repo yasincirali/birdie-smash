@@ -45,6 +45,8 @@ namespace BirdieSmash.Core
         public float guc = 1, kontrol = 1, hiz = 1, tatli = 1, ton = 1, kafa = 1, kenar = 1, yavas = 1, rakip = 1, kosu = 1, enerji = 1, toparla = 1, yorK = 1;
         public int akis = 4;
         public float slice = 1, yorgunSapma = 1, jumpTatli = 1, fileTatli = 1, smacYor = 1, smacHiz = 1, uzanma = 1, arkaKosu = 1;
+        // Yalnız oyuncu gelişiminin çarpanları (2026-12-12, Core/Gelisim): enerji/uzanma/slice'tan ayrı ki tarz anı ve ekipman kapısı karışmasın.
+        public float sicrama = 1, erisim = 1, aldat = 1;
         public string forma = "#4fb8ff", raketRenk = "#e9eef0", bant, bileklik, gripDoku, tarz = "dengeli";
         public static readonly GearStats Notr = new GearStats();
         public GearStats Kopya() { return (GearStats)MemberwiseClone(); }
