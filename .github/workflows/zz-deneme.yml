@@ -10,7 +10,6 @@ on:
     types: [labeled]
   push:
     branches: ['ml/**']
-    paths: ['unity/BirdieEgitim/**', 'unity/BirdieSmash/Assets/BirdieSmash/Core/**', 'tool/mlagents/**', '.github/workflows/ml-egitim.yml']
   workflow_dispatch:
     inputs:
       adim: { description: 'Eğitim adımı (karar)', default: '5000000' }
