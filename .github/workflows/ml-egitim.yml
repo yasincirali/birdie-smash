@@ -1,0 +1,119 @@
+name: ML-Agents — eğitim ve rapor
+
+# 2026-12-13 (yasin: "ML-Agents'ı ekleyelim ve rapor çıkarttıralım"). Eğitim projesi unity/BirdieEgitim'i Linux binary olarak
+# derler, PPO ajanını eğitir (mlagents 1.1.0, CPU), sonra eğitilen ajanla bütün kariyer basamaklarını dört zorlukta oynatıp
+# raporu yazar. Rapor ve model `ml-rapor` dalına (rN/) ve iş özetine düşer. Oyunun build'ine, TestFlight'a dokunmaz.
+# Tetik: `ml/**` dalına push ya da elle (Actions › Run workflow).
+
+on:
+  push:
+    branches: ['ml/**']
+    paths: ['unity/BirdieEgitim/**', 'unity/BirdieSmash/Assets/BirdieSmash/Core/**', 'tool/mlagents/**', '.github/workflows/ml-egitim.yml']
+  workflow_dispatch:
+    inputs:
+      adim: { description: 'Eğitim adımı (karar)', default: '5000000' }
+      mac: { description: 'Rapor: basamak × zorluk başına maç', default: '10' }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ml-egitim-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ADIM: ${{ github.event.inputs.adim || '5000000' }}
+  MAC: ${{ github.event.inputs.mac || '10' }}
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Disk aç
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+      - name: Core ve veriyi kopyala
+        run: bash tool/mlagents/hazirla.sh
+      - name: Unity Library önbelleği (geri yükle)
+        uses: actions/cache/restore@v4
+        with:
+          path: unity/BirdieEgitim/Library
+          key: ml-library-v1-${{ hashFiles('unity/BirdieEgitim/Packages/**', 'unity/BirdieEgitim/Assets/**', 'unity/BirdieSmash/Assets/BirdieSmash/Core/**') }}
+          restore-keys: ml-library-v1-
+      - name: Linux eğitim binary'si
+        uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          targetPlatform: StandaloneLinux64
+          projectPath: unity/BirdieEgitim
+          buildMethod: BirdieSmash.Egitim.EditorTools.EgitimBuild.Linux
+          customParameters: -ciCikti /github/workspace/build/egitim/BirdieEgitim.x86_64
+          versioning: None
+      - name: Unity Library önbelleği (kaydet)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: unity/BirdieEgitim/Library
+          key: ml-library-v1-${{ hashFiles('unity/BirdieEgitim/Packages/**', 'unity/BirdieEgitim/Assets/**', 'unity/BirdieSmash/Assets/BirdieSmash/Core/**') }}
+      - name: Paketle
+        run: sudo tar -czf egitim.tgz -C build egitim && ls -la egitim.tgz
+      - uses: actions/upload-artifact@v4
+        with: { name: egitim-linux, path: egitim.tgz, retention-days: 3, if-no-files-found: error }
+
+  egit:
+    needs: derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: egitim-linux }
+      - run: mkdir -p build && tar -xzf egitim.tgz -C build && chmod +x build/egitim/BirdieEgitim.x86_64
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.10.12' }
+      - name: mlagents 1.1.0 (CPU torch)
+        # Neden sabit: Unity paketi 4.0.0 (release 23) ile eşleşen Python sürümü 1.1.0; torch CUDA tekerleği 2 GB, CPU yeter.
+        run: |
+          pip install -q torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q mlagents==1.1.0
+          mlagents-learn --help | head -1
+      - name: Eğit
+        # SIGINT: süre dolarsa mlagents modeli kaydedip .onnx'e çevirir (SIGTERM'de kaybolur).
+        run: |
+          sed -i "s/max_steps: .*/max_steps: ${ADIM}/" unity/BirdieEgitim/config/birdie_ppo.yaml
+          timeout -s INT 270m mlagents-learn unity/BirdieEgitim/config/birdie_ppo.yaml --run-id=birdie --env=build/egitim/BirdieEgitim.x86_64 \
+            --no-graphics --num-envs=2 --force --env-args -ajan 16 || echo "eğitim çıkış kodu $?"
+          ls results/birdie
+      - name: Rapor (otomatik koşu ve elle koşu)
+        run: |
+          mkdir -p rapor
+          for k in 1 0; do
+            timeout -s INT 40m mlagents-learn unity/BirdieEgitim/config/birdie_ppo.yaml --run-id=birdie --resume --inference \
+              --env=build/egitim/BirdieEgitim.x86_64 --no-graphics --num-envs=1 \
+              --env-args -ajan 32 -rapor "$PWD/rapor/rapor_kolay${k}.md" -rapor-mac "$MAC" -rapor-kolay "$k" -model "birdie@${GITHUB_SHA::7}" -adim "$ADIM" || true
+          done
+          ls rapor
+          for f in rapor/*.md; do cat "$f" >> "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; done
+      - name: Unity'siz taban raporu (sezgisel bot)
+        run: |
+          sudo apt-get install -y -q mono-mcs > /dev/null
+          bash tool/mlagents/rapor_deneme.sh "$MAC" 0,1,2,3 1 rapor/taban_kolay1.md
+          bash tool/mlagents/rapor_deneme.sh "$MAC" 0,1,2,3 0 rapor/taban_kolay0.md
+      - name: ml-rapor dalına yaz
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R="r${GITHUB_RUN_NUMBER}"; U="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 --branch ml-rapor "$U" /tmp/mr 2>/dev/null || { mkdir /tmp/mr && cd /tmp/mr && git init -q -b ml-rapor && git remote add origin "$U" && cd -; }
+          mkdir -p "/tmp/mr/$R"; cp rapor/*.md "/tmp/mr/$R/"; cp results/birdie/Birdie.onnx "/tmp/mr/$R/" 2>/dev/null || true
+          cp results/birdie/run_logs/timers.json "/tmp/mr/$R/" 2>/dev/null || true
+          echo "${GITHUB_SHA} ${GITHUB_REF_NAME} adim=${ADIM} mac=${MAC}" > "/tmp/mr/$R/kaynak.txt"
+          cd /tmp/mr && git add -A && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "ML rapor $R" && git push -q origin ml-rapor
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ml-sonuc, path: "rapor\nresults/birdie", retention-days: 14 }
