@@ -1,7 +1,32 @@
-name: zz deneme
+name: zz deneme2
+
+# 2026-12-13 (yasin: "ML-Agents'ı ekleyelim ve rapor çıkarttıralım"). Eğitim projesi unity/BirdieEgitim'i Linux binary olarak
+# derler, PPO ajanını eğitir (mlagents 1.1.0, CPU), sonra eğitilen ajanla bütün kariyer basamaklarını dört zorlukta oynatıp
+# raporu yazar. Rapor ve model `ml-rapor` dalına (rN/) ve iş özetine düşer. Oyunun build'ine, TestFlight'a dokunmaz.
+# Tetik: PR'a `ml-egitim` etiketi (birleşmeden önce dener), `ml/**` dalına push ya da elle (Actions › Run workflow).
+
 on:
+  pull_request:
+    types: [labeled]
   push:
-    branches: ["ml/**"]
+    branches: ['ml/**']
+    paths: ['unity/BirdieEgitim/**', 'unity/BirdieSmash/Assets/BirdieSmash/Core/**', 'tool/mlagents/**', '.github/workflows/ml-egitim.yml']
+  workflow_dispatch:
+    inputs:
+      adim: { description: 'Eğitim adımı (karar)', default: '5000000' }
+      mac: { description: 'Rapor: basamak × zorluk başına maç', default: '10' }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ml-egitim-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ADIM: ${{ github.event.inputs.adim || '5000000' }}
+  MAC: ${{ github.event.inputs.mac || '10' }}
+
 jobs:
   a:
     runs-on: ubuntu-latest
