@@ -1391,16 +1391,16 @@ namespace BirdieSmash.Game
         // Bir maç daha) ve alt satırında sıradaki basamak · rakip; ikincil düğmeler (Ekipmanı yükselt, Tam antrenman, önerilen
         // görev, Antrenman görevleri) aynı koşullarla; en altta Ayrıntılar · Ana menü yan yana. Ayrıntılar açıkken yıldız ve
         // ödül alanının yerine iki özet kartı ve tam liste gelir (eski ekranda özet kartları hep açıktı; yer kalmadı).
-        // Hareket: ışınlar döner (30 sn'de bir tur), başlık yaylanır, yıldızlar sırayla iner (her yenisi hafif titreşim), Tüy
-        // sayar. Hareketi azalt: ışın ve iniş yok, sayılar son değerinde, bütün içerik .25 sn'de solarak gelir.
+        // Hareket: başlık yaylanır, yıldızlar sırayla iner (her yenisi hafif titreşim), sonra Tüy sayar, sonra XP dolar, sonra seviye
+        // şeridi (2026-12-13 sıra, SahneSonT; dokunuş atlatır). Işınlar 2026-12-13'ten beri dönmez (§4). Hareketi azalt: ışın ve iniş yok, sayılar son değerinde, bütün içerik .25 sn'de solarak gelir.
         // Yazı: 2026-10-29 Baloo 2 + Nunito (OFL, Resources/fonts; eskisi Barlow); boyut fu ile (Dynamic Type ×1,3'e kadar, HUD sınırı). ★ ✓ ✗ glif değil doku.
         Font fSiyah, fEkstra, fYari, fKalin; float aS = -1, aK = -1; string fontDil, stilDil, aDil;   // dil değişince (Asya yazı tipi) stiller yeniden kurulur
-        Texture2D aKutuT, aKutuIkonT, aKutuLimonT, aCtaT, aHayaletT; readonly Dictionary<int, Texture2D[]> kutuOnbellek = new Dictionary<int, Texture2D[]>();
-        GUIStyle aBas, aUst, aSkor, aAd, aKosul, aSatir, aSayi, aLv, aUnl, aCta, aCtaAlt, aDug, aIpucu, aHedefSol, aHedefSag, aKutuS, aKutuIkon, aKutuLimon, aCtaS, aIz, aHayalet;
+        Texture2D aKutuT, aKutuIkonT, aKutuLimonT, aKutuSenT, aCtaT, aHayaletT; readonly Dictionary<int, Texture2D[]> kutuOnbellek = new Dictionary<int, Texture2D[]>();
+        GUIStyle aBas, aUst, aSkor, aAd, aKosul, aSatir, aSayi, aLv, aUnl, aCta, aCtaAlt, aDug, aIpucu, aHedefSol, aHedefSag, aKutuS, aKutuIkon, aKutuLimon, aKutuSen, aCtaS, aIz, aHayalet;
         float overT0 = -1; bool overAcik; int yildizHap;
         // 2026-10-27 yön C "Gün Batımı Salonu" (yasin karar kartı): menü USS kökündeki değerler. Adlar A'dan; anlam: A_LIMON yalnız
-        // "sen" (senin skorun, halkan, "SEN", GALİBİYET başlığı, senin özet sayıların), A_TURUNCU ilerleme ve kazanım (ışınlar,
-        // ✓, XP, seviye, açılan kart, basamak çizgisi), A_MERCAN rakip (değeri orkide: birincil eylemin turuncusundan ayrı).
+        // "sen" (senin skorun, halkan, "SEN", GALİBİYET başlığı, senin özet sayıların), A_TURUNCU ilerleme ve kazanım idi; 2026-12-13'ten beri
+        // A_TURUNCU (= menünün --sun sarısı) yalnız basamak çizgisi ve seçili; ✓, XP, seviye, açılan kart limon, ışınlar altın (§8.1), A_MERCAN rakip (değeri orkide: birincil eylemin turuncusundan ayrı).
         static readonly Color A_INK = Kit.Hex("#1A3F95"), A_LIMON = Kit.Hex("#C9EE4B"), A_LIMON_KOYU = Kit.Hex("#141A08"), A_ALTIN = Kit.Hex("#F9D272"), A_MERCAN = Kit.Hex("#E99BFF"),
             A_YAZI = Kit.Hex("#FFFFFF"), A_SOLUK = Kit.Hex("#D6E2FF"), A_NAVY = Kit.Hex("#1B4197"), A_NAVY3 = Kit.Hex("#1E4DB3");   // 2026-11-22 Stadyum Pop (menü kökü)
         static readonly Color A_TURUNCU = Kit.Hex("#FFC93C"), A_CTA_MUREKKEP = Kit.Hex("#1B2340"), A_CTA_OK = Kit.Hex("#FFC93C");
@@ -1434,7 +1434,7 @@ namespace BirdieSmash.Game
             // Perde arkasındaki Resources.UnloadUnusedAssets (31 Eki, Y1) onları "kullanılmıyor" sayıp siliyordu; ilk maçtan
             // sonra kutular ve düğme zemini kayboluyordu. CI ekran turu boşaltma yolundan geçmediği için görmedi. Dokular artık
             // alanlarda (HudKutular gibi); biri yine de yok olmuşsa stiller yeniden üretilir.
-            bool dokuVar = aKutuT != null && aKutuIkonT != null && aKutuLimonT != null && aCtaT != null && aHayaletT != null;
+            bool dokuVar = aKutuT != null && aKutuIkonT != null && aKutuLimonT != null && aKutuSenT != null && aCtaT != null && aHayaletT != null;
             if (Mathf.Abs(s - aS) < .001f && Mathf.Abs(k - aK) < .001f && aBas != null && dokuVar && aDil == Ayar.dil) return; aS = s; aK = k; aDil = Ayar.dil;
             FontYukle();
             Ikonlar.Hazirla();
@@ -1457,7 +1457,7 @@ namespace BirdieSmash.Game
             // (s × 100) göre saklanır: sigK .05 adımlı, telefon başına birkaç basamak, her biri bir kez çizilir. Alanlar yine dolu
             // tutulur (UnloadUnusedAssets notu, yukarıda); sözlük de C# başvurusudur.
             int sk = Mathf.RoundToInt(s * 100); Texture2D[] kt;
-            if (!kutuOnbellek.TryGetValue(sk, out kt) || kt[0] == null || kt[1] == null || kt[2] == null || kt[3] == null || kt[4] == null)   // Unity null'u: yok edilmiş doku da null
+            if (!kutuOnbellek.TryGetValue(sk, out kt) || kt.Length < 6 || kt[0] == null || kt[1] == null || kt[2] == null || kt[3] == null || kt[4] == null || kt[5] == null)   // Unity null'u: yok edilmiş doku da null
             {
                 int eg0 = Mathf.Max(4, Mathf.RoundToInt(14 * s)), ch0 = Mathf.Max(20, Mathf.RoundToInt(80 * s));
                 kt = new[] {
@@ -1466,12 +1466,15 @@ namespace BirdieSmash.Game
                     Ikonlar.Kutu(r, new Color(A_TURUNCU.r, A_TURUNCU.g, A_TURUNCU.b, .08f), new Color(A_TURUNCU.r, A_TURUNCU.g, A_TURUNCU.b, .6f), Mathf.Max(1.5f, 1.5f * s)),
                     // hayalet düğme (2026-11-07 AD6): saydam zemin, %25 beyaz 1 pt çerçeve; ağırlık sırası CTA > hayalet > yok
                     Ikonlar.Kutu(r, new Color(1, 1, 1, 0), new Color(1, 1, 1, .25f), Mathf.Max(1, s)),
-                    Ikonlar.EgikDugme(eg0 * 2 + 8, ch0, eg0) };
+                    Ikonlar.EgikDugme(eg0 * 2 + 8, ch0, eg0),
+                    // 2026-12-13 ilerleme çerçevesi (seviye şeridi, açılan kart): limon, aKutuLimon'un (adı eski, rengi sarı: duraklatta seçili) eşi
+                    Ikonlar.Kutu(r, new Color(A_LIMON.r, A_LIMON.g, A_LIMON.b, .08f), new Color(A_LIMON.r, A_LIMON.g, A_LIMON.b, .6f), Mathf.Max(1.5f, 1.5f * s)) };
                 kutuOnbellek[sk] = kt;
             }
             aKutuT = kt[0]; aKutuS = AKutu(aKutuT, r + 2);
             aKutuIkonT = kt[1]; aKutuIkon = AKutu(aKutuIkonT, ri + 2);
             aKutuLimonT = kt[2]; aKutuLimon = AKutu(aKutuLimonT, r + 2);
+            aKutuSenT = kt[5]; aKutuSen = AKutu(aKutuSenT, r + 2);
             aHayaletT = kt[3]; aHayalet = AKutu(aHayaletT, r + 2);
             int eg = Mathf.Max(4, Mathf.RoundToInt(14 * s));
             aCtaT = kt[4]; aCtaS = AKutu(aCtaT, 0); aCtaS.border = new RectOffset(eg + 4, eg + 4, 0, 0);
@@ -1479,12 +1482,32 @@ namespace BirdieSmash.Game
         static float GeriYay(float x) { const float c1 = 1.70158f, c3 = c1 + 1; x = Mathf.Clamp01(x) - 1; return 1 + c3 * x * x * x + c1 * x * x; }
         // Yıldızın iniş anı (sn, ekran açılışından): 0,45 + 0,3·i. Titreşim Hud.Update'te (OnGUI karede birkaç kez çalışır).
         static float YildizAn(int i) { return .45f + .3f * i; }
+        // ---- ödül anının sırası (2026-12-13, yasin "Maç sonu sahnesi"): önce yıldızlar, sonra Tüy akar, sonra XP çubuğu dolar,
+        // seviye atlandıysa en son seviye şeridi. Önceden XP çubuğu Tüy sayacıyla aynı .9 sn'de doluyordu; iki sayı aynı anda
+        // koşunca göz ikisini de kaçırıyordu (§10.4: bir anda tek hareket). Tüy başı yıldızların sonuncusunun inişine bağlı:
+        // yeni yıldız yalnız 3. ise eskiden Tüy 2. yıldızın anında başlıyordu (sayı, sıra değil). Tüy süresi (.9) uçan tüylerle aynı.
+        // Dokunuş sahneyi atlatır (OverKilitli): hepsi son değerine gelir, o dokunuş düğmeye düşmez. Hareketi azaltta sahne yok.
+        const float TUY_SURE = .9f, XP_ARA = .1f, XP_SURE = .7f, SV_GELIS = .35f;
+        int YeniYildizSon() { int k = 0; for (int i = 0; i < 3; i++) if ((root.bittiYeniMaske & (1 << i)) != 0) k = i + 1; return k; }   // son yeni yıldızın sırası + 1
+        float TuyBasT() { return YildizAn(YeniYildizSon()) + .1f; }   // ilk tüyün konuşu bunun .1 sn sonrası (TuyKonus)
+        float XpBasT(OdulSonuc od) { return TuyBasT() + (od != null && od.tuy > 0 ? TUY_SURE + XP_ARA : 0); }
+        float SvT(OdulSonuc od) { return XpBasT(od) + XP_SURE; }
+        float SahneSonT(OdulSonuc od)
+        {
+            if (od != null) return SvT(od) + (od.sonra > od.once ? SV_GELIS : 0);
+            int k = YeniYildizSon(); return k > 0 ? YildizAn(k - 1) + .28f : .55f;   // ödülsüz kart (antrenman, online): yıldızlar ya da solma
+        }
+        bool SahneSuruyor { get { return overAcik && !Ayar.reduce && Time.unscaledTime - overT0 < SahneSonT(root.odul); } }
+        // Ekran turu ve dokunuş: sahneyi son karesine getirir. Yıldız titreşimleri yanmış sayılır (üç tik art arda gelmesin);
+        // seviye sesi çalmadıysa bir kez çalar (SonucZaman), çünkü ses bilgi taşır.
+        public void SonucAtla() { if (!overAcik) return; overT0 = Time.unscaledTime - SahneSonT(root.odul) - .01f; yildizHap = 7; }
+        bool svCaldi;
         void SonucZaman()
         {
             bool b = root.ekran == Ekran.Bitti;
             if (b && !overAcik)
             {
-                overT0 = Time.unscaledTime; yildizHap = 0; sigK = 1; yolTik = false; ayrintiT = -1;
+                overT0 = Time.unscaledTime; yildizHap = 0; sigK = 1; yolTik = false; ayrintiT = -1; svCaldi = false;
                 // 2026-12-04 (fikir 02:05 #2, r98 sonuc_13 iki halkada kişi simgesi): maç başında alınan portre o anda çizilemediyse ya da
                 // sonradan yok edildiyse, önbellekte hazır olan alınır. Hazir sürümleri çizmez: kart açılış karesine FBX render düşmez.
                 if (portreBen == null) portreBen = Portre.BenimHazir();
@@ -1496,8 +1519,17 @@ namespace BirdieSmash.Game
             if (!root.ZaferVar) { zaferUst = hu; zaferAlt = ha; heroUst = heroAlt = heroH = -1; }
             else if (Ayar.reduce) { zaferUst = hu; zaferAlt = ha; }
             else { zaferUst = Mathf.MoveTowards(zaferUst, hu, dz); zaferAlt = Mathf.MoveTowards(zaferAlt, ha, dz); }
-            if (!b || Ayar.reduce) return;
+            if (!b) return;
             float t = Time.unscaledTime - overT0;
+            // Seviye şeridi gelince menünün "odul" sesi (tasarım dili §11.5: seviye = odul) + "ralli" titreşimi; hareketi azaltta da
+            // çalar (ses hareket değil), şerit .25 sn'lik solmayla geldiği an.
+            if (!svCaldi)
+            {
+                var od = root.odul;
+                if (od == null || od.sonra <= od.once) svCaldi = true;
+                else if (t >= (Ayar.reduce ? .25f : SvT(od))) { svCaldi = true; root.sfx.UiSes("odul"); Yerel.Hap("ralli"); }
+            }
+            if (Ayar.reduce) return;
             for (int i = 0; i < 3; i++) if ((root.bittiYeniMaske & (1 << i)) != 0 && (yildizHap & (1 << i)) == 0 && t >= YildizAn(i) + .2f) { yildizHap |= 1 << i; Yerel.Hap("tick"); }
         }
 
@@ -1526,6 +1558,9 @@ namespace BirdieSmash.Game
             // biraz fazla), 11/12 · W/375 tabanı 12'lik satırı en az 11 pt yapar. Sığmazsa sigK yalnız boşluğu ve süsü küçültür.
             var R = root; float s = Mathf.Min(W / 390f, H / 844f) * sigK, kt = W / H < .62f ? Mathf.Max(s, 11f / 12f * W / 375f) : s, k = kt * Ayar.YaziK; YayinStil(s, k);
             float t = overT0 < 0 ? 99 : Time.unscaledTime - overT0; bool rm = Ayar.reduce;
+            // Dokununca atla (2026-12-13): sahne sürerken kartın herhangi bir yerine dokunuş sahneyi bitirir ve yenir (düğmeye düşmez;
+            // düğmeler OverKilitli ile o süre kilitli). İlk .35 sn'deki dokunuş eskisi gibi yalnız yenir: son rallinin dokunuşu atlatmasın.
+            if (Event.current.type == EventType.MouseDown && SahneSuruyor && !root.OtoRekAcik) { if (t >= .35f) { SonucAtla(); t = Time.unscaledTime - overT0; } Event.current.Use(); }
             bool ayr = ayrinti && !string.IsNullOrEmpty(R.bittiBilgi), hero = R.ZaferVar && !ayr && !(sigK <= .7f && heroUst > 0 && heroAlt - heroUst < .18f);   // Ayrıntılar açıkken tam kart (yer gerekir);
             // r110 sonuc_se_buyuk: büyük yazıda SE'de bant %2'ye iniyordu, karakter görünmüyordu. Bant %18'den darsa tam kart (kamera yine kazananda).
             // r114: ilk karede (sigK = 1, kart henüz küçülmemişken) bant dar ölçülüp her ekranda tam karta düşüyordu; önce küçülme denenir.
@@ -1544,11 +1579,12 @@ namespace BirdieSmash.Game
                 o0 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .5f); GUI.DrawTexture(new Rect(-W, 0, W * 3, H), Texture2D.whiteTexture); GUI.color = o0;
             }
             // ışınlar (a-rays): yalnız galibiyette, hareketi azaltta yok; kahraman yerleşiminde yok (karakterin üstüne binerdi)
+            // 2026-12-13 (maç sonu sahnesi, tasarım dili §4 "döndürme süs hareketi yok", §8.2.6 "sarı yalnız eylem/seçili"): ışınlar
+            // artık dönmez ve sarı değil, ödül altını; yalnız belirir. Dönen matris de kalktı (tur 2'deki "bütün ekran döndü" riski yok).
             if (R.bittiKazandi && !rm && !hero)
             {
-                var c = new Vector2(W / 2, y + 120 * s); float sz = 900 * s; var m = GUI.matrix; GUIUtility.RotateAroundPivot(Time.unscaledTime * 12f, c);
-                Tex(new Rect(c.x - sz / 2, c.y - sz / 2, sz, sz), Ikonlar.Isinlar, new Color(A_TURUNCU.r, A_TURUNCU.g, A_TURUNCU.b, .10f * Mathf.Clamp01(t / .4f)));   // yön C: güneş ışınları turuncu, %13 → %10
-                GUI.matrix = m;   // tur 2: bu satır da yorumun içinde kalmıştı: ışınların dönüşü sonuç ekranının tamamını döndürüyordu
+                var c = new Vector2(W / 2, y + 120 * s); float sz = 900 * s;
+                Tex(new Rect(c.x - sz / 2, c.y - sz / 2, sz, sz), Ikonlar.Isinlar, new Color(A_ALTIN.r, A_ALTIN.g, A_ALTIN.b, .10f * Mathf.Clamp01(t / .4f)));
             }
             if (!string.IsNullOrEmpty(R.bittiUst)) { string us = BuyukO(R.bittiUst); float uh = aUst.CalcHeight(Ic(us), w); Yaz(new Rect(x, y, w, uh), us, aUst, A_SOLUK, al); y += uh + 4 * s; }
             // başlık: yaylanarak (1,25 → 1), hareketi azaltta yalnız solma
@@ -1599,8 +1635,10 @@ namespace BirdieSmash.Game
                 if (acUh > 0 && y + acUh + blokH0 <= H - bot)
                 {
                     float ik = 26 * s, ph = 14 * s, tw = w - ik - ph * 3, uh = acUh; var r = new Rect(x, y, w, uh);
-                    float ua = rm ? al : Mathf.Clamp01((t - 1.9f) / .3f); KutuCiz(r, aKutuLimon, ua);
-                    Tex(new Rect(r.x + ph, r.y + (uh - ik) / 2, ik, ik), Ikonlar.AcikKilit, new Color(A_TURUNCU.r, A_TURUNCU.g, A_TURUNCU.b, ua));
+                    // 2026-12-13: sabit 1,9 sn yerine ödül sahnesinin sonunda (yeni sırada XP o anda daha dolmuş olmayabilirdi); çerçeve ve
+                    // kilit limon: açılan şey "senin ilerlemen" (§8.1), sarı yalnız eylem/seçili.
+                    float ua = rm ? al : Mathf.Clamp01((t - SahneSonT(od)) / .3f); KutuCiz(r, aKutuSen, ua);
+                    Tex(new Rect(r.x + ph, r.y + (uh - ik) / 2, ik, ik), Ikonlar.AcikKilit, new Color(A_LIMON.r, A_LIMON.g, A_LIMON.b, ua));
                     Yaz(new Rect(r.x + ph * 2 + ik, r.y + 8 * s, tw, uh - 16 * s), R.bittiAcilan, aUnl, A_YAZI, ua); y += uh + 10 * s;
                 }
                 // İpucu ve tur çizgisi isteğe bağlı: düğmelerle çakışacaksa çizilmez (Tüy/XP/seviye kartı hiç düşmez; yasin 1 Kas
@@ -1721,17 +1759,20 @@ namespace BirdieSmash.Game
                 }
                 kst = ySt[i]; h = yH[i]; kw0 = yW[i];
                 float tx = c.x - Mathf.Min(tw, kw0) / 2 + ik / 2 + 2 * s, ty = y + rowH + 8 * s, ka = rm ? al : Mathf.Clamp01((t - .3f) / .3f);
-                Tex(new Rect(tx - ik - 3 * s, ty + 1 * s, ik, ik), var_ ? Ikonlar.Tik : Ikonlar.Carpi, var_ ? new Color(A_TURUNCU.r, A_TURUNCU.g, A_TURUNCU.b, ka) : new Color(A_SOLUK.r, A_SOLUK.g, A_SOLUK.b, ka));
+                Tex(new Rect(tx - ik - 3 * s, ty + 1 * s, ik, ik), var_ ? Ikonlar.Tik : Ikonlar.Carpi, var_ ? new Color(A_LIMON.r, A_LIMON.g, A_LIMON.b, ka) : new Color(A_SOLUK.r, A_SOLUK.g, A_SOLUK.b, ka));   // 2026-12-13: ✓ limon (senin başarın, §8.1)
                 Yaz(new Rect(tx, ty, tw, h), ks, kst, var_ ? A_YAZI : A_SOLUK, ka); kh = Mathf.Max(kh, h);
             }
             return y + rowH + 8 * s + kh + (ol < 1 ? 8 : 14) * s;
         }
-        // Ödül kartı (a-rew): Tüy sayarak (yıldızlardan sonra .9 sn), XP çubuğu aynı sürede dolar, seviye atladıysan satır.
+        // Ödül kartı (a-rew): Tüy sayarak (yıldızlardan sonra .9 sn), XP çubuğu ondan sonra .7 sn'de dolar (2026-12-13; önce aynı
+        // anda doluyordu), seviye atladıysan şerit XP dolunca.
         bool basarimCaldi = true;
         object odulOnb; string odulOnbEn; int onbL0, onbKalan0, onbGerek0; string onbAlt, onbHSol, onbHSag, odulOnbHedef, onbSag; int onbSagK = -1;   // OdulCiz metin önbelleği
         float OdulCiz(OdulSonuc od, float x, float y, float w, float s, float t, bool rm, float al)
         {
-            float p = 14 * s, ik = 30 * s, rh = 34 * s, t1 = YildizAn(Mathf.Max(0, Ilerleme.Say(root.bittiYeniMaske))) + .1f, e = rm ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - t1) / .9f));
+            float p = 14 * s, ik = 30 * s, rh = 34 * s, t1 = TuyBasT(), e = rm ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - t1) / TUY_SURE));
+            // 2026-12-13 sıra: XP çubuğu Tüy bitince kendi .7 sn'sinde dolar (ex), seviye şeridi XP dolunca (SvT). e yalnız Tüy'ün (hareketi azaltta sayaç).
+            float tx_ = XpBasT(od), tsv = SvT(od), ex = rm ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - tx_) / XP_SURE));
             bool lv = od.sonra > od.once;
             // 2026-11-10 inceleme (fikir 22:09 #4): kartın metinleri (L.T/Regex, ConvertAll, Join, OyuncuSv, AcilanAralik) her
             // OnGUI çağrısında (karede ≥ 2, 120 Hz'de 240/sn) yeniden kuruluyordu; tam Tüy sayacı ve uçan tüylerin aktığı an.
@@ -1766,7 +1807,8 @@ namespace BirdieSmash.Game
             onbHSol = null;
             if (root.hedef.gecerli) { var hd0 = root.hedef; onbHSol = L.T("Hedef: {0}", L.T(hd0.ad)); int hm = Hedef.MacTahmini(Hedef.Kalan(hd0.fiyat, Ayar.gear.eko.tuy), PlayerPrefs.GetString(Hedef.SON_ANAHTAR, "")); if (hm > 0) onbHSol += " · " + L.T("≈ {0} maç", hm); onbHSag = L.T("{0} Tüy kaldı", 99999); }   // 2026-11-07 GD6
             }
-            if (!basarimCaldi && Event.current.type == EventType.Repaint && t > t1 + 1f) { basarimCaldi = true; root.sfx.Gorev(); Yerel.Hap("ralli"); }
+            if (!basarimCaldi && Event.current.type == EventType.Repaint && t > SahneSonT(od) + .1f) {   // 2026-12-13: sahnenin sonunda (eskiden t1 + 1, XP dolarken)
+                basarimCaldi = true; root.sfx.Gorev(); Yerel.Hap("ralli"); }
             int kalan0 = onbKalan0, gerek0 = onbGerek0; string alt = onbAlt; float ah = aIpucu.CalcHeight(Ic(alt), w - 2 * p);
             float lvH = lv ? 48 * s : 0;
             // Hedef eşya satırı (2026-11-02, Core/Hedef): "Hedef: Yıldız pelerini · 640 Tüy kaldı" + ince çubuk; çubuk ve kalan sayı
@@ -1797,21 +1839,21 @@ namespace BirdieSmash.Game
             { var tst = Stil(aIz, tfs); if (tst.CalcSize(Ic(tStr)).x <= tbos) { Yaz(new Rect(tx0, yy + 1 * s, tbos, rh), tStr, tst, A_SOLUK, al); break; } }
             Yaz(new Rect(rx_ - 120 * s, yy, 120 * s, rh), "+" + kaz, aSayi, A_ALTIN, al); yy += rh + 6 * s;
             KutuCiz(new Rect(x + p, yy + (rh - ik) / 2, ik, ik), aKutuIkon, al); Yaz(new Rect(x + p, yy + (rh - ik) / 2, ik, ik), "XP", Stil(aLv, Mathf.RoundToInt(13 * aK)), A_YAZI, al);
-            string xs = "+" + Mathf.RoundToInt(od.xp * e); float xw = aSayi.CalcSize(Ic("+" + od.xp)).x + 4 * s;
+            string xs = "+" + Mathf.RoundToInt(od.xp * ex); float xw = aSayi.CalcSize(Ic("+" + od.xp)).x + 4 * s;
             int kalan = kalan0, gerek = gerek0;
-            float son = gerek > 0 ? kalan / (float)gerek : 1, bas = lv ? 0 : Mathf.Clamp01((kalan - od.xp) / (float)Mathf.Max(1, gerek)), dol = lv ? (e < .5f ? Mathf.Lerp(.3f, 1, e * 2) : Mathf.Lerp(0, son, (e - .5f) * 2)) : Mathf.Lerp(bas, son, e);
+            float son = gerek > 0 ? kalan / (float)gerek : 1, bas = lv ? 0 : Mathf.Clamp01((kalan - od.xp) / (float)Mathf.Max(1, gerek)), dol = lv ? (ex < .5f ? Mathf.Lerp(.3f, 1, ex * 2) : Mathf.Lerp(0, son, (ex - .5f) * 2)) : Mathf.Lerp(bas, son, ex);
             var bar = new Rect(x + p + ik + 10 * s, yy + rh / 2 - 5 * s, rx_ - xw - 10 * s - (x + p + ik + 10 * s), 10 * s);
-            Fill(bar, new Color(1, 1, 1, .12f * al)); Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(dol), bar.height), new Color(A_TURUNCU.r, A_TURUNCU.g, A_TURUNCU.b, al));
+            Fill(bar, new Color(1, 1, 1, .12f * al)); Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(dol), bar.height), new Color(A_LIMON.r, A_LIMON.g, A_LIMON.b, al));   // 2026-12-13: menüdeki gibi limon (yasin 20 Kas "A · Limon"; sarı yalnız eylem)
             Yaz(new Rect(rx_ - xw, yy, xw, rh), xs, aSayi, A_YAZI, al); yy += rh;
             if (lv)
-            {   // seviye şeridi: XP çubuğu dolup taşınca (t1 + .9) yaylanarak (1,25 → 1) gelir; hareketi azaltta yalnız solma
-                float la = rm ? al : Mathf.Clamp01((t - t1 - .9f) / .25f), lsc = rm ? 1 : Mathf.LerpUnclamped(1.25f, 1, GeriYay(Mathf.Clamp01((t - t1 - .9f) / .35f)));
+            {   // seviye şeridi: XP çubuğu dolup taşınca (SvT) yaylanarak (1,25 → 1) gelir; hareketi azaltta yalnız solma. 2026-12-13: limon (senin ilerlemen)
+                float la = rm ? al : Mathf.Clamp01((t - tsv) / .25f), lsc = rm ? 1 : Mathf.LerpUnclamped(1.25f, 1, GeriYay(Mathf.Clamp01((t - tsv) / SV_GELIS)));
                 var lr = new Rect(x + p, yy + 8 * s, w - 2 * p, lvH); var lm = GUI.matrix; GUIUtility.ScaleAroundPivot(new Vector2(lsc, lsc), lr.center);
-                KutuCiz(lr, aKutuLimon, la);
+                KutuCiz(lr, aKutuSen, la);
                 string ls = UiKok.Buyuk(L.T("Seviye atladın")), lsv = L.T("Sv {0}", od.sonra); var lst = Stil(aLv, Mathf.RoundToInt(17 * aK)); var nst = Stil(aSayi, Mathf.RoundToInt(24 * aK));
                 float ik2 = 22 * s, lw = lst.CalcSize(Ic(ls)).x, nw = nst.CalcSize(Ic(lsv)).x, tw2 = ik2 + 8 * s + lw + 12 * s + nw, lx0 = lr.center.x - tw2 / 2;
-                Tex(new Rect(lx0, lr.center.y - ik2 / 2, ik2, ik2), Ikonlar.Yukari, new Color(A_TURUNCU.r, A_TURUNCU.g, A_TURUNCU.b, la));
-                Yaz(new Rect(lx0 + ik2 + 8 * s, lr.y, lw, lvH), ls, lst, A_TURUNCU, la);
+                Tex(new Rect(lx0, lr.center.y - ik2 / 2, ik2, ik2), Ikonlar.Yukari, new Color(A_LIMON.r, A_LIMON.g, A_LIMON.b, la));
+                Yaz(new Rect(lx0 + ik2 + 8 * s, lr.y, lw, lvH), ls, lst, A_LIMON, la);
                 Yaz(new Rect(lx0 + ik2 + 20 * s + lw, lr.y, nw, lvH), lsv, nst, A_YAZI, la);
                 GUI.matrix = lm; yy += lvH + 8 * s;
             }
@@ -1821,7 +1863,7 @@ namespace BirdieSmash.Game
                 if (hKalan != onbSagK || onbSag == null) { onbSagK = hKalan; onbSag = hKalan > 0 ? L.T("{0} Tüy kaldı", hKalan) : L.T("Hazır"); }   // yalnız sayı değişince
                 string sag = onbSag; float ty = yy + 8 * s;
                 Yaz(new Rect(x + p, ty, w - 2 * p - hSw - 8 * s, hTh), hSol, aHedefSol, A_YAZI, al);
-                Yaz(new Rect(rx_ - hSw, ty, hSw, hTh), sag, aHedefSag, hKalan > 0 ? A_ALTIN : A_TURUNCU, al);
+                Yaz(new Rect(rx_ - hSw, ty, hSw, hTh), sag, aHedefSag, hKalan > 0 ? A_ALTIN : A_LIMON, al);   // "Hazır" limon (2026-12-13; yazı da söylüyor, yalnız renk değil)
                 var hb = new Rect(x + p, yy + hH - 6 * s, w - 2 * p, 6 * s);
                 Fill(hb, new Color(1, 1, 1, .12f * al));
                 Fill(new Rect(hb.x, hb.y, hb.width * hOnce, hb.height), new Color(A_ALTIN.r, A_ALTIN.g, A_ALTIN.b, .55f * al));   // maçtan önce
@@ -1935,6 +1977,7 @@ namespace BirdieSmash.Game
         bool OverKilitli(Rect r)
         {
             if (root.OtoRekAcik) return true;   // otomatik reklam girişi sonuç kartının üstünde: alttaki düğmeler basılmaz (olayı yemeden, giriş düğmeleri alsın)
+            if (SahneSuruyor) return true;   // ödül sahnesi sürerken düğmeler basılmaz: dokunuş sahneyi atlatır (Over başında yenir)
             if (!overAcik || Time.unscaledTime - overT0 >= .35f) return false;
             var e = Event.current; if (e.type == EventType.MouseDown && r.Contains(e.mousePosition)) e.Use(); return true;
         }
