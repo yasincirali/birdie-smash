@@ -287,7 +287,7 @@ namespace BirdieSmash.Game
         {
             ekran = Ekran.Bitti; Uyanik(false); var M = match; bittiIlk = false; sfx.MacSonu(won); sfx.Ugultu(false, 0);
             BittiSifirla(); bittiKazandi = won; ustaDavet = false; hareketOneri = false; rovansStil = null; gunlukSonraOyna = false; odul = null;
-            bittiBas = won ? (L.En ? "Victory" : "Galibiyet") : L.T("Bu sefer rakip aldı"); bittiBaslik = bittiBas;
+            bittiBas = won ? (L.Tr ? "Galibiyet" : L.T("@Galibiyet")) : L.T("Bu sefer rakip aldı"); bittiBaslik = bittiBas;
             bittiUst = L.T("Arkadaş maçı") + " · " + M.RakipAd(false);
             if (M.hukmen) bittiAltNot = L.T(won ? "Rakip maçtan ayrıldı." : "Maçtan ayrıldın.");
             if (Online.dereceli)
@@ -610,7 +610,7 @@ namespace BirdieSmash.Game
             // "Galibiyet" anahtarı tr_en.json'da istatistik etiketi ("Wins"); başlıkta "Victory" olmalı (r16), sözlük HTML'in
             // birebir kopyası olduğu için orada değiştirilmez.
             int hik = won ? M.MacHikaye() : 0;
-            bittiBas = hik == 1 ? L.T("Geri dönüş") : hik == 2 ? L.T("Kıl payı") : won ? (L.En ? "Victory" : "Galibiyet") : L.T("Bu sefer rakip aldı");
+            bittiBas = hik == 1 ? L.T("Geri dönüş") : hik == 2 ? L.T("Kıl payı") : won ? (L.Tr ? "Galibiyet" : L.T("@Galibiyet")) : L.T("Bu sefer rakip aldı");
             if (kNot != "") { if (kariyerIlk) bittiAcilan = L.Cumle(kNot) + dunyaEk; else bittiAltNot = L.Cumle(kNot); }
             if (hik == 1) bittiAltNot = (bittiAltNot != null ? bittiAltNot + " " : "") + L.T("{0}–{1} gerideyken döndün.", M.geriBen, M.geriRakip);
             if (yumusadi && Ayar.zorluk <= 1) bittiAltNot = (bittiAltNot != null ? bittiAltNot + " " : "") + L.T("Sıradaki maçta rakip biraz yavaşlayacak.");

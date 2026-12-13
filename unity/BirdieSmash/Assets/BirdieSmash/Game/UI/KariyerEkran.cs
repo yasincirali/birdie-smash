@@ -184,7 +184,7 @@ namespace BirdieSmash.Game
             var gy = Yazi(gor, 12, "soluk"); gy.AddToClassList("rakip-guc"); gy.pickingMode = PickingMode.Ignore; ra.Add(gy);
         }
         // Sıra yazımı: binlik ayırıcı dile göre (TR 1.840, EN 1,840).
-        internal static string SiraYaz(int n) { return n >= 1000 ? (n / 1000) + (L.En ? "," : ".") + (n % 1000).ToString("000") : n.ToString(); }
+        internal static string SiraYaz(int n) { return n >= 1000 ? (n / 1000) + L.Binlik + (n % 1000).ToString("000") : n.ToString(); }
 
         void KariyerOyna(int g)
         {
