@@ -22,7 +22,7 @@ behaviors:
       extrinsic:
         gamma: 0.995
         strength: 1.0
-    max_steps: 5000000
+    max_steps: 20000000
     time_horizon: 256
     summary_freq: 25000
     keep_checkpoints: 3

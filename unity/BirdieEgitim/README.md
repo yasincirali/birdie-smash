@@ -13,8 +13,8 @@ yayın build'ine girmez, boyut ve açılış süresi değişmez.
   çok kolay/zor, baskın vuruş, kısa ralli).
 
 ## Bulutta (önerilen): GitHub Actions
-`ml/<ad>` dalına push ya da Actions › "ML-Agents — eğitim ve rapor" › Run workflow. Linux binary derlenir, 5M adım eğitilir
-(~4,5 saat sınırı), sonra ajan bütün basamakları 4 zorlukta, otomatik ve elle koşuyla oynar. Rapor iş özetinde ve
+`ml/<ad>` dalına push ya da Actions › "ML-Agents — eğitim ve rapor" › Run workflow. Linux binary derlenir, 20M adım eğitilir
+(xvfb altında, ~4,5 saat sınırı; Linux player -nographics ile çöküyor), sonra ajan bütün basamakları 4 zorlukta, otomatik ve elle koşuyla oynar. Rapor iş özetinde ve
 `ml-rapor` dalında `rN/` altında (model `Birdie.onnx` dahil).
 
 ## PC'de (Windows)

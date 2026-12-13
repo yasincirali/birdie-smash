@@ -1,7 +1,7 @@
 name: ML-Agents — eğitim ve rapor
 
 # 2026-12-13 (yasin: "ML-Agents'ı ekleyelim ve rapor çıkarttıralım"). Eğitim projesi unity/BirdieEgitim'i Linux binary olarak
-# derler, PPO ajanını eğitir (mlagents 1.1.0, CPU), sonra eğitilen ajanla bütün kariyer basamaklarını dört zorlukta oynatıp
+# derler, PPO ajanını eğitir (mlagents 1.1.0, CPU, 20M adım ≈ 2-3 sa), sonra eğitilen ajanla bütün kariyer basamaklarını dört zorlukta oynatıp
 # raporu yazar. Rapor ve model `ml-rapor` dalına (rN/) ve iş özetine düşer. Oyunun build'ine, TestFlight'a dokunmaz.
 # Tetik: `ml/**` dalına push ya da elle (Actions › Run workflow). Yol süzgeci yok: yeni dal açılırken GitHub yalnız o push'taki
 # yeni commit'lere bakar, başka dalda duran commit'le açılan `ml/` dalı hiç koşmuyordu (13 Ara denemesi).
@@ -11,7 +11,7 @@ on:
     branches: ['ml/**']
   workflow_dispatch:
     inputs:
-      adim: { description: 'Eğitim adımı (karar)', default: '5000000' }
+      adim: { description: 'Eğitim adımı (karar)', default: '20000000' }
       mac: { description: 'Rapor: basamak × zorluk başına maç', default: '10' }
 
 permissions:
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ADIM: ${{ github.event.inputs.adim || '5000000' }}
+  ADIM: ${{ github.event.inputs.adim || '20000000' }}
   MAC: ${{ github.event.inputs.mac || '10' }}
 
 jobs:
@@ -88,13 +88,11 @@ jobs:
         # SIGINT: süre dolarsa mlagents modeli kaydedip .onnx'e çevirir (SIGTERM'de kaybolur).
         run: |
           sed -i "s/max_steps: .*/max_steps: ${ADIM}/" unity/BirdieEgitim/config/birdie_ppo.yaml
-          # Deneme (13 Ara): -nographics ile ilk sıfırlamada SIGSEGV. Önce kısa bir xvfb (grafikli) koşu: çökme grafiksizlikten mi?
+          # Grafikli koşu (xvfb): Unity 6000.0.58 Linux player -nographics ile ilk Update'ten önce SIGSEGV veriyor (13 Ara, iz
+          # satırlarıyla bulundu); xvfb altında aynı binary sorunsuz eğitiyor (4 ajanla ~1.500 adım/sn).
           sudo apt-get install -y -q xvfb > /dev/null
-          timeout -s INT 3m xvfb-run -a mlagents-learn unity/BirdieEgitim/config/birdie_ppo.yaml --run-id=xvfb --env=build/egitim/BirdieEgitim.x86_64 \
-            --num-envs=1 --force --env-args -ajan 4 || echo "xvfb çıkış kodu $?"
-          for f in results/xvfb/run_logs/Player-*.log; do tail -n 25 "$f"; done || true
-          timeout -s INT 270m mlagents-learn unity/BirdieEgitim/config/birdie_ppo.yaml --run-id=birdie --env=build/egitim/BirdieEgitim.x86_64 \
-            --no-graphics --num-envs=2 --force --env-args -ajan 16 || echo "eğitim çıkış kodu $?"
+          timeout -s INT 270m xvfb-run -a mlagents-learn unity/BirdieEgitim/config/birdie_ppo.yaml --run-id=birdie --env=build/egitim/BirdieEgitim.x86_64 \
+            --num-envs=2 --force --env-args -ajan 16 || echo "eğitim çıkış kodu $?"
           ls results/birdie
       - name: Unity günlüğü
         if: always()
@@ -103,8 +101,8 @@ jobs:
         run: |
           mkdir -p rapor
           for k in 1 0; do
-            timeout -s INT 40m mlagents-learn unity/BirdieEgitim/config/birdie_ppo.yaml --run-id=birdie --resume --inference \
-              --env=build/egitim/BirdieEgitim.x86_64 --no-graphics --num-envs=1 \
+            timeout -s INT 40m xvfb-run -a mlagents-learn unity/BirdieEgitim/config/birdie_ppo.yaml --run-id=birdie --resume --inference \
+              --env=build/egitim/BirdieEgitim.x86_64 --num-envs=1 \
               --env-args -ajan 32 -rapor "$PWD/rapor/rapor_kolay${k}.md" -rapor-mac "$MAC" -rapor-kolay "$k" -model "birdie@${GITHUB_SHA::7}" -adim "$ADIM" || true
           done
           ls rapor
