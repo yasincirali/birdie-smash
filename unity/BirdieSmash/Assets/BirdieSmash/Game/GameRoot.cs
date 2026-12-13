@@ -17,7 +17,8 @@ namespace BirdieSmash.Game
     // 2026-10-26 adım 7–9: maçın türü (maç sonu ve "Bir maç daha" buna göre). Normal = kariyer ya da Hızlı maç (Ayar.kariyerModu),
     // Dril = antrenman görevi (Core/Dril), Gunluk = Günün maçı (Core/Gunluk), Usta = Usta yolu (Core/UstaYolu).
     // 2026-11-20: Online = arkadaş maçı (Game/Online); ödül, karne ve kariyer işlenmez (EndMatchOnline).
-    public enum Mod { Normal, Dril, Gunluk, Usta, Online }
+    // 2026-12-14: Bot = dereceli aramada rakip bulunamayınca açıkça "Bot" yazan çevrimdışı rakip (BotBaslat); kupa yok, dereceli ödül tablosu.
+    public enum Mod { Normal, Dril, Gunluk, Usta, Online, Bot }
 
     public class GameRoot : MonoBehaviour
     {
@@ -266,8 +267,15 @@ namespace BirdieSmash.Game
         // OnlineMacKur. Davet edilen tarafta OnlineAra yok: davet kabul edilince aynı yol Online.Tik'ten başlar.
         // Maçta duraklatma yok (iki telefonun saati birlikte akmalı, Core/Uzak başı); uygulamadan çıkan ya da bağlantısı
         // kopan oyuncu Oturum.SESSIZ_KOPMA sonra hükmen kaybeder.
-        // shortcut: "Maçtan çık" düğmesi yok (çıkış = uygulamayı kapatmak), maç ekranı dokunuşu gelince Match.Ayril bağlanır.
+        // 2026-12-14 (profil değerlendirmesi C4/C5, yasin: "Bu eksiklerimi hepsini düzeltelim"): duraklat yerine "Maçtan çık" (Hud
+        // onay kartı → OnlineCik → Match.Ayril, yenilgi); arka planda SESSIZ_KOPMA - 1 sn ve üstü kalan dönünce çekilmiş sayılır
+        // (OnApplicationPause); dereceli maç başında bekleyen yenilgi yazılır (Derece.MacBasladi). Maç sonu ana düğmesi maçın geldiği
+        // yola göre: dereceli → "Bir dereceli daha", kodlu oda → oda sekmesi, Game Center → eşleştirme sayfası (onlineYol).
         Oturum onlineOturum;   // süren maçın oturumu: yeni oturumun paketleri eski maça verilmesin
+        enum OnlineYol { GameCenter, Oda, Dereceli }
+        OnlineYol onlineYol;
+        float arkaPlanT = -1;   // online maçta arka plana geçiş anı (gerçek zaman); -1 = yok
+        public void OnlineCik() { if (mod == Mod.Online && match != null && match.uzak != null && !match.over) { Cokme.Olay("online maçtan çıkıldı"); match.Ayril(); } }
         public void OnlineAra() { Online.Ara(); }
         void OnlineTik(float dt)
         {
@@ -308,10 +316,58 @@ namespace BirdieSmash.Game
                 int oi = (int)(((long)ot.ortak + ot.macNo++) % oh); o.saha = "turnuva"; CourtView.CevreFinal = false;
                 if (oi < on) { CourtView.Cevre = okt[oi].id; CourtView.CevreTur = oi; } else { CourtView.Cevre = null; CourtView.CevreTur = CourtView.MEKAN_ONLINE[oi - on]; }
             }
-            mod = Mod.Online; onlineOturum = ot; MacKur(seed++ * 7919 + (int)(Time.realtimeSinceStartup * 1000), o);
+            mod = Mod.Online; onlineOturum = ot; onlineYol = Online.dereceli ? OnlineYol.Dereceli : UgsAg.Aktif ? OnlineYol.Oda : OnlineYol.GameCenter;
+            MacKur(seed++ * 7919 + (int)(Time.realtimeSinceStartup * 1000), o);
+            if (onlineYol == OnlineYol.Dereceli) Derece.MacBasladi(ot.rakip);
+        }
+
+        // Bot rakip (2026-12-14, profil değerlendirmesi C4: "rakip bulunamazsa maç yok"). Dereceli arama sonuçsuz kalınca ya da
+        // beklemek istemeyen oyuncuya lig kartında "Botla oyna". Açıkça bot: adı "Bot", maç başı kartı ve sonuç başlığı "Bot maçı".
+        // Rakip hızlı maçın havuzundan, oyuncunun kariyer seviyesinde (Serbest); kurallar dereceliyle aynı: 11 sayı, ekipman nötr,
+        // gizli yardım ve lastik yok. Kupa ve gizli puan DEĞİŞMEZ, yerleşme sayılmaz: bota karşı kolay galibiyetle lig tablosu
+        // şişmesin (çevrimdışı maç sunucuya sorulmadan tekrar tekrar oynanabilir). Ödül dereceli tablosu (Gear.DereceliOdul):
+        // hızlı maçtan az, yani Tüy kasmak için bot yolu açılmaz. Duraklat çalışır (karşıda insan yok).
+        public void BotBaslat()
+        {
+            Online.Kapat();
+            hud.Perde(() =>
+            {
+                var o = Secenek(false);
+                o.target = 11; o.gs = GearStats.Notr; o.yardim = 0; o.lastik = 0; o.sert = false;
+                var st = KariyerVeri.Serbest(KariyerVeri.HizliSec(Ayar.ilerleme, sonHizliStil != null ? sonHizliStil.id : null, rnd), Ayar.ilerleme);
+                st.isim = L.T("Bot"); o.stil = st;
+                rovansSiradaki = null; rovansStil = null; tekrarId = null;
+                mod = Mod.Bot; MacKur(seed++ * 7919 + (int)(Time.realtimeSinceStartup * 1000), o);
+            });
+        }
+        void EndMatchBot(bool won)
+        {
+            ekran = Ekran.Bitti; Uyanik(false); var M = match; bittiIlk = false; sfx.MacSonu(won); sfx.Ugultu(false, 0);
+            BittiSifirla(); bittiKazandi = won; ustaDavet = false; hareketOneri = false; rovansStil = null; gunlukSonraOyna = false;
+            bittiBas = won ? (L.Tr ? "Galibiyet" : L.T("@Galibiyet")) : L.T("Bu sefer rakip aldı"); bittiBaslik = bittiBas;
+            bittiUst = L.T("Bot maçı") + " · " + L.T("kupa değişmez");
+            DereceliOdulVer(won, M);
+            bittiKart = Ozet.Kartlar(M); bittiBilgi = ""; bittiIpucu = null; hud.ayrinti = false;
+            if (odul != null && odul.ek.Count > 0) bittiBilgi = L.T("Ödüller: {0}", string.Join(" · ", odul.ek.ConvertAll(q => L.Cumle(q)).ToArray()));
+            bittiDugme = L.T("Dereceli rakip ara");
+            if (won) hud.Konfeti();
+        }
+        // Dereceli ve bot maçının Tüy/XP'si (Gear.DereceliOdul): sonuç kartı çevrimdışı maçla aynı ödül satırını çizer.
+        void DereceliOdulVer(bool won, Match M)
+        {
+            yukseltHazir = false; hedefHazir = false; hedef = new Hedef.Bilgi();
+            bool hazirOnce = YukseltAlinir(Ayar.gear.Seviye());
+            odul = Ayar.gear.DereceliOdul(won, M.hukmen, M.sc[0] + M.sc[1], System.DateTime.Now);
+            if (odul.tuy <= 0 && odul.xp <= 0) { odul = null; return; }   // kendi çekilmem: "+0 Tüy" satırı yazılmaz
+            PlayerPrefs.SetString(Hedef.SON_ANAHTAR, Hedef.SonEkle(PlayerPrefs.GetString(Hedef.SON_ANAHTAR, ""), odul.tuy));
+            if (odul.sonra > odul.once) Yerel.Hap("flow");
+            if (odul.sonra >= 30) Basarim.Ver(Basarim.EFSANE);
+            yukseltHazir = !hazirOnce && YukseltAlinir(odul.sonra);
+            HedefHesapla(); kaydetBekle = true; kayitErteleT = Time.unscaledTime + KAYIT_ERTELE;
         }
         // Arkadaş maçının sonu: yalnız sonuç. Tüy/XP, karne, kariyer, başarım ve mağaza puanı isteği yok (iki telefonla ödül
-        // kasılmasın; dereceli maç ödülü sunucu doğrulamasıyla 3. aşamada). Bağlantı açık kalır: son sayı paketi karşıya
+        // kasılmasın). 2026-12-14: dereceli maç küçük Tüy/XP verir (Gear.DereceliOdul; rastgele eşleşmede iki telefonu
+        // ayarlamak zor, oran yine de hızlı maçın altında); sunucu doğrulaması hâlâ 3. aşamada. Bağlantı açık kalır: son sayı paketi karşıya
         // ulaşsın; sonuç ekranından çıkınca kapanır (AnaMenu).
         void EndMatchOnline(bool won)
         {
@@ -319,17 +375,21 @@ namespace BirdieSmash.Game
             BittiSifirla(); bittiKazandi = won; ustaDavet = false; hareketOneri = false; rovansStil = null; gunlukSonraOyna = false; odul = null;
             bittiBas = won ? (L.Tr ? "Galibiyet" : L.T("@Galibiyet")) : L.T("Bu sefer rakip aldı"); bittiBaslik = bittiBas;
             bittiUst = L.T("Arkadaş maçı") + " · " + M.RakipAd(false);
-            if (M.hukmen) bittiAltNot = L.T(won ? "Rakip maçtan ayrıldı." : "Maçtan ayrıldın.");
+            bool kopusBende = M.uzak != null && M.uzak.kopusBende;   // 2026-12-14: kendi ağım koptu (Core/Oturum), yenilgi bende
+            if (M.hukmen) bittiAltNot = L.T(won ? "Rakip maçtan ayrıldı." : kopusBende ? "Bağlantın koptu, maç yenilgi sayıldı." : "Maçtan ayrıldın.");
             if (Online.dereceli)
             {
                 // Dereceli (UgsEsles): sonuç Derece'ye işlenir; başlık ve alt not kupa farkını söyler.
                 int kf = Derece.Uygula(won, onlineOturum != null ? onlineOturum.rakip : null);
                 bittiUst = L.T("Dereceli maç") + " · " + M.RakipAd(false);
                 bittiAltNot = (string.IsNullOrEmpty(bittiAltNot) ? "" : bittiAltNot + " ") + Derece.Ozet(kf);
+                DereceliOdulVer(won, M);   // 2026-12-14: dereceli Tüy/XP (arkadaş ve oda maçı ödülsüz kalır: iki telefonla kasılmasın)
             }
             else UgsSira.Gonder(Derece.Ben.kupa);   // 2026-11-28: oda/Game Center maçı kupayı değiştirmez ama oyuncuyu "tüm oyuncular" sıralamasına yazar
             bittiKart = Ozet.Kartlar(M); bittiBilgi = ""; bittiIpucu = null; hud.ayrinti = false;
-            bittiDugme = L.T("Yeni arkadaş maçı");
+            if (odul != null && odul.ek.Count > 0) bittiBilgi = L.T("Ödüller: {0}", string.Join(" · ", odul.ek.ConvertAll(q => L.Cumle(q)).ToArray()));
+            // 2026-12-14 (profil değerlendirmesi C4): ana düğme maçın geldiği yola (dereceli kuyruğu "Yeni arkadaş maçı"yla Game Center'a gidiyordu).
+            bittiDugme = L.T(onlineYol == OnlineYol.Dereceli ? "Bir dereceli daha" : onlineYol == OnlineYol.Oda ? "Yeni oda maçı" : "Yeni arkadaş maçı");
             if (won) hud.Konfeti();
             OtoRekKur(true);
         }
@@ -535,7 +595,18 @@ namespace BirdieSmash.Game
         float sesAcT = -1;
         // D5 (2026-10-31): arka planda iOS uygulamayı uyarısız kapatabilir; bekleyen kayıt ve PlayerPrefs diske yazılır.
         void OnApplicationQuit() { YarimYaz(); Bildirim.Planla(System.DateTime.Now); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Cokme.Cikis(); }
-        void OnApplicationPause(bool p) { Cokme.Durum(p); if (!p) { Bildirim.Iptal(); Bildirim.DurumSor(); } if (p) { Duraklat(); BekleyenKayit(); YarimYaz(); Bildirim.Planla(System.DateTime.Now); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Bulut.Yaz(); Portre.Bosalt(); } }   // arka plana geçince kendiliğinden duraklar; top bir anda üstüne düşmez
+        void OnApplicationPause(bool p) { Cokme.Durum(p); OnlineArkaPlan(p); if (!p) { Bildirim.Iptal(); Bildirim.DurumSor(); } if (p) { Duraklat(); BekleyenKayit(); YarimYaz(); Bildirim.Planla(System.DateTime.Now); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Bulut.Yaz(); Portre.Bosalt(); } }   // arka plana geçince kendiliğinden duraklar; top bir anda üstüne düşmez
+        // Online maçta arka plan (2026-12-14, Core/Uzak servis saati notu): Unity arka planda kare çalıştırmaz, oturumun sessizlik
+        // sayacı da ilerlemez; uzun süre dışarıda kalıp dönen oyuncu rakibin kopuşundan galibiyet alabiliyordu. Dönüşte gerçek süre
+        // ölçülür: SESSIZ_KOPMA - 1 sn ve üstü (rakip bu arada bizi kopmuş saydı) = maçtan çekilme, yenilgi. Kısa çıkış (bildirim,
+        // arama afişi) maçı bozmaz.
+        void OnlineArkaPlan(bool p)
+        {
+            bool macta = mod == Mod.Online && ekran == Ekran.Oyun && match != null && match.uzak != null && !match.over;
+            if (p) { arkaPlanT = macta ? Time.realtimeSinceStartup : -1; return; }
+            if (arkaPlanT < 0) return; float d = Time.realtimeSinceStartup - arkaPlanT; arkaPlanT = -1;
+            if (macta && d >= Oturum.SESSIZ_KOPMA - 1f) { Cokme.Olay("online maç: arka planda " + Mathf.RoundToInt(d) + " sn, çekildi"); match.Ayril(); }
+        }
         // 2026-12-02 inceleme (fikir 22:11 #2): Dolap küçük resim önbelleği (~8 MB RT) yalnız düşük bellek uyarısında bırakılıyordu; iOS arka
         // plandaki uygulamayı ayak izine göre kapatır (jetsam). Arka plana geçişte en yeni KALAN kart dışı bırakılır; dönüşte Dolap mevcut
         // kuyrukla (kare başına bir kart) tembel çizer. UnloadUnusedAssets/GC.Collect bilerek yok: arka plana geçiş süresi uzamasın.
@@ -579,6 +650,7 @@ namespace BirdieSmash.Game
         void EndMatch(bool won)
         {
             if (mod == Mod.Online) { if (match != null && match.uzak != null) Cokme.Olay("online maç bitti · tek yön gecikme " + Mathf.RoundToInt(match.uzak.gecikme * 1000) + " ms"); EndMatchOnline(won); return; }
+            if (mod == Mod.Bot) { EndMatchBot(won); return; }
             ekran = Ekran.Bitti; Uyanik(false); var M = match; bittiIlk = M.ilk; sfx.MacSonu(won); sfx.Ugultu(false, 0);
             if (won) Ayar.wins++;
             // 2026-11-20: üretilmiş rakip (Core/Rakipler) altı adlı rakibin karnesine yazılmaz.
@@ -855,7 +927,16 @@ namespace BirdieSmash.Game
         Style rovansStil, rovansSiradaki, sonHizliStil; string tekrarId;   // rovansStil: maç sonu ekranında sunulan; rovansSiradaki: yalnız ana düğmeyle başlayan maça geçer
         public void TekrarOyna()
         {
-            if (mod == Mod.Online) { AnaMenuSonuc(); OnlineAra(); return; }   // "Yeni arkadaş maçı": eski bağlantı kapanır, eşleştirme sayfası açılır
+            // Online: eski bağlantı kapanır. Game Center → eşleştirme sayfası; dereceli → yeni arama ve lig kartı; oda → Oda sekmesi
+            // (kodu arkadaşa yeniden göndermek oyuncunun işi). Bot maçından sonra da dereceli arama (rakip belki şimdi var).
+            if (mod == Mod.Online && onlineYol == OnlineYol.GameCenter) { AnaMenuSonuc(); OnlineAra(); return; }
+            if (mod == Mod.Online || mod == Mod.Bot)
+            {
+                bool der = mod == Mod.Bot || onlineYol == OnlineYol.Dereceli; AnaMenuSonuc();
+                if (der) Online.DereceliAra();
+                if (ui != null) { ui.OnlineSekmeAc(der ? 0 : 1); ui.ArkadasAc(); }
+                return;
+            }
             var m = mod;   // perde kapanınca hangi mod: maç sonundaki mod (ekrandaki düğme onu söyledi)
             if (m == Mod.Gunluk && gunlukSonraOyna) m = Mod.Normal;   // kazanılmış Günün maçı: düğme Oyna'nın maçını söyledi
             var rv = m == Mod.Normal && !ustaDeneSonraki ? rovansStil : null;

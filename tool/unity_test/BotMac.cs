@@ -207,6 +207,7 @@ static class BotMac
         FlickSerileri();   // 2026-11-10 inceleme 17:08 #1: ardışık flick servisi rakibi gittikçe az aldatır
         ServisSaatleri();   // 2026-11-07 inceleme: online servis saati + çekilme (Core/Uzak)
         Oturumlar();   // 2026-11-20 online oturum: selamlaşma, servis kurası, gecikme ölçümü, kopma (Core/Oturum)
+        DereceliDuzeltmeler();   // 2026-12-14 kopuş kimden, toparlanma, konum bırakma, dereceli ödülü, online seviye kapısı
         Ligler(); Kartlar();   // 2026-11-07 online: lig puanı (Core/Lig), oyuncu kartı (Core/OyuncuKarti)
         Sezonlar();   // 2026-12-14 lig sezonu (Core/Sezon) ve ligin iCloud seçimi (BulutKayit.LigSec)
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
@@ -2638,6 +2639,96 @@ static class BotMac
             if (x.durum != Oturum.Durum.Selam || x.giden.Count != 2) Fail("oturum: berabere kurada yeniden atılmadı");
             x.Al(new Oturum(41, null).giden[0]);
             if (x.durum != Oturum.Durum.Hazir) Fail("oturum: yeniden atılan kura anlaşmadı");
+        }
+    }
+
+    // 2026-12-14 dereceli düzeltmeleri (profil değerlendirmesi C4/C5, yasin: "Bu eksiklerimi hepsini düzeltelim").
+    // Kopuş: iki taraf da "rakip ayrıldı" alıyordu; artık kendi ağı yok görünen taraf yenilir, ağı yerinde olan kazanır.
+    // Kısa kesinti (SESSIZ_KOPMA içinde) maçı bozmaz ve birikmiş yokluk bayt gelince sıfırlanır. Sessizlikte konum paketi
+    // bırakılır, vuruş/sayı/çekilme paketi kalır. Dereceli ödülü tabloya uyar. Online'da aldatma seviye kapısı yok.
+    static void DereceliDuzeltmeler()
+    {
+        const float dt = 1f / 60f;
+        // a) Uçak kipi: A'nın ağı t=5'te gider, yol iki yönde kesilir. A kendi yenilgisini, B galibiyetini almalı.
+        {
+            var oa = new Oturum(51, null); var ob = new Oturum(52, null); Match A = null, B = null; float t = 0;
+            for (int i = 0; i < 60 * 40 && !(A != null && A.over && B != null && B.over); i++)
+            {
+                bool yol = t < 5;
+                if (A == null && oa.durum == Oturum.Durum.Hazir) A = new Match(320, new MatchOptions { target = 11, uzak = true, uzakServis = "op" });
+                if (B == null && ob.durum == Oturum.Durum.Hazir) B = new Match(321, new MatchOptions { target = 11, uzak = true, uzakServis = "op" });   // iki taraf da servisi bekler: servis saati işlemez, yalnız kopuş ölçülür
+                if (A != null) { A.Update(dt); A.events.Clear(); }
+                if (B != null) { B.Update(dt); B.events.Clear(); }
+                oa.AgDurumu(!yol, dt); ob.AgDurumu(false, dt);
+                oa.Tik(dt, A != null ? A.uzak : null); ob.Tik(dt, B != null ? B.uzak : null); t += dt;
+                if (yol) { foreach (var b in oa.giden) ob.Al(b); foreach (var b in ob.giden) oa.Al(b); }
+                oa.giden.Clear(); ob.giden.Clear();
+            }
+            if (A == null || B == null || !A.over || !B.over) Fail("kopuş: maçlar bitmedi");
+            else
+            {
+                if (!A.hukmen || A.hukmenKazanan != "op" || !oa.kopusBende) Fail("kopuş: ağı giden taraf galibiyet aldı (" + A.hukmenKazanan + ")");
+                if (!B.hukmen || B.hukmenKazanan != "me" || ob.kopusBende) Fail("kopuş: ağı yerinde olan taraf galibiyet almadı (" + B.hukmenKazanan + ")");
+                if (A.hukmenKazanan == "op" && B.hukmenKazanan == "me") Console.WriteLine("kopuş: uçak kipi = kendi yenilgin, rakibe galibiyet (tek kazanan)");
+            }
+        }
+        // b) Kısa kesinti: A'nın ağı 5–8 sn yok, sonra döner. Kopma olmamalı; sonra B susarsa A (ağı yerinde) kazanmalı.
+        {
+            var oa = new Oturum(53, null); var ob = new Oturum(54, null); Match A = null; float t = 0, bSus = 20; bool kopuKesinti = false;
+            for (int i = 0; i < 60 * 50 && !(A != null && A.over); i++)
+            {
+                bool kesinti = t >= 5 && t < 8, bCanli = t < bSus;
+                if (A == null && oa.durum == Oturum.Durum.Hazir) A = new Match(322, new MatchOptions { target = 11, uzak = true, uzakServis = "op" });
+                if (A != null) { A.Update(dt); A.events.Clear(); }
+                oa.AgDurumu(kesinti, dt);
+                oa.Tik(dt, A != null ? A.uzak : null); if (bCanli) ob.Tik(dt, null); t += dt;
+                if (!kesinti && bCanli) { foreach (var b in oa.giden) ob.Al(b); foreach (var b in ob.giden) oa.Al(b); }
+                oa.giden.Clear(); ob.giden.Clear();
+                if (t > 9 && t < 10 && oa.durum == Oturum.Durum.Koptu) kopuKesinti = true;
+            }
+            if (kopuKesinti) Fail("kopuş: SESSIZ_KOPMA içindeki kısa kesinti maçı bitirdi");
+            else if (A == null || !A.over || !A.hukmen || A.hukmenKazanan != "me" || oa.kopusBende) Fail("kopuş: toparlanan ağın eski kesintisi sonraki kopuşu oyuncuya yazdı");
+            else Console.WriteLine("kopuş: 3 sn kesinti toparlandı, sonra susan rakibe karşı galibiyet");
+        }
+        // c) Sessizlikte giden konum paketi bırakılır, çekilme paketi gider.
+        {
+            var oa = new Oturum(55, null); var ob = new Oturum(56, null); ob.Tik(dt, null); oa.Al(ob.giden[0]); ob.giden.Clear();
+            var A = new Match(323, new MatchOptions { target = 11, uzak = true, uzakServis = "op" });
+            int konumCanli = 0, konumSessiz = 0; bool ayrildiGitti = false;
+            for (int i = 0; i < 60 * 3; i++)
+            {
+                A.Update(dt); A.events.Clear(); if (i == 60 * 3 - 1) A.Ayril();
+                oa.Tik(dt, A.uzak);
+                foreach (var b in oa.giden) if (b.Length > 1 && b[0] == UzakPaket.SURUM) { if (b[1] == (byte)PaketTur.Konum) { if (oa.Sessiz > Oturum.SESSIZ_KONUM_BIRAK) konumSessiz++; else konumCanli++; } if (b[1] == (byte)PaketTur.Ayrildi) ayrildiGitti = true; }
+                oa.giden.Clear();
+                if (i < 20) oa.Al(new byte[] { 201, 0, 0, 0, 0 });   // ilk 1/3 sn rakipten ping: canlı
+            }
+            if (konumCanli == 0) Fail("konum bırakma: canlı bağlantıda konum gitmedi");
+            if (konumSessiz > 0) Fail("konum bırakma: sessizlikte " + konumSessiz + " konum paketi kuyruğa girdi");
+            if (!ayrildiGitti) Fail("konum bırakma: sessizlikte çekilme paketi de düştü");
+        }
+        // d) Dereceli ödülü: galibiyet 60/80 (+50 günün ilki bir kez), yenilgi 25/30, erken hükmen galibiyet = yenilgi ödülü, kendi çekilmem 0.
+        {
+            var g = new Gear(new BellekKayit(), 0); g.eko.gun = "x"; var gun = new DateTime(2026, 12, 14);
+            var o1 = g.DereceliOdul(true, false, 15, gun); var o2 = g.DereceliOdul(true, false, 15, gun);
+            var o3 = g.DereceliOdul(false, false, 15, gun); var o4 = g.DereceliOdul(true, true, 3, gun); var o5 = g.DereceliOdul(true, true, 12, gun);
+            int t0 = g.eko.tuy; var o6 = g.DereceliOdul(false, true, 12, gun);
+            if (o1.tuy != Gear.DER_TUY_G + 50 || o1.xp != Gear.DER_XP_G) Fail("dereceli ödül: günün ilk galibiyeti " + o1.tuy + "/" + o1.xp);
+            if (o2.tuy != Gear.DER_TUY_G) Fail("dereceli ödül: günün ilki iki kez verildi");
+            if (o3.tuy != Gear.DER_TUY_M || o3.xp != Gear.DER_XP_M) Fail("dereceli ödül: yenilgi " + o3.tuy + "/" + o3.xp);
+            if (o4.tuy != Gear.DER_TUY_M) Fail("dereceli ödül: erken hükmen galibiyet tam ödül aldı");
+            if (o5.tuy != Gear.DER_TUY_G) Fail("dereceli ödül: geç hükmen galibiyet tam ödül almadı");
+            if (o6.tuy != 0 || o6.xp != 0 || g.eko.tuy != t0) Fail("dereceli ödül: kendi çekilmem ödül verdi");
+            // Çevrimdışı 11 sayılık maçtan az kalmalı (anlaşmalı dereceli en kârlı yol olmasın).
+            var h = new Gear(new BellekKayit(), 0); h.eko.gun = gun.Year + "-" + gun.Month + "-" + gun.Day; var hz = h.Odul(true, false, 11, true, 0, 0, gun);
+            if (Gear.DER_TUY_G >= hz.tuy || Gear.DER_TUY_M >= h.Odul(false, false, 11, true, 0, 0, gun).tuy) Fail("dereceli ödül hızlı maçtan yüksek: " + Gear.DER_TUY_G + " / " + hz.tuy);
+            Console.WriteLine("dereceli ödül: galibiyet " + Gear.DER_TUY_G + " Tüy, yenilgi " + Gear.DER_TUY_M + " (hızlı maç 11 sayı " + hz.tuy + ")");
+        }
+        // e) Online'da aldatma seviye kapısı yok (ekipman herkes için nötr); çevrimdışında kapı durur.
+        foreach (var t in Aldatma.Liste)
+        {
+            var M = HileSahne(t, t.sv - 1, HILE_IYI, 1); M.uzak = new UzakBag();
+            var D = M.HileDenetle(t); if (D.neden == "seviye") Fail(t.id + ": online maçta seviye kapısı duruyor");
         }
     }
 

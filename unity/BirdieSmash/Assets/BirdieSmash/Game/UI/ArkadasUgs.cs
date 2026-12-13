@@ -18,7 +18,9 @@ namespace BirdieSmash.Game
         // 2026-11-28 inceleme (fikir 07:06 #1): dereceli arama her 2 sn UgsEsles.surum'u yalnız sayaç için artırıyor; bölüm baştan
         // kurulunca İptal parmağın altında yeniden doğup dokunuş kayboluyordu. Yapı anahtarı sayacı saymaz: aramada yalnız bu
         // değişmediyse sayaç etiketinin metni yerinde güncellenir (tek string), öğe ayrılmaz.
-        static int UgsYapi() { return Ugs.surum + UgsAg.surum + (int)UgsEsles.hal * 100003; }
+        // BOT_SN: arama bu kadar sürünce "Botla oyna" görünür (yapı bir kez değişir, sayfa yeniden kurulur; 2026-12-14).
+        const int BOT_SN = 20;
+        static int UgsYapi() { return Ugs.surum + UgsAg.surum + (int)UgsEsles.hal * 100003 + (UgsEsles.Araniyor && UgsEsles.saniye >= BOT_SN ? 7 : 0); }
         Label ugsSayac; int ugsYapiGorulen = -1, ugsSayacSn = -1;
         List<UgsSira.Satir> ugsListe; bool ugsListeYukleniyor, ugsListeYok;
 
@@ -82,7 +84,10 @@ namespace BirdieSmash.Game
             }
             // 2026-12-14 sezon (Core/Sezon): başlıkta kalan süre; geçen sezonun sonucu bir kez, sonra bu sezonun ödülü tek satır.
             ly.Add(Yazi(L.T("Sezon {0} · {1} kaldı", BirdieSmash.Core.Sezon.Gorunen(System.DateTime.UtcNow), Derece.SezonKalan()), 12, "soluk"));
-            var ac = Bilgi(L.T("Puanına yakın biriyle 11 sayılık maç. Kazanınca kupa kazanırsın, kaybedince kupa gider. İlk 5 maç yerleşme.")); ac.style.marginTop = 6; lk.Add(ac);
+            var ac = Bilgi(L.T("Puanına yakın biriyle 11 sayılık maç. Kazanınca kupa ve Tüy kazanırsın, kaybedince kupa gider. İlk 5 maç yerleşme.")); ac.style.marginTop = 6; lk.Add(ac);
+            // 2026-12-14 bekleyen yenilgi (Derece.YarimNot): yarıda bırakılan maçın sonucu bir kez söylenir.
+            string yn = Derece.YarimNot();
+            if (yn != null) { var yb = Bilgi(yn); yb.style.marginTop = 6; lk.Add(yb); Derece.YarimNotGoruldu(); }
             string snLig; int snTuy;
             if (Derece.SezonNotu(out snLig, out snTuy))
             {
@@ -98,8 +103,13 @@ namespace BirdieSmash.Game
             {
                 ugsSayacSn = UgsEsles.saniye; ugsSayac = Yazi(UgsSayacMetni(), 16, "kalin"); ugsSayac.style.whiteSpace = WhiteSpace.Normal; ugsSayac.style.marginTop = 10; ugsKab.Add(ugsSayac);
                 var ia = Dugme(L.T("Aramayı iptal et"), () => { Online.Kapat(); UgsKur(); }, null, null, 14); ia.style.marginTop = 4; ugsKab.Add(ia);
+                if (UgsEsles.saniye >= BOT_SN) BotTeklif(L.T("Beklemek istemezsen bota karşı oynayabilirsin. Kupa değişmez, Tüy ve XP kazanırsın."));
             }
-            else if (UgsEsles.hal == UgsEsles.Hal.Bulunamadi) ugsKab.Add(Bilgi(L.T("Şu an uygun rakip bulunamadı. Biraz sonra dene ya da Oda sekmesinden arkadaşınla oyna.")));
+            else if (UgsEsles.hal == UgsEsles.Hal.Bulunamadi)
+            {
+                ugsKab.Add(Bilgi(L.T("Şu an uygun rakip bulunamadı. Biraz sonra dene ya da Oda sekmesinden arkadaşınla oyna.")));
+                BotTeklif(L.T("Ya da bota karşı oyna. Kupa değişmez, Tüy ve XP kazanırsın."));
+            }
             else if (UgsEsles.hal == UgsEsles.Hal.Hata) ugsKab.Add(Bilgi(L.T("Dereceli arama şu an çalışmıyor. Arkadaşlar sekmesinden Game Center ile oynayabilirsin.")));
 
             ugsKab.Add(Grup(L.T("Sıralama · tüm oyuncular")));
@@ -115,6 +125,13 @@ namespace BirdieSmash.Game
                 var kp = Yazi(sr.kupa.ToString(), 16, "kalin"); kp.style.flexShrink = 0f; rw.Add(kp);
                 ugsKab.Add(rw);
             }
+        }
+
+        // Bot rakip teklifi (GameRoot.BotBaslat; 2026-12-14, profil değerlendirmesi C4): neyin değişmediği düğmenin üstünde yazılı.
+        void BotTeklif(string aciklama)
+        {
+            var b = Bilgi(aciklama); b.style.marginTop = 10; ugsKab.Add(b);
+            var d = Dugme(L.T("Botla oyna"), () => root.BotBaslat(), null, null, 14); d.style.marginTop = 4; ugsKab.Add(d);
         }
 
         void UgsOdaKur2()
