@@ -69,6 +69,41 @@ static class BotMac
         if (rng.NextDouble() < .02) M.OnTouchDown();
     }
 
+    // Kişiye göre kaydırma hızı (2026-12-13): çarpan yok (hizK 1) iken ShotPlan eskisiyle birebir; çarpan ham hızı böler,
+    // eşikleri değil (yavaş parmağın 1,4'ü k .75 ile smaç, hızlı parmağın 1,0'ı k 1,4 ile drop). Hesap: az örnek ve ayrışmayan
+    // ölçü sonuç vermez, uygun aralıkta yavaş medyan drop'a hızlı medyan smaça düşer, aralık boşken smaç tutar, sınırlar.
+    // Temel derste ölçüm: kısa ders (3 adım) yavaş servis + hızlı smaçla bitince hizSonuc yazılır; görevde (Dril) ölçüm yok.
+    static void HizOlcekleri()
+    {
+        Func<float, float, string> tip = (k, sp) =>
+        {
+            var M = new Match(3, new MatchOptions { easy = false, hizK = k }); M.energy = 0;
+            M.s = new Shuttle { x = Court.MID, y = Court.L - 2.5f, z = 2.6f, vy = 3, vz = -2, from = "op" }; M.me.x = Court.MID - .4f; M.me.y = Court.L - 2.5f;
+            return M.ShotPlan(new SwipeInput { dy = -150, speed = sp, R = 40 }, new Reach { over = true }, true).type;
+        };
+        if (tip(1, .5f) != "drop" || tip(1, 1.2f) != "clear" || tip(1, 2.2f) != "smash") Fail("hizK 1 iken ShotPlan eski eşiklerden çıktı");
+        if (tip(.75f, 1.4f) != "smash") Fail("yavaş parmak (k .75): 1,4 smaç olmalı, " + tip(.75f, 1.4f));
+        if (tip(1.4f, 1.0f) != "drop") Fail("hızlı parmak (k 1,4): 1,0 drop olmalı, " + tip(1.4f, 1.0f));
+        if (new Match(1, new MatchOptions { hizK = 0 }).hizK != 1) Fail("hizK 0 = ölçülmemiş, 1 olmalı");
+        var L = new Func<float[], List<float>>(a => new List<float>(a));
+        if (HizOlcek.Hesapla(L(new[] { .5f }), L(new[] { 2f, 2.1f })) != 0) Fail("tek yavaş örnekle sonuç çıktı");
+        if (HizOlcek.Hesapla(L(new[] { 1f, 1.1f }), L(new[] { 1.2f, 1.25f })) != 0) Fail("ayrışmayan ölçü sonuç verdi");
+        float k1 = HizOlcek.Hesapla(L(new[] { .6f, .7f, .65f }), L(new[] { 2.8f, 3.0f, 3.2f }));
+        if (!(.65f / k1 < HizOlcek.DROP && 3.0f / k1 > HizOlcek.SMAC)) Fail("uygun aralıkta k yavaşı drop'a, hızlıyı smaça düşürmedi: " + k1);
+        float k2 = HizOlcek.Hesapla(L(new[] { .4f, .45f }), L(new[] { 1.2f, 1.3f }));
+        if (!(k2 < 1 && 1.25f / k2 > HizOlcek.SMAC && .425f / k2 < HizOlcek.DROP)) Fail("yavaş parmak ölçüsü: " + k2);
+        float k3 = HizOlcek.Hesapla(L(new[] { 1.0f, 1.1f }), L(new[] { 1.6f, 1.7f }));   // aralık boş: smaç tutar
+        if (!(1.65f / k3 > HizOlcek.SMAC)) Fail("aralık boşken smaç tutmadı: " + k3);
+        float k4 = HizOlcek.Hesapla(L(new[] { 3f, 3.2f }), L(new[] { 9f, 9.5f }));
+        if (k4 != HizOlcek.EN_COK_K) Fail("üst sınır: " + k4);
+        // kısa Temel ders: servis yavaş, smaç adımında hızlı; ders bitince sonuç (Ogr.OgrTick)
+        var T = new Match(11, new MatchOptions { ogr = true, ogrKisa = true, target = 5 });
+        T.ogr.hizYavas.AddRange(new[] { .5f, .55f }); T.ogr.hizHizli.AddRange(new[] { 2.4f, 2.6f });
+        float kT = HizOlcek.Hesapla(T.ogr.hizYavas, T.ogr.hizHizli);
+        if (kT <= 0) Fail("Temel ders örnekleriyle sonuç çıkmadı");
+        if (HizOlcek.Sinif("kisa") != -1 || HizOlcek.Sinif("drop") != -1 || HizOlcek.Sinif("smash") != 1 || HizOlcek.Sinif("clear") != 0) Fail("hız sınıfı");
+        Console.WriteLine("kişiye göre hız: örnek k " + k1.ToString("0.00") + " (hızlı), " + k2.ToString("0.00") + " (yavaş), " + k3.ToString("0.00") + " (dar), ders " + kT.ToString("0.00"));
+    }
     static int Main()
     {
         var clipSeen = new Dictionary<string, int>(); var serveSeen = new Dictionary<string, int>();
@@ -174,6 +209,7 @@ static class BotMac
         Oturumlar();   // 2026-11-20 online oturum: selamlaşma, servis kurası, gecikme ölçümü, kopma (Core/Oturum)
         Ligler(); Kartlar();   // 2026-11-07 online: lig puanı (Core/Lig), oyuncu kartı (Core/OyuncuKarti)
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
+        HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
         Console.WriteLine("en hızlı sayı smacı " + smacHizMax + " km/s");
         Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails);
