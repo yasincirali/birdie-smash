@@ -233,13 +233,19 @@ namespace BirdieSmash.Game
             Erisim.Etiket(d, ad, "dugme", false, false, deger);
             return ListeGrup(d);
         }
+        // Maç uzunluğu + tahmini süre (2026-12-14, profil değerlendirmesi B6 "kısa oturum garantisi"): kısa oturumlu oyuncu maça
+        // girmeden ne kadar süreceğini görür. Süre tahmindir (5 sayı ~2 dk, Hızlı maç seçicisindeki "Yaklaşık 2 dakika" ile aynı;
+        // 11 ~5, 21 ~10 aynı orandan); TestFlight süre ölçümü gelince burası ayarlanır.
+        static string SayiSure(int n) { return L.T("{0} sayı · ~{1} dk", n, n <= 5 ? 2 : n <= 11 ? 5 : 10); }
         // §6.4 grup: satırlar tek cam kartta, aralarında 1 pt ayırıcı (simgesiz satırda inset 16), son satırdan sonra yok.
         VisualElement ListeGrup(params VisualElement[] satirlar)
         {
             var g = new VisualElement(); g.AddToClassList("liste-grup");
+            int n = 0;   // null satır atlanır (yalnız bazı cihazlarda olan satır, ör. iOS bildirimi; 2026-12-14)
             for (int i = 0; i < satirlar.Length; i++)
             {
-                if (i > 0) { var ay = new VisualElement(); ay.AddToClassList("liste-ayirac"); ay.pickingMode = PickingMode.Ignore; g.Add(ay); }
+                if (satirlar[i] == null) continue;
+                if (n++ > 0) { var ay = new VisualElement(); ay.AddToClassList("liste-ayirac"); ay.pickingMode = PickingMode.Ignore; g.Add(ay); }
                 g.Add(satirlar[i]);
             }
             return g;

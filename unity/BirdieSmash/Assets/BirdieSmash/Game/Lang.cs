@@ -14,6 +14,10 @@ namespace BirdieSmash.Game
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-14 geri dönüş nedenleri (Game/Bildirim, UiOge.SayiSure)
+            {"{0} sayı · ~{1} dk","{0} points · ~{1} min"},{"Günün maçı hazır","Match of the day is ready"},{"Bugün: {0} · kazanınca +{1} Tüy","Today: {0} · win for +{1} Feathers"},
+            {"Yarın yeni Günün maçı var","A new Match of the day comes tomorrow"},{"Hazır olunca haber vereyim mi? Günde en çok bir bildirim; Ayarlar'dan kapatabilirsin.","Want a heads-up when it's ready? At most one notification a day; you can turn it off in Settings."},
+            {"Haber ver","Notify me"},{"Şimdi değil","Not now"},{"Günün maçı bildirimi","Match of the day notification"},{"iOS Ayarlar'ında kapalı","Turned off in iOS Settings"},{"Günde en çok bir kez","At most once a day"},
             // 2026-12-14 lig sezonu (Core/Sezon, Derece.cs, ArkadasUgs.cs, AnaEkran.cs çevrimiçi çipi)
             {"Sezon {0} · {1} kaldı","Season {0} · {1} left"},{"Sezon: {0}","Season: {0}"},{"Sezon bitti","Season over"},{"{0} gün","{0}d"},{"{0} sa","{0}h"},{"{0} dk","{0}m"},
             {"Sezon bitti. En yüksek ligin {0} oldu: +{1} Tüy eklendi.","Season over. Your best league was {0}: +{1} Feathers added."},

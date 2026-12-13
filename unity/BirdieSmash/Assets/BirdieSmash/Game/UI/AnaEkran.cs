@@ -87,7 +87,7 @@ namespace BirdieSmash.Game
                 // maç kartı ve Ayarlar'la aynı tuytop_zorluk). Ayrı satır kalıcı değil: Oyna B'nin sadeliği korunur, seçim bir dokunuş uzakta.
                 bool bolunmus = !ilk && Ayar.antrenman && !p.HepsiBitti;
                 string alt = ilk ? null : !Ayar.antrenman ? L.T("İlk kez: 3 adımlık antrenman, sonra 5 sayılık maç") : p.HepsiBitti ? L.Cumle(Ayar.UstaZor ? Career.Line(p) : Career.Line(p).Replace("Usta yolu: ", "Şampiyon yolu: "))
-                    : L.T("{0} sayı", kb.uzunluk > 0 ? kb.uzunluk : Ayar.target) + (bolunmus ? "" : " · " + L.T(Ayar.ZorlukAd))   // 2026-11-09: saha adı ("Okul (ahşap)") plakadaki yer adıyla iki ayrı yer gibi okunuyordu (inceleme 10 Kas 02:15); saha maç kartında
+                    : SayiSure(kb.uzunluk > 0 ? kb.uzunluk : Ayar.target) + (bolunmus ? "" : " · " + L.T(Ayar.ZorlukAd))   // 2026-11-09: saha adı ("Okul (ahşap)") plakadaki yer adıyla iki ayrı yer gibi okunuyordu (inceleme 10 Kas 02:15); saha maç kartında
                       + (kb.degistirici != null && Gunluk.Deg(kb.degistirici) != null ? " · " + L.T(Gunluk.Deg(kb.degistirici).ad) : "");   // kural maçı adı
                 c.Add(BuyukDugme(L.T("Oyna"), alt, () =>
                 {
@@ -131,6 +131,7 @@ namespace BirdieSmash.Game
             // 2026-11-10 (yasin: "catch yok", kıyas: savaş geçidi şeridi, Forza seviye ödülü): sıradaki seviyenin ödülü ana ekranda
             // tek satır; dokununca Seviye yolu (Sv 30'a kadar bütün ödüller). Sv 30'da satır yok.
             var sh = SvHedefSatir(); if (sh != null) c.Add(sh);
+            if (root.bildirimSor && !root.BekleyenVar) c.Add(BildirimKart(k));
             // Menü ilk kez tam açılıyor (2026-11-12 inceleme, fikir 07:05 #3): öğreticiden sonra plaka, çipler, OYNA, kutucuklar ve
             // seviye satırı tek karede düşüyordu; nereye bakılacağı belli değildi. Yalnız bir kez (tuytop_menu_acildi): öğeler
             // yukarıdan aşağı 60 ms arayla 0,25 sn'de belirir (≤ 0,6 sn), dokunuş engellenmez. Hareketi azaltta anında son hâl.
@@ -160,6 +161,21 @@ namespace BirdieSmash.Game
                 v.schedule.Execute(() => { v.style.opacity = 1f; v.style.translate = new Translate(0, 0, 0); Kalite.Hareket(); }).StartingIn(bas);
                 v.schedule.Execute(() => { v.style.opacity = StyleKeyword.Null; v.style.translate = StyleKeyword.Null; v.style.transitionProperty = StyleKeyword.Null; v.style.transitionDuration = StyleKeyword.Null; v.style.transitionTimingFunction = StyleKeyword.Null; }).StartingIn(bas + (int)(sure * 1000) + 50);
             }
+        }
+
+        // "Günün maçı hazır" bildirimi sorusu (2026-12-14, Game/Bildirim notu): Günün maçı galibiyetinden sonra Oyna'nın altında tek
+        // kart, iki düğme. İzin penceresini yalnız "Haber ver" açar (iOS penceresi oyuncunun seçimiyle gelir, sürpriz değil).
+        // Kart oturum içinde bir kez; "Şimdi değil" sayılır, en çok iki kez sorulur. Rozet ya da kırmızı nokta yok (§8, §10).
+        VisualElement BildirimKart(VisualElement k)
+        {
+            var kart = Kart("bildirim-kart"); kart.style.marginTop = 8;
+            string bas = L.T("Yarın yeni Günün maçı var"), acik = L.T("Hazır olunca haber vereyim mi? Günde en çok bir bildirim; Ayarlar'dan kapatabilirsin.");
+            kart.Add(Yazi(bas, 16, "kalin")); var a = Yazi(acik, 14, "soluk"); a.style.whiteSpace = WhiteSpace.Normal; kart.Add(a);
+            var sr = Satir("arali"); sr.style.marginTop = 8; kart.Add(sr);
+            sr.Add(Dugme(L.T("Haber ver"), () => { root.bildirimSor = false; Bildirim.Ac(); k.schedule.Execute(() => OynaKur(k)); }, "dugme--birincil"));
+            sr.Add(Dugme(L.T("Şimdi değil"), () => { root.bildirimSor = false; Bildirim.Ertele(); k.schedule.Execute(() => OynaKur(k)); }));
+            Erisim.Etiket(kart, bas + ", " + acik, "metin");
+            return kart;
         }
 
         // İlk maç kartı (yalnız ilk açılış): plakanın yerinde, rakip ve basamak çizgisi yok (henüz kariyer başlamadı).

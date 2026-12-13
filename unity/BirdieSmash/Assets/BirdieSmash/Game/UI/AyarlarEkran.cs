@@ -119,6 +119,10 @@ namespace BirdieSmash.Game
                 // Kapalı → Az → Normal. tuytop_muzik (aç/kapa) aynen kalır, Az ayrı anahtar (tuytop_muzik_az): eski sürüme dönen kayıt bozulmaz.
                 sesBagli[0] = DegerSatir(L.T("Müzik"), new[] { L.T("Kapalı"), L.T("Az"), L.T("Normal") }, !Ayar.muzik ? 0 : Ayar.muzikAz ? 1 : 2, v => { Ayar.muzik = v > 0; if (v > 0) Ayar.muzikAz = v == 1; Ayar.KaydetSonra(); }),
                 AnahtarSatir(L.T("Titreşim"), Ayar.titresim, () => { Ayar.titresim = !Ayar.titresim; Ayar.KaydetSonra(); if (Ayar.titresim) Yerel.Hap("tick"); }),
+                // 2026-12-14 Günün maçı bildirimi (Game/Bildirim): yalnız iOS'ta; iOS izni reddedildiyse not bunu söyler (açmak iOS
+                // Ayarlar'ında). Satır kendini yerinde çizer, sayfa kurulmaz.
+                Bildirim.Destek ? AnahtarSatir(L.T("Günün maçı bildirimi"), Bildirim.Acik, () => { if (Bildirim.Acik) Bildirim.Kapat(); else Bildirim.Ac(); },
+                    Bildirim.Reddedildi ? L.T("iOS Ayarlar'ında kapalı") : L.T("Günde en çok bir kez")) : null,
                 AnahtarSatir(L.T("Hareketi azalt"), Ayar.reduce, Ayar.reduceSistem ? (System.Action)null : () => { Ayar.reduceSecim = !Ayar.reduceSecim; Ayar.SistemOku(); Ayar.KaydetSonra(); DegistiSonra(); },
                     Ayar.reduceSistem ? L.T("Sistem ayarından") : null),
                 // Seyirci listenin beşinci satırı (2026-11-16 inceleme, fikir 17:05 #6): ayrı "Seyirci" başlığı + üç çip bir ses ayarı

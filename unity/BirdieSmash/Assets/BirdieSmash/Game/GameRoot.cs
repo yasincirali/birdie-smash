@@ -32,6 +32,7 @@ namespace BirdieSmash.Game
         // 2026-12-14 yarım maç kaydı (Core/YarimMac notu): yarim = soğuk açılışta diskten okunan, henüz sürdürülmemiş maç. Menü
         // ikisini tek "bekleyen maç" diye gösterir (BekleyenVar); bellekteki maç her zaman önce gelir.
         public YarimMac yarim; YarimMac yarimUygula; int macTohum;
+        public bool bildirimSor;   // 2026-12-14 Günün maçı bildirimi (Game/Bildirim): Oyna bir kez sorar, Günün maçı galibiyetinden sonra
         public bool BekleyenVar { get { return bekleyen || yarim != null; } }
         public string BekleyenSkor { get { return bekleyen && match != null ? match.sc[0] + "–" + match.sc[1] : yarim != null ? yarim.Sc0 + "–" + yarim.Sc1 : ""; } }
         // Menü kabuğu (2026-10-26, UI Toolkit; Game/UI/UiKok). Hud maç içi + perde için kalır; menü perdeyi buradan okur.
@@ -119,6 +120,7 @@ namespace BirdieSmash.Game
             match = new Match(1, new MatchOptions { easy = Ayar.easy, target = Ayar.target, saha = Ayar.saha });   // menü arkasında duran sahne
             Kur(match);
             AudioListener.volume = Ayar.ses ? 1 : 0;
+            Bildirim.DurumSor(); Bildirim.Iptal();   // açılış: bekleyen "Günün maçı hazır" bildirimi silinir (oyuncu zaten burada)
             yarim = EkranTuru.Acik ? null : YarimMac.Oku(PlayerPrefs.GetString(YarimMac.ANAHTAR, ""), System.DateTime.UtcNow, Gunluk.Tarih(System.DateTime.Now));   // menü ilk kurulumda "Maça devam et" desin
             ui = UiKok.Kur(this);   // sahne ve Ayar hazır olduktan sonra: ilk kurulum Ayar ve vitrini okur
         }
@@ -516,8 +518,8 @@ namespace BirdieSmash.Game
         public void Devam() { paused = false; AudioListener.pause = false; input.Reset(); if (ekran == Ekran.Oyun) { sesAcT = 0; if (Ayar.ses) AudioListener.volume = 0; Uyanik(true); if (match != null && match.s != null && !match.s.dead && match.ogr == null && !geriKapali) geriT = GERI; } }
         float sesAcT = -1;
         // D5 (2026-10-31): arka planda iOS uygulamayı uyarısız kapatabilir; bekleyen kayıt ve PlayerPrefs diske yazılır.
-        void OnApplicationQuit() { YarimYaz(); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Cokme.Cikis(); }
-        void OnApplicationPause(bool p) { Cokme.Durum(p); if (p) { Duraklat(); BekleyenKayit(); YarimYaz(); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Bulut.Yaz(); Portre.Bosalt(); } }   // arka plana geçince kendiliğinden duraklar; top bir anda üstüne düşmez
+        void OnApplicationQuit() { YarimYaz(); Bildirim.Planla(System.DateTime.Now); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Cokme.Cikis(); }
+        void OnApplicationPause(bool p) { Cokme.Durum(p); if (!p) { Bildirim.Iptal(); Bildirim.DurumSor(); } if (p) { Duraklat(); BekleyenKayit(); YarimYaz(); Bildirim.Planla(System.DateTime.Now); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Bulut.Yaz(); Portre.Bosalt(); } }   // arka plana geçince kendiliğinden duraklar; top bir anda üstüne düşmez
         // 2026-12-02 inceleme (fikir 22:11 #2): Dolap küçük resim önbelleği (~8 MB RT) yalnız düşük bellek uyarısında bırakılıyordu; iOS arka
         // plandaki uygulamayı ayak izine göre kapatır (jetsam). Arka plana geçişte en yeni KALAN kart dışı bırakılır; dönüşte Dolap mevcut
         // kuyrukla (kare başına bir kart) tembel çizer. UnloadUnusedAssets/GC.Collect bilerek yok: arka plana geçiş süresi uzamasın.
@@ -631,7 +633,7 @@ namespace BirdieSmash.Game
             }
             // 2026-10-26 Günün maçı: günde bir kez, kazanınca +Gunluk.OdulTuy (100) Tüy, +30 XP. Kayıp normal maç ödülünü alır, bugünün ödülü açık kalır.
             if (mod == Mod.Gunluk && gunluk != null && won && Ayar.ilerleme.GunlukKazan(gunluk.tarih))
-            { ekTuy = Gunluk.OdulTuy; ekXp = Gunluk.OdulXp; ekAd = "Günün maçı"; kNot = "Günün maçı kazanıldı."; Basarim.Ver(Basarim.GUNUN_MACI); }
+            { ekTuy = Gunluk.OdulTuy; ekXp = Gunluk.OdulXp; ekAd = "Günün maçı"; kNot = "Günün maçı kazanıldı."; Basarim.Ver(Basarim.GUNUN_MACI); bildirimSor = Bildirim.Sorulabilir; }
             if (M.okudun > 0) { Ayar.ilerleme.ImzaOkuSay(M.okudun); if (Ayar.ilerleme.ImzaOkunan >= Basarim.IMZA_OKUR_HEDEF) Basarim.Ver(Basarim.IMZA_OKUR); }
             // Maç sonu ödülü (HTML ekoOdul): antrenmanda yok (antrenman maç sonu ekranına gelmez). Yeni yıldız +20 Tüy, okunan imza +5 XP.
             bool hazirOnce = YukseltAlinir(Ayar.gear.Seviye());   // ödülden önce: bu maç yeni bir şey açtı mı
