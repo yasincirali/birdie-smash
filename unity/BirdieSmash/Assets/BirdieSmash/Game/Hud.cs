@@ -1394,7 +1394,7 @@ namespace BirdieSmash.Game
         // Hareket: ışınlar döner (30 sn'de bir tur), başlık yaylanır, yıldızlar sırayla iner (her yenisi hafif titreşim), Tüy
         // sayar. Hareketi azalt: ışın ve iniş yok, sayılar son değerinde, bütün içerik .25 sn'de solarak gelir.
         // Yazı: 2026-10-29 Baloo 2 + Nunito (OFL, Resources/fonts; eskisi Barlow); boyut fu ile (Dynamic Type ×1,3'e kadar, HUD sınırı). ★ ✓ ✗ glif değil doku.
-        Font fSiyah, fEkstra, fYari, fKalin; string fontDil, stilDil, aDil;   // dil değişince (Asya yazı tipi) stiller yeniden kurulur float aS = -1, aK = -1;
+        Font fSiyah, fEkstra, fYari, fKalin; float aS = -1, aK = -1; string fontDil, stilDil, aDil;   // dil değişince (Asya yazı tipi) stiller yeniden kurulur
         Texture2D aKutuT, aKutuIkonT, aKutuLimonT, aCtaT, aHayaletT; readonly Dictionary<int, Texture2D[]> kutuOnbellek = new Dictionary<int, Texture2D[]>();
         GUIStyle aBas, aUst, aSkor, aAd, aKosul, aSatir, aSayi, aLv, aUnl, aCta, aCtaAlt, aDug, aIpucu, aHedefSol, aHedefSag, aKutuS, aKutuIkon, aKutuLimon, aCtaS, aIz, aHayalet;
         float overT0 = -1; bool overAcik; int yildizHap;
