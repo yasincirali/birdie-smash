@@ -268,6 +268,8 @@ namespace BirdieSmash.Game
             var st = Match.STIL[Match.STIL_SIRA[0]].Clone(); st.isim = ot.rakip != null && !string.IsNullOrEmpty(ot.rakip.ad) ? ot.rakip.ad : L.T("Rakip"); st.kart = ot.rakip;
             // Sevinç ve maç sonu hareketi de kartından (yasin aynı gün: "sevinçlerimi, hareketlerimi de görmeli"); RakipSecim doğrular.
             if (ot.rakip != null) { string sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.SEVINC, out sv)) st.sevinc = sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.MAC_SONU, out sv)) st.macSonu = sv; }
+            // Kaybedince tepki (2026-12-14): online rakip insan, Blaze'in (tabandaki ilk tarz) sinirli kişiliğini taşımasın; varsayılan.
+            st.kayipUzun = st.kayipOrta = null;
             o.stil = st;
             // Ortam (2026-12-01, yasin: "online maçlarda da random ortam olsun, elimizdeki ortamlardan"): kariyer turlarının mekânlarından
             // biri, iki telefonda aynı (Oturum.ortak). Yalnız görünüm (duvar, zemin, ışık); saha kuralı ve fizik aynı. Eskiden her

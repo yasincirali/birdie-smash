@@ -788,6 +788,9 @@ static class BotMac
         for (int b = 0; b < 6; b++) bq.tur[0][b] = Ilerleme.KAZAN; if (Karakter.Gosterilen(bq, 1, 0).id != "yerel") Fail("seçim yoksa kariyer unvanı gösterilmeli");
         // 2026-11-07 rakip sevinci: tarzın seçimi veride geçerli, bilinmeyen ya da boş kimlik varsayılana düşer
         foreach (var kv in Match.STIL) { if (Kozmetik.Bul(Kozmetik.SEVINC, kv.Value.sevinc ?? "") == null || Kozmetik.Bul(Kozmetik.MAC_SONU, kv.Value.macSonu ?? "") == null) Fail("rakip sevinci veride yok: " + kv.Key); }
+        // 2026-12-14 kaybedince tepki (stil.json kayip): her adlı tarzın iki tepkisi tanımlı ve listede; Blaze ile Rocco ayrışır; bilinmeyen kimlik null
+        foreach (var kv in Match.STIL) { if (Style.KayipGecerli(kv.Value.kayipUzun) == null || Style.KayipGecerli(kv.Value.kayipOrta) == null) Fail("rakip kaybedince tepkisi veride yok: " + kv.Key); }
+        if (Match.STIL["smasci"].kayipUzun == Match.STIL["duvar"].kayipUzun || Style.KayipGecerli("uydurma") != null || Style.KayipGecerli(null) != null) Fail("kaybedince tepki: kişilik ya da doğrulama");
         if (Kozmetik.RakipSecim(Kozmetik.SEVINC, "uydurma") != "yumruk" || Kozmetik.RakipSecim(Kozmetik.MAC_SONU, null) != "zafer" || Kozmetik.RakipSecim(Kozmetik.SEVINC, "alkis") != "alkis") Fail("rakip sevinci varsayılanı");
         Console.WriteLine("tarz: " + string.Join(", ", T.Select(t => t.ad + " Sv" + t.sv)) + "; unvan " + Karakter.Unvanlar.Length + "; açılanlar Sv 4: " + string.Join(", ", Karakter.Acilanlar(4)) + "; Sv 18: " + string.Join(", ", Karakter.Acilanlar(18)));
     }
