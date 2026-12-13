@@ -69,6 +69,41 @@ static class BotMac
         if (rng.NextDouble() < .02) M.OnTouchDown();
     }
 
+    // Kişiye göre kaydırma hızı (2026-12-13): çarpan yok (hizK 1) iken ShotPlan eskisiyle birebir; çarpan ham hızı böler,
+    // eşikleri değil (yavaş parmağın 1,4'ü k .75 ile smaç, hızlı parmağın 1,0'ı k 1,4 ile drop). Hesap: az örnek ve ayrışmayan
+    // ölçü sonuç vermez, uygun aralıkta yavaş medyan drop'a hızlı medyan smaça düşer, aralık boşken smaç tutar, sınırlar.
+    // Temel derste ölçüm: kısa ders (3 adım) yavaş servis + hızlı smaçla bitince hizSonuc yazılır; görevde (Dril) ölçüm yok.
+    static void HizOlcekleri()
+    {
+        Func<float, float, string> tip = (k, sp) =>
+        {
+            var M = new Match(3, new MatchOptions { easy = false, hizK = k }); M.energy = 0;
+            M.s = new Shuttle { x = Court.MID, y = Court.L - 2.5f, z = 2.6f, vy = 3, vz = -2, from = "op" }; M.me.x = Court.MID - .4f; M.me.y = Court.L - 2.5f;
+            return M.ShotPlan(new SwipeInput { dy = -150, speed = sp, R = 40 }, new Reach { over = true }, true).type;
+        };
+        if (tip(1, .5f) != "drop" || tip(1, 1.2f) != "clear" || tip(1, 2.2f) != "smash") Fail("hizK 1 iken ShotPlan eski eşiklerden çıktı");
+        if (tip(.75f, 1.4f) != "smash") Fail("yavaş parmak (k .75): 1,4 smaç olmalı, " + tip(.75f, 1.4f));
+        if (tip(1.4f, 1.0f) != "drop") Fail("hızlı parmak (k 1,4): 1,0 drop olmalı, " + tip(1.4f, 1.0f));
+        if (new Match(1, new MatchOptions { hizK = 0 }).hizK != 1) Fail("hizK 0 = ölçülmemiş, 1 olmalı");
+        var L = new Func<float[], List<float>>(a => new List<float>(a));
+        if (HizOlcek.Hesapla(L(new[] { .5f }), L(new[] { 2f, 2.1f })) != 0) Fail("tek yavaş örnekle sonuç çıktı");
+        if (HizOlcek.Hesapla(L(new[] { 1f, 1.1f }), L(new[] { 1.2f, 1.25f })) != 0) Fail("ayrışmayan ölçü sonuç verdi");
+        float k1 = HizOlcek.Hesapla(L(new[] { .6f, .7f, .65f }), L(new[] { 2.8f, 3.0f, 3.2f }));
+        if (!(.65f / k1 < HizOlcek.DROP && 3.0f / k1 > HizOlcek.SMAC)) Fail("uygun aralıkta k yavaşı drop'a, hızlıyı smaça düşürmedi: " + k1);
+        float k2 = HizOlcek.Hesapla(L(new[] { .4f, .45f }), L(new[] { 1.2f, 1.3f }));
+        if (!(k2 < 1 && 1.25f / k2 > HizOlcek.SMAC && .425f / k2 < HizOlcek.DROP)) Fail("yavaş parmak ölçüsü: " + k2);
+        float k3 = HizOlcek.Hesapla(L(new[] { 1.0f, 1.1f }), L(new[] { 1.6f, 1.7f }));   // aralık boş: smaç tutar
+        if (!(1.65f / k3 > HizOlcek.SMAC)) Fail("aralık boşken smaç tutmadı: " + k3);
+        float k4 = HizOlcek.Hesapla(L(new[] { 3f, 3.2f }), L(new[] { 9f, 9.5f }));
+        if (k4 != HizOlcek.EN_COK_K) Fail("üst sınır: " + k4);
+        // kısa Temel ders: servis yavaş, smaç adımında hızlı; ders bitince sonuç (Ogr.OgrTick)
+        var T = new Match(11, new MatchOptions { ogr = true, ogrKisa = true, target = 5 });
+        T.ogr.hizYavas.AddRange(new[] { .5f, .55f }); T.ogr.hizHizli.AddRange(new[] { 2.4f, 2.6f });
+        float kT = HizOlcek.Hesapla(T.ogr.hizYavas, T.ogr.hizHizli);
+        if (kT <= 0) Fail("Temel ders örnekleriyle sonuç çıkmadı");
+        if (HizOlcek.Sinif("kisa") != -1 || HizOlcek.Sinif("drop") != -1 || HizOlcek.Sinif("smash") != 1 || HizOlcek.Sinif("clear") != 0) Fail("hız sınıfı");
+        Console.WriteLine("kişiye göre hız: örnek k " + k1.ToString("0.00") + " (hızlı), " + k2.ToString("0.00") + " (yavaş), " + k3.ToString("0.00") + " (dar), ders " + kT.ToString("0.00"));
+    }
     static int Main()
     {
         var clipSeen = new Dictionary<string, int>(); var serveSeen = new Dictionary<string, int>();
@@ -173,7 +208,9 @@ static class BotMac
         ServisSaatleri();   // 2026-11-07 inceleme: online servis saati + çekilme (Core/Uzak)
         Oturumlar();   // 2026-11-20 online oturum: selamlaşma, servis kurası, gecikme ölçümü, kopma (Core/Oturum)
         Ligler(); Kartlar();   // 2026-11-07 online: lig puanı (Core/Lig), oyuncu kartı (Core/OyuncuKarti)
+        Sezonlar();   // 2026-12-14 lig sezonu (Core/Sezon) ve ligin iCloud seçimi (BulutKayit.LigSec)
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
+        HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
         Console.WriteLine("en hızlı sayı smacı " + smacHizMax + " km/s");
         Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails);
@@ -752,6 +789,9 @@ static class BotMac
         for (int b = 0; b < 6; b++) bq.tur[0][b] = Ilerleme.KAZAN; if (Karakter.Gosterilen(bq, 1, 0).id != "yerel") Fail("seçim yoksa kariyer unvanı gösterilmeli");
         // 2026-11-07 rakip sevinci: tarzın seçimi veride geçerli, bilinmeyen ya da boş kimlik varsayılana düşer
         foreach (var kv in Match.STIL) { if (Kozmetik.Bul(Kozmetik.SEVINC, kv.Value.sevinc ?? "") == null || Kozmetik.Bul(Kozmetik.MAC_SONU, kv.Value.macSonu ?? "") == null) Fail("rakip sevinci veride yok: " + kv.Key); }
+        // 2026-12-14 kaybedince tepki (stil.json kayip): her adlı tarzın iki tepkisi tanımlı ve listede; Blaze ile Rocco ayrışır; bilinmeyen kimlik null
+        foreach (var kv in Match.STIL) { if (Style.KayipGecerli(kv.Value.kayipUzun) == null || Style.KayipGecerli(kv.Value.kayipOrta) == null) Fail("rakip kaybedince tepkisi veride yok: " + kv.Key); }
+        if (Match.STIL["smasci"].kayipUzun == Match.STIL["duvar"].kayipUzun || Style.KayipGecerli("uydurma") != null || Style.KayipGecerli(null) != null) Fail("kaybedince tepki: kişilik ya da doğrulama");
         if (Kozmetik.RakipSecim(Kozmetik.SEVINC, "uydurma") != "yumruk" || Kozmetik.RakipSecim(Kozmetik.MAC_SONU, null) != "zafer" || Kozmetik.RakipSecim(Kozmetik.SEVINC, "alkis") != "alkis") Fail("rakip sevinci varsayılanı");
         Console.WriteLine("tarz: " + string.Join(", ", T.Select(t => t.ad + " Sv" + t.sv)) + "; unvan " + Karakter.Unvanlar.Length + "; açılanlar Sv 4: " + string.Join(", ", Karakter.Acilanlar(4)) + "; Sv 18: " + string.Join(", ", Karakter.Acilanlar(18)));
     }
@@ -2639,6 +2679,47 @@ static class BotMac
         if (rozet != 4 || z.kupa != 1140 || z.taban != 700) Fail("sezon sonu: rozet " + rozet + " kupa " + z.kupa + " taban " + z.taban);
         var g = Lig.Oku(Lig.Yaz(D[7])); if (Math.Abs(g.r - D[7].r) > .01 || g.kupa != D[7].kupa || g.taban != D[7].taban || g.mac != D[7].mac) Fail("lig kaydı gidiş-dönüş");
         if (Lig.Oku("bozuk").r != 1500) Fail("bozuk lig kaydı varsayılana dönmeli");
+    }
+
+    // Lig sezonu (2026-12-14, Core/Sezon): takvim herkese aynı (28 gün, 2026-12-14 UTC); eski kayıt (sezon -1) ilk denetimde
+    // kesilmez; biten sezonda kupa %60, ödül en yüksek lige göre ve yalnız ilk biten sezona; saat geri alınınca dokunulmaz;
+    // hiç oynamayan oyuncu yeni sezonda ödül almaz (rozet -1). Kayıt 8 alan, eski 7 alanlı okunur. Lig iCloud görüntüsünde,
+    // kopya seçimi XP değil dereceli maç sayısıyla (LigSec).
+    static void Sezonlar()
+    {
+        var t0 = new DateTime(2026, 12, 14, 0, 0, 0, DateTimeKind.Utc);
+        if (Sezon.No(t0) != 0 || Sezon.No(t0.AddDays(27.99)) != 0 || Sezon.No(t0.AddDays(28)) != 1 || Sezon.No(t0.AddSeconds(-1)) != -1) Fail("sezon: numara");
+        if (Sezon.Bitis(0) != t0.AddDays(28) || Sezon.Kalan(t0.AddDays(27)) != TimeSpan.FromDays(1)) Fail("sezon: bitiş/kalan");
+        if (Sezon.Odul(-1) != 0 || Sezon.Odul(0) != 50 || Sezon.Odul(5) != 500 || Sezon.Odul(99) != 500) Fail("sezon: ödül tablosu");
+        // eski kayıt: sezon yazılır, kupa aynı, ödül yok
+        var e = Lig.Oku("1600;80;0.06;1900;1800;20;4"); if (e.sezon != -1) Fail("sezon: 7 alanlı kayıt -1 okunmalı");
+        var d = Sezon.Denetle(e, t0.AddDays(3)); if (!d.degisti || d.tuy != 0 || e.kupa != 1900 || e.sezon != 0) Fail("sezon: eski kayıt ilk denetimde kesilmemeli");
+        if (Sezon.Denetle(e, t0.AddDays(10)).degisti) Fail("sezon: aynı sezonda değişmemeli");
+        // sezon biter
+        d = Sezon.Denetle(e, t0.AddDays(30));
+        if (d.biten != 0 || d.rozet != 4 || d.tuy != 350 || e.kupa != 1140 || e.taban != 700 || e.sezon != 1 || e.enYuksekLig != -1) Fail("sezon: bitiş " + d.rozet + " " + d.tuy + " " + e.kupa);
+        // oynamadan bir sezon daha: ödül yok, kupa yine %60
+        d = Sezon.Denetle(e, t0.AddDays(58)); if (d.tuy != 0 || e.kupa != 684 || e.sezon != 2) Fail("sezon: oynamayan ödül almamalı");
+        // saat geri: dokunma
+        if (Sezon.Denetle(e, t0.AddDays(1)).degisti || e.sezon != 2) Fail("sezon: saat geri alınınca geri sarılmamalı");
+        // çok sezon atlama: tek ödül
+        var u = new LigDurum { mac = 30, kupa = 2600, taban = 2500, enYuksekLig = 5, sezon = 0 };
+        d = Sezon.Denetle(u, t0.AddDays(28 * 5 + 1)); if (d.tuy != 500 || u.sezon != 5 || u.kupa >= 2600 * .6) Fail("sezon: çok sezon atlama " + d.tuy + " " + u.kupa);
+        // yeni sezonda oynayan rozet alır
+        var o = new LigDurum { mac = 10, kupa = 800, taban = 700, enYuksekLig = -1, sezon = 3 }; Lig.Sonuc(o, new LigDurum(), true);
+        if (o.enYuksekLig != Lig.LigNo(o.kupa)) Fail("sezon: yeni sezonda ilk maç rozet yazmalı");
+        // kayıt gidiş-dönüş
+        var g = Lig.Oku(Lig.Yaz(o)); if (g.sezon != 3 || g.enYuksekLig != o.enYuksekLig) Fail("sezon: kayıt gidiş-dönüş");
+        // bulut: lig görüntüde, LigSec mac > sezon > yerel
+        if (Array.IndexOf(BulutKayit.METIN, Lig.ANAHTAR) < 0) Fail("bulut: lig buluta gitmeli");
+        Func<string, string> gor = lig => BulutKayit.Goruntu(k => k == Lig.ANAHTAR ? lig : k == "tuytop_ekonomi" ? "{\"tuy\":5,\"xp\":100}" : null, k => null);
+        string az = Lig.Yaz(new LigDurum { mac = 3, sezon = 1 }), cok = Lig.Yaz(new LigDurum { mac = 9, sezon = 1 }), yeni = Lig.Yaz(new LigDurum { mac = 3, sezon = 2 });
+        if (BulutKayit.LigSec(az, gor(cok)) != cok || BulutKayit.LigSec(cok, gor(az)) != cok) Fail("bulut: çok maçlı lig kazanmalı");
+        if (BulutKayit.LigSec(az, gor(yeni)) != yeni || BulutKayit.LigSec(az, gor(az)) != az) Fail("bulut: eşit maçta yeni sezon, yine eşitse yerel");
+        if (BulutKayit.LigSec(null, gor(az)) != az || BulutKayit.LigSec(az, gor(null)) != az || BulutKayit.LigSec(az, null) != az) Fail("bulut: lig yoksa olan kalmalı");
+        var ac = new Dictionary<string, string>(); BulutKayit.Ac(gor(cok), (k, v) => ac[k] = v, (k, v) => { });
+        if (!ac.ContainsKey(Lig.ANAHTAR) || ac[Lig.ANAHTAR] != cok) Fail("bulut: lig yeni cihaza açılmalı");
+        Console.WriteLine("sezon: 28 gün, ödül " + string.Join("/", Sezon.ODUL) + " Tüy, eski kayıt kesilmez, lig iCloud'da");
     }
 
     // Oyuncu kartı (Core/OyuncuKarti): gidiş-dönüş; bilinmeyen kategori/öğe, uzun ve ayırıcı içeren değerler, eski sürüm düşer.

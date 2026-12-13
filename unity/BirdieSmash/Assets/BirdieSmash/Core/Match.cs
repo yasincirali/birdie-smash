@@ -85,6 +85,12 @@ namespace BirdieSmash.Core
         // 2026-11-07 (inceleme, fikir 4): rakibin kendi sevinci (stil.json sevinc/macSonu). Önceden rakip her sayıda sabit "yumruk",
         // maç sonunda sabit "zafer" yapıyordu; Dolap metni "kendi sevincini yapar" diyordu. Seçim Kozmetik.RakipSecim'de doğrulanır.
         public string sevinc, macSonu;
+        // 2026-12-14 (yasin: kalan geliştirmeler, "sayıyı kaybedenin tepkisi"): rakibin sayı kaybındaki kişiliği (stil.json kayip.uzun /
+        // kayip.orta). uzun = SEV_UZUN ve üstü ralli (eskiden herkes "of"), orta = SEV_TER ve üstü (eskiden herkes "ter"). Boş ya da
+        // listede olmayan kimlik varsayılana düşer. Yalnız görünüm (PlayerView.Sevinc); kural, zamanlama ve online paket aynı.
+        public string kayipUzun, kayipOrta;
+        public static readonly string[] KAYIP_TEPKI = { "of", "ter", "tel", "raket_vur", "bas_salla", "nefes" };
+        public static string KayipGecerli(string id) { return id != null && Array.IndexOf(KAYIP_TEPKI, id) >= 0 ? id : null; }
         // 2026-10-26 Tur 3–4 ve Usta yolu (adım 9, §3.2): tepki = rakibin topa çıkış gecikmesi (sn; eskiden sabit .18), hucum =
         // smaç ve drive seçiminin ağırlık çarpanı (1 = veri olduğu gibi). imzaAra/imzaP = imza sıklığı kuralı (Core/Imza; Günün
         // maçı "Patron provası" sıklaştırır, maç başı en çok IMZA_AZAMI değişmez). usta = Usta yolu basamağı (-1 değil).
@@ -122,6 +128,8 @@ namespace BirdieSmash.Core
         // sapması Kolay'da oyuncuyu masada tutar; Zor/Usta oyuncusu ise geri dönüşünü "rakip bıraktı" diye okuyordu.
         // Çarpan Game/Ayar.ZORLUK_LASTIK'ten gelir (Kolay 1, Orta .7, Zor .3, Usta ve Usta yolu 0; Usta daveti koşu yardımlı olduğu için Zor); 1 = eski davranış.
         public float lastik = 1;
+        // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek): oyuncunun ham kaydırma hızı bu çarpana bölünür. 1 = ölçülmemiş (eski).
+        public float hizK = 1;
     }
 
     public partial class Match
@@ -220,6 +228,7 @@ namespace BirdieSmash.Core
             // "Eşit güç, ekipman yalnız görünüş"): ekipman ve tarz çarpanları nötr; raket/ayakkabı oyuncu kartında görünüşle gider.
             // Neden online'ın tamamı (yalnız dereceli değil): arkadaş maçı da iki insanın kıyası; güç farkı orada da "parayla
             // kazandı" hissi verir. Ekipman gücü kariyer, Günün maçı ve Hızlı maçta (yapay zekâya karşı) sürer.
+            hizK = o.hizK > 0 ? o.hizK : 1;
             if (o.uzak && !o.ogr) { uzak = new UzakBag(); server = o.uzakServis == "op" ? "op" : "me"; GS = GearStats.Notr; }
             SetupServe();
         }
@@ -636,7 +645,7 @@ namespace BirdieSmash.Core
         // Vuruş planı: kaydırmadan tür + hedef. Gerçek vuruş ve canlı önizleme (dry) aynı fonksiyonu kullanır.
         public ShotPlanR ShotPlan(SwipeInput sw, Reach I, bool dry)
         {
-            float sp = sw.speed, up = -sw.dy, r = Clamp(sw.dx / Math.Max(50, Math.Abs(sw.dy)), -1.3f, 1.3f);
+            float sp = sw.speed / hizK, up = -sw.dy, r = Clamp(sw.dx / Math.Max(50, Math.Abs(sw.dy)), -1.3f, 1.3f);   // hizK: kişiye göre hız (HizOlcek); eşikler aynı
             var P = new ShotPlanR { hx = s.x, hy = s.y, hz = Math.Max(.2f, s.z), over = s.z > 2.0f, sp = sp };
             P.bh = HandOf(me, "me", s.x, s.z) == "back"; P.rth = P.bh && P.over && RthMu(me, "me", s.x, s.z); if (P.rth) P.bh = false;   // RTH forehand gibi vurur
             P.arka = P.over && s.y - me.y > ARKA_SMAC;   // top gövdenin gerisinde: düz ve yavaş smaç (ARKA_SMAC)
@@ -680,12 +689,13 @@ namespace BirdieSmash.Core
 
         // Kesişten vuruş: yön = parmağın yönü, hız = güç ve tür, topun merkezine uzaklık = isabet.
         string vurusAdi;   // StartFlight'a giden vuruş adı (Shuttle.vurus); bir kez kullanılır
+        public float hizK = 1;   // kişiye göre kaydırma hızı çarpanı (Core/HizOlcek): ShotPlan ham hızı buna böler; 1 = ölçülmemiş
         public float sonHiz; public int vurusNo;   // güç yayı (Hud.GucYayi): son vuruşun kaydırma hızı ve sayaç (yeni vuruşu tanır)
         public string sonTip, sonQ; public bool sonSlice;   // son SwipeShot: tür (jump/kill/lift/block dahil), isabet, slice
         public bool SwipeShot(SwipeInput sw)
         {
             Reach I; if (between || s == null || !ReachInfo(out I)) return false;
-            var PL = ShotPlan(sw, I, false); var HD = HileSec(sw, I, ref PL); string type = PL.type; float d = PL.d, val = PL.val, hx = PL.hx, hy = PL.hy, hz = PL.hz; bool bh = PL.bh;   // HD: aldatıcı vuruş (Core/Aldatma; null = normal vuruş)
+            var PL = ShotPlan(sw, I, false); var swN = sw; swN.speed = sw.speed / hizK; var HD = HileSec(swN, I, ref PL); string type = PL.type; float d = PL.d, val = PL.val, hx = PL.hx, hy = PL.hy, hz = PL.hz; bool bh = PL.bh;   // HD: aldatıcı vuruş (Core/Aldatma; null = normal vuruş)
             float cq = sw.dist / sw.R;
             // Tam orta penceresi: ekipmanın tatli'si × tarzın durum çarpanı (2026-10-26: Smaşçı sıçrayarak smaçta +%5, File ustası
             // file vuruşunda ve file önündeki drop/blokta +%10; nötr 1).
@@ -752,7 +762,7 @@ namespace BirdieSmash.Core
             ImzaCevap(type); VurusKaydet(type);
             me.sw = 1; GorevKontrol();
             string ft = type == "jump" || type == "kill" ? "smash" : type == "lift" ? "clear" : type == "block" ? "drop" : type == "push" ? "drive" : type;
-            sonTip = type; sonQ = q; sonSlice = slice; sonHiz = sw.tap ? 1 : sw.speed; vurusNo++;   // titreşim deseni (HTML hapHit) uçuş türünü değil vuruşun kendisini ister
+            sonTip = type; sonQ = q; sonSlice = slice; sonHiz = sw.tap ? 1 : swN.speed; vurusNo++;   // titreşim deseni (HTML hapHit) uçuş türünü değil vuruşun kendisini ister
             // Gövdenin gerisinden smaç (2026-11-14 inceleme, fikir 22:05 #1): 983fa47'den beri bu smaç %15 yavaş ve düz, ama kortta
             // tam smaç gibi sarsıntı/flaş alıyordu; oyuncu "smaç bozuldu" sanıyordu. Kural görünür olur: GameRoot hissi yarıya indirir
             // (e.arka), maçta ilk 2 kez öğretici yazı. Sıçrayışta enerjinin sıfırlanması bir denge kararı, geliştirme thread'inde.
@@ -761,7 +771,8 @@ namespace BirdieSmash.Core
             sonArka = arkaSm;
             vurusAdi = type; StartFlight("me", vx, vy, vz, hx, hy, hz, false, ft, type == "jump", q, slice);
             if (HD != null) HileSonra(HD);
-            OgrOlay(type, null, slice, PL.over, sw.speed);
+            if (!sw.tap && OgrA() != null && OgrA().servis == null) OgrHiz(OgrIstenen(OgrA()), sw.speed);   // ham hız: kişiye göre eşik ölçümü (HizOlcek)
+            OgrOlay(type, null, slice, PL.over, swN.speed);
             return true;
         }
 
@@ -807,8 +818,9 @@ namespace BirdieSmash.Core
         {
             if (s != null || between || server != "me" || wait > 0 || over || svPending != null || DrilBitti) return false;
             float cx = (serveBox.x0 + serveBox.x1) / 2, r = Clamp(dx / Math.Max(50, Math.Abs(dy)), -1.3f, 1.3f);
-            string tur = ServisTuru(dx, dy, speed); float d = tur == "kisa" ? Court.SSL + .45f : tur == "flick" ? 6.0f : 6.2f;
-            ServisAt("me", tur, cx + r * 1.5f, Court.NET - d); OgrOlay(null, tur, false, false, speed); otoServis = 0; return true;
+            float sn = speed / hizK; string tur = ServisTuru(dx, dy, sn); float d = tur == "kisa" ? Court.SSL + .45f : tur == "flick" ? 6.0f : 6.2f;
+            OgrHiz(OgrA() != null ? OgrA().servis : null, speed);
+            ServisAt("me", tur, cx + r * 1.5f, Court.NET - d); OgrOlay(null, tur, false, false, sn); otoServis = 0; return true;
         }
 
         // Usta modu: dokunulan kort noktasına koş.
@@ -1579,9 +1591,20 @@ namespace BirdieSmash.Core
                 if (!PREP_KARE.TryGetValue(clip, out hold) || !CLIP_N.TryGetValue(clip, out n)) ph = hit * .9f * Math.Min(1, o.prepA);
                 else
                 {
-                    int hitF = (int)Math.Floor(hit * n); float sal; if (!SALINIM.TryGetValue(clip, out sal)) sal = SALINIM_V; float f = Math.Min(1, o.prepA) * hold;
-                    if (!float.IsNaN(o.prepT) && o.prepT < sal) f = hold + (hitF - hold) * (1 - o.prepT / sal);
-                    ph = (Math.Min(hitF - 1, (float)Math.Floor(f)) + .5f) / n;   // tam kare (46943a8): komşu kare karışmaz   // temas karesi ancak gerçek temasta (o.sw dalı) gelir
+                    int hitF = (int)Math.Floor(hit * n); float sal; bool ust = SALINIM.TryGetValue(clip, out sal); if (!ust) sal = SALINIM_V; float f = Math.Min(1, o.prepA) * hold;
+                    // Hızlı vuruşta sürekli ileri salınım (2026-12-14, yasin "hızlı vuruş kliplerini sıklaştır"; ölçüm
+                    // /mnt/project-files/birdie/hizli_vurus_olcum.md): tam kare kuralı kill/bh_kill/blokta (hitF − 1 = hold) ileri
+                    // salınımı hiç göstermiyordu; raket kupa pozunda 0,1 sn durup temas karesinde tek karede ~0,55 m sıçrıyordu
+                    // (drive'da tek ara poz). FBX her kareyi pişmiş taşıdığı için poz arası örnekleme Blender'ın kendi hareketi:
+                    // üstten olmayan kliplerde faz tutuştan temas fazına (hit, o.sw dalının ilk değeri) sürekli ilerler, temasta
+                    // sıçrama kalmaz. Üstten vuruşlar (SALINIM listesi: raket düşüşü) eskisi gibi tam karede. Klip ve boyut aynı.
+                    // Hedef temas karesinin hemen önü (hitF − 0,01): temas karesi yine ancak gerçek temasta gelir (BotMac prepEarly), kalan adım < 1 kare.
+                    if (!ust && !float.IsNaN(o.prepT) && o.prepT < sal) { float p0 = ((float)Math.Floor(Math.Min(hold, f)) + .5f) / n, son = Math.Max(p0, (hitF - .01f) / n); ph = p0 + (son - p0) * Math.Max(0, Math.Min(1, 1 - o.prepT / sal)); }
+                    else
+                    {
+                        if (!float.IsNaN(o.prepT) && o.prepT < sal) f = hold + (hitF - hold) * (1 - o.prepT / sal);
+                        ph = (Math.Min(hitF - 1, (float)Math.Floor(f)) + .5f) / n;   // tam kare (46943a8): komşu kare karışmaz   // temas karesi ancak gerçek temasta (o.sw dalı) gelir
+                    }
                 }
             }
             // Split yalnız yerindeyken (2026-10-26): eşik 1,5 m/s'ydi; split pozu ayakları yerinde tutar, gövde 1,5 m/s'ye kadar

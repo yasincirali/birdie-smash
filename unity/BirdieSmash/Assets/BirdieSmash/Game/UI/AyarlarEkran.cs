@@ -81,6 +81,16 @@ namespace BirdieSmash.Game
             Label kdA = null;
             for (int i = 0; i < 3; i++) { int id = i; var kc0 = Cip(L.T(Ka[i]), Ayar.kaydirma == id, () => { Ayar.kaydirma = id; Ayar.KaydetSonra(); SecimYerinde(kd, id, kdA, KaAcik, Ka); }); Erisim.Etiket(kc0, L.T(Ka[i]) + ". " + L.T(KaAcik[i]), "dugme", Ayar.kaydirma == id); kd.Add(kc0); }
             kdA = Yazi(L.T(KaAcik[Mathf.Clamp(Ayar.kaydirma, 0, 2)]), 12, "soluk"); c.Add(kdA);
+            // Kişiye göre vuruş hızı (2026-12-13, Core/HizOlcek): Temel derste ölçülen çarpanın durumu, yeniden ölç (Temel ders açılır)
+            // ve sıfırla (çarpan 1, eski eşikler). Sıfırla yerinde: menü kurulmaz, cümle değişir ve düğme gizlenir.
+            var hzA = Yazi(L.T(Ayar.hizOlcek > 0 ? HIZ_ACIK[1] : HIZ_ACIK[0]), 12, "soluk"); c.Add(hzA);
+            c.Add(Dugme(L.T(Ayar.hizOlcek > 0 ? "Hızımı yeniden ölç" : "Hızımı ölç"), Antrenmana, "dugme--hayalet"));
+            if (Ayar.hizOlcek > 0)
+            {
+                VisualElement sf = null;
+                sf = Dugme(L.T("Hız ayarını sıfırla"), () => { Ayar.hizOlcek = 0; Ayar.KaydetSonra(); hzA.text = L.T(HIZ_ACIK[0]); sf.style.display = DisplayStyle.None; }, "dugme--hayalet");
+                c.Add(sf);
+            }
             c.Add(Grup(L.T("Kamera"))); var km = Satir(); c.Add(km);
             Label kmA = null;
             for (int i = 0; i < GameRoot.KAMERA_SIRA.Length; i++)
@@ -191,6 +201,7 @@ namespace BirdieSmash.Game
 
         void Antrenmana() { var once = gez.sekme; gez.Kok(); Uygula(once, false); root.Antrenman(); }
 
+        static readonly string[] HIZ_ACIK = { "Temel derste kaydırma hızın ölçülür, drop ve smaç eşikleri sana göre ayarlanır", "Drop ve smaç eşikleri senin kaydırma hızına göre ayarlı" };
         static readonly string[] YAZI_ACIK = { "iPhone'un yazı boyutunu izler", "Hep aynı boyut", "En az %130, iPhone daha büyükse onu izler" };   // sistem, normal, buyuk (Ayar.MenuYaziK)
         static readonly string[] KAMERA_ACIK = {   // GameRoot.KAMERA_SIRA sırasıyla
             "TV yayın açısı: yüksekten, kortun tamamı görünür",

@@ -210,7 +210,7 @@ namespace BirdieSmash.Game
             // Usta daveti bayrağı burada TÜKETİLİR: Günün maçı/Usta yolu/görev StartMatch'e uğramadan Secenek çağırır, bayrak sızmasın.
             bool ud = ustaDeneBu && !ogr; ustaDeneBu = false; ustaDeneMac = ud;
             // 2026-11-14: Zor daveti de yalnız rakibi Zor'a alır; oyuncunun hareket ayarı (Ayar.hareket) olduğu gibi kalır.
-            return new MatchOptions { easy = Ayar.easy, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
+            return new MatchOptions { easy = Ayar.easy, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, hizK = Ayar.HizK, yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
         }
         // Maç kurulumunun ortak kuyruğu (2026-10-26: dört mod aynı yoldan; davranış eski StartMatch'le birebir).
         [System.NonSerialized] public int ekranMekan = -1;
@@ -268,6 +268,8 @@ namespace BirdieSmash.Game
             var st = Match.STIL[Match.STIL_SIRA[0]].Clone(); st.isim = ot.rakip != null && !string.IsNullOrEmpty(ot.rakip.ad) ? ot.rakip.ad : L.T("Rakip"); st.kart = ot.rakip;
             // Sevinç ve maç sonu hareketi de kartından (yasin aynı gün: "sevinçlerimi, hareketlerimi de görmeli"); RakipSecim doğrular.
             if (ot.rakip != null) { string sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.SEVINC, out sv)) st.sevinc = sv; if (ot.rakip.gorunus.TryGetValue(Kozmetik.MAC_SONU, out sv)) st.macSonu = sv; }
+            // Kaybedince tepki (2026-12-14): online rakip insan, Blaze'in (tabandaki ilk tarz) sinirli kişiliğini taşımasın; varsayılan.
+            st.kayipUzun = st.kayipOrta = null;
             o.stil = st;
             // Ortam (2026-12-01, yasin: "online maçlarda da random ortam olsun, elimizdeki ortamlardan"): kariyer turlarının mekânlarından
             // biri, iki telefonda aynı (Oturum.ortak). Yalnız görünüm (duvar, zemin, ışık); saha kuralı ve fizik aynı. Eskiden her
@@ -986,11 +988,12 @@ namespace BirdieSmash.Game
         public bool Parmak { get { return input.on; } }
         public void CanliOkuma(out string tip, out float sp)
         {
-            tip = null; sp = 0; var M = match; if (!input.on || input.tr.Count < 2) return; float dx, dy; SwipeVec(out dx, out dy, out sp);
+            tip = null; sp = 0; var M = match; if (!input.on || input.tr.Count < 2) return; float dx, dy, ham; SwipeVec(out dx, out dy, out ham);
+            sp = ham / M.hizK;   // kişiye göre hız: iğne ve servis türü eşiklere göre (ShotPlan ham hızı kendi böler)
             var a = M.OgrA(); if (a == null) return;
             if (a.servis != null) { if (M.s != null || M.svPending != null) return; var q = input.tr[input.tr.Count - 1]; float ddx = q.x - input.p0.x, ddy = q.y - input.p0.y; if (-ddy > 30) tip = Match.ServisTuru(ddx, ddy, sp); return; }
             Reach I; if (M.s == null || !M.ReachInfo(out I)) return;
-            var pl = M.ShotPlan(Yonlu(new SwipeInput { dx = dx, dy = dy, speed = sp, curved = Curved() }), I, true); tip = pl.type;
+            var pl = M.ShotPlan(Yonlu(new SwipeInput { dx = dx, dy = dy, speed = ham, curved = Curved() }), I, true); tip = pl.type;
         }
 
         // Aktif parmak (2026-11-07 inceleme, fikir 14:06 #1): kaydırma fingerId ile izlenir. Eskiden GetTouch(0) okunuyordu; 0. dokunuş
@@ -1197,7 +1200,7 @@ namespace BirdieSmash.Game
                 if (o != null && o.dril != null) { if (o.macaGec && !ogrKayit) { ogrKayit = true; DrilSonu(); } }   // görev: "Görev bitti" yazısından sonra sonuç ekranı, maça geçmez
                 else
                 {
-                    if (o != null && o.bitti && !ogrKayit) { ogrKayit = true; Ayar.antrenman = true; Ayar.Kaydet(); if (!o.kisa) Basarim.Ver(Basarim.ANTRENMAN); }   // geçilen antrenman sayılmaz
+                    if (o != null && o.bitti && !ogrKayit) { ogrKayit = true; Ayar.antrenman = true; if (o.hizSonuc > 0) Ayar.hizOlcek = o.hizSonuc; Ayar.Kaydet(); if (!o.kisa) Basarim.Ver(Basarim.ANTRENMAN); }   // geçilen antrenman sayılmaz
                     if (o != null && o.macaGec) StartMatch(false, false, o.kisa);
                 }
             }

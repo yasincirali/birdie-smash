@@ -80,7 +80,19 @@ namespace BirdieSmash.Game
                 var lb = new VisualElement(); lb.AddToClassList("lig-basamaklar"); lb.pickingMode = PickingMode.Ignore; ly.Add(lb);
                 for (int i = 0; i < BirdieSmash.Core.Lig.YERLESTIRME; i++) { var b = new VisualElement(); b.AddToClassList("lig-basamak"); if (i < Derece.Ben.mac) b.AddToClassList("lig-basamak--dolu"); lb.Add(b); }
             }
+            // 2026-12-14 sezon (Core/Sezon): başlıkta kalan süre; geçen sezonun sonucu bir kez, sonra bu sezonun ödülü tek satır.
+            ly.Add(Yazi(L.T("Sezon {0} · {1} kaldı", BirdieSmash.Core.Sezon.Gorunen(System.DateTime.UtcNow), Derece.SezonKalan()), 12, "soluk"));
             var ac = Bilgi(L.T("Puanına yakın biriyle 11 sayılık maç. Kazanınca kupa kazanırsın, kaybedince kupa gider. İlk 5 maç yerleşme.")); ac.style.marginTop = 6; lk.Add(ac);
+            string snLig; int snTuy;
+            if (Derece.SezonNotu(out snLig, out snTuy))
+            {
+                var sn = Bilgi(snTuy > 0 ? L.T("Sezon bitti. En yüksek ligin {0} oldu: +{1} Tüy eklendi.", L.T(snLig), snTuy) : L.T("Yeni sezon başladı. Kupaların sezon sonunda azaldı, ligin tabanı korunur."));
+                sn.style.marginTop = 6; lk.Add(sn); Derece.SezonNotuGoruldu();
+            }
+            else if (Derece.SezonOdulu > 0)
+            {
+                var so = Bilgi(L.T("Sezon sonu ödülün şu an {0} Tüy. Daha yüksek lige çıkarsan artar.", Derece.SezonOdulu)); so.style.marginTop = 6; lk.Add(so);
+            }
             if (UgsAg.Aktif && !UgsEsles.Araniyor) { ugsKab.Add(Bilgi(L.T("Açık bir odan var. Dereceli aramak için Oda sekmesinden iptal et."))); }
             if (UgsEsles.Araniyor)
             {

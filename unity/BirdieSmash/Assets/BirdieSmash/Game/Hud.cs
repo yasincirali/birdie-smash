@@ -823,7 +823,7 @@ namespace BirdieSmash.Game
             if (root.previewOn && root.Parmak && !root.ParmakVurdu)
             {
                 var sp = root.cam.WorldToScreenPoint(Kit.W(root.previewAt.x, root.previewAt.y, .3f)); if (sp.z < 0) return; string t; PREV_TR.TryGetValue(root.previewTip ?? "", out t);
-                Shadowed(new Rect(sp.x - 80 * u, H - sp.y - 20 * u, 160 * u, 18 * u), L.T(t ?? root.previewTip), Stil(small, Mathf.RoundToInt(11 * fu), FontStyle.Bold), new Color(.85f, 1, .35f, .9f));
+                Shadowed(new Rect(sp.x - 80 * u, H - sp.y - 20 * u, 160 * u, 18 * u), L.T(t ?? root.previewTip), Stil(small, Mathf.RoundToInt(11 * fu), FontStyle.Bold), IzRenkA(root.previewTip, .9f));
             }
             if (M.ogr != null) { var c = root.fx.HedefMerkez(M); if (c.HasValue) { var sp = root.cam.WorldToScreenPoint(c.Value); if (sp.z > 0) Shadowed(new Rect(sp.x - 60 * u, H - sp.y - 9 * u, 120 * u, 18 * u), L.T("Hedef"), Stil(small, Mathf.RoundToInt(12 * fu), FontStyle.Bold), new Color(.85f, 1, .35f, .85f)); } }
         }
@@ -891,16 +891,53 @@ namespace BirdieSmash.Game
                 on = q; acik = true;
             }
         }
-        // Parmak izi (HTML swipeTrail): son 220 ms, vuruşta limon ve kalın, eklemeli.
+        // Parmak izi (HTML swipeTrail): son 220 ms, vuruşta kalın, eklemeli.
+        // 2026-12-13 (renkli iz): iz yalnız "vurdu/vurmadı" diyordu; oyuncu hangi vuruşu attığını topun uçuşundan çıkarıyordu. Renk
+        // artık vuruşun güç sınıfını söyler (ShotPlan bandıyla aynı üç sınıf, Güç yayı'nın dilimleriyle aynı anlam):
+        // yumuşak (drop, blok, slice) = --sky (bilgi rengi), orta (clear, lift, push) = beyaz, sert (smaç, sıçrayarak smaç, drive,
+        // file vuruşu) = limon (--lime, sen). docs/arayuz_tasarim_dili.md §8.1: güneş, mercan ve altın kullanılmaz. Vuruştan önce iz canlı
+        // önizlemenin türüyle soluk boyanır (parmak hızlandıkça renk değişir); vuruştan sonra gerçek tür. Vuruş anında son iz
+        // noktasının üstünde kısa ad (Drop, Smaç…) 0,6 sn kalır; antrenmanda canlı okuma yazısı zaten söylediği için çıkmaz, ekranda
+        // iki yüzen yazı varken ya da yazı bantlarından biriyle çakışırken çıkmaz (§1 üst üste yazı yok), yeni kaydırma başlayınca söner.
+        static readonly Color GOK = new Color(0xA9 / 255f, 0xD6 / 255f, 0xFF / 255f);
+        static int IzSinif(string tip, bool slice)
+        {
+            if (slice || tip == "drop" || tip == "block") return -1;
+            return tip == "smash" || tip == "jump" || tip == "drive" || tip == "kill" ? 1 : 0;
+        }
+        static Color IzRenkA(string tip, float a) { var c = IzRenk(IzSinif(tip, false)); c.a = a; return c; }   // önizleme yazısı (HedefYazi) izle aynı renkte
+        static Color IzRenk(int sinif) { return sinif > 0 ? LIMON : sinif < 0 ? GOK : Color.white; }
+        int izNo = -1; float izT = -9; string izAd; int izSinif; Vector2 izYer;
         void Iz(Match M)
         {
-            var tr = root.ParmakIzi; if (tr.Count < 2) return; float now = Time.unscaledTime * 1000; bool hit = root.ParmakVurdu;
-            for (int i = 1; i < tr.Count; i++)
+            var tr = root.ParmakIzi; bool hit = root.ParmakVurdu; float nowS = Time.unscaledTime;
+            if (hit && M.vurusNo != izNo && tr.Count > 0)
             {
-                var a = tr[i - 1]; var b = tr[i]; float age = (now - b.z) / 220; if (age > 1) continue;
-                var c = hit ? new Color(.85f, 1, .35f, (1 - age) * .9f) : new Color(1, 1, 1, (1 - age) * .55f); float wpx = ((hit ? 14 : 9) * (1 - age) + 1) * RefK;
-                Cizgi(new Vector2(a.x * RefK, a.y * RefK), new Vector2(b.x * RefK, b.y * RefK), wpx, c);
+                izNo = M.vurusNo; izT = nowS; izSinif = IzSinif(M.sonTip, M.sonSlice); var q = tr[tr.Count - 1]; izYer = new Vector2(q.x * RefK, q.y * RefK);
+                string t; izAd = M.sonSlice ? "Slice" : PREV_TR.TryGetValue(M.sonTip ?? "", out t) ? L.T(t) : null;
             }
+            if (tr.Count >= 2)
+            {
+                float now = nowS * 1000; int on = hit ? izSinif : root.previewOn && root.previewTip != null ? IzSinif(root.previewTip, false) : 0;
+                var rk = IzRenk(on);
+                for (int i = 1; i < tr.Count; i++)
+                {
+                    var a = tr[i - 1]; var b = tr[i]; float age = (now - b.z) / 220; if (age > 1) continue;
+                    var c = rk; c.a = (1 - age) * (hit ? .9f : .55f); float wpx = ((hit ? 14 : 9) * (1 - age) + 1) * RefK;
+                    Cizgi(new Vector2(a.x * RefK, a.y * RefK), new Vector2(b.x * RefK, b.y * RefK), wpx, c);
+                }
+            }
+            IzAdi(M, nowS);
+        }
+        void IzAdi(Match M, float nowS)
+        {
+            float yas = nowS - izT; if (yas > .6f || izAd == null || M.ogr != null) return;
+            if (root.Parmak && !root.ParmakVurdu) { izT = -9; return; }   // yeni kaydırma: önizleme yazısıyla çakışmasın
+            if (floats.Count >= 2) return;
+            float h = 18 * u, w = 150 * u, y = Mathf.Clamp(izYer.y - 34 * u, 60 * u, H - 80 * u), x = Mathf.Clamp(izYer.x - w / 2, 8 * u, W - w - 8 * u);
+            foreach (var r in yerDolu) if (y < r.yMax && y + h > r.yMin) return;
+            var c = IzRenk(izSinif); c.a = yas > .4f ? 1 - (yas - .4f) / .2f : 1;
+            Konturlu(new Rect(x, y, w, h), izAd, Stil(small, Mathf.RoundToInt(13 * fu), FontStyle.Bold), c, Mathf.Max(1.2f, 1.8f * u));
         }
         // Vuruş laboratuvarı (2026-10-30): oyuncunun son iki topunun yolu kortta kalır (yenisi limon, öncekisi soluk beyaz),
         // düştüğü yer noktayla. Dünya noktaları tutulur, her karede yeniden yansıtılır (kamera kayınca iz yerinde kalsın).

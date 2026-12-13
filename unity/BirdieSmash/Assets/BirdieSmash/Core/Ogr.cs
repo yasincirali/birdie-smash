@@ -23,6 +23,8 @@ namespace BirdieSmash.Core
         public float sonSp = -1, sonT = -9; public string sonTip; public bool sonSlice;   // hız bandının iğnesi 2,2 sn son vuruşta kalır
         public int dene, isabet; public string cagri, cagriSon; public float cagriT; public bool gosterildi;   // "Antrenör ne derse"; görevde: top ve isabet sayısı
         public DrilTanim dril;   // antrenman görevi (Core/Dril); null = Temel ders
+        // Kişiye göre hız (Core/HizOlcek): Temel derste yavaş/hızlı istenen kaydırmaların ham hızı; ders bitince hizSonuc (0 = sonuç yok).
+        public readonly List<float> hizYavas = new List<float>(), hizHizli = new List<float>(); public float hizSonuc;
         public bool izsiz { get { var a = i < liste.Count ? liste[i] : null; return a != null && a.bilgi == null && !a.drill && n >= 1 && miss < 2; } }
     }
 
@@ -163,6 +165,12 @@ namespace BirdieSmash.Core
             if (ogr.miss == 2 && ogr.n > 0) ogrIzGeri = .5f;   // HTML: 500 ms sonra "İz geri geldi"
         }
         float ogrIzGeri;
+        // Ölçüm yalnız Temel derste (görevler ve serbest antrenman farklı amaçla kaydırılır). Bilgi adımı ölçülmez. Ham hız (px/ms).
+        void OgrHiz(string istenen, float ham)
+        {
+            if (ogr == null || ogr.dril != null || ham <= 0) return; var a = OgrA(); if (a == null || a.bilgi != null) return;
+            int c = HizOlcek.Sinif(istenen); if (c < 0) ogr.hizYavas.Add(ham); else if (c > 0) ogr.hizHizli.Add(ham);
+        }
         // Son adım: antrenör her topta bir vuruş çağırır. Yüksek topta (servis, clear beslemesi) clear/drop/smaç; antrenör
         // drive çağırınca topu düz besler. Aynı çağrı arka arkaya gelmez. Smaç çağrısına sıçrayarak smaç da sayılır.
         string OgrCagriSec(bool yuksek)
@@ -200,6 +208,7 @@ namespace BirdieSmash.Core
                 if (ogr.bitisT <= 0)
                 {
                     ogr.bitti = true; ogr.gecisT = 1.6f;
+                    if (ogr.dril == null) ogr.hizSonuc = HizOlcek.Hesapla(ogr.hizYavas, ogr.hizHizli);   // Game/GameRoot Ayar'a yazar
                     if (ogr.dril != null) { Say(null, "ogr", Court.MID, Court.NET, 2, "Görev bitti: " + ogr.isabet + "/" + ogr.dril.top, 3); return; }   // görünüm sonuç ekranına geçer (maça değil)
                     Say(null, "ogr", Court.MID, Court.NET, 2, ogr.kisa ? "Maç başlıyor!" : "Antrenman bitti. Maç başlıyor!", 3);
                     if (!ogr.kisa) Say(null, null, Court.MID, Court.NET + 1, 2, "Antrenör çağrısı " + ogr.isabet + "/" + OGR_CAGRI + " · " + ogr.yildiz + " kez hedefte", 3);

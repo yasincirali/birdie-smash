@@ -14,11 +14,13 @@ namespace BirdieSmash.Core
     {
         public double r = 1500, rd = 350, sigma = .06;   // Glicko-2 (ölçek 1500/173,7178)
         public int kupa, taban, mac, enYuksekLig = -1;   // taban: geçilen ligin alt sınırı (altına inilmez); enYuksekLig: sezon rozeti
+        public int sezon = -1;   // 2026-12-14 kaydın ait olduğu sezon (Core/Sezon.No); -1: bilinmiyor (eski kayıt, ilk denetimde bugünün sezonu yazılır)
         public bool Yerlesti { get { return mac >= Lig.YERLESTIRME; } }
     }
 
     public static class Lig
     {
+        public const string ANAHTAR = "tuytop_lig";   // PlayerPrefs ve iCloud görüntüsü (BulutKayit.METIN, 2026-12-14)
         public const int YERLESTIRME = 5;   // ilk 5 maç lig vermez, puanı oturtur (kupa yine yazılır, gösterilmez)
         public const double TAU = .5;        // oynaklık değişim hızı (Glickman'ın önerdiği .3–1.2 aralığının ortası)
         public static readonly LigBilgi[] LIGLER = {
@@ -66,12 +68,15 @@ namespace BirdieSmash.Core
             return fark;
         }
 
-        // Sezon sonu (4 hafta): kupa yumuşak sıfırlanır (%60), taban yeni kupanın ligine iner; rozet (enYuksekLig) çağıran
+        // Sezon sonu (Core/Sezon.GUN): kupa yumuşak sıfırlanır (%60), taban yeni kupanın ligine iner; rozet (enYuksekLig) çağıran
         // tarafından kalıcı rozet listesine yazılır, burada sıfırlanır. Gizli puanın belirsizliği biraz açılır (geri dönüşte hızlı oturur).
+        // 2026-12-14 (Sezon.Denetle bağlandı): rozet -1'e iner, yeni sezonun ilk dereceli maçı (Sonuc) onu o anki lige çeker. Önceden
+        // yeni kupanın ligine iniyordu: hiç oynamayan oyuncu her sezon sonunda yine rozet ve Tüy ödülü alırdı.
         public static int SezonBitir(LigDurum a)
         {
             int rozet = a.enYuksekLig;
-            if (a.Yerlesti) { a.kupa = (int)Math.Round(a.kupa * .6); a.taban = LIGLER[LigNo(a.kupa)].taban; a.enYuksekLig = LigNo(a.kupa); }
+            if (a.Yerlesti) { a.kupa = (int)Math.Round(a.kupa * .6); a.taban = LIGLER[LigNo(a.kupa)].taban; }
+            a.enYuksekLig = -1;
             a.rd = Math.Min(350, Math.Sqrt(a.rd * a.rd + 50 * 50));
             return rozet;
         }
@@ -96,11 +101,12 @@ namespace BirdieSmash.Core
             a.r = 173.7178 * muY + 1500; a.rd = Math.Max(30, Math.Min(350, 173.7178 * phiY)); a.sigma = sig;   // RD tabanı 30: çok oynayan da az da olsa oynar
         }
 
-        // Kayıt biçimi (yerel önbellek; asıl kayıt sunucuda): "r;rd;sigma;kupa;taban;mac;enYuksekLig", değişmez kültür.
+        // Kayıt biçimi (yerel önbellek; asıl kayıt sunucuda): "r;rd;sigma;kupa;taban;mac;enYuksekLig;sezon", değişmez kültür.
+        // 2026-12-14 sekizinci alan sezon: eski 7 alanlı kayıt okunur (sezon -1), eski sürüm de 8 alanlıyı okur (fazlası yok sayılır).
         public static string Yaz(LigDurum a)
         {
             var c = CultureInfo.InvariantCulture;
-            return string.Join(";", a.r.ToString("0.###", c), a.rd.ToString("0.###", c), a.sigma.ToString("0.######", c), a.kupa.ToString(c), a.taban.ToString(c), a.mac.ToString(c), a.enYuksekLig.ToString(c));
+            return string.Join(";", a.r.ToString("0.###", c), a.rd.ToString("0.###", c), a.sigma.ToString("0.######", c), a.kupa.ToString(c), a.taban.ToString(c), a.mac.ToString(c), a.enYuksekLig.ToString(c), a.sezon.ToString(c));
         }
         public static LigDurum Oku(string s)
         {
@@ -114,6 +120,7 @@ namespace BirdieSmash.Core
             if (int.TryParse(p[4], NumberStyles.Integer, c, out n)) a.taban = Math.Max(0, n);
             if (int.TryParse(p[5], NumberStyles.Integer, c, out n)) a.mac = Math.Max(0, n);
             if (int.TryParse(p[6], NumberStyles.Integer, c, out n)) a.enYuksekLig = n;
+            if (p.Length >= 8 && int.TryParse(p[7], NumberStyles.Integer, c, out n)) a.sezon = n;
             return a;
         }
     }
