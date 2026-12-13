@@ -130,6 +130,8 @@ namespace BirdieSmash.Game
             }
             // 2026-11-10 (yasin: "catch yok", kıyas: savaş geçidi şeridi, Forza seviye ödülü): sıradaki seviyenin ödülü ana ekranda
             // tek satır; dokununca Seviye yolu (Sv 30'a kadar bütün ödüller). Sv 30'da satır yok.
+            // 2026-12-14 günlük hediye (reklam paketi 2, ReklamYerleri.cs): bedava hediye, sonra bir kez reklamlı ikinci hediye; bekleyen maçta yok.
+            if (!root.bekleyen) { var hd = HediyeSatir(k); if (hd != null) c.Add(hd); }
             var sh = SvHedefSatir(); if (sh != null) c.Add(sh);
             if (root.bildirimSor && !root.BekleyenVar) c.Add(BildirimKart(k));
             // Menü ilk kez tam açılıyor (2026-11-12 inceleme, fikir 07:05 #3): öğreticiden sonra plaka, çipler, OYNA, kutucuklar ve

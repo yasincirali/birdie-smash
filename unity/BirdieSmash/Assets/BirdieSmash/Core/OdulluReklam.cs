@@ -20,6 +20,14 @@
 //    tek hakkını yakıyordu; ilk izleme "+8" ise oyuncu bir daha izlemez. 40 = en kısa galibiyet tabanı, yani her galibiyet ve görevli/uzun
 //    kayıp uygun kalır (teselli teklifi tamamen kalkmaz). Günlük sayı (1) ve +%50 değişmez.
 //  - Yarıda kapanan reklam ödül vermez, sayaç da yanmaz (yazı suçlamaz; düğme o maç bir daha çıkmaz).
+//  - 2026-12-14 (yasin: "oyun deneyimini baltalamayan reklam", rapor /mnt/project-files/birdie/reklam_onerileri.md, paket 1+2+3+5
+//    onaylandı): kendiliğinden açılan video (27 Kasım, GIRIS_SN geri sayımı) kalktı; reklam artık yalnız oyuncu düğmeye basınca açılır.
+//    Online maç sonu: "+20 Tüy · reklam izle" teklifi, kendi sayacı günde ONLINE_GUNLUK (3), ret/sus kuralı normal maçla ortak.
+//    Tur ve Usta finali: "+%100" teklifi (FinalEk), başka ikincil yuvanın ve sus'un önüne geçer, ret sayılmaz (finalde bir kez).
+//    Yeni yerler: günlük hediye (HEDIYE_TUY bedava + izleyene HEDIYE_REKLAM_TUY, günde bir kez), kostüm denemesi (bir maç giy,
+//    günde DENEME_GUNLUK), sezon ödülünü katlama (sezonda bir kez, Game/Derece.cs). Hepsi ilk 3 galibiyetten sonra (hediyenin
+//    bedava kısmı hariç) ve hepsi ortak günlük tavana (TOPLAM_GUNLUK = 10 izleme) girer. Kayıt geriye uyumlu: eski 4 alanlı
+//    "gun|bugun|ret|sus" okunur, yeni alanlar sona eklenir. Tüy miktarları ekonomi işiyle çakışabilir; ayar noktası burası.
 using System;
 
 namespace BirdieSmash.Core
@@ -29,45 +37,101 @@ namespace BirdieSmash.Core
         public const string ANAHTAR = "tuytop_odullu_reklam";
         public const int ILK_GALIBIYET = 3, GUNLUK = 5, RET_SERI = 3, SUS_MAC = 3, ODUL_ESIK = 40;
 
-        // 2026-11-27 (yasin: "her kategori final maçı ve her online maç sonrası reklam gösterelim, tamamını izlerse %50 fazla
-        // tüy; kapatmak istediğinde uyaralım; otomatik açılsın; best practice'e bak"). AdMob kuralı (support.google.com/admob
-        // 9884467): kendiliğinden açılabilen tek ödüllü biçim "rewarded interstitial"; önünde ödülü söyleyen ve vazgeçme düğmesi olan
-        // bir giriş ekranı şart, oyuncuya vazgeçecek kadar süre verilir. Kapatmak isteyene "ödülünü kaybedeceksin" uyarısını SDK
-        // kendisi gösterir. Bu yerler (tur finali, Usta finali, online maç) normal maçın opt-in teklif sayacına (günde 1, 3 ret)
-        // girmez; aynı maçta ikisi birden çıkmaz. Online maçta Tüy ödülü yok (eşit güç), izleyene sabit ONLINE_TUY.
-        public const int ONLINE_TUY = 20;
-        public const float GIRIS_SN = 5f;
+        // 2026-11-27 (yasin): final ve online maç sonu kendiliğinden açılan "rewarded interstitial" eklenmişti (GIRIS_SN geri
+        // sayımlı giriş). 2026-12-14 kaldırıldı (yukarıdaki not); yerine aşağıdaki isteğe bağlı teklifler.
+        public const int ONLINE_TUY = 20, ONLINE_GUNLUK = 3, DENEME_GUNLUK = 2, TOPLAM_GUNLUK = 10;
+        public const int HEDIYE_TUY = 30, HEDIYE_REKLAM_TUY = 40;
         public static int Ek(int tuy) { return tuy <= 0 ? 0 : (int)Math.Floor(tuy * .5 + .5); }
+        public static int FinalEk(int tuy) { return tuy <= 0 ? 0 : tuy; }   // finalde +%100
+
+        public enum Yer { Normal, Online, Final, Hediye, Deneme, Sezon }
 
         public class Durum
         {
             public string gun = ""; public int bugun, ret, sus;
+            // 2026-12-14: online (bugünkü online izleme), toplam (bugün tüm yerler), deneme (kostüm denemesi),
+            // hediye (bugün: 0 alınmadı, 1 bedava alındı, 2 reklamlı da alındı).
+            public int online, toplam, deneme, hediye;
             public static Durum Oku(string s)
             {
                 var d = new Durum(); if (string.IsNullOrEmpty(s)) return d;
                 var p = s.Split('|'); if (p.Length < 4) return d;
                 int n; d.gun = p[0]; if (int.TryParse(p[1], out n)) d.bugun = n; if (int.TryParse(p[2], out n)) d.ret = n; if (int.TryParse(p[3], out n)) d.sus = n;
+                if (p.Length > 4 && int.TryParse(p[4], out n)) d.online = n;
+                if (p.Length > 5 && int.TryParse(p[5], out n)) d.toplam = n;
+                if (p.Length > 6 && int.TryParse(p[6], out n)) d.deneme = n;
+                if (p.Length > 7 && int.TryParse(p[7], out n)) d.hediye = n;
+                // eski kayıt: toplam yazılmamışsa o günün normal izlemeleri sayılır
+                if (p.Length <= 5) d.toplam = d.bugun;
                 return d;
             }
-            public string Yaz() { return gun + "|" + bugun + "|" + ret + "|" + sus; }
+            public string Yaz() { return gun + "|" + bugun + "|" + ret + "|" + sus + "|" + online + "|" + toplam + "|" + deneme + "|" + hediye; }
             public int Bugun(string g) { return gun == g ? bugun : 0; }
+            public int Online(string g) { return gun == g ? online : 0; }
+            public int Toplam(string g) { return gun == g ? toplam : 0; }
+            public int Deneme(string g) { return gun == g ? deneme : 0; }
+            public int Hediye(string g) { return gun == g ? hediye : 0; }
+            public void Gunle(string g) { if (gun == g) return; gun = g; bugun = online = toplam = deneme = hediye = 0; }
         }
 
         public static string Gun(DateTime t) { return t.Year + "-" + t.Month + "-" + t.Day; }
+
+        static bool Ortak(Durum d, string gun, int galibiyet, bool reklamHazir)
+        {
+            return reklamHazir && galibiyet >= ILK_GALIBIYET && d.Toplam(gun) < TOPLAM_GUNLUK;
+        }
 
         // Bu maçın kartında teklif çıkar mı? reklamHazir: SDK'da yüklenmiş, gösterilebilir reklam var.
         public static bool Uygun(Durum d, string gun, int galibiyet, int odulTuy, bool baskaIkincil, bool buMacKullanildi, bool reklamHazir)
         {
             if (!reklamHazir || buMacKullanildi || baskaIkincil || odulTuy < ODUL_ESIK) return false;
             if (galibiyet < ILK_GALIBIYET || d.sus > 0) return false;
-            return d.Bugun(gun) < GUNLUK;
+            return d.Bugun(gun) < GUNLUK && d.Toplam(gun) < TOPLAM_GUNLUK;
+        }
+
+        // Yerine göre teklif. Normal = yukarıdaki kural. Online: maçın Tüy ödülü yok, sabit ONLINE_TUY; kendi günlük sayacı,
+        // ret/sus ortak. Final: başka ikincilin ve sus'un önüne geçer (finalde bir kez), yalnız ortak kurallar.
+        public static bool Uygun(Yer yer, Durum d, string gun, int galibiyet, int odulTuy, bool baskaIkincil, bool buMacKullanildi, bool reklamHazir)
+        {
+            switch (yer)
+            {
+                case Yer.Normal: return Uygun(d, gun, galibiyet, odulTuy, baskaIkincil, buMacKullanildi, reklamHazir);
+                case Yer.Online:
+                    if (buMacKullanildi || baskaIkincil || d.sus > 0) return false;
+                    return Ortak(d, gun, galibiyet, reklamHazir) && d.Online(gun) < ONLINE_GUNLUK;
+                case Yer.Final:
+                    if (buMacKullanildi || odulTuy <= 0) return false;
+                    return Ortak(d, gun, galibiyet, reklamHazir);
+                case Yer.Hediye:
+                    return Ortak(d, gun, galibiyet, reklamHazir) && d.Hediye(gun) == 1;
+                case Yer.Deneme:
+                    return Ortak(d, gun, galibiyet, reklamHazir) && d.Deneme(gun) < DENEME_GUNLUK;
+                case Yer.Sezon:
+                    return Ortak(d, gun, galibiyet, reklamHazir);
+            }
+            return false;
+        }
+
+        // Günlük hediye: 0 bedava hazır, 1 reklamlı ikinci hediye sırada, 2 bugünlük bitti.
+        public static int HediyeAsama(Durum d, string gun) { return d.Hediye(gun); }
+        public static bool HediyeAl(Durum d, string gun)
+        {
+            if (d.Hediye(gun) != 0) return false;
+            d.Gunle(gun); d.hediye = 1; return true;
         }
 
         // İzlendi, ödül hak edildi: günlük sayaç artar, ret serisi sıfırlanır.
-        public static void Izlendi(Durum d, string gun)
+        public static void Izlendi(Durum d, string gun) { Izlendi(d, gun, Yer.Normal); }
+        public static void Izlendi(Durum d, string gun, Yer yer)
         {
-            if (d.gun != gun) { d.gun = gun; d.bugun = 0; }
-            d.bugun++; d.ret = 0;
+            d.Gunle(gun); d.toplam++;
+            switch (yer)
+            {
+                case Yer.Normal: d.bugun++; d.ret = 0; break;
+                case Yer.Online: d.online++; d.ret = 0; break;
+                case Yer.Hediye: d.hediye = 2; break;
+                case Yer.Deneme: d.deneme++; break;
+            }
         }
 
         // Kart kapandı. teklifGoruldu: düğme bu maç ekrana çizildi; izlendi: ödül alındı.

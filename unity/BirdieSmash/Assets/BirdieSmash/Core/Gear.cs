@@ -439,7 +439,13 @@ namespace BirdieSmash.Core
             o.tuy += ek; eko.tuy += ek; o.ek.Add("reklam ödülü +" + ek); EkoYaz(); return ek;
         }
 
-        // Online maç sonu otomatik reklam ödülü (OdulluReklam.ONLINE_TUY): maçın ödül kartı yok, Tüy doğrudan cüzdana.
+        // 2026-12-14 tur/Usta finali: isteğe bağlı teklif +%100 (OdulluReklam.FinalEk), yine yalnız Tüy.
+        public int ReklamOduluFinal(OdulSonuc o)
+        {
+            if (o == null) return 0; int ek = OdulluReklam.FinalEk(o.tuy); if (ek <= 0) return 0;
+            o.tuy += ek; eko.tuy += ek; o.ek.Add("reklam ödülü +" + ek); EkoYaz(); return ek;
+        }
+        // Sabit reklam ödülü (online maç sonu ONLINE_TUY, günlük hediye, sezon katlama): ödül kartı yok, Tüy doğrudan cüzdana.
         public int ReklamOduluSabit(int ek) { if (ek <= 0) return 0; eko.tuy += ek; EkoYaz(); return ek; }
 
         // Antrenman görevi ödülü (2026-10-26, tasarım §3.6): yalnız ilk kez alınan yıldız, yıldız başına +25 Tüy, +30 XP.

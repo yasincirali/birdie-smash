@@ -209,6 +209,32 @@ namespace BirdieSmash.Game
         public static Gear gear; public static GearStats GS = GearStats.Notr, GSE = GearStats.Notr;
         public static readonly Dictionary<string, string> GORUNUM = new Dictionary<string, string> { { "ten", "dogal" }, { "sac", "dogal" }, { "ayakkabi", "dogal" }, { "kaplama", "model" }, { "sort", "dogal" }, { "desen", "kumas" } };   // sort: 2026-10-27 şort rengi (Gerçekçi, Sade)
         public static readonly Dictionary<string, string> KOZ = new Dictionary<string, string> { { Kozmetik.TIP, "atlet" }, { Kozmetik.SAC, "kisa" }, { Kozmetik.SAPKA, "yok" }, { Kozmetik.YUZ, "yok" }, { Kozmetik.SEVINC, "yumruk" }, { Kozmetik.SMAC, "duz" }, { Kozmetik.SIRT, "yok" }, { Kozmetik.KOL, "yok" }, { Kozmetik.BEL, "yok" }, { Kozmetik.AYAK, "yok" }, { Kozmetik.MAC_SONU, "zafer" } };
+        // 2026-12-14 kostüm denemesi (reklam paketi 3, Core/OdulluReklam.Yer.Deneme): reklam izleyen oyuncu alınmamış bir kozmetiği
+        // bir sonraki gerçek maçında (antrenman ve görev sayılmaz) giyer. Diske hiç yazılmaz: kayıt eski seçimi yazar, uygulama
+        // kapanırsa eski seçim döner. Maç bitip menüye ya da yeni maça geçilince eski seçim geri gelir. Dolap'ta aynı kategoride
+        // başka seçim (ya da eşyayı satın alma) denemeyi bitirir, geri alma yapmaz.
+        public static string denemeKat, denemeId, denemeEski; static bool denemeMac;
+        public static bool DenemeSuruyor { get { return denemeKat != null; } }
+        public static void DenemeGiy(string kat, string id)
+        {
+            DenemeBitir(); if (!KOZ.ContainsKey(kat) || id == null) return;
+            denemeEski = KOZ[kat]; KOZ[kat] = id; denemeKat = kat; denemeId = id; denemeMac = false;
+        }
+        public static bool DenemeBitir()
+        {
+            if (denemeKat == null) return false;
+            KOZ[denemeKat] = denemeEski; denemeKat = denemeId = denemeEski = null; denemeMac = false; return true;
+        }
+        public static void DenemeIptal(string kat) { if (denemeKat == kat) { denemeKat = denemeId = denemeEski = null; denemeMac = false; } }
+        // Maç kurulurken: önceki maçta giyildiyse biter; gerçek maçsa bu maç denemenin maçıdır.
+        public static bool DenemeMacBasi(bool gercekMac)
+        {
+            if (denemeKat == null) return false;
+            if (denemeMac) return DenemeBitir();
+            if (gercekMac) denemeMac = true; return false;
+        }
+        // Maç sonu kartından menüye dönülürken: deneme o maçta giyildiyse biter.
+        public static bool DenemeMacBitti() { return denemeKat != null && denemeMac && DenemeBitir(); }
         // Ayakkabı görünüşü (2026-10-30, Soyunma Oyun/Görünüm ayrımı): taban (güç) Gear "ayakkabi" seçimi Oyun'da; figürde görünen
         // model Görünüm'de, sahip olunan ayakkabılardan. "taban" = tabanla aynı model (eski kayıtların görünüşü değişmez).
         public static string AYK_GOR = "taban";
@@ -404,7 +430,7 @@ namespace BirdieSmash.Game
             PlayerPrefs.SetInt("tuytop_zorluk", zorluk); PlayerPrefs.SetInt("tuytop_hareket", hareket); PlayerPrefs.SetInt("tuytop_easy", easy ? 1 : 0); PlayerPrefs.SetInt("tuytop_reduce", reduceSecim ? 1 : 0); PlayerPrefs.SetInt("tuytop_ses", ses ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik", muzik ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik_az", muzikAz ? 1 : 0); PlayerPrefs.SetInt("tuytop_titresim", titresim ? 1 : 0); PlayerPrefs.SetInt("tuytop_seyirci", seyirci); PlayerPrefs.SetInt("tuytop_dugme_ses", dugmeSes); PlayerPrefs.SetInt("tuytop_kaydirma", kaydirma); PlayerPrefs.SetString("tuytop_hiz_olcek", hizOlcek > 0 ? hizOlcek.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : "0"); PlayerPrefs.SetInt("tuytop_hiz_durum", hizDurum); { var hb = new System.Text.StringBuilder(); foreach (var hv in hizPasif) { if (hb.Length > 0) hb.Append(','); hb.Append(hv.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)); } PlayerPrefs.SetString("tuytop_hiz_pasif", hb.ToString()); } if (kosIpucu) PlayerPrefs.SetInt("tuytop_kos_ipucu", 1);
             PlayerPrefs.SetString("tuytop_dil", dilSistem ? "sistem" : dil); PlayerPrefs.SetString("tuytop_puan", puan.ToString()); PlayerPrefs.SetString("tuytop_yazi", yazi); PlayerPrefs.SetString("tuytop_fps", fps ? "1" : "0");
             var rg = new Dictionary<string, object>(); foreach (var kv in RGOR) rg[kv.Key] = kv.Value; PlayerPrefs.SetString("tuytop_raket_gor", Json.Write(rg));
-            var gv = new Dictionary<string, object>(); foreach (var kv in GORUNUM) gv[kv.Key] = kv.Value; foreach (var kv in KOZ) gv[kv.Key] = kv.Value; gv["ayk_gor"] = AYK_GOR; PlayerPrefs.SetString("tuytop_gorunum", Json.Write(gv));
+            var gv = new Dictionary<string, object>(); foreach (var kv in GORUNUM) gv[kv.Key] = kv.Value; foreach (var kv in KOZ) gv[kv.Key] = kv.Key == denemeKat ? denemeEski : kv.Value; gv["ayk_gor"] = AYK_GOR; PlayerPrefs.SetString("tuytop_gorunum", Json.Write(gv));
             if (gear != null) { gear.GearYaz(); gear.EkoYaz(); }
             PlayerPrefs.Save(); DiskKirli = false;
         }

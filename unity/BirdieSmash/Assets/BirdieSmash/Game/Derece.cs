@@ -17,6 +17,11 @@ namespace BirdieSmash.Game
     public static class Derece
     {
         const string ANAHTAR = Lig.ANAHTAR;
+        // 2026-12-14 sezon ödülünü katlama (reklam paketi 3): sezon sonunda Tüy alan oyuncu bir sonraki sezon bitene kadar bir kez
+        // reklam izleyip aynı miktarı (+%100) daha alabilir. Yerel: "bitenSezon;tuy"; izlenince ya da yeni sezon ödülüyle silinir.
+        const string KATLA_ANAHTAR = "tuytop_sezon_katla";
+        public static int SezonKatlaTuy { get { var p = PlayerPrefs.GetString(KATLA_ANAHTAR, "").Split(';'); int t; return p.Length >= 2 && int.TryParse(p[1], out t) && t > 0 ? t : 0; } }
+        public static void SezonKatlandi() { PlayerPrefs.DeleteKey(KATLA_ANAHTAR); Ayar.KaydetSonra(); }
         const string NOT_ANAHTAR = "tuytop_sezon_not";   // yerel, buluta gitmez: "bitenSezon;rozetLig;tuy" (bir kez gösterilir)
         const string BEKLEYEN = "tuytop_lig_bekleyen";   // yerel: yarıda kalan dereceli maçın rakip kupası (dosya başı 2026-12-14)
         static LigDurum ben; static bool bekleyenBakildi; static int yarimFark = int.MinValue;
@@ -30,7 +35,8 @@ namespace BirdieSmash.Game
             if (ben == null) return;
             if (ben.sezon >= 0 && ben.sezon < Sezon.No(System.DateTime.UtcNow) && Ayar.gear == null) return;
             var d = Sezon.Denetle(ben, System.DateTime.UtcNow); if (!d.degisti) return;
-            if (d.tuy > 0) { Ayar.gear.eko.tuy += d.tuy; Ayar.gear.EkoYaz(); }
+            if (d.tuy > 0) { Ayar.gear.eko.tuy += d.tuy; Ayar.gear.EkoYaz(); PlayerPrefs.SetString(KATLA_ANAHTAR, d.biten + ";" + d.tuy); }
+            else if (d.biten >= 0) PlayerPrefs.DeleteKey(KATLA_ANAHTAR);   // ödülsüz biten sezon: eski katlama hakkı da biter
             if (d.biten >= 0 && (ben.Yerlesti || d.tuy > 0)) { PlayerPrefs.SetString(NOT_ANAHTAR, d.biten + ";" + d.rozet + ";" + d.tuy); oturumNot = null; }   // hiç yerleşmemişe not yok
             PlayerPrefs.SetString(ANAHTAR, Lig.Yaz(ben)); Ayar.KaydetSonra();
             if (d.biten >= 0 && ben.Yerlesti) UgsSira.Gonder(ben.kupa);   // sıralama listesi "son skor": kesilen kupa görünsün (bulut maç sonu/arka planda yazılır)

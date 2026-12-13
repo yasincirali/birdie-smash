@@ -98,6 +98,7 @@ namespace BirdieSmash.Game
             {
                 var so = Bilgi(L.T("Sezon sonu ödülün şu an {0} Tüy. Daha yüksek lige çıkarsan artar.", Derece.SezonOdulu)); so.style.marginTop = 6; lk.Add(so);
             }
+            SezonKatlaDugme(lk, UgsKur);   // 2026-12-14 reklam paketi 3: sezon ödülünü bir kez katla (ReklamYerleri.cs)
             if (UgsAg.Aktif && !UgsEsles.Araniyor) { ugsKab.Add(Bilgi(L.T("Açık bir odan var. Dereceli aramak için Oda sekmesinden iptal et."))); }
             if (UgsEsles.Araniyor)
             {

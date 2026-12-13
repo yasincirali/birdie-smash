@@ -1,0 +1,103 @@
+// İsteğe bağlı ödüllü reklam yerleri (2026-12-14, yasin: "oyun deneyimini baltalamayan reklam", rapor
+// /mnt/project-files/birdie/reklam_onerileri.md, paket 1+2+3+5). Kural Core/OdulluReklam (Yer.Hediye, Yer.Deneme, Yer.Sezon):
+// ilk 3 galibiyetten sonra, ortak günlük tavan 10 izleme, reklam yalnız oyuncu düğmeye basınca açılır. Reklam yüklü değilse
+// düğme hiç çizilmez (boş bekleme yok). Yarıda kapanan reklam ödül vermez, sayaç yanmaz.
+//  - Günlük hediye (Oyna, seviye satırının üstünde tek satır): her gün HEDIYE_TUY bedava, sonra bir kez "Bir hediye daha"
+//    (HEDIYE_REKLAM_TUY, reklamla). Seri yok, kaçırınca kayıp yok.
+//  - Kostüm denemesi (Dolap'ın deneme kartı): alınabilir (Tüy ile satılan) bir kozmetiği bir sonraki maçta giy (Ayar.DenemeGiy).
+//    Ayakkabı (güç verir), tip (model değiştirir) ve özel eşyalar dışında. Günde DENEME_GUNLUK.
+//  - Sezon katlama (Çevrimiçi › lig kartı): sezon sonu Tüy ödülü bir kez daha (Derece.SezonKatlaTuy).
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class UiKok
+    {
+        bool rekAcik;   // bir reklam açılırken ikinci basış yok
+
+        bool YerUygun(OdulluReklam.Yer yer, OdulluReklam.Durum d, string gun)
+        {
+            bool ok = OdulluReklam.Uygun(yer, d, gun, Ayar.wins, 0, false, false, ReklamSdk.OdulluHazir);
+            if (!ok && !ReklamSdk.OdulluHazir) ReklamSdk.OdulluHazirla();   // menüde de yüklensin (60 sn kuralı SDK'da)
+            return ok && !rekAcik;
+        }
+
+        // Reklamı açar; izlenirse ver() çalışır (ana iş parçacığında, MobileAds.RaiseAdEventsOnUnityMainThread). sonra() her durumda.
+        void RekGoster(Action ver, Action sonra)
+        {
+            if (rekAcik) return; rekAcik = true; Tik();
+            ReklamSdk.OdulluGoster(k =>
+            {
+                rekAcik = false;
+                if (k) { ver(); Yerel.Hap("tick"); if (root.sfx != null) root.sfx.UiSes("odul"); root.ReklamKaydiErtele(); }
+                if (sonra != null) sonra();
+            });
+        }
+
+        // ---- günlük hediye ----
+        VisualElement HediyeSatir(VisualElement k)
+        {
+            var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun(); int a = OdulluReklam.HediyeAsama(d, gun);
+            if (a >= 2 || a == 1 && !YerUygun(OdulluReklam.Yer.Hediye, d, gun)) return null;
+            int t = a == 0 ? OdulluReklam.HEDIYE_TUY : OdulluReklam.HEDIYE_REKLAM_TUY;
+            string bas = a == 0 ? L.T("Günlük hediye") : L.T("Bir hediye daha"), alt = a == 0 ? L.T("Bugünkü hediyen hazır, dokun al") : L.T("Reklam izle, al");
+            var r = new VisualElement(); r.AddToClassList("sv-hedef");
+            var sol = new VisualElement(); sol.AddToClassList("sv-hedef-sol"); sol.pickingMode = PickingMode.Ignore; r.Add(sol);
+            sol.Add(Yazi(bas, 14, "kalin")); sol.Add(Yazi(alt, 12, "soluk"));
+            var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; r.Add(sag);
+            sag.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); sag.Add(Yazi("+" + t, 16, "rakam"));
+            r.AddToClassList("basilir");
+            r.AddManipulator(new Clickable(() =>
+            {
+                var d2 = GameRoot.RekDurum(); string g2 = GameRoot.RekGun();
+                if (a == 0)
+                {
+                    if (!OdulluReklam.HediyeAl(d2, g2)) return;
+                    GameRoot.RekYaz(d2); Ayar.gear.ReklamOduluSabit(t); Tik(); Yerel.Hap("tick"); if (root.sfx != null) root.sfx.UiSes("odul"); root.ReklamKaydiErtele();
+                    k.schedule.Execute(() => OynaKur(k)); return;
+                }
+                RekGoster(() =>
+                {
+                    var d3 = GameRoot.RekDurum(); string g3 = GameRoot.RekGun(); if (OdulluReklam.HediyeAsama(d3, g3) != 1) return;
+                    OdulluReklam.Izlendi(d3, g3, OdulluReklam.Yer.Hediye); GameRoot.RekYaz(d3); Ayar.gear.ReklamOduluSabit(t);
+                }, () => k.schedule.Execute(() => OynaKur(k)));
+            }));
+            Erisim.Etiket(r, bas + ", " + L.T("+{0} Tüy", t) + (a == 1 ? ", " + L.T("Reklam izle, al") : ""), "dugme");
+            return r;
+        }
+
+        // ---- kostüm denemesi (Dolap deneme kartı) ----
+        static bool DenemeOlur(string kat) { return kat != "ayakkabi" && kat != Kozmetik.TIP && Array.IndexOf(Kozmetik.KAT, kat) >= 0; }
+        void ReklamDenemeDugme(VisualElement kart, string kat, string id, ModelDurum du)
+        {
+            if (gez.sekme != Sekme.Soyunma || du != ModelDurum.Alinir || !DenemeOlur(kat)) return;
+            var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun();
+            if (!YerUygun(OdulluReklam.Yer.Deneme, d, gun)) return;
+            kart.Add(Dugme(L.T("Bir maç giy · reklam izle"), () => RekGoster(() =>
+            {
+                var d2 = GameRoot.RekDurum(); string g2 = GameRoot.RekGun();
+                OdulluReklam.Izlendi(d2, g2, OdulluReklam.Yer.Deneme); GameRoot.RekYaz(d2);
+                Ayar.DenemeGiy(kat, id); var vt = root.vitrin; if (vt != null) { vt.DeneYaz(kat, null); vt.Yenile(); }
+                root.GorunumDegisti(); kirli[(int)Sekme.Profil] = true;
+            }, () => SoyunmaGovdeKur(true)), null, L.T("Sonraki maçında giyersin, sonra eski seçimin döner"), 14));
+        }
+
+        // ---- sezon ödülünü katla (Çevrimiçi › lig kartı) ----
+        void SezonKatlaDugme(VisualElement c, Action yenile)
+        {
+            int t = Derece.SezonKatlaTuy; if (t <= 0) return;
+            var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun();
+            if (!YerUygun(OdulluReklam.Yer.Sezon, d, gun)) return;
+            var b = Dugme(L.T("+{0} Tüy · reklam izle", t), () => RekGoster(() =>
+            {
+                int t2 = Derece.SezonKatlaTuy; if (t2 <= 0) return;
+                var d2 = GameRoot.RekDurum(); OdulluReklam.Izlendi(d2, GameRoot.RekGun(), OdulluReklam.Yer.Sezon); GameRoot.RekYaz(d2);
+                Derece.SezonKatlandi(); Ayar.gear.ReklamOduluSabit(t2);
+            }, yenile), null, L.T("Sezon ödülünü bir kez daha al"), 14);
+            b.style.marginTop = 6; c.Add(b);
+        }
+    }
+}
