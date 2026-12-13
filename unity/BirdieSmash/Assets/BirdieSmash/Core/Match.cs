@@ -1598,7 +1598,8 @@ namespace BirdieSmash.Core
                     // (drive'da tek ara poz). FBX her kareyi pişmiş taşıdığı için poz arası örnekleme Blender'ın kendi hareketi:
                     // üstten olmayan kliplerde faz tutuştan temas fazına (hit, o.sw dalının ilk değeri) sürekli ilerler, temasta
                     // sıçrama kalmaz. Üstten vuruşlar (SALINIM listesi: raket düşüşü) eskisi gibi tam karede. Klip ve boyut aynı.
-                    if (!ust && !float.IsNaN(o.prepT) && o.prepT < sal) { float p0 = ((float)Math.Floor(Math.Min(hold, f)) + .5f) / n; ph = p0 + Math.Max(0, hit - p0) * Math.Max(0, Math.Min(1, 1 - o.prepT / sal)); }
+                    // Hedef temas karesinin hemen önü (hitF − 0,01): temas karesi yine ancak gerçek temasta gelir (BotMac prepEarly), kalan adım < 1 kare.
+                    if (!ust && !float.IsNaN(o.prepT) && o.prepT < sal) { float p0 = ((float)Math.Floor(Math.Min(hold, f)) + .5f) / n, son = Math.Max(p0, (hitF - .01f) / n); ph = p0 + (son - p0) * Math.Max(0, Math.Min(1, 1 - o.prepT / sal)); }
                     else
                     {
                         if (!float.IsNaN(o.prepT) && o.prepT < sal) f = hold + (hitF - hold) * (1 - o.prepT / sal);
