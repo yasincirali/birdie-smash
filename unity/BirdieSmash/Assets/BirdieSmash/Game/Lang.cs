@@ -14,6 +14,12 @@ namespace BirdieSmash.Game
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-14 lig sezonu (Core/Sezon, Derece.cs, ArkadasUgs.cs, AnaEkran.cs çevrimiçi çipi)
+            {"Sezon {0} · {1} kaldı","Season {0} · {1} left"},{"Sezon: {0}","Season: {0}"},{"Sezon bitti","Season over"},{"{0} gün","{0}d"},{"{0} sa","{0}h"},{"{0} dk","{0}m"},
+            {"Sezon bitti. En yüksek ligin {0} oldu: +{1} Tüy eklendi.","Season over. Your best league was {0}: +{1} Feathers added."},
+            {"Yeni sezon başladı. Kupaların sezon sonunda azaldı, ligin tabanı korunur.","A new season has started. Your trophies were reduced at season end; your league floor stays."},
+            {"Sezon sonu ödülün şu an {0} Tüy. Daha yüksek lige çıkarsan artar.","Your season reward is {0} Feathers right now. Reach a higher league to raise it."},
+            {"Platin","Platinum"},{"Elmas","Diamond"},
             // 2026-12-05 inceleme (fikir 07:09 #2, #5): iCloud bilgi satırı, kariyer yenilgi skoru.
             {"İlerlemen iCloud'a yedekleniyor.","Your progress is backed up to iCloud."},{"iCloud kapalı: iPhone Ayarları › adın › iCloud'da Birdie Smash'i açarsan ilerlemen yedeklenir.","iCloud is off: turn on Birdie Smash in iPhone Settings › your name › iCloud to back up your progress."},{"Son maç {0}","Last match {0}"},
             // 2026-11-14 kariyer hikâyesi (Core/Hikaye): dünya sırası, rakip gücü, son karşılaşma, bölümler, rövanş lafları.
