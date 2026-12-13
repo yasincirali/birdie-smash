@@ -157,6 +157,9 @@ namespace BirdieSmash.Game
             {
                 if (p.textSettings == null) p.textSettings = ScriptableObject.CreateInstance<UnityEngine.UIElements.PanelTextSettings>();
                 var l = new List<UnityEngine.TextCore.Text.FontAsset>(); YedekEkle(l, d); foreach (var k in ASYA) if (k != d) YedekEkle(l, k);
+                // Var olan yedekler (ör. bugün ★ ✓ gibi simgeleri çizen sistem/emoji yedeği) korunur, bizimkiler öne geçer.
+                var eski = p.textSettings.fallbackFontAssets;
+                if (eski != null) foreach (var a in eski) if (a != null && !l.Contains(a) && !asyaVarlik.ContainsValue(a)) l.Add(a);
                 p.textSettings.fallbackFontAssets = l; yedekDil = d;
             }
             catch (System.Exception e) { Debug.LogWarning("Birdie Smash: yedek yazı tipi kurulamadı: " + e.Message); yedekDil = d; }

@@ -50,6 +50,12 @@ namespace BirdieSmash.Game
 
         // 2026-11-23 inceleme (fikir 22:06 #1): Hud.SonucTani yalnız tur açıkken kurulur; oyuncuda maç sonu kartı tanı dizesi ayırmaz.
         public static bool Acik, ReklamZorla;
+        static string[] YeniDiller()
+        {
+            var a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-bsdiller") return a[i + 1].Split(',');
+            return new[] { "id", "ms", "da", "ja", "ko", "zh", "th" };
+        }
         // 2026-12-05 (stabilite/performans turu): perf bölümü sürerken Hud.SonucTani kurulmaz. Tanı dizesi her Repaint'te ~10 KB
         // birleştiriyordu ve "mac_sonu" GC satırına karışıyordu (oyuncuda hiç yok); ölçüm oyuncunun gördüğünü saysın.
         public static bool Olcum;
@@ -76,6 +82,9 @@ namespace BirdieSmash.Game
                 Ayar.antrenman = true; if (root.ui != null) root.ui.Kirlet(); rap.AppendLine("yazı turu: düzenli menü (antrenman=" + Ayar.antrenman + ", galibiyet=" + Ayar.wins + ")");
                 yield return MenuTuru("", true); Ayar.yaziTest = 2; yield return MenuTuru("x2_", true); Ayar.yaziTest = 0;
                 { string d0 = Ayar.dil; Ayar.dil = "tr"; root.ui.Kirlet(); yield return MenuTuru("tr_", true); Ayar.yaziTest = 2; yield return MenuTuru("x2_tr_", true); Ayar.yaziTest = 0; Ayar.dil = d0; root.ui.Kirlet(); }
+                // 2026-12-13 yeni diller (id ms da ja ko zh th): her biri ×1 menü turu; süre sınırı için `-bsdiller ja,th` ile daraltılır.
+                // Tayca ve CJK'da satır kırma ve yedek yazı tipi burada görünür; çevrilmemiş (Türkçe harfli) metin de sayılır.
+                { string d0 = Ayar.dil; foreach (var dl in YeniDiller()) { Ayar.dil = dl; root.ui.Kirlet(); yield return MenuTuru(dl + "_", true); } Ayar.dil = d0; root.ui.Kirlet(); }
                 // 2026-11-30 (yasin: "her boyuttaki telefonda da çalışabilmeli, taşmamalı"): aynı menü turu en küçük (320×568, 4 inç) ve
                 // en büyük (430×932) telefon boyunda da taranır; EN ×1 (en uzun metinler). Pencere sonunda eski boya döner.
                 {
@@ -1576,7 +1585,7 @@ namespace BirdieSmash.Game
         {
             var k = root != null && root.ui != null ? root.ui.KokEleman : null; if (k == null || k.panel == null) return;
             float pw = k.layout.width, ph = k.layout.height; if (float.IsNaN(pw) || pw <= 0) return;
-            bool en = Ayar.dil == "en"; var gorulen = new HashSet<string>();
+            bool en = Ayar.dil != "tr"; var gorulen = new HashSet<string>();
             k.Query<TextElement>().ForEach(te =>
             {
                 string m = te.text; if (string.IsNullOrEmpty(m) || m.Trim().Length == 0) return;
@@ -1597,7 +1606,7 @@ namespace BirdieSmash.Game
                 // yükseklik ölçüsü tutarlı kalıyor; kelime kutudan genişse ayrı yakalanır.
                 else if (!tek && KelimeBolundu(te, m, cr.width, out float kw)) neden = "kelime bölündü " + kw.ToString("F0") + ">" + cr.width.ToString("F0");
                 else if (wb.xMin < -1 || wb.xMax > pw + 1) neden = "taşma x " + wb.xMin.ToString("F0") + ".." + wb.xMax.ToString("F0") + " / " + pw.ToString("F0");
-                if (neden == null && en && m.IndexOfAny(TR_HARF) >= 0 && m != "Türkçe") neden = "çevrilmemiş";   // dil seçeneği kendi adıyla yazılır
+                if (neden == null && en && m.IndexOfAny(TR_HARF) >= 0 && m != "Türkçe") neden = "çevrilmemiş";   // dil seçeneği kendi adıyla yazılır; Türkçe dışı her dilde
                 if (neden == null || !gorulen.Add(m + neden)) return;
                 string sinif = string.Join(".", te.GetClasses()); string tm = m.Replace("\n", " ⏎ ");
                 tasma.AppendLine(ad + " · " + neden + " · ." + sinif + " · \"" + tm + "\""); tasmaSay++;

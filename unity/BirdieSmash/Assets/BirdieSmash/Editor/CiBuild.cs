@@ -361,10 +361,19 @@ namespace BirdieSmash.EditorTools
         // InfoPlist.strings (ad + ATT), klasörler Xcode projesine "folder reference" olarak (paketin köküne aynen kopyalanır).
         // PBXProject yalnız iOS modülüyle derlenir: #if UNITY_IOS (iOS hedefinde Editor tanımlı; Linux ekran build'i ve
         // tool/unity_test derlemesi bu bloğu görmez). Hata build'i kırmaz, yalnız uyarı: dil satırı eksik kalır, oyun aynı çalışır.
-        // Yeni dil = DILLER'e bir satır (Asya dilleri mağaza metniyle birlikte).
+        // Yeni dil = DILLER'e bir satır.
         static readonly string[][] DILLER = {
             new[] { "en", "Birdie Smash", ATT_METNI, ARKADAS_METNI },
             new[] { "tr", "Birdie Smash", ATT_METNI_TR, ARKADAS_METNI_TR },
+            // 2026-12-13: badminton ülkeleri (pazarlama planı). Klasör adı Apple'ın dil kodu: Geleneksel Çince zh-Hant
+            // (oyun içi kod "zh"; Yerel.TercihDil "zh-Hant"ı zh'ye çevirir). Metinler oyun sözlüğüyle aynı çeviri turundan.
+            new[] { "id", "Birdie Smash", "Untuk menampilkan iklan yang lebih relevan. Jika tidak kamu izinkan, game tetap berjalan sama persis.", "Agar kamu bisa melihat teman Game Center di Birdie Smash dan mengajak mereka bertanding." },
+            new[] { "ms", "Birdie Smash", "Untuk menunjukkan iklan yang lebih relevan. Jika kamu tidak benarkan, permainan tetap berjalan sama.", "Supaya kamu boleh lihat kawan Game Center dalam Birdie Smash dan jemput mereka bertanding." },
+            new[] { "da", "Birdie Smash", "Bruges til at vise dig mere relevante reklamer. Hvis du ikke tillader det, fungerer spillet præcis som før.", "Så du kan se dine Game Center-venner i Birdie Smash og invitere dem til en kamp." },
+            new[] { "ja", "Birdie Smash", "より関連性の高い広告を表示するために使用します。許可しなくても、ゲームはまったく同じように遊べます。", "Birdie Smash で Game Center の友達を表示し、試合に招待するために使用します。" },
+            new[] { "ko", "Birdie Smash", "더 관련성 높은 광고를 보여 주는 데 사용돼요. 허용하지 않아도 게임은 똑같이 작동해요.", "Birdie Smash에서 Game Center 친구를 보고 경기에 초대할 수 있도록 사용돼요." },
+            new[] { "zh-Hant", "Birdie Smash", "用於向你顯示更相關的廣告。若不允許，遊戲運作完全相同。", "讓你在 Birdie Smash 中看到 Game Center 好友並邀請他們比賽。" },
+            new[] { "th", "Birdie Smash", "ใช้เพื่อแสดงโฆษณาที่ตรงกับคุณมากขึ้น หากไม่อนุญาต เกมก็ยังทำงานเหมือนเดิมทุกอย่าง", "เพื่อให้คุณเห็นเพื่อนใน Game Center ใน Birdie Smash และชวนมาแข่งได้" },
         };
         static void IosYerellestirme(string xcode)
         {
