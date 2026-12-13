@@ -842,7 +842,7 @@ namespace BirdieSmash.Game
         // Koşul AnaEkran'ın ilk açılış koşuluyla aynı (antrenman görülmedi, galibiyet yok, bekleyen maç yok); antrenman
         // bitince düşer, yani kaybeden oyuncu menüsüz kalmaz. Devirle gelen galibiyetli oyuncu çubuğu hep görür.
         // Ayarlar düğmesi ve Tüy hapı üst şeritte kalır (Gizlilik/Destek ilk ekrandan erişilebilir, App Store).
-        bool IlkAcilis => !Ayar.antrenman && Ayar.wins == 0 && (root == null || !root.bekleyen);
+        bool IlkAcilis => !Ayar.antrenman && Ayar.wins == 0 && (root == null || !root.BekleyenVar);
         // 2026-11-23 (yasin "Beyaz alt bant incelmeli", seçim "Alt bant C"): sekme çubuğu kenarlardan ayrık yüzen beyaz hap.
         // Ev çizgisi payı artık çubuğun içine dolgu olarak girmiyor (bant o kadar kalınlaşıyordu); hap, payın bir kısmı kadar
         // yukarıda durur, altında zemin görünür. Akışta kalır: içerik hapın üstünde biter, her sayfaya ayrı alt boşluk gerekmez.
@@ -1424,7 +1424,7 @@ namespace BirdieSmash.Game
             }
             if (dolapNokta != null) dolapNokta.style.display = dolapYeni ? DisplayStyle.Flex : DisplayStyle.None;
             var db = sekmeDugme[(int)Sekme.Soyunma] != null ? sekmeDugme[(int)Sekme.Soyunma].userData as ErisimBilgi : null; if (db != null) db.deger = dolapYeni ? L.T("Yeni açılan eşya var") : null;
-            bool yarim = root != null && root.bekleyen;
+            bool yarim = root != null && root.BekleyenVar;
             if (devamIsaret != null) devamIsaret.style.display = yarim ? DisplayStyle.Flex : DisplayStyle.None;
             var ob = sekmeDugme[(int)Sekme.Oyna] != null ? sekmeDugme[(int)Sekme.Oyna].userData as ErisimBilgi : null; if (ob != null) ob.deger = yarim ? L.T("Yarım kalan maç var") : null;
         }

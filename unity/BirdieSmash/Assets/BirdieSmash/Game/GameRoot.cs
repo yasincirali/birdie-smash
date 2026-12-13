@@ -29,6 +29,11 @@ namespace BirdieSmash.Game
         public const float GERI = 1.2f; public float geriT; public static bool geriKapali;   // geriKapali: yalnız ekran turu (kare sayımları geri sayımsız)
         PlayerView me, op, hk1, hk2; public ShuttleView shuttle; NetView net; public Sfx sfx; Hud hud; public Vitrin vitrin; public Afis afis; public Fx fx; public Yukleyici yukleyici;
         public bool bekleyen;   // duraklatılmış maç ana menüde bekliyor (HTML ekran(): "Maça devam et")
+        // 2026-12-14 yarım maç kaydı (Core/YarimMac notu): yarim = soğuk açılışta diskten okunan, henüz sürdürülmemiş maç. Menü
+        // ikisini tek "bekleyen maç" diye gösterir (BekleyenVar); bellekteki maç her zaman önce gelir.
+        public YarimMac yarim; YarimMac yarimUygula; int macTohum;
+        public bool BekleyenVar { get { return bekleyen || yarim != null; } }
+        public string BekleyenSkor { get { return bekleyen && match != null ? match.sc[0] + "–" + match.sc[1] : yarim != null ? yarim.Sc0 + "–" + yarim.Sc1 : ""; } }
         // Menü kabuğu (2026-10-26, UI Toolkit; Game/UI/UiKok). Hud maç içi + perde için kalır; menü perdeyi buradan okur.
         public UiKok ui; public Hud HudKatman { get { return hud; } }
         GameObject court; Renderer akisR; string courtId, modelId, gorunumId;
@@ -114,6 +119,7 @@ namespace BirdieSmash.Game
             match = new Match(1, new MatchOptions { easy = Ayar.easy, target = Ayar.target, saha = Ayar.saha });   // menü arkasında duran sahne
             Kur(match);
             AudioListener.volume = Ayar.ses ? 1 : 0;
+            yarim = EkranTuru.Acik ? null : YarimMac.Oku(PlayerPrefs.GetString(YarimMac.ANAHTAR, ""), System.DateTime.UtcNow, Gunluk.Tarih(System.DateTime.Now));   // menü ilk kurulumda "Maça devam et" desin
             ui = UiKok.Kur(this);   // sahne ve Ayar hazır olduktan sonra: ilk kurulum Ayar ve vitrini okur
         }
 
@@ -225,12 +231,16 @@ namespace BirdieSmash.Game
                 if (o.ogr || o.dril != null) CourtView.CevreTur = CourtView.MEKAN_ANTRENMAN[(tohum & 0x7fffffff) % CourtView.MEKAN_ANTRENMAN.Length];
                 else if (o.saha != null && CourtView.MEKAN_HIZLI.TryGetValue(o.saha, out hi)) CourtView.CevreTur = hi;
             }
-            match = new Match(tohum, o); Basarim.MacBasla();
+            // Yarım maç (YarimDevam): aynı tohum ve uzunlukla kurulur ki rakip, görevler ve maç aynı olsun; puan durumu sonra uygulanır.
+            var yu = yarimUygula; yarimUygula = null; if (yu != null) { tohum = yu.tohum; o.target = yu.target; }
+            yarim = null; if (PlayerPrefs.HasKey(YarimMac.ANAHTAR)) PlayerPrefs.DeleteKey(YarimMac.ANAHTAR);   // yeni maç eski yarım maçı siler (menü bunu iki adımla sorar)
+            macTohum = tohum; match = new Match(tohum, o); bool surdu = yu != null && match.DurumUygula(yu.durum); Basarim.MacBasla();
             Kur(match); ekran = Ekran.Oyun; paused = false; Uyanik(true); ogrKayit = false; rakipKartT = o.ogr ? 0 : 1.5f; geriT = o.ogr || geriKapali ? 0 : GERI; erkenN = 0; System.Array.Clear(iskaN, 0, iskaN.Length); yerN = 0; yerTop = null; yardimN = 0; yardimTop = null; hazirN = 0; enerjiDolu = match.energy >= 1;
             fx.Temizle(); sfx.CrowdStart(); salonHey = 0; salonSicra = -1; salonDalga = -99; dalgaOldu = false; mpYan = -1; ledKod = int.MinValue; ledSmacT = 0; seriBen = 0; seriBasFark = 0; seriGeriDondu = false; ledSeriT = 0; pencere = false; sfx.SuAlti(false); ReklamKartKapat(); ReklamSdk.OdulluHazirla(); ReklamSdk.OtoHazirla(); odul = null; hud.MacBasi(); vitrin.Kapat(); afis.Kapat(); vitrin.Bosalt(); afis.Bosalt();
             bekleyen = false; AudioListener.pause = false; sfx.Isit();   // tel/raket değiştiyse yeni sesler perde kapalıyken
             bittiSkor = null; bittiDril = null;
             GirisKur(o);
+            if (surdu) { rakipKartT = 0; girisT = 0; }   // sürdürülen maçta rakip kartı ve giriş sözü yeniden çıkmaz
         }
 
         // ---- Online arkadaş maçı (2026-11-20; taşıma Game/Online, kurallar Core/Oturum + Core/Uzak) ----
@@ -467,7 +477,36 @@ namespace BirdieSmash.Game
         Sekme donSekme = Sekme.Oyna;   // AnaMenu bir kez okur, Oyna'ya geri koyar (sekme dokunuşu değil: tık/geçiş yok)
         public void AnaMenu() { if (mod == Mod.Online && ekran != Ekran.Menu) { Online.Kapat(); onlineOturum = null; }   // maçtan/sonuçtan çıkış bağlantıyı kapatır; menüdeyken kurulan yeni oturuma dokunmaz
  bekleyen = mod != Mod.Online && ekran == Ekran.Oyun && paused && match != null && match.ogr == null; ekran = Ekran.Menu; paused = false; KadrajSifirla(); Uyanik(false); var ds = donSekme; donSekme = Sekme.Oyna; if (ui != null) ui.MenuyeDon(ds); sfx.SuAlti(false); sfx.Ugultu(false, 0); sfx.CrowdSus(); AudioListener.pause = false; }
-        public void MacaDon() { if (!bekleyen) return; bekleyen = false; ekran = Ekran.Oyun; paused = true; Devam(); }
+        public void MacaDon() { if (!bekleyen) { if (yarim != null) hud.Perde(YarimDevam); return; } bekleyen = false; ekran = Ekran.Oyun; paused = true; Devam(); }
+        // Yarım maçı diske yaz ya da sil (arka plana geçiş ve çıkış; Core/YarimMac notu). Oynanan ya da menüde bekleyen maç
+        // saklanır; Günün maçı, Usta yolu, kariyer ve kayıtlı rakipli hızlı maç. Online, antrenman, dril, Zor daveti maçı ve
+        // üretilen rakip saklanmaz. Henüz sürdürülmemiş disk kaydı (yarim) menüdeyken silinmez.
+        void YarimYaz()
+        {
+            var M = match; YarimMac y = null;
+            if (!EkranTuru.Acik && M != null && (ekran == Ekran.Oyun || bekleyen) && M.YarimSaklanir && M.stil != null && !ustaDeneMac && (mod == Mod.Normal || mod == Mod.Gunluk || mod == Mod.Usta))
+            {
+                y = new YarimMac { tohum = macTohum, target = M.target, zaman = System.DateTime.UtcNow.Ticks };
+                if (mod == Mod.Gunluk && gunluk != null) { y.mod = "gunluk"; y.tarih = gunluk.tarih; }
+                else if (mod == Mod.Usta) { y.mod = "usta"; y.g = Ayar.ilerleme.Usta; }
+                else if (mod == Mod.Normal && Ayar.kariyerModu && M.stil.kariyer >= 0) { y.mod = "kariyer"; y.g = M.stil.kariyer; }
+                else if (mod == Mod.Normal && !Ayar.kariyerModu && M.stil.id != null && KariyerVeri.Stil.ContainsKey(M.stil.id)) { y.mod = "hizli"; y.stil = M.stil.id; }
+                if (y.mod != null) y.durum = M.DurumYaz(); else y = null;
+            }
+            if (y != null) PlayerPrefs.SetString(YarimMac.ANAHTAR, y.Yaz());
+            else if (yarim == null && PlayerPrefs.HasKey(YarimMac.ANAHTAR)) PlayerPrefs.DeleteKey(YarimMac.ANAHTAR);
+        }
+        // Soğuk açılıştan sonra "Maça devam et" (perde kapalıyken): maç kendi yolundan kurulur (kariyer basamağı, hızlı maç rakibi,
+        // Günün maçı, Usta basamağı), MacKur kayıtlı tohumu ve puan durumunu uygular. Basamak kapandıysa ya da veri değiştiyse menüye döner.
+        void YarimDevam()
+        {
+            var y = yarim; yarim = null; if (y == null) return; yarimUygula = y;
+            if (y.mod == "kariyer" && y.g >= 0 && Ayar.ilerleme.Acik(y.g)) { Ayar.kariyerModu = true; Ayar.kariyerSecim = y.g; StartMatch(false, false, false); }
+            else if (y.mod == "hizli" && KariyerVeri.Stil.ContainsKey(y.stil)) { Ayar.kariyerModu = false; rovansSiradaki = null; tekrarId = y.stil; StartMatch(false, false, false); }
+            else if (y.mod == "gunluk" && y.tarih == Gunluk.Tarih(System.DateTime.Now)) GunlukBaslat();
+            else if (y.mod == "usta" && UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.Usta == y.g) UstaBaslat();
+            else { yarimUygula = null; if (PlayerPrefs.HasKey(YarimMac.ANAHTAR)) PlayerPrefs.DeleteKey(YarimMac.ANAHTAR); AnaMenu(); }
+        }
         // Duraklatınca tüm ses susar (HTML AC.suspend), devamda kaldığı yerden sürer.
         public void Duraklat() { if (mod == Mod.Online && ekran == Ekran.Oyun) return;   // online maç durmaz (OnlineTik notu)
             if (ekran == Ekran.Oyun && !paused) { Cokme.Olay("maç duraklatıldı"); paused = true; erkenT = 0; Uyanik(false); input.Reset(); sfx.Ugultu(false, 0); AudioListener.pause = true; } }
@@ -477,8 +516,8 @@ namespace BirdieSmash.Game
         public void Devam() { paused = false; AudioListener.pause = false; input.Reset(); if (ekran == Ekran.Oyun) { sesAcT = 0; if (Ayar.ses) AudioListener.volume = 0; Uyanik(true); if (match != null && match.s != null && !match.s.dead && match.ogr == null && !geriKapali) geriT = GERI; } }
         float sesAcT = -1;
         // D5 (2026-10-31): arka planda iOS uygulamayı uyarısız kapatabilir; bekleyen kayıt ve PlayerPrefs diske yazılır.
-        void OnApplicationQuit() { if (Ayar.KayitKirli) Ayar.Kaydet(); Cokme.Cikis(); }
-        void OnApplicationPause(bool p) { Cokme.Durum(p); if (p) { Duraklat(); BekleyenKayit(); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Bulut.Yaz(); Portre.Bosalt(); } }   // arka plana geçince kendiliğinden duraklar; top bir anda üstüne düşmez
+        void OnApplicationQuit() { YarimYaz(); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Cokme.Cikis(); }
+        void OnApplicationPause(bool p) { Cokme.Durum(p); if (p) { Duraklat(); BekleyenKayit(); YarimYaz(); if (Ayar.KayitKirli) Ayar.Kaydet(); PlayerPrefs.Save(); Bulut.Yaz(); Portre.Bosalt(); } }   // arka plana geçince kendiliğinden duraklar; top bir anda üstüne düşmez
         // 2026-12-02 inceleme (fikir 22:11 #2): Dolap küçük resim önbelleği (~8 MB RT) yalnız düşük bellek uyarısında bırakılıyordu; iOS arka
         // plandaki uygulamayı ayak izine göre kapatır (jetsam). Arka plana geçişte en yeni KALAN kart dışı bırakılır; dönüşte Dolap mevcut
         // kuyrukla (kare başına bir kart) tembel çizer. UnloadUnusedAssets/GC.Collect bilerek yok: arka plana geçiş süresi uzamasın.
