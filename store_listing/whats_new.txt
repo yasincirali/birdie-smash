@@ -1,4 +1,12 @@
 === UNITY ===
+Dereceli maç daha adil (14 Aralık):
+- Bağlantısı kopan taraf artık maçı kaybediyor; eskiden iki taraf da galibiyet alıyordu. Uçak kipini açıp maçı yarıda bırakmak kupa kazandırmıyor. Kısa kesintilerde 15 saniye toparlanma süren var, ekranda "Bağlantın koptu" ya da "Rakip bekleniyor" sayacı görünüyor.
+- Online maçta sağ üstte "Maçtan çık" düğmesi var; onay kartı maçın yenilgi sayılacağını söylüyor. Uygulamayı uzun süre arka plana alıp dönmek ya da kapatmak da maçı yenilgi sayıyor (kapatılan maç bir sonraki açılışta lig kartında yazar).
+- Dereceli maç artık Tüy ve XP veriyor: galibiyet 60 Tüy, yenilgi 25 Tüy, günün ilk galibiyetinde +50.
+- Maç sonunda "Bir dereceli daha" düğmesi yeni bir dereceli rakip arıyor. Kodlu oda maçından sonra "Yeni oda maçı" Oda sekmesini açıyor.
+- Rakip bulunamazsa (ya da 20 saniye beklemek istemezsen) "Botla oyna": adı "Bot" yazan rakip, kupa değişmez, Tüy ve XP verir.
+- Online'da aldatıcı vuruşlar seviye beklemeden herkese açık: eşit şartlar artık vuruşlarda da eşit.
+Nasıl denenir: İki telefonla dereceli maça gir, maçın ortasında birinde uçak kipini aç. 15 saniye içinde açan telefon "Bağlantın koptu, maç yenilgi sayıldı", diğeri "Rakip maçtan ayrıldı" demeli ve yalnız ikincisi kupa kazanmalı. Kısa bir kesintide (5 saniye) maç sürmeli. Sağ üstteki çarpıya bas: kart "Maçtan çıkılsın mı?" demeli, "Devam et" maçı sürdürmeli. Maç sonunda Tüy satırı görünmeli ve ana düğme "Bir dereceli daha" olmalı. Tek telefonla Rakip bul'a bas: 20 saniye sonra "Botla oyna" görünmeli; bot maçının sonunda kupan değişmemeli.
 Vuruş hızı sana göre ve renkli parmak izi (14 Aralık):
 - Temel ders yavaş ve hızlı kaydırmanı ölçüyor; drop ve smaç eşikleri senin parmağına göre ayarlanıyor. Yavaş kaydıran smaç atabiliyor, hızlı kaydıran drop'u kaçırmıyor. Ayarlar > Kaydırma'dan yeniden ölçebilir ya da sıfırlayabilirsin.
 - Parmak izi attığın vuruşun rengini alıyor: yumuşak vuruşlar (drop, blok) mavi, orta vuruşlar beyaz, sert vuruşlar (smaç, drive) limon yeşili. Vuruş anında izin ucunda kısa adı (Drop, Smaç…) görünüyor.
