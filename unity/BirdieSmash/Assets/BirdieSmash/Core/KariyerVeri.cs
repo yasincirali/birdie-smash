@@ -110,7 +110,8 @@ namespace BirdieSmash.Core
                     ustK = Strs(d, "ustK"), ustP = Nums(d, "ustP"), altK = Strs(d, "altK"), altP = Nums(d, "altP"),
                     hiz = F(d, "hiz", 1), hata = F(d, "hata", 1), ev = F(d, "ev", 3), yorK = F(d, "yorK", 1), geriK = F(d, "geriK", 1),
                     aldatP = F(d, "aldatP", 0), uyum = F(d, "uyum", 0), imza = Json.Str(d, "imza", null),
-                    sevinc = Json.Str(d, "sevinc", null), macSonu = Json.Str(d, "macSonu", null)
+                    sevinc = Json.Str(d, "sevinc", null), macSonu = Json.Str(d, "macSonu", null),
+                    kayipUzun = Style.KayipGecerli(Kayip(d, "uzun")), kayipOrta = Style.KayipGecerli(Kayip(d, "orta"))
                 };
             }
             var im = new Dictionary<string, ImzaBilgi>(); object io; if (so.TryGetValue("imzalar", out io))
@@ -147,6 +148,8 @@ namespace BirdieSmash.Core
         }
 
         static float F(Dictionary<string, object> d, string k, float def) { return (float)Json.Num(d, k, def); }
+        // stil.json "kayip": {"uzun": .., "orta": ..}; alan yoksa null (varsayılan tepki).
+        static string Kayip(Dictionary<string, object> d, string k) { object o; return d.TryGetValue("kayip", out o) ? Json.Str(Json.Obj(o), k, null) : null; }
         static string[] Strs(Dictionary<string, object> d, string k) { var l = d[k] as List<object>; var o = new string[l.Count]; for (int i = 0; i < o.Length; i++) o[i] = (string)l[i]; return o; }
         static float[] Nums(Dictionary<string, object> d, string k) { var l = d[k] as List<object>; var o = new float[l.Count]; for (int i = 0; i < o.Length; i++) o[i] = (float)(double)l[i]; return o; }
 

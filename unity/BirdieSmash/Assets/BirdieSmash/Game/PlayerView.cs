@@ -1215,11 +1215,15 @@ namespace BirdieSmash.Game
                     bool kazanilmis = M.rally >= SEV_UZUN || (M.s != null && M.s.from == M.server);   // server = sayıyı alan (Point yazdı)
                     sevSure = M.sovSayi ? SEVINC_UZUN : kazanilmis ? SEVINC_SURE : SevincKisa(sevId);
                 }
-                else if (M.rally >= SEV_UZUN) { sevId = "of"; sevDongu = false; sevT = 0; sevSure = SEV_OF; }
+                // 2026-12-14 (yasin: "diğer geliştirmeler", sayıyı kaybedenin tepkisi): rakip kaybedince kendi kişiliğiyle tepki verir
+                // (stil.json kayip; Blaze rakete vurur, Rocco tellerini düzeltir, Mika başını sallar, Nova dizlerine eğilip soluklanır).
+                // Oyuncunun kendisi, online rakip ve Hareketi azalt eskisi gibi: of / ter / tel. Süre ve kesilme ter/tel kuralıyla aynı
+                // (sayı arası uzamaz, servis atılınca .15 sn'de söner), yani bir sonraki servisi geciktirmez.
+                else if (M.rally >= SEV_UZUN) { sevId = KayipTepki(M, true) ?? "of"; sevDongu = false; sevT = 0; sevSure = sevId == "of" ? SEV_OF : SEV_BEKLE; }
                 // Sayı arası kısa bekleme hareketleri (2026-11-17, yasin: "yeni hareketler ekleyelim"): sayıyı kaybeden orta uzunlukta
                 // ralliden sonra alnını siler, kısa rallide üç sayıda bir raketinin tellerini düzeltir. Kısa (0,75 sn; sayı arasını
                 // uzatmaz: "sayı arasında uzun animasyon yok" kuralı), kemik katmanı (yeni FBX yok), sayıya bağlı belirlenimli.
-                else if (M.rally >= SEV_TER) { sevId = "ter"; sevDongu = false; sevT = 0; sevSure = SEV_BEKLE; }
+                else if (M.rally >= SEV_TER) { sevId = KayipTepki(M, false) ?? "ter"; sevDongu = false; sevT = 0; sevSure = sevId == "of" ? SEV_OF : SEV_BEKLE; }
                 else if (top % 3 == (isMe ? 1 : 2)) { sevId = "tel"; sevDongu = false; sevT = 0; sevSure = SEV_BEKLE; }
             }
             if (sevT < 0) { sevW = 0; return; }
@@ -1227,7 +1231,7 @@ namespace BirdieSmash.Game
             // 2026-11-19 (yasin: "hareket çok kalas gibi, gerçekçi akıcı bir hareket görülmeli anatomik olarak"): ter/tel 0,75 sn'ye
             // sıkışmıştı ve sayı arası (0,7 sn) bitince kesiliyordu. Bu ikisi kaybedenin, yani servisi karşılayanın hareketi:
             // servis atılana kadar (top yok, ralli 0) karşılama duruşunun üstünde tamamlanır; servis çıkınca kesilir. Sayı arası uzamaz.
-            bool bekleme = sevId == "ter" || sevId == "tel";
+            bool bekleme = Bekleme(sevId);
             bool surer = sevDongu ? M.matchDone : sevT < sevSure && (M.between || (bekleme && M.s == null && M.rally == 0 && !M.matchDone));
             float hedef = surer ? 1 : 0; sevW = Mathf.MoveTowards(sevW, hedef, dt / (surer ? .15f : .15f));
             if (!surer && sevW <= 0) { sevT = -1; return; }
@@ -1245,6 +1249,14 @@ namespace BirdieSmash.Game
             }
             SevincPoz(sevId, sevT, sevW, M.reduce); if (!sevDongu || sevT < 6) Kalite.Canli();   // 2026-11-19: sevinç sürerken ekran hızı yüksek; maç sonu döngüsünde ilk 6 sn (pil: kart açık kalabilir)
         }
+        // Rakibin kaybedince tepkisi (Style.kayipUzun/kayipOrta, Core'da doğrulanmış); yoksa null = varsayılan.
+        string KayipTepki(Match M, bool uzun)
+        {
+            if (isMe || M.reduce || M.stil == null) return null;
+            return Style.KayipGecerli(uzun ? M.stil.kayipUzun : M.stil.kayipOrta);
+        }
+        // Servisi karşılayanın bekleme hareketleri: servis atılana kadar sürer, sayı arasını uzatmaz.
+        static bool Bekleme(string id) { return id == "ter" || id == "tel" || id == "raket_vur" || id == "bas_salla" || id == "nefes"; }
         // Zafer kamerasının varacağı yer (GameRoot.ZaferKamera her kare yazar; zafer yoksa null).
         [System.NonSerialized] public Vector3? zaferBak;
         // Maç sonu sevincinin saati (yoksa -1): GameRoot iniş anında halka ve kıvılcım patlatır.
@@ -1328,6 +1340,9 @@ namespace BirdieSmash.Game
             // ter/tel: dizler kilitlenmez (varsayılan 1 bacağı %97 düzleştiriyordu: "kalas"); hareketle birlikte hafif doğrulur, geri çöker.
             if (id == "ter") return .5f * Zarf(t, .04f, .34f, .72f, 1.05f);
             if (id == "tel") return .35f * Zarf(t, 0, .3f, .74f, 1.05f);
+            if (id == "raket_vur") return .3f * Zarf(t, 0, .2f, .8f, 1.05f);
+            if (id == "bas_salla") return .45f * Zarf(t, 0, .25f, .8f, 1.05f);
+            if (id == "nefes") return 0;   // eller dizde: maç duruşunun bükük dizleri kalır
             if (rm) return 1;
             if (id == "zafer")
             {
@@ -1432,6 +1447,10 @@ namespace BirdieSmash.Game
                 // dinlen: eller dizlerin üstünde, gövde öne eğik soluklanma; bel: dik duruş, eller belde, omuzlar nefesle kalkar.
                 case "ter": { float k = Zarf(t, .04f, .34f, .72f, 1.05f), a = rm ? .5f : Evre(t, .3f, .7f); egil = 6 * k; bur = Mathf.Lerp(6, -3, a) * k; yat = 3 * k; } break;   // sol omuz öne gelir, silerken açılır
                 case "tel": { float k = Zarf(t, 0, .3f, .74f, 1.05f); egil = 8 * k; bur = -5 * k; } break;   // gövde rakete doğru hafif eğilir ve döner
+                // 2026-12-14 kaybedince tepkiler (rakip kişiliği). Üçü de ter/tel gibi 1,05 sn'lik zarfla girer ve çıkar.
+                case "raket_vur": { float k = Zarf(t, 0, .2f, .8f, 1.05f); egil = 9 * k; bur = -7 * k; } break;   // sinirli: gövde sol avuca döner
+                case "bas_salla": { float k = Zarf(t, 0, .25f, .8f, 1.05f); egil = 4 * k; yat = 2 * k; } break;      // inanamaz: dik, eller belde
+                case "nefes": { float k = Zarf(t, 0, .3f, .78f, 1.05f); egil = (24 + 2.5f * Mathf.Sin(t * 4.4f) * salla) * k; } break;   // eller dizde soluklanır
                 case "dinlen": egil = 30 * Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / .5f)) + 3 * Mathf.Sin(t * 4.4f) * salla; break;
                 case "bel": egil = -3 * Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / .5f)) - 2.5f * Mathf.Max(0, Mathf.Sin(t * 4.4f)) * salla; break;
                 // danslar (omurga): salla = 0 (hareketi azalt) iken duruş sabit
@@ -1706,6 +1725,32 @@ namespace BirdieSmash.Game
                       IK(SU, SE, SH, sR - up * L * .55f + ri * L * .22f + fw * L * .05f, ri - fw * .6f);
                       RaketDik(SH, ri * .6f - up * .35f - fw * .6f);
                       if (kHead != null) kHead.rotation = Quaternion.AngleAxis(-10 * Mathf.Sin(f - .5f) * salla * w, up) * Quaternion.AngleAxis(-5 * w, ri) * kHead.rotation; } break;
+                case "raket_vur":   // sinirli (Blaze): sol avuç göbek önünde açık, raket iki kez sertçe avuca iner; baş avuca bakar, kaş çatık
+                    { float k = Zarf(t, 0, .2f, .8f, 1.05f), p = Mathf.Clamp01((t - .2f) / .6f);
+                      // kaldır (1) → vur (0): kosinüsün kuvveti <1, raket havada bekler, avuca hızlı iner (iki vuruş, .35 ve .85 evresinde)
+                      float kalk = rm ? 1 : Mathf.Pow(.5f + .5f * Mathf.Cos(p * Mathf.PI * 4 - Mathf.PI * .4f), .55f);
+                      if (kHead != null) kHead.rotation = Quaternion.AngleAxis(-10 * k * w, up) * Quaternion.AngleAxis(16 * k * w, ri) * kHead.rotation;
+                      IK(SU, SE, SH, sR + fw * L * .42f - up * L * .38f + ri * L * .08f, ri - up * .4f);
+                      if (SH != null && kafa != null)
+                      { Vector3 nd = (sL + fw * L * .62f - up * L * .5f - ri * L * .05f - SH.position).normalized; RaketDik(SH, nd);
+                        Vector3 avuc = kafa.position - up * L * .05f;   // telin altı: avuç vuruş anında raket kafasının hemen altında
+                        RaketDik(SH, Vector3.Slerp(nd, (up * .85f + fw * .35f + ri * .15f).normalized, kalk * .8f));
+                        IK(LU, LE, LH, avuc, -ri - up * .5f); }
+                      Kat(0, SU, k); Kat(1, SE, k); Kat(5, SH, k); Kat(2, LU, k); Kat(3, LE, k); } break;
+                case "bas_salla":   // inanamaz (Mika, Blaze'in orta rallisi): eller belde, baş iki kez "olamaz" der gibi iki yana döner
+                    { float k = Zarf(t, 0, .25f, .8f, 1.05f), p = Mathf.Clamp01((t - .2f) / .65f);
+                      var hR = sR - up * L * .62f + ri * L * .14f - fw * L * .04f; var hL = sL - up * L * .62f - ri * L * .14f - fw * L * .04f;
+                      IK(SU, SE, SH, Vector3.Lerp(SH != null ? SH.position : hR, hR, k), ri - fw * .5f);
+                      IK(LU, LE, LH, Vector3.Lerp(LH != null ? LH.position : hL, hL, k), -ri - fw * .5f);
+                      RaketDik(SH, Vector3.Slerp(up, -up - fw * .4f + ri * .3f, k));
+                      if (kHead != null) kHead.rotation = Quaternion.AngleAxis(16 * Mathf.Sin(p * Mathf.PI * 4) * Mathf.Sin(p * Mathf.PI) * salla * k * w, up) * Quaternion.AngleAxis(8 * k * w, ri) * kHead.rotation; } break;
+                case "nefes":   // yorgun (Nova): avuçlar dizin üstünde (dinlen'in hedefleri), göğüs nefesle inip kalkar, baş rakibe kalkık
+                    { float k = Zarf(t, 0, .3f, .78f, 1.05f);
+                      var kR = sR + fw * L * .45f - up * L * .86f + ri * L * .02f; var kL = sL + fw * L * .45f - up * L * .86f - ri * L * .02f;
+                      IK(SU, SE, SH, Vector3.Lerp(SH != null ? SH.position : kR, kR, k), ri * .6f + up * .2f - fw * .4f);
+                      IK(LU, LE, LH, Vector3.Lerp(LH != null ? LH.position : kL, kL, k), -ri * .6f + up * .2f - fw * .4f);
+                      RaketDik(SH, Vector3.Slerp(up, -up * .7f + fw * .5f + ri * .2f, k));
+                      if (kHead != null) kHead.rotation = Quaternion.AngleAxis(-14 * k * w, ri) * kHead.rotation; } break;
                 case "iyi_oyun": // raket rakibe doğru kalkar (fileden selam)
                     IK(SU, SE, SH, sR + fw * L * .7f + up * L * .45f + ri * L * .1f, ri - up * .3f); break;
             }
@@ -1734,6 +1779,8 @@ namespace BirdieSmash.Game
                 case "gelgel": case "kulak": tek = .16f; kiz = 8; return true;             // alaycı: tek kaş kalkık
                 case "cikcik": case "toz": kiz = 18; kalk = -.04f; return true;            // çatık, kendinden emin
                 case "aglak": kiz = -20; kalk = .05f; return true;                         // yalancı üzüntü
+                case "raket_vur": kiz = 22 * Zarf(t, 0, .2f, .8f, 1.05f); return true;    // kaybedince sinir: kaşlar çatık
+                case "bas_salla": kiz = -12 * Zarf(t, 0, .25f, .8f, 1.05f); kalk = .05f * Zarf(t, 0, .25f, .8f, 1.05f); return true;   // inanamaz
                 case "kivir": case "disko": kalk = .06f + .05f * Mathf.Sin(t * KIVIR_W) * salla; return true;
                 case "opucuk": kalk = .1f * (rm ? 1 : OpA(t)); return true;
             }

@@ -85,6 +85,12 @@ namespace BirdieSmash.Core
         // 2026-11-07 (inceleme, fikir 4): rakibin kendi sevinci (stil.json sevinc/macSonu). Önceden rakip her sayıda sabit "yumruk",
         // maç sonunda sabit "zafer" yapıyordu; Dolap metni "kendi sevincini yapar" diyordu. Seçim Kozmetik.RakipSecim'de doğrulanır.
         public string sevinc, macSonu;
+        // 2026-12-14 (yasin: kalan geliştirmeler, "sayıyı kaybedenin tepkisi"): rakibin sayı kaybındaki kişiliği (stil.json kayip.uzun /
+        // kayip.orta). uzun = SEV_UZUN ve üstü ralli (eskiden herkes "of"), orta = SEV_TER ve üstü (eskiden herkes "ter"). Boş ya da
+        // listede olmayan kimlik varsayılana düşer. Yalnız görünüm (PlayerView.Sevinc); kural, zamanlama ve online paket aynı.
+        public string kayipUzun, kayipOrta;
+        public static readonly string[] KAYIP_TEPKI = { "of", "ter", "tel", "raket_vur", "bas_salla", "nefes" };
+        public static string KayipGecerli(string id) { return id != null && Array.IndexOf(KAYIP_TEPKI, id) >= 0 ? id : null; }
         // 2026-10-26 Tur 3–4 ve Usta yolu (adım 9, §3.2): tepki = rakibin topa çıkış gecikmesi (sn; eskiden sabit .18), hucum =
         // smaç ve drive seçiminin ağırlık çarpanı (1 = veri olduğu gibi). imzaAra/imzaP = imza sıklığı kuralı (Core/Imza; Günün
         // maçı "Patron provası" sıklaştırır, maç başı en çok IMZA_AZAMI değişmez). usta = Usta yolu basamağı (-1 değil).

@@ -464,7 +464,7 @@ namespace BirdieSmash.Game
         {
             var ui = root != null ? root.ui : null; if (ui == null || root.vitrin == null) yield break;
             ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(2); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SEVINC); yield return Bekle(25);
-            foreach (var sv in new[] { "ter", "tel" }) { root.vitrin.Sevinc(sv); int k = 0; foreach (float an in new[] { .15f, .32f, .45f, .58f, .72f, .9f }) { root.vitrin.TestSevincT = an; root.vitrin.a = 20; root.vitrin.v = 0; yield return Bekle(4); yield return Cek("sevinc_" + sv + "_" + k++); } }
+            foreach (var sv in new[] { "ter", "tel", "raket_vur", "bas_salla", "nefes" }) { root.vitrin.Sevinc(sv); int k = 0; foreach (float an in new[] { .15f, .32f, .45f, .58f, .72f, .9f }) { root.vitrin.TestSevincT = an; root.vitrin.a = 20; root.vitrin.v = 0; yield return Bekle(4); yield return Cek("sevinc_" + sv + "_" + k++); } }
             // 2026-11-20 yeni danslar ve kışkırtmalar: tur başına altı an (akış ve mimik parçalarının yeri okunsun); nanik bir de
             // maskot modellerde (dil ve kaş yeri modelden modele değişir).
             foreach (var sv in new[] { "kivir", "disko", "nanik", "gelgel", "opucuk", "cikcik" }) { root.vitrin.Sevinc(sv); int k = 0; foreach (float an in new[] { .1f, .3f, .5f, .7f, .9f, 1.1f }) { root.vitrin.TestSevincT = an; root.vitrin.a = 20; root.vitrin.v = 0; yield return Bekle(4); yield return Cek("yeni_" + sv + "_" + k++); } }
