@@ -91,6 +91,9 @@ jobs:
           timeout -s INT 270m mlagents-learn unity/BirdieEgitim/config/birdie_ppo.yaml --run-id=birdie --env=build/egitim/BirdieEgitim.x86_64 \
             --no-graphics --num-envs=2 --force --env-args -ajan 16 || echo "eğitim çıkış kodu $?"
           ls results/birdie
+      - name: Unity günlüğü (hata olursa)
+        if: failure()
+        run: for f in results/birdie/run_logs/Player-*.log; do echo "== $f"; tail -n 150 "$f"; done || true
       - name: Rapor (otomatik koşu ve elle koşu)
         run: |
           mkdir -p rapor
