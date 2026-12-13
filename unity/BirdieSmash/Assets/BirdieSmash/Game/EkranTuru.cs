@@ -1742,7 +1742,11 @@ namespace BirdieSmash.Game
         static bool KelimeBolundu(TextElement te, string m, float w, out float enGenis)
         {
             enGenis = 0;
-            foreach (var k in m.Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries))
+            // 2026-12-13 (ja/zh): Japonca ve Çincede satır her karakterden kırılabilir; boşluksuz cümle "tek kelime" sayılıp
+            // yanlış alarm veriyordu. Kana/Han karakteri kendi başına kelime sayılır. Taşan yükseklik yine "kesik yükseklik"le yakalanır.
+            var sb = new System.Text.StringBuilder(m.Length * 2);
+            foreach (char c in m) { if ((c >= '\u3040' && c <= '\u30FF') || (c >= '\u3400' && c <= '\u9FFF') || (c >= '\uFF00' && c <= '\uFFEF') || (c >= '\u3000' && c <= '\u303F')) sb.Append(' ').Append(c).Append(' '); else sb.Append(c); }
+            foreach (var k in sb.ToString().Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries))
             {
                 float x = te.MeasureTextSize(k, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
                 if (x > enGenis) enGenis = x;

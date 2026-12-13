@@ -26,6 +26,9 @@ def kaynak():
     for f in glob.glob(os.path.join(KOK, 'BirdieSmash', '**', '*.cs'), recursive=True):
         if os.sep + 'Editor' + os.sep in f or f.endswith('Lang.cs'): continue
         src += open(f, encoding='utf-8').read()
+    # veri/*.json (karakter, stil, tur ...) adları da L.T'den geçer (2026-12-13: ilk turda kaçmıştı)
+    for f in glob.glob(os.path.join(KOK, 'Resources', 'veri', '*.json')):
+        src += open(f, encoding='utf-8').read()
     lits = set(re.findall(r'"((?:[^"\\]|\\.)*)"', src)); lits |= set(k for k, _ in re.findall(r'\{"((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)"\}', blk))
     out = {}
     for k, v in d.items():
