@@ -93,6 +93,12 @@ namespace BirdieSmash.Game
         // Yalnız bu cihazda (iCloud listesinde değil): parmak hızı cihaza ve ekrana bağlı, yeni cihazda Temel ders yeniden ölçer.
         public static float hizOlcek = 0;
         public static float HizK { get { return hizOlcek > 0 ? hizOlcek : 1; } }
+        // 2026-12-14 (B4, Core/HizOlcek notu): ölçümün kaynağı Ayarlar'da söylenir. 0 ölçülmedi · 1 Temel ders · 2 maçlardan ·
+        // 3 denendi, ayrışmadı (varsayılan eşikler). Anahtar tuytop_hiz_durum; eski kayıtta hizOlcek > 0 ise 1 sayılır.
+        // hizPasif: ölçülmemiş oyuncunun maç vuruşları (ham hız), tuytop_hiz_pasif; PASIF_N'e ulaşınca bir kez değerlendirilir.
+        public static int hizDurum = 0;
+        public static readonly System.Collections.Generic.List<float> hizPasif = new System.Collections.Generic.List<float>();
+        public static bool HizTopla => hizOlcek <= 0 && hizDurum != 3 && antrenman;
         public static float SeyirciK { get { return seyirci <= 0 ? 0 : seyirci == 1 ? .4f : 1; } }
         public static bool reduce, reduceSecim, reduceSistem, ses = true, muzik = true, muzikAz, titresim = true, kariyerModu, antrenman, sampiyon, fps, kosIpucu;
         public static int target = 5, kariyer, bestRally, wins, gorev, puan; public static int devirSayisi = -1;
@@ -263,6 +269,8 @@ namespace BirdieSmash.Game
             reduceSecim = EskiInt("tuytop_reduce", 0) == 1; ses = EskiInt("tuytop_ses", 1) == 1; muzik = EskiInt("tuytop_muzik", 1) == 1; muzikAz = PlayerPrefs.GetInt("tuytop_muzik_az", 0) == 1; titresim = EskiInt("tuytop_titresim", 1) == 1; seyirci = Mathf.Clamp(EskiInt("tuytop_seyirci", 2), 0, 2); dugmeSes = Mathf.Clamp(EskiInt("tuytop_dugme_ses", 0), 0, 5); SistemOku();
             kaydirma = Mathf.Clamp(EskiInt("tuytop_kaydirma", 1), 0, 2);
             float hk; hizOlcek = float.TryParse(Str("tuytop_hiz_olcek", "0"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hk) && hk >= HizOlcek.EN_AZ_K && hk <= HizOlcek.EN_COK_K ? hk : 0;
+            hizDurum = Mathf.Clamp(EskiInt("tuytop_hiz_durum", hizOlcek > 0 ? 1 : 0), 0, 3); if (hizOlcek > 0 && (hizDurum == 0 || hizDurum == 3)) hizDurum = 1;
+            hizPasif.Clear(); foreach (var ps in Str("tuytop_hiz_pasif", "").Split(',')) { float pv; if (float.TryParse(ps, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pv) && pv > 0 && hizPasif.Count < HizOlcek.PASIF_TAVAN) hizPasif.Add(pv); }
             yazi = Str("tuytop_yazi", "sistem"); if (yazi != "normal" && yazi != "buyuk") yazi = "sistem"; fps = Str("tuytop_fps", "0") == "1";
             int pu; puan = int.TryParse(Str("tuytop_puan", "0"), out pu) ? Mathf.Clamp(pu, 0, Ozet.PUAN_AZAMI) : Ozet.PUAN_AZAMI;
             kariyerModu = Str("tuytop_mod", "s") == "k"; antrenman = Str("tuytop_antrenman", "0") == "1";
@@ -393,7 +401,7 @@ namespace BirdieSmash.Game
             kayit.Set("tuytop_v2", Json.Write(new Dictionary<string, object> { { "rally", (double)bestRally }, { "wins", (double)wins }, { "kariyer", (double)kariyer }, { "gorev", (double)gorev }, { "sampiyon", sampiyon } }));
             PlayerPrefs.SetString("tuytop_len", "len" + target); PlayerPrefs.SetString("tuytop_saha", saha); PlayerPrefs.SetString("tuytop_hizli_rakip", hizliRakip ?? ""); PlayerPrefs.SetString("tuytop_model", model); PlayerPrefs.SetString("tuytop_kamera", kamera);
             PlayerPrefs.SetString("tuytop_mod", kariyerModu ? "k" : "s"); if (antrenman) PlayerPrefs.SetString("tuytop_antrenman", "1");
-            PlayerPrefs.SetInt("tuytop_zorluk", zorluk); PlayerPrefs.SetInt("tuytop_hareket", hareket); PlayerPrefs.SetInt("tuytop_easy", easy ? 1 : 0); PlayerPrefs.SetInt("tuytop_reduce", reduceSecim ? 1 : 0); PlayerPrefs.SetInt("tuytop_ses", ses ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik", muzik ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik_az", muzikAz ? 1 : 0); PlayerPrefs.SetInt("tuytop_titresim", titresim ? 1 : 0); PlayerPrefs.SetInt("tuytop_seyirci", seyirci); PlayerPrefs.SetInt("tuytop_dugme_ses", dugmeSes); PlayerPrefs.SetInt("tuytop_kaydirma", kaydirma); PlayerPrefs.SetString("tuytop_hiz_olcek", hizOlcek > 0 ? hizOlcek.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : "0"); if (kosIpucu) PlayerPrefs.SetInt("tuytop_kos_ipucu", 1);
+            PlayerPrefs.SetInt("tuytop_zorluk", zorluk); PlayerPrefs.SetInt("tuytop_hareket", hareket); PlayerPrefs.SetInt("tuytop_easy", easy ? 1 : 0); PlayerPrefs.SetInt("tuytop_reduce", reduceSecim ? 1 : 0); PlayerPrefs.SetInt("tuytop_ses", ses ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik", muzik ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik_az", muzikAz ? 1 : 0); PlayerPrefs.SetInt("tuytop_titresim", titresim ? 1 : 0); PlayerPrefs.SetInt("tuytop_seyirci", seyirci); PlayerPrefs.SetInt("tuytop_dugme_ses", dugmeSes); PlayerPrefs.SetInt("tuytop_kaydirma", kaydirma); PlayerPrefs.SetString("tuytop_hiz_olcek", hizOlcek > 0 ? hizOlcek.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : "0"); PlayerPrefs.SetInt("tuytop_hiz_durum", hizDurum); { var hb = new System.Text.StringBuilder(); foreach (var hv in hizPasif) { if (hb.Length > 0) hb.Append(','); hb.Append(hv.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)); } PlayerPrefs.SetString("tuytop_hiz_pasif", hb.ToString()); } if (kosIpucu) PlayerPrefs.SetInt("tuytop_kos_ipucu", 1);
             PlayerPrefs.SetString("tuytop_dil", dilSistem ? "sistem" : dil); PlayerPrefs.SetString("tuytop_puan", puan.ToString()); PlayerPrefs.SetString("tuytop_yazi", yazi); PlayerPrefs.SetString("tuytop_fps", fps ? "1" : "0");
             var rg = new Dictionary<string, object>(); foreach (var kv in RGOR) rg[kv.Key] = kv.Value; PlayerPrefs.SetString("tuytop_raket_gor", Json.Write(rg));
             var gv = new Dictionary<string, object>(); foreach (var kv in GORUNUM) gv[kv.Key] = kv.Value; foreach (var kv in KOZ) gv[kv.Key] = kv.Value; gv["ayk_gor"] = AYK_GOR; PlayerPrefs.SetString("tuytop_gorunum", Json.Write(gv));

@@ -690,6 +690,7 @@ namespace BirdieSmash.Core
         // Kesişten vuruş: yön = parmağın yönü, hız = güç ve tür, topun merkezine uzaklık = isabet.
         string vurusAdi;   // StartFlight'a giden vuruş adı (Shuttle.vurus); bir kez kullanılır
         public float hizK = 1;   // kişiye göre kaydırma hızı çarpanı (Core/HizOlcek): ShotPlan ham hızı buna böler; 1 = ölçülmemiş
+        public System.Collections.Generic.List<float> hamHiz;   // null = toplama yok; GameRoot ölçülmemiş oyuncuda açar (HizOlcek.Pasif)
         public float sonHiz; public int vurusNo;   // güç yayı (Hud.GucYayi): son vuruşun kaydırma hızı ve sayaç (yeni vuruşu tanır)
         public string sonTip, sonQ; public bool sonSlice;   // son SwipeShot: tür (jump/kill/lift/block dahil), isabet, slice
         public bool SwipeShot(SwipeInput sw)
@@ -772,6 +773,7 @@ namespace BirdieSmash.Core
             vurusAdi = type; StartFlight("me", vx, vy, vz, hx, hy, hz, false, ft, type == "jump", q, slice);
             if (HD != null) HileSonra(HD);
             if (!sw.tap && OgrA() != null && OgrA().servis == null) OgrHiz(OgrIstenen(OgrA()), sw.speed);   // ham hız: kişiye göre eşik ölçümü (HizOlcek)
+            if (!sw.tap && ogr == null && hamHiz != null && hamHiz.Count < HizOlcek.PASIF_TAVAN) hamHiz.Add(sw.speed);   // 2026-12-14 (B4): ders atlandıysa ya da ölçüm sonuç vermediyse maç içi ham hız (HizOlcek.Pasif)
             OgrOlay(type, null, slice, PL.over, swN.speed);
             return true;
         }

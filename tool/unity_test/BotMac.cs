@@ -211,6 +211,7 @@ static class BotMac
         Sezonlar();   // 2026-12-14 lig sezonu (Core/Sezon) ve ligin iCloud seçimi (BulutKayit.LigSec)
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
         HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
+        IlkOturum();      // 2026-12-14 ilk oturum: ilk maç kolay (Core/IlkMac), dersi geçenin hızı maçlardan (HizOlcek.Pasif)
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
         Console.WriteLine("en hızlı sayı smacı " + smacHizMax + " km/s");
         Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails);
@@ -2750,6 +2751,27 @@ static class BotMac
         var h = OyuncuKarti.Oku("1|Ali|500|99999999|uzayli|yok|tip=../../etc,sac_model=" + S[0].id);
         if (h == null || h.seviye != 99 || h.kupa != 99999 || h.model != null || h.unvan != null || h.gorunus.ContainsKey("tip") || !h.gorunus.ContainsKey(Kozmetik.SAC)) Fail("kart sınırları uygulanmadı");
         if (Encoding.UTF8.GetByteCount(y) > 300) Fail("kart 300 baytı aştı");
+    }
+
+    // 2026-12-14 ilk oturum (profil değerlendirmesi B1, B4): ilk maç yalnız ilk maçta kolaylaşır; maç vuruşlarından hız ölçüsü
+    // az veriyle sonuç vermez, ayrışan veride yumuşak (±%25) bir çarpan verir, ayrışmayanda 0 (varsayılan eşik kalır).
+    static void IlkOturum()
+    {
+        var o = new MatchOptions { ilk = true, rakipK = 1, lastik = .7f, sert = true, yardim = 0 }; IlkMac.Uygula(o);
+        if (o.rakipK != IlkMac.RAKIP_K || o.lastik != 1 || o.sert != false || o.yardim != IlkMac.YARDIM) Fail("ilk maç ayarları uygulanmadı");
+        var n = new MatchOptions { ilk = false, rakipK = 1, lastik = .7f, yardim = 0 }; IlkMac.Uygula(n);
+        if (n.rakipK != 1 || n.lastik != .7f || n.yardim != 0) Fail("ilk olmayan maç kolaylaştı");
+        var az = new List<float>(); for (int i = 0; i < HizOlcek.PASIF_N - 1; i++) az.Add(i % 2 == 0 ? .5f : 2.5f);
+        if (HizOlcek.Pasif(az) != 0) Fail("az vuruşla pasif ölçü sonuç verdi");
+        var ayn = new List<float>(); for (int i = 0; i < 40; i++) ayn.Add(1.2f);
+        if (HizOlcek.Pasif(ayn) != 0) Fail("ayrışmayan vuruşlarla pasif ölçü sonuç verdi");
+        var yv = new List<float>(); for (int i = 0; i < 40; i++) yv.Add(i < 12 ? .35f + .01f * i : .9f + .02f * i);
+        float k = HizOlcek.Pasif(yv);
+        if (!(k >= HizOlcek.PASIF_ALT && k <= HizOlcek.PASIF_UST)) Fail("pasif ölçü sınır dışı: " + k);
+        if (!(k > 0 && k < 1)) Fail("yavaş parmakta pasif ölçü 1'in altında olmalı: " + k);
+        var hz = new List<float>(); for (int i = 0; i < 40; i++) hz.Add(i < 12 ? 1.1f + .02f * i : 2.6f + .05f * i);
+        float k2 = HizOlcek.Pasif(hz);
+        if (!(k2 > 1 && k2 <= HizOlcek.PASIF_UST)) Fail("hızlı parmakta pasif ölçü 1'in üstünde ve sınır içinde olmalı: " + k2);
     }
 
     static float Hyp(float x, float y) { return (float)Math.Sqrt(x * x + y * y); }

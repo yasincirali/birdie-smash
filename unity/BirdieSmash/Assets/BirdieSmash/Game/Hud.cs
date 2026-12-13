@@ -899,7 +899,16 @@ namespace BirdieSmash.Game
         // önizlemenin türüyle soluk boyanır (parmak hızlandıkça renk değişir); vuruştan sonra gerçek tür. Vuruş anında son iz
         // noktasının üstünde kısa ad (Drop, Smaç…) 0,6 sn kalır; antrenmanda canlı okuma yazısı zaten söylediği için çıkmaz, ekranda
         // iki yüzen yazı varken ya da yazı bantlarından biriyle çakışırken çıkmaz (§1 üst üste yazı yok), yeni kaydırma başlayınca söner.
-        static readonly Color GOK = new Color(0xA9 / 255f, 0xD6 / 255f, 0xFF / 255f);
+        // 2026-12-14 (yasin: "Bu eksiklerimin hepsini düzeltelim"; profil değerlendirmesi B5): üç renk birbirine çok yakındı. Göreli
+        // parlaklık --sky #A9D6FF .64, beyaz 1, limon .74: gök ile limon arası 1,15:1, beyaz ile gök 1,5:1; renk körlüğünde ve kortun
+        // parlak zemininde sınıf okunmuyordu. Artık her sınıfın rengi ve şekli ayrı (§8.2 kural 5: renk tek başına anlam taşımaz):
+        //   yumuşak = derin gök #7DBEFF (parlaklık .48; beyazla 2,0:1, limonla 1,5:1), ince (×0,7) ve kesik çizgi
+        //   orta    = beyaz, düz, normal kalınlık
+        //   sert    = limon, kalın (×1,35) ve mürekkep (#1B2340) konturlu
+        // Rol tablosu aynı: gök bilgi, limon sen; güneş/mercan/altın yine yok. Önizleme yazısı da aynı gök (konturlu, mürekkeple 8:1).
+        static readonly Color GOK = new Color(0x7D / 255f, 0xBE / 255f, 0xFF / 255f), IZ_KONTUR = new Color(0x1B / 255f, 0x23 / 255f, 0x40 / 255f);
+        public static readonly float[] IZ_KALINLIK = { .7f, 1f, 1.35f };   // sınıf -1, 0, 1 (indeks sınıf + 1)
+        const float IZ_KESIK = 13f, IZ_BOSLUK = 9f;   // yumuşak izin çizgi ve boşluk boyu (referans px)
         static int IzSinif(string tip, bool slice)
         {
             if (slice || tip == "drop" || tip == "block") return -1;
@@ -919,12 +928,32 @@ namespace BirdieSmash.Game
             if (tr.Count >= 2)
             {
                 float now = nowS * 1000; int on = hit ? izSinif : root.previewOn && root.previewTip != null ? IzSinif(root.previewTip, false) : 0;
-                var rk = IzRenk(on);
-                for (int i = 1; i < tr.Count; i++)
+                var rk = IzRenk(on); float kal = IZ_KALINLIK[Mathf.Clamp(on + 1, 0, 2)]; float yol = 0;
+                if (on > 0)   // sert: önce bütün konturlar, sonra limon (eklem yerinde kontur limonun üstüne binmesin)
+                    for (int i = 1; i < tr.Count; i++)
+                    {
+                        var a = tr[i - 1]; var b = tr[i]; float age = (now - b.z) / 220; if (age > 1) continue;
+                        var kc = IZ_KONTUR; kc.a = (1 - age) * (hit ? .9f : .55f) * .75f; float wpx = ((hit ? 14 : 9) * (1 - age) + 1) * RefK * kal;
+                        Cizgi(new Vector2(a.x * RefK, a.y * RefK), new Vector2(b.x * RefK, b.y * RefK), wpx + 4 * RefK, kc);
+                    }
+                for (int i = tr.Count - 1; i >= 1; i--)   // uçtan geriye: kesik desen parmağın ucunda başlar, iz uzadıkça kaymaz
                 {
-                    var a = tr[i - 1]; var b = tr[i]; float age = (now - b.z) / 220; if (age > 1) continue;
-                    var c = rk; c.a = (1 - age) * (hit ? .9f : .55f); float wpx = ((hit ? 14 : 9) * (1 - age) + 1) * RefK;
-                    Cizgi(new Vector2(a.x * RefK, a.y * RefK), new Vector2(b.x * RefK, b.y * RefK), wpx, c);
+                    var a = tr[i - 1]; var b = tr[i]; float age = (now - b.z) / 220; float boy = Vector2.Distance(a, b); float y0 = yol; yol += boy; if (age > 1) continue;
+                    var c = rk; c.a = (1 - age) * (hit ? .9f : .55f); float wpx = ((hit ? 14 : 9) * (1 - age) + 1) * RefK * kal;
+                    Vector2 pa = new Vector2(a.x * RefK, a.y * RefK), pb = new Vector2(b.x * RefK, b.y * RefK);
+                    if (on < 0)
+                    {
+                        // kesik: parçanın [y0, y0+boy] aralığında yalnız desenin "çizgi" kısımları çizilir
+                        float per = IZ_KESIK + IZ_BOSLUK, t = y0;
+                        while (t < y0 + boy)
+                        {
+                            float faz = t % per, son = faz < IZ_KESIK ? Mathf.Min(y0 + boy, t + IZ_KESIK - faz) : Mathf.Min(y0 + boy, t + per - faz);
+                            if (faz < IZ_KESIK && boy > 1e-3f) Cizgi(Vector2.Lerp(pb, pa, (t - y0) / boy), Vector2.Lerp(pb, pa, (son - y0) / boy), wpx, c);
+                            t = son + 1e-3f;
+                        }
+                        continue;
+                    }
+                    Cizgi(pa, pb, wpx, c);
                 }
             }
             IzAdi(M, nowS);

@@ -26,9 +26,13 @@ namespace BirdieSmash.Game
         readonly List<VisualElement> hareketKart = new List<VisualElement>(), hareketTik = new List<VisualElement>();
 
         // Eylemden önce bir kez hareket sorulur; sorulduysa eylem hemen çalışır.
+        // 2026-12-14 (yasin: "Bu eksiklerimin hepsini düzeltelim"; profil değerlendirmesi B2): soru ilk vuruştan önce geliyordu,
+        // oyuncu "Yardımlı / Yarı yardımlı / Pro"nun ne demek olduğunu bilmeden seçiyordu. İlk açılışta (ders görülmedi) sorulmaz:
+        // ders ve 5 sayılık ilk maç varsayılan Yardımlı'yla (Ayar.hareket 0) oynanır. Soru ilk maçtan sonraki ilk Oyna'da gelir ve
+        // giriş cümlesi oyuncunun az önce ne oynadığını söyler (HareketSecKur). Bayrak (tuytop_hareket_secildi) aynı.
         void HareketOnce(System.Action devam)
         {
-            if (PlayerPrefs.GetInt(HAREKET_SECILDI, 0) == 1) { devam(); return; }
+            if (PlayerPrefs.GetInt(HAREKET_SECILDI, 0) == 1 || !Ayar.antrenman) { devam(); return; }
             hareketSonra = devam; hareketSecim = Mathf.Clamp(Ayar.hareket, 0, 2);
             var once = gez.sekme; gez.Ac(Gezinti.HAREKET); Uygula(once, true);
         }
@@ -43,7 +47,8 @@ namespace BirdieSmash.Game
         void HareketSecKur()
         {
             var c = AltSayfaKur(L.T("Nasıl oynamak istersin?"));
-            var g = Yazi(L.T("Vuruşlar hep senin. Koşuyu kime bırakacağını seç; Ayarlar'dan değişir."), 13, "etiket");
+            bool oynadi = Ayar.antrenman && (Ayar.wins > 0 || (Ayar.ilerleme != null && Ayar.ilerleme.Mac > 0));   // 2026-12-14 (B2): ilk maçtan sonra soruluyor
+            var g = Yazi(oynadi ? L.T("İlk maçında koşu otomatikti (Yardımlı). İstersen koşuyu sen yönet; Ayarlar'dan değişir.") : L.T("Vuruşlar hep senin. Koşuyu kime bırakacağını seç; Ayarlar'dan değişir."), 13, "etiket");
             g.style.whiteSpace = WhiteSpace.Normal; c.Add(g);
             hareketKart.Clear(); hareketTik.Clear();
             for (int i = 0; i < 3; i++)

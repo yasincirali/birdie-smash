@@ -177,6 +177,7 @@ namespace BirdieSmash.Game
         {
             ustaDeneBu = ustaDeneSonraki && !ogr; ustaDeneSonraki = false;   // Zor daveti yalnız bu maç (Ayar.zorluk değişmez; rakip Zor kademesinde, oyuncunun hareket ayarı aynı)
             var o = Secenek(ogr); o.ilk = ilk; o.ogrKisa = kisa;
+            IlkMac.Uygula(o);   // 2026-12-14 (B1): 5 sayılık ilk maç oyuncunun zorluk ayarından bağımsız yumuşak rakiple (Core/IlkMac)
             // Kariyer (2026-10-26, harita): haritadan seçilen açık basamak, yoksa sıradaki. Uzunluk basamaktan (Tur 1'de 0 =
             // oyuncunun seçimi, bugünkü davranış; Asya Turu 5, finali 11).
             if (Ayar.kariyerModu && !ogr)
@@ -196,6 +197,20 @@ namespace BirdieSmash.Game
             sonHizliStil = Ayar.kariyerModu && !ogr ? null : o.stil;   // Match tarzı ölçekleyip klonlar (rakipK); rövanş ölçeksiz aslını taşır
             rovansSiradaki = null; rovansStil = null; tekrarId = null;
             mod = Mod.Normal; MacKur(seed++ * 7919 + (int)(Time.realtimeSinceStartup * 1000), o);
+        }
+        // 2026-12-14 (B4, Core/HizOlcek notu): maçın ham vuruş hızları birikir; PASIF_N'e ulaşınca bir kez değerlendirilir. Sonuç
+        // varsa sonraki maçtan itibaren çarpan olur (hizDurum 2), yoksa varsayılan eşiklerle sürer ve toplama durur (hizDurum 3).
+        void HizPasifIsle(Match M)
+        {
+            if (M == null || M.hamHiz == null || M.hamHiz.Count == 0 || !Ayar.HizTopla) return;
+            foreach (var v in M.hamHiz) if (Ayar.hizPasif.Count < HizOlcek.PASIF_TAVAN) Ayar.hizPasif.Add(v);
+            M.hamHiz = null;
+            if (Ayar.hizPasif.Count >= HizOlcek.PASIF_N)
+            {
+                float k = HizOlcek.Pasif(Ayar.hizPasif); Ayar.hizPasif.Clear();
+                if (k > 0) { Ayar.hizOlcek = k; Ayar.hizDurum = 2; } else Ayar.hizDurum = 3;
+            }
+            Ayar.KaydetSonra();
         }
         // Hızlı maçta seçili rakip (2026-11-11 inceleme, fikir 22:05 #1): yalnız havuzdaysa (ilk üç + kariyerde yendiğin tarzlar);
         // değilse null = rastgele. Kolay rakip seçip Tüy kasmak yok: güç Serbest'te oyuncunun kariyer seviyesinden.
@@ -226,6 +241,7 @@ namespace BirdieSmash.Game
                 else if (o.saha != null && CourtView.MEKAN_HIZLI.TryGetValue(o.saha, out hi)) CourtView.CevreTur = hi;
             }
             match = new Match(tohum, o); Basarim.MacBasla();
+            if (!o.ogr && o.dril == null && Ayar.HizTopla) match.hamHiz = new List<float>();   // 2026-12-14 (B4): ölçülmemiş oyuncunun vuruş hızı maçta toplanır (Core/HizOlcek.Pasif)
             Kur(match); ekran = Ekran.Oyun; paused = false; Uyanik(true); ogrKayit = false; rakipKartT = o.ogr ? 0 : 1.5f; geriT = o.ogr || geriKapali ? 0 : GERI; erkenN = 0; System.Array.Clear(iskaN, 0, iskaN.Length); yerN = 0; yerTop = null; yardimN = 0; yardimTop = null; hazirN = 0; enerjiDolu = match.energy >= 1;
             fx.Temizle(); sfx.CrowdStart(); salonHey = 0; salonSicra = -1; salonDalga = -99; dalgaOldu = false; mpYan = -1; ledKod = int.MinValue; ledSmacT = 0; seriBen = 0; seriBasFark = 0; seriGeriDondu = false; ledSeriT = 0; pencere = false; sfx.SuAlti(false); ReklamKartKapat(); ReklamSdk.OdulluHazirla(); ReklamSdk.OtoHazirla(); odul = null; hud.MacBasi(); vitrin.Kapat(); afis.Kapat(); vitrin.Bosalt(); afis.Bosalt();
             bekleyen = false; AudioListener.pause = false; sfx.Isit();   // tel/raket değiştiyse yeni sesler perde kapalıyken
@@ -530,6 +546,7 @@ namespace BirdieSmash.Game
             // Beceri unvanı (2026-11-07 inceleme): maçtan önceki kazanılmış beceri unvanları; maç sonu kartı yeni açılanı tek satırla söyler.
             var beceri0 = Ayar.ilerleme != null ? Karakter.BeceriKazanilan(Ayar.ilerleme) : null;
             if (M.ogr == null && Ayar.ilerleme != null) Ayar.ilerleme.MacSay(M.smashes, M.smacKarsila, M.deceives, won);
+            HizPasifIsle(M);
             if (M.ogr == null && M.stil != null) PlayerView.RakipTurIlerle(M.stil.id);   // 2026-11-15: bu rakip bir sonraki maçta başka tipte gelir   // Profil istatistiği (2026-10-26; cihazda)
             // Yardım kademesi (Core/Ilerleme.Yardim): Usta yolu dışındaki her maç. Kayıpta sonuç ekranı söyler (gizli kolaylık değil).
             // 2026-11-10 inceleme: yardım yalnız Kolay/Orta seçen oyuncuya uygulanır (Secenek: Ayar.zorluk ≤ 1; 2026-11-14 koşudan ayrıldı). Zor/Usta'yı bilerek seçen
@@ -1200,7 +1217,7 @@ namespace BirdieSmash.Game
                 if (o != null && o.dril != null) { if (o.macaGec && !ogrKayit) { ogrKayit = true; DrilSonu(); } }   // görev: "Görev bitti" yazısından sonra sonuç ekranı, maça geçmez
                 else
                 {
-                    if (o != null && o.bitti && !ogrKayit) { ogrKayit = true; Ayar.antrenman = true; if (o.hizSonuc > 0) Ayar.hizOlcek = o.hizSonuc; Ayar.Kaydet(); if (!o.kisa) Basarim.Ver(Basarim.ANTRENMAN); }   // geçilen antrenman sayılmaz
+                    if (o != null && o.bitti && !ogrKayit) { ogrKayit = true; Ayar.antrenman = true; if (o.hizSonuc > 0) { Ayar.hizOlcek = o.hizSonuc; Ayar.hizDurum = 1; Ayar.hizPasif.Clear(); } Ayar.Kaydet(); if (!o.kisa) Basarim.Ver(Basarim.ANTRENMAN); }   // geçilen antrenman sayılmaz
                     if (o != null && o.macaGec) StartMatch(false, false, o.kisa);
                 }
             }

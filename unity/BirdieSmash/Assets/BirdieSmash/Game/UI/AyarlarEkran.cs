@@ -83,12 +83,13 @@ namespace BirdieSmash.Game
             kdA = Yazi(L.T(KaAcik[Mathf.Clamp(Ayar.kaydirma, 0, 2)]), 12, "soluk"); c.Add(kdA);
             // Kişiye göre vuruş hızı (2026-12-13, Core/HizOlcek): Temel derste ölçülen çarpanın durumu, yeniden ölç (Temel ders açılır)
             // ve sıfırla (çarpan 1, eski eşikler). Sıfırla yerinde: menü kurulmaz, cümle değişir ve düğme gizlenir.
-            var hzA = Yazi(L.T(Ayar.hizOlcek > 0 ? HIZ_ACIK[1] : HIZ_ACIK[0]), 12, "soluk"); c.Add(hzA);
+            // 2026-12-14 (B4): durum cümlesi Ayar.hizDurum'a göre (0 ölçülmedi, 1 ders, 2 maçlardan, 3 ölçülemedi: varsayılan eşikler).
+            var hzA = Yazi(L.T(HIZ_ACIK[Mathf.Clamp(Ayar.hizOlcek > 0 ? Mathf.Max(1, Ayar.hizDurum) : Ayar.hizDurum == 3 ? 3 : 0, 0, 3)]), 12, "soluk"); c.Add(hzA);
             c.Add(Dugme(L.T(Ayar.hizOlcek > 0 ? "Hızımı yeniden ölç" : "Hızımı ölç"), Antrenmana, "dugme--hayalet"));
             if (Ayar.hizOlcek > 0)
             {
                 VisualElement sf = null;
-                sf = Dugme(L.T("Hız ayarını sıfırla"), () => { Ayar.hizOlcek = 0; Ayar.KaydetSonra(); hzA.text = L.T(HIZ_ACIK[0]); sf.style.display = DisplayStyle.None; }, "dugme--hayalet");
+                sf = Dugme(L.T("Hız ayarını sıfırla"), () => { Ayar.hizOlcek = 0; Ayar.hizDurum = 0; Ayar.hizPasif.Clear(); Ayar.KaydetSonra(); hzA.text = L.T(HIZ_ACIK[0]); sf.style.display = DisplayStyle.None; }, "dugme--hayalet");
                 c.Add(sf);
             }
             c.Add(Grup(L.T("Kamera"))); var km = Satir(); c.Add(km);
@@ -201,7 +202,8 @@ namespace BirdieSmash.Game
 
         void Antrenmana() { var once = gez.sekme; gez.Kok(); Uygula(once, false); root.Antrenman(); }
 
-        static readonly string[] HIZ_ACIK = { "Temel derste kaydırma hızın ölçülür, drop ve smaç eşikleri sana göre ayarlanır", "Drop ve smaç eşikleri senin kaydırma hızına göre ayarlı" };
+        static readonly string[] HIZ_ACIK = { "Kaydırma hızın Temel derste ya da ilk maçlarında ölçülür, drop ve smaç eşikleri sana göre ayarlanır", "Drop ve smaç eşikleri senin kaydırma hızına göre ayarlı",
+            "Drop ve smaç eşikleri maçlarındaki kaydırma hızına göre ayarlı", "Kaydırma hızın ölçülemedi, varsayılan eşikler kullanılıyor. Temel dersle yeniden ölçebilirsin" };
         static readonly string[] YAZI_ACIK = { "iPhone'un yazı boyutunu izler", "Hep aynı boyut", "En az %130, iPhone daha büyükse onu izler" };   // sistem, normal, buyuk (Ayar.MenuYaziK)
         static readonly string[] KAMERA_ACIK = {   // GameRoot.KAMERA_SIRA sırasıyla
             "TV yayın açısı: yüksekten, kortun tamamı görünür",
@@ -211,6 +213,8 @@ namespace BirdieSmash.Game
         static readonly string[,] NASIL = {
             {"Koş","Kolay ve Orta'da oyuncu topa kendisi koşar, senin işin yalnız vuruş; kısa bir dokunuşla yerini değiştirebilirsin. Zor ve Usta'da koşmak sende: dokun = oraya koş, yavaş sürükle = parmağı izle. Zor'da geç kalırsan oyuncun topa kendisi koşar, dokunursan yine sen yönlendirirsin"},
             {"Forehand / backhand","Top raket tarafında gelirse forehand, öbür tarafta backhand. Backhand clear kısa kalır, drive yavaşlar, smaç olmaz; topu forehand tarafına alacak şekilde dur"},
+            // 2026-12-14 (B4/B5): parmak izinin üç sınıfı hiçbir yerde anlatılmıyordu (Hud.Iz, renk + kalınlık + desen).
+            {"Parmak izi","İzin rengi ve şekli vuruşun gücünü söyler: ince kesik mavi çizgi yumuşak vuruş (drop, blok, slice), düz beyaz orta (clear, lift), kalın konturlu limon sert (smaç, drive). Vuruşun adı izin ucunda kısa süre görünür"},
             {"Akış","Üst üste 4 tam orta: çizgiler altın olur, hedef büyür, şarkıya armoni girer"},
             {"Derinlik","Topun yerdeki gölgesi ve ona bağlı ince çizgi yüksekliği gösterir. Top sana inerken son saniyede yer çizgisi ve büzülen iniş halkası belirir; kalın ve ortası noktalıysa yetişiyorsun, inceyse yetişmiyorsun"},
             {"Nefes","Smaç, sıçrama ve uzanma nefes yakar; nefesin düşünce yavaşlarsın ve smaç zayıflar. Clear atıp sayı arasında dinlen. Topu tepeden alırsan smaç dikleşir"},
@@ -218,7 +222,7 @@ namespace BirdieSmash.Game
             // 2026-10-26 ekipman v2 ve karakter: 5 çubuk ve tarz bir satırla anlatılır (yalnız Unity; HTML donduruldu)
             {"Çubuklar ve tarz","Atölye'de takımının 5 çubuğu var (50 nötr); her modelin kartı artısını ve eksisini tek cümleyle yazar, en iyi parça yok. Gelişim puanların çubuğun ucuna ayrı renkle ve +n yazısıyla eklenir. Tarzın bir artısı ve bir eksisi var, en iyi tarz yok; fark yarattığı an kortta adıyla yazılır. Ücretsiz, istediğin an değiştir"}};
         // NASIL satırlarının karşılık görevi (veri/antrenman.json id'leri; null = görev yok). Sıra NASIL ile aynı.
-        static readonly string[] NASIL_GOREV = { "split", "drive", null, "derin", null, null, null };
+        static readonly string[] NASIL_GOREV = { "split", "drive", "drop", null, "derin", null, null, null };
         void NasilKur(VisualElement p)
         {
             SayfaBasi(p, "Nasıl oynanır");
