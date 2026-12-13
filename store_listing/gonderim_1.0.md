@@ -16,6 +16,15 @@ TestFlight denemesi 237'de yeniden yapılır. Mağaza metinleri sınır içinde 
 Ekran görüntüleri 5 Kas tarihli (menüler 22 Kas'ta yenilendi): oyun karelerini gösterdikleri için gönderimi engellemez,
 yenilemek isteğe bağlı. Android/Play hattı yok; bu gönderim yalnız App Store. Kalan adımlar aşağıdaki listeyle aynı.
 
+## 2026-12-14 mağaza sayfası güncellemesi (dal magaza-sayfasi-9dil, PR yok)
+- Ad dokuz dilde `Birdie Smash: Badminton` (ja/ko/zh-Hant/th kendi kelimesiyle); alt başlık, anahtar kelime, tanıtım
+  metni ve açıklama dokuz dilde yeniden yazıldı (`store_listing/<dil>/`). Eski açıklamadaki yanlışlar düzeldi: kort sayısı
+  dört değil beş, zorluk ve koşu ayrı ayarlar, banner yalnız ana ekranda.
+- Reklam düzeni değişiyor (aynı kanaldaki reklam işi): açıklamadaki "Reklam ve satın alma" paragrafı ve App Review
+  Notes'taki reklam cümlesi o iş birleşince güncellenmeli. Yedek metinler `/mnt/project-files/birdie/magaza/metinler/`.
+- Ekran görüntüleri dokuz dil, yedi kare (`tool/magaza_gorsel.py`, sıra ve başlıklar orada). Video senaryosu
+  `preview_video/SENARYO.md`. ASC'ye yükleme yasin'in elinden; app-store-surum.yml bu işte çalıştırılmadı.
+
 ## Durum 2026-11-29: kalan adımlar (yeni oturum buradan başlar)
 
 Bitti (11-21 Kas): 1 yetenek, 2 AdMob (kimlikler, GDPR, IDFA mesajı, ödeme profili), 3 bilgi, 5 fiyat, 6 IAP (5 ürün;
