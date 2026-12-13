@@ -297,7 +297,7 @@ namespace BirdieSmash.Core
         {
             if (ogr != null) { var a = OgrA(); if (a != null && a.bilgi == null) server = a.servis != null ? "me" : "op"; if (a != null && a.drill) OgrCagriSec(true); }   // antrenman: servis adımında sen, vuruş adımında antrenör yüksek servisle başlatır
             bool koru = SonsuzKarsi && ogr.dene > 0; float kmx = me.x, kmy = me.y, kox = op.x, koy = op.y;   // Sonsuz ralli: yeni top olduğu yerden
-            s = null; me.vx = me.vy = 0; op.mvx = op.mvy = 0; me.tx = float.NaN; me.stun = 0; rally = 0; driveSeri = 0; between = false; icpt = null; serveMsg = ""; ImzaSifirla(); me.fakeUntil = -9; aldatHile = false;
+            s = null; me.vx = me.vy = 0; op.mvx = op.mvy = 0; me.tx = float.NaN; me.stun = 0; rally = 0; driveSeri = 0; blokSeri = 0; between = false; icpt = null; serveMsg = ""; ImzaSifirla(); me.fakeUntil = -9; aldatHile = false;
             string sv = server, side = ServeSide(sv), rv = sv == "me" ? "op" : "me";
             float[] sb = BoxX(sv, side), rb = BoxX(rv, side);
             if (sv == "me") { me.x = (sb[0] + sb[1]) / 2; me.y = Court.NET + Court.SSL + 1.4f; op.x = (rb[0] + rb[1]) / 2; op.y = Court.NET - Court.SSL - 1.6f; }
@@ -512,6 +512,7 @@ namespace BirdieSmash.Core
         // sıradan bir top gibiydi; şimdi iki oyuncu file boyunda hızlanan bir alışverişe girer ve önce yavaşlayan kaybeder.
         // driveSeri = bu vuruştan önce arka arkaya kaç drive gitti (StartFlight sayar, ralli başında 0).
         public int driveSeri;
+        public int blokSeri; public const float BLOK_SERI_SAPMA = .5f, BLOK_SERI_TAVAN = 2f;   // art arda blok (SwipeShot)
         public const float DRIVE_ARTIS = .05f, DRIVE_TAVAN = .2f;
         float DriveHiz() { return 1 + Math.Min(DRIVE_TAVAN, DRIVE_ARTIS * (s != null && s.vurus == "drive" ? driveSeri + 1 : 0)); }
 
@@ -596,7 +597,7 @@ namespace BirdieSmash.Core
         {
             R = new Reach();
             if (y <= Court.NET || z < .12f || z > 3.1f) return false;
-            float d = Hyp(x - mx, y - my); bool kill = y - Court.NET < 2.3f && z > Court.NETH + .2f;
+            float d = Hyp(x - mx, y - my); bool ks = sert && uzak == null, kill = y - Court.NET < (ks ? KILL_D_SERT : KILL_D) && z > Court.NETH + (ks ? KILL_Z_SERT : KILL_Z);
             float R1 = KE ? 1.45f : 1.15f, R2 = (KE ? 2.2f : 1.75f) * GS.uzanma * GS.erisim;   // uzanma: Duvar tarzı +%6 (2026-10-26)
             if (d <= R1) { R = new Reach { lunge = false, over = z > 2.0f, kill = kill, d = d }; return true; }
             if (d <= R2 && z < 1.5f) { R = new Reach { lunge = true, d = d }; return true; }
@@ -607,6 +608,12 @@ namespace BirdieSmash.Core
             if (!easy && d <= R1 + USTA_UZAN && z >= 1.5f && z <= 2.6f) { R = new Reach { uzan = true, over = z > 2.0f, d = d }; return true; }
             return false;
         }
+        // Kill bölgesi (2026-12-13, ML-Agents raporu r7; yasin "rapordaki önerilen düzeltmeleri ekleyelim"): eğitilen ajan 3.840 maçın
+        // hepsini file önünde durup kill/block ile kazandı (sayı 42.240'a 528). Kolay ve Orta'da bölge eski hâliyle kalır (oyuncunun
+        // tanıdığı his); Zor ve Usta'da (sert) fileye daha yakın ve daha yüksek top ister. Hazırlık klibi (ShotClass) eski sınırla
+        // seçilir: yalnız görünüm, kenardaki topta kill duruşu gösterip sert vuruşa dönebilir. Online (uzak) maçta iki insan oynar: eski
+        // bölge (sert orada yalnız !easy'dir, rakip zorluğu değil). Sayılar tahmin; ölçü ML raporu + BotMac.
+        public const float KILL_D = 2.3f, KILL_Z = .2f, KILL_D_SERT = 1.9f, KILL_Z_SERT = .32f;
         public const float USTA_UZAN = .4f, UZAN_SAPMA = .3f;   // bot ölçümü (Tur 1/2 Usta, 200 maç): uzanmasız %49, .3 %58, .4 %57, .5 %67
         public float ErisimIc { get { return KE ? 1.45f : 1.15f; } }   // görünüm: Usta erişim halkaları (ShuttleView)
         public int uzanSay;
@@ -692,6 +699,10 @@ namespace BirdieSmash.Core
             // Baskı oyuncuya da (2026-10-29): rakibin smaç/drive'ına son anda yetişince sapma +.35 (bot ölçümü: yalnız rakibe
             // baskı Tur 1 Kolay kazanmayı %87 → %100 yaptı; iki yönlü baskıyla denge kapısına döner).
             float sig = ((q == "perfect" ? .1f : q == "good" ? .35f : .9f) + (I.lunge ? .4f : 0) + (I.uzan ? UZAN_SAPMA : 0) + (icpt != null && icpt.who == "me" && icpt.zor ? .35f : 0)) / GS.kontrol;
+            // Art arda blok (2026-12-13, ML-Agents raporu r7): otomatik koşuda ajanın sayılarının çoğu bloktu. Aynı rallide ikinci
+            // bloktan itibaren her blok sapmayı +BLOK_SERI_SAPMA büyütür (en çok 3 kat); başka vuruş seriyi sıfırlar. Online maçta yok
+            // (iki insan; ikiz maç ölçümünde uzak temas sapması .08 → .11 m oluyordu).
+            if (type == "block" && uzak == null) { blokSeri++; sig *= 1 + Math.Min(BLOK_SERI_TAVAN, BLOK_SERI_SAPMA * (blokSeri - 1)); } else blokSeri = 0;
             if (me.nefes < .4f) sig *= GS.yorgunSapma;   // Havlu grip (2026-10-26): nefes azken sapma yarıya iner; nötr 1
             if (HD != null) HileUygula(HD, ref q, ref slice, ref sig);   // marjinal konum: kötü vuruş olasılığı ve sapma
             Func<float> g = () => (R01() + R01() + R01() - 1.5f) * sig * 1.4f;
@@ -874,6 +885,8 @@ namespace BirdieSmash.Core
             }
         }
 
+        public const float FILE_ONU_M = 2.0f, FILE_ONU_LOB = .45f, FILE_ONU_LOB_SERT = .75f, FILE_ONU_GEVSEK = .3f;
+        public int fileOnuLob;   // rakibin file önündeki oyuncuya kaldırdığı top (BotMac, ML raporu)
         void OpHit()
         {
             var I = icpt;
@@ -900,8 +913,13 @@ namespace BirdieSmash.Core
                 if (b == "gevsek") { Shuttle.Aim(hx, hy, hz, Court.MID + (R01() - .5f) * 1.2f, Court.NET + 1.0f, true, 1.15f, out vx, out vy, out vz); StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drop", false, q); return; }
                 type = b;
             }
+            // File önü cezası (2026-12-13, ML-Agents raporu r7): oyuncu fileye yapışınca rakip kısa top (drop/drive) yerine arkaya kaldırır;
+            // eskiden ajan file önünde bekleyip her dönüşü kill/block ile bitiriyordu. Olasılık rakibin zorluğuyla artar (sert = Zor/Usta),
+            // baskıdaki (I.zor) rakip seçemez. Aynı durumda gevşek top hediyesi de seyrekleşir.
+            bool kamp = uzak == null && ogr == null && Dril == null && !I.zor && me.y - Court.NET < FILE_ONU_M;
+            if (kamp && (type == "drop" || type == "drive") && R01() < (sert ? FILE_ONU_LOB_SERT : FILE_ONU_LOB)) { type = I.overhead ? "clear" : "lift"; fileOnuLob++; }
             // Rakip file önünde arada gevşek top bırakır: sana öldürme şansı.
-            if (type == "drop" && !I.overhead && hy > Court.NET - 2.6f && r0 < .35f / stil.hucum)   // hücumcu rakip gevşek top az bırakır
+            if (type == "drop" && !I.overhead && hy > Court.NET - 2.6f && r0 < .35f / stil.hucum * (kamp ? FILE_ONU_GEVSEK : 1))   // hücumcu rakip gevşek top az bırakır
             {
                 Shuttle.Aim(hx, hy, hz, SonsuzYarim ? YarimX(Court.MID + (R01() - .5f) * 2.4f) : Court.MID + (R01() - .5f) * 2.4f, Court.NET + 1.0f, true, 1.15f, out vx, out vy, out vz);
                 StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drop", false, q); return;

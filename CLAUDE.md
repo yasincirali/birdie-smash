@@ -31,6 +31,9 @@ onay beklemeden yap, sonunda Türkçe özetle; push saatleri kuralı (hafta içi
   (bu hat), `.mcp.json` → `blender` MCP (yalnız PC), bulut `tool/bulut_kurulum.sh`
   (bpy + Mesh2Motion kütüphanesi). Hareket kaynağı önceliği: kendi pozlarımız →
   Mesh2Motion/CMU (CC0/serbest) → Mixamo (elle, yasin'ın hesabı).
+- **ML-Agents (yasin 2026-12-13):** ayrı proje `unity/BirdieEgitim` (Core kopyası `tool/mlagents/hazirla.sh`); oyunun manifest'ine
+  ML-Agents/Inference **eklenmez** (yayın build'i boyutu ve açılışı). Eğitim + denge raporu `ml-egitim.yml` (`ml/**` push), rapor
+  `ml-rapor` dalında; Unity'siz deneme `tool/mlagents/rapor_deneme.sh`. Ayrıntı `unity/BirdieEgitim/README.md`.
 - Karakter: `tool/karakter/` (bpy, IK rig, klipler → Unity'ye FBX: `unity/BirdieSmash/Assets/Resources/karakter/`). Raket HEP sağ elde: backhand ayrı klip, aynalama yok. Ayak işi badminton: split step, chassé, öne adım, arkaya çapraz. Renderlar
   `/mnt/project-files/birdie-smash/` altında.
 

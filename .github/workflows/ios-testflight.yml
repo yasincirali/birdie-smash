@@ -19,6 +19,10 @@ on:
       - 'docs/**'
       - 'store_listing/**'
       - '**/*.md'
+      # ML-Agents eğitim projesi oyunun build'ine girmez (2026-12-13): yalnız onu değiştiren birleşme TestFlight açmasın.
+      - 'unity/BirdieEgitim/**'
+      - 'tool/mlagents/**'
+      - '.github/workflows/ml-egitim.yml'
   workflow_dispatch:
 
 concurrency:
