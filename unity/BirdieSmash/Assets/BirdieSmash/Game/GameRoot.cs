@@ -590,7 +590,7 @@ namespace BirdieSmash.Game
                     bittiUst = L.T(Ayar.YolAd) + " · " + L.T("{0}. basamak", n + 1) + " · " + L.T(UstaYolu.Basamak(n).yer);
                 }
             }
-            // 2026-10-26 Günün maçı: günde bir kez, kazanınca +40 Tüy, +30 XP. Kayıp normal maç ödülünü alır, bugünün ödülü açık kalır.
+            // 2026-10-26 Günün maçı: günde bir kez, kazanınca +Gunluk.OdulTuy (100) Tüy, +30 XP. Kayıp normal maç ödülünü alır, bugünün ödülü açık kalır.
             if (mod == Mod.Gunluk && gunluk != null && won && Ayar.ilerleme.GunlukKazan(gunluk.tarih))
             { ekTuy = Gunluk.OdulTuy; ekXp = Gunluk.OdulXp; ekAd = "Günün maçı"; kNot = "Günün maçı kazanıldı."; Basarim.Ver(Basarim.GUNUN_MACI); }
             if (M.okudun > 0) { Ayar.ilerleme.ImzaOkuSay(M.okudun); if (Ayar.ilerleme.ImzaOkunan >= Basarim.IMZA_OKUR_HEDEF) Basarim.Ver(Basarim.IMZA_OKUR); }

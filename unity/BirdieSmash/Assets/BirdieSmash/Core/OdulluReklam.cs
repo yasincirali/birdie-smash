@@ -9,6 +9,9 @@
 //  - 2026-12-03 (yasin kartı, 1.0 testinde "maç sonu reklamı her zaman göstermeyelim mi"): GUNLUK 1 → 5, yani ilk 3 galibiyetten
 //    sonra her uygun maçta teklif, günde en çok 5 izleme. Gelir önceliği bilerek seçildi; kozmetik payı yukarıdaki %45 bandını
 //    aşabilir. Tüy kıtlığı şikâyeti gelirse ilk ayar burası (ya da Ek oranı), fiyat dosyaları değil.
+//  - 2026-12-14 (profil değerlendirmesi C6): ölçüm aracı modeller/kol/bel/ayakı ve bu reklamı saymıyordu; doğru ölçüyle Sv 30
+//    payı reklamsız ~%9'du. Reklamı artırmak "oyunu bozmayan reklam" hedefine ters düştüğü için fiyatlar yarıya indi ve Günün maçı
+//    ödülü 100 oldu; GUNLUK ve Ek aynı. Şimdi reklamsız ~%24, günde 2 ~%34, 5 ~%50 (tool/ekonomi_denge.py).
 //  - İlk 3 galibiyete kadar hiç (yeni oyuncu önce oyunu tanır), maç başına en çok 1 (düğme tek yuvada, bir kez).
 //  - Kartın tek ikincil yuvası doluysa (antrenman önerisi, yükselt, Usta daveti, maçın anı…) o maç teklif yok; ana düğme
 //    hiç yer değiştirmez.

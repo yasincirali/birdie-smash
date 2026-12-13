@@ -1247,7 +1247,7 @@ static class BotMac
         }
         // (1d) Tüy dengesi (2026-11-01, yasin: "hemen her şeyi alabilememesi lazım"; tool/ekonomi_denge.py): nadirlik bantları
         // birbirine karışmaz (her sınıfın en ucuzu bir alt sınıfın en pahalısından pahalı) ve kozmetik kataloğu, Sv 30'a gelen
-        // ücretsiz oyuncunun güçten artan Tüy'ünün (~19.000) en az iki katıdır: oyuncu seçer, her şeyi toplayamaz.
+        // ücretsiz oyuncunun güçten artan Tüy'ünün (2026-12-14: ~29.000, katalog ~124.000) en az iki katıdır: oyuncu seçer, her şeyi toplayamaz.
         {
             string[] sinif = { "siradan", "nadir", "destansi", "mistik" };
             for (int i = 1; i < sinif.Length; i++)
