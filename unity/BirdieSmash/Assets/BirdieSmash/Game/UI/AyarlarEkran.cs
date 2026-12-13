@@ -172,6 +172,8 @@ namespace BirdieSmash.Game
                 ? "https://murphysoft.app/birdie-smash/privacy/" : "https://murphysoft.app/birdie-smash/gizlilik/"); }));
             c.Add(Dugme(L.T("Destek") + "  ↗", () => { Application.OpenURL(en
                 ? "https://murphysoft.app/birdie-smash/support/" : "https://murphysoft.app/birdie-smash/destek/"); }));
+            // 2026-12-14 reklam paketi 5: AB/BK'de rıza veren oyuncu reklam kararını buradan değiştirir (UMP şartı); yalnız gerekliyse görünür.
+            if (ReklamSdk.GizlilikGerekli) c.Add(Dugme(L.T("Reklam gizlilik seçenekleri") + "  ›", ReklamSdk.GizlilikAc, null, L.T("Reklam iznini değiştir")));
             // 2026-12-05 inceleme (fikir 07:09 #2): Dükkân "Ayarlar'da iCloud'u açarsan" diyordu, burada satır yoktu; iCloud zaten
             // iPhone Ayarları'ndan açılır (uygulamanın iCloud ayarına derin bağlantı yok, app-settings: başka sayfa açar). Tek bilgi
             // satırı, düğme değil: durum yazıyla (✓ yalnız süs, anlam cümlede), kapalıysa doğru yol.

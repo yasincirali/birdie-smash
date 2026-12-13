@@ -14,6 +14,10 @@ namespace BirdieSmash.Game
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-14 isteğe bağlı reklam yerleri (Game/UI/ReklamYerleri.cs, Core/OdulluReklam): günlük hediye, kostüm denemesi, sezon katlama, gizlilik
+            {"Günlük hediye","Daily gift"},{"Bir hediye daha","One more gift"},{"Bugünkü hediyen hazır, dokun al","Today's gift is ready, tap to collect"},{"Reklam izle, al","Watch an ad to collect"},
+            {"Bir maç giy · reklam izle","Wear it for a match · watch an ad"},{"Sonraki maçında giyersin, sonra eski seçimin döner","You wear it in your next match, then your old pick comes back"},
+            {"Sezon ödülünü bir kez daha al","Get your season reward once more"},{"Reklam gizlilik seçenekleri","Ad privacy options"},{"Reklam iznini değiştir","Change your ad consent"},
             // 2026-12-14 lig sezonu (Core/Sezon, Derece.cs, ArkadasUgs.cs, AnaEkran.cs çevrimiçi çipi)
             {"Sezon {0} · {1} kaldı","Season {0} · {1} left"},{"Sezon: {0}","Season: {0}"},{"Sezon bitti","Season over"},{"{0} gün","{0}d"},{"{0} sa","{0}h"},{"{0} dk","{0}m"},
             {"Sezon bitti. En yüksek ligin {0} oldu: +{1} Tüy eklendi.","Season over. Your best league was {0}: +{1} Feathers added."},

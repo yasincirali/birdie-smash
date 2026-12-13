@@ -1380,6 +1380,43 @@ static class BotMac
             for (int i = 0; i < 3; i++) { if (OdulluReklam.Uygun(od, yarin, 9, 80, false, false, true)) Fail("ödüllü reklam: 3 retten sonra 3 maç susmalı (" + i + ")"); OdulluReklam.KartKapandi(od, false, false); }
             if (!OdulluReklam.Uygun(od, yarin, 9, 80, false, false, true)) Fail("ödüllü reklam: 3 maç sustuktan sonra dönmeli");
             if (OdulluReklam.Durum.Oku(od.Yaz()).Yaz() != od.Yaz() || OdulluReklam.Durum.Oku("bozuk").bugun != 0) Fail("ödüllü reklam: kayıt gidiş-dönüş");
+            // 2026-12-14 isteğe bağlı reklam paketi (1+2+3+5): online günde 3, final +%100 ve sus'a takılmaz, hediye, deneme, ortak tavan 10
+            {
+                var Y = OdulluReklam.Yer.Online; var dn = new OdulluReklam.Durum(); string g1 = OdulluReklam.Gun(new DateTime(2026, 12, 14, 10, 0, 0));
+                if (OdulluReklam.Uygun(Y, dn, g1, 2, 0, false, false, true)) Fail("online reklam: ilk 3 galibiyette çıkmamalı");
+                if (!OdulluReklam.Uygun(Y, dn, g1, 9, 0, false, false, true) || OdulluReklam.Uygun(Y, dn, g1, 9, 0, false, false, false) || OdulluReklam.Uygun(Y, dn, g1, 9, 0, false, true, true)) Fail("online reklam: yalnız hazır ve bu maç denenmemişken");
+                for (int i = 0; i < OdulluReklam.ONLINE_GUNLUK; i++) OdulluReklam.Izlendi(dn, g1, Y);
+                if (OdulluReklam.Uygun(Y, dn, g1, 9, 0, false, false, true)) Fail("online reklam: günde en çok " + OdulluReklam.ONLINE_GUNLUK);
+                if (!OdulluReklam.Uygun(dn, g1, 9, 80, false, false, true) || dn.Bugun(g1) != 0) Fail("online izleme normal maçın günlük sayacını yememeli");
+                var ds = new OdulluReklam.Durum { sus = 2 };
+                if (OdulluReklam.Uygun(Y, ds, g1, 9, 0, false, false, true)) Fail("online reklam: 3 ret susması ortak olmalı");
+                if (!OdulluReklam.Uygun(OdulluReklam.Yer.Final, ds, g1, 9, 50, true, false, true)) Fail("final reklamı sus'a ve başka ikincile takılmamalı");
+                if (OdulluReklam.Uygun(OdulluReklam.Yer.Final, ds, g1, 9, 50, false, true, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Final, ds, g1, 9, 0, false, false, true)) Fail("final reklamı maçta bir kez, ödül varken");
+                if (OdulluReklam.FinalEk(120) != 120 || OdulluReklam.FinalEk(0) != 0) Fail("final reklamı +%100 olmalı");
+                var gf = SvGear(5, 100); var of = new OdulSonuc { tuy = 60 }; int ef = gf.ReklamOduluFinal(of);
+                if (ef != 60 || of.tuy != 120 || gf.eko.tuy != 160) Fail("final reklam ödülü yalnız Tüy +%100 olmalı");
+                // günlük hediye: bedava bir kez (yeni oyuncuya da), reklamlısı ilk 3 galibiyetten sonra bir kez; yeni gün baştan
+                var dh = new OdulluReklam.Durum();
+                if (OdulluReklam.HediyeAsama(dh, g1) != 0 || OdulluReklam.Uygun(OdulluReklam.Yer.Hediye, dh, g1, 9, 0, false, false, true)) Fail("hediye: önce bedava");
+                if (!OdulluReklam.HediyeAl(dh, g1) || OdulluReklam.HediyeAl(dh, g1)) Fail("hediye: bedava günde bir kez");
+                if (!OdulluReklam.Uygun(OdulluReklam.Yer.Hediye, dh, g1, 9, 0, false, false, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Hediye, dh, g1, 1, 0, false, false, true)) Fail("hediye: reklamlı ikinci hediye ilk 3 galibiyetten sonra");
+                OdulluReklam.Izlendi(dh, g1, OdulluReklam.Yer.Hediye);
+                if (OdulluReklam.HediyeAsama(dh, g1) != 2 || OdulluReklam.Uygun(OdulluReklam.Yer.Hediye, dh, g1, 9, 0, false, false, true)) Fail("hediye: reklamlı da günde bir kez");
+                string g2 = OdulluReklam.Gun(new DateTime(2026, 12, 15, 8, 0, 0));
+                if (OdulluReklam.HediyeAsama(dh, g2) != 0) Fail("hediye: yeni gün baştan");
+                // kostüm denemesi günde 2
+                var dd = new OdulluReklam.Durum(); var D = OdulluReklam.Yer.Deneme;
+                for (int i = 0; i < OdulluReklam.DENEME_GUNLUK; i++) { if (!OdulluReklam.Uygun(D, dd, g1, 9, 0, false, false, true)) Fail("deneme: hakkı olmalı " + i); OdulluReklam.Izlendi(dd, g1, D); }
+                if (OdulluReklam.Uygun(D, dd, g1, 9, 0, false, false, true)) Fail("deneme: günde en çok " + OdulluReklam.DENEME_GUNLUK);
+                // ortak tavan: hangi yerden olursa olsun günde TOPLAM_GUNLUK izleme
+                var dt = new OdulluReklam.Durum();
+                for (int i = 0; i < OdulluReklam.TOPLAM_GUNLUK; i++) OdulluReklam.Izlendi(dt, g1, OdulluReklam.Yer.Sezon);
+                if (OdulluReklam.Uygun(dt, g1, 9, 80, false, false, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Final, dt, g1, 9, 80, false, false, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Sezon, dt, g1, 9, 0, false, false, true)) Fail("ortak günlük tavan " + OdulluReklam.TOPLAM_GUNLUK);
+                if (!OdulluReklam.Uygun(dt, g2, 9, 80, false, false, true)) Fail("ortak tavan yeni günde sıfırlanmalı");
+                // kayıt: yeni alanlar gidiş-dönüş, eski 4 alanlı kayıt okunur (toplam = o günün normal izlemeleri)
+                var dk = OdulluReklam.Durum.Oku(dh.Yaz()); if (dk.Yaz() != dh.Yaz() || dk.hediye != 2) Fail("reklam kaydı yeni alanlarla gidiş-dönüş");
+                var de = OdulluReklam.Durum.Oku(g1 + "|4|1|0"); if (de.bugun != 4 || de.ret != 1 || de.Toplam(g1) != 4 || de.Online(g1) != 0) Fail("eski reklam kaydı okunmalı");
+            }
         }
         { var ga = SvGear(14, Kozmetik.Bul(Kozmetik.SAPKA, "sovalye").fiyat + Kozmetik.Bul(Kozmetik.YUZ, "gunes").fiyat + 200); var ha = ga.Hesap(); if (!Kozmetik.Al(ga, Kozmetik.SAPKA, "sovalye", "yok") || !Kozmetik.Al(ga, Kozmetik.YUZ, "gunes", "yok")) Fail("Sv 14'te şövalye kaskı ve güneş gözlüğü alınmalı");
           var hb = ga.Hesap(); if (Gear.Cubuklar(ha).Zip(Gear.Cubuklar(hb), (p, q) => p - q).Any(v => v != 0)) Fail("aksesuar alımı gücü değiştirdi"); }
