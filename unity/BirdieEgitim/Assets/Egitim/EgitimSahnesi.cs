@@ -70,6 +70,7 @@ namespace BirdieSmash.Egitim
         // Ajan bölüm başında sorar. Rapor: planın sıradaki maçı (bitince null). Eğitim: müfredat sınırları içinde rastgele rakip.
         public OrtamAyar YeniMac(BirdieAjan ag)
         {
+            Iz("YeniMac");
             if (plan != null) return plan.Siradaki();
             var p = Academy.Instance.EnvironmentParameters;
             vurusOdulu = p.GetWithDefault("vurus_odulu", .01f);
@@ -82,16 +83,23 @@ namespace BirdieSmash.Egitim
             };
         }
 
+        int iz = 0;   // ilk adımların izi: 13 Ara CI'da sıfırlamada SIGSEGV yerini bulmak için (yönetilen yığın basılmıyordu)
+        void Iz(string m) { if (iz < 12) { iz++; UnityEngine.Debug.Log("[Egitim] iz " + m); } }
+
         void Update()
         {
+            Iz("Update");
             var sw = Stopwatch.StartNew();
             while (sw.ElapsedMilliseconds < BUTCE_MS)
             {
                 bool hepsiBos = true;
                 foreach (var ag in ajanlar) if (!ag.bos) { hepsiBos = false; ag.RequestDecision(); }
                 if (hepsiBos) { Bitir(); return; }
+                Iz("EnvironmentStep önce");
                 Academy.Instance.EnvironmentStep();
+                Iz("EnvironmentStep sonra");
                 foreach (var ag in ajanlar) ag.Ilerle();
+                Iz("Ilerle sonra");
             }
         }
 
