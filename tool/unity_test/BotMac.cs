@@ -208,6 +208,7 @@ static class BotMac
         ServisSaatleri();   // 2026-11-07 inceleme: online servis saati + çekilme (Core/Uzak)
         Oturumlar();   // 2026-11-20 online oturum: selamlaşma, servis kurası, gecikme ölçümü, kopma (Core/Oturum)
         Ligler(); Kartlar();   // 2026-11-07 online: lig puanı (Core/Lig), oyuncu kartı (Core/OyuncuKarti)
+        Sezonlar();   // 2026-12-14 lig sezonu (Core/Sezon) ve ligin iCloud seçimi (BulutKayit.LigSec)
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
         HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
@@ -2678,6 +2679,47 @@ static class BotMac
         if (rozet != 4 || z.kupa != 1140 || z.taban != 700) Fail("sezon sonu: rozet " + rozet + " kupa " + z.kupa + " taban " + z.taban);
         var g = Lig.Oku(Lig.Yaz(D[7])); if (Math.Abs(g.r - D[7].r) > .01 || g.kupa != D[7].kupa || g.taban != D[7].taban || g.mac != D[7].mac) Fail("lig kaydı gidiş-dönüş");
         if (Lig.Oku("bozuk").r != 1500) Fail("bozuk lig kaydı varsayılana dönmeli");
+    }
+
+    // Lig sezonu (2026-12-14, Core/Sezon): takvim herkese aynı (28 gün, 2026-12-14 UTC); eski kayıt (sezon -1) ilk denetimde
+    // kesilmez; biten sezonda kupa %60, ödül en yüksek lige göre ve yalnız ilk biten sezona; saat geri alınınca dokunulmaz;
+    // hiç oynamayan oyuncu yeni sezonda ödül almaz (rozet -1). Kayıt 8 alan, eski 7 alanlı okunur. Lig iCloud görüntüsünde,
+    // kopya seçimi XP değil dereceli maç sayısıyla (LigSec).
+    static void Sezonlar()
+    {
+        var t0 = new DateTime(2026, 12, 14, 0, 0, 0, DateTimeKind.Utc);
+        if (Sezon.No(t0) != 0 || Sezon.No(t0.AddDays(27.99)) != 0 || Sezon.No(t0.AddDays(28)) != 1 || Sezon.No(t0.AddSeconds(-1)) != -1) Fail("sezon: numara");
+        if (Sezon.Bitis(0) != t0.AddDays(28) || Sezon.Kalan(t0.AddDays(27)) != TimeSpan.FromDays(1)) Fail("sezon: bitiş/kalan");
+        if (Sezon.Odul(-1) != 0 || Sezon.Odul(0) != 50 || Sezon.Odul(5) != 500 || Sezon.Odul(99) != 500) Fail("sezon: ödül tablosu");
+        // eski kayıt: sezon yazılır, kupa aynı, ödül yok
+        var e = Lig.Oku("1600;80;0.06;1900;1800;20;4"); if (e.sezon != -1) Fail("sezon: 7 alanlı kayıt -1 okunmalı");
+        var d = Sezon.Denetle(e, t0.AddDays(3)); if (!d.degisti || d.tuy != 0 || e.kupa != 1900 || e.sezon != 0) Fail("sezon: eski kayıt ilk denetimde kesilmemeli");
+        if (Sezon.Denetle(e, t0.AddDays(10)).degisti) Fail("sezon: aynı sezonda değişmemeli");
+        // sezon biter
+        d = Sezon.Denetle(e, t0.AddDays(30));
+        if (d.biten != 0 || d.rozet != 4 || d.tuy != 350 || e.kupa != 1140 || e.taban != 700 || e.sezon != 1 || e.enYuksekLig != -1) Fail("sezon: bitiş " + d.rozet + " " + d.tuy + " " + e.kupa);
+        // oynamadan bir sezon daha: ödül yok, kupa yine %60
+        d = Sezon.Denetle(e, t0.AddDays(58)); if (d.tuy != 0 || e.kupa != 684 || e.sezon != 2) Fail("sezon: oynamayan ödül almamalı");
+        // saat geri: dokunma
+        if (Sezon.Denetle(e, t0.AddDays(1)).degisti || e.sezon != 2) Fail("sezon: saat geri alınınca geri sarılmamalı");
+        // çok sezon atlama: tek ödül
+        var u = new LigDurum { mac = 30, kupa = 2600, taban = 2500, enYuksekLig = 5, sezon = 0 };
+        d = Sezon.Denetle(u, t0.AddDays(28 * 5 + 1)); if (d.tuy != 500 || u.sezon != 5 || u.kupa >= 2600 * .6) Fail("sezon: çok sezon atlama " + d.tuy + " " + u.kupa);
+        // yeni sezonda oynayan rozet alır
+        var o = new LigDurum { mac = 10, kupa = 800, taban = 700, enYuksekLig = -1, sezon = 3 }; Lig.Sonuc(o, new LigDurum(), true);
+        if (o.enYuksekLig != Lig.LigNo(o.kupa)) Fail("sezon: yeni sezonda ilk maç rozet yazmalı");
+        // kayıt gidiş-dönüş
+        var g = Lig.Oku(Lig.Yaz(o)); if (g.sezon != 3 || g.enYuksekLig != o.enYuksekLig) Fail("sezon: kayıt gidiş-dönüş");
+        // bulut: lig görüntüde, LigSec mac > sezon > yerel
+        if (Array.IndexOf(BulutKayit.METIN, Lig.ANAHTAR) < 0) Fail("bulut: lig buluta gitmeli");
+        Func<string, string> gor = lig => BulutKayit.Goruntu(k => k == Lig.ANAHTAR ? lig : k == "tuytop_ekonomi" ? "{\"tuy\":5,\"xp\":100}" : null, k => null);
+        string az = Lig.Yaz(new LigDurum { mac = 3, sezon = 1 }), cok = Lig.Yaz(new LigDurum { mac = 9, sezon = 1 }), yeni = Lig.Yaz(new LigDurum { mac = 3, sezon = 2 });
+        if (BulutKayit.LigSec(az, gor(cok)) != cok || BulutKayit.LigSec(cok, gor(az)) != cok) Fail("bulut: çok maçlı lig kazanmalı");
+        if (BulutKayit.LigSec(az, gor(yeni)) != yeni || BulutKayit.LigSec(az, gor(az)) != az) Fail("bulut: eşit maçta yeni sezon, yine eşitse yerel");
+        if (BulutKayit.LigSec(null, gor(az)) != az || BulutKayit.LigSec(az, gor(null)) != az || BulutKayit.LigSec(az, null) != az) Fail("bulut: lig yoksa olan kalmalı");
+        var ac = new Dictionary<string, string>(); BulutKayit.Ac(gor(cok), (k, v) => ac[k] = v, (k, v) => { });
+        if (!ac.ContainsKey(Lig.ANAHTAR) || ac[Lig.ANAHTAR] != cok) Fail("bulut: lig yeni cihaza açılmalı");
+        Console.WriteLine("sezon: 28 gün, ödül " + string.Join("/", Sezon.ODUL) + " Tüy, eski kayıt kesilmez, lig iCloud'da");
     }
 
     // Oyuncu kartı (Core/OyuncuKarti): gidiş-dönüş; bilinmeyen kategori/öğe, uzun ve ayırıcı içeren değerler, eski sürüm düşer.

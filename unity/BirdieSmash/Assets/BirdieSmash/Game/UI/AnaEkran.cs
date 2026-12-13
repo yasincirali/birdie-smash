@@ -119,7 +119,15 @@ namespace BirdieSmash.Game
             CipAlt(row[row.childCount - 1], p2.AntrenmanYildiz + "/" + Dril.ToplamYildiz + " " + L.T("yıldız"));
             if (Online.Bayrak && !root.bekleyen)
                 row.Add(Karo(Ikonlar.Arkadas, L.T("Çevrimiçi"), "", null, null, () => HareketOnce(ArkadasAc), L.T("Çevrimiçi") + ", " + L.T("Dereceli maç, oda kodu, arkadaşlar"), "karo--arkadas"));
-            if (Online.Bayrak && !root.bekleyen) CipAlt(row[row.childCount - 1], L.T("Dereceli ve oda"));
+            // 2026-12-14 sezon (Core/Sezon): dereceli oynamış oyuncuya çipin alt satırı sezon geri sayımı; sezon bittiyse ve sonucu
+            // görmediyse "Sezon bitti" (Çevrimiçi'de sonuç ve Tüy). Hiç dereceli oynamamışa eski satır.
+            if (Online.Bayrak && !root.bekleyen)
+            {
+                string snLig; int snTuy; var ck = row[row.childCount - 1];
+                if (Derece.Ben.mac > 0 && Derece.SezonNotu(out snLig, out snTuy, false)) { CipAlt(ck, L.T("Sezon bitti")); Erisim.Etiket(ck, L.T("Çevrimiçi") + ", " + L.T("Sezon bitti"), "dugme"); }
+                else if (Derece.Ben.mac > 0) { string sk = L.T("Sezon: {0}", Derece.SezonKalan()); CipAlt(ck, sk); Erisim.Etiket(ck, L.T("Çevrimiçi") + ", " + sk, "dugme"); }
+                else CipAlt(ck, L.T("Dereceli ve oda"));
+            }
             // 2026-11-10 (yasin: "catch yok", kıyas: savaş geçidi şeridi, Forza seviye ödülü): sıradaki seviyenin ödülü ana ekranda
             // tek satır; dokununca Seviye yolu (Sv 30'a kadar bütün ödüller). Sv 30'da satır yok.
             var sh = SvHedefSatir(); if (sh != null) c.Add(sh);
