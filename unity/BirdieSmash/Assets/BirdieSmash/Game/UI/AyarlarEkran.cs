@@ -15,7 +15,9 @@ namespace BirdieSmash.Game
     public partial class UiKok
     {
         int ayarDokun; float ayarDokunT; string lisans;
-        static readonly string[] DIL_AD = { "Sistem", "Türkçe", "English" };
+        // 0 = Sistem, sonra L.DILLER sırası (2026-12-13 çok dil). Ad tablosu erişim etiketi içindir; diller kendi adıyla yazılır.
+        static readonly string[] DIL_AD = DilAdlari();
+        static string[] DilAdlari() { var a = new string[L.DILLER.Length + 1]; a[0] = "Sistem"; for (int i = 0; i < L.DIL_AD.Length; i++) a[i + 1] = L.DIL_AD[i]; return a; }
 
         // Tek seçimli çip grubunda seçimi yerinde değiştirir: çerçeve sınıfı, ✓, erişim "seçili" ve altındaki tek soluk cümle.
         // Sayfa kurulmaz (2026-11-19, takılma kuralı): dokunuşta ayırma bir ✓ ikonu ve bir string.
@@ -139,8 +141,13 @@ namespace BirdieSmash.Game
             // Türkçe → Sistem dokunuşu dili değiştirmiyor, ✓ eski çipte kalıyordu ama Sistem kaydediliyordu. Artık ✓ yerinde taşınır;
             // dil değiştiyse bugünkü tek HepsiniKur yolu her şeyi o dilde kurar.
             dl.Add(Cip(L.T("Sistem"), Ayar.dilSistem, () => { Ayar.dilSistem = true; Ayar.dil = Ayar.SistemDil(); Ayar.KaydetSonra(); SecimYerinde(dl, 0, null, null, DIL_AD); }));
-            dl.Add(Cip("Türkçe", !Ayar.dilSistem && Ayar.dil == "tr", () => { Ayar.dilSistem = false; Ayar.dil = "tr"; Ayar.KaydetSonra(); SecimYerinde(dl, 1, null, null, DIL_AD); }));
-            dl.Add(Cip("English", !Ayar.dilSistem && Ayar.dil == "en", () => { Ayar.dilSistem = false; Ayar.dil = "en"; Ayar.KaydetSonra(); SecimYerinde(dl, 2, null, null, DIL_AD); }));
+            // 2026-12-13: dokuz dil, her biri kendi adıyla (oyuncu kendi dilini o dilin yazısıyla arar). Satır sarar (.satir wrap);
+            // Japonca/Korece/Çince/Tayca adların harfleri gövde yazı tipinde yok, panelin yedek yazı tiplerinden çizilir (L.YedekKur).
+            for (int i = 0; i < L.DILLER.Length; i++)
+            {
+                string kod = L.DILLER[i]; int ii = i + 1;
+                dl.Add(Cip(L.DIL_AD[i], !Ayar.dilSistem && Ayar.dil == kod, () => { Ayar.dilSistem = false; Ayar.dil = kod; Ayar.KaydetSonra(); SecimYerinde(dl, ii, null, null, DIL_AD); }));
+            }
             // Game Center düğmesi buradan kalktı (2026-11-07 inceleme, fikir 20:09 #3): başlıksız, "Dil" grubunun parçası gibi
             // okunuyordu ve Profil › Başarımlar'da aynısı vardı. Başarımı gören oyuncu oradan geçer; Ayarlar bir öğe kısa.
             c.Add(Grup(L.T("Hakkında")));
@@ -149,7 +156,7 @@ namespace BirdieSmash.Game
             // içinde de kolay erişilebilir ister; IAP'li oyunda inceleme arar. Sayfa store_listing/*/privacy_url.txt ile aynı adres.
             // 2026-11-07 (murphysoft.app HTTPS ile açıldı): gizlilik ve destek stüdyo sitesinde; Destek sayfası support@murphysoft.app'i
             // ve SSS'yi taşır (e-posta bağlantısı uygulamada değil sayfada: mailto her cihazda posta uygulaması açmaz).
-            bool en = Ayar.dil == "en";
+            bool en = !L.Tr;   // Türkçe dışı her dil İngilizce sayfaya (site TR + EN)
             // "  ↗" ekini Dugme ayırır ve etikete "Tarayıcıda açılır" ekler (2026-11-22, fikir 17:06 #2); elle etiket gerekmez.
             c.Add(Dugme(L.T("Gizlilik politikası") + "  ↗", () => { Application.OpenURL(en
                 ? "https://murphysoft.app/birdie-smash/privacy/" : "https://murphysoft.app/birdie-smash/gizlilik/"); }));

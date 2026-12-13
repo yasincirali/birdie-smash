@@ -122,19 +122,85 @@ namespace BirdieSmash.Game
             // 2026-11-27 dereceli maç ve sıralama (Derece.cs, UgsEsles.cs, ArkadasUgs.cs)
             {"Dereceli maç","Ranked match"},{"Çevrimiçi","Online"},{"Hakkında","About"},{"Mağaza","Store"},{"Raket ayarı","Racket setup"},{"Tüy dükkânı · Reklamsız","Feather shop · Ad-free"},{"Tüy paketleri, reklamsız sürüm, satın alımları geri yükle","Feather packs, ad-free, restore purchases"},{"Saha: {0}","Court: {0}"},{"Teknik ayrıntı Atölye'de","Specs are in the Workshop"},{"Dereceli maç, oda kodu, arkadaşlar","Ranked, room code, friends"},{"Dereceli","Ranked"},{"Oda","Room"},{"Arkadaşlar","Friends"},{"Puanına yakın biri · 11 sayı","Near your rating · 11 points"},{"Kodu arkadaşına gönder","Send the code to a friend"},{"Game Center arkadaşına davet bildirim olarak gider; kabul edince maç başlar. Kupa değişmez.","Game Center friends get your invite as a notification; the match starts when they accept. Trophies don't change."},{"Game Center'da rastgele eşleş","Random match on Game Center"},{"Game Center arkadaşlık isteği","Game Center friend request"},{"Ligin","Your league"},{"Puanına yakın biriyle 11 sayılık maç. Kazanınca kupa kazanırsın, kaybedince kupa gider. İlk 5 maç yerleşme.","An 11-point match against someone near your rating. Win to gain trophies, lose and you drop some. The first 5 are placement matches."},{"Açık bir odan var. Dereceli aramak için Oda sekmesinden iptal et.","You have an open room. Close it in the Room tab to search ranked."},{"Aramayı iptal et","Cancel search"},{"Şu an uygun rakip bulunamadı. Biraz sonra dene ya da Oda sekmesinden arkadaşınla oyna.","No rival found right now. Try again soon, or play a friend from the Room tab."},{"Dereceli arama şu an çalışmıyor. Arkadaşlar sekmesinden Game Center ile oynayabilirsin.","Ranked search isn't working right now. You can play via Game Center in the Friends tab."},{"Sıralama · tüm oyuncular","Leaderboard · all players"},{"Henüz sıralamada kimse yok. İlk çevrimiçi maçını oyna.","Nobody is on the leaderboard yet. Play your first online match."},{"Arkadaşınla özel maç: biri oda kurar ve 6 haneli kodu gönderir, öbürü kodu yazıp katılır. Kupa değişmez.","A private match: one of you creates a room and sends the 6-character code, the other types it to join. Trophies don't change."},{"Dereceli arama sürüyor. Oda kurmak için Dereceli sekmesinden iptal et.","A ranked search is running. Cancel it in the Ranked tab to create a room."},{"Oda kodun","Your room code"},{"Odaya bağlanıyor…","Joining the room…"},{"Odayı kapat","Close room"},{"Koda katıl","Join with a code"},{"ya da","or"},{"Arkadaşının kodunu yaz","Enter your friend's code"},{"Özel maç, kupa değişmez.","Private match, cups don't change."},{"+%{0}","+{0}%"},{"6 haneli kod","6-character code"},{"Katıl","Join"},{"Çevrimiçi oda şu an kurulamadı. Arkadaşlar sekmesinden Game Center ile çağırabilirsin.","The room couldn't be created right now. You can invite through Game Center in the Friends tab."},{"Dereceli ve oda","Ranked & rooms"},{"kupa","trophies"},{"Yerleşme maçları {0}/{1}","Placement matches {0}/{1}"},{"Yerleşme maçı {0}/{1}","Placement match {0}/{1}"},{"Rakip aranıyor… {0} sn","Finding a rival… {0} s"},{"Uygulamayı açık tut.","Keep the app open."},{"Şu an uygun rakip bulunamadı. Biraz sonra dene, kodla ya da Game Center ile oyna.","No rival found right now. Try again later, or play with a code or Game Center."},{"Dereceli arama şu an çalışmıyor. Game Center ile oynayabilirsin.","Ranked search isn't working right now. You can play with Game Center."},{"Rakip bul","Find a rival"},{"Puanına yakın biri","Someone near your rating"},{"Sıralamayı gizle","Hide leaderboard"},{"Sıralama","Leaderboard"},{"Sıralama yükleniyor…","Loading leaderboard…"},{"Sıralama henüz hazır değil.","The leaderboard isn't ready yet."},{"Henüz sıralamada kimse yok. İlk dereceli maçını oyna.","Nobody is on the leaderboard yet. Play your first ranked match."},{"sen","you"},{"Bronz III","Bronze III"},{"Bronz II","Bronze II"},{"Bronz I","Bronze I"},{"Gümüş III","Silver III"},{"Gümüş II","Silver II"},{"Gümüş I","Silver I"},{"Altın III","Gold III"},{"Altın II","Gold II"},{"Altın I","Gold I"},{"Platin III","Platinum III"},{"Platin II","Platinum II"},{"Platin I","Platinum I"},{"Elmas III","Diamond III"},{"Elmas II","Diamond II"},{"Elmas I","Diamond I"},{"Şampiyon","Champion"},
             {"Rakip Usta gücünde","Opponent at Pro strength"},{"Yardımlı: koşu senin","Assisted: you run"},{"Elle: koşu senin","Manual: you run"},
-            {"Skor {0}","Score {0}"},{"Yarım maç ({0}) silinir.","The unfinished match ({0}) will be lost."},{"Yeni maça başla","Start new match"}};
-        public static bool En { get { return Ayar.dil == "en"; } }
+            {"Skor {0}","Score {0}"},{"@Galibiyet","Victory"},{"Yarım maç ({0}) silinir.","The unfinished match ({0}) will be lost."},{"Yeni maça başla","Start new match"}};
+        // Çok dil (2026-12-13, yasin: "dilleri şu anda iOS için ekleyebiliriz"; plan: Birdie pazarlama dokümanı, badminton ülkeleri).
+        // Anahtar yine Türkçe metin. Dil başına sözlük Resources/dil/<kod>.json (anahtar → çeviri); sözlükte olmayan metin
+        // İngilizceye (tr_en.json + UNITY_EK), o da yoksa Türkçeye düşer. Böylece eksik bir çeviri ekranı boş bırakmaz.
+        // En artık "Türkçe dışı" demek (çeviri yolu açık): eski çağıranlar İngilizceye özgü değil, "sözlükten geçir" anlamında
+        // kullanıyordu. Önbellekler dil değişimini Dil (kod) ile izler; en ↔ ja geçişi bool ile görünmezdi.
+        public static readonly string[] DILLER = { "tr", "en", "id", "ms", "da", "ja", "ko", "zh", "th" };
+        public static readonly string[] DIL_AD = { "Türkçe", "English", "Bahasa Indonesia", "Bahasa Melayu", "Dansk", "日本語", "한국어", "繁體中文", "ไทย" };
+        public static bool Gecerli(string k) { return System.Array.IndexOf(DILLER, k) >= 0; }
+        public static bool En { get { return Ayar.dil != "tr"; } }
+        public static bool Tr { get { return Ayar.dil == "tr"; } }
+        public static string Dil { get { return Ayar.dil; } }
+        // Binlik ayıracı: Türkçe, Endonezce, Danca nokta; ötekiler virgül (sayı biçimi dilin yazım alışkanlığı).
+        // Asya yazıları (2026-12-13): Nunito ve Baloo'da Japonca, Korece, Çince, Tayca harf yok. Her dil için Noto Sans'ın yalnız
+        // oyunda geçen harflerle kırpılmış kopyası (OFL; tool/dil/font_kirp.py, Resources/fonts/dil/noto_<kod>.ttf). Menü (UI Toolkit):
+        // panelin yedek yazı tipi listesi; eksik harf sırayla bu listeden çizilir, o anki dil başta (Han harfleri Japonca ile Çincede
+        // farklı çizilir). Maç içi (IMGUI) yedek listesi tanımaz: o dillerde HUD yazı tipi doğrudan Noto olur (Hud.FontYukle).
+        static readonly string[] ASYA = { "ja", "ko", "zh", "th" };
+        static readonly Dictionary<string, Font> asyaFont = new Dictionary<string, Font>();
+        static readonly Dictionary<string, UnityEngine.TextCore.Text.FontAsset> asyaVarlik = new Dictionary<string, UnityEngine.TextCore.Text.FontAsset>();
+        public static Font DilFont() { return DilFont(Ayar.dil); }
+        public static Font DilFont(string kod)
+        {
+            if (System.Array.IndexOf(ASYA, kod) < 0) return null; Font f;
+            if (!asyaFont.TryGetValue(kod, out f)) { f = Resources.Load<Font>("fonts/dil/noto_" + kod); asyaFont[kod] = f; }
+            return f;
+        }
+        static string yedekDil;
+        public static void YedekKur(UnityEngine.UIElements.PanelSettings p)
+        {
+            if (p == null) return; string d = Ayar.dil; if (yedekDil == d && p.textSettings != null) return;
+            try
+            {
+                if (p.textSettings == null) p.textSettings = ScriptableObject.CreateInstance<UnityEngine.UIElements.PanelTextSettings>();
+                var l = new List<UnityEngine.TextCore.Text.FontAsset>(); YedekEkle(l, d); foreach (var k in ASYA) if (k != d) YedekEkle(l, k);
+                // Var olan yedekler (ör. bugün ★ ✓ gibi simgeleri çizen sistem/emoji yedeği) korunur, bizimkiler öne geçer.
+                var eski = p.textSettings.fallbackFontAssets;
+                if (eski != null) foreach (var a in eski) if (a != null && !l.Contains(a) && !asyaVarlik.ContainsValue(a)) l.Add(a);
+                p.textSettings.fallbackFontAssets = l; yedekDil = d;
+            }
+            catch (System.Exception e) { Debug.LogWarning("Birdie Smash: yedek yazı tipi kurulamadı: " + e.Message); yedekDil = d; }
+        }
+        static void YedekEkle(List<UnityEngine.TextCore.Text.FontAsset> l, string k)
+        {
+            var f = DilFont(k); if (f == null) return; UnityEngine.TextCore.Text.FontAsset a;
+            if (!asyaVarlik.TryGetValue(k, out a)) { try { a = UnityEngine.TextCore.Text.FontAsset.CreateFontAsset(f); } catch (System.Exception) { a = null; } asyaVarlik[k] = a; }
+            if (a != null) l.Add(a);
+        }
+        public static string Binlik { get { var d = Ayar.dil; return d == "tr" || d == "id" || d == "da" ? "." : ","; } }
         // Ondalık biçim kültürü (2026-11-13 inceleme, fikir #7): Hud vuruş kartı ve Soyunma kalınlık yazısı her çağrıda
         // new CultureInfo("tr-TR") kuruyordu (vuruş başına bir ayırma). Tek örnek, dil değişse de doğru olanı döner.
         static readonly System.Globalization.CultureInfo TR_KULTUR = new System.Globalization.CultureInfo("tr-TR");
-        public static System.Globalization.CultureInfo Kultur { get { return En ? System.Globalization.CultureInfo.InvariantCulture : TR_KULTUR; } }
+        // Dil başına tek örnek (ayırma yok); ondalık ayıracı dilin kültüründen. Kültür kurulamazsa (IL2CPP'de eksik veri) değişmez kültür.
+        static readonly Dictionary<string, System.Globalization.CultureInfo> KULTUR = new Dictionary<string, System.Globalization.CultureInfo>();
+        static readonly Dictionary<string, string> KULTUR_AD = new Dictionary<string, string> { {"id","id-ID"},{"ms","ms-MY"},{"da","da-DK"},{"ja","ja-JP"},{"ko","ko-KR"},{"zh","zh-TW"},{"th","th-TH"} };
+        public static System.Globalization.CultureInfo Kultur
+        {
+            get
+            {
+                string d = Ayar.dil; if (d == "tr") return TR_KULTUR; string ad; if (!KULTUR_AD.TryGetValue(d, out ad)) return System.Globalization.CultureInfo.InvariantCulture;
+                System.Globalization.CultureInfo c; if (KULTUR.TryGetValue(d, out c)) return c;
+                try { c = new System.Globalization.CultureInfo(ad); } catch (System.Exception) { c = System.Globalization.CultureInfo.InvariantCulture; }
+                KULTUR[d] = c; return c;
+            }
+        }
 
+        static string yukluDil;
         static void Yukle()
         {
-            if (d != null) return; d = new Dictionary<string, string>(); kalip = new List<KeyValuePair<Regex, string>>();
+            string dl = Ayar.dil; if (d != null && yukluDil == dl) return; yukluDil = dl;
+            d = new Dictionary<string, string>(); kalip = new List<KeyValuePair<Regex, string>>();
             var t = Resources.Load<TextAsset>("tr_en"); var o = t != null ? Json.Obj(Json.Parse(t.text)) : null;
             if (o != null) foreach (var kv in o) if (kv.Value is string) d[kv.Key] = (string)kv.Value;
             foreach (var kv in UNITY_EK) if (!d.ContainsKey(kv.Key)) d[kv.Key] = kv.Value;
+            if (dl != "en")
+            {   // dil sözlüğü İngilizcenin üstüne yazar; boş değer yazmaz (eksik çeviri İngilizce kalır)
+                var td = Resources.Load<TextAsset>("dil/" + dl); var od = td != null ? Json.Obj(Json.Parse(td.text)) : null;
+                if (od != null) foreach (var kv in od) { var v = kv.Value as string; if (!string.IsNullOrEmpty(v)) d[kv.Key] = v; }
+            }
             foreach (var kv in d)
                 if (kv.Key.Contains("{0}"))
                 {

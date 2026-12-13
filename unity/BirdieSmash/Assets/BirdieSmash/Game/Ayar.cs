@@ -167,7 +167,32 @@ namespace BirdieSmash.Game
         // Unity iOS'ta systemLanguage NSLocale preferredLanguages'tan gelir; uygulama başına dil seçimi oraya yansır. Cihazda yansımadığı
         // görülürse BirdieYerel.mm'den NSBundle.mainBundle.preferredLocalizations[0] okunur (TF'te bir kez doğrulanacak).
         public static bool dilSistem = true;
-        public static string SistemDil() { return Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en"; }
+        // Sistem dili (2026-12-13 çok dil): önce iOS'un uygulama için seçtiği ilk dil (Malayca SystemLanguage'da yok, zh-Hant/zh-Hans
+        // ayrımı da yalnız orada), yoksa Unity'nin SystemLanguage'ı. Desteklenmeyen dil İngilizce. Basitleştirilmiş Çince İngilizce kalır:
+        // geleneksel yazı karakteri farklı, Çin anakarası mağazada kapalı.
+        public static string SistemDil()
+        {
+            string t = Yerel.TercihDil();
+            if (!string.IsNullOrEmpty(t))
+            {
+                t = t.ToLowerInvariant();
+                if (t.StartsWith("zh")) return t.Contains("hant") || t.EndsWith("-tw") || t.EndsWith("-hk") || t.EndsWith("-mo") ? "zh" : "en";
+                if (t.StartsWith("nb") || t.StartsWith("no")) return "en";
+                string k = t.Length >= 2 ? t.Substring(0, 2) : t; if (k == "in") k = "id";   // eski iOS Endonezce kodu
+                return L.Gecerli(k) ? k : "en";
+            }
+            switch (Application.systemLanguage)
+            {
+                case SystemLanguage.Turkish: return "tr";
+                case SystemLanguage.Indonesian: return "id";
+                case SystemLanguage.Danish: return "da";
+                case SystemLanguage.Japanese: return "ja";
+                case SystemLanguage.Korean: return "ko";
+                case SystemLanguage.ChineseTraditional: return "zh";
+                case SystemLanguage.Thai: return "th";
+                default: return "en";
+            }
+        }
         // GSE = yalnız ekipman (5 çubuk ve yükseltme önizlemesi bunu anlatır), GS = ekipman + oyun tarzı (maç fiziği bunu
         // okur). Tarz ekipman kartına girmez: güç ekipmandan, tarz karakterden (tasarım §5.1).
         public static Gear gear; public static GearStats GS = GearStats.Notr, GSE = GearStats.Notr;
@@ -240,7 +265,7 @@ namespace BirdieSmash.Game
             // iOS Ayarlar › Birdie Smash › Dil'den (CFBundleLocalizations en, tr) değiştiren oyuncunun oyunu değişmiyordu. Artık değer yoksa
             // "sistem" sayılır ve SistemOku her dönüşte dili yeniden okur; tr/en yalnız oyuncu çipe dokununca yazılır. Eski oyuncunun kayıtlı
             // tr/en değeri olduğu gibi okunur (sıfırlanmaz, tuytop_* değişmezi); isterse Sistem çipine geçer.
-            string dk = Str("tuytop_dil", "sistem"); dilSistem = dk != "tr" && dk != "en"; dil = dilSistem ? SistemDil() : dk;
+            string dk = Str("tuytop_dil", "sistem"); dilSistem = !L.Gecerli(dk); dil = dilSistem ? SistemDil() : dk;
             var rg = Json.Obj(Json.Parse(Str("tuytop_raket_gor", null)));
             // desen 'tek' | 'iki' (HTML RGOR.desen ile aynı). 2026-10-26: denetim 'capraz' bekliyordu, yazılan değer 'iki' olduğu
             // için "Ana ve çapraz ayrı" seçimi her açılışta 'tek'e dönüyordu; eski 'capraz' kaydı da 'iki' sayılır.

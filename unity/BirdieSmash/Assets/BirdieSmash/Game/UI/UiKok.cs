@@ -115,6 +115,7 @@ namespace BirdieSmash.Game
             sayfa.RegisterCallback<PointerUpEvent>(e => KenarBirak(), TrickleDown.TrickleDown);
             sayfa.RegisterCallback<PointerCancelEvent>(e => KenarBirak(), TrickleDown.TrickleDown);
             DuyarliGuncelle();   // 2026-10-27: boyut sınıfı (kısa / geniş) ilk kurulumdan önce: kodda yazılan boyutlar ona bakar (Duyarli.cs)
+            L.YedekKur(doc.panelSettings);   // 2026-12-13: Asya harfleri için yedek yazı tipleri (dil seçicideki adlar her dilde)
             HepsiniKur(); kuruldu = true;
         }
 
@@ -141,7 +142,7 @@ namespace BirdieSmash.Game
             }
             if (!gor) { if (root.afis.Acik) root.afis.Kapat(); SahneCiz(true, false); ReklamSdk.Serit(null); return; }
             if (!temaFontVar) TemaFontOku();
-            float k = Ayar.MenuYaziK; if (Mathf.Abs(k - K) > .001f || sonDil != Ayar.dil) { K = k; sonDil = Ayar.dil; HepsiniKur(); KurSol(); }
+            float k = Ayar.MenuYaziK; if (Mathf.Abs(k - K) > .001f || sonDil != Ayar.dil) { K = k; sonDil = Ayar.dil; L.YedekKur(doc.panelSettings); HepsiniKur(); KurSol(); }
             if (Ayar.reduce != sonReduce) { sonReduce = Ayar.reduce; kok.EnableInClassList("az-hareket", sonReduce); }
             GuvenliAlan();
             if (root.afis != null) root.afis.Dondur = gez.AcikAltSayfa != null;   // alt sayfa afişi örter: dans/nefes durur (Afis.Dondur)
@@ -999,7 +1000,7 @@ namespace BirdieSmash.Game
             ayar.AddManipulator(new Clickable(AyarlarAc)); Erisim.Etiket(ayar, L.T("Ayarlar"), "dugme"); ust.Add(ayar);
         }
         // Binlik ayraçlı sayı (Türkçe nokta, İngilizce virgül): 1.240 Tüy.
-        public static string Sayi(int n) { return n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", L.En ? "," : "."); }
+        public static string Sayi(int n) { return n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", L.Binlik); }
 
         // ---- 2026-10-26 Yayın Gecesi: Oyna zemini (a-arena) ----
         // Katmanlar (arkadan öne): iki projektör ışığı (sol limon, sağ gök; a-flood), karartma gradyanı (a-fade: üst şerit ve

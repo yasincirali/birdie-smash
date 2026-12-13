@@ -11,6 +11,7 @@
 // ARC açık ya da kapalı derlenir: üreteçler bir kez ayrılır ve hiç bırakılmaz, bloklar yalnız sayı yakalar.
 #import <UIKit/UIKit.h>
 #import <AVFoundation/AVFoundation.h>
+#include <string.h>
 
 static UIImpactFeedbackGenerator *bsAgir = nil, *bsOrta = nil, *bsHafif = nil;
 static UISelectionFeedbackGenerator *bsSecim = nil;
@@ -123,6 +124,17 @@ extern "C" void BirdiePaylas(const char *metin)
         }
         [kok presentViewController:av animated:YES completion:nil];
     });
+}
+
+// Uygulama dili (2026-12-13 çok dil): Bundle'ın tercih ettiği yerelleştirme. preferredLocalizations, CFBundleLocalizations ile
+// kullanıcının dil sırasını eşleştirir (iOS Ayarlar › Birdie Smash › Dil seçimi dahil). Unity dönen char*'ı free() ile bırakır:
+// strdup zorunlu.
+extern "C" char *BirdieTercihDil(void)
+{
+    NSString *d = [[[NSBundle mainBundle] preferredLocalizations] firstObject];
+    if (d == nil) d = [[NSLocale preferredLanguages] firstObject];
+    const char *c = d != nil ? [d UTF8String] : "";
+    return strdup(c != NULL ? c : "");
 }
 
 extern "C" int BirdieDigerSesCaliyor(void)
