@@ -33,7 +33,7 @@ görünmez, gönderimi engellemez). Kalan, sırayla:
 
 1. **Aday build.** 1.0.0, boyut küçültme build'i (29 Kas akşam; kod budama Low + link.xml) ve sıralama adı kapatma birlikte.
    TestFlight'ta: bir Tüy paketi al (sandbox), maç sonu "Ödüle +%50" reklamı izle, bir final ya da çevrim içi maç sonunda otomatik
-   ödüllü videonun giriş ekranında Atla'yı dene, iki telefonla oda koduyla bir maç oyna, 3-4 maçta kasma yok. Sorun yoksa **aday tamam**.
+   final ve online maç sonunda video kendiliğinden açılmamalı, teklif kartta olmalı (otomatik giriş ekranı 14 Ara kalktı), iki telefonla oda koduyla bir maç oyna, 3-4 maçta kasma yok. Sorun yoksa **aday tamam**.
 2. **App Privacy'ye iki satır ekle** (4. adımın üstüne): Identifiers › User ID ve User Content › Gameplay Content, ikisi de
    App Functionality, Linked Yes, Tracking No (`app_privacy.md` 29 Kas bloğu). Privacy Policy URL aynı; metin sürüm 3.
 3. **Yaş derecesi anketi** (`yas_derecesi.md`): reklam Yes; kullanıcı içeriği / sohbet / mesajlaşma **No** (çevrim içi maçta
