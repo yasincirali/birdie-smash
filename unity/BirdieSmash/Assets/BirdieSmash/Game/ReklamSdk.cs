@@ -45,7 +45,7 @@ namespace BirdieSmash.Game
         // Koşul: antrenman bitti VE en az bir maç (galibiyet ya da bu sürümden beri sayılan maç). Yarıda bırakan ikinci
         // açılışta da antrenmana döner; rıza yine maçtan sonra gelir. Yeni anahtar yok.
         public static bool IlkMacBitti { get { return Ayar.antrenman && (Ayar.wins > 0 || (Ayar.ilerleme != null && Ayar.ilerleme.Mac > 0)); } }
-        // 2026-12-14 (yasin: "Bu eksiklerimin hepsini düzeltelim"; profil değerlendirmesi B3, UiKok.sekmeBekle notu): ilk maçtan
+        // 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B3, UiKok.sekmeBekle notu): ilk maçtan
         // dönüşte rıza formu, "Oyuncunu seç" ve yeni açılan sekmelerle aynı anda geliyordu. Form artık İKİNCİ maç bittikten sonraki
         // menü dönüşünde (oyuncu menüyü bir kez sakin görmüş, hareket seçimini yapmış olur). SDK formdan önce başlamadığı için
         // ilk iki maçta reklam isteği de yok; reklam yerleri ve kuralları değişmedi. Devirle gelen (≥ 2 galibiyet) hemen görür.

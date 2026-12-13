@@ -440,7 +440,7 @@ static class Denge
             }
             return 0;
         }
-        // 2026-12-14 ilk maç (yasin: "Bu eksiklerimin hepsini düzeltelim"; profil değerlendirmesi B1): mono denge.exe ilk [n] [k] [yardım]
+        // 2026-12-14 ilk maç (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B1): mono denge.exe ilk [n] [k] [yardım]
         // Yeni oyuncunun 5 sayılık ilk maçı: ekipmansız (EP 6), Yardımlı koşu, rakip ilk üç tarz (Serbest, sıfır ilerleme).
         // Satırlar rakip ayarı (bugünkü Orta, Kolay, Core/IlkMac), sütunlar bot (pHit .035 zayıf, .07 kariyer ayar botu).
         if (a.Length > 0 && a[0] == "ilk")

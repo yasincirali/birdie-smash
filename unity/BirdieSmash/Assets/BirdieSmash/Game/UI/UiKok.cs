@@ -843,7 +843,7 @@ namespace BirdieSmash.Game
         // Koşul AnaEkran'ın ilk açılış koşuluyla aynı (antrenman görülmedi, galibiyet yok, bekleyen maç yok); antrenman
         // bitince düşer, yani kaybeden oyuncu menüsüz kalmaz. Devirle gelen galibiyetli oyuncu çubuğu hep görür.
         // Ayarlar düğmesi ve Tüy hapı üst şeritte kalır (Gizlilik/Destek ilk ekrandan erişilebilir, App Store).
-        bool IlkAcilis => !Ayar.antrenman && Ayar.wins == 0 && (root == null || !root.bekleyen);
+        bool IlkAcilis => !Ayar.antrenman && Ayar.wins == 0 && (root == null || !root.BekleyenVar);
         // 2026-11-23 (yasin "Beyaz alt bant incelmeli", seçim "Alt bant C"): sekme çubuğu kenarlardan ayrık yüzen beyaz hap.
         // Ev çizgisi payı artık çubuğun içine dolgu olarak girmiyor (bant o kadar kalınlaşıyordu); hap, payın bir kısmı kadar
         // yukarıda durur, altında zemin görünür. Akışta kalır: içerik hapın üstünde biter, her sayfaya ayrı alt boşluk gerekmez.
@@ -851,7 +851,7 @@ namespace BirdieSmash.Game
         // 2026-11-30 (yasin, yakın çekim: "navigation tabbar merkeze ortalanmamış, tam merkezde olmalı ikonlar"): alt iç pay burada 0'a
         // çekiliyordu (eski tam genişlik bandın ev çizgisi dolgusundan kalma), üst pay 6 kalıyordu; simgeler çubuğun ve sarı hapın
         // ortasından 3 pt aşağıdaydı. İç pay artık yalnız USS'ten, üstte ve altta eşit.
-        // 2026-12-14 (yasin: "Bu eksiklerimin hepsini düzeltelim"; profil değerlendirmesi B3): ilk maçtan dönüşte karakter seçimi,
+        // 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B3): ilk maçtan dönüşte karakter seçimi,
         // beş sekme ve reklam rızası aynı anda geliyordu. Sıra artık tek tek: (1) ilk maçtan dönüşte yalnız "Oyuncunu seç"; sekme
         // çubuğu o sayfa kapanana kadar gizli (sekmeBekle), kapanınca .25 sn'de belirir; (2) hareket sorusu ikinci maça basınca
         // (ArkadasEkran.HareketOnce); (3) reklam rızası ikinci maç bittikten sonra (ReklamSdk.RizaZamani).
@@ -1443,7 +1443,7 @@ namespace BirdieSmash.Game
             }
             if (dolapNokta != null) dolapNokta.style.display = dolapYeni ? DisplayStyle.Flex : DisplayStyle.None;
             var db = sekmeDugme[(int)Sekme.Soyunma] != null ? sekmeDugme[(int)Sekme.Soyunma].userData as ErisimBilgi : null; if (db != null) db.deger = dolapYeni ? L.T("Yeni açılan eşya var") : null;
-            bool yarim = root != null && root.bekleyen;
+            bool yarim = root != null && root.BekleyenVar;
             if (devamIsaret != null) devamIsaret.style.display = yarim ? DisplayStyle.Flex : DisplayStyle.None;
             var ob = sekmeDugme[(int)Sekme.Oyna] != null ? sekmeDugme[(int)Sekme.Oyna].userData as ErisimBilgi : null; if (ob != null) ob.deger = yarim ? L.T("Yarım kalan maç var") : null;
         }

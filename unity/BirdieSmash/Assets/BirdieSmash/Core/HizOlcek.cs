@@ -7,7 +7,7 @@
 // temas noktası + çıkış hızı taşır (Core/Uzak), karşı telefon girdiyi yeniden sınıflandırmaz: çarpan yalnız yerel girdiyi
 // okur, iki oyuncunun vuruşları aynı fizikten çıkar (eşit şartlar bozulmaz).
 //
-// 2026-12-14 (yasin: "Bu eksiklerimin hepsini düzeltelim"; profil değerlendirmesi B4): "Antrenmanı geç" ölçümü de atlıyordu ve
+// 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B4): "Antrenmanı geç" ölçümü de atlıyordu ve
 // oyun bir daha önermiyordu; ayrışmayan ölçüm sessizce 0 dönüyordu. Artık ölçülmemiş oyuncunun (ders atlandı ya da sonuç 0)
 // gerçek maç vuruşlarının ham hızı toplanır (Match.hamHiz, servis ve dokunuş hariç) ve PASIF_N vuruşta bir kez Pasif() çalışır:
 // alt çeyreğin medyanı "yavaş", üst beşte birin medyanı "hızlı" sayılır, Hesapla'dan çıkan k bire doğru yarıya çekilir ve

@@ -2,7 +2,7 @@
 // Tarih → maç (saf fonksiyon): aynı yerel gün herkes aynı rakip, saha, güç (g), değiştirici ve maç tohumuyla oynar.
 // Sunucu yok; saati ileri almak yalnız kendi oyununu etkiler (ekonomi §3.0). Sıralama tablosu yok (başarım kıyas değil).
 // Kurallar (değişmez kararlar): seri yok, kaçırma cezası yok, süreli/kaçırılabilir özel ödül yok, geri sayım yok. Ödül
-// günde bir kez, kazanınca (+40 Tüy, +30 XP); kaybetmek normal maç ödülünü verir, bugünün ödülü açık kalır. Dün
+// günde bir kez, kazanınca (+100 Tüy, +30 XP; 2026-12-14 öncesi +40, maç her gün 5 sayı); kaybetmek normal maç ödülünü verir, bugünün ödülü açık kalır. Dün
 // oynanmadıysa hiçbir şey kaybolmaz; ekranda "yarın yenisi" yazar, saat yazmaz.
 // Neden kendi karma fonksiyonu: System.Random'ın tohumlu algoritması .NET sürümleri arasında aynı kalacağının sözü yok;
 // "herkes aynı maç" ancak bu dosyanın sabit aritmetiğiyle garanti. Değiştirici ve rakip 6 günlük karışık bloklarla döner:
@@ -25,7 +25,7 @@ namespace BirdieSmash.Core
     public static class Gunluk
     {
         static string[] rakipler, sahalar; static GunlukDeg[] degler, senaryolar; static float g0 = .95f, g1 = 1.15f;
-        public static int OdulTuy = 40, OdulXp = 30;
+        public static int OdulTuy = 100, OdulXp = 30;
         public static readonly DateTime BAS = new DateTime(2026, 1, 1);
         public static void Sifirla() { rakipler = null; }
         public static GunlukDeg[] Degistiriciler { get { Yukle(); return degler; } }
@@ -43,7 +43,7 @@ namespace BirdieSmash.Core
             var rl = (List<object>)o["rakipler"]; var r = new string[rl.Count]; for (int i = 0; i < r.Length; i++) r[i] = (string)rl[i];
             var sl = (List<object>)o["sahalar"]; var sa = new string[sl.Count]; for (int i = 0; i < sa.Length; i++) sa[i] = (string)sl[i];
             var gl = (List<object>)o["g"]; g0 = (float)(double)gl[0]; g1 = (float)(double)gl[gl.Count - 1];
-            var od = Json.Obj(o["odul"]); OdulTuy = (int)Json.Num(od, "tuy", 40); OdulXp = (int)Json.Num(od, "xp", 30);
+            var od = Json.Obj(o["odul"]); OdulTuy = (int)Json.Num(od, "tuy", 100); OdulXp = (int)Json.Num(od, "xp", 30);
             var dl = new List<GunlukDeg>();
             foreach (var x in (List<object>)o["degistiriciler"]) { var d = Json.Obj(x); dl.Add(new GunlukDeg { id = Json.Str(d, "id", ""), ad = Json.Str(d, "ad", ""), aciklama = Json.Str(d, "aciklama", ""), uzunluk = (int)Json.Num(d, "uzunluk", 5) }); }
             foreach (var id in r) if (!KariyerVeri.Stil.ContainsKey(id)) throw new InvalidOperationException("Birdie Smash: gunluk.json bilinmeyen tarz " + id);

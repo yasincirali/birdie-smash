@@ -1,4 +1,4 @@
-// İlk maç (2026-12-14, yasin: "Bu eksiklerimin hepsini düzeltelim"; profil değerlendirmesi B1).
+// İlk maç (2026-12-14, yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B1).
 // Yeni oyuncunun 5 sayılık ilk maçı Ayar.zorluk'tan (varsayılan Orta) geliyordu: 3 adımlık dersten sonra ekipmansız oyuncu
 // ilk maçı sık kaybediyordu, ilk oturumun en büyük bırakma anı. İlk maç artık oyuncunun ayarından bağımsız yumuşak bir rakiple
 // oynanır: Kolay'ın lastik bandı, sert profil yok, hız ×RAKIP_K ve YARDIM kademesi (Match.YardimUygula ile aynı ölçek).

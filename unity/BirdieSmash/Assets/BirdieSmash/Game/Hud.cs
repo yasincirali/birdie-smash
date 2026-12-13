@@ -899,7 +899,7 @@ namespace BirdieSmash.Game
         // önizlemenin türüyle soluk boyanır (parmak hızlandıkça renk değişir); vuruştan sonra gerçek tür. Vuruş anında son iz
         // noktasının üstünde kısa ad (Drop, Smaç…) 0,6 sn kalır; antrenmanda canlı okuma yazısı zaten söylediği için çıkmaz, ekranda
         // iki yüzen yazı varken ya da yazı bantlarından biriyle çakışırken çıkmaz (§1 üst üste yazı yok), yeni kaydırma başlayınca söner.
-        // 2026-12-14 (yasin: "Bu eksiklerimin hepsini düzeltelim"; profil değerlendirmesi B5): üç renk birbirine çok yakındı. Göreli
+        // 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B5): üç renk birbirine çok yakındı. Göreli
         // parlaklık --sky #A9D6FF .64, beyaz 1, limon .74: gök ile limon arası 1,15:1, beyaz ile gök 1,5:1; renk körlüğünde ve kortun
         // parlak zemininde sınıf okunmuyordu. Artık her sınıfın rengi ve şekli ayrı (§8.2 kural 5: renk tek başına anlam taşımaz):
         //   yumuşak = derin gök #7DBEFF (parlaklık .48; beyazla 2,0:1, limonla 1,5:1), ince (×0,7) ve kesik çizgi

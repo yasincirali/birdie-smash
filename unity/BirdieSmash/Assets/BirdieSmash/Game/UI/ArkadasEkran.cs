@@ -26,7 +26,7 @@ namespace BirdieSmash.Game
         readonly List<VisualElement> hareketKart = new List<VisualElement>(), hareketTik = new List<VisualElement>();
 
         // Eylemden önce bir kez hareket sorulur; sorulduysa eylem hemen çalışır.
-        // 2026-12-14 (yasin: "Bu eksiklerimin hepsini düzeltelim"; profil değerlendirmesi B2): soru ilk vuruştan önce geliyordu,
+        // 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B2): soru ilk vuruştan önce geliyordu,
         // oyuncu "Yardımlı / Yarı yardımlı / Pro"nun ne demek olduğunu bilmeden seçiyordu. İlk açılışta (ders görülmedi) sorulmaz:
         // ders ve 5 sayılık ilk maç varsayılan Yardımlı'yla (Ayar.hareket 0) oynanır. Soru ilk maçtan sonraki ilk Oyna'da gelir ve
         // giriş cümlesi oyuncunun az önce ne oynadığını söyler (HareketSecKur). Bayrak (tuytop_hareket_secildi) aynı.

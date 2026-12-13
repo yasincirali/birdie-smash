@@ -414,6 +414,9 @@ namespace BirdieSmash.EditorTools
                     var g = proj.AddFolderReference(ad, ad, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
                     proj.AddFileToBuild(hedef, g);
                 }
+                // 2026-12-14 Günün maçı bildirimi (Plugins/iOS/BirdieBildirim.mm): UNUserNotificationCenter UnityFramework hedefinde
+                // derlenir; modül otomatik bağlamasına güvenmeden çerçeve açıkça eklenir (GameKit gibi #import'la gelenler bugün de bağlı).
+                proj.AddFrameworkToProject(proj.GetUnityFrameworkTargetGuid(), "UserNotifications.framework", false);
                 proj.WriteToFile(pp);
                 Debug.Log("Birdie Smash: iOS dilleri yazıldı (" + string.Join(", ", yazilan.ToArray()) + ", ATT " + (att ? "var" : "yok") + ")");
 #else
