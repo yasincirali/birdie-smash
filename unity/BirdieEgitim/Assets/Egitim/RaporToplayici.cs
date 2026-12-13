@@ -23,7 +23,7 @@ namespace BirdieSmash.Egitim
         }
 
         readonly Dictionary<long, Hucre> h = new Dictionary<long, Hucre>();
-        public string politika = "?", model = "-"; public int adim;
+        public string politika = "?", model = "-"; public int adim; public bool insan = true;
         static long K(OrtamAyar a) { return a.zorluk * 1000L + a.g + (a.kolay ? 0 : 100000L); }
         Hucre H(OrtamAyar a) { Hucre c; if (!h.TryGetValue(K(a), out c)) h[K(a)] = c = new Hucre(); return c; }
         static void Say(Dictionary<string, int> d, string k) { if (k == null) k = "?"; int n; d.TryGetValue(k, out n); d[k] = n + 1; }
@@ -53,6 +53,7 @@ namespace BirdieSmash.Egitim
             var sb = new StringBuilder(); var bayrak = new List<string>();
             sb.AppendLine("# Birdie Smash ML-Agents raporu");
             sb.AppendLine();
+            sb.AppendLine("- İnsan sınırları: " + (insan ? "açık (≈200 ms tepki, kaydırma ve isabet saçılımı)" : "kapalı (kusursuz tepki)"));
             sb.AppendLine("- Oyuncu: " + politika + (adim > 0 ? ", " + adim.ToString("N0", CultureInfo.InvariantCulture) + " eğitim adımı" : "") + ", model " + model);
             sb.AppendLine("- Maç: " + h.Values.Sum(c => c.mac) + ", sayı " + h.Values.Sum(c => c.ralliN) + "; zorluk çarpanları rakip ×{.85, 1, 1, 1.15}, lastik {1, .7, .3, 0} (Game/Ayar.cs).");
             sb.AppendLine("- Bayrak eşikleri (tahmin, kaynaksız): basamak bir öncekinden ≥ 15 puan kolay; final < %10 ya da > %90; tek vuruş kazanılan sayıların ≥ %45'i; ortalama ralli < 3; n < 8 hücre bayraksız.");

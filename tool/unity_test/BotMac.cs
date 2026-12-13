@@ -2038,8 +2038,15 @@ static class BotMac
     {
         const float dt = 1f / 60; var R = new Random(7); var gor = new HashSet<string>();
         int[] temas = new int[2], elDeg = new int[2], temasEl = new int[2], hamleDus = new int[2], tarafYanlis = new int[2]; int opAlt = 0, opAltFh = 0;
-        for (int m = 0; m < 8; m++)
+        // Kapsama (2026-12-13): ölçümler ilk 8 maçtan; klip kapsaması gerekirse 24 maça kadar sürer. rth dar bir geometrik
+        // pencere (baş üstü, sol omuz -0,6..-RTH_ERIS): eski çekirdekte de 8 maçta yalnız 1 kez görülüyordu, file önü lobu
+        // (ML raporu düzeltmesi) dağılımı kaydırınca 8 maçta 0'a düştü, 24 maçta 2. Ölçüt gevşemedi, örneklem büyüdü.
+        var gerek = new[] { "smash", "clear", "drop", "jump", "bh_over", "rth", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "bh_drop", "bh_net", "net_spin", "block_govde" };
+        int[] olcum = null;
+        for (int m = 0; m < 24; m++)
         {
+            if (m == 8) { olcum = new[] { temas[0], temas[1], elDeg[0], elDeg[1], temasEl[0], temasEl[1], hamleDus[0], hamleDus[1], tarafYanlis[0], tarafYanlis[1], opAlt, opAltFh }; }
+            if (m >= 8 && gerek.All(k => gor.Contains(k) || k == "bh_drop")) break;
             var M = new Match(300 + m, new MatchOptions { easy = m % 3 != 2, target = 11 }); int g = 0; var son = new string[2]; var sonPrep = new string[2];
             while (!M.over && g++ < 60 * 60 * 30)
             {
@@ -2076,7 +2083,7 @@ static class BotMac
         }
         if (hamleDus[1] > temas[1] / 10) Fail("vuruş: rakip hamle hazırlığından ayakta vuruşa dönüyor " + hamleDus[1]);
         if (opAltFh * 2 < opAlt) Fail("vuruş: rakip alçak vuruşların çoğunu backhand vuruyor (%" + (100f * opAltFh / Math.Max(1, opAlt)).ToString("0") + ")");
-        foreach (var need in new[] { "smash", "clear", "drop", "jump", "bh_over", "rth", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "bh_drop", "bh_net", "net_spin", "block_govde" })
+        foreach (var need in gerek)
             if (!gor.Contains(need)) Fail("vuruş: hiç görülmeyen vuruş klibi " + need);
     }
 

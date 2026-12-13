@@ -37,6 +37,14 @@ namespace BirdieSmash.Egitim
         public Match M; public OrtamAyar ayar = new OrtamAyar();
         public float vurusOdulu = .01f, servisCezasi = .002f;   // küçük biçimlendirme; asıl ödül sayı (±1)
         public RaporToplayici rapor;   // null = eğitim (sayım yok)
+        // İnsan sınırları (2026-12-13, r7 sonrası): ilk ajan saniyede 15 kusursuz kararla oynadı ve her yerde %100 kazandı, zorluk
+        // eğrisi ölçülemedi. insan = true: eylem GECIKME karar (≈200 ms, görsel tepki süresi) sonra uygulanır, kaydırmanın yönü/hızı
+        // ve isabeti (dist) saçılır, elle koşu hedefi ±25 cm kayar. Sayılar tahmin (mobil oyuncu dokunuşu), gözlem sözleşmesi aynı.
+        public bool insan = true;
+        public const int GECIKME = 3; const float ISABET_S = 26, YON_S = 25, HIZ_S = .15f, KOSU_S = .25f;
+        readonly float[][] bekC = new float[GECIKME + 1][]; readonly int[][] bekD = new int[GECIKME + 1][]; int bekI, bekN;
+        System.Random ir = new System.Random(1);
+        float Gauss() { double u = 1 - ir.NextDouble(), v = ir.NextDouble(); return (float)(Math.Sqrt(-2 * Math.Log(u)) * Math.Cos(2 * Math.PI * v)); }
         float odul; int kare; int sonVuran = -1; readonly string[] sonVurus = new string[2];
 
         public bool Bitti { get { return M == null || M.over || kare >= KARE_TAVAN; } }
@@ -44,7 +52,7 @@ namespace BirdieSmash.Egitim
 
         public void Kur(OrtamAyar a)
         {
-            ayar = a; kare = 0; odul = 0; sonVuran = -1; sonVurus[0] = sonVurus[1] = null;
+            ayar = a; kare = 0; odul = 0; sonVuran = -1; sonVurus[0] = sonVurus[1] = null; bekN = 0; bekI = 0; ir = new System.Random(a.seed * 7 + 3);
             int z = Math.Max(0, Math.Min(3, a.zorluk));
             M = new Match(a.seed, new MatchOptions { easy = a.kolay, target = a.hedef, stil = KariyerVeri.Rakip(a.g), rakipK = ZORLUK_RAKIP[z], sert = z >= 2, lastik = ZORLUK_LASTIK[z] });
         }
@@ -78,19 +86,30 @@ namespace BirdieSmash.Egitim
         // c: 0-1 koşu hedefi (x, y), 2 kaydırma yanı, 3 kaydırma ileri/geri, 4 hız, 5 taraf (forehand/backhand ipucu).
         public void Eylem(float[] c, int[] d)
         {
+            if (insan)
+            {   // halka tampon: bu kararı sıraya koy, GECIKME karar önceki kararı uygula (ilk kararlarda bekle)
+                if (bekC[0] == null) for (int i = 0; i <= GECIKME; i++) { bekC[i] = new float[SUREKLI]; bekD[i] = new int[AYRIK.Length]; }
+                Array.Copy(c, bekC[bekI], SUREKLI); Array.Copy(d, bekD[bekI], AYRIK.Length); bekI = (bekI + 1) % (GECIKME + 1);
+                if (++bekN <= GECIKME) { if (ServisAtabilir) odul -= servisCezasi; return; }
+                c = bekC[bekI]; d = bekD[bekI];
+            }
             if (!ayar.kolay)
             {
                 float x = (c[0] + 1) / 2 * Court.CW, y = Court.NET + .3f + (c[1] + 1) / 2 * (Court.L + .5f - Court.NET - .3f);
+                if (insan) { x += Gauss() * KOSU_S; y += Gauss() * KOSU_S; }
                 M.RunTo(x, y, .3f);
             }
             if (d[0] == 1 && Vurabilir)
             {
                 float dy = 120 + (c[3] + 1) / 2 * (-300 - 120);   // +120 (geri, yumuşak) … −300 (öne, sert): BotMac'in aralığı
-                M.SwipeShot(new SwipeInput { dx = c[2] * 150, dy = dy, speed = .4f + (c[4] + 1), R = 40, dist = 30, side = c[5] < 0 ? -1 : 1, curved = d[1] == 1 });
+                float dx = c[2] * 150, sp = .4f + (c[4] + 1), dist = 30;
+                if (insan) { dx += Gauss() * YON_S; dy *= 1 + Gauss() * HIZ_S; sp = Math.Max(.3f, sp * (1 + Gauss() * HIZ_S)); dist = Math.Abs(Gauss()) * ISABET_S; }
+                M.SwipeShot(new SwipeInput { dx = dx, dy = dy, speed = sp, R = 40, dist = dist, side = c[5] < 0 ? -1 : 1, curved = d[1] == 1 });
             }
             else if (d[0] == 2 && ServisAtabilir)
             {
-                float sp = .4f + (c[4] + 1); M.SwipeServe(c[2] * 80, -60 - (c[3] + 1) / 2 * 140, sp);
+                float sp = .4f + (c[4] + 1), dx = c[2] * 80; if (insan) { dx += Gauss() * YON_S * .5f; sp = Math.Max(.3f, sp * (1 + Gauss() * HIZ_S)); }
+                M.SwipeServe(dx, -60 - (c[3] + 1) / 2 * 140, sp);
             }
             else if (d[0] == 3) M.OnTouchDown();
             if (ServisAtabilir) odul -= servisCezasi;   // servisi bekletmek ödülsüz kalmasın, yoksa ajan maçı dondurmayı öğrenir

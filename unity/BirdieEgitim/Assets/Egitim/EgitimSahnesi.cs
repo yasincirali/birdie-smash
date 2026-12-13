@@ -5,6 +5,7 @@
 //   -rapor yol.md     rapor kipi: bütün basamakları sırayla oynatır, raporu yazar, uygulamayı kapatır
 //   -rapor-mac N      rapor: (zorluk, basamak) başına maç (varsayılan 12)
 //   -rapor-zorluk 0,1,2,3   -rapor-kolay 1|0   -model ad   -adim N   (yalnız rapor başlığı için)
+//   -insan 1|0        insan sınırları (BirdieOrtam.insan; varsayılan ortam parametresi "insan", o da 1)
 // Eğitimde rakip her bölümde rastgele seçilir; üst sınırlar ortam parametresi (config/birdie_ppo.yaml müfredatı):
 //   kademe (en yüksek basamak, 0–47), zorluk_ust (0–3), kolay (otomatik koşu olasılığı), hedef (sayı), vurus_odulu.
 using System;
@@ -22,7 +23,7 @@ namespace BirdieSmash.Egitim
     public sealed class EgitimSahnesi : MonoBehaviour
     {
         public static EgitimSahnesi Ornek;
-        public float vurusOdulu = .01f;
+        public float vurusOdulu = .01f; bool insan = true;
         BirdieAjan[] ajanlar; RaporPlani plan; RaporToplayici rapor; string raporYolu;
         readonly System.Random rng = new System.Random(5); int seed = 1;
         const long BUTCE_MS = 25;   // kare başına simülasyon bütçesi: pencere (varsa) donmasın, gRPC zaman aşımına düşmesin
@@ -49,6 +50,8 @@ namespace BirdieSmash.Egitim
                 plan = new RaporPlani(z, Arg("-rapor-kolay", "1") != "0", int.Parse(Arg("-hedef", "11")), int.Parse(Arg("-rapor-mac", "12")));
                 rapor = new RaporToplayici { politika = Academy.Instance.IsCommunicatorOn ? "ML-Agents PPO ajanı" : "sezgisel bot (eğitimci bağlı değil)", model = Arg("-model", "-"), adim = int.Parse(Arg("-adim", "0")) };
             }
+            insan = Arg("-insan", Academy.Instance.EnvironmentParameters.GetWithDefault("insan", 1f) > .5f ? "1" : "0") != "0";
+            if (rapor != null) rapor.insan = insan;
             Academy.Instance.AutomaticSteppingEnabled = false;
             int n = int.Parse(Arg("-ajan", "16"));
             ajanlar = new BirdieAjan[n];
@@ -61,7 +64,7 @@ namespace BirdieSmash.Egitim
                 bp.BrainParameters.NumStackedVectorObservations = 1;
                 bp.BrainParameters.ActionSpec = new ActionSpec(BirdieOrtam.SUREKLI, BirdieOrtam.AYRIK);
                 var ag = go.AddComponent<BirdieAjan>();
-                ag.ortam.rapor = rapor;
+                ag.ortam.rapor = rapor; ag.ortam.insan = insan;
                 ajanlar[i] = ag;
             }
             UnityEngine.Debug.Log("[Egitim] " + n + " ajan, " + (plan != null ? "rapor " + plan.Toplam + " maç → " + raporYolu : "eğitim") + ", eğitimci " + (Academy.Instance.IsCommunicatorOn ? "bağlı" : "yok (sezgisel)"));
