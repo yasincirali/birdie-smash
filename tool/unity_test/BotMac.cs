@@ -213,6 +213,7 @@ static class BotMac
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
         HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
         IlkOturum();      // 2026-12-14 ilk oturum: ilk maç kolay (Core/IlkMac), dersi geçenin hızı maçlardan (HizOlcek.Pasif)
+        Olcumler();       // 2026-12-14 analitik katmanı (Core/Olcum): rıza kuyruğu, ekran süresi, huni bir kez, ad temizliği, teklif yok nedeni
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
         Console.WriteLine("en hızlı sayı smacı " + smacHizMax + " km/s");
         Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails);
@@ -2903,4 +2904,49 @@ static class BotMac
     }
 
     static float Hyp(float x, float y) { return (float)Math.Sqrt(x * x + y * y); }
+    // 2026-12-14 analitik (Core/Olcum, yasin: "Analitik ekle"): rıza gelmeden hiçbir şey gönderilmez (yalnız bellekte, tavanlı),
+    // rıza açılınca sırayla gider, kapanınca kuyruk silinir; ekran süresi yalnız ad değişince yazılır, arka plan süreyi durdurur;
+    // huni adımı kurulum başına bir kez; adlar servis kuralına uyar; teklif yok nedeni OdulluReklam.Uygun ile çelişmez.
+    class OlcumToplayici : IOlcumHedef { public readonly List<OlcumOlay> l = new List<OlcumOlay>(); public void Gonder(OlcumOlay o) { l.Add(o); } }
+    static void Olcumler()
+    {
+        double saat = 0; var bayrak = new Dictionary<string, int>(); var top = new OlcumToplayici();
+        Olcum.Sifirla(); Olcum.Saat = () => saat; Olcum.AnahtarOku = k => bayrak.ContainsKey(k) ? bayrak[k] : 0; Olcum.AnahtarYaz = (k, v) => bayrak[k] = v; Olcum.hedef = top; Olcum.Ortak = null;
+        Olcum.Acilis(); Olcum.Ekran("oyna");
+        for (int i = 0; i < 60; i++) Olcum.Ekran("oyna");   // her kare çağrı: tek olay
+        if (top.l.Count != 0) Fail("ölçüm: rıza yokken gönderildi (" + top.l.Count + ")");
+        if (Olcum.KuyrukN != 3) Fail("ölçüm: kuyruk 3 olmalı (oturum, huni, ekran), " + Olcum.KuyrukN);
+        saat = 12.34; Olcum.Ekran("dukkan");
+        Olcum.IzinVer(1);
+        if (Olcum.KuyrukN != 0 || top.l.Count != 5) Fail("ölçüm: rıza açılınca kuyruk gitmedi (" + top.l.Count + ")");
+        var kap = top.l.FirstOrDefault(o => o.ad == "ekran_kapandi");
+        if (kap == null || kap.Yazi("ekran") != "oyna" || Math.Abs(kap.Sayi("sure_sn") - 12.3) > .001) Fail("ölçüm: ekran süresi yanlış " + (kap != null ? kap.Yazi("sure_sn") : "yok"));
+        if (top.l[0].ad != "oturum_basladi") Fail("ölçüm: kuyruk sırası bozuk");
+        saat = 20; Olcum.ArkaPlan(true); saat = 500; Olcum.ArkaPlan(false); saat = 503; Olcum.Ekran("oyna");
+        var dk = top.l.Where(o => o.ad == "ekran_kapandi" && o.Yazi("ekran") == "dukkan").ToList();
+        if (dk.Count != 2 || Math.Abs(dk[0].Sayi("sure_sn") - 7.7) > .001 || Math.Abs(dk[1].Sayi("sure_sn") - 3) > .001) Fail("ölçüm: arka plan süreyi durdurmadı");
+        if (!top.l.Any(o => o.ad == "oturum_basladi" && o.Yazi("neden") == "donus")) Fail("ölçüm: 480 sn arkadan dönüş yeni oturum değil");
+        if (Olcum.Huni("ilk_acilis")) Fail("ölçüm: huni adımı iki kez sayıldı");
+        if (!Olcum.Huni("ilk_satin_alma") || Olcum.HuniNo("ilk_satin_alma") <= Olcum.HuniNo("ilk_dukkan")) Fail("ölçüm: huni sırası");
+        if (Olcum.Temiz("Tüy dükkânı › Paket 1.000") != "tuy_dukkani_paket_1_000" || Olcum.Temiz("10 sayı") != "n10_sayi" || Olcum.Temiz("") != "yok") Fail("ölçüm: ad temizliği " + Olcum.Temiz("Tüy dükkânı › Paket 1.000"));
+        foreach (var o in top.l) if (Olcum.Temiz(o.ad) != o.ad) Fail("ölçüm: geçersiz olay adı " + o.ad);
+        Olcum.Reklam(Olcum.Y_HEDIYE, Olcum.R_TAMAMLANDI, "tuy", 40);
+        var rk = top.l.Last(); if (rk.tur != Olcum.REKLAM || rk.Yazi("yer") != "hediye" || rk.Sayi("tuy") != 40) Fail("ölçüm: reklam olayı alanları");
+        Olcum.IzinVer(-1); int n = top.l.Count; Olcum.Dugme("Oyna", "oyna"); Olcum.Ekran("kariyer");
+        if (top.l.Count != n || Olcum.KuyrukN != 0) Fail("ölçüm: rıza kapalıyken olay tutuldu");
+        Olcum.IzinVer(0); for (int i = 0; i < Olcum.KUYRUK_AZAMI + 50; i++) Olcum.Dugme("x", "y");
+        if (Olcum.KuyrukN != Olcum.KUYRUK_AZAMI) Fail("ölçüm: kuyruk tavanı aşıldı");
+        // teklif yok nedeni: Uygun true iken null, false iken bir neden
+        var d = new OdulluReklam.Durum(); string g = "2026-12-14"; int celiski = 0;
+        foreach (var yer in new[] { OdulluReklam.Yer.Normal, OdulluReklam.Yer.Online, OdulluReklam.Yer.Final })
+            for (int gal = 0; gal < 6; gal += 2) for (int tuy = 0; tuy <= 120; tuy += 30) foreach (bool bi in new[] { false, true }) foreach (bool hz in new[] { false, true }) for (int sus = 0; sus < 2; sus++)
+            {
+                d.sus = sus; bool u = OdulluReklam.Uygun(yer, d, g, gal, tuy, bi, false, hz); string ne = Olcum.TeklifYokNeden(yer, d, g, gal, tuy, bi, hz);
+                if (u != (ne == null)) celiski++;
+            }
+        if (celiski > 0) Fail("ölçüm: teklif yok nedeni Uygun ile " + celiski + " durumda çelişiyor");
+        Olcum.Sifirla(); Olcum.hedef = null;
+        Console.WriteLine("ölçüm: kuyruk " + Olcum.KUYRUK_AZAMI + ", huni " + Olcum.HUNI_SIRA.Length + " adım, yeni oturum " + Olcum.YENI_OTURUM_SN + " sn");
+    }
+
 }

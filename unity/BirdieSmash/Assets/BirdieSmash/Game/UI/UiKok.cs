@@ -38,6 +38,9 @@ namespace BirdieSmash.Game
         static readonly Sekme[] SEKME_SIRA = { Sekme.Oyna, Sekme.Kariyer, Sekme.Soyunma, Sekme.Atolye, Sekme.Profil };   // çubukta görünen sıra
 
         public Sekme AktifSekme { get { return gez.sekme; } }
+        // Ölçüm ekran adı (Core/Olcum.Ekran; çevrilmez): açık sayfa (Gezinti sabitleri) ya da sekme.
+        static readonly string[] SEKME_OLCUM = { "oyna", "kariyer", "dolap", "profil", "atolye" };
+        public string OlcumEkran { get { var u = gez.Ust; if (u != null) return u; int i = (int)gez.sekme; return i >= 0 && i < SEKME_OLCUM.Length ? SEKME_OLCUM[i] : "menu"; } }
         // Gizli kare hızı göstergesinin ekran adı (Hud.FpsEkran; HTML ile aynı adlar, çevrilmez).
         public string FpsAdi
         {
@@ -247,7 +250,7 @@ namespace BirdieSmash.Game
         }
 
         // ---- gezinti ----
-        public void SekmeAc(Sekme s) { var once = gez.sekme; bool sayfaYok = gez.Ust == null; bool d = gez.SekmeSec(s); if (d && !BasisCaldi()) { root.sfx.UiSes("sekme"); Yerel.Hap("tick"); } Uygula(once, d); if (!d && sayfaYok) BasaKaydir(); }
+        public void SekmeAc(Sekme s) { Olcum.Dugme("sekme_" + SEKME_OLCUM[(int)s], null); var once = gez.sekme; bool sayfaYok = gez.Ust == null; bool d = gez.SekmeSec(s); if (d && !BasisCaldi()) { root.sfx.UiSes("sekme"); Yerel.Hap("tick"); } Uygula(once, d); if (!d && sayfaYok) BasaKaydir(); }
         // 2026-11-19 inceleme (fikir 07:06 #2, HIG sistem kalıbı): seçili sekmeye ikinci dokunuş, açık sayfa yoksa listeyi başa
         // kaydırır (iOS sekme çubuğu davranışı; Kariyer 8 tur, Dükkân uzun). Açık sayfa varken ilk dokunuş köke döner (eskisi gibi).
         // .25 sn ease-out, hareketi azaltta anında; yalnız scrollOffset değişir, sekme yeniden kurulmaz.

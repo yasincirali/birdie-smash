@@ -10,6 +10,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.Purchasing;
+using BirdieSmash.Core;
 using UnityEngine.Purchasing.Extension;
 using BirdieSmash.Core;
 
@@ -42,7 +43,7 @@ namespace BirdieSmash.Game
                 b.AddProduct(TuyDukkan.REKLAMSIZ, ProductType.NonConsumable);   // 2026-11-08 Reklamsız (tek seferlik)
                 UnityPurchasing.Initialize(this, b);
             }
-            catch (Exception e) { durum = Durum.Hata; sonHata = e.Message; Degisti?.Invoke(); }
+            catch (Exception e) { durum = Durum.Hata; sonHata = e.Message; Olcum.Dukkan(Olcum.D_MAGAZA_HATA, "neden", "baslatilamadi"); Degisti?.Invoke(); }
         }
 
         public string Fiyat(string id) { var p = ctl != null ? ctl.products.WithID(id) : null; return p != null && p.availableToPurchase ? p.metadata.localizedPriceString : null; }
@@ -50,10 +51,11 @@ namespace BirdieSmash.Game
 
         public void Al(string id)
         {
-            if (ctl == null) { Bitti?.Invoke(0); return; }
-            var p = ctl.products.WithID(id); if (p == null || !p.availableToPurchase) { Bitti?.Invoke(0); return; }
+            if (ctl == null) { Olcum.Dukkan(Olcum.D_HATA, "paket", id, "neden", "magaza_hazir_degil"); Bitti?.Invoke(0); return; }
+            var p = ctl.products.WithID(id); if (p == null || !p.availableToPurchase) { Olcum.Dukkan(Olcum.D_HATA, "paket", id, "neden", "urun_satilmiyor"); Bitti?.Invoke(0); return; }
             if (Suruyor || geriYukleniyor) return;   // ikinci dokunuş: önceki istek sürüyor, sessizce yok sayılır
             suren = id; surenBas = Time.realtimeSinceStartup; Degisti?.Invoke();
+            Olcum.Dukkan(Olcum.D_BASLADI, "paket", id, "fiyat", (double)p.metadata.localizedPrice, "para", p.metadata.isoCurrencyCode);
             ctl.InitiatePurchase(p);
         }
 
@@ -63,8 +65,8 @@ namespace BirdieSmash.Game
             var a = ext != null ? ext.GetExtension<IAppleExtensions>() : null;
             if (a == null) { sonuc?.Invoke(false); return; }
             if (geriYukleniyor || Suruyor) return;
-            geriYukleniyor = true; Degisti?.Invoke();
-            a.RestoreTransactions((ok, msg) => { geriYukleniyor = false; sonuc?.Invoke(ok); });
+            geriYukleniyor = true; Degisti?.Invoke(); Olcum.Dukkan(Olcum.D_GERI_BASLADI);
+            a.RestoreTransactions((ok, msg) => { geriYukleniyor = false; Olcum.Dukkan(Olcum.D_GERI_BITTI, "sonuc", ok ? "tamam" : "olmadi"); sonuc?.Invoke(ok); });
         }
 
         // Makbuzda Reklamsız varsa (yeniden kurulum, başka cihaz) sahiplik yerele yazılır; geri yükle düğmesine basmak gerekmez.
@@ -76,13 +78,17 @@ namespace BirdieSmash.Game
             Degisti?.Invoke();
         }
         public bool ReklamsizVar { get { return !Reklam.ALAN; } }
-        public void OnInitializeFailed(InitializationFailureReason error) { durum = Durum.Hata; sonHata = error.ToString(); Degisti?.Invoke(); }
-        public void OnInitializeFailed(InitializationFailureReason error, string message) { durum = Durum.Hata; sonHata = error + " " + message; Degisti?.Invoke(); }
+        public void OnInitializeFailed(InitializationFailureReason error) { durum = Durum.Hata; sonHata = error.ToString(); Olcum.Dukkan(Olcum.D_MAGAZA_HATA, "neden", error.ToString()); Degisti?.Invoke(); }
+        public void OnInitializeFailed(InitializationFailureReason error, string message) { durum = Durum.Hata; sonHata = error + " " + message; Olcum.Dukkan(Olcum.D_MAGAZA_HATA, "neden", error.ToString()); Degisti?.Invoke(); }
 
         public PurchaseProcessingResult ProcessPurchase(PurchaseEventArgs e)
         {
-            string id = e.purchasedProduct.definition.id; suren = null;
+            string id = e.purchasedProduct.definition.id; bool bizden = suren == id && !geriYukleniyor; suren = null;
             int n = TuyDukkan.Teslim(Ayar.gear, Ayar.Kayit, id, e.purchasedProduct.transactionID);
+            // Ölçüm: yalnız bu oturumda başlatılan alım gelir olarak sayılır; geri yükleme ve yarım kalmış alımın teslimi ayrı satır.
+            var md = e.purchasedProduct.metadata;
+            if (bizden) { Olcum.Dukkan(Olcum.D_TAMAMLANDI, "paket", id, "tuy", n, "fiyat", (double)md.localizedPrice, "para", md.isoCurrencyCode, "kurus", (int)Math.Round(md.localizedPrice * 100)); Olcum.Huni("ilk_satin_alma", "paket", id); }
+            else Olcum.Dukkan("teslim_edildi", "paket", id, "tuy", n, "neden", geriYukleniyor ? "geri_yukleme" : "bekleyen");
             PlayerPrefs.Save(); Bulut.Yaz();
             if (id == TuyDukkan.REKLAMSIZ) { Reklam.Yenile(); ReklamsizBitti?.Invoke(); return PurchaseProcessingResult.Complete; }
             Bitti?.Invoke(n);
@@ -93,7 +99,9 @@ namespace BirdieSmash.Game
         public void OnPurchaseFailed(Product product, PurchaseFailureDescription d) { Basarisiz(d != null ? d.reason : PurchaseFailureReason.Unknown); }
         void Basarisiz(PurchaseFailureReason r)
         {
-            if (r == PurchaseFailureReason.ExistingPurchasePending) return;
+            string ad = r.ToString();   // ad karşılaştırması: Unity'siz derleme kapısının taslağında yalnız Unknown var
+            if (r == PurchaseFailureReason.ExistingPurchasePending) { Olcum.Dukkan(Olcum.D_BEKLIYOR, "paket", suren); return; }
+            Olcum.Dukkan(ad == "UserCancelled" ? Olcum.D_IPTAL : Olcum.D_HATA, "paket", suren, "neden", ad);
             suren = null; Bitti?.Invoke(0);
         }
     }

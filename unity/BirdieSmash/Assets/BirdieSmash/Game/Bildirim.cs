@@ -59,14 +59,14 @@ namespace BirdieSmash.Game
         }
         public static void Ac()
         {
-            PlayerPrefs.SetInt(ANAHTAR, 1); Ayar.KaydetSonra();
+            PlayerPrefs.SetInt(ANAHTAR, 1); Ayar.KaydetSonra(); Olcum.Kaydet(Olcum.BILDIRIM, "bildirim_acildi", "sistem", Sistem);
 #if UNITY_IOS && !UNITY_EDITOR
             try { if (Sistem != 2) BirdieBildirimIzin(); } catch { }   // reddedilmişse iOS pencere açmaz; Ayarlar satırı notu söyler
 #endif
         }
-        public static void Kapat() { PlayerPrefs.SetInt(ANAHTAR, 0); Ayar.KaydetSonra(); Iptal(); }
+        public static void Kapat() { Olcum.Kaydet(Olcum.BILDIRIM, "bildirim_kapatildi"); PlayerPrefs.SetInt(ANAHTAR, 0); Ayar.KaydetSonra(); Iptal(); }
         /// "Şimdi değil": seçim değişmez (sorulmadı kalır), yalnız sorma sayısı artar.
-        public static void Ertele() { PlayerPrefs.SetInt(SOR_ANAHTAR, PlayerPrefs.GetInt(SOR_ANAHTAR, 0) + 1); Ayar.KaydetSonra(); }
+        public static void Ertele() { Olcum.Kaydet(Olcum.BILDIRIM, "bildirim_ertelendi"); PlayerPrefs.SetInt(SOR_ANAHTAR, PlayerPrefs.GetInt(SOR_ANAHTAR, 0) + 1); Ayar.KaydetSonra(); }
         public static void Iptal()
         {
 #if UNITY_IOS && !UNITY_EDITOR

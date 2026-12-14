@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using BirdieSmash.Core;
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Ump.Api;
@@ -54,6 +55,7 @@ namespace BirdieSmash.Game
         public static void Baslat()
         {
             if (basladi || !RizaZamani) return; basladi = true;   // 2026-11-08: Reklamsız da başlar; ödüllü reklam isteyene açık kalır, şeridi UiKok istemez
+            Olcum.Huni("riza_formu");
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
             try
             {
@@ -63,6 +65,7 @@ namespace BirdieSmash.Game
                     ConsentForm.LoadAndShowConsentFormIfRequired(f =>
                     {
                         if (f != null) Debug.LogWarning("Reklam rıza formu: " + f.Message);
+                        OlcumUnity.UmpDurumu(UmpDurum());   // ölçüm izni de formun yanıtına bağlı (Game/OlcumUnity)
                         if (ConsentInformation.CanRequestAds()) Ilklendir();
                     });
                 });
@@ -72,7 +75,31 @@ namespace BirdieSmash.Game
 #endif
         }
 
+        // Ölçüm için açılışta bölge sorusu (2026-12-14, Game/OlcumUnity): UMP bilgisi güncellenir, FORM AÇILMAZ ve reklam isteği
+        // yapılmaz (form hâlâ ikinci maçtan sonra, Baslat). Sonuç: 1 rıza gerekmez, 2 rıza alındı, 0 bilinmiyor/gerekli ama yok.
+        public static void RizaBolgesi(Action<int> sonuc)
+        {
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
+            try
+            {
+                ConsentInformation.Update(new ConsentRequestParameters(), hata =>
+                {
+                    if (hata != null) { Debug.LogWarning("Rıza bölgesi okunamadı: " + hata.Message); sonuc(0); return; }
+                    sonuc(UmpDurum());
+                });
+            }
+            catch (Exception e) { Debug.LogWarning("Rıza bölgesi okunamadı: " + e.Message); sonuc(0); }
+#else
+            sonuc(1);
+#endif
+        }
+
+#if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
+        static int UmpDurum()
+        {
+            try { var d = ConsentInformation.ConsentStatus; return d == ConsentStatus.NotRequired ? 1 : d == ConsentStatus.Obtained ? 2 : 0; }
+            catch { return 0; }
+        }
         static BannerView serit; static bool seritAcik; static int sonX = int.MinValue, sonY = int.MinValue;
         static Rect sonPx; static int sonSw, sonSh;
         static RewardedAd odullu; static bool odulluYukleniyor; static float odulluSonDeneme = -999;
@@ -114,8 +141,11 @@ namespace BirdieSmash.Game
             if (serit == null)
             {
                 serit = new BannerView(SERIT_ID, AdSize.Banner, x, y); sonX = x; sonY = y; seritAcik = true;
-                serit.OnBannerAdLoaded += () => SeritYuklu = true;
-                serit.OnBannerAdLoadFailed += h => { SeritYuklu = false; Debug.LogWarning("Reklam şeridi yüklenemedi: " + h.GetMessage()); };
+                serit.OnBannerAdLoaded += () => { if (!SeritYuklu) Olcum.Reklam(Olcum.Y_SERIT, Olcum.R_YUKLENDI); SeritYuklu = true; };
+                serit.OnBannerAdLoadFailed += h => { SeritYuklu = false; Olcum.Reklam(Olcum.Y_SERIT, Olcum.R_YUKLENEMEDI, "kod", h.GetCode()); Debug.LogWarning("Reklam şeridi yüklenemedi: " + h.GetMessage()); };
+                serit.OnAdImpressionRecorded += () => Olcum.Reklam(Olcum.Y_SERIT, Olcum.R_ACILDI);
+                serit.OnAdClicked += () => Olcum.Reklam(Olcum.Y_SERIT, Olcum.R_DOKUNULDU);
+                serit.OnAdPaid += v => Olcum.Reklam(Olcum.Y_SERIT, Olcum.R_GELIR, "deger", v.Value / 1e6, "para", v.CurrencyCode);
                 serit.LoadAd(new AdRequest());
                 return;
             }
@@ -142,28 +172,34 @@ namespace BirdieSmash.Game
             RewardedAd.Load(ODULLU_ID, new AdRequest(), (ad, hata) =>
             {
                 odulluYukleniyor = false;
-                if (hata != null || ad == null) { Debug.LogWarning("Ödüllü reklam yüklenemedi: " + (hata != null ? hata.GetMessage() : "boş")); return; }
-                odullu = ad; odulluSonDeneme = -999;
+                if (hata != null || ad == null) { Olcum.Reklam("odullu", Olcum.R_YUKLENEMEDI, "kod", hata != null ? hata.GetCode() : -1); Debug.LogWarning("Ödüllü reklam yüklenemedi: " + (hata != null ? hata.GetMessage() : "boş")); return; }
+                odullu = ad; odulluSonDeneme = -999; Olcum.Reklam("odullu", Olcum.R_YUKLENDI);
             });
 #endif
         }
 
-        // bitti(true) yalnız SDK ödül kazanıldı dediyse; kapanınca bir kez çağrılır.
-        public static void OdulluGoster(Action<bool> bitti)
+        // bitti(true) yalnız SDK ödül kazanıldı dediyse; kapanınca bir kez çağrılır. yer: ölçüm için reklam yeri (Core/Olcum.Y_*);
+        // aşamalar burada yazılır (açıldı, dokunuldu, tamamlandı / yarıda kapandı / açılamadı, gelir), çağıran yalnız dokunuşu yazar.
+        public static void OdulluGoster(Action<bool> bitti, string yer = "yok")
         {
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
-            if (!OdulluHazir) { bitti(false); return; }
-            var ad = odullu; odullu = null; bool kazandi = false, kapandi = false;
+            if (!OdulluHazir) { Olcum.Reklam(yer, Olcum.R_ACILAMADI, "neden", hazir ? "yuklu_degil" : "sdk_baslamadi"); bitti(false); return; }
+            var ad = odullu; odullu = null; bool kazandi = false, kapandi = false, acildi = false;
             Action kapat = () =>
             {
                 if (kapandi) return; kapandi = true; AudioListener.pause = false;
+                if (acildi) { Olcum.Reklam(yer, kazandi ? Olcum.R_TAMAMLANDI : Olcum.R_YARIDA); if (kazandi) Olcum.Huni("ilk_reklam_izlendi", "yer", yer); }
                 ad.Destroy(); odulluSonDeneme = -999; OdulluHazirla(); bitti(kazandi);
             };
+            ad.OnAdFullScreenContentOpened += () => { acildi = true; Olcum.Reklam(yer, Olcum.R_ACILDI); };
+            ad.OnAdClicked += () => Olcum.Reklam(yer, Olcum.R_DOKUNULDU, "reklama", 1);
+            ad.OnAdPaid += v => Olcum.Reklam(yer, Olcum.R_GELIR, "deger", v.Value / 1e6, "para", v.CurrencyCode);
             ad.OnAdFullScreenContentClosed += () => kapat();
-            ad.OnAdFullScreenContentFailed += h => { Debug.LogWarning("Ödüllü reklam açılamadı: " + h.GetMessage()); kazandi = false; kapat(); };
+            ad.OnAdFullScreenContentFailed += h => { Debug.LogWarning("Ödüllü reklam açılamadı: " + h.GetMessage()); Olcum.Reklam(yer, Olcum.R_ACILAMADI, "kod", h.GetCode()); kazandi = false; acildi = false; kapat(); };
             AudioListener.pause = true;
             ad.Show(odul => kazandi = true);
 #else
+            Olcum.Reklam(yer, Olcum.R_ACILAMADI, "neden", "sdk_yok");
             bitti(false);
 #endif
         }
@@ -186,6 +222,7 @@ namespace BirdieSmash.Game
                 ConsentForm.ShowPrivacyOptionsForm(hata =>
                 {
                     if (hata != null) Debug.LogWarning("Gizlilik seçenekleri açılamadı: " + hata.Message);
+                    OlcumUnity.UmpDurumu(UmpDurum());
                     if (ConsentInformation.CanRequestAds()) Ilklendir();
                 });
             }

@@ -156,6 +156,20 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
           df -h /
 
+      # Oyun içi ölçüm (2026-12-14, Game/OlcumUnity): GameAnalytics paketi yalnız iki sır tanımlıysa eklenir. Sırlar yokken
+      # derleme bugünküyle aynı (paket yok, olaylar yalnız geliştirici günlüğünde). Önbellek anahtarı değişen manifest'i görsün
+      # diye önbellek adımından önce.
+      - name: GameAnalytics paketi (sırlar varsa)
+        env:
+          GA_GAME_KEY: ${{ secrets.GA_GAME_KEY }}
+          GA_SECRET_KEY: ${{ secrets.GA_SECRET_KEY }}
+        run: |
+          if [ -n "$GA_GAME_KEY" ] && [ -n "$GA_SECRET_KEY" ]; then
+            python3 tool/ga_paket.py unity/BirdieSmash/Packages/manifest.json
+          else
+            echo "::notice::GA_GAME_KEY / GA_SECRET_KEY yok: GameAnalytics kapalı, olaylar yalnız günlükte"
+          fi
+
       # Library = Unity'nin içe aktarma önbelleği; yoksa her build FBX'leri ve shader'ları baştan işler.
       - name: Unity Library önbelleği
         uses: actions/cache@v4
@@ -180,6 +194,8 @@ jobs:
           targetPlatform: iOS
           projectPath: unity/BirdieSmash
           buildMethod: BirdieSmash.EditorTools.CiBuild.iOS
+          # GameAnalytics anahtarları (Editor/CiBuild.GameAnalyticsAyar); boşsa ölçüm kapalı derlenir.
+          customParameters: -gaGameKey ${{ secrets.GA_GAME_KEY }} -gaSecretKey ${{ secrets.GA_SECRET_KEY }}
           # Sürüm adı/build numarası fastlane'de (TestFlight son numara + 1); git etiketi aranmasın.
           versioning: None
 
@@ -212,6 +228,8 @@ jobs:
           targetPlatform: iOS
           projectPath: unity/BirdieSmash
           buildMethod: BirdieSmash.EditorTools.CiBuild.iOS
+          # GameAnalytics anahtarları (Editor/CiBuild.GameAnalyticsAyar); boşsa ölçüm kapalı derlenir.
+          customParameters: -gaGameKey ${{ secrets.GA_GAME_KEY }} -gaSecretKey ${{ secrets.GA_SECRET_KEY }}
           # Sürüm adı/build numarası fastlane'de (TestFlight son numara + 1); git etiketi aranmasın.
           versioning: None
 

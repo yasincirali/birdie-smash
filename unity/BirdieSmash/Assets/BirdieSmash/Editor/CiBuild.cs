@@ -43,6 +43,7 @@ namespace BirdieSmash.EditorTools
                 DokuAyar.Denetle();  // 2026-10-27: her doku ASTC/boy/mip hedefinde mi (değilse yeniden içe aktarır, günlüğe satır basar)
                 Ayarla(Arg("-buildVersion"));
                 ReklamAyar();
+                GameAnalyticsAyar(BuildTargetGroup.iOS, RuntimePlatform.IPhonePlayer);
                 var opt = new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
@@ -424,6 +425,61 @@ namespace BirdieSmash.EditorTools
 #endif
             }
             catch (Exception e) { Debug.LogWarning("Birdie Smash: iOS yerelleştirme atlandı: " + e.Message); }
+        }
+
+        // GameAnalytics (2026-12-14, yasin: "Analitik ekle" → GameAnalytics; Game/OlcumUnity). Anahtarlar repoda yok: ios-testflight.yml
+        // GitHub sırlarını (GA_GAME_KEY, GA_SECRET_KEY) -gaGameKey/-gaSecretKey ile geçirir ve yalnız o zaman paketi manifest'e ekler
+        // (tool/ga_paket.py). Burada paketin Settings varlığı (Resources/GameAnalytics/Settings.asset, .gitignore'da) yazılır ve
+        // BIRDIE_GA simgesi açılır. Anahtar ya da paket yoksa simge kapanır: oyun bugünkü gibi derlenir, olaylar yalnız günlükte.
+        // Paket türüne derleme bağımlılığı yok (yansıma): paketsiz Editor'de de bu dosya derlenir.
+        const string GA_SIMGE = "BIRDIE_GA", GA_AYAR = "Assets/Resources/GameAnalytics/Settings.asset";
+        static void GameAnalyticsAyar(BuildTargetGroup grup, RuntimePlatform plat)
+        {
+            string oyun = Anahtar("-gaGameKey", "GA_GAME_KEY"), gizli = Anahtar("-gaSecretKey", "GA_SECRET_KEY");
+            bool acik = oyun != null && gizli != null && GaAyarYaz(plat, oyun, gizli);
+            var hedef = UnityEditor.Build.NamedBuildTarget.FromBuildTargetGroup(grup);
+            var simge = PlayerSettings.GetScriptingDefineSymbols(hedef).Split(';').Where(x => x.Length > 0 && x != GA_SIMGE).ToList();
+            if (acik) simge.Add(GA_SIMGE);
+            PlayerSettings.SetScriptingDefineSymbols(hedef, string.Join(";", simge));
+            Debug.Log("[CiBuild] GameAnalytics " + (acik ? "açık (BIRDIE_GA)" : oyun == null || gizli == null ? "kapalı: GA_GAME_KEY / GA_SECRET_KEY yok" : "kapalı: ayar yazılamadı"));
+        }
+        static string Anahtar(string arg, string ortam)
+        {
+            string v = Arg(arg); if (string.IsNullOrEmpty(v) || v.StartsWith("-")) v = Environment.GetEnvironmentVariable(ortam);
+            v = v != null ? v.Trim().Trim('"', '\'') : null; return string.IsNullOrEmpty(v) || v.StartsWith("-") ? null : v;
+        }
+        static bool GaAyarYaz(RuntimePlatform plat, string oyun, string gizli)
+        {
+            try
+            {
+                Type t = null;
+                foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { t = a.GetType("GameAnalyticsSDK.Setup.Settings"); if (t != null) break; }
+                if (t == null) { Debug.LogWarning("[CiBuild] GameAnalytics paketi yok (GameAnalyticsSDK.Setup.Settings)"); return false; }
+                var ayar = AssetDatabase.LoadAssetAtPath(GA_AYAR, t) as ScriptableObject;
+                if (ayar == null)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(GA_AYAR));
+                    ayar = ScriptableObject.CreateInstance(t); AssetDatabase.CreateAsset(ayar, GA_AYAR);
+                }
+                // Platform satırı: paketin kendi AddPlatform'u (oyun/gizli anahtar listelerini de büyütür); dizin Platforms'tan.
+                var pf = t.GetField("Platforms"); var liste = pf != null ? pf.GetValue(ayar) as System.Collections.Generic.List<RuntimePlatform> : null;
+                if (liste == null) { Debug.LogWarning("[CiBuild] GameAnalytics: Settings.Platforms bulunamadı"); return false; }
+                int i = liste.IndexOf(plat);
+                if (i < 0)
+                {
+                    var ekle = t.GetMethod("AddPlatform", new[] { typeof(RuntimePlatform) });
+                    if (ekle == null) { Debug.LogWarning("[CiBuild] GameAnalytics: Settings.AddPlatform bulunamadı"); return false; }
+                    ekle.Invoke(ayar, new object[] { plat }); i = liste.IndexOf(plat);
+                }
+                var ok = t.GetMethod("UpdateGameKey", new[] { typeof(int), typeof(string) }); var sk = t.GetMethod("UpdateSecretKey", new[] { typeof(int), typeof(string) });
+                if (i < 0 || ok == null || sk == null) { Debug.LogWarning("[CiBuild] GameAnalytics: anahtar yazma yöntemleri bulunamadı"); return false; }
+                ok.Invoke(ayar, new object[] { i, oyun }); sk.Invoke(ayar, new object[] { i, gizli });
+                EditorUtility.SetDirty(ayar); AssetDatabase.SaveAssets();
+                var gk = t.GetMethod("GetGameKey", new[] { typeof(int) });   // geri oku (yazıldı mı); anahtar günlüğe basılmaz
+                if (gk != null && (gk.Invoke(ayar, new object[] { i }) as string) != oyun) { Debug.LogWarning("[CiBuild] GameAnalytics: oyun anahtarı geri okunamadı"); return false; }
+                return true;
+            }
+            catch (Exception e) { Debug.LogWarning("[CiBuild] GameAnalytics ayarı yazılamadı: " + (e.InnerException ?? e).Message); return false; }
         }
 
         static string Arg(string name)
