@@ -1,0 +1,33 @@
+# faz ornek beyaz_oran ort_dY maks_dY iz_acik_ornek iz_acik_beyaz iz_kapali_beyaz tel_alfa_ort
+yol yuksek serit gölgelendirici serit
+faz yuksek 60 0.100 0.052 0.628 60 0.100 0.000 -1.000
+  enkotu yuksek 0 beyaz 1.00 ort 0.215 iz True klip lunge
+  enkotu yuksek 1 beyaz 0.96 ort 0.267 iz True klip lunge
+  enkotu yuksek 2 beyaz 0.88 ort 0.264 iz True klip lunge
+  enkotu yuksek 3 beyaz 0.80 ort 0.238 iz True klip lunge
+  enkotu yuksek 4 beyaz 0.60 ort 0.149 iz True klip lunge
+  enkotu yuksek 5 beyaz 0.60 ort 0.158 iz True klip geri_r
+yol orta serit gölgelendirici serit
+faz orta 60 0.000 0.021 0.217 52 0.000 0.000 -1.000
+  enkotu orta 0 beyaz 0.08 ort 0.034 iz True klip split
+  enkotu orta 1 beyaz 0.04 ort 0.109 iz True klip clear
+  enkotu orta 2 beyaz 0.00 ort 0.010 iz False klip karsila
+  enkotu orta 3 beyaz 0.00 ort 0.024 iz True klip fwd
+  enkotu orta 4 beyaz 0.00 ort 0.056 iz True klip fwd
+  enkotu orta 5 beyaz 0.00 ort 0.088 iz True klip fwd
+yol dusuk serit gölgelendirici serit
+faz dusuk 60 0.033 0.026 0.954 54 0.037 0.000 -1.000
+  enkotu dusuk 0 beyaz 0.88 ort 0.543 iz True klip drop
+  enkotu dusuk 1 beyaz 0.76 ort 0.334 iz True klip bh_lunge
+  enkotu dusuk 2 beyaz 0.08 ort 0.044 iz True klip split
+  enkotu dusuk 3 beyaz 0.04 ort 0.038 iz True klip bh_lunge
+  enkotu dusuk 4 beyaz 0.04 ort 0.011 iz True klip drop
+  enkotu dusuk 5 beyaz 0.00 ort 0.003 iz True klip bh_lunge
+yol yuksek_izsiz serit gölgelendirici serit
+faz yuksek_izsiz 60 0.017 0.024 0.618 0 0.000 0.017 -1.000
+  enkotu yuksek_izsiz 0 beyaz 0.56 ort 0.228 iz False klip lunge
+  enkotu yuksek_izsiz 1 beyaz 0.00 ort 0.015 iz False klip clear
+  enkotu yuksek_izsiz 2 beyaz 0.00 ort 0.051 iz False klip fwd
+  enkotu yuksek_izsiz 3 beyaz 0.00 ort 0.030 iz False klip fwd
+  enkotu yuksek_izsiz 4 beyaz 0.00 ort 0.010 iz False klip fwd
+  enkotu yuksek_izsiz 5 beyaz 0.00 ort 0.005 iz False klip idle
