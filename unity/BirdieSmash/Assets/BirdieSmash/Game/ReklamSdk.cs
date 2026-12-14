@@ -28,6 +28,7 @@ namespace BirdieSmash.Game
 #else
         const string SERIT_ID = "ca-app-pub-6645967875947629/1662942089", ODULLU_ID = "ca-app-pub-6645967875947629/2951973024";
         // 2026-11-27 final/online maç sonu otomatik ödüllü reklam (rewarded interstitial): yasin'in AdMob birimi "Final reward".
+        // 2026-12-14: kendiliğinden açılan video kalktı (Core/OdulluReklam notu); birim kimliği dokunulmadan duruyor, kod onu artık yüklemiyor.
         const string OTO_ID = "ca-app-pub-6645967875947629/1477358806";
         public const bool TEST_KIMLIK = false;
 #endif
@@ -45,9 +46,14 @@ namespace BirdieSmash.Game
         // Koşul: antrenman bitti VE en az bir maç (galibiyet ya da bu sürümden beri sayılan maç). Yarıda bırakan ikinci
         // açılışta da antrenmana döner; rıza yine maçtan sonra gelir. Yeni anahtar yok.
         public static bool IlkMacBitti { get { return Ayar.antrenman && (Ayar.wins > 0 || (Ayar.ilerleme != null && Ayar.ilerleme.Mac > 0)); } }
+        // 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B3, UiKok.sekmeBekle notu): ilk maçtan
+        // dönüşte rıza formu, "Oyuncunu seç" ve yeni açılan sekmelerle aynı anda geliyordu. Form artık İKİNCİ maç bittikten sonraki
+        // menü dönüşünde (oyuncu menüyü bir kez sakin görmüş, hareket seçimini yapmış olur). SDK formdan önce başlamadığı için
+        // ilk iki maçta reklam isteği de yok; reklam yerleri ve kuralları değişmedi. Devirle gelen (≥ 2 galibiyet) hemen görür.
+        public static bool RizaZamani { get { return Ayar.antrenman && (Ayar.wins >= 2 || (Ayar.ilerleme != null && Ayar.ilerleme.Mac >= 2)); } }
         public static void Baslat()
         {
-            if (basladi || !IlkMacBitti) return; basladi = true;   // 2026-11-08: Reklamsız da başlar; ödüllü reklam isteyene açık kalır, şeridi UiKok istemez
+            if (basladi || !RizaZamani) return; basladi = true;   // 2026-11-08: Reklamsız da başlar; ödüllü reklam isteyene açık kalır, şeridi UiKok istemez
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
             try
             {
@@ -70,7 +76,6 @@ namespace BirdieSmash.Game
         static BannerView serit; static bool seritAcik; static int sonX = int.MinValue, sonY = int.MinValue;
         static Rect sonPx; static int sonSw, sonSh;
         static RewardedAd odullu; static bool odulluYukleniyor; static float odulluSonDeneme = -999;
-        static RewardedInterstitialAd oto; static bool otoYukleniyor; static float otoSonDeneme = -999;
 
         static void Ilklendir()
         {
@@ -79,7 +84,7 @@ namespace BirdieSmash.Game
             MobileAds.SetiOSAppPauseOnBackground(true);   // tam ekran reklam sürerken oyun ve ses durur
             // Yaş derecesi 4+ (store_listing/yas_derecesi.md): reklam içeriği de genel izleyici (G) sınırında kalır.
             MobileAds.SetRequestConfiguration(new RequestConfiguration { MaxAdContentRating = MaxAdContentRating.G });
-            MobileAds.Initialize(durum => { OdulluHazirla(); OtoHazirla(); });
+            MobileAds.Initialize(durum => { OdulluHazirla(); });
         }
 #endif
 
@@ -163,45 +168,28 @@ namespace BirdieSmash.Game
 #endif
         }
 
-        // ---- otomatik ödüllü reklam (rewarded interstitial; kural Core/OdulluReklam, giriş ekranı Hud.OtoRekCiz) ----
-        public static bool OtoHazir
+        // ---- gizlilik seçenekleri (2026-12-14, reklam paketi 5. madde) ----
+        // AB/BK'de rıza veren oyuncu kararını değiştirebilmeli (UMP şartı). Ayarlar'daki satır yalnız UMP "gerekli" derse görünür.
+        public static bool GizlilikGerekli
         {
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
-            get { return oto != null && oto.CanShowAd(); }
+            get { try { return ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required; } catch { return false; } }
 #else
             get { return false; }
 #endif
         }
-        public static void OtoHazirla()
+        public static void GizlilikAc()
         {
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
-            if (!hazir || otoYukleniyor || OtoHazir || Time.realtimeSinceStartup - otoSonDeneme < 60) return;
-            otoYukleniyor = true; otoSonDeneme = Time.realtimeSinceStartup;
-            RewardedInterstitialAd.Load(OTO_ID, new AdRequest(), (ad, hata) =>
+            try
             {
-                otoYukleniyor = false;
-                if (hata != null || ad == null) { Debug.LogWarning("Otomatik ödüllü reklam yüklenemedi: " + (hata != null ? hata.GetMessage() : "boş")); return; }
-                oto = ad; otoSonDeneme = -999;
-            });
-#endif
-        }
-        // bitti(true) yalnız SDK ödül kazanıldı dediyse (sonuna kadar izlendi); kapanınca bir kez.
-        public static void OtoGoster(Action<bool> bitti)
-        {
-#if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
-            if (!OtoHazir) { bitti(false); return; }
-            var ad = oto; oto = null; bool kazandi = false, kapandi = false;
-            Action kapat = () =>
-            {
-                if (kapandi) return; kapandi = true; AudioListener.pause = false;
-                ad.Destroy(); otoSonDeneme = -999; OtoHazirla(); bitti(kazandi);
-            };
-            ad.OnAdFullScreenContentClosed += () => kapat();
-            ad.OnAdFullScreenContentFailed += h => { Debug.LogWarning("Otomatik ödüllü reklam açılamadı: " + h.GetMessage()); kazandi = false; kapat(); };
-            AudioListener.pause = true;
-            ad.Show(odul => kazandi = true);
-#else
-            bitti(false);
+                ConsentForm.ShowPrivacyOptionsForm(hata =>
+                {
+                    if (hata != null) Debug.LogWarning("Gizlilik seçenekleri açılamadı: " + hata.Message);
+                    if (ConsentInformation.CanRequestAds()) Ilklendir();
+                });
+            }
+            catch (Exception e) { Debug.LogWarning("Gizlilik seçenekleri açılamadı: " + e.Message); }
 #endif
         }
     }

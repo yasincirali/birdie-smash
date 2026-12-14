@@ -159,6 +159,7 @@ Palet **"Stadyum Pop"** (yasin 22 Kas 2026: "stadyum pop tan devam edelim, ama a
 | Bilgi | `--sky` | #A9D6FF | ipucu, stat çubuğu | eylem |
 | Ana / ikincil yazı | `--tx` / `--mu` | #FFFFFF / #D6E2FF | gövde / açıklama | — |
 | Sekme çubuğu | `--bar` | #FFFFFF, soluk yazı #5A6690 | alt gezinme | içerik kartı |
+| Maç içi parmak izi (vuruş gücü) | `--sky` derin #7DBEFF / beyaz / `--lime` | yumuşak ince kesik gök, orta düz beyaz, sert kalın limon + mürekkep kontur (14 Ara 2026, B5: renk + kalınlık + desen, renk tek başına anlam taşımaz) | parmak izi, vuruş adı ve önizleme yazısı | menü |
 
 Kontrast (22 Kas ölçüldü): beyaz yazı zeminde 6,5:1, kartta 9,3:1, ikincil düğmede 7,6:1; `--mu` zeminde 5,0:1, kartta 7,2:1; mürekkep sarıda 10:1; vurgu renkleri kartta 4,7 (orkide) ile 7,0 (limon) arası. Orkide zeminde 2,5:1 olduğu için rakip adı zemine doğrudan yazılmaz, kart üstünde durur.
 

@@ -548,7 +548,7 @@ namespace BirdieSmash.Game
         {
             var gr = Ayar.gear; var vt = root.vitrin;
             if (kat == "ayakkabi") { if (!gr.Sec("ayakkabi", id)) return; vt.deneAyk = null; Ayar.GearHesap(); }
-            else { Ayar.KOZ[kat] = id; vt.DeneYaz(kat, null); if (SevincKat(kat)) vt.Sevinc(SevOn(kat, id)); }
+            else { Ayar.DenemeIptal(kat); Ayar.KOZ[kat] = id; vt.DeneYaz(kat, null); if (SevincKat(kat)) vt.Sevinc(SevOn(kat, id)); }   // 2026-12-14: yeni seçim reklamlı denemeyi bitirir
             Ayar.KaydetSonra(); vt.Yenile(); vt.Belir(kat); kirli[(int)Sekme.Profil] = true; if (govde) SoyunmaGovdeKur(true);
         }
         // 2026-11-27 inceleme (fikir 17:06 #1, TAKILMA YOK): alım karesinde gövde (KozSec + Degisti) ve üst çubuk (UstKur + Degisti)
@@ -602,6 +602,7 @@ namespace BirdieSmash.Game
             else if (du == ModelDurum.Kilitli) kart.Add(Pasif(cta, L.T("Sv {0}'da açılır · seviye atladıkça", sv)));
             else if (alOlur) kart.Add(Dugme(cta, () => KozAl(kat, id), "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16));
             else kart.Add(HedefDugme(kat, id, fiyat - Ayar.gear.eko.tuy, L.T("{0} Tüy daha gerekli", fiyat - Ayar.gear.eko.tuy), Degisti));
+            ReklamDenemeDugme(kart, kat, id, du);   // 2026-12-14 reklam paketi 3: "Bir maç giy · reklam izle" (ReklamYerleri.cs)
             kart.Add(Dugme(L.T("Denemeyi bırak"), () => DenemeBirak(kat), "deneme-birak"));
         }
 

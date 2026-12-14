@@ -410,6 +410,27 @@ namespace BirdieSmash.Core
             return o;
         }
 
+        // Dereceli ve bot maç ödülü (2026-12-14, yasin: "Bu eksiklerimi hepsini düzeltelim"; profil değerlendirmesi: dereceli maç hiç
+        // Tüy/XP vermiyordu, oyuncu ilerlemek için çevrimdışına dönüyordu). 11 sayı sabit: galibiyet 60 Tüy / 80 XP, yenilgi 25 / 30,
+        // günün ilk galibiyeti +50 Odul ile ortak (eko.gun; aynı gün ikinci kez verilmez). Neden çevrimdışı 11 sayının (80/30 Tüy,
+        // 100/40 XP) altında: sonuç sunucuda doğrulanmıyor, iki hesapla bilerek kaybetme önlenemiyor; ödül hızlı maçtan yüksek
+        // olsaydı en kârlı yol anlaşmalı dereceli olurdu. Yine de dereceli oynayan ilerlemeden geri kalmasın diye yarısından fazlası.
+        // Sezon sonu ödülü (Sezon.Odul, en çok 500 Tüy / 28 gün, günde ~18) ayrı ve küçük: ikisi birlikte ekonomiyi şişirmez.
+        // Hükmen: rakip erken çekilirse (toplam sayı < DER_HUKMEN_TAM) galibiyet yerine yenilgi ödülü (anlaşmalı çekilmeyle Tüy
+        // kasılmasın); kendi çekilmem ya da kopuşum hiçbir şey vermez. Bot maçı (rakip bulunamadı) aynı tablo; hükmeni yok.
+        public const int DER_TUY_G = 60, DER_TUY_M = 25, DER_XP_G = 80, DER_XP_M = 30, DER_HUKMEN_TAM = 6;
+        public OdulSonuc DereceliOdul(bool won, bool hukmen, int toplamSayi, DateTime bugun)
+        {
+            var o = new OdulSonuc(); o.once = Seviye();
+            if (hukmen && !won) { o.sonra = o.once; return o; }
+            bool tam = won && (!hukmen || toplamSayi >= DER_HUKMEN_TAM);
+            o.tuy = tam ? DER_TUY_G : DER_TUY_M; o.xp = tam ? DER_XP_G : DER_XP_M;
+            string gun = bugun.Year + "-" + bugun.Month + "-" + bugun.Day;
+            if (tam && eko.gun != gun) { eko.gun = gun; o.tuy += 50; o.ek.Add("günün ilk galibiyeti +50"); }
+            eko.tuy += o.tuy; eko.xp += o.xp; SvOdulVer(o); EkoYaz();
+            return o;
+        }
+
         // Maç sonu ödüllü reklam (2026-11-07, Core/OdulluReklam): izlenince yalnız Tüy +%50; XP, seviye, yıldız değişmez.
         // Kartın ödül satırı aynı OdulSonuc'tan okunduğu için ekran değişmeden güncellenir.
         public int ReklamOdulu(OdulSonuc o)
@@ -418,7 +439,13 @@ namespace BirdieSmash.Core
             o.tuy += ek; eko.tuy += ek; o.ek.Add("reklam ödülü +" + ek); EkoYaz(); return ek;
         }
 
-        // Online maç sonu otomatik reklam ödülü (OdulluReklam.ONLINE_TUY): maçın ödül kartı yok, Tüy doğrudan cüzdana.
+        // 2026-12-14 tur/Usta finali: isteğe bağlı teklif +%100 (OdulluReklam.FinalEk), yine yalnız Tüy.
+        public int ReklamOduluFinal(OdulSonuc o)
+        {
+            if (o == null) return 0; int ek = OdulluReklam.FinalEk(o.tuy); if (ek <= 0) return 0;
+            o.tuy += ek; eko.tuy += ek; o.ek.Add("reklam ödülü +" + ek); EkoYaz(); return ek;
+        }
+        // Sabit reklam ödülü (online maç sonu ONLINE_TUY, günlük hediye, sezon katlama): ödül kartı yok, Tüy doğrudan cüzdana.
         public int ReklamOduluSabit(int ek) { if (ek <= 0) return 0; eko.tuy += ek; EkoYaz(); return ek; }
 
         // Antrenman görevi ödülü (2026-10-26, tasarım §3.6): yalnız ilk kez alınan yıldız, yıldız başına +25 Tüy, +30 XP.

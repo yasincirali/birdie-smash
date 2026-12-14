@@ -124,6 +124,34 @@ namespace BirdieSmash.Game
             Fill(new Rect(cx - cw * 1.6f, cy, cw, chh), Color.white); Fill(new Rect(cx + cw * .6f, cy, cw, chh), Color.white);
             return GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
+        // Online maçtan çık düğmesi: duraklat diskinin aynısı, içinde çarpı (iki çapraz çubuk); ≥ 44 pt (BH).
+        public bool cikSor;
+        bool CikDugme(Rect r)
+        {
+            blocks.Add(r); bool bas = r.Contains(Event.current.mousePosition) && Input.GetMouseButton(0);
+            Tex(r, disk, new Color(27 / 255f, 35 / 255f, 64 / 255f, bas ? .92f : .78f));
+            float cw = r.width * .1f, ch = r.height * .42f; var m = GUI.matrix;
+            var c = new Rect(r.center.x - cw / 2, r.center.y - ch / 2, cw, ch);
+            GUIUtility.RotateAroundPivot(45, r.center); Fill(c, Color.white); GUI.matrix = m;
+            GUIUtility.RotateAroundPivot(-45, r.center); Fill(c, Color.white); GUI.matrix = m;
+            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+        }
+        // Onay kartı (OtoRekCiz kalıbı): başlık, sonucu söyleyen cümle, birincil "Devam et" (yanlış dokunuş maçı bitirmesin), ikincil "Maçtan çık".
+        void CikCiz()
+        {
+            Fill(new Rect(0, 0, W, H), new Color(0, 0, 0, .45f));
+            float w = Mathf.Min(rx - lx, 360 * u), x = (W - w) / 2, iw = w - 32 * u;
+            if (leftWrap == null || leftWrapTaban != left) { leftWrap = new GUIStyle(left) { wordWrap = true }; leftWrapTaban = left; }
+            string bas = L.T("Maçtan çıkılsın mı?"), met = L.T(Online.dereceli ? "Çıkarsan maç yenilgi sayılır ve kupa kaybedersin." : "Çıkarsan maç yenilgi sayılır.");
+            var ms = Stil(leftWrap, Mathf.RoundToInt(13 * fu)); float hm = ms.CalcHeight(Ic(met), iw);
+            float h = 18 * u + 28 * u + 6 * u + hm + 16 * u + BH + 8 * u + BH + 18 * u, y = Mathf.Max(top, (H - h) / 2);
+            var r = new Rect(x, y, w, h); blocks.Add(r); GUI.Box(r, GUIContent.none, card);
+            float yy = y + 18 * u;
+            Etk(new Rect(x + 16 * u, yy, iw, 28 * u), bas, Sigdir(leftB, bas, iw)); yy += 28 * u + 6 * u;
+            GUI.Label(new Rect(x + 16 * u, yy, iw, hm), met, ms); yy += hm + 16 * u;
+            if (Button(new Rect(x + 16 * u, yy, iw, BH), "Devam et", true)) cikSor = false; yy += BH + 8 * u;
+            if (Button(new Rect(x + 16 * u, yy, iw, BH), "Maçtan çık")) { cikSor = false; root.OnlineCik(); }
+        }
         // perde: evre 0 yok, 1 kapanıyor, 2 kapalı, 3 açılıyor
         int perdeEvre; float perdeT; System.Action perdeIs; float perdeAci; float perdeMin = .15f; bool perdeAtla, perdeBek;
         public static readonly float[][] PERDE_F = { new[] { 2.6f }, new[] { .86f }, new[] { .66f }, new[] { .47f }, new[] { .30f } };
@@ -166,7 +194,7 @@ namespace BirdieSmash.Game
         Texture portreBen, portreRk;
         public void MacBasi()
         {
-            pop[0] = pop[1] = 0; cams.Clear(); hawk = null; flash = 0; floats.Clear();
+            pop[0] = pop[1] = 0; cikSor = false; cams.Clear(); hawk = null; flash = 0; floats.Clear();
             portreBen = Portre.Benim(); portreRk = root.match != null ? Portre.Rakip(root.match.stil) : null;
         }
         public void Pop(int i) { if (!Ayar.reduce) pop[i] = 1; }   // 2026-11-11 inceleme: hareketi azaltta skor büyümez (ralli pop'u ve nabız zaten bakıyordu); renk ve sayı kalır
@@ -471,7 +499,7 @@ namespace BirdieSmash.Game
                 if (root.paused != pzAcik) { pzAcik = root.paused; pzBilgi = null; if (pzAcik) { pzT = Time.unscaledTime; Kalite.Hareket(); } }
                 if (root.paused) Pause(M);
                 if (root.ekran == Ekran.Bitti) Over(M);
-                if (root.OtoRekAcik) OtoRekCiz();
+                if (cikSor) { if (root.ekran == Ekran.Oyun && root.mod == Mod.Online && M.uzak != null && !M.over) CikCiz(); else cikSor = false; }
             }
             if (flash > 0) Fill(new Rect(0, 0, W, H), new Color(flashC.r, flashC.g, flashC.b, flash));
             PerdeCiz(); FpsCiz();
@@ -576,6 +604,9 @@ namespace BirdieSmash.Game
             foreach (var c in cams) { if (c.z < 0) continue; float a = 1 - c.z / .5f; Tex(new Rect(c.x * W - 10 * RefK, H - (H - (top + c.y * RefK)) - 10 * RefK, 20 * RefK, 20 * RefK), glow, new Color(1, 1, 1, a)); }
             if (hawk != null) HawkCiz(M);
             if (root.ekran == Ekran.Oyun && !root.paused && root.mod != Mod.Online && DuraklatDugme(new Rect(rx - BH, top, BH, BH))) root.Duraklat();   // Duraklat
+            // Online'da duraklat yerine "Maçtan çık" (2026-12-14, profil değerlendirmesi C5): eskiden çıkışın tek yolu uygulamayı
+            // kapatmaktı. Onay kartı sonucu söyler (yenilgi); maç durmaz, kart açıkken de sürer (iki telefonun saati birlikte akar).
+            if (root.ekran == Ekran.Oyun && root.mod == Mod.Online && M.uzak != null && !M.over && !cikSor && CikDugme(new Rect(rx - BH, top, BH, BH))) cikSor = true;
             float y = top + 62 * u;
             if (root.rakipKartT > 0 && !ogr && root.ekran == Ekran.Oyun) y = RakipKart(M, y);   // r17: sonuç ekranının altından okunuyordu
             if (ogr && root.ekran == Ekran.Oyun) y = OgrKart(M, y);
@@ -788,13 +819,13 @@ namespace BirdieSmash.Game
         static readonly Dictionary<string, string> PREV_TR = new Dictionary<string, string> { { "lift", "Lift" }, { "kill", "File vuruşu" }, { "jump", "Sıçrayarak smaç" }, { "smash", "Smaç" }, { "block", "Blok" }, { "drive", "Drive" }, { "push", "Push" }, { "drop", "Drop" }, { "clear", "Clear" } };
         // Online bekleme ve AFK (2026-12-12, yasin: "bir tarafın beklediğinde otomatik atış yapacak, afk kalana adil şekilde davranacak
         // bir yapı kuralım; benzer online mobil oyunları incele"). Kural Core'da zaten vardı (Uzak: 6 sn'de kısa servis kendiliğinden,
-        // üst üste 3. dolumda hükmen; Oturum: 10 sn hiç bayt gelmezse kopma = hükmen) ama ekranda görünmüyordu: oyuncu neden
+        // üst üste 3. dolumda hükmen; Oturum: 10 sn, 2026-12-14'ten beri 15 sn hiç bayt gelmezse kopma = hükmen) ama ekranda görünmüyordu: oyuncu neden
         // servisinin atıldığını ya da maçı neden kaybettiğini bilmiyor, bekleyen taraf da neyi beklediğini görmüyordu. Benzer oyunlarda
         // (sıra saatli bilardo/golf, Free Fire AFK uyarısı) ortak kalıp: saat görünür, son saniyeler duyulur, ceza öncesi bir uyarı.
         // Servis sırası bende: son 4 sn "Servis · n" + her saniye tık ve titreşim; ilk otomatik servisten sonra kuralın kendisi,
         // ikinciden sonra "bir kez daha" uyarısı. Rakipten 3 sn bayt gelmezse "Rakip bekleniyor · n" (kopmaya kalan). Yazı yalnız
         // saniye değişince kurulur (karede ayırma yok); hareketi azaltta da aynı (hareket yok, yalnız yazı).
-        int obSn = -1, obRk = -1; string obYazi, obRkYazi;
+        int obSn = -1, obRk = int.MinValue; string obYazi, obRkYazi;
         void OnlineBekleme(Match M)
         {
             float y = top + 52 * u, w = Mathf.Min(W - 32 * u, 320 * u);
@@ -812,11 +843,12 @@ namespace BirdieSmash.Game
             var ot = Online.oturum; float ss = ot != null && ot.durum == Oturum.Durum.Hazir ? ot.Sessiz : 0;
             if (ss > 3f && !M.over)
             {
-                int kl = Mathf.Max(0, Mathf.CeilToInt(Oturum.SESSIZ_KOPMA - ss));
-                if (kl != obRk) { obRk = kl; obRkYazi = L.T("Rakip bekleniyor · {0}", kl); }
+                // 2026-12-14: kendi ağım yoksa sayaç bunu söyler (kopuş bende sayılır, Core/Oturum): oyuncu Wi-Fi'ye dönmesi gerektiğini görür.
+                int kl = Mathf.Max(0, Mathf.CeilToInt(Oturum.SESSIZ_KOPMA - ss)), an = ot.AgYok ? -1 - kl : kl;   // an: yazı önbelleği anahtarı (iki metin)
+                if (an != obRk) { obRk = an; obRkYazi = ot.AgYok ? L.T("Bağlantın koptu · {0}", kl) : L.T("Rakip bekleniyor · {0}", kl); }
                 Shadowed(new Rect((W - w) / 2, y, w, 20 * u), obRkYazi, st, Color.white);
             }
-            else obRk = -1;
+            else obRk = int.MinValue;
         }
         void HedefYazi(Match M)
         {
@@ -899,7 +931,16 @@ namespace BirdieSmash.Game
         // önizlemenin türüyle soluk boyanır (parmak hızlandıkça renk değişir); vuruştan sonra gerçek tür. Vuruş anında son iz
         // noktasının üstünde kısa ad (Drop, Smaç…) 0,6 sn kalır; antrenmanda canlı okuma yazısı zaten söylediği için çıkmaz, ekranda
         // iki yüzen yazı varken ya da yazı bantlarından biriyle çakışırken çıkmaz (§1 üst üste yazı yok), yeni kaydırma başlayınca söner.
-        static readonly Color GOK = new Color(0xA9 / 255f, 0xD6 / 255f, 0xFF / 255f);
+        // 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B5): üç renk birbirine çok yakındı. Göreli
+        // parlaklık --sky #A9D6FF .64, beyaz 1, limon .74: gök ile limon arası 1,15:1, beyaz ile gök 1,5:1; renk körlüğünde ve kortun
+        // parlak zemininde sınıf okunmuyordu. Artık her sınıfın rengi ve şekli ayrı (§8.2 kural 5: renk tek başına anlam taşımaz):
+        //   yumuşak = derin gök #7DBEFF (parlaklık .48; beyazla 2,0:1, limonla 1,5:1), ince (×0,7) ve kesik çizgi
+        //   orta    = beyaz, düz, normal kalınlık
+        //   sert    = limon, kalın (×1,35) ve mürekkep (#1B2340) konturlu
+        // Rol tablosu aynı: gök bilgi, limon sen; güneş/mercan/altın yine yok. Önizleme yazısı da aynı gök (konturlu, mürekkeple 8:1).
+        static readonly Color GOK = new Color(0x7D / 255f, 0xBE / 255f, 0xFF / 255f), IZ_KONTUR = new Color(0x1B / 255f, 0x23 / 255f, 0x40 / 255f);
+        public static readonly float[] IZ_KALINLIK = { .7f, 1f, 1.35f };   // sınıf -1, 0, 1 (indeks sınıf + 1)
+        const float IZ_KESIK = 13f, IZ_BOSLUK = 9f;   // yumuşak izin çizgi ve boşluk boyu (referans px)
         static int IzSinif(string tip, bool slice)
         {
             if (slice || tip == "drop" || tip == "block") return -1;
@@ -919,12 +960,32 @@ namespace BirdieSmash.Game
             if (tr.Count >= 2)
             {
                 float now = nowS * 1000; int on = hit ? izSinif : root.previewOn && root.previewTip != null ? IzSinif(root.previewTip, false) : 0;
-                var rk = IzRenk(on);
-                for (int i = 1; i < tr.Count; i++)
+                var rk = IzRenk(on); float kal = IZ_KALINLIK[Mathf.Clamp(on + 1, 0, 2)]; float yol = 0;
+                if (on > 0)   // sert: önce bütün konturlar, sonra limon (eklem yerinde kontur limonun üstüne binmesin)
+                    for (int i = 1; i < tr.Count; i++)
+                    {
+                        var a = tr[i - 1]; var b = tr[i]; float age = (now - b.z) / 220; if (age > 1) continue;
+                        var kc = IZ_KONTUR; kc.a = (1 - age) * (hit ? .9f : .55f) * .75f; float wpx = ((hit ? 14 : 9) * (1 - age) + 1) * RefK * kal;
+                        Cizgi(new Vector2(a.x * RefK, a.y * RefK), new Vector2(b.x * RefK, b.y * RefK), wpx + 4 * RefK, kc);
+                    }
+                for (int i = tr.Count - 1; i >= 1; i--)   // uçtan geriye: kesik desen parmağın ucunda başlar, iz uzadıkça kaymaz
                 {
-                    var a = tr[i - 1]; var b = tr[i]; float age = (now - b.z) / 220; if (age > 1) continue;
-                    var c = rk; c.a = (1 - age) * (hit ? .9f : .55f); float wpx = ((hit ? 14 : 9) * (1 - age) + 1) * RefK;
-                    Cizgi(new Vector2(a.x * RefK, a.y * RefK), new Vector2(b.x * RefK, b.y * RefK), wpx, c);
+                    var a = tr[i - 1]; var b = tr[i]; float age = (now - b.z) / 220; float boy = Vector2.Distance(a, b); float y0 = yol; yol += boy; if (age > 1) continue;
+                    var c = rk; c.a = (1 - age) * (hit ? .9f : .55f); float wpx = ((hit ? 14 : 9) * (1 - age) + 1) * RefK * kal;
+                    Vector2 pa = new Vector2(a.x * RefK, a.y * RefK), pb = new Vector2(b.x * RefK, b.y * RefK);
+                    if (on < 0)
+                    {
+                        // kesik: parçanın [y0, y0+boy] aralığında yalnız desenin "çizgi" kısımları çizilir
+                        float per = IZ_KESIK + IZ_BOSLUK, t = y0;
+                        while (t < y0 + boy)
+                        {
+                            float faz = t % per, son = faz < IZ_KESIK ? Mathf.Min(y0 + boy, t + IZ_KESIK - faz) : Mathf.Min(y0 + boy, t + per - faz);
+                            if (faz < IZ_KESIK && boy > 1e-3f) Cizgi(Vector2.Lerp(pb, pa, (t - y0) / boy), Vector2.Lerp(pb, pa, (son - y0) / boy), wpx, c);
+                            t = son + 1e-3f;
+                        }
+                        continue;
+                    }
+                    Cizgi(pa, pb, wpx, c);
                 }
             }
             IzAdi(M, nowS);
@@ -1597,7 +1658,7 @@ namespace BirdieSmash.Game
             float t = overT0 < 0 ? 99 : Time.unscaledTime - overT0; bool rm = Ayar.reduce;
             // Dokununca atla (2026-12-13): sahne sürerken kartın herhangi bir yerine dokunuş sahneyi bitirir ve yenir (düğmeye düşmez;
             // düğmeler OverKilitli ile o süre kilitli). İlk .35 sn'deki dokunuş eskisi gibi yalnız yenir: son rallinin dokunuşu atlatmasın.
-            if (Event.current.type == EventType.MouseDown && SahneSuruyor && !root.OtoRekAcik) { if (t >= .35f) { SonucAtla(); t = Time.unscaledTime - overT0; } Event.current.Use(); }
+            if (Event.current.type == EventType.MouseDown && SahneSuruyor) { if (t >= .35f) { SonucAtla(); t = Time.unscaledTime - overT0; } Event.current.Use(); }
             bool ayr = ayrinti && !string.IsNullOrEmpty(R.bittiBilgi), hero = R.ZaferVar && !ayr && !(sigK <= .7f && heroUst > 0 && heroAlt - heroUst < .18f);   // Ayrıntılar açıkken tam kart (yer gerekir);
             // r110 sonuc_se_buyuk: büyük yazıda SE'de bant %2'ye iniyordu, karakter görünmüyordu. Bant %18'den darsa tam kart (kamera yine kazananda).
             // r114: ilk karede (sigK = 1, kart henüz küçülmemişken) bant dar ölçülüp her ekranda tam karta düşüyordu; önce küçülme denenir.
@@ -1695,7 +1756,8 @@ namespace BirdieSmash.Game
             int nTum = (payl ? 1 : 0) + (R.ustaDavet ? 1 : 0) + (R.hareketOneri ? 1 : 0) + (yuk ? 1 : 0) + (hdz ? 1 : 0) + (R.bittiIlk ? 1 : 0) + (od2 != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
             // 2026-11-07 ödüllü reklam (Core/OdulluReklam): yalnız tek ikincil yuva boşken; ana düğme yerinde kalır.
             // 2026-11-19: Maçın anı kaldırıldı (yasin); teklif yalnız diğer ikinciller yokken (antrenman, yükselt, paylaş… önceliklidir).
-            bool rek = RekVar(R, od, nTum); if (rek) nTum = 1;
+            // 2026-12-14: online kartında da teklif var (od yok, sabit Tüy); finalde teklif yuvayı diğer ikincillerden önce alır.
+            bool rek = RekVar(R, od, nTum); if (rek) nTum++;   // normalde rek yalnız diğerleri yokken: 0 → 1 (eskisi gibi)
             int nIk = ayr ? nTum : Mathf.Min(1, nTum);
             float bh = Mathf.Max(BH, 50 * s), gap = 8 * s;
             string ct = SonucCta(R); float cth = Sigdir(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
@@ -2013,7 +2075,6 @@ namespace BirdieSmash.Game
         // tıklanmaz; o sürede başlayan basış yutulur (MouseDown Use: düğme sıcak denetimi almaz, sonraki bırakış tık sayılmaz).
         bool OverKilitli(Rect r)
         {
-            if (root.OtoRekAcik) return true;   // otomatik reklam girişi sonuç kartının üstünde: alttaki düğmeler basılmaz (olayı yemeden, giriş düğmeleri alsın)
             if (SahneSuruyor) return true;   // ödül sahnesi sürerken düğmeler basılmaz: dokunuş sahneyi atlatır (Over başında yenir)
             if (!overAcik || Time.unscaledTime - overT0 >= .35f) return false;
             var e = Event.current; if (e.type == EventType.MouseDown && r.Contains(e.mousePosition)) e.Use(); return true;
@@ -2039,7 +2100,7 @@ namespace BirdieSmash.Game
             return IgTik(r, "bas");
         }
         // Ödüllü reklam düğmesi bu kartta var mı (tek yuva kuralı: başka ikincil varsa yok). baska: kartın diğer ikincilleri.
-        bool RekVar(GameRoot R, OdulSonuc od, int baska) { return od != null && R.mod != Mod.Dril && R.ReklamUygun(baska > 0); }
+        bool RekVar(GameRoot R, OdulSonuc od, int baska) { return (od != null || R.mod == Mod.Online) && R.mod != Mod.Dril && R.ReklamUygun(baska > 0 && !R.ReklamOncelikli); }
         int DigerIkincil(GameRoot R, OdulSonuc od)
         {
             bool payl = R.mod == Mod.Gunluk && Yerel.PaylasVar && R.match != null && R.match.matchDone;
@@ -2051,7 +2112,7 @@ namespace BirdieSmash.Game
         {
             float bh = Mathf.Max(BH, 50 * s), gap = 8 * s; bool yuk = od != null && R.yukseltHazir, hdz = od != null && R.hedefHazir && R.hedef.gecerli;
             int nTum = (yuk ? 1 : 0) + (hdz ? 1 : 0) + (R.bittiIlk ? 1 : 0) + (R.bittiDril != null && Dril.Bul(R.bittiDril) != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
-            if (nTum == 0 && RekVar(R, od, DigerIkincil(R, od))) nTum = 1;
+            if (RekVar(R, od, DigerIkincil(R, od))) nTum++;   // normal teklif yalnız diğerleri yokken çıkar (nTum 0 → 1); finalde yuvaya eklenir
             int nIk = ayr ? nTum : Mathf.Min(1, nTum);
             string ct = SonucCta(R); float cth = Sigdir(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
             return Mathf.Max(80 * s, cth + cah + 22 * s) + 12 * s + nIk * (bh + gap) + bh + 6 * s;
@@ -2066,30 +2127,8 @@ namespace BirdieSmash.Game
             Yaz(new Rect(r.x + 8, r.y, r.width - 16, r.height), t, Sigdir(aDug, t, r.width - 16), A_YAZI, al);
             GUI.matrix = m; return IgTik(r, "pop");
         }
-        // Final/online maç sonu otomatik ödüllü reklamın giriş ekranı (2026-11-27, AdMob rewarded interstitial kuralı): sonuç kartının
-        // üstünde koyu örtü, ortada kart. Başlık geri sayımı yazıyla söyler, altında ödül ve "erken kapatırsan ödül yok" cümlesi,
-        // süre çubuğu (hareketi azaltta da dolar: zaman bilgisidir, süs değil), iki tam genişlik düğme: "Şimdi izle" (birincil)
-        // ve "Geç". Düğmeler ≥ 44 pt (BH). Yazılar yalnız saniye değişince kurulur.
-        int otoSn = -1, otoEkY = -1; string otoBas, otoMet;
-        void OtoRekCiz()
-        {
-            var R = root; float kalan = R.OtoRekKalan; int sn = Mathf.CeilToInt(kalan);
-            if (sn != otoSn) { otoSn = sn; otoBas = L.T("Reklam {0} sn içinde başlıyor", Mathf.Max(1, sn)); }
-            if (R.OtoRekEk != otoEkY) { otoEkY = R.OtoRekEk; otoMet = L.T("Sonuna kadar izlersen +{0} Tüy kazanırsın. Erken kapatırsan ödül olmaz.", otoEkY); }
-            Fill(new Rect(0, 0, W, H), new Color(0, 0, 0, .55f));
-            float w = Mathf.Min(rx - lx, 360 * u), x = (W - w) / 2, iw = w - 32 * u;
-            if (leftWrap == null || leftWrapTaban != left) { leftWrap = new GUIStyle(left) { wordWrap = true }; leftWrapTaban = left; }
-            var ms = Stil(leftWrap, Mathf.RoundToInt(13 * fu)); float hm = ms.CalcHeight(Ic(otoMet), iw);
-            float h = 18 * u + 28 * u + 6 * u + hm + 14 * u + 6 * u + 16 * u + BH + 8 * u + BH + 18 * u, y = Mathf.Max(top, (H - h) / 2);
-            var r = new Rect(x, y, w, h); blocks.Add(r); GUI.Box(r, GUIContent.none, card);
-            float yy = y + 18 * u;
-            Etk(new Rect(x + 16 * u, yy, iw, 28 * u), otoBas, Sigdir(leftB, otoBas, iw)); yy += 28 * u + 6 * u;
-            GUI.Label(new Rect(x + 16 * u, yy, iw, hm), otoMet, ms); yy += hm + 14 * u;
-            Fill(new Rect(x + 16 * u, yy, iw, 6 * u), new Color(1, 1, 1, .14f));
-            Fill(new Rect(x + 16 * u, yy, iw * Mathf.Clamp01(1 - kalan / OdulluReklam.GIRIS_SN), 6 * u), Kit.Hex("#d8ff5a")); yy += 6 * u + 16 * u;
-            if (Button(new Rect(x + 16 * u, yy, iw, BH), "Şimdi izle", true)) R.OtoRekIzle(); yy += BH + 8 * u;
-            if (Button(new Rect(x + 16 * u, yy, iw, BH), "Geç")) R.OtoRekGec();
-        }
+        // 2026-12-14: final/online maç sonu kendiliğinden açılan reklamın giriş ekranı (OtoRekCiz, 2026-11-27) kaldırıldı; aynı yerlerde
+        // artık kartın isteğe bağlı teklifi var (RekVar, Core/OdulluReklam.Yer).
         // İkincil düğme (a-res2): lacivert yuvarlak kutu, kalın yazı; ≥ 44 pt (BH) ve ≥ 50 tasarım pikseli.
         bool ADugme(Rect r, string t, float al)
         {

@@ -89,6 +89,7 @@ namespace BirdieSmash.Core
         public float gecikme;
         public const float KONUM_ARALIK = .1f;   // 10 Hz: görünüm ara değerle yumuşatır, ayak işi mesafeden seçilir
         public int gidenSayi, gidenBayt;
+        public bool kopusBende;   // Oturum koptu ve kopuş bu telefondan (Oturum.cs 2026-12-14): yerel Ayrildi kendi yenilgimdir
         public void Al(byte[] b) { var p = UzakPaket.Oku(b); if (p != null) gelen.Add(p); }
         internal void Gonder(UzakPaket p) { var b = p.Yaz(); giden.Add(b); gidenSayi++; gidenBayt += b.Length; }
     }
@@ -190,7 +191,7 @@ namespace BirdieSmash.Core
                 }
                 uzakHx = nx; uzakHy = ny; uzakYas = 0; return 1;
             }
-            if (p.tur == PaketTur.Ayrildi) { if (!over) HukmenBitir("me"); return 1; }   // rakip çekildi: sırayı beklemez, her an geçerli
+            if (p.tur == PaketTur.Ayrildi) { if (!over) HukmenBitir(uzak.kopusBende ? "op" : "me"); return 1; }   // rakip çekildi: sırayı beklemez, her an geçerli
             if (p.tur == PaketTur.Sayi)
             {
                 if (over) return -1;
@@ -271,7 +272,8 @@ namespace BirdieSmash.Core
         // uzak kipte: servis sırası bende ve hazırsam SERVIS_SAATI sn sonra kısa servis kendiliğinden atılır (en güvenli servis, sayı
         // vermez). Üst üste OTO_SERVIS_HUKMEN. kez süre dolarsa servis atılmaz, maç hükmen biter: oyuncu ortada yok demektir.
         // Elle atılan her servis sayacı sıfırlar (SwipeServe). Kadran (halka + son saniye tık + titreşim) görünümün işi, ServisKalan'ı
-        // okur; online ekranı faz 2/3 ile gelir. Uygulamadan çıkma/arka plan süresi (15 sn) de taşıma katmanında Ayril()'ı çağırır.
+        // okur; online ekranı faz 2/3 ile gelir. Uzun arka plan (Oturum.SESSIZ_KOPMA - 1 sn ve üstü) GameRoot.OnApplicationPause'ta Ayril()'ı
+        // çağırır (2026-12-14: önceden yalnız yorumda vardı, arka plana alıp dönen oyuncu da rakibin sessizliğinden galibiyet alıyordu).
         public const float SERVIS_SAATI = 6f; public const int OTO_SERVIS_HUKMEN = 3;
         float servisSaati; public int otoServis;
         public bool hukmen; public string hukmenKazanan;   // maç çekilmeyle bitti (maç sonu ekranı "Rakip ayrıldı" der; lig kupası tam)

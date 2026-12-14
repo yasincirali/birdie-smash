@@ -357,11 +357,12 @@ namespace BirdieSmash.Game
         // Kirlet de Uygula'yı çağırır: Kariyer'de ilk Uygula atlanır, yoksa sekme iki kez kurulur ve basamak anı (bir kez oynar,
         // BasamakAniHazirla değeri hemen yazar) ilk, hemen sökülen kurulumda tükenir. Oyna yolu bugünkü gibi.
         public void MenuyeDon() { MenuyeDon(Sekme.Oyna); }
-        public void MenuyeDon(Sekme hedef) { supurOynadi = false; MagazaOnIsit(); var once = gez.sekme; kariyerTur = -1; gez.SekmeSec(hedef); if (hedef == Sekme.Oyna) Uygula(once, false); Kirlet(); if (OyuncuSecGerekli()) OyuncuSecAc(); }   // harita yeniden sıradakinin turunu açar (yeni tur açılmış olabilir)
+        public void MenuyeDon(Sekme hedef) { supurOynadi = false; MagazaOnIsit(); var once = gez.sekme; kariyerTur = -1; gez.SekmeSec(hedef); if (hedef == Sekme.Oyna) Uygula(once, false); Kirlet(); if (OyuncuSecGerekli()) { sekmeBekle = true; SekmeCubuguGorunur(); OyuncuSecAc(); } }   // harita yeniden sıradakinin turunu açar (yeni tur açılmış olabilir)
 
         void Uygula(Sekme once, bool anim)
         {
             if (kok == null || sekmeKok[0] == null) return;   // iskelet kurulmadan çağrıldı (gezinti durumu yine de güncel)
+            SekmeBekleBitir();   // 2026-12-14 (B3): ilk "Oyuncunu seç" kapandıysa sekme çubuğu belirir
             var s = gez.sekme; string ustS = gez.Ust; bool tamSayfa = ustS != null && !Gezinti.AltSayfa(ustS);
             // Yığındaki son tam sayfa (alt sayfa açıkken altında duran)
             string tam = null; if (tamSayfa) tam = ustS; else if (gez.Derinlik > 1) tam = gez.Acik(Gezinti.LISANS) ? Gezinti.LISANS : gez.Acik(Gezinti.NASIL) ? Gezinti.NASIL : gez.Acik(Gezinti.AYAR) ? Gezinti.AYAR : gez.Acik(Gezinti.ANTRENMAN) ? Gezinti.ANTRENMAN : null;
@@ -842,7 +843,7 @@ namespace BirdieSmash.Game
         // Koşul AnaEkran'ın ilk açılış koşuluyla aynı (antrenman görülmedi, galibiyet yok, bekleyen maç yok); antrenman
         // bitince düşer, yani kaybeden oyuncu menüsüz kalmaz. Devirle gelen galibiyetli oyuncu çubuğu hep görür.
         // Ayarlar düğmesi ve Tüy hapı üst şeritte kalır (Gizlilik/Destek ilk ekrandan erişilebilir, App Store).
-        bool IlkAcilis => !Ayar.antrenman && Ayar.wins == 0 && (root == null || !root.bekleyen);
+        bool IlkAcilis => !Ayar.antrenman && Ayar.wins == 0 && (root == null || !root.BekleyenVar);
         // 2026-11-23 (yasin "Beyaz alt bant incelmeli", seçim "Alt bant C"): sekme çubuğu kenarlardan ayrık yüzen beyaz hap.
         // Ev çizgisi payı artık çubuğun içine dolgu olarak girmiyor (bant o kadar kalınlaşıyordu); hap, payın bir kısmı kadar
         // yukarıda durur, altında zemin görünür. Akışta kalır: içerik hapın üstünde biter, her sayfaya ayrı alt boşluk gerekmez.
@@ -850,7 +851,25 @@ namespace BirdieSmash.Game
         // 2026-11-30 (yasin, yakın çekim: "navigation tabbar merkeze ortalanmamış, tam merkezde olmalı ikonlar"): alt iç pay burada 0'a
         // çekiliyordu (eski tam genişlik bandın ev çizgisi dolgusundan kalma), üst pay 6 kalıyordu; simgeler çubuğun ve sarı hapın
         // ortasından 3 pt aşağıdaydı. İç pay artık yalnız USS'ten, üstte ve altta eşit.
-        void SekmeCubuguGorunur() { if (sekmeCubugu != null) sekmeCubugu.style.display = IlkAcilis ? DisplayStyle.None : DisplayStyle.Flex; }
+        // 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B3): ilk maçtan dönüşte karakter seçimi,
+        // beş sekme ve reklam rızası aynı anda geliyordu. Sıra artık tek tek: (1) ilk maçtan dönüşte yalnız "Oyuncunu seç"; sekme
+        // çubuğu o sayfa kapanana kadar gizli (sekmeBekle), kapanınca .25 sn'de belirir; (2) hareket sorusu ikinci maça basınca
+        // (ArkadasEkran.HareketOnce); (3) reklam rızası ikinci maç bittikten sonra (ReklamSdk.RizaZamani).
+        bool sekmeBekle;
+        void SekmeCubuguGorunur() { if (sekmeCubugu != null) sekmeCubugu.style.display = IlkAcilis || sekmeBekle ? DisplayStyle.None : DisplayStyle.Flex; }
+        void SekmeBekleBitir()
+        {
+            if (!sekmeBekle || gez.Acik(Gezinti.SEC)) return; sekmeBekle = false; SekmeCubuguGorunur();
+            if (sekmeCubugu == null || Ayar.reduce) return; var v = sekmeCubugu; v.style.transitionDuration = SURE_SIFIR; v.style.opacity = 0f;
+            v.schedule.Execute(() =>
+            {
+                v.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+                v.style.transitionDuration = new List<TimeValue> { new TimeValue(.25f, TimeUnit.Second) };
+                v.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) };
+                v.style.opacity = 1f;
+            }).StartingIn(20);
+            v.schedule.Execute(() => { v.style.opacity = StyleKeyword.Null; v.style.transitionProperty = StyleKeyword.Null; v.style.transitionDuration = StyleKeyword.Null; v.style.transitionTimingFunction = StyleKeyword.Null; }).StartingIn(320);
+        }
 
         // 2026-12-02 inceleme (fikir 22:11 #4): yazı boyutu ya da dil değişince (Ayarlar ya da iOS Dynamic Type dönüşü) üst şerit ve
         // açık sayfa aynı karede büyüyüp yeniden akıyordu; "bozuldu mu" hissi. iOS'taki gibi içerik saydamdan .15 sn ease-out ile
@@ -1424,7 +1443,7 @@ namespace BirdieSmash.Game
             }
             if (dolapNokta != null) dolapNokta.style.display = dolapYeni ? DisplayStyle.Flex : DisplayStyle.None;
             var db = sekmeDugme[(int)Sekme.Soyunma] != null ? sekmeDugme[(int)Sekme.Soyunma].userData as ErisimBilgi : null; if (db != null) db.deger = dolapYeni ? L.T("Yeni açılan eşya var") : null;
-            bool yarim = root != null && root.bekleyen;
+            bool yarim = root != null && root.BekleyenVar;
             if (devamIsaret != null) devamIsaret.style.display = yarim ? DisplayStyle.Flex : DisplayStyle.None;
             var ob = sekmeDugme[(int)Sekme.Oyna] != null ? sekmeDugme[(int)Sekme.Oyna].userData as ErisimBilgi : null; if (ob != null) ob.deger = yarim ? L.T("Yarım kalan maç var") : null;
         }
