@@ -33,6 +33,10 @@ namespace BirdieSmash.Game
             if (Screen.width != MG_W || Screen.height != MG_H) rap.AppendLine("magaza: pencere " + Screen.width + "x" + Screen.height + " (istenen " + MG_W + "x" + MG_H + "); kareler yine çekilir, betik boyu denetler");
             // 2026-12-14 mağaza sayfası (yasin: eksiklerin hepsi, 9 dilde görsel): dokuz dilin hepsi; iki sahne eklendi (Oyna ana ekranı
             // beş sekmeyle, Atölye). `-bsmagazadil tr,en` ile dil alt kümesi (unity-ekran.yml ekran/magaza-a|b-* dalları ikiye böler).
+            // r384 dersi (2026-12-14): koşunun ilk smaç karesi Turnuva kortu ilk kez yüklenirken çekildi, karede yükleme ekranı vardı.
+            // Bir kez ısınma maçı: kort ve modeller yüklensin, sonra dillerin hepsi aynı koşulda çekilsin.
+            Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
+            yield return new WaitForSecondsRealtime(25); root.AnaMenu(); yield return Bekle(10);
             foreach (var dil in MagazaDiller())
             {
                 Ayar.dil = dil; if (root.ui != null) root.ui.Kirlet();
@@ -128,11 +132,13 @@ namespace BirdieSmash.Game
         IEnumerator MgSekme(string ad, Sekme s)
         {
             root.AnaMenu(); yield return Bekle(10); var ui = root.ui; if (ui == null) yield break;
+            // r384: antrenman görülmemiş sayılınca Oyna ilk açılış yolunu gösteriyordu (tek düğme, Çevrimiçi ve Günün maçı yok).
+            bool an0 = Ayar.antrenman; Ayar.antrenman = true;
             var eski = Ayar.ilerleme;
             var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = b % 2 == 0 ? 7 : 3; q.tur[1][0] = 7; q.tur[1][1] = 3; Ayar.ilerleme = q;
             ui.Kirlet(); if (s != Sekme.Oyna) ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(s); yield return Bekle(40); yield return Cek(ad);
             int n; rap.AppendLine("magaza " + ad + " · " + ui.TasmaDenetimi(ad, out n));
-            Ayar.ilerleme = eski; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+            Ayar.ilerleme = eski; Ayar.antrenman = an0; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
 
         // Kariyer haritası: örnek ilerleme (Tur 1 bitmiş, Tur 2 yarısı; EkranTuru.Harita ile aynı); Tur 2 görünür.

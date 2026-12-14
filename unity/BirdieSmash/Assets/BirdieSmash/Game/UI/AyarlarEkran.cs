@@ -150,7 +150,12 @@ namespace BirdieSmash.Game
             var yzA = Yazi("", 12, "soluk"); int ys = System.Array.IndexOf(Yk, Ayar.yazi); ys = ys < 0 ? 0 : ys;
             for (int i = 0; i < 3; i++) { string id = Yk[i]; int ii = i; var yc = Cip(L.T(Ya[i]), Ayar.yazi == id, () => { Ayar.yazi = id; Ayar.KaydetSonra(); SecimYerinde(yz, ii, yzA, YAZI_ACIK, Ya); }); Erisim.Etiket(yc, L.T(Ya[i]) + ". " + L.T(YAZI_ACIK[i]), "dugme", Ayar.yazi == id); yz.Add(yc); }
             yzA.text = L.T(YAZI_ACIK[ys]); c.Add(yzA);
-            c.Add(Grup(L.T("Dil"))); var dl = Satir(); c.Add(dl);
+            // 2026-12-14 (yasin, ekran görüntüsü: "Dil seçim ekranında tasarım hatası var"): on çip "secim" satırında basis 0 ile 6 + 4
+            // sarıyordu; Yoga sarılan satırda yüksekliği yanlış hesapladı (çipler 100 pt boyunda, ikinci sıra "Hakkında" başlığının
+            // ve Lisanslar düğmesinin altına girdi), dar paylarda adlar kesildi ("Sist…", iki "Bah…" ayırt edilemiyordu). Artık
+            // iki sütunlu ızgara (.dil-izgara, Hızlı maç rakiplerindeki yüzde tabanı): 10 çip 5 eşit sıra (§2.4), en uzun ad
+            // "Bahasa Indonesia" 375 pt'de tam sığar; ×1,35 ve üstü yazıda tek sütun, her ad tam genişlikte. Ekran turu sayfanın altını da çeker.
+            c.Add(Grup(L.T("Dil"))); var dl = Satir("dil-izgara"); c.Add(dl);
             // "Sistem" (2026-11-12): iOS'un uygulama başına dil ayarını izler; Yazı satırındaki Sistem çipiyle aynı kalıp.
             // 2026-11-20 inceleme (fikir 12:06 #1): sayfa yalnız dil DEĞİŞİNCE yeniden kuruluyor (UiKok sonDil). Telefon Türkçe iken
             // Türkçe → Sistem dokunuşu dili değiştirmiyor, ✓ eski çipte kalıyordu ama Sistem kaydediliyordu. Artık ✓ yerinde taşınır;
