@@ -46,6 +46,8 @@ def kaynak() -> list:
     kural('SHADER_YOL = "shader/BirdieKordaj"' in kd, "Kordaj.SHADER_YOL Resources/shader/BirdieKordaj ile eşleşmiyor")
     kural('SHADER_AD = "Birdie/Kordaj"' in kd, "Kordaj.SHADER_AD gölgelendirici adıyla eşleşmiyor")
     kural("public static Mesh KordajAgi(" in rs, "RaketSekil.KordajAgi (tel şeritleri) yok")
+    m = re.search(r"RENK = new Color\([^)]*?([.\d]+)f\);", kd)
+    kural(m is not None and float(m.group(1)) <= 0.3, "Kordaj.RENK alfası .3'ü geçiyor: uzak kordaj pusu koyu arka planda beyaz disk gibi okunur (r392)")
     kural(re.search(r"public void KordajSeyrek\(\)\s*\{\s*if \(KordajSerit\(\)\) return;", pv) is not None,
           "KordajSeyrek önce şerit yolunu (KordajSerit) denemiyor")
     # Maçtaki rakip kurulduğu satırda kordajı alır (tek yer).

@@ -14,7 +14,7 @@ Shader "Birdie/Kordaj"
 {
     Properties
     {
-        _Color ("Renk", Color) = (0.80, 0.84, 0.88, 0.9)
+        _Color ("Renk", Color) = (0.80, 0.84, 0.88, 0.22)
         _MinPx ("En ince yarıçap (px)", Float) = 0.75
     }
     SubShader
