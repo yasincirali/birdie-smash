@@ -47,7 +47,7 @@ namespace BirdieSmash.Core
     {
         public float t, x, y, z, side = float.NaN;
         public string who, opType;
-        public bool overhead, kill, lunge, leave, zor;   // zor: rakip topa son anda yetişti (Baski), dönüşü gevşek
+        public bool overhead, kill, lunge, leave, zor, gec;   // zor: rakip topa son anda yetişti (Baski), dönüşü gevşek; gec: baş üstü topa forehand'le yetişemez, sırt fileye backhand (HitSide)
         public string imza; public float imzaBas; public bool imzaBasladi;   // rakibin imza vuruşu: hazırlığın başlayacağı uçuş anı
     }
 
@@ -403,8 +403,33 @@ namespace BirdieSmash.Core
         // gerisindeyse dönüşü kısa ve sapmalı (savunma); oyuncunun smacı/sıçrayışı ARKA_HIZ hızında ve ARKA_UZUN daha uzun
         // (düz) gider. Oyuncunun vuruş türü değişmez: kaydırdığı vuruş çıkar, klip ile uçuş aynı şeyi anlatır.
         public const float ARKA_SMAC = .3f, ARKA_GEC = .6f, ARKA_HIZ = .85f, ARKA_UZUN = .4f;
-        static bool RthMu(Athlete o, string who, float sx, float sz) { if (sz <= RTH_Z || !HasClip("rth")) return false; float side = (sx - o.x) * (who == "me" ? 1 : -1); return side < -.6f && side >= -RTH_ERIS; }
-        static string RthKlip(string clip, Athlete o, string who, float sx, float sz) { return (clip == "bh_over" || clip == "bh_drop") && RthMu(o, who, sx, sz) ? "rth" : clip; }
+        // Geç kalınan baş üstü top (2026-12-14, yasin: "yetişemediği toplarda backhand clear, backhand drop ve smash vuruşları da
+        // yapabilmeli ... animasyon olarak görmüyorum nerdeyse hiç"; araştırma /mnt/project-files/birdie/geri_vuruslar_arastirma.md).
+        // Eskiden koşu planı forehand'e yetişemeyince topu gövdenin 0,3 m soluna koyuyordu, baş üstü backhand ise 0,6 m ister
+        // (HandOf): hazırlık backhand başlayıp temasta forehand clear/smaç klibine dönüyordu, bh_over/bh_drop neredeyse hiç
+        // oynamıyordu. Gerçek oyuncu sol arka köşeye geç kalınca sol ayakla döner, sırtı fileye, son adımı sağ ayakla köşeye
+        // atar; top gövdenin solunda (~0,7–0,9 m) ve gövde hizasında ya da biraz gerisinde, kol hafif bükük vurulur.
+        //  - BH_UST: baş üstü backhand planında topun yanal uzaklığı (m). HandOf eşiği .6 ile RTH_ERIS 1,0 arası.
+        //  - BH_GERI: geç kalınca topun gövdenin gerisinde kalacağı payı (m; RunMe/rakip hedefi). Topun arkasına geçecek vakit
+        //    (RTH_GERI kadar daha koşu) varsa round-the-head, yoksa gerçek backhand.
+        //  - Backhand smaç: forehand'den belirgin yavaş (BH_SMAC_HIZ; koçluk kaynakları "nadiren sayı kazandırır"), kısa; top
+        //    gövdenin ARKA_GEC'ten çok gerisindeyse arka smaç gibi düz ve yavaş. Rakip backhand'den BH_SMAC_P olasılıkla smaçlar.
+        public const float BH_UST = .8f, BH_GERI = .1f, RTH_GERI = .35f, BH_SMAC_HIZ = .72f, BH_SMAC_D = 3.6f, BH_SMAC_P = .4f;
+        // Topun gövdenin ne kadar gerisinde olduğu (m; + = kendi arka çizgisi tarafında).
+        static float Arkada(Athlete o, string who, float sy) { return (sy - o.y) * (who == "me" ? 1 : -1); }
+        // RTH topun arkasına geçmeyi ister: top gövdenin gerisindeyse (geç kalınmış) round-the-head değil gerçek backhand.
+        static bool RthMu(Athlete o, string who, float sx, float sy, float sz) { if (sz <= RTH_Z || !HasClip("rth")) return false; float side = (sx - o.x) * (who == "me" ? 1 : -1); return side < -.6f && side >= -RTH_ERIS && Arkada(o, who, sy) <= 0; }
+        static string RthKlip(string clip, Athlete o, string who, float sx, float sy, float sz) { return (clip == "bh_over" || clip == "bh_drop") && RthMu(o, who, sx, sy, sz) ? "rth" : clip; }
+        // Hazırlıkta koşu planı varken figür henüz yerine varmadı: RTH/backhand kararı planın kendisinden (I.gec) gelir, temasta
+        // yine gerçek geometri (RthKlip) karar verir.
+        static string PlanRthKlip(string clip, Athlete o, string who, Intercept I, bool plan)
+        {
+            if (!plan || I == null || !I.overhead) return RthKlip(clip, o, who, I != null ? I.x : o.x, I != null ? I.y : o.y, I != null ? I.z : 0);
+            return (clip == "bh_over" || clip == "bh_drop") && !I.gec && I.z > RTH_Z && HasClip("rth") ? "rth" : clip;
+        }
+        bool PlanVar(Athlete o, string who, Intercept I) { return I != null && I.who == who && !float.IsNaN(I.side) && (who == "op" ? o.fakeUntil <= clock : easy && o.manualT <= 0 && o.fakeUntil <= clock); }
+        // Koşu hedefinin fileye dik payı: normalde gövde topun gerisinde (top önde), geç backhand'de top gövdenin BH_GERI gerisinde.
+        static float HedefY(Intercept I, string who) { float m = who == "me" ? 1 : -1; return I.gec ? I.y - BH_GERI * m : who == "me" ? I.y + (I.lunge ? .6f : .25f) : I.y - .3f; }   // rakipte balıklama payı yok (eskisi gibi)
         static string HandOf(Athlete o, string who, float sx, float sz) { float side = (sx - o.x) * (who == "me" ? 1 : -1); return side < -(sz > 1.95f ? .6f : .25f) ? "back" : "fore"; }
         // HUD (hale etiketi, servis şeridi, Hawk-Eye kırpması) iç kuralları kopyalamasın diye salt-okur sarmalayıcılar.
         public static string HandOfPublic(Athlete o, string who, float sx, float sz) { return HandOf(o, who, sx, sz); }
@@ -424,17 +449,20 @@ namespace BirdieSmash.Core
         // verilir) gelir; temasta yine HandOf (gerçek temas noktası) karar verir. Plan yoksa (elle koşu) eski kural.
         string PrepEl(Athlete o, string who, float sx, float sz, Intercept I)
         {
-            bool plan = I != null && I.who == who && !float.IsNaN(I.side) && (who == "op" ? o.fakeUntil <= clock : easy && o.manualT <= 0 && o.fakeUntil <= clock);
+            bool plan = PlanVar(o, who, I);
             return plan ? (I.side * (who == "me" ? 1 : -1) < 0 ? "back" : "fore") : HandOf(o, who, sx, sz);
         }
         // Pozisyon: forehand tarafı önde; forehand noktasına yetişemiyorsa backhand noktası. Karar bir kez verilir.
         float HitSide(Athlete o, string who, Intercept I)
         {
             if (!float.IsNaN(I.side)) return I.side;
-            float m = who == "me" ? 1 : -1, fh = (I.kill || I.lunge ? .3f : .45f) * m, bh = -.3f * m;
+            float m = who == "me" ? 1 : -1, fh = (I.kill || I.lunge ? .3f : .45f) * m, bh = -(I.overhead ? BH_UST : .3f) * m;
             float spd = who == "me" ? 5.2f * GS.kosu : OpSpd(), tt = Math.Max(0, I.t - s.t) * .9f;
             float dF = Hyp(I.x - fh - o.x, I.y - o.y), dB = Hyp(I.x - bh - o.x, I.y - o.y);
-            I.side = (dF > spd * tt && dB < dF - .3f) ? bh : fh; return I.side;
+            I.side = (dF > spd * tt && dB < dF - .3f) ? bh : fh;
+            // Baş üstünde backhand tarafı: topun arkasına geçecek vakit yoksa (RTH_GERI daha koşu) geç kalınmıştır, sırt fileye backhand.
+            I.gec = I.overhead && I.side == bh && !(I.z > RTH_Z && HasClip("rth") && dB + RTH_GERI <= spd * tt);
+            return I.side;
         }
 
         float SliceKd(string from, bool slice) { return slice ? Shuttle.KD * (1 + .35f * (from == "me" ? GS.slice : 1)) : Shuttle.KD; }
@@ -467,7 +495,7 @@ namespace BirdieSmash.Core
             // Rakibin Plan'ında blok yok: smaca baskı altında verdiği file önü dönüşü (Baski: opType drop) gerçekte bloktur.
             string vk = s.vurus == "block" || from == "op" && type == "drop" && SmacaKarsi(onceki) ? "block" : type;
             string c = isServe ? (h.svClip ?? "serve") : h.shot == "lunge" ? "lunge" : h.shot == "over" ? (type == "jump" || h.jump > 0 ? "jump" : type == "smash" ? "smash" : type == "drop" && HasClip("drop") ? "drop" : "clear") : h.shot == "drive" ? "drive" : h.shot == "kill" ? "kill" : vk == "block" ? "block" : type == "drop" && HasClip("net") ? "net" : "low";
-            h.clip = RthKlip(ClipHand(c, h.hand), h, from, hx, hz);
+            h.clip = RthKlip(ClipHand(c, h.hand), h, from, hx, hy, hz);
             // 2026-11-20 teknik vuruş klipleri (yalnız görünüş; uçuş ve sayı aynı): file dibindeki forehand net vuruşu bilek
             // çevirmeli (tumble), gövdeye gelen smacın bloğu gövdenin önünde. İkisi de hazırlık klibiyle aynı temas pozunu paylaşır.
             if (h.clip == "net" && Math.Abs(hy - Court.NET) < NET_SPIN_Y) h.clip = "net_spin";
@@ -647,15 +675,15 @@ namespace BirdieSmash.Core
         {
             float sp = sw.speed / hizK, up = -sw.dy, r = Clamp(sw.dx / Math.Max(50, Math.Abs(sw.dy)), -1.3f, 1.3f);   // hizK: kişiye göre hız (HizOlcek); eşikler aynı
             var P = new ShotPlanR { hx = s.x, hy = s.y, hz = Math.Max(.2f, s.z), over = s.z > 2.0f, sp = sp };
-            P.bh = HandOf(me, "me", s.x, s.z) == "back"; P.rth = P.bh && P.over && RthMu(me, "me", s.x, s.z); if (P.rth) P.bh = false;   // RTH forehand gibi vurur
-            P.arka = P.over && s.y - me.y > ARKA_SMAC;   // top gövdenin gerisinde: düz ve yavaş smaç (ARKA_SMAC)
+            P.bh = HandOf(me, "me", s.x, s.z) == "back"; P.rth = P.bh && P.over && RthMu(me, "me", s.x, s.y, s.z); if (P.rth) P.bh = false;   // RTH forehand gibi vurur
+            P.arka = P.over && s.y - me.y > (P.bh ? ARKA_GEC : ARKA_SMAC);   // top gövdenin gerisinde: düz ve yavaş smaç (ARKA_SMAC; backhand'de top zaten biraz geride vurulur: ARKA_GEC)
             string type;
             if (sw.tap) type = I.lunge ? "lift" : I.kill ? "kill" : "clear";
             // 2026-10-30 (vuruş laboratuvarı): aşağı çekiş uzanırken de bloktur; eskiden uzanmada her kaydırma lift oluyordu, smacı
             // file önüne bırakmanın yolu yoktu ("Blok" görevi ölçümü: 178 topun 138'i lift).
             else if (up < 0) type = "block"; else if (I.lunge) type = "lift";
             else if (sp > 1.5f && I.kill) type = "kill";
-            else if (sp > 1.7f) type = P.over ? (P.bh ? "clear" : (energy >= 1 && !P.rth ? "jump" : "smash")) : P.hz < .8f ? "lift" : "drive";
+            else if (sp > 1.7f) type = P.over ? (energy >= 1 && !P.rth && !P.bh ? "jump" : "smash") : P.hz < .8f ? "lift" : "drive";   // 2026-12-14: backhand tarafta da smaç (eskiden clear'a dönüyordu); sıçrayış yok
             // Diz altından drive yok (2026-10-26): bant 1,52 m; 0,8 m altından 22 m/s düz vuruş ya fileye gider ya da fileyi geçmek
             // için dikleşip uzun kaçar (ölçüm: alçak drive'ların %17'si fileye). Gerçekte o yükseklikte sert vuruş hücum lift'idir.
             // Sınır ShotClass'ın drive eşiğiyle aynı (z > 0,8): klip ile uçuş aynı şeyi anlatır.
@@ -672,7 +700,7 @@ namespace BirdieSmash.Core
                 case "kill": d = 2.6f; byAngle = false; val = 30 * GS.hiz; if (!dry) Yor(.06f); break;
                 // 2026-10-26 oyun tarzı (Core/Tarz): smacHiz (Duvar −%4) ve smacYor (Smaşçı +%15 nefes) yalnız smaçta; nötr 1.
                 case "jump": d = 3.2f + (P.arka ? ARKA_UZUN : 0); byAngle = false; val = 78 * GS.guc * GS.smacHiz * NefesF() * (P.arka ? ARKA_HIZ : 1); if (!dry) { if (enerjiTaban < 1 && GS.enerji > 1) smasciAn = true; energy = 0; enerjiTaban = 0; Yor(.3f * GS.smacYor); } break;
-                case "smash": d = 4.2f + (P.arka ? ARKA_UZUN : 0); byAngle = false; val = 52 * GS.guc * GS.smacHiz * NefesF() * (P.rth ? RTH_HIZ : 1) * (P.arka ? ARKA_HIZ : 1); if (!dry) { Yor(.18f * GS.smacYor * (P.rth ? RTH_YOR : 1)); if (P.rth) me.stun = Math.Max(me.stun, RTH_TOPARLA); } break;
+                case "smash": d = (P.bh ? BH_SMAC_D : 4.2f) + (P.arka ? ARKA_UZUN : 0); byAngle = false; val = 52 * GS.guc * GS.smacHiz * NefesF() * (P.rth ? RTH_HIZ : 1) * (P.bh ? BH_SMAC_HIZ : 1) * (P.arka ? ARKA_HIZ : 1); if (!dry) { Yor(.18f * GS.smacYor * (P.rth ? RTH_YOR : 1)); if (P.rth) me.stun = Math.Max(me.stun, RTH_TOPARLA); } break;
                 case "drive": d = 4.6f; byAngle = false; val = (P.bh ? 18 : 22) * GS.hiz * DriveHiz(); break;   // drive düellosu (DriveHiz)
                 case "drop": d = P.over ? 1.2f : 1.0f; val = P.over ? DROP_A : (Math.Abs(P.hy - Court.NET) < 2.5f ? .75f : .95f); break;
                 case "block": d = .9f; val = .6f; tx = P.hx + r * 1.2f; break;
@@ -729,7 +757,7 @@ namespace BirdieSmash.Core
                 // Smaç hızı (2026-11-07 inceleme, fikir 02:06 #3): mükemmel smaç etiketi çıkış hızını da söyler ("SMAÇ! · 187 km/s").
                 // Yeni yazı yok, var olan etikete ek; birim Dril ile aynı (v0 m/s × 3,6). Raket gücü, sıçrama ve tepeden vuruş sayıya yansır.
                 string smHiz = type == "jump" || type == "smash" ? " · " + (int)Math.Round(Math.Sqrt(vx * vx + vy * vy + vz * vz) * 3.6) + " km/s" : "";
-                Say("me", type, hx, hy, hz, (type == "jump" ? "SIÇRAYARAK SMAÇ" + smHiz : type == "smash" ? "SMAÇ!" + smHiz : type == "kill" ? "FİLE VURUŞU" : pstreak > 1 ? "Tam orta ×" + pstreak : (bh && (type == "clear" || type == "drive") ? "Backhand, tam orta" : "Tam orta")) + tarzEk, (type == "jump" || type == "smash" || type == "kill" || pstreak >= 3 || tarzEk != "") ? 2 : 1);
+                Say("me", type, hx, hy, hz, (type == "jump" ? "SIÇRAYARAK SMAÇ" + smHiz : type == "smash" ? (bh ? "BACKHAND SMAÇ" : "SMAÇ!") + smHiz : type == "kill" ? "FİLE VURUŞU" : pstreak > 1 ? "Tam orta ×" + pstreak : (bh && (type == "clear" || type == "drive" || type == "drop") ? "Backhand, tam orta" : "Tam orta")) + tarzEk, (type == "jump" || type == "smash" || type == "kill" || pstreak >= 3 || tarzEk != "") ? 2 : 1);
             }
             else { pstreak = 0; if (flow) { flow = false; Say(null, "flow", Court.MID, Court.NET, 2, "Akış bitti"); } if (q == "poor") Say("me", type, hx, hy, hz, "Sıyırdın"); }
             // 2026-11-13 inceleme (fikir #5): zayıf erişim (I.uzan) ile balıklama (I.lunge) aynı "Uzandın!" yazısını iki ayrı
@@ -855,7 +883,7 @@ namespace BirdieSmash.Core
         {
             x = y = 0; if (s == null || s.dead || s.from != "op") return false;
             var I = icpt;
-            if (I != null && I.who == "me") { x = Clamp(I.x - HitSide(me, "me", I), -.4f, Court.CW + .4f); y = I.y + (I.lunge ? .6f : .25f); return true; }
+            if (I != null && I.who == "me") { x = Clamp(I.x - HitSide(me, "me", I), -.4f, Court.CW + .4f); y = HedefY(I, "me"); return true; }
             if (s.landPred != null && s.landPred.y > Court.NET && !(s.landPred.net != null && !s.landPred.net.ok)) { x = s.landPred.x; y = s.landPred.y + .3f; return true; }
             return false;
         }
@@ -914,10 +942,14 @@ namespace BirdieSmash.Core
             // Drive düellosu: gelen drive'a, top drive yüksekliğindeyse rakip %55 drive ile döner (tarz seçiminin yerine).
             bool gelenDrive = s.from == "me" && s.vurus == "drive";
             if (!I.zor && gelenDrive && !I.overhead && hz > .8f && hz < 2f && R01() < .55f) I.opType = "drive";
-            bool orth = I.overhead && RthMu(op, "op", hx, hz), obh = HandOf(op, "op", hx, hz) == "back" && !orth;   // RTH: rakip de başın arkasından smaçlar
-            string type = I.opType ?? (I.overhead ? "clear" : "drop"); if (obh && type == "smash") type = "clear";
+            bool orth = I.overhead && RthMu(op, "op", hx, hy, hz), obh = HandOf(op, "op", hx, hz) == "back" && !orth;   // RTH: rakip de başın arkasından smaçlar
+            string type = I.opType ?? (I.overhead ? "clear" : "drop");
             float arka = op.y - hy;   // + = top rakibin gövdesinin gerisinde (kendi arka çizgisi tarafında)
-            if (I.overhead && arka > ARKA_SMAC && type == "smash") { type = R01() < .6f ? "clear" : "drop"; arkaSmac++; }   // ARKA_SMAC: gövdenin gerisinden smaç olmaz
+            // Backhand smaç (2026-12-14): eskiden backhand'de smaç hep clear'a dönüyordu. Top gövdenin ARKA_GEC'ten gerisinde değilse
+            // rakip BH_SMAC_P olasılıkla backhand'den smaçlar (yavaş ve kısa, Plan sonrası), yoksa clear ya da drop.
+            bool bhSmac = false;
+            if (obh && type == "smash") { if (I.overhead && arka <= ARKA_GEC && R01() < BH_SMAC_P) bhSmac = true; else type = R01() < .65f ? "clear" : "drop"; }
+            if (I.overhead && arka > (obh ? ARKA_GEC : ARKA_SMAC) && type == "smash") { type = R01() < .6f ? "clear" : "drop"; arkaSmac++; bhSmac = false; }   // ARKA_SMAC: gövdenin gerisinden smaç olmaz
             if (type == "drive" && hz <= .8f) type = "clear";   // diz altından drive yok (ShotPlan ile aynı kural): alçak top kaldırılır
             { float n = op.nefes; if (type == "smash" && n < .4f && R01() < (.4f - n) / .4f * .8f) type = "clear"; if (type == "smash") OpYor(.12f * (orth ? RTH_YOR : 1)); }   // yorgun rakip smaç yerine clear seçer
             float vx, vy, vz;
@@ -942,6 +974,7 @@ namespace BirdieSmash.Core
             if (SonsuzYarim) tx = YarimX(tx);   // yarım saha: antrenör de sol koridora oynar
             if (type == "drive") val *= DriveHiz();
             if (obh && type == "clear") ty = Math.Max(ty, Court.NET + 1.2f);   // backhand clear'ı kısa kalır
+            if (bhSmac && type == "smash") { val *= BH_SMAC_HIZ; ty = Math.Min(ty, Court.NET + BH_SMAC_D + R01() * .8f); }   // backhand smaç: yavaş ve kısa (forehand 3,6–4,8 m)
             // geride kalınca rakip daha çok hata yapar (lastik bant); yorgunken sapma büyür
             float hata = stil.hata * (.5f + (sert ? 0 : .3f) + (obh ? .35f : 0) + Math.Min(.9f, Lastik() * .15f)) * (1 + (1 - OpNefesF()) * 3);
             if (I.zor) { hata *= 1.6f; if (type == "lift" || type == "clear") ty = Math.Max(Court.NET + 2.2f, ty - 1.4f); }   // baskıda dönüş kısa kalır
@@ -1061,7 +1094,7 @@ namespace BirdieSmash.Core
             else if ((easy || KosuYardimi()) && o.manualT <= 0)
             {
                 var I = icpt;
-                if (s.from == "op" && I != null && I.who == "me") { o.tx = Clamp(I.x - HitSide(o, "me", I), -.4f, Court.CW + .4f); o.ty = I.y + (I.lunge ? .6f : .25f); }
+                if (s.from == "op" && I != null && I.who == "me") { o.tx = Clamp(I.x - HitSide(o, "me", I), -.4f, Court.CW + .4f); o.ty = HedefY(I, "me"); }
                 else if (s.from == "op" && s.landPred != null && s.landPred.y > Court.NET) { o.tx = s.landPred.x; o.ty = s.landPred.y + .3f; }
                 else if (s.from == "me") { o.tx = Court.MID; o.ty = Court.L - 3.3f; }
             }
@@ -1308,7 +1341,7 @@ namespace BirdieSmash.Core
             {
                 tg = 1; o.prepT = I.t - s.t; o.prepShot = I.lunge ? "lunge" : ShotClass(who == "op" ? (I.opType ?? "") : "", I.z, I.y);
                 o.prepHand = PrepEl(o, who, I.x, I.z, I);
-                o.prepClip = RthKlip(ClipHand(o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot, o.prepHand), o, who, I.x, I.z);
+                o.prepClip = PlanRthKlip(ClipHand(o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot, o.prepHand), o, who, I, PlanVar(o, who, I));
             }
             else if (s == null && server == who) { tg = .6f; o.prepShot = "low"; o.prepClip = "serve"; }   // servisçi topu elinde tutar
             if (who == "me" && s != null && !s.dead && s.from == "op")
@@ -1319,7 +1352,7 @@ namespace BirdieSmash.Core
                     tg = 1; o.prepShot = has && ri.lunge ? "lunge" : ShotClass(s.type == "smash" && s.z <= .8f ? "block" : "", s.z, s.y);
                     if (o.prepShot == "low" && s.type == "smash") o.prepShot = "block";
                     o.prepHand = PrepEl(o, "me", s.x, s.z, I);
-                    o.prepClip = ClipHand(o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, o.prepHand);
+                    { string pc = ClipHand(o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, o.prepHand); o.prepClip = PlanVar(o, "me", I) ? PlanRthKlip(pc, o, "me", I, true) : RthKlip(pc, o, "me", s.x, s.y, s.z); }   // 2026-12-14: RTH hazırlığı da (eskiden temasta rth'ye sıçrıyordu)
                 }
             }
             // Online rakibin hazırlığı (2026-12-10, yasin: "online oynarken animasyonlar offline oynandığından farklı akışkanlıkta"):
@@ -1329,7 +1362,7 @@ namespace BirdieSmash.Core
             if (uzak != null && who == "op" && s != null && !s.dead && s.from == "me" && s.y < Court.NET && Hyp(s.x - o.x, s.y - o.y) < 2.6f)
             {
                 tg = 1; o.prepShot = ShotClass("", s.z, s.y); o.prepHand = HandOf(o, "op", s.x, s.z);
-                o.prepClip = RthKlip(ClipHand(o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot, o.prepHand), o, who, s.x, s.z);
+                o.prepClip = RthKlip(ClipHand(o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot, o.prepHand), o, who, s.x, s.y, s.z);
             }
             // İmza hazırlığı (Core/Imza): rakip imza pozunu tutar (yıldırımda sıçrama, tülde file bileği, mermide eğik drive,
             // gölge flick'te drop duruşu: aldatma budur); duvar blokta top karşıdayken blok duruşu.
@@ -1525,7 +1558,7 @@ namespace BirdieSmash.Core
                     // onun soluna koyuyordu (rakibin sağı −x). Ölçüm (VurusOlc 12 maç): rakibin alçak vuruşları bh_low 345 / low 41,
                     // hazırlıkta el değişimi 286; düzeltmeyle low 226 / bh_low 24, el değişimi 92 (PrepEl ile 6). Denge kapısı: Tur 1 Kolay
                     // %83 → %87, Usta %37 → %41 (BotMac; kapı ≥ %70 / ≥ %20).
-                    else MoveAcc(op, Clamp(I.x - HitSide(op, "op", I), -.4f, Court.CW + .4f), I.y - .3f, OpSpd(), d);
+                    else { float hxo = Clamp(I.x - HitSide(op, "op", I), -.4f, Court.CW + .4f); MoveAcc(op, hxo, HedefY(I, "op"), OpSpd(), d); }   // HedefY: I.y − .3 (eski), geç backhand'de top gövdenin BH_GERI gerisinde
                     // tek sıçrama, tepe temasta (ce47f5c): eskiden temastan önce ve sonra iki zıplama
                     if (I.opType == "smash" && op.prepClip == "jump" && I.t - s.t < SALINIM["jump"] && I.t - s.t > 0 && !(op.jump > 0)) op.jump = 1 - (SALINIM["jump"] - (I.t - s.t)) * JUMP_HIZ;
                     // Varış denetimi (2026-11-14): rakip vuruş anında topa gerçekten yetişmiş olmalı. Eskiden OpHit nerede olursa olsun

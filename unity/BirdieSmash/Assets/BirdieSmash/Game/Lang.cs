@@ -14,6 +14,10 @@ namespace BirdieSmash.Game
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-14 geç kalınan toplarda backhand smaç (Match.BH_SMAC_*)
+            {"BACKHAND SMAÇ","BACKHAND SMASH"},{"baş üstü backhand: smaç yavaş","overhead backhand: slower smash"},
+            {"Top raket tarafında gelirse forehand, öbür tarafta backhand. Backhand clear kısa kalır, drive yavaşlar, smaç yavaş ve kısa olur; topu forehand tarafına alacak şekilde dur","A shuttle on your racket side is a forehand, on the other side a backhand. Backhand clears land short, drives are slower and smashes are slower and shorter; position yourself to take it on the forehand"},
+            {"Top aşağı doğru en hızlı iner; karşılaması en zor vuruş. Backhand tarafından smaç yavaş ve kısa olur.","The shuttle comes down fastest; the hardest shot to return. A backhand smash is slower and shorter."},
             // 2026-12-14 geri dönüş nedenleri (Game/Bildirim, UiOge.SayiSure)
             {"{0} sayı · ~{1} dk","{0} points · ~{1} min"},{"Günün maçı hazır","Match of the day is ready"},{"Bugün: {0} · kazanınca +{1} Tüy","Today: {0} · win for +{1} Feathers"},
             {"Yarın yeni Günün maçı var","A new Match of the day comes tomorrow"},{"Hazır olunca haber vereyim mi? Günde en çok bir bildirim; Ayarlar'dan kapatabilirsin.","Want a heads-up when it's ready? At most one notification a day; you can turn it off in Settings."},
