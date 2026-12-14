@@ -22,6 +22,9 @@ namespace BirdieSmash.Game
     public static class OlcumUnity
     {
         public const string ANAHTAR_AYAR = "tuytop_olcum";   // 1 açık (varsayılan), 0 oyuncu kapattı
+        // GameAnalytics kaynak (Tüy) kaydı: CiBuild.GaAyarYaz Settings'e aynı değerleri yazar (orada da değiştir).
+        public const string TUY_PARA = "Tuy";
+        public static readonly string[] TUY_TURLERI = { "mac", "dukkan", "menu", "diger" };
         static bool kuruldu, servisHazir; static string surum = "";
         static int bolge = -2;   // -2 sorulmadı, 0 bilinmiyor/rıza bekleniyor, 1 rıza gerekmez ya da verildi, -1 reddedildi
 
@@ -198,12 +201,13 @@ namespace BirdieSmash.Game
                         Tasarim("mac:" + o.ad + ":" + o.Yazi("mod") + (o.Al("sonuc") != null ? ":" + o.Yazi("sonuc") : ""), o.Al("sure_sn") != null ? (double?)o.Sayi("sure_sn") : null);
                         return;
                     case Olcum.KARIYER:
-                        GameAnalytics.NewProgressionEvent(o.ad == "basamak_kazanildi" ? GAProgressionStatus.Complete : GAProgressionStatus.Fail, "kariyer", "basamak_" + ((int)o.Sayi("basamak")).ToString("00"), "", 0);
+                        GameAnalytics.NewProgressionEvent(o.ad == "basamak_kazanildi" ? ILERLEME_TAMAM : ILERLEME_KAYIP, "kariyer", "basamak_" + ((int)o.Sayi("basamak")).ToString("00"));
                         return;
                     case Olcum.REKLAM: Reklam(o); return;
                     case Olcum.DUKKAN: Dukkan(o); return;
                     case Olcum.TUY:
-                        GameAnalytics.NewResourceEvent(o.ad == "tuy_kazanildi" ? GAResourceFlowType.Source : GAResourceFlowType.Sink, "Tuy", (float)o.Sayi("miktar"), Kes(o.Yazi("nereden") ?? "yok"), Kes(o.Yazi("esya") ?? "genel"));
+                        // Kaynak olayı: para birimi ve öğe türü Settings'te kayıtlı olmalı (CiBuild.GaAyarYaz: TUY_PARA, TUY_TURLERI); değer > 0.
+                        GameAnalytics.NewResourceEvent(o.ad == "tuy_kazanildi" ? KAYNAK_GIRIS : KAYNAK_CIKIS, TUY_PARA, Math.Abs((float)o.Sayi("miktar")), TuyTuru(o.Yazi("nereden")), Temiz(o.Yazi("esya") ?? o.Yazi("nereden"), 32));
                         Tasarim("tuy:" + o.ad + ":" + (o.Yazi("nereden") ?? "yok"), o.Sayi("miktar"));
                         return;
                     default: Tasarim(o.tur + ":" + o.ad, o.Al("sure_sn") != null ? (double?)o.Sayi("sure_sn") : null); return;
@@ -214,6 +218,7 @@ namespace BirdieSmash.Game
                 string yer = o.Yazi("yer") ?? "yok", a = o.Yazi("asama") ?? o.ad;
                 Tasarim("reklam:" + yer + ":" + a + (a == Olcum.R_TEKLIF_YOK && o.Al("neden") != null ? ":" + o.Yazi("neden") : ""), o.Al("deger") != null ? (double?)o.Sayi("deger") : null);
                 var tip = yer == Olcum.Y_SERIT ? GAAdType.Banner : GAAdType.RewardedVideo;
+                yer = Temiz(yer, 64);
                 if (a == Olcum.R_ACILDI) GameAnalytics.NewAdEvent(GAAdAction.Show, tip, "admob", yer);
                 else if (a == Olcum.R_DOKUNULDU) GameAnalytics.NewAdEvent(GAAdAction.Clicked, tip, "admob", yer);
                 else if (a == Olcum.R_TAMAMLANDI) GameAnalytics.NewAdEvent(GAAdAction.RewardReceived, tip, "admob", yer);
@@ -224,16 +229,54 @@ namespace BirdieSmash.Game
                 string a = o.ad.StartsWith("dukkan_") ? o.ad.Substring(7) : o.ad, paket = o.Yazi("paket");
                 Tasarim("dukkan:" + a + (paket != null ? ":" + paket : ""), null);
                 if (a == Olcum.D_TAMAMLANDI && o.Al("kurus") != null)
-                    GameAnalytics.NewBusinessEvent(o.Yazi("para") ?? "USD", (int)o.Sayi("kurus"), "tuy_paketi", Kes(paket ?? "yok"), "tuy_dukkani");
+                    GameAnalytics.NewBusinessEvent(o.Yazi("para") ?? "USD", (int)o.Sayi("kurus"), "tuy_paketi", Temiz(paket, 64), "tuy_dukkani");
             }
             static void Tasarim(string id, double? deger)
             {
                 var p = id.Split(':'); int n = Math.Min(5, p.Length);
-                for (int i = 0; i < n; i++) p[i] = Kes(string.IsNullOrEmpty(p[i]) ? "yok" : p[i]);
+                for (int i = 0; i < n; i++) p[i] = Temiz(p[i], 64);
                 string s = string.Join(":", p, 0, n);
                 if (deger.HasValue) GameAnalytics.NewDesignEvent(s, (float)deger.Value); else GameAnalytics.NewDesignEvent(s);
             }
-            static string Kes(string s) { return s.Length > 64 ? s.Substring(0, 64) : s; }
+            // GameAnalytics olay adı kuralı: parça başına 1-64 karakter, yalnız a-z A-Z 0-9 ve -_.,()!? (": " ayırıcı). Düğme adları
+            // Türkçe metinden gelir (L.Kaynak: "Rakip bul", "Günün maçı"): Türkçe harf sadeleşir, boşluk _ olur, gerisi düşer.
+            // Kurala uymayan olayı SDK sessizce atar; bu yüzden her parça buradan geçer.
+            internal static string Temiz(string s, int en)
+            {
+                if (string.IsNullOrEmpty(s)) return "yok";
+                var b = new System.Text.StringBuilder(s.Length);
+                foreach (char c0 in s)
+                {
+                    char c = c0;
+                    switch (c) { case 'ç': c = 'c'; break; case 'Ç': c = 'C'; break; case 'ğ': c = 'g'; break; case 'Ğ': c = 'G'; break;
+                        case 'ı': c = 'i'; break; case 'İ': c = 'I'; break; case 'ö': c = 'o'; break; case 'Ö': c = 'O'; break;
+                        case 'ş': c = 's'; break; case 'Ş': c = 'S'; break; case 'ü': c = 'u'; break; case 'Ü': c = 'U'; break;
+                        case 'â': case 'à': case 'á': c = 'a'; break; case 'é': case 'è': case 'ê': c = 'e'; break; case 'î': c = 'i'; break; case 'û': c = 'u'; break;
+                        case ' ': case '/': case '›': c = '_'; break; }
+                    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || "-_.,()!?".IndexOf(c) >= 0) b.Append(c);
+                    if (b.Length >= en) break;
+                }
+                return b.Length == 0 ? "yok" : b.ToString();
+            }
+            // Tüy akışının öğe türü: GameAnalytics yalnız Settings'te kayıtlı türleri kabul eder (en çok 20, yalnız harf/rakam),
+            // bu yüzden ekran adı birkaç sabit türe indirgenir; ekranın kendisi öğe kimliğinde ve tasarım olayında kalır.
+            internal static string TuyTuru(string ekran)
+            {
+                if (string.IsNullOrEmpty(ekran)) return "diger";
+                if (ekran.StartsWith("mac") || ekran.StartsWith("duraklat") || ekran.StartsWith("ders")) return "mac";
+                if (ekran.Contains("dukkan") || ekran.Contains("magaza")) return "dukkan";
+                return "menu";
+            }
+            // Enum adları SDK sürümüne göre iki biçimde: belgelerde iç içe ve uzun adlı (GA_Resource.GAResourceFlowType.
+            // GAResourceFlowTypeSource), SDK'nın önceki sürümlerinde düz (GAResourceFlowType.Source). CiBuild.GaUyum paketteki
+            // biçimi yansımayla bulur ve gerekirse BIRDIE_GA_UZUN_ENUM simgesini açar; ikisi de yoksa BIRDIE_GA hiç açılmaz.
+#if BIRDIE_GA_UZUN_ENUM
+            static readonly GA_Progression.GAProgressionStatus ILERLEME_TAMAM = GA_Progression.GAProgressionStatus.Complete, ILERLEME_KAYIP = GA_Progression.GAProgressionStatus.Fail;
+            static readonly GA_Resource.GAResourceFlowType KAYNAK_GIRIS = GA_Resource.GAResourceFlowType.GAResourceFlowTypeSource, KAYNAK_CIKIS = GA_Resource.GAResourceFlowType.GAResourceFlowTypeSink;
+#else
+            static readonly GAProgressionStatus ILERLEME_TAMAM = GAProgressionStatus.Complete, ILERLEME_KAYIP = GAProgressionStatus.Fail;
+            static readonly GAResourceFlowType KAYNAK_GIRIS = GAResourceFlowType.Source, KAYNAK_CIKIS = GAResourceFlowType.Sink;
+#endif
         }
 #endif
     }
