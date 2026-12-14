@@ -56,6 +56,26 @@ Apple'ın tanımı: "collect" = veriyi cihazdan çıkarıp senin ya da ortaklar�
 | Body (Hands, Head) | Toplanmaz | Kamera/AR yok. |
 | Other Data | Toplanmaz | — |
 
+## 2026-12-14: oyun içi ölçüm (GameAnalytics) eklendi
+
+Kod hazır (`Core/Olcum.cs`, `Game/OlcumUnity.cs`), ama GitHub sırları `GA_GAME_KEY` ve `GA_SECRET_KEY` tanımlanana kadar derlemede
+GameAnalytics paketi yok ve hiçbir olay cihazdan çıkmaz; o güne kadar yukarıdaki cevaplar geçerli. Sırlar eklenip ilk derleme
+App Store'a gönderilmeden ÖNCE App Store Connect › App Privacy'de şunlar eklenir (gizlilik metni `legal/gizlilik.md`,
+`legal/privacy.md` de aynı gün):
+
+| Veri türü (ASC adı) | Amaç | Kimliğe bağlı mı | İzleme mi |
+|---|---|---|---|
+| Usage Data › Product Interaction (ekran, düğme, maç, reklam yeri, dükkân adımları) | Analytics | Hayır | Hayır |
+| Identifiers › Device ID (GameAnalytics'in rastgele cihaz kimliği / IDFV) | Analytics | Hayır | Hayır |
+| Purchases › Purchase History (paket kimliği, fiyat, para birimi) | Analytics | Hayır | Hayır |
+| Diagnostics › Other Diagnostic Data (reklam yükleme/mağaza hata kodları) | Analytics | Hayır | Hayır |
+
+- Gönderilmeyen: ad, e-posta, oyuncu kartındaki ad, Game Center kimliği, konum. IDFA'yı GameAnalytics yalnız oyuncu iOS
+  izin penceresinde izin verdiyse okur; reklam satırındaki "Tracking" cevabı (AdMob) değişmez.
+- Rıza: AB/BK/İsviçre'de olaylar Google rıza formu yanıtlanana kadar yalnız bellekte bekler; form ölçüme (TCF amaç 1 ve 8)
+  izin vermezse silinir. Her yerde Ayarlar › "Oyun istatistiklerini paylaş" ile kapatılabilir.
+- GameAnalytics Apple'ın gizlilik bildirimi listesindeki SDK'lardandır; paketin kendi `PrivacyInfo.xcprivacy` dosyası derlemeye girer.
+
 ## Bu cevap ne zaman değişir
 
 Şunlardan biri eklenirse cevap "Yes" olur ve gizlilik metni (`legal/gizlilik.md`, `legal/privacy.md`) aynı değişiklikte güncellenir:

@@ -1,4 +1,8 @@
 === UNITY ===
+Oyun istatistikleri (14 Aralık):
+- Oyun artık hangi ekranda ne kadar kalındığını, hangi düğmeye basıldığını, maçları, her reklam yerini ve Tüy dükkânı adımlarını sayabiliyor (GameAnalytics). Ad, e-posta ya da Game Center kimliği gönderilmez.
+- Ayarlar'da "Oyun istatistiklerini paylaş" anahtarı var; kapalıyken hiçbir şey tutulmaz. AB'de reklam izni formu yanıtlanana kadar hiçbir şey gönderilmez.
+Nasıl denenir: Ayarlar'ı aç, "Oyun istatistiklerini paylaş" satırının açık durduğunu gör; kapatıp açınca satır yerinde değişmeli. GameAnalytics anahtarları eklendikten sonraki derlemede birkaç maç oyna, bir reklam izle ve dükkânı aç: GameAnalytics panelinde (Realtime) olaylar 5-10 dakika içinde görünmeli.
 İlk oturum (14 Aralık):
 - İlk maç kazanılabilir: rakip biraz daha yavaş, koşu yardımı daha güçlü ve rakip Usta gücüne çıkmıyor. Bot ölçümünde zayıf bir oyuncu ilk maçı %35 yerine %88 kazanıyor. Yalnız ilk maç böyle; sonrakiler senin zorluğunda.
 - "Nasıl oynamak istersin?" sorusu ilk maçtan önce değil, ilk maçtan sonra geliyor; ilk maçta koşu otomatik (Yardımlı).

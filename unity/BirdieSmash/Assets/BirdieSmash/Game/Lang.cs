@@ -28,7 +28,7 @@ namespace BirdieSmash.Game
             // 2026-12-14 isteğe bağlı reklam yerleri (Game/UI/ReklamYerleri.cs, Core/OdulluReklam): günlük hediye, kostüm denemesi, sezon katlama, gizlilik
             {"Günlük hediye","Daily gift"},{"Bir hediye daha","One more gift"},{"Bugünkü hediyen hazır, dokun al","Today's gift is ready, tap to collect"},{"Reklam izle, al","Watch an ad to collect"},
             {"Bir maç giy · reklam izle","Wear it for a match · watch an ad"},{"Sonraki maçında giyersin, sonra eski seçimin döner","You wear it in your next match, then your old pick comes back"},
-            {"Sezon ödülünü bir kez daha al","Get your season reward once more"},{"Reklam gizlilik seçenekleri","Ad privacy options"},{"Reklam iznini değiştir","Change your ad consent"},
+            {"Sezon ödülünü bir kez daha al","Get your season reward once more"},{"Reklam gizlilik seçenekleri","Ad privacy options"},{"Reklam iznini değiştir","Change your ad consent"},{"Oyun istatistiklerini paylaş","Share game statistics"},{"Anonim oyun verisi, oyunu iyileştirmeye yardım eder","Anonymous play data that helps improve the game"},
             // 2026-12-14 lig sezonu (Core/Sezon, Derece.cs, ArkadasUgs.cs, AnaEkran.cs çevrimiçi çipi)
             {"Sezon {0} · {1} kaldı","Season {0} · {1} left"},{"Sezon: {0}","Season: {0}"},{"Sezon bitti","Season over"},{"{0} gün","{0}d"},{"{0} sa","{0}h"},{"{0} dk","{0}m"},
             {"Sezon bitti. En yüksek ligin {0} oldu: +{1} Tüy eklendi.","Season over. Your best league was {0}: +{1} Feathers added."},
@@ -218,6 +218,21 @@ namespace BirdieSmash.Game
         }
 
         static string yukluDil;
+        // Ölçüm düğme adı (2026-12-14, Core/Olcum.Dugme): ekrandaki çevrilmiş yazıdan Türkçe anahtar, böylece aynı düğme her dilde aynı
+        // adla sayılır. Sayılar "n" olur (+40 Tüy ile +60 Tüy aynı düğme). Ters sözlük dil değişince yeniden kurulur.
+        static Dictionary<string, string> ters, tersKaynak;
+        public static string Kaynak(string t)
+        {
+            if (string.IsNullOrEmpty(t)) return "yok";
+            string k = t;
+            if (En)
+            {
+                Yukle();
+                if (d != null && !ReferenceEquals(tersKaynak, d)) { ters = new Dictionary<string, string>(); foreach (var kv in d) if (kv.Value != null && !ters.ContainsKey(kv.Value)) ters[kv.Value] = kv.Key; tersKaynak = d; }
+                string v; if (ters != null && ters.TryGetValue(t, out v)) k = v;
+            }
+            return Regex.Replace(k, @"\d[\d.,]*", "n");
+        }
         static void Yukle()
         {
             string dl = Ayar.dil; if (d != null && yukluDil == dl) return; yukluDil = dl;

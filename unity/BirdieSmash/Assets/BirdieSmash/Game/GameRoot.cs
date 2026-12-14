@@ -124,6 +124,7 @@ namespace BirdieSmash.Game
             Bildirim.DurumSor(); Bildirim.Iptal();   // açılış: bekleyen "Günün maçı hazır" bildirimi silinir (oyuncu zaten burada)
             yarim = EkranTuru.Acik ? null : YarimMac.Oku(PlayerPrefs.GetString(YarimMac.ANAHTAR, ""), System.DateTime.UtcNow, Gunluk.Tarih(System.DateTime.Now));   // menü ilk kurulumda "Maça devam et" desin
             ui = UiKok.Kur(this);   // sahne ve Ayar hazır olduktan sonra: ilk kurulum Ayar ve vitrini okur
+            OlcumUnity.Kur(this);   // 2026-12-14 oyun içi ölçüm (GameAnalytics; rıza ve olaylar Game/OlcumUnity + Core/Olcum)
         }
 
         // Ekran yalnız maçta/antrenmanda açık kalır (Ar-Ge 25 Eki #3): menüde, duraklatmada ve maç sonunda sistem ayarı
@@ -261,6 +262,7 @@ namespace BirdieSmash.Game
             bittiSkor = null; bittiDril = null;
             GirisKur(o);
             if (surdu) { rakipKartT = 0; girisT = 0; }   // sürdürülen maçta rakip kartı ve giriş sözü yeniden çıkmaz
+            OlcumUnity.MacBasladi(this);
         }
 
         // ---- Online arkadaş maçı (2026-11-20; taşıma Game/Online, kurallar Core/Oturum + Core/Uzak) ----
@@ -443,6 +445,7 @@ namespace BirdieSmash.Game
         }
         void DrilSonu()
         {
+            OlcumUnity.MacBitti(this, true);   // dril/Sonsuz: sonuç görev kartında; ölçümde süre ve mod sayılır
             var M = match; var o = M.ogr; var d = o.dril; var p = Ayar.ilerleme;
             if (d == Sonsuz.Tanim) { SonsuzSonu(o.isabet); return; }
             if (d == Sonsuz.SerbestTanim) { SerbestCik(); return; }   // serbest antrenman kendiliğinden bitmez; yine de sonuç ekranı yok
@@ -537,6 +540,7 @@ namespace BirdieSmash.Game
         public void OgrGec()
         {
             if (match.ogr == null) return;
+            if (mod != Mod.Dril) { Olcum.Huni("ders_atlandi"); OlcumUnity.MacBirakildi(this); }
             if (match.ogr.dril == Sonsuz.SerbestTanim) { SerbestCik(); return; }   // serbest antrenman: Bitir = sessiz çıkış (sonuç yok)
             if (match.ogr.dril != null) { match.DrilBitir(); return; }   // görevde "geç" = görevi bitir (o ana kadarki isabetle)
             Ayar.antrenman = true; Ayar.Kaydet(); bool kisa = match.ogr.kisa;
@@ -554,7 +558,8 @@ namespace BirdieSmash.Game
             donSekme = kariyer ? Sekme.Kariyer : Sekme.Oyna; AnaMenu();
         }
         Sekme donSekme = Sekme.Oyna;   // AnaMenu bir kez okur, Oyna'ya geri koyar (sekme dokunuşu değil: tık/geçiş yok)
-        public void AnaMenu() { if (ekran == Ekran.Bitti && Ayar.DenemeMacBitti()) GorunumDegisti();   // 2026-12-14 kostüm denemesi bitti: menüde eski seçim
+        public void AnaMenu() { if (ekran == Ekran.Oyun) OlcumUnity.MacBirakildi(this);   // maç ortasında menüye dönüş (ölçüm)
+            if (ekran == Ekran.Bitti && Ayar.DenemeMacBitti()) GorunumDegisti();   // 2026-12-14 kostüm denemesi bitti: menüde eski seçim
             if (mod == Mod.Online && ekran != Ekran.Menu) { Online.Kapat(); onlineOturum = null; }   // maçtan/sonuçtan çıkış bağlantıyı kapatır; menüdeyken kurulan yeni oturuma dokunmaz
  bekleyen = mod != Mod.Online && ekran == Ekran.Oyun && paused && match != null && match.ogr == null; ekran = Ekran.Menu; paused = false; KadrajSifirla(); Uyanik(false); var ds = donSekme; donSekme = Sekme.Oyna; if (ui != null) ui.MenuyeDon(ds); sfx.SuAlti(false); sfx.Ugultu(false, 0); sfx.CrowdSus(); AudioListener.pause = false; }
         public void MacaDon() { if (!bekleyen) { if (yarim != null) hud.Perde(YarimDevam); return; } bekleyen = false; ekran = Ekran.Oyun; paused = true; Devam(); }
@@ -651,6 +656,7 @@ namespace BirdieSmash.Game
 
         void EndMatch(bool won)
         {
+            OlcumUnity.MacBitti(this, won);
             if (mod == Mod.Online) { if (match != null && match.uzak != null) Cokme.Olay("online maç bitti · tek yön gecikme " + Mathf.RoundToInt(match.uzak.gecikme * 1000) + " ms"); EndMatchOnline(won); return; }
             if (mod == Mod.Bot) { EndMatchBot(won); return; }
             ekran = Ekran.Bitti; Uyanik(false); var M = match; bittiIlk = M.ilk; sfx.MacSonu(won); sfx.Ugultu(false, 0);
@@ -872,16 +878,19 @@ namespace BirdieSmash.Game
         {
             if (!rekKart || (odul == null && rekYer != OdulluReklam.Yer.Online)) return false;
             if (EkranTuru.Acik && EkranTuru.ReklamZorla) return !rekDenendi;   // yalnız CI reklam turu (SDK yok); diğer ikinciller olsa da teklifi çizdir
+            rekSonBaska = baskaIkincil;
             return OdulluReklam.Uygun(rekYer, RekDurum(), RekGun(), Ayar.wins, odul != null ? odul.tuy : 0, baskaIkincil, rekDenendi, ReklamSdk.OdulluHazir);
         }
         // Finalde teklif kartın tek ikincil yuvasını alır (diğer ikinciller Ayrıntılar'da kalır).
         public bool ReklamOncelikli { get { return rekYer == OdulluReklam.Yer.Final; } }
-        public void ReklamTeklifGordu() { rekGoruldu = true; }
-        public void ReklamGec() { if (!rekKart) return; rekGoruldu = true; rekDenendi = true; }   // × ile geçildi: bu maç teklif yok, kart kapanınca ret sayılır
+        bool rekSonBaska;   // ölçüm: son ReklamUygun sorusundaki "başka ikincil düğme var mı" (teklif çıkmadıysa neden için)
+        public void ReklamTeklifGordu() { if (!rekGoruldu) Olcum.Reklam(Olcum.YerAdi(rekYer), Olcum.R_TEKLIF, "odul_tuy", odul != null ? odul.tuy : 0); rekGoruldu = true; }
+        public void ReklamGec() { if (!rekKart) return; if (!rekDenendi) Olcum.Reklam(Olcum.YerAdi(rekYer), Olcum.R_GECILDI); rekGoruldu = true; rekDenendi = true; }   // × ile geçildi: bu maç teklif yok, kart kapanınca ret sayılır
         public void OdulluIzle()
         {
             if (!rekKart || rekDenendi || (odul == null && rekYer != OdulluReklam.Yer.Online)) return;
             rekDenendi = true; var o = odul; int no = rekNo; var yer = rekYer;
+            Olcum.Reklam(Olcum.YerAdi(yer), Olcum.R_DOKUNULDU, "odul_tuy", o != null ? o.tuy : 0);
             ReklamSdk.OdulluGoster(k =>
             {
                 // 2026-12-04 inceleme (fikir 07:06 #6): açılmadı/yarıda kapandıysa oyuncu nedenini görür (SDK ikisini ayırmıyor);
@@ -897,13 +906,18 @@ namespace BirdieSmash.Game
                 PlayerPrefs.SetString(OdulluReklam.ANAHTAR, d.Yaz());
                 if (ek > 0) bittiIpucu = L.T("Reklam ödülü: +{0} Tüy", ek);
                 rekIzlendi = true; Yerel.Hap("tick"); ReklamKaydiErtele();
-            });
+            }, Olcum.YerAdi(yer));
         }
         public void ReklamKaydiErtele() { kaydetBekle = true; bulutBekle = true; kayitErteleT = Time.unscaledTime + KAYIT_ERTELE; }
 
         void ReklamKartKapat()
         {
             // Finalde geçilen teklif ret sayılmaz (finalde bir kez çıkar, normal maç teklifini susturmasın).
+            if (rekKart && !rekGoruldu && mod != Mod.Dril && (odul != null || rekYer == OdulluReklam.Yer.Online))   // ölçüm: teklifin çıkmadığı kart ve nedeni
+            {
+                string neden = Olcum.TeklifYokNeden(rekYer, RekDurum(), RekGun(), Ayar.wins, odul != null ? odul.tuy : 0, rekSonBaska, ReklamSdk.OdulluHazir);
+                if (neden != null) Olcum.Reklam(Olcum.YerAdi(rekYer), neden == "gunluk_tavan" ? Olcum.R_TAVAN : Olcum.R_TEKLIF_YOK, "neden", neden);
+            }
             if (rekKart) { var d = RekDurum(); OdulluReklam.KartKapandi(d, rekGoruldu && rekYer != OdulluReklam.Yer.Final, rekIzlendi); RekYaz(d); }
             rekKart = rekGoruldu = rekIzlendi = rekDenendi = false; rekYer = OdulluReklam.Yer.Normal; rekNo++;
         }

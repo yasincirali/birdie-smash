@@ -128,7 +128,7 @@ namespace BirdieSmash.Game
             ic.Add(Yazi(t, px, "dugme-yazi"));
             if (!string.IsNullOrEmpty(alt)) ic.Add(Yazi(alt, px * .78f, "dugme-alt"));
             if (ok != null) { var ol = Yazi(ok, px + 2, "dugme-ok"); ol.pickingMode = PickingMode.Ignore; d.Add(ol); }
-            if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); a(); }));   // 2026-11-06: çip ve büyük düğme gibi her düğme dokunuşta ince tık (hareketi azaltta Hap susar); 2026-11-19 ses de burada (Tik)
+            string olcAd = t; if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); Olcum.Dugme(L.Kaynak(olcAd), null); a(); }));   // ölçüm: düğme adı Türkçe anahtar (L.Kaynak); 2026-11-06: çip ve büyük düğme gibi her düğme dokunuşta ince tık (hareketi azaltta Hap susar); 2026-11-19 ses de burada (Tik)
             string et = string.IsNullOrEmpty(alt) ? t : t + ", " + alt; if (ok == "↗") et += ". " + L.T("Tarayıcıda açılır");
             Erisim.Etiket(d, et, "dugme", false, a == null);
             return d;
@@ -147,7 +147,7 @@ namespace BirdieSmash.Game
             if (secili) { var tk = Ikon(Ikonlar.Tik, 16, KOYU); tk.AddToClassList("cip-tik"); ic.Add(tk); }   // 2026-11-07: seçili dili turuncu çerçeve + ✓ (krem dolgu kalktı); segment sekmesinde ✓ gizli (USS); 2026-11-22 Stadyum Pop: sarı dolgu üstünde mürekkep ✓
             var yz = new VisualElement(); yz.AddToClassList("cip-yazilar"); yz.pickingMode = PickingMode.Ignore; ic.Add(yz);
             yz.Add(Yazi(t, 14, "dugme-yazi")); if (!string.IsNullOrEmpty(alt)) yz.Add(Yazi(alt, 12, "dugme-alt"));   // 2026-11-29 (fikir 22:06 #4): 11,5 basamak dışı ve HIG 11 alt sınırına yapışıktı → 12
-            if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); a(); }));
+            if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); Olcum.Dugme("cip_" + L.Kaynak(t), null); a(); }));
             Erisim.Etiket(d, string.IsNullOrEmpty(alt) ? t : t + ", " + alt, "dugme", secili, a == null);
             Sigdir(d); return d;
         }
