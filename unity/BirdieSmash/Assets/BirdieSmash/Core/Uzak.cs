@@ -130,6 +130,14 @@ namespace BirdieSmash.Core
         // üstü hız öngörülmez (diziliş ışınlaması, kopuk paket). Vuruşta temas noktasına kayış ~0,1 sn (salınımın ilk yarısı).
         // Figür en çok 10 m/s kovalar (oyuncunun en yüksek koşusu ~6,8 m/s; daha büyük fark yalnız gecikmeden gelir).
         public const float UZAK_ONGORU = .12f, UZAK_SICRAMA = 1.5f, UZAK_HIZ_TAVAN = 8f, UZAK_VURUS_SURE = .1f, UZAK_KOVALA = 10f;   // + gecikme × 1,5 (titreşim payı)
+        public const float UZAK_YAY = .09f;   // yayın oturma süresi (sn): 0,06'da ivme p99 228, 0,12'de 184 ama hazırlık oranı düşüyor
+        float uzakGx, uzakGy, uzakLx = float.NaN, uzakLy;   // figürün yaydaki hızı (m/s) ve yayın son yazdığı konum
+        // Kritik sönümlü yay, bir eksen (Unity Mathf.SmoothDamp ile aynı formül; Core UnityEngine kullanmaz). v hız durumudur.
+        static void YayIzle(ref float x, ref float v, float hedef, float sure, float dt)
+        {
+            float w = 2 / Math.Max(1e-4f, sure), a = w * dt, e = 1 / (1 + a + .48f * a * a + .235f * a * a * a);
+            float fark = x - hedef, t = (v + w * fark) * dt; v = (v - w * t) * e; x = hedef + (fark + t) * e;
+        }
         bool UzakDusus()
         {
             if (s.from != "me") return false;
@@ -167,12 +175,21 @@ namespace BirdieSmash.Core
                 if (uzakVurusT > 0) uzakVurusT -= dt;
                 float on = uzakVurusT > 0 ? 0 : Math.Min(uzakYas, UZAK_ONGORU);
                 float tx = uzakHx + uzakVx * on, ty = uzakHy + uzakVy * on;
-                float k = 1 - (float)Math.Exp(-dt * (uzakVurusT > 0 ? 3 / UZAK_VURUS_SURE : 20));
                 // Salınım sırasında da izler (eskiden op.sw > 0 iken donuyordu, salınım bitince birikmiş fark tek seferde
-                // kapanıyordu). Adım UZAK_KOVALA m/s ile sınırlı: gecikmeli temas noktası uzaksa figür koşarak yetişir, ışınlanmaz.
-                float mx = (tx - op.x) * k, my = (ty - op.y) * k, m = Hyp(mx, my), tavan = UZAK_KOVALA * dt;
-                if (m > tavan) { mx *= tavan / m; my *= tavan / m; }
-                op.x += mx; op.y += my;
+                // kapanıyordu). Hız UZAK_KOVALA m/s ile sınırlı: gecikmeli temas noktası uzaksa figür koşarak yetişir, ışınlanmaz.
+                // 2026-12-14 (yasin: "vuruşlarda akıcılık ... online da da sağlamamız lazım"): birinci derece kovalama (k = 1 − e^(−20dt))
+                // her paketle (10 Hz) basamak atan hedefte hızı da basamaklı yapıyordu; ayak işi klibi ve adım fazı hızdan seçildiği için
+                // figür sarsılıyordu. Ölçüm (BotMac IkizMaclar, 24 maç): ivme p90/p99 73/365 m/s², çevrimdışı rakipte 18/49. Şimdi kritik
+                // sönümlü yay (SmoothDamp, Game Programming Gems 4): konum ve hız sürekli, hedefin basamağı ivmeye yayılır: 45/159 m/s².
+                // Süre normalde UZAK_YAY, vuruş paketinden sonra salınım içinde temas noktasına varacak kadar kısa (UZAK_VURUS_SURE × 0,67;
+                // temastan 0,1 sn sonra gövde temas noktasına p90 1,19 → 1,07 m). Taranan: vuruşta ×0,33/0,5/0,67, yay 0,06/0,09/0,12 sn.
+                if (Hyp(op.x - uzakLx, op.y - uzakLy) > UZAK_SICRAMA) uzakGx = uzakGy = 0;   // sayı dizilişi figürü yerleştirdi: eski hız taşınmaz
+                float sure = uzakVurusT > 0 ? UZAK_VURUS_SURE * .67f : UZAK_YAY;
+                float ox = op.x, oy = op.y; YayIzle(ref op.x, ref uzakGx, tx, sure, dt); YayIzle(ref op.y, ref uzakGy, ty, sure, dt);
+                float mx = op.x - ox, my = op.y - oy, m = Hyp(mx, my), tavan = UZAK_KOVALA * dt;
+                if (m > tavan) { op.x = ox + mx * tavan / m; op.y = oy + my * tavan / m; }
+                float gh = Hyp(uzakGx, uzakGy); if (gh > UZAK_KOVALA) { uzakGx *= UZAK_KOVALA / gh; uzakGy *= UZAK_KOVALA / gh; }
+                uzakLx = op.x; uzakLy = op.y;
             }
         }
 
@@ -223,7 +240,7 @@ namespace BirdieSmash.Core
             // Vuran yerinde görünür (servis temas noktası gövdenin .45 önü). Serviste figür zaten servis yerinde durur: anında.
             // Rallide hedef temas noktası olur, figür salınım içinde oraya kayar (UzakTick; eskiden ışınlanıyordu).
             float gy = hy + (p.servis ? -.45f : 0);
-            if (p.servis || float.IsNaN(uzakHx)) { op.x = hx; op.y = gy; }
+            if (p.servis || float.IsNaN(uzakHx)) { op.x = hx; op.y = gy; uzakGx = uzakGy = 0; }
             uzakHx = hx; uzakHy = gy; uzakVx = uzakVy = 0; uzakYas = 0; uzakVurusT = p.servis ? 0 : UZAK_VURUS_SURE;
             uzakBekle = false;
             StartFlight("op", -p.vx, -p.vy, p.vz, hx, hy, p.hz, p.servis, p.tip ?? "clear", p.super, p.q, p.slice);
