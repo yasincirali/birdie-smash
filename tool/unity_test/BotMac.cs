@@ -2126,7 +2126,7 @@ static class BotMac
         for (int m = 0; m < 24; m++)
         {
             if (m == 8) { olcum = new[] { temas[0], temas[1], elDeg[0], elDeg[1], temasEl[0], temasEl[1], hamleDus[0], hamleDus[1], tarafYanlis[0], tarafYanlis[1], opAlt, opAltFh }; }
-            if (m >= 8 && gerek.All(k => gor.Contains(k) || k == "bh_drop")) break;
+            if (m >= 8 && gerek.All(k => gor.Contains(k))) break;   // 2026-12-14: bh_drop da beklenir (eskiden döngü onsuz bitip sonra Fail veriyordu)
             var M = new Match(300 + m, new MatchOptions { easy = m % 3 != 2, target = 11 }); int g = 0; var son = new string[2]; var sonPrep = new string[2];
             while (!M.over && g++ < 60 * 60 * 30)
             {
