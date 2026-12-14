@@ -113,6 +113,17 @@ namespace BirdieSmash.Game
             if (add == null) return Clear(c, t);
             var m = new Material(add); m.SetColor("_TintColor", c * .5f); if (t != null) m.mainTexture = t; return m;
         }
+        // Eklemeli malzemenin rengi ve alfası (2026-12-14): Legacy Particles/Additive rengi _TintColor'dan okur, `m.color` (_Color)
+        // yok sayılır. İmza küresi `m.color` yazıyordu: ısıtmadaki .004 alfa da imza rengi de çizime hiç ulaşmıyor, rakip raketinin
+        // kafasında tam beyaz bir küre çiziliyordu. Eklemeli bir malzemenin rengi hep buradan yazılır (tool/kordaj_kapi.py denetler).
+        public static void AdditiveRenk(Material m, Color c)
+        {
+            if (m == null) return; if (m.HasProperty("_TintColor")) m.SetColor("_TintColor", c * .5f); else m.color = c;
+        }
+        public static Color AdditiveRenk(Material m)
+        {
+            if (m == null) return Color.clear; return m.HasProperty("_TintColor") ? m.GetColor("_TintColor") * 2f : m.color;
+        }
         // Kesikli çizgi dokusu (HTML setLineDash): u boyunca dolu/boş; LineRenderer textureMode=Tile ile tekrarlar.
         // LED pano dokusu (2026-11-05): 3×5 nokta yazı tipi, her harf 4 sütun; yanan nokta renkli, sönük nokta zeminden biraz açık
         // (gerçek LED panoda sönük diyot da seçilir). Nokta 2×2 piksel + 1 piksel ara, Point süzgeç: uzaktan bile keskin.

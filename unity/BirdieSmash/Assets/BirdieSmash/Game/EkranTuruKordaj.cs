@@ -41,20 +41,21 @@ namespace BirdieSmash.Game
                 var rt = new RenderTexture(f.w, f.h, 24) { antiAliasing = f.aa, name = "kordaj_" + f.ad }; rt.Create();
                 var cam = root.cam; var eskiHedef = cam.targetTexture; cam.targetTexture = rt;
                 float t0 = Time.realtimeSinceStartup; int kareN = 0;
-                while (ornek.Count < 60 && Time.realtimeSinceStartup - t0 < 150)
+                while (ornek.Count < 60 && Time.realtimeSinceStartup - t0 < 420)
                 {
                     yield return new WaitForEndOfFrame(); kareN++;
                     var op = Rakip(); if (op == null) continue;
                     var iz = op.Model != null ? op.Model.GetComponentInChildren<TrailRenderer>(true) : null;
                     if (iz != null && !f.iz) { iz.Clear(); iz.emitting = false; iz.enabled = false; }
                     bool izVar = iz != null && iz.enabled && iz.positionCount > 1;
-                    if (kareN % (izVar ? 3 : 10) != 0) continue;
+                    if (kareN % (izVar ? 1 : 4) != 0) continue;
                     KordajOrnek o;
                     if (!KordajOlc(op, cam, rt, out o)) continue;
                     o.iz = izVar; o.klip = op.TaniKlip; ornek.Add(o);
                     if (op.TaniTelAlfa >= 0) { alfaTop += op.TaniTelAlfa; alfaN++; }
                 }
                 cam.targetTexture = eskiHedef; rt.Release(); Destroy(rt); botAcik = false;
+                { var opd = Rakip(); sb.AppendLine("yol " + f.ad + " " + (opd != null ? opd.KordajYolu : "-") + " gölgelendirici " + Kordaj.Durum); }
                 int n = ornek.Count, nb = 0, ni = 0, nib = 0, nkb = 0; float ort = 0, maks = 0;
                 foreach (var o in ornek) { ort += o.ort; maks = Mathf.Max(maks, o.maks); bool b = o.beyaz > .25f; if (b) nb++; if (o.iz) { ni++; if (b) nib++; } else if (b) nkb++; }
                 sb.AppendLine("faz " + f.ad + " " + n + " " + (n > 0 ? nb / (float)n : 0).ToString("0.000") + " " + (n > 0 ? ort / n : 0).ToString("0.000") + " " + maks.ToString("0.000")

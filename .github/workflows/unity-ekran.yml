@@ -133,3 +133,8 @@ jobs:
       - name: yazı taşma kapısı
         if: "!startsWith(github.ref_name, 'ekran/magaza-')"
         run: python3 tool/yazi_tasma_kapi.py "$RUNNER_TEMP/ekran/yazi_tasma.txt" tool/unity_test/yazi_tasma_tavan.txt
+
+      # 2026-12-14 kordaj kapısı (tool/kordaj_kapi.py --olcum): rakip raketi kafa içinin beyaz örnek oranı, üç çözünürlükte.
+      - name: kordaj kapısı
+        if: startsWith(github.ref_name, 'ekran/kisa-kordaj-')
+        run: python3 tool/kordaj_kapi.py --olcum "$RUNNER_TEMP/ekran/kordaj.txt"
