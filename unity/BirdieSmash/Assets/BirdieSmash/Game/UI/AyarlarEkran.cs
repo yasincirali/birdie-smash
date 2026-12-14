@@ -225,7 +225,7 @@ namespace BirdieSmash.Game
 
         static readonly string[,] NASIL = {
             {"Koş","Kolay ve Orta'da oyuncu topa kendisi koşar, senin işin yalnız vuruş; kısa bir dokunuşla yerini değiştirebilirsin. Zor ve Usta'da koşmak sende: dokun = oraya koş, yavaş sürükle = parmağı izle. Zor'da geç kalırsan oyuncun topa kendisi koşar, dokunursan yine sen yönlendirirsin"},
-            {"Forehand / backhand","Top raket tarafında gelirse forehand, öbür tarafta backhand. Backhand clear kısa kalır, drive yavaşlar, smaç olmaz; topu forehand tarafına alacak şekilde dur"},
+            {"Forehand / backhand","Top raket tarafında gelirse forehand, öbür tarafta backhand. Backhand clear kısa kalır, drive yavaşlar, smaç yavaş ve kısa olur; topu forehand tarafına alacak şekilde dur"},
             // 2026-12-14 (B4/B5): parmak izinin üç sınıfı hiçbir yerde anlatılmıyordu (Hud.Iz, renk + kalınlık + desen).
             {"Parmak izi","İzin rengi ve şekli vuruşun gücünü söyler: ince kesik mavi çizgi yumuşak vuruş (drop, blok, slice), düz beyaz orta (clear, lift), kalın konturlu limon sert (smaç, drive). Vuruşun adı izin ucunda kısa süre görünür"},
             {"Akış","Üst üste 4 tam orta: çizgiler altın olur, hedef büyür, şarkıya armoni girer"},

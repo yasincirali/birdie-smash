@@ -39,7 +39,7 @@ namespace BirdieSmash.Core
             new OgrAdim{bas="Nefes",met="Ayağının altındaki halka nefesin. Halkaya dokun.",neden="Smaç, sıçrama ve uzanma nefes yakar; halka azalınca yavaşlarsın ve smaç zayıflar. Clear atıp sayı arasında dinlenince dolar.",bilgi="nefes"},
             new OgrAdim{bas="Clear: dibe at",met="Topun içinden yukarı doğru uzun ve orta hızda kaydır. Sağa sola eğersen top o yöne gider.",neden="Top rakibin arka çizgisine gider; sana yerine dönecek zaman kazandırır.",tip=new[]{"clear"},iz="uzun",besle="clear",dur=(I,s)=>I.over},
             new OgrAdim{bas="Drop: fileye bırak",met="Topun üstünden yavaş ve kısa geç.",neden="Top filenin hemen arkasına düşer; dipteki rakip öne koşmak zorunda kalır.",tip=new[]{"drop"},iz="yavas",besle="clear",dur=(I,s)=>I.over},
-            new OgrAdim{bas="Smaç",met="Top başının üstünde. Hızlı ve sert kaydır.",neden="Top aşağı doğru en hızlı iner; karşılaması en zor vuruş. Backhand tarafından smaç olmaz.",tip=new[]{"smash","jump"},iz="hizli",besle="clear",dur=(I,s)=>I.over},
+            new OgrAdim{bas="Smaç",met="Top başının üstünde. Hızlı ve sert kaydır.",neden="Top aşağı doğru en hızlı iner; karşılaması en zor vuruş. Backhand tarafından smaç yavaş ve kısa olur.",tip=new[]{"smash","jump"},iz="hizli",besle="clear",dur=(I,s)=>I.over},
             new OgrAdim{bas="Drive: düz ve sert",met="Top omuz hizasında. Hızlı ve düz kaydır.",neden="Top fileyi alçaktan, düz geçer; rakibe hazırlanacak zaman kalmaz.",tip=new[]{"drive"},iz="hizli",besle="drive",dur=(I,s)=>!I.over&&!I.lunge&&!I.kill},
             new OgrAdim{bas="Blok",met="Rakip smaç attı. Parmağını aşağı doğru kısa çek.",neden="Raketi topun önüne koyarsın; smacın hızıyla top filenin dibine düşer.",tip=new[]{"block"},iz="asagi",besle="smash",dur=(I,s)=>true},
             new OgrAdim{bas="Lift",met="Top alçakta. Yukarı doğru orta hızda kaydır.",neden="Alçak topu rakibin dibine kaldırırsın; fileden kurtulup yerine dönersin.",tip=new[]{"lift","clear"},iz="uzun",besle="drop",dur=(I,s)=>!I.over&&s.z<1.4f},
@@ -136,7 +136,7 @@ namespace BirdieSmash.Core
             string w = a.drill ? ogr.cagri : a.slice ? "slice" : a.tip[0], g = tip;
             if (w == "slice") return "Kavis okunmadı: kaydırırken bir yay çiz";
             if (w == "block") return "Parmağını aşağı çek"; if (g == "block") return "Aşağı çektin: yukarı kaydır";
-            if ((w == "smash" || w == "jump") && g == "clear" && sp > 1.7f) return "Backhand tarafından smaç olmaz";
+            // 2026-12-14: backhand smaç artık var (Match.BH_SMAC_*); "smaç olmaz" geri bildirimi kaldırıldı.
             var B = new Dictionary<string, int> { { "drop", 0 }, { "clear", 1 }, { "lift", 1 }, { "smash", 2 }, { "jump", 2 }, { "drive", 2 }, { "kill", 2 } };
             int bw, bg; if (B.TryGetValue(w, out bw) && g != null && B.TryGetValue(g, out bg)) { if (bw > bg) return "Yavaş kaldın: daha hızlı kaydır"; if (bw < bg) return "Hızlıydın: daha yavaş kaydır"; }
             return "sıradaki topta yeniden dene";
