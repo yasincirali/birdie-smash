@@ -432,16 +432,20 @@ namespace BirdieSmash.EditorTools
         // (tool/ga_paket.py). Burada paketin Settings varlığı (Resources/GameAnalytics/Settings.asset, .gitignore'da) yazılır ve
         // BIRDIE_GA simgesi açılır. Anahtar ya da paket yoksa simge kapanır: oyun bugünkü gibi derlenir, olaylar yalnız günlükte.
         // Paket türüne derleme bağımlılığı yok (yansıma): paketsiz Editor'de de bu dosya derlenir.
-        const string GA_SIMGE = "BIRDIE_GA", GA_AYAR = "Assets/Resources/GameAnalytics/Settings.asset";
+        const string GA_SIMGE = "BIRDIE_GA", GA_SIMGE_UZUN = "BIRDIE_GA_UZUN_ENUM", GA_AYAR = "Assets/Resources/GameAnalytics/Settings.asset";
         static void GameAnalyticsAyar(BuildTargetGroup grup, RuntimePlatform plat)
         {
             string oyun = Anahtar("-gaGameKey", "GA_GAME_KEY"), gizli = Anahtar("-gaSecretKey", "GA_SECRET_KEY");
-            bool acik = oyun != null && gizli != null && GaAyarYaz(plat, oyun, gizli);
+            bool ayar = oyun != null && gizli != null && GaAyarYaz(plat, oyun, gizli);
+            // Uyum denetimi (2026-12-14): Game/OlcumUnity'nin çağırdığı her tür ve yöntem pakette var mı? Yoksa simge açılmaz ve
+            // derleme ölçümsüz biter (paket adı değişen bir SDK sürümü TestFlight'ı düşürmesin).
+            bool uzun = false; string eksik = ayar ? GaUyum(out uzun) : null;
+            bool acik = ayar && eksik == null;
             var hedef = UnityEditor.Build.NamedBuildTarget.FromBuildTargetGroup(grup);
-            var simge = PlayerSettings.GetScriptingDefineSymbols(hedef).Split(';').Where(x => x.Length > 0 && x != GA_SIMGE).ToList();
-            if (acik) simge.Add(GA_SIMGE);
+            var simge = PlayerSettings.GetScriptingDefineSymbols(hedef).Split(';').Where(x => x.Length > 0 && x != GA_SIMGE && x != GA_SIMGE_UZUN).ToList();
+            if (acik) { simge.Add(GA_SIMGE); if (uzun) simge.Add(GA_SIMGE_UZUN); }
             PlayerSettings.SetScriptingDefineSymbols(hedef, string.Join(";", simge));
-            Debug.Log("[CiBuild] GameAnalytics " + (acik ? "açık (BIRDIE_GA)" : oyun == null || gizli == null ? "kapalı: GA_GAME_KEY / GA_SECRET_KEY yok" : "kapalı: ayar yazılamadı"));
+            Debug.Log("[CiBuild] GameAnalytics " + (acik ? "açık (BIRDIE_GA" + (uzun ? ", uzun enum" : "") + ")" : oyun == null || gizli == null ? "kapalı: GA_GAME_KEY / GA_SECRET_KEY yok" : !ayar ? "kapalı: ayar yazılamadı" : "kapalı: SDK uyumsuz: " + eksik));
         }
         static string Anahtar(string arg, string ortam)
         {
@@ -474,12 +478,62 @@ namespace BirdieSmash.EditorTools
                 var ok = t.GetMethod("UpdateGameKey", new[] { typeof(int), typeof(string) }); var sk = t.GetMethod("UpdateSecretKey", new[] { typeof(int), typeof(string) });
                 if (i < 0 || ok == null || sk == null) { Debug.LogWarning("[CiBuild] GameAnalytics: anahtar yazma yöntemleri bulunamadı"); return false; }
                 ok.Invoke(ayar, new object[] { i, oyun }); sk.Invoke(ayar, new object[] { i, gizli });
+                // Kaynak olayları yalnız kayıtlı para birimi ve öğe türleriyle kabul edilir (Game/OlcumUnity.TUY_PARA, TUY_TURLERI).
+                ListeYaz(t, ayar, "ResourceCurrencies", new[] { "Tuy" });
+                ListeYaz(t, ayar, "ResourceItemTypes", new[] { "mac", "dukkan", "menu", "diger" });
                 EditorUtility.SetDirty(ayar); AssetDatabase.SaveAssets();
                 var gk = t.GetMethod("GetGameKey", new[] { typeof(int) });   // geri oku (yazıldı mı); anahtar günlüğe basılmaz
                 if (gk != null && (gk.Invoke(ayar, new object[] { i }) as string) != oyun) { Debug.LogWarning("[CiBuild] GameAnalytics: oyun anahtarı geri okunamadı"); return false; }
                 return true;
             }
             catch (Exception e) { Debug.LogWarning("[CiBuild] GameAnalytics ayarı yazılamadı: " + (e.InnerException ?? e).Message); return false; }
+        }
+
+        static void ListeYaz(Type t, object ayar, string alan, string[] degerler)
+        {
+            var f = t.GetField(alan); var l = f != null ? f.GetValue(ayar) as System.Collections.Generic.List<string> : null;
+            if (l == null) { Debug.LogWarning("[CiBuild] GameAnalytics: Settings." + alan + " bulunamadı; Tüy kaynak olayları reddedilebilir"); return; }
+            foreach (var d in degerler) if (!l.Contains(d)) l.Add(d);
+        }
+        // Game/OlcumUnity.GaHedef'in kullandığı API. Eksik bir şey varsa adını döner (null = tam uyum). uzun: enumlar belgelerdeki
+        // iç içe ve uzun adlı biçimde (GA_Resource.GAResourceFlowType.GAResourceFlowTypeSource).
+        static string GaUyum(out bool uzun)
+        {
+            uzun = false;
+            Type ga = null;
+            foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { ga = a.GetType("GameAnalyticsSDK.GameAnalytics"); if (ga != null) break; }
+            if (ga == null) return "GameAnalyticsSDK.GameAnalytics";
+            if (!typeof(MonoBehaviour).IsAssignableFrom(ga)) return "GameAnalytics MonoBehaviour değil";
+            var asm = ga.Assembly; var eksik = new System.Collections.Generic.List<string>();
+            Func<string, Type[], System.Reflection.MethodInfo> yontem = (ad, p) => ga.GetMethod(ad, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static, null, p, null);
+            Func<string, string[], Type> enm = (ad, uyeler) =>
+            {
+                Type e = asm.GetType(ad);
+                if (e == null) foreach (var x in AppDomain.CurrentDomain.GetAssemblies()) { e = x.GetType(ad); if (e != null) break; }
+                if (e == null || !e.IsEnum) return null;
+                var adlar = Enum.GetNames(e); return uyeler.All(u => adlar.Contains(u)) ? e : null;
+            };
+            var aksiyon = enm("GameAnalyticsSDK.GAAdAction", new[] { "Show", "Clicked", "RewardReceived", "FailedShow" });
+            var tur = enm("GameAnalyticsSDK.GAAdType", new[] { "Banner", "RewardedVideo" });
+            var ilerD = enm("GameAnalyticsSDK.GAProgressionStatus", new[] { "Complete", "Fail" });
+            var kayD = enm("GameAnalyticsSDK.GAResourceFlowType", new[] { "Source", "Sink" });
+            var ilerU = enm("GameAnalyticsSDK.GA_Progression+GAProgressionStatus", new[] { "Complete", "Fail" });
+            var kayU = enm("GameAnalyticsSDK.GA_Resource+GAResourceFlowType", new[] { "GAResourceFlowTypeSource", "GAResourceFlowTypeSink" });
+            Type iler, kay;
+            if (ilerD != null && kayD != null) { iler = ilerD; kay = kayD; }
+            else if (ilerU != null && kayU != null) { iler = ilerU; kay = kayU; uzun = true; }
+            else { iler = null; kay = null; eksik.Add("GAProgressionStatus/GAResourceFlowType"); }
+            if (aksiyon == null) eksik.Add("GAAdAction"); if (tur == null) eksik.Add("GAAdType");
+            var s = typeof(string);
+            if (yontem("Initialize", Type.EmptyTypes) == null) eksik.Add("Initialize()");
+            if (yontem("NewDesignEvent", new[] { s }) == null) eksik.Add("NewDesignEvent(string)");
+            if (yontem("NewDesignEvent", new[] { s, typeof(float) }) == null) eksik.Add("NewDesignEvent(string,float)");
+            if (yontem("NewBusinessEvent", new[] { s, typeof(int), s, s, s }) == null) eksik.Add("NewBusinessEvent");
+            if (yontem("SetEnabledEventSubmission", new[] { typeof(bool) }) == null) eksik.Add("SetEnabledEventSubmission");
+            if (aksiyon != null && tur != null && yontem("NewAdEvent", new[] { aksiyon, tur, s, s }) == null) eksik.Add("NewAdEvent");
+            if (iler != null && yontem("NewProgressionEvent", new[] { iler, s, s }) == null) eksik.Add("NewProgressionEvent");
+            if (kay != null && yontem("NewResourceEvent", new[] { kay, s, typeof(float), s, s }) == null) eksik.Add("NewResourceEvent");
+            return eksik.Count == 0 ? null : string.Join(", ", eksik);
         }
 
         static string Arg(string name)
