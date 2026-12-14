@@ -9,7 +9,7 @@
 //     parlaklık dY = Y(raketli) - Y(raketsiz). Gerçek kordaj uzaktan ince bir pustur (tel örtüsü ~%17, dY ≈ .05); "içi beyaz"
 //     dY ≥ .15 olan örnektir.
 //   · kordaj.txt: faz başına örnek sayısı, beyaz örnek oranı, ortalama ve en büyük dY, salınım izi açıkken/kapalıyken ayrı.
-//     tool/kordaj_kapi.py bu dosyayla ekran işini kırmızı yapar. kordaj_<faz>.png: en kötü 16 örneğin kafa kırpıntısı (×3).
+//     Kenardan görülen kafa (kısa/uzun yarı eksen < .35) ölçülmez. tool/kordaj_kapi.py bu dosyayla ekran işini kırmızı yapar. kordaj_<faz>.png: en kötü 16 örneğin kafa kırpıntısı (×3).
 // Mağaza build'inde çalışmaz (EkranTuru yalnız -bsekran ile açılır).
 using System.Collections;
 using System.Collections.Generic;
@@ -89,6 +89,10 @@ namespace BirdieSmash.Game
                 }
             foreach (var c in new[] { eL, -eL, eS, -eS }) { var s = cam.WorldToScreenPoint(tel.transform.TransformPoint(b.center + c)); x0 = Mathf.Min(x0, s.x); x1 = Mathf.Max(x1, s.x); y0 = Mathf.Min(y0, s.y); y1 = Mathf.Max(y1, s.y); }
             float boy = Mathf.Max(x1 - x0, y1 - y0); if (boy < 6) return false;   // kafa ekranda 6 px'ten küçükse (arkası dönük/yandan) ölçülmez
+            // Kenardan görülen kafa ölçülmez (r393): elips ekranda bir çizgiye inince iç noktalar çerçeve borusunun üstüne düşüyor,
+            // açık renk çerçeve "içi beyaz" sayılıyordu (kırpıntılarda dolgu yoktu). Kısa yarı eksen uzununun %35'inden azsa atlanır.
+            float yL = YariEksen(cam, tel.transform, b.center, eL), yS = YariEksen(cam, tel.transform, b.center, eS);
+            if (Mathf.Min(yL, yS) < .35f * Mathf.Max(yL, yS)) return false;
             int pad = Mathf.CeilToInt(boy * .35f) + 2;
             int rx = Mathf.Clamp(Mathf.FloorToInt(x0) - pad, 0, rt.width - 1), ry = Mathf.Clamp(Mathf.FloorToInt(y0) - pad, 0, rt.height - 1);
             int rw = Mathf.Clamp(Mathf.CeilToInt(x1) + pad - rx, 1, rt.width - rx), rh = Mathf.Clamp(Mathf.CeilToInt(y1) + pad - ry, 1, rt.height - ry);
@@ -106,6 +110,11 @@ namespace BirdieSmash.Game
             }
             o.ort = top / noktalar.Count; o.maks = mx; o.beyaz = beyaz / (float)noktalar.Count; o.kirp = ile; o.kw = rw; o.kh = rh;
             return true;
+        }
+        static float YariEksen(Camera cam, Transform t, Vector3 m, Vector3 e)
+        {
+            Vector3 a = cam.WorldToScreenPoint(t.TransformPoint(m)), b = cam.WorldToScreenPoint(t.TransformPoint(m + e));
+            return new Vector2(b.x - a.x, b.y - a.y).magnitude;
         }
         static float Y(Color32 c) { return (.2126f * c.r + .7152f * c.g + .0722f * c.b) / 255f; }
         static Color32[] Oku(RenderTexture rt, int x, int y, int w, int h)
