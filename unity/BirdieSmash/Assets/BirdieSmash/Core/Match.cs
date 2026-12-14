@@ -585,7 +585,12 @@ namespace BirdieSmash.Core
             var r = Shuttle.Simulate(s.x, s.y, s.z, s.vx, s.vy, s.vz, true, s.kd);
             string recv = s.from == "me" ? "op" : "me"; var P0 = recv == "me" ? me : op;
             float t0 = s.t; foreach (var p in r.path) p.t += t0; r.t += t0;
-            s.landPred = r; if (r.net != null) s.netPred = r.net;
+            // File kararı uçuşun başında bir kez verilir (2026-12-14). Eskiden split step (DoSplit) uçuşun ortasında yeniden tahmin
+            // ediyor, netPred'i o anki konumdan yeniden yazıyordu. Online'da karşılayanın canlı uçuşu gecikme kadar ileri sarıldığı
+            // için adım ızgarası göndereninkinden kayık; ortadan yapılan tahmin bandı sıyıran topta ters karar verebiliyordu
+            // (BotMac IkizMaclar: gönderende top fileye takıldı, pay -1,0 cm; karşılayanda geçti, +0,5 cm; rakip "fileye takılan"
+            // topu 0,78 m ötede geri vurdu). Fırlatıştaki değerler iki telefonda bit bit aynı: karar ikisinde de aynı çıkar.
+            s.landPred = r; if (r.net != null && s.netPred == null) s.netPred = r.net;
             if (uzak != null && recv == "op") { icpt = null; deceive = false; return; }   // online: rakibi yapay zekâ değil karşı telefon oynar
             float react = recv == "me" ? 0 : stil.tepki, spd = recv == "me" ? MeSpd() : OpSpd(); bool blokla = false;
             if (recv == "op") react = ImzaTepki(react, out blokla);   // duvar blok: tepkisiz çıkış; okunan duvar: geç ve ters
@@ -654,7 +659,12 @@ namespace BirdieSmash.Core
         public bool ReachInfo(out Reach R)
         {
             R = new Reach();
-            if (s == null || s.dead || s.from != "op") return false;
+            // 2026-12-14 (yasin: "vuruşlarda akıcılık ... online da da sağlamamız lazım"): fileye takılan top (ağa gömülü ya da
+            // banttan dönen) vurulamaz. Ağ topu karşılayana doğru şişirince (agMax 5-30 cm) top file düzleminin bu tarafına geçiyor,
+            // Erisim'e "benim tarafımda" görünüyordu: oyuncu ağın içindeki topa vurabiliyordu. Online'da iki ağın dalgası farklı
+            // olduğu için yalnız bir telefonda olur; BotMac IkizMaclar'daki 0,11 m "temas sapması" buydu (rakibin ekranında top
+            // fileye takılıyor, sonra karşı taraf onu geri vuruyordu). PencereYakin bu iki durumu zaten dışarıda tutuyordu.
+            if (s == null || s.dead || s.from != "op" || s.agda || s.netHit) return false;
             return Erisim(s.x, s.y, s.z, me.x, me.y, out R);
         }
         // Erişim kuralı topun ve oyuncunun herhangi bir konumu için (2026-10-27): ReachInfo canlı topa, PencereYakin birkaç
@@ -786,6 +796,11 @@ namespace BirdieSmash.Core
                 // Smaç hızı (2026-11-07 inceleme, fikir 02:06 #3): mükemmel smaç etiketi çıkış hızını da söyler ("SMAÇ! · 187 km/s").
                 // Yeni yazı yok, var olan etikete ek; birim Dril ile aynı (v0 m/s × 3,6). Raket gücü, sıçrama ve tepeden vuruş sayıya yansır.
                 string smHiz = type == "jump" || type == "smash" ? " · " + (int)Math.Round(Math.Sqrt(vx * vx + vy * vy + vz * vz) * 3.6) + " km/s" : "";
+                // 2026-12-14 (yasin: "vuruş etrafındaki efektler ... karmaşıklık yaratıyorlar mı"): düz "Tam orta" yazısı her tam orta
+                // vuruşta çıkıyordu (maçta onlarca kez, topun önünde). Maçın ilk 3 tam ortasında öğretir, sonra kıvılcım ve ses söyler;
+                // seri (×2…), backhand, smaç, file vuruşu ve tarz eki her zaman yazılır. Öğreticide hep yazılır.
+                bool duzYazi = !(type == "jump" || type == "smash" || type == "kill") && pstreak == 1 && !bh && tarzEk == "";
+                if (!duzYazi || perfects <= 3 || ogr != null)
                 Say("me", type, hx, hy, hz, (type == "jump" ? "SIÇRAYARAK SMAÇ" + smHiz : type == "smash" ? (bh ? "BACKHAND SMAÇ" : "SMAÇ!") + smHiz : type == "kill" ? "FİLE VURUŞU" : pstreak > 1 ? "Tam orta ×" + pstreak : (bh && (type == "clear" || type == "drive" || type == "drop") ? "Backhand, tam orta" : "Tam orta")) + tarzEk, (type == "jump" || type == "smash" || type == "kill" || pstreak >= 3 || tarzEk != "") ? 2 : 1);
             }
             else { pstreak = 0; if (flow) { flow = false; Say(null, "flow", Court.MID, Court.NET, 2, "Akış bitti"); } if (q == "poor") Say("me", type, hx, hy, hz, "Sıyırdın"); }

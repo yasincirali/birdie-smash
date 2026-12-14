@@ -1610,12 +1610,18 @@ namespace BirdieSmash.Game
                     // Kısa ve sert: sarsıntı smaçtan büyük, yakınlaşma küçük (file dibinde kadraj kaymasın), halo rengi altın.
                     bool kill = e.text == "kill";
                     if (e.arka) { if (!rm) shake = Mathf.Max(shake, 3); }
+                    // 2026-12-14 (yasin: "vuruş etrafındaki efektler ... karmaşıklık yaratıyorlar mı"): rakibin smacı da benim ekranımı
+                    // sarsıyor, yakınlaştırıyor ve flaşlıyordu, tam gelen topu okumam gereken anda. Rakibin smacında yalnız küçük sarsıntı
+                    // (lila dalga ve tık kalır); sarsıntı, yakınlaşma ve flaş benim smacımın ödülü.
+                    else if (e.type == "smash" && !mine) { if (!rm) shake = Mathf.Max(shake, e.big ? 4 : 3); }
                     else if (e.type == "smash") { if (!rm) { shake = Mathf.Max(shake, e.big ? 12 : kill ? 9 : 6); punch = Mathf.Max(punch, e.big ? 1.09f : kill ? 1.03f : 1.05f); } hud.Flash(e.big ? .5f : .2f, e.big ? new Color(1, .55f, .24f) : kill ? Kit.Hex("#ffd27a") : limon); }
                     if (mine) fx.Streak(at, M.flow ? Kit.Hex("#ffd23a") : Fx.VurusRenk(e.type), e.type == "smash" ? 16 : M.flow ? 12 : 6);
                     if (!mine && e.type == "smash") Yerel.Hap("tick");   // rakibin smacı: kısa tık (onun vuruşu titremez)
                     if (e.k >= 20 && M.ogr == null) Basarim.Ver(Basarim.RALLI20);
                     break;
-                case Ev.Perfect: sfx.Perfect((int)e.k); fx.Burst(at, limon, 10, 280, "spark"); fx.Burst(at, Fx.GUNES, 4, 300, "spark"); fx.Burst(at, Fx.GOK, 4, 260, "spark"); break;   // 2026-11-26: tam orta üç renk (toplam 18, aynı sayı)
+                // 2026-11-26: tam orta üç renk. 2026-12-14: 18 → 10 kıvılcım; vuruşun kendi 5 kıvılcımı, dalgası ve izi üstüne 18 tane
+                // topun çevresini kapatıyordu (tam ortada toplam ~34 parçacık). Üç renk ve ses aynı, an hâlâ ayrı okunuyor.
+                case Ev.Perfect: sfx.Perfect((int)e.k); fx.Burst(at, limon, 6, 280, "spark"); fx.Burst(at, Fx.GUNES, 2, 300, "spark"); fx.Burst(at, Fx.GOK, 2, 260, "spark"); break;
                 case Ev.Flow: sfx.Akis(); Yerel.Hap("ralli"); if (M.ogr == null) Basarim.Ver(Basarim.AKIS); break;
                 case Ev.Aldat: sfx.Aldat(); Yerel.Hap("tick"); break;   // aldatma okunsun diye elde de hissedilir (hareketi azaltta yok)
                 case Ev.Split: sfx.Split(); fx.Dalga(Kit.W(e.x, e.y, .05f), Color.white, 18); break;   // görüntü kanalı (2026-11-13 inceleme #4): sesi kapalı oynayan split'in tuttuğunu görsün; titreşim yok (rakip smaç tıkıyla çakışır)

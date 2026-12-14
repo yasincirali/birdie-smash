@@ -2565,6 +2565,9 @@ static class BotMac
         if (sapMax > .10f) Fail("ikiz maç: rakibin temas noktası topun yolundan " + sapMax.ToString("0.00") + " m uzak (çekirdekler ayrışıyor)");
         opIvme.Sort(); float iv99 = opIvme.Count > 0 ? opIvme[(int)(opIvme.Count * .99f)] : 0, hazirOran = (float)opHazir / Math.Max(1, opVurus);
         Console.WriteLine("ikiz maç uzak rakip akışı: kare sıçraması en çok " + opSicraMax.ToString("0.000") + " m, ivme p99 " + iv99.ToString("0") + " m/s², vuruştan önce hazırlıkta %" + (hazirOran * 100).ToString("0") + " (" + opVurus + " vuruş)");
+        // 2026-12-14 (yasin: "vuruşlarda akıcılık ... online da da sağlamamız lazım"): uzak rakip yayla izlenir (Uzak.YayIzle). Eskiden
+        // ivme p99 ~365 m/s² (çevrimdışı rakip ~49), şimdi ~160. Kapı 250: birinci derece kovalamaya dönüş yakalanır.
+        if (iv99 > 250) Fail("ikiz maç: uzak rakibin hareketi sarsıntılı (ivme p99 " + iv99.ToString("0") + " m/s², sınır 250)");
         if (opSicraMax > .25f) Fail("ikiz maç: uzak rakip ralli içinde ışınlanıyor (" + opSicraMax.ToString("0.00") + " m tek karede)");
         if (hazirOran < .5f) Fail("ikiz maç: uzak rakip vuruşların yarısından fazlasına hazırlıksız giriyor (%" + (hazirOran * 100).ToString("0") + ")");
         // Paket gidiş-dönüş: her alan aynen döner, bozuk/eski sürüm paket null
