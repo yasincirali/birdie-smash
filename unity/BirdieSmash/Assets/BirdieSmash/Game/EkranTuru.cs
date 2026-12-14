@@ -498,7 +498,10 @@ namespace BirdieSmash.Game
             ui.SekmeAc(Sekme.Oyna); ui.OnlineSekmeAc(0); ui.ArkadasAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "arkadas"); ui.OnlineSekmeAc(1); yield return Bekle(8); yield return Cek("menu_" + ek + "arkadas_oda"); ui.OnlineSekmeAc(2); yield return Bekle(8); yield return Cek("menu_" + ek + "arkadas_gc"); ui.OnlineSekmeAc(0); ui.Geri();
             ui.SekmeAc(Sekme.Oyna); ui.HareketSecAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "hareket_sec"); ui.Geri();
             ui.GelisimAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "gelisim"); ui.Geri();   // 2026-11-10 oyuncu gelişimi
-            ui.AyarlarAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "ayarlar"); ui.Geri(); yield return Bekle(5);
+            ui.AyarlarAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "ayarlar");
+            // 2026-12-14: Ayarlar'ın altı (Dil ızgarası, Hakkında) ilk ekranda görünmüyordu; YaziTara/Cakisma kaydırma penceresi dışını
+            // saymadığı için dil çiplerinin "Hakkında"nın altına girmesini hiçbir tur yakalamadı. Her dilde ve boyda alt kare de çekilir.
+            ui.SayfaSonaKaydir(); yield return Bekle(10); yield return Cek("menu_" + ek + "ayarlar_alt"); ui.Geri(); yield return Bekle(5);
             // 2026-10-26 adım 7–8: antrenman sayfası (örnek yıldızlarla), görev kartı, Günün maçı kartı
             var eskiP = Ayar.ilerleme; var dp = new Ilerleme(); dp.DrilKaydet("derin", 3); dp.DrilKaydet("drop", 2); dp.DrilKaydet("kose", 1); dp.DrilKaydet("servis", 2); foreach (var gy in new[] { 4, 6, 6, 8, 9 }) dp.DrilGecmisEkle("derin", gy, 12); foreach (var gy in new[] { 3, 5 }) dp.DrilGecmisEkle("drop", gy, 12); Ayar.ilerleme = dp;   // 2026-10-30: ilerleme çizgisi
             ui.AntrenmanAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "antrenman");
