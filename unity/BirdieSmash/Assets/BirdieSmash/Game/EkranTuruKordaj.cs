@@ -14,6 +14,7 @@
 //     antrenman rakibiyle ve ilk 60 örneğe kadar ölçüyordu; iz açıkken her kare örneklendiği için 60 örnek birkaç salınımdan
 //     doluyor, kariyer rakibinin smacı ve takipteki dönüşü hiç ölçülmüyordu. "takip" ve "takip_dusuk" Tur 3 kariyer rakibiyle
 //     (aldatma da açık) yalnız vuruştan sonraki takip karelerini (sw > 0 ve sonraki .15 sn) sayar, salınım başına en çok 6 örnek.
+//     Kariyer maçı 5 sayı: biten maç faz süresince yeniden başlatılır (yol satırında "mac N").
 //     Her beyaz örnekte iz tek başına da gizlenip çizilir: iz_sebep = iz gizlenince beyazlığın kalkması. "dolu" = kafa içinin
 //     yarısından çoğunda dY ≥ .35 (kafa tamamen beyaz); takip aşamalarında hiç olmamalı.
 //   · Kenardan görülen kafa elipsin gerçek eksenleriyle ayıklanır (r394: kafa çapraz kenardan görülünce iki eksenin ekran boyu
@@ -59,11 +60,17 @@ namespace BirdieSmash.Game
                 var ornek = new List<KordajOrnek>(); float alfaTop = 0; int alfaN = 0;
                 var rt = new RenderTexture(f.w, f.h, 24) { antiAliasing = f.aa, name = "kordaj_" + f.ad }; rt.Create();
                 var cam = root.cam; var eskiHedef = cam.targetTexture; cam.targetTexture = rt;
-                float t0 = Time.realtimeSinceStartup, swOnce = 0, takipSon = -1; int kareN = 0, salinimN = 0, salinimOrnek = 0;
+                float t0 = Time.realtimeSinceStartup, swOnce = 0, takipSon = -1; int kareN = 0, salinimN = 0, salinimOrnek = 0, macN = 1;
                 int azami = f.takip ? 90 : 60;
                 while (ornek.Count < azami && Time.realtimeSinceStartup - t0 < 420)
                 {
                     yield return new WaitForEndOfFrame(); kareN++;
+                    if (f.takip && root.ekran != Ekran.Oyun)
+                    {   // kariyer maçı 5 sayı (r398: 4 salınımda maç bitti, 8 örnek): biten maç yeniden başlatılır
+                        cam.targetTexture = eskiHedef; root.AnaMenu(); yield return Bekle(10);
+                        root.StartMatch(false, false, false); botAcik = true; yield return Bekle(30);
+                        cam = root.cam; eskiHedef = cam.targetTexture; cam.targetTexture = rt; macN++; swOnce = 0; takipSon = -1; continue;
+                    }
                     var op = Rakip(); if (op == null) continue;
                     var iz = op.Model != null ? op.Model.GetComponentInChildren<TrailRenderer>(true) : null;
                     if (iz != null && !f.iz) { iz.Clear(); iz.emitting = false; iz.enabled = false; }
@@ -85,7 +92,7 @@ namespace BirdieSmash.Game
                 }
                 cam.targetTexture = eskiHedef; rt.Release(); Destroy(rt); botAcik = false;
                 { var opd = Rakip(); sb.AppendLine("yol " + f.ad + " " + (opd != null ? opd.KordajYolu : "-") + " gölgelendirici " + Kordaj.Durum + " maske " + (opd != null ? opd.MaskeYolu : "-") + " iz " + Kordaj.IzDurum
-                    + (f.takip ? " salinim " + salinimN + " rakip " + (root.match != null && root.match.stil != null ? root.match.stil.isim : "-") : "")); }
+                    + (f.takip ? " salinim " + salinimN + " mac " + macN + " rakip " + (root.match != null && root.match.stil != null ? root.match.stil.isim : "-") : "")); }
                 int n = ornek.Count, nb = 0, ni = 0, nib = 0, nkb = 0, nd = 0, nsebep = 0; float ort = 0, maks = 0;
                 foreach (var o in ornek)
                 {
