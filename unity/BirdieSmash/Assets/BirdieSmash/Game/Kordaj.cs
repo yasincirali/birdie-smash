@@ -26,5 +26,33 @@ namespace BirdieSmash.Game
             mat = new Material(sh) { name = "kordaj_serit", renderQueue = 3000 }; mat.SetColor("_Color", RENK); mat.SetFloat("_MinPx", MIN_PX);
             Kit.Paylas(mat); Durum = "serit"; return mat;
         }
+
+        // Salınım izi ve kafa maskesi (2026-12-15, yasin: "hala raket kafası tamamen beyaz oluyor bazen, sadece takipte oluyor").
+        // İz Birdie/Iz ile çizilir (Legacy Particles/Additive'in aynısı + stencil); rakip raketinin kafası Birdie/KafaMaske ile
+        // stencil'e işaret koyar, iz o pikselde çizilmez. Gerekçe gölgelendirici dosyalarının başında. Gölgelendirici yoksa iz eski
+        // eklemeli malzemeyle (Kit.Additive) çizilir ve maske kurulmaz; Durum ekran turu raporunda görünür.
+        public const string IZ_YOL = "shader/BirdieIz", IZ_AD = "Birdie/Iz", MASKE_YOL = "shader/BirdieKafaMaske", MASKE_AD = "Birdie/KafaMaske";
+        public static string IzDurum = "yok", MaskeDurum = "yok";
+        static Shader izSh, maskeSh; static bool izDenendi, maskeDenendi; static Material maskeMat;
+        static Shader Yukle(string yol, string ad, ref bool denendi, ref Shader sh, ref string durum)
+        {
+            if (sh != null || denendi) return sh;
+            denendi = true; var s = Resources.Load<Shader>(yol); if (s == null) s = Shader.Find(ad);
+            if (s == null) { durum = "bulunamadi"; Debug.LogError("Kordaj: " + ad + " gölgelendiricisi bulunamadı"); return null; }
+            if (!s.isSupported) { durum = "desteksiz"; Debug.LogError("Kordaj: " + ad + " bu cihazda desteklenmiyor"); return null; }
+            durum = "tamam"; sh = s; return sh;
+        }
+        // Rengi Kit.AdditiveRenk ile yazılır (_TintColor = renk · .5), Legacy eklemeli malzemeyle aynı sözleşme.
+        public static Material IzMalzeme(Color c)
+        {
+            var sh = Yukle(IZ_YOL, IZ_AD, ref izDenendi, ref izSh, ref IzDurum); if (sh == null) return Kit.Additive(c);
+            var m = new Material(sh) { name = "salinim_izi" }; m.SetColor("_TintColor", c * .5f); if (Kit.Topla != null) Kit.Topla.Add(m); return m;
+        }
+        public static Material MaskeMalzeme()
+        {
+            if (maskeMat != null) return maskeMat;
+            var sh = Yukle(MASKE_YOL, MASKE_AD, ref maskeDenendi, ref maskeSh, ref MaskeDurum); if (sh == null) return null;
+            maskeMat = new Material(sh) { name = "kafa_maske", renderQueue = 2950 }; Kit.Paylas(maskeMat); return maskeMat;
+        }
     }
 }

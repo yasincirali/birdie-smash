@@ -12,6 +12,13 @@ yazılıyor) hiç ele alınmamıştı. Bu kapı iki yerde koşar:
      (iPhone çözünürlüğü MSAA 4, orta MSAA 2, düşük MSAA yok, izsiz) rakip raketi kafa içinin "beyaz" örnek oranı
      BEYAZ_TAVAN'ı geçerse ya da kordaj şerit yolunda değilse iş kırmızı.
        python3 tool/kordaj_kapi.py --olcum <kordaj.txt>
+
+15 Ara (yasin, TestFlight'ta: "hâlâ raket kafası tamamen beyaz oluyor bazen", "sadece takipte oluyor"): vuruştan sonraki
+takip anında raket yavaşlayıp geri dönerken iz kısalır, tam genişlikteki kısmı kafanın üstüne düşer ve geri gelen kafa
+kendi izinin içinden geçer; iki kat eklemeli beyaz kafayı tamamen beyaz gösterir. Kalıcı çözüm: rakibin kafa elipsi stencil
+bitini yazar (Birdie/KafaMaske), iz gölgelendiricisi (Birdie/Iz) o bitin olduğu piksele çizmez. Hareket ne olursa olsun iz
+kafanın ekran alanına giremez. Ölçümde artık `takip` ve `takip_dusuk` fazları var: kariyer rakibiyle (Tur 3) yalnız takip
+kareleri sayılır ve hiçbir örnekte kafanın yarısından fazlası dolu beyaz (dolu_oran) olamaz.
 """
 import pathlib
 import re
@@ -20,6 +27,8 @@ import sys
 KOK = pathlib.Path(__file__).resolve().parent.parent
 GAME = KOK / "unity/BirdieSmash/Assets/BirdieSmash/Game"
 SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieKordaj.shader"
+IZ_SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieIz.shader"
+MASKE_SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieKafaMaske.shader"
 BEYAZ_TAVAN = 0.05   # örneklerin en çok %5'inde kafa içinin %25'inden fazlası beyaz (dY ≥ .15) olabilir
 
 
@@ -48,8 +57,8 @@ def kaynak() -> list:
     kural("public static Mesh KordajAgi(" in rs, "RaketSekil.KordajAgi (tel şeritleri) yok")
     m = re.search(r"RENK = new Color\([^)]*?([.\d]+)f\);", kd)
     kural(m is not None and float(m.group(1)) <= 0.3, "Kordaj.RENK alfası .3'ü geçiyor: uzak kordaj pusu koyu arka planda beyaz disk gibi okunur (r392)")
-    kural(re.search(r"public void KordajSeyrek\(\)\s*\{\s*if \(KordajSerit\(\)\) return;", pv) is not None,
-          "KordajSeyrek önce şerit yolunu (KordajSerit) denemiyor")
+    kural(re.search(r"public void KordajSeyrek\(\)\s*\{\s*KafaMaskeKur\(\);\s*if \(KordajSerit\(\)\) return;", pv) is not None,
+          "KordajSeyrek önce kafa maskesini (KafaMaskeKur), sonra şerit yolunu (KordajSerit) kurmuyor")
     # Maçtaki rakip kurulduğu satırda kordajı alır (tek yer).
     kural(re.search(r"op = PlayerView\.Build\([^;]*\);\s*op\.KordajSeyrek\(\);", gr) is not None,
           "GameRoot: rakip PlayerView.Build'den hemen sonra KordajSeyrek almıyor (rakip teller yakın plan malzemesiyle çizilir)")
@@ -64,6 +73,27 @@ def kaynak() -> list:
         kural(g.strip().startswith("YayGenislik("), "yay.widthCurve YayGenislik dışında kuruluyor: " + g.strip())
     kural("yayS[0] = new GradientAlphaKey(0, 0)" in pv, "iz alfası en yeni uçta 0 değil: eklemeli beyaz teller üstünde")
     kural("yh >= YAY_YANAL_MIN" in pv, "iz yayımı ekrandaki yanal hıza bağlı değil: kameraya doğru vuruşta kafa üstüne yığılır")
+
+    # Kafa maskesi (15 Ara, takipte tamamen beyaz kafa): iz, rakibin kafa elipsinin ekran alanına hiç çizilmez.
+    kural(IZ_SHADER.exists(), "Resources/shader/BirdieIz.shader yok: salınım izi takipte kafanın üstüne biner")
+    if IZ_SHADER.exists():
+        s = oku(IZ_SHADER)
+        kural('Shader "Birdie/Iz"' in s, "BirdieIz.shader'ın adı \"Birdie/Iz\" değil (Kordaj.IZ_AD)")
+        kural(re.search(r"Stencil\s*\{[^}]*Ref 64[^}]*Comp NotEqual", s) is not None,
+              "BirdieIz.shader kafa maskesini (stencil 64, NotEqual) okumuyor: iz kafanın içine çizilir")
+    kural(MASKE_SHADER.exists(), "Resources/shader/BirdieKafaMaske.shader yok: kafa alanı işaretlenmez")
+    if MASKE_SHADER.exists():
+        s = oku(MASKE_SHADER)
+        kural('Shader "Birdie/KafaMaske"' in s, "BirdieKafaMaske.shader'ın adı \"Birdie/KafaMaske\" değil (Kordaj.MASKE_AD)")
+        kural(re.search(r"Stencil\s*\{[^}]*Ref 64[^}]*Pass Replace", s) is not None, "BirdieKafaMaske.shader stencil 64'ü yazmıyor")
+        kural("ColorMask 0" in s, "kafa maskesi renk yazıyor: kafa üstünde görünür bir disk olur")
+    kural('IZ_YOL = "shader/BirdieIz"' in kd and 'MASKE_YOL = "shader/BirdieKafaMaske"' in kd, "Kordaj.cs iz/maske gölgelendirici yolları dosyalarla eşleşmiyor")
+    kural("public static Material IzMalzeme(" in kd and "public static Material MaskeMalzeme(" in kd, "Kordaj.IzMalzeme / MaskeMalzeme yok")
+    kural("public static Mesh KafaMaskesi(" in rs, "RaketSekil.KafaMaskesi (kafa elipsi ağı) yok")
+    kural("void KafaMaskeKur()" in pv, "PlayerView.KafaMaskeKur yok")
+    for g in re.findall(r"yay\.material = ([^;]+);", pv):
+        kural(g.strip().startswith("Kordaj.IzMalzeme("), "salınım izi maskeyi okumayan malzemeyle kuruluyor: " + g.strip())
+    kural(len(re.findall(r"yay\.material = ", pv)) >= 1, "PlayerView'da salınım izi malzemesi bulunamadı")
 
     # Eklemeli malzemenin rengi _TintColor'dan (Kit.AdditiveRenk); `.color =` yok sayılır ve tam beyaz çizer.
     kural("public static void AdditiveRenk(Material m, Color c)" in kit, "Kit.AdditiveRenk yok")
@@ -92,6 +122,13 @@ def olcum(yol: str) -> list:
         if len(p) >= 4 and p[0] == "faz":
             fazlar += 1
             n, oran = int(p[2]), float(p[3])
+            if p[1].startswith("takip"):
+                if len(p) < 11:
+                    h.append(f"faz {p[1]}: dolu_oran sütunu yok (EkranTuruKordaj eski)")
+                elif n >= 15 and float(p[10]) > 0:
+                    sebep = f", bunların %{float(p[11]) * 100:.0f}'inde beyazı iz yapıyor" if len(p) >= 12 else ""
+                    h.append(f"faz {p[1]}: takip anında örneklerin %{float(p[10]) * 100:.1f}'inde kafa tamamen beyaz{sebep}; "
+                             f"en kötü kırpıntılar kordaj_{p[1]}.png")
             if n < 15:
                 h.append(f"faz {p[1]}: yalnız {n} örnek (rakip raketi ölçülemedi)")
             elif oran > BEYAZ_TAVAN:
@@ -99,6 +136,15 @@ def olcum(yol: str) -> list:
                          f"en kötü kırpıntılar kordaj_{p[1]}.png")
         if len(p) >= 3 and p[0] == "yol" and p[2] != "serit":
             h.append(f"faz {p[1]}: kordaj şerit yolunda değil ({' '.join(p[2:])})")
+        if len(p) >= 3 and p[0] == "yol":
+            m = re.search(r"\bmaske (\S+)", satir)
+            if m is None or m.group(1) != "stencil":
+                h.append(f"faz {p[1]}: kafa maskesi kurulmamış ({m.group(1) if m else 'yazılmamış'}): iz kafanın üstüne çizilebilir")
+            m = re.search(r"\biz (\S+)", satir)
+            if m is None or m.group(1) != "tamam":
+                h.append(f"faz {p[1]}: iz gölgelendiricisi yüklenmedi ({m.group(1) if m else 'yazılmamış'})")
+    if not any(s.split()[:2] == ["faz", "takip"] for s in metin.splitlines()):
+        h.append("kordaj.txt'de takip fazı yok: takip anı ölçülmedi")
     if fazlar == 0:
         h.append("kordaj.txt'de faz satırı yok")
     return h

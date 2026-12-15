@@ -153,9 +153,10 @@ namespace BirdieSmash.Game
         // 2026-12-14 kalıcı yol: kordaj ince tel şeritleriyle (Birdie/Kordaj, Game/Kordaj.cs, RaketSekil.KordajAgi). Örtü
         // gölgelendiricide telin ekrandaki gerçek kalınlığından hesaplanır; kare başına alfa tahmini (aşağıdaki seyrek yol)
         // yalnız gölgelendirici bulunamazsa kalır. FBX teller ve çapraz teller kapatılır, şerit ağı tel parçasının altına eklenir.
-        public string KordajYolu = "yok"; Mesh kordajAg;
+        public string KordajYolu = "yok", MaskeYolu = "yok"; Mesh kordajAg, maskeAg;
         public void KordajSeyrek()
         {
+            KafaMaskeKur();
             if (KordajSerit()) return;
             KordajYolu = "seyrek";
             seyrekM.Clear(); seyrekKafa = null; seyrekA = -1; seyrekEksen = false;
@@ -191,7 +192,24 @@ namespace BirdieSmash.Game
             foreach (var r in teller) r.enabled = false;
             KordajYolu = "serit"; return true;
         }
-        void OnDestroy() { if (kordajAg != null) Destroy(kordajAg); }
+        // Kafa maskesi (2026-12-15, yasin: "hala raket kafası tamamen beyaz oluyor bazen, sadece takipte oluyor"): rakip raketinin
+        // tel ağı elipsi stencil'e yazılır (Birdie/KafaMaske), salınım izi (Birdie/Iz) o alana çizilmez. Takipte raket yavaşlayıp
+        // dönünce iz kısalıyor ve son .12 sn'nin noktaları kafanın üstüne biniyordu; maske izi hareketten bağımsız olarak kafanın
+        // dışında tutar. Gerekçe ve ölçüm shader/BirdieIz.shader ve Game/EkranTuruKordaj.cs başında.
+        void KafaMaskeKur()
+        {
+            var mat = Kordaj.MaskeMalzeme(); if (mat == null || model == null) { MaskeYolu = "malzeme_yok"; return; }
+            if (maskeAg == null) maskeAg = RaketSekil.KafaMaskesi(model, kafaId); if (maskeAg == null) { MaskeYolu = "ag_yok"; return; }
+            Transform telT = null;
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) if (Etiket(r.gameObject.name) == "tel") { telT = r.transform; break; }
+            if (telT == null) { MaskeYolu = "tel_yok"; return; }
+            var g = new GameObject("raket_kafa_maske"); g.transform.SetParent(telT, false);
+            g.AddComponent<MeshFilter>().sharedMesh = maskeAg;
+            var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            MaskeYolu = "stencil";
+        }
+        void OnDestroy() { if (kordajAg != null) Destroy(kordajAg); if (maskeAg != null) Destroy(maskeAg); }
         // Karede bir: tel aralığının ekrandaki boyu (px) → alfa. Değişim küçükse malzemeye yazılmaz.
         // 2026-11-14 gece (yasin: "hala arasıra rakibin raketi içerisi beyaz oluyor", iki maç ekranı): aralık dünya AABB'sinin
         // kamera sağına izdüşümünden ölçülüyordu; raket yandan ya da eğik görününce (servis karşılama duruşu, raket dik) AABB
@@ -608,7 +626,7 @@ namespace BirdieSmash.Game
             if (kafa != null)
             {
                 yay = kafa.gameObject.AddComponent<TrailRenderer>(); yay.time = .12f; yay.minVertexDistance = .03f; yay.emitting = false;
-                yay.widthCurve = YayGenislik(.14f); yay.material = Kit.Additive(Color.white);
+                yay.widthCurve = YayGenislik(.14f); yay.material = Kordaj.IzMalzeme(Color.white);
                 yay.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; yay.receiveShadows = false;
             }
         }
@@ -656,7 +674,7 @@ namespace BirdieSmash.Game
                 var h = Kit.MeshObj(r.name + "_hale", r.transform, mf.sharedMesh, hm).transform;
                 var mrk = r.transform.InverseTransformPoint(kafa.position); h.localScale = Vector3.one * 1.09f; h.localPosition = mrk * (1 - 1.09f);
             }
-            yay.widthCurve = YayGenislik(.28f); yay.time = .16f; yay.material = Kit.Additive(c);
+            yay.widthCurve = YayGenislik(.28f); yay.time = .16f; yay.material = Kordaj.IzMalzeme(c);
             yayRenk = new[] { new GradientColorKey(c, 0), new GradientColorKey(Color.Lerp(c, Color.white, .5f), 1) };
         }
         GradientColorKey[] yayRenk;
