@@ -184,6 +184,22 @@ namespace BirdieSmash.Game
             return m;
         }
 
+        // Kafa maskesi (2026-12-15): tel ağının elipsi (çerçevenin iç kenarı, KAFA_MASKE_PAY kadar dışa), tek kat yelpaze, tel ağının
+        // yerel uzayında. Birdie/KafaMaske ile stencil'e yazılır, salınım izi bu alana girmez (gerekçe shader/BirdieIz.shader).
+        public const float KAFA_MASKE_PAY = 1.06f;
+        public static Mesh KafaMaskesi(Transform model, string id)
+        {
+            Cerceve c; if (!CerceveBul(model, out c)) return null;
+            if (string.IsNullOrEmpty(id) || System.Array.IndexOf(SIRA, id) < 0) id = "oval";
+            var egri = Egri(id, c.a * KAFA_MASKE_PAY, c.b * KAFA_MASKE_PAY, 64); if (egri.Count < 3) return null;
+            Vector2 m0 = Vector2.zero; foreach (var q in egri) m0 += q; m0 /= egri.Count;
+            var v = new List<Vector3> { c.P(m0, 0) }; var t = new List<int>();
+            foreach (var q in egri) v.Add(c.P(q, 0));
+            for (int i = 0; i < egri.Count; i++) { t.Add(0); t.Add(1 + i); t.Add(1 + (i + 1) % egri.Count); }
+            var m = new Mesh { name = "raket_kafa_maske" }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateBounds(); m.UploadMeshData(true);
+            return m;
+        }
+
         static float UMin(List<Vector2> e) { float m = 99; foreach (var q in e) m = Mathf.Min(m, q.x); return m; }
 
         // Kapalı eğriyi bir doğruyla kes: enine (v = c) ise u aralıkları, boyuna (u = c, uSabit) ise v aralıkları; her uçtan pay içeri.
