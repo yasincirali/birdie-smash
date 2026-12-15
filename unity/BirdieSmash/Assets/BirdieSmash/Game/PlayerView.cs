@@ -156,7 +156,7 @@ namespace BirdieSmash.Game
         public string KordajYolu = "yok", MaskeYolu = "yok"; Mesh kordajAg, maskeAg;
         public void KordajSeyrek()
         {
-            KafaMaskeKur();
+            // ölçüm tabanı: maske kapalı
             if (KordajSerit()) return;
             KordajYolu = "seyrek";
             seyrekM.Clear(); seyrekKafa = null; seyrekA = -1; seyrekEksen = false;
@@ -626,7 +626,7 @@ namespace BirdieSmash.Game
             if (kafa != null)
             {
                 yay = kafa.gameObject.AddComponent<TrailRenderer>(); yay.time = .12f; yay.minVertexDistance = .03f; yay.emitting = false;
-                yay.widthCurve = YayGenislik(.14f); yay.material = Kordaj.IzMalzeme(Color.white);
+                yay.widthCurve = YayGenislik(.14f); yay.material = Kit.Additive(Color.white);
                 yay.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; yay.receiveShadows = false;
             }
         }
@@ -674,7 +674,7 @@ namespace BirdieSmash.Game
                 var h = Kit.MeshObj(r.name + "_hale", r.transform, mf.sharedMesh, hm).transform;
                 var mrk = r.transform.InverseTransformPoint(kafa.position); h.localScale = Vector3.one * 1.09f; h.localPosition = mrk * (1 - 1.09f);
             }
-            yay.widthCurve = YayGenislik(.28f); yay.time = .16f; yay.material = Kordaj.IzMalzeme(c);
+            yay.widthCurve = YayGenislik(.28f); yay.time = .16f; yay.material = Kit.Additive(c);
             yayRenk = new[] { new GradientColorKey(c, 0), new GradientColorKey(Color.Lerp(c, Color.white, .5f), 1) };
         }
         GradientColorKey[] yayRenk;
