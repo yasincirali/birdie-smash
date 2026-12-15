@@ -1,0 +1,49 @@
+# faz ornek beyaz_oran ort_dY maks_dY iz_acik_ornek iz_acik_beyaz iz_kapali_beyaz tel_alfa_ort dolu_oran iz_sebep_oran
+yol yuksek serit gölgelendirici serit maske yok iz yok
+faz yuksek 60 0.000 0.011 0.066 59 0.000 0.000 -1.000 0.000 0.000
+  enkotu yuksek 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.007 iz True imza False klip bh_net
+  enkotu yuksek 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.001 iz True imza False klip geri_r
+  enkotu yuksek 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.001 iz True imza False klip geri_r
+  enkotu yuksek 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.001 iz True imza False klip geri_r
+  enkotu yuksek 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz True imza False klip geri_r
+  enkotu yuksek 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz True imza False klip geri_r
+yol orta serit gölgelendirici serit maske yok iz yok
+faz orta 60 0.000 0.015 0.068 59 0.000 0.000 -1.000 0.000 0.000
+  enkotu orta 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz True imza False klip jump
+  enkotu orta 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip fwd
+  enkotu orta 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.010 iz True imza False klip fwd
+  enkotu orta 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip fwd
+  enkotu orta 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.005 iz True imza False klip fwd
+  enkotu orta 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.006 iz True imza False klip fwd
+yol dusuk serit gölgelendirici serit maske yok iz yok
+faz dusuk 60 0.000 0.008 0.062 58 0.000 0.000 -1.000 0.000 0.000
+  enkotu dusuk 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.010 iz True imza False klip drop
+  enkotu dusuk 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.007 iz True imza False klip bh_net
+  enkotu dusuk 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.007 iz True imza False klip bh_net
+  enkotu dusuk 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip bh_net
+  enkotu dusuk 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip bh_net
+  enkotu dusuk 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.007 iz False imza False klip bh_net
+yol yuksek_izsiz serit gölgelendirici serit maske yok iz yok
+faz yuksek_izsiz 48 0.000 0.017 0.068 0 0.000 0.000 -1.000 0.000 0.000
+  enkotu yuksek_izsiz 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.007 iz False imza False klip geri_l
+  enkotu yuksek_izsiz 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.001 iz False imza False klip geri_r
+  enkotu yuksek_izsiz 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz False imza False klip geri_r
+  enkotu yuksek_izsiz 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.009 iz False imza False klip geri_r
+  enkotu yuksek_izsiz 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.040 iz False imza False klip geri_r
+  enkotu yuksek_izsiz 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.041 iz False imza False klip geri_r
+yol takip serit gölgelendirici serit maske yok iz yok salinim 6 mac 1 rakip Tomas
+faz takip 15 0.000 0.017 0.082 14 0.000 0.000 -1.000 0.000 0.000
+  enkotu takip 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz True imza False klip net_spin
+  enkotu takip 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.024 iz True imza False klip clear
+  enkotu takip 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip clear
+  enkotu takip 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.030 iz True imza False klip clear
+  enkotu takip 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.030 iz True imza False klip low
+  enkotu takip 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.020 iz True imza False klip drop
+yol takip_dusuk serit gölgelendirici serit maske yok iz yok salinim 10 mac 1 rakip Tomas
+faz takip_dusuk 20 0.050 0.035 0.713 19 0.053 0.000 -1.000 0.000 0.000
+  enkotu takip_dusuk 0 beyaz 0.48 dolu 0.36 izsiz 0.48 ort 0.278 iz True imza False klip drop
+  enkotu takip_dusuk 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.020 iz True imza False klip clear
+  enkotu takip_dusuk 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.022 iz True imza False klip clear
+  enkotu takip_dusuk 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.010 iz True imza False klip clear
+  enkotu takip_dusuk 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.023 iz True imza False klip clear
+  enkotu takip_dusuk 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.021 iz True imza False klip low
