@@ -1,0 +1,49 @@
+# faz ornek beyaz_oran ort_dY maks_dY iz_acik_ornek iz_acik_beyaz iz_kapali_beyaz tel_alfa_ort dolu_oran iz_sebep_oran
+yol yuksek serit gölgelendirici serit maske stencil iz tamam
+faz yuksek 60 0.000 0.008 0.068 58 0.000 0.000 -1.000 0.000 0.000
+  enkotu yuksek 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.039 iz True imza False klip fwd
+  enkotu yuksek 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip geri_r
+  enkotu yuksek 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip geri_r
+  enkotu yuksek 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip geri_r
+  enkotu yuksek 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip geri_r
+  enkotu yuksek 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.007 iz True imza False klip geri_r
+yol orta serit gölgelendirici serit maske stencil iz tamam
+faz orta 60 0.000 0.018 0.059 58 0.000 0.000 -1.000 0.000 0.000
+  enkotu orta 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.005 iz True imza False klip bh_lunge
+  enkotu orta 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.027 iz True imza False klip geri_r
+  enkotu orta 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.035 iz True imza False klip jump
+  enkotu orta 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.034 iz True imza False klip jump
+  enkotu orta 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.044 iz True imza False klip jump
+  enkotu orta 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.043 iz True imza False klip jump
+yol dusuk serit gölgelendirici serit maske stencil iz tamam
+faz dusuk 60 0.000 0.009 0.067 59 0.000 0.000 -1.000 0.000 0.000
+  enkotu dusuk 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.009 iz True imza False klip fwd
+  enkotu dusuk 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.006 iz True imza False klip low
+  enkotu dusuk 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz True imza False klip low
+  enkotu dusuk 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.007 iz True imza False klip low
+  enkotu dusuk 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.010 iz True imza False klip low
+  enkotu dusuk 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.017 iz True imza False klip fwd
+yol yuksek_izsiz serit gölgelendirici serit maske stencil iz tamam
+faz yuksek_izsiz 40 0.000 0.011 0.064 0 0.000 0.000 -1.000 0.000 0.000
+  enkotu yuksek_izsiz 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.006 iz False imza False klip geri_l
+  enkotu yuksek_izsiz 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz False imza False klip bh_lunge
+  enkotu yuksek_izsiz 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz False imza False klip bh_lunge
+  enkotu yuksek_izsiz 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.037 iz False imza False klip bh_lunge
+  enkotu yuksek_izsiz 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.002 iz False imza False klip geri_r
+  enkotu yuksek_izsiz 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz False imza False klip geri_r
+yol takip serit gölgelendirici serit maske stencil iz tamam salinim 4 rakip Kira
+faz takip 8 0.000 0.016 0.065 8 0.000 0.000 -1.000 0.000 0.000
+  enkotu takip 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz True imza False klip lunge
+  enkotu takip 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.027 iz True imza False klip rth
+  enkotu takip 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.008 iz True imza False klip clear
+  enkotu takip 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.013 iz True imza False klip clear
+  enkotu takip 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.023 iz True imza False klip clear
+  enkotu takip 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.029 iz True imza False klip clear
+yol takip_dusuk serit gölgelendirici serit maske stencil iz tamam salinim 9 rakip Kira
+faz takip_dusuk 17 0.000 0.019 0.059 16 0.000 0.000 -1.000 0.000 0.000
+  enkotu takip_dusuk 0 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.046 iz True imza False klip drop
+  enkotu takip_dusuk 1 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.033 iz True imza False klip jump
+  enkotu takip_dusuk 2 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.029 iz True imza False klip jump
+  enkotu takip_dusuk 3 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.017 iz False imza False klip jump
+  enkotu takip_dusuk 4 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.018 iz True imza False klip jump
+  enkotu takip_dusuk 5 beyaz 0.00 dolu 0.00 izsiz 0.00 ort 0.000 iz True imza False klip bh_lunge
