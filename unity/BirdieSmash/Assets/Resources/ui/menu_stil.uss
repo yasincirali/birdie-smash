@@ -1,4 +1,8 @@
 /* Birdie Smash menü biçimi (UI Toolkit, 2026-10-26; Game/UI/UiKok).
+   GÜNCEL PALET 2026-11-22 Stadyum Pop (aşağıdaki kök değişkenleri ve satır ~1215 bloğu): zemin --ink #2659BE, kart --navy
+   #1B4197, düğme --navy2 #1E4DB3, birincil --lime #C9EE4B (koyu yazı #141A08), --coral orkide #E99BFF, --gold #F9D272,
+   yazı #FFFFFF, soluk #D6E2FF. Ölçüm (5 Ara, düz zemin üstünde --cam .62 kart): beyaz 10,3:1, soluk 7,9:1, orkide 5,2:1.
+   Aşağıdaki "Yayın Gecesi" palet ve kontrast satırları tarihçedir, güncel değer değildir.
    2026-10-26 arayüz yönü A "Yayın Gecesi" (tasarım turu 2, faz 1; yasin yönü henüz onaylamadı, bu yüzden renkler tek yerde,
    değişkenlerde): ışıklı salon gecesi, spor yayını grafiği. Eski koyu kort ailesi (#0e1d20 / #081011, düğme #22343a,
    camgöbeği seçili) bırakıldı; HUD da sonraki fazda aynı dile geçer.
@@ -140,6 +144,13 @@
 .satir.cip-iki { justify-content: center; }
 .satir.cip-iki > .cip { flex-basis: 40%; max-width: 47%; }
 .buyuk-yazi .satir.cip-iki > .cip { flex-basis: auto; max-width: none; }
+/* 2026-12-14 Ayarlar › Dil (yasin ekran görüntüsü): on dil çipi iki sütunda. basis 0 + sarma Yoga'da sarılan satırın boyunu
+   yanlış veriyordu (ikinci sıra sonraki bölümün altına giriyordu); yüzde taban cip-iki ile aynı ve CI turunda doğrulanmış kalıp.
+   Büyük yazıda tek sütun: ad küçülmeden tam okunur (sütunda sarma yok, r13 nedeni). */
+.satir.dil-izgara { justify-content: center; }
+.satir.dil-izgara > .cip { flex-basis: 40%; max-width: 47%; }
+.buyuk-yazi .satir.dil-izgara { flex-direction: column; flex-wrap: nowrap; }
+.buyuk-yazi .satir.dil-izgara > .cip { flex-basis: auto; max-width: none; }
 .satir.arali { justify-content: space-between; align-items: center; margin-left: 0; margin-right: 0; flex-wrap: nowrap; }
 /* büyük yazıda (x1.35 üstü) çipler alt alta: metin sarılır, yan yana sıkışmaz */
 /* r13 (2026-10-26): .satir'ın flex-wrap: wrap'ı sütunda da geçerliydi; Yoga uzun metinli Zorluk çiplerini ikinci bir sütuna
@@ -165,7 +176,6 @@
 .logo { width: 84px; height: 84px; }
 .marka-ad { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); -unity-text-align: middle-center; margin-top: 2px; }
 .marka .soluk { -unity-text-align: middle-center; }
-.siradaki { border-color: rgba(249, 210, 114, 0.30); }
 .rakip-satir { flex-direction: row; align-items: center; margin-top: 4px; flex-wrap: nowrap; margin-left: 0; margin-right: 0; }
 .basamak-cubugu { flex-direction: row; align-items: center; margin-top: 12px; margin-left: 0; margin-right: 0; flex-wrap: nowrap; }
 .basamak { flex-grow: 1; height: 6px; margin-right: 4px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.2); }
@@ -422,9 +432,11 @@
 .sekme--secili .sekme-yazi { color: var(--sun); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
 /* 2026-10-27 yön C mikro hareket: tek sekme göstergesi (UiKok GostergeYerlestir). Yalnız translate; genişlik yalnız yerleşim
    değişince yazılır. Hareketi azaltta süre 0. */
-.sekme-gosterge { position: absolute; left: 0; top: 0; height: 3px; transition-property: translate; transition-duration: 0.18s; transition-timing-function: ease-out; }
+/* 2026-12-04 inceleme (fikir 22:09 #4): Tüy dükkânı/Ayarlar'da kapsül tek karede kaybolup beliriyordu; artık .15 sn solar. */
+.sekme-gosterge { position: absolute; left: 0; top: 0; height: 3px; transition-property: translate, opacity; transition-duration: 0.18s, 0.15s; transition-timing-function: ease-out, ease-out; }
 .sekme-gosterge-ic { flex-grow: 1; border-radius: 2px; background-color: var(--sun); transition-property: translate; transition-duration: 0.09s; transition-timing-function: ease-out; }
-.sekme-gosterge.anisiz, .az-hareket .sekme-gosterge, .az-hareket .sekme-gosterge-ic { transition-duration: 0s; }
+.sekme-gosterge.anisiz { transition-duration: 0s, 0.15s; }
+.az-hareket .sekme-gosterge, .az-hareket .sekme-gosterge-ic { transition-duration: 0s; }
 .gosterge-var .sekme--secili .sekme-cizgi { display: none; }
 
 /* alt sayfa (Hızlı maç) */
@@ -822,6 +834,7 @@
 .dukkan-demet { margin-right: 6px; flex-shrink: 0; }
 .dukkan-hedef { margin: 6px 0 0 0; align-items: center; min-height: 44px; }   /* 2026-11-29: satır dokunulur (hedefe git), HIG 44 pt */   /* .satir eksi kenarı sıfırlanır, simge metin kolonunda */
 .dukkan-hedef .yazi { color: var(--gold); margin-left: 4px; }   /* 2026-11-26: satır + Tüy simgesi (DukkanEkran) */
+.dukkan-hedef--bos .yazi { color: var(--tx); margin-left: 0; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }   /* 2026-12-11: hedefsiz satır bağlantıdır, ödül değil (§8 altın = ödül + tüy) */
 .dukkan-yeter { align-items: center; margin-top: 4px; }
 .dukkan-yeter .kalin { color: var(--gold); margin-left: 4px; }
 .dukkan-durum { padding: 14px; margin-bottom: 8px; }
@@ -863,10 +876,16 @@
 .buyuk-yazi .ant-cift .ikincil-kart { flex-basis: auto; }
 
 /* 2026-11-06 reklam şeridi yer tutucusu (Game/Reklam.cs): sekme çubuğunun üstünde 50 pt, sekme çubuğuyla aynı zemin ailesi
-   (biraz koyu), üstte 1 pt çizgi; yazı küçük ve soluk, dikkat çekmez. SDK gelince şerit bu kutunun içine yerleşir. */
+   (biraz koyu), üstte 1 pt çizgi. SDK gelince şerit bu kutunun içine yerleşir. 2026-12-04: kutuda yazı yok (yer tutucu yazısı
+   2026-11-08'de kalktı); zemin bilerek tokenların biraz altında, şerit yüklenene kadar gözü çekmesin. */
 /* 2026-11-11: bant üstte (gövdenin ilk çocuğu, güvenli alanın altında); çizgi artık altında. */
 .reklam-alani { flex-shrink: 0; height: 50px; background-color: rgb(12, 30, 80); border-bottom-width: 1px; border-color: var(--ln);
-                align-items: center; justify-content: center; display: none; }
+                align-items: center; justify-content: center; display: none;
+                transition-property: height; transition-duration: 0.25s; transition-timing-function: ease-out; }
+/* 2026-12-04 inceleme (fikir 07:06 #4): şerit ağdan rastgele bir anda yüklenince bant 0 → 58 pt tek karede açılıp tüm Oyna'yı
+   itiyordu; .25 sn ease-out açılır (oturumda bir kez; yeniden kurulan menü yüksekliği doğrudan alır, geçiş yok). Native şerit
+   bant tam boya oturunca görünür (UiKok.ReklamSeritYeri "oturdu"). Hareketi azaltta anında. */
+.az-hareket .reklam-alani { transition-duration: 0s; }
 /* 2026-11-07 Profil ad alanı yer tutucusu (ProfilEkran): alanın içinde, metin başlangıcına hizalı, dokunuşu geçirir. */
 .ad-yer-tutucu { position: absolute; left: 12px; top: 0; bottom: 0; -unity-text-align: middle-left; }
 
@@ -891,7 +910,7 @@
 .anahtar-yazilar { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: flex-start; margin-right: 12px; }
 .anahtar-satir .dugme-yazi { -unity-text-align: middle-left; white-space: normal; }
 .anahtar-satir .dugme-alt { -unity-text-align: middle-left; white-space: normal; }
-.anahtar-satir > .deger-yazi { flex-shrink: 0; margin-top: 0; -unity-text-align: middle-right; }   /* 2026-11-16 DegerSatir: sağdaki değer + ›, sığmazsa ad sarar, değer kısalmaz */
+.anahtar-satir > .deger-yazi { flex-shrink: 0; margin-top: 0; -unity-text-align: middle-right; transition-property: opacity; transition-duration: 0.14s; transition-timing-function: ease-out; }   /* 2026-11-16 DegerSatir: sağdaki değer, sığmazsa ad sarar, değer kısalmaz. 2026-12-05: › kalktı, yeni değer .14 sn solarak (reduce: inline opaklık hiç yazılmaz) */
 /* İnceleme 2026-11-15 12:05 #5: top align-items ile değil translate ile sağa gider, ki kayabilsin (.18 sn ease-out); ray rengi
    aynı sürede solar. 51 − 2×2 dolgu − 27 top = 20 px yol. Hareketi azaltta 0 sn. */
 .anahtar { width: 51px; height: 31px; border-radius: 16px; padding: 2px; flex-shrink: 0; justify-content: center; align-items: flex-start; background-color: rgba(255, 255, 255, 0.18); transition-property: background-color; transition-duration: 0.18s; transition-timing-function: ease-out; }
@@ -926,7 +945,7 @@
 .sv-hedef-ac { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kisa .sv-hedef { margin-top: 6px; padding: 4px 12px; }
 .sv-yol { flex-direction: row; align-items: center; padding: 10px 12px; margin: 4px 0; border-radius: 12px; background-color: var(--cam); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt); }
-.sv-yol--buyuk { border-color: rgba(249, 210, 114, 0.45); }
+/* 2026-12-05 (fikir 02:09 #3): .sv-yol--buyuk altın kenarı kalktı; sayfada tek altın çerçeve sıradaki kart (numara + etiket büyüğü taşır). */
 .sv-yol--siradaki { border-color: rgba(255, 201, 60, 0.70); }
 .sv-yol-no { min-width: 64px; margin-right: 8px; flex-shrink: 0; }
 .sv-yol-orta { flex-grow: 1; flex-shrink: 1; min-width: 0; }
@@ -1298,11 +1317,20 @@
 .kart.profil-kart { background-color: var(--gold); border-width: 2px; border-bottom-width: 4px; border-color: var(--cta-ink); border-radius: 16px; padding: 12px; }
 .kart.profil-kart:active { scale: 0.98 0.98; }
 .profil-kart .yazi { color: var(--cta-ink); }
+/* 2026-12-05 ad kartta yerinde değişir: kalem 44 pt hedef, eksi kenar payı satırı büyütmez; alan satırı doldurur. Alan kartın
+   altın zemininde lacivert kalır (yazı açık, kontrast tema alanıyla aynı); yer tutucu ve gizlilik cümlesi mürekkep üstüne soluk değil. */
+.profil-ad-satir { flex-direction: row; align-items: center; }
+.profil-kalem { width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; margin: -10px -8px -10px 2px; }
+.profil-kalem:active { scale: 0.9 0.9; }
+.profil-ad-alan { flex-grow: 1; flex-shrink: 1; margin: 0; }
+.profil-kart .ad-yer-tutucu { color: var(--mu); }
 .profil-kart .profil-ust { margin: 0; }
 /* Büyük yazıda (K ≥ 1,35) yan yana sütunlar adı 24 px'e sıkıştırıp harf harf bölüyordu (r250 ×2): yüz, ad, sıra alt alta. */
 .profil-kart--dikey .profil-ust { flex-direction: column; align-items: flex-start; }
 .profil-kart--dikey .profil-ust .esnek-yatay { flex-grow: 0; flex-shrink: 0; flex-basis: auto; width: 100%; margin: 8px 0 0 0; }
-.profil-yuz { width: 72px; height: 72px; border-radius: 16px; margin-right: 12px; border-width: 2px; border-color: var(--cta-ink); }
+/* 2026-12-04 inceleme (fikir 17:09 #3, OYUNCUYU GÖSTER): yüz 72'de ad ve sırayla aynı yoğunluktaydı; 88 (256 px portre @3x 264, bulanık değil), dikeyde 96 */
+.profil-yuz { width: 88px; height: 88px; border-radius: 20px; margin-right: 12px; border-width: 2px; border-color: var(--cta-ink); }
+.profil-kart--dikey .profil-yuz { width: 96px; height: 96px; }
 .profil-sira { align-items: center; flex-shrink: 0; margin-left: 8px; min-width: 56px; }
 .profil-kart--dikey .profil-sira { margin: 8px 0 0 0; flex-direction: row; align-items: baseline; }
 .profil-kart--dikey .profil-sira .yazi { margin-right: 6px; }
@@ -1573,3 +1601,12 @@
 
 /* 2026-12-03 inceleme (fikir 07:06 #2): seviye anında oyuncunun portresi, rakamın üstünde; Profil/şerit avatarıyla aynı güneş kenarı. */
 .seviye-portre { width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: var(--sun); overflow: hidden; align-self: center; align-items: center; justify-content: center; margin-top: 8px; }
+
+/* 2026-12-05 inceleme (fikir 12:09 #5): kontrol seçiminde seçim tek karede atlıyordu. Kenar .12 sn, ✓ opaklık + ölçek .9→1 .15 sn;
+   seçim sönümlü, sıçramasız (apple-design). Hareketi azaltta anında. */
+.dugme.hareket-kart { transition-property: background-color, scale, border-color; transition-duration: 0.14s, 0.26s, 0.12s; transition-timing-function: ease-out, ease-out-back, ease-out; }
+.hareket-tik { opacity: 0; scale: 0.9 0.9; transition-property: opacity, scale; transition-duration: 0.15s; transition-timing-function: ease-out; }
+.hareket-kart.secili .hareket-tik { opacity: 1; scale: 1 1; }
+/* 2026-12-05 inceleme (fikir 17:09 #1): Oyuncunu seç kartı aynı kalıp (✓ turuncu, .secili ile opaklık + ölçek). */
+.hazir-kart.secili .hareket-tik { opacity: 1; scale: 1 1; }
+.az-hareket .hareket-kart, .az-hareket .hareket-tik { transition-duration: 0s; }

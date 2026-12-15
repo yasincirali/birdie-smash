@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Build numarası fastlane tarafından CI'da yükseltilir (Harçlıklarım ile aynı düzen); "+1"i elle bump etme.
 # Sürüm adı (x.y.z) ise mağaza sürümüdür ve elle değişir: App Store Connect'teki sürüm kaydıyla birebir aynı olmalı,
 # yoksa build o sürüme iliştirilemez. 2026-11-11 (yasin: "store sürecine başlayalım"): 0.1.0 → 1.0.0, ilk mağaza sürümü.
-version: 1.0.0+1
+version: 1.0.1+1
 
 environment:
   sdk: ^3.13.2

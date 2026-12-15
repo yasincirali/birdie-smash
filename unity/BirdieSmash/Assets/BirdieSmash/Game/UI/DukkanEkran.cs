@@ -16,7 +16,10 @@ namespace BirdieSmash.Game
         const string GERI_YUKLE = "~geri";   // dukkanAlinan: sonuç notunun yeri (paket id, Reklamsız ya da geri yükleme)
         bool dukkanDinliyor, magazaIsitma; string dukkanNot, dukkanAlinan; bool dukkanHedefHazir, dukkanReklamsizYeni; int dukkanUcusOnce = -1; float dukkanY; ScrollView dukkanSv;
 
-        public void DukkanAc() { var once = gez.sekme; dukkanY = 0; Magaza.O.Baslat(); gez.Ac(Gezinti.DUKKAN); Uygula(once, true); }
+        public void DukkanAc() { Olcum.Dukkan(Olcum.D_ACILDI, "nereden", Olcum.AcikEkran ?? "yok", "durum", Magaza.O.durum.ToString()); Olcum.Huni("ilk_dukkan"); dukkanGorulen.Clear();
+            var once = gez.sekme; dukkanY = 0; Magaza.O.Baslat(); gez.Ac(Gezinti.DUKKAN); Uygula(once, true); }
+        // Ölçüm: bu açılışta kartı çizilen paketler (sayfa durum değişince yeniden kurulur; her paket açılış başına bir kez).
+        readonly System.Collections.Generic.HashSet<string> dukkanGorulen = new System.Collections.Generic.HashSet<string>();
 
         // 2026-11-12 inceleme (fikir 02:05 #3a): mağaza yalnız dükkân ilk açılınca başlıyordu; oyuncu önce beş "Satın alınamıyor",
         // birkaç saniye sonra baştan kurulan sayfa görüyordu. Maçtan menüye dönüşte, menüde 8 sn kalınırsa arka planda başlar
@@ -134,7 +137,9 @@ namespace BirdieSmash.Game
             // yok; Dolap'ta eşyaya "Hedef yap" denince satır "≈ N maç" satırına döner. Hedef hazır + alım notu hâlinde eski cümle kalır.
             else if (!hd.gecerli)
             {
-                var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); ust.Add(hs);
+                // 2026-12-11 gece turu 3 (yasin: "tasarıma uymayan ögeler"): bu satır simgesiz altın yazıydı; §8'de altın yalnız ödül ve
+                // hep tüy simgesiyle. Satır ödül değil Dolap'a bağlantı: beyaz bağlantı yazısı (.dukkan-hedef--bos), diğer iki dal aynı.
+                var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); hs.AddToClassList("dukkan-hedef--bos"); ust.Add(hs);
                 string hy0 = L.T("Bir hedef seç: Dolap'ta bir eşya");
                 var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
                 hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(Sekme.Soyunma); }));
@@ -176,6 +181,7 @@ namespace BirdieSmash.Game
             {
                 var pk = TuyDukkan.PAKETLER[i];
                 string id = pk.id, fiyat = m.Fiyat(id);
+                if (dukkanGorulen.Add(id)) Olcum.Dukkan(Olcum.D_PAKET_GORUNDU, "paket", id, "sira", i + 1, "satilir", fiyat != null ? 1 : 0, "onerilen", i == yeter ? 1 : 0);
                 var k = Kart("dukkan-kart"); iz.Add(k);
                 if (id == dukkanAlinan && ucusOnce >= 0) alinanKart = k;
                 // 2026-11-12 inceleme (#2a): ilk kartın bonus satırı olmadığı için fiyat düğmesi komşusundan yukarıda kalıyor, ızgara
@@ -204,7 +210,7 @@ namespace BirdieSmash.Game
                 // "Satın alınamıyor" yalnız mağaza açıkken ürün gelmediyse.
                 if (!hata)
                     k.Add(yukleniyor ? Pasif(L.T("Fiyat alınıyor…")) : fiyat == null ? Pasif(L.T("Satın alınamıyor")) : m.SurenMi(id) ? Pasif(L.T("İşleniyor…")) : m.Suruyor || m.GeriYukleniyor ? Pasif(fiyat)
-                        : Dugme(fiyat, () => { dukkanNot = null; dukkanAlinan = id; Magaza.O.Al(id); }));
+                        : Dugme(fiyat, () => { dukkanNot = null; dukkanAlinan = id; Olcum.Dukkan(Olcum.D_SECILDI, "paket", id); Magaza.O.Al(id); }));
                 string durumYazi = hata ? L.T("Mağazaya bağlanılamadı") : yukleniyor ? L.T("Fiyat alınıyor…") : fiyat ?? L.T("Satın alınamıyor");
                 Erisim.Etiket(k, L.T(pk.ad) + ", " + L.T("{0} Tüy", pk.tuy) + (pk.ek > 0 ? ", " + L.T("+%{0} fazla", pk.ek) : "") + (i == yeter ? ", " + L.T("Hedefine yeter") : "") + ", " + durumYazi, "dugme", false, fiyat == null || hata || yukleniyor);
             }
@@ -247,7 +253,7 @@ namespace BirdieSmash.Game
             else if (hata) { }
             else if (yukleniyor) rkSat.Add(Pasif(L.T("Fiyat alınıyor…")));
             else rkSat.Add(rf == null ? Pasif(L.T("Satın alınamıyor")) : m.SurenMi(TuyDukkan.REKLAMSIZ) ? Pasif(L.T("İşleniyor…")) : m.Suruyor || m.GeriYukleniyor ? Pasif(rf)
-                : Dugme(rf, () => { dukkanNot = null; dukkanAlinan = TuyDukkan.REKLAMSIZ; Magaza.O.Al(TuyDukkan.REKLAMSIZ); }));
+                : Dugme(rf, () => { dukkanNot = null; dukkanAlinan = TuyDukkan.REKLAMSIZ; Olcum.Dukkan(Olcum.D_SECILDI, "paket", TuyDukkan.REKLAMSIZ); Magaza.O.Al(TuyDukkan.REKLAMSIZ); }));
             if (notYer == "rk") notEkle();
             Erisim.Etiket(rk, L.T("Reklamsız") + ", " + (rVar ? L.T("Alındı") : hata ? L.T("Mağazaya bağlanılamadı") : yukleniyor ? L.T("Fiyat alınıyor…") : rf ?? L.T("Satın alınamıyor")), "dugme", false, rVar || rf == null || hata || yukleniyor);
 
@@ -266,7 +272,7 @@ namespace BirdieSmash.Game
             // cümlesi geri yükleme düğmesinin altına, tüketilen ürün dipnotuyla aynı 12 pt bloğa indi; App Store'un istediği bilgi aynı.
             if (notYer == "geri") notEkle();
             c.Add(Yazi(Bulut.Acik ? L.T("İlerlemen ve aldığın Tüy iCloud'a yedekleniyor; uygulamayı silsen de geri gelir.")
-                                  : L.T("iCloud kapalı: ilerlemen yalnız bu cihazda. Ayarlar'da iCloud'u açarsan yedeklenir."), 12, "soluk"));
+                                  : L.T("iCloud kapalı: iPhone Ayarları › adın › iCloud'da Birdie Smash'i açarsan ilerlemen yedeklenir."), 12, "soluk"));   // 2026-12-05 (fikir 07:09 #2): "oyunun Ayarlar'ı" sanılıyordu
             c.Add(Yazi(L.T("Tüy tüketilen bir üründür: harcayınca biter, süresi dolmaz. Rastgele ödül satılmaz."), 12, "soluk"));
             c.Add(Bosluk(24));
         }

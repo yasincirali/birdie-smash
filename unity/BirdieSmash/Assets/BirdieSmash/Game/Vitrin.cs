@@ -115,13 +115,13 @@ namespace BirdieSmash.Game
         // Menü durgunken UiKok yalnız maçta bırakılan RT'yi geri ayırır (hiç açılmamış Dolap için bellek baştan ayrılmasın).
         [System.NonSerialized] public bool Bosaltildi;
         public void RtIsit() { Bosaltildi = false; if (rt != null && !rt.IsCreated()) rt.Create(); }
-        public void Kapat() { sevinc = null; smacId = null; kam.enabled = false; suruk = false; gec = hedefGec = 0; parca = null; raKay = false; odak = TAM; RaketGoster(); poz = null; deneModel = null; deneTip = deneSac = deneAyk = deneSapka = deneYuz = deneSevinc = deneMacSonu = deneSirt = deneSmac = deneKol = deneBel = deneAyak = null; camVar = false; gameObject.SetActive(false); }
+        public void Kapat() { yakin = 1; kisiyor = false; kisOdakVar = false; sevinc = null; smacId = null; kam.enabled = false; suruk = false; gec = hedefGec = 0; parca = null; raKay = false; odak = TAM; RaketGoster(); poz = null; deneModel = null; deneTip = deneSac = deneAyk = deneSapka = deneYuz = deneSevinc = deneMacSonu = deneSirt = deneSmac = deneKol = deneBel = deneAyak = null; camVar = false; gameObject.SetActive(false); }
         // Yakın plan seç (aynı odağa ikinci dokunuş Soyunma odasında Tüm boy'a döner). Tutuşa girerken el kameraya döner.
         public void Odak(int o, string klip = null)
         {
             o = Mathf.Clamp(o, TAM, TUTUS); if (o != TAM) hedefGec = 0;
             if (o == TUTUS && odak != TUTUS) { a = TUTUS_ACI; v = 0; }
-            odak = o; poz = o == TUTUS ? klip : null; RaketGoster();
+            if (o != odak) yakin = 1; odak = o; poz = o == TUTUS ? klip : null; RaketGoster();
         }
         // 2026-11-30 inceleme (fikir 02:06 #2): Yüz yakın planında durağan pozun raketi başın üstünde, kafası ve sapı
         // denenen şapka/saç/yüzü örtüyordu. Raket figürde, sağ elde kalır (kural); yalnız o odakta çizilmez. Portre aynı
@@ -322,16 +322,43 @@ namespace BirdieSmash.Game
             // ağzına kadar dolduruyordu, şapka/ayakkabı yakın planı da yüzü kadrajdan taşıracak kadar sıkıydı (r331
             // menu_dolap_hedef_yap). Kamera aynı bakış çizgisinde geri çekilir: tüm boyda baş üstü ve ayak altında hava kalır,
             // yakın planda parça çevresiyle (baş + omuz, ayakkabı + bilek) görünür. Pencere hesapları aynen durur.
-            float uz = odak == TAM ? UZAK_TAM : odak == YUZ || odak == AYAK ? UZAK_PARCA : 1; cam = hedef + (cam - hedef) * uz;
+            // 2026-12-04 (yasin, menü son taraması: "Dolapta daha uzaktan görelim karakteri ve zoom in zoom out yapabilelim demiştik"):
+            // 1.18 hâlâ yakın bulundu, tüm boy 1.4'e çekildi; iki parmakla kıstırma (SoyunmaOdasi) `yakin` çarpanını değiştirir.
+            // Tutuş yakın planı aday açı seçimiyle kurulu, çarpan oraya uygulanmaz.
+            // 2026-12-04 inceleme (fikir 22:09 #2): tüm boyda kıstırma gövde ortasına yaklaşıyordu; başın üstünde kıstıran yüzü,
+            // ayakta kıstıran ayakkabıyı kadrajdan kaçırıyordu. Kıstırmanın başladığı yükseklik (KisOdak) yakınlaştıkça kadrajın
+            // ortasına kayar; çarpan 1'e dönünce kadraj eski yerinde. Pan yok (tek parmak döndürmeye kalır).
+            if (odak == TAM && yakin < 1 && kisOdakVar)
+            {
+                float k = Mathf.Clamp01((1 - yakin) / (1 - YAKIN_MIN)), p = (Mathf.Clamp(kisOdakY, YER.y, YER.y + 1.1f * boy) - hedef.y) * k;
+                hedef.y += p; cam.y += p;
+            }
+            float uz = odak == TAM ? UZAK_TAM : odak == YUZ || odak == AYAK ? UZAK_PARCA : 1; if (odak != TUTUS) uz *= yakin; cam = hedef + (cam - hedef) * uz;
         }
-        const float UZAK_TAM = 1.18f, UZAK_PARCA = 1.35f;
+        // Kıstırma başında parmak ortasının vitrin içindeki yeri (viewport 0..1) figürün düşey düzlemine indirilir.
+        float kisOdakY; bool kisOdakVar;
+        public void KisOdak(Vector2 vp)
+        {
+            kisOdakVar = false; if (kam == null || odak != TAM || hedefGec >= 1) return;
+            var r = kam.ViewportPointToRay(new Vector3(vp.x, vp.y, 0)); var n = kam.transform.forward; n.y = 0;
+            if (n.sqrMagnitude < 1e-4f) return; float t; if (!new Plane(-n.normalized, YER).Raycast(r, out t)) return;
+            kisOdakY = r.GetPoint(t).y; kisOdakVar = true;
+        }
+        // 2026-12-04 inceleme (fikir 22:09 #1, apple-design doğrudan manipülasyon): kıstırma sürerken kamera parmağa 1:1 bağlı;
+        // odak yayı (ω 13, ζ .68) burada parmağın ~0,45 sn arkasından gelip aşıyordu. Bırakınca ya da çift dokunuşla tüm boya
+        // dönerken kısa süre kritik sönümlü yay (ζ 1): aşım yalnız momentumlu harekette olur, sınıra dönüşte olmaz.
+        [System.NonSerialized] public bool kisiyor; [System.NonSerialized] public float sonumT;
+        const float UZAK_TAM = 1.4f, UZAK_PARCA = 1.35f;
+        // Kıstırma çarpanı: 1 = varsayılan kadraj, küçüğü yakın. Odak değişince ve Dolap kapanınca 1'e döner (yeni kadraj tahmin edilir kalsın).
+        [System.NonSerialized] public float yakin = 1;
+        public const float YAKIN_MIN = .45f, YAKIN_MAX = 1.5f;
         // Kadraj geçişi yaylı (2026-12-03, yasin: "cool bir animasyonla"; önerilen A "yaylı odak"): üstel yaklaşma hedefe sürünerek
         // varıyordu. Hafif az sönümlü yay (ω 13, ζ .68: ~0,45 sn, tek küçük aşım) kamerayı tek hamlede götürüp oturtur. Hedefe
         // varınca tam değere kilitlenir (durağan vitrin kamerayı kapatabilsin). Hareketi azaltta kesme (çağıran).
         Vector3 camV, hedefV;
-        static void Yay(ref Vector3 x, ref Vector3 v, Vector3 hedef, float dt)
+        static void Yay(ref Vector3 x, ref Vector3 v, Vector3 hedef, float dt, float Z)
         {
-            const float W = 13, Z = .68f; dt = Mathf.Min(dt, .05f); int n = dt > .02f ? 2 : 1; float h = dt / n;
+            const float W = 13; dt = Mathf.Min(dt, .05f); int n = dt > .02f ? 2 : 1; float h = dt / n;
             for (int i = 0; i < n; i++) { v += (W * W * (hedef - x) - 2 * Z * W * v) * h; x += v * h; }
             if ((hedef - x).sqrMagnitude < 1e-7f && v.sqrMagnitude < 1e-5f) { x = hedef; v = Vector3.zero; }
         }
@@ -540,7 +567,8 @@ namespace BirdieSmash.Game
             fig.gameObject.SetActive(fK < .999f); raketPivot.gameObject.SetActive(rK > 0);
             raketPivot.rotation = Quaternion.Euler(0, ra, 0) * Quaternion.Euler(-12, 0, 0); raketPivot.localScale = Vector3.one * Mathf.Lerp(.6f, 1, rK);
             Vector3 oc, oh; OdakPoz(out oc, out oh);
-            if (rm || !camVar) { camS = oc; hedefS = oh; camV = hedefV = Vector3.zero; } else { Yay(ref camS, ref camV, oc, dt); Yay(ref hedefS, ref hedefV, oh, dt); }
+            if (rm || !camVar || kisiyor) { camS = oc; hedefS = oh; camV = hedefV = Vector3.zero; } else { float z = sonumT > 0 ? 1 : .68f; Yay(ref camS, ref camV, oc, dt, z); Yay(ref hedefS, ref hedefV, oh, dt, z); }
+            if (sonumT > 0) sonumT -= dt;
             camVar = true;
             Vector3 rc, rh; ParcaPoz(out rc, out rh); float ryk = rm || !rakVar ? 1 : 1 - Mathf.Exp(-dt * 7); rakCamS = Vector3.Lerp(rakCamS, rc, ryk); rakHedefS = Vector3.Lerp(rakHedefS, rh, ryk); rakVar = true;
             Vector3 figCam = camS, rakCam = rakCamS;

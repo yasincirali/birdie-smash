@@ -440,6 +440,38 @@ static class Denge
             }
             return 0;
         }
+        // 2026-12-14 ilk maç (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B1): mono denge.exe ilk [n] [k] [yardım]
+        // Yeni oyuncunun 5 sayılık ilk maçı: ekipmansız (EP 6), Yardımlı koşu, rakip ilk üç tarz (Serbest, sıfır ilerleme).
+        // Satırlar rakip ayarı (bugünkü Orta, Kolay, Core/IlkMac), sütunlar bot (pHit .035 zayıf, .07 kariyer ayar botu).
+        if (a.Length > 0 && a[0] == "ilk")
+        {
+            var ci0 = System.Globalization.CultureInfo.InvariantCulture;
+            int nn = a.Length > 1 ? int.Parse(a[1]) : 200; var gs = Ekipman(6); var p = new Ilerleme();
+            float ik = a.Length > 2 ? float.Parse(a[2], ci0) : IlkMac.RAKIP_K; int iy = a.Length > 3 ? int.Parse(a[3]) : IlkMac.YARDIM;
+            var ayar = new[] { Tuple.Create("Orta (bugün)", 1f, .7f, 0), Tuple.Create("Kolay", .85f, 1f, 0), Tuple.Create("İlk maç", ik, 1f, iy) };
+            double[] ph = { .035, .07 };
+            foreach (var ay in ayar)
+            {
+                var sat = new List<string>();
+                foreach (var pp in ph)
+                {
+                    int w = 0, t = 0; double f = 0;
+                    foreach (var id in Match.STIL_SIRA)
+                    {
+                        if (!KariyerVeri.Stil.ContainsKey(id)) continue;
+                        for (int m = 0; m < nn; m++)
+                        {
+                            var M = new Match(31000 + m, new MatchOptions { easy = true, ilk = true, target = 5, stil = KariyerVeri.Serbest(id, p), gs = gs, rakipK = ay.Item2, lastik = ay.Item3, sert = false, yardim = ay.Item4 }); int guard = 0;
+                            while (!M.over && guard++ < 60 * 60 * 40) { Bot(M, 1f / 60f, pp); M.Update(1f / 60f); M.events.Clear(); }
+                            if (M.sc[0] > M.sc[1]) w++; f += M.sc[0] - M.sc[1]; t++;
+                        }
+                    }
+                    sat.Add("pHit " + pp.ToString(ci0) + ": %" + (100.0 * w / Math.Max(1, t)).ToString("0") + " (fark " + (f / Math.Max(1, t)).ToString("+0.0;-0.0", ci0) + ")");
+                }
+                Console.WriteLine(ay.Item1.PadRight(14) + string.Join("   ", sat));
+            }
+            return 0;
+        }
         // 2026-10-26 ayar ölçümü: mono denge.exe olc <tarz> <g1,g2,..> <tepki> <hucum> <sayı> <n> [imza] [usta]
         // (tek tarzın birkaç g'deki galibiyet oranı; tur g'lerini ayarlamak için, pHit .07, EP tur ortası 30)
         if (a.Length > 0 && a[0] == "olc")

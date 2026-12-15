@@ -1,4 +1,164 @@
 === UNITY ===
+Daha akıcı online maç ve sade vuruş efektleri (14 Aralık):
+- Online maçta fileye takılan top iki telefonda farklı sonuçlanabiliyordu; artık ikisinde de aynı.
+- Online rakip daha yumuşak hareket ediyor, ani sıçramalar azaldı.
+- Rakibin smacı artık ekranını flaşlamıyor ve yakınlaştırmıyor; gelen topu rahat okursun. Kendi smacının hissi aynı.
+- Tam orta vuruşlarda daha az kıvılcım; "Tam orta" yazısı yalnız maçın ilk birkaç tam ortasında ve serilerde çıkıyor.
+
+Geç kalınan toplarda backhand vuruşlar (14 Aralık):
+- Backhand tarafındaki arka köşeye geç kalınca oyuncu artık backhand clear, backhand drop ve backhand smaç vuruyor ve bunların animasyonu görünüyor. Önceden hazırlık backhand başlıyordu ama vuruş anında forehand'e dönüyordu.
+- Backhand smaç var: forehand smaçtan yavaş ve daha kısa düşer, sıçrayarak atılmaz. Rakip de geç kaldığında ara sıra backhand smaç atar.
+- Sağlak oyuncu gibi: sol ön köşedeki toplarda (file önü, hamle, lift) oyuncu topun etrafından dönüp forehand'e geçmiyor, sağ ayak önde backhand vuruyor. Öndeyken sol arkaya aşırılan topta da vakit varsa baş üstü forehand, yoksa sırt fileye backhand vuruyor.
+- Hazırlık ile vuruş anı arasında el sıçraması azaldı: oyuncu son anda forehand noktasına varamazsa backhand'e hazırlıkta döner, vuruş karesinde değil.
+- Vaktinde yetişilen backhand arka toplarında oyuncu eskisi gibi baş üstü forehand (round-the-head) vurur; geç kalınca backhand'e geçer.
+Nasıl denenir: Otomatik ya da Yardımlı koşuda backhand tarafındaki arka köşene derin clear gelsin ve geç kal. Oyuncu backhand ile vurmalı: yavaş kaydır = backhand drop, orta = backhand clear, hızlı = "BACKHAND SMAÇ" yazısı. Vaktinde yetiştiğin toplarda baş üstü forehand görmelisin. Rakibi kendi backhand arka köşesine geç bıraktığında da backhand vuruşlarını gör. Sol ön köşeye kısa top bırakılınca (file önü ve hamle) backhand görmelisin; öndeyken sol arkana lob gelince de.
+Oyun istatistikleri (14 Aralık):
+- Oyun artık hangi ekranda ne kadar kalındığını, hangi düğmeye basıldığını, maçları, her reklam yerini ve Tüy dükkânı adımlarını sayabiliyor (GameAnalytics). Ad, e-posta ya da Game Center kimliği gönderilmez.
+- Ayarlar'da "Oyun istatistiklerini paylaş" anahtarı var; kapalıyken hiçbir şey tutulmaz. AB'de reklam izni formu yanıtlanana kadar hiçbir şey gönderilmez.
+Nasıl denenir: Ayarlar'ı aç, "Oyun istatistiklerini paylaş" satırının açık durduğunu gör; kapatıp açınca satır yerinde değişmeli. GameAnalytics anahtarları eklendikten sonraki derlemede birkaç maç oyna, bir reklam izle ve dükkânı aç: GameAnalytics panelinde (Realtime) olaylar 5-10 dakika içinde görünmeli.
+Ayarlar > Dil düzeni (14 Aralık):
+- Dil seçenekleri iki sütunda, her dil adı tam yazıyor (Bahasa Indonesia ile Bahasa Melayu artık ayırt ediliyor). Düğmeler "Hakkında" bölümünün üstüne binmiyor.
+Nasıl denenir: Ayarlar'ı aç, en alta kaydır: 10 dil düğmesi 5 sıra halinde, adlar kesiksiz olmalı; "Hakkında" başlığı düğmelerin altında başlamalı. Yazı boyutunu Büyük yapıp tekrar bak (adlar yine tam okunmalı), sonra Dansk ve 日本語'yi seçip aynı ekrana dön.
+İlk oturum (14 Aralık):
+- İlk maç kazanılabilir: rakip biraz daha yavaş, koşu yardımı daha güçlü ve rakip Usta gücüne çıkmıyor. Bot ölçümünde zayıf bir oyuncu ilk maçı %35 yerine %88 kazanıyor. Yalnız ilk maç böyle; sonrakiler senin zorluğunda.
+- "Nasıl oynamak istersin?" sorusu ilk maçtan önce değil, ilk maçtan sonra geliyor; ilk maçta koşu otomatik (Yardımlı).
+- İlk maçtan sonra önce karakterini seçiyorsun, sekme çubuğu seçimden sonra beliriyor. Reklam izni sorusu da bir maç sonraya kaydı, böylece ilk maçın ardından üst üste pencere açılmıyor.
+- Temel dersi geçsen de kaydırma hızın ilk maçlarında ölçülüyor (yaklaşık 30 vuruş). Ölçü net çıkmazsa varsayılan eşikler kalıyor ve Ayarlar bunu söylüyor.
+- Parmak izinin üç türü artık renk görmeden de ayrılıyor: yumuşak vuruş ince kesik mavi, orta düz beyaz, sert kalın ve koyu konturlu limon. Ayarlar > Nasıl oynanır'da "Parmak izi" maddesi var.
+Nasıl denenir: Oyunu silip kur, Temel dersi "Geç" ile atla ve ilk maçı oyna: rakip yavaş olmalı, mod sorusu maç bitince gelmeli. Menüye dönünce önce karakter seçimi açılmalı, sekmeler seçimden sonra görünmeli; reklam izni ilk maçtan sonra değil ikinci maçtan sonra sorulmalı. 30-40 vuruşluk iki üç maçtan sonra Ayarlar > Kaydırma "maçlarındaki kaydırma hızına göre ayarlı" demeli. Hızlı maçta drop, clear ve smaç at: iz sırayla kesik mavi, düz beyaz ve kalın konturlu limon görünmeli.
+Geri dönmek için nedenler ve daha ulaşılabilir kozmetikler (14 Aralık):
+- Kozmetik fiyatları yarıya indi (saç, şapka, sevinç, giysi, model ve tipler). Günün maçı artık her zaman 5 sayı ve kazanınca 100 Tüy veriyor (önceden 40).
+- Yarıda kalan maç kaybolmuyor: oyun kapanırsa ya da telefon uygulamayı kapatırsa, bir sonraki açılışta Oyna yarım maçı gösterir ve maç aynı skor ve servisle sürer (24 saat içinde).
+- İsteğe bağlı "Günün maçı hazır" bildirimi: bir Günün maçını kazanınca Oyna'da bir kez sorulur. Günde en çok bir bildirim gelir; oyunu her gün açıyorsan hiç gelmez. Ayarlar > Ses ve his'ten kapatılır.
+- Kariyer ve Günün maçı kartlarında maçın tahmini süresi yazıyor (ör. "5 sayı · ~2 dk").
+Nasıl denenir: Günün maçını kazan; Oyna'da "Yarın yeni Günün maçı var" kartı çıkmalı, "Haber ver"e basınca iOS izni sorulmalı. Ayarlar > Ses ve his'te "Günün maçı bildirimi" satırı açık görünmeli. Bir kariyer maçında 2-1 öndeyken uygulamayı görev değiştiriciden kapat, yeniden aç: Oyna'da devam edilecek maç görünmeli, basınca skor 2-1 ve servis aynı olmalı. Mağazada kozmetik fiyatlarının yarıya indiğini gör.
+Dereceli maç daha adil (14 Aralık):
+- Bağlantısı kopan taraf artık maçı kaybediyor; eskiden iki taraf da galibiyet alıyordu. Uçak kipini açıp maçı yarıda bırakmak kupa kazandırmıyor. Kısa kesintilerde 15 saniye toparlanma süren var, ekranda "Bağlantın koptu" ya da "Rakip bekleniyor" sayacı görünüyor.
+- Online maçta sağ üstte "Maçtan çık" düğmesi var; onay kartı maçın yenilgi sayılacağını söylüyor. Uygulamayı uzun süre arka plana alıp dönmek ya da kapatmak da maçı yenilgi sayıyor (kapatılan maç bir sonraki açılışta lig kartında yazar).
+- Dereceli maç artık Tüy ve XP veriyor: galibiyet 60 Tüy, yenilgi 25 Tüy, günün ilk galibiyetinde +50.
+- Maç sonunda "Bir dereceli daha" düğmesi yeni bir dereceli rakip arıyor. Kodlu oda maçından sonra "Yeni oda maçı" Oda sekmesini açıyor.
+- Rakip bulunamazsa (ya da 20 saniye beklemek istemezsen) "Botla oyna": adı "Bot" yazan rakip, kupa değişmez, Tüy ve XP verir.
+- Online'da aldatıcı vuruşlar seviye beklemeden herkese açık: eşit şartlar artık vuruşlarda da eşit.
+Nasıl denenir: İki telefonla dereceli maça gir, maçın ortasında birinde uçak kipini aç. 15 saniye içinde açan telefon "Bağlantın koptu, maç yenilgi sayıldı", diğeri "Rakip maçtan ayrıldı" demeli ve yalnız ikincisi kupa kazanmalı. Kısa bir kesintide (5 saniye) maç sürmeli. Sağ üstteki çarpıya bas: kart "Maçtan çıkılsın mı?" demeli, "Devam et" maçı sürdürmeli. Maç sonunda Tüy satırı görünmeli ve ana düğme "Bir dereceli daha" olmalı. Tek telefonla Rakip bul'a bas: 20 saniye sonra "Botla oyna" görünmeli; bot maçının sonunda kupan değişmemeli.
+Reklam yalnız sen isteyince (14 Aralık):
+- Final ve online maç sonunda kendiliğinden açılan video kalktı. Online maç kartında "+20 Tüy · reklam izle" teklifi (günde 3), tur ve Usta finalinde Tüy ödülünü iki katına çıkaran teklif var; izlemek senin seçimin.
+- Günlük hediye: Oyna'da her gün 30 Tüy bedava, istersen bir reklamla 40 Tüy daha.
+- Kostüm denemesi: Dolap'ta henüz almadığın bir kostümü bir reklamla bir sonraki maçında giyebilirsin (günde 2); maçtan sonra eski seçimin döner.
+- Sezon sonu Tüy ödülünü lig kartından bir reklamla bir kez daha alabilirsin.
+- Bütün ödüllü reklamlar için günde en çok 10 izleme; ilk 3 galibiyette reklam teklifi çıkmaz. Ayarlar'da "Reklam gizlilik seçenekleri" (gerekiyorsa).
+Nasıl denenir: Bir tur finalini kazan: sonuç kartında teklif olmalı, video kendiliğinden başlamamalı. Oyna'da günlük hediyeyi al, sonra "Reklam izle, al"ı dene. Dolap'ta kilitli bir kostümde "Bir maç giy" ile maça gir, kostümü maçta gör, maçtan sonra eski seçimin dönmeli.
+Vuruş hızı sana göre ve renkli parmak izi (14 Aralık):
+- Temel ders yavaş ve hızlı kaydırmanı ölçüyor; drop ve smaç eşikleri senin parmağına göre ayarlanıyor. Yavaş kaydıran smaç atabiliyor, hızlı kaydıran drop'u kaçırmıyor. Ayarlar > Kaydırma'dan yeniden ölçebilir ya da sıfırlayabilirsin.
+- Parmak izi attığın vuruşun rengini alıyor: yumuşak vuruşlar (drop, blok) mavi, orta vuruşlar beyaz, sert vuruşlar (smaç, drive) limon yeşili. Vuruş anında izin ucunda kısa adı (Drop, Smaç…) görünüyor.
+Nasıl denenir: Ayarlar > Kaydırma'da "Hızımı ölç"e bas, Temel dersi bitir; dönünce cümle "senin kaydırma hızına göre ayarlı" demeli. Hızlı maçta yavaş bir kaydırmayla drop, hızlı bir kaydırmayla smaç at: iz mavi ve limon olmalı, adı izin ucunda okunmalı ve hiçbir yazının üstüne binmemeli. "Hız ayarını sıfırla"ya basınca cümle eski hâline dönmeli.
+Rakiplerin kaybedince tepkisi (14 Aralık):
+- Kariyer rakipleri uzun bir ralliyi kaybedince artık kendi karakterleriyle tepki veriyor. Blaze sinirlenip raketini avucuna vuruyor ya da başını sallıyor, Rocco sakin sakin tellerini düzeltiyor, Mika elleri belinde "olamaz" der gibi başını sallıyor, Nova elleri dizlerinde soluklanıyor.
+- Tepki sayı arasını uzatmıyor; servis atılınca hemen bitiyor. Hareketi azalt açıkken ve online maçta eskisi gibi.
+Nasıl denenir: Kariyerde Blaze, Rocco, Mika ve Nova ile birer maç oyna ve 8 vuruşu geçen bir ralliyi kazan. Rakibin tepkisini izle: kollar ve raket gövdenin içinden geçmemeli, raket yere değmemeli, servis gecikmemeli. Ayarlar'da Hareketi azalt'ı açıp aynı şeyi dene: rakip yalnız eskisi gibi başını eğmeli.
+Lig sezonu (14 Aralık):
+- Dereceli ligde sezonlar başladı: her sezon 4 hafta sürer, ilk sezon 11 Ocak'ta biter. Kalan süre Oyna'daki Çevrimiçi kutucuğunda ve lig kartında yazar.
+- Sezon bitince sezon boyunca ulaştığın en yüksek lige göre Tüy kazanırsın (Bronz 50, Şampiyon 500). Kupaların yeni sezona yüzde 60'ı ile geçer.
+- Kupan, ligin ve yerleşme maçların artık iCloud'a da yedekleniyor: oyunu silip kursan ya da telefon değiştirsen de kaybolmaz.
+Nasıl denenir: Çevrimiçi > Dereceli'de lig kartının altında "Sezon 1 · N gün kaldı" yazısına bak; bir dereceli maç oynadıysan Oyna'daki Çevrimiçi kutucuğu da kalan günü göstermeli. Yerleşmeyi bitirdiysen kartta "Sezon sonu ödülün şu an … Tüy" satırı çıkmalı. Sonra oyunu silip yeniden kur (aynı Apple hesabı, iCloud açık): kupan ve ligin aynı gelmeli.
+Maç sonu ödül anı (13 Aralık):
+- Maç sonunda ödüller sırayla geliyor: önce yıldızlar iner, sonra Tüy'ler akarak sayılır, en son XP çubuğu dolar. Seviye atladıysan şerit XP dolunca gelir ve ödül sesi çalar.
+- Beklemek istemezsen ekrana bir kez dokun: hepsi hemen son hâline gelir. O dokunuş düğmeye basmış sayılmaz.
+- XP çubuğu, seviye şeridi ve yıldız tikleri menüdeki gibi limon yeşili; arkadaki ışınlar artık dönmüyor.
+Nasıl denenir: Kariyerde bir maç kazan. Yıldızlar, Tüy ve XP'nin üst üste değil sırayla geldiğine bak. Bir maçta da ödüller gelirken ekrana dokun: her şey bir anda son değerine gelmeli, "Sıradaki maç" açılmamalı; ikinci dokunuşta düğme çalışmalı. Ayarlar'da Hareketi azalt açıkken her şey solarak hemen gelmeli.
+Yedi yeni dil (13 Aralık):
+- Oyun artık Endonezce, Malayca, Danca, Japonca, Korece, Çince (Geleneksel) ve Tayca da konuşuyor. Telefonun dili bunlardan biriyse oyun o dilde açılır; değilse eskisi gibi İngilizce ya da Türkçe.
+- Japonca, Korece, Çince ve Tayca için oyuna kendi yazı tipleri eklendi; sayılar her dilin kendi biçimiyle yazılır.
+Nasıl denenir: Ayarlar > Dil'de yeni dillere tek tek dokun. Ana menü, Kariyer, Dolap, Profil ve maç ekranında yazıların kutu ya da soru işareti olmadan göründüğüne, hiçbir yazının üst üste binmediğine ve düğmelerden taşmadığına bak. Bir maç oyna, skor ve sonuç ekranını kontrol et. Sonra Dil'i Sistem'e alıp telefonun dilini Japonca yap: oyun Japonca açılmalı.
+File önü dengesi (13 Aralık):
+- Fileye yapışıp bekleyen oyuncuya rakip artık sık sık arkaya top kaldırıyor; Zor ve Usta'da daha sık. Kısa top hediyesi de azaldı.
+- Zor ve Usta'da file önünden öldürücü vuruş için top fileye daha yakın ve daha yüksek olmalı. Kolay ve Orta aynı.
+- Aynı rallide üst üste blok yapınca isabet düşer; başka bir vuruş seriyi sıfırlar. Arkadaşınla online maçta değişiklik yok.
+Nasıl denenir: Kariyerde Usta bir maçta servisten sonra fileye koş ve orada bekle: rakip topu sık sık başının üstünden arkaya atmalı. Normal oynarken ralliler eskisi gibi akmalı. Üç dört kez arka arkaya blok yap, son blokların daha dağınık gittiğine bak.
+Gelişim'de altı dal (12 Aralık):
+- Oyuncu gelişimine üç yeni dal geldi: Sıçrama, Uzanma ve Aldatma. Güç, Kontrol ve Çabukluk duruyor; puanlar yine yalnız seviyeden gelir ve istediğin an geri alınır.
+- Sıçrama: sıçrayarak smaç hakkı daha az temiz vuruşla dolar (en üstte iki temiz vuruş yeter). Uzanma: uzaktaki topa son anda uzanıp yetişirsin. Aldatma: aldattığın rakip yanlış yöne daha uzun gider.
+- Arkadaşınla online maçta ve eşit şartlarda gelişim yine sayılmaz.
+Nasıl denenir: Profil > Gelişim'i aç: radar altıgen olmalı, altı dalın adı köşelerde okunmalı, hiçbir yazı üst üste binmemeli. Sıçrama'ya birkaç puan ver, kariyer maçında temiz vuruşlarla smaç çubuğunun daha çabuk dolduğuna bak. Uzanma'ya puan ver, köşeye düşen toplara "Uzandın!" ile daha sık yetiştiğine bak. Büyük yazı açıkken sayfayı tekrar aç.
+Online bekleme (12 Aralık):
+- Online maçta servis sırası sendeyken son 4 saniye ekranda sayılır, son üç saniye tık ve titreşimle duyulur. Süre dolunca kısa servis kendiliğinden atılır; ilk seferden sonra kural, ikinciden sonra "bir kez daha olursa maç rakibe geçer" uyarısı yazar.
+- Rakibin telefonundan 3 saniye ses çıkmazsa "Rakip bekleniyor" ve bağlantının kopmasına kalan saniye görünür.
+Nasıl denenir: Arkadaşınla online maçta servis sırası sendeyken bekle: sayaç, tık ve titreşim gelmeli, 6. saniyede servis kendiliğinden atılmalı. Karşı telefonda uygulamayı arka plana al: senin ekranında "Rakip bekleniyor" sayacı görünmeli.
+Uygulama boyutu (12 Aralık):
+- Oyunun kodu daha küçük derleniyor; uygulama telefonda daha az yer kaplamalı. Görüntü ve ses aynı.
+Nasıl denenir: Bir hızlı maç ve bir kariyer maçı oyna; akıcılık önceki build gibi olmalı, takılma olmamalı. Ayarlar > iPhone Saklama Alanı'nda Birdie Smash'in boyutuna bak.
+Gece turu 1 (11 Aralık):
+- Online maçta vuruşun karşı telefona gidişi bir kare hızlandı.
+- Günün maçı sayfasında ödül satırı tüy simgesiyle kısa yazılıyor, kaybetme kuralı altında sade yazıyla.
+- Tüy dükkânında hedef seçme satırı artık ödül rengiyle değil, beyaz bağlantı yazısıyla görünüyor.
+Nasıl denenir: Arkadaşınla oda koduyla online maç oyna, vuruşların karşıda gecikmeden göründüğüne bak. Oyna > Günün maçı'nı aç: ödül satırının başında tüy simgesi, altında açıklama olmalı. Hedefin yokken Tüy dükkânını aç: "Bir hedef seç" satırı beyaz, dokununca Dolap açılır.
+Online akıcılık ve servis karşılama (10 Aralık):
+- Arkadaşınla online maçta rakip artık yerinde sıçrayıp durmadan akıcı koşuyor; vuruşa raketini önceden hazırlayarak giriyor ve vuruş anında başka bir noktaya ışınlanmıyor.
+- Servis karşılarken oyuncular sporun doğasına uygun duruyor: sol ayak önde, sağ ayak arkada, dizler yumuşak, raket önde yukarıda.
+Nasıl denenir: Bir arkadaşınla online maç oyna; rakibin koşusuna ve vuruşa girişine bak, takılma ya da ışınlanma olmamalı. Normal maçta rakibin servisini beklerken kendi oyuncuna, kendi servisinde rakibin duruşuna bak.
+Donma ve titreme (7 Aralık):
+- Maç ortasında oyunun birkaç saniye donup sonra devam etmesine yol açan iPhone ekran çizim yöntemi değiştirildi.
+- Smaçtan hemen sonra oyun duraklarsa kameranın durmadan titremesi düzeltildi; sarsıntı artık yarım saniyede sönüyor.
+- Maçta oyun 1 saniyeden uzun takılırsa duraklat menüsü açılıyor; Devam'a basınca kaldığın yerden sürüyor.
+- Ayarlar > Tanı'daki çökme kaydı artık son 8 oturumu saklıyor; donma olursa nerede durduğu da yazıyor.
+Nasıl denenir: Birkaç tam maç oyna, sık smaç at; donma ya da titreme olmamalı. Maç sırasında bildirim merkezini aç-kapat ya da uygulamadan çıkıp dön: duraklat menüsü görünmeli, kamera titrememeli. Ayarlar başlığına 5 kez dokun, Tanı'da kaydı paylaş: birden çok oturum görünmeli.
+Gelişim ve kombinler (5 Aralık gece):
+- Gelişim'de bir dalı en üst değere çıkarınca radarın köşesi dış halkayı aşmadan halkaya oturuyor.
+- Dolap'ta üç kombin doluyken "Bu görünüşü kaydet"e basınca başlık "Hangi kombinin yerine?" diye soruyor; böylece dokunacağın kombinin üstüne yazılacağı önceden belli.
+Nasıl denenir: Gelişim'de bir dala 10 puana kadar puan ver, köşenin halkada durduğuna bak. Dolap'ta üç kombini doldur, bir parça değiştir, "Bu görünüşü kaydet"e bas: başlık soruya dönmeli; "Vazgeç"le eski haline gelmeli.
+Profil, Dolap noktası ve Oyna (5 Aralık akşam):
+- "Oyuncunu seç" ekranında seçili kartın tik işareti artık sarı ve açıkça görünüyor; başka karta dokununca yumuşakça geçiyor.
+- Profil'deki başarım listesinde sıradaki üç hedef (ilerleme çubuğuyla) en üstte, kazanılanlar onların altında. Maçta yeni bir başarım kazanıp Profil'e girince o satırın tiki bir kez büyüyor ve altında ince çizgi doluyor.
+- Seviye atlayıp yeni bir görünüm eşyası (forma rengi, saç, ten, tarz gibi) açılınca alt banttaki Dolap simgesinde küçük nokta beliriyor; Dolap'a girince sönüyor.
+- Oyna'daki mod çiplerinin adı biraz daha büyük ve okunaklı.
+- Kariyerde tur bitirince yeni turun resmi menüde beklerken önceden yükleniyor; Kariyer'e geçişte kısa donma olmamalı.
+Nasıl denenir: Uygulamayı silip kurunca ilk maçtan sonra gelen "Oyuncunu seç" ekranında kartlara dokun. Birkaç başarım kazandıktan sonra Profil'de başarım listesinin başına bak; bir maçta yeni başarım al, Profil'e gir. Seviye atla, Dolap simgesindeki noktayı gör, Dolap'a gir, noktanın sönmesine bak. Bir kariyer turunu bitirip menüde birkaç saniye bekle, sonra Kariyer'e dokun.
+Kontrol seçimi, Aldatıcı vuruşlar ve Gelişim (5 Aralık öğle):
+- "Nasıl oynamak istersin?" ekranında seçili kartın tik işareti artık sarı ve açıkça görünüyor; başka karta dokununca çerçeve ve tik yumuşakça geçiyor.
+- Antrenman'daki Aldatıcı vuruşlar listesinde kilitli satırlar kısaldı: seviye kilidi bir kez yazıyor, ekipman eksikse "Kesici raket · Atölye'de" tek satır.
+- Gelişim'de + ya da − düğmesini basılı tutarken puanlar daha akıcı akıyor; kayıt bırakınca bir kez yapılıyor.
+Nasıl denenir: Uygulamayı silip yeniden kurunca ilk Oyna'da gelen kontrol seçiminde üç karta art arda dokun. Antrenman'da Aldatıcı vuruşlar listesini oku. Gelişim'de + düğmesini birkaç saniye basılı tut, bırak, uygulamayı kapatıp aç: puanlar yerinde olmalı.
+Kariyer, ayarlar ve takılma (5 Aralık sabah):
+- Kariyerde bir maçı kaybedip menüye dönünce aynı rakibin kartında düğme "Tekrar dene" yazıyor, altında son maçın skoru var. Kazanınca kart sıradaki rakibe geçiyor.
+- Ayarlar'da Müzik, Seyirci ve Düğme sesi satırlarının sağındaki ok kalktı (başka sayfa açmıyorlardı); dokununca yeni değer yumuşakça beliriyor.
+- Ayarlar'ın en altında iCloud yedeğinin durumu yazıyor; kapalıysa iPhone Ayarları'nda nereden açılacağını söylüyor. Dükkân'daki cümle de aynı doğru yolu gösteriyor.
+- Dolap'ta "Hepsini al" ve diğer alımlar diske tek seferde yazılıyor; satın alma anında kısa donma olmamalı.
+Nasıl denenir: Kariyerde bir maçı kaybet, menüde kartta "Tekrar dene" ve skoru gör. Ayarlar'da Müzik satırına birkaç kez dokun. Ayarlar'ın en altındaki iCloud satırını oku. Dolap'ta birkaç parça deneyip "Hepsini al"a bas, uygulamayı kapatıp aç: aldıkların yerinde olmalı.
+Seviye yolu ve kontrol seçimi (5 Aralık gece):
+- Seviye yolunda yeni bir vuruşun açıldığı seviyede (ilki 6. seviye) kartta kalın "Yeni vuruş: ..." satırı var; ana ekrandaki sıradaki seviye satırı da o seviyede vuruşu söylüyor.
+- Açılan eşyalar türüyle yazıyor (ör. "Forma rengi: Pamuk · Saç modeli: Kazıma, Kel").
+- Sayfanın üstündeki ayrı ilerleme çubuğu kalktı; kaç XP kaldığı ve çubuk artık sıradaki seviyenin kartında. Büyük ödül kartında altın çerçeve yok, yalnız sıradaki kart çerçeveli.
+- Sayfa açılırken eşya resimleri giriş hareketi bitince çiziliyor ve yumuşakça beliriyor.
+- "Nasıl oynamak istersin?" ekranındaki metinler kısaldı.
+Nasıl denenir: Ana ekranda seviye satırına dokun. Sıradaki seviyenin kartında XP ve çubuğu gör; 6. seviye kartında "Yeni vuruş" satırı olmalı. Açılırken takılma ya da resimlerin bir anda belirmesi olmamalı. Ayarlar'da kontrol seçiminin açıklamasını oku.
+Dolap yakınlaştırma (4 Aralık gece):
+- İki parmakla yakınlaştırırken karakter parmaklarını gecikmeden izliyor; sınırda hafifçe esneyip bırakınca yumuşakça yerine dönüyor.
+- Başın üstünde kıstırınca yüze, ayakların yanında kıstırınca ayakkabılara yaklaşıyor.
+- Yakınken boş yere iki kez dokunmak tüm boya döndürüyor; tam varsayılan boyda kısa bir titreşimle tutunuyor.
+- Hiç yakınlaştırmamışsan vitrinin altında "Kaydır: döndür · iki parmak: yaklaş" yazıyor; Tüy dükkânı ve Ayarlar açılırken alttaki sarı kapsül sönerek kayboluyor.
+Nasıl denenir: Dolap'ta karakterin başında iki parmakla yaklaş, yüz kadrajda kalmalı. Sınırın ötesine zorla ve bırak. Boş yere iki kez dokun: tüm boya dönmeli. Üstten Tüy dükkânını açıp geri dön, alttaki kapsül sönüp yeniden belirmeli.
+Profil ve Antrenman (4 Aralık akşamüstü):
+- Profil kartında oyuncunun yüzü daha büyük; kartta yalnız ad ve unvan kalın, "Görünümünü değiştir" oku metinden ayrı ve hizalı.
+- Antrenman'da zorluk çiplerinin üstünde "Rakip zorluğu" başlığı var: seçim hem Sonsuz ralliyi hem Serbest antrenmanı etkiler.
+- Oyna ekranında büyük düğmedeki ışık geçişi artık takılmadan, akıcı süzülüyor.
+- Oyna'da beklerken reklam şeridi her karede yeniden hesaplanmıyor (pil).
+Nasıl denenir: Profil'i aç, yüzün ve ok hizasına bak. Antrenman'da çiplerin başlığını gör. Uygulamayı açınca Oyna düğmesindeki ışığın akıcı geçtiğine bak.
+Atölye ve menü akıcılığı (4 Aralık öğle):
+- Atölye'de raket yuvasında model listesi artık sayfanın üstünde; teknik bilgi ve "Takımın" kartı altta.
+- Bir rakete dokunup denediğinde kartın içinde ne değiştiği tek satırla yazıyor (ör. "Güç +4 · Kontrol -2").
+- Profil'de kilitli "Akışa gir" ve "Sıçrayarak smaç" başarımlarına dokununca nasıl alınacağı altında yazıyor.
+- Gelişim'de puan verince basamak soldan dolarak beliriyor; büyük yazıda artı/eksi işareti başlıktan büyük durmuyor.
+- Kariyer sayaçları, Dünya Turu kaydırması ve yol dolumu 120 Hz ekranlarda daha akıcı.
+Nasıl denenir: Atölye'de raket yuvasını aç, listeden seçili olmayan bir rakete dokun: kartta artı/eksi satırı çıkmalı, tekrar dokununca kaybolmalı. Profil'de başarım listesinde "Akışa gir"e dokun. Seviye atlayıp Gelişim'de puan ver.
+Reklam ödülü (4 Aralık sabah):
+- Maç sonundaki reklam teklifi artık yüzde değil, kaç Tüy kazanacağını yazıyor (ör. "+12 Tüy · reklam izle"); İngilizcede de çevrili.
+- Reklamı izleyip döndüğünde kartın altında "Reklam ödülü: +n Tüy" satırı çıkıyor. Reklam açılmazsa ya da yarıda kapanırsa "Reklam açılmadı, ödül eklenmedi" yazıyor (eskiden düğme sessizce kayboluyordu).
+- Ödül anındaki kayıt birkaç saniye sonraya kaydı; karta dönüşte takılma olmamalı.
+- Oyna'daki üst reklam şeridi yüklendiğinde menü bir anda aşağı zıplamıyor, çeyrek saniyede yumuşakça açılıyor (Hareketi azalt açıksa anında).
+Nasıl denenir: Reklamsız almamış bir hesapla bir maç kazan. Teklif düğmesinde Tüy miktarı görünmeli; izle, dönünce Tüy satırının arttığını ve altta ödül satırını gör. Uçak modunda dene: düğmeye basınca "Reklam açılmadı" satırı çıkmalı. Uygulamayı yeniden açıp Oyna'da şeridin yumuşak açıldığına bak.
+Maç sonu kartı (4 Aralık gece):
+- Kariyerde yeni basamak açılınca kartta yazan rakip adı artık alttaki "Sıradaki" düğmesindeki adla aynı (eskiden kartta oyun tarzı, düğmede rakibin adı yazıyordu).
+- Maç sonundaki iki yuvarlakta, maç başında hazırlanamadıysa da senin ve rakibinin yüzü gösterilmeye çalışılıyor; genel kişi simgesi daha az çıkmalı.
+Nasıl denenir: Kariyerde henüz kazanmadığın bir maçı kazan. "Yeni basamak açıldı" kartındaki rakip adı, hemen altındaki büyük düğmenin alt satırındaki adla aynı olmalı. Skorun yanındaki iki yuvarlakta kişi simgesi yerine karakter yüzleri görünmeli.
 Aldatıcı vuruşlar cilası (3 Aralık gece):
 - Antrenman'ın altındaki Aldatıcı vuruşlar listesi altı ayrı kart yerine tek düzenli liste oldu; açıklamalar biraz daha büyük.
 - Sıradaki aldatıcı vuruşta artık "3 seviye kaldı" gibi kaç seviye kaldığı yazıyor; daha uzaktakiler seviye numarasıyla duruyor.

@@ -58,6 +58,10 @@ namespace BirdieSmash.Game
             // Kariyer'i de kirletiyordu; ikisi bu seçimi okumuyor ve çip yeniden doğunca basılma hâli görünmeden kayboluyordu. Artık
             // çiplerin seçili hâli (CipDurum), erişim adları ve kartın rekor satırı yerinde yazılır, .12 sn opaklıkla (azaltta yok).
             // "Tam saha" çipi kalktı: ikili seçim tek aç/kapa çipi (HIG toggle, §7.3 öğe bütçesi).
+            // 2026-12-04 inceleme (fikir 17:09 #1; ui-ux-pro UX #54 görünür etiket): çipler başlıksızdı, yalnız Sonsuz ralliye ait
+            // sanılıyordu ve VoiceOver "Sonsuz ralli, …" okuyordu; Serbest antrenmanı da etkilediği görünmüyordu. Kariyer'deki
+            // Grup("Zorluk") kalıbıyla başlık; erişim adı iki kartı kapsar, rekor Sonsuz'a ait olduğu için adıyla okunur.
+            c.Add(Grup(L.T("Rakip zorluğu")));
             var sz = Satir(); sz.AddToClassList("cip-sarar"); c.Add(sz);
             var zc = new VisualElement[4]; VisualElement yc = null;
             System.Action yaz = () =>
@@ -65,7 +69,7 @@ namespace BirdieSmash.Game
                 for (int i = 0; i < 4; i++)
                 {
                     int r = GameRoot.SonsuzRekorZ(i); CipDurum(zc[i], Sonsuz.zorluk == i);
-                    var eb = zc[i].userData as ErisimBilgi; if (eb != null) eb.etiket = L.T("Sonsuz ralli") + ", " + L.T(Ayar.ZORLUK_AD[i]) + (r > 0 ? ", " + L.T("Rekorun {0} vuruş", r) : "");
+                    var eb = zc[i].userData as ErisimBilgi; if (eb != null) eb.etiket = L.T("Antrenman rakibi") + ", " + L.T(Ayar.ZORLUK_AD[i]) + (r > 0 ? ", " + L.T("Sonsuz ralli") + ", " + L.T("Rekorun {0} vuruş", r) : "");
                 }
                 CipDurum(yc, Sonsuz.yarim);
                 var ey = yc.userData as ErisimBilgi; if (ey != null) ey.etiket = L.T("Sonsuz ralli") + ", " + L.T("Serbest antrenman") + ", " + L.T("Yarım saha") + ", " + L.T("Topu sol koridorda tut");
@@ -229,15 +233,25 @@ namespace BirdieSmash.Game
             // 2026-11-10 inceleme (fikir 02:05 #4): saha, uzunluk ve zorluk ayrı satırdı; rakibin tarzıyla aynı satırda (maçın
             // kimliği tek yerde), sayfa altı yazı bloğundan beşe iner, ödül satırı öne çıkar.
             bool usta = g.deg.id == "usta";
-            string bilgi = L.T(st.ad) + " · " + L.T(CourtView.SAHA[g.saha].ad) + " · " + L.T("{0} sayı", g.uzunluk) + " · " + L.T(usta ? "Usta" : Ayar.ZorlukAd);
+            string bilgi = L.T(st.ad) + " · " + L.T(CourtView.SAHA[g.saha].ad) + " · " + SayiSure(g.uzunluk) + " · " + L.T(usta ? "Usta" : Ayar.ZorlukAd);
             ra.Add(Yazi(st.isim, 24, "kalin")); var bl = Yazi(bilgi, 14, "soluk"); bl.style.whiteSpace = WhiteSpace.Normal; ra.Add(bl);
             Erisim.Etiket(rr, L.T("Rakip") + " " + st.isim + ", " + bilgi, "metin");
             var dk = Kart("imza-kart"); c.Add(dk);
             string acik = L.T(g.deg.aciklama);
             dk.Add(Yazi(L.T(g.deg.ad), 16, "kalin")); dk.Add(Yazi(acik, 14, "ipucu"));
             Erisim.Etiket(dk, L.T(g.deg.ad) + ". " + acik, "metin");
-            string odM = alindi ? L.T("Bugünün ödülü alındı. Yarın yenisi.") : L.T("Kazanınca bir kez +{0} Tüy, +{1} XP. Kaybedersen normal maç ödülünü alırsın, bu ödül bugün açık kalır.", Gunluk.OdulTuy, Gunluk.OdulXp);
-            var od = alindi ? IkonYazi(true, odM, 14, "durum-gecti", SOLUK) : Yazi(odM, 14, "altin");
+            // 2026-12-11 (yasin gece turu: "menülerde tasarıma uymayan öğeler"): ödül cümlesinin tamamı altın renkteydi, tüy simgesi yoktu.
+            // Tasarım dili §8: altın yalnız ödül/Tüy için ve hep tüy simgesiyle; uzun paragraf vurgu renginde olmaz (sarı/altın kıtlığı).
+            // Ödül kısmı simge + altın kısa satır, kayıp kuralı ipucu renginde ayrı satır.
+            VisualElement od; string odM;
+            if (alindi) { odM = L.T("Bugünün ödülü alındı. Yarın yenisi."); od = IkonYazi(true, odM, 14, "durum-gecti", SOLUK); }
+            else
+            {
+                string odul = L.T("Kazanınca bir kez +{0} Tüy, +{1} XP", Gunluk.OdulTuy, Gunluk.OdulXp), kayip = L.T("Kaybedersen normal maç ödülünü alırsın, bu ödül bugün açık kalır.");
+                odM = odul + ". " + kayip; od = new VisualElement();
+                var ors = Satir(null); ors.Add(Ikon(Ikonlar.Tuy, 14, ALTIN)); var oy = Yazi(odul, 14, "altin"); oy.style.marginLeft = 4; oy.style.flexShrink = 1; oy.style.whiteSpace = WhiteSpace.Normal; ors.Add(oy); od.Add(ors);
+                od.Add(Yazi(kayip, 14, "ipucu"));
+            }
             Erisim.Etiket(od, odM, "metin"); c.Add(od);
             // 2026-11-13 (inceleme 12:05 #6): ayrı "Seri yok." satırı kalktı: olmayan kavramı anlatıyordu; kayıp ödülü ödül satırında.
             // 2026-11-22 inceleme (fikir 07:06 #5, §7.5): düğme sayfa başlığını tekrarlıyordu ("Oyna: Günün maçı"), büyük yazıda iki

@@ -370,8 +370,11 @@ namespace BirdieSmash.Game
             if (vitrinOdak == null) return; vitrinOdak.Clear(); var vt = root.vitrin;
             // raket tezgâhında figür görünmez: Yüz/Ayak/Tutuş anlamsız, parça rayı aşağıda (2026-10-30)
             if (vt.hedefGec >= 1) return;
-            var ad = new[] { "Yüz", "Ayak", "Tutuş" }; var od = new[] { Vitrin.YUZ, Vitrin.AYAK, Vitrin.TUTUS }; var sim = new[] { Ikonlar.Yuz, Ikonlar.Ayak, Ikonlar.Tutus };
-            for (int i = 0; i < 3; i++)
+            // 2026-12-04 (yasin, menü son taraması: "Dolapta yüz ayakkabıyı tekilleştirelim, alttaki simgeyi kaldırabiliriz"): Yüz ve
+            // Ayak yakın planı yan yuvalardaki Yüz/Ayakkabı düğmeleriyle aynı işi yapıyordu (KarakterOdakAyarla kamerayı oraya götürür).
+            // Alt satırda yalnız Tutuş kalır: yan yuvalarda karşılığı yok (Raket › Grip yakın planına tek dokunuşla gider).
+            var ad = new[] { "Tutuş" }; var od = new[] { Vitrin.TUTUS }; var sim = new[] { Ikonlar.Tutus };
+            for (int i = 0; i < ad.Length; i++)
             {
                 int o = od[i]; bool sec = vt.odak == o && vt.hedefGec < 1;
                 var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("odak-dugme"); if (sec) d.AddToClassList("odak-dugme--secili");
@@ -545,7 +548,7 @@ namespace BirdieSmash.Game
         {
             var gr = Ayar.gear; var vt = root.vitrin;
             if (kat == "ayakkabi") { if (!gr.Sec("ayakkabi", id)) return; vt.deneAyk = null; Ayar.GearHesap(); }
-            else { Ayar.KOZ[kat] = id; vt.DeneYaz(kat, null); if (SevincKat(kat)) vt.Sevinc(SevOn(kat, id)); }
+            else { Ayar.DenemeIptal(kat); Ayar.KOZ[kat] = id; vt.DeneYaz(kat, null); if (SevincKat(kat)) vt.Sevinc(SevOn(kat, id)); }   // 2026-12-14: yeni seçim reklamlı denemeyi bitirir
             Ayar.KaydetSonra(); vt.Yenile(); vt.Belir(kat); kirli[(int)Sekme.Profil] = true; if (govde) SoyunmaGovdeKur(true);
         }
         // 2026-11-27 inceleme (fikir 17:06 #1, TAKILMA YOK): alım karesinde gövde (KozSec + Degisti) ve üst çubuk (UstKur + Degisti)
@@ -599,6 +602,7 @@ namespace BirdieSmash.Game
             else if (du == ModelDurum.Kilitli) kart.Add(Pasif(cta, L.T("Sv {0}'da açılır · seviye atladıkça", sv)));
             else if (alOlur) kart.Add(Dugme(cta, () => KozAl(kat, id), "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16));
             else kart.Add(HedefDugme(kat, id, fiyat - Ayar.gear.eko.tuy, L.T("{0} Tüy daha gerekli", fiyat - Ayar.gear.eko.tuy), Degisti));
+            ReklamDenemeDugme(kart, kat, id, du);   // 2026-12-14 reklam paketi 3: "Bir maç giy · reklam izle" (ReklamYerleri.cs)
             kart.Add(Dugme(L.T("Denemeyi bırak"), () => DenemeBirak(kat), "deneme-birak"));
         }
 
@@ -770,7 +774,9 @@ namespace BirdieSmash.Game
             // zamanlayıcı Dolap'tan çıkınca da 20 Hz uyanık kalıyordu. Sayfa durgunken 1 sn (20 adım) görünen iş çıkmazsa durur (yeni
             // kurulan sayfanın yerleşimi bu sürede oturur); kaydırma ya da kaydırma alanının yerleşimi değişince (sekmeye dönüş)
             // SoyunmaOdasi'ndaki iki kanca, yeni kart gelince KucukSiraya yeniden başlatır.
-            bool bekle = simdi - sonKucuk < .045f || Kayiyor(simdi), cizdi = false;
+            // 2026-12-05 inceleme (fikir 02:09 #4): seviye yolu gibi alt sayfalar .22 sn translate ile girerken kuyruktaki 4-5 figür
+            // çizimi tam o kayışa düşüyordu. Alt sayfa son .3 sn içinde açıldıysa çizim bekler (tek float karşılaştırması).
+            bool bekle = simdi - sonKucuk < .045f || simdi - altAcildi < .3f || Kayiyor(simdi), cizdi = false;
             if (!bekle)
                 for (int i = 0; i < kucukKuyruk.Count; i++)
                 {
@@ -778,12 +784,21 @@ namespace BirdieSmash.Game
                     if (j.im.panel == null) { kucukKuyruk.RemoveAt(i); i--; continue; }   // sayfa kapandı ya da yeniden kuruldu
                     var gid = j.im.userData as string; if (gid != null && (gid != j.id || Gizli(j.im))) { kucukKuyruk.RemoveAt(i); i--; continue; }   // yuva başka eşyaya geçti ya da yuvalar gizli (sonraki tazelemede yeniden girer; gizli iş zamanlayıcıyı uyanık tutmasın)
                     if (!Gorunur(j.im)) continue;
-                    kucukKuyruk.RemoveAt(i); sonKucuk = simdi; j.im.image = Portre.Dene(j.kat, j.id); j.im.RemoveFromClassList("koz-resim--bekle"); cizdi = true; break;
+                    kucukKuyruk.RemoveAt(i); sonKucuk = simdi; j.im.image = Portre.Dene(j.kat, j.id); j.im.RemoveFromClassList("koz-resim--bekle"); if (j.im.ClassListContains("sv-yol-resim")) ResimBelir(j.im); cizdi = true; break;
                 }
             kucukBos = bekle || cizdi ? 0 : kucukBos + 1;
             if (kucukKuyruk.Count == 0 || kucukBos >= 20) { kucukBos = 0; kucukZaman.Pause(); }
         }
-        static float sonKucuk = -1;
+        static float sonKucuk = -1, altAcildi = -10;
+        // 2026-12-05 inceleme (fikir 02:09 #5): seviye yolu resmi boş kutudan tek karede çıkıyordu; kuyruktan gelen resim Kariyer'deki
+        // YuzBelir gibi .15 sn opaklıkla belirir (önbellekten hazır gelen anında). Yalnız opacity, bir kez; hareketi azaltta anında.
+        static void ResimBelir(VisualElement im)
+        {
+            if (Ayar.reduce) return;
+            im.style.opacity = 0f; im.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+            im.style.transitionDuration = new List<TimeValue> { new TimeValue(.15f, TimeUnit.Second) };
+            im.schedule.Execute(() => im.style.opacity = 1f).StartingIn(16);
+        }
         static bool Gizli(VisualElement e) { for (; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return true; return false; }
         ScrollView kaySv; Vector2 kayOf; float kayZaman = -1;
         bool Kayiyor(float simdi)

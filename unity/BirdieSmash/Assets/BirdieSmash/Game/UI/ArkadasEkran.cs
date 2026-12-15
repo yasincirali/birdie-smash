@@ -26,9 +26,13 @@ namespace BirdieSmash.Game
         readonly List<VisualElement> hareketKart = new List<VisualElement>(), hareketTik = new List<VisualElement>();
 
         // Eylemden önce bir kez hareket sorulur; sorulduysa eylem hemen çalışır.
+        // 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B2): soru ilk vuruştan önce geliyordu,
+        // oyuncu "Yardımlı / Yarı yardımlı / Pro"nun ne demek olduğunu bilmeden seçiyordu. İlk açılışta (ders görülmedi) sorulmaz:
+        // ders ve 5 sayılık ilk maç varsayılan Yardımlı'yla (Ayar.hareket 0) oynanır. Soru ilk maçtan sonraki ilk Oyna'da gelir ve
+        // giriş cümlesi oyuncunun az önce ne oynadığını söyler (HareketSecKur). Bayrak (tuytop_hareket_secildi) aynı.
         void HareketOnce(System.Action devam)
         {
-            if (PlayerPrefs.GetInt(HAREKET_SECILDI, 0) == 1) { devam(); return; }
+            if (PlayerPrefs.GetInt(HAREKET_SECILDI, 0) == 1 || !Ayar.antrenman) { devam(); return; }
             hareketSonra = devam; hareketSecim = Mathf.Clamp(Ayar.hareket, 0, 2);
             var once = gez.sekme; gez.Ac(Gezinti.HAREKET); Uygula(once, true);
         }
@@ -39,10 +43,12 @@ namespace BirdieSmash.Game
         // 2026-11-21 inceleme (fikir 22:06 #5): adın yanındaki "Yeni başlayan için" alt yazısı kalktı. ×2'de sarılıp kart başına üç
         // katman, ilk açılışta dokuz parça okutuyordu; ad + tek cümle Ayarlar'daki çip + cümleyle aynı dil. Fikirdeki "Önerilen"
         // rozeti alınmadı (rozet yok kuralı): öneri, Yardımlı'nın varsayılan seçili gelmesiyle zaten görünür.
+        // 2026-12-05 inceleme (fikir 02:09 #7): giriş ve Yarı yardımlı açıklaması üçer satırdı; ×2'de "Bununla başla" aşağı itiliyordu.
         void HareketSecKur()
         {
             var c = AltSayfaKur(L.T("Nasıl oynamak istersin?"));
-            var g = Yazi(L.T("Vuruşlar hep senin. Koşuyu ne kadar oyuncuna bırakacağını seç; Ayarlar'dan her zaman değişir."), 13, "etiket");
+            bool oynadi = Ayar.antrenman && (Ayar.wins > 0 || (Ayar.ilerleme != null && Ayar.ilerleme.Mac > 0));   // 2026-12-14 (B2): ilk maçtan sonra soruluyor
+            var g = Yazi(oynadi ? L.T("İlk maçında koşu otomatikti (Yardımlı). İstersen koşuyu sen yönet; Ayarlar'dan değişir.") : L.T("Vuruşlar hep senin. Koşuyu kime bırakacağını seç; Ayarlar'dan değişir."), 13, "etiket");
             g.style.whiteSpace = WhiteSpace.Normal; c.Add(g);
             hareketKart.Clear(); hareketTik.Clear();
             for (int i = 0; i < 3; i++)
@@ -50,7 +56,7 @@ namespace BirdieSmash.Game
                 int ii = i; bool on = hareketSecim == i;
                 var k = Kart("hareket-kart"); k.AddToClassList("dugme"); if (on) k.AddToClassList("secili");
                 var ust = Satir("rakip-satir"); ust.pickingMode = PickingMode.Ignore; k.Add(ust);
-                { var ik = Ikon(Ikonlar.Tik, 14, KOYU); ik.style.marginRight = 4; ik.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; ust.Add(ik); hareketTik.Add(ik); }
+                { var ik = Ikon(Ikonlar.Tik, 14, TURUNCU); ik.AddToClassList("hareket-tik"); ik.style.marginRight = 4; ust.Add(ik); hareketTik.Add(ik); }
                 ust.Add(Yazi(L.T(Ayar.HAREKET_AD[i]), 17, "kalin"));
                 var ac = Yazi(L.T(HAREKET_ACIK[i]), 13, "ipucu"); ac.style.whiteSpace = WhiteSpace.Normal; ac.pickingMode = PickingMode.Ignore; k.Add(ac);
                 k.AddManipulator(new Clickable(() => { HareketSecGoster(ii); Tik(); }));
@@ -59,13 +65,15 @@ namespace BirdieSmash.Game
             }
             AltEylem(Dugme(L.T("Bununla başla"), HareketOnayla, "dugme--birincil", null, 19));
         }
+        // 2026-12-05 inceleme (fikir 12:09 #1, #5): ✓ koyu lacivertti, mavi kartta ~2,1:1 okunmuyordu; seçili kenarla aynı sarı (~4,9:1).
+        // ✓ artık hep yerinde, görünürlüğü .secili sınıfından opaklık + ölçekle geçer (uss .hareket-tik); üç başlık aynı hizada durur
+        // ve dokunuşta satır içi stil yazılmaz.
         // Kart dokunuşu sayfayı baştan kurmaz (OyuncuSec ile aynı): yalnız seçili sınıf ve ✓ yer değiştirir.
         void HareketSecGoster(int i)
         {
             for (int j = 0; j < hareketKart.Count; j++)
             {
                 bool on = j == i; var k = hareketKart[j]; if (on) k.AddToClassList("secili"); else k.RemoveFromClassList("secili");
-                hareketTik[j].style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
                 var b = k.userData as ErisimBilgi; if (b != null) b.secili = on;
             }
             hareketSecim = i;

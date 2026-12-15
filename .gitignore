@@ -39,3 +39,7 @@ __pycache__/
 *.jks
 *.ulf
 *.alf
+
+# GameAnalytics ayar dosyası CI'da GitHub sırlarından yazılır (Editor/CiBuild.GameAnalyticsAyar); anahtar repoya girmez
+unity/BirdieSmash/Assets/Resources/GameAnalytics/
+unity/BirdieSmash/Assets/Resources/GameAnalytics.meta

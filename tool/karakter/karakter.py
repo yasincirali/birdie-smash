@@ -658,13 +658,25 @@ YG0=D(READY,root=(0,0.02,0.33),lean=(0,0.13,-0.05),twist=0,wrR=(0.13,0.16,0.25),
       wrL=(-0.13,0.16,0.25),elL=(-1,-0.3,0.4),anR=(0.13,0.0,0.05),anL=(-0.13,0.0,0.05),knR=(0,1,0),knL=(0,1,0),look=(0,1,-0.55))
 YG1=D(YG0,root=(0,0.02,0.345),lean=(0,0.11,-0.03),wrR=(0.13,0.15,0.26),wrL=(-0.13,0.15,0.26),look=(0,1,-0.4))
 yorgun=sample([(0,YG0),(0.45,YG1),(1,YG0)],10,loop=True)
+# karsila: servis karşılama duruşu (2026-12-10, yasin: "servis karşılarken sporun doğasına uygun pozisyon almalı bacaklar,
+#     bacaklar garip duruyor"). Karşılayan eskiden boşta (idle) duruşundaydı: ayaklar yan yana paralel, iki diz eşit ~60°
+#     bükük, çömelmiş gibi. Tekler karşılamasında sağ elli oyuncu sol ayağı önde, sağ ayağı arkada ve ~35° dışa dönük,
+#     omuz genişliğinde çapraz basar; ağırlık ön ayakta (arka topuk hafif kalkık), dizler yumuşak, gövde hafif yan, raket
+#     önde baş hizasında, boş kol denge için önde. Hafif nefes döngüsü (kök ±0,6 cm poz), ayaklar sabit.
+KR0=D(READY,root=(-0.01,0.035,0.445),lean=(0,0.10,0),twist=12,pelvis=6,wrR=(0.27,0.24,0.68),elR=(1,-0.2,-0.5),rk=(0.06,0.25,0.97),rkFace=(0,1,0),
+      wrL=(-0.16,0.26,0.50),elL=(-0.7,-0.3,-0.7),anL=(-0.11,0.17,ZEMIN),ftL=(-0.08,1,0),knL=(-0.06,1,0),fpL=0,
+      anR=(0.15,-0.13,ZEMIN),ftR=(0.57,0.82,0),knR=(0.3,1,0),fpR=-10,look=(0,1,0.04))
+KR1=D(KR0,root=(-0.01,0.04,0.439),lean=(0,0.11,0),wrR=(0.27,0.25,0.67),wrL=(-0.16,0.26,0.49))
+karsila=sample([(0,KR0),(0.5,KR1),(1,KR0)],8,loop=True)
 CLIPS=dict(idle=idle,run=run,smash=smash,clear=clear,drive=drive,kill=kill,low=low,lunge=lunge,serve=serve,serve_gec=serve_gec,serve_bh=serve_bh,serve_flick=serve_flick,block=block,bh_over=bh_over,bh_drive=bh_drive,bh_kill=bh_kill,bh_low=bh_low,bh_lunge=bh_lunge,split=split,chasse_r=chasse_r,chasse_l=chasse_l,fwd=fwd,back_r=back_r,back_l=back_l,jump=jump,yorgun=yorgun,
     drop=drop,net=net,   # drop/net 2026-10-24 sona eklendi: önceki klip satırları kaymasın
     kros_r=kros_r,kros_l=kros_l,   # 2026-10-26: hızlı yana çapraz koşu (Unity); HTML sprite'ı donuk, satırlar kaymaz
     geri_r=geri_r,geri_l=geri_l,   # 2026-11-05: yan dönük geri çekilme chassé'si (Unity)
     rth=rth,   # 2026-11-05: round-the-head smaç (Unity); listenin sonunda
-    bh_drop=bh_drop,bh_net=bh_net,net_spin=net_spin,block_govde=block_govde)   # 2026-11-20: teknik vuruşlar; sona eklendi, önceki kare aralıkları aynı
-KEYS=dict(ov=[S_PREP,S_DROP,S_HIT,S_FOL,C_HIT,DP_HIT],sv=[SB0,SB1,SB2,SB3],fl=[SF2,SF3],sh=[SH0,SH1,SH2,SH3],dr=[DR_PREP,DR_HIT,DR_FOL],lo=[L_PREP,L_HIT,L_FOL],bdn=[BD_PREP,BD_HIT,BD_FOL],bln=[BL_PREP,BL_HIT,BL_FOL],X0=[],bo=[BO_PREP,BO_HIT,BO_FOL],bd=[BD_PREP,BD_HIT,BD_FOL],bk=[BK_PREP,BK_HIT],bl=[BL_PREP,BL_HIT,BL_FOL],blu=[BLU_PREP,BLU_HIT],split=[split[2],split[4]],chr=[chasse_r[2],chasse_r[4]],chl=[chasse_l[2],chasse_l[4]],fwd=[fwd[1],fwd[4]],bkr=[back_r[2],back_r[4]],bkl=[back_l[2],back_l[4]],jump=[J_TAKE,J_AIR,J_LAND],yorgun=[YG0,YG1])
+    bh_drop=bh_drop,bh_net=bh_net,net_spin=net_spin,block_govde=block_govde,
+    karsila=karsila)   # 2026-12-10: servis karşılama duruşu; sona eklendi   # 2026-11-20: teknik vuruşlar; sona eklendi, önceki kare aralıkları aynı
+KEYS=dict(ov=[S_PREP,S_DROP,S_HIT,S_FOL,C_HIT,DP_HIT],sv=[SB0,SB1,SB2,SB3],fl=[SF2,SF3],sh=[SH0,SH1,SH2,SH3],dr=[DR_PREP,DR_HIT,DR_FOL],lo=[L_PREP,L_HIT,L_FOL],bdn=[BD_PREP,BD_HIT,BD_FOL],bln=[BL_PREP,BL_HIT,BL_FOL],X0=[],bo=[BO_PREP,BO_HIT,BO_FOL],bd=[BD_PREP,BD_HIT,BD_FOL],bk=[BK_PREP,BK_HIT],bl=[BL_PREP,BL_HIT,BL_FOL],blu=[BLU_PREP,BLU_HIT],split=[split[2],split[4]],chr=[chasse_r[2],chasse_r[4]],chl=[chasse_l[2],chasse_l[4]],fwd=[fwd[1],fwd[4]],bkr=[back_r[2],back_r[4]],bkl=[back_l[2],back_l[4]],jump=[J_TAKE,J_AIR,J_LAND],yorgun=[YG0,YG1],idle=[READY],kar=[KR0,KR1])
+if os.environ.get('BS_KEYS'): KEYS={k:KEYS[k] for k in os.environ['BS_KEYS'].split(',')}   # önizleme: yalnız bu poz grupları
 
 # ---------- sahne ----------
 bpy.ops.object.light_add(type='SUN',location=(1,-2,4)); sun=bpy.context.object; sun.data.energy=3.2; sun.rotation_euler=(math.radians(40),0,math.radians(20))
@@ -677,7 +689,7 @@ CW_,CH_=192,256
 if MODE!='stil': CW_,CH_=CW_*int(os.environ.get('BS_OLCEK','1')),CH_*int(os.environ.get('BS_OLCEK','1'))   # 2× hücre (yasin 2026-10-23 "doku kalitesi düşüktü"): oyunda büyütülüp bulanıklaşmasın
 sc.render.resolution_x=CW_; sc.render.resolution_y=CH_; sc.render.resolution_percentage=100
 bpy.ops.object.camera_add(); cam=bpy.context.object; sc.camera=cam; cam.data.type='ORTHO'; cam.data.ortho_scale=2.4  # büyük kenar (yükseklik) = 2.4 birim → ~107 px/birim; hamlede raket kadraja sığsın
-VIEWS={'me':(0,-1,1.35),'op':(0,1,1.35)}  # arkadan (ben) ve önden (rakip), ~53° yukarıdan
+VIEWS={'me':(0,-1,1.35),'op':(0,1,1.35),'yan':(1.3,-0.5,0.45),'on':(0.45,1.2,0.4)}   # yan/on: alçak açılı anahtar poz önizlemesi (BS_KEYBAKIS)  # arkadan (ben) ve önden (rakip), ~53° yukarıdan
 def setcam(v):
     d=Vector(VIEWS[v]).normalized(); cam.location=Vector((0,0,0.5))+d*4; cam.rotation_mode='XYZ'; el=math.atan2(d.z,math.hypot(d.x,d.y)); cam.rotation_euler=(math.pi/2-el,0,math.atan2(d.y,d.x)+math.pi/2)  # baş hep yukarıda (track_quat'ta roll kayıyordu)
 from bpy_extras.object_utils import world_to_camera_view as w2c
@@ -700,7 +712,7 @@ def set_mats(tag):
 def hide_bands(h):
     for o in objs:
         if o.get('tag') in ('bant','bilek'): o.hide_render=h
-meta={'cell':[CW_,CH_],'clips':{},'views':list(VIEWS),'pxPerUnit':CH_/2.4}
+meta={'cell':[CW_,CH_],'clips':{},'views':[v for v in VIEWS if v not in ('yan','on')],'pxPerUnit':CH_/2.4}
 # ---------- hakemler (yasin 2026-10-22: "hakemler daha gerçekçi olmalı, benim sporcularım gibi, sayıda hareket etmeli
 # sadece"). Aynı figür, hakem kıyafetiyle. Araştırma: arastirma/hakemler_sayida.md. Baş hakem (yüksek sandalye, file
 # hizası, kortun solunda) her sayıda skoru tablete girer; servis el değiştirince ("Service over") o tarafı açık elle,
@@ -786,7 +798,7 @@ if MODE=='keys':
     sc.cycles.samples=12; setcam('me'); i=0
     for name,ps in KEYS.items():
         for j,p in enumerate(ps):
-            build(p); hide_bands(False); render(f'{OUT}/key_{name}{j}_me.png'); setcam('op'); render(f'{OUT}/key_{name}{j}_op.png'); setcam('me'); i+=1
+            build(p); hide_bands(False); B_=os.environ.get('BS_KEYBAKIS','me,op').split(','); setcam(B_[0]); render(f'{OUT}/key_{name}{j}_me.png'); setcam(B_[1]); render(f'{OUT}/key_{name}{j}_op.png'); setcam('me'); i+=1
     print('KEYS DONE',i)
 else:
     row=0; ONLY=MODE[5:].split(',') if MODE.startswith('only:') else None   # 'only:a,b' = yalnız bu klipler render edilir, meta tümü

@@ -43,6 +43,7 @@ namespace BirdieSmash.EditorTools
                 DokuAyar.Denetle();  // 2026-10-27: her doku ASTC/boy/mip hedefinde mi (değilse yeniden içe aktarır, günlüğe satır basar)
                 Ayarla(Arg("-buildVersion"));
                 ReklamAyar();
+                GameAnalyticsAyar(BuildTargetGroup.iOS, RuntimePlatform.IPhonePlayer);
                 var opt = new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
@@ -166,6 +167,12 @@ namespace BirdieSmash.EditorTools
             // çağrılan IAP, AdMob ve UGS derlemeleri Assets/link.xml ile tümüyle korunur. TestFlight'ta satın alma ve ödüllü reklam
             // denenir; açılışta çökme olursa önce link.xml'e eksik derleme eklenir, budama geri alınmaz.
             PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.iOS, ManagedStrippingLevel.Low);
+            // 2026-12-12 (yasin: "App Store'da 140 MB… kaliteden ödün vermek istemiyoruz", "başla"): TF boyut dökümünde (Fastfile
+            // boyut_raporu) telefona inen ~117 MB'ın 65,5 MB'ı UnityFramework (IL2CPP kodu + SDK'lar). Dokular zaten ASTC (DokuAyar),
+            // animasyonlar Optimal (KarakterImport); kalan kaldıraç kod. OptimizeSize jenerik türler için ayrı C++ kopyası yerine
+            // tam paylaşılan kodu üretir: ikili küçülür, içerik ve görüntü kalitesi değişmez. Bedeli jenerik ağırlıklı sıcak yolda
+            // hafif yavaşlama; maç döngüsü ve Core ayırmasız düz dizilerle çalışır (5 Ara perf günü), ekran turu perf satırıyla izlenir.
+            PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.iOS, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
             PlayerSettings.stripEngineCode = true;
             // Yalnız dikey (HTML kabuğuyla aynı): otomatik döndürme kapalı.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
@@ -355,10 +362,19 @@ namespace BirdieSmash.EditorTools
         // InfoPlist.strings (ad + ATT), klasörler Xcode projesine "folder reference" olarak (paketin köküne aynen kopyalanır).
         // PBXProject yalnız iOS modülüyle derlenir: #if UNITY_IOS (iOS hedefinde Editor tanımlı; Linux ekran build'i ve
         // tool/unity_test derlemesi bu bloğu görmez). Hata build'i kırmaz, yalnız uyarı: dil satırı eksik kalır, oyun aynı çalışır.
-        // Yeni dil = DILLER'e bir satır (Asya dilleri mağaza metniyle birlikte).
+        // Yeni dil = DILLER'e bir satır.
         static readonly string[][] DILLER = {
             new[] { "en", "Birdie Smash", ATT_METNI, ARKADAS_METNI },
             new[] { "tr", "Birdie Smash", ATT_METNI_TR, ARKADAS_METNI_TR },
+            // 2026-12-13: badminton ülkeleri (pazarlama planı). Klasör adı Apple'ın dil kodu: Geleneksel Çince zh-Hant
+            // (oyun içi kod "zh"; Yerel.TercihDil "zh-Hant"ı zh'ye çevirir). Metinler oyun sözlüğüyle aynı çeviri turundan.
+            new[] { "id", "Birdie Smash", "Untuk menampilkan iklan yang lebih relevan. Jika tidak kamu izinkan, game tetap berjalan sama persis.", "Agar kamu bisa melihat teman Game Center di Birdie Smash dan mengajak mereka bertanding." },
+            new[] { "ms", "Birdie Smash", "Untuk menunjukkan iklan yang lebih relevan. Jika kamu tidak benarkan, permainan tetap berjalan sama.", "Supaya kamu boleh lihat kawan Game Center dalam Birdie Smash dan jemput mereka bertanding." },
+            new[] { "da", "Birdie Smash", "Bruges til at vise dig mere relevante reklamer. Hvis du ikke tillader det, fungerer spillet præcis som før.", "Så du kan se dine Game Center-venner i Birdie Smash og invitere dem til en kamp." },
+            new[] { "ja", "Birdie Smash", "より関連性の高い広告を表示するために使用します。許可しなくても、ゲームはまったく同じように遊べます。", "Birdie Smash で Game Center の友達を表示し、試合に招待するために使用します。" },
+            new[] { "ko", "Birdie Smash", "더 관련성 높은 광고를 보여 주는 데 사용돼요. 허용하지 않아도 게임은 똑같이 작동해요.", "Birdie Smash에서 Game Center 친구를 보고 경기에 초대할 수 있도록 사용돼요." },
+            new[] { "zh-Hant", "Birdie Smash", "用於向你顯示更相關的廣告。若不允許，遊戲運作完全相同。", "讓你在 Birdie Smash 中看到 Game Center 好友並邀請他們比賽。" },
+            new[] { "th", "Birdie Smash", "ใช้เพื่อแสดงโฆษณาที่ตรงกับคุณมากขึ้น หากไม่อนุญาต เกมก็ยังทำงานเหมือนเดิมทุกอย่าง", "เพื่อให้คุณเห็นเพื่อนใน Game Center ใน Birdie Smash และชวนมาแข่งได้" },
         };
         static void IosYerellestirme(string xcode)
         {
@@ -399,6 +415,9 @@ namespace BirdieSmash.EditorTools
                     var g = proj.AddFolderReference(ad, ad, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
                     proj.AddFileToBuild(hedef, g);
                 }
+                // 2026-12-14 Günün maçı bildirimi (Plugins/iOS/BirdieBildirim.mm): UNUserNotificationCenter UnityFramework hedefinde
+                // derlenir; modül otomatik bağlamasına güvenmeden çerçeve açıkça eklenir (GameKit gibi #import'la gelenler bugün de bağlı).
+                proj.AddFrameworkToProject(proj.GetUnityFrameworkTargetGuid(), "UserNotifications.framework", false);
                 proj.WriteToFile(pp);
                 Debug.Log("Birdie Smash: iOS dilleri yazıldı (" + string.Join(", ", yazilan.ToArray()) + ", ATT " + (att ? "var" : "yok") + ")");
 #else
@@ -406,6 +425,115 @@ namespace BirdieSmash.EditorTools
 #endif
             }
             catch (Exception e) { Debug.LogWarning("Birdie Smash: iOS yerelleştirme atlandı: " + e.Message); }
+        }
+
+        // GameAnalytics (2026-12-14, yasin: "Analitik ekle" → GameAnalytics; Game/OlcumUnity). Anahtarlar repoda yok: ios-testflight.yml
+        // GitHub sırlarını (GA_GAME_KEY, GA_SECRET_KEY) -gaGameKey/-gaSecretKey ile geçirir ve yalnız o zaman paketi manifest'e ekler
+        // (tool/ga_paket.py). Burada paketin Settings varlığı (Resources/GameAnalytics/Settings.asset, .gitignore'da) yazılır ve
+        // BIRDIE_GA simgesi açılır. Anahtar ya da paket yoksa simge kapanır: oyun bugünkü gibi derlenir, olaylar yalnız günlükte.
+        // Paket türüne derleme bağımlılığı yok (yansıma): paketsiz Editor'de de bu dosya derlenir.
+        const string GA_SIMGE = "BIRDIE_GA", GA_SIMGE_UZUN = "BIRDIE_GA_UZUN_ENUM", GA_AYAR = "Assets/Resources/GameAnalytics/Settings.asset";
+        static void GameAnalyticsAyar(BuildTargetGroup grup, RuntimePlatform plat)
+        {
+            string oyun = Anahtar("-gaGameKey", "GA_GAME_KEY"), gizli = Anahtar("-gaSecretKey", "GA_SECRET_KEY");
+            bool ayar = oyun != null && gizli != null && GaAyarYaz(plat, oyun, gizli);
+            // Uyum denetimi (2026-12-14): Game/OlcumUnity'nin çağırdığı her tür ve yöntem pakette var mı? Yoksa simge açılmaz ve
+            // derleme ölçümsüz biter (paket adı değişen bir SDK sürümü TestFlight'ı düşürmesin).
+            bool uzun = false; string eksik = ayar ? GaUyum(out uzun) : null;
+            bool acik = ayar && eksik == null;
+            var hedef = UnityEditor.Build.NamedBuildTarget.FromBuildTargetGroup(grup);
+            var simge = PlayerSettings.GetScriptingDefineSymbols(hedef).Split(';').Where(x => x.Length > 0 && x != GA_SIMGE && x != GA_SIMGE_UZUN).ToList();
+            if (acik) { simge.Add(GA_SIMGE); if (uzun) simge.Add(GA_SIMGE_UZUN); }
+            PlayerSettings.SetScriptingDefineSymbols(hedef, string.Join(";", simge));
+            Debug.Log("[CiBuild] GameAnalytics " + (acik ? "açık (BIRDIE_GA" + (uzun ? ", uzun enum" : "") + ")" : oyun == null || gizli == null ? "kapalı: GA_GAME_KEY / GA_SECRET_KEY yok" : !ayar ? "kapalı: ayar yazılamadı" : "kapalı: SDK uyumsuz: " + eksik));
+        }
+        static string Anahtar(string arg, string ortam)
+        {
+            string v = Arg(arg); if (string.IsNullOrEmpty(v) || v.StartsWith("-")) v = Environment.GetEnvironmentVariable(ortam);
+            v = v != null ? v.Trim().Trim('"', '\'') : null; return string.IsNullOrEmpty(v) || v.StartsWith("-") ? null : v;
+        }
+        static bool GaAyarYaz(RuntimePlatform plat, string oyun, string gizli)
+        {
+            try
+            {
+                Type t = null;
+                foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { t = a.GetType("GameAnalyticsSDK.Setup.Settings"); if (t != null) break; }
+                if (t == null) { Debug.LogWarning("[CiBuild] GameAnalytics paketi yok (GameAnalyticsSDK.Setup.Settings)"); return false; }
+                var ayar = AssetDatabase.LoadAssetAtPath(GA_AYAR, t) as ScriptableObject;
+                if (ayar == null)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(GA_AYAR));
+                    ayar = ScriptableObject.CreateInstance(t); AssetDatabase.CreateAsset(ayar, GA_AYAR);
+                }
+                // Platform satırı: paketin kendi AddPlatform'u (oyun/gizli anahtar listelerini de büyütür); dizin Platforms'tan.
+                var pf = t.GetField("Platforms"); var liste = pf != null ? pf.GetValue(ayar) as System.Collections.Generic.List<RuntimePlatform> : null;
+                if (liste == null) { Debug.LogWarning("[CiBuild] GameAnalytics: Settings.Platforms bulunamadı"); return false; }
+                int i = liste.IndexOf(plat);
+                if (i < 0)
+                {
+                    var ekle = t.GetMethod("AddPlatform", new[] { typeof(RuntimePlatform) });
+                    if (ekle == null) { Debug.LogWarning("[CiBuild] GameAnalytics: Settings.AddPlatform bulunamadı"); return false; }
+                    ekle.Invoke(ayar, new object[] { plat }); i = liste.IndexOf(plat);
+                }
+                var ok = t.GetMethod("UpdateGameKey", new[] { typeof(int), typeof(string) }); var sk = t.GetMethod("UpdateSecretKey", new[] { typeof(int), typeof(string) });
+                if (i < 0 || ok == null || sk == null) { Debug.LogWarning("[CiBuild] GameAnalytics: anahtar yazma yöntemleri bulunamadı"); return false; }
+                ok.Invoke(ayar, new object[] { i, oyun }); sk.Invoke(ayar, new object[] { i, gizli });
+                // Kaynak olayları yalnız kayıtlı para birimi ve öğe türleriyle kabul edilir (Game/OlcumUnity.TUY_PARA, TUY_TURLERI).
+                ListeYaz(t, ayar, "ResourceCurrencies", new[] { "Tuy" });
+                ListeYaz(t, ayar, "ResourceItemTypes", new[] { "mac", "dukkan", "menu", "diger" });
+                EditorUtility.SetDirty(ayar); AssetDatabase.SaveAssets();
+                var gk = t.GetMethod("GetGameKey", new[] { typeof(int) });   // geri oku (yazıldı mı); anahtar günlüğe basılmaz
+                if (gk != null && (gk.Invoke(ayar, new object[] { i }) as string) != oyun) { Debug.LogWarning("[CiBuild] GameAnalytics: oyun anahtarı geri okunamadı"); return false; }
+                return true;
+            }
+            catch (Exception e) { Debug.LogWarning("[CiBuild] GameAnalytics ayarı yazılamadı: " + (e.InnerException ?? e).Message); return false; }
+        }
+
+        static void ListeYaz(Type t, object ayar, string alan, string[] degerler)
+        {
+            var f = t.GetField(alan); var l = f != null ? f.GetValue(ayar) as System.Collections.Generic.List<string> : null;
+            if (l == null) { Debug.LogWarning("[CiBuild] GameAnalytics: Settings." + alan + " bulunamadı; Tüy kaynak olayları reddedilebilir"); return; }
+            foreach (var d in degerler) if (!l.Contains(d)) l.Add(d);
+        }
+        // Game/OlcumUnity.GaHedef'in kullandığı API. Eksik bir şey varsa adını döner (null = tam uyum). uzun: enumlar belgelerdeki
+        // iç içe ve uzun adlı biçimde (GA_Resource.GAResourceFlowType.GAResourceFlowTypeSource).
+        static string GaUyum(out bool uzun)
+        {
+            uzun = false;
+            Type ga = null;
+            foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { ga = a.GetType("GameAnalyticsSDK.GameAnalytics"); if (ga != null) break; }
+            if (ga == null) return "GameAnalyticsSDK.GameAnalytics";
+            if (!typeof(MonoBehaviour).IsAssignableFrom(ga)) return "GameAnalytics MonoBehaviour değil";
+            var asm = ga.Assembly; var eksik = new System.Collections.Generic.List<string>();
+            Func<string, Type[], System.Reflection.MethodInfo> yontem = (ad, p) => ga.GetMethod(ad, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static, null, p, null);
+            Func<string, string[], Type> enm = (ad, uyeler) =>
+            {
+                Type e = asm.GetType(ad);
+                if (e == null) foreach (var x in AppDomain.CurrentDomain.GetAssemblies()) { e = x.GetType(ad); if (e != null) break; }
+                if (e == null || !e.IsEnum) return null;
+                var adlar = Enum.GetNames(e); return uyeler.All(u => adlar.Contains(u)) ? e : null;
+            };
+            var aksiyon = enm("GameAnalyticsSDK.GAAdAction", new[] { "Show", "Clicked", "RewardReceived", "FailedShow" });
+            var tur = enm("GameAnalyticsSDK.GAAdType", new[] { "Banner", "RewardedVideo" });
+            var ilerD = enm("GameAnalyticsSDK.GAProgressionStatus", new[] { "Complete", "Fail" });
+            var kayD = enm("GameAnalyticsSDK.GAResourceFlowType", new[] { "Source", "Sink" });
+            var ilerU = enm("GameAnalyticsSDK.GA_Progression+GAProgressionStatus", new[] { "Complete", "Fail" });
+            var kayU = enm("GameAnalyticsSDK.GA_Resource+GAResourceFlowType", new[] { "GAResourceFlowTypeSource", "GAResourceFlowTypeSink" });
+            Type iler, kay;
+            if (ilerD != null && kayD != null) { iler = ilerD; kay = kayD; }
+            else if (ilerU != null && kayU != null) { iler = ilerU; kay = kayU; uzun = true; }
+            else { iler = null; kay = null; eksik.Add("GAProgressionStatus/GAResourceFlowType"); }
+            if (aksiyon == null) eksik.Add("GAAdAction"); if (tur == null) eksik.Add("GAAdType");
+            var s = typeof(string);
+            if (yontem("Initialize", Type.EmptyTypes) == null) eksik.Add("Initialize()");
+            if (yontem("NewDesignEvent", new[] { s }) == null) eksik.Add("NewDesignEvent(string)");
+            if (yontem("NewDesignEvent", new[] { s, typeof(float) }) == null) eksik.Add("NewDesignEvent(string,float)");
+            if (yontem("NewBusinessEvent", new[] { s, typeof(int), s, s, s }) == null) eksik.Add("NewBusinessEvent");
+            if (yontem("SetEnabledEventSubmission", new[] { typeof(bool) }) == null) eksik.Add("SetEnabledEventSubmission");
+            if (aksiyon != null && tur != null && yontem("NewAdEvent", new[] { aksiyon, tur, s, s }) == null) eksik.Add("NewAdEvent");
+            if (iler != null && yontem("NewProgressionEvent", new[] { iler, s, s }) == null) eksik.Add("NewProgressionEvent");
+            if (kay != null && yontem("NewResourceEvent", new[] { kay, s, typeof(float), s, s }) == null) eksik.Add("NewResourceEvent");
+            return eksik.Count == 0 ? null : string.Join(", ", eksik);
         }
 
         static string Arg(string name)

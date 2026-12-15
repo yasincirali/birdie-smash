@@ -38,6 +38,9 @@ namespace BirdieSmash.Game
         static readonly Sekme[] SEKME_SIRA = { Sekme.Oyna, Sekme.Kariyer, Sekme.Soyunma, Sekme.Atolye, Sekme.Profil };   // çubukta görünen sıra
 
         public Sekme AktifSekme { get { return gez.sekme; } }
+        // Ölçüm ekran adı (Core/Olcum.Ekran; çevrilmez): açık sayfa (Gezinti sabitleri) ya da sekme.
+        static readonly string[] SEKME_OLCUM = { "oyna", "kariyer", "dolap", "profil", "atolye" };
+        public string OlcumEkran { get { var u = gez.Ust; if (u != null) return u; int i = (int)gez.sekme; return i >= 0 && i < SEKME_OLCUM.Length ? SEKME_OLCUM[i] : "menu"; } }
         // Gizli kare hızı göstergesinin ekran adı (Hud.FpsEkran; HTML ile aynı adlar, çevrilmez).
         public string FpsAdi
         {
@@ -115,6 +118,7 @@ namespace BirdieSmash.Game
             sayfa.RegisterCallback<PointerUpEvent>(e => KenarBirak(), TrickleDown.TrickleDown);
             sayfa.RegisterCallback<PointerCancelEvent>(e => KenarBirak(), TrickleDown.TrickleDown);
             DuyarliGuncelle();   // 2026-10-27: boyut sınıfı (kısa / geniş) ilk kurulumdan önce: kodda yazılan boyutlar ona bakar (Duyarli.cs)
+            L.YedekKur(doc.panelSettings);   // 2026-12-13: Asya harfleri için yedek yazı tipleri (dil seçicideki adlar her dilde)
             HepsiniKur(); kuruldu = true;
         }
 
@@ -141,7 +145,7 @@ namespace BirdieSmash.Game
             }
             if (!gor) { if (root.afis.Acik) root.afis.Kapat(); SahneCiz(true, false); ReklamSdk.Serit(null); return; }
             if (!temaFontVar) TemaFontOku();
-            float k = Ayar.MenuYaziK; if (Mathf.Abs(k - K) > .001f || sonDil != Ayar.dil) { K = k; sonDil = Ayar.dil; HepsiniKur(); KurSol(); }
+            float k = Ayar.MenuYaziK; if (Mathf.Abs(k - K) > .001f || sonDil != Ayar.dil) { K = k; sonDil = Ayar.dil; L.YedekKur(doc.panelSettings); HepsiniKur(); KurSol(); }
             if (Ayar.reduce != sonReduce) { sonReduce = Ayar.reduce; kok.EnableInClassList("az-hareket", sonReduce); }
             GuvenliAlan();
             if (root.afis != null) root.afis.Dondur = gez.AcikAltSayfa != null;   // alt sayfa afişi örter: dans/nefes durur (Afis.Dondur)
@@ -246,7 +250,7 @@ namespace BirdieSmash.Game
         }
 
         // ---- gezinti ----
-        public void SekmeAc(Sekme s) { var once = gez.sekme; bool sayfaYok = gez.Ust == null; bool d = gez.SekmeSec(s); if (d && !BasisCaldi()) { root.sfx.UiSes("sekme"); Yerel.Hap("tick"); } Uygula(once, d); if (!d && sayfaYok) BasaKaydir(); }
+        public void SekmeAc(Sekme s) { Olcum.Dugme("sekme_" + SEKME_OLCUM[(int)s], null); var once = gez.sekme; bool sayfaYok = gez.Ust == null; bool d = gez.SekmeSec(s); if (d && !BasisCaldi()) { root.sfx.UiSes("sekme"); Yerel.Hap("tick"); } Uygula(once, d); if (!d && sayfaYok) BasaKaydir(); }
         // 2026-11-19 inceleme (fikir 07:06 #2, HIG sistem kalıbı): seçili sekmeye ikinci dokunuş, açık sayfa yoksa listeyi başa
         // kaydırır (iOS sekme çubuğu davranışı; Kariyer 8 tur, Dükkân uzun). Açık sayfa varken ilk dokunuş köke döner (eskisi gibi).
         // .25 sn ease-out, hareketi azaltta anında; yalnız scrollOffset değişir, sekme yeniden kurulmaz.
@@ -257,7 +261,7 @@ namespace BirdieSmash.Game
             if (Ayar.reduce) { sv.scrollOffset = Vector2.zero; return; }
             float y0 = sv.scrollOffset.y, t0 = Time.realtimeSinceStartup;
             sv.schedule.Execute(() => { float t = Mathf.Clamp01((Time.realtimeSinceStartup - t0) / .25f); t = 1 - (1 - t) * (1 - t) * (1 - t); sv.scrollOffset = new Vector2(sv.scrollOffset.x, y0 * (1 - t)); Kalite.Hareket(); })
-                .Every(16).Until(() => sv.scrollOffset.y <= 0);
+                .Every(0).Until(() => sv.scrollOffset.y <= 0);   // 2026-12-04 inceleme (fikir 12:06 #2): Every(16) ProMotion'da (Kalite 120 Hz) değeri iki karede bir yazıyordu, kaydırma/sayaç titriyordu; değer süre bazlı (unscaledTime), Every(0) her karede.
         }
         public void AyarlarAc() { var once = gez.sekme; gez.Ac(Gezinti.AYAR); Uygula(once, true); }
         public void SeviyeYoluAc() { var once = gez.sekme; gez.Ac(Gezinti.SEVIYE); Uygula(once, true); }
@@ -356,19 +360,29 @@ namespace BirdieSmash.Game
         // Kirlet de Uygula'yı çağırır: Kariyer'de ilk Uygula atlanır, yoksa sekme iki kez kurulur ve basamak anı (bir kez oynar,
         // BasamakAniHazirla değeri hemen yazar) ilk, hemen sökülen kurulumda tükenir. Oyna yolu bugünkü gibi.
         public void MenuyeDon() { MenuyeDon(Sekme.Oyna); }
-        public void MenuyeDon(Sekme hedef) { supurOynadi = false; MagazaOnIsit(); var once = gez.sekme; kariyerTur = -1; gez.SekmeSec(hedef); if (hedef == Sekme.Oyna) Uygula(once, false); Kirlet(); if (OyuncuSecGerekli()) OyuncuSecAc(); }   // harita yeniden sıradakinin turunu açar (yeni tur açılmış olabilir)
+        public void MenuyeDon(Sekme hedef) { supurOynadi = false; MagazaOnIsit(); var once = gez.sekme; kariyerTur = -1; gez.SekmeSec(hedef); if (hedef == Sekme.Oyna) Uygula(once, false); Kirlet(); if (OyuncuSecGerekli()) { sekmeBekle = true; SekmeCubuguGorunur(); OyuncuSecAc(); } }   // harita yeniden sıradakinin turunu açar (yeni tur açılmış olabilir)
 
         void Uygula(Sekme once, bool anim)
         {
             if (kok == null || sekmeKok[0] == null) return;   // iskelet kurulmadan çağrıldı (gezinti durumu yine de güncel)
+            SekmeBekleBitir();   // 2026-12-14 (B3): ilk "Oyuncunu seç" kapandıysa sekme çubuğu belirir
             var s = gez.sekme; string ustS = gez.Ust; bool tamSayfa = ustS != null && !Gezinti.AltSayfa(ustS);
             // Yığındaki son tam sayfa (alt sayfa açıkken altında duran)
             string tam = null; if (tamSayfa) tam = ustS; else if (gez.Derinlik > 1) tam = gez.Acik(Gezinti.LISANS) ? Gezinti.LISANS : gez.Acik(Gezinti.NASIL) ? Gezinti.NASIL : gez.Acik(Gezinti.AYAR) ? Gezinti.AYAR : gez.Acik(Gezinti.ANTRENMAN) ? Gezinti.ANTRENMAN : null;
+            // 2026-12-04 (yasin, menü son taraması: "Tüy dükkanına gidince altta seçili sekmeyi kaldır, geri gelince previous state
+            // gelmeli"): üst çubuktan açılan Tüy dükkânı ve Ayarlar hiçbir sekmenin sayfası değil; altta sekme seçili görünmesi
+            // (ör. Atölye) dükkânı o sekmenin altında sanıyordu. Bu sayfalarda çubukta seçim ve kapsül yok; gez.sekme değişmez,
+            // Geri aynı sekmeye ve seçimine döner.
+            bool sekmesiz = gez.Acik(Gezinti.DUKKAN) || gez.Acik(Gezinti.AYAR);
+            // display değil opacity (2026-12-04 inceleme, fikir 22:09 #4): USS'in display kararı (kısa/eski temalarda gizli) hep geçerli,
+            // sekmesiz sayfada kapsül .15 sn solar, Geri'de aynı sürede belirir; hareketi azaltta anında (.az-hareket).
+            if (gosterge != null) { if (sekmesiz) gosterge.style.opacity = 0; else gosterge.style.opacity = StyleKeyword.Null; }
             for (int i = 0; i < SEKME_N; i++)
             {
                 bool on = (int)s == i; sekmeKok[i].style.display = on && tam == null ? DisplayStyle.Flex : DisplayStyle.None;
                 if (sekmeDugme[i] != null)
                 {
+                    on &= !sekmesiz;
                     sekmeDugme[i].EnableInClassList("sekme--secili", on); var b = sekmeDugme[i].userData as ErisimBilgi; if (b != null) b.secili = on;
                     var im = sekmeDugme[i].Q<Image>(null, "sekme-ikon"); if (im != null) im.tintColor = on ? CTA_MUREKKEP : SEKME_SOLUK;   // 2026-11-22 Stadyum Pop: beyaz çubuk, seçili sarı hap üstünde mürekkep   // seçili: limon dolgu üstünde koyu simge; 2026-10-27 yön C: dolgu yok, turuncu simge
                 }
@@ -459,6 +473,8 @@ namespace BirdieSmash.Game
             // 2026-11-27 inceleme (fikir 07:06 #8, takılma): maç başında bırakılan vitrin RT'si ilk Dolap dokunuşunda figür çizimi ve
             // Dolap kurulumuyla aynı karede yeniden ayrılıyordu. Menü durgunken yalnız ayırma (çizim yok); tikte tek ağır iş.
             if (root != null && root.ekran == Ekran.Menu && root.vitrin != null && !root.vitrin.gameObject.activeSelf && root.vitrin.Bosaltildi && Kalite.MenuDurgun) { root.vitrin.RtIsit(); return; }
+            // 2026-12-05 inceleme (fikir 17:09 #4): Kariyer kirliyken sıradaki turun mekân resmi arka planda (MekanSahne.Isit; tur aynıysa iş yok).
+            if (kirli[(int)Sekme.Kariyer] && gez.sekme != Sekme.Kariyer && root != null && root.ekran == Ekran.Menu && Kalite.MenuDurgun) { int sr = Ayar.ilerleme.Siradaki(); MekanSahne.Isit(sr >= 0 ? KariyerVeri.TurOf(sr) : KariyerVeri.TUR - 1); }
             if (root == null || root.vitrin == null || !root.vitrin.gameObject.activeSelf || !Kalite.MenuDurgun) return;
             if (dokunusSay == portreDokunus) return; portreDokunus = dokunusSay;
             string pa = Ayar.model + PlayerView.Benim().Anahtar(); if (pa == portreIsitilen) return;
@@ -830,7 +846,7 @@ namespace BirdieSmash.Game
         // Koşul AnaEkran'ın ilk açılış koşuluyla aynı (antrenman görülmedi, galibiyet yok, bekleyen maç yok); antrenman
         // bitince düşer, yani kaybeden oyuncu menüsüz kalmaz. Devirle gelen galibiyetli oyuncu çubuğu hep görür.
         // Ayarlar düğmesi ve Tüy hapı üst şeritte kalır (Gizlilik/Destek ilk ekrandan erişilebilir, App Store).
-        bool IlkAcilis => !Ayar.antrenman && Ayar.wins == 0 && (root == null || !root.bekleyen);
+        bool IlkAcilis => !Ayar.antrenman && Ayar.wins == 0 && (root == null || !root.BekleyenVar);
         // 2026-11-23 (yasin "Beyaz alt bant incelmeli", seçim "Alt bant C"): sekme çubuğu kenarlardan ayrık yüzen beyaz hap.
         // Ev çizgisi payı artık çubuğun içine dolgu olarak girmiyor (bant o kadar kalınlaşıyordu); hap, payın bir kısmı kadar
         // yukarıda durur, altında zemin görünür. Akışta kalır: içerik hapın üstünde biter, her sayfaya ayrı alt boşluk gerekmez.
@@ -838,7 +854,25 @@ namespace BirdieSmash.Game
         // 2026-11-30 (yasin, yakın çekim: "navigation tabbar merkeze ortalanmamış, tam merkezde olmalı ikonlar"): alt iç pay burada 0'a
         // çekiliyordu (eski tam genişlik bandın ev çizgisi dolgusundan kalma), üst pay 6 kalıyordu; simgeler çubuğun ve sarı hapın
         // ortasından 3 pt aşağıdaydı. İç pay artık yalnız USS'ten, üstte ve altta eşit.
-        void SekmeCubuguGorunur() { if (sekmeCubugu != null) sekmeCubugu.style.display = IlkAcilis ? DisplayStyle.None : DisplayStyle.Flex; }
+        // 2026-12-14 (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B3): ilk maçtan dönüşte karakter seçimi,
+        // beş sekme ve reklam rızası aynı anda geliyordu. Sıra artık tek tek: (1) ilk maçtan dönüşte yalnız "Oyuncunu seç"; sekme
+        // çubuğu o sayfa kapanana kadar gizli (sekmeBekle), kapanınca .25 sn'de belirir; (2) hareket sorusu ikinci maça basınca
+        // (ArkadasEkran.HareketOnce); (3) reklam rızası ikinci maç bittikten sonra (ReklamSdk.RizaZamani).
+        bool sekmeBekle;
+        void SekmeCubuguGorunur() { if (sekmeCubugu != null) sekmeCubugu.style.display = IlkAcilis || sekmeBekle ? DisplayStyle.None : DisplayStyle.Flex; }
+        void SekmeBekleBitir()
+        {
+            if (!sekmeBekle || gez.Acik(Gezinti.SEC)) return; sekmeBekle = false; SekmeCubuguGorunur();
+            if (sekmeCubugu == null || Ayar.reduce) return; var v = sekmeCubugu; v.style.transitionDuration = SURE_SIFIR; v.style.opacity = 0f;
+            v.schedule.Execute(() =>
+            {
+                v.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+                v.style.transitionDuration = new List<TimeValue> { new TimeValue(.25f, TimeUnit.Second) };
+                v.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOut) };
+                v.style.opacity = 1f;
+            }).StartingIn(20);
+            v.schedule.Execute(() => { v.style.opacity = StyleKeyword.Null; v.style.transitionProperty = StyleKeyword.Null; v.style.transitionDuration = StyleKeyword.Null; v.style.transitionTimingFunction = StyleKeyword.Null; }).StartingIn(320);
+        }
 
         // 2026-12-02 inceleme (fikir 22:11 #4): yazı boyutu ya da dil değişince (Ayarlar ya da iOS Dynamic Type dönüşü) üst şerit ve
         // açık sayfa aynı karede büyüyüp yeniden akıyordu; "bozuldu mu" hissi. iOS'taki gibi içerik saydamdan .15 sn ease-out ile
@@ -988,7 +1022,7 @@ namespace BirdieSmash.Game
             ayar.AddManipulator(new Clickable(AyarlarAc)); Erisim.Etiket(ayar, L.T("Ayarlar"), "dugme"); ust.Add(ayar);
         }
         // Binlik ayraçlı sayı (Türkçe nokta, İngilizce virgül): 1.240 Tüy.
-        public static string Sayi(int n) { return n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", L.En ? "," : "."); }
+        public static string Sayi(int n) { return n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", L.Binlik); }
 
         // ---- 2026-10-26 Yayın Gecesi: Oyna zemini (a-arena) ----
         // Katmanlar (arkadan öne): iki projektör ışığı (sol limon, sağ gök; a-flood), karartma gradyanı (a-fade: üst şerit ve
@@ -1373,15 +1407,23 @@ namespace BirdieSmash.Game
         // 2026-11-23 alt bant detayları 2-4 (yasin: "zekice düşünülmüş detaylar", detay sayfası Sn5jD8h6dR7U8MAR8DGoik). Yalnız gerçek
         // veriden, sayı yok, baskı dili yok:
         //  - Atölye noktası: Tüy'ün ve seviyenin yettiği bir yükseltme ya da alınabilir model varsa (GameRoot.YukseltAlinir, maç
-        //    sonu kartının "hazır" kararıyla aynı hesap). Dolap ve Profil'de "yeni" kaydı tutulmadığı için nokta yok (uydurma yok).
+        //    sonu kartının "hazır" kararıyla aynı hesap). Profil'de "yeni" kaydı tutulmadığı için nokta yok (uydurma yok); Dolap noktası 2026-12-05'ten beri kayıtla (dolapNokta).
         //  - Kariyer halkası: kupa simgesinin çevresinde bu turun durak ilerlemesi (Durak n/6), Kariyer tamamsa yok.
         //  - Yarım maç: bitmemiş maç (root.bekleyen) varsa Oyna simgesinde küçük duraklat işareti.
         // Sekme değişince ve çubuk kurulunca hesaplanır (karede değil); öğeler simge kabının çocuğu, dokunuş almaz.
-        VisualElement atolyeNokta, devamIsaret;
+        VisualElement atolyeNokta, devamIsaret, dolapNokta;
+        // 2026-12-05 inceleme (fikir 17:09 #5): seviye atlayınca açılan görünüm eşyasının (forma/saç/ten rengi, tip, tarz, ayakkabı…;
+        // Atölye'nin raket modelleri sayılmaz) Dolap'a yolu yalnız maç sonu ve Profil satırındaydı. Kayıt artık var
+        // (tuytop_dolap_gorulen_sv = Dolap'a son girişteki seviye), nokta uydurma değil: aradaki seviyelerde görünüm eşyası açıldıysa
+        // Dolap simgesinde Atölye'nin yazısız noktası; Dolap açılınca söner. Mevcut oyuncuda ilk okumada kayıt bugünkü seviye (eski
+        // seviyeler için nokta yok). Sayı, "YENİ" yazısı, kart rozeti yok. Tarama yalnız seviye aralığı değişince.
+        const string DOLAP_SV = "tuytop_dolap_gorulen_sv";
+        int dolapGorSv = int.MinValue, dolapHesapA = -1, dolapHesapB = -1; bool dolapYeni;
         void IsaretKur()
         {
             VisualElement Kap(Sekme s) { var d = sekmeDugme[(int)s]; return d != null ? d.Q<VisualElement>(null, "sekme-ikon-kap") : null; }
             var ka = Kap(Sekme.Atolye); atolyeNokta = null; if (ka != null) { atolyeNokta = new VisualElement(); atolyeNokta.AddToClassList("sekme-nokta"); atolyeNokta.pickingMode = PickingMode.Ignore; ka.Add(atolyeNokta); }
+            var kd = Kap(Sekme.Soyunma); dolapNokta = null; if (kd != null) { dolapNokta = new VisualElement(); dolapNokta.AddToClassList("sekme-nokta"); dolapNokta.pickingMode = PickingMode.Ignore; kd.Add(dolapNokta); }
             // 2026-11-26 inceleme (fikir 02:06 #4): Kariyer simgesinin arkasındaki ilerleme halkası kalktı. Yeni oyuncuda yalnız gri iz
             // çiziliyordu (beyaz bantta "kilitli/basılı sekme" gibi okundu), dolgusu §8 rol tablosunda olmayan yeşildi; Kariyer A'da
             // ilerlemenin tek ölçüsü sayfanın içindeki duraklar. Alınacak bir şey olursa Atölye'nin tek nokta kalıbı (sekme-nokta).
@@ -1394,7 +1436,17 @@ namespace BirdieSmash.Game
         void IsaretGuncelle()
         {
             if (atolyeNokta != null) atolyeNokta.style.display = root != null && root.YukseltAlinir(Ayar.gear.Seviye()) ? DisplayStyle.Flex : DisplayStyle.None;
-            bool yarim = root != null && root.bekleyen;
+            int sv = Ayar.gear.Seviye();
+            if (dolapGorSv == int.MinValue) { dolapGorSv = PlayerPrefs.GetInt(DOLAP_SV, -1); if (dolapGorSv < 0) dolapGorSv = -2; }
+            if (dolapGorSv == -2 || (gez.sekme == Sekme.Soyunma && dolapGorSv != sv)) { dolapGorSv = sv; PlayerPrefs.SetInt(DOLAP_SV, sv); Ayar.KaydetSonra(); }
+            if (dolapHesapA != dolapGorSv || dolapHesapB != sv)
+            {
+                dolapHesapA = dolapGorSv; dolapHesapB = sv; dolapYeni = false;
+                for (int s2 = dolapGorSv + 1; s2 <= sv && !dolapYeni; s2++) foreach (var a in Karakter.AcilanlarTurlu(s2)) if (a[0] != null && a[0] != "Unvan") { dolapYeni = true; break; }
+            }
+            if (dolapNokta != null) dolapNokta.style.display = dolapYeni ? DisplayStyle.Flex : DisplayStyle.None;
+            var db = sekmeDugme[(int)Sekme.Soyunma] != null ? sekmeDugme[(int)Sekme.Soyunma].userData as ErisimBilgi : null; if (db != null) db.deger = dolapYeni ? L.T("Yeni açılan eşya var") : null;
+            bool yarim = root != null && root.BekleyenVar;
             if (devamIsaret != null) devamIsaret.style.display = yarim ? DisplayStyle.Flex : DisplayStyle.None;
             var ob = sekmeDugme[(int)Sekme.Oyna] != null ? sekmeDugme[(int)Sekme.Oyna].userData as ErisimBilgi : null; if (ob != null) ob.deger = yarim ? L.T("Yarım kalan maç var") : null;
         }

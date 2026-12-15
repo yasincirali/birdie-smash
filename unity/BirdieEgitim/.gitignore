@@ -1,0 +1,16 @@
+# Unity üretir
+Library/
+Temp/
+Logs/
+UserSettings/
+obj/
+Build/
+*.csproj
+*.sln
+# tool/mlagents/hazirla.sh oyundan kopyalar: tek kaynak unity/BirdieSmash, burada elle düzenlenmez
+Assets/Core/
+Assets/Core.meta
+Assets/Resources/veri/
+Assets/Resources/veri.meta
+# mlagents-learn çıktısı
+results/

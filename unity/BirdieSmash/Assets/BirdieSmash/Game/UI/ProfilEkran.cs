@@ -21,6 +21,11 @@ namespace BirdieSmash.Game
         static readonly string[,] BASARIM = {
             { Basarim.ANTRENMAN, "Antrenmanı bitir" }, { Basarim.AKIS, "Akışa gir" }, { Basarim.RALLI20, "20 vuruşluk ralli" },
             { Basarim.SICRAMA, "Sıçrayarak smaç" }, { Basarim.GOREV3, "Bir maçta 3 görev" } };
+        // 2026-12-04 inceleme (fikir 07:06 #5): "Akışa gir" ve "Sıçrayarak smaç" oyunda öğretilmeyen mekanikler; hedef görünüyor, yol
+        // görünmüyordu. Kilitli satıra dokununca altında tek cümle koşul açılır (metinler geliştirme thread'inden, Match.cs:705–712 ve :751).
+        static readonly string[,] BASARIM_IPUCU = {
+            { Basarim.AKIS, "Maçta üst üste dört vuruşu tam ortadan vur." },
+            { Basarim.SICRAMA, "Smaç gücün dolunca sıçrayarak smaç at ve sayıyı o vuruşla al." } };
 
         // Başarımın oyuncuya görünen adı (Profil listesi ve maç sonu kartı aynı adı kullanır; 2026-11-11).
         public static string BasarimAdi(string id)
@@ -55,27 +60,52 @@ namespace BirdieSmash.Game
             // Taslaktaki "Güç 87" yerine dünya sırası: oyuncunun tek sayılık gücü yok (Hikaye.Guc yalnız rakip merdiveni);
             // uydurma sayı yazılmaz. Dünya sırası Kariyer hikâyesindeki gerçek sayı (kazanılan basamaktan).
             var kart = Kart("profil-kart"); kart.AddToClassList("dokunulur"); if (K >= 1.35f) kart.AddToClassList("profil-kart--dikey"); c.Add(kart);
-            kart.AddManipulator(new Clickable(() => { Tik(); SekmeAc(Sekme.Soyunma); }));
+            bool[] kartAdDuzen = { false };   // ad düzenlenirken kart Dolap'a gitmez (aşağıda adKip yazar)
+            kart.AddManipulator(new Clickable(() => { if (kartAdDuzen[0]) return; Tik(); SekmeAc(Sekme.Soyunma); }));
             var r = Satir("profil-ust"); r.pickingMode = PickingMode.Ignore; kart.Add(r);
             var av = new VisualElement(); av.AddToClassList("avatar"); av.AddToClassList("profil-yuz"); av.pickingMode = PickingMode.Ignore; av.style.backgroundColor = Kit.Hex(Ayar.FORMA); BenAvatar(av, 48); r.Add(av);
             var ad = new VisualElement(); ad.AddToClassList("esnek-yatay"); ad.pickingMode = PickingMode.Ignore; r.Add(ad);
-            var adY = Yazi(p.Ad ?? L.T("Oyuncu"), 24, "kalin"); ad.Add(adY); var unY = Yazi(L.T(un.ad) + Karakter.KademeEki(un, p), 14, "kalin"); ad.Add(unY); SozcukSigdir(unY);   // 2026-11-07: ×2'de "Neighbourhoo/d" bölünüyordu
+            // 2026-12-05 (yasin "tüm yap fikirlerini yap"; fikir 29 Kas 17:06 #1, Brawl Stars/Clash Royale kalıbı): ad kartın
+            // üstünde yerinde değişir. Önce sayfanın ortasında ayrı "Adın" grubu (başlık + alan + gizlilik cümlesi) vardı, ad iki yerde
+            // yazıyordu. Kalem 44 pt ayrı hedef (kartın Dolap dokunuşuna geçmez); alan aynı yerde açılır, gizlilik cümlesi yalnız düzenlerken.
+            var adSatir = new VisualElement(); adSatir.AddToClassList("profil-ad-satir"); adSatir.pickingMode = PickingMode.Ignore; ad.Add(adSatir);
+            var adY = Yazi(p.Ad ?? L.T("Oyuncu"), 24, "kalin"); adY.style.flexShrink = 1; adSatir.Add(adY);
+            var tf = new TextField { value = p.Ad ?? "", maxLength = Ilerleme.AD_AZAMI, isDelayed = true }; tf.AddToClassList("ad-alan"); tf.AddToClassList("profil-ad-alan"); tf.style.fontSize = Mathf.Round(16 * K); tf.style.display = DisplayStyle.None; adSatir.Add(tf);
+            var kalem = new VisualElement(); kalem.AddToClassList("profil-kalem"); kalem.Add(Ikon(Ikonlar.Kalem, 18, CTA_MUREKKEP)); adSatir.Add(kalem);
+            var adGiz = Yazi(L.T("Adın cihazında ve kendi iCloud hesabında tutulur; bize ya da başkasına gönderilmez."), 12); adGiz.pickingMode = PickingMode.Ignore; adGiz.style.display = DisplayStyle.None; ad.Add(adGiz);
+            bool[] adDuzen = { false };
+            System.Action<bool> adKip = d =>
+            {
+                adDuzen[0] = kartAdDuzen[0] = d; adY.style.display = d ? DisplayStyle.None : DisplayStyle.Flex; tf.style.display = adGiz.style.display = d ? DisplayStyle.Flex : DisplayStyle.None;
+                kalem.style.display = d ? DisplayStyle.None : DisplayStyle.Flex;
+                if (d) { tf.SetValueWithoutNotify(p.Ad ?? ""); tf.schedule.Execute(() => tf.Focus()).StartingIn(0); }
+            };
+            kalem.AddManipulator(new Clickable(() => { Tik(); adKip(true); }));
+            Erisim.Etiket(kalem, L.T("Adını değiştir"), "dugme");
+            // Alan kartın içinde: dokunuş karta çıkarsa Dolap açılırdı.
+            tf.RegisterCallback<PointerDownEvent>(e => e.StopPropagation()); tf.RegisterCallback<PointerUpEvent>(e => e.StopPropagation()); tf.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            tf.RegisterCallback<FocusOutEvent>(e => adKip(false));
+            var unY = Yazi(L.T(un.ad) + Karakter.KademeEki(un, p), 14, "kalin"); ad.Add(unY); SozcukSigdir(unY);   // 2026-11-07: ×2'de "Neighbourhoo/d" bölünüyordu
             // 2026-11-22 inceleme (fikir 02:06 #5): "Dengeli · Denge" kekeme okunuyordu, hangisinin tarz hangisinin raket olduğu söylenmiyordu.
             ad.Add(Yazi(L.T("{0} tarz · {1} raketi", L.T(tz.ad), L.T(Gear.GEAR["raket"][gr.raket].ad)), 12));
             // 2026-11-28 inceleme (fikir 02:06 #3, §10.3): Profil'de dokuz yazı boyu vardı (12–26); ad 22 ile dünya sırası 26 yan yana
             // farklı boydaydı. Dört basamak: 24 başlık/ad/rakam, 16 satır adı, 14 ikincil, 12 sayaç ve dipnot.
             int ds = Hikaye.OyuncuSira(Hikaye.Galibiyet(p));
             var dk = new VisualElement(); dk.AddToClassList("profil-sira"); dk.pickingMode = PickingMode.Ignore; r.Add(dk);
-            dk.Add(Yazi(SiraYaz(ds), 24, "rakam")); dk.Add(Yazi(L.T("Dünya"), 12, "kalin"));
+            dk.Add(Yazi(SiraYaz(ds), 24, "rakam")); dk.Add(Yazi(L.T("Dünya"), 12));
             int efN, efK; Ayar.gear.EfsaneIlerleme(out efN, out efK);
             // Seviye çubuğu tek yerde (22 Kas fikir 02:06 #4 üç yeri bire indirmişti; halka kalktı, çubuk karta geldi). En yüksek
             // seviyede aynı çubuk Efsane ilerlemesini gösterir.
             var cb = Cubuk(gerek > 0 ? kalan / (float)gerek : efK / (float)Gear.EFSANE_XP, CTA_MUREKKEP, 6); cb.AddToClassList("profil-cubuk"); kart.Add(cb);
             string svY = L.T("Seviye {0}", L_) + " · " + (gerek > 0 ? L.T("Sonraki seviyeye {0} XP", gerek - kalan) : efN > 0 ? L.T("Efsane {0}", efN) : L.T("En yüksek seviye"));
-            kart.Add(Yazi(svY, 12, "kalin"));
+            // 2026-12-04 inceleme (fikir 17:09 #4, §10.4): kartta beş kalın yazı yarışıyordu; kalın yalnız ad ve unvan.
+            kart.Add(Yazi(svY, 12));
             // 2026-11-26 inceleme (fikir 17:06 #1; Brawl Stars/Clash Royale profil kartında "Değiştir"): kartın Dolap'a götürdüğü yalnız
             // erişim etiketindeydi, gözle keşfedilmiyordu. Dipte tek satır + › (§7.4), yeni renk yok; erişim etiketi aynı.
-            var dg = Yazi(L.T("Görünümünü değiştir") + "  ›", 14, "kalin"); kart.Add(dg);
+            // 2026-12-04 inceleme (fikir 17:09 #4, §10.3): ok metne iki boşlukla ekliydi, EN ve ×2'de kayıyordu; ayrı öğe, metin daralır.
+            var dgS = new VisualElement(); dgS.pickingMode = PickingMode.Ignore; dgS.style.flexDirection = FlexDirection.Row; dgS.style.alignItems = Align.Center; kart.Add(dgS);
+            var dg = Yazi(L.T("Görünümünü değiştir"), 14); dg.pickingMode = PickingMode.Ignore; dg.style.flexShrink = 1; dgS.Add(dg);
+            var dgOk = Yazi("›", 14, "nasil-ok"); dgOk.pickingMode = PickingMode.Ignore; dgS.Add(dgOk);
             System.Action<UnvanBilgi> kartEtiket = u0 => Erisim.Etiket(kart, (p.Ad ?? L.T("Oyuncu")) + ", " + L.T(u0.ad) + Karakter.KademeEki(u0, p) + ", " + svY + ", " + L.T("Dünya sıralaman: {0}", SiraYaz(ds)) + ", " + L.T("Tarz") + " " + L.T(tz.ad) + ", " + L.T("{0} raketi", L.T(Gear.GEAR["raket"][gr.raket].ad)) + ". " + L.T("Görünümünü Dolap'ta değiştir"), "dugme");
             kartEtiket(un);
             // üç büyük sayı: kartın dışında, üç ayrı panel (taslak A). Büyük yazıda (K ≥ 1,35) alt alta.
@@ -195,31 +225,28 @@ namespace BirdieSmash.Game
 
             GelisimKart(c);   // 2026-11-10 oyuncu gelişimi: oyuncu kartının hemen altında (kartın anlattığı oyuncunun değerleri)
 
-            // ad (yalnız cihazda)
-            c.Add(Grup(L.T("Adın")));
+            // ad (yalnız cihazda): 2026-12-05'ten beri kartın üstünde (yukarıda); burada yalnız değer değişimi ve yer tutucu.
             // 2026-11-28 inceleme (fikir 02:06 #5, TAKILMA YOK): ad onaylanınca bütün Profil (portre, kupa rafı, listeler) yeniden
             // kuruluyor, kurulum klavyenin kapanış hareketine denk geliyordu. Unvan çipi kalıbı (20 Kas): değişen yalnız kartın ad
             // yazısı ve erişim etiketi; yerinde güncellenir, ad .15 sn opaklıkla gelir. Sayfa kurulmaz, kaydırma yerinde kalır.
             UnvanBilgi[] unSec = { un };
-            var tf = new TextField { value = p.Ad ?? "", maxLength = Ilerleme.AD_AZAMI, isDelayed = true }; tf.AddToClassList("ad-alan"); tf.style.fontSize = Mathf.Round(16 * K);
             tf.RegisterValueChangedCallback(e =>
             {
-                p.Ad = e.newValue; Ayar.KaydetSonra(); adY.text = p.Ad ?? L.T("Oyuncu"); kartEtiket(unSec[0]);
+                p.Ad = e.newValue; Ayar.KaydetSonra(); adY.text = p.Ad ?? L.T("Oyuncu"); kartEtiket(unSec[0]); adKip(false);
                 if (!Ayar.reduce)
                 {
                     ProfilGecis(adY, P_OPAK, P_T15);
                     adY.style.opacity = 0f; adY.schedule.Execute(() => adY.style.opacity = 1f).StartingIn(16);
                 }
             });
-            Erisim.Etiket(tf, L.T("Adın") + ", " + L.T("cihazında ve kendi iCloud hesabında tutulur"), "metin_alani", false, false, p.Ad ?? ""); c.Add(tf);
+            Erisim.Etiket(tf, L.T("Adın") + ", " + L.T("cihazında ve kendi iCloud hesabında tutulur"), "metin_alani", false, false, p.Ad ?? "");
             // Yer tutucu (2026-11-07, yasin "yap", arayüz cilası): boş alan ne yazılacağını söylesin. Unity 6 textEdition.placeholder
             // yerine kendi soluk etiketimiz (mono ile Unity'siz derleme 2021 başvurularıyla yapılıyor); alan boşken ve odak yokken görünür.
             var ph = Yazi(L.T("Adını yaz"), 16, "soluk"); ph.AddToClassList("ad-yer-tutucu"); ph.pickingMode = PickingMode.Ignore; tf.Add(ph);
             System.Action phG = () => ph.style.display = string.IsNullOrEmpty(tf.value) && tf.focusController?.focusedElement != tf ? DisplayStyle.Flex : DisplayStyle.None;
             tf.RegisterCallback<FocusInEvent>(e => ph.style.display = DisplayStyle.None); tf.RegisterCallback<FocusOutEvent>(e => phG()); tf.RegisterValueChangedCallback(e => phG()); phG();
             // 2026-11-07 (inceleme 16:05 #4): ad tuytop_ilerleme içinde BulutKayit ile oyuncunun kendi iCloud'una da gider;
-            // "hiçbir yere gönderilmez" yanlıştı. Bize ya da başkasına gitmediği doğru, cümle bunu söyler.
-            c.Add(Yazi(L.T("Adın cihazında ve kendi iCloud hesabında tutulur; bize ya da başkasına gönderilmez."), 12, "soluk"));
+            // "hiçbir yere gönderilmez" yanlıştı. Bize ya da başkasına gitmediği doğru, cümle bunu söyler (cümle artık kartta, adGiz).
 
             // unvanlar
             c.Add(Grup(L.T("Unvan")));
@@ -351,7 +378,7 @@ namespace BirdieSmash.Game
             // burası; uzun listenin dibinde aranmasın. Metin aynı anahtar ("Game Center'da aç" yeni çeviri isterdi).
             if (Basarim.acik) { c.Add(Dugme(L.T("Game Center · Başarımlar") + "  ›", () => { Basarim.Goster(); })); c.Add(Bosluk(6)); }
             // 2026-11-11 inceleme (fikir 19:05 #7): 23–25 satır alt alta, çoğu kilit + "Henüz değil"; sayfanın yarısı kilit duvarıydı.
-            // Kapalıyken: kazanılanlar (gurur) + listedeki sıradaki 3 kilitli hedef + "Tümünü göster (n)". Açınca eski tam liste.
+            // Kapalıyken: sıradaki 3 kilitli hedef + kazanılanlar (gurur) + "Tümünü göster (n)" (sıra 2026-12-05). Açınca eski tam liste.
             var ids = new System.Collections.Generic.List<string>();
             for (int i = 0; i < BASARIM.GetLength(0); i++) ids.Add(BASARIM[i, 0]);
             for (int i = 1; i <= Match.KARIYER.Length; i++) ids.Add("bs_kariyer_" + i);
@@ -370,18 +397,28 @@ namespace BirdieSmash.Game
             for (int i = 0; i < bOranD.Length; i++) { int n, e; bOranD[i] = BasarimIlerleme(yakin[i], out n, out e) ? n / (float)e : -1f; }
             for (int a = 1; a < yakin.Count; a++) { var x = yakin[a]; float ox = bOranD[a]; int b = a - 1; while (b >= 0 && bOranD[b] < ox) { yakin[b + 1] = yakin[b]; bOranD[b + 1] = bOranD[b]; b--; } yakin[b + 1] = x; bOranD[b + 1] = ox; }
             if (yakin.Count > 3) yakin.RemoveRange(3, yakin.Count - 3);
+            // 2026-12-05 inceleme (fikir 17:09 #3): oturumda son görülenden beri kazanılan başarımın ✓'i bir kez .9→1 büyür ve altında
+            // istatistiklerin limon çizgisi (ProfilYeniCizgi) dolar. pGorRalli kalıbı: ilk bakışta (oturum başı) ve hareketi azaltta yok,
+            // ses yok (an bildirimde çaldı); kayıt anahtarı yok, küme oturum boyu tek.
+            bool bIlk = pGorBasarim == null; if (bIlk) pGorBasarim = new HashSet<string>();
             var liste = new VisualElement(); c.Add(liste); int gizli = 0;
+            // 2026-12-05 inceleme (fikir 17:09 #2): kapalı görünümde sıradaki 3 hedef (en yakın önce) sayacın hemen altında, ardından
+            // kazanılanlar; önce veri sırasıyla kazanılanların arasına dağılıyordu, çubuklu hedef altın ✓ duvarında kayboluyordu.
+            // "Tümünü göster" ve açık görünüm eski tam sırada (oyuncu yerini bilir).
+            if (!basarimTum) foreach (var id in yakin) BasarimSatir(liste, id, BasarimAdi(id));
             foreach (var id in ids)
             {
-                if (basarimTum || Basarim.Var(id) || yakin.Contains(id)) BasarimSatir(liste, id, BasarimAdi(id));
-                else gizli++;
+                bool kaz = Basarim.Var(id);
+                if (kaz && !pGorBasarim.Contains(id)) { pGorBasarim.Add(id); if (!bIlk && !Ayar.reduce) { int once = liste.childCount; BasarimSatir(liste, id, BasarimAdi(id)); if (liste.childCount > once) BasarimYeni(liste[once]); continue; } }
+                if (basarimTum || kaz) BasarimSatir(liste, id, BasarimAdi(id));
+                else if (!yakin.Contains(id)) gizli++;
             }
             // 2026-11-19 inceleme (fikir 22:06 #5): "Tümünü göster" eskiden 15–25 satırı tek karede döküyordu; artık yalnız yeni
             // açılan satırlardan ilk 8'i kısa kademeli girer (eskiden görünenler yerinde durur), hareketi azaltta anında.
             if (gizli > 0)
             {   // yerinde açılır (sayfa yeniden kurulmaz, kaydırma yeri korunur)
                 VisualElement td = null;
-                td = Dugme(L.T("Tümünü göster ({0})", ids.Count) + "  ›", () => { Tik(); basarimTum = true; liste.Clear(); var yeni = new System.Collections.Generic.List<VisualElement>(); foreach (var id in ids) { bool gorunurdu = Basarim.Var(id) || yakin.Contains(id); BasarimSatir(liste, id, BasarimAdi(id)); if (!gorunurdu) yeni.Add(liste[liste.childCount - 1]); } td.RemoveFromHierarchy(); if (!Ayar.reduce) Kademeli(yeni, 0, 30, .18f, 8, 8); }, "kucuk-dugme");
+                td = Dugme(L.T("Tümünü göster ({0})", ids.Count) + "  ›", () => { Tik(); basarimTum = true; liste.Clear(); var yeni = new System.Collections.Generic.List<VisualElement>(); foreach (var id in ids) { bool gorunurdu = Basarim.Var(id) || yakin.Contains(id); int once = liste.childCount; BasarimSatir(liste, id, BasarimAdi(id)); if (!gorunurdu) for (int j = once; j < liste.childCount; j++) yeni.Add(liste[j]); } td.RemoveFromHierarchy(); if (!Ayar.reduce) Kademeli(yeni, 0, 30, .18f, 8, 8); }, "kucuk-dugme");
                 c.Add(td);
             }
             // 2026-11-28 (yasin: "ulaşılması zor menüleri çıkar"): Tüy dükkânı (reklamsız, geri yükleme dahil) yalnız üstteki küçük
@@ -396,6 +433,14 @@ namespace BirdieSmash.Game
 
         // 2026-11-29 (fikir 17:06 #2, #7): Profil geçiş listeleri bir kez kurulur (GelisimEkran G_* kalıbı; dokunuşta liste ayrılmaz).
         static int pGorRalli = -1, pGorSmac = -1, pGorWins = -1; static string pGorSonMac;
+        static HashSet<string> pGorBasarim;
+        static void BasarimYeni(VisualElement r)
+        {
+            var ik = r.childCount > 0 ? r[0] : null; if (ik == null) return;
+            ik.style.scale = new Scale(new Vector2(.9f, .9f));
+            ik.schedule.Execute(() => { ProfilGecis(ik, P_SCALE, P_T20); ik.style.scale = new Scale(Vector2.one); }).StartingIn(16);
+            ProfilYeniCizgi(r);
+        }
         static readonly List<StylePropertyName> P_OPAK = new List<StylePropertyName> { new StylePropertyName("opacity") },
             P_SCALE = new List<StylePropertyName> { new StylePropertyName("scale") },
             P_CIZGI = new List<StylePropertyName> { new StylePropertyName("width"), new StylePropertyName("opacity") };
@@ -434,7 +479,12 @@ namespace BirdieSmash.Game
                 ik.Add(Yazi(ie, 12, "soluk")); var cb = Cubuk(n / (float)e, LIMON, 3); cb.style.width = 36; cb.style.marginTop = 4; ik.Add(cb);
                 r.Add(ik); d = L.T("Kilitli") + ", " + ie;
             }
-            Erisim.Etiket(r, ad + ", " + d, "metin");
+            string ip = null; for (int i = 0; i < BASARIM_IPUCU.GetLength(0); i++) if (BASARIM_IPUCU[i, 0] == id) ip = L.T(BASARIM_IPUCU[i, 1]);
+            if (var_ || ip == null) { Erisim.Etiket(r, ad + ", " + d, "metin"); return; }
+            // Tek Label, kapalı gelir; dokunuş yalnız görünürlüğü çevirir (sayfa yeniden kurulmaz).
+            var iy = Yazi(ip, 12, "ipucu"); iy.pickingMode = PickingMode.Ignore; iy.style.marginTop = 0; iy.style.marginBottom = 8; iy.style.display = DisplayStyle.None; c.Add(iy);
+            r.AddToClassList("basilir"); r.AddManipulator(new Clickable(() => { Tik(); bool ac = iy.style.display == DisplayStyle.None; iy.style.display = ac ? DisplayStyle.Flex : DisplayStyle.None; Erisim.Etiket(r, ad + ", " + d + (ac ? ", " + ip : ", " + L.T("dokun, nasıl alınır")), "dugme"); }));
+            Erisim.Etiket(r, ad + ", " + d + ", " + L.T("dokun, nasıl alınır"), "dugme");
         }
 
         // Kilitli başarımın sayılabilir ilerlemesi (2026-11-23, fikir 07:06 #1). Yalnız verisi başarımın koşuluyla birebir olanlar:

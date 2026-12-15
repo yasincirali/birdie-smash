@@ -15,7 +15,9 @@ namespace BirdieSmash.Game
     public partial class UiKok
     {
         int ayarDokun; float ayarDokunT; string lisans;
-        static readonly string[] DIL_AD = { "Sistem", "Türkçe", "English" };
+        // 0 = Sistem, sonra L.DILLER sırası (2026-12-13 çok dil). Ad tablosu erişim etiketi içindir; diller kendi adıyla yazılır.
+        static readonly string[] DIL_AD = DilAdlari();
+        static string[] DilAdlari() { var a = new string[L.DILLER.Length + 1]; a[0] = "Sistem"; for (int i = 0; i < L.DIL_AD.Length; i++) a[i + 1] = L.DIL_AD[i]; return a; }
 
         // Tek seçimli çip grubunda seçimi yerinde değiştirir: çerçeve sınıfı, ✓, erişim "seçili" ve altındaki tek soluk cümle.
         // Sayfa kurulmaz (2026-11-19, takılma kuralı): dokunuşta ayırma bir ✓ ikonu ve bir string.
@@ -79,6 +81,17 @@ namespace BirdieSmash.Game
             Label kdA = null;
             for (int i = 0; i < 3; i++) { int id = i; var kc0 = Cip(L.T(Ka[i]), Ayar.kaydirma == id, () => { Ayar.kaydirma = id; Ayar.KaydetSonra(); SecimYerinde(kd, id, kdA, KaAcik, Ka); }); Erisim.Etiket(kc0, L.T(Ka[i]) + ". " + L.T(KaAcik[i]), "dugme", Ayar.kaydirma == id); kd.Add(kc0); }
             kdA = Yazi(L.T(KaAcik[Mathf.Clamp(Ayar.kaydirma, 0, 2)]), 12, "soluk"); c.Add(kdA);
+            // Kişiye göre vuruş hızı (2026-12-13, Core/HizOlcek): Temel derste ölçülen çarpanın durumu, yeniden ölç (Temel ders açılır)
+            // ve sıfırla (çarpan 1, eski eşikler). Sıfırla yerinde: menü kurulmaz, cümle değişir ve düğme gizlenir.
+            // 2026-12-14 (B4): durum cümlesi Ayar.hizDurum'a göre (0 ölçülmedi, 1 ders, 2 maçlardan, 3 ölçülemedi: varsayılan eşikler).
+            var hzA = Yazi(L.T(HIZ_ACIK[Mathf.Clamp(Ayar.hizOlcek > 0 ? Mathf.Max(1, Ayar.hizDurum) : Ayar.hizDurum == 3 ? 3 : 0, 0, 3)]), 12, "soluk"); c.Add(hzA);
+            c.Add(Dugme(L.T(Ayar.hizOlcek > 0 ? "Hızımı yeniden ölç" : "Hızımı ölç"), Antrenmana, "dugme--hayalet"));
+            if (Ayar.hizOlcek > 0)
+            {
+                VisualElement sf = null;
+                sf = Dugme(L.T("Hız ayarını sıfırla"), () => { Ayar.hizOlcek = 0; Ayar.hizDurum = 0; Ayar.hizPasif.Clear(); Ayar.KaydetSonra(); hzA.text = L.T(HIZ_ACIK[0]); sf.style.display = DisplayStyle.None; }, "dugme--hayalet");
+                c.Add(sf);
+            }
             c.Add(Grup(L.T("Kamera"))); var km = Satir(); c.Add(km);
             Label kmA = null;
             for (int i = 0; i < GameRoot.KAMERA_SIRA.Length; i++)
@@ -107,6 +120,10 @@ namespace BirdieSmash.Game
                 // Kapalı → Az → Normal. tuytop_muzik (aç/kapa) aynen kalır, Az ayrı anahtar (tuytop_muzik_az): eski sürüme dönen kayıt bozulmaz.
                 sesBagli[0] = DegerSatir(L.T("Müzik"), new[] { L.T("Kapalı"), L.T("Az"), L.T("Normal") }, !Ayar.muzik ? 0 : Ayar.muzikAz ? 1 : 2, v => { Ayar.muzik = v > 0; if (v > 0) Ayar.muzikAz = v == 1; Ayar.KaydetSonra(); }),
                 AnahtarSatir(L.T("Titreşim"), Ayar.titresim, () => { Ayar.titresim = !Ayar.titresim; Ayar.KaydetSonra(); if (Ayar.titresim) Yerel.Hap("tick"); }),
+                // 2026-12-14 Günün maçı bildirimi (Game/Bildirim): yalnız iOS'ta; iOS izni reddedildiyse not bunu söyler (açmak iOS
+                // Ayarlar'ında). Satır kendini yerinde çizer, sayfa kurulmaz.
+                Bildirim.Destek ? AnahtarSatir(L.T("Günün maçı bildirimi"), Bildirim.Acik, () => { if (Bildirim.Acik) Bildirim.Kapat(); else Bildirim.Ac(); },
+                    Bildirim.Reddedildi ? L.T("iOS Ayarlar'ında kapalı") : L.T("Günde en çok bir kez")) : null,
                 AnahtarSatir(L.T("Hareketi azalt"), Ayar.reduce, Ayar.reduceSistem ? (System.Action)null : () => { Ayar.reduceSecim = !Ayar.reduceSecim; Ayar.SistemOku(); Ayar.KaydetSonra(); DegistiSonra(); },
                     Ayar.reduceSistem ? L.T("Sistem ayarından") : null),
                 // Seyirci listenin beşinci satırı (2026-11-16 inceleme, fikir 17:05 #6): ayrı "Seyirci" başlığı + üç çip bir ses ayarı
@@ -133,14 +150,24 @@ namespace BirdieSmash.Game
             var yzA = Yazi("", 12, "soluk"); int ys = System.Array.IndexOf(Yk, Ayar.yazi); ys = ys < 0 ? 0 : ys;
             for (int i = 0; i < 3; i++) { string id = Yk[i]; int ii = i; var yc = Cip(L.T(Ya[i]), Ayar.yazi == id, () => { Ayar.yazi = id; Ayar.KaydetSonra(); SecimYerinde(yz, ii, yzA, YAZI_ACIK, Ya); }); Erisim.Etiket(yc, L.T(Ya[i]) + ". " + L.T(YAZI_ACIK[i]), "dugme", Ayar.yazi == id); yz.Add(yc); }
             yzA.text = L.T(YAZI_ACIK[ys]); c.Add(yzA);
-            c.Add(Grup(L.T("Dil"))); var dl = Satir(); c.Add(dl);
+            // 2026-12-14 (yasin, ekran görüntüsü: "Dil seçim ekranında tasarım hatası var"): on çip "secim" satırında basis 0 ile 6 + 4
+            // sarıyordu; Yoga sarılan satırda yüksekliği yanlış hesapladı (çipler 100 pt boyunda, ikinci sıra "Hakkında" başlığının
+            // ve Lisanslar düğmesinin altına girdi), dar paylarda adlar kesildi ("Sist…", iki "Bah…" ayırt edilemiyordu). Artık
+            // iki sütunlu ızgara (.dil-izgara, Hızlı maç rakiplerindeki yüzde tabanı): 10 çip 5 eşit sıra (§2.4), en uzun ad
+            // "Bahasa Indonesia" 375 pt'de tam sığar; ×1,35 ve üstü yazıda tek sütun, her ad tam genişlikte. Ekran turu sayfanın altını da çeker.
+            c.Add(Grup(L.T("Dil"))); var dl = Satir("dil-izgara"); c.Add(dl);
             // "Sistem" (2026-11-12): iOS'un uygulama başına dil ayarını izler; Yazı satırındaki Sistem çipiyle aynı kalıp.
             // 2026-11-20 inceleme (fikir 12:06 #1): sayfa yalnız dil DEĞİŞİNCE yeniden kuruluyor (UiKok sonDil). Telefon Türkçe iken
             // Türkçe → Sistem dokunuşu dili değiştirmiyor, ✓ eski çipte kalıyordu ama Sistem kaydediliyordu. Artık ✓ yerinde taşınır;
             // dil değiştiyse bugünkü tek HepsiniKur yolu her şeyi o dilde kurar.
             dl.Add(Cip(L.T("Sistem"), Ayar.dilSistem, () => { Ayar.dilSistem = true; Ayar.dil = Ayar.SistemDil(); Ayar.KaydetSonra(); SecimYerinde(dl, 0, null, null, DIL_AD); }));
-            dl.Add(Cip("Türkçe", !Ayar.dilSistem && Ayar.dil == "tr", () => { Ayar.dilSistem = false; Ayar.dil = "tr"; Ayar.KaydetSonra(); SecimYerinde(dl, 1, null, null, DIL_AD); }));
-            dl.Add(Cip("English", !Ayar.dilSistem && Ayar.dil == "en", () => { Ayar.dilSistem = false; Ayar.dil = "en"; Ayar.KaydetSonra(); SecimYerinde(dl, 2, null, null, DIL_AD); }));
+            // 2026-12-13: dokuz dil, her biri kendi adıyla (oyuncu kendi dilini o dilin yazısıyla arar). Satır sarar (.satir wrap);
+            // Japonca/Korece/Çince/Tayca adların harfleri gövde yazı tipinde yok, panelin yedek yazı tiplerinden çizilir (L.YedekKur).
+            for (int i = 0; i < L.DILLER.Length; i++)
+            {
+                string kod = L.DILLER[i]; int ii = i + 1;
+                dl.Add(Cip(L.DIL_AD[i], !Ayar.dilSistem && Ayar.dil == kod, () => { Ayar.dilSistem = false; Ayar.dil = kod; Ayar.KaydetSonra(); SecimYerinde(dl, ii, null, null, DIL_AD); }));
+            }
             // Game Center düğmesi buradan kalktı (2026-11-07 inceleme, fikir 20:09 #3): başlıksız, "Dil" grubunun parçası gibi
             // okunuyordu ve Profil › Başarımlar'da aynısı vardı. Başarımı gören oyuncu oradan geçer; Ayarlar bir öğe kısa.
             c.Add(Grup(L.T("Hakkında")));
@@ -149,13 +176,22 @@ namespace BirdieSmash.Game
             // içinde de kolay erişilebilir ister; IAP'li oyunda inceleme arar. Sayfa store_listing/*/privacy_url.txt ile aynı adres.
             // 2026-11-07 (murphysoft.app HTTPS ile açıldı): gizlilik ve destek stüdyo sitesinde; Destek sayfası support@murphysoft.app'i
             // ve SSS'yi taşır (e-posta bağlantısı uygulamada değil sayfada: mailto her cihazda posta uygulaması açmaz).
-            bool en = Ayar.dil == "en";
+            bool en = !L.Tr;   // Türkçe dışı her dil İngilizce sayfaya (site TR + EN)
             // "  ↗" ekini Dugme ayırır ve etikete "Tarayıcıda açılır" ekler (2026-11-22, fikir 17:06 #2); elle etiket gerekmez.
             c.Add(Dugme(L.T("Gizlilik politikası") + "  ↗", () => { Application.OpenURL(en
                 ? "https://murphysoft.app/birdie-smash/privacy/" : "https://murphysoft.app/birdie-smash/gizlilik/"); }));
             c.Add(Dugme(L.T("Destek") + "  ↗", () => { Application.OpenURL(en
                 ? "https://murphysoft.app/birdie-smash/support/" : "https://murphysoft.app/birdie-smash/destek/"); }));
-            c.Add(Bosluk(8)); c.Add(Yazi(L.T("Sürüm {0}", Application.version), 12, "soluk"));
+            // 2026-12-14 oyun içi ölçüm (Game/OlcumUnity): oyuncu istatistik paylaşımını kapatabilir; kapalıyken hiçbir olay tutulmaz.
+            c.Add(ListeGrup(AnahtarSatir(L.T("Oyun istatistiklerini paylaş"), OlcumUnity.AyarAcik, () => OlcumUnity.AyarDegistir(!OlcumUnity.AyarAcik), L.T("Anonim oyun verisi, oyunu iyileştirmeye yardım eder"))));
+            // 2026-12-14 reklam paketi 5: AB/BK'de rıza veren oyuncu reklam kararını buradan değiştirir (UMP şartı); yalnız gerekliyse görünür.
+            if (ReklamSdk.GizlilikGerekli) c.Add(Dugme(L.T("Reklam gizlilik seçenekleri") + "  ›", ReklamSdk.GizlilikAc, null, L.T("Reklam iznini değiştir")));
+            // 2026-12-05 inceleme (fikir 07:09 #2): Dükkân "Ayarlar'da iCloud'u açarsan" diyordu, burada satır yoktu; iCloud zaten
+            // iPhone Ayarları'ndan açılır (uygulamanın iCloud ayarına derin bağlantı yok, app-settings: başka sayfa açar). Tek bilgi
+            // satırı, düğme değil: durum yazıyla (✓ yalnız süs, anlam cümlede), kapalıysa doğru yol.
+            c.Add(Bosluk(8)); c.Add(Yazi(Bulut.Acik ? "✓ " + L.T("İlerlemen iCloud'a yedekleniyor.")
+                                                : L.T("iCloud kapalı: iPhone Ayarları › adın › iCloud'da Birdie Smash'i açarsan ilerlemen yedeklenir."), 12, "soluk"));
+            c.Add(Bosluk(4)); c.Add(Yazi(L.T("Sürüm {0}", Application.version), 12, "soluk"));
             // Tanı (2026-11-11, Cokme.cs): yalnız gizli FPS katmanı açıkken. 2026-11-15: önceki oturumun izi her zaman, yeni çökme
             // varsa en üstte; eski çökme kaydı altta. Kayıt cihazda
             // kalır; paylaş düğmesi sistem sayfasıyla metni testçinin seçtiği yere gönderir, "Sil" kaydı kaldırır.
@@ -179,6 +215,8 @@ namespace BirdieSmash.Game
 
         void Antrenmana() { var once = gez.sekme; gez.Kok(); Uygula(once, false); root.Antrenman(); }
 
+        static readonly string[] HIZ_ACIK = { "Kaydırma hızın Temel derste ya da ilk maçlarında ölçülür, drop ve smaç eşikleri sana göre ayarlanır", "Drop ve smaç eşikleri senin kaydırma hızına göre ayarlı",
+            "Drop ve smaç eşikleri maçlarındaki kaydırma hızına göre ayarlı", "Kaydırma hızın ölçülemedi, varsayılan eşikler kullanılıyor. Temel dersle yeniden ölçebilirsin" };
         static readonly string[] YAZI_ACIK = { "iPhone'un yazı boyutunu izler", "Hep aynı boyut", "En az %130, iPhone daha büyükse onu izler" };   // sistem, normal, buyuk (Ayar.MenuYaziK)
         static readonly string[] KAMERA_ACIK = {   // GameRoot.KAMERA_SIRA sırasıyla
             "TV yayın açısı: yüksekten, kortun tamamı görünür",
@@ -187,7 +225,9 @@ namespace BirdieSmash.Game
 
         static readonly string[,] NASIL = {
             {"Koş","Kolay ve Orta'da oyuncu topa kendisi koşar, senin işin yalnız vuruş; kısa bir dokunuşla yerini değiştirebilirsin. Zor ve Usta'da koşmak sende: dokun = oraya koş, yavaş sürükle = parmağı izle. Zor'da geç kalırsan oyuncun topa kendisi koşar, dokunursan yine sen yönlendirirsin"},
-            {"Forehand / backhand","Top raket tarafında gelirse forehand, öbür tarafta backhand. Backhand clear kısa kalır, drive yavaşlar, smaç olmaz; topu forehand tarafına alacak şekilde dur"},
+            {"Forehand / backhand","Top raket tarafında gelirse forehand, öbür tarafta backhand. Backhand clear kısa kalır, drive yavaşlar, smaç yavaş ve kısa olur; topu forehand tarafına alacak şekilde dur"},
+            // 2026-12-14 (B4/B5): parmak izinin üç sınıfı hiçbir yerde anlatılmıyordu (Hud.Iz, renk + kalınlık + desen).
+            {"Parmak izi","İzin rengi ve şekli vuruşun gücünü söyler: ince kesik mavi çizgi yumuşak vuruş (drop, blok, slice), düz beyaz orta (clear, lift), kalın konturlu limon sert (smaç, drive). Vuruşun adı izin ucunda kısa süre görünür"},
             {"Akış","Üst üste 4 tam orta: çizgiler altın olur, hedef büyür, şarkıya armoni girer"},
             {"Derinlik","Topun yerdeki gölgesi ve ona bağlı ince çizgi yüksekliği gösterir. Top sana inerken son saniyede yer çizgisi ve büzülen iniş halkası belirir; kalın ve ortası noktalıysa yetişiyorsun, inceyse yetişmiyorsun"},
             {"Nefes","Smaç, sıçrama ve uzanma nefes yakar; nefesin düşünce yavaşlarsın ve smaç zayıflar. Clear atıp sayı arasında dinlen. Topu tepeden alırsan smaç dikleşir"},
@@ -195,7 +235,7 @@ namespace BirdieSmash.Game
             // 2026-10-26 ekipman v2 ve karakter: 5 çubuk ve tarz bir satırla anlatılır (yalnız Unity; HTML donduruldu)
             {"Çubuklar ve tarz","Atölye'de takımının 5 çubuğu var (50 nötr); her modelin kartı artısını ve eksisini tek cümleyle yazar, en iyi parça yok. Gelişim puanların çubuğun ucuna ayrı renkle ve +n yazısıyla eklenir. Tarzın bir artısı ve bir eksisi var, en iyi tarz yok; fark yarattığı an kortta adıyla yazılır. Ücretsiz, istediğin an değiştir"}};
         // NASIL satırlarının karşılık görevi (veri/antrenman.json id'leri; null = görev yok). Sıra NASIL ile aynı.
-        static readonly string[] NASIL_GOREV = { "split", "drive", null, "derin", null, null, null };
+        static readonly string[] NASIL_GOREV = { "split", "drive", "drop", null, "derin", null, null, null };
         void NasilKur(VisualElement p)
         {
             SayfaBasi(p, "Nasıl oynanır");

@@ -128,7 +128,7 @@ namespace BirdieSmash.Game
             ic.Add(Yazi(t, px, "dugme-yazi"));
             if (!string.IsNullOrEmpty(alt)) ic.Add(Yazi(alt, px * .78f, "dugme-alt"));
             if (ok != null) { var ol = Yazi(ok, px + 2, "dugme-ok"); ol.pickingMode = PickingMode.Ignore; d.Add(ol); }
-            if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); a(); }));   // 2026-11-06: çip ve büyük düğme gibi her düğme dokunuşta ince tık (hareketi azaltta Hap susar); 2026-11-19 ses de burada (Tik)
+            string olcAd = t; if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); Olcum.Dugme(L.Kaynak(olcAd), null); a(); }));   // ölçüm: düğme adı Türkçe anahtar (L.Kaynak); 2026-11-06: çip ve büyük düğme gibi her düğme dokunuşta ince tık (hareketi azaltta Hap susar); 2026-11-19 ses de burada (Tik)
             string et = string.IsNullOrEmpty(alt) ? t : t + ", " + alt; if (ok == "↗") et += ". " + L.T("Tarayıcıda açılır");
             Erisim.Etiket(d, et, "dugme", false, a == null);
             return d;
@@ -147,7 +147,7 @@ namespace BirdieSmash.Game
             if (secili) { var tk = Ikon(Ikonlar.Tik, 16, KOYU); tk.AddToClassList("cip-tik"); ic.Add(tk); }   // 2026-11-07: seçili dili turuncu çerçeve + ✓ (krem dolgu kalktı); segment sekmesinde ✓ gizli (USS); 2026-11-22 Stadyum Pop: sarı dolgu üstünde mürekkep ✓
             var yz = new VisualElement(); yz.AddToClassList("cip-yazilar"); yz.pickingMode = PickingMode.Ignore; ic.Add(yz);
             yz.Add(Yazi(t, 14, "dugme-yazi")); if (!string.IsNullOrEmpty(alt)) yz.Add(Yazi(alt, 12, "dugme-alt"));   // 2026-11-29 (fikir 22:06 #4): 11,5 basamak dışı ve HIG 11 alt sınırına yapışıktı → 12
-            if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); a(); }));
+            if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); Olcum.Dugme("cip_" + L.Kaynak(t), null); a(); }));
             Erisim.Etiket(d, string.IsNullOrEmpty(alt) ? t : t + ", " + alt, "dugme", secili, a == null);
             Sigdir(d); return d;
         }
@@ -208,10 +208,14 @@ namespace BirdieSmash.Game
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
             yz.Add(Yazi(ad, 15, "dugme-yazi"));
             int s = Mathf.Clamp(secili, 0, degerler.Length - 1);
-            var dg = Yazi(degerler[s] + "  ›", 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
+            // 2026-12-05 inceleme (fikir 07:09 #4): sağdaki "›" HIG'de "başka sayfaya gider" demek, burada değer yerinde dönüyordu
+            // (GitSatir'ın › işareti doğru kalır). İşaret kalktı; yeni değer .14 sn opaklıkla gelir (yalnız dokunuşta, USS geçişi),
+            // hareketi azaltta yalnız yazı değişir.
+            var dg = Yazi(degerler[s], 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
             d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() =>
             {
-                Yerel.Hap("tick"); s = (s + 1) % degerler.Length; dg.text = degerler[s] + "  ›";
+                Yerel.Hap("tick"); s = (s + 1) % degerler.Length; dg.text = degerler[s];
+                if (!Ayar.reduce) { dg.style.opacity = 0f; dg.schedule.Execute(() => dg.style.opacity = 1f).StartingIn(16); }
                 Erisim.Etiket(d, ad, "dugme", false, false, degerler[s]); a(s);
             }));
             Erisim.Etiket(d, ad, "dugme", false, false, degerler[s]);
@@ -229,13 +233,19 @@ namespace BirdieSmash.Game
             Erisim.Etiket(d, ad, "dugme", false, false, deger);
             return ListeGrup(d);
         }
+        // Maç uzunluğu + tahmini süre (2026-12-14, profil değerlendirmesi B6 "kısa oturum garantisi"): kısa oturumlu oyuncu maça
+        // girmeden ne kadar süreceğini görür. Süre tahmindir (5 sayı ~2 dk, Hızlı maç seçicisindeki "Yaklaşık 2 dakika" ile aynı;
+        // 11 ~5, 21 ~10 aynı orandan); TestFlight süre ölçümü gelince burası ayarlanır.
+        static string SayiSure(int n) { return L.T("{0} sayı · ~{1} dk", n, n <= 5 ? 2 : n <= 11 ? 5 : 10); }
         // §6.4 grup: satırlar tek cam kartta, aralarında 1 pt ayırıcı (simgesiz satırda inset 16), son satırdan sonra yok.
         VisualElement ListeGrup(params VisualElement[] satirlar)
         {
             var g = new VisualElement(); g.AddToClassList("liste-grup");
+            int n = 0;   // null satır atlanır (yalnız bazı cihazlarda olan satır, ör. iOS bildirimi; 2026-12-14)
             for (int i = 0; i < satirlar.Length; i++)
             {
-                if (i > 0) { var ay = new VisualElement(); ay.AddToClassList("liste-ayirac"); ay.pickingMode = PickingMode.Ignore; g.Add(ay); }
+                if (satirlar[i] == null) continue;
+                if (n++ > 0) { var ay = new VisualElement(); ay.AddToClassList("liste-ayirac"); ay.pickingMode = PickingMode.Ignore; g.Add(ay); }
                 g.Add(satirlar[i]);
             }
             return g;
@@ -434,7 +444,7 @@ namespace BirdieSmash.Game
         public static Texture2D Tik, Geri, Ileri, Halka, Disli, Kilit, Oyna, Kupa, Raket, Kisi, Tisort, Gradyan, YildizDolu, YildizBos, Yukari, Asagi, Yuz, Ayak, Tutus, Solma, Buyut, Arkadas, Arti;
         // 2026-11-23 alt bant (yasin: "ikonlar daha minimalist olabilir"): sekme simgeleri tek kalınlıkta çizgi (iOS SF Symbols
         // kalıbı); dolu simgeler menünün içinde (Oyna düğmesi, karolar) kalır. Önizleme menu-ux-ui-2026-11-23/sekme_ikon.png.
-        public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket;
+        public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket, Kalem;
         public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
@@ -502,6 +512,8 @@ namespace BirdieSmash.Game
             SekmeTisort = Ciz((x, y) => Hat(x, y, W, false, -.2f, .64f, -.44f, .64f, -.8f, .3f, -.6f, .08f, -.42f, .2f, -.42f, -.7f, .42f, -.7f, .42f, .2f, .6f, .08f, .8f, .3f, .44f, .64f, .2f, .64f)
                 || (y < .64f && Hal(x, y, 0, .64f, .2f)));
             SekmeKisi = Ciz((x, y) => Hal(x, y, 0, .36f, .25f) || (y > -.74f && Hal(x, y, 0, -.74f, .6f)));
+            // 2026-12-05 Profil kartında ad düzenleme: çizgi kalem (sekme simgeleriyle aynı kalınlık), 45° eğik gövde + uç + yüksük çizgisi.
+            Kalem = Ciz((x, y) => Hat(x, y, W, true, -.66f, -.66f, -.54f, -.26f, .4f, .68f, .68f, .4f, -.26f, -.54f) || Cizgi(x, y, .2f, .48f, .48f, .2f, W));
             // 2026-11-26 (yasin: raket görseli daha gerçekçi): gerçek oranlı raket, çizim ve gerekçe RaketCizim.SekmeIc'te. Önceki 34° eğik
             // oval kafa raket boyunun yarısıydı, büyüteç/tenis raketi gibi okunuyordu.
             SekmeRaket = Ciz((x, y) => RaketCizim.SekmeIc(x, y, W));

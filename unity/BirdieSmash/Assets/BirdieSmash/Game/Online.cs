@@ -135,9 +135,13 @@ namespace BirdieSmash.Game
             }
             int n;
             while ((n = Al(tampon)) > 0) { var b = new byte[n]; Buffer.BlockCopy(tampon, 0, b, 0, n); oturum.Al(b); }
+            // 2026-12-14: kopuş kimden (Core/Oturum dosya başı). Erişilemiyor = uçak kipi, Wi-Fi/hücresel yok; kesin değil ama
+            // kasıtlı kopmanın (uçak kipi) tamamını ve gerçek kesintinin çoğunu yakalar.
+            oturum.AgDurumu(Application.internetReachability == NetworkReachability.NotReachable, dt);
             if (d != BAGLI) oturum.Kop("baglanti");
             oturum.Tik(dt, bag);
             for (int i = 0; i < oturum.giden.Count; i++) Gonder(oturum.giden[i]);
+            if (oturum.giden.Count > 0 && UgsAg.Aktif) UgsAg.Bosalt();   // aynı karede ağa çıksın (UgsAg.Bosalt notu)
             oturum.giden.Clear();
             if (!macIstendi && oturum.durum == Oturum.Durum.Hazir) { macIstendi = true; return true; }
             return false;

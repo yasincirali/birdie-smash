@@ -56,6 +56,60 @@ Apple'ın tanımı: "collect" = veriyi cihazdan çıkarıp senin ya da ortaklar�
 | Body (Hands, Head) | Toplanmaz | Kamera/AR yok. |
 | Other Data | Toplanmaz | — |
 
+## 2026-12-14: oyun içi ölçüm (GameAnalytics) eklendi
+
+Kod hazır (`Core/Olcum.cs`, `Game/OlcumUnity.cs`), ama GitHub sırları `GA_GAME_KEY` ve `GA_SECRET_KEY` tanımlanana kadar derlemede
+GameAnalytics paketi yok ve hiçbir olay cihazdan çıkmaz; o güne kadar yukarıdaki cevaplar geçerli. Sırlar eklenip ilk derleme
+App Store'a gönderilmeden ÖNCE App Store Connect › App Privacy'de şunlar eklenir (gizlilik metni de aynı gün: tek kaynağı
+murphysoft deposu, https://murphysoft.app/birdie-smash/privacy/ ve /gizlilik/; eklenecek paragraf aşağıda):
+
+| Veri türü (ASC adı) | Amaç | Kimliğe bağlı mı | İzleme mi |
+|---|---|---|---|
+| Usage Data › Product Interaction (ekran, düğme, maç, reklam yeri, dükkân adımları) | Analytics | Hayır | Hayır |
+| Identifiers › Device ID (GameAnalytics'in rastgele cihaz kimliği / IDFV) | Analytics | Hayır | Hayır |
+| Purchases › Purchase History (paket kimliği, fiyat, para birimi) | Analytics | Hayır | Hayır |
+| Diagnostics › Other Diagnostic Data (reklam yükleme/mağaza hata kodları) | Analytics | Hayır | Hayır |
+
+- Gönderilmeyen: ad, e-posta, oyuncu kartındaki ad, Game Center kimliği, konum. IDFA'yı GameAnalytics yalnız oyuncu iOS
+  izin penceresinde izin verdiyse okur; reklam satırındaki "Tracking" cevabı (AdMob) değişmez.
+- Rıza: AB/BK/İsviçre'de olaylar Google rıza formu yanıtlanana kadar yalnız bellekte bekler; form ölçüme (TCF amaç 1 ve 8)
+  izin vermezse silinir. Her yerde Ayarlar › "Oyun istatistiklerini paylaş" ile kapatılabilir.
+- GameAnalytics Apple'ın gizlilik bildirimi listesindeki SDK'lardandır; paketin kendi `PrivacyInfo.xcprivacy` dosyası derlemeye girer.
+
+### Adım adım (App Store Connect, yaklaşık 10 dakika)
+
+Product Interaction ve Device ID reklam için zaten işaretli; onlara yalnız amaç eklenir. İki kutu yeni.
+
+1. App Store Connect › Uygulamalar › Birdie Smash › sol menüde **App Privacy** › Data Types yanında **Edit**.
+2. Şu iki kutuyu işaretle, **Save**: Purchases › **Purchase History**; Diagnostics › **Other Diagnostic Data**.
+   (Usage Data › Product Interaction ve Identifiers › Device ID zaten işaretli, dokunma.)
+3. Sayfada her satırın yanındaki düzenleme bağlantısıyla dört türü sırayla aç:
+   - **Product Interaction**: amaçlara **Analytics** ekle (Third-Party Advertising kalır) › Linked to you: **No** › Tracking: **No**.
+   - **Device ID**: **Analytics** ekle (Third-Party Advertising kalır) › Linked: **No** › Tracking: **Yes** olarak kalır (AdMob/ATT).
+   - **Purchase History**: yalnız **Analytics** › Linked: **No** › Tracking: **No**.
+   - **Other Diagnostic Data**: yalnız **Analytics** › Linked: **No** › Tracking: **No**.
+4. Sağ üstte **Publish**. Değişiklik yeni sürüm göndermeden de yayınlanır; anahtarlı ilk yapı incelemeye girmeden önce yapılmış olsun.
+
+### Gizlilik metnine eklenecek paragraf
+
+TR: "Oyunu iyileştirmek için GameAnalytics ile anonim oyun istatistikleri toplarız: açılan ekranlar ve süreleri, basılan
+düğmeler, maç sonuçları, reklam ve Tüy dükkânı adımları, satın alınan paket ve fiyatı, hata kodları. Ad, e-posta, oyuncu adı,
+Game Center kimliği ya da konum gönderilmez; GameAnalytics cihazı rastgele bir kimlikle sayar. AB, BK ve İsviçre'de bu veri
+yalnız rıza formunda izin verirseniz gönderilir. Ayarlar › Oyun istatistiklerini paylaş ile her zaman kapatabilirsiniz.
+GameAnalytics'in gizlilik politikası: https://gameanalytics.com/privacy"
+
+EN: "To improve the game we collect anonymous gameplay statistics with GameAnalytics: screens opened and time spent, buttons
+tapped, match results, ad and feather shop steps, the pack bought and its price, and error codes. We do not send your name,
+email, player name, Game Center ID or location; GameAnalytics counts devices with a random identifier. In the EU, UK and
+Switzerland this data is sent only if you allow it in the consent form. You can turn it off at any time in Settings › Share
+game statistics. GameAnalytics privacy policy: https://gameanalytics.com/privacy"
+
+### GameAnalytics panelinde yapılacaklar
+
+Hesap açıldıktan sonra yalnız oyunu eklemek yeter; kaynak para birimi (`Tuy`) ve öğe türleri (`mac`, `dukkan`, `menu`,
+`diger`) derleme sırasında oyunun ayar dosyasına CI tarafından yazılır, panelde tanımlanmaz. İsteğe bağlı: veri geldikten sonra
+Funnels'ta `huni:01_…` → `huni:18_ilk_satin_alma` adımlarıyla bir huni kur.
+
 ## Bu cevap ne zaman değişir
 
 Şunlardan biri eklenirse cevap "Yes" olur ve gizlilik metni (`legal/gizlilik.md`, `legal/privacy.md`) aynı değişiklikte güncellenir:

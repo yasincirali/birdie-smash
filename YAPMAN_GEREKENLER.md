@@ -331,3 +331,6 @@ kapalı: giriş yalnız gizli tanı katmanı açıkken görünür. Denemek için
 4. 20 maç oyna; kopma, skor uyuşmazlığı, topun yerde bekleyip dirilmesi görürsen thread'e yaz (2. aşama geçiş ölçütü).
 Bilinen eksikler: "Maçtan çık" düğmesi yok (çıkış = uygulamayı kapatmak, rakip 10 sn sonra hükmen kazanır), rakip
 varsayılan figürle görünür, maç ödül vermez.
+
+## HeyGen MCP girişi (2026-12-04)
+- Bu repoda Claude Code açıkken `/mcp` → heygen → giriş yap (OAuth, token yerelde kalır). Yalnız avatar/ses işi için gerekir; HeyGen'e gerçek kullanıcı verisi gönderilmez.

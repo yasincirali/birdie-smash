@@ -179,7 +179,7 @@ namespace BirdieSmash.Core
             var k = KariyerVeri.Al(g);
             if (r.ilkGalibiyet)
             {
-                if (b < KariyerVeri.BASAMAK - 1) { var n = KariyerVeri.Al(g + 1); r.not = "Yeni basamak açıldı: " + n.yer + ", rakip " + Match.STIL[n.stil].ad + "."; }
+                if (b < KariyerVeri.BASAMAK - 1) { var n = KariyerVeri.Al(g + 1); r.not = "Yeni basamak açıldı: " + n.yer + ", rakip " + KariyerVeri.Rakip(g + 1).isim + "."; }  // 2026-12-04: tarz adı değil kimlik adı; maç sonu düğmesi (GameRoot.BittiKariyer) aynı adı yazar
                 else
                 {
                     r.turBitti = true; var tr = KariyerVeri.Turlar[t];

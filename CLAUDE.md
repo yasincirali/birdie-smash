@@ -31,6 +31,9 @@ onay beklemeden yap, sonunda Türkçe özetle; push saatleri kuralı (hafta içi
   (bu hat), `.mcp.json` → `blender` MCP (yalnız PC), bulut `tool/bulut_kurulum.sh`
   (bpy + Mesh2Motion kütüphanesi). Hareket kaynağı önceliği: kendi pozlarımız →
   Mesh2Motion/CMU (CC0/serbest) → Mixamo (elle, yasin'ın hesabı).
+- **ML-Agents (yasin 2026-12-13):** ayrı proje `unity/BirdieEgitim` (Core kopyası `tool/mlagents/hazirla.sh`); oyunun manifest'ine
+  ML-Agents/Inference **eklenmez** (yayın build'i boyutu ve açılışı). Eğitim + denge raporu `ml-egitim.yml` (`ml/**` push), rapor
+  `ml-rapor` dalında; Unity'siz deneme `tool/mlagents/rapor_deneme.sh`. Ayrıntı `unity/BirdieEgitim/README.md`.
 - Karakter: `tool/karakter/` (bpy, IK rig, klipler → Unity'ye FBX: `unity/BirdieSmash/Assets/Resources/karakter/`). Raket HEP sağ elde: backhand ayrı klip, aynalama yok. Ayak işi badminton: split step, chassé, öne adım, arkaya çapraz. Renderlar
   `/mnt/project-files/birdie-smash/` altında.
 
@@ -62,10 +65,36 @@ Kod yazmadan önce ilgili skill çağrılır; uymuyorsa özette "skill dışı" 
 | Yeni skill yazma | `skill-creator` | — |
 | Kod keşfi (her iş) | — | `codebase-memory-mcp` önce (`search_graph`, `trace_path`), sonra grep |
 
-`flutter-expert` Bloc/GoRouter önerir; kabuk tek ekran, yönlendirme yok. Sandık'tan alınan skill'ler (2026-11-14, yasin: "Sandık içinde işine yarayabilecek skilleri ve mcpleri al") `.claude/skills/` altında kopyadır; web/CSS örnekleri Unity UI Toolkit'e yargı olarak taşınır. Alınmayanlar: Supabase/SQL/güvenlik (sunucu yok), web sitesi tasarım skill'leri, `brag`/`canvas-design` (büyük, oyunda karşılığı yok). `.mcp.json`'a `codebase-memory-mcp`, `dart`, `ui-ux-pro-mcp` eklendi (yalnız PC yolları; bulutta `tool/bulut_kurulum.sh` kurar). Bulutta
+`flutter-expert` Bloc/GoRouter önerir; kabuk tek ekran, yönlendirme yok. Sandık'tan alınan skill'ler (2026-11-14, yasin: "Sandık içinde işine yarayabilecek skilleri ve mcpleri al") `.claude/skills/` altında kopyadır; web/CSS örnekleri Unity UI Toolkit'e yargı olarak taşınır. Alınmayanlar: Supabase/SQL/güvenlik (sunucu yok), web sitesi tasarım skill'leri (`brag`/`canvas-design` 2026-12-04'ten beri video/görsel için kullanılır, aşağıda; repoya kopyalanmaz, sandikapp'ten global gelir). `.mcp.json`'a `codebase-memory-mcp`, `dart`, `ui-ux-pro-mcp` eklendi (yalnız PC yolları; bulutta `tool/bulut_kurulum.sh` kurar). Bulutta
 skill'ler ve `codebase-memory`/`dart`/`ui-ux-pro` sunucuları sandikapp'in
 `tool/bulut_kurulum.sh` betiğiyle her thread'e açılır.
 
+
+## Video ve görsel üretimi (yasin 2026-12-04: "tüm mobil uygulamalar için görsel ve video")
+
+Araçlar sandık ile aynı kurulumdur. Skill'lerin kendi paleti/teması **alınmaz**: videoda ve
+görselde Birdie Smash'in kendi kimliği (Stadyum Pop renkleri, `docs/arayuz_tasarim_dili.md`) geçer; skill'lerden yalnız hareket (motion) kuralları alınır.
+
+| İş | Skill / araç |
+|---|---|
+| Genel video, mağaza önizlemesi, özellik duyurusu, Reel/Short | `remotion-motion-graphics` (Remotion) |
+| Anlatımlı launch videosu | `brag` → Hyperframes (`hyperframes`, `hyperframes-cli`, `media-use`, `slideshow` …) |
+| Avatar / yapay ses | `heygen` MCP (`.mcp.json`, OAuth: yasin `/mcp` → heygen → giriş) |
+| Poster / statik görsel kompozisyon | `canvas-design` (yalnız kompozisyon; yeni maskot/arka plan/süs görseli üretimi yukarıdaki görsel üretim kuralına, OpenAI Image API'ye tabidir) |
+| Reklam metni ve varyasyonları | `ad-creative` |
+
+- **ffmpeg:** PATH'te yok. Hyperframes tam sürüm ffmpeg ister; Remotion'un compositor ffmpeg'i
+  kısıtlı build'dir, yetmez. Video klasöründeki `ffmpeg-static`'i render komutunda PATH'e ekle:
+  `export PATH="$(npm run -s ffmpeg-path):$PATH"` (video klasöründe).
+- Video projesi: `store_listing/preview_video/` (`npm ci`; README orada).
+- Remotion ve ffmpeg-static uygulamanın bağımlılıklarına **eklenmez**; yalnız video klasöründe durur.
+- **⚠️ HeyGen'e gönderilen her şey dışarı çıkar.** Gerçek kullanıcı verisi, hesap ekranı, ham kayıt
+  gönderme; demo verisiyle çalış.
+- Seslendirme: Kokoro'da Türkçe yok. Gerekirse sandikapp `store_listing/preview_video/scripts/seslendir_ema.py` (EMA Lightning, yerel GPU) bu repoya uyarlanır; henüz kurulmadı.
+- Hyperframes skill'leri `heygen-com/hyperframes` deposundan (Apache 2.0) `.claude/skills/` altına
+  kopyalandı (2026-12-04, commit ca03407); güncellemek için aynı klasörleri yeniden kopyala.
+  `brag`, `canvas-design`, `ad-creative`, `remotion-motion-graphics` sandikapp'te; bulut kurulum
+  betiği hepsini her thread'de `~/.claude/skills`'e koyar.
 
 ## Stüdyo ajanları (yasin 2026-11-05: claude-unity-game-studio "en verimli nasıl kullanırız")
 

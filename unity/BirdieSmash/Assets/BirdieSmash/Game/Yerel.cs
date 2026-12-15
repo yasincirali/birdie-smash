@@ -22,6 +22,7 @@ namespace BirdieSmash.Game
         [DllImport("__Internal")] static extern int BirdieIsil();
         [DllImport("__Internal")] static extern int BirdieDigerSesCaliyor();
         [DllImport("__Internal")] static extern void BirdiePaylas(string metin);
+        [DllImport("__Internal")] static extern string BirdieTercihDil();
         [DllImport("__Internal")] static extern float BirdieAcilisSure();
         [DllImport("__Internal")] static extern void BirdieAcilisBitir();
         [DllImport("__Internal")] static extern void BirdieAcilisGoster(float aci, float topGecikme, string yazi, float yaziOlcek);
@@ -118,6 +119,16 @@ namespace BirdieSmash.Game
         {
 #if UNITY_IOS && !UNITY_EDITOR
             try { BirdiePaylas(metin); } catch { }
+#endif
+        }
+        // iOS'un bu uygulama için seçtiği dil (Ayarlar › Birdie Smash › Dil ya da sistem dili sırası), ör. "ms-MY", "zh-Hant-TW".
+        // CFBundleLocalizations'taki dillerden biri döner; başka platformda boş (Ayar.SistemDil SystemLanguage'a düşer).
+        public static string TercihDil()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            try { return BirdieTercihDil(); } catch { return ""; }
+#else
+            return "";
 #endif
         }
         public static bool HareketAzalt()

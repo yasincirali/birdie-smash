@@ -39,7 +39,11 @@ namespace BirdieSmash.Game
     public class PrefsKayit : IKayit
     {
         public string Get(string k) { return PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k, null) : null; }
-        public void Set(string k, string v) { PlayerPrefs.SetString(k, v); PlayerPrefs.Save(); }
+        // 2026-12-05 inceleme (fikir 07:09 #1, TAKILMA YOK): her Set senkron PlayerPrefs.Save çağırıyordu; Core'un ekonomi yazımları
+        // (Kozmetik.Al, Gear.Al, EkoYaz/GearYaz, ödül) hep buradan geçtiği için Dolap "Hepsini al" n parça = n tam disk yazımı,
+        // tek Ayar.Kaydet = dört yazım. Şimdi Set yalnız belleğe yazar ve bayrak koyar; GameRoot.LateUpdate aynı karenin sonunda
+        // TEK Save yapar. Alım yine aynı karede diske iner (kayıp penceresi değişmedi), yalnız yazım sayısı bire indi.
+        public void Set(string k, string v) { PlayerPrefs.SetString(k, v); Ayar.DiskKirli = true; }
     }
 
     public static class Ayar
@@ -84,12 +88,26 @@ namespace BirdieSmash.Game
         // eşik yerel girdi sınıflandırması olarak kalır (eşit güç bozulmaz). Küçük el/tek el/motor zorluğu için Kısa.
         public static int kaydirma = 1;
         public static float KaydirmaK { get { return kaydirma <= 0 ? .8f : kaydirma >= 2 ? 1.2f : 1; } }
+        // Kişiye göre vuruş hızı (2026-12-13, Core/HizOlcek): Temel derste ölçülen çarpan; tuytop_hiz_olcek, 0 ya da yok = ölçülmemiş
+        // (çarpan 1, eski davranış). Kaydırma eşiğinden ayrı: o "vuruş sayıldı mı"yı, bu vuruş türü eşiklerini (drop/smaç) ölçekler.
+        // Yalnız bu cihazda (iCloud listesinde değil): parmak hızı cihaza ve ekrana bağlı, yeni cihazda Temel ders yeniden ölçer.
+        public static float hizOlcek = 0;
+        public static float HizK { get { return hizOlcek > 0 ? hizOlcek : 1; } }
+        // 2026-12-14 (B4, Core/HizOlcek notu): ölçümün kaynağı Ayarlar'da söylenir. 0 ölçülmedi · 1 Temel ders · 2 maçlardan ·
+        // 3 denendi, ayrışmadı (varsayılan eşikler). Anahtar tuytop_hiz_durum; eski kayıtta hizOlcek > 0 ise 1 sayılır.
+        // hizPasif: ölçülmemiş oyuncunun maç vuruşları (ham hız), tuytop_hiz_pasif; PASIF_N'e ulaşınca bir kez değerlendirilir.
+        public static int hizDurum = 0;
+        public static readonly System.Collections.Generic.List<float> hizPasif = new System.Collections.Generic.List<float>();
+        public static bool HizTopla => hizOlcek <= 0 && hizDurum != 3 && antrenman;
         public static float SeyirciK { get { return seyirci <= 0 ? 0 : seyirci == 1 ? .4f : 1; } }
         public static bool reduce, reduceSecim, reduceSistem, ses = true, muzik = true, muzikAz, titresim = true, kariyerModu, antrenman, sampiyon, fps, kosIpucu;
         public static int target = 5, kariyer, bestRally, wins, gorev, puan; public static int devirSayisi = -1;
         // Kariyer ilerlemesi (yıldızlar, turlar). kariyerSecim: haritadan seçilen basamak (genel indeks); -1 = sıradaki.
         // Kaydedilmez: haritadan bir basamağı yeniden oynamak "sıradaki"yi değiştirmesin.
         public static Ilerleme ilerleme = new Ilerleme(); public static int kariyerSecim = -1;
+        // Son kariyer yenilgisi (2026-12-05 inceleme, fikir 07:09 #5): maç sonu "Tekrar dene" diyordu, menüdeki kart değişmeyen "Oyna".
+        // Yalnız oturum belleği (yeni kayıt anahtarı yok): uygulama yeniden açılınca dünkü yenilgiyi hatırlatmak gerekmiyor.
+        public static int kariyerSonG = -1; public static string kariyerSonSkor;
         // Oyun verisi (Core/KariyerVeri) Resources/veri'den: sahne yüklenmeden, her şeyden önce.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void VeriKaynagi() { KariyerVeri.Kaynak = ad => { var t = Resources.Load<TextAsset>("veri/" + ad); return t != null ? t.text : null; }; KariyerVeri.Sifirla(); }
@@ -160,12 +178,63 @@ namespace BirdieSmash.Game
         // Unity iOS'ta systemLanguage NSLocale preferredLanguages'tan gelir; uygulama başına dil seçimi oraya yansır. Cihazda yansımadığı
         // görülürse BirdieYerel.mm'den NSBundle.mainBundle.preferredLocalizations[0] okunur (TF'te bir kez doğrulanacak).
         public static bool dilSistem = true;
-        public static string SistemDil() { return Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en"; }
+        // Sistem dili (2026-12-13 çok dil): önce iOS'un uygulama için seçtiği ilk dil (Malayca SystemLanguage'da yok, zh-Hant/zh-Hans
+        // ayrımı da yalnız orada), yoksa Unity'nin SystemLanguage'ı. Desteklenmeyen dil İngilizce. Basitleştirilmiş Çince İngilizce kalır:
+        // geleneksel yazı karakteri farklı, Çin anakarası mağazada kapalı.
+        public static string SistemDil()
+        {
+            string t = Yerel.TercihDil();
+            if (!string.IsNullOrEmpty(t))
+            {
+                t = t.ToLowerInvariant();
+                if (t.StartsWith("zh")) return t.Contains("hant") || t.EndsWith("-tw") || t.EndsWith("-hk") || t.EndsWith("-mo") ? "zh" : "en";
+                if (t.StartsWith("nb") || t.StartsWith("no")) return "en";
+                string k = t.Length >= 2 ? t.Substring(0, 2) : t; if (k == "in") k = "id";   // eski iOS Endonezce kodu
+                return L.Gecerli(k) ? k : "en";
+            }
+            switch (Application.systemLanguage)
+            {
+                case SystemLanguage.Turkish: return "tr";
+                case SystemLanguage.Indonesian: return "id";
+                case SystemLanguage.Danish: return "da";
+                case SystemLanguage.Japanese: return "ja";
+                case SystemLanguage.Korean: return "ko";
+                case SystemLanguage.ChineseTraditional: return "zh";
+                case SystemLanguage.Thai: return "th";
+                default: return "en";
+            }
+        }
         // GSE = yalnız ekipman (5 çubuk ve yükseltme önizlemesi bunu anlatır), GS = ekipman + oyun tarzı (maç fiziği bunu
         // okur). Tarz ekipman kartına girmez: güç ekipmandan, tarz karakterden (tasarım §5.1).
         public static Gear gear; public static GearStats GS = GearStats.Notr, GSE = GearStats.Notr;
         public static readonly Dictionary<string, string> GORUNUM = new Dictionary<string, string> { { "ten", "dogal" }, { "sac", "dogal" }, { "ayakkabi", "dogal" }, { "kaplama", "model" }, { "sort", "dogal" }, { "desen", "kumas" } };   // sort: 2026-10-27 şort rengi (Gerçekçi, Sade)
         public static readonly Dictionary<string, string> KOZ = new Dictionary<string, string> { { Kozmetik.TIP, "atlet" }, { Kozmetik.SAC, "kisa" }, { Kozmetik.SAPKA, "yok" }, { Kozmetik.YUZ, "yok" }, { Kozmetik.SEVINC, "yumruk" }, { Kozmetik.SMAC, "duz" }, { Kozmetik.SIRT, "yok" }, { Kozmetik.KOL, "yok" }, { Kozmetik.BEL, "yok" }, { Kozmetik.AYAK, "yok" }, { Kozmetik.MAC_SONU, "zafer" } };
+        // 2026-12-14 kostüm denemesi (reklam paketi 3, Core/OdulluReklam.Yer.Deneme): reklam izleyen oyuncu alınmamış bir kozmetiği
+        // bir sonraki gerçek maçında (antrenman ve görev sayılmaz) giyer. Diske hiç yazılmaz: kayıt eski seçimi yazar, uygulama
+        // kapanırsa eski seçim döner. Maç bitip menüye ya da yeni maça geçilince eski seçim geri gelir. Dolap'ta aynı kategoride
+        // başka seçim (ya da eşyayı satın alma) denemeyi bitirir, geri alma yapmaz.
+        public static string denemeKat, denemeId, denemeEski; static bool denemeMac;
+        public static bool DenemeSuruyor { get { return denemeKat != null; } }
+        public static void DenemeGiy(string kat, string id)
+        {
+            DenemeBitir(); if (!KOZ.ContainsKey(kat) || id == null) return;
+            denemeEski = KOZ[kat]; KOZ[kat] = id; denemeKat = kat; denemeId = id; denemeMac = false;
+        }
+        public static bool DenemeBitir()
+        {
+            if (denemeKat == null) return false;
+            KOZ[denemeKat] = denemeEski; denemeKat = denemeId = denemeEski = null; denemeMac = false; return true;
+        }
+        public static void DenemeIptal(string kat) { if (denemeKat == kat) { denemeKat = denemeId = denemeEski = null; denemeMac = false; } }
+        // Maç kurulurken: önceki maçta giyildiyse biter; gerçek maçsa bu maç denemenin maçıdır.
+        public static bool DenemeMacBasi(bool gercekMac)
+        {
+            if (denemeKat == null) return false;
+            if (denemeMac) return DenemeBitir();
+            if (gercekMac) denemeMac = true; return false;
+        }
+        // Maç sonu kartından menüye dönülürken: deneme o maçta giyildiyse biter.
+        public static bool DenemeMacBitti() { return denemeKat != null && denemeMac && DenemeBitir(); }
         // Ayakkabı görünüşü (2026-10-30, Soyunma Oyun/Görünüm ayrımı): taban (güç) Gear "ayakkabi" seçimi Oyun'da; figürde görünen
         // model Görünüm'de, sahip olunan ayakkabılardan. "taban" = tabanla aynı model (eski kayıtların görünüşü değişmez).
         public static string AYK_GOR = "taban";
@@ -225,6 +294,9 @@ namespace BirdieSmash.Game
             kamera = Str("tuytop_kamera", "yayin"); if (System.Array.IndexOf(GameRoot.KAMERA_SIRA, kamera) < 0) kamera = "yayin";
             reduceSecim = EskiInt("tuytop_reduce", 0) == 1; ses = EskiInt("tuytop_ses", 1) == 1; muzik = EskiInt("tuytop_muzik", 1) == 1; muzikAz = PlayerPrefs.GetInt("tuytop_muzik_az", 0) == 1; titresim = EskiInt("tuytop_titresim", 1) == 1; seyirci = Mathf.Clamp(EskiInt("tuytop_seyirci", 2), 0, 2); dugmeSes = Mathf.Clamp(EskiInt("tuytop_dugme_ses", 0), 0, 5); SistemOku();
             kaydirma = Mathf.Clamp(EskiInt("tuytop_kaydirma", 1), 0, 2);
+            float hk; hizOlcek = float.TryParse(Str("tuytop_hiz_olcek", "0"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hk) && hk >= HizOlcek.EN_AZ_K && hk <= HizOlcek.EN_COK_K ? hk : 0;
+            hizDurum = Mathf.Clamp(EskiInt("tuytop_hiz_durum", hizOlcek > 0 ? 1 : 0), 0, 3); if (hizOlcek > 0 && (hizDurum == 0 || hizDurum == 3)) hizDurum = 1;
+            hizPasif.Clear(); foreach (var ps in Str("tuytop_hiz_pasif", "").Split(',')) { float pv; if (float.TryParse(ps, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pv) && pv > 0 && hizPasif.Count < HizOlcek.PASIF_TAVAN) hizPasif.Add(pv); }
             yazi = Str("tuytop_yazi", "sistem"); if (yazi != "normal" && yazi != "buyuk") yazi = "sistem"; fps = Str("tuytop_fps", "0") == "1";
             int pu; puan = int.TryParse(Str("tuytop_puan", "0"), out pu) ? Mathf.Clamp(pu, 0, Ozet.PUAN_AZAMI) : Ozet.PUAN_AZAMI;
             kariyerModu = Str("tuytop_mod", "s") == "k"; antrenman = Str("tuytop_antrenman", "0") == "1";
@@ -233,7 +305,7 @@ namespace BirdieSmash.Game
             // iOS Ayarlar › Birdie Smash › Dil'den (CFBundleLocalizations en, tr) değiştiren oyuncunun oyunu değişmiyordu. Artık değer yoksa
             // "sistem" sayılır ve SistemOku her dönüşte dili yeniden okur; tr/en yalnız oyuncu çipe dokununca yazılır. Eski oyuncunun kayıtlı
             // tr/en değeri olduğu gibi okunur (sıfırlanmaz, tuytop_* değişmezi); isterse Sistem çipine geçer.
-            string dk = Str("tuytop_dil", "sistem"); dilSistem = dk != "tr" && dk != "en"; dil = dilSistem ? SistemDil() : dk;
+            string dk = Str("tuytop_dil", "sistem"); dilSistem = !L.Gecerli(dk); dil = dilSistem ? SistemDil() : dk;
             var rg = Json.Obj(Json.Parse(Str("tuytop_raket_gor", null)));
             // desen 'tek' | 'iki' (HTML RGOR.desen ile aynı). 2026-10-26: denetim 'capraz' bekliyordu, yazılan değer 'iki' olduğu
             // için "Ana ve çapraz ayrı" seçimi her açılışta 'tek'e dönüyordu; eski 'capraz' kaydı da 'iki' sayılır.
@@ -306,7 +378,12 @@ namespace BirdieSmash.Game
         public static int GelisimBos { get { return gear == null || gelisim == null ? 0 : Gelisim.Bos(gelisim, gear.Seviye()); } }
         public static bool GelisimVer(int dal) { if (!Gelisim.Ver(gelisim, dal, gear.Seviye())) return false; GelisimYaz(); return true; }
         public static bool GelisimGeriAl(int dal) { if (!Gelisim.GeriAl(gelisim, dal)) return false; GelisimYaz(); return true; }
-        static void GelisimYaz() { try { PlayerPrefs.SetString(Gelisim.ANAHTAR, Gelisim.Yaz(gelisim)); } catch { } KaydetSonra(); GearHesap(); }
+        // 2026-12-05 inceleme (fikir 12:09 #6): Gelişim'de basılı tutarken (~14 adım/sn) her adım dizge + SetString + tam GearHesap
+        // yapıyordu. Tutma sırasında yalnız dizi değişir (sayfa yalnız gelisim dizisini okur, GS'yi okuyan yüzey açık değil);
+        // yazım ve hesap bırakınca (GelisimTutmaBitti) ya da uygulama arka plana giderken (Kaydet) bir kez.
+        public static bool gelisimTutuluyor; static bool gelisimKirli;
+        public static void GelisimTutmaBitti() { gelisimTutuluyor = false; if (gelisimKirli) GelisimYaz(); }
+        static void GelisimYaz() { if (gelisimTutuluyor) { gelisimKirli = true; return; } gelisimKirli = false; try { PlayerPrefs.SetString(Gelisim.ANAHTAR, Gelisim.Yaz(gelisim)); } catch { } KaydetSonra(); GearHesap(); }
         // Aldatıcı vuruşlar (2026-10-26, Core/Aldatma): seviye kapısı maça buradan gider (her maç kurulumunda GearHesap çağrılır);
         // ilk fırsat açıklaması bir kez gösterilir, görülenler ilerleme kaydında (tuytop_ilerleme.aldatmaGor).
         static void AldatmaKur()
@@ -339,21 +416,23 @@ namespace BirdieSmash.Game
         // eskisi gibi hemen Kaydet() çağırır (ekonomi güvenliği): kayıp penceresi en çok KAYIT_GECIK ve yalnız görünüş/ayar.
         public const float KAYIT_GECIK = .6f;
         public static bool KayitKirli { get; private set; }
+        public static bool DiskKirli;   // PrefsKayit.Set yazdı, kare sonunda tek PlayerPrefs.Save bekliyor (GameRoot.LateUpdate)
         public static float KayitT { get; private set; }
         public static void KaydetSonra() { KayitKirli = true; KayitT = Time.unscaledTime + KAYIT_GECIK; }
         public static void Kaydet()
         {
             KayitKirli = false;
+            if (gelisimKirli) { gelisimKirli = false; try { PlayerPrefs.SetString(Gelisim.ANAHTAR, Gelisim.Yaz(gelisim)); } catch { } GearHesap(); }
             if (ilerleme != null) { kariyer = ilerleme.Tur1Gecilen(); PlayerPrefs.SetString(Ilerleme.ANAHTAR, ilerleme.Yaz()); }
             kayit.Set("tuytop_v2", Json.Write(new Dictionary<string, object> { { "rally", (double)bestRally }, { "wins", (double)wins }, { "kariyer", (double)kariyer }, { "gorev", (double)gorev }, { "sampiyon", sampiyon } }));
             PlayerPrefs.SetString("tuytop_len", "len" + target); PlayerPrefs.SetString("tuytop_saha", saha); PlayerPrefs.SetString("tuytop_hizli_rakip", hizliRakip ?? ""); PlayerPrefs.SetString("tuytop_model", model); PlayerPrefs.SetString("tuytop_kamera", kamera);
             PlayerPrefs.SetString("tuytop_mod", kariyerModu ? "k" : "s"); if (antrenman) PlayerPrefs.SetString("tuytop_antrenman", "1");
-            PlayerPrefs.SetInt("tuytop_zorluk", zorluk); PlayerPrefs.SetInt("tuytop_hareket", hareket); PlayerPrefs.SetInt("tuytop_easy", easy ? 1 : 0); PlayerPrefs.SetInt("tuytop_reduce", reduceSecim ? 1 : 0); PlayerPrefs.SetInt("tuytop_ses", ses ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik", muzik ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik_az", muzikAz ? 1 : 0); PlayerPrefs.SetInt("tuytop_titresim", titresim ? 1 : 0); PlayerPrefs.SetInt("tuytop_seyirci", seyirci); PlayerPrefs.SetInt("tuytop_dugme_ses", dugmeSes); PlayerPrefs.SetInt("tuytop_kaydirma", kaydirma); if (kosIpucu) PlayerPrefs.SetInt("tuytop_kos_ipucu", 1);
+            PlayerPrefs.SetInt("tuytop_zorluk", zorluk); PlayerPrefs.SetInt("tuytop_hareket", hareket); PlayerPrefs.SetInt("tuytop_easy", easy ? 1 : 0); PlayerPrefs.SetInt("tuytop_reduce", reduceSecim ? 1 : 0); PlayerPrefs.SetInt("tuytop_ses", ses ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik", muzik ? 1 : 0); PlayerPrefs.SetInt("tuytop_muzik_az", muzikAz ? 1 : 0); PlayerPrefs.SetInt("tuytop_titresim", titresim ? 1 : 0); PlayerPrefs.SetInt("tuytop_seyirci", seyirci); PlayerPrefs.SetInt("tuytop_dugme_ses", dugmeSes); PlayerPrefs.SetInt("tuytop_kaydirma", kaydirma); PlayerPrefs.SetString("tuytop_hiz_olcek", hizOlcek > 0 ? hizOlcek.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : "0"); PlayerPrefs.SetInt("tuytop_hiz_durum", hizDurum); { var hb = new System.Text.StringBuilder(); foreach (var hv in hizPasif) { if (hb.Length > 0) hb.Append(','); hb.Append(hv.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)); } PlayerPrefs.SetString("tuytop_hiz_pasif", hb.ToString()); } if (kosIpucu) PlayerPrefs.SetInt("tuytop_kos_ipucu", 1);
             PlayerPrefs.SetString("tuytop_dil", dilSistem ? "sistem" : dil); PlayerPrefs.SetString("tuytop_puan", puan.ToString()); PlayerPrefs.SetString("tuytop_yazi", yazi); PlayerPrefs.SetString("tuytop_fps", fps ? "1" : "0");
             var rg = new Dictionary<string, object>(); foreach (var kv in RGOR) rg[kv.Key] = kv.Value; PlayerPrefs.SetString("tuytop_raket_gor", Json.Write(rg));
-            var gv = new Dictionary<string, object>(); foreach (var kv in GORUNUM) gv[kv.Key] = kv.Value; foreach (var kv in KOZ) gv[kv.Key] = kv.Value; gv["ayk_gor"] = AYK_GOR; PlayerPrefs.SetString("tuytop_gorunum", Json.Write(gv));
+            var gv = new Dictionary<string, object>(); foreach (var kv in GORUNUM) gv[kv.Key] = kv.Value; foreach (var kv in KOZ) gv[kv.Key] = kv.Key == denemeKat ? denemeEski : kv.Value; gv["ayk_gor"] = AYK_GOR; PlayerPrefs.SetString("tuytop_gorunum", Json.Write(gv));
             if (gear != null) { gear.GearYaz(); gear.EkoYaz(); }
-            PlayerPrefs.Save();
+            PlayerPrefs.Save(); DiskKirli = false;
         }
     }
 }
