@@ -1,4 +1,8 @@
 /* Birdie Smash menü biçimi (UI Toolkit, 2026-10-26; Game/UI/UiKok).
+   GÜNCEL PALET 2026-11-22 Stadyum Pop (aşağıdaki kök değişkenleri ve satır ~1215 bloğu): zemin --ink #2659BE, kart --navy
+   #1B4197, düğme --navy2 #1E4DB3, birincil --lime #C9EE4B (koyu yazı #141A08), --coral orkide #E99BFF, --gold #F9D272,
+   yazı #FFFFFF, soluk #D6E2FF. Ölçüm (5 Ara, düz zemin üstünde --cam .62 kart): beyaz 10,3:1, soluk 7,9:1, orkide 5,2:1.
+   Aşağıdaki "Yayın Gecesi" palet ve kontrast satırları tarihçedir, güncel değer değildir.
    2026-10-26 arayüz yönü A "Yayın Gecesi" (tasarım turu 2, faz 1; yasin yönü henüz onaylamadı, bu yüzden renkler tek yerde,
    değişkenlerde): ışıklı salon gecesi, spor yayını grafiği. Eski koyu kort ailesi (#0e1d20 / #081011, düğme #22343a,
    camgöbeği seçili) bırakıldı; HUD da sonraki fazda aynı dile geçer.
@@ -37,26 +41,34 @@
     /* 2026-10-27 yön C "Gün Batımı Salonu" (yasin karar kartı 27 Eki 06:09 UTC). Değişken adları A'dan kaldı (ekran/duyarli
        dalı aynı dosyaya blok ekliyor; ad değişince birleştirme çakışır): --ink = zemin, --navy = kart, --navy2 = düğme,
        --navy3 = basılı; artık mor-kahve. --coral adı "rakip" demek, değeri orkide (aşağıda neden). */
-    --ink: #1A1221; --navy: #261A30; --navy2: #33233F; --navy3: #42304F;
-    --lime: #C9EE4B; --lime-ink: #141A08; --coral: #E99BFF; --gold: #F9D272; --sky: #8FC6FF;
-    --tx: #F3EAEE; --mu: #CBB8C5; --mu2: #DCCDD5; --ln: rgba(255, 255, 255, 0.10);
-    --sun: #FFA04D; --cta-ink: #1E0A0C; --bar: #1F1528;
+    --ink: #2659BE; --navy: #1B4197; --navy2: #1E4DB3; --navy3: #173F98;
+    --lime: #C9EE4B; --lime-ink: #141A08; --coral: #E99BFF; --gold: #F9D272; --sky: #A9D6FF;
+    --tx: #FFFFFF; --mu: #D6E2FF; --mu2: #E8EEFF; --ln: rgba(255, 255, 255, 0.14);
+    --sun: #FFC93C; --cta-ink: #1B2340; --bar: #FFFFFF;
+    /* 2026-11-14 gece cam yüzey standardı (yasin: "butonları, listelerin yerleşimleri vs hepsini standartlara oturtup,
+       glassmorphism falan kullanıp"; kurallar docs/arayuz_tasarim_dili.md §6). UI Toolkit'te arka plan bulanıklığı
+       (backdrop-filter) yok: cam üç parçayla kurulur. (1) Mor tonlu yarı saydam dolgu, zeminin güneş ışığı ve salon arkadan
+       sezilir; bulanıklık olmadığı için opaklık yazı okunurluğunu korur (kart .80, hap/düğme .72; en kötü durumda salon
+       resminin açık bölgesi arkadayken gövde yazısı ≥ 4,5:1). (2) Üst kenarda ışık çizgisi (--cam-ust): camın kalınlığı ve
+       ışığın yukarıdan geldiği. (3) Yan ve alt kenar ince ve koyu: yüzey zeminden ayrılır, gölge yok (box-shadow yok).
+       Seviyeler: --cam kart/liste, --cam2 düğme ve hap (bir tık açık, basılabilir), --cam3 basılı. Alt sayfa ve maç HUD'u
+       cam değildir: alt sayfa .97 (uzun okuma), HUD kortun üstünde okunurluk için kendi kuralında. */
+    --cam: rgba(16, 40, 112, 0.62); --cam2: rgba(30, 77, 179, 0.94); --cam3: rgba(23, 63, 152, 0.96);
+    --cam-ust: rgba(255, 255, 255, 0.22); --cam-kenar: rgba(20, 36, 79, 0.85); --cam-alt: #14244F;
 }
 
 .tam { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 /* 2026-10-26 gece: kök ve tam sayfa zemini artık OPAK ve koddan satır içi yazılır (UiKok.Uygula, GECE / INK_); aşağıdaki
    saydam değerler eziliyor. Neden: menü saydamken canlı maç sahnesi kartların arasından görünüyordu (yasin build 40). */
 .kok { flex-grow: 1; background-color: rgba(0, 0, 0, 0); }
-.kok.koyu { background-color: rgba(26, 18, 33, 0.92); }   /* yön A: diğer sekmelerde gece zemini (salon çok soluk seçilir) */
+.kok.koyu { background-color: rgba(38, 89, 190, 0.92); }   /* yön A: diğer sekmelerde gece zemini (salon çok soluk seçilir) */
 .kok.koyu #zemin { display: none; }
-.koyu-gunes { position: absolute; display: none; }
-.kok.koyu .koyu-gunes { display: flex; }   /* 2026-11-07 (AD3): koyu sekmede üstte soluk güneş kesiti (UiKok.ZeminKur) */
 .govde { flex-direction: column; }
 .alan { flex-grow: 1; flex-shrink: 1; }
 .icerik { flex-grow: 1; flex-shrink: 1; }
-.sayfa { display: none; background-color: rgba(26, 18, 33, 0.96); flex-direction: column; }
+.sayfa { display: none; background-color: rgba(38, 89, 190, 0.96); flex-direction: column; }
 .sekme-kok { flex-direction: column; }
-.alt-katman { display: none; background-color: rgba(10, 6, 14, 0.6); justify-content: flex-end; }
+.alt-katman { display: none; background-color: rgba(8, 18, 48, 0.6); justify-content: flex-end; }
 .kalkan { display: none; background-color: rgba(0, 0, 0, 0); }
 
 .yazi { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--tx); white-space: normal; -unity-text-align: upper-left; margin: 0; padding: 0; flex-shrink: 1; }
@@ -82,30 +94,30 @@
 
 /* düğmeler: en az 44 x 44 */
 .dugme {
-    min-height: 44px; min-width: 44px; border-radius: 12px; background-color: var(--navy2);
+    min-height: 48px; min-width: 44px; border-radius: 12px; background-color: var(--cam2);   /* §6: ikincil düğme 48 (eskisi 44) */
     padding: 10px 14px; margin: 4px 0; justify-content: center; align-items: stretch;
-    border-width: 1px; border-color: rgba(255, 255, 255, 0.06);
+    border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt);
     transition-property: background-color, scale; transition-duration: 0.08s;
 }
-.dugme:active { background-color: var(--navy3); scale: 0.98 0.98; }
+.dugme:active { background-color: var(--cam3); scale: 0.98 0.98; }
 .dugme-ic { align-items: center; }
 .dugme-yazi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); -unity-text-align: middle-center; }
 .dugme-alt { color: var(--mu); -unity-text-align: middle-center; margin-top: 2px; }
-.dugme--birincil { background-color: var(--sun); min-height: 60px; border-radius: 16px; margin-top: 10px; border-width: 0; }
+.dugme--birincil { background-color: var(--sun); min-height: 56px; border-radius: 16px; margin-top: 10px; border-width: 0; }   /* §6: birincil 56 (eskisi 60); ekranda tek */
 .dugme--birincil .dugme-yazi { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); letter-spacing: 0.5px; }   /* yön A: birincil başlık dar italik */
-.dugme--birincil:active { background-color: rgb(255, 178, 94); }
+.dugme--birincil:active { background-color: rgb(255, 214, 102); }
 .dugme--birincil .dugme-yazi { color: var(--cta-ink); }
 .dugme--birincil .dugme-alt { color: var(--cta-ink); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }   /* C: alt satır tam opak + kalın (APCA ≥ 60) */
-.dugme--pasif { background-color: rgb(34, 24, 41); }
+.dugme--pasif { background-color: rgb(22, 52, 128); }
 .dugme--pasif .dugme-yazi, .dugme--pasif .dugme-alt { color: rgba(255, 255, 255, 0.55); }
-.ikon-dugme { width: 44px; height: 44px; padding: 0; align-items: center; justify-content: center; border-radius: 22px; background-color: rgba(38, 26, 48, 0.78); border-color: var(--ln); margin: 0; }
+.ikon-dugme { width: 44px; height: 44px; padding: 0; align-items: center; justify-content: center; border-radius: 22px; background-color: var(--cam2); border-color: var(--cam-kenar); border-top-color: var(--cam-ust); margin: 0; }
 .kucuk-dugme { padding: 6px 14px; margin: 0; }
 .geri-dugme { flex-direction: row; align-items: center; padding: 6px 12px 6px 8px; margin: 0 8px 0 0; }
 .geri-dugme .yazi { margin-left: 4px; }
 
 /* seçim çipi: seçili = açık zemin (tx) + koyu yazı + ✓ simgesi (2026-10-26 Yayın Gecesi: camgöbeğinden; limon birincil
    düğmenin ve "senin" tarafın rengi, seçili çip ondan ayrı okunsun) */
-.cip { flex-grow: 1; flex-basis: 0; margin: 4px; padding: 10px 10px; border-radius: 12px; }
+.cip { flex-grow: 1; flex-basis: 0; margin: 4px; padding: 10px 10px; border-radius: 12px; min-height: 44px; }
 .cip-ic { flex-direction: row; align-items: center; justify-content: center; }
 .cip-ic .ikon { margin-right: 6px; }
 .cip-yazilar { flex-shrink: 1; align-items: center; }
@@ -114,14 +126,31 @@
    dolgu + kalın yazı + turuncu ✓. Krem dolgu ekranın en parlak yüzeyiydi, CTA ile yarışıyordu (hizli karesi: "Medium" ile
    "Play quick match"); üç ayrı seçili dili (krem çip, turuncu çerçeveli kart, turuncu çizgili sekme) oyuncu ayrı öğreniyordu.
    Artık doygun dolgu yalnız CTA'da. Kontrast: krem yazı / tint zemin ~12:1. Renk körlüğü: çerçeve kalınlığı + ✓ + kalın yazı. */
-.cip--secili { background-color: rgba(255, 160, 77, 0.16); border-color: var(--sun); border-width: 2px; }
-.cip--secili:active { background-color: rgba(255, 160, 77, 0.26); }
+.cip--secili { background-color: rgba(255, 201, 60, 0.16); border-color: var(--sun); border-width: 2px; }
+.cip--secili:active { background-color: rgba(255, 201, 60, 0.26); }
 .cip--secili .dugme-yazi { color: var(--tx); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
 .cip--secili .dugme-alt { color: var(--mu2); }
 .satir { flex-direction: row; flex-wrap: wrap; margin-left: -4px; margin-right: -4px; }
 /* 2026-10-31: sayısı değişen çip satırı (Profil › Unvan): basis 0 tüm çipleri tek satırda eşit dar paylara bölüp sözcükleri
    harf harf kırıyordu. Burada çip yazısı kadar geniş başlar, satır sarar, kalan yer büyüyerek paylaşılır. */
 .satir.cip-sarar > .cip { flex-basis: auto; }
+/* 2026-11-30 inceleme (fikir 02:06 #1): Dolap set süzgeci tek satır, yatay kayar; çipler sarmaz, büzülmez. */
+.koz-set-kaydir { flex-shrink: 0; flex-grow: 0; margin: 0 0 4px 0; }
+.koz-set-kaydir .unity-scroll-view__content-container { flex-direction: row; }
+.satir.koz-set { flex-wrap: nowrap; flex-shrink: 0; }
+.satir.koz-set > .cip { flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
+/* 2026-11-13 (yasin: "simetriler göze hitap etsin"): Hızlı maç rakipleri 3+1 diziliyordu (Mika tek başına tam satır).
+   İki sütunlu ızgara: 4 rakip 2×2, sayı arttıkça çiftler halinde; tek kalan ortada yarım genişlikte. Büyük yazıda içerik kadar. */
+.satir.cip-iki { justify-content: center; }
+.satir.cip-iki > .cip { flex-basis: 40%; max-width: 47%; }
+.buyuk-yazi .satir.cip-iki > .cip { flex-basis: auto; max-width: none; }
+/* 2026-12-14 Ayarlar › Dil (yasin ekran görüntüsü): on dil çipi iki sütunda. basis 0 + sarma Yoga'da sarılan satırın boyunu
+   yanlış veriyordu (ikinci sıra sonraki bölümün altına giriyordu); yüzde taban cip-iki ile aynı ve CI turunda doğrulanmış kalıp.
+   Büyük yazıda tek sütun: ad küçülmeden tam okunur (sütunda sarma yok, r13 nedeni). */
+.satir.dil-izgara { justify-content: center; }
+.satir.dil-izgara > .cip { flex-basis: 40%; max-width: 47%; }
+.buyuk-yazi .satir.dil-izgara { flex-direction: column; flex-wrap: nowrap; }
+.buyuk-yazi .satir.dil-izgara > .cip { flex-basis: auto; max-width: none; }
 .satir.arali { justify-content: space-between; align-items: center; margin-left: 0; margin-right: 0; flex-wrap: nowrap; }
 /* büyük yazıda (x1.35 üstü) çipler alt alta: metin sarılır, yan yana sıkışmaz */
 /* r13 (2026-10-26): .satir'ın flex-wrap: wrap'ı sütunda da geçerliydi; Yoga uzun metinli Zorluk çiplerini ikinci bir sütuna
@@ -134,7 +163,7 @@
 .buyuk-yazi .satir.arali { flex-wrap: wrap; }
 
 /* kart */
-.kart { background-color: rgba(38, 26, 48, 0.92); border-radius: 16px; padding: 14px; margin: 6px 0; border-width: 1px; border-color: var(--ln); }
+.kart { border-radius: 16px; padding: 14px; margin: 6px 0; background-color: var(--cam); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt); }   /* §6 cam kart */
 .cubuk { background-color: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; margin: 6px 0; }
 .cubuk-dolu { height: 100%; border-radius: 4px; }
 .renk-nokta { width: 12px; height: 12px; border-radius: 6px; margin-right: 8px; border-width: 1px; border-color: rgba(255, 255, 255, 0.4); flex-shrink: 0; }
@@ -147,7 +176,6 @@
 .logo { width: 84px; height: 84px; }
 .marka-ad { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); -unity-text-align: middle-center; margin-top: 2px; }
 .marka .soluk { -unity-text-align: middle-center; }
-.siradaki { border-color: rgba(249, 210, 114, 0.30); }
 .rakip-satir { flex-direction: row; align-items: center; margin-top: 4px; flex-wrap: nowrap; margin-left: 0; margin-right: 0; }
 .basamak-cubugu { flex-direction: row; align-items: center; margin-top: 12px; margin-left: 0; margin-right: 0; flex-wrap: nowrap; }
 .basamak { flex-grow: 1; height: 6px; margin-right: 4px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.2); }
@@ -185,27 +213,27 @@
 .tur-cip--kilit .dugme-yazi { color: var(--mu); }
 .tur-cip--kilit.cip--secili .dugme-yazi { color: var(--tx); }
 .tur-kart { margin-top: 8px; margin-bottom: 10px; }
-/* 2026-11-07 yatay tur kartları: şerit, kart, seçili çerçeve, altı basamak tek satırda (sığmazsa sarar), açık maç kartı */
-.tur-serit { margin: 10px 0 6px 0; flex-shrink: 0; }
-.tur-kart--yatay { margin: 0 10px 0 0; flex-shrink: 0; }
-.tur-kart--secili { border-color: var(--sun); border-width: 2px; }
-.tur-kart--kilit .tur-tema { color: var(--mu2); }
+/* 2026-11-07 tur basamakları: altı basamak tek satırda (sığmazsa sarar), açık maç kartı. Eski yatay tur kartı ve ‹ Tur n ›
+   başlığı kuralları 2026-11-22'de silindi (Dünya Turu şeridi, .tur-kart2; inceleme 22:06 #8). */
 .tur-basamaklar { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin: 4px 0 8px 0; }
 .tur-basamaklar .dugum-rozet { margin-bottom: 4px; }   /* dar ekranda sararsa satırlar birbirine değmesin */
 .tur-durum { white-space: normal; margin-bottom: 6px; }
 .mac-ozet { margin-top: 4px; }
 .mac-ozet-oyna { margin-top: 10px; }
-/* 2026-11-07 tur giriş kartı (GD2): tema cümlesi, altı rakip noktası (yenilen ✓, yenilmeyen soluk halka), hazırlık çubuğu (bilgi) */
 .muhur-satir { min-height: 32px; align-items: center; margin-bottom: 4px; }
-.tur-tema { color: var(--tx); white-space: normal; margin: 6px 0 8px 0; }
+/* 2026-11-14 hikâye: bölümün cümlesi */
+.tur-hikaye { color: var(--tx); white-space: normal; margin: 6px 0 0 0; }
+.dunya-sira { margin: 2px 0 10px 0; }
+.rakip-guc { margin-top: 2px; }
 .tur-rakipler { flex-direction: row; flex-wrap: nowrap; margin: 0 0 10px 0; }
 .tur-rakip-nokta { width: 20px; height: 20px; border-radius: 10px; margin-right: 6px; align-items: center; justify-content: center; }
 .tur-rakip-nokta--yok { opacity: 0.35; }
 .tur-hazir-iz { flex-grow: 0; margin: 6px 0 0 0; }
 .tur-hazir-iz .stat-dolu { background-color: var(--lime); }
-/* 2026-11-07 (UX5): sabit sıradaki maç şeridi, kaydırmanın dışında, sekme çubuğunun üstünde; birincil düğmeden kısa */
-.siradaki-serit { flex-shrink: 0; min-height: 52px; margin: 4px 16px 8px 16px; padding: 6px 14px; }
-.kisa .siradaki-serit { min-height: 48px; margin-bottom: 4px; }
+/* 2026-11-21 (fikir 17:06 #1): şeritte iki yüz. Çift mutlak konumda solda; iki yanda eşit iç boşluk, yazı ortada kalır.
+   Kenarlık düğme turuncusu: üst üste binen iki daire ayrı okunur. */
+.serit-av { width: 30px; height: 30px; border-radius: 15px; border-width: 2px; border-color: var(--sun); align-items: center; justify-content: center; overflow: hidden; }
+.serit-av--rakip { margin-left: -8px; }
 .dugum { min-height: 44px; padding: 10px 12px; margin: 0; }
 .dugum--sol { margin-right: 14%; }
 .dugum--sag { margin-left: 14%; }
@@ -216,7 +244,7 @@
 .dugum.kilitli { opacity: 0.85; }
 .dugum--final { border-color: rgba(249, 210, 114, 0.45); }
 .dugum--final.simdiki { border-color: var(--sun); }
-.dugum-rozet { width: 44px; height: 44px; border-radius: 22px; align-items: center; justify-content: center; flex-shrink: 0; border-width: 2px; border-color: rgba(255, 255, 255, 0.15); background-color: rgb(34, 24, 41); }
+.dugum-rozet { width: 44px; height: 44px; border-radius: 22px; align-items: center; justify-content: center; flex-shrink: 0; border-width: 2px; border-color: rgba(255, 255, 255, 0.15); background-color: var(--navy); }
 .dugum-rozet--gecti { background-color: var(--mu2); border-color: var(--mu2); }   /* 2026-11-06 unslop: turuncu yalnız "şimdi"de; geçilen nötr açık + ✓ */
 .dugum-rozet--simdi { border-color: var(--sun); background-color: var(--navy); }
 .dugum-rozet--acik { border-color: rgba(255, 255, 255, 0.5); }
@@ -232,13 +260,13 @@
 .buyuk-yazi .tur-secici .cip { flex-basis: 40%; }
 
 /* Soyunma odası */
-.vitrin-alan { height: 50%; min-height: 220px; flex-shrink: 0; margin: 0 16px; border-radius: 16px; overflow: hidden; background-color: var(--navy); }
+.vitrin-alan { height: 58%; min-height: 190px; flex-shrink: 1; margin: 0 8px; border-radius: 16px; overflow: hidden; background-color: var(--navy); }
 .vitrin { flex-grow: 1; }
-.vitrin-yazi { position: absolute; top: 8px; right: 10px; -unity-text-align: middle-right; color: rgba(255, 255, 255, 0.75); background-color: rgba(26, 18, 33, 0.6); border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; padding: 3px 8px; }   /* r11: ortadaki yazı raketin ve başın üstüne biniyordu; sağ üst köşe, koyu zemin */
+.vitrin-yazi { position: absolute; top: 8px; right: 10px; -unity-text-align: middle-right; color: rgba(255, 255, 255, 0.75); background-color: rgba(38, 89, 190, 0.6); border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; padding: 3px 8px; }   /* r11: ortadaki yazı raketin ve başın üstüne biniyordu; sağ üst köşe, koyu zemin */
 /* r13 (2026-10-26): Yüz·Ayak·Tutuş ve oklar tek alt sütunda (SoyunmaOdasi); büyük yazıda üst üste binmiyorlar. */
 .vitrin-alt { position: absolute; left: 8px; right: 8px; bottom: 8px; flex-direction: column; align-items: stretch; }
 .vitrin-oklar { flex-direction: row; align-items: center; flex-wrap: nowrap; margin: 0; }
-.vitrin-gecis { flex-grow: 1; margin: 0 8px; background-color: rgba(51, 35, 63, 0.9); }
+.vitrin-gecis { flex-grow: 1; margin: 0 8px; background-color: rgba(30, 77, 179, 0.9); }
 .soyunma-kaydir { flex-grow: 1; flex-shrink: 1; }
 .renkler { flex-wrap: wrap; margin: 0 -3px; }
 .renk { flex-grow: 1; flex-basis: 20%; min-width: 44px; height: 44px; margin: 3px; border-radius: 12px; border-width: 1px; border-color: rgba(255, 255, 255, 0.25); align-items: center; justify-content: center; }
@@ -247,11 +275,13 @@
 .yuva-satir { flex-direction: row; align-items: center; margin: 0; flex-wrap: nowrap; }
 .yuva-sol { flex-grow: 1; flex-shrink: 1; margin-right: 10px; }
 .yuva-dugme { width: 42%; flex-shrink: 0; margin: 0; min-height: 44px; border-radius: 12px; }
-.buyuk-yazi .yuva-satir { flex-direction: column; align-items: stretch; }
+.buyuk-yazi .yuva-satir { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
 .buyuk-yazi .yuva-dugme { width: auto; margin-top: 8px; }
 .seviye-bolme { flex-direction: row; margin: 6px 0 4px 0; flex-wrap: nowrap; }
 .bolme { width: 14px; height: 6px; margin-right: 3px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.18); }
 .bolme--dolu { background-color: var(--sun); }
+.bolme { transition-property: scale; transition-duration: 0.18s; transition-timing-function: ease-out; }
+.bolme--yeni { scale: 1.25 1.25; }   /* 2026-11-21: Atölye yükseltmesinde yeni dolan bölme 1,25 → 1 (yalnız scale, yerleşim yok) */
 .onizle { flex-direction: row; align-items: center; margin: 4px 0 0 0; flex-wrap: nowrap; }
 .onizle-ad { width: 30%; color: var(--mu2); }
 .onizle-iz { flex-grow: 1; height: 6px; background-color: rgba(255, 255, 255, 0.1); border-radius: 3px; margin: 0 8px; }
@@ -310,6 +340,31 @@
 .stat-arti { color: var(--lime); white-space: nowrap; flex-shrink: 0; margin-left: 2px; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
 .stat-orta { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background-color: rgba(255, 255, 255, 0.55); }
 .stat-deger { min-width: 30px; white-space: nowrap; -unity-text-align: middle-right; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); flex-shrink: 0; }   /* r13: ×2'de "5" / "0" diye kırılıyordu */
+/* 2026-11-23 Atölye A (yasin seçimi): raket vitrini, ölçü çipleri, Sahada kutusu, tarz satırı. Yalnız atl-* sınıfları. */
+.atl-vitrin { align-items: stretch; }
+.atl-raket { align-self: center; margin: 2px 0 6px 0; }   /* 2026-11-26: doku kendisi 40° eğik (kafa sol üstte); USS rotate kare dokunun köşelerini kırpıyordu */
+.atl-raket { transition-property: scale; transition-duration: 0.18s; transition-timing-function: ease-out; }
+.raket-pop { scale: 1.08 1.08; }   /* 2026-11-28 fikir 12:06 #3: yeni seçilen raket vitrinde 1,08 → 1 oturur (yalnız scale) */
+.az-hareket .atl-raket { transition-duration: 0s; }
+.atl-ortala { -unity-text-align: middle-center; white-space: normal; }
+.atl-olcu { margin: 0 -4px; }   /* çip margin 4px: ızgaranın dış kenarı kartın yazı kenarıyla hizalı (§2.5) */
+.atl-bilgi { color: var(--mu2); white-space: normal; margin-top: 8px; }
+.atl-bilgi--ipucu { color: var(--mu); }   /* 2026-11-26: seçimsiz ipucu soluk; satır hep yer tutar (düğme sıçramaz) */
+.atl-bilgi { opacity: 1; transition-property: opacity; transition-duration: 0.15s; transition-timing-function: ease-out; }
+.atl-bilgi--gir { opacity: 0; transition-duration: 0s; }
+.az-hareket .atl-bilgi { transition-duration: 0s; }
+.atl-delta { margin-top: 10px; }
+.atl-delta-ad { color: var(--mu2); flex-shrink: 0; white-space: nowrap; }
+.atl-arti { color: var(--lime); margin-left: 4px; min-width: 30px; -unity-text-align: middle-right; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.atl-eksi { color: #FFB4AB; margin-left: 4px; min-width: 30px; -unity-text-align: middle-right; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }   /* KAYIP, SoyunmaOdasi.cs */
+.atl-delta-iz { height: 8px; margin-top: 6px; border-radius: 4px; background-color: var(--cam2); }
+.atl-delta-orta { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background-color: var(--tx); }
+.atl-delta-dolu { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.atl-delta-dolu--arti { left: 50%; background-color: var(--lime); }
+.atl-delta-dolu--eksi { right: 50%; background-color: #FFB4AB; }
+.atl-delta-dolu--buyu { transition-property: scale; transition-duration: 0.22s; transition-timing-function: ease-out; }   /* 26 Kas inceleme #7: değişen çubuk 50 çizgisinden büyür (SoyunmaOdasi DeltaBuyu) */
+.atl-tarz { margin-top: 6px; }
+.atl-tarz-kap { margin-top: 4px; }
 .stat-isaret { width: 16px; margin-left: 4px; align-items: center; flex-shrink: 0; }
 .buyuk-yazi .stat-satir { flex-wrap: wrap; }
 .buyuk-yazi .stat-ad { width: 100%; }
@@ -318,8 +373,9 @@
 .model-kart.kilitli, .tarz-kart.kilitli { opacity: 0.85; }
 .model-dugme { margin-top: 8px; }
 .esnek-yatay-sifir { flex-grow: 1; flex-shrink: 1; }
-.renk--kilit { opacity: 0.55; }
-.renk-kilit-yazi { -unity-text-align: middle-center; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); margin-top: 1px; }
+/* 2026-11-23 inceleme (fikir 02:06 #2): kilitli karo tam renk; kilit + koşul alt kenarda koyu hapta (soluklaştırma yok) */
+.renk-kilit-hap { position: absolute; bottom: 2px; left: 2px; right: 2px; overflow: hidden; flex-direction: row; align-items: center; justify-content: center; padding: 0 2px; border-radius: 7px; background-color: rgba(27, 35, 64, 0.9); border-width: 1px; border-color: rgba(255, 255, 255, 0.6); }
+.renk-kilit-yazi { -unity-text-align: middle-center; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); margin-left: 2px; }
 .renk--isin { border-width: 2px; border-color: rgba(255, 255, 255, 0.85); }
 .renk--isin.renk--secili { border-width: 3px; border-color: var(--sun); }
 .renk-isin-isaret { position: absolute; top: 1px; right: 3px; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
@@ -340,8 +396,18 @@
 .nasil-baslik { margin-top: 0; margin-bottom: 0; flex-grow: 1; flex-shrink: 1; white-space: normal; }
 /* 2026-11-12 Nasıl oynanır açılır satırları: tüm satır dokunma alanı (≥44), ok işareti durum da söyler (yalnız renkle değil) */
 .nasil-satir { flex-direction: row; align-items: center; min-height: 44px; border-bottom-width: 1px; border-bottom-color: var(--ln); }
-.nasil-ok { margin-left: 8px; opacity: 0.7; }
-.nasil-dene { min-height: 44px; -unity-text-align: middle-left; color: var(--lime); }
+.nasil-ok { margin-left: 8px; opacity: 0.7; transition-property: rotate; transition-duration: 0.15s; transition-timing-function: ease-out; }
+/* 2026-11-22 inceleme (fikir 17:06 #5): ok metni değişmez, açık madde 90° döner (yalnız dönüşüm, yerleşim yok). */
+.nasil-ok--acik { rotate: 90deg; }
+.az-hareket .nasil-ok { transition-duration: 0s; }
+/* 2026-12-02 inceleme (fikir 02:05 #3): Atölye Teknik satırının aşağı oku Nasıl oynanır okuyla aynı geçiş; aşağı ok olduğu için 180°. */
+.teknik-ok { transition-property: rotate; transition-duration: 0.15s; transition-timing-function: ease-out; }
+.teknik-ok--acik { rotate: 180deg; }
+.az-hareket .teknik-ok { transition-duration: 0s; }
+/* 2026-12-03 inceleme (fikir 17:06 #3): limon yalnız "sen ve ilerlemen" (§8); eylem bağlantısı metin renginde. */
+.nasil-dene { min-height: 44px; -unity-text-align: middle-left; color: var(--tx); }
+/* 2026-12-03 (fikir 17:06 #4, §6.2): akordeon satırı basılınca liste satırıyla aynı zemin; açılma .12 sn gelmeden dokunuş görünür. */
+.nasil-satir:active { background-color: rgba(255, 255, 255, 0.06); }
 
 /* sekme çubuğu (49 + alt güvenli alan); seçili = üst çizgi + kalın yazı + tam opak simge */
 /* 2026-10-26 yön A (a-tabs): lacivert çubuk; seçili sekme limon dolgulu yuvarlak hap + koyu simge + kalın yazı (durum biçimle de:
@@ -349,12 +415,12 @@
 /* 2026-10-27 yön C: dolgulu hap kalktı (ekranda tek doygun dolgu birincil eylem olsun); seçili = turuncu simge + kalın turuncu
    yazı + 3 pt üst çizgi (biçim: çizgi ve kalınlık, yalnız renk değil). Çizgi yeni sekmeye kısa bir yayla kayar (UiKok
    SekmeGosterge, 180 ms, yalnız translate); sekmelerin kendi çizgisi gösterge kurulamazsa (ilk kare) yedektir. */
-.sekme-cubugu { flex-direction: row; background-color: var(--bar); border-top-width: 1px; border-color: var(--ln); flex-shrink: 0; padding: 6px 8px 0 8px; }
+.sekme-cubugu { flex-direction: row; background-color: rgba(31, 21, 40, 0.86); border-top-width: 1px; border-color: var(--cam-ust); flex-shrink: 0; padding: 6px 8px 0 8px; }
 .sekme { flex-grow: 1; flex-basis: 0; min-height: 50px; align-items: center; justify-content: center; padding: 4px 2px; margin: 0 2px 6px 2px; border-radius: 16px; }
 .sekme--secili { background-color: rgba(0, 0, 0, 0); }   /* C: dolgulu hap yok; turuncu simge + yazı + 3 pt üst çizgi (biçimle de okunur) */
 /* 2026-11-07 stüdyo incelemesi (AD4): seçili sekme biçimle öne çıkar: hafif turuncu plaka (doygun dolgu değil; tek doygun dolgu
    CTA), simge %15 büyür ve 2 pt kalkar (yalnız scale/translate, .12 sn; hareketi azaltta 0). Üst çizgi kalır. */
-.sekme--secili { background-color: rgba(255, 160, 77, 0.14); border-radius: 14px; }
+.sekme--secili { background-color: rgba(255, 201, 60, 0.14); border-radius: 14px; }
 .sekme-ikon { transition-property: scale, translate; transition-duration: 0.12s; transition-timing-function: ease-out; }
 .sekme--secili .sekme-ikon { scale: 1.15 1.15; translate: 0 -2px; }
 .az-hareket .sekme-ikon { transition-duration: 0s; }
@@ -366,13 +432,15 @@
 .sekme--secili .sekme-yazi { color: var(--sun); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
 /* 2026-10-27 yön C mikro hareket: tek sekme göstergesi (UiKok GostergeYerlestir). Yalnız translate; genişlik yalnız yerleşim
    değişince yazılır. Hareketi azaltta süre 0. */
-.sekme-gosterge { position: absolute; left: 0; top: 0; height: 3px; transition-property: translate; transition-duration: 0.18s; transition-timing-function: ease-out; }
+/* 2026-12-04 inceleme (fikir 22:09 #4): Tüy dükkânı/Ayarlar'da kapsül tek karede kaybolup beliriyordu; artık .15 sn solar. */
+.sekme-gosterge { position: absolute; left: 0; top: 0; height: 3px; transition-property: translate, opacity; transition-duration: 0.18s, 0.15s; transition-timing-function: ease-out, ease-out; }
 .sekme-gosterge-ic { flex-grow: 1; border-radius: 2px; background-color: var(--sun); transition-property: translate; transition-duration: 0.09s; transition-timing-function: ease-out; }
-.sekme-gosterge.anisiz, .az-hareket .sekme-gosterge, .az-hareket .sekme-gosterge-ic { transition-duration: 0s; }
+.sekme-gosterge.anisiz { transition-duration: 0s, 0.15s; }
+.az-hareket .sekme-gosterge, .az-hareket .sekme-gosterge-ic { transition-duration: 0s; }
 .gosterge-var .sekme--secili .sekme-cizgi { display: none; }
 
 /* alt sayfa (Hızlı maç) */
-.alt-sayfa { background-color: var(--navy); border-top-width: 1px; border-color: var(--ln); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 0 16px 16px 16px; max-height: 88%; }
+.alt-sayfa { background-color: rgba(26, 63, 149, 0.98); border-top-width: 1px; border-color: var(--cam-ust); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 0 16px 16px 16px; max-height: 88%; }
 .tutamak-alan { height: 28px; align-items: center; justify-content: center; }
 .tutamak { width: 40px; height: 5px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.35); }
 .alt-kaydir { flex-shrink: 1; }
@@ -382,11 +450,15 @@
 .sayfa, .alt-sayfa, .sekme-kok { transition-property: opacity, translate; transition-duration: 0.22s; transition-timing-function: ease-out; }
 .giris { opacity: 0; translate: 24px 0; }
 .alt-sayfa.giris { translate: 0 40px; }
-.az-hareket .sayfa, .az-hareket .alt-sayfa, .az-hareket .sekme-kok, .az-hareket .dugme, .az-hareket .onizle-kayar, .az-hareket .cta { transition-duration: 0s; }
+.giris--sol { translate: -24px 0; }
+.az-hareket .sayfa, .az-hareket .alt-sayfa, .az-hareket .sekme-kok, .az-hareket .dugme, .az-hareket .onizle-kayar, .az-hareket .bolme, .az-hareket .cta { transition-duration: 0s; }
 .az-hareket .cta:active { scale: 1 1; }
 .az-hareket .cta-supurme { display: none; }
 .az-hareket .dugme:active { scale: 1 1; }
 .kaydir { flex-grow: 1; flex-shrink: 1; }
+/* 2026-11-20 inceleme (fikir 22:06 #6): kaydırma göstergesi, iOS gibi ince kapsül; kaydırırken belirir, durunca solar. */
+.kaydir-gosterge { position: absolute; right: 2px; top: 0; width: 3px; height: 24px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.4); opacity: 0; transition-property: opacity; transition-duration: 0.15s; }
+.az-hareket .kaydir-gosterge { transition-duration: 0s; }
 
 /* Soyunma odası › Karakter (2026-10-26 karakter tasarımı): vitrinin yakın plan düğmeleri (sol alt, okların üstünde), alt
    segment Tip · Saç · Ayakkabı · Ten, tip kartları 2×2, saç biçimleri 5 sütun, ayakkabı satırları, deneme kartı.
@@ -395,13 +467,17 @@
 .vitrin-odak { flex-direction: row; flex-wrap: nowrap; margin: 0 0 4px 0; align-self: flex-start; }
 /* 2026-11-07 (AD2, UX3): odak düğmeleri yazı değil 44×44 simge; altındaki kategori satırıyla iki "Face" çakışıyordu (biri kamera,
    biri kategori). Ekran okuyucu adı aynı (Erisim.Etiket). Seçili = çip dili (turuncu çerçeve + tint). */
-.odak-dugme { min-width: 44px; width: 44px; height: 44px; margin-right: 6px; padding: 0; align-items: center; justify-content: center; background-color: rgba(51, 35, 63, 0.9); }
-.odak-dugme--secili { background-color: rgba(255, 160, 77, 0.22); border-color: var(--sun); border-width: 2px; }
+.odak-dugme { min-width: 44px; width: 44px; height: 44px; margin-right: 6px; padding: 0; align-items: center; justify-content: center; background-color: rgba(30, 77, 179, 0.9); }
+.vitrin-odak--orta { flex-grow: 1; justify-content: center; align-self: center; margin: 0 4px; }   /* 2026-11-13: okların arasında, ortalı (simetri) */
+.vitrin-odak--orta .odak-dugme { margin: 0 4px; }
+.odak-dugme--secili { background-color: rgba(255, 201, 60, 0.22); border-color: var(--sun); border-width: 2px; }
 .alt-segment { margin: 4px 0 8px 0; }
 /* 2026-10-30 Görünüm alt sayfaları altıya çıktı (Beden · Yüz · Saç · Şapka · Ayakkabı · Renk): iki satır üçer; büyük yazıda
    ikişer (segment kuralı). Tek satırda altı çip 390 pt'de "Ayakkabı"yı %70'in altına küçültüyordu. */
 .alt-segment { flex-wrap: wrap; }
 .alt-segment .segment-cip { flex-basis: 30%; flex-grow: 1; margin-bottom: 4px; }
+/* 2026-11-19: seçilebilir kartlar ince açık çerçeveyle zeminden ayrılır (mistik, seçili ve denenen kuralları ardından gelir). */
+.koz-kart, .sac-kare, .ayk-satir { border-width: 1px; border-color: rgba(255, 255, 255, 0.14); }
 .izgara > .koz-kart--kisa { min-height: 64px; }
 .koz-izgara { margin: 0 -4px; }
 .izgara > .koz-kart { flex-basis: 30%; flex-grow: 1; margin: 4px; padding: 8px; min-height: 96px; align-items: flex-start; justify-content: flex-start; }
@@ -410,10 +486,13 @@
 .koz-nadir--nadir { color: var(--sky); }
 .koz-nadir--destansi { color: var(--coral); }
 .koz-nadir--mistik { color: var(--gold); }
-.koz-kart--mistik { border-width: 1px; border-color: rgba(249, 210, 114, 0.55); background-color: rgb(52, 38, 50); }
+.koz-kart--mistik { border-width: 1px; border-color: rgba(249, 210, 114, 0.55); background-color: rgb(30, 64, 150); }
 .izgara > .sac-kare { flex-basis: 17%; flex-grow: 1; margin: 3px; padding: 6px 4px; min-height: 64px; min-width: 56px; align-items: center; justify-content: center; }
 .sac-kare .yazi { -unity-text-align: middle-center; white-space: normal; }
 .koz-kart.secili, .sac-kare.secili, .ayk-satir.secili { border-width: 2px; border-color: var(--sun); }
+/* 2026-11-19 (yasin: "seçilen öge daha düzgün görünmeli"): seçili kart çerçeveye ek olarak hafif güneş zemini alır (✓ ve
+   "Seçili" yazısı zaten var; renk tek ipucu değil). */
+.koz-kart.secili, .sac-kare.secili, .ayk-satir.secili { border-width: 3px; background-color: rgba(255, 201, 60, 0.14); }
 .koz-kart.kilitli, .sac-kare.kilitli, .ayk-satir.kilitli { opacity: 0.85; }
 .denenen { border-width: 2px; border-color: var(--sky); }
 /* 2026-10-31 sanat paketi 1: saç/şapka/yüz kartlarında öğe takılı baş portresi (Portre.Dene). Çizilene dek soluk zemin,
@@ -424,6 +503,11 @@
 .buyuk-yazi .izgara > .sac-kare .koz-resim { width: 64px; align-self: center; }
 .ayk-satir { padding: 10px 12px; min-height: 56px; margin: 4px 0; }
 .deneme-kart { padding: 12px; border-width: 2px; border-color: var(--sky); }
+/* 2026-11-13 (yasin cihaz karesi): Dolap'ta gövdenin sonundaki "Deneniyor" kartı alttaki sabit satın alma çubuğunun hemen üstünde
+   ikinci bir gök çerçeveli kutu olarak yarım görünüyordu (aynı bilgi iki kez, üst üste binmiş gibi). Normal yazıda çubuk yeter;
+   büyük yazıda çubuğun alt satırı gizli olduğundan kart kalır. */
+.deneme-kart--dolap { display: none; }
+.buyuk-yazi .deneme-kart--dolap { display: flex; }
 /* 2026-10-27 Gerçekçi/Sade "tek beden" bilgi kartı: deneme kartından sakin (ince çerçeve), ikincil düğmeli */
 .bilgi-kart { padding: 12px; margin-bottom: 8px; border-width: 1px; border-color: var(--sky); }
 .deneme-birak { margin-top: 8px; }
@@ -438,9 +522,12 @@
 .kalin-yari { -unity-font-definition: resource("fonts/Nunito-Bold"); }
 .sayfa-baslik { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); letter-spacing: 0.3px; }
 .grup-kalin, .bolum { letter-spacing: 0.3px; }
+/* 2026-11-21: başlık + sağda sayaç (GrupSatir); boşluk .grup ile aynı, satıra taşındı */
+.grup-satir { margin-top: 16px; margin-bottom: 6px; }
+.grup-satir .grup { margin-top: 0; margin-bottom: 0; }
 
 /* üst şerit hapları (a-top): 44 pt yükseklik, yarı saydam lacivert, ince çerçeve */
-.ust-hap { flex-direction: row; align-items: center; min-height: 44px; border-radius: 22px; background-color: rgba(38, 26, 48, 0.72); border-width: 1px; border-color: var(--ln); }
+.ust-hap { flex-direction: row; align-items: center; min-height: 44px; border-radius: 22px; background-color: var(--cam2); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); }
 .profil-hap { padding: 3px 14px 3px 3px; flex-shrink: 1; transition-property: scale; transition-duration: 0.08s; }
 .profil-hap:active { scale: 0.97 0.97; }
 /* 2026-10-31 portre: daire kırpar (UI Toolkit yuvarlak köşeyi overflow: hidden ile maskeler) */
@@ -452,15 +539,11 @@
 
 /* Oyna zemini (a-arena): projektör ışıkları ve VS afişi; içerik bunların üstünde kayar */
 /* 2026-10-29 açılış dili (UiKok.ZeminKur): güneş diski konumu koddan (kare), bant ve iz perdenin bandıyla aynı açıda. */
-.gunes-disk { position: absolute; transform-origin: center; }
-.zemin-bant { position: absolute; left: -30%; right: -30%; top: 56%; height: 24%; rotate: -14deg; background-color: var(--navy); border-top-width: 4px; border-color: var(--sun); }
-.zemin-iz { position: absolute; left: -10%; width: 70%; top: 54.2%; height: 6px; rotate: -14deg; transform-origin: right; }
-.buyuk-yazi .gunes-disk { opacity: 0.5; }
 .isik-sol { position: absolute; left: -120px; top: -80px; width: 300px; height: 300px; }
 .isik-sag { position: absolute; right: -120px; top: -80px; width: 300px; height: 300px; }
 .afis { position: absolute; left: 0; right: 0; top: 8%; height: 54%; }
 .vs { position: absolute; left: 55%; top: 31%; -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); font-size: 44px; color: var(--tx);
-      text-shadow: 0 0 12px rgba(255, 160, 77, 0.85); -unity-text-outline-width: 0; }
+      text-shadow: 0 0 12px rgba(255, 201, 60, 0.85); -unity-text-outline-width: 0; translate: -50% -50%; }
 .buyuk-yazi .afis { opacity: 0.45; }
 .buyuk-yazi .vs { display: none; }
 .oyna-sahne { min-height: 140px; }
@@ -478,15 +561,19 @@
 .plaka-rakip { flex-direction: row; align-items: center; flex-shrink: 1; flex-grow: 1; margin-right: 8px; }
 .plaka-nokta { width: 10px; height: 10px; border-radius: 5px; border-width: 0; }
 .plaka-rakip-yazi { -unity-font-definition: resource("fonts/Nunito-Bold"); flex-shrink: 1; }
+/* 2026-11-28 (finalize turu, r313 karesi): "Kiki · Driver" bol yer varken iki satıra kırılıp basamak çubuğunun üstüne iniyordu
+   (flex-shrink'li etiketin ölçüsü kısa adda dar kalıyor). Tek satır, sığmazsa üç nokta; büyük yazıda sarmaya izin kalır. */
+.plaka-rakip-yazi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.buyuk-yazi .plaka-rakip-yazi { white-space: normal; }
 .plaka .yildizlar { flex-shrink: 0; }
 .plaka .basamak-cubugu { margin-top: 10px; }
 .plaka .basamak { height: 5px; border-radius: 3px; margin-right: 5px; background-color: rgba(255, 255, 255, 0.14); }
-.plaka .basamak--gecti { background-color: var(--sun); }
-.plaka .basamak--simdi { height: 5px; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-background-scale-mode: stretch-to-fill; }
+.plaka .basamak--gecti { background-color: var(--lime); }   /* 2026-11-16 §8: geçilen = senin yolun (limon); turuncu yalnız "bas" */
+.plaka .basamak--simdi { height: 7px; border-width: 1.5px; border-color: var(--tx); background-color: rgba(0, 0, 0, 0); }   /* 2026-11-16: çizgili turuncu doku yerine çerçeve (dolu/çerçeve/soluk: renk körlüğünde biçimle okunur) */
 .buyuk-yazi .plaka-meta { flex-direction: column; align-items: flex-start; }
 .buyuk-yazi .plaka .yildizlar { margin-top: 4px; }
 
-/* büyük eğik düğme (a-cta): doku Ikonlar.EgikLimon (yan dilimler 16 pt), en az 80 pt */
+/* büyük eğik düğme (a-cta): doku Ikonlar.JoleSariBuyuk (29 Kas; EgikLimon kalktı), en az 80 pt */
 .cta { min-height: 80px; margin: 4px 0 12px 0; padding: 12px 20px 14px 24px; flex-direction: row; align-items: center; overflow: hidden;
        -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.5px;
        transition-property: scale; transition-duration: 0.16s; transition-timing-function: ease-out; }
@@ -499,7 +586,7 @@
 
 /* üç kutucuk (a-tile): 1.25 / 1 / 1; büyük yazıda alt alta */
 .karo-satir { flex-direction: row; flex-wrap: nowrap; margin: 0 -4px; }
-.karo { flex-grow: 1; flex-basis: 0; min-height: 64px; margin: 0 4px; padding: 9px 10px; border-radius: 16px; background-color: var(--navy); border-width: 1px; border-color: var(--ln);
+.karo { flex-grow: 1; flex-basis: 0; min-height: 64px; margin: 0 4px; padding: 9px 10px; border-radius: 16px; background-color: var(--cam); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt);
         align-items: flex-start; justify-content: flex-start; }
 .karo--genis { flex-grow: 1.25; }
 .karo--altin { border-color: rgba(249, 210, 114, 0.45); -unity-background-scale-mode: stretch-to-fill; }
@@ -510,7 +597,7 @@
 .karo-deger { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); color: var(--tx); margin-top: 1px; }
 .karo-alt-satir { flex-direction: row; align-items: center; }
 .karo-alt { color: var(--mu); margin-left: 3px; }
-.buyuk-yazi .karo-satir { flex-direction: column; margin: 0; }
+.buyuk-yazi .karo-satir { flex-direction: column; margin: 0; flex-wrap: nowrap; }
 .buyuk-yazi .karo { flex-basis: auto; flex-grow: 0; margin: 4px 0; }
 
 /* diğer sekmeler: kart başlıkları ve durum etiketleri yön A diliyle (renkler yukarıda değişkenlerden) */
@@ -531,7 +618,7 @@
 .kisa .cta { min-height: 68px; padding: 8px 18px 10px 22px; margin: 2px 0 8px 0; }
 .kisa .cta-ikon { width: 46px; height: 46px; border-radius: 23px; }
 .kisa .karo { min-height: 56px; padding: 7px 10px; }
-.kisa .vitrin-alan { height: 42%; min-height: 190px; }   /* 2026-10-31 sanat paketi 1: %40→%50 (kısa ekranda %36→%42); karakter sayfanın yıldızı, liste kayar */
+.kisa .vitrin-alan { height: 46%; min-height: 190px; }   /* 2026-10-31 sanat paketi 1: %40→%50 (kısa ekranda %36→%42); karakter sayfanın yıldızı, liste kayar */
 .kisa.buyuk-yazi .vitrin-alan { height: 34%; min-height: 180px; }
 .kisa .sekme-cubugu { padding-top: 4px; }
 .kisa .sekme { min-height: 46px; margin-bottom: 4px; }
@@ -593,7 +680,7 @@
 .cta { -unity-slice-top: 34; -unity-slice-bottom: 44; }
 .cta:active { scale: 0.98 0.98; }
 .plaka { -unity-slice-bottom: 34; }
-.vs { text-shadow: 0 3px 0 rgba(30, 10, 12, 0.85); }
+.vs { text-shadow: 0 3px 0 rgba(27, 35, 64, 0.85); }
 .az-hareket .dugme:active, .az-hareket .cta:active, .az-hareket .ikon-dugme:active { translate: 0 0; scale: 1 1; }
 /* r51: Nunito ExtraBold Barlow Bold'dan geniş, "MATCH OF THE DAY" kutucukta kesiliyordu: harf aralığı daraldı. */
 .karo-etiket { letter-spacing: 0; }
@@ -620,6 +707,9 @@
 .parca-kaydir { flex-shrink: 0; margin: 0 0 4px 0; }   /* 2026-11-07 (UX4): parça şeridi tek satır, yatay kayar */
 .parca-kaydir .kategori-ray { margin: 4px 0 4px 0; }
 .sekil-ornek { height: 64px; flex-basis: 28%; }
+.sekil-ornek .renk-kilit-yazi { color: var(--tx); }   /* 2026-11-21 (fikir 12:06 #4): ham Color.white yerine; zemin --navy2 */
+/* 2026-11-28 (finalize turu, r312 yazı taşması): ×2'de kilit hapındaki "Sv 12" 44 pt karoya sığmıyor, komşu karoya ve ışın ◆ işaretine biniyordu. Büyük yazıda hapta yalnız kilit kalır; koşul erişim etiketinde ve dokununca. */
+.buyuk-yazi .renk-kilit-hap .renk-kilit-yazi { display: none; }
 .buyuk-yazi .kategori-ray { flex-wrap: nowrap; }
 /* 2026-11-07 (r127 Dolap ×2): ".buyuk-yazi .segment .segment-cip { flex-basis: 40% }" daha özgül olduğu için yatay kayan
    kategori şeridinde her çip içerik genişliğinin %40'ı (≈415 pt) oluyordu, ekranda tek çip görünüyordu. */
@@ -627,7 +717,7 @@
 .buyuk-yazi .sekil-ornek { height: auto; min-height: 64px; }
 
 /* 2026-10-31 seviye anı: tam ekran, mürekkep zemin; ortada sütun (sekme çubuğu ve üst çubuk altta kalır, dokununca kapanır) */
-.seviye-ani { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(26, 18, 33, 0.94); align-items: center; justify-content: center; padding: 24px; }
+.seviye-ani { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(38, 89, 190, 0.94); align-items: center; justify-content: center; padding: 24px; }
 .seviye-ic { align-items: center; width: 100%; max-width: 360px; }
 /* 2026-11-10 (r147 seviye_ani 11 kesik, tur_toren taşma): içerik sütunda kayar, düğmeler altta sabit; büyük yazıda satırlar
    ezilmez. Sütun içerik kadar uzun, ekrandan uzunsa ekran boyu (kaydırma devreye girer). */
@@ -635,7 +725,7 @@
 .seviye-kaydir { flex-grow: 0; flex-shrink: 1; }
 .seviye-eylem { flex-shrink: 0; align-self: stretch; }
 .seviye-eylem .dugme { align-self: stretch; margin-top: 8px; }
-.seviye-ust { color: var(--lime); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 2px; }
+.seviye-ust { color: var(--lime); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 0; }
 .seviye-sayi { color: var(--tx); margin: 4px 0 14px 0; }
 .seviye-liste { align-items: center; margin-bottom: 20px; }
 .seviye-oge { color: var(--tx); -unity-text-align: middle-center; white-space: normal; margin: 2px 0; }
@@ -650,6 +740,16 @@
 .toren-rakip--yok { opacity: 0.45; }
 .toren-eksik { min-height: 44px; margin: 0 0 14px 0; }   /* 2026-11-10 bronz mühürde "Eksik yıldız: n maç ›" (ikincil, rakiplerin üstünde) */
 .toren-nokta { width: 28px; height: 28px; border-radius: 14px; align-items: center; justify-content: center; margin-bottom: 3px; border-width: 2px; border-color: rgba(255, 255, 255, 0.35); }
+/* 2026-11-27 inceleme (fikir 22:06 #2, #6): törende kupa + rakip yüzleri. Yüz 36 px, rakip rengi çerçeve; ✓ limon rozet (ilerleme rolü, §8), yüzün sağ altında. */
+.toren-kupa { align-self: center; margin: 0 0 4px 0; }
+.toren-kupa-yazi { -unity-text-align: middle-center; margin-bottom: 12px; }
+.toren-nokta--yuz { width: 36px; height: 36px; border-radius: 18px; overflow: hidden; border-width: 2px; }
+.toren-yuz { width: 100%; height: 100%; }
+.toren-tik { position: absolute; left: 29px; top: 22px; width: 16px; height: 16px; border-radius: 8px; background-color: var(--lime); align-items: center; justify-content: center; }
+.seviye-oge-satir { flex-direction: row; align-items: center; justify-content: center; margin: 2px 0; }
+.seviye-oge-resim { width: 48px; height: 48px; flex-shrink: 0; margin-right: 10px; border-radius: 12px; background-color: rgba(255, 255, 255, 0.08); }
+.seviye-oge-satir .seviye-oge { flex-shrink: 1; }
+.seviye-siradaki { margin-top: 12px; -unity-text-align: middle-center; white-space: normal; }
 .dugme--hayalet { background-color: rgba(0, 0, 0, 0); border-color: rgba(255, 255, 255, 0.25); border-width: 1px; }
 .dugme--hayalet:active { background-color: rgba(255, 255, 255, 0.06); }
 
@@ -657,9 +757,17 @@
    Alt çubuk: kaydırma alanının dışında, sabit; kart rengi + üst çizgi, deneme rengi gök (deneme-kart ile aynı anlam). */
 .kombin-satir { flex-wrap: wrap; }
 .kombin-cip { flex-basis: 22%; flex-grow: 1; min-height: 44px; }
+/* 2026-11-21 (fikir 12:06 #2): kaydedilen/giyilen kombin çipi bir kez 1,15 → 1; süre --pop sınıfından (basma geri bildirimi 0,08 sn kalır) */
+.kombin-cip--pop { transition-duration: 0.18s; transition-timing-function: ease-out; }
+.kombin-cip--yeni { scale: 1.15 1.15; }
+.kombin-satir--bes .kombin-cip { flex-basis: 17%; }
 .buyuk-yazi .kombin-cip { flex-basis: 40%; }
 .kombin-kaydet { margin: 4px 4px 8px 4px; }
-.deneme-cubuk { flex-shrink: 0; margin: 0 16px 6px 16px; padding: 6px 8px; border-radius: 16px; background-color: var(--navy); border-width: 2px; border-color: var(--sky); }
+/* 2026-11-30 inceleme (fikir 02:06 #4, r330): 2 px gök çerçeve nadirlik rengiyle aynıydı, çubuğu düğme gibi okutuyordu; cam kenarı 1 px.
+   Hepsi kilitliyken düğme taklidi yapan pasif kutu yerine düz bilgi satırı (ne zaman açılır), tek eylem Bırak. */
+.deneme-cubuk { flex-shrink: 0; margin: 0 16px 6px 16px; padding: 6px 8px; border-radius: 16px; background-color: var(--navy); border-width: 1px; border-color: var(--cam-kenar); }
+.deneme-kilit-not { flex-grow: 1; flex-shrink: 1; margin: 0 8px 0 4px; white-space: normal; -unity-text-align: middle-left; color: var(--tx); }
+.buyuk-yazi .deneme-kilit-not { margin: 0 0 6px 0; }
 .deneme-cubuk-dugmeler { margin-top: 0; align-items: center; }
 .deneme-cubuk-al { flex-grow: 1; margin-right: 8px; }
 .deneme-cubuk .deneme-birak { margin-top: 0; min-width: 88px; }
@@ -681,6 +789,8 @@
 .hazir-dugmeler { margin-top: 4px; }
 .hazir-dugme { flex-grow: 1; flex-basis: 0; margin: 4px; }
 .buyuk-yazi .hazir-dugmeler { flex-direction: column; align-items: stretch; }
+/* 2026-11-21 yazı turu r228: sütun yönünde flex-basis 0 düğmeyi en küçük yüksekliğe ezip iki satırlık yazıyı kesiyordu ("Arkadaş ekle" ×2); büyük yazıda düğme kendi yazısı kadar uzar. */
+.buyuk-yazi .hazir-dugme { flex-basis: auto; flex-grow: 0; }
 .hazir-kart { padding: 8px; }
 /* 2026-11-01 Tüy dükkânı: cüzdan kartı, iki sütun paket kartı (dar ekranda da 2 sütun; kart içi dikey), bonus yazıyla */
 .dukkan-cuzdan { padding: 14px; margin-bottom: 8px; }
@@ -695,8 +805,36 @@
    tırtıksız). Paket demeti ikonun yerinde; hedef satırı ve "Hedefine yeter" altın (Tüy rengi), yazı + ✓ ile (yalnız renk değil).
    Satın alınan kart 0,6 sn altın çerçeve; hareketi azaltta geçiş yok. Büyük yazıda ızgara tek sütun (iki sütunda taşma adayı). */
 .dukkan-kart-bilgi { flex-grow: 1; }
+/* 2026-12-03 Dükkân cilası (yasin: "market kısmı kritik"; öneri sayfası 4QAdSsZvzRWJy8AcNncUaC): paket kartında sahne karosu
+   (büyük demet ortada, bonus rozeti sağ üstte), miktar ve ad ortalı; Reklamsız'da açıklama solda, fiyat sağda. */
+.dukkan-sahne { min-height: 76px; border-radius: 10px; background-color: var(--navy3); align-items: center; justify-content: center; margin-bottom: 6px; padding: 8px 0; }
+.dukkan-sahne > .dukkan-demet { margin-right: 0; }
+.dukkan-rozet { position: absolute; right: 6px; top: 6px; padding: 1px 7px; border-radius: 10px; border-width: 1.5px; border-color: var(--gold); background-color: var(--navy3); }
+.dukkan-orta { -unity-text-align: middle-center; align-self: center; }
+.dukkan-rk { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.dukkan-rk-yazi { flex-grow: 1; flex-shrink: 1; flex-basis: 55%; min-width: 0; margin-right: 10px; }
+.dukkan-rk > .dugme { flex-grow: 0; flex-shrink: 0; min-height: 48px; padding-left: 16px; padding-right: 16px; margin-top: 6px; }
+.buyuk-yazi .dukkan-rk-yazi { flex-basis: 100%; margin-right: 0; }
+.buyuk-yazi .dukkan-rk > .dugme { flex-grow: 1; }
+/* Çevrimiçi cilası (aynı öneri sayfası): lig kartında kupa karosu + yerleşme basamakları; oda kodunda altı kutu. */
+.lig-ust { flex-direction: row; align-items: center; }
+.lig-kupa { width: 56px; height: 56px; border-radius: 14px; background-color: var(--navy3); align-items: center; justify-content: center; flex-shrink: 0; margin-right: 12px; }
+.lig-yazilar { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.lig-basamaklar { flex-direction: row; align-items: center; margin-top: 6px; }
+.lig-basamak { width: 22px; height: 8px; border-radius: 4px; margin-right: 6px; background-color: rgba(255, 255, 255, 0.22); }   /* r339: koyu basamak kart zemininde görünmüyordu */
+.lig-basamak--dolu { background-color: var(--sun); border-color: var(--sun); }
+.oda-kod { flex-direction: row; margin: 6px 0 10px 0; min-height: 52px; }
+.oda-kutu { flex-grow: 1; flex-basis: 0; height: 52px; margin-right: 6px; border-radius: 12px; background-color: var(--navy3); border-width: 2px; border-color: var(--cam-kenar); align-items: center; justify-content: center; }
+.oda-kutu--son { margin-right: 0; }
+.oda-kutu--sira { border-color: var(--tx); }
+.oda-kod > .ad-alan { position: absolute; left: 0; right: 0; top: 0; bottom: 0; opacity: 0; margin: 0; }
+.oda-yada { flex-direction: row; align-items: center; margin: 12px 0 0 0; }
+.oda-yada-cizgi { flex-grow: 1; height: 1px; background-color: var(--ln); }
+.oda-yada .yazi { margin: 0 10px; }
 .dukkan-demet { margin-right: 6px; flex-shrink: 0; }
-.dukkan-hedef { color: var(--gold); margin-top: 6px; }
+.dukkan-hedef { margin: 6px 0 0 0; align-items: center; min-height: 44px; }   /* 2026-11-29: satır dokunulur (hedefe git), HIG 44 pt */   /* .satir eksi kenarı sıfırlanır, simge metin kolonunda */
+.dukkan-hedef .yazi { color: var(--gold); margin-left: 4px; }   /* 2026-11-26: satır + Tüy simgesi (DukkanEkran) */
+.dukkan-hedef--bos .yazi { color: var(--tx); margin-left: 0; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }   /* 2026-12-11: hedefsiz satır bağlantıdır, ödül değil (§8 altın = ödül + tüy) */
 .dukkan-yeter { align-items: center; margin-top: 4px; }
 .dukkan-yeter .kalin { color: var(--gold); margin-left: 4px; }
 .dukkan-durum { padding: 14px; margin-bottom: 8px; }
@@ -707,10 +845,10 @@
 .buyuk-yazi .dukkan-izgara > .dukkan-kart { flex-basis: 100%; }
 /* 2026-11-02 hedef eşya: Tüy yetmeyince "Hedef yap" ikincil düğme. Dosya sonunda: ikinci .dugme kuralı alt çizgiyi ezmesin. Güneş çerçeve + yazı (yalnız
    renk değil: başlık "Hedef yap" der). Birincil (dolu güneş) "Al"a ayrılmış kalır. */
-.dugme--hedef { background-color: rgba(255, 160, 77, 0.10); border-width: 2px; border-color: var(--sun); border-bottom-width: 2px; border-bottom-color: var(--sun); }
+.dugme--hedef { background-color: rgba(255, 201, 60, 0.10); border-width: 2px; border-color: var(--sun); border-bottom-width: 2px; border-bottom-color: var(--sun); }
 .dugme--hedef .dugme-yazi { color: var(--sun); -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); }
 .dugme--hedef .dugme-alt { color: rgba(255, 255, 255, 0.82); }
-.dugme--hedef:active { background-color: rgba(255, 160, 77, 0.22); }
+.dugme--hedef:active { background-color: rgba(255, 201, 60, 0.22); }
 
 /* 2026-11-06 ek tur fikir 5: Profil oyuncu kartı (büyük portre, seviye halkası, üç büyük sayı, kupa rafı). Kupa hücresi 48 pt
    (HIG ≥ 44), kazanılmamış kupa soluk + "n/4" yazısı (yalnız renk değil). Büyük yazıda üç sayı alt alta. */
@@ -725,21 +863,29 @@
    sayı ve etiketler üst üste biniyordu (r127 menu_se_x2_profil). Dikeyde boy içerikten gelir. */
 .uc-sayi--dikey .uc-sayi-oge { margin: 3px 0; flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
 /* 2026-11-11 kariyer 8 tur: sekiz kupa tek sıraya sığmaz (8 × 48 > kart genişliği); dörderli iki sıra. */
-.kupa-raf { flex-direction: row; flex-wrap: wrap; margin-top: 8px; padding-bottom: 6px; border-bottom-width: 6px; border-color: #4A3560; }
+.kupa-raf { flex-direction: row; flex-wrap: wrap; margin-top: 8px; padding-bottom: 6px; border-bottom-width: 6px; border-color: var(--navy3); }
 .kupa-hucre { width: 25%; height: 48px; align-items: center; justify-content: center; border-radius: 16px; }
 .kupa-hucre:active { scale: 0.94 0.94; }
-.kupa-hucre--yok { opacity: 0.55; }
+.kupa-hucre--yok { opacity: 0.6; } /* 2026-11-21: §8.4 en az .6 (12 pt "+n" kontrastı) */
 
 /* 2026-11-06 13:40 Antrenman: üstte iki giriş yan yana (Sonsuz ralli, Temel ders); büyük yazıda alt alta. */
 .ant-cift { flex-direction: row; margin: 0 -4px 4px -4px; }
-.buyuk-yazi .ant-cift { flex-direction: column; }
+/* 2026-11-14 (tasarım dili, r170 ×2 Antrenman): .satir'dan gelen flex-wrap: wrap sütunda ikinci kartı yan sütuna (ekran dışına,
+   x 395) atıyor, ilk kartı içerik genişliğinde bırakıyordu (sol 16 / sağ 18). Sütunda sarma yok; kartlar tam genişlikte. */
+.buyuk-yazi .ant-cift { flex-direction: column; flex-wrap: nowrap; }
 .buyuk-yazi .ant-cift .ikincil-kart { flex-basis: auto; }
 
 /* 2026-11-06 reklam şeridi yer tutucusu (Game/Reklam.cs): sekme çubuğunun üstünde 50 pt, sekme çubuğuyla aynı zemin ailesi
-   (biraz koyu), üstte 1 pt çizgi; yazı küçük ve soluk, dikkat çekmez. SDK gelince şerit bu kutunun içine yerleşir. */
+   (biraz koyu), üstte 1 pt çizgi. SDK gelince şerit bu kutunun içine yerleşir. 2026-12-04: kutuda yazı yok (yer tutucu yazısı
+   2026-11-08'de kalktı); zemin bilerek tokenların biraz altında, şerit yüklenene kadar gözü çekmesin. */
 /* 2026-11-11: bant üstte (gövdenin ilk çocuğu, güvenli alanın altında); çizgi artık altında. */
-.reklam-alani { flex-shrink: 0; height: 50px; background-color: rgb(20, 14, 25); border-bottom-width: 1px; border-color: var(--ln);
-                align-items: center; justify-content: center; display: none; }
+.reklam-alani { flex-shrink: 0; height: 50px; background-color: rgb(12, 30, 80); border-bottom-width: 1px; border-color: var(--ln);
+                align-items: center; justify-content: center; display: none;
+                transition-property: height; transition-duration: 0.25s; transition-timing-function: ease-out; }
+/* 2026-12-04 inceleme (fikir 07:06 #4): şerit ağdan rastgele bir anda yüklenince bant 0 → 58 pt tek karede açılıp tüm Oyna'yı
+   itiyordu; .25 sn ease-out açılır (oturumda bir kez; yeniden kurulan menü yüksekliği doğrudan alır, geçiş yok). Native şerit
+   bant tam boya oturunca görünür (UiKok.ReklamSeritYeri "oturdu"). Hareketi azaltta anında. */
+.az-hareket .reklam-alani { transition-duration: 0s; }
 /* 2026-11-07 Profil ad alanı yer tutucusu (ProfilEkran): alanın içinde, metin başlangıcına hizalı, dokunuşu geçirir. */
 .ad-yer-tutucu { position: absolute; left: 12px; top: 0; bottom: 0; -unity-text-align: middle-left; }
 
@@ -747,7 +893,7 @@
 .kimlik-satir { color: var(--tx); -unity-font-style: bold; letter-spacing: 1px; margin-top: 6px; padding: 4px 8px; border-radius: 8px; background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(255, 255, 255, 0.12); align-self: flex-start; white-space: normal; }
 .raket-kimlik .dugme--hayalet { flex-grow: 1; margin: 0 4px 0 0; }
 /* Dolap üst ayrımı: Görünüm · Raket (2026-11-07, yasin seçimi) */
-.oda-secici { flex-direction: row; margin: 4px 16px 8px 16px; }
+.oda-secici { flex-direction: row; margin: 4px 16px 8px 16px; flex-shrink: 0; }   /* 2026-11-13: büyük yazıda (x2) dikey sütun bu satırı eziyordu, "Görünüm/Raket" düğme yazısı 38 px isterken 21–23 px kalıp kesiliyordu (yazi_tasma r163) */
 .oda-cip { flex-grow: 1; flex-basis: 0; margin: 0 3px; min-height: 44px; }
 
 /* 2026-11-08 Atölye tarz kartı ve sap etkisi (yasin: "açıklama alanları amatör"): tek cümle kimlik + etki hapları. Hap sarılır,
@@ -758,37 +904,58 @@
 .tarz-hap--eksi { background-color: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
 .tarz-hap-yazi { color: var(--tx); flex-shrink: 1; }
 
-/* 2026-11-10 inceleme (fikir 02:05 #2): Ayarlar aç/kapa satırı (UiOge.AnahtarSatir). Solda sabit ad, sağda "açık/kapalı" +
-   anahtar (iOS ölçüsü 51×31). Açık: turuncu ray, top sağda ve üstünde ✓; kapalı: soluk ray, top solda. Satır ≥ 52 pt. */
-.anahtar-satir { flex-direction: row; align-items: center; min-height: 52px; padding: 8px 12px 8px 14px; }
-.anahtar-yazilar { flex-grow: 1; flex-shrink: 1; align-items: flex-start; }
+/* 2026-11-10 inceleme (fikir 02:05 #2): Ayarlar aç/kapa satırı (UiOge.AnahtarSatir). Solda sabit ad, sağda
+   anahtar (iOS ölçüsü 51×31; görünen "açık/kapalı" yazısı 2026-11-15 kalktı). Açık: turuncu ray, top sağda ve üstünde ✓; kapalı: soluk ray, top solda. Satır ≥ 56 pt (§6.4, 2026-11-15; eskisi 52). */
+.anahtar-satir { flex-direction: row; align-items: center; }
+.anahtar-yazilar { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: flex-start; margin-right: 12px; }
 .anahtar-satir .dugme-yazi { -unity-text-align: middle-left; white-space: normal; }
 .anahtar-satir .dugme-alt { -unity-text-align: middle-left; white-space: normal; }
-.anahtar-durum { color: var(--mu); margin: 0 10px 0 8px; flex-shrink: 0; }
-.anahtar { width: 51px; height: 31px; border-radius: 16px; padding: 2px; flex-shrink: 0; justify-content: center; align-items: flex-start; background-color: rgba(255, 255, 255, 0.18); }
-.anahtar--acik { background-color: var(--sun); align-items: flex-end; }
-.anahtar-top { width: 27px; height: 27px; border-radius: 14px; background-color: var(--tx); align-items: center; justify-content: center; }
+.anahtar-satir > .deger-yazi { flex-shrink: 0; margin-top: 0; -unity-text-align: middle-right; transition-property: opacity; transition-duration: 0.14s; transition-timing-function: ease-out; }   /* 2026-11-16 DegerSatir: sağdaki değer, sığmazsa ad sarar, değer kısalmaz. 2026-12-05: › kalktı, yeni değer .14 sn solarak (reduce: inline opaklık hiç yazılmaz) */
+/* İnceleme 2026-11-15 12:05 #5: top align-items ile değil translate ile sağa gider, ki kayabilsin (.18 sn ease-out); ray rengi
+   aynı sürede solar. 51 − 2×2 dolgu − 27 top = 20 px yol. Hareketi azaltta 0 sn. */
+.anahtar { width: 51px; height: 31px; border-radius: 16px; padding: 2px; flex-shrink: 0; justify-content: center; align-items: flex-start; background-color: rgba(255, 255, 255, 0.18); transition-property: background-color; transition-duration: 0.18s; transition-timing-function: ease-out; }
+.anahtar--acik { background-color: var(--sun); }
+.anahtar-top { width: 27px; height: 27px; border-radius: 14px; background-color: var(--tx); align-items: center; justify-content: center; translate: 0 0; transition-property: translate; transition-duration: 0.18s; transition-timing-function: ease-out; }
+.anahtar--acik .anahtar-top { translate: 20px 0; }
+.az-hareket .anahtar, .az-hareket .anahtar-top { transition-duration: 0s; }
+/* §6.4 liste grubu (2026-11-15): tek cam kart, satırlar 56, ayırıcı 1 pt; simgesiz satırda inset 16.
+   2026-11-23 inceleme (fikir 17:06 #1): aşağıdaki 14 Kas standart blok (simgeli satır, inset 54) aynı özgüllükte sonra geldiği için
+   bu kuralları eziyordu; Ayarlar'ın simgesiz grubunda ayırıcı yazının 38 px sağından başlıyordu. Grup içi kurallar .liste-grup ile
+   daraltıldı (özgüllük kazanır), 14 Kas standardı simgeli listeler için belgedeki gibi kalır. */
+.liste-grup { border-radius: 16px; padding: 0; margin: 0 0 6px 0; background-color: var(--cam); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt); overflow: hidden; }
+.liste-grup > .liste-satir { min-height: 56px; padding: 10px 14px 10px 16px; transition-property: background-color; transition-duration: 0.14s; }
+.liste-grup > .liste-satir:active { background-color: var(--cam3); }
+.liste-grup > .liste-ayirac { height: 1px; margin-left: 16px; background-color: var(--cam-kenar); }
+.az-hareket .liste-grup > .liste-satir { transition-duration: 0s; }
+/* Aldatıcı vuruşlar (2026-12-03 inceleme, fikir 22:06 #4): satır içi ad + açıklama + kapı satırları alt alta. Bilgi satırı basınca
+   zemin vermez (dokunulmaz olanın basma tepkisi yanlış sinyal); yalnız Atölye'ye giden satır grup zeminini alır. */
+.liste-grup > .aldatma-satir { flex-direction: column; align-items: stretch; }
+.liste-grup > .aldatma-satir:active { background-color: rgba(0, 0, 0, 0); }
+.liste-grup > .aldatma-satir.dokunulur-satir:active { background-color: var(--cam3); }
 .anahtar-satir--pasif { opacity: 0.6; }
 
 /* 2026-11-10 Seviye ödülü ve Seviye yolu (AnaEkran.SvHedefSatir / SeviyeYoluKur, UiKok.SeviyeAni). Oyna satırı ≥ 44 pt dokunma. */
 .sv-hedef { flex-direction: row; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 8px; padding: 6px 12px;
-            border-radius: 12px; border-width: 1px; border-color: var(--ln); background-color: rgba(38, 26, 48, 0.92); }
-.sv-hedef:active { background-color: rgba(60, 42, 74, 0.95); }
+            border-radius: 12px; background-color: var(--cam); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt); }
+.sv-hedef:active { background-color: rgba(34, 84, 190, 0.95); }
 .sv-hedef-sol { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 12px; }
 .sv-hedef-cubuk { margin-top: 4px; }
 .sv-hedef-sag { flex-direction: row; align-items: center; flex-shrink: 0; }
 .sv-hedef-sag .ikon { margin-right: 4px; }
 .sv-hedef-ac { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kisa .sv-hedef { margin-top: 6px; padding: 4px 12px; }
-.sv-yol { flex-direction: row; align-items: center; padding: 10px 12px; margin: 4px 0; border-radius: 12px; border-width: 1px; border-color: var(--ln); background-color: rgba(38, 26, 48, 0.92); }
-.sv-yol--buyuk { border-color: rgba(249, 210, 114, 0.45); }
-.sv-yol--siradaki { border-color: rgba(255, 160, 77, 0.70); }
+.sv-yol { flex-direction: row; align-items: center; padding: 10px 12px; margin: 4px 0; border-radius: 12px; background-color: var(--cam); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt); }
+/* 2026-12-05 (fikir 02:09 #3): .sv-yol--buyuk altın kenarı kalktı; sayfada tek altın çerçeve sıradaki kart (numara + etiket büyüğü taşır). */
+.sv-yol--siradaki { border-color: rgba(255, 201, 60, 0.70); }
 .sv-yol-no { min-width: 64px; margin-right: 8px; flex-shrink: 0; }
 .sv-yol-orta { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .sv-yol-tuy { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .sv-yol-tuy .ikon { margin-right: 4px; }
 .sv-yol-etiket { margin-left: 8px; padding: 1px 8px; border-radius: 8px; border-width: 1px; border-color: rgba(249, 210, 114, 0.45); color: var(--gold); }
 .buyuk-yazi .sv-yol { flex-direction: column; align-items: flex-start; }
+/* 2026-11-26 (fikir 22:06 #2): sıradaki 5 seviyede açılan eşyanın küçük resmi, kartın sağında; büyük yazıda altta. */
+.sv-yol-resim { width: 40px; height: 40px; flex-shrink: 0; margin-left: 8px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.08); }
+.buyuk-yazi .sv-yol-resim { margin-left: 0; margin-top: 6px; }
 .buyuk-yazi .sv-yol-no { width: auto; }
 .seviye-odul { flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 4px; margin-bottom: 8px; }
 .seviye-odul .ikon { margin-right: 6px; }
@@ -798,21 +965,648 @@
 .dolap-siradaki { margin-top: 0; margin-bottom: 8px; }
 
 /* Gelişim (2026-11-10, Core/Gelisim): dal kartı Seviye yolu kartıyla aynı zemin; − / + düğmeleri 44 pt; basamaklar eşit pay. */
-.gel-dal { padding: 10px 12px; margin: 4px 0; border-radius: 12px; border-width: 1px; border-color: var(--ln); background-color: rgba(38, 26, 48, 0.92); }
+.gel-dal { padding: 10px 12px; margin: 4px 0; border-radius: 12px; background-color: var(--cam); border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); border-bottom-color: var(--cam-alt); }
 .gel-alt { flex-direction: row; align-items: center; margin-top: 6px; }
 .gel-cubuk { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-width: 0; height: 12px; margin: 0 10px; }
 .gel-basamak { flex-grow: 1; flex-basis: 0; margin: 0 1px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.12); }
-.gel-basamak--dolu { background-color: rgb(255, 160, 77); }
-.gel-dugme { width: 44px; height: 44px; min-height: 44px; flex-shrink: 0; align-items: center; justify-content: center; padding: 0; border-radius: 12px; border-width: 1px; border-color: rgba(255, 160, 77, 0.70); }
+.gel-basamak--dolu { background-color: var(--lime); }   /* 2026-11-20 yasin "A · Limon": gelişim = senin ilerlemen (§8) */
+/* 2026-12-01 inceleme (fikir 22:06 #1, §8.2.6): altı ± düğmesinin hepsi sarı konturluydu, sayfada sarı vurgu kalmıyordu. Kontur nötr;
+   sarı yalnız etkin "+" (dağıtılacak puan varken; puan yoksa "+" zaten pasif). "−" hep nötr. Beyaz .40 koyu zeminde ≥3:1. */
+.gel-dugme { width: 44px; height: 44px; min-height: 44px; flex-shrink: 0; align-items: center; justify-content: center; padding: 0; border-radius: 12px; border-width: 1px; border-color: rgba(255, 255, 255, 0.40); }
+.gel-dugme--arti { border-color: rgba(255, 201, 60, 0.70); }
 .gel-dugme--pasif { border-color: var(--ln); opacity: 0.45; }
 .gel-dugme--pasif:active { scale: 1 1; }
 .buyuk-yazi .gel-dugme { width: 56px; height: 56px; }
-.sv-hedef--gelisim { border-color: rgba(255, 160, 77, 0.70); }
+.sv-hedef--gelisim { border-color: rgba(255, 201, 60, 0.70); }
+/* 2026-11-29 (fikir 07:08 #6): yeni gelişim puanı bir kez limon kenarla belirir (.6 sn), sonra turuncu kenara döner. */
+.sv-hedef--gelisim { transition-property: border-color; transition-duration: 0.25s; }
+.sv-hedef--isik { border-color: var(--lime); }
 .gel-kart { padding: 10px 12px; }
+/* 2026-11-26 Gelişim yetenek beşgeni + puan anı parlaması (GelisimEkran.GelRadarKur, KartParla). */
+.gel-radar-kap { height: 196px; margin: 4px 0 8px 0; align-items: center; justify-content: center; }
+.gel-radar { width: 140px; height: 140px; }
+.gel-radar-ad { position: absolute; color: var(--tx); -unity-font-style: bold; white-space: nowrap; }
+/* 2026-11-26 inceleme (fikir 17:06 #4): köşe adı dokunulur; dolgu 44 pt alan verir, eksi kenar boşluğu yazıyı yerinde tutar (GEL_AD_PX/PY). */
+.gel-radar-ad { padding: 16px 10px; margin: -16px -10px; -unity-text-align: middle-center; }
+.buyuk-yazi .gel-radar-kap { height: 240px; }
+.gel-dal { transition-property: background-color; transition-duration: 0.3s; transition-timing-function: ease-out; }
+.gel-dal--parla { background-color: rgba(201, 238, 75, 0.22); transition-duration: 0.05s; }
 .gel-ozet { flex-direction: row; align-items: center; min-height: 22px; }
 .gel-ozet-ad { width: 38%; flex-shrink: 0; }
 .gel-ozet-cubuk { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 8px; }
 .gel-ozet-sayi { min-width: 44px; flex-shrink: 0; -unity-text-align: middle-right; }
 .buyuk-yazi .gel-ozet { flex-wrap: wrap; }
 .buyuk-yazi .gel-ozet-ad { width: 100%; }
-.seviye-gelisim { margin-top: 4px; -unity-text-align: middle-center; color: rgb(255, 196, 140); }
+.seviye-gelisim { margin-top: 4px; -unity-text-align: middle-center; color: rgb(255, 224, 140); }
+/* 2026-11-23 inceleme (fikir 12:06 #5): eşya da açıldıysa puan satırı "Dağıt ›" ile dokunulur, HIG 44 pt. */
+.seviye-gelisim--dokun { min-height: 44px; }
+
+/* 2026-11-14 Profil "Son maçlar" (inceleme, fikir 07:05 #1): küçük haplar sarar; galibiyet ✓ + yazı rengi, yenilgi ✗ + soluk (yalnız renk değil). */
+.son-maclar { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; }
+/* 2026-11-20 (fikir 17:06 #2): durum ikonu + yazı (UiOge.IkonYazi); ✓/✗ metinde değil, dokudan. */
+.ikon-yazi { flex-direction: row; align-items: center; }
+.son-hap { padding: 3px 8px; margin: 0 6px 6px 0; border-radius: 10px; border-width: 1px; border-color: var(--ln); background-color: var(--navy); }
+.son-hap--g { color: var(--tx); border-color: rgba(201, 238, 75, 0.45); }
+
+/* 2026-11-14 gece: standart liste satırı ve grup başlığı (docs/arayuz_tasarim_dili.md §6.4). Yeni listeler bunlarla kurulur;
+   eski ekranlar dokunuldukça taşınır. Satır ≥ 56, simge kutusu 28, metin sütunu daralır, sağ sütun daralmaz. */
+.liste-satir { flex-direction: row; align-items: center; min-height: 56px; padding: 10px 14px; }
+.liste-satir:active { background-color: rgba(255, 255, 255, 0.06); }
+/* 2026-11-28 inceleme (ikinci göz, kare r301): Profil boş durum satırı liste dolgusuyla 14 px içeride, altındaki seviye satırı ve kartlar kenarda; iki yazı farklı hizadan başlıyordu. Yatay dolgu yok, 56 px yükseklik (dokunma alanı) kalır. */
+.profil-bos { padding-left: 0; padding-right: 0; }
+.liste-satir-ikon { width: 28px; height: 28px; margin-right: 12px; flex-shrink: 0; align-items: center; justify-content: center; }
+.liste-satir-metin { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.liste-satir-baslik { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); }
+.liste-satir-alt { color: var(--mu); margin-top: 2px; }
+.liste-satir-sag { flex-shrink: 0; margin-left: 12px; align-items: flex-end; justify-content: center; }
+.liste-ayirac { height: 1px; background-color: var(--cam-kenar); margin-left: 54px; }
+.kart.liste-grup { padding: 0; overflow: hidden; }
+.bolum-baslik { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--mu); letter-spacing: 0.6px; margin: 18px 4px 6px 4px; }
+
+/* 2026-11-16 inceleme (fikir 02:05 #2, §8 renk rolü): "Sıradaki maç" etiketi ödül değil; altın hap yerine şeritsiz soluk yazı.
+   "Kariyer tamam" altın hapta kalır (serit--duz yok). */
+.serit--duz { padding-left: 0; padding-right: 0; }
+.serit--duz .serit-yazi { color: var(--mu); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+/* Basamak dolumu (AnaEkran.BasamakDolar): soldan sağa scale, yerleşim yeniden hesaplanmaz. Hareketi azaltta kod hiç başlatmaz. */
+.plaka .basamak--dolar { transform-origin: 0 50%; transition-property: scale; transition-duration: 0.35s; transition-timing-function: ease-out; }
+/* 2026-11-28 inceleme (fikir 22:06 #2): Oyna XP çubuğu dönüşte aynı kalıpla dolar (AnaEkran.XpDolar). */
+.cubuk-dolu--dolar { transform-origin: 0 50%; transition-property: scale; transition-duration: 0.35s; transition-timing-function: ease-out; }
+/* 2026-11-16 inceleme (fikir 02:05 #3, HIG segmented control): zorluk satırı normal yazıda tek cam kapsül, içinde dört segment.
+   Seçili segment bir kat açık cam (--cam3) + 1,5 pt turuncu çerçeve + ✓; seçili olmayan segment zeminsiz. Dokunma alanı 44 pt
+   (çip min-height), kapsül 48. Büyük yazıda sınıf eklenmez, bugünkü sarma kalır. */
+/* 2026-11-16 12:05 inceleme (#1): seçiciler ".segment" idi ve Dolap/Karakter/Antrenman sekme şeritlerine (AD1: sekme = alt çizgi)
+   bulaşıyordu; kapsül kendi adını taşır. (#4) Seçili zemin tek mutlak öğe (.segment-thumb, kod AnaEkran.KapsulThumb), segmentler
+   zeminsiz; thumb çiplerin altında çizilir (ilk çocuk), dokunuşu yutmaz. Seçili segmentte ✓ ve krem yazı kalır (yalnız renkle değil). */
+.segment--kapsul { background-color: var(--cam2); border-radius: 14px; border-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); padding: 2px; margin: 4px; flex-wrap: nowrap; }
+.segment--kapsul > .cip { margin: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 12px; }
+.segment--kapsul > .cip:active { background-color: var(--cam); }
+.segment--kapsul > .cip--secili, .segment--kapsul > .cip--secili:active { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.segment-thumb { position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 12px; background-color: var(--cam3); border-width: 1.5px; border-color: var(--sun); transition-property: translate; transition-duration: 0.2s; transition-timing-function: ease-out; }
+.segment-thumb.anisiz, .az-hareket .segment-thumb { transition-duration: 0s; }
+
+/* 2026-11-19 (yasin: "karakteri daha detaylı inceleyebilmeli, daha geniş"): liste görünümünde vitrin %54 ve kenar payı 8 pt;
+   İncele düğmesi (sol üst, 44 pt) vitrini Dolap'ın bütün alanına açar, liste gizlenir (UiKok.DolapIncele). Yükseklik
+   kuralları (.kisa, .buyuk-yazi) yalnız liste görünümüne; incelemede vitrin kalan alanı doldurur. */
+.vitrin-buyut { position: absolute; top: 8px; left: 8px; width: 44px; height: 44px; min-width: 44px; padding: 0; align-items: center; justify-content: center; background-color: rgba(30, 77, 179, 0.9); }
+.vitrin-alan.vitrin-alan--genis, .kisa .vitrin-alan.vitrin-alan--genis, .buyuk-yazi .vitrin-alan.vitrin-alan--genis, .kisa.buyuk-yazi .vitrin-alan.vitrin-alan--genis { height: auto; flex-grow: 1; margin-bottom: 8px; }
+
+/* 2026-11-19 Dolap A (yasin seçimi, artifact AhLNpXh8XkiHWsZk1kkz3H): vitrin + alt çekmece, üç durak (SoyunmaOdasi.DolapTam).
+   Yarım (varsayılan): figür alanın ~%60'ı, çekmecede şerit + ızgaranın ilk sırası. Tam: vitrin küçülür, ızgara açılır.
+   İncele: çekmece gizli (vitrin-alan--genis). Durak geçişi animasyonsuz (RT her karede yeniden ayrılmasın; takılma kuralı).
+   Tutamak tam genişlik × 30 pt: HIG'deki sheet tutamağı gibi küçük çizgi, dokunma alanı bütün şerit (yükseklik 44'ün altında,
+   genişlik ekran boyu; bilinçli sapma: yarım durakta figürden 14 pt daha almamak için). iPad (.genis): çekmece sağ panel, tutamak yok. */
+.dolap-cekmece { flex-grow: 1; flex-shrink: 1; min-height: 0; margin-top: 8px; background-color: var(--cam); border-top-left-radius: 20px; border-top-right-radius: 20px; border-top-width: 1px; border-color: var(--cam-kenar); border-top-color: var(--cam-ust); }
+.cekmece-tutamak { height: 30px; flex-shrink: 0; align-items: center; justify-content: center; }
+/* 2026-11-26 kapalı çekmece: dipte tutamak şeridi kalır (yukarı kaydır / dokun açar); 44 pt dokunma alanı (HIG). */
+.cekmece-ic { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.dolap-cekmece--kapali { flex-grow: 0; }
+.dolap-cekmece--kapali .cekmece-ic { display: none; }
+.dolap-cekmece--kapali .cekmece-tutamak { height: 44px; }
+.cekmece-tutamak-cizgi { width: 36px; height: 5px; border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; background-color: rgba(255, 255, 255, 0.40); }
+.dolap .kategori-ray { margin-top: 0; }
+.dolap .vitrin-alan { height: 60%; min-height: 190px; }
+.dolap.dolap--tam .vitrin-alan { height: 32%; min-height: 150px; }
+.kisa .dolap .vitrin-alan { height: 50%; min-height: 180px; }
+.kisa .dolap.dolap--tam .vitrin-alan { height: 28%; min-height: 140px; }
+.buyuk-yazi .dolap .vitrin-alan { height: 36%; min-height: 180px; }
+.buyuk-yazi .dolap.dolap--tam .vitrin-alan, .kisa.buyuk-yazi .dolap .vitrin-alan { height: 26%; min-height: 140px; }
+.dolap .vitrin-alan.vitrin-alan--genis, .kisa .dolap .vitrin-alan.vitrin-alan--genis, .buyuk-yazi .dolap .vitrin-alan.vitrin-alan--genis, .kisa.buyuk-yazi .dolap .vitrin-alan.vitrin-alan--genis, .dolap.dolap--tam .vitrin-alan.vitrin-alan--genis { height: auto; flex-grow: 1; margin-bottom: 8px; }
+.dolap .soyunma-kaydir { min-height: 96px; }
+.genis .dolap { flex-direction: row; }
+.genis .dolap .vitrin-alan, .genis.buyuk-yazi .dolap .vitrin-alan { height: auto; min-height: 0; flex-grow: 1.4; flex-basis: 0; margin: 0 8px 8px 8px; }
+.genis .dolap .dolap-cekmece { flex-basis: 0; margin: 0 8px 8px 0; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; border-bottom-width: 1px; border-bottom-color: var(--cam-alt); padding-top: 8px; }
+.genis .cekmece-tutamak { display: none; }
+
+/* 2026-11-19 Atölye A: tarz çipleri + önizleme kartında etki çubukları (SoyunmaOdasi.TarzCubuk). İzin ortası Dengeli; artı
+   ortadan sağa limon, eksi ortadan sola soluk. Genişlik 0'dan büyür (geçiş yalnız width, .22 sn; hareketi azaltta kod anında yazar). */
+.tarz-kaydir { margin: 4px 0 2px 0; }
+.tarz-kaydir .kategori-ray { margin: 4px 0 4px 0; }
+.tarz-cubuk { margin-top: 10px; }
+.tarz-cubuk-iz { height: 8px; margin-top: 5px; border-top-left-radius: 4px; border-top-right-radius: 4px; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; background-color: var(--cam2); }
+.tarz-cubuk-orta { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background-color: var(--tx); }
+.tarz-cubuk-dolu { position: absolute; top: 0; bottom: 0; border-top-left-radius: 4px; border-top-right-radius: 4px; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; transition-property: scale; transition-duration: 0.22s; transition-timing-function: ease-out-cubic; }   /* 2026-11-22 (fikir 12:06 #5): width yerine scale, yerleşim yok */
+.tarz-cubuk-dolu--arti { left: 50%; background-color: var(--lime); transform-origin: left; }
+.tarz-cubuk-dolu--eksi { right: 50%; background-color: var(--mu); transform-origin: right; }
+.tarz-tik { transition-property: scale; transition-duration: 0.18s; transition-timing-function: ease-out; }   /* fikir 12:06 #3: seçilen tarzın ✓'si 1,25 → 1 */
+
+/* 2026-11-19 (yasin: "buton click'lerinde standart olmalı"): basma dili tekti (.06 sn %95, bırakınca .26 sn ease-out-back) ama
+   birincil düğme .98, CTA .98 (626. satır), ikon .94, profil hapı ve kupa hücresi .97/.94 ile ayrışmıştı; aynı dokunuş ekrandan
+   ekrana farklı hissettiriyordu. Hepsi %95. Hareketi azaltta küçülme yok (.az-hareket kuralı daha özgül, kazanır). */
+.dugme--birincil:active, .ikon-dugme:active, .cta:active, .profil-hap:active, .kupa-hucre:active, .dokunulur:active { scale: 0.95 0.95; }
+/* 2026-11-19 (Ar-Ge 12:06 #3): tur yolu düğümü tıklanır ama basınca tepkisizdi, kupa hücresi geçişsiz atlıyordu. İkisi de
+   aynı basma dili: .06 sn %95, bırakınca .26 sn ease-out-back. Hareketi azaltta küçülme yok. */
+.dugum-rozet, .kupa-hucre, .dokunulur { transition-property: scale; transition-duration: 0.26s; transition-timing-function: ease-out-back; }
+.dugum-rozet:active { scale: 0.95 0.95; }
+.dugum-rozet:active, .kupa-hucre:active, .dokunulur:active { transition-duration: 0.06s; transition-timing-function: ease-out; }
+.az-hareket .dugum-rozet, .az-hareket .kupa-hucre, .az-hareket .dokunulur { transition-duration: 0s; }
+/* 2026-11-19 (inceleme 22:06 #2): .dokunulur = sınıfı olmayan dokunulabilir görsel (Profil büyük portresi); aynı basma dili. */
+.az-hareket .dugum-rozet:active, .az-hareket .kupa-hucre:active { scale: 1 1; }
+/* 2026-11-19 (Ar-Ge 12:06 #1): şimdiki düğümde oyuncunun portresi (64 pt halkanın içinde 52), numara sağ altta rozet. */
+.dugum-portre { width: 52px; height: 52px; border-radius: 26px; overflow: hidden; align-items: center; justify-content: center; }
+.dugum-no { position: absolute; right: -4px; bottom: -4px; min-width: 22px; height: 22px; border-radius: 11px; padding: 0 4px; align-items: center; justify-content: center; background-color: var(--navy); border-width: 2px; border-color: var(--sun); }
+/* 2026-11-19 (Ar-Ge 12:06 #4, tablet): iPad'de Kariyer/Profil/Atölye tam eni kaplıyor, tur yolu zikzakı ve satırlar 800+ pt
+   uzuyordu. Sekme içeriği ve "Sıradaki maç" şeridi 600 pt orta sütun (telefondaki oran); Dolap kendi sağ paneliyle hariç. */
+.genis .sekme-icerik { max-width: 600px; width: 100%; align-self: center; margin-left: auto; margin-right: auto; }
+/* 2026-11-20 inceleme (fikir 07:06 #3, §6.2 tek basma dili): renk/şekil örnekleri Dolap'ın en sık dokunulan öğesi ama düğme,
+   düğüm ve kupa hücresinin basma ölçeğini taşımıyordu. Aynı dil: basınca .06 sn'de %95, bırakınca .26 sn ease-out-back.
+   Yalnız scale ve border-color geçer; border-width geçişi her karede yerleşim hesaplatırdı. Hareketi azaltta küçülme yok. */
+.renk { transition-property: scale, border-color; transition-duration: 0.26s, 0.12s; transition-timing-function: ease-out-back, ease-out; }
+.renk:active { scale: 0.95 0.95; transition-duration: 0.06s, 0.12s; transition-timing-function: ease-out, ease-out; }
+.az-hareket .renk { transition-duration: 0s, 0s; }
+.az-hareket .renk:active { scale: 1 1; }
+/* 2026-11-20 inceleme (fikir 07:06 #4): açık tur mührü satırı Kariyer'e götürür; dokunma alanı 44 pt (HIG). */
+.muhur-satir--acik { min-height: 44px; margin-bottom: 0; }
+/* 2026-11-20 inceleme (fikir 12:06 #4): Oyuncunu seç kartında seçili çerçeve geçişsiz atlıyordu; renk örneğiyle aynı 0,12 sn
+   kenar rengi geçişi (border-width geçmez, yerleşim hesabı). .dugme süreleri korunur; hareketi azaltta sıfır. */
+.hazir-kart.dugme { transition-property: background-color, scale, border-color; transition-duration: 0.14s, 0.26s, 0.12s; }
+.az-hareket .hazir-kart.dugme { transition-duration: 0s; }
+.hazir-kart.dugme:active { transition-duration: 0.06s, 0.06s, 0.06s; }
+.az-hareket .hazir-kart.dugme:active { transition-duration: 0s; }
+
+/* 2026-11-21 arkadaş maçı kartı (yasin: "oyna sayfasındaki buton da ilgi çekici olsun"; UiKok.OnlineKart). Kutucuklardan ayrı,
+   tam genişlikte cam kart; turuncu yok (tek birincil eylem büyük Oyna, §7.2). Çekicilik renkten değil biçimden: solda iki yüz
+   (sen limon halka, rakip orkide halka, biri ötekinin üstüne biner: "sen ve biri"), orkide ince kenar ve sağda orkide ok.
+   Yükseklik 72 pt (dokunma ≥ 44), basış .dugme yayı. */
+.online-kart { flex-direction: row; align-items: center; min-height: 72px; margin: 2px 0 10px 0; padding: 10px 14px 10px 12px; border-radius: 18px;
+               background-color: var(--cam); border-color: rgba(233, 155, 255, 0.38); border-top-color: rgba(233, 155, 255, 0.55); border-bottom-color: rgba(233, 155, 255, 0.22); }
+.online-kart:active { background-color: var(--cam3); }
+.online-yuzler { flex-direction: row; align-items: center; flex-shrink: 0; width: 84px; height: 48px; }
+.online-ben { width: 48px; height: 48px; border-radius: 24px; border-width: 2px; border-color: var(--lime); background-color: var(--navy2); overflow: hidden; }
+.online-o { width: 44px; height: 44px; border-radius: 22px; margin-left: -12px; border-width: 2px; border-color: var(--coral); background-color: var(--navy); align-items: center; justify-content: center; }
+.online-o { transition-property: scale; transition-duration: 0.3s; transition-timing-function: ease-in-out; }
+.online-o--nabiz { scale: 1.08 1.08; }
+.az-hareket .online-o { transition-duration: 0s; }
+.online-yazilar { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 10px; }
+.online-baslik { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); color: var(--tx); letter-spacing: 0.3px; }
+.online-alt { color: var(--mu2); margin-top: 1px; }
+.online-ok { width: 32px; height: 32px; border-radius: 16px; flex-shrink: 0; margin-left: 8px; align-items: center; justify-content: center; background-color: rgba(233, 155, 255, 0.14); }
+/* hareket seçimi kartları: tam genişlik, alt alta (Yardımlı · Yarı yardımlı · Pro); seçili turuncu kenar (hazir-kart ile aynı). */
+.hareket-kart { min-height: 64px; margin: 5px 0; padding: 12px 14px; }
+.hareket-kart.secili { border-width: 2px; border-color: var(--sun); }
+.hareket-kart .rakip-satir { flex-wrap: wrap; align-items: center; }
+.hareket-kart .ipucu { margin-top: 4px; }
+/* arkadaş listesi satırı */
+.arkadas-satir { flex-direction: row; align-items: center; padding: 8px 10px 8px 8px; margin: 4px 0; min-height: 56px; }
+.arkadas-satir .esnek-yatay { flex-direction: row; align-items: center; margin-left: 0; margin-right: 8px; }
+.arkadas-avatar { width: 36px; height: 36px; border-radius: 18px; border-width: 2px; border-color: var(--coral); background-color: var(--navy); margin-right: 10px; }
+.buyuk-yazi .online-alt { white-space: normal; }
+/* 2026-11-22 inceleme (fikir 02:06 #7): set süzgeci değişince ızgara .12 sn belirir; yalnız opacity (yerleşim her karede hesaplanmaz). */
+.koz-izgara { transition-property: opacity; transition-duration: 0.12s; transition-timing-function: ease-out; }
+.koz-solgun { opacity: 0; }
+.az-hareket .koz-izgara { transition-duration: 0s; }
+/* 2026-11-22 inceleme (fikir 07:06 #2/#4): Antrenman görev listesi grup değişince aynı .12 sn opacity ile belirir (koz-solgun);
+   Şampiyon yolu kartında sen + rakip yüzleri metin akışında (Kariyer şeridindeki .serit-cift mutlak konumlu, burada değil). */
+.ant-liste { transition-property: opacity; transition-duration: 0.12s; transition-timing-function: ease-out; }
+.az-hareket .ant-liste { transition-duration: 0s; }
+/* 2026-11-28 inceleme (fikir 07:06 #3): Sonsuz ralli zorluk/yarım saha çipi kartın rekor satırını yerinde yazar, aynı .12 sn belirme. */
+.sonsuz-alt { transition-property: opacity; transition-duration: 0.12s; transition-timing-function: ease-out; }
+.az-hareket .sonsuz-alt { transition-duration: 0s; }
+.av-cift { flex-direction: row; align-items: center; margin-right: 8px; flex-shrink: 0; }
+
+/* 2026-11-22 inceleme (fikir 17:06 #2): düğme sonundaki › / ↗ ayrı öğe (Dugme ayırır), erişim adında yok. Yazı esner ve
+   büyük yazıda sarar, ok sağda sabit; yazının sol dolgusu okun genişliği kadar ki yazı düğmede ortalı kalsın (simetrik). */
+.dugme--ok { flex-direction: row; align-items: center; }
+.dugme--ok > .dugme-ic { flex-grow: 1; flex-shrink: 1; padding-left: 18px; }
+.dugme-ok { flex-shrink: 0; margin-left: 8px; width: 10px; opacity: 0.7; -unity-text-align: middle-center; }
+
+/* 2026-11-23 Kariyer A "Sıradaki maç önde" (DunyaTuru.cs başı). Üç blok: sıradaki maç kartı (sahne + sen/VS/rakip + tek sarı Oyna),
+   seçili turun duraklar çizgisi (altı 44 pt düğüm, aşama etiketleri), sekiz tur kutusu (4 × 2, büyük yazıda 2 sütun).
+   Sarı yalnız Oyna ve "şimdi"de; seçili tur kutusu beyaz çerçeve. VS beyaz + mürekkep konturu (.vs'nin konturu; .vs sınıfı mutlak konumlu olduğu için kullanılmaz). */
+.kar-hero { padding: 0; overflow: hidden; margin-top: 10px; }
+.kar-hero-sahne { height: 120px; overflow: hidden; }   /* 2026-11-29 (fikir 02:06 #3): BWF kortu kutudan taşıp kart yazılarını çizgilerin üstüne bırakıyordu */
+.kisa .kar-hero-sahne, .buyuk-yazi .kar-hero-sahne { height: 84px; }
+.kar-hero-govde { padding: 12px 14px 14px 14px; }
+.kar-hero-ust { flex-direction: row; align-items: center; }
+.kar-hero-ust > .durak-odul { margin-left: 8px; }
+.kar-vs { flex-direction: row; align-items: center; min-height: 56px; margin-top: 10px; border-radius: 14px; }
+.kar-yuz { width: 48px; height: 48px; border-radius: 24px; border-width: 2px; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+.kar-yuz--sen { border-color: var(--lime); }
+.kar-yuz--rakip { border-color: var(--coral); }
+.kar-vs-ad { flex-grow: 1; flex-basis: 0; flex-shrink: 1; min-width: 0; margin: 0 8px; }
+/* r252: rakip sütunu flex-end iken uzun tarz ("File oyuncusu", ×2 "Net player") sola taşıp VS'nin üstüne biniyordu. Sütunlar
+   esner, yazı sütun içinde sarar; rakip sağa hizalı kalır. */
+.kar-vs-ad Label { white-space: normal; }
+.kar-vs-ad--rakip Label { -unity-text-align: upper-right; }
+.kar-vs-yazi { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); color: var(--tx); flex-shrink: 0; -unity-text-outline-width: 0.6px; -unity-text-outline-color: var(--cta-ink); }
+.kar-oyna { margin-top: 12px; }
+.kar-tur { margin-top: 12px; padding: 12px 6px 10px 6px; }
+.kar-tur-bas { flex-direction: row; align-items: center; margin: 0 8px; }
+.kar-turlar .kar-tur-bas { margin: 0 2px; }
+.kar-tur-olcu { flex-shrink: 0; margin-left: 8px; }
+.kar-tur .tur-alt, .kar-tur-not { margin-left: 8px; margin-right: 8px; }
+.kar-adim { margin-top: 10px; }
+.kar-tur-eksik { margin: 8px 8px 0 8px; }   /* 2026-11-29: eksik satırı duraklar altında, hikâye ile aynı yan boşluk */
+.kar-adim-cizgi { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.kar-adim-dugumler { flex-direction: row; }
+.kar-adim-slot { flex-grow: 1; flex-basis: 0; min-height: 48px; align-items: center; justify-content: center; }
+.kar-adim .dugum-rozet--simdi { border-width: 3px; }
+.kar-adim .dugum-portre { width: 38px; height: 38px; border-radius: 19px; }
+.kar-adim-etiket { flex-direction: row; margin-top: 6px; }
+.kar-adim-etiket Label { margin: 0 2px; }
+.kar-turlar { margin-top: 12px; }
+.kar-tur-izgara { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 10px; }
+.kar-tur-kutu { width: 23.5%; min-height: 76px; margin-bottom: 8px; padding: 8px 2px; border-radius: 12px; align-items: center; background-color: rgba(255, 255, 255, 0.06); border-width: 2px; border-color: rgba(0, 0, 0, 0); }
+.buyuk-yazi .kar-tur-kutu { width: 48.5%; }
+.kar-tur-kutu--secili { border-color: var(--tx); background-color: rgba(255, 255, 255, 0.12); }
+.kar-tur-kutu--kilit .kar-tur-ad { color: var(--mu); }
+.kar-tur-rozet { width: 30px; height: 30px; border-radius: 15px; border-width: 2px; border-color: rgba(255, 255, 255, 0.5); align-items: center; justify-content: center; margin-bottom: 4px; flex-shrink: 0; }
+.kar-tur-rozet--bitti { background-color: var(--mu2); border-color: var(--mu2); }
+.kar-tur-rozet--simdi { background-color: var(--sun); border-color: var(--cta-ink); }
+.kar-tur-rozet--kilit { border-color: rgba(255, 255, 255, 0.2); }
+.kar-tur-ad { white-space: normal; -unity-text-align: upper-center; color: var(--tx); }
+.koyu-yazi { color: var(--cta-ink); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); margin-left: 2px; }
+.tur-alt { margin: 2px 0 4px 0; }
+.tur-alt .tur-hikaye { color: var(--mu); }
+/* Durak ödülü hapı (sıradaki maç kartının üst satırında): altın. */
+.durak-odul { flex-direction: row; align-items: center; flex-shrink: 0; padding: 3px 8px; border-radius: 10px; background-color: rgba(249, 210, 114, 0.12); margin: 0 4px; }
+.durak-odul Label { margin-left: 3px; }
+/* Birincil düğme tıknaz: alt kenar koyu 4 pt (basılabilir yüzey, spor oyunu menü dili); basınca kenar incelir, düğme 2 pt iner. */
+.dugme--birincil { border-bottom-width: 4px; border-bottom-color: rgb(201, 143, 18); }
+.dugme--birincil:active { border-bottom-width: 1px; translate: 0 2px; }
+
+/* ===== 2026-11-22 Stadyum Pop (yasin: "stadyum pop tan devam edelim, ama ai unslop olmalı gerçek bir tasarımcının elinden
+   çıkmış bir ui ve ux tasarımı olmalı"; seçim sayfası /mnt/project-files/birdie-smash/menu-tasarim-dilleri-2026-11-22/v4).
+   Yön (docs/arayuz_tasarim_dili.md §8): gündüz badminton salonu. Dünya kort mavisi (#2659BE, kökte); ekranın tek parlak öğesi
+   oyuncu ve rakip (afiş, Dolap vitrini); tek vurgu sarı #FFC93C = "bas, şimdi, seçili"; çizgi rengi mürekkep #1B2340.
+   Renkler yukarıdaki kurallarda değişkenden geldiği için bu blok rengi değil biçimi değiştirir: basılabilir her şey mürekkep
+   konturlu ve altı kalın (tıknaz 3B düğme, Supercell kalıbı), kartlar konturusuz düz panel (sakin zemin, düğme öne çıksın).
+   Lilita One denendi, ş ğ İ glifleri yok: başlık Baloo 2 ExtraBold'da kaldı, beyaz başlığa ince mürekkep konturu eklendi.
+   Kontrast (ölçüldü): beyaz yazı zeminde 6,5:1, kartta 9,3:1, düğmede 7,6:1; soluk #D6E2FF zeminde 5,0:1; mürekkep sarıda
+   10:1, beyaz sekme çubuğunda 15,4:1; soluk sekme yazısı #5A6690 beyazda 5,6:1. Kontur ve alt kalınlık her durumda aynı
+   olduğu için seçilince yerleşim kaymaz (kalınlık değişmez, yalnız renk). */
+.dugme { border-width: 2px; border-bottom-width: 4px; border-color: var(--cam-kenar); border-top-color: var(--cam-kenar); border-bottom-color: var(--cam-alt); }
+.dugme:active { translate: 0 1px; }
+.dugme--birincil, .dugme--birincil:active { border-color: var(--cta-ink); border-top-color: var(--cta-ink); border-width: 2px; border-bottom-width: 5px; }
+.dugme--pasif { border-color: rgba(20, 36, 79, 0.6); }
+.ikon-dugme { border-width: 2px; border-bottom-width: 3px; border-color: var(--cam-kenar); border-top-color: var(--cam-kenar); border-bottom-color: var(--cam-alt); }
+.cta { border-width: 2px; border-bottom-width: 6px; border-color: var(--cta-ink); border-radius: 16px; }
+.cip--secili { background-color: var(--sun); border-color: var(--cta-ink); }
+.cip--secili:active { background-color: rgb(255, 214, 102); }
+.cip--secili .dugme-yazi, .tur-cip--kilit.cip--secili .dugme-yazi { color: var(--cta-ink); }
+.cip--secili .dugme-alt { color: var(--cta-ink); }
+.segment-cip.cip--secili { background-color: rgba(0, 0, 0, 0); }
+.segment-cip.cip--secili .dugme-yazi { color: var(--tx); }
+/* beyaz başlık: ince mürekkep konturu, açık mavi zeminde harf kenarı netleşir (yazı tipi tek ağırlık, sahte kalınlık yok) */
+.baslik, .marka-ad, .vs { -unity-text-outline-width: 0.6px; -unity-text-outline-color: var(--cta-ink); }
+/* sekme çubuğu: beyaz panel, üstte 3 birim mürekkep çizgi; seçili sekme sarı hap + mürekkep yazı. Kayan gösterge ve üst çizgi
+   kalktı (hap tek başına okunur; iki gösterge aynı şeyi söylüyordu). */
+.sekme-cubugu { background-color: var(--bar); border-top-width: 3px; border-color: var(--cta-ink); }
+.sekme { border-width: 2px; border-bottom-width: 4px; border-color: rgba(0, 0, 0, 0); border-radius: 14px; }
+.sekme--secili { background-color: var(--sun); border-color: var(--cta-ink); }
+.sekme-yazi { color: #5A6690; }
+.sekme--secili .sekme-yazi { color: var(--cta-ink); }
+.sekme-gosterge, .sekme--secili .sekme-cizgi, .gosterge-var .sekme--secili .sekme-cizgi { display: none; }
+/* zemin: Gün Batımı'nın güneş bandı ve altın izi yok; kort ve salon ışığı koddan (UiKok.ZeminKur) */
+.kort-zemin, .salon-isik { position: absolute; }
+.buyuk-yazi .kort-zemin { opacity: 0.5; }
+/* üst haplar Stadyum Pop: basılabilir oldukları için mürekkep konturlu, para hapında beyaz "+" (UiKok.UstKur) */
+.ust-hap { border-width: 2px; border-bottom-width: 3px; border-color: var(--cam-kenar); border-top-color: var(--cam-kenar); border-bottom-color: var(--cam-alt); }
+.tuy-hap { padding-right: 6px; }
+.tuy-arti { width: 24px; height: 24px; border-radius: 8px; margin-left: 8px; background-color: #FFFFFF; border-width: 2px; border-color: var(--cta-ink); align-items: center; justify-content: center; flex-shrink: 0; }
+/* zorluk kapsülü: seçili segment beyaz + mürekkep (sarı Oyna düğmesinin hemen üstünde ikinci sarı olmasın) */
+.segment-thumb { background-color: #FFFFFF; border-width: 2px; border-color: var(--cta-ink); }
+.segment--kapsul > .cip--secili .dugme-yazi { color: var(--cta-ink); }
+.segment--kapsul { border-width: 2px; border-color: var(--cam-kenar); border-top-color: var(--cam-kenar); }
+/* sekme şeritleri (.segment-cip) alt çizgi dilinde kalır: yukarıdaki .dugme konturu onlara bulaşmasın */
+.segment-cip { border-width: 0; border-bottom-width: 3px; border-color: rgba(0, 0, 0, 0); border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0); }
+.segment-cip.cip--secili { border-bottom-color: var(--sun); }
+
+/* 2026-11-23 Dolap yuvaları (yasin seçimi "Dolap A", artifact Q3WbQ4HGx1Pv6VhfwXpBpV; UiKok.YuvalarKur). Kategoriler oyuncunun iki
+   yanında yuva; Hareketler ayrı yuva sağ üstte (İncele sol üstte, simetrik). Kolonlar İncele düğmesinin (8 + 44) ve alttaki
+   ok/odak satırının (8 + 44) arasında dikey ortalı; yuva 64 × 48 pt (dokunma ≥ 44), aralık 8. Seçili: sarı çerçeve + açık sarı
+   dolgu + köşede sarı rozet içinde ✓ (renk körlüğü: biçim de değişir). Deneniyor: sol üstte küçük sarı nokta (etiket de söyler).
+   Yuva sığmayan durumlarda yazılı şerit döner, yuvalar gizlenir: tam durak, büyük yazı, kısa ekranda 8 yuva. İncele'de yuva yok
+   (çekmece kapalı, seçilecek tepsi görünmez). vitrin-yazi Dolap'ta gizli: seçili yuva ve odak düğmesi aynı bilgiyi verir, sağ
+   üst köşe Hareketler'in. */
+.dolap .kategori-kaydir { display: none; }
+.dolap.dolap--tam .kategori-kaydir, .buyuk-yazi .dolap .kategori-kaydir, .kisa .dolap.dolap--yuva8 .kategori-kaydir { display: flex; }
+.dolap .vitrin-yazi { display: none; }
+.dolap-yuvalar { position: absolute; top: 60px; bottom: 60px; justify-content: center; align-items: center; }
+.dolap-yuvalar--sol { left: 8px; }
+.dolap-yuvalar--sag { right: 8px; }
+.dolap-yuvalar--hareket { top: 8px; bottom: auto; right: 8px; }
+.dolap.dolap--tam .dolap-yuvalar, .buyuk-yazi .dolap .dolap-yuvalar, .kisa .dolap.dolap--yuva8 .dolap-yuvalar, .vitrin-alan--genis .dolap-yuvalar { display: none; }
+.dolap-yuva { width: 64px; min-height: 48px; padding: 4px; margin: 4px 0; border-radius: 14px; align-items: center; justify-content: center; background-color: rgba(23, 63, 152, 0.88); }   /* kontur ve kalın alt kenar ortak .dugme'den (Stadyum Pop: her basılan) */
+.dolap-yuva:active { background-color: rgba(30, 77, 179, 0.95); }
+.dolap-yuva--secili, .dolap-yuva--secili:active { background-color: rgba(255, 201, 60, 0.22); border-color: var(--sun); border-top-color: var(--sun); border-bottom-color: var(--sun); }
+.dolap-yuva--hareket { width: auto; min-width: 64px; margin: 0; padding: 4px 12px; }
+.dolap-yuva-yazi { color: var(--tx); -unity-text-align: middle-center; white-space: normal; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.dolap-yuva-tik { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 9px; background-color: var(--sun); align-items: center; justify-content: center; }
+/* 2026-11-26 inceleme (fikir 12:06 #1, #5, #6): takılı eşya resmi (Saç/Şapka/Yüz/Sırt), "Deneme" etiketi (eski 7 px nokta yerine; ✓ ile
+   aynı renk olsa da yazı ve köşe ayırır), seçimde ✓ yaylanması. Kısa ekranda resim küçülür ki yuva 44 pt kutuda kalsın. */
+.dolap-yuva-resim { width: 28px; height: 28px; margin-bottom: 2px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.08); opacity: 1; transition-property: opacity; transition-duration: 0.2s; }
+.az-hareket .dolap-yuva-resim { transition-duration: 0s; }
+.kisa .dolap-yuva-resim { width: 22px; height: 22px; margin-bottom: 0; }
+/* 2026-11-30 inceleme (fikir 02:06 #6): etiket kartın çerçevesine taşıyordu (-7/-6) ve bir karede beliriyordu; içeri yaklaştı,
+   yeni açılınca bir kez .6 → 1 oturur (yalnız scale; hareketi azaltta sınıf eklenmez). Yazı 11 → 12 (§10.3 basamağı). */
+.dolap-yuva-deneme { position: absolute; top: -4px; left: -2px; padding: 0 5px; border-radius: 8px; background-color: var(--sun); color: var(--cta-ink); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); display: none; scale: 1 1; transition-property: scale; transition-duration: 0.18s; transition-timing-function: ease-out-back; }
+.dolap-yuva-deneme--pop { scale: 0.6 0.6; transition-duration: 0s; }
+.dolap-yuva--deneniyor .dolap-yuva-deneme { display: flex; }
+.dolap-yuva-tik { scale: 1 1; transition-property: scale; transition-duration: 0.18s; transition-timing-function: ease-out-back; }
+.dolap-yuva-tik--gir { scale: 0.6 0.6; transition-duration: 0s; }
+.az-hareket .dolap-yuva-tik { transition-duration: 0s; }
+/* Kısa ekran (SE sınıfı, vitrin ~250 pt): üç yuva 44 pt'ye iner, aralık 2 pt, kolon payı 56; vitrin %50 → %54 ki üç yuva sığsın. */
+.kisa .dolap .vitrin-alan { height: 54%; }
+.kisa .dolap-yuvalar { top: 56px; bottom: 56px; }
+.kisa .dolap-yuvalar--hareket { top: 8px; bottom: auto; }
+.kisa .dolap-yuva { min-height: 44px; margin: 1px 0; padding: 2px 4px; }
+.kisa .dolap-yuva--hareket { margin: 0; }
+/* 2026-11-23 Profil A (yasin seçimi; ProfilEkran.cs başındaki karar kaydı). Yalnız profil-* sınıfları: alt bant, Kariyer, Dolap,
+   Atölye aynı dosyaya paralel blok ekliyor. Oyuncu kartı altın dolgu + mürekkep kontur, altı kalın (basılabilir: Dolap'ı açar);
+   içindeki bütün yazı mürekkep (altın üstünde beyaz 1,5:1, mürekkep 10:1). */
+.kart.profil-kart { background-color: var(--gold); border-width: 2px; border-bottom-width: 4px; border-color: var(--cta-ink); border-radius: 16px; padding: 12px; }
+.kart.profil-kart:active { scale: 0.98 0.98; }
+.profil-kart .yazi { color: var(--cta-ink); }
+/* 2026-12-05 ad kartta yerinde değişir: kalem 44 pt hedef, eksi kenar payı satırı büyütmez; alan satırı doldurur. Alan kartın
+   altın zemininde lacivert kalır (yazı açık, kontrast tema alanıyla aynı); yer tutucu ve gizlilik cümlesi mürekkep üstüne soluk değil. */
+.profil-ad-satir { flex-direction: row; align-items: center; }
+.profil-kalem { width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; margin: -10px -8px -10px 2px; }
+.profil-kalem:active { scale: 0.9 0.9; }
+.profil-ad-alan { flex-grow: 1; flex-shrink: 1; margin: 0; }
+.profil-kart .ad-yer-tutucu { color: var(--mu); }
+.profil-kart .profil-ust { margin: 0; }
+/* Büyük yazıda (K ≥ 1,35) yan yana sütunlar adı 24 px'e sıkıştırıp harf harf bölüyordu (r250 ×2): yüz, ad, sıra alt alta. */
+.profil-kart--dikey .profil-ust { flex-direction: column; align-items: flex-start; }
+.profil-kart--dikey .profil-ust .esnek-yatay { flex-grow: 0; flex-shrink: 0; flex-basis: auto; width: 100%; margin: 8px 0 0 0; }
+/* 2026-12-04 inceleme (fikir 17:09 #3, OYUNCUYU GÖSTER): yüz 72'de ad ve sırayla aynı yoğunluktaydı; 88 (256 px portre @3x 264, bulanık değil), dikeyde 96 */
+.profil-yuz { width: 88px; height: 88px; border-radius: 20px; margin-right: 12px; border-width: 2px; border-color: var(--cta-ink); }
+.profil-kart--dikey .profil-yuz { width: 96px; height: 96px; }
+.profil-sira { align-items: center; flex-shrink: 0; margin-left: 8px; min-width: 56px; }
+.profil-kart--dikey .profil-sira { margin: 8px 0 0 0; flex-direction: row; align-items: baseline; }
+.profil-kart--dikey .profil-sira .yazi { margin-right: 6px; }
+.profil-cubuk { background-color: rgba(27, 35, 64, 0.2); border-radius: 3px; margin: 10px 0 4px 0; }
+.profil-uc { margin-top: 4px; }
+.profil-kupa-raf { flex-direction: row; flex-wrap: wrap; margin-top: 8px; }
+.profil-kupa-yuva { width: 23%; height: 48px; margin: 0 1% 6px 1%; align-items: center; justify-content: center; border-radius: 12px; border-width: 2px; border-color: rgba(0, 0, 0, 0); background-color: rgba(255, 255, 255, 0.08); }
+.profil-kupa-raf--tek .profil-kupa-yuva { width: 11.5%; margin: 0 0.5% 0 0.5%; }
+/* 2026-12-03 (fikir 17:06 #4): kupa yuvası .94'e geçişsiz atlıyordu; C# dokunulur sınıfı verir (%95, .06/.3 sn, hareketi azaltta 0). */
+.profil-kupa-yuva--var { background-color: rgba(249, 210, 114, 0.22); }
+.profil-kupa-yuva--sira { border-color: var(--mu); }
+.profil-kupa-yuva--yok Image { opacity: 0.6; }
+.profil-son-satir { align-items: center; }
+.profil-gm { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; margin-left: 8px; }
+.profil-gm-harf { min-width: 26px; height: 26px; margin: 2px 0 2px 4px; border-radius: 8px; border-width: 2px; -unity-text-align: middle-center; }
+.profil-gm-harf--g { background-color: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+.profil-gm-harf--m { border-color: var(--mu); color: var(--tx); }
+/* 2026-11-23 alt bant C (yasin: "Beyaz alt bant incelmeli", seçim sayfası menu-ux-ui-2026-11-23): kenarlardan ayrık yüzen beyaz
+   hap. Eskisi tam genişlik bant + ev çizgisi dolgusu, ~99 birim; yeni hap 46 birim sekme + kontur, altında zemin görünür (UiKok
+   CubukAltPay). Seçili sekme: sarı yalnız simgenin arkasındaki 44×26 kapta (iOS 26 / Material 3 kalıbı), yazı mürekkep ve kalın;
+   biçimle okunur (dolgu + kalınlık), yalnız renkle değil. Simge büyüme/kalkma hareketi kapta dolgu olduğu için kalktı. */
+.sekme-cubugu { margin-left: 12px; margin-right: 12px; padding: 4px 6px; border-radius: 28px; border-width: 2px; border-top-width: 2px; border-bottom-width: 4px; border-color: var(--cta-ink); background-color: var(--bar); }
+.sekme { min-height: 46px; margin: 0; padding: 2px 0; border-width: 0; border-bottom-width: 0; border-radius: 22px; background-color: rgba(0, 0, 0, 0); }
+.sekme--secili { background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
+.sekme-ikon-kap { width: 44px; height: 26px; border-radius: 13px; align-items: center; justify-content: center; transition-property: background-color; transition-duration: 0.12s; }
+.sekme--secili .sekme-ikon-kap { background-color: var(--sun); }
+.az-hareket .sekme-ikon-kap { transition-duration: 0s; }
+.sekme--secili .sekme-ikon { scale: 1 1; translate: 0 0; }
+.sekme-yazi { margin-top: 1px; }
+.sekme--secili .sekme-yazi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.kisa .sekme-cubugu { padding-top: 3px; padding-bottom: 3px; }
+.kisa .sekme { min-height: 44px; margin-bottom: 0; }
+.genis .sekme-cubugu { align-self: center; width: 640px; max-width: 92%; }
+
+/* 2026-11-23 Oyna B (yasin seçti): mod kutucukları tek sıra küçük çip. Simge + ad yan yana, ≥ 44 birim; değer ve alt satır
+   gizli (ekran okuyucu etiketi tam). Dar ekranda 4 çip sığmazsa ikişerli iki satıra kırılır. Büyük yazıda alt alta (eski kural). */
+.cip-modu { flex-wrap: wrap; margin: 2px -3px 0 -3px; }
+.cip-modu .karo { flex-direction: row; align-items: center; justify-content: center; min-height: 44px; min-width: 120px; padding: 6px 10px; margin: 3px; border-radius: 22px; }
+.cip-modu .karo-ust { align-self: auto; }
+.cip-modu .karo-etiket { color: var(--tx); white-space: nowrap; flex-grow: 0; flex-basis: auto; margin-left: 6px; letter-spacing: 0; }
+.cip-modu .karo-deger-kap, .cip-modu .karo-alt-satir { display: none; }
+.cip-modu .karo--altin .karo-etiket { color: var(--gold); }
+.kisa .cip-modu .karo { min-height: 44px; padding: 5px 10px; }
+.buyuk-yazi .cip-modu .karo { min-width: 0; }
+
+/* 2026-11-23 alt bant detayı 1, kayan kapsül: .sekme-gosterge sarı kapsül olarak geri geldi (Stadyum Pop bloğu onu gizliyordu).
+   Konum: çubuk dolgusu 4 + sekme dolgusu 2 = simge kabının üstü. Yalnız translate (yerleşim yok), 0,26 sn ease-out-back. */
+.sekme-cubugu .sekme-gosterge { display: flex; top: 6px; height: 26px; transition-duration: 0.26s; transition-timing-function: ease-out-back; }
+.sekme-cubugu .sekme-gosterge-ic { border-radius: 13px; background-color: var(--sun); transition-duration: 0s; }
+.kisa .sekme-cubugu .sekme-gosterge { top: 5px; }
+.gosterge-var .sekme--secili .sekme-ikon-kap { background-color: rgba(0, 0, 0, 0); }
+.sekme-cubugu .sekme-gosterge.anisiz, .az-hareket .sekme-cubugu .sekme-gosterge { transition-duration: 0s; }
+/* 2026-11-23 alt bant detayları 2-4 (UiKok IsaretKur): nokta, yarım maç işareti (tur halkası 26 Kas incelemesinde kalktı, UiKok IsaretKur notu). Hepsi simge kabının içinde mutlak
+   konumlu, yerleşimi oynatmaz; nokta beyaz halkalı (sarı kapsülün üstünde de seçilir), işaret biçimle de okunur (iki çubuklu duraklat simgesi, 26 Kas). */
+.sekme-ikon-kap { overflow: visible; }
+.sekme-nokta { position: absolute; top: 0; right: 6px; width: 8px; height: 8px; border-radius: 4px; background-color: #E8505B; border-width: 1.5px; border-color: #FFFFFF; }
+.sekme-devam { position: absolute; top: -3px; right: 4px; flex-direction: row; padding: 2px 2px; border-radius: 4px; background-color: var(--cta-ink); }
+.sekme-devam-cubuk { width: 2px; height: 7px; margin: 0 1px; background-color: #FFFFFF; }
+
+/* 2026-11-23 Oyna A detayları (menu-ux-ui-2026-11-23/detay.html). Plaka sahnenin alt üçte birine biner; çipte ad + tek veri
+   satırı, 2×2; Oyna'nın sağ parçası zorluk (dokununca dört kademe altta açılır). Renk rolleri §8: limon = bas, sarı = seçili. */
+.plaka--sahne { margin-top: -36px; }
+.kisa .plaka--sahne { margin-top: -24px; }
+.cip-alt { display: none; }
+.cip-modu .karo { flex-direction: column; align-items: flex-start; justify-content: center; flex-grow: 1; flex-basis: 40%; min-height: 52px; border-radius: 18px; padding: 7px 12px; }
+.cip-modu .karo-ust { flex-direction: row; align-items: center; }
+.cip-modu .karo-etiket { margin-left: 6px; }
+.cip-modu .cip-alt { display: flex; color: var(--mu); margin: 2px 0 0 19px; white-space: nowrap; -unity-font-definition: resource("fonts/Nunito-Bold"); }
+.cip-modu .karo--altin .cip-alt { color: var(--gold); }
+/* 2026-11-30 (fikir 07:06 #3): Günün maçı kazanılınca alt satır bir kez .6 → 1 oturur (yalnız scale; azaltta sınıf eklenmez). */
+.cip-modu .karo--altin .cip-alt { scale: 1 1; transition-property: scale; transition-duration: 0.3s; transition-timing-function: ease-out-back; }
+.cip-modu .karo--altin .cip-alt--pop { scale: 0.6 0.6; transition-duration: 0s; }
+.kisa .cip-modu .karo { min-height: 48px; padding: 5px 12px; }
+.buyuk-yazi .cip-modu .karo { flex-basis: 100%; }
+.buyuk-yazi .cip-modu .cip-alt { white-space: normal; }
+.cta-zorluk { min-width: 64px; min-height: 52px; padding: 0 12px; margin-left: 6px; justify-content: center; align-items: center; flex-shrink: 0;
+    border-left-width: 2px; border-color: rgba(27, 35, 64, 0.25); }
+.cta-zorluk-ust { color: var(--cta-ink); -unity-font-definition: resource("fonts/Nunito-Bold"); }
+.cta-zorluk-ad { color: var(--cta-ink); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.cta-zorluk:active { scale: 0.94 0.94; transition-duration: 0.06s; }
+.cta-zorluk--acik .cta-zorluk-ad { -unity-text-align: middle-center; }
+.zorluk-acilir { margin: -6px 0 10px 0; transition-property: opacity, translate; transition-duration: 0.16s; transition-timing-function: ease-out; }
+/* 2026-12-01 inceleme (fikir 02:06 #2–#3): zorluk parçasında aşağı ok (açıkken döner); satır bir kare yukarıda saydam başlar ve
+   süzülür. Hareketi azaltta ikisi de anlık. */
+.zorluk-acilir--gir { opacity: 0; translate: 0 -8px; }
+.cta-zorluk-ok { margin-left: 4px; transition-property: rotate; transition-duration: 0.16s; transition-timing-function: ease-out; }
+.cta-zorluk--acik .cta-zorluk-ok { rotate: 180deg; }
+.az-hareket .zorluk-acilir, .az-hareket .cta-zorluk-ok { transition-duration: 0s; }
+.buyuk-yazi .cta-zorluk { min-width: 0; padding: 0 8px; }
+
+/* 2026-11-23 ekran turu r256 düzeltmesi: Oyna sütunu ekrana sığmayınca UI Toolkit her öğeyi küçültüyordu (flex-shrink 1); plaka
+   ezildi, "Net player" ikinci satırı basamak çizgisinin üstüne bindi. Küçülen tek öğe sahne (esnek) olsun. Büyük yazıda (×2)
+   "PLAY" zorluk parçasıyla aynı satıra sığmıyor, kelime bölünüyordu: zorluk ve ok ikinci satıra iner. */
+.plaka--sahne, .cip-modu, .cta, .zorluk-acilir { flex-shrink: 0; }
+.buyuk-yazi .cta { flex-wrap: wrap; }
+.buyuk-yazi .cta-yazilar { flex-basis: 100%; }
+.buyuk-yazi .cta-zorluk { flex-grow: 1; align-items: flex-start; margin: 8px 0 0 0; padding: 6px 0 0 0; border-left-width: 0; border-top-width: 2px; min-height: 44px; }
+.buyuk-yazi .cta-ikon { margin-top: 8px; }
+
+/* ===== 2026-11-26 hareket dili "yay" (yasin 16:26: "alt bar ve tüm butonlar, kaydırılan, tıklanan bileşenler ... animasyonlar
+   akıcı smooth, tasarımlar göz alıcı ve modern"). Tek kural, her basılabilir öğede: basış 60 ms ease-out ile içeri, bırakış
+   ~0,3 sn ease-out-back ile hafif taşarak yerine (USS'te hedef durumun süresi geçerli; :active kuralı hızlı, taban kural yaylı).
+   Yalnız scale/translate/renk; genişlik yalnız anahtar topunda (27→33 birim, tek öğe, yalnız basılıyken). Hareketi azaltta hepsi
+   0 sn ve küçülme yok (aşağıdaki .az-hareket satırları). Renk rolleri değişmedi (§8): sarı = seçili, mürekkep = kontur. */
+
+/* Alt bar: basınca simge kabı içeri çöker, bırakınca yaylanır; seçilen sekmenin simgesi bir kez sıçrar (UiKok.SekmePop) ve sarı
+   kapsül yola çıkarken yatay uzayıp varınca toplanır (UiKok.GostergeYerlestir, .gosterge-ic--uza 110 ms). */
+.sekme-ikon-kap { transition-property: background-color, scale; transition-duration: 0.12s, 0.3s; transition-timing-function: ease-out, ease-out-back; }
+.sekme:active .sekme-ikon-kap { scale: 0.86 0.86; transition-duration: 0.12s, 0.06s; transition-timing-function: ease-out, ease-out; }
+.sekme-ikon { transition-property: scale; transition-duration: 0.34s; transition-timing-function: ease-out-back; }
+.sekme-ikon.sekme-ikon--pop { scale: 1.22 1.22; transition-duration: 0.1s; transition-timing-function: ease-out; }
+.sekme-cubugu .sekme-gosterge-ic { transition-property: scale; transition-duration: 0.32s; transition-timing-function: ease-out-back; }
+.sekme-cubugu .sekme-gosterge-ic.gosterge-ic--uza { scale: 1.32 0.84; transition-duration: 0.1s; transition-timing-function: ease-out; }
+.sekme-yazi { transition-property: color; transition-duration: 0.16s; transition-timing-function: ease-out; }
+
+/* Çip ve kart çipleri: seçim değişince dolgu ve kontur yumuşak geçer (yerinde değişen CipDurum için; sayfa baştan kurulunca etkisiz). */
+.cip { transition-property: background-color, scale, border-color; transition-duration: 0.14s, 0.3s, 0.14s; transition-timing-function: ease-out, ease-out-back, ease-out; }
+.cip:active { transition-duration: 0.06s, 0.06s, 0.06s; transition-timing-function: ease-out, ease-out, ease-out; }
+/* Yay bütün basılabilirlerde aynı uzunlukta (önceki 0,26 sn; 0,3 sn taşmayı göz seçer, art arda dokunuşta gecikme hissettirmez). */
+.dugme { transition-duration: 0.14s, 0.3s; }
+.cta, .dugum-rozet, .kupa-hucre, .dokunulur { transition-duration: 0.3s; }
+
+/* Anahtar (iOS kalıbı): basılıyken top 27 → 33 birim uzar (açıkken sola doğru, top rayın içinde kalır), bırakınca yayla kayar. */
+.anahtar-top { transition-property: translate, width; transition-duration: 0.3s, 0.16s; transition-timing-function: ease-out-back, ease-out; }
+.anahtar-satir:active .anahtar-top { width: 33px; }
+.anahtar-satir:active .anahtar--acik .anahtar-top { translate: 14px 0; }
+.anahtar-satir--pasif:active .anahtar-top { width: 27px; }
+.anahtar-satir--pasif:active .anahtar--acik .anahtar-top { translate: 20px 0; }
+
+/* Kaydırıcı (tel gerilimi): tutamak beyaz halkalı, tutunca büyür (parmağın altında da görünsün), bırakınca yaylanır. */
+.tel-kaydirici .unity-base-slider__dragger { border-width: 3px; border-color: #FFFFFF; transition-property: scale; transition-duration: 0.3s; transition-timing-function: ease-out-back; }
+.tel-kaydirici .unity-base-slider__drag-container:active .unity-base-slider__dragger { scale: 1.22 1.22; transition-duration: 0.08s; transition-timing-function: ease-out; }
+.tel-kaydirici .unity-base-slider__tracker { height: 8px; margin-top: -4px; border-radius: 4px; }
+
+.az-hareket .sekme-ikon-kap, .az-hareket .sekme-ikon, .az-hareket .sekme-cubugu .sekme-gosterge-ic, .az-hareket .sekme-yazi,
+.az-hareket .cip, .az-hareket .anahtar-top, .az-hareket .tel-kaydirici .unity-base-slider__dragger { transition-duration: 0s; }
+.az-hareket .sekme:active .sekme-ikon-kap, .az-hareket .sekme-ikon.sekme-ikon--pop, .az-hareket .sekme-cubugu .sekme-gosterge-ic.gosterge-ic--uza,
+.az-hareket .cip:active, .az-hareket .tel-kaydirici .unity-base-slider__drag-container:active .unity-base-slider__dragger { scale: 1 1; }
+.az-hareket .anahtar-satir:active .anahtar-top { width: 27px; }
+.az-hareket .anahtar-satir:active .anahtar--acik .anahtar-top { translate: 20px 0; }
+
+/* ===== 2026-11-29 düğme konsepti "birebir" (yasin seçimi: 1–4 B · Konsept birebir, 5 Zıplayan, 6 Kayıp zıplayarak).
+   Yüzeyler kodda üretilen parlak dokular (UiOge Ikonlar.Jole*, 9 dilim, dilim ölçeği 0,5 → 2 doku pikseli/pt): üst yarıda beyaz
+   parlama, sol üstte yansıma çizgisi, altta koyu taban. Doku yüzeyi çizer; kontur ve dolgu rengi bu yüzden sıfır. Yazı, simge,
+   seçili/basılı/pasif durumları kodda kalır. Önerim parlaksız C idi (§10.1); seçim yasin'in. */
+.cta { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 64; -unity-slice-right: 64; -unity-slice-top: 64; -unity-slice-bottom: 64; -unity-slice-scale: 0.5px; padding-bottom: 18px; }
+.dugme--birincil, .dugme--birincil:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; padding-bottom: 6px; }
+.karo, .karo--altin, .cip-modu .karo { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5px; -unity-background-scale-mode: stretch-to-fill; }
+.karo:active { background-color: rgba(0, 0, 0, 0); }
+/* 2026-11-29 (yasin: "buton tipleri tüm uygulamada aynı ... font tipi falan da"): ikincil düğmeler kutucukla aynı cam yüzey
+   (UiOge.Dugme .dugme--cam); bütün düğme yazıları birincilin yazı tipiyle (Baloo 2 ExtraBold). Seçim çipi gövde yazısında kalır. */
+.dugme--cam, .dugme--cam:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5px; padding-bottom: 14px; }   /* alt pay +4: koyu taban bandı (4 pt) yüzeyden sayılmaz, yazı açık yüzeyin ortasında */
+.kucuk-dugme.dugme--cam { padding-bottom: 10px; }
+.dugme-yazi, .karo-etiket { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); }
+.cip .dugme-yazi { -unity-font-definition: resource("fonts/Nunito-SemiBold"); }
+.cip--secili .dugme-yazi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+/* Üst çubuk: açık hap (Tüy, profil) mürekkep yazıyla; artı sarı daire; Ayarlar sarı yuvarlak. */
+.ust-hap, .ust-hap:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; padding-bottom: 3px; }
+.ust-hap Label, .ust-tuy { color: var(--cta-ink); }
+.tuy-arti { width: 26px; height: 26px; border-radius: 13px; background-color: var(--sun); border-width: 2px; border-color: var(--cta-ink); }
+.ust-disli, .ust-disli:active { width: 46px; height: 46px; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; padding-bottom: 3px; }
+/* Alt sekme çubuğu: açık parlak hap, etiketsiz; seçili sekmenin tamamını kaplayan büyük parlak sarı hap (UiKok.GostergeYerlestir). */
+.sekme-cubugu { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-bottom-width: 0; border-radius: 0; padding: 6px 6px 6px 6px;
+       -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; }
+.sekme, .kisa .sekme { min-height: 48px; }
+/* 2026-11-29 (yasin: "ikonlar ortalı, alttaki gölge kalksın"): çubuk ve hap tabansız (Ikonlar.*Duz); iç pay üstte ve altta eşit 6. */
+.sekme-cubugu .sekme-gosterge, .kisa .sekme-cubugu .sekme-gosterge { top: 6px; bottom: 6px; height: auto; }
+.sekme-cubugu .sekme-gosterge-ic { background-color: rgba(0, 0, 0, 0); border-radius: 0;
+       -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; }
+.sekme-ikon-kap { width: 48px; height: 34px; border-radius: 17px; }
+.gosterge-var .sekme--secili .sekme-ikon-kap { background-color: rgba(0, 0, 0, 0); }
+
+/* 5 · Zıplayan basış: basınca 60 ms'de 4 pt gömülür ve hafif ezilir, bırakınca ease-out-back ile biraz taşıp yerine oturur.
+   Ses ve titreşim basışta (UiKok.BasisSesiKur: pop + tick, birincil bas + hit). Hareketi azaltta gömülme ve yay yok. */
+.cta, .dugme--birincil, .dugme--cam, .karo, .ust-hap, .ust-disli { transition-property: scale, translate; transition-duration: 0.38s, 0.38s; transition-timing-function: ease-out-back, ease-out-back; }
+.cta:active, .dugme--birincil:active, .dugme--cam:active, .karo:active, .ust-hap:active, .ust-disli:active { translate: 0 4px; scale: 0.97 0.95; transition-duration: 0.06s, 0.06s; transition-timing-function: ease-out, ease-out; }
+.az-hareket .cta, .az-hareket .dugme--birincil, .az-hareket .dugme--cam, .az-hareket .karo, .az-hareket .ust-hap, .az-hareket .ust-disli { transition-duration: 0s, 0s; }
+.az-hareket .cta:active, .az-hareket .dugme--birincil:active, .az-hareket .dugme--cam:active, .az-hareket .karo:active, .az-hareket .ust-hap:active, .az-hareket .ust-disli:active { translate: 0 0; scale: 1 1; }
+
+/* 6 · Kayıp zıplayarak sekme geçişi: yeni sekme yönünden kısa kayar, biraz küçük başlar, hafif taşıp yerine oturur (0,3 sn).
+   UiKok.Giris .giris sınıfını 33 ms sonra kaldırır; taban kuralın ease-out-back'i taşmayı verir. Hareketi azaltta Giris hiç çalışmaz. */
+/* 2026-12-03 (yasin, 237: "alt navbar geçişlerinde sayfa açılışlar garip bir deneyim sunuyor, akıcı best-practice olmalı"): her
+   sekme değişiminde bütün sayfa 40 pt kayıp %92'den büyüyerek ve taşarak (ease-out-back) geliyordu; sık yapılan bir harekette
+   sayfanın tamamı zıplıyor, kurulumu ağır sekmede (Dolap, Kariyer) geçiş takılıyordu. Sekme değişimi yer değiştirme değil,
+   yerinde değişimdir (HIG sekme çubuğu): içerik yerinde, 0,14 sn'de solarak gelir; kayma, ölçek ve taşma yok. Yön duygusunu
+   alt banttaki kayan gösterge verir. Derine inen tam sayfa sağdan 24 pt (0,22 sn) ve alt sayfa aşağıdan gelmeye devam eder:
+   üç hareket, üç anlam. giris--sol sınıfı sekmede artık etkisiz. */
+.sekme-kok { transition-property: opacity, translate, scale; transition-duration: 0.14s, 0s, 0s; transition-timing-function: ease-out, ease-out, ease-out; }
+.sekme-kok.giris { opacity: 0; translate: 0 0; scale: 1 1; }
+.sekme-kok.giris--sol { translate: 0 0; }
+.az-hareket .sekme-kok { transition-duration: 0s, 0s, 0s; }
+/* 2026-12-03 (aynı istek): sınıfı "dugme/cip/karo..." olmayan dokunulur öğeler (UiKok.Basilir "basilir") basışta aynı sesi ve
+   titreşimi alır; kendi basılı görünüşü olmayanlar için tek ortak karşılık: hafif kararma (hareket değil, azaltta da kalır). */
+.basilir:active { opacity: 0.82; }
+/* 2026-11-29 (fikir 17:06 #2): Profil üç sayıda artan rekorun altında bir kez dolan çizgi (genişlik + opaklık koddan). */
+.profil-yeni-cizgi { position: absolute; left: 0; bottom: 0; height: 2px; background-color: var(--lime); border-radius: 1px; }
+/* 2026-11-29 (fikir 17:06 #4): etiketsiz sekmede uzun basınca ad balonu (UiKok SekmeBalonBagla). Mürekkep zemin üstünde beyaz (≈15:1),
+   hapın üstünde ortalı; gölge yok. Yazı boyu koddan (16, büyük yazıda 24). */
+.sekme-balon { position: absolute; bottom: 100%; margin-bottom: 8px; translate: -50% 0; padding: 6px 14px; border-radius: 14px;
+    background-color: var(--cta-ink); color: #FFFFFF; -unity-font-style: bold; white-space: nowrap; }
+
+/* 2026-11-30 (yasin, üç ekran görüntüsü): tek tip, gölgesiz düğmeler; ortalı alt çubuk; okunur seviye şeridi.
+   1 · Gölge yok: yüzey dokularında koyu taban bandı kalktı (UiOge Jole), bandı dengeleyen alt iç paylar da geri alındı; yazı ve
+       simge yüzeyin tam ortasında. Dokusuz düğmelerde (hayalet, pasif, simge düğmesi) kalın alt kenar da kalktı: dört kenar eşit. */
+.cta { padding-bottom: 12px; }
+.dugme--birincil, .dugme--birincil:active { padding-bottom: 10px; }
+.dugme--cam, .dugme--cam:active { padding-bottom: 10px; }
+.kucuk-dugme.dugme--cam { padding-bottom: 6px; }
+.ust-hap, .ust-hap:active { padding-bottom: 0; }
+.profil-hap, .profil-hap:active { padding-bottom: 3px; }
+.ust-disli, .ust-disli:active { padding-bottom: 0; }
+.dugme--hayalet, .dugme--pasif, .deneme-birak, .model-dugme { border-bottom-width: 2px; }
+/* basış: taban yokken 4 pt gömülme havada kalıyordu; 2 pt ve hafif ezilme */
+.cta:active, .dugme--birincil:active, .dugme--cam:active, .karo:active, .ust-hap:active, .ust-disli:active { translate: 0 2px; }
+.az-hareket .cta:active, .az-hareket .dugme--birincil:active, .az-hareket .dugme--cam:active, .az-hareket .karo:active, .az-hareket .ust-hap:active, .az-hareket .ust-disli:active { translate: 0 0; }
+/* 2 · Seçim çipi diğer düğmelerle aynı yüzey (UiOge.Cip): seçili değilken cam, seçiliyken sarı (.cip-sari katmanı). Kontur ve
+       dolgu rengi dokudan; seçim ayrıca ✓ ve kalın yazıyla okunur (yalnız renk değil). 44 pt altına inmez. */
+.cip, .cip:active, .cip--secili, .cip--secili:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5px; }
+.cip-sari { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none;
+       -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.36px; }
+.cip--secili > .cip-sari { display: flex; }
+.cip:active { scale: 0.97 0.95; }
+.az-hareket .cip:active { scale: 1 1; }
+/* sekme şeridi (alt çizgi) ve kapsül segment (kayan beyaz dil) kendi dilinde kalır: yüzey dokusu görünmez */
+.segment-cip, .segment-cip.cip--secili, .segment--kapsul > .cip, .segment--kapsul > .cip--secili { -unity-background-image-tint-color: rgba(0, 0, 0, 0); }
+.segment-cip > .cip-sari, .segment--kapsul > .cip > .cip-sari, .segment-cip.cip--secili > .cip-sari, .segment--kapsul > .cip--secili > .cip-sari { display: none; }
+.segment-cip, .segment-cip.cip--secili { border-bottom-width: 3px; }
+/* 3 · Alt çubuk: iç pay üstte ve altta eşit (UiKok.CubukAltPay artık alt payı sıfırlamıyor); sarı hap aynı payla oturur, simge
+       hem çubuğun hem hapın tam ortasında. */
+.sekme-cubugu, .kisa .sekme-cubugu { padding-top: 4px; padding-bottom: 4px; }
+.sekme, .kisa .sekme { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+.sekme-cubugu .sekme-gosterge, .kisa .sekme-cubugu .sekme-gosterge { top: 4px; bottom: 4px; }
+/* 4 · Seviye şeridi: mürekkep iz üstünde limon (≈11:1), 8 pt; açık hapın üstünde boş kısım da seçilir. */
+.ust-xp { width: 84px; height: 8px; margin: 2px 0 0 0; border-radius: 4px; background-color: var(--cta-ink); }
+.ust-xp .cubuk-dolu { border-radius: 4px; }
+
+/* 2026-11-30 (yasin: "close butonları güzel bir tasarımla çarpı işareti olabilir"): alt sayfa kapatma düğmesi, üst haplarla aynı
+   açık parlak yüzeyde yuvarlak 44 pt; içinde mürekkep çarpı (AnaEkran.AltSayfaAc). Kontur ve dolgu dokudan. */
+.kapat-dugme, .kapat-dugme:active { width: 44px; height: 44px; padding: 0; margin: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; border-radius: 0;
+       -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px; }
+.kapat-dugme:active { scale: 0.92 0.92; }
+.az-hareket .kapat-dugme:active { scale: 1 1; }
+
+/* 2026-12-02 inceleme (fikir 07:06 #1): Profil "n. seviyede açılır ›" satırı dokunulurken HIG 44 pt; yazı solda ortalı. */
+.profil-acilis { min-height: 44px; -unity-text-align: middle-left; }
+/* 2026-12-02 inceleme (fikir 07:06 #4, §6.2): tur kutusu seçimi tek karede sıçrıyordu; çerçeve ve zemin .15 sn söner/gelir.
+   .dokunulur'un scale geçişi korunur (sıra: scale, border-color, background-color). Dosya sonunda ki 1392'deki .3 sn ezmesin. */
+.kar-tur-kutu { transition-property: scale, border-color, background-color; transition-duration: 0.26s, 0.15s, 0.15s; transition-timing-function: ease-out-back, ease-out, ease-out; }
+.az-hareket .kar-tur-kutu { transition-duration: 0s, 0s, 0s; }
+/* 2026-12-02 inceleme (fikir 12:06 #3, §6.2 tek davranış): UI Toolkit'te kenar yerleşimde yer kaplar; seçimde kenar 1 → 2/3 px
+   kalınlaşınca kartın içi 1–2 px kayıyor, Dolap karosunun resmi küçülüyordu. Taban kalınlık sabit 2 px, seçim yalnız renk ve
+   zemin (Dolap'taki .14 güneş zemini kalır). Dolap için 3 px yerine 2: soluk kenar 3 px'te ızgarayı ağırlaştırıyordu; seçili
+   karo çerçeve + zemin + ✓ ile ayrışır. Padding telafisi kırılgan, ek katman yeni düğüm ister: ikisi de elendi. */
+.model-kart, .tarz-kart, .koz-kart, .sac-kare, .ayk-satir, .koz-kart--mistik { border-width: 2px; }
+.model-kart.secili, .tarz-kart.secili, .koz-kart.secili, .sac-kare.secili, .ayk-satir.secili, .koz-kart.denenen, .sac-kare.denenen, .ayk-satir.denenen { border-width: 2px; }
+/* 2026-12-03 inceleme (fikir 02:05 #1, §8.2 kural 6): aç/kapa çipi (UiOge.AnahtarCip) tek seçimli çipten ayrı okunur. Açıkken sarı
+   katman görünmez; cam yüzey + beyaz ✓ + kalın yazı (biçim, renkten bağımsız). Sarı birincil eylem, tek seçim ve aktif sekmede kalır. */
+.cip--anahtar.cip--secili > .cip-sari { display: none; }
+.cip--anahtar.cip--secili .dugme-yazi { color: var(--tx); }
+.cip--anahtar.cip--secili .dugme-alt { color: var(--mu2); }
+
+/* 2026-12-03 inceleme (fikir 07:06 #2): seviye anında oyuncunun portresi, rakamın üstünde; Profil/şerit avatarıyla aynı güneş kenarı. */
+.seviye-portre { width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: var(--sun); overflow: hidden; align-self: center; align-items: center; justify-content: center; margin-top: 8px; }
+
+/* 2026-12-05 inceleme (fikir 12:09 #5): kontrol seçiminde seçim tek karede atlıyordu. Kenar .12 sn, ✓ opaklık + ölçek .9→1 .15 sn;
+   seçim sönümlü, sıçramasız (apple-design). Hareketi azaltta anında. */
+.dugme.hareket-kart { transition-property: background-color, scale, border-color; transition-duration: 0.14s, 0.26s, 0.12s; transition-timing-function: ease-out, ease-out-back, ease-out; }
+.hareket-tik { opacity: 0; scale: 0.9 0.9; transition-property: opacity, scale; transition-duration: 0.15s; transition-timing-function: ease-out; }
+.hareket-kart.secili .hareket-tik { opacity: 1; scale: 1 1; }
+/* 2026-12-05 inceleme (fikir 17:09 #1): Oyuncunu seç kartı aynı kalıp (✓ turuncu, .secili ile opaklık + ölçek). */
+.hazir-kart.secili .hareket-tik { opacity: 1; scale: 1 1; }
+.az-hareket .hareket-kart, .az-hareket .hareket-tik { transition-duration: 0s; }

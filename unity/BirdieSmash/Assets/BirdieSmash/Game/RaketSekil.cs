@@ -63,27 +63,9 @@ namespace BirdieSmash.Game
         public static void Uygula(Transform model, string id)
         {
             if (model == null || string.IsNullOrEmpty(id) || id == "oval" || System.Array.IndexOf(SIRA, id) < 0) return;
-            MeshFilter cer = null, tel = null, tel2 = null; Renderer grip = null;
-            foreach (var mf in model.GetComponentsInChildren<MeshFilter>(true))
-            {
-                string n = mf.gameObject.name;
-                if (n.StartsWith("raket_kafa")) cer = mf; else if (n.StartsWith("raket_tel2")) tel2 = mf; else if (n.StartsWith("raket_tel")) tel = mf;
-                else if (n.StartsWith("raket_sap")) grip = mf.GetComponent<Renderer>();
-            }
-            if (cer == null || tel == null || tel.sharedMesh == null || grip == null) return;
-            // tel ağının yerel uzayında çerçeve: L (sap→kafa), S (enine), N (yüzey normali)
-            var tb = tel.sharedMesh.bounds; Vector3 sz = tb.size; int[] ax = { 0, 1, 2 }; System.Array.Sort(ax, (p, q) => sz[q].CompareTo(sz[p]));
-            Vector3 L = Vector3.zero, S = Vector3.zero, N = Vector3.zero; L[ax[0]] = 1; S[ax[1]] = 1; N[ax[2]] = 1;
-            var c0 = tb.center; var g = tel.transform.InverseTransformPoint(grip.bounds.center); if (Vector3.Dot(g - c0, L) > 0) L = -L;
-            // tel2 enine teller ana tellerle aynı bölgede: kafa merkezi iki ağın ortak merkezi (ana teller boyca tam açıklıkta değil)
-            float a = sz[ax[0]] / 2 / .94f, b = sz[ax[1]] / 2 / .94f, olc = a / .115f, r = .0048f * olc, tr = .00055f * olc;
-            if (tel2 != null && tel2.sharedMesh != null)
-            {
-                var t2 = tel2.sharedMesh.bounds; var m2 = tel.transform.worldToLocalMatrix * tel2.transform.localToWorldMatrix;
-                var c2 = m2.MultiplyPoint3x4(t2.center); c0 = c0 + L * Vector3.Dot(c2 - c0, L);
-            }
-            var egri = Egri(id, a, b, 120);
-            var cc = c0; System.Func<Vector2, float, Vector3> P = (q, n_) => cc + L * q.x + S * q.y + N * n_;
+            Cerceve c; if (!CerceveBul(model, out c)) return;
+            var cer = Parca(model, "raket_kafa"); var tel2 = Parca(model, "raket_tel2"); var tel = c.tel;
+            var egri = Egri(id, c.a, c.b, 120);
 
             // --- çerçeve borusu + T-bağlantı (şaftın ucu u = −.92a, insan.raket ile aynı) ---
             var v = new List<Vector3>(); var nr = new List<Vector3>(); var tri = new List<int>(); const int M = 10; int K = egri.Count;
@@ -92,8 +74,8 @@ namespace BirdieSmash.Game
                 var p0 = egri[(i + K - 1) % K]; var p1 = egri[(i + 1) % K]; var tg = (p1 - p0).normalized; var yan = new Vector2(-tg.y, tg.x);
                 for (int j = 0; j < M; j++)
                 {
-                    float f = Mathf.PI * 2 * j / M; var dn = (L * yan.x + S * yan.y) * Mathf.Cos(f) + N * Mathf.Sin(f);
-                    v.Add(P(egri[i], 0) + dn * r); nr.Add(dn);
+                    float f = Mathf.PI * 2 * j / M; var dn = (c.L * yan.x + c.S * yan.y) * Mathf.Cos(f) + c.N * Mathf.Sin(f);
+                    v.Add(c.P(egri[i], 0) + dn * c.r); nr.Add(dn);
                 }
             }
             for (int i = 0; i < K; i++) for (int j = 0; j < M; j++)
@@ -102,28 +84,120 @@ namespace BirdieSmash.Game
                 tri.Add(a0); tri.Add(b0); tri.Add(a1); tri.Add(a1); tri.Add(b0); tri.Add(b1);
             }
             float uAlt = UMin(egri);   // eğrinin sap tarafı (kalpte sivri uç)
-            Silindir(v, nr, tri, P(new Vector2(-.92f * a - .004f * olc, 0), 0), P(new Vector2(uAlt + r * .5f, 0), 0), .005f * olc, 10);
+            Silindir(v, nr, tri, c.P(new Vector2(-.92f * c.a - .004f * c.olc, 0), 0), c.P(new Vector2(uAlt + c.r * .5f, 0), 0), .005f * c.olc, 10);
             Ata(cer, tel.transform, v, nr, tri);
 
             // --- teller: kutu kesitli ince çubuklar, çerçevenin iç kenarına kadar ---
-            float vMax = 0, uMin = 99, uMax = -99; foreach (var q in egri) { vMax = Mathf.Max(vMax, Mathf.Abs(q.y)); uMin = Mathf.Min(uMin, q.x); uMax = Mathf.Max(uMax, q.x); }
             var tv = new List<Vector3>(); var tn = new List<Vector3>(); var tt = new List<int>();
-            for (int i = 0; i < 22; i++)
-            {
-                float vv = (-1 + (i + .5f) / 11) * (vMax - r) * .97f;
-                foreach (var ar in Kesisim(egri, vv, false, r * 1.1f)) Cubuk(tv, tn, tt, P(new Vector2(ar.x, vv), 0), P(new Vector2(ar.y, vv), 0), L, S, N, tr);
-            }
+            foreach (var sg in TelCizgileri(c, id, false)) Cubuk(tv, tn, tt, sg.p0, sg.p1, c.L, c.S, c.N, c.tr);
             Ata(tel, tel.transform, tv, tn, tt);
             if (tel2 != null)
             {
                 var cv = new List<Vector3>(); var cn = new List<Vector3>(); var ct = new List<int>();
-                for (int j = 0; j < 21; j++)
-                {
-                    float uu = uMin + r + (j + .5f) / 21 * (uMax - uMin - 2 * r);
-                    foreach (var ar in Kesisim(egri, uu, true, r * 1.1f)) Cubuk(cv, cn, ct, P(new Vector2(uu, ar.x), tr * .9f), P(new Vector2(uu, ar.y), tr * .9f), S, L, N, tr);
-                }
+                foreach (var sg in TelCizgileri(c, id, true)) Cubuk(cv, cn, ct, sg.p0, sg.p1, c.S, c.L, c.N, c.tr);
                 Ata(tel2, tel.transform, cv, cn, ct);
             }
+            var iz = tel.gameObject.GetComponent<RaketCerceveIzi>(); if (iz == null) iz = tel.gameObject.AddComponent<RaketCerceveIzi>(); iz.c = c; iz.id = id;
+        }
+
+        // Tel ağının yerel uzayında kafa çerçevesi: L (sap→kafa), S (enine), N (yüzey normali), merkez, yarı eksenler, boru ve tel
+        // yarıçapı. FBX'in kendi tel ağından okunur (bounds: ağ okunur olmasa da çalışır). Uygula ağı değiştirince ilk ölçü
+        // RaketCerceveIzi'nde saklanır; maçtaki kordaj aynı çerçeveyi kullanır.
+        [System.Serializable] public struct Cerceve
+        {
+            public MeshFilter tel; public Vector3 L, S, N, c0; public float a, b, olc, r, tr;
+            public Vector3 P(Vector2 q, float n) { return c0 + L * q.x + S * q.y + N * n; }
+        }
+        public struct TelCizgi { public Vector3 p0, p1; }
+        static MeshFilter Parca(Transform model, string ad)
+        {
+            foreach (var mf in model.GetComponentsInChildren<MeshFilter>(true))
+            {
+                string n = mf.gameObject.name; if (!n.StartsWith(ad)) continue;
+                if (ad == "raket_tel" && n.StartsWith("raket_tel2")) continue; return mf;
+            }
+            return null;
+        }
+        public static bool CerceveBul(Transform model, out Cerceve c)
+        {
+            c = default(Cerceve); if (model == null) return false;
+            var tel = Parca(model, "raket_tel"); if (tel == null || tel.sharedMesh == null) return false;
+            var iz = tel.GetComponent<RaketCerceveIzi>(); if (iz != null) { c = iz.c; c.tel = tel; return true; }
+            var cerP = Parca(model, "raket_kafa"); var gripP = Parca(model, "raket_sap"); var grip = gripP != null ? gripP.GetComponent<Renderer>() : null;
+            if (cerP == null || grip == null) return false;
+            var tel2 = Parca(model, "raket_tel2");
+            var tb = tel.sharedMesh.bounds; Vector3 sz = tb.size; int[] ax = { 0, 1, 2 }; System.Array.Sort(ax, (p, q) => sz[q].CompareTo(sz[p]));
+            Vector3 L = Vector3.zero, S = Vector3.zero, N = Vector3.zero; L[ax[0]] = 1; S[ax[1]] = 1; N[ax[2]] = 1;
+            var c0 = tb.center; var g = tel.transform.InverseTransformPoint(grip.bounds.center); if (Vector3.Dot(g - c0, L) > 0) L = -L;
+            // tel2 enine teller ana tellerle aynı bölgede: kafa merkezi iki ağın ortak merkezi (ana teller boyca tam açıklıkta değil)
+            float a = sz[ax[0]] / 2 / .94f, b = sz[ax[1]] / 2 / .94f, olc = a / .115f;
+            if (tel2 != null && tel2.sharedMesh != null)
+            {
+                var t2 = tel2.sharedMesh.bounds; var m2 = tel.transform.worldToLocalMatrix * tel2.transform.localToWorldMatrix;
+                var c2 = m2.MultiplyPoint3x4(t2.center); c0 = c0 + L * Vector3.Dot(c2 - c0, L);
+            }
+            c = new Cerceve { tel = tel, L = L, S = S, N = N, c0 = c0, a = a, b = b, olc = olc, r = .0048f * olc, tr = .00055f * olc };
+            return true;
+        }
+        // 22 ana (boyuna) ya da 21 çapraz (enine) telin eksen çizgileri, tel ağının yerel uzayında; çerçevenin iç kenarına kadar.
+        public static List<TelCizgi> TelCizgileri(Cerceve c, string id, bool capraz)
+        {
+            var egri = Egri(string.IsNullOrEmpty(id) ? "oval" : id, c.a, c.b, 120); var l = new List<TelCizgi>();
+            float vMax = 0, uMin = 99, uMax = -99; foreach (var q in egri) { vMax = Mathf.Max(vMax, Mathf.Abs(q.y)); uMin = Mathf.Min(uMin, q.x); uMax = Mathf.Max(uMax, q.x); }
+            if (!capraz)
+                for (int i = 0; i < 22; i++)
+                {
+                    float vv = (-1 + (i + .5f) / 11) * (vMax - c.r) * .97f;
+                    foreach (var ar in Kesisim(egri, vv, false, c.r * 1.1f)) l.Add(new TelCizgi { p0 = c.P(new Vector2(ar.x, vv), 0), p1 = c.P(new Vector2(ar.y, vv), 0) });
+                }
+            else
+                for (int j = 0; j < 21; j++)
+                {
+                    float uu = uMin + c.r + (j + .5f) / 21 * (uMax - uMin - 2 * c.r);
+                    foreach (var ar in Kesisim(egri, uu, true, c.r * 1.1f)) l.Add(new TelCizgi { p0 = c.P(new Vector2(uu, ar.x), c.tr * .9f), p1 = c.P(new Vector2(uu, ar.y), c.tr * .9f) });
+                }
+            return l;
+        }
+
+        // Maçtaki uzak rakibin kordajı (2026-12-14): ince tel şeritleri (Birdie/Kordaj gölgelendiricisi, Game/Kordaj.cs).
+        // Her tel 4 köşeli tek bir şerit: konum = tel ekseni üstündeki nokta, uv2 = tel doğrultusu, uv3 = (yan −1/+1, tel yarıçapı).
+        // Gölgelendirici şeridi kameraya döndürür ve ekrandaki genişliği en az MinPx'e açar, alfayı aynı oranda düşürür: tel ne
+        // kadar uzakta ya da çözünürlük ne kadar düşük olursa olsun ekrana bıraktığı örtü gerçek tel kalınlığı kadar kalır.
+        public static Mesh KordajAgi(Transform model, string id)
+        {
+            Cerceve c; if (!CerceveBul(model, out c)) return null;
+            if (string.IsNullOrEmpty(id) || System.Array.IndexOf(SIRA, id) < 0) id = "oval";
+            var v = new List<Vector3>(); var yon = new List<Vector3>(); var yan = new List<Vector2>(); var t = new List<int>();
+            for (int k = 0; k < 2; k++)
+                foreach (var sg in TelCizgileri(c, id, k == 1))
+                {
+                    var d = (sg.p1 - sg.p0).normalized; int b0 = v.Count;
+                    v.Add(sg.p0); v.Add(sg.p0); v.Add(sg.p1); v.Add(sg.p1);
+                    for (int i = 0; i < 4; i++) yon.Add(d);
+                    yan.Add(new Vector2(-1, c.tr)); yan.Add(new Vector2(1, c.tr)); yan.Add(new Vector2(-1, c.tr)); yan.Add(new Vector2(1, c.tr));
+                    t.Add(b0); t.Add(b0 + 2); t.Add(b0 + 1); t.Add(b0 + 1); t.Add(b0 + 2); t.Add(b0 + 3);
+                }
+            if (v.Count == 0) return null;
+            var m = new Mesh { name = "raket_kordaj_serit" }; m.SetVertices(v); m.SetUVs(1, yon); m.SetUVs(2, yan); m.SetTriangles(t, 0);
+            // şeritler gölgelendiricide birkaç piksel açılır: sınırı tel yarıçapı ve boru payı kadar büyüt (kesme yanlış atmasın)
+            var bb = m.bounds; bb.Expand(c.r * 4); m.bounds = bb; m.UploadMeshData(true);
+            return m;
+        }
+
+        // Kafa maskesi (2026-12-15): tel ağının elipsi (çerçevenin iç kenarı, KAFA_MASKE_PAY kadar dışa), tek kat yelpaze, tel ağının
+        // yerel uzayında. Birdie/KafaMaske ile stencil'e yazılır, salınım izi bu alana girmez (gerekçe shader/BirdieIz.shader).
+        public const float KAFA_MASKE_PAY = 1.06f;
+        public static Mesh KafaMaskesi(Transform model, string id)
+        {
+            Cerceve c; if (!CerceveBul(model, out c)) return null;
+            if (string.IsNullOrEmpty(id) || System.Array.IndexOf(SIRA, id) < 0) id = "oval";
+            var egri = Egri(id, c.a * KAFA_MASKE_PAY, c.b * KAFA_MASKE_PAY, 64); if (egri.Count < 3) return null;
+            Vector2 m0 = Vector2.zero; foreach (var q in egri) m0 += q; m0 /= egri.Count;
+            var v = new List<Vector3> { c.P(m0, 0) }; var t = new List<int>();
+            foreach (var q in egri) v.Add(c.P(q, 0));
+            for (int i = 0; i < egri.Count; i++) { t.Add(0); t.Add(1 + i); t.Add(1 + (i + 1) % egri.Count); }
+            var m = new Mesh { name = "raket_kafa_maske" }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateBounds(); m.UploadMeshData(true);
+            return m;
         }
 
         static float UMin(List<Vector2> e) { float m = 99; foreach (var q in e) m = Mathf.Min(m, q.x); return m; }
@@ -181,4 +255,6 @@ namespace BirdieSmash.Game
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); hedef.sharedMesh = mesh;
         }
     }
+    // Uygula'nın ağı değiştirmeden önce okuduğu çerçeve (maçtaki kordaj aynısını kullanır).
+    public class RaketCerceveIzi : MonoBehaviour { public RaketSekil.Cerceve c; public string id; }
 }

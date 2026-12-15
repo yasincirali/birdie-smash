@@ -21,7 +21,7 @@ namespace BirdieSmash.Game
     public partial class UiKok
     {
         const string KOMBIN_ANAHTAR = "tuytop_kombin", KOMBIN_AKTIF = "tuytop_kombin_aktif"; const int KOMBIN_SAY = 3;
-        static readonly string[] KOMBIN_GOR = { "ten", "sac", "ayakkabi", "kaplama", "sort" };
+        static readonly string[] KOMBIN_GOR = { "ten", "sac", "ayakkabi", "kaplama", "sort", "desen" };   // desen 2026-11-21
         static readonly string[] KOMBIN_RGOR = { "grip", "tel", "tel2", "desen", "kafa", "saft" };
         List<Dictionary<string, object>> kombinler; int kombinAktif = -1;
         VisualElement denemeCubuk;
@@ -33,7 +33,9 @@ namespace BirdieSmash.Game
             for (int i = 0; i < KOMBIN_SAY; i++) kombinler.Add(l != null && i < l.Count ? Json.Obj(l[i]) : null);
             int a; kombinAktif = int.TryParse(PlayerPrefs.GetString(KOMBIN_AKTIF, "-1"), out a) && a >= 0 && a < KOMBIN_SAY && kombinler[a] != null ? a : -1;
         }
-        void KombinYaz() { PlayerPrefs.SetString(KOMBIN_ANAHTAR, Json.Write(kombinler)); PlayerPrefs.SetString(KOMBIN_AKTIF, kombinAktif.ToString()); PlayerPrefs.Save(); }
+        void KombinYaz() { PlayerPrefs.SetString(KOMBIN_ANAHTAR, Json.Write(kombinler)); PlayerPrefs.SetString(KOMBIN_AKTIF, kombinAktif.ToString()); Ayar.KaydetSonra(); }
+        // 2026-11-21 inceleme (fikir 12:06 #3): PlayerPrefs.Save her kombin dokunuşunda, gövde kurulumuyla aynı karede eşzamanlı
+        // yazıyordu (TAKILMA YOK). Diğer ayarlar gibi gecikmeli; arka plana geçişte GameRoot zaten Save çağırıyor. Anahtarlar aynı.
 
         // Şu anki görünüşün anlık görüntüsü (yalnız görünüş alanları).
         static Dictionary<string, object> KombinSimdi()
@@ -44,6 +46,8 @@ namespace BirdieSmash.Game
             foreach (var k in KOMBIN_RGOR) d["rg_" + k] = Ayar.RGOR[k];
             d["ayk_gor"] = Ayar.AYK_GOR; d["renk"] = Ayar.gear.renk; return d;
         }
+        // Şu an giyili kombin yuvası (yoksa -1); renk yerinde güncellenirken kombin satırı bayatlamasın diye önce/sonra karşılaştırılır.
+        int KombinGiyiliNo() { KombinYukle(); var simdi = KombinSimdi(); for (int i = 0; i < KOMBIN_SAY; i++) if (KombinAyni(kombinler[i], simdi)) return i; return -1; }
         static bool KombinAyni(Dictionary<string, object> a, Dictionary<string, object> b)
         {
             if (a == null || b == null) return false;
@@ -68,14 +72,19 @@ namespace BirdieSmash.Game
         }
         void KombinUygula()
         {
-            DenemeSil(); Ayar.GearHesap(); Ayar.Kaydet(); root.vitrin.Yenile(); kirli[(int)Sekme.Profil] = true; Degisti();
+            DenemeSil(); Ayar.GearHesap(); Ayar.KaydetSonra(); root.vitrin.Yenile(); kirli[(int)Sekme.Profil] = true; Degisti();
             SoyunmaGovdeKur(true);
         }
 
         // Rastgele: sahip olunan/açık değerlerden; beden tipi ve ten dışarıda.
+        // 2026-11-30 inceleme (fikir 22:07 #3): Rastgele kaydedilmemiş görünüşü geri dönüşsüz eziyordu. Zarın ilk atışından önceki hâl
+        // tutulur; görünüş son zarın sonucundayken satırda "Geri al" çipi durur (ardışık zarlarda taban değişmez, başka bir değişiklikte
+        // çip kendiliğinden kalkar). Onay penceresi yok: sık ve geri alınabilir işlem (HIG).
+        Dictionary<string, object> rastgeleOnce, rastgeleSonra; int rastgeleOnceAktif = -1;
         void KombinRastgele()
         {
             var gr = Ayar.gear; int sv = gr.Seviye();
+            var once = KombinSimdi(); if (rastgeleOnce == null || !KombinAyni(rastgeleSonra, once)) { rastgeleOnce = once; rastgeleOnceAktif = kombinAktif; }
             foreach (var k in Kozmetik.KAT)
             {
                 if (k == Kozmetik.TIP || (k == Kozmetik.SAC && !Ayar.VaryantGorunur)) continue;
@@ -90,37 +99,93 @@ namespace BirdieSmash.Game
             var rl = new List<string>(); foreach (var m in Gear.RENK.Values) if (gr.RenkAcik(m.id, Ayar.sampiyon)) rl.Add(m.id);
             if (rl.Count > 0) gr.renk = rl[Random.Range(0, rl.Count)];
             foreach (var k in new[] { "grip", "tel" }) Ayar.RGOR[k] = Vitrin.RAK_SIRA[Random.Range(0, Vitrin.RAK_SIRA.Length)];
-            kombinAktif = -1; KombinYaz(); root.sfx.Tik(); Yerel.Hap("tick"); KombinUygula();
+            kombinAktif = -1; KombinYaz(); Tik(); rastgeleSonra = KombinSimdi(); KombinUygula();
+            // 2026-11-23 inceleme (fikir 07:06 #5): Rastgele bir zar gibi kullanılır, sonuç tek karede beliriyordu. Kayıtlı kombini
+            // giyişle aynı an: vitrin parlar + giyilen parça sesi ("kaydir", Dolap 22 Kas kalıbı). Hareketi azaltta yalnız ses.
+            root.sfx.UiSes("kaydir");
+            if (!Ayar.reduce && root.vitrin != null && root.vitrin.gameObject.activeSelf) root.vitrin.Parlat("forma");
         }
 
+        // 2026-11-21 inceleme (fikir 12:06 #2): kaydet/giy anında yalnız ses vardı, hangi yuvaya yazıldığı alt yazıdan okunuyordu.
+        // Yeniden kurulan çip bir kez 1,15 → 1 (0,18 sn, yalnız scale; Atölye bölmesiyle aynı kalıp), giyişte vitrin parlar.
+        // Hareketi azaltta ikisi de yok. Yerleşim değişmez, ayırma yalnız tek zamanlayıcı.
+        int kombinPop = -1;
+        void KombinPopAni(VisualElement d)
+        {
+            if (Ayar.reduce) return;
+            d.AddToClassList("kombin-cip--pop"); d.AddToClassList("kombin-cip--yeni");
+            d.schedule.Execute(() => d.RemoveFromClassList("kombin-cip--yeni")).StartingIn(33);
+            d.schedule.Execute(() => d.RemoveFromClassList("kombin-cip--pop")).StartingIn(260);
+        }
         // Kombin satırı: gövdenin başında (Raket kategorisi hariç; orada parça rayı başta). Yuvalar 44 pt çip, seçili ✓ + "Giyili".
+        // 2026-11-23 inceleme (fikir 07:06 #4): kaydet/güncelle görünüşü değiştirmez ama bütün Dolap gövdesini (KarakterGovde + tüm
+        // ızgaralar) yeniden kuruyordu; pop + Yukselt sesiyle aynı karede takılma ve kaydırma zıplaması. Satır artık kendi kabında,
+        // kaydet/güncelle yalnız onu kurar (Kariyer TurAltKur kalıbı). Giy/Rastgele tam kurulum kalır: her ızgaranın seçimi değişir.
+        VisualElement kombinKab; bool kombinYerine;
         void KombinSatir(VisualElement c)
         {
+            kombinKab = new VisualElement(); kombinKab.pickingMode = PickingMode.Ignore; c.Add(kombinKab); KombinSatirKur();
+        }
+        void KombinSatirKur()
+        {
+            var c = kombinKab; c.Clear();
             KombinYukle(); var simdi = KombinSimdi();
-            c.Add(Grup(L.T("Kombinler")));
-            var s = Satir("secim"); s.AddToClassList("kombin-satir"); c.Add(s);
             int giyili = -1; for (int i = 0; i < KOMBIN_SAY; i++) if (KombinAyni(kombinler[i], simdi)) { giyili = i; break; }
-            for (int i = 0; i < KOMBIN_SAY; i++)
+            // 2026-12-05 inceleme (fikir 22:10 #2): "Yerine kaydet" modunda dokunuş bir kombinin üstüne yazar (geri alma yok);
+            // durum 12 pt çip alt satırında kalıyordu. Başlık soruya döner; koşul aşağıdaki mod düğmesininkiyle aynı.
+            bool yerineMod = kombinYerine && giyili < 0 && kombinler[0] != null && kombinler[1] != null && kombinler[2] != null;
+            c.Add(Grup(yerineMod ? L.T("Hangi kombinin yerine?") : L.T("Kombinler")));
+            var s = Satir("secim"); s.AddToClassList("kombin-satir"); c.Add(s);
+            // 2026-11-13 inceleme (fikir 02:05 #6, r161): yeni oyuncuda üç "Boş · kaydet" yuvası eşya ızgarasını ekranın son %15'ine
+            // itiyordu. Hiç kayıt yokken tek çip "Bu görünüşü kaydet" (1. yuvaya yazar) + Rastgele; ilk kayıttan sonra üç yuva (K2 korunur).
+            bool hicYok = true; for (int i = 0; i < KOMBIN_SAY; i++) if (kombinler[i] != null) { hicYok = false; break; }
+            if (hicYok)
+            {
+                var kd = Cip(L.T("Bu görünüşü kaydet"), false, () => { kombinler[0] = KombinSimdi(); kombinAktif = 0; kombinPop = 0; KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); });
+                kd.AddToClassList("kombin-cip"); s.Add(kd);
+                Erisim.Etiket(kd, L.T("Bu görünüşü kaydet") + ", " + L.T("Kombin {0}", 1), "dugme");
+            }
+            for (int i = 0; i < KOMBIN_SAY && !hicYok; i++)
             {
                 int ii = i; bool dolu = kombinler[i] != null, on = giyili == i;
                 string ad = L.T("Kombin {0}", i + 1), alt = !dolu ? L.T("Boş · kaydet") : on ? L.T("Giyili") : L.T("Giy");
+                if (yerineMod && dolu) alt = L.T("Yerine kaydet");
                 var d = Cip(ad, on, () =>
                 {
-                    if (kombinler[ii] == null) { kombinler[ii] = KombinSimdi(); kombinAktif = ii; KombinYaz(); root.sfx.Yukselt(); SoyunmaGovdeKur(true); }
-                    else { kombinAktif = ii; KombinYaz(); Tik(); KombinGiy(kombinler[ii]); }
+                    if (yerineMod) { kombinYerine = false; kombinler[ii] = KombinSimdi(); kombinAktif = ii; kombinPop = ii; KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); return; }
+                    if (kombinler[ii] == null) { kombinler[ii] = KombinSimdi(); kombinAktif = ii; kombinPop = ii; KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); }
+                    else { kombinAktif = ii; kombinPop = ii; KombinYaz(); KombinGiy(kombinler[ii]); if (!Ayar.reduce && root.vitrin != null && root.vitrin.gameObject.activeSelf) root.vitrin.Parlat("forma"); }   // Tik Cip'in içinde (çift titreşimdi)
                 }, alt);
                 d.AddToClassList("dar-cip"); d.AddToClassList("kombin-cip"); Sigdir(d); s.Add(d);
+                if (ii == kombinPop) KombinPopAni(d);
             }
+            kombinPop = -1;
             var r = Cip(L.T("Rastgele"), false, KombinRastgele); r.AddToClassList("dar-cip"); r.AddToClassList("kombin-cip"); Sigdir(r); s.Add(r);
             // 2026-11-06: alt satır "sahip olduklarından" dar çipte dört satıra bölünüp hece ortasından kırılıyordu (r124); bilgi
             // ekran okuyucu etiketinde kalır, görsel çip tek kelime (komşu Kombin çipleriyle aynı yükseklik)
             Erisim.Etiket(r, L.T("Rastgele") + ", " + L.T("sahip olduklarından"), "dugme");
+            if (rastgeleOnce != null && KombinAyni(rastgeleSonra, simdi))
+            {
+                var ga = Cip(L.T("Geri al"), false, () => { var o = rastgeleOnce; rastgeleOnce = null; kombinAktif = rastgeleOnceAktif; KombinYaz(); KombinGiy(o); });
+                ga.AddToClassList("dar-cip"); ga.AddToClassList("kombin-cip"); Sigdir(ga); s.Add(ga);
+                // 2026-12-01 inceleme (fikir 17:06 #4): beşinci çip ikinci satıra inip ızgarayı ~52 pt itiyordu, art arda Rastgele'de
+                // parmak altındaki içerik zıplıyordu. Beş çip tek satırda (USS %17); büyük yazıda %40 sarma kuralı kazanır.
+                s.EnableInClassList("kombin-satir--bes", !hicYok);
+                Erisim.Etiket(ga, L.T("Geri al") + ", " + L.T("Rastgeleden önceki görünüş"), "dugme");
+            }
+            else rastgeleOnce = null;
             // Giyilen yuvadan sonra bir şey değişti: o yuvayı güncellemek tek dokunuş (yazıyla söylenir, sessizce yazılmaz).
             if (giyili < 0 && kombinAktif >= 0 && kombinler[kombinAktif] != null)
             {
                 int a = kombinAktif;
-                c.Add(Dugme(L.T("Kombin {0}'i bu görünüşle güncelle", a + 1), () => { kombinler[a] = KombinSimdi(); KombinYaz(); root.sfx.Yukselt(); Yerel.Hap("tick"); SoyunmaGovdeKur(true); }, "kombin-kaydet", null, 14));
+                c.Add(Dugme(L.T("Kombin {0}'i bu görünüşle güncelle", a + 1), () => { kombinler[a] = KombinSimdi(); KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); }, "kombin-kaydet", null, 14));
             }
+            // 2026-11-27 inceleme (fikir 07:06 #6): üç yuva doluyken Rastgele ya da elle kurulan görünüş kaydedilemiyordu (yuvalar yalnız
+            // "Giy", giymek yeni görünüşü siliyordu). Tek satır yuvaları "Yerine kaydet" moduna alır; ikinci dokunuş yazar, satır
+            // "Vazgeç" olur. Diyalog yok (§6), sonuç yuvanın pop'u ve sesiyle görünür.
+            else if (giyili < 0 && !hicYok && kombinler[0] != null && kombinler[1] != null && kombinler[2] != null)
+                c.Add(Dugme(kombinYerine ? L.T("Vazgeç") : L.T("Bu görünüşü kaydet") + " ›", () => { kombinYerine = !kombinYerine; KombinSatirKur(); }, "kombin-kaydet", null, 14));
+            else kombinYerine = false;
         }
 
         // ---- Denemeler ve alt çubuk ----
@@ -146,10 +211,12 @@ namespace BirdieSmash.Game
         void DenemeCubukKur()
         {
             if (denemeCubuk == null) return; denemeCubuk.Clear();
-            var l = Denenenler(); denemeCubuk.style.display = l.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex; if (l.Count == 0) return;
+            var l = Denenenler(); denemeCubuk.style.display = l.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex; if (l.Count == 0) return;   // İncele'de çekmeceyle birlikte gizlenir (2026-11-20)
             int top = 0, alinir = 0, enAzSv = 99; var adlar = new List<string>(); var kilitli = new List<string>();
             foreach (var d in l) { adlar.Add(L.T(d.ad)); if (d.du == ModelDurum.Kilitli) { kilitli.Add(L.T("{0}: Sv {1} gerekli", L.T(d.ad), d.sv)); enAzSv = Mathf.Min(enAzSv, d.sv); } else { top += d.fiyat; alinir++; } }
-            string kilitNot = kilitli.Count > 0 ? string.Join(" · ", kilitli) : null;
+            // 2026-11-13 inceleme (fikir 02:05 #7, r161 yazi_tasma): "Wizard hat: Lv 10 needed" düğmenin alt satırında iki satıra sarıp
+            // yarıya kırpılıyordu; ad zaten kartta, vitrinde ve "Deneniyor" satırında. Tek eşyada yalnız seviye, birden çokta sayı + en küçük seviye.
+            string kilitNot = kilitli.Count == 0 ? null : kilitli.Count == 1 ? L.T("Sv {0} ile açılır", enAzSv) : L.T("{0} eşya · Sv {1} ile açılır", kilitli.Count, enAzSv);
             // r101: çubuk 3 satırdı (başlık, kilit notu, düğmeler), gövdeye ~60 pt kalıyordu; tek satır: ne denendiği ve durumu
             // birincil düğmenin alt satırında (ekran okuyucu etiketi ikisini birlikte okur).
             var s = Satir("arali"); s.AddToClassList("deneme-cubuk-dugmeler"); denemeCubuk.Add(s);
@@ -159,10 +226,12 @@ namespace BirdieSmash.Game
             // r100: hepsi kilitliyken "Hepsini al · 0 Tüy" yazıyordu; artık ne zaman açılacağını söyler.
             // 2026-11-02 hedef eşya: Tüy yetmeyen tek eşya denenirken pasif düğme yerine "Hedef yap" (birden çok eşyada pasif kalır:
             // hedef tektir, hangisi olduğu belirsiz olurdu).
-            VisualElement al = alinir == 0 ? Pasif(L.T("Henüz alınamaz"), kilitNot ?? L.T("Sv {0}'da açılır · seviye atladıkça", enAzSv))
+            // 2026-11-30 inceleme (fikir 02:06 #4, r330): hepsi kilitliyken çubuğun üçte ikisi dokunulamayan "Henüz alınamaz" kutusuydu
+            // (çıkmaz sokak). Artık düğme taklidi yok: ne zaman açılacağını söyleyen düz satır, yanında tek eylem Bırak.
+            VisualElement al = alinir == 0 ? Yazi(kilitNot ?? L.T("Sv {0}'da açılır · seviye atladıkça", enAzSv), 14, "deneme-kilit-not")
                 : eksik > 0 && alinir == 1 ? HedefDugme(tek.kat, tek.id, eksik, ne + " · " + L.T("{0} Tüy daha gerekli", eksik), DenemeCubukKur)
                 : eksik > 0 ? Pasif(cta, ne + " · " + L.T("{0} Tüy daha gerekli", eksik))
-                : Dugme(cta, () => DenemeHepsiniAl(), "dugme--birincil", kilitNot != null ? ne + " · " + kilitNot : ne, 15);
+                : Dugme(cta, () => DenemeHepsiniAl(), "dugme--birincil", kilitNot != null ? ne + " · " + kilitNot : ne, 16);   // 2026-11-29 (fikir 22:06 #4, §10.3): 15 basamak dışıydı; tek birincil eylem 16
             al.AddToClassList("deneme-cubuk-al"); s.Add(al);
             var b = Dugme(L.T("Bırak"), () => { DenemeSil(); root.vitrin.Yenile(); Tik(); SoyunmaGovdeKur(true); }, "deneme-birak", null, 14); s.Add(b);
         }
@@ -174,7 +243,7 @@ namespace BirdieSmash.Game
             // 2026-11-07 (GD6): "≈ N maç" son 5 maçın Tüy ortalamasıyla; 3 maçtan az veri varsa yazılmaz
             int mt = Hedef.MacTahmini(eksik, PlayerPrefs.GetString(Hedef.SON_ANAHTAR, "")); string ms = mt > 0 ? " · " + L.T("≈ {0} maç", mt) : "";
             if (Ayar.HedefMi(kat, id)) return Pasif(L.T("Hedefin · {0} Tüy kaldı", eksik) + ms, L.T("Maç sonunda ne kadar yaklaştığını görürsün"));
-            return Dugme(L.T("Hedef yap") + ms, () => { Ayar.HedefYaz(kat, id); Yerel.Hap("tick"); if (yenile != null) yenile(); }, "dugme--hedef", alt, 15);
+            return Dugme(L.T("Hedef yap") + ms, () => { Ayar.HedefYaz(kat, id); if (yenile != null) yenile(); }, "dugme--hedef", alt, 15);
         }
         // Maç sonu "Hedefin hazır" (Hud): ekipman modeli kendi yuva sayfasında, kozmetik ve ayakkabı Dolap'ta deneniyor olarak
         // açılır; alt çubuk "… Tüy ile al" der. Satın alma yine oyuncunun dokunuşuyla.
@@ -196,7 +265,13 @@ namespace BirdieSmash.Game
                 else { Ayar.KOZ[d.kat] = d.id; root.vitrin.DeneYaz(d.kat, null); }
             }
             if (!biri) return;
-            root.sfx.Yukselt(); Yerel.Hap("tick"); Ayar.Kaydet(); root.vitrin.Yenile(); kirli[(int)Sekme.Profil] = true; ustKirli = true; UstKur(); Degisti(); SoyunmaGovdeKur(true); AlimAni();
+            // 2026-11-19 inceleme (fikir 17:07 #4, TAKILMA YOK): kutlama karesinde Dolap gövdesi iki kez (Degisti açık sekmeyi zaten
+            // kuruyor), üst çubuk iki kez kuruluyor ve PlayerPrefs.Save eşzamanlı yazılıyordu. Şimdi gövde ve üst çubuk birer kez (alt
+            // sayfa açıksa Degisti sekmeyi kurmaz, o zaman gövde ayrıca); tam kayıt bir sonraki karede. 2026-12-05 düzeltme (fikir 07:09
+            // #1/#6): bu yorum "diske bir sonraki karede" diyordu ama her alım EkoYaz'dan ayrıca senkron Save ödüyordu; artık alımlar
+            // bu karenin sonunda tek Save ile iner (PrefsKayit.Set + GameRoot.LateUpdate). Dokunuş titreşimi "Hepsini al" düğmesinden (Tik), burada yalnız alım sesi.
+            root.sfx.Yukselt(); root.vitrin.Yenile(); kirli[(int)Sekme.Profil] = true; Degisti(); if (gez.Ust != null) SoyunmaGovdeKur(true); AlimAni();
+            var sk = sekmeKok[(int)gez.sekme]; if (sk != null && sk.panel != null) sk.schedule.Execute(() => Ayar.Kaydet()).StartingIn(0); else Ayar.Kaydet();
         }
     }
 }

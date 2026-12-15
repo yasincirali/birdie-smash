@@ -329,6 +329,32 @@ static class Denge
             int nm = a.Length > 1 ? int.Parse(a[1]) : 40; var ids = new List<string>(); foreach (var t in Karakter.Tarzlar) if (a.Length < 3 || Array.IndexOf(a[2].Split(','), t.id) >= 0) ids.Add(t.id);   // a[2]: "dengeli,duvar" yalnız o tarzlar
             Tablo("Oyun tarzı × tur", ids.ToArray(), (id, ep) => Karakter.Uygula(Ekipman(ep), id), nm, 5); return 0;
         }
+        // 2026-11-20 her rakip ayrı biri (Core/Rakipler): mono denge.exe ozellik <tur,..> <n>
+        // Final dışı basamakların taban rakibi (merdiven) ile aynı rakibin her özellikle hâli, aynı tohumlarla (eşli ölçüm);
+        // satır = özelliğin galibiyet oranına etkisi (puan, + = oyuncu daha çok kazanır). Hedef |Δ| ≤ 4: özellik kişilik verir,
+        // merdiveni (finale doğru zorlaşma) bozmaz. Bot Kolay pHit .07 (ayar kipiyle aynı), EP tur ortası.
+        if (a.Length > 0 && a[0] == "ozellik")
+        {
+            PHIT = .07; int nn = a.Length > 2 ? int.Parse(a[2]) : 40; var oz = Rakipler.Ozellikler; var top = new double[oz.Length]; double taban = 0; int say = 0;
+            foreach (var ts in (a.Length > 1 ? a[1] : "2,4,6").Split(','))
+            {
+                int t = int.Parse(ts) - 1; var tr = KariyerVeri.Turlar[t]; var gs = Ekipman((tr.epMin + tr.epMax) / 2);
+                for (int b = 0; b < KariyerVeri.BASAMAK; b++)
+                {
+                    int g = KariyerVeri.Global(t, b); if (!Rakipler.Uretilir(g)) continue; var k = KariyerVeri.Al(g); int L = k.uzunluk > 0 ? k.uzunluk : 5; double f, im;
+                    double o0 = Oyna(KariyerVeri.RakipTaban(g), L, true, gs, nn, 9000 + g * 1000, out f, out im, k.degistirici); taban += o0; say++;
+                    for (int i = 0; i < oz.Length; i++)
+                    {
+                        var st = KariyerVeri.RakipTaban(g); var o = oz[i];
+                        st.hiz *= o.hiz; st.hata *= o.hata; st.hucum *= o.hucum; st.tepki *= o.tepki; st.yorK *= o.yorK; st.aldatP += o.aldatP; st.uyum = Math.Min(.3f, st.uyum + o.uyum);
+                        top[i] += Oyna(st, L, true, gs, nn, 9000 + g * 1000, out f, out im, k.degistirici) - o0;
+                    }
+                }
+            }
+            Console.WriteLine("taban galibiyet %" + (100 * taban / say).ToString("F0") + " (" + say + " basamak × " + nn + " maç)");
+            for (int i = 0; i < oz.Length; i++) Console.WriteLine("  " + oz[i].id.PadRight(10) + " Δ " + (100 * top[i] / say).ToString("+0.0;-0.0") + " puan");
+            return 0;
+        }
         if (a.Length > 1 && a[0] == "lab") { LabTani(a[1], a.Length > 2 ? int.Parse(a[2]) : 20); return 0; }
         if (a.Length > 0 && a[0] == "dril") { if (a.Length > 2) BECERI = double.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture); DrilTablo(a.Length > 1 ? int.Parse(a[1]) : 100); return 0; }
         // 2026-11-10 (8 tur): mono denge.exe ayar <tur,..> <n> <hedef1,..,hedef6> [hedef düşüşü/tur]
@@ -351,6 +377,98 @@ static class Denge
                     Console.WriteLine(string.Format(ci, "    {0}. {1,-24} {2,-7} hedef %{3:0} → g {4:0.00} (%{5:0}; eski g {6:0.00})", b + 1, k.yer, k.stil, hedef, k.g, o, eski)); k.g = eski;
                 }
                 sira++;
+            }
+            return 0;
+        }
+        // 2026-11-14 güç merdiveni (yasin: "daha güçlü rakiplerle karşılaştığımı hissetmeliyim zaman geçtikçe"):
+        //   mono denge.exe merdiven <n> <v1,..,v48>   her basamağı eski g'de ve hedef koşu hızında (m/s, g = v / (hiz × 3,2)) oynar,
+        //   iki galibiyet oranını yan yana yazar (pHit .07, EP turun ortası). Telafi ayarı ölçmeden önce farkın büyüklüğü.
+        if (a.Length > 0 && a[0] == "merdiven")
+        {
+            PHIT = .07; var ci = System.Globalization.CultureInfo.InvariantCulture; int nn = int.Parse(a[1]); var vs = a[2].Split(',');
+            for (int t = 0; t < KariyerVeri.Turlar.Length; t++)
+            {
+                var tr = KariyerVeri.Turlar[t]; if (!tr.Var) continue; var gs = Ekipman((tr.epMin + tr.epMax) / 2); Console.WriteLine("  " + tr.ad + " (EP " + (tr.epMin + tr.epMax) / 2 + ")");
+                for (int b = 0; b < KariyerVeri.BASAMAK; b++)
+                {
+                    int g = KariyerVeri.Global(t, b); var k = KariyerVeri.Al(g); float eski = k.g; double f, im;
+                    double o0 = Oyna(KariyerVeri.Rakip(g), k.uzunluk == 0 ? 5 : k.uzunluk, true, gs, nn, 5000 + g * 1000, out f, out im, k.degistirici) * 100;
+                    k.g = float.Parse(vs[g], ci) / (KariyerVeri.Stil[k.stil].hiz * 3.2f);
+                    double o1 = Oyna(KariyerVeri.Rakip(g), k.uzunluk == 0 ? 5 : k.uzunluk, true, gs, nn, 5000 + g * 1000, out f, out im, k.degistirici) * 100;
+                    Console.WriteLine(string.Format(ci, "    {0}. {1,-24} {2,-7} g {3:0.00} → {4:0.00}  %{5:0} → %{6:0}", b + 1, k.yer, k.stil, eski, k.g, o0, o1)); k.g = eski;
+                }
+            }
+            return 0;
+        }
+        //   mono denge.exe tara <n>   bugünkü veriyle her basamağın galibiyet oranı ve rakip koşu hızı (pHit .07, EP turun ortası)
+        if (a.Length > 0 && a[0] == "tara")
+        {
+            PHIT = .07; var ci = System.Globalization.CultureInfo.InvariantCulture; int nn = int.Parse(a[1]);
+            for (int t = 0; t < KariyerVeri.Turlar.Length; t++)
+            {
+                var tr = KariyerVeri.Turlar[t]; if (!tr.Var) continue; var gs = Ekipman((tr.epMin + tr.epMax) / 2); string sat = "  " + tr.ad + ":";
+                for (int b = 0; b < KariyerVeri.BASAMAK; b++)
+                {
+                    int g = KariyerVeri.Global(t, b); var k = KariyerVeri.Al(g); double f, im;
+                    double o = Oyna(KariyerVeri.Rakip(g), k.uzunluk == 0 ? 5 : k.uzunluk, true, gs, nn, 7000 + g * 1000, out f, out im, k.degistirici) * 100;
+                    sat += string.Format(ci, " {0:0.00}m/s %{1:0}", k.g * KariyerVeri.Stil[k.stil].hiz * 3.2f, o);
+                }
+                Console.WriteLine(sat);
+            }
+            return 0;
+        }
+        //   mono denge.exe merdivenayar <n> <v1,..,v48> <h1,..,h48> [ilkTur]   g merdivende sabit, basamağın gizli tepki çarpanı
+        //   (kariyer.json "tepki", 0,8–1,6) galibiyet hedefine ikiye bölmeyle bulunur. Sınıra dayanan basamak "!" ile işaretlenir.
+        if (a.Length > 0 && a[0] == "merdivenayar")
+        {
+            PHIT = .07; var ci = System.Globalization.CultureInfo.InvariantCulture; int nn = int.Parse(a[1]); var vs = a[2].Split(','); var hs = a[3].Split(','); int ilk = a.Length > 4 ? int.Parse(a[4]) - 1 : 1;
+            for (int t = ilk; t < KariyerVeri.Turlar.Length; t++)
+            {
+                var tr = KariyerVeri.Turlar[t]; if (!tr.Var) continue; var gs = Ekipman((tr.epMin + tr.epMax) / 2); Console.WriteLine("  " + tr.ad + " (EP " + (tr.epMin + tr.epMax) / 2 + ")");
+                for (int b = 0; b < KariyerVeri.BASAMAK; b++)
+                {
+                    int g = KariyerVeri.Global(t, b); var k = KariyerVeri.Al(g); float eskiG = k.g, eskiT = k.tepki; double f, im, o = 0, hedef = double.Parse(hs[g], ci);
+                    k.g = float.Parse(vs[g], ci) / (KariyerVeri.Stil[k.stil].hiz * 3.2f); float lo = .8f, hi = 1.6f;
+                    for (int it = 0; it < 5; it++)
+                    {
+                        k.tepki = (lo + hi) / 2; o = Oyna(KariyerVeri.Rakip(g), k.uzunluk == 0 ? 5 : k.uzunluk, true, gs, nn, 5000 + g * 1000, out f, out im, k.degistirici) * 100;
+                        if (o > hedef) hi = k.tepki; else lo = k.tepki;   // galibiyet yüksek: rakip daha çabuk tepki versin
+                    }
+                    Console.WriteLine(string.Format(ci, "    {0}. {1,-24} {2,-7} g {3:0.00} → {4:0.000} tepki {5:0.00}{6}  hedef %{7:0} → %{8:0}", b + 1, k.yer, k.stil, eskiG, k.g, k.tepki, k.tepki < .83f || k.tepki > 1.57f ? " !" : "", hedef, o));
+                    k.g = eskiG; k.tepki = eskiT;
+                }
+            }
+            return 0;
+        }
+        // 2026-12-14 ilk maç (yasin: "Bu ekidklerim hepsini düzeltelim"; profil değerlendirmesi B1): mono denge.exe ilk [n] [k] [yardım]
+        // Yeni oyuncunun 5 sayılık ilk maçı: ekipmansız (EP 6), Yardımlı koşu, rakip ilk üç tarz (Serbest, sıfır ilerleme).
+        // Satırlar rakip ayarı (bugünkü Orta, Kolay, Core/IlkMac), sütunlar bot (pHit .035 zayıf, .07 kariyer ayar botu).
+        if (a.Length > 0 && a[0] == "ilk")
+        {
+            var ci0 = System.Globalization.CultureInfo.InvariantCulture;
+            int nn = a.Length > 1 ? int.Parse(a[1]) : 200; var gs = Ekipman(6); var p = new Ilerleme();
+            float ik = a.Length > 2 ? float.Parse(a[2], ci0) : IlkMac.RAKIP_K; int iy = a.Length > 3 ? int.Parse(a[3]) : IlkMac.YARDIM;
+            var ayar = new[] { Tuple.Create("Orta (bugün)", 1f, .7f, 0), Tuple.Create("Kolay", .85f, 1f, 0), Tuple.Create("İlk maç", ik, 1f, iy) };
+            double[] ph = { .035, .07 };
+            foreach (var ay in ayar)
+            {
+                var sat = new List<string>();
+                foreach (var pp in ph)
+                {
+                    int w = 0, t = 0; double f = 0;
+                    foreach (var id in Match.STIL_SIRA)
+                    {
+                        if (!KariyerVeri.Stil.ContainsKey(id)) continue;
+                        for (int m = 0; m < nn; m++)
+                        {
+                            var M = new Match(31000 + m, new MatchOptions { easy = true, ilk = true, target = 5, stil = KariyerVeri.Serbest(id, p), gs = gs, rakipK = ay.Item2, lastik = ay.Item3, sert = false, yardim = ay.Item4 }); int guard = 0;
+                            while (!M.over && guard++ < 60 * 60 * 40) { Bot(M, 1f / 60f, pp); M.Update(1f / 60f); M.events.Clear(); }
+                            if (M.sc[0] > M.sc[1]) w++; f += M.sc[0] - M.sc[1]; t++;
+                        }
+                    }
+                    sat.Add("pHit " + pp.ToString(ci0) + ": %" + (100.0 * w / Math.Max(1, t)).ToString("0") + " (fark " + (f / Math.Max(1, t)).ToString("+0.0;-0.0", ci0) + ")");
+                }
+                Console.WriteLine(ay.Item1.PadRight(14) + string.Join("   ", sat));
             }
             return 0;
         }

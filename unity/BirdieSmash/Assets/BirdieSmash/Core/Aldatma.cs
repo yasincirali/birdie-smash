@@ -160,7 +160,10 @@ namespace BirdieSmash.Core
         HileDenetim HileDenetle(HileTanim t, HileDenetim D)
         {
             D.t = t; D.ok = false; D.neden = null; D.kosul = null; D.pay = 0;
-            if (oyuncuSv < t.sv) { D.neden = "seviye"; return D; }
+            // 2026-12-14 (profil değerlendirmesi "eşit şartlar tam değil", yasin: "Bu eksiklerimi hepsini düzeltelim"): online'da
+            // ekipman nötr ama seviye kapısı duruyordu; aynı kupadaki Sv 30 oyuncunun Sv 3 oyuncuda olmayan vuruşları vardı. Uzak
+            // maçta seviye kapısı yok; ekipman kapısı (GS = Notr, herkes için aynı) kalır.
+            if (uzak == null && oyuncuSv < t.sv) { D.neden = "seviye"; return D; }
             if (!Aldatma.Ekipman(t, GS)) { D.neden = "ekipman"; return D; }
             Reach I; if (s == null || s.dead || s.from != "op" || !ReachInfo(out I)) { D.neden = "baglam"; return D; }
             string el = HandOf(me, "me", s.x, s.z);
@@ -252,7 +255,7 @@ namespace BirdieSmash.Core
         float HileTepki(float react, SimResult r)
         {
             var D = hileEtki; hileEtki = null; if (D == null) return react;
-            float k = (.5f + .5f * D.pay) * (1 - Aldatma.Okuma(stil)) * GS.slice;
+            float k = (.5f + .5f * D.pay) * (1 - Aldatma.Okuma(stil)) * GS.slice * GS.aldat;   // aldat: gelişim dalı (2026-12-12, Core/Gelisim)
             react += D.t.tepki * k; op.fakeUntil = clock + D.t.adim * k; aldatHile = true;
             op.fakeX = D.t.yon == "ayna" ? Clamp(2 * Court.MID - r.x, Court.SL, Court.SR) : op.x;
             deceives++; Emit(Ev.Aldat, "op", D.t.id, op.x, op.y, 0, k); GorevKontrol();

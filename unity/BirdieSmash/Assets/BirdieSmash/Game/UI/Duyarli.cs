@@ -45,7 +45,7 @@ namespace BirdieSmash.Game
 
     public partial class UiKok
     {
-        public const float KISA_ESIK = 700, GENIS_ESIK = 500, SUTUN_EN = 560, AFIS_ALT_PAY = .26f;
+        public const float KISA_ESIK = 700, GENIS_ESIK = 500, SUTUN_EN = 560, AFIS_ALT_PAY = .26f, AFIS_AYAK_KALDIR = .11f;
         public bool Kisa { get; private set; }
         public bool Genis { get; private set; }
         int dSonW = -1, dSonH = -1; Rect dSonSafe;
@@ -94,16 +94,28 @@ namespace BirdieSmash.Game
                 afisImg.style.left = StyleKeyword.Null; afisImg.style.right = StyleKeyword.Null; afisImg.style.top = StyleKeyword.Null; afisImg.style.width = StyleKeyword.Null; afisImg.style.height = StyleKeyword.Null;
                 vsYazi.style.left = StyleKeyword.Null; vsYazi.style.top = StyleKeyword.Null; vsYazi.style.fontSize = StyleKeyword.Null; return;
             }
+            asp = 640f / 748f;   // ölçek kutusu: figür boyu bu kutunun yüksekliğinden (eski yerleşimle aynı)
             float h = A / (1 - AFIS_ALT_PAY), w = h * asp; if (w > z.width) { w = z.width; h = w / asp; }
-            float sol = (z.width - w) / 2, ust_ = plaka - (1 - AFIS_ALT_PAY) * h;
-            afisImg.style.left = sol; afisImg.style.right = StyleKeyword.Auto; afisImg.style.top = ust_; afisImg.style.width = w; afisImg.style.height = h;
+            float ust_ = plaka - (1 - AFIS_ALT_PAY) * h;
+            // 2026-12-01 inceleme (fikir 02:06 #1, r333 neon Oyna: iki oyuncunun ayakkabısı ve dizden aşağısı plakanın arkasında;
+            // yasin 26 Kas "rakip de bizim karakterimiz de full gözükmeli"). Hazır duruşta ayak çizgisi yorumdaki ~%28'in altında,
+            // plaka üst kenarının ~22 pt altındaydı. Ölçek (h) aynı kalır, yalnız kutu h'nin %11'i kadar yukarı kayar (~36 pt):
+            // ayaklar plakanın ~9 pt üstüne çıkar. Tepede yer yoksa kaydırma o kadarla sınırlı (baş üst kenardan kesilmesin).
+            ust_ -= Mathf.Min(AFIS_AYAK_KALDIR * h, Mathf.Max(0, ust_));
+            // 2026-11-29 (yasin: kalkan kol "görünmez bir kare" ile kesiliyordu): kutu tam genişlik ve ekranın tepesine kadar; ölçek
+            // aynı (Afis.UstPay frustumu yukarı açar), yalnız eskiden kesilen pay görünür. Üst şerit hapları figürün önünde kalır.
+            float ek = Mathf.Max(0, ust_), H = h + ek, sol = 0; w = z.width; ust_ -= ek;
+            afisImg.style.left = sol; afisImg.style.right = StyleKeyword.Auto; afisImg.style.top = ust_; afisImg.style.width = w; afisImg.style.height = H;
             if (root.afis != null)
             {   // RT kutunun ekran pikseli boyunda (panel birimi × ekran/panel oranı)
                 float pp = doc.rootVisualElement.layout.width > 1 ? Screen.width / doc.rootVisualElement.layout.width : 1;
-                root.afis.Cozunurluk(h * pp); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;
+                root.afis.Cozunurluk(H * pp, w / H); root.afis.UstPay(ek / h); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;
             }
-            // VS: 390×845 tasarım karesindeki yeri (kutunun %55 sağı, %42,6 aşağısı), boyu kutuyla (438 birimde 44)
-            vsYazi.style.left = sol + .55f * w; vsYazi.style.top = ust_ + .426f * h; vsYazi.style.fontSize = Mathf.Round(44 * Mathf.Clamp(h / 438f, .75f, 1.1f));
+            float hs = h; h = H;   // VS yazı boyu ölçek kutusundan (hs), konum uzamış kutudan (h)
+            // VS: iki figürün arasındaki nokta (Afis.VsNokta, 26 Kas), boyu kutuyla (438 birimde 44). Yazı kendi ortasından konur
+            // (USS translate -50% -50%): yazı boyu ve dil değişse de orta nokta figürlerin arasında kalır.
+            var vn = root.afis != null ? root.afis.VsNokta() : new Vector2(.55f, .426f);
+            vsYazi.style.left = sol + vn.x * w; vsYazi.style.top = ust_ + vn.y * h; vsYazi.style.fontSize = Mathf.Round(44 * Mathf.Clamp(hs / 438f, .75f, 1.1f));
         }
 
         // ---- 4) alt sayfanın birincil eylemi: kaydırmanın dışında, dipte sabit ----

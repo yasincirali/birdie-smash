@@ -31,7 +31,7 @@ namespace BirdieSmash.EditorTools
     public class DokuAyar : AssetPostprocessor
     {
         public override int GetPostprocessOrder() { return 100; }   // KarakterImport (0) tür/sRGB'yi yazdıktan sonra
-        public override uint GetVersion() { return 1; }             // değişince Unity dokuları yeniden içe aktarır
+        public override uint GetVersion() { return 3; }             // değişince Unity dokuları yeniden içe aktarır
 
         public struct Hedef { public string sinif; public TextureImporterFormat bicim; public int boy; public bool mip; public FilterMode suzme; public int aniso; public bool npotYok; public bool sikistirmasiz; }
 
@@ -47,9 +47,19 @@ namespace BirdieSmash.EditorTools
                 if (ad.EndsWith("_mg")) return new Hedef { sinif = "maske", bicim = TextureImporterFormat.ASTC_6x6, boy = 512, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
                 return new Hedef { sinif = "karakter", bicim = TextureImporterFormat.ASTC_6x6, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
             }
-            // açılış tüy topu (4×4 kare, 1200×1196): arayüz sınıfının 1024 sınırı kareleri 256'ya küçültürdü; perde topu küçük
-            // de çizildiği için mip açık (küçültmede pırıltı yok).
-            if (ad == "tuy_don") return new Hedef { sinif = "tuy", bicim = TextureImporterFormat.ASTC_4x4, boy = 2048, mip = true, suzme = FilterMode.Trilinear, aniso = 1, npotYok = true };
+            // açılış tüy topu (4×4 kare): perde topu küçük de çizildiği için mip açık (küçültmede pırıltı yok).
+            // 2026-11-21 (boyut): şerit 1200×1196 idi; iOS build raporunda 7,3 MB = sıkıştırılmamış RGBA32 + mip (Denetle "ASTC_4x4
+            // ~1,8 MB" diyordu, build'e ASTC girmedi; en olası neden 2'nin kuvveti olmayan, blok boyuna bölünmeyen boy, sonraki build raporu doğrular). Şerit 1024² (256² kare),
+            // boy 1024: ASTC 4×4 + mip ~1,4 MB. Kare perdede ~%30 ekran (~350 px) çizilir, 256 kare oradan hafif büyür; kenar ince
+            // ayrıntısı olmayan yumuşak bir top, fark görünmez. StreamingAssets kopyası (açılışın yerel katmanı) ayrı, değişmedi.
+            if (ad == "tuy_don") return new Hedef { sinif = "tuy", bicim = TextureImporterFormat.ASTC_4x4, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 1, npotYok = true };
+            // 2026-11-29 inceleme (fikir 12:06 #2): tur mekânları ve Oyna salonu (1536×1024 illüstrasyon) ASTC 4×4'te görsel başına
+            // ~680 KB idi. Yumuşak resim, ince çizgi/yazı yok (yazı kodda): 6×6 farkı görünmez, ~300 KB. Boy, mip ve Clamp aynı.
+            // 2026-12-01 (yasin TF'de: "arka plandaki görsellerin yüksek çözünürlüklü olmaları gerek, bulanık gibi görünüyor"): boy 1024
+            // 1536 genişliğindeki resmi üçte bir küçültüyordu. Boy 2048 = dosyanın kendi boyu. Tur mekânları aynı gün kortsuz dilime
+            // kırpıldı (1536×366; ikisi de 6'ya bölünür, ASTC blokları tam): görsel başına ~250 KB, eskisi ~311 KB. Oyna salonu
+            // 1536×1024'te ~700 KB (+390 KB); sekiz mekânın kazancı (~490 KB) bunu karşılar, uygulama boyutu büyümez.
+            if (p.Contains("Resources/ui/mekan_") || ad == "oyna_gunduz_salon") return new Hedef { sinif = "illustrasyon", bicim = TextureImporterFormat.ASTC_6x6, boy = 2048, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
             return new Hedef { sinif = "arayuz", bicim = TextureImporterFormat.ASTC_4x4, boy = 1024, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
         }
 
@@ -69,7 +79,7 @@ namespace BirdieSmash.EditorTools
             if (ti.anisoLevel != h.aniso && h.aniso > 0) { ti.anisoLevel = h.aniso; d = true; }
             if (ti.maxTextureSize > h.boy) { ti.maxTextureSize = h.boy; d = true; }
             if (h.npotYok && ti.npotScale != TextureImporterNPOTScale.None) { ti.npotScale = TextureImporterNPOTScale.None; d = true; }
-            if (h.sinif == "arayuz" && ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; d = true; }
+            if ((h.sinif == "arayuz" || h.sinif == "illustrasyon") && ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; d = true; }
             if (h.sikistirmasiz && ti.textureCompression != TextureImporterCompression.Uncompressed) { ti.textureCompression = TextureImporterCompression.Uncompressed; d = true; }
             foreach (var plat in new[] { "iPhone", "Android" })
             {

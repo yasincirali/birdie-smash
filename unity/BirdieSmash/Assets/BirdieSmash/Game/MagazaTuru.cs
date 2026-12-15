@@ -31,7 +31,13 @@ namespace BirdieSmash.Game
             Guvenli.test = true; Guvenli.ust = MG_UST; Guvenli.alt = MG_ALT; Guvenli.sol = 0; Guvenli.sag = 0;
             yield return Boyut(MG_W, MG_H);
             if (Screen.width != MG_W || Screen.height != MG_H) rap.AppendLine("magaza: pencere " + Screen.width + "x" + Screen.height + " (istenen " + MG_W + "x" + MG_H + "); kareler yine çekilir, betik boyu denetler");
-            foreach (var dil in new[] { "tr", "en" })
+            // 2026-12-14 mağaza sayfası (yasin: eksiklerin hepsi, 9 dilde görsel): dokuz dilin hepsi; iki sahne eklendi (Oyna ana ekranı
+            // beş sekmeyle, Atölye). `-bsmagazadil tr,en` ile dil alt kümesi (unity-ekran.yml ekran/magaza-a|b-* dalları ikiye böler).
+            // r384 dersi (2026-12-14): koşunun ilk smaç karesi Turnuva kortu ilk kez yüklenirken çekildi, karede yükleme ekranı vardı.
+            // Bir kez ısınma maçı: kort ve modeller yüklensin, sonra dillerin hepsi aynı koşulda çekilsin.
+            Ayar.saha = "turnuva"; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false;
+            yield return new WaitForSecondsRealtime(25); root.AnaMenu(); yield return Bekle(10);
+            foreach (var dil in MagazaDiller())
             {
                 Ayar.dil = dil; if (root.ui != null) root.ui.Kirlet();
                 yield return MgSmac(dil + "_01_smac");
@@ -40,6 +46,8 @@ namespace BirdieSmash.Game
                 yield return MgKarakter(dil + "_04_karakter");
                 Ayar.saha = "turnuva"; root.SahaDegisti();
                 yield return MgImza(dil + "_05_imza", KariyerVeri.Global(1, 5));
+                yield return MgSekme(dil + "_06_oyna", Sekme.Oyna);
+                yield return MgSekme(dil + "_07_atolye", Sekme.Atolye);
                 root.AnaMenu(); yield return Bekle(10);
             }
             Guvenli.test = false; Ayar.wins = wins0; Ayar.kosIpucu = kos0; Ayar.fps = fps0; Ayar.dil = d0; Ayar.saha = "salon"; root.SahaDegisti();
@@ -113,6 +121,26 @@ namespace BirdieSmash.Game
             Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1;
         }
 
+        static string[] MagazaDiller()
+        {
+            var a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-bsmagazadil") return a[i + 1].Split(',');
+            return L.DILLER;
+        }
+
+        // Sekme karesi (Oyna ana ekranı, Atölye): örnek ilerleme Kariyer karesindekiyle aynı (Tur 1 bitmiş), sekme açılıp yerleşince çekilir.
+        IEnumerator MgSekme(string ad, Sekme s)
+        {
+            root.AnaMenu(); yield return Bekle(10); var ui = root.ui; if (ui == null) yield break;
+            // r384: antrenman görülmemiş sayılınca Oyna ilk açılış yolunu gösteriyordu (tek düğme, Çevrimiçi ve Günün maçı yok).
+            bool an0 = Ayar.antrenman; Ayar.antrenman = true;
+            var eski = Ayar.ilerleme;
+            var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = b % 2 == 0 ? 7 : 3; q.tur[1][0] = 7; q.tur[1][1] = 3; Ayar.ilerleme = q;
+            ui.Kirlet(); if (s != Sekme.Oyna) ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(s); yield return Bekle(40); yield return Cek(ad);
+            int n; rap.AppendLine("magaza " + ad + " · " + ui.TasmaDenetimi(ad, out n));
+            Ayar.ilerleme = eski; Ayar.antrenman = an0; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+        }
+
         // Kariyer haritası: örnek ilerleme (Tur 1 bitmiş, Tur 2 yarısı; EkranTuru.Harita ile aynı); Tur 2 görünür.
         IEnumerator MgKariyer(string ad)
         {
@@ -124,13 +152,17 @@ namespace BirdieSmash.Game
             Ayar.ilerleme = eski; ui.Kirlet(); ui.KariyerTurSec(-1); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
 
-        // Karakter odası: Soyunma › Karakter (vitrin figürü + seçenekler), oyuncunun kendi kaydıyla; afro saç denemesi vitrinde
+        // Karakter odası: Soyunma › Karakter (vitrin figürü + seçenekler), oyuncunun kendi kaydıyla; Kedi tipi (yoksa afro saç) denemesi vitrinde
         // (alınmamış öğe kayda yazılmaz).
         IEnumerator MgKarakter(string ad)
         {
             var ui = root.ui; if (ui == null) yield break;
             ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(UiKok.SEG_KARAKTER); yield return Bekle(30);
-            ui.KarakterDene(Kozmetik.SAC, "afro"); yield return Bekle(40); yield return Cek(ad);
+            // 2026-11-15 inceleme #6: en ayırt edici yeni içerik (hayvan/robot tipleri) mağazada görünmüyordu. Tip seçilebilen modelde
+            // Beden sayfası açılır ve Kedi denenir (kart ızgarası insan/hayvan/robot çeşitliliğini de gösterir); başlık metni aynı kalır.
+            if (Ayar.VaryantGorunur) { ui.KategoriGec(UiKok.KAR_TIP); yield return Bekle(10); ui.KarakterDene(Kozmetik.TIP, "guclu"); }
+            else ui.KarakterDene(Kozmetik.SAC, "afro");
+            yield return Bekle(40); yield return Cek(ad);
             int n; rap.AppendLine("magaza " + ad + " · " + ui.TasmaDenetimi(ad, out n));
             ui.SoyunmaSegment(0); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }

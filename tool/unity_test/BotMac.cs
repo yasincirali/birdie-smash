@@ -46,6 +46,8 @@ static class BotMac
     static int fails = 0;
     static float smacHizMax;
     static void Fail(string m) { Console.WriteLine("HATA: " + m); fails++; }
+    // BSA1 hazır ağının tur baytı (0 baş, 1 sırt, 2 kol, 3 bel, 4 ayak); dosya yoksa -1.
+    static int AksTur(string id) { var p = "unity/BirdieSmash/Assets/Resources/karakter/aks/" + id + ".bytes"; if (!System.IO.File.Exists(p)) return -1; var b = System.IO.File.ReadAllBytes(p); return b.Length > 4 && b[0] == (byte)'B' ? b[4] : -1; }
     static readonly Random rng = new Random(7);
 
     // insan benzeri bot: servis türünü rastgele seçer, pencere açıkken çoğu orta, bazen sert/yavaş kaydırır
@@ -67,6 +69,41 @@ static class BotMac
         if (rng.NextDouble() < .02) M.OnTouchDown();
     }
 
+    // Kişiye göre kaydırma hızı (2026-12-13): çarpan yok (hizK 1) iken ShotPlan eskisiyle birebir; çarpan ham hızı böler,
+    // eşikleri değil (yavaş parmağın 1,4'ü k .75 ile smaç, hızlı parmağın 1,0'ı k 1,4 ile drop). Hesap: az örnek ve ayrışmayan
+    // ölçü sonuç vermez, uygun aralıkta yavaş medyan drop'a hızlı medyan smaça düşer, aralık boşken smaç tutar, sınırlar.
+    // Temel derste ölçüm: kısa ders (3 adım) yavaş servis + hızlı smaçla bitince hizSonuc yazılır; görevde (Dril) ölçüm yok.
+    static void HizOlcekleri()
+    {
+        Func<float, float, string> tip = (k, sp) =>
+        {
+            var M = new Match(3, new MatchOptions { easy = false, hizK = k }); M.energy = 0;
+            M.s = new Shuttle { x = Court.MID, y = Court.L - 2.5f, z = 2.6f, vy = 3, vz = -2, from = "op" }; M.me.x = Court.MID - .4f; M.me.y = Court.L - 2.5f;
+            return M.ShotPlan(new SwipeInput { dy = -150, speed = sp, R = 40 }, new Reach { over = true }, true).type;
+        };
+        if (tip(1, .5f) != "drop" || tip(1, 1.2f) != "clear" || tip(1, 2.2f) != "smash") Fail("hizK 1 iken ShotPlan eski eşiklerden çıktı");
+        if (tip(.75f, 1.4f) != "smash") Fail("yavaş parmak (k .75): 1,4 smaç olmalı, " + tip(.75f, 1.4f));
+        if (tip(1.4f, 1.0f) != "drop") Fail("hızlı parmak (k 1,4): 1,0 drop olmalı, " + tip(1.4f, 1.0f));
+        if (new Match(1, new MatchOptions { hizK = 0 }).hizK != 1) Fail("hizK 0 = ölçülmemiş, 1 olmalı");
+        var L = new Func<float[], List<float>>(a => new List<float>(a));
+        if (HizOlcek.Hesapla(L(new[] { .5f }), L(new[] { 2f, 2.1f })) != 0) Fail("tek yavaş örnekle sonuç çıktı");
+        if (HizOlcek.Hesapla(L(new[] { 1f, 1.1f }), L(new[] { 1.2f, 1.25f })) != 0) Fail("ayrışmayan ölçü sonuç verdi");
+        float k1 = HizOlcek.Hesapla(L(new[] { .6f, .7f, .65f }), L(new[] { 2.8f, 3.0f, 3.2f }));
+        if (!(.65f / k1 < HizOlcek.DROP && 3.0f / k1 > HizOlcek.SMAC)) Fail("uygun aralıkta k yavaşı drop'a, hızlıyı smaça düşürmedi: " + k1);
+        float k2 = HizOlcek.Hesapla(L(new[] { .4f, .45f }), L(new[] { 1.2f, 1.3f }));
+        if (!(k2 < 1 && 1.25f / k2 > HizOlcek.SMAC && .425f / k2 < HizOlcek.DROP)) Fail("yavaş parmak ölçüsü: " + k2);
+        float k3 = HizOlcek.Hesapla(L(new[] { 1.0f, 1.1f }), L(new[] { 1.6f, 1.7f }));   // aralık boş: smaç tutar
+        if (!(1.65f / k3 > HizOlcek.SMAC)) Fail("aralık boşken smaç tutmadı: " + k3);
+        float k4 = HizOlcek.Hesapla(L(new[] { 3f, 3.2f }), L(new[] { 9f, 9.5f }));
+        if (k4 != HizOlcek.EN_COK_K) Fail("üst sınır: " + k4);
+        // kısa Temel ders: servis yavaş, smaç adımında hızlı; ders bitince sonuç (Ogr.OgrTick)
+        var T = new Match(11, new MatchOptions { ogr = true, ogrKisa = true, target = 5 });
+        T.ogr.hizYavas.AddRange(new[] { .5f, .55f }); T.ogr.hizHizli.AddRange(new[] { 2.4f, 2.6f });
+        float kT = HizOlcek.Hesapla(T.ogr.hizYavas, T.ogr.hizHizli);
+        if (kT <= 0) Fail("Temel ders örnekleriyle sonuç çıkmadı");
+        if (HizOlcek.Sinif("kisa") != -1 || HizOlcek.Sinif("drop") != -1 || HizOlcek.Sinif("smash") != 1 || HizOlcek.Sinif("clear") != 0) Fail("hız sınıfı");
+        Console.WriteLine("kişiye göre hız: örnek k " + k1.ToString("0.00") + " (hızlı), " + k2.ToString("0.00") + " (yavaş), " + k3.ToString("0.00") + " (dar), ders " + kT.ToString("0.00"));
+    }
     static int Main()
     {
         var clipSeen = new Dictionary<string, int>(); var serveSeen = new Dictionary<string, int>();
@@ -136,7 +173,7 @@ static class BotMac
         Console.WriteLine("sıçrayarak smaç: ben " + jumpN + " (temasta yükseklik en az " + (jumpN > 0 ? jumpMin.ToString("0.00") : "-") + "), rakip " + opJumpN + " (" + (opJumpN > 0 ? opJumpMin.ToString("0.00") : "-") + ")");
         var keys = clipSeen.Keys.ToList(); keys.Sort();
         Console.WriteLine("klipler: " + string.Join(", ", keys.Select(k => k + "=" + clipSeen[k])));
-        foreach (var need in new[] { "idle", "serve_bh", "serve_flick", "split", "smash", "clear", "low", "drive", "bh_over", "bh_low", "chasse_r", "chasse_l", "fwd", "jump" })
+        foreach (var need in new[] { "idle", "karsila", "serve_bh", "serve_flick", "split", "smash", "clear", "low", "drive", "bh_over", "bh_low", "chasse_r", "chasse_l", "fwd", "jump" })
             if (!clipSeen.ContainsKey(need)) Fail("hiç görülmeyen klip: " + need);
         foreach (var need in new[] { "kisa", "flick", "yuksek" }) if (!serveSeen.ContainsKey(need)) Fail("servis türü yok: " + need);
         if (maxRally < 4) Fail("ralli çok kısa");
@@ -155,16 +192,28 @@ static class BotMac
         Yardimlar();   // 2026-10-29 kayıpta rakip yumuşar (ayrı satır)
         Console.WriteLine("görev tamamlandı: " + gorevN + " kez");
         Antrenman(); TamAntrenman(); Kariyer(); Ekipman(); Devirler(); Ozetler(); YenilgiIpuclari(); Gezintiler(); Veri(); Ilerlemeler(); Imzalar(); EkipmanV2(); Tarzlar();
-        Turlar34(); Drillar(); MacSayisilari(); MacHikayeleri(); Gunlukler(); UstaYollari(); Karakterler(); HedefEsya(); DolapSayim(); Gelisimler(); Efsaneler(); SmacHareketleri(); Aldatmalar(); Pencereler(); FizikOlcumleri(); AyakIsleri();
+        Turlar34(); Drillar(); MacSayisilari(); MacHikayeleri(); Gunlukler(); UstaYollari(); Karakterler(); HedefEsya(); DolapSayim(); Gelisimler(); Efsaneler(); SmacHareketleri(); KozmetikGosterim(); Aldatmalar(); Pencereler(); FizikOlcumleri(); AyakIsleri();
         KosuYonleri();   // 2026-10-27 ekran/kosu (ayrı satır)
         VurusTutarliligi();   // 2026-10-27 ekran/kosu
+        KortYonu();   // 2026-11-22 vuruş parmağın kort yönünde gider
+        ServisDurusu();   // 2026-11-14 gece: karşılayan servis kurulunca yorgun pozunda kalmaz
         Kadrajlar();   // 2026-10-27 yüksek top kadrajı (ayrı satır: birleştirme kolay olsun)
         FileStandart();   // 2026-10-27 ekran/file (ayrı satır: liste başka dallarda da büyüyor)
         IkizMaclar();   // 2026-11-07 online: iki çekirdek gecikmeli kuyrukla (Core/Uzak)
+        GucMerdiveni();   // 2026-11-14 rakibin görünen gücü tur tur artar
+        Rakiplers();   // 2026-11-20 her rakip ayrı biri
+        Hikayeler();   // 2026-11-14 kariyer hikâyesi: bölüm, güç sayısı, dünya sırası
+        GeriKosu();   // 2026-11-14 geri koşu yavaş, rakip topa gerçekten yetişir, gövdenin gerisinden smaç yok
         FlickSerileri();   // 2026-11-10 inceleme 17:08 #1: ardışık flick servisi rakibi gittikçe az aldatır
         ServisSaatleri();   // 2026-11-07 inceleme: online servis saati + çekilme (Core/Uzak)
+        Oturumlar();   // 2026-11-20 online oturum: selamlaşma, servis kurası, gecikme ölçümü, kopma (Core/Oturum)
+        DereceliDuzeltmeler();   // 2026-12-14 kopuş kimden, toparlanma, konum bırakma, dereceli ödülü, online seviye kapısı
         Ligler(); Kartlar();   // 2026-11-07 online: lig puanı (Core/Lig), oyuncu kartı (Core/OyuncuKarti)
+        Sezonlar();   // 2026-12-14 lig sezonu (Core/Sezon) ve ligin iCloud seçimi (BulutKayit.LigSec)
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
+        HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
+        IlkOturum();      // 2026-12-14 ilk oturum: ilk maç kolay (Core/IlkMac), dersi geçenin hızı maçlardan (HizOlcek.Pasif)
+        Olcumler();       // 2026-12-14 analitik katmanı (Core/Olcum): rıza kuyruğu, ekran süresi, huni bir kez, ad temizliği, teklif yok nedeni
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
         Console.WriteLine("en hızlı sayı smacı " + smacHizMax + " km/s");
         Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails);
@@ -187,6 +236,9 @@ static class BotMac
         var mu = new Match(3, new MatchOptions { easy = false, stil = st, target = 5 }); var mk = new Match(3, new MatchOptions { easy = true, stil = st, target = 5 });
         var my = new Match(3, new MatchOptions { easy = false, stil = UstaYolu.Rakip(0), target = 5 });
         if (Math.Abs(mu.stil.hiz - st.hiz * k) > 1e-5 || Math.Abs(mu.stil.hata - st.hata / k) > 1e-5 || mk.stil.hiz != st.hiz || my.stil.hiz != UstaYolu.Rakip(0).hiz || st.hiz != Match.KariyerRakip(2).hiz) Fail("Usta gücü: yalnız Usta yolu dışındaki Usta maçı, kaynak tarz değişmez");
+        // 2026-11-14 (yasin: zorluk yalnız rakip, hareket ayrı): otomatik koşuda sert rakip Usta gücünü alır, elle koşuda sert olmayan rakip almaz.
+        { var oS = new Match(3, new MatchOptions { easy = true, sert = true, stil = st, target = 5 }); var eY = new Match(3, new MatchOptions { easy = false, sert = false, stil = st, target = 5 });
+          if (Math.Abs(oS.stil.hiz - st.hiz * k) > 1e-5 || eY.stil.hiz != st.hiz || !oS.easy || eY.easy) Fail("sert rakip koşudan bağımsız olmalı"); }
         var gm = new Match(3, new MatchOptions { easy = true, stil = st, target = 5, degistirici = "usta" }); if (Math.Abs(gm.stil.hiz - st.hiz * k) > 1e-5) Fail("Günün maçı Usta: rakip gücü Usta çarpanıyla");
         int kz = 0, ku = 0, n = 24;
         for (int m = 0; m < n; m++)
@@ -370,6 +422,7 @@ static class BotMac
         Console.WriteLine("düğmeler: '" + a + "' / '" + b + "' / '" + c + "' / Tur 1 sonrası '" + d + "' / hepsi bitti '" + e + "'");
         if (a != "Sıradaki: Okul turnuvası" || b != "Tekrar dene" || c != "Bir maç daha" || d != "Sıradaki: Jakarta" || e != "Bir maç daha") Fail("kariyer düğme etiketi");
         var p = new Ilerleme(); var r = p.Isle(0, true, false, 5, 3, 5); if (!r.ilkGalibiyet || !r.not.Contains("Okul turnuvası") || p.Siradaki() != 1) Fail("kariyer basamağı açılmadı: " + r.not);
+        { string ra = KariyerVeri.Rakip(1).isim; if (ra != null && !r.not.Contains(ra)) Fail("açılan basamak notu Sıradaki düğmesiyle aynı rakip adını yazmalı (" + ra + "): " + r.not); }   // 2026-12-04
         r = p.Isle(1, false, false, 2, 5, 5); if (p.Siradaki() != 1 || !r.not.Contains("bekliyor")) Fail("kayıpta basamak notu: " + r.not);
     }
 
@@ -445,6 +498,20 @@ static class BotMac
         R.rakipFileSayi = 5; if (!Ozet.Ipucu(R, false, out a).StartsWith("{0} file önüne")) Fail("rakip file kovası ipucu");
         R.outsBen = 2; if (!Ozet.Ipucu(R, false, out a).StartsWith("{0} vuruşun dışarı")) Fail("kendi dışarılarım rakip ipucundan önce");
         R.outsBen = 0; R.rakipSmacSayi = 2; R.rakipFileSayi = 2; if (Ozet.Ipucu(R, false, out a).StartsWith("{0} ")) Fail("kova < 3 iken rakip ipucu olmamalı");
+        // 2026-11-16 imza ipucu (fikir 07:05 #1): patron imzası geldi ve okunmadıysa kayıpta imza cümlesi her şeyden önce;
+        // okunduysa, kazanınca ya da imza gelmediyse eski sıra.
+        var P = new Match(5, new MatchOptions { easy = true, stil = Match.KariyerRakip(5), target = 5 }); P.outsBen = 3;
+        if (P.stil.patron && P.stil.imza != null)
+        {
+            if (Ozet.Ipucu(P, false, out a) == Ozet.IMZA_IPUCU) Fail("imza gelmeden imza ipucu");
+            P.imzaSay = 2; P.okudun = 1; if (Ozet.Ipucu(P, false, out a) != Ozet.IMZA_IPUCU || !(a is ImzaBilgi)) Fail("okunmayan imza kayıpta ipucu olmalı");
+            if (Ozet.Ipucu(P, true, out a) != null) Fail("kazanınca imza ipucu olmamalı");
+            // 2026-11-16 (fikir 22:05 #3): imza ipucu çıkan kayıpta ders düğmesi imzanın dersini önerir (3 dışarıya rağmen).
+            var imP = KariyerVeri.Imza(P.stil.imza); string beklenen = imP.sira != null ? KariyerVeri.Imza(P.SonImza()).ders : imP.ders;
+            P.okudun = 1; if (beklenen == null || Dril.Oner(P, false, null) != beklenen) Fail("imza kaybında ders imzanınki olmalı: " + Dril.Oner(P, false, null) + " / " + beklenen);
+            P.okudun = 2; if (Ozet.Ipucu(P, false, out a) == Ozet.IMZA_IPUCU) Fail("hepsi okunduysa imza ipucu olmamalı");
+        }
+        else Fail("KariyerRakip(5) patron + imza bekleniyordu");
         var say = new Dictionary<string, int>(); int kayip = 0;
         for (int m = 0; m < 80 && kayip < 50; m++)
         {
@@ -467,6 +534,9 @@ static class BotMac
         M.maxRally = 12; k = Ozet.Kartlar(M); if (k[0].ad != "En uzun ralli" || k[0].deger != 12) Fail("8+ ralli ilk kart olmalı");
         var B = new Match(2, new MatchOptions { easy = true, target = 5 }); B.maxRally = 3; k = Ozet.Kartlar(B);
         if (k.Count != 1 || k[0].ad != "En uzun ralli") Fail("boş maçta tek kart en uzun ralli olmalı");
+        // 2026-11-13: eşik altı sayılar övülmez ("1 Mükemmel · 1 Smaç" yerine tek ralli kartı)
+        B.perfects = 1; B.smashes = 2; B.deceives = 1; B.splits = 5; k = Ozet.Kartlar(B); if (k.Count != 1 || k[0].ad != "En uzun ralli") Fail("eşik altı istatistik öne çıkmamalı: " + string.Join(",", k.Select(x => x.ad)));
+        B.perfects = 0; B.smashes = 0; B.deceives = 0; B.splits = 0;
         if (Ozet.Ipucu(B, false, out a) != "Dışarı gidecek topu bırak: sayı senin olur.") Fail("yenilgi ipucu bırakma olmalı");
         string w = Ozet.Ipucu(B, true, out a); if (w != null) Fail("galibiyette ipucu olmamalı (yıldız satırının tekrarı): " + w);
         if (!Ozet.PuanIste(true, true, 1, 0) || !Ozet.PuanIste(true, false, 3, 2) || Ozet.PuanIste(true, false, 4, 0) || Ozet.PuanIste(false, true, 3, 0) || Ozet.PuanIste(true, true, 3, 3))
@@ -703,8 +773,9 @@ static class BotMac
         if (Karakter.Gosterilen(p, 1, 0).id != "yerel" || Karakter.Kazanilan(p, 30, 0).Count != 3 || Karakter.Gosterilen(p, 30, 0).id != "efsane") Fail("Tur 1 → Yerel şampiyon, Sv 30 → Efsane");
         p.Unvan = "mahalle"; if (Karakter.Gosterilen(p, 30, 0).id != "mahalle") Fail("seçilen unvan gösterilmeli"); p.Unvan = "dunya"; if (Karakter.Gosterilen(p, 30, 0).id != "efsane") Fail("kazanılmamış seçili unvan düşmeli");
         // kayıt: tarz, unvan, ad, sayaçlar; bilinmeyen alan korunur
-        p.Tarz = "duvar"; p.Unvan = "yerel"; p.Ad = "  Yasin\u0007 Birdie Smash Oyuncusu  "; p.MacSay(4); p.MacSay(2);
+        p.Tarz = "duvar"; p.Unvan = "yerel"; p.Ad = "  Yasin\u0007 Birdie Smash Oyuncusu  "; p.MacSay(4); p.MacSay(2, 0, 0, true);
         var q = Ilerleme.Oku(p.Yaz(), 0, false);
+        if (q.OranMac != 2 || q.OranGal != 1) Fail("galibiyet oranı sayacı (2026-12-01): " + q.OranMac + "/" + q.OranGal);
         if (q.Tarz != "duvar" || q.Unvan != "yerel" || q.Ad != "Yasin Birdie Sma" || q.Mac != 2 || q.Smac != 6 || q.Tur1Gecilen() != 6) Fail("karakter kaydı: " + q.Yaz());
         if (Ilerleme.AdTemizle("   ") != null || new Ilerleme().Tarz != "dengeli" || new Ilerleme().Ad != null) Fail("boş ad / varsayılan tarz");
         // 2026-11-07 beceri unvanları: eşikte açılır, öncesinde açılmaz; sayaçlar kayda yazılır; seçim yoksa gösterilen kariyer unvanı kalır
@@ -721,6 +792,9 @@ static class BotMac
         for (int b = 0; b < 6; b++) bq.tur[0][b] = Ilerleme.KAZAN; if (Karakter.Gosterilen(bq, 1, 0).id != "yerel") Fail("seçim yoksa kariyer unvanı gösterilmeli");
         // 2026-11-07 rakip sevinci: tarzın seçimi veride geçerli, bilinmeyen ya da boş kimlik varsayılana düşer
         foreach (var kv in Match.STIL) { if (Kozmetik.Bul(Kozmetik.SEVINC, kv.Value.sevinc ?? "") == null || Kozmetik.Bul(Kozmetik.MAC_SONU, kv.Value.macSonu ?? "") == null) Fail("rakip sevinci veride yok: " + kv.Key); }
+        // 2026-12-14 kaybedince tepki (stil.json kayip): her adlı tarzın iki tepkisi tanımlı ve listede; Blaze ile Rocco ayrışır; bilinmeyen kimlik null
+        foreach (var kv in Match.STIL) { if (Style.KayipGecerli(kv.Value.kayipUzun) == null || Style.KayipGecerli(kv.Value.kayipOrta) == null) Fail("rakip kaybedince tepkisi veride yok: " + kv.Key); }
+        if (Match.STIL["smasci"].kayipUzun == Match.STIL["duvar"].kayipUzun || Style.KayipGecerli("uydurma") != null || Style.KayipGecerli(null) != null) Fail("kaybedince tepki: kişilik ya da doğrulama");
         if (Kozmetik.RakipSecim(Kozmetik.SEVINC, "uydurma") != "yumruk" || Kozmetik.RakipSecim(Kozmetik.MAC_SONU, null) != "zafer" || Kozmetik.RakipSecim(Kozmetik.SEVINC, "alkis") != "alkis") Fail("rakip sevinci varsayılanı");
         Console.WriteLine("tarz: " + string.Join(", ", T.Select(t => t.ad + " Sv" + t.sv)) + "; unvan " + Karakter.Unvanlar.Length + "; açılanlar Sv 4: " + string.Join(", ", Karakter.Acilanlar(4)) + "; Sv 18: " + string.Join(", ", Karakter.Acilanlar(18)));
     }
@@ -756,8 +830,8 @@ static class BotMac
         int imzali = 0; foreach (var k in t4.b) if (k.imza) { imzali++; var r = KariyerVeri.Rakip(KariyerVeri.Global(3, k.basamak)); if (!r.patron || r.imza == null) Fail("imza bayraklı basamakta imza yok: " + k.yer); }
         if (imzali != 3) Fail("Dünya Finalleri'nde 3 imzalı basamak (Rocco, Nova, Vex) olmalı: " + imzali);
         var r0 = KariyerVeri.Rakip(KariyerVeri.Global(3, 3)); if (r0.patron || r0.imza != null) Fail("imzasız basamakta imza var");
-        var r1 = KariyerVeri.Rakip(KariyerVeri.Global(2, 0)); if (Math.Abs(r1.tepki - Match.STIL["vex"].tepki * t3.tepki) > 1e-5 || Math.Abs(r1.hucum - t3.hucum) > 1e-5) Fail("tur ek zorluğu rakibe binmedi");
-        var y1 = KariyerVeri.Rakip(0); if (y1.tepki != Match.STIL[y1.id].tepki || y1.hucum != 1) Fail("Tur 1 rakibi değişti");
+        var r1 = KariyerVeri.RakipTaban(KariyerVeri.Global(2, 0));   // merdiven; üretilmiş kimliğin özelliği Rakiplers()'te if (Math.Abs(r1.tepki - Match.STIL["vex"].tepki * t3.tepki * t3.b[0].tepki) > 1e-5 || Math.Abs(r1.hucum - t3.hucum) > 1e-5) Fail("tur ek zorluğu rakibe binmedi");
+        var y1 = KariyerVeri.RakipTaban(0); if (y1.tepki != Match.STIL[y1.id].tepki || y1.hucum != 1) Fail("Tur 1 rakibi değişti");
         foreach (var t in new[] { t3, t4 }) foreach (var k in t.b) if (k.yer.Length == 0 || k.yer.Contains("All England")) Fail("mekân adı");
         Console.WriteLine("Tur 3–4: Vex/Aria, " + imzali + " imzalı basamak, tepki " + t3.tepki + "/" + t4.tepki + ", hücum " + t3.hucum + "/" + t4.hucum + ", Tur 1–2 aynı");
     }
@@ -826,7 +900,7 @@ static class BotMac
         if (Sonsuz.YeniEsik(21, 12) != 20 || Sonsuz.YeniEsik(21, 25) != 0 || Sonsuz.YeniEsik(9, 0) != 0 || Sonsuz.YeniEsik(31, 0) != 30) Fail("sonsuz eşik");
         // Bot kusursuz vurur (Kolay koşu yardımı her topa yetiştirir; ölçüm: 600 sn'de ~187 vuruş, 6. kademe dahil hepsi içeri):
         // demek ki hızlanan besleme ulaşılmaz değil. Bitişi sınamak için bot hedef sayıya gelince bırakır.
-        int snTop = 0; float snSure = 0; var Rs = new Random(9);
+        int snTop = 0, snKarsi = 0; float snSure = 0; var Rs = new Random(9);
         for (int k = 0; k < 4; k++)
         {
             int hedef = 8 + 9 * k;   // 8, 17, 26, 35: her kademeden geçer
@@ -837,12 +911,70 @@ static class BotMac
                 S.Update(1f / 60f); t += 1f / 60f; S.events.Clear(); if (S.over) { Fail("sonsuz ralli maç sonuna gitti"); break; }
             }
             if (!S.ogr.bitti) Fail("sonsuz ralli bitmedi: " + S.ogr.dene + " top");
-            if (S.ogr.isabet != hedef || S.ogr.dene != hedef + 1) Fail("sonsuz ralli ilk kaçışta bitmeli: hedef " + hedef + " top " + S.ogr.dene + " isabet " + S.ogr.isabet);
+            // 2026-11-28 karşılıklı ralli: antrenör topu geri oynar; karşıladığı top da isabettir, top (dene) yalnız sayı başına artar.
+            if (S.ogr.isabet != hedef || S.ogr.dene > hedef + 1) Fail("sonsuz ralli ilk kaçışta bitmeli: hedef " + hedef + " top " + S.ogr.dene + " isabet " + S.ogr.isabet);
+            snKarsi += S.ogr.isabet - (S.ogr.dene - 1);
             if (S.sc[0] + S.sc[1] != 0) Fail("sonsuz rallide skor yazıldı");
             snTop += S.ogr.isabet; snSure += t;
         }
-        Console.WriteLine("sonsuz ralli: 4 oyun ilk kaçışta bitti (8/17/26/35 vuruş), tempo " + (snSure / snTop).ToString("0.00") + " sn/vuruş");
+        Console.WriteLine("sonsuz ralli: 4 oyun ilk kaçışta bitti (8/17/26/35 vuruş), tempo " + (snSure / snTop).ToString("0.00") + " sn/vuruş, antrenör karşıladı " + snKarsi);
+        if (snKarsi <= 0) Fail("sonsuz ralli: antrenör hiç karşılık vermedi");
+        // Yarım saha (2026-11-28): sol koridor dışı dışarı; antrenörün topu da koridora düşer.
+        Sonsuz.yarim = true;
+        { var Y2 = new Match(70, new MatchOptions { easy = true, ogr = true, dril = Sonsuz.Tanim, target = 5 }); int yd = 0, yt = 0, g2 = 0;
+          if (!Y2.YarimSaha || !Y2.IsOut(Court.MID + .8f, 3f, false) || Y2.IsOut(Court.SL + .5f, 3f, false)) Fail("yarım saha sınırı");
+          // 2026-11-29 (yasin: "halfcourt trainingde çiftler çizgileri de oyun alanına dahil olur"): sol çiftler yan koridoru
+          // (x 0 … SL) iki tarafta içeri, çiftler çizgisi dahil; orta çizginin sağı dışarı; hedef bandı (DrilAlan) aynı alanı çizer.
+          if (Y2.IsOut(.2f, 3f, false) || Y2.IsOut(.2f, Court.L - 3f, false) || Y2.IsOut(0f, 3f, false) || !Y2.IsOut(-.06f, 3f, false)
+              || !Y2.IsOut(Court.MID + .1f, Court.L - 3f, false) || Y2.IsOut(Court.MID, 3f, false)) Fail("yarım saha: çiftler koridoru içeri, orta çizgi sağı dışarı");
+          { var al = Y2.DrilAlan(); if (al == null || al[0] != 0f || al[1] != Court.MID) Fail("yarım saha hedef bandı çiftler çizgisinden orta çizgiye olmalı"); }
+          if (Sonsuz.AnahtarZY(0, true) != "tuytop_sonsuz_y") Fail("yarım saha rekor anahtarı değişmemeli");
+          while (!Y2.ogr.bitti && g2++ < 60 * 300)
+          {
+              Reach re; if (Y2.ogr.isabet < 12 && Y2.ReachInfo(out re) && Rs.NextDouble() < .25) Y2.SwipeShot(new SwipeInput { dx = -30, dy = -200, speed = 1.3f, R = 40, dist = 5 });
+              Y2.Update(1f / 60f);
+              foreach (var e in Y2.events) if (e.kind == Ev.Floor && e.who == "op") { yt++; if (e.x > Court.MID + .2f) yd++; }
+              Y2.events.Clear();
+          }
+          Console.WriteLine("sonsuz yarım saha: isabet " + Y2.ogr.isabet + ", antrenör düşüşü " + yt + " (koridor dışı " + yd + ")");
+          if (yd > 0) Fail("yarım saha: antrenör koridor dışına oynadı"); }
+        Sonsuz.yarim = false;
+        SerbestAntrenman(Rs);
         Console.WriteLine("antrenman görevleri: 8 görev 12 topta biter, yıldız en iyi sonuç, ödül yalnız yeni yıldız (+" + Gear.DRIL_TUY + " Tüy)");
+    }
+
+    // 2026-11-29 Serbest antrenman (yasin: "Sayı sayılmaz sadece vuruşlara odaklanılır. Bu sonsuz serbest antrenman halfcourt
+    // da full courtta olabilmeli"): listede/yıldızda yok, Bul bulur; kaçan top bitirmez ve yeni top gelir; isabet, skor, ralli
+    // rekoru yazılmaz; kademe zorluğun BAS'ında sabit. Tam ve yarım sahada (yarımda antrenör koridora oynar).
+    static void SerbestAntrenman(Random Rs)
+    {
+        if (Array.IndexOf(Dril.Liste, Sonsuz.SerbestTanim) >= 0 || Dril.Bul(Sonsuz.SERBEST_ID) != Sonsuz.SerbestTanim) Fail("serbest antrenman listede olmamalı, Bul bulmalı");
+        for (int yi = 0; yi < 2; yi++)
+        {
+            Sonsuz.yarim = yi == 1; string ad = yi == 1 ? "yarım" : "tam";
+            var S = new Match(80 + yi, new MatchOptions { easy = true, ogr = true, dril = Sonsuz.SerbestTanim, target = 5, bestRally = 0 });
+            if (!S.SerbestAntrenman || S.YarimSaha != (yi == 1)) Fail("serbest antrenman kurulumu (" + ad + ")");
+            int kayip = 0, servis = 0, vurus = 0, disari = 0, kayiptanSonraServis = 0; bool kayipOldu = false;
+            for (int g = 0; g < 60 * 240; g++)
+            {
+                // ilk yarıda bot ara sıra vurur (karşılıklı ralli), sonra hiç vurmaz (her top kaçar)
+                Reach re; if (g < 60 * 120 && S.ReachInfo(out re) && Rs.NextDouble() < .25) { S.SwipeShot(new SwipeInput { dx = yi == 1 ? -30 : (float)(Rs.NextDouble() - .5) * 40, dy = -200, speed = 1.3f, R = 40, dist = 5 }); vurus++; }
+                S.Update(1f / 60f);
+                foreach (var e in S.events)
+                {
+                    if (e.kind == Ev.Point && e.who == "op") { kayip++; kayipOldu = true; }
+                    if (e.kind == Ev.Serve) { servis++; if (kayipOldu) { kayiptanSonraServis++; kayipOldu = false; } }
+                    if (yi == 1 && e.kind == Ev.Floor && e.who == "op" && e.x > Court.MID + .2f) disari++;
+                }
+                S.events.Clear();
+                if (S.over || S.ogr.bitti || S.DrilBitti) { Fail("serbest antrenman bitti (" + ad + "): top " + S.ogr.dene); break; }
+            }
+            Console.WriteLine("serbest antrenman " + ad + ": top " + S.ogr.dene + ", kaçan " + kayip + ", kaçandan sonra yeni top " + kayiptanSonraServis + ", isabet " + S.ogr.isabet + ", ralli rekoru " + S.bestRally);
+            if (kayip < 5 || kayiptanSonraServis < kayip - 1) Fail("serbest antrenman: kaçandan sonra yeni top gelmeli (" + ad + ")");
+            if (S.ogr.isabet != 0 || S.sc[0] + S.sc[1] != 0 || S.bestRally != 0 || S.YeniRekor) Fail("serbest antrenman: sayı/rekor yazıldı (" + ad + ")");
+            if (disari > 0) Fail("serbest yarım saha: antrenör koridor dışına oynadı");
+        }
+        Sonsuz.yarim = false;
     }
 
     // Günün maçı: altın tarih, aynı gün aynı maç, 60 günde arka arkaya aynı değiştirici/rakip yok, hepsi görünür, kancalar.
@@ -910,14 +1042,14 @@ static class BotMac
         }
         if (degSay.Count != 7 || stilSay.Count != 6) Fail("70 günde her değiştirici ve rakip görünmeli: " + degSay.Count + "/" + stilSay.Count);
         foreach (var kv in degSay) if (kv.Value != 10) Fail("değiştirici 7 günlük bloklarla dönmeli: " + kv.Key + " " + kv.Value);
-        // kancalar: altın ralli (her 3. sayı 2), usta (easy kapalı), nefes (yorulma hızlı), patron (imza sık), serbest maç değişmez
+        // kancalar: altın ralli (her 3. sayı 2), usta (rakip sert, koşu aynı), nefes (yorulma hızlı), patron (imza sık), serbest maç değişmez
         var g = Gunluk.Bugun(new DateTime(2026, 10, 1)); var st = Gunluk.Rakip(g);
         if (st.kariyer != -1 || (g.deg.id != "patron" && st.imza != null)) Fail("günün rakibi kariyer dışı, imzasız olmalı");
         foreach (var id in new[] { "altin", "uzun", "file", "usta", "nefes", "patron", "aldat" })
         {
             var M = new Match(41, new MatchOptions { easy = true, target = 11, stil = Match.STIL["duvar"].Clone(), degistirici = id });
             if (M.degistirici != id) Fail("değiştirici kurulmadı: " + id);
-            if (id == "usta" && M.easy) Fail("Usta günü Kolay kaldı");
+            if (id == "usta" && (!M.sert || !M.easy)) Fail("Usta günü: rakip sert olmalı, oyuncunun koşusu değişmemeli (2026-11-14)");
             if (id == "nefes" && !(M.GS.yorK > 1.3f)) Fail("nefes değiştiricisi yorulmayı hızlandırmadı");
             if (id == "patron" && (!M.stil.patron || M.stil.imzaAra != 2 || Match.STIL["duvar"].imzaAra == 2)) Fail("patron provası kaynağı değiştirdi ya da kurulmadı");
             int guard = 0, iki = 0, sayi = 0; var R = new Random(9);
@@ -985,26 +1117,50 @@ static class BotMac
         g.eko.xp = Gear.Sv30Xp(); foreach (var o in l) if (!Kozmetik.Sahip(g, Kozmetik.SMAC, o.id)) Fail("smaç hareketi Sv 30'da açık olmalı: " + o.id);
         if (Array.IndexOf(Kozmetik.KAT, Kozmetik.SMAC) < 0) Fail("smaç hareketi KAT'ta yok (kayıt ve kart dolaşmaz)");
     }
+    // 2026-11-15 Dolap gösterim sırası (Kozmetik.Gosterim): her kategoride ilk öğe varsayılan, sonrası seviye azalmaz,
+    // aynı öğeler (kayıp/çift yok); Liste() veri sırası değişmez (varsayılan ve kayıt aynı).
+    static void KozmetikGosterim()
+    {
+        foreach (var k in Kozmetik.KAT)
+        {
+            var l = Kozmetik.Liste(k); var g = Kozmetik.Gosterim(k); if (l.Length != g.Length) Fail("gösterim: uzunluk " + k);
+            if (g.Length == 0) continue; if (g[0].id != Kozmetik.Varsayilan(k)) Fail("gösterim: ilk öğe varsayılan değil " + k);
+            for (int i = 2; i < g.Length; i++) if (g[i].sv < g[i - 1].sv || (g[i].sv == g[i - 1].sv && g[i].fiyat < g[i - 1].fiyat)) Fail("gösterim: sıra " + k + " " + g[i].id);
+            var h = new HashSet<string>(); foreach (var o in g) h.Add(o.id); foreach (var o in l) if (!h.Contains(o.id)) Fail("gösterim: kayıp " + k + " " + o.id);
+            if (!object.ReferenceEquals(Kozmetik.Gosterim(k), g)) Fail("gösterim: önbellek " + k);
+        }
+    }
     static void Gelisimler()
     {
         if (Gelisim.Toplam(1) != 0 || Gelisim.Toplam(2) != 1 || Gelisim.Toplam(30) != 29 || Gelisim.Toplam(99) != 29 || Gelisim.Toplam(0) != 0) Fail("gelişim: puan = seviye - 1, 29'da durur");
-        if (Gelisim.DAL * Gelisim.TAVAN <= Gelisim.Toplam(30)) Fail("gelişim: Sv 30'da her dal dolmamalı (seçim kalmaz)");
+        if (Gelisim.GORUNEN.Length * Gelisim.TAVAN <= Gelisim.Toplam(30)) Fail("gelişim: Sv 30'da her dal dolmamalı (seçim kalmaz)");
         var p = Gelisim.Oku(null, 10); if (Gelisim.Harcanan(p) != 0 || Gelisim.Bos(p, 10) != 9) Fail("gelişim: boş kayıt");
-        p = Gelisim.Oku("3,2,0,0,0", 4); if (Gelisim.Yaz(p) != "3,0,0,0,0") Fail("gelişim: seviyeden fazlası sondan kırpılmalı: " + Gelisim.Yaz(p));
-        p = Gelisim.Oku("99,-5,x", 30); if (Gelisim.Yaz(p) != "10,0,0,0,0") Fail("gelişim: bozuk değer 0..10'a çekilmeli: " + Gelisim.Yaz(p));
-        p = Gelisim.Oku("2,1", 3); if (Gelisim.Yaz(p) != "2,0,0,0,0" || Gelisim.Bos(p, 3) != 0) Fail("gelişim: kısa kayıt");
-        p = new int[5]; int sv = 30, n = 0; while (Gelisim.Ver(p, Gelisim.GUC, sv)) n++; if (n != 10 || p[0] != 10 || Gelisim.VerOlur(p, Gelisim.GUC, sv)) Fail("gelişim: dal tavanı 10");
-        while (Gelisim.Ver(p, Gelisim.KONTROL, sv)) { } while (Gelisim.Ver(p, Gelisim.TATLI, sv)) { }
-        if (Gelisim.Bos(p, sv) != 0 || p[2] != 9 || Gelisim.Ver(p, Gelisim.CABUK, sv)) Fail("gelişim: puan bitince verilmez");
+        p = Gelisim.Oku("3,2,0,0,0", 4); if (Gelisim.Yaz(p) != "3,0,0,0,0,0,0,0") Fail("gelişim: seviyeden fazlası sondan kırpılmalı: " + Gelisim.Yaz(p));
+        p = Gelisim.Oku("99,-5,x", 30); if (Gelisim.Yaz(p) != "10,0,0,0,0,0,0,0") Fail("gelişim: bozuk değer 0..10'a çekilmeli: " + Gelisim.Yaz(p));
+        p = Gelisim.Oku("2,1", 3); if (Gelisim.Yaz(p) != "2,0,0,0,0,0,0,0" || Gelisim.Bos(p, 3) != 0) Fail("gelişim: kısa kayıt");
+        p = new int[Gelisim.DAL]; int sv = 30, n = 0; while (Gelisim.Ver(p, Gelisim.GUC, sv)) n++; if (n != 10 || p[0] != 10 || Gelisim.VerOlur(p, Gelisim.GUC, sv)) Fail("gelişim: dal tavanı 10");
+        // 2026-11-26: Tatlı nokta ve Dayanıklılık kalktı; verilmez, eski kayıttaki puanı okurken boşa döner.
+        if (Gelisim.Ver(p, Gelisim.TATLI, sv) || Gelisim.Ver(p, Gelisim.DAYAN, sv)) Fail("gelişim: kalkan dala puan verilmez");
+        if (Gelisim.Yaz(Gelisim.Oku("0,0,5,0,4", 30)) != "0,0,0,0,0,0,0,0" || Gelisim.Bos(Gelisim.Oku("2,0,5,0,4", 10), 10) != 7) Fail("gelişim: kalkan dalların puanı geri dönmeli");
+        while (Gelisim.Ver(p, Gelisim.KONTROL, sv)) { } while (Gelisim.Ver(p, Gelisim.CABUK, sv)) { }
+        if (Gelisim.Bos(p, sv) != 0 || p[3] != 9 || Gelisim.Ver(p, Gelisim.CABUK, sv)) Fail("gelişim: puan bitince verilmez");
         if (!Gelisim.GeriAl(p, Gelisim.GUC) || Gelisim.Bos(p, sv) != 1 || !Gelisim.Ver(p, Gelisim.CABUK, sv) || Gelisim.GeriAl(p, Gelisim.DAYAN)) Fail("gelişim: geri alma ücretsiz, boş daldan alınmaz");
-        if (Gelisim.Oku(Gelisim.Yaz(p), sv)[3] != 1 || Gelisim.Yaz(Gelisim.Oku(Gelisim.Yaz(p), sv)) != Gelisim.Yaz(p)) Fail("gelişim: kayıt gidiş dönüş");
-        var tam = new[] { 10, 10, 10, 10, 10 }; var g = Gelisim.Uygula(GearStats.Notr, tam, false);
-        if (Math.Abs(g.guc - 1.10f) > 1e-4 || Math.Abs(g.kontrol - 1.10f) > 1e-4 || Math.Abs(g.tatli - 1.10f) > 1e-4 || Math.Abs(g.kosu - 1.08f) > 1e-4 || Math.Abs(g.yorK - 1 / 1.15f) > 1e-4) Fail("gelişim: tavan etkisi");
-        if (g.guc > 1.18f || g.kontrol > 1.18f || g.tatli > 1.18f) Fail("gelişim: etki ekipman yuva seviyesinin altında kalmalı");
-        if (GearStats.Notr.guc != 1 || Gelisim.Uygula(GearStats.Notr, tam, true) != GearStats.Notr || Gelisim.Uygula(GearStats.Notr, new int[5], false) != GearStats.Notr) Fail("gelişim: eşit şartlarda ve puansız etkisiz, Notr değişmez");
-        if (g.hiz != 1 || g.enerji != 1 || g.slice != 1 || g.uzanma != 1) Fail("gelişim: yalnız beş dalın değerleri değişir");
+        if (Gelisim.Oku(Gelisim.Yaz(p), sv)[3] != 10 || Gelisim.Yaz(Gelisim.Oku(Gelisim.Yaz(p), sv)) != Gelisim.Yaz(p)) Fail("gelişim: kayıt gidiş dönüş");
+        // 2026-12-12 altı dal (yasin "3 kategori az"): Sıçrama/Uzanma/Aldatma kendi çarpanında; eski beş alanlı kayıt okunur.
+        if (Gelisim.GORUNEN.Length != 6 || Array.IndexOf(Gelisim.GORUNEN, Gelisim.TATLI) >= 0 || Array.IndexOf(Gelisim.GORUNEN, Gelisim.DAYAN) >= 0) Fail("gelişim: altı görünen dal, kalkanlar dışarıda");
+        if (Gelisim.Yaz(Gelisim.Oku("4,3,0,2,0", 30)) != "4,3,0,2,0,0,0,0") Fail("gelişim: eski beş alanlı kayıt okunmalı");
+        var p8 = new[] { 0, 0, 0, 0, 0, 10, 10, 10 }; var g8 = Gelisim.Uygula(GearStats.Notr, p8, false);
+        if (Math.Abs(g8.sicrama - 1.5f) > 1e-4 || Math.Abs(g8.erisim - 1.15f) > 1e-4 || Math.Abs(g8.aldat - 1.25f) > 1e-4) Fail("gelişim: yeni dalların tavanı (×1,5 / ×1,15 / ×1,25)");
+        if (g8.enerji != 1 || g8.uzanma != 1 || g8.slice != 1 || g8.guc != 1) Fail("gelişim: yeni dallar tarz/ekipman alanını büyütmez (Smaşçı/Duvar anı, Kesici kapısı)");
+        if (.34f * g8.sicrama * 2 < 1 || .34f * 2 >= 1) Fail("gelişim: Sıçrama tavanında iki temiz vuruş enerjiyi doldurmalı, nötrde dolmamalı");
+        if (Gelisim.Uygula(GearStats.Notr, p8, true) != GearStats.Notr) Fail("gelişim: yeni dallar eşit şartlarda etkisiz");
+        var tam = new[] { 10, 10, 10, 10, 10, 0, 0, 0 }; var g = Gelisim.Uygula(GearStats.Notr, tam, false);
+        if (Math.Abs(g.guc - 1.20f) > 1e-4 || Math.Abs(g.kontrol - 1.20f) > 1e-4 || g.tatli != 1 || Math.Abs(g.kosu - 1.16f) > 1e-4 || g.yorK != 1) Fail("gelişim: tavan etkisi (2026-11-26: +%20/+%16, kalkan dallar etkisiz)");
+        if (g.guc > 1.20f + 1e-4 || g.kontrol > 1.20f + 1e-4) Fail("gelişim: etki +%20'yi aşmamalı (yasin kartı)");
+        if (GearStats.Notr.guc != 1 || Gelisim.Uygula(GearStats.Notr, tam, true) != GearStats.Notr || Gelisim.Uygula(GearStats.Notr, new int[Gelisim.DAL], false) != GearStats.Notr) Fail("gelişim: eşit şartlarda ve puansız etkisiz, Notr değişmez");
+        if (g.hiz != 1 || g.enerji != 1 || g.slice != 1 || g.uzanma != 1 || g.sicrama != 1 || g.erisim != 1 || g.aldat != 1) Fail("gelişim: eski dallar yeni çarpanlara dokunmaz");
         if (Array.IndexOf(BulutKayit.METIN, Gelisim.ANAHTAR) < 0) Fail("gelişim: dağılım buluta gitmeli");
-        Console.WriteLine("Gelişim: Sv 30'da 29 puan / 50 yuva, tavan güç ×" + g.guc.ToString("0.00") + " koşu ×" + g.kosu.ToString("0.00") + " yorulma ×" + g.yorK.ToString("0.00") + ", smaç hızı ×" + (SmacHizi(Gelisim.Uygula(GearStats.Notr, new[] { 10, 0, 0, 0, 0 }, false)) / SmacHizi(GearStats.Notr)).ToString("0.000"));
+        Console.WriteLine("Gelişim: Sv 30'da 29 puan / " + Gelisim.GORUNEN.Length * Gelisim.TAVAN + " yuva, tavan güç ×" + g.guc.ToString("0.00") + " koşu ×" + g.kosu.ToString("0.00") + " yorulma ×" + g.yorK.ToString("0.00") + ", smaç hızı ×" + (SmacHizi(Gelisim.Uygula(GearStats.Notr, new[] { 10, 0, 0, 0, 0 }, false)) / SmacHizi(GearStats.Notr)).ToString("0.000"));
     }
     // 2026-11-10 Dolap koleksiyon sayımı ve "Sıradaki": sayım kayıttan, aynı hareket iki kez sayılmaz, sıradaki eşya
     // önce seviyesi yeten en ucuz, yoksa en yakın seviye; alınınca değişir, hepsi alınınca null.
@@ -1059,14 +1215,26 @@ static class BotMac
         string[] guc = { "etki", "guc", "kontrol", "hiz", "tatli", "kosu", "enerji", "toparla", "yor", "uzanma", "jumpTatli", "slice", "akis" };
         foreach (var k in new[] { "tipler", "sac_model", "sapka", "yuz" }) foreach (var x in (List<object>)veri[k]) { var d = Json.Obj(x); foreach (var alan in guc) if (d.ContainsKey(alan)) Fail("kozmetikte güç alanı: " + k + "/" + Json.Str(d, "id", "?") + "." + alan); }
         var T = Kozmetik.Liste(Kozmetik.TIP); var S = Kozmetik.Liste(Kozmetik.SAC);
-        if (T.Length != 4 || T[0].id != "atlet" || T[0].varlik != null) Fail("4 tip, ilki Atlet (oyuncak.fbx)");
+        // 2026-11-15 hayvan tipleri: beden tipi sayısı (aks'sız) yine 4; hayvan = var olan bir bedenin FBX'i + aks ön eki + kürk rengi, yeni FBX yok.
+        if (T.Count(o => o.aks == null) != 4 || T[0].id != "atlet" || T[0].varlik != null) Fail("4 beden tipi, ilki Atlet (oyuncak.fbx)");
+        foreach (var o in T) if (o.aks != null && (o.renk == null || !o.aks.StartsWith("hv_") || o.sv < 2 || o.fiyat <= 0 || (o.varlik != null && !T.Any(b => b.aks == null && b.varlik == o.varlik)))) Fail("hayvan tipi: kürk rengi, hv_ ön eki, var olan beden, Tüy ve seviye: " + o.id);
+        foreach (var o in T) if (o.aks != null) foreach (var hvEk in new[] { "_kafa", "_kulak", "_kuyruk" }) if (!System.IO.File.Exists("unity/BirdieSmash/Assets/Resources/karakter/aks/" + o.aks + hvEk + ".bytes")) Fail("hayvan parçası yok: " + o.aks + hvEk);
         int bedava = T.Count(t => t.fiyat == 0 && t.sv == 1); if (bedava < 1 || bedava > 2) Fail("başta 1–2 tip ücretsiz olmalı: " + bedava);
         if (Kozmetik.Bul(Kozmetik.TIP, "kadin") == null || Kozmetik.Bul(Kozmetik.TIP, "kadin").fiyat != 0 || Kozmetik.Bul(Kozmetik.TIP, "kadin").sv != 1) Fail("kimlik satılmaz: Atletik kadın baştan ücretsiz olmalı");
-        if (S.Length < 10 || S[0].fiyat != 0 || S.Count(o => o.varlik == null) != 1) Fail("en az 10 saç biçimi, ilki ücretsiz, bir tane kazıtılmış (parçasız)");
+        if (S.Length < 10 || S[0].fiyat != 0 || S.Count(o => o.varlik == null && o.aks == null) != 1) Fail("en az 10 saç biçimi, ilki ücretsiz, bir tane kazıtılmış (parçasız)");
         foreach (var o in T.Concat(S)) { if (o.fiyat < 0 || o.fiyat > 2500 || (o.sv == 1 && o.fiyat > 0)) Fail("kozmetik fiyat/kapı: " + o.id + " " + o.fiyat + " Sv " + o.sv); if (o.paket != null) Fail("paket alanı şimdilik boş olmalı (IAP yok): " + o.id); }
         int garipMin = S.Where(o => o.garip).Select(o => o.fiyat).DefaultIfEmpty(0).Min(), sadeMax = S.Where(o => !o.garip).Select(o => o.fiyat).Max();
         if (S.Count(o => o.garip) < 2 || garipMin <= sadeMax) Fail("garip saçlar en pahalılar olmalı: " + garipMin + " ≤ " + sadeMax);
-        if (S.Distinct().Count() != S.Select(o => o.id).Distinct().Count() || S.Where(o => o.varlik != null).Select(o => o.varlik).Distinct().Count() != S.Count(o => o.varlik != null)) Fail("saç kimlik/varlık tekrarı");
+        if (S.Distinct().Count() != S.Select(o => o.id).Distinct().Count() || S.Where(o => o.varlik != null && o.aks == null).Select(o => o.varlik).Distinct().Count() != S.Count(o => o.varlik != null && o.aks == null)) Fail("saç kimlik/varlık tekrarı");
+        // (1a') hazır ağlı saç (2026-11-14, yasin: "tüy harcatmaya değecek saç modelleri"): aks = Resources/karakter/aks/<aks>.bytes, baş (tur 0);
+        // varlik altındaki FBX saçıdır (null kazıtılmış, tekrar serbest). Ayakkabı görünümü (ayak): ilki "yok" ücretsiz, ağlar tur 4.
+        foreach (var o in S.Where(o => o.aks != null)) if (AksTur(o.aks) != 0) Fail("saç hazır ağı yok ya da baş ağı değil: " + o.id);
+        {
+            var AY = Kozmetik.Liste(Kozmetik.AYAK);
+            if (AY.Length < 10 || AY[0].id != "yok" || AY[0].fiyat != 0 || AY[0].sv != 1) Fail("ayak: ilki 'yok' ücretsiz, en az 9 görünüm");
+            foreach (var o in AY.Skip(1)) { if (AksTur(o.id) != 4) Fail("ayak ağı yok ya da tur 4 değil: " + o.id); if (o.fiyat <= 0 || o.fiyat > 2500 || o.sv < 2 || o.nadir == null || o.paket != null) Fail("ayak fiyat/kapı/nadirlik: " + o.id); }
+            foreach (var o in Kozmetik.Liste(Kozmetik.YUZ)) if (o.varlik == "ozel" && AksTur(o.id) != 0) Fail("yüz ağı yok ya da baş ağı değil: " + o.id);
+        }
         // (1b) şapka ve yüz aksesuarı (2026-10-30): ilki "yok" ücretsiz varsayılan, en az 7 şapka ve 5 yüz, fiyat kuralı aynı
         var SA = Kozmetik.Liste(Kozmetik.SAPKA); var YU = Kozmetik.Liste(Kozmetik.YUZ);
         if (SA.Length < 8 || YU.Length < 6 || SA[0].id != "yok" || YU[0].id != "yok" || SA[0].fiyat != 0 || YU[0].fiyat != 0) Fail("şapka/yüz: ilki 'yok' ücretsiz, en az 7 şapka ve 5 yüz");
@@ -1074,7 +1242,7 @@ static class BotMac
         var SI = Kozmetik.Liste(Kozmetik.SIRT);
         if (SI.Length < 4 || SI[0].id != "yok" || SI[0].fiyat != 0) Fail("sırt: ilki 'yok' ücretsiz, en az 3 pelerin");
         foreach (var o in SA.Concat(YU).Concat(SI)) if (o.fiyat < 0 || o.fiyat > 2500 || (o.sv == 1 && o.fiyat > 0) || o.paket != null) Fail("aksesuar fiyat/kapı: " + o.id);
-        foreach (var o in SA.Concat(SI))
+        foreach (var o in SA.Concat(SI).Concat(Kozmetik.Liste(Kozmetik.AYAK)))
         {
             if (o.nadir != null && !new[] { "siradan", "nadir", "destansi", "mistik" }.Contains(o.nadir)) Fail("nadirlik bilinmiyor: " + o.id);
             if ((o.varlik == "kaykit" || o.varlik == "ozel") && !System.IO.File.Exists("unity/BirdieSmash/Assets/Resources/karakter/aks/" + o.id + ".bytes")) Fail("hazır ağ yok: " + o.id);
@@ -1082,12 +1250,12 @@ static class BotMac
         }
         // (1d) Tüy dengesi (2026-11-01, yasin: "hemen her şeyi alabilememesi lazım"; tool/ekonomi_denge.py): nadirlik bantları
         // birbirine karışmaz (her sınıfın en ucuzu bir alt sınıfın en pahalısından pahalı) ve kozmetik kataloğu, Sv 30'a gelen
-        // ücretsiz oyuncunun güçten artan Tüy'ünün (~19.000) en az iki katıdır: oyuncu seçer, her şeyi toplayamaz.
+        // ücretsiz oyuncunun güçten artan Tüy'ünün (2026-12-14: ~29.000, katalog ~124.000) en az iki katıdır: oyuncu seçer, her şeyi toplayamaz.
         {
             string[] sinif = { "siradan", "nadir", "destansi", "mistik" };
             for (int i = 1; i < sinif.Length; i++)
             {
-                var alt = SA.Concat(SI).Where(o => o.nadir == sinif[i - 1]).Select(o => o.fiyat); var ust = SA.Concat(SI).Where(o => o.nadir == sinif[i]).Select(o => o.fiyat);
+                var alt = SA.Concat(SI).Concat(Kozmetik.Liste(Kozmetik.AYAK)).Where(o => o.nadir == sinif[i - 1]).Select(o => o.fiyat); var ust = SA.Concat(SI).Concat(Kozmetik.Liste(Kozmetik.AYAK)).Where(o => o.nadir == sinif[i]).Select(o => o.fiyat);
                 if (alt.Any() && ust.Any() && ust.Min() < alt.Max()) Fail("nadirlik bandı karışık: " + sinif[i] + " en ucuz " + ust.Min() + " < " + sinif[i - 1] + " en pahalı " + alt.Max());
             }
             int katalog = Kozmetik.KAT.Sum(kat => Kozmetik.Liste(kat).Sum(o => o.fiyat));
@@ -1192,7 +1360,7 @@ static class BotMac
             if (Gear.Kimlik(Gear.GEAR["raket"]["denge"], "G6").IndexOf(" · G6 · ", StringComparison.Ordinal) < 0) Fail("kimlik satırı sap ölçüsünü yazmalı");
             int tmin, tmax; Gear.TelAralik("yok-boyle-raket", out tmin, out tmax); if (tmin != 20 || tmax != 28) Fail("gerginlik aralığı varsayılanı 20–28 olmalı");
         }
-        // (1e) maç sonu ödüllü reklam (2026-11-07, Core/OdulluReklam): +%50 yalnız Tüy, günde 1, ilk 3 galibiyette yok, başka ikincil
+        // (1e) maç sonu ödüllü reklam (2026-11-07, Core/OdulluReklam): +%50 yalnız Tüy, günde 5 (3 Ara; önce 1), ilk 3 galibiyette yok, başka ikincil
         // varken yok, 3 ardışık ret → 3 maç sus; XP ve seviye değişmez.
         {
             var od = new OdulluReklam.Durum(); string gn = OdulluReklam.Gun(new DateTime(2026, 11, 7, 20, 0, 0));
@@ -1206,13 +1374,52 @@ static class BotMac
             if (OdulluReklam.Ek(81) != 41 || OdulluReklam.Ek(0) != 0) Fail("ödüllü reklam: +%50 yuvarlama");
             if (OdulluReklam.Uygun(new OdulluReklam.Durum(), gn, 9, 15, false, false, true) || !OdulluReklam.Uygun(new OdulluReklam.Durum(), gn, 9, OdulluReklam.ODUL_ESIK, false, false, true)) Fail("ödüllü reklam: küçük ödülde (15 Tüy) çıkmamalı, en kısa galibiyet tabanında (40) çıkmalı");
             OdulluReklam.Izlendi(od, gn); OdulluReklam.KartKapandi(od, true, true);
-            if (OdulluReklam.Uygun(od, gn, 9, 80, false, false, true)) Fail("ödüllü reklam: günde en çok 1 (ikinci ödül yok)");
+            if (OdulluReklam.GUNLUK > 1 && !OdulluReklam.Uygun(od, gn, 9, 80, false, false, true)) Fail("ödüllü reklam: ilk izlemeden sonra aynı gün yine çıkmalı (günde " + OdulluReklam.GUNLUK + ")");
+            for (int i = 1; i < OdulluReklam.GUNLUK; i++) { OdulluReklam.Izlendi(od, gn); OdulluReklam.KartKapandi(od, true, true); }
+            if (OdulluReklam.Uygun(od, gn, 9, 80, false, false, true)) Fail("ödüllü reklam: günde en çok " + OdulluReklam.GUNLUK);
             string yarin = OdulluReklam.Gun(new DateTime(2026, 11, 8, 9, 0, 0));
             if (!OdulluReklam.Uygun(od, yarin, 9, 80, false, false, true)) Fail("ödüllü reklam: yeni günde yeniden çıkmalı");
             for (int i = 0; i < 3; i++) OdulluReklam.KartKapandi(od, true, false);
             for (int i = 0; i < 3; i++) { if (OdulluReklam.Uygun(od, yarin, 9, 80, false, false, true)) Fail("ödüllü reklam: 3 retten sonra 3 maç susmalı (" + i + ")"); OdulluReklam.KartKapandi(od, false, false); }
             if (!OdulluReklam.Uygun(od, yarin, 9, 80, false, false, true)) Fail("ödüllü reklam: 3 maç sustuktan sonra dönmeli");
             if (OdulluReklam.Durum.Oku(od.Yaz()).Yaz() != od.Yaz() || OdulluReklam.Durum.Oku("bozuk").bugun != 0) Fail("ödüllü reklam: kayıt gidiş-dönüş");
+            // 2026-12-14 isteğe bağlı reklam paketi (1+2+3+5): online günde 3, final +%100 ve sus'a takılmaz, hediye, deneme, ortak tavan 10
+            {
+                var Y = OdulluReklam.Yer.Online; var dn = new OdulluReklam.Durum(); string g1 = OdulluReklam.Gun(new DateTime(2026, 12, 14, 10, 0, 0));
+                if (OdulluReklam.Uygun(Y, dn, g1, 2, 0, false, false, true)) Fail("online reklam: ilk 3 galibiyette çıkmamalı");
+                if (!OdulluReklam.Uygun(Y, dn, g1, 9, 0, false, false, true) || OdulluReklam.Uygun(Y, dn, g1, 9, 0, false, false, false) || OdulluReklam.Uygun(Y, dn, g1, 9, 0, false, true, true)) Fail("online reklam: yalnız hazır ve bu maç denenmemişken");
+                for (int i = 0; i < OdulluReklam.ONLINE_GUNLUK; i++) OdulluReklam.Izlendi(dn, g1, Y);
+                if (OdulluReklam.Uygun(Y, dn, g1, 9, 0, false, false, true)) Fail("online reklam: günde en çok " + OdulluReklam.ONLINE_GUNLUK);
+                if (!OdulluReklam.Uygun(dn, g1, 9, 80, false, false, true) || dn.Bugun(g1) != 0) Fail("online izleme normal maçın günlük sayacını yememeli");
+                var ds = new OdulluReklam.Durum { sus = 2 };
+                if (OdulluReklam.Uygun(Y, ds, g1, 9, 0, false, false, true)) Fail("online reklam: 3 ret susması ortak olmalı");
+                if (!OdulluReklam.Uygun(OdulluReklam.Yer.Final, ds, g1, 9, 50, true, false, true)) Fail("final reklamı sus'a ve başka ikincile takılmamalı");
+                if (OdulluReklam.Uygun(OdulluReklam.Yer.Final, ds, g1, 9, 50, false, true, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Final, ds, g1, 9, 0, false, false, true)) Fail("final reklamı maçta bir kez, ödül varken");
+                if (OdulluReklam.FinalEk(120) != 120 || OdulluReklam.FinalEk(0) != 0) Fail("final reklamı +%100 olmalı");
+                var gf = SvGear(5, 100); var of = new OdulSonuc { tuy = 60 }; int ef = gf.ReklamOduluFinal(of);
+                if (ef != 60 || of.tuy != 120 || gf.eko.tuy != 160) Fail("final reklam ödülü yalnız Tüy +%100 olmalı");
+                // günlük hediye: bedava bir kez (yeni oyuncuya da), reklamlısı ilk 3 galibiyetten sonra bir kez; yeni gün baştan
+                var dh = new OdulluReklam.Durum();
+                if (OdulluReklam.HediyeAsama(dh, g1) != 0 || OdulluReklam.Uygun(OdulluReklam.Yer.Hediye, dh, g1, 9, 0, false, false, true)) Fail("hediye: önce bedava");
+                if (!OdulluReklam.HediyeAl(dh, g1) || OdulluReklam.HediyeAl(dh, g1)) Fail("hediye: bedava günde bir kez");
+                if (!OdulluReklam.Uygun(OdulluReklam.Yer.Hediye, dh, g1, 9, 0, false, false, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Hediye, dh, g1, 1, 0, false, false, true)) Fail("hediye: reklamlı ikinci hediye ilk 3 galibiyetten sonra");
+                OdulluReklam.Izlendi(dh, g1, OdulluReklam.Yer.Hediye);
+                if (OdulluReklam.HediyeAsama(dh, g1) != 2 || OdulluReklam.Uygun(OdulluReklam.Yer.Hediye, dh, g1, 9, 0, false, false, true)) Fail("hediye: reklamlı da günde bir kez");
+                string g2 = OdulluReklam.Gun(new DateTime(2026, 12, 15, 8, 0, 0));
+                if (OdulluReklam.HediyeAsama(dh, g2) != 0) Fail("hediye: yeni gün baştan");
+                // kostüm denemesi günde 2
+                var dd = new OdulluReklam.Durum(); var D = OdulluReklam.Yer.Deneme;
+                for (int i = 0; i < OdulluReklam.DENEME_GUNLUK; i++) { if (!OdulluReklam.Uygun(D, dd, g1, 9, 0, false, false, true)) Fail("deneme: hakkı olmalı " + i); OdulluReklam.Izlendi(dd, g1, D); }
+                if (OdulluReklam.Uygun(D, dd, g1, 9, 0, false, false, true)) Fail("deneme: günde en çok " + OdulluReklam.DENEME_GUNLUK);
+                // ortak tavan: hangi yerden olursa olsun günde TOPLAM_GUNLUK izleme
+                var dt = new OdulluReklam.Durum();
+                for (int i = 0; i < OdulluReklam.TOPLAM_GUNLUK; i++) OdulluReklam.Izlendi(dt, g1, OdulluReklam.Yer.Sezon);
+                if (OdulluReklam.Uygun(dt, g1, 9, 80, false, false, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Final, dt, g1, 9, 80, false, false, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Sezon, dt, g1, 9, 0, false, false, true)) Fail("ortak günlük tavan " + OdulluReklam.TOPLAM_GUNLUK);
+                if (!OdulluReklam.Uygun(dt, g2, 9, 80, false, false, true)) Fail("ortak tavan yeni günde sıfırlanmalı");
+                // kayıt: yeni alanlar gidiş-dönüş, eski 4 alanlı kayıt okunur (toplam = o günün normal izlemeleri)
+                var dk = OdulluReklam.Durum.Oku(dh.Yaz()); if (dk.Yaz() != dh.Yaz() || dk.hediye != 2) Fail("reklam kaydı yeni alanlarla gidiş-dönüş");
+                var de = OdulluReklam.Durum.Oku(g1 + "|4|1|0"); if (de.bugun != 4 || de.ret != 1 || de.Toplam(g1) != 4 || de.Online(g1) != 0) Fail("eski reklam kaydı okunmalı");
+            }
         }
         { var ga = SvGear(14, Kozmetik.Bul(Kozmetik.SAPKA, "sovalye").fiyat + Kozmetik.Bul(Kozmetik.YUZ, "gunes").fiyat + 200); var ha = ga.Hesap(); if (!Kozmetik.Al(ga, Kozmetik.SAPKA, "sovalye", "yok") || !Kozmetik.Al(ga, Kozmetik.YUZ, "gunes", "yok")) Fail("Sv 14'te şövalye kaskı ve güneş gözlüğü alınmalı");
           var hb = ga.Hesap(); if (Gear.Cubuklar(ha).Zip(Gear.Cubuklar(hb), (p, q) => p - q).Any(v => v != 0)) Fail("aksesuar alımı gücü değiştirdi"); }
@@ -1267,12 +1474,27 @@ static class BotMac
             var r = Kozmetik.Rakip(id); if (r == null) { Fail("rakip görünüşü yok: " + id); continue; }
             if (Kozmetik.Bul(Kozmetik.TIP, r.tip) == null || Kozmetik.Bul(Kozmetik.SAC, r.sac) == null || !Gear.GEAR["ayakkabi"].ContainsKey(r.ayakkabi) || (r.sacRenk != null && !Karakter.Gorunum("sac").Any(o => o.id == r.sacRenk)) || (r.ten != null && !Karakter.Gorunum("ten").Any(o => o.id == r.ten))) Fail("rakip görünüşünde bilinmeyen kimlik: " + id);
         }
+        // (6b) 2026-11-15 rakip çeşitliliği: tip maçtan maça değişir, katalogdaki her tip (hayvan ve robot dahil) sırayla gelir, şapka ara sıra
+        foreach (var id in KariyerVeri.Stil.Keys)
+        {
+            int tn = Kozmetik.Liste(Kozmetik.TIP).Length; var gorulen = new HashSet<string>(); string onceki = null; int sapkali = 0;
+            for (int tur = 0; tur < tn * 3; tur++)
+            {
+                var r = Kozmetik.RakipTur(id, tur); if (r == null || Kozmetik.Bul(Kozmetik.TIP, r.tip) == null) { Fail("rakip turu geçersiz tip: " + id + " tur " + tur); break; }
+                if (r.tip == onceki) Fail("rakip tipi ardışık iki maçta aynı: " + id + " tur " + tur); onceki = r.tip; if (tur < tn) gorulen.Add(r.tip);
+                if (r.sapka != null) { sapkali++; if (Kozmetik.Bul(Kozmetik.SAPKA, r.sapka) == null) Fail("rakip şapkası katalogda yok: " + r.sapka); }
+                var r2 = Kozmetik.RakipTur(id, tur); if (r2.tip != r.tip || r2.sapka != r.sapka) Fail("rakip turu belirlenimli değil");
+            }
+            if (gorulen.Count != tn) Fail("rakip " + id + " " + tn + " maçta her tipi görmeli, gördüğü " + gorulen.Count);
+            if (sapkali == 0 || sapkali > tn * 2) Fail("rakip şapkası ara sıra olmalı: " + id + " " + sapkali);
+        }
         // (7) açılış listesi: tip, saç modeli ve ayakkabı türüyle
         var ac4 = Karakter.AcilanlarTurlu(4); if (!ac4.Any(a => a[0] == "Tip" && a[1] == "Uzun ve ince") || !ac4.Any(a => a[0] == "Ayakkabı" && a[1] == "Hafif hız")) Fail("Sv 4 açılışı tip ve ayakkabı içermeli");
         if (Karakter.AcilanlarTurlu(16).Any(a => a[0] == "Ayakkabı")) Fail("ayakkabı RENGİ 'Ayakkabı rengi' etiketiyle olmalı");
         Console.WriteLine("karakter: " + T.Length + " tip (" + bedava + " ücretsiz), " + S.Length + " saç biçimi (garip ≥ " + garipMin + " Tüy), 5 ayakkabı nötr toplamlı, kozmetik güç vermez, kapı/taşıma/rakip tamam");
         KarakterVarliklari(T, S);
-        GercekciAksesuar();
+        FormaDeseni(); GercekciAksesuar();
+        PaylasilanKlip(); CarpismaKuresi();
     }
     // 2026-10-27 (yasin: "Gerçekçi de vücut özellikleri değil de sadece aksesuarlar değişmeli kafa bandı forma bileklik ayakkabı
     // şort tişört raket"): Gerçekçi'de sunulan her aksesuar seçeneğinin bir parçası olmalı. rocketbox.fbx'te ve _clips.json
@@ -1280,9 +1502,58 @@ static class BotMac
     // her kumaşın (klasik hariç) forma dokusu Resources'ta; şort renk listesi geçerli (ilki modelin rengi, Sv 1, kimlikler
     // tekil, renk biçimi #rrggbb), Karakter.GORUNUM_KAT'ta ve yalnız görünüş (karakter.json'da güç alanı yok). Ekran turu
     // (EkranTuru.Gercekci) aynı seçimleri Unity'de açık parça, aktif renderer ve bölge rengiyle ölçer.
+    // 2026-11-21 (boyut, yasin: "oyun boyutunun küçültülmesi"): klipKaynak taşıyan model (maskotlar → tuycuk) kendi animasyonunu
+    // build'e koymaz, kaynağın kliplerini kullanır (KarakterImport, PlayerView.KlipleriBagla). Kaynak var olmalı, kendisi
+    // paylaşmamalı (zincir yok) ve klip listesi (ad, kare aralığı, döngü, poz sayısı) birebir aynı olmalı: Match.CLIP_N ve LOOPS
+    // modelin kendi json'ından okunur, kaynakla ayrışırsa vuruş anı kayar.
+    // 2026-11-21 baş içine girme koruması (PlayerView.GirmeKoru): Tüycük dışındaki her modelin baş küresi carpisma.json'da
+    // olmalı (yeni FBX eklenince tool/karakter/carpisma_olc.py yeniden koşulmazsa kol o modelde başa girer, sessizce).
+    static void CarpismaKuresi()
+    {
+        string R = "unity/BirdieSmash/Assets/Resources/karakter/"; var js = Json.Obj(Json.Parse(System.IO.File.ReadAllText(R + "carpisma.json"))); int n = 0;
+        foreach (var f in System.IO.Directory.GetFiles(R, "*.fbx"))
+        {
+            string ad = System.IO.Path.GetFileNameWithoutExtension(f); if (ad == "tuycuk") continue;   // baş gövdeyle tek parça, ölçülemez
+            if (!js.ContainsKey(ad)) { Fail("baş küresi yok: " + ad + " (tool/karakter/carpisma_olc.py)"); continue; }
+            var b = (List<object>)Json.Obj(js[ad])["bas"]; double r = Convert.ToDouble(b[3]);
+            if (b.Count != 4 || r < .5 || r > 3) Fail("baş küresi yarıçapı tuhaf: " + ad + " " + r); else n++;
+        }
+        Console.WriteLine("baş küresi: " + n + " model");
+    }
+    static void PaylasilanKlip()
+    {
+        string R = "unity/BirdieSmash/Assets/Resources/karakter/"; int n = 0;
+        foreach (var f in System.IO.Directory.GetFiles(R, "*_clips.json"))
+        {
+            var js = Json.Obj(Json.Parse(System.IO.File.ReadAllText(f))); string kay = Json.Str(js, "klipKaynak", null); if (kay == null) continue;
+            string ad = System.IO.Path.GetFileName(f).Replace("_clips.json", ""); n++;
+            if (!System.IO.File.Exists(R + kay + ".fbx") || !System.IO.File.Exists(R + kay + "_clips.json")) { Fail("klip kaynağı yok: " + ad + " → " + kay); continue; }
+            var kj = Json.Obj(Json.Parse(System.IO.File.ReadAllText(R + kay + "_clips.json")));
+            if (Json.Str(kj, "klipKaynak", null) != null) Fail("klip kaynağı zincirli: " + kay);
+            Func<Dictionary<string, object>, string> imza = j => string.Join(";", ((List<object>)j["clips"]).Select(x => { var c = Json.Obj(x); return Json.Str(c, "name", "") + ":" + Json.Num(c, "first", 0) + "-" + Json.Num(c, "last", 0) + ":" + Json.Num(c, "poses", 0) + ":" + (c.ContainsKey("loop") && c["loop"] is bool b && b); }));
+            if (imza(js) != imza(kj)) Fail("paylaşılan klip listesi kaynaktan farklı: " + ad + " → " + kay);
+        }
+        Console.WriteLine("paylaşılan klip: " + n + " model kaynaktan");
+        // 2026-11-21 akşam: paylaşım oyunda kliplerin örneklenmediği görülünce geri alındı (KarakterImport sürüm 4).
+        // 2026-11-29: kök neden (kök nesne adı, PlayerView.KlipleriBagla) düzeldi, altı maskot yeniden Tüycük'ten paylaşır (sürüm 9).
+    }
+
+    static void FormaDeseni()
+    {
+        // 2026-11-21 forma deseni (yasin "önce C, sonra A"): ilk iki öğe kumaşa göre + düz (Sv 1), her kumaşın görünüşü var, kumas alanı gerçek bir kumaş, güç alanı yok.
+        var de = Karakter.Gorunum("desen");
+        if (!Karakter.GORUNUM_KAT.Contains("desen") || de.Length < 9 || de[0].id != "kumas" || de[1].id != "duz") Fail("forma deseni: GORUNUM_KAT'ta, en az 9 öğe, ilk ikisi kumas ve duz");
+        foreach (var k in Gear.GEAR["kumas"].Values) if (k.id != "klasik" && !de.Any(o => o.kumas == k.id && o.id == "k_" + k.id)) Fail("forma deseni: kumaşın görünüşü yok: " + k.id);
+        foreach (var o in de) if (o.kumas != null && !Gear.GEAR["kumas"].ContainsKey(o.kumas)) Fail("forma deseni: bilinmeyen kumaş " + o.kumas);
+        foreach (var x in (List<object>)Json.Obj(Json.Parse(System.IO.File.ReadAllText("tool/veri/karakter.json")))["desen"]) { var d = Json.Obj(x); foreach (var alan in new[] { "etki", "guc", "kontrol", "hiz", "kosu", "enerji" }) if (d.ContainsKey(alan)) Fail("forma deseninde güç alanı: " + alan); }
+        Console.WriteLine("forma deseni: " + de.Length + " öğe (kumaş görünüşü + desen), güç alanı yok");
+    }
     static void GercekciAksesuar()
     {
         string R = "unity/BirdieSmash/Assets/Resources/karakter/";
+        // 2026-11-15 (yasin: "kaldır"): Gerçekçi ve Sade build'den çıktı. Geri gelmesinler: iki dosya ~12 MB FBX.
+        foreach (var m in new[] { "rocketbox", "sade" }) if (System.IO.Directory.GetFiles(R, m + "*").Length > 0) Fail("kaldırılan model yeniden eklenmiş: " + m);
+        if (!System.IO.File.Exists(R + "rocketbox_clips.json")) { Console.WriteLine("gerçekçi aksesuar: model build'de yok, atlandı"); return; }
         var js = Json.Obj(Json.Parse(System.IO.File.ReadAllText(R + "rocketbox_clips.json")));
         var parts = new HashSet<string>(((List<object>)js["parts"]).Select(x => (string)x));
         string fbx = System.Text.Encoding.ASCII.GetString(System.IO.File.ReadAllBytes(R + "rocketbox.fbx"));
@@ -1307,20 +1578,47 @@ static class BotMac
     // parts listesinde hem FBX'in düğüm adlarında (ikili dosyada ad dizgisi) var; tipin varsayılan saç/ayakkabısı geçerli;
     // Ayarlar'ın üç modeli (oyuncak, rocketbox, sade) FBX'iyle var. Ekran turu (EkranTuru.Varyantlar) aynı şeyi Unity'de
     // açılan parça ve aktif renderer sayısıyla ölçer; bu kapı Unity'siz, her derlemede.
+    // 2026-11-20: Core'un bildiği her klip (Match.CLIP_N) modelin FBX'inde olmalı; yeni klip eklenip bir model yeniden
+    // üretilmezse o modelde vuruş anında klip bulunamaz.
+    static void KlipTam(string ad, Dictionary<string, object> js)
+    {
+        var varOlan = new HashSet<string>(((List<object>)js["clips"]).Select(x => Json.Str(Json.Obj(x), "name", null)));
+        foreach (var k in Match.CLIP_N.Keys) if (!varOlan.Contains(k)) Fail(ad + "_clips.json'da klip yok: " + k);
+    }
+    // 2026-11-20 ücretli modeller: Oyuncak 3B ücretsiz ve ilk, ötekiler ücretli; modele taşınan tiplerin sahipliği ve seçimi
+    // korunur (ödenen Tüy boşa gitmez), ikinci çağrı bir şey değiştirmez.
+    static void ModelTasima()
+    {
+        var M = Kozmetik.Liste(Kozmetik.MODEL);
+        if (M.Length < 2 || M[0].id != "oyuncak") Fail("model: ilk öğe Oyuncak 3B olmalı");
+        foreach (var o in M) if (o.id != "oyuncak" && o.fiyat <= 0) Fail("model: ücretsiz maskot " + o.id);
+        foreach (var t in new[] { "kedi", "tavsan", "panda", "robot", "bocek" }) if (Kozmetik.Bul(Kozmetik.TIP, t) != null) Fail("model: tip hâlâ listede " + t);
+        var g = SvGear(1, 0); g.eko.acik.Add("tip:kedi"); g.eko.acik.Add("tip:bocek");
+        if (Kozmetik.TipModel(g, "panda") != "panda") Fail("model: seçili tip modele geçmeli");
+        if (!Kozmetik.Sahip(g, Kozmetik.MODEL, "kedi") || !Kozmetik.Sahip(g, Kozmetik.MODEL, "hamambocegi") || !Kozmetik.Sahip(g, Kozmetik.MODEL, "panda")) Fail("model: tip sahipliği modele taşınmalı");
+        if (Kozmetik.Sahip(g, Kozmetik.MODEL, "robot") || Kozmetik.Sahip(g, Kozmetik.MODEL, "tuycuk")) Fail("model: alınmamış model açılmamalı");
+        int n = g.eko.acik.Count; if (Kozmetik.TipModel(g, "atlet") != null || g.eko.acik.Count != n) Fail("model: taşıma ikinci kez bir şey yapmamalı");
+    }
     static void KarakterVarliklari(KozmetikOge[] T, KozmetikOge[] S)
     {
+        ModelTasima();
         string R = "unity/BirdieSmash/Assets/Resources/karakter/"; if (!System.IO.Directory.Exists(R)) { Fail("Resources/karakter bulunamadı (depo kökünden koş)"); return; }
         int parca = 0;
-        foreach (var m in new[] { "oyuncak", "rocketbox", "sade" }) if (!System.IO.File.Exists(R + m + ".fbx") || !System.IO.File.Exists(R + m + "_clips.json")) Fail("Ayarlar modeli eksik: " + m);
+        foreach (var m in Kozmetik.Liste(Kozmetik.MODEL).Select(o => o.id))
+        {
+            if (!System.IO.File.Exists(R + m + ".fbx") || !System.IO.File.Exists(R + m + "_clips.json")) { Fail("Ayarlar modeli eksik: " + m); continue; }
+            KlipTam(m, Json.Obj(Json.Parse(System.IO.File.ReadAllText(R + m + "_clips.json"))));
+        }
         foreach (var t in T)
         {
             string ad = "oyuncak" + (t.varlik != null ? "_" + t.varlik : "");
             if (!System.IO.File.Exists(R + ad + ".fbx") || !System.IO.File.Exists(R + ad + "_clips.json")) { Fail("beden tipinin FBX'i yok: " + t.id + " → " + ad); continue; }
             var js = Json.Obj(Json.Parse(System.IO.File.ReadAllText(R + ad + "_clips.json")));
+            KlipTam(ad, js);
             var parts = new HashSet<string>(((List<object>)js["parts"]).Select(x => (string)x));
             string fbx = System.Text.Encoding.ASCII.GetString(System.IO.File.ReadAllBytes(R + ad + ".fbx"));
             var tip = js.ContainsKey("tip") ? Json.Obj(js["tip"]) : null;
-            if (tip == null || Json.Str(tip, "id", null) != t.id) Fail(ad + "_clips.json tip kimliği " + (tip != null ? Json.Str(tip, "id", "?") : "yok") + " ≠ " + t.id);
+            if (t.aks == null && (tip == null || Json.Str(tip, "id", null) != t.id)) Fail(ad + "_clips.json tip kimliği " + (tip != null ? Json.Str(tip, "id", "?") : "yok") + " ≠ " + t.id);
             else
             {
                 if (Kozmetik.Bul(Kozmetik.SAC, Json.Str(tip, "sac", null)) == null) Fail(ad + ": tipin varsayılan saçı bilinmiyor " + Json.Str(tip, "sac", null));
@@ -1460,6 +1758,18 @@ static class BotMac
     static bool Hata(Match M) { var p = M.s != null ? M.s.landPred : null; return p == null || (p.net != null && !p.net.ok) || M.IsOut(p.x, p.y, false); }
 
     // Vuruş anı ağır çekimi: yumuşak iniş/çıkış, yeni taban, Hareketi azalt zorluğu değiştirmez (2026-10-26).
+    // 2026-11-14 gece (yasin: "Servis anında rakibin duruşunda anormallik var, anatomiye uygun olmalı"): yorgun pozu (eller
+    // dizde) yalnız sayı arasında; servis kurulduktan sonra karşılayan rakip boşta/karşılama duruşunda bekler.
+    static void ServisDurusu()
+    {
+        var M = new Match(5, new MatchOptions { easy = true });
+        M.server = "me"; M.op.nefes = .2f; M.op.vx = M.op.vy = 0; string c; float ph;
+        M.between = false; M.PickClip(M.op, false, out c, out ph);
+        if (M.s == null && c == "yorgun") Fail("servis kuruluyken yorgun rakip eller dizde bekliyor");
+        string c1 = c; M.between = true; M.PickClip(M.op, false, out c, out ph);
+        if (c != "yorgun") Fail("sayı arasında yorgun pozu kayboldu: " + c);
+        M.between = false; Console.WriteLine("servis duruşu: kurulu " + c1 + ", sayı arası " + c);
+    }
     static void Pencereler()
     {
         const float dt = 1f / 60f;
@@ -1774,6 +2084,29 @@ static class BotMac
             if (donAsim > 0) Fail("koşu: dönüş hızı/kalça ayrışması tavanı aşıldı " + donAsim);
         }
     }
+    // 2026-11-22 (yasin: "nereye yapıldıysa vuruş o directiona aksiyon almalı"): kort yönü (SwipeInput.kortVar) verilince
+    // hedef vuruş noktasından parmak yönündedir. Kenardan dümdüz ileri = çizgi boyu (tx ≈ hx), sağa eğik = hx'in sağı;
+    // uç sapma eski aralıkta (MID ± 3,12); kort yönü yoksa eski ekran oranı (bot ve testler değişmez); blok eski yönünde.
+    static void KortYonu()
+    {
+        Func<float, SwipeInput, ShotPlanR> plan = (hx, sw) =>
+        {
+            var M = new Match(1, new MatchOptions { easy = false });
+            M.s = new Shuttle { x = hx, y = Court.L - 2f, z = 2.5f, vy = 3, vz = -2, from = "op" }; M.me.x = hx; M.me.y = Court.L - 2f;
+            return M.ShotPlan(sw, new Reach(), true);
+        };
+        float sol = Court.SL + .4f;
+        var duz = plan(sol, new SwipeInput { dx = 0, dy = -200, speed = 1.2f, R = 40, kortVar = true, kortR = 0 });
+        if (Math.Abs(duz.tx - sol) > .01f) Fail("kort yönü: kenardan dümdüz clear çizgi boyu gitmedi (tx " + duz.tx + ")");
+        var eski = plan(sol, new SwipeInput { dx = 0, dy = -200, speed = 1.2f, R = 40 });
+        if (Math.Abs(eski.tx - Court.MID) > .01f) Fail("kort yönü yokken eski ekran oranı bozuldu (tx " + eski.tx + ")");
+        var sag = plan(sol, new SwipeInput { dx = 60, dy = -200, speed = 2.2f, R = 40, kortVar = true, kortR = .15f });
+        if (sag.tx <= sol + .3f) Fail("kort yönü: sağa eğik smaç sağa gitmedi (tx " + sag.tx + ")");
+        var uc = plan(Court.MID, new SwipeInput { dx = 300, dy = -100, speed = 1.2f, R = 40, kortVar = true, kortR = 5 });
+        if (uc.tx > Court.MID + 3.12f + .001f) Fail("kort yönü: uç sapma eski aralığı aştı (tx " + uc.tx + ")");
+        Console.WriteLine("kort yönü: düz " + duz.tx.ToString("0.00") + " (hx " + sol.ToString("0.00") + "), eğik smaç " + sag.tx.ToString("0.00") + ", uç " + uc.tx.ToString("0.00"));
+    }
+
     // Vuruş tutarlılığı (2026-10-27, ekran/kosu; yasin "animasyon tutarsızlıklarını gözden geçir ... backhand ve forehand
     // smaç, drive, net drop clear"). Bot maçlarında gösterilen hazırlık klibi kare kare izlenir:
     //  - hazırlıkta el değişimi (forehand ↔ backhand pozu, raket bir yandan öbürüne): önce bende 265, rakipte 286 / ~1100 temas;
@@ -1785,8 +2118,15 @@ static class BotMac
     {
         const float dt = 1f / 60; var R = new Random(7); var gor = new HashSet<string>();
         int[] temas = new int[2], elDeg = new int[2], temasEl = new int[2], hamleDus = new int[2], tarafYanlis = new int[2]; int opAlt = 0, opAltFh = 0;
-        for (int m = 0; m < 8; m++)
+        // Kapsama (2026-12-13): ölçümler ilk 8 maçtan; klip kapsaması gerekirse 24 maça kadar sürer. rth dar bir geometrik
+        // pencere (baş üstü, sol omuz -0,6..-RTH_ERIS): eski çekirdekte de 8 maçta yalnız 1 kez görülüyordu, file önü lobu
+        // (ML raporu düzeltmesi) dağılımı kaydırınca 8 maçta 0'a düştü, 24 maçta 2. Ölçüt gevşemedi, örneklem büyüdü.
+        var gerek = new[] { "smash", "clear", "drop", "jump", "bh_over", "rth", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "bh_drop", "bh_net", "net_spin", "block_govde" };
+        int[] olcum = null;
+        for (int m = 0; m < 24; m++)
         {
+            if (m == 8) { olcum = new[] { temas[0], temas[1], elDeg[0], elDeg[1], temasEl[0], temasEl[1], hamleDus[0], hamleDus[1], tarafYanlis[0], tarafYanlis[1], opAlt, opAltFh }; }
+            if (m >= 8 && gerek.All(k => gor.Contains(k))) break;   // 2026-12-14: bh_drop da beklenir (eskiden döngü onsuz bitip sonra Fail veriyordu)
             var M = new Match(300 + m, new MatchOptions { easy = m % 3 != 2, target = 11 }); int g = 0; var son = new string[2]; var sonPrep = new string[2];
             while (!M.over && g++ < 60 * 60 * 30)
             {
@@ -1808,7 +2148,7 @@ static class BotMac
                     // rth (round-the-head, 2026-11-05): baş üstünde sol omuz tarafı bilerek forehand dışı; RTH_ERIS (+.25 tolerans) içinde doğru taraf.
                     if (c == "rth" ? (yan > .1f || yan < -Match.RTH_ERIS - .25f) : (!bh && yan < -(a.tmZ > 1.95f ? .6f : .25f) || bh && yan > .1f)) tarafYanlis[i]++;
                     if (sonPrep[i] != null && sonPrep[i].StartsWith("bh_") != bh) temasEl[i]++; sonPrep[i] = null;
-                    if (i == 1 && (c == "low" || c == "bh_low" || c == "net" || c == "bh_drive" || c == "drive")) { opAlt++; if (!bh) opAltFh++; }
+                    if (i == 1 && (c == "low" || c == "bh_low" || c == "net" || c == "bh_net" || c == "net_spin" || c == "bh_drive" || c == "drive")) { opAlt++; if (!bh) opAltFh++; }
                 }
                 M.events.Clear();
             }
@@ -1823,7 +2163,7 @@ static class BotMac
         }
         if (hamleDus[1] > temas[1] / 10) Fail("vuruş: rakip hamle hazırlığından ayakta vuruşa dönüyor " + hamleDus[1]);
         if (opAltFh * 2 < opAlt) Fail("vuruş: rakip alçak vuruşların çoğunu backhand vuruyor (%" + (100f * opAltFh / Math.Max(1, opAlt)).ToString("0") + ")");
-        foreach (var need in new[] { "smash", "clear", "drop", "jump", "bh_over", "rth", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge" })
+        foreach (var need in gerek)
             if (!gor.Contains(need)) Fail("vuruş: hiç görülmeyen vuruş klibi " + need);
     }
 
@@ -2020,6 +2360,147 @@ static class BotMac
         if (al != 0) Fail("NetWave.Advance ayırma yapıyor: " + al + " B");
     }
     // ---- ekran/file sonu ----
+    // Kariyer hikâyesi (2026-11-14, Core/Hikaye). Kapı: her turun bölüm başlığı ve hikâye cümlesi var; güç sayısı 1–99, tur
+    // ortalaması tur tur artar, Tur 1 ilk maç ≤ 30, son final ≥ 95; oyuncunun dünya sırası 0 galibiyette ILK_SIRA, galibiyetle hiç
+    // artmaz, 24'te 1; rakip sırası ≥ 2; "son karşılaşma" aynı tarzın önceki basamağı.
+    // 2026-11-20 (yasin: "karşılaşılan her rakip ayrı isme ve özelliklere sahip olmalı ve tabiki finale yaklaştıkça daha zor
+    // rakipler olmalı"): final dışı basamaklar üretilmiş; kariyer boyunca ad tekil (altı adlı rakiple de çakışmaz), her biri bir
+    // özellik taşır, finaller ve Efsaneler adlı; aynı tohum aynı dünyayı, başka tohum başka adları verir; tarz ve merdiven
+    // (taban hız) basamaktan, özellik yalnız kendi alanını çarpar; ardışık iki üretilmiş rakip aynı adı taşımaz.
+    static void Rakiplers()
+    {
+        int t0 = Rakipler.Tohum;
+        foreach (int tohum in new[] { 0, 12345, -77 })
+        {
+            Rakipler.Tohum = tohum;
+            var adlar = new HashSet<string>(); foreach (var st in Match.STIL.Values) if (st.isim != null) adlar.Add(st.isim);
+            int uretilen = 0, maskot = 0; var oz = new HashSet<string>();
+            for (int g = 0; g < KariyerVeri.TUR * KariyerVeri.BASAMAK; g++)
+            {
+                if (!KariyerVeri.Var(g)) continue; var r = KariyerVeri.Rakip(g); var b = KariyerVeri.RakipTaban(g);
+                bool ur = Rakipler.Uretilir(g);
+                if (KariyerVeri.Final(g) || KariyerVeri.Turlar[KariyerVeri.TurOf(g)].adli) { if (ur || r.uretilen || r.isim != Match.STIL[r.id].isim) Fail("final/adli tur adlı rakip olmalı: " + g); continue; }
+                if (!ur || !r.uretilen) { Fail("final dışı basamak üretilmeli: " + g); continue; }
+                uretilen++; if (r.model != null) maskot++; oz.Add(r.ozellik);
+                if (string.IsNullOrEmpty(r.isim) || !adlar.Add(r.isim)) Fail("rakip adı tekil değil: " + r.isim + " (" + g + ", tohum " + tohum + ")");
+                if (r.id != b.id || r.imza != b.imza || r.patron != b.patron) Fail("üretilmiş rakip tarzı/imzası değişti: " + g);
+                if (string.IsNullOrEmpty(r.ozellikAd) || string.IsNullOrEmpty(r.ozellikN)) Fail("özelliğin adı/cümlesi yok: " + g);
+                if (r.gor == null || (r.model == null && (r.gor.tip == null || r.gor.sac == null))) Fail("üretilmiş görünüş eksik: " + g);
+                if (r.model != null && Array.IndexOf(Kozmetik.Liste(Kozmetik.MODEL).Select(m => m.id).ToArray(), r.model) < 0) Fail("katalogda olmayan model: " + r.model);
+                var r2 = KariyerVeri.Rakip(g); if (r2.isim != r.isim || r2.model != r.model || r2.ozellik != r.ozellik || r2.gor.Equals(null)) Fail("aynı basamak aynı rakibi vermeli: " + g);
+            }
+            if (uretilen != Rakipler.UretilenSayi || uretilen != 35) Fail("üretilen basamak sayısı " + uretilen + " (beklenen 35)");
+            if (maskot < 3 || maskot > 18) Fail("maskot payı tuhaf: " + maskot + "/35");
+            if (oz.Count < 5) Fail("özellik çeşidi az: " + oz.Count);
+            var u = UstaYolu.Rakip(0); if (!u.uretilen) Fail("Usta final dışı basamak üretilmeli");
+            Console.WriteLine("rakipler (tohum " + tohum + "): " + uretilen + " üretilmiş, " + maskot + " maskot, " + oz.Count + " özellik; ilk üç " + KariyerVeri.Rakip(0).isim + "/" + KariyerVeri.Rakip(1).isim + "/" + KariyerVeri.Rakip(2).isim + " · " + KariyerVeri.Rakip(0).ozellikAd);
+        }
+        Rakipler.Tohum = 1; string a1 = KariyerVeri.Rakip(0).isim + KariyerVeri.Rakip(7).isim + KariyerVeri.Rakip(14).isim;
+        Rakipler.Tohum = 2; string a2 = KariyerVeri.Rakip(0).isim + KariyerVeri.Rakip(7).isim + KariyerVeri.Rakip(14).isim;
+        if (a1 == a2) Fail("başka tohum başka rakipler vermeli");
+        foreach (var o in Rakipler.Ozellikler)
+        {
+            bool arti = o.hiz > 1 || o.hata < 1 || o.hucum > 1 || o.tepki < 1 || o.yorK < 1 || o.aldatP > 0 || o.uyum > 0;
+            bool eksi = o.hiz < 1 || o.hata > 1 || o.hucum < 1 || o.tepki > 1 || o.yorK > 1;
+            if (!arti || !eksi) Fail("özellik bir artı bir eksi taşımalı: " + o.id);
+        }
+        Rakipler.Tohum = t0;
+    }
+    static void Hikayeler()
+    {
+        float once = -1; string oz = "";
+        for (int t = 0; t < KariyerVeri.Turlar.Length; t++)
+        {
+            var tr = KariyerVeri.Turlar[t]; if (!tr.Var) continue;
+            if (tr.bolum.Length == 0 || tr.hikaye.Length == 0) Fail("bölüm başlığı/hikâye yok: " + tr.ad);
+            float top = 0; for (int b = 0; b < KariyerVeri.BASAMAK; b++) { int g = KariyerVeri.Global(t, b), gc = Hikaye.Guc(g); top += gc; if (gc < 1 || gc > 99) Fail("güç bant dışı " + gc); if (Hikaye.RakipSira(g) < 2) Fail("rakip sırası 1 olamaz (1 oyuncunun)"); }
+            float ort = top / KariyerVeri.BASAMAK; oz += " " + ort.ToString("F0"); if (ort <= once) Fail("güç ortalaması artmadı: " + tr.ad); once = ort;
+        }
+        int son = KariyerVeri.Turlar.Length * KariyerVeri.BASAMAK - 1;
+        if (Hikaye.Guc(0) > 30 || Hikaye.Guc(son) < 95) Fail("güç uçları: ilk " + Hikaye.Guc(0) + ", son " + Hikaye.Guc(son));
+        if (Hikaye.OyuncuSira(0) != Hikaye.ILK_SIRA || Hikaye.OyuncuSira(Hikaye.ZIRVE_GALIBIYET) != 1) Fail("dünya sırası uçları");
+        for (int w = 1; w <= 48; w++) if (Hikaye.OyuncuSira(w) > Hikaye.OyuncuSira(w - 1)) Fail("dünya sırası galibiyetle düştü: " + w);
+        // 2026-11-20: rövanş yalnız adlı rakipler arasında (Avrupa finali Vex → Büyük Kupa finali Vex); üretilmiş rakip ilk kez görülür.
+        int og = Hikaye.OncekiKarsilasma(KariyerVeri.Global(6, 5)); if (og != KariyerVeri.Global(2, 5) || Hikaye.OncekiKarsilasma(KariyerVeri.Global(1, 1)) != -1 || Hikaye.OncekiKarsilasma(0) != -1) Fail("son karşılaşma: " + og);
+        Console.WriteLine("hikâye: tur başına güç ortalaması" + oz + "; dünya sırası 0/6/12/18/24 galibiyet " + Hikaye.OyuncuSira(0) + "/" + Hikaye.OyuncuSira(6) + "/" + Hikaye.OyuncuSira(12) + "/" + Hikaye.OyuncuSira(18) + "/" + Hikaye.OyuncuSira(24));
+    }
+
+    // Güç merdiveni (2026-11-14, yasin: "daha güçlü rakiplerle karşılaştığımı hissetmeliyim zaman geçtikçe"). Kapı: görünen güç
+    // (koşu hızı = g × tarz hızı × 3,2) Tur 2'den itibaren her turun en zayıf rakibi önceki turun en zayıfından güçlü ve
+    // her turun ortalaması öncekinden yüksektir; gizli tepki çarpanı 0,7–1,7 bandında kalır (dengeyi taşır, oyunu bozmaz).
+    static void GucMerdiveni()
+    {
+        float onceOrt = 0, onceAz = 0; string ozet = "";
+        for (int t = 0; t < KariyerVeri.Turlar.Length; t++)
+        {
+            var tr = KariyerVeri.Turlar[t]; if (!tr.Var) continue; float top = 0, enAz = 99;
+            foreach (var k in tr.b) { float v = k.g * KariyerVeri.Stil[k.stil].hiz * 3.2f; top += v; enAz = Math.Min(enAz, v); if (k.tepki < .7f || k.tepki > 1.7f) Fail("gizli tepki çarpanı bant dışı: " + k.yer + " " + k.tepki); }
+            float ort = top / tr.b.Length; ozet += " " + ort.ToString("F2");
+            if (t >= 1 && (ort <= onceOrt || enAz <= onceAz)) Fail("güç merdiveni: " + tr.ad + " ort " + ort.ToString("F2") + ", en az " + enAz.ToString("F2") + " (önceki tur ort " + onceOrt.ToString("F2") + ", en az " + onceAz.ToString("F2") + ")");
+            onceOrt = ort; onceAz = enAz;
+        }
+        Console.WriteLine("güç merdiveni: tur başına rakip koşu hızı ortalaması (m/s)" + ozet);
+    }
+
+    // Geri koşu ve vuruş anatomisi (2026-11-14, yasin: "geri geri koşmak öne gitmekle aynı hızda olmamalı hem bizim user hem
+    // rakip için"; "hangi açılarda hangi vuruşlar yapılabilir"). Kapı: Match.YonK öne 1, yana YON_YAN, geriye YON_GERI, açıyla
+    // tekdüze azalır (iki taraf aynalı); maçta iki oyuncunun da en yüksek geri hızı en yüksek öne hızının YON_GERI'si (+%3)
+    // üstüne çıkmaz; rakip hiçbir vuruşta topa RAKIP_ERIS'ten uzak değildir (eskiden plan yanılırsa uzaktan vururdu); rakip top
+    // gövdesinin ARKA_SMAC'tan çok gerisindeyken smaçlamaz (eski kuralda Kolay rakibin smaçlarının %17'si böyleydi).
+    // 2026-11-14 inceleme (fikir 22:05 #1, #2, #6): oyuncunun gövde gerisi smacı Ev.Hit.arka ile işaretlenir ve "Geç kaldın" yazısı
+    // maçta en çok 2 kez; rakibin başarısız uzanışı "Kurtardı!" yazmaz; rakibin yetişemediği içeri top "YETİŞEMEDİ" sayısıdır
+    // (sayısı Match.yetisSayi ile eşit).
+    static void GeriKosu()
+    {
+        if (Match.YonK(0, -1, true) != 1 || Match.YonK(0, 1, false) != 1 || Math.Abs(Match.YonK(1, 0, true) - Match.YON_YAN) > 1e-5 || Math.Abs(Match.YonK(0, 1, true) - Match.YON_GERI) > 1e-5 || Math.Abs(Match.YonK(0, -1, false) - Match.YON_GERI) > 1e-5) Fail("YonK yön çarpanları");
+        float onceki = 2; for (int a = 0; a <= 180; a += 5) { double r = a * Math.PI / 180; float k = Match.YonK((float)Math.Sin(r), -(float)Math.Cos(r), true); if (k > onceki + 1e-5f) Fail("YonK açıyla artmamalı (" + a + "°)"); onceki = k; }
+        var vmax = new float[2, 2]; int opVurus = 0, uzakVurus = 0, arkaSmac = 0, birak = 0, arkaBen = 0, yetisYazi = 0, yetisToplam = 0; float enUzak = 0;
+        for (int m = 0; m < 6; m++)
+        {
+            var M = new Match(700 + m, new MatchOptions { easy = m % 2 == 0, sert = m % 2 == 1, target = 11 });
+            int gecYazi = 0, yetisM = 0;
+            Shuttle son = null; float ox = M.op.x, oy = M.op.y; int guard = 0;
+            while (!M.over && guard++ < 60 * 60 * 30)
+            {
+                Bot(M, 1f / 60f); M.Update(1f / 60f);
+                float ovx = (M.op.x - ox) * 60, ovy = (M.op.y - oy) * 60; ox = M.op.x; oy = M.op.y;
+                if (M.s != null && !M.s.dead && !M.between)
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float vx = k == 0 ? M.me.vx : ovx, vy = k == 0 ? M.me.vy : ovy, v = (float)Math.Sqrt(vx * vx + vy * vy);
+                        if (v < .5f || v > 12) continue; float c = (k == 0 ? -vy : vy) / v;
+                        if (c > .95f) vmax[k, 0] = Math.Max(vmax[k, 0], v); else if (c < -.95f) vmax[k, 1] = Math.Max(vmax[k, 1], v);
+                    }
+                if (M.s != null && M.s != son)
+                {
+                    son = M.s;
+                    if (!M.s.serve && M.s.from == "op")
+                    {
+                        opVurus++; float d = (float)Math.Sqrt((M.op.x - M.s.hx) * (M.op.x - M.s.hx) + (M.op.y - M.s.hy) * (M.op.y - M.s.hy)); enUzak = Math.Max(enUzak, d);
+                        if (d > Match.RAKIP_ERIS + .05f) uzakVurus++;
+                        if ((M.s.vurus ?? M.s.type) == "smash" && M.s.hz > 1.95f && M.op.y - M.s.hy > Match.ARKA_SMAC + .02f) arkaSmac++;
+                    }
+                }
+                foreach (var e in M.events)
+                {
+                    if (e.kind == Ev.Hit && e.arka) { arkaBen++; if (e.who != "me" || (e.type != "smash")) Fail("arka bayrağı yalnız oyuncunun smacında"); }
+                    if (e.kind == Ev.Text && e.text == "Geç kaldın: topun altına gir") gecYazi++;
+                    if (e.kind == Ev.Text && e.text == "Kurtardı!") Fail("rakibin başarısız uzanışı 'Kurtardı!' yazmamalı");
+                    if (e.kind == Ev.Point && e.text == "YETİŞEMEDİ") yetisM++;
+                }
+                M.events.Clear();
+            }
+            if (gecYazi > 2) Fail("'Geç kaldın' yazısı maçta " + gecYazi + " kez (en çok 2)");
+            if (yetisM > M.yetisSayi) Fail("YETİŞEMEDİ yazısı (" + yetisM + ") yetisSayi'dan (" + M.yetisSayi + ") çok");
+            yetisYazi += yetisM; yetisToplam += M.yetisSayi;
+            birak += M.gecKalma;
+        }
+        Console.WriteLine("geri koşu: en yüksek hız öne/geri ben " + vmax[0, 0].ToString("F1") + "/" + vmax[0, 1].ToString("F1") + ", rakip " + vmax[1, 0].ToString("F1") + "/" + vmax[1, 1].ToString("F1") + " m/s; rakip " + opVurus + " vuruş, en uzak temas " + enUzak.ToString("F2") + " m, yetişemeyip bıraktığı " + birak + ", gövdenin gerisinden smaç " + arkaSmac + "; oyuncunun arka smacı " + arkaBen + ", YETİŞEMEDİ yazısı " + yetisYazi + "/" + yetisToplam);
+        for (int k = 0; k < 2; k++) if (vmax[k, 0] > 0 && vmax[k, 1] > vmax[k, 0] * (Match.YON_GERI + .03f)) Fail((k == 0 ? "ben" : "rakip") + ": geri koşu öne koşudan YON_GERI oranında yavaş değil (" + vmax[k, 1].ToString("F2") + " / " + vmax[k, 0].ToString("F2") + ")");
+        if (uzakVurus > 0) Fail("rakip " + uzakVurus + " kez topa RAKIP_ERIS'ten uzaktan vurdu (en uzak " + enUzak.ToString("F2") + " m)");
+        if (arkaSmac > 0) Fail("rakip top gövdesinin gerisindeyken " + arkaSmac + " kez smaçladı");
+    }
+
     // Online ikiz maç (2026-11-07, Core/Uzak): iki çekirdek birbirine sıralı, gecikmeli (±%25 titreşim) bir kuyrukla bağlanır,
     // iki tarafta da insan benzeri bot oynar. Kapı: her maç biter, iki tarafın sayı dizisi ve son skoru aynalı olarak aynı
     // (uyuşmazlık 0), ralliler gerçek (ortalama ≥ 3 vuruş), paket yükü maç başına 100 KB altında.
@@ -2028,6 +2509,10 @@ static class BotMac
         float[] gec = { 0f, .08f, .15f, .25f };
         var trng = new Random(41);
         int uyusmaz = 0, takilan = 0, mac = 0; long bayt = 0; int vurus = 0, sayi = 0, sapN = 0, diril = 0, yerden = 0; float sapMax = 0, sapTop = 0;
+        // 2026-12-10 (yasin: "online oynarken animasyonlar offline oynandığından farklı akışkanlıkta"): A'nın ekranındaki uzak
+        // rakibin ralli içi akışı. Kare başına konum sıçraması (ışınlanma), hız değişimi (ivme, m/s²) ve vuruş paketinden önce
+        // hazırlık pozunda olma oranı. Eskiden vuruşta temas noktasına ışınlanma ve 10 Hz basamak hızı vardı.
+        float opSicraMax = 0, opHizOnce = float.NaN, opPx = float.NaN, opPy = float.NaN; var opIvme = new List<float>(); int opVurus = 0, opHazir = 0;
         foreach (float L in gec)
         {
             int ralliT = 0, sayiL = 0;
@@ -2049,7 +2534,15 @@ static class BotMac
                     A.uzak.giden.Clear(); B.uzak.giden.Clear();
                     while (yolAB.Count > 0 && yolAB[0].Key <= t) { B.uzak.Al(yolAB[0].Value); yolAB.RemoveAt(0); }
                     while (yolBA.Count > 0 && yolBA[0].Key <= t) { A.uzak.Al(yolBA[0].Value); yolBA.RemoveAt(0); }
-                    foreach (var e in A.events) { if (e.kind == Ev.Point) { sA.Add(e.who); ralliT += (int)e.k; sayiL++; } if (e.kind == Ev.Hit) vurus++; }
+                    bool ralli = A.s != null && !A.between && !A.over && !A.s.serve;
+                    if (ralli && !float.IsNaN(opPx))
+                    {
+                        float dd = (float)Math.Sqrt((A.op.x - opPx) * (A.op.x - opPx) + (A.op.y - opPy) * (A.op.y - opPy)), v = dd / dt;
+                        opSicraMax = Math.Max(opSicraMax, dd); if (!float.IsNaN(opHizOnce)) opIvme.Add(Math.Abs(v - opHizOnce) / dt); opHizOnce = v;
+                    }
+                    else opHizOnce = float.NaN;
+                    opPx = A.op.x; opPy = A.op.y;
+                    foreach (var e in A.events) { if (e.kind == Ev.Point) { sA.Add(e.who); ralliT += (int)e.k; sayiL++; } if (e.kind == Ev.Hit) { vurus++; if (e.who == "op" && A.s != null && !A.s.serve) { opVurus++; if (A.op.prepA > .3f) opHazir++; } } }
                     foreach (var e in B.events) if (e.kind == Ev.Point) sB.Add(e.who == "me" ? "op" : "me");
                     A.events.Clear(); B.events.Clear();
                 }
@@ -2070,6 +2563,13 @@ static class BotMac
         Console.WriteLine("ikiz maç temas sapması ort " + (sapTop / Math.Max(1, sapN)).ToString("0.000") + " m, en çok " + sapMax.ToString("0.000") + " m (" + sapN + " vuruş), payda yetişilen " + yerden + ", görünen düşüşten diriliş " + diril);
         if (diril > sapN / 50) Fail("ikiz maç: düşüşü görünen topların %2'sinden fazlası diriliyor (" + diril + ")");
         if (sapMax > .10f) Fail("ikiz maç: rakibin temas noktası topun yolundan " + sapMax.ToString("0.00") + " m uzak (çekirdekler ayrışıyor)");
+        opIvme.Sort(); float iv99 = opIvme.Count > 0 ? opIvme[(int)(opIvme.Count * .99f)] : 0, hazirOran = (float)opHazir / Math.Max(1, opVurus);
+        Console.WriteLine("ikiz maç uzak rakip akışı: kare sıçraması en çok " + opSicraMax.ToString("0.000") + " m, ivme p99 " + iv99.ToString("0") + " m/s², vuruştan önce hazırlıkta %" + (hazirOran * 100).ToString("0") + " (" + opVurus + " vuruş)");
+        // 2026-12-14 (yasin: "vuruşlarda akıcılık ... online da da sağlamamız lazım"): uzak rakip yayla izlenir (Uzak.YayIzle). Eskiden
+        // ivme p99 ~365 m/s² (çevrimdışı rakip ~49), şimdi ~160. Kapı 250: birinci derece kovalamaya dönüş yakalanır.
+        if (iv99 > 250) Fail("ikiz maç: uzak rakibin hareketi sarsıntılı (ivme p99 " + iv99.ToString("0") + " m/s², sınır 250)");
+        if (opSicraMax > .25f) Fail("ikiz maç: uzak rakip ralli içinde ışınlanıyor (" + opSicraMax.ToString("0.00") + " m tek karede)");
+        if (hazirOran < .5f) Fail("ikiz maç: uzak rakip vuruşların yarısından fazlasına hazırlıksız giriyor (%" + (hazirOran * 100).ToString("0") + ")");
         // Paket gidiş-dönüş: her alan aynen döner, bozuk/eski sürüm paket null
         var p = new UzakPaket { tur = PaketTur.Vurus, sira = 7, hx = 1.5f, hy = 9.2f, hz = 2.1f, vx = -3, vy = -20, vz = 4, servis = false, super = true, slice = true, tip = "smash", vurus = "jump", q = "perfect" };
         var r2 = UzakPaket.Oku(p.Yaz());
@@ -2114,6 +2614,165 @@ static class BotMac
         Console.WriteLine("servis saati: ilk otomatik servis " + ilkOto.ToString("0.0") + " sn, hükmen bitiş " + t.ToString("0") + " sn, skor " + A.sc[0] + "-" + A.sc[1]);
     }
 
+    // Online oturum (2026-11-20, Core/Oturum): iki oturum + iki maç gecikmeli kuyrukla bağlanır, taşıma yok. Kapı: iki taraf
+    // Hazir olur, servis tam bir tarafta, kartlar karşıya geçer, ölçülen gecikme gerçeğe yakın, maç aynalı skorla biter;
+    // bir taraf susunca kalan SESSIZ_KOPMA sonra hükmen kazanır; başka sürümle maç kurulmaz; bozuk bayt oturumu düşürmez.
+    static void Oturumlar()
+    {
+        const float dt = 1f / 60f;
+        foreach (float L in new[] { .04f, .15f })
+        {
+            var oa = new Oturum(11, new OyuncuKarti { ad = "Ayse", seviye = 7 }); var ob = new Oturum(12, new OyuncuKarti { ad = "Bora", seviye = 3 });
+            Match A = null, B = null; float t = 0; int guard = 0;
+            var yolAB = new List<KeyValuePair<float, byte[]>>(); var yolBA = new List<KeyValuePair<float, byte[]>>();
+            while (!(A != null && B != null && A.over && B.over) && guard++ < 60 * 60 * 30)
+            {
+                if (A == null && oa.durum == Oturum.Durum.Hazir) A = new Match(300, new MatchOptions { target = 11, uzak = true, uzakServis = oa.servisBende ? "me" : "op" });
+                if (B == null && ob.durum == Oturum.Durum.Hazir) B = new Match(301, new MatchOptions { target = 11, uzak = true, uzakServis = ob.servisBende ? "me" : "op" });
+                if (A != null) { Bot(A, dt); A.Update(dt); A.events.Clear(); }
+                if (B != null) { Bot(B, dt); B.Update(dt); B.events.Clear(); }
+                oa.Tik(dt, A != null ? A.uzak : null); ob.Tik(dt, B != null ? B.uzak : null); t += dt;
+                foreach (var b in oa.giden) yolAB.Add(new KeyValuePair<float, byte[]>(t + L, b));
+                foreach (var b in ob.giden) yolBA.Add(new KeyValuePair<float, byte[]>(t + L, b));
+                oa.giden.Clear(); ob.giden.Clear();
+                while (yolAB.Count > 0 && yolAB[0].Key <= t) { ob.Al(yolAB[0].Value); yolAB.RemoveAt(0); }
+                while (yolBA.Count > 0 && yolBA[0].Key <= t) { oa.Al(yolBA[0].Value); yolBA.RemoveAt(0); }
+            }
+            string ek = " (gecikme " + (L * 1000).ToString("0") + " ms)";
+            if (A == null || B == null) { Fail("oturum: selamlaşma bitmedi" + ek); continue; }
+            if (oa.servisBende == ob.servisBende) Fail("oturum: servis kurası iki tarafta aynı çıktı" + ek);
+            if (oa.ortak != ob.ortak || oa.ortak < 0) Fail("oturum: ortak sayı (online ortam seçimi) iki tarafta farklı " + oa.ortak + "/" + ob.ortak + ek);
+            if (oa.rakip == null || oa.rakip.ad != "Bora" || ob.rakip == null || ob.rakip.ad != "Ayse" || ob.rakip.seviye != 7) Fail("oturum: oyuncu kartı karşıya geçmedi" + ek);
+            if (!(A.over && B.over)) Fail("oturum: maç bitmedi" + ek);
+            else if (A.hukmen || B.hukmen || A.sc[0] != B.sc[1] || A.sc[1] != B.sc[0]) Fail("oturum: skor uyuşmadı " + A.sc[0] + "-" + A.sc[1] + " / " + B.sc[1] + "-" + B.sc[0] + ek);
+            // Paket kare başında işlenir, cevap sonraki karede yola çıkar: ölçüm gerçeğin 1–1,5 kare (≤ 30 ms) üstündedir.
+            // Bu pay gerçek telefonda da var ve ileri sarmaya girmesi doğru (paket uygulanana dek geçen süre).
+            if (oa.gecikme < L || oa.gecikme - L > .03f || ob.gecikme < L || ob.gecikme - L > .03f) Fail("oturum: ölçülen gecikme " + oa.gecikme.ToString("0.000") + "/" + ob.gecikme.ToString("0.000") + " sn, gerçek " + L);
+            Console.WriteLine("oturum" + ek + ": servis " + (oa.servisBende ? "A" : "B") + ", ölçülen " + (oa.gecikme * 1000).ToString("0") + "/" + (ob.gecikme * 1000).ToString("0") + " ms, skor " + A.sc[0] + "-" + A.sc[1]);
+        }
+        // Kopma: B maçın 5. saniyesinde susar (uygulama kapandı). A en geç SESSIZ_KOPMA + 1 sn sonra hükmen kazanır.
+        {
+            var oa = new Oturum(21, null); var ob = new Oturum(22, null); Match A = null; float t = 0, sus = -1, bitis = -1;
+            for (int i = 0; i < 60 * 40 && bitis < 0; i++)
+            {
+                bool bCanli = sus < 0;
+                if (A == null && oa.durum == Oturum.Durum.Hazir) { A = new Match(310, new MatchOptions { target = 11, uzak = true, uzakServis = "op" }); }
+                if (A != null) { A.Update(dt); A.events.Clear(); if (bCanli && t > 5) sus = t; if (A.over) bitis = t; }
+                oa.Tik(dt, A != null ? A.uzak : null); if (bCanli) ob.Tik(dt, null); t += dt;
+                if (bCanli) foreach (var b in oa.giden) ob.Al(b);
+                if (bCanli) foreach (var b in ob.giden) oa.Al(b);
+                oa.giden.Clear(); ob.giden.Clear();
+            }
+            if (A == null || !A.over || !A.hukmen || A.hukmenKazanan != "me" || oa.kopmaNeden != "sessiz") Fail("oturum kopma: susan rakibe karşı hükmen galibiyet gelmedi");
+            // Sessizlik son gelen bayttan sayılır; o da en çok bir ping aralığı önce gelmiştir.
+            else if (bitis - sus < Oturum.SESSIZ_KOPMA - Oturum.PING_ARALIK - .1f || bitis - sus > Oturum.SESSIZ_KOPMA + .1f) Fail("oturum kopma: " + (bitis - sus).ToString("0.0") + " sn sonra (beklenen ~" + Oturum.SESSIZ_KOPMA + ")");
+            else Console.WriteLine("oturum kopma: rakip sustuktan " + (bitis - sus).ToString("0.0") + " sn sonra hükmen");
+        }
+        // Sürüm ve bozuk veri
+        {
+            var o = new Oturum(31, null); var m = new Oturum(32, null).giden[0]; m[1] = 99; o.Al(m);
+            if (o.durum != Oturum.Durum.Koptu || o.kopmaNeden != "surum") Fail("oturum: başka sürümün Merhaba'sı kabul edildi");
+            var o2 = new Oturum(33, null); o2.Al(null); o2.Al(new byte[0]); o2.Al(new byte[] { 200 }); o2.Al(new byte[] { 201, 1 }); o2.Al(new byte[] { 202 }); o2.Al(new byte[] { 77, 1, 2, 3 });
+            if (o2.durum != Oturum.Durum.Selam) Fail("oturum: bozuk bayt durumu değiştirdi");
+            // Kura berabere: aynı tohum aynı zarı atar; iki taraf yeniden atıp anlaşmalı. Aynı tohum ikinci zarı da eşitler,
+            // bu yüzden B'nin ikinci Merhaba'sı başka tohumdan gelir (gerçekte tohumlar zaten ayrı).
+            var x = new Oturum(40, null); var y = new Oturum(40, null); x.Al(y.giden[0]);
+            if (x.durum != Oturum.Durum.Selam || x.giden.Count != 2) Fail("oturum: berabere kurada yeniden atılmadı");
+            x.Al(new Oturum(41, null).giden[0]);
+            if (x.durum != Oturum.Durum.Hazir) Fail("oturum: yeniden atılan kura anlaşmadı");
+        }
+    }
+
+    // 2026-12-14 dereceli düzeltmeleri (profil değerlendirmesi C4/C5, yasin: "Bu eksiklerimi hepsini düzeltelim").
+    // Kopuş: iki taraf da "rakip ayrıldı" alıyordu; artık kendi ağı yok görünen taraf yenilir, ağı yerinde olan kazanır.
+    // Kısa kesinti (SESSIZ_KOPMA içinde) maçı bozmaz ve birikmiş yokluk bayt gelince sıfırlanır. Sessizlikte konum paketi
+    // bırakılır, vuruş/sayı/çekilme paketi kalır. Dereceli ödülü tabloya uyar. Online'da aldatma seviye kapısı yok.
+    static void DereceliDuzeltmeler()
+    {
+        const float dt = 1f / 60f;
+        // a) Uçak kipi: A'nın ağı t=5'te gider, yol iki yönde kesilir. A kendi yenilgisini, B galibiyetini almalı.
+        {
+            var oa = new Oturum(51, null); var ob = new Oturum(52, null); Match A = null, B = null; float t = 0;
+            for (int i = 0; i < 60 * 40 && !(A != null && A.over && B != null && B.over); i++)
+            {
+                bool yol = t < 5;
+                if (A == null && oa.durum == Oturum.Durum.Hazir) A = new Match(320, new MatchOptions { target = 11, uzak = true, uzakServis = "op" });
+                if (B == null && ob.durum == Oturum.Durum.Hazir) B = new Match(321, new MatchOptions { target = 11, uzak = true, uzakServis = "op" });   // iki taraf da servisi bekler: servis saati işlemez, yalnız kopuş ölçülür
+                if (A != null) { A.Update(dt); A.events.Clear(); }
+                if (B != null) { B.Update(dt); B.events.Clear(); }
+                oa.AgDurumu(!yol, dt); ob.AgDurumu(false, dt);
+                oa.Tik(dt, A != null ? A.uzak : null); ob.Tik(dt, B != null ? B.uzak : null); t += dt;
+                if (yol) { foreach (var b in oa.giden) ob.Al(b); foreach (var b in ob.giden) oa.Al(b); }
+                oa.giden.Clear(); ob.giden.Clear();
+            }
+            if (A == null || B == null || !A.over || !B.over) Fail("kopuş: maçlar bitmedi");
+            else
+            {
+                if (!A.hukmen || A.hukmenKazanan != "op" || !oa.kopusBende) Fail("kopuş: ağı giden taraf galibiyet aldı (" + A.hukmenKazanan + ")");
+                if (!B.hukmen || B.hukmenKazanan != "me" || ob.kopusBende) Fail("kopuş: ağı yerinde olan taraf galibiyet almadı (" + B.hukmenKazanan + ")");
+                if (A.hukmenKazanan == "op" && B.hukmenKazanan == "me") Console.WriteLine("kopuş: uçak kipi = kendi yenilgin, rakibe galibiyet (tek kazanan)");
+            }
+        }
+        // b) Kısa kesinti: A'nın ağı 5–8 sn yok, sonra döner. Kopma olmamalı; sonra B susarsa A (ağı yerinde) kazanmalı.
+        {
+            var oa = new Oturum(53, null); var ob = new Oturum(54, null); Match A = null; float t = 0, bSus = 20; bool kopuKesinti = false;
+            for (int i = 0; i < 60 * 50 && !(A != null && A.over); i++)
+            {
+                bool kesinti = t >= 5 && t < 8, bCanli = t < bSus;
+                if (A == null && oa.durum == Oturum.Durum.Hazir) A = new Match(322, new MatchOptions { target = 11, uzak = true, uzakServis = "op" });
+                if (A != null) { A.Update(dt); A.events.Clear(); }
+                oa.AgDurumu(kesinti, dt);
+                oa.Tik(dt, A != null ? A.uzak : null); if (bCanli) ob.Tik(dt, null); t += dt;
+                if (!kesinti && bCanli) { foreach (var b in oa.giden) ob.Al(b); foreach (var b in ob.giden) oa.Al(b); }
+                oa.giden.Clear(); ob.giden.Clear();
+                if (t > 9 && t < 10 && oa.durum == Oturum.Durum.Koptu) kopuKesinti = true;
+            }
+            if (kopuKesinti) Fail("kopuş: SESSIZ_KOPMA içindeki kısa kesinti maçı bitirdi");
+            else if (A == null || !A.over || !A.hukmen || A.hukmenKazanan != "me" || oa.kopusBende) Fail("kopuş: toparlanan ağın eski kesintisi sonraki kopuşu oyuncuya yazdı");
+            else Console.WriteLine("kopuş: 3 sn kesinti toparlandı, sonra susan rakibe karşı galibiyet");
+        }
+        // c) Sessizlikte giden konum paketi bırakılır, çekilme paketi gider.
+        {
+            var oa = new Oturum(55, null); var ob = new Oturum(56, null); ob.Tik(dt, null); oa.Al(ob.giden[0]); ob.giden.Clear();
+            var A = new Match(323, new MatchOptions { target = 11, uzak = true, uzakServis = "op" });
+            int konumCanli = 0, konumSessiz = 0; bool ayrildiGitti = false;
+            for (int i = 0; i < 60 * 3; i++)
+            {
+                A.Update(dt); A.events.Clear(); if (i == 60 * 3 - 1) A.Ayril();
+                oa.Tik(dt, A.uzak);
+                foreach (var b in oa.giden) if (b.Length > 1 && b[0] == UzakPaket.SURUM) { if (b[1] == (byte)PaketTur.Konum) { if (oa.Sessiz > Oturum.SESSIZ_KONUM_BIRAK) konumSessiz++; else konumCanli++; } if (b[1] == (byte)PaketTur.Ayrildi) ayrildiGitti = true; }
+                oa.giden.Clear();
+                if (i < 20) oa.Al(new byte[] { 201, 0, 0, 0, 0 });   // ilk 1/3 sn rakipten ping: canlı
+            }
+            if (konumCanli == 0) Fail("konum bırakma: canlı bağlantıda konum gitmedi");
+            if (konumSessiz > 0) Fail("konum bırakma: sessizlikte " + konumSessiz + " konum paketi kuyruğa girdi");
+            if (!ayrildiGitti) Fail("konum bırakma: sessizlikte çekilme paketi de düştü");
+        }
+        // d) Dereceli ödülü: galibiyet 60/80 (+50 günün ilki bir kez), yenilgi 25/30, erken hükmen galibiyet = yenilgi ödülü, kendi çekilmem 0.
+        {
+            var g = new Gear(new BellekKayit(), 0); g.eko.gun = "x"; var gun = new DateTime(2026, 12, 14);
+            var o1 = g.DereceliOdul(true, false, 15, gun); var o2 = g.DereceliOdul(true, false, 15, gun);
+            var o3 = g.DereceliOdul(false, false, 15, gun); var o4 = g.DereceliOdul(true, true, 3, gun); var o5 = g.DereceliOdul(true, true, 12, gun);
+            int t0 = g.eko.tuy; var o6 = g.DereceliOdul(false, true, 12, gun);
+            if (o1.tuy != Gear.DER_TUY_G + 50 || o1.xp != Gear.DER_XP_G) Fail("dereceli ödül: günün ilk galibiyeti " + o1.tuy + "/" + o1.xp);
+            if (o2.tuy != Gear.DER_TUY_G) Fail("dereceli ödül: günün ilki iki kez verildi");
+            if (o3.tuy != Gear.DER_TUY_M || o3.xp != Gear.DER_XP_M) Fail("dereceli ödül: yenilgi " + o3.tuy + "/" + o3.xp);
+            if (o4.tuy != Gear.DER_TUY_M) Fail("dereceli ödül: erken hükmen galibiyet tam ödül aldı");
+            if (o5.tuy != Gear.DER_TUY_G) Fail("dereceli ödül: geç hükmen galibiyet tam ödül almadı");
+            if (o6.tuy != 0 || o6.xp != 0 || g.eko.tuy != t0) Fail("dereceli ödül: kendi çekilmem ödül verdi");
+            // Çevrimdışı 11 sayılık maçtan az kalmalı (anlaşmalı dereceli en kârlı yol olmasın).
+            var h = new Gear(new BellekKayit(), 0); h.eko.gun = gun.Year + "-" + gun.Month + "-" + gun.Day; var hz = h.Odul(true, false, 11, true, 0, 0, gun);
+            if (Gear.DER_TUY_G >= hz.tuy || Gear.DER_TUY_M >= h.Odul(false, false, 11, true, 0, 0, gun).tuy) Fail("dereceli ödül hızlı maçtan yüksek: " + Gear.DER_TUY_G + " / " + hz.tuy);
+            Console.WriteLine("dereceli ödül: galibiyet " + Gear.DER_TUY_G + " Tüy, yenilgi " + Gear.DER_TUY_M + " (hızlı maç 11 sayı " + hz.tuy + ")");
+        }
+        // e) Online'da aldatma seviye kapısı yok (ekipman herkes için nötr); çevrimdışında kapı durur.
+        foreach (var t in Aldatma.Liste)
+        {
+            var M = HileSahne(t, t.sv - 1, HILE_IYI, 1); M.uzak = new UzakBag();
+            var D = M.HileDenetle(t); if (D.neden == "seviye") Fail(t.id + ": online maçta seviye kapısı duruyor");
+        }
+    }
+
     // Lig (Core/Lig): Glicko-2 Glickman'ın örneğine uyar; gerçek beceri farkında puan doğru sıralanır; kupa kazanınca artar,
     // lig tabanının altına inmez; yerleştirme 5 maç; sezon sonu yumuşak sıfırlama; kayıt gidiş-dönüş.
     static void Ligler()
@@ -2155,6 +2814,47 @@ static class BotMac
         if (Lig.Oku("bozuk").r != 1500) Fail("bozuk lig kaydı varsayılana dönmeli");
     }
 
+    // Lig sezonu (2026-12-14, Core/Sezon): takvim herkese aynı (28 gün, 2026-12-14 UTC); eski kayıt (sezon -1) ilk denetimde
+    // kesilmez; biten sezonda kupa %60, ödül en yüksek lige göre ve yalnız ilk biten sezona; saat geri alınınca dokunulmaz;
+    // hiç oynamayan oyuncu yeni sezonda ödül almaz (rozet -1). Kayıt 8 alan, eski 7 alanlı okunur. Lig iCloud görüntüsünde,
+    // kopya seçimi XP değil dereceli maç sayısıyla (LigSec).
+    static void Sezonlar()
+    {
+        var t0 = new DateTime(2026, 12, 14, 0, 0, 0, DateTimeKind.Utc);
+        if (Sezon.No(t0) != 0 || Sezon.No(t0.AddDays(27.99)) != 0 || Sezon.No(t0.AddDays(28)) != 1 || Sezon.No(t0.AddSeconds(-1)) != -1) Fail("sezon: numara");
+        if (Sezon.Bitis(0) != t0.AddDays(28) || Sezon.Kalan(t0.AddDays(27)) != TimeSpan.FromDays(1)) Fail("sezon: bitiş/kalan");
+        if (Sezon.Odul(-1) != 0 || Sezon.Odul(0) != 50 || Sezon.Odul(5) != 500 || Sezon.Odul(99) != 500) Fail("sezon: ödül tablosu");
+        // eski kayıt: sezon yazılır, kupa aynı, ödül yok
+        var e = Lig.Oku("1600;80;0.06;1900;1800;20;4"); if (e.sezon != -1) Fail("sezon: 7 alanlı kayıt -1 okunmalı");
+        var d = Sezon.Denetle(e, t0.AddDays(3)); if (!d.degisti || d.tuy != 0 || e.kupa != 1900 || e.sezon != 0) Fail("sezon: eski kayıt ilk denetimde kesilmemeli");
+        if (Sezon.Denetle(e, t0.AddDays(10)).degisti) Fail("sezon: aynı sezonda değişmemeli");
+        // sezon biter
+        d = Sezon.Denetle(e, t0.AddDays(30));
+        if (d.biten != 0 || d.rozet != 4 || d.tuy != 350 || e.kupa != 1140 || e.taban != 700 || e.sezon != 1 || e.enYuksekLig != -1) Fail("sezon: bitiş " + d.rozet + " " + d.tuy + " " + e.kupa);
+        // oynamadan bir sezon daha: ödül yok, kupa yine %60
+        d = Sezon.Denetle(e, t0.AddDays(58)); if (d.tuy != 0 || e.kupa != 684 || e.sezon != 2) Fail("sezon: oynamayan ödül almamalı");
+        // saat geri: dokunma
+        if (Sezon.Denetle(e, t0.AddDays(1)).degisti || e.sezon != 2) Fail("sezon: saat geri alınınca geri sarılmamalı");
+        // çok sezon atlama: tek ödül
+        var u = new LigDurum { mac = 30, kupa = 2600, taban = 2500, enYuksekLig = 5, sezon = 0 };
+        d = Sezon.Denetle(u, t0.AddDays(28 * 5 + 1)); if (d.tuy != 500 || u.sezon != 5 || u.kupa >= 2600 * .6) Fail("sezon: çok sezon atlama " + d.tuy + " " + u.kupa);
+        // yeni sezonda oynayan rozet alır
+        var o = new LigDurum { mac = 10, kupa = 800, taban = 700, enYuksekLig = -1, sezon = 3 }; Lig.Sonuc(o, new LigDurum(), true);
+        if (o.enYuksekLig != Lig.LigNo(o.kupa)) Fail("sezon: yeni sezonda ilk maç rozet yazmalı");
+        // kayıt gidiş-dönüş
+        var g = Lig.Oku(Lig.Yaz(o)); if (g.sezon != 3 || g.enYuksekLig != o.enYuksekLig) Fail("sezon: kayıt gidiş-dönüş");
+        // bulut: lig görüntüde, LigSec mac > sezon > yerel
+        if (Array.IndexOf(BulutKayit.METIN, Lig.ANAHTAR) < 0) Fail("bulut: lig buluta gitmeli");
+        Func<string, string> gor = lig => BulutKayit.Goruntu(k => k == Lig.ANAHTAR ? lig : k == "tuytop_ekonomi" ? "{\"tuy\":5,\"xp\":100}" : null, k => null);
+        string az = Lig.Yaz(new LigDurum { mac = 3, sezon = 1 }), cok = Lig.Yaz(new LigDurum { mac = 9, sezon = 1 }), yeni = Lig.Yaz(new LigDurum { mac = 3, sezon = 2 });
+        if (BulutKayit.LigSec(az, gor(cok)) != cok || BulutKayit.LigSec(cok, gor(az)) != cok) Fail("bulut: çok maçlı lig kazanmalı");
+        if (BulutKayit.LigSec(az, gor(yeni)) != yeni || BulutKayit.LigSec(az, gor(az)) != az) Fail("bulut: eşit maçta yeni sezon, yine eşitse yerel");
+        if (BulutKayit.LigSec(null, gor(az)) != az || BulutKayit.LigSec(az, gor(null)) != az || BulutKayit.LigSec(az, null) != az) Fail("bulut: lig yoksa olan kalmalı");
+        var ac = new Dictionary<string, string>(); BulutKayit.Ac(gor(cok), (k, v) => ac[k] = v, (k, v) => { });
+        if (!ac.ContainsKey(Lig.ANAHTAR) || ac[Lig.ANAHTAR] != cok) Fail("bulut: lig yeni cihaza açılmalı");
+        Console.WriteLine("sezon: 28 gün, ödül " + string.Join("/", Sezon.ODUL) + " Tüy, eski kayıt kesilmez, lig iCloud'da");
+    }
+
     // Oyuncu kartı (Core/OyuncuKarti): gidiş-dönüş; bilinmeyen kategori/öğe, uzun ve ayırıcı içeren değerler, eski sürüm düşer.
     static void Kartlar()
     {
@@ -2170,11 +2870,86 @@ static class BotMac
         if (o.seviye != 12 || o.kupa != 740 || o.model != "oyuncak" || o.unvan != Karakter.Unvanlar[0].id) Fail("kart alanları döndü değil");
         if (!o.gorunus.ContainsKey(Kozmetik.TIP) || o.gorunus[Kozmetik.TIP] != T[T.Length - 1].id || o.gorunus["raket"] != raket || o.gorunus["ten"] != "dogal") Fail("kart görünüşü döndü değil");
         if (o.gorunus.ContainsKey("sihir") || o.gorunus.ContainsKey(Kozmetik.SAPKA)) Fail("kart bilinmeyen kategori/öğe taşıdı");
+        // 2026-11-30 (yasin: online rakip kostümleri, sevinci ve smaç hareketini görmüyordu): Online.Kartim artık her Dolap kategorisini
+        // yazıyor. Her kategorinin en uzun kimliği + görünüm renkleri + ayakkabı görünüşü 1024 bayt sınırına sığmalı ve aynen dönmeli.
+        var tam = new OyuncuKarti { ad = "Ayse Nur Yilmaz12", model = "panda", seviye = 30, kupa = 1200 };
+        foreach (var kat in Kozmetik.KAT) { string en = null; foreach (var oge in Kozmetik.Liste(kat)) if (en == null || oge.id.Length > en.Length) en = oge.id; if (en != null) tam.gorunus[kat] = en; }
+        foreach (var kat in Karakter.GORUNUM_KAT) { var l = Karakter.Gorunum(kat); if (l.Length > 0) tam.gorunus[kat] = l[l.Length - 1].id; }
+        string tamY = tam.Yaz(); var tamO = OyuncuKarti.Oku(tamY);
+        if (tamO == null) Fail("tam görünüşlü kart okunamadı (" + tamY.Length + " bayt)");
+        else foreach (var kat in Kozmetik.KAT) if (tam.gorunus.ContainsKey(kat) && (!tamO.gorunus.ContainsKey(kat) || tamO.gorunus[kat] != tam.gorunus[kat])) Fail("kart kategorisi dönmedi: " + kat);
+        if (tamY.Length > 700) Fail("tam kart " + tamY.Length + " bayt; Oku sınırı 1024, yeni kategoriye pay kalmalı");
         if (OyuncuKarti.Oku("2|a|1|-1|||") != null || OyuncuKarti.Oku("1|a|1") != null || OyuncuKarti.Oku(new string('x', 2000)) != null) Fail("kart bozuk/eski sürümü kabul etti");
         var h = OyuncuKarti.Oku("1|Ali|500|99999999|uzayli|yok|tip=../../etc,sac_model=" + S[0].id);
         if (h == null || h.seviye != 99 || h.kupa != 99999 || h.model != null || h.unvan != null || h.gorunus.ContainsKey("tip") || !h.gorunus.ContainsKey(Kozmetik.SAC)) Fail("kart sınırları uygulanmadı");
         if (Encoding.UTF8.GetByteCount(y) > 300) Fail("kart 300 baytı aştı");
     }
 
+    // 2026-12-14 ilk oturum (profil değerlendirmesi B1, B4): ilk maç yalnız ilk maçta kolaylaşır; maç vuruşlarından hız ölçüsü
+    // az veriyle sonuç vermez, ayrışan veride yumuşak (±%25) bir çarpan verir, ayrışmayanda 0 (varsayılan eşik kalır).
+    static void IlkOturum()
+    {
+        var o = new MatchOptions { ilk = true, rakipK = 1, lastik = .7f, sert = true, yardim = 0 }; IlkMac.Uygula(o);
+        if (o.rakipK != IlkMac.RAKIP_K || o.lastik != 1 || o.sert != false || o.yardim != IlkMac.YARDIM) Fail("ilk maç ayarları uygulanmadı");
+        var n = new MatchOptions { ilk = false, rakipK = 1, lastik = .7f, yardim = 0 }; IlkMac.Uygula(n);
+        if (n.rakipK != 1 || n.lastik != .7f || n.yardim != 0) Fail("ilk olmayan maç kolaylaştı");
+        var az = new List<float>(); for (int i = 0; i < HizOlcek.PASIF_N - 1; i++) az.Add(i % 2 == 0 ? .5f : 2.5f);
+        if (HizOlcek.Pasif(az) != 0) Fail("az vuruşla pasif ölçü sonuç verdi");
+        var ayn = new List<float>(); for (int i = 0; i < 40; i++) ayn.Add(1.2f);
+        if (HizOlcek.Pasif(ayn) != 0) Fail("ayrışmayan vuruşlarla pasif ölçü sonuç verdi");
+        var yv = new List<float>(); for (int i = 0; i < 40; i++) yv.Add(i < 12 ? .35f + .01f * i : .9f + .02f * i);
+        float k = HizOlcek.Pasif(yv);
+        if (!(k >= HizOlcek.PASIF_ALT && k <= HizOlcek.PASIF_UST)) Fail("pasif ölçü sınır dışı: " + k);
+        if (!(k > 0 && k < 1)) Fail("yavaş parmakta pasif ölçü 1'in altında olmalı: " + k);
+        var hz = new List<float>(); for (int i = 0; i < 40; i++) hz.Add(i < 12 ? 1.1f + .02f * i : 2.6f + .05f * i);
+        float k2 = HizOlcek.Pasif(hz);
+        if (!(k2 > 1 && k2 <= HizOlcek.PASIF_UST)) Fail("hızlı parmakta pasif ölçü 1'in üstünde ve sınır içinde olmalı: " + k2);
+    }
+
     static float Hyp(float x, float y) { return (float)Math.Sqrt(x * x + y * y); }
+    // 2026-12-14 analitik (Core/Olcum, yasin: "Analitik ekle"): rıza gelmeden hiçbir şey gönderilmez (yalnız bellekte, tavanlı),
+    // rıza açılınca sırayla gider, kapanınca kuyruk silinir; ekran süresi yalnız ad değişince yazılır, arka plan süreyi durdurur;
+    // huni adımı kurulum başına bir kez; adlar servis kuralına uyar; teklif yok nedeni OdulluReklam.Uygun ile çelişmez.
+    class OlcumToplayici : IOlcumHedef { public readonly List<OlcumOlay> l = new List<OlcumOlay>(); public void Gonder(OlcumOlay o) { l.Add(o); } }
+    static void Olcumler()
+    {
+        double saat = 0; var bayrak = new Dictionary<string, int>(); var top = new OlcumToplayici();
+        Olcum.Sifirla(); Olcum.Saat = () => saat; Olcum.AnahtarOku = k => bayrak.ContainsKey(k) ? bayrak[k] : 0; Olcum.AnahtarYaz = (k, v) => bayrak[k] = v; Olcum.hedef = top; Olcum.Ortak = null;
+        Olcum.Acilis(); Olcum.Ekran("oyna");
+        for (int i = 0; i < 60; i++) Olcum.Ekran("oyna");   // her kare çağrı: tek olay
+        if (top.l.Count != 0) Fail("ölçüm: rıza yokken gönderildi (" + top.l.Count + ")");
+        if (Olcum.KuyrukN != 3) Fail("ölçüm: kuyruk 3 olmalı (oturum, huni, ekran), " + Olcum.KuyrukN);
+        saat = 12.34; Olcum.Ekran("dukkan");
+        Olcum.IzinVer(1);
+        if (Olcum.KuyrukN != 0 || top.l.Count != 5) Fail("ölçüm: rıza açılınca kuyruk gitmedi (" + top.l.Count + ")");
+        var kap = top.l.FirstOrDefault(o => o.ad == "ekran_kapandi");
+        if (kap == null || kap.Yazi("ekran") != "oyna" || Math.Abs(kap.Sayi("sure_sn") - 12.3) > .001) Fail("ölçüm: ekran süresi yanlış " + (kap != null ? kap.Yazi("sure_sn") : "yok"));
+        if (top.l[0].ad != "oturum_basladi") Fail("ölçüm: kuyruk sırası bozuk");
+        saat = 20; Olcum.ArkaPlan(true); saat = 500; Olcum.ArkaPlan(false); saat = 503; Olcum.Ekran("oyna");
+        var dk = top.l.Where(o => o.ad == "ekran_kapandi" && o.Yazi("ekran") == "dukkan").ToList();
+        if (dk.Count != 2 || Math.Abs(dk[0].Sayi("sure_sn") - 7.7) > .001 || Math.Abs(dk[1].Sayi("sure_sn") - 3) > .001) Fail("ölçüm: arka plan süreyi durdurmadı");
+        if (!top.l.Any(o => o.ad == "oturum_basladi" && o.Yazi("neden") == "donus")) Fail("ölçüm: 480 sn arkadan dönüş yeni oturum değil");
+        if (Olcum.Huni("ilk_acilis")) Fail("ölçüm: huni adımı iki kez sayıldı");
+        if (!Olcum.Huni("ilk_satin_alma") || Olcum.HuniNo("ilk_satin_alma") <= Olcum.HuniNo("ilk_dukkan")) Fail("ölçüm: huni sırası");
+        if (Olcum.Temiz("Tüy dükkânı › Paket 1.000") != "tuy_dukkani_paket_1_000" || Olcum.Temiz("10 sayı") != "n10_sayi" || Olcum.Temiz("") != "yok") Fail("ölçüm: ad temizliği " + Olcum.Temiz("Tüy dükkânı › Paket 1.000"));
+        foreach (var o in top.l) if (Olcum.Temiz(o.ad) != o.ad) Fail("ölçüm: geçersiz olay adı " + o.ad);
+        Olcum.Reklam(Olcum.Y_HEDIYE, Olcum.R_TAMAMLANDI, "tuy", 40);
+        var rk = top.l.Last(); if (rk.tur != Olcum.REKLAM || rk.Yazi("yer") != "hediye" || rk.Sayi("tuy") != 40) Fail("ölçüm: reklam olayı alanları");
+        Olcum.IzinVer(-1); int n = top.l.Count; Olcum.Dugme("Oyna", "oyna"); Olcum.Ekran("kariyer");
+        if (top.l.Count != n || Olcum.KuyrukN != 0) Fail("ölçüm: rıza kapalıyken olay tutuldu");
+        Olcum.IzinVer(0); for (int i = 0; i < Olcum.KUYRUK_AZAMI + 50; i++) Olcum.Dugme("x", "y");
+        if (Olcum.KuyrukN != Olcum.KUYRUK_AZAMI) Fail("ölçüm: kuyruk tavanı aşıldı");
+        // teklif yok nedeni: Uygun true iken null, false iken bir neden
+        var d = new OdulluReklam.Durum(); string g = "2026-12-14"; int celiski = 0;
+        foreach (var yer in new[] { OdulluReklam.Yer.Normal, OdulluReklam.Yer.Online, OdulluReklam.Yer.Final })
+            for (int gal = 0; gal < 6; gal += 2) for (int tuy = 0; tuy <= 120; tuy += 30) foreach (bool bi in new[] { false, true }) foreach (bool hz in new[] { false, true }) for (int sus = 0; sus < 2; sus++)
+            {
+                d.sus = sus; bool u = OdulluReklam.Uygun(yer, d, g, gal, tuy, bi, false, hz); string ne = Olcum.TeklifYokNeden(yer, d, g, gal, tuy, bi, hz);
+                if (u != (ne == null)) celiski++;
+            }
+        if (celiski > 0) Fail("ölçüm: teklif yok nedeni Uygun ile " + celiski + " durumda çelişiyor");
+        Olcum.Sifirla(); Olcum.hedef = null;
+        Console.WriteLine("ölçüm: kuyruk " + Olcum.KUYRUK_AZAMI + ", huni " + Olcum.HUNI_SIRA.Length + " adım, yeni oturum " + Olcum.YENI_OTURUM_SN + " sn");
+    }
+
 }

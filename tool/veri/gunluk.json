@@ -1,5 +1,5 @@
 {
- "_not": "Günün maçı (komple-oyun tasarımı §3.5, Ek A.4; adım 8, 2026-10-26). Cihazın yerel günü tohumdur (sunucu yok): aynı gün herkes aynı rakip, saha, g ve değiştiriciyle oynar (Core/Gunluk, kendi karma fonksiyonu: System.Random'ın tohum algoritmasına bağlı kalınmaz). Arka arkaya iki gün aynı değiştirici ya da aynı rakip gelmez. Ödül günde bir kez, kazanınca (odul); seri yok, kaçırma cezası yok, özel ödül yok, sıralama tablosu yok. Değiştiricilerin hepsi var olan sistemlerden: sayı değeri (altin, file, uzun), Usta zorluğu (usta), imza sıklığı (patron), nefes (nefes), aldatma (aldat, 2026-11-08: oyuncu rakibi aldattıysa ve rakip topa dönemediyse sayı 2; döngü 6 → 7 gün, 1.0 yayından önce eklendi ki sürümler arası \"herkes aynı maç\" bozulmasın). uzunluk = maç uzunluğu. Metinler Türkçe anahtar, çeviri Lang.UNITY_EK. g 2026-10-27: 0,95–1,15 → 0,72–0,88 (kariyer.json notu: vuruş penceresi ağır çekimi hafifleyince basamak g'leri ortalama ×0,76 yeniden ölçüldü; Günün maçı aynı oranla). senaryolar (2026-11-10): maçı başlangıç durumuyla değiştirenler; döngüye GİRMEZ (7 gün kalır), yalnız kariyer basamağı kullanır (kariyer.json degistirici), ad/açıklama buradan okunur.",
+ "_not": "Günün maçı (komple-oyun tasarımı §3.5, Ek A.4; adım 8, 2026-10-26). Cihazın yerel günü tohumdur (sunucu yok): aynı gün herkes aynı rakip, saha, g ve değiştiriciyle oynar (Core/Gunluk, kendi karma fonksiyonu: System.Random'ın tohum algoritmasına bağlı kalınmaz). Arka arkaya iki gün aynı değiştirici ya da aynı rakip gelmez. Ödül günde bir kez, kazanınca (odul); seri yok, kaçırma cezası yok, özel ödül yok, sıralama tablosu yok. Değiştiricilerin hepsi var olan sistemlerden: sayı değeri (altin, file, uzun), Usta zorluğu (usta), imza sıklığı (patron), nefes (nefes), aldatma (aldat, 2026-11-08: oyuncu rakibi aldattıysa ve rakip topa dönemediyse sayı 2; döngü 6 → 7 gün, 1.0 yayından önce eklendi ki sürümler arası \"herkes aynı maç\" bozulmasın). uzunluk = maç uzunluğu (2026-12-14: hepsi 5, Günün maçı her gün kısa, ~2 dk; profil değerlendirmesi B6). odul 2026-12-14: 40 → 100 Tüy (tool/ekonomi_denge.py, kozmetik payı; günlük dönüş nedeni). Metinler Türkçe anahtar, çeviri Lang.UNITY_EK. g 2026-10-27: 0,95–1,15 → 0,72–0,88 (kariyer.json notu: vuruş penceresi ağır çekimi hafifleyince basamak g'leri ortalama ×0,76 yeniden ölçüldü; Günün maçı aynı oranla). senaryolar (2026-11-10): maçı başlangıç durumuyla değiştirenler; döngüye GİRMEZ (7 gün kalır), yalnız kariyer basamağı kullanır (kariyer.json degistirici), ad/açıklama buradan okunur.",
  "rakipler": [
   "smasci",
   "duvar",
@@ -19,7 +19,7 @@
   "park"
  ],
  "odul": {
-  "tuy": 40,
+  "tuy": 100,
   "xp": 30
  },
  "degistiriciler": [
@@ -27,18 +27,18 @@
    "id": "altin",
    "ad": "Altın ralli",
    "aciklama": "Her 3. sayı 2 sayılır",
-   "uzunluk": 11
+   "uzunluk": 5
   },
   {
    "id": "file",
    "ad": "Yalnız file",
    "aciklama": "File önünden alınan sayı 2",
-   "uzunluk": 11
+   "uzunluk": 5
   },
   {
    "id": "usta",
    "ad": "Usta günü",
-   "aciklama": "Usta zorluk: koşmak da sende",
+   "aciklama": "Rakip Usta gücünde",
    "uzunluk": 5
   },
   {
@@ -51,7 +51,7 @@
    "id": "uzun",
    "ad": "Uzun ralli",
    "aciklama": "Ralli 8 vuruşa ulaşırsa sayı 2",
-   "uzunluk": 11
+   "uzunluk": 5
   },
   {
    "id": "nefes",
@@ -63,7 +63,7 @@
    "id": "aldat",
    "ad": "Aldatma günü",
    "aciklama": "Rakibi aldatıp aldığın sayı 2",
-   "uzunluk": 11
+   "uzunluk": 5
   }
  ],
  "senaryolar": [

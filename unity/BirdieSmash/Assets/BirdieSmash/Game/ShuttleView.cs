@@ -24,6 +24,7 @@ namespace BirdieSmash.Game
     {
         public const float G = 3.2f, L = .066f * G, Rt = .032f * G, Rb = .012f * G, Rc = .0135f * G;
         public static bool SLICE_TAKLA = true;
+        static readonly Color RAKIP_IZ = new Color(.914f, .608f, 1f);   // Hud.RAKIP_HUD #E99BFF; rakibin smaç izi (2026-11-15)
         Transform body; GameObject lines; readonly GameObject[] ghosts = new GameObject[3]; Material[] ghostM = new Material[3];
         Transform shadow; Material shadowM; LineRenderer trail, hLine, gLine, ring, ringS, prevRing, prevX1, prevX2; Transform ringFill, ringNokta; Material ringFillM, ringNoktaM, ringSM, prevM; LineRenderer erIc, erDis, ayakL, ayakR; Material ayakM, ayakDolguM; Transform ayakDolguL, ayakDolguR;
         readonly List<Vector3> trailPts = new List<Vector3>(); readonly List<float> trailT = new List<float>();
@@ -44,8 +45,11 @@ namespace BirdieSmash.Game
             body = new GameObject("govde").transform; body.SetParent(transform, false);
             var tuy = Kit.Lit(new Color(.97f, .97f, .955f), .12f); var ic = Kit.Lit(new Color(.74f, .75f, .76f), .05f); var sap = Kit.Lit(new Color(.98f, .97f, .93f), .2f);
             var mantar = Kit.Lit(Kit.Hex("#f1dcb4"), .35f); var serit = Kit.Lit(new Color(.2f, .27f, .5f), .3f);
-            var go = Kit.MeshObj("tuyler", body, Feathers(), tuy, true); go.GetComponent<MeshRenderer>().sharedMaterials = new[] { tuy, ic, sap };
-            var co = Kit.MeshObj("mantar", body, Cork(), mantar, true); co.GetComponent<MeshRenderer>().sharedMaterials = new[] { mantar, serit };
+            // Gölge tek (yasin 13 Kas: "topun 2 adet gölgesi oluyor gibi"): top gövdesi gerçek zamanlı gölge DÜŞÜRMEZ.
+            // Işık eğik geldiği için o gölge blob'dan kayık ikinci bir leke çiziyordu; yükseklik okumasını blob (topun tam
+            // altı) veriyor, oyuncu iniş yerini ondan okur. Oyuncular gerçek gölgeyi korur (büyük, yere basan gövde).
+            var go = Kit.MeshObj("tuyler", body, Feathers(), tuy); go.GetComponent<MeshRenderer>().sharedMaterials = new[] { tuy, ic, sap };
+            var co = Kit.MeshObj("mantar", body, Cork(), mantar); co.GetComponent<MeshRenderer>().sharedMaterials = new[] { mantar, serit };
             lines = Kit.MeshObj("cizgiler", body, Lines(), Kit.Unlit(new Color(.33f, .37f, .40f)));
             var combined = Combined();
             for (int i = 0; i < 3; i++)
@@ -56,6 +60,9 @@ namespace BirdieSmash.Game
             shadowM = Kit.Clear(new Color(0, 0, 0, .4f), Kit.RadialTex());
             shadow = Kit.Prim(PrimitiveType.Quad, "golge", transform, Vector3.zero, Vector3.one, shadowM).transform; shadow.rotation = Quaternion.Euler(90, 0, 0);
             trail = Kit.Line("iz", transform, Kit.Additive(Color.white)); trail.numCapVertices = 2;
+            // 2026-11-19 inceleme (fikir 07:06 #4): kuyruk eğrisi bir kez, normalize; kalınlık widthMultiplier ile. Her biçim
+            // değişiminde (ralli içinde smaç/düz/akış) yeni AnimationCurve ayrılıyordu.
+            trail.widthCurve = new AnimationCurve(new Keyframe(0, 0, 0, 0), new Keyframe(.6f, .55f), new Keyframe(1, 1, 0, 0));
             var dash = Kit.DashTex(2, 4);
             hLine = Kit.Line("yukseklik", transform, Kit.Clear(new Color(1, 1, 1, .22f), dash)); hLine.textureMode = LineTextureMode.Tile; hLine.widthMultiplier = .02f;
             gLine = Kit.Line("yer_cizgisi", transform, Kit.Clear(new Color(1, 1, 1, .1f)), false, true); gLine.widthMultiplier = .03f;
@@ -253,28 +260,35 @@ namespace BirdieSmash.Game
             if (!s.dead && (trailT.Count == 0 || izSaat > trailT[trailT.Count - 1])) { trailPts.Add(pos); trailT.Add(izSaat); }
             while (trailT.Count > 0 && izSaat - trailT[0] > izBoy) { trailPts.RemoveAt(0); trailT.RemoveAt(0); }
             if (trailPts.Count > 40) { trailPts.RemoveAt(0); trailT.RemoveAt(0); }   // güvenlik tavanı (240 Hz'de .16 sn ≈ 38 nokta)
-            trail.enabled = trailPts.Count > 1;
+            // 2026-11-30 (yasin: "antrenman kısmında istenirse topu takip eden çizgi kaldırılabilsin"): Antrenman'da iz tercihle kapanır.
+            trail.enabled = trailPts.Count > 1 && (GameRoot.antIz || M.OgrA() == null);
             if (trail.enabled)
             {
                 // 2026-10-27 performans turu 2: her uçuş karesinde ToArray + yeni AnimationCurve + yeni Gradient (yönetilen ve
                 // yerel ayırma, karede ~6 nesne) yerine noktalar tek tek (en çok 14, ayırmasız); eğri ve renk yalnız biçim (akış/süper/smaç/düz) değişince.
                 int n = trailPts.Count; trail.positionCount = n; for (int i = 0; i < n; i++) trail.SetPosition(i, trailPts[i]);
                 Color c; float w, a;
-                if (M.flow && s.from == "me") { c = new Color(1, .82f, .23f); w = 2.5f; a = .9f; } else if (s.super) { c = new Color(1, .47f, .16f); w = 7; a = .8f; }   // 10/.9 idi: kalın eklemeli turuncu topun kendisini örtüyordu
-                else if (s.type == "smash") { c = new Color(.85f, 1, .35f); w = 6; a = .8f; } else { c = Color.white; w = 4f; a = .45f; }
+                // 2026-11-30 (yasin: "shuttle çizgisi biraz daha az ilgi çekici olabilir, odak oraya kayıyor"): iz inceldi ve soldu.
+                // Düz vuruşta tür rengi beyaza %60 açılır (renk ipucu kalır, çizgi topla yarışmaz), kalınlık 5,5 → 3,5, alfa .75 → .4;
+                // smaç 6/.8 → 4,5/.55, süper 7/.8 → 5,5/.6, akış .9 → .6. Uzunluk ve top fiziği aynı (yalnız görünüm).
+                if (M.flow && s.from == "me") { c = new Color(1, .82f, .23f); w = 2.5f; a = .6f; } else if (s.super) { c = new Color(1, .47f, .16f); w = 5.5f; a = .6f; }   // 10/.9 idi: kalın eklemeli turuncu topun kendisini örtüyordu
+                else if (s.type == "smash") { c = s.from == "me" ? new Color(.85f, 1, .35f) : RAKIP_IZ; w = 4.5f; a = .55f; } else { c = Color.Lerp(Fx.VurusRenk(s.type), Color.white, .6f); w = 3.5f; a = .4f; }   // 2026-11-15: rakip smacı lila (Hud.RAKIP_HUD), limon yalnız benim. 2026-11-26 renkli maç: diğer vuruşların izi beyaz .45 yerine türünün renginde (Fx.VurusRenk)
                 if (c != izC || w != izW || a != izA)
                 {
                     izC = c; izW = w; izA = a;
                     // Kuyruk yumuşak incelir (doğrusal koni ucu sivri ve "çizgi" gibiydi): genişlik ve saydamlık başta hızlı, kuyrukta
                     // yavaş söner; göz topun kendisinde kalır, iz yalnız yönü ve hızı söyler.
-                    trail.widthCurve = new AnimationCurve(new Keyframe(0, 0, 0, 0), new Keyframe(.6f, w / 28f * .55f), new Keyframe(1, w / 28f, 0, 0));
-                    izRenk[0] = new GradientColorKey(c, 0); izRenk[1] = new GradientColorKey(c, 1); izSaydam[0] = new GradientAlphaKey(0, 0); izSaydam[1] = new GradientAlphaKey(a, 1);
+                    trail.widthMultiplier = w / 28f;
+                    // 2026-11-26: kuyruk ucu beyaza açılır (iki renkli iz; baş vuruşun renginde, uç soluk), tek renk çizgi yerine "kuyruklu yıldız".
+                        izRenk[0] = new GradientColorKey(Color.Lerp(c, Color.white, .7f), 0); izRenk[1] = new GradientColorKey(c, 1); izSaydam[0] = new GradientAlphaKey(0, 0); izSaydam[1] = new GradientAlphaKey(a, 1);
                     izGrad.SetKeys(izRenk, izSaydam); trail.colorGradient = izGrad;
                 }
             }
             // --- gölge + yükseklik çizgisi ---
+            // Yerdeki top (s.dead): gölge küçük temas lekesine iner. Eskiden uçuştaki boyutta (0,43 m) kalıyordu; yatan
+            // topun yanında koyu bir disk "top gitti, gölge kaldı" gibi okunuyordu (yasin 13 Kas).
             float zz = Mathf.Max(0, s.z); shadow.gameObject.SetActive(true); shadow.position = Kit.W(s.x, s.y, .005f);
-            float sh = 5f / 28 * (1 + zz * .3f); shadow.localScale = new Vector3(sh * 2.4f, sh * 2.4f, 1); shadowM.color = new Color(0, 0, 0, .4f / (1 + zz * .35f) * 1.4f);
+            float sh = 5f / 28 * (s.dead ? .55f : 1 + zz * .3f); shadow.localScale = new Vector3(sh * 2.4f, sh * 2.4f, 1); shadowM.color = new Color(0, 0, 0, .4f / (1 + zz * .35f) * 1.4f);
             hLine.enabled = zz > .25f; if (hLine.enabled) { hLine.positionCount = 2; hLine.SetPosition(0, Kit.W(s.x, s.y, 0)); hLine.SetPosition(1, pos); }
             // --- yer çizgisi: rakip topu, file bu yanında, inişe 1,1 sn'den az ---
             float remL = s.landPred != null && s.from == "op" ? s.landPred.t - s.t : 9;

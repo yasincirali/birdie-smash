@@ -8,7 +8,8 @@ Birdie Smash oyuncu figürleri şu açık lisanslı içeriklerden üretilir. Spr
 - **Dolap şapka ve pelerinleri (2026-11-01)**: KayKit Character Pack: Adventurers 1.0 ve KayKit Character Pack: Skeletons 1.0 (Kay Lousberg, www.kaylousberg.com), CC0 1.0, atıf gerekmez (gönüllü teşekkür: Kay Lousberg). Kaynak: github.com/KayKit-Game-Assets (resmi, bedava sürümler). Kullanılan parçalar: Mage_Hat, Mage_Cape, Knight_Helmet, Knight_Cape, Barbarian_Hat, Barbarian_Cape, Rogue_Cape, Skeleton_Mage_Hat, Skeleton_Rogue_Hood, Skeleton_Rogue_Cape, Skeleton_Warrior_Helmet, Skeleton_Warrior_Cloak; `tool/karakter/kaykit_aksesuar.py` ile ağ olarak dönüştürüldü, bazılarının rengi değiştirildi.
 - Eski sportif figür: MakeHuman veri dosyaları, CC0 1.0.
 - **Yazı tipleri (2026-10-29, Tüycükler menü dili)**: Baloo 2 (The Baloo 2 Project Authors, EkType; github.com/EkType/Baloo2) ve Nunito (The Nunito Project Authors; github.com/googlefonts/nunito), Google Fonts. Kullanılan dosyalar: Baloo 2 ExtraBold (yalnız Latin karakterlere indirilmiş, satır yüksekliği daraltılmış), Nunito SemiBold, Bold, ExtraBold (değişken yazı tipinden sabit ağırlık örnekleri). SIL Open Font License 1.1, aşağıdaki metin; ayrılmış yazı tipi adı yok. Uygulamanın içinde gömülü dağıtılır.
-- **Sesler (2026-11-05)**: boşa raket sallama sesi (`Resources/ses/iska.ogg`) OpenGameArt "Swishes sound pack" (artisticdude; opengameart.org/content/swishes-sound-pack) içindeki swish-13, CC0 1.0, atıf gerekmez; tek kanala indirildi, düzeyi ayarlandı. Diğer oyun sesleri kodla üretilir (Sfx.cs), kayıt değildir.
+- **Asya yazı tipleri (2026-12-13, Japonca, Korece, Çince, Tayca)**: Noto Sans JP, Noto Sans KR, Noto Sans TC (Adobe; Source Han Sans'tan) ve Noto Sans Thai (The Noto Project Authors), Google Fonts. Kalın (700) ağırlığa sabitlendi ve oyunda kullanılan harflere indirildi (`tool/dil/font_kirp.py`). SIL Open Font License 1.1, aşağıdaki metin; ayrılmış yazı tipi adı 'Source' kullanılmaz. Uygulamanın içinde gömülü dağıtılır.
+- **Sesler (2026-11-05)**: boşa raket sallama sesi (`Resources/ses/iska.ogg`) OpenGameArt "Swishes sound pack" (artisticdude; opengameart.org/content/swishes-sound-pack) içindeki swish-13, CC0 1.0, atıf gerekmez; tek kanala indirildi, düzeyi ayarlandı. Raket vuruş sesleri (2026-11-21, `Resources/ses/vurus_*.ogg`): yapımcının sağladığı vuruş kaydından kesildi (smaç, clear, drive, drop, servis; tek kanal, düzey ayarlı). Diğer oyun sesleri kodla üretilir (Sfx.cs), kayıt değildir.
 
 ## Microsoft Rocketbox: MIT License
 
@@ -31,6 +32,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Noto Sans JP, KR, TC, Thai: SIL Open Font License 1.1
+
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' (Noto Sans JP, Noto Sans KR, Noto Sans TC)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai) (Noto Sans Thai)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (full text below, under Baloo 2, Nunito).
 
 ## Baloo 2, Nunito: SIL Open Font License 1.1
 

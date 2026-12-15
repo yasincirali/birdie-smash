@@ -50,8 +50,14 @@ namespace BirdieSmash.Core
         public int Mac { get { return N("mac"); } }
         // karsila/aldat (2026-11-07, beceri unvanları): karşılanan rakip smacı ve aldatıcı vuruş toplamı; antrenman sayılmaz (MacSay
         // yalnız maçta çağrılır). Sayac: unvan eşiği için sayaç okuma (Karakter.Kazanildi).
-        public void MacSay(int smac, int karsila = 0, int aldat = 0)
+        // OranMac/OranGal (2026-12-01 inceleme, fikir 12:06 #4): Profil'deki galibiyet oranı için ayrı sayaç. "mac" sonradan
+        // sayılmaya başladı, Ayar.wins ise ilk günden sayıyor; ikisini bölmek eski oyuncuda uydurma oran verirdi. İkisi aynı
+        // anda, aynı maçlarda başlar.
+        public int OranMac { get { return N("oranMac"); } }
+        public int OranGal { get { return N("oranGal"); } }
+        public void MacSay(int smac, int karsila = 0, int aldat = 0, bool kazandi = false)
         {
+            diger["oranMac"] = (double)(OranMac + 1); if (kazandi) diger["oranGal"] = (double)(OranGal + 1);
             diger["mac"] = (double)(Mac + 1); diger["smac"] = (double)(Smac + Math.Max(0, smac));
             if (karsila > 0) diger["karsila"] = (double)(N("karsila") + karsila);
             if (aldat > 0) diger["aldat"] = (double)(N("aldat") + aldat);
@@ -173,7 +179,7 @@ namespace BirdieSmash.Core
             var k = KariyerVeri.Al(g);
             if (r.ilkGalibiyet)
             {
-                if (b < KariyerVeri.BASAMAK - 1) { var n = KariyerVeri.Al(g + 1); r.not = "Yeni basamak açıldı: " + n.yer + ", rakip " + Match.STIL[n.stil].ad + "."; }
+                if (b < KariyerVeri.BASAMAK - 1) { var n = KariyerVeri.Al(g + 1); r.not = "Yeni basamak açıldı: " + n.yer + ", rakip " + KariyerVeri.Rakip(g + 1).isim + "."; }  // 2026-12-04: tarz adı değil kimlik adı; maç sonu düğmesi (GameRoot.BittiKariyer) aynı adı yazar
                 else
                 {
                     r.turBitti = true; var tr = KariyerVeri.Turlar[t];

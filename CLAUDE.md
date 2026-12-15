@@ -4,14 +4,13 @@ Bağımsız badminton mobil oyunu (çalışma adı "Tüy Top" idi; yasin 2026-10
 ad global olsun, sandık ile hiçbir ilişkisi yok: ayrı marka, bundle
 `com.birdiesmash.app`, ayrı mağaza hattı). Çalışma biçimi: değişiklikleri
 onay beklemeden yap, sonunda Türkçe özetle; push saatleri kuralı (hafta içi
-09:00–18:30 TR push/PR/merge yok) burada da geçerli.
+08:00–18:30 TR push/PR/merge yok) burada da geçerli.
 
-- **Oyun tek dosyadır:** `assets/game/index.html` (HTML + canvas + Web Audio).
-  Prototip ve tasarım turları `https://claude.ai/artifact/4e8aG15tCWDe8hdtVCPryQ`
-  üzerinde yürür; her yayınlanan sürüm bu dosyaya kopyalanır. Oyun mantığı
-  Dart'a taşınmaz. localStorage anahtarları (`tuytop_*`) eski adla kalır ki
-  oyuncu ayarı sıfırlanmasın.
-- **Flutter kabuğu üç iş yapar:** mağaza/TestFlight hattı, tam ekran dikey
+- **Oyun Unity'dedir** (`unity/BirdieSmash`, aşağıda "Unity geçişi"). `assets/game/index.html`
+  (HTML + canvas + Web Audio) eski sürümdür: Unity secret'ları yoksa TestFlight hattının
+  yedeği olarak durur; yeni oyun/menü işi Unity'ye yazılır. Oyun mantığı Dart'a taşınmaz.
+  `tuytop_*` anahtarları eski adla kalır ki oyuncu ilerlemesi sıfırlanmasın.
+- **Flutter kabuğu (HTML yedek yolu) üç iş yapar:** mağaza/TestFlight hattı, tam ekran dikey
   WebView, `Haptic` JS kanalı → `HapticFeedback`. Oyun `buzz(desen)` ile
   titreşim ister; kanal yoksa `navigator.vibrate`'e düşer (tarayıcı).
 - **Ses ve his oyunun içindedir:** raket sesi tel gerilimine ve vuruş türüne
@@ -32,9 +31,17 @@ onay beklemeden yap, sonunda Türkçe özetle; push saatleri kuralı (hafta içi
   (bu hat), `.mcp.json` → `blender` MCP (yalnız PC), bulut `tool/bulut_kurulum.sh`
   (bpy + Mesh2Motion kütüphanesi). Hareket kaynağı önceliği: kendi pozlarımız →
   Mesh2Motion/CMU (CC0/serbest) → Mixamo (elle, yasin'ın hesabı).
-- Karakter: `tool/karakter/` (bpy, IK rig, 22 klip × 2 bakış → sprite sheet, oyuna base64 gömülü). Raket HEP sağ elde: backhand ayrı klip, aynalama yok. Ayak işi badminton: split step, chassé, öne adım, arkaya çapraz. Render.lar
-  `/mnt/project-files/birdie-smash/` altında; oyuna girişi (sprite ya da
-  three.js) henüz kararlaştırılmadı.
+- **ML-Agents (yasin 2026-12-13):** ayrı proje `unity/BirdieEgitim` (Core kopyası `tool/mlagents/hazirla.sh`); oyunun manifest'ine
+  ML-Agents/Inference **eklenmez** (yayın build'i boyutu ve açılışı). Eğitim + denge raporu `ml-egitim.yml` (`ml/**` push), rapor
+  `ml-rapor` dalında; Unity'siz deneme `tool/mlagents/rapor_deneme.sh`. Ayrıntı `unity/BirdieEgitim/README.md`.
+- Karakter: `tool/karakter/` (bpy, IK rig, klipler → Unity'ye FBX: `unity/BirdieSmash/Assets/Resources/karakter/`). Raket HEP sağ elde: backhand ayrı klip, aynalama yok. Ayak işi badminton: split step, chassé, öne adım, arkaya çapraz. Renderlar
+  `/mnt/project-files/birdie-smash/` altında.
+
+- **Arayüz tasarım dili (yasin 2026-11-14):** her menü/HUD değişikliği `docs/arayuz_tasarim_dili.md`'ye uyar:
+  yazı hiçbir dilde/boyda üst üste binmez, yan boşluklar ve düğme içi ortalama simetrik. UI PR'ında `ekran/kisa-yazi-*`
+  turu `yazi_tasma.txt` + `yazi_cakisma.txt` "toplam 0" ister.
+  15 Kas (yasin: "menüleri kolaylaştır, anlaşılır ve estetik kıl; HIG + glassmorphism, renkte best practice"): §7 sadelik (ekran başına tek iş, tek birincil eylem,
+  öğe bütçesi, kademeli açma), §8 renk rol tablosu + 60-30-10 + ölçülmüş kontrast, §9 denetim listesi, §10 gerçek tasarım (AI slop yok); her UI PR'ı §9'u yanıtlar.
 
 ## Skill ve MCP yönlendirmesi (yasin 2026-10-29: "Unity oyuna Unity, Flutter'a Flutter")
 
@@ -46,12 +53,48 @@ Kod yazmadan önce ilgili skill çağrılır; uymuyorsa özette "skill dışı" 
 | Karakter, rig, klip (`tool/karakter/`) | `birdie-karakter`, `3d-animator` | `blender` (yalnız PC) |
 | Flutter kabuğu (`lib/`, `ios/`, WebView, haptic, devir kanalı) | `flutter-architecture`, `flutter-expert` ⚠️, `flutter-testing` | `dart` |
 | Menü/ekran tasarımı, UI cilası | `ui-ux-pro-max`, `emil-design-eng` | `ui-ux-pro-mcp` |
+| AI slop denetimi (yasin 2026-11-15: "AI slop görsel yok, incelikli ve zarif gerçek tasarım") | görsel/arayüz `unslop`, oyuncuya görünen metin `no-ai-slop` (petergyang/no-ai-slop, MIT); kural `docs/arayuz_tasarim_dili.md` §10 | — |
+| Menü/HUD hareketi, geçiş, animasyon denetimi | `animate`, `apple-design`, `design-motion-principles`; denetim `review-animations`, `improve-animations`, `find-animation-opportunities`; ad bulma `animation-vocabulary` | — |
+| Tasarım sistemi, token, bileşen kuralı | `design-system` (yargısı alınır, CSS sözdizimi alınmaz; kural kaynağı `docs/arayuz_tasarim_dili.md`) | `ui-ux-pro-mcp` |
+| Hata / çökme / stack trace | `debugging-wizard`, sonra `uw-unity-debugging` | — |
+| Kod incelemesi, PR öncesi | `code-reviewer` (+ stüdyo ajanı `unity-specialist`) | — |
+| Bir kararı zorlatma / pre-mortem | `the-fool` | — |
+| Dokümansız kodu çözme / doküman | `spec-miner` / `code-documenter` | — |
+| iOS yerel kod (AppDelegate, devir kanalı, Game Center köprüsü) | `swift-expert` | — |
+| Mağaza/tanıtım videosu | `remotion-motion-graphics` | — |
+| Yeni skill yazma | `skill-creator` | — |
 | Kod keşfi (her iş) | — | `codebase-memory-mcp` önce (`search_graph`, `trace_path`), sonra grep |
 
-`flutter-expert` Bloc/GoRouter önerir; kabuk tek ekran, yönlendirme yok. Bulutta
+`flutter-expert` Bloc/GoRouter önerir; kabuk tek ekran, yönlendirme yok. Sandık'tan alınan skill'ler (2026-11-14, yasin: "Sandık içinde işine yarayabilecek skilleri ve mcpleri al") `.claude/skills/` altında kopyadır; web/CSS örnekleri Unity UI Toolkit'e yargı olarak taşınır. Alınmayanlar: Supabase/SQL/güvenlik (sunucu yok), web sitesi tasarım skill'leri (`brag`/`canvas-design` 2026-12-04'ten beri video/görsel için kullanılır, aşağıda; repoya kopyalanmaz, sandikapp'ten global gelir). `.mcp.json`'a `codebase-memory-mcp`, `dart`, `ui-ux-pro-mcp` eklendi (yalnız PC yolları; bulutta `tool/bulut_kurulum.sh` kurar). Bulutta
 skill'ler ve `codebase-memory`/`dart`/`ui-ux-pro` sunucuları sandikapp'in
 `tool/bulut_kurulum.sh` betiğiyle her thread'e açılır.
 
+
+## Video ve görsel üretimi (yasin 2026-12-04: "tüm mobil uygulamalar için görsel ve video")
+
+Araçlar sandık ile aynı kurulumdur. Skill'lerin kendi paleti/teması **alınmaz**: videoda ve
+görselde Birdie Smash'in kendi kimliği (Stadyum Pop renkleri, `docs/arayuz_tasarim_dili.md`) geçer; skill'lerden yalnız hareket (motion) kuralları alınır.
+
+| İş | Skill / araç |
+|---|---|
+| Genel video, mağaza önizlemesi, özellik duyurusu, Reel/Short | `remotion-motion-graphics` (Remotion) |
+| Anlatımlı launch videosu | `brag` → Hyperframes (`hyperframes`, `hyperframes-cli`, `media-use`, `slideshow` …) |
+| Avatar / yapay ses | `heygen` MCP (`.mcp.json`, OAuth: yasin `/mcp` → heygen → giriş) |
+| Poster / statik görsel kompozisyon | `canvas-design` (yalnız kompozisyon; yeni maskot/arka plan/süs görseli üretimi yukarıdaki görsel üretim kuralına, OpenAI Image API'ye tabidir) |
+| Reklam metni ve varyasyonları | `ad-creative` |
+
+- **ffmpeg:** PATH'te yok. Hyperframes tam sürüm ffmpeg ister; Remotion'un compositor ffmpeg'i
+  kısıtlı build'dir, yetmez. Video klasöründeki `ffmpeg-static`'i render komutunda PATH'e ekle:
+  `export PATH="$(npm run -s ffmpeg-path):$PATH"` (video klasöründe).
+- Video projesi: `store_listing/preview_video/` (`npm ci`; README orada).
+- Remotion ve ffmpeg-static uygulamanın bağımlılıklarına **eklenmez**; yalnız video klasöründe durur.
+- **⚠️ HeyGen'e gönderilen her şey dışarı çıkar.** Gerçek kullanıcı verisi, hesap ekranı, ham kayıt
+  gönderme; demo verisiyle çalış.
+- Seslendirme: Kokoro'da Türkçe yok. Gerekirse sandikapp `store_listing/preview_video/scripts/seslendir_ema.py` (EMA Lightning, yerel GPU) bu repoya uyarlanır; henüz kurulmadı.
+- Hyperframes skill'leri `heygen-com/hyperframes` deposundan (Apache 2.0) `.claude/skills/` altına
+  kopyalandı (2026-12-04, commit ca03407); güncellemek için aynı klasörleri yeniden kopyala.
+  `brag`, `canvas-design`, `ad-creative`, `remotion-motion-graphics` sandikapp'te; bulut kurulum
+  betiği hepsini her thread'de `~/.claude/skills`'e koyar.
 
 ## Stüdyo ajanları (yasin 2026-11-05: claude-unity-game-studio "en verimli nasıl kullanırız")
 
@@ -62,8 +105,8 @@ Maliyet kuralı: ajan pahalıdır; yalnız aşağıdaki anlarda, en fazla 3 para
 
 | An | Ajanlar (paralel) | Görev |
 |---|---|---|
-| Ar-Ge fikir turu (11:40/19:40) | `game-designer`, `art-director` | Rakip oyunla kıyaslı 2–3 fikir; arcade hissi önce |
-| Ar-Ge inceleme turu (12:10/20:10) | `ux-designer` + `accessibility-specialist`, `performance-analyst` | Son ekran turu karelerinden kontrast/okunurluk/HIG; kare süresi ve GC |
+| Ar-Ge fikir turu | `game-designer`, `art-director` | Rakip oyunla kıyaslı fikirler (sayı ve takvim `/mnt/project-files/birdie-smash/arge/TUR_*.md`); arcade hissi önce |
+| Ar-Ge inceleme turu | `ux-designer` + `accessibility-specialist`, `performance-analyst` | Son ekran turu karelerinden kontrast/okunurluk/HIG; kare süresi ve GC |
 | Ekonomi/ödül değişikliği | `economy-designer` | Öneri; karar dev thread'in |
 | PR açmadan önce (Unity diff) | `unity-specialist` ya da UI ise `unity-ui-specialist`, `qa-tester` | Diff incelemesi + BotMac/ekran turu test adımları |
 | Ses, efekt, sevinç, his | `sound-designer`, `technical-artist` | Somut parametreli öneri |

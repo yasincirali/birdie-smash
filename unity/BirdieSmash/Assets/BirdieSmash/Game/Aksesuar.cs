@@ -17,6 +17,8 @@ namespace BirdieSmash.Game
         // Şapkanın altında hacimli saç kısa kesime döner (saç şapkanın içinden çıkmasın; Oyuncak 3B'de saç parçası seçilir).
         public static readonly HashSet<string> HACIMLI = new HashSet<string> { "afro", "topuz", "anime", "mohikan", "rasta", "kirpi", "ananas", "uzay", "pompadur", "atkuyrugu" };
         public static bool Var(string id) { return !string.IsNullOrEmpty(id) && id != "yok"; }
+        // Hazır ağlı saç (2026-11-14): FBX parçası değil, baş çerçevesine takılır; şapkanın içinden çıkacağı için şapkayla kısa kesime döner.
+        public static bool AksSac(string sm) { var o = Kozmetik.Bul(Kozmetik.SAC, sm); return o != null && o.aks != null; }
 
         // Baş çerçevesini ölçer ve aksesuarları kurar. Dönüş: kök (kafa kemiğinin çocuğu) ya da null.
         // 2026-10-30 r65: BakeMesh yolu baş merkezini modelin ölçeksiz yerel koordinatında verdi (oyuncak: merkez y .83, baş
@@ -24,9 +26,12 @@ namespace BirdieSmash.Game
         // (VekilDuzelt'ten sonra baş kemiğine oturan, kalibrasyonun kullandığı işaret) ve cetvel goz__isaret: Blender'da tam
         // .2 birim önde, aradaki dünya uzaklığı / .2 = model biriminin dünya karşılığı. Bant halkasının işarete göre yeri ve
         // yarıçapı _clips.json "bant" alanından (Blender ölçümü). Alan yoksa eski BakeMesh yolu yedek.
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac)
+        // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
+        // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
+        // oyuncunun saç rengini alır (SacBoya).
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null)
         {
-            if (model == null || kafa == null || (!Var(sapka) && !Var(yuz))) return null;
+            if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(sacAks) && !Var(hayvan))) return null;
             Transform bas = null, goz = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) { if (t.name.StartsWith("bas__")) bas = t; else if (t.name.StartsWith("goz__")) goz = t; }
             Vector3 ileri = bas != null && goz != null ? Vector3.ProjectOnPlane(goz.position - bas.position, dikey) : Vector3.zero;
@@ -45,10 +50,46 @@ namespace BirdieSmash.Game
             var kok = new GameObject("aksesuar").transform; kok.SetParent(kafa, true);
             kok.position = c; kok.rotation = Quaternion.LookRotation(ileri.normalized, dikey.normalized);
             float ls = kafa.lossyScale.x; kok.localScale = new Vector3(yan, ust, (on + arka) * .5f) * (r / Mathf.Max(1e-5f, ls));
-            if (Var(sapka)) Sapka(kok, sapka, forma);
-            if (Var(yuz)) Yuz(kok, yuz, forma, on > 1);   // elipsoit oranı yalnız Oyuncak'larda: tombul yüz, öne çıkan dudak
+            if (Var(sacAks)) HazirAg(kok, sacAks);
+            // Hayvan tipi (2026-11-15; karakter.json tipler[].aks, tool/karakter/ozel_aksesuar.py HAYVAN): başı tümden örten kafa + kulak.
+            // Kulak şapkanın altında kalır (şapka takılıyken kurulmaz). Hayvan kafası saçlı baştan geniş (yan 1,46'ya karşı 1,10) ama aynı
+            // yükseklikte: şapka yalnız ende ve derinlikte büyür, tepeye aynı yerden oturur. Yüz eşyası insan yüzüne göre çizildi (göz hizası
+            // z ≈ 1,0); hayvan yüzü .4 önde ve aşağı doğru geri kaçıyor, bu yüzden öne taşınır ve göz hizası çevresinde 15° yatırılır.
+            Transform sk = kok, yk = kok;
+            if (Var(hayvan))
+            {
+                HazirAg(kok, hayvan + "_kafa"); if (!Var(sapka)) HazirAg(kok, hayvan + "_kulak");
+                sk = new GameObject("hv_sapka").transform; sk.SetParent(kok, false); sk.localScale = new Vector3(1.28f, 1f, 1.26f);
+                yk = new GameObject("hv_yuz").transform; yk.SetParent(kok, false);
+                var dn = Quaternion.Euler(15f, 0f, 0f); var eksen = new Vector3(0f, -.4f, 1.41f);
+                yk.localRotation = dn; yk.localPosition = dn * (new Vector3(0f, 0f, .40f) - eksen) + eksen;
+            }
+            if (Var(sapka)) Sapka(sk, sapka, forma);
+            if (Var(yuz)) Yuz(yk, yuz, forma, on > 1);   // elipsoit oranı yalnız Oyuncak'larda: tombul yüz, öne çıkan dudak
+            if (sac.HasValue) SacBoya(kok, sac.Value);
             foreach (var rd in kok.GetComponentsInChildren<Renderer>()) rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             return kok;
+        }
+
+        // Saç rengi (2026-11-14): ozel_aksesuar.py saç kabuğunu, kaşı ve sakalı SAC_YER (#5a3a24) ile yazar; oyuncu bir saç rengi
+        // seçtiyse (null = "Modelin rengi": kahve kalır) o alt ağın malzemesi o renkle değişir. Paylaşılan önbellek malzemesine
+        // dokunulmaz, yeni malzeme bu figüründür (PlayerView.Sil temizler).
+        static readonly Color32 SAC_YER = new Color32(0x5a, 0x3a, 0x24, 255);
+        static void SacBoya(Transform kok, Color sac)
+        {
+            Material yeni = null;
+            foreach (var rd in kok.GetComponentsInChildren<MeshRenderer>())
+            {
+                var ms = rd.sharedMaterials; bool d = false;
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    if (ms[i] == null) continue; Color32 c = ms[i].color;
+                    if (Mathf.Abs(c.r - SAC_YER.r) > 2 || Mathf.Abs(c.g - SAC_YER.g) > 2 || Mathf.Abs(c.b - SAC_YER.b) > 2) continue;
+                    if (yeni == null) yeni = Mat(sac, .2f);
+                    ms[i] = yeni; d = true;
+                }
+                if (d) rd.sharedMaterials = ms;
+            }
         }
 
         // Bant halkası: deri ağı o anki pozla pişirilir (BakeMesh), dünya noktalarına çevrilir; merkez ortalama, yarıçap dikeye
@@ -68,6 +109,73 @@ namespace BirdieSmash.Game
             foreach (var p in pts) c += p; c /= pts.Count;
             foreach (var p in pts) r += Vector3.ProjectOnPlane(p - c, dikey).magnitude; r /= pts.Count;
             return r > 1e-4f;
+        }
+
+        // ---- Mimik parçaları (2026-11-20, yasin: "kışkırtıcı mimikler eklenebilir"; PlayerView.MimikPoz sürer) ----
+        // Yüzler sabit ağ olduğundan mimik baş çerçevesine (Kur ile aynı: bas/goz işaretleri + bant ölçüsü, birim baş: yan x, tepe y,
+        // ön z) takılan dil ve iki kaşla verilir. Ağız ve göz yeri modelden modele değişir; ölçüler üretim betiklerindeki yüz
+        // geometrisinden (tool/karakter/maskot.py BAS_C/BAS_R/BANT_Z, tuycuk.py GZ; Oyuncak için Yuz() içindeki bıyık ölçümü)
+        // birim başa çevrildi. Oyuncak'ın kendi kaşı var (çift kaş olmasın: yalnız dil); robotun vizöründe kaş okunmaz (yalnız dil).
+        // Üç ilkel, sevinç dışında kapalı; yeni doku ya da ağ dosyası yok (uygulama boyutu değişmez).
+        public class MimikSet { public Transform kok, dil; public readonly Transform[] kas = new Transform[2]; public Vector3 agiz, kasYer, elMerkez, elR; }   // elR > 0: baş elipsoidi (birim baş), kaş kalkarken alın yüzeyini izler
+        static readonly Color DIL_RENK = new Color(.94f, .41f, .54f), KAS_RENK = new Color(.17f, .14f, .19f);
+        public static MimikSet MimikKur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string modelAd)
+        {
+            if (model == null || kafa == null || bant == null) return null;
+            Transform bas = null, goz = null;
+            foreach (var t in model.GetComponentsInChildren<Transform>(true)) { if (t.name.StartsWith("bas__")) bas = t; else if (t.name.StartsWith("goz__")) goz = t; }
+            if (bas == null || goz == null) return null;
+            // Tüycük'ün yüzü gövde ağına bağlı, baş kemiği dönünce parçalar yüzden ayrılıyor (r215: dil gözün yanında): onda mimik yok.
+            if (modelAd == "tuycuk") return null;
+            Vector3 ileri = Vector3.ProjectOnPlane(goz.position - bas.position, dikey);
+            if (ileri.sqrMagnitude < 1e-8f) ileri = Vector3.ProjectOnPlane(model.forward, dikey);
+            float s = (goz.position - bas.position).magnitude / .2f, r = bant.r * s;
+            Vector3 c = bas.position + dikey.normalized * bant.dz * s + ileri.normalized * bant.df * s;
+            float yan = 1, ust = 1, on = 1, arka = 1;
+            if (bant.yan > 0 && bant.ust > 0 && bant.on > 0 && bant.arka > 0) { yan = bant.yan; ust = bant.ust; on = bant.on; arka = bant.arka; }
+            c += ileri.normalized * r * (on - arka) * .5f;
+            var m = new MimikSet(); bool kasVar = false; string ad = modelAd ?? "";
+            // r215: maskot kaşları görünmedi (alın yüzeyine gömülü kaldı): öne alındı ve kalınlaştırıldı; robotta dil ışıklı ağzın hizasına indi.
+            // r216: kaşlar etkin ama görünmüyordu: Capsule ilkeli build'de çizilmiyor (dil Sphere, o çiziliyor). Kaş da uzatılmış küre oldu.
+            // Maskot alnı dik kıvrılıyor (y .06'da yüzey z .78, y .22'de .63): sabit z kaşı ya gömüyor ya havada bırakıyordu, yüzeyden hesaplanır.
+            if (ad == "kedi" || ad == "tavsan" || ad == "panda") { m.agiz = new Vector3(0, -.80f, 1.03f); m.kasYer = new Vector3(.45f, .06f, .78f); m.elMerkez = new Vector3(0, -.5325f, 0); m.elR = new Vector3(1.183f, 1.036f, 1.095f); kasVar = true; }
+            else if (ad == "robot") m.agiz = new Vector3(0, -1.12f, .98f);
+            else if (ad.StartsWith("hamambocegi")) { m.agiz = new Vector3(0, -1.13f, 1.28f); m.kasYer = new Vector3(.59f, .10f, 1.13f); kasVar = true; }   // şiş göz küresinin üst önü
+            else m.agiz = new Vector3(0, -1.0f, .96f);
+            // r217: kaşlar üç kare turunda da görünmedi (etkin, ölçüsü doğru, yeri hesapla alın yüzeyinde; neden bulunamadı). Görülmeden
+            // doğrulanamayan parça gönderilmez: kaş kapalı, dil açık. Kaş kodu duruyor; açmak için bu satırı kaldır ve kare turunda doğrula.
+            kasVar = false;
+            m.kok = new GameObject("mimik").transform; m.kok.SetParent(kafa, true);
+            m.kok.position = c; m.kok.rotation = Quaternion.LookRotation(ileri.normalized, dikey.normalized);
+            m.kok.localScale = new Vector3(yan, ust, (on + arka) * .5f) * (r / Mathf.Max(1e-5f, kafa.lossyScale.x));
+            m.dil = P(PrimitiveType.Sphere, m.kok, m.agiz, new Vector3(.2f, .07f, .01f), Mat(DIL_RENK, .45f)).transform;
+            if (kasVar) for (int i = 0; i < 2; i++) m.kas[i] = P(PrimitiveType.Sphere, m.kok, new Vector3((i == 0 ? -1 : 1) * m.kasYer.x, m.kasYer.y, m.kasYer.z), new Vector3(.36f, .09f, .09f), Mat(KAS_RENK, .1f)).transform;
+            foreach (var rd in m.kok.GetComponentsInChildren<Renderer>()) rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // yüzde gölge lekesi olmasın
+            m.kok.gameObject.SetActive(false);
+            return m;
+        }
+        // dil 0–1 (uzama), dilYan ° (iki yana), w sevinç ağırlığı (kaşlar onunla belirir), kalk/tek baş yarıçapı oranı, kiz ° (+ çatık).
+        public static void MimikAyar(MimikSet m, float dil, float dilYan, float w, float kalk, float tek, float kiz)
+        {
+            if (m == null || m.kok == null) return;
+            bool dv = dil > .02f; if (m.dil != null && m.dil.gameObject.activeSelf != dv) m.dil.gameObject.SetActive(dv);
+            if (dv && m.dil != null)
+            {   // kök ağzın içinde kalır, uç öne ve aşağı uzar
+                var q = Quaternion.Euler(28, dilYan, 0);
+                m.dil.localRotation = q; m.dil.localScale = new Vector3(.26f, .09f, .44f * dil); m.dil.localPosition = m.agiz + q * new Vector3(0, 0, .15f * dil);   // r215: Oyuncak'ta dil zor seçiliyordu
+            }
+            bool kv = w > .02f && (kalk != 0 || tek != 0 || kiz != 0);
+            for (int i = 0; i < 2; i++)
+            {
+                var k = m.kas[i]; if (k == null) continue;
+                if (k.gameObject.activeSelf != kv) k.gameObject.SetActive(kv); if (!kv) continue;
+                int sx = i == 0 ? -1 : 1;   // 0 = sol kaş
+                float ky = m.kasYer.y + (kalk + (i == 0 ? tek : 0)) * w, kz = m.kasYer.z;
+                if (m.elR.x > 0) { float xx = m.kasYer.x / m.elR.x, yy = (ky - m.elMerkez.y) / m.elR.y; kz = m.elR.z * Mathf.Sqrt(Mathf.Max(.05f, 1 - xx * xx - yy * yy)) + .03f; }
+                k.localPosition = new Vector3(sx * m.kasYer.x, ky, kz);
+                k.localRotation = Quaternion.Euler(0, 0, sx * kiz * w);   // dış uç yukarı = çatık
+                k.localScale = new Vector3(.36f * w, .09f, .09f);
+            }
         }
 
         static Material Mat(Color c, float parlak = .25f) { return Kit.Lit(c, parlak); }
@@ -104,7 +212,7 @@ namespace BirdieSmash.Game
                     {
                         var mor = Mat(new Color(.33f, .2f, .6f), .3f); var sari = Mat(new Color(1, .82f, .3f), .5f);
                         P(PrimitiveType.Cylinder, k, new Vector3(0, .3f, 0), new Vector3(2.9f, .025f, 2.9f), mor);
-                        Ag(k, Koni(20), mor, new Vector3(0, .28f, 0), new Vector3(-14, 0, 0), new Vector3(1.0f, 2.3f, 1.0f));
+                        Ag(k, Onb("koni20", () => Koni(20)), mor, new Vector3(0, .28f, 0), new Vector3(-14, 0, 0), new Vector3(1.0f, 2.3f, 1.0f));
                         P(PrimitiveType.Cylinder, k, new Vector3(0, .36f, 0), new Vector3(2.02f, .08f, 2.02f), sari);
                         P(PrimitiveType.Sphere, k, new Vector3(.45f, .95f, .55f), Vector3.one * .16f, sari);
                         P(PrimitiveType.Sphere, k, new Vector3(-.35f, 1.35f, .2f), Vector3.one * .12f, sari);
@@ -116,7 +224,7 @@ namespace BirdieSmash.Game
                         P(PrimitiveType.Sphere, k, new Vector3(0, .02f, 0), new Vector3(2.28f, 2.36f, 2.3f), metal);
                         P(PrimitiveType.Cube, k, new Vector3(0, -.36f, 1.1f), new Vector3(1.25f, .11f, .12f), siyah);
                         P(PrimitiveType.Cube, k, new Vector3(0, -.62f, 1.06f), new Vector3(.08f, .42f, .12f), siyah);
-                        Ag(k, Tup(new[] { new Vector3(0, .98f, -.05f), new Vector3(0, 1.4f, -.35f), new Vector3(0, 1.45f, -.85f), new Vector3(0, 1.1f, -1.25f) }, new[] { .14f, .22f, .2f, .05f }, 8), fm, Vector3.zero, Vector3.zero, Vector3.one);
+                        Ag(k, Onb("tup_kask", () => Tup(new[] { new Vector3(0, .98f, -.05f), new Vector3(0, 1.4f, -.35f), new Vector3(0, 1.45f, -.85f), new Vector3(0, 1.1f, -1.25f) }, new[] { .14f, .22f, .2f, .05f }, 8)), fm, Vector3.zero, Vector3.zero, Vector3.one);
                         break;
                     }
                 case "kulaklik":
@@ -124,7 +232,7 @@ namespace BirdieSmash.Game
                         var siyah = Mat(new Color(.1f, .1f, .12f), .5f);
                         var yay = new List<Vector3>(); var rs = new List<float>();
                         for (int i = 0; i <= 12; i++) { float a = Mathf.PI * i / 12; yay.Add(new Vector3(Mathf.Cos(a) * 1.06f, -.25f + Mathf.Sin(a) * 1.27f, -.05f)); rs.Add(.09f); }
-                        Ag(k, Tup(yay.ToArray(), rs.ToArray(), 8), siyah, Vector3.zero, Vector3.zero, Vector3.one);
+                        Ag(k, Onb("tup_kulaklik", () => Tup(yay.ToArray(), rs.ToArray(), 8)), siyah, Vector3.zero, Vector3.zero, Vector3.one);
                         foreach (int sx in new[] { -1, 1 })
                         {
                             P(PrimitiveType.Cylinder, k, new Vector3(1.08f * sx, -.45f, -.05f), new Vector3(.62f, .13f, .62f), siyah, new Vector3(0, 0, 90));
@@ -159,7 +267,7 @@ namespace BirdieSmash.Game
                 case "yuvarlak":
                     {
                         var cerceve = Mat(new Color(.55f, .38f, .18f), .6f);
-                        foreach (int sx in new[] { -1, 1 }) Ag(k, Halka(24, 8, .16f, .032f), cerceve, new Vector3(.32f * sx, -.4f, 1.0f), new Vector3(0, 12 * sx, 0), Vector3.one);
+                        foreach (int sx in new[] { -1, 1 }) Ag(k, Onb("halka_gozluk", () => Halka(24, 8, .16f, .032f)), cerceve, new Vector3(.32f * sx, -.4f, 1.0f), new Vector3(0, 12 * sx, 0), Vector3.one);
                         P(PrimitiveType.Cube, k, new Vector3(0, -.36f, 1.04f), new Vector3(.18f, .04f, .04f), cerceve);
                         foreach (int sx in new[] { -1, 1 }) P(PrimitiveType.Cube, k, new Vector3(.64f * sx, -.36f, .55f), new Vector3(.04f, .04f, .85f), cerceve, new Vector3(0, -12 * sx, 0));
                         break;
@@ -178,7 +286,7 @@ namespace BirdieSmash.Game
                     }
                 case "korsan":
                     P(PrimitiveType.Cylinder, k, new Vector3(-.33f, -.4f, .99f), new Vector3(.4f, .03f, .36f), siyah, new Vector3(90, -14, 0));
-                    Ag(k, Halka(32, 6, 1.03f, .03f), siyah, new Vector3(0, -.05f, 0), new Vector3(-90 + 18, 0, 22), Vector3.one);
+                    Ag(k, Onb("halka_bant", () => Halka(32, 6, 1.03f, .03f)), siyah, new Vector3(0, -.05f, 0), new Vector3(-90 + 18, 0, 22), Vector3.one);
                     break;
                 case "boya":
                     {
@@ -212,7 +320,10 @@ namespace BirdieSmash.Game
                 catch (System.Exception e) { Debug.LogWarning("aksesuar " + id + ": " + e.Message); h = null; }
                 Resources.UnloadAsset(ta);
             }
-            if (h != null) Boya(h, Kozmetik.Bul(Kozmetik.SAPKA, id) ?? Kozmetik.Bul(Kozmetik.SIRT, id) ?? Kozmetik.Bul(Kozmetik.KOL, id) ?? Kozmetik.Bul(Kozmetik.BEL, id));
+            if (h != null) Boya(h, Kozmetik.Bul(Kozmetik.SAPKA, id) ?? Kozmetik.Bul(Kozmetik.SIRT, id) ?? Kozmetik.Bul(Kozmetik.KOL, id) ?? Kozmetik.Bul(Kozmetik.BEL, id) ?? Kozmetik.Bul(Kozmetik.SAC, id) ?? Kozmetik.Bul(Kozmetik.YUZ, id) ?? Kozmetik.Bul(Kozmetik.AYAK, id));
+            // 2026-11-15 tip parçaları (hv_: hayvan/robot kafası, kulak, kuyruk) hafifçe kendinden ışır: vitrin ışığında beyaz kürk gri,
+            // yüz çizgileri donuk okunuyordu (r187). Renkle orantılı olduğundan koyu parça koyu kalır, açık renk ve robot ışıkları canlanır.
+            if (h != null && h.mats != null && id.StartsWith("hv_")) foreach (var m in h.mats) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", m.color * .3f); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; }
             if (h != null && h.mats != null) foreach (var m in h.mats) Kit.Paylas(m);   // 2026-11-11: önbellekte; PlayerView.Sil silmesin (Kit.Paylasilan)
             hazir[id] = h; return h;
         }
@@ -404,13 +515,93 @@ namespace BirdieSmash.Game
             return kok;
         }
 
+        // Ayakkabı görünümü (2026-11-14; tur 4): her ayağa bir kopya, ekipman ayakkabısının yerine. Çerçeve ekipman ayakkabısının
+        // kendisinden ölçülür (ayakkabı ağı BakeMesh, ayak yere basarken; tip ve ayakkabı modeli ne olursa olsun aynı yol): sağ/sol
+        // ayrı, zemin düzleminde temel bileşen yönü = burun (ileriye çevrilir), köken taban ortası, birim = ayakkabı boyu, x ekseni
+        // ayakkabı enine gerilir. Ölçüden sonra ekipman ayakkabısı gizlenir; görünüm ayak kemiğine bağlanır, ayakla döner.
+        // Ayakkabı parçası olmayan modelde (Sade, Tüycük) ölçü yok: null döner, figür ekipman ayakkabısıyla kalır.
+        // tool/karakter/aks_giy.py aynı ölçüyü Blender'da yapar (önizleme). Yalnız görünüş: Core'a hiçbir değer gitmez.
+        public static Transform[] Ayak(Transform model, Vector3 dikey, string id)
+        {
+            var h = Hazir(id); if (model == null || h == null || h.tur != 4) return null;
+            Transform bas = null, goz = null, ayakL = null, ayakR = null; SkinnedMeshRenderer ayk = null;
+            foreach (var t in model.GetComponentsInChildren<Transform>(true))
+            {
+                string n = t.name.ToLowerInvariant();
+                if (t.name.StartsWith("bas__")) bas = t; else if (t.name.StartsWith("goz__")) goz = t;
+                if (n.Contains("__")) { if (ayk == null && t.gameObject.activeInHierarchy && PlayerView.Etiket(t.name) == "ayakkabi") ayk = t.GetComponent<SkinnedMeshRenderer>(); continue; }
+                if (n.Contains("foot") && !n.Contains("ik") && !n.Contains("roll") && !n.Contains("step")) { if (ayakL == null && Sol(n)) ayakL = t; else if (ayakR == null && Sag(n)) ayakR = t; }
+            }
+            if (ayk == null || ayk.sharedMesh == null || ayakL == null || ayakR == null) return null;
+            Vector3 up = dikey.normalized;
+            Vector3 ileri = bas != null && goz != null ? Vector3.ProjectOnPlane(goz.position - bas.position, up) : Vector3.zero;
+            if (ileri.sqrMagnitude < 1e-8f) ileri = Vector3.ProjectOnPlane(model.forward, up);
+            ileri.Normalize(); var sag = Vector3.Cross(up, ileri);
+            // r179 (ekran turu): TRS(konum, dönüş, 1) ile dünyaya çevrilen pişmiş ağ ayakkabıyı ayağın önüne ve altına koydu: oyuncak
+            // FBX'te ölçek modelin üst düğümünde, BakeMesh onu (r65 bant notundaki gibi) taşımıyor. İki dönüşüm de denenir; iki
+            // tarafın ağırlık merkezi ayak kemiklerine en yakın düşen seçilir (ölçek nerede durursa dursun doğru olan kazanır).
+            var m = new Mesh(); ayk.BakeMesh(m, false); var ham = m.vertices; Object.Destroy(m); if (ham.Length < 8) return null;
+            var adaylar = new[] { ayk.transform.localToWorldMatrix, Matrix4x4.TRS(ayk.transform.position, ayk.transform.rotation, Vector3.one) };
+            Vector3[] v = null; Vector3 cx = Vector3.zero; float enIyi = float.MaxValue;
+            foreach (var M in adaylar)
+            {
+                var w = new Vector3[ham.Length]; Vector3 c = Vector3.zero; for (int i = 0; i < ham.Length; i++) { w[i] = M.MultiplyPoint3x4(ham[i]); c += w[i]; } c /= ham.Length;
+                Vector3 cl = Vector3.zero, cr = Vector3.zero; int nl = 0, nr = 0; var ls = Vector3.Cross(up, ileri);
+                for (int i = 0; i < w.Length; i++) { if (Vector3.Dot(w[i] - c, ls) < 0) { cl += w[i]; nl++; } else { cr += w[i]; nr++; } }
+                if (nl == 0 || nr == 0) continue; cl /= nl; cr /= nr;
+                float e = Mathf.Min((cl - ayakL.position).magnitude + (cr - ayakR.position).magnitude, (cl - ayakR.position).magnitude + (cr - ayakL.position).magnitude);
+                if (e < enIyi) { enIyi = e; v = w; cx = c; }
+            }
+            if (v == null) return null;
+            var kok = new List<Transform>();
+            for (int s = 0; s < 2; s++)
+            {
+                float sg = s == 0 ? -1 : 1; Transform kemik = Vector3.Dot(ayakL.position - cx, sag) * sg > 0 ? ayakL : ayakR;
+                // zemin düzleminde temel bileşen (2B kovaryans): ayağın dışa dönük açısı da yakalanır
+                double mf = 0, ml = 0; int say = 0;
+                for (int i = 0; i < v.Length; i++) { var d = v[i] - cx; if (Vector3.Dot(d, sag) * sg <= 0) continue; mf += Vector3.Dot(d, ileri); ml += Vector3.Dot(d, sag); say++; }
+                if (say < 4) continue; mf /= say; ml /= say;
+                double sff = 0, sll = 0, sfl = 0;
+                for (int i = 0; i < v.Length; i++) { var d = v[i] - cx; if (Vector3.Dot(d, sag) * sg <= 0) continue; double a = Vector3.Dot(d, ileri) - mf, b = Vector3.Dot(d, sag) - ml; sff += a * a; sll += b * b; sfl += a * b; }
+                float th = .5f * Mathf.Atan2((float)(2 * sfl), (float)(sff - sll));
+                Vector3 f = (ileri * Mathf.Cos(th) + sag * Mathf.Sin(th)).normalized, l = Vector3.Cross(up, f);
+                float f0 = float.MaxValue, f1 = float.MinValue, l0 = float.MaxValue, l1 = float.MinValue, y0 = float.MaxValue;
+                for (int i = 0; i < v.Length; i++)
+                {
+                    var d = v[i] - cx; if (Vector3.Dot(d, sag) * sg <= 0) continue;
+                    float a = Vector3.Dot(d, f), b = Vector3.Dot(d, l); f0 = Mathf.Min(f0, a); f1 = Mathf.Max(f1, a); l0 = Mathf.Min(l0, b); l1 = Mathf.Max(l1, b); y0 = Mathf.Min(y0, Vector3.Dot(v[i], up));
+                }
+                float L = f1 - f0, W = l1 - l0; if (L < 1e-4f) continue;
+                Vector3 o = cx + f * ((f0 + f1) * .5f) + l * ((l0 + l1) * .5f); o += up * (y0 - Vector3.Dot(o, up));
+                var k = new GameObject(s == 0 ? "ayak_sol" : "ayak_sag").transform; k.SetParent(kemik, false);
+                k.position = o; k.rotation = Quaternion.LookRotation(f, up);
+                // x = en, y ve z = boy; kemiğin ölçeğine bölünür (oyuncak FBX'te kemik ölçeği 1 değil; Bel ile aynı varsayım: kemik ölçeği eşit)
+                k.localScale = new Vector3(W, L, L) / Mathf.Max(1e-5f, kemik.lossyScale.x);
+                var g = HazirObj(k, h); g.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                kok.Add(k);
+            }
+            ayk.enabled = false;   // ekipman ayakkabısı görünmez (ağı ve kemiği durur: ayak kilidi ve tanı bundan etkilenmez)
+            return kok.ToArray();
+        }
+
         // Sarım yönü elle tutturulmaz: her ağ iki yüzlü yazılır (arka yüz ters normalle ayrı köşeler), hangi taraftan bakılsa dolu.
         static Mesh IkiYuz(Mesh m)
         {
             var v = new List<Vector3>(m.vertices); var nr = new List<Vector3>(m.normals); var t = new List<int>(m.triangles); int n = v.Count, tn = t.Count;
             for (int i = 0; i < n; i++) { v.Add(v[i]); nr.Add(-nr[i]); }
             for (int i = 0; i < tn; i += 3) { t.Add(t[i] + n); t.Add(t[i + 2] + n); t.Add(t[i + 1] + n); }
-            var o = new Mesh(); o.SetVertices(v); o.SetNormals(nr); o.SetTriangles(t, 0); o.RecalculateBounds(); return o;
+            var o = new Mesh(); o.SetVertices(v); o.SetNormals(nr); o.SetTriangles(t, 0); o.RecalculateBounds();
+            Object.Destroy(m); return o;   // ara ağ sahipsiz kalıyordu (2026-11-15)
+        }
+        // 2026-11-15 (inceleme turu): yordamsal ağlar her figür kurulumunda baştan yapılıyor, PlayerView.Sil yalnız malzemeleri
+        // topladığı için Dolap'taki her deneme dokunuşu iki Mesh'i maç perdesine kadar sahipsiz bırakıyordu. Parametreler sabit
+        // (5 çağrı yeri), ağ paylaşılır: anahtarla kalıcı önbellek. UnloadUnusedAssets dokunmasın diye işaretli; figür ağı
+        // silmez (sharedMesh), tek kopya oyun boyu yaşar (birkaç KB).
+        static readonly Dictionary<string, Mesh> ycache = new Dictionary<string, Mesh>();
+        static Mesh Onb(string a, System.Func<Mesh> yap)
+        {
+            Mesh m; if (ycache.TryGetValue(a, out m) && m != null) return m;
+            m = yap(); m.name = "aks_" + a; m.hideFlags = HideFlags.DontUnloadUnusedAsset; ycache[a] = m; return m;
         }
         // ---- yordamsal ağlar (birim ölçüde; kök ölçeği baş yarıçapı) ----
         static Mesh Koni(int n)

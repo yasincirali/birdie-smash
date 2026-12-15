@@ -1050,6 +1050,680 @@ def pullu_kusak():   # pullu kuşak: bele bağlı tül şerit, iki sıra sallana
     top(ag, T, (.88, .04, .10), .09, 8, 4); boru(ag, T, [((.90, .02, .10), .04), ((1.00, -.16, .12), .035), ((1.02, -.34, .12), .05)], 6)
     ag.yaz('pullu_kusak', 3)
 
+# ---- Tatlıcı seti (2026-11-13, yasin: "yeni skinler ekleme"; tasarım dili "tombul oyuncak" §3 konu: yiyecek) ----
+# Beşinci konsept: dondurma, kek, lolipop, donut, makaron, krem şanti. İri yuvarlak kütleler, pastel düz renk, eşya başına ≤4 renk.
+PEM, NANE, KREM, GOFRET = '#ff8fbf', '#9be3c4', '#fff3f6', '#d9a25a'
+
+def dondurma():   # başa düşmüş dondurma: pembe top başın tepesini tencere gibi sarar (r166: saçın üstünde oturtulan top havada kaldı; kenar 1,12 > saç), damlalar kenardan sarkar, üstte nane top ve ters gofret külah
+    ag = Ag()
+    elipsoid(ag, PEM, (0, .98, 0), (1.14, .56, 1.14), 14, 6, -25, 90)
+    for k in range(7):
+        a = 2 * math.pi * k / 7 + .3; elipsoid(ag, PEM, (1.08 * math.cos(a), .66 - .07 * (k % 2), 1.08 * math.sin(a)), (.16, .24 + .07 * (k % 2), .16), 6, 3)
+    elipsoid(ag, NANE, (0, 1.58, 0), (.60, .36, .60), 10, 5)
+    koni(ag, GOFRET, (0, 1.84, 0), (0, 2.66, 0), .54, 10)
+    for y in (2.04, 2.30): halka(ag, '#b98242', .54 * (2.66 - y) / .82 + .01, .025, y, 10, 3)
+    ag.yaz('dondurma', 0)
+
+def cupcake():   # kek şapka: kâğıt kalıp başı tencere gibi sarar (r166: saç tepesine oturtulan kalıp havada kaldı; iç 1,12 > saç), üç kat kabarık pembe krema, tepede kiraz, iri renkli şeker
+    ag = Ag(); K = '#7cc4ff'
+    kesik(ag, K, (0, .42, 0), (0, 1.12, 0), 1.14, 1.26, 16); disk(ag, K, (0, 1.12, 0), 1.26, 16)
+    for i in range(8):   # kalıbın oluklu kenarı: iri kabartma şeritler (ince çizgi yerine)
+        a = 2 * math.pi * i / 8; kesik(ag, '#5aaef0', (1.17 * math.cos(a), .46, 1.17 * math.sin(a)), (1.29 * math.cos(a), 1.10, 1.29 * math.sin(a)), .07, .07, 5)
+    for R, r, y in ((.96, .30, 1.24), (.66, .27, 1.54), (.36, .23, 1.80)): halka(ag, '#ffc6dc', R, r, y, 16, 6)
+    top(ag, '#ffc6dc', (0, 1.98, 0), .20, 8, 4)
+    top(ag, '#e3262c', (0, 2.22, 0), .17, 8, 5)
+    for k in range(7):
+        a = 2 * math.pi * k / 7; R = 1.04 if k % 2 == 0 else .74; y = 1.46 if k % 2 == 0 else 1.74
+        top(ag, '#e3262c' if k % 3 == 0 else '#5aaef0', (R * math.cos(a), y, R * math.sin(a)), .06, 5, 3)
+    for renk in ag.alt: ag.alt[renk] = [tuple((q[0], q[1] - .22, q[2]) for q in t) for t in ag.alt[renk]]   # r167: kalıp saçın tepesinde tünemiş duruyordu; tencere gibi alna yakın (kenar y .20, bant çizgisinin üstünde)
+    ag.yaz('cupcake', 0)
+
+def krema_biyik():   # krem şanti bıyık (yüz): pos bıyıkla aynı dudak üstü yolu, kabarık krem topları; ortada küçük kiraz yok (sade)
+    ag = Ag()
+    for sgn in (-1, 1):
+        boru(ag, KREM, [((0, -.82, 1.13), .07), ((sgn * .22, -.84, 1.11), .09), ((sgn * .42, -.86, 1.02), .08), ((sgn * .58, -.80, .91), .06), ((sgn * .66, -.70, .84), .04)], 8)
+        for t, (x, y, z, r) in enumerate(((.18, -.80, 1.15, .07), (.38, -.82, 1.07, .065), (.56, -.76, .95, .05))): top(ag, KREM, (sgn * x, y, z), r, 6, 4)
+    elipsoid(ag, KREM, (0, -.80, 1.15), (.08, .075, .07), 8, 5)
+    ag.yaz('krema_biyik', 0)
+
+def lolipop():   # sırtta dev lolipop: sap belden çapraz, şeker başın arkasında (z <= -.3: enseye değmez), pembe-beyaz halkalar, sapta mavi fiyonk
+    ag = Ag(); z = -.36; c = (-.10, .78)
+    silindir(ag, BEY, (.20, -.60, -.18), (c[0] + .03, c[1] - .40, z + .04), .035, 6)
+    bombe(ag, PEM, cember(.44, 16, c), z - .04, z, z + .02, 1)
+    for i, R in enumerate((.36, .24, .12)): halka_z(ag, BEY if i % 2 == 0 else PEM, (c[0], c[1], z + .03), R, .055, 16, 4)
+    top(ag, BEY, (c[0], c[1], z + .05), .06, 6, 3)
+    for sgn in (-1, 1): elipsoid(ag, '#7cc4ff', (c[0] + .04 + sgn * .09, c[1] - .48, z + .06), (.09, .06, .04), 6, 3)
+    top(ag, '#7cc4ff', (c[0] + .04, c[1] - .48, z + .07), .04, 5, 3)
+    ag.yaz('lolipop', 1)
+
+def donut():   # donut kalkanı: kabarık hamur halkası, üstünde pembe şeker kaplama, iri renkli şekerler; ortası boş (kol görünür)
+    ag = Ag()
+    halka_z(ag, GOFRET, (0, 0, .10), .34, .18, 16, 6)
+    halka_z(ag, PEM, (0, 0, .17), .34, .145, 16, 5)
+    for k in range(9):
+        a = 2 * math.pi * k / 9 + .2; r = .34 + .07 * (1 if k % 2 else -1)
+        elipsoid(ag, BEY if k % 2 == 0 else '#7cc4ff', (r * math.cos(a), r * math.sin(a), .31), (.05, .022, .02), 5, 2)
+    kayis(ag); ag.yaz('donut', 2)
+
+def makaron_kusak():   # makaron kuşağı: krem kuşak, üstünde yan yana dizili altı iri makaron (iki kapak, ortada krema)
+    ag = Ag(); R = [PEM, NANE, '#ffd96a']
+    elips_kusak(ag, KREM, .87, .75, -.04, .87, .75, .14)
+    n = 6
+    for i in range(n):
+        a = 2 * math.pi * (i + .5) / n; p = (1.02 * math.cos(a), .05, .10 + .90 * math.sin(a)); rk = R[i % 3]
+        elipsoid(ag, rk, (p[0], p[1] + .08, p[2]), (.18, .07, .18), 8, 3); elipsoid(ag, rk, (p[0], p[1] - .08, p[2]), (.18, .07, .18), 8, 3)   # önizleme: .14 belde kayboluyordu
+        elipsoid(ag, KREM, p, (.16, .04, .16), 8, 2)
+    ag.yaz('makaron_kusak', 3)
+
+# ---- Saç, yüz ve ayakkabı rafı (2026-11-14, yasin: "klasik, garip duran, dikkat çekici, tüy harcatmaya değecek saç modelleri";
+# "ayakkabıda da eksiğimiz var"; öneri artifact WsmAvTCwJa9P1icjwTVioZ, "beğenmediğim yok, yenilerini ekle çeşit olarak").
+# Saçlar FBX'e gömülmez (dört tip FBX'ini yeniden üretmek ~2 saat ve her saç her FBX'i büyütür): baş çerçevesinde kabuk ve
+# parçalar olarak buraya yazılır, Unity bunları saç seçiliyken kafaya takar (Aksesuar.Kur, karakter.json sac_model[].aks).
+# SAC_YER rengindeki alt ağ oyuncunun saç rengiyle boyanır (Aksesuar.SacBoya; "Modelin rengi" seçiliyse bu kahve kalır):
+# kabuk saç gibi davranır, brokoli/bulut/alev gibi "saç olmayan" saçlar kendi rengindedir.
+SAC_YER = '#5a3a24'
+SIY = '#24202b'
+
+def _ss(a, b, x):
+    t = max(0., min(1., (x - a) / (b - a))); return t * t * (3 - 2 * t)
+
+def kabuk(ag, renk, alt, rm=lambda e, b: 1., N=20, K=6, c=(0, -.05, -.03), R=(1.10, 1.18, 1.14), kalin=.10, b0=-180, b1=180, yatay=False):
+    """Saç kabuğu: baş çerçevesinde elipsoit (c merkez, R yarıçap), boylam b (0 = ön, ±180 = ense) sütunlarında alt kenar alt(b)
+    yüksekliğinden tepeye K sıra. rm(e, b) yarıçap çarpanı (dalga, hacim). Alt kenar içe doğru 'kalin' kadar kıvrılır: kabuk
+    kenarından bakınca kâğıt değil saç kalınlığı okunur (tasarım dili kural 1)."""
+    N, K = D(N, 10), D(K, 3)
+    def P(e, b, k=1.):
+        er, br = math.radians(e), math.radians(b); s = rm(e, b) * k; sy = k if yatay else s   # yatay: çarpan yalnız x/z'ye (bob alt kenarı yerinde kalır)
+        return (c[0] + R[0] * s * math.cos(er) * math.sin(br), c[1] + R[1] * sy * math.sin(er), c[2] + R[2] * s * math.cos(er) * math.cos(br))
+    def emin(b): return math.degrees(math.asin(max(-.98, min(.98, (alt(b) - c[1]) / R[1]))))
+    tam = b1 - b0 >= 359.9; sut = [b0 + (b1 - b0) * i / N for i in range(N + 1)]
+    for i in range(N):
+        ba, bb = sut[i], sut[i + 1]; ea, eb = emin(ba), emin(bb)
+        for j in range(K):
+            e0a, e1a = ea + (88 - ea) * j / K, ea + (88 - ea) * (j + 1) / K
+            e0b, e1b = eb + (88 - eb) * j / K, eb + (88 - eb) * (j + 1) / K
+            ag.dortgen(renk, P(e0a, ba), P(e0b, bb), P(e1b, bb), P(e1a, ba))
+        ag.ucgen(renk, P(e1a, ba), P(e1b, bb), (c[0], c[1] + R[1] * rm(90, 0), c[2]))
+        ag.dortgen(renk, P(ea, ba, 1 - kalin), P(eb, bb, 1 - kalin), P(eb, bb), P(ea, ba))
+    if not tam:   # yan kesik (yarım kabuk): kenarı da kalın
+        for b in (b0, b1):
+            e = emin(b)
+            for j in range(K): ag.dortgen(renk, P(e + (88 - e) * j / K, b, 1 - kalin), P(e + (88 - e) * j / K, b), P(e + (88 - e) * (j + 1) / K, b), P(e + (88 - e) * (j + 1) / K, b, 1 - kalin))
+
+def kisa_alt(on=-.10, yan=-.42, arka=-.72):
+    """Kısa saçın alt kenarı: alında kâkül hizası, kulağın üstünde favori, ensede ense çizgisi."""
+    def f(b):
+        a = abs(b)
+        if a <= 60: return on + (yan - on) * _ss(30, 60, a)
+        if a <= 120: return yan
+        return yan + (arka - yan) * _ss(120, 165, a)
+    return f
+
+def yon_tabani(ax):
+    L = math.sqrt(sum(x * x for x in ax)) or 1; ax = [x / L for x in ax]
+    t = [1, 0, 0] if abs(ax[0]) < .9 else [0, 1, 0]
+    e1 = [ax[1] * t[2] - ax[2] * t[1], ax[2] * t[0] - ax[0] * t[2], ax[0] * t[1] - ax[1] * t[0]]; l1 = math.sqrt(sum(x * x for x in e1)); e1 = [x / l1 for x in e1]
+    e2 = [ax[1] * e1[2] - ax[2] * e1[1], ax[2] * e1[0] - ax[0] * e1[2], ax[0] * e1[1] - ax[1] * e1[0]]
+    return e1, ax, e2
+
+def egik(ag, renk, c, r, yon, n=8, m=5):
+    """Ekseni 'yon' boyunca uzanan elipsoit (r = (en, boy, kalınlık)): tutam, tüy, kulak, pençe."""
+    e1, ey, e2 = yon_tabani(yon); g = Ag(); elipsoid(g, renk, (0, 0, 0), r, n, m)
+    for k, us in g.alt.items():
+        for tri in us: ag.ucgen(k, *[tuple(c[i] + p[0] * e1[i] + p[1] * ey[i] + p[2] * e2[i] for i in range(3)) for p in tri])
+
+def damla(ag, renk, kok, uc, r, n=6):
+    """Damla: kökte tombul, uca doğru incelip yuvarlak biten torna gövde (tutam, alev dili, pençe). Sivri uç ve küp topuz yok
+    (2026-11-14 önizleme: koni + küçük top uzaktan diken gibi okunuyordu, tasarım dili kural 1)."""
+    n = D(n, 5); e1, ax, e2 = yon_tabani([uc[i] - kok[i] for i in range(3)]); L = math.sqrt(sum((uc[i] - kok[i]) ** 2 for i in range(3)))
+    prof = ((-.12, .0), (-.04, .80), (.15, 1.0), (.50, .80), (.80, .50), (.95, .26), (1.0, .0))
+    hal = [[tuple(kok[k] + ax[k] * L * t + r * f * (math.cos(2 * math.pi * j / n) * e1[k] + math.sin(2 * math.pi * j / n) * e2[k]) for k in range(3)) for j in range(n)] for t, f in prof]
+    for s in range(len(prof) - 1):
+        for j in range(n): ag.dortgen(renk, hal[s][j], hal[s][(j + 1) % n], hal[s + 1][(j + 1) % n], hal[s + 1][j])
+
+def tutam(ag, renk, kok, uc, r, n=6): damla(ag, renk, kok, uc, r, n)
+
+# ---- Saç ----
+def kase():   # kâse kesim: alından enseye düz kesik kenar, kâse gibi hafif açılan alt
+    ag = Ag(); kabuk(ag, SAC_YER, lambda b: -.12 if abs(b) < 115 else -.12 - .22 * _ss(115, 170, abs(b)), lambda e, b: 1 + .05 * (1 - math.sin(math.radians(e))), N=22)
+    ag.yaz('kase', 0)
+
+def dalgali():   # yandan dalgalı: sol yandan ayrık, sağa yatan üç iri dalga; kâkül sağda alına iner
+    ag = Ag(); f = kisa_alt(-.04, -.40, -.70)
+    kabuk(ag, SAC_YER, lambda b: f(b) - (.30 * _ss(-20, 35, b) * (1 - _ss(50, 85, b)) if b > -20 else 0),
+          lambda e, b: 1 + .13 * max(0., math.sin(math.radians(b * 3 + 40))) ** 1.5 * (.4 + .6 * math.cos(math.radians(e))), N=28, K=7)
+    ag.yaz('dalgali', 0)
+
+def perde():   # orta ayrık perde (90'lar): ortadan ikiye ayrılan, yanaklara kıvrılarak inen kâkül
+    ag = Ag()
+    def alt(b):
+        a = abs(b)
+        if a < 6: return .30
+        if a < 40: return .30 - .85 * _ss(6, 40, a)
+        if a < 110: return -.55
+        return -.55 - .25 * _ss(110, 165, a)
+    kabuk(ag, SAC_YER, alt, lambda e, b: 1 + .06 * _ss(10, 40, abs(b)) * (1 - _ss(40, 90, abs(b))) - .06 * math.exp(-(b / 7) ** 2), N=26, K=6)
+    ag.yaz('perde', 0)
+
+def kut_bob():   # küt bob: düz kâkül, yanda ve arkada çene hizasında düz kesik; alt kısım yüzün dışına açılır
+    ag = Ag()
+    def alt(b):
+        a = abs(b)
+        return -.14 if a < 50 else -.14 + (-1.0 + .14) * _ss(50, 66, a)
+    kabuk(ag, SAC_YER, alt, lambda e, b: 1 + .85 * max(0., -math.sin(math.radians(e))) * _ss(45, 70, abs(b)) + .03, N=26, K=7, yatay=True)
+    ag.yaz('kut_bob', 0)
+
+def duz_tepe():   # düz tepe (flat top): yanlar kısa, tepe dümdüz ve yüksek
+    ag = Ag()
+    def rm(e, b):
+        er = math.radians(e); p = 5.
+        return 1 / ((abs(math.cos(er)) ** p + abs(math.sin(er) * 1.0) ** p) ** (1 / p))
+    kabuk(ag, SAC_YER, kisa_alt(-.08, -.25, -.55), rm, R=(1.06, 1.42, 1.10), c=(0, -.08, -.03), N=18, K=6)
+    ag.yaz('duz_tepe', 0)
+
+def daginik():   # yataktan kalkmış: kısa kabuk, dört yöne dikilmiş tombul tutamlar
+    ag = Ag(); kabuk(ag, SAC_YER, kisa_alt(), N=16, K=4)
+    for (x, y, z, ux, uy, uz) in ((-.45, .95, .25, -.7, .9, .2), (.10, 1.12, .30, .15, 1, .35), (.55, 1.0, -.05, .85, .8, -.1),
+                                 (-.15, 1.05, -.50, -.25, .9, -.75), (.42, .78, -.70, .45, .5, -.9), (-.80, .55, -.25, -1, .45, -.3)):
+        L = math.sqrt(ux * ux + uy * uy + uz * uz); tutam(ag, SAC_YER, (x, y, z), (x + ux / L * .55, y + uy / L * .55, z + uz / L * .55), .26)
+    ag.yaz('daginik', 0)
+
+def kivircik():   # kıvırcık kısa: başa yakın, iri kıvrım tümsekleri
+    ag = Ag(); kabuk(ag, SAC_YER, kisa_alt(-.06, -.38, -.66), lambda e, b: 1 + .14 * abs(math.sin(math.radians(b * 4)) * math.sin(math.radians(e * 4 + 20))) ** .7, N=26, K=8)
+    ag.yaz('kivircik', 0)
+
+def bukle():   # dev bukle: kısa saç, alnın ortasında tek kocaman halka bukle
+    ag = Ag(); kabuk(ag, SAC_YER, kisa_alt(-.02), N=16, K=4)
+    yol = []
+    for k in range(12):
+        a = math.radians(90 + k * 32); rr = .30 - .016 * k
+        yol.append(((rr * math.cos(a) * .9, .22 + rr * math.sin(a), 1.16 + .015 * k), .14 - .005 * k))
+    boru(ag, SAC_YER, [((0, .75, .85), .15), ((0, .60, 1.06), .15)] + yol, 8)
+    ag.yaz('bukle', 0)
+
+def kalp_topuz():   # kalp topuz: tepede kalp biçimli topuz (iki yuvarlak + aşağı sivrilen gövde, uç saça gömülü)
+    ag = Ag(); kabuk(ag, SAC_YER, kisa_alt(), N=16, K=4)
+    nok = kalp_nokta((0, 0), .50); g = Ag(); bombe(g, SAC_YER, nok, 0, .06, .20, 2, False); bombe(g, SAC_YER, nok, 0, -.06, -.20, 2, False)
+    for k, us in g.alt.items():
+        for tri in us: ag.ucgen(k, *[(p[0], p[1] + 1.50, p[2] - .12) for p in tri])
+    halka(ag, '#e0457b', .20, .07, 1.08, 12, 4, (0, 0, -.12))   # kurdele bağı: topuzun saça tutunduğu yer
+    ag.yaz('kalp_topuz', 0)
+
+def anten():   # uğur böceği antenleri: kısa saçtan çıkan iki kalın sap, uçlarında benekli kırmızı top
+    ag = Ag(); kabuk(ag, SAC_YER, kisa_alt(), N=16, K=4)
+    for sx in (-1, 1):
+        boru(ag, SIY, [((sx * .28, .95, .20), .09), ((sx * .40, 1.35, .30), .085), ((sx * .60, 1.70, .28), .08)], 6)
+        top(ag, '#e3262c', (sx * .66, 1.82, .27), .17, 9, 6)
+        top(ag, SIY, (sx * .66 + sx * .05, 1.90, .40), .055, 5, 3)
+    ag.yaz('anten', 0)
+
+def brokoli():   # brokoli: koyu yeşil sap kabuğu, tepede kabarık çiçek kümeleri
+    ag = Ag(); kabuk(ag, '#2f6b3a', kisa_alt(-.02, -.35, -.65), N=14, K=3)
+    for (x, y, z, r) in ((0, 1.25, .05, .48), (-.55, 1.0, .10, .36), (.55, 1.0, .05, .36), (0, 1.0, -.55, .40), (-.40, .85, .55, .30), (.40, .85, .55, .30), (-.55, .8, -.45, .30), (.55, .8, -.45, .30)):
+        elipsoid(ag, '#5aa548', (x, y, z), (r, r * .85, r), 7, 4)
+    for (x, y, z) in ((-.15, 1.62, .20), (.25, 1.55, -.15), (-.35, 1.3, -.35)): top(ag, '#76c25a', (x, y, z), .12, 5, 3)
+    ag.yaz('brokoli', 0)
+
+def ibik():   # tavuk ibiği: kısa saç, tepede alından enseye kırmızı ibik
+    ag = Ag(); kabuk(ag, SAC_YER, kisa_alt(), N=16, K=4)
+    for k, (e, s) in enumerate(((60, .18), (78, .25), (96, .27), (114, .24), (132, .18))):
+        er = math.radians(e); y, z = 1.10 * math.sin(er) - .02, 1.10 * math.cos(er)
+        elipsoid(ag, '#e3262c', (0, y + s * .7, z), (.12, s * 1.3, s * .85), 8, 5)
+    ag.yaz('ibik', 0)
+
+def spagetti():   # spagetti: başın üstünde makarna yığını, iri tel tel sarkan makarnalar, domates sosu ve köfteler
+    ag = Ag(); SAR = '#f2c94c'
+    kabuk(ag, SAR, kisa_alt(.0, -.20, -.40), lambda e, b: 1 + .05 * abs(math.sin(math.radians(b * 6 + e * 3))), N=18, K=4)
+    for k in range(7):   # iri, düz sarkan makarna telleri (zikzak tel uzaktan toka gibi okunuyordu)
+        b = math.radians(-150 + k * 50); x, z = math.sin(b), math.cos(b)
+        if abs(math.degrees(b)) < 55: continue   # yüzün önüne sarkmaz
+        boru(ag, SAR, [((x * 1.18, .08, z * 1.18), .095), ((x * 1.16, -.30, z * 1.16), .095), ((x * 1.12, -.62, z * 1.12), .085)], 6)
+        top(ag, SAR, (x * 1.12, -.62, z * 1.12), .085, 6, 3)
+    elipsoid(ag, '#d6342f', (0, 1.13, -.05), (.62, .22, .58), 9, 4)
+    for (x, z) in ((-.25, .10), (.28, -.05), (0, -.32)): top(ag, '#7a4428', (x, 1.30, z), .16, 7, 4)
+    ag.yaz('spagetti', 0)
+
+def ruzgar():   # rüzgâr tüneli: smaçın ortasında donmuş gibi geriye savrulmuş saç; arkaya uzanan iri tutamlar
+    ag = Ag()
+    kabuk(ag, SAC_YER, kisa_alt(.02, -.40, -.60), lambda e, b: 1 + .55 * _ss(110, 180, abs(b)) * _ss(0, 30, e) * (1 - _ss(60, 88, e)) + .08 * _ss(60, 120, abs(b)), N=24, K=6)
+    for (x, y, l, r) in ((-.30, .70, .85, .20), (.30, .70, .85, .20), (0, .35, 1.0, .22), (-.55, .25, .65, .16), (.55, .25, .65, .16)):
+        tutam(ag, SAC_YER, (x, y, -1.20), (x * 1.3, y + .18, -1.20 - l), r)
+    ag.yaz('ruzgar', 0)
+
+def gokkusagi():   # gökkuşağı: alından enseye dört renkli ibik yay (kısa saçın üstünde, varlik kisa)
+    ag = Ag()
+    for k, renk in enumerate(('#e94a4a', '#f2c230', '#4fb35a', '#4a7fe0')):
+        R = 1.62 - k * .15; yol = []
+        for i in range(13):
+            a = math.radians(20 + i * (140 / 12)); yol.append(((0, -.05 + R * math.sin(a), .05 + R * math.cos(a) * .95), .085))
+        boru(ag, renk, yol, 6)
+    ag.yaz('gokkusagi', 0)
+
+def bulut():   # bulut: başın üstünde pamuk bulut, yanında ona yapışık küçük bulut (havada durmaz)
+    ag = Ag(); BB, GB = '#f4f7ff', '#c9d7f5'
+    for (x, y, z, r) in ((0, 1.15, 0, .64), (-.62, .80, .15, .44), (.62, .80, .10, .44), (0, .80, -.62, .48), (0, .66, .55, .38)):
+        elipsoid(ag, BB if y > .7 else GB, (x, y, z), (r, r * .82, r), 8, 5)
+    for k in range(6):
+        b = math.radians(30 + k * 60); elipsoid(ag, GB, (1.0 * math.sin(b), .30, 1.0 * math.cos(b) * (.8 if math.cos(b) > 0 else 1)), (.34, .28, .34), 7, 4)
+    for (x, y, z, r) in ((1.05, 1.28, -.10, .30), (1.32, 1.18, -.10, .22), (.85, 1.14, -.10, .22)): elipsoid(ag, BB, (x, y, z), (r, r * .8, r), 7, 4)
+    ag.yaz('bulut', 0)
+
+def tuy_topuz():   # tüy top topuzu: kısa saç, tepe arkasında topuz, topuza saplı tüy top tüyleri gibi beş beyaz tüy ve renkli bant
+    ag = Ag(); kabuk(ag, SAC_YER, kisa_alt(), N=16, K=4)
+    c = (0, 1.20, -.35); elipsoid(ag, SAC_YER, c, (.36, .30, .36), 10, 6)
+    halka(ag, '#e99bff', .30, .07, c[1] - .12, 12, 5, (0, 0, c[2]))
+    for k in range(7):
+        a = 2 * math.pi * k / 7; d = (math.sin(a) * .45, 1., math.cos(a) * .45)
+        L = math.sqrt(sum(x * x for x in d)); d = tuple(x / L for x in d)
+        egik(ag, '#fbfbf6', (c[0] + d[0] * .62, c[1] + .18 + d[1] * .45, c[2] + d[2] * .62), (.17, .40, .05), d, 6, 3)
+    elipsoid(ag, '#e9d7b8', (0, c[1] + .26, c[2]), (.20, .13, .20), 8, 4)   # mantar: tüylerin dibinde
+    ag.yaz('tuy_topuz', 0)
+
+def alev():   # alev: turuncu alev dilleri yukarı ve geriye yalar, içte sarı; kabuk kızıl
+    ag = Ag(); T, S, K = '#ff7a1a', '#ffd23f', '#d6342f'
+    kabuk(ag, T, kisa_alt(.0, -.35, -.62), N=14, K=3)
+    for (x, z, h, r, renk) in ((0, .25, .95, .34, T), (-.45, .05, .75, .30, T), (.45, .05, .75, .30, T), (0, -.45, .80, .38, T)):
+        damla(ag, renk, (x, .95 - abs(x) * .3, z), (x * 1.25, .95 + h, z - .35), r, 5)
+    for (x, z, h, r) in ((0, .20, .60, .18), (0, -.40, .45, .16)): damla(ag, S, (x, 1.12, z + .1), (x * 1.2, 1.12 + h, z - .2), r, 5)
+    ag.yaz('alev', 0)
+
+# ---- Yüz (baş çerçevesi; yüz yüzeyi Aksesuar.Yuz ölçüsü: göz y −.4 z 1,0 x ±.32; burun ucu y −.8 z 1,08; dudak y −.9…−1,0 z 1,06;
+# yanak x .5 y −.68 z .87; çene y −1,25 z .98) ----
+ALTN = '#e2b93b'
+def tasi(ag, d=(0, 0, 0), s=1., c=(0, 0, 0)):
+    """Önizleme düzeltmesi (2026-11-14, aks_giy gerçek oyuncak başında): ağın tamamını c çevresinde s ile büyütüp d kadar kaydırır."""
+    for k, us in ag.alt.items(): ag.alt[k] = [tuple(tuple(c[i] + (p[i] - c[i]) * s + d[i] for i in range(3)) for p in tri) for tri in us]
+GOZ_YUK = (0, .07, .02)   # gözlükler: ölçülen göz hizası (−.4) önizlemede camı göz altına koyuyordu; hafif yukarı ve öne
+def gozluk_sapi(ag, renk, r=.032):
+    for sx in (-1, 1): boru(ag, renk, [((sx * .58, -.38, .93), r), ((sx * .80, -.36, .55), r), ((sx * .92, -.34, .10), r)], 5)
+
+def nefes_bandi():
+    ag = Ag(); egik(ag, '#fbfbf6', (0, -.60, 1.10), (.06, .24, .035), (1, 0, -.12), 8, 3); elipsoid(ag, '#d8d2e6', (0, -.60, 1.115), (.07, .045, .02), 6, 2); tasi(ag, (0, .02, .01), 1.5, (0, -.60, 1.10)); ag.yaz('nefes_bandi', 0)
+
+def yara_bandi():   # yanakta çapraz yara bandı
+    ag = Ag(); B = '#f2c8a0'
+    egik(ag, B, (.50, -.68, .93), (.05, .20, .03), (.8, .6, -.25), 7, 3); egik(ag, B, (.50, -.68, .935), (.05, .20, .03), (.8, -.6, -.25), 7, 3)
+    elipsoid(ag, '#fbfbf6', (.50, -.68, .955), (.07, .07, .02), 6, 2); tasi(ag, (0, 0, .02), 1.9, (.50, -.68, .93)); ag.yaz('yara_bandi', 0)
+
+def kalin_kas():
+    ag = Ag()
+    for sx in (-1, 1): egik(ag, SAC_YER, (sx * .32, -.18, 1.02), (.06, .19, .05), (1, sx * .22, -.25 * sx), 8, 4)
+    tasi(ag, (0, .02, .07), 1.3, (0, -.18, 1.02)); ag.yaz('kalin_kas', 0)
+
+def kare_gozluk():   # kalın siyah kare çerçeve (Yuvarlak gözlük ince ve yuvarlak; bu kalın ve köşeli)
+    ag = Ag()
+    for sx in (-1, 1):
+        x0, x1, y0, y1, z0, z1 = sx * .14, sx * .54, -.56, -.26, .99, 1.07
+        xa, xb = min(x0, x1), max(x0, x1)
+        kutu(ag, SIY, (xa, y1 - .07, z0), (xb, y1, z1)); kutu(ag, SIY, (xa, y0, z0), (xb, y0 + .07, z1))
+        kutu(ag, SIY, (xa, y0, z0), (xa + .07, y1, z1)); kutu(ag, SIY, (xb - .07, y0, z0 - .04), (xb, y1, z1 - .04))
+    kutu(ag, SIY, (-.15, -.38, 1.02), (.15, -.33, 1.08)); gozluk_sapi(ag, SIY, .035)
+    tasi(ag, GOZ_YUK, 1.12, (0, -.40, 1.0)); ag.yaz('kare_gozluk', 0)
+
+def spor_gozluk():   # saran tek parça turuncu cam
+    ag = Ag(); yol = []
+    for i in range(11):
+        b = math.radians(-78 + i * 15.6); yol.append(((1.08 * math.sin(b), -.40, 1.08 * math.cos(b) * .98), .12 if abs(i - 5) < 4 else .09))
+    boru(ag, '#ff8a3d', yol, 6); gozluk_sapi(ag, SIY, .03)
+    for sx in (-1, 1): elipsoid(ag, '#ffd2b0', (sx * .30, -.34, 1.17), (.10, .025, .02), 6, 2)
+    tasi(ag, (0, .09, 0)); ag.yaz('spor_gozluk', 0)
+
+def kecisakal():   # keçi sakalı: çenede kısa, yuvarlak sakal (saç rengini alır)
+    ag = Ag(); elipsoid(ag, SAC_YER, (0, -1.24, 1.00), (.18, .17, .13), 8, 5); elipsoid(ag, SAC_YER, (0, -1.42, .95), (.12, .13, .10), 7, 4); tasi(ag, (0, .02, .03), 1.25, (0, -1.3, .98)); ag.yaz('kecisakal', 0)
+
+def monokl():   # sağ gözde altın monokl, kalın çerçeve ve kısa zincir topları
+    ag = Ag(); halka_z(ag, ALTN, (.32, -.40, 1.06), .17, .04, 16, 5); disk_z(ag, '#cfe8ff', (.32, -.40, 1.04), .15, 12)
+    for k in range(4): top(ag, ALTN, (.46 + .05 * k, -.56 - .09 * k, 1.00 - .07 * k), .03, 5, 3)
+    ag.yaz('monokl', 0)
+
+def disk_z(ag, renk, c, r, n=12):
+    n = D(n, 6)
+    for i in range(n):
+        a0 = 2 * math.pi * i / n; a1 = 2 * math.pi * (i + 1) / n
+        ag.ucgen(renk, c, (c[0] + r * math.cos(a1), c[1] + r * math.sin(a1), c[2]), (c[0] + r * math.cos(a0), c[1] + r * math.sin(a0), c[2]))
+
+def duduk():   # hakem düdüğü: ağızda sarı düdük, yuvarlak hazne yanda
+    ag = Ag(); S = '#ffd23f'
+    silindir(ag, S, (0, -.97, 1.04), (.20, -.99, 1.24), .07, 8)
+    elipsoid(ag, S, (.30, -1.0, 1.28), (.14, .12, .14), 9, 5); top(ag, '#c99a12', (.30, -1.0, 1.43), .045, 5, 3)
+    tasi(ag, (0, 0, 0), 1.35, (0, -.97, 1.04)); ag.yaz('duduk', 0)
+
+def pilot():   # pilot gözlüğü: damla biçimli koyu cam, ince altın çerçeve, çift köprü
+    ag = Ag()
+    for sx in (-1, 1):
+        nok = [(sx * .32 + .19 * math.cos(math.radians(a)), -.42 + (.13 if math.sin(math.radians(a)) > 0 else .18) * math.sin(math.radians(a))) for a in range(0, 360, 30)]
+        cx, cy = sx * .32, -.42; g = Ag(); bombe(g, '#3a4a5c', [(x - cx, y - cy) for x, y in nok], .0, .03, .06, 2)
+        for k, us in g.alt.items():
+            for tri in us: ag.ucgen(k, *[(p[0] + cx, p[1] + cy, p[2] + 1.0) for p in tri])
+        boru(ag, ALTN, [((x, y, 1.03), .022) for x, y in nok + nok[:1]], 4)
+    for y in (-.30, -.36): silindir(ag, ALTN, (-.14, y, 1.06), (.14, y, 1.06), .02, 4)
+    gozluk_sapi(ag, ALTN, .022)
+    tasi(ag, GOZ_YUK, 1.1, (0, -.40, 1.0)); ag.yaz('pilot', 0)
+
+def yildiz_nokta(c, R, r, a0=90):
+    return [(c[0] + (R if i % 2 == 0 else r) * math.cos(math.radians(a0 + i * 36)), c[1] + (R if i % 2 == 0 else r) * math.sin(math.radians(a0 + i * 36))) for i in range(10)]
+
+def cerceve_cam(ag, renk, nokta, c, z):
+    g = Ag(); bombe(g, renk, [(x - c[0], y - c[1]) for x, y in nokta], .0, .05, .09, 2)
+    for k, us in g.alt.items():
+        for tri in us: ag.ucgen(k, *[(p[0] + c[0], p[1] + c[1], p[2] + z) for p in tri])
+
+def yildiz_gozluk():
+    ag = Ag()
+    for sx in (-1, 1): cerceve_cam(ag, '#ffd23f', yildiz_nokta((sx * .33, -.40), .25, .12), (sx * .33, -.40), 1.0)
+    silindir(ag, '#ffd23f', (-.12, -.36, 1.06), (.12, -.36, 1.06), .03, 5); gozluk_sapi(ag, '#c99a12', .03)
+    tasi(ag, GOZ_YUK, 1.25, (0, -.40, 1.0)); ag.yaz('yildiz_gozluk', 0)
+
+def kalp_nokta(c, s):
+    return [(c[0] + s * 16 * math.sin(t) ** 3 / 16, c[1] + s * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16) for t in [2 * math.pi * i / 16 for i in range(16)]]
+
+def kalp_gozluk():
+    ag = Ag()
+    for sx in (-1, 1): cerceve_cam(ag, '#ff5d8f', kalp_nokta((sx * .33, -.40), .21), (sx * .33, -.40), 1.0)
+    silindir(ag, '#ff5d8f', (-.12, -.34, 1.06), (.12, -.34, 1.06), .03, 5); gozluk_sapi(ag, '#c2386a', .03)
+    tasi(ag, GOZ_YUK, 1.25, (0, -.40, 1.0)); ag.yaz('kalp_gozluk', 0)
+
+def dalgic():   # dalgıç maskesi: iki gözü ve burnu örten oval cam, siyah lastik kayış başı sarar, sağda şnorkel
+    ag = Ag()
+    nok = [(.62 * math.cos(math.radians(a)), -.42 + .25 * math.sin(math.radians(a)) - (.08 if math.sin(math.radians(a)) < -.5 else 0)) for a in range(0, 360, 24)]
+    cerceve_cam(ag, '#9fd8f0', nok, (0, -.42), 1.02)
+    boru(ag, '#3c4048', [((x, y, 1.04), .045) for x, y in nok + nok[:1]], 4)
+    halka(ag, '#3c4048', 1.03, .05, -.38, 18, 4, (0, 0, -.02))
+    boru(ag, '#ff8a3d', [((.20, -.98, 1.08), .055), ((.62, -.90, .82), .055), ((.98, -.40, .40), .055), ((1.02, .35, .30), .055), ((1.00, .75, .30), .07)], 6)
+    tasi(ag, (0, .05, 0)); ag.yaz('dalgic', 0)
+
+def sakiz():   # sakız balonu: ağızdan şişmiş pembe balon, parlak benek
+    ag = Ag(); top(ag, '#ff8fc0', (0, -1.0, 1.34), .30, 12, 7); top(ag, '#ffd0e6', (-.11, -.89, 1.58), .06, 6, 3); ag.yaz('sakiz', 0)
+
+def tuy_biyik():   # tüy bıyık: dudak üstünden iki yana açılan tüy top tüyleri, ortada mantar düğüm
+    ag = Ag()
+    for sx in (-1, 1):
+        for k, a in enumerate((-25, 0, 25)):
+            d = (sx * math.cos(math.radians(a)), math.sin(math.radians(a)) * .6 - .1, -.25)
+            egik(ag, '#fbfbf6', (sx * .26 + d[0] * .12, -.88 + d[1] * .12, 1.06), (.08, .22, .03), d, 6, 3)
+    elipsoid(ag, '#e9d7b8', (0, -.86, 1.12), (.09, .08, .07), 7, 4)
+    tasi(ag, (0, 0, .02), 1.6, (0, -.88, 1.06)); ag.yaz('tuy_biyik', 0)
+
+def vizor():   # robot vizör: gözleri saran camgöbeği şerit, yanlarda gri kulak kutuları
+    ag = Ag(); yol = []
+    # r ön izleme (2026-11-14): tek boru alında bant gibi okundu; üç sıra yassı bir cam şerit verir, gözleri örter
+    for y in (-.30, -.40, -.50):
+        yol = [((1.08 * math.sin(math.radians(-80 + i * 20)), y, 1.08 * math.cos(math.radians(-80 + i * 20))), .085) for i in range(9)]
+        boru(ag, '#46e0ff', yol, 5)
+    for sx in (-1, 1): elipsoid(ag, '#8a90a6', (sx * 1.0, -.40, .05), (.16, .26, .26), 8, 5); top(ag, '#46e0ff', (sx * 1.15, -.40, .05), .06, 5, 3)
+    tasi(ag, (0, .09, 0)); ag.yaz('vizor', 0)
+
+# ---- Ayakkabı görünümü (tur 4, 2026-11-14): her ayağa ayrı takılır (Aksesuar.Ayak). Çerçeve: köken ekipman ayakkabısının tabanı
+# ortası (ayak yere basarken), +y yukarı, +z burun, birim = ayakkabı boyu (x ayakkabı enine göre gerilir: x ±.5 = ekipman
+# ayakkabısının eni). Ekipman ayakkabısı gizlenir; görünüm onun hacmini (x ±.5, z ±.5, y 0–.40) örter. Hiçbir parça y < 0'a
+# inmez (zemine girer), bu yüzden yay, tekerlek ve bulut tabanın İÇİNDE durur. Sol ve sağ aynı ağ (eşyalar simetrik).
+def ayak_iz(s=1., n=14, burun=.06):
+    """Taban izi: süper elips, burun tarafı hafif geniş; (x, z) listesi."""
+    out = []
+    for i in range(n):
+        a = 2 * math.pi * i / n; ca, sa = math.cos(a), math.sin(a)
+        x = .5 * s * math.copysign(abs(ca) ** .7, ca) * (1 + burun * max(0, sa)); z = .5 * s * math.copysign(abs(sa) ** .8, sa)
+        out.append((x, z))
+    return out
+
+def prizma(ag, renk, iz, y0, y1, c=(0, 0)):
+    n = len(iz); a = [(c[0] + x, y0, c[1] + z) for x, z in iz]; b = [(c[0] + x, y1, c[1] + z) for x, z in iz]
+    mx = (c[0], y0, c[1]); my = (c[0], y1, c[1])
+    for i in range(n):
+        j = (i + 1) % n; ag.dortgen(renk, a[i], a[j], b[j], b[i]); ag.ucgen(renk, b[i], b[j], my); ag.ucgen(renk, a[j], a[i], mx)
+
+def ust_kubbe(ag, renk, iz, y0, h, merkez=(0, -.12), halka=3, ac=0.):
+    """Ayakkabı sayası: iz kenarından merkeze doğru yükselen kubbe (merkez bilek tarafına kayık). ac > 0: tepe açık (bilek ağzı)."""
+    n = len(iz); mx, mz = merkez
+    def P(i, t):
+        x, z = iz[i % n]; k = 1 - t * (1 - ac) if ac else 1 - t
+        return (mx + (x - mx) * k, y0 + h * math.sin(t * math.pi / 2), mz + (z - mz) * k)
+    for s in range(halka):
+        t0, t1 = s / halka, (s + 1) / halka
+        for i in range(n):
+            if t1 >= 1 and not ac: ag.ucgen(renk, P(i, t0), P(i + 1, t0), (mx, y0 + h, mz))
+            else: ag.dortgen(renk, P(i, t0), P(i + 1, t0), P(i + 1, t1), P(i, t1))
+
+def kanvas():   # kanvas: beyaz kauçuk taban, kırmızı şerit, lacivert bez saya, beyaz lastik burun
+    ag = Ag(); iz = ayak_iz()
+    prizma(ag, '#f4f1ea', iz, 0, .10); prizma(ag, '#e94a4a', ayak_iz(1.01), .10, .13)
+    ust_kubbe(ag, '#2f4a8a', ayak_iz(.96), .13, .30); elipsoid(ag, '#f4f1ea', (0, .14, .30), (.42, .14, .22), 9, 3, 0, 90)
+    halka(ag, '#f4f1ea', .17, .045, .42, 12, 4, (0, 0, -.16))
+    ag.yaz('kanvas', 4)
+
+def tombul_taban():   # tombul taban: iki kat kalın yumuşak beyaz taban, mavi saya
+    ag = Ag(); prizma(ag, '#f4f1ea', ayak_iz(1.04), 0, .12); prizma(ag, '#d8d2e6', ayak_iz(1.04), .12, .14); prizma(ag, '#f4f1ea', ayak_iz(1.02), .14, .22)
+    ust_kubbe(ag, '#5a7bd8', ayak_iz(.95), .22, .24); halka(ag, '#f4f1ea', .16, .045, .45, 12, 4, (0, 0, -.16))
+    ag.yaz('tombul_taban', 4)
+
+def cizme():   # yağmur çizmesi: sarı lastik, koyu taban, baldıra çıkan konç
+    ag = Ag(); S = '#ffcf33'
+    prizma(ag, '#3c4048', ayak_iz(1.02), 0, .07); ust_kubbe(ag, S, ayak_iz(.98), .07, .26)
+    silindir(ag, S, (0, .18, -.14), (0, .80, -.16), .26, 12); halka(ag, '#e0a91c', .26, .06, .80, 14, 4, (0, 0, -.16))
+    ag.yaz('cizme', 4)
+
+def yuksek_bilek():   # yüksek bilekli basketbol botu: kırmızı saya, beyaz taban ve bilek bandı, yanlarda yuvarlak arma
+    ag = Ag(); K = '#e94a4a'
+    prizma(ag, '#f4f1ea', ayak_iz(1.02), 0, .09); ust_kubbe(ag, K, ayak_iz(.97), .09, .28)
+    silindir(ag, K, (0, .20, -.14), (0, .62, -.15), .25, 12); halka(ag, '#f4f1ea', .25, .055, .62, 14, 4, (0, 0, -.15))
+    for sx in (-1, 1): elipsoid(ag, '#f4f1ea', (sx * .44, .30, -.12), (.03, .11, .11), 8, 3)
+    ag.yaz('yuksek_bilek', 4)
+
+def takunya():   # takunya: tahta Hollanda takunyası, kalkık burun, üstte boyalı kırmızı çiçek
+    ag = Ag(); T = '#e2b46a'
+    prizma(ag, '#b98545', ayak_iz(1.04), 0, .06); ust_kubbe(ag, T, ayak_iz(1.03), .06, .34, (0, -.18))
+    elipsoid(ag, T, (0, .15, .36), (.34, .15, .24), 9, 4)
+    for k in range(5): a = math.radians(90 + k * 72); top(ag, '#e94a4a', (.07 * math.cos(a), .38, .12 + .07 * math.sin(a)), .045, 5, 3)
+    top(ag, '#f4f1ea', (0, .40, .12), .04, 5, 3)
+    ag.yaz('takunya', 4)
+
+def elf():   # elf pabucu: yeşil saya, burnu yukarı kıvrılır, ucunda altın çıngırak; bilekte kırmızı kenar
+    ag = Ag(); Y = '#3fa34d'
+    prizma(ag, '#2e7d3b', ayak_iz(1.0), 0, .07); ust_kubbe(ag, Y, ayak_iz(.96), .07, .28)
+    boru(ag, Y, [((0, .16, .38), .14), ((0, .22, .56), .10), ((0, .36, .70), .07), ((0, .52, .68), .05), ((0, .60, .56), .04)], 7)
+    top(ag, '#f2c230', (0, .60, .50), .07, 7, 4); halka(ag, '#d6342f', .18, .06, .40, 12, 4, (0, 0, -.16))
+    ag.yaz('elf', 4)
+
+def kabak_pabuc():   # kabak pabuç: dilimli turuncu balkabağı, burunda kıvrık yeşil sap
+    ag = Ag(); T = '#ff8a2a'
+    prizma(ag, '#5a3a24', ayak_iz(1.0), 0, .06)
+    for sx in (-.24, 0, .24): elipsoid(ag, T, (sx, .26, 0), (.30, .25, .52), 10, 5)
+    boru(ag, '#3f8f3a', [((0, .40, .25), .06), ((0, .52, .32), .05), ((.08, .58, .22), .04)], 6)
+    ag.yaz('kabak_pabuc', 4)
+
+def ordek_terlik():   # ördek terlik: sarı ördek gövdesi, burunda baş, turuncu gaga, gözler
+    ag = Ag(); S = '#ffd23f'
+    prizma(ag, '#ff8a3d', ayak_iz(1.02), 0, .06); elipsoid(ag, S, (0, .20, -.04), (.54, .30, .58), 11, 5, 0, 90)
+    top(ag, S, (0, .44, .26), .22, 10, 6); egik(ag, '#ff8a3d', (0, .40, .50), (.13, .14, .06), (0, 0, 1), 8, 3)
+    for sx in (-1, 1): top(ag, SIY, (sx * .11, .52, .42), .04, 5, 3)
+    ag.yaz('ordek_terlik', 4)
+
+def tavsan_patik():   # tavşan patik: pofuduk pembe patik, bilekte iki tavşan kulağı
+    ag = Ag(); P_ = '#f7c3d6'
+    prizma(ag, '#f2a8c4', ayak_iz(1.02), 0, .07)
+    for (x, z, r) in ((0, .22, .34), (-.22, -.10, .28), (.22, -.10, .28), (0, -.30, .30)): elipsoid(ag, P_, (x, .26, z), (r, r * .75, r), 8, 5)
+    for sx in (-1, 1): egik(ag, P_, (sx * .17, .62, .18), (.13, .36, .07), (sx * .3, 1, .25), 8, 4); egik(ag, '#ff8fb4', (sx * .18, .63, .245), (.07, .25, .02), (sx * .3, 1, .25), 6, 2)
+    ag.yaz('tavsan_patik', 4)
+
+def paten():   # tekerlekli paten: kırmızı bot, gri taban plakası, altında dört beyaz tekerlek (tekerlek yere değer, zemine girmez)
+    ag = Ag()
+    for z in (-.30, .30):
+        silindir(ag, '#8a90a6', (-.40, .10, z), (.40, .10, z), .035, 5)
+        for sx in (-1, 1): silindir(ag, '#f4f1ea', (sx * .24, .10, z), (sx * .44, .10, z), .10, 8)
+    prizma(ag, '#8a90a6', ayak_iz(.98), .14, .19); ust_kubbe(ag, '#e94a4a', ayak_iz(.95), .19, .26)
+    silindir(ag, '#e94a4a', (0, .28, -.14), (0, .62, -.15), .24, 10); halka(ag, '#f4f1ea', .24, .05, .62, 12, 4, (0, 0, -.15))
+    ag.yaz('paten', 4)
+
+def dinozor():   # dinozor ayağı: yeşil tombul ayak, önde üç beyaz pençe, sırtında turuncu dikenler
+    ag = Ag(); Y = '#4fae4a'
+    prizma(ag, '#2f7a3a', ayak_iz(1.02), 0, .06); ust_kubbe(ag, Y, ayak_iz(1.0), .06, .30)
+    for sx in (-.26, 0, .26): tutam(ag, '#f4f1ea', (sx, .12, .40), (sx * 1.15, .08, .66), .11)
+    for k, z in enumerate((.16, -.06, -.28)): tutam(ag, '#ff8a3d', (0, .28 + .04 * k, z), (0, .50 + .05 * k, z - .08), .11)
+    ag.yaz('dinozor', 4)
+
+def yayli():   # yaylı: tabanın içinde kalın bir yay, üstünde mor bot (yay zemine girmez; zıplamayı değiştirmez)
+    ag = Ag(); disk(ag, '#3c4048', (0, .005, 0), .32, 12); prizma(ag, '#3c4048', ayak_iz(.7), 0, .03)
+    yol = [((.20 * math.cos(t), .03 + .23 * t / (5 * math.pi), .20 * math.sin(t) - .05), .045) for t in [i * math.pi / 4 for i in range(21)]]
+    boru(ag, '#c0c4d6', yol, 5)
+    prizma(ag, '#2a1d3a', ayak_iz(1.0), .26, .30); ust_kubbe(ag, '#7a5cd6', ayak_iz(.96), .30, .22)
+    ag.yaz('yayli', 4)
+
+def roket():   # roket: kırmızı bot, beyaz burun, mavi lomboz, topukta iki gri egzoz
+    ag = Ag()
+    prizma(ag, '#8a90a6', ayak_iz(1.0), 0, .08); ust_kubbe(ag, '#e94a4a', ayak_iz(.97), .08, .30)
+    elipsoid(ag, '#f4f1ea', (0, .10, .32), (.40, .14, .20), 9, 3, 0, 90)
+    for sx in (-1, 1): elipsoid(ag, '#7cc4ff', (sx * .46, .24, 0), (.03, .08, .08), 6, 3); kesik(ag, '#8a90a6', (sx * .16, .16, -.44), (sx * .19, .13, -.62), .08, .12, 8)
+    ag.yaz('roket', 4)
+
+def bulut_taban():   # bulut taban: tabanın çevresinde yapışık pamuk bulutlar, üstünde orkide saya
+    ag = Ag(); iz = ayak_iz(1.0, 10)
+    for i, (x, z) in enumerate(iz): elipsoid(ag, '#f4f7ff', (x * 1.02, .10, z * 1.02), (.16, .11, .16), 6, 4)
+    prizma(ag, '#c9d7f5', ayak_iz(.92), .02, .14); ust_kubbe(ag, '#e99bff', ayak_iz(.94), .14, .28)
+    ag.yaz('bulut_taban', 4)
+
+YENI_SAC_YUZ_AYAK = {
+    'kase': kase, 'dalgali': dalgali, 'perde': perde, 'kut_bob': kut_bob, 'duz_tepe': duz_tepe, 'daginik': daginik, 'kivircik': kivircik,
+    'bukle': bukle, 'kalp_topuz': kalp_topuz, 'anten': anten, 'brokoli': brokoli, 'ibik': ibik, 'spagetti': spagetti, 'ruzgar': ruzgar,
+    'gokkusagi': gokkusagi, 'bulut': bulut, 'tuy_topuz': tuy_topuz, 'alev': alev,
+    'nefes_bandi': nefes_bandi, 'yara_bandi': yara_bandi, 'kalin_kas': kalin_kas, 'kare_gozluk': kare_gozluk, 'spor_gozluk': spor_gozluk,
+    'kecisakal': kecisakal, 'monokl': monokl, 'duduk': duduk, 'pilot': pilot, 'yildiz_gozluk': yildiz_gozluk, 'kalp_gozluk': kalp_gozluk,
+    'dalgic': dalgic, 'sakiz': sakiz, 'tuy_biyik': tuy_biyik, 'vizor': vizor,
+    'kanvas': kanvas, 'tombul_taban': tombul_taban, 'cizme': cizme, 'yuksek_bilek': yuksek_bilek, 'takunya': takunya, 'elf': elf,
+    'kabak_pabuc': kabak_pabuc, 'ordek_terlik': ordek_terlik, 'tavsan_patik': tavsan_patik, 'paten': paten, 'dinozor': dinozor,
+    'yayli': yayli, 'roket': roket, 'bulut_taban': bulut_taban,
+}
+
+
+# ---- Hayvan tipleri (2026-11-15, yasin "bunları yap": yeni karakter tipi yönü HAYVAN önce) ----
+# Yeni FBX yok (tip başına ~3,4 MB olurdu): hayvan = ortak oyuncak bedeni + başı tümden örten hayvan kafası (tur 0, baş çerçevesi)
+# + kulak (ayrı kalem: şapka takılınca gizlenir) + kuyruk (tur 3, bel çerçevesi) + gövde atlasında ten hücresinin kürk rengine
+# boyanması (PlayerView.TenliAtlas). Tip başına üç küçük .bytes. Kafa saç kabuğu kadar yüksek (tepe ≈ 1,1) ki şapkalar saçlı
+# baştaki gibi otursun; yüz düz (burun çıkıntısı yok): yüz aksesuarları yüzeye oturur. Ölçü (aks_giy YUZ_OLC, saçsız baş): tepe
+# .7, yan 1.0 (kulak), ön 1.07 (burun y −.9), çene y −1.5 z .85; kabuk hepsini dışarıda bırakır. İlk önizlemede dar ve uzun kabuk (1,25 × 1,50) yumurta gibi okundu; yuvarlak
+# ve geniş baş (1,46) maskot gibi duruyor, şapkalar Aksesuar.Kur'da HV_SAPKA ile büyütülür.
+HV_C, HV_R = (0, -.36, .03), (1.46, 1.46, 1.38)
+def hv_z(x, y, e=.0):
+    return HV_C[2] + HV_R[2] * math.sqrt(max(0, 1 - (x / HV_R[0]) ** 2 - ((y - HV_C[1]) / HV_R[1]) ** 2)) + e
+def hv_yama(ag, renk, c, rx, ry, e=.03, aci=0, n=12):
+    """Kafa yüzeyine yapışık oval yama (göz, yanak, burun çevresi): merkezden yelpaze, kenarda içe dönük etek (havada durmaz)."""
+    n = D(n, 8); ca, sa = math.cos(math.radians(aci)), math.sin(math.radians(aci))
+    ks = [(c[0] + rx * math.cos(2 * math.pi * i / n) * ca - ry * math.sin(2 * math.pi * i / n) * sa, c[1] + rx * math.cos(2 * math.pi * i / n) * sa + ry * math.sin(2 * math.pi * i / n) * ca) for i in range(n)]
+    m = (c[0], c[1], hv_z(c[0], c[1], e)); on = [(x, y, hv_z(x, y, e)) for x, y in ks]; ar = [(x, y, hv_z(x, y, -.02)) for x, y in ks]
+    for i in range(n): j = (i + 1) % n; ag.ucgen(renk, m, on[i], on[j]); ag.dortgen(renk, on[i], ar[i], ar[j], on[j])
+def hv_kafa(ag, kurk):
+    elipsoid(ag, kurk, HV_C, HV_R, 16, 9, -54, 90)
+def hv_goz(ag, koyu, isik, x=.56, y=-.40, rx=.16, ry=.22):
+    for s in (-1, 1):
+        hv_yama(ag, koyu, (s * x, y), rx, ry, .035); hv_yama(ag, isik, (s * x - .05, y + .08), .055, .06, .055, n=8)
+def hv_agiz(ag, koyu, y=-.80, w=.15):
+    for s in (-1, 1):
+        boru(ag, koyu, [((0, y, hv_z(0, y, .03)), .022), ((s * w * .5, y - .09, hv_z(s * w * .5, y - .09, .03)), .022), ((s * w, y - .06, hv_z(s * w, y - .06, .03)), .018)], 5)
+def hv_burun(ag, renk, y=-.72, r=(.12, .085, .07)):
+    elipsoid(ag, renk, (0, y, hv_z(0, y, .0)), r, 8, 4)
+
+def hv_kedi_kafa():
+    ag = Ag(); K, A, S, P = '#f0993e', '#fbe9cf', '#2b2430', '#f2a1b5'
+    hv_kafa(ag, K); hv_yama(ag, A, (0, -.86), .50, .33, .02, n=14); hv_goz(ag, S, A); hv_burun(ag, P); hv_agiz(ag, S)
+    ag.yaz('hv_kedi_kafa', 0)
+def hv_kedi_kulak():
+    ag = Ag(); K, P = '#f0993e', '#f2a1b5'
+    for s in (-1, 1):
+        koni(ag, K, (s * .80, .66, 0), (s * 1.02, 1.52, .0), .50, 8); koni(ag, P, (s * .81, .78, .22), (s * .98, 1.32, .14), .27, 6)
+    ag.yaz('hv_kedi_kulak', 0)
+def hv_kedi_kuyruk():
+    ag = Ag(); K, A = '#f0993e', '#fbe9cf'
+    yol = [((0, -.08, -.42), .10), ((0, -.16, -.72), .10), ((0, -.02, -1.02), .095), ((0, .30, -1.18), .09), ((0, .66, -1.16), .085), ((0, .92, -.98), .08), ((0, .98, -.74), .075)]
+    boru(ag, K, yol, 8); top(ag, A, (0, .95, -.66), .10, 8, 4)
+    ag.yaz('hv_kedi_kuyruk', 3)
+
+def hv_panda_kafa():
+    ag = Ag(); B, S = '#f7f5ef', '#2e2c33'
+    hv_kafa(ag, B)
+    for s in (-1, 1):
+        hv_yama(ag, S, (s * .56, -.44), .26, .35, .03, s * 22, 12); hv_yama(ag, B, (s * .52, -.38), .10, .11, .05, n=8); hv_yama(ag, S, (s * .51, -.39), .055, .06, .065, n=8)
+    hv_burun(ag, S, -.78, (.13, .09, .07)); hv_agiz(ag, S, -.86)
+    ag.yaz('hv_panda_kafa', 0)
+def hv_panda_kulak():
+    ag = Ag(); S = '#2e2c33'
+    for s in (-1, 1): elipsoid(ag, S, (s * 1.0, .86, -.02), (.42, .42, .26), 10, 5)
+    ag.yaz('hv_panda_kulak', 0)
+def hv_panda_kuyruk():
+    ag = Ag(); top(ag, '#f7f5ef', (0, -.10, -.56), .20, 8, 5); ag.yaz('hv_panda_kuyruk', 3)
+
+def hv_tavsan_kafa():
+    ag = Ag(); K, S, P, B = '#efe9e4', '#2b2430', '#f2a1b5', '#ffffff'
+    hv_kafa(ag, K); hv_goz(ag, S, B)
+    for s in (-1, 1): hv_yama(ag, P, (s * .82, -.72), .15, .11, .025, n=10)
+    hv_burun(ag, P, -.70, (.10, .07, .06)); hv_agiz(ag, S, -.77, .13)
+    for s in (-1, 1): hv_yama(ag, B, (s * .055, -.95), .05, .075, .04, n=8)
+    ag.yaz('hv_tavsan_kafa', 0)
+def hv_tavsan_kulak():
+    ag = Ag(); K, P = '#efe9e4', '#f2a1b5'
+    for s in (-1, 1):
+        egik(ag, K, (s * .52, 1.66, -.06), (.14, .86, .26), (s * .16, 1, -.06), 8, 5); egik(ag, P, (s * .53, 1.66, .06), (.07, .62, .15), (s * .16, 1, -.06), 6, 4)
+    ag.yaz('hv_tavsan_kulak', 0)
+def hv_tavsan_kuyruk():
+    ag = Ag(); top(ag, '#ffffff', (0, -.08, -.58), .24, 8, 5); ag.yaz('hv_tavsan_kuyruk', 3)
+
+# ---- Robot tipi (2026-11-15, yön notu: hayvandan sonra robot; aynı tarif, ön ek yine hv_ = "başı örten tip parçası") ----
+# Kask kabuğu hayvanla aynı ölçü (şapka/yüz eşyası sarmalayıcıları değişmeden çalışsın). Yüz bir vizör bandı: büyük yama
+# merkezden yelpazeyle kürenin içine gömülüyordu (kiriş), bu yüzden bant ızgara olarak yüzeye serilir.
+def hv_bant(ag, renk, x0, x1, y0, y1, e=.035, nx=8, ny=3):
+    P = lambda i, j, ee: (x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, hv_z(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, ee))
+    for i in range(nx):
+        for j in range(ny): ag.dortgen(renk, P(i, j, e), P(i + 1, j, e), P(i + 1, j + 1, e), P(i, j + 1, e))
+        ag.dortgen(renk, P(i, 0, -.02), P(i + 1, 0, -.02), P(i + 1, 0, e), P(i, 0, e)); ag.dortgen(renk, P(i, ny, e), P(i + 1, ny, e), P(i + 1, ny, -.02), P(i, ny, -.02))
+    for j in range(ny):
+        ag.dortgen(renk, P(0, j, e), P(0, j + 1, e), P(0, j + 1, -.02), P(0, j, -.02)); ag.dortgen(renk, P(nx, j, -.02), P(nx, j + 1, -.02), P(nx, j + 1, e), P(nx, j, e))
+RB_M, RB_K, RB_I, RB_T = '#a9bccd', '#1f2a38', '#62e6ff', '#ff8a3c'   # metal, vizör/kablo, ışık, turuncu vurgu
+def hv_robot_kafa():
+    ag = Ag(); hv_kafa(ag, RB_M); hv_bant(ag, RB_K, -.98, .98, -.72, -.10)
+    for s in (-1, 1):
+        hv_yama(ag, RB_I, (s * .50, -.40), .17, .20, .07, n=10); hv_yama(ag, RB_T, (s * 1.02, -.92), .085, .085, .03, n=8)
+    hv_bant(ag, RB_K, -.30, .30, -1.04, -.90, .03, 4, 1)   # ağız ızgarası: koyu yuva + üç ışık çizgisi
+    for x in (-.17, 0, .17): hv_bant(ag, RB_I, x - .045, x + .045, -1.01, -.93, .05, 1, 1)
+    ag.yaz('hv_robot_kafa', 0)
+def hv_robot_kulak():   # anten + yan kulaklık kapakları; şapka takılınca gizlenir (anten şapkayı delmesin)
+    ag = Ag(); silindir(ag, RB_K, (0, 1.04, 0), (0, 1.52, 0), .075, 6); top(ag, RB_T, (0, 1.66, 0), .21, 8, 5)
+    for s in (-1, 1): silindir(ag, RB_K, (s * 1.34, -.36, .03), (s * 1.60, -.36, .03), .34, 10); silindir(ag, RB_T, (s * 1.58, -.36, .03), (s * 1.64, -.36, .03), .15, 8)
+    ag.yaz('hv_robot_kulak', 0)
+def hv_robot_kuyruk():   # şarj kablosu: ucunda fiş
+    ag = Ag()
+    boru(ag, RB_K, [((0, -.08, -.42), .055), ((0, -.30, -.70), .055), ((0, -.36, -1.0), .055), ((0, -.14, -1.24), .055), ((0, .20, -1.28), .055)], 6)
+    kutu(ag, RB_T, (-.12, .18, -1.38), (.12, .40, -1.18))
+    for s in (-1, 1): kutu(ag, RB_M, (s * .06 - .02, .40, -1.31), (s * .06 + .02, .56, -1.25))
+    ag.yaz('hv_robot_kuyruk', 3)
+
+# --- Yapay zekâ hamam böceği (2026-11-19, yasin: "Char olarak ai hamam böceği karakterini ekleyelim"). Okuma: sevimli, tombul bir
+#     böcek ve "yapay zekâ" olduğunu ışıklarıyla söylüyor (iri camgöbeği gözler, alında çip, anten uçlarında ışık). Gerçekçi böcek
+#     DEĞİL (tiksindirici ayrıntı yok: kıl, çok bacak, parlak yağlı kabuk yok); belirli bir karakterin kopyası da değil. Tarif
+#     robotla aynı: baş kabuğu + anten (şapkayla gizlenir) + belde kanat kabuğu. ≤4 renk, kozmetik tasarım dili "tombul oyuncak".
+BK_K, BK_A, BK_S, BK_I, BK_Y = '#9a5630', '#5e2f18', '#1f2a38', '#62e6ff', '#d9a06a'   # kestane kabuk, koyu kabuk, göz yuvası/çip, ışık, açık yüz
+def hv_bocek_kafa():
+    ag = Ag(); hv_kafa(ag, BK_K); hv_bant(ag, BK_Y, -.96, .96, -1.16, -.02, .015, 8, 4)   # açık yüz plakası (ızgara yama: büyük yelpaze yama kürenin içine batıyor)
+    for s in (-1, 1):
+        hv_yama(ag, BK_S, (s * .54, -.38), .30, .34, .035, n=12); hv_yama(ag, BK_I, (s * .54, -.40), .19, .23, .06, n=10)
+        hv_yama(ag, BK_S, (s * .50, -.44), .075, .10, .075, n=8)   # göz bebeği: bakış içe ve hafif aşağı (sevimli)
+    hv_bant(ag, BK_S, -.20, .20, .02, .22, .035, 4, 1)   # alın çipi: koyu yuva + üç ışık
+    for x in (-.12, 0, .12): hv_bant(ag, BK_I, x - .035, x + .035, .07, .17, .055, 1, 1)
+    hv_agiz(ag, BK_S, -.90, .24)
+    ag.yaz('hv_bocek_kafa', 0)
+def hv_bocek_kulak():   # iki uzun anten: öne-yana açılıp geriye kıvrılır, ucunda ışık; şapka takılınca gizlenir
+    ag = Ag()
+    for s in (-1, 1):
+        boru(ag, BK_A, [((s * .38, .92, .30), .10), ((s * .62, 1.50, .34), .09), ((s * 1.02, 1.98, .16), .08), ((s * 1.42, 2.20, -.20), .07), ((s * 1.66, 2.14, -.58), .065)], 6)
+        top(ag, BK_I, (s * 1.70, 2.10, -.70), .17, 8, 4)
+    ag.yaz('hv_bocek_kulak', 0)
+def hv_bocek_kuyruk():   # belde kanat kabuğu: iki yarım, ortada dikiş, altta küçük şarj ışığı
+    ag = Ag()
+    for s in (-1, 1): elipsoid(ag, BK_K, (s * .22, .55, -.60), (.38, .74, .24), 8, 5)
+    boru(ag, BK_A, [((0, 1.24, -.60), .04), ((0, .55, -.83), .04), ((0, -.14, -.62), .04)], 5)
+    top(ag, BK_I, (0, -.10, -.76), .08, 6, 3)
+    ag.yaz('hv_bocek_kuyruk', 3)
+
+HAYVAN = {f.__name__: f for f in (hv_bocek_kafa, hv_bocek_kulak, hv_bocek_kuyruk, hv_robot_kafa, hv_robot_kulak, hv_robot_kuyruk, hv_kedi_kafa, hv_kedi_kulak, hv_kedi_kuyruk, hv_panda_kafa, hv_panda_kulak, hv_panda_kuyruk, hv_tavsan_kafa, hv_tavsan_kulak, hv_tavsan_kuyruk)}
+
+
 KALEM = {
     'tac': tac, 'hale': hale, 'seytan': seytan, 'kedi': kedi,
     'melek_kanat': lambda: kanat('melek_kanat', '#f6f3ea', KANAT, (('#dcd5c4', .70), ('#fffdf6', .42))),
@@ -1069,7 +1743,60 @@ KALEM = {
     'fes': fes, 'sombrero': sombrero, 'hasir': hasir, 'viking': viking, 'kavuk': kavuk, 'pos_biyik': pos_biyik, 'saz': saz, 'davul': davul, 'yelpaze': yelpaze,
     'kilim': kilim, 'tef': tef, 'kilt': kilt, 'obi': obi, 'pullu_kusak': pullu_kusak,
     'kabak_kalkan': kabak_kalkan, 'ag_kalkan': ag_kalkan, 'kazan': kazan, 'kedi_kuyruk': kedi_kuyruk,
+    'dondurma': dondurma, 'cupcake': cupcake, 'krema_biyik': krema_biyik, 'lolipop': lolipop, 'donut': donut, 'makaron_kusak': makaron_kusak,
 }
+# ---- Kort seti (2026-11-21, yasin: "yeni saç kıyafet ve aksesuarların eklenmesi ... oyun boyutunun makul düzeyde tutulması"):
+# oyunun kendi dünyası: tüy top, raket çantası, ter havlusu. Her kalem ~20 KB (.bytes), boyut bütçesi maskot klip paylaşımının
+# (~20 MB) yanında yok sayılır. Çerçeveler yukarıdaki bölümlerle aynı (baş, sırt, kol, bel).
+TUY, MANTAR, IP = '#fbfbf6', '#e9d7b8', '#d6342f'
+def dev_tuy():   # dev tüy top: mantar başlık kask gibi başı sarar (yan kenar 1,16 > saç), tepesinden açılan on dört tüylük etek, iki iplik sırası
+    ag = Ag()
+    kesik(ag, MANTAR, (0, .40, 0), (0, .92, 0), 1.17, 1.08, 16); elipsoid(ag, MANTAR, (0, .92, 0), (1.08, .30, 1.08), 16, 4, 0, 90)
+    halka(ag, IP, 1.14, .06, .78, 16, 4)
+    for k in range(14):
+        a = 2 * math.pi * k / 14; d = (math.sin(a) * .55, 1., math.cos(a) * .55); L = math.sqrt(sum(x * x for x in d)); d = tuple(x / L for x in d)
+        egik(ag, TUY, (math.sin(a) * (.62 + .55 * .40), 1.12 + .40 * L * .9, math.cos(a) * (.62 + .55 * .40)), (.30, .50, .06), d, 5, 3)
+    halka(ag, IP, .92, .05, 1.32, 14, 3); halka(ag, IP, 1.14, .05, 1.64, 14, 3)   # tüyleri bağlayan iki iplik sırası
+    ag.yaz('dev_tuy', 0)
+
+def raket_canta():   # raket çantası: sırtta çapraz termo çanta, açık fermuar şeridi, üst ucundan iki raket sapı bakar
+    ag = Ag(); C, F, G = '#26324f', '#cfe84a', '#f2f2f2'
+    a, b = (-.42, -.62, -.20), (.40, .26, -.20); d = [b[i] - a[i] for i in range(3)]; L = math.sqrt(sum(x * x for x in d)); u = [x / L for x in d]
+    q = lambda t, dz=0: (a[0] + u[0] * t, a[1] + u[1] * t, a[2] + u[2] * t + dz)
+    silindir(ag, C, q(.10), q(L - .10), .17, 10); elipsoid(ag, C, q(.10), (.17, .17, .17), 8, 4); elipsoid(ag, C, q(L - .10), (.17, .17, .17), 8, 4)
+    silindir(ag, F, q(.12, -.16), q(L - .12, -.16), .03, 5)   # fermuar: çantanın dış yüzünde boydan boya
+    for k, dz in ((0, -.05), (1, .05)):   # iki sap: çantanın üst ucundan dışarı, uçlarında kapak
+        o = (-.06 + .12 * k) * 1.0; p0 = q(L - .04, dz); p0 = (p0[0] - u[1] * o, p0[1] + u[0] * o, p0[2])
+        p1 = (p0[0] + u[0] * .26, p0[1] + u[1] * .26, p0[2]); silindir(ag, G, p0, p1, .035, 6); top(ag, IP if k == 0 else F, p1, .045, 6, 3)
+    ag.yaz('raket_canta', 1)
+
+def havlu():   # ter havlusu: sağ yanda bele sıkıştırılmış beyaz havlu (şortun dışında), alt ucunda iki renkli şerit, üstte kıvrılmış kenar
+    ag = Ag(); B, S1, S2 = '#f4f4ee', '#3a8fd9', '#cfe84a'
+    kutu(ag, B, (.92, -.35, -.30), (1.06, .18, .22))
+    kutu(ag, B, (.88, .12, -.31), (1.10, .27, .23))   # bel lastiğinin üstüne kıvrılan kenar
+    kutu(ag, S1, (1.055, -.28, -.305), (1.08, -.20, .225)); kutu(ag, S2, (1.055, -.17, -.305), (1.08, -.09, .225))
+    ag.yaz('havlu', 3)
+
+def tuy_kalkan():   # tüy top kalkanı: top tabandan bakılmış hali; tırtıklı beyaz tüy halkası, kırmızı iplik bandı, ortada mantar
+    ag = Ag()
+    dis = [((.50 if i % 2 == 0 else .42) * math.cos(2 * math.pi * i / 24), (.50 if i % 2 == 0 else .42) * math.sin(2 * math.pi * i / 24)) for i in range(24)]
+    bombe(ag, TUY, dis, 0, .04, .06); halka_z(ag, IP, (0, 0, .07), .30, .035, 18, 4); halka_z(ag, IP, (0, 0, .07), .40, .025, 18, 4)
+    bombe(ag, MANTAR, cember(.20, 14), .06, .12, .22, 3, False)
+    kayis(ag); ag.yaz('tuy_kalkan', 2)
+
+def yan_prizma(ag, renk, nokta, t):   # (z, y) dışbükey çokgen, x ekseninde ±t kalınlık (başın ortasından geçen dik düzlemde levha)
+    on = [(t, y, z) for z, y in nokta]; ar = [(-t, y, z) for z, y in nokta]; n = len(nokta)
+    for i in range(1, n - 1): ag.ucgen(renk, on[0], on[i], on[i + 1]); ag.ucgen(renk, ar[0], ar[i + 1], ar[i])
+    for i in range(n): k = (i + 1) % n; ag.dortgen(renk, on[i], ar[i], ar[k], on[k])
+
+def yildirim():   # yıldırım perçem: kısa kesim, tepede öne bakan kalın zikzak şimşek (iki üçgen üst üste kayık; smaç şimşeği)
+    ag = Ag(); kabuk(ag, SAC_YER, kisa_alt(-.08, -.42, -.70), N=16, K=4)
+    yan_prizma(ag, SAC_YER, [(.60, 1.00), (-.35, 1.00), (.72, 1.72)], .22)            # alt üçgen: tabanı tepeye gömülü, ucu öne-yukarı
+    yan_prizma(ag, SAC_YER, [(.98, 1.46), (.14, 1.46), (-.46, 2.26)], .20)            # üst üçgen: geriye-yukarı sivrilir
+    ag.yaz('yildirim', 0)
+
+KORT = {'dev_tuy': dev_tuy, 'raket_canta': raket_canta, 'havlu': havlu, 'tuy_kalkan': tuy_kalkan, 'yildirim': yildirim}
+KALEM.update(YENI_SAC_YUZ_AYAK); KALEM.update(HAYVAN); KALEM.update(KORT)
 
 if __name__ == '__main__':
     for k in (sys.argv[1:] or KALEM):

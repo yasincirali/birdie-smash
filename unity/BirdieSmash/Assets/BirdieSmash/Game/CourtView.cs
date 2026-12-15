@@ -15,7 +15,7 @@ using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
 {
-    public class Saha { public string ad, kort, tek, cevre, ust; public bool tahta; public float dol; }
+    public class Saha { public string ad, kort, tek, cevre, ust; public bool tahta, neon; public float dol; }
 
     public static class CourtView
     {
@@ -26,18 +26,44 @@ namespace BirdieSmash.Game
             {"salon",  new Saha{ad="Salon",kort="#2e7a4f",tek="#2e7a4f",cevre="#2b3a42",ust="#11181d",dol=.6f}},
             {"turnuva",new Saha{ad="Turnuva",kort="#237a4b",tek="#237a4b",cevre="#1d3b6e",ust="#0b1424",dol=.92f}},
             {"okul",   new Saha{ad="Okul (ahşap)",kort="#b07a45",tek="#b07a45",cevre="#7c5230",ust="#21170f",tahta=true,dol=.3f}},
-            {"park",   new Saha{ad="Gece",kort="#2d5e7d",tek="#2d5e7d",cevre="#1b2a38",ust="#090f18",dol=.38f}}};
-        public static readonly string[] SIRA = { "salon", "turnuva", "okul", "park" };
+            {"park",   new Saha{ad="Gece",kort="#2d5e7d",tek="#2d5e7d",cevre="#1b2a38",ust="#090f18",dol=.38f}},
+            // Neon salon (2026-11-26, yasin örnek görselle: "Ekte eklediğim görsele benzer bir saha atmosferi yaratılmalı"): koyu
+            // mavi-mor salon, yeşil mat, parlayan açık camgöbeği çizgiler, yanlarda neon panolar ve bulanık ışık lekeleri. Kort ölçüsü,
+            // fizik ve topun arkasındaki koyu orta şerit (beyaz tüy okunsun, 6 Kas kuralı) aynı; değişen yalnız ışık ve renk.
+            // 26 Kas ikinci tur (ilk gerçek kare r274): oyun kamerası yukarıdan bakar, arka duvar görünmez; kare Salon'dan zor
+            // ayrılıyordu. Mat koyulaştı, yayın ışığı kısıldı (1,6 → 1,05, 44°), yan renkli ışıklar korta yaklaştı ve güçlendi,
+            // atmosfer kortun kendisinde okunur. Aynı gün akşam (yasin TF'de: "saha çizimleri profesyonel olmalı, neon saha çizimi
+            // bulanık olmuş"): çizgi halesi 40 cm'lik bulanık banttı; çizgi keskin beyaz kalır, hale yalnız 10 cm ve %40 (ışıma ölçülü).
+            {"neon",   new Saha{ad="Neon salon",kort="#22705a",tek="#22705a",cevre="#1d1b4c",ust="#0c0a2a",dol=.7f,neon=true}}};
+        public static readonly string[] SIRA = { "neon", "salon", "turnuva", "okul", "park" };
         public const string AKIS = "akis_cizgileri";
 
         public static GameObject Build(Transform root, string sahaId, out Color clear)
         {
             Saha T; if (!SAHA.TryGetValue(sahaId ?? "salon", out T)) T = SAHA["salon"];
-            var k = new GameObject("kort_" + sahaId).transform; k.SetParent(root, false); clear = Kit.Hex(T.ust);
-            var arena = Kit.Prim(PrimitiveType.Plane, "salon", k, new Vector3(0, -.012f, 0), new Vector3(6, 1, 6), Kit.Lit(Kit.Hex(T.ust), .05f));
+            // Tur mekânında kortun çevresi manzaranın zeminidir (yasin 2026-11-30 gece: "kortun o görselle entegre olması lazım,
+            // sırıtmamalı o ortam"). Arka duvar şehir/sahil/salon iken kortun dışı her turda aynı gri-mavi salon zeminiydi; kort
+            // manzaraya yapıştırılmış gibi duruyordu. Çevre zemin ve dış zemin rengi görseldeki zeminden (ahşap, teras taşı, iskele,
+            // kırmızı halı…) alınır, tavan ışığı manzaranın tonuna kayar (30 Kas %20, 1 Ara %45 + manzara dolgusu, Isik). Kort matı, çizgiler, fizik, tribün ve topun
+            // arkasındaki koyuluk aynı (çevre görseldeki rengin ~%55'i: yayın ışığı altında görseldeki tona çıkar, beyaz tüy okunur).
+            string cevreHex = T.cevre, ustHex = T.ust; mekanIsik = null; mekanDolgu = null;
+            if (CevreTur >= 0 && CevreTur < MEKAN_ZEMIN.Length && Resources.Load<Texture2D>("ui/mekan_" + (CevreTur + 1)) != null)
+            { cevreHex = MEKAN_ZEMIN[CevreTur][0]; ustHex = MEKAN_ZEMIN[CevreTur][1]; mekanIsik = MEKAN_ZEMIN[CevreTur][2]; mekanDolgu = MEKAN_DOLGU[CevreTur]; }
+            var k = new GameObject("kort_" + sahaId).transform; k.SetParent(root, false); clear = Kit.Hex(ustHex);
+            var arena = Kit.Prim(PrimitiveType.Plane, "salon", k, new Vector3(0, -.012f, 0), new Vector3(6, 1, 6), Kit.Lit(Kit.Hex(ustHex), .05f));
             arena.GetComponent<Renderer>().receiveShadows = true;
-            var cevre = Kit.Prim(PrimitiveType.Cube, "cevre", k, new Vector3(0, -.008f, 0), new Vector3(Court.CW + 3.2f, .01f, Court.L + 4.2f), Kit.Lit(Kit.Hex(T.cevre), .2f));
+            var cevre = Kit.Prim(PrimitiveType.Cube, "cevre", k, new Vector3(0, -.008f, 0), new Vector3(Court.CW + 3.2f, .01f, Court.L + 4.2f), Kit.Lit(Kit.Hex(cevreHex), .2f));
             cevre.GetComponent<Renderer>().receiveShadows = true;
+            if (T.neon)
+            {   // Neon kenar tüpü: çevre zeminin dış sınırında pembe parlayan şerit (yukarıdan bakan kamerada da görünen tek neon
+                // imza). Eklemeli, yerden 3 mm; uzun kenarlar u, kısa kenarlar v doğrultusunda sönen dokuyla.
+                float gx = (Court.CW + 3.2f) / 2, gy = (Court.L + 4.2f) / 2; var pembe = new Color(1f, .3f, .8f, .6f);
+                foreach (float yon in new[] { -1f, 1f })
+                {
+                    Kit.Prim(PrimitiveType.Cube, "neon_tup", k, new Vector3(yon * gx, -.003f, 0), new Vector3(.36f, .002f, gy * 2), Kit.Additive(pembe, SeritTex()));
+                    Kit.Prim(PrimitiveType.Cube, "neon_tup", k, new Vector3(0, -.003f, yon * gy), new Vector3(gx * 2, .002f, .36f), Kit.Additive(pembe, SeritTex(true)));
+                }
+            }
             Material km = T.tahta ? Kit.LitTex(Color.white, Kit.WoodTex(Kit.Hex(T.kort)), .35f) : Kit.Lit(Kit.Hex(T.kort), .3f);
             var floor = Kit.Prim(PrimitiveType.Cube, "kort", k, new Vector3(0, -.004f, 0), new Vector3(Court.CW + (T.tahta ? .1f : 1f), .01f, Court.L + (T.tahta ? .1f : 2f)), km);
             if (T.tahta) { var tm = floor.GetComponent<Renderer>().material; tm.mainTextureScale = new Vector2(1, 9); }
@@ -73,7 +99,20 @@ namespace BirdieSmash.Game
             seg(0, .76f + e, CW, .76f + e); seg(0, L - .76f - e, CW, L - .76f - e);
             seg(Court.MID, 0, Court.MID, N - Court.SSL); seg(Court.MID, N + Court.SSL, Court.MID, L);
             var m = new Mesh { name = "cizgiler" }; m.SetVertices(v); m.SetTriangles(tr, 0); m.RecalculateNormals(); m.RecalculateBounds();
-            Kit.MeshObj("cizgiler", k, m, Kit.Lit(new Color(.95f, .97f, .95f), .2f)).GetComponent<Renderer>().receiveShadows = true;
+            if (T.neon)
+            {   // Neon: çizgi ışık hesaplamaz (gölgede de parlak), çevresinde 5 kat genişlikte eklemeli camgöbeği hale. Hale ağı akış
+                // ağıyla aynı yoldan kurulur; çizgi kenarına göre ±2,5 genişlik, yerden 1,5 mm yukarıda.
+                Kit.MeshObj("cizgiler", k, m, Kit.Unlit(new Color(.94f, 1f, 1f)));
+                var hv = new List<Vector3>(); for (int i = 0; i < v.Count; i += 4)
+                {
+                    Vector3 c0 = (v[i] + v[i + 1]) / 2, c1 = (v[i + 2] + v[i + 3]) / 2, n2 = (v[i + 1] - v[i]) * 1.3f, uz = (c1 - c0).normalized * .03f, yuk = Vector3.up * .0015f;
+                    hv.Add(c0 - uz - n2 + yuk); hv.Add(c0 - uz + n2 + yuk); hv.Add(c1 + uz + n2 + yuk); hv.Add(c1 + uz - n2 + yuk);
+                }
+                var hm = new Mesh { name = "neon_hale" }; hm.SetVertices(hv); hm.SetTriangles(tr, 0); hm.RecalculateBounds();
+                var hu = new Vector2[hv.Count]; for (int i = 0; i < hu.Length; i += 4) { hu[i] = new Vector2(0, 0); hu[i + 1] = new Vector2(1, 0); hu[i + 2] = new Vector2(1, 1); hu[i + 3] = new Vector2(0, 1); }
+                hm.uv = hu; Kit.MeshObj("neon_hale", k, hm, Kit.Additive(new Color(.35f, .95f, 1f, .4f), SeritTex()));
+            }
+            else Kit.MeshObj("cizgiler", k, m, Kit.Lit(new Color(.95f, .97f, .95f), .2f)).GetComponent<Renderer>().receiveShadows = true;
             // Akış (HTML cizgiler(true)): üst üste tam ortada çizgiler altın olur ve nabız atar (alfa .75 + .25·sin(t/180 ms)),
             // 2,4 kat kalın. Ayrı ağ, kapalı başlar; GameRoot akışta açar ve rengini sürer.
             var av = new List<Vector3>(); for (int i = 0; i < v.Count; i += 4)
@@ -88,7 +127,7 @@ namespace BirdieSmash.Game
             foreach (float x in new[] { 0f, Court.CW })
                 Kit.Prim(PrimitiveType.Cylinder, "direk", k, Kit.W(x, N, Court.NETP / 2), new Vector3(.04f, Court.NETP / 2, .04f), post)
                    .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-            Tribun(k, T); if (Reklam.KENAR_PANO) KenarPano(k); Sandalyeler(k); Isik(k); ArkaPlan(k, sahaId ?? "salon");
+            Tribun(k, T); if (Reklam.KENAR_PANO) KenarPano(k); Sandalyeler(k); Isik(k, T.neon); ArkaPlan(k, sahaId ?? "salon");
             return k.gameObject;
         }
 
@@ -108,7 +147,10 @@ namespace BirdieSmash.Game
             string[] yazi = { "BIRDIE SMASH", "SMASH 300", "BIRDIE SMASH", "RALLY", "BIRDIE SMASH" }; string[] renk = { "#c4ed3f", "#ff9a3c", "#c4ed3f", "#e99bff", "#c4ed3f" };
             int pi = 0; for (float x = X0; x < X1; x += 2, pi++)
             {
-                float x2 = Mathf.Min(X1, x + 2); var tex = Kit.LedTex(yazi[pi % yazi.Length], Kit.Hex(renk[pi % renk.Length]), Kit.Hex("#0d1420"));
+                float x2 = Mathf.Min(X1, x + 2); // Doku önbellekten (2026-11-14 inceleme, fikir 17:05 #5): arka panolar her kort kurulumunda yeni doku üretip eskisini
+                // UnloadUnusedAssets'e dek bellekte bırakıyordu; kenar panolarıyla aynı sözlük, oturumda en çok 3 doku.
+                string ys0 = yazi[pi % yazi.Length], rs0 = renk[pi % renk.Length]; Texture2D tex;
+                if (!ledOnbellek.TryGetValue(ys0 + rs0, out tex)) { tex = Kit.LedTex(ys0, Kit.Hex(rs0), Kit.Hex("#0d1420")); ledOnbellek[ys0 + rs0] = tex; }
                 var yuz = Kit.Prim(PrimitiveType.Quad, "led", root, Kit.W((x + x2) / 2, pano + .05f, .46f), new Vector3(x2 - x - .06f, .35f, 1), Kit.Clear(Color.white, tex));
                 yuz.transform.rotation = Quaternion.identity; var col = yuz.GetComponent<Collider>(); if (col != null) Object.Destroy(col);
                 Ledler.Add(new Led { m = yuz.GetComponent<Renderer>().material, varsayilan = tex });
@@ -127,6 +169,41 @@ namespace BirdieSmash.Game
                     sy.g0 = sy.govde.localPosition; sy.b0 = sy.bas.localPosition; if (sy.sac != null) sy.s0 = sy.sac.localPosition;
                     foreach (var c in new Component[] { sy.govde, sy.bas, sy.sac }) if (c != null) { var cl = c.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl); }
                     Seyirciler.Add(sy);
+                }
+            }
+            YanTribun(root, T, rnd, M, giysi, ten);
+        }
+
+        // Yan tribünler (2026-12-03, yasin 1.0 adayını denerken: "tüm maçlarda arkaplan tribünler ve kort bir ortam yaratmalı,
+        // online arkadaşlık maçında ve diğerinde de"). 22 Ekim kararı "yanlarda tribün yok" idi; kortun yanları düz zeminde boş
+        // kalıyor, salon hissi yalnız rakibin arkasından geliyordu. Her maç türü aynı Build'den geçtiği için tek yerde: kenar
+        // panolarının hemen arkasında (yan çizgiden 1,3 m dışarıda; dikey telefonda yalnız uzak yarının kenarı görünür) iki basamak, arka tribünle aynı seyirci, renk ve doluluk. Uzaklık:
+        // dip panodan file ötesine kadar (kamera arkadan baktığı için yakın yarının kenarı zaten ekran dışında; orada seyirci
+        // çizmek boşa). Maliyet: arka tribünle aynı örneklenmiş malzemeler (renk başına tek çizim), gölge yok, çarpıştırıcı yok.
+        // Seyirci TribunTick'te kendi yüzünün baktığı yöne (korta) eğilir (Seyirci.kor).
+        static void YanTribun(Transform root, Saha T, System.Random rnd, System.Func<string, Material> M, string[] giysi, string[] ten)
+        {
+            const float DIS = 1.3f, DER = .55f, YUK = .42f, Y0 = -1.0f;   // 1,6 m telefonda kadraj dışında kaldı (r342); panonun hemen arkası
+            float Y1 = Court.NET + 2.6f;
+            foreach (int yan in new[] { -1, 1 })
+            {
+                Vector3 kor = Kit.W(-yan * .06f, 0, 0) - Kit.W(0, 0, 0);   // korta doğru 6 cm
+                for (int r = 0; r < 2; r++)
+                {
+                    float xa = yan < 0 ? -DIS - r * DER : Court.CW + DIS + r * DER, z = .55f + r * YUK, xs = xa + yan * DER * .5f;
+                    var b = Kit.Prim(PrimitiveType.Cube, "yan_basamak", root, Kit.W(xs, (Y0 + Y1) / 2, z / 2), new Vector3(DER, z, Y1 - Y0), M(r == 0 ? "#1f2e37" : "#16222a"));
+                    b.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    for (float y = Y0 + .3f; y < Y1 - .2f; y += .55f)
+                    {
+                        if (rnd.NextDouble() > T.dol) continue; float yy = y + (float)(rnd.NextDouble() - .5) * .1f;
+                        var sy = new Seyirci { x = xs, sira = r, faz = (float)rnd.NextDouble() * 6.28f, guc = .6f + (float)rnd.NextDouble() * .4f, kor = kor };
+                        sy.govde = Kit.Prim(PrimitiveType.Capsule, "seyirci", root, Kit.W(xs, yy, z + .27f), new Vector3(.28f, .27f, .36f), M(giysi[rnd.Next(giysi.Length)])).transform;
+                        sy.bas = Kit.Prim(PrimitiveType.Sphere, "bas", root, Kit.W(xs, yy, z + .66f), Vector3.one * .22f, M(ten[rnd.Next(ten.Length)])).transform;
+                        if (rnd.NextDouble() < .55) sy.sac = Kit.Prim(PrimitiveType.Sphere, "sac", root, Kit.W(xs - yan * .015f, yy, z + .7f), new Vector3(.23f, .16f, .23f), M("#1e1610")).transform;
+                        sy.g0 = sy.govde.localPosition; sy.b0 = sy.bas.localPosition; if (sy.sac != null) sy.s0 = sy.sac.localPosition;
+                        foreach (var c in new Component[] { sy.govde, sy.bas, sy.sac }) if (c != null) { var rr = c.GetComponent<Renderer>(); rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; var cl = c.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl); }
+                        Seyirciler.Add(sy);
+                    }
                 }
             }
         }
@@ -177,7 +254,7 @@ namespace BirdieSmash.Game
         //  - dalga (15+ ralli, bir kez): soldan sağa 7 m/sn, geçtiği kişi 14 cm kalkar.
         // Genlik bilerek küçük: hareket topun arkasında, gözü topa değil sahneye çekmeli (VFX kuralı: dikkat çekici ama dağıtmayan).
         // Hareketi azaltta hiç çağrılmaz (GameRoot), seyirci yerinde kalır.
-        public class Seyirci { public Transform govde, bas, sac; public Vector3 g0, b0, s0; public float x, faz, guc; public int sira; }
+        public class Seyirci { public Transform govde, bas, sac; public Vector3 g0, b0, s0, kor; public float x, faz, guc; public int sira; }   // kor: korta doğru eğilme (yan tribün); sıfırsa arka tribün yönü
         public static readonly List<Seyirci> Seyirciler = new List<Seyirci>();
         public static void TribunTick(float t, float heyecan, float sicra, float dalgaX)
         {
@@ -189,7 +266,7 @@ namespace BirdieSmash.Game
                 float gec = Mathf.Clamp01(sicra * 1.15f - Mathf.Abs(s.x - Court.MID) * .03f);
                 y += .15f * s.guc * Mathf.Sin(gec * Mathf.PI) * (sicra > 0 ? 1 : 0);
                 if (dalgaX > -50) { float d = Mathf.Abs(s.x - dalgaX); if (d < .8f) y += .14f * Mathf.Cos(d / .8f * Mathf.PI * .5f); }
-                Vector3 o = Vector3.up * y + one * heyecan * s.guc;
+                Vector3 o = Vector3.up * y + (s.kor.sqrMagnitude > 0 ? s.kor : one) * heyecan * s.guc;
                 s.govde.localPosition = s.g0 + o; s.bas.localPosition = s.b0 + o * 1.15f; if (s.sac != null) s.sac.localPosition = s.s0 + o * 1.15f;
             }
         }
@@ -241,11 +318,38 @@ namespace BirdieSmash.Game
         // Tribün arkasına dikey degrade duvar (alt açık, üst saha rengine kararır) ve sahaya özgü tek imza: Gece parkında ağaç
         // siluetleri ve yıldızlar. Işık hesaplamayan malzeme, gölge yok; kort ve top okunurluğuna dokunmaz (kortun ≥ 2 m gerisi).
         static readonly Dictionary<string, string[]> ARKA = new Dictionary<string, string[]> {
-            {"salon",new[]{"#22313d","#11181d"}},{"turnuva",new[]{"#24457a","#0b1424"}},{"okul",new[]{"#5a3c24","#21170f"}},{"park",new[]{"#2b2457","#10163a"}}};
+            {"salon",new[]{"#22313d","#11181d"}},{"turnuva",new[]{"#24457a","#0b1424"}},{"okul",new[]{"#5a3c24","#21170f"}},{"park",new[]{"#2b2457","#10163a"}},{"neon",new[]{"#2c2470","#0d0b2e"}}};
+        // Tur çevresi (2026-11-16 inceleme, fikir 17:05 #1): kariyerin 48 maçının 30'u "turnuva" sahasında ve şehir yalnız maç
+        // kartında yazıyordu; Dünya Finalleri ile Efsaneler'in 12 maçı birebir aynı salondu. Kort (BWF mavisi, çizgiler) ve fizik
+        // AYNI; yalnız çevre değişir: duvar degradesi, LED şerit vurgusu ve altı flama çiftinden turun üçü. Turun finali
+        // (6. basamak) salon ışığı %15 kısık, armatürler tam: "final gecesi". Yalnız kariyer maçında ve turnuva sahasında;
+        // Cevre null = bugünkü görünüm. GameRoot kort anahtarına Cevre'yi katar: tur değişince kort bir kez, maç perdesinin
+        // arkasında (Kur → MacKur) yeniden kurulur; maç içinde hiçbir şey değişmez. Tur kimliği metinde, renk süs (anlam taşımaz).
+        public static string Cevre; public static bool CevreFinal;
+        // Tur mekânı (yasin 2026-11-29: "her turnuvada oynarken o temada bir sahada oynama yapılabilir mi, arka plan tribünler buna
+        // göre"): kariyer maçında arka duvar, o turun Kariyer kartındaki illüstrasyonun üst kısmı olur (Resources/ui/mekan_<tur+1>).
+        // Kort, çizgiler, fizik ve ön tribün aynı; değişen yalnız rakibin arkasındaki duvar. -1 = kariyer dışı, bugünkü görünüm.
+        public static int CevreTur = -1; public const int MEKAN_SAYI = 8;   // Resources/ui/mekan_1..8
+        // {duvar üst, duvar alt, LED} + flama çifti sırası (cift dizisindeki indisler)
+        static readonly Dictionary<string, string[]> CEVRE = new Dictionary<string, string[]> {
+            {"asya",new[]{"#5a2a3e","#160b14","#ff7a5c"}},{"avrupa",new[]{"#2b3f66","#0c1220","#8fb8ff"}},{"dunya",new[]{"#3a2f63","#0d0b1e","#f2c14e"}},
+            {"pasifik",new[]{"#1d4f5c","#08171c","#5fe0c8"}},{"amerika",new[]{"#5c2430","#14080c","#ff9a62"}},{"buyukkupa",new[]{"#5a1f1f","#160808","#f2c14e"}},
+            {"efsaneler",new[]{"#4a3a1c","#140f06","#ffd27a"}}};
+        static readonly Dictionary<string, int[]> CEVRE_FLAMA = new Dictionary<string, int[]> {
+            {"asya",new[]{0,4,1}},{"avrupa",new[]{1,3,5}},{"dunya",new[]{4,1,0}},{"pasifik",new[]{2,1,5}},{"amerika",new[]{3,5,1}},{"buyukkupa",new[]{0,4,3}},{"efsaneler",new[]{4,1,2}}};
+        static string[] CevreRenk(string saha) { string[] c; return saha == "turnuva" && Cevre != null && CEVRE.TryGetValue(Cevre, out c) ? c : null; }
+        // Flama malzemeleri renge göre önbellekte (Kit.Unlit her çağrıda yeni Material yaratır; tur değişiminde kort yeniden kurulunca
+        // 24 malzeme birikmesin).
+        static readonly Dictionary<Color, Material> flamaMat = new Dictionary<Color, Material>();
+        static Material FlamaMat(Color c) { Material m; if (!flamaMat.TryGetValue(c, out m) || m == null) flamaMat[c] = m = Kit.Unlit(c); return m; }
         static void ArkaPlan(Transform k, string saha)
         {
+            var mg = CevreTur >= 0 ? Resources.Load<Texture2D>("ui/mekan_" + (CevreTur + 1)) : null;
+            if (mg != null) { MekanDuvar(k, mg); return; }
             string[] r; if (!ARKA.TryGetValue(saha, out r)) r = ARKA["salon"];
+            var cr = CevreRenk(saha); if (cr != null) r = cr;
             var tex = new Texture2D(1, 64, TextureFormat.RGBA32, false); tex.wrapMode = TextureWrapMode.Clamp; Color a = Kit.Hex(r[0]), b = Kit.Hex(r[1]);
+            if (cr != null && CevreFinal) { a = Color.Lerp(Color.black, a, .85f); b = Color.Lerp(Color.black, b, .85f); }
             for (int i = 0; i < 64; i++) tex.SetPixel(0, i, Color.Lerp(a, b, Mathf.SmoothStep(0, 1, i / 63f))); tex.Apply();
             const float Y = -3.6f, GEN = 22, YUK = 9;
             Kit.Prim(PrimitiveType.Quad, "arka_duvar", k, Kit.W(Court.MID, Y, YUK / 2 - .2f), new Vector3(GEN, YUK, 1), Kit.Clear(Color.white, tex));
@@ -263,6 +367,84 @@ namespace BirdieSmash.Game
                 Kit.Prim(PrimitiveType.Quad, "yildiz", k, Kit.W(Court.MID + ((float)rnd.NextDouble() - .5f) * GEN * .9f, Y + .05f, 4.2f + (float)rnd.NextDouble() * 4.3f), new Vector3(s, s, 1), yild); }
         }
 
+        // Tur mekânı duvarı: görselin fileden yukarısı (gökyüzü, şehir, salon tavanı; v .42–1, yanlardan %4 kırpılır, en-boy duvara
+        // yakın) 22 × 9 m'lik arka duvara gerilir. Beyaz tüy açık gökyüzünün önünde de okunsun diye %70 parlaklık (6 Kas kuralı:
+        // topun arkası koyu kalır), final basamağında %58 ("final gecesi"). Görselin kendi tribünü/silueti olduğu için ikinci kat,
+        // armatür ve flamalar (UstSalon) bu duvarda kurulmaz. Doku maç perdesinin arkasında, kort kurulurken bir kez yüklenir.
+        // 2026-11-29 inceleme (fikir 12:06 #1): sabit %70 aydınlık turlarda yetmiyordu. Ölçüm: görselin duvara gerilen kısmında
+        // (v .42–1, u .04–.96) parlaklığın %90 dilimi × çarpan, beyaz tüye karşı WCAG kontrastı. %70'te tur 3: 3,5 · 5: 3,2 ·
+        // 6: 3,4 · 8: 2,9 (gökyüzü/pencere önünde tüy geç okunuyordu, zorluk sanattan geliyordu). Tablo her turu ≥4,5'e çeker;
+        // 1, 2, 4, 7 zaten ≥4,5, değişmedi. Final basamağı tablo × .83 (eski .58/.70 oranı, "final gecesi"). Görsel değişirse
+        // tablo yeniden ölçülür. shortcut: elle ölçülmüş tablo, görseller sık değişirse içe aktarmada ölçüme geç.
+        // 2026-11-30 (yasin: "arka plana seçtiğimiz manzaralar içinde saha ve file de var, saçmalık oluyor"): v .42'den yukarısı
+        // görseldeki filenin üst bandını, direklerini ve kort kenarını da alıyordu; gerçek kortun arkasında ikinci bir file
+        // görünüyordu. Artık yalnız filenin üstü: v .64–1 (sekiz görselde direk ucu en yüksek v .63). Duvar 22 × 9 m kaldığı için
+        // en-boy bozulmasın diye yanlardan da kırpılır (u .207–.793, 900 × 369 px ≈ 2,44:1). Parlaklık tablosu yeni kırpımda aynı
+        // yöntemle yeniden ölçüldü: yalnız tur 3 .60 → .58 (4,45 → 4,71); ötekiler ≥4,5 (1: 5,1 · 2: 4,5 · 4: 9,9 · 5: 4,5 ·
+        // 6: 4,7 · 7: 12,9 · 8: 4,9). Kariyer kartı (DunyaTuru.MekanSahne) aynı gece aynı kortsuz kısma geçti.
+        // 2026-12-01: dosyalar kortsuz dilime kırpıldı ve dilimin tamamı duvara oturuyor (aşağıda); tablo tam dilimde yeniden
+        // ölçüldü, sekiz tur da ≥4,5 kaldı (1: 5,2 · 2: 4,6 · 3: 4,8 · 4: 9,2 · 5: 4,5 · 6: 4,7 · 7: 9,9 · 8: 5,0), değişmedi.
+        // Tur başına {çevre zemin, dış zemin, ışık tonu}: mekan_<n>.jpg'nin zemin ve gökyüzü örneklerinden (ortanca renk; çevre
+        // ×.55, dış ×.30). 1 salon ahşabı · 2 teras kiremiti · 3 taş döşeme · 4 arena mavisi · 5 ahşap iskele · 6 çatı betonu ·
+        // 7 kırmızı halı · 8 açık taş. Görsel değişirse yeniden örneklenir.
+        static readonly string[][] MEKAN_ZEMIN = {
+            new[]{"#765323","#402d13","#ffd9a0"}, new[]{"#6f402f","#3d231a","#ffb49a"}, new[]{"#61534e","#352d2b","#dfe6f2"}, new[]{"#17386a","#0b1424","#cfe0ff"},
+            new[]{"#6f4c29","#3c2916","#e6f6ff"}, new[]{"#725c57","#3e322f","#ffc0b0"}, new[]{"#5a1420","#2a0a10","#c2d2ff"}, new[]{"#7b6a5c","#433a32","#e8fbf0"},
+            // 9–18 (2026-12-01, yasin: "hızlı maç, antrenman ve online için ortamlar"): aynı yöntemle örneklendi; gece/arena
+            // görsellerinde (11, 12, 13, 17) zemin örneği neredeyse siyah çıktı, çizgi ve gölge okunsun diye elle açıldı.
+            new[]{"#856645","#483826","#e5e8e9"}, new[]{"#72380f","#3e1f08","#ecd3c2"}, new[]{"#1c3a26","#0d1c13","#cec6e7"}, new[]{"#232458","#11122e","#c6c3ec"}, new[]{"#12274a","#0a1528","#b9c0cc"},
+            new[]{"#6a5f45","#3a3426","#e4eee8"}, new[]{"#8b593f","#4c3122","#dff2fe"}, new[]{"#3f301e","#221a10","#fbece9"}, new[]{"#0e2a5c","#081732","#b8c2d1"}, new[]{"#351e22","#1d1013","#fed5cc"},
+            new[]{"#5a3a40","#30201f","#d2d0ed"}, new[]{"#20214b","#111229","#c3d5f8"} };   // 19 çöl stadyumu (taş teras, elle açıldı; alt %20 kırpılı) · 20 kış şehri
+        static string mekanIsik, mekanDolgu;   // Build → Isik: o kortun tavan ışığı tonu ve manzara dolgusu (null = tur mekânı yok)
+        // Manzaranın ufka yakın gök/ışık rengi (görselden): 1 salon lambası · 2 gün batımı · 3 bulutlu gök · 4 arena mavisi ·
+        // 5 açık gök · 6 akşam pembesi · 7 gece stadyumu · 8 tropik gök.
+        static readonly string[] MEKAN_DOLGU = { "#ffb060", "#ff8a5c", "#9ca8bc", "#3a6ad0", "#4dbaf4", "#ff9a80", "#6f8fe0", "#6fd8e0",
+            "#a7b4b5", "#c06b34", "#5a42af", "#4038be", "#2a4a80", "#a6c5b2", "#93d3fd", "#f3c0b5", "#24509a", "#fb7256", "#6a63c4", "#3673e6" };
+        static readonly float[] MEKAN_PARLAK = { .70f, .70f, .58f, .70f, .58f, .60f, .70f, .54f,
+            .62f, .70f, .70f, .70f, .70f, .58f, .60f, .62f, .70f, .70f, .70f, .70f };   // 9–18: aynı ölçüm (beyaz tüy / duvarın orta bandı ≥ 4,6)
+        // Kariyer dışı ortamlar (2026-12-01, yasin: "hızlı maç için de yeni ortamlar üretelim", "hızlı maç antrenman ve online için
+        // ortamlar ürettir"; görseller onun GPT üretimi, mekan_9..20.jpg, alt %10 zemin şeridi kırpılı). CevreTur dizini (dosya no - 1):
+        // hızlı maç sahaya göre sabit (oyuncu sahayı seçer, ortamı ona uyar), antrenman üçü arasında maç tohumuyla döner, online
+        // kariyer mekânları + iki online görseli arasından iki telefonda aynı (Oturum.ortak). Yalnız görünüm.
+        public static readonly Dictionary<string, int> MEKAN_HIZLI = new Dictionary<string, int> { {"salon",8},{"okul",9},{"park",10},{"neon",11},{"turnuva",12} };
+        public static readonly int[] MEKAN_ANTRENMAN = { 13, 14, 15 }, MEKAN_ONLINE = { 16, 17, 18, 19 };
+        static void MekanDuvar(Transform k, Texture2D mg)
+        {
+            const float Y = -3.6f, GEN = 22, YUK = 11.4f, MEKAN_TABAN = -.2f, MEKAN_ALT = .3f;   // duvar -0,2..11,2 m (geniş kadrajda üstü boş kalmasın)
+            float p = CevreTur >= 0 && CevreTur < MEKAN_PARLAK.Length ? MEKAN_PARLAK[CevreTur] : .7f; if (CevreFinal) p *= .83f;
+            // 2026-11-30 gece (yasin TF'de: "hala ortam arka planında kort çizili gözüküyor"): kırpım malzemenin doku kaydırmasıyla
+            // (mainTextureOffset/Scale) veriliyordu, ama Kit.Clear'ın gölgelendiricisi Sprites/Default _MainTex_ST'yi okumaz; iki
+            // kırpım da (v .42 ve v .64) cihazda hiç uygulanmadı, görselin tamamı (kort ve file dahil) duvara geriliyordu. Kırpım
+            // artık ağın kendi UV'sinde: gölgelendiriciden bağımsız. Kare kilidi: ekran turu `saha` kipi mekan_<n> kareleri.
+            // 2026-12-01 (yasin TF'de: "arka plandaki görsellerin yüksek çözünürlüklü olmaları gerek, bulanık gibi görünüyor"):
+            // iki neden vardı. (1) 1536×1024 görsel 1024'e küçültülüp içe aktarılıyor, üstelik yalnız kortsuz %36'sı kullanılıyordu
+            // (246 satır). (2) O dilimin ortadaki %59'u 22 m'lik duvara geriliyordu: duvarın tamamı ekrana sığdığı için ~600 kaynak
+            // piksel 1170 ekran pikseline yayılıyordu (2 kat büyütme). Şimdi görsel dosyada kortsuz dilime kırpılı (1536×366, tam
+            // boy içe aktarılır, DokuAyar) ve dilimin TAMAMI 22 m'ye oturur: 1536 kaynak piksel, büyütme yok. En-boy korunur,
+            // resim 5,24 m yüksek; üstü duvarın tepesine kadar resmin en üst satırıyla (dosyada üst 64 satır gökyüzü/tavan rengine
+            // yumuşakça erir: palmiye ve kiriş düz kesilmez, yasin "long arc shotlarda da sırıtmamalı") uzar ve yukarı doğru kararır: yüksek clear'da kameranın gördüğü yer boş kalmaz, top orada koyu zeminde okunur.
+            // Kırpım ağın UV'sinde (30 Kas: Sprites/Default _MainTex_ST okumaz). Kare kilidi: ekran turu `saha` kipi mekan_<n>_mac.
+            // 2026-12-01 ikinci not (yasin: "manzara ortalanmalı"): eski eşlemede dilimin yalnız ortadaki %59'u duvardaydı ve oyun
+            // kamerası duvarın ortadaki ~7,5 m'sini, seyircinin üstünde ~1–3 m'lik bandı görür: güneş, kule gibi odaklar kadrajın
+            // kenarında kesiliyordu. Dilimin tamamı 22 m'ye oturunca manzara %59 boyuna iner, odaklar kadraja girer. Düşeyde resim
+            // MEKAN_ALT'tan (0,3 m) başlar: siluet (resmin alt %10–45'i) 0,8–2,7 m'ye, seyircinin hemen üstündeki banda düşer.
+            // İlk deneme 1,9 m idi (geniş kadrajlı tek kareden ölçülmüştü): r334 karelerinde oyun kamerasında siluet ekranın üstüne
+            // çıktı, yalnız alt uzantının şeritleri göründü; geri alındı. Resmin altı ve üstü kendi kenar satırıyla uzar ve kararır
+            // (altı tribünün arkasında). Yatayda duvar ve resim kort eksenine ortalı (Court.MID).
+            var m = Kit.Clear(new Color(p, p, p, 1), mg);
+            var g = Kit.Prim(PrimitiveType.Quad, "mekan_duvar", k, Kit.W(Court.MID, Y, MEKAN_TABAN + YUK / 2), new Vector3(GEN, YUK, 1), m);
+            float rh = GEN * mg.height / Mathf.Max(1, mg.width);                          // resmin duvardaki yüksekliği (en-boy korunur)
+            float y1 = (MEKAN_ALT - MEKAN_TABAN) / YUK - .5f, y2 = Mathf.Min(.5f, y1 + rh / YUK);   // resmin alt ve üst kenarı (yerel y)
+            var ag = new Mesh { name = "mekan_duvar" };
+            ag.vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(.5f, -.5f), new Vector3(-.5f, y1), new Vector3(.5f, y1),
+                                  new Vector3(-.5f, y2), new Vector3(.5f, y2), new Vector3(-.5f, .5f), new Vector3(.5f, .5f) };
+            ag.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(1, 1) };
+            Color alt = new Color(.25f, .25f, .25f, 1), ust = new Color(.45f, .45f, .45f, 1);
+            ag.colors = new[] { alt, alt, Color.white, Color.white, Color.white, Color.white, ust, ust };
+            ag.triangles = new[] { 0, 3, 1, 3, 0, 2, 2, 5, 3, 5, 2, 4, 4, 7, 5, 7, 4, 6 }; ag.RecalculateBounds();
+            g.GetComponent<MeshFilter>().sharedMesh = ag;
+        }
+
         // Salonun üstü (2026-11-06, yasin: "yüksek clearlarda daha gerçeğe uygun kaplamalarla doldurulmalı"; öneri artifact'i YAP).
         // Top tepedeyken kamera tribünün üstüne bakıyor, orası tek degrade duvardı. Araştırma (BWF tesis şartnamesi, yayın
         // görüntüleri, muadiller): topun arkası koyu ve mat kalır ki beyaz tüy okunsun; ışık kortun tam üstünde değil iki yanda
@@ -273,11 +455,11 @@ namespace BirdieSmash.Game
         //  - Tavan: duvarın üst üçte biri zaten koyu; iki yanda (orta 5 m boş) üç sıra armatür ışığı, sönük ışınsal leke (ışık hesabı yok).
         //  - Sahaya göre tek imza: turnuvada ülke flamaları, okulda okul flamaları ve basketbol potası, salonda akustik paneller.
         // Orta şerit (topun yolu, MID ± 2,5 m) yalnız koyu tribün dokusu taşır; parlak öğe yok. Hepsi tek seferlik basit geometri.
-        static readonly Dictionary<string, string> VURGU = new Dictionary<string, string> { {"salon","#7fd3c7"},{"turnuva","#c4ed3f"},{"okul","#ffb35c"} };
+        static readonly Dictionary<string, string> VURGU = new Dictionary<string, string> { {"salon","#7fd3c7"},{"turnuva","#c4ed3f"},{"okul","#ffb35c"},{"neon","#5ff3ff"} };
         static void UstSalon(Transform k, string saha, float Y, float GEN)
         {
             var g = new GameObject("ust_salon").transform; g.SetParent(k, false);
-            string vr; if (!VURGU.TryGetValue(saha, out vr)) vr = VURGU["salon"];
+            string vr; if (!VURGU.TryGetValue(saha, out vr)) vr = VURGU["salon"]; var cr = CevreRenk(saha); if (cr != null) vr = cr[2];
             // ikinci kat: z 2,5–4,3 m
             const float Z0 = 2.5f, Z1 = 4.3f;
             Kit.Prim(PrimitiveType.Quad, "ikinci_kat", g, Kit.W(Court.MID, Y + .02f, (Z0 + Z1) / 2), new Vector3(GEN * .92f, Z1 - Z0, 1), Kit.Clear(Color.white, KalabalikTex(saha)));
@@ -297,12 +479,12 @@ namespace BirdieSmash.Game
             if (saha == "turnuva")
             {   // ülke flamaları: ikinci katın üstünde, orta şerit dışında; iki renkli dikey bant (bayrak deseni değil, renk çifti)
                 string[][] cift = { new[]{"#d8323c","#f4f1ea"}, new[]{"#1f5fbf","#f2c14e"}, new[]{"#2e9a5a","#f4f1ea"}, new[]{"#f4f1ea","#c8102e"}, new[]{"#111111","#f2c14e"}, new[]{"#0b3d91","#d8323c"} };
-                int n = 0;
+                int n = 0; int[] fs; if (cr == null || !CEVRE_FLAMA.TryGetValue(Cevre, out fs)) fs = null;
                 for (float x = Court.MID - GEN * .44f; x < Court.MID + GEN * .44f; x += 1.15f)
                 {
-                    if (Mathf.Abs(x - Court.MID) < 2.5f) continue; var c = cift[n++ % cift.Length];
-                    Kit.Prim(PrimitiveType.Quad, "flama", g, Kit.W(x - .17f, Y + .03f, Z1 + .55f), new Vector3(.34f, .7f, 1), Kit.Unlit(Kit.Hex(c[0]) * .8f));
-                    Kit.Prim(PrimitiveType.Quad, "flama", g, Kit.W(x + .17f, Y + .03f, Z1 + .55f), new Vector3(.34f, .7f, 1), Kit.Unlit(Kit.Hex(c[1]) * .8f));
+                    if (Mathf.Abs(x - Court.MID) < 2.5f) continue; var c = fs != null ? cift[fs[n++ % fs.Length]] : cift[n++ % cift.Length];
+                    Kit.Prim(PrimitiveType.Quad, "flama", g, Kit.W(x - .17f, Y + .03f, Z1 + .55f), new Vector3(.34f, .7f, 1), FlamaMat(Kit.Hex(c[0]) * .8f));
+                    Kit.Prim(PrimitiveType.Quad, "flama", g, Kit.W(x + .17f, Y + .03f, Z1 + .55f), new Vector3(.34f, .7f, 1), FlamaMat(Kit.Hex(c[1]) * .8f));
                 }
             }
             else if (saha == "okul")
@@ -314,6 +496,7 @@ namespace BirdieSmash.Game
                 Kit.Prim(PrimitiveType.Quad, "pota_cerceve", g, Kit.W(px, Y + .21f, 3.55f), new Vector3(.55f, .4f, 1), Kit.Unlit(new Color(.55f, .3f, .2f)));
                 Kit.Prim(PrimitiveType.Cylinder, "pota_cember", g, Kit.W(px, Y + .45f, 3.2f), new Vector3(.45f, .01f, .45f), Kit.Unlit(Kit.Hex("#e0662a")));
             }
+            else if (saha == "neon") NeonSalon(g, Y);
             else
             {   // salon: akustik duvar panelleri, iki yanda 3×2 ızgara, duvardan biraz açık
                 var pm = Kit.Unlit(new Color(.17f, .23f, .28f));
@@ -321,6 +504,60 @@ namespace BirdieSmash.Game
                     Kit.Prim(PrimitiveType.Quad, "akustik", g, Kit.W(Court.MID + yon * (3.6f + i * 1.9f), Y + .03f, Z1 + .6f + j * .95f), new Vector3(1.6f, .8f, 1), pm);
             }
             foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+        }
+        // Neon salon duvarı (örnek görsel): iki yanda dikey neon panolar (pembe, mor, camgöbeği, mavi), üstte beyaz şerit
+        // armatürler ve bulanık ışık lekeleri (bokeh). Hepsi eklemeli, ışık hesabı yok, tek seferlik. Orta şerit (MID ± 2,5 m)
+        // boş: top tepedeyken arkası koyu kalır. Aynı tohum: her açılışta aynı duvar.
+        static void NeonSalon(Transform g, float Y)
+        {
+            var rnd = new System.Random(26); var yumusak = Kit.RadialTex();
+            string[] renk = { "#ff4fc8", "#8b5cff", "#38e8ff", "#3f7bff", "#ff3d7f" };
+            foreach (float yon in new[] { -1f, 1f })
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = Court.MID + yon * (3.3f + i * 1.75f), h = .9f + (float)rnd.NextDouble() * .9f, z = .9f + (float)rnd.NextDouble() * 1.2f;
+                    var c = Kit.Hex(renk[rnd.Next(renk.Length)]);
+                    Kit.Prim(PrimitiveType.Quad, "neon_pano", g, Kit.W(x, Y + .03f, z), new Vector3(.8f, h, 1), Kit.Additive(new Color(c.r, c.g, c.b, .55f), PanoTex()));
+                    Kit.Prim(PrimitiveType.Quad, "neon_pano_hale", g, Kit.W(x, Y + .025f, z), new Vector3(1.9f, h + 1f, 1), Kit.Additive(new Color(c.r, c.g, c.b, .22f), yumusak));
+                }
+            // şerit armatürler: iki yanda, tavana doğru içe yaklaşan (perspektif) beyaz-mavi uzun lekeler
+            for (int s = 0; s < 3; s++) foreach (float yon in new[] { -1f, 1f })
+            {
+                float x = Court.MID + yon * (6.8f - s * 1.1f), z = 5.6f + s * .9f;
+                Kit.Prim(PrimitiveType.Quad, "neon_armatur", g, Kit.W(x, Y + .04f, z), new Vector3(1.6f - s * .3f, .32f, 1), Kit.Additive(new Color(.85f, .93f, 1f, .7f), yumusak));
+            }
+            // bokeh: 22 yumuşak daire, iki yan bölgede, farklı boy ve renkte
+            for (int i = 0; i < 22; i++)
+            {
+                float yon = i % 2 == 0 ? -1 : 1, x = Court.MID + yon * (2.8f + (float)rnd.NextDouble() * 7.5f), z = .5f + (float)rnd.NextDouble() * 6.5f, b = .35f + (float)rnd.NextDouble() * .8f;
+                var c = Kit.Hex(renk[rnd.Next(renk.Length)]);
+                Kit.Prim(PrimitiveType.Quad, "bokeh", g, Kit.W(x, Y + .035f, z), new Vector3(b, b, 1), Kit.Additive(new Color(c.r, c.g, c.b, .18f + (float)rnd.NextDouble() * .2f), yumusak));
+            }
+        }
+        // Neon pano dokusu: kenarları yumuşak, ortası dolu dikdörtgen (eklemeli malzemede parlayan tabela).
+        static Texture2D panoTex, seritTex, seritTexV;
+        static Texture2D PanoTex()
+        {
+            if (panoTex != null) return panoTex; const int N = 32; panoTex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            {
+                float dx = Mathf.Min(x, N - 1 - x) / 6f, dy = Mathf.Min(y, N - 1 - y) / 6f, a = Mathf.Clamp01(Mathf.Min(dx, dy));
+                panoTex.SetPixel(x, y, new Color(1, 1, 1, a * a));
+            }
+            panoTex.Apply(); return panoTex;
+        }
+        // Çizgi halesi dokusu: u boyunca ortası parlak, kenara doğru sönen bant (v sabit).
+        static Texture2D SeritTex(bool dikey = false)
+        {
+            if (dikey)
+            {
+                if (seritTexV != null) return seritTexV; const int M = 32; seritTexV = new Texture2D(2, M, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < M; y++) { float d = Mathf.Abs(y - (M - 1) / 2f) / ((M - 1) / 2f), a = Mathf.Pow(1 - d, 2.2f); seritTexV.SetPixel(0, y, new Color(1, 1, 1, a)); seritTexV.SetPixel(1, y, new Color(1, 1, 1, a)); }
+                seritTexV.Apply(); return seritTexV;
+            }
+            if (seritTex != null) return seritTex; const int N = 32; seritTex = new Texture2D(N, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int x = 0; x < N; x++) { float d = Mathf.Abs(x - (N - 1) / 2f) / ((N - 1) / 2f), a = Mathf.Pow(1 - d, 2.2f); seritTex.SetPixel(x, 0, new Color(1, 1, 1, a)); seritTex.SetPixel(x, 1, new Color(1, 1, 1, a)); }
+            seritTex.Apply(); return seritTex;
         }
         // İkinci kat kalabalığı: koyu zemin üstünde soluk giysi/baş noktaları; satırlar yukarı doğru kararır ve seyrelir.
         static Texture2D KalabalikTex(string saha)
@@ -345,14 +582,34 @@ namespace BirdieSmash.Game
         }
 
         // Yayın ışığı: tavanda kortun boyunca üç lamba (HTML lamba havuzları NET×.45, NET, NET×1.55), sıcak beyaz.
-        static void Isik(Transform k)
+        static void Isik(Transform k, bool neon = false)
         {
+            if (neon)
+            {   // Neon: iki yandan alçak renkli dolgu (solda pembe, sağda camgöbeği): oyuncuların kenarında görseldeki renkli parıltı.
+                // Gölge yok, menzil kısa: kort zemininin ortası yayın ışığında kalır, yeşil mat rengini korur.
+                for (int yi = 0; yi < 2; yi++)
+                {
+                    float x = yi == 0 ? -1f : Court.CW + 1f; var c = yi == 0 ? new Color(1f, .35f, .85f) : new Color(.3f, .9f, 1f);
+                    var g = new GameObject("neon_dolgu"); g.transform.SetParent(k, false); var l = g.AddComponent<Light>(); l.type = LightType.Point;
+                    g.transform.position = Kit.W(x, Court.NET, 1.3f); l.range = 9; l.intensity = 2.2f; l.color = c; l.shadows = LightShadows.None;
+                }
+            }
+            if (mekanIsik != null && mekanDolgu != null)
+            {   // Manzaradan gelen ışık (yasin 2026-12-01: "ışık atmosfer de uyumlu olmalı demiştik"; 30 Kas'taki %20 tavan tonu cihazda
+                // fark edilmedi). Rakibin arkasında, duvarın önünde tek nokta ışık: gün batımında turuncu, gecede mavi, sahilde gök
+                // mavisi. Uzak kortu, rakibin sırtını ve tribünü manzaranın rengine boyar; yakın kort tavan ışığında kalır (top ve
+                // çizgiler okunur). Gölge yok, kortla birlikte kurulup yıkılır. Sahne ışığı (güneş, ortam) bilerek aynı: onlar
+                // menü portrelerini de aydınlatır, tura göre değişseydi portre önbelleği renk alırdı.
+                var g = new GameObject("mekan_dolgu"); g.transform.SetParent(k, false); var l = g.AddComponent<Light>(); l.type = LightType.Point;
+                g.transform.position = Kit.W(Court.MID, -2.2f, 3.2f); l.range = 13; l.intensity = 2.4f; l.color = Kit.Hex(mekanDolgu); l.shadows = LightShadows.None;
+            }
             foreach (float y in new[] { Court.NET * .45f, Court.NET, Court.NET * 1.55f })
             {
                 var g = new GameObject("lamba"); g.transform.SetParent(k, false); var l = g.AddComponent<Light>(); l.type = LightType.Spot;
                 g.transform.position = Kit.W(Court.MID, y, 9); g.transform.rotation = Quaternion.Euler(90, 0, 0);
                 // Stüdyo incelemesi (2026-11-05, sanat 3): 62° → 50°, ışık havuzu kortu toplar, kenarlar hafif kararır (doğal vinyet).
-                l.spotAngle = 50; l.range = 16; l.intensity = 1.6f; l.color = new Color(1, .965f, .88f); l.shadows = LightShadows.None;
+                l.spotAngle = neon ? 44 : 50; l.range = 16; l.intensity = neon ? 1.05f : 1.6f; l.color = neon ? new Color(.9f, .95f, 1f) : new Color(1, .965f, .88f); l.shadows = LightShadows.None;
+                if (mekanIsik != null) l.color = Color.Lerp(l.color, Kit.Hex(mekanIsik), .45f);
             }
         }
     }

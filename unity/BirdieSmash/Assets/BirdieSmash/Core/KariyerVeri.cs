@@ -16,9 +16,9 @@ using System.IO;
 
 namespace BirdieSmash.Core
 {
-    public class ImzaBilgi { public string id, ad, uyari, cevap, renk; public string[] sira; }
+    public class ImzaBilgi { public string id, ad, uyari, cevap, renk, ders; public string[] sira; }   // ders: kayıpta önerilen görev (Dril.Oner, 2026-11-16)
 
-    public class KariyerTur { public string id, ad, tema = ""; public int epMin, epMax; public float tepki = 1, hucum = 1; public Kariyer[] b = new Kariyer[0]; public bool Var { get { return b.Length > 0; } } }
+    public class KariyerTur { public string id, ad, tema = "", bolum = "", hikaye = ""; public int epMin, epMax; public float tepki = 1, hucum = 1; public bool adli; public Kariyer[] b = new Kariyer[0]; public bool Var { get { return b.Length > 0; } } }
     // Usta yolu (kariyer.json "usta"): g = g + adim × çevrim, en çok tavan; tepki/hucum Tur 4 gibi ek zorluk.
     // carpan (2026-10-27): Usta yolu dışındaki Usta maçlarında (Hızlı maç, kariyer, Günün maçı "Usta") rakibin g çarpanı (Match.UstaGucu).
     public class UstaVeri { public float g = 1, adim = .02f, tavan = 1.2f, tepki = 1, hucum = 1, carpan = 1; public int uzunluk = 5, finalUzunluk = 11; }
@@ -46,10 +46,13 @@ namespace BirdieSmash.Core
 
         // Basamağın rakibi: tarzın kopyası, hız ×g, hata ÷g (bugünkü kural). İmza vuruşu patronda (final) ve imza bayraklı
         // basamakta (Tur 4). Turun ek zorluğu tepki ve hücum çarpanı olarak biner (Tur 1–2'de 1: eski davranış birebir).
-        public static Style Rakip(int g)
+        // 2026-11-20: final dışı basamakta (Rakipler.Uretilir) tabanın üstüne üretilmiş kimlik giyer (ad, model, görünüş, özellik).
+        public static Style Rakip(int g) { var b = RakipTaban(g); if (Rakipler.Uretilir(g)) Rakipler.Giydir(b, Rakipler.Anahtar(g)); return b; }
+        // Merdivenin rakibi, kimliksiz: görünen güç sayısı (Hikaye.Guc) buradan, özelliğin küçük oynamasıyla dalgalanmasın.
+        public static Style RakipTaban(int g)
         {
             var k = Al(g); var t = Turlar[TurOf(g)]; var b = Stil[k.stil].Clone(); b.hiz *= k.g; b.hata /= k.g; b.kariyer = g;
-            b.patron = k.patron || k.imza; if (!b.patron) b.imza = null; b.tepki *= t.tepki; b.hucum *= t.hucum; return b;
+            b.patron = k.patron || k.imza; if (!b.patron) b.imza = null; b.tepki *= t.tepki * k.tepki; b.hucum *= t.hucum; return b;
         }
         // Hızlı maç rakibi (2026-10-27, oyun incelemesi): eskiden taban tarz g 1 ile geliyordu: ilk açılışın 5 sayılık ilk maçı
         // da bu yoldan (kariyer modu kapalı), yeni oyuncu ekipmansız (EP 6) kariyerin 3.–5. basamağı gücünde bir Smaşçı'yla
@@ -74,6 +77,13 @@ namespace BirdieSmash.Core
             foreach (var id in Match.STIL_SIRA) if (!h.Contains(id)) h.Add(id);   // stil.json sırası eksik olsa da taban üçlü kalır
             return h;
         }
+        // Hızlı maç notu (2026-11-14): kariyerde geçen ama havuza henüz girmemiş (yenilmemiş) bir tarz var mı.
+        public static bool HizliHavuzEksik(Ilerleme p)
+        {
+            var h = HizliHavuz(p);
+            for (int g = 0; g < TUR * BASAMAK; g++) { if (!Var(g)) continue; string id = Al(g).stil; if (id != null && Stil.ContainsKey(id) && Array.IndexOf(StilSira, id) >= 0 && !h.Contains(id)) return true; }
+            return false;
+        }
         public static string HizliSec(Ilerleme p, string onceki, Random r)
         {
             var h = HizliHavuz(p); if (h.Count > 1 && onceki != null) h.Remove(onceki);
@@ -81,7 +91,7 @@ namespace BirdieSmash.Core
         }
         public static ImzaBilgi Imza(string id) { ImzaBilgi b; return id != null && Imzalar.TryGetValue(id, out b) ? b : null; }
 
-        public static void Sifirla() { turlar = null; stil = null; imza = null; sira = null; usta = null; Gear.VeriSifirla(); Karakter.Sifirla(); Dril.Sifirla(); Gunluk.Sifirla(); Aldatma.Sifirla(); }
+        public static void Sifirla() { turlar = null; stil = null; imza = null; sira = null; usta = null; Gear.VeriSifirla(); Karakter.Sifirla(); Dril.Sifirla(); Gunluk.Sifirla(); Aldatma.Sifirla(); Rakipler.Sifirla(); }
         // 2026-10-26 ekipman v2 ve karakter: gear.json ve karakter.json da aynı kaynaktan (Unity Resources, testte tool/veri).
         public static string Metin(string ad) { return Oku(ad); }
 
@@ -100,21 +110,22 @@ namespace BirdieSmash.Core
                     ustK = Strs(d, "ustK"), ustP = Nums(d, "ustP"), altK = Strs(d, "altK"), altP = Nums(d, "altP"),
                     hiz = F(d, "hiz", 1), hata = F(d, "hata", 1), ev = F(d, "ev", 3), yorK = F(d, "yorK", 1), geriK = F(d, "geriK", 1),
                     aldatP = F(d, "aldatP", 0), uyum = F(d, "uyum", 0), imza = Json.Str(d, "imza", null),
-                    sevinc = Json.Str(d, "sevinc", null), macSonu = Json.Str(d, "macSonu", null)
+                    sevinc = Json.Str(d, "sevinc", null), macSonu = Json.Str(d, "macSonu", null),
+                    kayipUzun = Style.KayipGecerli(Kayip(d, "uzun")), kayipOrta = Style.KayipGecerli(Kayip(d, "orta"))
                 };
             }
             var im = new Dictionary<string, ImzaBilgi>(); object io; if (so.TryGetValue("imzalar", out io))
-                foreach (var kv in Json.Obj(io)) { var d = Json.Obj(kv.Value); im[kv.Key] = new ImzaBilgi { id = kv.Key, ad = Json.Str(d, "ad", kv.Key), uyari = Json.Str(d, "uyari", ""), cevap = Json.Str(d, "cevap", ""), renk = Json.Str(d, "renk", "#ffffff"), sira = d.ContainsKey("sira") ? Strs(d, "sira") : null }; }
+                foreach (var kv in Json.Obj(io)) { var d = Json.Obj(kv.Value); im[kv.Key] = new ImzaBilgi { id = kv.Key, ad = Json.Str(d, "ad", kv.Key), uyari = Json.Str(d, "uyari", ""), cevap = Json.Str(d, "cevap", ""), renk = Json.Str(d, "renk", "#ffffff"), ders = Json.Str(d, "ders", null), sira = d.ContainsKey("sira") ? Strs(d, "sira") : null }; }
             var tl = new List<KariyerTur>(); var tj = ko["turlar"] as List<object>;
             for (int t = 0; t < tj.Count && t < TUR; t++)
             {
                 var d = Json.Obj(tj[t]); var ep = d.ContainsKey("ep") ? Nums(d, "ep") : new float[] { 0, 0 };
-                var tur = new KariyerTur { id = Json.Str(d, "id", "tur" + t), ad = Json.Str(d, "ad", ""), tema = Json.Str(d, "tema", ""), epMin = (int)ep[0], epMax = (int)ep[ep.Length - 1], tepki = F(d, "tepki", 1), hucum = F(d, "hucum", 1) };
+                var tur = new KariyerTur { id = Json.Str(d, "id", "tur" + t), ad = Json.Str(d, "ad", ""), tema = Json.Str(d, "tema", ""), bolum = Json.Str(d, "bolum", ""), hikaye = Json.Str(d, "hikaye", ""), epMin = (int)ep[0], epMax = (int)ep[ep.Length - 1], tepki = F(d, "tepki", 1), hucum = F(d, "hucum", 1), adli = Json.Bool(d, "adli", false) };
                 var bl = new List<Kariyer>(); var bj = d["basamaklar"] as List<object>;
                 for (int i = 0; bj != null && i < bj.Count && i < BASAMAK; i++)
                 {
                     var b = Json.Obj(bj[i]);
-                    var k = new Kariyer { stil = Json.Str(b, "stil", "duvar"), g = F(b, "g", 1), yer = Json.Str(b, "yer", ""), saha = Json.Str(b, "saha", "salon"), uzunluk = (int)Json.Num(b, "uzunluk", 0), gorev = Json.Str(b, "gorev", null), patron = Json.Bool(b, "patron", false), imza = Json.Bool(b, "imza", false), tur = t, basamak = i };
+                    var k = new Kariyer { stil = Json.Str(b, "stil", "duvar"), g = F(b, "g", 1), yer = Json.Str(b, "yer", ""), saha = Json.Str(b, "saha", "salon"), uzunluk = (int)Json.Num(b, "uzunluk", 0), gorev = Json.Str(b, "gorev", null), patron = Json.Bool(b, "patron", false), imza = Json.Bool(b, "imza", false), tur = t, basamak = i, tepki = F(b, "tepki", 1) };
                     if (!st.ContainsKey(k.stil)) throw new InvalidOperationException("Birdie Smash: kariyer.json bilinmeyen tarz " + k.stil);
                     // Kural maçı (2026-11-07 inceleme, fikir 10:06 #3): Günün maçının sayı değeri değiştiricileri kariyere; yalnız
                     // altin/uzun/file (zorluğu değiştirenler, usta/nefes/patron, kariyerin g dengesini bozar, alınmadı). Patron finali
@@ -137,6 +148,8 @@ namespace BirdieSmash.Core
         }
 
         static float F(Dictionary<string, object> d, string k, float def) { return (float)Json.Num(d, k, def); }
+        // stil.json "kayip": {"uzun": .., "orta": ..}; alan yoksa null (varsayılan tepki).
+        static string Kayip(Dictionary<string, object> d, string k) { object o; return d.TryGetValue("kayip", out o) ? Json.Str(Json.Obj(o), k, null) : null; }
         static string[] Strs(Dictionary<string, object> d, string k) { var l = d[k] as List<object>; var o = new string[l.Count]; for (int i = 0; i < o.Length; i++) o[i] = (string)l[i]; return o; }
         static float[] Nums(Dictionary<string, object> d, string k) { var l = d[k] as List<object>; var o = new float[l.Count]; for (int i = 0; i < o.Length; i++) o[i] = (float)(double)l[i]; return o; }
 

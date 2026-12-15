@@ -48,17 +48,132 @@ namespace BirdieSmash.Game
             var g = new GameObject("ekran_turu"); var t = g.AddComponent<EkranTuru>(); t.dir = d; t.kip = kip; DontDestroyOnLoad(g);
         }
 
+        // 2026-11-23 inceleme (fikir 22:06 #1): Hud.SonucTani yalnız tur açıkken kurulur; oyuncuda maç sonu kartı tanı dizesi ayırmaz.
+        public static bool Acik, ReklamZorla;
+        static string[] YeniDiller()
+        {
+            var a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-bsdiller") return a[i + 1].Split(',');
+            return new[] { "id", "ms", "da", "ja", "ko", "zh", "th" };
+        }
+        // 2026-12-05 (stabilite/performans turu): perf bölümü sürerken Hud.SonucTani kurulmaz. Tanı dizesi her Repaint'te ~10 KB
+        // birleştiriyordu ve "mac_sonu" GC satırına karışıyordu (oyuncuda hiç yok); ölçüm oyuncunun gördüğünü saysın.
+        public static bool Olcum;
         IEnumerator Start()
         {
-            Directory.CreateDirectory(dir); QualitySettings.vSyncCount = 0;   // xvfb ekranı 0 Hz: dikey eşitleme ilk karede bekletiyordu (tahmin)
+            Acik = true; Directory.CreateDirectory(dir); QualitySettings.vSyncCount = 0;   // xvfb ekranı 0 Hz: dikey eşitleme ilk karede bekletiyordu (tahmin)
             Debug.Log("EkranTuru başladı: " + dir);
             // Bekçi: ana döngü takılırsa nerede takıldığını günlükten görmek için 10 sn'de bir kare sayısı ve son adım.
             var bekci = new System.Threading.Thread(() => { for (int i = 0; i < 300; i++) { System.Threading.Thread.Sleep(10000); Debug.Log("EkranTuru bekçi: kare " + kare + " adım " + adim); } }); bekci.IsBackground = true; bekci.Start();
             GameRoot.geriKapali = true; UiKok.OdulAnlariKapali = true; L.EksikTopla = true; yield return null; root = FindFirstObjectByType<GameRoot>(); Debug.Log("EkranTuru GameRoot " + (root != null));
+            if (kip == "kordaj") { yield return KordajTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-14: rakip raketi ölçümü (Game/EkranTuruKordaj.cs)
             if (kip == "magaza") { yield return MagazaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-10-29: mağaza kareleri (Game/MagazaTuru.cs)
             // 2026-11-12 kısa tur (`ekran/kisa-*` dalı → `-bskip dolap`): katalog büyüdükçe tam tur + derleme 90 dk iş sınırını aştı (r157 kare
             // yazamadan iptal oldu). Dolap işi yalnız açılış, menü ve varyant/eşya vitrinini çeker; tam tur öteki `ekran/**` dallarında sürer.
-            if (kip == "dolap") { yield return Cek("00_ilk_kare"); yield return MenuTuru(); yield return Varyantlar(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
+            // 2026-11-13 görsel kısa tur (`ekran/kisa-gorsel-*`): üstten vuruş kolu (klip şeritleri artık UstKol katmanıyla),
+            // file halka dalgası (FileKare) ve Oyna afişinde rastgele hareket/dinlenme (üç kare, 4 sn arayla).
+            // 2026-11-14 yazı/simetri kısa turu (`ekran/kisa-yazi-*`, docs/arayuz_tasarim_dili.md §5): menü turu EN ve TR, ×1 ve ×2;
+            // her karede YaziTara + Cakisma (yazi_tasma.txt, yazi_cakisma.txt).
+            if (kip == "yazi")
+            {
+                // 2026-11-16 inceleme (fikir 02:05 #1): bu dal tam turdaki `Ayar.antrenman = true` satırını atlıyordu; r193'te Oyna'nın
+                // üç karesi de ilk açılış hâliydi (sekme çubuğu, zorluk çipleri, kutucuklar ve Sv satırı ×2'de hiç taranmadı, kapı
+                // yanlış "0" diyordu). İlk açılış tek kare (menu_ilk_oyna), sonra kaydetmeden düzenli menü; durum rapora yazılır.
+                yield return Cek("00_ilk_kare"); yield return MenuTuru("ilk_");
+                Ayar.antrenman = true; if (root.ui != null) root.ui.Kirlet(); rap.AppendLine("yazı turu: düzenli menü (antrenman=" + Ayar.antrenman + ", galibiyet=" + Ayar.wins + ")");
+                yield return MenuTuru("", true); Ayar.yaziTest = 2; yield return MenuTuru("x2_", true); Ayar.yaziTest = 0;
+                { string d0 = Ayar.dil; Ayar.dil = "tr"; root.ui.Kirlet(); yield return MenuTuru("tr_", true); Ayar.yaziTest = 2; yield return MenuTuru("x2_tr_", true); Ayar.yaziTest = 0; Ayar.dil = d0; root.ui.Kirlet(); }
+                // 2026-12-13 yeni diller (id ms da ja ko zh th): her biri ×1 menü turu; süre sınırı için `-bsdiller ja,th` ile daraltılır.
+                // Tayca ve CJK'da satır kırma ve yedek yazı tipi burada görünür; çevrilmemiş (Türkçe harfli) metin de sayılır.
+                { string d0 = Ayar.dil; foreach (var dl in YeniDiller()) { Ayar.dil = dl; root.ui.Kirlet(); yield return MenuTuru(dl + "_", true); } Ayar.dil = d0; root.ui.Kirlet(); }
+                // 2026-11-30 (yasin: "her boyuttaki telefonda da çalışabilmeli, taşmamalı"): aynı menü turu en küçük (320×568, 4 inç) ve
+                // en büyük (430×932) telefon boyunda da taranır; EN ×1 (en uzun metinler). Pencere sonunda eski boya döner.
+                {
+                    int yw = Screen.width, yh = Screen.height;
+                    yield return Boyut(320, 568); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("kucuk_", true);
+                    yield return Boyut(430, 932); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("buyuk_", true);
+                    yield return Boyut(yw, yh); root.ui.Kirlet();
+                }
+                File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
+            }
+            if (kip == "gorsel")
+            {
+                // 2026-11-21 baş içine girme koruması (PlayerView.GirmeKoru): maskotun en çok giren üstten/backhand klipleri önce (süre sınırı).
+                yield return Cek("00_ilk_kare"); yield return GucKareleri();   // 2026-11-22 güç yayı (kısa turun başında, süre sınırı)
+                if (Ayar.ModelVar("kedi")) yield return KlipSeritleri("kedi", new[] { "bh_over", "bh_drop", "rth", "serve", "clear" });
+                yield return KlipSeritleri("oyuncak"); yield return FileKare();
+                if (root.ui != null) { root.AnaMenu(); root.ui.SekmeAc(Sekme.Oyna); }
+                for (int i = 0; i < 3; i++) { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 4) yield return null; yield return Cek("afis_" + i); }
+                File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
+            }
+            // 2026-11-27 sonsuz kısa turu (`ekran/kisa-sonsuz-*`): yasin'in kaydında Sonsuz rallide 4 vuruştan sonra oyun dondu.
+            // Ralli birkaç kez baştan oynanır; erişilen topa sırayla smaç/clear/drop kaydırılır, 2 sn'de bir durum yazılır (bekçi
+            // iş parçacığı kare sayısını 10 sn'de bir loglar: donma varsa kare artmaz).
+            if (kip == "sonsuz")
+            {
+                float[] hz = { 2.2f, 1.2f, .5f, 2.4f }; int vur = 0;
+                for (int el = 0; el < 6; el++)
+                {
+                    root.DrilBaslat(Sonsuz.ID); float t0 = Time.realtimeSinceStartup, logT = 0; int kac = 0;
+                    while (Time.realtimeSinceStartup - t0 < 40)
+                    {
+                        yield return null; var M = root.match; if (M == null) break;
+                        if (root.ekran != Ekran.Oyun) { rap.AppendLine("el " + el + " bitti · ekran " + root.ekran + " · isabet " + (M.ogr != null ? M.ogr.isabet : -1)); break; }
+                        Reach R; if (M.s != null && M.s.from == "op" && M.ReachInfo(out R)) { if (M.SwipeShot(new SwipeInput { dx = (vur % 3 - 1) * 40, dy = -200, speed = hz[vur % hz.Length], R = 40, dist = 4, side = 1 })) vur++; }
+                        if (Time.realtimeSinceStartup - logT > 2) { logT = Time.realtimeSinceStartup; rap.AppendLine("el " + el + " t " + (logT - t0).ToString("F0") + " · saat " + M.realClock.ToString("F1") + " · isabet " + (M.ogr != null ? M.ogr.isabet + "/" + M.ogr.dene : "-") + " · top " + (M.s == null ? "yok" : M.s.dead ? "yerde" : M.s.from) + " · ts " + Time.timeScale + " · paused " + root.paused + " · aralık " + UnityEngine.Rendering.OnDemandRendering.renderFrameInterval); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
+                        if (Time.realtimeSinceStartup - t0 > 8 && kac++ % 600 == 0) yield return Cek("sonsuz_" + el + "_" + (int)(Time.realtimeSinceStartup - t0));
+                    }
+                    yield return Bekle(30); yield return Cek("sonsuz_sonu_" + el); if (root.ekran != Ekran.Menu) root.AnaMenu(); yield return Bekle(10);
+                }
+                File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
+            }
+            // 2026-11-27 reklam kısa turu (`ekran/kisa-reklam-*`): maç sonu ödüllü reklam teklifi ve × düğmesi. CI'da AdMob yok
+            // (OdulluHazir hep false), ReklamZorla teklifi yalnız turda çizdirir; kural (OdulluReklam.Uygun) gerçek oyunda aynen.
+            if (kip == "reklam")
+            {
+                ReklamZorla = true; Ayar.kariyerModu = false;
+                foreach (var dl in new[] { "tr", "en" })
+                {
+                    Ayar.dil = dl; root.StartMatch(false, false, false); botAcik = false;
+                    { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 4) yield return null; }
+                    var mt = root.match; mt.sc[0] = 5; mt.sc[1] = 2; mt.matchDone = true; mt.between = true; mt.betweenT = 1.4f; float tz = Time.realtimeSinceStartup;
+                    while (root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - tz < 8) yield return null;
+                    yield return Bekle(40); yield return Cek("macsonu_reklam_" + dl); rap.AppendLine("reklam " + dl + " · ekran " + root.ekran);
+                    root.ReklamGec(); yield return Bekle(10); yield return Cek("macsonu_reklam_gecildi_" + dl);
+                    // 2026-12-14: final/online kendiliğinden açılan reklamın giriş ekranı kaldırıldı (macsonu_oto_ karesi yok). Sonsuz ralli zorluk çipleri ve kenar sayacı
+                    root.AnaMenu(); yield return Bekle(10);
+                    if (root.ui != null) { root.ui.AntrenmanAc(); yield return Bekle(20); yield return Cek("antrenman_sonsuz_" + dl); }
+                    root.DrilBaslat(Sonsuz.ID); botAcik = true; { float t2 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t2 < 6) yield return null; }
+                    yield return Cek("sonsuz_kenar_" + dl); botAcik = false; root.AnaMenu(); yield return Bekle(10);
+                    // 2026-11-28 yarım saha (sol koridor) + antrenörün top yığını: çipler, 8 sn bot rallisi, sayaç raporu
+                    Sonsuz.yarim = true;
+                    if (root.ui != null) { root.ui.AntrenmanAc(); yield return Bekle(20); yield return Cek("antrenman_yarim_" + dl); }
+                    root.DrilBaslat(Sonsuz.ID); botAcik = true; { float t2 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t2 < 8) yield return null; }
+                    yield return Cek("sonsuz_yarim_" + dl);
+                    if (root.match != null && root.match.ogr != null) rap.AppendLine("sonsuz yarım " + dl + " · isabet " + root.match.ogr.isabet + " · top " + root.match.ogr.dene + " · yarım " + root.match.YarimSaha);
+                    botAcik = false; root.AnaMenu(); yield return Bekle(10); Sonsuz.yarim = false;
+                }
+                File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
+            }
+            // 2026-11-26 saha kısa turu (`ekran/kisa-saha-*`): yalnız saha kareleri (her saha bir maç anı + Oyna menüsü). Tam tur
+            // 90 dk sınırında sonuç dalına yazamadan iptal oluyordu (Neon salon ilk turu, 26 Kas); saha görünümü için menü/dolap gerekmez.
+            if (kip == "saha")
+            {
+                foreach (var sh in CourtView.SIRA)
+                {
+                    Ayar.model = "oyuncak"; Ayar.saha = sh; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = true;
+                    yield return Bekle(60); yield return Cek("saha_" + sh); root.AnaMenu();
+                }
+                yield return MekanKareleri();
+                // 2026-12-01: antrenman ve online ortamları (mekan_14..18) hızlı maç akışında zorlanarak çekilir; hızlı maçınkiler saha_<ad> karelerinde.
+                Ayar.kariyerModu = false; Ayar.saha = "turnuva";
+                foreach (int mk in new[] { 13, 14, 15, 16, 17, 18, 19 }) { root.AnaMenu(); yield return Bekle(10); root.ekranMekan = mk; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("ortam_" + (mk + 1)); }
+                root.ekranMekan = -1; root.AnaMenu(); yield return Bekle(10);
+                yield return OnlineDansKareleri();
+                Ayar.saha = "neon"; root.SahaDegisti(); Ayar.antrenman = true; if (root.ui != null) { root.ui.Kirlet(); root.ui.SekmeAc(Sekme.Kariyer); root.ui.SekmeAc(Sekme.Oyna); yield return Bekle(40); yield return Cek("menu_neon_oyna"); for (int k = 1; k <= 5; k++) { yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_kiskirt_" + k); } }   // antrenman görüldü: Oyna afişi (sen, VS, rakip) çizilir; 26 Kas: kışkırtma düellosu ~1 sn arayla 5 kare
+                File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
+            }
+            if (kip == "dolap") { yield return Cek("00_ilk_kare"); yield return MenuTuru(); yield return DugmeKareleri(); yield return SevincKareleri(); yield return Varyantlar(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); yield return MacSonuTani(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
             yield return Cek("00_ilk_kare"); Tani("acilis"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             yield return MenuTuru(); if (root.HudKatman != null) rap.AppendLine("açılış süresi (gerçek, CI yazılım render'ı): " + root.HudKatman.AcilisTani);
             Ayar.antrenman = true; Ayar.easy = true; Ayar.target = 5; Ayar.reduce = false; if (root.ui != null) root.ui.Kirlet();   // r11: Oyna sekmesi ilk açılış kurulumunda kalıyordu
@@ -68,7 +183,7 @@ namespace BirdieSmash.Game
             { string d0 = Ayar.dil; Ayar.dil = "tr"; root.ui.Kirlet(); yield return MenuTuru("tr_", true); Ayar.yaziTest = 2; yield return MenuTuru("x2_tr_", true);
               Ayar.yaziTest = 0; Ayar.dil = d0; root.ui.Kirlet(); root.ui.SekmeAc(Sekme.Kariyer); root.ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); }
             yield return PerdeTuru();   // 2026-10-27 yön C: perde v2 ve açılış anı kareleri
-            var modeller = new System.Collections.Generic.List<string> { "oyuncak", "rocketbox" };
+            var modeller = new System.Collections.Generic.List<string> { "oyuncak" }; if (Ayar.ModelVar("rocketbox")) modeller.Add("rocketbox");   // 2026-11-15: Gerçekçi ve Sade build'den çıktı
             if (Resources.Load<GameObject>("karakter/sade") != null) modeller.Add("sade");
             foreach (var mdl in modeller)
             {
@@ -79,7 +194,7 @@ namespace BirdieSmash.Game
             yield return Varyantlar();   // 2026-10-27 model/varyant turu (ekran/model)
             yield return Gercekci();     // 2026-10-27 Gerçekçi aksesuarları (ekran/gercekci)
             yield return TuycukTuru();   // 2026-10-29 Tüycük (dördüncü model; maçla biter, AnaMenu'ye döner)
-            foreach (var s in new[] { "turnuva", "okul", "park" })
+            foreach (var s in new[] { "neon", "turnuva", "okul", "park" })
             {
                 Ayar.model = "oyuncak"; Ayar.saha = s; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = true;
                 yield return Bekle(60); yield return Cek("saha_" + s);
@@ -103,6 +218,7 @@ namespace BirdieSmash.Game
             yield return ImzaKare("imza_mermi", KariyerVeri.Global(1, 5), false);
             yield return ImzaKare("imza_duvar_azalt", KariyerVeri.Global(0, 5), true);
             yield return GirisKare();
+            yield return GucKareleri();   // 2026-11-22 güç yayı + top kuyruğu
             yield return GorevKare();
             yield return SonucKare("sonuc_galibiyet", true, false, 0, "en");   rap.AppendLine("sonuc_galibiyet · " + (root.HudKatman != null ? root.HudKatman.SonucTani : "hud yok"));   // tur 2: matris düz, ikincil düğme stili var olmalı
             yield return SonucKare("sonuc_galibiyet_azalt", true, true, 0, "en");
@@ -237,15 +353,15 @@ namespace BirdieSmash.Game
         // Klip şeritleri: her vuruş × taraf ve ayak işi klibi, maç dışı bir figürle (ShowPoz: yalnız klip, katman/IK yok) 6
         // kare yan yana (1920×480). Vuruş kliplerinde kareler hazırlıktan takibe eşit aralıklı, temas karesi dahil; döngülerde
         // faz 0..5/6. "klip_poz" satırı: temas karesi ve sağ elin gövdeye göre yanı (+ sağ: forehand, − sol: backhand çaprazı).
-        static readonly string[] KLIP_SERIT = { "smash", "clear", "drop", "jump", "rth", "bh_over", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "block", "serve", "serve_bh", "serve_flick",
-            "fwd", "run", "chasse_r", "chasse_l", "kros_r", "kros_l", "geri_r", "geri_l", "back_r", "back_l", "split" };
-        IEnumerator KlipSeritleri(string mdl)
+        static readonly string[] KLIP_SERIT = { "karsila", "smash", "clear", "drop", "jump", "rth", "bh_over", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "block", "serve", "serve_bh", "serve_flick",
+            "fwd", "run", "chasse_r", "chasse_l", "kros_r", "kros_l", "geri_r", "geri_l", "back_r", "back_l", "split", "bh_drop", "bh_net", "net_spin", "block_govde" };
+        IEnumerator KlipSeritleri(string mdl, string[] klipler = null)
         {
             var g = new GameObject("klip_serit"); var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"));
             Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0), hedef = pos + Vector3.up * 1.0f;   // yan çizginin 1,6 m dışı, kendi yarım: kortta oyuncu yok, ışık aynı
             yield return null;
             // Süre (koşu turu 2400 sn; r42 832 sn sürdü): ayak işi şeritleri yalnız varsayılan modelde, 2000 sn'den sonra şerit yok.
-            foreach (var clip in KLIP_SERIT)
+            foreach (var clip in klipler ?? KLIP_SERIT)
             {
                 if (pv.Model == null || Time.realtimeSinceStartup > 2000) { rap.AppendLine("klip_poz " + mdl + " · süre sınırı, kalan şeritler atlandı"); break; }
                 if (mdl != "oyuncak" && Match.ADIM_BOY.ContainsKey(clip)) continue;
@@ -266,6 +382,7 @@ namespace BirdieSmash.Game
                     pv.ShowPoz(pos, 0, clip, ph[i]); c.Render();
                     RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 320, 480), i * 320, 0); RenderTexture.active = prev;
                     Vector3 l, r, e; float se; if (pv.TaniAyak(out l, out r, out e, out se)) sb.Append(" " + (e.x - pos.x).ToString("F2") + (Mathf.Abs(ph[i] * n - .5f - hitF) < .01f ? "*" : ""));
+                    if (pv.GirmeTani > .005f) sb.Append(" [baş " + (pv.GirmeTani * 100).ToString("F0") + " cm itildi]");
                 }
                 tex.Apply(); c.targetTexture = null;
                 File.WriteAllBytes(Path.Combine(dir, mdl + "_klip_" + clip + ".png"), tex.EncodeToPNG());
@@ -288,6 +405,82 @@ namespace BirdieSmash.Game
         }
 
         // Menü kareleri: açılış perdesi kalkana kadar bekler (sesler hazırlanınca, en çok 12 sn).
+        // 2026-11-13 kısa tur (yasin: düğme yerleşimi/simetri): kısa turda Dolap, Hızlı maç ve Ayarlar da çekilir ki yerleşim
+        // düzeltmesi tam tur (90 dk) beklemeden görülsün.
+        // 2026-11-19: kısa tur sevinç karelerini çekmiyordu (MenuTuru yalnız tam turda Sevinç sayfasına iner); yeni kemik katmanı
+        // hareketleri (ter, tel) derleme dışında görülemiyordu. Sayfa açılır, iki hareketin iki anı çekilir.
+        // 2026-11-20 (yasin: "maç sonu sevinçte buga girdi"; ekran kaydında maç 5-2 bitmiş, oyuncu uçak pozunda, kare donuk, sonuç
+        // kartı gelmiyor): maç sonu akışı seçili dansla gerçek yoldan geçer (matchDone + bekleme → EndMatch); o sırada düşen hata
+        // satırları rapora yazılır. Dolap kipinin en sonunda: takılırsa öbür kareler çekilmiş olur.
+        IEnumerator MacSonuTani()
+        {
+            var hatalar = new System.Collections.Generic.List<string>();
+            Application.LogCallback yaz = (m, st, t) => { if ((t == LogType.Exception || t == LogType.Error || t == LogType.Assert) && hatalar.Count < 12) hatalar.Add(t + ": " + m + " @ " + (st != null && st.Length > 500 ? st.Substring(0, 500) : st)); };
+            Application.logMessageReceived += yaz;
+            string ms0; Ayar.KOZ.TryGetValue(Kozmetik.MAC_SONU, out ms0); bool km0 = Ayar.kariyerModu; int tur = 0;
+            // Kariyer yolu (yasin'in kaydı: 5-2 galibiyet, Uçak): her galibiyet sıradaki basamağı açar, üretilmiş rakipler (Core/Rakipler)
+            // ve kendi modelleri sırayla gelir; son iki tur Hızlı maç.
+            foreach (var sv in new[] { "ucak", "nanik" })
+            {
+                Ayar.KOZ[Kozmetik.MAC_SONU] = sv; Ayar.kariyerModu = sv == "ucak"; Ayar.kariyerSecim = -1;
+                root.StartMatch(false, false, false); botAcik = false;
+                { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 4) yield return null; }
+                var mt = root.match; mt.sc[0] = 5; mt.sc[1] = 2; mt.matchDone = true; mt.between = true; mt.betweenT = 1.4f; float tz = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - tz < .8f) yield return null; if (tur == 0 || sv != "ucak") yield return Cek("macsonu_" + sv + "_a");
+                while (root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - tz < 6) yield return null;
+                rap.AppendLine("macsonu " + sv + " · rakip " + (mt.stil != null ? mt.stil.isim + "/" + mt.stil.model + (mt.stil.uretilen ? "/üretilmiş" : "") : "-") + " · kariyer " + Ayar.kariyerModu + " · ekran " + root.ekran + " · süre " + (Time.realtimeSinceStartup - tz).ToString("F1") + " · hata " + hatalar.Count);
+                yield return Bekle(30); yield return Cek("macsonu_" + sv + "_b" + (tur++));
+            }
+            // Gerçek maç sayısı (2026-11-21): yukarıdaki turlar skoru elle bitiriyor; yasin'in kaydında maç gerçek bir vuruşla (file dibi
+            // öldürme) bitti ve oyuncuda bıyık, kanat, ördek terlik vardı. Bot maç sayısına kadar oynar, sayı olayları gerçek yoldan gelir.
+            {
+                string dil0 = Ayar.dil; var koz0 = new System.Collections.Generic.Dictionary<string, string>(Ayar.KOZ);
+                string[][] kombin = { new[] { "pos_biyik", "ejderha_kanat" }, new[] { "biyik", "kelebek_kanat" }, new[] { "pos_biyik", "melek_kanat" } };
+                for (int gi = 0; gi < kombin.Length; gi++)
+                {
+                    Ayar.dil = "en"; Ayar.KOZ[Kozmetik.MAC_SONU] = "ucak"; Ayar.KOZ[Kozmetik.YUZ] = kombin[gi][0]; Ayar.KOZ[Kozmetik.SIRT] = kombin[gi][1]; Ayar.KOZ["ayak"] = "ordek_terlik";
+                    Ayar.kariyerModu = gi != 2; Ayar.kariyerSecim = -1; root.StartMatch(false, false, false); botAcik = true;
+                    var mt = root.match; float t0 = Time.realtimeSinceStartup, enUzun = 0; int sayi = 0;
+                    // 2026-11-26 renkli maç: ilk turda her vuruş türünden bir kare (iz ve yıldız rengi) ve bir sayı karesi (konfeti).
+                    var renkGoruldu = new System.Collections.Generic.HashSet<string>(); int sayi0 = -1, ben0 = 99;
+                    while (!mt.matchDone && Time.realtimeSinceStartup - t0 < 90)
+                    {
+                        if (gi == 0 && mt.sc[0] < mt.target - 1 && Time.realtimeSinceStartup - t0 > 45) mt.sc[0] = mt.target - 1; else if (gi != 0 && mt.sc[0] < mt.target - 1) mt.sc[0] = mt.target - 1;
+                        if (mt.sc[1] > 2) mt.sc[1] = 2; sayi = mt.sc[0] + mt.sc[1];
+                        if (gi == 0 && mt.s != null && !mt.s.dead && mt.s.t > .04f && mt.s.t < .2f && renkGoruldu.Count < 4 && renkGoruldu.Add(mt.s.type)) yield return Cek("renk_vurus_" + mt.s.type);
+                        if (gi == 0 && sayi0 >= 0 && mt.sc[0] == ben0 + 1 && Time.realtimeSinceStartup - t0 < 44 && !renkGoruldu.Contains("#sayi")) { renkGoruldu.Add("#sayi"); yield return Bekle(5); yield return Cek("renk_sayi"); }
+                        sayi0 = sayi; ben0 = mt.sc[0]; yield return null;
+                    }
+                    float tz = Time.realtimeSinceStartup; bool kazandi = mt.sc[0] > mt.sc[1];
+                    while (root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - tz < 8) { enUzun = Mathf.Max(enUzun, Time.unscaledDeltaTime); yield return null; }
+                    rap.AppendLine("macsonu gerçek " + gi + " · " + kombin[gi][0] + "+" + kombin[gi][1] + " · bitti " + mt.matchDone + " · kazandı " + kazandi + " · skor " + mt.sc[0] + "-" + mt.sc[1] + " · ekran " + root.ekran + " · süre " + (Time.realtimeSinceStartup - tz).ToString("F1") + " · en uzun kare " + enUzun.ToString("F2") + " · hata " + hatalar.Count);
+                    botAcik = false; yield return Bekle(20); yield return Cek("macsonu_gercek_" + gi);
+                }
+                Ayar.dil = dil0; foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value;
+            }
+            foreach (var h in hatalar) rap.AppendLine("macsonu hata · " + h);
+            if (ms0 != null) Ayar.KOZ[Kozmetik.MAC_SONU] = ms0; Ayar.kariyerModu = km0; Application.logMessageReceived -= yaz;
+        }
+        IEnumerator SevincKareleri()
+        {
+            var ui = root != null ? root.ui : null; if (ui == null || root.vitrin == null) yield break;
+            ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(2); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SEVINC); yield return Bekle(25);
+            foreach (var sv in new[] { "ter", "tel", "raket_vur", "bas_salla", "nefes" }) { root.vitrin.Sevinc(sv); int k = 0; foreach (float an in new[] { .15f, .32f, .45f, .58f, .72f, .9f }) { root.vitrin.TestSevincT = an; root.vitrin.a = 20; root.vitrin.v = 0; yield return Bekle(4); yield return Cek("sevinc_" + sv + "_" + k++); } }
+            // 2026-11-20 yeni danslar ve kışkırtmalar: tur başına altı an (akış ve mimik parçalarının yeri okunsun); nanik bir de
+            // maskot modellerde (dil ve kaş yeri modelden modele değişir).
+            foreach (var sv in new[] { "kivir", "disko", "nanik", "gelgel", "opucuk", "cikcik" }) { root.vitrin.Sevinc(sv); int k = 0; foreach (float an in new[] { .1f, .3f, .5f, .7f, .9f, 1.1f }) { root.vitrin.TestSevincT = an; root.vitrin.a = 20; root.vitrin.v = 0; yield return Bekle(4); yield return Cek("yeni_" + sv + "_" + k++); } }
+            { string m0 = Ayar.model; foreach (var md in new[] { "kedi", "panda", "robot", "hamambocegi" }) { if (!Ayar.ModelVar(md)) continue; Ayar.model = md; root.ModelDegisti(); yield return Bekle(30); foreach (var sv in new[] { "nanik", "cikcik" }) { root.vitrin.Sevinc(sv); root.vitrin.TestSevincT = .5f; root.vitrin.a = 20; root.vitrin.v = 0; yield return Bekle(4); yield return Cek("mimik_" + md + "_" + sv); if (root.vitrin.Fig != null) rap.AppendLine("mimik " + md + " " + sv + " · " + root.vitrin.Fig.MimikTani); } } Ayar.model = m0; root.ModelDegisti(); yield return Bekle(20); }
+            root.vitrin.TestSevincT = -1;   // 2026-11-19: akış okunsun diye altı kare (yasin: "kalas gibi")
+            ui.Geri(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+        }
+        IEnumerator DugmeKareleri()
+        {
+            var ui = root != null ? root.ui : null; if (ui == null) yield break;
+            ui.SekmeAc(Sekme.Soyunma); yield return Bekle(30); yield return Cek("dugme_soyunma");
+            ui.SekmeAc(Sekme.Oyna); ui.HizliMacAc(); yield return Bekle(20); yield return Cek("dugme_hizli"); ui.Geri();
+            ui.AyarlarAc(); yield return Bekle(20); yield return Cek("dugme_ayarlar"); ui.Geri(); yield return Bekle(5);
+        }
+
         IEnumerator MenuTuru(string ek = "ilk_", bool hepsi = false)
         {
             var ui = root != null ? root.ui : null; if (ui == null) { Debug.Log("EkranTuru: menü kabuğu yok"); yield break; }
@@ -302,8 +495,14 @@ namespace BirdieSmash.Game
             yield return Profil(ui, ek);
             ui.SekmeAc(Sekme.Oyna); ui.HizliMacAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "hizli"); ui.Geri();
             ui.SekmeAc(Sekme.Oyna); ui.SeviyeYoluAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "seviye_yolu"); ui.Geri();   // 2026-11-10 Seviye yolu
+            // 2026-11-21 arkadaş maçı sayfası (Linux'ta Game Center yok: "giriş gerekiyor" durumu) ve hareket seçimi
+            ui.SekmeAc(Sekme.Oyna); ui.OnlineSekmeAc(0); ui.ArkadasAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "arkadas"); ui.OnlineSekmeAc(1); yield return Bekle(8); yield return Cek("menu_" + ek + "arkadas_oda"); ui.OnlineSekmeAc(2); yield return Bekle(8); yield return Cek("menu_" + ek + "arkadas_gc"); ui.OnlineSekmeAc(0); ui.Geri();
+            ui.SekmeAc(Sekme.Oyna); ui.HareketSecAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "hareket_sec"); ui.Geri();
             ui.GelisimAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "gelisim"); ui.Geri();   // 2026-11-10 oyuncu gelişimi
-            ui.AyarlarAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "ayarlar"); ui.Geri(); yield return Bekle(5);
+            ui.AyarlarAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "ayarlar");
+            // 2026-12-14: Ayarlar'ın altı (Dil ızgarası, Hakkında) ilk ekranda görünmüyordu; YaziTara/Cakisma kaydırma penceresi dışını
+            // saymadığı için dil çiplerinin "Hakkında"nın altına girmesini hiçbir tur yakalamadı. Her dilde ve boyda alt kare de çekilir.
+            ui.SayfaSonaKaydir(); yield return Bekle(10); yield return Cek("menu_" + ek + "ayarlar_alt"); ui.Geri(); yield return Bekle(5);
             // 2026-10-26 adım 7–8: antrenman sayfası (örnek yıldızlarla), görev kartı, Günün maçı kartı
             var eskiP = Ayar.ilerleme; var dp = new Ilerleme(); dp.DrilKaydet("derin", 3); dp.DrilKaydet("drop", 2); dp.DrilKaydet("kose", 1); dp.DrilKaydet("servis", 2); foreach (var gy in new[] { 4, 6, 6, 8, 9 }) dp.DrilGecmisEkle("derin", gy, 12); foreach (var gy in new[] { 3, 5 }) dp.DrilGecmisEkle("drop", gy, 12); Ayar.ilerleme = dp;   // 2026-10-30: ilerleme çizgisi
             ui.AntrenmanAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "antrenman");
@@ -319,23 +518,24 @@ namespace BirdieSmash.Game
         {
             var eski = Ayar.ilerleme;
             var p = new Ilerleme(); p.tur[0][0] = 7; p.tur[0][1] = 3; p.tur[0][2] = 5; p.tur[0][3] = 1; Ayar.ilerleme = p;
-            ui.KariyerTurSec(0); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur1");
+            ui.KariyerTurSec(0); yield return new WaitForSecondsRealtime(.9f);   // 2026-11-29 (fikir 02:06 #7): KayarakGir 380 ms + .28 sn; yazılım GL'de 20 kare kısa kalıp rakipsiz kare çekiliyordu
+            yield return Cek("menu_" + ek + "harita_tur1");
             ui.KariyerTurSec(1); yield return Bekle(15); yield return Cek("menu_" + ek + "harita_tur2_kilitli");
             ui.KariyerTurSec(0); ui.MacKartAc(KariyerVeri.Global(0, 4)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti");
             ui.Geri(); ui.MacKartAc(KariyerVeri.Global(0, 5)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti_final_kilitli"); ui.Geri();
             var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = b % 2 == 0 ? 7 : 3; q.tur[1][0] = 3; q.tur[1][1] = 1; Ayar.ilerleme = q;
-            ui.KariyerTurSec(1); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur2");
+            ui.KariyerTurSec(1); yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_" + ek + "harita_tur2");
             ui.MacKartAc(KariyerVeri.Global(1, 2)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti_tur2"); ui.Geri();
             // 2026-10-26 adım 9: Tur 3 (Avrupa) ve Tur 4 (Dünya Finalleri) örnek ilerlemeyle, Usta yolu kilitli ve açık
             var r = new Ilerleme(); for (int t = 0; t < 2; t++) for (int b = 0; b < 6; b++) r.tur[t][b] = b % 3 == 0 ? 7 : 3; r.tur[2][0] = 7; r.tur[2][1] = 3; r.tur[2][2] = 1; Ayar.ilerleme = r;
-            ui.KariyerTurSec(2); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur3");
+            ui.KariyerTurSec(2); yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_" + ek + "harita_tur3");
             ui.MacKartAc(KariyerVeri.Global(2, 3)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti_tur3"); ui.Geri();
             ui.KariyerTurSec(3); yield return Bekle(15); yield return Cek("menu_" + ek + "harita_tur4_kilitli");
             for (int b = 0; b < 6; b++) r.tur[2][b] = 3; r.tur[3][0] = 7; r.tur[3][1] = 3;
-            ui.KariyerTurSec(3); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur4");
+            ui.KariyerTurSec(3); yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_" + ek + "harita_tur4");
             ui.MacKartAc(KariyerVeri.Global(3, 2)); yield return Bekle(20); yield return Cek("menu_" + ek + "mac_karti_tur4_imza"); ui.Geri();
             for (int b = 0; b < 6; b++) r.tur[3][b] = 3; r.UstaIsle(0, true, true); r.UstaIsle(1, true, false); r.UstaIsle(2, false, true);
-            ui.KariyerTurSec(3); yield return Bekle(20); yield return Cek("menu_" + ek + "harita_tur4_usta");
+            ui.KariyerTurSec(3); yield return new WaitForSecondsRealtime(.9f); yield return Cek("menu_" + ek + "harita_tur4_usta");
             ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); yield return Cek("menu_" + ek + "oyna_usta"); ui.SekmeAc(Sekme.Kariyer);
             Ayar.ilerleme = eski; ui.Kirlet(); ui.KariyerTurSec(-1); yield return Bekle(5);
         }
@@ -365,6 +565,8 @@ namespace BirdieSmash.Game
             // 2026-11-07 Dolap › Raket: kimlik kartı, gerginlik, sap ölçüsü; sayfa sonunda teknik sayfa
             ui.KarakterAc(UiKok.KAR_KIYAFET); ui.RaketIncele(true); yield return Bekle(40); yield return Cek("menu_" + ek + "dolap_raket");
             ui.SayfaSonaKaydir(); yield return Bekle(10); yield return Cek("menu_" + ek + "dolap_raket_teknik"); ui.RaketIncele(false);
+            // 2026-11-19 Dolap İncele: vitrin bütün alanda, liste gizli; ikinci çağrı listeye döner.
+            ui.KarakterAc(UiKok.KAR_KIYAFET); ui.DolapIncele(true); yield return Bekle(40); yield return Cek("menu_" + ek + "dolap_incele"); ui.DolapIncele(false); yield return Bekle(10); ui.DolapTam(true, false); yield return Bekle(30); yield return Cek("menu_" + ek + "dolap_tam"); ui.DolapTam(false, false); yield return Bekle(10);
             ui.KarakterAc(UiKok.KAR_SAPKA); ui.KarakterDene(Kozmetik.SAPKA, "kep"); yield return Bekle(40); yield return Cek("menu_" + ek + "karakter_sapka_kep");
             ui.KarakterDene(Kozmetik.SAPKA, "buyucu"); yield return Bekle(30); yield return Cek("menu_" + ek + "karakter_sapka_buyucu");
             ui.KarakterAc(UiKok.KAR_TEN); ui.KarakterDene(Kozmetik.YUZ, "gunes"); yield return Bekle(40); yield return Cek("menu_" + ek + "karakter_yuz_gunes");
@@ -389,9 +591,9 @@ namespace BirdieSmash.Game
             }
             // 2026-11-01 Sevinç: sayfa (Yumruk önizlemesi) ve üç hareketin tepe anı (vitrin döngüsü 1,6 / 2,4 sn)
             ui.KarakterAc(UiKok.KAR_SEVINC); yield return Bekle(25); yield return Cek("menu_" + ek + "sevinc");
-            if (ek == "") foreach (var sv in new[] { "kollar", "zipla", "alkis", "zafer", "egil", "iyi_oyun" }) { root.vitrin.Sevinc(sv); yield return Bekle(sv == "zipla" ? 18 : 30); yield return Cek("sevinc_" + sv); }
+            if (ek == "") foreach (var sv in new[] { "kollar", "zipla", "alkis", "zafer", "egil", "iyi_oyun", "ter", "tel" }) { root.vitrin.Sevinc(sv); yield return Bekle(sv == "zipla" ? 18 : 30); yield return Cek("sevinc_" + sv); }
             // 2026-11-12 danslar: ikişer kare (farklı evre), hareketi azalt kapalıyken (salınımlı hâli görünsün)
-            if (ek == "") { bool dr = Ayar.reduce; Ayar.reduce = false; foreach (var sv in new[] { "robot", "tavuk", "twist", "dalga", "helikopter", "gitar" }) { root.vitrin.Sevinc(sv); yield return Bekle(22); yield return Cek("dans_" + sv + "_1"); { var df = root.vitrin.Fig; if (df != null) rap.AppendLine("dans " + sv + " · bacak kod " + df.TaniBacakKod + " r " + df.TaniBacakR.ToString("F3") + " kalçaAta " + df.TaniKalcaAta); } yield return Bekle(13); yield return Cek("dans_" + sv + "_2"); } Ayar.reduce = dr; }
+            if (ek == "") { bool dr = Ayar.reduce; Ayar.reduce = false; foreach (var sv in PlayerView.DANSLAR) { root.vitrin.Sevinc(sv); yield return Bekle(22); yield return Cek("dans_" + sv + "_1"); { var df = root.vitrin.Fig; if (df != null) rap.AppendLine("dans " + sv + " · bacak kod " + df.TaniBacakKod + " r " + df.TaniBacakR.ToString("F3") + " kalçaAta " + df.TaniKalcaAta); } yield return Bekle(13); yield return Cek("dans_" + sv + "_2"); } Ayar.reduce = dr; }
             // 2026-11-10 smaç hareketleri (Kozmetik.SMAC): her hareketin temas öncesi (u .3) ve sonrası (u .75) karesi; saat sabit.
             if (ek == "") foreach (var sm in new[] { "duz", "yay", "makas", "donerek" }) foreach (var su in new[] { .3f, .75f })
                 { Vitrin.TestSmacT = .35f + su / Match.JUMP_HIZ; root.vitrin.Sevinc("smac:" + sm); yield return Bekle(4); yield return Cek("smac_" + sm + (su < .5f ? "_once" : "_sonra")); }
@@ -462,6 +664,39 @@ namespace BirdieSmash.Game
             Ayar.ilerleme = eski; ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(Sekme.Profil); yield return Bekle(5);
         }
 
+        // 2026-11-30 tur mekânı kareleri: sekiz turun ilk basamağında kariyer maçı (arka duvar görselin kortsuz kısmı mı) ve
+        // o turun Kariyer kartı. Kırpım cihazda uygulanmıyordu ve hiçbir kare bunu göstermiyordu; bu kareler o boşluğu kapatır.
+        // 2026-12-01 (yasin: online maç sonunda iki taraf kazananın dansını izlesin, kaybeden 1-2 sn sonra geçebilsin): kaybedenin
+        // gördüğü kareler. Online oturum CI'da kurulamaz; GameRoot.EkranOnlineDans aynı akışı çevrimdışı maçta açar. Kareler:
+        // 1, 4 ve 10 sn (CI'da kare yavaş, kamera oyun saatine bağlı: yolda, varmış, "Geçmek için dokun" çıkmış), sonra sonuç kartı.
+        // Turda bekleme uzatılır (GameRoot.DansTut dansDeneme); gerçek süreler (2,8 ve 1,5 sn) cihazda denenir.
+        IEnumerator OnlineDansKareleri()
+        {
+            Ayar.kariyerModu = false; root.AnaMenu(); yield return Bekle(10);
+            root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);
+            root.EkranOnlineDans(true); var m = root.match; int hd = m.target; m.sc[0] = hd - 4; m.sc[1] = hd - 1; botAcik = false;   // oyuncu oynamaz: sayıyı rakip alır
+            for (int bk = 0; bk < 1500 && !m.matchDone; bk++) yield return null;   // gerçek sayı: sevinç sayı değişince başlar
+            if (!m.matchDone) { m.sc[1] = hd; m.matchDone = true; m.between = true; m.betweenT = 1.4f; }   // servis bendeyse sayı gelmez: elle bitir
+            float tz = Time.realtimeSinceStartup;
+            foreach (var an in new[] { 1.0f, 4.0f, 10.0f }) { while (Time.realtimeSinceStartup - tz < an) yield return null; yield return Cek("online_dans_" + an.ToString("F1").Replace(",", ".")); rap.AppendLine("online_dans " + an + " · ekran " + root.ekran + " · geç yazısı " + root.DansGecAcik + " · skor " + m.sc[0] + "-" + m.sc[1]); }
+            root.EkranOnlineDans(false); for (int bk = 0; bk < 600 && root.ekran != Ekran.Bitti; bk++) yield return null;   // bekleme biter, kart gelir
+            yield return Bekle(30); yield return Cek("online_dans_kart"); rap.AppendLine("online_dans kart · ekran " + root.ekran);
+            root.AnaMenu(); yield return Bekle(10);
+        }
+        IEnumerator MekanKareleri()
+        {
+            var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu;
+            for (int t = 0; t < 8 && t < KariyerVeri.Turlar.Length; t++)
+            {
+                if (!KariyerVeri.Turlar[t].Var) continue;
+                var q = new Ilerleme(); for (int a = 0; a < t; a++) for (int b = 0; b < KariyerVeri.BASAMAK; b++) q.tur[a][b] = 1; Ayar.ilerleme = q;
+                Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(t, 0);
+                root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("mekan_" + (t + 1) + "_mac");
+                botAcik = false; root.AnaMenu(); Ayar.kariyerSecim = -1;
+                if (root.ui != null) { root.ui.Kirlet(); root.ui.SekmeAc(Sekme.Oyna); root.ui.SekmeAc(Sekme.Kariyer); yield return Bekle(30); yield return Cek("mekan_" + (t + 1) + "_kart"); }
+            }
+            Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1; if (root.ui != null) root.ui.Kirlet();
+        }
         // Patron maçında imza hazırlığı: örnek ilerlemeyle Tur 2 finali (Nova, mermi drive) ya da Tur 1 finali (Rocco, duvar
         // blok); bot oynar, hazırlık başlayınca (Athlete.imzaT > 0) birkaç kare sonra çekilir. En çok 60 sn beklenir.
         IEnumerator ImzaKare(string ad, int g, bool azalt)
@@ -472,6 +707,27 @@ namespace BirdieSmash.Game
             float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 60 && !(root.match.op.imzaT > 0 && root.match.op.imzaId != null)) yield return null;
             yield return Bekle(6); yield return Cek(ad + (root.match.op.imzaT > 0 ? "" : "_yok"));
             botAcik = false; Ayar.ilerleme = eski; Ayar.reduce = r0; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1;
+        }
+        // 2026-11-22 güç yayı ve top kuyruğu (Hud.GucYayi/Kuyruk): normal maçta rakibin topu erişime gelince bot durur, tur
+        // dümdüz bir drop, clear ve smaç kaydırır; vuruştan 0,2 sn sonra çekilir (yay 0,87 sn, kuyruk 0,45 sn görünür).
+        IEnumerator GucKareleri()
+        {
+            root.StartMatch(false, false, false);
+            string[] ad = { "drop", "clear", "smac" }; float[] hiz = { .5f, 1.2f, 2.2f };
+            for (int i = 0; i < 3; i++)
+            {
+                // r245: drop karesi "_yok" çıktı (erişim karesinde top sayı arasına düştü); vuruş tutana dek 30 sn içinde yeniden dene.
+                float t0 = Time.realtimeSinceStartup; Reach R; bool ok = false;
+                while (!ok && Time.realtimeSinceStartup - t0 < 30)
+                {
+                    botAcik = true; yield return null;
+                    if (root.match.s != null && root.match.s.from == "op" && root.match.ReachInfo(out R)) { botAcik = false; ok = root.match.SwipeShot(new SwipeInput { dx = 0, dy = -200, speed = hiz[i], R = 40, dist = 4, side = 1 }); }
+                }
+                botAcik = false;
+                float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < .2f) yield return null;
+                yield return Cek("guc_yayi_" + ad[i] + (ok ? "" : "_yok"));
+            }
+            root.AnaMenu(); yield return Bekle(5);
         }
         // 2026-11-06 ek tur: rakip girişi (Tur 2 finali Nova, ilk kez; kamera yaklaşmanın ortası, kart ve laf) ve sonsuz ralli
         // oynanırken (sayaç: vuruş · hız · rekor). Giriş geri sayımla açılır, tur onu kapalı tuttuğu için burada bir an açılır.
@@ -543,7 +799,11 @@ namespace BirdieSmash.Game
             float t0 = Time.realtimeSinceStartup;
             if (ad == "sonuc_galibiyet" || ad == "sonuc_tr_galibiyet")   // 2026-10-29 uçan tüyler (Hud.TuyUcus): yolda iki an
                 foreach (var an in new[] { 1.0f, 1.35f }) { while (Time.realtimeSinceStartup - t0 < an) yield return null; yield return Cek(ad + "_tuy_" + an.ToString("F2").Replace(",", ".")); }
-            while (Time.realtimeSinceStartup - t0 < 3.5f) yield return null;
+            // 2026-12-13 ödül sırası (Hud.SahneSonT): XP çubuğu Tüy bittikten sonra dolar. sonuc_galibiyet'te dolarken bir an (XP yarıda,
+            // Tüy son değerinde); sonuc_tr_galibiyet'te 1,5 sn'de dokunuşla atlama (Hud.SonucAtla): kare son hâli göstermeli.
+            if (ad == "sonuc_galibiyet") { while (Time.realtimeSinceStartup - t0 < 2.8f) yield return null; yield return Cek(ad + "_xp_2.80"); }
+            if (ad == "sonuc_tr_galibiyet" && root.HudKatman != null) { while (Time.realtimeSinceStartup - t0 < 1.5f) yield return null; root.HudKatman.SonucAtla(); yield return Bekle(3); yield return Cek(ad + "_atla"); }
+            while (Time.realtimeSinceStartup - t0 < 4.2f) yield return null;   // 3,5 → 4,2: sıralı sahne en uzun ~3,5 sn (3 yeni yıldız + seviye)
             yield return Cek(ad);
             Ayar.ilerleme = eski; Ayar.reduce = r0; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1; Ayar.yazi = y0; Ayar.dil = d0;
             if (hedefKare) { Ayar.gear.eko.tuy = tuyH0; if (hedef0 != null) PlayerPrefs.SetString(Hedef.ANAHTAR, hedef0); else PlayerPrefs.DeleteKey(Hedef.ANAHTAR); }
@@ -630,7 +890,7 @@ namespace BirdieSmash.Game
             ol.Basla(); root.Oyna(); yield return null;
             for (int i = 0; i < 900 && hud.PerdeVar; i++) yield return null;
             rap.AppendLine(ol.Bitir("perde_oyna"));
-            var modeller = new List<string> { "oyuncak", "rocketbox" }; if (Resources.Load<GameObject>("karakter/sade") != null) modeller.Add("sade");
+            var modeller = new List<string> { "oyuncak" }; if (Ayar.ModelVar("rocketbox")) modeller.Add("rocketbox"); if (Resources.Load<GameObject>("karakter/sade") != null) modeller.Add("sade");
             if (Ayar.ModelVar("tuycuk")) modeller.Add("tuycuk");   // 2026-10-29: Tüycük'ün ralli kare süresi de ölçülsün (sona eklenir, diğer satırlar aynı)
             foreach (var mdl in modeller)
             {
@@ -653,10 +913,10 @@ namespace BirdieSmash.Game
                 var olS = gameObject.AddComponent<KareOlcum>(); var olB = gameObject.AddComponent<KareOlcum>();
                 olS.filtre = () => root.match != null && root.ekran == Ekran.Oyun && root.match.between && !root.match.matchDone;
                 olB.filtre = () => root.match != null && (root.match.matchDone || root.ekran == Ekran.Bitti);
-                int atlas0 = Hud.AtlasN; olS.Basla(); olB.Basla();
+                int atlas0 = Hud.AtlasN; Olcum = true; olS.Basla(); olB.Basla();
                 int bk = 0; for (int i = 0; i < 2400 && root.ekran != Ekran.Bitti; i++) yield return null;
                 int atlasMac = Hud.AtlasN - atlas0; for (; bk < 200; bk++) yield return null;
-                rap.AppendLine(olS.Bitir("sayi_arasi")); rap.AppendLine(olB.Bitir("mac_sonu"));
+                Olcum = false; rap.AppendLine(olS.Bitir("sayi_arasi")); rap.AppendLine(olB.Bitir("mac_sonu"));
                 rap.AppendLine("perf_tani sayi · maç bitti " + (root.ekran == Ekran.Bitti ? "evet" : "HAYIR (süre doldu)") + " · font atlası yeniden kurulumu maçta " + atlasMac + " · maç sonunda " + (Hud.AtlasN - atlas0 - atlasMac));
                 botAcik = false; Destroy(olS); Destroy(olB);
             }
@@ -674,6 +934,12 @@ namespace BirdieSmash.Game
                 rap.AppendLine("perf_doku " + (string.IsNullOrEmpty(t.name) ? "(adsız)" : t.name) + " " + t.width + "x" + t.height + " " + t.format + " mip " + t.mipmapCount + " okunur " + t.isReadable + " süzme " + t.filterMode + " aniso " + t.anisoLevel + " · " + (b / 1024) + " KB");
             }
             rap.AppendLine("perf_doku toplam " + dn + " doku · " + (topB / 1024) + " KB (GetRuntimeMemorySizeLong; geliştirme dışı oyuncuda 0 olabilir)");
+            // 2026-12-03 inceleme (fikir 12:06 #5): sayfa kurulumunun en kötü süresi ve bellek artışı (UiKok.KurEnKotu) yalnız Ayarlar >
+            // Tanı'daydı; sekmelere bölüm eklendikçe ağırlaşan kurulum turdan tura karşılaştırılsın diye rapora en yavaş beş. CI ms'i
+            // cihazla aynı değil ama aynı makinede kıyaslanır; KB doğrudan anlamlı. Tur sonunda bir kez, ayırma önemsiz.
+            var kur = new List<KeyValuePair<string, float>>(UiKok.KurEnKotu); kur.Sort((x, y) => y.Value.CompareTo(x.Value));
+            if (kur.Count == 0) rap.AppendLine("perf_tani kurulum · ölçüm yok");
+            for (int i = 0; i < kur.Count && i < 5; i++) { int kb; UiKok.KurKb.TryGetValue(kur[i].Key, out kb); rap.AppendLine("perf_tani kurulum · " + kur[i].Key + " " + kur[i].Value.ToString("0.0") + " ms " + kb + " KB"); }
             // 2026-11-12 (model thread): yüklü animasyon klibi ve ağ belleği. KarakterImport anahtar azaltmasının oyuncuya ulaştığının
             // ve ne kazandırdığının ölçüsü (önce/sonra aynı satır karşılaştırılır). Geliştirme dışı oyuncuda 0 olabilir.
             long animB = 0; int an = 0; foreach (var k in Resources.FindObjectsOfTypeAll<AnimationClip>()) { if (k == null) continue; animB += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(k); an++; }
@@ -854,7 +1120,7 @@ namespace BirdieSmash.Game
             hud.PerdeKare(false, 2, .3f); yield return PerdeCek("gecis_azalt_kapali");
             hud.PerdeKare(false, 3, .12f); yield return PerdeCek("gecis_azalt_acilis_0120");
             Ayar.reduce = false;
-            foreach (var k in new[] { 0f, .10f, .25f, .40f, .55f, .65f }) { hud.PerdeKare(true, 2, k); yield return PerdeCek("acilis_" + Ms(k)); }
+            foreach (var k in new[] { 0f, .12f, .25f, .40f, .60f, .85f, 1.10f, 1.30f }) { hud.PerdeKare(true, 2, k); yield return PerdeCek("acilis_" + Ms(k)); }
             hud.PerdeKare(true, 2, 0, true); yield return PerdeCek("acilis_bekle");
             // 2026-10-30 (yasin: "gif takılmamalı, maçtaki topun aynısını 3B dönerken görmeliyim"): bekleme pozunda tam bir eksen
             // turu, 66 kare (40 ms → 2,64 sn/tur ≈ 2,4 rad/sn, oyundaki hız). Faz sabitlenir; GIF döngüsü dikişsiz.
@@ -898,8 +1164,22 @@ namespace BirdieSmash.Game
             ui.KarakterAc(UiKok.KAR_TIP); yield return Bekle(20);
             foreach (var o in Kozmetik.Liste(Kozmetik.TIP))
             {
-                ui.KarakterDene(Kozmetik.TIP, o.id); yield return Bekle(25); yield return Cek("model_vitrin_tip_" + o.id);
+                ui.KarakterDene(Kozmetik.TIP, o.id); yield return Bekle(25); if (o.aks != null) { root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); } yield return Cek("model_vitrin_tip_" + o.id);
                 VaryantSatir("vitrin tip=" + o.id, root.vitrin.Fig, PlayerView.ModelYolu("oyuncak", o.id), null, null, ref t);
+                if (o.aks != null) { root.vitrin.a = 200; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_tip_" + o.id + "_arka"); }   // 2026-11-15 hayvan: kuyruk ve kulak arkadan
+            }
+            // 2026-11-15 hayvan tipi + şapka (kulak gizlenir, şapka geniş başa oturur) + yüz eşyası (öne taşınır); sonra eski son deneme (guclu) geri
+            if (Kozmetik.Bul(Kozmetik.TIP, "kedi") != null)
+            {
+                ui.KarakterDene(Kozmetik.TIP, "kedi"); ui.KarakterDene(Kozmetik.SAPKA, "kep"); ui.KarakterDene(Kozmetik.YUZ, "gunes"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_hayvan_kedi_kep_gunes");
+                ui.KarakterDene(Kozmetik.TIP, "panda"); ui.KarakterDene(Kozmetik.SAPKA, "noel_sapka"); ui.KarakterDene(Kozmetik.YUZ, "pos_biyik"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_hayvan_panda_noel_biyik");
+                ui.KarakterDene(Kozmetik.TIP, "tavsan"); ui.KarakterDene(Kozmetik.SAPKA, "sombrero"); ui.KarakterDene(Kozmetik.YUZ, "yuvarlak"); ui.KarakterDene(Kozmetik.BEL, "tutu"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_hayvan_tavsan_sombrero_gozluk_tutu");
+                if (Kozmetik.Bul(Kozmetik.TIP, "robot") != null) { ui.KarakterDene(Kozmetik.BEL, null); ui.KarakterDene(Kozmetik.TIP, "robot"); ui.KarakterDene(Kozmetik.SAPKA, "kep"); ui.KarakterDene(Kozmetik.YUZ, "pos_biyik"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_robot_kep_biyik"); }
+                if (Kozmetik.Bul(Kozmetik.TIP, "bocek") != null) { ui.KarakterDene(Kozmetik.SAPKA, null); ui.KarakterDene(Kozmetik.YUZ, null); ui.KarakterDene(Kozmetik.TIP, "bocek"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_bocek"); root.vitrin.a = 200; yield return Bekle(6); yield return Cek("model_vitrin_bocek_arka"); }
+                // 2026-11-15 inceleme #1: hayvan/robot tipindeyken Saç sayfası (başta neden + Beden'e dönüş, soluk kartlar) ve yazı denetimi
+                ui.KarakterDene(Kozmetik.SAPKA, null); ui.KategoriGec(UiKok.KAR_SAC); yield return Bekle(20); yield return Cek("model_sac_sayfa_hayvan"); { int hn; rap.AppendLine(ui.TasmaDenetimi("model_sac_sayfa_hayvan", out hn)); }
+                ui.KategoriGec(UiKok.KAR_TIP); yield return Bekle(6);
+                ui.KarakterDene(Kozmetik.SAPKA, null); ui.KarakterDene(Kozmetik.YUZ, null); ui.KarakterDene(Kozmetik.BEL, null); ui.KarakterDene(Kozmetik.TIP, "guclu"); yield return Bekle(10);
             }
             t = null; ui.KarakterAc(UiKok.KAR_SAC); yield return Bekle(30);
             foreach (var o in Kozmetik.Liste(Kozmetik.SAC))
@@ -930,6 +1210,10 @@ namespace BirdieSmash.Game
             // 2026-11-12 Bel: önden-yandan ve arkadan (kuyruk)
             foreach (var o in Kozmetik.Liste(Kozmetik.BEL)) { if (o.id == "yok") continue; ui.KarakterDene(Kozmetik.BEL, o.id); yield return Bekle(20); root.vitrin.a = 40; root.vitrin.v = 0; yield return Bekle(4); yield return Cek("model_vitrin_bel_" + o.id); root.vitrin.a = 200; yield return Bekle(4); yield return Cek("model_vitrin_bel_" + o.id + "_2"); }
             ui.KarakterDene(Kozmetik.BEL, "yok");
+            // 2026-11-14 Ayakkabı görünümü: sayfa + her görünüm yandan ve önden (vitrin AYAK odağı ayakları kadraja alır)
+            ui.KarakterAc(UiKok.KAR_AYK); yield return Bekle(30); yield return Cek("menu_karakter_ayak");
+            foreach (var o in Kozmetik.Liste(Kozmetik.AYAK)) { if (o.id == "yok") continue; ui.KarakterDene(Kozmetik.AYAK, o.id); yield return Bekle(20); root.vitrin.a = 70; root.vitrin.v = 0; yield return Bekle(4); yield return Cek("model_vitrin_ayak_" + o.id); root.vitrin.a = 0; yield return Bekle(4); yield return Cek("model_vitrin_ayak_" + o.id + "_2"); }
+            ui.KarakterDene(Kozmetik.AYAK, "yok");
             ui.KarakterDene(Kozmetik.SIRT, "yildiz_pelerin"); ui.KarakterDene(Kozmetik.SAPKA, "kapson"); yield return Bekle(20); root.vitrin.a = 200; root.vitrin.v = 0; yield return Bekle(4); yield return Cek("menu_karakter_sirt_hepsini_al");
             Ayar.reduce = aksRd; Ayar.reduceSecim = aksRs;
             ui.SoyunmaSegment(0); yield return Bekle(5);
@@ -959,10 +1243,12 @@ namespace BirdieSmash.Game
             yield return Dizilis();
             // başka model seçiliyken: Karakter sayfası uyarı kartı (deneme figürü değiştirmez) ve Ayarlar'daki üç model
             Ayar.KOZ[Kozmetik.TIP] = "atlet"; Ayar.KOZ[Kozmetik.SAC] = "kisa"; Ayar.gear.ayakkabi = "klasik";
+            if (Ayar.ModelVar("rocketbox")) {
             Ayar.model = "rocketbox"; root.GorunumDegisti(); root.ModelDegisti(); root.AnaMenu(); yield return Bekle(10);
             ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_TIP); yield return Bekle(10); ui.KarakterDene(Kozmetik.TIP, "guclu"); yield return Bekle(30); yield return Cek("model_gercekci_karakter_uyari");
             t = null; VaryantSatir("vitrin gerçekçi tip=guclu (parça beklenmez)", root.vitrin.Fig, "rocketbox", null, null, ref t);
             ui.SoyunmaSegment(0); ui.AyarlarAc(); yield return Bekle(20); yield return Cek("model_ayarlar_gercekci"); ui.Geri(); yield return Bekle(5);
+            }
             // Sade maçta ve modeller arası gidiş-dönüş (rocketbox → sade → oyuncak): figür her seferinde çiziliyor mu
             foreach (var mdl in new[] { "sade", "oyuncak" })
             {
@@ -971,6 +1257,24 @@ namespace BirdieSmash.Game
                 yield return Cek("model_gecis_" + mdl); t = null; VaryantSatir("maç geçiş model=" + mdl, Ben(), mdl, null, null, ref t);
                 root.AnaMenu(); yield return Bekle(20); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); yield return Cek("model_gecis_" + mdl + "_vitrin");
                 t = null; VaryantSatir("vitrin geçiş model=" + mdl, root.vitrin.Fig, mdl, null, null, ref t);
+            }
+            // 2026-11-21 forma deseni: Kıyafet sayfası (desen satırı) ve her desen önden + arkadan, bir kez de kedi tipinde.
+            {
+                string d0 = Ayar.GORUNUM["desen"], r0 = Ayar.gear.renk;
+                Ayar.model = "oyuncak"; Ayar.KOZ[Kozmetik.TIP] = "atlet"; root.GorunumDegisti(); root.ModelDegisti(); root.AnaMenu(); yield return Bekle(10);
+                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(20);
+                ui.DolapTam(true, false); yield return Bekle(30); yield return Cek("desen_sayfa"); { int dn; rap.AppendLine(ui.TasmaDenetimi("desen_sayfa", out dn)); } ui.DolapTam(false, false); yield return Bekle(10);
+                foreach (var o in Karakter.Gorunum("desen"))
+                {
+                    if (o.id == "kumas") continue;
+                    Ayar.GORUNUM["desen"] = o.id; root.GorunumDegisti(); root.vitrin.Yenile(); yield return Bekle(12);
+                    root.vitrin.a = 20; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("desen_" + o.id);
+                    root.vitrin.a = 200; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("desen_" + o.id + "_arka");
+                    rap.AppendLine("desen " + o.id + " · doku " + (Desen.Doku(Desen.Coz(o.id, Ayar.gear.kumas), Kit.Hex(Ayar.GS.forma)) != null ? "var" : "düz"));
+                }
+                Ayar.gear.renk = "beyaz"; Ayar.GearHesap(); Ayar.GORUNUM["desen"] = "gogus"; root.GorunumDegisti(); root.vitrin.Yenile(); yield return Bekle(12); root.vitrin.a = 20; yield return Bekle(6); yield return Cek("desen_gogus_beyaz");
+                ui.KarakterDene(Kozmetik.TIP, "kedi"); Ayar.GORUNUM["desen"] = "v_kusak"; root.GorunumDegisti(); root.vitrin.Yenile(); yield return Bekle(25); root.vitrin.a = 20; yield return Bekle(6); yield return Cek("desen_v_kusak_kedi");
+                ui.KarakterDene(Kozmetik.TIP, "atlet"); Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap();
             }
             Ayar.KOZ[Kozmetik.TIP] = t0; Ayar.KOZ[Kozmetik.SAC] = s0; Ayar.gear.ayakkabi = a0; Ayar.model = m0;
             root.GorunumDegisti(); root.ModelDegisti(); root.AnaMenu(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
@@ -990,6 +1294,7 @@ namespace BirdieSmash.Game
         IEnumerator Gercekci()
         {
             var ui = root.ui; var gr = Ayar.gear; if (ui == null || gr == null) yield break;
+            if (!Ayar.ModelVar("rocketbox")) { rap.AppendLine("=== gerçekçi · FBX yok (2026-11-15 build'den çıktı), bölüm atlandı"); yield break; }
             string m0 = Ayar.model, ay0 = gr.ayakkabi, b0 = gr.bant, bl0 = gr.bileklik, k0 = gr.kumas, r0 = gr.renk, s0 = Ayar.GORUNUM["sort"], ar0 = Ayar.GORUNUM["ayakkabi"], g0 = Ayar.RGOR["grip"], t0 = Ayar.RGOR["tel"];
             bool rd0 = Ayar.reduce, rs0 = Ayar.reduceSecim;
             rap.AppendLine("=== gerçekçi aksesuarlar (vitrin: önden, dönme kapalı; maç: seçim) · ekran " + Screen.width + "x" + Screen.height);
@@ -1290,7 +1595,7 @@ namespace BirdieSmash.Game
         {
             var k = root != null && root.ui != null ? root.ui.KokEleman : null; if (k == null || k.panel == null) return;
             float pw = k.layout.width, ph = k.layout.height; if (float.IsNaN(pw) || pw <= 0) return;
-            bool en = Ayar.dil == "en"; var gorulen = new HashSet<string>();
+            bool en = Ayar.dil != "tr"; var gorulen = new HashSet<string>();
             k.Query<TextElement>().ForEach(te =>
             {
                 string m = te.text; if (string.IsNullOrEmpty(m) || m.Trim().Length == 0) return;
@@ -1311,17 +1616,147 @@ namespace BirdieSmash.Game
                 // yükseklik ölçüsü tutarlı kalıyor; kelime kutudan genişse ayrı yakalanır.
                 else if (!tek && KelimeBolundu(te, m, cr.width, out float kw)) neden = "kelime bölündü " + kw.ToString("F0") + ">" + cr.width.ToString("F0");
                 else if (wb.xMin < -1 || wb.xMax > pw + 1) neden = "taşma x " + wb.xMin.ToString("F0") + ".." + wb.xMax.ToString("F0") + " / " + pw.ToString("F0");
-                if (neden == null && en && m.IndexOfAny(TR_HARF) >= 0) neden = "çevrilmemiş";
+                if (neden == null && en && m.IndexOfAny(TR_HARF) >= 0 && m != "Türkçe") neden = "çevrilmemiş";   // dil seçeneği kendi adıyla yazılır; Türkçe dışı her dilde
                 if (neden == null || !gorulen.Add(m + neden)) return;
                 string sinif = string.Join(".", te.GetClasses()); string tm = m.Replace("\n", " ⏎ ");
                 tasma.AppendLine(ad + " · " + neden + " · ." + sinif + " · \"" + tm + "\""); tasmaSay++;
             });
+            OgeTara(ad, k, pw, ph);
             File.WriteAllText(Path.Combine(dir, "yazi_tasma.txt"), "toplam " + tasmaSay + "\n" + tasma);
+            Cakisma(ad, k, pw, ph);
+        }
+        // Yazı çakışması ve simetri taraması (2026-11-14, yasin: "uygulama genelinde simetri, üst üste binen yazı kontrol edelim";
+        // kurallar docs/arayuz_tasarim_dili.md §1–2). YaziTara her yazının KENDİ kutusuna sığıp sığmadığını ölçüyordu; Kariyer'de
+        // "Gear 28/44" kutusuna sığıyordu ama kutu ilerleme çubuğunun üstüne binmişti, tarama yakalamadı. Burada:
+        //  - görünen her yazının çizilen metin dikdörtgeni (ölçülen boyut, hizalamaya göre kutunun içinde) başka bir yazınınkiyle
+        //    ya da bir çubukla (.stat-iz) 2×2 px'ten fazla kesişirse "çakışma";
+        //  - ekran genişliğinin %70'inden geniş kartın (.kart, .tur-kart, .bilgi-kart …) sol ve sağ boşluğu 1,5 px'ten fazla farklıysa
+        //    "asimetri" (yatay kaydırmadaki kartlar hariç).
+        readonly StringBuilder cakisma = new StringBuilder(); int cakismaSay;
+        // Kesilen dokunulur öğe taraması (2026-11-30, yasin, Çevrimiçi › Oda görseli: "Join butonu sığmamış, bu tarz sorunların hiç
+        // olmaması lazım, kural koyup bir denetim de koyalım; her boyuttaki telefonda çalışmalı, taşmamalı"; kural §2.7). YaziTara
+        // yalnız yazıyı ölçüyordu: "Join" yazısı kutusuna sığıyordu ama düğmenin kendisi kaydırma alanının sağ kenarında 4 pt
+        // kesikti. Burada görünen her düğme, çip, kutucuk, sekme ve yazı alanının çizilen kutusu, onu kırpan her atanın (kaydırma
+        // görünümü ya da koddan overflow: hidden) ve ekranın yatay sınırıyla karşılaştırılır; .75 pt'ten fazla dışarıdaysa "kesik öğe".
+        // Yatay kaydırmanın içindeki öğe sayılmaz (kenarda kırpılması kalıbın kendisi). Sonuç yazi_tasma.txt'e, aynı toplama.
+        static readonly string[] OGE_SINIF = { "dugme", "cip", "karo", "cta", "sekme", "dokunulur" };
+        void OgeTara(string ad, VisualElement k, float pw, float ph)
+        {
+            var gorulen = new HashSet<string>();
+            k.Query<VisualElement>().ForEach(v =>
+            {
+                bool oge = v is TextField; if (!oge) foreach (var c in OGE_SINIF) if (v.ClassListContains(c)) { oge = true; break; }
+                if (!oge) return;
+                for (VisualElement e = v; e != null; e = e.parent)
+                    if (e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden || e.resolvedStyle.opacity < .05f) return;
+                var wb = v.worldBound; if (float.IsNaN(wb.width) || wb.width <= 0 || wb.yMax < 0 || wb.yMin > ph) return;
+                float sol = 0, sag = pw; string kim = "ekran";
+                for (VisualElement e = v.parent; e != null; e = e.parent)
+                {
+                    if (e is ScrollView ys && ys.mode != ScrollViewMode.Vertical) return;
+                    bool kirpar = (e.style.overflow.keyword == StyleKeyword.Undefined && e.style.overflow.value == Overflow.Hidden) || (e.parent is ScrollView ks && ks.contentViewport == e);   // USS'ten gelen overflow çözülmüş stilde okunmuyor; kaydırma görünümü ve koddan kırpılanlar
+                    if (!kirpar) continue;
+                    var eb = e.worldBound; if (float.IsNaN(eb.width) || eb.width <= 0) continue;
+                    if (eb.yMax < wb.yMin || eb.yMin > wb.yMax) return;
+                    if (eb.xMin > sol) { sol = eb.xMin; kim = OgeAd(e); }
+                    if (eb.xMax < sag) { sag = eb.xMax; kim = OgeAd(e); }
+                }
+                if (wb.xMin >= sol - .75f && wb.xMax <= sag + .75f) return;
+                string neden = "kesik öğe x " + wb.xMin.ToString("F0") + ".." + wb.xMax.ToString("F0") + " / " + sol.ToString("F0") + ".." + sag.ToString("F0") + " (" + kim + ")";
+                var te = v.Q<TextElement>(); string m = te != null && !string.IsNullOrEmpty(te.text) ? te.text.Replace("\n", " ⏎ ") : "";
+                if (!gorulen.Add(m + neden)) return;
+                tasma.AppendLine(ad + " · " + neden + " · ." + string.Join(".", v.GetClasses()) + " · \"" + m + "\""); tasmaSay++;
+            });
+        }
+        static string OgeAd(VisualElement e) { foreach (var c in e.GetClasses()) return "." + c; return e.GetType().Name; }
+        class YK { public Rect r; public TextElement te; public VisualElement kat; }
+        readonly List<YK> yaziKutu = new List<YK>(); readonly HashSet<string> cakGor = new HashSet<string>();
+        void CakYaz(string ad, string neden, string a, string b) { if (!cakGor.Add(neden + a + b)) return; cakisma.AppendLine(ad + " · " + neden + " · \"" + a.Replace("\n", " ⏎ ") + "\"" + (b != null ? " ↔ \"" + b.Replace("\n", " ⏎ ") + "\"" : "")); cakismaSay++; }
+        static readonly string[] KART_SINIF = { "kart", "tur-kart", "bilgi-kart", "ikincil-kart", "cubuk-kart", "oyuncu-kart", "hazir-kart" };
+        static bool Gorunur(VisualElement x)
+        {
+            for (VisualElement e = x; e != null; e = e.parent)
+                if (e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden || e.resolvedStyle.opacity < .05f) return false;
+            return true;
+        }
+        static bool YatayKaydirmada(VisualElement x) { for (var e = x.parent; e != null; e = e.parent) { var sv = e as ScrollView; if (sv != null && sv.mode == ScrollViewMode.Horizontal) return true; } return false; }
+        static bool AtaMi(VisualElement a, VisualElement b) { for (var e = b.parent; e != null; e = e.parent) if (e == a) return true; return false; }
+        // Metnin görünen kutusu: içerik kutusu (dolgu hariç), atalardaki kırpıcıların (kaydırma görünümü, overflow: hidden)
+        // içine kırpılmış. r169'da ölçülen metin boyuyla kurulan kutu sayfa (sheet) içinde yanlış dikey değerler verdi
+        // (Kolay ↔ Kazan, 110 px aralı satırlar "çakışık"); flex akışında kutular üst üste binmez, binen kutu gerçekten
+        // binmiştir. Kutusundan taşan metni YaziTara ("kesik yükseklik/genişlik") ayrıca yakalar.
+        static Rect MetinKutu(TextElement te)
+        {
+            var wb = te.worldBound; var cr = te.contentRect; float sx = te.layout.width > 0 ? wb.width / te.layout.width : 1;
+            return Kirp(te, new Rect(wb.xMin + cr.xMin * sx, wb.yMin + cr.yMin * sx, cr.width * sx, cr.height * sx));
+        }
+        // Atalardaki kaydırma penceresi ve overflow: hidden kutusuyla kırpar (görünmeyen kısım çakışma sayılmaz; r170: kaydırmanın
+        // altında kalan çubuk alttaki sabit "Sıradaki maç" düğmesiyle çakışıyor sanılıyordu).
+        static Rect Kirp(VisualElement el, Rect r)
+        {
+            for (var e = el.parent; e != null; e = e.parent)
+            {
+                var sv = e as ScrollView; Rect k;
+                if (sv != null) k = sv.contentViewport.worldBound;
+                else if (e.style.overflow.value == Overflow.Hidden) k = e.worldBound;
+                else continue;
+                float x0 = Mathf.Max(r.xMin, k.xMin), y0 = Mathf.Max(r.yMin, k.yMin), x1 = Mathf.Min(r.xMax, k.xMax), y1 = Mathf.Min(r.yMax, k.yMax);
+                r = x1 > x0 && y1 > y0 ? Rect.MinMaxRect(x0, y0, x1, y1) : new Rect(r.x, r.y, 0, 0);
+            }
+            return r;
+        }
+        // Katman: metnin en yakın büyük (ekran genişliğinin %80'i) mutlak konumlu atası (alt sayfa, perde, açılır kart). Farklı
+        // katmandaki yazılar çakışma sayılmaz: üstteki katman alttakini örter (r169: "Kapat" ↔ arkadaki sayfa başlığı).
+        static VisualElement Katman(VisualElement te, float pw)
+        {
+            for (var e = te.parent; e != null; e = e.parent) if (e.resolvedStyle.position == Position.Absolute && e.worldBound.width > pw * .8f) return e;
+            return null;
+        }
+        void Cakisma(string ad, VisualElement k, float pw, float ph)
+        {
+            yaziKutu.Clear(); cakGor.Clear();
+            k.Query<TextElement>().ForEach(te =>
+            {
+                if (string.IsNullOrEmpty(te.text) || te.text.Trim().Length == 0 || !Gorunur(te)) return;
+                var wb = te.worldBound; if (float.IsNaN(wb.width) || wb.width <= 0 || wb.yMax < 0 || wb.yMin > ph) return;
+                if (YatayKaydirmada(te) && (wb.xMin < 0 || wb.xMax > pw)) return;
+                var mr = MetinKutu(te); if (mr.width < 1 || mr.height < 1) return;
+                yaziKutu.Add(new YK { r = mr, te = te, kat = Katman(te, pw) });
+            });
+            for (int i = 0; i < yaziKutu.Count; i++)
+                for (int j = i + 1; j < yaziKutu.Count; j++)
+                {
+                    var A = yaziKutu[i]; var B = yaziKutu[j]; if (A.kat != B.kat || AtaMi(A.te, B.te) || AtaMi(B.te, A.te)) continue;
+                    float ix = Mathf.Min(A.r.xMax, B.r.xMax) - Mathf.Max(A.r.xMin, B.r.xMin), iy = Mathf.Min(A.r.yMax, B.r.yMax) - Mathf.Max(A.r.yMin, B.r.yMin);
+                    if (ix > 2 && iy > 2) CakYaz(ad, "yazı çakışması " + ix.ToString("F0") + "×" + iy.ToString("F0"), A.te.text, B.te.text);
+                }
+            k.Query<VisualElement>(className: "stat-iz").ForEach(bar =>
+            {
+                if (!Gorunur(bar)) return; var bb = Kirp(bar, bar.worldBound); if (float.IsNaN(bb.width) || bb.width <= 0 || bb.height <= 0) return;
+                foreach (var y in yaziKutu)
+                {
+                    var r = y.r; var te = y.te; if (AtaMi(bar, te) || Katman(bar, pw) != y.kat) continue;
+                    float ix = Mathf.Min(r.xMax, bb.xMax) - Mathf.Max(r.xMin, bb.xMin), iy = Mathf.Min(r.yMax, bb.yMax) - Mathf.Max(r.yMin, bb.yMin);
+                    if (ix > 2 && iy > 2) CakYaz(ad, "yazı çubuğun üstünde " + ix.ToString("F0") + "×" + iy.ToString("F0"), te.text, null);
+                }
+            });
+            foreach (var sn in KART_SINIF)
+                k.Query<VisualElement>(className: sn).ForEach(kt =>
+                {
+                    if (!Gorunur(kt) || YatayKaydirmada(kt)) return; var wb = kt.worldBound; if (float.IsNaN(wb.width) || wb.width < pw * .7f || wb.yMax < 0 || wb.yMin > ph) return;
+                    float sol = wb.xMin, sag = pw - wb.xMax;
+                    if (Mathf.Abs(sol - sag) > 1.5f) CakYaz(ad, "asimetri ." + sn + " sol " + sol.ToString("F0") + " sağ " + sag.ToString("F0"), kt.name ?? sn, null);
+                });
+            File.WriteAllText(Path.Combine(dir, "yazi_cakisma.txt"), "toplam " + cakismaSay + "\n" + cakisma);
         }
         static bool KelimeBolundu(TextElement te, string m, float w, out float enGenis)
         {
             enGenis = 0;
-            foreach (var k in m.Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries))
+            // 2026-12-13 (ja/zh): Japonca ve Çincede satır her karakterden kırılabilir; boşluksuz cümle "tek kelime" sayılıp
+            // yanlış alarm veriyordu. Kana/Han karakteri kendi başına kelime sayılır. Taşan yükseklik yine "kesik yükseklik"le yakalanır.
+            var sb = new System.Text.StringBuilder(m.Length * 2);
+            foreach (char c in m) { if ((c >= '\u3040' && c <= '\u30FF') || (c >= '\u3400' && c <= '\u9FFF') || (c >= '\uFF00' && c <= '\uFFEF') || (c >= '\u3000' && c <= '\u303F')) sb.Append(' ').Append(c).Append(' '); else sb.Append(c); }
+            foreach (var k in sb.ToString().Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries))
             {
                 float x = te.MeasureTextSize(k, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
                 if (x > enGenis) enGenis = x;

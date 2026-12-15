@@ -13,6 +13,9 @@
 //     Tüy'ü yerel cüzdana eklenir, defterler birleşir; yerel ilerlemenin geri kalanı korunur.
 //   · Diğer her durumda yerel kazanır ve buluta yazılır. Tüy'e bakılmaz: aynı XP'de bulutta daha çok Tüy olması,
 //     oyuncunun yerelde harcadığı anlamına gelir; buluttan yüklemek harcamayı geri verirdi.
+//   · Lig (tuytop_lig, 2026-12-14) kendi ölçüsüyle seçilir (LigSec): dereceli maç XP vermez (GameRoot.EndMatchOnline), o yüzden
+//     yalnız online oynanan cihazda XP ölçüsü ligin hangi kopyasının yeni olduğunu söyleyemez. Ölçü oynanan dereceli maç sayısı
+//     (mac; yalnız artar, sezon sonu da düşürmez), eşitse sezon; yine eşitse yerel. Görüntünün geri kalanı XP kuralıyla gelir.
 using System;
 using System.Collections.Generic;
 
@@ -23,8 +26,8 @@ namespace BirdieSmash.Core
         public const string BULUT_ANAHTAR = "kayit";
         public static readonly string[] METIN = { "tuytop_v2", "tuytop_gear", "tuytop_ekonomi", "tuytop_ilerleme", "tuytop_raket_gor", "tuytop_gorunum",
             "tuytop_antrenman", "tuytop_basarim", "tuytop_kombin", "tuytop_kombin_aktif", "tuytop_oyuncu_sec", "tuytop_model", "tuytop_len", "tuytop_mod",
-            "tuytop_saha", "tuytop_puan", "tuytop_html_devir", Hedef.ANAHTAR, TuyDukkan.ANAHTAR, Gelisim.ANAHTAR, "tuytop_karne" };   // 2026-11-11 rakip karnesi (Ayar.KARNE)   // 2026-11-10 gelişim dağılımı: yeni cihazda puanlar yeniden dağıtılmasın
-        public static readonly string[] SAYI = { "tuytop_usta_kart", "tuytop_rally", "tuytop_wins", "tuytop_kariyer", "tuytop_target", Sonsuz.ANAHTAR };   // 2026-11-06 sonsuz ralli rekoru (int)
+            "tuytop_saha", "tuytop_puan", "tuytop_html_devir", Hedef.ANAHTAR, TuyDukkan.ANAHTAR, Gelisim.ANAHTAR, "tuytop_karne", "tuytop_son_maclar", Rakipler.ANAHTAR, Lig.ANAHTAR };   // 2026-12-14 dereceli lig (kupa, gizli puan, sezon): yeniden kuran ya da telefon değiştiren kupasını kaybetmesin   // 2026-11-20 rakip tohumu (yeni cihazda aynı rakipler)   // 2026-11-14 son maçlar (Ayar.SON_MACLAR)   // 2026-11-11 rakip karnesi (Ayar.KARNE)   // 2026-11-10 gelişim dağılımı: yeni cihazda puanlar yeniden dağıtılmasın
+        public static readonly string[] SAYI = { "tuytop_usta_kart", "tuytop_rally", "tuytop_wins", "tuytop_kariyer", "tuytop_target", Sonsuz.ANAHTAR, Sonsuz.ANAHTAR + "_1", Sonsuz.ANAHTAR + "_2", Sonsuz.ANAHTAR + "_3", Sonsuz.ANAHTAR + "_y", Sonsuz.ANAHTAR + "_1_y", Sonsuz.ANAHTAR + "_2_y", Sonsuz.ANAHTAR + "_3_y" };   // 2026-11-06 sonsuz ralli rekoru (int); 2026-11-27 zorluk başına rekor
 
         public enum Karar { Yaz, Yukle, Bos, Birlestir }
 
@@ -91,6 +94,17 @@ namespace BirdieSmash.Core
             var eski = TuyDukkan.Defter.Oku(eskiYerelDefter);
             if (Eksik(yuklenenDefter, sanal).Count == 0 && !(eski.reklamsiz && !TuyDukkan.Defter.Oku(yuklenenDefter).reklamsiz)) return null;
             return SatinBirlestir(yuklenenEko, yuklenenDefter, sanal);
+        }
+
+        // Lig kopyası seçimi (yukarıdaki kural). bulut: tam görüntü JSON'u. Dönüş: yerelde durması gereken lig metni (ikisi de yoksa null).
+        public static string LigSec(string yerel, string bulut)
+        {
+            var b = Json.Obj(Json.Parse(bulut)); var m = b != null ? Json.Obj(b.ContainsKey("m") ? b["m"] : null) : null;
+            string bl = m != null ? Json.Str(m, Lig.ANAHTAR, null) : null;
+            if (string.IsNullOrEmpty(bl)) return yerel; if (string.IsNullOrEmpty(yerel)) return bl;
+            LigDurum y = Lig.Oku(yerel), u = Lig.Oku(bl);
+            if (u.mac != y.mac) return u.mac > y.mac ? bl : yerel;
+            return u.sezon > y.sezon ? bl : yerel;
         }
 
         // Görüntüyü yerele açar: yazıcılar anahtar başına çağrılır. Görüntüde olmayan ilerleme anahtarı silinmez (eski sürümün

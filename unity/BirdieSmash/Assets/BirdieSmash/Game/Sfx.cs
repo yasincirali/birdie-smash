@@ -9,7 +9,7 @@
 //   salon yansıması (55 ms) ve lowpass 1700 oda kuyruğu. Tür karışımı HITMIX, isabet ve slice çarpanları HTML ile aynı.
 //   Rakip: ×0,5, lowpass 3 kHz, 30 ms geç. Tel gerginliği (ton = √(T/26)) ve raket kafası (kafa) ekipmandan gelir.
 // Diğerleri HTML ile aynı: ralli melodisi (beşli dizi, ben 392 Hz / rakip 196 Hz, akışta armoni), ralli ≥ 6'da davul, smaçta
-// düdük, seyirci uğultusu (bandpass 520 → lowpass 1400, düzey .01 + min(.06, ralli·.0045)), vuruş penceresinde "su altı"
+// düdük, seyirci uğultusu (bandpass 520 → lowpass 1400; 2026-11-19 rallide sessiz, yalnız sayı tepkileri), vuruş penceresinde "su altı"
 // (tüm ses lowpass 750 Hz: AudioLowPassFilter dinleyicide), file "puf", bant tınısı, yer pıtırtısı, çizgi kamerası
 // davulu, sevinç/iç çekiş, yön değişiminde ayakkabı gıcırtısı, parmak hızıyla raket uğultusu (canlı bandpass).
 // Web Audio'daki son kompresör yok (Unity mikserinde yok; düzeyler HTML'deki kazançlarla).
@@ -28,6 +28,9 @@
 // 2026-10-30 menü müziği (Ar-Ge 30 Eki #1, yasin "1-2 yap", aday "B"): MenuMuzik aşağıda. Yalnız menüde; maçta müzik yok
 // (perde kapanırken söner, seyirci yükselir). Ayrı "Müzik" çipi (tuytop_muzik, varsayılan açık); başka uygulama ses
 // çalıyorsa başlamaz (iOS secondaryAudioShouldBeSilencedHint). Hareketi azalt müziği etkilemez (hareket değil ses).
+// 2026-11-19 "Tüy Pop" sevimli sürüm (yasin: "elektronik ve korkunç olmuş, sevimli bir ezgi olmalı", sonra "Ok ekle"):
+// eski FM piyano/minör akor/uzun yankı bırakıldı; Do majör 120 BPM, ukulele (Karplus-Strong), ksilofon, çan, ıslık,
+// pizzicato bas, yumuşak davul, kısa oda yankısı; 72 sn dikişsiz döngü. Taslağı muzik/sevimli.py, çıktısı onunla eşleşir.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -151,6 +154,7 @@ namespace BirdieSmash.Game
         void Init(Transform listener)
         {
             src = gameObject.AddComponent<AudioSource>(); src.playOnAwake = false; src.spatialBlend = 0;
+            uiSrc = gameObject.AddComponent<AudioSource>(); uiSrc.playOnAwake = false; uiSrc.spatialBlend = 0;   // 2026-11-22 menü sesleri: perde oynatması src.pitch'i (Tik, Okudun) bozmasın diye ayrı kaynak
             trb = gameObject.AddComponent<AudioSource>(); trb.playOnAwake = false; trb.spatialBlend = 0;   // tribün tek-atımlıkları: düzeyi Ayar.SeyirciK (Update)
             // Vuruşlar perdeli çaldığı için ayrı kaynaklardan (PlayOneShot perde almaz); 4 kaynak üst üste binen vuruşa yeter.
             for (int i = 0; i < vurusSrc.Length; i++) { vurusSrc[i] = gameObject.AddComponent<AudioSource>(); vurusSrc[i].playOnAwake = false; vurusSrc[i].spatialBlend = 0; }
@@ -183,13 +187,21 @@ namespace BirdieSmash.Game
         public void Isit()
         {
             isitSira.Clear();   // tel/raket değişip yeniden istenirse sıra ikilenmesin
-            isitSira.Enqueue(() => Vurus("clear", "good", false, false, true, false)); isitSira.Enqueue(() => Vurus("drop", "good", false, false, true, false));
-            foreach (var t in HITMIX.Keys) foreach (var q in new[] { "good", "perfect", "poor" }) { string tt = t, qq = q; isitSira.Enqueue(() => Vurus(tt, qq, false, false, false, false)); }
-            isitSira.Enqueue(() => Vurus("smash", "perfect", false, true, false, false)); isitSira.Enqueue(() => Vurus("smash", "good", false, true, false, false));
-            isitSira.Enqueue(() => Vurus("jump", "perfect", false, false, false, false)); isitSira.Enqueue(() => Vurus("jump", "good", false, false, false, false));
-            foreach (var t in HITMIX.Keys) foreach (var q in new[] { "good", "perfect", "poor" }) { string tt = t, qq = q; isitSira.Enqueue(() => Vurus(tt, qq, false, false, false, true)); }
-            isitSira.Enqueue(() => Vurus("clear", "good", false, false, true, true)); isitSira.Enqueue(() => Vurus("drop", "good", false, false, true, true));
-            isitSira.Enqueue(() => Vurus("jump", "good", false, false, false, true));
+            foreach (var u in UI_TURLER) { string uu = u; isitSira.Enqueue(() => UiKlip(uu)); }   // 2026-11-22: ilk menü dokunuşunda sentez takılması olmasın
+            Sira("clear", "good", false, false, true, false); Sira("drop", "good", false, false, true, false);
+            foreach (var t in HITMIX.Keys) foreach (var q in new[] { "good", "perfect", "poor" }) { string tt = t, qq = q; Sira(tt, qq, false, false, false, false); }
+            Sira("smash", "perfect", false, true, false, false); Sira("smash", "good", false, true, false, false);
+            Sira("jump", "perfect", false, false, false, false); Sira("jump", "good", false, false, false, false);
+            foreach (var t in HITMIX.Keys) foreach (var q in new[] { "good", "perfect", "poor" }) { string tt = t, qq = q; Sira(tt, qq, false, false, false, true); }
+            Sira("clear", "good", false, false, true, true); Sira("drop", "good", false, false, true, true);
+            Sira("jump", "good", false, false, false, true);
+            // İnceleme 2026-11-15 12:05 #1: kesme (slice) vuruşu anahtara girdiği hâlde ısıtılmıyordu; oturumun ilk aldatmasında
+            // (oyunun ustalık anı) iki tampon + yankı o vuruş karesinde sentezleniyordu. Slice poor'da açılmaz (Aldatma:241), bu
+            // yüzden yalnız good/perfect, iki taraf. Rakibin tam smacı ve sıçrama perfect'i de aynı delikti.
+            foreach (var t in HITMIX.Keys) foreach (var q in new[] { "good", "perfect" }) foreach (var op in new[] { false, true })
+            { string tt = t, qq = q; bool oo = op; Sira(tt, qq, true, false, false, oo); }
+            Sira("smash", "perfect", false, true, false, true); Sira("smash", "good", false, true, false, true);
+            Sira("jump", "perfect", false, false, false, true);
             ArtKur();
         }
         // Ralli sesleri (İnceleme turu 2026-11-10 17:08 #4): ralli notası (15 basamak × 3 renk) ve perfect serisi tonları (13)
@@ -212,7 +224,7 @@ namespace BirdieSmash.Game
             artSira.Enqueue(() => GaspKlip(.07f, .38f));
             for (int c = 0; c < 2; c++) { int cc = c; artSira.Enqueue(() => AlkisKlip(false, cc)); artSira.Enqueue(() => AlkisKlip(true, cc)); }
             artSira.Enqueue(() => ArpejKlip(523, SAYI_ARPEJ, .18f, .08f, .07f)); artSira.Enqueue(() => TonKlip(220, .25f, "sawtooth", .05f));
-            foreach (var d in new[] { "robot", "tavuk", "twist", "dalga", "helikopter", "gitar" }) { string dd = d; artSira.Enqueue(() => DansIsit(dd)); }
+            foreach (var d in PlayerView.DANSLAR) { string dd = d; artSira.Enqueue(() => DansIsit(dd)); }
         }
         static readonly int[] SAYI_ARPEJ = { 0, 4, 7, 12 };
         // Dans() ile aynı parametreler; çalmadan yalnız klipleri kurar (anahtarlar aynı olduğu için Dans() önbellekten çalar).
@@ -226,6 +238,19 @@ namespace BirdieSmash.Game
                 case "dalga": ArpejKlip(523, new[] { 0, 4, 7, 12 }, .12f, .04f, .06f); GurultuKlip(.3f, "bandpass", 2500, .03f, 1, .05f); break;
                 case "helikopter": GurultuKlip(.06f, "lowpass", 320, .07f); GurultuKlip(.06f, "lowpass", 320, .07f, 1, .11f); GurultuKlip(.06f, "lowpass", 320, .07f, 1, .22f); break;
                 case "gitar": ArpejKlip(196, new[] { 0, 7, 12, 16, 19 }, .4f, .035f, .025f); break;
+                case "fiskiye": GurultuKlip(.03f, "highpass", 4000, .04f); GurultuKlip(.03f, "highpass", 4000, .04f, 1, .17f); GurultuKlip(.03f, "highpass", 4000, .04f, 1, .34f); break;
+                case "ucak": TonKlip(392, .3f, "triangle", .04f); TonKlip(523, .3f, "triangle", .04f, .15f); break;
+                case "yildiz": ArpejKlip(784, new[] { 0, 7, 12 }, .07f, .04f, .05f); break;
+                case "aglak": TonKlip(440, .14f, "triangle", .045f); TonKlip(349, .2f, "triangle", .045f, .16f); break;
+                case "kulak": TonKlip(523, .07f, "triangle", .04f); TonKlip(784, .1f, "triangle", .04f, .09f); break;
+                case "toz": GurultuKlip(.05f, "highpass", 3000, .035f); GurultuKlip(.05f, "highpass", 3000, .035f, 1, .14f); break;
+                case "esne": TonKlip(392, .25f, "triangle", .04f); TonKlip(294, .35f, "triangle", .04f, .2f); break;
+                case "kivir": TonKlip(523, .06f, "triangle", .04f); TonKlip(659, .06f, "triangle", .04f, .1f); TonKlip(784, .08f, "triangle", .04f, .2f); break;
+                case "disko": TonKlip(440, .07f, "square", .028f); TonKlip(880, .09f, "square", .028f, .14f); break;
+                case "nanik": TonKlip(784, .08f, "triangle", .045f); TonKlip(659, .08f, "triangle", .045f, .1f); TonKlip(784, .08f, "triangle", .045f, .2f); TonKlip(587, .14f, "triangle", .045f, .3f); break;
+                case "gelgel": TonKlip(392, .07f, "triangle", .04f); TonKlip(523, .1f, "triangle", .04f, .1f); break;
+                case "opucuk": GurultuKlip(.04f, "highpass", 4000, .04f); TonKlip(1175, .08f, "sine", .04f, .06f); break;
+                case "cikcik": GurultuKlip(.025f, "highpass", 2500, .04f); GurultuKlip(.025f, "highpass", 2500, .04f, 1, .16f); break;
             }
         }
         // derinSakin (2026-11-12): perde kapalı ya da menü durağan. Ek sıra (ralli notaları, sayı/maç sonu sesleri) yalnız orada işlenir,
@@ -243,12 +268,25 @@ namespace BirdieSmash.Game
             }
             for (int i = 0; i < 2 && isitSira.Count > 0; i++) { var f = isitSira.Dequeue(); try { f(); } catch (System.Exception) { } }
         }
+        // İnceleme 2026-11-16 12:05 #2: rövanşta tel/raket aynıysa 52 işin hepsi önbellekten dönüyordu ama sıra karede ikişer
+        // işlendiği için perde ~26 kare (60 Hz'de ~0,43 sn) boşuna kapalı kalıyordu. Önbellekte olan sıraya girmez; ilk maç ve
+        // tel değişimi bugünkü gibi. Anahtar tek fonksiyondan (Vurus da aynısını kullanır), ikisi ayrışamaz.
+        void Sira(string type, string q, bool slice, bool super_, bool serve, bool op)
+        {
+            if (vses.ContainsKey(VurusAnahtar(type, q, slice, super_, serve, op))) return;
+            isitSira.Enqueue(() => Vurus(type, q, slice, super_, serve, op));
+        }
+        static string VurusAnahtar(string type, string q, bool slice, bool super_, bool serve, bool op)
+        {
+            var GS = Ayar.GS; bool jump = type == "jump"; type = Tur(type);
+            return type + q + slice + super_ + serve + op + jump + GS.ton.ToString("0.000") + GS.kafa.ToString("0.000");
+        }
         static string Tur(string type) { return type == "jump" || type == "kill" ? "smash" : type == "lift" ? "clear" : type == "block" ? "drop" : type == "push" ? "drive" : HITMIX.ContainsKey(type ?? "") ? type : "clear"; }
         AudioClip Vurus(string type, string q, bool slice, bool super_, bool serve, bool op)
         {
             // sıçrayarak smaç smaç karışımını kullanır ama kuyruğu dolu (Dolu): önbellek anahtarına girer
+            string k = VurusAnahtar(type, q, slice, super_, serve, op);
             var GS = Ayar.GS; bool jump = type == "jump"; type = Tur(type); bool dolu = super_ || jump;
-            string k = type + q + slice + super_ + serve + op + jump + GS.ton.ToString("0.000") + GS.kafa.ToString("0.000");
             AudioClip[] v; if (!vses.TryGetValue(k, out v))
             {
                 v = new AudioClip[2];
@@ -257,6 +295,10 @@ namespace BirdieSmash.Game
             }
             return v[rnd.Next(2)];
         }
+        // 2026-11-21 (yasin: "benim daha önce eklediğim gerçekçi sesleri ekle"): 5 Kasım kaydından kesilen vuruşlar Resources/ses/vurus_*
+        // olarak girdi (smaç ×3, clear, drive, drop ×2, servis, slice); Hit önce kaydı çalar (Kayit: ad, sonra ad_1…_8), yoksa bu sentez.
+        // Düzey: smaç tepe −6 dBFS, clear/drive −8, slice −11, servis −12, drop −14 (sentezin tür sıralaması). Net ve blok Tur ile
+        // drop/clear kaydına düşer.
         // 2026-11-05 ses turu (yasin: "tatminkar ve gerçeğe yakın"): yasin'in örnek kayıtları yalnız ölçü olarak kullanıldı
         // (lisansı belirsiz, oyuna girmez). Kayıtlarda enerjinin çoğu 0,5–2 kHz'te ve 0,2–0,5 sn kuyruk var; eski sentez
         // 80 ms, tiz gürültü ağırlıklıydı. Eklenenler: tel yatağının alt modu (≈780 Hz) ve çerçeve gövdesi (1,1 kHz),
@@ -321,29 +363,45 @@ namespace BirdieSmash.Game
         public void Hit(string type, string q, bool slice, bool super_, bool serve, bool mine, int rally, bool flow, float hiz = 0)
         {
             float p = hiz > 0 ? Mathf.Clamp01((hiz - 12) / 48f) : .5f, kaz = .8f + .35f * p, perde = 1.03f - .06f * p + (float)(rnd.NextDouble() - .5) * .02f;
-            string t = Tur(type), kayitAd = serve ? "vurus_servis" : slice ? "vurus_slice" : "vurus_" + t;
+            // Ses eşlemesi (yasin 2026-11-21: "sesler karışmış, hangi ses hangi durumda netleştirelim"): kayıt vuruş TÜRÜNE göre seçilir.
+            // Kesik (slice) kendi kaydını seçmiyor: vurus_slice drop kaydının aynı kesimiydi, kesik clear/drive de yumuşak drop sesi
+            // çalıyordu. Kesik vuruş kendi türünün kaydını çalar; kesik his tüyün yolunda ve sentez yedeğinde kalır.
+            // Sıçrayarak smaçın kendi kaydı var (yasin 2026-11-21: eski drive kesimi "sıçrayarak smaça daha uygun"); yoksa smaç kaydı.
+            string t = Tur(type), kayitAd = serve ? "vurus_servis" : type == "jump" && Kayit("vurus_jump") != null ? "vurus_jump" : "vurus_" + t;
             var kv = Kayit(kayitAd + "_" + q) ?? Kayit(kayitAd);
             if (kv != null) { var c = kv[rnd.Next(kv.Length)]; if (mine) VurusCal(c, kaz, perde); else { opSrc.pitch = perde; opSrc.panStereo = pan; opSrc.PlayOneShot(c, .5f * kaz); } }
             else if (mine) VurusCal(Vurus(type, q, slice, super_, serve, false), kaz, perde);
             else { var k = Kaynak(); k.pitch = perde; k.panStereo = pan; k.PlayOneShot(Vurus(type, q, slice, super_, serve, true), kaz); }
             if (mine && !serve && (type == "smash" || type == "jump" || type == "kill")) Govde(.5f + .5f * p * (super_ ? 1.3f : 1));
-            if (rally >= 8 && rally % 4 == 0 && !serve && !macSayisi) Ooo(Mathf.Min(1, (rally - 4) / 16f));
+            // Gerçek kayıt çalınca vuruş anında yalnız raket sesi (+ smaçta gövde) duyulur. Ralli notası, 6. vuruştan sonraki
+            // davul, smaç düdüğü ve 5'te bir ton gerçek raket sesinin üstüne binip "karışık" duyuluyordu (yasin 2026-11-21).
+            // Kaydı olmayan (sentez) yolda bu katmanlar eskisi gibi çalar.
+            if (kv != null) return;
             RallyNote(rally - 1, mine, mine && flow);
             if (rally >= 6) Kick(.12f + Mathf.Min(.12f, rally * .008f));
             if (Tur(type) == "smash" && (type == "smash" || type == "jump")) Whistle();
-            if (!macSayisi) crowdHedef = .01f + Mathf.Min(.06f, rally * .0045f);
             if (rally > 2 && rally % 5 == 0) Ton(523 * Mathf.Pow(2, Mathf.Min(rally, 30) / 24f), .2f, "triangle", .07f);
         }
         AudioSource Kaynak() { var k = vurusSrc[vurusSira]; vurusSira = (vurusSira + 1) % vurusSrc.Length; return k; }
         void VurusCal(AudioClip c, float kaz, float perde) { var k = Kaynak(); k.pitch = perde; k.panStereo = pan; k.PlayOneShot(c, kaz); }
         // Gövde darbesi: alçak sinüs süpürmesi, iki düzeyde önbellekte (kazanç oynatmada).
         void Govde(float v) { if (Kayitli("govde", v)) return; src.PlayOneShot(Bir("govde", s => s.Sweep(0, .09f, "sine", t => 80 * Mathf.Pow(45f / 80, Mathf.Min(1, t / .07f)), t => .32f * (t < .002f ? t / .002f : Mathf.Pow(.0005f, Mathf.Min(1, (t - .002f) / .08f)))), .1f), Mathf.Min(1.3f, v)); }
-        // Seyirci "ooo": geniş formant (380 → 620 Hz), 0,9 sn kabarıp söner; şiddet ralli uzunluğuyla.
+        // Seyirci "ooo": geniş formant (380 → 620 Hz), 0,9 sn kabarıp söner. 2026-11-19'dan beri rallide çağrılmıyor (aşağıda CrowdStart notu).
         void Ooo(float k) { if (Kayitli("ooo", .5f + .5f * k, trb)) return; trb.PlayOneShot(Bir("ooo", s => { s.NoiseSweep(0, .9f, 380, 620, 1.6f, .09f, false, u => Mathf.Sin(Mathf.PI * Mathf.Min(1, u * 1.3f)) * (1 - u * .4f)); s.NoiseSweep(0, .9f, 900, 1150, 2.2f, .035f, false, u => Mathf.Sin(Mathf.PI * Mathf.Min(1, u * 1.3f))); }, .95f), .5f + .5f * k); }
         // Alkış: rastgele zamanlı el çırpışları (her biri 4–7 ms gürültü, bandpass 900–2600 Hz), yoğunluk başta yüksek, sonda
         // seyrek. Ralli uzunluğuna göre iki boy (kısa 1,4 sn, uzun 2,4 sn); her boy iki çekimle önbellekte.
         // Art arda sayı (GameRoot.SeriSay): uzun ralli alkışıyla aynı örnek, 5+ seride uzun boy.
         public void SeriAlkis(bool uzun) { Alkis(uzun); }
+        // Ayarlar › Seyirci örneği (2026-11-22 inceleme, fikir 17:06 #3): seçilen düzeyde tek kısa alkış. Düzey Update'i beklemeden
+        // yazılır (Kapalı → Az ilk karede sessiz kalmasın). Kayıt yoksa yalnız menüde ısıtılmış sentez çalar; ısınmadıysa susar
+        // ki dokunuşta 1,4 sn'lik klip sentezlenmesin (takılma kuralı).
+        public void SeyirciOrnek()
+        {
+            if (!Ayar.ses || Ayar.seyirci <= 0) return;
+            trb.volume = Ayar.SeyirciK;
+            if (Kayitli("alkis", 1, trb)) return;
+            AudioClip c; if (cache.TryGetValue("alkis" + false + rnd.Next(2), out c)) trb.PlayOneShot(c, .9f);
+        }
         void Alkis(bool uzun)
         {
             if (Kayitli(uzun ? "alkis_uzun" : "alkis", 1, trb)) return;
@@ -456,6 +514,78 @@ namespace BirdieSmash.Game
         public void OgrTamam() { Arpej(660, new[] { 0, 4, 7 }, .14f, .05f, .06f); }
         public void Yukselt() { Arpej(523, new[] { 0, 4, 7, 12 }, .14f, .05f, .06f); }
         public void Tik(float f = 880) { Ton(f, .05f, "triangle", .04f); }
+        // 2026-11-22 (yasin: "tüm butonlarda tatmin edici ses olmalı"; ses tasarımcısı ajanının tarifi): menü dokunuşları türüne göre
+        // sentezlenir, bir kez üretilip önbellekte durur (Bir). Tek 50 ms'lik bip her düğmede aynıydı ve telefon hoparlöründe incecikti.
+        // pop = varsayılan düğme/kart, bas = ekranın tek birincil düğmesi (gövdeli "tok" + parlak kuyruk), sec = çip/segment, sekme = alt
+        // sekme, geri = geri/kapat (alçalan iki nota), kilit = kilitli öğe (tok, perdesiz; hata vızıltısı değil), kaydir = kart oturması,
+        // odul = satın alma/ödül (üç nota). pop ve sec ±%3 perde: art arda dokunuş robot gibi tekrarlamasın. Düzey oyun içi vuruşların
+        // altında (en yüksek tepe bas .14; Tik .04 idi). Sessiz ayarı AudioListener'dan (GameRoot), ayrı kontrol gerekmez.
+        AudioSource uiSrc;
+        public static readonly string[] UI_TURLER = { "pop", "bas", "sec", "sekme", "geri", "kilit", "kaydir", "odul" };
+        // Düğme sesi paketi (2026-11-22, yasin: "tuşlar sesli olmalı, ses modunda o sesi de özel seçmek istiyorum"). Ayarlar >
+        // "Düğme sesi" satırı Ayar.dugmeSes'i döndürür, her dokunuşta seçilen paketin bas sesi önizlenir. 0 Tüy = ilk tarif (aşağıda),
+        // diğerleri aynı sekiz türü tek bir tını ailesiyle çalar (tür perdeyi ve nota sayısını belirler, paket tınıyı). Kayıt yok,
+        // hepsi sentez (CC0 kuralı); seçili paket açılışta ısıtılır, diğerleri ilk önizlemede bir kez üretilir. "Kapalı" yalnız menü
+        // düğmelerini susturur; oyun sesleri ve ödül anları Ses anahtarına bağlı kalır. iOS sessiz anahtarı açıkken Apple HIG gereği
+        // efektler zaten çalmaz (ambient oturum); düğmeyi zorla çaldırmak için oturum değiştirilmedi.
+        public static readonly string[] PAKETLER = { "Tüy", "Ahşap", "Balon", "Retro", "Kristal", "Kapalı" };
+        public void UiSes(string tur)
+        {
+            if (uiSrc == null) { Tik(); return; }
+            if (Ayar.dugmeSes == PAKETLER.Length - 1 && tur != "odul") return;
+            uiSrc.pitch = tur == "pop" || tur == "sec" ? 1 + (float)(rnd.NextDouble() - .5) * .06f : 1;
+            uiSrc.PlayOneShot(UiKlip(tur));
+        }
+        AudioClip UiKlip(string tur)
+        {
+            int pk = Ayar.dugmeSes; if (pk <= 0 || pk >= PAKETLER.Length - 1) return TuyKlip(tur);
+            return Bir("ui" + pk + "_" + tur, s =>
+            {
+                float m = tur == "bas" ? .8f : tur == "sec" ? 1.26f : tur == "sekme" ? .9f : tur == "kilit" ? .55f : tur == "kaydir" ? 1.5f : 1;
+                if (tur == "odul") { PaketNota(s, pk, 0, 1, 1); PaketNota(s, pk, .07f, 1.26f, 1); PaketNota(s, pk, .14f, 1.5f, 1.2f); return; }
+                PaketNota(s, pk, 0, m, tur == "kaydir" ? .5f : 1);
+                if (tur == "sec") PaketNota(s, pk, .03f, m * 1.33f, .8f);
+                if (tur == "geri") PaketNota(s, pk, .04f, .75f, .9f);
+                if (tur == "bas") s.Decay(0, 140, "sine", .1f, .08f, 1.6f);   // birincil düğmenin gövdesi her pakette
+            }, tur == "odul" ? .4f : .14f);
+        }
+        static void PaketNota(Synth s, int pk, float t, float m, float v)
+        {
+            System.Func<float, Synth.Biquad> lp = f => new Synth.Biquad("lowpass", f, .707f);
+            switch (pk)
+            {
+                case 1: s.Decay(t, 820 * m, "triangle", .09f * v, .045f, 1, lp(2400)); s.Burst(t, .006f, "bandpass", 2000 * m, .05f * v, 3); break;   // ahşap: kuru tok
+                case 2: s.Decay(t, 360 * m, "sine", .09f * v, .07f, .45f); break;   // balon: perde yukarı kayan "blop"
+                case 3: s.Tone(t, 660 * m, .055f, "square", .028f * v, lp(5000)); break;   // retro: kare dalga, 8-bit
+                default: s.Tone(t, 1760 * m, .14f, "sine", .035f * v); s.Tone(t, 2637 * m, .09f, "sine", .015f * v); break;   // kristal: çan
+            }
+        }
+        AudioClip TuyKlip(string tur)
+        {
+            return Bir("ui_" + tur, s =>
+            {
+                System.Func<float, Synth.Biquad> lp = f => new Synth.Biquad("lowpass", f, .707f);
+                switch (tur)
+                {
+                    case "bas":
+                        s.Decay(0, 150, "sine", .14f, .09f, 1.8f); s.Decay(0, 300, "triangle", .07f, .06f, 1.3f, lp(1800));
+                        s.Burst(0, .012f, "bandpass", 1800, .05f, 1); s.Tone(.025f, 1568, .07f, "sine", .04f); s.Tone(.025f, 2349, .05f, "sine", .02f); break;
+                    case "sec": s.Tone(0, 1175, .05f, "triangle", .045f, lp(4000)); s.Tone(.022f, 1568, .045f, "sine", .035f); break;
+                    case "sekme": s.Decay(0, 440, "triangle", .07f, .07f, 1.2f, lp(2200)); s.Burst(0, .01f, "bandpass", 1500, .025f, 1); break;
+                    case "geri": s.Tone(0, 523, .05f, "sine", .04f); s.Tone(.035f, 392, .06f, "sine", .04f, lp(1800)); break;
+                    case "kilit": s.Decay(0, 180, "triangle", .07f, .05f, 1, lp(700)); s.Burst(0, .02f, "lowpass", 600, .05f, .707f); break;
+                    case "kaydir": s.Burst(0, .012f, "bandpass", 3000, .02f, 2); s.Tone(0, 1400, .03f, "sine", .012f); break;
+                    case "odul":
+                        s.Tone(0, 988, .09f, "triangle", .06f); s.Tone(.07f, 1319, .09f, "triangle", .06f);
+                        s.Tone(.14f, 1976, .2f, "triangle", .07f); s.Tone(.14f, 3951, .12f, "sine", .015f); break;
+                    default:
+                        s.Decay(0, 520, "sine", .07f, .07f, 1.35f); s.Tone(0, 1040, .035f, "triangle", .025f, lp(3200)); s.Burst(0, .008f, "bandpass", 2400, .03f, 1.2f); break;
+                }
+            }, tur == "odul" ? .4f : .12f);
+        }
+        // 2026-11-13 inceleme #2: tel kaydırıcısında her tam lbs bir çınlama; perde gerginlikle bir oktav yükselir (18 lbs tok,
+        // 32 lbs tiz). Gerçek oyuncu gerginliği sesinden tanır. 15 ayrı perde: klipler Bir() önbelleğinde kalır.
+        public void TelTik(float lbs) { float k = Mathf.Clamp01((lbs - 18) / 14f); Ton(Mathf.Round(520 * Mathf.Pow(2, k)), .04f, "triangle", .028f); }
         // Smaç hazır (2026-11-11): iki kısa yükselen ton (E6 → A6), perfect tonundan tiz ve kısa; vuruş sesinin altında kalmasın diye hafif.
         public void SmacHazir() { Ton(1319, .06f, "sine", .05f); Ton(1760, .09f, "sine", .05f, .06f); }
         // Dans imzaları (2026-11-12 inceleme, fikir 12:05 #1): #88'in altı dansı yalnız görüntüydü; "her olay üç kanal" kuralının dışında kalan tek
@@ -472,18 +602,32 @@ namespace BirdieSmash.Game
                 case "dalga": Arpej(523, new[] { 0, 4, 7, 12 }, .12f, .04f, .06f); Gurultu(.3f, "bandpass", 2500, .03f, 1, .05f); break;   // yükselen + alkış hışırtısı
                 case "helikopter": Gurultu(.06f, "lowpass", 320, .07f); Gurultu(.06f, "lowpass", 320, .07f, 1, .11f); Gurultu(.06f, "lowpass", 320, .07f, 1, .22f); break;   // vuvuvu
                 case "gitar": Arpej(196, new[] { 0, 7, 12, 16, 19 }, .4f, .035f, .025f); break;                                            // açık akor tıngırtısı
+                case "fiskiye": Gurultu(.03f, "highpass", 4000, .04f); Gurultu(.03f, "highpass", 4000, .04f, 1, .17f); Gurultu(.03f, "highpass", 4000, .04f, 1, .34f); break;   // tsk tsk tsk (DansIsit ile aynı anahtarlar)
+                case "ucak": Ton(392, .3f, "triangle", .04f); Ton(523, .3f, "triangle", .04f, .15f); break;                                  // vınn (iki ton yükselir)
+                case "yildiz": Arpej(784, new[] { 0, 7, 12 }, .07f, .04f, .05f); break;                                                 // boing arpeji
+                case "aglak": Ton(440, .14f, "triangle", .045f); Ton(349, .2f, "triangle", .045f, .16f); break;   // vah vah (iki inen ton)
+                case "kulak": Ton(523, .07f, "triangle", .04f); Ton(784, .1f, "triangle", .04f, .09f); break;    // "ha?" (yükselen soru)
+                case "toz": Gurultu(.05f, "highpass", 3000, .035f); Gurultu(.05f, "highpass", 3000, .035f, 1, .14f); break;   // iki fırça
+                case "esne": Ton(392, .25f, "triangle", .04f); Ton(294, .35f, "triangle", .04f, .2f); break;     // uzun esneme (inen ton)
+                // 2026-11-20 yeni danslar ve kışkırtmalar (DansIsit ile aynı parametreler)
+                case "kivir": Ton(523, .06f, "triangle", .04f); Ton(659, .06f, "triangle", .04f, .1f); Ton(784, .08f, "triangle", .04f, .2f); break;   // üç adım yukarı
+                case "disko": Ton(440, .07f, "square", .028f); Ton(880, .09f, "square", .028f, .14f); break;                                       // oktav sıçrayışı
+                case "nanik": Ton(784, .08f, "triangle", .045f); Ton(659, .08f, "triangle", .045f, .1f); Ton(784, .08f, "triangle", .045f, .2f); Ton(587, .14f, "triangle", .045f, .3f); break;   // "na-na-na-naa"
+                case "gelgel": Ton(392, .07f, "triangle", .04f); Ton(523, .1f, "triangle", .04f, .1f); break;                                     // iki çağrı
+                case "opucuk": Gurultu(.04f, "highpass", 4000, .04f); Ton(1175, .08f, "sine", .04f, .06f); break;                                  // öpücük sesi
+                case "cikcik": Gurultu(.025f, "highpass", 2500, .04f); Gurultu(.025f, "highpass", 2500, .04f, 1, .16f); break;                     // cık cık
             }
         }
         public void Iyi() { Ton(784, .12f, "triangle", .05f); }
         public void Hedefte() { Ton(1320, .1f, "triangle", .05f); }
         public void Iska() { if (Kayitli("iska", .6f)) return; Gurultu(.05f, "highpass", 1200, .05f); }
-        public void MacSonu(bool won) { crowdHedef = .004f; SuAlti(false); if (won) Cheer(.18f); }
+        public void MacSonu(bool won) { crowdHedef = 0; SuAlti(false); if (won) Cheer(.18f); }
         // Vuruş penceresi: ses su altındaymış gibi boğulur (lowpass 750 Hz), vuruşla açılır; girişte alçak bir "vuuu".
         public void SuAlti(bool on) { if (on && suHedef > 1000) Gurultu(.25f, "lowpass", 300, .08f); suHedef = on ? 750 : 22000; }
         public void Ugultu(bool on, float sp) { swo.Ayarla(on, sp); }
 
         // ---- kayıtlı ses kancası (yukarıdaki başlık notu) ----
-        public static readonly string[] KAYIT_ADLARI = { "vurus_smash", "vurus_clear", "vurus_drive", "vurus_drop", "vurus_servis", "vurus_slice", "govde", "file", "file_bant", "bant", "yer", "yer_sert",
+        public static readonly string[] KAYIT_ADLARI = { "vurus_smash", "vurus_jump", "vurus_clear", "vurus_drive", "vurus_drop", "vurus_servis", "govde", "file", "file_bant", "bant", "yer", "yer_sert",
             "seyirci", "ooo", "alkis", "alkis_uzun", "cosku", "ic_cekis", "duduk", "gicirti", "hawk_ici", "hawk_disari", "sayi_ben", "sayi_rakip", "iska" };
         readonly Dictionary<string, AudioClip[]> kayit = new Dictionary<string, AudioClip[]>();
         // Yoksa null (sonuç önbellekte: Resources.Load ad başına bir kez sorulur).
@@ -508,18 +652,30 @@ namespace BirdieSmash.Game
         // Menü müziği: açılır .8 sn'de (yumuşak giriş), söner .35 sn'de (perdenin kapanışı ≈.4 sn; maç sesi müziğin üstüne
         // binmesin). Sönünce duraklatılır, menüye dönünce kaldığı yerden sürer. Başka uygulamanın sesi 2 sn'de bir sorulur:
         // oyuncu menüdeyken Spotify'ı açarsa müzik çekilir, kapatırsa geri gelir.
+        int muzikPos;
+        void MuzikKonum(int p) { muzikPos = p; }
+        void MuzikOku(float[] o)
+        {
+            var v = muzikVeri; int n = v.Length, p = muzikPos;
+            for (int i = 0; i < o.Length; i++) { o[i] = v[p]; if (++p >= n) p = 0; }
+            muzikPos = p;
+        }
         void MuzikIsle(float dt)
         {
             if (muzik == null)
             {
                 if (!muzikHazir) return;
-                var c = AudioClip.Create("menu_muzik", muzikVeri.Length, 1, Synth.SR, false); c.SetData(muzikVeri, 0); muzikVeri = null;
+                // Akış klibi (2026-11-16 inceleme, fikir 17:05 #2; yasin 15 Kas "takılma yaşamamalıyız"): ~51 sn × 44,1 kHz = ~2,27 M
+                // örnek eskiden SetData ile ana iş parçacığında TEK karede klibe kopyalanıyordu; bu kare menünün ilk açılışına
+                // (afiş, perde, sekme girişi) denk geliyordu ve dizi + klip birkaç saniye iki kopya (~18 MB) yaşıyordu. Şimdi klip
+                // diziden okur (PCMReaderCallback, istek başına birkaç bin örnek): SetData yok, kopya yok, döngü konumu MuzikKonum.
+                var c = AudioClip.Create("menu_muzik", muzikVeri.Length, 1, Synth.SR, true, MuzikOku, MuzikKonum);
                 muzik = gameObject.AddComponent<AudioSource>(); muzik.clip = c; muzik.loop = true; muzik.volume = 0; muzik.playOnAwake = false; muzik.spatialBlend = 0;
             }
             bool menu = menude != null && menude();
             if (menu && (digerT -= dt) <= 0) { digerT = 2; digerCaliyor = Yerel.DigerSesCaliyor(); }
             bool ac = menu && Ayar.muzik && Ayar.ses && !digerCaliyor;
-            muzikDuzey += ((ac ? MUZIK_DUZEY : 0) - muzikDuzey) * (1 - Mathf.Exp(-dt / (ac ? .8f : .35f)));
+            muzikDuzey += ((ac ? MUZIK_DUZEY * (Ayar.muzikAz ? .45f : 1f) : 0) - muzikDuzey) * (1 - Mathf.Exp(-dt / (ac ? .8f : .35f)));
             if (ac && !muzikCalar) { if (muzik.time > 0) muzik.UnPause(); else muzik.Play(); muzikCalar = true; }
             else if (!ac && muzikCalar && muzikDuzey < .002f) { muzik.Pause(); muzikCalar = false; muzikDuzey = 0; }
             muzik.volume = muzikDuzey;
@@ -529,11 +685,17 @@ namespace BirdieSmash.Game
         // için sessizlik yalnız servis beklerken sürüyor, ralli uzadıkça uğultu ve "Ooo" geri geliyordu; bayrak açıkken Hit
         // uğultuya ve Ooo'ya dokunmaz. Ralli tonları ve raket sesi kalır: sessiz salonda daha net duyulur.
         bool macSayisi;
-        public void CrowdStart() { crowdHedef = .01f; macSayisi = false; }
+        // 2026-11-19 (yasin: "Maç içinde beyaz gürültü sesi geliyor. Badminton maçları sesli olmaz. Sadece sayı olursa vs olur."):
+        // tribün uğultusu döngüsü (.01'den ralliyle .07'ye) ve uzun rallide her 4 vuruşta "Ooo" kalktı. Gerçek salonda ralli sırasında
+        // seyirci susar, ses yalnız sayıda gelir (alkış, coşku, iç çekiş Point'te kalır). Uğultu kaynağı sessiz kalır (0).
+        public void CrowdStart() { crowdHedef = 0; macSayisi = false; }
         public void CrowdSus() { crowdHedef = 0; macSayisi = true; }
         // Rakibin balıklamayla kurtarışı (Ev.Kurtaris): parkeye düşen gövdenin kısık "küt"ü + tribün nefesi. Anın tek sessiz
         // büyük hareketiydi (2026-11-11 inceleme #4). Titreşim yok: rakibin hareketi elde hissedilmez.
         public void Kurtaris() { Govde(.35f); Gasp(.06f); }
+        // Oyuncunun kendi balıklaması (2026-11-13 inceleme, fikir #1): rakibinki üç kanallıydı, en zor savunma hareketin
+        // sessizdi. Gövdenin hafif "küt"ü + ayakkabı sürtmesi; tribün nefesi yok (o rakibin anı, ayrışsın).
+        public void Uzan() { Govde(.22f); Squeak(); }
 
         // Titreşim deseni (HTML hapHit): süre vuruşun gücü, gerginlik dokusu. Yerel.Vurus çalar.
         public static readonly Dictionary<string, int> HIT_MS = new Dictionary<string, int> { { "smash", 44 }, { "jump", 62 }, { "kill", 26 }, { "drive", 28 }, { "clear", 32 }, { "drop", 9 }, { "lift", 24 }, { "block", 12 }, { "push", 16 } };
@@ -554,7 +716,9 @@ namespace BirdieSmash.Game
         AudioSource a; volatile float hedefF = 700, hedefG; float f = 700, g; readonly System.Random r = new System.Random(9);
         Synth.Biquad bq = new Synth.Biquad("bandpass", 700, 1.4f); int sayac; bool acik;
         void Awake() { a = gameObject.AddComponent<AudioSource>(); a.playOnAwake = false; a.loop = true; a.clip = AudioClip.Create("sessiz", Synth.SR, 1, Synth.SR, false); a.Play(); }
-        public void Ayarla(bool on, float sp) { acik = on && Ayar.ses; hedefG = acik ? Mathf.Min(.22f, sp * .09f) : 0; hedefF = 500 + Mathf.Min(3, sp) * 900; }
+        // 2026-11-19 (aynı istek): parmak hızlı kaydıkça sürekli duyulan hışırtı da "beyaz gürültü" gibi geliyordu. Tavan .22 → .10;
+        // GameRoot yalnız vuruş penceresinde hız verir (kısa savuruş sesi, sürekli değil).
+        public void Ayarla(bool on, float sp) { acik = on && Ayar.ses; hedefG = acik ? Mathf.Min(.10f, sp * .06f) : 0; hedefF = 500 + Mathf.Min(3, sp) * 900; }
         // Kaynak uygulama boyunca döngüdeydi; menüde de ses iş parçacığı her örnekte gürültü + bandpass hesaplıyordu (kazanç 0
         // olsa da). Uğultu kapalı ve sönmüşken duraklar, açılınca kaldığı yerden sürer (2026-11-11 inceleme #4c, pil/ısı).
         void Update()
@@ -574,53 +738,175 @@ namespace BirdieSmash.Game
         }
     }
 
-    // "Tüy Pop" menü döngüsü (yasin 2026-10-30 seçimi; dinleme sayfasındaki aday B, /mnt/project-files/birdie-smash/muzik/ezgi.py
-    // aday_b'nin birebir kopyası): 112 BPM, 12 ölçü (≈25,7 sn), F–G–Em–Am ×3. Her vuruşta sinüs davul (130 → 42 Hz; güçlü
-    // vuruşta .30, zayıfta .18), zayıf vuruşta el çırpma (bandpass 1500 gürültü), vuruş arası sinüs bas; akor tonlarından
-    // sekizlik arpej (kare, .22 sn, alçak geçiren 2400 Hz); 5. ölçüden ezgi (üçgen) iki kez. Dosya yok, lisans sorusu yok.
-    // Dikişsiz: tampon 2 sn uzun sentezlenir, döngü sonunu aşan kuyruk başa eklenir (çalan nota başta sönerek sürer).
-    // B bölümü (2026-11-12, inceleme 17:05): 25,7 sn'lik tek döngü Dolap'ta ("zaman geçirtici", yasin 10 Kas) iki dakikada beş kez
-    // dönüyordu. Aynı sentezle 12 ölçü daha: Am–F–C–G (vi–IV–I–V), arp dörtlük (yarı yoğunluk), ezgi bir oktav aşağı ve daha
-    // yumuşak; A-B döngüsü ≈51 sn. Sentez zaten arka iş parçacığında; tampon ~9 MB geçici, klip kurulunca bırakılır. Yeni dosya yok.
+    // "Tüy Pop" menü müziği. Geçmiş: 2026-10-30 yasin seçimi aday B (112 BPM kare pluck + sinüs davul, 12 ölçü ≈25,7 sn);
+    // 2026-11-12 B bölümü (A-B ≈51 sn). 2026-11-19 (yasin: müziği "kendi sentezimizi geliştir" + "Enstrüman kullan"; ilk enstrümanlı
+    // taslak FM piyano ve Em/Am ağırlığıyla "elektronik ve korkunç olmuş, sevimli bir ezgi olmalı"; ikinci taslağa "Ok ekle"):
+    // "sevimli" sürüm, /mnt/project-files/birdie-smash/muzik/sevimli.py'nin birebir kopyası (dinleme: artifact EuBVYNUGm714u44RAKf4J3).
+    // Do majör, 120 BPM, 36 ölçü = 72 sn: Giriş 4 · A 8 (ezgi ksilofon) · B 8 (ıslık) · A' 8 (çan + ksilofon) · Ara 4 (ukulele + el
+    // çırpma) · Dönüş 4. Enstrümanlar fiziksel/kip modelleri, dosya ve lisans yok: ukulele ve pizzicato bas Karplus-Strong (kesirli
+    // gecikmeli iki uçlu ortalama geri besleme, akort ±0), ksilofon (1, 3.93) ve çan (1, 2.76, 5.40) titreşim kipleri, ıslık sinüs +
+    // geç vibrato, yumuşak kick, el çırpma, shaker; kısa sıcak oda yankısı (Schroeder: 4 sönümlü tarak + 2 tüm geçiren).
+    // Dikişsiz: tampon 4 sn uzun, kuyruk başa eklenir. Sentez arka iş parçacığında (Sfx.Start); tampon 72 sn × 44,1 kHz ≈ 12,7 MB
+    // (eskisi ≈9 MB). Rastgele sayı üreteci sabit tohumlu: her cihazda aynı parça.
     public static class MenuMuzik
     {
         static readonly Dictionary<char, int> NOT = new Dictionary<char, int> { { 'C', 0 }, { 'D', 2 }, { 'E', 4 }, { 'F', 5 }, { 'G', 7 }, { 'A', 9 }, { 'B', 11 } };
         static int M(string s) { return 12 * (s[s.Length - 1] - '0' + 1) + NOT[s[0]] + (s.IndexOf('#') >= 0 ? 1 : 0); }
         static float Hz(int m) { return 440 * Mathf.Pow(2, (m - 69) / 12f); }
+        const int SR = Synth.SR;
+        static float[] buf, yank; static System.Random rnd;
+        static float R() { return (float)(rnd.NextDouble() * 2 - 1); }
+        static void Ekle(float t, float[] x, float v, float gonder = 0)
+        {
+            int i0 = Mathf.RoundToInt(t * SR), n = Mathf.Min(x.Length, buf.Length - i0);
+            for (int i = 0; i < n; i++) { float s = x[i] * v; buf[i0 + i] += s; if (gonder > 0) yank[i0 + i] += s * gonder; }
+        }
+        // Karplus-Strong: D = SR/f, P = tam kısım, w = kesir; geri besleme P'de (1-w), P+1'de w (iki uçlu süzgecin gecikmesi w: toplam SR/f).
+        static float[] Ks(float f, float sure, float rho, float parlak, float sustur)
+        {
+            float D = SR / f; int P = (int)D; float w = D - P; int n = (int)(sure * SR); var y = new float[n]; float lp = 0, tepe = 1e-9f;
+            for (int i = 0; i < n; i++)
+            {
+                float ex = i <= P ? R() : 0; lp = parlak * ex + (1 - parlak) * lp;
+                float v = lp + (i >= P ? rho * (1 - w) * y[i - P] : 0) + (i >= P + 1 ? rho * w * y[i - P - 1] : 0); y[i] = v;
+            }
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR, g = Mathf.Clamp01((sure - t) / .02f); if (sustur > 0 && t >= sustur) g *= Mathf.Exp(-(t - sustur) / .03f);
+                y[i] *= g; tepe = Mathf.Max(tepe, Mathf.Abs(y[i]));
+            }
+            for (int i = 0; i < n; i++) y[i] /= tepe;
+            return y;
+        }
+        static float[] Kip(float f, float sure, float[] oran, float[] gen, float[] tau, float atak)
+        {
+            int n = (int)(sure * SR); var y = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR, s = 0; for (int k = 0; k < oran.Length; k++) s += gen[k] * Mathf.Sin(2 * Mathf.PI * f * oran[k] * t) * Mathf.Exp(-t / tau[k]);
+                y[i] = s * Mathf.Min(1, t / atak) * Mathf.Clamp01((sure - t) / .02f);
+            }
+            return y;
+        }
+        static float[] Ksilofon(float f, float sure) { float s = Mathf.Sqrt(523 / f); return Kip(f, sure, new[] { 1f, 3.93f }, new[] { 1f, .25f }, new[] { .35f * s, .06f * s }, .0008f); }
+        static float[] Can(float f, float sure) { return Kip(f, sure, new[] { 1f, 2.76f, 5.40f }, new[] { 1f, .22f, .08f }, new[] { .9f, .25f, .08f }, .002f); }
+        static float[] Islik(float f, float sure)
+        {
+            int n = (int)(sure * SR); var y = new float[n]; double ph = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR; ph += f * (1 + .006f * Mathf.Sin(2 * Mathf.PI * 5.5f * t) * Mathf.Clamp01((t - .12f) / .15f)) / SR;
+                float g = Mathf.Min(1, t / .03f) * Mathf.Clamp01((sure - t) / .06f);
+                y[i] = (Mathf.Sin(2 * Mathf.PI * (float)(ph % 1)) + .08f * Mathf.Sin(4 * Mathf.PI * (float)(ph % 1))) * g;
+            }
+            return y;
+        }
+        static float[] Kick()
+        {
+            int n = (int)(.25f * SR); var y = new float[n]; double ph = 0;
+            for (int i = 0; i < n; i++) { float t = (float)i / SR; ph += (55 + 70 * Mathf.Exp(-t / .025f)) / SR; y[i] = Mathf.Sin(2 * Mathf.PI * (float)(ph % 1)) * Mathf.Exp(-t / .11f); }
+            return y;
+        }
+        static float[] Alkis()
+        {
+            int n = (int)(.2f * SR); var y = new float[n]; var bq = new Synth.Biquad("bandpass", 1300, 1.1f); float[] d = { 0, .009f, .018f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR, g = 0; for (int k = 0; k < 3; k++) if (t >= d[k]) g += Mathf.Exp(-(t - d[k]) / (k < 2 ? .006f : .05f));
+                y[i] = bq.Run(R()) * g * 2.5f;
+            }
+            return y;
+        }
+        static float[] Shaker()
+        {
+            int n = (int)(.08f * SR); var y = new float[n]; var bq = new Synth.Biquad("bandpass", 6500, .9f);
+            for (int i = 0; i < n; i++) { float s = Mathf.Sin(Mathf.PI * i / (float)n); y[i] = bq.Run(R()) * s * s; }
+            return y;
+        }
+        static readonly Dictionary<string, string[]> UKE = new Dictionary<string, string[]> { { "C", new[] { "G4", "C4", "E4", "C5" } }, { "F", new[] { "A4", "C4", "F4", "A4" } }, { "G", new[] { "G4", "D4", "G4", "B4" } } };
+        static readonly Dictionary<string, string> KOK = new Dictionary<string, string> { { "C", "C3" }, { "F", "F2" }, { "G", "G2" } };
+        static readonly string[] A_AK = { "C", "F", "G", "C" }, B_AK = { "F", "C", "G", "C" };
+        static readonly string[] EZ_A = { "G4 .5", "C5 .5", "E5 .5", "G5 .5", "E5 1", "C5 1", "A4 .5", "C5 .5", "F5 .5", "A5 .5", "G5 1", "F5 1",
+            "G5 .5", "F5 .5", "E5 .5", "D5 .5", "B4 1", "D5 1", "C5 .5", "E5 .5", "G5 1", "C6 2",
+            "G4 .5", "C5 .5", "E5 .5", "G5 .5", "E5 1", "C5 1", "A4 .5", "C5 .5", "F5 .5", "A5 .5", "G5 1", "F5 1",
+            "D5 .5", "E5 .5", "F5 .5", "G5 .5", "A5 1", "B5 1", "C6 1", "G5 .5", "E5 .5", "C5 2" };
+        static readonly string[] EZ_B = { "A5 1", "G5 .5", "F5 .5", "G5 1", "A5 1", "G5 1.5", "E5 .5", "C5 2", "D5 .5", "E5 .5", "F5 .5", "G5 .5", "A5 1", "G5 1", "G5 2", "E5 1", "C5 1",
+            "A5 1", "G5 .5", "F5 .5", "G5 1", "A5 1", "G5 1.5", "E5 .5", "C5 2", "D5 .5", "E5 .5", "F5 .5", "G5 .5", "A5 1", "B5 1", "C6 1", "E5 1", "C5 2" };
+        static readonly float[] TEL_B = { 0, 1, 1.5f, 2.5f, 3, 3.5f }, TEL_V = { 1, .7f, .55f, .55f, .75f, .5f };   // ukulele: aşağı aşağı yukarı yukarı aşağı yukarı
+        struct Bolum { public int o0, n; public string[] ak; public string dv, ez; public Bolum(int a, int b, string[] c, string d, string e) { o0 = a; n = b; ak = c; dv = d; ez = e; } }
+        static readonly Bolum[] BOLUM = { new Bolum(0, 4, A_AK, "shaker", null), new Bolum(4, 8, A_AK, "tam", "ksilofon"), new Bolum(12, 8, B_AK, "tam", "islik"),
+            new Bolum(20, 8, A_AK, "tam", "can"), new Bolum(28, 4, A_AK, "alkis", null), new Bolum(32, 4, B_AK, "shaker", null) };
+
         public static float[] TuyPop()
         {
-            float b = 60f / 112, L = 24 * 4 * b; int N = Mathf.RoundToInt(L * Synth.SR); var S = new Synth(L + 2, 21);
-            string[] bas = { "F2", "G2", "E2", "A2" }; string[][] ak = { new[] { "F3", "A3", "C4" }, new[] { "G3", "B3", "D4" }, new[] { "E3", "G3", "B3" }, new[] { "A3", "C4", "E4" } };
-            string[] basB = { "A2", "F2", "C3", "G2" }; string[][] akB = { new[] { "A3", "C4", "E4" }, new[] { "F3", "A3", "C4" }, new[] { "C4", "E4", "G4" }, new[] { "G3", "B3", "D4" } };
-            for (int k = 0; k < 24; k++)
-            {
-                bool B = k >= 12; float t0 = k * 4 * b; int kb = M((B ? basB : bas)[k % 4]); var a = (B ? akB : ak)[k % 4];
-                for (int j = 0; j < 4; j++)
+            float b = 60f / 120, OLC = 4 * b; int N = Mathf.RoundToInt(36 * OLC * SR);
+            buf = new float[N + 4 * SR]; yank = new float[buf.Length]; rnd = new System.Random(7);
+            var kick = Kick(); var govde = new Dictionary<string, float[]>();
+            foreach (var bl in BOLUM)
+                for (int k = 0; k < bl.n; k++)
                 {
-                    float v = j % 2 == 0 ? .30f : .18f;
-                    S.Sweep(t0 + j * b, .25f, "sine", t => 130 * Mathf.Pow(42f / 130, Mathf.Min(1, t / .14f)), t => v * Mathf.Pow(.0001f / v, Mathf.Min(1, t / .22f)));
-                    if (j % 2 == 1) S.Burst(t0 + j * b, .12f, "bandpass", 1500, .20f, .9f, 3);
-                    S.Decay(t0 + j * b + .5f * b, Hz(kb), "sine", .26f, .30f);
-                }
-                int a0 = M(a[0]) + 12, a1 = M(a[1]) + 12, a2 = M(a[2]) + 12; int[] arp = { a0, a1, a2, a1, a0 + 12, a2, a1, a2 };
-                for (int j = 0; j < 8; j += B ? 2 : 1) S.Tone(t0 + j * b / 2, Hz(arp[j]), B ? .30f : .22f, "square", .05f, new Synth.Biquad("lowpass", 2400, .8f));
-            }
-            string[] ezgi = { "A5 1", "G5 .5", "E5 .5", "G5 1", "C6 1", "B5 .5", "A5 .5", "G5 1", "D5 2", "E5 .5", "G5 .5", "B5 1", "A5 .5", "G5 .5", "E5 1", "A5 .5", "C6 .5", "A5 1", "E5 2" };
-            // A: 5.–12. ölçü ezgi iki kez; B: 17.–24. ölçü aynı ezgi bir oktav aşağı (C6/A5 tepeleri Am–F–C–G üstünde de akor tonu).
-            for (int bol = 0; bol < 2; bol++)
-            {
-                float te = (bol * 12 + 4) * 4 * b; int okt = bol == 0 ? 0 : -12; float ses = bol == 0 ? .13f : .12f;
-                for (int r = 0; r < 2; r++)
-                    foreach (var e in ezgi)
+                    int o = bl.o0 + k; float t0 = o * OLC; string a = bl.ak[k % 4];
+                    for (int s = 0; s < TEL_B.Length; s++)
                     {
-                        var p = e.Split(' '); float d = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture) * b;
-                        S.Decay(te, Hz(M(p[0]) + okt), "triangle", ses, Mathf.Min(.7f, d * 1.2f)); te += d;
+                        float bt = TEL_B[s]; var tel = UKE[a]; bool yukari = bt != Mathf.Floor(bt);
+                        for (int q = 0; q < 4; q++) Ekle(t0 + bt * b + q * .008f, Ks(Hz(M(tel[yukari ? 3 - q : q])), .5f, .992f, .85f, .32f), .055f * TEL_V[s], .15f);
                     }
+                    float f0 = Hz(M(KOK[a]));
+                    float[] bv = bl.dv != "shaker" ? new[] { 0f, 2f, 2.5f } : new[] { 0f, 2f };
+                    foreach (float bt in bv)
+                    {
+                        Ekle(t0 + bt * b, Ks(f0, .4f, .985f, .4f, .3f), .30f);
+                        float[] gv; if (!govde.TryGetValue(a, out gv)) { int nn = (int)(.4f * SR); gv = new float[nn]; for (int i = 0; i < nn; i++) { float t = (float)i / SR; gv[i] = Mathf.Sin(2 * Mathf.PI * f0 * t) * Mathf.Exp(-t / .18f) * Mathf.Min(1, t / .004f); } govde[a] = gv; }
+                        Ekle(t0 + bt * b, gv, .22f);
+                    }
+                    for (int j = 0; j < 8; j++)
+                    {
+                        float tj = t0 + j * b / 2;
+                        Ekle(tj + (j % 2 == 1 ? .02f : 0), Shaker(), j % 2 == 1 ? .05f : .035f);   // geç vuruş: kıpır kıpır his
+                        if (bl.dv == "tam" && (j == 0 || j == 4)) Ekle(tj, kick, .42f);
+                        if ((bl.dv == "tam" || bl.dv == "alkis") && (j == 2 || j == 6)) Ekle(tj, Alkis(), .16f, .2f);
+                    }
+                    if (bl.o0 == 0 && k == 3) Ekle(t0 + 3 * b, Can(Hz(M("G5")), 1.2f), .10f, .3f);   // girişten ana bölüme çan
+                }
+            foreach (var bl in BOLUM)
+            {
+                if (bl.ez == null) continue; float te = bl.o0 * OLC; var ezgi = bl.ez == "islik" ? EZ_B : EZ_A;
+                foreach (var e in ezgi)
+                {
+                    var p = e.Split(' '); float d = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture) * b, f = Hz(M(p[0]));
+                    if (bl.ez == "ksilofon") Ekle(te, Ksilofon(f, d + .35f), .22f, .2f);
+                    else if (bl.ez == "islik") Ekle(te, Islik(f, d * .92f), .11f, .25f);
+                    else { Ekle(te, Can(f, d + .6f), .13f, .25f); Ekle(te, Ksilofon(f / 2, d + .3f), .10f, .15f); }
+                    te += d;
+                }
             }
-            var o = new float[N]; float tepe = 1e-6f;
-            for (int i = 0; i < N; i++) { float x = S.buf[i] + (i + N < S.buf.Length ? S.buf[i + N] : 0); o[i] = x; tepe = Mathf.Max(tepe, Mathf.Abs(x)); }
-            float g = .8f / tepe; for (int i = 0; i < N; i++) o[i] *= g;
-            return o;
+            var yk = Yanki(yank);
+            var cikis = new float[N]; float tepe = 1e-6f;
+            for (int i = 0; i < buf.Length; i++) { float x = buf[i] + yk[i] * .4f; cikis[i % N] += x; }
+            for (int i = 0; i < N; i++) { cikis[i] = (float)System.Math.Tanh(cikis[i] * 1.3f) / 1.3f; tepe = Mathf.Max(tepe, Mathf.Abs(cikis[i])); }
+            float g = .8f / tepe; for (int i = 0; i < N; i++) cikis[i] *= g;
+            buf = yank = null; rnd = null;
+            return cikis;
+        }
+        // Kısa sıcak oda: sönümlü tarak y[n] = x[n] - d·x[n-1] + d·y[n-1] + g(1-d)·y[n-D]; tüm geçiren y[n] = -g·x[n] + x[n-D] + g·y[n-D].
+        static float[] Yanki(float[] x)
+        {
+            int n = x.Length; var top = new float[n]; int[] TD = { 1116, 1188, 1277, 1356 }; float[] TG = { .70f, .69f, .71f, .68f }; const float dd = .4f;
+            var y = new float[n];
+            for (int c = 0; c < 4; c++)
+            {
+                int D = TD[c]; float g = TG[c] * (1 - dd);
+                for (int i = 0; i < n; i++) { float v = x[i] - (i > 0 ? dd * x[i - 1] - dd * y[i - 1] : 0) + (i >= D ? g * y[i - D] : 0); y[i] = v; top[i] += v; }
+            }
+            int[] AD = { 225, 341 };
+            foreach (int D in AD)
+            {
+                var z = new float[n];
+                for (int i = 0; i < n; i++) z[i] = -.5f * top[i] + (i >= D ? top[i - D] + .5f * z[i - D] : 0);
+                top = z;
+            }
+            for (int i = 0; i < n; i++) top[i] *= .25f;
+            return top;
         }
     }
 }

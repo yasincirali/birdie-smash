@@ -22,13 +22,17 @@ namespace BirdieSmash.Game
         // dallar bu adları kullanıyor): CAMGOBEGI = TURUNCU = seçili/şimdi/ilerleme; LIMON yalnız "sen"; MERCAN = rakip (değeri
         // orkide, birincil eylemin turuncu ailesinden ayrılsın diye; neden ve ölçü menu_stil.uss başında); KOYU = sıcak
         // koyu yazı/simge (turuncu ve limon üstünde Lc 63 / 86); MUREKKEP = zemin.
-        public static readonly Color LIMON = Kit.Hex("#C9EE4B"), CAMGOBEGI = Kit.Hex("#FFA04D"), GOK = Kit.Hex("#8FC6FF"), MERCAN = Kit.Hex("#E99BFF"), ALTIN = Kit.Hex("#F9D272"),
-            SOLUK = Kit.Hex("#CBB8C5"), KOYU = Kit.Hex("#2A0F12"), MUREKKEP = Kit.Hex("#1A1221"), YAZI = Kit.Hex("#F3EAEE");
-        public static readonly Color TURUNCU = Kit.Hex("#FFA04D"), CTA_MUREKKEP = Kit.Hex("#1E0A0C"), CTA_OK = Kit.Hex("#FF8A57"), RAKIP = Kit.Hex("#E99BFF");
+        // 2026-11-22 Stadyum Pop (yasin: "stadyum pop tan devam edelim, ama ai unslop olmalı"): değerler menu_stil.uss kökü.
+        // Adlar yine aynı (başka dallar kullanıyor). TURUNCU / CAMGOBEGI artık sarı #FFC93C: "bas, şimdi, seçili" tek vurgu.
+        // MUREKKEP = kort mavisi zemin; KOYU = mürekkep #1B2340 (sarı üstünde 10:1); SEKME_SOLUK beyaz sekme çubuğunda soluk simge.
+        public static readonly Color LIMON = Kit.Hex("#C9EE4B"), CAMGOBEGI = Kit.Hex("#FFC93C"), GOK = Kit.Hex("#A9D6FF"), MERCAN = Kit.Hex("#E99BFF"), ALTIN = Kit.Hex("#F9D272"),
+            SOLUK = Kit.Hex("#D6E2FF"), KOYU = Kit.Hex("#1B2340"), MUREKKEP = Kit.Hex("#2659BE"), YAZI = Kit.Hex("#FFFFFF");
+        public static readonly Color TURUNCU = Kit.Hex("#FFC93C"), CTA_MUREKKEP = Kit.Hex("#1B2340"), CTA_OK = Kit.Hex("#FFC93C"), RAKIP = Kit.Hex("#E99BFF"), SEKME_SOLUK = Kit.Hex("#5A6690");
         // Birincil eylem degradesi (yön C: taslakta yatay #FF7A5C → #FFA04D). Dokuda dikey, çünkü 9 dilimde yan dilimler
         // sabit kalır, orta gerilir: dikey degrade her genişlikte aynı görünür. Alt ton #FF7A5C değil #FF9458: alt satır
         // (14–15 pt) koyu yazı orada durur; #FF7A5C üstünde Lc 53 (sınırın altı), #FF9458 üstünde 60,7, altı satırın ortasında 62.
-        public static readonly Color CTA_UST = Kit.Hex("#FFB25E"), CTA_ORTA = Kit.Hex("#FFA04D"), CTA_ALT = Kit.Hex("#FF9458");
+        // 2026-11-22 Stadyum Pop: sarı, üstte bir tık açık; alt dudak Egik(golge) ile koyu sarı (3B tıknaz düğme, mürekkep konturu USS).
+        public static readonly Color CTA_UST = Kit.Hex("#FFD966"), CTA_ORTA = Kit.Hex("#FFC93C"), CTA_ALT = Kit.Hex("#F7BA2C");
 
         public const float YAZI_MIN = 11;
         // Avatar içi (2026-10-31): karakter portresi (Portre) varsa dairenin içinde, yoksa eski insan simgesi.
@@ -77,6 +81,24 @@ namespace BirdieSmash.Game
             float taban = l.style.fontSize.value.value;
             l.RegisterCallback<GeometryChangedEvent>(e => KelimeOlc(l, taban, minOran));
         }
+        // Tek satıra sığdır (2026-11-16 inceleme, fikir 02:05 #7; r163 "MAHALLE SALONU" plakada iki satırdı, kutucuklar sekme
+        // çubuğuna dayanıyordu): bütün yazı taban boyutun %75'ine kadar küçülerek tek satıra sığıyorsa öyle; sığmıyorsa KelimeOlc
+        // (sarma serbest, sözcük bölünmez). Hedef hep taban boyuttan hesaplanır: boyut değişince yeniden ölçmek aynı sonucu verir,
+        // GeometryChanged döngüsü kurmaz (r133 dersi). Büyük yazıda (K > 1,35) çağrılmaz: orada okunurluk önce, sarma kalır.
+        void SatirSigdir(Label l, float minOran = .75f)
+        {
+            float taban = l.style.fontSize.value.value;
+            l.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                float w = l.contentRect.width; if (float.IsNaN(w) || w <= 1 || taban <= 0 || string.IsNullOrEmpty(l.text)) return;
+                float simdi = l.resolvedStyle.fontSize; if (float.IsNaN(simdi) || simdi <= 0) return;
+                var o = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                float gen = o.x * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
+                float hedef = Mathf.Min(taban, Mathf.Floor(taban * (w - 2) / gen * 2) / 2);
+                if (hedef < taban * minOran) { KelimeOlc(l, taban, .6f); return; }
+                if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
+            });
+        }
         static void KelimeOlc(Label l, float taban, float minOran)
         {
             float w = l.contentRect.width; if (float.IsNaN(w) || w <= 1 || taban <= 0 || string.IsNullOrEmpty(l.text)) return;
@@ -92,11 +114,23 @@ namespace BirdieSmash.Game
         VisualElement Dugme(string t, Action a, string cls = null, string alt = null, float px = 16)
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); if (cls != null) d.AddToClassList(cls);
+            if (cls == "dugme--birincil") Doku(d, Ikonlar.JoleSari);   // 2026-11-29 konsept birebir: parlak sarı yüzey (UiOge Jole)
+            // 2026-11-29 (yasin: "seçtiğimiz buton tipleri tüm uygulamada aynı olmamalı mı, ana sayfada cam diğer yerlerde farklı"):
+            // ikincil düğmeler (sınıfsız, ikincil kart, küçük düğme) ana sayfa kutucuklarıyla aynı camsı parlak yüzeyi alır. Sarı =
+            // birincil, cam = ikincil; hayalet, pasif ve seçim çipleri kendi görünüşünde kalır (anlamları farklı).
+            else if (cls == null || cls == "ikincil-kart" || cls == "kucuk-dugme") { Doku(d, Ikonlar.JoleCam); d.AddToClassList("dugme--cam"); }
+            // 2026-11-22 inceleme (fikir 17:06 #2): sondaki "  ›" / "  ↗" yazının parçasıydı, VoiceOver her satırda oku da okuyordu
+            // ve iki ok kalıbı vardı (Nasıl oynanır satırları oku ayrı öğe çiziyor). Ok burada ayrılır: sağda dokunulmaz ayrı öğe,
+            // erişim adı oksuz; "↗" dış bağlantı demek, etikete "Tarayıcıda açılır" kendiliğinden eklenir. Çağrı yerleri aynı.
+            string ok = null;
+            if (t != null && t.Length > 3 && (t.EndsWith("  ›") || t.EndsWith("  ↗"))) { ok = t.Substring(t.Length - 1); t = t.Substring(0, t.Length - 3); d.AddToClassList("dugme--ok"); }
             var ic = new VisualElement(); ic.AddToClassList("dugme-ic"); ic.pickingMode = PickingMode.Ignore; d.Add(ic);
             ic.Add(Yazi(t, px, "dugme-yazi"));
             if (!string.IsNullOrEmpty(alt)) ic.Add(Yazi(alt, px * .78f, "dugme-alt"));
-            if (a != null) d.AddManipulator(new Clickable(() => { Yerel.Hap("tick"); a(); }));   // 2026-11-06: çip ve büyük düğme gibi her düğme dokunuşta ince tık (hareketi azaltta Hap susar)
-            Erisim.Etiket(d, string.IsNullOrEmpty(alt) ? t : t + ", " + alt, "dugme", false, a == null);
+            if (ok != null) { var ol = Yazi(ok, px + 2, "dugme-ok"); ol.pickingMode = PickingMode.Ignore; d.Add(ol); }
+            string olcAd = t; if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); Olcum.Dugme(L.Kaynak(olcAd), null); a(); }));   // ölçüm: düğme adı Türkçe anahtar (L.Kaynak); 2026-11-06: çip ve büyük düğme gibi her düğme dokunuşta ince tık (hareketi azaltta Hap susar); 2026-11-19 ses de burada (Tik)
+            string et = string.IsNullOrEmpty(alt) ? t : t + ", " + alt; if (ok == "↗") et += ". " + L.T("Tarayıcıda açılır");
+            Erisim.Etiket(d, et, "dugme", false, a == null);
             return d;
         }
         VisualElement Pasif(string t, string alt = null) { var d = Dugme(t, null, "dugme--pasif", alt); return d; }
@@ -104,33 +138,120 @@ namespace BirdieSmash.Game
         VisualElement Cip(string t, bool secili, Action a, string alt = null)
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("cip"); if (secili) d.AddToClassList("cip--secili");
+            // 2026-11-30 (yasin, Profil › Unvan görseli: "butonlar hala standart hale gelememiş, ayrışma olmamalı"): seçim çipi de
+            // diğer düğmelerle aynı yüzeyi taşır: seçili değilken cam (ikincil), seçiliyken sarı. Sarı yüzey çipin içinde hazır
+            // durur, USS .cip--secili ile görünür; böylece seçimi sınıfla değiştiren her yer (CipDurum, Ayarlar, Antrenman) aynı
+            // kalır. Sekme şeridi ve kapsül segment çipleri yüzeysizdir (USS renk tonu saydam: alt çizgi ve kayan başparmak dili).
+            Doku(d, Ikonlar.JoleCam); var sy = new VisualElement(); sy.AddToClassList("cip-sari"); sy.pickingMode = PickingMode.Ignore; Doku(sy, Ikonlar.JoleSari); d.Add(sy);
             var ic = new VisualElement(); ic.AddToClassList("cip-ic"); ic.pickingMode = PickingMode.Ignore; d.Add(ic);
-            if (secili) { var tk = Ikon(Ikonlar.Tik, 16, TURUNCU); tk.AddToClassList("cip-tik"); ic.Add(tk); }   // 2026-11-07: seçili dili turuncu çerçeve + ✓ (krem dolgu kalktı); segment sekmesinde ✓ gizli (USS)
+            if (secili) { var tk = Ikon(Ikonlar.Tik, 16, KOYU); tk.AddToClassList("cip-tik"); ic.Add(tk); }   // 2026-11-07: seçili dili turuncu çerçeve + ✓ (krem dolgu kalktı); segment sekmesinde ✓ gizli (USS); 2026-11-22 Stadyum Pop: sarı dolgu üstünde mürekkep ✓
             var yz = new VisualElement(); yz.AddToClassList("cip-yazilar"); yz.pickingMode = PickingMode.Ignore; ic.Add(yz);
-            yz.Add(Yazi(t, 14, "dugme-yazi")); if (!string.IsNullOrEmpty(alt)) yz.Add(Yazi(alt, 11.5f, "dugme-alt"));
-            if (a != null) d.AddManipulator(new Clickable(() => { Yerel.Hap("tick"); a(); }));
+            yz.Add(Yazi(t, 14, "dugme-yazi")); if (!string.IsNullOrEmpty(alt)) yz.Add(Yazi(alt, 12, "dugme-alt"));   // 2026-11-29 (fikir 22:06 #4): 11,5 basamak dışı ve HIG 11 alt sınırına yapışıktı → 12
+            if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); Olcum.Dugme("cip_" + L.Kaynak(t), null); a(); }));
             Erisim.Etiket(d, string.IsNullOrEmpty(alt) ? t : t + ", " + alt, "dugme", secili, a == null);
             Sigdir(d); return d;
+        }
+        // Çipin seçili hâlini yerinde yazar (çerçeve sınıfı, ✓, erişim durumu); sayfa kurulmadan aç/kapa için (2026-11-22, fikir 12:06 #6).
+        void CipDurum(VisualElement d, bool secili)
+        {
+            d.EnableInClassList("cip--secili", secili); var ic = d.Q(className: "cip-ic"); var tk = d.Q(className: "cip-tik");
+            if (secili && tk == null && ic != null) { tk = Ikon(Ikonlar.Tik, 16, d.ClassListContains("cip--anahtar") ? YAZI : KOYU); tk.AddToClassList("cip-tik"); ic.Insert(0, tk); }
+            else if (!secili && tk != null) tk.RemoveFromHierarchy();
+            var eb = d.userData as ErisimBilgi; if (eb != null) eb.secili = secili;
+        }
+        // Aç/kapa çipi (2026-12-03 inceleme, fikir 02:05 #1; §8.2 kural 6): Antrenman'da Top izi / Saha sınırı tek seçimli zorluk
+        // çipleriyle aynı sarıdaydı; ekranda beş sarı yüzey vardı ve oyuncu "Top izi"ni "Kolay" gibi dörtten bir seçim sanıyordu.
+        // Sarı yalnız birincil eylem + tek seçim + aktif sekme. Açık aç/kapa = cam yüzey + beyaz ✓ + kalın yazı (biçimle okunur,
+        // renkle değil); kapalı = bugünkü cam. Limon "sen/kazanç" rolünde olduğu için kenar rengi olarak kullanılmadı. Satır
+        // boyu yetmeyen yerde (Antrenman çip satırı) kullanılır; yer olan yerde AnahtarSatir tercih edilir.
+        VisualElement AnahtarCip(VisualElement d)
+        {
+            d.AddToClassList("cip--anahtar"); var tk = d.Q<Image>(className: "cip-tik"); if (tk != null) tk.tintColor = YAZI;
+            return d;
         }
         // Aç/kapa satırı (2026-11-10 inceleme, fikir 02:05 #2): Ayarlar'da Ses/Müzik/Titreşim/Hareket tek seçimli çiplerle aynı
         // görünüyordu (turuncu çerçeve + ✓) ve çip metni durumla değişiyordu ("Ses açık" ↔ "Ses kapalı"): eylem mi durum mu
         // okunmuyordu, "Titreşim açık" TR'de kesiliyordu. HIG kalıbı: solda sabit ad, sağda anahtar. Durum üç yolla okunur:
         // topun konumu, topta ✓ (renk körlüğü) ve anahtarın solunda "açık/kapalı" yazısı (Duraklat'taki "Ses: açık" yazılı satır
-        // kararıyla aynı dil). Bütün satır dokunma alanı (≥ 52 pt). a null ise pasif (ör. sistemden gelen Hareketi azalt).
+        // kararıyla aynı dil). Bütün satır dokunma alanı (≥ 56 pt). a null ise pasif (ör. sistemden gelen Hareketi azalt).
+        // İnceleme 2026-11-15 12:05 #4–#6: (1) satır artık ayrı cam düğme değil, §6.4 liste satırı (.liste-satir, ≥56); dört
+        // anahtar ListeGrup'la tek cam kartta, aralarında ayırıcı (iOS Ayarlar kalıbı). (2) Görünen "açık/kapalı" yazısı kalktı:
+        // durum topun konumu (biçim, renkten bağımsız) + açıkta ✓ ile görünür, erişim etiketi durumu yine söyler. (3) Dokununca
+        // top yerinde kayar (.18 sn, USS translate) ve ray solar; eskiden sayfa baştan kurulup top yeni yerde beliriyordu.
+        // Çağıranın sayfa yenilemesi DegistiSonra ile geçiş bitince gelir; hareketi azaltta geçiş 0 sn (USS .az-hareket).
         VisualElement AnahtarSatir(string ad, bool acik, Action a, string not = null)
         {
-            var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("anahtar-satir"); if (a == null) d.AddToClassList("anahtar-satir--pasif");
+            var d = new VisualElement(); d.AddToClassList("liste-satir"); d.AddToClassList("anahtar-satir"); if (a == null) d.AddToClassList("anahtar-satir--pasif");
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
             yz.Add(Yazi(ad, 15, "dugme-yazi")); if (!string.IsNullOrEmpty(not)) yz.Add(Yazi(not, 12, "dugme-alt"));
-            string durum = L.T(acik ? "açık" : "kapalı");
-            var dr = Yazi(durum, 13, "anahtar-durum"); dr.pickingMode = PickingMode.Ignore; d.Add(dr);
             var ray = new VisualElement(); ray.AddToClassList("anahtar"); if (acik) ray.AddToClassList("anahtar--acik"); ray.pickingMode = PickingMode.Ignore; d.Add(ray);
             var top = new VisualElement(); top.AddToClassList("anahtar-top"); top.pickingMode = PickingMode.Ignore; ray.Add(top);
-            if (acik) top.Add(Ikon(Ikonlar.Tik, 14, MUREKKEP));
-            if (a != null) d.AddManipulator(new Clickable(() => { Yerel.Hap("tick"); a(); }));
-            Erisim.Etiket(d, string.IsNullOrEmpty(not) ? ad : ad + ", " + not, "dugme", acik, a == null, durum);
+            var tik = Ikon(Ikonlar.Tik, 14, MUREKKEP); tik.pickingMode = PickingMode.Ignore; top.Add(tik); tik.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None;
+            string etiket = string.IsNullOrEmpty(not) ? ad : ad + ", " + not; bool durum = acik;
+            if (a != null) d.AddToClassList("basilir");
+            if (a != null) d.AddManipulator(new Clickable(() =>
+            {
+                Yerel.Hap("tick"); durum = !durum;
+                ray.EnableInClassList("anahtar--acik", durum); tik.style.display = durum ? DisplayStyle.Flex : DisplayStyle.None;
+                Erisim.Etiket(d, etiket, "dugme", durum, false, L.T(durum ? "açık" : "kapalı"));
+                a();
+            }));
+            Erisim.Etiket(d, etiket, "dugme", acik, a == null, L.T(acik ? "açık" : "kapalı"));
             return d;
         }
+        // Değerli satır (2026-11-16 inceleme, fikir 17:05 #6; iOS Ayarlar "Zil sesi: Yansıma ›" kalıbı): solda sabit ad, sağda
+        // seçili değer + ›; dokununca sıradakine döner. Üç kademeli küçük ses ayarı için ayrı başlık + çip satırı gerekmesin.
+        // Değer yazıyla görünür (renk yok), erişim etiketi yeni değeri söyler; tıkta tick. Bütün satır dokunma alanı (≥ 56 pt).
+        VisualElement DegerSatir(string ad, string[] degerler, int secili, Action<int> a)
+        {
+            var d = new VisualElement(); d.AddToClassList("liste-satir"); d.AddToClassList("anahtar-satir");
+            var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
+            yz.Add(Yazi(ad, 15, "dugme-yazi"));
+            int s = Mathf.Clamp(secili, 0, degerler.Length - 1);
+            // 2026-12-05 inceleme (fikir 07:09 #4): sağdaki "›" HIG'de "başka sayfaya gider" demek, burada değer yerinde dönüyordu
+            // (GitSatir'ın › işareti doğru kalır). İşaret kalktı; yeni değer .14 sn opaklıkla gelir (yalnız dokunuşta, USS geçişi),
+            // hareketi azaltta yalnız yazı değişir.
+            var dg = Yazi(degerler[s], 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() =>
+            {
+                Yerel.Hap("tick"); s = (s + 1) % degerler.Length; dg.text = degerler[s];
+                if (!Ayar.reduce) { dg.style.opacity = 0f; dg.schedule.Execute(() => dg.style.opacity = 1f).StartingIn(16); }
+                Erisim.Etiket(d, ad, "dugme", false, false, degerler[s]); a(s);
+            }));
+            Erisim.Etiket(d, ad, "dugme", false, false, degerler[s]);
+            return d;
+        }
+        // Git satırı (2026-11-28 finalize): DegerSatir görünüşü (solda ad, sağda değer + ›), dokununca başka yeri açar. Tek başına
+        // duran küçük hap düğmeler (Saha, Nasıl oynanır, Atölye yönlendirmesi) iPad'de sahipsiz yüzüyordu; liste satırı tam genişlik.
+        VisualElement GitSatir(string ad, string deger, Action a)
+        {
+            var d = new VisualElement(); d.AddToClassList("liste-satir"); d.AddToClassList("anahtar-satir");
+            var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
+            yz.Add(Yazi(ad, 15, "dugme-yazi"));
+            var dg = Yazi((string.IsNullOrEmpty(deger) ? "" : deger + "  ") + "›", 15, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
+            d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() => { Tik(); a(); }));
+            Erisim.Etiket(d, ad, "dugme", false, false, deger);
+            return ListeGrup(d);
+        }
+        // Maç uzunluğu + tahmini süre (2026-12-14, profil değerlendirmesi B6 "kısa oturum garantisi"): kısa oturumlu oyuncu maça
+        // girmeden ne kadar süreceğini görür. Süre tahmindir (5 sayı ~2 dk, Hızlı maç seçicisindeki "Yaklaşık 2 dakika" ile aynı;
+        // 11 ~5, 21 ~10 aynı orandan); TestFlight süre ölçümü gelince burası ayarlanır.
+        static string SayiSure(int n) { return L.T("{0} sayı · ~{1} dk", n, n <= 5 ? 2 : n <= 11 ? 5 : 10); }
+        // §6.4 grup: satırlar tek cam kartta, aralarında 1 pt ayırıcı (simgesiz satırda inset 16), son satırdan sonra yok.
+        VisualElement ListeGrup(params VisualElement[] satirlar)
+        {
+            var g = new VisualElement(); g.AddToClassList("liste-grup");
+            int n = 0;   // null satır atlanır (yalnız bazı cihazlarda olan satır, ör. iOS bildirimi; 2026-12-14)
+            for (int i = 0; i < satirlar.Length; i++)
+            {
+                if (satirlar[i] == null) continue;
+                if (n++ > 0) { var ay = new VisualElement(); ay.AddToClassList("liste-ayirac"); ay.pickingMode = PickingMode.Ignore; g.Add(ay); }
+                g.Add(satirlar[i]);
+            }
+            return g;
+        }
+        // Anahtar satırının sayfa yenilemesi: top kayarken sayfa baştan kurulmasın, geçiş (.18 sn) bitince. Hareketi azaltta hemen.
+        void DegistiSonra() { if (Ayar.reduce || kok == null) Degisti(); else kok.schedule.Execute(() => Degisti()).StartingIn(200); }
         // Sığdır (2026-10-26, r13): dar çiplerde (segment, tutuş) tek kelimelik etiket hece ortasından bölünmesin ("Chara cter",
         // "Shoe s"). Etiket tek satıra alınır; çipin iç genişliğine sığmıyorsa yazı boyutu en çok minOran'a kadar küçülür.
         // Neden kodda: Unity 6000.0'da USS'te otomatik yazı boyutu yok. Hesap her seferinde taban boyuttan yapılır (şimdiki
@@ -152,12 +273,23 @@ namespace BirdieSmash.Game
         void SozcukSigdir(Label l)
         {
             float taban = l.style.fontSize.value.value; if (taban <= 0) return;
+            // 2026-12-01 inceleme (fikir 02:06 #6, TAKILMA YOK): geri çağırım her yerleşim değişiminde (yalnız y kayması, kardeş
+            // büyümesi, zorluk satırı açılınca) metni Split ile bölüp ölçüyordu (her seferinde dizi + dizgiler). Genişlik, metin ve
+            // çözülmüş boyut aynıysa sonuç da aynı: atla. En uzun sözcük metin değişince bir kez bulunur. Boyut değişince bir tur
+            // daha koşar (eski davranıştaki doğrulama turu).
+            float sonW = -1, sonBoy = -1; string sonMetin = null, uzun = "";
             l.RegisterCallback<GeometryChangedEvent>(e =>
             {
                 float w = l.contentRect.width, simdi = l.resolvedStyle.fontSize; if (float.IsNaN(w) || w <= 1 || float.IsNaN(simdi) || simdi <= 0) return;
-                string uzun = ""; foreach (var sz in l.text.Split(' ', '\n')) if (sz.Length > uzun.Length) uzun = sz; if (uzun.Length < 2) return;
+                if (Mathf.Abs(w - sonW) < .5f && simdi == sonBoy && ReferenceEquals(l.text, sonMetin)) return;
+                if (!ReferenceEquals(l.text, sonMetin)) { uzun = ""; foreach (var sz in l.text.Split(' ', '\n')) if (sz.Length > uzun.Length) uzun = sz; }
+                sonW = w; sonBoy = simdi; sonMetin = l.text; if (uzun.Length < 2) return;
                 float gen = l.MeasureTextSize(uzun, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x * taban / simdi; if (gen <= 0) return;
                 float hedef = Mathf.Clamp(Mathf.Floor(taban * Mathf.Min(1, (w - 2) / gen) * 2) / 2, Mathf.Min(taban, YAZI_MIN), taban);
+                // 2026-11-19 inceleme (fikir 02:05 Ayarlar #1, r197 "Settings" 11 pt): büyümeyen etiketin genişliği yazının kendisi;
+                // oran hep 1'in az altında kalıp her GeometryChanged'de yarım punto indiriyordu (19 → 11, 16 yerleşim turu). Sözcük
+                // şimdiki boyutta zaten sığıyorsa küçültme yok; büyüme (kap genişleyince) serbest.
+                if (hedef < simdi && gen * simdi / taban <= w) return;
                 if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
             });
         }
@@ -165,11 +297,27 @@ namespace BirdieSmash.Game
         {
             float w = d.contentRect.width; if (float.IsNaN(w) || w <= 1 || taban <= 0) return;
             var ik = d.Q<Image>(null, "ikon");
-            if (ik != null && ik.parent != null && ik.parent.resolvedStyle.flexDirection == FlexDirection.Row) w -= ik.resolvedStyle.width + ik.resolvedStyle.marginLeft + ik.resolvedStyle.marginRight;
+            float ikPay = 0;
+            if (ik != null && ik.parent != null && ik.resolvedStyle.display != DisplayStyle.None && ik.parent.resolvedStyle.flexDirection == FlexDirection.Row) { ikPay = ik.resolvedStyle.width + ik.resolvedStyle.marginLeft + ik.resolvedStyle.marginRight; w -= ikPay; }
             float simdi = l.resolvedStyle.fontSize; if (float.IsNaN(simdi) || simdi <= 0) return;
             var olc = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
             float gen = olc.x * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
+            // 2026-11-14 (yasin: tasarım dili, r170 İngilizce maç kartı "Medi…"): dört eşit zorluk çipinde seçili çipin ✓'i yazının
+            // yerini yiyordu; en küçük boyutta da sığmayan seçili yazı kesiliyordu. Sığmıyorsa ✓ gizlenir, seçili durum turuncu çerçeve,
+            // dolgu ve kalın yazıyla okunur (docs/arayuz_tasarim_dili.md §3: "✓ ya da çerçeve"; ekran okuyucuda "seçili" kalır).
+            float enAz = Mathf.Min(taban, Mathf.Max(YAZI_MIN, Mathf.Round(taban * minOran)));
+            if (ikPay > 0 && ik.ClassListContains("cip-tik") && gen * enAz / taban > w - 2) { ik.style.display = DisplayStyle.None; w += ikPay; }
             float hedef = Mathf.Clamp(Mathf.Floor(taban * Mathf.Min(1, (w - 2) / gen) * 2) / 2, Mathf.Min(taban, Mathf.Max(YAZI_MIN, Mathf.Round(taban * minOran))), taban);   // 2026-10-27: küçülme de 11'in altına inmez
+            // Grup ölçüsü (2026-11-14 inceleme, fikir 02:05 #1; r168 İngilizce "Tournament" öbür üç saha adından küçüktü): satır
+            // "sigdir-grup" ise her çip kendi hedefini etikete yazar, satırdaki ana yazılar hedeflerin en küçüğünü alır. Eşit
+            // seçenek eşit görünür. Her çipin kendi hedefi taban boyuttan hesaplandığı için en küçük sabit kalır, döngü kurmaz.
+            if (d.parent != null && d.parent.ClassListContains("sigdir-grup") && l.ClassListContains("dugme-yazi"))
+            {
+                l.userData = hedef; float enK = hedef;
+                foreach (var kd in d.parent.Children()) { var kl = kd.Q<Label>(null, "dugme-yazi"); if (kl != null && kl.userData is float) enK = Mathf.Min(enK, (float)kl.userData); }
+                foreach (var kd in d.parent.Children()) { var kl = kd.Q<Label>(null, "dugme-yazi"); if (kl != null && kl != l && kl.userData is float && Mathf.Abs(kl.resolvedStyle.fontSize - enK) > .25f) kl.style.fontSize = enK; }
+                hedef = enK;
+            }
             if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
             // 2026-11-08 (yasin: "alanlarından butonlarda taşan"): en küçük boyutta da sığmayan yazı çipin dışına taşıyordu (r142 sap
             // çipleri "Kontrol +3 · drive −3" 103 > 77 pt). Alt yazı iki satıra sarılır; ana yazı kesilmez, "…" ile biter (tam metin
@@ -183,10 +331,22 @@ namespace BirdieSmash.Game
             var i = new Image { image = t, scaleMode = ScaleMode.ScaleToFit, tintColor = c }; i.AddToClassList("ikon");
             float s = Mathf.Round(pt * Mathf.Min(K, 1.6f)); i.style.width = s; i.style.height = s; i.pickingMode = PickingMode.Ignore; return i;
         }
+        // Durum işareti + yazı (2026-11-20 inceleme, fikir 17:06 #2): metindeki ✓/✗ öneki yazının TAMAMINI .sembol ile tema yazı
+        // tipine düşürüyordu (yan yana iki aile, rakam genişliği farklı, kalın sınıf etkisiz). İşaret dokudan ikon, yazı Nunito'da
+        // kalır (iOS Label: ikon + metin). Anlam yalnız renkte değil: tik/çarpı biçimi + yazı. Erişim etiketi çağıranda.
+        VisualElement IkonYazi(bool tik, string t, float px, string cls, Color c)
+        {
+            var s = new VisualElement(); s.AddToClassList("ikon-yazi"); s.pickingMode = PickingMode.Ignore;
+            var i = Ikon(tik ? Ikonlar.Tik : Ikonlar.Carpi, px, c); i.style.marginRight = 4; i.style.flexShrink = 0f; s.Add(i);
+            var l = Yazi(t, px, cls); l.style.whiteSpace = WhiteSpace.Normal; l.style.flexShrink = 1f; s.Add(l);
+            return s;
+        }
         VisualElement Kart(string cls = null) { var k = new VisualElement(); k.AddToClassList("kart"); if (cls != null) k.AddToClassList(cls); return k; }
         // Yatay sıra; varsayılan sınıf "secim" (çip sırası: büyük yazıda alt alta dizilir), başka sıralar kendi sınıfını verir.
         VisualElement Satir(string cls = "secim") { var s = new VisualElement(); s.AddToClassList("satir"); if (cls != null) s.AddToClassList(cls); return s; }
         Label Grup(string t) { var l = Yazi(t, 13, "grup"); Erisim.Etiket(l, t, "baslik"); return l; }
+        // Başlık + sağda sayaç (2026-11-21 inceleme, fikir 17:06 #5/#6): Kupa rafı kalıbı; Profil'de aynı tür bilgi tek biçimde.
+        VisualElement GrupSatir(string t, VisualElement sag) { var r = Satir("arali"); r.AddToClassList("grup-satir"); r.Add(Grup(t)); r.Add(sag); return r; }
         VisualElement Bosluk(float pt) { var b = new VisualElement(); b.style.height = pt; b.pickingMode = PickingMode.Ignore; return b; }
         // İlerleme çubuğu (XP, basamak): yüzde 0..1.
         VisualElement Cubuk(float oran, Color c, float h = 8)
@@ -195,13 +355,84 @@ namespace BirdieSmash.Game
             var d = new VisualElement(); d.AddToClassList("cubuk-dolu"); d.style.width = Length.Percent(Mathf.Clamp01(oran) * 100); d.style.backgroundColor = c; z.Add(d);
             return z;
         }
+        // 2026-11-30 (yasin, 1.0 öncesi: "sayfaların akıcı scrolları düzelmeli"): parmak kalktıktan sonraki eylemsiz kayma ve kenar
+        // esnemesi ScrollView'un içindeki zamanlayıcıyla 16 ms'de bir adım atıyordu (Unity 6000.0 varsayılanı). Menü kaydırırken
+        // 120 Hz'de (Kalite) kare 8,3 ms: içerik bir karede kayıp bir karede duruyor, ara ara üç kare bekliyordu; gözle titreme.
+        // 1 ms = her karede bir adım (adım zaten geçen süreyle hesaplanır, hız kare hızından bağımsız kalır). Ayar ilk dokunuşta,
+        // ScrollView'un kendi PointerDown'undan önce (kök TrickleDown) yazılır: setter zamanlayıcıyı hemen başlatıyor ve ilk
+        // çalışmada sınırlar henüz sıfırsa geri yaylanma kaydırma yerini (KaydirmaGeri, OrtayaKaydir) 0'a atardı; ScrollView'un
+        // PointerDown'u sınırları kurup bu zamanlayıcıyı duraklatır, bırakışta devam ettirir. Fare olayında ScrollView duraklatmaz,
+        // o yüzden yalnız dokunuşta. Her ata ScrollView'a (sayfa gövdesi + içteki yatay şerit) bir kez, değer zaten 1 ise yazılmaz.
+        static void AkiciAtalet(VisualElement t)
+        {
+            for (var p = t; p != null; p = p.hierarchy.parent) { var sv = p as ScrollView; if (sv != null && sv.elasticAnimationIntervalMs != 1) sv.elasticAnimationIntervalMs = 1; }
+        }
+        // 2026-11-30 akşam (yasin build 225'i denedi: "slide edip bıraktığımda ... pürüzsüz akmıyor"): bırakış hızı Unity'nin kendi
+        // hesabıyla tutarsızdı. ScrollView (6000.0 ApplyTouchScrolling) hızı olay başına kaymayı sabit 1/240 sn'ye bölüp her olayda
+        // %4 ağırlıkla ortalıyor; iPhone dokunuşu kare başına bir olay verdiği için (120/60 Hz) uzun sürüklemede içerik bırakınca
+        // parmağın 2-4 katı hıza sıçrıyor, kısa fiskede yarı hızda kalıyor; parmak durup kalkınca da hız sönmüyor, sayfa yine fırlıyor.
+        // Bırakış anında hız parmağın son 0,1 sn'lik gerçek yolundan (zaman damgalı) hesaplanıp ScrollView'a yazılır; yavaşlama
+        // (0,135/sn = iOS "normal") ve sınır davranışı Unity'de kalır. Alan özel (m_Velocity): yansıma, link.xml'de korunur; alan
+        // bulunamazsa (Unity sürümü değişti) Unity'nin kendi hızı kalır. Kök TrickleDown, ScrollView'un bırakış işleyicisinden önce.
+        const int FISKE_N = 16; static readonly float[] fiskeT = new float[FISKE_N]; static readonly Vector2[] fiskeP = new Vector2[FISKE_N];
+        static int fiskeYaz, fiskeSay, fiskePid = -1;
+        static readonly System.Reflection.FieldInfo svHiz = typeof(ScrollView).GetField("m_Velocity", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        static void FiskeBasla(int pid, Vector2 p) { fiskePid = pid; fiskeSay = 0; FiskeEkle(pid, p); }
+        static void FiskeEkle(int pid, Vector2 p)
+        {
+            if (pid != fiskePid) return;
+            fiskeYaz = (fiskeYaz + 1) % FISKE_N; fiskeT[fiskeYaz] = Time.unscaledTime; fiskeP[fiskeYaz] = p; if (fiskeSay < FISKE_N) fiskeSay++;
+        }
+        static void FiskeBirak(int pid, VisualElement hedef)
+        {
+            if (pid != fiskePid || fiskeSay == 0 || svHiz == null) { fiskePid = -1; return; }
+            fiskePid = -1;
+            ScrollView sv = null; for (var p = hedef; p != null && sv == null; p = p.hierarchy.parent) sv = p as ScrollView;
+            // Yalnız gerçekten sürüklenen ScrollView (içerik kabı işaretçiyi yakalamış): düğmeye dokunuşta hız yazılsaydı bir sonraki
+            // dokunuş "kaymayı durdur" sayılıp yutulurdu.
+            if (sv == null || sv.scrollDecelerationRate <= 0 || hedef != sv.contentContainer || !sv.contentContainer.HasPointerCapture(pid)) return;
+            float simdi = Time.unscaledTime, tSon = fiskeT[fiskeYaz]; Vector2 pSon = fiskeP[fiskeYaz];
+            Vector2 v = Vector2.zero;
+            if (simdi - tSon <= .06f)   // parmak son 60 ms içinde kıpırdadı; daha uzun durduysa bırakış hızı 0 (iOS gibi)
+            {
+                int eski = fiskeYaz;
+                for (int k = 1; k < fiskeSay; k++) { int i = (fiskeYaz - k + FISKE_N) % FISKE_N; if (tSon - fiskeT[i] > .1f) break; eski = i; }
+                float dt = tSon - fiskeT[eski];
+                if (dt < .015f) return;   // tek karelik dokunuş: ölçülecek yol yok, Unity'nin değeri kalır
+                v = (pSon - fiskeP[eski]) / dt;
+            }
+            v = -v; if (sv.mode == ScrollViewMode.Vertical) v.x = 0; else if (sv.mode == ScrollViewMode.Horizontal) v.y = 0;
+            v = Vector2.ClampMagnitude(v, 8000f);
+            svHiz.SetValue(sv, v);
+        }
         // Dikey kaydırmalı gövde; içerik en az görünür alan kadar uzun (alttaki "boşluk" esnesin, birincil düğme başparmak
         // bölgesine insin).
         ScrollView Kaydirma(VisualElement ebeveyn, bool tamBoy = false)
         {
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.AddToClassList("kaydir"); sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             sv.verticalScrollerVisibility = ScrollerVisibility.Hidden; sv.touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic;
-            sv.verticalScroller.valueChanged += v => Kalite.Hareket();   // parmak kalktıktan sonra süren eylemsiz kayma da yüksek hızda (Kalite)
+            // 2026-11-29 (yasin: "sayfalarda kaydırırken kasıyor gibi, her sayfa akıcı olmalı her telefonda"): kaydırma içerik kabının
+            // konumunu değiştirir; ipucu yokken UI Toolkit her karede kabın altındaki bütün öğelerin (uzun sayfada binlerce yazı
+            // dörtgeni) köşelerini CPU'da yeniden dönüştürüp GPU'ya yüklüyordu. GroupTransform kabı tek dönüşümle kaydırır, köşeler
+            // yerinde kalır. Yalnız dikey sayfa gövdesine: içteki yatay şeritler (Dolap) kendi kabını küçük maliyetle taşır.
+            sv.contentContainer.usageHints = UsageHints.GroupTransform;
+            // İnceleme 2026-11-20 22:10 (fikir 22:06 #6, HIG "kaydırma göstergesini koru"): Unity'nin masaüstü çubuğu gizli, yerine
+            // hiçbir şey yoktu; uzun sayfada (Seviye yolu, Kariyer, Ayarlar, büyük yazı) nerede olduğun görünmüyordu. iOS kalıbı: ince
+            // kapsül yalnız kaydırırken belirir, durunca 0,6 sn sonra solar. Yalnız değer değişince yazılır; boy değişmedikçe yerleşim
+            // yazılmaz (translate + opacity), ayırma yok. Hareketi azaltta solma geçişi yok (USS .az-hareket).
+            var gos = new VisualElement(); gos.AddToClassList("kaydir-gosterge"); gos.pickingMode = PickingMode.Ignore; sv.hierarchy.Add(gos);
+            float gosBoy = -1; bool gosAcik = false; IVisualElementScheduledItem gosSol = null;
+            sv.verticalScroller.valueChanged += v =>
+            {
+                Kalite.Hareket();   // parmak kalktıktan sonra süren eylemsiz kayma da yüksek hızda (Kalite)
+                float vh = sv.contentViewport.layout.height, ch = sv.contentContainer.layout.height, ust = sv.verticalScroller.highValue;
+                if (float.IsNaN(vh) || float.IsNaN(ch) || ch <= vh + 1 || ust <= 0) return;
+                float boy = Mathf.Round(Mathf.Max(24, vh * vh / ch));
+                if (boy != gosBoy) { gosBoy = boy; gos.style.height = boy; }
+                gos.style.translate = new Translate(0, (vh - boy) * Mathf.Clamp01(v / ust), 0);
+                if (!gosAcik) { gosAcik = true; gos.style.opacity = 1; }
+                if (gosSol == null) gosSol = gos.schedule.Execute(() => { gosAcik = false; gos.style.opacity = 0; }).StartingIn(600); else gosSol.ExecuteLater(600);   // her kaydırma solmayı 0,6 sn öteler
+            };
             if (tamBoy) sv.contentViewport.RegisterCallback<GeometryChangedEvent>(e => { float h = sv.contentViewport.layout.height; if (!float.IsNaN(h)) sv.contentContainer.style.minHeight = h; });
             ebeveyn.Add(sv); return sv;
         }
@@ -210,15 +441,26 @@ namespace BirdieSmash.Game
     // Koddan çizilen simgeler (beyaz + alfa; boya Image.tintColor). 96 px, 2×2 örnekleme ile kenar yumuşatma.
     public static class Ikonlar
     {
-        public static Texture2D Tik, Geri, Ileri, Halka, Disli, Kilit, Oyna, Kupa, Raket, Kisi, Tisort, Gradyan, YildizDolu, YildizBos, Yukari, Asagi, Yuz, Ayak, Tutus, Solma;
+        public static Texture2D Tik, Geri, Ileri, Halka, Disli, Kilit, Oyna, Kupa, Raket, Kisi, Tisort, Gradyan, YildizDolu, YildizBos, Yukari, Asagi, Yuz, Ayak, Tutus, Solma, Buyut, Arkadas, Arti;
+        // 2026-11-23 alt bant (yasin: "ikonlar daha minimalist olabilir"): sekme simgeleri tek kalınlıkta çizgi (iOS SF Symbols
+        // kalıbı); dolu simgeler menünün içinde (Oyna düğmesi, karolar) kalır. Önizleme menu-ux-ui-2026-11-23/sekme_ikon.png.
+        public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket, Kalem;
+        public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
-        public static Texture2D Tuy, Simsek, Hedef, Gunes, Carpi, AcikKilit, EgikLimon, EgikLimonKucuk, Plaka, Serit, AltinKaro, Parilti, Isinlar, Isik, GunesDisk, AltinIz;
+        public static Texture2D Tuy, Simsek, Hedef, Gunes, Carpi, AcikKilit, EgikLimonKucuk, Plaka, Serit, Parilti, Isinlar, Isik, GunesDisk;
         static bool hazir;
+        // 2026-12-02 inceleme (fikir 07:06 #5, TAKILMA YOK): ~31 simge ve düğme dokusu açılış karesinde CPU'da çiziliyor; süre
+        // bilinmiyordu. Önce ölçülür (Ayarlar > Tanı, FPS katmanı açıkken "Simgeler: N ms"); 20 ms'yi aşarsa Editor'de PNG'ye fırınlanır.
+        public static float HazirlaMs = -1f;
         public static void Hazirla()
         {
             if (hazir) return; hazir = true;
+            var sw = System.Diagnostics.Stopwatch.StartNew(); HazirlaIc(); HazirlaMs = (float)sw.Elapsed.TotalMilliseconds;
+        }
+        static void HazirlaIc()
+        {
             Tik = Ciz((x, y) => Cizgi(x, y, -.62f, .02f, -.15f, -.45f, .15f) || Cizgi(x, y, -.15f, -.45f, .66f, .52f, .15f));
             Geri = Ciz((x, y) => Cizgi(x, y, .28f, .62f, -.26f, 0, .13f) || Cizgi(x, y, -.26f, 0, .28f, -.62f, .13f));
             Ileri = Ciz((x, y) => Cizgi(x, y, -.28f, .62f, .26f, 0, .13f) || Cizgi(x, y, .26f, 0, -.28f, -.62f, .13f));
@@ -233,7 +475,7 @@ namespace BirdieSmash.Game
                 bool govde = Mathf.Abs(x) < .58f && y > -.82f && y < .08f && !((x * x + (y + .34f) * (y + .34f)) < .02f);
                 float r = Mathf.Sqrt(x * x + (y - .1f) * (y - .1f)); bool kulp = y > .05f && Mathf.Abs(r - .36f) < .11f;
                 return govde || kulp;
-            });
+            }, 0, .12f);
             Oyna = Ciz((x, y) => { float x0 = -.42f, x1 = .66f; if (x < x0 || x > x1) return false; float h = .62f * (x1 - x) / (x1 - x0); return Mathf.Abs(y) < h; });
             Kupa = Ciz((x, y) =>
             {
@@ -254,12 +496,40 @@ namespace BirdieSmash.Game
             {
                 bool govde = Mathf.Abs(x) < .42f && y > -.78f && y < .55f; bool kol = y < .55f && y > .1f && Mathf.Abs(x) < .82f && (y - .1f) > (Mathf.Abs(x) - .42f) * -.2f && Mathf.Abs(x) - .42f < (y - .05f) * .9f;
                 bool yaka = x * x + (y - .62f) * (y - .62f) < .2f * .2f; return (govde || kol) && !yaka;
-            });
+            }, 0, .11f);
             Kisi = Ciz((x, y) =>
             {
                 bool bas = (x * x + (y - .42f) * (y - .42f)) < .29f * .29f; float sx = x / .72f, sy = (y + .82f) / .72f;
                 bool omuz = sx * sx + sy * sy < 1 && y > -.86f && y < .02f; return bas || omuz;
+            }, 0, .08f);
+            const float W = .075f;
+            System.Func<float, float, float, float, float, bool> Hal = (x, y, cx, cy, r) => Mathf.Abs(Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r) < W;
+            // 2026-11-30 (yasin, yakın çekim: "tam merkezde olmalı ikonlar"): üçgen .11 birim (28 pt simgede 1,5 pt) sağdaydı; kutusu
+            // artık ortada, ağırlık merkezi için yalnız .04 sağ pay.
+            SekmeOyna = Ciz((x, y) => Hat(x, y, W, true, -.45f, .58f, .53f, 0, -.45f, -.58f));
+            SekmeKupa = Ciz((x, y) => (Mathf.Abs(x) > .46f && Hal(Mathf.Abs(x), y, .6f, .5f, .16f)) || (y < .28f && Hal(x, y, 0, .28f, .46f))
+                || Hat(x, y, W, false, -.46f, .28f, -.46f, .72f, .46f, .72f, .46f, .28f) || Cizgi(x, y, 0, -.18f, 0, -.56f, W) || Cizgi(x, y, -.3f, -.62f, .3f, -.62f, W));
+            SekmeTisort = Ciz((x, y) => Hat(x, y, W, false, -.2f, .64f, -.44f, .64f, -.8f, .3f, -.6f, .08f, -.42f, .2f, -.42f, -.7f, .42f, -.7f, .42f, .2f, .6f, .08f, .8f, .3f, .44f, .64f, .2f, .64f)
+                || (y < .64f && Hal(x, y, 0, .64f, .2f)));
+            SekmeKisi = Ciz((x, y) => Hal(x, y, 0, .36f, .25f) || (y > -.74f && Hal(x, y, 0, -.74f, .6f)));
+            // 2026-12-05 Profil kartında ad düzenleme: çizgi kalem (sekme simgeleriyle aynı kalınlık), 45° eğik gövde + uç + yüksük çizgisi.
+            Kalem = Ciz((x, y) => Hat(x, y, W, true, -.66f, -.66f, -.54f, -.26f, .4f, .68f, .68f, .4f, -.26f, -.54f) || Cizgi(x, y, .2f, .48f, .48f, .2f, W));
+            // 2026-11-26 (yasin: raket görseli daha gerçekçi): gerçek oranlı raket, çizim ve gerekçe RaketCizim.SekmeIc'te. Önceki 34° eğik
+            // oval kafa raket boyunun yarısıydı, büyüteç/tenis raketi gibi okunuyordu.
+            SekmeRaket = Ciz((x, y) => RaketCizim.SekmeIc(x, y, W));
+            // Arkadaş maçı (2026-11-21): iki kişi, arkadaki biraz küçük ve sağda (Kisi'nin biçimi; arada boşluk ki iki figür okunur).
+            Arkadas = Ciz((x, y) =>
+            {
+                System.Func<float, float, float, bool> kisi = (cx, cy, k) =>
+                {
+                    float px = (x - cx) / k, py = (y - cy) / k; bool bas = (px * px + (py - .42f) * (py - .42f)) < .29f * .29f;
+                    float sx = px / .72f, sy = (py + .82f) / .72f; return bas || (sx * sx + sy * sy < 1 && py > -.86f && py < .02f);
+                };
+                bool on = kisi(-.26f, -.06f, .78f), arka = kisi(.36f, .08f, .66f);
+                bool kenar = kisi(-.26f, -.06f, .9f) && !on;   // öndekinin çevresinde ince boşluk: arkadaki onun arkasında kalır
+                return on || (arka && !kenar && !on);
             });
+            Arti = Ciz((x, y) => (Mathf.Abs(x) < .12f && Mathf.Abs(y) < .66f) || (Mathf.Abs(y) < .12f && Mathf.Abs(x) < .66f));
             // Kariyer yıldızları (2026-10-26): alınan dolu, alınmayan yalnız çerçeve (renk körlüğü: biçim farkı, renk değil).
             YildizDolu = Ciz((x, y) => Yildiz(x, y, .92f)); YildizBos = Ciz((x, y) => Yildiz(x, y, .92f) && !Yildiz(x, y, .58f));
             // Stat çubuğunun artı/eksi işareti (2026-10-26, ekipman v2 ▲ ▼): glif değil çizim (yazı tipinde olmayabilir); yönü
@@ -267,6 +537,8 @@ namespace BirdieSmash.Game
             Yukari = Ciz((x, y) => y > -.55f && y < .6f && Mathf.Abs(x) < (.6f - y) * .62f); Asagi = Ciz((x, y) => y < .55f && y > -.6f && Mathf.Abs(x) < (y + .6f) * .62f);
             // Vitrin odak düğmeleri (2026-11-07 stüdyo incelemesi AD2): yazı yerine simge; "Face" kategori satırında da yazıyordu.
             // Yüz = halka baş + iki göz + gülüş; Ayak = ayakkabı silueti (taban + burun); Tutuş = sargılı raket sapı (eğik boşluklar).
+            // 2026-11-19 Dolap "İncele" (büyüt): dört köşe ayracı, sistemin tam ekran simgesi kalıbı.
+            Buyut = Ciz((x, y) => { float ax = Mathf.Abs(x), ay = Mathf.Abs(y); return ax > .25f && ay > .25f && ax < .75f && ay < .75f && (ax > .6f || ay > .6f); });
             Yuz = Ciz((x, y) =>
             {
                 float r = Mathf.Sqrt(x * x + y * y); bool halka = Mathf.Abs(r - .74f) < .12f;
@@ -280,7 +552,7 @@ namespace BirdieSmash.Game
                 float ex = (x - .12f) / .7f, ey = (y + .42f) / .42f; bool burun = y >= -.42f && ex * ex + ey * ey < 1;
                 bool bag = Cizgi(x, y, -.1f, .08f, .18f, -.06f, .05f);
                 return (taban || topuk || burun) && !bag;
-            });
+            }, .06f, .14f);
             Tutus = Ciz((x, y) =>
             {
                 bool sap = Mathf.Abs(x) < .24f && y > -.86f && y < .5f && Mathf.Repeat(y - x * .9f + 2, .3f) > .07f;
@@ -290,7 +562,7 @@ namespace BirdieSmash.Game
             // Alt sayfa kaydırma solması (2026-11-07 UX2): kart renginde (#261A30) aşağı doğru opaklaşan 1×32 şerit; içerik
             // sürüyorsa listenin altında durur ("Hard" yarım kesik görünüp hata sanılıyordu, Saha bölümü fark edilmiyordu).
             Solma = new Texture2D(1, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            for (int i = 0; i < 32; i++) Solma.SetPixel(0, i, new Color(0x26 / 255f, 0x1A / 255f, 0x30 / 255f, Mathf.SmoothStep(1, 0, i / 31f)));
+            for (int i = 0; i < 32; i++) Solma.SetPixel(0, i, new Color(0x1A / 255f, 0x3F / 255f, 0x95 / 255f,   /* 2026-11-22 Stadyum Pop: alt sayfa #1A3F95 */ Mathf.SmoothStep(1, 0, i / 31f)));
             Solma.Apply(false, true);
             // Oyna sekmesinin zemini: USS'te gradyan yok. 2026-10-26: renk ve duraklar yön A'ya göre YayinDokulari'nda.
             Gradyan = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -298,7 +570,10 @@ namespace BirdieSmash.Game
         }
 
         // ---- Yayın Gecesi dokuları ----
-        static readonly Color NAVY = Kit.Hex("#261A30"), NAVY2 = Kit.Hex("#33233F"), INK = Kit.Hex("#1A1221");   // 2026-10-27 yön C: kart, düğme, zemin (adlar A'dan)
+        // Cam plaka (2026-11-14 gece, docs/arayuz_tasarim_dili.md §6): menu_stil.uss --cam2 / --cam ile aynı iki değer; doku
+        // dikey degrade (üst açık, alt koyu) ve yarı saydam, salonun ışığı arkadan sezilir. Opaklık .84/.80: yazı okunur kalır.
+        static readonly Color CAM_UST = new Color(34 / 255f, 84 / 255f, 190 / 255f, .90f), CAM_ALT = new Color(18 / 255f, 46 / 255f, 126 / 255f, .86f);   // 2026-11-22 Stadyum Pop: lacivert-mavi panel
+        static readonly Color NAVY = Kit.Hex("#1B4197"), NAVY2 = Kit.Hex("#1E4DB3"), INK = Kit.Hex("#163C8E");   // 2026-11-22 Stadyum Pop: INK = Oyna zemininin alt koyu mavisi   // 2026-10-27 yön C: kart, düğme, zemin (adlar A'dan)
         static void YayinDokulari()
         {
             // Oyna zemini (yön A a-fade): üstte koyu (durum çubuğu ve üst şerit okunsun), ortada saydama yakın (afiş ve salon),
@@ -332,7 +607,17 @@ namespace BirdieSmash.Game
             // 2026-10-27 yön C: limon yerine gün batımı degradesi (UiKok.CTA_UST/ORTA/ALT, yukarıda); ad geriye uyum için aynı.
             // 2026-10-29 Tüycükler: Egik artık eğik değil, yuvarlak köşeli jöle düğme (aşağıda); ad ve dilimler geriye uyum için aynı.
             // 2026-11-06 ince kenar (yasin: "profesyonel ve lightweight"): alttaki 5 pt koyu dudak kalktı (golge 0); derinlik degradeden.
-            EgikLimon = Egik(96, 160, 28, UiKok.CTA_UST, UiKok.CTA_ORTA, UiKok.CTA_ALT, 0);
+            // 2026-11-22 Stadyum Pop: koyu sarı alt dudak geri geldi (boyun %10'u; 3B tıknaz düğme), kontur USS'te mürekkep.
+            // 2026-11-29 inceleme (fikir 17:06 #6): Oyna artık JoleSariBuyuk; EgikLimon, AltinKaro ve AltinIz hiçbir yerde kullanılmıyordu
+            // ama her açılışta ana iş parçacığında piksel piksel üretiliyordu (~78 bin örnek, ~110 KB). Üretimleri kalktı; Egik, EgikDugme için durur.
+            // 2026-11-29 (yasin düğme seçimi 1–4 "B · Konsept birebir", ChatGPT konsepti): parlak yuvarlak yüzey, üst yarıda beyaz
+            // parlama, sol üstte yansıma çizgisi, altta koyu taban. Önerim parlaksız C idi (§10.1 jenerik kalıp); seçim onun, burada
+            // birebir. Yazı, simge ve durumlar kodda kalır; doku yalnız yüzey. Yarıçap doku pikseli (USS dilim ölçeği 0,5 → 2 piksel/pt).
+            JoleSariBuyuk = Jole(64, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f);   // Oyna (80 pt; kısa ekranda 68)
+            JoleSari = Jole(44, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f);        // birincil 56 pt, dişli, sekme hapı
+            JoleCam = Jole(32, new Color(.27f, .50f, .90f, .96f), new Color(.11f, .31f, .72f, .96f), Kit.Hex("#14306F"), .32f);   // ikincil kutucuk
+            JoleAcik = Jole(44, Kit.Hex("#F6F8FF"), Kit.Hex("#D8E2FA"), Kit.Hex("#9FB4E6"), .7f);        // Tüy/profil hapı
+            JoleSariDuz = JoleSari; JoleAcikDuz = JoleAcik;   // 2026-11-30: bütün yüzeyler tabansız, ayrı doku gerekmez (aşağıda Jole)
             // Etiket şeridi (a-kick "SIRADAKİ MAÇ"): düz limon, küçük eğim (−12°), 22 pt.
             // 2026-10-27 yön C: dolgusuz altın çerçeve + altın yazı (C taslağı .etk span); ekranda tek doygun dolgu OYNA kalsın.
             // 2026-10-29 Tüycükler: eğik şerit yerine hap (yarıçap 20 doku pikseli; USS .serit yan dilimi 22). Dolgusuz altın çerçeve aynı.
@@ -340,13 +625,11 @@ namespace BirdieSmash.Game
                 (x, y) => new Color(UiKok.ALTIN.r, UiKok.ALTIN.g, UiKok.ALTIN.b, .10f), new Color(UiKok.ALTIN.r, UiKok.ALTIN.g, UiKok.ALTIN.b, 1), 3);
             // Yayın plakası (a-plate): üç köşe 14 pt yuvarlak, sağ alt 18 pt kesik; soldan sağa navy2 → navy; 1 pt ince çerçeve.
             // 2026-10-29 Tüycükler: sağ alt kesik kalktı, dört köşe yuvarlak; altta 6 doku pikseli (3 pt) koyu "dudak" (jöle kart).
-            Plaka = Sekil(96, 96, (x, y, ic) => PlakaIc(x, y, 96, 96, ic), (x, y) => { var c = Color.Lerp(new Color(NAVY2.r, NAVY2.g, NAVY2.b, .97f), new Color(NAVY.r, NAVY.g, NAVY.b, .95f), x / 96f); return c; }, new Color(1, 1, 1, .10f), 2);   // 2026-11-06: alt dudak kalktı, eşit 1 pt kenar
+            Plaka = Sekil(96, 96, (x, y, ic) => PlakaIc(x, y, 96, 96, ic), (x, y) => Color.Lerp(CAM_ALT, CAM_UST, y / 95f), new Color(1, 1, 1, .16f), 2);   // 2026-11-06: alt dudak kalktı, eşit 1 pt kenar   // 2026-11-14 gece: cam (§6), üstten alta açık→koyu, kenar .16
             // Şimdiki basamak (a-pips .cur): limon / soluk limon çapraz çizgi; düz renk yerine desen, yalnız renkle değil.
             Serit = new Texture2D(96, 10, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             var sp = new Color32[96 * 10]; for (int y = 0; y < 10; y++) for (int x = 0; x < 96; x++) { bool on = Mathf.Repeat(x + y * .36f, 12) < 6; sp[y * 96 + x] = on ? (Color32)LIMON_D : (Color32)new Color(LIMON_D.r, LIMON_D.g, LIMON_D.b, .35f); }
             Serit.SetPixels32(sp); Serit.Apply();
-            // Günün maçı kutucuğu (a-tile--gold): sol üstten altın %16 → %60'ta lacivert. Köşe yuvarlaması USS border-radius'ta.
-            AltinKaro = Sekil(64, 64, (x, y, ic) => true, (x, y) => { float k = Mathf.Clamp01(((x / 64f) + (1 - y / 64f)) / 2 / .6f); return Color.Lerp(Color.Lerp(NAVY, UiKok.ALTIN, .16f), NAVY, k); }, Color.clear, 0);
             // Işık süpürmesi (a-cta::after): beyaz, eğik, iki yandan sönen bant.
             Parilti = Sekil(64, 64, (x, y, ic) => true, (x, y) => { float k = (x - (y - 32) * .36f) / 64f; float a = Mathf.Clamp01(1 - Mathf.Abs(k - .5f) * 2); return new Color(1, 1, 1, a * a * .55f); }, Color.clear, 0);
             // Maç sonu ışınları (a-rays): 18 ışın, merkezden dışa sönen; Hud döndürür (hareketi azaltta yok).
@@ -379,10 +662,8 @@ namespace BirdieSmash.Game
                 GunesDisk = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
                 GunesDisk.SetPixels32(px2); GunesDisk.Apply(false, true);
             }
-            // Raket izi (perde P_IZ #F9D272): soldan sağa belirip uca doğru parlayan altın çizgi; bant kenarının yanında.
-            AltinIz = Sekil(128, 8, (x, y, ic) => true, (x, y) => { float k = x / 128f, d = 1 - Mathf.Abs(y - 4) / 4f; return new Color(UiKok.ALTIN.r, UiKok.ALTIN.g, UiKok.ALTIN.b, k * k * Mathf.Clamp01(d * 1.6f)); }, Color.clear, 0);
         }
-        static readonly Color LIMON_D = Kit.Hex("#FFA04D");   // 2026-10-27 yön C: şimdiki basamak deseni turuncu (seçili/şimdi rengi); ad A'dan
+        static readonly Color LIMON_D = Kit.Hex("#FFC93C");   // 2026-11-22 Stadyum Pop sarı   // 2026-10-27 yön C: şimdiki basamak deseni turuncu (seçili/şimdi rengi); ad A'dan
         // Yuvarlak köşeli kutu (r doku pikseli) + ince çerçeve: IMGUI maç sonu kartları ve düğmeleri için (GUIStyle.border = r+2,
         // 9 dilim). IMGUI'de 1 doku pikseli = 1 ekran pikseli olduğu için Hud ölçek değişince yeniden üretir.
         public static Texture2D Kutu(int r, Color dolgu, Color cerceve, float kalin)
@@ -407,6 +688,28 @@ namespace BirdieSmash.Game
                 float v = 1 - y / (float)h; Color c = v < .55f ? Color.Lerp(ust, orta, v / .55f) : Color.Lerp(orta, alt, (v - .55f) / .45f);
                 if (golge > 0 && y < golge) c = Color.Lerp(c, Color.black, .30f); return c;
             }, Color.clear, 0);
+        }
+        // Parlak düğme yüzeyi (2026-11-29 konsept birebir). Kare doku, 9 dilim (dilim = r): köşeler sabit, orta satır/sütun gerilir.
+        // Parlama ve yansıma çizgisi üst dilimde ve sol üst köşede durur ki gerilince bozulmasın; taban (r/4) alt dilimde.
+        // tabansız sürüm önce yalnız alt çubuk ve sekme hapındaydı (2026-11-29, yasin alt bant görseli: "altlarındaki gölgeyi kaldırsak, beğenmedim; ikonlar ortalı olmalı"): alt
+        // sekme çubuğu ve seçili sekme hapı koyu taban bandı olmadan; bant hapın görsel ortasını yukarı kaydırıyor, simge aşağıda
+        // duruyormuş gibi görünüyordu. Diğer düğmeler basılabilir yüzey olarak tabanını korur.
+        // 2026-11-30 (yasin: "buton tiplerindeki gölgeleri de kaldıralım, gölgeler kalitesiz gösteriyor"): koyu taban bandı hiçbir
+        // yüzeyde yok (Oyna, birincil, cam kutucuk, üst haplar, dişli, çipler). taban rengi imzada kalır: çağrılar değişmesin,
+        // karar geri dönerse tek satır. Basılma hissi basış animasyonundan gelir (USS :active), banttan değil.
+        static Texture2D Jole(int r, Color ust, Color alt, Color taban, float parlak)
+        {
+            int n = 2 * r + 8, tb = 0;
+            return Sekil(n, n, (x, y, ic) => YuvarlakIc(x, y, n, n, r, ic), (x, y) =>
+            {
+                if (y < tb) return taban;
+                float k = (y - tb) / (n - tb); Color c = Color.Lerp(alt, ust, k);
+                // üst parlama: içe çekilmiş yuvarlak bant, aşağı doğru sönen beyaz
+                if (YuvarlakIc(x - r * .22f, y - n * .55f, n - r * .44f, n * .45f - r * .14f, r * .7f, 0)) c = Color.Lerp(c, Color.white, parlak * Mathf.Clamp01((y - n * .55f) / (n * .3f)) * .8f + parlak * .2f);
+                // yansıma çizgisi: sol üst köşede kısa beyaz kapsül
+                float cy = n - r * .36f; if (Cizgi(x, y, r * .5f, cy - r * .03f, r * .92f, cy + r * .05f, r * .085f)) c = Color.Lerp(c, Color.white, .85f);
+                return c;
+            }, new Color(1, 1, 1, .35f), 2);
         }
         static bool YuvarlakIc(float x, float y, float w, float h, float r, float ic)
         {
@@ -458,11 +761,23 @@ namespace BirdieSmash.Game
             }
             return ic;
         }
+        // Çoklu çizgi (sekme simgeleri): noktalar x0,y0,x1,y1…; kapali ise son nokta ilkine bağlanır.
+        static bool Hat(float x, float y, float yari, bool kapali, params float[] p)
+        {
+            int n = p.Length / 2, m = kapali ? n : n - 1;
+            for (int i = 0; i < m; i++) { int j = (i + 1) % n; if (Cizgi(x, y, p[2 * i], p[2 * i + 1], p[2 * j], p[2 * j + 1], yari)) return true; }
+            return false;
+        }
         static bool Cizgi(float x, float y, float ax, float ay, float bx, float by, float yari)
         {
             float vx = bx - ax, vy = by - ay, wx = x - ax, wy = y - ay; float t = Mathf.Clamp01((wx * vx + wy * vy) / (vx * vx + vy * vy));
             float dx = wx - vx * t, dy = wy - vy * t; return dx * dx + dy * dy < yari * yari;
         }
+        // Kaydırılmış çizim (2026-11-13, yasin: "menülerdeki buton içerisindeki resource'ların kayıp kaymadığını görüntüle"): ayakkabı,
+        // kilit, tişört ve kişi simgeleri kendi çerçevelerinde aşağıda (ayakkabı sol altta) çiziliyordu; 44 pt'lik kare düğmede ve
+        // kariyer basamağı halkasında simge ortadan kaymış görünüyordu. Biçim aynı kalır, sınır kutusu ortaya taşınır (dx, dy birim
+        // çerçevede; ölçü: tool/unity_test yerine 200×200 örnekle bbox merkezi).
+        static Texture2D Ciz(Func<float, float, bool> ic, float dx, float dy) { return Ciz((x, y) => ic(x - dx, y - dy)); }
         static Texture2D Ciz(Func<float, float, bool> ic)
         {
             const int n = 96; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };

@@ -48,15 +48,29 @@ namespace BirdieSmash.Game
             bool oyunda = root != null && root.ekran == Ekran.Oyun && !root.paused;
             // Menü yalnız hareket sürerken yüksek hızda (2026-10-28, yasin "her yerde smooth"): kaydırma, sürükleme, USS geçişi
             // ya da perde HAREKET_SURE içinde olduysa ProMotion'da 120, durunca 60 (pil). Durağan menü eskisi gibi 60.
-            bool menuHareket = !oyunda && Time.unscaledTime - hareketSon < HAREKET_SURE;
+            // 2026-11-29 (yasin: "titrer kasar gibi kayıyor"): parmak ekranda durunca (yavaş kaydırmada duraklama) 0,5 sn sonra 60'a
+            // iniyor, parmak yeniden kıpırdayınca 120'ye çıkıyordu; iOS her geçişte kare temposunu yeniden kurar, kaydırma sarsılır.
+            // Parmak ekrandayken (Basili) hız düşmez; bırakınca HAREKET_SURE 1,5 sn: fiskeler arası 60'a inip geri çıkmaz.
+            if (Basili && (oyunda || Time.unscaledTime - hareketSon > 5f)) Basili = false;   // bırakış olayı kaçarsa (sahne değişimi) takılı kalmasın
+            bool menuHareket = !oyunda && (Basili || Time.unscaledTime - hareketSon < HAREKET_SURE || Time.unscaledTime - canliSon < HAREKET_SURE);
             int hz = EkranHz(), hedef = 60;
             if ((oyunda || menuHareket) && !Kilitli && !yuksekKapali && !dusukGuc && Isil < 2 && Basamak == 2 && tavan == 2 && hz >= 90) hedef = Mathf.Min(120, hz);
-            if (Application.targetFrameRate != hedef) Application.targetFrameRate = hedef;
+            if (Application.targetFrameRate != hedef) { Cokme.Olay("hedef kare " + Application.targetFrameRate + " → " + hedef); Application.targetFrameRate = hedef; }
             // Duraklatmada çizim yarı hızda (2026-11-07 inceleme, fikir 00:03 #4 küçültülmüş): sahne donuk ama kort, tribün ve gölge
             // her kare yeniden çiziliyordu. renderFrameInterval 2 = 30 fps çizim, Update/dokunuş 60 Hz kalır; duraklat menüsüne
             // dokunulunca (Hareket) hemen tam hıza döner. Menüde "8 sn dokunulmazsa" yapılmadı: canlı afiş 30'da kesik görünebilir.
-            bool durgun = root != null && root.ekran == Ekran.Oyun && root.paused && !menuHareket && !Kilitli;
-            int aralik = durgun ? 2 : 1;
+            // 2026-11-14 inceleme (fikir 12:05 #3): menüde de, 3B hareketli öğe görünmüyorken (VS afişi Oyna'da, Dolap vitrini
+            // Soyunma'da kapalı) MENU_DURGUN boyunca hiçbir dokunuş/kaydırma/USS geçişi olmadıysa çizim yarı hızda (Kariyer, Profil,
+            // Atölye, sayfalar). Eşik 0,5 sn değil 3 sn: ScrollView ataletle dokunuşsuz kayar, 3 sn'de durmuş olur; afişin kesik
+            // görünme kaygısı (7 Kas) afiş açıkken bu kural uygulanmadığı için geçerli. Dokunuş anında tam hıza döndürür.
+            // 2026-11-23 inceleme (fikir 12:06 #2): ödül anları (seviye, tur töreni, tüy uçuşu) Canli() çağırır; dokunuşsuz 3 sn
+            // sonra açılan seviye anı yarı hızda çizilmesin diye Canli de durgunluğu bozar.
+            // 2026-11-27 KAPANDI (yasin'in kaydı: Sonsuz rallide smaç kaydırması sistem hareketine takılıp oyun duraklayınca ekran
+            // donup saniyede 30 kez siyah yanıp söndü, duraklat menüsü hiç çizilmedi, uygulamadan çıkıp dönmek düzeltmedi). iPhone'da
+            // (Metal, ProMotion) renderFrameInterval 2 atlanan karelerde boş drawable sunuyor; Linux CI turu bunu göstermiyordu.
+            // Yarı hızlı çizim tümüyle kalktı: tasarruf küçüktü (duran sahne), bedeli oyunun donmuş görünmesi. Hedef kare hızı
+            // (60/120, yukarısı) pil tasarrufunu taşımaya devam eder. Yukarıdaki 7 ve 14 Kas notları karar geçmişidir.
+            const int aralik = 1;
             if (UnityEngine.Rendering.OnDemandRendering.renderFrameInterval != aralik) UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = aralik;
         }
 
@@ -70,11 +84,25 @@ namespace BirdieSmash.Game
             else isilIyi = 0;
         }
 
-        const float HAREKET_SURE = .5f; static float hareketSon = -99;
+        // 2026-11-30 (yasin, 1.0 öncesi, ikinci şikâyet): HAREKET_SURE 1,5 sn iken menüde gezinirken (okuma, düşünme) hız sık sık
+        // 60'a inip ilk dokunuşta 120'ye çıkıyordu; iOS her geçişte kare temposunu yeniden kurar ve kaydırmanın ilk kareleri
+        // sarsılır. Ayrıca ScrollView fiske hızını olay başına kaymadan ölçer: hız değişince aynı fiske farklı uzaklığa gider.
+        // 8 sn: menüde gezinme boyunca 120'de sabit, uzun duruşta (pil) 60. Ağır iş eşiği AGIR_BEKLE ayrı, değişmedi.
+        const float HAREKET_SURE = 8f, MENU_DURGUN = 3f; static float hareketSon = -99; public static bool Basili;
         // Menü bir şey kıpırdattığında çağırır (UiKok: dokunma/sürükleme/tekerlek/USS geçişi; Hud: perde).
         public static void Hareket() { hareketSon = Time.unscaledTime; }
+        // 2026-11-19 (yasin: "sevinç hareketlerinin fps'lerini yükseltelim"): sevinç maç sonunda (Bitti) ve Dolap önizlemesinde
+        // menü sayılıyordu, dokunulmadıkça 60 Hz'de kalıyordu; ProMotion'da kollar ve dans kesik görünüyordu. Sevinç oynarken
+        // her kare çağrılır, hız yüksek basamağın koşullarıyla (ısı, düşük güç, basamak 2, ≥ 90 Hz) 120'ye çıkar. Hareket()'ten
+        // ayrı: MenuDurgun'u bozmaz (Sfx ses sentezi sırası menü kıpırdamasını bekler, sevinci değil).
+        public static void Canli() { canliSon = Time.unscaledTime; }
+        static float canliSon = -99;
         // Menü son HAREKET_SURE içinde kıpırdamadı mı (Sfx ek ses sırası bunu bekler: kaydırma sırasında sentez yok, 2026-11-12).
-        public static bool MenuDurgun { get { return Time.unscaledTime - hareketSon >= HAREKET_SURE; } }
+        // 2026-11-29 (yasin: "sayfalarda kaydırırken kasıyor gibi"): eşik HAREKET_SURE (0,5 sn) idi. Kaydırırken iki fiske arası çoğu
+        // zaman 0,5 sn'yi geçer; ağır işler (portre çizimi, Atölye arka plan kurulumu, vitrin RT'si, ses sentezi) tam o aralığa
+        // düşüp bir sonraki dokunuşun ilk karelerini geciktiriyordu. Ağır iş artık 1,5 sn hiç kıpırtı olmayınca; 120 Hz eşiği aynı.
+        const float AGIR_BEKLE = 1.5f;
+        public static bool MenuDurgun { get { return !Basili && Time.unscaledTime - hareketSon >= AGIR_BEKLE; } }
 
         public static Kalite Kur(GameObject g, Camera cam)
         {

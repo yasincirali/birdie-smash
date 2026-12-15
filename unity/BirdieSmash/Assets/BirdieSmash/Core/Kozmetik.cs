@@ -20,10 +20,12 @@ namespace BirdieSmash.Core
     // bant false: bu saçta kafa bandı gizlenir (saç hacminin içinde kalır). garip: tuhaf/iddialı biçim (fiyatı yüksek tutulur).
     // nadir (2026-11-01 Dolap yenilemesi): siradan / nadir / destansi / mistik; null = sınıfsız (varsayılan "yok" öğeleri).
     // renk: hazır ağın (varlik kaykit) ana rengi yerine (KayKit iskelet paketinde hepsi aynı gül kurusu; mistikler gece rengine).
-    public class KozmetikOge { public string id, ad, n, varlik, paket, nadir, renk, koleksiyon; public int sv = 1, fiyat; public bool bant = true, garip; }
+    // aks (2026-11-14, saç/yüz/ayakkabı rafı): saç biçimi FBX parçası yerine baş çerçevesine takılan hazır ağla gelir
+    // (Resources/karakter/aks/<aks>.bytes; varlik o saçın altındaki taban saçı, null = kel). Bkz. Game/Aksesuar.Kur.
+    public class KozmetikOge { public string id, ad, n, varlik, paket, nadir, renk, koleksiyon, aks; public int sv = 1, fiyat; public bool bant = true, garip; }
 
     // Rakibin görünüşü (stil.json gorunum). Boş alan = varsayılan (ilk öğe / modelin rengi).
-    public class RakipGorunum { public string tip, sac, sacRenk, ten, ayakkabi, aykRenk; }
+    public class RakipGorunum { public string tip, sac, sacRenk, ten, ayakkabi, aykRenk, sapka; }
 
     public static class Kozmetik
     {
@@ -43,11 +45,53 @@ namespace BirdieSmash.Core
         // 2026-11-12 Bel (yasin: konsept setleri, "app boyutunu artırmadan"): leğene bağlı etek, kemer, kuyruk, simit. Set, yeni model
         // dosyası yerine aynı gövdeye takılan parçalarla kurulur; bel bunun eksik takma noktasıydı. Sona eklendi (kayıt sırası değişmez).
         public const string BEL = "bel";
-        public static readonly string[] KAT = { TIP, SAC, SAPKA, YUZ, SEVINC, MAC_SONU, SIRT, SMAC, KOL, BEL };
+        // 2026-11-14 Ayakkabı görünümü (yasin: "ayakkabıda da eksiğimiz var"): ayakkabı bir ekipman (güç Gear'de, 5 model) ve
+        // kozmetik tarafı yalnız renkti. Görünüm ekipman ayakkabısının üstüne giyilir (Aksesuar.Ayak gizler ve yerine takar), güç
+        // değişmez. Ayrı kategori, çünkü Gear'in ayakkabı modeli satın alınan bir ekipman, bu Tüy ile alınan bir görünüş.
+        // Sona eklendi (kayıt sırası değişmez).
+        public const string AYAK = "ayak";
+        // 2026-11-20 Oyuncu modeli (yasin: "toy 3d dışı ücretli olmalı"): karakter.json modeller. Aynı sahiplik/fiyat kuralı, yalnız
+        // görünüş. KAT'a girmez: Dolap sayımı ve deneme akışı kategori sayfalarına göre kurulu; model Beden sayfasının başındaki
+        // çiplerden alınır ve seçilir (seçim Ayar.model, kayıt tuytop_model).
+        public const string MODEL = "model";
+        // Modele taşınan beden tipleri: kedi, tavşan, panda ve robot tam gövdeli model oldu; Yapay Zekâ Böceği tipi kalktı,
+        // sahibi Hamamböceği modelini alır. "tip:<id>" sahipliği "model:<id>" olur (ödenen Tüy boşa gitmez); eski kayıt satırı
+        // silinmez (eski build aynen geri yazar). Dönüş: seçili tip taşındıysa geçilecek model, yoksa null.
+        static readonly string[][] TIP_MODEL = { new[] { "kedi", "kedi" }, new[] { "tavsan", "tavsan" }, new[] { "panda", "panda" }, new[] { "robot", "robot" }, new[] { "bocek", "hamambocegi" } };
+        public static string TipModel(Gear g, string seciliTip)
+        {
+            string hedef = null; bool degisti = false;
+            foreach (var t in TIP_MODEL)
+            {
+                bool secili = seciliTip == t[0]; if (secili) hedef = t[1];
+                if ((secili || g.eko.acik.Contains(TIP + ":" + t[0])) && g.eko.acik.Add(MODEL + ":" + t[1])) degisti = true;
+            }
+            if (degisti) g.EkoYaz();
+            return hedef;
+        }
+        public static readonly string[] KAT = { TIP, SAC, SAPKA, YUZ, SEVINC, MAC_SONU, SIRT, SMAC, KOL, BEL, AYAK };
         static Dictionary<string, KozmetikOge[]> veri; static Dictionary<string, RakipGorunum> rakip;
-        public static void Sifirla() { veri = null; rakip = null; }
+        static Dictionary<string, KozmetikOge[]> gosterim;
+        public static void Sifirla() { veri = null; rakip = null; gosterim = null; }
 
         public static KozmetikOge[] Liste(string kat) { Yukle(); KozmetikOge[] a; return veri.TryGetValue(kat, out a) ? a : new KozmetikOge[0]; }
+        // 2026-11-15 (inceleme turu: paketler dizinin sonuna eklendiği için Dolap rafında Sv 3 saçı Sv 15 kilidinden sonra
+        // çıkıyordu): YALNIZ gösterim sırası. Varsayılan (dizinin ilki) başta, sonra seviye, eşitse fiyat, eşitse veri sırası
+        // (kararlı). Veri dizisi, kayıt ve "ilk öğe varsayılan" kuralı değişmez; Liste() hâlâ veri sırasını döndürür.
+        public static KozmetikOge[] Gosterim(string kat)
+        {
+            Yukle(); if (gosterim == null) gosterim = new Dictionary<string, KozmetikOge[]>();
+            KozmetikOge[] g; if (gosterim.TryGetValue(kat, out g)) return g;
+            var l = Liste(kat); var sira = new int[l.Length]; for (int i = 0; i < sira.Length; i++) sira[i] = i;
+            System.Array.Sort(sira, (a, b) =>
+            {
+                if (a == b) return 0; if (a == 0) return -1; if (b == 0) return 1;
+                int c = l[a].sv.CompareTo(l[b].sv); if (c != 0) return c;
+                c = l[a].fiyat.CompareTo(l[b].fiyat); return c != 0 ? c : a.CompareTo(b);
+            });
+            g = new KozmetikOge[l.Length]; for (int i = 0; i < g.Length; i++) g[i] = l[sira[i]];
+            gosterim[kat] = g; return g;
+        }
         public static KozmetikOge Bul(string kat, string id) { foreach (var o in Liste(kat)) if (o.id == id) return o; return null; }
         // Listenin ilki varsayılandır: var olan oyuncu ve hakemler bu görünüşle kalır.
         // Rakibin sevinci (2026-11-07): tarzın seçimi veride varsa o, yoksa kategorinin varsayılanı (yumruk / zafer). Online'da
@@ -118,6 +162,20 @@ namespace BirdieSmash.Core
         // Seviye gelince açılanlar (Profil "Sıradaki açılış").
         public static List<KozmetikOge> Acilan(string kat, int sv) { var l = new List<KozmetikOge>(); foreach (var o in Liste(kat)) if (o.sv == sv) l.Add(o); return l; }
 
+        // Rakip çeşitliliği (2026-11-15, yasin: "Rakip çeşitliliği de otomasyonda olmalı ve oyun karakterleri ve tipleri değişmeli
+        // sürekli"): tur = oynanan maç sayısı. Rakibin tipi her maçta katalogdaki sıradaki tipe geçer (insan bedenleri, hayvanlar,
+        // robot; yeni tip karakter.json'a girince kendiliğinden havuza girer, kod değişmez). Üç maçta bir de şapka takar. Saç, ten
+        // ve ayakkabı rakibin kimliğinden kalır (insan bedeninde tanınır). Rastgele değil belirlenimli: maç kartındaki portre,
+        // sahadaki oyuncu ve Hud aynı turu okur, aynı görünüşü verir; ardışık iki maçta tip hiç aynı olmaz (N > 1).
+        public static RakipGorunum RakipTur(string stilId, int tur)
+        {
+            var r = Rakip(stilId); if (r == null) return null; var T = Liste(TIP); if (T.Length < 2) return r;
+            int h = 0; foreach (char c in stilId) h = (h * 31 + c) & 0x7fffff; if (tur < 0) tur = 0;
+            int b = 0; for (int i = 0; i < T.Length; i++) if (T[i].id == r.tip) b = i;
+            var y = new RakipGorunum { tip = T[(b + tur + h % T.Length) % T.Length].id, sac = r.sac, sacRenk = r.sacRenk, ten = r.ten, ayakkabi = r.ayakkabi, aykRenk = r.aykRenk };
+            var S = Liste(SAPKA); if (S.Length > 0 && (h + tur) % 3 == 0) y.sapka = S[(h / 7 + tur * 5) % S.Length].id;
+            return y;
+        }
         public static RakipGorunum Rakip(string stilId) { Yukle(); RakipGorunum r; return stilId != null && rakip.TryGetValue(stilId, out r) ? r : null; }
 
         static void Yukle()
@@ -125,7 +183,7 @@ namespace BirdieSmash.Core
             if (veri != null) return;
             var o = Json.Obj(Json.Parse(KariyerVeri.Metin("karakter"))); if (o == null) throw new InvalidOperationException("Birdie Smash: veri/karakter.json okunamadı");
             var v = new Dictionary<string, KozmetikOge[]>();
-            foreach (var k in new[] { "tipler", SAC, SAPKA, YUZ, SEVINC, MAC_SONU, SIRT, SMAC, KOL, BEL })
+            foreach (var k in new[] { "tipler", SAC, SAPKA, YUZ, SEVINC, MAC_SONU, SIRT, SMAC, KOL, BEL, AYAK, "modeller" })
             {
                 var l = new List<KozmetikOge>(); var a = o.ContainsKey(k) ? o[k] as List<object> : null;
                 if (a != null) foreach (var x in a)
@@ -134,11 +192,11 @@ namespace BirdieSmash.Core
                         // Yalnız görünüş: bir etki/güç alanı yazılırsa sessiz kalmasın (güç satılmaz, tasarım §4.3).
                         foreach (var yasak in new[] { "etki", "guc", "kontrol", "hiz", "tatli", "kosu", "enerji", "toparla", "yor", "uzanma", "jumpTatli" })
                             if (d.ContainsKey(yasak)) throw new InvalidOperationException("Birdie Smash: karakter.json " + k + " öğesinde güç alanı: " + yasak);
-                        l.Add(new KozmetikOge { id = Json.Str(d, "id", "?"), ad = Json.Str(d, "ad", ""), n = Json.Str(d, "n", ""), varlik = Json.Str(d, "varlik", null), paket = Json.Str(d, "paket", null), nadir = Json.Str(d, "nadir", null), renk = Json.Str(d, "renk", null), koleksiyon = Json.Str(d, "set", null),
+                        l.Add(new KozmetikOge { id = Json.Str(d, "id", "?"), ad = Json.Str(d, "ad", ""), n = Json.Str(d, "n", ""), varlik = Json.Str(d, "varlik", null), paket = Json.Str(d, "paket", null), nadir = Json.Str(d, "nadir", null), renk = Json.Str(d, "renk", null), koleksiyon = Json.Str(d, "set", null), aks = Json.Str(d, "aks", null),
                             sv = (int)Json.Num(d, "sv", 1), fiyat = (int)Json.Num(d, "fiyat", 0), bant = Json.Bool(d, "bant", true), garip = Json.Bool(d, "garip", false) });
                     }
                 if (l.Count == 0 || l[0].fiyat != 0 || l[0].sv != 1) throw new InvalidOperationException("Birdie Smash: karakter.json " + k + " ilk öğesi ücretsiz ve Sv 1 olmalı (varsayılan)");
-                v[k == "tipler" ? TIP : k] = l.ToArray();
+                v[k == "tipler" ? TIP : k == "modeller" ? MODEL : k] = l.ToArray();
             }
             var r = new Dictionary<string, RakipGorunum>();
             var so = Json.Obj(Json.Parse(KariyerVeri.Metin("stil"))); var ss = so != null && so.ContainsKey("stiller") ? Json.Obj(so["stiller"]) : null;

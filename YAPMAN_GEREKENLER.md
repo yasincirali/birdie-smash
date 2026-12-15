@@ -266,8 +266,16 @@ Her dil için (sağ üst dil menüsü) ilgili klasördeki dosyayı yapıştır:
 ### Açık sorular (senin kararın)
 
 1. ~~Destek e-postası ve Support URL~~ Karar (2026-11-08, stüdyo kuralı): support@murphysoft.app ve murphysoft.app/birdie-smash/support/ (yukarıda, `support_url.txt`).
-2. **Copyright satırı** ve App Store'da görünecek **geliştirici adı** (Apple hesabındaki
-   ad/şirket adı otomatik gelir).
+2. ~~Copyright satırı ve geliştirici adı~~ Karar (2026-11-15, yasin "bunları yap", önerilen seçenek): geliştirici adı
+   **kendi adın** (bireysel Apple hesabındaki ad App Store'da otomatik görünür, yapacak bir şey yok; stüdyo adı ancak
+   şirket hesabıyla olur). Copyright alanına `2026` + boşluk + Apple hesabındaki adın soyadın yazılır (ASC › iOS App ›
+   1.0 Prepare for Submission › General › Copyright; © işareti yazma, Apple ekler). Murphysoft adı web sitesinde ve
+   destek adresinde kalır.
+   - [ ] **Anahtar kelimeleri yeniden yapıştır** (11 Kasım'da değişti: tenis/masa tenisi çıktı). ASC › Birdie Smash ›
+     iOS App › 1.0 Prepare for Submission › sağ üstten dil seç › **Keywords**. Olduğu gibi, virgülden sonra boşluksuz:
+     - Türkçe: `günlük maç,tüy top,raket,spor oyunu,file,smaç,ralli,kariyer,turnuva,arcade,tek oyunculu,offline`
+     - English (U.S.): `daily match,shuttlecock,racket,sports,serve,net,rally,career,tournament,arcade,offline,single player`
+     Kaynak `store_listing/<dil>/keywords.txt` (ikisi de 100 karakter sınırı içinde).
 3. ~~İkinci kategori Arcade olsun mu?~~ Karar (2026-11-07): Sports + Arcade (yukarıda B.4).
 
 ## Reklam alanı (2026-11-06)
@@ -312,3 +320,17 @@ hazır ama kapalı; 1.0'da oyuncu online iz görmez. Aşağıdakiler 1.0'ı **be
    (küfür süzgeci + Bildir/Engelle + sunucu gerekir, App Store 1.2).
 3. Dereceli maç uzunluğu: 11 sayı tek oyun (öneri) ya da 21.
 Rapor: https://claude.ai/artifact/V2uZN5PBYvFSP3GC3RAynf
+
+### Arkadaş maçı, Game Center ile (2026-11-20, yasin: "ücretsiz bir hali yok mu" → "başlayalım")
+İlk online dilim UGS'siz: taşıma Game Center (GKMatch), ücret ve sunucu yok. Kod `claude/online-arkadas-maci` dalında,
+kapalı: giriş yalnız gizli tanı katmanı açıkken görünür. Denemek için senden gerekenler:
+1. App Store Connect'te App ID'ye Game Center yeteneği açık olmalı, profil yenilenmiş olmalı (Setup Match, `MATCH_FORCE=true`).
+   Build günlüğünde "Profil Game Center yetkisi taşımıyor" uyarısı varsa online da kapalıdır.
+2. İki iPhone, ikisinde de Game Center oturumu açık ve iki hesap birbirinin arkadaşı (ya da ikisi de "şimdi oyna" desin).
+3. İki telefonda da Ayarlar başlığına 5 kez dokun (tanı katmanı). Oyna sekmesinde "Arkadaşınla oyna" çıkar.
+4. 20 maç oyna; kopma, skor uyuşmazlığı, topun yerde bekleyip dirilmesi görürsen thread'e yaz (2. aşama geçiş ölçütü).
+Bilinen eksikler: "Maçtan çık" düğmesi yok (çıkış = uygulamayı kapatmak, rakip 10 sn sonra hükmen kazanır), rakip
+varsayılan figürle görünür, maç ödül vermez.
+
+## HeyGen MCP girişi (2026-12-04)
+- Bu repoda Claude Code açıkken `/mcp` → heygen → giriş yap (OAuth, token yerelde kalır). Yalnız avatar/ses işi için gerekir; HeyGen'e gerçek kullanıcı verisi gönderilmez.
