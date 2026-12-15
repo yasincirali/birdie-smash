@@ -24,6 +24,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
 {
