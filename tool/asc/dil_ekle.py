@@ -70,16 +70,26 @@ def main():
                     "attributes": {"locale": d, "name": m["name"], "subtitle": m["subtitle"],
                                    "privacyPolicyUrl": m["privacy_url"]},
                     "relationships": {"appInfo": {"data": {"type": "appInfos", "id": bilgi["id"]}}}}})
-        if d in v_lok:
-            print(f"  {d}: sürümde zaten var, atlandı")
+        # Uygulama bilgisine dil eklenince ASC sürüme boş bir dil kaydı açıyor (2026-12-16, 409 DUPLICATE):
+        # boşsa doldur, doluysa (elle yazılmışsa) dokunma.
+        mevcut = {x["attributes"]["locale"]: x for x in
+                  asc.hepsi(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")}
+        alanlar = {"description": m["description"], "keywords": m["keywords"],
+                   "promotionalText": m["promotional_text"], "supportUrl": m["support_url"]}
+        x = mevcut.get(d)
+        if x and (x["attributes"].get("description") or "").strip():
+            print(f"  {d}: sürümde dolu metin var, dokunulmadı")
+        elif x:
+            print(f"  {d}: sürümdeki boş dil kaydı dolduruluyor (açıklama {len(m['description'])} karakter)")
+            if not a.kuru:
+                asc.istek("PATCH", f"/v1/appStoreVersionLocalizations/{x['id']}", {"data": {
+                    "type": "appStoreVersionLocalizations", "id": x["id"], "attributes": alanlar}})
         else:
             print(f"  {d}: açıklama {len(m['description'])}, anahtar {len(m['keywords'])}, "
                   f"tanıtım {len(m['promotional_text'])} karakter eklenecek")
             if not a.kuru:
                 asc.istek("POST", "/v1/appStoreVersionLocalizations", {"data": {
-                    "type": "appStoreVersionLocalizations",
-                    "attributes": {"locale": d, "description": m["description"], "keywords": m["keywords"],
-                                   "promotionalText": m["promotional_text"], "supportUrl": m["support_url"]},
+                    "type": "appStoreVersionLocalizations", "attributes": dict(alanlar, locale=d),
                     "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
 
     # Doğrulama: geri oku, metin birebir mi.
