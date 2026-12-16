@@ -18,7 +18,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pyjwt cryptography requests pillow
+      - name: Görselleri üret (tool/magaza_yaratici.py)
+        run: python tool/magaza_yaratici.py
       - env:
+          # tr ve en-US'te onaylı başlık/arama görselleri zaten var; 2026-12-17 yalnız yeni 7 dil
+          SADECE: da,id,ja,ko,ms,th,zh-Hant
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}

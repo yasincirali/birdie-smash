@@ -2,7 +2,7 @@
 """Ürün sayfası başlığı ve arama sonucu görsellerini (App Asset Library, CREATIVE_ASSETS) dil dil yükler.
 
 2026-12-17 (yasin: "Header ve search result görsellerini de dile göre üret ve ona göre gir").
-Kaynak: store_listing/gorsel/<dil>/yaratici/*.png. Yerleşim türü ve grubu sabit yazılmaz; Apple'ın referans
+Kaynak: store_listing/gorsel/<dil>/yaratici/{baslik.png, arama.jpg}, tool/magaza_yaratici.py üretir (depoda yok). Yerleşim türü ve grubu sabit yazılmaz; Apple'ın referans
 verisinden (appAssetLibraryRefData) okunur, dosya ölçüsü oradaki imageSpecs ile eşlenir.
 Her dil için düzenlenebilir sürümün (SURUM) dil kaydındaki eski yaratıcı yerleşimler silinir, yenisi konur.
 Ekran görüntülerine, metinlere ve sürüm durumuna DOKUNMAZ. İncelemeye GÖNDERMEZ.
@@ -96,7 +96,8 @@ def yerel_dosyalar():
     for d in sorted(p.name for p in GORSEL.iterdir() if p.is_dir()):
         kl = GORSEL / d / "yaratici"
         if kl.is_dir():
-            out[d] = [(f, Image.open(f).size, Image.open(f).mode) for f in sorted(kl.glob("*.png"))]
+            out[d] = [(f, Image.open(f).size, Image.open(f).mode) for f in sorted(list(kl.glob("*.png")) +
+                                                                                   list(kl.glob("*.jpg")))]
     return out
 
 
@@ -166,9 +167,13 @@ def main():
     yerel = yerel_dosyalar()
     kutuphane = asc.istek("GET", f"/v1/apps/{uyg}/assetLibrary")["data"]["id"]
 
+    sadece = {x.strip() for x in os.environ.get("SADECE", "").split(",") if x.strip()}
     plan = []  # (lok, dosya, tur, grup)
     for l in lok:
         loc = l["attributes"]["locale"]
+        if sadece and loc not in sadece:
+            print(f"{loc}: SADECE dışında, dokunulmadı")
+            continue
         d = klasor(loc)
         if d not in yerel:
             print(f"{loc}: yerel yaratıcı görsel yok, atlandı")
@@ -178,6 +183,8 @@ def main():
             for tur, gruplar in turler.items():
                 for grup, specler in gruplar.items():
                     s = spec_bul(ref, specler, olcu)
+                    if s and f.suffix.lstrip(".") not in "".join(s.get("fileExtensions", [])):
+                        s = None
                     if s:
                         plan.append((l, f, tur, grup, s["shortName"]))
     for l, f, tur, grup, sn in plan:
