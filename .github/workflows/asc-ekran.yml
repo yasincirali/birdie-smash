@@ -28,6 +28,21 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pyjwt cryptography requests pillow
+      - name: Eksik dilleri ekle (metinler store_listing/<dil>, var olana dokunmaz)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          ASC_APP_ID: "6824684283"
+          SURUM: ${{ github.event_name == 'workflow_dispatch' && inputs.surum || '' }}
+          KURU: ${{ (github.event_name == 'workflow_dispatch' && inputs.kuru) || startsWith(github.ref_name, 'asc-ss/kuru') }}
+          DAL: ${{ github.ref_name }}
+          # yasin 2026-12-16 "7 dili ekle"
+          DILLER: da,id,ja,ko,ms,th,zh-Hant
+        run: |
+          if [ -z "$SURUM" ]; then SURUM="${DAL##*-}"; fi
+          export SURUM
+          if [ "$KURU" = "true" ]; then python tool/asc/dil_ekle.py --kuru; else python tool/asc/dil_ekle.py; fi
       - name: Ekran görüntülerini yükle
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -37,6 +52,8 @@ jobs:
           SURUM: ${{ github.event_name == 'workflow_dispatch' && inputs.surum || '' }}
           KURU: ${{ (github.event_name == 'workflow_dispatch' && inputs.kuru) || startsWith(github.ref_name, 'asc-ss/kuru') }}
           DAL: ${{ github.ref_name }}
+          # boşsa tüm diller; 2026-12-16 tr/en-US yüklendi, şimdi yalnız yeni 7 dil
+          SADECE: da,id,ja,ko,ms,th,zh-Hant
         run: |
           if [ -z "$SURUM" ]; then SURUM="${DAL##*-}"; fi
           case "$SURUM" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "Sürüm dal adından okunamadı: $DAL"; exit 1;; esac

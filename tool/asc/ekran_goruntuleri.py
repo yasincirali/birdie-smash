@@ -8,7 +8,8 @@ Her dilin bu iki setindeki eski görseller silinir, yenileri sırayla yüklenir.
 metinlere ve sürüm durumuna DOKUNMAZ. İncelemeye GÖNDERMEZ (reviewSubmissions çağrısı yok).
 App Store'da olmayan dil eklenmez, yalnız raporlanır.
 
-Ortam: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_CONTENT, ASC_APP_ID, SURUM (örn. 1.0.2).
+Ortam: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_CONTENT, ASC_APP_ID, SURUM (örn. 1.0.2), SADECE (isteğe bağlı,
+virgüllü ASC dil kodları; boşsa hepsi).
 --kuru: yalnız okur ve ne yapacağını yazar.
 """
 import argparse
@@ -154,7 +155,12 @@ def main():
     print("ASC dilleri:", ", ".join(sorted(asc_diller)))
     eslenen = set()
     ozet = []
+    sadece = {x.strip() for x in os.environ.get("SADECE", "").split(",") if x.strip()}
     for loc, lok in sorted(asc_diller.items()):
+        if sadece and loc not in sadece:
+            print(f"  {loc}: SADECE listesinde yok, dokunulmadı")
+            eslenen.add(klasor(loc))
+            continue
         d = klasor(loc)
         setler = {s["attributes"]["screenshotDisplayType"]: s for s in
                   asc.hepsi(f"/v1/appStoreVersionLocalizations/{lok['id']}/appScreenshotSets?limit=50")}
