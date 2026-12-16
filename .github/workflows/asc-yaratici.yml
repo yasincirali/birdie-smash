@@ -1,0 +1,32 @@
+name: ASC — ürün sayfası başlığı ve arama görselleri
+
+# 2026-12-17 (yasin: "Header ve search result görsellerini de dile göre üret ve ona göre gir"):
+# store_listing/gorsel/<dil>/yaratici/*.png → App Asset Library → düzenlenebilir sürümün dil kayıtları.
+# Dal push'u: asc-yv/kesif* → referans veriyi yazar, asc-yv/kuru* → plan, asc-yv/uygula* → yükler.
+# Sürüm dal adının sonunda (örn. asc-yv/uygula-1.0.2). İncelemeye göndermez.
+on:
+  push:
+    branches: ['asc-yv/**']
+
+jobs:
+  yaratici:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests pillow
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          ASC_APP_ID: "6824684283"
+          DAL: ${{ github.ref_name }}
+        run: |
+          SURUM="${DAL##*-}"
+          case "$SURUM" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "Sürüm dal adından okunamadı: $DAL"; exit 1;; esac
+          case "$DAL" in asc-yv/kesif*) MOD=kesif;; asc-yv/uygula*) MOD=uygula;; *) MOD=kuru;; esac
+          export SURUM MOD
+          python tool/asc/yaratici_varliklar.py
