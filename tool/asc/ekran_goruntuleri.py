@@ -124,11 +124,25 @@ def main():
     hedef = [s for s in surumler if s["attributes"]["versionString"] == surum] if surum else \
         [s for s in surumler if durum_of(s) in DUZENLENEBILIR]
     if not hedef:
-        raise SystemExit(f"Düzenlenebilir sürüm bulunamadı (SURUM={surum or 'boş'}). Sürüm kaydı yok; yüklenmedi.")
-    v = hedef[0]
+        acik = [s for s in surumler if durum_of(s) in DUZENLENEBILIR]
+        if not surum or acik:
+            raise SystemExit(f"{surum or 'Sürüm'} bulunamadı; açık sürüm: "
+                             f"{[s['attributes']['versionString'] for s in acik]}. Yüklenmedi.")
+        if a.kuru:
+            # Plan için yayındaki son sürümün dilleri gösterilir; yeni sürüm bunları kopyalar.
+            print(f"[kuru] {surum} sürüm kaydı yok, açılacak (MANUAL yayın, not ve build'e dokunmadan)")
+            v = surumler[0]
+        else:
+            v = asc.istek("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions",
+                "attributes": {"platform": "IOS", "versionString": surum, "releaseType": "MANUAL"},
+                "relationships": {"app": {"data": {"type": "apps", "id": uyg}}}}})["data"]
+            print(f"{surum} sürüm kaydı açıldı (gönderilmedi)")
+            time.sleep(15)  # ASC önceki sürümün dillerini ve görsellerini kopyalıyor
+    else:
+        v = hedef[0]
     durum = durum_of(v)
     print(f"Hedef: {v['attributes']['versionString']} ({durum})")
-    if durum not in DUZENLENEBILIR:
+    if durum not in DUZENLENEBILIR and not a.kuru:
         raise SystemExit(f"Sürüm durumu {durum}: görseller değiştirilemez, dokunulmadı.")
 
     loklar = asc.hepsi(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")
