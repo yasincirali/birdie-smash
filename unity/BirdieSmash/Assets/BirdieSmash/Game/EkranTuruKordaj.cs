@@ -60,9 +60,9 @@ namespace BirdieSmash.Game
                 var ornek = new List<KordajOrnek>(); float alfaTop = 0; int alfaN = 0;
                 var rt = new RenderTexture(f.w, f.h, 24) { antiAliasing = f.aa, name = "kordaj_" + f.ad }; rt.Create();
                 var cam = root.cam; var eskiHedef = cam.targetTexture; cam.targetTexture = rt;
-                float t0 = Time.realtimeSinceStartup, swOnce = 0, takipSon = -1; int kareN = 0, salinimN = 0, salinimOrnek = 0, macN = 1;
+                float t0 = Time.realtimeSinceStartup, swOnce = 0, takipSon = -1; int kareN = 0, salinimN = 0, salinimOrnek = 0, macN = 1, nHalka = 0, nKure = 0, nHalkaYok = 0;
                 int azami = f.takip ? 90 : 60;
-                while (ornek.Count < azami && Time.realtimeSinceStartup - t0 < 420)
+                while (ornek.Count < azami && Time.realtimeSinceStartup - t0 < (f.takip ? 600 : 420))   // takip: r400 420 sn'de 9 salınım, 14 örnek
                 {
                     yield return new WaitForEndOfFrame(); kareN++;
                     if (f.takip && root.ekran != Ekran.Oyun)
@@ -82,17 +82,19 @@ namespace BirdieSmash.Game
                         if (sw > swOnce + .3f) { salinimN++; salinimOrnek = 0; }
                         swOnce = sw; if (sw > 0) takipSon = Time.time;
                         bool takipte = sw > 0 || (takipSon >= 0 && Time.time - takipSon < .15f);
-                        if (!takipte || salinimOrnek >= 6 || kareN % 2 != 0) continue;
+                        if (!takipte || salinimOrnek >= 6) continue;   // her kare (r400: iki karede bir, salınım başına 1–2 örnek)
                     }
                     else if (kareN % (izVar ? 1 : 4) != 0) continue;
                     KordajOrnek o;
                     if (!KordajOlc(op, cam, rt, out o, iz)) continue;
-                    o.iz = izVar; o.klip = op.TaniKlip; o.imza = ath != null && ath.imzaT > 0; ornek.Add(o); salinimOrnek++;
+                    o.iz = izVar; o.klip = op.TaniKlip; o.imza = op.ImzaGorunur; ornek.Add(o); salinimOrnek++;   // imza: küre/halka görünüyor (imzaT değil: söner .08 sn sürer)
+                    if (op.ImzaGorunur) { if (op.ImzaGorunum == "halka") nHalka++; else if (op.ImzaGorunum == "halka_yok") nHalkaYok++; else nKure++; }
                     if (op.TaniTelAlfa >= 0) { alfaTop += op.TaniTelAlfa; alfaN++; }
                 }
                 cam.targetTexture = eskiHedef; rt.Release(); Destroy(rt); botAcik = false;
                 { var opd = Rakip(); sb.AppendLine("yol " + f.ad + " " + (opd != null ? opd.KordajYolu : "-") + " gölgelendirici " + Kordaj.Durum + " maske " + (opd != null ? opd.MaskeYolu : "-") + " iz " + Kordaj.IzDurum
-                    + (f.takip ? " salinim " + salinimN + " mac " + macN + " rakip " + (root.match != null && root.match.stil != null ? root.match.stil.isim : "-") : "")); }
+                    + (f.takip ? " salinim " + salinimN + " mac " + macN + " rakip " + (root.match != null && root.match.stil != null ? root.match.stil.isim : "-") : "")
+                    + " imza halka " + nHalka + " kure " + nKure + " halka_yok " + nHalkaYok); }
                 int n = ornek.Count, nb = 0, ni = 0, nib = 0, nkb = 0, nd = 0, nsebep = 0; float ort = 0, maks = 0;
                 foreach (var o in ornek)
                 {
