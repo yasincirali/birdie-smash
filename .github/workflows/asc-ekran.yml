@@ -1,0 +1,44 @@
+name: ASC — mağaza ekran görüntüleri
+
+# 2026-12-16 (yasin: "her dil için doğru görselleri ekle yeni sürüm için ama review e gönderme"):
+# store_listing/gorsel/<dil>/{6.9,6.5} → ASC'deki düzenlenebilir sürüm (tool/asc/ekran_goruntuleri.py).
+# Yalnız 6.9 ve 6.5 iPhone setlerini değiştirir; metne, başka sete ve incelemeye dokunmaz.
+# asc-gc ile aynı yol: dal push'u asc-ss/kuru* → yalnız okur, asc-ss/uygula* → yükler (sürüm dal adının sonunda,
+# örn. asc-ss/uygula-1.0.2). main'e girdikten sonra Run workflow da olur.
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "Sürüm (örn. 1.0.2)"
+        required: true
+      kuru:
+        description: "Yalnız oku, ne yapacağını yaz"
+        type: boolean
+        default: true
+  push:
+    branches: ['asc-ss/**']
+
+jobs:
+  gorseller:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests pillow
+      - name: Ekran görüntülerini yükle
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          ASC_APP_ID: "6824684283"
+          SURUM: ${{ github.event_name == 'workflow_dispatch' && inputs.surum || '' }}
+          KURU: ${{ (github.event_name == 'workflow_dispatch' && inputs.kuru) || startsWith(github.ref_name, 'asc-ss/kuru') }}
+          DAL: ${{ github.ref_name }}
+        run: |
+          if [ -z "$SURUM" ]; then SURUM="${DAL##*-}"; fi
+          case "$SURUM" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "Sürüm dal adından okunamadı: $DAL"; exit 1;; esac
+          export SURUM
+          if [ "$KURU" = "true" ]; then python tool/asc/ekran_goruntuleri.py --kuru; else python tool/asc/ekran_goruntuleri.py; fi
