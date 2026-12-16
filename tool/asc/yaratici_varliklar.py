@@ -108,6 +108,9 @@ def spec_bul(ref, specler, olcu):
         if not s:
             continue
         dm = s["dimensions"]
+        en, boy = (int(x) for x in s.get("aspectRatio", "0:0").split(":"))
+        if en and abs(olcu[0] / olcu[1] - en / boy) > 0.01:
+            continue
         if dm["minWidth"] <= olcu[0] <= dm["maxWidth"] and dm["minHeight"] <= olcu[1] <= dm["maxHeight"]:
             return s
     return None
