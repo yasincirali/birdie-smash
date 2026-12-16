@@ -30,3 +30,10 @@ jobs:
           case "$DAL" in asc-yv/kesif*) MOD=kesif;; asc-yv/uygula*) MOD=uygula;; *) MOD=kuru;; esac
           export SURUM MOD
           python tool/asc/yaratici_varliklar.py
+      - if: startsWith(github.ref_name, 'asc-yv/kesif')
+        uses: actions/upload-artifact@v4
+        with:
+          name: yaratici-mevcut
+          path: yaratici_mevcut/
+          if-no-files-found: ignore
+          retention-days: 3

@@ -77,6 +77,15 @@ def kesif(asc, ref, surum_lok):
                 rel = (p.get("relationships", {}).get("image") or {}).get("data")
                 if rel:
                     im = asc.istek("GET", f"/v1/appAssetLibraryImages/{rel['id']}")["data"]["attributes"]
+                    ia = im.get("imageAsset") or {}
+                    if ia.get("templateUrl"):
+                        Path("yaratici_mevcut").mkdir(exist_ok=True)
+                        u = ia["templateUrl"].replace("{w}", str(ia["width"])).replace("{h}", str(ia["height"])) \
+                            .replace("{f}", "png")
+                        r = requests.get(u, timeout=120)
+                        if r.ok:
+                            (Path("yaratici_mevcut") / f"{lok['attributes']['locale']}_{im.get('fileName')}.png") \
+                                .write_bytes(r.content)
                     print("  ", p["attributes"]["placementType"], im.get("fileName"), im.get("state"),
                           im.get("specId"), (im.get("imageAsset") or {}).get("templateUrl"))
 
