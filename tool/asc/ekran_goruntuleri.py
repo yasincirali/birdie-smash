@@ -25,6 +25,8 @@ API = "https://api.appstoreconnect.apple.com"
 KOK = Path(__file__).resolve().parents[2]
 GORSEL = KOK / "store_listing" / "gorsel"
 BOYUT = {"6.9": ("APP_IPHONE_67", (1320, 2868)), "6.5": ("APP_IPHONE_65", (1284, 2778))}
+# Eski 6.1 seti (1.0 görselleri) kalırsa 6.1" iPhone'larda eski kareler görünür; boşalınca Apple 6.9/6.5'i küçültür.
+ESKI_SIL = {"APP_IPHONE_61"}
 DUZENLENEBILIR = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED",
                   "INVALID_BINARY"}
 
@@ -160,6 +162,11 @@ def main():
                      for t, s in setler.items() if t not in {x for x, _ in BOYUT.values()}}
         if digerleri:
             print(f"  {loc}: dokunulmayan setler {digerleri}")
+        if d:
+            for t_ in ESKI_SIL & set(setler):
+                print(f"  {loc}: eski {t_} seti siliniyor ({digerleri.get(t_)} kare)")
+                if not a.kuru:
+                    asc.istek("DELETE", f"/v1/appScreenshotSets/{setler[t_]['id']}")
         if not d:
             print(f"  {loc}: store_listing/gorsel'de karşılığı yok, ATLANDI")
             ozet.append((loc, None, digerleri))

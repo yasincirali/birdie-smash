@@ -2,7 +2,7 @@ name: ASC — mağaza ekran görüntüleri
 
 # 2026-12-16 (yasin: "her dil için doğru görselleri ekle yeni sürüm için ama review e gönderme"):
 # store_listing/gorsel/<dil>/{6.9,6.5} → ASC'deki düzenlenebilir sürüm (tool/asc/ekran_goruntuleri.py).
-# Yalnız 6.9 ve 6.5 iPhone setlerini değiştirir; metne, başka sete ve incelemeye dokunmaz.
+# 6.9 ve 6.5 iPhone setlerini değiştirir, eski 6.1 setini boşaltır; metne, başka sete ve incelemeye dokunmaz.
 # asc-gc ile aynı yol: dal push'u asc-ss/kuru* → yalnız okur, asc-ss/uygula* → yükler (sürüm dal adının sonunda,
 # örn. asc-ss/uygula-1.0.2). main'e girdikten sonra Run workflow da olur.
 on:
