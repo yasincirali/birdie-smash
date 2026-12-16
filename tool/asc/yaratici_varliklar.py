@@ -33,17 +33,17 @@ def yaratici_turler(ref):
     """APP_STORE_VERSIONS'ın kabul ettiği, CREATIVE_ASSETS alan yerleşim türleri -> {tur: {grup: [specId]}}"""
     surum_turleri = {}
     for f in ref.get("features", []):
-        if f.get("feature") == "APP_STORE_VERSIONS" or f.get("id") == "APP_STORE_VERSIONS":
+        if f.get("featureId") == "APP_STORE_VERSIONS":
             for p in f.get("placementPolicies", []):
                 surum_turleri[p.get("placementType")] = p.get("groupLimits", [])
     out = {}
     for t in ref.get("placementTypes", []):
-        ad = t.get("placementType") or t.get("id")
+        ad = t.get("placementTypeId")
         if YARATICI not in (t.get("acceptsAssetCategories") or []):
             continue
         if ad not in surum_turleri:
             continue
-        out[ad] = {m.get("groupId") or m.get("placementGroup"): m.get("specs", []) for m in t.get("specMappings", [])}
+        out[ad] = {m["placementGroupId"]: m.get("specs", []) for m in t.get("specMappings", [])}
     return out, surum_turleri
 
 
@@ -71,6 +71,14 @@ def kesif(asc, ref, surum_lok):
             k = (p["attributes"].get("placementType"), p["attributes"].get("placementGroup"))
             say[k] = say.get(k, 0) + 1
         print(lok["attributes"]["locale"], {f"{a}/{b}": n for (a, b), n in say.items()})
+        yar = asc.hepsi(f"/v1/appStoreVersionLocalizations/{lok['id']}/placements?include=image&limit=200")
+        for p in yar:
+            if p["attributes"].get("placementType") in ("PRODUCT_PAGE_HEADER_ASSET", "APP_STORE_SEARCH_RESULTS_ASSET"):
+                rel = (p.get("relationships", {}).get("image") or {}).get("data")
+                if rel:
+                    im = asc.istek("GET", f"/v1/appAssetLibraryImages/{rel['id']}")["data"]["attributes"]
+                    print("  ", p["attributes"]["placementType"], im.get("fileName"), im.get("state"),
+                          im.get("specId"), (im.get("imageAsset") or {}).get("templateUrl"))
 
 
 def yerel_dosyalar():
