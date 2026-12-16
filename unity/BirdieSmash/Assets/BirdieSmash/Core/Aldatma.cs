@@ -33,6 +33,9 @@ namespace BirdieSmash.Core
 
     public static class Aldatma
     {
+        // Rakip aldatmasının hazırlık rengi (2026-12-16): raketin çevresindeki halka ve nokta ışık. İmza renklerinden (turuncu,
+        // açık mavi, pembe, mor, yeşil; stil.json) ayrı bir altın sarısı; anlam yalnız renkle verilmez (poz ve uyarı yazısı da var).
+        public const string RENK = "#ffd23a";
         public const float BEKLE = .25f;   // tutma jesti: dokunuştan kaydırmaya en az bu kadar (gerçek sn)
         static HileTanim[] liste; static HileRakipKural rakip; static float okTur = .15f, okUsta = .5f, okTavan = .6f;
         public static HileTanim[] Liste { get { Yukle(); return liste; } }
@@ -280,7 +283,7 @@ namespace BirdieSmash.Core
             }
             if (I != null && I == hileI && !hileBasladi && s != null && s.from == "me" && s.t >= hileBas)
             {
-                hileBasladi = true; hileRSay++; hileRSon = sc[0] + sc[1]; op.imzaT = I.t - s.t; op.imzaId = "aldatma";   // ışık + poz: İmza'nın görünümü (renk yok = beyaz)
+                hileBasladi = true; hileRSay++; hileRSon = sc[0] + sc[1]; op.imzaT = I.t - s.t; op.imzaId = "aldatma";   // ışık + poz: İmza'nın görünümü; görünüm RENK halka (PlayerView.HalkaKur)
                 if (hileR.uyari != null && !hileUyarildi.Contains("|" + hileR.id + "|")) { hileUyarildi += "|" + hileR.id + "|"; Say("op", "aldatma", op.x, op.y, 1.5f, hileR.uyari, 3); }
             }
         }

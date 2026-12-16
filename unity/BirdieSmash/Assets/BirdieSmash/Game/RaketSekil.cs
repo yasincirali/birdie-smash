@@ -200,6 +200,24 @@ namespace BirdieSmash.Game
             return m;
         }
 
+        // Aldatma halkası (2026-12-16, yasin: "Renkli halka yap"): aldatma hazırlığı raket kafasında renksiz (beyaz) bir ışık
+        // küresiyle gösteriliyordu; küre kafanın üstünü kapladığı için temas ve takip anında kafa tamamen beyaz görünüyordu (ekran
+        // turu r400/r401 takip: beyaz .48 örnekleri izsiz de aynı, klip drop). Halka çerçevenin dışında, iç kenar elipsin
+        // HALKA_IC katı (kafa maskesinin 1.06'sının da dışı), dış kenar HALKA_DIS katı: kafa ve teller hep görünür kalır.
+        public const float HALKA_IC = 1.12f, HALKA_DIS = 1.32f;
+        public static Mesh KafaHalkasi(Transform model, string id)
+        {
+            Cerceve c; if (!CerceveBul(model, out c)) return null;
+            if (string.IsNullOrEmpty(id) || System.Array.IndexOf(SIRA, id) < 0) id = "oval";
+            var ic = Egri(id, c.a * HALKA_IC, c.b * HALKA_IC, 64); var dis = Egri(id, c.a * HALKA_DIS, c.b * HALKA_DIS, 64);
+            if (ic.Count < 3 || ic.Count != dis.Count) return null;
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>(); int K = ic.Count;
+            for (int i = 0; i < K; i++) { v.Add(c.P(ic[i], 0)); v.Add(c.P(dis[i], 0)); uv.Add(new Vector2(i / (float)K, 0)); uv.Add(new Vector2(i / (float)K, 1)); }
+            for (int i = 0; i < K; i++) { int a = 2 * i, b = 2 * ((i + 1) % K); t.Add(a); t.Add(a + 1); t.Add(b); t.Add(b); t.Add(a + 1); t.Add(b + 1); }
+            var m = new Mesh { name = "raket_aldatma_halka" }; m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateBounds(); m.UploadMeshData(true);
+            return m;
+        }
+
         static float UMin(List<Vector2> e) { float m = 99; foreach (var q in e) m = Mathf.Min(m, q.x); return m; }
 
         // Kapalı eğriyi bir doğruyla kes: enine (v = c) ise u aralıkları, boyuna (u = c, uSabit) ise v aralıkları; her uçtan pay içeri.

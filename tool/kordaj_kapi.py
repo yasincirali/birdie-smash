@@ -19,6 +19,9 @@ kendi izinin içinden geçer; iki kat eklemeli beyaz kafayı tamamen beyaz göst
 bitini yazar (Birdie/KafaMaske), iz gölgelendiricisi (Birdie/Iz) o bitin olduğu piksele çizmez. Hareket ne olursa olsun iz
 kafanın ekran alanına giremez. Ölçümde artık `takip` ve `takip_dusuk` fazları var: kariyer rakibiyle (Tur 3) yalnız takip
 kareleri sayılır ve hiçbir örnekte kafanın yarısından fazlası dolu beyaz (dolu_oran) olamaz.
+
+16 Ara: takipte kalan tam beyaz kafa (r400/r401, izsiz de aynı) aldatma hazırlığının renksiz ışık küresiydi. Yasin'in seçimi
+("Renkli halka yap"): aldatmada küre çizilmez, çerçevenin dışında Aldatma.RENK bir halka ve o renkte nokta ışık yanar.
 """
 import pathlib
 import re
@@ -95,6 +98,18 @@ def kaynak() -> list:
         kural(g.strip().startswith("Kordaj.IzMalzeme("), "salınım izi maskeyi okumayan malzemeyle kuruluyor: " + g.strip())
     kural(len(re.findall(r"yay\.material = ", pv)) >= 1, "PlayerView'da salınım izi malzemesi bulunamadı")
 
+    # Aldatma halkası (16 Ara, yasin: "Renkli halka yap"): r400/r401 takip ölçümünde kalan tam beyaz kafa izden değil, aldatma
+    # hazırlığının renksiz (beyaz) küresinden geliyordu (izsiz de .48). Aldatma artık çerçevenin dışında renkli bir halka.
+    al = oku(KOK / "unity/BirdieSmash/Assets/BirdieSmash/Core/Aldatma.cs")
+    m = re.search(r'public const string RENK = "(#[0-9a-fA-F]{6})"', al)
+    kural(m is not None and m.group(1).lower() not in ("#ffffff", "#fff"), "Aldatma.RENK yok ya da beyaz: aldatma hazırlığı kafayı beyaza boyar")
+    kural("public static Mesh KafaHalkasi(" in rs, "RaketSekil.KafaHalkasi (aldatma halkası ağı) yok")
+    m = re.search(r"HALKA_IC = ([.\d]+)f", rs)
+    kural(m is not None and float(m.group(1)) > 1.06, "RaketSekil.HALKA_IC kafa maskesinin (1.06) içinde: halka kafanın üstüne biner")
+    kural('o.imzaId == "aldatma"' in pv and "Aldatma.RENK" in pv and "bool HalkaKur()" in pv,
+          "PlayerView aldatma hazırlığında halkayı (HalkaKur, Aldatma.RENK) kurmuyor: beyaz küre kafayı kaplar")
+    kural("imzaR.enabled = !halkada" in pv, "aldatma halkası varken imza küresi de çiziliyor")
+
     # Eklemeli malzemenin rengi _TintColor'dan (Kit.AdditiveRenk); `.color =` yok sayılır ve tam beyaz çizer.
     kural("public static void AdditiveRenk(Material m, Color c)" in kit, "Kit.AdditiveRenk yok")
     for p in sorted(GAME.rglob("*.cs")):
@@ -140,6 +155,9 @@ def olcum(yol: str) -> list:
             m = re.search(r"\bmaske (\S+)", satir)
             if m is None or m.group(1) != "stencil":
                 h.append(f"faz {p[1]}: kafa maskesi kurulmamış ({m.group(1) if m else 'yazılmamış'}): iz kafanın üstüne çizilebilir")
+            m = re.search(r"\bhalka_yok (\d+)", satir)
+            if m is not None and int(m.group(1)) > 0:
+                h.append(f"faz {p[1]}: {m.group(1)} örnekte aldatma halkası kurulamadı (kafada renkli küre çizildi)")
             m = re.search(r"\biz (\S+)", satir)
             if m is None or m.group(1) != "tamam":
                 h.append(f"faz {p[1]}: iz gölgelendiricisi yüklenmedi ({m.group(1) if m else 'yazılmamış'})")
