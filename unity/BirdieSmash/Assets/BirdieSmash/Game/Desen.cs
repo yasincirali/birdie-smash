@@ -85,7 +85,27 @@ namespace BirdieSmash.Game
                 case "gogus": return v > .56f && v < .68f ? kar : v > .52f && v < .56f ? vur : c;
                 case "cift_serit": return v > .26f && v < .31f || v > .36f && v < .41f ? kar : c;
                 case "amblem": return u < .17f && v > .42f && v < .74f && Tuy(u / .17f, (v - .42f) / .32f) ? kar : c;   // r240: yakanın altında küçük kalıyordu, büyüdü ve indi
+                case "kazak": return Kazak(u, v, c, kar, vur);   // 2026-12-17 yılbaşı: göğüste baklava bandı, altında kar taneleri
                 case "degrade": return Color.Lerp(Koyu(c, .32f), Acik(c, .12f), Mathf.SmoothStep(0, 1, v));
+            }
+            return c;
+        }
+        // Yılbaşı kazağı: iki ince şerit arasında baklava + artı sırası (koyulaşmış zemin), bandın altında kaydırmalı kar taneleri.
+        // Hücreler u'da .2, v'de .22: aynalı eşlemede göğüs ortası hücre kenarına denk gelir, desen ortada da simetrik kalır.
+        static Color Kazak(float u, float v, Color c, Color kar, Color vur)
+        {
+            if (Mathf.Abs(v - .47f) < .012f || Mathf.Abs(v - .73f) < .012f) return kar;
+            if (v > .482f && v < .718f)
+            {
+                float a = Mathf.Abs(u * 5 % 1 - .5f), b = Mathf.Abs((v - .6f) / .22f), r = a + b;
+                if (r > .26f && r < .4f) return kar;
+                if (a < .045f && b < .2f || b < .045f && a < .2f) return vur;
+                return Koyu(c, .8f);
+            }
+            if (v > .06f && v < .42f)
+            {
+                float gy = v * 9; int sat = (int)gy; float fu = (u * 8 + (sat % 2) * .5f) % 1 - .5f, fv = gy % 1 - .5f;
+                if (fu * fu + fv * fv < .03f) return kar;
             }
             return c;
         }

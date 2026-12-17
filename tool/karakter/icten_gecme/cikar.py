@@ -13,13 +13,13 @@ def fonk(imza):
                     elif ch == '}': d -= 1
                 if basladi and d == 0: return "\n".join(out)
     raise SystemExit("yok: " + imza)
-imzalar = ["static float DiskoA(", "static float GelC(", "static float OpA(", "static float KalcaKay(", "static float Kademe(",
+imzalar = ["static float DiskoA(", "static float GelC(", "static float OpA(", "static float KalcaKay(", "static float Kademe(", "static void KarEvre(", "static float FisekPompa(",
   "static float Evre(", "static float Zarf(", "static float SevincDik(", "void SevincBacak(", "void RaketDik(",
   "static void IK(", "void Kat(", "static void KokEgri(", "void SevincPoz(", "void GirmeKoru()", "void BasKur()", "float BasR()", "void RaketKoru(", "float RaketGir(", "void GovdeKur()", "void GovdeDunya()", "float GovdeGir(", "void GovdeKoru(", "float KolGovdeGir("]
 satirlar = []
 for l in src:
     t = l.strip()
-    if re.match(r'(public )?const (float|int) ', t) and any(k in t for k in ("KIVIR_W", "Z_HAZIR", "YILDIZ_P", "BAS_GECIKME", "RAKET_BAS")): satirlar.append(t)
+    if re.match(r'(public )?const (float|int) ', t) and any(k in t for k in ("KIVIR_W", "Z_HAZIR", "YILDIZ_P", "BAS_GECIKME", "RAKET_BAS", "KTOP_P")): satirlar.append(t)
     if t.startswith("readonly Quaternion[] sevKayit") or t.startswith("readonly Vector3[] sevAyak") or t.startswith("[System.NonSerialized] public int TaniBacakKod") or t.startswith("bool basKuruldu;") or t.startswith("public float GirmeTani") or t.startswith("const int GOVDE_KES") or t.startswith("static readonly string[] GOVDE_KEMIK") or t.startswith("int govdeN;") or t.startswith("readonly Transform[] gKem") or t.startswith("readonly Vector3[] gYer") or t.startswith("readonly Vector2[] gR") or t.startswith("readonly float[] gTaban") or t.startswith("static readonly string[] SOL_RAKETTE"):
         satirlar.append(t)
 print("using UnityEngine; using System.Collections.Generic;\npublic partial class PV {")

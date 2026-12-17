@@ -1056,6 +1056,7 @@ namespace BirdieSmash.Game
             if (salonGorsel == null) { kortZemin = new VisualElement(); kortZemin.AddToClassList("kort-zemin"); kortZemin.pickingMode = PickingMode.Ignore; kortZemin.generateVisualContent += KortCiz; zemin.Add(kortZemin); }
             zemin.RegisterCallback<GeometryChangedEvent>(e => ZeminYerlestir());
             var zi = new Image { image = Ikonlar.Gradyan, scaleMode = ScaleMode.StretchToFill }; zi.pickingMode = PickingMode.Ignore; zi.AddToClassList("tam"); zemin.Add(zi);
+            KarKur();   // yılbaşı dönemi: salonun önünde, afişin (figürlerin) arkasında hafif kar
             afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.ScaleAndCrop }; afisImg.AddToClassList("afis"); afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
             vsYazi = new Label("VS"); vsYazi.AddToClassList("yazi"); vsYazi.AddToClassList("vs"); vsYazi.pickingMode = PickingMode.Ignore; zemin.Add(vsYazi);
             // 2026-11-07 stüdyo incelemesi (AD3): koyu sekmelerde (Kariyer, Dolap, Atölye, Profil, tam sayfalar) dünya hiç yoktu,
@@ -1064,6 +1065,36 @@ namespace BirdieSmash.Game
             // Stadyum Pop'ta (22 Kas) bu kesit USS'te gizlendi, 26 Kas'ta kodu da kalktı (yukarıdaki not).
         }
         Image salonIsik, salonGorsel; VisualElement kortZemin;
+        // Yılbaşı karı (2026-12-17, Core/Etkinlik): yalnız 20 Aralık – 7 Ocak, yalnız Oyna'da, Hareketi azalt kapalıyken ve ekran turu
+        // dışında. Tek painter2D öğesi, 36 tane, saniyede ~15 çizim; Kalite.Hareket() çağrılmaz (kar menüyü 120 Hz'de tutmasın, pil).
+        // Taneler sıra numarasından türetilir (rastgele yok, ayırma yok): her biri kendi hızıyla düşer, hafifçe yana salınır, alta
+        // varınca üstten yeniden girer. Dönem dışında öğe gizli kalır ve zamanlayıcı yalnız koşula bakar.
+        VisualElement kar; const int KAR_N = 36;
+        void KarKur()
+        {
+            kar = new VisualElement(); kar.AddToClassList("tam"); kar.pickingMode = PickingMode.Ignore; kar.style.display = DisplayStyle.None;
+            kar.generateVisualContent += KarCiz; zemin.Add(kar);
+            kar.schedule.Execute(() =>
+            {
+                bool ac = !Ayar.reduce && !EkranTuru.Acik && !kok.ClassListContains("koyu") && Etkinlik.Yilbasi(System.DateTime.Now);
+                var d = ac ? DisplayStyle.Flex : DisplayStyle.None; if (kar.style.display.value != d) kar.style.display = d;
+                if (ac) kar.MarkDirtyRepaint();
+            }).Every(66);
+        }
+        static void KarCiz(MeshGenerationContext ctx)
+        {
+            var r = ctx.visualElement.contentRect; if (r.width <= 0 || r.height <= 0) return;
+            var p = ctx.painter2D; float t = Time.realtimeSinceStartup, olc = Mathf.Min(r.width, r.height) / 390f;
+            for (int i = 0; i < KAR_N; i++)
+            {
+                float h1 = Mathf.Repeat(i * .6180339f, 1), h2 = Mathf.Repeat(i * .4142136f + .3f, 1), h3 = Mathf.Repeat(i * .7320508f + .1f, 1);
+                float hiz = .025f + .035f * h2, y = Mathf.Repeat(h3 + t * hiz, 1.08f) - .04f;
+                float x = h1 + .018f * Mathf.Sin(t * (.6f + .5f * h3) + i);
+                float rr = (1.2f + 1.8f * h2) * olc;   // yakındaki (hızlı) taneler iri
+                p.fillColor = new Color(1, 1, 1, .35f + .3f * h2);
+                p.BeginPath(); p.Arc(new Vector2(r.x + x * r.width, r.y + y * r.height), rr, Angle.Degrees(0), Angle.Degrees(360)); p.Fill();
+            }
+        }
         // Oyna sahnesi (2026-11-27, yasin: "oyna ekranının arkası cool bir sahne olsun, saha çizimi gerçek saha olsun, daha kort hissi,
         // biraz sonra maça girme hissi; tribün ve file de çizili"). Eski kort düz yeşil bir yamuktu (yalnız beş çizgi, file yok, tribün
         // yok). Şimdi tek painter2D çizimi: tribün (5 sıra seyirci, koltuk bandı), reklam şeridi, gerçek oranlı kort (çift/tek yan
