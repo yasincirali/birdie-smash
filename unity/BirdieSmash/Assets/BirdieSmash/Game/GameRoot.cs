@@ -734,7 +734,7 @@ namespace BirdieSmash.Game
             if (M.okudun > 0) { Ayar.ilerleme.ImzaOkuSay(M.okudun); if (Ayar.ilerleme.ImzaOkunan >= Basarim.IMZA_OKUR_HEDEF) Basarim.Ver(Basarim.IMZA_OKUR); }
             // Maç sonu ödülü (HTML ekoOdul): antrenmanda yok (antrenman maç sonu ekranına gelmez). Yeni yıldız +20 Tüy, okunan imza +5 XP.
             bool hazirOnce = YukseltAlinir(Ayar.gear.Seviye());   // ödülden önce: bu maç yeni bir şey açtı mı
-            odul = Ayar.gear.Odul(won, kariyerIlk, M.target, !M.sert, M.gorevBitti, M.perfects, System.DateTime.Now, yeniYildiz, M.okudun, ekTuy, ekXp, ekAd);
+            odul = Ayar.gear.Odul(won, kariyerIlk, M.target, !M.sert, M.gorevBitti, M.perfects, System.DateTime.Now, yeniYildiz, M.okudun, ekTuy, ekXp, ekAd, M.UzunRalliTuy);
             PlayerPrefs.SetString(Hedef.SON_ANAHTAR, Hedef.SonEkle(PlayerPrefs.GetString(Hedef.SON_ANAHTAR, ""), odul.tuy));   // "≈ N maç" (Core/Hedef.MacTahmini)
             rekKart = true;   // ödüllü reklam teklifi yalnız gerçek maç kartında (antrenman ve görev kartında yok)
             // 2026-12-14: tur/Usta finali isteğe bağlı +%100 teklifi (önceden kendiliğinden açılan video).
@@ -1194,6 +1194,7 @@ namespace BirdieSmash.Game
                 if (hud.Blocks(new Vector2(pos.x, Screen.height - pos.y))) return;   // HUD düğmesine dokunuş kaydırma değil
                 if (M.ogr != null && BilgiDokun(pos)) return;   // antrenman bilgi adımı: işaretli alana dokun
                 if (rakipKartT > 0) { rakipKartT = 0; }
+                if (M.mola) { M.MolaGec(); return; }   // 2026-12-17 mola kartı: dokunuş molayı geçer, kaydırma sayılmaz
                 input.Reset(); input.on = true; input.p0 = q; input.t0 = now; input.tr.Add(new Vector3(q.x, q.y, now)); M.OnTouchDown(); sfx.Ugultu(true, 0);
                 // Usta koşusu (2026-10-31 U2): vuruş penceresinde de koşu emri alınır, yeter ki dokunuş topun yakınında olmasın
                 // (topun yanındaki dokunuş vuruş kaydırmasının başıdır). Eskiden pencere açılınca hareket kilitleniyordu; araştırılan
@@ -1402,7 +1403,7 @@ namespace BirdieSmash.Game
             Vector3 j = Vector3.zero; float roll = 0;
             if (shake > .01f) { float tt = Time.unscaledTime * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
-            GirisKamera(ref kp, ref kq, ref ktv); ZaferKamera(dt, ref kp, ref kq, ref ktv); cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(punch, ktv);
+            GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); ZaferKamera(dt, ref kp, ref kq, ref ktv); cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(punch, ktv);
         }
 
         // ---- Canlı salon (2026-11-06 ek tur, yasin "10 yaratıcı fikir"; fikir 2, 3, 4) ----
@@ -1503,6 +1504,16 @@ namespace BirdieSmash.Game
             if (dansT0 < 0) dansT0 = Time.unscaledTime;
             if (!dansGecildi && Time.unscaledTime - dansT0 < (dansDeneme ? 60 : DANS_IZLE) && M.betweenT < .1f) M.betweenT = .1f;   // ekran turunda kare yavaş: bekleme kareler çekilene dek sürer
         }
+        // 2026-12-17 (yasin: "tüm önerilerini uygula", uzun ralli): ralli 10 vuruşu geçince kamera ~%5 yaklaşır (0,8 sn'de
+        // yumuşakça), sayı bitince geri açılır. Yalnız görüş açısı; kadraj takibi aynı. Hareketi azaltta yok; online'da da (görünüm).
+        float uzunK;
+        void UzunRalliKamera(float dt, ref float tv)
+        {
+            bool on = match != null && ekran == Ekran.Oyun && !Ayar.reduce && match.ogr == null && match.rally > Match.UZUN_RALLI && !match.between;
+            if (!paused) uzunK = Mathf.MoveTowards(uzunK, on ? 1 : 0, dt / .8f);
+            float k = uzunK * uzunK * (3 - 2 * uzunK); tv *= 1 - UZUN_YAKIN * k;
+        }
+        const float UZUN_YAKIN = .05f;
         void ZaferKamera(float dt, ref Vector3 p, ref Quaternion q, ref float tv)
         {
             bool rakip = RakipZafer;

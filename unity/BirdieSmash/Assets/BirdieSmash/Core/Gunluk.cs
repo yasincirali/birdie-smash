@@ -101,6 +101,9 @@ namespace BirdieSmash.Core
         // sayıdan sonra söner.
         bool aldatHile;
         public const int GERI_FARK = 3;
+        // 2026-12-17: kariyer tur maçları 7 sayı oldu; 7'lik maçta 0–3 başlamak (hedefin %43'ü) 11'deki 0–3'ten (%27) çok ağır.
+        // 7 ve altında 2 sayı geride başlanır (%29), 11 ve üstünde eskisi gibi 3.
+        public static int GeriFark(int target) { return target <= 7 ? 2 : GERI_FARK; }
         public const string ALTIN_YAZI = "Altın ralli: bu sayı 2";
 
         // Maç kurulurken (serbest/kariyer maçında null). GS ve stil kopyalanır: kaynak nesneler (Ayar.GS, veri) değişmez.
@@ -110,7 +113,7 @@ namespace BirdieSmash.Core
             if (id == "usta") sert = true;   // 2026-11-14: Usta günü rakibi Usta gücünde; koşu oyuncunun hareket ayarında (eskiden zorla elleydi)
             if (id == "patron") { stil = stil.Clone(); stil.patron = stil.imza != null; stil.imzaAra = 2; stil.imzaP = .8f; }
             if (id == "nefes") { GS = GS.Kopya(); GS.yorK /= .7f; stil = stil.Clone(); stil.yorK /= .7f; }
-            if (id == "geri") { sc[1] = GERI_FARK; enBuyukGeri = GERI_FARK; geriRakip = GERI_FARK; }   // senaryo: rakip önde başlar; sayı değeri, tavan ve servis kuralı aynı
+            if (id == "geri") { int gf = GeriFark(target); sc[1] = gf; enBuyukGeri = gf; geriRakip = gf; }   // senaryo: rakip önde başlar; sayı değeri, tavan ve servis kuralı aynı
         }
 
         // Maç sayısı tek kural (inceleme 2026-11-10, fikir 22:09 #3): Match servis şeridi ve GameRoot (LED, skor nabzı,
@@ -121,7 +124,10 @@ namespace BirdieSmash.Core
         /// Maçın ilk sayısı oynanmadı. Skor toplamı 0 mı diye bakılmaz: "geri" senaryosunda maç 0–3 başlar.
         public bool IlkSayi { get { return sayiNo == 0; } }
         public int SonrakiDeger() { return degistirici == "altin" && sayiNo % 3 == 2 ? 2 : 1; }
-        public int Tavan() { return target == 21 ? 30 : target == 11 ? 15 : 7; }
+        // 2026-12-17 (yasin: "turlar 7 sayı üzerinden finaller 15 sayı üzerinden olsun"): 7 ve 15 sayılık maç eklendi. Tavan
+        // eskilerle aynı oran (≈ hedef × 1,4): 5 → 7, 7 → 10, 11 → 15, 15 → 21, 21 → 30. Tek formül: Match, YarimMac, BotMac.
+        public static int TavanOf(int t) { return t >= 21 ? 30 : t >= 15 ? 21 : t >= 11 ? 15 : t >= 7 ? 10 : 7; }
+        public int Tavan() { return TavanOf(target); }
         bool SonrakiKazanir(int x, int y) { int n = Math.Min(Tavan(), x + SonrakiDeger()); return (n >= target && n - y >= 2) || n >= Tavan(); }
         /// 0 = oyuncunun maç sayısı, 1 = rakibin, 2 = ikisinin de (tavan beraberliği: son sayı kazanır), -1 = yok.
         // Maç sonu başlığı hikâyeyi söyler (inceleme 2026-11-11, fikir 02:05 #3): 3–8'den dönülen maç ile 11–0 aynı "Galibiyet"
@@ -132,7 +138,7 @@ namespace BirdieSmash.Core
         public int MacHikaye()
         {
             if (ogr != null || sc[0] <= sc[1]) return 0;
-            int esik = target >= 21 ? 6 : target >= 11 ? 4 : 2;
+            int esik = target >= 21 ? 6 : target >= 15 ? 5 : target >= 11 ? 4 : target >= 7 ? 3 : 2;   // 2026-12-17: 15 → 5, 7 → 3
             if (enBuyukGeri >= esik) return 1;
             if (sc[0] - sc[1] == 1 || sc[0] > target) return 2;
             return 0;

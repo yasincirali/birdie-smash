@@ -70,7 +70,7 @@ namespace BirdieSmash.Core
     public partial class Match
     {
         // Sayaçlar tek listede: yazan da okuyan da bu sırayı kullanır (alan eklenince buraya da eklenir).
-        static readonly string[] YARIM_SAYAC = { "smashes", "kills", "perfects", "deceives", "splits", "tepeden", "saves", "outsLeft", "slices", "smacSayi", "outsBen", "smacKarsila", "dropSayi", "rakipSmacSayi", "rakipFileSayi", "maxRally", "okudun", "hileler", "hileOkunan", "imzaSay", "enBuyukGeri", "geriBen", "geriRakip", "sayiNo" };
+        static readonly string[] YARIM_SAYAC = { "smashes", "kills", "perfects", "deceives", "splits", "tepeden", "saves", "outsLeft", "slices", "smacSayi", "outsBen", "smacKarsila", "dropSayi", "rakipSmacSayi", "rakipFileSayi", "maxRally", "okudun", "hileler", "hileOkunan", "imzaSay", "enBuyukGeri", "geriBen", "geriRakip", "sayiNo", "molaOldu", "taktik", "uzunRalli" };
         int YarimAl(string k)
         {
             switch (k)
@@ -80,6 +80,7 @@ namespace BirdieSmash.Core
                 case "outsBen": return outsBen; case "smacKarsila": return smacKarsila; case "dropSayi": return dropSayi; case "rakipSmacSayi": return rakipSmacSayi; case "rakipFileSayi": return rakipFileSayi;
                 case "maxRally": return maxRally; case "okudun": return okudun; case "hileler": return hileler; case "hileOkunan": return hileOkunan; case "imzaSay": return imzaSay;
                 case "enBuyukGeri": return enBuyukGeri; case "geriBen": return geriBen; case "geriRakip": return geriRakip; case "sayiNo": return sayiNo;
+                case "molaOldu": return molaOldu ? 1 : 0; case "taktik": return taktik; case "uzunRalli": return uzunRalli;   // 2026-12-17 Core/Mola
             }
             return 0;
         }
@@ -92,6 +93,7 @@ namespace BirdieSmash.Core
                 case "outsBen": outsBen = v; break; case "smacKarsila": smacKarsila = v; break; case "dropSayi": dropSayi = v; break; case "rakipSmacSayi": rakipSmacSayi = v; break; case "rakipFileSayi": rakipFileSayi = v; break;
                 case "maxRally": maxRally = v; break; case "okudun": okudun = v; break; case "hileler": hileler = v; break; case "hileOkunan": hileOkunan = v; break; case "imzaSay": imzaSay = v; break;
                 case "enBuyukGeri": enBuyukGeri = v; break; case "geriBen": geriBen = v; break; case "geriRakip": geriRakip = v; break; case "sayiNo": sayiNo = v; break;
+                case "molaOldu": molaOldu = v > 0; break; case "taktik": taktik = v >= TAKTIK_FILE && v <= TAKTIK_DERIN ? v : TAKTIK_YOK; break; case "uzunRalli": uzunRalli = Math.Min(UZUN_AZAMI, v); break;
             }
         }
         /// Saklanabilir mi: biten maç, antrenman/dril, online ve hiç sayı oynanmamış maç saklanmaz.
@@ -120,6 +122,7 @@ namespace BirdieSmash.Core
             energy = Clamp(YarimMac.Flt(d, "energy", energy), 0, 1); me.nefes = Clamp(YarimMac.Flt(d, "meNefes", 1), 0, 1); op.nefes = Clamp(YarimMac.Flt(d, "opNefes", 1), 0, 1);
             enHizliSmac = YarimMac.Flt(d, "enHizliSmac", 0);
             foreach (var k in YARIM_SAYAC) YarimKoy(k, Math.Max(0, YarimMac.Int(d, k)));
+            if (taktik != TAKTIK_YOK) TaktikUygula(taktik);   // 2026-12-17: rakibin moladaki/geride kalınca seçtiği plan sürer (Core/Mola)
             if (sayiNo == 0) sayiNo = 1;   // ilk sayı oynandı: "Rakip: …" servis yazısı ve ilk sayı kuralları tekrar çıkmaz
             // Görevler aynı tohumdan aynı sırayla seçilir; kimlikler tutarsa bitenler işaretlenir (kutlama tekrar çıkmaz).
             var ids = (YarimMac.Str(d, "gorev") ?? "").Split(','); string bit = YarimMac.Str(d, "gbit") ?? "";

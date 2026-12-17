@@ -393,9 +393,11 @@ namespace BirdieSmash.Core
         // Kaybetmek de ilerletir; günün ilk galibiyeti +50; seri ve kaçırma cezası yok.
         // 2026-10-26 kariyer haritası: ilk kez alınan her yıldız +20 Tüy (tasarım §3.1; yıldız kilit açmaz, ödül açar), okunan
         // her imza vuruşu +5 XP (§3.3). İkisi de isteğe bağlı parametre: eski çağrılar ve testler aynı sonucu verir.
-        public OdulSonuc Odul(bool won, bool kariyerIlk, int target, bool easy, int gorevBitti, int perfects, DateTime bugun, int yeniYildiz = 0, int okudun = 0, int ekTuy = 0, int ekXp = 0, string ekAd = null)
+        // 2026-12-17: 7 ve 15 sayılık maç (kariyer tur/final). Sayı başına eğri eskisinin arası: 5 ×1, 7 ×1,35, 11 ×2, 15 ×2,6, 21 ×3,5.
+        public static float OdulCarpan(int target) { return target >= 21 ? 3.5f : target >= 15 ? 2.6f : target >= 11 ? 2 : target >= 7 ? 1.35f : 1; }
+        public OdulSonuc Odul(bool won, bool kariyerIlk, int target, bool easy, int gorevBitti, int perfects, DateTime bugun, int yeniYildiz = 0, int okudun = 0, int ekTuy = 0, int ekXp = 0, string ekAd = null, int ralliTuy = 0)
         {
-            float f = target == 5 ? 1 : target == 11 ? 2 : target == 21 ? 3.5f : 1, zor = easy ? 1 : ZOR_CARPAN; int mk = Math.Min(10, perfects);
+            float f = OdulCarpan(target), zor = easy ? 1 : ZOR_CARPAN; int mk = Math.Min(10, perfects);
             var o = new OdulSonuc();
             o.tuy = (int)JsRound(((won ? 40 : 15) * f + gorevBitti * 15 + (gorevBitti == 3 ? 20 : 0) + mk) * zor);
             o.xp = (int)JsRound(((won ? 50 : 20) * f + gorevBitti * 15 + mk * 2) * zor);
@@ -406,6 +408,8 @@ namespace BirdieSmash.Core
             if (okudun > 0) o.xp += 5 * okudun;
             // 2026-10-26: Günün maçı (+40 Tüy, +30 XP, günde bir kez kazanınca) ve Usta yolu ek ödülü çağırandan; ad ek listesine.
             if (ekTuy > 0 || ekXp > 0) { o.tuy += ekTuy; o.xp += ekXp; if (ekAd != null) o.ek.Add(ekAd + " +" + ekTuy); }
+            // 2026-12-17 uzun ralli (Core/Mola): kazanılan her > 10 vuruşluk ralli +2, maçta en çok 10; zorluk çarpanı yok, kayıpta da.
+            if (ralliTuy > 0) { o.tuy += ralliTuy; o.ek.Add("uzun ralli +" + ralliTuy); }
             o.once = Seviye(); eko.tuy += o.tuy; eko.xp += o.xp; SvOdulVer(o); EkoYaz();
             return o;
         }

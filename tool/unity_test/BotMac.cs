@@ -73,6 +73,79 @@ static class BotMac
     // eşikleri değil (yavaş parmağın 1,4'ü k .75 ile smaç, hızlı parmağın 1,0'ı k 1,4 ile drop). Hesap: az örnek ve ayrışmayan
     // ölçü sonuç vermez, uygun aralıkta yavaş medyan drop'a hızlı medyan smaça düşer, aralık boşken smaç tutar, sınırlar.
     // Temel derste ölçüm: kısa ders (3 adım) yavaş servis + hızlı smaçla bitince hizSonuc yazılır; görevde (Dril) ölçüm yok.
+    // 2026-12-17 (yasin: "turlar 7 sayı üzerinden finaller 15 sayı üzerinden olsun, tüm önerilerini uygula"; Core/Mola):
+    // mola maçın ortasında bir kez (21 → 11, 15 → 8, 11 → 6, 7 → 4; 5 sayıda yok), ~4 sn, dokununca geçilir; rakibin taktiği
+    // bir kez değişir (mola ya da 3 sayı geride), ağırlıklar toplamı 1, kaynak tarz değişmez; uzun ralli (> 10 vuruş) Tüy'ü
+    // kazanılan ralli başına +2, maçta en çok 5; yarım maç kaydı mola, taktik ve ralli sayısını taşır; kritik sayı yazısı.
+    static void Cesitlilik()
+    {
+        if (Match.MolaSayisi(21) != 11 || Match.MolaSayisi(15) != 8 || Match.MolaSayisi(11) != 6 || Match.MolaSayisi(7) != 4 || Match.MolaSayisi(5) != 0) Fail("mola sayısı 21/15/11/7/5 → 11/8/6/4/yok");
+        var bek = new Dictionary<string, int> { { "smasci", Match.TAKTIK_FILE }, { "duvar", Match.TAKTIK_HUCUM }, { "file", Match.TAKTIK_DERIN }, { "nova", Match.TAKTIK_DERIN }, { "vex", Match.TAKTIK_HUCUM }, { "aria", Match.TAKTIK_FILE } };
+        foreach (var kv in bek) { var st = Match.STIL[kv.Key]; if (Match.TaktikSec(st) != kv.Value) Fail("taktik planı " + kv.Key + " " + Match.TaktikSec(st)); }
+        int molaN = 0, taktikN = 0, uzunN = 0, uzunGoz = 0, macN = 0; float molaBekleMin = 99;
+        int[] hedef = { 7, 15, 7, 15, 5, 11 };
+        for (int m = 0; m < 12; m++)
+        {
+            int target = hedef[m % hedef.Length]; Style st0 = Match.KariyerRakip(m % 6); float[] kaynak = (float[])st0.ustP.Clone();
+            var M = new Match(700 + m, new MatchOptions { easy = true, target = target, stil = st0 }); macN++;
+            Style ilkStil = M.stil; int degisim = 0, molaBu = 0, uzunBu = 0; Style son = M.stil; float pointAt = -1, t = 0; bool molaBekle = false; int guard = 0;
+            while (!M.over && guard++ < 60 * 60 * 40)
+            {
+                Bot(M, 1f / 60, .07); M.Update(1f / 60); t += 1f / 60;
+                if (M.stil != son) { degisim++; son = M.stil; }
+                foreach (var e in M.events)
+                {
+                    if (e.kind == Ev.Point)
+                    {
+                        if (M.mola) { molaBu++; molaBekle = true; pointAt = t; if (Math.Max(M.sc[0], M.sc[1]) != Match.MolaSayisi(target)) Fail("mola ortada değil " + M.sc[0] + "-" + M.sc[1] + " hedef " + target); if (M.taktik == Match.TAKTIK_YOK) Fail("molada rakibin planı yok"); if (string.IsNullOrEmpty(M.molaIpucu)) Fail("molada ipucu yok"); }
+                        if (e.who == "me" && (int)e.k > Match.UZUN_RALLI && target >= 7) uzunGoz++;
+                    }
+                    if (e.kind == Ev.Text && e.type == "uzun") uzunBu++;
+                    if (e.kind == Ev.Serve && molaBekle) { molaBekle = false; molaBekleMin = Math.Min(molaBekleMin, t - pointAt); }
+                }
+                M.events.Clear();
+            }
+            if (!M.over) { Fail("çeşitlilik maçı bitmedi"); continue; }
+            if (target >= 7 && molaBu != 1) Fail("mola maçta bir kez olmalı: " + molaBu + " hedef " + target);
+            if (target < 7 && (molaBu != 0 || M.molaOldu || M.taktik != Match.TAKTIK_YOK)) Fail("5 sayıda mola ya da taktik olmamalı");
+            if (degisim > 1) Fail("rakip taktiği bir kezden çok değişti");
+            if (M.taktik != Match.TAKTIK_YOK)
+            {
+                taktikN++;
+                float u = 0, a = 0; foreach (var p in M.stil.ustP) u += p; foreach (var p in M.stil.altP) a += p;
+                if (Math.Abs(u - 1) > 1e-4 || Math.Abs(a - 1) > 1e-4) Fail("taktik ağırlıkları toplamı 1 değil");
+                if (M.stil.ev < 2 - 1e-4 || M.stil.ev > 3.8f + 1e-4) Fail("taktik ana yeri bant dışı " + M.stil.ev);
+            }
+            for (int i = 0; i < kaynak.Length; i++) if (st0.ustP[i] != kaynak[i]) Fail("taktik kaynak tarzı değiştirdi");
+            if (M.uzunRalli > Match.UZUN_AZAMI || M.uzunRalli != uzunBu || M.uzunRalli != Math.Min(Match.UZUN_AZAMI, uzunGoz - uzunN)) Fail("uzun ralli sayımı " + M.uzunRalli + " yazı " + uzunBu);
+            uzunN = uzunGoz; molaN += molaBu;
+        }
+        if (molaBekleMin < Match.MOLA_SURE - .05f) Fail("mola beklemesi kısa " + molaBekleMin);
+        // Dokunuş molayı geçer.
+        {
+            var M = new Match(31, new MatchOptions { easy = true, target = 7 }); int g = 0;
+            while (!M.mola && !M.over && g++ < 60 * 60 * 20) { Bot(M, 1f / 60, .07); M.Update(1f / 60); M.events.Clear(); }
+            if (!M.mola) Fail("molaya varılamadı");
+            else { M.MolaGec(); if (M.betweenT > .26f) Fail("dokunuş molayı geçmedi"); for (int i = 0; i < 30; i++) { M.Update(1f / 60); M.events.Clear(); } if (M.mola) Fail("mola servisle kapanmadı"); }
+        }
+        // Yarım maç: mola, taktik ve uzun ralli sayısı sürdürülen maçta kalır (mola tekrar çıkmaz, plan aynı).
+        {
+            var st = Match.KariyerRakip(1); var M = new Match(41, new MatchOptions { easy = true, target = 15, stil = st }); int g = 0;
+            while (!M.molaOldu && !M.over && g++ < 60 * 60 * 30) { Bot(M, 1f / 60, .07); M.Update(1f / 60); M.events.Clear(); }
+            while (M.between && !M.over) { M.Update(1f / 60); M.events.Clear(); }
+            if (M.over || !M.molaOldu) Fail("yarım maç denemesi molaya varamadı");
+            else
+            {
+                M.uzunRalli = 2; string kayit = M.DurumYaz();
+                var R = new Match(41, new MatchOptions { easy = true, target = 15, stil = st });
+                if (!R.DurumUygula(kayit)) Fail("yarım maç uygulanmadı");
+                else if (!R.molaOldu || R.taktik != M.taktik || R.uzunRalli != 2 || R.stil.ev != M.stil.ev || R.stil.ustP[0] != M.stil.ustP[0]) Fail("yarım maç mola/taktik/ralli taşımadı");
+            }
+        }
+        // Ödül: uzun ralli Tüy'ü ödüle eklenir, adı ek listesinde.
+        { var o = new Gear(new BellekKayit(), 0); o.eko.gun = "x"; var a = o.Odul(false, false, 7, true, 0, 0, DateTime.Now); var o2 = new Gear(new BellekKayit(), 0); o2.eko.gun = "x"; var b = o2.Odul(false, false, 7, true, 0, 0, DateTime.Now, ralliTuy: 6); if (b.tuy - a.tuy != 6 || !b.ek.Contains("uzun ralli +6")) Fail("uzun ralli Tüy'ü ödüle eklenmedi"); }
+        Console.WriteLine("çeşitlilik: " + macN + " maç, mola " + molaN + ", taktik " + taktikN + ", kazanılan uzun ralli " + uzunN + " (Tüy azami 5/maç), mola beklemesi en az " + molaBekleMin.ToString("0.00") + " sn");
+    }
     static void HizOlcekleri()
     {
         Func<float, float, string> tip = (k, sp) =>
@@ -155,7 +228,7 @@ static class BotMac
             }
         next:
             if (!M.over) { Fail("maç bitmedi " + m + " skor " + M.sc[0] + "-" + M.sc[1]); continue; }
-            int a0 = M.sc[0], b0 = M.sc[1], cap = target == 21 ? 30 : target == 11 ? 15 : 7;
+            int a0 = M.sc[0], b0 = M.sc[1], cap = Match.TavanOf(target);
             bool ok = (Math.Max(a0, b0) >= target && Math.Abs(a0 - b0) >= 2) || Math.Max(a0, b0) == cap;
             if (!ok) Fail("skor kurala aykırı " + a0 + "-" + b0 + " hedef " + target);
             if (a0 > b0) meWins++;
@@ -214,6 +287,7 @@ static class BotMac
         HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
         IlkOturum();      // 2026-12-14 ilk oturum: ilk maç kolay (Core/IlkMac), dersi geçenin hızı maçlardan (HizOlcek.Pasif)
         Olcumler();       // 2026-12-14 analitik katmanı (Core/Olcum): rıza kuyruğu, ekran süresi, huni bir kez, ad temizliği, teklif yok nedeni
+        Cesitlilik();     // 2026-12-17 mola, rakip taktiği, uzun ralli Tüy'ü, kritik sayı (Core/Mola)
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
         Console.WriteLine("en hızlı sayı smacı " + smacHizMax + " km/s");
         Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails);
@@ -558,25 +632,30 @@ static class BotMac
         }
         string[] stil = { "file", "smasci", "duvar", "file", "smasci", "duvar" }, yer = { "Mahalle salonu", "Okul turnuvası", "İl şampiyonası", "Bölge finali", "Ulusal lig", "Şampiyonlar kupası" }, saha = { "okul", "okul", "salon", "salon", "turnuva", "turnuva" };
         float[] g = { .62f, .66f, .77f, .75f, .79f, .84f };   // 2026-10-27: g yeniden ölçüldü (kariyer.json notu); yer, sıra, tarz, saha birebir
-        for (int i = 0; i < 6; i++) { var k = Match.KARIYER[i]; if (k.stil != stil[i] || k.yer != yer[i] || k.saha != saha[i] || Math.Abs(k.g - g[i]) > 1e-6 || k.uzunluk != 0) Fail("Tur 1 basamağı " + i + " değişti"); }
+        for (int i = 0; i < 6; i++) { var k = Match.KARIYER[i]; if (k.stil != stil[i] || k.yer != yer[i] || k.saha != saha[i] || Math.Abs(k.g - g[i]) > 1e-6 || k.uzunluk != (i == 5 ? 15 : 7)) Fail("Tur 1 basamağı " + i + " değişti"); }   // 2026-12-17: uzunluk 0 (oyuncu seçer) → 7, final 15 (yasin)
         var b0 = Match.STIL["smasci"]; if (b0.isim != "Blaze" || b0.ustP[0] != .62f || b0.hata != 1.2f || b0.ev != 3.2f || b0.yorK != 1.3f) Fail("Blaze değerleri veriden farklı okundu");
         var d0 = Match.STIL["duvar"]; if (d0.hiz != 1.08f || d0.hata != .75f || d0.yorK != .7f) Fail("Rocco değerleri veriden farklı okundu");
         var f0 = Match.STIL["file"]; if (f0.geriK != 1.8f || f0.ev != 2.2f) Fail("Mika değerleri veriden farklı okundu");
-        if (KariyerVeri.Turlar.Length != 8 || KariyerVeri.TUR != 8 || !KariyerVeri.Turlar[1].Var || KariyerVeri.Turlar[1].b[5].uzunluk != 11 || !KariyerVeri.Turlar[1].b[5].patron) Fail("Asya Turu verisi");
+        if (KariyerVeri.Turlar.Length != 8 || KariyerVeri.TUR != 8 || !KariyerVeri.Turlar[1].Var || KariyerVeri.Turlar[1].b[5].uzunluk != 15 || !KariyerVeri.Turlar[1].b[5].patron) Fail("Asya Turu verisi");
         for (int ti = 2; ti < 8; ti++) if (!KariyerVeri.Turlar[ti].Var) Fail("Tur " + (ti + 1) + " verisi yok");
-        // 8 tur (2026-11-10): araya tur girmez (kayıt tur sırasıyla): 4. tur hep Dünya Finalleri; son iki turun finali 21 sayı.
-        if (KariyerVeri.Turlar[3].id != "dunya" || KariyerVeri.Turlar[7].id != "efsaneler" || KariyerVeri.Turlar[6].b[5].uzunluk != 21 || KariyerVeri.Turlar[7].b[5].uzunluk != 21) Fail("8 tur sırası / final uzunluğu");
+        // 8 tur (2026-11-10): araya tur girmez (kayıt tur sırasıyla): 4. tur hep Dünya Finalleri. 2026-12-17 (yasin: "turlar 7 sayı üzerinden
+        // finaller 15 sayı üzerinden olsun"): her turda final dışı basamak 7, patron finali 15 sayı (eskiden son iki final 21).
+        if (KariyerVeri.Turlar[3].id != "dunya" || KariyerVeri.Turlar[7].id != "efsaneler" || KariyerVeri.Turlar[6].b[5].uzunluk != 15 || KariyerVeri.Turlar[7].b[5].uzunluk != 15) Fail("8 tur sırası / final uzunluğu");
+        foreach (var t in KariyerVeri.Turlar) foreach (var k in t.b) if (k.uzunluk != (k.patron ? 15 : 7)) Fail("kariyer uzunluğu 7 / final 15 olmalı: " + k.yer + " " + k.uzunluk);
+        if (Match.TavanOf(5) != 7 || Match.TavanOf(7) != 10 || Match.TavanOf(11) != 15 || Match.TavanOf(15) != 21 || Match.TavanOf(21) != 30) Fail("tavan: 5→7, 7→10, 11→15, 15→21, 21→30");
+        if (Match.GeriFark(7) != 2 || Match.GeriFark(11) != Match.GERI_FARK || Gear.OdulCarpan(7) != 1.35f || Gear.OdulCarpan(15) != 2.6f || Gear.OdulCarpan(11) != 2) Fail("7/15 sayı: geri 2–0, ödül ×1,35 / ×2,6");
         for (int ti = 1; ti < 8; ti++) if (KariyerVeri.Turlar[ti].epMin < KariyerVeri.Turlar[ti - 1].epMin || KariyerVeri.Turlar[ti].epMax > 60) Fail("tur EP aralığı artmalı, en çok 60: " + KariyerVeri.Turlar[ti].ad);
         foreach (var t in KariyerVeri.Turlar) foreach (var k in t.b) if (Match.GorevBul(k.gorev) == null || !Match.STIL.ContainsKey(k.stil)) Fail("bilinmeyen görev/tarz: " + k.yer);
         // Kural maçı (2026-11-07): Tur 1 ve patron finali kuralsız, turda en çok bir; Günün maçı tanımı olmalı ve maça geçmeli.
         int kural = 0, senaryoN = 0;
-        for (int ti = 0; ti < KariyerVeri.Turlar.Length; ti++) { int n = 0, sn = 0; foreach (var k in KariyerVeri.Turlar[ti].b) if (k.degistirici != null) { bool senaryo = k.degistirici == "geri"; if (senaryo) { sn++; senaryoN++; if (k.uzunluk != 11) Fail("geri dönüş yalnız 11 sayılık basamakta: " + k.yer); } else { n++; kural++; } if (ti == 0 || k.patron || Gunluk.Deg(k.degistirici) == null) Fail("kural maçı yeri/tanımı: " + k.yer); } if (n > 1 || sn > 1) Fail("turda birden çok kural maçı ya da senaryo"); }
+        for (int ti = 0; ti < KariyerVeri.Turlar.Length; ti++) { int n = 0, sn = 0; foreach (var k in KariyerVeri.Turlar[ti].b) if (k.degistirici != null) { bool senaryo = k.degistirici == "geri"; if (senaryo) { sn++; senaryoN++; if (k.uzunluk < 7) Fail("geri dönüş yalnız 7+ sayılık basamakta: " + k.yer); } else { n++; kural++; } if (ti == 0 || k.patron || Gunluk.Deg(k.degistirici) == null) Fail("kural maçı yeri/tanımı: " + k.yer); } if (n > 1 || sn > 1) Fail("turda birden çok kural maçı ya da senaryo"); }
         if (kural != 6 || senaryoN != 3) Fail("kariyerde 6 kural maçı + 3 senaryo olmalı: " + kural + "/" + senaryoN);
         // Senaryo (2026-11-10): "geri" maçı 0–3 başlatır, Günün maçı döngüsüne girmez, ilk sayı yazısı (rakip adı) yine çıkar.
         foreach (var gd in Gunluk.Degistiriciler) if (gd.id == "geri") Fail("senaryo Günün maçı döngüsünde olmamalı");
         var Mg = new Match(5, new MatchOptions { easy = true, stil = Match.KariyerRakip(18), target = 11, degistirici = KariyerVeri.Al(18).degistirici });
         if (Mg.degistirici != "geri" || Mg.sc[0] != 0 || Mg.sc[1] != Match.GERI_FARK || !Mg.IlkSayi || Mg.MacSayisiDurum() != -1) Fail("geri dönüş maçı 0–3 başlamalı");
         { int gd = 0; while (!Mg.over && gd++ < 60 * 60 * 30) { Bot(Mg, 1f / 60f); Mg.Update(1f / 60f); Mg.events.Clear(); } if (!Mg.over || Math.Max(Mg.sc[0], Mg.sc[1]) > 15 || Mg.IlkSayi) Fail("geri dönüş maçı bitmedi ya da tavanı aştı"); }
+        { var M7 = new Match(5, new MatchOptions { easy = true, target = 7, degistirici = "geri" }); if (M7.sc[1] != 2 || M7.Tavan() != 10) Fail("7 sayılık geri dönüş 0–2 başlamalı, tavan 10"); }   // 2026-12-17
         if (new Match(5, new MatchOptions { easy = true, target = 11 }).sc[1] != 0) Fail("serbest maç 0–0 başlamalı");
         var Mk = new Match(5, new MatchOptions { stil = Match.KariyerRakip(8), target = 5, degistirici = KariyerVeri.Al(8).degistirici });
         if (Mk.degistirici != "uzun" || new Match(5, new MatchOptions { stil = Match.KariyerRakip(9), target = 5, degistirici = KariyerVeri.Al(9).degistirici }).degistirici != null) Fail("kural maçı değiştiricisi maça geçmedi (Seul uzun, Tokyo yok)");
@@ -824,9 +903,9 @@ static class BotMac
         for (int t = 0; t < 2; t++) if (KariyerVeri.Turlar[t].tepki != 1 || KariyerVeri.Turlar[t].hucum != 1) Fail("Tur " + (t + 1) + " ek zorluk almamalı");
         var t3 = KariyerVeri.Turlar[2]; var t4 = KariyerVeri.Turlar[3];
         if (!(t3.tepki < 1 && t3.hucum > 1 && t4.tepki < t3.tepki && t4.hucum > t3.hucum)) Fail("Tur 3–4 ek zorluğu artmalı");
-        if (t3.b[0].stil != "vex" || !t3.b[5].patron || t3.b[5].stil != "vex" || t3.b[5].uzunluk != 11) Fail("Avrupa Turu: Vex yeni rakip ve patron");
+        if (t3.b[0].stil != "vex" || !t3.b[5].patron || t3.b[5].stil != "vex" || t3.b[5].uzunluk != 15) Fail("Avrupa Turu: Vex yeni rakip ve patron");   // 2026-12-17 final 15
         if (t4.b[0].stil != "aria" || !t4.b[5].patron || t4.b[5].stil != "aria") Fail("Dünya Finalleri: Aria yeni rakip ve patron");
-        foreach (var k in t4.b) if (k.uzunluk != 11) Fail("Dünya Finalleri 11 sayı: " + k.yer);
+        foreach (var k in t4.b) if (k.uzunluk != (k.patron ? 15 : 7)) Fail("Dünya Finalleri 7 sayı, final 15: " + k.yer);   // 2026-12-17 (eskiden hepsi 11)
         int imzali = 0; foreach (var k in t4.b) if (k.imza) { imzali++; var r = KariyerVeri.Rakip(KariyerVeri.Global(3, k.basamak)); if (!r.patron || r.imza == null) Fail("imza bayraklı basamakta imza yok: " + k.yer); }
         if (imzali != 3) Fail("Dünya Finalleri'nde 3 imzalı basamak (Rocco, Nova, Vex) olmalı: " + imzali);
         var r0 = KariyerVeri.Rakip(KariyerVeri.Global(3, 3)); if (r0.patron || r0.imza != null) Fail("imzasız basamakta imza var");
