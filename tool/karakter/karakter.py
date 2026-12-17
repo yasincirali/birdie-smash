@@ -556,6 +556,51 @@ bh_drop=sample([(0,READY),(2/9,BO_PREP),(5/9,BO_HIT),(6/9,BDP_FOL),(1,READY)],10
 #     raket başı 10–15 cm ileri gider, yüzü açılır ve orada kalır (forehand net ile aynı gerekçe, denetim #13).
 BN_FOL=bukuk(D(BL_HIT,root=(-0.11,0.21,0.315),wrR=(-0.25,0.62,0.32),rk=(-0.30,0.88,-0.35),rkFace=(0,0.3,1),fpR=4,look=(-0.2,1,-0.3)),150)
 bh_net=sample([(0,READY),(0.32,BL_PREP),(0.55,BL_HIT),(0.72,BN_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
+# ================= arka saha nizami backhand (2026-12-18, yasin: "backcourt backhand clear smash drive ve drop
+# vuruşlarında animasyonun olması gereken şekilde nizami backhand vuruş olmasını istiyorum"). Kaynak:
+# /mnt/project-files/birdie/geri_vuruslar_arastirma.md. Eski bh_over smaç ve clear için tek klipti; hazırlıkta raket eli
+# omuz üstünde bekliyor, temas düz kolla tam tepede (kol 1,22'ye uzanamıyor, IK kilitliyordu), dirsek önden yükselmiyordu.
+# Yeni sıra (sağ elli, raket HEP sağ elde): sol ayakta dönüp sırt fileye, son adım sağ ayakla köşeye (bh_over'ın ayakları);
+#   1) kurma (bekleme karesi): raket eli göğsün önünde, dirsek alçak (alt kaburga) ve topa dönük, bilek kırık, raket başı yerde;
+#   2) dirsek önden yükselir ve topu gösterir, raket başı elin altında geride kalır (backhand'in raket düşüşü);
+#   3) önkol supinasyonla açılır, bilek kırbaçlanır: temas sağ omzun üstünde-dışında, kol hafif bükük, gövdeyle aynı hizada;
+#   4) kısa, sert duruş ("tık"); 5) sağ ayaktan itip gövde fileye döner, raket önde yukarıda.
+# Clear, smaç ve drop ilk 6 karede birebir aynı (aldatma); fark temas ve takipte. 13 kare: 0 hazır, 2 kurma, 5 dirsek, 8 temas,
+# 9 takip, 11 dönüş, 12 hazır. Yeni klipler CLIPS'in sonunda (eski bh_over/bh_drop satırları kaymasın; sıçrama hâlâ bh_over).
+_BA_AYAK=dict(anR=(-0.09,-0.19,0.05),anL=(0.04,0.06,0.05),ftR=(-0.6,-1,0),knR=(-0.6,-1,0),ftL=(0.3,1,0),fpL=-10)
+# Kurma ve dirsek pozları tutuşun bilek sınırına uyar (tutus.py): raket ön kolun uzantısında, ön kol yönüyle en çok ~60° kırık.
+#   Kurmada ön kol göğsün önünden sola yatık, raket başı sol-aşağıda; dirsek yükselince ön kol aşağı sarkar, raket başı yere bakar.
+BA_KUR=D(READY,root=(-0.03,-0.08,0.38),twist=-122,pelvis=-92,lean=(-0.02,-0.05,0.0),wrR=(-0.11,-0.26,0.56),elR=(-0.6,-0.1,-0.6),
+         rk=(0.07,-0.60,-0.75),rkFace=(-0.3,1,0),wrL=(0.03,-0.22,0.50),elL=(0.6,-0.8,-0.5),look=(-0.5,-0.45,0.75),**_BA_AYAK)
+BA_DIRSEK=D(BA_KUR,twist=-114,pelvis=-96,lean=(-0.02,-0.05,0.01),wrR=(-0.13,-0.22,0.70),elR=(-0.45,-0.35,0.85),
+            rk=(-0.03,-0.29,-0.95),wrL=(0.02,-0.20,0.48),look=(-0.45,-0.4,0.8))
+BA_CL_HIT=bukuk(D(BA_DIRSEK,root=(-0.03,-0.07,0.39),twist=-102,pelvis=-90,lean=(-0.02,-0.03,0.02),wrR=(-0.22,-0.07,1.18),elR=(-0.5,-0.6,0.6),
+            rk=(-0.36,-0.10,0.93),rkFace=(0.15,-1,-0.3),burgu=1.,wrL=(-0.04,-0.21,0.50),look=(-0.4,-0.3,0.85)),160)
+BA_CL_FOL=bukuk(D(BA_CL_HIT,twist=-97,wrR=(-0.22,0.00,1.14),rk=(-0.34,0.30,0.89),rkFace=(0.2,-1,0.1)),150)
+BA_DON=D(READY,root=(-0.02,-0.05,0.40),twist=-48,pelvis=-30,lean=(-0.01,0.03,0),wrR=(-0.02,0.14,0.74),elR=(0.2,-0.6,-0.7),rk=(-0.05,0.45,0.89),rkFace=(0,1,0),
+         wrL=(-0.16,0.06,0.48),elL=(-0.8,-0.4,-0.5),anR=(-0.05,-0.13,0.05),ftR=(-0.3,-1,0),knR=(-0.3,-1,0),anL=(-0.04,0.07,0.05),ftL=(0.1,1,0),look=(0,1,0.25))
+# smaç: daha erken ve yüksek temas (biraz fileye doğru), yüz aşağı; takipte raket başı fileye doğru kısa kırbaçla iner
+BA_SM_HIT=bukuk(D(BA_CL_HIT,wrR=(-0.20,0.01,1.22),rk=(-0.30,0.24,0.92),rkFace=(0.1,-1,0.45),twist=-100,lean=(-0.02,-0.01,0.025)),165)
+BA_SM_FOL=bukuk(D(BA_SM_HIT,twist=-94,wrR=(-0.21,0.07,1.08),rk=(-0.30,0.88,0.20),rkFace=(0.1,-0.3,1),lean=(-0.02,0.02,0.015)),145)
+# drop: aynı hazırlık, temas biraz alçakta (top rahat yüksekliğe iner), yüz hafif açık ve kesik; temasa yavaşlayarak girer, takip yok denecek kadar kısa
+BA_DP_HIT=bukuk(D(BA_CL_HIT,wrR=(-0.22,-0.06,1.12),rk=(-0.36,-0.02,0.93),rkFace=(0.3,-1,0.05),twist=-106),150)
+BA_DP_FOL=bukuk(D(BA_DP_HIT,wrR=(-0.22,-0.03,1.10),rk=(-0.36,0.12,0.92),rkFace=(0.3,-1,0.15)),148)
+AK=lambda k: k/12
+_ba=lambda h,f,**kw: sample([(0,READY),(AK(2),BA_KUR),(AK(5),BA_DIRSEK),(AK(8),h),(AK(9),f),(AK(10),BA_DON),(1,READY)],13,hit=3,hold=1,lead=1,**kw)
+bh_arka_clear=_ba(BA_CL_HIT,BA_CL_FOL)
+bh_arka_smash=_ba(BA_SM_HIT,BA_SM_FOL)
+bh_arka_drop=_ba(BA_DP_HIT,BA_DP_FOL,yavas=True)
+# --- arka saha backhand drive (yandan, omuz hizası): eski bh_drive ön/orta saha klibiydi (sağ ayak sola-ÖNE adım), arka
+#     sahada da o oynuyordu. Burada sağ ayak sol arka köşeye çapraz geri adım atar, gövde yan (sağ omuz fileye), raket eli sol
+#     omuz önünde kurulur, raket başı geride; dirsek önden topa gider, temas sağ omzun önünde-dışında omuz hizasında, kol
+#     hafif bükük, el sırtı fileye; takip kısa, raket fileye doğru durur. 9 kare: 0 hazır, 2 kurma, 4 temas, 5 takip, 8 hazır.
+BDA_PREP=D(READY,root=(-0.04,-0.06,0.39),twist=-88,pelvis=-62,lean=(-0.02,-0.02,0),wrR=(-0.13,-0.18,0.66),elR=(-0.4,0.6,-0.6),
+           rk=(0.05,-0.65,0.76),rkFace=(-1,0,0),wrL=(-0.04,-0.24,0.50),elL=(0.6,-0.8,-0.5),
+           anR=(-0.17,-0.12,0.05),ftR=(-0.75,-0.65,0),knR=(-0.75,-0.65,0),anL=(-0.05,0.07,0.05),ftL=(0.1,1,0),fpL=-8,look=(-0.4,1,0.15))
+BDA_HIT=bukuk(D(BDA_PREP,twist=-76,pelvis=-58,wrR=(-0.21,0.28,0.65),elR=(-0.3,0.8,-0.5),rk=(-0.84,0.40,0.36),rkFace=(0,-1,0),burgu=1.,
+           wrL=(-0.02,-0.22,0.50),look=(-0.35,1,0.1)),150)
+BDA_FOL=bukuk(D(BDA_HIT,twist=-70,wrR=(-0.16,0.34,0.67),rk=(-0.42,0.86,0.30),rkFace=(0.4,-0.8,0)),145)
+bh_arka_drive=sample([(0,READY),(2/8,BDA_PREP),(4/8,BDA_HIT),(5/8,BDA_FOL),(1,READY)],9,hit=2,hold=1,lead=1)
 # --- net spin (tumble): net ile aynı hamle ve temas; temastan sonra raket başı topun altından sağdan sola süpürür ve yüzü
 #     yana döner (tüy top kendi ekseninde yuvarlanır). Bilek 8 cm sola, gövde yerinde.
 NS_FOL=bukuk(D(N_HIT,root=(0.02,0.33,0.29),wrR=(0.16,0.66,0.47),rk=(-0.45,0.80,0.40),rkFace=(0.5,-0.2,1),fpR=4,look=(0.05,1,-0.1)),150)
@@ -674,9 +719,11 @@ CLIPS=dict(idle=idle,run=run,smash=smash,clear=clear,drive=drive,kill=kill,low=l
     geri_r=geri_r,geri_l=geri_l,   # 2026-11-05: yan dönük geri çekilme chassé'si (Unity)
     rth=rth,   # 2026-11-05: round-the-head smaç (Unity); listenin sonunda
     bh_drop=bh_drop,bh_net=bh_net,net_spin=net_spin,block_govde=block_govde,
-    karsila=karsila)   # 2026-12-10: servis karşılama duruşu; sona eklendi   # 2026-11-20: teknik vuruşlar; sona eklendi, önceki kare aralıkları aynı
-KEYS=dict(ov=[S_PREP,S_DROP,S_HIT,S_FOL,C_HIT,DP_HIT],sv=[SB0,SB1,SB2,SB3],fl=[SF2,SF3],sh=[SH0,SH1,SH2,SH3],dr=[DR_PREP,DR_HIT,DR_FOL],lo=[L_PREP,L_HIT,L_FOL],bdn=[BD_PREP,BD_HIT,BD_FOL],bln=[BL_PREP,BL_HIT,BL_FOL],X0=[],bo=[BO_PREP,BO_HIT,BO_FOL],bd=[BD_PREP,BD_HIT,BD_FOL],bk=[BK_PREP,BK_HIT],bl=[BL_PREP,BL_HIT,BL_FOL],blu=[BLU_PREP,BLU_HIT],split=[split[2],split[4]],chr=[chasse_r[2],chasse_r[4]],chl=[chasse_l[2],chasse_l[4]],fwd=[fwd[1],fwd[4]],bkr=[back_r[2],back_r[4]],bkl=[back_l[2],back_l[4]],jump=[J_TAKE,J_AIR,J_LAND],yorgun=[YG0,YG1],idle=[READY],kar=[KR0,KR1])
+    karsila=karsila,   # 2026-12-10: servis karşılama duruşu; sona eklendi   # 2026-11-20: teknik vuruşlar; sona eklendi, önceki kare aralıkları aynı
+    bh_arka_clear=bh_arka_clear,bh_arka_smash=bh_arka_smash,bh_arka_drop=bh_arka_drop,bh_arka_drive=bh_arka_drive)   # 2026-12-18: arka saha nizami backhand; sona eklendi
+KEYS=dict(ov=[S_PREP,S_DROP,S_HIT,S_FOL,C_HIT,DP_HIT],sv=[SB0,SB1,SB2,SB3],fl=[SF2,SF3],sh=[SH0,SH1,SH2,SH3],dr=[DR_PREP,DR_HIT,DR_FOL],lo=[L_PREP,L_HIT,L_FOL],bdn=[BD_PREP,BD_HIT,BD_FOL],bln=[BL_PREP,BL_HIT,BL_FOL],X0=[],bo=[BO_PREP,BO_HIT,BO_FOL],bd=[BD_PREP,BD_HIT,BD_FOL],bk=[BK_PREP,BK_HIT],bl=[BL_PREP,BL_HIT,BL_FOL],blu=[BLU_PREP,BLU_HIT],split=[split[2],split[4]],chr=[chasse_r[2],chasse_r[4]],chl=[chasse_l[2],chasse_l[4]],fwd=[fwd[1],fwd[4]],bkr=[back_r[2],back_r[4]],bkl=[back_l[2],back_l[4]],jump=[J_TAKE,J_AIR,J_LAND],yorgun=[YG0,YG1],idle=[READY],kar=[KR0,KR1],ba=[BA_KUR,BA_DIRSEK,BA_CL_HIT,BA_CL_FOL,BA_SM_HIT,BA_SM_FOL,BA_DP_HIT,BA_DON],bda=[BDA_PREP,BDA_HIT,BDA_FOL])
 if os.environ.get('BS_KEYS'): KEYS={k:KEYS[k] for k in os.environ['BS_KEYS'].split(',')}   # önizleme: yalnız bu poz grupları
+if os.environ.get('BS_KEYKLIP'): KEYS={k:list(CLIPS[k]) for k in os.environ['BS_KEYKLIP'].split(',')}   # 2026-12-18: klibin bütün kareleri (kare şeridi önizlemesi)
 
 # ---------- sahne ----------
 bpy.ops.object.light_add(type='SUN',location=(1,-2,4)); sun=bpy.context.object; sun.data.energy=3.2; sun.rotation_euler=(math.radians(40),0,math.radians(20))
@@ -689,7 +736,7 @@ CW_,CH_=192,256
 if MODE!='stil': CW_,CH_=CW_*int(os.environ.get('BS_OLCEK','1')),CH_*int(os.environ.get('BS_OLCEK','1'))   # 2× hücre (yasin 2026-10-23 "doku kalitesi düşüktü"): oyunda büyütülüp bulanıklaşmasın
 sc.render.resolution_x=CW_; sc.render.resolution_y=CH_; sc.render.resolution_percentage=100
 bpy.ops.object.camera_add(); cam=bpy.context.object; sc.camera=cam; cam.data.type='ORTHO'; cam.data.ortho_scale=2.4  # büyük kenar (yükseklik) = 2.4 birim → ~107 px/birim; hamlede raket kadraja sığsın
-VIEWS={'me':(0,-1,1.35),'op':(0,1,1.35),'yan':(1.3,-0.5,0.45),'on':(0.45,1.2,0.4)}   # yan/on: alçak açılı anahtar poz önizlemesi (BS_KEYBAKIS)  # arkadan (ben) ve önden (rakip), ~53° yukarıdan
+VIEWS={'me':(0,-1,1.35),'op':(0,1,1.35),'yan':(1.3,-0.5,0.45),'on':(0.45,1.2,0.4),'bh':(-1.0,-0.75,0.42),'bhf':(-0.55,1.1,0.4)}   # bh/bhf (2026-12-18): backhand önizlemesi, sol-arkadan (göğüs) ve sol-fileden   # yan/on: alçak açılı anahtar poz önizlemesi (BS_KEYBAKIS)  # arkadan (ben) ve önden (rakip), ~53° yukarıdan
 def setcam(v):
     d=Vector(VIEWS[v]).normalized(); cam.location=Vector((0,0,0.5))+d*4; cam.rotation_mode='XYZ'; el=math.atan2(d.z,math.hypot(d.x,d.y)); cam.rotation_euler=(math.pi/2-el,0,math.atan2(d.y,d.x)+math.pi/2)  # baş hep yukarıda (track_quat'ta roll kayıyordu)
 from bpy_extras.object_utils import world_to_camera_view as w2c
@@ -712,7 +759,7 @@ def set_mats(tag):
 def hide_bands(h):
     for o in objs:
         if o.get('tag') in ('bant','bilek'): o.hide_render=h
-meta={'cell':[CW_,CH_],'clips':{},'views':[v for v in VIEWS if v not in ('yan','on')],'pxPerUnit':CH_/2.4}
+meta={'cell':[CW_,CH_],'clips':{},'views':[v for v in VIEWS if v not in ('yan','on','bh','bhf')],'pxPerUnit':CH_/2.4}
 # ---------- hakemler (yasin 2026-10-22: "hakemler daha gerçekçi olmalı, benim sporcularım gibi, sayıda hareket etmeli
 # sadece"). Aynı figür, hakem kıyafetiyle. Araştırma: arastirma/hakemler_sayida.md. Baş hakem (yüksek sandalye, file
 # hizası, kortun solunda) her sayıda skoru tablete girer; servis el değiştirince ("Service over") o tarafı açık elle,

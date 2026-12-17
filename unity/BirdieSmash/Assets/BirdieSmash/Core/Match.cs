@@ -163,25 +163,37 @@ namespace BirdieSmash.Core
             {"smash",.6464f},{"clear",.6464f},{"drive",.5062f},{"kill",.4357f},{"low",.5062f},{"lunge",.5062f},{"serve",.5025f},{"serve_gec",.5525f},{"serve_bh",.505f},{"serve_flick",.505f},{"block",.5083f},
             {"bh_over",.505f},{"bh_drive",.5062f},{"bh_kill",.4357f},{"bh_low",.5062f},{"bh_lunge",.5062f},{"jump",.6464f},{"drop",.6464f},{"rth",.6464f},{"net",.5062f},
             // 2026-11-20 teknik vuruşlar (karakter.py): türedikleri klibin anahtar zamanları ve kare sayısı (temas kesri aynı).
-            {"bh_drop",.505f},{"bh_net",.5062f},{"net_spin",.5062f},{"block_govde",.5083f}};
+            {"bh_drop",.505f},{"bh_net",.5062f},{"net_spin",.5062f},{"block_govde",.5083f},
+            // 2026-12-18 arka saha nizami backhand (karakter.py bh_arka_*): baş üstü 13 kare, temas 8; drive 9 kare, temas 4.
+            {"bh_arka_clear",.6192f},{"bh_arka_smash",.6192f},{"bh_arka_drop",.6192f},{"bh_arka_drive",.45f}};
         // Klip başına poz (kare) sayısı: hazırlıkta "geri salınımın tepesinde bekle" kuralı kare indeksleriyle yazıldı.
         // Görünüm FBX'in <model>_clips.json'undan günceller; varsayılanlar karakter.py CLIPS ile aynı.
         public static readonly Dictionary<string, int> CLIP_N = new Dictionary<string, int> {
             {"idle",8},{"run",8},{"smash",14},{"clear",14},{"drop",14},{"net",8},{"drive",8},{"kill",7},{"low",8},{"lunge",8},{"serve",20},{"serve_gec",20},{"serve_bh",10},{"serve_flick",10},{"block",6},
-            {"bh_over",10},{"bh_drive",8},{"bh_kill",7},{"bh_low",8},{"bh_lunge",8},{"split",7},{"chasse_r",8},{"chasse_l",8},{"fwd",8},{"back_r",8},{"back_l",8},{"jump",14},{"yorgun",10},{"kros_r",8},{"kros_l",8},{"geri_r",8},{"geri_l",8},{"rth",14},{"bh_drop",10},{"bh_net",8},{"net_spin",8},{"block_govde",6},{"karsila",8}};
+            {"bh_over",10},{"bh_drive",8},{"bh_kill",7},{"bh_low",8},{"bh_lunge",8},{"split",7},{"chasse_r",8},{"chasse_l",8},{"fwd",8},{"back_r",8},{"back_l",8},{"jump",14},{"yorgun",10},{"kros_r",8},{"kros_l",8},{"geri_r",8},{"geri_l",8},{"rth",14},{"bh_drop",10},{"bh_net",8},{"net_spin",8},{"block_govde",6},{"karsila",8},{"bh_arka_clear",13},{"bh_arka_smash",13},{"bh_arka_drop",13},{"bh_arka_drive",9}};
         // Raket HEP sağ elde (yasin 2026-10-19): backhand aynalama değil, kendi klibi.
         public static readonly Dictionary<string, string> BH = new Dictionary<string, string> {
-            {"smash","bh_over"},{"clear","bh_over"},{"drop","bh_drop"},{"net","bh_net"},{"drive","bh_drive"},{"kill","bh_kill"},{"low","bh_low"},{"lunge","bh_lunge"},{"block","bh_drive"},{"jump","bh_over"}};
+            {"smash","bh_arka_smash"},{"clear","bh_arka_clear"},{"drop","bh_arka_drop"},{"net","bh_net"},{"drive","bh_drive"},{"kill","bh_kill"},{"low","bh_low"},{"lunge","bh_lunge"},{"block","bh_drive"},{"jump","bh_arka_smash"}};
+        // Arka saha nizami backhand (2026-12-18, yasin: "backcourt backend clear smash drive ve drop vuruşlarında animasyonun olması
+        // gereken şekilde nizami backhand vuruş olmasını istiyorum"). Eskiden baş üstü backhand clear ve smaç aynı bh_over klibiydi
+        // (el omuz üstünde, kol düz), arka sahadaki backhand drive file önü drive'ıydı (öne adım). Yeni kliplerde sol ayakla dönüş,
+        // sırt fileye, son adım sağ ayakla köşeye; dirsek kaburga hizasından yükselir, ön kol çevrilip bilek kırılır. Smaç daha önde
+        // ve yüksekte, drop daha alçak ve yavaş temas eder. Klibi olmayan eski model eski klibe düşer (BH_ESKI).
+        // ARKA_DRIVE: oyuncu fileden bu kadar uzaktaysa (m; kısa servis çizgisi 1,98, arka çizgi 6,7) backhand drive arka saha klibi.
+        public const float ARKA_DRIVE = 4f, ARKA_DRIVE_HIS = .3f;
+        static readonly Dictionary<string, string> BH_ESKI = new Dictionary<string, string> { {"bh_arka_smash","bh_over"},{"bh_arka_clear","bh_over"},{"bh_arka_drop","bh_drop"},{"bh_arka_drive","bh_drive"} };
+        // Baş üstü backhand mı (RTH kararı ve salınım bunları birlikte ele alır).
+        public static bool BhUst(string c) { return c == "bh_over" || c == "bh_drop" || c == "bh_arka_clear" || c == "bh_arka_smash" || c == "bh_arka_drop"; }
         // Hazırlık temasa kalan süreyle oynar (HTML ce47f5c, animasyon denetimi 24 Eki): figür geri salınımın tepesinde
         // (PREP_KARE: karakter.py'deki *_PREP anahtarına en yakın kare) bekler, ileri salınım son SALINIM saniyesinde
         // oynar, temas karesi ancak raket topa değdiğinde gelir. Sıçrayarak smaçta salınım kalkıştan başlar.
         public static readonly Dictionary<string, int> PREP_KARE = new Dictionary<string, int> {
             // 46943a8: tüm kliplerde kupa/geri salınım tepesi 2. kare (raket düşüşü sonrası).
-            {"smash",2},{"clear",2},{"jump",2},{"rth",2},{"bh_over",2},{"drop",2},{"net",2},{"drive",2},{"bh_drive",2},{"kill",2},{"bh_kill",2},{"low",2},{"bh_low",2},{"lunge",2},{"bh_lunge",2},{"block",2},{"bh_drop",2},{"bh_net",2},{"net_spin",2},{"block_govde",2}};
+            {"smash",2},{"clear",2},{"jump",2},{"rth",2},{"bh_over",2},{"drop",2},{"net",2},{"drive",2},{"bh_drive",2},{"kill",2},{"bh_kill",2},{"low",2},{"bh_low",2},{"lunge",2},{"bh_lunge",2},{"block",2},{"bh_drop",2},{"bh_net",2},{"net_spin",2},{"block_govde",2},{"bh_arka_clear",2},{"bh_arka_smash",2},{"bh_arka_drop",2},{"bh_arka_drive",2}};
         // render turu 24 Eki: overhead'de kupa pozu ile temas arası 7 kare (raket düşüşü); 100 ms'de kareler atlanıyordu,
         // ileri salınım 160 ms (Rambely vd.: kupa→temas ~150–200 ms). Backhand overhead 130 ms.
         public static readonly Dictionary<string, float> SALINIM = new Dictionary<string, float> {
-            {"jump",.28f},{"smash",.16f},{"rth",.16f},{"clear",.16f},{"drop",.16f},{"bh_over",.13f},{"bh_drop",.13f}};
+            {"jump",.28f},{"smash",.16f},{"rth",.16f},{"clear",.16f},{"drop",.16f},{"bh_over",.13f},{"bh_drop",.13f},{"bh_arka_clear",.15f},{"bh_arka_smash",.14f},{"bh_arka_drop",.16f}};
         public const float SALINIM_JUMP = .28f, SALINIM_V = .1f;
         const float NET_SPIN_Y = 1f, GOVDE_X = .25f;   // m: fileye uzaklık; temas noktasının oyuncu ekseninden yatay uzaklığı
         public static bool HasClip(string c) { return CLIP_N.ContainsKey(c); }
@@ -271,7 +283,14 @@ namespace BirdieSmash.Core
         // çözüm bandın 1 cm altına yapışıyordu (rakip drop'larının %35'i bandı sıyırdı, %10'u fileye). 11,5° ile ~14 m/s,
         // bant üstü ~15 cm, uçuş ~1,1 s, top fileden sonra dik düşer (gerçek drop: smaç gibi başlar, fileyi az farkla geçer).
         public const float DROP_A = .20f;
-        public static string ClipHand(string c, string hand) { string b; return hand == "back" && BH.TryGetValue(c, out b) ? b : c; }
+        public static string ClipHand(string c, string hand) { string b, e; if (hand != "back" || !BH.TryGetValue(c, out b)) return c; return !HasClip(b) && BH_ESKI.TryGetValue(b, out e) ? e : b; }
+        // Oyuncunun yerine göre: arka sahadaki backhand drive kendi klibi (önceki klip arka drive ise eşikte titremesin diye pay).
+        public static string ClipHand(string c, string hand, Athlete o, string onceki = null)
+        {
+            string k = ClipHand(c, hand);
+            if (k != "bh_drive" || o == null || !HasClip("bh_arka_drive")) return k;
+            return Math.Abs(o.y - Court.NET) > ARKA_DRIVE - (onceki == "bh_arka_drive" ? ARKA_DRIVE_HIS : 0) ? "bh_arka_drive" : k;
+        }
         // Yazı bütçesi (yasin 2026-10-20): önem 3 her zaman; 2 en az 0,8 s arayla; 1 son yazıdan 1,8 s sonra.
         // Süre gerçek zamanla (realClock) ölçülür, yavaşlatmadan etkilenmez.
         public float realClock; float txtSon = -9, txtBuyukSon = -9;
@@ -419,13 +438,13 @@ namespace BirdieSmash.Core
         static float Arkada(Athlete o, string who, float sy) { return (sy - o.y) * (who == "me" ? 1 : -1); }
         // RTH topun arkasına geçmeyi ister: top gövdenin gerisindeyse (geç kalınmış) round-the-head değil gerçek backhand.
         static bool RthMu(Athlete o, string who, float sx, float sy, float sz) { if (sz <= RTH_Z || !HasClip("rth")) return false; float side = (sx - o.x) * (who == "me" ? 1 : -1); return side < -.6f && side >= -RTH_ERIS && Arkada(o, who, sy) <= 0; }
-        static string RthKlip(string clip, Athlete o, string who, float sx, float sy, float sz) { return (clip == "bh_over" || clip == "bh_drop") && RthMu(o, who, sx, sy, sz) ? "rth" : clip; }
+        static string RthKlip(string clip, Athlete o, string who, float sx, float sy, float sz) { return BhUst(clip) && RthMu(o, who, sx, sy, sz) ? "rth" : clip; }
         // Hazırlıkta koşu planı varken figür henüz yerine varmadı: RTH/backhand kararı planın kendisinden (I.gec) gelir, temasta
         // yine gerçek geometri (RthKlip) karar verir.
         static string PlanRthKlip(string clip, Athlete o, string who, Intercept I, bool plan)
         {
             if (!plan || I == null || !I.overhead) return RthKlip(clip, o, who, I != null ? I.x : o.x, I != null ? I.y : o.y, I != null ? I.z : 0);
-            return (clip == "bh_over" || clip == "bh_drop") && !I.gec && I.z > RTH_Z && HasClip("rth") ? "rth" : clip;
+            return BhUst(clip) && !I.gec && I.z > RTH_Z && HasClip("rth") ? "rth" : clip;
         }
         bool PlanVar(Athlete o, string who, Intercept I) { return I != null && I.who == who && !float.IsNaN(I.side) && (who == "op" ? o.fakeUntil <= clock : easy && o.manualT <= 0 && o.fakeUntil <= clock); }
         // Koşu hedefinin fileye dik payı: normalde gövde topun gerisinde (top önde), geç backhand'de top gövdenin BH_GERI gerisinde.
@@ -521,7 +540,7 @@ namespace BirdieSmash.Core
             // Rakibin Plan'ında blok yok: smaca baskı altında verdiği file önü dönüşü (Baski: opType drop) gerçekte bloktur.
             string vk = s.vurus == "block" || from == "op" && type == "drop" && SmacaKarsi(onceki) ? "block" : type;
             string c = isServe ? (h.svClip ?? "serve") : h.shot == "lunge" ? "lunge" : h.shot == "over" ? (type == "jump" || h.jump > 0 ? "jump" : type == "smash" ? "smash" : type == "drop" && HasClip("drop") ? "drop" : "clear") : h.shot == "drive" ? "drive" : h.shot == "kill" ? "kill" : vk == "block" ? "block" : type == "drop" && HasClip("net") ? "net" : "low";
-            h.clip = RthKlip(ClipHand(c, h.hand), h, from, hx, hy, hz);
+            h.clip = RthKlip(ClipHand(c, h.hand, h, h.prepClip), h, from, hx, hy, hz);
             // 2026-11-20 teknik vuruş klipleri (yalnız görünüş; uçuş ve sayı aynı): file dibindeki forehand net vuruşu bilek
             // çevirmeli (tumble), gövdeye gelen smacın bloğu gövdenin önünde. İkisi de hazırlık klibiyle aynı temas pozunu paylaşır.
             if (h.clip == "net" && Math.Abs(hy - Court.NET) < NET_SPIN_Y) h.clip = "net_spin";
@@ -1388,7 +1407,7 @@ namespace BirdieSmash.Core
             {
                 tg = 1; o.prepT = I.t - s.t; o.prepShot = I.lunge ? "lunge" : ShotClass(who == "op" ? (I.opType ?? "") : "", I.z, I.y);
                 o.prepHand = PrepEl(o, who, I.x, I.z, I);
-                o.prepClip = PlanRthKlip(ClipHand(o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot, o.prepHand), o, who, I, PlanVar(o, who, I));
+                o.prepClip = PlanRthKlip(ClipHand(o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot, o.prepHand, o, eskiKlip), o, who, I, PlanVar(o, who, I));
             }
             else if (s == null && server == who) { tg = .6f; o.prepShot = "low"; o.prepClip = "serve"; }   // servisçi topu elinde tutar
             if (who == "me" && s != null && !s.dead && s.from == "op")
@@ -1399,7 +1418,7 @@ namespace BirdieSmash.Core
                     tg = 1; o.prepShot = has && ri.lunge ? "lunge" : ShotClass(s.type == "smash" && s.z <= .8f ? "block" : "", s.z, s.y);
                     if (o.prepShot == "low" && s.type == "smash") o.prepShot = "block";
                     o.prepHand = PrepEl(o, "me", s.x, s.z, I);
-                    { string pc = ClipHand(o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, o.prepHand); o.prepClip = PlanVar(o, "me", I) ? PlanRthKlip(pc, o, "me", I, true) : RthKlip(pc, o, "me", s.x, s.y, s.z); }   // 2026-12-14: RTH hazırlığı da (eskiden temasta rth'ye sıçrıyordu)
+                    { string pc = ClipHand(o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, o.prepHand, o, eskiKlip); o.prepClip = PlanVar(o, "me", I) ? PlanRthKlip(pc, o, "me", I, true) : RthKlip(pc, o, "me", s.x, s.y, s.z); }   // 2026-12-14: RTH hazırlığı da (eskiden temasta rth'ye sıçrıyordu)
                 }
             }
             // Online rakibin hazırlığı (2026-12-10, yasin: "online oynarken animasyonlar offline oynandığından farklı akışkanlıkta"):
@@ -1409,12 +1428,12 @@ namespace BirdieSmash.Core
             if (uzak != null && who == "op" && s != null && !s.dead && s.from == "me" && s.y < Court.NET && Hyp(s.x - o.x, s.y - o.y) < 2.6f)
             {
                 tg = 1; o.prepShot = ShotClass("", s.z, s.y); o.prepHand = HandOf(o, "op", s.x, s.z);
-                o.prepClip = RthKlip(ClipHand(o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot, o.prepHand), o, who, s.x, s.y, s.z);
+                o.prepClip = RthKlip(ClipHand(o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot, o.prepHand, o, eskiKlip), o, who, s.x, s.y, s.z);
             }
             // İmza hazırlığı (Core/Imza): rakip imza pozunu tutar (yıldırımda sıçrama, tülde file bileği, mermide eğik drive,
             // gölge flick'te drop duruşu: aldatma budur); duvar blokta top karşıdayken blok duruşu.
             if (who == "op" && I != null && I.who == "op" && I.imza != null && s != null && !s.dead && s.from != who && I.t - s.t < .7f)
-            { o.prepClip = ClipHand(ImzaKlip(I.imza), o.prepHand ?? "fore"); if (I.imza == "yildirim" && o.prepHand == "back") o.prepClip = "bh_over"; }
+            { o.prepClip = ClipHand(ImzaKlip(I.imza), o.prepHand ?? "fore"); if (I.imza == "yildirim" && o.prepHand == "back") o.prepClip = ClipHand("smash", "back"); }
             if (who == "op" && o.imzaT > 0 && o.imzaId == "duvarblok") { tg = 1; o.prepShot = "drive"; o.prepClip = "block"; o.prepHand = "fore"; o.prepT = float.NaN; }
             // Hazırlık pozu kalışı (2026-11-05, yasin: "aksiyonlar arası geçişler robotik ve kaotik olmamalı"): sınıf topun o anki
             // yüksekliğinden her karede yeniden okunuyor; top sınırdan geçerken poz drive↔hamle↔kill, clear↔jump arasında gidip
