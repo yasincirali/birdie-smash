@@ -140,7 +140,7 @@ namespace BirdieSmash.Game
                 Kit.Prim(PrimitiveType.Cylinder, "direk", k, Kit.W(x, N, Court.NETP / 2), new Vector3(.04f, Court.NETP / 2, .04f), post)
                    .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             if (T.komsu) KomsuKortlar(k, T, w, h);
-            Tribun(k, T); if (Reklam.KENAR_PANO && !T.komsu) KenarPano(k); Sandalyeler(k); Isik(k, T.neon); ArkaPlan(k, sahaId ?? "salon");
+            Tribun(k, T); if (Reklam.KENAR_PANO && !T.komsu && T.doku != 2) KenarPano(k); Sandalyeler(k); Isik(k, T.neon); ArkaPlan(k, sahaId ?? "salon");   // amatör sahalarda LED kenar panosu yok
             return k.gameObject;
         }
 

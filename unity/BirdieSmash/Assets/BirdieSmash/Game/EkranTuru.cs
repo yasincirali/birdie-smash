@@ -1554,9 +1554,11 @@ namespace BirdieSmash.Game
         // 2026-12-18: Hızlı maç › Saha çipleri açık (yedi küçük kort, BWF çizgileri), Türkçe; sayfa aşağı kaydırılır ki çipler görünsün.
         IEnumerator HizliSahaKare()
         {
-            root.ui.HizliSahaAc(); yield return Bekle(20);
-            var sv = root.ui.GetComponent<UnityEngine.UIElements.UIDocument>() != null ? root.ui.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement.Query<UnityEngine.UIElements.ScrollView>().Last() : null;
-            if (sv != null) { sv.scrollOffset = new Vector2(0, 99999); yield return Bekle(10); }
+            // İlk deneme (r407) kaydırmayı 99999'a zorladı, sayfa boş göründü; şimdi saha ızgarası görünür alana kaydırılır.
+            root.ui.HizliSahaAc(); yield return Bekle(40);
+            var doc = root.ui.GetComponent<UnityEngine.UIElements.UIDocument>(); var kok = doc != null ? doc.rootVisualElement : null;
+            var izgara = kok != null ? kok.Q(className: "saha-izgara") : null;
+            if (izgara != null) { var sv = izgara.GetFirstAncestorOfType<UnityEngine.UIElements.ScrollView>(); if (sv != null) { sv.ScrollTo(izgara); yield return Bekle(20); } }
             yield return Cek("saha_secim"); root.ui.Geri(); yield return Bekle(5);
         }
         IEnumerator Boyut(int w, int h)
