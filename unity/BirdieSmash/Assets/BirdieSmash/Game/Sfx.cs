@@ -494,7 +494,8 @@ namespace BirdieSmash.Game
             // Maç sayısı rallisi bitti (bayrak SalonCanli'nin bir sonraki karesinde değişir): susan salon kazanana göre patlar ya da
             // nefesini tutar. Gerilim sessizlikten, ödül patlamadan (2026-11-11 inceleme #1).
             if (macSayisi) { if (mine) Cheer(.24f); else Gasp(.08f); }
-            if (ralli >= 10) Alkis(ralli >= 18);
+            // 2026-12-17 uzun ralli (> 10 vuruş, Core/Mola): seyirci yalnız sayıda uzun alkışlar; ralli içinde ses yükselmez.
+            if (ralli >= 10) Alkis(ralli > BirdieSmash.Core.Match.UZUN_RALLI);
             if (mine && Kayitli("sayi_ben")) { if (smacSayisi) Gasp(.09f); return; }
             if (!mine && Kayitli("sayi_rakip")) return;
             if (mine) { if (ralli < 10) Cheer(.14f); Arpej(523, SAYI_ARPEJ, .18f, .08f, .07f); if (smacSayisi) Gasp(.09f); }

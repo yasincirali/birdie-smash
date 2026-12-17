@@ -611,6 +611,8 @@ namespace BirdieSmash.Game
             if (root.rakipKartT > 0 && !ogr && root.ekran == Ekran.Oyun) y = RakipKart(M, y);   // r17: sonuç ekranının altından okunuyordu
             if (ogr && root.ekran == Ekran.Oyun) y = OgrKart(M, y);
             if (!ogr && root.ekran == Ekran.Oyun) y = UstaKart(M, y);   // görev sonuç ekranında kart kalkar (Over üstüne binmesin)
+            if (!ogr && root.ekran == Ekran.Oyun && M.mola) y = MolaKart(M, y);   // 2026-12-17 maç ortası mola (Core/Mola)
+            if (!ogr && root.ekran == Ekran.Oyun) KritikSerit(M);
             // smaç gücü çubuğu
             {
                 bool dol = M.energy >= 1; string lab = L.T(dol ? "Smaç hazır" : "Smaç gücü"); var ls = Stil(leftB, Mathf.RoundToInt(14 * fu));   // 2026-11-07 (AD5): 12 → 14; oyunun ana arcade göstergesi en sönük öğeydi
@@ -783,7 +785,7 @@ namespace BirdieSmash.Game
                 sHazir = true; sM = M; sServer = M.server; sSide = side; sMsg = M.serveMsg; sIlk = ilk; sOgr = ogr; sTal = tal; sGorev = M.gorevler.Count; sEn = L.Dil; sFu = fu; sEnW = enW;
                 sMetin.Clear(); sRenk.Clear(); sStil.Clear(); sBoy.Clear();
                 if (ogr) { string sd = L.T(side == "R" ? "sağ" : "sol"); sMetin.Add(M.server == "me" ? L.T("Servis sende · {0} kare", sd) : L.T("Rakip servis atıyor · {0} kare", sd)); sRenk.Add(Color.white); }
-                if (!string.IsNullOrEmpty(M.serveMsg) && !M.serveMsg.StartsWith("Rakip: ")) { sMetin.Add(L.Cumle(M.serveMsg)); sRenk.Add(Kit.Hex("#ffd27a")); }
+                if (!string.IsNullOrEmpty(M.serveMsg) && !M.serveMsg.StartsWith("Rakip: ") && !KritikMsg(M.serveMsg)) { sMetin.Add(L.Cumle(M.serveMsg)); sRenk.Add(Kit.Hex("#ffd27a")); }
                 else if (tal) { sMetin.Add(L.T("Yukarı kaydır: yavaş kısa · hızlı uzun")); sRenk.Add(Kit.Hex("#cfe3dc")); }
                 if (ilk && M.gorevler.Count > 0) { var ad = new List<string>(); foreach (var g in M.gorevler) ad.Add(L.Cumle(g.ad)); sMetin.Add(L.T("Görev: ") + string.Join(" · ", ad.ToArray())); sRenk.Add(Kit.Hex("#ffd23a")); }
                 var st0 = Stil(small, Mathf.RoundToInt(14 * fu), FontStyle.Bold); var st = Stil(small, Mathf.RoundToInt(12 * fu));
@@ -1149,6 +1151,43 @@ namespace BirdieSmash.Game
         // ilk sayı bitene dek görünür (oyunu durdurmaz, ralli başlayınca da okunur); sonra tuytop_usta_kart ile bir daha çıkmaz.
         const string USTA_KART = "tuytop_usta_kart"; int ustaKart = -1; GUIStyle ustaKartSt;
         public void UstaKartSifirla() { PlayerPrefs.DeleteKey(USTA_KART); ustaKart = -1; }   // ekran turu
+        // 2026-12-17 (yasin: "tüm önerilerini uygula"): maç ortası mola kartı. Başlık ve skor, koç ipucu (maç sonu ipucunun
+        // cümleleri, çevrili), rakibin yeni planı ve "Geçmek için dokun". Metin skor, dil ya da yazı boyu değişince bir kez kurulur
+        // (OnGUI kare başına birkaç kez geçer). Kart dokunuşu engellemez (blocks'a girmez): her yere dokunmak molayı geçer.
+        Match mkM; int mkA = -1, mkB = -1, mkT = -1; string mkDil, mkBas, mkSkor, mkMetin, mkGec; float mkFu; GUIStyle mkSt, mkGecSt, mkSkorSt;
+        static readonly Color MOLA_RENK = new Color(1, .824f, .478f), KRITIK_BEN = new Color(1, .824f, .478f), KRITIK_RAKIP = new Color(1, .604f, .541f);
+        float MolaKart(Match M, float y)
+        {
+            if (mkM != M || mkA != M.sc[0] || mkB != M.sc[1] || mkT != M.taktik || mkDil != L.Dil || mkFu != fu)
+            {
+                mkM = M; mkA = M.sc[0]; mkB = M.sc[1]; mkT = M.taktik; mkDil = L.Dil; mkFu = fu;
+                mkBas = L.T("Mola"); mkSkor = M.sc[0] + "–" + M.sc[1]; mkGec = L.T("Geçmek için dokun");
+                object ia = M.molaArg; string ip = M.molaIpucu == null ? null : ia == null ? L.T(M.molaIpucu) : L.T(M.molaIpucu, ia is string ? L.Cumle((string)ia) : ia);
+                string plan = Match.TaktikYazi(M.taktik); plan = plan == null ? null : L.T(plan, M.RakipAd(false));
+                mkMetin = ip == null ? plan : plan == null ? ip : ip + "\n" + plan;
+                mkSt = new GUIStyle(left) { wordWrap = true, fontSize = Mathf.RoundToInt(14 * fu) };
+                mkGecSt = new GUIStyle(left) { wordWrap = true, fontSize = Mathf.RoundToInt(12 * fu) };
+                mkSkorSt = new GUIStyle(leftB) { alignment = TextAnchor.UpperRight, fontSize = Mathf.RoundToInt(20 * fu) };
+            }
+            float w = ColW, x = ColX, iw = w - 32 * u;
+            var bs = Stil(leftB, Mathf.RoundToInt(20 * fu)); float sw = mkSkorSt.CalcSize(Ic(mkSkor)).x, bh = 26 * u;
+            float mh = string.IsNullOrEmpty(mkMetin) ? 0 : mkSt.CalcHeight(Ic(mkMetin), iw), gh = mkGecSt.CalcHeight(Ic(mkGec), iw), h = bh + mh + gh + 28 * u;
+            var r = new Rect(x, y, w, h); GUI.Box(r, GUIContent.none, card);
+            var o = GUI.color; GUI.color = MOLA_RENK; GUI.DrawTexture(new Rect(x, y, 6 * u, h), Texture2D.whiteTexture); GUI.color = o;
+            Etk(new Rect(x + w - 16 * u - sw, y + 8 * u, sw, bh), mkSkor, mkSkorSt);
+            Etk(new Rect(x + 16 * u, y + 8 * u, iw - sw - 8 * u, bh), mkBas, bs);
+            if (mh > 0) GUI.Label(new Rect(x + 16 * u, y + 12 * u + bh, iw, mh), mkMetin, mkSt);
+            GUI.color = new Color(1, 1, 1, .7f); GUI.Label(new Rect(x + 16 * u, y + 16 * u + bh + mh, iw, gh), mkGec, mkGecSt); GUI.color = o;
+            return y + h + 8 * u;
+        }
+        // Kritik sayı şeridi (Core/Mola, Match.KritikYazi): maç sayısında ortada büyük yazı, ilk vuruşa dek. Servis şeridi aynı
+        // yazıyı artık göstermez (iki kez okunmasın). Online'da da görünür (yalnız görünüm).
+        static bool KritikMsg(string m) { return m == "Maç sayısı" || m == "Rakibin maç sayısı" || m == "Son sayı kazanır"; }
+        void KritikSerit(Match M)
+        {
+            string k = M.KritikYazi; if (k == null) return;
+            Shadowed(new Rect(lx, H * .34f, rx - lx, 52 * u), L.Cumle(k), mid, k == "Rakibin maç sayısı" ? KRITIK_RAKIP : KRITIK_BEN);
+        }
         float UstaKart(Match M, float y)
         {
             if (M.easy || M.Dril != null) return y;

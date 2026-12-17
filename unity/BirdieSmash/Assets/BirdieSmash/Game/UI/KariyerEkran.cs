@@ -282,7 +282,9 @@ namespace BirdieSmash.Game
             // yazmaz (çip değişince sayfa kurulmazsa eski sayıyı gösterip çiple çelişebiliyordu). Sabit uzunlukta sayı etikette.
             // Kural maçı (2026-11-07): tek satır, Günün maçının çevrilmiş adı ve açıklaması (yeni metin anahtarı yok).
             var kd = kb.degistirici != null ? Gunluk.Deg(kb.degistirici) : null;
-            if (kd != null) { var kr = Yazi(L.T(kd.ad) + " · " + L.T(kd.aciklama), 14, "ipucu"); Erisim.Etiket(kr, kr.text, "metin"); c.Add(kr); }
+            // 2026-12-17: 7 sayılık basamakta geri senaryosu 0–2 başlar (Match.GeriFark); bütün dillerdeki "3–0" metni sayıyla değişir.
+            string kdA = kd == null ? null : kd.id == "geri" ? L.T(kd.aciklama).Replace("3–0", Match.GeriFark(kb.uzunluk) + "–0") : L.T(kd.aciklama);
+            if (kd != null) { var kr = Yazi(L.T(kd.ad) + " · " + kdA, 14, "ipucu"); Erisim.Etiket(kr, kr.text, "metin"); c.Add(kr); }
             // Zorluk kartın üstünde seçilir (yasin 2026-11-05 "kariyer patikasını Kolay modda da oynayabilmeliyim"): eskiden kariyer
             // yalnız Hızlı maç/Ayarlar'daki seçimi izliyordu ve kartta yalnız yazıydı; oyuncu kariyeri Usta'ya kilitli sanıyordu.
             // Aynı ayar (tuytop_zorluk, dört kademe): seçim her yerde aynı kalır.

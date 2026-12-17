@@ -236,7 +236,7 @@ namespace BirdieSmash.Game
         // Maç uzunluğu + tahmini süre (2026-12-14, profil değerlendirmesi B6 "kısa oturum garantisi"): kısa oturumlu oyuncu maça
         // girmeden ne kadar süreceğini görür. Süre tahmindir (5 sayı ~2 dk, Hızlı maç seçicisindeki "Yaklaşık 2 dakika" ile aynı;
         // 11 ~5, 21 ~10 aynı orandan); TestFlight süre ölçümü gelince burası ayarlanır.
-        static string SayiSure(int n) { return L.T("{0} sayı · ~{1} dk", n, n <= 5 ? 2 : n <= 11 ? 5 : 10); }
+        static string SayiSure(int n) { return L.T("{0} sayı · ~{1} dk", n, n <= 5 ? 2 : n <= 7 ? 3 : n <= 11 ? 5 : n <= 15 ? 7 : 10);   // 2026-12-17: 7 ve 15 sayı (kariyer) }
         // §6.4 grup: satırlar tek cam kartta, aralarında 1 pt ayırıcı (simgesiz satırda inset 16), son satırdan sonra yok.
         VisualElement ListeGrup(params VisualElement[] satirlar)
         {

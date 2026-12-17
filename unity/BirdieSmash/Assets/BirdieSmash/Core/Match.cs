@@ -306,7 +306,7 @@ namespace BirdieSmash.Core
         {
             if (ogr != null) { var a = OgrA(); if (a != null && a.bilgi == null) server = a.servis != null ? "me" : "op"; if (a != null && a.drill) OgrCagriSec(true); }   // antrenman: servis adımında sen, vuruş adımında antrenör yüksek servisle başlatır
             bool koru = SonsuzKarsi && ogr.dene > 0; float kmx = me.x, kmy = me.y, kox = op.x, koy = op.y;   // Sonsuz ralli: yeni top olduğu yerden
-            s = null; me.vx = me.vy = 0; op.mvx = op.mvy = 0; me.tx = float.NaN; me.stun = 0; rally = 0; driveSeri = 0; blokSeri = 0; between = false; icpt = null; serveMsg = ""; ImzaSifirla(); me.fakeUntil = -9; aldatHile = false;
+            s = null; me.vx = me.vy = 0; op.mvx = op.mvy = 0; me.tx = float.NaN; me.stun = 0; rally = 0; driveSeri = 0; blokSeri = 0; between = false; mola = false; icpt = null; serveMsg = ""; ImzaSifirla(); me.fakeUntil = -9; aldatHile = false;
             string sv = server, side = ServeSide(sv), rv = sv == "me" ? "op" : "me";
             float[] sb = BoxX(sv, side), rb = BoxX(rv, side);
             if (sv == "me") { me.x = (sb[0] + sb[1]) / 2; me.y = Court.NET + Court.SSL + 1.4f; op.x = (rb[0] + rb[1]) / 2; op.y = Court.NET - Court.SSL - 1.6f; }
@@ -1045,10 +1045,11 @@ namespace BirdieSmash.Core
             float tx = b.x0 + .3f + R01() * (b.x1 - b.x0 - .6f), ty = tur == "kisa" ? b.y0 + .5f : b.y1 - .6f; ServisAt("op", tur, tx, ty);
         }
 
-        // Ralli sistemi: sayıyı alan servisi alır. 21'de 2 fark, 30'da biter (11 → 15, 5 → 7).
+        // Ralli sistemi: sayıyı alan servisi alır. 21'de 2 fark, 30'da biter (15 → 21, 11 → 15, 7 → 10, 5 → 7; Match.TavanOf).
         void Point(string winner, string why, float x, float y)
         {
             if (between) return; between = true;
+            int mpOnce = MacSayisiDurum();   // kritik sayı: sayıdan önce kimin maç sayısıydı (Core/Mola)
             if (winner == "me" && tarzHile && ogr == null) TarzAn(); tarzHile = false;   // Aldatıcı: aldatılan rakip topu döndüremedi
             if (uzak != null) UzakSayiGonder(winner, why);   // online: hakemi bensem karşıya bildir (uygulanan karar geri gönderilmez)
             if (Dril != null) why = DrilTop(winner, why);   // görev: top sayılır, yazı topun sonucu
@@ -1057,7 +1058,7 @@ namespace BirdieSmash.Core
             if (ogr == null)                                                                          // antrenmanda skor yok
             {
                 // 2026-10-26 Günün maçı değiştiricisi: sayı 1 ya da 2 (SayiDegeri); serbest/kariyer maçında hep 1. Tavanı (cap) aşmaz.
-                int deger = degistirici != null ? SayiDegeri(winner) : 1, wi = winner == "me" ? 0 : 1, tavan = target == 21 ? 30 : target == 11 ? 15 : 7;
+                int deger = degistirici != null ? SayiDegeri(winner) : 1, wi = winner == "me" ? 0 : 1, tavan = Tavan();
                 sc[wi] = Math.Min(tavan, sc[wi] + deger); server = winner; sayiNo++;
                 if (sc[1] - sc[0] > enBuyukGeri) { enBuyukGeri = sc[1] - sc[0]; geriBen = sc[0]; geriRakip = sc[1]; }   // maç sonu başlığı (MacHikaye)
                 if (deger == 2) Say(null, "cift", Court.MID, Court.NET, 2, "Çift sayı!", 2);
@@ -1077,8 +1078,9 @@ namespace BirdieSmash.Core
             // Serbest antrenman (2026-11-29, "Sayı sayılmaz"): ralli rekoru ne yazılır ne söylenir (GameRoot bestRally'yi kaydeder).
             bool rekor = rally > bestRally && rally >= 6 && !Serbest;
             if (rally > bestRally && !Serbest) { bestRally = rally; if (rally >= 6) { rekorBuMac = true; Say(null, "rekor", Court.MID, Court.NET, 2, "Yeni ralli rekoru: " + rally, 3); } }
-            int a = sc[0], b = sc[1], cap = target == 21 ? 30 : target == 11 ? 15 : 7;
+            int a = sc[0], b = sc[1], cap = Tavan();
             matchDone = ogr == null && ((Math.Max(a, b) >= target && Math.Abs(a - b) >= 2) || Math.Max(a, b) >= cap);
+            UzunRalliSay(winner, rally);   // 2026-12-17 uzun ralli +2 Tüy (Core/Mola)
             if (matchDone) { sovSayi = false; if (winner == "me" && !reduce) { slow = .3f; slowT = .9f; } betweenT = 1.4f; }   // kaybı ağır çekimde izletmek cezalandırır
             // 2026-11-07 inceleme (fikir 06:03 #2a): online'da da. Maç bitince hakem kararı gitmiştir, karşıya paket gerekmez;
             // ağır çekim yalnız kazananın telefonunda yerel görüntüdür (betweenT gerçek dt ile akar, maç sonu zamanı değişmez).
@@ -1095,6 +1097,7 @@ namespace BirdieSmash.Core
                 sovSayi = ogr == null && Dril == null && s != null && s.from == winner && s.type == "jump";
                 bool kisa = ogr == null && !rekor && !sovSayi; kisaBekle = kisa; if (kisa) hakemT = hakemT0 = 1.0f;
                 betweenT = kisa ? .7f : Dril != null ? (Dril.olcu == Sonsuz.ID ? .2f : .9f) : 1.3f;
+                CesitliSayi(winner, mpOnce);   // 2026-12-17 mola, taktik, kritik sayı (Core/Mola)
             }
         }
         public bool YeniRekor { get { return rekorBuMac; } }
