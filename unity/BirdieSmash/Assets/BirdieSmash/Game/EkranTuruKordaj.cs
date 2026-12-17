@@ -60,12 +60,15 @@ namespace BirdieSmash.Game
                 new { ad = "takip_alcak", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "alcak", halka = false, sure = 360f },
                 new { ad = "takip_ust", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "ust", halka = false, sure = 300f },
                 new { ad = "halka", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "yayin", halka = true, sure = 300f },
+                // karşılaştırma (yasin: "Kendi raketimde bu sorun hiç yok"): rakip raketi oyuncununki gibi (PlayerView.TestSade); kapıya girmez
+                new { ad = "takip_sade", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "yayin", halka = false, sure = 300f },
             };
             string[] halkaImza = { "aldatma", "duvarblok", "golgeflick", "yildirim", "tuldrop", "mermi" };
             var ilr0 = Ayar.ilerleme; bool km0 = Ayar.kariyerModu, an0 = Ayar.antrenman; int ks0 = Ayar.kariyerSecim; string kam0 = Ayar.kamera;
             foreach (var f in fazlar)
             {
                 if (Ayar.kamera != f.kamera) { Ayar.kamera = f.kamera; root.KameraDegisti(); }
+                PlayerView.TestSade = f.ad.EndsWith("_sade");
                 if (f.takip)
                 {   // Tur 3 kariyer rakibi (aldatma açık, Core/Aldatma.RakipHileAcik): ilk iki tur ve Tur 3'ün ilk üç basamağı geçilmiş
                     var q = new Ilerleme(); for (int t = 0; t < 2; t++) for (int b = 0; b < q.tur[t].Length; b++) q.tur[t][b] = 1; for (int b = 0; b < 3 && b < q.tur[2].Length; b++) q.tur[2][b] = 1;
@@ -134,6 +137,7 @@ namespace BirdieSmash.Game
                 File.WriteAllText(Path.Combine(dir, "kordaj.txt"), sb.ToString());
                 root.AnaMenu(); yield return Bekle(10);
             }
+            PlayerView.TestSade = false;
             Ayar.ilerleme = ilr0; Ayar.antrenman = an0; Ayar.kariyerModu = km0; Ayar.kariyerSecim = ks0;
             if (Ayar.kamera != kam0) { Ayar.kamera = kam0; root.KameraDegisti(); }
             rap.Append(sb);

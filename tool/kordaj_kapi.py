@@ -62,8 +62,11 @@ def kaynak() -> list:
     kural("public static Mesh KordajAgi(" in rs, "RaketSekil.KordajAgi (tel şeritleri) yok")
     m = re.search(r"RENK = new Color\([^)]*?([.\d]+)f\);", kd)
     kural(m is not None and float(m.group(1)) <= 0.3, "Kordaj.RENK alfası .3'ü geçiyor: uzak kordaj pusu koyu arka planda beyaz disk gibi okunur (r392)")
-    kural(re.search(r"public void KordajSeyrek\(\)\s*\{\s*KafaMaskeKur\(\);\s*if \(KordajSerit\(\)\) return;", pv) is not None,
+    kural(re.search(r"public void KordajSeyrek\(\)\s*\{\s*(?:if \(TestSade\) \{[^\n]*\}\s*)?KafaMaskeKur\(\);\s*if \(KordajSerit\(\)\) return;", pv) is not None,
           "KordajSeyrek önce kafa maskesini (KafaMaskeKur), sonra şerit yolunu (KordajSerit) kurmuyor")
+    # 17 Ara: TestSade yalnız ekran turunun karşılaştırma fazında açılır; oyunda rakip hep şerit + maske yolunda.
+    kural(not any("TestSade = true" in oku(f) or re.search(r"TestSade = (?!false|f\.ad)", oku(f)) for f in KOK.joinpath("unity/BirdieSmash/Assets").rglob("*.cs") if "EkranTuru" not in f.name),
+          "PlayerView.TestSade ekran turu dışında açılıyor: rakip raketi maskesiz/şeritsiz kurulur")
     # Maçtaki rakip kurulduğu satırda kordajı alır (tek yer).
     kural(re.search(r"op = PlayerView\.Build\([^;]*\);\s*op\.KordajSeyrek\(\);", gr) is not None,
           "GameRoot: rakip PlayerView.Build'den hemen sonra KordajSeyrek almıyor (rakip teller yakın plan malzemesiyle çizilir)")
@@ -105,9 +108,7 @@ def kaynak() -> list:
     kural('IZ_YOL = "shader/BirdieIz"' in kd and 'MASKE_YOL = "shader/BirdieKafaMaske"' in kd, "Kordaj.cs iz/maske gölgelendirici yolları dosyalarla eşleşmiyor")
     kural("public static Material IzMalzeme(" in kd and "public static Material MaskeMalzeme(" in kd, "Kordaj.IzMalzeme / MaskeMalzeme yok")
     kural("public static Mesh KafaMaskesi(" in rs, "RaketSekil.KafaMaskesi (kafa elipsi ağı) yok")
-    kural("void KafaMaskeKur(" in pv, "PlayerView.KafaMaskeKur yok")
-    kural(re.search(r"me = PlayerView\.Build\([^;]*\);\s*me\.IzMaskesi\(\);", gr) is not None,
-          "GameRoot: oyuncunun kendi raketi kafa maskesi (IzMaskesi) almıyor: iz kendi raketinin kafasına çizilir")
+    kural("void KafaMaskeKur()" in pv, "PlayerView.KafaMaskeKur yok")
     for g in re.findall(r"yay\.material = ([^;]+);", pv):
         kural(g.strip().startswith("Kordaj.IzMalzeme("), "salınım izi maskeyi okumayan malzemeyle kuruluyor: " + g.strip())
     kural(len(re.findall(r"yay\.material = ", pv)) >= 1, "PlayerView'da salınım izi malzemesi bulunamadı")
@@ -165,6 +166,8 @@ def olcum(yol: str) -> list:
     fazlar = 0
     for satir in metin.splitlines():
         p = satir.split()
+        if len(p) >= 2 and p[1].endswith("_sade"):
+            continue   # karşılaştırma fazı (rakip oyuncunun raketi gibi kurulu): bilgi, kapıya girmez
         if len(p) >= 4 and p[0] == "faz":
             fazlar += 1
             n, oran = int(p[2]), float(p[3])
@@ -206,10 +209,6 @@ def olcum(yol: str) -> list:
             m = re.search(r"\bimza halka (\d+)", satir)
             if m is None or int(m.group(1)) < 15:
                 h.append(f"faz halka: imza halkası yalnız {m.group(1) if m else 0} örnekte göründü (en az 15)")
-        if len(p) >= 2 and p[0] == "yol":
-            m = re.search(r"\bben_maske (\S+)", satir)
-            if m is not None and m.group(1) != "stencil":
-                h.append(f"faz {p[1]}: oyuncunun kendi raketinde kafa maskesi yok ({m.group(1)})")
     if fazlar == 0:
         h.append("kordaj.txt'de faz satırı yok")
     return h

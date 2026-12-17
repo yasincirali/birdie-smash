@@ -154,8 +154,12 @@ namespace BirdieSmash.Game
         // gölgelendiricide telin ekrandaki gerçek kalınlığından hesaplanır; kare başına alfa tahmini (aşağıdaki seyrek yol)
         // yalnız gölgelendirici bulunamazsa kalır. FBX teller ve çapraz teller kapatılır, şerit ağı tel parçasının altına eklenir.
         public string KordajYolu = "yok", MaskeYolu = "yok"; Mesh kordajAg, maskeAg;
+        // Ekran turu (EkranTuruKordaj, takip_sade fazı; 2026-12-17, yasin: "Kendi raketimde bu sorun hiç yok"): rakip raketi
+        // oyuncunun raketi gibi kurulur (FBX teller, kafa maskesi yok); yalnız rakibe eklenen katmanlar suçlu mu diye karşılaştırma.
+        public static bool TestSade;
         public void KordajSeyrek()
         {
+            if (TestSade) { HalkaKur(); KordajYolu = "sade"; MaskeYolu = "sade"; return; }
             KafaMaskeKur();
             if (KordajSerit()) return;
             KordajYolu = "seyrek";
@@ -196,11 +200,9 @@ namespace BirdieSmash.Game
         // tel ağı elipsi stencil'e yazılır (Birdie/KafaMaske), salınım izi (Birdie/Iz) o alana çizilmez. Takipte raket yavaşlayıp
         // dönünce iz kısalıyor ve son .12 sn'nin noktaları kafanın üstüne biniyordu; maske izi hareketten bağımsız olarak kafanın
         // dışında tutar. Gerekçe ve ölçüm shader/BirdieIz.shader ve Game/EkranTuruKordaj.cs başında.
-        // 2026-12-17: oyuncunun kendi raketi de aynı maskeyle (GameRoot.Kur): iz hiçbir raketin kafasının üstüne çizilmez.
-        public void IzMaskesi() { if (MaskeYolu == "yok") KafaMaskeKur(false); }
-        void KafaMaskeKur(bool halkaIle = true)
+        void KafaMaskeKur()
         {
-            if (halkaIle) HalkaKur();   // imza halkası maçın başında kurulur (ilk imzada ralli ortasında ağ kurulmasın)
+            HalkaKur();   // imza halkası maçın başında kurulur (ilk imzada ralli ortasında ağ kurulmasın)
             var mat = Kordaj.MaskeMalzeme(); if (mat == null || model == null) { MaskeYolu = "malzeme_yok"; return; }
             if (maskeAg == null) maskeAg = RaketSekil.KafaMaskesi(model, kafaId); if (maskeAg == null) { MaskeYolu = "ag_yok"; return; }
             Transform telT = null;

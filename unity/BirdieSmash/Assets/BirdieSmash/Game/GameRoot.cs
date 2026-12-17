@@ -144,7 +144,7 @@ namespace BirdieSmash.Game
             if (me == null || modelId != Ayar.model || gorunumId != gk)
             {
                 if (me != null) Destroy(me.gameObject);
-                me = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); me.IzMaskesi(); gorunumId = gk;
+                me = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); gorunumId = gk;
                 if (hk1 == null || modelId != Ayar.model)
                 {
                     if (hk1 != null) { Destroy(hk1.gameObject); Destroy(hk2.gameObject); }
