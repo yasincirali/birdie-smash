@@ -842,6 +842,7 @@ namespace BirdieSmash.Game
         }
         static readonly string[] SET_ID = { "yilbasi", "cadilar", "masal", "gelenek", "tatli", "kort" }, SET_AD = { "Yılbaşı", "Cadılar Bayramı", "Masallar", "Geleneksel", "Tatlıcı", "Kort" };   // 2026-11-13 beşinci set: Tatlıcı (yiyecek); 2026-11-21 altıncı: Kort (tüy top, raket çantası, havlu)
         readonly Dictionary<string, string> kozSet = new Dictionary<string, string>(); const string SENIN = "_senin";
+        readonly HashSet<string> yilbasiAcildi = new HashSet<string>();   // yılbaşı döneminde set şeridi her bölümde bir kez Yılbaşı ile açılır
         void KozIzgaraIc(VisualElement c, string kat, string baslik, string dn, bool resim)
         {
             var gr = Ayar.gear; string sec = Ayar.KOZ[kat];
@@ -856,6 +857,10 @@ namespace BirdieSmash.Game
             int senN = 0; if (tum.Length > 9) foreach (var o in tum) if (Kozmetik.Sahip(gr, kat, o.id)) senN++;
             bool seritVar = setVar || (senN >= 1 && senN < tum.Length);
             if (!seritVar || (su == SENIN && senN == 0)) su = null;
+            // 2026-12-17 yılbaşı dönemi: bölüm bu oturumda ilk kez açılıyorsa ve en az iki Yılbaşı eşyası taşıyorsa şerit Yılbaşı
+            // çipiyle gelir. Bir kez yapılır: oyuncu Hepsi'ye dönerse öyle kalır. Satışı ya da fiyatı değiştirmez (Core/Etkinlik).
+            if (setVar && su == null && yilbasiAcildi.Add(kat) && !EkranTuru.Acik && Etkinlik.Yilbasi(System.DateTime.Now))   // ekran turu (mağaza görseli) tarihe bağlı değişmesin
+            { int yn = 0; foreach (var o in tum) if (o.koleksiyon == Etkinlik.YILBASI) yn++; if (yn >= 2) { su = Etkinlik.YILBASI; kozSet[kat] = su; } }
             if (seritVar)
             {
                 // 2026-11-30 inceleme (fikir 02:06 #1, r330 Şapka): beş set çipi iki satıra sarıp yarım açık sayfada ızgarayı tamamen

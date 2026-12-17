@@ -251,6 +251,9 @@ namespace BirdieSmash.Game
                 case "gelgel": TonKlip(392, .07f, "triangle", .04f); TonKlip(523, .1f, "triangle", .04f, .1f); break;
                 case "opucuk": GurultuKlip(.04f, "highpass", 4000, .04f); TonKlip(1175, .08f, "sine", .04f, .06f); break;
                 case "cikcik": GurultuKlip(.025f, "highpass", 2500, .04f); GurultuKlip(.025f, "highpass", 2500, .04f, 1, .16f); break;
+                case "can_salla": TonKlip(1568, .09f, "sine", .035f); TonKlip(2093, .09f, "sine", .03f, .09f); TonKlip(1568, .12f, "sine", .035f, .18f); GurultuKlip(.04f, "highpass", 6000, .015f, 1, .09f); break;
+                case "kar_topu": GurultuKlip(.12f, "bandpass", 900, .04f); GurultuKlip(.06f, "lowpass", 500, .05f, 1, .3f); break;
+                case "fisek": ArpejKlip(784, new[] { 0, 4, 7, 12, 16 }, .05f, .025f, .04f); GurultuKlip(.2f, "lowpass", 600, .07f, 1, .3f); GurultuKlip(.25f, "highpass", 5000, .022f, 1, .36f); break;
             }
         }
         // derinSakin (2026-11-12): perde kapalı ya da menü durağan. Ek sıra (ralli notaları, sayı/maç sonu sesleri) yalnız orada işlenir,
@@ -616,6 +619,10 @@ namespace BirdieSmash.Game
                 case "gelgel": Ton(392, .07f, "triangle", .04f); Ton(523, .1f, "triangle", .04f, .1f); break;                                     // iki çağrı
                 case "opucuk": Gurultu(.04f, "highpass", 4000, .04f); Ton(1175, .08f, "sine", .04f, .06f); break;                                  // öpücük sesi
                 case "cikcik": Gurultu(.025f, "highpass", 2500, .04f); Gurultu(.025f, "highpass", 2500, .04f, 1, .16f); break;                     // cık cık
+                // 2026-12-17 Yılbaşı (DansIsit ile aynı parametreler)
+                case "can_salla": Ton(1568, .09f, "sine", .035f); Ton(2093, .09f, "sine", .03f, .09f); Ton(1568, .12f, "sine", .035f, .18f); Gurultu(.04f, "highpass", 6000, .015f, 1, .09f); break;   // çıngırak: üç çın ve metal hışırtısı
+                case "kar_topu": Gurultu(.12f, "bandpass", 900, .04f); Gurultu(.06f, "lowpass", 500, .05f, 1, .3f); break;                       // fırlatış vınlaması ve "puf"
+                case "fisek": Arpej(784, new[] { 0, 4, 7, 12, 16 }, .05f, .025f, .04f); Gurultu(.2f, "lowpass", 600, .07f, 1, .3f); Gurultu(.25f, "highpass", 5000, .022f, 1, .36f); break;   // yükselen ıslık, gümbürtü, çıtırtı
             }
         }
         public void Iyi() { Ton(784, .12f, "triangle", .05f); }
