@@ -47,6 +47,20 @@ namespace BirdieSmash.Game
             }, yad);
         }
 
+        // 2026-12-17 (yasin: "Reklamdan kazandığı tutarı ayrıca görebilmeli, reklam bitince o da tüy paralarına uçuşmalı"):
+        // menüde reklamla gelen Tüy, reklam kapanınca teklif satırından/düğmesinden üst şeritteki Tüy hapına uçar ve sayı
+        // sayarak artar (dükkân alımıyla aynı TuyUcur). Satır kendi "+N"ini zaten gösteriyor. Gösterilen değer burada
+        // güncellenir ki şerit yeniden kurulunca OdulAnlari aynı artışı ikinci kez uçurmasın. Hareketi azaltta yalnız sayı yazılır.
+        void RekTuyUcur(int once, VisualElement kaynak)
+        {
+            int hedef = Ayar.gear.eko.tuy; gosterilenTuy = hedef;
+            var tuy = ustTuy; var tz = ustTz; if (tz == null || tz.panel == null || tuy == null) { ustKirli = true; return; }
+            if (Ayar.reduce || root.ekran != Ekran.Menu || hedef <= once) { tz.text = Sayi(hedef); return; }
+            tz.text = Sayi(once);
+            Rect? sb = null; if (kaynak != null && kaynak.panel != null) sb = kaynak.worldBound;   // sayfa ver()'den sonra yeniden kurulur, yer şimdi alınır
+            tz.schedule.Execute(() => TuyUcur(tuy, tz, once, hedef, null, sb)).StartingIn(250);
+        }
+
         // ---- günlük hediye ----
         VisualElement HediyeSatir(VisualElement k)
         {
@@ -72,7 +86,8 @@ namespace BirdieSmash.Game
                 RekGoster(() =>
                 {
                     var d3 = GameRoot.RekDurum(); string g3 = GameRoot.RekGun(); if (OdulluReklam.HediyeAsama(d3, g3) != 1) return;
-                    OdulluReklam.Izlendi(d3, g3, OdulluReklam.Yer.Hediye); GameRoot.RekYaz(d3); Ayar.gear.ReklamOduluSabit(t);
+                    OdulluReklam.Izlendi(d3, g3, OdulluReklam.Yer.Hediye); GameRoot.RekYaz(d3);
+                    int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(t); RekTuyUcur(once, r);
                 }, () => k.schedule.Execute(() => OynaKur(k)), OdulluReklam.Yer.Hediye);
             }));
             Erisim.Etiket(r, bas + ", " + L.T("+{0} Tüy", t) + (a == 1 ? ", " + L.T("Reklam izle, al") : ""), "dugme");
@@ -101,11 +116,12 @@ namespace BirdieSmash.Game
             int t = Derece.SezonKatlaTuy; if (t <= 0) return;
             var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun();
             if (!YerUygun(OdulluReklam.Yer.Sezon, d, gun)) return;
-            var b = Dugme(L.T("+{0} Tüy · reklam izle", t), () => RekGoster(() =>
+            VisualElement b = null;
+            b = Dugme(L.T("+{0} Tüy · reklam izle", t), () => RekGoster(() =>
             {
                 int t2 = Derece.SezonKatlaTuy; if (t2 <= 0) return;
                 var d2 = GameRoot.RekDurum(); OdulluReklam.Izlendi(d2, GameRoot.RekGun(), OdulluReklam.Yer.Sezon); GameRoot.RekYaz(d2);
-                Derece.SezonKatlandi(); Ayar.gear.ReklamOduluSabit(t2);
+                Derece.SezonKatlandi(); int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(t2); RekTuyUcur(once, b);
             }, yenile, OdulluReklam.Yer.Sezon), null, L.T("Sezon ödülünü bir kez daha al"), 14);
             b.style.marginTop = 6; c.Add(b);
         }

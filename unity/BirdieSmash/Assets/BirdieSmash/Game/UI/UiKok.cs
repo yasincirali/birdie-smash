@@ -494,7 +494,7 @@ namespace BirdieSmash.Game
         // bekTz burada temizlenmez: TurToren açılırken bunu çağırır, seviye kartı törenin "Tamam"ından sonra gelir ve ödülü o uçurur.
         // Kirlet yolunda şerit yeniden kurulur, OdulAnlari bekleyeni sıfırlayıp doğru toplamı yazar.
         public void SeviyeAniKapat() { if (seviyeAni != null) { seviyeAni.RemoveFromHierarchy(); seviyeAni = null; } }
-        VisualElement bekTuy; Label bekTz; int bekOnce, bekHedef;
+        VisualElement bekTuy, ustTuy; Label bekTz, ustTz; int bekOnce, bekHedef;
         void BekleyenTuyUcur(VisualElement kaynak)
         {
             var tz = bekTz; bekTz = null; if (tz == null || tz.panel == null) return;
@@ -535,12 +535,13 @@ namespace BirdieSmash.Game
         }
         // kaynak (2026-11-12 inceleme, dükkân satın alma anı): verilirse tüyler ekran ortasından değil o öğenin (satın alınan
         // paket kartı) ortasından kalkar; hedef aynı dil, aynı süre.
-        void TuyUcur(VisualElement tuy, Label tz, int once, int hedef, VisualElement kaynak = null)
+        // kaynakB (2026-12-17, reklam ödülü): kaynak öğe sayfa yeniden kurulunca ağaçtan çıkacaksa yeri önceden alınıp verilir.
+        void TuyUcur(VisualElement tuy, Label tz, int once, int hedef, VisualElement kaynak = null, Rect? kaynakB = null)
         {
             var kb = kok.worldBound; var hb = tuy.worldBound; if (float.IsNaN(hb.x) || kb.width < 1) { tz.text = Sayi(hedef); return; }
             Kalite.Hareket();   // menü durgun çizimi (Kalite, 2026-11-14) uçuş boyunca tam hızda kalsın: uçuş < 1 sn, eşik 3 sn
             Vector2 bas = new Vector2(kb.width * .5f, kb.height * .45f), son = new Vector2(hb.x - kb.x + 18, hb.y - kb.y + hb.height * .5f);
-            if (kaynak != null) { var sb = kaynak.worldBound; if (!float.IsNaN(sb.x) && sb.width > 1) bas = new Vector2(sb.center.x - kb.x, sb.center.y - kb.y); }
+            if (kaynak != null || kaynakB.HasValue) { var sb = kaynakB ?? kaynak.worldBound; if (!float.IsNaN(sb.x) && sb.width > 1) bas = new Vector2(sb.center.x - kb.x, sb.center.y - kb.y); }
             for (int i = 0; i < 6; i++)
             {
                 var f = Ikon(Ikonlar.Tuy, 26, ALTIN); f.pickingMode = PickingMode.Ignore; f.style.position = Position.Absolute; kok.Add(f);
@@ -1017,6 +1018,7 @@ namespace BirdieSmash.Game
             // çubuğu kalıbı). Beyaz, sarı değil: sarı ekranda yalnız Oyna'nın. Ayrı dokunma alanı yok, bütün hap 44 pt.
             var arti = new VisualElement(); arti.AddToClassList("tuy-arti"); arti.pickingMode = PickingMode.Ignore; arti.Add(Ikon(Ikonlar.Arti, 12, KOYU)); tuy.Add(arti);
             Erisim.Etiket(tuy, L.T("{0} Tüy", gr.eko.tuy) + ", " + L.T("Tüy dükkânı"), "dugme");
+            ustTuy = tuy; ustTz = tz;   // menü reklam ödülü buraya uçar (ReklamYerleri.RekTuyUcur)
             OdulAnlari(tuy, tz, gr.eko.tuy, L_);
             var ayar = new VisualElement(); ayar.AddToClassList("dugme"); ayar.AddToClassList("ikon-dugme"); ayar.AddToClassList("ust-disli"); Doku(ayar, Ikonlar.JoleSari); ayar.Add(Ikon(Ikonlar.Disli, 24, KOYU));   // 2026-11-29 seçim 3B: sarı yuvarlak dişli
             ayar.AddManipulator(new Clickable(AyarlarAc)); Erisim.Etiket(ayar, L.T("Ayarlar"), "dugme"); ust.Add(ayar);
