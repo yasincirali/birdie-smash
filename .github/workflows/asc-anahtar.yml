@@ -1,0 +1,30 @@
+name: ASC — anahtar kelimeler
+
+# 2026-12-17 (yasin: "Badminton kelimesi her dilde bu keywordlerin içerisinde yer almalı."):
+# store_listing/<dil>/keywords.txt → ASC'deki düzenlenebilir sürümün keywords alanı (tool/asc/anahtar_kelime.py).
+# Dal push'u: asc-ak/kuru-<sürüm> → farkı yazar, asc-ak/uygula-<sürüm> → yazar. İncelemeye göndermez.
+on:
+  push:
+    branches: ['asc-ak/**']
+
+jobs:
+  anahtar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests pillow
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          ASC_APP_ID: "6824684283"
+          DAL: ${{ github.ref_name }}
+        run: |
+          SURUM="${DAL##*-}"
+          case "$DAL" in asc-ak/uygula*) MOD=uygula;; *) MOD=kuru;; esac
+          export SURUM MOD
+          python tool/asc/anahtar_kelime.py
