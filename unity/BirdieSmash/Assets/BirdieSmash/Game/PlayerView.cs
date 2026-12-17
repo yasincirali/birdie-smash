@@ -416,9 +416,12 @@ namespace BirdieSmash.Game
         // %40 altında turuncu, %20 altında nabız atar. Anlam yalnız renkle verilmez: halkanın boyu miktarı söyler; kalıcı "Nefes"/"Yorgun"
         // etiketi 2026-11-14'te kalktı (yazı yerleşiminin dışındaydı), tek seferlik "Nefes al"/"Rakip yoruldu!" yazısı kalır.
         Transform takimDisk;
+        // 2026-12-17 (yasin: halka iniş halkasıyla çakışıyordu, seçim "Alta taşı"): oyuncunun kendi nefesi Hud'daki alttaki nefes
+        // çubuğunda; kendi ayağının altında halka çizilmez. Rakibin halkası kalır (onun altında iniş halkası olmaz).
         void ShowRing(float n, float dt, bool reduce)
         {
             if (ringBg == null) return;
+            if (isMe) { ringA = 0; ringBg.enabled = ringFg.enabled = false; return; }
             ringA = Mathf.Clamp01(ringA + (n < .985f ? 1 : -1) * dt * 3.6f);
             bool on = ringA > 0; ringBg.enabled = ringFg.enabled = on; if (!on) return;
             const float R = .55f; const int N = 48;

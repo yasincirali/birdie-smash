@@ -1279,13 +1279,12 @@ namespace BirdieSmash.Game
         }
         public float trSon;
         const float ERKEN_MS_KOLAY = 120, ERKEN_MS_USTA = 80; SwipeInput erkenSw; float erkenT; Shuttle erkenTop;
-        // Bilgi adımı (HTML ogrBilgiDokun): nefes halkası (ayak çevresi, 34u+22 × 16u+22 px) ya da alttaki smaç gücü çubuğu.
+        // Bilgi adımı (HTML ogrBilgiDokun): alttaki nefes çubuğu ya da smaç gücü çubuğu. 2026-12-17: nefes ayak altındaki halkadan
+        // smaç gücü çubuğunun üstündeki ince çubuğa taşındı; iki çubuk da alt bantta, dokunma alanı o bant (nefeste biraz daha yüksek).
         bool BilgiDokun(Vector2 pos)
         {
             var M = match; var a = M.OgrA(); if (a == null || a.bilgi == null) return false;
-            var r = RefPos(pos); bool ic;
-            if (a.bilgi == "nefes") { var p = RefPos(cam.WorldToScreenPoint(Kit.W(M.me.x, M.me.y, 0))); float u = shuttle.PxPerM(Kit.W(M.me.x, M.me.y, 0)) / 28f; ic = Mathf.Pow((r.x - p.x) / (34 * u + 22), 2) + Mathf.Pow((r.y - p.y) / (16 * u + 22), 2) <= 1; }
-            else ic = r.y > 640 - 60;
+            var r = RefPos(pos); bool ic = r.y > 640 - (a.bilgi == "nefes" ? 70 : 60);
             if (ic) M.OgrBilgiGec(); return true;
         }
 
