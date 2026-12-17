@@ -175,3 +175,12 @@ ayrıştırır (`tuytop_model`, Ayarlar › Oyuncu görünümü). Hızlı önizl
   kadar yukarı, ayak dinlenme eğiminde düz basar; ayak işi kliplerinde taban 0,1–2,9 cm.
 - `unity_fbx.py`: raket bir kez yerel çerçevede kurulur, etikete göre beş parça (`raket_kafa__cerceve`, `raket_tel__tel`,
   `raket_tel2__tel2`, `raket_sap__grip`, `raket_koyu__koyu`) el kemiğine bağlı `raket_pivot` altında; anahtarlanan yalnız pivot.
+
+## Sevinçte içten geçme (2026-12-17)
+
+- Yasin: "hareketlerde fizik olarak içten geçmeler var, mesela uçak hareketinde". Ölçüm: `tool/karakter/icten_gecme/olc.sh
+  [hareketler] [modeller]` 11 model × 39 hareketi oyunun kendi koduyla (PlayerView'dan çıkarılır) Unity'siz ölçer; kuşkulu
+  pozu `ciz.sh model hareket t` üç açıdan çizer. Yeni bir sevinç hareketi eklenince bu ölçümle bakılır.
+- Uçak/zıpla: eksenler gövde dönüşünden önce okunuyordu (12–44 cm → 0–1 cm). `GovdeKoru` kolu gövde kesitlerinin
+  (`carpisma.json` "govde", `carpisma_olc.py`) dışına iter, `RaketKoru` raketi bilekten baş ve gövdeden uzaklaştırır.
+  Hepsi yalnız sevinç/afiş pozunda, sevinç ağırlığıyla. 10 cm üstü giriş 123 → 67 çift (429 içinde).
