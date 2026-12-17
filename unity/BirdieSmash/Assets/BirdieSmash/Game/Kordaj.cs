@@ -48,6 +48,14 @@ namespace BirdieSmash.Game
             var sh = Yukle(IZ_YOL, IZ_AD, ref izDenendi, ref izSh, ref IzDurum); if (sh == null) return Kit.Additive(c);
             var m = new Material(sh) { name = "salinim_izi" }; m.SetColor("_TintColor", c * .5f); if (Kit.Topla != null) Kit.Topla.Add(m); return m;
         }
+        // Işın raketinin halesi (Birdie/Hale, kabuk): kalin nesne biriminde. Gölgelendirici yoksa null (hale kurulmaz).
+        public const string HALE_YOL = "shader/BirdieHale", HALE_AD = "Birdie/Hale";
+        public static string HaleDurum = "yok"; static Shader haleSh; static bool haleDenendi;
+        public static Material HaleMalzeme(Color c, float kalin)
+        {
+            var sh = Yukle(HALE_YOL, HALE_AD, ref haleDenendi, ref haleSh, ref HaleDurum); if (sh == null) return null;
+            var m = new Material(sh) { name = "isin_hale" }; m.SetColor("_TintColor", c * .5f); m.SetFloat("_Kalin", kalin); if (Kit.Topla != null) Kit.Topla.Add(m); return m;
+        }
         public static Material MaskeMalzeme()
         {
             if (maskeMat != null) return maskeMat;

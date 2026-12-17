@@ -33,6 +33,8 @@ SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieKordaj.shader"
 IZ_SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieIz.shader"
 MASKE_SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieKafaMaske.shader"
 BEYAZ_TAVAN = 0.05   # örneklerin en çok %5'inde kafa içinin %25'inden fazlası beyaz (dY ≥ .15) olabilir
+CIFT_TAVAN = 0.05    # örneklerin en çok %5'inde kafanın çevresindeki ışınların %25'inden fazlasında iki ayrı parlak çizgi
+GEREKEN_FAZ = ("takip", "takip_alcak", "takip_ust", "halka")
 
 
 def oku(p: pathlib.Path) -> str:
@@ -70,8 +72,18 @@ def kaynak() -> list:
     kural(m is not None and float(m.group(1)) <= 0.45, "SEYREK_MAX .45'i geçiyor (yedek yol): uzak teller dolu disk olur")
 
     # Salınım izi raketin arkasında kalır.
-    kural(re.search(r"YayGenislik\(float w\)\s*\{\s*return new AnimationCurve\(new Keyframe\(0, 0\)", pv) is not None,
-          "YayGenislik en yeni uçta 0 genişlikle başlamıyor: iz kordajın üstüne çizilir")
+    kural(re.search(r"YayGenislik\(float w\)\s*\{\s*w = Mathf\.Min\(w, YAY_GENIS_MAX\);\s*return new AnimationCurve\(new Keyframe\(0, 0\)", pv) is not None,
+          "YayGenislik en yeni uçta 0 genişlikle başlamıyor ya da YAY_GENIS_MAX'la sınırlı değil: iz kordajın üstüne çizilir")
+    m = re.search(r"YAY_GENIS_MAX = ([.\d]+)f", pv)
+    kural(m is not None and float(m.group(1)) <= 0.14,
+          "YAY_GENIS_MAX .14'ü geçiyor: iz kafanın kısa ekseninden geniş, maskenin iki yanından taşıp çift çizgi bırakır (17 Ara)")
+    # 17 Ara (yasin: "raket headinde beyaz hala çiziyor bazı koşullarda ve double çizgi oluyor"): yayım kapanınca izin son
+    # noktaları çizilmeye devam ediyordu; geri dönen kafanın altında maske ortasını kesip iki yanında iki şerit bırakıyordu.
+    kural(re.search(r"yaySonus = yayim \? 1 : Mathf\.MoveTowards\(yaySonus, 0, dt / YAY_SONUS\)", pv) is not None and "yay.Clear()" in pv
+          and "* yayYanal * yaySonus" in pv,
+          "yayım bitince iz hemen sönmüyor (yaySonus, yay.Clear): artık iz geri dönen kafanın iki yanında çift çizgi bırakır")
+    m = re.search(r"YAY_SONUS = ([.\d]+)f", pv)
+    kural(m is not None and float(m.group(1)) <= 0.06, "YAY_SONUS .06 sn'yi geçiyor: artık iz geri dönen kafaya yetişir")
     for g in re.findall(r"yay\.widthCurve = ([^;]+);", pv):
         kural(g.strip().startswith("YayGenislik("), "yay.widthCurve YayGenislik dışında kuruluyor: " + g.strip())
     kural("yayS[0] = new GradientAlphaKey(0, 0)" in pv, "iz alfası en yeni uçta 0 değil: eklemeli beyaz teller üstünde")
@@ -93,7 +105,9 @@ def kaynak() -> list:
     kural('IZ_YOL = "shader/BirdieIz"' in kd and 'MASKE_YOL = "shader/BirdieKafaMaske"' in kd, "Kordaj.cs iz/maske gölgelendirici yolları dosyalarla eşleşmiyor")
     kural("public static Material IzMalzeme(" in kd and "public static Material MaskeMalzeme(" in kd, "Kordaj.IzMalzeme / MaskeMalzeme yok")
     kural("public static Mesh KafaMaskesi(" in rs, "RaketSekil.KafaMaskesi (kafa elipsi ağı) yok")
-    kural("void KafaMaskeKur()" in pv, "PlayerView.KafaMaskeKur yok")
+    kural("void KafaMaskeKur(" in pv, "PlayerView.KafaMaskeKur yok")
+    kural(re.search(r"me = PlayerView\.Build\([^;]*\);\s*me\.IzMaskesi\(\);", gr) is not None,
+          "GameRoot: oyuncunun kendi raketi kafa maskesi (IzMaskesi) almıyor: iz kendi raketinin kafasına çizilir")
     for g in re.findall(r"yay\.material = ([^;]+);", pv):
         kural(g.strip().startswith("Kordaj.IzMalzeme("), "salınım izi maskeyi okumayan malzemeyle kuruluyor: " + g.strip())
     kural(len(re.findall(r"yay\.material = ", pv)) >= 1, "PlayerView'da salınım izi malzemesi bulunamadı")
@@ -104,11 +118,28 @@ def kaynak() -> list:
     m = re.search(r'public const string RENK = "(#[0-9a-fA-F]{6})"', al)
     kural(m is not None and m.group(1).lower() not in ("#ffffff", "#fff"), "Aldatma.RENK yok ya da beyaz: aldatma hazırlığı kafayı beyaza boyar")
     kural("public static Mesh KafaHalkasi(" in rs, "RaketSekil.KafaHalkasi (aldatma halkası ağı) yok")
+    # 17 Ara (yasin: "double çizgi oluyor artık"): halka 1.12'de başlıyordu; çerçeve borusunun dışıyla (≈1.04) arasında koyu bir
+    # boşluk kalıyor, çerçeve ve halka iki ince çizgi okunuyordu. Halka tellerin dışında (.94) ama borunun en çok dış kenarında başlar.
     m = re.search(r"HALKA_IC = ([.\d]+)f", rs)
-    kural(m is not None and float(m.group(1)) > 1.06, "RaketSekil.HALKA_IC kafa maskesinin (1.06) içinde: halka kafanın üstüne biner")
-    kural('o.imzaId == "aldatma"' in pv and "Aldatma.RENK" in pv and "bool HalkaKur()" in pv,
+    kural(m is not None and 0.94 < float(m.group(1)) <= 1.04,
+          "RaketSekil.HALKA_IC .94–1.04 dışında: ya tellerin üstüne biner ya da çerçeveyle arasında boşluk kalır (çift çizgi)")
+    kural("public static float HalkaProfil(" in rs and "RaketSekil.HalkaProfil(" in pv,
+          "halka bandı içte dolu, dışa sönen profille (RaketSekil.HalkaProfil) çizilmiyor: iki kenarlı ince halka çift çizgi okunur")
+    kural('bool hile = imzaId == "aldatma"' in pv and "Aldatma.RENK" in pv and "bool HalkaKur()" in pv,
           "PlayerView aldatma hazırlığında halkayı (HalkaKur, Aldatma.RENK) kurmuyor: beyaz küre kafayı kaplar")
-    kural("imzaR.enabled = !halkada" in pv, "aldatma halkası varken imza küresi de çiziliyor")
+    # 17 Ara: patron imzalarının küresi de kafanın tamamını örtüyordu (açık renklerde eklemeli beyaz disk); küre maçta hiç çizilmez.
+    kural("imzaR.enabled = false;" in pv and "if (HalkaKur())" in pv,
+          "imza küresi maçta çiziliyor ya da patron imzası halkayı kullanmıyor: küre kafanın üstünü kaplar")
+    kural("public static Color ImzaRenk(" in pv, "PlayerView.ImzaRenk yok: beyaza yakın imza rengi halkayı beyaz çizgi yapar")
+
+    # 17 Ara: ışın halesi çerçevenin kafa merkezinden %9 büyütülmüş kopyasıydı (borunun dışına kayan ikinci halka). Şimdi
+    # aynı ağ yerinde, normali boyunca şişirilir (Birdie/Hale).
+    HALE_SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieHale.shader"
+    kural(HALE_SHADER.exists() and 'Shader "Birdie/Hale"' in oku(HALE_SHADER) and "v.vertex.xyz += n * _Kalin" in oku(HALE_SHADER),
+          "Resources/shader/BirdieHale.shader (normal boyunca şişen kabuk) yok")
+    kural('HALE_YOL = "shader/BirdieHale"' in kd, "Kordaj.HALE_YOL gölgelendirici dosyasıyla eşleşmiyor")
+    kural("localScale = Vector3.one * 1.09f" not in pv and "Kordaj.HaleMalzeme(" in pv,
+          "ışın halesi yine büyütülmüş kopya: çerçevenin dışında ikinci bir halka (çift çizgi) çizilir")
 
     # Eklemeli malzemenin rengi _TintColor'dan (Kit.AdditiveRenk); `.color =` yok sayılır ve tam beyaz çizer.
     kural("public static void AdditiveRenk(Material m, Color c)" in kit, "Kit.AdditiveRenk yok")
@@ -137,7 +168,12 @@ def olcum(yol: str) -> list:
         if len(p) >= 4 and p[0] == "faz":
             fazlar += 1
             n, oran = int(p[2]), float(p[3])
-            if p[1].startswith("takip"):
+            if len(p) >= 13 and n >= 15 and float(p[12]) > CIFT_TAVAN:
+                h.append(f"faz {p[1]}: örneklerin %{float(p[12]) * 100:.1f}'inde raket kafasının çevresinde çift çizgi "
+                         f"(tavan %{CIFT_TAVAN * 100:.0f}); en kötü kırpıntılar kordaj_{p[1]}_cift.png")
+            elif len(p) < 13:
+                h.append(f"faz {p[1]}: cift_oran sütunu yok (EkranTuruKordaj eski): çift çizgi ölçülmedi")
+            if p[1].startswith("takip") or p[1] == "halka":
                 if len(p) < 11:
                     h.append(f"faz {p[1]}: dolu_oran sütunu yok (EkranTuruKordaj eski)")
                 elif n >= 15 and float(p[10]) > 0:
@@ -161,8 +197,19 @@ def olcum(yol: str) -> list:
             m = re.search(r"\biz (\S+)", satir)
             if m is None or m.group(1) != "tamam":
                 h.append(f"faz {p[1]}: iz gölgelendiricisi yüklenmedi ({m.group(1) if m else 'yazılmamış'})")
-    if not any(s.split()[:2] == ["faz", "takip"] for s in metin.splitlines()):
-        h.append("kordaj.txt'de takip fazı yok: takip anı ölçülmedi")
+    for ad in GEREKEN_FAZ:
+        if not any(s.split()[:2] == ["faz", ad] for s in metin.splitlines()):
+            h.append(f"kordaj.txt'de {ad} fazı yok: o koşul (takip anı, kamera açısı ya da imza halkası) ölçülmedi")
+    for satir in metin.splitlines():
+        p = satir.split()
+        if p[:2] == ["yol", "halka"]:
+            m = re.search(r"\bimza halka (\d+)", satir)
+            if m is None or int(m.group(1)) < 15:
+                h.append(f"faz halka: imza halkası yalnız {m.group(1) if m else 0} örnekte göründü (en az 15)")
+        if len(p) >= 2 and p[0] == "yol":
+            m = re.search(r"\bben_maske (\S+)", satir)
+            if m is not None and m.group(1) != "stencil":
+                h.append(f"faz {p[1]}: oyuncunun kendi raketinde kafa maskesi yok ({m.group(1)})")
     if fazlar == 0:
         h.append("kordaj.txt'de faz satırı yok")
     return h
