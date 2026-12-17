@@ -1577,7 +1577,16 @@ namespace BirdieSmash.Game
             float hopG, donG, egilG, burG, yatG, orbitG; KokEgri(id, Mathf.Max(0, t - BAS_GECIKME), rm, salla, out hopG, out donG, out egilG, out burG, out yatG, out orbitG);
             if (orbit != 0 && salla > 0) transform.position += (ri * (Mathf.Cos(orbit) - 1) + fw * Mathf.Sin(orbit)) * UCAK_R * w;   // uçak: küçük daire
             transform.position += up * hop * w * salla;
-            if (don != 0 && salla > 0) yaw.localRotation = Quaternion.AngleAxis(don, Vector3.up) * yaw.localRotation;
+            if (don != 0 && salla > 0)
+            {
+                yaw.localRotation = Quaternion.AngleAxis(don, Vector3.up) * yaw.localRotation;
+                // 2026-12-17 (yasin: "hareketlerde içten geçmeler var, mesela uçak hareketinde"): eksenler dönüşten ÖNCE okunuyordu.
+                // Gövde dönerken kol hedefleri, omurga eğimi ve diz yönü dünyada sabit kalıyordu: uçakta 180°'de sağ kol göğsün
+                // içinden sol yana uzanıyor, dizler arkaya bükülüyor, yana yatma öne-arkaya dönüyordu; zıplada V kolları başın
+                // içinden geçiyordu. Dönüşten sonra eksenler yeniden okunur (SmacHareket'teki gibi). Daire (orbit) dönüşten önceki
+                // eksende kalır: koşu yolu dünyada çizilir.
+                up = yaw.up; ri = yaw.right; fw = yaw.forward;
+            }
             // Bacak katmanı (2026-11-06, öneri artifact'i "sevinç" YAP; yasin: "maç sonundaki sevinç kısmı sorunlu"): kollar
             // boşta pozunun (maç duruşu, dizler bükük) üstüne kalkıyordu, her sevinç "çömelmiş teslim" gibi okunuyordu.
             // Leğen, iki bacağın da %97 boyuna erişeceği kadar dikey kalkar; ayaklar yerinde kalır (iki kemik IK, diz öne).
