@@ -199,7 +199,7 @@ namespace BirdieSmash.Game
         }
         public void Pop(int i) { if (!Ayar.reduce) pop[i] = 1; }   // 2026-11-11 inceleme: hareketi azaltta skor büyümez (ralli pop'u ve nabız zaten bakıyordu); renk ve sayı kalır
         [System.NonSerialized] public int macSayisiYan = -1;
-        int gucEtiketBoy = -1; string gucEtiketDil; float gucEtiketW;
+        int gucEtiketBoy = -1; string gucEtiketDil; float gucEtiketW, nefesA;
         public void Flash(float a, Color c) { a *= .6f; if (Ayar.reduce) a *= .4f; if (a > flash) { flash = a; flashC = c; } }   // ×.6 (2026-11-05): tam ekran parlama büyük smaçta %50'ydi, kortu bir an siliyordu; %30 hâlâ "vurdum" der
         public void Hawk(float x, float y, bool icerde, int cm, bool serve)
         {
@@ -635,9 +635,35 @@ namespace BirdieSmash.Game
                     GUI.EndGroup();
                 }
                 if (isaret) { float nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(Time.unscaledTime * 6); Cerceve(new Rect(lx - 10 * u, by - 13 * u, rx - lx + 20 * u, 26 * u), new Color(.85f, 1, .35f, nab), 3); }
+                // Nefes çubuğu (2026-12-17, yasin: "yorgunluk halkasıyla topa vuruş daralan halkası çakışıyor"; seçim "Alta taşı").
+                // Oyuncunun kendi nefesi artık ayak altında halka değil, smaç gücü çubuğunun üstünde ince bir çubuk: iniş halkası
+                // (ShuttleView, 0,96 → 0,32 m daralır) ve vuruş sonrası güç yayı (YAY_R .55) ayak altında tek başına kalır. Rakibin
+                // nefes halkası yerinde (PlayerView.ShowRing). Halkanın kuralları aynen: doluyken görünmez, azalınca 3,6/sn ile belirir,
+                // %40 altında turuncu, %20 altında nabız (azaltta yok); miktarı boy söyler, renk tek kanal değil. Öğreticinin "Nefes"
+                // adımında dolu olsa da görünür. Durum Repaint'te ilerler (OnGUI karede birkaç kez çalışır).
+                bool nIsaret = ogr && M.OgrA() != null && M.OgrA().bilgi == "nefes";
+                float nf = M.me != null ? Mathf.Clamp01(M.me.nefes) : 1;
+                if (Event.current.type == EventType.Repaint) nefesA = Mathf.Clamp01(nefesA + (nf < .985f || nIsaret ? 1 : -1) * Time.unscaledDeltaTime * 3.6f);
+                if (nefesA > 0)
+                {
+                    var ns = Stil(leftB, Mathf.RoundToInt(11 * fu)); var nr = new Rect(bx, by - 15 * u, bw, 6 * u);
+                    float nnab = nf < .2f && !Ayar.reduce ? .55f + .45f * Mathf.Sin(Time.unscaledTime * 1000 / 110f) : 1;
+                    var nc = nf < .4f ? Kit.Hex("#ff9f7a") : Kit.Hex("#7ad7ff"); nc.a = nefesA * (nf < .4f ? nnab : 1);
+                    var nlc = nf < .4f ? Kit.Hex("#ff9f7a") : Kit.Hex(SOLUK_HUD); nlc.a = nefesA; GUI.color = nlc;
+                    Etk(new Rect(lx, by - 20 * u, lw + 4 * u, 16 * u), L.T("Nefes"), ns); GUI.color = Color.white;
+                    Boya(nr, hudRay, new Color(.03f, .06f, .07f, .55f * nefesA));
+                    if (nf > .01f)
+                    {
+                        GUI.BeginGroup(new Rect(nr.x, nr.y, nr.width * nf, nr.height));
+                        Boya(new Rect(0, 0, nr.width, nr.height), hudRay, nc);
+                        GUI.EndGroup();
+                    }
+                    if (nIsaret) { float nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(Time.unscaledTime * 6); Cerceve(new Rect(lx - 10 * u, by - 24 * u, rx - lx + 20 * u, 20 * u), new Color(.85f, 1, .35f, nab), 3); }
+                }
             }
-            if (M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim && root.ekran == Ekran.Oyun) VurusKart(M, H - bot - 30 * u);   // sonsuz rallide ve serbest antrenmanda ölçüm kartı yok: tempo
-            float hy = H - bot - 34 * u;
+            float nefesK = 14 * u * nefesA;   // nefes çubuğu görünürken üstündeki ipucu ve ölçüm kartı onunla birlikte yukarı kayar
+            if (M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim && root.ekran == Ekran.Oyun) VurusKart(M, H - bot - 30 * u - nefesK);   // sonsuz rallide ve serbest antrenmanda ölçüm kartı yok: tempo
+            float hy = H - bot - 34 * u - nefesK;
             if (M.sc[0] + M.sc[1] < 2 && M.s != null && !ogr && (Ogretici || KosIpucu(M)))
             {
                 // 2026-10-26 r11: İngilizce ve büyük yazıda ipucu iki satıra iner; sabit 20 px kutu üst satırı kesiyordu.
@@ -661,7 +687,7 @@ namespace BirdieSmash.Game
             }
             if (M.s == null && !M.between && M.svPending == null && !ogr) ServisSeridi(M, hy);
             // Kalıcı "Nefes"/"Yorgun" etiketi kalktı (2026-11-14 inceleme, fikir 17:05 #3): yazı yerleşiminin dışındaydı, smaç/sayı
-            // yazısıyla aynı banda düşebiliyordu. Bilgi üç yoldan kalıyor: ayak altı nefes halkası, tek seferlik "Nefes al"/"Rakip
+            // yazısıyla aynı banda düşebiliyordu. Bilgi üç yoldan kalıyor: alttaki nefes çubuğu (rakipte ayak altı halka), tek seferlik "Nefes al"/"Rakip
             // yoruldu!" ve sayı arası yorgun pozu.
             // Yazılar hiç üst üste binmez (yasin 13 Kas: "smaç ve sayı olduğunda üst üste yazılar biniyor"). Önceki kural yalnız
             // SAYIYI sınırlıyordu (en çok 2); "SMAÇ! · 187 km/s" vurana bağlı yüzer, sayı nedeni ekranın %40'ında sabit durur ve
@@ -1065,12 +1091,8 @@ namespace BirdieSmash.Game
             var o = M.ogr; var a = M.OgrA(); if (a == null || root.paused) return; float now = Time.unscaledTime, nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(now * 6), K = RefK;
             if (a.bilgi != null)
             {
-                if (a.bilgi == "nefes")
-                {
-                    var sp = root.cam.WorldToScreenPoint(Kit.W(M.me.x, M.me.y, 0)); float uu = root.shuttle.PxPerM(Kit.W(M.me.x, M.me.y, 0)) / 28f * K; float px = sp.x, py = H - sp.y;
-                    Tex(new Rect(px - 34 * uu, py - 16 * uu, 68 * uu, 32 * uu), ringK, new Color(.85f, 1, .35f, nab));
-                    Ok(new Vector2(px + 40 * uu, py - 40 * uu), new Vector2(px + 26 * uu, py - 14 * uu), new Color(.85f, 1, .35f, nab), false);
-                }
+                // nefes adımı alttaki nefes çubuğunu gösterir (çerçeve smaç gücü bloğunda), ok çubuğun üstüne iner
+                if (a.bilgi == "nefes") Ok(new Vector2(W / 2, H - bot - 90 * K), new Vector2(W / 2, H - bot - 44 * K), new Color(.85f, 1, .35f, nab), false);
                 else Ok(new Vector2(W / 2, H - bot - 80 * K), new Vector2(W / 2, H - bot - 30 * K), new Color(.85f, 1, .35f, nab), false);
                 return;
             }
