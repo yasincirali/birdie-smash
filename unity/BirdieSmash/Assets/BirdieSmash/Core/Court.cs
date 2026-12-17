@@ -34,6 +34,26 @@ namespace BirdieSmash.Core
         // fileden 0,1 m rakip tarafında). Oyuncu gövdesi (1,75× okunurluk ölçeğinde) yarıçap OYUNCU_R; merkezler bu
         // engellerden r + OYUNCU_R'den yakına giremez.
         public const float OYUNCU_R = .32f, DIREK_R = .04f, BH_X = -.75f, SH_X = CW + .6f, SH_DY = -.1f, BH_R = .36f, SH_R = .3f;
+        // Kort çizgileri tek kaynak (2026-12-18, yasin: "sahalar dikine çizgi şeklinde olmamalı, kural standartı ne şekilde ise
+        // öyle olmalı"). BWF Law 1.1–1.2: çizgi 40 mm, beyaz ya da sarı; ölçüler çizginin dış kenarına, çizgi sınırladığı alana
+        // dahil. Her çizgi eksene hizalı bir dikdörtgen {x0, y0, x1, y1} (oyun koordinatı, m). On iki dikdörtgen:
+        //  arka sınır ×2 (aynı zamanda tekler uzun servis çizgisi), çiftler yan çizgisi ×2, tekler yan çizgisi ×2 (dış kenarı
+        //  çift yan çizginin dış kenarından 0,46 m içte: tekler eni 5,18 m), kısa servis ×2 (fileye bakan kenarı fileden 1,98 m),
+        //  çiftler uzun servis ×2 (arkaya bakan kenarı arka sınırın dış kenarından 0,76 m: arada 0,72 m boşluk), orta çizgi ×2
+        //  (kısa servis çizgisinden arka sınıra, iki servis karesi 2'şer cm paylaşır). CourtView çizgi ağını yalnız buradan kurar,
+        //  BotMac KortCizgileri() ölçüleri kilitler.
+        public const float CIZGI = .04f, CIFT_UZUN = .76f;
+        public static float[][] Cizgiler()
+        {
+            float w = CIZGI, M = MID;
+            return new[] {
+                new[]{ 0f, 0f, CW, w }, new[]{ 0f, L - w, CW, L },                                       // arka sınırlar
+                new[]{ 0f, 0f, w, L }, new[]{ CW - w, 0f, CW, L },                                       // çiftler yan çizgisi
+                new[]{ SL, 0f, SL + w, L }, new[]{ SR - w, 0f, SR, L },                                  // tekler yan çizgisi
+                new[]{ 0f, NET - SSL - w, CW, NET - SSL }, new[]{ 0f, NET + SSL, CW, NET + SSL + w },   // kısa servis
+                new[]{ 0f, CIFT_UZUN, CW, CIFT_UZUN + w }, new[]{ 0f, L - CIFT_UZUN - w, CW, L - CIFT_UZUN }, // çiftler uzun servis
+                new[]{ M - w / 2, 0f, M + w / 2, NET - SSL }, new[]{ M - w / 2, NET + SSL, M + w / 2, L } }; // orta çizgi
+        }
         public static bool OutSingles(float x, float y) { return x < SL || x > SR || y < 0 || y > L; }
     }
 

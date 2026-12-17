@@ -15,7 +15,8 @@ using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
 {
-    public class Saha { public string ad, kort, tek, cevre, ust; public bool tahta, neon; public float dol; }
+    // 2026-12-18: zemin dokusu (0 düz, 2 asfalt; tahta ayrıca), komsu (yanlarda iki komşu kort: kulüp salonu).
+    public class Saha { public string ad, kort, tek, cevre, ust; public bool tahta, neon, komsu; public float dol; public int doku; }
 
     public static class CourtView
     {
@@ -25,7 +26,7 @@ namespace BirdieSmash.Game
             // (BWF tesis şartnamesi), dışı koyu zemin. Turnuvada mavi zemin (yayın görüntüsü), okulda ahşap, gecede koyu mavi.
             {"salon",  new Saha{ad="Salon",kort="#2e7a4f",tek="#2e7a4f",cevre="#2b3a42",ust="#11181d",dol=.6f}},
             {"turnuva",new Saha{ad="Turnuva",kort="#237a4b",tek="#237a4b",cevre="#1d3b6e",ust="#0b1424",dol=.92f}},
-            {"okul",   new Saha{ad="Okul (ahşap)",kort="#b07a45",tek="#b07a45",cevre="#7c5230",ust="#21170f",tahta=true,dol=.3f}},
+            {"okul",   new Saha{ad="Okul (ahşap)",kort="#b98451",tek="#b98451",cevre="#8a5a33",ust="#21170f",tahta=true,dol=.3f}},
             {"park",   new Saha{ad="Gece",kort="#2d5e7d",tek="#2d5e7d",cevre="#1b2a38",ust="#090f18",dol=.38f}},
             // Neon salon (2026-11-26, yasin örnek görselle: "Ekte eklediğim görsele benzer bir saha atmosferi yaratılmalı"): koyu
             // mavi-mor salon, yeşil mat, parlayan açık camgöbeği çizgiler, yanlarda neon panolar ve bulanık ışık lekeleri. Kort ölçüsü,
@@ -34,8 +35,14 @@ namespace BirdieSmash.Game
             // ayrılıyordu. Mat koyulaştı, yayın ışığı kısıldı (1,6 → 1,05, 44°), yan renkli ışıklar korta yaklaştı ve güçlendi,
             // atmosfer kortun kendisinde okunur. Aynı gün akşam (yasin TF'de: "saha çizimleri profesyonel olmalı, neon saha çizimi
             // bulanık olmuş"): çizgi halesi 40 cm'lik bulanık banttı; çizgi keskin beyaz kalır, hale yalnız 10 cm ve %40 (ışıma ölçülü).
-            {"neon",   new Saha{ad="Neon salon",kort="#22705a",tek="#22705a",cevre="#1d1b4c",ust="#0c0a2a",dol=.7f,neon=true}}};
-        public static readonly string[] SIRA = { "neon", "salon", "turnuva", "okul", "park" };
+            {"neon",   new Saha{ad="Neon salon",kort="#22705a",tek="#22705a",cevre="#1d1b4c",ust="#0c0a2a",dol=.7f,neon=true}},
+            // Amatör sahalar (2026-12-18, yasin: "Yeni amatör sahalar eklenebilir"). Ölçü, çizgi (Court.Cizgiler) ve fizik aynı;
+            // değişen zemin ve çevre. Kulüp salonu: üç kortlu salonun ortası, kiremit rengi PU zemin, iki yanda komşu kortların
+            // çizgisi ve filesi, az seyirci, floresan tavan. Sokak kortu: mahalle aralığında asfalta boyanmış kort, tuğla duvar,
+            // ampul zinciri ve sokak lambası. Topun arkası koyu kalır (6 Kas kuralı: beyaz tüy okunsun).
+            {"kulup",  new Saha{ad="Kulüp salonu",kort="#a5503a",tek="#a5503a",cevre="#5d5852",ust="#15171a",dol=.14f,komsu=true}},
+            {"sokak",  new Saha{ad="Sokak kortu",kort="#44484e",tek="#44484e",cevre="#2e3136",ust="#0e0f13",dol=.32f,doku=2}}};
+        public static readonly string[] SIRA = { "neon", "salon", "turnuva", "okul", "park", "kulup", "sokak" };
         public const string AKIS = "akis_cizgileri";
 
         public static GameObject Build(Transform root, string sahaId, out Color clear)
@@ -52,7 +59,12 @@ namespace BirdieSmash.Game
             var k = new GameObject("kort_" + sahaId).transform; k.SetParent(root, false); clear = Kit.Hex(ustHex);
             var arena = Kit.Prim(PrimitiveType.Plane, "salon", k, new Vector3(0, -.012f, 0), new Vector3(6, 1, 6), Kit.Lit(Kit.Hex(ustHex), .05f));
             arena.GetComponent<Renderer>().receiveShadows = true;
-            var cevre = Kit.Prim(PrimitiveType.Cube, "cevre", k, new Vector3(0, -.008f, 0), new Vector3(Court.CW + 3.2f, .01f, Court.L + 4.2f), Kit.Lit(Kit.Hex(cevreHex), .2f));
+            // Çevre zemin: kulüp salonunda üç kortu da taşıyacak genişlikte; tahta ve asfalt sahalarda kortla aynı dokunun koyusu
+            // (desen dünya ölçüsünde hizalı, kort kenarında kesilmez: ZeminDoku).
+            float cg = T.komsu ? 3 * Court.CW + 2 * KOMSU_ARA + 3.2f : Court.CW + 3.2f, cu = Court.L + 4.2f;
+            var cm = T.tahta ? Kit.LitTex(Color.white, Parke(Kit.Hex(cevreHex)), .45f) : T.doku == 2 ? Kit.LitTex(Color.white, Asfalt(Kit.Hex(cevreHex)), .08f) : Kit.Lit(Kit.Hex(cevreHex), .2f);
+            var cevre = Kit.Prim(PrimitiveType.Cube, "cevre", k, new Vector3(0, -.008f, 0), new Vector3(cg, .01f, cu), cm);
+            if (T.tahta) ZeminDoku(cevre, cg, cu, PARKE_EN, PARKE_BOY); else if (T.doku == 2) ZeminDoku(cevre, cg, cu, 1.6f, 1.6f);
             cevre.GetComponent<Renderer>().receiveShadows = true;
             if (T.neon)
             {   // Neon kenar tüpü: çevre zeminin dış sınırında pembe parlayan şerit (yukarıdan bakan kamerada da görünen tek neon
@@ -64,14 +76,17 @@ namespace BirdieSmash.Game
                     Kit.Prim(PrimitiveType.Cube, "neon_tup", k, new Vector3(0, -.003f, yon * gy), new Vector3(gx * 2, .002f, .36f), Kit.Additive(pembe, SeritTex(true)));
                 }
             }
-            Material km = T.tahta ? Kit.LitTex(Color.white, Kit.WoodTex(Kit.Hex(T.kort)), .35f) : Kit.Lit(Kit.Hex(T.kort), .3f);
-            var floor = Kit.Prim(PrimitiveType.Cube, "kort", k, new Vector3(0, -.004f, 0), new Vector3(Court.CW + (T.tahta ? .1f : 1f), .01f, Court.L + (T.tahta ? .1f : 2f)), km);
-            if (T.tahta) { var tm = floor.GetComponent<Renderer>().material; tm.mainTextureScale = new Vector2(1, 9); }
-            // Mat şeritleri (stüdyo incelemesi 2026-11-05, sanat 3): gerçek kort matı boyuna rulolarla serilir; rulolar arası
-            // %3 ton farkı düz yeşili "boyanmış zemin"den "serilmiş mat"a çevirir. Tek renk kuralı (2026-10-26) korunur: tekler
-            // bandı ayrı renk değil, fark yalnız rulo genişliğinde (≈1,52 m, 4 rulo) ve çizgilerin altında kalır.
-            if (!T.tahta) { var ko = Kit.Hex(T.kort); var rm = Kit.Lit(new Color(ko.r * 1.03f, ko.g * 1.03f, ko.b * 1.03f), .3f); float rw = Court.CW / 4;
-                for (int ri = 1; ri < 4; ri += 2) Kit.Prim(PrimitiveType.Cube, "mat_rulo", k, Kit.W(rw * (ri + .5f), Court.L / 2, -.0015f), new Vector3(rw, .01f, Court.L + 2f), rm).GetComponent<Renderer>().receiveShadows = true; }
+            // Kort zemini: çizgilerin dışında yanda 0,5 m, dipte 1 m güvenlik alanı (BWF tesis şartnamesi), hepsinde aynı.
+            // Parke (2026-12-18, yasin: "parkeli sahamızı da yenileyelim onun görüntüsünü beğenmiyorum"): eski doku 76 cm'lik sekiz
+            // kalın tahtaydı, derzleri koyu; kamera boyuna baktığı için kort baştan sona kalın dikey çizgilerle bölünüyordu. Yeni
+            // doku gerçek spor parkesi: 7 cm'lik akçaağaç lamelleri, şaşırtmalı tahta ekleri, lamel başına hafif ton farkı, ince
+            // damar ve vernik parlaklığı (Kit.ParkeTex). Derz ve ekler çizgiden çok sönük kalır; kort çizgisiyle yarışmaz.
+            float kg = Court.CW + 1f, ku = Court.L + 2f;
+            Material km = T.tahta ? Kit.LitTex(Color.white, Parke(Kit.Hex(T.kort)), .5f) : T.doku == 2 ? Kit.LitTex(Color.white, Asfalt(Kit.Hex(T.kort)), .1f) : Kit.Lit(Kit.Hex(T.kort), .3f);
+            var floor = Kit.Prim(PrimitiveType.Cube, "kort", k, new Vector3(0, -.004f, 0), new Vector3(kg, .01f, ku), km);
+            if (T.tahta) ZeminDoku(floor, kg, ku, PARKE_EN, PARKE_BOY); else if (T.doku == 2) ZeminDoku(floor, kg, ku, 1.6f, 1.6f);
+            // Mat ruloları kalktı (2026-12-18, yasin: "sahalar dikine çizgi şeklinde olmamalı"): rulolar arası %3 ton farkı (2026-11-05)
+            // oyun kamerasından kortu boyuna dört şeride bölen dikey bantlar gibi okunuyordu. Mat tek düz renk; BWF çizgileri tek çizgi.
             floor.GetComponent<Renderer>().receiveShadows = true;
             if (!T.tahta && T.tek != T.kort)
             {
@@ -92,12 +107,9 @@ namespace BirdieSmash.Game
             // BWF Kural 1: ölçüler çizgilerin dış kenarına, çizgi sınırladığı alana dahil. Bu yüzden çizgi ekseni kendi
             // alanının içine yarım genişlik (2 cm) kayar: dış sınır içeri, tekler kenarı tekler alanına, kısa servis ve
             // çiftler uzun servis çizgisi servis karesine. Orta çizgi iki servis karesinin ortak sınırı, ortadan geçer.
-            float L = Court.L, CW = Court.CW, N = Court.NET, e = w / 2;
-            seg(0, e, CW, e); seg(0, L - e, CW, L - e); seg(e, 0, e, L); seg(CW - e, 0, CW - e, L);
-            seg(Court.SL + e, 0, Court.SL + e, L); seg(Court.SR - e, 0, Court.SR - e, L);
-            seg(0, N - Court.SSL - e, CW, N - Court.SSL - e); seg(0, N + Court.SSL + e, CW, N + Court.SSL + e);
-            seg(0, .76f + e, CW, .76f + e); seg(0, L - .76f - e, CW, L - .76f - e);
-            seg(Court.MID, 0, Court.MID, N - Court.SSL); seg(Court.MID, N + Court.SSL, Court.MID, L);
+            // 2026-12-18: çizgiler tek kaynaktan (Core/Court.Cizgiler, BotMac ölçüleri denetler); menüdeki küçük kort da aynısını çizer.
+            float N = Court.NET;
+            foreach (var c in Court.Cizgiler()) CizgiSeg(seg, c, 0);
             var m = new Mesh { name = "cizgiler" }; m.SetVertices(v); m.SetTriangles(tr, 0); m.RecalculateNormals(); m.RecalculateBounds();
             if (T.neon)
             {   // Neon: çizgi ışık hesaplamaz (gölgede de parlak), çevresinde 5 kat genişlikte eklemeli camgöbeği hale. Hale ağı akış
@@ -127,8 +139,61 @@ namespace BirdieSmash.Game
             foreach (float x in new[] { 0f, Court.CW })
                 Kit.Prim(PrimitiveType.Cylinder, "direk", k, Kit.W(x, N, Court.NETP / 2), new Vector3(.04f, Court.NETP / 2, .04f), post)
                    .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-            Tribun(k, T); if (Reklam.KENAR_PANO) KenarPano(k); Sandalyeler(k); Isik(k, T.neon); ArkaPlan(k, sahaId ?? "salon");
+            if (T.komsu) KomsuKortlar(k, T, w, h);
+            Tribun(k, T); if (Reklam.KENAR_PANO && !T.komsu) KenarPano(k); Sandalyeler(k); Isik(k, T.neon); ArkaPlan(k, sahaId ?? "salon");
             return k.gameObject;
+        }
+
+        // Zemin dokusu dünya ölçüsünde: tekrar boyu (en × boy m) sabit, desen küpün ortasına değil kortun eksenine hizalı; kort ve
+        // çevre küpü farklı boyda olsa da lamel ve ekler kenarda kesilmeden sürer (iki küp de kortun ortasında).
+        public const float PARKE_EN = .56f, PARKE_BOY = 1.12f, KOMSU_ARA = 2f;   // parke tekrarı (8 lamel × 7 cm); kulüpte kortlar arası 2 m (BWF önerisi)
+        static void ZeminDoku(GameObject g, float sx, float sz, float te, float tb)
+        {
+            var m = g.GetComponent<Renderer>().material; float ru = sx / te, rv = sz / tb;
+            m.mainTextureScale = new Vector2(ru, rv); m.mainTextureOffset = new Vector2(Mathf.Repeat(-ru / 2, 1), Mathf.Repeat(-rv / 2, 1));
+        }
+        static readonly Dictionary<Color, Texture2D> parkeOnbellek = new Dictionary<Color, Texture2D>(), asfaltOnbellek = new Dictionary<Color, Texture2D>();
+        static Texture2D Parke(Color c) { Texture2D t; if (!parkeOnbellek.TryGetValue(c, out t) || t == null) parkeOnbellek[c] = t = Kit.ParkeTex(c); return t; }
+        static Texture2D Asfalt(Color c) { Texture2D t; if (!asfaltOnbellek.TryGetValue(c, out t) || t == null) asfaltOnbellek[c] = t = Kit.AsfaltTex(c); return t; }
+        // Court.Cizgiler dikdörtgeni → çizgi ekseni (uzun kenar boyunca, eni 4 cm); dx: komşu kortun yatay kayması.
+        static void CizgiSeg(System.Action<float, float, float, float> seg, float[] c, float dx)
+        {
+            if (c[2] - c[0] >= c[3] - c[1]) { float y = (c[1] + c[3]) / 2; seg(c[0] + dx, y, c[2] + dx, y); }
+            else { float x = (c[0] + c[2]) / 2; seg(x + dx, c[1], x + dx, c[3]); }
+        }
+        // Kulüp salonu komşuları (2026-12-18): iki yanda 2 m arayla aynı ölçüde iki kort (zemin, çizgi, direk, file). Oyunla ilgisi
+        // yok: çarpıştırıcı yok, gölge yok, çizgi biraz sönük (gözü oynanan kort çeksin). Tek ağ, iki file ağı.
+        static void KomsuKortlar(Transform k, Saha T, float w, float h)
+        {
+            var g = new GameObject("komsu_kortlar").transform; g.SetParent(k, false);
+            var v = new List<Vector3>(); var tr = new List<int>();
+            System.Action<float, float, float, float> seg = (x1, y1, x2, y2) =>
+            {
+                Vector3 a = Kit.W(x1, y1, h), b = Kit.W(x2, y2, h), d = (b - a).normalized, n = Vector3.Cross(Vector3.up, d) * (w / 2);
+                int i = v.Count; v.Add(a - n); v.Add(a + n); v.Add(b + n); v.Add(b - n);
+                tr.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+            };
+            var zm = Kit.Lit(Kit.Hex(T.kort) * .94f, .3f); var post = Kit.Lit(Kit.Hex("#d9dee0"), .4f);
+            var file = Kit.Clear(new Color(.12f, .12f, .14f, .75f), Kit.NetTex()); var serit = Kit.Lit(new Color(.92f, .93f, .92f), .3f);
+            foreach (float yon in new[] { -1f, 1f })
+            {
+                float dx = yon * (Court.CW + KOMSU_ARA);
+                var z = Kit.Prim(PrimitiveType.Cube, "komsu_zemin", g, new Vector3(dx, -.0045f, 0), new Vector3(Court.CW + 1f, .01f, Court.L + 2f), zm);
+                z.GetComponent<Renderer>().receiveShadows = true;
+                foreach (var c in Court.Cizgiler()) CizgiSeg(seg, c, dx);
+                foreach (float x in new[] { 0f, Court.CW })
+                    Kit.Prim(PrimitiveType.Cylinder, "komsu_direk", g, Kit.W(x + dx, Court.NET, Court.NETP / 2), new Vector3(.04f, Court.NETP / 2, .04f), post);
+                // file: 76 cm derin, üstü 1,524 m (orta); göz dokusu ağın UV'sinde 4 cm'de bir tekrar (Sprites/Default _ST okumaz)
+                float ust = 1.524f, alt = ust - .76f; var fm = new Mesh { name = "komsu_file" };
+                fm.vertices = new[] { Kit.W(dx, Court.NET, alt), Kit.W(dx + Court.CW, Court.NET, alt), Kit.W(dx + Court.CW, Court.NET, ust), Kit.W(dx, Court.NET, ust) };
+                float ru = Court.CW / .04f, rv = .76f / .04f; fm.uv = new[] { new Vector2(0, 0), new Vector2(ru, 0), new Vector2(ru, rv), new Vector2(0, rv) };
+                fm.triangles = new[] { 0, 2, 1, 0, 3, 2 }; fm.RecalculateBounds(); Kit.MeshObj("komsu_file", g, fm, file);
+                Kit.Prim(PrimitiveType.Cube, "komsu_file_serit", g, Kit.W(dx + Court.MID, Court.NET, ust - .019f), new Vector3(Court.CW, .038f, .012f), serit);
+            }
+            var m = new Mesh { name = "komsu_cizgiler" }; m.SetVertices(v); m.SetTriangles(tr, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            Kit.MeshObj("komsu_cizgiler", g, m, Kit.Lit(new Color(.84f, .85f, .84f), .2f)).GetComponent<Renderer>().receiveShadows = true;
+            foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         // Rakibin arkası: pano (0,8 m, 2 m'lik dönüşümlü renk), arkasında 2 basamak, oturan seyirci (gövde + baş, bazen saç).
@@ -171,7 +236,7 @@ namespace BirdieSmash.Game
                     Seyirciler.Add(sy);
                 }
             }
-            YanTribun(root, T, rnd, M, giysi, ten);
+            if (!T.komsu) YanTribun(root, T, rnd, M, giysi, ten);   // kulüp salonunda yanlar komşu kort
         }
 
         // Yan tribünler (2026-12-03, yasin 1.0 adayını denerken: "tüm maçlarda arkaplan tribünler ve kort bir ortam yaratmalı,
@@ -318,7 +383,8 @@ namespace BirdieSmash.Game
         // Tribün arkasına dikey degrade duvar (alt açık, üst saha rengine kararır) ve sahaya özgü tek imza: Gece parkında ağaç
         // siluetleri ve yıldızlar. Işık hesaplamayan malzeme, gölge yok; kort ve top okunurluğuna dokunmaz (kortun ≥ 2 m gerisi).
         static readonly Dictionary<string, string[]> ARKA = new Dictionary<string, string[]> {
-            {"salon",new[]{"#22313d","#11181d"}},{"turnuva",new[]{"#24457a","#0b1424"}},{"okul",new[]{"#5a3c24","#21170f"}},{"park",new[]{"#2b2457","#10163a"}},{"neon",new[]{"#2c2470","#0d0b2e"}}};
+            {"salon",new[]{"#22313d","#11181d"}},{"turnuva",new[]{"#24457a","#0b1424"}},{"okul",new[]{"#5a3c24","#21170f"}},{"park",new[]{"#2b2457","#10163a"}},{"neon",new[]{"#2c2470","#0d0b2e"}},
+            {"kulup",new[]{"#474c52","#15171a"}},{"sokak",new[]{"#2a2224","#0e0f13"}}};
         // Tur çevresi (2026-11-16 inceleme, fikir 17:05 #1): kariyerin 48 maçının 30'u "turnuva" sahasında ve şehir yalnız maç
         // kartında yazıyordu; Dünya Finalleri ile Efsaneler'in 12 maçı birebir aynı salondu. Kort (BWF mavisi, çizgiler) ve fizik
         // AYNI; yalnız çevre değişir: duvar degradesi, LED şerit vurgusu ve altı flama çiftinden turun üçü. Turun finali
@@ -353,6 +419,8 @@ namespace BirdieSmash.Game
             for (int i = 0; i < 64; i++) tex.SetPixel(0, i, Color.Lerp(a, b, Mathf.SmoothStep(0, 1, i / 63f))); tex.Apply();
             const float Y = -3.6f, GEN = 22, YUK = 9;
             Kit.Prim(PrimitiveType.Quad, "arka_duvar", k, Kit.W(Court.MID, Y, YUK / 2 - .2f), new Vector3(GEN, YUK, 1), Kit.Clear(Color.white, tex));
+            if (saha == "kulup") { KulupDuvar(k, Y + .05f, GEN); return; }
+            if (saha == "sokak") { SokakDuvar(k, Y + .05f, GEN); return; }
             if (saha != "park") { UstSalon(k, saha, Y + .05f, GEN); return; }
             var sil = Kit.Unlit(Kit.Hex("#0d1426")); var rnd = new System.Random(11);
             float[] xs = { -4.6f, -2.9f, Court.CW + 2.6f, Court.CW + 4.2f, Court.CW + 5.8f };
@@ -443,6 +511,88 @@ namespace BirdieSmash.Game
             ag.colors = new[] { alt, alt, Color.white, Color.white, Color.white, Color.white, ust, ust };
             ag.triangles = new[] { 0, 3, 1, 3, 0, 2, 2, 5, 3, 5, 2, 4, 4, 7, 5, 7, 4, 6 }; ag.RecalculateBounds();
             g.GetComponent<MeshFilter>().sharedMesh = ag;
+        }
+
+        // UV tekrarlı düzlem (Sprites/Default _MainTex_ST okumaz; tekrar ağın UV'sinde).
+        static GameObject DuzlemUV(Transform p, string ad, Vector3 merkez, float en, float boy, float ru, float rv, Material m)
+        {
+            var g = new GameObject(ad); g.transform.SetParent(p, false); var me = new Mesh { name = ad };
+            Vector3 sx = new Vector3(en / 2, 0, 0), sy = new Vector3(0, boy / 2, 0);
+            me.vertices = new[] { merkez - sx - sy, merkez + sx - sy, merkez + sx + sy, merkez - sx + sy };
+            me.uv = new[] { new Vector2(0, 0), new Vector2(ru, 0), new Vector2(ru, rv), new Vector2(0, rv) };
+            me.triangles = new[] { 0, 2, 1, 0, 3, 2 }; me.RecalculateBounds();
+            g.AddComponent<MeshFilter>().sharedMesh = me; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = m;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; return g;
+        }
+        // Kulüp salonu duvarı (2026-12-18): boyalı briket duvar (degrade), iki yanda ahşap duvar barları (İsveç merdiveni), yüksekte
+        // buzlu pencere şeridi, tavanda iki sıra floresan. İkinci kat tribün ve LED şerit yok: amatör salon. Orta şerit boş.
+        static void KulupDuvar(Transform k, float Y, float GEN)
+        {
+            var g = new GameObject("kulup_duvar").transform; g.SetParent(k, false);
+            var bar = Kit.Unlit(new Color(.5f, .38f, .24f)); var cer = Kit.Unlit(new Color(.2f, .22f, .25f)); var cam = Kit.Unlit(new Color(.13f, .19f, .26f));
+            foreach (float yon in new[] { -1f, 1f })
+            {
+                for (int i = 0; i < 3; i++)
+                {   // duvar barı: 0,9 m eninde, 2,6 m boyunda; iki dikme, 16 basamak
+                    float x = Court.MID + yon * (3.4f + i * 1.25f);
+                    foreach (float dx in new[] { -.43f, .43f }) Kit.Prim(PrimitiveType.Quad, "duvar_bar", g, Kit.W(x + dx, Y + .03f, 1.35f), new Vector3(.07f, 2.6f, 1), bar);
+                    for (int b = 0; b < 16; b++) Kit.Prim(PrimitiveType.Quad, "bar_basamak", g, Kit.W(x, Y + .035f, .2f + b * .155f), new Vector3(.86f, .035f, 1), bar);
+                }
+                for (int i = 0; i < 4; i++)
+                {   // pencere şeridi: z 4,6–5,6 m, koyu buzlu cam, ince kasa
+                    float x = Court.MID + yon * (3.2f + i * 1.9f); if (Mathf.Abs(x - Court.MID) > GEN / 2 - .8f) continue;
+                    Kit.Prim(PrimitiveType.Quad, "pencere_kasa", g, Kit.W(x, Y + .03f, 5.1f), new Vector3(1.6f, 1.1f, 1), cer);
+                    Kit.Prim(PrimitiveType.Quad, "pencere", g, Kit.W(x, Y + .035f, 5.1f), new Vector3(1.48f, .98f, 1), cam);
+                }
+            }
+            var flo = Kit.Additive(new Color(.92f, .97f, 1f, .55f), Kit.RadialTex());
+            for (int sira = 0; sira < 2; sira++) for (int i = 0; i < 4; i++) foreach (float yon in new[] { -1f, 1f })
+                {
+                    float x = Court.MID + yon * (2.9f + i * 1.9f), z = 6.6f + sira * .9f; if (Mathf.Abs(x - Court.MID) > GEN / 2 - .6f) continue;
+                    Kit.Prim(PrimitiveType.Quad, "floresan", g, Kit.W(x, Y + .04f, z), new Vector3(1.5f - sira * .3f, .16f, 1), flo);
+                }
+            // duvar saati (sağda, pencerelerin altında)
+            Kit.Prim(PrimitiveType.Quad, "saat", g, Kit.W(Court.MID + 6.2f, Y + .03f, 3.7f), new Vector3(.55f, .55f, 1), Kit.Clear(new Color(.85f, .86f, .84f, .9f), Kit.RadialTex()));
+            foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+        }
+        // Sokak kortu duvarı (2026-12-18): tuğla duvar (4 m), iki yanda sokak lambası, iki yanda sarkan ampul zinciri, sağda kepenkli
+        // dükkân. Işıksız malzeme; tuğla %45'e karartılmış (beyaz tüy önünde okunur). Orta şerit yalnız tuğla.
+        static void SokakDuvar(Transform k, float Y, float GEN)
+        {
+            var g = new GameObject("sokak_duvar").transform; g.SetParent(k, false);
+            var tm = Kit.Clear(new Color(.42f, .42f, .42f, 1), Kit.TuglaTex());
+            DuzlemUV(g, "tugla", Kit.W(Court.MID, Y + .02f, 1.85f), GEN, 4.1f, GEN / 2f, 4.1f / 1f, tm);   // bir doku tekrarı 2 × 1 m
+            Kit.Prim(PrimitiveType.Quad, "duvar_baslik", g, Kit.W(Court.MID, Y + .025f, 3.95f), new Vector3(GEN, .12f, 1), Kit.Unlit(new Color(.2f, .19f, .19f)));
+            // kepenk (sağ): yatay oluklu gri metal
+            var kp = Kit.Unlit(new Color(.3f, .31f, .33f)); var ol = Kit.Unlit(new Color(.22f, .23f, .25f)); float kx = Court.MID + 6.3f;
+            Kit.Prim(PrimitiveType.Quad, "kepenk", g, Kit.W(kx, Y + .03f, 1.25f), new Vector3(2.6f, 2.5f, 1), kp);
+            for (int i = 1; i < 14; i++) Kit.Prim(PrimitiveType.Quad, "kepenk_oluk", g, Kit.W(kx, Y + .035f, i * .18f), new Vector3(2.6f, .025f, 1), ol);
+            Kit.Prim(PrimitiveType.Quad, "kepenk_kutu", g, Kit.W(kx, Y + .035f, 2.62f), new Vector3(2.8f, .28f, 1), Kit.Unlit(new Color(.18f, .19f, .2f)));
+            // sokak lambaları: direk + kol + sıcak ışık lekesi
+            var dm = Kit.Unlit(new Color(.1f, .11f, .12f)); var lek = Kit.Additive(new Color(1f, .82f, .55f, .55f), Kit.RadialTex());
+            foreach (float yon in new[] { -1f, 1f })
+            {
+                float x = Court.MID + yon * 8.4f;
+                Kit.Prim(PrimitiveType.Quad, "lamba_direk", g, Kit.W(x, Y + .04f, 2.6f), new Vector3(.12f, 5.2f, 1), dm);
+                Kit.Prim(PrimitiveType.Quad, "lamba_kol", g, Kit.W(x - yon * .45f, Y + .042f, 5.15f), new Vector3(.9f, .08f, 1), dm);
+                Kit.Prim(PrimitiveType.Quad, "lamba_isik", g, Kit.W(x - yon * .85f, Y + .05f, 5.0f), new Vector3(2.2f, 2.2f, 1), lek);
+            }
+            // ampul zinciri: duvarın üstünde iki yanda sarkan kablo, 35 cm arayla sıcak ampuller (orta şerit dışında)
+            var kab = Kit.Unlit(new Color(.08f, .08f, .09f)); var amp = Kit.Additive(new Color(1f, .78f, .45f, .9f), Kit.RadialTex()); var hale = Kit.Additive(new Color(1f, .7f, .4f, .22f), Kit.RadialTex());
+            foreach (float yon in new[] { -1f, 1f })
+            {
+                float xa = Court.MID + yon * 2.7f, xb = Court.MID + yon * 9.6f;
+                for (float t = 0; t <= 1.0001f; t += 1f / 20)
+                {
+                    float x = Mathf.Lerp(xa, xb, t), z = 4.55f - .45f * 4 * t * (1 - t);
+                    Kit.Prim(PrimitiveType.Quad, "ampul", g, Kit.W(x, Y + .01f, z - .07f), new Vector3(.09f, .11f, 1), amp);
+                    Kit.Prim(PrimitiveType.Quad, "ampul_hale", g, Kit.W(x, Y + .005f, z - .07f), new Vector3(.36f, .36f, 1), hale);
+                    if (t < 1) { float x2 = Mathf.Lerp(xa, xb, t + 1f / 20), z2 = 4.55f - .45f * 4 * (t + .05f) * (1 - t - .05f);
+                        var kb = Kit.Prim(PrimitiveType.Quad, "kablo", g, Kit.W((x + x2) / 2, Y + .012f, (z + z2) / 2), new Vector3(Mathf.Sqrt((x2 - x) * (x2 - x) + (z2 - z) * (z2 - z)), .02f, 1), kab);
+                        kb.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(z2 - z, x2 - x) * Mathf.Rad2Deg); }
+                }
+            }
+            foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
         }
 
         // Salonun üstü (2026-11-06, yasin: "yüksek clearlarda daha gerçeğe uygun kaplamalarla doldurulmalı"; öneri artifact'i YAP).

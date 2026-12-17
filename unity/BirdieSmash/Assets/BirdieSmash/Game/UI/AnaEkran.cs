@@ -727,7 +727,7 @@ namespace BirdieSmash.Game
             // 2026-11-28 (yasin: "ux olarak sıkıntılı kısımları çıkar"): Hızlı maçta dört seçim grubu vardı; saha en az değiştirilen.
             // Kapalı gelir: "Saha · Neon ›" değer satırı son seçimi söyler, dokununca çipler açılır (kademeli açma, §7). Seçim zaten kalıcı.
             int si = System.Array.IndexOf(CourtView.SIRA, Ayar.saha); string sAd = si >= 0 ? L.T(SAHA_KISA[si]) : "";
-            var s1 = Satir(); s1.AddToClassList("sigdir-grup");   // dört ad tek ölçüde (SigdirOlc grup)
+            var s1 = Satir(); s1.AddToClassList("sigdir-grup"); s1.AddToClassList("saha-izgara");   // adlar tek ölçüde (SigdirOlc grup); 2026-12-18 yedi saha: 4 + 3 ızgara
             if (!sahaAcik) { var ac = GitSatir(L.T("Saha"), sAd, () => { sahaAcik = true; Degisti(true); }); ac.style.marginTop = 12; c.Add(ac); return; }
             c.Add(s1);
             for (int i = 0; i < CourtView.SIRA.Length; i++)
@@ -743,20 +743,38 @@ namespace BirdieSmash.Game
             }
         }
         static bool sahaAcik;   // oturum içinde açık kalır (çip seçimi sayfayı yeniden kurar)
-        static readonly string[] SAHA_KISA = { "Neon", "Salon", "Turnuva", "Okul", "Gece" };   // CourtView.SIRA sırası; uzun ad erişim etiketinde
+        public void HizliSahaAc() { sahaAcik = true; HizliMacAc(); }   // ekran turu: saha çipleri açık (saha_secim karesi)
+        static readonly string[] SAHA_KISA = { "Neon", "Salon", "Turnuva", "Okul", "Gece", "Kulüp", "Sokak" };   // CourtView.SIRA sırası; uzun ad erişim etiketinde
+        // Küçük kort (2026-12-18, yasin: "sahalar dikine çizgi şeklinde olmamalı kural standartı ne şekilde ise öyle olmalı"): önizleme
+        // bir çerçeve ve ortada tek dikey çizgiydi. Şimdi oyundaki kortla aynı kaynaktan (Court.Cizgiler) ölçekli BWF çizgileri: dip ve
+        // yan sınırlar, tekler yan çizgisi, kısa servis, çiftler uzun servis, orta çizgi; file ortada direkten direğe. Yatay duruş:
+        // kortun boyu sağa uzanır. Çizgi gerçekte 4 cm, burada en az 0,6 nokta (okunur kalsın).
         static VisualElement MiniSaha(Saha sh)
         {
+            const float KW = 36f, KH = KW * Court.CW / Court.L;   // 36 × 16,4: gerçek en-boy (13,40 × 6,10)
             var cev = new VisualElement(); cev.pickingMode = PickingMode.Ignore; cev.style.width = 44f; cev.style.height = 26f; cev.style.marginBottom = 4f;
             cev.style.backgroundColor = Kit.Hex(sh.cevre); cev.style.borderTopLeftRadius = cev.style.borderTopRightRadius = cev.style.borderBottomLeftRadius = cev.style.borderBottomRightRadius = 5f;
             cev.style.alignItems = Align.Center; cev.style.justifyContent = Justify.Center; cev.style.overflow = Overflow.Hidden;
-            var kort = new VisualElement(); kort.pickingMode = PickingMode.Ignore; kort.style.width = 34f; kort.style.height = 18f; kort.style.backgroundColor = Kit.Hex(sh.kort);
-            var beyaz = new Color(1, 1, 1, .75f);
-            kort.style.borderTopWidth = kort.style.borderBottomWidth = kort.style.borderLeftWidth = kort.style.borderRightWidth = 1f;
-            kort.style.borderTopColor = kort.style.borderBottomColor = kort.style.borderLeftColor = kort.style.borderRightColor = beyaz;
-            if (sh.tahta) for (int k = 1; k < 4; k++) { var t = new VisualElement(); t.pickingMode = PickingMode.Ignore; t.style.position = Position.Absolute; t.style.left = 0f; t.style.right = 0f; t.style.top = k * 4f; t.style.height = 1f; t.style.backgroundColor = new Color(0, 0, 0, .18f); kort.Add(t); }
-            var file = new VisualElement(); file.pickingMode = PickingMode.Ignore; file.style.position = Position.Absolute; file.style.top = 0f; file.style.bottom = 0f; file.style.left = 16f; file.style.width = 1f; file.style.backgroundColor = beyaz; kort.Add(file);
+            var kort = new VisualElement(); kort.pickingMode = PickingMode.Ignore; kort.style.width = KW; kort.style.height = KH; kort.style.backgroundColor = Kit.Hex(sh.kort);
+            var cizgi = sh.neon ? new Color(.6f, 1, 1, .95f) : new Color(1, 1, 1, .85f);
+            System.Action<VisualElement, float, float, float, float, Color> kutu = (p, l, t, wd, ht, c) =>
+            {
+                var e = new VisualElement(); e.pickingMode = PickingMode.Ignore; e.style.position = Position.Absolute;
+                e.style.left = l; e.style.top = t; e.style.width = wd; e.style.height = ht; e.style.backgroundColor = c; p.Add(e);
+            };
+            if (sh.tahta) for (int i = 1; i < 6; i++) kutu(kort, 0, i * KH / 6, KW, .5f, new Color(0, 0, 0, .1f));   // lameller kortun boyunca, sönük
+            const float IN = .6f;
+            foreach (var r in Court.Cizgiler())
+            {   // dikdörtgen (x eni, y boyu, m) → önizleme (sol = boy, üst = en)
+                float l = r[1] / Court.L * KW, t = r[0] / Court.CW * KH, wd = (r[3] - r[1]) / Court.L * KW, ht = (r[2] - r[0]) / Court.CW * KH;
+                if (wd < IN) { l = Mathf.Min(l, KW - IN); wd = IN; }
+                if (ht < IN) { t = Mathf.Min(t, KH - IN); ht = IN; }
+                kutu(kort, l, t, wd, ht, cizgi);
+            }
+            kutu(kort, KW / 2 - .4f, -1f, .8f, KH + 2f, new Color(cizgi.r, cizgi.g, cizgi.b, .6f));   // file, direkler yan çizgide
             cev.Add(kort);
-            if (sh.neon) { kort.style.borderTopColor = kort.style.borderBottomColor = kort.style.borderLeftColor = kort.style.borderRightColor = new Color(.6f, 1, 1, .95f); file.style.backgroundColor = new Color(.6f, 1, 1, .95f); cev.style.borderBottomWidth = 2f; cev.style.borderBottomColor = new Color(1, .31f, .78f, .9f); }   // neon: camgöbeği çizgi, pembe kenar ışığı
+            if (sh.komsu) foreach (float yy in new[] { 1.2f, 26f - 1.2f - .6f }) kutu(cev, 4f, yy, KW, .6f, new Color(1, 1, 1, .35f));   // komşu kortların yan çizgisi
+            if (sh.neon) { cev.style.borderBottomWidth = 2f; cev.style.borderBottomColor = new Color(1, .31f, .78f, .9f); }   // neon: camgöbeği çizgi, pembe kenar ışığı
             if (sh.ad == "Gece") for (int k = 0; k < 2; k++) { var y = new VisualElement(); y.pickingMode = PickingMode.Ignore; y.style.position = Position.Absolute; y.style.width = y.style.height = 2f; y.style.top = 2f; y.style.left = 5f + k * 30f; y.style.backgroundColor = new Color(1, .95f, .7f, .9f); cev.Add(y); }
             return cev;
         }

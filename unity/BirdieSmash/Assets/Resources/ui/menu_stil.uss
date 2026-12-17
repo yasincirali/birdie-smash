@@ -141,6 +141,11 @@
 .satir.koz-set > .cip { flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
 /* 2026-11-13 (yasin: "simetriler göze hitap etsin"): Hızlı maç rakipleri 3+1 diziliyordu (Mika tek başına tam satır).
    İki sütunlu ızgara: 4 rakip 2×2, sayı arttıkça çiftler halinde; tek kalan ortada yarım genişlikte. Büyük yazıda içerik kadar. */
+/* 2026-12-18 Hızlı maç › Saha: yedi saha (beşe iki amatör saha eklendi). basis 0 ile tek satırda çip başına ~42 nokta kalıyor,
+   44 noktalık küçük kort taşıyordu; yüzde taban (cip-iki kalıbı) ile 4 + 3, büyük yazıda 2'şer. */
+.satir.saha-izgara { justify-content: center; }
+.satir.saha-izgara > .cip { flex-basis: 21%; max-width: 24%; }
+.buyuk-yazi .satir.saha-izgara > .cip { flex-basis: 40%; max-width: 47%; }
 .satir.cip-iki { justify-content: center; }
 .satir.cip-iki > .cip { flex-basis: 40%; max-width: 47%; }
 .buyuk-yazi .satir.cip-iki > .cip { flex-basis: auto; max-width: none; }
