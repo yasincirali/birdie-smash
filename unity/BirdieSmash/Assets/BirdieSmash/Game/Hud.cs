@@ -1627,6 +1627,9 @@ namespace BirdieSmash.Game
                 if (od == null || od.sonra <= od.once) svCaldi = true;
                 else if (t >= (Ayar.reduce ? .25f : SvT(od))) { svCaldi = true; root.sfx.UiSes("odul"); Yerel.Hap("ralli"); }
             }
+            // 2026-12-17 reklam ödülü: son tüy kutuya konunca tek tık + "tick" (hareketi azaltta satır geldiğinde; ses hareket değil).
+            if (root.rekKazanc > 0 && rekCaldiT != root.rekKazancT && Time.unscaledTime - root.rekKazancT >= (Ayar.reduce ? .25f : REK_SON))
+            { rekCaldiT = root.rekKazancT; root.sfx.Tik(1320); Yerel.Hap("tick"); }
             if (Ayar.reduce) return;
             for (int i = 0; i < 3; i++) if ((root.bittiYeniMaske & (1 << i)) != 0 && (yildizHap & (1 << i)) == 0 && t >= YildizAn(i) + .2f) { yildizHap |= 1 << i; Yerel.Hap("tick"); }
         }
@@ -1726,6 +1729,7 @@ namespace BirdieSmash.Game
                 // harcıyordu; koşul yazısı (görev sayısıyla) aynı boyda kalır, kart ve düğme yukarı gelir. Galibiyet bugünkü gibi.
                 if (R.bittiMaske >= 0) y = YildizCiz(x, y, w, s, t, rm, al, hero ? .5f : R.bittiKazandi ? 1 : .6f);
                 if (od != null) y = OdulCiz(od, x, y, w, s, t, rm, al);
+                else if (R.rekKazanc > 0) y = RekKartCiz(x, y, w, s, rm, al);   // 2026-12-17: ödül kartı olmayan online maçta reklam ödülü
                 // Kahraman düzeninde açılan basamak kartı yok: büyük düğmenin alt satırı aynı şeyi söyler ("Sıradaki · İl şampiyonası")
                 // 2026-11-07 (r127 sonuc_se_buyuk: SE + büyük yazıda düğmeler ekranın 100 pt altına itiliyordu, kartın altı yazıların
                 // üstüne biniyordu): açılan basamak kartı da isteğe bağlı; sığmazsa çizilmez, büyük düğmenin alt satırı aynı şeyi söyler.
@@ -1866,7 +1870,7 @@ namespace BirdieSmash.Game
         // Ödül kartı (a-rew): Tüy sayarak (yıldızlardan sonra .9 sn), XP çubuğu ondan sonra .7 sn'de dolar (2026-12-13; önce aynı
         // anda doluyordu), seviye atladıysan şerit XP dolunca.
         bool basarimCaldi = true;
-        object odulOnb; string odulOnbEn; int onbL0, onbKalan0, onbGerek0; string onbAlt, onbHSol, onbHSag, odulOnbHedef, onbSag; int onbSagK = -1;   // OdulCiz metin önbelleği
+        object odulOnb; int odulOnbRek; string odulOnbEn; int onbL0, onbKalan0, onbGerek0; string onbAlt, onbHSol, onbHSag, odulOnbHedef, onbSag; int onbSagK = -1;   // OdulCiz metin önbelleği
         float OdulCiz(OdulSonuc od, float x, float y, float w, float s, float t, bool rm, float al)
         {
             float p = 14 * s, ik = 30 * s, rh = 34 * s, t1 = TuyBasT(), e = rm ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - t1) / TUY_SURE));
@@ -1877,10 +1881,14 @@ namespace BirdieSmash.Game
             // OnGUI çağrısında (karede ≥ 2, 120 Hz'de 240/sn) yeniden kuruluyordu; tam Tüy sayacı ve uçan tüylerin aktığı an.
             // Artık sonuç (od) ve dil değişince bir kez kurulur; sayılar ve çubuk canlanmaya devam eder (L0/kalan0/gerek0 da önbellekte).
             string hAnah = root.hedef.gecerli ? root.hedef.ad : null;   // hedef sonradan hesaplanırsa satır yenilensin
-            if (!ReferenceEquals(odulOnb, od) || odulOnbEn != L.Dil || hAnah != odulOnbHedef)
+            // 2026-12-17 reklam ödülü: kendi satırında (aşağıda), alt yazının ek ödül dökümüne bir daha girmez; kaç Tüy olduğu
+            // önbellek anahtarında (aynı od nesnesi reklamdan sonra büyür).
+            int rk = root.rekKazanc; float rt = rk > 0 ? Time.unscaledTime - root.rekKazancT : -1;
+            if (!ReferenceEquals(odulOnb, od) || odulOnbEn != L.Dil || hAnah != odulOnbHedef || odulOnbRek != rk)
             {
-            odulOnb = od; odulOnbEn = L.Dil; odulOnbHedef = hAnah; onbSag = null;
-            string ek = od.ek.Count > 0 ? string.Join(" · ", od.ek.ConvertAll(q => L.Cumle(q)).ToArray()) : null;
+            odulOnb = od; odulOnbEn = L.Dil; odulOnbHedef = hAnah; odulOnbRek = rk; onbSag = null;
+            var ekL = od.ek.FindAll(q => !q.StartsWith(REK_EK));
+            string ek = ekL.Count > 0 ? string.Join(" · ", ekL.ConvertAll(q => L.Cumle(q)).ToArray()) : null;
             // Seviye çubuğu sayıyla da okunur (2026-10-29): "Sv 4 · 120/300 XP"; seviye atlanınca açılanlar adıyla
             // (en çok 3 ad + "+n"), Profil'e gitmeden.
             Ayar.gear.OyuncuSv(out onbL0, out onbKalan0, out onbGerek0);
@@ -1893,7 +1901,7 @@ namespace BirdieSmash.Game
             // 2026-11-02 (Ar-Ge 11:40 #2, yasin "Yap"): ek ödüllerin hepsi alt yazıdaydı ("günün ilk galibiyeti +50 · yeni basamak +60 ·
             // yeni yıldız +20"), büyük yazıda üç satır olup kahraman bandından yer çalıyordu. Kartta en büyüğü ve "+n ödül daha";
             // tam döküm Ayrıntılar'ın başında (GameRoot.bittiBilgi). Seviye sayısı (Sv · XP) hep kalır.
-            int ekDiger; string ekBuyuk = Hedef.EnBuyukEk(od.ek, out ekDiger);
+            int ekDiger; string ekBuyuk = Hedef.EnBuyukEk(ekL, out ekDiger);
             if (ekBuyuk != null) ek = L.Cumle(ekBuyuk) + (ekDiger > 0 ? " · " + L.T("+{0} ödül daha", ekDiger) : "");
             // 2026-11-10 seviye ödülü (Gear.SvOdul): seviye atlanan maçta kartta "Seviye ödülü +n Tüy"; açılanların önünde.
             if (od.svTuy > 0) acil = L.T("Seviye ödülü +{0} Tüy", od.svTuy) + (acil != null ? " · " + acil : "");
@@ -1918,25 +1926,29 @@ namespace BirdieSmash.Game
                 hSol = onbHSol ?? ""; hSag = onbHSag; hSw = aHedefSag.CalcSize(Ic(hSag)).x + 4 * s;
                 hTh = Mathf.Max(aHedefSol.CalcHeight(Ic(hSol), w - 2 * p - hSw - 8 * s), aHedefSag.CalcSize(Ic(hSag)).y); hH = 8 * s + hTh + 6 * s + 6 * s;
             }
-            float h = p + rh + 6 * s + rh + (lv ? lvH + 8 * s : 0) + hH + 6 * s + ah + p; var r = new Rect(x, y, w, h); KutuCiz(r, aKutuS, al);
+            // baz: maçın kendi Tüy'ü (reklamdan önceki kart); rekH: reklam ödülü satırı (izlendiyse), Tüy satırının hemen altında.
+            int baz = od.tuy - (root.rekOdulIcinde ? rk : 0); float rekH = rk > 0 ? rh + 6 * s : 0;
+            float h = p + rh + 6 * s + rekH + rh + (lv ? lvH + 8 * s : 0) + hH + 6 * s + ah + p; var r = new Rect(x, y, w, h); KutuCiz(r, aKutuS, al);
             float yy = y + p, rx_ = x + w - p;
             // 2026-10-29 (yasin: "Tüy kazanımları güzel bir animasyonla gösterilmeli, uçuşup bakiyeye giren tüycükler gibi"):
             // sayaç artık tüyler kutuya kondukça artar (TuyUcus); kutu her konuşta hafifçe şişer. Hareketi azaltta sayaç eskisi gibi.
-            int tn = TuyAdet(od.tuy); float var_ = rm || od.tuy <= 0 ? 1 : TuyVaran(t, t1, tn) / (float)tn;
-            var kutuR = new Rect(x + p, yy + (rh - ik) / 2, ik, ik); float sis = rm ? 1 : 1 + .22f * TuyNabiz(t, t1, tn);
+            int tn = TuyAdet(baz); float var_ = rm || baz <= 0 ? 1 : TuyVaran(t, t1, tn) / (float)tn;
+            int rn = TuyAdet(rk), rVar = rk <= 0 ? 0 : rm ? rk : Mathf.RoundToInt(rk * TuyVaran(rt, REK_GEC, rn) / (float)rn);   // reklam tüylerinden konanlar
+            var kutuR = new Rect(x + p, yy + (rh - ik) / 2, ik, ik); float sis = rm ? 1 : 1 + .22f * Mathf.Max(TuyNabiz(t, t1, tn), rk > 0 ? TuyNabiz(rt, REK_GEC, rn) : 0);
             var mk = GUI.matrix; GUIUtility.ScaleAroundPivot(new Vector2(sis, sis), kutuR.center);
             KutuCiz(kutuR, aKutuIkon, al); Tex(new Rect(x + p + ik * .2f, yy + (rh - ik) / 2 + ik * .2f, ik * .6f, ik * .6f), Ikonlar.Tuy, new Color(A_ALTIN.r, A_ALTIN.g, A_ALTIN.b, al));
             GUI.matrix = mk; tuyHedef = kutuR.center;
-            int kaz = Mathf.RoundToInt(od.tuy * (rm ? e : var_)), topN = Ayar.gear.eko.tuy - od.tuy + kaz;
+            int onceTuy = Ayar.gear.eko.tuy - rk - baz, kaz = Mathf.RoundToInt(baz * (rm ? e : var_)), topN = onceTuy + kaz + rVar;
             float lx_ = x + p + ik + 10 * s, tyw = aSatir.CalcSize(Ic(L.T("Tüy"))).x;
             Yaz(new Rect(lx_, yy, tyw, rh), L.T("Tüy"), aSatir, A_YAZI, al);
             // "Toplam" kazanç sayısıyla çakışmasın (2026-11-07, yasin "yazılar üst üste biniyor"; r127 sonuc_se_buyuk'ta "Total 965"
             // ile "+120" üst üsteydi): kalan boşluk ölçülür, sığmazsa yazı 11 pt'ye kadar küçülür, yine sığmazsa hiç çizilmez
             // (toplam üst çubukta zaten görünüyor).
-            float kzw = aSayi.CalcSize(Ic("+" + od.tuy)).x, tx0 = lx_ + tyw + 8 * s, tbos = rx_ - kzw - 8 * s - tx0; string tStr = L.T("Toplam {0}", topN);
+            float kzw = aSayi.CalcSize(Ic("+" + baz)).x, tx0 = lx_ + tyw + 8 * s, tbos = rx_ - kzw - 8 * s - tx0; string tStr = L.T("Toplam {0}", topN);
             for (int tfs = Mathf.RoundToInt(13 * aK); tfs >= Mathf.RoundToInt(11 * aK) && tbos > 0; tfs--)
             { var tst = Stil(aIz, tfs); if (tst.CalcSize(Ic(tStr)).x <= tbos) { Yaz(new Rect(tx0, yy + 1 * s, tbos, rh), tStr, tst, A_SOLUK, al); break; } }
             Yaz(new Rect(rx_ - 120 * s, yy, 120 * s, rh), "+" + kaz, aSayi, A_ALTIN, al); yy += rh + 6 * s;
+            if (rk > 0) { rekKaynak = RekSatir(x + p, yy, rx_, ik, rh, s, rt, rk, rm, al); yy += rh + 6 * s; }
             KutuCiz(new Rect(x + p, yy + (rh - ik) / 2, ik, ik), aKutuIkon, al); Yaz(new Rect(x + p, yy + (rh - ik) / 2, ik, ik), "XP", Stil(aLv, Mathf.RoundToInt(13 * aK)), A_YAZI, al);
             string xs = "+" + Mathf.RoundToInt(od.xp * ex); float xw = aSayi.CalcSize(Ic("+" + od.xp)).x + 4 * s;
             int kalan = kalan0, gerek = gerek0;
@@ -1958,7 +1970,7 @@ namespace BirdieSmash.Game
             }
             if (hd.gecerli)
             {
-                int hKalan = Hedef.Kalan(hd.fiyat, topN); float hOnce = Hedef.Oran(hd.fiyat, Ayar.gear.eko.tuy - od.tuy), hSimdi = Hedef.Oran(hd.fiyat, topN);
+                int hKalan = Hedef.Kalan(hd.fiyat, topN); float hOnce = Hedef.Oran(hd.fiyat, onceTuy), hSimdi = Hedef.Oran(hd.fiyat, topN);
                 if (hKalan != onbSagK || onbSag == null) { onbSagK = hKalan; onbSag = hKalan > 0 ? L.T("{0} Tüy kaldı", hKalan) : L.T("Hazır"); }   // yalnız sayı değişince
                 string sag = onbSag; float ty = yy + 8 * s;
                 Yaz(new Rect(x + p, ty, w - 2 * p - hSw - 8 * s, hTh), hSol, aHedefSol, A_YAZI, al);
@@ -1970,7 +1982,53 @@ namespace BirdieSmash.Game
                 yy += hH;
             }
             Yaz(new Rect(x + p, yy + 6 * s, w - 2 * p, ah), alt, aIpucu, A_SOLUK, al);
-            if (!rm && od.tuy > 0) TuyUcus(t, t1, tn, new Vector2(W / 2f, y - 70 * s), tuyHedef, s, al);   // kartın üstünde (sonra çizilir)
+            if (!rm && baz > 0) TuyUcus(t, t1, tn, new Vector2(W / 2f, y - 70 * s), tuyHedef, s, al);   // kartın üstünde (sonra çizilir)
+            if (!rm && rk > 0) TuyUcus(rt, REK_GEC, rn, rekKaynak, tuyHedef, s, al, REK_YAY);   // reklam satırının sayısından kutuya
+            return y + h + 10 * s;
+        }
+        // ---- reklam ödülü satırı ve uçuşu (2026-12-17, yasin: "Reklamdan kazandığı tutarı ayrıca görebilmeli, reklam bitince o da tüy
+        // paralarına uçuşmalı") ----
+        // Reklam kapanınca (GameRoot.rekKazancT) kartın Tüy satırının altına "Reklam ödülü +N" satırı .25 sn'de solarak ve hafif
+        // yaylanarak gelir; REK_GEC'te tüyler o satırın sayısından kalkıp maç tüyleriyle aynı yayla Tüy kutusuna konar, Toplam
+        // kondukça sayar, kutu konuşlarda şişer. "+N" yerinde kalır: oyuncu reklamın ne kazandırdığını kart açık kaldıkça görür.
+        // Maçın kendi "+kaz"ı reklamla büyümez (iki kazanç ayrı okunur). Hareketi azaltta uçuş yok: satır solarak gelir, Toplam
+        // doğrudan son değerdir. Son tüy konunca tek tık sesi + "tick" titreşimi (SonucZaman). Uçuş süresi maç tüyleriyle aynı (.9 sn).
+        // Online kartta ödül kartı yoksa (arkadaş/oda maçı) aynı iki satır küçük bir kartta (RekKartCiz).
+        public const string REK_EK = "reklam ödülü +";   // Gear.ReklamOdulu'nun od.ek'e yazdığı satırın başı
+        const float REK_GEC = .6f, REK_SON = REK_GEC + .9f, REK_YAY = 50f;   // REK_SON: son tüyün konuşu (TuyKonus, i = n − 1)
+        Vector2 rekKaynak; float rekCaldiT = -99;
+        // Satırı çizer, "+N" sayısının merkezini döner (uçuşun çıkışı).
+        Vector2 RekSatir(float lx, float yy, float rx_, float ik, float rh, float s, float rt, int rk, bool rm, float al)
+        {
+            float a = Mathf.Clamp01(rt / .25f) * al, sc = rm ? 1 : Mathf.LerpUnclamped(1.15f, 1, GeriYay(Mathf.Clamp01(rt / .35f)));
+            var sat = new Rect(lx, yy, rx_ - lx, rh); var m = GUI.matrix; GUIUtility.ScaleAroundPivot(new Vector2(sc, sc), sat.center);
+            var kr = new Rect(lx, yy + (rh - ik) / 2, ik, ik); KutuCiz(kr, aKutuIkon, a);
+            Tex(new Rect(kr.x + ik * .25f, kr.y + ik * .25f, ik * .5f, ik * .5f), Ikonlar.Oyna, new Color(A_YAZI.r, A_YAZI.g, A_YAZI.b, a));
+            string ad = L.T("Reklam ödülü"), sy = "+" + rk; float sw = aSayi.CalcSize(Ic(sy)).x, lx2 = lx + ik + 10 * s;
+            Yaz(new Rect(lx2, yy, Mathf.Max(0, rx_ - sw - 8 * s - lx2), rh), ad, Sigdir(aSatir, ad, Mathf.Max(1, rx_ - sw - 8 * s - lx2)), A_YAZI, a);
+            Yaz(new Rect(rx_ - sw, yy, sw, rh), sy, aSayi, A_ALTIN, a);
+            GUI.matrix = m;
+            return new Vector2(rx_ - sw / 2, yy + rh / 2);
+        }
+        // Ödül kartı olmayan maç (online arkadaş/oda): reklam ödülü için kısa kart: Tüy kutusu + Toplam, altında reklam satırı.
+        float RekKartCiz(float x, float y, float w, float s, bool rm, float al)
+        {
+            int rk = root.rekKazanc; if (rk <= 0) return y;
+            float p = 14 * s, ik = 30 * s, rh = 34 * s, rt = Time.unscaledTime - root.rekKazancT, h = p + rh + 6 * s + rh + p;
+            KutuCiz(new Rect(x, y, w, h), aKutuS, al);
+            float yy = y + p, rx_ = x + w - p; int rn = TuyAdet(rk), rVar = rm ? rk : Mathf.RoundToInt(rk * TuyVaran(rt, REK_GEC, rn) / (float)rn);
+            var kutuR = new Rect(x + p, yy + (rh - ik) / 2, ik, ik); float sis = rm ? 1 : 1 + .22f * TuyNabiz(rt, REK_GEC, rn);
+            var mk = GUI.matrix; GUIUtility.ScaleAroundPivot(new Vector2(sis, sis), kutuR.center);
+            KutuCiz(kutuR, aKutuIkon, al); Tex(new Rect(kutuR.x + ik * .2f, kutuR.y + ik * .2f, ik * .6f, ik * .6f), Ikonlar.Tuy, new Color(A_ALTIN.r, A_ALTIN.g, A_ALTIN.b, al));
+            GUI.matrix = mk; var hedef = kutuR.center;
+            float lx_ = x + p + ik + 10 * s, tyw = aSatir.CalcSize(Ic(L.T("Tüy"))).x;
+            Yaz(new Rect(lx_, yy, tyw, rh), L.T("Tüy"), aSatir, A_YAZI, al);
+            string tStr = L.T("Toplam {0}", Ayar.gear.eko.tuy - rk + rVar); float tx0 = lx_ + tyw + 8 * s, tbos = rx_ - tx0;
+            for (int tfs = Mathf.RoundToInt(13 * aK); tfs >= Mathf.RoundToInt(11 * aK) && tbos > 0; tfs--)
+            { var tst = Stil(aIz, tfs); if (tst.CalcSize(Ic(tStr)).x <= tbos) { Yaz(new Rect(tx0, yy + 1 * s, tbos, rh), tStr, tst, A_SOLUK, al); break; } }
+            yy += rh + 6 * s;
+            var kay = RekSatir(x + p, yy, rx_, ik, rh, s, rt, rk, rm, al);
+            if (!rm) TuyUcus(rt, REK_GEC, rn, kay, hedef, s, al, REK_YAY);
             return y + h + 10 * s;
         }
         // Uçan tüyler (2026-10-29): yıldızların altından (kartın üstü) çıkar, yayla dönerek Tüy kutusuna konar. Adet tutarla
@@ -1987,14 +2045,14 @@ namespace BirdieSmash.Game
             float en = 0; for (int i = 0; i < n; i++) { float d = t - TuyKonus(i, t1, n); if (d >= 0 && d < .25f) en = Mathf.Max(en, 1 - d / .25f); }
             return en;
         }
-        void TuyUcus(float t, float t1, int n, Vector2 bas, Vector2 hedef, float s, float al)
+        void TuyUcus(float t, float t1, int n, Vector2 bas, Vector2 hedef, float s, float al, float yay = 160)
         {
             if (Event.current.type != EventType.Repaint) return;
             for (int i = 0; i < n; i++)
             {
                 float k = TuyKonus(i, t1, n), u = (t - (k - TUY_UCUS)) / TUY_UCUS; if (u <= 0 || u >= 1) continue;
                 float h1 = Mathf.Repeat(Mathf.Sin(i * 12.9898f) * 43758.5453f, 1), h2 = Mathf.Repeat(Mathf.Sin(i * 78.233f) * 12345.678f, 1);
-                var p0 = bas + new Vector2((h1 - .5f) * 160 * s, (h2 - .5f) * 30 * s);
+                var p0 = bas + new Vector2((h1 - .5f) * yay * s, (h2 - .5f) * 30 * s);   // yay: çıkışın yatay saçılımı (reklam satırı dar: REK_YAY)
                 var p1 = new Vector2(Mathf.Lerp(p0.x, hedef.x, .35f) + (h2 - .5f) * 120 * s, Mathf.Min(p0.y, hedef.y) - (40 + 50 * h1) * s);   // yay tepesi
                 float e = u * u * (3 - 2 * u), a = 1 - e;
                 var q = a * a * p0 + 2 * a * e * p1 + e * e * hedef;

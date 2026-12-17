@@ -30,6 +30,7 @@ namespace BirdieSmash.Game
             {"Yarıda kalan dereceli maçın yenilgi sayıldı: {0} kupa.","Your unfinished ranked match counted as a loss: {0} trophies."},{"Yarıda kalan dereceli maçın yenilgi sayıldı.","Your unfinished ranked match counted as a loss."},
             {"Puanına yakın biriyle 11 sayılık maç. Kazanınca kupa ve Tüy kazanırsın, kaybedince kupa gider. İlk 5 maç yerleşme.","An 11-point match against someone near your rating. Win to earn trophies and Feathers; lose and trophies go. The first 5 matches are placement."},
             // 2026-12-14 isteğe bağlı reklam yerleri (Game/UI/ReklamYerleri.cs, Core/OdulluReklam): günlük hediye, kostüm denemesi, sezon katlama, gizlilik
+            {"Reklam ödülü","Ad reward"},   // 2026-12-17 maç sonu kartında reklam ödülü satırı (Hud.RekSatir)
             {"Günlük hediye","Daily gift"},{"Bir hediye daha","One more gift"},{"Bugünkü hediyen hazır, dokun al","Today's gift is ready, tap to collect"},{"Reklam izle, al","Watch an ad to collect"},
             {"Bir maç giy · reklam izle","Wear it for a match · watch an ad"},{"Sonraki maçında giyersin, sonra eski seçimin döner","You wear it in your next match, then your old pick comes back"},
             {"Sezon ödülünü bir kez daha al","Get your season reward once more"},{"Reklam gizlilik seçenekleri","Ad privacy options"},{"Reklam iznini değiştir","Change your ad consent"},{"Oyun istatistiklerini paylaş","Share game statistics"},{"Anonim oyun verisi, oyunu iyileştirmeye yardım eder","Anonymous play data that helps improve the game"},
