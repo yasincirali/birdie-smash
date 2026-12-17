@@ -22,6 +22,12 @@ kareleri sayılır ve hiçbir örnekte kafanın yarısından fazlası dolu beyaz
 
 16 Ara: takipte kalan tam beyaz kafa (r400/r401, izsiz de aynı) aldatma hazırlığının renksiz ışık küresiydi. Yasin'in seçimi
 ("Renkli halka yap"): aldatmada küre çizilmez, çerçevenin dışında Aldatma.RENK bir halka ve o renkte nokta ışık yanar.
+
+17 Ara (yasin, TestFlight'ta: "raket headinde beyaz hala çiziyor bazı koşullarda ve double çizgi oluyor", "Kendi raketimde
+bu sorun hiç yok", "Neden benim raketimle birebir olamıyor", "Aynısı yap"): rakip raketi oyuncununkiyle birebir kurulur
+(PlayerView.RakipKur: FBX teller, kafa maskesi yok). Ayrıca: iz yayım bitince .04 sn'de söner ve silinir, iz genişliği
+YAY_GENIS_MAX ile sınırlı, ışın halesi kabuk (Birdie/Hale), imza küresi hiç çizilmez (patron imzaları da halka), halka
+çerçeve borusundan başlayıp dışa söner. Ölçüm üç kamerada takip + halka fazı, çift çizgi oranı (cift_oran) kapıda.
 """
 import pathlib
 import re
@@ -33,6 +39,8 @@ SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieKordaj.shader"
 IZ_SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieIz.shader"
 MASKE_SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieKafaMaske.shader"
 BEYAZ_TAVAN = 0.05   # örneklerin en çok %5'inde kafa içinin %25'inden fazlası beyaz (dY ≥ .15) olabilir
+CIFT_TAVAN = 0.05    # örneklerin en çok %5'inde kafanın çevresindeki ışınların %25'inden fazlasında iki ayrı parlak çizgi
+GEREKEN_FAZ = ("takip", "takip_alcak", "takip_ust", "halka")
 
 
 def oku(p: pathlib.Path) -> str:
@@ -63,15 +71,39 @@ def kaynak() -> list:
     kural(re.search(r"public void KordajSeyrek\(\)\s*\{\s*KafaMaskeKur\(\);\s*if \(KordajSerit\(\)\) return;", pv) is not None,
           "KordajSeyrek önce kafa maskesini (KafaMaskeKur), sonra şerit yolunu (KordajSerit) kurmuyor")
     # Maçtaki rakip kurulduğu satırda kordajı alır (tek yer).
-    kural(re.search(r"op = PlayerView\.Build\([^;]*\);\s*op\.KordajSeyrek\(\);", gr) is not None,
-          "GameRoot: rakip PlayerView.Build'den hemen sonra KordajSeyrek almıyor (rakip teller yakın plan malzemesiyle çizilir)")
-    kural(len(re.findall(r"op = PlayerView\.Build\(", gr)) == 1, "GameRoot: rakip birden fazla yerde kuruluyor; her yer KordajSeyrek almalı")
+    # 17 Ara (yasin: "Kendi raketimde bu sorun hiç yok" → "Aynısı yap"): rakip raketi oyuncununkiyle birebir. Yalnız rakibe
+    # eklenen şerit kordaj ve kafa maskesi çift çizgiyi getirmişti; rakip yalnız RakipKur alır (imza halkası), başka katman yok.
+    kural(re.search(r"op = PlayerView\.Build\([^;]*\);\s*op\.RakipKur\(\);", gr) is not None and "KordajSeyrek()" not in gr,
+          "GameRoot: rakip oyuncunun raketiyle aynı kurulmuyor (RakipKur yerine KordajSeyrek ya da başka katman)")
+    kural(len(re.findall(r"op = PlayerView\.Build\(", gr)) == 1, "GameRoot: rakip birden fazla yerde kuruluyor; her yer RakipKur almalı")
+    m = re.search(r"public void RakipKur\(\)\s*\{([^}]*)\}", pv)
+    kural(m is not None and "KafaMaskeKur" not in m.group(1) and "KordajSerit" not in m.group(1) and "KordajSeyrek" not in m.group(1),
+          "PlayerView.RakipKur rakibe oyuncuda olmayan bir katman (maske, şerit kordaj) ekliyor")
+    # 17 Ara (yasin: "Beyaz kaplama efekti yaratır mı" → "Şimdi ekle"): uzakta opak FBX teller dolu beyaz disk olur (30 Eki);
+    # teller ekranda UZAK_ARALIK pikselden sıkken saydam, alfa üst üste binmeyi hesaba katar, gölge yok.
+    kural("UzakTelGuncelle();" in pv and "void UzakTelGuncelle()" in pv, "PlayerView uzak tel solmasını (UzakTelGuncelle) çağırmıyor: uzakta teller beyaz disk olur")
+    m = re.search(r"UZAK_ARALIK = ([.\d]+)f", pv)
+    kural(m is not None and float(m.group(1)) >= 4, "UZAK_ARALIK 4 px'in altında: teller birbirine karışırken hâlâ opak çizilir")
+    m = re.search(r"UZAK_MAX = ([.\d]+)f", pv)
+    kural(m is not None and float(m.group(1)) <= 0.9, "UZAK_MAX .9'u geçiyor: uzak teller neredeyse opak, disk biriktirir")
+    kural("1 - Mathf.Pow(1 - SEYREK_ORTU, aralik), SEYREK_ALT, UZAK_MAX" in pv and "ShadowCastingMode.Off : uzakGolge[i]" in pv,
+          "uzak tel alfası üst üste binmeyi hesaba katmıyor ya da uzakta teller gölge düşürüyor")
     m = re.search(r"SEYREK_MAX = ([.\d]+)f", pv)
     kural(m is not None and float(m.group(1)) <= 0.45, "SEYREK_MAX .45'i geçiyor (yedek yol): uzak teller dolu disk olur")
 
     # Salınım izi raketin arkasında kalır.
-    kural(re.search(r"YayGenislik\(float w\)\s*\{\s*return new AnimationCurve\(new Keyframe\(0, 0\)", pv) is not None,
-          "YayGenislik en yeni uçta 0 genişlikle başlamıyor: iz kordajın üstüne çizilir")
+    kural(re.search(r"YayGenislik\(float w\)\s*\{\s*w = Mathf\.Min\(w, YAY_GENIS_MAX\);\s*return new AnimationCurve\(new Keyframe\(0, 0\)", pv) is not None,
+          "YayGenislik en yeni uçta 0 genişlikle başlamıyor ya da YAY_GENIS_MAX'la sınırlı değil: iz kordajın üstüne çizilir")
+    m = re.search(r"YAY_GENIS_MAX = ([.\d]+)f", pv)
+    kural(m is not None and float(m.group(1)) <= 0.14,
+          "YAY_GENIS_MAX .14'ü geçiyor: iz kafanın kısa ekseninden geniş, maskenin iki yanından taşıp çift çizgi bırakır (17 Ara)")
+    # 17 Ara (yasin: "raket headinde beyaz hala çiziyor bazı koşullarda ve double çizgi oluyor"): yayım kapanınca izin son
+    # noktaları çizilmeye devam ediyordu; geri dönen kafanın altında maske ortasını kesip iki yanında iki şerit bırakıyordu.
+    kural(re.search(r"yaySonus = yayim \? 1 : Mathf\.MoveTowards\(yaySonus, 0, dt / YAY_SONUS\)", pv) is not None and "yay.Clear()" in pv
+          and "* yayYanal * yaySonus" in pv,
+          "yayım bitince iz hemen sönmüyor (yaySonus, yay.Clear): artık iz geri dönen kafanın iki yanında çift çizgi bırakır")
+    m = re.search(r"YAY_SONUS = ([.\d]+)f", pv)
+    kural(m is not None and float(m.group(1)) <= 0.06, "YAY_SONUS .06 sn'yi geçiyor: artık iz geri dönen kafaya yetişir")
     for g in re.findall(r"yay\.widthCurve = ([^;]+);", pv):
         kural(g.strip().startswith("YayGenislik("), "yay.widthCurve YayGenislik dışında kuruluyor: " + g.strip())
     kural("yayS[0] = new GradientAlphaKey(0, 0)" in pv, "iz alfası en yeni uçta 0 değil: eklemeli beyaz teller üstünde")
@@ -104,11 +136,28 @@ def kaynak() -> list:
     m = re.search(r'public const string RENK = "(#[0-9a-fA-F]{6})"', al)
     kural(m is not None and m.group(1).lower() not in ("#ffffff", "#fff"), "Aldatma.RENK yok ya da beyaz: aldatma hazırlığı kafayı beyaza boyar")
     kural("public static Mesh KafaHalkasi(" in rs, "RaketSekil.KafaHalkasi (aldatma halkası ağı) yok")
+    # 17 Ara (yasin: "double çizgi oluyor artık"): halka 1.12'de başlıyordu; çerçeve borusunun dışıyla (≈1.04) arasında koyu bir
+    # boşluk kalıyor, çerçeve ve halka iki ince çizgi okunuyordu. Halka tellerin dışında (.94) ama borunun en çok dış kenarında başlar.
     m = re.search(r"HALKA_IC = ([.\d]+)f", rs)
-    kural(m is not None and float(m.group(1)) > 1.06, "RaketSekil.HALKA_IC kafa maskesinin (1.06) içinde: halka kafanın üstüne biner")
-    kural('o.imzaId == "aldatma"' in pv and "Aldatma.RENK" in pv and "bool HalkaKur()" in pv,
+    kural(m is not None and 0.94 < float(m.group(1)) <= 1.04,
+          "RaketSekil.HALKA_IC .94–1.04 dışında: ya tellerin üstüne biner ya da çerçeveyle arasında boşluk kalır (çift çizgi)")
+    kural("public static float HalkaProfil(" in rs and "RaketSekil.HalkaProfil(" in pv,
+          "halka bandı içte dolu, dışa sönen profille (RaketSekil.HalkaProfil) çizilmiyor: iki kenarlı ince halka çift çizgi okunur")
+    kural('bool hile = imzaId == "aldatma"' in pv and "Aldatma.RENK" in pv and "bool HalkaKur()" in pv,
           "PlayerView aldatma hazırlığında halkayı (HalkaKur, Aldatma.RENK) kurmuyor: beyaz küre kafayı kaplar")
-    kural("imzaR.enabled = !halkada" in pv, "aldatma halkası varken imza küresi de çiziliyor")
+    # 17 Ara: patron imzalarının küresi de kafanın tamamını örtüyordu (açık renklerde eklemeli beyaz disk); küre maçta hiç çizilmez.
+    kural("imzaR.enabled = false;" in pv and "if (HalkaKur())" in pv,
+          "imza küresi maçta çiziliyor ya da patron imzası halkayı kullanmıyor: küre kafanın üstünü kaplar")
+    kural("public static Color ImzaRenk(" in pv, "PlayerView.ImzaRenk yok: beyaza yakın imza rengi halkayı beyaz çizgi yapar")
+
+    # 17 Ara: ışın halesi çerçevenin kafa merkezinden %9 büyütülmüş kopyasıydı (borunun dışına kayan ikinci halka). Şimdi
+    # aynı ağ yerinde, normali boyunca şişirilir (Birdie/Hale).
+    HALE_SHADER = KOK / "unity/BirdieSmash/Assets/Resources/shader/BirdieHale.shader"
+    kural(HALE_SHADER.exists() and 'Shader "Birdie/Hale"' in oku(HALE_SHADER) and "v.vertex.xyz += n * _Kalin" in oku(HALE_SHADER),
+          "Resources/shader/BirdieHale.shader (normal boyunca şişen kabuk) yok")
+    kural('HALE_YOL = "shader/BirdieHale"' in kd, "Kordaj.HALE_YOL gölgelendirici dosyasıyla eşleşmiyor")
+    kural("localScale = Vector3.one * 1.09f" not in pv and "Kordaj.HaleMalzeme(" in pv,
+          "ışın halesi yine büyütülmüş kopya: çerçevenin dışında ikinci bir halka (çift çizgi) çizilir")
 
     # Eklemeli malzemenin rengi _TintColor'dan (Kit.AdditiveRenk); `.color =` yok sayılır ve tam beyaz çizer.
     kural("public static void AdditiveRenk(Material m, Color c)" in kit, "Kit.AdditiveRenk yok")
@@ -132,12 +181,20 @@ def olcum(yol: str) -> list:
     except OSError as e:
         return [f"kordaj.txt okunamadı ({e}): ekran turu ölçüm yazmadı"]
     fazlar = 0
+    fbx_faz = {}
     for satir in metin.splitlines():
         p = satir.split()
+        if len(p) >= 3 and p[0] == "yol":
+            fbx_faz[p[1]] = p[2] == "fbx"
         if len(p) >= 4 and p[0] == "faz":
             fazlar += 1
             n, oran = int(p[2]), float(p[3])
-            if p[1].startswith("takip"):
+            if len(p) >= 13 and n >= 15 and float(p[12]) > CIFT_TAVAN:
+                h.append(f"faz {p[1]}: örneklerin %{float(p[12]) * 100:.1f}'inde raket kafasının çevresinde çift çizgi "
+                         f"(tavan %{CIFT_TAVAN * 100:.0f}); en kötü kırpıntılar kordaj_{p[1]}_cift.png")
+            elif len(p) < 13:
+                h.append(f"faz {p[1]}: cift_oran sütunu yok (EkranTuruKordaj eski): çift çizgi ölçülmedi")
+            if p[1].startswith("takip") or p[1] == "halka":
                 if len(p) < 11:
                     h.append(f"faz {p[1]}: dolu_oran sütunu yok (EkranTuruKordaj eski)")
                 elif n >= 15 and float(p[10]) > 0:
@@ -146,23 +203,37 @@ def olcum(yol: str) -> list:
                              f"en kötü kırpıntılar kordaj_{p[1]}.png")
             if n < 15:
                 h.append(f"faz {p[1]}: yalnız {n} örnek (rakip raketi ölçülemedi)")
+            elif fbx_faz.get(p[1]) and len(p) >= 11:
+                # 17 Ara r404: FBX teller (oyuncunun raketiyle aynı) opak; orta mesafede tel ızgarası kafa içinin %25-40'ını
+                # kaplıyor, beyaz_oran bu yüzden telleri sayıyor (kordaj_*.png'de düzgün ızgara, beyaz disk yok). FBX yolunda
+                # beyaz kafa ölçütü dolu_oran: kafa içinin yarıdan fazlası parlamış örnekler, tüm fazlarda tavan %5.
+                if float(p[10]) > BEYAZ_TAVAN:
+                    h.append(f"faz {p[1]}: rakip raketi örneklerinin %{float(p[10]) * 100:.1f}'inde kafa içi dolu beyaz "
+                             f"(tavan %{BEYAZ_TAVAN * 100:.0f}); en kötü kırpıntılar kordaj_{p[1]}.png")
             elif oran > BEYAZ_TAVAN:
                 h.append(f"faz {p[1]}: rakip raketi örneklerinin %{oran * 100:.1f}'i içi beyaz (tavan %{BEYAZ_TAVAN * 100:.0f}); "
                          f"en kötü kırpıntılar kordaj_{p[1]}.png")
-        if len(p) >= 3 and p[0] == "yol" and p[2] != "serit":
-            h.append(f"faz {p[1]}: kordaj şerit yolunda değil ({' '.join(p[2:])})")
+        if len(p) >= 3 and p[0] == "yol" and p[2] != "fbx":
+            h.append(f"faz {p[1]}: rakip raketi oyuncununkiyle aynı (FBX teller) kurulmamış ({' '.join(p[2:])})")
         if len(p) >= 3 and p[0] == "yol":
             m = re.search(r"\bmaske (\S+)", satir)
-            if m is None or m.group(1) != "stencil":
-                h.append(f"faz {p[1]}: kafa maskesi kurulmamış ({m.group(1) if m else 'yazılmamış'}): iz kafanın üstüne çizilebilir")
+            if m is None or m.group(1) != "yok":
+                h.append(f"faz {p[1]}: rakipte oyuncuda olmayan kafa maskesi var ({m.group(1) if m else 'yazılmamış'})")
             m = re.search(r"\bhalka_yok (\d+)", satir)
             if m is not None and int(m.group(1)) > 0:
                 h.append(f"faz {p[1]}: {m.group(1)} örnekte aldatma halkası kurulamadı (kafada renkli küre çizildi)")
             m = re.search(r"\biz (\S+)", satir)
             if m is None or m.group(1) != "tamam":
                 h.append(f"faz {p[1]}: iz gölgelendiricisi yüklenmedi ({m.group(1) if m else 'yazılmamış'})")
-    if not any(s.split()[:2] == ["faz", "takip"] for s in metin.splitlines()):
-        h.append("kordaj.txt'de takip fazı yok: takip anı ölçülmedi")
+    for ad in GEREKEN_FAZ:
+        if not any(s.split()[:2] == ["faz", ad] for s in metin.splitlines()):
+            h.append(f"kordaj.txt'de {ad} fazı yok: o koşul (takip anı, kamera açısı ya da imza halkası) ölçülmedi")
+    for satir in metin.splitlines():
+        p = satir.split()
+        if p[:2] == ["yol", "halka"]:
+            m = re.search(r"\bimza halka (\d+)", satir)
+            if m is None or int(m.group(1)) < 15:
+                h.append(f"faz halka: imza halkası yalnız {m.group(1) if m else 0} örnekte göründü (en az 15)")
     if fazlar == 0:
         h.append("kordaj.txt'de faz satırı yok")
     return h

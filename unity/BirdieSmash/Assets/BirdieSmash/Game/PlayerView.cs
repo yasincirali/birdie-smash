@@ -154,6 +154,58 @@ namespace BirdieSmash.Game
         // gölgelendiricide telin ekrandaki gerçek kalınlığından hesaplanır; kare başına alfa tahmini (aşağıdaki seyrek yol)
         // yalnız gölgelendirici bulunamazsa kalır. FBX teller ve çapraz teller kapatılır, şerit ağı tel parçasının altına eklenir.
         public string KordajYolu = "yok", MaskeYolu = "yok"; Mesh kordajAg, maskeAg;
+        // 2026-12-17 (yasin: "Kendi raketimde bu sorun hiç yok", "Neden benim raketimle birebir olamıyor", "Aynısı yap"):
+        // rakip raketi oyuncunun raketiyle birebir aynı kurulur: FBX teller kendi malzemeleriyle, kafa maskesi yok, aynı iz.
+        // Şerit kordaj (KordajSerit) ve kafa maskesi (KafaMaskeKur) yalnız rakibe eklenmiş yamalardı; her biri kendi yan etkisini
+        // getirdi (maske izin ortasını kesip kafanın iki yanında şerit bırakıyordu: çift çizgi). Kod yedek olarak duruyor,
+        // maçta çağrılmaz (tool/kordaj_kapi.py). Rakibe özgü kalan tek şey imza halkası (yasin 16 Ara: "Renkli halka yap").
+        // Uzak tel solması (aynı gün, yasin: "Beyaz kaplama efekti yaratır mı" → "Şimdi ekle"): maç kamerasından rakip ~10 m
+        // ötede, 22 + 21 tel arası ekranda bir pikselin altına inince çoklu örnekleme opak telleri dolu beyaz bir diske ortalıyor
+        // (30 Eki'deki ilk şikayet). Teller ekranda UZAK_ARALIK pikselden seyrekken oyuncunun raketiyle birebir aynı (kendi
+        // malzemesi, gölgesi); daha sıkken tek paylaşılan saydam malzemeye geçer, alfa üst üste binmeyi hesaba katar (SEYREK_ORTU,
+        // aynı formül) ve gölge düşmez. UZAK_PAY eşiğin iki yanında gidip gelmeyi önler.
+        public const float UZAK_ARALIK = 6f, UZAK_PAY = .5f, UZAK_MAX = .85f;
+        readonly List<Renderer> uzakTel = new List<Renderer>(); readonly List<Material> uzakAsil = new List<Material>();
+        readonly List<UnityEngine.Rendering.ShadowCastingMode> uzakGolge = new List<UnityEngine.Rendering.ShadowCastingMode>();
+        static Material uzakPay; Color uzakRenk; bool uzakta; float uzakA = -1;
+        public string UzakDurum = "yok";   // ekran turu: "yakin" (oyuncunun raketiyle aynı) ya da "uzak" (solmuş)
+        public void RakipKur()
+        {
+            HalkaKur(); KordajYolu = "fbx"; MaskeYolu = "yok";
+            uzakTel.Clear(); uzakAsil.Clear(); uzakGolge.Clear(); uzakta = false; uzakA = -1; seyrekKafa = null; seyrekEksen = false; UzakDurum = "yakin";
+            if (model == null) return;
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                string tag = Etiket(r.gameObject.name); if (tag != "tel" && tag != "tel2") continue;
+                uzakTel.Add(r); uzakAsil.Add(r.sharedMaterial); uzakGolge.Add(r.shadowCastingMode);
+                if (tag == "tel" && seyrekKafa == null) seyrekKafa = r;
+            }
+            var tm = uzakAsil.Count > 0 ? uzakAsil[0] : null; Color tc = tm != null && tm.HasProperty("_Color") ? tm.color : SEYREK_RENK;
+            uzakRenk = Color.Lerp(tc, SEYREK_RENK, .5f);
+            if (uzakPay == null) { var t = Kit.Topla; Kit.Topla = null; uzakPay = Kit.Clear(new Color(uzakRenk.r, uzakRenk.g, uzakRenk.b, UZAK_MAX)); Kit.Topla = t; Kit.Paylas(uzakPay); }
+        }
+        void UzakTelGuncelle()
+        {
+            if (uzakTel.Count == 0 || seyrekKafa == null || uzakPay == null) return; var cam = Camera.main; if (cam == null) return;
+            if (!seyrekEksen) { SeyrekEksen(); if (!seyrekEksen) return; }
+            var t = seyrekKafa.transform; float s = EkranBoy(cam, t, seyrekMerkez, seyrekS), l = EkranBoy(cam, t, seyrekMerkez, seyrekL);
+            if (s < 0 || l < 0) return;
+            float aralik = Mathf.Min(s / TEL_SAYI, l / (TEL_SAYI - 1)); TaniTelAralik = aralik;
+            bool uzak = uzakta ? aralik < UZAK_ARALIK + UZAK_PAY : aralik < UZAK_ARALIK - UZAK_PAY;
+            if (uzak != uzakta)
+            {
+                uzakta = uzak; UzakDurum = uzak ? "uzak" : "yakin";
+                for (int i = 0; i < uzakTel.Count; i++)
+                {
+                    if (uzakTel[i] == null) continue;
+                    uzakTel[i].sharedMaterial = uzak ? uzakPay : uzakAsil[i];
+                    uzakTel[i].shadowCastingMode = uzak ? UnityEngine.Rendering.ShadowCastingMode.Off : uzakGolge[i];
+                }
+            }
+            if (!uzak) { TaniTelAlfa = 1; return; }
+            float a = Mathf.Clamp(1 - Mathf.Pow(1 - SEYREK_ORTU, aralik), SEYREK_ALT, UZAK_MAX); TaniTelAlfa = a;
+            if (Mathf.Abs(a - uzakA) < .01f) return; uzakA = a; uzakPay.color = new Color(uzakRenk.r, uzakRenk.g, uzakRenk.b, a);
+        }
         public void KordajSeyrek()
         {
             KafaMaskeKur();
@@ -198,7 +250,7 @@ namespace BirdieSmash.Game
         // dışında tutar. Gerekçe ve ölçüm shader/BirdieIz.shader ve Game/EkranTuruKordaj.cs başında.
         void KafaMaskeKur()
         {
-            HalkaKur();   // aldatma halkası maçın başında kurulur (ilk aldatmada ralli ortasında ağ kurulmasın)
+            HalkaKur();   // imza halkası maçın başında kurulur (ilk imzada ralli ortasında ağ kurulmasın)
             var mat = Kordaj.MaskeMalzeme(); if (mat == null || model == null) { MaskeYolu = "malzeme_yok"; return; }
             if (maskeAg == null) maskeAg = RaketSekil.KafaMaskesi(model, kafaId); if (maskeAg == null) { MaskeYolu = "ag_yok"; return; }
             Transform telT = null;
@@ -627,7 +679,7 @@ namespace BirdieSmash.Game
             if (kafa != null)
             {
                 yay = kafa.gameObject.AddComponent<TrailRenderer>(); yay.time = .12f; yay.minVertexDistance = .03f; yay.emitting = false;
-                yay.widthCurve = YayGenislik(.14f); yay.material = Kordaj.IzMalzeme(Color.white);
+                yay.widthCurve = YayGenislik(YAY_GENIS_MAX); yay.material = Kordaj.IzMalzeme(Color.white);
                 yay.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; yay.receiveShadows = false;
             }
         }
@@ -642,8 +694,9 @@ namespace BirdieSmash.Game
         // (YAY_KOPUK): iz kafadan kopuk, arkasından akar. (2) Ekranda yana kaymayan salınım iz bırakmaz: kafanın hızının bakış
         // doğrultusuna dik bileşeni (ekrandaki kayma) toplam hıza oranla alfa ölçeklenir, YAY_YANAL_MIN m/sn altında yayım kapanır.
         // Kural tool/kordaj_kapi.py'de (PR CI) ve ekran turunda (kordaj.txt, Game/EkranTuruKordaj.cs) ölçülür.
-        public const float YAY_KOPUK = .3f, YAY_YANAL_MIN = 2.5f;
-        static AnimationCurve YayGenislik(float w) { return new AnimationCurve(new Keyframe(0, 0), new Keyframe(YAY_KOPUK, w), new Keyframe(1, 0)); }
+        public const float YAY_KOPUK = .3f, YAY_YANAL_MIN = 2.5f, YAY_SONUS = .04f, YAY_GENIS_MAX = .14f;
+        float yaySonus = 1;
+        static AnimationCurve YayGenislik(float w) { w = Mathf.Min(w, YAY_GENIS_MAX); return new AnimationCurve(new Keyframe(0, 0), new Keyframe(YAY_KOPUK, w), new Keyframe(1, 0)); }
         Vector3 yayOnceki; bool yayOncekiVar; float yayYanal = 1;
         // Kafanın ekranda yana kayma oranı (0 = tam kameraya doğru/kameradan uzağa, 1 = tam yana); yayım için en az hız da döner.
         float YayYanal(float dt, out float yanalHiz)
@@ -666,16 +719,22 @@ namespace BirdieSmash.Game
             var tel = Kit.Lit(Color.Lerp(c, Color.white, .3f), .5f); tel.EnableKeyword("_EMISSION"); tel.SetColor("_EmissionColor", c * .9f);
             tel.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; M["tel"] = tel; M["tel2"] = tel;
         }
+        // 2026-12-17: hale kafa merkezinden %9 büyütülmüş kopyaydı, borunun dışına kayan ikinci bir halka (çift çerçeve) çiziyordu.
+        // Şimdi aynı ağ yerinde, Birdie/Hale ile normali boyunca HALE_KALIN · boru yarıçapı şişirilir (shader/BirdieHale.shader).
+        public const float HALE_KALIN = 1.2f;
         void IsinKur(Color c)
         {
-            var hm = Kit.Additive(new Color(c.r, c.g, c.b, .55f));
+            RaketSekil.Cerceve cr; float boruW = RaketSekil.CerceveBul(model, out cr) && cr.tel != null ? cr.r * cr.tel.transform.lossyScale.x : .0048f * SCALE;
             foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (Etiket(r.gameObject.name) != "cerceve" || r.name.EndsWith("_hale")) continue; var mf = r.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null) continue;
-                var h = Kit.MeshObj(r.name + "_hale", r.transform, mf.sharedMesh, hm).transform;
-                var mrk = r.transform.InverseTransformPoint(kafa.position); h.localScale = Vector3.one * 1.09f; h.localPosition = mrk * (1 - 1.09f);
+                var hm = Kordaj.HaleMalzeme(new Color(c.r, c.g, c.b, .55f), HALE_KALIN * boruW / Mathf.Max(1e-5f, r.transform.lossyScale.x)); if (hm == null) break;
+                Kit.MeshObj(r.name + "_hale", r.transform, mf.sharedMesh, hm);   // yerinde: konum ve ölçek ağın kendisi
             }
-            yay.widthCurve = YayGenislik(.28f); yay.time = .16f; yay.material = Kordaj.IzMalzeme(c);
+            // 2026-12-17: ışın izi eskiden iki kat genişti (.28 m, kafanın kısa ekseninin ~1,6 katı): kafa maskesinden taşıp kafanın
+            // iki yanında şerit bırakıyordu (çift çizgi). Genişlik her izde YAY_GENIS_MAX (kafanın kısa ekseninin ~%80'i); renk ve
+            // uzunluk ışının.
+            yay.widthCurve = YayGenislik(YAY_GENIS_MAX); yay.time = .16f; yay.material = Kordaj.IzMalzeme(c);
             yayRenk = new[] { new GradientColorKey(c, 0), new GradientColorKey(Color.Lerp(c, Color.white, .5f), 1) };
         }
         GradientColorKey[] yayRenk;
@@ -1274,6 +1333,7 @@ namespace BirdieSmash.Game
         {
             if (!isMe && !hakem && M != null && (M.Dril == Sonsuz.Tanim || M.Dril == Sonsuz.SerbestTanim)) yiginKare = Time.frameCount;   // antrenör top yığını (TopYigini); serbest antrenmanda da (2026-11-29)
             KordajGuncelle();   // yalnız maçtaki rakipte dolu (KordajSeyrek); diğer figürlerde hemen döner
+            UzakTelGuncelle();   // yalnız maçtaki rakipte dolu (RakipKur); diğer figürlerde hemen döner
             // kendi bacağının adımı ve adım tavanı (Match.Athlete.adimBoy/ayakTurMax notu): tavan chassé adımı 0,99 m'den
             // kısaysa o oranda yükselir (en çok 6 tur/sn); gerçek oranlı modellerde adım ≥ 0,99, tavan aynen 3,6.
             // Tur 2: her karede yazılır (adım boyu yoksa null/NaN): menü arkasındaki maç model değişiminden sonra da sürüyor,
@@ -1318,7 +1378,15 @@ namespace BirdieSmash.Game
                 // temastan sonra başlıyor, basamaklı hazırlık pozu kopuk görünüyordu. Duran raket iz bırakmaz (minVertexDistance).
                 bool on = o.sw <= 0 && o.prepA > .9f && o.prepT < .2f;   // yalnız temasa 0,2 sn kala (koşarken kalkık raket iz bırakmasın)
                 float yh; float yf = YayYanal(dt, out yh); yayYanal = Mathf.Lerp(yayYanal, Mathf.SmoothStep(0, 1, (yf - .35f) / .4f), Mathf.Clamp01(dt * 30));
-                yay.emitting = (o.sw > .3f || on) && !M.reduce && yh >= YAY_YANAL_MIN; float a = Mathf.Max(Mathf.Clamp01(o.sw), on ? .7f : 0) * .5f * yayYanal;
+                bool yayim = (o.sw > .3f || on) && !M.reduce && yh >= YAY_YANAL_MIN; yay.emitting = yayim;
+                // 2026-12-17 (yasin: "raket headinde beyaz hala çiziyor bazı koşullarda ve double çizgi oluyor"): yayım kapanınca
+                // son .12 sn'nin noktaları alfa sw · .5 ile çizilmeye devam ediyordu; takipte kafa yavaşlayıp geri dönerken bu artık
+                // iz kafanın üstünden geçiyor, kafa maskesi ortasını kesince kafanın iki yanında iki şerit kalıyordu (çift çizgi),
+                // maskenin dışındaki çerçeve kenarına da beyaz biniyordu. Silah izlerinin olağanı: yayım bitince iz YAY_SONUS saniyede
+                // tümüyle söner ve noktaları silinir; geri dönen kafanın altında iz kalmaz.
+                yaySonus = yayim ? 1 : Mathf.MoveTowards(yaySonus, 0, dt / YAY_SONUS);
+                if (!yayim && yaySonus <= 0 && yay.positionCount > 0) yay.Clear();
+                float a = Mathf.Max(Mathf.Clamp01(o.sw), on ? .7f : 0) * .5f * yayYanal * yaySonus;
                 // 2026-10-27: renk eğrisi her karede yeni Gradient + iki dizi idi; yalnız alfa değişince ve aynı nesneyle
                 if (Mathf.Abs(a - yayA) > .002f) { yayA = a; yayS[0] = new GradientAlphaKey(0, 0); yayS[1] = new GradientAlphaKey(a, YAY_KOPUK); yayS[2] = new GradientAlphaKey(0, 1); yayGrad.SetKeys(yayRenk ?? YAY_RENK, yayS); yay.colorGradient = yayGrad; }
             }
@@ -2277,7 +2345,7 @@ namespace BirdieSmash.Game
         // kafayı kaplıyordu. Aldatma hazırlığında küre yerine çerçevenin dışında Aldatma.RENK halka yanar, nokta ışık o renkte.
         Transform halka; Material halkaMat; Mesh halkaAg; Renderer imzaR; static Texture2D halkaDoku;
         public bool ImzaGorunur { get { return imzaA > 0.001f; } }
-        public string ImzaGorunum = "yok";   // ekran turu: "kure", "halka" ya da "yok" (halka kurulamadıysa "halka_yok")
+        public string ImzaGorunum = "yok";   // ekran turu: "halka" ya da "yok" (halka kurulamadıysa "halka_yok": yalnız ışık yanar)
         // 2026-11-16 inceleme (fikir 22:05 #1): küre + toplamalı malzeme + nokta ışık ilk imza hazırlığında, ralli ortasında
         // kuruluyordu; Metal ışık geçişini ve malzemeyi o karede derleyip telgrafın ilk karelerini takıltıyordu. Patron rakipte
         // (GameRoot.Kur, perde kapalıyken) önceden kurulur ve birkaç kare neredeyse saydam çizilir (Fx.Isit deseni).
@@ -2297,22 +2365,27 @@ namespace BirdieSmash.Game
             imzaKure = g.transform; if (kafa != null) imzaKure.localScale = Vector3.one * (.32f / Mathf.Max(.01f, kafa.lossyScale.x));
             imzaIsik = g.AddComponent<Light>(); imzaIsik.type = LightType.Point; imzaIsik.range = 2.2f; imzaIsik.shadows = LightShadows.None;
         }
+        public string TestImza;   // ekran turu (EkranTuruKordaj, halka fazı): imza hazırlığı sürekli açık, bu kimlikle
         void ImzaIsik(Athlete o, bool reduce, float dt)
         {
-            bool on = !hakem && o.imzaT > 0 && o.imzaId != null;
+            string imzaId = TestImza ?? o.imzaId;
+            bool on = !hakem && (TestImza != null || (o.imzaT > 0 && o.imzaId != null));
             if (!on && imzaKure == null) return;
             if (imzaKure == null) ImzaKur();
             if (!on && Time.frameCount - imzaIsitKare <= 2) return;   // ısıtma çizimi birkaç kare sürsün
-            if (on && imzaRenkId != o.imzaId)
+            if (on && imzaRenkId != imzaId)
             {
-                imzaRenkId = o.imzaId; bool hile = o.imzaId == "aldatma";
-                var b = KariyerVeri.Imza(o.imzaId); var c = Kit.Hex(hile ? Aldatma.RENK : (b != null ? b.renk : "#ffffff"));
+                // 2026-12-17 (yasin: "raket headinde beyaz hala çiziyor bazı koşullarda"): patron imzaları da halkayla. Küre (.32 m,
+                // eklemeli, alfa .9) kafanın tamamını örtüyordu; açık imza renklerinde (duvarblok #7ad7ff, golgeflick #5cf0c8) eklemeli
+                // doygunlukla kafa beyaz bir disk oluyordu. Aldatmada olduğu gibi renk çerçevenin dışında, kafa içi hep açık.
+                imzaRenkId = imzaId; bool hile = imzaId == "aldatma";
+                var b = KariyerVeri.Imza(imzaId); var c = ImzaRenk(hile ? Aldatma.RENK : (b != null ? b.renk : null));
                 Kit.AdditiveRenk(imzaMat, c); imzaIsik.color = c; imzaYas = 0;
-                if (hile && HalkaKur()) { Kit.AdditiveRenk(halkaMat, c); ImzaGorunum = "halka"; } else ImzaGorunum = hile ? "halka_yok" : "kure";
+                if (HalkaKur()) { Kit.AdditiveRenk(halkaMat, c); ImzaGorunum = "halka"; } else ImzaGorunum = "halka_yok";
             }
             imzaA = Mathf.MoveTowards(imzaA, on ? 1 : 0, dt / .08f); imzaYas += dt;
             bool gor = imzaA > 0.001f, halkada = ImzaGorunum == "halka";
-            if (imzaR == null) imzaR = imzaKure.GetComponent<Renderer>(); imzaR.enabled = !halkada;   // halkada küre çizilmez, nokta ışık (aynı nesnede) yanar
+            if (imzaR == null) imzaR = imzaKure.GetComponent<Renderer>(); imzaR.enabled = false;   // küre maçta hiç çizilmez (kafanın üstünü örter); nokta ışık (aynı nesnede) yanar
             imzaKure.gameObject.SetActive(gor); if (halka != null) halka.gameObject.SetActive(gor && halkada);
             if (!gor) { imzaRenkId = null; ImzaGorunum = "yok"; return; }
             float puls = reduce ? 1 : 1 + .18f * Mathf.Sin(imzaYas * 18) + Mathf.Max(0, .6f * (1 - imzaYas / .15f));   // nabız + ilk parlama
@@ -2327,9 +2400,15 @@ namespace BirdieSmash.Game
                 float s0 = kafa != null ? .32f / Mathf.Max(.01f, kafa.lossyScale.x) : .32f; imzaKure.localScale = Vector3.one * s0 * puls * imzaA;
                 imzaIsik.intensity = 2.2f * imzaA * (reduce ? 1 : puls);
             }
-            if (o.imzaId == "mermi" && on) transform.position += Vector3.down * .12f * imzaA;
+            if (imzaId == "mermi" && on) transform.position += Vector3.down * .12f * imzaA;
         }
 
+        // İmza rengi: beyaza yakın ya da tanımsız renk halkayı da beyaz bir çizgi yapardı; doygunluğu düşükse aldatmanın altını.
+        public static Color ImzaRenk(string hex)
+        {
+            var c = hex != null ? Kit.Hex(hex) : Color.white; float h, sa, v; Color.RGBToHSV(c, out h, out sa, out v);
+            return sa < .35f ? Kit.Hex(Aldatma.RENK) : c;
+        }
         bool HalkaKur()
         {
             if (halka != null) return true; if (model == null) return false;
@@ -2338,9 +2417,9 @@ namespace BirdieSmash.Game
             foreach (var r in model.GetComponentsInChildren<Renderer>(true)) if (Etiket(r.gameObject.name) == "tel") { telT = r.transform; break; }
             if (telT == null) return false;
             if (halkaDoku == null)
-            {   // enine yumuşak bant: kenarlarda sönük, ortada dolu (uv.y 0 iç kenar, 1 dış kenar)
-                halkaDoku = new Texture2D(1, 16, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "aldatma_halka" };
-                var px = new Color32[16]; for (int i = 0; i < 16; i++) { float y = (i + .5f) / 16f, k = Mathf.Clamp01(1 - Mathf.Abs(y - .5f) * 2); byte g = (byte)(255 * Mathf.SmoothStep(0, 1, k)); px[i] = new Color32(g, g, g, g); }
+            {   // enine bant (uv.y 0 iç kenar = çerçeve borusunun ekseni, 1 dış kenar): içte dolu, dışa doğru söner (RaketSekil.HalkaProfil)
+                halkaDoku = new Texture2D(1, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "aldatma_halka" };
+                var px = new Color32[32]; for (int i = 0; i < 32; i++) { byte g = (byte)(255 * RaketSekil.HalkaProfil((i + .5f) / 32f)); px[i] = new Color32(g, g, g, g); }
                 halkaDoku.SetPixels32(px); halkaDoku.Apply(false, true);
             }
             halkaMat = Kit.Additive(Color.white, halkaDoku);

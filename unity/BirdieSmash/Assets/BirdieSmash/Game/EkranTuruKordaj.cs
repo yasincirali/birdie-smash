@@ -19,6 +19,11 @@
 //     yarısından çoğunda dY ≥ .35 (kafa tamamen beyaz); takip aşamalarında hiç olmamalı.
 //   · Kenardan görülen kafa elipsin gerçek eksenleriyle ayıklanır (r394: kafa çapraz kenardan görülünce iki eksenin ekran boyu
 //     da büyük kalıyor, çizgi gibi kafa ölçülüyordu): ekrandaki iki yarı eksen vektörünün tekil değer oranı < .35 ise atlanır.
+//   · 2026-12-17 (yasin: "raket headinde beyaz hala çiziyor bazı koşullarda ve double çizgi oluyor"): takip üç kamerada
+//     (takip, takip_alcak, takip_ust) ve "halka" fazında imza hazırlığı sürekli açık; her örnekte çift çizgi ışınları (cift,
+//     KordajOrnek notu). En çok çift olan 16 örnek kordaj_<faz>_cift.png. Kapı: her fazda cift_oran ≤ %5.
+//     Aynı gün (yasin: "Aynısı yap"): rakip raketi oyuncununkiyle birebir (PlayerView.RakipKur: FBX teller, maske yok); bu
+//     fazlar artık o kurulumu ölçer, uzakta tellerin beyaz diske dönüp dönmediğini yuksek/orta/dusuk gösterir.
 // Mağaza build'inde çalışmaz (EkranTuru yalnız -bsekran ile açılır).
 using System.Collections;
 using System.Collections.Generic;
@@ -33,23 +38,36 @@ namespace BirdieSmash.Game
     {
         public const float KORDAJ_BEYAZ_DY = .15f;
         public const float KORDAJ_DOLU_DY = .35f;
-        struct KordajOrnek { public float ort, maks, beyaz, dolu, izsizBeyaz; public bool iz, imza; public Color32[] kirp; public int kw, kh; public string klip; }
+        // Çift çizgi (2026-12-17, yasin: "double çizgi oluyor artık onun da olmaması gerekiyor"): kafanın çevresinde KORDAJ_CIFT_ISIN
+        // ışın, tel elipsinin kenarından (1.0; çerçeve borusu ~1.02–1.11, teller ölçüme girmesin) 1.6 katına; her ışında raketin kattığı parlaklık dY ≥ KORDAJ_CIFT_DY olan koşular sayılır
+        // (aradaki boşluk en az iki örnek dY < KORDAJ_CIFT_BOS). İki ayrı koşu = çerçevenin yanında ikinci bir çizgi (çift çerçeve,
+        // kafanın iki yanında artık iz şeridi). Işınların %25'inden fazlasında çift olan örnek "cift".
+        public const int KORDAJ_CIFT_ISIN = 32; public const float KORDAJ_CIFT_DY = .10f, KORDAJ_CIFT_BOS = .04f;
+        struct KordajOrnek { public float ort, maks, beyaz, dolu, izsizBeyaz, cift; public bool iz, imza; public Color32[] kirp; public int kw, kh; public string klip; }
 
         IEnumerator KordajTuru()
         {
-            var sb = new StringBuilder("# faz ornek beyaz_oran ort_dY maks_dY iz_acik_ornek iz_acik_beyaz iz_kapali_beyaz tel_alfa_ort dolu_oran iz_sebep_oran\n");
+            var sb = new StringBuilder("# faz ornek beyaz_oran ort_dY maks_dY iz_acik_ornek iz_acik_beyaz iz_kapali_beyaz tel_alfa_ort dolu_oran iz_sebep_oran cift_oran\n");
             Ayar.model = "oyuncak"; Ayar.saha = "salon"; Ayar.reduce = false; Ayar.antrenman = true; root.SahaDegisti();
+            // 2026-12-17 (yasin: "raket headinde beyaz hala çiziyor bazı koşullarda ve double çizgi oluyor"): r402 yalnız Yayın
+            // kamerasıyla ve halka yalnız 3 örnekte göründü. Şimdi takip üç kamerada (Ayarlar › Kamera: yayin, alcak, ust) ve
+            // "halka" fazında imza hazırlığı sürekli açık (aldatma ve patron imzaları sırayla, PlayerView.TestImza). takip_dusuk
+            // (r402'de takip ile aynı sonuç) süre için çıkarıldı; düşük çözünürlük ilk üç fazda.
             var fazlar = new[] {
-                new { ad = "yuksek", w = 1170, h = 2532, aa = 4, iz = true, takip = false },
-                new { ad = "orta", w = 995, h = 2152, aa = 2, iz = true, takip = false },
-                new { ad = "dusuk", w = 819, h = 1772, aa = 1, iz = true, takip = false },
-                new { ad = "yuksek_izsiz", w = 1170, h = 2532, aa = 4, iz = false, takip = false },
-                new { ad = "takip", w = 1170, h = 2532, aa = 4, iz = true, takip = true },
-                new { ad = "takip_dusuk", w = 819, h = 1772, aa = 1, iz = true, takip = true },
+                new { ad = "yuksek", w = 1170, h = 2532, aa = 4, iz = true, takip = false, kamera = "yayin", halka = false, sure = 420f },
+                new { ad = "orta", w = 995, h = 2152, aa = 2, iz = true, takip = false, kamera = "yayin", halka = false, sure = 420f },
+                new { ad = "dusuk", w = 819, h = 1772, aa = 1, iz = true, takip = false, kamera = "yayin", halka = false, sure = 420f },
+                new { ad = "yuksek_izsiz", w = 1170, h = 2532, aa = 4, iz = false, takip = false, kamera = "yayin", halka = false, sure = 420f },
+                new { ad = "takip", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "yayin", halka = false, sure = 480f },
+                new { ad = "takip_alcak", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "alcak", halka = false, sure = 360f },
+                new { ad = "takip_ust", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "ust", halka = false, sure = 420f },
+                new { ad = "halka", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "yayin", halka = true, sure = 300f },
             };
-            var ilr0 = Ayar.ilerleme; bool km0 = Ayar.kariyerModu, an0 = Ayar.antrenman; int ks0 = Ayar.kariyerSecim;
+            string[] halkaImza = { "aldatma", "duvarblok", "golgeflick", "yildirim", "tuldrop", "mermi" };
+            var ilr0 = Ayar.ilerleme; bool km0 = Ayar.kariyerModu, an0 = Ayar.antrenman; int ks0 = Ayar.kariyerSecim; string kam0 = Ayar.kamera;
             foreach (var f in fazlar)
             {
+                if (Ayar.kamera != f.kamera) { Ayar.kamera = f.kamera; root.KameraDegisti(); }
                 if (f.takip)
                 {   // Tur 3 kariyer rakibi (aldatma açık, Core/Aldatma.RakipHileAcik): ilk iki tur ve Tur 3'ün ilk üç basamağı geçilmiş
                     var q = new Ilerleme(); for (int t = 0; t < 2; t++) for (int b = 0; b < q.tur[t].Length; b++) q.tur[t][b] = 1; for (int b = 0; b < 3 && b < q.tur[2].Length; b++) q.tur[2][b] = 1;
@@ -60,9 +78,9 @@ namespace BirdieSmash.Game
                 var ornek = new List<KordajOrnek>(); float alfaTop = 0; int alfaN = 0;
                 var rt = new RenderTexture(f.w, f.h, 24) { antiAliasing = f.aa, name = "kordaj_" + f.ad }; rt.Create();
                 var cam = root.cam; var eskiHedef = cam.targetTexture; cam.targetTexture = rt;
-                float t0 = Time.realtimeSinceStartup, swOnce = 0, takipSon = -1; int kareN = 0, salinimN = 0, salinimOrnek = 0, macN = 1, nHalka = 0, nKure = 0, nHalkaYok = 0;
+                float t0 = Time.realtimeSinceStartup, swOnce = 0, takipSon = -1; int kareN = 0, salinimN = 0, salinimOrnek = 0, macN = 1, nUzak = 0, nHalka = 0, nKure = 0, nHalkaYok = 0;
                 int azami = f.takip ? 90 : 60;
-                while (ornek.Count < azami && Time.realtimeSinceStartup - t0 < (f.takip ? 600 : 420))   // takip: r400 420 sn'de 9 salınım, 14 örnek
+                while (ornek.Count < azami && Time.realtimeSinceStartup - t0 < f.sure)   // takip: r400 420 sn'de 9 salınım, 14 örnek
                 {
                     yield return new WaitForEndOfFrame(); kareN++;
                     if (f.takip && root.ekran != Ekran.Oyun)
@@ -72,6 +90,7 @@ namespace BirdieSmash.Game
                         cam = root.cam; eskiHedef = cam.targetTexture; cam.targetTexture = rt; macN++; swOnce = 0; takipSon = -1; continue;
                     }
                     var op = Rakip(); if (op == null) continue;
+                    op.TestImza = f.halka ? halkaImza[salinimN % halkaImza.Length] : null;
                     var iz = op.Model != null ? op.Model.GetComponentInChildren<TrailRenderer>(true) : null;
                     if (iz != null && !f.iz) { iz.Clear(); iz.emitting = false; iz.enabled = false; }
                     bool izVar = iz != null && iz.enabled && iz.positionCount > 1;
@@ -82,40 +101,49 @@ namespace BirdieSmash.Game
                         if (sw > swOnce + .3f) { salinimN++; salinimOrnek = 0; }
                         swOnce = sw; if (sw > 0) takipSon = Time.time;
                         bool takipte = sw > 0 || (takipSon >= 0 && Time.time - takipSon < .15f);
-                        if (!takipte || salinimOrnek >= 6) continue;   // her kare (r400: iki karede bir, salınım başına 1–2 örnek)
+                        if (!takipte || salinimOrnek >= 10) continue;   // her kare (r400: iki karede bir, salınım başına 1–2 örnek)
                     }
                     else if (kareN % (izVar ? 1 : 4) != 0) continue;
                     KordajOrnek o;
                     if (!KordajOlc(op, cam, rt, out o, iz)) continue;
                     o.iz = izVar; o.klip = op.TaniKlip; o.imza = op.ImzaGorunur; ornek.Add(o); salinimOrnek++;   // imza: küre/halka görünüyor (imzaT değil: söner .08 sn sürer)
+                    if (op.UzakDurum == "uzak") nUzak++;
                     if (op.ImzaGorunur) { if (op.ImzaGorunum == "halka") nHalka++; else if (op.ImzaGorunum == "halka_yok") nHalkaYok++; else nKure++; }
                     if (op.TaniTelAlfa >= 0) { alfaTop += op.TaniTelAlfa; alfaN++; }
                 }
                 cam.targetTexture = eskiHedef; rt.Release(); Destroy(rt); botAcik = false;
-                { var opd = Rakip(); sb.AppendLine("yol " + f.ad + " " + (opd != null ? opd.KordajYolu : "-") + " gölgelendirici " + Kordaj.Durum + " maske " + (opd != null ? opd.MaskeYolu : "-") + " iz " + Kordaj.IzDurum
+                { var opt = Rakip(); if (opt != null) opt.TestImza = null; }
+                { var opd = Rakip(); sb.AppendLine("yol " + f.ad + " " + (opd != null ? opd.KordajYolu : "-") + " gölgelendirici " + Kordaj.Durum + " maske " + (opd != null ? opd.MaskeYolu : "-") + " uzak " + nUzak + "/" + ornek.Count + " iz " + Kordaj.IzDurum
+                    + " kamera " + f.kamera + " ben_maske " + BenMaske()
                     + (f.takip ? " salinim " + salinimN + " mac " + macN + " rakip " + (root.match != null && root.match.stil != null ? root.match.stil.isim : "-") : "")
                     + " imza halka " + nHalka + " kure " + nKure + " halka_yok " + nHalkaYok); }
-                int n = ornek.Count, nb = 0, ni = 0, nib = 0, nkb = 0, nd = 0, nsebep = 0; float ort = 0, maks = 0;
+                int n = ornek.Count, nb = 0, ni = 0, nib = 0, nkb = 0, nd = 0, nsebep = 0, nc = 0; float ort = 0, maks = 0;
                 foreach (var o in ornek)
                 {
+                    if (o.cift > .25f) nc++;
                     ort += o.ort; maks = Mathf.Max(maks, o.maks); bool b = o.beyaz > .25f; if (b) { nb++; if (o.izsizBeyaz <= .25f) nsebep++; } if (o.dolu > .5f) nd++;
                     if (o.iz) { ni++; if (b) nib++; } else if (b) nkb++;
                 }
                 sb.AppendLine("faz " + f.ad + " " + n + " " + (n > 0 ? nb / (float)n : 0).ToString("0.000") + " " + (n > 0 ? ort / n : 0).ToString("0.000") + " " + maks.ToString("0.000")
                     + " " + ni + " " + (ni > 0 ? nib / (float)ni : 0).ToString("0.000") + " " + (n - ni > 0 ? nkb / (float)(n - ni) : 0).ToString("0.000") + " " + (alfaN > 0 ? alfaTop / alfaN : -1).ToString("0.000")
-                    + " " + (n > 0 ? nd / (float)n : 0).ToString("0.000") + " " + (nb > 0 ? nsebep / (float)nb : 0).ToString("0.000"));
+                    + " " + (n > 0 ? nd / (float)n : 0).ToString("0.000") + " " + (nb > 0 ? nsebep / (float)nb : 0).ToString("0.000") + " " + (n > 0 ? nc / (float)n : 0).ToString("0.000"));
                 ornek.Sort((a, b) => b.beyaz.CompareTo(a.beyaz));
                 for (int i = 0; i < Mathf.Min(6, ornek.Count); i++) sb.AppendLine("  enkotu " + f.ad + " " + i + " beyaz " + ornek[i].beyaz.ToString("0.00") + " dolu " + ornek[i].dolu.ToString("0.00") + " izsiz " + ornek[i].izsizBeyaz.ToString("0.00")
-                    + " ort " + ornek[i].ort.ToString("0.000") + " iz " + ornek[i].iz + " imza " + ornek[i].imza + " klip " + ornek[i].klip);
+                    + " ort " + ornek[i].ort.ToString("0.000") + " iz " + ornek[i].iz + " imza " + ornek[i].imza + " klip " + ornek[i].klip + " cift " + ornek[i].cift.ToString("0.00"));
                 KordajMozaik(f.ad, ornek);
+                ornek.Sort((a, b) => b.cift.CompareTo(a.cift));
+                for (int i = 0; i < Mathf.Min(4, ornek.Count); i++) sb.AppendLine("  encift " + f.ad + " " + i + " cift " + ornek[i].cift.ToString("0.00") + " iz " + ornek[i].iz + " imza " + ornek[i].imza + " klip " + ornek[i].klip);
+                KordajMozaik(f.ad + "_cift", ornek);
                 File.WriteAllText(Path.Combine(dir, "kordaj.txt"), sb.ToString());
                 root.AnaMenu(); yield return Bekle(10);
             }
             Ayar.ilerleme = ilr0; Ayar.antrenman = an0; Ayar.kariyerModu = km0; Ayar.kariyerSecim = ks0;
+            if (Ayar.kamera != kam0) { Ayar.kamera = kam0; root.KameraDegisti(); }
             rap.Append(sb);
         }
 
         PlayerView Rakip() { var t = root.transform.Find("rakip"); return t != null ? t.GetComponent<PlayerView>() : null; }
+        string BenMaske() { var t = root.transform.Find("ben"); var p = t != null ? t.GetComponent<PlayerView>() : null; return p != null ? p.MaskeYolu : "-"; }
 
         // Aynı kareyi raketli ve raketsiz çizer; kafa içindeki örnek noktalarda dY'yi ölçer.
         bool KordajOlc(PlayerView op, Camera cam, RenderTexture rt, out KordajOrnek o, TrailRenderer iz)
@@ -160,6 +188,25 @@ namespace BirdieSmash.Game
             }
             o.ort = top / noktalar.Count; o.maks = mx; o.beyaz = beyaz / (float)noktalar.Count; o.dolu = dolu / (float)noktalar.Count; o.kirp = ile; o.kw = rw; o.kh = rh;
             o.izsizBeyaz = o.beyaz;
+            {   // çift çizgi: kafanın çevresinde ışınlar (sınıf başındaki not)
+                int gecerli = 0, ciftIsin = 0;
+                for (int k = 0; k < KORDAJ_CIFT_ISIN; k++)
+                {
+                    float th = k * Mathf.PI * 2 / KORDAJ_CIFT_ISIN; Vector3 yon = eL * Mathf.Cos(th) + eS * Mathf.Sin(th);
+                    var a0 = cam.WorldToScreenPoint(tel.transform.TransformPoint(b.center + yon * 1.0f)); var a1 = cam.WorldToScreenPoint(tel.transform.TransformPoint(b.center + yon * 1.6f));
+                    int adim = Mathf.Clamp(Mathf.CeilToInt(new Vector2(a1.x - a0.x, a1.y - a0.y).magnitude), 12, 200); int kosu = 0, bos = 2; bool icinde = false, disarida = false;
+                    for (int q = 0; q <= adim; q++)
+                    {
+                        float u = q / (float)adim; int px = Mathf.RoundToInt(Mathf.Lerp(a0.x, a1.x, u)) - rx, py = Mathf.RoundToInt(Mathf.Lerp(a0.y, a1.y, u)) - ry;
+                        if (px < 0 || py < 0 || px >= rw || py >= rh) { disarida = true; break; }
+                        float d = Y(ile[py * rw + px]) - Y(siz[py * rw + px]);
+                        if (d >= KORDAJ_CIFT_DY) { if (!icinde && bos >= 2) kosu++; icinde = true; bos = 0; }
+                        else if (d < KORDAJ_CIFT_BOS) { bos++; if (bos >= 2) icinde = false; }
+                    }
+                    if (disarida) continue; gecerli++; if (kosu >= 2) ciftIsin++;
+                }
+                o.cift = gecerli >= KORDAJ_CIFT_ISIN / 2 ? ciftIsin / (float)gecerli : 0;
+            }
             if (o.beyaz > .25f && iz != null && iz.enabled)
             {   // yalnız iz gizlenince beyazlık kalkıyor mu (sebep izse kalkar)
                 iz.enabled = false; cam.Render(); var izsiz = Oku(rt, rx, ry, rw, rh); iz.enabled = true; int bz = 0;

@@ -202,9 +202,15 @@ namespace BirdieSmash.Game
 
         // Aldatma halkası (2026-12-16, yasin: "Renkli halka yap"): aldatma hazırlığı raket kafasında renksiz (beyaz) bir ışık
         // küresiyle gösteriliyordu; küre kafanın üstünü kapladığı için temas ve takip anında kafa tamamen beyaz görünüyordu (ekran
-        // turu r400/r401 takip: beyaz .48 örnekleri izsiz de aynı, klip drop). Halka çerçevenin dışında, iç kenar elipsin
-        // HALKA_IC katı (kafa maskesinin 1.06'sının da dışı), dış kenar HALKA_DIS katı: kafa ve teller hep görünür kalır.
-        public const float HALKA_IC = 1.12f, HALKA_DIS = 1.32f;
+        // turu r400/r401 takip: beyaz .48 örnekleri izsiz de aynı, klip drop). Halka tellerin dışında: kafa ve teller hep görünür.
+        // 2026-12-17 (yasin: "double çizgi oluyor artık onun da olmaması gerekiyor"): ilk halka 1.12–1.32'deydi; çerçeve borusunun
+        // dış kenarı (1 + boru yarıçapı ≈ 1.04) ile halkanın iç kenarı arasında koyu bir boşluk kalıyor, uzaktan çerçeve ve halka
+        // iki ayrı ince çizgi (çift çerçeve) okunuyordu. Şimdi halka borunun ekseninden (HALKA_IC = 1, tellerin elipsi .94'te)
+        // başlar, en parlak yeri borunun hemen dışıdır ve dışa doğru söner (HalkaProfil): çerçeve tek, kalın, parlayan bir çizgi.
+        // Borunun önündeki yarısı derinlikle halkanın iç kenarını örter; boşluk kalmaz. tool/kordaj_kapi.py ve ekran turu (cift).
+        public const float HALKA_IC = 1f, HALKA_DIS = 1.30f;
+        // Bandın enine parlaklığı, y: 0 iç kenar (boru ekseni), 1 dış kenar. İçte dolu (boru payı), dışa doğru yumuşak söner.
+        public static float HalkaProfil(float y) { return y <= .15f ? 1f : Mathf.SmoothStep(1, 0, (y - .15f) / .85f); }
         public static Mesh KafaHalkasi(Transform model, string id)
         {
             Cerceve c; if (!CerceveBul(model, out c)) return null;

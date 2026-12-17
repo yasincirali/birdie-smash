@@ -153,7 +153,7 @@ namespace BirdieSmash.Game
                 modelId = Ayar.model;
             }
             if (op != null) Destroy(op.gameObject);
-            var opR = Kit.Hex(Match.OpRenk(M.stil, Ayar.FORMA)); var opG = PlayerView.Rakip(M.stil, opR); op = PlayerView.Build(transform, PlayerView.ModelAd(opG), false, opR, false, opG); op.KordajSeyrek(); if (M.stil != null && M.stil.patron && M.stil.imza != null) op.ImzaIsit();   // imza ışığı perde arkasında (22:05 #1)
+            var opR = Kit.Hex(Match.OpRenk(M.stil, Ayar.FORMA)); var opG = PlayerView.Rakip(M.stil, opR); op = PlayerView.Build(transform, PlayerView.ModelAd(opG), false, opR, false, opG); op.RakipKur(); if (M.stil != null && M.stil.patron && M.stil.imza != null) op.ImzaIsit();   // imza ışığı perde arkasında (22:05 #1)
             // 2026-10-26: rakibin tipi/saçı/ayakkabısı stil.json gorunum
             if (net != null) Destroy(net.gameObject); net = NetView.Build(transform, M.net);
             input.Reset(); lastW = 0;
