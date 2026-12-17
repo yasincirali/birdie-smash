@@ -22,6 +22,12 @@ kareleri sayılır ve hiçbir örnekte kafanın yarısından fazlası dolu beyaz
 
 16 Ara: takipte kalan tam beyaz kafa (r400/r401, izsiz de aynı) aldatma hazırlığının renksiz ışık küresiydi. Yasin'in seçimi
 ("Renkli halka yap"): aldatmada küre çizilmez, çerçevenin dışında Aldatma.RENK bir halka ve o renkte nokta ışık yanar.
+
+17 Ara (yasin, TestFlight'ta: "raket headinde beyaz hala çiziyor bazı koşullarda ve double çizgi oluyor", "Kendi raketimde
+bu sorun hiç yok", "Neden benim raketimle birebir olamıyor", "Aynısı yap"): rakip raketi oyuncununkiyle birebir kurulur
+(PlayerView.RakipKur: FBX teller, kafa maskesi yok). Ayrıca: iz yayım bitince .04 sn'de söner ve silinir, iz genişliği
+YAY_GENIS_MAX ile sınırlı, ışın halesi kabuk (Birdie/Hale), imza küresi hiç çizilmez (patron imzaları da halka), halka
+çerçeve borusundan başlayıp dışa söner. Ölçüm üç kamerada takip + halka fazı, çift çizgi oranı (cift_oran) kapıda.
 """
 import pathlib
 import re
@@ -62,15 +68,17 @@ def kaynak() -> list:
     kural("public static Mesh KordajAgi(" in rs, "RaketSekil.KordajAgi (tel şeritleri) yok")
     m = re.search(r"RENK = new Color\([^)]*?([.\d]+)f\);", kd)
     kural(m is not None and float(m.group(1)) <= 0.3, "Kordaj.RENK alfası .3'ü geçiyor: uzak kordaj pusu koyu arka planda beyaz disk gibi okunur (r392)")
-    kural(re.search(r"public void KordajSeyrek\(\)\s*\{\s*(?:if \(TestSade\) \{[^\n]*\}\s*)?KafaMaskeKur\(\);\s*if \(KordajSerit\(\)\) return;", pv) is not None,
+    kural(re.search(r"public void KordajSeyrek\(\)\s*\{\s*KafaMaskeKur\(\);\s*if \(KordajSerit\(\)\) return;", pv) is not None,
           "KordajSeyrek önce kafa maskesini (KafaMaskeKur), sonra şerit yolunu (KordajSerit) kurmuyor")
-    # 17 Ara: TestSade yalnız ekran turunun karşılaştırma fazında açılır; oyunda rakip hep şerit + maske yolunda.
-    kural(not any("TestSade = true" in oku(f) or re.search(r"TestSade = (?!false|f\.ad)", oku(f)) for f in KOK.joinpath("unity/BirdieSmash/Assets").rglob("*.cs") if "EkranTuru" not in f.name),
-          "PlayerView.TestSade ekran turu dışında açılıyor: rakip raketi maskesiz/şeritsiz kurulur")
     # Maçtaki rakip kurulduğu satırda kordajı alır (tek yer).
-    kural(re.search(r"op = PlayerView\.Build\([^;]*\);\s*op\.KordajSeyrek\(\);", gr) is not None,
-          "GameRoot: rakip PlayerView.Build'den hemen sonra KordajSeyrek almıyor (rakip teller yakın plan malzemesiyle çizilir)")
-    kural(len(re.findall(r"op = PlayerView\.Build\(", gr)) == 1, "GameRoot: rakip birden fazla yerde kuruluyor; her yer KordajSeyrek almalı")
+    # 17 Ara (yasin: "Kendi raketimde bu sorun hiç yok" → "Aynısı yap"): rakip raketi oyuncununkiyle birebir. Yalnız rakibe
+    # eklenen şerit kordaj ve kafa maskesi çift çizgiyi getirmişti; rakip yalnız RakipKur alır (imza halkası), başka katman yok.
+    kural(re.search(r"op = PlayerView\.Build\([^;]*\);\s*op\.RakipKur\(\);", gr) is not None and "KordajSeyrek()" not in gr,
+          "GameRoot: rakip oyuncunun raketiyle aynı kurulmuyor (RakipKur yerine KordajSeyrek ya da başka katman)")
+    kural(len(re.findall(r"op = PlayerView\.Build\(", gr)) == 1, "GameRoot: rakip birden fazla yerde kuruluyor; her yer RakipKur almalı")
+    m = re.search(r"public void RakipKur\(\)\s*\{([^}]*)\}", pv)
+    kural(m is not None and "KafaMaskeKur" not in m.group(1) and "KordajSerit" not in m.group(1) and "KordajSeyrek" not in m.group(1),
+          "PlayerView.RakipKur rakibe oyuncuda olmayan bir katman (maske, şerit kordaj) ekliyor")
     m = re.search(r"SEYREK_MAX = ([.\d]+)f", pv)
     kural(m is not None and float(m.group(1)) <= 0.45, "SEYREK_MAX .45'i geçiyor (yedek yol): uzak teller dolu disk olur")
 
@@ -166,8 +174,6 @@ def olcum(yol: str) -> list:
     fazlar = 0
     for satir in metin.splitlines():
         p = satir.split()
-        if len(p) >= 2 and p[1].endswith("_sade"):
-            continue   # karşılaştırma fazı (rakip oyuncunun raketi gibi kurulu): bilgi, kapıya girmez
         if len(p) >= 4 and p[0] == "faz":
             fazlar += 1
             n, oran = int(p[2]), float(p[3])
@@ -188,12 +194,12 @@ def olcum(yol: str) -> list:
             elif oran > BEYAZ_TAVAN:
                 h.append(f"faz {p[1]}: rakip raketi örneklerinin %{oran * 100:.1f}'i içi beyaz (tavan %{BEYAZ_TAVAN * 100:.0f}); "
                          f"en kötü kırpıntılar kordaj_{p[1]}.png")
-        if len(p) >= 3 and p[0] == "yol" and p[2] != "serit":
-            h.append(f"faz {p[1]}: kordaj şerit yolunda değil ({' '.join(p[2:])})")
+        if len(p) >= 3 and p[0] == "yol" and p[2] != "fbx":
+            h.append(f"faz {p[1]}: rakip raketi oyuncununkiyle aynı (FBX teller) kurulmamış ({' '.join(p[2:])})")
         if len(p) >= 3 and p[0] == "yol":
             m = re.search(r"\bmaske (\S+)", satir)
-            if m is None or m.group(1) != "stencil":
-                h.append(f"faz {p[1]}: kafa maskesi kurulmamış ({m.group(1) if m else 'yazılmamış'}): iz kafanın üstüne çizilebilir")
+            if m is None or m.group(1) != "yok":
+                h.append(f"faz {p[1]}: rakipte oyuncuda olmayan kafa maskesi var ({m.group(1) if m else 'yazılmamış'})")
             m = re.search(r"\bhalka_yok (\d+)", satir)
             if m is not None and int(m.group(1)) > 0:
                 h.append(f"faz {p[1]}: {m.group(1)} örnekte aldatma halkası kurulamadı (kafada renkli küre çizildi)")

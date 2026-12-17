@@ -154,12 +154,14 @@ namespace BirdieSmash.Game
         // gölgelendiricide telin ekrandaki gerçek kalınlığından hesaplanır; kare başına alfa tahmini (aşağıdaki seyrek yol)
         // yalnız gölgelendirici bulunamazsa kalır. FBX teller ve çapraz teller kapatılır, şerit ağı tel parçasının altına eklenir.
         public string KordajYolu = "yok", MaskeYolu = "yok"; Mesh kordajAg, maskeAg;
-        // Ekran turu (EkranTuruKordaj, takip_sade fazı; 2026-12-17, yasin: "Kendi raketimde bu sorun hiç yok"): rakip raketi
-        // oyuncunun raketi gibi kurulur (FBX teller, kafa maskesi yok); yalnız rakibe eklenen katmanlar suçlu mu diye karşılaştırma.
-        public static bool TestSade;
+        // 2026-12-17 (yasin: "Kendi raketimde bu sorun hiç yok", "Neden benim raketimle birebir olamıyor", "Aynısı yap"):
+        // rakip raketi oyuncunun raketiyle birebir aynı kurulur: FBX teller kendi malzemeleriyle, kafa maskesi yok, aynı iz.
+        // Şerit kordaj (KordajSerit) ve kafa maskesi (KafaMaskeKur) yalnız rakibe eklenmiş yamalardı; her biri kendi yan etkisini
+        // getirdi (maske izin ortasını kesip kafanın iki yanında şerit bırakıyordu: çift çizgi). Kod yedek olarak duruyor,
+        // maçta çağrılmaz (tool/kordaj_kapi.py). Rakibe özgü kalan tek şey imza halkası (yasin 16 Ara: "Renkli halka yap").
+        public void RakipKur() { HalkaKur(); KordajYolu = "fbx"; MaskeYolu = "yok"; }
         public void KordajSeyrek()
         {
-            if (TestSade) { HalkaKur(); KordajYolu = "sade"; MaskeYolu = "sade"; return; }
             KafaMaskeKur();
             if (KordajSerit()) return;
             KordajYolu = "seyrek";
