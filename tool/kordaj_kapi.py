@@ -181,8 +181,11 @@ def olcum(yol: str) -> list:
     except OSError as e:
         return [f"kordaj.txt okunamadı ({e}): ekran turu ölçüm yazmadı"]
     fazlar = 0
+    fbx_faz = {}
     for satir in metin.splitlines():
         p = satir.split()
+        if len(p) >= 3 and p[0] == "yol":
+            fbx_faz[p[1]] = p[2] == "fbx"
         if len(p) >= 4 and p[0] == "faz":
             fazlar += 1
             n, oran = int(p[2]), float(p[3])
@@ -200,6 +203,13 @@ def olcum(yol: str) -> list:
                              f"en kötü kırpıntılar kordaj_{p[1]}.png")
             if n < 15:
                 h.append(f"faz {p[1]}: yalnız {n} örnek (rakip raketi ölçülemedi)")
+            elif fbx_faz.get(p[1]) and len(p) >= 11:
+                # 17 Ara r404: FBX teller (oyuncunun raketiyle aynı) opak; orta mesafede tel ızgarası kafa içinin %25-40'ını
+                # kaplıyor, beyaz_oran bu yüzden telleri sayıyor (kordaj_*.png'de düzgün ızgara, beyaz disk yok). FBX yolunda
+                # beyaz kafa ölçütü dolu_oran: kafa içinin yarıdan fazlası parlamış örnekler, tüm fazlarda tavan %5.
+                if float(p[10]) > BEYAZ_TAVAN:
+                    h.append(f"faz {p[1]}: rakip raketi örneklerinin %{float(p[10]) * 100:.1f}'inde kafa içi dolu beyaz "
+                             f"(tavan %{BEYAZ_TAVAN * 100:.0f}); en kötü kırpıntılar kordaj_{p[1]}.png")
             elif oran > BEYAZ_TAVAN:
                 h.append(f"faz {p[1]}: rakip raketi örneklerinin %{oran * 100:.1f}'i içi beyaz (tavan %{BEYAZ_TAVAN * 100:.0f}); "
                          f"en kötü kırpıntılar kordaj_{p[1]}.png")

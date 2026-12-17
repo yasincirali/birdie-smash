@@ -60,7 +60,7 @@ namespace BirdieSmash.Game
                 new { ad = "yuksek_izsiz", w = 1170, h = 2532, aa = 4, iz = false, takip = false, kamera = "yayin", halka = false, sure = 420f },
                 new { ad = "takip", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "yayin", halka = false, sure = 480f },
                 new { ad = "takip_alcak", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "alcak", halka = false, sure = 360f },
-                new { ad = "takip_ust", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "ust", halka = false, sure = 300f },
+                new { ad = "takip_ust", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "ust", halka = false, sure = 420f },
                 new { ad = "halka", w = 1170, h = 2532, aa = 4, iz = true, takip = true, kamera = "yayin", halka = true, sure = 300f },
             };
             string[] halkaImza = { "aldatma", "duvarblok", "golgeflick", "yildirim", "tuldrop", "mermi" };
