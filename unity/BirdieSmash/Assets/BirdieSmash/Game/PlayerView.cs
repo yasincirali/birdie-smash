@@ -1072,6 +1072,7 @@ namespace BirdieSmash.Game
         void BasKur()
         {
             basKuruldu = true; basR = 0; if (kHead == null) return; if (kKol == null) ZincirKur();
+            GovdeKur();   // Tüycük'ün baş küresi yok (baş gövdeyle tek parça) ama gövde kesitleri var
             var c = CarpismaBul(PrefabAdi); Transform boyun = kHead.parent, kl = kKol[0] != null ? kKol[0].parent : null, kr = kKol[3] != null ? kKol[3].parent : null;
             if (c == null || boyun == null || kl == null || kr == null || kKol[1] == null || kKol[2] == null) return;
             Vector3 u = kHead.position - boyun.position; float L = u.magnitude; if (L < 1e-4f) return; u /= L;
@@ -1096,6 +1097,164 @@ namespace BirdieSmash.Game
                     Transform don = d == d0 ? ua : fa; Vector3 piv = don.position;
                     var q = Quaternion.FromToRotation(p - piv, p + n * (d + .002f * olc) - piv);
                     don.rotation = Quaternion.RotateTowards(Quaternion.identity, q, 35) * don.rotation;
+                }
+            }
+        }
+        // Sevinçte raket başın ve gövdenin içinden geçmesin (2026-12-17, yasin: "hareketlerde fizik olarak içten geçmeler var").
+        // GirmeKoru ve GovdeKoru yalnız kolu iter; raket ele bağlı geldiği için maskotların büyük başında helikopter, yumruk,
+        // eğil, kıvır, iyi oyun gibi hareketlerde sap ve kafa yüzün içinden çıkıyordu (ölçüm: kedi/robot/hamam böceği 10–34 cm),
+        // eğil'de raket göğse giriyordu. Kol yerinde kalır, yalnız el bilekten döner: raket doğrultusu engelin merkezinden
+        // uzaklaşan en küçük açıyla (ikili arama, en çok 100°) sap ve kafa engele değmeyene kadar açılır. Baş küresinde raket
+        // kafası sap boyunun ~%25'i yarıçaplı top sayılır; gövdede yalnız sap ve kafa merkezi (alkışta sol el telin önünde vurur).
+        // Yalnız sevinç ve afiş pozlarında, sevinç ağırlığıyla (w) çağrılır: vuruşlarda raketin yolu değişmez. Idempotent.
+        void RaketKoru(string id, float w)
+        {
+            if (kKol == null || kafa == null || w <= 0) return; w = w * w * (3 - 2 * w);   // SevincPoz'un yumuşatılmış ağırlığı
+            Transform h = kKol[5]; if (h == null) return;
+            Vector3 e = h.position, d = kafa.position - e; float Lr = d.magnitude; if (Lr < 1e-4f) return; d /= Lr;
+            float olc = kHead != null ? kHead.lossyScale.x : 1, esik = .002f * olc; GovdeDunya();
+            Vector3 mer; if (RaketGir(e, d, Lr, out mer) <= esik) return;
+            Vector3 v = mer - e, ax = Vector3.Cross(v, d);
+            if (ax.sqrMagnitude < 1e-8f) ax = Vector3.Cross(v, yaw != null ? yaw.right : Vector3.right);
+            if (ax.sqrMagnitude < 1e-8f) return; ax.Normalize();
+            float lo = 0, hi = 100;
+            if (RaketGir(e, Quaternion.AngleAxis(hi, ax) * d, Lr, out mer) > esik) return;   // 100° de yetmiyorsa savurma: dokunma
+            for (int i = 0; i < 12; i++) { float m = (lo + hi) * .5f; if (RaketGir(e, Quaternion.AngleAxis(m, ax) * d, Lr, out mer) > esik) lo = m; else hi = m; }
+            var q = Quaternion.AngleAxis(hi * w, ax); h.rotation = q * h.rotation;
+            // Sol eli rakete değen hareketler (alkış, gitar, tel, raket vur): sol el raketle birlikte bilek çevresinde döner, temas kalır.
+            if (id != null && System.Array.IndexOf(SOL_RAKETTE, id) >= 0 && kKol[0] != null && kKol[1] != null && kKol[2] != null)
+            {
+                Transform LU = kKol[0], LE = kKol[1], LH = kKol[2]; Quaternion rl = q * LH.rotation;
+                IK(LU, LE, LH, e + q * (LH.position - e), LE.position - (LU.position + LH.position) * .5f); LH.rotation = rl;
+            }
+        }
+        static readonly string[] SOL_RAKETTE = { "alkis", "gitar", "tel", "raket_vur" };
+        // Baş küresi köşe uzaklıklarının ortancası (kol için yüzeye oturur); raket sapı yüzün kenarından, kulağın ve bandın içinden
+        // geçmesin diye raket için %15 büyük (kedi kıvır/iyi oyun bpy görüntüsünde sap ortanca kürenin dışında ama yanağın içindeydi).
+        const float RAKET_BAS = 1.15f;
+        // Raketin en derin girişi ve engelin merkezi (dönüş ekseni ondan uzaklaşır): baş küresi (sap Rs, kafa Rk) ve gövde kesitleri
+        // (sap üzerinde 4 nokta ve kafa merkezi, kafa yarıçapı sap boyunun %10'u). Ayırma yok (her karede çağrılır).
+        float RaketGir(Vector3 e, Vector3 yn, float Lr, out Vector3 mer)
+        {
+            float en = -1; mer = e + yn;
+            if (basKuruldu && basR > 0 && kHead != null)
+            {
+                float olc = kHead.lossyScale.x, rb = basR * olc * RAKET_BAS; Vector3 mc = kHead.TransformPoint(basYerel); float Rs = rb + .03f * Lr, Rk = rb + .25f * Lr;
+                float s = Mathf.Clamp(Vector3.Dot(mc - e, yn), .15f * Lr, Lr);   // sapın el içindeki ucu sayılmaz (GirmeKoru eli iter)
+                en = Mathf.Max(Rs - (e + yn * s - mc).magnitude, Rk - (e + yn * Lr - mc).magnitude); mer = mc;
+            }
+            if (govdeN > 0)
+                for (int k = 1; k <= 5; k++)
+                {
+                    Vector3 n, c; float g = GovdeGir(e + yn * (Lr * k / 5), (k == 5 ? .1f : .03f) * Lr, out n, out c);
+                    if (g > en) { en = g; mer = c; }
+                }
+            return en;
+        }
+        // ---- Gövde içine girme koruması (2026-12-17, yasin: "hareketlerde fizik olarak içten geçmeler var, mesela uçak hareketinde") ----
+        // Sevinçte eller göğüs önünde buluşurken (alkış, kavuş, kıvır, toz, eğil, gitar, disko) maskotların ve Tüycük'ün geniş
+        // gövdesine giriyordu; Tüycük'te kollar yumurtanın içinde kayboluyordu. carpisma.json "govde": leğen, spine_01–03 ve
+        // boyun eklemlerinde birer yatay kesit elipsi (tool/karakter/carpisma_olc.py, L biriminde). BasKur'da kemiklere yerel
+        // saklanır, gövde bükülünce kesitler kemikleriyle gider. Kesitler arası doğrusal ara değer; nokta, kesit düzleminde elipsin
+        // ışın boyunca yüzeyine (kol kalınlığı payıyla) itilir. Kol noktaları ve dönüş kuralı GirmeKoru'nunkiyle aynı.
+        static Dictionary<string, float[]> govdeVeri;
+        static float[] GovdeBul(string ad)
+        {
+            if (govdeVeri == null)
+            {
+                govdeVeri = new Dictionary<string, float[]>();
+                var ta = Resources.Load<TextAsset>("karakter/carpisma"); var t = ta != null ? ta.text : ""; int i = 0;
+                while ((i = t.IndexOf("\"govde\"", i)) >= 0)
+                {
+                    int q1 = t.LastIndexOf('"', t.LastIndexOf('{', i) - 1), q0 = q1 > 0 ? t.LastIndexOf('"', q1 - 1) : -1;
+                    int a = t.IndexOf('[', i), b = a >= 0 ? t.IndexOf(']', a) : -1; if (q0 < 0 || a < 0 || b < 0) break; i = b;
+                    var p = t.Substring(a + 1, b - a - 1).Split(','); if (p.Length != GOVDE_KES * 5) continue;
+                    var v = new float[p.Length]; bool ok = true;
+                    for (int k = 0; k < p.Length; k++) ok &= float.TryParse(p[k].Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v[k]);
+                    if (ok) govdeVeri[t.Substring(q0 + 1, q1 - q0 - 1)] = v;
+                }
+            }
+            float[] r; return ad != null && govdeVeri.TryGetValue(ad, out r) ? r : null;
+        }
+        const int GOVDE_KES = 5;
+        static readonly string[] GOVDE_KEMIK = { "pelvis", "spine_01", "spine_02", "spine_03", "neck_01" };
+        int govdeN; float govdeKol;
+        readonly Transform[] gKem = new Transform[GOVDE_KES];
+        readonly Vector3[] gYer = new Vector3[GOVDE_KES], gS = new Vector3[GOVDE_KES], gF = new Vector3[GOVDE_KES], gC = new Vector3[GOVDE_KES], gSd = new Vector3[GOVDE_KES], gFd = new Vector3[GOVDE_KES];
+        readonly Vector2[] gR = new Vector2[GOVDE_KES], gRd = new Vector2[GOVDE_KES];
+        void GovdeKur()
+        {
+            govdeN = 0; if (kHead == null || kKol == null || model == null) return;
+            var c = GovdeBul(PrefabAdi); Transform boyun = kHead.parent, kl = kKol[0] != null ? kKol[0].parent : null, kr = kKol[3] != null ? kKol[3].parent : null;
+            if (c == null || boyun == null || kl == null || kr == null || kKol[1] == null || kKol[2] == null) return;
+            foreach (var t in model.GetComponentsInChildren<Transform>())
+                for (int k = 0; k < GOVDE_KES; k++) if (gKem[k] == null && t.name == GOVDE_KEMIK[k]) gKem[k] = t;
+            for (int k = 0; k < GOVDE_KES; k++) if (gKem[k] == null) return;
+            Vector3 u = kHead.position - boyun.position; float L = u.magnitude; if (L < 1e-4f) return; u /= L;
+            Vector3 sv = Vector3.ProjectOnPlane(kr.position - kl.position, u).normalized, f = Vector3.Cross(sv, u);   // BasKur'daki çerçeve
+            float olc = Mathf.Max(1e-4f, kHead.lossyScale.x);
+            for (int k = 0; k < GOVDE_KES; k++)
+            {
+                Transform b = gKem[k]; int j = k * 5;
+                gYer[k] = b.InverseTransformPoint(b.position + (sv * c[j] + u * c[j + 1] + f * c[j + 2]) * L);
+                gS[k] = b.InverseTransformDirection(sv); gF[k] = b.InverseTransformDirection(f); gR[k] = new Vector2(c[j + 3], c[j + 4]) * (L / olc);
+            }
+            govdeKol = .12f * (kKol[2].position - kKol[1].position).magnitude / olc; govdeN = GOVDE_KES;
+            // Boşta duruşunda kolu gövdeye zaten yaslı modellerde (Tüycük'ün kolu yumurtaya yaslı) sevinç sırasında yalnız bu taban
+            // aşılırsa itilir: hareketin sürmediği kol yerinden oynamaz (BasKur idle'ın ilk karesinde çağrılır).
+            GovdeDunya(); for (int k = 0; k < 2; k++) gTaban[k] = Mathf.Max(0, KolGovdeGir(k)) / Mathf.Max(1e-4f, kHead.lossyScale.x);
+        }
+        readonly float[] gTaban = new float[2];
+        // s. kolun (0 sol, 1 sağ) üç noktasının en derin gövde girişi.
+        float KolGovdeGir(int k)
+        {
+            Transform fa = kKol[k * 3 + 1], h = kKol[k * 3 + 2]; if (fa == null || h == null) return 0;
+            Vector3 n, c, e = fa.position, wr = h.position; float pay = govdeKol * kHead.lossyScale.x;
+            return Mathf.Max(GovdeGir((e + wr) * .5f, pay, out n, out c), Mathf.Max(GovdeGir(wr, pay, out n, out c), GovdeGir(wr + (wr - e) * .5f, pay, out n, out c)));
+        }
+        // Kesitleri bu karenin kemik yerlerine taşır (RaketKoru ve GovdeKoru başında bir kez).
+        void GovdeDunya()
+        {
+            if (govdeN == 0) return; float olc = kHead.lossyScale.x;
+            for (int k = 0; k < govdeN; k++)
+            { var b = gKem[k]; gC[k] = b.TransformPoint(gYer[k]); gSd[k] = b.TransformDirection(gS[k]); gFd[k] = b.TransformDirection(gF[k]); gRd[k] = gR[k] * olc; }
+        }
+        // p noktasının (pay kalınlığıyla) gövdeye girişi; n dışa doğru yön, c kesitin merkezi. Girmiyorsa ≤ 0. Leğenin altı ve boynun
+        // üstü sayılmaz (bacaklar ve baş ayrı).
+        float GovdeGir(Vector3 p, float pay, out Vector3 n, out Vector3 c)
+        {
+            float en = -1; n = Vector3.zero; c = p;
+            for (int k = 0; k + 1 < govdeN; k++)
+            {
+                Vector3 a = gC[k + 1] - gC[k]; float aa = a.sqrMagnitude; if (aa < 1e-8f) continue;
+                float t = Vector3.Dot(p - gC[k], a) / aa; if (t < 0 || t > 1) continue;
+                Vector3 cc = Vector3.Lerp(gC[k], gC[k + 1], t), sv = Vector3.Lerp(gSd[k], gSd[k + 1], t).normalized, fv = Vector3.Lerp(gFd[k], gFd[k + 1], t);
+                fv = Vector3.ProjectOnPlane(fv, sv).normalized; Vector2 r = Vector2.Lerp(gRd[k], gRd[k + 1], t);
+                Vector3 q = p - cc; float x = Vector3.Dot(q, sv), z = Vector3.Dot(q, fv), dd = Mathf.Sqrt(x * x + z * z);
+                float qq = Mathf.Sqrt((x / r.x) * (x / r.x) + (z / r.y) * (z / r.y));
+                float rr = qq > 1e-4f ? dd / qq : Mathf.Min(r.x, r.y), g = rr + pay - dd;
+                if (g > en) { en = g; c = cc; var nn = sv * (x / (r.x * r.x)) + fv * (z / (r.y * r.y)); n = nn.sqrMagnitude > 1e-10f ? nn.normalized : fv; }
+            }
+            return en;
+        }
+        // Sevinç pozu kurulduktan hemen sonra, GirmeKoru'dan önce: iki kol × üç nokta (ön kol ortası, bilek, el ucu), en çok 4 tur;
+        // en derin nokta el ise ön kol dirsekten, ön kol ise üst kol omuzdan döner (tur başına en çok 35°). Dönüş sevinç ağırlığıyla
+        // (w, SevincPoz gibi yumuşatılmış) ölçeklenir; boşta duruşundaki giriş (gTaban) taban sayılır.
+        void GovdeKoru(float w)
+        {
+            if (govdeN == 0 || w <= 0) return; w = w * w * (3 - 2 * w); GovdeDunya(); float olc = kHead.lossyScale.x, pay = govdeKol * olc;
+            for (int s = 0; s < 2; s++)
+            {
+                Transform ua = kKol[s * 3], fa = kKol[s * 3 + 1], h = kKol[s * 3 + 2]; if (ua == null || fa == null || h == null) continue;
+                for (int tur = 0; tur < 4; tur++)
+                {
+                    Vector3 e = fa.position, wr = h.position, uc = wr + (wr - e) * .5f, p0 = (e + wr) * .5f, n0, n1, n2, c;
+                    float d0 = GovdeGir(p0, pay, out n0, out c), d1 = GovdeGir(wr, pay, out n1, out c), d2 = GovdeGir(uc, pay, out n2, out c);
+                    float d = Mathf.Max(d0, Mathf.Max(d1, d2)), dt = d - gTaban[s] * olc; if (dt <= .002f * olc) break;
+                    Vector3 p = d == d0 ? p0 : d == d1 ? wr : uc, n = d == d0 ? n0 : d == d1 ? n1 : n2;
+                    Transform don = d == d0 ? ua : fa; Vector3 piv = don.position; d = dt;
+                    var q = Quaternion.FromToRotation(p - piv, p + n * (d + .002f * olc) - piv);
+                    don.rotation = Quaternion.RotateTowards(Quaternion.identity, q, 35 * Mathf.Clamp01(w)) * don.rotation;
                 }
             }
         }
@@ -1281,7 +1440,7 @@ namespace BirdieSmash.Game
             // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
-            Sevinc(M, dt); GirmeKoru();   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
+            Sevinc(M, dt); if (sevT >= 0) GovdeKoru(sevW); GirmeKoru(); if (sevT >= 0) RaketKoru(sevId, sevW);   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
         }
 
         // ---- Sevinç (2026-11-01, Ar-Ge K3; yasin "maç sonunda da sevinç kategorisi kısmını gönder") ----
@@ -1414,7 +1573,7 @@ namespace BirdieSmash.Game
             if (anim == null) return; Sample("idle", .25f, null, 0, 1); cur = "_sevinc";   // ShowStatic çıkışta boşta pozunu yeniden örneklesin
             float d = SevincSure(id), tt = t % d;
             float w = Mathf.Clamp01(Mathf.Min(tt / .15f, (d - tt) / .25f));
-            SevincPoz(id, tt, w, Ayar.reduce); GirmeKoru(); Kalite.Canli();   // Dolap › Hareketler önizlemesi de yüksek hızda
+            SevincPoz(id, tt, w, Ayar.reduce); GovdeKoru(w); GirmeKoru(); RaketKoru(id, w); Kalite.Canli();   // Dolap › Hareketler önizlemesi de yüksek hızda
         }
         // ---- Smaç hareketi (2026-11-10, Kozmetik.SMAC; yasin: "xp ve levele özgü animasyonlar, cool smash tricks") ----
         // Sıçrayarak smaç klibinin (jump) üstüne kemik katmanı: sevinç katmanıyla aynı yöntem, yeni FBX yok, dört modelde aynı.
@@ -1560,8 +1719,8 @@ namespace BirdieSmash.Game
         {
             if (anim == null) return;
             SevincPoz("dur", 0, 1, Ayar.reduce);
-            if (id != null && w > .001f) SevincPoz(id, t, w, Ayar.reduce);
-            GirmeKoru();
+            if (id != null && w > .001f) { SevincPoz(id, t, w, Ayar.reduce); GovdeKoru(w); }
+            GirmeKoru(); if (id != null && w > .001f) RaketKoru(id, w);
         }
         // Kök eğrisi (sıçrama m, dönüş °, öne eğilme °, burulma °, yana yatma °, uçak dairesi rad): yalnız id ve t'nin işlevi.
         // 2026-11-19: SevincPoz'dan ayrıldı ki baş için geriden (t − BAS_GECIKME) yeniden hesaplanabilsin.
@@ -1645,7 +1804,16 @@ namespace BirdieSmash.Game
             float hopG, donG, egilG, burG, yatG, orbitG; KokEgri(id, Mathf.Max(0, t - BAS_GECIKME), rm, salla, out hopG, out donG, out egilG, out burG, out yatG, out orbitG);
             if (orbit != 0 && salla > 0) transform.position += (ri * (Mathf.Cos(orbit) - 1) + fw * Mathf.Sin(orbit)) * UCAK_R * w;   // uçak: küçük daire
             transform.position += up * hop * w * salla;
-            if (don != 0 && salla > 0) yaw.localRotation = Quaternion.AngleAxis(don, Vector3.up) * yaw.localRotation;
+            if (don != 0 && salla > 0)
+            {
+                yaw.localRotation = Quaternion.AngleAxis(don, Vector3.up) * yaw.localRotation;
+                // 2026-12-17 (yasin: "hareketlerde içten geçmeler var, mesela uçak hareketinde"): eksenler dönüşten ÖNCE okunuyordu.
+                // Gövde dönerken kol hedefleri, omurga eğimi ve diz yönü dünyada sabit kalıyordu: uçakta 180°'de sağ kol göğsün
+                // içinden sol yana uzanıyor, dizler arkaya bükülüyor, yana yatma öne-arkaya dönüyordu; zıplada V kolları başın
+                // içinden geçiyordu. Dönüşten sonra eksenler yeniden okunur (SmacHareket'teki gibi). Daire (orbit) dönüşten önceki
+                // eksende kalır: koşu yolu dünyada çizilir.
+                up = yaw.up; ri = yaw.right; fw = yaw.forward;
+            }
             // Bacak katmanı (2026-11-06, öneri artifact'i "sevinç" YAP; yasin: "maç sonundaki sevinç kısmı sorunlu"): kollar
             // boşta pozunun (maç duruşu, dizler bükük) üstüne kalkıyordu, her sevinç "çömelmiş teslim" gibi okunuyordu.
             // Leğen, iki bacağın da %97 boyuna erişeceği kadar dikey kalkar; ayaklar yerinde kalır (iki kemik IK, diz öne).

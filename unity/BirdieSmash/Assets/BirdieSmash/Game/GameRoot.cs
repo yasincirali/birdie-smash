@@ -855,6 +855,13 @@ namespace BirdieSmash.Game
         // 2026-12-14 (reklam paketi 1+2+3+5): yer Normal / Online / Final; online ve finalde de reklam yalnız düğmeyle açılır.
         // rekNo: kart kimliği; online kartın ödül nesnesi yok (odul null), geri dönüş "kart değişti mi" diye buna bakar.
         bool rekKart, rekGoruldu, rekIzlendi, rekDenendi; OdulluReklam.Yer rekYer; int rekNo;
+        // 2026-12-17 (yasin: "Reklamdan kazandığı tutarı ayrıca görebilmeli, reklam bitince o da tüy paralarına uçuşmalı"): izlenen
+        // reklamın Tüy'ü kartta kendi satırında ("Reklam ödülü +N") durur, reklam kapanınca o satırdan tüyler Tüy kutusuna uçar ve
+        // Toplam sayar (Hud.OdulCiz / Hud.RekKartCiz). rekKazancT: ödülün verildiği an (unscaledTime, reklam kapanışı).
+        // rekOdulIcinde: normal ve finalde Gear.ReklamOdulu ek'i odul.tuy'a da ekler; online sabit ödül cüzdana gider (odul dışında).
+        public int rekKazanc { get; private set; }
+        public float rekKazancT { get; private set; }
+        public bool rekOdulIcinde { get; private set; }
         public static OdulluReklam.Durum RekDurum() { return OdulluReklam.Durum.Oku(PlayerPrefs.GetString(OdulluReklam.ANAHTAR, "")); }
         public static void RekYaz(OdulluReklam.Durum d) { PlayerPrefs.SetString(OdulluReklam.ANAHTAR, d.Yaz()); PlayerPrefs.Save(); }
         public static string RekGun() { return OdulluReklam.Gun(System.DateTime.Now); }
@@ -904,8 +911,9 @@ namespace BirdieSmash.Game
                     : yer == OdulluReklam.Yer.Final ? Ayar.gear.ReklamOduluFinal(o) : Ayar.gear.ReklamOdulu(o);
                 var d = RekDurum(); OdulluReklam.Izlendi(d, RekGun(), yer);
                 PlayerPrefs.SetString(OdulluReklam.ANAHTAR, d.Yaz());
-                if (ek > 0) bittiIpucu = L.T("Reklam ödülü: +{0} Tüy", ek);
-                rekIzlendi = true; Yerel.Hap("tick"); ReklamKaydiErtele();
+                // 2026-12-17: ödül ipucu satırı yerine kartta ayrı "Reklam ödülü" satırı ve tüylerin uçuşu (titreşim tüyler konunca, Hud).
+                if (ek > 0) { rekKazanc = ek; rekKazancT = Time.unscaledTime; rekOdulIcinde = yer != OdulluReklam.Yer.Online; }
+                rekIzlendi = true; ReklamKaydiErtele();
             }, Olcum.YerAdi(yer));
         }
         public void ReklamKaydiErtele() { kaydetBekle = true; bulutBekle = true; kayitErteleT = Time.unscaledTime + KAYIT_ERTELE; }
@@ -920,6 +928,7 @@ namespace BirdieSmash.Game
             }
             if (rekKart) { var d = RekDurum(); OdulluReklam.KartKapandi(d, rekGoruldu && rekYer != OdulluReklam.Yer.Final, rekIzlendi); RekYaz(d); }
             rekKart = rekGoruldu = rekIzlendi = rekDenendi = false; rekYer = OdulluReklam.Yer.Normal; rekNo++;
+            rekKazanc = 0; rekKazancT = -9; rekOdulIcinde = false;
         }
 
         public void UstaDavetGordu() { if (ustaDavetSayildi) return; ustaDavetSayildi = true; PlayerPrefs.SetInt("tuytop_usta_davet", PlayerPrefs.GetInt("tuytop_usta_davet", 0) + 1); kaydetBekle = true; }   // maç sonu kartı karesinde Save yok (2026-11-16 12:05 #5)
