@@ -79,6 +79,15 @@ def kaynak() -> list:
     m = re.search(r"public void RakipKur\(\)\s*\{([^}]*)\}", pv)
     kural(m is not None and "KafaMaskeKur" not in m.group(1) and "KordajSerit" not in m.group(1) and "KordajSeyrek" not in m.group(1),
           "PlayerView.RakipKur rakibe oyuncuda olmayan bir katman (maske, şerit kordaj) ekliyor")
+    # 17 Ara (yasin: "Beyaz kaplama efekti yaratır mı" → "Şimdi ekle"): uzakta opak FBX teller dolu beyaz disk olur (30 Eki);
+    # teller ekranda UZAK_ARALIK pikselden sıkken saydam, alfa üst üste binmeyi hesaba katar, gölge yok.
+    kural("UzakTelGuncelle();" in pv and "void UzakTelGuncelle()" in pv, "PlayerView uzak tel solmasını (UzakTelGuncelle) çağırmıyor: uzakta teller beyaz disk olur")
+    m = re.search(r"UZAK_ARALIK = ([.\d]+)f", pv)
+    kural(m is not None and float(m.group(1)) >= 4, "UZAK_ARALIK 4 px'in altında: teller birbirine karışırken hâlâ opak çizilir")
+    m = re.search(r"UZAK_MAX = ([.\d]+)f", pv)
+    kural(m is not None and float(m.group(1)) <= 0.9, "UZAK_MAX .9'u geçiyor: uzak teller neredeyse opak, disk biriktirir")
+    kural("1 - Mathf.Pow(1 - SEYREK_ORTU, aralik), SEYREK_ALT, UZAK_MAX" in pv and "ShadowCastingMode.Off : uzakGolge[i]" in pv,
+          "uzak tel alfası üst üste binmeyi hesaba katmıyor ya da uzakta teller gölge düşürüyor")
     m = re.search(r"SEYREK_MAX = ([.\d]+)f", pv)
     kural(m is not None and float(m.group(1)) <= 0.45, "SEYREK_MAX .45'i geçiyor (yedek yol): uzak teller dolu disk olur")
 

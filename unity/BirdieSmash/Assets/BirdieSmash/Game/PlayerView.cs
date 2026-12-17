@@ -159,7 +159,53 @@ namespace BirdieSmash.Game
         // Şerit kordaj (KordajSerit) ve kafa maskesi (KafaMaskeKur) yalnız rakibe eklenmiş yamalardı; her biri kendi yan etkisini
         // getirdi (maske izin ortasını kesip kafanın iki yanında şerit bırakıyordu: çift çizgi). Kod yedek olarak duruyor,
         // maçta çağrılmaz (tool/kordaj_kapi.py). Rakibe özgü kalan tek şey imza halkası (yasin 16 Ara: "Renkli halka yap").
-        public void RakipKur() { HalkaKur(); KordajYolu = "fbx"; MaskeYolu = "yok"; }
+        // Uzak tel solması (aynı gün, yasin: "Beyaz kaplama efekti yaratır mı" → "Şimdi ekle"): maç kamerasından rakip ~10 m
+        // ötede, 22 + 21 tel arası ekranda bir pikselin altına inince çoklu örnekleme opak telleri dolu beyaz bir diske ortalıyor
+        // (30 Eki'deki ilk şikayet). Teller ekranda UZAK_ARALIK pikselden seyrekken oyuncunun raketiyle birebir aynı (kendi
+        // malzemesi, gölgesi); daha sıkken tek paylaşılan saydam malzemeye geçer, alfa üst üste binmeyi hesaba katar (SEYREK_ORTU,
+        // aynı formül) ve gölge düşmez. UZAK_PAY eşiğin iki yanında gidip gelmeyi önler.
+        public const float UZAK_ARALIK = 6f, UZAK_PAY = .5f, UZAK_MAX = .85f;
+        readonly List<Renderer> uzakTel = new List<Renderer>(); readonly List<Material> uzakAsil = new List<Material>();
+        readonly List<UnityEngine.Rendering.ShadowCastingMode> uzakGolge = new List<UnityEngine.Rendering.ShadowCastingMode>();
+        static Material uzakPay; Color uzakRenk; bool uzakta; float uzakA = -1;
+        public string UzakDurum = "yok";   // ekran turu: "yakin" (oyuncunun raketiyle aynı) ya da "uzak" (solmuş)
+        public void RakipKur()
+        {
+            HalkaKur(); KordajYolu = "fbx"; MaskeYolu = "yok";
+            uzakTel.Clear(); uzakAsil.Clear(); uzakGolge.Clear(); uzakta = false; uzakA = -1; seyrekKafa = null; seyrekEksen = false; UzakDurum = "yakin";
+            if (model == null) return;
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                string tag = Etiket(r.gameObject.name); if (tag != "tel" && tag != "tel2") continue;
+                uzakTel.Add(r); uzakAsil.Add(r.sharedMaterial); uzakGolge.Add(r.shadowCastingMode);
+                if (tag == "tel" && seyrekKafa == null) seyrekKafa = r;
+            }
+            var tm = uzakAsil.Count > 0 ? uzakAsil[0] : null; Color tc = tm != null && tm.HasProperty("_Color") ? tm.color : SEYREK_RENK;
+            uzakRenk = Color.Lerp(tc, SEYREK_RENK, .5f);
+            if (uzakPay == null) { var t = Kit.Topla; Kit.Topla = null; uzakPay = Kit.Clear(new Color(uzakRenk.r, uzakRenk.g, uzakRenk.b, UZAK_MAX)); Kit.Topla = t; Kit.Paylas(uzakPay); }
+        }
+        void UzakTelGuncelle()
+        {
+            if (uzakTel.Count == 0 || seyrekKafa == null || uzakPay == null) return; var cam = Camera.main; if (cam == null) return;
+            if (!seyrekEksen) { SeyrekEksen(); if (!seyrekEksen) return; }
+            var t = seyrekKafa.transform; float s = EkranBoy(cam, t, seyrekMerkez, seyrekS), l = EkranBoy(cam, t, seyrekMerkez, seyrekL);
+            if (s < 0 || l < 0) return;
+            float aralik = Mathf.Min(s / TEL_SAYI, l / (TEL_SAYI - 1)); TaniTelAralik = aralik;
+            bool uzak = uzakta ? aralik < UZAK_ARALIK + UZAK_PAY : aralik < UZAK_ARALIK - UZAK_PAY;
+            if (uzak != uzakta)
+            {
+                uzakta = uzak; UzakDurum = uzak ? "uzak" : "yakin";
+                for (int i = 0; i < uzakTel.Count; i++)
+                {
+                    if (uzakTel[i] == null) continue;
+                    uzakTel[i].sharedMaterial = uzak ? uzakPay : uzakAsil[i];
+                    uzakTel[i].shadowCastingMode = uzak ? UnityEngine.Rendering.ShadowCastingMode.Off : uzakGolge[i];
+                }
+            }
+            if (!uzak) { TaniTelAlfa = 1; return; }
+            float a = Mathf.Clamp(1 - Mathf.Pow(1 - SEYREK_ORTU, aralik), SEYREK_ALT, UZAK_MAX); TaniTelAlfa = a;
+            if (Mathf.Abs(a - uzakA) < .01f) return; uzakA = a; uzakPay.color = new Color(uzakRenk.r, uzakRenk.g, uzakRenk.b, a);
+        }
         public void KordajSeyrek()
         {
             KafaMaskeKur();
@@ -1128,6 +1174,7 @@ namespace BirdieSmash.Game
         {
             if (!isMe && !hakem && M != null && (M.Dril == Sonsuz.Tanim || M.Dril == Sonsuz.SerbestTanim)) yiginKare = Time.frameCount;   // antrenör top yığını (TopYigini); serbest antrenmanda da (2026-11-29)
             KordajGuncelle();   // yalnız maçtaki rakipte dolu (KordajSeyrek); diğer figürlerde hemen döner
+            UzakTelGuncelle();   // yalnız maçtaki rakipte dolu (RakipKur); diğer figürlerde hemen döner
             // kendi bacağının adımı ve adım tavanı (Match.Athlete.adimBoy/ayakTurMax notu): tavan chassé adımı 0,99 m'den
             // kısaysa o oranda yükselir (en çok 6 tur/sn); gerçek oranlı modellerde adım ≥ 0,99, tavan aynen 3,6.
             // Tur 2: her karede yazılır (adım boyu yoksa null/NaN): menü arkasındaki maç model değişiminden sonra da sürüyor,
