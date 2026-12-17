@@ -38,18 +38,70 @@ namespace BirdieSmash.Game
         {
             if (mg == null) return; m.SetTexture("_MetallicGlossMap", mg); m.SetFloat("_GlossMapScale", scale); m.EnableKeyword("_METALLICGLOSSMAP");
         }
-        // Ahşap zemin (okul sahası): boyuna tahta şeritleri, şerit başına hafif ton farkı ve ince derz çizgisi.
-        // 2026-10-27 performans turu 2: doku 1×9 tekrarla kortun boyunca yatık açıda görülür; bilinear'da mip sınırı uzak
-        // yarıda yatay bir bant gibi kayıyor, derzler pırpır ediyordu. Trilinear + 4× anizotropi (QualitySettings
-        // anisotropicFiltering Kalite'de "doku başına" açık); kort çizgileri doku değil ağ, onları MSAA yumuşatır.
-        public static Texture2D WoodTex(Color baseC)
+        // Spor parkesi (okul sahası; 2026-12-18 yenilendi, yasin: "parkeli sahamızı da yenileyelim onun görüntüsünü beğenmiyorum").
+        // Eski doku 64 px'te 8 kalın tahtaydı (kortta 76 cm'lik şeritler, koyu derz): kamera boyuna baktığı için kort kalın dikey
+        // çizgilere bölünüyordu. Yeni doku gerçek salon parkesi: 256 × 512 px'te 8 lamel (her biri 32 px = 7 cm; bir tekrar
+        // 0,56 × 1,12 m, CourtView.PARKE_EN/BOY), her lamelde iki şaşırtmalı tahta eki, tahta başına ±%4 ton ve hafif sıcak/soğuk
+        // kayma, lamel boyunca damar (iki yavaş dalga + ince kumlanma), çok sönük derz (%10) ve ek (%14). Mipmap + trilinear +
+        // 8× anizotropi: yatık bakışta desen titremez (2026-10-27 performans turu 2 notu). Taban rengi tahtanın ortalamasıdır.
+        public static Texture2D ParkeTex(Color baseC)
         {
-            const int W = 64, H = 64; var t = new Texture2D(W, H, TextureFormat.RGBA32, true); t.wrapMode = TextureWrapMode.Repeat; t.filterMode = FilterMode.Trilinear; t.anisoLevel = 4;
-            var px = new Color32[W * H]; var rnd = new System.Random(3); var tone = new float[8]; for (int i = 0; i < 8; i++) tone[i] = .92f + (float)rnd.NextDouble() * .14f;
+            const int W = 256, H = 512, LW = 32, N = W / LW; var t = new Texture2D(W, H, TextureFormat.RGBA32, true);
+            t.wrapMode = TextureWrapMode.Repeat; t.filterMode = FilterMode.Trilinear; t.anisoLevel = 8;
+            var px = new Color32[W * H]; var rnd = new System.Random(18);
+            var ek = new int[N, 2]; var ton = new float[N, 2]; var sic = new float[N, 2]; var faz = new float[N];
+            for (int i = 0; i < N; i++)
+            {
+                int e0 = rnd.Next(H); ek[i, 0] = e0; ek[i, 1] = (e0 + H / 2 + rnd.Next(-90, 90) + H) % H; faz[i] = (float)rnd.NextDouble() * 6.28f;
+                for (int j = 0; j < 2; j++) { ton[i, j] = .96f + (float)rnd.NextDouble() * .08f; sic[i, j] = ((float)rnd.NextDouble() - .5f) * .05f; }
+            }
             for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
                 {
-                    int sh = x / 8; float k = tone[sh] * (1 + .03f * Mathf.Sin(y * .7f + sh * 3)); if (x % 8 == 0) k *= .8f;
-                    px[y * W + x] = new Color(baseC.r * k, baseC.g * k, baseC.b * k, 1);
+                    int l = x / LW, xl = x % LW; int a = ek[l, 0], b = ek[l, 1];
+                    // hangi tahta: ekler arasında döngüsel (0 = a..b, 1 = b..a)
+                    bool ilk = a < b ? (y >= a && y < b) : (y >= a || y < b); int tb = ilk ? 0 : 1;
+                    float k = ton[l, tb], s = sic[l, tb];
+                    float d = .035f * Mathf.Sin(xl * .42f + 2.4f * Mathf.Sin(y * .021f + faz[l]) + faz[l]) + .015f * Mathf.Sin(xl * 1.9f + y * .006f + faz[l] * 2);
+                    float kum = ((float)rnd.NextDouble() - .5f) * .03f; k *= 1 + d + kum;
+                    if (xl == 0) k *= .9f; else if (xl == 1) k *= .97f;              // lamel derzi
+                    if (y == a || y == b) k *= .86f; else if (y == (a + 1) % H || y == (b + 1) % H) k *= .96f;   // tahta eki
+                    px[y * W + x] = new Color(Mathf.Clamp01(baseC.r * k * (1 + s)), Mathf.Clamp01(baseC.g * k), Mathf.Clamp01(baseC.b * k * (1 - s * 1.5f)), 1);
+                }
+            t.SetPixels32(px); t.Apply(true, true); return t;
+        }
+        // Asfalt (sokak kortu, 2026-12-18): 128 px'lik tekrar (1,6 m), iki katlı değer gürültüsü (±%5) ve agrega taneleri (%5'i
+        // açık, %4'ü koyu nokta). Desen ufak ve sönük: kortta yön vermez, çizgiler okunur.
+        public static Texture2D AsfaltTex(Color baseC)
+        {
+            const int N = 128; var t = new Texture2D(N, N, TextureFormat.RGBA32, true); t.wrapMode = TextureWrapMode.Repeat; t.filterMode = FilterMode.Trilinear; t.anisoLevel = 8;
+            var rnd = new System.Random(41); var g = new float[16 * 16]; for (int i = 0; i < g.Length; i++) g[i] = (float)rnd.NextDouble();
+            System.Func<float, float, float> deger = (u, v) =>
+            {
+                int x0 = Mathf.FloorToInt(u), y0 = Mathf.FloorToInt(v); float fx = u - x0, fy = v - y0; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+                System.Func<int, int, float> G = (i, j) => g[((j % 16 + 16) % 16) * 16 + ((i % 16 + 16) % 16)];
+                return Mathf.Lerp(Mathf.Lerp(G(x0, y0), G(x0 + 1, y0), fx), Mathf.Lerp(G(x0, y0 + 1), G(x0 + 1, y0 + 1), fx), fy);
+            };
+            var px = new Color32[N * N];
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float k = 1 + (deger(x / 16f, y / 16f) - .5f) * .07f + (deger(x / 4f + 3, y / 4f + 7) - .5f) * .04f; double r = rnd.NextDouble();
+                    if (r < .05) k *= 1.16f; else if (r < .09) k *= .84f;
+                    px[y * N + x] = new Color(Mathf.Clamp01(baseC.r * k), Mathf.Clamp01(baseC.g * k), Mathf.Clamp01(baseC.b * k), 1);
+                }
+            t.SetPixels32(px); t.Apply(true, true); return t;
+        }
+        // Tuğla duvar (sokak kortunun arkası): 128 × 64 px'te 25 × 12,5 cm'lik tuğla sıraları (16 × 8 px; tekrar 2 × 1 m), yarım şaşırtma,
+        // tuğla başına ton farkı, koyu derz. Işıksız malzemede (Clear) çarpan renkle karartılır.
+        public static Texture2D TuglaTex()
+        {
+            const int W = 128, H = 64; var t = new Texture2D(W, H, TextureFormat.RGBA32, true); t.wrapMode = TextureWrapMode.Repeat; t.filterMode = FilterMode.Trilinear; t.anisoLevel = 4;
+            var rnd = new System.Random(9); var ton = new float[8 * 9]; for (int i = 0; i < ton.Length; i++) ton[i] = .8f + (float)rnd.NextDouble() * .35f;
+            var px = new Color32[W * H]; Color tug = new Color(.55f, .27f, .2f), derz = new Color(.33f, .3f, .28f);
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
+                {
+                    int sira = y / 8, kx = (x + (sira % 2) * 8) % W, bi = kx / 16; bool dz = y % 8 == 0 || kx % 16 == 0;
+                    float k = ton[(sira * 9 + bi) % ton.Length] * (1 + ((float)rnd.NextDouble() - .5f) * .08f);
+                    px[y * W + x] = dz ? derz : new Color(tug.r * k, tug.g * k, tug.b * k, 1);
                 }
             t.SetPixels32(px); t.Apply(true, true); return t;
         }
