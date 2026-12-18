@@ -43,7 +43,7 @@ namespace BirdieSmash.Game
             var t = SayfaBasi(p, "Ayarlar");
             t.RegisterCallback<PointerDownEvent>(e =>
             {
-                if (ayarDokun == 0 || Time.unscaledTime - ayarDokunT > 3) { ayarDokun = 0; ayarDokunT = Time.unscaledTime; }
+                if (ayarDokun == 0 || Saat.T - ayarDokunT > 3) { ayarDokun = 0; ayarDokunT = Saat.T; }
                 if (++ayarDokun >= 5) { ayarDokun = 0; if (root.HudKatman != null) root.HudKatman.FpsAc(!Ayar.fps); }
             });
             var sv = Kaydirma(p); sv.AddToClassList("govde-kaydir"); var c = sv.contentContainer; c.AddToClassList("sekme-icerik");

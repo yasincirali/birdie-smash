@@ -105,7 +105,7 @@ namespace BirdieSmash.Game
         void Pencere(Match M, bool oyun, float hitR)
         {
             Reach I = default(Reach); bool on = oyun && hitR > 0 && M != null && M.s != null && Hud.VurusHalkasi(M) && M.ReachInfo(out I); if (!on) { kume.Pencere(false, 0, 0, 0, 0, 0, 0); return; }
-            Hazir(); var w = Kit.W(M.s.x, M.s.y, M.s.z); kume.Pencere(true, w.x, w.y, w.z, hitR, I.kill ? 2 : I.lunge || I.uzan ? 1 : 0, Mathf.Sin(Time.unscaledTime * 1000 / 60));
+            Hazir(); var w = Kit.W(M.s.x, M.s.y, M.s.z); kume.Pencere(true, w.x, w.y, w.z, hitR, I.kill ? 2 : I.lunge || I.uzan ? 1 : 0, Mathf.Sin(Saat.T * 1000 / 60));
         }
         public void Tick(Match M, float dt, bool oyun, Vector3 ben, Vector3 rakip, float hitR = 0)
         {

@@ -44,7 +44,7 @@ namespace BirdieSmash.Game
 
         // Ders göstergesinin saati: kare başına bir kez ilerler; ekran turunda sabit adım (HudDt), videoda gerçek hız görünsün.
         float dersSaat; int dersSaatKare = -1;
-        float DersSaat { get { if (dersSaatKare != Time.frameCount) { dersSaatKare = Time.frameCount; dersSaat += EkranTuru.HudDt > 0 ? EkranTuru.HudDt : Mathf.Min(.1f, Time.unscaledDeltaTime); } return dersSaat; } }
+        float DersSaat { get { if (dersSaatKare != Time.frameCount) { dersSaatKare = Time.frameCount; dersSaat += EkranTuru.HudDt > 0 ? EkranTuru.HudDt : Mathf.Min(.1f, Saat.Dt); } return dersSaat; } }
 
         // ---- parmağın yolu ----
         Rehber.Iz dersYol; string dersYolJ; float dersYolK; bool dersYolA; float dersYolT; int dersYolAsama = -1; Match dersYolM; int dersYolI = -1;

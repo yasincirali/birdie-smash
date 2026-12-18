@@ -75,7 +75,7 @@ namespace BirdieSmash.Game
         public static bool Adim(Poz p, out Texture t)
         {
             string a = BenAnahtar(p); Texture2D h; t = null; if (Var(a, out h)) { t = h; return true; }
-            float simdi = Time.unscaledTime;
+            float simdi = Saat.T;
             if (isi != null && isi.a != a) { if (simdi - isi.son < 2) return false; IsBirak(); }   // başka poz çiziliyor: bitmesini bekle; yarım kalmışsa bırak
             if (isi == null) isi = new Is { a = a, p = p };
             isi.son = simdi;

@@ -66,7 +66,7 @@ namespace BirdieSmash.Game
 
         void Update()
         {
-            if (!acik) return; float dt = Mathf.Min(.05f, Time.unscaledDeltaTime); bool rm = Ayar.reduce;
+            if (!acik) return; float dt = Mathf.Min(.05f, Saat.Dt); bool rm = Ayar.reduce;
             bool poz = Time.frameCount - pozKare <= 1;   // Hud.Update bu Update'ten önce ya da sonra koşabilir: bir kare tolerans
             float ys = Yerel.AcilisSure();   // yerel açılış perdesi açıkken faz onun süresinden (BirdieAcilis.mm, aynı 2,4 rad/sn)
             if (TestFaz >= 0) faz = TestFaz; else if (ys >= 0 && !rm) faz = ys * 2.4f; else if (!rm) faz += dt * (poz ? pozDonus : 2.4f);

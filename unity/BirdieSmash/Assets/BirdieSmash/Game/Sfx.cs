@@ -553,24 +553,24 @@ namespace BirdieSmash.Game
         // SekmeAc çağıran düğmeler ve uzun basışlar iki ses veriyordu. Ödül (odul) kaybolmaz: düz tıklamanın ardından pencere bitince çalar.
         const float DOK_SURE = .35f, DOK_BASILI = 8;   // basılıyken üst sınır: kalkış olayı hiç gelmezse sesler kilitli kalmasın
         float dokBitis = -1; int dokKare = -1; string dokTur;
-        public void DokunusBasla() { dokTur = null; dokBitis = Time.unscaledTime + DOK_BASILI; dokKare = Time.frameCount; }
-        public void DokunusBitti() { dokBitis = Time.unscaledTime + DOK_SURE; dokKare = Time.frameCount; }
-        public bool DokunusAcik { get { return Time.unscaledTime < dokBitis || Time.frameCount <= dokKare + 2; } }   // +2 kare: sayfa kurulumu 0,35 sn'yi aşan eski telefonda da aynı dokunuş
+        public void DokunusBasla() { dokTur = null; dokBitis = Saat.T + DOK_BASILI; dokKare = Time.frameCount; }
+        public void DokunusBitti() { dokBitis = Saat.T + DOK_SURE; dokKare = Time.frameCount; }
+        public bool DokunusAcik { get { return Saat.T < dokBitis || Time.frameCount <= dokKare + 2; } }   // +2 kare: sayfa kurulumu 0,35 sn'yi aşan eski telefonda da aynı dokunuş
         public bool DokunusCaldi { get { return dokTur != null && DokunusAcik; } }
         public static System.Action<string> Izle;   // yalnız ekran turu (EkranTuruTekTik): çalan her menü sesi
-        System.Collections.IEnumerator OdulSonra() { float t = Time.unscaledTime + DOK_BASILI; while (DokunusCaldi && Time.unscaledTime < t) yield return null; string d = dokTur; dokTur = null; UiSes("odul"); dokTur = d; }   // araya yeni dokunuş girdiyse onun sesini yutmaz
+        System.Collections.IEnumerator OdulSonra() { float t = Saat.T + DOK_BASILI; while (DokunusCaldi && Saat.T < t) yield return null; string d = dokTur; dokTur = null; UiSes("odul"); dokTur = d; }   // araya yeni dokunuş girdiyse onun sesini yutmaz
         public void UiSes(string tur)
         {
             if (DokunusCaldi) { if (tur == "odul" && dokTur != "odul" && dokTur != "al" && isActiveAndEnabled) StartCoroutine(OdulSonra()); return; }
             if (Ayar.dugmeSes == PAKETLER.Length - 1 && tur != "odul" && tur != "al") return;
-            dokTur = tur; if (!DokunusAcik) { dokBitis = Time.unscaledTime; dokKare = Time.frameCount - 2; }   // dokunuşsuz çağrı (ekran okuyucu, donanım geri tuşu): yalnız bu kare
+            dokTur = tur; if (!DokunusAcik) { dokBitis = Saat.T; dokKare = Time.frameCount - 2; }   // dokunuşsuz çağrı (ekran okuyucu, donanım geri tuşu): yalnız bu kare
             if (Izle != null) Izle(tur);
             if (uiSrc == null) { Ton(880, .05f, "triangle", .04f); return; }
             var v = UiYeni(tur);
             if (v != null)
             {
-                if (tur == uiSonTur && Time.unscaledTime - uiSonT < .03f) return;   // iki parmak aynı anda: tek vuruş, üst üste binip patlamaz
-                uiSonTur = tur; uiSonT = Time.unscaledTime;
+                if (tur == uiSonTur && Saat.T - uiSonT < .03f) return;   // iki parmak aynı anda: tek vuruş, üst üste binip patlamaz
+                uiSonTur = tur; uiSonT = Saat.T;
                 uiSrc.pitch = 1; uiSrc.PlayOneShot(v); return;   // sesin perdesi var (do), menü müziğiyle aynı tonda kalsın diye rastgele kaydırılmaz
             }
             uiSrc.pitch = tur == "pop" || tur == "sec" ? 1 + (float)(rnd.NextDouble() - .5) * .06f : 1;
@@ -727,7 +727,7 @@ namespace BirdieSmash.Game
         void Update()
         {
             IsitIsle();
-            float dt = Time.unscaledDeltaTime; bool sessiz = !Ayar.ses;
+            float dt = Saat.Dt; bool sessiz = !Ayar.ses;
             trb.volume = Ayar.SeyirciK;
             crowd.volume += ((sessiz ? 0 : crowdHedef * 3.5f * Ayar.SeyirciK) - crowd.volume) * (1 - Mathf.Exp(-dt / .4f));   // Web Audio setTargetAtTime(.4)
             float tc = suHedef < 1000 ? .05f : .02f; suAlti.cutoffFrequency += (suHedef - suAlti.cutoffFrequency) * (1 - Mathf.Exp(-dt / tc));
