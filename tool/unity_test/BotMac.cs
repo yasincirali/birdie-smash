@@ -246,7 +246,7 @@ static class BotMac
         Console.WriteLine("sıçrayarak smaç: ben " + jumpN + " (temasta yükseklik en az " + (jumpN > 0 ? jumpMin.ToString("0.00") : "-") + "), rakip " + opJumpN + " (" + (opJumpN > 0 ? opJumpMin.ToString("0.00") : "-") + ")");
         var keys = clipSeen.Keys.ToList(); keys.Sort();
         Console.WriteLine("klipler: " + string.Join(", ", keys.Select(k => k + "=" + clipSeen[k])));
-        foreach (var need in new[] { "idle", "karsila", "serve_bh", "serve_flick", "split", "smash", "clear", "low", "drive", "bh_over", "bh_low", "chasse_r", "chasse_l", "fwd", "jump" })
+        foreach (var need in new[] { "idle", "karsila", "serve_bh", "serve_flick", "split", "smash", "clear", "low", "drive", "bh_arka_clear", "bh_low", "chasse_r", "chasse_l", "fwd", "jump" })
             if (!clipSeen.ContainsKey(need)) Fail("hiç görülmeyen klip: " + need);
         foreach (var need in new[] { "kisa", "flick", "yuksek" }) if (!serveSeen.ContainsKey(need)) Fail("servis türü yok: " + need);
         if (maxRally < 4) Fail("ralli çok kısa");
@@ -2201,7 +2201,7 @@ static class BotMac
         // Kapsama (2026-12-13): ölçümler ilk 8 maçtan; klip kapsaması gerekirse 24 maça kadar sürer. rth dar bir geometrik
         // pencere (baş üstü, sol omuz -0,6..-RTH_ERIS): eski çekirdekte de 8 maçta yalnız 1 kez görülüyordu, file önü lobu
         // (ML raporu düzeltmesi) dağılımı kaydırınca 8 maçta 0'a düştü, 24 maçta 2. Ölçüt gevşemedi, örneklem büyüdü.
-        var gerek = new[] { "smash", "clear", "drop", "jump", "bh_over", "rth", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "bh_drop", "bh_net", "net_spin", "block_govde" };
+        var gerek = new[] { "smash", "clear", "drop", "jump", "bh_arka_clear", "bh_arka_smash", "rth", "drive", "bh_drive", "bh_arka_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "bh_arka_drop", "bh_net", "net_spin", "block_govde" };   // 2026-12-18: arka saha backhand klipleri (bh_over/bh_drop yalnız klipsiz modelde)
         int[] olcum = null;
         for (int m = 0; m < 24; m++)
         {

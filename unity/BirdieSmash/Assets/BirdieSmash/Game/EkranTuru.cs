@@ -100,7 +100,7 @@ namespace BirdieSmash.Game
             {
                 // 2026-11-21 baş içine girme koruması (PlayerView.GirmeKoru): maskotun en çok giren üstten/backhand klipleri önce (süre sınırı).
                 yield return Cek("00_ilk_kare"); yield return GucKareleri();   // 2026-11-22 güç yayı (kısa turun başında, süre sınırı)
-                if (Ayar.ModelVar("kedi")) yield return KlipSeritleri("kedi", new[] { "bh_over", "bh_drop", "rth", "serve", "clear" });
+                if (Ayar.ModelVar("kedi")) yield return KlipSeritleri("kedi", new[] { "bh_arka_clear", "bh_arka_smash", "bh_arka_drop", "bh_arka_drive", "rth", "serve", "clear" });
                 yield return KlipSeritleri("oyuncak"); yield return FileKare();
                 if (root.ui != null) { root.AnaMenu(); root.ui.SekmeAc(Sekme.Oyna); }
                 for (int i = 0; i < 3; i++) { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 4) yield return null; yield return Cek("afis_" + i); }
@@ -358,7 +358,7 @@ namespace BirdieSmash.Game
         // kare yan yana (1920×480). Vuruş kliplerinde kareler hazırlıktan takibe eşit aralıklı, temas karesi dahil; döngülerde
         // faz 0..5/6. "klip_poz" satırı: temas karesi ve sağ elin gövdeye göre yanı (+ sağ: forehand, − sol: backhand çaprazı).
         static readonly string[] KLIP_SERIT = { "karsila", "smash", "clear", "drop", "jump", "rth", "bh_over", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "block", "serve", "serve_bh", "serve_flick",
-            "fwd", "run", "chasse_r", "chasse_l", "kros_r", "kros_l", "geri_r", "geri_l", "back_r", "back_l", "split", "bh_drop", "bh_net", "net_spin", "block_govde" };
+            "fwd", "run", "chasse_r", "chasse_l", "kros_r", "kros_l", "geri_r", "geri_l", "back_r", "back_l", "split", "bh_drop", "bh_net", "net_spin", "block_govde", "bh_arka_clear", "bh_arka_smash", "bh_arka_drop", "bh_arka_drive" };
         IEnumerator KlipSeritleri(string mdl, string[] klipler = null)
         {
             var g = new GameObject("klip_serit"); var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"));
