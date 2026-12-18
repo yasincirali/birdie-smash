@@ -1,0 +1,45 @@
+name: ASC — App Store önizleme videoları
+
+# 2026-12-19 (yasin: "ok her dil için ilgili videoyu ekle review kısmına"): her dilin A videosu 1.0.2'nin
+# iPhone 6.9" önizleme setine eklenir (tool/asc/onizleme.py). Var olanlar silinmez, incelemeye gönderilmez.
+# Videolar git'e girmez: taslak (yayımlanmamış) sürüm notu asc-onizleme-<sürüm>'ün ekleri olarak gelir.
+# asc-onizleme/kuru-<sürüm> yalnız okur, asc-onizleme/uygula-<sürüm> yükler.
+on:
+  push:
+    branches: ['asc-onizleme/**']
+
+permissions:
+  contents: write
+
+jobs:
+  onizleme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests pillow
+      - name: Videoları indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAL: ${{ github.ref_name }}
+        run: |
+          mkdir -p onizleme
+          gh release download "asc-onizleme-${DAL##*-}" -R "${{ github.repository }}" -D onizleme -p 'A_*.mp4'
+          ls -la onizleme
+      - name: Önizlemeleri ekle
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          ASC_APP_ID: "6824684283"
+          DAL: ${{ github.ref_name }}
+          KURU: ${{ startsWith(github.ref_name, 'asc-onizleme/kuru') }}
+          SADECE: tr,en-US,da,id,ja,ko,ms,th,zh-Hant
+          ONIZLEME_KLASOR: onizleme
+        run: |
+          SURUM="${DAL##*-}"; export SURUM
+          case "$SURUM" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "Sürüm dal adından okunamadı: $DAL"; exit 1;; esac
+          if [ "$KURU" = "true" ]; then python tool/asc/onizleme.py --kuru; else python tool/asc/onizleme.py; fi
