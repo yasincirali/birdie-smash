@@ -159,11 +159,15 @@ namespace BirdieSmash.Game
             // 90 dk sınırında sonuç dalına yazamadan iptal oluyordu (Neon salon ilk turu, 26 Kas); saha görünümü için menü/dolap gerekmez.
             if (kip == "saha")
             {
-                foreach (var sh in CourtView.SIRA)
+                // 2026-12-18 (yasin: "ekleyeceğin sahaları da bana göster"): her saha oyun kamerasında ve üstten (çizgiler tam görünsün).
+                string kam0 = Ayar.kamera;
+                foreach (var sh in CourtView.SIRA) foreach (var km in new[] { kam0, "ust" })
                 {
-                    Ayar.model = "oyuncak"; Ayar.saha = sh; root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = true;
-                    yield return Bekle(60); yield return Cek("saha_" + sh); root.AnaMenu();
+                    Ayar.model = "oyuncak"; Ayar.saha = sh; Ayar.kamera = km; root.KameraDegisti(); root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = true;
+                    yield return Bekle(60); yield return Cek("saha_" + sh + (km == kam0 ? "" : "_ust")); root.AnaMenu(); yield return Bekle(5);
                 }
+                Ayar.kamera = kam0; root.KameraDegisti();
+                if (root.ui != null) { string d0 = Ayar.dil; Ayar.dil = "tr"; root.ui.Kirlet(); root.ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); yield return HizliSahaKare(); Ayar.dil = d0; root.ui.Kirlet(); }
                 yield return MekanKareleri();
                 // 2026-12-01: antrenman ve online ortamları (mekan_14..18) hızlı maç akışında zorlanarak çekilir; hızlı maçınkiler saha_<ad> karelerinde.
                 Ayar.kariyerModu = false; Ayar.saha = "turnuva";
@@ -1547,6 +1551,16 @@ namespace BirdieSmash.Game
             rap.AppendLine("varyant " + ad + " · " + oz + fark + (sorun.Length > 0 ? " ·" + sorun : " · tamam"));
         }
         IEnumerator Bekle(int kare) { for (int i = 0; i < kare; i++) yield return null; }
+        // 2026-12-18: Hızlı maç › Saha çipleri açık (yedi küçük kort, BWF çizgileri), Türkçe; sayfa aşağı kaydırılır ki çipler görünsün.
+        IEnumerator HizliSahaKare()
+        {
+            // İlk deneme (r407) kaydırmayı 99999'a zorladı, sayfa boş göründü; şimdi saha ızgarası görünür alana kaydırılır.
+            root.ui.HizliSahaAc(); yield return Bekle(40);
+            var doc = root.ui.GetComponent<UnityEngine.UIElements.UIDocument>(); var kok = doc != null ? doc.rootVisualElement : null;
+            var izgara = kok != null ? kok.Q(className: "saha-izgara") : null;
+            if (izgara != null) { var sv = izgara.GetFirstAncestorOfType<UnityEngine.UIElements.ScrollView>(); if (sv != null) { sv.ScrollTo(izgara); yield return Bekle(20); } }
+            yield return Cek("saha_secim"); root.ui.Geri(); yield return Bekle(5);
+        }
         IEnumerator Boyut(int w, int h)
         {
             Screen.SetResolution(w, h, FullScreenMode.Windowed);

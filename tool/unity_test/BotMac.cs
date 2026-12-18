@@ -271,6 +271,7 @@ static class BotMac
         KortYonu();   // 2026-11-22 vuruş parmağın kort yönünde gider
         ServisDurusu();   // 2026-11-14 gece: karşılayan servis kurulunca yorgun pozunda kalmaz
         Kadrajlar();   // 2026-10-27 yüksek top kadrajı (ayrı satır: birleştirme kolay olsun)
+        KortCizgileri();   // 2026-12-18 BWF çizgi ölçüleri (Court.Cizgiler)
         FileStandart();   // 2026-10-27 ekran/file (ayrı satır: liste başka dallarda da büyüyor)
         IkizMaclar();   // 2026-11-07 online: iki çekirdek gecikmeli kuyrukla (Core/Uzak)
         GucMerdiveni();   // 2026-11-14 rakibin görünen gücü tur tur artar
@@ -2383,6 +2384,22 @@ static class BotMac
         foreach (var v in M.net.a) r.iz += Math.Abs(v); foreach (var v in M.net.ta) r.iz += Math.Abs(v);
         return r;
     }
+    // 2026-12-18 (yasin: "kural standartı ne şekilde ise öyle olmalı"): çizgiler BWF Law 1.1'deki ölçülerde. Ölçüler dış kenara.
+    static void KortCizgileri()
+    {
+        var c = Court.Cizgiler(); if (c.Length != 12) { Fail("kort çizgi sayısı 12 değil: " + c.Length); return; }
+        Func<float, float, bool> E = (a, b) => Math.Abs(a - b) < 1e-4f;
+        foreach (var r in c) { float en = Math.Min(r[2] - r[0], r[3] - r[1]); if (!E(en, .04f)) Fail("çizgi 40 mm değil: " + en); if (r[0] < -1e-5f || r[1] < -1e-5f || r[2] > Court.CW + 1e-5f || r[3] > Court.L + 1e-5f) Fail("çizgi kortun dışına taşıyor"); }
+        if (!E(c[1][3] - c[0][1], 13.4f) || !E(c[3][2] - c[2][0], 6.1f)) Fail("kort dış ölçüsü 13,40 × 6,10 değil");
+        if (!E(c[5][2] - c[4][0], 5.18f)) Fail("tekler eni 5,18 değil: " + (c[5][2] - c[4][0]));
+        if (!E(Court.NET - c[6][3], 1.98f) || !E(c[7][1] - Court.NET, 1.98f)) Fail("kısa servis fileden 1,98 değil");
+        if (!E(c[8][1], .76f) || !E(Court.L - c[9][3], .76f) || !E(c[8][1] - c[0][3], .72f)) Fail("çiftler uzun servis 0,76 (arada 0,72) değil");
+        if (!E(c[9][3] - c[7][1], 3.96f)) Fail("çiftler servis karesi boyu 3,96 değil: " + (c[9][3] - c[7][1]));
+        if (!E(c[11][1], c[7][1]) || !E(c[11][3], Court.L) || !E((c[11][0] + c[11][2]) / 2, Court.MID)) Fail("orta çizgi kısa servisten arka sınıra, ortadan değil");
+        if (!E(c[11][2] - c[4][0], 2.59f + .02f)) Fail("tekler servis karesi eni 2,59 (+2 cm orta payı) değil");
+        Console.WriteLine("kort çizgileri: 13,40 × 6,10, tekler 5,18, kısa servis 1,98, çift uzun servis 0,76, servis karesi 3,96, çizgi 40 mm");
+    }
+
     static void FileStandart()
     {
         // ölçüler (BWF Law 1.2–1.5)
