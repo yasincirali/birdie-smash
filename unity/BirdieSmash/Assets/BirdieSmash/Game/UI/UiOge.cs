@@ -381,7 +381,7 @@ namespace BirdieSmash.Game
         static void FiskeEkle(int pid, Vector2 p)
         {
             if (pid != fiskePid) return;
-            fiskeYaz = (fiskeYaz + 1) % FISKE_N; fiskeT[fiskeYaz] = Time.unscaledTime; fiskeP[fiskeYaz] = p; if (fiskeSay < FISKE_N) fiskeSay++;
+            fiskeYaz = (fiskeYaz + 1) % FISKE_N; fiskeT[fiskeYaz] = Saat.T; fiskeP[fiskeYaz] = p; if (fiskeSay < FISKE_N) fiskeSay++;
         }
         static void FiskeBirak(int pid, VisualElement hedef)
         {
@@ -391,7 +391,7 @@ namespace BirdieSmash.Game
             // Yalnız gerçekten sürüklenen ScrollView (içerik kabı işaretçiyi yakalamış): düğmeye dokunuşta hız yazılsaydı bir sonraki
             // dokunuş "kaymayı durdur" sayılıp yutulurdu.
             if (sv == null || sv.scrollDecelerationRate <= 0 || hedef != sv.contentContainer || !sv.contentContainer.HasPointerCapture(pid)) return;
-            float simdi = Time.unscaledTime, tSon = fiskeT[fiskeYaz]; Vector2 pSon = fiskeP[fiskeYaz];
+            float simdi = Saat.T, tSon = fiskeT[fiskeYaz]; Vector2 pSon = fiskeP[fiskeYaz];
             Vector2 v = Vector2.zero;
             if (simdi - tSon <= .06f)   // parmak son 60 ms içinde kıpırdadı; daha uzun durduysa bırakış hızı 0 (iOS gibi)
             {

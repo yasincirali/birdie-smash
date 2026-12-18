@@ -651,7 +651,7 @@ namespace BirdieSmash.Game
         void Update()
         {
             IsitIsle();
-            float dt = Time.unscaledDeltaTime; bool sessiz = !Ayar.ses;
+            float dt = Saat.Dt; bool sessiz = !Ayar.ses;
             trb.volume = Ayar.SeyirciK;
             crowd.volume += ((sessiz ? 0 : crowdHedef * 3.5f * Ayar.SeyirciK) - crowd.volume) * (1 - Mathf.Exp(-dt / .4f));   // Web Audio setTargetAtTime(.4)
             float tc = suHedef < 1000 ? .05f : .02f; suAlti.cutoffFrequency += (suHedef - suAlti.cutoffFrequency) * (1 - Mathf.Exp(-dt / tc));

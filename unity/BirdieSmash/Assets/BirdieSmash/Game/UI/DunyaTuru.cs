@@ -167,11 +167,11 @@ namespace BirdieSmash.Game
             if (ust >= y0 && ust + hedef.layout.height <= y0 + vh) return;
             float y1 = Mathf.Clamp(ust, 0f, Mathf.Max(0f, sv.verticalScroller.highValue));
             if (Ayar.reduce) { sv.scrollOffset = new Vector2(sv.scrollOffset.x, y1); return; }
-            float t0 = Time.unscaledTime, son = y0; bool bitti = false;
+            float t0 = Saat.T, son = y0; bool bitti = false;
             sv.schedule.Execute(() =>
             {
                 if (sv.panel == null || Mathf.Abs(sv.scrollOffset.y - son) > 1f) { bitti = true; return; }
-                float k = Mathf.Clamp01((Time.unscaledTime - t0) / .25f); k = 1f - (1f - k) * (1f - k) * (1f - k);
+                float k = Mathf.Clamp01((Saat.T - t0) / .25f); k = 1f - (1f - k) * (1f - k) * (1f - k);
                 son = Mathf.Lerp(y0, y1, k); sv.scrollOffset = new Vector2(sv.scrollOffset.x, son); Kalite.Hareket();
                 if (k >= 1f) bitti = true;
             }).Every(0).Until(() => bitti);   // 2026-12-04 inceleme (fikir 12:06 #2): Every(16) ProMotion'da (Kalite 120 Hz) değeri iki karede bir yazıyordu, kaydırma/sayaç titriyordu; değer süre bazlı (unscaledTime), Every(0) her karede.
@@ -235,8 +235,8 @@ namespace BirdieSmash.Game
                 it = cizgi.schedule.Execute(() =>
                 {
                     if (cizgi.panel == null) { it.Pause(); return; }
-                    if (bas < 0) bas = Time.unscaledTime;
-                    float u = Mathf.Clamp01((Time.unscaledTime - bas) / .45f); dol = 1 - (1 - u) * (1 - u) * (1 - u);
+                    if (bas < 0) bas = Saat.T;
+                    float u = Mathf.Clamp01((Saat.T - bas) / .45f); dol = 1 - (1 - u) * (1 - u) * (1 - u);
                     cizgi.MarkDirtyRepaint(); Kalite.Hareket(); if (u >= 1) it.Pause();
                 }).Every(0).StartingIn(120);   // fikir 12:06 #2: Every(0) + Kalite.Hareket, dolum 120 Hz'de akar
             }

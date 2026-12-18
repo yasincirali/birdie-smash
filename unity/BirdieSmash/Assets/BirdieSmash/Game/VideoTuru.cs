@@ -129,15 +129,15 @@ namespace BirdieSmash.Game
                 int n = AudioRenderer.GetSampleCountForCaptureFrame(); if (n <= 0) return;
                 if (vNa == null)
                 {
-                    vNa = typeof(AudioRenderer).Assembly.GetType("Unity.Collections.NativeArray`1").MakeGenericType(typeof(float));
+                    vNa = typeof(Vector3).Assembly.GetType("Unity.Collections.NativeArray`1").MakeGenericType(typeof(float));
                     vRender = typeof(AudioRenderer).GetMethod("Render"); vToArr = vNa.GetMethod("ToArray", System.Type.EmptyTypes); vDisp = vNa.GetMethod("Dispose", System.Type.EmptyTypes);
                 }
-                var alloc = System.Enum.ToObject(typeof(AudioRenderer).Assembly.GetType("Unity.Collections.Allocator"), 2);   // Allocator.Temp
-                var buf = System.Activator.CreateInstance(vNa, n * vKanal, alloc, System.Enum.ToObject(typeof(AudioRenderer).Assembly.GetType("Unity.Collections.NativeArrayOptions"), 1));
+                var alloc = System.Enum.ToObject(typeof(Vector3).Assembly.GetType("Unity.Collections.Allocator"), 2);   // Allocator.Temp
+                var buf = System.Activator.CreateInstance(vNa, n * vKanal, alloc, System.Enum.ToObject(typeof(Vector3).Assembly.GetType("Unity.Collections.NativeArrayOptions"), 1));
                 if ((bool)vRender.Invoke(null, new[] { buf })) vSes.AddRange((float[])vToArr.Invoke(buf, null));
                 vDisp.Invoke(buf, null);
             }
-            catch (System.Exception e) { vSesVar = false; rap.AppendLine("video ses kesildi: " + (e.InnerException ?? e).Message); }
+            catch (System.Exception e) { vSesVar = false; rap.AppendLine("video ses kesildi: " + (e.InnerException ?? e)); }
         }
         void SesBitir(string yol)
         {
@@ -231,20 +231,27 @@ namespace BirdieSmash.Game
         int GS_Akis() { return Mathf.Max(2, Mathf.RoundToInt(Ayar.GS.akis)); }
 
         // K04: patron imzası ve "Okudun!". Tur 1 finali (Rocco, duvar blok); duruş görününce bot smaç yerine drop atar.
+        // Her deneme bir sayının servisinden kaydedilir (duruşun öncesi de görünsün); sayı Okudun'suz biterse deneme silinir.
         IEnumerator VImza(string ad)
         {
             root.AnaMenu(); yield return Bekle(10);
-            var eski = Ayar.ilerleme; var q = new Ilerleme(); for (int b = 0; b < 5; b++) q.tur[0][b] = 1; Ayar.ilerleme = q;
+            var eski = Ayar.ilerleme; var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = 1; Ayar.ilerleme = q;
             bool km = Ayar.kariyerModu; Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(0, 5);
-            root.StartMatch(false, false, false); botAcik = false; var M = root.match; M.sc[0] = 4; M.sc[1] = 3; yield return Bekle(30);
-            int dene = 0; bool okundu = false;
-            while (dene++ < 3 && !okundu)
+            root.StartMatch(false, false, false); botAcik = false; var M = root.match; M.sc[0] = 4; M.sc[1] = 3; root.rakipKartT = 0; root.GirisAtla(); yield return Bekle(30);
+            rap.AppendLine("video " + ad + " · rakip " + (M.stil != null ? M.stil.id + " patron " + M.stil.patron + " imza " + M.stil.imza : "stil yok"));
+            bool okundu = false;
+            for (int dene = 1; dene <= 5 && !okundu && !M.over; dene++)
             {
-                yield return VSar(m => m.op.imzaT > 0 && m.op.imzaId != null, 120);
-                int ok0 = M.okudun; float okT = -1;
-                yield return Kaydet(ad, 7, t => { if (okT < 0 && M.okudun != ok0) okT = t; return okT > 0 && t > okT + 2.5f; }, t => VBot(false));
-                okundu = okT > 0; rap.AppendLine("video " + ad + " deneme " + dene + " · imza " + (M.op.imzaId ?? "-") + " · okudun " + (okundu ? okT.ToString("F2") + " sn" : "yok"));
-                if (!okundu && dene < 3) KlipSil(ad);
+                yield return VSar(m => m.s == null && !m.between && m.server == "me", 60);
+                int ok0 = M.okudun, top0 = M.sc[0] + M.sc[1]; float okT = -1, bitT = -1;
+                yield return Kaydet(ad, 16, t =>
+                {
+                    if (okT < 0 && M.okudun != ok0) okT = t;
+                    if (bitT < 0 && M.sc[0] + M.sc[1] != top0) bitT = t;
+                    return okT > 0 ? t > okT + 2.8f : bitT > 0 && t > bitT + .3f;
+                }, t => VBot(false));
+                okundu = okT > 0; rap.AppendLine("video " + ad + " deneme " + dene + " · okudun " + (okundu ? okT.ToString("F2") + " sn" : "yok"));
+                if (!okundu) KlipSil(ad);
             }
             Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1;
         }
@@ -264,9 +271,11 @@ namespace BirdieSmash.Game
         IEnumerator VOnline(string ad)
         {
             root.AnaMenu(); yield return Bekle(10); var ui = root.ui; if (ui == null) yield break;
+            // Örnek lig durumu (Altın II, yerleşmiş): kayıttan sonra geri konur, kaydedilmez.
+            var L = Derece.Ben; int k0 = L.kupa, t0 = L.taban, m0 = L.mac, e0 = L.enYuksekLig; L.kupa = 880; L.taban = 700; L.mac = 23; L.enYuksekLig = 2;
             ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); bool a1 = false;
             yield return Kaydet(ad, 4, null, t => { if (!a1 && t > .5f) { a1 = true; ui.OnlineSekmeAc(0); ui.ArkadasAc(); } });
-            ui.Geri(); yield return Bekle(10);
+            ui.Geri(); L.kupa = k0; L.taban = t0; L.mac = m0; L.enYuksekLig = e0; yield return Bekle(10);
         }
 
         // K09: Dolap › Kıyafet, kırmızı forma + yılbaşı kazağı deseni, vitrin tam tur döner (4 sn'de 360°).

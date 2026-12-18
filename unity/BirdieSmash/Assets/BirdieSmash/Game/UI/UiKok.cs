@@ -518,8 +518,8 @@ namespace BirdieSmash.Game
                 tz.text = Sayi(once);
                 tz.schedule.Execute(() => TuyUcur(tuy, tz, once, ara)).StartingIn(250);   // yerleşim bitsin (hedefin yeri)
             }
-            if (once >= 0 && hedef < once && !Ayar.reduce) { azalOnce = once; azalHedef = hedef; azalBas = Time.unscaledTime; }
-            if (azalHedef == hedef && Time.unscaledTime - azalBas < AZAL_SN && !Ayar.reduce) TuyAzal(tuy, tz);
+            if (once >= 0 && hedef < once && !Ayar.reduce) { azalOnce = once; azalHedef = hedef; azalBas = Saat.T; }
+            if (azalHedef == hedef && Saat.T - azalBas < AZAL_SN && !Ayar.reduce) TuyAzal(tuy, tz);
             // D7 (2026-10-31): gecikmeli seviye anı, oyuncu 1,1 sn içinde maça girerse maçın üstünde titreşim/ses çalıyordu;
             // çalıştığı anda hâlâ menüde mi diye bakılır.
             int gec = once >= 0 && hedef > once && !Ayar.reduce ? 1100 : 200;
@@ -577,7 +577,7 @@ namespace BirdieSmash.Game
         static int azalOnce, azalHedef = -1; static float azalBas = -9; const float AZAL_SN = .35f;
         void TuyAzal(VisualElement tuy, Label tz)
         {
-            float g = Mathf.Clamp01((Time.unscaledTime - azalBas) / AZAL_SN); int ms = Mathf.Max(1, Mathf.RoundToInt((1 - g) * AZAL_SN * 1000)); int o = azalOnce, h = azalHedef;
+            float g = Mathf.Clamp01((Saat.T - azalBas) / AZAL_SN); int ms = Mathf.Max(1, Mathf.RoundToInt((1 - g) * AZAL_SN * 1000)); int o = azalOnce, h = azalHedef;
             tz.text = Sayi(Mathf.RoundToInt(Mathf.Lerp(o, h, g * (2 - g))));
             tz.experimental.animation.Start(0f, 1f, ms, (v, t) => { float k = Mathf.Lerp(g, 1, t); tz.text = Sayi(Mathf.RoundToInt(Mathf.Lerp(o, h, k * (2 - k)))); Kalite.Canli(); })
                 .OnCompleted(() => tz.text = Sayi(h));
@@ -1389,7 +1389,7 @@ namespace BirdieSmash.Game
         {
             kok.RegisterCallback<PointerDownEvent>(e =>
             {
-                basEl = Basilir(e.target as VisualElement); basCaldi = false; basP = e.position; basT = Time.unscaledTime; basPid = e.pointerId;
+                basEl = Basilir(e.target as VisualElement); basCaldi = false; basP = e.position; basT = Saat.T; basPid = e.pointerId;
                 if (basEl == null) return; var el = basEl;
                 kok.schedule.Execute(() => { if (basEl == el && !basCaldi && basPid >= 0) BasisCal(); }).StartingIn(50);
             }, TrickleDown.TrickleDown);
@@ -1398,10 +1398,10 @@ namespace BirdieSmash.Game
             kok.RegisterCallback<PointerCancelEvent>(e => { basEl = null; basPid = -1; }, TrickleDown.TrickleDown);
         }
         // Basışta çalan ses bu eylemin sesiydi: bir kez true döner (sonraki eylem yine kendi sesini çalar).
-        bool BasisCaldi() { if (Time.unscaledTime - basCaldiT >= .8f) return false; basCaldiT = -10; return true; }
+        bool BasisCaldi() { if (Saat.T - basCaldiT >= .8f) return false; basCaldiT = -10; return true; }
         void BasisCal()
         {
-            basCaldi = true; basCaldiT = Time.unscaledTime; tikKare = Time.frameCount;
+            basCaldi = true; basCaldiT = Saat.T; tikKare = Time.frameCount;
             string tur = UiSesTuru(basEl); root.sfx.UiSes(tur); Yerel.Hap(tur == "bas" ? "hit" : "tick");
         }
         // 2026-11-22 (yasin "tüm butonlarda tatmin edici ses"): ses türü öğenin sınıfından (Sfx.UiSes); öğesiz çağrılar pop çalar.

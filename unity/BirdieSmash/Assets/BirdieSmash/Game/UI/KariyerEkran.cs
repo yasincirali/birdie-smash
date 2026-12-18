@@ -113,8 +113,8 @@ namespace BirdieSmash.Game
             it = l.schedule.Execute(() =>
             {
                 if (l.panel == null) { it.Pause(); return; }
-                if (bas < 0) bas = Time.unscaledTime;
-                float t = Mathf.Clamp01((Time.unscaledTime - bas) / SURE), e = 1 - (1 - t) * (1 - t) * (1 - t);
+                if (bas < 0) bas = Saat.T;
+                float t = Mathf.Clamp01((Saat.T - bas) / SURE), e = 1 - (1 - t) * (1 - t) * (1 - t);
                 int n = t >= 1 ? ds : Mathf.RoundToInt(Mathf.Lerp(once, ds, e)); if (n != son) { son = n; l.text = yaz(n); } Kalite.Hareket();
                 if (t >= 1)
                 {

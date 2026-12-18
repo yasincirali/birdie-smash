@@ -527,7 +527,7 @@ namespace BirdieSmash.Game
         // Raket görünümünde raket yüzü en açık açı; geçişte kamera figürden rakete kayar.
         void Update()
         {
-            if (fig == null) return; float dt = Mathf.Min(.05f, Time.unscaledDeltaTime); bool rm = Ayar.reduce;
+            if (fig == null) return; float dt = Mathf.Min(.05f, Saat.Dt); bool rm = Ayar.reduce;
             // 2026-11-13 inceleme #3: figür artık durmadan 18°/sn dönmüyor. Dönen figürün yarı süresi sırtıydı (şapka, yüz,
             // Tüy harcanan eşya arkada) ve açı her kare değiştiği için "durağan vitrin çizilmez" kuralı hiç devreye girmiyordu:
             // Dolap açıkken 4× MSAA RT her kare çiziliyordu. Şimdi: açılışta bir tam tur (ilk izlenim, 3 sn yumuşak), sonra

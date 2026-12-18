@@ -418,7 +418,7 @@ namespace BirdieSmash.Game
         public static bool KayitKirli { get; private set; }
         public static bool DiskKirli;   // PrefsKayit.Set yazdı, kare sonunda tek PlayerPrefs.Save bekliyor (GameRoot.LateUpdate)
         public static float KayitT { get; private set; }
-        public static void KaydetSonra() { KayitKirli = true; KayitT = Time.unscaledTime + KAYIT_GECIK; }
+        public static void KaydetSonra() { KayitKirli = true; KayitT = Saat.T + KAYIT_GECIK; }
         public static void Kaydet()
         {
             KayitKirli = false;
