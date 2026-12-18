@@ -26,7 +26,7 @@ namespace BirdieSmash.Game
         int VW = 1080, VH = 1920;   // -bsvboy 886x1920 (App Store önizleme boyu) ya da 1080x1920 (sosyal; fragman bundan sığdırılır)
         int vFps = 30; string vDir, vDil = "tr"; Texture2D vTex; readonly StringBuilder vOlay = new StringBuilder();
         float vDuvar = 3000;   // klip başına gerçek zaman sınırı (sn): yazılım GL'de çok yavaşsa iş sınırını aşmasın
-        bool vSmac, vSesVar; float vServisBekle, vErisim; int vTemasOnce = -1; List<float> vSes; int vKanal = 2;
+        float vSmacT = -1; bool vSmac, vSesVar; float vServisBekle, vErisim; int vTemasOnce = -1; List<float> vSes; int vKanal = 2;
 
         IEnumerator VideoTuru()
         {
@@ -102,7 +102,7 @@ namespace BirdieSmash.Game
                     if (M.sonTip != null && M.rally != vTemasOnce) { vTemasOnce = M.rally; }
                     if (M.flow && !akis0) { akis0 = true; vOlay.AppendLine(ad + " " + ts + " AKIS"); }
                     if (M.okudun != ok0) { ok0 = M.okudun; vOlay.AppendLine(ad + " " + ts + " OKUDUN"); }
-                    if (vSmac) { vSmac = false; vOlay.AppendLine(ad + " " + ts + " SMAC ralli " + M.rally); }
+                    if (vSmac) { vSmac = false; vSmacT = t; vOlay.AppendLine(ad + " " + ts + " SMAC ralli " + M.rally); }
                     if (M.sc[0] != sc0) { sc0 = M.sc[0]; vOlay.AppendLine(ad + " " + ts + " SAYI_BEN " + M.sc[0] + "-" + M.sc[1]); }
                     if (M.sc[1] != sc1) { sc1 = M.sc[1]; vOlay.AppendLine(ad + " " + ts + " SAYI_RAKIP " + M.sc[0] + "-" + M.sc[1]); }
                 }
@@ -222,7 +222,9 @@ namespace BirdieSmash.Game
             root.AnaMenu(); yield return Bekle(10); MacKur(saha); var M = root.match;
             if (smacla) { M.sc[0] = 9; M.sc[1] = 7; }
             yield return Bekle(30);
-            float bitti = -1; int top0 = M.sc[0] + M.sc[1];
+            float bitti = -1; int top0 = M.sc[0] + M.sc[1]; vSmacT = -1; vSmac = false;
+            // r5: smaçlı ralli (K01/K02) smaç gelene kadar sürer (en çok 40 sn), smaçtan 2,5 sn sonra durur; smaçsız biterse yine süreye bakar.
+            if (smacla) { yield return Kaydet(ad, 40, t => vSmacT > 0 && t > vSmacT + 2.5f && t > 6, t => VBot(true)); rap.AppendLine("video " + ad + " · smaç " + (vSmacT > 0 ? vSmacT.ToString("F2") + " sn" : "YOK")); yield break; }
             yield return Kaydet(ad, sure, t => { if (bitti < 0 && M.sc[0] + M.sc[1] != top0 && t > sure * .5f) bitti = t; return bitti > 0 && t > bitti + 1.5f; }, t => VBot(smacla));
         }
 
