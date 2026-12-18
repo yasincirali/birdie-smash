@@ -64,9 +64,14 @@ namespace BirdieSmash.Game
             if (Sec("K07")) yield return VKariyer("K07_kariyer");
             if (Sec("K08")) yield return VOnline("K08_online");
             if (Sec("K09")) yield return VKazak("K09_kazak");
-            if (Sec("K10")) yield return VSayi("K10_can_salla", "can_salla", false);
-            if (Sec("K11")) yield return VSayi("K11_kar_topu", "kar_topu", false);
-            if (Sec("K12")) yield return VSayi("K12_havai_fisek", "fisek", false);
+            // r3: maç içi sayıda sevinç oynamıyor, yalnız maçı bitiren sayıda (zafer kamerası seyircinin arkasından geçiyor).
+            // K10–K12 artık Dolap › Sevinç vitrininde kazakla; maç sonu hâlleri K10M–K12M.
+            if (Sec("K10")) yield return VVitrinSevinc("K10_can_salla", "can_salla");
+            if (Sec("K11")) yield return VVitrinSevinc("K11_kar_topu", "kar_topu");
+            if (Sec("K12")) yield return VVitrinSevinc("K12_havai_fisek", "fisek");
+            if (Sec("K10M")) yield return VSayi("K10M_can_salla_mac", "can_salla", true);
+            if (Sec("K11M")) yield return VSayi("K11M_kar_topu_mac", "kar_topu", true);
+            if (Sec("K12M")) yield return VSayi("K12M_havai_fisek_mac", "fisek", true);
             if (Sec("K14")) yield return VSayi("K14_mac_sayisi", null, true);
             File.WriteAllText(Path.Combine(vDir, "olaylar.txt"), vOlay.ToString());
             Guvenli.test = false;
@@ -289,6 +294,24 @@ namespace BirdieSmash.Game
             ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(30); root.vitrin.Yenile(); yield return Bekle(20);
             yield return Kaydet(ad, 5.5f, null, t => { float u = Mathf.Clamp01((t - .6f) / 4f); root.vitrin.AciKoy(20 + Mathf.SmoothStep(0, 1, u) * 360); });
             Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.vitrin.Yenile();
+            ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+        }
+
+        // K10–K12: Dolap › Sevinç vitrini, kırmızı yılbaşı kazağıyla; hareket iki kez oynar (vitrin tüm boy), arada hafif dönüş.
+        IEnumerator VVitrinSevinc(string ad, string id)
+        {
+            root.AnaMenu(); yield return Bekle(10); var ui = root.ui; var vt = root.vitrin; if (ui == null || vt == null) yield break;
+            string d0 = Ayar.GORUNUM["desen"], r0 = Ayar.gear.renk, s0 = Ayar.KOZ[Kozmetik.SEVINC];
+            Ayar.gear.renk = "kirmizi"; Ayar.GearHesap(); Ayar.GORUNUM["desen"] = "kazak"; Ayar.KOZ[Kozmetik.SEVINC] = id; root.GorunumDegisti();
+            ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SEVINC); yield return Bekle(30); vt.Yenile(); yield return Bekle(20);
+            float sure = Mathf.Max(1.6f, PlayerView.SevincSure(id)); float son = -1;
+            yield return Kaydet(ad, sure * 2 + 1.4f, null, t =>
+            {
+                float bas = t < .4f ? -1 : t < .4f + sure + .3f ? .4f : .4f + sure + .3f;
+                if (bas > 0 && bas != son) { son = bas; vt.Sevinc(null); vt.Sevinc(id); if (vt.odak != Vitrin.TAM) vt.Odak(Vitrin.TAM); }
+                vt.AciKoy(20 + Mathf.Sin(t * .9f) * 12);
+            });
+            vt.Sevinc(null); Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.KOZ[Kozmetik.SEVINC] = s0; Ayar.GearHesap(); root.GorunumDegisti(); vt.Yenile();
             ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
 
