@@ -43,6 +43,7 @@ namespace BirdieSmash.Game
             vDir = Path.Combine(dir, "video_" + vDil + "_" + VW + "x" + VH); Directory.CreateDirectory(vDir);
             Ayar.dil = vDil; Ayar.wins = Mathf.Max(Ayar.wins, 5); Ayar.kosIpucu = true; Ayar.fps = false; Ayar.easy = true; Ayar.reduce = false;
             Ayar.antrenman = true; Ayar.model = "oyuncak"; Ayar.kamera = "yayin"; root.ModelDegisti(); root.KameraDegisti();
+            Ayar.target = 21;   // r2: ekran turunun 5 sayısıyla 9-7 kurulan ralli ve 5-4 sevinç sayıları maçı bitiriyordu (zafer ekranı)
             // Telefon kaydına benzesin: güvenli alan taklidi (6,9" 62/34 pt'nin 1080 genişliğe ölçeği).
             Guvenli.test = true; Guvenli.ust = 152; Guvenli.alt = 83; Guvenli.sol = 0; Guvenli.sag = 0;
             yield return Boyut(VW, VH);
@@ -96,6 +97,7 @@ namespace BirdieSmash.Game
                     if (M.sonTip != null && M.rally != vTemasOnce) { vTemasOnce = M.rally; }
                     if (M.flow && !akis0) { akis0 = true; vOlay.AppendLine(ad + " " + ts + " AKIS"); }
                     if (M.okudun != ok0) { ok0 = M.okudun; vOlay.AppendLine(ad + " " + ts + " OKUDUN"); }
+                    if (vSmac) { vSmac = false; vOlay.AppendLine(ad + " " + ts + " SMAC ralli " + M.rally); }
                     if (M.sc[0] != sc0) { sc0 = M.sc[0]; vOlay.AppendLine(ad + " " + ts + " SAYI_BEN " + M.sc[0] + "-" + M.sc[1]); }
                     if (M.sc[1] != sc1) { sc1 = M.sc[1]; vOlay.AppendLine(ad + " " + ts + " SAYI_RAKIP " + M.sc[0] + "-" + M.sc[1]); }
                 }
@@ -174,7 +176,7 @@ namespace BirdieSmash.Game
             vErisim += dt; if (vErisim < .1f + (float)rng.NextDouble() * .08f) return;
             bool duvar = M.op.imzaT > 0 && M.op.imzaId == "duvarblok";
             if (duvar) { M.SwipeShot(new SwipeInput { dx = 0, dy = -150, speed = .5f, R = 40, dist = 4, side = 1 }); vErisim = 0; return; }
-            if (smacla && R.over && Mathf.Abs(M.me.y - Court.NET) > 3 && M.rally >= 5) { M.energy = 1; M.SwipeShot(new SwipeInput { dx = 20, dy = -230, speed = 2.4f, R = 40, dist = 4, side = 1 }); vErisim = 0; return; }
+            if (smacla && R.over && Mathf.Abs(M.me.y - Court.NET) > 3 && M.rally >= 5) { M.energy = 1; M.SwipeShot(new SwipeInput { dx = 20, dy = -230, speed = 2.4f, R = 40, dist = 4, side = 1 }); vErisim = 0; vSmac = true; return; }
             if (smacla) M.energy = Mathf.Min(M.energy, .9f);
             double k = rng.NextDouble(); var sw = new SwipeInput { R = 40, dist = 4, side = rng.NextDouble() < .5 ? -1 : 1 };
             if (!cesit || k < .45) { sw.dx = (float)(rng.NextDouble() * 120 - 60); sw.dy = -(float)(170 + rng.NextDouble() * 60); sw.speed = 1.2f; }        // clear
