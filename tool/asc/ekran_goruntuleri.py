@@ -186,6 +186,14 @@ def main():
             if kare:
                 # 2026-12-18 (yasin: "9 dilde yükle"): yalnız bu sıradaki kare değişir, diğerleri ve sıra aynı kalır.
                 i = int(kare) - 1
+                if (len(eski) == 8 and (eski[7]["attributes"].get("fileName") or "").startswith(kare.zfill(2))
+                        and (eski[i]["attributes"].get("fileName") or "").startswith(kare.zfill(2))):
+                    # Yarıda kalan önceki koşudan sona eklenmiş kare: sil, sonra normal yola devam et
+                    print(f"  {loc} <- {d}/{boy} ({tip}): önceki koşudan sonda kalan kare bulundu"
+                          + (" (silinecek)" if a.kuru else ", siliniyor"))
+                    if not a.kuru:
+                        asc.istek("DELETE", f"/v1/appScreenshots/{eski[7]['id']}")
+                    eski = eski[:7]
                 if len(eski) != 7:
                     print(f"  {loc} <- {d}/{boy} ({tip}): sette {len(eski)} kare var, 7 bekleniyordu, ATLANDI")
                     hata_kare.append(f"{loc}/{boy}")
@@ -200,8 +208,10 @@ def main():
                 if a.kuru:
                     continue
                 yeni = yukle(asc, s["id"], yerel[(d, boy)][i])
+                # Sıralama isteği setteki kareleri ekleyip çıkaramaz (409): önce 8 kareyi yeni sırasıyla diz
+                # (yeni kare i. sırada, eskisi en sonda), sonra eskisini sil.
                 idler = [e["id"] for e in eski]
-                idler[i] = yeni
+                idler = idler[:i] + [yeni] + idler[i + 1:] + [idler[i]]
                 asc.istek("PATCH", f"/v1/appScreenshotSets/{s['id']}/relationships/appScreenshots",
                           {"data": [{"type": "appScreenshots", "id": x} for x in idler]})
                 asc.istek("DELETE", f"/v1/appScreenshots/{eski[i]['id']}")
