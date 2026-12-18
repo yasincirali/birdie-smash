@@ -675,10 +675,10 @@ namespace BirdieSmash.Game
             // (~900/sn) aşağı kayıp kapatır, değilse USS geçişiyle (.22 sn ease-out) yerine yaylanır (iOS sheet kalıbı, HIG Sheets).
             var sayfaV = altSayfa;
             float basY = 0, sonY = 0, sonT = 0, hiz = 0; bool cek = false;
-            tut.RegisterCallback<PointerDownEvent>(e => { basY = sonY = e.position.y; sonT = Time.unscaledTime; hiz = 0; cek = true; tut.CapturePointer(e.pointerId); AltSurukle(sayfaV, 0, true); });
+            tut.RegisterCallback<PointerDownEvent>(e => { basY = sonY = e.position.y; sonT = Saat.T; hiz = 0; cek = true; tut.CapturePointer(e.pointerId); AltSurukle(sayfaV, 0, true); });
             tut.RegisterCallback<PointerMoveEvent>(e =>
             {
-                if (!cek) return; float y = e.position.y, tn = Time.unscaledTime, dt = tn - sonT;
+                if (!cek) return; float y = e.position.y, tn = Saat.T, dt = tn - sonT;
                 if (dt > 0.0001f) hiz = Mathf.Lerp(hiz, (y - sonY) / dt, 0.5f); sonY = y; sonT = tn;
                 AltSurukle(sayfaV, Mathf.Max(0, y - basY), true);
             });

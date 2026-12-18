@@ -44,15 +44,15 @@ namespace BirdieSmash.Game
         }
         void KareHedefi()
         {
-            gucBak -= Time.unscaledDeltaTime; if (gucBak <= 0) { gucBak = 5; dusukGuc = Yerel.DusukGuc(); IsilBak(); }
+            gucBak -= Saat.Dt; if (gucBak <= 0) { gucBak = 5; dusukGuc = Yerel.DusukGuc(); IsilBak(); }
             bool oyunda = root != null && root.ekran == Ekran.Oyun && !root.paused;
             // Menü yalnız hareket sürerken yüksek hızda (2026-10-28, yasin "her yerde smooth"): kaydırma, sürükleme, USS geçişi
             // ya da perde HAREKET_SURE içinde olduysa ProMotion'da 120, durunca 60 (pil). Durağan menü eskisi gibi 60.
             // 2026-11-29 (yasin: "titrer kasar gibi kayıyor"): parmak ekranda durunca (yavaş kaydırmada duraklama) 0,5 sn sonra 60'a
             // iniyor, parmak yeniden kıpırdayınca 120'ye çıkıyordu; iOS her geçişte kare temposunu yeniden kurar, kaydırma sarsılır.
             // Parmak ekrandayken (Basili) hız düşmez; bırakınca HAREKET_SURE 1,5 sn: fiskeler arası 60'a inip geri çıkmaz.
-            if (Basili && (oyunda || Time.unscaledTime - hareketSon > 5f)) Basili = false;   // bırakış olayı kaçarsa (sahne değişimi) takılı kalmasın
-            bool menuHareket = !oyunda && (Basili || Time.unscaledTime - hareketSon < HAREKET_SURE || Time.unscaledTime - canliSon < HAREKET_SURE);
+            if (Basili && (oyunda || Saat.T - hareketSon > 5f)) Basili = false;   // bırakış olayı kaçarsa (sahne değişimi) takılı kalmasın
+            bool menuHareket = !oyunda && (Basili || Saat.T - hareketSon < HAREKET_SURE || Saat.T - canliSon < HAREKET_SURE);
             int hz = EkranHz(), hedef = 60;
             if ((oyunda || menuHareket) && !Kilitli && !yuksekKapali && !dusukGuc && Isil < 2 && Basamak == 2 && tavan == 2 && hz >= 90) hedef = Mathf.Min(120, hz);
             if (Application.targetFrameRate != hedef) { Cokme.Olay("hedef kare " + Application.targetFrameRate + " → " + hedef); Application.targetFrameRate = hedef; }
@@ -90,19 +90,19 @@ namespace BirdieSmash.Game
         // 8 sn: menüde gezinme boyunca 120'de sabit, uzun duruşta (pil) 60. Ağır iş eşiği AGIR_BEKLE ayrı, değişmedi.
         const float HAREKET_SURE = 8f, MENU_DURGUN = 3f; static float hareketSon = -99; public static bool Basili;
         // Menü bir şey kıpırdattığında çağırır (UiKok: dokunma/sürükleme/tekerlek/USS geçişi; Hud: perde).
-        public static void Hareket() { hareketSon = Time.unscaledTime; }
+        public static void Hareket() { hareketSon = Saat.T; }
         // 2026-11-19 (yasin: "sevinç hareketlerinin fps'lerini yükseltelim"): sevinç maç sonunda (Bitti) ve Dolap önizlemesinde
         // menü sayılıyordu, dokunulmadıkça 60 Hz'de kalıyordu; ProMotion'da kollar ve dans kesik görünüyordu. Sevinç oynarken
         // her kare çağrılır, hız yüksek basamağın koşullarıyla (ısı, düşük güç, basamak 2, ≥ 90 Hz) 120'ye çıkar. Hareket()'ten
         // ayrı: MenuDurgun'u bozmaz (Sfx ses sentezi sırası menü kıpırdamasını bekler, sevinci değil).
-        public static void Canli() { canliSon = Time.unscaledTime; }
+        public static void Canli() { canliSon = Saat.T; }
         static float canliSon = -99;
         // Menü son HAREKET_SURE içinde kıpırdamadı mı (Sfx ek ses sırası bunu bekler: kaydırma sırasında sentez yok, 2026-11-12).
         // 2026-11-29 (yasin: "sayfalarda kaydırırken kasıyor gibi"): eşik HAREKET_SURE (0,5 sn) idi. Kaydırırken iki fiske arası çoğu
         // zaman 0,5 sn'yi geçer; ağır işler (portre çizimi, Atölye arka plan kurulumu, vitrin RT'si, ses sentezi) tam o aralığa
         // düşüp bir sonraki dokunuşun ilk karelerini geciktiriyordu. Ağır iş artık 1,5 sn hiç kıpırtı olmayınca; 120 Hz eşiği aynı.
         const float AGIR_BEKLE = 1.5f;
-        public static bool MenuDurgun { get { return !Basili && Time.unscaledTime - hareketSon >= AGIR_BEKLE; } }
+        public static bool MenuDurgun { get { return !Basili && Saat.T - hareketSon >= AGIR_BEKLE; } }
 
         public static Kalite Kur(GameObject g, Camera cam)
         {
