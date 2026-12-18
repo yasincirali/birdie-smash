@@ -260,7 +260,7 @@ namespace BirdieSmash.Game
         public bool Dondur;
         void Update()
         {
-            if (!Dondur) Goster(Mathf.Min(.05f, Time.unscaledDeltaTime));
+            if (!Dondur) Goster(Mathf.Min(.05f, Saat.Dt));
             if (ph != sonPh) { sonPh = ph; durgun = durgun > 0 ? 1 : 0; } else durgun++;   // nefes adımı tek kare; figür kurulumu (Yenile/Ac durgun=0) iki kare
             bool ciz = durgun < 2; if (kam.enabled != ciz) kam.enabled = ciz;
         }

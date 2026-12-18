@@ -1,0 +1,133 @@
+name: Unity — tanıtım videosu kayıtları
+
+# 2026-12-18 (yasin, sesli: "videoları çekmek istiyorum ama zamanım yok; bulutta açtırıp videoyu kendisi alsın"). Linux
+# oyuncusu bir kez derlenir, tool/video/kayit.txt'nin her satırı ayrı işte xvfb + Mesa altında `-bskip video` ile koşar
+# (Game/VideoTuru.cs): oyun kendi kendine oynar, kareler sabit 30 fps saatle yazılır, ffmpeg MP4'e çevirir. Klipler
+# `ekran-sonuc` dalına r<run>/video/ altına yazılır (bulut oturumu oradan çeker). TestFlight'a ve mağazaya dokunmaz.
+# Tetik: `video/**` dallarına push ya da elle.
+
+on:
+  push:
+    branches: ['video/**']
+    paths: ['unity/**', 'tool/video/**', '.github/workflows/unity-video.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: unity-video-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matris: ${{ steps.m.outputs.matris }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          satir = [l.split() for l in open('tool/video/kayit.txt', encoding='utf-8') if l.strip() and not l.startswith('#')]
+          m = [{'dil': d, 'boy': b, 'klip': k, 'ad': f'{d}_{b}_{k.replace(",", "-")}'} for d, b, k in satir]
+          print('matris=' + json.dumps({'include': m}))
+          PY
+
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Disk aç
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+      - name: Unity Library önbelleği (geri yükle)
+        uses: actions/cache/restore@v4
+        with:
+          path: unity/BirdieSmash/Library
+          key: unity-library-linux-v2-${{ hashFiles('unity/BirdieSmash/Assets/**', 'unity/BirdieSmash/Packages/**') }}
+          restore-keys: |
+            unity-library-linux-v2-
+      - name: Unity Linux oyuncusu
+        uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          targetPlatform: StandaloneLinux64
+          projectPath: unity/BirdieSmash
+          buildMethod: BirdieSmash.EditorTools.CiBuild.Linux
+          buildName: BirdieSmash
+          versioning: None
+      - name: Unity Library önbelleği (kaydet)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: unity/BirdieSmash/Library
+          key: unity-library-linux-v2-${{ hashFiles('unity/BirdieSmash/Assets/**', 'unity/BirdieSmash/Packages/**') }}
+      - name: Oyuncuyu paketle
+        run: sudo tar -C build -czf oyuncu.tgz StandaloneLinux64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oyuncu
+          path: oyuncu.tgz
+          retention-days: 2
+
+  kayit:
+    needs: [plan, derle]
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matris) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: oyuncu
+      - name: Araçlar
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa ffmpeg pulseaudio > /dev/null
+          tar -xzf oyuncu.tgz && chmod -R a+rwX StandaloneLinux64
+      - name: Kayıt (xvfb, yazılım GL, sabit kare saati)
+        run: |
+          EXE=$(ls StandaloneLinux64/BirdieSmash* | grep -v '_Data' | head -1)
+          O="$RUNNER_TEMP/v"; mkdir -p "$O"
+          # Ses: boş çıkış aygıtı; AudioRenderer oyunun karıştırıcısını kare saatinde okur. Açılmazsa klip sessiz kalır.
+          pulseaudio -D --exit-idle-time=-1 --system=false || true
+          pactl load-module module-null-sink sink_name=bos || true
+          export LIBGL_ALWAYS_SOFTWARE=1
+          W=${{ matrix.boy }}; WW=${W%x*}; WH=${W#*x}
+          timeout 19000 xvfb-run -a -s "-screen 0 $((WW + 100))x$((WH + 100))x24" "$EXE" -screen-width $WW -screen-height $WH -screen-fullscreen 0 \
+            -force-glcore -logFile "$O/player.log" -bsekran "$O" -bskip video -bsvdil ${{ matrix.dil }} -bsvboy ${{ matrix.boy }} -bsvfps 30 \
+            -bsvsadece "${{ matrix.klip }}" || echo "oyuncu çıkış kodu $?"
+          cat "$O/rapor.txt" || true
+          grep -E "EkranTuru|Exception|Error" "$O/player.log" | grep -v ALSA | tail -30 || true
+      - name: MP4
+        run: |
+          O="$RUNNER_TEMP/v"
+          for d in "$O"/video_*/*/; do
+            [ -f "$d/00000.jpg" ] || continue
+            if [ -s "$d/ses.wav" ]; then A=(-i "$d/ses.wav" -c:a aac -b:a 192k -shortest); else A=(); fi
+            ffmpeg -loglevel error -y -framerate 30 -i "$d/%05d.jpg" "${A[@]}" -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p -movflags +faststart "${d%/}.mp4"
+            # İlk, orta ve son kare: hızlı göz atma için.
+            n=$(ls "$d"/*.jpg | wc -l); cp "$d/00000.jpg" "${d%/}_ilk.jpg"; cp "$(ls "$d"/*.jpg | sed -n "$((n / 2 + 1))p")" "${d%/}_orta.jpg"; cp "$(ls "$d"/*.jpg | tail -1)" "${d%/}_son.jpg"
+            rm -rf "$d"
+          done
+          ls -la "$O"/video_* || true
+      - name: ekran-sonuc dalına yaz
+        if: always()
+        run: |
+          git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"
+          git fetch origin ekran-sonuc
+          W="$RUNNER_TEMP/sonuc"; git worktree add -B ekran-sonuc "$W" origin/ekran-sonuc
+          D="r${{ github.run_number }}-video/${{ matrix.ad }}"; mkdir -p "$W/$D"
+          cp -r "$RUNNER_TEMP/v/." "$W/$D/" || true; rm -f "$W/$D/player.log"
+          tail -c 200000 "$RUNNER_TEMP/v/player.log" > "$W/$D/player_son.log" 2>/dev/null || true
+          echo "${{ github.sha }}" > "$W/$D/sha.txt"
+          cd "$W" && git add "$D" && git commit -qm "video $D (${{ github.sha }})"
+          for i in 1 2 3 4 5 6 7 8; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc; done

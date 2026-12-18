@@ -187,13 +187,13 @@ namespace BirdieSmash.Game
         // Tik sesiyle verilir. Kare hızı: durak değişimi Kalite.Hareket() ile menüyü kısa süre 120 Hz'e alır.
         VisualElement cekmece, cekmeceIc, cekmeceTutamak, dolapKok; bool dolapTam, tBasili; Vector2 tBas; float tBasT;
         const float TUTAMAK_ESIK = 24, TUTAMAK_DOKUNUS = 8;
-        void TutamakBas(PointerDownEvent e) { tBasili = true; tBas = e.position; tBasT = Time.unscaledTime; cekmeceTutamak.CapturePointer(e.pointerId); e.StopPropagation(); }
+        void TutamakBas(PointerDownEvent e) { tBasili = true; tBas = e.position; tBasT = Saat.T; cekmeceTutamak.CapturePointer(e.pointerId); e.StopPropagation(); }
         void TutamakBirak(PointerUpEvent e)
         {
             if (!tBasili) return; tBasili = false; cekmeceTutamak.ReleasePointer(e.pointerId);
             float dy = e.position.y - tBas.y;
             if (dolapIncele) { if (dy < -TUTAMAK_ESIK || Mathf.Abs(dy) < TUTAMAK_DOKUNUS) DolapIncele(false); return; }   // kapalı: yukarı ya da dokunuş açar
-            if (Mathf.Abs(dy) < TUTAMAK_DOKUNUS && Time.unscaledTime - tBasT < .4f) { DolapTam(!dolapTam, true); return; }   // dokunuş: yarım ↔ tam
+            if (Mathf.Abs(dy) < TUTAMAK_DOKUNUS && Saat.T - tBasT < .4f) { DolapTam(!dolapTam, true); return; }   // dokunuş: yarım ↔ tam
             if (dy < -TUTAMAK_ESIK) DolapTam(true, true);
             else if (dy > TUTAMAK_ESIK) { if (dolapTam) DolapTam(false, true); else DolapIncele(true); }   // yarımdan aşağı: çekmece kapanır, figür bütün alan
         }
@@ -290,7 +290,7 @@ namespace BirdieSmash.Game
                 root.vitrin.kisiyor = true; root.vitrin.suruk = true; root.vitrin.v = 0; root.vitrin.rv = 0; vitrinIm.CapturePointer(e.pointerId); e.StopPropagation(); return;
             }
             vId = e.pointerId; vPos = e.position;
-            var vt = root.vitrin; vt.suruk = true; vBasili = true; vSonX = e.position.x; vSonT = Time.unscaledTime; vBas = e.position; vBasT = vSonT;
+            var vt = root.vitrin; vt.suruk = true; vBasili = true; vSonX = e.position.x; vSonT = Saat.T; vBas = e.position; vBasT = vSonT;
             vitrinIm.CapturePointer(e.pointerId); e.StopPropagation();
         }
         void VitrinSurukle(PointerMoveEvent e)
@@ -304,7 +304,7 @@ namespace BirdieSmash.Game
             }
             if (e.pointerId != vId) return; vPos = e.position;
             var vt = root.vitrin; if (!vBasili) return; float w = Mathf.Max(1, vitrinIm.layout.width);
-            float dx = e.position.x - vSonX, dt = Mathf.Max(.008f, Time.unscaledTime - vSonT); float deg = dx / w * 360; vSonX = e.position.x; vSonT = Time.unscaledTime;
+            float dx = e.position.x - vSonX, dt = Mathf.Max(.008f, Saat.T - vSonT); float deg = dx / w * 360; vSonX = e.position.x; vSonT = Saat.T;
             if (vt.hedefGec >= 1) { vt.ra += deg; vt.rv = deg / dt; } else { vt.a += deg; vt.v = deg / dt; }
         }
         void VitrinIptal() { if (kisma) KisBitir(); kisma = false; kId = -1; if (!vBasili) return; vBasili = false; root.vitrin.suruk = false; }
@@ -315,7 +315,7 @@ namespace BirdieSmash.Game
             if (e.pointerId != vId) { if (vitrinIm.HasPointerCapture(e.pointerId)) vitrinIm.ReleasePointer(e.pointerId); return; }
             var vt = root.vitrin; if (!vBasili) { vitrinIm.ReleasePointer(e.pointerId); return; } vBasili = false; vt.suruk = false; vitrinIm.ReleasePointer(e.pointerId);
             Vector2 vp; var lp = vitrinIm.WorldToLocal(e.position); var lb = vitrinIm.WorldToLocal(vBas);
-            bool dokunus = (lp - lb).magnitude < 8 && Time.unscaledTime - vBasT < .4f;
+            bool dokunus = (lp - lb).magnitude < 8 && Saat.T - vBasT < .4f;
             float W = vitrinIm.layout.width, H = vitrinIm.layout.height; float s = Mathf.Max(W / vt.rt.width, H / vt.rt.height), dw = vt.rt.width * s, dh = vt.rt.height * s;
             var dv = VitrinVp(lp); bool raketV = false;
             if (dokunus && vt.hedefGec < 1 && vt.RaketYeri(out vp))
@@ -327,7 +327,7 @@ namespace BirdieSmash.Game
             // Çift dokunuş yalnız raket dokunuşunun dışında ve yakınken iş görür; tek dokunuşa gecikme eklenmez.
             if (dokunus && !raketV && vt.hedefGec < 1)
             {
-                float t = Time.unscaledTime;
+                float t = Saat.T;
                 if (sonDokT >= 0 && t - sonDokT < .3f && (lp - sonDokP).magnitude <= 12 && vt.yakin != 1) { vt.yakin = 1; vt.sonumT = .8f; sonDokT = -1; Tik(); YakinYaziTazele(); }
                 else { sonDokT = t; sonDokP = lp; }
             }
@@ -970,8 +970,8 @@ namespace BirdieSmash.Game
         {
             int tmin, tmax; Gear.TelAralik(Ayar.gear.raket, out tmin, out tmax);
             bool sinir = (eski <= tmax) != (yeni <= tmax) || (eski >= tmin) != (yeni >= tmin);
-            if (sinir) { Yerel.Hap("poor"); if (tik) root.sfx.TelTik(yeni); telTikT = Time.unscaledTime; return; }
-            if (!tik || Time.unscaledTime - telTikT < .025f) return; telTikT = Time.unscaledTime;
+            if (sinir) { Yerel.Hap("poor"); if (tik) root.sfx.TelTik(yeni); telTikT = Saat.T; return; }
+            if (!tik || Saat.T - telTikT < .025f) return; telTikT = Saat.T;
             Yerel.Hap("tick"); root.sfx.TelTik(yeni);
         }
         void TelBitti()

@@ -430,7 +430,7 @@ namespace BirdieSmash.Game
             int m = Mathf.Max(2, Mathf.RoundToInt(N * n)); float c0 = -Mathf.PI / 2, half = n * Mathf.PI;   // kameraya bakan nokta: dünya -z
             ringFg.positionCount = n > .01f ? m + 1 : 0;
             for (int i = 0; i <= m && n > .01f; i++) { float a = c0 - half + 2 * half * i / m; ringFg.SetPosition(i, new Vector3(Mathf.Cos(a) * R, .012f, Mathf.Sin(a) * R)); }
-            float nab = n < .2f && !reduce ? .55f + .45f * Mathf.Sin(Time.unscaledTime * 1000 / 110f) : 1;
+            float nab = n < .2f && !reduce ? .55f + .45f * Mathf.Sin(Saat.T * 1000 / 110f) : 1;
             var col = n < .4f ? Kit.Hex("#ff9f7a") : Kit.Hex("#7ad7ff"); col.a = ringA * (n < .4f ? nab : 1);
             ringFg.startColor = ringFg.endColor = col;
         }

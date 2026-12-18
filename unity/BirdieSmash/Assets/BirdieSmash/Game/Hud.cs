@@ -247,7 +247,7 @@ namespace BirdieSmash.Game
 
         void Update()
         {
-            float d = Time.unscaledDeltaTime; for (int i = floats.Count - 1; i >= 0; i--) { floats[i].a += d; if (floats[i].a > 1.2f) floats.RemoveAt(i); }
+            float d = Saat.Dt; for (int i = floats.Count - 1; i >= 0; i--) { floats[i].a += d; if (floats[i].a > 1.2f) floats.RemoveAt(i); }
             if (ogrMsgT > 0) ogrMsgT -= d;
             ralliPop = Mathf.Max(0, ralliPop - d * 4); pop[0] = Mathf.Max(0, pop[0] - d * 3); pop[1] = Mathf.Max(0, pop[1] - d * 3); flash = Mathf.Max(0, flash - d * 3f);
             for (int i = cams.Count - 1; i >= 0; i--) { var c = cams[i]; c.z += d; cams[i] = c; if (c.z > .5f) cams.RemoveAt(i); }
@@ -496,7 +496,7 @@ namespace BirdieSmash.Game
                 if (root.ekran != Ekran.Bitti) Play(M);
                 if (root.geriT > 0 && !root.paused && root.ekran == Ekran.Oyun) GeriCiz();
                 // Duraklat açılış anı (2026-11-23 inceleme, fikir 17:06 #2 ve #5): önbellek her duraklatta bir kez kurulur, solma buradan sayar.
-                if (root.paused != pzAcik) { pzAcik = root.paused; pzBilgi = null; if (pzAcik) { pzT = Time.unscaledTime; Kalite.Hareket(); } }
+                if (root.paused != pzAcik) { pzAcik = root.paused; pzBilgi = null; if (pzAcik) { pzT = Saat.T; Kalite.Hareket(); } }
                 if (root.paused) Pause(M);
                 if (root.ekran == Ekran.Bitti) Over(M);
                 if (cikSor) { if (root.ekran == Ekran.Oyun && root.mod == Mod.Online && M.uzak != null && !M.over) CikCiz(); else cikSor = false; }
@@ -543,7 +543,7 @@ namespace BirdieSmash.Game
             if (!ogr)
             {
                 // Maç sayısı nabzı (2026-11-06 ek tur fikir 4): maç sayısındaki tarafın sayısı 1,1 Hz yavaş nabız (±7 %); hareketi azaltta yok.
-                float nb = macSayisiYan >= 0 && !Ayar.reduce ? .07f * (.5f + .5f * Mathf.Sin(Time.unscaledTime * 7f)) : 0;
+                float nb = macSayisiYan >= 0 && !Ayar.reduce ? .07f * (.5f + .5f * Mathf.Sin(Saat.T * 7f)) : 0;
                 // 2026-11-11 inceleme (fikir 18:05 #2): pop ve nabız artık yazı boyunu değiştirmiyor. Önce her karede 24→36 px arası
                 // her tam sayı boyda yeniden yazılıyordu: dinamik TTF her yeni boyu atlasa rasterleştiriyor, atlas dolunca tam sayı
                 // alınan karede yeniden kuruluyordu; büyüme de 1 px'lik basamaklarla titriyordu. Şimdi tek boy (36·fu, tepe boyu, keskin)
@@ -555,7 +555,7 @@ namespace BirdieSmash.Game
                 // Servis noktası (2026-11-14 inceleme, fikir 07:05 #4): ralli sisteminde servis sayıyı kazanana geçer; nokta önce tek
                 // karede öbür yana ışınlanıyordu. Şimdi 0,2 sn ease-out kayar, varışta 0,15 sn 1,4× pop; servis sana geçince tık
                 // titreşimi (ses yok). Hareketi azaltta anında, tık kalır. Zaman damgasıyla: OnGUI karede birden çok çağrılır.
-                float svHx = M.server == "me" ? -54 : 50, svNow = Time.unscaledTime;
+                float svHx = M.server == "me" ? -54 : 50, svNow = Saat.T;
                 if (servisM != M) { servisM = M; servisSon = M.server; servisBas = svHx; servisT0 = -9; }
                 else if (servisSon != M.server)
                 {
@@ -632,11 +632,11 @@ namespace BirdieSmash.Game
                 if (M.energy > 0)
                 {
                     GUI.BeginGroup(new Rect(ry.x, ry.y, ry.width * Mathf.Min(1, M.energy), ry.height));
-                    var dr = Kit.Hex(DOLU_HUD); dr.a = Ayar.reduce ? 1 : .75f + .25f * Mathf.Sin(Time.unscaledTime * 1000 / 160);
+                    var dr = Kit.Hex(DOLU_HUD); dr.a = Ayar.reduce ? 1 : .75f + .25f * Mathf.Sin(Saat.T * 1000 / 160);
                     Boya(new Rect(0, 0, ry.width, ry.height), hudRay, dol ? dr : Kit.Hex(SEN_HUD));
                     GUI.EndGroup();
                 }
-                if (isaret) { float nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(Time.unscaledTime * 6); Cerceve(new Rect(lx - 10 * u, by - 13 * u, rx - lx + 20 * u, 26 * u), new Color(.85f, 1, .35f, nab), 3); }
+                if (isaret) { float nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(Saat.T * 6); Cerceve(new Rect(lx - 10 * u, by - 13 * u, rx - lx + 20 * u, 26 * u), new Color(.85f, 1, .35f, nab), 3); }
                 // Nefes çubuğu (2026-12-17, yasin: "yorgunluk halkasıyla topa vuruş daralan halkası çakışıyor"; seçim "Alta taşı").
                 // Oyuncunun kendi nefesi artık ayak altında halka değil, smaç gücü çubuğunun üstünde ince bir çubuk: iniş halkası
                 // (ShuttleView, 0,96 → 0,32 m daralır) ve vuruş sonrası güç yayı (YAY_R .55) ayak altında tek başına kalır. Rakibin
@@ -645,11 +645,11 @@ namespace BirdieSmash.Game
                 // adımında dolu olsa da görünür. Durum Repaint'te ilerler (OnGUI karede birkaç kez çalışır).
                 bool nIsaret = ogr && M.OgrA() != null && M.OgrA().bilgi == "nefes";
                 float nf = M.me != null ? Mathf.Clamp01(M.me.nefes) : 1;
-                if (Event.current.type == EventType.Repaint) nefesA = Mathf.Clamp01(nefesA + (nf < .985f || nIsaret ? 1 : -1) * Time.unscaledDeltaTime * 3.6f);
+                if (Event.current.type == EventType.Repaint) nefesA = Mathf.Clamp01(nefesA + (nf < .985f || nIsaret ? 1 : -1) * Saat.Dt * 3.6f);
                 if (nefesA > 0)
                 {
                     var ns = Stil(leftB, Mathf.RoundToInt(11 * fu)); var nr = new Rect(bx, by - 15 * u, bw, 6 * u);
-                    float nnab = nf < .2f && !Ayar.reduce ? .55f + .45f * Mathf.Sin(Time.unscaledTime * 1000 / 110f) : 1;
+                    float nnab = nf < .2f && !Ayar.reduce ? .55f + .45f * Mathf.Sin(Saat.T * 1000 / 110f) : 1;
                     var nc = nf < .4f ? Kit.Hex("#ff9f7a") : Kit.Hex("#7ad7ff"); nc.a = nefesA * (nf < .4f ? nnab : 1);
                     var nlc = nf < .4f ? Kit.Hex("#ff9f7a") : Kit.Hex(SOLUK_HUD); nlc.a = nefesA; GUI.color = nlc;
                     Etk(new Rect(lx, by - 20 * u, lw + 4 * u, 16 * u), L.T("Nefes"), ns); GUI.color = Color.white;
@@ -660,7 +660,7 @@ namespace BirdieSmash.Game
                         Boya(new Rect(0, 0, nr.width, nr.height), hudRay, nc);
                         GUI.EndGroup();
                     }
-                    if (nIsaret) { float nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(Time.unscaledTime * 6); Cerceve(new Rect(lx - 10 * u, by - 24 * u, rx - lx + 20 * u, 20 * u), new Color(.85f, 1, .35f, nab), 3); }
+                    if (nIsaret) { float nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(Saat.T * 6); Cerceve(new Rect(lx - 10 * u, by - 24 * u, rx - lx + 20 * u, 20 * u), new Color(.85f, 1, .35f, nab), 3); }
                 }
             }
             float nefesK = 14 * u * nefesA;   // nefes çubuğu görünürken üstündeki ipucu ve ölçüm kartı onunla birlikte yukarı kayar
@@ -812,7 +812,7 @@ namespace BirdieSmash.Game
         {
             Reach I; if (M.s == null || !M.ReachInfo(out I)) return;
             var sp = root.cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, M.s.z)); if (sp.z < 0) return; float px = sp.x, py = H - sp.y, R = root.HitR() * RefK;
-            float pul = Ayar.reduce ? 1 : 1 + Mathf.Sin(Time.unscaledTime * 1000 / 60) * .06f;
+            float pul = Ayar.reduce ? 1 : 1 + Mathf.Sin(Saat.T * 1000 / 60) * .06f;
             Tex(new Rect(px - R * 1.3f, py - R * 1.3f, R * 2.6f, R * 2.6f), glow, new Color(.85f, 1, .35f, .35f));
             // Biçim de anlam taşır (2026-10-29, renk körü; etiket 3 galibiyetten sonra söndüğü için tek ipucu halka):
             // düz halka = normal vuruş, kesik halka = uzan (uzak top), çift halka = file üstü (öldürücü vuruş).
@@ -899,8 +899,8 @@ namespace BirdieSmash.Game
         int gyNo = -1; float gyT = -9, gySp; bool gyTam;
         void GucYayi(Match M)
         {
-            if (M.vurusNo != gyNo) { gyNo = M.vurusNo; if (M.vurusNo > 0) { gyT = Time.unscaledTime; gySp = M.sonHiz; gyTam = M.sonQ == "perfect"; } else gyT = -9; }
-            float a = Time.unscaledTime - gyT; if (a > .87f || M.me == null) return;
+            if (M.vurusNo != gyNo) { gyNo = M.vurusNo; if (M.vurusNo > 0) { gyT = Saat.T; gySp = M.sonHiz; gyTam = M.sonQ == "perfect"; } else gyT = -9; }
+            float a = Saat.T - gyT; if (a > .87f || M.me == null) return;
             float op = .75f * (a < .62f ? 1 : 1 - (a - .62f) / .25f), dol = Ayar.reduce ? 1 : 1 - Mathf.Pow(1 - Mathf.Clamp01(a / .12f), 2);
             int lv = gySp < .75f ? 1 : gySp <= 1.7f ? 2 : 3;
             for (int i = 0; i < 3; i++)
@@ -935,7 +935,7 @@ namespace BirdieSmash.Game
         {
             var s = M.s; if (s == null || s.from != "me" || M.Dril != null || s.dead) { kuyTop = null; return; }
             if (s != kuyTop) { kuyTop = s; kuyN = 0; }
-            float now = Time.unscaledTime, a = now - gyT; if (a > .45f) return;
+            float now = Saat.T, a = now - gyT; if (a > .45f) return;
             if (Event.current.type == EventType.Repaint)
             {
                 if (kuyN == kuyP.Length) { for (int i = 1; i < kuyN; i++) { kuyP[i - 1] = kuyP[i]; kuyT[i - 1] = kuyT[i]; } kuyN--; }
@@ -979,7 +979,7 @@ namespace BirdieSmash.Game
         int izNo = -1; float izT = -9; string izAd; int izSinif; Vector2 izYer;
         void Iz(Match M)
         {
-            var tr = root.ParmakIzi; bool hit = root.ParmakVurdu; float nowS = Time.unscaledTime;
+            var tr = root.ParmakIzi; bool hit = root.ParmakVurdu; float nowS = Saat.T;
             if (hit && M.vurusNo != izNo && tr.Count > 0)
             {
                 izNo = M.vurusNo; izT = nowS; izSinif = IzSinif(M.sonTip, M.sonSlice); var q = tr[tr.Count - 1]; izYer = new Vector2(q.x * RefK, q.y * RefK);
@@ -1060,7 +1060,7 @@ namespace BirdieSmash.Game
             var o = M.drOlcum; if (o == null) return;
             if (M.drOlcumNo != vkNo)
             {
-                vkNo = M.drOlcumNo; vkT = Time.unscaledTime;
+                vkNo = M.drOlcumNo; vkT = Saat.T;
                 vk1 = (o.hedef ? "✓ " : "✗ ") + L.T(o.ad) + " · " + (o.hedef ? L.T("hedefte") : L.T(o.neden ?? "Alana düşmedi"));
                 var p = new List<string>();
                 if (!o.file && !float.IsNaN(o.gec)) p.Add(L.T("Fileyi {0} cm geçti", Mathf.Max(0, Mathf.RoundToInt(o.gec * 100))));
@@ -1068,7 +1068,7 @@ namespace BirdieSmash.Game
                 p.Add(L.T("{0} km/s", Mathf.RoundToInt(o.hiz)));
                 vk2 = string.Join(" · ", p.ToArray());
             }
-            float t = Time.unscaledTime - vkT; if (t > 3.5f) return;
+            float t = Saat.T - vkT; if (t > 3.5f) return;
             float a = Ayar.reduce ? 1 : Mathf.Clamp01(Mathf.Min(t / .15f, (3.5f - t) / .4f));
             float w = rx - lx, iw = w - 24 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var s2 = Sigdir(Stil(left, Mathf.RoundToInt(12 * fu)), vk2, iw);
             float h1 = s1.CalcSize(Ic(vk1)).y, h2 = s2.CalcSize(Ic(vk2)).y, h = h1 + h2 + 16 * u; var r = new Rect(lx, alt - h, w, h);
@@ -1090,7 +1090,7 @@ namespace BirdieSmash.Game
         // Antrenman: canlı parmak izi (kesikli yol + onu izleyen nokta), bilgi adımı çerçevesi, antrenör çağrısı.
         void OgrIz(Match M)
         {
-            var o = M.ogr; var a = M.OgrA(); if (a == null || root.paused) return; float now = Time.unscaledTime, nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(now * 6), K = RefK;
+            var o = M.ogr; var a = M.OgrA(); if (a == null || root.paused) return; float now = Saat.T, nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(now * 6), K = RefK;
             if (a.bilgi != null)
             {
                 // nefes adımı alttaki nefes çubuğunu gösterir (çerçeve smaç gücü bloğunda), ok çubuğun üstüne iner
@@ -1421,10 +1421,10 @@ namespace BirdieSmash.Game
             float s = Mathf.Min(W / 390f, H / 844f), kt = W / H < .62f ? Mathf.Max(s, 11f / 12f * W / 375f) : s, k = kt * Ayar.YaziK; YayinStil(s, k);
             // Kamera önizlemesi (2026-11-11 inceleme, fikir 21:05 #2): açı çipine dokununca örtü 0,6 sn %30'a iner ki yeni açı arkada
             // görülsün, sonra 0,25 sn'de geri koyulaşır. Hareketi azaltta da aynı (yalnız saydamlık, hareket yok).
-            float kd = kameraOnizT < 0 ? 9 : Time.unscaledTime - kameraOnizT, oa = kd < .6f ? .30f : kd < .85f ? Mathf.Lerp(.30f, .86f, (kd - .6f) / .25f) : .86f;
+            float kd = kameraOnizT < 0 ? 9 : Saat.T - kameraOnizT, oa = kd < .6f ? .30f : kd < .85f ? Mathf.Lerp(.30f, .86f, (kd - .6f) / .25f) : .86f;
             // 2026-11-23 inceleme (fikir 17:06 #5): duraklat bir karede beliriyordu (maç → örtü sert kesme). 0,15 sn'de örtü ve içerik
             // birlikte solarak gelir (oyuncunun sık tetiklediği eylem, kısa); düğmeler solma bitmeden de çalışır. Hareketi azaltta anında.
-            float fa = Ayar.reduce ? 1 : Mathf.Clamp01((Time.unscaledTime - pzT) / .15f); oa *= fa;
+            float fa = Ayar.reduce ? 1 : Mathf.Clamp01((Saat.T - pzT) / .15f); oa *= fa;
             var o0 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, oa); GUI.DrawTexture(new Rect(-W, 0, W * 3, H), Texture2D.whiteTexture); GUI.color = o0;
             float x = ColX, w = ColW, bh = Mathf.Max(BH, 50 * s), gap = 10 * s;
             string bas = L.T("Duraklatıldı"); var bst = Sigdir(aSkor, bas, w);
@@ -1467,7 +1467,7 @@ namespace BirdieSmash.Game
                 {
                     string id = GameRoot.KAMERA_SIRA[i]; bool sec = Ayar.kamera == id; var cr = new Rect(x + i * (cw + cg), y, cw, bh);
                     if (ADugme(cr, (sec ? "✓ " : "") + L.T(GameRoot.KAMERA_AD[i]), (sec ? 1 : .85f) * fa) && !sec)
-                    { Ayar.kamera = id; Ayar.KaydetSonra(); root.KameraDegisti(); kameraOnizT = Time.unscaledTime; Kalite.Hareket(); }
+                    { Ayar.kamera = id; Ayar.KaydetSonra(); root.KameraDegisti(); kameraOnizT = Saat.T; Kalite.Hareket(); }
                     if (sec) KutuCiz(cr, aKutuLimon, fa);
                 }
                 y += bh + gap;
@@ -1477,14 +1477,14 @@ namespace BirdieSmash.Game
             // "Emin misin? Bir kez daha dokun" yazısına çevirir (renk + yazı, yalnız renk değil); 2,5 sn içinde ikinci dokunuş
             // başlatır, süre geçerse düğme eski hâline döner. 0–0'da onay yok (kaybedilecek bir şey yok). Simge sırası önerisi
             // reddedildi: yazılı üç satır her dilde daha okunur.
-            bool ilerledi = M.Dril != null ? M.ogr != null && M.ogr.dene > 0 : M.sc[0] + M.sc[1] > 0, onay = bastanOnayT >= 0 && Time.unscaledTime - bastanOnayT < 2.5f;
+            bool ilerledi = M.Dril != null ? M.ogr != null && M.ogr.dene > 0 : M.sc[0] + M.sc[1] > 0, onay = bastanOnayT >= 0 && Saat.T - bastanOnayT < 2.5f;
             var rb = new Rect(x, y, w, bh);
             bool bastan = ADugme(rb, L.T(onay ? "Emin misin? Bir kez daha dokun" : "Maçı baştan başlat"), fa);
             if (onay) KutuCiz(rb, aKutuLimon, fa);   // lacivert kutunun üstüne turuncu çerçeve
             if (bastan)
             {
                 if (!ilerledi || onay) { bastanOnayT = -1; root.TekrarOyna(); }
-                else { bastanOnayT = Time.unscaledTime; Yerel.Hap("tick"); }
+                else { bastanOnayT = Saat.T; Yerel.Hap("tick"); }
             }
             y += bh + gap;
             if (ADugme(new Rect(x, y, w, bh), L.T("Ana menü"), fa)) root.AnaMenu();
@@ -1656,17 +1656,17 @@ namespace BirdieSmash.Game
             if (od != null) return SvT(od) + (od.sonra > od.once ? SV_GELIS : 0);
             int k = YeniYildizSon(); return k > 0 ? YildizAn(k - 1) + .28f : .55f;   // ödülsüz kart (antrenman, online): yıldızlar ya da solma
         }
-        bool SahneSuruyor { get { return overAcik && !Ayar.reduce && Time.unscaledTime - overT0 < SahneSonT(root.odul); } }
+        bool SahneSuruyor { get { return overAcik && !Ayar.reduce && Saat.T - overT0 < SahneSonT(root.odul); } }
         // Ekran turu ve dokunuş: sahneyi son karesine getirir. Yıldız titreşimleri yanmış sayılır (üç tik art arda gelmesin);
         // seviye sesi çalmadıysa bir kez çalar (SonucZaman), çünkü ses bilgi taşır.
-        public void SonucAtla() { if (!overAcik) return; overT0 = Time.unscaledTime - SahneSonT(root.odul) - .01f; yildizHap = 7; }
+        public void SonucAtla() { if (!overAcik) return; overT0 = Saat.T - SahneSonT(root.odul) - .01f; yildizHap = 7; }
         bool svCaldi;
         void SonucZaman()
         {
             bool b = root.ekran == Ekran.Bitti;
             if (b && !overAcik)
             {
-                overT0 = Time.unscaledTime; yildizHap = 0; sigK = 1; yolTik = false; ayrintiT = -1; svCaldi = false;
+                overT0 = Saat.T; yildizHap = 0; sigK = 1; yolTik = false; ayrintiT = -1; svCaldi = false;
                 // 2026-12-04 (fikir 02:05 #2, r98 sonuc_13 iki halkada kişi simgesi): maç başında alınan portre o anda çizilemediyse ya da
                 // sonradan yok edildiyse, önbellekte hazır olan alınır. Hazir sürümleri çizmez: kart açılış karesine FBX render düşmez.
                 if (portreBen == null) portreBen = Portre.BenimHazir();
@@ -1674,12 +1674,12 @@ namespace BirdieSmash.Game
             }
             overAcik = b;
             // Zafer kamerasının bandı (GameRoot.ZaferCekim): kart gelmeden tahmin, gelince ölçülen yer; kamera zıplamasın diye yumuşak.
-            float hu = b && heroUst > 0 ? heroUst : ZAFER_UST0, ha = b && heroAlt > 0 ? heroAlt : ZAFER_ALT0, dz = Time.unscaledDeltaTime * .6f;
+            float hu = b && heroUst > 0 ? heroUst : ZAFER_UST0, ha = b && heroAlt > 0 ? heroAlt : ZAFER_ALT0, dz = Saat.Dt * .6f;
             if (!root.ZaferVar) { zaferUst = hu; zaferAlt = ha; heroUst = heroAlt = heroH = -1; }
             else if (Ayar.reduce) { zaferUst = hu; zaferAlt = ha; }
             else { zaferUst = Mathf.MoveTowards(zaferUst, hu, dz); zaferAlt = Mathf.MoveTowards(zaferAlt, ha, dz); }
             if (!b) return;
-            float t = Time.unscaledTime - overT0;
+            float t = Saat.T - overT0;
             // Seviye şeridi gelince menünün "odul" sesi (tasarım dili §11.5: seviye = odul) + "ralli" titreşimi; hareketi azaltta da
             // çalar (ses hareket değil), şerit .25 sn'lik solmayla geldiği an.
             if (!svCaldi)
@@ -1689,7 +1689,7 @@ namespace BirdieSmash.Game
                 else if (t >= (Ayar.reduce ? .25f : SvT(od))) { svCaldi = true; root.sfx.UiSes("odul"); Yerel.Hap("ralli"); }
             }
             // 2026-12-17 reklam ödülü: son tüy kutuya konunca tek tık + "tick" (hareketi azaltta satır geldiğinde; ses hareket değil).
-            if (root.rekKazanc > 0 && rekCaldiT != root.rekKazancT && Time.unscaledTime - root.rekKazancT >= (Ayar.reduce ? .25f : REK_SON))
+            if (root.rekKazanc > 0 && rekCaldiT != root.rekKazancT && Saat.T - root.rekKazancT >= (Ayar.reduce ? .25f : REK_SON))
             { rekCaldiT = root.rekKazancT; root.sfx.Tik(1320); Yerel.Hap("tick"); }
             if (Ayar.reduce) return;
             for (int i = 0; i < 3; i++) if ((root.bittiYeniMaske & (1 << i)) != 0 && (yildizHap & (1 << i)) == 0 && t >= YildizAn(i) + .2f) { yildizHap |= 1 << i; Yerel.Hap("tick"); }
@@ -1719,10 +1719,10 @@ namespace BirdieSmash.Game
             // yıldız koşulları) 9,5 pt çıkıyordu. W/375 ≈ ekranın pt başına pikseli (en dar iPhone 375 pt; daha geniş telefonda
             // biraz fazla), 11/12 · W/375 tabanı 12'lik satırı en az 11 pt yapar. Sığmazsa sigK yalnız boşluğu ve süsü küçültür.
             var R = root; float s = Mathf.Min(W / 390f, H / 844f) * sigK, kt = W / H < .62f ? Mathf.Max(s, 11f / 12f * W / 375f) : s, k = kt * Ayar.YaziK; YayinStil(s, k);
-            float t = overT0 < 0 ? 99 : Time.unscaledTime - overT0; bool rm = Ayar.reduce;
+            float t = overT0 < 0 ? 99 : Saat.T - overT0; bool rm = Ayar.reduce;
             // Dokununca atla (2026-12-13): sahne sürerken kartın herhangi bir yerine dokunuş sahneyi bitirir ve yenir (düğmeye düşmez;
             // düğmeler OverKilitli ile o süre kilitli). İlk .35 sn'deki dokunuş eskisi gibi yalnız yenir: son rallinin dokunuşu atlatmasın.
-            if (Event.current.type == EventType.MouseDown && SahneSuruyor) { if (t >= .35f) { SonucAtla(); t = Time.unscaledTime - overT0; } Event.current.Use(); }
+            if (Event.current.type == EventType.MouseDown && SahneSuruyor) { if (t >= .35f) { SonucAtla(); t = Saat.T - overT0; } Event.current.Use(); }
             bool ayr = ayrinti && !string.IsNullOrEmpty(R.bittiBilgi), hero = R.ZaferVar && !ayr && !(sigK <= .7f && heroUst > 0 && heroAlt - heroUst < .18f);   // Ayrıntılar açıkken tam kart (yer gerekir);
             // r110 sonuc_se_buyuk: büyük yazıda SE'de bant %2'ye iniyordu, karakter görünmüyordu. Bant %18'den darsa tam kart (kamera yine kazananda).
             // r114: ilk karede (sigK = 1, kart henüz küçülmemişken) bant dar ölçülüp her ekranda tam karta düşüyordu; önce küçülme denenir.
@@ -1857,7 +1857,7 @@ namespace BirdieSmash.Game
             if (ayrintiVar)
             {
                 float hw = (w - gap) / 2;
-                if (Baglanti(new Rect(x, yb, hw, bh), L.T(ayrinti ? "Ayrıntıları gizle" : "Ayrıntılar"), al)) { ayrinti = !ayrinti; ayrintiT = Time.unscaledTime; }
+                if (Baglanti(new Rect(x, yb, hw, bh), L.T(ayrinti ? "Ayrıntıları gizle" : "Ayrıntılar"), al)) { ayrinti = !ayrinti; ayrintiT = Saat.T; }
                 if (Baglanti(new Rect(x + hw + gap, yb, hw, bh), L.T("Ana menü"), al)) root.AnaMenuSonuc();
             }
             else if (Baglanti(new Rect(x, yb, w, bh), L.T("Ana menü"), al)) root.AnaMenuSonuc();
@@ -1944,7 +1944,7 @@ namespace BirdieSmash.Game
             string hAnah = root.hedef.gecerli ? root.hedef.ad : null;   // hedef sonradan hesaplanırsa satır yenilensin
             // 2026-12-17 reklam ödülü: kendi satırında (aşağıda), alt yazının ek ödül dökümüne bir daha girmez; kaç Tüy olduğu
             // önbellek anahtarında (aynı od nesnesi reklamdan sonra büyür).
-            int rk = root.rekKazanc; float rt = rk > 0 ? Time.unscaledTime - root.rekKazancT : -1;
+            int rk = root.rekKazanc; float rt = rk > 0 ? Saat.T - root.rekKazancT : -1;
             if (!ReferenceEquals(odulOnb, od) || odulOnbEn != L.Dil || hAnah != odulOnbHedef || odulOnbRek != rk)
             {
             odulOnb = od; odulOnbEn = L.Dil; odulOnbHedef = hAnah; odulOnbRek = rk; onbSag = null;
@@ -2075,7 +2075,7 @@ namespace BirdieSmash.Game
         float RekKartCiz(float x, float y, float w, float s, bool rm, float al)
         {
             int rk = root.rekKazanc; if (rk <= 0) return y;
-            float p = 14 * s, ik = 30 * s, rh = 34 * s, rt = Time.unscaledTime - root.rekKazancT, h = p + rh + 6 * s + rh + p;
+            float p = 14 * s, ik = 30 * s, rh = 34 * s, rt = Saat.T - root.rekKazancT, h = p + rh + 6 * s + rh + p;
             KutuCiz(new Rect(x, y, w, h), aKutuS, al);
             float yy = y + p, rx_ = x + w - p; int rn = TuyAdet(rk), rVar = rm ? rk : Mathf.RoundToInt(rk * TuyVaran(rt, REK_GEC, rn) / (float)rn);
             var kutuR = new Rect(x + p, yy + (rh - ik) / 2, ik, ik); float sis = rm ? 1 : 1 + .22f * TuyNabiz(rt, REK_GEC, rn);
@@ -2128,7 +2128,7 @@ namespace BirdieSmash.Game
         {
             var p = Ayar.ilerleme; int g = root.bittiG, tr = KariyerVeri.TurOf(g), sira = p.HepsiBitti ? -1 : p.Siradaki(), gec = 0, yeni = root.bittiYeniG;
             for (int j = 0; j < KariyerVeri.BASAMAK; j++) if (p.Kazanildi(KariyerVeri.Global(tr, j))) gec++;
-            float kt = Ayar.reduce || overT0 < 0 ? 9 : Time.unscaledTime - overT0, du = yeni >= 0 ? Mathf.Clamp01((kt - .25f) / .3f) : 1, de = 1 - (1 - du) * (1 - du);
+            float kt = Ayar.reduce || overT0 < 0 ? 9 : Saat.T - overT0, du = yeni >= 0 ? Mathf.Clamp01((kt - .25f) / .3f) : 1, de = 1 - (1 - du) * (1 - du);
             if (yeni >= 0 && du >= 1 && !yolTik) { yolTik = true; root.sfx.Tik(1320); Yerel.Hap("tick"); }
             if (du < 1 && gec > 0) gec--;
             string sol = UiKok.Buyuk(L.T(UiKok.TurAd(tr))), sag = gec + "/" + KariyerVeri.BASAMAK; float sw = aIz.CalcSize(Ic(sol)).x, gw = aIz.CalcSize(Ic(sag)).x, h = 16 * s;
@@ -2157,7 +2157,7 @@ namespace BirdieSmash.Game
             for (int i = 0; i < n; i++)
             {
                 var r = new Rect(x + i * (kw + g), y, kw, kh); KutuCiz(r, aKutuS, al); var kk = R.bittiKart[i];
-                float ct = Ayar.reduce || ayrintiT < 0 ? 9 : Time.unscaledTime - ayrintiT - .1f * i, cu = Mathf.Clamp01(ct / .4f); cu = 1 - (1 - cu) * (1 - cu);
+                float ct = Ayar.reduce || ayrintiT < 0 ? 9 : Saat.T - ayrintiT - .1f * i, cu = Mathf.Clamp01(ct / .4f); cu = 1 - (1 - cu) * (1 - cu);
                 Yaz(new Rect(r.x, r.y + 6 * s, r.width, 38 * s), cu >= 1 ? kk.deger.ToString() : Mathf.RoundToInt(kk.deger * cu).ToString(), vs, A_LIMON, al); Yaz(new Rect(r.x + 8 * s, r.y + 46 * s, r.width - 16 * s, kh - 50 * s), L.T(kk.ad), aIpucu, A_YAZI, al);
             }
             if (n > 0) y += kh + 10 * s;
@@ -2195,7 +2195,7 @@ namespace BirdieSmash.Game
         bool OverKilitli(Rect r)
         {
             if (SahneSuruyor) return true;   // ödül sahnesi sürerken düğmeler basılmaz: dokunuş sahneyi atlatır (Over başında yenir)
-            if (!overAcik || Time.unscaledTime - overT0 >= .35f) return false;
+            if (!overAcik || Saat.T - overT0 >= .35f) return false;
             var e = Event.current; if (e.type == EventType.MouseDown && r.Contains(e.mousePosition)) e.Use(); return true;
         }
         // 2026-11-23 inceleme (fikir 22:06 #3, §6.2 tek davranış): IMGUI düğmeleri de menü gibi ses + titreşim verir; çağıranlardaki
