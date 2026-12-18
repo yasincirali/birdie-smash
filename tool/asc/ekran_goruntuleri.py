@@ -156,6 +156,8 @@ def main():
     eslenen = set()
     ozet = []
     sadece = {x.strip() for x in os.environ.get("SADECE", "").split(",") if x.strip()}
+    kare = os.environ.get("SADECE_KARE", "").strip()   # örn. "5": yalnız o sıradaki kareyi değiştir
+    hata_kare = []
     for loc, lok in sorted(asc_diller.items()):
         if sadece and loc not in sadece:
             print(f"  {loc}: SADECE listesinde yok, dokunulmadı")
@@ -168,7 +170,7 @@ def main():
                      for t, s in setler.items() if t not in {x for x, _ in BOYUT.values()}}
         if digerleri:
             print(f"  {loc}: dokunulmayan setler {digerleri}")
-        if d:
+        if d and not kare:
             for t_ in ESKI_SIL & set(setler):
                 print(f"  {loc}: eski {t_} seti siliniyor ({digerleri.get(t_)} kare)")
                 if not a.kuru:
@@ -181,6 +183,29 @@ def main():
         for boy, (tip, _) in BOYUT.items():
             s = setler.get(tip)
             eski = asc.hepsi(f"/v1/appScreenshotSets/{s['id']}/appScreenshots?limit=50") if s else []
+            if kare:
+                # 2026-12-18 (yasin: "9 dilde yükle"): yalnız bu sıradaki kare değişir, diğerleri ve sıra aynı kalır.
+                i = int(kare) - 1
+                if len(eski) != 7:
+                    print(f"  {loc} <- {d}/{boy} ({tip}): sette {len(eski)} kare var, 7 bekleniyordu, ATLANDI")
+                    hata_kare.append(f"{loc}/{boy}")
+                    continue
+                ad = eski[i]["attributes"].get("fileName") or ""
+                if not ad.startswith(kare.zfill(2)) or not yerel[(d, boy)][i].name.startswith(kare.zfill(2)):
+                    print(f"  {loc} <- {d}/{boy} ({tip}): {kare}. sıradaki kare '{ad}', beklenen değil, ATLANDI")
+                    hata_kare.append(f"{loc}/{boy}")
+                    continue
+                print(f"  {loc} <- {d}/{boy} ({tip}): {kare}. kare değişecek "
+                      f"(eski {eski[i]['attributes'].get('fileName')} -> {yerel[(d, boy)][i].name})")
+                if a.kuru:
+                    continue
+                yeni = yukle(asc, s["id"], yerel[(d, boy)][i])
+                idler = [e["id"] for e in eski]
+                idler[i] = yeni
+                asc.istek("PATCH", f"/v1/appScreenshotSets/{s['id']}/relationships/appScreenshots",
+                          {"data": [{"type": "appScreenshots", "id": x} for x in idler]})
+                asc.istek("DELETE", f"/v1/appScreenshots/{eski[i]['id']}")
+                continue
             print(f"  {loc} <- {d}/{boy} ({tip}): eski {len(eski)} silinecek, 7 yüklenecek")
             if a.kuru:
                 continue
@@ -223,6 +248,9 @@ def main():
                 hata = True
             parca.append(f"{boy}: {len(ss)} ({tamam} işlendi) {','.join(n[:2] for n in adlar if n)}")
         print(f"  {loc} [{d or '-'}] " + " | ".join(parca) + (f" | diğer {digerleri}" if digerleri else ""))
+    if hata_kare:
+        print("Atlanan setler:", ", ".join(hata_kare))
+        hata = True
     print("İncelemeye GÖNDERİLMEDİ.")
     return 1 if hata else 0
 

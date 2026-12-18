@@ -29,6 +29,8 @@ jobs:
           python-version: '3.12'
       - run: pip install pyjwt cryptography requests pillow
       - name: Eksik dilleri ekle (metinler store_listing/<dil>, var olana dokunmaz)
+        # 2026-12-18 imza5 dalı: diller zaten var, bu adım çalışmaz
+        if: false
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -52,8 +54,9 @@ jobs:
           SURUM: ${{ github.event_name == 'workflow_dispatch' && inputs.surum || '' }}
           KURU: ${{ (github.event_name == 'workflow_dispatch' && inputs.kuru) || startsWith(github.ref_name, 'asc-ss/kuru') }}
           DAL: ${{ github.ref_name }}
-          # boşsa tüm diller; 2026-12-16 tr/en-US yüklendi, şimdi yalnız yeni 7 dil
-          SADECE: da,id,ja,ko,ms,th,zh-Hant
+          # 2026-12-18 (yasin: "9 dilde yükle"): 9 dilde yalnız 5. kare (05_imza, tur patronu yazısı)
+          SADECE: tr,en-US,da,id,ja,ko,ms,th,zh-Hant
+          SADECE_KARE: "5"
         run: |
           if [ -z "$SURUM" ]; then SURUM="${DAL##*-}"; fi
           case "$SURUM" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "Sürüm dal adından okunamadı: $DAL"; exit 1;; esac
