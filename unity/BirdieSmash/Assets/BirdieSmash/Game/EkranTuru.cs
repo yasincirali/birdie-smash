@@ -87,6 +87,7 @@ namespace BirdieSmash.Game
             if (kip == "anatomi") { yield return AnatomiTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: uçlar, boyunlar, ayakkabılar (Game/EkranTuruAnatomi.cs)
             if (kip == "desen") { yield return DesenTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: forma desenleri (Game/EkranTuruDesen.cs)
             if (kip == "sonislem") { yield return SonIslemTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19: son işlem önce/sonra + seyirci (Game/EkranTuruSonIslem.cs)
+            if (kip == "video") { yield return VideoTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-18: tanıtım videosu klipleri (Game/VideoTuru.cs)
             if (kip == "magaza") { yield return MagazaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-10-29: mağaza kareleri (Game/MagazaTuru.cs)
             // 2026-11-12 kısa tur (`ekran/kisa-*` dalı → `-bskip dolap`): katalog büyüdükçe tam tur + derleme 90 dk iş sınırını aştı (r157 kare
             // yazamadan iptal oldu). Dolap işi yalnız açılış, menü ve varyant/eşya vitrinini çeker; tam tur öteki `ekran/**` dallarında sürer.
