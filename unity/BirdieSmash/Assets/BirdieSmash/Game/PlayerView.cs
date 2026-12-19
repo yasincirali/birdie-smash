@@ -2251,6 +2251,7 @@ namespace BirdieSmash.Game
         // kol dışa döner, raket elle gider. Temas karesi klipte kalır (raket topa değsin). Ölçüm: TaniHizliGirme (ekran turu).
         static readonly HashSet<string> HIZLI_BH = new HashSet<string> { "bh_kill", "bh_drive" };
         static readonly HashSet<string> HIZLI = new HashSet<string> { "kill", "bh_kill", "drive", "bh_drive", "block" };
+        public string TaniHizliYer = "-";   // en derin girişin klibi, kolu ve evresi
         public float TaniHizliGirme;   // hızlı vuruş klibinde korumadan sonra kolun gövdeye en derin girişi (m, idle tabanı düşülmüş)
         void HizliGovde(Athlete o)
         {
@@ -2261,7 +2262,7 @@ namespace BirdieSmash.Game
                 if (wk > 0) GovdeKoru(wk);
             }
             GovdeDunya(); float olc = Mathf.Max(1e-4f, kHead.lossyScale.x);
-            for (int k = 0; k < 2; k++) TaniHizliGirme = Mathf.Max(TaniHizliGirme, KolGovdeGir(k) - gTaban[k] * olc);
+            for (int k = 0; k < 2; k++) { float g = KolGovdeGir(k) - gTaban[k] * olc; if (g > TaniHizliGirme) { TaniHizliGirme = g; TaniHizliYer = cur + (k == 0 ? " sol" : " sağ") + " kol · sw " + o.sw.ToString("F2") + " prepT " + o.prepT.ToString("F2") + " prepA " + o.prepA.ToString("F2"); } }
         }
 
         // ---- Bakış (2026-12-19, yasin: gelişim belgesi #3 "oyuncunun başı ve gözü tüyü izlesin") ----
@@ -2276,10 +2277,9 @@ namespace BirdieSmash.Game
         void BakisKur(string modelAd)
         {
             if (kHead == null || model == null || modelAd == "tuycuk") return;
-            Transform bas = null, goz = null;
-            foreach (Transform c in model) { if (c.name.StartsWith("bas__")) bas = c; else if (c.name.StartsWith("goz__")) goz = c; }
-            Vector3 f = bas != null && goz != null ? Vector3.ProjectOnPlane(goz.position - bas.position, Vector3.up) : Vector3.zero;
-            if (f.sqrMagnitude < 1e-8f) f = Vector3.ProjectOnPlane(model.forward, Vector3.up); if (f.sqrMagnitude < 1e-8f) return;
+            // Yüzün önü = gövdenin önü (Calibrate modeli yaw'ın +Z'sine çevirir; boşta pozunda baş düz bakar). r424 duran figür
+            // testi: işaretlerden (goz__ − bas__, kökün doğrudan çocukları) çıkan eksen gövdeye 173° ters çıktı, baş tüyden kaçıyordu.
+            Vector3 f = Vector3.ProjectOnPlane(yaw.forward, Vector3.up); if (f.sqrMagnitude < 1e-8f) return;
             bakEksen = new GameObject("bakis").transform; bakEksen.SetParent(kHead, false); bakEksen.rotation = Quaternion.LookRotation(f.normalized, Vector3.up);
         }
         void Bakis(Athlete o, Match M, float dt)
@@ -2356,6 +2356,8 @@ namespace BirdieSmash.Game
             TaniKapak = Mathf.Max(k, kirp); Aksesuar.YuzAyar(y, TaniKapak, ac, yay);
         }
         // Ekran turu: yüzü zorla bir hâle getirir (kapak, açık ağız, yassı ağız); maçta çağrılmaz.
+        // Ekran turu: yüz çerçevesinde gözle ağız arası (dünya) ve çerçevenin dünya ölçeği (kamera uzaklığı buna göre).
+        public bool YuzNokta(out Vector3 p, out float r) { var y = mimik != null ? mimik.yuz : null; p = Vector3.zero; r = 0; if (y == null || y.kok == null) return false; p = y.kok.TransformPoint(0, -.65f, 0); r = y.kok.lossyScale.y; return true; }
         public bool YuzZorla(float k, float ac, float yay) { var y = mimik != null ? mimik.yuz : null; if (y == null) return false; Aksesuar.YuzYenile(y); Aksesuar.YuzAyar(y, k, ac, yay); return true; }
 
         void LateUpdate() { if (mimik != null && mimik.kok != null && Time.frameCount > mimKare + 1 && mimik.kok.gameObject.activeSelf) mimik.kok.gameObject.SetActive(false); TopYigini(); EsyaKapat(); }

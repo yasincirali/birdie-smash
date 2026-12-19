@@ -433,6 +433,7 @@ namespace BirdieSmash.Game
         // Yüz hâlleri: (kapak, açık ağız, yassı ağız). Figür fileye bakar, kamera yüzün önünde.
         static readonly Vector3[] YUZ_HAL = { Vector3.zero, new Vector3(1, 0, 0), new Vector3(.55f, .9f, 0), new Vector3(.95f, 0, .85f), new Vector3(.38f, .55f, 0) };
         static readonly string[] YUZ_AD = { "acik", "kirp", "efor", "burus", "mutlu" };
+        float yuzRef;
         IEnumerator YuzKareleri()
         {
             var liste = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>("oyuncak", null), new KeyValuePair<string, string>("oyuncak", "kadin"), new KeyValuePair<string, string>("oyuncak", "uzun"), new KeyValuePair<string, string>("oyuncak", "guclu") };
@@ -445,21 +446,23 @@ namespace BirdieSmash.Game
                 var pv = PlayerView.Build(g.transform, kv.Key, true, Kit.Hex("#3aa0ff"), false, gor); yield return null;
                 pv.ShowStatic(pos, 0, 0); yield return null;
                 float basY, omuz; Vector3 sb; int ak; pv.VaryantOzet(out basY, out omuz, out sb, out ak);
-                Vector3 bas = pos + Vector3.up * (basY > .3f ? basY : 1.4f);
+                Vector3 bas = pos + Vector3.up * (basY > .3f ? basY : 1.4f); Vector3 yon = new Vector3(0, .04f, .95f);
+                // r424: maskotta baş y oyuncakla aynı (1.28) çıktı, gözler kadrajın üstünde kaldı: hedef yüz çerçevesinden, uzaklık baş ölçeğiyle.
+                Vector3 yp; float yr; if (pv.YuzNokta(out yp, out yr)) { if (yuzRef <= 0 && kv.Key == "oyuncak") yuzRef = yr; bas = yp; if (yuzRef > 0) yon *= Mathf.Clamp(yr / yuzRef, .6f, 2.5f); }
                 for (int i = 0; i < YUZ_HAL.Length; i++)
                 {
                     bool ok = pv.YuzZorla(YUZ_HAL[i].x, YUZ_HAL[i].y, YUZ_HAL[i].z);
                     rap.AppendLine("yuz " + ad + " " + YUZ_AD[i] + " · parça " + (ok ? "var" : "yok") + " · baş y " + basY.ToString("F2"));
-                    yield return YakinNokta(ad + "_yuz_" + i + "_" + YUZ_AD[i], bas, new Vector3(0, .04f, .95f), 480, 480);
+                    yield return YakinNokta(ad + "_yuz_" + i + "_" + YUZ_AD[i], bas, yon, 480, 480);
                 }
                 // Derinlik denemesi: kapalı göz + açık ağız, parçalar çerçevede .04 ve .08 öne (yüze gömülüyorsa hangisi yeter).
-                foreach (var ek in new[] { .04f, .08f })
+                foreach (var ek in new[] { .03f, .06f })
                 {
                     Aksesuar.YuzZEk = ek; pv.YuzZorla(1, .9f, 0);
-                    yield return YakinNokta(ad + "_yuz_z" + Mathf.RoundToInt(ek * 100), bas, new Vector3(0, .04f, .95f), 480, 480);
+                    yield return YakinNokta(ad + "_yuz_z" + Mathf.RoundToInt(ek * 100), bas, yon, 480, 480);
                 }
                 Aksesuar.YuzZEk = 0; pv.YuzZorla(1, .9f, 0);
-                yield return YakinNokta(ad + "_yuz_yan", bas, new Vector3(.75f, .06f, .55f), 480, 480);   // yandan: kapak gözlük gibi çıkıntı yapmasın
+                yield return YakinNokta(ad + "_yuz_yan", bas, new Vector3(.75f, .06f, .55f) * (yon.z / .95f), 480, 480);   // yandan: kapak gözlük gibi çıkıntı yapmasın
                 Destroy(g); yield return null;
             }
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
@@ -521,9 +524,9 @@ namespace BirdieSmash.Game
                 yield return Bekle(12);
             }
             // Hızlı vuruşlarda (kill, block, drive ve backhand'leri) korumadan sonra ön kolun gövdeye en derin girişi, 40 sn ralli.
-            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) pv.TaniHizliGirme = 0;
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) { pv.TaniHizliGirme = 0; pv.TaniHizliYer = "-"; }
             { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 40) yield return null; }
-            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem) rap.AppendLine("hizli_girme " + (pv.isMe ? "ben" : "rakip") + " · " + (pv.TaniHizliGirme * 100).ToString("F1") + " cm (idle tabanı düşülmüş, kol kalınlığı payıyla)");
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem) rap.AppendLine("hizli_girme " + (pv.isMe ? "ben" : "rakip") + " · " + (pv.TaniHizliGirme * 100).ToString("F1") + " cm (idle tabanı düşülmüş, kol kalınlığı payıyla) · " + pv.TaniHizliYer);
             botAcik = false; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
         }
         IEnumerator KlipSeritleri(string mdl, string[] klipler = null, int kareN = 6)
