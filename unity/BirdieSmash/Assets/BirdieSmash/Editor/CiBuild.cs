@@ -18,6 +18,9 @@ namespace BirdieSmash.EditorTools
     public static class CiBuild
     {
         const string Bundle = "com.birdiesmash.app";
+        // Renk uzayı (2026-12-19, son işlem için açık seçim; DemoKurulum.RenkUzayi uygular). Uninitialized = Unity varsayılanına
+        // dokunma (yalnız günlüğe yaz). Ölçüm turundan sonra açık değer yazılır.
+        public const ColorSpace RENK_UZAYI = ColorSpace.Uninitialized;
         const string Icon = "Assets/BirdieSmash/Icon/AppIcon.png";   // Flutter ikonunun kopyası (ios/Runner/.../Icon-App-1024x1024@1x.png)
 
         // unity-builder: -customBuildPath <workspace>/build/iOS/iOS (klasör = Xcode projesi)

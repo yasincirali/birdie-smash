@@ -213,6 +213,29 @@ namespace BirdieSmash.Game
                 for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) px[(yy + j) * t.width + a * P + i] = c; }
             t.SetPixels32(px); t.Apply(); return t;
         }
+        // Seyirci pankartı (2026-12-19): bez zemin üstüne fırçayla boyanmış kalın harfler. LED ile aynı 3×5 glif; her glif noktası dolu
+        // kare (nokta matrisi değil), harf başına ±1 px titreme (elle boyanmış), kenarda koyu şerit. Mipmap'li: uzaktan titremez.
+        public static Texture2D PankartTex(string yazi, Color harf, Color bez, int tohum)
+        {
+            const int P = 6, KEN = 5; int gen = Mathf.Max(1, yazi.Length * 4 - 1), W = gen * P + 2 * KEN + 8, H = 5 * P + 2 * KEN + 6;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, true); t.filterMode = FilterMode.Trilinear; t.wrapMode = TextureWrapMode.Clamp; t.anisoLevel = 2;
+            var px = new Color32[W * H]; var rnd = new System.Random(tohum); Color32 kenar = bez * .72f;
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
+                { float k = .96f + (float)rnd.NextDouble() * .06f; bool kn = y < 2 || y >= H - 2 || x < 2 || x >= W - 2; Color b = (kn ? (Color)kenar : bez) * k; b.a = 1; px[y * W + x] = b; }
+            int x0 = KEN + 4, y0 = KEN + 3;
+            for (int c = 0; c < yazi.Length; c++)
+            {
+                string g; if (!LED_HARF.TryGetValue(LedKarakter(yazi[c]), out g)) continue; int jx = rnd.Next(-1, 2), jy = rnd.Next(-1, 2);
+                for (int r = 0; r < 5; r++) for (int q = 0; q < 3; q++) if (g[r * 3 + q] == '1')
+                            for (int i = -1; i <= P; i++) for (int j = -1; j <= P; j++)
+                                {
+                                    int xx = x0 + (c * 4 + q) * P + i + jx, yy = y0 + (4 - r) * P + j + jy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+                                    bool ic = i >= 0 && i < P && j >= 0 && j < P; if (!ic && rnd.NextDouble() < .5) continue;   // fırça kenarı
+                                    px[yy * W + xx] = harf;
+                                }
+            }
+            t.SetPixels32(px); t.Apply(true, true); return t;
+        }
         public static Texture2D DashTex(int on = 3, int off = 4)
         {
             int n = on + off; var t = new Texture2D(n * 4, 1, TextureFormat.RGBA32, false); t.wrapMode = TextureWrapMode.Repeat; t.filterMode = FilterMode.Point;
