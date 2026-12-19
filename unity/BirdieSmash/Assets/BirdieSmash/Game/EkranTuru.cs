@@ -268,7 +268,11 @@ namespace BirdieSmash.Game
                     foreach (var a in new[] { M.me, M.op })
                     {
                         if (a == null || a.sw < .45f || a.sw > .75f) continue; int k = IzSinif(a.clip); if (cekildi[k]) continue; cekildi[k] = true;
-                        string ad = "hud_" + km + "_iz_" + IZ_AD[k] + "_" + (a == M.me ? "ben" : "rakip"); yield return Cek(ad); rap.AppendLine(ad + " · klip " + a.clip + " · sw " + a.sw.ToString("F2"));
+                        string ad = "hud_" + km + "_iz_" + IZ_AD[k] + "_" + (a == M.me ? "ben" : "rakip"); bool ben = a == M.me;
+                        // aynı karede yakın çekim (iz dünya uzayında, kare ilerlemeden): oyuncu ve raket izi birlikte, önden-yandan
+                        yield return YakinNokta(ad + "_yakin", Kit.W(a.x, a.y, 0) + Vector3.up * 1.1f, new Vector3(1.5f, .8f, 2.6f * (ben ? 1 : -1)), 600, 600);
+                        string izT = "iz yok"; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.isMe == ben) { var tr = pv.GetComponentInChildren<TrailRenderer>(); if (tr != null) { var ck = tr.colorGradient.colorKeys; izT = "iz nokta " + tr.positionCount + " · renk " + (ck.Length > 0 ? "#" + ColorUtility.ToHtmlStringRGB(ck[0].color) : "?") + " · genişlik " + tr.widthCurve.Evaluate(.3f).ToString("F3") + " · süre " + tr.time.ToString("F2"); } }
+                        yield return Cek(ad); rap.AppendLine(ad + " · klip " + a.clip + " · sw " + a.sw.ToString("F2") + " · " + izT);
                     }
                 }
                 if (shz != null)
