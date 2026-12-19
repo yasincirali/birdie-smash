@@ -164,23 +164,25 @@ namespace BirdieSmash.Game
         // açık ağız, buruşma: yassı geniş). Yerler Blender'da ölçüldü (FBX + atlas, boşta pozu, bu çerçevede; dört Oyuncak tipi ve
         // dört maskot Cycles yakın planıyla kapalı/yarı kapalı/açık karşılaştırıldı, /mnt/project-files/birdie/yuz/). Robot (vizör)
         // ve Tüycük (yüz gövde ağında, mimik çerçevesi yok) kapsam dışı. Maçta kare başına ayırma yok; parçalar yalnız kapanınca açılır.
+        // r416–r429 (Unity ekran turu, yakın plan açık/kapalı karşılaştırması): Blender ölçümü Unity'de kapağı gözün 0,07–0,24 birim
+        // altına koyuyordu (Blender'daki işaret pozu Unity'dekinden farklı); y, x ve ağız derinliği Unity karelerinden düzeltildi.
         // GOZ: x (göz merkezinin yandan uzaklığı), y, z (göz önü), yarı en, yarı boy; birim baş (çerçeve ölçeğinde).
         static readonly Dictionary<string, Vector3[]> GOZ = new Dictionary<string, Vector3[]> {
             { "oyuncak",       new[] { new Vector3(.35f, -.325f, .985f), new Vector3(.17f, .105f, .05f) } },
             { "oyuncak_guclu", new[] { new Vector3(.35f, -.315f, .985f), new Vector3(.17f, .105f, .05f) } },
             { "oyuncak_kadin", new[] { new Vector3(.37f, -.35f, 1.0f), new Vector3(.18f, .125f, .05f) } },
             { "oyuncak_uzun",  new[] { new Vector3(.36f, -.435f, 1.049f), new Vector3(.17f, .105f, .05f) } },
-            { "kedi",          new[] { new Vector3(.449f, -.619f, 1.087f), new Vector3(.165f, .229f, .05f) } },
-            { "tavsan",        new[] { new Vector3(.49f, -.619f, 1.087f), new Vector3(.206f, .229f, .05f) } },
-            { "panda",         new[] { new Vector3(.524f, -.659f, 1.093f), new Vector3(.171f, .154f, .05f) } },
-            { "hamambocegi",   new[] { new Vector3(.58f, -.72f, 1.383f), new Vector3(.42f, .38f, .08f) } },
-            { "hamambocegi_erkek", new[] { new Vector3(.58f, -.72f, 1.383f), new Vector3(.42f, .38f, .08f) } } };
+            { "kedi",          new[] { new Vector3(.43f, -.44f, 1.087f), new Vector3(.165f, .25f, .05f) } },
+            { "tavsan",        new[] { new Vector3(.435f, -.44f, 1.087f), new Vector3(.17f, .25f, .05f) } },
+            { "panda",         new[] { new Vector3(.45f, -.42f, 1.093f), new Vector3(.13f, .13f, .05f) } },
+            { "hamambocegi",   new[] { new Vector3(.54f, -.565f, 1.383f), new Vector3(.40f, .38f, .08f) } },
+            { "hamambocegi_erkek", new[] { new Vector3(.54f, -.565f, 1.383f), new Vector3(.40f, .38f, .08f) } } };
         static readonly Dictionary<string, Color> KAPAK_RENK = new Dictionary<string, Color> {
             { "kedi", new Color(.94f, .60f, .24f) }, { "tavsan", new Color(.94f, .91f, .89f) }, { "panda", new Color(.18f, .17f, .20f) },
             { "hamambocegi", new Color(.71f, .32f, .10f) }, { "hamambocegi_erkek", new Color(.42f, .18f, .08f) } };
         // Ağız (yüz ifadesi için; dilin kökü m.agiz başka yerde, o kalır): dudak/ağız çizgisinin üstü, Cycles yakın planıyla seçildi.
         static readonly Dictionary<string, Vector3> AGIZ = new Dictionary<string, Vector3> {
-            { "oyuncak", new Vector3(0, -1.05f, 1.11f) }, { "oyuncak_guclu", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.14f) },
+            { "oyuncak", new Vector3(0, -1.05f, 1.11f) }, { "oyuncak_guclu", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.17f) },
             { "oyuncak_uzun", new Vector3(0, -1.13f, 1.15f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
             { "panda", new Vector3(0, -1.05f, 1.10f) }, { "hamambocegi", new Vector3(0, -1.32f, 1.30f) }, { "hamambocegi_erkek", new Vector3(0, -1.32f, 1.30f) } };
         static readonly Color KIRPIK_RENK = new Color(.12f, .08f, .07f), AGIZ_RENK = new Color(.30f, .07f, .09f);
