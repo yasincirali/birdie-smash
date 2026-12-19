@@ -197,9 +197,10 @@ namespace BirdieSmash.Game
             c = char.ToUpperInvariant(c);
             switch (c) { case 'Ş': return 'S'; case 'İ': case 'I': return 'I'; case 'Ü': return 'U'; case 'Ö': return 'O'; case 'Ç': return 'C'; case 'Ğ': return 'G'; default: return c; }
         }
-        public static Texture2D LedTex(string yazi, Color on, Color bg)
+        // sut: sütun sayısı (2026-12-19 A-pano: nokta kare kalsın diye yüzün en/boy oranına göre; varsayılan 50)
+        public static Texture2D LedTex(string yazi, Color on, Color bg, int sut = 50)
         {
-            const int SUT = 50, SAT = 9, P = 3; var t = new Texture2D(SUT * P, SAT * P, TextureFormat.RGBA32, false); t.filterMode = FilterMode.Point; t.wrapMode = TextureWrapMode.Clamp;
+            int SUT = Mathf.Max(8, sut); const int SAT = 9, P = 3; var t = new Texture2D(SUT * P, SAT * P, TextureFormat.RGBA32, false); t.filterMode = FilterMode.Point; t.wrapMode = TextureWrapMode.Clamp;
             var px = new Color32[t.width * t.height]; Color32 zemin = bg * .6f + Color.black * .4f; for (int i = 0; i < px.Length; i++) px[i] = zemin;   // Color32: doku başına ~65 KB yerine ~16 KB geçici dizi (performans incelemesi 2026-11-05)
             var lit = new bool[SUT, SAT]; int gen = yazi.Length * 4 - 1, x0 = Mathf.Max(0, (SUT - gen) / 2);
             for (int c = 0; c < yazi.Length; c++) { string g; if (!LED_HARF.TryGetValue(LedKarakter(yazi[c]), out g)) {
