@@ -35,6 +35,8 @@ namespace BirdieSmash.Game
             if (ben == null) return;
             if (ben.sezon >= 0 && ben.sezon < Sezon.No(System.DateTime.UtcNow) && Ayar.gear == null) return;
             var d = Sezon.Denetle(ben, System.DateTime.UtcNow); if (!d.degisti) return;
+            // 2026-12-19 kalıcı sezon rozeti (Core/Koleksiyon.RozetEkle): Tüy ödülüyle aynı EkoYaz'da, aynı kayıtta (iki kez yazılmaz).
+            if (d.rozet >= 0 && d.biten >= 0 && Koleksiyon.RozetEkle(Ayar.gear, d.biten, d.rozet) && d.tuy <= 0) Ayar.gear.EkoYaz();
             if (d.tuy > 0) { Ayar.gear.eko.tuy += d.tuy; Ayar.gear.EkoYaz(); PlayerPrefs.SetString(KATLA_ANAHTAR, d.biten + ";" + d.tuy); }
             else if (d.biten >= 0) PlayerPrefs.DeleteKey(KATLA_ANAHTAR);   // ödülsüz biten sezon: eski katlama hakkı da biter
             if (d.biten >= 0 && (ben.Yerlesti || d.tuy > 0)) { PlayerPrefs.SetString(NOT_ANAHTAR, d.biten + ";" + d.rozet + ";" + d.tuy); oturumNot = null; }   // hiç yerleşmemişe not yok
@@ -105,11 +107,16 @@ namespace BirdieSmash.Game
         }
 
         // Maç bitti: sonucu işler, görünen kupa farkını döner (yerleşmede 0).
+        // 2026-12-19 dereceli maç sonu anı (gelişim belgesi madde 8; Core/LigAni, çizim Game/HudDerece.cs): son Uygula'nın önce/sonra
+        // durumu. Maç sonu kartı okur; sonraki maç kurulunca GameRoot sıfırlar.
+        public static LigAni SonAni;
         public static int Uygula(bool kazandi, OyuncuKarti rakip)
         {
             SezonDenetle();   // menü açıkken sezon döndüyse maç yeni sezona yazılsın
             PlayerPrefs.DeleteKey(BEKLEYEN);   // maç bitti: yarıda kalmadı
+            bool yerOnce = Ben.Yerlesti; int kupaOnce = Ben.kupa;
             int fark = Lig.Sonuc(Ben, Rakip(rakip), kazandi);
+            SonAni = LigAni.Kur(yerOnce, kupaOnce, Ben, fark);
             PlayerPrefs.SetString(ANAHTAR, Lig.Yaz(Ben)); Ayar.KaydetSonra();
             UgsSira.Gonder(Ben.kupa);   // 2026-11-28 (yasin: "leaderboard tüm online oynayan insanlara göre olmalı"): yerleşmede de yazılır (kupa 0), liste ilk maçtan itibaren herkesi gösterir
             return fark;

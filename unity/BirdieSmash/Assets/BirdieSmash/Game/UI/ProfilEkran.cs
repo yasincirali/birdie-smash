@@ -92,7 +92,7 @@ namespace BirdieSmash.Game
             // farklı boydaydı. Dört basamak: 24 başlık/ad/rakam, 16 satır adı, 14 ikincil, 12 sayaç ve dipnot.
             int ds = Hikaye.OyuncuSira(Hikaye.Galibiyet(p));
             var dk = new VisualElement(); dk.AddToClassList("profil-sira"); dk.pickingMode = PickingMode.Ignore; r.Add(dk);
-            dk.Add(Yazi(SiraYaz(ds), 24, "rakam")); dk.Add(Yazi(L.T("Dünya"), 12));
+            dk.Add(Yazi(SiraYaz(ds), 24, "rakam")); dk.Add(Yazi(L.T("Dünya"), 12)); ProfilSonRozet(dk);   // 2026-12-19 en yeni sezon rozeti (KoleksiyonEkran.cs)
             int efN, efK; Ayar.gear.EfsaneIlerleme(out efN, out efK);
             // Seviye çubuğu tek yerde (22 Kas fikir 02:06 #4 üç yeri bire indirmişti; halka kalktı, çubuk karta geldi). En yüksek
             // seviyede aynı çubuk Efsane ilerlemesini gösterir.
@@ -108,6 +108,7 @@ namespace BirdieSmash.Game
             var dgOk = Yazi("›", 14, "nasil-ok"); dgOk.pickingMode = PickingMode.Ignore; dgS.Add(dgOk);
             System.Action<UnvanBilgi> kartEtiket = u0 => Erisim.Etiket(kart, (p.Ad ?? L.T("Oyuncu")) + ", " + L.T(u0.ad) + Karakter.KademeEki(u0, p) + ", " + svY + ", " + L.T("Dünya sıralaman: {0}", SiraYaz(ds)) + ", " + L.T("Tarz") + " " + L.T(tz.ad) + ", " + L.T("{0} raketi", L.T(Gear.GEAR["raket"][gr.raket].ad)) + ". " + L.T("Görünümünü Dolap'ta değiştir"), "dugme");
             kartEtiket(un);
+            ProfilCerceve(kart);   // 2026-12-19 set ödülü kart çerçevesi (KoleksiyonEkran.cs; seçili değilse yok)
             // üç büyük sayı: kartın dışında, üç ayrı panel (taslak A). Büyük yazıda (K ≥ 1,35) alt alta.
             int smacRekor = PlayerPrefs.GetInt("tuytop_smac_rekor", 0);
             // 2026-11-26 inceleme (fikir 02:06 #2, FTUE): yeni oyuncuda ekranın en büyük rakamları üç sıfırdı ("henüz bir şey değilsin").
@@ -224,6 +225,7 @@ namespace BirdieSmash.Game
             }
 
             GelisimKart(c);   // 2026-11-10 oyuncu gelişimi: oyuncu kartının hemen altında (kartın anlattığı oyuncunun değerleri)
+            KoleksiyonKur(c);   // 2026-12-19 koleksiyon albümü ve sezon rozetleri (KoleksiyonEkran.cs; Profil A'nın dört baş bloğundan sonra)
 
             // ad (yalnız cihazda): 2026-12-05'ten beri kartın üstünde (yukarıda); burada yalnız değer değişimi ve yer tutucu.
             // 2026-11-28 inceleme (fikir 02:06 #5, TAKILMA YOK): ad onaylanınca bütün Profil (portre, kupa rafı, listeler) yeniden
@@ -288,7 +290,7 @@ namespace BirdieSmash.Game
             // sorundan katlandı). Kapalıyken en yakın 2 kilitli unvan (sayaçlılar ilerleme oranına göre önce) + "Tümünü göster (n)";
             // açınca tam liste yerinde (sayfa kurulmaz, kaydırma yeri korunur). Liste oturum boyunca açık kalır.
             var kilitli = new System.Collections.Generic.List<UnvanBilgi>();
-            foreach (var u in Karakter.Unvanlar) if (!kz.Contains(u)) kilitli.Add(u);
+            foreach (var u in Karakter.Unvanlar) if (!kz.Contains(u) && u.set == null) kilitli.Add(u);   // 2026-12-19: set unvanları albümde (ödül satırı) söylenir, burada kilit duvarını uzatmaz
             System.Func<UnvanBilgi, float> oran = u => u.sayac != null && u.esik > 0 ? Mathf.Min(p.Sayac(u.sayac), u.esik) / (float)u.esik : -1f;
             var sirali = new System.Collections.Generic.List<UnvanBilgi>(kilitli);
             for (int a = 1; a < sirali.Count; a++) { var x = sirali[a]; int b = a - 1; while (b >= 0 && oran(sirali[b]) < oran(x)) { sirali[b + 1] = sirali[b]; b--; } sirali[b + 1] = x; }   // kararlı sıralama: eşitlerde veri sırası
@@ -309,7 +311,7 @@ namespace BirdieSmash.Game
             {
                 for (int a = 0; a < 2; a++) kilitSatir(sirali[a]);
                 VisualElement ut = null;
-                ut = Dugme(L.T("Tümünü göster ({0})", Karakter.Unvanlar.Length) + "  ›", () => { unvanTum = true; ul.Clear(); var yeni = new System.Collections.Generic.List<VisualElement>(); foreach (var u in kilitli) { kilitSatir(u); if (u != sirali[0] && u != sirali[1]) yeni.Add(ul[ul.childCount - 1]); } ut.RemoveFromHierarchy(); if (!Ayar.reduce) Kademeli(yeni, 0, 30, .18f, 8, 8); }, "kucuk-dugme");
+                ut = Dugme(L.T("Tümünü göster ({0})", kz.Count + kilitli.Count) + "  ›", () => { unvanTum = true; ul.Clear(); var yeni = new System.Collections.Generic.List<VisualElement>(); foreach (var u in kilitli) { kilitSatir(u); if (u != sirali[0] && u != sirali[1]) yeni.Add(ul[ul.childCount - 1]); } ut.RemoveFromHierarchy(); if (!Ayar.reduce) Kademeli(yeni, 0, 30, .18f, 8, 8); }, "kucuk-dugme");
                 c.Add(ut);
             }
 

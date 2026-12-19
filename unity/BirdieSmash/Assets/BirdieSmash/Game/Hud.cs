@@ -27,7 +27,7 @@ using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
 {
-    public class Hud : MonoBehaviour
+    public partial class Hud : MonoBehaviour   // 2026-12-19 partial: dereceli maç sonu kutusu Game/HudDerece.cs
     {
         public GameRoot root; public bool ayrinti;
         // Maç sonu ödül anı (2026-11-12 inceleme, fikir 1; Tennis Clash / Badminton League ilerlemeyi dolarak gösterir): az önce kazanılan
@@ -1648,13 +1648,14 @@ namespace BirdieSmash.Game
         // Dokunuş sahneyi atlatır (OverKilitli): hepsi son değerine gelir, o dokunuş düğmeye düşmez. Hareketi azaltta sahne yok.
         const float TUY_SURE = .9f, XP_ARA = .1f, XP_SURE = .7f, SV_GELIS = .35f;
         int YeniYildizSon() { int k = 0; for (int i = 0; i < 3; i++) if ((root.bittiYeniMaske & (1 << i)) != 0) k = i + 1; return k; }   // son yeni yıldızın sırası + 1
-        float TuyBasT() { return YildizAn(YeniYildizSon()) + .1f; }   // ilk tüyün konuşu bunun .1 sn sonrası (TuyKonus)
+        float TuyBasT() { return YildizAn(YeniYildizSon()) + .1f + DereceSure(); }   // 2026-12-19: dereceli kutuda kupa önce akar (HudDerece)   // ilk tüyün konuşu bunun .1 sn sonrası (TuyKonus)
         float XpBasT(OdulSonuc od) { return TuyBasT() + (od != null && od.tuy > 0 ? TUY_SURE + XP_ARA : 0); }
         float SvT(OdulSonuc od) { return XpBasT(od) + XP_SURE; }
         float SahneSonT(OdulSonuc od)
         {
             if (od != null) return SvT(od) + (od.sonra > od.once ? SV_GELIS : 0);
-            int k = YeniYildizSon(); return k > 0 ? YildizAn(k - 1) + .28f : .55f;   // ödülsüz kart (antrenman, online): yıldızlar ya da solma
+            int k = YeniYildizSon(); float sn = k > 0 ? YildizAn(k - 1) + .28f : .55f;   // ödülsüz kart (antrenman, online): yıldızlar ya da solma
+            return root.dereceAni != null ? Mathf.Max(sn, DereceBasT() + DereceSure()) : sn;   // 2026-12-19 ödülsüz dereceli: kupa sahnesi (HudDerece)
         }
         bool SahneSuruyor { get { return overAcik && !Ayar.reduce && Time.unscaledTime - overT0 < SahneSonT(root.odul); } }
         // Ekran turu ve dokunuş: sahneyi son karesine getirir. Yıldız titreşimleri yanmış sayılır (üç tik art arda gelmesin);
@@ -1691,6 +1692,7 @@ namespace BirdieSmash.Game
             // 2026-12-17 reklam ödülü: son tüy kutuya konunca tek tık + "tick" (hareketi azaltta satır geldiğinde; ses hareket değil).
             if (root.rekKazanc > 0 && rekCaldiT != root.rekKazancT && Time.unscaledTime - root.rekKazancT >= (Ayar.reduce ? .25f : REK_SON))
             { rekCaldiT = root.rekKazancT; root.sfx.Tik(1320); Yerel.Hap("tick"); }
+            DereceZaman(t);   // 2026-12-19 terfi/kademe sesi (HudDerece.cs); hareketi azaltta da (ses hareket değil)
             if (Ayar.reduce) return;
             for (int i = 0; i < 3; i++) if ((root.bittiYeniMaske & (1 << i)) != 0 && (yildizHap & (1 << i)) == 0 && t >= YildizAn(i) + .2f) { yildizHap |= 1 << i; Yerel.Hap("tick"); }
         }
@@ -1788,6 +1790,7 @@ namespace BirdieSmash.Game
             {
                 // Yenilgide yıldızlar küçük (2026-11-05, Ar-Ge 11:40 #1): üç büyük boş yıldız ekranın ~%15'ini "olmadı" demeye
                 // harcıyordu; koşul yazısı (görev sayısıyla) aynı boyda kalır, kart ve düğme yukarı gelir. Galibiyet bugünkü gibi.
+                y = DereceCiz(x, y, w, s, t, rm, al);   // 2026-12-19 dereceli maç sonu: kupa, lig çubuğu, terfi (HudDerece.cs; kutu yoksa y aynı)
                 if (R.bittiMaske >= 0) y = YildizCiz(x, y, w, s, t, rm, al, hero ? .5f : R.bittiKazandi ? 1 : .6f);
                 if (od != null) y = OdulCiz(od, x, y, w, s, t, rm, al);
                 else if (R.rekKazanc > 0) y = RekKartCiz(x, y, w, s, rm, al);   // 2026-12-17: ödül kartı olmayan online maçta reklam ödülü

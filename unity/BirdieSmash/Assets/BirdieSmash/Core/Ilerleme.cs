@@ -38,6 +38,8 @@ namespace BirdieSmash.Core
         int N(string k) { object v; return diger.TryGetValue(k, out v) && v is double ? (int)(double)v : 0; }
         public string Tarz { get { return S("tarz") ?? "dengeli"; } set { diger["tarz"] = value; } }
         public string Unvan { get { return S("unvan"); } set { if (value == null) diger.Remove("unvan"); else diger["unvan"] = value; } }
+        // 2026-12-19 koleksiyon: Profil kartının çerçevesi (alınmış bir set ödülünün kimliği; Core/Koleksiyon.Cerceve geçerliliğini denetler).
+        public string Cerceve { get { return S("cerceve"); } set { if (value == null) diger.Remove("cerceve"); else diger["cerceve"] = value; } }
         // Ad: en çok 16 karakter, baştaki/sondaki boşluk atılır, denetim karakteri alınmaz (kayıt JSON'u ve ekran güvenli kalsın).
         public const int AD_AZAMI = 16;
         public string Ad { get { return S("ad"); } set { var a = AdTemizle(value); if (a == null) diger.Remove("ad"); else diger["ad"] = a; } }

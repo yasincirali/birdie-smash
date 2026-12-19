@@ -19,7 +19,8 @@ namespace BirdieSmash.Core
     // sayac/esik (2026-11-07 inceleme, fikir 3 "beceri unvanları"): oynayıştan kazanılan unvan; Ilerleme.Sayac(sayac) ≥ esik.
     // İlerleme unvanları kariyerde ne kadar ilerlediğini söyler, bunlar nasıl oynadığını (online kartında rakip okur). Ödülsüz.
     // kademe (2026-11-07 inceleme): beceri unvanının üç eşiği (I · II · III); ödülsüz, yalnız kimlik. Yoksa tek eşik {esik}.
-    public class UnvanBilgi { public string id, ad, nasil, sayac; public int tur = -1, sv, antrenman, esik; public int[] kademe; }
+    // set (2026-12-19 koleksiyon albümü): set ödülüyle kazanılan unvan (Core/Koleksiyon.SetUnvanVar); albümde "Ödülü al" ile gelir.
+    public class UnvanBilgi { public string id, ad, nasil, sayac, set; public int tur = -1, sv, antrenman, esik; public int[] kademe; }
     // Görünüm öğesi: renk null = modelin kendi rengi.
     // parla (2026-11-01 mistik saç boyaları): renk hafifçe kendinden ışır (Alev, Buz, Yıldız tozu); yalnız görünüş.
     public class GorunumOge { public string id, ad, renk, kumas; public int sv = 1; public bool parla; }   // kumas: 2026-11-21 forma deseni, o kumaşın görünüşü (kumaşa sahip olunca açılır)
@@ -73,6 +74,7 @@ namespace BirdieSmash.Core
         }
         public static bool Kazanildi(UnvanBilgi u, Ilerleme p, int seviye, int antrenmanYildiz)
         {
+            if (u.set != null) return Koleksiyon.SetUnvanVar(u.set);
             if (u.sayac != null) return Kademe(u, p) >= 1;
             if (u.tur >= 0) return u.tur < p.tur.Length && p.TurBitti(u.tur);
             if (u.sv > 0) return seviye >= u.sv;
@@ -195,7 +197,7 @@ namespace BirdieSmash.Core
             var ul = new List<UnvanBilgi>();
             foreach (var x in (List<object>)o["unvanlar"])
             {
-                var d = Json.Obj(x); ul.Add(new UnvanBilgi { id = Json.Str(d, "id", "?"), ad = Json.Str(d, "ad", ""), nasil = Json.Str(d, "nasil", ""), tur = (int)Json.Num(d, "tur", -1), sv = (int)Json.Num(d, "sv", 0), antrenman = (int)Json.Num(d, "antrenman", 0), sayac = Json.Str(d, "sayac", null), esik = (int)Json.Num(d, "esik", 0) });
+                var d = Json.Obj(x); ul.Add(new UnvanBilgi { id = Json.Str(d, "id", "?"), ad = Json.Str(d, "ad", ""), nasil = Json.Str(d, "nasil", ""), tur = (int)Json.Num(d, "tur", -1), sv = (int)Json.Num(d, "sv", 0), antrenman = (int)Json.Num(d, "antrenman", 0), sayac = Json.Str(d, "sayac", null), set = Json.Str(d, "set", null), esik = (int)Json.Num(d, "esik", 0) });
                 var ke = d.ContainsKey("kademe") ? d["kademe"] as List<object> : null; var ub = ul[ul.Count - 1];
                 if (ke != null) { ub.kademe = new int[ke.Count]; for (int i = 0; i < ke.Count; i++) ub.kademe[i] = (int)(double)ke[i]; if (ub.kademe[0] != ub.esik) throw new InvalidOperationException("Birdie Smash: karakter.json " + ub.id + " kademe[0] esik olmalı"); }
             }

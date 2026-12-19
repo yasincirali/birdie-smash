@@ -72,7 +72,10 @@ namespace BirdieSmash.Game
             // "0/5" yazısının altında beş basamak (oynanan kadar dolu): kaç yerleşme maçı kaldığını şekil de söyler, sayı başlıkta
             // durur (yalnız renkle değil). Metinler aynı.
             var lu = new VisualElement(); lu.AddToClassList("lig-ust"); lu.pickingMode = PickingMode.Ignore; lk.Add(lu);
-            var lkp = new VisualElement(); lkp.AddToClassList("lig-kupa"); lkp.pickingMode = PickingMode.Ignore; lkp.Add(Ikon(Ikonlar.Kupa, 28, ALTIN)); lu.Add(lkp);
+            // 2026-12-19 (gelişim belgesi madde 8): altı ligin hepsinde aynı kupa vardı; yerleşmiş oyuncuda ligin kendi amblemi (Game/LigAmblem,
+            // lig yükseldikçe süs artar: renk tek başına anlam taşımaz). Yerleşmede kupa kalır (henüz lig yok).
+            var lkp = new VisualElement(); lkp.AddToClassList("lig-kupa"); lkp.pickingMode = PickingMode.Ignore; lu.Add(lkp);
+            if (Derece.Kupa >= 0) { var am = Ikon(LigAmblem.Doku(BirdieSmash.Core.Lig.LigNo(Derece.Kupa)), 40, Color.white); lkp.Add(am); } else lkp.Add(Ikon(Ikonlar.Kupa, 28, ALTIN));
             var ly = new VisualElement(); ly.AddToClassList("lig-yazilar"); ly.pickingMode = PickingMode.Ignore; lu.Add(ly);
             ly.Add(Yazi(L.T("Ligin"), 12, "soluk"));
             { var la = Yazi(Derece.LigAdi, 22, "kalin"); la.style.whiteSpace = WhiteSpace.Normal; ly.Add(la); }
@@ -123,6 +126,8 @@ namespace BirdieSmash.Game
                 var rw = new VisualElement(); rw.AddToClassList("arkadas-satir"); rw.style.minHeight = 0f;
                 var no = Yazi("#" + sr.sira, 12, "soluk"); no.style.width = 46f; no.style.flexShrink = 0f; rw.Add(no);
                 var ad = Yazi(sr.ad + (sr.ben ? " · " + L.T("sen") : ""), 16, sr.ben ? "kalin" : null); ad.style.flexGrow = 1f; ad.style.flexShrink = 1f; ad.style.minWidth = 0f; rw.Add(ad);
+                // 2026-12-19: kupanın solunda o kupanın lig amblemi (sıralamada kimin hangi ligde olduğu tek bakışta)
+                var la = Ikon(LigAmblem.Doku(BirdieSmash.Core.Lig.LigNo(sr.kupa)), 22, Color.white); la.style.marginRight = 6; la.style.flexShrink = 0f; rw.Add(la);
                 var kp = Yazi(sr.kupa.ToString(), 16, "kalin"); kp.style.flexShrink = 0f; rw.Add(kp);
                 ugsKab.Add(rw);
             }
