@@ -85,6 +85,12 @@ namespace BirdieSmash.Game
         // (EN "ANOTHER RANKED MATCH") yazı en küçük boya inince bile sığmıyor, sağdaki ok dairesinin altına giriyordu (§2 yazı
         // üst üste binmez). Küçülme tabana vurur da sığmazsa aynı boy iki satıra sarar; yükseklik CalcHeight ile ölçülür.
         readonly Dictionary<GUIStyle, GUIStyle> sarSt = new Dictionary<GUIStyle, GUIStyle>();
+        readonly Dictionary<long, GUIStyle> sarHiza = new Dictionary<long, GUIStyle>();
+        GUIStyle SarStil(GUIStyle b, TextAnchor h)
+        {
+            long k = ((long)b.GetHashCode() << 8) | (long)h; GUIStyle st; if (sarHiza.TryGetValue(k, out st) && st.fontSize == b.fontSize) return st;
+            st = new GUIStyle(b) { wordWrap = true, alignment = h }; sarHiza[k] = st; return st;
+        }
         GUIStyle SigdirSar(GUIStyle b, string t, float w)
         {
             var st = Sigdir(b, t, w); if (st.wordWrap || st.CalcSize(Ic(t)).x <= w) return st;
@@ -519,11 +525,13 @@ namespace BirdieSmash.Game
         void Plakali(Rect r, string t, GUIStyle s, Color c)
         {
             if (hudKutu == null) { Shadowed(r, t, s, c); return; }
-            s = Glif(s, t); r = Sigdir(r, t, s); var sz = s.CalcSize(Ic(t)); float tw = Mathf.Min(sz.x, r.width);
+            s = Glif(s, t); if (!s.wordWrap) r = Sigdir(r, t, s); var sz = s.CalcSize(Ic(t)); float tw = Mathf.Min(sz.x, r.width), th = s.wordWrap ? s.CalcHeight(Ic(t), tw) : sz.y;
             bool orta = s.alignment == TextAnchor.MiddleCenter || s.alignment == TextAnchor.UpperCenter || s.alignment == TextAnchor.LowerCenter;
-            float tx = orta ? r.center.x - tw / 2 : r.x + s.padding.left, px = 7 * u, py = 3 * u;
-            Boya(new Rect(tx - px, r.center.y - sz.y / 2 - py, tw + 2 * px, sz.y + 2 * py), hudKutu, new Color(1, 1, 1, c.a));
-            var o = GUI.color; GUI.color = c; GUI.Label(r, t, s); GUI.color = o;
+            bool sag = s.alignment == TextAnchor.MiddleRight || s.alignment == TextAnchor.UpperRight || s.alignment == TextAnchor.LowerRight;
+            float tx = orta ? r.center.x - tw / 2 : sag ? r.xMax - tw : r.x + s.padding.left, px = 7 * u, py = 3 * u;
+            var yr = new Rect(tx, r.center.y - th / 2, tw, th);
+            Boya(new Rect(yr.x - px, yr.y - py, yr.width + 2 * px, yr.height + 2 * py), hudKutu, new Color(1, 1, 1, c.a));
+            var o = GUI.color; GUI.color = c; GUI.Label(s.wordWrap ? yr : r, t, s); GUI.color = o;
         }
         static void Shadowed(Rect r, string t, GUIStyle s, Color c)
         {
@@ -1257,7 +1265,16 @@ namespace BirdieSmash.Game
             System.Func<float, Vector2> nk = t => { float uu = 1 - t; return uu * uu * o0 + 2 * uu * t * c + t * t * e; };
             for (int i = 0; i < 24; i += 2) Cizgi(nk(i / 24f), nk((i + 1) / 24f), 3 * K, new Color(1, 1, 1, .75f));
             Ok(nk(.97f), e, Color.white, true);
-            if (a.dril != null) { var bs = Stil(small, Mathf.RoundToInt(13 * fu), FontStyle.Bold); string bt = L.T("Böyle kaydır, sonra sen dene"); float lx2 = Mathf.Clamp(o0.x + 24 * K, lx, rx - 200 * K); Plakali(new Rect(lx2, (o0.y + e.y) / 2 - 10 * K, 200 * K, 20 * K), bt, bs, Kit.Hex("#C9EE4B")); }
+            if (a.dril != null)
+            {
+                // 2026-12-19 kalite turu: plakalı yazı kaydırma çizgisinin üstüne kaymasın (önce sağa 200 birim sığmayınca sola itiliyor,
+                // gösterim çizgisini örtüyordu). Çizginin hangi yanında yer çoksa oraya, gerekirse iki satıra sararak yazılır.
+                float cx0 = Mathf.Min(o0.x, Mathf.Min(e.x, c.x)), cx1 = Mathf.Max(o0.x, Mathf.Max(e.x, c.x)), solW = cx0 - 24 * K - lx, sagW = rx - (cx1 + 24 * K);
+                bool sagda = sagW >= solW; float bw2 = Mathf.Clamp(sagda ? sagW : solW, 90 * K, 200 * K);
+                var bs = Stil(small, Mathf.RoundToInt(13 * fu), FontStyle.Bold); bs = SarStil(bs, sagda ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
+                string bt = L.T("Böyle kaydır, sonra sen dene");
+                Plakali(new Rect(sagda ? cx1 + 24 * K : cx0 - 24 * K - bw2, (o0.y + e.y) / 2 - 20 * K, bw2, 40 * K), bt, bs, Kit.Hex("#C9EE4B"));
+            }
             float dur = hiz + .7f, tt = Ayar.reduce ? 1 : Mathf.Min(1, (now % dur) / hiz); var q = nk(tt); float r = 11 * K;
             Tex(new Rect(q.x - r - 2, q.y - r - 2, 2 * r + 4, 2 * r + 4), disk, new Color(27 / 255f, 35 / 255f, 64 / 255f, .8f)); Tex(new Rect(q.x - r, q.y - r, 2 * r, 2 * r), disk, new Color(.788f, .933f, .294f, .95f));
         }
