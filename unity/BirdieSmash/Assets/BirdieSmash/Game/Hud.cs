@@ -804,13 +804,14 @@ namespace BirdieSmash.Game
         // Süre 1,8 sn: .15 sn solarak gelir (sayı .25 sn'de %70'ten akar), son .3 sn'de söner. Hareketi azaltta sayı akmaz, yalnız solma.
         // Eski "SMAÇ! · 187 km/s" yüzen yazısının hız eki kalktı (Match.cs): aynı sayı iki yerde yazmasın (§10.2).
         public const float SHZ_SURE = 1.8f;
+        public static bool ShzTurTut;   // ekran turu: yazılım GL'de kare yavaş, kart çekimden önce sönüyordu; turda tam görünür anda tutulur
         Shuttle shzSon; float shzT = -9, shzKmh; bool shzBen; int shzGoster = -1; string shzYazi, shzEtiket, shzDil; public Rect shzRect; public int ShzSayac; GUIStyle shzSt, shzStK; public string ShzTani = "";
         public void SmacHiziGoster(float kmh, bool ben) { shzKmh = kmh; shzBen = ben; shzT = Time.unscaledTime; shzGoster = -1; ShzSayac++; }   // ekran turu da çağırır
         void SmacHizi(Match M, float kartAlt)
         {
             var sh = M.s;
             if (sh != null && sh != shzSon) { shzSon = sh; if (!sh.serve && sh.type == "smash" && sh.vurus != "kill" && sh.v0 > 0) SmacHiziGoster(sh.v0 * 3.6f, sh.from == "me"); }
-            float t = Time.unscaledTime - shzT; if (t < 0 || t > SHZ_SURE) return;
+            float t = Time.unscaledTime - shzT; if (ShzTurTut && t >= 0) t = Mathf.Min(t, .6f); if (t < 0 || t > SHZ_SURE) return;
             float a = Mathf.Clamp01(Mathf.Min(t / .15f, (SHZ_SURE - t) / .3f));
             int n = Ayar.reduce ? Mathf.RoundToInt(shzKmh) : Mathf.RoundToInt(shzKmh * Mathf.Lerp(.7f, 1, 1 - Mathf.Pow(1 - Mathf.Clamp01(t / .25f), 3)));
             if (n != shzGoster || shzDil != L.Dil) { shzGoster = n; shzDil = L.Dil; shzYazi = L.T("{0} km/s", n); shzEtiket = L.T("Smaç") + " · " + L.T(shzBen ? "Sen" : "Rakip"); }
