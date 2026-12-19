@@ -182,7 +182,8 @@
 /* kelime logosu 768×212 (oran .276); ScaleToFit, boy bu orandan */
 .marka-ad-gorsel { width: 236px; height: 65px; margin-top: 4px; margin-bottom: 2px; align-self: center; }
 .marka-ad { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); -unity-text-align: middle-center; margin-top: 2px; }
-.marka .soluk { -unity-text-align: middle-center; }
+/* 2026-12-19 kalite turu: slogan yeşil kort afişinin üstünde soluk yazıydı (kontrast düşük); VS yazısı gibi mürekkep gölge, beyaz %92 */
+.marka .soluk { -unity-text-align: middle-center; color: rgba(255, 255, 255, 0.92); text-shadow: 0 2px 3px rgba(27, 35, 64, 0.85); }
 .rakip-satir { flex-direction: row; align-items: center; margin-top: 4px; flex-wrap: nowrap; margin-left: 0; margin-right: 0; }
 .basamak-cubugu { flex-direction: row; align-items: center; margin-top: 12px; margin-left: 0; margin-right: 0; flex-wrap: nowrap; }
 .basamak { flex-grow: 1; height: 6px; margin-right: 4px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.2); }

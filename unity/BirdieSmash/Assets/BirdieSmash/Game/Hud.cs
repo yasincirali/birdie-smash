@@ -81,6 +81,21 @@ namespace BirdieSmash.Game
             while (boy > alt && st.CalcSize(c).x > w) { boy -= 2; st = Stil(b, boy); }
             return st;
         }
+        // 2026-12-19 kalite turu (yasin: "dizayn dili açısından inceleyip ok ise"): maç sonu büyük düğmesinde uzun dillerde
+        // (EN "ANOTHER RANKED MATCH") yazı en küçük boya inince bile sığmıyor, sağdaki ok dairesinin altına giriyordu (§2 yazı
+        // üst üste binmez). Küçülme tabana vurur da sığmazsa aynı boy iki satıra sarar; yükseklik CalcHeight ile ölçülür.
+        readonly Dictionary<GUIStyle, GUIStyle> sarSt = new Dictionary<GUIStyle, GUIStyle>();
+        readonly Dictionary<long, GUIStyle> sarHiza = new Dictionary<long, GUIStyle>();
+        GUIStyle SarStil(GUIStyle b, TextAnchor h)
+        {
+            long k = ((long)b.GetHashCode() << 8) | (long)h; GUIStyle st; if (sarHiza.TryGetValue(k, out st) && st.fontSize == b.fontSize) return st;
+            st = new GUIStyle(b) { wordWrap = true, alignment = h }; sarHiza[k] = st; return st;
+        }
+        GUIStyle SigdirSar(GUIStyle b, string t, float w)
+        {
+            var st = Sigdir(b, t, w); if (st.wordWrap || st.CalcSize(Ic(t)).x <= w) return st;
+            GUIStyle sr; if (!sarSt.TryGetValue(st, out sr)) { sr = new GUIStyle(st) { wordWrap = true }; sarSt[st] = sr; } return sr;
+        }
         GUIStyle leftWrap, leftWrapTaban; // her karede yeni taban S() önbelleğini şişirirdi
         public void StilSifirla() { stilOn.Clear(); stilNo.Clear(); glifSt.Clear(); }
         Match servisM; string servisSon; float servisBas, servisHedef, servisT0 = -9;
@@ -503,6 +518,20 @@ namespace BirdieSmash.Game
         {
             if (Mathf.Abs(k - 1) < .001f) { Shadowed(r, t, s, c); return; }
             var m = GUI.matrix; GUIUtility.ScaleAroundPivot(new Vector2(k, k), r.center); Shadowed(r, t, s, c); GUI.matrix = m;
+        }
+        // 2026-12-19 kalite turu: öğreticide sahaya yazılan "Hedef" ve "Böyle kaydır, sonra sen dene" gölgeli limon yazıydı; yeşil ve
+        // camgöbeği kortta kontrastı düşüktü ve hedef halkasının çizgisi harflerin içinden geçiyordu. Menünün yazı plakası gibi:
+        // yarı saydam lacivert yuvarlak kutu (ralli kutusuyla aynı doku) + üstünde düz yazı; renk ve konum aynı.
+        void Plakali(Rect r, string t, GUIStyle s, Color c)
+        {
+            if (hudKutu == null) { Shadowed(r, t, s, c); return; }
+            s = Glif(s, t); if (!s.wordWrap) r = Sigdir(r, t, s); var sz = s.CalcSize(Ic(t)); float tw = Mathf.Min(Mathf.Ceil(sz.x) + 2, r.width), th = s.wordWrap ? s.CalcHeight(Ic(t), tw) : sz.y;   // +2: tam genişlikte sarmalı stil son harfi alt satıra atıyordu ("Hede/f")
+            bool orta = s.alignment == TextAnchor.MiddleCenter || s.alignment == TextAnchor.UpperCenter || s.alignment == TextAnchor.LowerCenter;
+            bool sag = s.alignment == TextAnchor.MiddleRight || s.alignment == TextAnchor.UpperRight || s.alignment == TextAnchor.LowerRight;
+            float tx = orta ? r.center.x - tw / 2 : sag ? r.xMax - tw : r.x + s.padding.left, px = 7 * u, py = 3 * u;
+            var yr = new Rect(tx, r.center.y - th / 2, tw, th);
+            Boya(new Rect(yr.x - px, yr.y - py, yr.width + 2 * px, yr.height + 2 * py), hudKutu, new Color(1, 1, 1, c.a));
+            var o = GUI.color; GUI.color = c; GUI.Label(s.wordWrap ? yr : r, t, s); GUI.color = o;
         }
         static void Shadowed(Rect r, string t, GUIStyle s, Color c)
         {
@@ -1002,7 +1031,7 @@ namespace BirdieSmash.Game
                 var sp = root.cam.WorldToScreenPoint(Kit.W(root.previewAt.x, root.previewAt.y, .3f)); if (sp.z < 0) return; string t; PREV_TR.TryGetValue(root.previewTip ?? "", out t);
                 Shadowed(new Rect(sp.x - 80 * u, H - sp.y - 20 * u, 160 * u, 18 * u), L.T(t ?? root.previewTip), Stil(small, Mathf.RoundToInt(11 * fu), FontStyle.Bold), IzRenkA(root.previewTip, .9f));
             }
-            if (M.ogr != null) { var c = root.fx.HedefMerkez(M); if (c.HasValue) { var sp = root.cam.WorldToScreenPoint(c.Value); if (sp.z > 0) Shadowed(new Rect(sp.x - 60 * u, H - sp.y - 9 * u, 120 * u, 18 * u), L.T("Hedef"), Stil(small, Mathf.RoundToInt(12 * fu), FontStyle.Bold), new Color(.788f, .933f, .294f, .85f)); } }
+            if (M.ogr != null) { var c = root.fx.HedefMerkez(M); if (c.HasValue) { var sp = root.cam.WorldToScreenPoint(c.Value); if (sp.z > 0) Plakali(new Rect(sp.x - 60 * u, H - sp.y - 9 * u, 120 * u, 18 * u), L.T("Hedef"), Stil(small, Mathf.RoundToInt(12 * fu), FontStyle.Bold), new Color(.788f, .933f, .294f, 1)); } }
         }
         // Güç yayı (2026-11-22, yasin: "oyuncu karakterinin altında... full halka değil yay, gözü yormayan"; tasarım sayfasında E2 seçildi):
         // vuruşun şiddeti oyuncunun ayağının önünde, zemine yatık üç dilimli yayla. Yanan dilim = oyunun kendi hız bandı
@@ -1236,7 +1265,16 @@ namespace BirdieSmash.Game
             System.Func<float, Vector2> nk = t => { float uu = 1 - t; return uu * uu * o0 + 2 * uu * t * c + t * t * e; };
             for (int i = 0; i < 24; i += 2) Cizgi(nk(i / 24f), nk((i + 1) / 24f), 3 * K, new Color(1, 1, 1, .75f));
             Ok(nk(.97f), e, Color.white, true);
-            if (a.dril != null) { var bs = Stil(small, Mathf.RoundToInt(13 * fu), FontStyle.Bold); string bt = L.T("Böyle kaydır, sonra sen dene"); float lx2 = Mathf.Clamp(o0.x + 24 * K, lx, rx - 200 * K); Shadowed(new Rect(lx2, (o0.y + e.y) / 2 - 10 * K, 200 * K, 20 * K), bt, bs, Kit.Hex("#C9EE4B")); }
+            if (a.dril != null)
+            {
+                // 2026-12-19 kalite turu: plakalı yazı kaydırma çizgisinin üstüne kaymasın (önce sağa 200 birim sığmayınca sola itiliyor,
+                // gösterim çizgisini örtüyordu). Çizginin hangi yanında yer çoksa oraya, gerekirse iki satıra sararak yazılır.
+                float cx0 = Mathf.Min(o0.x, Mathf.Min(e.x, c.x)), cx1 = Mathf.Max(o0.x, Mathf.Max(e.x, c.x)), solW = cx0 - 24 * K - lx, sagW = rx - (cx1 + 24 * K);
+                bool sagda = sagW >= solW; float bw2 = Mathf.Clamp(sagda ? sagW : solW, 90 * K, 200 * K);
+                var bs = Stil(small, Mathf.RoundToInt(13 * fu), FontStyle.Bold); bs = SarStil(bs, sagda ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
+                string bt = L.T("Böyle kaydır, sonra sen dene");
+                Plakali(new Rect(sagda ? cx1 + 24 * K : cx0 - 24 * K - bw2, (o0.y + e.y) / 2 - 20 * K, bw2, 40 * K), bt, bs, Kit.Hex("#C9EE4B"));
+            }
             float dur = hiz + .7f, tt = Ayar.reduce ? 1 : Mathf.Min(1, (now % dur) / hiz); var q = nk(tt); float r = 11 * K;
             Tex(new Rect(q.x - r - 2, q.y - r - 2, 2 * r + 4, 2 * r + 4), disk, new Color(27 / 255f, 35 / 255f, 64 / 255f, .8f)); Tex(new Rect(q.x - r, q.y - r, 2 * r, 2 * r), disk, new Color(.788f, .933f, .294f, .95f));
         }
@@ -1503,8 +1541,11 @@ namespace BirdieSmash.Game
             for (int i = 0; i < adlar.Length; i++)
             {
                 float b1 = i < sinir.Length ? sinir[i] : Match.OGR_MAX; var zr = new Rect(bx + bwid * b0 / Match.OGR_MAX, yy, bwid * (b1 - b0) / Match.OGR_MAX - 2 * u, 22 * u); bool hed = i == hb;
-                Fill(zr, hed ? new Color(.788f, .933f, .294f, .28f) : new Color(1, 1, 1, .08f)); if (hed) Cerceve(zr, new Color(.788f, .933f, .294f, .8f), 1.5f);
-                string ad = (hed ? "› " : "") + L.T(adlar[i]); GUI.Label(zr, ad, Glif(Sigdir(Stil(tiny, -1, hed ? FontStyle.Bold : FontStyle.Normal), ad, zr.width - 2), ad)); b0 = b1;
+                // 2026-12-19 kalite turu: hedef bölge eski ince limon çerçeve + "›" yazı glifiydi; artık limon dolgu + mürekkep yazı +
+                // çizilmiş ok simgesi (yalnız renkle değil, dolgu ve simgeyle de okunur; §8 limon = senin hedefin).
+                Fill(zr, hed ? new Color(.788f, .933f, .294f, .95f) : new Color(1, 1, 1, .08f));
+                string ad = L.T(adlar[i]); var zs = Glif(Sigdir(Stil(tiny, -1, hed ? FontStyle.Bold : FontStyle.Normal), ad, zr.width - (hed ? 16 * u : 2)), ad);
+                if (hed) SimgeliYaz(zr, ad, zs, A_CTA_MUREKKEP, Ikonlar.Ileri); else GUI.Label(zr, ad, zs); b0 = b1;
             }
             if (igne >= 0) { float ix = bx + bwid * Mathf.Min(igne, Match.OGR_MAX) / Match.OGR_MAX; Fill(new Rect(ix - 1.5f * u, yy - 4 * u, 3 * u, 30 * u), Color.white); }
         }
@@ -1956,7 +1997,7 @@ namespace BirdieSmash.Game
             bool rek = RekVar(R, od, nTum); if (rek) nTum++;   // normalde rek yalnız diğerleri yokken: 0 → 1 (eskisi gibi)
             int nIk = ayr ? nTum : Mathf.Min(1, nTum);
             float bh = Mathf.Max(BH, 50 * s), gap = 8 * s;
-            string ct = SonucCta(R); float cth = Sigdir(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
+            string ct = SonucCta(R); float cth = SigdirSar(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
             float ctaH = Mathf.Max(80 * s, cth + cah + 22 * s), blokH = ctaH + 12 * s + nIk * (bh + gap) + bh;
             // r16: kayıpta iki ikincil düğme (Ekipmanı yükselt + Antrenman: X) alt satırı ekran dışına itiyordu. Sığmazsa ikincil
             // düğmeler ikişer yan yana dizilir (sıra ve işlev aynı; yazı küçülerek sığar, hücre yine ≥ 44 pt).
@@ -2341,7 +2382,7 @@ namespace BirdieSmash.Game
             blocks.Add(r); bool bas = r.Contains(Event.current.mousePosition) && Input.GetMouseButton(0);
             var m = GUI.matrix; if (bas && !Ayar.reduce) GUIUtility.ScaleAroundPivot(new Vector2(.96f, .96f), r.center);
             KutuCiz(r, aCtaS, al);
-            float ci = 52 * s; var cst = Sigdir(aCta, t, r.width - ci - 48 * s); float th = cst.CalcHeight(Ic(t), r.width - ci - 48 * s), ah = string.IsNullOrEmpty(alt) ? 0 : aCtaAlt.CalcHeight(Ic(alt), r.width), ty = r.y + (r.height - th - ah) / 2;
+            float ci = 52 * s; var cst = SigdirSar(aCta, t, r.width - ci - 48 * s); float th = cst.CalcHeight(Ic(t), r.width - ci - 48 * s), ah = string.IsNullOrEmpty(alt) ? 0 : aCtaAlt.CalcHeight(Ic(alt), r.width), ty = r.y + (r.height - th - ah) / 2;
             Yaz(new Rect(r.x + 24 * s, ty, r.width - ci - 48 * s, th), t, cst, A_CTA_MUREKKEP, al);
             if (ah > 0) Yaz(new Rect(r.x + 24 * s, ty + th, r.width - ci - 48 * s, ah), alt, aCtaAlt, A_CTA_MUREKKEP, al);   // yön C: tam opak (Lc ≥ 60)
             var cr = new Rect(r.xMax - 24 * s - ci, r.y + (r.height - ci) / 2, ci, ci); Tex(cr, disk, new Color(A_CTA_MUREKKEP.r, A_CTA_MUREKKEP.g, A_CTA_MUREKKEP.b, al));
@@ -2364,7 +2405,7 @@ namespace BirdieSmash.Game
             int nTum = (yuk ? 1 : 0) + (hdz ? 1 : 0) + (R.bittiIlk ? 1 : 0) + (R.bittiDril != null && Dril.Bul(R.bittiDril) != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
             if (RekVar(R, od, DigerIkincil(R, od))) nTum++;   // normal teklif yalnız diğerleri yokken çıkar (nTum 0 → 1); finalde yuvaya eklenir
             int nIk = ayr ? nTum : Mathf.Min(1, nTum);
-            string ct = SonucCta(R); float cth = Sigdir(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
+            string ct = SonucCta(R); float cth = SigdirSar(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
             return Mathf.Max(80 * s, cth + cah + 22 * s) + 12 * s + nIk * (bh + gap) + bh + 6 * s;
         }
         // Ayrıntılar · Ana menü (2026-11-07 stüdyo AD6): hayalet düğme, saydam zemin + ince çerçeve + krem kalın yazı. Önceki
