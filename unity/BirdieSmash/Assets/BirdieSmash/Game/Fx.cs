@@ -135,6 +135,11 @@ namespace BirdieSmash.Game
             if (dalgaHavuz.Count > 0) { l = dalgaHavuz.Pop(); l.enabled = true; } else l = Kit.Line("dalga", transform, beyazM, true);
             waves.Add(new Wave { p = at, max = maxPx / 28f, c = c, l = l });
         }
+        // Ekran turu (`ekran/kisa-dalga-*`, EkranTuru.DalgaTuru): yaşayan dalgaları gizleyip göstermek ve yaşını sabitlemek için.
+        // Oyun bunları çağırmaz; dalganın gövdeyle örtüşmesi aynı karede dalgalı/dalgasız çizimin farkıyla ölçülür.
+        public int DalgaSayisi => waves.Count;
+        public void DalgaGorunur(bool g) { foreach (var w in waves) w.l.enabled = g; }
+        public void DalgaYas(float t) { foreach (var w in waves) w.t = Mathf.Clamp(t, 0, .99f); }
         public void Iz(float x, float y, bool big)
         {
             Mark m;
