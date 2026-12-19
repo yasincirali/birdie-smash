@@ -21,6 +21,17 @@
 //     olmaz: topu taklası bitince almak savunmadır.
 //   · Risk: dönüş fazlaysa top bandın üstüne kalkar (çıkışa SPIN_KALDIR·spin m/s dikey hız; tam ortada yalnız %35'i). Kalkan
 //     top rakibe öldürme fırsatıdır; risk ölçümü tool/unity_test/BotMac.cs FileVuruslari().
+// Mikro hareket (2026-12-20, yasin: "topun fiziği de o spini gösterecek şekilde değil mi? çünkü tahmin edilemez mikro hareket
+// yapıyor"). Kaynak: Peng vd. 2026 (Physics of Fluids, doi 10.1063/5.0343288: dönüş arttıkça iz türbülansı ve yan kuvvet büyür)
+// ve "Shuttlecock trajectory during spin serves" (Physics of Fluids, doi 10.1063/5.0275494: uçuş üç evre: dönme, salınım,
+// durulma; doğal dönüşün tersine verilen spin salınım evresini uzatır, yol öngörülemez). Collet 2023: sağ elin slice'ı doğal
+// yönde (saat yönü tersine), sol elinki ters döner; ters dönüşte uçuş %20 uzun, düşüş daha dik. Oyunda takla süresince
+// SpinTitre topa yan ve dikey ivme ekler: iki frekanslı, her vuruşta rastgele fazlı (tohum), takla bittikçe sönen bir salınım.
+// Tahmin (Shuttle.Simulate: nişan, iniş halkası, rakibin koşusu) bunu bilmez: düşüş noktası her spin file'da birkaç santim
+// kayar, top bandın üstünde ve inişte titrer. Ters spin (spinYon −1: forehand'de soldan sağa, sağ el için doğal yönün tersi)
+// salınımı TERS_UZAT kadar uzatır ve sürüklenmeyi TERS_KD kadar artırır (daha kısa, daha dik iner). Fileyi geçip geçmeme kararı
+// yine vuruş anındaki tahminden (netPred); titreşim top fileyi geçince başlar (karşılayanın göreceği kısım), top bandın içinden
+// geçmez.
 // Kurallar: spin rallide serbesttir (BWF 2023 ara kararı yalnız servisteki spini yasakladı); tek temas, raket topu taşımaz.
 // Görünüm (Game/ShuttleView) taklayı spinYon yönünde çizer; ışık/parlama yok (yasin 2026-12-19: ayak işi ve vuruş hep görünür).
 using System;
@@ -34,9 +45,11 @@ namespace BirdieSmash.Core
         public const float SPIN_HATA = .23f, SPIN_LOB = .45f, SPIN_SAPMA = .8f, SPIN_KALDIR = 1.2f;
         // Rakibin file önü drop'unda spin file seçme olasılığı (File tarzı Mika ×SPIN_FILE_STIL, Kolay'da ×.6).
         public const float OP_SPIN_P = .22f, SPIN_FILE_STIL = 1.8f;
+        // Mikro hareket: yan ve dikey ivme genliği (m/s², spin 1'de), salınım frekansı (Hz, spin 0 → 1), ters spinin uzatması.
+        public const float TITRE_YAN = 9f, TITRE_DIK = 3f, TITRE_F0 = 2.6f, TITRE_F1 = 1.6f, TERS_UZAT = 1.3f, TERS_KD = 1.1f;
 
         // Sonraki StartFlight'ın file vuruşu (vurusAdi gibi bir kez kullanılır).
-        string sonrakiFile; float sonrakiSpin; int sonrakiSpinYon;
+        string sonrakiFile; float sonrakiSpin; int sonrakiSpinYon, sonrakiTitre = -1;   // sonrakiTitre: online karşı vuruşun tohumu
         public int fileDuz, fileSpin, fileCapraz, spinTaklada, opTakla, opTaklaKotu, opTaklaLob;   // istatistik (BotMac): opTakla* rakibin taklada aldığı toplar
         int taklaIpucu;   // "Tüy dönerken vurdun" öğretici yazısı: maçta ilk 2 kez
 
@@ -52,6 +65,19 @@ namespace BirdieSmash.Core
         // Ekrandaki yay yönünden fırça yönü: sola bükülen yay (kavis −1) raketi sağdan sola süpürür (spinYon +1).
         public static int SpinYon(int kavis) { return kavis > 0 ? -1 : 1; }
 
+        // Canlı uçuşun her adımında (Update): takla süresince yan ve dikey mikro ivme. Saf fonksiyon (tohum + saat): online iki
+        // taraf aynı tohumla aynı titreşimi görür; yan eksen hızdan çıktığı için aynada da doğru yöne döner.
+        public static void SpinTitre(Shuttle t, float h)
+        {
+            if (!Taklada(t) || !t.netDone) return;   // fileyi geçene kadar yol tahminle aynı: top bandın içinden geçmez
+            float vh = (float)Math.Sqrt(t.vx * t.vx + t.vy * t.vy); if (vh < .3f) return;
+            float u = t.t / t.taklaSure, zarf = (1 - u) * (float)Math.Sqrt(1 - u), w = 6.2832f * (TITRE_F0 + TITRE_F1 * t.spin);
+            float f1 = t.titre * .0246f, f2 = (t.titre * 37 % 256) * .0246f, f3 = (t.titre * 91 % 256) * .0246f;   // 0–2π fazlar
+            float yan = TITRE_YAN * t.spin * zarf * ((float)Math.Sin(w * t.t + f1) + .5f * (float)Math.Sin(1.7f * w * t.t + f2));
+            float dik = TITRE_DIK * t.spin * zarf * (float)Math.Sin(1.3f * w * t.t + f3);
+            t.vx += -t.vy / vh * yan * h; t.vy += t.vx / vh * yan * h; t.vz += dik * h;
+        }
+
         public static bool Taklada(Shuttle t) { return t != null && t.spin > 0 && !t.dead && t.t < t.taklaSure; }
 
         void FileHazirla(string tur, float spin, int yon) { sonrakiFile = tur; sonrakiSpin = tur == "spin" ? spin : 0; sonrakiSpinYon = yon; }
@@ -66,12 +92,13 @@ namespace BirdieSmash.Core
             {
                 sonrakiFile = FileTur(slice, t.hx, r.x); sonrakiSpin = slice ? .85f : 0; if (sonrakiSpinYon == 0) sonrakiSpinYon = R01() < .5f ? 1 : -1;
             }
-            if (!fo) { sonrakiFile = null; sonrakiSpin = 0; sonrakiSpinYon = 0; return; }
+            if (!fo) { sonrakiFile = null; sonrakiSpin = 0; sonrakiSpinYon = 0; sonrakiTitre = -1; return; }
             t.fileTur = sonrakiFile; t.spin = sonrakiSpin; t.spinYon = sonrakiSpinYon == 0 ? 1 : sonrakiSpinYon;
             // Takla fileyi geçerken sürer ve geçtikten sonra spin kadar uzar: karşılayan topu ya taklada alır ya da bekleyip daha alçakta.
-            t.taklaSure = t.spin > 0 ? (r.net != null ? r.net.t : r.t * .5f) + TAKLA_T0 + TAKLA_T1 * t.spin : 0;
+            t.taklaSure = t.spin > 0 ? (r.net != null ? r.net.t : r.t * .5f) + TAKLA_T0 + TAKLA_T1 * t.spin * (t.spinYon < 0 ? TERS_UZAT : 1) : 0;
+            if (t.spin > 0) { t.titre = sonrakiTitre >= 0 ? sonrakiTitre : (int)((uint)(t.hx * 7919 + t.hy * 104729 + t.hz * 1299709 + rally * 31) % 256u); if (t.spinYon < 0) t.kd *= TERS_KD; }   // tohum vuruş noktasından (rng akışına dokunmaz)
             if (t.fileTur == "duz") fileDuz++; else if (t.fileTur == "spin") fileSpin++; else if (t.fileTur == "capraz") fileCapraz++;
-            sonrakiFile = null; sonrakiSpin = 0; sonrakiSpinYon = 0;
+            sonrakiFile = null; sonrakiSpin = 0; sonrakiSpinYon = 0; sonrakiTitre = -1;
         }
 
         // Dönüşün kaldırma riski: çıkış dikey hızına eklenir (nişan alındıktan sonra; tahmin ve canlı uçuş aynı hızla başlar).

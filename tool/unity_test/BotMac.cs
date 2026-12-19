@@ -94,12 +94,13 @@ static class BotMac
         if (Match.FileKlip("drive", "spin", 1) != "drive") Fail("file klibi olmayan vuruş değişmemeli");
         if (Math.Abs(Match.SpinKaldir(1, "good") - Match.SPIN_KALDIR) > 1e-4f || Match.SpinKaldir(1, "perfect") >= Match.SpinKaldir(1, "good") || Match.SpinKaldir(0, "good") != 0) Fail("spin kaldırma riski");
         // online paket
-        var pk = new UzakPaket { tur = PaketTur.Vurus, sira = 5, tip = "drop", vurus = "drop", q = "good", fileTur = "spin", spin = .6f, spinYon = -1 };
-        var ok = UzakPaket.Oku(pk.Yaz()); if (ok == null || ok.fileTur != "spin" || Math.Abs(ok.spin - .6f) > .01f || ok.spinYon != -1) Fail("online paket file alanları");
-        var esk = pk.Yaz(); var kisa = new byte[esk.Length - (1 + 4 + 1 + 1)]; Array.Copy(esk, kisa, kisa.Length);   // eski sürümün paketi (alan yok)
+        var pk = new UzakPaket { tur = PaketTur.Vurus, sira = 5, tip = "drop", vurus = "drop", q = "good", fileTur = "spin", spin = .6f, spinYon = -1, titre = 77 };
+        var ok = UzakPaket.Oku(pk.Yaz()); if (ok == null || ok.fileTur != "spin" || Math.Abs(ok.spin - .6f) > .01f || ok.spinYon != -1 || ok.titre != 77) Fail("online paket file alanları");
+        var esk = pk.Yaz(); var kisa = new byte[esk.Length - (1 + 4 + 1 + 1 + 1)]; Array.Copy(esk, kisa, kisa.Length);   // eski sürümün paketi (alan yok)
         var eo = UzakPaket.Oku(kisa); if (eo == null || eo.fileTur != null || eo.q != "good") Fail("eski online paketi okunmadı");
         // maç: file önündeki baş altı toplara bot yarı yarıya kavisli yavaş kaydırır
         var R = new Random(11); int duzTakla = 0, ben = 0, benTam = 0, benTakla = 0, benTaklaTam = 0, n = 0;
+        var kayma = new Dictionary<string, List<float>> { { "duz", new List<float>() }, { "spin", new List<float>() }, { "ters", new List<float>() }, { "x", new List<float>() } }; var izle = new Dictionary<Shuttle, float[]>(); int bantIci = 0;
         var pay = new Dictionary<string, List<float>> { { "duz", new List<float>() }, { "spin", new List<float>() }, { "capraz", new List<float>() } };
         int opT = 0, opTK = 0, opTL = 0, opDuz = 0, opSpin = 0, opCap = 0, opFile = 0, fileFault = 0, spinFault = 0, spinN = 0, duzN = 0;
         for (int m = 0; m < 30; m++)
@@ -122,7 +123,7 @@ static class BotMac
                         if (t.fileTur != null)
                         {
                             n++; if (t.fileTur == "duz" && (t.spin > 0 || t.taklaSure > 0 || t.slice)) duzTakla++;
-                            var r = Shuttle.Simulate(t.x, t.y, t.z, t.vx, t.vy, t.vz, false, t.kd);
+                            var r = Shuttle.Simulate(t.x, t.y, t.z, t.vx, t.vy, t.vz, false, t.kd); if (r.net != null && r.net.ok) izle[t] = new[] { r.x, r.y };
                             if (r.net != null && r.net.ok) pay[t.fileTur].Add(r.net.z - r.net.lim);
                             if (t.fileTur == "spin") { spinN++; if (r.net != null && !r.net.ok) spinFault++; } else if (t.fileTur == "duz") { duzN++; if (r.net != null && !r.net.ok) fileFault++; }
                         }
@@ -130,7 +131,9 @@ static class BotMac
                 }
                 else if (R.NextDouble() < .02) M.OnTouchDown();
                 if (M.s == null && M.server == "me" && M.wait <= 0 && !M.between && M.svPending == null && R.NextDouble() < .05) M.SwipeServe(0, -60, .6f);
-                var oncekiS = M.s; M.Update(1f / 60);
+                var oncekiS = M.s; float oz = oncekiS != null ? oncekiS.z : 0, oy = oncekiS != null ? oncekiS.y : 0; M.Update(1f / 60);
+                if (oncekiS != null && oncekiS.fileTur == "spin" && !oncekiS.netHit && !oncekiS.netCord && (oy > Court.NET) != (oncekiS.y > Court.NET) && oncekiS.gecPay < 0) bantIci++;   // gecPay: file düzlemindeki alt adımda bant payı
+                if (oncekiS != null && oncekiS.dead && izle.ContainsKey(oncekiS)) { var p0 = izle[oncekiS]; izle.Remove(oncekiS); float dd = (float)Math.Sqrt((oncekiS.x - p0[0]) * (oncekiS.x - p0[0]) + (oncekiS.y - p0[1]) * (oncekiS.y - p0[1])); kayma[oncekiS.fileTur == "spin" ? (oncekiS.spinYon < 0 ? "ters" : "spin") : oncekiS.fileTur == "duz" ? "duz" : "x"].Add(dd); }
                 if (M.s != null && M.s != oncekiS && M.s.from == "op" && M.s.fileTur != null) { opFile++; if (M.s.fileTur == "duz") opDuz++; else if (M.s.fileTur == "spin") opSpin++; else opCap++; }
                 M.events.Clear();
             }
@@ -140,7 +143,12 @@ static class BotMac
         Func<List<float>, float> p90 = l => { if (l.Count == 0) return float.NaN; var a = l.OrderBy(x => x).ToList(); return a[(int)(a.Count * .9f)]; };
         Console.WriteLine("file vuruşları: oyuncu " + n + " (düz " + pay["duz"].Count + ", spin " + pay["spin"].Count + ", çapraz " + pay["capraz"].Count + "), bant payı medyan düz " + med(pay["duz"]).ToString("F2") + " spin " + med(pay["spin"]).ToString("F2") + " çapraz " + med(pay["capraz"]).ToString("F2") + " m, p90 düz " + p90(pay["duz"]).ToString("F2") + " spin " + p90(pay["spin"]).ToString("F2"));
         Console.WriteLine("  file hatası düz " + fileFault + "/" + duzN + ", spin " + spinFault + "/" + spinN + "; rakip file " + opFile + " (düz " + opDuz + ", spin " + opSpin + ", çapraz " + opCap + "); rakip taklada aldı " + opT + ": kötü " + opTK + ", kaldırdı " + opTL + "; ben taklada " + benTakla + " (tam orta " + benTaklaTam + "), taklasız " + ben + " (tam orta " + benTam + ")");
+        Console.WriteLine("  mikro hareket: iniş kayması medyan düz " + (med(kayma["duz"]) * 100).ToString("F0") + " cm, spin " + (med(kayma["spin"]) * 100).ToString("F0") + " cm (p90 " + (p90(kayma["spin"]) * 100).ToString("F0") + "), ters spin " + (med(kayma["ters"]) * 100).ToString("F0") + " cm (p90 " + (p90(kayma["ters"]) * 100).ToString("F0") + "); n " + kayma["duz"].Count + "/" + kayma["spin"].Count + "/" + kayma["ters"].Count + "; bant içinden geçiş " + bantIci);
         if (duzTakla > 0) Fail("düz file taklalı uçtu: " + duzTakla);
+        if (kayma["duz"].Count > 20 && med(kayma["duz"]) > .01f) Fail("düz file tahminden kaydı (mikro hareket yalnız spinde)");
+        if (kayma["spin"].Count < 20 || med(kayma["spin"]) < .03f) Fail("spin file'da mikro hareket yok");
+        if (kayma["spin"].Count > 0 && p90(kayma["spin"]) > .35f) Fail("mikro hareket çok büyük (rakip/oyuncu topa yetişemez)");
+        if (bantIci > 0) Fail("titreşen top bandın içinden geçti: " + bantIci);
         if (pay["duz"].Count < 30 || pay["spin"].Count < 30 || pay["capraz"].Count < 10) Fail("file vuruşu örneklemi az");
         if (!(med(pay["spin"]) > med(pay["duz"]) + .04f)) Fail("spin dönüşü bandın üstüne kaldırmıyor (risk yok)");
         if (spinN > 0 && spinFault / (float)spinN > .12f) Fail("spin file fileye çok takılıyor " + spinFault + "/" + spinN);

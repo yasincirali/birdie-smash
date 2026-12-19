@@ -1585,7 +1585,7 @@ namespace BirdieSmash.Core
                 float h = Math.Min(Shuttle.DT, rem); float py = s.y; rem -= h; s.t += h;
                 if (s.agda) { AgAdim(h); if (s.agda) continue; }   // ağa gömülü: konumu ağ belirler
                 if (s.netHit) { s.vy *= (float)Math.Exp(-4 * h); s.vx *= (float)Math.Exp(-4 * h); }
-                s.Step(h); if (s.z > s.zTepe) s.zTepe = s.z;
+                s.Step(h); SpinTitre(s, h); if (s.z > s.zTepe) s.zTepe = s.z;   // SpinTitre: spin file'ın mikro hareketi (Core/FileVurus)
                 // Fileden dönen top filenin düzlemini yeniden geçemez (2026-10-26, iç içe geçme yok): vuranın tarafında, ağa yaslı
                 // iner; ağın alt kenarının altına inince serbest.
                 // 2026-10-27: düzlem değil ağın görünen yüzeyi (ağ topu bıraktığında henüz geri dönmemiş olabilir; geri dönerken
