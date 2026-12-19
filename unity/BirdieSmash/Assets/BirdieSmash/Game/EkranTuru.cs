@@ -105,7 +105,7 @@ namespace BirdieSmash.Game
                 yield return Cek("00_ilk_kare");
                 yield return KlipSeritleri("oyuncak", HIZLI_SERIT, 13);
                 if (Ayar.ModelVar("kedi")) yield return KlipSeritleri("kedi", HIZLI_SERIT, 13);
-                yield return YuzKareleri(); yield return BeklemeKareleri(); yield return BakisKareleri();
+                yield return YuzKareleri(); yield return BeklemeKareleri(); yield return BakisDuranKareleri(); yield return BakisKareleri();
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
             }
             if (kip == "gorsel")
@@ -452,6 +452,14 @@ namespace BirdieSmash.Game
                     rap.AppendLine("yuz " + ad + " " + YUZ_AD[i] + " · parça " + (ok ? "var" : "yok") + " · baş y " + basY.ToString("F2"));
                     yield return YakinNokta(ad + "_yuz_" + i + "_" + YUZ_AD[i], bas, new Vector3(0, .04f, .95f), 480, 480);
                 }
+                // Derinlik denemesi: kapalı göz + açık ağız, parçalar çerçevede .04 ve .08 öne (yüze gömülüyorsa hangisi yeter).
+                foreach (var ek in new[] { .04f, .08f })
+                {
+                    Aksesuar.YuzZEk = ek; pv.YuzZorla(1, .9f, 0);
+                    yield return YakinNokta(ad + "_yuz_z" + Mathf.RoundToInt(ek * 100), bas, new Vector3(0, .04f, .95f), 480, 480);
+                }
+                Aksesuar.YuzZEk = 0; pv.YuzZorla(1, .9f, 0);
+                yield return YakinNokta(ad + "_yuz_yan", bas, new Vector3(.75f, .06f, .55f), 480, 480);   // yandan: kapak gözlük gibi çıkıntı yapmasın
                 Destroy(g); yield return null;
             }
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
@@ -475,6 +483,29 @@ namespace BirdieSmash.Game
             }
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
         }
+        // Duran figürde bakış: başın önünde/yanında/üstünde beş nokta; düzeltme öncesi/sonrası sapma, önden yakın kare.
+        static readonly Vector3[] BAKIS_NOKTA = { new Vector3(-1.6f, 0, 2), new Vector3(1.6f, 0, 2), new Vector3(0, 2.2f, 1.6f), new Vector3(0, -.9f, 2), new Vector3(2.4f, .6f, -.6f) };
+        static readonly string[] BAKIS_AD = { "sol_on", "sag_on", "yukari", "asagi", "sag_arka" };
+        IEnumerator BakisDuranKareleri()
+        {
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0);
+            foreach (var mdl in new[] { "oyuncak", "kedi" })
+            {
+                if (mdl != "oyuncak" && !Ayar.ModelVar(mdl)) continue;
+                var g = new GameObject("bakis_vitrin"); var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff")); yield return null;
+                pv.ShowStatic(pos, 0, 0); yield return null;
+                float basY, omuz; Vector3 sb; int ak; pv.VaryantOzet(out basY, out omuz, out sb, out ak);
+                Vector3 bas = pos + Vector3.up * (basY > .3f ? basY : 1.4f);
+                for (int i = 0; i < BAKIS_NOKTA.Length; i++)
+                {
+                    bool ok = pv.BakisDene(bas + BAKIS_NOKTA[i]);
+                    rap.AppendLine("bakis_duran " + mdl + " " + BAKIS_AD[i] + " · " + (ok ? "sapma önce " + pv.TaniBakisOnce.ToString("F0") + "° sonra " + pv.TaniBakisHata.ToString("F0") + "° · yüz gövdeye " + pv.TaniBakisYuz.ToString("F0") + "° istenen " + pv.TaniBakisHedef.ToString("F0") + "°" : "bakış kurulmadı"));
+                    yield return YakinNokta(mdl + "_bakis_" + i + "_" + BAKIS_AD[i], bas, new Vector3(.35f, .1f, 1.3f), 480, 480);
+                }
+                Destroy(g); yield return null;
+            }
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+        }
         // Maçta bakış: bot ralli oynarken rakibin yüzü fileden yakın planda, 8 kare; her karede başın tüyden sapması (°).
         IEnumerator BakisKareleri()
         {
@@ -485,7 +516,7 @@ namespace BirdieSmash.Game
                 var M = root.match; if (M.s == null || M.between) { yield return null; continue; }
                 PlayerView rk = null; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && !pv.hakem) rk = pv;
                 if (rk == null) break; var a = M.op; var p = Kit.W(a.x, a.y, 0) + Vector3.up * 1.35f;
-                rap.AppendLine("bakis " + n + " · düzeltme " + rk.TaniBakis.ToString("F0") + "° · tüyden sapma " + rk.TaniBakisHata.ToString("F0") + "° · tüy " + Kit.W(M.s.x, M.s.y, M.s.z).ToString("F1") + " · kapak " + rk.TaniKapak.ToString("F2"));
+                rap.AppendLine("bakis " + n + " · düzeltme " + rk.TaniBakis.ToString("F0") + "° · tüyden sapma önce " + rk.TaniBakisOnce.ToString("F0") + "° sonra " + rk.TaniBakisHata.ToString("F0") + "° · yüz gövdeye " + rk.TaniBakisYuz.ToString("F0") + "° istenen " + rk.TaniBakisHedef.ToString("F0") + "° · klip " + rk.TaniKlip + " · tüy " + Kit.W(M.s.x, M.s.y, M.s.z).ToString("F1") + " · kapak " + rk.TaniKapak.ToString("F2"));
                 yield return YakinNokta("bakis_rakip_" + n, p, new Vector3(.9f, .35f, -2.2f), 480, 640); n++;
                 yield return Bekle(12);
             }
@@ -1928,6 +1959,7 @@ namespace BirdieSmash.Game
         {
             yield return new WaitForEndOfFrame();
             var g = new GameObject("yakin_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 40;   // ana kamera özel (eksen dışı) matris taşır, 2026-10-26
+            if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);   // menü açıkken ana kamera sahneyi çizmez (UiKok maske 0); r416'da yüz/bekleme kareleri boş çıktı
             g.transform.position = hedef + ofset; g.transform.LookAt(hedef);
             var rt = new RenderTexture(w, h, 24); c.targetTexture = rt; c.aspect = (float)w / h; c.Render();
             var prev = RenderTexture.active; RenderTexture.active = rt;

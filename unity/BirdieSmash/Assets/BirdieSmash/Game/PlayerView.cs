@@ -389,7 +389,7 @@ namespace BirdieSmash.Game
                 if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, sacAks, hv != null ? hv.aks : null);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
-                if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, tenAtlas.HasValue ? tenAtlas.Value : (Color)AsilTen(PrefabAdi + "_govde")); }
+                if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
                 if (!hakem) BakisKur(modelAd); yuzRnd = new System.Random(GetInstanceID());
                 if (!hakem && Aksesuar.Var(gor.sirt)) sirtKok = Aksesuar.Sirt(model, Vector3.up, gor.sirt);
                 if (!hakem && Aksesuar.Var(gor.kol)) kolKok = Aksesuar.Kol(model, Vector3.up, gor.kol);
@@ -591,6 +591,15 @@ namespace BirdieSmash.Game
             if (atlas == "oyuncak_govde") return TEN_HUCRE[2];
             if (atlas == "oyuncak_guclu_govde") return TEN_HUCRE[1];
             return TEN_HUCRE[0];
+        }
+        // Göz kapağının rengi: yüzün atlas hücresi (Blender'da baş bandı UV'lerinden sayıldı: oyuncak ve kadın 0, uzun ve güçlü 1),
+        // oyuncu ten seçtiyse TenliAtlas'ın aynı oranıyla boyanmış hâli. r416: kapak AsilTen'i (kahverengi hücre) alıyordu.
+        Color YuzTeni(string prefab)
+        {
+            var h = TEN_HUCRE[prefab == "oyuncak_uzun" || prefab == "oyuncak_guclu" ? 1 : 0];
+            if (!tenAtlas.HasValue) return h;
+            Color32 tn = tenAtlas.Value, asil = AsilTen(prefab + "_govde");
+            return tenDuz ? (Color)tn : (Color)new Color32(Oran(tn.r, h.r, asil.r), Oran(tn.g, h.g, asil.g), Oran(tn.b, h.b, asil.b), 255);
         }
         static bool Yakin(Color32 a, Color32 b) { return Mathf.Abs(a.r - b.r) <= 8 && Mathf.Abs(a.g - b.g) <= 8 && Mathf.Abs(a.b - b.b) <= 8; }
         static byte Oran(byte ton, byte hucre, byte asil) { return (byte)Mathf.Clamp(Mathf.RoundToInt(ton * (float)hucre / Mathf.Max(1, asil)), 0, 255); }
@@ -2281,12 +2290,27 @@ namespace BirdieSmash.Game
             else { hedef = Kit.W(Court.MID, Court.NET, 1.35f); istek = .5f; }
             if (o.sw > 0) istek *= .45f; else if (o.prepA > .5f) istek *= .75f;
             bakW = Mathf.MoveTowards(bakW, istek, dt * 2.5f);
+            BakisUygula(hedef, dt, M.reduce);
+        }
+        // Ekran turu: duran figürde (boşta pozu) başı verilen noktaya çevirir; düzeltme öncesi ve sonrası sapma rapora.
+        public float TaniBakisOnce { get; private set; }   // düzeltmeden önce baş yönü ile hedef arası (°)
+        public float TaniBakisYuz { get; private set; }    // düzeltmeden önce yüzün gövde önüne göre yana dönüşü (°, + sağa)
+        public float TaniBakisHedef { get; private set; }  // istenen yana dönüş (°, sınırlı)
+        public bool BakisDene(Vector3 hedef)
+        {
+            if (bakEksen == null || kHead == null || anim == null) return false;
+            cur = "idle"; Sample("idle", .25f, null, 0, 1); bakIlk = true; bakW = 1;
+            BakisUygula(hedef, 1 / 30f, false); return true;
+        }
+        void BakisUygula(Vector3 hedef, float dt, bool reduce)
+        {
             Vector3 d = hedef - kHead.position; if (d.sqrMagnitude < .01f || bakW < .01f) return; d.Normalize();
-            if (bakIlk || dt <= 0 || dt > .2f) { bakYon = d; bakIlk = false; } else bakYon = Vector3.Slerp(bakYon, d, 1 - Mathf.Exp(-dt * (M.reduce ? BAK_HIZ * .6f : BAK_HIZ)));
+            if (bakIlk || dt <= 0 || dt > .2f) { bakYon = d; bakIlk = false; } else bakYon = Vector3.Slerp(bakYon, d, 1 - Mathf.Exp(-dt * (reduce ? BAK_HIZ * .6f : BAK_HIZ)));
             Vector3 up = yaw.up, fw = yaw.forward, f = bakEksen.forward, fy = Vector3.ProjectOnPlane(f, up);
             if (fy.sqrMagnitude < 1e-6f) return;
             float hy = Mathf.Clamp(Vector3.SignedAngle(fw, Vector3.ProjectOnPlane(bakYon, up), up), -BAK_YAN, BAK_YAN), hp = Mathf.Clamp(90 - Vector3.Angle(up, bakYon), BAK_ALT, BAK_UST);
             float cy = Vector3.SignedAngle(fw, fy, up), cp = 90 - Vector3.Angle(up, f);
+            TaniBakisOnce = Vector3.Angle(f, d); TaniBakisYuz = cy; TaniBakisHedef = hy;
             float dy = Mathf.Clamp(Mathf.DeltaAngle(cy, hy), -60, 60) * bakW, dp = Mathf.Clamp(hp - cp, -40, 40) * bakW;
             var q = Quaternion.AngleAxis(dy, up) * Quaternion.AngleAxis(-dp, Vector3.Cross(up, fy.normalized));
             Transform boyun = kHead.parent; bool bv = boyun != null && boyun != model && boyun != yaw;
@@ -2332,7 +2356,7 @@ namespace BirdieSmash.Game
             TaniKapak = Mathf.Max(k, kirp); Aksesuar.YuzAyar(y, TaniKapak, ac, yay);
         }
         // Ekran turu: yüzü zorla bir hâle getirir (kapak, açık ağız, yassı ağız); maçta çağrılmaz.
-        public bool YuzZorla(float k, float ac, float yay) { var y = mimik != null ? mimik.yuz : null; if (y == null) return false; Aksesuar.YuzAyar(y, k, ac, yay); return true; }
+        public bool YuzZorla(float k, float ac, float yay) { var y = mimik != null ? mimik.yuz : null; if (y == null) return false; Aksesuar.YuzYenile(y); Aksesuar.YuzAyar(y, k, ac, yay); return true; }
 
         void LateUpdate() { if (mimik != null && mimik.kok != null && Time.frameCount > mimKare + 1 && mimik.kok.gameObject.activeSelf) mimik.kok.gameObject.SetActive(false); TopYigini(); EsyaKapat(); }
 

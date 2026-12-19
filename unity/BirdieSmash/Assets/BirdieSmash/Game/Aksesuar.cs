@@ -166,10 +166,10 @@ namespace BirdieSmash.Game
         // ve Tüycük (yüz gövde ağında, mimik çerçevesi yok) kapsam dışı. Maçta kare başına ayırma yok; parçalar yalnız kapanınca açılır.
         // GOZ: x (göz merkezinin yandan uzaklığı), y, z (göz önü), yarı en, yarı boy; birim baş (çerçeve ölçeğinde).
         static readonly Dictionary<string, Vector3[]> GOZ = new Dictionary<string, Vector3[]> {
-            { "oyuncak",       new[] { new Vector3(.35f, -.44f, .985f), new Vector3(.19f, .12f, .05f) } },
-            { "oyuncak_guclu", new[] { new Vector3(.35f, -.43f, .985f), new Vector3(.19f, .12f, .05f) } },
-            { "oyuncak_kadin", new[] { new Vector3(.37f, -.465f, .983f), new Vector3(.19f, .13f, .05f) } },
-            { "oyuncak_uzun",  new[] { new Vector3(.36f, -.50f, 1.049f), new Vector3(.19f, .13f, .05f) } },
+            { "oyuncak",       new[] { new Vector3(.35f, -.325f, .985f), new Vector3(.17f, .105f, .05f) } },
+            { "oyuncak_guclu", new[] { new Vector3(.35f, -.315f, .985f), new Vector3(.17f, .105f, .05f) } },
+            { "oyuncak_kadin", new[] { new Vector3(.37f, -.35f, 1.0f), new Vector3(.18f, .125f, .05f) } },
+            { "oyuncak_uzun",  new[] { new Vector3(.36f, -.435f, 1.049f), new Vector3(.17f, .105f, .05f) } },
             { "kedi",          new[] { new Vector3(.449f, -.619f, 1.087f), new Vector3(.165f, .229f, .05f) } },
             { "tavsan",        new[] { new Vector3(.49f, -.619f, 1.087f), new Vector3(.206f, .229f, .05f) } },
             { "panda",         new[] { new Vector3(.524f, -.659f, 1.093f), new Vector3(.171f, .154f, .05f) } },
@@ -180,8 +180,8 @@ namespace BirdieSmash.Game
             { "hamambocegi", new Color(.71f, .32f, .10f) }, { "hamambocegi_erkek", new Color(.42f, .18f, .08f) } };
         // Ağız (yüz ifadesi için; dilin kökü m.agiz başka yerde, o kalır): dudak/ağız çizgisinin üstü, Cycles yakın planıyla seçildi.
         static readonly Dictionary<string, Vector3> AGIZ = new Dictionary<string, Vector3> {
-            { "oyuncak", new Vector3(0, -1.12f, .97f) }, { "oyuncak_guclu", new Vector3(0, -1.11f, .97f) }, { "oyuncak_kadin", new Vector3(0, -1.15f, .97f) },
-            { "oyuncak_uzun", new Vector3(0, -1.18f, 1.03f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
+            { "oyuncak", new Vector3(0, -1.05f, 1.0f) }, { "oyuncak_guclu", new Vector3(0, -1.04f, 1.0f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.0f) },
+            { "oyuncak_uzun", new Vector3(0, -1.13f, 1.05f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
             { "panda", new Vector3(0, -1.05f, 1.10f) }, { "hamambocegi", new Vector3(0, -1.32f, 1.30f) }, { "hamambocegi_erkek", new Vector3(0, -1.32f, 1.30f) } };
         static readonly Color KIRPIK_RENK = new Color(.12f, .08f, .07f), AGIZ_RENK = new Color(.30f, .07f, .09f);
         public class YuzSet { public Transform kok, agiz; public readonly Transform[] kapak = new Transform[2], kirpik = new Transform[2]; public Vector3 goz, gozB, agizYer; public float agizOlcek = 1; public Material kapakMat; public bool kirpikVar; public float sonK = -1, sonA = -1, sonY = -1; }
@@ -192,7 +192,7 @@ namespace BirdieSmash.Game
             y.kok = new GameObject("yuz").transform; y.kok.SetParent(mimikKok.parent, false);
             y.kok.localPosition = mimikKok.localPosition; y.kok.localRotation = mimikKok.localRotation; y.kok.localScale = mimikKok.localScale;
             Color kr; if (!KAPAK_RENK.TryGetValue(ad, out kr)) kr = new Color(.87f, .70f, .59f);
-            y.kapakMat = Mat(kr * .92f, .15f); y.kirpikVar = ad != "panda"; var km = Mat(KIRPIK_RENK, .1f);
+            y.kapakMat = Mat(kr * .96f, .15f); y.kirpikVar = ad != "panda"; var km = Mat(KIRPIK_RENK, .1f);
             for (int i = 0; i < 2; i++)
             {
                 y.kapak[i] = P(PrimitiveType.Sphere, y.kok, Vector3.zero, Vector3.one, y.kapakMat).transform; y.kapak[i].gameObject.SetActive(false);
@@ -203,7 +203,10 @@ namespace BirdieSmash.Game
             return y;
         }
         // Oyuncak'ta kapak oyuncunun ten rengini alır (atlas ten hücresi Unity'de boyanıyor).
-        public static void YuzTen(YuzSet y, Color ten) { if (y != null && y.kapakMat != null) y.kapakMat.color = ten * .92f; }
+        public static void YuzTen(YuzSet y, Color ten) { if (y != null && y.kapakMat != null) y.kapakMat.color = ten * .96f; }
+        // Ekran turu: parçaları yüzden öne alma denemesi (çerçeve birimi); maçta hep 0.
+        public static float YuzZEk;
+        public static void YuzYenile(YuzSet y) { if (y != null) y.sonK = y.sonA = y.sonY = -1; }
         // k: kapak 0 (açık) – 1 (kapalı); agizAc 0–1 (açık oval), agizYay 0–1 (yassı geniş buruşma). Yalnız değişince yazar.
         public static void YuzAyar(YuzSet y, float k, float agizAc, float agizYay)
         {
@@ -218,12 +221,12 @@ namespace BirdieSmash.Game
                     var t = y.kapak[i]; if (t.gameObject.activeSelf != v) t.gameObject.SetActive(v);
                     if (v)
                     {   // birim küre (çap 1): ölçek = 2 × yarı eksen
-                        t.localPosition = new Vector3(sx * y.goz.x, y.goz.y + ry - h, y.goz.z - d * .55f);
+                        t.localPosition = new Vector3(sx * y.goz.x, y.goz.y + ry - h, y.goz.z - d * .3f + YuzZEk);
                         t.localScale = new Vector3(2 * rx, 2 * Mathf.Max(.002f, h), 2 * d);
                     }
                     var c = y.kirpik[i]; if (c == null) continue; bool kv = k > .55f;
                     if (c.gameObject.activeSelf != kv) c.gameObject.SetActive(kv);
-                    if (kv) { c.localPosition = new Vector3(sx * y.goz.x, y.goz.y + ry - 2 * h + .012f, y.goz.z + d * .3f); c.localScale = new Vector3(2 * rx * .92f, .035f, .03f); }
+                    if (kv) { c.localPosition = new Vector3(sx * y.goz.x, y.goz.y + ry - 2 * h + .012f, y.goz.z + d * .55f + YuzZEk); c.localScale = new Vector3(2 * rx * .92f, .035f, .03f); }
                 }
             }
             float a = Mathf.Max(agizAc, agizYay);
@@ -234,7 +237,7 @@ namespace BirdieSmash.Game
                 if (v)
                 {   // açık: yuvarlak oval (en .22, boy .17); buruşma: yassı geniş (.34 × .06). İkisi karışabilir.
                     float w = Mathf.Lerp(.22f, .34f, agizYay / Mathf.Max(.001f, agizAc + agizYay)) * a * y.agizOlcek, hh = Mathf.Lerp(.17f, .06f, agizYay / Mathf.Max(.001f, agizAc + agizYay)) * a * y.agizOlcek;
-                    y.agiz.localPosition = y.agizYer + new Vector3(0, -hh * .3f, .03f); y.agiz.localScale = new Vector3(w, Mathf.Max(.01f, hh), .06f);
+                    y.agiz.localPosition = y.agizYer + new Vector3(0, -hh * .3f, .03f + YuzZEk); y.agiz.localScale = new Vector3(w, Mathf.Max(.01f, hh), .06f);
                 }
             }
         }
