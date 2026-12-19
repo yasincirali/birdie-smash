@@ -89,6 +89,10 @@ def main():
         elif bulundu != 1 and yeni not in n:
             satir = [s for s in n.splitlines() if s.strip().lower().startswith("ads")]
             print(f"  Eski cümle tam bulunamadı, DEĞİŞTİRİLMEDİ. 'Ads' ile başlayan satır sayısı: {len(satir)}")
+            # Yalnız reklamdan söz eden cümleler (hesap ya da giriş bilgisi yazdırılmaz)
+            for c in re.split(r"(?<=[.!?])\s+|\n+", n):
+                if re.search(r"admob|rewarded|banner|\bads?\b|reklam", c, re.I) and not re.search(r"password|şifre|parola|@", c, re.I):
+                    print("  REKLAM CÜMLESİ: " + c.strip()[:400])
     print("İncelemeye GÖNDERİLMEDİ.")
 
 
