@@ -178,6 +178,10 @@ namespace BirdieSmash.Game
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
             }
             if (kip == "koleksiyon") { yield return Cek("00_ilk_kare"); yield return KoleksiyonTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19 albüm + dereceli maç sonu (EkranTuruKoleksiyon.cs)
+            // 2026-12-19 HUD kısa turu (`ekran/kisa-hud-*`, gelişim belgesi #1 + #9): üç kamerada maç HUD'u, smaç hızı kartı (sen/rakip),
+            // vuruş anında raket izi (sert/orta/yumuşak, oyuncu net mi), duraklat (×1 ve ×2 yazı, TR ve EN), öğretici kartı. Önce/sonra
+            // karşılaştırması için tur kodu iki dalda aynıdır; yeni HUD API'si yansımayla çağrılır (yoksa atlanır).
+            if (kip == "hud") { yield return HudTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
             if (kip == "dolap") { yield return Cek("00_ilk_kare"); yield return MenuTuru(); yield return DugmeKareleri(); yield return SevincKareleri(); yield return Varyantlar(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); yield return MacSonuTani(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
             yield return Cek("00_ilk_kare"); Tani("acilis"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             yield return MenuTuru(); if (root.HudKatman != null) rap.AppendLine("açılış süresi (gerçek, CI yazılım render'ı): " + root.HudKatman.AcilisTani);
@@ -243,6 +247,59 @@ namespace BirdieSmash.Game
             Application.Quit(0);
         }
 
+        static int IzSinif(string k)
+        {
+            switch (k) { case "smash": case "jump": case "rth": case "bh_arka_smash": case "kill": case "bh_kill": return 2; case "drop": case "bh_drop": case "bh_arka_drop": case "net": case "bh_net": case "net_spin": case "block": case "block_govde": case "lunge": case "bh_lunge": return 0; default: return 1; }
+        }
+        static readonly string[] IZ_AD = { "yumusak", "orta", "sert" };
+        IEnumerator HudTuru()
+        {
+            var hud = root.HudKatman; var shz = typeof(Hud).GetMethod("SmacHiziGoster"); var shzTani = typeof(Hud).GetField("ShzTani");
+            string kam0 = Ayar.kamera, dil0 = Ayar.dil; Ayar.kariyerModu = false; Ayar.dil = "tr";
+            foreach (var km in GameRoot.KAMERA_SIRA)
+            {
+                Ayar.kamera = km; root.KameraDegisti(); root.StartMatch(false, false, false); botAcik = true;
+                yield return Bekle(120); yield return Cek("hud_" + km + "_ralli");
+                // vuruş anı: her iz sınıfından ilk salınımda (sw > .45, sen ya da rakip) kare; en çok 45 sn
+                var cekildi = new bool[3]; float t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 45 && !(cekildi[0] && cekildi[1] && cekildi[2]))
+                {
+                    yield return null; var M = root.match; if (M == null || root.ekran != Ekran.Oyun) break;
+                    foreach (var a in new[] { M.me, M.op })
+                    {
+                        if (a == null || a.sw < .45f || a.sw > .75f) continue; int k = IzSinif(a.clip); if (cekildi[k]) continue; cekildi[k] = true;
+                        string ad = "hud_" + km + "_iz_" + IZ_AD[k] + "_" + (a == M.me ? "ben" : "rakip"); bool ben = a == M.me;
+                        // aynı karede yakın çekim (iz dünya uzayında, kare ilerlemeden): oyuncu ve raket izi birlikte, önden-yandan
+                        yield return YakinNokta(ad + "_yakin", Kit.W(a.x, a.y, 0) + Vector3.up * 1.1f, new Vector3(1.5f, .8f, 2.6f * (ben ? 1 : -1)), 600, 600);
+                        string izT = "iz yok"; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.isMe == ben) { var tr = pv.GetComponentInChildren<TrailRenderer>(); if (tr != null) { var ck = tr.colorGradient.colorKeys; izT = "iz nokta " + tr.positionCount + " · renk " + (ck.Length > 0 ? "#" + ColorUtility.ToHtmlStringRGB(ck[0].color) : "?") + " · genişlik " + tr.widthCurve.Evaluate(.3f).ToString("F3") + " · süre " + tr.time.ToString("F2"); } }
+                        yield return Cek(ad); rap.AppendLine(ad + " · klip " + a.clip + " · sw " + a.sw.ToString("F2") + " · " + izT);
+                    }
+                }
+                if (shz != null)
+                {
+                    var tut = typeof(Hud).GetField("ShzTurTut"); if (tut != null) tut.SetValue(null, true);
+                    shz.Invoke(hud, new object[] { 312f, true }); yield return Bekle(4); yield return Cek("hud_" + km + "_smac_sen"); rap.AppendLine("hud_" + km + "_smac_sen · " + shzTani.GetValue(hud));
+                    shz.Invoke(hud, new object[] { 287f, false }); yield return Bekle(4); yield return Cek("hud_" + km + "_smac_rakip"); rap.AppendLine("hud_" + km + "_smac_rakip · " + shzTani.GetValue(hud));
+                    if (tut != null) tut.SetValue(null, false);
+                }
+                root.Duraklat(); yield return Bekle(20); yield return Cek("hud_" + km + "_duraklat");
+                if (km == GameRoot.KAMERA_SIRA[0])
+                {
+                    string yz0 = Ayar.yazi; Ayar.yazi = "buyuk"; yield return Bekle(10); yield return Cek("hud_duraklat_buyuk");   // HUD üst sınırı ×1,3 (Ayar.YaziK)
+                    root.Devam(); if (shz != null) { var tut = typeof(Hud).GetField("ShzTurTut"); if (tut != null) tut.SetValue(null, true); shz.Invoke(hud, new object[] { 312f, true }); yield return Bekle(4); yield return Cek("hud_buyuk_smac"); rap.AppendLine("hud_buyuk_smac · " + shzTani.GetValue(hud)); if (tut != null) tut.SetValue(null, false); }
+                    root.Duraklat(); Ayar.yazi = yz0; yield return Bekle(10);
+                    Ayar.dil = "en"; yield return Bekle(10); yield return Cek("hud_duraklat_en"); Ayar.dil = "tr";
+                    Ayar.ses = false; yield return Bekle(15); yield return Cek("hud_duraklat_ses_kapali"); Ayar.ses = true;
+                }
+                root.Devam(); botAcik = false; root.AnaMenu(); yield return Bekle(10);
+            }
+            Ayar.kamera = kam0; root.KameraDegisti();
+            // öğretici kartı (i / ? / Bitir düğmeleri) ve antrenör katmanı
+            root.DrilBaslat("drop"); yield return Bekle(60); yield return Cek("hud_ogretici_kart");
+            botAcik = true; yield return Bekle(60 * 5); yield return Cek("hud_ogretici_oyun"); botAcik = false;
+            root.DrilBitir(); { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 10 && root.ekran != Ekran.Bitti) yield return null; }
+            root.AnaMenu(); yield return Bekle(10); Ayar.dil = dil0;
+        }
         IEnumerator Mac(string mdl)
         {
             root.StartMatch(false, false, false); botAcik = false;
