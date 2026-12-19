@@ -30,6 +30,7 @@
 //     ancak kareler akıcılaşınca açar ve o anda yerel perde kalkar.
 #import "UnityAppController.h"
 #import <QuartzCore/QuartzCore.h>
+#import <CoreText/CoreText.h>
 
 @interface BsPerdeVC : UIViewController
 @end
@@ -47,6 +48,35 @@ static UIImage *bsResim(NSString *ad)
 {
     NSString *p = [[[[NSBundle mainBundle] bundlePath] stringByAppendingPathComponent:@"Data/Raw"] stringByAppendingPathComponent:ad];
     return [UIImage imageWithContentsOfFile:p];
+}
+
+// "Hazırlanıyor…" yazı tipi (2026-12-19, yasin gelişim listesi #10): sistem kalın yazısıydı; Unity perdesindeki aynı etiket
+// (Hud perdeBek, Stil(small, Bold)) Nunito ExtraBold. Devirde yazı tipi sıçramasın diye aynı dosya (StreamingAssets/
+// nunito_ekstra.ttf = Resources/fonts/Nunito-ExtraBold.ttf) bir kez süreç kapsamında kaydedilir; ad dosyadan okunur.
+// Dosya ya da kayıt yoksa sistem kalın yazısı (eski davranış). Asya dillerinde eksik harfi iOS kendi yedek yazısından alır.
+static UIFont *bsYazi(CGFloat boy)
+{
+    static NSString *ad = nil; static BOOL denendi = NO;
+    if (!denendi)
+    {
+        denendi = YES;
+        NSString *p = [[[[NSBundle mainBundle] bundlePath] stringByAppendingPathComponent:@"Data/Raw"] stringByAppendingPathComponent:@"nunito_ekstra.ttf"];
+        CGDataProviderRef dp = CGDataProviderCreateWithFilename([p fileSystemRepresentation]);
+        if (dp != NULL)
+        {
+            CGFontRef f = CGFontCreateWithDataProvider(dp); CGDataProviderRelease(dp);
+            if (f != NULL)
+            {
+                CFStringRef ps = CGFontCopyPostScriptName(f);
+                CFErrorRef e = NULL; bool ok = CTFontManagerRegisterGraphicsFont(f, &e);
+                if (e != NULL) CFRelease(e);   // zaten kayıtlıysa da ad kullanılabilir
+                if (ps != NULL) { ad = (__bridge_transfer NSString *)ps; (void)ok; }
+                CGFontRelease(f);
+            }
+        }
+    }
+    UIFont *u = ad != nil ? [UIFont fontWithName:ad size:boy] : nil;
+    return u != nil ? u : [UIFont boldSystemFontOfSize:boy];
 }
 
 static void bsBitir(void)
@@ -192,12 +222,12 @@ static void bsPerdeKur(UIWindow *unity, CGFloat aci, CGFloat topGecikme, NSStrin
         }
     }
 
-    // "Hazırlanıyor…" (Hud.PerdeCiz perdeBek): topun altında, koyu bordo zemin üstünde kalın yazı; Unity'deki boyutlar
+    // "Hazırlanıyor…" (Hud.PerdeCiz perdeBek): topun altında, koyu bordo zemin üstünde Nunito ExtraBold (bsYazi); Unity'deki boyutlar
     // (u = min(H/640, W/340), yazı 13·u·YaziK, yatay pay 14·u, dikey 10·u), aynı gecikmeyle belirir.
     CALayer *Y = nil;
     if (topGecikme >= 0 && yazi.length > 0)
     {
-        CGFloat u = MIN(H / 640, W / 340); UIFont *f = [UIFont boldSystemFontOfSize:13 * u * (yaziOlcek > 0 ? yaziOlcek : 1)];
+        CGFloat u = MIN(H / 640, W / 340); UIFont *f = bsYazi(13 * u * (yaziOlcek > 0 ? yaziOlcek : 1));
         UILabel *lb = [[UILabel alloc] init]; lb.text = yazi; lb.font = f; lb.textColor = [UIColor whiteColor]; lb.textAlignment = NSTextAlignmentCenter;
         CGSize sz = [lb sizeThatFits:CGSizeMake(W, H)];
         lb.frame = CGRectMake(W / 2 - sz.width / 2 - 14 * u, H / 2 + k * .85, sz.width + 28 * u, sz.height + 10 * u);

@@ -418,6 +418,8 @@ namespace BirdieSmash.EditorTools
                 // 2026-12-14 Günün maçı bildirimi (Plugins/iOS/BirdieBildirim.mm): UNUserNotificationCenter UnityFramework hedefinde
                 // derlenir; modül otomatik bağlamasına güvenmeden çerçeve açıkça eklenir (GameKit gibi #import'la gelenler bugün de bağlı).
                 proj.AddFrameworkToProject(proj.GetUnityFrameworkTargetGuid(), "UserNotifications.framework", false);
+                // 2026-12-19: açılış perdesinin "Hazırlanıyor…" yazısı Nunito'yu CTFontManager ile kaydeder (BirdieAcilis.mm bsYazi).
+                proj.AddFrameworkToProject(proj.GetUnityFrameworkTargetGuid(), "CoreText.framework", false);
                 proj.WriteToFile(pp);
                 Debug.Log("Birdie Smash: iOS dilleri yazıldı (" + string.Join(", ", yazilan.ToArray()) + ", ATT " + (att ? "var" : "yok") + ")");
 #else
