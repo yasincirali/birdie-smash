@@ -204,8 +204,10 @@ namespace BirdieSmash.Game
                 // gövdeyi ve raketi önde tutar: dalga oyuncunun arkasından görünür, üstünden geçmez.
                 float olc = 1; var p = w.p; DalgaArkaya(M, w, ref p, ref olc);
                 float e = 1 - Mathf.Pow(1 - w.t, 3); var c = w.c; c.a = (1 - w.t) * .8f; w.l.startColor = w.l.endColor = c; w.l.widthMultiplier = (5 * (1 - w.t) + 1) / 28f * olc;
-                // kameraya dönük çember
-                int n = 40; w.l.positionCount = n; var r = cam.transform.right * w.max * e * olc; var u = cam.transform.up * w.max * e * .5f * olc;
+                // kameraya dönük çember. Vuruş anında noktadan değil raket başını çevreleyen küçük halkadan açılır (en az .5 m, küçük
+                // dalgada boyunun %30'u): ilk karelerde kalın bant raketin teller arasından görünen dolu bir disk olmasın (ölçüm r427).
+                float rMin = Mathf.Min(.5f, w.max * .3f), rr = (rMin + (w.max - rMin) * e) * olc;
+                int n = 40; w.l.positionCount = n; var r = cam.transform.right * rr; var u = cam.transform.up * rr * .5f;
                 for (int k = 0; k < n; k++) { float an = k * Mathf.PI * 2 / n; dalgaNok[k] = p + r * Mathf.Cos(an) + u * Mathf.Sin(an); }
                 w.l.SetPositions(dalgaNok);
             }
