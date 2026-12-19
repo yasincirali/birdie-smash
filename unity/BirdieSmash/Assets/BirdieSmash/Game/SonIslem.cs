@@ -5,7 +5,7 @@
 //    kapalıdır: kamera arka tampona doğrudan çizer, ek kopya ve ek geçiş yok. Kalite basamak indirince kendiliğinden kapanır.
 //  - Parlama (bloom) kaynağı yalnız ışık ve panolar (Parlak listesi: LED panolar, neon tüp/pano, armatür, floresan, sokak
 //    lambası, ampul). yasin aynı gün: "Vuruşlar adımlamaları ... çok net görmek istiyorum ... ışık patlama vs gibi şeylerle
-//    görünmez kılmayalım". Oyuncuların (raket dahil), hakemlerin ve tüyün ekran elipsleri hem kaynaktan hem birleştirmeden
+//    görünmez kılmayalım". İki oyuncunun (raket dahil) ve tüyün ekran elipsleri hem kaynaktan hem birleştirmeden
 //    çıkarılır: parlama bir figürün üstüne binemez. Çizgiler kaynak değildir (çizgi keskin kalır, 26 Kas kuralı).
 //  - Renk ayarı 32³ LUT'tur (açılışta koddan üretilir, varlık dosyası yok): hafif doygunluk, yumuşak S eğrisi, gölgede çok hafif
 //    soğuk, ışıkta çok hafif sıcak. Saha başına küçük ayar (Ayar tablosu). Vinyet köşelerde en çok %18, oyuncuların durduğu
@@ -46,6 +46,7 @@ namespace BirdieSmash.Game
             ID_GUC = Shader.PropertyToID("_BloomGuc"), ID_YAY = Shader.PropertyToID("_Yayilma"), ID_VIN = Shader.PropertyToID("_Vinyet"), ID_VIC = Shader.PropertyToID("_VinIc"),
             ID_VDS = Shader.PropertyToID("_VinDis"), ID_ORAN = Shader.PropertyToID("_Oran"), ID_LK = Shader.PropertyToID("_LutKatki");
         RenderTextureFormat bicim, maskeBicim;
+        readonly List<PlayerView> pvListe = new List<PlayerView>(); readonly RenderTexture[] rt = new RenderTexture[4];
         readonly List<Transform> figurler = new List<Transform>(); readonly Dictionary<Transform, Renderer[]> figurR = new Dictionary<Transform, Renderer[]>(); float figurBak;
         public static string Durum = "kurulmadı";
 
@@ -86,8 +87,10 @@ namespace BirdieSmash.Game
         {
             figurBak = Time.unscaledTime + .5f; figurler.Clear();
             if (root == null) return;
-            foreach (var pv in root.GetComponentsInChildren<PlayerView>(false))
+            root.GetComponentsInChildren(false, pvListe);   // listeye: kare başı ayırma yok (GC)
+            foreach (var pv in pvListe)
             {
+                if (pv.hakem) continue;   // hakemler oturur, kuralın konusu oyuncu (r414: hakem sınırları ekranın iki yanını kaplıyordu)
                 var p = pv.transform.position; if (Mathf.Abs(p.x) > 9 || Mathf.Abs(p.z) > 12 || p.y > 4 || p.y < -2) continue;   // vitrin/afiş figürleri kortun dışında
                 figurler.Add(pv.transform);
             }
@@ -180,7 +183,7 @@ namespace BirdieSmash.Game
             if (say > 0) Graphics.ExecuteCommandBuffer(cb); else { var on = RenderTexture.active; RenderTexture.active = kaynak; GL.Clear(false, true, Color.clear); RenderTexture.active = on; }
             mat.SetTexture(ID_KAYNAK, kaynak);
             // 2) ön süzgeç + aşağı/yukarı zinciri (yarım → 1/16)
-            const int SEVIYE = 4; var rt = new RenderTexture[SEVIYE]; int n = 0;
+            const int SEVIYE = 4; int n = 0;
             rt[0] = RenderTexture.GetTemporary(w, h, 0, bicim, RenderTextureReadWrite.Linear); rt[0].filterMode = FilterMode.Bilinear;
             Graphics.Blit(src, rt[0], mat, 0); n = 1;
             for (int i = 1; i < SEVIYE; i++)

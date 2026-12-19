@@ -97,11 +97,12 @@ namespace BirdieSmash.Game
         {
             agi = new Mesh[7];
             // Oturan beden: omuz (±.20, .47, −.02). Değerler sağ kol için; sol aynası.
-            agi[(int)Poz.Otur] = Oturan("seyirci_otur", K(new Vector3(.215f, .27f, .07f), new Vector3(.12f, .17f, .25f)));
-            agi[(int)Poz.AlkisA] = Oturan("seyirci_alkis_a", K(new Vector3(.23f, .30f, .12f), new Vector3(.13f, .42f, .25f)));
-            agi[(int)Poz.AlkisB] = Oturan("seyirci_alkis_b", K(new Vector3(.18f, .31f, .14f), new Vector3(.035f, .44f, .27f)));
+            agi[(int)Poz.Otur] = Oturan("seyirci_otur", K(new Vector3(.215f, .27f, .07f), new Vector3(.12f, .17f, .22f)));
+            // alkış: eller göğüs üstünde, ön kollar dike yakın (r414: göğüs hizasındaki eller uzaktan "kollar kavuşturulmuş" okunuyordu)
+            agi[(int)Poz.AlkisA] = Oturan("seyirci_alkis_a", K(new Vector3(.25f, .33f, .10f), new Vector3(.16f, .56f, .19f)));
+            agi[(int)Poz.AlkisB] = Oturan("seyirci_alkis_b", K(new Vector3(.21f, .34f, .12f), new Vector3(.045f, .57f, .22f)));
             agi[(int)Poz.OturYukari] = Oturan("seyirci_otur_yukari", K(new Vector3(.30f, .69f, .02f), new Vector3(.36f, .92f, .04f)));
-            var bk = K(new Vector3(.215f, .27f, .07f), new Vector3(.12f, .17f, .25f)); bk.dirR = new Vector3(.27f, .66f, .05f); bk.elR = new Vector3(.30f, .86f, .07f);
+            var bk = K(new Vector3(.215f, .27f, .07f), new Vector3(.12f, .17f, .22f)); bk.dirR = new Vector3(.27f, .66f, .05f); bk.elR = new Vector3(.30f, .86f, .07f);
             agi[(int)Poz.Bayrak] = Oturan("seyirci_bayrak", bk);
             agi[(int)Poz.Ayakta] = Ayakta("seyirci_ayakta", K(new Vector3(.235f, .87f, -.01f), new Vector3(.23f, .65f, .05f)));
             agi[(int)Poz.AyaktaYukari] = Ayakta("seyirci_ayakta_yukari", K(new Vector3(.31f, 1.34f, 0f), new Vector3(.38f, 1.58f, .03f)));
@@ -128,8 +129,9 @@ namespace BirdieSmash.Game
             y.Govde(0, .15f, .30f, .30f, .24f, .24f, -.02f, ALT);                  // leğen
             foreach (float sx in new[] { -1f, 1f })
             {
-                y.Kol(new Vector3(sx * .08f, .08f, -.02f), new Vector3(sx * .09f, .10f, .33f), .13f, .12f, ALT);   // baldır (öne)
-                y.Kol(new Vector3(sx * .09f, .12f, .33f), new Vector3(sx * .095f, -.36f, .37f), .105f, .105f, ALT); // bacak (aşağı)
+                // baldır öne, bacak aşağı. Diz .28'de (r414: .33'te öne eğilen ön sıranın bacağı pano yüzünün önüne çıkıyordu)
+                y.Kol(new Vector3(sx * .08f, .08f, -.02f), new Vector3(sx * .09f, .10f, .28f), .13f, .12f, ALT);
+                y.Kol(new Vector3(sx * .09f, .12f, .28f), new Vector3(sx * .095f, -.36f, .30f), .105f, .105f, ALT);
             }
             y.Govde(.13f, .50f, .29f, .36f, .19f, .21f, -.03f, GIYSI);             // gövde
             Bas(y, new Vector3(0, .645f, -.01f));
