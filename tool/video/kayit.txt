@@ -1,21 +1,13 @@
 # Bulut video kaydı planı (unity-video.yml). Her satır bir paralel iş: dil  pencere  klipler (Game/VideoTuru.cs K kodları).
-# 19 Ara (yasin: "Bulutta yeniden çek"): App Store önizlemesi 9 dilde, 886x1920, 1.0.2 (279) kodu (ea113d1) üstünde.
-# Her dil iki iş: maç sahneleri (logo, smaçlı ralli, Akış, imza + Okudun) ve kalanlar (iki yeni saha, kariyer, lig, kazak, sevinç, maç sayısı).
-tr 886x1920 K13,K02,K03,K04
-tr 886x1920 K05,K06,K07,K08,K09,K12,K12M,K14
-en 886x1920 K13,K02,K03,K04
-en 886x1920 K05,K06,K07,K08,K09,K12,K12M,K14
-id 886x1920 K13,K02,K03,K04
-id 886x1920 K05,K06,K07,K08,K09,K12,K12M,K14
-ms 886x1920 K13,K02,K03,K04
-ms 886x1920 K05,K06,K07,K08,K09,K12,K12M,K14
-da 886x1920 K13,K02,K03,K04
-da 886x1920 K05,K06,K07,K08,K09,K12,K12M,K14
-ja 886x1920 K13,K02,K03,K04
-ja 886x1920 K05,K06,K07,K08,K09,K12,K12M,K14
-ko 886x1920 K13,K02,K03,K04
-ko 886x1920 K05,K06,K07,K08,K09,K12,K12M,K14
-zh 886x1920 K13,K02,K03,K04
-zh 886x1920 K05,K06,K07,K08,K09,K12,K12M,K14
-th 886x1920 K13,K02,K03,K04
-th 886x1920 K05,K06,K07,K08,K09,K12,K12M,K14
+# 19 Ara r7: 9 dilde App Store önizlemesi (886x1920, 279 kodu ea113d1). r8: r7'de "Okudun!" çıkmayan diller (en ms ko zh th)
+# için imza vuruşu yeniden, her dilde iki iş (5'er deneme); zh için Akış da.
+en 886x1920 K04
+en 886x1920 K04,K13
+ms 886x1920 K04
+ms 886x1920 K04,K13
+ko 886x1920 K04
+ko 886x1920 K04,K13
+zh 886x1920 K03,K04
+zh 886x1920 K04,K13
+th 886x1920 K04
+th 886x1920 K04,K13
