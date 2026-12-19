@@ -3,6 +3,7 @@ name: ASC — App Store önizleme videoları
 # 2026-12-19 (yasin: "ok her dil için ilgili videoyu ekle review kısmına"): her dilin A videosu 1.0.2'nin
 # iPhone 6.9" önizleme setine eklenir (tool/asc/onizleme.py). Var olanlar silinmez, incelemeye gönderilmez.
 # Videolar bu dalda store_listing/onizleme/A_<dil>.mp4 (yasin 2026-12-19 "repo ile gönder").
+# 2026-12-20 (yasin: "Değiştir"): iPhone kurgusu A_<dil>.mp4 yerine bulut kaydı A_<dil>_bulut.mp4 (tool/asc/onizleme_degistir.py).
 # asc-onizleme/kuru-<sürüm> yalnız okur, asc-onizleme/uygula-<sürüm> yükler.
 on:
   push:
@@ -34,4 +35,4 @@ jobs:
         run: |
           SURUM="${DAL##*-}"; export SURUM
           case "$SURUM" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "Sürüm dal adından okunamadı: $DAL"; exit 1;; esac
-          if [ "$KURU" = "true" ]; then python tool/asc/onizleme.py --kuru; else python tool/asc/onizleme.py; fi
+          if [ "$KURU" = "true" ]; then python tool/asc/onizleme_degistir.py --kuru; else python tool/asc/onizleme_degistir.py; fi
