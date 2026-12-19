@@ -371,6 +371,16 @@ clear=sample([(0,READY),(OV(2),S_PREP),(OV(5),S_DROP),(OV(9),C_HIT),(OV(11),C_FO
 DP_HIT=D(C_HIT,wrR=(0.12,0.04,1.25),rk=(0,0.35,0.94),twist=-6,pelvis=-16)
 DP_FOL=D(DP_HIT,wrR=(0.08,0.16,1.10),rk=(-0.1,0.75,0.65),twist=-14,pelvis=-20,root=(0,0.04,0.42),lean=(0,0.07,0.01),wrL=(-0.20,0.10,0.56),look=(0,1,0.3))
 drop=sample([(0,READY),(OV(2),S_PREP),(OV(5),S_DROP),(OV(9),DP_HIT),(OV(10),DP_FOL),(1,READY)],14,hit=3,hold=1,drop=2,lead=1,yavas=True)
+# Hızlı vuruşlar 13 poz (2026-12-19, yasin: gelişim belgesi #6 "hızlı vuruş kliplerini 12-14 poza çıkar"). Eskiden kill 7,
+# drive/bh_drive 8, blok 6 kare; hazırlık → temas → takip arası tek pozla geçiyordu. Şimdi aynı anahtar pozların (hazırlık,
+# temas, takip) arasına badmintonun ara evreleri girer: yüklenme (adım ve omuz dönüşü başlar), gecikme (dirsek/bilek önde,
+# raket başı geride: "lag"), temas sonrası bilek kırılması ya da frenleme, toparlanma (raket öne-yukarı, ayak dönüşü).
+# Izgara 13 kare (den 12): 0 hazır, 2 yüklenme, 4 hazırlık (PREP_KARE), 5 gecikme, 6 temas, 7 kırılma, 8 takip, 10 toparlanma.
+# Ana anahtar pozlar değişmedi; ayak işi aynı yerde basar (adım hazırlıkta, temas ve takipte ayak yerinde).
+def ara(a,b,t,**k): return D(mix(a,b,t),**k)
+def _rk(a,b,t): return tuple(round(x,4) for x in _slerp(a['rk'],b['rk'],t))
+HIZLI_N=13
+def hizli(R,Y,P,G,H,K,F,T): return [(0,R),(2/12,Y),(4/12,P),(5/12,G),(6/12,H),(7/12,K),(8/12,F),(10/12,T),(1,R)]
 # --- drive (omuz hizası). 2026-10-21 (yasin: "drive'larda anatomi gerçekçi değil"; arastirma/reports/Badminton alçak
 #     vuruş ve servis.md §drive): eskisi tenis gibi büyük geri salınımdı (el gövdenin arkasında, raket geriye yatık).
 #     Gerçekte: sağ ayak sağa adım, gövde fileye neredeyse kare; KISA hazırlık (dirsek bükük ve yukarıda, raket başı
@@ -379,7 +389,15 @@ drop=sample([(0,READY),(OV(2),S_PREP),(OV(5),S_DROP),(OV(9),DP_HIT),(OV(10),DP_F
 DR_PREP=D(READY,twist=14,lean=(0.02,0.0,0),wrR=(0.32,0.04,0.74),elR=(1,-0.3,-0.2),rk=(0.25,-0.35,0.90),rkFace=(0.3,1,0),wrL=(-0.18,0.20,0.60),anR=(0.26,0.02,0.05),anL=(-0.12,0.02,0.05),look=(0.3,1,0.1))
 DR_HIT=D(READY,twist=0,lean=(0.03,0.03,-0.01),root=(0.03,0.02,0.38),wrR=(0.36,0.34,0.74),elR=(1,0.1,-0.4),rk=(0.35,0.92,0.15),rkFace=(0,1,0),wrL=(-0.20,0.12,0.56),anR=(0.30,0.06,0.05),anL=(-0.12,0.0,0.05),ftR=(0.7,0.7,0))
 DR_FOL=D(READY,twist=-8,lean=(0.02,0.04,0),root=(0.02,0.02,0.39),wrR=(0.22,0.40,0.72),elR=(1,0.3,-0.4),rk=(-0.15,0.95,0.25),rkFace=(0,1,0),wrL=(-0.20,0.08,0.52),anR=(0.28,0.06,0.05),anL=(-0.12,0.0,0.05))
-drive=sample([(0,READY),(0.3,DR_PREP),(0.55,DR_HIT),(0.72,DR_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
+# 13 poz: yüklenmede sağ ayak adıma kalkar, omuz sağa döner; gecikmede dirsek öne gelir, raket başı hâlâ geride; temastan
+#     sonra ön kol içe döner (pronasyon) ve raket başı bilekten öne geçer; toparlanmada raket öne-yukarı, ayak geri.
+# Ayak temas öncesi basar: hazırlık pozunda raket ayağı temastaki yerinde (gecikme ve temas komşu karelerde, ayak kaymasın).
+DR_PREP13=D(DR_PREP,anR=DR_HIT['anR'],anL=DR_HIT['anL'])
+DR_YUK=ara(READY,DR_PREP13,.55,look=(0.2,1,0.05))
+DR_LAG=ara(DR_PREP13,DR_HIT,.45,rk=_rk(DR_PREP13,DR_HIT,.18))
+DR_KIR=ara(DR_HIT,DR_FOL,.45,rk=_rk(DR_HIT,DR_FOL,.7))
+DR_TOP=ara(DR_FOL,READY,.5)
+drive=sample(hizli(READY,DR_YUK,DR_PREP13,DR_LAG,DR_HIT,DR_KIR,DR_FOL,DR_TOP),HIZLI_N,hit=4,hold=2,lead=1)
 # --- file öldürme (kısa, yüksek dürtme): raket önde yüksek, bilek kırar
 # 2026-10-26 (tüm beden turu): öne adım hazırlıktan temasa KOMŞU karelerde atılıyordu (sağ ayak yerde 0,15 poz ≈ 33 cm kayma);
 #     adım hazırlığa taşındı (hazır → hazırlık arası ara karede havadan), temas ve takipte ayaklar yerinde. Takip anahtarı
@@ -388,7 +406,13 @@ K_PREP=D(READY,wrR=(0.22,0.10,0.95),elR=(1,-0.3,-0.4),rk=(0.1,0.3,0.95),rkFace=(
 K_HIT=D(READY,wrR=(0.16,0.34,0.98),elR=(1,-0.2,-0.3),rk=(0.1,0.95,-0.3),rkFace=(0,0.4,1),lean=(0,0.08,0),root=(0,0.05,0.40),anR=(0.14,0.14,0.05),anL=(-0.12,0.0,0.05),look=(0,0.9,0.4))
 K_HIT=bukuk(K_HIT,120)   # denetim #12: kill dirseği önde ve bükük, kısa "tap" (eskiden 171° düz)
 K_FOL=D(K_HIT,wrR=(0.12,0.30,0.88),rk=(0.1,0.9,-0.45))
-kill=sample([(0,READY),(0.3,K_PREP),(0.55,K_HIT),(0.7,K_FOL),(1,READY)],7,hit=2,hold=1,lead=1)
+# 13 poz: yüklenmede raket önde yukarı kalkar ve sağ ayak öne adıma çıkar; gecikmede bilek öne iner, raket yüzü hâlâ yukarı;
+#     temastan sonra raket file öncesi FRENLENİR (kısa dürtme, file çizgisini geçmez), sonra öne-yukarı hazır konuma döner.
+K_YUK=bukuk(ara(READY,K_PREP,.55,look=(0,0.85,0.5)),135)
+K_LAG=bukuk(ara(K_PREP,K_HIT,.45,rk=_rk(K_PREP,K_HIT,.25)),125)
+K_KIR=bukuk(ara(K_HIT,K_FOL,.5),120)
+K_TOP=bukuk(ara(K_FOL,READY,.5,rk=_rk(K_FOL,READY,.65)),140)
+kill=sample(hizli(READY,K_YUK,K_PREP,K_LAG,K_HIT,K_KIR,K_FOL,K_TOP),HIZLI_N,hit=4,hold=2,lead=1)
 # --- alçak forehand (lift / file önü). 2026-10-21: eski hazırlıkta el kalçanın ARKASINDAYDI (tenis forehand'ı gibi).
 #     Gerçekte raket erken ve önde sunulur: sağ ayak öne adım (topuk önce), gövde dik (20–30° eğim), sol kol dengede
 #     geride uzanır; kısa geri salınım = önkol dışa döner, raket başı elin altına düşer; temas sağ ayağın önünde alçakta,
@@ -479,7 +503,13 @@ serve_gec=sample([(0,SB0),(0.06,SB0),(0.24,SH0),(0.42,SH1),(0.58,SH2),(0.77,SH3)
 #     şimdi hazır duruştan ~2 poz cm geniş, alçaklık dizden gelir).
 B_LOW=D(READY,root=(0,-0.01,0.35),lean=(0,0.07,-0.02),anR=(0.15,0.0,0.05),anL=(-0.15,0.04,0.05),knR=(0.25,1,0),knL=(-0.25,1,0),wrR=(0.04,0.24,0.46),elR=(1,-0.4,-0.3),rk=(-0.1,0.6,0.8),rkFace=(0,1,0),wrL=(-0.20,0.16,0.42))
 B_HIT=D(B_LOW,wrR=(0.04,0.34,0.50),rk=(-0.1,0.7,0.7),look=(0,1,0.1))
-block=sample([(0,READY),(0.3,B_LOW),(0.6,B_HIT),(0.8,B_LOW),(1,READY)],6,hit=2,hold=1)
+# 13 poz: yüklenmede dizler bükülüp duruş alçalır, raket bel önüne iner; temasa doğru raket önde sabit, yalnız birkaç santim
+#     itiş; temastan sonra "yumuşak el": raket gelen topun gücünü alır gibi bir parmak geri gelir, sonra alçak duruş ve hazır.
+B_YUK=ara(READY,B_LOW,.55)
+B_ON=ara(B_LOW,B_HIT,.5)
+B_YUT=D(B_HIT,wrR=(0.04,0.30,0.49),rk=(-0.1,0.66,0.74))
+B_TOP=ara(B_LOW,READY,.5)
+block=sample(hizli(READY,B_YUK,B_LOW,B_ON,B_HIT,B_YUT,B_LOW,B_TOP),HIZLI_N,hit=4,hold=2)
 
 # ================= v16: raket HEP sağ elde (yasin 2026-10-19: "rakette el değiştirilmez"). Backhand aynalama değil,
 # gerçek backhand pozu: kol gövdeyi çaprazlar, dirsek topa doğru, el sırtı önde, devam kısa. =================
@@ -514,12 +544,25 @@ bh_over=sample([(0,READY),(2/9,BO_PREP),(5/9,BO_HIT),(6/9,BO_FOL),(1,READY)],10,
 BD_PREP=D(READY,twist=-55,lean=(-0.02,0.01,0),root=(-0.03,0.02,0.39),wrR=(-0.14,0.10,0.60),elR=(0.4,1,-0.3),rk=(-0.50,-0.55,0.67),rkFace=(0,1,0),wrL=(-0.18,-0.20,0.48),elL=(-1,-0.5,-0.3),anR=(-0.14,0.20,0.06),anL=(-0.10,-0.12,0.05),ftR=(-0.6,0.8,0),look=(-0.5,1,0.05))
 BD_HIT=D(BD_PREP,twist=-40,lean=(-0.02,0.04,0),wrR=(-0.20,0.38,0.64),elR=(0.3,1,-0.2),rk=(-0.70,0.55,0.10),rkFace=(0,1,0),anR=(-0.16,0.24,0.05),look=(-0.4,1,0))
 BD_FOL=D(BD_HIT,twist=-32,wrR=(-0.12,0.44,0.66),rk=(-0.15,0.95,0.25))
-bh_drive=sample([(0,READY),(0.3,BD_PREP),(0.55,BD_HIT),(0.72,BD_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
+# 13 poz (forehand drive ile aynı ızgara): yüklenmede sağ ayak sola-öne çapraz adıma kalkar, omuz fileye döner; gecikmede
+#     dirsek topa doğru önde, raket başı sol omzun arkasında; temastan sonra ön kol dışa döner (supinasyon), raket öne geçer.
+# Ayak temas öncesi basar: hazırlık pozunda raket ayağı temastaki yerinde (gecikme ve temas komşu karelerde, ayak kaymasın).
+BD_PREP13=D(BD_PREP,anR=BD_HIT['anR'],anL=BD_HIT['anL'])
+BD_YUK=ara(READY,BD_PREP13,.55,look=(-0.35,1,0.05),wrL=(-0.30,0.0,0.50))   # sol el geriye kalçanın dışından gider (ölçüm: düz yolda kalçaya 4 cm giriyordu)
+BD_LAG=ara(BD_PREP13,BD_HIT,.45,rk=_rk(BD_PREP13,BD_HIT,.18))
+BD_KIR=ara(BD_HIT,BD_FOL,.45,rk=_rk(BD_HIT,BD_FOL,.7))
+BD_TOP=ara(BD_FOL,READY,.5,wrL=(-0.30,0.02,0.50))   # toparlanmada sol el kalçanın dışından öne döner
+bh_drive=sample(hizli(READY,BD_YUK,BD_PREP13,BD_LAG,BD_HIT,BD_KIR,BD_FOL,BD_TOP),HIZLI_N,hit=4,hold=2,lead=1)
 # --- backhand file öldürme (yüksek, kısa dürtme)
 BK_PREP=D(READY,twist=-20,wrR=(-0.14,0.08,0.92),elR=(0.5,1,0.2),rk=(-0.3,0.2,0.93),rkFace=(0,1,0),lean=(0,0.05,0),root=(0,0.04,0.41),anR=(0.0,0.14,0.05),anL=(-0.16,0.0,0.05),look=(-0.3,0.7,0.6))   # adım hazırlıkta (kill ile aynı gerekçe)
 BK_HIT=D(READY,twist=-5,wrR=(-0.28,0.34,0.98),elR=(0.4,0.9,0),rk=(-0.4,0.8,-0.4),rkFace=(0,0.4,1),lean=(0,0.08,0),root=(0,0.05,0.40),anR=(0.0,0.14,0.05),anL=(-0.16,0.0,0.05),look=(-0.2,0.9,0.4))
 BK_PREP=bukuk(BK_PREP,140); BK_HIT=bukuk(BK_HIT,120); BK_FOL=bukuk(D(BK_HIT,wrR=(-0.26,0.30,0.88),rk=(-0.4,0.75,-0.55)),135)   # denetim #12
-bh_kill=sample([(0,READY),(0.3,BK_PREP),(0.55,BK_HIT),(0.7,BK_FOL),(1,READY)],7,hit=2,hold=1,lead=1)
+# 13 poz (kill ile aynı ızgara): başparmak tutuşla raket önde yukarı kalkar, kısa dürtme, file öncesi frenleme.
+BK_YUK=ara(READY,BK_PREP,.55,look=(-0.2,0.85,0.5)); BK_YUK=bukuk(D(BK_YUK,wrR=(BK_YUK['wrR'][0],BK_YUK['wrR'][1]+.07,BK_YUK['wrR'][2])),140)   # el önde: raket göğüsten geçmesin
+BK_LAG=bukuk(ara(BK_PREP,BK_HIT,.5),125)   # backhand dürtmede ara poz düz karışım (gecikmeli raket ön kolu göğse yatırıyordu: güçlü tipte 7-9 cm)
+BK_KIR=bukuk(ara(BK_HIT,BK_FOL,.5,wrR=BK_HIT['wrR'],elR=BK_HIT['elR']),120)   # frenleme bilekte: el temas yerinde kalır, raket durur (ön kol göğse yaslanmasın)
+BK_TOP=bukuk(ara(BK_FOL,READY,.5,rk=_rk(BK_FOL,READY,.65)),140)
+bh_kill=sample(hizli(READY,BK_YUK,BK_PREP,BK_LAG,BK_HIT,BK_KIR,BK_FOL,BK_TOP),HIZLI_N,hit=4,hold=2,lead=1)
 # --- backhand alçak (file önü / lift, 2026-10-21): sağ ayak sola-öne adım (backhand köşesine de raket ayağı gider),
 #     başparmak tutuş, dirsek önce yükselip öne çıkar, raket başı arkadan ve elin ALTINDA gelir; gövde dik, sol kol
 #     geride; takip kısa ve hedefe. Eskisinde raket başı önde süpürüyordu.

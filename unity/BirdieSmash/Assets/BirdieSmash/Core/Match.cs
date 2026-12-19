@@ -160,17 +160,19 @@ namespace BirdieSmash.Core
         // Klip içinde temas anı (karakter.py anahtar zamanları); HTML CLIP_HIT ile aynı.
         public static readonly Dictionary<string, float> CLIP_HIT = new Dictionary<string, float> {
             // 46943a8 (raket düşüşü, drop/file klibi): CLIP_HIT = (hit+0.05)/n, overhead 14 kare.
-            {"smash",.6464f},{"clear",.6464f},{"drive",.5062f},{"kill",.4357f},{"low",.5062f},{"lunge",.5062f},{"serve",.5025f},{"serve_gec",.5525f},{"serve_bh",.505f},{"serve_flick",.505f},{"block",.5083f},
-            {"bh_over",.505f},{"bh_drive",.5062f},{"bh_kill",.4357f},{"bh_low",.5062f},{"bh_lunge",.5062f},{"jump",.6464f},{"drop",.6464f},{"rth",.6464f},{"net",.5062f},
+            {"smash",.6464f},{"clear",.6464f},{"drive",.4654f},{"kill",.4654f},{"low",.5062f},{"lunge",.5062f},{"serve",.5025f},{"serve_gec",.5525f},{"serve_bh",.505f},{"serve_flick",.505f},{"block",.4654f},
+            {"bh_over",.505f},{"bh_drive",.4654f},{"bh_kill",.4654f},{"bh_low",.5062f},{"bh_lunge",.5062f},{"jump",.6464f},{"drop",.6464f},{"rth",.6464f},{"net",.5062f},
             // 2026-11-20 teknik vuruşlar (karakter.py): türedikleri klibin anahtar zamanları ve kare sayısı (temas kesri aynı).
             {"bh_drop",.505f},{"bh_net",.5062f},{"net_spin",.5062f},{"block_govde",.5083f},
             // 2026-12-18 arka saha nizami backhand (karakter.py bh_arka_*): baş üstü 13 kare, temas 8; drive 9 kare, temas 4.
             {"bh_arka_clear",.6192f},{"bh_arka_smash",.6192f},{"bh_arka_drop",.6192f},{"bh_arka_drive",.45f}};
+        // 2026-12-19 hızlı vuruşlar 13 poz (karakter.py hizli(): kill, bh_kill, drive, bh_drive, block): temas karesi 6, hazırlık 4,
+        // CLIP_HIT = (6 + .05) / 13. block_govde eski 6 karelik ızgarada kalır.
         // Klip başına poz (kare) sayısı: hazırlıkta "geri salınımın tepesinde bekle" kuralı kare indeksleriyle yazıldı.
         // Görünüm FBX'in <model>_clips.json'undan günceller; varsayılanlar karakter.py CLIPS ile aynı.
         public static readonly Dictionary<string, int> CLIP_N = new Dictionary<string, int> {
-            {"idle",8},{"run",8},{"smash",14},{"clear",14},{"drop",14},{"net",8},{"drive",8},{"kill",7},{"low",8},{"lunge",8},{"serve",20},{"serve_gec",20},{"serve_bh",10},{"serve_flick",10},{"block",6},
-            {"bh_over",10},{"bh_drive",8},{"bh_kill",7},{"bh_low",8},{"bh_lunge",8},{"split",7},{"chasse_r",8},{"chasse_l",8},{"fwd",8},{"back_r",8},{"back_l",8},{"jump",14},{"yorgun",10},{"kros_r",8},{"kros_l",8},{"geri_r",8},{"geri_l",8},{"rth",14},{"bh_drop",10},{"bh_net",8},{"net_spin",8},{"block_govde",6},{"karsila",8},{"bh_arka_clear",13},{"bh_arka_smash",13},{"bh_arka_drop",13},{"bh_arka_drive",9}};
+            {"idle",8},{"run",8},{"smash",14},{"clear",14},{"drop",14},{"net",8},{"drive",13},{"kill",13},{"low",8},{"lunge",8},{"serve",20},{"serve_gec",20},{"serve_bh",10},{"serve_flick",10},{"block",13},
+            {"bh_over",10},{"bh_drive",13},{"bh_kill",13},{"bh_low",8},{"bh_lunge",8},{"split",7},{"chasse_r",8},{"chasse_l",8},{"fwd",8},{"back_r",8},{"back_l",8},{"jump",14},{"yorgun",10},{"kros_r",8},{"kros_l",8},{"geri_r",8},{"geri_l",8},{"rth",14},{"bh_drop",10},{"bh_net",8},{"net_spin",8},{"block_govde",6},{"karsila",8},{"bh_arka_clear",13},{"bh_arka_smash",13},{"bh_arka_drop",13},{"bh_arka_drive",9}};
         // Raket HEP sağ elde (yasin 2026-10-19): backhand aynalama değil, kendi klibi.
         public static readonly Dictionary<string, string> BH = new Dictionary<string, string> {
             {"smash","bh_arka_smash"},{"clear","bh_arka_clear"},{"drop","bh_arka_drop"},{"net","bh_net"},{"drive","bh_drive"},{"kill","bh_kill"},{"low","bh_low"},{"lunge","bh_lunge"},{"block","bh_drive"},{"jump","bh_arka_smash"}};
@@ -189,7 +191,7 @@ namespace BirdieSmash.Core
         // oynar, temas karesi ancak raket topa değdiğinde gelir. Sıçrayarak smaçta salınım kalkıştan başlar.
         public static readonly Dictionary<string, int> PREP_KARE = new Dictionary<string, int> {
             // 46943a8: tüm kliplerde kupa/geri salınım tepesi 2. kare (raket düşüşü sonrası).
-            {"smash",2},{"clear",2},{"jump",2},{"rth",2},{"bh_over",2},{"drop",2},{"net",2},{"drive",2},{"bh_drive",2},{"kill",2},{"bh_kill",2},{"low",2},{"bh_low",2},{"lunge",2},{"bh_lunge",2},{"block",2},{"bh_drop",2},{"bh_net",2},{"net_spin",2},{"block_govde",2},{"bh_arka_clear",2},{"bh_arka_smash",2},{"bh_arka_drop",2},{"bh_arka_drive",2}};
+            {"smash",2},{"clear",2},{"jump",2},{"rth",2},{"bh_over",2},{"drop",2},{"net",2},{"drive",4},{"bh_drive",4},{"kill",4},{"bh_kill",4},{"low",2},{"bh_low",2},{"lunge",2},{"bh_lunge",2},{"block",4},{"bh_drop",2},{"bh_net",2},{"net_spin",2},{"block_govde",2},{"bh_arka_clear",2},{"bh_arka_smash",2},{"bh_arka_drop",2},{"bh_arka_drive",2}};
         // render turu 24 Eki: overhead'de kupa pozu ile temas arası 7 kare (raket düşüşü); 100 ms'de kareler atlanıyordu,
         // ileri salınım 160 ms (Rambely vd.: kupa→temas ~150–200 ms). Backhand overhead 130 ms.
         public static readonly Dictionary<string, float> SALINIM = new Dictionary<string, float> {

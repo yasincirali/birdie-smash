@@ -97,6 +97,17 @@ namespace BirdieSmash.Game
                 }
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
             }
+            // 2026-12-19 yüz ve canlılık kısa turu (`ekran/kisa-yuz-*`, gelişim belgesi #3 ve #6): 13 pozluk hızlı vuruş şeritleri (her
+            // poz bir kare), göz kapağı/ağız hâlleri (açık, kırpma, efor, buruşma, mutlu) dört Oyuncak tipi ve dört maskotta yakın plan,
+            // maçta rakibin başı tüyü izliyor mu (kare + açı), sayı arası üç yeni bekleme hareketi.
+            if (kip == "yuz")
+            {
+                yield return Cek("00_ilk_kare");
+                yield return KlipSeritleri("oyuncak", HIZLI_SERIT, 13);
+                if (Ayar.ModelVar("kedi")) yield return KlipSeritleri("kedi", HIZLI_SERIT, 13);
+                yield return YuzKareleri(); yield return BeklemeKareleri(); yield return BakisKareleri();
+                File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
+            }
             if (kip == "gorsel")
             {
                 // 2026-11-21 baş içine girme koruması (PlayerView.GirmeKoru): maskotun en çok giren üstten/backhand klipleri önce (süre sınırı).
@@ -418,7 +429,69 @@ namespace BirdieSmash.Game
         // faz 0..5/6. "klip_poz" satırı: temas karesi ve sağ elin gövdeye göre yanı (+ sağ: forehand, − sol: backhand çaprazı).
         static readonly string[] KLIP_SERIT = { "karsila", "smash", "clear", "drop", "jump", "rth", "bh_over", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "block", "serve", "serve_bh", "serve_flick",
             "fwd", "run", "chasse_r", "chasse_l", "kros_r", "kros_l", "geri_r", "geri_l", "back_r", "back_l", "split", "bh_drop", "bh_net", "net_spin", "block_govde", "bh_arka_clear", "bh_arka_smash", "bh_arka_drop", "bh_arka_drive" };
-        IEnumerator KlipSeritleri(string mdl, string[] klipler = null)
+        static readonly string[] HIZLI_SERIT = { "kill", "bh_kill", "drive", "bh_drive", "block" };
+        // Yüz hâlleri: (kapak, açık ağız, yassı ağız). Figür fileye bakar, kamera yüzün önünde.
+        static readonly Vector3[] YUZ_HAL = { Vector3.zero, new Vector3(1, 0, 0), new Vector3(.55f, .9f, 0), new Vector3(.95f, 0, .85f), new Vector3(.38f, .55f, 0) };
+        static readonly string[] YUZ_AD = { "acik", "kirp", "efor", "burus", "mutlu" };
+        IEnumerator YuzKareleri()
+        {
+            var liste = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>("oyuncak", null), new KeyValuePair<string, string>("oyuncak", "kadin"), new KeyValuePair<string, string>("oyuncak", "uzun"), new KeyValuePair<string, string>("oyuncak", "guclu") };
+            foreach (var m in new[] { "kedi", "tavsan", "panda", "hamambocegi" }) if (Ayar.ModelVar(m)) liste.Add(new KeyValuePair<string, string>(m, null));
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0);
+            foreach (var kv in liste)
+            {
+                string ad = kv.Key + (kv.Value != null ? "_" + kv.Value : "");
+                var g = new GameObject("yuz_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = kv.Value };
+                var pv = PlayerView.Build(g.transform, kv.Key, true, Kit.Hex("#3aa0ff"), false, gor); yield return null;
+                pv.ShowStatic(pos, 0, 0); yield return null;
+                float basY, omuz; Vector3 sb; int ak; pv.VaryantOzet(out basY, out omuz, out sb, out ak);
+                Vector3 bas = pos + Vector3.up * (basY > .3f ? basY : 1.4f);
+                for (int i = 0; i < YUZ_HAL.Length; i++)
+                {
+                    bool ok = pv.YuzZorla(YUZ_HAL[i].x, YUZ_HAL[i].y, YUZ_HAL[i].z);
+                    rap.AppendLine("yuz " + ad + " " + YUZ_AD[i] + " · parça " + (ok ? "var" : "yok") + " · baş y " + basY.ToString("F2"));
+                    yield return YakinNokta(ad + "_yuz_" + i + "_" + YUZ_AD[i], bas, new Vector3(0, .04f, .95f), 480, 480);
+                }
+                Destroy(g); yield return null;
+            }
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+        }
+        // Sayı arası yeni bekleme hareketleri (Dolap önizlemesinin yolu: ShowSevinc), oyuncak ve kedi, dört an.
+        IEnumerator BeklemeKareleri()
+        {
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0), hedef = pos + Vector3.up * 1.0f;
+            foreach (var mdl in new[] { "oyuncak", "kedi" })
+            {
+                if (mdl != "oyuncak" && !Ayar.ModelVar(mdl)) continue;
+                var g = new GameObject("bekleme_vitrin"); var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff")); yield return null;
+                foreach (var id in new[] { "parmak_ucu", "cevir", "tuy" })
+                    foreach (var t in new[] { .25f, .5f, .75f, 1.0f })
+                    {
+                        pv.ShowSevinc(pos, 0, id, t); yield return null; pv.ShowSevinc(pos, 0, id, t);
+                        rap.AppendLine("bekleme " + mdl + " " + id + " t " + t.ToString("F2") + " · baş itme " + (pv.GirmeTani * 100).ToString("F1") + " cm");
+                        yield return YakinNokta(mdl + "_bekleme_" + id + "_" + (int)(t * 100), hedef, new Vector3(1.3f, .5f, 2.6f), 480, 640);
+                    }
+                Destroy(g); yield return null;
+            }
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+        }
+        // Maçta bakış: bot ralli oynarken rakibin yüzü fileden yakın planda, 8 kare; her karede başın tüyden sapması (°).
+        IEnumerator BakisKareleri()
+        {
+            root.StartMatch(false, false, false); botAcik = true; yield return Bekle(45);
+            float t0 = Time.realtimeSinceStartup; int n = 0;
+            while (n < 8 && Time.realtimeSinceStartup - t0 < 60)
+            {
+                var M = root.match; if (M.s == null || M.between) { yield return null; continue; }
+                PlayerView rk = null; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && !pv.hakem) rk = pv;
+                if (rk == null) break; var a = M.op; var p = Kit.W(a.x, a.y, 0) + Vector3.up * 1.35f;
+                rap.AppendLine("bakis " + n + " · düzeltme " + rk.TaniBakis.ToString("F0") + "° · tüyden sapma " + rk.TaniBakisHata.ToString("F0") + "° · tüy " + Kit.W(M.s.x, M.s.y, M.s.z).ToString("F1") + " · kapak " + rk.TaniKapak.ToString("F2"));
+                yield return YakinNokta("bakis_rakip_" + n, p, new Vector3(.9f, .35f, -2.2f), 480, 640); n++;
+                yield return Bekle(12);
+            }
+            botAcik = false; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+        }
+        IEnumerator KlipSeritleri(string mdl, string[] klipler = null, int kareN = 6)
         {
             var g = new GameObject("klip_serit"); var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"));
             Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0), hedef = pos + Vector3.up * 1.0f;   // yan çizginin 1,6 m dışı, kendi yarım: kortta oyuncu yok, ışık aynı
@@ -429,9 +502,9 @@ namespace BirdieSmash.Game
                 if (pv.Model == null || Time.realtimeSinceStartup > 2000) { rap.AppendLine("klip_poz " + mdl + " · süre sınırı, kalan şeritler atlandı"); break; }
                 if (mdl != "oyuncak" && Match.ADIM_BOY.ContainsKey(clip)) continue;
                 int n; if (!Match.CLIP_N.TryGetValue(clip, out n)) n = 8; float hit; bool vurus = Match.CLIP_HIT.TryGetValue(clip, out hit); int hitF = vurus ? Mathf.FloorToInt(hit * n) : -1;
-                var ph = new float[6];
-                for (int i = 0; i < 6; i++) ph[i] = vurus || !Match.ADIM_BOY.ContainsKey(clip) ? (Mathf.RoundToInt(i * (n - 1) / 5f) + .5f) / n : i / 6f;
-                if (hitF >= 0) { int en = 0; for (int i = 1; i < 6; i++) if (Mathf.Abs(ph[i] * n - .5f - hitF) < Mathf.Abs(ph[en] * n - .5f - hitF)) en = i; ph[en] = (hitF + .5f) / n; }
+                var ph = new float[kareN];
+                for (int i = 0; i < kareN; i++) ph[i] = vurus || !Match.ADIM_BOY.ContainsKey(clip) ? (Mathf.RoundToInt(i * (n - 1) / (float)(kareN - 1)) + .5f) / n : i / (float)kareN;
+                if (hitF >= 0) { int en = 0; for (int i = 1; i < kareN; i++) if (Mathf.Abs(ph[i] * n - .5f - hitF) < Mathf.Abs(ph[en] * n - .5f - hitF)) en = i; ph[en] = (hitF + .5f) / n; }
                 yield return new WaitForEndOfFrame();
                 var cg = new GameObject("klip_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 50;   // dar (320 px) karede hamledeki raket de sığsın
                 cg.transform.position = pos + new Vector3(1.5f, .8f, 3.2f); cg.transform.LookAt(hedef);
@@ -439,8 +512,8 @@ namespace BirdieSmash.Game
                 // çiziliyordu; kamera her Render'da bütün dokuyu temizlediği için şeritte yalnız son kare (klibin sonundaki hazır
                 // duruş) 1920 px'e yayılmış görünüyordu: hamle ve file vuruşu şeritleri "duruş" gibi okunuyordu.
                 var rt = new RenderTexture(320, 480, 24); c.targetTexture = rt; c.aspect = 320f / 480f; var sb = new StringBuilder("klip_poz " + mdl + " " + clip + " · n " + n + " temas karesi " + hitF + " · el yanı");
-                var tex = new Texture2D(1920, 480, TextureFormat.RGB24, false); var prev = RenderTexture.active;
-                for (int i = 0; i < 6; i++)
+                var tex = new Texture2D(320 * kareN, 480, TextureFormat.RGB24, false); var prev = RenderTexture.active;
+                for (int i = 0; i < kareN; i++)
                 {
                     pv.ShowPoz(pos, 0, clip, ph[i]); c.Render();
                     RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 320, 480), i * 320, 0); RenderTexture.active = prev;
