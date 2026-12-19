@@ -175,8 +175,8 @@ namespace BirdieSmash.Game
             { "kedi",          new[] { new Vector3(.43f, -.44f, 1.087f), new Vector3(.165f, .25f, .05f) } },
             { "tavsan",        new[] { new Vector3(.435f, -.44f, 1.087f), new Vector3(.17f, .25f, .05f) } },
             { "panda",         new[] { new Vector3(.45f, -.42f, 1.093f), new Vector3(.13f, .13f, .05f) } },
-            { "hamambocegi",   new[] { new Vector3(.54f, -.565f, 1.383f), new Vector3(.40f, .38f, .08f) } },
-            { "hamambocegi_erkek", new[] { new Vector3(.54f, -.565f, 1.383f), new Vector3(.40f, .38f, .08f) } } };
+            { "hamambocegi",   new[] { new Vector3(.54f, -.45f, 1.383f), new Vector3(.40f, .40f, .08f) } },
+            { "hamambocegi_erkek", new[] { new Vector3(.54f, -.45f, 1.383f), new Vector3(.40f, .40f, .08f) } } };
         static readonly Dictionary<string, Color> KAPAK_RENK = new Dictionary<string, Color> {
             { "kedi", new Color(.94f, .60f, .24f) }, { "tavsan", new Color(.94f, .91f, .89f) }, { "panda", new Color(.18f, .17f, .20f) },
             { "hamambocegi", new Color(.71f, .32f, .10f) }, { "hamambocegi_erkek", new Color(.42f, .18f, .08f) } };
