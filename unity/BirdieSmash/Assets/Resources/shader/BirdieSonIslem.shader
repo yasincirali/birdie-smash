@@ -60,12 +60,16 @@ Shader "Hidden/Birdie/SonIslem"
     float4 fragOn(v2f i) : SV_Target
     {
         float2 t = _MainTex_TexelSize.xy;
-        float3 c = tex2D(_MainTex, i.uv + t * float2(-1, -1)).rgb + tex2D(_MainTex, i.uv + t * float2(1, -1)).rgb
-                 + tex2D(_MainTex, i.uv + t * float2(-1, 1)).rgb + tex2D(_MainTex, i.uv + t * float2(1, 1)).rgb;
-        c = Kodla(c * .25);
-        float p = max(c.r, max(c.g, c.b));
+        float3 a0 = Kodla(tex2D(_MainTex, i.uv + t * float2(-1, -1)).rgb), a1 = Kodla(tex2D(_MainTex, i.uv + t * float2(1, -1)).rgb);
+        float3 a2 = Kodla(tex2D(_MainTex, i.uv + t * float2(-1, 1)).rgb), a3 = Kodla(tex2D(_MainTex, i.uv + t * float2(1, 1)).rgb);
+        float3 c = (a0 + a1 + a2 + a3) * .25;
+        // Eşik dört örneğin en parlağına bakar (r423: LED noktaları 390 px'te 1 px, ortalamada eşiğin altında kalıp parlamıyordu;
+        // cihazda 3 px). Renk ortalamadır: tek parlak piksel patlamaz, nokta matrisi çözünürlükten bağımsız ışır.
+        float3 mx = max(max(a0, a1), max(a2, a3));
+        float p = max(mx.r, max(mx.g, mx.b));
         float yum = clamp(p - _Esik.x + _Esik.y, 0, _Esik.z); yum = yum * yum * _Esik.w;
-        float k = max(yum, p - _Esik.x) / max(p, 1e-4);
+        float k = max(yum, p - _Esik.x) / max(p, 1e-4) * (p / max(max(c.r, max(c.g, c.b)), 1e-4));
+        k = min(k, 1.5);
         float2 ku = i.uv;
     #if UNITY_UV_STARTS_AT_TOP
         if (_MainTex_TexelSize.y < 0) ku.y = 1 - ku.y;   // kaynak maskesi normal hedef düzeninde çizildi
