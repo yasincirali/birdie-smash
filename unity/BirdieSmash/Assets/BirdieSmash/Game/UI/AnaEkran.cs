@@ -18,7 +18,7 @@ namespace BirdieSmash.Game
 {
     public partial class UiKok
     {
-        Texture2D logo; bool logoYok;
+        Texture2D logo, markaAd; bool logoYok, markaAdYok;
 
         // 2026-10-26 arayüz yönü A "Yayın Gecesi" (faz 1): Oyna bir yayın afişi. Üstte VS afişi (zemin; UiKok.ZeminKur, Afis),
         // altta yayın plakası (sıradaki maç: etiket şeridi, basamak adı büyük dar italik, rakip noktası + adı, yıldızlar,
@@ -35,7 +35,16 @@ namespace BirdieSmash.Game
                 if (logo == null && !logoYok) { logo = Resources.Load<Texture2D>("logo"); logoYok = logo == null; }
                 var m = new VisualElement(); m.AddToClassList("marka"); m.pickingMode = PickingMode.Ignore; c.Add(m);
                 if (logo != null) { var li = new Image { image = logo, scaleMode = ScaleMode.ScaleToFit }; li.AddToClassList("logo"); li.pickingMode = PickingMode.Ignore; m.Add(li); }
-                m.Add(Yazi("Birdie Smash", 34, "marka-ad")); m.Add(Yazi(L.T("Kaydır, kes, smaçla."), 15, "soluk"));
+                // 2026-12-19 (yasin gelişim listesi #10, "kelime logosu"): ad, açılış perdesindeki iki tonlu konturlu adın kendisi
+                // (tool/gorsel/marka_ad_uret.py); perde sönünce marka başka bir yazıya dönüşmesin. Görsel yoksa eski Baloo yazısı.
+                if (markaAd == null && !markaAdYok) { markaAd = Resources.Load<Texture2D>("ui/marka_ad"); markaAdYok = markaAd == null; }
+                if (markaAd != null)
+                {
+                    var ai = new Image { image = markaAd, scaleMode = ScaleMode.ScaleToFit }; ai.AddToClassList("marka-ad-gorsel"); ai.pickingMode = PickingMode.Ignore;
+                    Erisim.Etiket(ai, "Birdie Smash", "baslik"); m.Add(ai);
+                }
+                else m.Add(Yazi("Birdie Smash", 34, "marka-ad"));
+                m.Add(Yazi(L.T("Kaydır, kes, smaçla."), 15, "soluk"));
             }
             var esnek = new VisualElement(); esnek.AddToClassList("esnek"); esnek.AddToClassList("oyna-sahne"); esnek.pickingMode = PickingMode.Ignore; c.Add(esnek);
             oynaSahne = esnek; esnek.RegisterCallback<GeometryChangedEvent>(e => AfisYerlestir());   // 2026-10-27: afiş bu boşluğa oturur (Duyarli.cs)

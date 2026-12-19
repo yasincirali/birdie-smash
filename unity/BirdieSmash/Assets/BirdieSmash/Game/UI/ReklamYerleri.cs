@@ -2,7 +2,7 @@
 // /mnt/project-files/birdie/reklam_onerileri.md, paket 1+2+3+5). Kural Core/OdulluReklam (Yer.Hediye, Yer.Deneme, Yer.Sezon):
 // ilk 3 galibiyetten sonra, ortak günlük tavan 10 izleme, reklam yalnız oyuncu düğmeye basınca açılır. Reklam yüklü değilse
 // düğme hiç çizilmez (boş bekleme yok). Yarıda kapanan reklam ödül vermez, sayaç yanmaz.
-//  - Günlük hediye (Oyna, seviye satırının üstünde tek satır): her gün HEDIYE_TUY bedava, sonra bir kez "Bir hediye daha"
+//  - Günlük hediye (Oyna, seviye satırının üstünde tek satır): her gün HEDIYE_TUY bedava (2026-12-19: o da şeride uçar), sonra bir kez "Bir hediye daha"
 //    (HEDIYE_REKLAM_TUY, reklamla). Seri yok, kaçırınca kayıp yok.
 //  - Kostüm denemesi (Dolap'ın deneme kartı): alınabilir (Tüy ile satılan) bir kozmetiği bir sonraki maçta giy (Ayar.DenemeGiy).
 //    Ayakkabı (güç verir), tip (model değiştirir) ve özel eşyalar dışında. Günde DENEME_GUNLUK.
@@ -80,7 +80,10 @@ namespace BirdieSmash.Game
                 if (a == 0)
                 {
                     if (!OdulluReklam.HediyeAl(d2, g2)) return;
-                    GameRoot.RekYaz(d2); Ayar.gear.ReklamOduluSabit(t); Olcum.Kaydet(Olcum.OYUN, "gunluk_hediye_alindi", "tuy", t); Tik(); Yerel.Hap("tick"); if (root.sfx != null) root.sfx.UiSes("odul"); root.ReklamKaydiErtele();
+                    // 2026-12-19 (yasin: gelişim listesi #2): bedava hediye yalnız ses çalıyordu, üst şerit eski Tüy'de kalıyordu
+                    // (OynaKur yalnız sayfayı kurar, şeridi değil). Reklamlı hediyeyle aynı uçuş: satırdan şeride, sayarak.
+                    int once0 = Ayar.gear.eko.tuy;
+                    GameRoot.RekYaz(d2); Ayar.gear.ReklamOduluSabit(t); RekTuyUcur(once0, r); Olcum.Kaydet(Olcum.OYUN, "gunluk_hediye_alindi", "tuy", t); Tik(); Yerel.Hap("tick"); if (root.sfx != null) root.sfx.UiSes("odul"); root.ReklamKaydiErtele();
                     k.schedule.Execute(() => OynaKur(k)); return;
                 }
                 RekGoster(() =>
