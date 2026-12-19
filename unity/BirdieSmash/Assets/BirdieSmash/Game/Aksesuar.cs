@@ -117,9 +117,9 @@ namespace BirdieSmash.Game
         // geometrisinden (tool/karakter/maskot.py BAS_C/BAS_R/BANT_Z, tuycuk.py GZ; Oyuncak için Yuz() içindeki bıyık ölçümü)
         // birim başa çevrildi. Oyuncak'ın kendi kaşı var (çift kaş olmasın: yalnız dil); robotun vizöründe kaş okunmaz (yalnız dil).
         // Üç ilkel, sevinç dışında kapalı; yeni doku ya da ağ dosyası yok (uygulama boyutu değişmez).
-        public class MimikSet { public Transform kok, dil; public readonly Transform[] kas = new Transform[2]; public Vector3 agiz, kasYer, elMerkez, elR; }   // elR > 0: baş elipsoidi (birim baş), kaş kalkarken alın yüzeyini izler
+        public class MimikSet { public YuzSet yuz; public Transform kok, dil; public readonly Transform[] kas = new Transform[2]; public Vector3 agiz, kasYer, elMerkez, elR; }   // elR > 0: baş elipsoidi (birim baş), kaş kalkarken alın yüzeyini izler
         static readonly Color DIL_RENK = new Color(.94f, .41f, .54f), KAS_RENK = new Color(.17f, .14f, .19f);
-        public static MimikSet MimikKur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string modelAd)
+        public static MimikSet MimikKur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string modelAd, string prefabAd = null)
         {
             if (model == null || kafa == null || bant == null) return null;
             Transform bas = null, goz = null;
@@ -152,7 +152,96 @@ namespace BirdieSmash.Game
             if (kasVar) for (int i = 0; i < 2; i++) m.kas[i] = P(PrimitiveType.Sphere, m.kok, new Vector3((i == 0 ? -1 : 1) * m.kasYer.x, m.kasYer.y, m.kasYer.z), new Vector3(.36f, .09f, .09f), Mat(KAS_RENK, .1f)).transform;
             foreach (var rd in m.kok.GetComponentsInChildren<Renderer>()) rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // yüzde gölge lekesi olmasın
             m.kok.gameObject.SetActive(false);
+            m.yuz = YuzKur(m.kok, string.IsNullOrEmpty(prefabAd) ? ad : prefabAd, m.agiz);   // tip başına göz yeri (oyuncak_kadin…)
             return m;
+        }
+
+        // ---- Göz kapağı ve ağız (2026-12-19, yasin: gelişim belgesi #3 "göz kırpsın; kaybedilen sayıda yüz buruşturma, smaçta efor
+        // yüzü") ----
+        // Gözler gövde ağının içinde (ayrı göz ağı ya da kemik yok; eklemek on bir FBX'i yeniden kurmak ve boyutu büyütmek demekti).
+        // Kapak, gözün önünde ten/kürk renginde yassı bir elipsoit: üst kenarı gözün üstünde sabit, aşağı inerek gözü örter (k 0
+        // açık, 1 kapalı). Kapalıyken alt kenarında koyu kirpik çizgisi. Ağız aynı çerçevede, dilin kökünde koyu bir oval (efor: "Haa"
+        // açık ağız, buruşma: yassı geniş). Yerler Blender'da ölçüldü (FBX + atlas, boşta pozu, bu çerçevede; dört Oyuncak tipi ve
+        // dört maskot Cycles yakın planıyla kapalı/yarı kapalı/açık karşılaştırıldı, /mnt/project-files/birdie/yuz/). Robot (vizör)
+        // ve Tüycük (yüz gövde ağında, mimik çerçevesi yok) kapsam dışı. Maçta kare başına ayırma yok; parçalar yalnız kapanınca açılır.
+        // r416–r429 (Unity ekran turu, yakın plan açık/kapalı karşılaştırması): Blender ölçümü Unity'de kapağı gözün 0,07–0,24 birim
+        // altına koyuyordu (Blender'daki işaret pozu Unity'dekinden farklı); y, x ve ağız derinliği Unity karelerinden düzeltildi.
+        // GOZ: x (göz merkezinin yandan uzaklığı), y, z (göz önü), yarı en, yarı boy; birim baş (çerçeve ölçeğinde).
+        static readonly Dictionary<string, Vector3[]> GOZ = new Dictionary<string, Vector3[]> {
+            { "oyuncak",       new[] { new Vector3(.35f, -.325f, .985f), new Vector3(.17f, .105f, .05f) } },
+            { "oyuncak_guclu", new[] { new Vector3(.35f, -.315f, .985f), new Vector3(.17f, .105f, .05f) } },
+            { "oyuncak_kadin", new[] { new Vector3(.37f, -.35f, 1.0f), new Vector3(.18f, .125f, .05f) } },
+            { "oyuncak_uzun",  new[] { new Vector3(.36f, -.435f, 1.049f), new Vector3(.17f, .105f, .05f) } },
+            { "kedi",          new[] { new Vector3(.43f, -.44f, 1.087f), new Vector3(.165f, .25f, .05f) } },
+            { "tavsan",        new[] { new Vector3(.435f, -.44f, 1.087f), new Vector3(.17f, .25f, .05f) } },
+            { "panda",         new[] { new Vector3(.45f, -.42f, 1.093f), new Vector3(.13f, .13f, .05f) } },
+            { "hamambocegi",   new[] { new Vector3(.54f, -.45f, 1.383f), new Vector3(.40f, .40f, .08f) } },
+            { "hamambocegi_erkek", new[] { new Vector3(.54f, -.45f, 1.383f), new Vector3(.40f, .40f, .08f) } } };
+        static readonly Dictionary<string, Color> KAPAK_RENK = new Dictionary<string, Color> {
+            { "kedi", new Color(.94f, .60f, .24f) }, { "tavsan", new Color(.94f, .91f, .89f) }, { "panda", new Color(.18f, .17f, .20f) },
+            { "hamambocegi", new Color(.71f, .32f, .10f) }, { "hamambocegi_erkek", new Color(.42f, .18f, .08f) } };
+        // Ağız (yüz ifadesi için; dilin kökü m.agiz başka yerde, o kalır): dudak/ağız çizgisinin üstü, Cycles yakın planıyla seçildi.
+        static readonly Dictionary<string, Vector3> AGIZ = new Dictionary<string, Vector3> {
+            { "oyuncak", new Vector3(0, -1.05f, 1.11f) }, { "oyuncak_guclu", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.17f) },
+            { "oyuncak_uzun", new Vector3(0, -1.13f, 1.15f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
+            { "panda", new Vector3(0, -1.05f, 1.10f) }, { "hamambocegi", new Vector3(0, -1.32f, 1.30f) }, { "hamambocegi_erkek", new Vector3(0, -1.32f, 1.30f) } };
+        static readonly Color KIRPIK_RENK = new Color(.12f, .08f, .07f), AGIZ_RENK = new Color(.30f, .07f, .09f);
+        public class YuzSet { public Transform kok, agiz; public readonly Transform[] kapak = new Transform[2], kirpik = new Transform[2]; public Vector3 goz, gozB, agizYer; public float agizOlcek = 1; public Material kapakMat; public bool kirpikVar; public float sonK = -1, sonA = -1, sonY = -1; }
+        static YuzSet YuzKur(Transform mimikKok, string ad, Vector3 agiz)
+        {
+            Vector3[] g; if (!GOZ.TryGetValue(ad, out g)) return null;
+            var y = new YuzSet(); y.goz = g[0]; y.gozB = g[1]; Vector3 ay; y.agizYer = AGIZ.TryGetValue(ad, out ay) ? ay : agiz; y.agizOlcek = ad.StartsWith("oyuncak") ? 1.2f : 1f;
+            y.kok = new GameObject("yuz").transform; y.kok.SetParent(mimikKok.parent, false);
+            y.kok.localPosition = mimikKok.localPosition; y.kok.localRotation = mimikKok.localRotation; y.kok.localScale = mimikKok.localScale;
+            Color kr; if (!KAPAK_RENK.TryGetValue(ad, out kr)) kr = new Color(.87f, .70f, .59f);
+            y.kapakMat = Mat(kr * .96f, .15f); y.kirpikVar = ad != "panda"; var km = Mat(KIRPIK_RENK, .1f);
+            for (int i = 0; i < 2; i++)
+            {
+                y.kapak[i] = P(PrimitiveType.Sphere, y.kok, Vector3.zero, Vector3.one, y.kapakMat).transform; y.kapak[i].gameObject.SetActive(false);
+                if (y.kirpikVar) { y.kirpik[i] = P(PrimitiveType.Sphere, y.kok, Vector3.zero, Vector3.one, km).transform; y.kirpik[i].gameObject.SetActive(false); }
+            }
+            y.agiz = P(PrimitiveType.Sphere, y.kok, y.agizYer, Vector3.one, Mat(AGIZ_RENK, .2f)).transform; y.agiz.gameObject.SetActive(false);
+            foreach (var rd in y.kok.GetComponentsInChildren<Renderer>(true)) { rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; rd.receiveShadows = false; }
+            return y;
+        }
+        // Oyuncak'ta kapak oyuncunun ten rengini alır (atlas ten hücresi Unity'de boyanıyor).
+        public static void YuzTen(YuzSet y, Color ten) { if (y != null && y.kapakMat != null) y.kapakMat.color = ten * .96f; }
+        // Ekran turu: parçaları yüzden öne alma denemesi (çerçeve birimi); maçta hep 0.
+        public static float YuzZEk;
+        public static void YuzYenile(YuzSet y) { if (y != null) y.sonK = y.sonA = y.sonY = -1; }
+        // k: kapak 0 (açık) – 1 (kapalı); agizAc 0–1 (açık oval), agizYay 0–1 (yassı geniş buruşma). Yalnız değişince yazar.
+        public static void YuzAyar(YuzSet y, float k, float agizAc, float agizYay)
+        {
+            if (y == null || y.kok == null) return;
+            k = Mathf.Clamp01(k); agizAc = Mathf.Clamp01(agizAc); agizYay = Mathf.Clamp01(agizYay);
+            if (Mathf.Abs(k - y.sonK) > .004f)
+            {
+                y.sonK = k; bool v = k > .04f;
+                for (int i = 0; i < 2; i++)
+                {
+                    float sx = i == 0 ? -1 : 1, rx = y.gozB.x, ry = y.gozB.y, d = y.gozB.z, h = ry * k;
+                    var t = y.kapak[i]; if (t.gameObject.activeSelf != v) t.gameObject.SetActive(v);
+                    if (v)
+                    {   // birim küre (çap 1): ölçek = 2 × yarı eksen
+                        t.localPosition = new Vector3(sx * y.goz.x, y.goz.y + ry - h, y.goz.z - d * .3f + YuzZEk);
+                        t.localScale = new Vector3(2 * rx, 2 * Mathf.Max(.002f, h), 2 * d);
+                    }
+                    var c = y.kirpik[i]; if (c == null) continue; bool kv = k > .55f;
+                    if (c.gameObject.activeSelf != kv) c.gameObject.SetActive(kv);
+                    if (kv) { c.localPosition = new Vector3(sx * y.goz.x, y.goz.y + ry - 2 * h + .012f, y.goz.z + d * .55f + YuzZEk); c.localScale = new Vector3(2 * rx * .92f, .035f, .03f); }
+                }
+            }
+            float a = Mathf.Max(agizAc, agizYay);
+            if (Mathf.Abs(agizAc - y.sonA) > .004f || Mathf.Abs(agizYay - y.sonY) > .004f)
+            {
+                y.sonA = agizAc; y.sonY = agizYay; bool v = a > .04f;
+                if (y.agiz.gameObject.activeSelf != v) y.agiz.gameObject.SetActive(v);
+                if (v)
+                {   // açık: yuvarlak oval (en .22, boy .17); buruşma: yassı geniş (.34 × .06). İkisi karışabilir.
+                    float w = Mathf.Lerp(.22f, .34f, agizYay / Mathf.Max(.001f, agizAc + agizYay)) * a * y.agizOlcek, hh = Mathf.Lerp(.17f, .06f, agizYay / Mathf.Max(.001f, agizAc + agizYay)) * a * y.agizOlcek;
+                    y.agiz.localPosition = y.agizYer + new Vector3(0, -hh * .3f, .03f + YuzZEk); y.agiz.localScale = new Vector3(w, Mathf.Max(.01f, hh), .06f);
+                }
+            }
         }
         // dil 0–1 (uzama), dilYan ° (iki yana), w sevinç ağırlığı (kaşlar onunla belirir), kalk/tek baş yarıçapı oranı, kiz ° (+ çatık).
         public static void MimikAyar(MimikSet m, float dil, float dilYan, float w, float kalk, float tek, float kiz)

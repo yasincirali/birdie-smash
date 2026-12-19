@@ -5,6 +5,7 @@
 # Yol: (1) hat yalnız yeni kliplerle koşar, (2) bu betik o klipleri depodaki FBX'in armatürüne kare kare kopyalar.
 #   BS_MODEL=oyuncak BS_OY_TIP=guclu BS_KLIPLER=idle,bh_drop,... blender -b --python tool/karakter/unity_fbx.py -- <ara> oyuncak_guclu
 #   blender -b --python tool/karakter/klip_ekle.py -- <Resources/karakter> <ara> <çıktı> oyuncak_guclu
+# Var olan klibi yeniden pişirmek: BS_DEGISTIR=kill,block (adlar BS_KLIPLER'de de olmalı).
 # Çıktı: <ad>.fbx ve <ad>_clips.json (eski klip tablosu + yeni klipler, kare numaraları eskinin sonundan devam eder).
 import bpy, sys, os, json
 from mathutils import Quaternion
@@ -27,8 +28,13 @@ aa = next(o for o in A if o.type == 'ARMATURE'); ab = next(o for o in B if o.typ
 fark = max((aa.data.bones[b.name].matrix_local.translation - b.matrix_local.translation).length for b in ab.data.bones)
 aci = max(aa.data.bones[b.name].matrix_local.to_quaternion().rotation_difference(b.matrix_local.to_quaternion()).angle for b in ab.data.bones)
 assert len(aa.data.bones) == len(ab.data.bones) and fark < 1e-4 and aci < 1e-3, ('dinlenme pozu farklı', AD, fark, aci)
-eski = set(c['name'] for c in ja['clips']); yeni = [c for c in jb['clips'] if c['name'] not in eski]
+# BS_DEGISTIR=kill,block,... (2026-12-19, hızlı vuruşlar 13 poz): adı var olan klip yeniden pişirilir. Yeni kareleri yine sona
+# eklenir, tablodaki kaydı yerinde güncellenir (klip sırası aynı). Eski kareler FBX'te kalır ama Unity yalnız tablodaki
+# aralıkları klip yapar (KarakterImport): oyunun boyutuna eski kareler girmez, yalnız depodaki FBX büyür.
+degis = set(x for x in os.environ.get('BS_DEGISTIR', '').split(',') if x)
+eski = set(c['name'] for c in ja['clips']) - degis; yeni = [c for c in jb['clips'] if c['name'] not in eski]
 assert yeni, 'eklenecek klip yok'
+assert degis <= set(c['name'] for c in yeni), ('değiştirilecek klip ara FBX\'te yok', degis)
 son = max(c['last'] for c in ja['clips']); GAP = 10
 ad = lambda o: o.name.split('.')[0]
 esB = {ad(o): o for o in B if o.type != 'ARMATURE' and o.animation_data and o.animation_data.action}   # raket pivotu, servis topu vekilleri
@@ -48,8 +54,11 @@ for c in yeni:
             if o.rotation_mode == 'QUATERNION': t.rotation_quaternion = o.rotation_quaternion
             else: t.rotation_euler = o.rotation_euler
             for yol in ('location', 'rotation_quaternion' if o.rotation_mode == 'QUATERNION' else 'rotation_euler', 'scale'): t.keyframe_insert(yol, frame=f + kay)
-    k = dict(c); k['first'] = c['first'] + kay; k['last'] = c['last'] + kay; ja['clips'].append(k); son = k['last']
-    print('eklendi', k['name'], k['first'], k['last'])
+    k = dict(c); k['first'] = c['first'] + kay; k['last'] = c['last'] + kay; son = k['last']
+    i = next((j for j, e in enumerate(ja['clips']) if e['name'] == k['name']), None)
+    if i is None: ja['clips'].append(k)
+    else: ja['clips'][i] = k
+    print('değiştirildi' if i is not None else 'eklendi', k['name'], k['first'], k['last'])
 for o in B: bpy.data.objects.remove(o, do_unlink=True)
 sc.frame_start, sc.frame_end = 1, son + GAP; sc.frame_set(1)
 os.makedirs(OUT, exist_ok=True); fbx = os.path.join(OUT, AD + '.fbx')
