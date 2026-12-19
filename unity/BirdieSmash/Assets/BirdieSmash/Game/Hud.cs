@@ -525,7 +525,7 @@ namespace BirdieSmash.Game
         void Plakali(Rect r, string t, GUIStyle s, Color c)
         {
             if (hudKutu == null) { Shadowed(r, t, s, c); return; }
-            s = Glif(s, t); if (!s.wordWrap) r = Sigdir(r, t, s); var sz = s.CalcSize(Ic(t)); float tw = Mathf.Min(sz.x, r.width), th = s.wordWrap ? s.CalcHeight(Ic(t), tw) : sz.y;
+            s = Glif(s, t); if (!s.wordWrap) r = Sigdir(r, t, s); var sz = s.CalcSize(Ic(t)); float tw = Mathf.Min(Mathf.Ceil(sz.x) + 2, r.width), th = s.wordWrap ? s.CalcHeight(Ic(t), tw) : sz.y;   // +2: tam genişlikte sarmalı stil son harfi alt satıra atıyordu ("Hede/f")
             bool orta = s.alignment == TextAnchor.MiddleCenter || s.alignment == TextAnchor.UpperCenter || s.alignment == TextAnchor.LowerCenter;
             bool sag = s.alignment == TextAnchor.MiddleRight || s.alignment == TextAnchor.UpperRight || s.alignment == TextAnchor.LowerRight;
             float tx = orta ? r.center.x - tw / 2 : sag ? r.xMax - tw : r.x + s.padding.left, px = 7 * u, py = 3 * u;
