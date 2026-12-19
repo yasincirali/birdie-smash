@@ -814,7 +814,9 @@ namespace BirdieSmash.Core
                 if (pstreak == GS.akis && !flow) { flow = true; Say(null, "flow", Court.MID, Court.NET, 2, "AKIŞ", 3); Emit(Ev.Flow, "me"); }
                 // Smaç hızı (2026-11-07 inceleme, fikir 02:06 #3): mükemmel smaç etiketi çıkış hızını da söyler ("SMAÇ! · 187 km/s").
                 // Yeni yazı yok, var olan etikete ek; birim Dril ile aynı (v0 m/s × 3,6). Raket gücü, sıçrama ve tepeden vuruş sayıya yansır.
-                string smHiz = type == "jump" || type == "smash" ? " · " + (int)Math.Round(Math.Sqrt(vx * vx + vy * vy + vz * vz) * 3.6) + " km/s" : "";
+                // 2026-12-19: hız eki kalktı; her smacın hızını artık HUD'un smaç hızı kartı gösterir (Hud.SmacHizi, gelişim belgesi #9),
+                // aynı sayı iki yerde yazmasın. Etiket ("SMAÇ!") ve önemi aynı.
+                const string smHiz = "";
                 // 2026-12-14 (yasin: "vuruş etrafındaki efektler ... karmaşıklık yaratıyorlar mı"): düz "Tam orta" yazısı her tam orta
                 // vuruşta çıkıyordu (maçta onlarca kez, topun önünde). Maçın ilk 3 tam ortasında öğretir, sonra kıvılcım ve ses söyler;
                 // seri (×2…), backhand, smaç, file vuruşu ve tarz eki her zaman yazılır. Öğreticide hep yazılır.

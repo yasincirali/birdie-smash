@@ -675,6 +675,16 @@ namespace BirdieSmash.Game
                 float cx = Mathf.Clamp(x, r, n - r), cy = Mathf.Clamp(y, r, n - r), dx = x - cx, dy = y - cy; return dx * dx + dy * dy <= (r - ic) * (r - ic);
             }, (x, y) => dolgu, cerceve, kalin);
         }
+        // 2026-12-19 maç HUD'u Stadyum Pop'a (gelişim belgesi #1): menüdeki basılabilir yüzeyin IMGUI eşi. Yuvarlak köşe r, yanlarda ve
+        // üstte kalin piksel mürekkep kontur, altta alt piksel (USS .dugme: 2 pt kontur, alt 4; birincil alt 5). Gölge yok (§8.2.3);
+        // kontur kalınlığı seçili/değil aynı, yalnız dolgu değişir. 9 dilim: sol/sağ/üst r+2, alt r+2+(alt−kalin) (TiknazAlt).
+        public static Texture2D Tiknaz(int r, Color dolgu, Color kontur, float kalin, float alt)
+        {
+            int n = r * 2 + 6 + Mathf.CeilToInt(alt);
+            return Sekil(n, n, (x, y, ic) => YuvarlakIc(x, y, n, n, r, ic),
+                (x, y) => YuvarlakIc(x - kalin, y - alt, n - 2 * kalin, n - kalin - alt, Mathf.Max(1, r - kalin), 0) ? dolgu : kontur, kontur, 0);
+        }
+        public static int TiknazAlt(int r, float kalin, float alt) { return r + 2 + Mathf.CeilToInt(alt - kalin); }
         // Eğik limon düğme dokusu istenen ekran ölçeğinde (IMGUI: yan dilim = egim + 2 piksel).
         public static Texture2D EgikDugme(int w, int h, int egim) { return Egik(w, h, egim, UiKok.CTA_UST, UiKok.CTA_ORTA, UiKok.CTA_ALT, 0); }   // 2026-11-06: menüyle aynı, dudaksız   // 2026-10-27 yön C degradesi
         // 2026-10-29 Tüycükler (yasin: menüler neşeli dilde, "sadece renk değil"): eskiden eğik dikdörtgendi (sol ve sağ kenar
