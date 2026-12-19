@@ -49,7 +49,8 @@ UE=Adlar()
 # (panhandle'a yakın, yüz fileye). parmak: file vuruşu, parmak uçlarıyla kontrol, el sapta yukarı kayar.
 KLIP_TUTUS={'bh_over':'bh','bh_drive':'bh','bh_kill':'bh','bh_low':'bh','bh_lunge':'bh','block':'bh','serve_bh':'bh',
             'serve_flick':'bh','kill':'kil','net':'parmak',
-            'bh_drop':'bh','bh_net':'bh','net_spin':'parmak','block_govde':'bh'}   # 2026-11-20 teknik vuruşlar: türedikleri klibin tutuşu
+            'bh_drop':'bh','bh_net':'bh','net_spin':'parmak','block_govde':'bh',
+            'net_spin_sag':'parmak','net_capraz':'parmak','bh_net_spin':'bh','bh_net_spin_sol':'bh','bh_net_capraz':'bh'}   # 2026-12-20 üç file vuruşu   # 2026-11-20 teknik vuruşlar: türedikleri klibin tutuşu
 # tutuş parametreleri: yuz = raket yüz normalinin avuç normalinden sap ekseni çevresinde dönüşü (°; + başparmak yanına);
 # dip = sapın dip ucundan hipotenar topuğa (model birimi; küçük = sapın dibinden güç tutuşu); bas = başparmak biçimi;
 # isaret = işaret parmağının açılması (°, tetik); bosluk = avuçla sap arası ek boşluk (m. birimi).

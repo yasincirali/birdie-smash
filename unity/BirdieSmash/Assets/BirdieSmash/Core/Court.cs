@@ -67,7 +67,8 @@ namespace BirdieSmash.Core
         // çıkış dik ve hızlı, tepeden sonra dikey asimptota yakın iniş (ölçülen clear: tepe 0,67 s, iniş 1,56 s, düşüş 83°,
         // inişte 6,5 m/s). Top vuruştan sonra ~20 ms'de mantar-önde döner, ~80 ms salınır (Darbois Texier, Cohen, Quéré,
         // Clanet 2012 "Shuttlecock dynamics", Procedia Eng. 34; görünüm ShuttleView). Dönüş ve Magnus modelde yok: slice
-        // yalnız sürüklenmeyi büyütür (SliceKd).
+        // yalnız sürüklenmeyi büyütür (SliceKd). 2026-12-20: spin file'ın takla süresinde yan/dikey mikro
+        // ivme canlı uçuşa eklenir (Match.SpinTitre, Core/FileVurus); Simulate onu bilmez (tahmin edilemez titreşim).
         public const float GR = 9.81f, VT = 6.7f, KD = GR / (VT * VT), DT = 1f / 240f;
 
         public float x, y, z, vx, vy, vz, kd = KD, t;
@@ -77,6 +78,9 @@ namespace BirdieSmash.Core
         public string from, type;
         public bool serve, super, netDone, dead, netHit, slice, netCord;
         public bool yetisemedi;   // rakip bu topa yetişemedi (erişim dışı ya da başarısız balıklama): sayı yazısı "YETİŞEMEDİ"
+        // 2026-12-20 üç file vuruşu (Core/FileVurus): fileTur duz/spin/capraz (file önü drop değilse null), spin 0–1 dönüş miktarı,
+        // spinYon fırça yönü (+1 sağdan sola), taklaSure: uçuşun bu saniyesine kadar tüy takla atar (t < taklaSure). Uçuşu değiştirmez.
+        public string fileTur; public float spin, taklaSure; public int spinYon = 1, titre;   // titre: mikro hareketin tohumu (0–255)
         public string vurus;   // 2026-10-29: vuruşun kendi adı (kill/jump/smash/drive…); type uçuş sınıfıdır (kill ve jump "smash" uçar)
         public float[] ogrHedef;   // antrenman: bu vuruşun düşmesi gereken bant ("Hedefte! ★")
         public string imza;        // rakibin imza vuruşu (Core/Imza): cevap kuralı bu uçuşa bakar

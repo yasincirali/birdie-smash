@@ -34,6 +34,9 @@ namespace BirdieSmash.Core
         public PaketTur tur; public int sira;
         public float hx, hy, hz, vx, vy, vz;
         public bool servis, super, slice; public string tip, vurus, q, servisTur;
+        // 2026-12-20 üç file vuruşu (Core/FileVurus): paketin SONUNA eklenir; eski sürüm fazla baytı okumaz, yeni sürüm eski pakette
+        // bulamazsa türü uçuştan kendisi çıkarır (Match.FileUygula). spin 0–255 = 0–1.
+        public string fileTur; public float spin; public int spinYon, titre;
         public bool benKazandim; public string neden; public int sc0, sc1;
         public float x, y;
 
@@ -48,6 +51,7 @@ namespace BirdieSmash.Core
                     w.Write(hx); w.Write(hy); w.Write(hz); w.Write(vx); w.Write(vy); w.Write(vz);
                     w.Write((byte)((servis ? 1 : 0) | (super ? 2 : 0) | (slice ? 4 : 0)));
                     Yazi(w, tip); Yazi(w, vurus); Yazi(w, q); Yazi(w, servisTur);
+                    Yazi(w, fileTur); w.Write((byte)Math.Max(0, Math.Min(255, (int)Math.Round(spin * 255)))); w.Write((sbyte)Math.Sign(spinYon)); w.Write((byte)(titre & 255));
                 }
                 else if (tur == PaketTur.Sayi) { w.Write(benKazandim); Yazi(w, neden); w.Write((byte)sc0); w.Write((byte)sc1); }
                 else if (tur == PaketTur.Konum) { w.Write(x); w.Write(y); }
@@ -67,6 +71,7 @@ namespace BirdieSmash.Core
                         p.hx = r.ReadSingle(); p.hy = r.ReadSingle(); p.hz = r.ReadSingle(); p.vx = r.ReadSingle(); p.vy = r.ReadSingle(); p.vz = r.ReadSingle();
                         byte f = r.ReadByte(); p.servis = (f & 1) != 0; p.super = (f & 2) != 0; p.slice = (f & 4) != 0;
                         p.tip = Oku(r); p.vurus = Oku(r); p.q = Oku(r); p.servisTur = Oku(r);
+                        if (r.BaseStream.Position < r.BaseStream.Length) { p.fileTur = Oku(r); p.spin = r.ReadByte() / 255f; p.spinYon = r.ReadSByte(); if (r.BaseStream.Position < r.BaseStream.Length) p.titre = r.ReadByte(); else p.titre = -1; }
                     }
                     else if (p.tur == PaketTur.Sayi) { p.benKazandim = r.ReadBoolean(); p.neden = Oku(r); p.sc0 = r.ReadByte(); p.sc1 = r.ReadByte(); }
                     else if (p.tur == PaketTur.Konum) { p.x = r.ReadSingle(); p.y = r.ReadSingle(); }
@@ -109,7 +114,8 @@ namespace BirdieSmash.Core
         void UzakVurusGonder(string q)
         {
             uzak.Gonder(new UzakPaket { tur = PaketTur.Vurus, sira = rally, hx = s.hx, hy = s.hy, hz = s.hz, vx = s.vx, vy = s.vy, vz = s.vz,
-                servis = s.serve, super = s.super, slice = s.slice, tip = s.type, vurus = s.vurus, q = q, servisTur = s.servisTur });
+                servis = s.serve, super = s.super, slice = s.slice, tip = s.type, vurus = s.vurus, q = q, servisTur = s.servisTur,
+                fileTur = s.fileTur, spin = s.spin, spinYon = s.spinYon, titre = s.titre });
             uzakBekle = false;
         }
 
@@ -243,6 +249,7 @@ namespace BirdieSmash.Core
             if (p.servis || float.IsNaN(uzakHx)) { op.x = hx; op.y = gy; uzakGx = uzakGy = 0; }
             uzakHx = hx; uzakHy = gy; uzakVx = uzakVy = 0; uzakYas = 0; uzakVurusT = p.servis ? 0 : UZAK_VURUS_SURE;
             uzakBekle = false;
+            if (p.fileTur != null) { FileHazirla(p.fileTur, p.spin, -p.spinYon); sonrakiTitre = p.titre; }   // ayna: karşının sağdan sola fırçası bende soldan sağa
             StartFlight("op", -p.vx, -p.vy, p.vz, hx, hy, p.hz, p.servis, p.tip ?? "clear", p.super, p.q, p.slice);
             uzakIleri += Math.Max(0, uzak.gecikme);   // karşıda geçen yolu yakala (Adim'in uçuş döngüsü tüketir)
             return 1;

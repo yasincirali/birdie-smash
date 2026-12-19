@@ -262,7 +262,7 @@ namespace BirdieSmash.Game
 
         static int IzSinif(string k)
         {
-            switch (k) { case "smash": case "jump": case "rth": case "bh_arka_smash": case "kill": case "bh_kill": return 2; case "drop": case "bh_drop": case "bh_arka_drop": case "net": case "bh_net": case "net_spin": case "block": case "block_govde": case "lunge": case "bh_lunge": return 0; default: return 1; }
+            switch (k) { case "smash": case "jump": case "rth": case "bh_arka_smash": case "kill": case "bh_kill": return 2; case "drop": case "bh_drop": case "bh_arka_drop": case "net": case "bh_net": case "net_spin": case "net_spin_sag": case "bh_net_spin": case "bh_net_spin_sol": case "net_capraz": case "bh_net_capraz": case "block": case "block_govde": case "lunge": case "bh_lunge": return 0; default: return 1; }
         }
         static readonly string[] IZ_AD = { "yumusak", "orta", "sert" };
         IEnumerator HudTuru()
@@ -429,7 +429,7 @@ namespace BirdieSmash.Game
         // kare yan yana (1920×480). Vuruş kliplerinde kareler hazırlıktan takibe eşit aralıklı, temas karesi dahil; döngülerde
         // faz 0..5/6. "klip_poz" satırı: temas karesi ve sağ elin gövdeye göre yanı (+ sağ: forehand, − sol: backhand çaprazı).
         static readonly string[] KLIP_SERIT = { "karsila", "smash", "clear", "drop", "jump", "rth", "bh_over", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "block", "serve", "serve_bh", "serve_flick",
-            "fwd", "run", "chasse_r", "chasse_l", "kros_r", "kros_l", "geri_r", "geri_l", "back_r", "back_l", "split", "bh_drop", "bh_net", "net_spin", "block_govde", "bh_arka_clear", "bh_arka_smash", "bh_arka_drop", "bh_arka_drive" };
+            "fwd", "run", "chasse_r", "chasse_l", "kros_r", "kros_l", "geri_r", "geri_l", "back_r", "back_l", "split", "bh_drop", "bh_net", "net_spin", "net_spin_sag", "bh_net_spin", "bh_net_spin_sol", "net_capraz", "bh_net_capraz", "block_govde", "bh_arka_clear", "bh_arka_smash", "bh_arka_drop", "bh_arka_drive" };
         static readonly string[] HIZLI_SERIT = { "kill", "bh_kill", "drive", "bh_drive", "block" };
         // Yüz hâlleri: (kapak, açık ağız, yassı ağız). Figür fileye bakar, kamera yüzün önünde.
         static readonly Vector3[] YUZ_HAL = { Vector3.zero, new Vector3(1, 0, 0), new Vector3(.55f, .9f, 0), new Vector3(.95f, 0, .85f), new Vector3(.38f, .55f, 0) };
