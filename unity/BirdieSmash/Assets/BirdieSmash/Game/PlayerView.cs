@@ -741,6 +741,30 @@ namespace BirdieSmash.Game
             yayRenk = new[] { new GradientColorKey(c, 0), new GradientColorKey(Color.Lerp(c, Color.white, .5f), 1) };
         }
         GradientColorKey[] yayRenk;
+        // Vuruş türüne göre raket izi (2026-12-19, gelişim belgesi #9; önce hep beyazdı). Renk dili parmak iziyle aynı (§8.1 "maç içi
+        // parmak izi", 14 Ara B5): sert vuruş (smaç, sıçrayarak, kafa arkası, kill) limon; yumuşak (drop, file, blok, uzanma) derin gök
+        // #7DBEFF ve %70 genişlik; orta (clear, drive, alçak, servis) beyaz %85. İki oyuncuda aynı: rakibin smaç hazırlığı da okunur.
+        // yasin 19 Ara: "adımlama ve vuruş animasyonlarını çok net görmek istiyorum, ışık patlama vs ile görünmez kılmayalım": iz
+        // uzamaz ve kalınlaşmaz (süre .12 sn, en geniş YAY_GENIS_MAX, kafadan kopuk), parlama/ışın yok; renk beyazdan daha az
+        // örter (eklemeli karışımda limon ve gök beyazın ~%60–80 parlaklığı). Işın raketi (kozmetik) kendi rengini korur.
+        public static readonly Color YAY_SERT = new Color(0xC9 / 255f, 0xEE / 255f, 0x4B / 255f), YAY_YUMUSAK = new Color(0x7D / 255f, 0xBE / 255f, 1f);
+        public static int YaySinif(string klip)
+        {
+            switch (klip)
+            {
+                case "smash": case "jump": case "rth": case "bh_arka_smash": case "kill": case "bh_kill": return 2;
+                case "drop": case "bh_drop": case "bh_arka_drop": case "net": case "bh_net": case "net_spin": case "block": case "block_govde": case "lunge": case "bh_lunge": return 0;
+                default: return 1;
+            }
+        }
+        int yaySinif = -1; public int TaniYaySinif { get { return yaySinif; } }
+        void YaySinifKur(string klip)
+        {
+            int k = YaySinif(klip); if (k == yaySinif) return; yaySinif = k;
+            var c = k == 2 ? YAY_SERT : k == 0 ? YAY_YUMUSAK : Color.white;
+            yayRenk = new[] { new GradientColorKey(c, 0), new GradientColorKey(Color.Lerp(c, Color.white, .25f), 1) };
+            yay.widthCurve = YayGenislik(YAY_GENIS_MAX * (k == 2 ? 1 : k == 0 ? .7f : .85f)); yayA = -1;
+        }
         BantMeta bantMeta; Transform aksesuar, sirtKok, kolKok; Transform[] ayakKok; public Transform[] AyakKok { get { return ayakKok; } } public Transform KolKok { get { return kolKok; } } public Transform AksesuarKok { get { return aksesuar; } } public Transform SirtKok { get { return sirtKok; } }
         readonly Gradient yayGrad = new Gradient(); readonly GradientAlphaKey[] yayS = new GradientAlphaKey[3]; float yayA = -1;
         static readonly GradientColorKey[] YAY_RENK = { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) };
@@ -1389,6 +1413,7 @@ namespace BirdieSmash.Game
                 // tümüyle söner ve noktaları silinir; geri dönen kafanın altında iz kalmaz.
                 yaySonus = yayim ? 1 : Mathf.MoveTowards(yaySonus, 0, dt / YAY_SONUS);
                 if (!yayim && yaySonus <= 0 && yay.positionCount > 0) yay.Clear();
+                if (!isinRenk.HasValue) YaySinifKur(o.sw > 0 || o.prepClip == null ? o.clip : o.prepClip);
                 float a = Mathf.Max(Mathf.Clamp01(o.sw), on ? .7f : 0) * .5f * yayYanal * yaySonus;
                 // 2026-10-27: renk eğrisi her karede yeni Gradient + iki dizi idi; yalnız alfa değişince ve aynı nesneyle
                 if (Mathf.Abs(a - yayA) > .002f) { yayA = a; yayS[0] = new GradientAlphaKey(0, 0); yayS[1] = new GradientAlphaKey(a, YAY_KOPUK); yayS[2] = new GradientAlphaKey(0, 1); yayGrad.SetKeys(yayRenk ?? YAY_RENK, yayS); yay.colorGradient = yayGrad; }
