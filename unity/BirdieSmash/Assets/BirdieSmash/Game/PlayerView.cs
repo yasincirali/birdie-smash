@@ -1467,7 +1467,7 @@ namespace BirdieSmash.Game
             UstKol(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // üstten vuruşta kol başın üstünde (uzanmadan önce: uzanma bu pozdan ölçer)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
-            FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); ServisEller(); Bakis(o, M, dt);
+            FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); ServisEller(); Bakis(o, M, dt); HizliGovde(o);
             // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
@@ -2236,6 +2236,25 @@ namespace BirdieSmash.Game
             mimKare = Time.frameCount; if (!mimik.kok.gameObject.activeSelf) mimik.kok.gameObject.SetActive(true);
             Aksesuar.MimikAyar(mimik, dil * w, dilYan, w, kalk, tek, kiz);
         }
+        // Hızlı backhand'de gövde koruması (2026-12-19, 13 pozlu klipler): bh_kill/bh_drive'da raketli ön kol göğsün önünden çapraz
+        // geçer; Blender ölçümünde (FBX kareleri, /mnt/project-files/birdie/yuz/girme2.py) güçlü tipte ara karelerde 8 cm'ye dek göğse
+        // giriyordu (eski 7 pozlu klipte temasta 6 cm). Temas anının ±.03 sn'si dışında sevinç koruması (GovdeKoru) burada da çalışır:
+        // kol dışa döner, raket elle gider. Temas karesi klipte kalır (raket topa değsin). Ölçüm: TaniHizliGirme (ekran turu).
+        static readonly HashSet<string> HIZLI_BH = new HashSet<string> { "bh_kill", "bh_drive" };
+        static readonly HashSet<string> HIZLI = new HashSet<string> { "kill", "bh_kill", "drive", "bh_drive", "block" };
+        public float TaniHizliGirme;   // hızlı vuruş klibinde korumadan sonra kolun gövdeye en derin girişi (m, idle tabanı düşülmüş)
+        void HizliGovde(Athlete o)
+        {
+            if (hakem || govdeN == 0 || cur == null || !HIZLI.Contains(cur)) return;
+            if (HIZLI_BH.Contains(cur))
+            {
+                float wk = o.sw > 0 ? Mathf.Clamp01((1 - o.sw) / .15f) : !float.IsNaN(o.prepT) && o.prepA > .08f ? Mathf.Clamp01((o.prepT - .03f) / .06f) : 1;
+                if (wk > 0) GovdeKoru(wk);
+            }
+            GovdeDunya(); float olc = Mathf.Max(1e-4f, kHead.lossyScale.x);
+            for (int k = 0; k < 2; k++) TaniHizliGirme = Mathf.Max(TaniHizliGirme, KolGovdeGir(k) - gTaban[k] * olc);
+        }
+
         // ---- Bakış (2026-12-19, yasin: gelişim belgesi #3 "oyuncunun başı ve gözü tüyü izlesin") ----
         // Baş ve boyun ralli boyunca tüy topa döner (gözler gövde ağında, bakış başla verilir). Klibin kendi bakışı (look kanalı,
         // temas noktasına) üstüne düzeltme: istenen yön gövdeye göre sınırlanır (yana ±70°, yukarı 50°, aşağı 35°), boyun %35 baş %65

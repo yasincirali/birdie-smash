@@ -489,6 +489,10 @@ namespace BirdieSmash.Game
                 yield return YakinNokta("bakis_rakip_" + n, p, new Vector3(.9f, .35f, -2.2f), 480, 640); n++;
                 yield return Bekle(12);
             }
+            // Hızlı vuruşlarda (kill, block, drive ve backhand'leri) korumadan sonra ön kolun gövdeye en derin girişi, 40 sn ralli.
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) pv.TaniHizliGirme = 0;
+            { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 40) yield return null; }
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem) rap.AppendLine("hizli_girme " + (pv.isMe ? "ben" : "rakip") + " · " + (pv.TaniHizliGirme * 100).ToString("F1") + " cm (idle tabanı düşülmüş, kol kalınlığı payıyla)");
             botAcik = false; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
         }
         IEnumerator KlipSeritleri(string mdl, string[] klipler = null, int kareN = 6)
