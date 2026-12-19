@@ -249,7 +249,9 @@ namespace BirdieSmash.Game
                     {
                         if (rnd.NextDouble() > T.dol) continue; float yy = y + (float)(rnd.NextDouble() - .5) * .1f;
                         var sy = new Seyirci { x = xs, sira = r, faz = (float)rnd.NextDouble() * 6.28f, guc = .6f + (float)rnd.NextDouble() * .4f, kor = kor };
-                        if (SeyirciKit.Hazir) Figur(sy, root, Kit.W(xs, yy, z), Quaternion.Euler(0, yan < 0 ? 90 : -90, 0), rnd, giysi, ten, rnd.NextDouble() < kb.ayakta);
+                        // figür basamağın ortasından 15 cm geride (r445: yan tribün kenar panosunun 5 cm gerisinde; öne sarkan bacak + korta eğilme
+                        // pano yüzünün önüne çıkıyordu). Bacak ucu artık pano kasasının içinde/gerisinde kalır.
+                        if (SeyirciKit.Hazir) Figur(sy, root, Kit.W(xs + yan * .15f, yy, z), Quaternion.Euler(0, yan < 0 ? 90 : -90, 0), rnd, giysi, ten, rnd.NextDouble() < kb.ayakta);
                         else EskiFigur(sy, root, xs, yy, z, new Vector3(yan, 0, 0), rnd, M, giysi, ten, true);
                         Seyirciler.Add(sy);
                     }
