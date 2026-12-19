@@ -208,21 +208,7 @@ namespace BirdieSmash.Game
             // GPU örnekleme (2026-11-06 ek tur fikir 8, perf): seyirci aynı kapsül/küre ağıyla renk başına tek malzeme; örnekleme
             // açıkken aynı ağ + malzeme tek çizimde gider (Standard destekler). Birleştirilmiş mesh değil: seyirci hareket ediyor (fikir 2).
             var rnd = new System.Random(7); float X0 = -1.6f, X1 = Court.CW + 1.6f, pano = -1.3f, DER = .55f, YUK = .42f;
-            for (float x = X0; x < X1; x += 2) { float x2 = Mathf.Min(X1, x + 2); Kit.Prim(PrimitiveType.Cube, "pano", root, Kit.W((x + x2) / 2, pano, .4f), new Vector3(x2 - x, .8f, .06f), M(((int)((x - X0) / 2)) % 2 == 1 ? "#1d2b3a" : "#243a4f")); }
-            // LED pano yüzü (stüdyo incelemesi 2026-11-05, sanat 2): konsept karedeki ışıklı panolar Unity'ye geçmemişti. Kasa aynı,
-            // kortun önüne bakan yüzde nokta vuruşlu (dot-matrix) yazı: oyunun adı ve sayılar, palet C renkleriyle (limon, turuncu,
-            // orkide). Işık hesaplamayan malzeme: yayın panosu gibi kendi parlar, gölge/ışık maliyeti yok.
-            string[] yazi = { "BIRDIE SMASH", "SMASH 300", "BIRDIE SMASH", "RALLY", "BIRDIE SMASH" }; string[] renk = { "#c4ed3f", "#ff9a3c", "#c4ed3f", "#e99bff", "#c4ed3f" };
-            int pi = 0; for (float x = X0; x < X1; x += 2, pi++)
-            {
-                float x2 = Mathf.Min(X1, x + 2); // Doku önbellekten (2026-11-14 inceleme, fikir 17:05 #5): arka panolar her kort kurulumunda yeni doku üretip eskisini
-                // UnloadUnusedAssets'e dek bellekte bırakıyordu; kenar panolarıyla aynı sözlük, oturumda en çok 3 doku.
-                string ys0 = yazi[pi % yazi.Length], rs0 = renk[pi % renk.Length]; Texture2D tex;
-                if (!ledOnbellek.TryGetValue(ys0 + rs0, out tex)) { tex = Kit.LedTex(ys0, Kit.Hex(rs0), Kit.Hex("#0d1420")); ledOnbellek[ys0 + rs0] = tex; }
-                var yuz = Kit.Prim(PrimitiveType.Quad, "led", root, Kit.W((x + x2) / 2, pano + .05f, .46f), new Vector3(x2 - x - .06f, .35f, 1), Kit.Clear(Color.white, tex));
-                yuz.transform.rotation = Quaternion.identity; var col = yuz.GetComponent<Collider>(); if (col != null) Object.Destroy(col);
-                Ledler.Add(new Led { m = yuz.GetComponent<Renderer>().material, varsayilan = tex });
-            }
+            ArkaPano(root, T);
             for (int r = 0; r < 2; r++)
             {
                 float ya = pano - .15f - r * DER, z = .55f + r * YUK;
@@ -282,29 +268,74 @@ namespace BirdieSmash.Game
         static void KenarPano(Transform k)
         {
             var root = new GameObject("kenar_pano").transform; root.SetParent(k, false);
-            const float DIS = 1.25f, BOY = 1.9f, YUK = .62f, BOS = 1f, UC = .5f;
-            var kasa = Kit.Lit(Kit.Hex("#1d2b3a"), .15f); kasa.enableInstancing = true;
-            string[] yazi = { "BIRDIE SMASH", "RALLY", "SMASH 300", "BIRDIE SMASH" }; string[] renk = { "#c4ed3f", "#e99bff", "#ff9a3c", "#c4ed3f" };
-            int pi = 0;
+            var kasa = Kit.Lit(Kit.Hex(PANO_KASA), .15f); kasa.enableInstancing = true;
+            // Her yanda aynı sıra (sol ve sağ ayna): uzak yarıda 3, yakın yarıda 2 pano.
+            string[] yazi = { "BIRDIE SMASH", "SMASH 300", "BIRDIE SMASH", "SMASH 300", "BIRDIE SMASH" }; string[] renk = { "#c4ed3f", "#ff9a3c", "#c4ed3f", "#ff9a3c", "#c4ed3f" };
+            float uzakSon = PANO_Y - PANO_KAL / 2 + 3 * PanoEn, yakinBas = Court.NET + (Court.NET - uzakSon);   // fileye iki yandan eşit boşluk
             foreach (int yan in new[] { -1, 1 })
             {
-                float x = yan < 0 ? -DIS : Court.CW + DIS; var don = Quaternion.Euler(0, yan < 0 ? -90 : 90, 0);
-                foreach (var ar in new[] { new Vector2(UC, Court.NET - BOS), new Vector2(Court.NET + BOS, Court.L - UC) })
-                {
-                    int n = Mathf.Max(1, Mathf.RoundToInt((ar.y - ar.x) / BOY)); float b = (ar.y - ar.x) / n;
-                    for (int i = 0; i < n; i++, pi++)
+                float x = yan < 0 ? -PANO_DIS : Court.CW + PANO_DIS; var don = Quaternion.Euler(0, yan < 0 ? -90 : 90, 0); int pi = 0;
+                foreach (var bas in new[] { new Vector2(PANO_Y - PANO_KAL / 2, 3), new Vector2(yakinBas, 2) })
+                    for (int i = 0; i < (int)bas.y; i++, pi++)
                     {
-                        float y = ar.x + b * (i + .5f);
-                        var g = Kit.Prim(PrimitiveType.Cube, "kenar_kasa", root, Kit.W(x + yan * .03f, y, YUK / 2), new Vector3(.06f, YUK, b - .04f), kasa);
+                        float y = bas.x + PanoEn * (i + .5f);
+                        var g = Kit.Prim(PrimitiveType.Cube, "kenar_kasa", root, Kit.W(x + yan * PANO_KAL / 2, y, PANO_YUK / 2), new Vector3(PANO_KAL, PANO_YUK, PanoEn - PANO_ARA), kasa);
                         var cl = g.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl); g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                        // Doku önbellekten (LedYaz ile aynı sözlük): her maç kurulumunda 12 doku yerine en çok 3 kez üretilir, sonra hiç.
-                        string ys = yazi[pi % yazi.Length], rs = renk[pi % renk.Length]; Texture2D tex;
-                        if (!ledOnbellek.TryGetValue(ys + rs, out tex)) { tex = Kit.LedTex(ys, Kit.Hex(rs), Kit.Hex("#0d1420")); ledOnbellek[ys + rs] = tex; }
-                        var yuz = Kit.Prim(PrimitiveType.Quad, "kenar_led", root, Kit.W(x - yan * .005f, y, YUK * .55f), new Vector3(b - .1f, YUK * .5f, 1), Kit.Clear(Color.white, tex));
+                        var tex = LedDoku(yazi[pi % yazi.Length], renk[pi % renk.Length]);
+                        var yuz = Kit.Prim(PrimitiveType.Quad, "kenar_led", root, Kit.W(x - yan * .005f, y, PANO_YUZ_Z), new Vector3(PanoEn - PANO_CERCEVE, PANO_YUZ_H, 1), Kit.Clear(Color.white, tex));
                         yuz.transform.rotation = don; cl = yuz.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl); var yr = yuz.GetComponent<Renderer>(); yr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; yr.receiveShadows = false;
                         Ledler.Add(new Led { m = yuz.GetComponent<Renderer>().material, varsayilan = tex });
                     }
+            }
+        }
+
+        // ---- Pano dizilimi (2026-12-19, yasin: "Tabela dizilimini düzeltelim. Gerçekçi, düzgün olmalı") ----
+        // Önceki dizilimde arka sıra 2 m'lik panolarla soldan doluyordu (9,3 m: dört tam + 1,3 m'lik kısa uç, kortun ortasına göre
+        // kayık, iki renkli kasa), 0,8 m yüksekti; kenar panoları 0,62 m, kort ucundan 0,5 m içeride bitiyor, köşede arka sırayla
+        // birleşmiyordu; yazılar beş farklı sırayla dağınıktı. Gerçek salon/yayın düzeni:
+        //  - Arka sıra kortun ortasına göre simetrik, kenar panosu çizgisinden kenar panosu çizgisine (yan çizginin 1,25 m dışı) dört
+        //    EŞİT pano; kenar panoları aynı en ve aynı yükseklikte, arka sıranın köşesinden başlar (kesintisiz L köşe).
+        //  - Bütün panolar 0,70 m, tek kasa rengi, ekran yüzü aynı yükseklikte ve aynı çerçeveyle; panolar arası 2 cm derz.
+        //  - Fileye iki yandan eşit boşluk (hakem sandalyesi ve servis ölçer önde kalır).
+        //  - Yazılar ayna simetrik ve iki tür (BIRDIE SMASH limon, SMASH 300 turuncu); olay yazısı (LedYaz) yine dönüşümlü.
+        //  - Amatör sahalarda (kulüp salonu, sokak kortu) LED yok: aynı ölçüde basılı branda (ışımaz, olay yazısı göstermez).
+        // Oyuna etkisi yok: çarpıştırıcı yok, gölge yok. Kenar panosu çizgisi değişmedi (1,25 m); yalnız arka sıranın eni ona eşitlendi.
+        public const float PANO_DIS = 1.25f, PANO_Y = -1.3f, PANO_YUK = .70f, PANO_KAL = .06f, PANO_ARA = .02f, PANO_CERCEVE = .1f, PANO_YUZ_H = .40f, PANO_YUZ_Z = .40f;
+        const string PANO_KASA = "#1d2b3a";
+        public static float PanoEn { get { return (Court.CW + 2 * PANO_DIS + 2 * PANO_KAL) / 4; } }   // kenar kasalarının dış yüzünden dış yüzüne
+        static Texture2D LedDoku(string ys, string rs)
+        {
+            Texture2D tex; if (!ledOnbellek.TryGetValue(ys + rs, out tex) || tex == null) { tex = Kit.LedTex(ys, Kit.Hex(rs), Kit.Hex("#0d1420")); ledOnbellek[ys + rs] = tex; }
+            return tex;
+        }
+        static readonly Dictionary<string, Material> brandaMat = new Dictionary<string, Material>();
+        static void ArkaPano(Transform root, Saha T)
+        {
+            bool amator = T.komsu || T.doku == 2; string sid = SahaId(T);
+            var kasa = Kit.Lit(Kit.Hex(PANO_KASA), .15f); kasa.enableInstancing = true;
+            float x0 = -PANO_DIS - PANO_KAL, en = PanoEn;
+            string[] yazi = { "BIRDIE SMASH", "SMASH 300", "SMASH 300", "BIRDIE SMASH" }; string[] renk = { "#c4ed3f", "#ff9a3c", "#ff9a3c", "#c4ed3f" };
+            for (int i = 0; i < 4; i++)
+            {
+                float xm = x0 + en * (i + .5f);
+                var g = Kit.Prim(PrimitiveType.Cube, "pano", root, Kit.W(xm, PANO_Y, PANO_YUK / 2), new Vector3(en - PANO_ARA, PANO_YUK, PANO_KAL), kasa);
+                var cl = g.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl);
+                Material m; Texture2D tex = null;
+                if (amator)
+                {   // basılı branda: kulüpte lacivert zemin beyaz yazı, sokakta sarı zemin koyu yazı; ışıklı değil (Lit)
+                    string anahtar = sid + i % 2;
+                    if (!brandaMat.TryGetValue(anahtar, out m) || m == null)
+                    {
+                        bool sokak = T.doku == 2; string yz = i % 2 == 0 ? "BIRDIE SMASH" : "SMASH 300";
+                        var bt = Kit.PankartTex(yz, Kit.Hex(sokak ? "#1d2b3a" : "#f4f1ea"), Kit.Hex(sokak ? (i % 2 == 0 ? "#f2c14e" : "#e85d4f") : (i % 2 == 0 ? "#24406b" : "#2f5d8a")), 70 + i % 2);
+                        brandaMat[anahtar] = m = Kit.LitTex(Color.white, bt, .05f); Kit.Paylas(m);
+                    }
                 }
+                else { tex = LedDoku(yazi[i], renk[i]); m = Kit.Clear(Color.white, tex); }
+                var yuz = Kit.Prim(PrimitiveType.Quad, amator ? "branda" : "led", root, Kit.W(xm, PANO_Y + PANO_KAL / 2 + .005f, PANO_YUZ_Z), new Vector3(en - PANO_CERCEVE, PANO_YUZ_H, 1), m);
+                yuz.transform.rotation = Quaternion.identity; cl = yuz.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl);
+                var yr = yuz.GetComponent<Renderer>(); yr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (!amator) Ledler.Add(new Led { m = yr.material, varsayilan = tex });
             }
         }
 
