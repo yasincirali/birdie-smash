@@ -78,12 +78,15 @@ namespace BirdieSmash.Game
                 string n = r.gameObject.name; if (n == "golge" || n == "takim_disk") continue; gov.Add(r);
             }
             var golge0 = new UnityEngine.Rendering.ShadowCastingMode[gov.Count]; for (int i = 0; i < gov.Count; i++) golge0[i] = gov[i].shadowCastingMode;
-            var A = Ciz(c, W, H);
+            // Son işlem (SonIslem, #294) kapalı ölçülür: bloom halesi oyuncunun ekran elipsinden çıkarılıyor, vurucu gizlenince elips
+            // de kalkar ve pano halesi o bölgeye yayılır; bu fark gövde sanılıyordu (r436). Kare dosyası son işlemli çizimdir.
+            var Ag = Ciz(c, W, H); var si = SonIslem.Ornek; bool si0 = si != null && si.enabled; if (si0) si.enabled = false;
+            var A = si0 ? Ciz(c, W, H) : Ag;
             root.fx.DalgaGorunur(false); var B = Ciz(c, W, H);
             foreach (var r in gov) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; var C = Ciz(c, W, H);
             foreach (var r in gov) r.enabled = false; var D = Ciz(c, W, H);
             for (int i = 0; i < gov.Count; i++) { gov[i].enabled = true; gov[i].shadowCastingMode = golge0[i]; }
-            root.fx.DalgaGorunur(true);
+            root.fx.DalgaGorunur(true); if (si0) si.enabled = true;
             // maskeler ve gövdenin çevresi (kırpma kutusu)
             int x0 = W, y0 = H, x1 = -1, y1 = -1; var ort = new bool[A.Length];
             for (int i = 0; i < A.Length; i++)
@@ -99,7 +102,7 @@ namespace BirdieSmash.Game
             var k1 = new Color32[kw * kh]; var k2 = new Color32[kw * kh];
             for (int y = 0; y < kh; y++) for (int x = 0; x < kw; x++)
                 {
-                    int i = (ky0 + y) * W + kx0 + x; k1[y * kw + x] = A[i];
+                    int i = (ky0 + y) * W + kx0 + x; k1[y * kw + x] = Ag[i];
                     k2[y * kw + x] = ort[i] ? new Color32(255, 0, 0, 255) : new Color32((byte)(A[i].r / 2), (byte)(A[i].g / 2), (byte)(A[i].b / 2), 255);
                 }
             Yaz(ad, k1, kw, kh); Yaz(ad + "_ortusme", k2, kw, kh);
