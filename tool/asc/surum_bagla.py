@@ -85,7 +85,9 @@ def main():
             if not a.kuru:
                 asc.istek("PATCH", f"/v1/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails",
                     "id": rd["id"], "attributes": {"notes": yeni_n}}})
-                print("  İnceleme notu güncellendi")
+                son = asc.istek("GET", f"/v1/appStoreReviewDetails/{rd['id']}")["data"]["attributes"].get("notes") or ""
+                print(f"  İnceleme notu güncellendi, geri okundu {'AYNI' if son == yeni_n else 'FARKLI'} "
+                      f"(eski kısım {len(re.findall(desen, son))} kez, yeni kısım {'var' if yeni in son else 'yok'})")
         elif bulundu != 1 and yeni not in n:
             satir = [s for s in n.splitlines() if s.strip().lower().startswith("ads")]
             print(f"  Eski cümle tam bulunamadı, DEĞİŞTİRİLMEDİ. 'Ads' ile başlayan satır sayısı: {len(satir)}")
