@@ -387,7 +387,7 @@ namespace BirdieSmash.Core
                 case "kill": return "File öldürme";
                 case "clear": return t.hz < 2.0f ? "Lift" : t.zTepe >= BirdieSmash.Core.Dril.TEPE_SAVUNMA ? "Savunma clear" : "Atak clear";   // alttan clear = lift
                 case "lift": return "Lift";
-                case "drop": return dn < 2.3f ? (y == 2 ? "Çapraz file" : "File dibi") : y == 2 ? "Çapraz drop" : y == 1 ? "Düz drop" : "Drop";
+                case "drop": return dn < 2.3f ? (t.fileTur == "spin" ? "Spin file" : y == 2 ? "Çapraz file" : "File dibi") : y == 2 ? "Çapraz drop" : y == 1 ? "Düz drop" : "Drop";
                 case "block": return "Blok";
                 case "push": return "Push";
                 case "drive": return "Drive";

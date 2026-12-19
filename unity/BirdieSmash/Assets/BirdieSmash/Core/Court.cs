@@ -77,6 +77,9 @@ namespace BirdieSmash.Core
         public string from, type;
         public bool serve, super, netDone, dead, netHit, slice, netCord;
         public bool yetisemedi;   // rakip bu topa yetişemedi (erişim dışı ya da başarısız balıklama): sayı yazısı "YETİŞEMEDİ"
+        // 2026-12-20 üç file vuruşu (Core/FileVurus): fileTur duz/spin/capraz (file önü drop değilse null), spin 0–1 dönüş miktarı,
+        // spinYon fırça yönü (+1 sağdan sola), taklaSure: uçuşun bu saniyesine kadar tüy takla atar (t < taklaSure). Uçuşu değiştirmez.
+        public string fileTur; public float spin, taklaSure; public int spinYon = 1;
         public string vurus;   // 2026-10-29: vuruşun kendi adı (kill/jump/smash/drive…); type uçuş sınıfıdır (kill ve jump "smash" uçar)
         public float[] ogrHedef;   // antrenman: bu vuruşun düşmesi gereken bant ("Hedefte! ★")
         public string imza;        // rakibin imza vuruşu (Core/Imza): cevap kuralı bu uçuşa bakar

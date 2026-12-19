@@ -208,15 +208,25 @@ namespace BirdieSmash.Game
             // --- yön: etek hızın tersine (mantar önde); yeni vuruşta salınım ---
             bool flip = !s.dead && (last != s || lvx * s.vx + lvy * s.vy + lvz * s.vz < 0);   // yerde salınım yok
             bool takla = SLICE_TAKLA && s.slice;
-            if (flip && last != null) wv = (Random.value < .5f ? -1 : 1) * (takla ? 22 : 14);
+            // 2026-12-20 spin file (Core/FileVurus): salınımın yönü artık fırçanın yönü (spinYon); eskiden rastgeleydi.
+            if (flip && last != null) wv = (s.spin > 0 ? s.spinYon : Random.value < .5f ? -1 : 1) * (takla ? 22 : 14);
             if (last != s) { trailPts.Clear(); trailT.Clear(); }
             last = s; lvx = s.vx; lvy = s.vy; lvz = s.vz;
             var tgt = new Vector3(s.vx, s.vz, -s.vy) / sp;   // mantar yönü (dünya)
             float k = reduce ? 1 : 1 - Mathf.Exp(-dt / .02f); d = (d + (tgt - d) * k).normalized; if (d.sqrMagnitude < .5f) d = tgt;
             wv += (-wob * 260 - wv * (takla ? 9 : 18)) * dt; wob += wv * dt; if (reduce) wob = 0;
-            phi += dt * Mathf.Min(40, sp * 1.6f) * (s.dead ? 0 : 1);
+            // Spin file taklası: tüy kendi ekseninde fırça yönünde hızlı döner (gerçekte ~120 tur/sn; ekranda en çok 60 rad/s ki
+            // tüyler okunsun) ve eksen uçuş yönüne dik düzlemde 3–4 tam takla atar; takla süresi bitince (Shuttle.taklaSure) mantar
+            // yine hız yönüne döner (yukarıdaki k yumuşatması). Işık ya da parlama yok: yalnız topun kendi dönüşü.
+            bool spinTakla = Match.Taklada(s) && !reduce; float taklaU = spinTakla ? Mathf.Clamp01(s.t / Mathf.Max(.01f, s.taklaSure)) : 1;
+            phi += dt * (spinTakla ? s.spinYon * Mathf.Lerp(60, 30, taklaU) : Mathf.Min(40, sp * 1.6f)) * (s.dead ? 0 : 1);
             var up = Mathf.Abs(d.y) < .9f ? Vector3.up : Vector3.right; var e1 = Vector3.Cross(d, up).normalized;
             var dd = Quaternion.AngleAxis(-wob * .35f * Mathf.Rad2Deg, Vector3.Cross(d, e1)) * d;
+            if (spinTakla)
+            {   // takla ekseni yatay yan eksen, fırça yönüne 30° yatık (top bandın üstünden yana doğru kapaklanır); açı yavaşlayarak biter
+                var ax = Quaternion.AngleAxis(30 * s.spinYon, d) * e1; float tur = Mathf.Round(2 + 2 * s.spin), u = 1 - (1 - taklaU) * (1 - taklaU);
+                dd = Quaternion.AngleAxis(360 * tur * u, ax) * dd; wv = 0; wob = 0;
+            }
             var rot = Quaternion.LookRotation(dd, up) * Quaternion.Euler(0, 0, phi * Mathf.Rad2Deg);
             // Mantar merkezi yerden Rc'den aşağı inmez (eskiden Rc*.6: top yere gömülüyordu).
             var pos = Kit.W(s.x, s.y, Mathf.Max(Rc, s.z));

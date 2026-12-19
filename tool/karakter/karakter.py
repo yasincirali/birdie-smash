@@ -598,7 +598,16 @@ bh_drop=sample([(0,READY),(2/9,BO_PREP),(5/9,BO_HIT),(6/9,BDP_FOL),(1,READY)],10
 # --- backhand net vuruşu: bh_low'un hamlesi ve teması; takip lift gibi yukarı kalkmaz (bh_low'da raket başı .65'e çıkıyordu),
 #     raket başı 10–15 cm ileri gider, yüzü açılır ve orada kalır (forehand net ile aynı gerekçe, denetim #13).
 BN_FOL=bukuk(D(BL_HIT,root=(-0.11,0.21,0.315),wrR=(-0.25,0.62,0.32),rk=(-0.30,0.88,-0.35),rkFace=(0,0.3,1),fpR=4,look=(-0.2,1,-0.3)),150)
-bh_net=sample([(0,READY),(0.32,BL_PREP),(0.55,BL_HIT),(0.72,BN_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
+# 2026-12-20 (üç file vuruşu, yasin: "raketin duruşu da ideal şekilde olmalı"): backhand net bh_low'un temasını kullanıyordu; raket
+#     başı yere bakıyor (rk z −0,76), temas kalça hizasında, hamle forehand'den sığdı: file vuruşu değil yerden top kaldırma gibi
+#     okunuyordu. Backhand file ailesi (bh_net, bh_net_spin, bh_net_spin_sol, bh_net_capraz) artık kendi hazırlık ve temasıyla:
+#     raket ayağı (sağ) sol-öne topuktan basar, kalça forehand file kadar alçak, gövde sola dönük ve dik; raket kolu göğüs hizasında
+#     önde uzanır, dirsek dışa-yukarı, el sırtı fileye, raket başı bileğin üstünde ve yüzü açık (bandın üstüne), başparmak sapın
+#     geniş yüzünde (tutus.py 'bh'). Hazırlıkta raket önde yukarıda sunulur, aşağı-geriye düşmez.
+BNF_PREP=D(BLU_PREP,wrR=(-0.20,0.40,0.47),elR=(0.3,1,0.3),wrL=(-0.26,-0.20,0.47),elL=(-1,-0.5,-0.1))   # backhand hamlesinin hazırlığı: raket kolu gövdenin önünde, sol kol solda arkada denge (bh_lunge.da sol el sırtın arkasından sağ kalçaya dolanıyor, sırta 8 cm giriyordu), ağırlık sol ayakta
+BNF_HIT=bukuk(D(BLU_HIT,rk=(-0.25,0.93,0.25),rkFace=(0,-0.2,1),wrL=(-0.30,-0.30,0.44),elL=(-1,-0.5,0.0)),150)   # bh_lunge'un hamlesi ve kol dizilişi, raket başı bilek hizasının üstünde
+BNF_FOL=bukuk(D(BNF_HIT,root=(-0.16,0.36,0.27),wrR=(-0.29,0.76,0.37),rk=(-0.22,0.92,0.30),fpR=4,look=(-0.15,1,-0.1)),150)
+bh_net=sample([(0,READY),(0.32,BNF_PREP),(0.55,BNF_HIT),(0.72,BNF_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
 # ================= arka saha nizami backhand (2026-12-18, yasin: "backcourt backhand clear smash drive ve drop
 # vuruşlarında animasyonun olması gereken şekilde nizami backhand vuruş olmasını istiyorum"). Kaynak:
 # /mnt/project-files/birdie/geri_vuruslar_arastirma.md. Eski bh_over smaç ve clear için tek klipti; hazırlıkta raket eli
@@ -648,6 +657,31 @@ bh_arka_drive=sample([(0,READY),(2/8,BDA_PREP),(4/8,BDA_HIT),(5/8,BDA_FOL),(1,RE
 #     yana döner (tüy top kendi ekseninde yuvarlanır). Bilek 8 cm sola, gövde yerinde.
 NS_FOL=bukuk(D(N_HIT,root=(0.02,0.33,0.29),wrR=(0.16,0.66,0.47),rk=(-0.45,0.80,0.40),rkFace=(0.5,-0.2,1),fpR=4,look=(0.05,1,-0.1)),150)
 net_spin=sample([(0,READY),(0.32,N_PREP),(0.55,N_HIT),(0.72,NS_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
+# ================= üç file vuruşu (2026-12-20, yasin: "spinsiz net drop da yapılabilmeli, ama onun da vuruş tekniği vücudun o an
+# aldığı şekilde bacakların duruşu raketin duruşu da ideal şekilde olmalı. O yüzden üç ayrı file vuruşu olsun"; Core/FileVurus.cs).
+# Düz file = net / bh_net (spinsiz: raket yüzü açık, top bandın üstünden itilir, takip 10–15 cm ileri). Spin ve çapraz file aynı
+# hamleyi paylaşır (vurus_biyomekanigi.md §7: raket ayağı önde topuktan, ön baldır dik, kalça alçak, arka bacak uzanır, gövde dik,
+# sol kol arkada denge); fark yalnız bilek, raket başı ve yüzde. Hazırlık ve kare ızgarası net ile aynı (8 kare, temas 2): oyun
+# hazırlığı net klibiyle gösterir, klip temasta değişir; bacak ve gövde sıçramaz.
+# --- forehand spin, soldan sağa (içten dışa fırça): net_spin'in aynası değil (raket HEP sağ elde); raket başı temasın sonrasında
+#     topun altından sağa süpürür, yüz sola döner. Bilek 6 cm sağa, gövde yerinde.
+NSS_FOL=bukuk(D(N_HIT,root=(0.02,0.33,0.29),wrR=(0.30,0.66,0.47),rk=(0.55,0.75,0.40),rkFace=(-0.5,-0.2,1),fpR=4,look=(0.05,1,-0.1)),150)
+net_spin_sag=sample([(0,READY),(0.32,N_PREP),(0.55,N_HIT),(0.72,NSS_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
+# --- forehand çapraz file (forehand köşesinden karşı köşeye, bandı boydan boya): temas gövdenin 4 cm daha önünde, raket başı
+#     sağa açılır ve yüz çapraza (sola) bakar; parmaklarla bilek içe döner, takipte raket başı çapraz yönde kısa ilerler.
+NC_HIT=bukuk(D(N_HIT,wrR=(0.25,0.68,0.45),rk=(0.45,0.84,0.30),rkFace=(-0.65,-0.2,1)),150)
+NC_FOL=bukuk(D(NC_HIT,root=(0.02,0.33,0.29),wrR=(0.17,0.72,0.48),rk=(-0.15,0.90,0.42),rkFace=(-0.7,-0.1,1),fpR=4,look=(-0.15,1,-0.1)),150)
+net_capraz=sample([(0,READY),(0.32,N_PREP),(0.55,NC_HIT),(0.72,NC_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
+# --- backhand spin: bh_net'in hamlesi ve teması (BNF); soldan sağa (bh_net_spin) ya da sağdan sola (bh_net_spin_sol) süpürür.
+BNS_FOL=bukuk(D(BNF_HIT,root=(-0.16,0.36,0.27),wrR=(-0.22,0.74,0.37),rk=(0.45,0.85,0.25),rkFace=(-0.5,-0.2,1),fpR=4,look=(-0.1,1,-0.1)),150)
+bh_net_spin=sample([(0,READY),(0.32,BNF_PREP),(0.55,BNF_HIT),(0.72,BNS_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
+BNSL_FOL=bukuk(D(BNF_HIT,root=(-0.16,0.36,0.27),wrR=(-0.36,0.72,0.37),rk=(-0.62,0.76,0.20),rkFace=(0.5,-0.2,1),fpR=4,look=(-0.25,1,-0.1)),150)
+bh_net_spin_sol=sample([(0,READY),(0.32,BNF_PREP),(0.55,BNF_HIT),(0.72,BNSL_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
+# --- backhand çapraz file (backhand köşesinden forehand köşesine): raket başı sola açılır, yüz çapraza (sağa) bakar; el sırtı
+#     fileye, başparmak sapı iter, takipte raket başı çapraz yönde kısa ilerler.
+BNC_HIT=bukuk(D(BNF_HIT,wrR=(-0.31,0.75,0.37),rk=(-0.45,0.84,0.30),rkFace=(0.65,-0.2,1)),150)
+BNC_FOL=bukuk(D(BNC_HIT,root=(-0.16,0.36,0.27),wrR=(-0.25,0.78,0.38),rk=(0.15,0.93,0.30),rkFace=(0.7,-0.1,1),fpR=4,look=(0.1,1,-0.1)),150)
+bh_net_capraz=sample([(0,READY),(0.32,BNF_PREP),(0.55,BNC_HIT),(0.72,BNC_FOL),(1,READY)],8,hit=2,hold=1,lead=1)
 # --- gövde bloğu: smaç gövdeye gelince raket sağa ya da sola uzanamaz; backhand yüzle gövdenin ÖNÜNDE karşılanır. Bloğun
 #     alçak duruşu (B_LOW) aynen; temasta el göbek önünde ortada, dirsek dışa-yukarı, raket başı sola-aşağı (kısa backhand
 #     servisinin kol dizilişi, SB0), kalça 2 poz cm daha iner, itiş birkaç santim.
@@ -763,8 +797,9 @@ CLIPS=dict(idle=idle,run=run,smash=smash,clear=clear,drive=drive,kill=kill,low=l
     rth=rth,   # 2026-11-05: round-the-head smaç (Unity); listenin sonunda
     bh_drop=bh_drop,bh_net=bh_net,net_spin=net_spin,block_govde=block_govde,
     karsila=karsila,   # 2026-12-10: servis karşılama duruşu; sona eklendi   # 2026-11-20: teknik vuruşlar; sona eklendi, önceki kare aralıkları aynı
-    bh_arka_clear=bh_arka_clear,bh_arka_smash=bh_arka_smash,bh_arka_drop=bh_arka_drop,bh_arka_drive=bh_arka_drive)   # 2026-12-18: arka saha nizami backhand; sona eklendi
-KEYS=dict(ov=[S_PREP,S_DROP,S_HIT,S_FOL,C_HIT,DP_HIT],sv=[SB0,SB1,SB2,SB3],fl=[SF2,SF3],sh=[SH0,SH1,SH2,SH3],dr=[DR_PREP,DR_HIT,DR_FOL],lo=[L_PREP,L_HIT,L_FOL],bdn=[BD_PREP,BD_HIT,BD_FOL],bln=[BL_PREP,BL_HIT,BL_FOL],X0=[],bo=[BO_PREP,BO_HIT,BO_FOL],bd=[BD_PREP,BD_HIT,BD_FOL],bk=[BK_PREP,BK_HIT],bl=[BL_PREP,BL_HIT,BL_FOL],blu=[BLU_PREP,BLU_HIT],split=[split[2],split[4]],chr=[chasse_r[2],chasse_r[4]],chl=[chasse_l[2],chasse_l[4]],fwd=[fwd[1],fwd[4]],bkr=[back_r[2],back_r[4]],bkl=[back_l[2],back_l[4]],jump=[J_TAKE,J_AIR,J_LAND],yorgun=[YG0,YG1],idle=[READY],kar=[KR0,KR1],ba=[BA_KUR,BA_DIRSEK,BA_CL_HIT,BA_CL_FOL,BA_SM_HIT,BA_SM_FOL,BA_DP_HIT,BA_DON],bda=[BDA_PREP,BDA_HIT,BDA_FOL])
+    bh_arka_clear=bh_arka_clear,bh_arka_smash=bh_arka_smash,bh_arka_drop=bh_arka_drop,bh_arka_drive=bh_arka_drive,   # 2026-12-18: arka saha nizami backhand; sona eklendi
+    net_spin_sag=net_spin_sag,net_capraz=net_capraz,bh_net_spin=bh_net_spin,bh_net_spin_sol=bh_net_spin_sol,bh_net_capraz=bh_net_capraz)   # 2026-12-20: üç file vuruşu; sona eklendi
+KEYS=dict(ov=[S_PREP,S_DROP,S_HIT,S_FOL,C_HIT,DP_HIT],sv=[SB0,SB1,SB2,SB3],fl=[SF2,SF3],sh=[SH0,SH1,SH2,SH3],dr=[DR_PREP,DR_HIT,DR_FOL],lo=[L_PREP,L_HIT,L_FOL],bdn=[BD_PREP,BD_HIT,BD_FOL],bln=[BL_PREP,BL_HIT,BL_FOL],X0=[],bo=[BO_PREP,BO_HIT,BO_FOL],bd=[BD_PREP,BD_HIT,BD_FOL],bk=[BK_PREP,BK_HIT],bl=[BL_PREP,BL_HIT,BL_FOL],blu=[BLU_PREP,BLU_HIT],split=[split[2],split[4]],chr=[chasse_r[2],chasse_r[4]],chl=[chasse_l[2],chasse_l[4]],fwd=[fwd[1],fwd[4]],bkr=[back_r[2],back_r[4]],bkl=[back_l[2],back_l[4]],jump=[J_TAKE,J_AIR,J_LAND],yorgun=[YG0,YG1],idle=[READY],kar=[KR0,KR1],ba=[BA_KUR,BA_DIRSEK,BA_CL_HIT,BA_CL_FOL,BA_SM_HIT,BA_SM_FOL,BA_DP_HIT,BA_DON],bda=[BDA_PREP,BDA_HIT,BDA_FOL],fil=[N_HIT,N_FOL,NS_FOL,NSS_FOL,NC_HIT,NC_FOL],bfil=[BNF_PREP,BNF_HIT,BNF_FOL,BNS_FOL,BNSL_FOL,BNC_HIT,BNC_FOL])
 if os.environ.get('BS_KEYS'): KEYS={k:KEYS[k] for k in os.environ['BS_KEYS'].split(',')}   # önizleme: yalnız bu poz grupları
 if os.environ.get('BS_KEYKLIP'): KEYS={k:list(CLIPS[k]) for k in os.environ['BS_KEYKLIP'].split(',')}   # 2026-12-18: klibin bütün kareleri (kare şeridi önizlemesi)
 

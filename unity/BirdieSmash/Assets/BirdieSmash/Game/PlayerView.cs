@@ -765,7 +765,7 @@ namespace BirdieSmash.Game
             switch (klip)
             {
                 case "smash": case "jump": case "rth": case "bh_arka_smash": case "kill": case "bh_kill": return 2;
-                case "drop": case "bh_drop": case "bh_arka_drop": case "net": case "bh_net": case "net_spin": case "block": case "block_govde": case "lunge": case "bh_lunge": return 0;
+                case "drop": case "bh_drop": case "bh_arka_drop": case "net": case "bh_net": case "net_spin": case "net_spin_sag": case "bh_net_spin": case "bh_net_spin_sol": case "net_capraz": case "bh_net_capraz": case "block": case "block_govde": case "lunge": case "bh_lunge": return 0;
                 default: return 1;
             }
         }
