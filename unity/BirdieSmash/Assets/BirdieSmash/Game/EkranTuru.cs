@@ -272,13 +272,17 @@ namespace BirdieSmash.Game
                 }
                 if (shz != null)
                 {
-                    shz.Invoke(hud, new object[] { 312f, true }); yield return Bekle(20); yield return Cek("hud_" + km + "_smac_sen"); rap.AppendLine("hud_" + km + "_smac_sen · " + shzTani.GetValue(hud));
-                    shz.Invoke(hud, new object[] { 287f, false }); yield return Bekle(20); yield return Cek("hud_" + km + "_smac_rakip"); rap.AppendLine("hud_" + km + "_smac_rakip · " + shzTani.GetValue(hud));
+                    var tut = typeof(Hud).GetField("ShzTurTut"); if (tut != null) tut.SetValue(null, true);
+                    shz.Invoke(hud, new object[] { 312f, true }); yield return Bekle(4); yield return Cek("hud_" + km + "_smac_sen"); rap.AppendLine("hud_" + km + "_smac_sen · " + shzTani.GetValue(hud));
+                    shz.Invoke(hud, new object[] { 287f, false }); yield return Bekle(4); yield return Cek("hud_" + km + "_smac_rakip"); rap.AppendLine("hud_" + km + "_smac_rakip · " + shzTani.GetValue(hud));
+                    if (tut != null) tut.SetValue(null, false);
                 }
                 root.Duraklat(); yield return Bekle(20); yield return Cek("hud_" + km + "_duraklat");
                 if (km == GameRoot.KAMERA_SIRA[0])
                 {
-                    Ayar.yaziTest = 2; yield return Bekle(10); yield return Cek("hud_duraklat_x2"); Ayar.yaziTest = 0;
+                    string yz0 = Ayar.yazi; Ayar.yazi = "buyuk"; yield return Bekle(10); yield return Cek("hud_duraklat_buyuk");   // HUD üst sınırı ×1,3 (Ayar.YaziK)
+                    root.Devam(); if (shz != null) { var tut = typeof(Hud).GetField("ShzTurTut"); if (tut != null) tut.SetValue(null, true); shz.Invoke(hud, new object[] { 312f, true }); yield return Bekle(4); yield return Cek("hud_buyuk_smac"); rap.AppendLine("hud_buyuk_smac · " + shzTani.GetValue(hud)); if (tut != null) tut.SetValue(null, false); }
+                    root.Duraklat(); Ayar.yazi = yz0; yield return Bekle(10);
                     Ayar.dil = "en"; yield return Bekle(10); yield return Cek("hud_duraklat_en"); Ayar.dil = "tr";
                     Ayar.ses = false; yield return Bekle(15); yield return Cek("hud_duraklat_ses_kapali"); Ayar.ses = true;
                 }
