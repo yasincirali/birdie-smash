@@ -249,7 +249,7 @@ namespace BirdieSmash.Game
             root.StartMatch(false, false, false); botAcik = false; var M = root.match; M.sc[0] = 4; M.sc[1] = 3; root.rakipKartT = 0; root.GirisAtla(); yield return Bekle(30);
             rap.AppendLine("video " + ad + " · rakip " + (M.stil != null ? M.stil.id + " patron " + M.stil.patron + " imza " + M.stil.imza : "stil yok"));
             bool okundu = false;
-            for (int dene = 1; dene <= 5 && !okundu && !M.over; dene++)
+            for (int dene = 1; dene <= 12 && !okundu && !M.over; dene++)
             {
                 yield return VSar(m => m.s == null && !m.between && m.server == "me", 60);
                 int ok0 = M.okudun, top0 = M.sc[0] + M.sc[1]; float okT = -1, bitT = -1;
