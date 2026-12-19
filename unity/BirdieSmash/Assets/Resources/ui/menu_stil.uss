@@ -179,6 +179,8 @@
 .oyna-zorluk { margin-top: -4px; margin-bottom: 4px; }
 .marka { align-items: center; margin-top: 8px; }
 .logo { width: 84px; height: 84px; }
+/* kelime logosu 768×212 (oran .276); ScaleToFit, boy bu orandan */
+.marka-ad-gorsel { width: 236px; height: 65px; margin-top: 4px; margin-bottom: 2px; align-self: center; }
 .marka-ad { -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); -unity-text-align: middle-center; margin-top: 2px; }
 .marka .soluk { -unity-text-align: middle-center; }
 .rakip-satir { flex-direction: row; align-items: center; margin-top: 4px; flex-wrap: nowrap; margin-left: 0; margin-right: 0; }
@@ -617,6 +619,7 @@
 .kisa .oyna-sahne { min-height: 72px; }
 .kisa .marka { margin-top: 0; }
 .kisa .logo { width: 60px; height: 60px; }
+.kisa .marka-ad-gorsel { width: 190px; height: 52px; margin-top: 2px; margin-bottom: 0; }
 .kisa .plaka { padding: 10px 14px 12px 14px; margin-bottom: 6px; }
 .kisa .plaka-meta { margin-top: 4px; }
 .kisa .plaka .basamak-cubugu { margin-top: 8px; }
