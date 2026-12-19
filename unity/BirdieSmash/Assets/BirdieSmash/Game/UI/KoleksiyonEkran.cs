@@ -31,10 +31,14 @@ namespace BirdieSmash.Game
             var kk = Kart("koleksiyon-kart"); c.Add(kk);
             var cb = Cubuk(gt > 0 ? gs / (float)gt : 0, LIMON, 6); kk.Add(cb);
             var gy = Yazi(L.T("{0}/{1} eşya", gs, gt), 12, "soluk"); gy.style.marginTop = 4; gy.style.marginBottom = 4; kk.Add(gy);
+            // Büyük yazıda (K ≥ 1,35; r413 kol_x2_en: "Hallo/ween" harf ortasından bölünüyordu) satır dikey: ad ve sayı tam genişlik,
+            // altında çubuk, durum ya da düğme en altta. Küçük yazıda yan yana (durum sağda).
+            bool dikey = K >= 1.35f;
             foreach (var d in Koleksiyon.Setler(gr))
             {
-                var sd = d; var sr = Satir("arali"); sr.AddToClassList("koleksiyon-satir"); sr.style.minHeight = 48; sr.style.alignItems = Align.Center; sr.style.marginTop = 6; kk.Add(sr);
-                var sol = new VisualElement(); sol.AddToClassList("esnek-yatay"); sol.pickingMode = PickingMode.Ignore; sol.style.flexGrow = 1; sol.style.flexShrink = 1; sol.style.minWidth = 0; sol.style.marginRight = 10; sr.Add(sol);
+                var sd = d; var sr = Satir("arali"); sr.AddToClassList("koleksiyon-satir"); sr.style.minHeight = 48; sr.style.alignItems = dikey ? Align.Stretch : Align.Center; sr.style.marginTop = 6; kk.Add(sr);
+                if (dikey) sr.style.flexDirection = FlexDirection.Column;
+                var sol = new VisualElement(); sol.AddToClassList("esnek-yatay"); sol.pickingMode = PickingMode.Ignore; sol.style.flexGrow = 1; sol.style.flexShrink = 1; sol.style.minWidth = 0; sol.style.marginRight = dikey ? 0 : 10; sr.Add(sol);
                 var ust = Satir("arali"); ust.pickingMode = PickingMode.Ignore; sol.Add(ust);
                 var ad = Yazi(L.T(sd.ad), 16); ad.style.flexShrink = 1; ad.style.whiteSpace = WhiteSpace.Normal; ust.Add(ad);
                 var sy = Yazi(sd.sahip + "/" + sd.toplam, 12, "soluk"); sy.style.flexShrink = 0; sy.style.marginLeft = 6; ust.Add(sy);
@@ -42,20 +46,20 @@ namespace BirdieSmash.Game
                 string odulY = L.T("Ödül: {0} unvanı, kart çerçevesi, +{1} Tüy", L.T(SetUnvanAd(sd.id)), sd.tuy);
                 if (sd.alindi)
                 {
-                    var ok = IkonYazi(true, L.T("Ödül alındı"), 14, "durum-gecti", LIMON); ok.style.flexShrink = 0; sr.Add(ok);
+                    var ok = IkonYazi(true, L.T("Ödül alındı"), 14, "durum-gecti", LIMON); ok.style.flexShrink = 0; if (dikey) { ok.style.marginTop = 6; ok.style.alignSelf = Align.FlexStart; } sr.Add(ok);
                     Erisim.Etiket(sr, L.T(sd.ad) + ", " + L.T("Set tamamlandı") + ", " + L.T("Ödül alındı"), "metin");
                 }
                 else if (sd.Tamam)
                 {
                     VisualElement db = null;
-                    db = Dugme(L.T("Ödülü al"), () => SetOdulAl(sd.id, db), "kucuk-dugme", null, 14); db.style.flexShrink = 0; sr.Add(db);
+                    db = Dugme(L.T("Ödülü al"), () => SetOdulAl(sd.id, db), "kucuk-dugme", null, 14); db.style.flexShrink = 0; if (dikey) { db.style.marginTop = 6; db.style.alignSelf = Align.FlexStart; } sr.Add(db);
                     Erisim.Etiket(db, L.T("Ödülü al") + ", " + L.T(sd.ad) + ". " + odulY, "dugme");
                     var on = Yazi(odulY, 12, "soluk"); on.style.whiteSpace = WhiteSpace.Normal; on.style.marginTop = 2; sol.Add(on);
                 }
                 else
                 {
                     int kal = sd.toplam - sd.sahip;
-                    var ky = Yazi(L.T("{0} eşya kaldı", kal) + " ›", 12, "soluk"); ky.style.flexShrink = 0; ky.pickingMode = PickingMode.Ignore; sr.Add(ky);
+                    var ky = Yazi(L.T("{0} eşya kaldı", kal) + " ›", 12, "soluk"); ky.style.flexShrink = 0; ky.pickingMode = PickingMode.Ignore; if (dikey) ky.style.marginTop = 4; sr.Add(ky);
                     sr.AddToClassList("dokunulur"); sr.AddManipulator(new Clickable(() => { Tik(); SekmeAc(Sekme.Soyunma); }));
                     Erisim.Etiket(sr, L.T(sd.ad) + ", " + L.T("{0} eşyadan {1} tanesi senin", sd.toplam, sd.sahip) + ". " + odulY + ". " + L.T("Dolap'ta gör"), "dugme");
                 }
@@ -88,7 +92,7 @@ namespace BirdieSmash.Game
             var raf = Satir("cip-sarar"); raf.pickingMode = PickingMode.Ignore; rk.Add(raf);
             foreach (var r in rl)
             {
-                var o = new VisualElement(); o.pickingMode = PickingMode.Ignore; o.style.alignItems = Align.Center; o.style.width = 76; o.style.marginRight = 6; o.style.marginBottom = 6; raf.Add(o);
+                var o = new VisualElement(); o.pickingMode = PickingMode.Ignore; o.style.alignItems = Align.Center; o.style.width = Mathf.Round(76 * Mathf.Max(1f, K));   // r413 kol_x2_en_rozet: ×2'de "Diamo/nd" bölünüyordu; döşeme yazıyla büyür o.style.marginRight = 6; o.style.marginBottom = 6; raf.Add(o);
                 o.Add(Ikon(LigAmblem.Doku(r.lig), 44, Color.white));
                 var ly = Yazi(L.T(Lig.LIGLER[r.lig].ad), 12); ly.style.unityTextAlign = TextAnchor.MiddleCenter; ly.style.whiteSpace = WhiteSpace.Normal; o.Add(ly);
                 var sy = Yazi(L.T("Sezon {0}", r.sezon + 1), 12, "soluk"); sy.style.unityTextAlign = TextAnchor.MiddleCenter; o.Add(sy);
