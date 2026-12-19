@@ -284,6 +284,7 @@ static class BotMac
         DereceliDuzeltmeler();   // 2026-12-14 kopuş kimden, toparlanma, konum bırakma, dereceli ödülü, online seviye kapısı
         Ligler(); Kartlar();   // 2026-11-07 online: lig puanı (Core/Lig), oyuncu kartı (Core/OyuncuKarti)
         Sezonlar();   // 2026-12-14 lig sezonu (Core/Sezon) ve ligin iCloud seçimi (BulutKayit.LigSec)
+        Koleksiyonlar(); LigAnlari();   // 2026-12-19 koleksiyon albümü, set ödülü, sezon rozeti (Core/Koleksiyon) ve dereceli maç sonu anı (Core/LigAni)
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
         HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
         IlkOturum();      // 2026-12-14 ilk oturum: ilk maç kolay (Core/IlkMac), dersi geçenin hızı maçlardan (HizOlcek.Pasif)
@@ -2949,6 +2950,78 @@ static class BotMac
         var ac = new Dictionary<string, string>(); BulutKayit.Ac(gor(cok), (k, v) => ac[k] = v, (k, v) => { });
         if (!ac.ContainsKey(Lig.ANAHTAR) || ac[Lig.ANAHTAR] != cok) Fail("bulut: lig yeni cihaza açılmalı");
         Console.WriteLine("sezon: 28 gün, ödül " + string.Join("/", Sezon.ODUL) + " Tüy, eski kayıt kesilmez, lig iCloud'da");
+    }
+
+    // 2026-12-19 koleksiyon albümü (Core/Koleksiyon): sayım Dolap'la aynı, set ödülü yalnız tamamken ve bir kez, alınan ödül/rozet
+    // ekonomi kaydının acik listesinde gidiş-dönüş ve iCloud görüntüsünde kalır, eski kayıt (satırsız) bozulmaz, set unvanı yalnız
+    // ödülle gelir, sezon rozeti sezon başına bir, ödül tablosu (varsayılan, onaylanmadı) değişince burası da değişir.
+    static void Koleksiyonlar()
+    {
+        if (Koleksiyon.SET_TUY.Length != Koleksiyon.SET_ID.Length || Koleksiyon.SET_AD.Length != Koleksiyon.SET_ID.Length) Fail("koleksiyon: set tabloları eşit uzunlukta değil");
+        if (string.Join(",", Koleksiyon.SET_TUY) != "800,500,500,600,300,100") Fail("koleksiyon: set Tüy tablosu değişti (varsayılan; değiştiren bu satırı da günceller)");
+        // her set karakter.json'da en az bir eşya taşır, her setin bir unvanı var, unvanlar kariyer unvanlarından önce
+        var k = new BellekKayit(); var g = new Gear(k, 0); Koleksiyon.GearKaynak = () => g;
+        int yerel = Array.FindIndex(Karakter.Unvanlar, u => u.id == "yerel");
+        foreach (var id in Koleksiyon.SET_ID)
+        {
+            var d = Koleksiyon.Set(g, id); if (d.toplam <= 0) Fail("koleksiyon: boş set " + id);
+            int ui = Array.FindIndex(Karakter.Unvanlar, u => u.set == id); if (ui < 0) Fail("koleksiyon: unvanı yok " + id); else if (ui > yerel) Fail("koleksiyon: set unvanı kariyer unvanından sonra (gösterilen unvan değişirdi) " + id);
+        }
+        // sayım: genel toplam = kategori sayımlarının toplamı (Kozmetik.Sayim, Sevinç/Maç sonu ortak hareket bir kez)
+        int gs, gt; Koleksiyon.Genel(g, out gs, out gt); int ts = 0, tt = 0; foreach (var kat in Koleksiyon.SAYILAN) { int a, b; Kozmetik.Sayim(g, kat, out a, out b); ts += a; tt += b; }
+        if (gs != ts || gt != tt || gt < 100) Fail("koleksiyon: genel sayım " + gs + "/" + gt);
+        int y0 = Koleksiyon.Yuzde(g); if (y0 < 0 || y0 >= 100) Fail("koleksiyon: yeni oyuncu yüzdesi " + y0);
+        // eksik set: ödül yok
+        int tuy0 = g.eko.tuy; if (Koleksiyon.OdulAl(g, "kort") != 0 || g.eko.tuy != tuy0) Fail("koleksiyon: eksik sete ödül verildi");
+        if (Karakter.Kazanildi(Array.Find(Karakter.Unvanlar, u => u.set == "kort"), new Ilerleme(), 30, 0)) Fail("koleksiyon: alınmamış set unvanı kazanılmış göründü");
+        // kort setini tamamla (ücretli eşyalar acik'e; seviye kapısı sahipliği etkilemez)
+        foreach (var kat in Koleksiyon.SAYILAN) foreach (var o in Kozmetik.Liste(kat)) if (o.koleksiyon == "kort") g.eko.acik.Add(kat + ":" + o.id);
+        var kd = Koleksiyon.Set(g, "kort"); if (!kd.Tamam || kd.alindi) Fail("koleksiyon: kort tamam görünmedi " + kd.sahip + "/" + kd.toplam);
+        if (Koleksiyon.Bekleyen(g) != 1) Fail("koleksiyon: bekleyen ödül 1 olmalı");
+        int ver = Koleksiyon.OdulAl(g, "kort");
+        if (ver != 100 || g.eko.tuy != tuy0 + 100 || !Koleksiyon.Set(g, "kort").alindi || Koleksiyon.Bekleyen(g) != 0) Fail("koleksiyon: ödül verilmedi/işaretlenmedi " + ver);
+        if (Koleksiyon.OdulAl(g, "kort") != 0 || g.eko.tuy != tuy0 + 100) Fail("koleksiyon: aynı set ödülü iki kez verildi");
+        if (!Karakter.Kazanildi(Array.Find(Karakter.Unvanlar, u => u.set == "kort"), new Ilerleme(), 1, 0)) Fail("koleksiyon: set unvanı ödülle gelmedi");
+        // kayıt: aynı EkoYaz'da Tüy + işaret; yeniden açılan Gear (yeni oturum) aynısını görür
+        var g2 = new Gear(k, 0); if (!Koleksiyon.OdulAlindi(g2, "kort") || g2.eko.tuy != g.eko.tuy) Fail("koleksiyon: ödül kaydı gidiş-dönüşte kayboldu");
+        // çerçeve: alınmış set geçerli, alınmamış set çizilmez
+        var p = new Ilerleme(); p.Cerceve = "kort"; if (Koleksiyon.Cerceve(g2, p) != "kort") Fail("koleksiyon: çerçeve geçerli değil");
+        p.Cerceve = "yilbasi"; if (Koleksiyon.Cerceve(g2, p) != null) Fail("koleksiyon: alınmamış setin çerçevesi çizildi");
+        var p2 = Ilerleme.Oku(p.Yaz(), 0, false); if (p2.Cerceve != "yilbasi") Fail("koleksiyon: çerçeve seçimi ilerleme kaydında kalmadı");
+        // sezon rozeti: sezon başına bir, bozuk satır yok sayılır, en yeni önce
+        if (!Koleksiyon.RozetEkle(g2, 0, 2) || Koleksiyon.RozetEkle(g2, 0, 4) || !Koleksiyon.RozetEkle(g2, 1, 4) || Koleksiyon.RozetEkle(g2, 2, 9) || Koleksiyon.RozetEkle(g2, -1, 1)) Fail("koleksiyon: rozet ekleme kuralı");
+        g2.eko.acik.Add("rozet:x:1"); g2.eko.acik.Add("rozet:3"); g2.EkoYaz();
+        var rl = Koleksiyon.Rozetler(new Gear(k, 0)); if (rl.Count != 2 || rl[0].sezon != 1 || rl[0].lig != 4 || rl[1].lig != 2 || Koleksiyon.EnIyiRozet(new Gear(k, 0)) != 4) Fail("koleksiyon: rozet listesi " + rl.Count);
+        // satırlar hiçbir sahiplik/ekipman kuralına karışmaz (kat:id çakışması yok)
+        foreach (var kat in Kozmetik.KAT) if (kat == "rozet" || kat == "set_odul") Fail("koleksiyon: önek bir kozmetik kategorisiyle çakışıyor");
+        foreach (var y in Gear.MODEL_YUVA) if (y == "rozet" || y == "set_odul") Fail("koleksiyon: önek bir ekipman yuvasıyla çakışıyor");
+        // eski kayıt (satırsız acik): okunur, ödül/rozet yok, yazınca satır eklenmez
+        var ek = new BellekKayit(); ek.Set("tuytop_ekonomi", "{\"tuy\":250,\"xp\":900,\"acik\":[\"sapka:yok\"]}");
+        var ge = new Gear(ek, 0); if (Koleksiyon.Rozetler(ge).Count != 0 || Koleksiyon.Cerceveler(ge).Count != 0 || ge.eko.tuy != 250) Fail("koleksiyon: eski kayıt okunamadı");
+        ge.EkoYaz(); if (ek.Get("tuytop_ekonomi").Contains("rozet:") || ek.Get("tuytop_ekonomi").Contains("set_odul:")) Fail("koleksiyon: eski kayda satır eklendi");
+        // iCloud: ekonomi görüntüde; rozet ve ödül satırı yeni cihaza açılır
+        string gor = BulutKayit.Goruntu(x => k.Get(x), x => null); var ac = new Dictionary<string, string>(); BulutKayit.Ac(gor, (x, v) => ac[x] = v, (x, v) => { });
+        var bk = new BellekKayit(); foreach (var kv in ac) bk.Set(kv.Key, kv.Value); var gb = new Gear(bk, 0);
+        if (!Koleksiyon.OdulAlindi(gb, "kort") || Koleksiyon.Rozetler(gb).Count != 2) Fail("koleksiyon: iCloud görüntüsünde ödül/rozet yok");
+        Koleksiyon.GearKaynak = null;
+        Console.WriteLine("koleksiyon: genel " + gs + "/" + gt + " (%" + y0 + "), " + Koleksiyon.SET_ID.Length + " set, ödül Tüy " + string.Join("/", Koleksiyon.SET_TUY) + " (varsayılan, onaylanmadı), rozet sezon başına bir, kayıt acik listesinde");
+    }
+
+    // 2026-12-19 dereceli maç sonu anı (Core/LigAni): yerleşme, yerleşme bitti, kupa, kademe ±, terfi; lig çubuğu oranı.
+    static void LigAnlari()
+    {
+        Func<int, int, int, LigDurum> D = (kupa, taban, mac) => new LigDurum { kupa = kupa, taban = taban, mac = mac };
+        if (LigAni.Kur(false, 0, D(0, 0, 3), 0).tur != LigAniTur.Yerlesme) Fail("lig anı: yerleşme");
+        if (LigAni.Kur(false, 0, D(820, 700, 5), 0).tur != LigAniTur.YerlesmeBitti) Fail("lig anı: yerleşme bitti");
+        var t = LigAni.Kur(true, 690, D(712, 700, 9), 22); if (t.tur != LigAniTur.Terfi || t.ligOnce != 1 || t.ligSonra != 2 || t.fark != 22) Fail("lig anı: terfi " + t.tur);
+        if (LigAni.Kur(true, 860, D(880, 700, 9), 20).tur != LigAniTur.KademeUst) Fail("lig anı: kademe üst (Altın III → II)");
+        if (LigAni.Kur(true, 870, D(855, 700, 9), -15).tur != LigAniTur.KademeAlt) Fail("lig anı: kademe alt");
+        if (LigAni.Kur(true, 720, D(744, 700, 9), 24).tur != LigAniTur.Kupa) Fail("lig anı: düz kupa");
+        if (Math.Abs(LigAni.Oran(700)) > 1e-4 || Math.Abs(LigAni.Oran(950) - .5f) > 1e-4 || LigAni.Oran(3000) != 1 || LigAni.SonrakiTaban(2600) != -1 || LigAni.SonrakiTaban(800) != 1200) Fail("lig anı: çubuk oranı");
+        // gerçek Lig.Sonuc ile: terfi eden maçın anı terfi der
+        var a = new LigDurum { mac = 20, kupa = 1190, taban = 700, r = 1700, rd = 60 }; bool yer = a.Yerlesti; int once = a.kupa; int f = Lig.Sonuc(a, new LigDurum { r = 1800, rd = 60 }, true);
+        var an = LigAni.Kur(yer, once, a, f); if (a.kupa < 1200 || an.tur != LigAniTur.Terfi || an.kupaSonra - an.kupaOnce != f) Fail("lig anı: Lig.Sonuc terfisi " + a.kupa + " " + an.tur);
+        Console.WriteLine("lig anı: yerleşme, yerleşme bitti, kupa, kademe ±, terfi; çubuk lig tabanından sonraki lige");
     }
 
     // Oyuncu kartı (Core/OyuncuKarti): gidiş-dönüş; bilinmeyen kategori/öğe, uzun ve ayırıcı içeren değerler, eski sürüm düşer.

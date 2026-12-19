@@ -52,7 +52,8 @@ namespace BirdieSmash.Game
         public bool bittiKazandi; public int bittiMaske = -1, bittiYeniMaske, bittiYildizN = 3, bittiG = -1;
         public int bittiYeniG = -1;   // bu maçta ilk kez kazanılan kariyer basamağı (maç sonu şeridi onu doldurur, 2026-11-12)
         public string bittiBas, bittiUst, bittiAltNot, bittiAcilan, bittiDugmeAlt; public string[] bittiKosul;
-        void BittiSifirla() { bittiYeniG = -1; bittiKazandi = false; bittiMaske = -1; bittiYeniMaske = 0; bittiYildizN = 3; bittiG = -1; bittiBas = bittiUst = bittiAltNot = bittiAcilan = bittiDugmeAlt = null; bittiKosul = null; }
+        public LigAni dereceAni;   // 2026-12-19 dereceli maç sonu kutusu (Game/HudDerece.cs); yalnız dereceli maçta dolu
+        void BittiSifirla() { bittiYeniG = -1; bittiKazandi = false; bittiMaske = -1; bittiYeniMaske = 0; bittiYildizN = 3; bittiG = -1; bittiBas = bittiUst = bittiAltNot = bittiAcilan = bittiDugmeAlt = null; bittiKosul = null; dereceAni = null; }
         // Basamak görevinin yıldız yazısı (2026-11-05, Ar-Ge 11:40 #1): bitmediyse bu maçtaki sayısı da yazılır ("3 smaçı karşıla ·
         // 2/3"). Eskiden yenilgide yalnız "✕ 3 smaçı karşıla" görünüyordu; sayaç (Gorev.say) hazırdı, oyuncu "bir tane kalmıştı"yı
         // göremiyordu. Bittiyse ad yalın (tik zaten söyler).
@@ -88,6 +89,7 @@ namespace BirdieSmash.Game
 
         void Awake()
         {
+            Koleksiyon.GearKaynak = () => Ayar.gear;   // 2026-12-19 set unvanı koşulu (Core/Koleksiyon.SetUnvanVar)
             Application.targetFrameRate = 60; Uyanik(false); Ayar.Yukle(); SonsuzZorlukYukle(); Cokme.Basla();   // çökme izi ilk iş (Cokme.cs)
             foreach (var c in FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c.gameObject.scene.IsValid() && c.transform.root != transform) c.gameObject.SetActive(false);
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.transform.root != transform) l.gameObject.SetActive(false);
@@ -385,7 +387,8 @@ namespace BirdieSmash.Game
                 // Dereceli (UgsEsles): sonuç Derece'ye işlenir; başlık ve alt not kupa farkını söyler.
                 int kf = Derece.Uygula(won, onlineOturum != null ? onlineOturum.rakip : null);
                 bittiUst = L.T("Dereceli maç") + " · " + M.RakipAd(false);
-                bittiAltNot = (string.IsNullOrEmpty(bittiAltNot) ? "" : bittiAltNot + " ") + Derece.Ozet(kf);
+                // 2026-12-19: kupa farkı artık kendi kutusunda (HudDerece: akan sayaç, lig çubuğu, terfi); dipnotta tekrar edilmez.
+                dereceAni = Derece.SonAni; if (dereceAni == null) bittiAltNot = (string.IsNullOrEmpty(bittiAltNot) ? "" : bittiAltNot + " ") + Derece.Ozet(kf);
                 DereceliOdulVer(won, M);   // 2026-12-14: dereceli Tüy/XP (arkadaş ve oda maçı ödülsüz kalır: iki telefonla kasılmasın)
             }
             else UgsSira.Gonder(Derece.Ben.kupa);   // 2026-11-28: oda/Game Center maçı kupayı değiştirmez ama oyuncuyu "tüm oyuncular" sıralamasına yazar
@@ -840,6 +843,19 @@ namespace BirdieSmash.Game
         // Yalnız ekran turu (EkranTuru, -bsekran) için: sonuç ekranını maçı sonuna kadar oynatmadan görmek (2026-10-26, yön A
         // sonuç ekranı). Mağaza build'inde çağıran yok; EndMatch'in kendisi değişmez, tur gerçek akışın sonucunu çeker.
         public void EkranBitir(bool won) { EndMatch(won); }
+        // 2026-12-19 ekran turu (EkranTuru kip "koleksiyon"): dereceli maç sonu kartı. Online oturum CI'da kurulamaz; EndMatchOnline'ın
+        // dereceli dalı sahte bir LigAni ve sabit dereceli ödülüyle (Tüy/XP cüzdana yazılmaz) aynı kartı kurar. Turun dışında çalışmaz.
+        public void EkranDereceli(bool won, LigAni a, string rakip)
+        {
+            if (!EkranTuru.Acik || match == null) return;
+            ekran = Ekran.Bitti; Uyanik(false); bittiIlk = false; sfx.MacSonu(won); sfx.Ugultu(false, 0);
+            BittiSifirla(); bittiKazandi = won; ustaDavet = false; hareketOneri = false; rovansStil = null; gunlukSonraOyna = false; yukseltHazir = false; hedefHazir = false; hedef = new Hedef.Bilgi();
+            bittiBas = won ? (L.Tr ? "Galibiyet" : L.T("@Galibiyet")) : L.T("Bu sefer rakip aldı"); bittiBaslik = bittiBas;
+            bittiUst = L.T("Dereceli maç") + " · " + rakip; dereceAni = a;
+            int sv = Ayar.gear.Seviye(); odul = new OdulSonuc { tuy = won ? 60 : 20, xp = won ? 40 : 15, once = sv, sonra = sv };
+            bittiKart = Ozet.Kartlar(match); bittiBilgi = ""; bittiIpucu = null; hud.ayrinti = false; bittiDugme = L.T("Bir dereceli daha");
+            if (won) hud.Konfeti();
+        }
         // "Bir maç daha" / "Yeni maç başlat" da smaç perdesiyle (HTML start()).
         // Meydan okuma (2026-11-05): Günün maçı herkese aynı rakip ve sahayla gelir; sonuç sistem paylaş sayfasına iki satır metin.
         public void GunlukPaylas()
