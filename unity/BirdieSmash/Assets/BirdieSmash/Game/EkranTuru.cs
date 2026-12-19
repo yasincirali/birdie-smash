@@ -193,6 +193,7 @@ namespace BirdieSmash.Game
             // 2026-12-19 HUD kısa turu (`ekran/kisa-hud-*`, gelişim belgesi #1 + #9): üç kamerada maç HUD'u, smaç hızı kartı (sen/rakip),
             // vuruş anında raket izi (sert/orta/yumuşak, oyuncu net mi), duraklat (×1 ve ×2 yazı, TR ve EN), öğretici kartı. Önce/sonra
             // karşılaştırması için tur kodu iki dalda aynıdır; yeni HUD API'si yansımayla çağrılır (yoksa atlanır).
+            if (kip == "dalga") { yield return DalgaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19 vuruş dalgası gövde örtüşmesi (EkranTuruDalga.cs)
             if (kip == "hud") { yield return HudTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
             if (kip == "dolap") { yield return Cek("00_ilk_kare"); yield return MenuTuru(); yield return DugmeKareleri(); yield return SevincKareleri(); yield return Varyantlar(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); yield return MacSonuTani(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
             yield return Cek("00_ilk_kare"); Tani("acilis"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());

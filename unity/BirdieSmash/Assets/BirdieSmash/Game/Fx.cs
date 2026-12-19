@@ -135,6 +135,11 @@ namespace BirdieSmash.Game
             if (dalgaHavuz.Count > 0) { l = dalgaHavuz.Pop(); l.enabled = true; } else l = Kit.Line("dalga", transform, beyazM, true);
             waves.Add(new Wave { p = at, max = maxPx / 28f, c = c, l = l });
         }
+        // Ekran turu (`ekran/kisa-dalga-*`, EkranTuru.DalgaTuru): yaşayan dalgaları gizleyip göstermek ve yaşını sabitlemek için.
+        // Oyun bunları çağırmaz; dalganın gövdeyle örtüşmesi aynı karede dalgalı/dalgasız çizimin farkıyla ölçülür.
+        public int DalgaSayisi => waves.Count;
+        public void DalgaGorunur(bool g) { foreach (var w in waves) w.l.enabled = g; }
+        public void DalgaYas(float t) { foreach (var w in waves) w.t = Mathf.Clamp(t, 0, .99f); }
         public void Iz(float x, float y, bool big)
         {
             Mark m;
@@ -191,10 +196,19 @@ namespace BirdieSmash.Game
             {
                 var w = waves[i]; w.t += dt * 2.2f;   // HTML dalga ~.45 sn
                 if (w.t >= 1) { w.l.enabled = false; dalgaHavuz.Push(w.l); waves.RemoveAt(i); continue; }
-                float e = 1 - Mathf.Pow(1 - w.t, 3); var c = w.c; c.a = (1 - w.t) * .8f; w.l.startColor = w.l.endColor = c; w.l.widthMultiplier = (5 * (1 - w.t) + 1) / 28f;
-                // kameraya dönük çember
-                int n = 40; w.l.positionCount = n; var r = cam.transform.right * w.max * e; var u = cam.transform.up * w.max * e * .5f;
-                for (int k = 0; k < n; k++) { float an = k * Mathf.PI * 2 / n; dalgaNok[k] = w.p + r * Mathf.Cos(an) + u * Mathf.Sin(an); }
+                // 2026-12-19 (yasin: "Halkayı da düzelt"; kural: oyuncunun adımlama ve vuruş animasyonu her an net görünsün, efekt onu
+                // örtmesin): kameraya dönük çember vuruş noktasının düzleminde, yani vurucunun gövdesiyle aynı derinlikte çiziliyordu;
+                // büyürken (smaçta 3,2 m) gövdenin, kolun ve raketin önünden geçiyordu (rakibin lila smaç dalgası, ayak altı sevinç dalgası).
+                // Çember şimdi kameradan vuruş noktasına giden ışın üzerinde, yakındaki oyuncunun (erişimi içindeyse) gövdesinin ve raket
+                // başının gerisine itilir; boyu ve kalınlığı uzaklıkla aynı oranda büyür. Ekranda yeri ve boyu aynı kalır, derinlik sınaması
+                // gövdeyi ve raketi önde tutar: dalga oyuncunun arkasından görünür, üstünden geçmez.
+                float olc = 1; var p = w.p; DalgaArkaya(M, w, ref p, ref olc);
+                float e = 1 - Mathf.Pow(1 - w.t, 3); var c = w.c; c.a = (1 - w.t) * .8f; w.l.startColor = w.l.endColor = c; w.l.widthMultiplier = (5 * (1 - w.t) + 1) / 28f * olc;
+                // kameraya dönük çember. Vuruş anında noktadan değil raket başını çevreleyen küçük halkadan açılır (en az .5 m, küçük
+                // dalgada boyunun %30'u): ilk karelerde kalın bant raketin teller arasından görünen dolu bir disk olmasın (ölçüm r427).
+                float rMin = Mathf.Min(.5f, w.max * .3f), rr = (rMin + (w.max - rMin) * e) * olc;
+                int n = 40; w.l.positionCount = n; var r = cam.transform.right * rr; var u = cam.transform.up * rr * .5f;
+                for (int k = 0; k < n; k++) { float an = k * Mathf.PI * 2 / n; dalgaNok[k] = p + r * Mathf.Cos(an) + u * Mathf.Sin(an); }
                 w.l.SetPositions(dalgaNok);
             }
             // Usta: koşu çizgisi ve erişim halkası
@@ -213,6 +227,23 @@ namespace BirdieSmash.Game
                 float x0 = h[0], x1 = h[1], y0 = h[2], y1 = h[3]; hedefBant.position = Kit.W((x0 + x1) / 2, (y0 + y1) / 2, .006f); hedefBant.localScale = new Vector3(x1 - x0, y1 - y0, 1);
                 hedefKenar.positionCount = 4; hedefKenar.SetPosition(0, Kit.W(x0, y0, .008f)); hedefKenar.SetPosition(1, Kit.W(x1, y0, .008f)); hedefKenar.SetPosition(2, Kit.W(x1, y1, .008f)); hedefKenar.SetPosition(3, Kit.W(x0, y1, .008f));
             }
+        }
+        // Dalganın gövde arkası derinliği: gövde merkezinin (1 m yükseklik) GOVDE_ARKA gerisi ve vuruş noktasının (raket başı)
+        // RAKET_ARKA gerisi. Yalnız dalganın en büyük hâliyle erişebileceği (yatayda max + 1 m) oyuncu için; uzaktaki düşüş yeri
+        // dalgası yerinde kalır. Ortografik kamerada ışın yerine ileri yön, boy değişmez.
+        const float GOVDE_ARKA = .7f, RAKET_ARKA = .35f;
+        void DalgaArkaya(Match M, Wave w, ref Vector3 p, ref float olc)
+        {
+            if (M == null || cam == null) return; var cp = cam.transform.position; var fw = cam.transform.forward;
+            float dAt = Vector3.Dot(w.p - cp, fw), dHedef = GovdeArkasi(M.me, w, cp, fw, dAt, GovdeArkasi(M.op, w, cp, fw, dAt, dAt));
+            if (dHedef <= dAt + .001f || dAt < .1f) return;
+            if (cam.orthographic) { p = w.p + fw * (dHedef - dAt); return; }
+            olc = dHedef / dAt; p = cp + (w.p - cp) * olc;
+        }
+        static float GovdeArkasi(Athlete a, Wave w, Vector3 cp, Vector3 fw, float dAt, float d)   // dizi açmadan (kare başına GC yok)
+        {
+            if (a == null) return d; var b = Kit.W(a.x, a.y, 1f); var yatay = b - w.p; yatay.y = 0; if (yatay.magnitude > w.max + 1f) return d;
+            return Mathf.Max(d, Vector3.Dot(b - cp, fw) + GOVDE_ARKA, dAt + RAKET_ARKA);
         }
         // Hedef alanı [x0, x1, y0, y1]: Temel derste vuruş türünün bandı (kort genişliği), antrenman görevinde görevin alanı
         // (2026-10-26, Core/Dril.DrilAlan: köşe smacında sırayla sol/sağ köşe, kısa serviste servis kutusunun ön bandı).
