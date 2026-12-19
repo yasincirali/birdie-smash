@@ -84,9 +84,21 @@ namespace BirdieSmash.Game
                         if (j == 0) Tri(a, d, e, k); else if (j == halka - 1) Tri(a, b, e, k); else Dort(a, b, d, e, k);
                     }
             }
+            // Yumuşak gölgeli bölgeler (baş, saç): normal merkezden köşeye (r421: düz yüzlü başta göz hizasında parlak bir halka
+            // "vizör" gibi okunuyordu). Gövde ve kollar düz yüzlü kalır (alçak poligon çizgisi).
+            readonly List<int> yb = new List<int>(), ys = new List<int>(); readonly List<Vector3> yo = new List<Vector3>();
+            public void YumusakBas() { yb.Add(v.Count); }
+            public void YumusakSon(Vector3 o) { ys.Add(v.Count); yo.Add(o); }
             public Mesh Ag(string ad)
             {
-                var m = new Mesh { name = ad }; m.SetVertices(v); m.SetColors(c); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); m.UploadMeshData(true); return m;
+                var m = new Mesh { name = ad }; m.SetVertices(v); m.SetColors(c); m.SetTriangles(t, 0); m.RecalculateNormals();
+                if (yb.Count > 0)
+                {
+                    var n = new List<Vector3>(); m.GetNormals(n);
+                    for (int k = 0; k < yb.Count; k++) for (int i = yb[k]; i < ys[k]; i++) n[i] = (v[i] - yo[k]).normalized;
+                    m.SetNormals(n);
+                }
+                m.RecalculateBounds(); m.UploadMeshData(true); return m;
             }
         }
 
@@ -114,8 +126,8 @@ namespace BirdieSmash.Game
 
         static void Bas(Yapici y, Vector3 o)
         {
-            y.Kure(o, .115f, new Vector3(1, 1.08f, .96f), 7, 5, 0, 5, TEN);
-            y.Kure(o + new Vector3(0, .012f, -.012f), .124f, new Vector3(1.02f, 1.02f, 1.02f), 7, 5, 0, 2, SAC);   // saç kepi: üst iki halka
+            y.YumusakBas(); y.Kure(o, .115f, new Vector3(1, 1.08f, .96f), 7, 5, 0, 5, TEN);
+            y.Kure(o + new Vector3(0, .012f, -.012f), .124f, new Vector3(1.02f, 1.02f, 1.02f), 7, 5, 0, 2, SAC); y.YumusakSon(o);   // saç kepi: üst iki halka
             y.Kol(o + new Vector3(0, -.13f, 0), o + new Vector3(0, -.08f, 0), .07f, .07f, TEN);                       // boyun
         }
         static void KolCiz(Yapici y, Vector3 omuz, Vector3 dirsek, Vector3 el)
