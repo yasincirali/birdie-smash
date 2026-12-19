@@ -34,10 +34,12 @@ namespace BirdieSmash.Game
         // Saha başına renk ayarı: doygunluk, S eğrisi, sıcaklık (+ sıcak / − soğuk), parlama gücü
         struct Ton { public float doy, s, sicak, bloom; public Ton(float d, float s_, float sc, float b) { doy = d; s = s_; sicak = sc; bloom = b; } }
         static readonly Dictionary<string, Ton> TON = new Dictionary<string, Ton> {
-            {"salon", new Ton(1.08f, .14f, .2f, .8f)}, {"turnuva", new Ton(1.10f, .16f, .15f, .9f)}, {"okul", new Ton(1.04f, .12f, .45f, .6f)},
-            {"park", new Ton(1.08f, .14f, -.15f, .9f)}, {"neon", new Ton(1.14f, .16f, -.1f, 1f)}, {"kulup", new Ton(1.04f, .10f, .1f, .6f)},
-            {"sokak", new Ton(1.06f, .14f, .35f, .9f)} };
-        const float ESIK = .55f, DIZ = .2f, YAYILMA = 1f, VINYET = .18f, VIN_IC = .32f, VIN_DIS = .64f;
+            {"salon", new Ton(1.08f, .14f, .2f, 1.5f)}, {"turnuva", new Ton(1.10f, .16f, .15f, 1.6f)}, {"okul", new Ton(1.04f, .12f, .45f, 1.2f)},
+            {"park", new Ton(1.08f, .14f, -.15f, 1.6f)}, {"neon", new Ton(1.14f, .16f, -.1f, 1.8f)}, {"kulup", new Ton(1.04f, .10f, .1f, 1.2f)},
+            {"sokak", new Ton(1.06f, .14f, .35f, 1.7f)} };
+        // r421: eşik .55 / güç .8'de LED panoların halesi 390 px'lik karede görünmüyordu (kaynak alanı ~%0,1). Kaynak yalnız ışık/pano
+        // ağları ve oyuncu/tüy elipsleri dışarıda olduğu için güç artışı oyuncuya ulaşamaz (tool/sonislem_olc.py denetler).
+        const float ESIK = .45f, DIZ = .25f, YAYILMA = 1.2f, VINYET = .18f, VIN_IC = .32f, VIN_DIS = .64f;
 
         Camera cam; GameRoot root; Material mat; CommandBuffer cb; Texture2D lut; string lutSaha;
         readonly Vector4[] maske = new Vector4[5];
@@ -106,9 +108,11 @@ namespace BirdieSmash.Game
         Vector4 Elips(Transform t, Renderer[] rs, bool tuy)
         {
             bool var = false; Bounds b = default(Bounds);
+            // Tüy: yalnız gövdesi (ShuttleView'in altında yer gölgesi, iniş halkası ve ayak izleri de var; r421'de elips kort ortasına
+            // düşüyordu). Gövdenin çevresinde 70 cm'lik küp: hayalet kopyalar ve hızlı uçuşta bir karelik kayma da içinde.
+            if (tuy && root != null && root.shuttle != null) { b = new Bounds(root.shuttle.BodyPos, Vector3.one * .7f); var = true; rs = null; }
             if (rs != null) foreach (var r in rs) if (r != null && r.enabled && r.gameObject.activeInHierarchy) { if (!var) { b = r.bounds; var = true; } else b.Encapsulate(r.bounds); }
             if (!var) b = new Bounds(t.position, Vector3.zero);
-            if (tuy) b.Expand(.35f);                         // tüy küçük: en az ~35 cm'lik pay
             Vector3 c = b.center, e = b.extents;
             for (int i = 0; i < 8; i++) kose[i] = c + new Vector3((i & 1) == 0 ? -e.x : e.x, (i & 2) == 0 ? -e.y : e.y, (i & 4) == 0 ? -e.z : e.z);
             float x0 = 9, y0 = 9, x1 = -9, y1 = -9; bool on = false;
