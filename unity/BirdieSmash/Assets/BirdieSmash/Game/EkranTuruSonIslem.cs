@@ -49,6 +49,12 @@ namespace BirdieSmash.Game
                     CourtView.TribunTick(Time.time, hey, sic, dal);
                     yield return YakinNokta("tribun_" + sh + "_" + d, hedef, ofs, 1280, 720);
                 }
+                // pano köşeleri (2026-12-19, yasin: "Arka ve yan panoların birleşimleri nasıl"): sol ve sağ uzak köşe, kortun içinden
+                foreach (int yan in new[] { -1, 1 })
+                {
+                    float kx = yan < 0 ? -CourtView.PANO_DIS : Court.CW + CourtView.PANO_DIS;
+                    yield return YakinNokta("kose_" + sh + (yan < 0 ? "_sol" : "_sag"), Kit.W(kx, CourtView.PANO_Y, .45f), new Vector3(-yan * 2.6f, .9f, -3.0f), 1280, 720);
+                }
                 // yan tribün (sol), yayın kamerasının gördüğü uzak yarı
                 CourtView.TribunTick(Time.time, 0, 0, -99);
                 yield return YakinNokta("tribun_" + sh + "_yan", Kit.W(-1.8f, 2.2f, 1.0f), new Vector3(4.5f, .9f, -2.5f), 1280, 720);
