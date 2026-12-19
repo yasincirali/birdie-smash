@@ -40,6 +40,8 @@ namespace BirdieSmash.EditorTools
             ShaderEkle("Hidden/UIE-Runtime"); ShaderEkle("Hidden/UIE-AtlasBlit"); ShaderEkle("Hidden/UIE-RuntimeWorld");
             InputEski();
             PanelAyari();
+            SeyirciMalzeme();
+            RenkUzayi();
             AssetDatabase.SaveAssets();
             Debug.Log("Birdie Smash demo hazır: Assets/Scenes/Demo.unity açık, Play'e bas.");
         }
@@ -65,6 +67,28 @@ namespace BirdieSmash.EditorTools
             var tema = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.ThemeStyleSheet>("Assets/Resources/ui/tema.tss");
             var tp = t.GetProperty("themeStyleSheet"); if (tema != null && tp != null) tp.SetValue(ps, tema, null);
             AssetDatabase.CreateAsset(ps, yol); Debug.Log("Birdie Smash: " + yol + " üretildi");
+        }
+
+        // Seyirci malzemesi (2026-12-19, Game/SeyirciKit): Birdie/Seyirci GPU örneklemeli çizilir. Malzeme çalışma zamanında yaratılınca
+        // Unity "kullanılmayan örnekleme türevlerini at" kuralıyla örnekleme türevini yapıdan atabilir (figürler yine çizilir ama renk
+        // başına değil figür başına çizim gider). Örneklemesi açık bir malzeme varlığı türevi yapıda tutar; SeyirciKit önce onu yükler.
+        static void SeyirciMalzeme()
+        {
+            const string yol = "Assets/Resources/shader/SeyirciMat.mat";
+            var sh = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Resources/shader/BirdieSeyirci.shader"); if (sh == null) { Debug.LogWarning("Birdie Smash: BirdieSeyirci.shader yok"); return; }
+            var m = AssetDatabase.LoadAssetAtPath<Material>(yol);
+            if (m == null) { m = new Material(sh) { enableInstancing = true, name = "SeyirciMat" }; AssetDatabase.CreateAsset(m, yol); Debug.Log("Birdie Smash: " + yol + " üretildi"); }
+            else if (!m.enableInstancing || m.shader != sh) { m.shader = sh; m.enableInstancing = true; EditorUtility.SetDirty(m); }
+        }
+
+        // Renk uzayı (2026-12-19, son işlem): ProjectSettings.asset depoda yok, değer Unity'nin varsayılanından geliyordu. Değer açıkça
+        // yazılır (RENK_UZAYI) ki bir Unity güncellemesi varsayılanı değiştirince bütün sahne renkleri sessizce kaymasın. Seçim ve
+        // gerekçesi CiBuild.RENK_UZAYI notunda.
+        static void RenkUzayi()
+        {
+            var once = PlayerSettings.colorSpace;
+            if (CiBuild.RENK_UZAYI != ColorSpace.Uninitialized && once != CiBuild.RENK_UZAYI) PlayerSettings.colorSpace = CiBuild.RENK_UZAYI;
+            Debug.Log("Birdie Smash renk uzayı: önce " + once + ", şimdi " + PlayerSettings.colorSpace);
         }
 
         // Kod UnityEngine.Input kullanır; Input System paketi kurulu değilse yalnız eski girdi çalışır.

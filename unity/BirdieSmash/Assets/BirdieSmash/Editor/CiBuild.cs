@@ -18,6 +18,12 @@ namespace BirdieSmash.EditorTools
     public static class CiBuild
     {
         const string Bundle = "com.birdiesmash.app";
+        // Renk uzayı (2026-12-19, son işlem için açık seçim; DemoKurulum.RenkUzayi uygular). Ölçüm (ekran turu r414, Kalite.Tani):
+        // ProjectSettings.asset depoda olmadığı için oyun bugüne dek Unity varsayılanı Gamma ile çıkıyordu; bütün renkler (saha
+        // hex'leri, forma, menü 3B sahnesi, ışık şiddetleri) Gamma'da gözle ayarlandı. Linear'a geçiş hepsini aydınlatıp
+        // soldururdu (orta tonlar ~%20 açılır) ve her ekranın yeniden ayarı demekti: en az riskli yol Gamma'yı açıkça yazmak.
+        // Son işlem gölgelendiricisi iki uzayda da doğru çalışır (UNITY_COLORSPACE_GAMMA); Linear geçişi ayrı bir karardır.
+        public const ColorSpace RENK_UZAYI = ColorSpace.Gamma;
         const string Icon = "Assets/BirdieSmash/Icon/AppIcon.png";   // Flutter ikonunun kopyası (ios/Runner/.../Icon-App-1024x1024@1x.png)
 
         // unity-builder: -customBuildPath <workspace>/build/iOS/iOS (klasör = Xcode projesi)

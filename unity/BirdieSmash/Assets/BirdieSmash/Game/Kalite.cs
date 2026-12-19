@@ -1,5 +1,6 @@
 // Cihaza göre kalite (2026-10-26, yasin: "performansta her telefonda akıcı çalışacak şekilde olmalı"). Üç basamak:
-//   2 yüksek: 4× MSAA, yumuşak gölge, gölge mesafesi 40 m, yerel çözünürlük
+//   2 yüksek: 4× MSAA, yumuşak gölge, gölge mesafesi 40 m, yerel çözünürlük; maçta son işlem (SonIslem: ışık/pano parlaması,
+//             renk ayarı, hafif vinyet; 2026-12-19). 1 ve 0'da son işlem yok.
 //   1 orta  : 2× MSAA, sert gölge, 25 m, çözünürlük ×0,85
 //   0 düşük : MSAA yok, gerçek zamanlı gölge yok (oyuncuların disk gölgesi kalır), 2 kemik ağırlık, çözünürlük ×0,7
 //             (2026-10-27: açılışta 0 ise mip'li dokular yarı çözünürlük; gölge haritası 2'de yüksek, 1'de orta, kararlı sığdırma)
@@ -116,6 +117,7 @@ namespace BirdieSmash.Game
             // Düşük basamakta (2 çekirdek ya da < 1,8 GB: iPhone 6s/SE 1. nesil) mip'li dokular yarı çözünürlükte yüklenir: 1024'lük
             // atlas 512 olur, doku belleği ~¼. Yalnız açılışta: oturum içinde değişirse bütün dokular yeniden yüklenir (takılma).
             if (b == 0) MipSiniri(1);
+            SonIslem.Kur(cam, k.root);   // 2026-12-19: bloom + LUT + vinyet, yalnız basamak 2 ve maçta (SonIslem.Denetle)
             return k;
         }
         static void MipSiniri(int n)
@@ -146,7 +148,8 @@ namespace BirdieSmash.Game
                 return "basamak " + Basamak + " · MSAA " + QualitySettings.antiAliasing + " · gölge " + QualitySettings.shadows + " " + QualitySettings.shadowResolution + " " + QualitySettings.shadowDistance.ToString("0.0") + " m · piksel ışık " + QualitySettings.pixelLightCount + " · aniso "
                     + QualitySettings.anisotropicFiltering + " · kemik " + QualitySettings.skinWeights + " · hedef " + Application.targetFrameRate + " fps · vSync " + QualitySettings.vSyncCount
                     + " · çözünürlük " + Screen.width + "x" + Screen.height + " · bellek " + SystemInfo.systemMemorySize + " MB · çekirdek " + SystemInfo.processorCount + " · ses " + AudioSettings.GetConfiguration().dspBufferSize + "/" + AudioSettings.outputSampleRate + " Hz · ısı " + Isil
-                    + " · GC artımlı " + (UnityEngine.Scripting.GarbageCollector.isIncremental ? "evet" : "hayır");   // 2026-11-12 (fikir 12:05 #5): CiBuild ayarını cihazda doğrular
+                    + " · GC artımlı " + (UnityEngine.Scripting.GarbageCollector.isIncremental ? "evet" : "hayır")
+                    + " · renk uzayı " + QualitySettings.activeColorSpace + " · son işlem " + SonIslem.Durum;   // 2026-12-19   // 2026-11-12 (fikir 12:05 #5): CiBuild ayarını cihazda doğrular
             }
         }
 
@@ -183,7 +186,7 @@ namespace BirdieSmash.Game
 
         void Update()
         {
-            KareHedefi();
+            KareHedefi(); SonIslem.Denetle();
             if (Kilitli) return;
             if (bekleyenB >= 0 && !RalliSuruyor) { Uygula(bekleyenB, bekleyenCoz); bekleyenB = -1; }
             float dt = Time.unscaledDeltaTime; if (dt <= 0 || dt > .5f) return;   // arka plandan dönüş gibi tek uzun kareleri sayma

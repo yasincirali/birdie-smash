@@ -44,6 +44,7 @@ namespace BirdieSmash.Game
             {"sokak",  new Saha{ad="Sokak kortu",kort="#44484e",tek="#44484e",cevre="#2e3136",ust="#0e0f13",dol=.32f,doku=2}}};
         public static readonly string[] SIRA = { "neon", "salon", "turnuva", "okul", "park", "kulup", "sokak" };
         public const string AKIS = "akis_cizgileri";
+        public static string SonSaha;   // son kurulan kortun sahası (kariyerde Ayar.saha değil, turun mekânı)
 
         public static GameObject Build(Transform root, string sahaId, out Color clear)
         {
@@ -141,6 +142,7 @@ namespace BirdieSmash.Game
                    .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             if (T.komsu) KomsuKortlar(k, T, w, h);
             Tribun(k, T); if (Reklam.KENAR_PANO && !T.komsu && T.doku != 2) KenarPano(k); Sandalyeler(k); Isik(k, T.neon); ArkaPlan(k, sahaId ?? "salon");   // amatör sahalarda LED kenar panosu yok
+            SonSaha = sahaId ?? "salon"; SonIslem.ParlakTopla(k);   // 2026-12-19: son işlemin parlama kaynakları (yalnız ışık ve panolar)
             return k.gameObject;
         }
 
@@ -200,6 +202,7 @@ namespace BirdieSmash.Game
         static void Tribun(Transform k, Saha T)
         {
             var root = new GameObject("tribun").transform; root.SetParent(k, false); Seyirciler.Clear(); Ledler.Clear();
+            Kalabalik KB; if (!KALABALIK.TryGetValue(SahaId(T), out KB)) KB = new Kalabalik(0, 2, 2); kb = KB;
             string[] giysi = { "#e85d4f", "#3f7fd8", "#f2c14e", "#f4f1ea", "#2c3e50", "#8e5bd1", "#3fb37f", "#ff8a3c", "#d94f8a", "#5fc4d9" }, ten = { "#f1c9a5", "#d9a57a", "#a8714a", "#6e4a2f", "#f5d6bb" };
             var mats = new Dictionary<string, Material>(); System.Func<string, Material> M = hx => { Material mm; if (!mats.TryGetValue(hx, out mm)) { mats[hx] = mm = Kit.Lit(Kit.Hex(hx), .15f); mm.enableInstancing = true; } return mm; };
             // GPU örnekleme (2026-11-06 ek tur fikir 8, perf): seyirci aynı kapsül/küre ağıyla renk başına tek malzeme; örnekleme
@@ -228,14 +231,12 @@ namespace BirdieSmash.Game
                 {
                     if (rnd.NextDouble() > T.dol) continue; float xx = x + (float)(rnd.NextDouble() - .5) * .1f, yy = ya - DER * .5f;
                     var sy = new Seyirci { x = xx, sira = r, faz = (float)rnd.NextDouble() * 6.28f, guc = .6f + (float)rnd.NextDouble() * .4f };
-                    sy.govde = Kit.Prim(PrimitiveType.Capsule, "seyirci", root, Kit.W(xx, yy, z + .27f), new Vector3(.36f, .27f, .28f), M(giysi[rnd.Next(giysi.Length)])).transform;
-                    sy.bas = Kit.Prim(PrimitiveType.Sphere, "bas", root, Kit.W(xx, yy, z + .66f), Vector3.one * .22f, M(ten[rnd.Next(ten.Length)])).transform;
-                    if (rnd.NextDouble() < .55) sy.sac = Kit.Prim(PrimitiveType.Sphere, "sac", root, Kit.W(xx, yy - .015f, z + .7f), new Vector3(.23f, .16f, .23f), M("#1e1610")).transform;
-                    sy.g0 = sy.govde.localPosition; sy.b0 = sy.bas.localPosition; if (sy.sac != null) sy.s0 = sy.sac.localPosition;
-                    foreach (var c in new Component[] { sy.govde, sy.bas, sy.sac }) if (c != null) { var cl = c.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl); }
+                    if (SeyirciKit.Hazir) Figur(sy, root, Kit.W(xx, yy, z), Quaternion.Euler(0, 180, 0), rnd, giysi, ten, rnd.NextDouble() < KB.ayakta);
+                    else EskiFigur(sy, root, xx, yy, z, Vector3.zero, rnd, M, giysi, ten, false);
                     Seyirciler.Add(sy);
                 }
             }
+            if (SeyirciKit.Hazir) PankartBayrak(root, KB, rnd);
             if (!T.komsu) YanTribun(root, T, rnd, M, giysi, ten);   // kulüp salonunda yanlar komşu kort
         }
 
@@ -262,11 +263,8 @@ namespace BirdieSmash.Game
                     {
                         if (rnd.NextDouble() > T.dol) continue; float yy = y + (float)(rnd.NextDouble() - .5) * .1f;
                         var sy = new Seyirci { x = xs, sira = r, faz = (float)rnd.NextDouble() * 6.28f, guc = .6f + (float)rnd.NextDouble() * .4f, kor = kor };
-                        sy.govde = Kit.Prim(PrimitiveType.Capsule, "seyirci", root, Kit.W(xs, yy, z + .27f), new Vector3(.28f, .27f, .36f), M(giysi[rnd.Next(giysi.Length)])).transform;
-                        sy.bas = Kit.Prim(PrimitiveType.Sphere, "bas", root, Kit.W(xs, yy, z + .66f), Vector3.one * .22f, M(ten[rnd.Next(ten.Length)])).transform;
-                        if (rnd.NextDouble() < .55) sy.sac = Kit.Prim(PrimitiveType.Sphere, "sac", root, Kit.W(xs - yan * .015f, yy, z + .7f), new Vector3(.23f, .16f, .23f), M("#1e1610")).transform;
-                        sy.g0 = sy.govde.localPosition; sy.b0 = sy.bas.localPosition; if (sy.sac != null) sy.s0 = sy.sac.localPosition;
-                        foreach (var c in new Component[] { sy.govde, sy.bas, sy.sac }) if (c != null) { var rr = c.GetComponent<Renderer>(); rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; var cl = c.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl); }
+                        if (SeyirciKit.Hazir) Figur(sy, root, Kit.W(xs, yy, z), Quaternion.Euler(0, yan < 0 ? 90 : -90, 0), rnd, giysi, ten, rnd.NextDouble() < kb.ayakta);
+                        else EskiFigur(sy, root, xs, yy, z, new Vector3(yan, 0, 0), rnd, M, giysi, ten, true);
                         Seyirciler.Add(sy);
                     }
                 }
@@ -319,20 +317,128 @@ namespace BirdieSmash.Game
         //  - dalga (15+ ralli, bir kez): soldan sağa 7 m/sn, geçtiği kişi 14 cm kalkar.
         // Genlik bilerek küçük: hareket topun arkasında, gözü topa değil sahneye çekmeli (VFX kuralı: dikkat çekici ama dağıtmayan).
         // Hareketi azaltta hiç çağrılmaz (GameRoot), seyirci yerinde kalır.
-        public class Seyirci { public Transform govde, bas, sac; public Vector3 g0, b0, s0, kor; public float x, faz, guc; public int sira; }   // kor: korta doğru eğilme (yan tribün); sıfırsa arka tribün yönü
+        // 2026-12-19 (yasin gelişim listesi madde 5): seyirci tek ağlı alçak poligon figür (SeyirciKit), poz değiştirerek tepki verir:
+        //  - boşta: oturur (ya da ayakta bekler), 1 cm'lik nefes;
+        //  - heyecan: öne eğilir; coşkusu yüksek olan (heyecan × kişisel güç > .45) alkışlar (iki poz arası ~3,6 Hz);
+        //  - sıçrama (benim sayım, 8+ ralli): güçlüler ayağa kalkıp kollarını kaldırır, ötekiler oturduğu yerde kollar yukarı + zıplama;
+        //    sıçrama bitince 1,6 sn alkış;
+        //  - dalga: geçtiği kişi ayağa kalkıp kollarını kaldırır (gerçek stadyum dalgası).
+        // Pankart ve bayrak tutanlar pozunu korur; bayrak sallanır (heyecanla genişler). Hareketi azaltta TribunTick hiç çağrılmaz.
+        // Eski kapsül yol (EskiFigur) yalnız gölgelendirici yoksa: govde/bas/sac alanları onun için.
+        public class Seyirci
+        {
+            public Transform govde, bas, sac; public Vector3 g0, b0, s0, kor; public float x, faz, guc; public int sira;   // kor: korta doğru eğilme (yan tribün); sıfırsa arka tribün yönü
+            public Transform t; public MeshFilter mf; public SeyirciKit.Poz taban, simdi; public Vector3 p0; public Quaternion r0; public Transform ek; public int tur;   // tur 0 seyirci, 1 pankart, 2 bayrak
+        }
         public static readonly List<Seyirci> Seyirciler = new List<Seyirci>();
+        static float alkisSon = -99, oncekiSicra;
         public static void TribunTick(float t, float heyecan, float sicra, float dalgaX)
         {
             Vector3 one = Kit.W(0, .06f, 0) - Kit.W(0, 0, 0);   // korta doğru 6 cm
+            if (oncekiSicra > 0 && sicra <= 0) alkisSon = t + 1.6f; oncekiSicra = sicra;
+            bool alkisVakti = t < alkisSon;
             for (int i = 0; i < Seyirciler.Count; i++)
             {
-                var s = Seyirciler[i]; if (s.govde == null) continue;
+                var s = Seyirciler[i];
                 float y = .01f * Mathf.Sin(t * (1.3f + heyecan * 1.5f) + s.faz);
                 float gec = Mathf.Clamp01(sicra * 1.15f - Mathf.Abs(s.x - Court.MID) * .03f);
-                y += .15f * s.guc * Mathf.Sin(gec * Mathf.PI) * (sicra > 0 ? 1 : 0);
-                if (dalgaX > -50) { float d = Mathf.Abs(s.x - dalgaX); if (d < .8f) y += .14f * Mathf.Cos(d / .8f * Mathf.PI * .5f); }
-                Vector3 o = Vector3.up * y + (s.kor.sqrMagnitude > 0 ? s.kor : one) * heyecan * s.guc;
-                s.govde.localPosition = s.g0 + o; s.bas.localPosition = s.b0 + o * 1.15f; if (s.sac != null) s.sac.localPosition = s.s0 + o * 1.15f;
+                float zip = sicra > 0 ? Mathf.Sin(gec * Mathf.PI) : 0;
+                bool dalga = false;
+                if (dalgaX > -50) { float d = Mathf.Abs(s.x - dalgaX); if (d < .8f) { dalga = d < .55f; if (s.mf == null) y += .14f * Mathf.Cos(d / .8f * Mathf.PI * .5f); } }
+                Vector3 egil = (s.kor.sqrMagnitude > 0 ? s.kor : one) * heyecan * s.guc;
+                if (s.mf == null)
+                {   // eski kapsül figür
+                    if (s.govde == null) continue; y += .15f * s.guc * zip; Vector3 o = Vector3.up * y + egil;
+                    s.govde.localPosition = s.g0 + o; s.bas.localPosition = s.b0 + o * 1.15f; if (s.sac != null) s.sac.localPosition = s.s0 + o * 1.15f;
+                    continue;
+                }
+                if (s.t == null) continue;
+                var p = s.taban;
+                if (s.tur == 0)
+                {
+                    bool otur = !SeyirciKit.Ayakta(s.taban);
+                    if (dalga) p = SeyirciKit.Poz.AyaktaYukari;
+                    else if (zip > .05f) p = s.guc > .78f || !otur ? SeyirciKit.Poz.AyaktaYukari : SeyirciKit.Poz.OturYukari;
+                    else if (otur && (alkisVakti && s.guc > .66f || heyecan * s.guc > .45f)) p = ((int)(t * 7.2f + s.faz * 3)) % 2 == 0 ? SeyirciKit.Poz.AlkisA : SeyirciKit.Poz.AlkisB;
+                    else if (!otur && heyecan * s.guc > .6f) p = SeyirciKit.Poz.AyaktaYukari;
+                    if (p != SeyirciKit.Poz.AyaktaYukari || s.taban == SeyirciKit.Poz.Ayakta) y += .15f * s.guc * zip;   // oturarak zıplar; ayağa kalkan zıplamaz (boyu yeter)
+                }
+                else y += .12f * s.guc * zip;
+                if (p != s.simdi) { s.simdi = p; s.mf.sharedMesh = SeyirciKit.Ag(p); }
+                s.t.localPosition = s.p0 + Vector3.up * y + egil;
+                if (s.tur == 2 && s.ek != null) s.ek.localRotation = Quaternion.Euler(0, 28 * Mathf.Sin(t * 3.1f + s.faz) * (.35f + .65f * Mathf.Max(heyecan, zip)), 0);
+            }
+        }
+
+        // ---- figür kurulumu (2026-12-19) ----
+        // Saha başına kalabalık: doluluk Saha.dol'da; burada ayakta oranı, pankart ve bayrak sayısı. Kulüp salonu az ve dağınık
+        // (kort kenarında izleyen kulüp arkadaşları, yarısı ayakta), sokak kortu komşular (çoğu ayakta, tek el yazısı pankart), okul
+        // tribünü öğrenciler (birkaçı ayakta, bir pankart). Turnuva dolu, en çok bayrak.
+        public class Kalabalik { public float ayakta; public int pankart, bayrak; public Kalabalik(float a, int p, int b) { ayakta = a; pankart = p; bayrak = b; } }
+        static readonly Dictionary<string, Kalabalik> KALABALIK = new Dictionary<string, Kalabalik> {
+            {"salon", new Kalabalik(0, 2, 2)}, {"turnuva", new Kalabalik(.04f, 3, 4)}, {"neon", new Kalabalik(.06f, 2, 2)}, {"park", new Kalabalik(.08f, 1, 1)},
+            {"okul", new Kalabalik(.2f, 1, 0)}, {"kulup", new Kalabalik(.5f, 0, 0)}, {"sokak", new Kalabalik(.8f, 1, 0)} };
+        static Kalabalik kb = new Kalabalik(0, 2, 2);
+        static string SahaId(Saha T) { foreach (var kv in SAHA) if (kv.Value == T) return kv.Key; return "salon"; }
+        static readonly string[] SAC_RENK = { "#1e1610", "#2b1d14", "#4a3220", "#6b4a2b", "#b89060", "#7c7c80" }, ALT_RENK = { "#2c3e50", "#1d2b3a", "#3b3f46", "#4a3f35", "#24406b", "#2f3a2f" };
+        static MaterialPropertyBlock mpb;
+        static void Figur(Seyirci sy, Transform root, Vector3 yer, Quaternion yon, System.Random rnd, string[] giysi, string[] ten, bool ayakta)
+        {
+            sy.taban = sy.simdi = ayakta ? SeyirciKit.Poz.Ayakta : SeyirciKit.Poz.Otur;
+            var g = new GameObject("seyirci"); g.transform.SetParent(root, false);
+            g.transform.localPosition = yer; g.transform.localRotation = yon * Quaternion.Euler(0, (float)(rnd.NextDouble() - .5) * 16, 0);
+            g.transform.localScale = Vector3.one * (.93f + (float)rnd.NextDouble() * .13f);
+            sy.mf = g.AddComponent<MeshFilter>(); sy.mf.sharedMesh = SeyirciKit.Ag(sy.taban);
+            var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = SeyirciKit.Malzeme;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            if (mpb == null) mpb = new MaterialPropertyBlock();
+            Color tn = Kit.Hex(ten[rnd.Next(ten.Length)]);
+            mpb.SetColor(SeyirciKit.ID_GIYSI, Kit.Hex(giysi[rnd.Next(giysi.Length)])); mpb.SetColor(SeyirciKit.ID_TEN, tn);
+            mpb.SetColor(SeyirciKit.ID_SAC, rnd.NextDouble() < .12 ? tn * .92f : Kit.Hex(SAC_RENK[rnd.Next(SAC_RENK.Length)]));   // %12 kel/çok kısa saç
+            mpb.SetColor(SeyirciKit.ID_ALT, Kit.Hex(ALT_RENK[rnd.Next(ALT_RENK.Length)]));
+            r.SetPropertyBlock(mpb);
+            sy.t = g.transform; sy.p0 = g.transform.localPosition; sy.r0 = g.transform.localRotation;
+        }
+        // Gölgelendirici yüklenemezse (eski cihaz, bozuk yapı) önceki kapsül + küre figür.
+        static void EskiFigur(Seyirci sy, Transform root, float xx, float yy, float z, Vector3 yan, System.Random rnd, System.Func<string, Material> M, string[] giysi, string[] ten, bool yanTribun)
+        {
+            sy.govde = Kit.Prim(PrimitiveType.Capsule, "seyirci", root, Kit.W(xx, yy, z + .27f), yanTribun ? new Vector3(.28f, .27f, .36f) : new Vector3(.36f, .27f, .28f), M(giysi[rnd.Next(giysi.Length)])).transform;
+            sy.bas = Kit.Prim(PrimitiveType.Sphere, "bas", root, Kit.W(xx, yy, z + .66f), Vector3.one * .22f, M(ten[rnd.Next(ten.Length)])).transform;
+            if (rnd.NextDouble() < .55) sy.sac = Kit.Prim(PrimitiveType.Sphere, "sac", root, yanTribun ? Kit.W(xx - yan.x * .015f, yy, z + .7f) : Kit.W(xx, yy - .015f, z + .7f), new Vector3(.23f, .16f, .23f), M("#1e1610")).transform;
+            sy.g0 = sy.govde.localPosition; sy.b0 = sy.bas.localPosition; if (sy.sac != null) sy.s0 = sy.sac.localPosition;
+            foreach (var c in new Component[] { sy.govde, sy.bas, sy.sac }) if (c != null) { var rr = c.GetComponent<Renderer>(); if (yanTribun) rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; var cl = c.GetComponent<Collider>(); if (cl != null) Object.Destroy(cl); }
+        }
+        // Pankart ve bayrak: yalnız arka tribünde (kameraya bakan), topun yolu olan orta şeridin (MID ± 2 m) dışında; ön sıra
+        // öncelikli (arka sıra pankartı önündekini örtmesin diye pankart yalnız ön sırada). Seçilen seyircinin pozu sabitlenir.
+        static readonly Dictionary<Texture2D, Material> ekMat = new Dictionary<Texture2D, Material>();
+        static Material EkMat(Texture2D t) { Material m; if (!ekMat.TryGetValue(t, out m) || m == null) { ekMat[t] = m = Kit.LitTex(Color.white, t, .08f); Kit.Paylas(m); } return m; }
+        static void PankartBayrak(Transform root, Kalabalik K, System.Random rnd)
+        {
+            var aday = new List<Seyirci>(); foreach (var s in Seyirciler) if (s.mf != null && s.kor.sqrMagnitude == 0 && Mathf.Abs(s.x - Court.MID) > 2f && !SeyirciKit.Ayakta(s.taban)) aday.Add(s);
+            for (int i = aday.Count - 1; i > 0; i--) { int j = rnd.Next(i + 1); var tmp = aday[i]; aday[i] = aday[j]; aday[j] = tmp; }
+            var alinan = new List<float>(); int pk = 0, by = 0, sayac = 0;
+            System.Func<Seyirci, bool> uzak = s => { foreach (var x in alinan) if (Mathf.Abs(x - s.x) < 1.2f) return false; return true; };
+            foreach (var s in aday)
+            {
+                if (pk < K.pankart && s.sira == 0 && uzak(s))
+                {
+                    int ti = rnd.Next(4); s.tur = 1; s.taban = s.simdi = SeyirciKit.Poz.OturYukari; s.mf.sharedMesh = SeyirciKit.Ag(s.taban);
+                    float en = .8f, boy = en * (5 * 6 + 16) / SeyirciKit.PankartOran(ti);
+                    var q = Kit.Prim(PrimitiveType.Quad, "pankart", s.t, SeyirciKit.PANKART_ORTA, new Vector3(en, boy, 1), EkMat(SeyirciKit.PankartTex(ti)));
+                    q.transform.localRotation = Quaternion.Euler(-8, 180, 0); var qr = q.GetComponent<Renderer>(); qr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; qr.receiveShadows = false;
+                    alinan.Add(s.x); pk++; continue;
+                }
+                if (by < K.bayrak && uzak(s))
+                {
+                    s.tur = 2; s.taban = s.simdi = SeyirciKit.Poz.Bayrak; s.mf.sharedMesh = SeyirciKit.Ag(s.taban);
+                    var piv = new GameObject("bayrak").transform; piv.SetParent(s.t, false); piv.localPosition = SeyirciKit.BAYRAK_EL; s.ek = piv;
+                    var sap = Kit.Prim(PrimitiveType.Cube, "bayrak_sap", piv, new Vector3(0, .2f, 0), new Vector3(.018f, .72f, .018f), EkMat(SeyirciKit.BayrakTex(4)));
+                    var bez = Kit.Prim(PrimitiveType.Quad, "bayrak_bez", piv, new Vector3(.21f, .4f, 0), new Vector3(.42f, .27f, 1), EkMat(SeyirciKit.BayrakTex(sayac++)));
+                    bez.transform.localRotation = Quaternion.Euler(0, 180, 0);
+                    foreach (var rr in new[] { sap.GetComponent<Renderer>(), bez.GetComponent<Renderer>() }) { rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; rr.receiveShadows = false; }
+                    alinan.Add(s.x); by++;
+                }
+                if (pk >= K.pankart && by >= K.bayrak) break;
             }
         }
         // LED panolar: önce üretilmiş dokular, yalnız değişince atanır (kare başı doku üretimi yok). null = varsayılan yazı.
