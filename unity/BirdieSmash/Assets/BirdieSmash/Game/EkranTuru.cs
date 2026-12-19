@@ -267,18 +267,26 @@ namespace BirdieSmash.Game
                     foreach (var a in new[] { M.me, M.op })
                     {
                         if (a == null || a.sw < .45f || a.sw > .75f) continue; int k = IzSinif(a.clip); if (cekildi[k]) continue; cekildi[k] = true;
-                        string ad = "hud_" + km + "_iz_" + IZ_AD[k] + "_" + (a == M.me ? "ben" : "rakip"); yield return Cek(ad); rap.AppendLine(ad + " · klip " + a.clip + " · sw " + a.sw.ToString("F2"));
+                        string ad = "hud_" + km + "_iz_" + IZ_AD[k] + "_" + (a == M.me ? "ben" : "rakip"); bool ben = a == M.me;
+                        // aynı karede yakın çekim (iz dünya uzayında, kare ilerlemeden): oyuncu ve raket izi birlikte, önden-yandan
+                        yield return YakinNokta(ad + "_yakin", Kit.W(a.x, a.y, 0) + Vector3.up * 1.1f, new Vector3(1.5f, .8f, 2.6f * (ben ? 1 : -1)), 600, 600);
+                        string izT = "iz yok"; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.isMe == ben) { var tr = pv.GetComponentInChildren<TrailRenderer>(); if (tr != null) { var ck = tr.colorGradient.colorKeys; izT = "iz nokta " + tr.positionCount + " · renk " + (ck.Length > 0 ? "#" + ColorUtility.ToHtmlStringRGB(ck[0].color) : "?") + " · genişlik " + tr.widthCurve.Evaluate(.3f).ToString("F3") + " · süre " + tr.time.ToString("F2"); } }
+                        yield return Cek(ad); rap.AppendLine(ad + " · klip " + a.clip + " · sw " + a.sw.ToString("F2") + " · " + izT);
                     }
                 }
                 if (shz != null)
                 {
-                    shz.Invoke(hud, new object[] { 312f, true }); yield return Bekle(20); yield return Cek("hud_" + km + "_smac_sen"); rap.AppendLine("hud_" + km + "_smac_sen · " + shzTani.GetValue(hud));
-                    shz.Invoke(hud, new object[] { 287f, false }); yield return Bekle(20); yield return Cek("hud_" + km + "_smac_rakip"); rap.AppendLine("hud_" + km + "_smac_rakip · " + shzTani.GetValue(hud));
+                    var tut = typeof(Hud).GetField("ShzTurTut"); if (tut != null) tut.SetValue(null, true);
+                    shz.Invoke(hud, new object[] { 312f, true }); yield return Bekle(4); yield return Cek("hud_" + km + "_smac_sen"); rap.AppendLine("hud_" + km + "_smac_sen · " + shzTani.GetValue(hud));
+                    shz.Invoke(hud, new object[] { 287f, false }); yield return Bekle(4); yield return Cek("hud_" + km + "_smac_rakip"); rap.AppendLine("hud_" + km + "_smac_rakip · " + shzTani.GetValue(hud));
+                    if (tut != null) tut.SetValue(null, false);
                 }
                 root.Duraklat(); yield return Bekle(20); yield return Cek("hud_" + km + "_duraklat");
                 if (km == GameRoot.KAMERA_SIRA[0])
                 {
-                    Ayar.yaziTest = 2; yield return Bekle(10); yield return Cek("hud_duraklat_x2"); Ayar.yaziTest = 0;
+                    string yz0 = Ayar.yazi; Ayar.yazi = "buyuk"; yield return Bekle(10); yield return Cek("hud_duraklat_buyuk");   // HUD üst sınırı ×1,3 (Ayar.YaziK)
+                    root.Devam(); if (shz != null) { var tut = typeof(Hud).GetField("ShzTurTut"); if (tut != null) tut.SetValue(null, true); shz.Invoke(hud, new object[] { 312f, true }); yield return Bekle(4); yield return Cek("hud_buyuk_smac"); rap.AppendLine("hud_buyuk_smac · " + shzTani.GetValue(hud)); if (tut != null) tut.SetValue(null, false); }
+                    root.Duraklat(); Ayar.yazi = yz0; yield return Bekle(10);
                     Ayar.dil = "en"; yield return Bekle(10); yield return Cek("hud_duraklat_en"); Ayar.dil = "tr";
                     Ayar.ses = false; yield return Bekle(15); yield return Cek("hud_duraklat_ses_kapali"); Ayar.ses = true;
                 }
