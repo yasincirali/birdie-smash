@@ -91,8 +91,8 @@ namespace BirdieSmash.Game
             int n = Mathf.Min(Ayar.SON_MAC_SINIR, sm.Count), gs = 0; for (int i = 0; i < n; i++) if (sm[i].g) gs++;
             var sr = Satir("arali"); sr.AddToClassList("profil-son-satir"); sk.Add(sr);
             // §1.2 etiket + değer: başlık daralmaz, sağdaki özet daralır ve kendi içinde sağa yaslı kırılır.
-            var bs = Yazi(L.T("Son maçlar"), 14, "kalin"); bs.style.flexShrink = 0; bs.style.whiteSpace = WhiteSpace.NoWrap; sr.Add(bs);
-            var oz = Yazi(L.T("Son {0}: {1} galibiyet", n, gs), 12, "soluk"); oz.style.flexShrink = 1; oz.style.minWidth = 0; oz.style.whiteSpace = WhiteSpace.Normal; oz.style.unityTextAlign = TextAnchor.MiddleRight; oz.style.marginLeft = 8; sr.Add(oz);
+            var bs = Yazi(L.T("Son maçlar"), 14, "kalin"); bs.style.flexShrink = 0; bs.style.whiteSpace = WhiteSpace.NoWrap; bs.style.marginRight = 8; sr.Add(bs);
+            var oz = Yazi(L.T("Son {0}: {1} galibiyet", n, gs), 12, "soluk"); oz.style.flexShrink = 1; oz.style.minWidth = 0; oz.style.whiteSpace = WhiteSpace.Normal; oz.style.unityTextAlign = TextAnchor.MiddleRight; sr.Add(oz);   // aralık başlıkta: ×2'de alt satıra inerse başlıkla aynı sol kenar (r457)
             var gm = new VisualElement(); gm.AddToClassList("profil-gm"); gm.AddToClassList("profil-gm--serit"); gm.pickingMode = PickingMode.Ignore; sk.Add(gm);
             var etk = new System.Text.StringBuilder();
             for (int i = 0; i < n; i++)
