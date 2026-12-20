@@ -82,6 +82,61 @@ static class BotMac
     // modelde geri düşüş, online paketi (yeni alanlar paketin sonunda; eski paket okunur), maçta: düz file spinsizdir (takla yok),
     // rakibin spin file'ı taklada alınınca oyuncu tam orta vuramaz, oyuncunun spin file'ı taklada alınan rakibi daha çok hataya ve
     // kaldırmaya iter, spin dönüşü bandın üstüne kaldırır (risk), rakip üç vuruşu da kullanır.
+    // 2026-12-20 vuruş ustalığı (Core/Ustalik; yasin "Hepsine başla", öneri belgesi #1). Kurallar: çizgi kararı (file önü drop Drop
+    // sayılmaz, spin file Slice sayılmaz, backhand ayrıca), kademe eşikleri artan ve altın eşiği karakter.json unvanıyla aynı,
+    // sayaç yalnız artar ve kayda yazılır (eski kayıt 0 okur), altın unvanı Sayac'tan kazanılır, maçta yalnız oyuncunun
+    // temasları ve tam ortası sayılır (tam ≤ temas), güç yok (ustalık GearStats'a girmez: aynı tohumla maç birebir), en çok
+    // kullanılan vuruş ayrık çizgilerden (Slice/Backhand kıyas dışı) ve en az ENCOK_EN_AZ temastan sonra.
+    static void Ustaliklar()
+    {
+        var a = new int[Ustalik.KUL_N];
+        Ustalik.Isaretle(a, "drop", false, false, null); if (a[0] != 1) Fail("ustalık: arka saha drop Drop sayılmadı");
+        a = new int[Ustalik.KUL_N]; Ustalik.Isaretle(a, "drop", true, true, "spin"); if (a[8] != 1 || a[0] != 0 || a[2] != 0 || a[5] != 1) Fail("ustalık: backhand spin file yalnız Spin file + Backhand");
+        a = new int[Ustalik.KUL_N]; Ustalik.Isaretle(a, "drop", false, false, "capraz"); if (a[7] != 1 || a[0] != 0) Fail("ustalık: çapraz file");
+        a = new int[Ustalik.KUL_N]; Ustalik.Isaretle(a, "drop", false, false, "duz"); if (a[6] != 1) Fail("ustalık: file dibi");
+        a = new int[Ustalik.KUL_N]; Ustalik.Isaretle(a, "clear", false, true, null); if (a[2] != 1 || a[9] != 1) Fail("ustalık: slice clear");
+        a = new int[Ustalik.KUL_N]; Ustalik.Isaretle(a, "jump", false, false, null); Ustalik.Isaretle(a, "smash", false, false, null); if (a[4] != 2) Fail("ustalık: sıçrayarak smaç Smaç");
+        a = new int[Ustalik.KUL_N]; Ustalik.Isaretle(a, "kill", false, false, null); Ustalik.Isaretle(a, "drive", false, false, null); Ustalik.Isaretle(a, "push", false, false, null); Ustalik.Isaretle(a, "block", false, false, null); Ustalik.Isaretle(a, "lift", false, false, null);
+        if (a[3] != 1 || a[1] != 1 || a[10] != 1 || a[11] != 1 || a[9] != 1) Fail("ustalık: kill/drive/push/blok/lift");
+        var kisa = new int[Ustalik.N]; Ustalik.Isaretle(kisa, "block", false, false, null); foreach (var x in kisa) if (x != 0) Fail("ustalık: kısa dizide kullanım çizgisi taşmamalı");
+        for (int i = 0; i < Ustalik.N; i++)
+        {
+            var e = Ustalik.ESIK[i]; if (e.Length != Ustalik.KADEME || e[0] <= 0 || e[1] <= e[0] || e[2] <= e[1]) Fail("ustalık eşiği artan değil: " + Ustalik.ID[i]);
+            if (Ustalik.Kademe(i, e[0] - 1) != 0 || Ustalik.Kademe(i, e[0]) != 1 || Ustalik.Kademe(i, e[1]) != 2 || Ustalik.Kademe(i, e[2] + 5) != 3) Fail("ustalık kademe: " + Ustalik.ID[i]);
+            if (Ustalik.SonrakiEsik(i, 0) != e[0] || Ustalik.SonrakiEsik(i, e[2]) != 0 || Math.Abs(Ustalik.Oran(i, e[0]) ) > 1e-4f || Ustalik.Oran(i, e[2]) != 1) Fail("ustalık sonraki eşik/oran: " + Ustalik.ID[i]);
+            var u = Ustalik.Unvan(i); if (u == null) { Fail("ustalık altın unvanı yok: " + Ustalik.ID[i]); continue; }
+            if (u.esik != e[2] || u.kademe != null || !Ustalik.UnvanMi(u)) Fail("ustalık unvan eşiği altınla aynı olmalı: " + u.id);
+        }
+        // sayaç ve kayıt
+        var p = new Ilerleme(); if (p.UstalikSay(0) != 0 || p.VurusKul(9) != 0 || p.Sayac("ust_drop") != 0) Fail("ustalık: boş kayıt 0 okumalı");
+        var t = new int[Ustalik.N]; var k = new int[Ustalik.KUL_N]; t[0] = 390; k[0] = 500; k[9] = 900;
+        p.UstalikIsle(t, k); t[0] = 15; p.UstalikIsle(t, null);
+        var q = Ilerleme.Oku(p.Yaz(), 0, false);
+        if (q.UstalikSay(0) != 405 || q.VurusKul(0) != 500 || q.VurusKul(9) != 900 || q.Sayac("ust_drop") != 405 || q.Sayac("ust_clear") != 0) Fail("ustalık sayaçları kayda yazılmıyor");
+        var du = Ustalik.Unvan(0); if (!Karakter.Kazanildi(du, q, 1, 0) || Karakter.Kazanildi(Ustalik.Unvan(1), q, 1, 0)) Fail("ustalık: altın unvanı sayaçtan kazanılmalı");
+        { int ui = Array.IndexOf(Karakter.Unvanlar, du), ti = Array.FindIndex(Karakter.Unvanlar, x => x.tur >= 0); if (ui < 0 || ti < 0 || ui > ti) Fail("ustalık unvanları kariyer unvanlarından önce durmalı (seçilmeyince gösterilen kariyer unvanı)"); }
+        var y = Ustalik.Yeni(new int[Ustalik.N], i => q.UstalikSay(i)); if (y.Count != 1 || y[0][0] != 0 || y[0][1] != 3) Fail("ustalık: yeni kademe listesi");
+        int pay, top; int en = Ustalik.EnCok(i => q.VurusKul(i), out pay, out top); if (en != 9 || pay != 900 || top != 1400) Fail("ustalık: en çok vuruş clear olmalı " + en + " " + pay + "/" + top);
+        var az = new Ilerleme(); var k2 = new int[Ustalik.KUL_N]; k2[0] = Ustalik.ENCOK_EN_AZ - 1; az.UstalikIsle(null, k2); if (Ustalik.EnCok(i => az.VurusKul(i), out pay, out top) != -1) Fail("ustalık: az temasta en çok yok");
+        // maçta: yalnız oyuncu, tam ≤ temas, güç yok (aynı tohum iki kez aynı skor; ustalık sayacı maç içi hesaba girmez)
+        int[] skor = null; int temas = 0;
+        for (int tekrar = 0; tekrar < 2; tekrar++)
+        {
+            var R = new Random(3); var M = new Match(777, new MatchOptions { easy = true, target = 11 }); int g = 0;
+            while (!M.over && g++ < 60 * 60 * 40)
+            {
+                if (M.s == null && M.server == "me" && M.wait <= 0 && !M.between && M.svPending == null && R.NextDouble() < .05) M.SwipeServe(0, -60, .6f);
+                Reach I; if (M.s != null && M.s.from == "op" && M.ReachInfo(out I) && R.NextDouble() < .15) { double kk = R.NextDouble(); M.SwipeShot(new SwipeInput { dx = (float)(R.NextDouble() * 200 - 100), dy = -150, speed = kk < .4 ? .5f : kk < .7 ? 1.2f : 2.2f, R = 40, dist = 10, side = 1, curved = R.NextDouble() < .2 }); }
+                M.Update(1f / 60f);
+            }
+            int st = 0, sk = 0; for (int i = 0; i < Ustalik.N; i++) { if (M.ustTam[i] > M.ustKul[i]) Fail("ustalık: tam orta temastan çok " + Ustalik.ID[i]); }
+            for (int i = 0; i < Ustalik.KUL_N; i++) if (i != 2 && i != 5) sk += M.ustKul[i];
+            for (int i = 0; i < Ustalik.N; i++) st += M.ustTam[i];
+            if (sk == 0 || st == 0) Fail("ustalık: maçta temas/tam orta sayılmadı");
+            if (tekrar == 0) { skor = new[] { M.sc[0], M.sc[1] }; temas = sk; } else if (skor[0] != M.sc[0] || skor[1] != M.sc[1] || temas != sk) Fail("ustalık: aynı tohumla maç değişti");
+        }
+    }
+
     static void FileVuruslari()
     {
         if (Match.FileTur(true, 3, 3) != "spin" || Match.FileTur(false, 3, 3.4f) != "duz" || Match.FileTur(false, 3, 4.8f) != "capraz") Fail("file türü kararı");
@@ -260,6 +315,7 @@ static class BotMac
     }
     static int Main()
     {
+        if (Environment.GetEnvironmentVariable("BOT_USTALIK") != null) { Ustaliklar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız vuruş ustalığı
         if (Environment.GetEnvironmentVariable("BOT_FILE") != null) { FileVuruslari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız file vuruşu ölçümü (hızlı deneme)
         var clipSeen = new Dictionary<string, int>(); var serveSeen = new Dictionary<string, int>();
         int sovN = 0, nets = 0, cords = 0, points = 0, meWins = 0, maxRally = 0, hits = 0, prepEarly = 0, prepFrames = 0, jumpN = 0, opJumpN = 0, tiltBad = 0;
@@ -372,6 +428,7 @@ static class BotMac
         IlkOturum();      // 2026-12-14 ilk oturum: ilk maç kolay (Core/IlkMac), dersi geçenin hızı maçlardan (HizOlcek.Pasif)
         Olcumler();       // 2026-12-14 analitik katmanı (Core/Olcum): rıza kuyruğu, ekran süresi, huni bir kez, ad temizliği, teklif yok nedeni
         FileVuruslari();  // 2026-12-20 üç file vuruşu: düz / spin / çapraz (Core/FileVurus)
+        Ustaliklar();     // 2026-12-20 vuruş ustalığı (Core/Ustalik)
         Cesitlilik();     // 2026-12-17 mola, rakip taktiği, uzun ralli Tüy'ü, kritik sayı (Core/Mola)
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
         Console.WriteLine("en hızlı sayı smacı " + smacHizMax + " km/s");

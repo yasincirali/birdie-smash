@@ -194,6 +194,7 @@ namespace BirdieSmash.Game
             // 2026-12-19 HUD kısa turu (`ekran/kisa-hud-*`, gelişim belgesi #1 + #9): üç kamerada maç HUD'u, smaç hızı kartı (sen/rakip),
             // vuruş anında raket izi (sert/orta/yumuşak, oyuncu net mi), duraklat (×1 ve ×2 yazı, TR ve EN), öğretici kartı. Önce/sonra
             // karşılaştırması için tur kodu iki dalda aynıdır; yeni HUD API'si yansımayla çağrılır (yoksa atlanır).
+            if (kip == "ustalik") { yield return Cek("00_ilk_kare"); yield return UstalikTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 vuruş ustalığı + son maçlar formu (EkranTuruUstalik.cs)
             if (kip == "dalga") { yield return DalgaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19 vuruş dalgası gövde örtüşmesi (EkranTuruDalga.cs)
             if (kip == "menu") { yield return Cek("00_ilk_kare"); yield return MenuNoktaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 hazır noktaları, yüzen sekme çubuğu, bekleme anları (EkranTuruMenu.cs)
             if (kip == "karne") { yield return Cek("00_ilk_kare"); yield return KarneTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 rakip karnesi, yakın kayıp, arkadaş karnesi (EkranTuruKarne.cs)
