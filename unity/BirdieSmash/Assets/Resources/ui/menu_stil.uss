@@ -1672,9 +1672,10 @@
 .eslesme-taraf { flex-grow: 1; flex-basis: 0; flex-shrink: 1; align-items: center; min-width: 0; }
 .eslesme-yuva { width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: var(--cta-ink); overflow: hidden; align-items: center; justify-content: center; }
 .eslesme-yuva--rakip { background-color: var(--cta-ink); }
-.eslesme-kartcik { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; translate: 0 0; opacity: 1;
-    transition-property: translate, opacity; transition-duration: 0.22s, 0.18s; transition-timing-function: ease-out, ease-out; }
-.eslesme-kartcik--gir { translate: 0 64px; opacity: 0.4; transition-duration: 0s, 0s; }
+/* kart yuvanın içinde büyüyerek yerine oturur (ölçek + opaklık; yuvadan dışarı taşmaz, r454'te kayan kartın "?"si alttaki yazıyla çakışıyordu) */
+.eslesme-kartcik { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; scale: 1 1; opacity: 1;
+    transition-property: scale, opacity; transition-duration: 0.24s, 0.16s; transition-timing-function: ease-out-back, ease-out; }
+.eslesme-kartcik--gir { scale: 0.6 0.6; opacity: 0.2; transition-duration: 0s, 0s; }
 .az-hareket .eslesme-kartcik { transition-duration: 0s, 0s; }
 .eslesme-soru { position: absolute; right: 8px; bottom: 6px; color: #FFFFFF; -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); }
 .eslesme-vs { color: var(--sun); -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); margin: 0 8px 26px 8px; flex-shrink: 0; }

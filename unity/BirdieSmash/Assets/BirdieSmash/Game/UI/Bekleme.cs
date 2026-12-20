@@ -79,7 +79,7 @@ namespace BirdieSmash.Game
                 iz = kart.schedule.Execute(() =>
                 {
                     if (kart.panel == null) { iz.Pause(); return; }
-                    // kart aşağıdan yuvaya kayar: sınıf bir tik "alt"ta (anında), sonra geçişle yerine (USS .eslesme-kartcik)
+                    // yeni kart yuvada küçükten büyür: sınıf bir tik "alt"ta (anında), sonra geçişle yerine (USS .eslesme-kartcik)
                     i = (i + 1) % renk.Count; kart.AddToClassList("eslesme-kartcik--gir"); kart.style.backgroundColor = renk[i];
                     kart.schedule.Execute(() => kart.RemoveFromClassList("eslesme-kartcik--gir")).StartingIn(30);
                 }).Every(420);

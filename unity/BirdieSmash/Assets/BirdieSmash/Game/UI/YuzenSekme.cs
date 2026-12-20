@@ -51,12 +51,19 @@ namespace BirdieSmash.Game
 
         // Adın yazı eni (panel birimi). Stil henüz çözülmediyse (ilk kurulum) harf sayısından kaba tahmin; çubuk yerleşince
         // GeometryChangedEvent yeniden ölçer.
+        // 2026-12-20 r454 (320 pt, Japonca): dil değişiminden hemen sonra ölçüm 0 döndü, eski harf sayısı tahmini Japon harflerini dar
+        // saydı ve ad hapı taştı. Tahmin artık harf türüne göre (CJK tam boy, Tay ve Latin ~,6) ve her zaman ölçümden büyüğü alınır;
+        // ölçüm tutmadıysa bir sonraki karede yeniden hesaplanır.
+        bool adYeniden;
         float AdOlc(Label l)
         {
             Vector2 v = Vector2.zero;
             try { v = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); } catch (System.Exception) { }
-            if (!(v.x > 1) || float.IsNaN(v.x)) v.x = l.text.Length * 8.6f * K;
-            return Mathf.Ceil(v.x) + 1;
+            float fs = l.style.fontSize.keyword == StyleKeyword.Undefined ? l.style.fontSize.value.value : Mathf.Round(14 * K), tah = 0;
+            foreach (char c in l.text) tah += c >= '\u2E80' ? fs : c >= '\u0E00' && c <= '\u0E7F' ? fs * .55f : fs * .62f;
+            bool olcuOk = v.x > 1 && !float.IsNaN(v.x);
+            if (!olcuOk && !adYeniden) { adYeniden = true; sekmeCubugu.schedule.Execute(() => { adYeniden = false; SekmeGenislikYaz(false); }).StartingIn(0); }
+            return Mathf.Ceil(Mathf.Max(olcuOk ? v.x : 0, tah * (olcuOk ? .9f : 1f))) + 1;
         }
     }
 }

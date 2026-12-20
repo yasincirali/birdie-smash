@@ -1499,7 +1499,9 @@ namespace BirdieSmash.Game
                 if (s == Sekme.Atolye && root != null && root.YukseltAlinir(sv)) v = true;
                 if (s == Sekme.Soyunma && dolapYeni) { v = true; hazirErisim.Insert(0, L.T("Yeni açılan eşya var")); }
                 if (s == Sekme.Oyna && yarim) { v = false; hazirErisim.Clear(); hazirErisim.Add(L.T("Yarım kalan maç var")); }
-                if (sekmeNokta[i] != null) sekmeNokta[i].style.display = v ? DisplayStyle.Flex : DisplayStyle.None;
+                // Açık sekmede nokta yok: o sayfa bekleyen şeyi kendisi gösterir (satır, kart köşesi); nokta başka sekmedeyken yol gösterir.
+                bool acikSekme = s == gez.sekme && !(gez.Acik(Gezinti.DUKKAN) || gez.Acik(Gezinti.AYAR));
+                if (sekmeNokta[i] != null) sekmeNokta[i].style.display = v && !acikSekme ? DisplayStyle.Flex : DisplayStyle.None;
                 var eb = sekmeDugme[i] != null ? sekmeDugme[i].userData as ErisimBilgi : null; if (eb != null) eb.deger = hazirErisim.Count > 0 ? string.Join(", ", hazirErisim) : null;
             }
             if (devamIsaret != null) devamIsaret.style.display = yarim ? DisplayStyle.Flex : DisplayStyle.None;
