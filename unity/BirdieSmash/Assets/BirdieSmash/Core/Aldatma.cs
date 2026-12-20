@@ -122,6 +122,22 @@ namespace BirdieSmash.Core
             float L1 = Hyp(ux, uy), L2 = Hyp(vx, vy);
             if (da > 2.3f && L1 > 20 && L2 > 25) sw.kirik = true;
             else if (da > .8f && L2 > 25) sw.kavis = ux * vy - uy * vx < 0 ? -1 : 1;
+            else sw.kavis = Kavis(x, y, a, n);   // 2026-12-20: yay testi (aşağıda); yarı-kiriş eşiği ~90° dönüş istiyordu
+        }
+        // Yay (2026-12-20, yasin: "spinli net dropu nasıl yapıcam, rakip yapabiliyor"): izin kirişten en uzak noktasının kiriş boyuna
+        // oranı. Çember yayında oran = tan(θ/4)/2: 60° dönüş .13, 90° .21. Eski yarı-kiriş testi (yarılar arası > 0,8 rad) ancak ~90°
+        // kıvrılan kaydırmayı yay sayıyordu; file önünde kısa ve yavaş kaydırmada parmak bu kadar dönmüyordu. Eşik KAVIS_ORAN (≈55°),
+        // kiriş en az KAVIS_KIRIS referans px (640 yükseklik; düz ama titrek kaydırma yay sayılmasın). Yön JestOku ile aynı işaret.
+        public const float KAVIS_ORAN = .12f, KAVIS_KIRIS = 40;
+        public static int Kavis(float[] x, float[] y, int bas, int n)
+        {
+            if (n - bas < 4) return 0; int c = n - 1;
+            float kx = x[c] - x[bas], ky = y[c] - y[bas], L = Hyp(kx, ky); if (L < KAVIS_KIRIS) return 0;
+            int b = bas; float enCok = 0;
+            for (int i = bas + 1; i < c; i++) { float d = Math.Abs(kx * (y[i] - y[bas]) - ky * (x[i] - x[bas])) / L; if (d > enCok) { enCok = d; b = i; } }
+            if (enCok / L < KAVIS_ORAN) return 0;
+            float ux = x[b] - x[bas], uy = y[b] - y[bas], vx = x[c] - x[b], vy = y[c] - y[b];
+            return ux * vy - uy * vx < 0 ? -1 : 1;
         }
         static float Hyp(float a, float b) { return (float)Math.Sqrt(a * a + b * b); }
 
