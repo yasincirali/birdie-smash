@@ -1,0 +1,88 @@
+// Görsel sonuç kartı, anlık tekrar ve patron girişi kareleri (2026-12-20, `ekran/kisa-tekrar-*` dalı, `-bskip tekrar`; öneri belgesi
+// #4, #9, #11, yasin "Hepsine başla"). Doğrulama kanıtı: PR'a giden kareler ve tekrar.txt.
+//  1. Sonuç kartı: Tur 1 finali 21–17 kazanılmış sayılır (EkranBitir), maç sonu kartı Paylaş simgesiyle çekilir, sonra kartın
+//     kendisi Türkçe ve Japonca PNG olarak (sonuc_karti_<dil>.png, 1080 × 1350) yazılır. Paylaş sayfası açılmaz (iOS değil).
+//  2. Anlık tekrar: GameRoot.TekrarZorla ile ilk kazandığın sayıda tetiklenir (bot oynar); tekrar sürerken dört kare, tekrar
+//     bitince canlı oyuna dönüş karesi. Tampon düğüm sayısı ve süre rapora.
+//  3. Patron girişi: Tur 2 finali ilk kez (yürüyüş + VS kartı, dört kare) ve ikinci kez (kısa sürüm, bir kare).
+using System.Collections;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class EkranTuru
+    {
+        IEnumerator TekrarTuru()
+        {
+            var sb = new StringBuilder("=== sonuç kartı, anlık tekrar, patron girişi (ekran/kisa-tekrar)\n");
+            yield return Cek("00_ilk_kare");
+            Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti();
+            var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu;
+            // ---- 1. sonuç kartı ----
+            foreach (var dl in new[] { "tr", "ja" })
+            {
+                Ayar.dil = dl; var q = new Ilerleme(); for (int b = 0; b < 5; b++) q.tur[0][b] = 1; Ayar.ilerleme = q;
+                Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(0, 5);
+                root.StartMatch(false, false, false); botAcik = false; yield return Bekle(20);
+                var M = root.match; M.sc[0] = 21; M.sc[1] = 17; M.maxRally = 14; M.enHizliSmac = 287; root.EkranBitir(true);
+                yield return Bekle(10); { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 4) yield return null; }
+                yield return Cek("kart_mac_sonu_" + dl);
+                sb.AppendLine(dl + ": paylaşım anı " + (root.PaylasAn ?? "yok") + " · rakip " + M.RakipAd(false));
+                string yol = Path.Combine(dir, "sonuc_karti_" + dl + ".png"), sonuc = null; bool bitti = false;
+                var v = root.PaylasVeri(); yield return SonucKarti.Ciz(v, yol, y => { sonuc = y; bitti = true; });
+                sb.AppendLine(dl + ": kart " + (bitti && sonuc != null ? Path.GetFileName(sonuc) + " " + new FileInfo(sonuc).Length + " bayt" : "YAZILMADI"));
+                root.AnaMenu(); yield return Bekle(10);
+            }
+            Ayar.dil = "tr"; Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1;
+            File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
+            // ---- 2. anlık tekrar ----
+            GameRoot.TekrarZorla = true; root.StartMatch(false, false, false); botAcik = true;
+            {
+                float t0 = Time.realtimeSinceStartup; while (!root.TekrarAktif && Time.realtimeSinceStartup - t0 < 240) yield return null;
+                if (!root.TekrarAktif) sb.AppendLine("tekrar: 240 sn'de tetiklenmedi (skor " + root.match.sc[0] + "–" + root.match.sc[1] + ")");
+                else
+                {
+                    sb.AppendLine("tekrar: başladı · neden " + root.TekrarNeden + " · ralli " + root.TekrarRalli + " · skor " + root.match.sc[0] + "–" + root.match.sc[1]);
+                    float[] es = { .08f, .35f, .6f, .9f }; int n = 0;
+                    foreach (var e in es)
+                    {
+                        float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < e && Time.realtimeSinceStartup - t1 < 60) yield return null;
+                        if (!root.TekrarAktif) break;
+                        yield return Cek("tekrar_" + (++n)); sb.AppendLine("  kare " + n + ": " + root.HudKatman.TekrarTani);
+                    }
+                    float t2 = Time.realtimeSinceStartup; while (root.TekrarAktif && Time.realtimeSinceStartup - t2 < 60) yield return null;
+                    yield return Bekle(3); yield return Cek("tekrar_sonra_canli");
+                    sb.AppendLine("  tekrar bitti · maç sürüyor " + (root.ekran == Ekran.Oyun));
+                }
+            }
+            botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
+            File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
+            // ---- 3. patron girişi ----
+            {
+                var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = 1; for (int b = 0; b < 5; b++) q.tur[1][b] = 1; Ayar.ilerleme = q;
+                Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(1, 5);
+                string gor = PlayerPrefs.GetString("tuytop_rakip_giris", ""); PlayerPrefs.DeleteKey("tuytop_rakip_giris");
+                for (int tur = 0; tur < 2; tur++)
+                {
+                    GameRoot.geriKapali = false; root.StartMatch(false, false, false); GameRoot.geriKapali = true; botAcik = false;
+                    sb.AppendLine((tur == 0 ? "patron ilk kez" : "patron ikinci kez") + ": giriş " + root.GirisSure.ToString("F2") + " sn · yürüyüş " + root.PatronYuruyor + " · final " + root.PatronFinal);
+                    float[] ts = tur == 0 ? new[] { .3f, .9f, 1.6f, root.GirisSure - .5f } : new[] { .7f };
+                    int n = 0;
+                    foreach (var t in ts)
+                    {
+                        int k = 0; while (k++ < 400 && root.girisT > 0 && root.GirisSure - root.girisT < t) yield return null;
+                        if (root.girisT <= 0) { sb.AppendLine("  giriş erken bitti"); break; }
+                        yield return Cek((tur == 0 ? "patron_" : "patron_kisa_") + (++n)); sb.AppendLine("  kare " + n + " t " + (root.GirisSure - root.girisT).ToString("F2") + " · " + root.HudKatman.VsTani);
+                    }
+                    root.GirisAtla(); yield return Bekle(5); root.AnaMenu(); yield return Bekle(10);
+                }
+                PlayerPrefs.SetString("tuytop_rakip_giris", gor); Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1;
+            }
+            File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
+            rap.Append(sb);
+        }
+    }
+}

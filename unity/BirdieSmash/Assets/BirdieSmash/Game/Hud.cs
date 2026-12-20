@@ -591,7 +591,8 @@ namespace BirdieSmash.Game
             {
                 // Zafer anında maç göstergesi (skor kutusu, duraklat) çizilmez: r110'da afiş başlığının arkasından okunuyordu; skor kartta.
                 // Kayıp kartında da (r110: "Your serve · left court" kartın altından okunuyordu): sonuç ekranında hiç çizilmez.
-                if (root.ekran != Ekran.Bitti) Play(M);
+                if (root.ekran != Ekran.Bitti && !root.TekrarAktif) Play(M);
+                if (root.TekrarAktif) TekrarCiz();   // 2026-12-20 anlık tekrar: maç göstergesi yerine iki şerit + TEKRAR (HudTekrar.cs)
                 if (root.geriT > 0 && !root.paused && root.ekran == Ekran.Oyun) GeriCiz();
                 // Duraklat açılış anı (2026-11-23 inceleme, fikir 17:06 #2 ve #5): önbellek her duraklatta bir kez kurulur, solma buradan sayar.
                 if (root.paused != pzAcik) { pzAcik = root.paused; pzBilgi = null; if (pzAcik) { pzT = Time.unscaledTime; Kalite.Hareket(); } }
@@ -706,7 +707,7 @@ namespace BirdieSmash.Game
             // kapatmaktı. Onay kartı sonucu söyler (yenilgi); maç durmaz, kart açıkken de sürer (iki telefonun saati birlikte akar).
             if (root.ekran == Ekran.Oyun && root.mod == Mod.Online && M.uzak != null && !M.over && !cikSor && CikDugme(new Rect(rx - BH, top, BH, BH))) cikSor = true;
             float y = top + 62 * u;
-            if (root.rakipKartT > 0 && !ogr && root.ekran == Ekran.Oyun) y = RakipKart(M, y);   // r17: sonuç ekranının altından okunuyordu
+            if (root.rakipKartT > 0 && !ogr && root.ekran == Ekran.Oyun) y = !root.PatronFinal ? RakipKart(M, y) : root.girisT > 0 ? PatronVsKart(M, y) : y;   // 2026-12-20 tur finali: VS kartı (HudTekrar.cs), girişten sonra kart tekrar açılmaz   // r17: sonuç ekranının altından okunuyordu
             if (ogr && root.ekran == Ekran.Oyun) y = OgrKart(M, y);
             if (!ogr && root.ekran == Ekran.Oyun) y = UstaKart(M, y);   // görev sonuç ekranında kart kalkar (Over üstüne binmesin)
             if (!ogr && root.ekran == Ekran.Oyun && M.mola) y = MolaKart(M, y);   // 2026-12-17 maç ortası mola (Core/Mola)
@@ -1989,8 +1990,10 @@ namespace BirdieSmash.Game
             // açıkken görünür (eski dizilim, sığmazsa ikişer yan yana).
             var od2 = R.bittiDril != null ? Dril.Bul(R.bittiDril) : null; bool ayrintiVar = !string.IsNullOrEmpty(R.bittiBilgi);
             bool yuk = od != null && R.yukseltHazir, hdz = od != null && R.hedefHazir && R.hedef.gecerli;
-            bool payl = R.mod == Mod.Gunluk && Yerel.PaylasVar && R.match != null && R.match.matchDone;
-            int nTum = (payl ? 1 : 0) + (R.ustaDavet ? 1 : 0) + (R.hareketOneri ? 1 : 0) + (yuk ? 1 : 0) + (hdz ? 1 : 0) + (R.bittiIlk ? 1 : 0) + (od2 != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
+            // 2026-12-20 görsel sonuç kartı: Paylaş artık ikincil yuvada değil, alt bağlantı satırının sağında kare simge (PaylasSimge);
+            // an GameRoot.PaylasAn'dan (tur finali, terfi, rekor, Günün maçı). Tek ikincil yuva kuralı değişmez.
+            bool payl = R.PaylasAn != null && Yerel.PaylasVar && R.match != null && R.match.matchDone;
+            int nTum = (R.ustaDavet ? 1 : 0) + (R.hareketOneri ? 1 : 0) + (yuk ? 1 : 0) + (hdz ? 1 : 0) + (R.bittiIlk ? 1 : 0) + (od2 != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
             // 2026-11-07 ödüllü reklam (Core/OdulluReklam): yalnız tek ikincil yuva boşken; ana düğme yerinde kalır.
             // 2026-11-19: Maçın anı kaldırıldı (yasin); teklif yalnız diğer ikinciller yokken (antrenman, yükselt, paylaş… önceliklidir).
             // 2026-12-14: online kartında da teklif var (od yok, sabit Tüy); finalde teklif yuvayı diğer ikincillerden önce alır.
@@ -2023,16 +2026,17 @@ namespace BirdieSmash.Game
             if (hdz && ki < nIk) { if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Hedefin hazır"), al)) { var hk = R.hedef; root.AnaMenu(); if (root.ui != null) root.ui.HedefeGit(hk.kat, hk.id); } }
             if (R.ustaDavet && ki < nIk) { R.UstaDavetGordu(); if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Zor'u dene · bir maç"), al)) root.UstaDene(); }
             if (R.hareketOneri && ki < nIk) { R.HareketOneriGordu(); if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Koşuyu sen yönet · Yarı yardımlı"), al)) { root.AnaMenu(); if (root.ui != null) root.ui.HareketSecAc(); } }
-            if (payl && ki < nIk) { if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Sonucu paylaş"), al)) root.GunlukPaylas(); }
             if (R.bittiIlk && ki < nIk) { if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Tam antrenman"), al)) root.Antrenman(); }
             if (R.mod == Mod.Dril && ki < nIk) { if (ADugme(IkincilYer(ref ki, ref yb, x, kw, bh, gap, cift, nIk), L.T("Antrenman görevleri"), al)) { root.AnaMenu(); if (root.ui != null) { var dg = Dril.Bul(root.drilId); if (dg != null && dg != Sonsuz.Tanim) root.ui.AntrenmanGrup(dg.grup); root.ui.AntrenmanAc(); } } }
+            float lw = payl ? w - bh - gap : w;   // Paylaş simgesi satırın sağında, ≥ 44 pt kare
+            if (payl && PaylasSimge(new Rect(x + w - bh, yb, bh, bh), s, al)) root.SonucPaylas();
             if (ayrintiVar)
             {
-                float hw = (w - gap) / 2;
+                float hw = (lw - gap) / 2;
                 if (Baglanti(new Rect(x, yb, hw, bh), L.T(ayrinti ? "Ayrıntıları gizle" : "Ayrıntılar"), al)) { ayrinti = !ayrinti; ayrintiT = Time.unscaledTime; }
                 if (Baglanti(new Rect(x + hw + gap, yb, hw, bh), L.T("Ana menü"), al)) root.AnaMenuSonuc();
             }
-            else if (Baglanti(new Rect(x, yb, w, bh), L.T("Ana menü"), al)) root.AnaMenuSonuc();
+            else if (Baglanti(new Rect(x, yb, lw, bh), L.T("Ana menü"), al)) root.AnaMenuSonuc();
             float son = yb + bh, sinir = H - bot;
             // ölçü içerik + alt blok (r108: son − yIcerik aradaki boşluğu da sayıyordu, boşluk kendini koruyordu)
             if (hero && Event.current.type == EventType.Repaint) heroH = Mathf.Max(0, yIcerikSon - yIcerik) + 6 * s + blokH;
@@ -2394,8 +2398,7 @@ namespace BirdieSmash.Game
         bool RekVar(GameRoot R, OdulSonuc od, int baska) { return (od != null || R.mod == Mod.Online) && R.mod != Mod.Dril && R.ReklamUygun(baska > 0 && !R.ReklamOncelikli); }
         int DigerIkincil(GameRoot R, OdulSonuc od)
         {
-            bool payl = R.mod == Mod.Gunluk && Yerel.PaylasVar && R.match != null && R.match.matchDone;
-            return (payl ? 1 : 0) + (R.ustaDavet ? 1 : 0) + (R.hareketOneri ? 1 : 0) + (od != null && R.yukseltHazir ? 1 : 0) + (od != null && R.hedefHazir && R.hedef.gecerli ? 1 : 0)
+            return (R.ustaDavet ? 1 : 0) + (R.hareketOneri ? 1 : 0) + (od != null && R.yukseltHazir ? 1 : 0) + (od != null && R.hedefHazir && R.hedef.gecerli ? 1 : 0)
                 + (R.bittiIlk ? 1 : 0) + (R.bittiDril != null && Dril.Bul(R.bittiDril) != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
         }
         // Alt bloğun yüksekliği (büyük düğme + ikincil + bağlantı satırı): isteğe bağlı satırlar çizilmeden önce yer var mı diye.

@@ -20,7 +20,7 @@ namespace BirdieSmash.Game
     // 2026-12-14: Bot = dereceli aramada rakip bulunamayınca açıkça "Bot" yazan çevrimdışı rakip (BotBaslat); kupa yok, dereceli ödül tablosu.
     public enum Mod { Normal, Dril, Gunluk, Usta, Online, Bot }
 
-    public class GameRoot : MonoBehaviour
+    public partial class GameRoot : MonoBehaviour   // 2026-12-20 partial: anlık tekrar, patron girişi, görsel kart Game/GameRootTekrar.cs
     {
         public Match match; public Camera cam; public Ekran ekran = Ekran.Menu; public bool paused;
         public string bittiBaslik, bittiNot, bittiBilgi, bittiDugme, bittiIpucu, bittiYildiz; public List<Ozet.Kart> bittiKart = new List<Ozet.Kart>(); public bool bittiIlk, ustaDavet, hareketOneri; public float rakipKartT; bool ustaDeneSonraki, ustaDeneBu, ustaDeneMac;
@@ -262,7 +262,7 @@ namespace BirdieSmash.Game
             fx.Temizle(); sfx.CrowdStart(); salonHey = 0; salonSicra = -1; salonDalga = -99; dalgaOldu = false; mpYan = -1; ledKod = int.MinValue; ledSmacT = 0; seriBen = 0; seriBasFark = 0; seriGeriDondu = false; ledSeriT = 0; pencere = false; sfx.SuAlti(false); ReklamKartKapat(); ReklamSdk.OdulluHazirla(); odul = null; hud.MacBasi(); vitrin.Kapat(); afis.Kapat(); vitrin.Bosalt(); afis.Bosalt();
             bekleyen = false; AudioListener.pause = false; sfx.Isit();   // tel/raket değiştiyse yeni sesler perde kapalıyken
             bittiSkor = null; bittiDril = null;
-            GirisKur(o);
+            GirisKur(o); TekrarMacBasi();   // 2026-12-20: tekrar tamponu ve paylaşım anının maç başı değerleri (GameRootTekrar)
             if (surdu) { rakipKartT = 0; girisT = 0; }   // sürdürülen maçta rakip kartı ve giriş sözü yeniden çıkmaz
             OlcumUnity.MacBasladi(this);
         }
@@ -388,7 +388,7 @@ namespace BirdieSmash.Game
                 int kf = Derece.Uygula(won, onlineOturum != null ? onlineOturum.rakip : null);
                 bittiUst = L.T("Dereceli maç") + " · " + M.RakipAd(false);
                 // 2026-12-19: kupa farkı artık kendi kutusunda (HudDerece: akan sayaç, lig çubuğu, terfi); dipnotta tekrar edilmez.
-                dereceAni = Derece.SonAni; if (dereceAni == null) bittiAltNot = (string.IsNullOrEmpty(bittiAltNot) ? "" : bittiAltNot + " ") + Derece.Ozet(kf);
+                dereceAni = Derece.SonAni; PaylasAniKur(won, M); if (dereceAni == null) bittiAltNot = (string.IsNullOrEmpty(bittiAltNot) ? "" : bittiAltNot + " ") + Derece.Ozet(kf);
                 DereceliOdulVer(won, M);   // 2026-12-14: dereceli Tüy/XP (arkadaş ve oda maçı ödülsüz kalır: iki telefonla kasılmasın)
             }
             else UgsSira.Gonder(Derece.Ben.kupa);   // 2026-11-28: oda/Game Center maçı kupayı değiştirmez ama oyuncuyu "tüm oyuncular" sıralamasına yazar
@@ -416,12 +416,15 @@ namespace BirdieSmash.Game
             { "nova", "Drive'ım hızlandı. Bu sefer yetişemezsin." }, { "vex", "Seni izledim. Bu sefer aldanmayacağım." }, { "aria", "Maçlarını izledim. Sana göre hazırlandım." } };
         void GirisKur(MatchOptions o)
         {
-            girisT = 0; girisLaf = null; var st = match.stil;
+            girisT = 0; girisLaf = null; girisSure = GIRIS; patronYuru = false; PatronFinal = false; var st = match.stil;
             if (o.ogr || mod != Mod.Normal || st == null || st.kariyer < 0 || !st.patron || geriKapali) return;
             string gor = PlayerPrefs.GetString(GIRIS_ANAHTAR, ""), id = st.kariyer.ToString();
-            if (("," + gor + ",").Contains("," + id + ",")) return;
-            PlayerPrefs.SetString(GIRIS_ANAHTAR, gor.Length == 0 ? id : gor + "," + id); Ayar.KaydetSonra();
-            girisT = GIRIS; GIRIS_LAF.TryGetValue(st.id, out girisLaf);
+            // 2026-12-20 patron giriş sahnesi (GameRootTekrar.PatronKur): tur finalinde ilk kez yürüyüş + VS kartı, ikinci kez kısa sürüm.
+            bool gordu = ("," + gor + ",").Contains("," + id + ","), final = KariyerVeri.Final(st.kariyer);
+            if (gordu && !final) return;
+            if (!gordu) { PlayerPrefs.SetString(GIRIS_ANAHTAR, gor.Length == 0 ? id : gor + "," + id); Ayar.KaydetSonra(); }
+            if (final) PatronKur(gordu);
+            girisT = girisSure; GIRIS_LAF.TryGetValue(st.id, out girisLaf);
             // Rövanş (2026-11-14 hikâye): bu tarzla kariyerde daha önce karşılaştıysan rakip o güne değinir; güç merdiveni onu
             // o günden beri gerçekten güçlendirdi (Core/Hikaye.OncekiKarsilasma).
             string rv; if (Hikaye.OncekiKarsilasma(st.kariyer) >= 0 && ROVANS_LAF.TryGetValue(st.id, out rv)) girisLaf = rv;
@@ -432,9 +435,9 @@ namespace BirdieSmash.Game
         void GirisKamera(ref Vector3 p, ref Quaternion q, ref float tv)
         {
             if (girisT <= 0 || Ayar.reduce || match == null) return;
-            float t = GIRIS - girisT, e = Mathf.SmoothStep(0, 1, Mathf.Min(t / .35f, girisT / .3f, 1));
-            var bak = Kit.W(match.op.x, match.op.y, 1.1f);
-            q = Quaternion.Slerp(q, Quaternion.LookRotation(bak - p, Vector3.up), e); tv = Mathf.Lerp(tv, tv * .55f, e);
+            float t = girisSure - girisT, e = Mathf.SmoothStep(0, 1, Mathf.Min(t / .35f, girisT / .3f, 1));
+            var bak = GirisBakis();   // 2026-12-20: tur finalinde yürüyen rakibi izler (GameRootTekrar)
+            q = Quaternion.Slerp(q, Quaternion.LookRotation(bak - p, Vector3.up), e); tv = Mathf.Lerp(tv, tv * (PatronYuruyor ? .5f : .55f), e);
         }
 
         // ---- 2026-10-26 antrenman görevi (adım 7) ----
@@ -800,6 +803,7 @@ namespace BirdieSmash.Game
                 if (hz > eski) PlayerPrefs.SetInt("tuytop_smac_rekor", hz);   // Save ertelenen Kaydet içinde (2026-11-12)
                 bittiBilgi = L.T("En hızlı smaç {0} km/s", hz) + (rekor ? " · " + L.T("Yeni rekor") : "") + "\n" + bittiBilgi;
             }
+            PaylasAniKur(won, M);   // 2026-12-20 görsel sonuç kartı: tur finali, rekor, Günün maçı (GameRootTekrar)
             // 2026-11-02: ek ödüllerin tam dökümü (kartta yalnız en büyüğü) Ayrıntılar'ın başında.
             if (odul != null && odul.ek.Count > 0) bittiBilgi = L.T("Ödüller: {0}", string.Join(" · ", odul.ek.ConvertAll(q => L.Cumle(q)).ToArray())) + "\n" + bittiBilgi;
             bittiDugme = L.Cumle(Career.AgainLabel(M.stil.kariyer >= 0, won, Ayar.ilerleme.HepsiBitti ? -1 : Ayar.ilerleme.Siradaki()));
@@ -858,12 +862,8 @@ namespace BirdieSmash.Game
         }
         // "Bir maç daha" / "Yeni maç başlat" da smaç perdesiyle (HTML start()).
         // Meydan okuma (2026-11-05): Günün maçı herkese aynı rakip ve sahayla gelir; sonuç sistem paylaş sayfasına iki satır metin.
-        public void GunlukPaylas()
-        {
-            var M = match; if (M == null) return; bool w = M.sc[0] > M.sc[1];
-            string m = L.T(w ? "Birdie Smash · Günün maçını {0}–{1} kazandım, en uzun ralli {2}." : "Birdie Smash · Günün maçı: {0}–{1}, en uzun ralli {2}.", M.sc[0], M.sc[1], M.maxRally)
-                + "\n" + L.T("Sen kaç alırsın?"); Yerel.Paylas(m);
-        }
+        // 2026-12-20: yazı yerine görsel sonuç kartı (GameRootTekrar.SonucPaylas; aynı iki satır resmin yanında gider).
+        public void GunlukPaylas() { SonucPaylas(); }
         bool ustaDavetSayildi;
         // ---- maç sonu ödüllü reklam (2026-11-07; kural Core/OdulluReklam, SDK Game/ReklamSdk, düğme Hud) ----
         // Kart durumu maç başına: teklif görüldü mü, izlendi mi, bu maç denendi mi. Kart kapanınca (yeni maç başlarken) ret/sus
@@ -1342,9 +1342,11 @@ namespace BirdieSmash.Game
             if ((kaydetBekle || Basarim.Bekliyor) && !sevincte && (ekran != Ekran.Oyun || paused || match == null || match.between && !match.matchDone && match.betweenT < .15f)) BekleyenKayit();
             if (ekran == Ekran.Oyun && !paused)
             {
+                TekrarBaslatKontrol();   // 2026-12-20 anlık tekrar: sayı arasının sonunda başlar, sürerken maç saati durur
                 if (girisT > 0) girisT = Mathf.Max(0, girisT - dt);
                 if (rakipKartT > 0) rakipKartT = girisT > 0 ? Mathf.Max(1.2f, rakipKartT - dt) : rakipKartT - dt;   // girişte kart açık kalır
-                if (girisT > 0)
+                if (TekrarAktif) { if (YeniDokunus()) TekrarAtla(); }   // dokunuş tekrarı geçer (vuruş sayılmaz: TekrarBitir input.Reset)
+                else if (girisT > 0)
                 {   // rakip girişi: geri sayım bekler; dokunuş geçer (ReadInput bu sürede çalışmaz)
                     if (YeniDokunus()) GirisAtla();
                 }
@@ -1373,8 +1375,14 @@ namespace BirdieSmash.Game
             }
             shuttle.reduce = Ayar.reduce;
             // 2026-11-19 (yasin: "Maçın anını kaldır"): maç sonu tekrar izleme kaldırıldı; her karedeki görünüş kaydı da gitti.
-            me.Show(match.me, match, dt); op.Show(match.op, match, dt);
-            shuttle.Show(match, ekran == Ekran.Menu ? null : match.s, paused || geriT > 0 ? 0 : dt, previewOn && input.on && !input.hit, previewAt);
+            // 2026-12-20: anlık tekrar oynarken figürler ve top kayıttan (GameRootTekrar); canlı görünüm her karede kayda geçer.
+            // Patron girişinde rakip sahaya yürürken op.Show yerine yürüyüş pozu (PatronYuru).
+            if (!TekrarOynat(dt))
+            {
+                me.Show(match.me, match, dt); if (PatronYuruyor) PatronYuru(dt); else op.Show(match.op, match, dt);
+                shuttle.Show(match, ekran == Ekran.Menu ? null : match.s, paused || geriT > 0 ? 0 : dt, previewOn && input.on && !input.hit, previewAt);
+                TekrarKaydet(dt);
+            }
             // Usta duruş işareti yazıyla da (P3): maçın ilk iki varışında "Yerindesin"; sonra yalnız ayak izinin dolması (sessiz HUD).
             if (ekran == Ekran.Oyun && !match.easy && match.ogr == null && yerN < 2 && match.s != null && match.s != yerTop && match.Yerinde()) { yerTop = match.s; yerN++; hud.Say(L.T("Yerindesin"), Kit.W(match.me.x, match.me.y, 1.6f), Kit.Hex("#d8ff5a")); }
             // Zor koşu yardımı görünür (inceleme 5 Kas 20:10 YAP): görünmez yardım "ben dokunmadan koştu" diye kontrol kaybı gibi
@@ -1419,7 +1427,7 @@ namespace BirdieSmash.Game
             Vector3 j = Vector3.zero; float roll = 0;
             if (shake > .01f) { float tt = Time.unscaledTime * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
-            GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); ZaferKamera(dt, ref kp, ref kq, ref ktv); cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(punch, ktv);
+            GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); ZaferKamera(dt, ref kp, ref kq, ref ktv); TekrarKamera(dt, ref kp, ref kq, ref ktv); cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(punch, ktv);
         }
 
         // ---- Canlı salon (2026-11-06 ek tur, yasin "10 yaratıcı fikir"; fikir 2, 3, 4) ----
@@ -1631,6 +1639,7 @@ namespace BirdieSmash.Game
             switch (e.kind)
             {
                 case Ev.Hit:
+                    TekrarVurus(e);
                     sfx.Hit(e.type, e.quality, e.slice, e.big, e.serve, mine, (int)e.k, M.flow, M.s != null ? M.s.Speed : 0);   // hız: vuruşun gücü sese biner (Sfx 2026-10-27)
                     fx.Burst(at, Color.white, e.type == "smash" ? 10 : 5, e.type == "smash" ? 220 : 120, "feather");
                     // 2026-11-26 renkli maç (Fx.VurusRenk): tüyler beyaz kalır (top tüyü), yanında vuruş türünün renginde birkaç yıldız.
@@ -1679,6 +1688,7 @@ namespace BirdieSmash.Game
                 case Ev.Point:
                     {
                         bool smac = mine && e.type == "smash";
+                        TekrarSayi(e);   // 2026-12-20 anlık tekrar adayı (smaçla ya da 12+ rallide kazandığın sayı)
                         // Bağlam (2026-11-12): mpYan önceki karenin durumu; benim sayım ben maç sayısındayken maçı bitirir, rakibinkindeyken kurtarır.
                         // Canlı salon (2026-11-06 ek tur): seyirci benim sayımda ya da uzun rallide kalkar, smaçta panolar "SMASH!";
                         // rakibin maç sayısını kurtarınca tek kelime (Kurtardın!). mpYan önceki karenin durumu (skor bu olayla değişti).

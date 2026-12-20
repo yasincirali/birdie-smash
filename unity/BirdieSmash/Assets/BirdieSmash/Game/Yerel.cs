@@ -22,6 +22,7 @@ namespace BirdieSmash.Game
         [DllImport("__Internal")] static extern int BirdieIsil();
         [DllImport("__Internal")] static extern int BirdieDigerSesCaliyor();
         [DllImport("__Internal")] static extern void BirdiePaylas(string metin);
+        [DllImport("__Internal")] static extern void BirdiePaylasGorsel(string yol, string metin);
         [DllImport("__Internal")] static extern string BirdieTercihDil();
         [DllImport("__Internal")] static extern float BirdieAcilisSure();
         [DllImport("__Internal")] static extern void BirdieAcilisBitir();
@@ -112,13 +113,21 @@ namespace BirdieSmash.Game
 #if UNITY_IOS && !UNITY_EDITOR
             get { return true; }
 #else
-            get { return false; }
+            get { return EkranTuru.Acik; }   // 2026-12-20: ekran turu karede Paylaş simgesini görsün (dokunuş paylaşmaz)
 #endif
         }
         public static void Paylas(string metin)
         {
 #if UNITY_IOS && !UNITY_EDITOR
             try { BirdiePaylas(metin); } catch { }
+#endif
+        }
+        // Görsel sonuç kartı (2026-12-20, Game/SonucKarti): PNG dosyası + tek satır yazı aynı paylaş sayfasına. Resim okunamazsa
+        // .mm yalnız yazıyı verir. iOS dışında hiçbir şey yapmaz (ekran turu kartı dosyaya yazar, paylaşmaz).
+        public static void PaylasGorsel(string yol, string metin)
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            try { BirdiePaylasGorsel(yol, metin); } catch { }
 #endif
         }
         // iOS'un bu uygulama için seçtiği dil (Ayarlar › Birdie Smash › Dil ya da sistem dili sırası), ör. "ms-MY", "zh-Hant-TW".
