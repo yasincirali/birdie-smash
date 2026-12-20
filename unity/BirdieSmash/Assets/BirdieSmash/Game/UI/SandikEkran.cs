@@ -3,7 +3,7 @@
 //    eşyanın adı; sağda "7/12". Dolunca kenar turuncu olur ve sağ blok "Aç ›" der. Nokta, nabız, geri sayım yok (§8, §10).
 //  - Satıra dokununca açılış anı (seviye anının iskeleti, AniIskelet): dolu değilse sandığın 12 çentiği, içindeki eşya ve tek
 //    cümle kural; doluysa "Sandığı aç". Basınca ödül ÖNCE verilir (GorevSandik.Ac, tek EkoYaz: uygulama anın ortasında kapansa
-//    da ödül kaybolmaz), sonra an oynar: sandık üç kez sallanır (.36 sn), kapak menteşesinden kalkar (.26 sn), eşya kartı
+//    da ödül kaybolmaz), sonra an oynar: sandık üç kez sallanır (.36 sn), kapak menteşesinden kalkıp söner (.26 sn, sahnenin içinde kalır: başlığın üstüne binmez), eşya kartı
 //    büyüyerek çıkar (.26 sn); ses: seçim tıkı + ödül arpeji, titreşim "win". Eşyada "Dolap'ta gör" (sayfası açılır, vitrinde
 //    giydirilir), Tüy'de kapanınca şeride uçar. Hareketi azalt: sallanma ve kapak yok, kart .2 sn'de solarak gelir.
 //  - Menü çubuğunun "hazır" noktası işi (ayrı thread) için kanca: SandikHazir().
@@ -75,7 +75,7 @@ namespace BirdieSmash.Game
             {
                 bilgi.Add(Centikler(p, K));
                 bilgi.Add(Yazi(L.T("{0}/{1} görev", p, K), 24, "rakam"));
-                bilgi.Add(IcerikKart(icerik, L.T("İçinde")));
+                bilgi.Add(IcerikKart(icerik, L.T("İçinde"), true));
                 var ku = Yazi(L.T("Maç görevlerini bitirdikçe dolar. İlerleme hiç silinmez, süre yok."), 14, "soluk"); ku.AddToClassList("sandik-kural"); bilgi.Add(ku);
                 ey.Add(Dugme(L.T("Tamam"), kapat, "dugme--birincil"));
                 Erisim.Etiket(ic, L.T("Görev sandığı") + ", " + L.T("{0}/{1} görev", p, K) + ", " + L.T("İçinde: {0}", SandikIcAd(icerik)), "metin");
@@ -84,6 +84,7 @@ namespace BirdieSmash.Game
             {
                 bilgi.Add(Yazi(L.T("Sandık dolu"), 24, "kalin"));
                 if (bek > 1) bilgi.Add(Yazi(L.T("{0} sandık daha bekliyor", bek - 1), 14, "soluk"));
+                bilgi.Add(IcerikKart(icerik, L.T("İçinde"), true));   // içindeki önceden görünür (şans yok)
                 VisualElement acDug = null;
                 Action ac = () =>
                 {
@@ -133,7 +134,7 @@ namespace BirdieSmash.Game
             {
                 kapak.experimental.animation.Start(0f, 1f, 260, (v, t) =>
                 {
-                    float e = 1 - Mathf.Pow(1 - t, 3); v.style.rotate = new Rotate(new Angle(-58 * e, AngleUnit.Degree)); v.style.translate = new Translate(-6 * e, -20 * e, 0); v.style.opacity = 1 - .85f * t;
+                    float e = 1 - Mathf.Pow(1 - t, 3); v.style.rotate = new Rotate(new Angle(-28 * e, AngleUnit.Degree)); v.style.translate = new Translate(-4 * e, -10 * e, 0); v.style.opacity = 1 - t;
                 });
                 Yerel.Hap("win");
             }).StartingIn(360);
@@ -165,7 +166,9 @@ namespace BirdieSmash.Game
         }
 
         // İçerik kartı: küçük resim (Dolap önbelleğinde hazırsa; ödül anına çizim işi girmez), ad, nadirlik ya da Tüy.
-        VisualElement IcerikKart(SandikIcerik ic, string ust)
+        // ciz: önbellekte yoksa küçük resim Dolap kuyruğuna girer (yalnız açılıştan önceki kartta; ödül anına çizim işi girmez,
+        // açılışta aynı eşya önbellekten gelir).
+        VisualElement IcerikKart(SandikIcerik ic, string ust, bool ciz = false)
         {
             var kart = new VisualElement(); kart.AddToClassList("sandik-kart"); kart.pickingMode = PickingMode.Ignore;
             kart.Add(Yazi(ust, 12, "soluk"));
@@ -173,7 +176,11 @@ namespace BirdieSmash.Game
             if (ic.Esya)
             {
                 var rs = Portre.DeneHazir(ic.kat, ic.oge.id);
-                if (rs != null) { var im = new Image { image = rs, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.AddToClassList("sandik-kart-resim"); sat.Add(im); }
+                if (rs != null || ciz)
+                {
+                    var im = new Image { image = rs, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.AddToClassList("sandik-kart-resim"); sat.Add(im);
+                    if (rs == null) KucukSiraya(im, ic.kat, ic.oge.id);
+                }
                 var yz = new VisualElement(); yz.pickingMode = PickingMode.Ignore; yz.style.flexShrink = 1; sat.Add(yz);
                 yz.Add(Yazi(L.T(ic.oge.ad), 18, "kalin"));
                 string nd = NadirAd(ic.oge.nadir); if (nd != null) yz.Add(Yazi(nd, 12, "koz-nadir koz-nadir--" + ic.oge.nadir));

@@ -16,6 +16,7 @@ namespace BirdieSmash.Game
             var ui = root != null ? root.ui : null; if (ui == null) { rap.AppendLine("sandık: menü yok"); yield break; }
             var g = Ayar.gear; var acik0 = new HashSet<string>(g.eko.acik); int tuy0 = g.eko.tuy, xp0 = g.eko.xp, gorev0 = Ayar.gorev, wins0 = Ayar.wins; string d0 = Ayar.dil; bool r0 = Ayar.reduce;
             Ayar.antrenman = true; if (Ayar.wins < 3) Ayar.wins = 3;   // düzenli menü (ilk açılış değil)
+            { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 6) yield return null; }   // açılış logosu ve menünün ilk girişi bitsin (r458'de ilk iki kare logoydu)
             g.eko.xp = 0; for (int L = 1; L < 8; L++) g.eko.xp += Gear.SvEsik(L);   // Sv 8: ucuz eşyalar açık
             System.Action durum = () => { g.eko.acik.RemoveWhere(x => x.StartsWith(GorevSandik.BAS_ONEK) || x.StartsWith(GorevSandik.ACILAN_ONEK)); g.eko.acik.Add(GorevSandik.BAS_ONEK + "0"); };
             durum(); Ayar.gorev = 7;
