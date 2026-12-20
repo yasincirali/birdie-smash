@@ -223,9 +223,19 @@ namespace BirdieSmash.Game
             var up = Mathf.Abs(d.y) < .9f ? Vector3.up : Vector3.right; var e1 = Vector3.Cross(d, up).normalized;
             var dd = Quaternion.AngleAxis(-wob * .35f * Mathf.Rad2Deg, Vector3.Cross(d, e1)) * d;
             if (spinTakla)
-            {   // takla ekseni yatay yan eksen, fırça yönüne 30° yatık (top bandın üstünden yana doğru kapaklanır); açı yavaşlayarak biter
-                var ax = Quaternion.AngleAxis(30 * s.spinYon, d) * e1; float tur = Mathf.Round(2 + 2 * s.spin), u = 1 - (1 - taklaU) * (1 - taklaU);
-                dd = Quaternion.AngleAxis(360 * tur * u, ax) * dd; wv = 0; wob = 0;
+            {   // takla ekseni yatay yan eksen, fırça yönüne 30° yatık (top bandın üstünden yana doğru kapaklanır).
+                // 2026-12-20 (r451): iki evre. Kapaklanma vuruştan file geçişi + TAKLA_T0'a dek (taklaDon), tam turlar yavaşlayarak biter ve
+                // mantar yine önde olur; kalan takla süresi sönen salınım (iki eksen, frekans ve faz tohumdan): tüy iniş yolunda etek
+                // önde uçmaz, gelen rakip yine "dönen" topu görür. Işık ya da parlama yok.
+                var ax = Quaternion.AngleAxis(30 * s.spinYon, d) * e1; float don = Mathf.Clamp(s.taklaDon, .05f, s.taklaSure);
+                if (s.t < don) { float uF = Mathf.Clamp01(s.t / don), tur = Mathf.Round(2 + 2 * s.spin), u = 1 - (1 - uF) * (1 - uF); dd = Quaternion.AngleAxis(360 * tur * u, ax) * dd; }
+                else
+                {
+                    float tau = s.t - don, uO = Mathf.Clamp01(tau / Mathf.Max(.05f, s.taklaSure - don)), zarf = Mathf.Pow(1 - uO, 1.5f), A = 28 * s.spin * zarf, f = 9;
+                    float f1 = s.titre * .0245f, f2 = s.titre * .0571f + 1.3f;
+                    dd = Quaternion.AngleAxis(A * Mathf.Sin(6.2832f * f * tau + f1), ax) * Quaternion.AngleAxis(.6f * A * Mathf.Sin(6.2832f * 1.4f * f * tau + f2), Vector3.Cross(d, ax)) * dd;
+                }
+                wv = 0; wob = 0;
             }
             var rot = Quaternion.LookRotation(dd, up) * Quaternion.Euler(0, 0, phi * Mathf.Rad2Deg);
             // Mantar merkezi yerden Rc'den aşağı inmez (eskiden Rc*.6: top yere gömülüyordu).

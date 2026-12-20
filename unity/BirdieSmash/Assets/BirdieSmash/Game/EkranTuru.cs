@@ -67,6 +67,7 @@ namespace BirdieSmash.Game
             var bekci = new System.Threading.Thread(() => { for (int i = 0; i < 300; i++) { System.Threading.Thread.Sleep(10000); Debug.Log("EkranTuru bekçi: kare " + kare + " adım " + adim); } }); bekci.IsBackground = true; bekci.Start();
             GameRoot.geriKapali = true; UiKok.OdulAnlariKapali = true; L.EksikTopla = true; yield return null; root = FindFirstObjectByType<GameRoot>(); Debug.Log("EkranTuru GameRoot " + (root != null));
             if (kip == "kordaj") { yield return KordajTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-14: rakip raketi ölçümü (Game/EkranTuruKordaj.cs)
+            if (kip == "spin") { yield return SpinTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: üç file vuruşu maç içinden (Game/EkranTuruSpin.cs)
             if (kip == "sonislem") { yield return SonIslemTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19: son işlem önce/sonra + seyirci (Game/EkranTuruSonIslem.cs)
             if (kip == "magaza") { yield return MagazaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-10-29: mağaza kareleri (Game/MagazaTuru.cs)
             // 2026-11-12 kısa tur (`ekran/kisa-*` dalı → `-bskip dolap`): katalog büyüdükçe tam tur + derleme 90 dk iş sınırını aştı (r157 kare
@@ -545,7 +546,8 @@ namespace BirdieSmash.Game
                 for (int i = 0; i < kareN; i++) ph[i] = vurus || !Match.ADIM_BOY.ContainsKey(clip) ? (Mathf.RoundToInt(i * (n - 1) / (float)(kareN - 1)) + .5f) / n : i / (float)kareN;
                 if (hitF >= 0) { int en = 0; for (int i = 1; i < kareN; i++) if (Mathf.Abs(ph[i] * n - .5f - hitF) < Mathf.Abs(ph[en] * n - .5f - hitF)) en = i; ph[en] = (hitF + .5f) / n; }
                 yield return new WaitForEndOfFrame();
-                var cg = new GameObject("klip_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 50;   // dar (320 px) karede hamledeki raket de sığsın
+                var cg = new GameObject("klip_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 50;
+                if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);   // 2026-12-20: menüde ana kamera sahneyi çizmez (UiKok maske 0); r450'de gorsel turunun bütün şeritleri düz lacivertti (GucKareleri sonrası AnaMenu)   // dar (320 px) karede hamledeki raket de sığsın
                 cg.transform.position = pos + new Vector3(1.5f, .8f, 3.2f); cg.transform.LookAt(hedef);
                 // Her kare kendi 320×480 dokusuna çizilip şeride kopyalanır (2026-11-05): eskiden altı kare tek dokuya c.rect ile
                 // çiziliyordu; kamera her Render'da bütün dokuyu temizlediği için şeritte yalnız son kare (klibin sonundaki hazır
@@ -1598,7 +1600,7 @@ namespace BirdieSmash.Game
         IEnumerator GYakin(string ad, PlayerView pv, Vector3 hedef, Vector3 ofset, string tanim)
         {
             yield return new WaitForEndOfFrame();
-            var g = new GameObject("gercekci_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 40;
+            var g = new GameObject("gercekci_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 40; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);
             g.transform.position = hedef + ofset; g.transform.LookAt(hedef);
             var rt = new RenderTexture(720, 960, 24); c.targetTexture = rt; c.aspect = 720f / 960; c.Render();
             var prev = RenderTexture.active; RenderTexture.active = rt;

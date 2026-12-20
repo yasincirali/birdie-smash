@@ -96,6 +96,10 @@ namespace BirdieSmash.Core
             t.fileTur = sonrakiFile; t.spin = sonrakiSpin; t.spinYon = sonrakiSpinYon == 0 ? 1 : sonrakiSpinYon;
             // Takla fileyi geçerken sürer ve geçtikten sonra spin kadar uzar: karşılayan topu ya taklada alır ya da bekleyip daha alçakta.
             t.taklaSure = t.spin > 0 ? (r.net != null ? r.net.t : r.t * .5f) + TAKLA_T0 + TAKLA_T1 * t.spin * (t.spinYon < 0 ? TERS_UZAT : 1) : 0;
+            // Görünüş (2026-12-20, r451 yakın kareleri): kapaklanma file geçişinden TAKLA_T0 sonra biter, takla süresinin kalanı salınımdır
+            // (Peng 2026: kapaklanma, salınım, durulma). Eskiden tam turlar bütün takla süresine yayılıyordu; son tur yavaşlarken tüy inişin
+            // ilk yarısını etek önde uçuyordu.
+            t.taklaDon = t.spin > 0 ? (r.net != null ? r.net.t : r.t * .5f) + TAKLA_T0 : 0;
             if (t.spin > 0) { t.titre = sonrakiTitre >= 0 ? sonrakiTitre : (int)((uint)(t.hx * 7919 + t.hy * 104729 + t.hz * 1299709 + rally * 31) % 256u); if (t.spinYon < 0) t.kd *= TERS_KD; }   // tohum vuruş noktasından (rng akışına dokunmaz)
             if (t.fileTur == "duz") fileDuz++; else if (t.fileTur == "spin") fileSpin++; else if (t.fileTur == "capraz") fileCapraz++;
             sonrakiFile = null; sonrakiSpin = 0; sonrakiSpinYon = 0; sonrakiTitre = -1;
