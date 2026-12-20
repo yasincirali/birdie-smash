@@ -117,12 +117,16 @@ namespace BirdieSmash.Game
         void TekrarKamera(float dt, ref Vector3 p, ref Quaternion q, ref float tv)
         {
             if (!TekrarAktif || me == null) return;
-            var w = me.transform.position; var odak = new Vector3(w.x, 1.05f + Mathf.Max(0, w.y) * .5f, w.z);
+            var w = me.transform.position; var odak = new Vector3(w.x, .95f + Mathf.Max(0, w.y) * .5f, w.z);
             if (!tekrarKamVar) { tekrarKamVar = true; tekrarOdak = odak; tekrarYon = w.x >= 0 ? -1 : 1; }   // kort ortası tarafından (dünya x 0 = orta çizgi)
             tekrarOdak = Vector3.Lerp(tekrarOdak, odak, 1 - Mathf.Exp(-dt * 5));
-            const float ACI = 78 * Mathf.Deg2Rad, YUKSEK = 12 * Mathf.Deg2Rad, UZAK = 5.6f;
+            // r460: 5,6 m ve 21° yarım açıda figür ekranı dolduruyordu (dikey ekranda yatay görüş ~1,9 m), fileye yakın oyuncuda
+            // kamera file düzlemini geçip ağın arkasından bakıyordu. Şimdi 6,8 m, 22° yarım açı, 18° yukarıdan (tavan yerine kort
+            // zemini ve ayak gölgesi); neredeyse tam yandan (yön 80°) ve kamera hep kendi yarı sahamızda (dünya z ≤ −0,7).
+            const float ACI = 80 * Mathf.Deg2Rad, YUKSEK = 18 * Mathf.Deg2Rad, UZAK = 6.8f;
             var yon = new Vector3(tekrarYon * Mathf.Sin(ACI), 0, Mathf.Cos(ACI));   // + z: fileye doğru (oyuncunun önü)
-            p = tekrarOdak + yon * UZAK + Vector3.up * (UZAK * Mathf.Tan(YUKSEK)); q = Quaternion.LookRotation(tekrarOdak - p, Vector3.up); tv = Mathf.Tan(21 * Mathf.Deg2Rad);
+            p = tekrarOdak + yon * UZAK + Vector3.up * (UZAK * Mathf.Tan(YUKSEK)); p.z = Mathf.Min(p.z, -.7f);
+            q = Quaternion.LookRotation(tekrarOdak - p, Vector3.up); tv = Mathf.Tan(22 * Mathf.Deg2Rad);
         }
 
         // ================= 2. Patron giriş sahnesi =================

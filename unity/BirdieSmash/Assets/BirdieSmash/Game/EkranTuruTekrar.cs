@@ -27,7 +27,7 @@ namespace BirdieSmash.Game
                 Ayar.dil = dl; var q = new Ilerleme(); for (int b = 0; b < 5; b++) q.tur[0][b] = 1; Ayar.ilerleme = q;
                 Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(0, 5);
                 root.StartMatch(false, false, false); botAcik = false; yield return Bekle(20);
-                var M = root.match; M.sc[0] = 21; M.sc[1] = 17; M.maxRally = 14; M.enHizliSmac = 287; root.EkranBitir(true);
+                var M = root.match; M.sc[0] = 21; M.sc[1] = 17; M.maxRally = 14; M.enHizliSmac = 287; M.matchDone = true; root.EkranBitir(true);   // r460: matchDone olmadan Paylaş simgesi çizilmiyordu (gerçek maçta hep true)
                 yield return Bekle(10); { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 4) yield return null; }
                 yield return Cek("kart_mac_sonu_" + dl);
                 sb.AppendLine(dl + ": paylaşım anı " + (root.PaylasAn ?? "yok") + " · rakip " + M.RakipAd(false));
