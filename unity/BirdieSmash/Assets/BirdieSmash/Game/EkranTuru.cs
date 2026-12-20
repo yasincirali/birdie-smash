@@ -194,6 +194,7 @@ namespace BirdieSmash.Game
             // 2026-12-19 HUD kısa turu (`ekran/kisa-hud-*`, gelişim belgesi #1 + #9): üç kamerada maç HUD'u, smaç hızı kartı (sen/rakip),
             // vuruş anında raket izi (sert/orta/yumuşak, oyuncu net mi), duraklat (×1 ve ×2 yazı, TR ve EN), öğretici kartı. Önce/sonra
             // karşılaştırması için tur kodu iki dalda aynıdır; yeni HUD API'si yansımayla çağrılır (yoksa atlanır).
+            if (kip == "ustalik") { yield return Cek("00_ilk_kare"); yield return UstalikTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 vuruş ustalığı + son maçlar formu (EkranTuruUstalik.cs)
             if (kip == "dalga") { yield return DalgaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19 vuruş dalgası gövde örtüşmesi (EkranTuruDalga.cs)
             if (kip == "hud") { yield return HudTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
             if (kip == "dolap") { yield return Cek("00_ilk_kare"); yield return MenuTuru(); yield return DugmeKareleri(); yield return SevincKareleri(); yield return Varyantlar(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); yield return MacSonuTani(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
@@ -828,19 +829,8 @@ namespace BirdieSmash.Game
         {
             var eski = Ayar.ilerleme;
             var p = new Ilerleme(); for (int t = 0; t < 2; t++) for (int b = 0; b < 6; b++) p.tur[t][b] = 7;
-            p.Ad = "Yasin"; p.Unvan = "yerel"; for (int i = 0; i < 12; i++) p.MacSay(3, 0, 0, i % 3 != 0); Ayar.ilerleme = p;
-            // 2026-12-20 vuruş ustalığı ve son maçlar formu (UstalikEkran): her kademe görünsün (altın drop, gümüş smaç, bronzlar, boşlar);
-            // son maçlar örnek dizi, sonunda eskisi geri konur. Önceki satırın sonunda yorumda kalan iki çağrı (r89'dan beri kare çekilmiyordu) ayrı satırda.
-            { var tam = new int[Ustalik.N]; tam[0] = 420; tam[4] = 120; tam[6] = 30; tam[5] = 40; tam[8] = 12; tam[1] = 9; tam[3] = 2;
-              var kul = new int[Ustalik.KUL_N]; kul[9] = 900; kul[0] = 700; kul[4] = 380; kul[6] = 300; kul[1] = 60; kul[11] = 90; kul[10] = 50; kul[7] = 40; kul[8] = 45; p.UstalikIsle(tam, kul); }
-            string smEski = PlayerPrefs.GetString(Ayar.SON_MACLAR, ""); PlayerPrefs.SetString(Ayar.SON_MACLAR, "1:11:7:1;1:11:9:1;0:8:11:2;1:11:4:1;0:10:12:2;1:11:6:1;1:12:10:2;0:5:11:2;1:11:8:1;1:11:3:0");
-            ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(Sekme.Profil);   // sekme önbelleği eski ilerlemeyle kalmasın (r89: "Player", tek unvan)
-            yield return Bekle(20); yield return Cek("menu_" + ek + "profil_ornek");
-            ui.EkranKaydir("profil-son"); yield return Bekle(10); yield return Cek("menu_" + ek + "profil_form");
-            ui.EkranKaydir("ustalik-kart"); yield return Bekle(10); yield return Cek("menu_" + ek + "profil_ustalik");
-            ui.UstalikTumTest = true; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(Sekme.Profil); yield return Bekle(20);
-            ui.EkranKaydir("ustalik-kart"); yield return Bekle(10); yield return Cek("menu_" + ek + "profil_ustalik_tum"); ui.UstalikTumTest = false;
-            PlayerPrefs.SetString(Ayar.SON_MACLAR, smEski);
+            p.Ad = "Yasin"; p.Unvan = "yerel"; for (int i = 0; i < 12; i++) p.MacSay(3); Ayar.ilerleme = p;
+            ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(Sekme.Profil);   // sekme önbelleği eski ilerlemeyle kalmasın (r89: "Player", tek unvan) yield return Bekle(20); yield return Cek("menu_" + ek + "profil_ornek");
             // 2026-10-31: bütün turlar bitmiş (beş unvan çipi tek satıra sığmıyordu, IMG_1517)
             for (int t = 0; t < p.tur.Length; t++) for (int b = 0; b < p.tur[t].Length; b++) p.tur[t][b] = 7;
             p.Unvan = "asya"; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(Sekme.Profil); yield return Bekle(20); yield return Cek("menu_" + ek + "profil_tum");

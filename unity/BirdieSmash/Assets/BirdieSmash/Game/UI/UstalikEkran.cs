@@ -81,13 +81,8 @@ namespace BirdieSmash.Game
             Erisim.Etiket(sr, etk, "metin");
         }
 
-        // Ekran turu (Game/EkranTuru): ustalık listesini açık/kapalı kur ve sayfayı karta kaydır (karenin üstünde 12 pt pay).
+        // Ekran turu (Game/EkranTuruUstalik): ustalık listesini açık/kapalı kur.
         public bool UstalikTumTest { set { ustalikTum = value; } }
-        public bool EkranKaydir(string sinif)
-        {
-            var el = kok != null ? kok.Q(className: sinif) : null; var sv = el != null ? el.GetFirstAncestorOfType<ScrollView>() : null; if (sv == null) return false;
-            float y = el.ChangeCoordinatesTo(sv.contentContainer, Vector2.zero).y; sv.scrollOffset = new Vector2(0, Mathf.Max(0, y - 12)); return true;
-        }
 
         // Son maçlar formu (ProfilKur çağırır; sm boş değil). smYeni: oturumda son görülenden beri değişti (en yeni harf bir kez oturur).
         void ProfilForm(VisualElement c, List<Ayar.SonMac> sm, bool smYeni)
