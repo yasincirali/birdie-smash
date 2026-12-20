@@ -256,6 +256,7 @@ namespace BirdieSmash.Game
             var yu = yarimUygula; yarimUygula = null; if (yu != null) { tohum = yu.tohum; o.target = yu.target; }
             yarim = null; if (PlayerPrefs.HasKey(YarimMac.ANAHTAR)) PlayerPrefs.DeleteKey(YarimMac.ANAHTAR);   // yeni maç eski yarım maçı siler (menü bunu iki adımla sorar)
             macTohum = tohum; match = new Match(tohum, o); bool surdu = yu != null && match.DurumUygula(yu.durum); Basarim.MacBasla();
+            kartKarne = KartKarneKur(o);   // 2026-12-20 maç başı rakip kartı: aranızdaki karne, son skor, baş rakip (Hud.RakipKart)
             if (!o.ogr && o.dril == null && Ayar.HizTopla) match.hamHiz = new List<float>();   // 2026-12-14 (B4): ölçülmemiş oyuncunun vuruş hızı maçta toplanır (Core/HizOlcek.Pasif)
             Ayar.DenemeMacBasi(!(o.ogr || o.dril != null));   // 2026-12-14 kostüm denemesi: önceki maçta giyildiyse eski seçim döner (Kur okumadan önce)
             Kur(match); ekran = Ekran.Oyun; paused = false; Uyanik(true); ogrKayit = false; rakipKartT = o.ogr ? 0 : 1.5f; geriT = o.ogr || geriKapali ? 0 : GERI; erkenN = 0; System.Array.Clear(iskaN, 0, iskaN.Length); yerN = 0; yerTop = null; yardimN = 0; yardimTop = null; hazirN = 0; enerjiDolu = match.energy >= 1;
@@ -322,8 +323,30 @@ namespace BirdieSmash.Game
                 if (oi < on) { CourtView.Cevre = okt[oi].id; CourtView.CevreTur = oi; } else { CourtView.Cevre = null; CourtView.CevreTur = CourtView.MEKAN_ONLINE[oi - on]; }
             }
             mod = Mod.Online; onlineOturum = ot; onlineYol = Online.dereceli ? OnlineYol.Dereceli : UgsAg.Aktif ? OnlineYol.Oda : OnlineYol.GameCenter;
+            onlineRakipId = onlineYol == OnlineYol.GameCenter ? Online.RakipId() : null;   // 2026-12-20 arkadaş karnesi (maç sonunda bağlantı kopmuş olabilir)
             MacKur(seed++ * 7919 + (int)(Time.realtimeSinceStartup * 1000), o);
             if (onlineYol == OnlineYol.Dereceli) Derece.MacBasladi(ot.rakip);
+        }
+
+        // ---- Rakip karnesi kartı (2026-12-20, yasin "Hepsine başla"; öneri belgesi #2 ve #12) ----
+        // Maç başı rakip kartında tek satır: "Aranızda 2–1 · Son maç 19–21 · Baş rakip". Çevrimdışı rakip karnesi (Ayar.Karne;
+        // kariyer, Hızlı maç, Günün maçı, Usta yolu) ya da Game Center arkadaş maçında arkadaş karnesi ("Bu sezon 2–1 · toplam 5–3").
+        // İlk karşılaşmada satır yok (karne boş). Dereceli, oda ve bot maçında yok. Yazı maç başında bir kez kurulur (OnGUI okur).
+        public string kartKarne; string onlineRakipId;
+        string KartKarneKur(MatchOptions o)
+        {
+            if (o.ogr || o.dril != null || o.stil == null || mod == Mod.Bot || mod == Mod.Dril) return null;
+            if (mod == Mod.Online)
+            {
+                if (onlineYol != OnlineYol.GameCenter || string.IsNullOrEmpty(onlineRakipId)) return null;
+                var a = Ayar.ArkKarne(onlineRakipId); if (a == null || a.tg + a.ty == 0) return null;
+                return L.T("Bu sezon {0}–{1}", a.sg, a.sy) + " · " + L.T("toplam {0}–{1}", a.tg, a.ty);
+            }
+            string k = Ayar.KarneAnahtar(o.stil); int g, y; if (!Ayar.Karne(k, out g, out y)) return null;
+            string s = L.T("aranızda {0}–{1}", g, y); if (s.Length > 0) s = char.ToUpper(s[0]) + s.Substring(1);
+            int sa, sb; if (Ayar.KarneSon(k, out sa, out sb)) s += " · " + L.T("Son maç {0}", sa + "–" + sb);
+            if (k == Ayar.BasRakip()) s += " · " + L.T("Baş rakip");
+            return s;
         }
 
         // Bot rakip (2026-12-14, profil değerlendirmesi C4: "rakip bulunamazsa maç yok"). Dereceli arama sonuçsuz kalınca ya da
@@ -392,6 +415,13 @@ namespace BirdieSmash.Game
                 DereceliOdulVer(won, M);   // 2026-12-14: dereceli Tüy/XP (arkadaş ve oda maçı ödülsüz kalır: iki telefonla kasılmasın)
             }
             else UgsSira.Gonder(Derece.Ben.kupa);   // 2026-11-28: oda/Game Center maçı kupayı değiştirmez ama oyuncuyu "tüm oyuncular" sıralamasına yazar
+            // 2026-12-20 arkadaş karnesi (Core/RakipKarne, öneri belgesi #12): Game Center maçı rakibin kimliğiyle sezonluk ve toplam
+            // yazılır; başlık bu sezonun karnesini söyler. Ödül yok (kupa istemciye güveniyor). Kimlik yoksa (eski köprü) yazılmaz.
+            if (onlineYol == OnlineYol.GameCenter && !string.IsNullOrEmpty(onlineRakipId))
+            {
+                Ayar.ArkKarneYaz(onlineRakipId, onlineOturum != null && onlineOturum.rakip != null ? onlineOturum.rakip.ad : M.RakipAd(false), won); Ayar.KaydetSonra();
+                var ak = Ayar.ArkKarne(onlineRakipId); if (ak != null) bittiUst += " · " + L.T("Bu sezon {0}–{1}", ak.sg, ak.sy);
+            }
             bittiKart = Ozet.Kartlar(M); bittiBilgi = ""; bittiIpucu = null; hud.ayrinti = false;
             if (odul != null && odul.ek.Count > 0) bittiBilgi = L.T("Ödüller: {0}", string.Join(" · ", odul.ek.ConvertAll(q => L.Cumle(q)).ToArray()));
             // 2026-12-14 (profil değerlendirmesi C4): ana düğme maçın geldiği yola (dereceli kuyruğu "Yeni arkadaş maçı"yla Game Center'a gidiyordu).
@@ -665,7 +695,9 @@ namespace BirdieSmash.Game
             ekran = Ekran.Bitti; Uyanik(false); var M = match; bittiIlk = M.ilk; sfx.MacSonu(won); sfx.Ugultu(false, 0);
             if (won) Ayar.wins++;
             // 2026-11-20: üretilmiş rakip (Core/Rakipler) altı adlı rakibin karnesine yazılmaz.
-            if (mod != Mod.Dril && M.ogr == null && M.stil != null) { Ayar.KarneYaz(Ayar.KarneAnahtar(M.stil), won); Ayar.SonMacYaz(won, M.sc[0], M.sc[1], Ayar.zorluk); }   // rakip karnesi (Ayar.Karne): antrenman ve Sonsuz sayılmaz
+            // 2026-12-20 (öneri belgesi #2): baş rakip maçtan ÖNCE okunur ("Baş rakibini yendin"); son skor maç başı kartı için.
+            string karneA = mod != Mod.Dril && M.ogr == null && M.stil != null ? Ayar.KarneAnahtar(M.stil) : null, basOnce = karneA != null ? Ayar.BasRakip() : null;
+            if (karneA != null) { Ayar.KarneYaz(karneA, won); Ayar.KarneSonYaz(karneA, M.sc[0], M.sc[1]); Ayar.SonMacYaz(won, M.sc[0], M.sc[1], Ayar.zorluk); }   // rakip karnesi (Ayar.Karne): antrenman ve Sonsuz sayılmaz
             if (!M.easy && M.ogr == null) Ayar.kosIpucu = true;   // Hud.KosIpucu: koşu sende ilk maç ipucu bir kez
             // Beceri unvanı (2026-11-07 inceleme): maçtan önceki kazanılmış beceri unvanları; maç sonu kartı yeni açılanı tek satırla söyler.
             var beceri0 = Ayar.ilerleme != null ? Karakter.BeceriKazanilan(Ayar.ilerleme) : null;
@@ -755,6 +787,10 @@ namespace BirdieSmash.Game
             // birebir kopyası olduğu için orada değiştirilmez.
             int hik = won ? M.MacHikaye() : 0;
             bittiBas = hik == 1 ? L.T("Geri dönüş") : hik == 2 ? L.T("Kıl payı") : won ? (L.Tr ? "Galibiyet" : L.T("@Galibiyet")) : L.T("Bu sefer rakip aldı");
+            // Yakın kayıp (2026-12-20, öneri belgesi #5): en çok 2 sayı farkla yenilgide başlık "Çok yakındı", alt notun başında fark;
+            // ana düğme aşağıda Rövanş olur. Suçlayıcı söz yok; ipucu satırı (Ozet.Ipucu) tek çareyi ayrıca söyler.
+            int yakin = Ozet.YakinKayip(M, won);
+            if (yakin > 0) { bittiBas = L.T("Çok yakındı"); bittiAltNot = L.T(yakin == 1 ? "Fark yalnız 1 sayı." : "Fark yalnız 2 sayı."); }
             if (kNot != "") { if (kariyerIlk) bittiAcilan = L.Cumle(kNot) + dunyaEk; else bittiAltNot = L.Cumle(kNot); }
             if (hik == 1) bittiAltNot = (bittiAltNot != null ? bittiAltNot + " " : "") + L.T("{0}–{1} gerideyken döndün.", M.geriBen, M.geriRakip);
             if (yumusadi && Ayar.zorluk <= 1) bittiAltNot = (bittiAltNot != null ? bittiAltNot + " " : "") + L.T("Sıradaki maçta rakip biraz yavaşlayacak.");
@@ -770,7 +806,9 @@ namespace BirdieSmash.Game
             else if (bittiUst == null && M.ogr == null) bittiUst = L.T("Hızlı maç") + " · " + L.T("Rakip") + " " + M.RakipAd(false);
             // Karne başlığa (2026-11-11 inceleme, fikir 23:05 #2): ilk maçta yazılmaz (1–0 bilgi değil), sonra "· aranızda 3–1".
             int kG, kY; if (bittiUst != null && mod != Mod.Dril && M.ogr == null && M.stil != null && Ayar.Karne(Ayar.KarneAnahtar(M.stil), out kG, out kY) && kG + kY >= 2)
-                bittiUst += " · " + L.T("aranızda {0}–{1}", kG, kY);
+                bittiUst += " · " + L.T("aranızda {0}–{1}", kG, kY) + (karneA != null && karneA == Ayar.BasRakip() ? " · " + L.T("baş rakip") : "");
+            // Baş rakibi yenmek (2026-12-20): alt notun başına tek cümle (ödül yok; etiket karne yetişince kendiliğinden düşer).
+            if (won && basOnce != null && basOnce == karneA) bittiAltNot = L.T("Baş rakibini yendin.") + (bittiAltNot != null ? " " + bittiAltNot : "");
             var bitenler = new List<string>(); foreach (var g in M.gorevler) if (g.bitti) bitenler.Add(L.Cumle(g.ad));
             // Sıfır sayaçlar yazılmaz (2026-11-07 inceleme, fikir 14:06 #5): "0 aldatma · 0 tepeden" oyuncuya "bunları yapmadın" diyor ve
             // asıl satırı (ralli, smaç) kalabalıkta kaybettiriyordu. Rakip ve görev hep; kalanlar yalnız > 0, sabit sırayla (ralli, smaç,
@@ -804,6 +842,10 @@ namespace BirdieSmash.Game
             if (odul != null && odul.ek.Count > 0) bittiBilgi = L.T("Ödüller: {0}", string.Join(" · ", odul.ek.ConvertAll(q => L.Cumle(q)).ToArray())) + "\n" + bittiBilgi;
             bittiDugme = L.Cumle(Career.AgainLabel(M.stil.kariyer >= 0, won, Ayar.ilerleme.HepsiBitti ? -1 : Ayar.ilerleme.Siradaki()));
             if (mod == Mod.Usta) bittiDugme = won ? L.T(Ayar.UstaZor ? "Sıradaki Usta basamağı" : "Sıradaki basamak") : L.T("Tekrar dene");
+            // 2026-12-20 (öneri belgesi #2): kariyer ve Usta yolunda yakın kayıptan sonra ana düğme "Rövanş" (aynı basamak, aynı rakip;
+            // davranış "Tekrar dene" ile aynı, yalnız ad). Kariyerde alt satır zaten yer · rakip adını söyler.
+            if (yakin > 0 && M.ogr == null && (mod == Mod.Normal && KariyerVeri.Var(M.stil.kariyer) || mod == Mod.Usta && M.stil.usta >= 0))
+                bittiDugme = string.IsNullOrEmpty(bittiDugmeAlt) ? L.T("Rövanş · {0}", M.RakipAd(false)) : L.T("Rövanş");
             // Rövanş (2026-11-07 inceleme, fikir 14:06 #2): Hızlı maç yenilgisinde ana düğme aynı rakibi (tarz + saha) yeniden getirir,
             // yeni tohumla. Yenilginin hemen ardındaki "bu sefer yenerim" en güçlü geri dönüş anı; rakip değişince öğrenilen boşa gidiyordu.
             // Yeni düğme yok (maç sonu tek ana düğme kuralı). Galibiyette bugünkü gibi yeni rastgele rakip. Kariyer/Usta/Günün maçı değişmez.

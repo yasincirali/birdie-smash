@@ -346,7 +346,7 @@ static class BotMac
         Baskilar();   // 2026-10-29 baskı, drive düellosu, file önü kill (ayrı satır)
         Yardimlar();   // 2026-10-29 kayıpta rakip yumuşar (ayrı satır)
         Console.WriteLine("görev tamamlandı: " + gorevN + " kez");
-        Antrenman(); TamAntrenman(); Kariyer(); Ekipman(); Devirler(); Ozetler(); YenilgiIpuclari(); Gezintiler(); Veri(); Ilerlemeler(); Imzalar(); EkipmanV2(); Tarzlar();
+        Antrenman(); TamAntrenman(); Kariyer(); Ekipman(); Devirler(); Ozetler(); RakipKarneleri(); YenilgiIpuclari(); Gezintiler(); Veri(); Ilerlemeler(); Imzalar(); EkipmanV2(); Tarzlar();
         Turlar34(); Drillar(); MacSayisilari(); MacHikayeleri(); Gunlukler(); UstaYollari(); Karakterler(); HedefEsya(); DolapSayim(); Gelisimler(); Efsaneler(); SmacHareketleri(); KozmetikGosterim(); Aldatmalar(); Pencereler(); FizikOlcumleri(); AyakIsleri();
         KosuYonleri();   // 2026-10-27 ekran/kosu (ayrı satır)
         VurusTutarliligi();   // 2026-10-27 ekran/kosu
@@ -682,6 +682,52 @@ static class BotMac
         int en = say.Count == 0 ? 0 : say.Values.Max();
         if (kayip >= 10 && en > kayip * .85) Fail("yenilgi ipucu tek cümleye yığıldı: " + string.Join(", ", say.Select(x => x.Key + " " + x.Value)));
         Console.WriteLine("yenilgi ipucu (" + kayip + " kayıp): " + string.Join(" | ", say.Select(x => x.Key + "… " + x.Value)));
+    }
+    // 2026-12-20 rakip karnesi, baş rakip, son skor, arkadaş karnesi (Core/RakipKarne), yakın kayıp ve en çok kaçan vuruş (Core/Ozet,
+    // Dril.Oner). Öneri belgesi #2, #5, #12 (yasin "Hepsine başla").
+    static void RakipKarneleri()
+    {
+        string k = "nova:1:4;u_Ece:0:3;vex:2:2";
+        if (RakipKarne.BasRakip(k) != "nova") Fail("baş rakip en çok yenen olmalı: " + RakipKarne.BasRakip(k));
+        if (RakipKarne.BasRakip("nova:4:4;vex:0:2") != null) Fail("eşik altı ya da yenilgi ≤ galibiyet baş rakip olmamalı");
+        if (RakipKarne.BasRakip("u_Ece:0:3;nova:1:3") != "u_Ece") Fail("eşitlikte önce gelen (en yeni) baş rakip");
+        if (RakipKarne.BasRakip("bozuk;nova:x:5;;") != null) Fail("bozuk kayıt baş rakip vermemeli");
+        string son = RakipKarne.SonSkorYaz("", "nova", 19, 21); son = RakipKarne.SonSkorYaz(son, "u_Ece", 21, 15); son = RakipKarne.SonSkorYaz(son, "nova", 21, 19);
+        int a, b; if (!RakipKarne.SonSkor(son, "nova", out a, out b) || a != 21 || b != 19 || son.Split(';').Length != 2 || !son.StartsWith("nova:")) Fail("son skor güncellenmeli ve başa geçmeli: " + son);
+        if (RakipKarne.SonSkor(son, "vex", out a, out b)) Fail("olmayan rakibin son skoru");
+        for (int i = 0; i < 60; i++) son = RakipKarne.SonSkorYaz(son, "r" + i, i, 0);
+        if (son.Split(';').Length != RakipKarne.SON_SINIR) Fail("son skor sınırı");
+        // arkadaş karnesi: sezon sayaçları yeni sezonda sıfır, toplam sürer; kimlik ':' taşır (gamePlayerID), ad temizlenir
+        string ak = RakipKarne.ArkYaz("", "A:_123", "Ali\tVeli", true, 3); ak = RakipKarne.ArkYaz(ak, "A:_123", "Ali", false, 3); ak = RakipKarne.ArkYaz(ak, "A:_999", "Can", true, 3);
+        var x = RakipKarne.ArkBul(ak, "A:_123", 3); if (x == null || x.sg != 1 || x.sy != 1 || x.tg != 1 || x.ty != 1 || x.ad != "Ali") Fail("arkadaş karnesi sezon/toplam");
+        var y4 = RakipKarne.ArkBul(ak, "A:_123", 4); if (y4 == null || y4.sg != 0 || y4.sy != 0 || y4.tg != 1 || y4.ty != 1) Fail("yeni sezonda sezon karnesi sıfır, toplam kalmalı");
+        ak = RakipKarne.ArkYaz(ak, "A:_123", null, true, 4); var z = RakipKarne.ArkBul(ak, "A:_123", 4); if (z.sg != 1 || z.sy != 0 || z.tg != 2 || z.ad != "Ali") Fail("yeni sezonun ilk maçı");
+        var sl = RakipKarne.SezonListesi(ak, 4); if (sl.Count != 1 || sl[0].id != "A:_123") Fail("sezon listesi yalnız bu sezon oynananlar");
+        var sl3 = RakipKarne.SezonListesi(RakipKarne.ArkYaz(RakipKarne.ArkYaz("", "p1", "B", false, 3), "p2", "C", true, 3), 3); if (sl3.Count != 2 || sl3[0].id != "p2") Fail("sezon listesi galibiyet farkına göre");
+        if (RakipKarne.ArkYaz("x", "", "Ad", true, 1) != "x" || RakipKarne.ArkYaz(null, "\t\n", "Ad", true, 1) != "") Fail("boş kimlik yazılmamalı");
+        string cok = ""; for (int i = 0; i < 60; i++) cok = RakipKarne.ArkYaz(cok, "p" + i, "A", true, 1);
+        if (RakipKarne.ArkOku(cok, 1).Count != RakipKarne.ARK_SINIR || RakipKarne.ArkBul(cok, "p0", 1) != null || RakipKarne.ArkBul(cok, "p59", 1) == null) Fail("arkadaş sınırı en eskiyi düşürmeli");
+        // yakın kayıp: en çok 2 sayı fark, yalnız yenilgi, antrenman değil
+        var M = new Match(41, new MatchOptions { easy = true, target = 11 }); M.sc[0] = 9; M.sc[1] = 11;
+        if (Ozet.YakinKayip(M, false) != 2 || Ozet.YakinKayip(M, true) != 0) Fail("yakın kayıp 2 sayı");
+        M.sc[0] = 8; if (Ozet.YakinKayip(M, false) != 0) Fail("3 sayı fark yakın değil");
+        M.sc[0] = 29; M.sc[1] = 30; if (Ozet.YakinKayip(M, false) != 1) Fail("tavanda 1 sayı yakın kayıp");
+        // en çok kaçan vuruş: ipucu ve ders aynı vuruştan; eşik 2; dışarılarımdan önce; imza ipucu hâlâ önce
+        object o; var V = new Match(42, new MatchOptions { easy = true, target = 5 }); V.kacan["drop"] = 1; V.outsBen = 2;
+        if (Ozet.Neden(V) != Ozet.NEDEN_DISARI) Fail("eşik altı kaçan vuruş neden olmamalı");
+        V.kacan["drop"] = 3; V.kacan["clear"] = 2;
+        if (Ozet.Neden(V) != Ozet.NEDEN_VURUS || Ozet.Ipucu(V, false, out o) != Ozet.KACAN_IPUCU[2] || (int)o != 3) Fail("en çok kaçan drop ipucu: " + Ozet.Ipucu(V, false, out o));
+        if (Dril.Oner(V, false, new Ilerleme()) != "drop") Fail("en çok kaçan drop: ders drop olmalı, " + Dril.Oner(V, false, new Ilerleme()));
+        var pD = new Ilerleme(); pD.DrilKaydet("drop", 3); if (Dril.Oner(V, false, pD) == "drop") Fail("üç yıldızlı drop önerildi");
+        V.kacan["smash"] = 3; if (Ozet.Ipucu(V, false, out o) != Ozet.KACAN_IPUCU[0] || Dril.Oner(V, false, new Ilerleme()) != "duz_smac") Fail("eşitlikte sıradaki ilk (smaç)");
+        if (Ozet.Ipucu(V, true, out o) != null) Fail("galibiyette kaçan vuruş ipucu olmamalı");
+        if (Ozet.KACAN_SIRA.Length != Ozet.KACAN_DERS.Length || Ozet.KACAN_SIRA.Length != Ozet.KACAN_IPUCU.Length) Fail("kaçan vuruş tabloları aynı boyda olmalı");
+        foreach (var d in Ozet.KACAN_DERS) if (Dril.Bul(d) == null) Fail("kaçan vuruş dersi yok: " + d);
+        var heads = new HashSet<string>(); foreach (var t in Ozet.KACAN_IPUCU) heads.Add(t.Substring(0, 14)); if (heads.Count != Ozet.KACAN_IPUCU.Length) Fail("kaçan ipuçları ilk 14 harfte ayrışmalı (dağılım ölçümü)");
+        // gerçek maçta sayaç: bot maçlarında en az bir tür sayılır, servis sayılmaz
+        int top = 0; for (int m = 0; m < 6; m++) { var R = new Match(1500 + m, new MatchOptions { easy = true, stil = Match.KariyerRakip(1), target = 11 }); int g = 0; while (!R.over && g++ < 60 * 60 * 40) { Bot(R, 1f / 60f, .2); R.Update(1f / 60f); R.events.Clear(); } foreach (var v in R.kacan.Values) top += v; }
+        if (top == 0) Fail("bot maçlarında hiç kaçan vuruş sayılmadı");
+        Console.WriteLine("rakip karnesi: baş rakip, son skor (sınır " + RakipKarne.SON_SINIR + "), arkadaş karnesi sezonluk; yakın kayıp ≤" + Ozet.YAKIN_FARK + "; 6 bot maçında kaçan vuruş " + top);
     }
     static void Ozetler()
     {

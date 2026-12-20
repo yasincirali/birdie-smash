@@ -1369,7 +1369,12 @@ namespace BirdieSmash.Game
             // HTML rkGir: yukarıdan 10 px, solarak, .22 sn (hareketi azaltta anında)
             float gk = Ayar.reduce ? 1 : Mathf.Clamp01((1.5f - root.rakipKartT) / .22f); gk = 1 - (1 - gk) * (1 - gk); float y0 = y; y -= (1 - gk) * 10 * u;
             GUI.contentColor = GUI.backgroundColor = new Color(1, 1, 1, gk);
-            var st = M.stil; float w = ColW, x = ColX, h = 92 * u; var r = new Rect(x, y, w, h); blocks.Add(r); GUI.Box(r, GUIContent.none, card);
+            var st = M.stil; float w = ColW, x = ColX, h = 92 * u;
+            // 2026-12-20 rakip karnesi satırı (GameRoot.kartKarne, öneri belgesi #2/#12): yer satırının altında, sarmalı; kart o kadar uzar.
+            if (leftWrap == null || leftWrapTaban != left) { leftWrap = new GUIStyle(left) { wordWrap = true }; leftWrapTaban = left; }
+            string kk = root.kartKarne; var kkSt = kk != null ? Stil(leftWrap, Mathf.RoundToInt(12 * fu)) : null;
+            float kkH = kk != null ? Mathf.Max(18 * u, kkSt.CalcHeight(Ic(kk), w - 24 * u)) + 2 * u : 0; h += kkH;
+            var r = new Rect(x, y, w, h); blocks.Add(r); GUI.Box(r, GUIContent.none, card);
             var oc = Kit.Hex(Match.OpRenk(st, Ayar.FORMA)); oc.a = gk; GUI.color = oc; GUI.DrawTexture(new Rect(x, y, 6 * u, h), Texture2D.whiteTexture); GUI.color = Color.white;
             // Güç (2026-11-14 hikâye, Core/Hikaye): kariyer basamağında adın sağında, kartın tek sayısı; yazı önbellekli (OnGUI kare
             // başına iki kez geçer). Ad kısa (en uzun "Blaze"), sağdaki sayı ona değmez; adın kutusu sayının solunda biter.
@@ -1390,11 +1395,12 @@ namespace BirdieSmash.Game
                 kartSatir = laf ? "“" + L.T(root.girisLaf) + "”" : im != null ? L.T(im.ad) + ": " + L.T(im.cevap) : L.T(st.ipucu);
             }
             Etk(new Rect(x + 16 * u, y + 34 * u, w - 24 * u, 18 * u), kartYer, left);
+            if (kk != null) Etk(new Rect(x + 16 * u, y + 52 * u, w - 24 * u, kkH - 2 * u), kk, kkSt);
             // Patron (final): ipucu yerine imza vuruşu ve cevabı (tasarım §3.3: kart rakibin tek fikrini söyler; finalde o fikir imzadır)
             // Rakip girişi (ilk kez, GameRoot.GirisKur): giriş süresince tarzın lafı tırnakla, sonra imza/ipucu satırı.
             if (leftWrap == null || leftWrapTaban != left) { leftWrap = new GUIStyle(left) { wordWrap = true }; leftWrapTaban = left; }
             if (leftBWrap == null || leftBWrapTaban != leftB) { leftBWrap = new GUIStyle(leftB) { wordWrap = true }; leftBWrapTaban = leftB; }
-            Etk(new Rect(x + 16 * u, y + 54 * u, w - 24 * u, 36 * u), kartSatir, Stil(laf ? leftBWrap : leftWrap, Mathf.RoundToInt((laf ? 14 : 12) * fu)));
+            Etk(new Rect(x + 16 * u, y + 54 * u + kkH, w - 24 * u, 36 * u), kartSatir, Stil(laf ? leftBWrap : leftWrap, Mathf.RoundToInt((laf ? 14 : 12) * fu)));
             GUI.contentColor = GUI.backgroundColor = Color.white;
             if (Event.current.type == EventType.MouseDown && r.Contains(Event.current.mousePosition) ) { if (root.girisT > 0) root.GirisAtla(); else root.rakipKartT = 0; }   // dokununca hemen kapanır
             return y0 + h + 8 * u;

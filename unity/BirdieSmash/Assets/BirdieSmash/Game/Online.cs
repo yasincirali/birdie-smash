@@ -26,6 +26,8 @@ namespace BirdieSmash.Game
         [DllImport("__Internal")] static extern int BirdieOnlineArkadaslar(byte[] tampon, int kapasite);
         [DllImport("__Internal")] static extern void BirdieOnlineDavet(string id, string mesaj);
         [DllImport("__Internal")] static extern void BirdieOnlineArkadasEkle();
+        [DllImport("__Internal")] static extern int BirdieOnlineRakipId(byte[] tampon, int kapasite);
+        static int YerelRakipId(byte[] t) { try { return BirdieOnlineRakipId(t, t.Length); } catch { return 0; } }
         static void YerelArkYukle() { try { BirdieOnlineArkadasYukle(); } catch { } }
         static int YerelArkDurum() { try { return BirdieOnlineArkadasDurum(); } catch { return ARK_YOK; } }
         static int YerelArkadaslar(byte[] t) { try { return BirdieOnlineArkadaslar(t, t.Length); } catch { return 0; } }
@@ -49,6 +51,7 @@ namespace BirdieSmash.Game
         static int YerelArkadaslar(byte[] t) { return 0; }
         static void YerelDavet(string id, string m) { }
         static void YerelArkEkle() { }
+        static int YerelRakipId(byte[] t) { return 0; }
 #endif
         const int BOS = 0, ARIYOR = 1, BAGLI = 2;
         // 2026-11-27: iki taşıma, tek oturum katmanı. Kodlu oda (UgsAg, Relay) açıksa o, yoksa Game Center; ikisi aynı anda açılmaz
@@ -65,12 +68,15 @@ namespace BirdieSmash.Game
         // Durum köprüyle aynı: 0 istenmedi, 1 yükleniyor, 2 hazır, 3 izin yok, 4 kullanılamıyor (giriş yok, iOS 14.5 altı).
         public const int ARK_ISTENMEDI = 0, ARK_YUKLENIYOR = 1, ARK_HAZIR = 2, ARK_IZIN_YOK = 3, ARK_YOK = 4;
         public struct Arkadas { public string id, ad; }
-        public static int ArkadasDurum { get { return YerelArkDurum(); } }
+        public static int ArkadasDurum { get { return TurArkadas != null ? ARK_HAZIR : YerelArkDurum(); } }
+        // 2026-12-20 yalnız ekran turu (EkranTuruKarne): Linux'ta Game Center yok; örnek arkadaş listesi. Oyunda hep null.
+        public static System.Collections.Generic.List<Arkadas> TurArkadas;
         // Girişten sonra listeyi ister (giriş yoksa önce giriş). İkinci çağrı listeyi yeniler.
         public static void ArkadasYukle() { Giris(ok => { if (ok) YerelArkYukle(); }); }
         static readonly byte[] arkTampon = new byte[16384];
         public static System.Collections.Generic.List<Arkadas> Arkadaslar()
         {
+            if (TurArkadas != null) return new System.Collections.Generic.List<Arkadas>(TurArkadas);
             var l = new System.Collections.Generic.List<Arkadas>(); int n = YerelArkadaslar(arkTampon); if (n <= 0) return l;
             foreach (var satir in System.Text.Encoding.UTF8.GetString(arkTampon, 0, n).Split('\n'))
             {
@@ -80,6 +86,10 @@ namespace BirdieSmash.Game
             l.Sort((a, b) => string.Compare(a.ad, b.ad, StringComparison.CurrentCultureIgnoreCase));
             return l;
         }
+        // 2026-12-20 arkadaş karnesi: Game Center maçındaki rakibin gamePlayerID'si (arkadaş listesindeki id ile aynı); yoksa null.
+        // Yalnız Game Center taşımasında anlamlı (kodlu oda ve dereceli UGS'dir); GameRoot maç kurulurken okur.
+        static readonly byte[] idTampon = new byte[256];
+        public static string RakipId() { if (UgsAg.Aktif) return null; int n = YerelRakipId(idTampon); return n > 0 ? System.Text.Encoding.UTF8.GetString(idTampon, 0, n) : null; }
         // Arkadaşa maç isteği: alıcısı seçili eşleştirme sayfası; davet onun telefonuna bildirim olarak gider.
         public static void Davet(string id, string mesaj) { Kapat(); Giris(ok => { if (ok) YerelDavet(id, mesaj); }); }
         public static void ArkadasEkle() { Giris(ok => { if (ok) YerelArkEkle(); }); }

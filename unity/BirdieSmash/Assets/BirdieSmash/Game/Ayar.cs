@@ -5,6 +5,8 @@
 //   tuytop_hizli_rakip (2026-11-11) Hızlı maçta seçilen rakip tarzı (stil id); boş = rastgele
 //   tuytop_son_maclar (2026-11-14) son 10 maç "g:ben:rakip:zorluk;…" (SonMaclar / SonMacYaz); iCloud METIN listesinde
 //   tuytop_karne (2026-11-11) rakip başına sonuç "stil:galibiyet:yenilgi;…" (Karne / KarneYaz); iCloud METIN listesinde
+//   tuytop_karne_son (2026-12-20) rakip başına son skor "stil:ben-rakip;…" (KarneSon); iCloud METIN listesinde
+//   tuytop_ark_karne (2026-12-20) Game Center arkadaş karnesi, sezonluk + toplam (Core/RakipKarne); yalnız cihazda
 //   tuytop_puan     mağaza puanı istenme sayısı (0..3, HTML puanBak ile ortak)
 //   tuytop_ilerleme (2026-10-26, kariyer haritası) JSON {v, tur: [[maske×6]×4]} (Core/Ilerleme: yıldız bit maskesi). İlk
 //                   açılışta tuytop_v2.kariyer'den taşınır; tuytop_v2.kariyer yazılmaya devam eder (= Tur 1'de geçilen
@@ -140,6 +142,16 @@ namespace BirdieSmash.Game
             foreach (var p in Str(KARNE, "").Split(';')) { if (p.Length == 0 || p.StartsWith(stil + ":")) continue; sb.Append(';').Append(p); }
             try { PlayerPrefs.SetString(KARNE, sb.ToString()); } catch { }
         }
+        // 2026-12-20 (öneri belgesi #2, #12; Core/RakipKarne): baş rakip, son skor (tuytop_karne_son, iCloud METIN listesinde) ve
+        // Game Center arkadaş karnesi (tuytop_ark_karne, yalnız cihazda).
+        public const string KARNE_SON = "tuytop_karne_son", ARK_KARNE = "tuytop_ark_karne";
+        public static string BasRakip() { return BirdieSmash.Core.RakipKarne.BasRakip(Str(KARNE, "")); }
+        public static bool KarneSon(string anahtar, out int ben, out int rakip) { return BirdieSmash.Core.RakipKarne.SonSkor(Str(KARNE_SON, ""), anahtar, out ben, out rakip); }
+        public static void KarneSonYaz(string anahtar, int ben, int rakip) { try { PlayerPrefs.SetString(KARNE_SON, BirdieSmash.Core.RakipKarne.SonSkorYaz(Str(KARNE_SON, ""), anahtar, ben, rakip)); } catch { } }
+        static int SezonNo { get { return BirdieSmash.Core.Sezon.No(System.DateTime.UtcNow); } }
+        public static BirdieSmash.Core.RakipKarne.Arkadas ArkKarne(string id) { return BirdieSmash.Core.RakipKarne.ArkBul(Str(ARK_KARNE, ""), id, SezonNo); }
+        public static void ArkKarneYaz(string id, string ad, bool won) { try { PlayerPrefs.SetString(ARK_KARNE, BirdieSmash.Core.RakipKarne.ArkYaz(Str(ARK_KARNE, ""), id, ad, won, SezonNo)); } catch { } }
+        public static System.Collections.Generic.List<BirdieSmash.Core.RakipKarne.Arkadas> ArkSezon() { return BirdieSmash.Core.RakipKarne.SezonListesi(Str(ARK_KARNE, ""), SezonNo); }
         // Son maçlar (2026-11-14 inceleme, fikir 07:05 #1): Profil'de toplamlar hep artar, gelişimi göstermez; Kolay'dan Orta'ya
         // geçen oyuncu "farkı kapatıyor muyum" sorusunun cevabını son 10 maçta okur. Karne ile aynı maçlar sayılır (antrenman,
         // görev, Sonsuz yok). Biçim "g:ben:rakip:zorluk;…", en yeni başta, en çok 10. iCloud METIN listesinde. Seri/alev/kıyas yok.
