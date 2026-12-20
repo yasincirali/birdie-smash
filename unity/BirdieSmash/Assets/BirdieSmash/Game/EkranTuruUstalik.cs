@@ -16,7 +16,9 @@ namespace BirdieSmash.Game
         {
             var ui = root != null ? root.ui : null; if (ui == null) { rap.AppendLine("ustalık: menü yok"); yield break; }
             var p0 = Ayar.ilerleme; string d0 = Ayar.dil, sm0 = PlayerPrefs.GetString(Ayar.SON_MACLAR, "");
-            Ayar.antrenman = true;
+            // açılış perdesi kalksın (r457: boş durum karesi açılış ekranını çekmişti; MenuTuru ile aynı bekleme)
+            { float t0 = Time.realtimeSinceStartup; while (root.HudKatman != null && root.HudKatman.PerdeVar && Time.realtimeSinceStartup - t0 < 12) yield return null; }
+            Ayar.antrenman = true; ui.Kirlet(); yield return Bekle(30);
             // boş durum: yeni oyuncu (maç yok) → kart yok
             Ayar.ilerleme = new Ilerleme(); PlayerPrefs.SetString(Ayar.SON_MACLAR, ""); Ayar.dil = "en"; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(Sekme.Profil); yield return Bekle(20);
             rap.AppendLine("ustalık boş: kart " + (ui.ProfilKaydir("ustalik-kart") ? "VAR (olmamalı)" : "yok")); yield return Cek("ust_bos_en");
