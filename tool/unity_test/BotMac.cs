@@ -3225,7 +3225,7 @@ static class BotMac
     static void GorevSandiklari()
     {
         int K = GorevSandik.KAPASITE;
-        if (K != 12 || GorevSandik.FIYAT_TAVAN != 300 || GorevSandik.TUY != 200) Fail("sandık: varsayılan sayılar değişti (onaylanmadı; değiştiren bu satırı da günceller)");
+        if (K != 12 || GorevSandik.FIYAT_TAVAN != 300 || GorevSandik.TUY != 200) Fail("sandık: sayılar değişti (yasin 20 Ara: 12 görev, 300 Tüy; değiştiren bu satırı da günceller)");
         foreach (var kat in Kozmetik.KAT) if (kat == "sandik" || kat == "sandik_bas") Fail("sandık: önek bir kozmetik kategorisiyle çakışıyor");
         foreach (var y in Gear.MODEL_YUVA) if (y == "sandik" || y == "sandik_bas") Fail("sandık: önek bir ekipman yuvasıyla çakışıyor");
         if (Array.IndexOf(GorevSandik.KATLAR, Kozmetik.SMAC) >= 0 || Array.IndexOf(GorevSandik.KATLAR, Kozmetik.MODEL) >= 0) Fail("sandık: satılmayan/tavan üstü kategori");
@@ -3266,7 +3266,7 @@ static class BotMac
         var kc = new BellekKayit(); var gc = new Gear(kc, 0); gc.eko.xp = Gear.Sv30Xp(); GorevSandik.Baslat(gc, 0); var cesit = new HashSet<string>(); int deger = 0;
         for (int i = 0; i < 12; i++) { var x = GorevSandik.Ac(gc, (i + 1) * K); if (x == null) { Fail("sandık: Sv 30 açılış"); break; } if (x.Esya) { cesit.Add(x.kat); deger += x.oge.fiyat; } else deger += x.tuy; }
         if (cesit.Count < 4) Fail("sandık: ilk 12 sandık " + cesit.Count + " kategoriye düştü (çeşitlilik)");
-        Console.WriteLine("görev sandığı: " + K + " görev, eşya ≤ " + GorevSandik.FIYAT_TAVAN + " Tüy ya da " + GorevSandik.TUY + " Tüy (varsayılan, onaylanmadı); Sv 30'da ilk 12 sandık " + cesit.Count + " kategori, ortalama değer " + deger / 12 + " Tüy");
+        Console.WriteLine("görev sandığı: " + K + " görev, eşya ≤ " + GorevSandik.FIYAT_TAVAN + " Tüy ya da " + GorevSandik.TUY + " Tüy (yasin onayı 20 Ara); Sv 30'da ilk 12 sandık " + cesit.Count + " kategori, ortalama değer " + deger / 12 + " Tüy");
     }
 
     // 2026-12-19 dereceli maç sonu anı (Core/LigAni): yerleşme, yerleşme bitti, kupa, kademe ±, terfi; lig çubuğu oranı.

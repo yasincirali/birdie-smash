@@ -6,7 +6,7 @@
 //    da ödül kaybolmaz), sonra an oynar: sandık üç kez sallanır (.36 sn), kapak menteşesinden kalkıp söner (.26 sn, sahnenin içinde kalır: başlığın üstüne binmez), eşya kartı
 //    büyüyerek çıkar (.26 sn); ses: seçim tıkı + ödül arpeji, titreşim "win". Eşyada "Dolap'ta gör" (sayfası açılır, vitrinde
 //    giydirilir), Tüy'de kapanınca şeride uçar. Hareketi azalt: sallanma ve kapak yok, kart .2 sn'de solarak gelir.
-//  - Menü çubuğunun "hazır" noktası işi (ayrı thread) için kanca: SandikHazir().
+//  - Dolu sandık Oyna sekmesinin "hazır" noktasını yakar (Game/UI/HazirNokta.cs, kimlik "gorev_sandigi"); açılınca söner.
 // Çizim Painter2D ile (yeni doku/PNG yok): gövde güneş sarısı, kuşak koyu sarı, kontur CTA mürekkebi; kapak ayrı öğe ki dönebilsin.
 using System;
 using UnityEngine;
@@ -23,7 +23,7 @@ namespace BirdieSmash.Game
         static readonly Color SANDIK_GOVDE = Kit.Hex("#FFC93C"), SANDIK_KUSAK = Kit.Hex("#E9A21E"), SANDIK_KONTUR = Kit.Hex("#1B2340"), SANDIK_KILIT = Kit.Hex("#C9EE4B");
 
         // Ekran turu (Game/EkranTuruSandik.cs) için: son kurulan satırdan anı açar, "Sandığı aç"a basar. Oyuncu yolu aynı yöntemler.
-        VisualElement sandikK, sandikSatirSon; Action sandikAcEylem;
+        VisualElement sandikK, sandikSatirSon; Action sandikAcEylem; static bool sandikNoktaKayitli;
         public bool SandikAniAc() { if (sandikK == null || sandikK.panel == null) return false; SandikAni(sandikK, sandikSatirSon); return true; }
         public void SandikAniKapat() { if (sandikAni != null) sandikAni.RemoveFromHierarchy(); sandikAni = null; sandikAcEylem = null; }
         public bool SandikAcBas() { var a = sandikAcEylem; if (a == null) return false; a(); return true; }
@@ -33,6 +33,7 @@ namespace BirdieSmash.Game
         {
             var g = Ayar.gear; if (g == null) return null; int gt = Ayar.gorev;
             GorevSandik.Baslat(g, gt);   // ilk kurulumda bir kez (sonra hiçbir şey yazmaz)
+            if (!sandikNoktaKayitli) { sandikNoktaKayitli = true; HazirKaydet("gorev_sandigi", Sekme.Oyna, () => Ayar.gear != null && GorevSandik.Hazir(Ayar.gear, Ayar.gorev), "Açılacak görev sandığı var"); HazirYenile(); }
             int K = GorevSandik.KAPASITE, p = GorevSandik.Ilerleme(g, gt), bek = GorevSandik.Bekleyen(g, gt);
             var ic = GorevSandik.Icerik(g, GorevSandik.Siradaki(g)); string icAd = SandikIcAd(ic);
             var d = new VisualElement(); d.AddToClassList("sv-hedef"); d.AddToClassList("sandik-satir"); if (bek > 0) d.AddToClassList("sandik-satir--hazir");
@@ -90,7 +91,7 @@ namespace BirdieSmash.Game
                 {
                     if (kapandi || acDug == null || !acDug.enabledSelf) return; acDug.SetEnabled(false); sandikAcEylem = null;
                     int once = g.eko.tuy; var ver = GorevSandik.Ac(g, Ayar.gorev); if (ver == null) { kapat(); return; }
-                    Ayar.KaydetSonra(); kirli[(int)Sekme.Soyunma] = true; kirli[(int)Sekme.Profil] = true; ustKirli = true;
+                    Ayar.KaydetSonra(); kirli[(int)Sekme.Soyunma] = true; kirli[(int)Sekme.Profil] = true; ustKirli = true; HazirYenile();
                     if (!ver.Esya) tuyOnce = once;
                     Olcum.Kaydet(Olcum.OYUN, "gorev_sandigi_acildi", "no", GorevSandik.Acilan(g), "tur", ver.Esya ? ver.kat : "tuy", "deger", ver.Esya ? ver.oge.fiyat : ver.tuy);
                     SandikAcAni(cizim, kapak, bilgi, ey, ver, kapat);

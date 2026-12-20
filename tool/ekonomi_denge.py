@@ -15,7 +15,7 @@
 # 2026-12-20 görev sandığı (Core/GorevSandik, öneri #7): biten her görev sandığa bir çentik, KAPASITE görevde bir sandık; içinde
 # fiyatı FIYAT_TAVAN'a kadar, seviyesi gelmiş, sahip olunmayan bir kozmetik (yoksa SANDIK_TUY). Sandık eşyası Tüy değil, ama
 # kozmetik payına doğrudan girer: oyuncunun Tüy ile almadan sahip olduğu katalog değeri. Satır "sandıkla" payını basar;
-# SECENEK üç ayarı yan yana koyar (varsayılan ilk; onaylanmadı, karar yasin'in).
+# SECENEK üç ayarı yan yana koyar; yasin 20 Ara ilkini seçti ("12 görev, 300 Tüy").
 # Kullanım: python3 tool/ekonomi_denge.py
 import json, math, os
 
@@ -25,7 +25,7 @@ esik = lambda L: JR((100 + 60 * (L - 1) ** 1.35) / 10) * 10
 YUK_FIYAT = [50, 110, 180, 290, 450, 680, 1000, 1450, 2100]; YUK_SV = [1, 2, 4, 6, 9, 12, 16, 20, 24]; YUVA = 6
 KOZ = ('tipler', 'modeller', 'sac_model', 'sapka', 'sevinc', 'mac_sonu', 'yuz', 'sirt', 'kol', 'bel', 'ayak')
 REKLAM = (0, 2, 5)
-SECENEK = ((12, 300, 200), (10, 400, 250), (15, 250, 150))   # (KAPASITE, FIYAT_TAVAN, SANDIK_TUY); ilk = Core varsayılanı
+SECENEK = ((12, 300, 200), (10, 400, 250), (15, 250, 150))   # (KAPASITE, FIYAT_TAVAN, SANDIK_TUY); ilk = Core'daki (yasin onayı)
 SANDIK_KAT = ('sac_model', 'sapka', 'yuz', 'sevinc', 'mac_sonu', 'sirt', 'kol', 'bel', 'ayak')
 GUNLUK = json.load(open(os.path.join(KOK, 'gunluk.json')))['odul']['tuy']   # günde izlenen ödüllü reklam
 

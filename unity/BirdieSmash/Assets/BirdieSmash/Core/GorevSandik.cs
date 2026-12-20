@@ -28,7 +28,7 @@
 // önceden görev bitirmiş oyuncu bir sandığı dolu bulur ve özelliği hemen bir açılışla tanır. Geriye dönük tek sandık; daha
 // fazlası verilmez (yüzlerce görevi olan oyuncuya onlarca sandık ekonomiyi bir anda şişirirdi).
 //
-// SAYILAR VARSAYILANDIR, ONAYLANMADI (yasin kararı): KAPASITE 12 görev (~8 maç, günde 5 maçta ~1,6 günde bir), eşya fiyat tavanı
+// SAYILAR (yasin 2026-12-20 20:06 "12 görev, 300 Tüy"; üç ayardan seçti): KAPASITE 12 görev (~8 maç, günde 5 maçta ~1,6 günde bir), eşya fiyat tavanı
 // 300 Tüy, uygun eşya kalmayınca 200 Tüy. Ölçüm tool/ekonomi_denge.py "görev sandığı" satırları. Değişince BotMac
 // GorevSandiklari() tablosu da güncellenir.
 // Bu dosya saf mantıktır (Unity'siz, BotMac GorevSandiklari()).
@@ -42,7 +42,7 @@ namespace BirdieSmash.Core
 
     public static class GorevSandik
     {
-        public static int KAPASITE = 12, FIYAT_TAVAN = 300, TUY = 200;   // varsayılan, onaylanmadı (dosya başı)
+        public static int KAPASITE = 12, FIYAT_TAVAN = 300, TUY = 200;   // yasin onayı 20 Ara (dosya başı)
         public const string BAS_ONEK = "sandik_bas:", ACILAN_ONEK = "sandik:";
         // Sandıktan çıkabilen kategoriler: Dolap'ın Tüy ile satılan görünüşleri. Smaç hareketi seviyeyle açılır, satılmaz (girmez);
         // oyuncu modelleri ve beden tipleri tavanın üstünde (girmez). Maç sonu'nda Sevinç ile ortak hareket bir kez sayılır.
