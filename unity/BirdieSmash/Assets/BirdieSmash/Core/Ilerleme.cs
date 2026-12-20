@@ -64,7 +64,20 @@ namespace BirdieSmash.Core
             if (karsila > 0) diger["karsila"] = (double)(N("karsila") + karsila);
             if (aldat > 0) diger["aldat"] = (double)(N("aldat") + aldat);
         }
-        public int Sayac(string k) { return k == "imzaOku" ? ImzaOkunan : N(k); }
+        public int Sayac(string k)
+        {
+            if (k != null && k.StartsWith(Ustalik.SAYAC_ON, StringComparison.Ordinal)) { int i = Ustalik.Bul(k.Substring(Ustalik.SAYAC_ON.Length)); return i >= 0 ? UstalikSay(i) : 0; }
+            return k == "imzaOku" ? ImzaOkunan : N(k);
+        }
+        // Vuruş ustalığı (2026-12-20, Core/Ustalik): ustalik {çizgi: tam orta sayısı}, vurusKul {çizgi: temas sayısı}. Yalnız artar.
+        int AltN(string alt, string k) { var o = diger.ContainsKey(alt) ? Json.Obj(diger[alt]) : null; object v; return o != null && o.TryGetValue(k, out v) && v is double ? Math.Max(0, (int)(double)v) : 0; }
+        public int UstalikSay(int i) { return i < 0 || i >= Ustalik.N ? 0 : AltN("ustalik", Ustalik.ID[i]); }
+        public int VurusKul(int i) { return i < 0 || i >= Ustalik.KUL_N ? 0 : AltN("vurusKul", Ustalik.ID[i]); }
+        public void UstalikIsle(int[] tam, int[] kul)
+        {
+            if (tam != null) for (int i = 0; i < Ustalik.N && i < tam.Length; i++) if (tam[i] > 0) Alt("ustalik")[Ustalik.ID[i]] = (double)(UstalikSay(i) + tam[i]);
+            if (kul != null) for (int i = 0; i < Ustalik.KUL_N && i < kul.Length; i++) if (kul[i] > 0) Alt("vurusKul")[Ustalik.ID[i]] = (double)(VurusKul(i) + kul[i]);
+        }
         // Yardım (2026-10-29, yasin: "benim hesabımdan oynattığım çocuklar zor olduğunu söyledi"): rakibin gücü hesabın
         // ilerlemesine bağlı (Hızlı maç sıradaki basamağın g'si, kariyer basamağın kendisi); ilerlemiş bir hesapta yeni ya da
         // küçük bir oyuncu her maçı kaybediyordu. Kaybedilen her maç bir kademe ekler, kazanılan her maç bir kademe geri alır

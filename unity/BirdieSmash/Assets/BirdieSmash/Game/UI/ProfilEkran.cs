@@ -202,29 +202,17 @@ namespace BirdieSmash.Game
             Erisim.Etiket(ksy, L.T("{0}/{1} kazanıldı", kz_, top_), "metin");
             kupaK.Add(raf);
 
-            // Son maçlar (Profil A): tek satır G/M, en yeni solda, en çok 6. Skorlu haplar (14 Kas fikir 07:05 #1) bir bakışta "nasıl
+            // Son maçlar (Profil A): tek satır G/M, en yeni solda, en çok 6 (2026-12-20: 10 maçlık şerit, ProfilForm). Skorlu haplar (14 Kas fikir 07:05 #1) bir bakışta "nasıl
             // gidiyorum"u değil on skoru okutuyordu; skor ve zorluk erişim etiketinde kalır. Harf + dolgu birlikte (yalnız renk değil:
             // G limon dolgu, M çerçeve). 19 Kas'tan beri oyuncu kartının hemen altında. Hiç maç yoksa satır yok.
             var sm = Ayar.SonMaclar();
             // 2026-11-29 (fikir 17:06 #2): liste metni oturumda son görülenden farklıysa en yeni harf .6→1 ölçekle bir kez yerine oturur.
             string smIz = PlayerPrefs.GetString(Ayar.SON_MACLAR, ""); bool smYeni = pGorSonMac != null && smIz != pGorSonMac; pGorSonMac = smIz;
-            if (sm.Count > 0)
-            {
-                var sk = Kart("profil-son"); c.Add(sk);
-                var sr = Satir("arali"); sr.AddToClassList("profil-son-satir"); sk.Add(sr); sr.Add(Yazi(L.T("Son maçlar"), 14, "kalin"));
-                var gm = new VisualElement(); gm.AddToClassList("profil-gm"); gm.pickingMode = PickingMode.Ignore; sr.Add(gm);
-                int gs = 0, n6 = Mathf.Min(6, sm.Count); var etk = new System.Text.StringBuilder();
-                for (int i = 0; i < n6; i++)
-                {
-                    var m = sm[i]; if (m.g) gs++;
-                    var h = Yazi(L.T(m.g ? "G" : "M"), 14, "kalin"); h.AddToClassList("profil-gm-harf"); h.AddToClassList(m.g ? "profil-gm-harf--g" : "profil-gm-harf--m"); gm.Add(h);
-                    if (i == 0 && smYeni && !Ayar.reduce) { h.style.scale = new Scale(new Vector2(.6f, .6f)); h.schedule.Execute(() => { ProfilGecis(h, P_SCALE, P_T20); h.style.scale = new Scale(Vector2.one); }).StartingIn(16); }
-                    etk.Append(", ").Append(L.T(m.g ? "Kazanılan maç" : "Kaybedilen maç")).Append(" ").Append(m.ben).Append("–").Append(m.rakip).Append(" ").Append(L.T(Ayar.ZORLUK_AD[m.zorluk]));
-                }
-                Erisim.Etiket(sr, L.T("Son {0}: {1} galibiyet", n6, gs) + etk, "metin");
-            }
+            // 2026-12-20 (öneri #6): son 10 maç şeridi + galibiyet oranı + en çok vuruş (UstalikEkran.ProfilForm).
+            if (sm.Count > 0) ProfilForm(c, sm, smYeni);
 
             GelisimKart(c);   // 2026-11-10 oyuncu gelişimi: oyuncu kartının hemen altında (kartın anlattığı oyuncunun değerleri)
+            UstalikKur(c);   // 2026-12-20 vuruş ustalığı (UstalikEkran.cs; öneri #1)
             KoleksiyonKur(c);   // 2026-12-19 koleksiyon albümü ve sezon rozetleri (KoleksiyonEkran.cs; Profil A'nın dört baş bloğundan sonra)
 
             // ad (yalnız cihazda): 2026-12-05'ten beri kartın üstünde (yukarıda); burada yalnız değer değişimi ve yer tutucu.
@@ -290,7 +278,7 @@ namespace BirdieSmash.Game
             // sorundan katlandı). Kapalıyken en yakın 2 kilitli unvan (sayaçlılar ilerleme oranına göre önce) + "Tümünü göster (n)";
             // açınca tam liste yerinde (sayfa kurulmaz, kaydırma yeri korunur). Liste oturum boyunca açık kalır.
             var kilitli = new System.Collections.Generic.List<UnvanBilgi>();
-            foreach (var u in Karakter.Unvanlar) if (!kz.Contains(u) && u.set == null) kilitli.Add(u);   // 2026-12-19: set unvanları albümde (ödül satırı) söylenir, burada kilit duvarını uzatmaz
+            foreach (var u in Karakter.Unvanlar) if (!kz.Contains(u) && u.set == null && !Ustalik.UnvanMi(u)) kilitli.Add(u);   // 2026-12-19: set unvanları albümde (ödül satırı) söylenir, burada kilit duvarını uzatmaz; 2026-12-20 ustalık unvanları da (Vuruş ustalığı kartı)
             System.Func<UnvanBilgi, float> oran = u => u.sayac != null && u.esik > 0 ? Mathf.Min(p.Sayac(u.sayac), u.esik) / (float)u.esik : -1f;
             var sirali = new System.Collections.Generic.List<UnvanBilgi>(kilitli);
             for (int a = 1; a < sirali.Count; a++) { var x = sirali[a]; int b = a - 1; while (b >= 0 && oran(sirali[b]) < oran(x)) { sirali[b + 1] = sirali[b]; b--; } sirali[b + 1] = x; }   // kararlı sıralama: eşitlerde veri sırası
@@ -363,7 +351,8 @@ namespace BirdieSmash.Game
             // 2026-11-07 inceleme: Rekor ralli, Galibiyet, Smaç üstteki üç büyük sayıda (smaç rekoru varsa Smaç ızgarada, 2026-11-13); ızgarada tekrar edilmez (büyük yazıda üç satır kısa).
             // 2026-12-01 inceleme (fikir 12:06 #4): oyuncunun en çok merak ettiği "ne kadar iyiyim" sayısı elle bölme istiyordu.
             // Oran kendi sayacından (Ilerleme.OranMac/OranGal) ve en az 10 maçtan sonra; az maçta %100/%0 gürültü olurdu.
-            string macY = p.Mac.ToString(); if (p.OranMac >= 10) macY += " · " + L.T("%{0}", Mathf.RoundToInt(100f * p.OranGal / p.OranMac));
+            // 2026-12-20: oran Son maçlar kartına taşındı (UstalikEkran.ProfilForm); aynı sayı iki yerde yazılmaz.
+            string macY = p.Mac.ToString();
             Deger(iz, L.T("Maç"), macY);
             if (smacRekor > 0) Deger(iz, L.T("Smaç"), p.Smac.ToString());   // 2026-11-13: üstte smaç hızı varken toplam buraya iner
             Deger(iz, L.T("Görev"), Ayar.gorev.ToString());
