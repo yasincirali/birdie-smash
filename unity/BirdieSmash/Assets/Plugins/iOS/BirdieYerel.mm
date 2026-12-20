@@ -126,6 +126,32 @@ extern "C" void BirdiePaylas(const char *metin)
     });
 }
 
+// Görsel sonuç kartı (2026-12-20, Game/SonucKarti): PNG dosyası + yazı. Resim yüklenemezse yalnız yazı paylaşılır (eski davranış).
+extern "C" void BirdiePaylasGorsel(const char *yol, const char *metin)
+{
+    NSString *p = yol != NULL ? [NSString stringWithUTF8String:yol] : nil;
+    NSString *s = metin != NULL ? [NSString stringWithUTF8String:metin] : nil;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIImage *img = p != nil ? [UIImage imageWithContentsOfFile:p] : nil;
+        NSMutableArray *ogeler = [NSMutableArray array];
+        if (img != nil) [ogeler addObject:img];
+        if (s != nil && s.length > 0) [ogeler addObject:s];
+        if (ogeler.count == 0) return;
+        UIViewController *kok = nil;
+        for (UIScene *sc in [UIApplication sharedApplication].connectedScenes)
+            if ([sc isKindOfClass:[UIWindowScene class]]) for (UIWindow *w in ((UIWindowScene *)sc).windows) if (w.isKeyWindow) kok = w.rootViewController;
+        if (kok == nil) return;
+        while (kok.presentedViewController != nil) kok = kok.presentedViewController;
+        UIActivityViewController *av = [[UIActivityViewController alloc] initWithActivityItems:ogeler applicationActivities:nil];
+        if (av.popoverPresentationController != nil)
+        {
+            av.popoverPresentationController.sourceView = kok.view;
+            av.popoverPresentationController.sourceRect = CGRectMake(kok.view.bounds.size.width / 2, kok.view.bounds.size.height - 80, 1, 1);
+        }
+        [kok presentViewController:av animated:YES completion:nil];
+    });
+}
+
 // Uygulama dili (2026-12-13 çok dil): Bundle'ın tercih ettiği yerelleştirme. preferredLocalizations, CFBundleLocalizations ile
 // kullanıcının dil sırasını eşleştirir (iOS Ayarlar › Birdie Smash › Dil seçimi dahil). Unity dönen char*'ı free() ile bırakır:
 // strdup zorunlu.
