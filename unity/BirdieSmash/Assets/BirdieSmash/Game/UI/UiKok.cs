@@ -384,10 +384,11 @@ namespace BirdieSmash.Game
                 {
                     on &= !sekmesiz;
                     sekmeDugme[i].EnableInClassList("sekme--secili", on); var b = sekmeDugme[i].userData as ErisimBilgi; if (b != null) b.secili = on;
-                    var im = sekmeDugme[i].Q<Image>(null, "sekme-ikon"); if (im != null) im.tintColor = on ? CTA_MUREKKEP : SEKME_SOLUK;   // 2026-11-22 Stadyum Pop: beyaz çubuk, seçili sarı hap üstünde mürekkep   // seçili: limon dolgu üstünde koyu simge; 2026-10-27 yön C: dolgu yok, turuncu simge
+                    var im = sekmeDugme[i].Q<Image>(null, "sekme-ikon"); if (im != null) im.tintColor = on ? CTA_MUREKKEP : SEKME_ACIK;   // 2026-11-22 Stadyum Pop: beyaz çubuk, seçili sarı hap üstünde mürekkep   // seçili: limon dolgu üstünde koyu simge; 2026-10-27 yön C: dolgu yok, turuncu simge
                 }
             }
-            GostergeYerlestir(anim && s != once);   // 2026-10-27 yön C: üst çizgi yeni sekmeye yayla kayar
+            GostergeYerlestir(anim && s != once);
+            SekmeGenislikYaz(anim && s != once);   // 2026-12-20 yüzen çubuk: seçili sekme adıyla genişler (YuzenSekme.cs)   // 2026-10-27 yön C: üst çizgi yeni sekmeye yayla kayar
             IsaretGuncelle();
             ust.style.display = tam == null ? DisplayStyle.Flex : DisplayStyle.None;
             if (tam != null) { KurBasla(); SayfaKur(tam); KurOlc(tam); sayfa.style.display = DisplayStyle.Flex; if (anim) Giris(sayfa); } else { sayfa.style.display = DisplayStyle.None; sayfa.Clear(); }
@@ -895,7 +896,9 @@ namespace BirdieSmash.Game
 
         void HepsiniKur()
         {
-            Doku(sekmeCubugu, Ikonlar.JoleAcikDuz); sekmeCubugu.Clear(); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
+            // 2026-12-20 (öneri belgesi #10, 14 Aralık menü önerisi v3): yüzen mürekkep çubuk; seçili sekme sarı hapa açılıp adını yazar
+            // (YuzenSekme.cs). Eski beyaz hap kuralları USS'te durur, .sekme-cubugu--yuzen onları ezer.
+            Doku(sekmeCubugu, Ikonlar.JoleKoyu ?? Ikonlar.JoleAcikDuz); sekmeCubugu.Clear(); sekmeCubugu.AddToClassList("sekme-cubugu--yuzen"); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
             bool etiket = false;   // 2026-11-29 seçim 4B "Konsept birebir": etiketsiz, büyük hap; ekran okuyucu etiketi kalır (Erisim). Eskiden ×1,5 üstünde kalkıyordu (§2.4)
             var ik = new[] { Ikonlar.SekmeOyna, Ikonlar.SekmeKupa, Ikonlar.SekmeTisort, Ikonlar.SekmeKisi, Ikonlar.SekmeRaket };   // 2026-11-23: çizgi simgeler (UiOge). Statik diziye alınmaz: simgeler Ikonlar.Hazirla'da çizilir, sınıf açılışında null olurdu (2026-12-02)
             foreach (var s in SEKME_SIRA)
@@ -904,15 +907,17 @@ namespace BirdieSmash.Game
                 var cizgi = new VisualElement(); cizgi.AddToClassList("sekme-cizgi"); cizgi.pickingMode = PickingMode.Ignore; d.Add(cizgi);
                 // 2026-11-07 (stüdyo AD4): simge 22 → 24, etiket 11 → 12; seçili simge USS'te büyür ve kalkar (stok iOS sekmesi gibiydi).
                 // 2026-11-23 yüzen hap (yasin "Alt bant C"): sarı yalnız simgenin arkasındaki kapta, yazı mürekkep; etiket 12 → 11.
-                var im = Ikon(ik[i], 28, s == gez.sekme ? CTA_MUREKKEP : SEKME_SOLUK); im.AddToClassList("sekme-ikon");   // 2026-11-29: etiketsiz, 24 → 28
+                var hap = new VisualElement(); hap.AddToClassList("sekme-hap"); hap.pickingMode = PickingMode.Ignore; Doku(hap, Ikonlar.JoleSariDuz); d.Add(hap);   // 2026-12-20 seçili sekmenin sarı hapı (YuzenSekme.cs)
+                var im = Ikon(ik[i], 26, s == gez.sekme ? CTA_MUREKKEP : SEKME_ACIK); im.AddToClassList("sekme-ikon");   // 2026-11-29: etiketsiz, 24 → 28; 2026-12-20: 26 (hapın içinde adın yanında)
                 var kap = new VisualElement(); kap.AddToClassList("sekme-ikon-kap"); kap.pickingMode = PickingMode.Ignore; kap.Add(im); d.Add(kap);
                 string ad = L.T(SEKME_AD[i]); if (etiket) d.Add(Yazi(ad, 11, "sekme-yazi"));
+                var sad = Yazi(ad, 14, "sekme-ad"); sad.pickingMode = PickingMode.Ignore; d.Add(sad); sekmeAd[i] = sad;
                 d.AddManipulator(new Clickable(() => SekmeAc(s))); Erisim.Etiket(d, ad, "sekme", s == gez.sekme);
                 if (!etiket) SekmeBalonBagla(d, ad);
                 sekmeCubugu.Add(d);
             }
             CubukAltPay();
-            SekmeCubuguGorunur(); GostergeKur(); IsaretKur();
+            SekmeCubuguGorunur(); GostergeKur(); IsaretKur(); YuzenKur();
             // Yazı boyutu Ayarlar'dan değişince açık tam sayfa yeniden kurulur; oyuncu yerini kaybetmesin (2026-11-20, fikir 12:06 #2).
             var eski = sayfa != null ? (sayfa.Q<ScrollView>(null, "govde-kaydir") ?? sayfa.Q<ScrollView>()) : null; Vector2 of = eski != null ? eski.scrollOffset : Vector2.zero;
             for (int i = 0; i < SEKME_N; i++) kirli[i] = true; ustKirli = true; Uygula(gez.sekme, false);
@@ -1452,11 +1457,20 @@ namespace BirdieSmash.Game
         // seviyeler için nokta yok). Sayı, "YENİ" yazısı, kart rozeti yok. Tarama yalnız seviye aralığı değişince.
         const string DOLAP_SV = "tuytop_dolap_gorulen_sv";
         int dolapGorSv = int.MinValue, dolapHesapA = -1, dolapHesapB = -1; bool dolapYeni;
+        // 2026-12-20 (öneri belgesi #3): her sekmenin simge kabında bir nokta (Atölye ve Dolap'ın eski noktaları dahil); hangi olayın
+        // noktası olduğu HazirNokta.cs'de. Yarım maç işareti Oyna'da aynı köşede, varken Oyna noktası gizli.
+        readonly VisualElement[] sekmeNokta = new VisualElement[SEKME_N];
+        readonly List<string> hazirErisim = new List<string>();
         void IsaretKur()
         {
+            HazirYerlesik();
             VisualElement Kap(Sekme s) { var d = sekmeDugme[(int)s]; return d != null ? d.Q<VisualElement>(null, "sekme-ikon-kap") : null; }
-            var ka = Kap(Sekme.Atolye); atolyeNokta = null; if (ka != null) { atolyeNokta = new VisualElement(); atolyeNokta.AddToClassList("sekme-nokta"); atolyeNokta.pickingMode = PickingMode.Ignore; ka.Add(atolyeNokta); }
-            var kd = Kap(Sekme.Soyunma); dolapNokta = null; if (kd != null) { dolapNokta = new VisualElement(); dolapNokta.AddToClassList("sekme-nokta"); dolapNokta.pickingMode = PickingMode.Ignore; kd.Add(dolapNokta); }
+            for (int i = 0; i < SEKME_N; i++)
+            {
+                sekmeNokta[i] = null; var ka = Kap((Sekme)i); if (ka == null) continue;
+                var n = new VisualElement(); n.AddToClassList("sekme-nokta"); n.pickingMode = PickingMode.Ignore; n.style.display = DisplayStyle.None; ka.Add(n); sekmeNokta[i] = n;
+            }
+            atolyeNokta = sekmeNokta[(int)Sekme.Atolye]; dolapNokta = sekmeNokta[(int)Sekme.Soyunma];
             // 2026-11-26 inceleme (fikir 02:06 #4): Kariyer simgesinin arkasındaki ilerleme halkası kalktı. Yeni oyuncuda yalnız gri iz
             // çiziliyordu (beyaz bantta "kilitli/basılı sekme" gibi okundu), dolgusu §8 rol tablosunda olmayan yeşildi; Kariyer A'da
             // ilerlemenin tek ölçüsü sayfanın içindeki duraklar. Alınacak bir şey olursa Atölye'nin tek nokta kalıbı (sekme-nokta).
@@ -1468,7 +1482,6 @@ namespace BirdieSmash.Game
         }
         void IsaretGuncelle()
         {
-            if (atolyeNokta != null) atolyeNokta.style.display = root != null && root.YukseltAlinir(Ayar.gear.Seviye()) ? DisplayStyle.Flex : DisplayStyle.None;
             int sv = Ayar.gear.Seviye();
             if (dolapGorSv == int.MinValue) { dolapGorSv = PlayerPrefs.GetInt(DOLAP_SV, -1); if (dolapGorSv < 0) dolapGorSv = -2; }
             if (dolapGorSv == -2 || (gez.sekme == Sekme.Soyunma && dolapGorSv != sv)) { dolapGorSv = sv; PlayerPrefs.SetInt(DOLAP_SV, sv); Ayar.KaydetSonra(); }
@@ -1477,11 +1490,19 @@ namespace BirdieSmash.Game
                 dolapHesapA = dolapGorSv; dolapHesapB = sv; dolapYeni = false;
                 for (int s2 = dolapGorSv + 1; s2 <= sv && !dolapYeni; s2++) foreach (var a in Karakter.AcilanlarTurlu(s2)) if (a[0] != null && a[0] != "Unvan") { dolapYeni = true; break; }
             }
-            if (dolapNokta != null) dolapNokta.style.display = dolapYeni ? DisplayStyle.Flex : DisplayStyle.None;
-            var db = sekmeDugme[(int)Sekme.Soyunma] != null ? sekmeDugme[(int)Sekme.Soyunma].userData as ErisimBilgi : null; if (db != null) db.deger = dolapYeni ? L.T("Yeni açılan eşya var") : null;
+            if (gez.sekme == Sekme.Profil && gez.Ust == null) RozetGoruldu();   // Profil görüldü: yeni sezon rozeti noktası söner
             bool yarim = root != null && root.BekleyenVar;
+            for (int i = 0; i < SEKME_N; i++)
+            {
+                var s = (Sekme)i; hazirErisim.Clear();
+                bool v = HazirVar(s, hazirErisim);
+                if (s == Sekme.Atolye && root != null && root.YukseltAlinir(sv)) v = true;
+                if (s == Sekme.Soyunma && dolapYeni) { v = true; hazirErisim.Insert(0, L.T("Yeni açılan eşya var")); }
+                if (s == Sekme.Oyna && yarim) { v = false; hazirErisim.Clear(); hazirErisim.Add(L.T("Yarım kalan maç var")); }
+                if (sekmeNokta[i] != null) sekmeNokta[i].style.display = v ? DisplayStyle.Flex : DisplayStyle.None;
+                var eb = sekmeDugme[i] != null ? sekmeDugme[i].userData as ErisimBilgi : null; if (eb != null) eb.deger = hazirErisim.Count > 0 ? string.Join(", ", hazirErisim) : null;
+            }
             if (devamIsaret != null) devamIsaret.style.display = yarim ? DisplayStyle.Flex : DisplayStyle.None;
-            var ob = sekmeDugme[(int)Sekme.Oyna] != null ? sekmeDugme[(int)Sekme.Oyna].userData as ErisimBilgi : null; if (ob != null) ob.deger = yarim ? L.T("Yarım kalan maç var") : null;
         }
         void GostergeYerlestir(bool anim)
         {

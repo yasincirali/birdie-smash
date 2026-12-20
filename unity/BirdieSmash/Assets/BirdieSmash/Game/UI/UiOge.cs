@@ -27,7 +27,7 @@ namespace BirdieSmash.Game
         // MUREKKEP = kort mavisi zemin; KOYU = mürekkep #1B2340 (sarı üstünde 10:1); SEKME_SOLUK beyaz sekme çubuğunda soluk simge.
         public static readonly Color LIMON = Kit.Hex("#C9EE4B"), CAMGOBEGI = Kit.Hex("#FFC93C"), GOK = Kit.Hex("#A9D6FF"), MERCAN = Kit.Hex("#E99BFF"), ALTIN = Kit.Hex("#F9D272"),
             SOLUK = Kit.Hex("#D6E2FF"), KOYU = Kit.Hex("#1B2340"), MUREKKEP = Kit.Hex("#2659BE"), YAZI = Kit.Hex("#FFFFFF");
-        public static readonly Color TURUNCU = Kit.Hex("#FFC93C"), CTA_MUREKKEP = Kit.Hex("#1B2340"), CTA_OK = Kit.Hex("#FFC93C"), RAKIP = Kit.Hex("#E99BFF"), SEKME_SOLUK = Kit.Hex("#5A6690");
+        public static readonly Color TURUNCU = Kit.Hex("#FFC93C"), CTA_MUREKKEP = Kit.Hex("#1B2340"), CTA_OK = Kit.Hex("#FFC93C"), RAKIP = Kit.Hex("#E99BFF"), SEKME_SOLUK = Kit.Hex("#5A6690"), SEKME_ACIK = Kit.Hex("#DCE5FF");   // SEKME_ACIK: mürekkep yüzen çubukta seçili olmayan simge (≈13:1)
         // Birincil eylem degradesi (yön C: taslakta yatay #FF7A5C → #FFA04D). Dokuda dikey, çünkü 9 dilimde yan dilimler
         // sabit kalır, orta gerilir: dikey degrade her genişlikte aynı görünür. Alt ton #FF7A5C değil #FF9458: alt satır
         // (14–15 pt) koyu yazı orada durur; #FF7A5C üstünde Lc 53 (sınırın altı), #FF9458 üstünde 60,7, altı satırın ortasında 62.
@@ -445,7 +445,7 @@ namespace BirdieSmash.Game
         // 2026-11-23 alt bant (yasin: "ikonlar daha minimalist olabilir"): sekme simgeleri tek kalınlıkta çizgi (iOS SF Symbols
         // kalıbı); dolu simgeler menünün içinde (Oyna düğmesi, karolar) kalır. Önizleme menu-ux-ui-2026-11-23/sekme_ikon.png.
         public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket, Kalem;
-        public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
+        public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz, JoleKoyu;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
@@ -617,6 +617,7 @@ namespace BirdieSmash.Game
             JoleSari = Jole(44, Kit.Hex("#FFE27D"), Kit.Hex("#FFBE1A"), Kit.Hex("#D9960F"), .5f);        // birincil 56 pt, dişli, sekme hapı
             JoleCam = Jole(32, new Color(.27f, .50f, .90f, .96f), new Color(.11f, .31f, .72f, .96f), Kit.Hex("#14306F"), .32f);   // ikincil kutucuk
             JoleAcik = Jole(44, Kit.Hex("#F6F8FF"), Kit.Hex("#D8E2FA"), Kit.Hex("#9FB4E6"), .7f);        // Tüy/profil hapı
+            JoleKoyu = Jole(44, Kit.Hex("#2E3B6E"), Kit.Hex("#1B2340"), Kit.Hex("#121830"), .16f);   // 2026-12-20 yüzen sekme çubuğu (menü önerisi v3): mürekkep yüzey
             JoleSariDuz = JoleSari; JoleAcikDuz = JoleAcik;   // 2026-11-30: bütün yüzeyler tabansız, ayrı doku gerekmez (aşağıda Jole)
             // Etiket şeridi (a-kick "SIRADAKİ MAÇ"): düz limon, küçük eğim (−12°), 22 pt.
             // 2026-10-27 yön C: dolgusuz altın çerçeve + altın yazı (C taslağı .etk span); ekranda tek doygun dolgu OYNA kalsın.

@@ -224,7 +224,7 @@ namespace BirdieSmash.Game
             string m = d == Online.ARK_IZIN_YOK ? L.T("Arkadaş listesi kapalı: Ayarlar › Game Center'dan açabilirsin.")
                 : d == Online.ARK_YOK ? L.T("Arkadaş listesi için Game Center'a giriş gerekiyor (iPhone Ayarlar › Game Center).")
                 : L.T("Arkadaşların yükleniyor…");
-            arkListe.Add(Bilgi(m));
+            arkListe.Add(d == Online.ARK_IZIN_YOK || d == Online.ARK_YOK ? (VisualElement)Bilgi(m) : BeklemeSatir(m));   // 2026-12-20 yüklenirken dönen tüy (Bekleme.cs)
         }
         Label Bilgi(string m) { var y = Yazi(m, 12, "etiket"); y.style.whiteSpace = WhiteSpace.Normal; return y; }
     }

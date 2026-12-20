@@ -363,6 +363,7 @@ namespace BirdieSmash.Game
             if (top == 0) return;
             c.Add(Grup(L.T("Gelişim")));
             var kart = Kart("gel-kart"); kart.AddToClassList("dugme"); c.Add(kart);
+            HazirNoktaEkle(kart, bos > 0);   // 2026-12-20 hazır noktası (HazirNokta.cs): dağıtılmamış puan
             // 2026-12-01 inceleme (fikir 07:06 #2, OYUNCUYU GÖSTER): kart yalnız yazıydı; oyuncunun yetenek şekli yalnız Gelişim
             // sayfasındaydı. Sağda 56 pt durağan üçgen (sayfadaki çizimin aynısı; ad yok, animasyon yok, sayılar sayfada kalır).
             // Kart boyu aynı; büyük yazıda sol sütun sarar, şekil küçülmez. Çizim yerleşimde bir kez (karede çizim yok).

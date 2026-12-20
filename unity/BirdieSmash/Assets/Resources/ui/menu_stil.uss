@@ -1619,3 +1619,62 @@
 /* 2026-12-05 inceleme (fikir 17:09 #1): Oyuncunu seç kartı aynı kalıp (✓ turuncu, .secili ile opaklık + ölçek). */
 .hazir-kart.secili .hareket-tik { opacity: 1; scale: 1 1; }
 .az-hareket .hareket-kart, .az-hareket .hareket-tik { transition-duration: 0s; }
+
+/* 2026-12-20 öneri belgesi #10 (14 Aralık menü önerisi v3, yasin "Hepsine başla"): yüzen mürekkep sekme çubuğu. Kenarlardan 24
+   birim ayrık, mürekkep yüzey (UiOge Ikonlar.JoleKoyu); seçili sekme sarı hapa açılır ve adını yazar (UiKok YuzenSekme.cs genişliği
+   koddan yazar), diğerleri açık simge (≈13:1). Seçim renk + biçim + yazıyla okunur. Eski kayan kapsül bu çubukta gizli. */
+.sekme-cubugu--yuzen { margin-left: 24px; margin-right: 24px; padding: 5px; }
+.genis .sekme-cubugu--yuzen { width: 460px; max-width: 92%; }
+.sekme-cubugu--yuzen .sekme, .kisa .sekme-cubugu--yuzen .sekme { flex-grow: 1; flex-shrink: 0; flex-basis: auto; min-height: 46px; flex-direction: row; justify-content: center; align-items: center;
+    border-radius: 23px; overflow: hidden; transition-property: width; transition-duration: 0.26s; transition-timing-function: ease-out; }
+.sekme-cubugu--yuzen .sekme.sekme--anisiz, .az-hareket .sekme-cubugu--yuzen .sekme { transition-duration: 0s; }
+.sekme-cubugu--yuzen .sekme-gosterge, .sekme-cubugu--yuzen .sekme-cizgi { display: none; }
+.sekme-hap { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; display: none;
+    -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44; -unity-slice-scale: 0.5px;
+    transition-property: opacity; transition-duration: 0.16s; transition-timing-function: ease-out; }
+.sekme-cubugu--yuzen .sekme-hap { display: flex; }
+.sekme-cubugu--yuzen .sekme--secili .sekme-hap { opacity: 1; }
+.az-hareket .sekme-hap { transition-duration: 0s; }
+.sekme-cubugu--yuzen .sekme-ikon-kap, .sekme-cubugu--yuzen .sekme--secili .sekme-ikon-kap, .gosterge-var.sekme-cubugu--yuzen .sekme--secili .sekme-ikon-kap {
+    width: 26px; height: 34px; border-radius: 0; background-color: rgba(0, 0, 0, 0); flex-shrink: 0; }
+.sekme-ad { display: none; color: var(--cta-ink); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); margin-left: 6px; white-space: nowrap; -unity-text-align: middle-left; flex-shrink: 0; }
+.sekme-cubugu--yuzen .sekme--secili .sekme-ad { display: flex; }
+.sekme-cubugu--etiketsiz .sekme--secili .sekme-ad, .buyuk-yazi .sekme-ad { display: none; }
+/* nokta ve yarım maç işareti simgenin sağ üst köşesinde, adın başlangıcından önce (simge 26 + ara 6: nokta 4 birim taşar) */
+.sekme-cubugu--yuzen .sekme-nokta { top: 3px; right: -4px; border-color: var(--cta-ink); border-width: 2px; width: 10px; height: 10px; border-radius: 5px; }
+.sekme-cubugu--yuzen .sekme--secili .sekme-nokta { border-color: var(--sun); }
+.sekme-cubugu--yuzen .sekme-devam { top: 0; right: -7px; background-color: var(--sun); }
+.sekme-cubugu--yuzen .sekme-devam-cubuk { background-color: var(--cta-ink); }
+.sekme-cubugu--yuzen .sekme--secili .sekme-devam { background-color: var(--cta-ink); }
+.sekme-cubugu--yuzen .sekme--secili .sekme-devam-cubuk { background-color: var(--sun); }
+
+/* 2026-12-20 soketli Oyna (öneri belgesi #10, menü önerisi v3): oynat simgesi solda mürekkep yuvada, yazılar yanında, zorluk sağda
+   çerçeveli küçük hap (bölme çizgisi yerine). Dokunma alanı aynı (≥ 80, kısa ekranda 68). */
+.cta--soket { padding-left: 12px; padding-right: 12px; }
+.kisa .cta--soket { padding-left: 10px; padding-right: 10px; }
+.cta--soket .cta-ikon { width: 56px; height: 56px; border-radius: 28px; margin-left: 0; margin-right: 12px; padding-left: 4px; }
+.kisa .cta--soket .cta-ikon { width: 48px; height: 48px; border-radius: 24px; margin-right: 10px; }
+.cta--soket .cta-zorluk { min-width: 0; min-height: 44px; padding: 2px 10px; margin-left: 8px; border-left-width: 2px; border-right-width: 2px; border-top-width: 2px; border-bottom-width: 2px;
+    border-color: var(--cta-ink); border-radius: 16px; background-color: rgba(27, 35, 64, 0.12); }
+.buyuk-yazi .cta--soket .cta-ikon { margin-top: 0; }
+.buyuk-yazi .cta--soket .cta-yazilar { flex-basis: auto; flex-grow: 1; }
+.buyuk-yazi .cta--soket .cta-zorluk { flex-basis: 100%; flex-grow: 1; margin: 8px 0 0 0; align-items: flex-start; border-top-width: 2px; }
+
+/* 2026-12-20 hazır noktası (öneri belgesi #3, UiKok HazirNokta.cs): sayfa içinde bekleyen şeyin kutucuğunun sağ üst köşesi; sekme
+   noktasıyla aynı biçim (mercan, açık halka). Dokunuş almaz, yerleşimi oynatmaz. */
+.hazir-nokta { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 5px; background-color: #E8505B; border-width: 2px; border-color: #FFFFFF; }
+
+/* 2026-12-20 bekleme anları (öneri belgesi #8, UiKok Bekleme.cs): dönen tüy satırı ve dereceli eşleşme kartı. */
+.bekleme-satir { flex-direction: row; align-items: center; margin-top: 6px; }
+.tuy-don { overflow: visible; }
+.eslesme-kart { padding: 14px 12px; }
+.eslesme-satir { flex-direction: row; align-items: center; justify-content: center; }
+.eslesme-taraf { flex-grow: 1; flex-basis: 0; flex-shrink: 1; align-items: center; min-width: 0; }
+.eslesme-yuva { width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: var(--cta-ink); overflow: hidden; align-items: center; justify-content: center; }
+.eslesme-yuva--rakip { background-color: var(--cta-ink); }
+.eslesme-kartcik { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; translate: 0 0; opacity: 1;
+    transition-property: translate, opacity; transition-duration: 0.22s, 0.18s; transition-timing-function: ease-out, ease-out; }
+.eslesme-kartcik--gir { translate: 0 64px; opacity: 0.4; transition-duration: 0s, 0s; }
+.az-hareket .eslesme-kartcik { transition-duration: 0s, 0s; }
+.eslesme-soru { position: absolute; right: 8px; bottom: 6px; color: #FFFFFF; -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); }
+.eslesme-vs { color: var(--sun); -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); margin: 0 8px 26px 8px; flex-shrink: 0; }
