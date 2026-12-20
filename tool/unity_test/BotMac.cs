@@ -422,7 +422,8 @@ static class BotMac
         DereceliDuzeltmeler();   // 2026-12-14 kopuş kimden, toparlanma, konum bırakma, dereceli ödülü, online seviye kapısı
         Ligler(); Kartlar();   // 2026-11-07 online: lig puanı (Core/Lig), oyuncu kartı (Core/OyuncuKarti)
         Sezonlar();   // 2026-12-14 lig sezonu (Core/Sezon) ve ligin iCloud seçimi (BulutKayit.LigSec)
-        Koleksiyonlar(); LigAnlari();   // 2026-12-19 koleksiyon albümü, set ödülü, sezon rozeti (Core/Koleksiyon) ve dereceli maç sonu anı (Core/LigAni)
+        Koleksiyonlar(); LigAnlari();
+        GorevSandiklari();   // 2026-12-20 görev sandığı (Core/GorevSandik): sayım, belirlenimli içerik, bir kez açılış, kayıt   // 2026-12-19 koleksiyon albümü, set ödülü, sezon rozeti (Core/Koleksiyon) ve dereceli maç sonu anı (Core/LigAni)
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
         HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
         IlkOturum();      // 2026-12-14 ilk oturum: ilk maç kolay (Core/IlkMac), dersi geçenin hızı maçlardan (HizOlcek.Pasif)
@@ -3192,6 +3193,55 @@ static class BotMac
         if (!Koleksiyon.OdulAlindi(gb, "kort") || Koleksiyon.Rozetler(gb).Count != 2) Fail("koleksiyon: iCloud görüntüsünde ödül/rozet yok");
         Koleksiyon.GearKaynak = null;
         Console.WriteLine("koleksiyon: genel " + gs + "/" + gt + " (%" + y0 + "), " + Koleksiyon.SET_ID.Length + " set, ödül Tüy " + string.Join("/", Koleksiyon.SET_TUY) + " (varsayılan, onaylanmadı), rozet sezon başına bir, kayıt acik listesinde");
+    }
+
+    // 2026-12-20 görev sandığı (Core/GorevSandik, öneri #7): ilerleme görev sayısından, sıfırlanmaz, taşan çentik kalır; içerik
+    // belirlenimli ve önizlemeyle aynı; aynı sandık iki kez açılmaz; ödül ve işaret aynı yazımda; eski sürüm kaydı ve iCloud.
+    static void GorevSandiklari()
+    {
+        int K = GorevSandik.KAPASITE;
+        if (K != 12 || GorevSandik.FIYAT_TAVAN != 300 || GorevSandik.TUY != 200) Fail("sandık: varsayılan sayılar değişti (onaylanmadı; değiştiren bu satırı da günceller)");
+        foreach (var kat in Kozmetik.KAT) if (kat == "sandik" || kat == "sandik_bas") Fail("sandık: önek bir kozmetik kategorisiyle çakışıyor");
+        foreach (var y in Gear.MODEL_YUVA) if (y == "sandik" || y == "sandik_bas") Fail("sandık: önek bir ekipman yuvasıyla çakışıyor");
+        if (Array.IndexOf(GorevSandik.KATLAR, Kozmetik.SMAC) >= 0 || Array.IndexOf(GorevSandik.KATLAR, Kozmetik.MODEL) >= 0) Fail("sandık: satılmayan/tavan üstü kategori");
+        // yeni oyuncu: 0 görev, başlangıç 0
+        var k = new BellekKayit(); var g = new Gear(k, 0);
+        if (GorevSandik.Icerik(g, 1).Esya || GorevSandik.Icerik(g, 1).tuy != GorevSandik.TUY) Fail("sandık: Sv 1'de uygun eşya yok, Tüy olmalı");
+        for (int L = 1; L < 5; L++) g.eko.xp += Gear.SvEsik(L); g.EkoYaz();   // Sv 5: ucuz eşyalar açık
+        if (!GorevSandik.Baslat(g, 0) || GorevSandik.Baslat(g, 5) || GorevSandik.Bas(g) != 0) Fail("sandık: başlangıç bir kez yazılmalı");
+        if (GorevSandik.Ilerleme(g, 0) != 0 || GorevSandik.Hazir(g, 0) || GorevSandik.Ac(g, 0) != null) Fail("sandık: boş sandık açıldı");
+        if (GorevSandik.Ilerleme(g, K - 1) != K - 1 || GorevSandik.Hazir(g, K - 1)) Fail("sandık: eksik sandık hazır göründü");
+        if (GorevSandik.Ilerleme(g, K) != K || GorevSandik.Bekleyen(g, K) != 1) Fail("sandık: dolu sandık");
+        // iki dolu sandık birikir, taşan çentik kaybolmaz
+        int n = 2 * K + 5; if (GorevSandik.Bekleyen(g, n) != 2 || GorevSandik.Ilerleme(g, n) != K) Fail("sandık: birikme");
+        // önizleme = açılış (belirlenimli; aynı kayıtta aynı sonuç), uygun eşya kuralı
+        var on = GorevSandik.Icerik(g, GorevSandik.Siradaki(g)); var on2 = GorevSandik.Icerik(new Gear(k, 0), 1);
+        if (!on.Esya || on2.oge == null || on.oge.id != on2.oge.id || on.kat != on2.kat) Fail("sandık: önizleme belirlenimli değil");
+        if (on.Esya && (on.oge.fiyat <= 0 || on.oge.fiyat > GorevSandik.FIYAT_TAVAN || on.oge.sv > g.Seviye() || Kozmetik.Sahip(g, on.kat, on.oge.id))) Fail("sandık: uygunsuz eşya " + on.oge.id);
+        int tuy0 = g.eko.tuy; var ac = GorevSandik.Ac(g, n);
+        if (ac == null || !ac.Esya || ac.oge.id != on.oge.id || !Kozmetik.Sahip(g, ac.kat, ac.oge.id) || g.eko.tuy != tuy0) Fail("sandık: açılış önizlemeyi vermedi");
+        if (GorevSandik.Acilan(g) != 1 || GorevSandik.Bekleyen(g, n) != 1 || GorevSandik.Ilerleme(g, n) != K) Fail("sandık: açılış sonrası sayım");
+        var ac2 = GorevSandik.Ac(g, n); if (ac2 == null || GorevSandik.Bekleyen(g, n) != 0 || GorevSandik.Ilerleme(g, n) != 5) Fail("sandık: taşan çentik kayboldu");
+        if (GorevSandik.Ac(g, n) != null) Fail("sandık: aynı sandık iki kez açıldı");
+        if (ac2 != null && ac2.Esya && ac.Esya && ac2.kat + ac2.oge.id == ac.kat + ac.oge.id) Fail("sandık: aynı eşya iki kez");
+        // kayıt: yeni oturum aynısını görür; görev sayısı açılanların gerisinde kalırsa (eski bulut kopyası) 0'da durur
+        var g2 = new Gear(k, 0); if (GorevSandik.Acilan(g2) != 2 || GorevSandik.Ilerleme(g2, n) != 5 || !Kozmetik.Sahip(g2, ac.kat, ac.oge.id)) Fail("sandık: kayıt gidiş-dönüşte kayboldu");
+        if (GorevSandik.Ilerleme(g2, 3) != 0 || GorevSandik.Hazir(g2, 3)) Fail("sandık: geri kalan görev sayısı eksi ilerleme verdi");
+        // eski oyuncu: önceden 40 görev → bir sandık dolu başlar, fazlası verilmez
+        var ke = new BellekKayit(); ke.Set("tuytop_ekonomi", "{\"tuy\":250,\"xp\":900,\"acik\":[\"sapka:yok\"]}"); var ge = new Gear(ke, 0);
+        if (GorevSandik.Ilerleme(ge, 40) != K || GorevSandik.Bekleyen(ge, 40) != 1) Fail("sandık: başlatılmamış önizleme");
+        GorevSandik.Baslat(ge, 40); if (GorevSandik.Bas(ge) != 40 - K || GorevSandik.Bekleyen(ge, 40) != 1) Fail("sandık: eski oyuncu başlangıcı " + GorevSandik.Bas(ge));
+        // uygun eşya kalmayınca Tüy
+        foreach (var kat in GorevSandik.KATLAR) foreach (var o in Kozmetik.Liste(kat)) if (o.fiyat > 0) ge.eko.acik.Add(kat + ":" + o.id);
+        int t0 = ge.eko.tuy; var at = GorevSandik.Ac(ge, 40); if (at == null || at.Esya || at.tuy != GorevSandik.TUY || ge.eko.tuy != t0 + GorevSandik.TUY) Fail("sandık: eşya kalmayınca Tüy verilmedi");
+        // iCloud görüntüsü: satırlar yeni cihaza gider
+        string gor = BulutKayit.Goruntu(x => k.Get(x), x => null); var acm = new Dictionary<string, string>(); BulutKayit.Ac(gor, (x, v) => acm[x] = v, (x, v) => { });
+        var bk = new BellekKayit(); foreach (var kv in acm) bk.Set(kv.Key, kv.Value); if (GorevSandik.Acilan(new Gear(bk, 0)) != 2) Fail("sandık: iCloud görüntüsünde açılan sandık yok");
+        // çeşitlilik: Sv 30 oyuncuda ilk 12 sandığın eşyası kaç kategoriye dağılıyor
+        var kc = new BellekKayit(); var gc = new Gear(kc, 0); gc.eko.xp = Gear.Sv30Xp(); GorevSandik.Baslat(gc, 0); var cesit = new HashSet<string>(); int deger = 0;
+        for (int i = 0; i < 12; i++) { var x = GorevSandik.Ac(gc, (i + 1) * K); if (x == null) { Fail("sandık: Sv 30 açılış"); break; } if (x.Esya) { cesit.Add(x.kat); deger += x.oge.fiyat; } else deger += x.tuy; }
+        if (cesit.Count < 4) Fail("sandık: ilk 12 sandık " + cesit.Count + " kategoriye düştü (çeşitlilik)");
+        Console.WriteLine("görev sandığı: " + K + " görev, eşya ≤ " + GorevSandik.FIYAT_TAVAN + " Tüy ya da " + GorevSandik.TUY + " Tüy (varsayılan, onaylanmadı); Sv 30'da ilk 12 sandık " + cesit.Count + " kategori, ortalama değer " + deger / 12 + " Tüy");
     }
 
     // 2026-12-19 dereceli maç sonu anı (Core/LigAni): yerleşme, yerleşme bitti, kupa, kademe ±, terfi; lig çubuğu oranı.

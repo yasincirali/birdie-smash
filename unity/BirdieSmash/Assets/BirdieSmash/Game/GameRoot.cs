@@ -1730,9 +1730,9 @@ namespace BirdieSmash.Game
                 case Ev.Karsila: sfx.Gasp(.07f); Yerel.Hap("tick"); break;   // smaç döndürüldü: tribün nefesi + tık (yazı Match.Say'den; hareketi azaltta Hap susar, ses kalır)
                 case Ev.Imza: sfx.Imza(e.type); Yerel.Hap("tick"); break;   // ışık ve poz PlayerView'de (Athlete.imzaT), yazı Match.Say'den
                 case Ev.Okudun: sfx.Okudun(); Yerel.Hap("ralli"); fx.Burst(at, Kit.Hex("#7ad7ff"), 14, 200, "spark"); break;
-                case Ev.Gorev:
+                case Ev.Gorev:   // 2026-12-20: sandığı dolduran görevde yazı "· Sandık doldu" ile biter (tek yazı, üst üste binmez; Core/GorevSandik)
                     if (e.who == "ogr") { sfx.OgrTamam(); Yerel.Hap("ralli"); break; }
-                    Ayar.gorev++; kaydetBekle = true; sfx.Gorev(); Yerel.Hap("ralli"); if (e.k >= 3 && M.ogr == null) Basarim.Ver(Basarim.GOREV3); hud.Say(L.T("Görev tamam: {0}", L.Cumle(e.text)), Kit.W(Court.MID, Court.NET, 2.4f), Kit.Hex("#ffd23a"), 1.15f, true);
+                    Ayar.gorev++; kaydetBekle = true; sfx.Gorev(); Yerel.Hap("ralli"); if (e.k >= 3 && M.ogr == null) Basarim.Ver(Basarim.GOREV3); hud.Say(GorevSandik.Doldu(Ayar.gear, Ayar.gorev - 1, Ayar.gorev) ? L.T("Görev tamam: {0} · Sandık doldu", L.Cumle(e.text)) : L.T("Görev tamam: {0}", L.Cumle(e.text)), Kit.W(Court.MID, Court.NET, 2.4f), Kit.Hex("#ffd23a"), 1.15f, true);
                     fx.Burst(Kit.W(Court.MID, Court.NET - 1, 2.4f), Kit.Hex("#ffd23a"), 16, 220, "spark"); break;
                 case Ev.Net: net.sign = mine ? -1 : 1; sfx.Net(e.k, e.big); Yerel.Hap("net"); fx.Burst(at, Color.white, 4 + Mathf.RoundToInt(8 * e.k), 60 + 90 * e.k, "feather"); break;
                 // Bant ve ip (2026-11-14 inceleme, fikir 17:05 #2): Net'te üç kanal vardı, kardeşlerinde yoktu; bandı sıyırıp geçen top
