@@ -141,6 +141,8 @@ namespace BirdieSmash.Game
             // tek satır; dokununca Seviye yolu (Sv 30'a kadar bütün ödüller). Sv 30'da satır yok.
             // 2026-12-14 günlük hediye (reklam paketi 2, ReklamYerleri.cs): bedava hediye, sonra bir kez reklamlı ikinci hediye; bekleyen maçta yok.
             if (!root.bekleyen) { var hd = HediyeSatir(k); if (hd != null) c.Add(hd); }
+            // 2026-12-20 görev sandığı (Game/UI/SandikEkran.cs, Core/GorevSandik): biten görevler sandığı doldurur; bekleyen maçta yok.
+            if (!root.BekleyenVar) { var sd = SandikSatir(k); if (sd != null) c.Add(sd); }
             var sh = SvHedefSatir(); if (sh != null) c.Add(sh);
             if (root.bildirimSor && !root.BekleyenVar) c.Add(BildirimKart(k));
             // Menü ilk kez tam açılıyor (2026-11-12 inceleme, fikir 07:05 #3): öğreticiden sonra plaka, çipler, OYNA, kutucuklar ve
