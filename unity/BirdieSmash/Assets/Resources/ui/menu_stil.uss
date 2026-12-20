@@ -1661,8 +1661,8 @@
 .buyuk-yazi .cta--soket .cta-zorluk { flex-basis: 100%; flex-grow: 1; margin: 8px 0 0 0; align-items: flex-start; border-top-width: 2px; }
 
 /* 2026-12-20 hazır noktası (öneri belgesi #3, UiKok HazirNokta.cs): sayfa içinde bekleyen şeyin kutucuğunun sağ üst köşesi; sekme
-   noktasıyla aynı biçim (mercan, açık halka). Dokunuş almaz, yerleşimi oynatmaz. */
-.hazir-nokta { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 5px; background-color: #E8505B; border-width: 2px; border-color: #FFFFFF; }
+   noktasıyla aynı biçim (mercan, açık halka); köşenin dışına 3 birim taşar ki kartın ilk satırına (çubuk, başlık) binmesin. Dokunuş almaz. */
+.hazir-nokta { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 5px; background-color: #E8505B; border-width: 2px; border-color: #FFFFFF; }
 
 /* 2026-12-20 bekleme anları (öneri belgesi #8, UiKok Bekleme.cs): dönen tüy satırı ve dereceli eşleşme kartı. */
 .bekleme-satir { flex-direction: row; align-items: center; margin-top: 6px; }
