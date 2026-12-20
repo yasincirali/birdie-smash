@@ -1357,6 +1357,20 @@
 .profil-gm-harf { min-width: 26px; height: 26px; margin: 2px 0 2px 4px; border-radius: 8px; border-width: 2px; -unity-text-align: middle-center; }
 .profil-gm-harf--g { background-color: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
 .profil-gm-harf--m { border-color: var(--mu); color: var(--tx); }
+/* 2026-12-20 Son maçlar formu (UstalikEkran.ProfilForm): 10 maçlık şerit kartın tam genişliğinde, sığmazsa alt satıra sarar
+   (üst üste binme yok); büyük yazıda harf kutusu yazıyla büyür. Altında iki bilgi yan yana (büyük yazıda alt alta). */
+.profil-gm--serit { justify-content: flex-start; margin-left: 0; margin-top: 8px; }
+.profil-gm--serit > .profil-gm-harf { margin: 2px 4px 2px 0; }
+.buyuk-yazi .profil-gm-harf { height: auto; min-height: 26px; padding: 0 4px; }
+.profil-form-alt { flex-direction: row; margin-top: 10px; padding-top: 10px; border-top-width: 1px; border-color: var(--ln); }
+.profil-form-alt--dikey { flex-direction: column; }
+.profil-form-bilgi { flex-grow: 1; flex-basis: 0; flex-shrink: 1; min-width: 0; margin-right: 8px; }
+.profil-form-alt--dikey > .profil-form-bilgi { flex-basis: auto; margin: 0 0 8px 0; }
+/* 2026-12-20 Vuruş ustalığı (UstalikEkran.UstalikKur): madalya renk + nokta sayısı (bronz 1, gümüş 2, altın 3), kademesizken boş halka. */
+.ustalik-satir { align-items: center; min-height: 48px; margin-top: 6px; }
+.ustalik-madalya { width: 28px; height: 28px; flex-shrink: 0; margin-right: 12px; border-radius: 14px; border-width: 2px; border-color: var(--ln); flex-direction: row; align-items: center; justify-content: center; }
+.ustalik-madalya--var { border-color: #1B2340; }
+.ustalik-nokta { width: 4px; height: 4px; border-radius: 2px; margin: 0 1px; background-color: #1B2340; }
 /* 2026-11-23 alt bant C (yasin: "Beyaz alt bant incelmeli", seçim sayfası menu-ux-ui-2026-11-23): kenarlardan ayrık yüzen beyaz
    hap. Eskisi tam genişlik bant + ev çizgisi dolgusu, ~99 birim; yeni hap 46 birim sekme + kontur, altında zemin görünür (UiKok
    CubukAltPay). Seçili sekme: sarı yalnız simgenin arkasındaki 44×26 kapta (iOS 26 / Material 3 kalıbı), yazı mürekkep ve kalın;

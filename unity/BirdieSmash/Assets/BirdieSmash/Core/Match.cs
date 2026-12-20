@@ -152,6 +152,8 @@ namespace BirdieSmash.Core
         public Action svPending;
         // maç sonu istatistiği (HTML oInfo)
         public float enHizliSmac; public int smashes, kills, perfects, deceives, splits, tepeden, saves, outsLeft, slices, smacSayi, outsBen, smacKarsila, dropSayi, rakipSmacSayi, rakipFileSayi;   // smacKarsila: karşılanan rakip smacı; dropSayi: drop ile alınan sayı (kariyer görevleri)   // outsBen: dışarı giden kendi vuruşum (servis hariç), maç sonu ipucu   // rakipSmac/FileSayi: rakibin kendi vuruşuyla aldığı sayı (Ozet.Ipucu, 2026-11-07)
+        // Vuruş ustalığı (2026-12-20, Core/Ustalik): bu maçta çizgi başına temas (ustKul) ve tam orta (ustTam); yalnız oyuncu (me).
+        public readonly int[] ustKul = new int[Ustalik.KUL_N], ustTam = new int[Ustalik.N];
         bool nefesUyari, nefesIlk, opUyari, rekorBuMac;
         // hakemler (görünüm okur): baş hakemin el hareketi süresi, kime, servis el değişti mi; servis hakeminin yönü
         public float hakemT, hakemT0 = 1.4f, sjT; public string hakemYon, sjYon; public bool hakemSO;
@@ -868,6 +870,8 @@ namespace BirdieSmash.Core
                 { Emit(Ev.Karsila, "me", type, hx, hy, hz); Say("me", "karsila", hx, hy, hz, "Karşıladın · " + (int)Math.Round(s.v0 * 3.6) + " km/s", 2); }
             }
             ImzaCevap(type); VurusKaydet(type);
+            // Vuruş ustalığı (Core/Ustalik): her temas kullanım sayar, tam orta ustalık. Antrenmanda da sayılır, maç sonu yalnız maçı yazar.
+            { string ft_ = fileV ? FileTur(spinli, hx, PL.tx) : null; Ustalik.Isaretle(ustKul, type, bh, slice, ft_); if (q == "perfect") Ustalik.Isaretle(ustTam, type, bh, slice, ft_); }
             me.sw = 1; GorevKontrol();
             string ft = type == "jump" || type == "kill" ? "smash" : type == "lift" ? "clear" : type == "block" ? "drop" : type == "push" ? "drive" : type;
             sonTip = type; sonQ = q; sonSlice = slice; sonHiz = sw.tap ? 1 : swN.speed; vurusNo++;   // titreşim deseni (HTML hapHit) uçuş türünü değil vuruşun kendisini ister

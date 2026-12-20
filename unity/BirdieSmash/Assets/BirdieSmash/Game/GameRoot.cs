@@ -670,6 +670,9 @@ namespace BirdieSmash.Game
             // Beceri unvanı (2026-11-07 inceleme): maçtan önceki kazanılmış beceri unvanları; maç sonu kartı yeni açılanı tek satırla söyler.
             var beceri0 = Ayar.ilerleme != null ? Karakter.BeceriKazanilan(Ayar.ilerleme) : null;
             if (M.ogr == null && Ayar.ilerleme != null) Ayar.ilerleme.MacSay(M.smashes, M.smacKarsila, M.deceives, won);
+            // Vuruş ustalığı (2026-12-20, Core/Ustalik): maçın temasları ve tam ortaları; yeni kademe maç sonu alt notuna tek cümle.
+            int[] ust0 = null;
+            if (M.ogr == null && Ayar.ilerleme != null) { ust0 = new int[Ustalik.N]; for (int i = 0; i < Ustalik.N; i++) ust0[i] = Ayar.ilerleme.UstalikSay(i); Ayar.ilerleme.UstalikIsle(M.ustTam, M.ustKul); }
             HizPasifIsle(M);
             if (M.ogr == null && M.stil != null) PlayerView.RakipTurIlerle(M.stil.id);   // 2026-11-15: bu rakip bir sonraki maçta başka tipte gelir   // Profil istatistiği (2026-10-26; cihazda)
             // Yardım kademesi (Core/Ilerleme.Yardim): Usta yolu dışındaki her maç. Kayıpta sonuç ekranı söyler (gizli kolaylık değil).
@@ -766,6 +769,17 @@ namespace BirdieSmash.Game
             // İmza okuma sayacı aşağıda değil yukarıda (ödül bloğu) işlendi; yeni beceri unvanı alt nota tek cümle, yeni yazı yuvası yok.
             var yeniUnvan = beceri0 != null ? Karakter.YeniBeceri(Ayar.ilerleme, beceri0) : null;
             if (yeniUnvan != null) bittiAltNot = (bittiAltNot != null ? bittiAltNot + " " : "") + L.T("Yeni unvan: {0}.", L.T(yeniUnvan.ad) + Karakter.KademeEki(yeniUnvan, Ayar.ilerleme));
+            // Ustalık kademesi: en yüksek yeni kademe tek cümle (aynı maçta ikisi açılırsa "+1"); altın unvanı yukarıdaki satır söyler.
+            if (ust0 != null)
+            {
+                var yk = Ustalik.Yeni(ust0, Ayar.ilerleme.UstalikSay);
+                if (yk.Count > 0)
+                {
+                    var en = yk[0]; foreach (var x in yk) if (x[1] > en[1]) en = x;
+                    bittiAltNot = (bittiAltNot != null ? bittiAltNot + " " : "") + L.T("Vuruş ustalığı: {0} · {1}.", L.T(Ustalik.AD[en[0]]), L.T(Ustalik.KADEME_AD[en[1] - 1]))
+                        + (yk.Count > 1 ? " " + L.T("+{0} kademe daha", yk.Count - 1) : "");
+                }
+            }
             if (mod == Mod.Gunluk && gunluk != null) bittiUst = L.T("Günün maçı") + " · " + L.T(gunluk.deg.ad);
             else if (bittiUst == null && M.ogr == null) bittiUst = L.T("Hızlı maç") + " · " + L.T("Rakip") + " " + M.RakipAd(false);
             // Karne başlığa (2026-11-11 inceleme, fikir 23:05 #2): ilk maçta yazılmaz (1–0 bilgi değil), sonra "· aranızda 3–1".
