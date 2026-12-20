@@ -19,8 +19,8 @@ namespace BirdieSmash.Game
     public partial class UiKok
     {
         bool ustalikTum;   // ustalık listesi açık (oturum boyunca)
-        static readonly Color GUMUS = Kit.Hex("#DDE6F2");   // LigAmblem.KENAR gümüş
-        static Color UstalikRenk(int k) { return k >= 3 ? ALTIN : k == 2 ? GUMUS : BRONZ; }
+        // Madalya rengi: lig amblemlerinin bronz/gümüş/altın metal kenarı (yeni ham renk yok, §3).
+        static Color UstalikRenk(int k) { return LigAmblem.Renk(Mathf.Clamp(k, 1, 3) - 1); }
 
         void UstalikKur(VisualElement c)
         {
@@ -61,20 +61,19 @@ namespace BirdieSmash.Game
             var md = new VisualElement(); md.AddToClassList("ustalik-madalya"); md.pickingMode = PickingMode.Ignore; sr.Add(md);
             if (k > 0) { md.AddToClassList("ustalik-madalya--var"); md.style.backgroundColor = UstalikRenk(k); for (int j = 0; j < k; j++) { var nk = new VisualElement(); nk.AddToClassList("ustalik-nokta"); nk.pickingMode = PickingMode.Ignore; md.Add(nk); } }
             var sol = new VisualElement(); sol.AddToClassList("esnek-yatay"); sol.pickingMode = PickingMode.Ignore; sol.style.flexGrow = 1; sol.style.flexShrink = 1; sol.style.minWidth = 0; sr.Add(sol);
-            var ust = Satir("arali"); ust.pickingMode = PickingMode.Ignore; sol.Add(ust);
-            var ad = Yazi(L.T(Ustalik.AD[i]), 16); ad.style.flexShrink = 1; ad.style.whiteSpace = WhiteSpace.Normal; ust.Add(ad);
-            string kad = k > 0 ? L.T(Ustalik.KADEME_AD[k - 1]) : null;
-            if (kad != null) { var ky = Yazi(kad, 12, k >= 3 ? "altin" : "soluk"); ky.style.flexShrink = 0; ky.style.marginLeft = 6; ust.Add(ky); }
-            string alt, etk;
+            // Ad tek başına üst satırda (yan yana etiket + değer yok: uzun dillerde ×2'de §1.2 kırılırdı); kademe adı alt satırın başında.
+            var ad = Yazi(L.T(Ustalik.AD[i]), 16); ad.style.whiteSpace = WhiteSpace.Normal; sol.Add(ad);
+            string kad = k > 0 ? L.T(Ustalik.KADEME_AD[k - 1]) : null, alt, etk;
             if (k >= Ustalik.KADEME)
             {
-                var u = Ustalik.Unvan(i); alt = u != null ? L.T("Unvan: {0}", L.T(u.ad)) : "";
-                etk = L.T(Ustalik.AD[i]) + ", " + kad + ", " + alt;
+                var u = Ustalik.Unvan(i); alt = kad + (u != null ? " · " + L.T("Unvan: {0}", L.T(u.ad)) : "");
+                etk = L.T(Ustalik.AD[i]) + ", " + alt;
             }
             else
             {
-                alt = L.T("Sonraki: {0} {1}/{2}", L.T(Ustalik.KADEME_AD[k]), n, se);
-                etk = L.T(Ustalik.AD[i]) + ", " + (kad ?? L.T("Kademe yok")) + ", " + alt;
+                string sn = L.T("Sonraki: {0} {1}/{2}", L.T(Ustalik.KADEME_AD[k]), n, se);
+                alt = kad != null ? kad + " · " + sn : sn;
+                etk = L.T(Ustalik.AD[i]) + ", " + (kad ?? L.T("Kademe yok")) + ", " + sn;
             }
             var ay = Yazi(alt, 12, "soluk"); ay.style.whiteSpace = WhiteSpace.Normal; ay.style.marginTop = 2; sol.Add(ay);
             if (k < Ustalik.KADEME) { var cb = Cubuk(Ustalik.Oran(i, n), LIMON, 4); cb.style.marginTop = 4; sol.Add(cb); }
@@ -91,8 +90,9 @@ namespace BirdieSmash.Game
             var sk = Kart("profil-son"); c.Add(sk);
             int n = Mathf.Min(Ayar.SON_MAC_SINIR, sm.Count), gs = 0; for (int i = 0; i < n; i++) if (sm[i].g) gs++;
             var sr = Satir("arali"); sr.AddToClassList("profil-son-satir"); sk.Add(sr);
-            var bs = Yazi(L.T("Son maçlar"), 14, "kalin"); bs.style.flexShrink = 1; sr.Add(bs);
-            var oz = Yazi(L.T("Son {0}: {1} galibiyet", n, gs), 12, "soluk"); oz.style.flexShrink = 0; oz.style.marginLeft = 8; sr.Add(oz);
+            // §1.2 etiket + değer: başlık daralmaz, sağdaki özet daralır ve kendi içinde sağa yaslı kırılır.
+            var bs = Yazi(L.T("Son maçlar"), 14, "kalin"); bs.style.flexShrink = 0; bs.style.whiteSpace = WhiteSpace.NoWrap; sr.Add(bs);
+            var oz = Yazi(L.T("Son {0}: {1} galibiyet", n, gs), 12, "soluk"); oz.style.flexShrink = 1; oz.style.minWidth = 0; oz.style.whiteSpace = WhiteSpace.Normal; oz.style.unityTextAlign = TextAnchor.MiddleRight; oz.style.marginLeft = 8; sr.Add(oz);
             var gm = new VisualElement(); gm.AddToClassList("profil-gm"); gm.AddToClassList("profil-gm--serit"); gm.pickingMode = PickingMode.Ignore; sk.Add(gm);
             var etk = new System.Text.StringBuilder();
             for (int i = 0; i < n; i++)
