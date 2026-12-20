@@ -126,7 +126,10 @@ namespace BirdieSmash.Game
                 foreach (var r in fig.GetComponentsInChildren<Renderer>(true))
                 {
                     if (r.gameObject.name == "golge" || r.gameObject.name == "takim_disk" || r is TrailRenderer) { r.enabled = false; continue; }
-                    if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                    if (!r.enabled || !r.gameObject.activeInHierarchy || !(r is MeshRenderer || r is SkinnedMeshRenderer)) continue;
+                    // r460: kart boş çıktı; figürün dışında (sahne kökünde, YER'den uzak) duran bir ağ sınırı yüzlerce metreye
+                    // açıyordu, kamera uzak düzlemin ötesine çekiliyordu. Yalnız figürün yanındaki (2,5 m) ağlar kadraja girer.
+                    var c = r.bounds.center; if (Mathf.Abs(c.x - YER.x) > 2.5f || Mathf.Abs(c.z - YER.z) > 2.5f || r.bounds.size.y > 4) continue;
                     if (!var) { b = r.bounds; var = true; } else b.Encapsulate(r.bounds);
                 }
                 if (!var) b = new Bounds(YER + Vector3.up * .9f, new Vector3(.8f, 1.8f, .5f));

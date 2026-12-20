@@ -22,7 +22,7 @@ namespace BirdieSmash.Game
             public string an, yer, rakipAd, ralliEt, ralliDeger, smacEt, smacDeger; public int skorBen, skorRakip; public bool kazandi;
             public Style rakip;
         }
-        static readonly Color INK = Kit.Hex("#2659BE"), INK_ALT = Kit.Hex("#163C8E"), CAM = new Color(.09f, .25f, .60f, .80f), SUN = Kit.Hex("#FFC93C"),
+        static readonly Color INK = Kit.Hex("#2659BE"), INK_ALT = Kit.Hex("#163C8E"), CAM = new Color(.08f, .16f, .42f, .62f), SUN = Kit.Hex("#FFC93C"),
             MUREKKEP = Kit.Hex("#1B2340"), LIMON = Kit.Hex("#C9EE4B"), MERCAN = Kit.Hex("#E99BFF"), MU = Kit.Hex("#D6E2FF");
         public static bool Calisiyor { get; private set; }
 
