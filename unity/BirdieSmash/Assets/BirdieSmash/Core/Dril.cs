@@ -21,7 +21,7 @@ namespace BirdieSmash.Core
 
     public class DrilTanim
     {
-        public string id, ad, ogretir, nasil, besle, olcu; public string[] tip; public float[] alan; public bool kose; public int top = 12; public int[] esik = { 4, 7, 10 };
+        public string id, ad, ogretir, nasil, besle, olcu; public bool spin; public string[] tip; public float[] alan; public bool kose; public int top = 12; public int[] esik = { 4, 7, 10 };
         // 2026-10-30 vuruş laboratuvarı (yasin: "net droplarımı, clearlerimi, file önü ya da back court smashlerimi detaylıca
         // geliştirebilmeliyim"): görevler sahadaki yere göre gruplanır (grup: arka / file / orta) ve aynı vuruşun çeşitleri ayrı
         // çalışılır. İsteğe bağlı koşullar (yoksa koşul yok): yon duz/capraz (vuruş noktasıyla düşüş arasındaki yan kayma),
@@ -49,7 +49,7 @@ namespace BirdieSmash.Core
             foreach (var x in (List<object>)o["gorevler"])
             {
                 var d = Json.Obj(x);
-                var t = new DrilTanim { id = Json.Str(d, "id", ""), ad = Json.Str(d, "ad", ""), ogretir = Json.Str(d, "ogretir", ""), nasil = Json.Str(d, "nasil", ""), besle = Json.Str(d, "besle", null), olcu = Json.Str(d, "olcu", "alan"), kose = Json.Bool(d, "kose", false), top = (int)Json.Num(d, "top", 12),
+                var t = new DrilTanim { id = Json.Str(d, "id", ""), ad = Json.Str(d, "ad", ""), ogretir = Json.Str(d, "ogretir", ""), nasil = Json.Str(d, "nasil", ""), besle = Json.Str(d, "besle", null), olcu = Json.Str(d, "olcu", "alan"), kose = Json.Bool(d, "kose", false), spin = Json.Bool(d, "spin", false), top = (int)Json.Num(d, "top", 12),
                     grup = Json.Str(d, "grup", "arka"), yon = Json.Str(d, "yon", null), servis = Json.Str(d, "servis", null), vurus = Cift(d, "vurus"), tepe = Cift(d, "tepe"), gec = d.ContainsKey("gec") ? (float)Json.Num(d, "gec", 0) : float.NaN };
                 if (Array.IndexOf(GRUP, t.grup) < 0) throw new InvalidOperationException("Birdie Smash: antrenman.json " + t.id + " grubu: " + t.grup);
                 var tl = d.ContainsKey("tip") ? d["tip"] as List<object> : null; if (tl != null) { t.tip = new string[tl.Count]; for (int i = 0; i < tl.Count; i++) t.tip[i] = (string)tl[i]; }
@@ -358,7 +358,8 @@ namespace BirdieSmash.Core
         }
         static readonly string[] CESIT_BESLE = { "clear", "drive", "file", "smash", "yarim" };
         // Görevin vuruş türü: uçuş sınıfı (type) ya da vuruşun kendi adı (vurus: lift, blok, kill uçuşta başka sınıfla uçar).
-        static bool TipUyar(DrilTanim d, Shuttle t) { return d.tip != null && (Array.IndexOf(d.tip, t.type) >= 0 || Array.IndexOf(d.tip, t.vurus) >= 0); }
+        // 2026-12-20 spin: true (Spin file görevi) yalnız takla atan file vuruşunu sayar (Core/FileVurus fileTur "spin").
+        static bool TipUyar(DrilTanim d, Shuttle t) { return d.tip != null && (Array.IndexOf(d.tip, t.type) >= 0 || Array.IndexOf(d.tip, t.vurus) >= 0) && (!d.spin || t.fileTur == "spin"); }
         // Görevin ek koşulları (yön, vuruş yeri, tepe, file payı); ilk tutmayanın oyuncuya söylenecek nedeni, hepsi tutarsa null.
         static string KosulNeden(DrilTanim d, Shuttle t)
         {

@@ -1108,7 +1108,7 @@ static class BotMac
     static void Drillar()
     {
         var R = new Random(5);
-        if (Dril.Liste.Length != 21 || Dril.ToplamYildiz != 63) Fail("21 görev, 63 yıldız olmalı (vuruş laboratuvarı, 2026-10-30)");
+        if (Dril.Liste.Length != 22 || Dril.ToplamYildiz != 66) Fail("22 görev, 66 yıldız olmalı (vuruş laboratuvarı 2026-10-30, Spin file 2026-12-20)");
         foreach (var d in Dril.Liste) if (Array.IndexOf(Dril.GRUP, d.grup) < 0) Fail("görevin grubu yok: " + d.id);
         foreach (var d in Dril.Liste)
         {
@@ -1126,6 +1126,20 @@ static class BotMac
             if (t > 150) Fail("görev çok uzun: " + d.id + " " + t.ToString("0") + " sn");
             if (M.sc[0] + M.sc[1] != 0) Fail("görevde skor yazıldı: " + d.id);
             if (d.olcu == "servis" && M.DrilAlan() == null) Fail("kısa servis alanı yok");
+        }
+        // 2026-12-20 Spin file görevi: yalnız takla atan file sayılır (kavisli yavaş kaydırma), düz yavaş kaydırma sayılmaz
+        {
+            var SF = Dril.Bul("spin_file"); if (SF == null || !SF.spin || SF.grup != "file") Fail("Spin file görevi yok ya da spin değil");
+            else
+            {
+                Func<bool, int> oyna = kv => { var M = new Match(33, new MatchOptions { easy = true, ogr = true, dril = SF, target = 5 }); int gd = 0;
+                    while (!M.ogr.bitti && gd++ < 60 * 240) { Reach re; if (M.ReachInfo(out re) && R.NextDouble() < .2) M.SwipeShot(new SwipeInput { dx = 0, dy = -90, speed = .45f, R = 40, dist = 5, curved = kv, kavis = kv ? 1 : 0 }); M.Update(1f / 60f); M.events.Clear(); }
+                    return M.ogr.isabet; };
+                int ks = oyna(true), dz = oyna(false);
+                if (ks < SF.esik[0]) Fail("Spin file görevinde kavisli kaydırma yıldız almadı: " + ks + "/12");
+                if (dz != 0) Fail("Spin file görevinde düz kaydırma sayıldı: " + dz);
+                Console.WriteLine("Spin file görevi: kavisli " + ks + "/12, düz " + dz + "/12");
+            }
         }
         var D = Dril.Bul("derin"); if (D.Yildiz(D.esik[0] - 1) != 0 || D.Yildiz(D.esik[0]) != 1 || D.Yildiz(D.esik[2]) != 3 || D.Yildiz(12) != 3) Fail("yıldız eşikleri");
         // "Görevi bitir": o ana kadarki isabetle biter
@@ -1985,6 +1999,17 @@ static class BotMac
             float[] sx = { 100, 100, 100, 100, 70, 40, 10 }, sy = { 300, 270, 240, 210, 200, 190, 180 };   // yukarı, sonra sola bükülen yay
             sw = new SwipeInput(); Aldatma.JestOku(sx, sy, vt, sx.Length, 100, 300, 0, ref sw); if (sw.kavis != -1) Fail("sola bükülen yay -1 değil: " + sw.kavis);
             if (Aldatma.Jest(Aldatma.Bul("cevirme"), new SwipeInput { tap = true, curved = true, speed = .5f })) Fail("dokunma aldatma sayıldı");
+            // 2026-12-20 yay testi: 60° ve 90° dönen yaylar yay, düz ve titrek kaydırma değil; yön işareti iki yanda doğru
+            System.Func<float, int, int> yay = (aci, yon) => { int n = 9; var ax = new float[n]; var ay = new float[n]; float Ry = 120, th = aci * (float)Math.PI / 180;
+                for (int i = 0; i < n; i++) { float u = th * i / (n - 1); ax[i] = 200 + yon * (Ry - Ry * (float)Math.Cos(u)); ay[i] = 400 - Ry * (float)Math.Sin(u); } return Aldatma.Kavis(ax, ay, 0, n); };
+            if (yay(60, 1) == 0 || yay(60, -1) == 0 || yay(90, 1) == 0) Fail("60°/90° yay okunmadı");
+            if (yay(60, 1) == yay(60, -1)) Fail("yay yönü iki yanda aynı");
+            if (yay(25, 1) != 0) Fail("25° neredeyse düz kaydırma yay sayıldı");
+            float[] tx = { 200, 203, 199, 202, 198, 201, 200 }, ty = { 400, 370, 340, 310, 280, 250, 220 };
+            if (Aldatma.Kavis(tx, ty, 0, tx.Length) != 0) Fail("titrek düz kaydırma yay sayıldı");
+            { var s2 = new SwipeInput(); float[] gx = new float[9], gy = new float[9], gt = new float[9]; for (int i = 0; i < 9; i++) { float u = (float)Math.PI * 7 / 18 * i / 8; gx[i] = 100 + 120 - 120 * (float)Math.Cos(u); gy[i] = 300 - 120 * (float)Math.Sin(u); gt[i] = i * 30; }
+              Aldatma.JestOku(gx, gy, gt, 9, 100, 300, 0, ref s2); if (s2.kavis == 0) Fail("70° yay JestOku'da okunmadı"); }
+            Console.WriteLine("yay testi: 60° " + yay(60, 1) + "/" + yay(60, -1) + ", 90° " + yay(90, 1) + ", 25° " + yay(25, 1));
         }
         // görev: havuza yalnız açılmış oyuncuda
         int gorAcik = 0, gorKapali = 0;
