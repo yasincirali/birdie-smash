@@ -83,6 +83,7 @@ namespace BirdieSmash.Core
             var im = Ozet.ImzaKaybi(M);
             if (im != null) { var d = im.sira != null ? KariyerVeri.Imza(M.SonImza()) : im; if (d != null && d.ders != null) aday.Add(d.ders); }
             int neden = Ozet.Neden(M);
+            if (neden == Ozet.NEDEN_VURUS) { int kn; aday.Add(Ozet.KACAN_DERS[Ozet.EnCokKacan(M, out kn)]); }   // 2026-12-20: ipucunun vuruşu
             if (neden == Ozet.NEDEN_DISARI) aday.Add("derin");
             else if (neden == Ozet.NEDEN_RAKIP_SMAC) { aday.Add("savunma"); aday.Add("blok"); }
             else if (neden == Ozet.NEDEN_RAKIP_FILE) { aday.Add("file_dibi"); aday.Add("lift"); }

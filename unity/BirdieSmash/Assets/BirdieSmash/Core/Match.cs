@@ -152,6 +152,9 @@ namespace BirdieSmash.Core
         public Action svPending;
         // maç sonu istatistiği (HTML oInfo)
         public float enHizliSmac; public int smashes, kills, perfects, deceives, splits, tepeden, saves, outsLeft, slices, smacSayi, outsBen, smacKarsila, dropSayi, rakipSmacSayi, rakipFileSayi;   // smacKarsila: karşılanan rakip smacı; dropSayi: drop ile alınan sayı (kariyer görevleri)   // outsBen: dışarı giden kendi vuruşum (servis hariç), maç sonu ipucu   // rakipSmac/FileSayi: rakibin kendi vuruşuyla aldığı sayı (Ozet.Ipucu, 2026-11-07)
+        // 2026-12-20 en çok kaçan vuruş (Ozet.EnCokKacan, yasin "Hepsine başla"; öneri belgesi #5): kendi topumun fileye takıldığı ya da
+        // dışarı gittiği vuruş türüne göre (servis hariç). Yenilgi ipucu ve ders kısayolu bu sayaçtan seçer. Anahtar Ozet.KacanTur.
+        public readonly Dictionary<string, int> kacan = new Dictionary<string, int>();
         bool nefesUyari, nefesIlk, opUyari, rekorBuMac;
         // hakemler (görünüm okur): baş hakemin el hareketi süresi, kime, servis el değişti mi; servis hakeminin yönü
         public float hakemT, hakemT0 = 1.4f, sjT; public string hakemYon, sjYon; public bool hakemSO;
@@ -1163,12 +1166,15 @@ namespace BirdieSmash.Core
                 // Çizgi kamerası: kıl payı topta karar santimle yazılır.
                 if (LineMargin(s.x, s.y, s.serve) < .15f) { float pay = SinirPayi(s.x, s.y, s.serve); Emit(Ev.Hawk, hitter, pay >= 0 ? "in" : "out", s.x, s.y, 0, Math.Max(1, (float)Gear.JsRound(Math.Abs(pay) * 100))); }
             }
-            if (s.netHit) { Point(other, hitter == "me" ? "Fileye takıldı" : "Rakip fileye taktı", s.x, s.y); return; }
+            if (s.netHit) { if (hitter == "me" && !s.serve) KacanSay(s); Point(other, hitter == "me" ? "Fileye takıldı" : "Rakip fileye taktı", s.x, s.y); return; }
             bool outp = IsOut(s.x, s.y, s.serve);
+            if (outp && hitter == "me" && !s.serve) KacanSay(s);
             if (ogr != null && s.ogrHedef != null && hitter == "me" && !outp && s.y >= s.ogrHedef[0] && s.y <= s.ogrHedef[1]) { ogr.yildiz++; Say("me", null, s.x, s.y, 0, "Hedefte! ★", 2); }
             if (outp) { if (other == "me") outsLeft++; else if (!s.serve) outsBen++; Point(other, s.serve ? (hitter == "me" ? "Servis hatası" : "Rakip servis hatası") : (hitter == "me" ? "Dışarı" : "Dışarı! Bıraktın, sayı senin"), s.x, s.y); }
             else { if (s.type == "smash" && hitter == "me" && Dril == null) { op.dive = 1; op.yat = true; } if (hitter == "me" && s.yetisemedi) yetisSayi++; Point(hitter, hitter == "me" ? SayiYazisi() : "Kaçtı", s.x, s.y); }
         }
+
+        void KacanSay(Shuttle t) { string k = Ozet.KacanTur(t); if (k == null) return; int v; kacan.TryGetValue(k, out v); kacan[k] = v + 1; }
 
         // Oyuncu hareketi: hedefe ivmeyle koşar, yaklaşınca frenler. Kolay modda kesişme noktasına kendi koşar.
         void RunMe(float d)

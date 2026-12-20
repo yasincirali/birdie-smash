@@ -6,6 +6,7 @@
 //   galibiyette ipucu yok (2026-10-30 Ar-Ge #3: "Bu maçta kalan görev" yıldız satırının tekrarıydı). Tam liste "Ayrıntılar" ardında (Hud).
 //   Puan (Ar-Ge 23 Eki #1, App Store 5.6.1): kariyer basamağı açan galibiyet ya da 3. toplam galibiyet, ömür boyu en
 //   fazla 3 kez; sonuç ekranından 1,5 sn sonra yalnız sistem penceresi (GameRoot). Kendi ön sorumuz yok.
+using System;
 using System.Collections.Generic;
 
 namespace BirdieSmash.Core
@@ -34,9 +35,41 @@ namespace BirdieSmash.Core
         // Kaybın tek nedeni (2026-11-08 inceleme, fikir 07:05 #1): ipucu yazısı ile önerilen ders düğmesi ayrı kurallarla seçiliyordu
         // (rakip 4 kez file önüne bıraktı → yazı "öne erken çık", düğme "Savunma"). İkisi bu sırayı okur: kendi dışarılarım >
         // rakibin sayı kaynağı (≥3) > genel. Böylece kayıp kartı tek bir "neden + ne yap" söyler.
-        public const int NEDEN_GENEL = 0, NEDEN_DISARI = 1, NEDEN_RAKIP_SMAC = 2, NEDEN_RAKIP_FILE = 3;
+        public const int NEDEN_GENEL = 0, NEDEN_DISARI = 1, NEDEN_RAKIP_SMAC = 2, NEDEN_RAKIP_FILE = 3, NEDEN_VURUS = 4;
+        // 2026-12-20 en çok kaçan vuruş (yasin "Hepsine başla", öneri belgesi #5 "Yakın kayıp ve koç notu"): kendi topumun fileye
+        // takıldığı ya da dışarı gittiği vuruşlar türüne göre sayılır (Match.kacan, servis hariç). Bir tür en az 2 kez kaçtıysa ve
+        // en çok kaçan oysa kaybın tek nedeni o: ipucu o vuruşun adıyla tek çare söyler, ders düğmesi o vuruşun dersini açar
+        // (KACAN_DERS). Kendi dışarılarımdan (NEDEN_DISARI) önce gelir: aynı bilgi, ama hangi vuruş olduğunu da söyler.
+        // Eşitlikte KACAN_SIRA'daki önce gelen. Dil suçlayıcı değil: ne oldu + ne yapılır (çeviriler Game/Lang + dil/*.json).
+        public static readonly string[] KACAN_SIRA = { "smash", "clear", "drop", "kill", "drive", "lift", "push", "block" };
+        public static readonly string[] KACAN_DERS = { "duz_smac", "derin", "drop", "kill", "drive", "lift", "push", "blok" };
+        public static readonly string[] KACAN_IPUCU = {
+            "Smaç {0} kez fileye ya da dışarı gitti: topu önünde ve yüksekte karşıla, çizginin biraz içine vur.",
+            "Clear {0} kez fileye ya da dışarı gitti: yüksek vur, dip çizginin biraz önüne düşür.",
+            "Drop {0} kez fileye ya da dışarı gitti: yavaş vur, file bandını rahat aşsın.",
+            "File öldürme {0} kez fileye ya da dışarı gitti: topu bandın üstündeyken kısa ve aşağı vur.",
+            "Drive {0} kez fileye ya da dışarı gitti: omuz hizasında düz vur, kenar çizginin içine yönel.",
+            "Lift {0} kez fileye ya da dışarı gitti: alttan yüksek kaldır, dip çizginin önüne düşür.",
+            "Push {0} kez fileye ya da dışarı gitti: yumuşak it, orta sahaya düşür.",
+            "Blok {0} kez fileye ya da dışarı gitti: raketi sabit tut, topu file önüne bırak." };
+        public const int KACAN_ESIK = 2;
+        // Topun türü (sayaç anahtarı): sıçrayarak smaç smaç sayılır; alttan clear (hz < 2 m, Dril.VurusAdi ile aynı) lift.
+        public static string KacanTur(Shuttle t)
+        {
+            if (t == null) return null; string v = t.vurus ?? t.type;
+            if (v == "jump") v = "smash"; else if (v == "clear" && t.hz < 2.0f) v = "lift";
+            return Array.IndexOf(KACAN_SIRA, v) >= 0 ? v : null;
+        }
+        // En çok kaçan türün KACAN_SIRA sırası; yoksa (eşik altı) -1.
+        public static int EnCokKacan(Match M, out int sayi)
+        {
+            sayi = 0; int en = -1;
+            for (int i = 0; i < KACAN_SIRA.Length; i++) { int v; if (M.kacan.TryGetValue(KACAN_SIRA[i], out v) && v >= KACAN_ESIK && v > sayi) { sayi = v; en = i; } }
+            return en;
+        }
         public static int Neden(Match M)
         {
+            int ks; if (EnCokKacan(M, out ks) >= 0) return NEDEN_VURUS;
             if (M.outsBen >= 2) return NEDEN_DISARI;
             int rs = M.rakipSmacSayi, rf = M.rakipFileSayi;
             if (System.Math.Max(rs, rf) >= 3) return rs >= rf ? NEDEN_RAKIP_SMAC : NEDEN_RAKIP_FILE;
@@ -58,6 +91,7 @@ namespace BirdieSmash.Core
             // öğrenilecek tek şeyi o; genel cümle yerine imzanın adı ve cevabı (kart verisi, metin zaten çevrili). arg = ImzaBilgi:
             // görünüm iki parçayı ayrı çevirir. Okuduysa ya da imza hiç gelmediyse eski sıra (sıfır sayaç kuralı).
             var im = ImzaKaybi(M); if (im != null) { arg = im; return IMZA_IPUCU; }
+            int kn, ki = EnCokKacan(M, out kn); if (ki >= 0) { arg = kn; return KACAN_IPUCU[ki]; }
             if (M.outsBen >= 2) { arg = M.outsBen; return "{0} vuruşun dışarı gitti: çizgiden biraz içeriye nişan al."; }
             // Rakibe özel ipucu (2026-11-07 inceleme, fikir 00:03 #2): genel cümle üçüncü kayıptan sonra okunmuyor; rakibin sayı
             // kaynağı ≥3 ise adıyla tek çare. Kendi dışarılarım önce gelir (kendi hatam daha kolay düzelir). Oyuncuyu suçlamaz.
@@ -66,6 +100,14 @@ namespace BirdieSmash.Core
             if (M.outsLeft == 0) return "Dışarı gidecek topu bırak: sayı senin olur.";
             if (M.perfects == 0) return "Top parlayınca topun tam üstünden geç: mükemmel vuruş gelir.";
             return "Uzun rallide nefesini clear ile topla.";
+        }
+        // 2026-12-20 yakın kayıp (öneri belgesi #5): en çok 2 sayı farkla yenilgi. Maç sonu başlığı "Çok yakındı", alt not farkı söyler
+        // ve ana düğme aynı rakibe Rövanş olur (GameRoot.EndMatch). Antrenman/görev sayılmaz.
+        public const int YAKIN_FARK = 2;
+        public static int YakinKayip(Match M, bool won)
+        {
+            if (won || M.ogr != null || M.Dril != null) return 0;
+            int f = M.sc[1] - M.sc[0]; return f >= 1 && f <= YAKIN_FARK ? f : 0;
         }
         public const int PUAN_AZAMI = 3;
         public static bool PuanIste(bool won, bool basamakAcildi, int winsSonra, int sayac)
