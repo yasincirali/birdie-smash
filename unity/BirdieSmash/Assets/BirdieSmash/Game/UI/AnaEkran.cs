@@ -211,10 +211,13 @@ namespace BirdieSmash.Game
         {
             var d = new VisualElement(); d.AddToClassList("cta"); Doku(d, Ikonlar.JoleSariBuyuk);   // 2026-11-29 konsept birebir (seçim 1B)
             var sup = new Image { image = Ikonlar.Parilti, scaleMode = ScaleMode.StretchToFill }; sup.AddToClassList("cta-supurme"); sup.pickingMode = PickingMode.Ignore; d.Add(sup);
+            // 2026-12-20 soketli düğme (öneri belgesi #10, 14 Aralık menü önerisi v3): oynat simgesi solda mürekkep yuvada, yanında ne
+            // oynanacağı; zorluk sağda çerçeveli küçük hap (ZorlukParca). Göz soldan okur: "▶ OYNA · 5 sayı · Orta". Eskiden yuva sağdaydı.
+            d.AddToClassList("cta--soket");
+            var ik = new VisualElement(); ik.AddToClassList("cta-ikon"); ik.pickingMode = PickingMode.Ignore; ik.Add(Ikon(Ikonlar.Oyna, 26, CTA_OK)); d.Add(ik);   // 2026-10-27 yön C: koyu daire içinde turuncu ok
             var yz = new VisualElement(); yz.AddToClassList("cta-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
             yz.Add(Baslik(t, Px(40, 34), "cta-baslik"));   // kısa ekranda (SE) 34: düğme 80 yerine ~70 pt, afişe yer kalır
             if (!string.IsNullOrEmpty(alt)) yz.Add(Yazi(alt, 14, "cta-alt"));
-            var ik = new VisualElement(); ik.AddToClassList("cta-ikon"); ik.pickingMode = PickingMode.Ignore; ik.Add(Ikon(Ikonlar.Oyna, 24, CTA_OK)); d.Add(ik);   // 2026-10-27 yön C: koyu daire içinde turuncu ok
             d.AddManipulator(new Clickable(() => { Tik(); PerdeKaynakYaz(d); a(); }));   // 2026-10-27: perde v2'nin 3B topu buradan kalkar
             Erisim.Etiket(d, string.IsNullOrEmpty(alt) ? t : t + ", " + alt, "dugme");
             if (!Ayar.reduce && !supurOynadi) Supur(sup); else sup.style.display = DisplayStyle.None;
@@ -292,7 +295,7 @@ namespace BirdieSmash.Game
             var adSat = new VisualElement(); adSat.style.flexDirection = FlexDirection.Row; adSat.style.alignItems = Align.Center; adSat.pickingMode = PickingMode.Ignore;
             adSat.Add(Yazi(L.T(Ayar.ZorlukAd), 16, "cta-zorluk-ad"));   // 2026-11-28: bu satır bir birleştirmede üstteki yorumun içine kaymıştı, Oyna kartında zorluk adı görünmüyordu
             var ok = Ikon(Ikonlar.Asagi, 12, CTA_MUREKKEP); ok.AddToClassList("cta-zorluk-ok"); adSat.Add(ok); z.Add(adSat);
-            int ik = cta.IndexOf(cta.Q<VisualElement>(null, "cta-ikon")); if (ik < 0) cta.Add(z); else cta.Insert(ik, z);
+            cta.Add(z);   // 2026-12-20 soketli düğme: zorluk en sağda (yuva solda, BuyukDugme)
             var satir = Satir("zorluk-acilir"); satir.style.display = DisplayStyle.None; ZorlukSatir(satir, c, false); c.Add(satir);
             z.AddToClassList("basilir"); z.AddManipulator(new Clickable(() =>
             {

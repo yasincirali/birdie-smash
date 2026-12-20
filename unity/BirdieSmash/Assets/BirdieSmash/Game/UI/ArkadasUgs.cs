@@ -105,7 +105,7 @@ namespace BirdieSmash.Game
             if (UgsAg.Aktif && !UgsEsles.Araniyor) { ugsKab.Add(Bilgi(L.T("Açık bir odan var. Dereceli aramak için Oda sekmesinden iptal et."))); }
             if (UgsEsles.Araniyor)
             {
-                ugsSayacSn = UgsEsles.saniye; ugsSayac = Yazi(UgsSayacMetni(), 16, "kalin"); ugsSayac.style.whiteSpace = WhiteSpace.Normal; ugsSayac.style.marginTop = 10; ugsKab.Add(ugsSayac);
+                ugsSayacSn = UgsEsles.saniye; ugsSayac = EslesmeKart(ugsKab);   // 2026-12-20 bekleme anı (Bekleme.cs): sen, VS, karışan rakip kartı; sayaç kartın altında
                 var ia = Dugme(L.T("Aramayı iptal et"), () => { Online.Kapat(); UgsKur(); }, null, null, 14); ia.style.marginTop = 4; ugsKab.Add(ia);
                 if (UgsEsles.saniye >= BOT_SN) BotTeklif(L.T("Beklemek istemezsen bota karşı oynayabilirsin. Kupa değişmez, Tüy ve XP kazanırsın."));
             }
@@ -118,7 +118,7 @@ namespace BirdieSmash.Game
 
             ugsKab.Add(Grup(L.T("Sıralama · tüm oyuncular")));
             if (ugsListe == null && !ugsListeYukleniyor && !ugsListeYok) UgsListeYukle();
-            if (ugsListeYukleniyor) ugsKab.Add(Bilgi(L.T("Sıralama yükleniyor…")));
+            if (ugsListeYukleniyor) ugsKab.Add(BeklemeSatir(L.T("Sıralama yükleniyor…")));
             else if (ugsListe == null || ugsListeYok) ugsKab.Add(Bilgi(L.T("Sıralama henüz hazır değil.")));
             else if (ugsListe.Count == 0) ugsKab.Add(Bilgi(L.T("Henüz sıralamada kimse yok. İlk çevrimiçi maçını oyna.")));
             else foreach (var sr in ugsListe)
@@ -150,7 +150,7 @@ namespace BirdieSmash.Game
             switch (UgsAg.hal)
             {
                 case UgsAg.Hal.Kuruyor:
-                    ugsKab.Add(Bilgi(L.T("Oda hazırlanıyor…"))); return;
+                    ugsKab.Add(BeklemeSatir(L.T("Oda hazırlanıyor…"))); return;
                 case UgsAg.Hal.Bekliyor:
                 case UgsAg.Hal.Bagli:
                     var ok = Kart("oda-kart"); ok.style.marginTop = 8; ugsKab.Add(ok);
@@ -168,7 +168,7 @@ namespace BirdieSmash.Game
                         }
                         ok.Add(Bilgi(L.T("Arkadaşın bu kodu yazınca maç başlar. Uygulamayı açık tut.")));
                     }
-                    else ok.Add(Bilgi(L.T("Odaya bağlanıyor…")));
+                    else ok.Add(BeklemeSatir(L.T("Odaya bağlanıyor…")));
                     var ip = Dugme(L.T("Odayı kapat"), () => { Online.Kapat(); UgsKur(); }, null, null, 14); ip.style.marginTop = 6; ugsKab.Add(ip);
                     return;
             }

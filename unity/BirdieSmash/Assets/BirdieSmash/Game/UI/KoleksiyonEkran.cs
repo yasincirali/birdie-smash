@@ -29,6 +29,7 @@ namespace BirdieSmash.Game
             var yzY = Yazi(L.T("%{0}", yz), 12, "soluk"); Erisim.Etiket(yzY, L.T("Koleksiyon") + " " + L.T("%{0}", yz) + ", " + L.T("{0} eşyadan {1} tanesi senin", gt, gs), "metin");
             c.Add(GrupSatir(L.T("Koleksiyon"), yzY));
             var kk = Kart("koleksiyon-kart"); c.Add(kk);
+            HazirNoktaEkle(kk, Koleksiyon.Bekleyen(gr) > 0);   // 2026-12-20 hazır noktası (HazirNokta.cs): alınmamış set ödülü
             var cb = Cubuk(gt > 0 ? gs / (float)gt : 0, LIMON, 6); kk.Add(cb);
             var gy = Yazi(L.T("{0}/{1} eşya", gs, gt), 12, "soluk"); gy.style.marginTop = 4; gy.style.marginBottom = 4; kk.Add(gy);
             // Büyük yazıda (K ≥ 1,35; r413 kol_x2_en: "Hallo/ween" harf ortasından bölünüyordu) satır dikey: ad ve sayı tam genişlik,
@@ -110,7 +111,7 @@ namespace BirdieSmash.Game
             // Seçili unvan yoksa yeni set unvanı kartta kendiliğinden görünür (Karakter.Gosterilen); çerçeve ilk set ödülünde takılır
             // (oyuncu "Yok" ile kaldırabilir), sonrakilerde seçimi değiştirmez.
             if (Ayar.ilerleme.Cerceve == null && Koleksiyon.Cerceveler(gr).Count == 1) Ayar.ilerleme.Cerceve = set;
-            SekmeYerindeKur(Sekme.Profil);
+            SekmeYerindeKur(Sekme.Profil); HazirYenile();
             if (ustTuy != null && ustTz != null && ustTuy.panel != null) TuyUcur(ustTuy, ustTz, once, gr.eko.tuy, null, kb);
         }
 

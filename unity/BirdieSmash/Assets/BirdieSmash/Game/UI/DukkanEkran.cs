@@ -16,6 +16,13 @@ namespace BirdieSmash.Game
         const string GERI_YUKLE = "~geri";   // dukkanAlinan: sonuç notunun yeri (paket id, Reklamsız ya da geri yükleme)
         bool dukkanDinliyor, magazaIsitma; string dukkanNot, dukkanAlinan; bool dukkanHedefHazir, dukkanReklamsizYeni; int dukkanUcusOnce = -1; float dukkanY; ScrollView dukkanSv;
 
+        // 2026-12-20 bekleme anı (Bekleme.cs): fiyat beklerken düğmede yazı yerine dönen tüy; ekran okuyucu "Fiyat alınıyor…" duyar.
+        VisualElement FiyatBekle()
+        {
+            var d = Pasif(L.T("Fiyat alınıyor…")); var ic = d.Q<VisualElement>(null, "dugme-ic"); var y = d.Q<Label>(null, "dugme-yazi");
+            if (ic != null && y != null) { y.style.display = DisplayStyle.None; ic.style.alignItems = Align.Center; ic.Add(TuyDon(Mathf.Round(22 * Mathf.Min(K, 1.35f)))); }
+            return d;
+        }
         public void DukkanAc() { Olcum.Dukkan(Olcum.D_ACILDI, "nereden", Olcum.AcikEkran ?? "yok", "durum", Magaza.O.durum.ToString()); Olcum.Huni("ilk_dukkan"); dukkanGorulen.Clear();
             var once = gez.sekme; dukkanY = 0; Magaza.O.Baslat(); gez.Ac(Gezinti.DUKKAN); Uygula(once, true); }
         // Ölçüm: bu açılışta kartı çizilen paketler (sayfa durum değişince yeniden kurulur; her paket açılış başına bir kez).
@@ -209,7 +216,7 @@ namespace BirdieSmash.Game
                 // 2026-11-12 inceleme (#3b, #4): bağlanırken "Fiyat alınıyor…"; bağlantı hatasında düğme yok (yukarıdaki tek kart);
                 // "Satın alınamıyor" yalnız mağaza açıkken ürün gelmediyse.
                 if (!hata)
-                    k.Add(yukleniyor ? Pasif(L.T("Fiyat alınıyor…")) : fiyat == null ? Pasif(L.T("Satın alınamıyor")) : m.SurenMi(id) ? Pasif(L.T("İşleniyor…")) : m.Suruyor || m.GeriYukleniyor ? Pasif(fiyat)
+                    k.Add(yukleniyor ? FiyatBekle() : fiyat == null ? Pasif(L.T("Satın alınamıyor")) : m.SurenMi(id) ? Pasif(L.T("İşleniyor…")) : m.Suruyor || m.GeriYukleniyor ? Pasif(fiyat)
                         : Dugme(fiyat, () => { dukkanNot = null; dukkanAlinan = id; Olcum.Dukkan(Olcum.D_SECILDI, "paket", id); Magaza.O.Al(id); }));
                 string durumYazi = hata ? L.T("Mağazaya bağlanılamadı") : yukleniyor ? L.T("Fiyat alınıyor…") : fiyat ?? L.T("Satın alınamıyor");
                 Erisim.Etiket(k, L.T(pk.ad) + ", " + L.T("{0} Tüy", pk.tuy) + (pk.ek > 0 ? ", " + L.T("+%{0} fazla", pk.ek) : "") + (i == yeter ? ", " + L.T("Hedefine yeter") : "") + ", " + durumYazi, "dugme", false, fiyat == null || hata || yukleniyor);
@@ -251,7 +258,7 @@ namespace BirdieSmash.Game
             }
             if (rVar) { }
             else if (hata) { }
-            else if (yukleniyor) rkSat.Add(Pasif(L.T("Fiyat alınıyor…")));
+            else if (yukleniyor) rkSat.Add(FiyatBekle());
             else rkSat.Add(rf == null ? Pasif(L.T("Satın alınamıyor")) : m.SurenMi(TuyDukkan.REKLAMSIZ) ? Pasif(L.T("İşleniyor…")) : m.Suruyor || m.GeriYukleniyor ? Pasif(rf)
                 : Dugme(rf, () => { dukkanNot = null; dukkanAlinan = TuyDukkan.REKLAMSIZ; Olcum.Dukkan(Olcum.D_SECILDI, "paket", TuyDukkan.REKLAMSIZ); Magaza.O.Al(TuyDukkan.REKLAMSIZ); }));
             if (notYer == "rk") notEkle();

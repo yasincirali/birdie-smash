@@ -83,7 +83,7 @@ namespace BirdieSmash.Game
                     // 2026-12-19 (yasin: gelişim listesi #2): bedava hediye yalnız ses çalıyordu, üst şerit eski Tüy'de kalıyordu
                     // (OynaKur yalnız sayfayı kurar, şeridi değil). Reklamlı hediyeyle aynı uçuş: satırdan şeride, sayarak.
                     int once0 = Ayar.gear.eko.tuy;
-                    GameRoot.RekYaz(d2); Ayar.gear.ReklamOduluSabit(t); RekTuyUcur(once0, r); Olcum.Kaydet(Olcum.OYUN, "gunluk_hediye_alindi", "tuy", t); Tik(); Yerel.Hap("tick"); if (root.sfx != null) root.sfx.UiSes("odul"); root.ReklamKaydiErtele();
+                    GameRoot.RekYaz(d2); Ayar.gear.ReklamOduluSabit(t); RekTuyUcur(once0, r); Olcum.Kaydet(Olcum.OYUN, "gunluk_hediye_alindi", "tuy", t); HazirYenile(); Tik(); Yerel.Hap("tick"); if (root.sfx != null) root.sfx.UiSes("odul"); root.ReklamKaydiErtele();
                     k.schedule.Execute(() => OynaKur(k)); return;
                 }
                 RekGoster(() =>
