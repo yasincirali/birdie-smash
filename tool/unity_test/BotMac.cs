@@ -702,6 +702,7 @@ static class BotMac
         var x = RakipKarne.ArkBul(ak, "A:_123", 3); if (x == null || x.sg != 1 || x.sy != 1 || x.tg != 1 || x.ty != 1 || x.ad != "Ali") Fail("arkadaş karnesi sezon/toplam");
         var y4 = RakipKarne.ArkBul(ak, "A:_123", 4); if (y4 == null || y4.sg != 0 || y4.sy != 0 || y4.tg != 1 || y4.ty != 1) Fail("yeni sezonda sezon karnesi sıfır, toplam kalmalı");
         ak = RakipKarne.ArkYaz(ak, "A:_123", null, true, 4); var z = RakipKarne.ArkBul(ak, "A:_123", 4); if (z.sg != 1 || z.sy != 0 || z.tg != 2 || z.ad != "Ali") Fail("yeni sezonun ilk maçı");
+        { string q = RakipKarne.ArkYaz(RakipKarne.ArkYaz("", "q1", "A", true, 5), "q2", "B", true, 4); var q1 = RakipKarne.ArkBul(q, "q1", 5); if (q1 == null || q1.sg != 1) Fail("başka arkadaşı yazmak bu sezonun karnesini silmemeli"); }
         var sl = RakipKarne.SezonListesi(ak, 4); if (sl.Count != 1 || sl[0].id != "A:_123") Fail("sezon listesi yalnız bu sezon oynananlar");
         var sl3 = RakipKarne.SezonListesi(RakipKarne.ArkYaz(RakipKarne.ArkYaz("", "p1", "B", false, 3), "p2", "C", true, 3), 3); if (sl3.Count != 2 || sl3[0].id != "p2") Fail("sezon listesi galibiyet farkına göre");
         if (RakipKarne.ArkYaz("x", "", "Ad", true, 1) != "x" || RakipKarne.ArkYaz(null, "\t\n", "Ad", true, 1) != "") Fail("boş kimlik yazılmamalı");

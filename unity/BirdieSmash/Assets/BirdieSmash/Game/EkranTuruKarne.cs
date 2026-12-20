@@ -31,6 +31,9 @@ namespace BirdieSmash.Game
                 PlayerPrefs.SetString(Ayar.KARNE, sid + ":1:4;vex:2:1"); PlayerPrefs.SetString(Ayar.KARNE_SON, sid + ":19-21");
                 Ayar.dil = dl == "en_buyuk" ? "en" : dl; Ayar.yazi = dl == "en_buyuk" ? "buyuk" : y0; Ayar.kariyerModu = false; Ayar.hizliRakip = sid;
                 root.AnaMenu(); yield return Bekle(5); root.StartMatch(false, false, false); botAcik = false;
+                // perde (yükleme ekranı) açılana kadar bekle, sonra kartın girişi (.22 sn) bitsin
+                { float t1 = Time.realtimeSinceStartup; while (root.HudKatman != null && root.HudKatman.PerdeKapali && Time.realtimeSinceStartup - t1 < 15) yield return null; }
+                yield return Bekle(3); root.rakipKartT = 1.5f;
                 { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < .45f) yield return null; }
                 yield return Cek("karne_kart_" + dl); rap.AppendLine("karne_kart_" + dl + " · " + (root.kartKarne ?? "SATIR YOK"));
             }
@@ -63,12 +66,12 @@ namespace BirdieSmash.Game
 
             // 4) Çevrimiçi › Arkadaşlar: sezon listesi + satır karnesi (örnek Game Center listesi)
             root.AnaMenu(); yield return Bekle(5);
-            Online.TurArkadas = new List<Online.Arkadas> { new Online.Arkadas { id = "G:1", ad = "Deniz" }, new Online.Arkadas { id = "G:2", ad = "Mehmet Can" }, new Online.Arkadas { id = "G:3", ad = "Ayşe" }, new Online.Arkadas { id = "G:4", ad = "Kerem" } };
+            Online.TurArkadas = new List<Online.Arkadas> { new Online.Arkadas { id = "G:1", ad = "Deniz" }, new Online.Arkadas { id = "G:2", ad = "Mehmet Can" }, new Online.Arkadas { id = "G:3", ad = "Selin" }, new Online.Arkadas { id = "G:4", ad = "Kerem" } };
             int sz = Sezon.No(System.DateTime.UtcNow); string ak = "";
             ak = RakipKarne.ArkYaz(ak, "G:9", "Yabanci", true, sz);   // arkadaş değil: sezon listesinde görünmemeli
             for (int i = 0; i < 3; i++) ak = RakipKarne.ArkYaz(ak, "G:1", "Deniz", i < 2, sz);
             for (int i = 0; i < 4; i++) ak = RakipKarne.ArkYaz(ak, "G:2", "Mehmet Can", i == 0, sz);
-            ak = RakipKarne.ArkYaz(ak, "G:3", "Ayşe", true, sz - 1); ak = RakipKarne.ArkYaz(ak, "G:3", "Ayşe", false, sz - 1);   // yalnız geçen sezon: toplam
+            ak = RakipKarne.ArkYaz(ak, "G:3", "Selin", true, sz - 1); ak = RakipKarne.ArkYaz(ak, "G:3", "Selin", false, sz - 1);   // yalnız geçen sezon: toplam
             PlayerPrefs.SetString(Ayar.ARK_KARNE, ak);
             foreach (var dl in new[] { "tr", "en", "ja", "th", "en_x2" })
             {

@@ -207,7 +207,7 @@ namespace BirdieSmash.Game
                     var av = new VisualElement(); av.AddToClassList("avatar"); av.AddToClassList("arkadas-avatar"); av.pickingMode = PickingMode.Ignore; sol.Add(av);
                     // 2026-11-21 (fikir 22:06 #4): her satırda aynı kişi ikonu vardı, liste yalnız adla ayrışıyordu. Adın baş harfi
                     // (Kariyer şeridi kalıbı, sabit boy: daire yazı ölçeğiyle büyümez); harfle başlamayan adda ikon kalır.
-                    if (!string.IsNullOrEmpty(ad) && char.IsLetterOrDigit(ad[0])) { var bh = Yazi(ad.Substring(0, 1).ToUpper(), 16, "kalin"); bh.style.color = RAKIP; av.Add(bh); }
+                    if (!string.IsNullOrEmpty(ad) && char.IsLetterOrDigit(ad[0])) { var bh = Yazi(ad.Substring(0, 1).ToUpper(), 16, "kalin"); bh.style.fontSize = 16; bh.style.color = RAKIP; av.Add(bh); }   // 2026-12-20: harf daireyle sabit (×2'de 36'lık daireden taşıyordu)
                     else av.Add(Ikon(Ikonlar.Kisi, 18, RAKIP));
                     // 2026-12-20 arkadaş karnesi: adın altında bu sezonun karnesi (yoksa toplam); hiç oynanmadıysa satır yok.
                     var kr = Ayar.ArkKarne(id); string ks = kr == null ? null : kr.SezonMac > 0 ? L.T("Bu sezon {0}–{1}", kr.sg, kr.sy) : kr.tg + kr.ty > 0 ? Buyuk1(L.T("toplam {0}–{1}", kr.tg, kr.ty)) : null;

@@ -806,7 +806,7 @@ namespace BirdieSmash.Game
             else if (bittiUst == null && M.ogr == null) bittiUst = L.T("Hızlı maç") + " · " + L.T("Rakip") + " " + M.RakipAd(false);
             // Karne başlığa (2026-11-11 inceleme, fikir 23:05 #2): ilk maçta yazılmaz (1–0 bilgi değil), sonra "· aranızda 3–1".
             int kG, kY; if (bittiUst != null && mod != Mod.Dril && M.ogr == null && M.stil != null && Ayar.Karne(Ayar.KarneAnahtar(M.stil), out kG, out kY) && kG + kY >= 2)
-                bittiUst += " · " + L.T("aranızda {0}–{1}", kG, kY) + (karneA != null && karneA == Ayar.BasRakip() ? " · " + L.T("baş rakip") : "");
+                bittiUst += " · " + L.T("aranızda {0}–{1}", kG, kY) + (karneA != null && karneA == Ayar.BasRakip() ? " · " + L.T("Baş rakip").Replace(' ', '\u00a0') : "");   // etiket satır sonunda bölünmesin
             // Baş rakibi yenmek (2026-12-20): alt notun başına tek cümle (ödül yok; etiket karne yetişince kendiliğinden düşer).
             if (won && basOnce != null && basOnce == karneA) bittiAltNot = L.T("Baş rakibini yendin.") + (bittiAltNot != null ? " " + bittiAltNot : "");
             var bitenler = new List<string>(); foreach (var g in M.gorevler) if (g.bitti) bitenler.Add(L.Cumle(g.ad));

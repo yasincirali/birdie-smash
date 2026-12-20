@@ -73,6 +73,13 @@ namespace BirdieSmash.Core
         public class Arkadas { public string id, ad; public int sezon, sg, sy, tg, ty; public int SezonMac { get { return sg + sy; } } }
         public static List<Arkadas> ArkOku(string kayit, int sezon)
         {
+            var l = ArkHam(kayit);
+            foreach (var a in l) if (a.sezon != sezon) { a.sg = a.sy = 0; a.sezon = sezon; }   // yeni sezon: sezon sayaçları sıfır, toplam kalır
+            return l;
+        }
+        // Kayıttaki hâli (sezon dokunulmadan): yazarken yalnız güncellenen satır yeni sezona taşınır, diğerleri olduğu gibi kalır.
+        static List<Arkadas> ArkHam(string kayit)
+        {
             var l = new List<Arkadas>(); if (string.IsNullOrEmpty(kayit)) return l;
             foreach (var satir in kayit.Split('\n'))
             {
@@ -80,7 +87,6 @@ namespace BirdieSmash.Core
                 var a = new Arkadas { id = f[0], ad = AdTemiz(f[1]) }; int v;
                 if (int.TryParse(f[2], out v)) a.sezon = v; else continue;
                 int.TryParse(f[3], out a.sg); int.TryParse(f[4], out a.sy); int.TryParse(f[5], out a.tg); int.TryParse(f[6], out a.ty);
-                if (a.sezon != sezon) { a.sg = a.sy = 0; a.sezon = sezon; }   // yeni sezon: sezon sayaçları sıfır, toplam kalır
                 l.Add(a);
             }
             return l;
@@ -95,8 +101,9 @@ namespace BirdieSmash.Core
         public static string ArkYaz(string kayit, string id, string ad, bool won, int sezon)
         {
             id = IdTemiz(id); if (id.Length == 0) return kayit ?? "";
-            var l = ArkOku(kayit, sezon); var a = l.Find(x => x.id == id);
+            var l = ArkHam(kayit); var a = l.Find(x => x.id == id);
             if (a == null) a = new Arkadas { id = id, sezon = sezon }; else l.Remove(a);
+            if (a.sezon != sezon) { a.sg = a.sy = 0; a.sezon = sezon; }
             string t = AdTemiz(ad); if (t.Length > 0) a.ad = t;
             if (won) { a.sg++; a.tg++; } else { a.sy++; a.ty++; }
             l.Insert(0, a); if (l.Count > ARK_SINIR) l.RemoveRange(ARK_SINIR, l.Count - ARK_SINIR);
