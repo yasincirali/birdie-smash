@@ -202,6 +202,18 @@ void BirdieOnlineDavet(const char *pid, const char *mesaj)
     [[BirdieOnline tek] davet:(pid ? [NSString stringWithUTF8String:pid] : @"") mesaj:(mesaj ? [NSString stringWithUTF8String:mesaj] : @"")];
 }
 void BirdieOnlineArkadasEkle(void) { [[BirdieOnline tek] arkadasEkle]; }
+// 2026-12-20 arkadaş karnesi (Core/RakipKarne): bağlı maçtaki rakibin gamePlayerID'si UTF-8 tampona; maç yoksa ya da sığmazsa 0.
+// C# maç kurulurken bir kez okur (maç sonunda bağlantı kopmuş, players boşalmış olabilir). Kimlik bu oyuna özgüdür (GameKit).
+int BirdieOnlineRakipId(unsigned char *tampon, int kapasite)
+{
+    BirdieOnline *o = [BirdieOnline tek];
+    if (tampon == NULL || kapasite <= 0 || o.mac == nil || o.mac.players.count == 0) return 0;
+    NSString *pid = o.mac.players.firstObject.gamePlayerID ?: @"";
+    NSData *d = [pid dataUsingEncoding:NSUTF8StringEncoding];
+    if (d.length == 0 || d.length > (NSUInteger)kapasite) return 0;
+    memcpy(tampon, d.bytes, d.length);
+    return (int)d.length;
+}
 int BirdieOnlineDurum(void) { return [BirdieOnline tek].durum; }
 void BirdieOnlineKapat(void) { [[BirdieOnline tek] kapat]; }
 

@@ -199,6 +199,7 @@ namespace BirdieSmash.Game
                 var l = Online.Arkadaslar();
                 // 2026-12-01 inceleme (fikir 22:06 #4): cümle hemen alttaki "Arkadaş ekle" düğmesini tekrar ediyordu; kısa hâli yeter.
                 if (l.Count == 0) { arkListe.Add(Bilgi(L.T("Game Center'da henüz arkadaşın yok."))); return; }
+                ArkSezonKur(l);   // 2026-12-20 sezonluk arkadaş karnesi (öneri belgesi #12)
                 foreach (var a in l)
                 {
                     string id = a.id, ad = a.ad;
@@ -206,12 +207,16 @@ namespace BirdieSmash.Game
                     var av = new VisualElement(); av.AddToClassList("avatar"); av.AddToClassList("arkadas-avatar"); av.pickingMode = PickingMode.Ignore; sol.Add(av);
                     // 2026-11-21 (fikir 22:06 #4): her satırda aynı kişi ikonu vardı, liste yalnız adla ayrışıyordu. Adın baş harfi
                     // (Kariyer şeridi kalıbı, sabit boy: daire yazı ölçeğiyle büyümez); harfle başlamayan adda ikon kalır.
-                    if (!string.IsNullOrEmpty(ad) && char.IsLetterOrDigit(ad[0])) { var bh = Yazi(ad.Substring(0, 1).ToUpper(), 16, "kalin"); bh.style.color = RAKIP; av.Add(bh); }
+                    if (!string.IsNullOrEmpty(ad) && char.IsLetterOrDigit(ad[0])) { var bh = Yazi(ad.Substring(0, 1).ToUpper(), 16, "kalin"); bh.style.fontSize = 16; bh.style.color = RAKIP; av.Add(bh); }   // 2026-12-20: harf daireyle sabit (×2'de 36'lık daireden taşıyordu)
                     else av.Add(Ikon(Ikonlar.Kisi, 18, RAKIP));
-                    var at = Yazi(ad, 16, "kalin"); at.style.flexShrink = 1f; at.style.minWidth = 0f; sol.Add(at);
+                    // 2026-12-20 arkadaş karnesi: adın altında bu sezonun karnesi (yoksa toplam); hiç oynanmadıysa satır yok.
+                    var kr = Ayar.ArkKarne(id); string ks = kr == null ? null : kr.SezonMac > 0 ? L.T("Bu sezon {0}–{1}", kr.sg, kr.sy) : kr.tg + kr.ty > 0 ? Buyuk1(L.T("toplam {0}–{1}", kr.tg, kr.ty)) : null;
+                    var adk = new VisualElement(); adk.pickingMode = PickingMode.Ignore; adk.style.flexShrink = 1f; adk.style.minWidth = 0f; sol.Add(adk);
+                    var at = Yazi(ad, 16, "kalin"); at.style.flexShrink = 1f; at.style.minWidth = 0f; adk.Add(at);
+                    if (ks != null) { var kl = Yazi(ks, 12, "etiket"); kl.style.whiteSpace = WhiteSpace.Normal; adk.Add(kl); }
                     var dv = Dugme(L.T("Davet et"), () => { gez.AltKapat(); Uygula(gez.sekme, true); Online.Davet(id, L.T("Birdie Smash'te bir maça ne dersin?")); }, null, null, 14);
                     dv.AddToClassList("kucuk-dugme"); dv.style.flexShrink = 0f; r.Add(dv);
-                    Erisim.Etiket(dv, L.T("Davet et") + ", " + ad, "dugme");
+                    Erisim.Etiket(dv, L.T("Davet et") + ", " + ad + (ks != null ? ", " + ks : ""), "dugme");
                     arkListe.Add(r);
                 }
                 // 2026-11-21 (fikir 22:06 #7): iki cümlelik dipnot her durumda görünüyordu; yalnız liste doluyken tek cümleye inmişti.
@@ -227,5 +232,31 @@ namespace BirdieSmash.Game
             arkListe.Add(d == Online.ARK_IZIN_YOK || d == Online.ARK_YOK ? (VisualElement)Bilgi(m) : BeklemeSatir(m));   // 2026-12-20 yüklenirken dönen tüy (Bekleme.cs)
         }
         Label Bilgi(string m) { var y = Yazi(m, 12, "etiket"); y.style.whiteSpace = WhiteSpace.Normal; return y; }
+        static string Buyuk1(string t) { return string.IsNullOrEmpty(t) ? t : char.ToUpper(t[0]) + t.Substring(1); }
+
+        // Sezonluk arkadaş karnesi (2026-12-20, yasin "Hepsine başla"; öneri belgesi #12, Core/RakipKarne): bu sezon Game Center'da
+        // oynadığın arkadaşlar, galibiyet farkına göre sıralı; sezon (Core/Sezon, 28 gün) dönünce liste kendiliğinden boşalır, toplam
+        // karne ad altında kalır. Yalnız şu anki Game Center arkadaşların (rastgele eşleşilen yabancılar listeye girmez). Ödül ve
+        // küresel sıralama yok: kupa istemciye güveniyor. Sıra numarası ve karne yazıyla; renk anlam taşımaz (HIG).
+        void ArkSezonKur(List<Online.Arkadas> arkadaslar)
+        {
+            var ids = new HashSet<string>(); foreach (var a in arkadaslar) ids.Add(a.id);
+            var l = Ayar.ArkSezon().FindAll(k => ids.Contains(k.id)); if (l.Count == 0) return;
+            var adlar = new Dictionary<string, string>(); foreach (var a in arkadaslar) adlar[a.id] = a.ad;
+            arkListe.Add(Grup(L.T("Sezon {0}", Sezon.Gorunen(System.DateTime.UtcNow))));
+            int sira = 0; VisualElement son = null;
+            foreach (var k in l)
+            {
+                if (++sira > 10) break;
+                string ad; if (!adlar.TryGetValue(k.id, out ad) || string.IsNullOrEmpty(ad)) ad = k.ad;
+                var r = Kart("arkadas-satir"); r.pickingMode = PickingMode.Ignore; var sol = new VisualElement(); sol.AddToClassList("esnek-yatay"); sol.pickingMode = PickingMode.Ignore; r.Add(sol);
+                var no = Yazi(sira.ToString(), 15, "kalin"); no.style.minWidth = 22; no.style.unityTextAlign = TextAnchor.MiddleCenter; no.style.marginRight = 8; sol.Add(no);
+                var at = Yazi(ad, 16, "kalin"); at.style.flexShrink = 1f; at.style.minWidth = 0f; sol.Add(at);
+                var kr = Yazi(k.sg + "–" + k.sy, 16, "kalin"); kr.style.flexShrink = 0f; r.Add(kr);
+                Erisim.Etiket(r, sira + ". " + ad + ", " + L.T("Bu sezon {0}–{1}", k.sg, k.sy), "metin");
+                arkListe.Add(r); son = r;
+            }
+            if (son != null) son.style.marginBottom = 16;   // sezon listesi ile davet satırları arasında ayrım (aynı başlık altında)
+        }
     }
 }
