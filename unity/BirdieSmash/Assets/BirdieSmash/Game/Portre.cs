@@ -110,6 +110,45 @@ namespace BirdieSmash.Game
             return t;
         }
 
+        // Tam boy (2026-12-20, görsel sonuç kartı: SonucKarti): Dolap'ta kurulan kıyafetin tamamı (ayakkabıdan şapkaya, raket sağ
+        // elde) paylaşım kartına girsin diye ayaktan tepeye kadraj. Önbelleğe girmez: kart çizilince çağıran yok eder (en ×1,5 boy).
+        // ben false: rakip, kendi görünüşüyle (stil.json / üretilmiş / online kart) ve oyuncuya dönük (−20°).
+        public static RenderTexture TamBoy(bool ben, Style st, int en)
+        {
+            PlayerView.Gorunum g; if (ben) g = PlayerView.Benim(); else { if (st == null) return null; g = PlayerView.Rakip(st, Kit.Hex(Match.OpRenk(st, Ayar.FORMA))); }
+            Kur(); int boy = Mathf.RoundToInt(en * 1.5f);
+            var fig = PlayerView.Build(kok, PlayerView.ModelAd(g), ben, g.forma, false, g);
+            float fov0 = kam.fieldOfView;
+            try
+            {
+                fig.ShowStatic(YER, ben ? 22 : -22, 0);
+                Bounds b = new Bounds(); bool var = false;
+                foreach (var r in fig.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.gameObject.name == "golge" || r.gameObject.name == "takim_disk" || r is TrailRenderer) { r.enabled = false; continue; }
+                    if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                    if (!var) { b = r.bounds; var = true; } else b.Encapsulate(r.bounds);
+                }
+                if (!var) b = new Bounds(YER + Vector3.up * .9f, new Vector3(.8f, 1.8f, .5f));
+                float alt = Mathf.Min(b.min.y, YER.y), ust = b.max.y, yari = (ust - alt) * .5f * 1.06f, orta = (ust + alt) * .5f;
+                float yariEn = b.extents.x * 1.1f; kam.fieldOfView = 26; float tv = Mathf.Tan(kam.fieldOfView * .5f * Mathf.Deg2Rad), oran = en / (float)boy;
+                float d = Mathf.Max(yari / tv, yariEn / (tv * oran)) + b.extents.z;
+                var hedef = new Vector3(b.center.x, orta, b.center.z);
+                kam.transform.position = hedef + new Vector3(0, yari * .06f, d); kam.transform.LookAt(hedef);
+                isik.transform.position = hedef + new Vector3(-.9f, .9f, 1.6f); isik.range = 6; isik.enabled = true;
+                var gec = RenderTexture.GetTemporary(en, boy, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4);
+                try
+                {
+                    kam.aspect = oran; kam.targetTexture = gec; kam.Render();
+                    var t = new RenderTexture(en, boy, 0, RenderTextureFormat.ARGB32) { name = "tam_boy" }; t.Create();
+                    Graphics.Blit(gec, t); return t;
+                }
+                finally { kam.targetTexture = null; kam.ResetAspect(); isik.enabled = false; isik.range = 4; RenderTexture.ReleaseTemporary(gec); }
+            }
+            catch (System.Exception e) { Debug.LogWarning("Birdie Smash tam boy çizilemedi: " + e.Message); return null; }
+            finally { kam.fieldOfView = fov0; fig.gameObject.SetActive(false); fig.Sil(); }
+        }
+
         static void Kur()
         {
             if (kok != null) return;
