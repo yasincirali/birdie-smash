@@ -42,8 +42,8 @@ namespace BirdieSmash.Game
                 sutun++; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             }
             izgara.Apply(); File.WriteAllBytes(Path.Combine(dir, "kahraman_hepsi.png"), izgara.EncodeToPNG()); Destroy(izgara);
-            // smaç anı × yön denemesi (Oyuncak 3B atlet): hangi kare daha "smaç" okunur
-            foreach (var yn in new[] { 26f, 55f, 80f }) foreach (var u in new[] { .14f, .22f, .30f, .40f })
+            // smaç anı × yön denemesi (Oyuncak 3B atlet; r487: u .30 yan duruş seçildi, çevresi)
+            foreach (var yn in new[] { 60f, 70f, 80f }) foreach (var u in new[] { .26f, .30f, .34f })
             {
                 Kahraman.TestYon = yn; Kahraman.TestSmacU = u; var g = KhGor("oyuncak", "atlet");
                 var t = KhCiz("kahraman_smac_an_u" + (int)(u * 100) + "_y" + (int)yn, () => Kahraman.Deneme(g, Kahraman.Poz.Smac)); if (t != null) Destroy(t); yield return null;
@@ -78,20 +78,17 @@ namespace BirdieSmash.Game
             Ayar.model = model; if (!string.IsNullOrEmpty(tip)) Ayar.KOZ[Kozmetik.TIP] = tip;
             var g = PlayerView.Benim(); g.model = model; if (!string.IsNullOrEmpty(tip)) g.tip = tip; return g;
         }
-        // Çizer, #123576 üstüne bindirir (RT önçarpımlı: c + (1 − a) · zemin), PNG yazar, rapor satırı ekler; bindirilmiş dokuyu döner.
-        Texture2D KhCiz(string ad, System.Func<RenderTexture> ciz)
+        // Çizer, #123576 üstüne bindirir (doku düz alfa: c · a + zemin · (1 − a)), PNG yazar, rapor satırı ekler; bindirilmiş dokuyu döner.
+        Texture2D KhCiz(string ad, System.Func<Texture2D> ciz)
         {
-            float t0 = Time.realtimeSinceStartup; var rt = ciz(); float ms = (Time.realtimeSinceStartup - t0) * 1000;
-            if (rt == null) { rap.AppendLine(ad + " · ÇİZİLEMEDİ"); return null; }
-            var prev = RenderTexture.active; RenderTexture.active = rt;
-            var ham = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false); ham.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); ham.Apply();
-            RenderTexture.active = prev; rt.Release(); Destroy(rt);
+            float t0 = Time.realtimeSinceStartup; var ham = ciz(); float ms = (Time.realtimeSinceStartup - t0) * 1000;
+            if (ham == null) { rap.AppendLine(ad + " · ÇİZİLEMEDİ"); return null; }
             var px = ham.GetPixels(); int w = ham.width, h = ham.height, ust = 0, alt = 0, yan = 0, dolu = 0; Destroy(ham);
             for (int i = 0; i < px.Length; i++)
             {
                 var c = px[i]; float a = Mathf.Clamp01(c.a);
                 if (a > .5f) { dolu++; int x = i % w, y = i / w; if (y == h - 1) ust++; if (y == 0) alt++; if (x == 0 || x == w - 1) yan++; }
-                px[i] = new Color(c.r + (1 - a) * KH_ZEMIN.r, c.g + (1 - a) * KH_ZEMIN.g, c.b + (1 - a) * KH_ZEMIN.b, 1);
+                px[i] = new Color(c.r * a + (1 - a) * KH_ZEMIN.r, c.g * a + (1 - a) * KH_ZEMIN.g, c.b * a + (1 - a) * KH_ZEMIN.b, 1);
             }
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false); tex.SetPixels(px); tex.Apply();
             File.WriteAllBytes(Path.Combine(dir, ad + ".png"), tex.EncodeToPNG());
