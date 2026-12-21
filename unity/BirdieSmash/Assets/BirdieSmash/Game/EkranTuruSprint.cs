@@ -16,7 +16,7 @@ namespace BirdieSmash.Game
 
         IEnumerator SprintTuru()
         {
-            Vector3 pos = Kit.W(1.4f, Court.NET + 2.2f, 0);   // kort içi: yan tribün (3 Ara) çizgi dışındaki figürü kapatıyordu (r473)
+            Vector3 pos = Kit.W(1.4f, Court.NET + 4.4f, 0);   // kort içi: yan tribün (3 Ara) çizgi dışındaki figürü (r473), file önden bakışı (r476) kapatıyordu
             foreach (var tip in SPRINT_TIP)
             {
                 yield return SprintFigur("sprint_" + tip, pos, SprintGor(tip, "#3aa0ff"), true, true);
@@ -61,6 +61,14 @@ namespace BirdieSmash.Game
                 }
                 ui.KarakterDene(Kozmetik.SAC, null); ui.KarakterDene(Kozmetik.TIP, null); yield return Bekle(5);
             }
+            // Her saç Dolap'ın kendi ışığında: yasin'e gösterilen kareler
+            Ayar.dil = "tr"; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SAC); yield return Bekle(40);
+            foreach (var o in Kozmetik.Liste(Kozmetik.SAC))
+            {
+                if (o.aks == null || !o.aks.StartsWith("s3_")) continue;
+                foreach (var tip in SPRINT_TIP) { ui.KarakterDene(Kozmetik.TIP, tip); ui.KarakterDene(Kozmetik.SAC, o.id); yield return Bekle(45); yield return Cek("goster_" + tip + "_" + o.id); }
+            }
+            ui.KarakterDene(Kozmetik.SAC, null); ui.KarakterDene(Kozmetik.TIP, null); yield return Bekle(5);
             Ayar.dil = d0; ui.Kirlet();
             VaryantTaban t = null;
             foreach (var tip in SPRINT_TIP)

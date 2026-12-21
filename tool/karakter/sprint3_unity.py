@@ -232,6 +232,13 @@ def uret(src, out, tip):
     W = gv.matrix_world; eski_bas = Bas([W @ v.co for v in gv.data.vertices], [list(p.vertices) for p in gv.data.polygons if all(i in bk for i in p.vertices)])
     for n, o in list(yeni.items()):
         if n.startswith('sac_'): o.data.transform(o.matrix_world); o.matrix_world = Matrix(); eski_sac_oturt(o, eski_bas, yeni_bas)
+    # "kisa" bu tiplerde yalnız şapkanın altında görünür (tip kendi saçını takar): bant hizasının üstünde kafatasına yatırılır, külah ve
+    # kep delinmesin (r476, 2026-12-22)
+    for v in yeni['sac_kisa__sac'].data.vertices:
+        w = v.co - S.C; L = w.length
+        if L < 1e-5: continue
+        y = (T @ v.co).y; k = min(1, max(0, (y + .1) / .3)); deri = yeni_bas.r(w / L) + .004
+        if L > deri: v.co = S.C + w / L * (deri + (L - deri) * (1 - .8 * k))
     # eski ayakkabıların taban renkleri: atlasın boş ilk satırına (en çok 6 ton)
     ga = bpy.data.images.load(os.path.join(R, 'oyuncak_govde.png')); GW, GH = ga.size; gp = np.empty(GW * GH * 4, np.float32); ga.pixels.foreach_get(gp); gp = gp.reshape(GH, GW, 4)[..., :3]
     govde_m, ust_m = malz('oy_body'), malz('ayk_ust', (.93, .93, .95)); ek = {}

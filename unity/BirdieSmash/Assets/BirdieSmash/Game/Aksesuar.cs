@@ -226,7 +226,7 @@ namespace BirdieSmash.Game
         static YuzSet YuzKur(Transform mimikKok, string ad, Vector3 agiz)
         {
             Vector3[] g; if (!GOZ.TryGetValue(ad, out g)) return null;
-            var y = new YuzSet(); y.goz = g[0]; y.gozB = g[1]; Vector3 ay; y.agizYer = AGIZ.TryGetValue(ad, out ay) ? ay : agiz; y.agizOlcek = ad.StartsWith("oyuncak") ? 1.2f : 1f;
+            var y = new YuzSet(); y.goz = g[0]; y.gozB = g[1]; Vector3 ay; y.agizYer = AGIZ.TryGetValue(ad, out ay) ? ay : agiz; y.agizOlcek = ad.StartsWith("oyuncak_sprint") ? 0 : ad.StartsWith("oyuncak") ? 1.2f : 1f;   // Sprint III'ün dişli gülüşü dokuda; üstüne açık ağız ovali binince top gibi duruyordu (r476)
             y.kok = new GameObject("yuz").transform; y.kok.SetParent(mimikKok.parent, false);
             y.kok.localPosition = mimikKok.localPosition; y.kok.localRotation = mimikKok.localRotation; y.kok.localScale = mimikKok.localScale;
             Color kr; if (!KAPAK_RENK.TryGetValue(ad, out kr)) kr = new Color(.87f, .70f, .59f);
@@ -270,7 +270,7 @@ namespace BirdieSmash.Game
             float a = Mathf.Max(agizAc, agizYay);
             if (Mathf.Abs(agizAc - y.sonA) > .004f || Mathf.Abs(agizYay - y.sonY) > .004f)
             {
-                y.sonA = agizAc; y.sonY = agizYay; bool v = a > .04f;
+                y.sonA = agizAc; y.sonY = agizYay; bool v = a > .04f && y.agizOlcek > 0;
                 if (y.agiz.gameObject.activeSelf != v) y.agiz.gameObject.SetActive(v);
                 if (v)
                 {   // açık: yuvarlak oval (en .22, boy .17); buruşma: yassı geniş (.34 × .06). İkisi karışabilir.
