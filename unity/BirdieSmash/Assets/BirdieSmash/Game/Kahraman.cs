@@ -7,8 +7,8 @@
 //   Smac   : sıçrayarak smaçın temastan hemen önceki tepe karesi (jump klibi + Dolap'ta seçili smaç hareketi, PlayerView.ShowSmac)
 //   Sevinc : Dolap'ta seçili maç sonu sevincinin zirvesi (PlayerView.ShowSevinc, kazanma ekranı)
 //   Kayip  : "nefes": eller dizde soluklanma (oyunun kendi kayıp/dinlenme tepkisi, Afiş ve maçta zaten oynuyor)
-//   Rakip  : rakibin kendi görünüşü, afiş tarz hareketi (Smaşçı raket omuzda, ötekiler kollar kavuşuk), oyuncuya dönük
-// Görünüş: alçak üç çeyrek kamera (aşağıdan ~9° yukarı bakar), karakter kareyi doldurur; arkadan ince limon (#C9EE4B) ve mavi
+//   Rakip  : rakibin kendi görünüşü, afiş duruşu (raket omuzda), oyuncuya dönük
+// Görünüş: alçak üç çeyrek kamera (aşağıdan ~12° yukarı bakar), karakter kareyi doldurur; arkadan ince limon (#C9EE4B) ve mavi
 // (#7DBEFF) kenar ışığı, önden-solda yumuşak anahtar ışık. Işıma/bloom/parlama patlaması YOK (yasin 19 Ara: efekt ayak işini ve
 // vuruşu örtmez): kenar ışığı yalnız noktasal ışıkla, malzemeye dokunmadan. Kadraj modelin kendi pişirilmiş köşelerinden ölçülür
 // (kulak, anten, raket kesilmez; Portre'nin baş kadrajındaki kulak ayıklaması burada yok, bütün beden sığar).
@@ -30,7 +30,7 @@ namespace BirdieSmash.Game
         public static readonly Color KENAR_LIMON = new Color(0xC9 / 255f, 0xEE / 255f, 0x4B / 255f), KENAR_MAVI = new Color(0x7D / 255f, 0xBE / 255f, 1f);
         static readonly Vector3 YER = new Vector3(700, 0, 0);   // Portre +600, Vitrin +500, Afiş −500
         const int SINIR = 6;
-        const float FOV = 30, BAKIS = 9, PAY = .05f;   // dikey görüş, aşağıdan yukarı bakış (°), kenar payı (kare oranı)
+        const float FOV = 30, BAKIS = 12, PAY = .045f;   // dikey görüş, aşağıdan yukarı bakış (°), kenar payı (kare oranı)
         const float SMAC_U = .40f;      // sıçramanın ilerlemesi: temas (.47) öncesi, raket başın üstünde yüklü
         const float SMAC_BAS = .35f;    // PlayerView.ShowSmac döngü başı (hazırlık)
         const string KAYIP = "nefes";
@@ -68,6 +68,8 @@ namespace BirdieSmash.Game
         public static RenderTexture DenemeRakip(Style st) { return st == null ? null : Ciz(RakipGor(st), false, Poz.Smac, RakipAks(st), st); }
         // Ekran turu raporu: son çizimin kadrajı (karakterin karedeki yüksekliği ve genişliği, oran) ve köşe sayısı.
         public static string SonKadraj = "-";
+        // Ekran turu: smaç anı ve figür yönü denemesi (−1 / NaN = varsayılan).
+        public static float TestSmacU = -1, TestYon = float.NaN;
 
         // ---- seçimler ----
         static string Secim(string kat) { string v; return Ayar.KOZ.TryGetValue(kat, out v) && v != null ? v : Kozmetik.Varsayilan(kat); }
@@ -75,8 +77,9 @@ namespace BirdieSmash.Game
         static string BenAnahtar(Poz p) { string a = "kh|" + (int)p + "|" + PozId(p) + "|" + Ayar.model + PlayerView.Benim().Anahtar(); benSon[(int)p] = a; return a; }
         static PlayerView.Gorunum RakipGor(Style st) { return PlayerView.Rakip(st, Kit.Hex(Match.OpRenk(st, Ayar.FORMA))); }
         static string RakipAnahtar(Style st, PlayerView.Gorunum g) { return "khr|" + PlayerView.ModelAd(g) + st.id + st.isim + st.ad + g.Anahtar(); }
-        // Afiş ile aynı tarz hareketi (Afis.Sec): Smaşçı raket omuzda, ötekiler kollar kavuşuk (kahramanın karşısında duran rakip).
-        static string RakipAks(Style st) { return st.id == "smasci" ? "omuz" : "kavus"; }
+        // Rakip raket omuzda (Afiş'in Smaşçı hareketi). r478: "kavus" (Duvar) kollar kavuşukken raketin kafası yüzün önüne geliyordu; kahraman
+        // karesinde yüz görünmeli, bütün rakipler omuz duruşunda.
+        static string RakipAks(Style st) { return "omuz"; }
         // Sevincin çizilecek anı: zafer sıçrayışın tepesinde, zıpla dönüşün sonunda (sırt kameraya dönmesin), danslar zirvede,
         // ötekiler kollar kalkınca biraz sonra (en çok döngünün sonundan .3 sn önce).
         static float SevincAn(string id)
@@ -108,9 +111,9 @@ namespace BirdieSmash.Game
             var cg = new GameObject("kahraman_kamera"); cg.transform.SetParent(kok, false); kam = cg.AddComponent<Camera>();
             kam.clearFlags = CameraClearFlags.SolidColor; kam.backgroundColor = new Color(0, 0, 0, 0); kam.fieldOfView = FOV;
             kam.nearClipPlane = .05f; kam.farClipPlane = 20; kam.enabled = false; kam.allowHDR = false; kam.allowMSAA = true;
-            anahtar = Isik("kahraman_anahtar", new Color(1f, .97f, .92f), 1.6f, 4);
-            limon = Isik("kahraman_limon", KENAR_LIMON, 2.6f, 3.2f);
-            mavi = Isik("kahraman_mavi", KENAR_MAVI, 2.8f, 3.2f);
+            anahtar = Isik("kahraman_anahtar", new Color(1f, .93f, .84f), 1.9f, 4);
+            limon = Isik("kahraman_limon", KENAR_LIMON, 4.2f, 3.2f);
+            mavi = Isik("kahraman_mavi", KENAR_MAVI, 4.6f, 3.2f);
         }
         static Light Isik(string ad, Color c, float guc, float menzil)
         {
@@ -127,9 +130,9 @@ namespace BirdieSmash.Game
             {
                 Ayar.reduce = false;
                 fig = PlayerView.Build(kok, PlayerView.ModelAd(g), ben, g.forma, false, g);
-                float yon = ben ? 26 : -26;   // üç çeyrek, kameraya dönük (yön 0 = kameraya); rakip ters yana
+                float yon = !float.IsNaN(TestYon) ? TestYon : ben ? 26 : -26;   // üç çeyrek, kameraya dönük (yön 0 = kameraya); rakip ters yana
                 if (!ben) { fig.ShowPoz(YER, yon, "idle", .25f); fig.AfisPoz(id, .8f, 1); }
-                else if (p == Poz.Smac) fig.ShowSmac(YER, yon, id, SMAC_BAS + SMAC_U / Match.JUMP_HIZ);
+                else if (p == Poz.Smac) fig.ShowSmac(YER, yon, id, SMAC_BAS + (TestSmacU >= 0 ? TestSmacU : SMAC_U) / Match.JUMP_HIZ);
                 else fig.ShowSevinc(YER, yon, id, p == Poz.Kayip ? .6f : SevincAn(id));
                 foreach (var r in fig.GetComponentsInChildren<Renderer>(true))
                     if (r.gameObject.name == "golge" || r.gameObject.name == "takim_disk" || r is TrailRenderer || r is ParticleSystemRenderer) r.enabled = false;
@@ -139,6 +142,8 @@ namespace BirdieSmash.Game
             finally { Ayar.reduce = r0; if (fig != null) { fig.gameObject.SetActive(false); fig.Sil(); } }
         }
 
+        // r478: BakeMesh(useScale) yalnız ağın kendi ölçeğini alır, üst kemiklerin ölçeğini almaz; TRS(konum, dönüş, 1) ile figür
+        // ölçülenden büyük çizildi, kayıp/dans karelerinde baş üstten kesildi. Ölçeksiz pişirme + localToWorldMatrix bütün zinciri alır.
         // Kadraj: figürün görünen ağlarının pişirilmiş köşeleri kamera uzayına alınır; uzaklık bütün köşeler payla sığacak kadar,
         // sonra açısal merkez kareye oturtulur (üç tur yeter). Figürün dışındaki (YER'den 2,5 m ötedeki) ağ sayılmaz (Portre r460).
         static readonly List<Vector3> kose = new List<Vector3>(16384), tmp = new List<Vector3>(8192);
@@ -152,7 +157,7 @@ namespace BirdieSmash.Game
                     if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
                     var c = r.bounds.center; if (Mathf.Abs(c.x - YER.x) > 2.5f || Mathf.Abs(c.z - YER.z) > 2.5f || r.bounds.size.y > 4) continue;
                     var sk = r as SkinnedMeshRenderer;
-                    if (sk != null) { if (sk.sharedMesh == null) continue; sk.BakeMesh(m, true); m.GetVertices(tmp); var M = Matrix4x4.TRS(sk.transform.position, sk.transform.rotation, Vector3.one); for (int i = 0; i < tmp.Count; i += 2) kose.Add(M.MultiplyPoint3x4(tmp[i])); continue; }
+                    if (sk != null) { if (sk.sharedMesh == null) continue; sk.BakeMesh(m); m.GetVertices(tmp); var M = sk.transform.localToWorldMatrix; for (int i = 0; i < tmp.Count; i += 2) kose.Add(M.MultiplyPoint3x4(tmp[i])); continue; }
                     var mr = r as MeshRenderer; if (mr == null) continue; var mf = r.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) { Kutu(r.bounds); continue; }
                     mf.sharedMesh.GetVertices(tmp); var W = r.transform.localToWorldMatrix; for (int i = 0; i < tmp.Count; i += 2) kose.Add(W.MultiplyPoint3x4(tmp[i]));
                 }
@@ -171,15 +176,17 @@ namespace BirdieSmash.Game
                 if (ya > yu) break;
                 T += R * new Vector3((xa + xu) * .5f * d, (ya + yu) * .5f * d, 0);
             }
-            kam.transform.SetPositionAndRotation(T - R * Vector3.forward * d, R); kam.fieldOfView = FOV;
+            kam.fieldOfView = FOV; kam.aspect = oran;
+            int duzelt = Incelt(R, ref T, ref d, tv, th);
+            kam.transform.SetPositionAndRotation(T - R * Vector3.forward * d, R);
             Vector3 ileri = R * Vector3.forward, sag = R * Vector3.right, ust = Vector3.up; float boyM = mx.y - mn.y;
             // anahtar önden-solda yukarıda; kenarlar figürün arkasında, iki yanda omuz hizasının biraz üstünde
             Vector3 orta = T; float h = Mathf.Max(boyM, .6f);
             anahtar.transform.position = orta - ileri * (1.2f * h) - sag * (.7f * h) + ust * (.55f * h);
-            limon.transform.position = orta + ileri * (.75f * h) - sag * (.62f * h) + ust * (.35f * h);
-            mavi.transform.position = orta + ileri * (.75f * h) + sag * (.62f * h) + ust * (.2f * h);
+            limon.transform.position = orta + ileri * (.45f * h) - sag * (.8f * h) + ust * (.35f * h);
+            mavi.transform.position = orta + ileri * (.45f * h) + sag * (.8f * h) + ust * (.2f * h);
             anahtar.range = 2.6f * h + 1; limon.range = mavi.range = 1.9f * h + .6f;
-            SonKadraj = "boy " + boyM.ToString("F2") + " m · en " + (mx.x - mn.x).ToString("F2") + " m · uzaklık " + d.ToString("F2") + " · köşe " + kose.Count;
+            SonKadraj = "boy " + boyM.ToString("F2") + " m · en " + (mx.x - mn.x).ToString("F2") + " m · uzaklık " + d.ToString("F2") + " · köşe " + kose.Count + " · ince ayar " + duzelt + " " + IncelTani;
             var gec = RenderTexture.GetTemporary(EN, BOY, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4);
             anahtar.enabled = limon.enabled = mavi.enabled = true;
             try
@@ -189,6 +196,37 @@ namespace BirdieSmash.Game
                 Graphics.Blit(gec, t); return t;
             }
             finally { kam.targetTexture = null; kam.ResetAspect(); anahtar.enabled = limon.enabled = mavi.enabled = false; RenderTexture.ReleaseTemporary(gec); }
+        }
+        // İnce ayar: köşe kadrajı bir kez küçük (135×180, MSAA'sız) çizilir, saydam olmayan piksellerin kutusu okunur; kutu kareyi
+        // payıyla doldurana ve ortalanana dek kamera kaydırılır ve uzaklık ölçeklenir (en çok üç tur). Ölçülen, çizilenin kendisidir:
+        // köşe ölçümü bir parçayı kaçırsa da (ölçekli üst kemik, sonradan eklenen eşya) baş ya da raket kesilmez. Çizim başına
+        // en çok üç küçük geri okuma; kahraman anahtar değişmedikçe yeniden çizilmez.
+        const int OW = 135, OH = 180; static Texture2D olcT; static string IncelTani = "";
+        static int Incelt(Quaternion R, ref Vector3 T, ref float d, float tv, float th)
+        {
+            if (olcT == null) olcT = new Texture2D(OW, OH, TextureFormat.RGBA32, false);
+            float tv0 = Mathf.Tan(FOV * .5f * Mathf.Deg2Rad), th0 = tv0 * (EN / (float)BOY); int n = 0; IncelTani = "";
+            var gec = RenderTexture.GetTemporary(OW, OH, 16, RenderTextureFormat.ARGB32); var prev = RenderTexture.active;
+            try
+            {
+                for (int tur = 0; tur < 3; tur++)
+                {
+                    kam.transform.SetPositionAndRotation(T - R * Vector3.forward * d, R);
+                    kam.targetTexture = gec; kam.Render(); kam.targetTexture = null;
+                    RenderTexture.active = gec; olcT.ReadPixels(new Rect(0, 0, OW, OH), 0, 0, false); RenderTexture.active = prev;
+                    var px = olcT.GetPixels32(); int x0 = OW, x1 = -1, y0 = OH, y1 = -1;
+                    for (int i = 0; i < px.Length; i++) if (px[i].a > 24) { int x = i % OW, y = i / OW; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+                    if (x1 < 0) { IncelTani += "boş"; break; }
+                    float xa = ((x0) / (float)OW * 2 - 1) * th0, xu = ((x1 + 1) / (float)OW * 2 - 1) * th0, ya = ((y0) / (float)OH * 2 - 1) * tv0, yu = ((y1 + 1) / (float)OH * 2 - 1) * tv0;
+                    float yari = Mathf.Max((yu - ya) * .5f / tv, (xu - xa) * .5f / th), cx = (xa + xu) * .5f, cy = (ya + yu) * .5f;
+                    bool kenar = x0 == 0 || y0 == 0 || x1 == OW - 1 || y1 == OH - 1;
+                    IncelTani += (tur > 0 ? "/" : "") + yari.ToString("F2") + (kenar ? "k" : "");
+                    if (!kenar && Mathf.Abs(yari - 1) < .03f && Mathf.Abs(cx) < .012f && Mathf.Abs(cy) < .012f) break;
+                    T += R * new Vector3(cx * d, cy * d, 0); d *= kenar ? Mathf.Max(yari, 1) * 1.25f : yari; n++;
+                }
+            }
+            finally { kam.targetTexture = null; RenderTexture.active = prev; RenderTexture.ReleaseTemporary(gec); }
+            return n;
         }
         static void Kutu(Bounds b) { for (int i = 0; i < 8; i++) kose.Add(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1))); }
     }
