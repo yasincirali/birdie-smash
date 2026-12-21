@@ -29,7 +29,7 @@ namespace BirdieSmash.Game
         // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
         // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
         // oyuncunun saç rengini alır (SacBoya).
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null)
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, Color? bantRenk = null)
         {
             if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(sacAks) && !Var(hayvan))) return null;
             Transform bas = null, goz = null;
@@ -66,9 +66,42 @@ namespace BirdieSmash.Game
             }
             if (Var(sapka)) Sapka(sk, sapka, forma);
             if (Var(yuz)) Yuz(yk, yuz, forma, on > 1);   // elipsoit oranı yalnız Oyuncak'larda: tombul yüz, öne çıkan dudak
-            if (sac.HasValue) SacBoya(kok, sac.Value);
+            PaletBoya(kok, sac, bantRenk); if (sac.HasValue) SacBoya(kok, sac.Value);
             foreach (var rd in kok.GetComponentsInChildren<Renderer>()) rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             return kok;
+        }
+
+        // Paletli ağ (BSA2, 2026-12-22 Sprint III saçları): saçın üç tonu ve kafa bandı tek malzemede, 8×1 palet dokusundan okunur (tek
+        // çizim çağrısı; BSA1'de renk başına bir tane). Oyuncu saç ya da bant rengi seçtiyse palet o renkle bir kez yeniden kurulur ve
+        // paylaşılır. Roller: 1 saç dibi, 2 saç, 3 saçın açığı, 4 bant, 5 bandın açık kenarı; 0 sabit.
+        static readonly Dictionary<string, Material> paletM = new Dictionary<string, Material>();
+        static void PaletBoya(Transform kok, Color? sac, Color? bant)
+        {
+            if (!sac.HasValue && !bant.HasValue) return;
+            foreach (var rd in kok.GetComponentsInChildren<MeshRenderer>())
+            {
+                HazirVeri h; if (rd.sharedMaterial == null || !paletSahibi.TryGetValue(rd.sharedMaterial, out h)) continue;
+                string k = (sac.HasValue ? ColorUtility.ToHtmlStringRGB(sac.Value) : "-") + "|" + (bant.HasValue ? ColorUtility.ToHtmlStringRGB(bant.Value) : "-"); Material m;
+                if (!paletM.TryGetValue(k, out m) || m == null)
+                {
+                    var p = (Color32[])h.palet.Clone();
+                    for (int i = 0; i < p.Length; i++)
+                    {
+                        int r = h.rol[i]; if (r >= 1 && r <= 3 && sac.HasValue) p[i] = r == 1 ? Koyult(sac.Value, .70f) : r == 2 ? sac.Value : Color.Lerp(sac.Value, Color.white, .16f);
+                        else if (r >= 4 && bant.HasValue) p[i] = r == 4 ? bant.Value : Color.Lerp(bant.Value, Color.white, .35f);
+                    }
+                    paletM[k] = m = PaletMalzeme(p); Kit.Paylas(m);
+                }
+                rd.sharedMaterial = m;
+            }
+        }
+        static readonly Dictionary<Material, HazirVeri> paletSahibi = new Dictionary<Material, HazirVeri>();
+        static Color Koyult(Color c, float k) { return new Color(c.r * k, c.g * k, c.b * k, 1); }
+        static Material PaletMalzeme(Color32[] p)
+        {
+            var t = new Texture2D(8, 1, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "palet" };
+            var px = new Color32[8]; for (int i = 0; i < 8; i++) px[i] = p[Mathf.Min(i, p.Length - 1)];
+            t.SetPixels32(px); t.Apply(false, true); return Kit.LitTex(Color.white, t, .2f);
         }
 
         // Saç rengi (2026-11-14): ozel_aksesuar.py saç kabuğunu, kaşı ve sakalı SAC_YER (#5a3a24) ile yazar; oyuncu bir saç rengi
@@ -172,6 +205,9 @@ namespace BirdieSmash.Game
             { "oyuncak_guclu", new[] { new Vector3(.35f, -.315f, .985f), new Vector3(.17f, .105f, .05f) } },
             { "oyuncak_kadin", new[] { new Vector3(.37f, -.35f, 1.0f), new Vector3(.18f, .125f, .05f) } },
             { "oyuncak_uzun",  new[] { new Vector3(.36f, -.435f, 1.049f), new Vector3(.17f, .105f, .05f) } },
+            // Sprint III (2026-12-22): Blender idle ölçümü + Oyuncak'ın ölçülmüş Unity farkı (y +.155); kare turunda (ekran/kisa-sprint3) bakıldı.
+            { "oyuncak_sprint",       new[] { new Vector3(.39f, -.42f, 1.035f), new Vector3(.24f, .14f, .05f) } },
+            { "oyuncak_sprint_kadin", new[] { new Vector3(.39f, -.42f, 1.035f), new Vector3(.25f, .15f, .05f) } },
             { "kedi",          new[] { new Vector3(.43f, -.44f, 1.087f), new Vector3(.165f, .25f, .05f) } },
             { "tavsan",        new[] { new Vector3(.435f, -.44f, 1.087f), new Vector3(.17f, .25f, .05f) } },
             { "panda",         new[] { new Vector3(.45f, -.42f, 1.093f), new Vector3(.13f, .13f, .05f) } },
@@ -183,7 +219,7 @@ namespace BirdieSmash.Game
         // Ağız (yüz ifadesi için; dilin kökü m.agiz başka yerde, o kalır): dudak/ağız çizgisinin üstü, Cycles yakın planıyla seçildi.
         static readonly Dictionary<string, Vector3> AGIZ = new Dictionary<string, Vector3> {
             { "oyuncak", new Vector3(0, -1.05f, 1.11f) }, { "oyuncak_guclu", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.17f) },
-            { "oyuncak_uzun", new Vector3(0, -1.13f, 1.15f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
+            { "oyuncak_uzun", new Vector3(0, -1.13f, 1.15f) }, { "oyuncak_sprint", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_sprint_kadin", new Vector3(0, -1.015f, 1.135f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
             { "panda", new Vector3(0, -1.05f, 1.10f) }, { "hamambocegi", new Vector3(0, -1.32f, 1.30f) }, { "hamambocegi_erkek", new Vector3(0, -1.32f, 1.30f) } };
         static readonly Color KIRPIK_RENK = new Color(.12f, .08f, .07f), AGIZ_RENK = new Color(.30f, .07f, .09f);
         public class YuzSet { public Transform kok, agiz; public readonly Transform[] kapak = new Transform[2], kirpik = new Transform[2]; public Vector3 goz, gozB, agizYer; public float agizOlcek = 1; public Material kapakMat; public bool kirpikVar; public float sonK = -1, sonA = -1, sonY = -1; }
@@ -396,7 +432,7 @@ namespace BirdieSmash.Game
         // KayKit Adventurers 1.0 ve Skeletons 1.0 (CC0) şapka ve pelerinleri, tool/karakter/kaykit_aksesuar.py ile birim
         // çerçevede Resources/karakter/aks/<id>.bytes olarak yazılır (biçim betiğin başında). Renk başına bir alt ağ, düz
         // malzeme: doku yok, sıkıştırma/mipmap paleti bulandırmaz, sahnedeki yordamsal aksesuarlarla aynı ışık.
-        public class HazirVeri { public Mesh mesh; public Material[] mats; public int tur; public float altY; }
+        public class HazirVeri { public Mesh mesh; public Material[] mats; public int tur; public float altY; public Color32[] palet; public byte[] rol; }
         static readonly Dictionary<string, HazirVeri> hazir = new Dictionary<string, HazirVeri>();
         public static HazirVeri Hazir(string id)
         {
@@ -429,7 +465,8 @@ namespace BirdieSmash.Game
         {
             using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(b)))
             {
-                if (new string(r.ReadChars(4)) != "BSA1") throw new System.Exception("biçim");
+                string bicim = new string(r.ReadChars(4)); if (bicim == "BSA2") return Coz2(r);
+                if (bicim != "BSA1") throw new System.Exception("biçim");
                 var h = new HazirVeri { tur = r.ReadByte() }; int n = r.ReadUInt16();
                 var v = new Vector3[n]; var nr = new Vector3[n]; float alt = 0;
                 for (int i = 0; i < n; i++)
@@ -456,6 +493,22 @@ namespace BirdieSmash.Game
                 }
                 m.RecalculateBounds(); h.mesh = m; h.mats = mats; h.altY = alt; return h;
             }
+        }
+        // BSA2 (2026-12-22, sprint3_unity.py aks_yaz): konum int16/4096, yumuşak normal int8/127, köşe başına palet sırası; tek yüzlü
+        // (tutamlar kapalı ağ: arka yüz kopyası üçgeni iki katına çıkarırdı).
+        static HazirVeri Coz2(System.IO.BinaryReader r)
+        {
+            var h = new HazirVeri { tur = r.ReadByte() }; int n = r.ReadUInt16(); var v = new Vector3[n]; var nr = new Vector3[n]; var uv = new Vector2[n]; float alt = 0;
+            for (int i = 0; i < n; i++)
+            {
+                v[i] = new Vector3(r.ReadInt16(), r.ReadInt16(), r.ReadInt16()) / 4096f; nr[i] = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()).normalized;
+                uv[i] = new Vector2((r.ReadByte() + .5f) / 8, .5f); alt = Mathf.Min(alt, v[i].y);
+            }
+            int pn = r.ReadByte(); h.palet = new Color32[pn]; h.rol = new byte[pn];
+            for (int i = 0; i < pn; i++) { h.palet[i] = new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), 255); h.rol[i] = r.ReadByte(); }
+            var t = new int[r.ReadUInt16() * 3]; for (int i = 0; i < t.Length; i++) t[i] = r.ReadUInt16();
+            var m = new Mesh { name = "aks" }; m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = t; m.RecalculateBounds();
+            h.mesh = m; h.mats = new[] { PaletMalzeme(h.palet) }; h.altY = alt; paletSahibi[h.mats[0]] = h; return h;
         }
         // PlayerView.Sol/Sag ile aynı ad kuralı (dört modelin kemik adları)
         static bool Sol(string n) { return n.EndsWith(".l") || n.EndsWith("_l") || n.Contains(" l ") || n.Contains("left"); }

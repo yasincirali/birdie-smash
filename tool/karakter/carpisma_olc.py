@@ -8,16 +8,28 @@
 # Çıktı Resources/karakter/carpisma.json: model → bas [x, y, z, r], hepsi L = |baş − boyun| (eklem arası) biriminde; merkez
 # eklem çerçevesinde: s = sol köprücük → sağ köprücük (u'ya dik), u = boyun → baş, f = u × s (Blender sağ el kuralı;
 # Unity'de sol el koordinatı yüzünden Vector3.Cross(s, u)). Oranlar ölçekten bağımsız; Unity aynı eklemlerden kurar.
-#   python3 -I tool/karakter/carpisma_olc.py   (depo kökünden, bpy 5.x + numpy)
-import bpy, json, os
+#   python3 -I tool/karakter/carpisma_olc.py [ad ...]   (depo kökünden, bpy 5.x + numpy)
+# Ad verilirse yalnız o modeller ölçülür, ötekilerin kaydına dokunulmaz (2026-12-22). klipKaynak taşıyan modelin kendi animasyonu
+# yoktur: aynı iskeletli kaynağın eylemi bağlanır, ölçüm yine idle'ın ilk karesinde yapılır.
+import bpy, json, os, sys
 import numpy as np
 from mathutils import Vector
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'unity', 'BirdieSmash', 'Assets', 'Resources', 'karakter')
-out = {}
+YOL = os.path.join(R, 'carpisma.json'); SEC = sys.argv[1:]
+out = json.load(open(YOL)) if SEC else {}
 for f in sorted(os.listdir(R)):
-    if not f.endswith('.fbx'): continue
+    if not f.endswith('.fbx') or (SEC and f[:-4] not in SEC): continue
     ad = f[:-4]
-    bpy.ops.wm.read_homefile(use_empty=True); bpy.ops.import_scene.fbx(filepath=os.path.join(R, f))
+    bpy.ops.wm.read_homefile(use_empty=True); cj = os.path.join(R, ad + '_clips.json')
+    kaynak = json.load(open(cj)).get('klipKaynak') if os.path.exists(cj) else None; eylem = None
+    if kaynak:
+        bpy.ops.import_scene.fbx(filepath=os.path.join(R, kaynak + '.fbx'))
+        eylem = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0].animation_data.action; eylem.use_fake_user = True
+        for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+    bpy.ops.import_scene.fbx(filepath=os.path.join(R, f))
+    if eylem:
+        a0 = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; a0.animation_data_create(); a0.animation_data.action = eylem
+        if eylem.slots: a0.animation_data.action_slot = eylem.slots[0]
     arms = [o for o in bpy.data.objects if o.type == 'ARMATURE']
     if not arms: continue
     arm = arms[0]; P = arm.pose.bones; W = arm.matrix_world
@@ -72,4 +84,4 @@ for f in sorted(os.listdir(R)):
         if satir: out[ad]['govde'] = satir
     if not out[ad]: del out[ad]
     print(ad, out.get(ad))
-json.dump(out, open(os.path.join(R, 'carpisma.json'), 'w'), indent=1, sort_keys=True)
+json.dump(out, open(YOL, 'w'), indent=1, sort_keys=True)

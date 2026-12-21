@@ -35,6 +35,36 @@ namespace BirdieSmash.Game
             t.SetPixels32(px); t.Apply(true, true); onbellek[k] = t; return t;
         }
 
+        // Sprint III formasının kendi baskısı (2026-12-22): karakter/oyuncak_sprint_kit.bytes = piksel başına gölge, altın şerit payı ve
+        // krem işaret payı (sprint3_unity.py). Takım rengi gölgeyle çarpılır, şerit ve işaret kendi renginde kalır; açık formada ikisi de
+        // laciye döner (beyaz formada krem işaret okunmazdı). Renk başına bir kez üretilir; en eski renkler düşer.
+        static byte[] kitMaske; static int kitW, kitH; static readonly List<string> kitSira = new List<string>(); const int KIT_LRU = 6;
+        public static Texture2D SprintKit(Color c)
+        {
+            string k = "sprint_kit|" + ColorUtility.ToHtmlStringRGB(c); Texture2D t;
+            if (onbellek.TryGetValue(k, out t) && t != null) return t;
+            if (kitMaske == null)
+            {
+                var ta = Resources.Load<TextAsset>("karakter/oyuncak_sprint_kit"); if (ta == null) return null;
+                kitMaske = ta.bytes; kitW = kitMaske[0] | kitMaske[1] << 8; kitH = kitMaske[2] | kitMaske[3] << 8; Resources.UnloadAsset(ta);
+            }
+            bool acik = c.r * .3f + c.g * .59f + c.b * .11f > .55f; Color32 altin = acik ? (Color32)LACI : new Color32(255, 184, 64, 255), krem = acik ? (Color32)LACI : new Color32(255, 247, 229, 255);
+            t = new Texture2D(kitW, kitH, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2, name = "sprint_kit" };
+            var px = new Color32[kitW * kitH]; Color32 b = c; int o = 4;
+            for (int i = 0; i < px.Length; i++, o += 3)
+            {   // gölge baytı 0–255 = 0–1,25; .92 baskının düz bölgesi (o bölge takım renginin kendisi okunsun)
+                int g = kitMaske[o] * 348 >> 8, a = kitMaske[o + 1], m = kitMaske[o + 2];
+                px[i] = new Color32(Kat(b.r, g, altin.r, a, krem.r, m), Kat(b.g, g, altin.g, a, krem.g, m), Kat(b.b, g, altin.b, a, krem.b, m), 255);
+            }
+            t.SetPixels32(px); t.Apply(true, true); onbellek[k] = t; kitSira.Add(k);
+            while (kitSira.Count > KIT_LRU) { onbellek.Remove(kitSira[0]); kitSira.RemoveAt(0); }   // sahnedeki figür kullanıyor olabilir: yok edilmez, UnloadUnusedAssets toplar
+            return t;
+        }
+        static byte Kat(int renk, int golge, int altin, int a, int krem, int m)
+        {
+            int v = Mathf.Min(255, renk * golge / 255); v += (altin - v) * a / 255; v += (krem - v) * m / 255; return (byte)v;
+        }
+
         // 2026-11-23 inceleme (fikir 02:06 #1, takılma): Dolap'ta forma rengine her dokunuş, desen satırındaki ~10 önizlemeyi yeni
         // renkte 128² + mip olarak aynı karede üretiyordu ve hepsi ömür boyu önbellekte kalıyordu. Önizleme 44 pt karo içindir:
         // 64², mip yok, 2×2 alt örnekle (ince şerit 64'te kaybolmasın). Ayrı önbellek, yalnız son iki renk tutulur: yeni sayfa

@@ -88,7 +88,7 @@ namespace BirdieSmash.Core
             g.ten = TN.Length > 1 ? TN[1 + r.Sayi(TN.Length - 1)].id : null;
             if (P.Length > 1 && r.Ondalik() < SAPKA_P) g.sapka = P[1 + r.Sayi(P.Length - 1)].id;   // 0 = "yok"
             k.gor = g; k.model = mModel;
-            k.kat = mk ? "maskot" : g.tip == "kadin" ? "kadin" : "erkek";
+            k.kat = mk ? "maskot" : g.tip == "kadin" || g.tip == "sprint_kadin" ? "kadin" : "erkek";
             if (!adlar.ContainsKey(k.kat) || adlar[k.kat].Length == 0) k.kat = "erkek";
             return k;
         }
