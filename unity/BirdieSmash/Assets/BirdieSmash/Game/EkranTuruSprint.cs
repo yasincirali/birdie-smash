@@ -16,7 +16,7 @@ namespace BirdieSmash.Game
 
         IEnumerator SprintTuru()
         {
-            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0);
+            Vector3 pos = Kit.W(1.4f, Court.NET + 2.2f, 0);   // kort içi: yan tribün (3 Ara) çizgi dışındaki figürü kapatıyordu (r473)
             foreach (var tip in SPRINT_TIP)
             {
                 yield return SprintFigur("sprint_" + tip, pos, SprintGor(tip, "#3aa0ff"), true, true);
@@ -84,11 +84,11 @@ namespace BirdieSmash.Game
             rap.AppendLine(ad + " · " + pv.PrefabAdi + " · saç " + (pv.TipSac ?? gor.sacModel) + " · üçgen " + ucgen + " · kurulum " + kur.ToString("0") + " ms");
             if (tam)
             {
-                yield return YakinNokta(ad + "_on", pos + Vector3.up * .82f, new Vector3(.5f, .25f, 2.9f), 600, 840);
-                yield return YakinNokta(ad + "_arka", pos + Vector3.up * .82f, new Vector3(-.9f, .35f, -2.8f), 600, 840);
+                yield return YakinNokta(ad + "_on", pos + Vector3.up * .82f, new Vector3(-.9f, .25f, 2.8f), 600, 840);
+                yield return YakinNokta(ad + "_arka", pos + Vector3.up * .82f, new Vector3(.9f, .35f, -2.8f), 600, 840);
             }
-            yield return YakinNokta(ad + "_bas", bas, new Vector3(.62f, .18f, 1.25f), 480, 480);
-            yield return YakinNokta(ad + "_bas_arka", bas, new Vector3(-.8f, .22f, -1.2f), 480, 480);
+            yield return YakinNokta(ad + "_bas", bas, new Vector3(-.62f, .18f, 1.25f), 480, 480);
+            yield return YakinNokta(ad + "_bas_arka", bas, new Vector3(.8f, .22f, -1.2f), 480, 480);
             if (yuz) for (int i = 0; i < YUZ_HAL.Length; i++) { pv.YuzZorla(YUZ_HAL[i].x, YUZ_HAL[i].y, YUZ_HAL[i].z); yield return YakinNokta(ad + "_yuz_" + YUZ_AD[i], bas, new Vector3(0, .04f, 1.05f), 480, 480); }
             Destroy(g); yield return null;
         }

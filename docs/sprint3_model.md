@@ -22,3 +22,11 @@ olduğu için repoya girmez; üretilen iki dosya `/mnt/project-files/birdie-smas
   değişir). Baş çerçevesinde oldukları için bütün Oyuncak tiplerine oturur. Kafa bandı saçın içindedir.
 - Başlangıç saçı "Kısa kesim" bu tiplerde modelin kendi saçıdır (`tip.sacAks`); şapkayla FBX'teki kısa kesim açılır.
 - Doğrulama: `ekran/kisa-sprint3*` dalı (Game/EkranTuruSprint.cs).
+
+## Oturma düzeltmesi (2026-12-22, r473 karelerinden)
+
+- **Yüz yönü:** birim baş çerçevesi (x sağ, y yukarı, z ön) sol ellidir; köşe sırası ters yazılmazsa Unity saçın dış yüzünü eler, içi
+  görünür (kel ense, ince bant). Blender önizlemesi iki yüzü de çizdiği için yakalayamaz; `aks_yaz` işaretli hacmi denetler.
+- **Şapka:** `BANT` ust 1,175 / arka 1,279; "kisa" saç birim başta Oyuncak'taki yerine gelir, şapkayı delmez. Göz ve ağız yeri
+  (`Aksesuar.GOZ/AGIZ`) bu çerçevededir; `BANT` değişirse ikisi yeniden yazılır (betik ölçüyü basar).
+- **Eski tipler:** atlet ve kadın başı birim çerçevede birkaç % geniştir; `Genlet` saçı üç başın en genişini örtecek kadar açar.

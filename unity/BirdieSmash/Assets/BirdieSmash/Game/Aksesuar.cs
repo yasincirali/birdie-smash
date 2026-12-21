@@ -206,8 +206,8 @@ namespace BirdieSmash.Game
             { "oyuncak_kadin", new[] { new Vector3(.37f, -.35f, 1.0f), new Vector3(.18f, .125f, .05f) } },
             { "oyuncak_uzun",  new[] { new Vector3(.36f, -.435f, 1.049f), new Vector3(.17f, .105f, .05f) } },
             // Sprint III (2026-12-22): Blender idle ölçümü + Oyuncak'ın ölçülmüş Unity farkı (y +.155); kare turunda (ekran/kisa-sprint3) bakıldı.
-            { "oyuncak_sprint",       new[] { new Vector3(.39f, -.42f, 1.035f), new Vector3(.24f, .14f, .05f) } },
-            { "oyuncak_sprint_kadin", new[] { new Vector3(.39f, -.42f, 1.035f), new Vector3(.25f, .15f, .05f) } },
+            { "oyuncak_sprint",       new[] { new Vector3(.40f, -.365f, 1.03f), new Vector3(.29f, .145f, .05f) } },
+            { "oyuncak_sprint_kadin", new[] { new Vector3(.40f, -.365f, 1.03f), new Vector3(.30f, .155f, .05f) } },
             { "kedi",          new[] { new Vector3(.43f, -.44f, 1.087f), new Vector3(.165f, .25f, .05f) } },
             { "tavsan",        new[] { new Vector3(.435f, -.44f, 1.087f), new Vector3(.17f, .25f, .05f) } },
             { "panda",         new[] { new Vector3(.45f, -.42f, 1.093f), new Vector3(.13f, .13f, .05f) } },
@@ -219,7 +219,7 @@ namespace BirdieSmash.Game
         // Ağız (yüz ifadesi için; dilin kökü m.agiz başka yerde, o kalır): dudak/ağız çizgisinin üstü, Cycles yakın planıyla seçildi.
         static readonly Dictionary<string, Vector3> AGIZ = new Dictionary<string, Vector3> {
             { "oyuncak", new Vector3(0, -1.05f, 1.11f) }, { "oyuncak_guclu", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.17f) },
-            { "oyuncak_uzun", new Vector3(0, -1.13f, 1.15f) }, { "oyuncak_sprint", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_sprint_kadin", new Vector3(0, -1.015f, 1.135f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
+            { "oyuncak_uzun", new Vector3(0, -1.13f, 1.15f) }, { "oyuncak_sprint", new Vector3(-.04f, -.90f, 1.11f) }, { "oyuncak_sprint_kadin", new Vector3(-.04f, -.885f, 1.105f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
             { "panda", new Vector3(0, -1.05f, 1.10f) }, { "hamambocegi", new Vector3(0, -1.32f, 1.30f) }, { "hamambocegi_erkek", new Vector3(0, -1.32f, 1.30f) } };
         static readonly Color KIRPIK_RENK = new Color(.12f, .08f, .07f), AGIZ_RENK = new Color(.30f, .07f, .09f);
         public class YuzSet { public Transform kok, agiz; public readonly Transform[] kapak = new Transform[2], kirpik = new Transform[2]; public Vector3 goz, gozB, agizYer; public float agizOlcek = 1; public Material kapakMat; public bool kirpikVar; public float sonK = -1, sonA = -1, sonY = -1; }

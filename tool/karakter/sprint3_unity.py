@@ -138,7 +138,33 @@ def eski_sac_oturt(o, eski, yeni):
 ROL = {'koyu': 1, 'orta': 2, 'acik': 3, 'bant': 4, 'bant_acik': 5}   # 0 = sabit renk (Aksesuar.PaletBoya)
 HUCRE_ROL = {S.KOYU: 'koyu', S.ORTA: 'orta', S.ACIK: 'acik', (0, 2): 'bant', (2, 5): 'bant', (4, 3): 'bant_acik', (5, 3): 'bant_acik'}
 PALET = {'koyu': (0x3f, 0x29, 0x19), 'orta': (0x5a, 0x3a, 0x24), 'acik': (0x7a, 0x52, 0x36), 'bant': (0x0b, 0x6a, 0xc0), 'bant_acik': (0x2f, 0xbe, 0xe8)}
-def aks_yaz(obs, T, yol):
+def birim_bas(yol):
+    """Bir tipin başı, kendi birim çerçevesinde (Aksesuar.Kur ile aynı): yön → yarıçap için ağ."""
+    once = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=yol + '.fbx', automatic_bone_orientation=False); y = [o for o in bpy.data.objects if o not in once]
+    n = {o.name.split('.')[0]: o for o in y}; ao = next(o for o in y if o.type == 'ARMATURE'); g = n['oy_govde__govde']; gi = {q.index: q.name for q in g.vertex_groups}
+    T = cerceve(ao, [n[k].matrix_world @ n[k].data.vertices[0].co for k in ('bas__isaret', 'goz__isaret')], json.load(open(yol + '_clips.json'))['bant'])
+    bk = {v.index for v in g.data.vertices if any(gi[q.group] == 'head' and q.weight > .5 for q in v.groups)}
+    b = BVHTree.FromPolygons([T @ (g.matrix_world @ v.co) for v in g.data.vertices], [list(q.vertices) for q in g.data.polygons if all(i in bk for i in q.vertices)])
+    for o in y: bpy.data.objects.remove(o)
+    return b
+
+class Genlet:
+    """Saçlar Sprint başında kuruldu; atlet ve kadın başı aynı birim çerçevede arkada ve alında birkaç % daha geniş, deri saçın arasından
+    çıkıyordu (2026-12-22 önizleme). Saç, yönüne göre üç başın en genişini örtecek kadar dışa ölçeklenir; ensede (y < −.75) dokunulmaz."""
+    def __init__(s, ana, diger): s.a, s.d, s.o = ana, diger, {}
+    def olcu(s, d):
+        k = tuple(round(x * 12) / 12 for x in d)
+        if k not in s.o:
+            q = []
+            for e in ((0, 0, 0), (0, 0, .14), (0, 0, -.14), (.14, 0, 0), (-.14, 0, 0), (0, .14, 0), (0, -.14, 0)):
+                u = (Vector(k) + Vector(e)).normalized(); R = [h[0].length if (h := b.ray_cast(u * 3, -u, 3))[0] else 0 for b in (s.a, *s.d)]
+                if R[0] > 0: q.append(max(1., 1.02 * max(R[1:]) / R[0]))
+            s.o[k] = (max(q) + sum(q) / len(q)) / 2 if q else 1.
+        return s.o[k]
+    def __call__(s, p):
+        u = p.normalized(); return p * (1 + (min(s.olcu(u), 1.12) - 1) * min(1, max(0, (p.y + .75) / .4)))
+
+def aks_yaz(obs, T, yol, gen=lambda p: p):
     """BSA2: konum int16 (1/4096), normal int8, palet sırası; renkler rol baytıyla; tek yüzlü. T: dinlenme pozu → birim baş çerçevesi."""
     rol = list(PALET); P, N, K, F, ix = [], [], [], [], {}; Tn = T.to_3x3().inverted().transposed()
     for o in obs:
@@ -146,12 +172,14 @@ def aks_yaz(obs, T, yol):
         for t in me.loop_triangles:
             c = hucre([sum(uv[l].uv[i] for l in t.loops) / 3 for i in (0, 1)]); k = rol.index(HUCRE_ROL[c]); q = []
             for l in t.loops:
-                p = T @ (W @ me.vertices[me.loops[l].vertex_index].co); n = (Tn @ cn[l].vector).normalized()
+                p = gen(T @ (W @ me.vertices[me.loops[l].vertex_index].co)); n = (Tn @ cn[l].vector).normalized()
                 a = (*(int(round(x * 4096)) for x in p), *(int(round(x * 127)) for x in n), k)
                 if a not in ix: ix[a] = len(P); P.append(a[:3]); N.append(a[3:6]); K.append(k)
                 q.append(ix[a])
-            if len(set(q)) == 3: F.append(q)
+            # Çerçeve sağ/yukarı/ön = sol elli (Unity): köşe sırası ters yazılır, yoksa dış yüz elenir ve saçın içi görünür (r473, 2026-12-22)
+            if len(set(q)) == 3: F.append(q[::-1])
     assert len(P) < 65535
+    v = np.array(P) / 4096; f = np.array(F); assert np.einsum('ij,ij->', v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])) > 0, 'yüz yönü ters: Unity saçın içini çizer'
     with open(yol, 'wb') as f:
         f.write(b'BSA2' + struct.pack('<BH', 0, len(P)))
         for p, n, k in zip(P, N, K): f.write(struct.pack('<3h3bB', *p, *n, k))
@@ -176,7 +204,8 @@ def cerceve(ao, isaret, bant):
     return Matrix.Translation(-(Q @ c)) @ Q.to_4x4() @ poz
 
 # Şapka ve eski hazır saçların bu başa oturması: Oyuncak'ın bant ölçüsü × (Sprint başı / Oyuncak başı), bant hizasında ölçüldü.
-BANT = {'dz': .0225, 'df': -.0059, 'r': .1270, 'yan': 1.02, 'ust': 1.04, 'on': 1.21, 'arka': 1.15}
+# ust/arka: "kisa" saç birim başta Oyuncak'taki yerine gelsin (tepe .99, arka −1,05); ilk ölçüde şapkayı deliyordu (r473, 2026-12-22).
+BANT = {'dz': .0225, 'df': -.0059, 'r': .1270, 'yan': 1.02, 'ust': 1.175, 'on': 1.215, 'arka': 1.279}
 TIPLER = {'sprint': dict(kadin=False, sac='s3_savruk', sacRenk='#1b2540', boy=1.), 'sprint_kadin': dict(kadin=True, sac='s3_atkuyrugu', sacRenk='#4a2a1b', boy=1.)}
 
 def uret(src, out, tip):
@@ -190,8 +219,10 @@ def uret(src, out, tip):
     isaret = [yeni[n].matrix_world @ yeni[n].data.vertices[0].co for n in ('bas__isaret', 'goz__isaret')]; T = cerceve(ao, isaret, BANT)
     # yeni saçlar: kendi başında kuruldu, çerçeveye taşınır (iki tip aynı kafatasını paylaşır; kadın yüzü yalnız çenede farklı)
     os.makedirs(os.path.join(out, 'aks'), exist_ok=True)
-    for o in saclar: aks_yaz([o, bant], T, os.path.join(out, 'aks', o.name[4:].split('__')[0] + '.bytes'))
-    if not P['kadin']: aks_yaz([savruk, bant], T, os.path.join(out, 'aks', 's3_savruk.bytes'))
+    gen = Genlet(BVHTree.FromPolygons([T @ (yuz.matrix_world @ v.co) for v in yuz.data.vertices], [list(q.vertices) for q in yuz.data.polygons]), [birim_bas(os.path.join(R, n)) for n in ('oyuncak', 'oyuncak_kadin')])
+    for o in saclar: aks_yaz([o, bant], T, os.path.join(out, 'aks', o.name[4:].split('__')[0] + '.bytes'), gen)
+    if not P['kadin']: aks_yaz([savruk, bant], T, os.path.join(out, 'aks', 's3_savruk.bytes'), gen)
+    print('genişletme en çok', round(max(gen.o.values()), 3), 'ortalama', round(sum(gen.o.values()) / len(gen.o), 3))
     # göz ve ağız yeri (Aksesuar.GOZ/AGIZ tablosu için, birim baş)
     for bad, cs in (('göz', ((2, 1), (1, 5))), ('ağız', ((0, 1), (1, 1)))):
         uv = yuz.data.uv_layers[0].data; q = [T @ (yuz.matrix_world @ yuz.data.vertices[i].co) for p in yuz.data.polygons if hucre([sum(uv[l].uv[k] for l in p.loop_indices) / len(p.loop_indices) for k in (0, 1)]) in cs for i in p.vertices]
