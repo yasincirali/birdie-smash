@@ -1918,3 +1918,11 @@
 .k3-vitrin-var { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--gold); flex-shrink: 0; }
 .k3-vitrin-hucre > Label { flex-shrink: 0; }
 .buyuk-yazi .k3-vitrin-hucre { width: 100%; }
+
+/* ===== 2026-12-22 Konsept 03 faz 3: Tüy dükkânı cüzdanı (konsept 05). Maç sonu kartı IMGUI (Hud.cs), renkleri orada. */
+.dukkan-cuzdan--k3 { padding: 14px 120px 14px 16px; min-height: 132px; overflow: hidden; background-color: var(--navy); background-image: none; border-radius: 14px; }
+.buyuk-yazi .dukkan-cuzdan--k3 { padding-right: 16px; padding-top: 96px; }
+.k3-cuzdan-tuy { position: absolute; right: 14px; top: 14px; rotate: -18deg; }
+.dukkan-cuzdan--k3 .k3-etiket { margin-bottom: 2px; }
+.k3-bakiye { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); color: var(--tx); -unity-text-outline-width: 0; }
+.dukkan-cuzdan--k3 .k3-satir { color: var(--mu); margin-top: 0; }

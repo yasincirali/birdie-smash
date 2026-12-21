@@ -174,7 +174,8 @@ namespace BirdieSmash.Game
         // halkaları Stadyum Pop mavisine geçti; dış halka = menü zemini #2659BE (perde açılınca renk değişmez), içe doğru açılır,
         // merkez gökyüzü mavisi (beyaz top ve sarı "Smash" mürekkep konturla okunur). StreamingAssets/perde_N.png aynı renklerle
         // bu fonksiyonun Python eşiyle üretildi (birebir; eski renklerle karşılaştırıldı, fark ≤ 1). Renk değişirse ikisi birlikte.
-        public static readonly string[,] PERDE_C = { { "#2659BE", "#2b62c8" }, { "#2f69cf", "#3874d8" }, { "#4282e0", "#4d8de6" }, { "#64a3ef", "#72aef3" }, { "#a6d3ff", "#bfe0ff" } };
+        public static readonly string[,] PERDE_C = { { "#123576", "#163d82" },   // 2026-12-22 Konsept 03: ilk şerit menü zemini #123576 (perde menüyle dikişsiz)
+            { "#2f69cf", "#3874d8" }, { "#4282e0", "#4d8de6" }, { "#64a3ef", "#72aef3" }, { "#a6d3ff", "#bfe0ff" } };
 
         // 2026-10-27 yön C (koordinatör: maç HUD'u da C'ye uysun): rakip vurgusu (skor, servis noktası, rakibin sayı yazısı ve
         // dalgası) mercan #ff7a6b yerine orkide; limon "sen" olarak kalır. Skor kutusunda (kort üstünde %70 koyu) orkide Lc −53,6
@@ -401,7 +402,8 @@ namespace BirdieSmash.Game
         // Stadyum Pop basılabilir yüzeyler (2026-12-19): [0] ikincil (--cam2 + kontur), [1] ikincil basılı (--cam3), [2] birincil/seçili
         // sarı, [3] sarı basılı, [4] pasif, [5] kart (lacivert --navy .92, konturusuz). Alanlarda tutulur (UnloadUnusedAssets, YayinStil notu);
         // u değişince yeniden çizilir, eskiler yok edilir.
-        static readonly Color POP_IKINCIL = new Color(30 / 255f, 77 / 255f, 179 / 255f, .94f), POP_BASILI = new Color(23 / 255f, 63 / 255f, 152 / 255f, .96f),
+        static readonly Color POP_IKINCIL = new Color(43 / 255f, 88 / 255f, 174 / 255f, .96f), POP_BASILI = new Color(31 / 255f, 74 / 255f, 156 / 255f, .97f),   // 2026-12-22 Konsept 03: menünün düz ikincil düğmesi (#2B58AE / #1F4A9C)
+           
             POP_KONTUR = new Color(20 / 255f, 36 / 255f, 79 / 255f, .92f), POP_PASIF = new Color(22 / 255f, 52 / 255f, 128 / 255f, .9f), POP_SARI_BAS = new Color(1, 214 / 255f, 102 / 255f);
         Texture2D[] popT; int popR, popKartR; float popK, popA, popA5, popU = -1;
         void PopDokular()
@@ -1724,15 +1726,16 @@ namespace BirdieSmash.Game
         // Hareket: başlık yaylanır, yıldızlar sırayla iner (her yenisi hafif titreşim), sonra Tüy sayar, sonra XP dolar, sonra seviye
         // şeridi (2026-12-13 sıra, SahneSonT; dokunuş atlatır). Işınlar 2026-12-13'ten beri dönmez (§4). Hareketi azalt: ışın ve iniş yok, sayılar son değerinde, bütün içerik .25 sn'de solarak gelir.
         // Yazı: 2026-10-29 Baloo 2 + Nunito (OFL, Resources/fonts; eskisi Barlow); boyut fu ile (Dynamic Type ×1,3'e kadar, HUD sınırı). ★ ✓ ✗ glif değil doku.
-        Font fSiyah, fEkstra, fYari, fKalin; float aS = -1, aK = -1; string fontDil, stilDil, aDil;   // dil değişince (Asya yazı tipi) stiller yeniden kurulur
+        Font fSiyah, fEkstra, fYari, fKalin, fBaslik;   // fBaslik: 2026-12-22 Konsept 03 dar italik (Barlow Condensed), başlık ve skor float aS = -1, aK = -1; string fontDil, stilDil, aDil;   // dil değişince (Asya yazı tipi) stiller yeniden kurulur
         Texture2D aKutuT, aKutuIkonT, aKutuLimonT, aKutuSenT, aCtaT, aHayaletT, aDugT, aDugBasT, aSecT, aRayT; readonly Dictionary<int, Texture2D[]> kutuOnbellek = new Dictionary<int, Texture2D[]>();
         GUIStyle aBas, aUst, aSkor, aAd, aKosul, aSatir, aSayi, aLv, aUnl, aCta, aCtaAlt, aDug, aIpucu, aHedefSol, aHedefSag, aKutuS, aKutuIkon, aKutuLimon, aKutuSen, aCtaS, aIz, aHayalet, aDugS, aKutuBasS, aSecS, aRayS, aSol; float aAltPay;
         float overT0 = -1; bool overAcik; int yildizHap;
         // 2026-10-27 yön C "Gün Batımı Salonu" (yasin karar kartı): menü USS kökündeki değerler. Adlar A'dan; anlam: A_LIMON yalnız
         // "sen" (senin skorun, halkan, "SEN", GALİBİYET başlığı, senin özet sayıların), A_TURUNCU ilerleme ve kazanım idi; 2026-12-13'ten beri
         // A_TURUNCU (= menünün --sun sarısı) yalnız basamak çizgisi ve seçili; ✓, XP, seviye, açılan kart limon, ışınlar altın (§8.1), A_MERCAN rakip (değeri orkide: birincil eylemin turuncusundan ayrı).
-        static readonly Color A_INK = Kit.Hex("#1A3F95"), A_LIMON = Kit.Hex("#C9EE4B"), A_LIMON_KOYU = Kit.Hex("#141A08"), A_ALTIN = Kit.Hex("#F9D272"), A_MERCAN = Kit.Hex("#E99BFF"),
-            A_YAZI = Kit.Hex("#FFFFFF"), A_SOLUK = Kit.Hex("#D6E2FF"), A_NAVY = Kit.Hex("#1B4197"), A_NAVY3 = Kit.Hex("#1E4DB3");   // 2026-11-22 Stadyum Pop (menü kökü)
+        static readonly Color A_INK = Kit.Hex("#123576"),   // 2026-12-22 Konsept 03: zemin #123576, kart #1E4699, iç kutu #2452A8
+            A_LIMON = Kit.Hex("#C9EE4B"), A_LIMON_KOYU = Kit.Hex("#141A08"), A_ALTIN = Kit.Hex("#F9D272"), A_MERCAN = Kit.Hex("#E99BFF"),
+            A_YAZI = Kit.Hex("#FFFFFF"), A_SOLUK = Kit.Hex("#D6E2FF"), A_NAVY = Kit.Hex("#1E4699"), A_NAVY3 = Kit.Hex("#2452A8");   // 2026-11-22 Stadyum Pop (menü kökü)
         static readonly Color A_TURUNCU = Kit.Hex("#FFC93C"), A_CTA_MUREKKEP = Kit.Hex("#1B2340"), A_CTA_OK = Kit.Hex("#FFC93C");
         GUIStyle AStil(Font f, float px, TextAnchor hiza, bool sar)
         {
@@ -1744,8 +1747,9 @@ namespace BirdieSmash.Game
             if (fSiyah != null && fontDil == Ayar.dil) return; fontDil = Ayar.dil;
             fSiyah = Resources.Load<Font>("fonts/Baloo2-ExtraBold"); fEkstra = Resources.Load<Font>("fonts/Baloo2-ExtraBold");
             fYari = Resources.Load<Font>("fonts/Nunito-Bold"); fKalin = Resources.Load<Font>("fonts/Nunito-ExtraBold");
+            fBaslik = Resources.Load<Font>("fonts/BarlowCondensed-ExtraBoldItalic"); if (fBaslik == null) fBaslik = fSiyah;
             // 2026-12-13 çok dil: Asya dillerinde dört ağırlık da Noto kopyası (IMGUI'de yedek yazı tipi yok; Latin harfleri de içinde).
-            var dz = L.DilFont(); if (dz != null) fSiyah = fEkstra = fYari = fKalin = dz;
+            var dz = L.DilFont(); if (dz != null) fSiyah = fEkstra = fYari = fKalin = fBaslik = dz;
         }
         // Maç içi stillerin ağırlığı (2026-10-30 Ar-Ge #1): GUIStyle'lar yazı tipi atamadığı için Unity'nin varsayılan yazısıyla
         // ve yapay kalın/eğik görünümle çiziliyordu. Nunito tek ağırlıklı dosyalar: Bold istenen Nunito-ExtraBold, Normal Nunito-Bold;
@@ -1768,11 +1772,13 @@ namespace BirdieSmash.Game
             if (Mathf.Abs(s - aS) < .001f && Mathf.Abs(k - aK) < .001f && aBas != null && dokuVar && aDil == Ayar.dil) return; aS = s; aK = k; aDil = Ayar.dil;
             FontYukle();
             Ikonlar.Hazirla();
-            aBas = AStil(fSiyah, 74 * k, TextAnchor.MiddleCenter, true); aUst = AStil(fKalin, 12 * k, TextAnchor.MiddleCenter, true);
-            aSkor = AStil(fSiyah, 44 * k, TextAnchor.MiddleCenter, false); aAd = AStil(fEkstra, 12 * k, TextAnchor.UpperCenter, false);
+            aBas = AStil(fBaslik, 80 * k, TextAnchor.MiddleCenter, true);   // 2026-12-22 Konsept 03: GALİBİYET dar italik (74 Baloo ile aynı genişlik ~80)
+             aUst = AStil(fKalin, 12 * k, TextAnchor.MiddleCenter, true);
+            aSkor = AStil(fBaslik, 50 * k, TextAnchor.MiddleCenter, false); aAd = AStil(fEkstra, 12 * k, TextAnchor.UpperCenter, false);
             aKosul = AStil(fKalin, 12 * k, TextAnchor.UpperLeft, true); aSatir = AStil(fYari, 16 * k, TextAnchor.MiddleLeft, false);
             aSayi = AStil(fSiyah, 26 * k, TextAnchor.MiddleRight, false); aLv = AStil(fEkstra, 16 * k, TextAnchor.MiddleCenter, false);
-            aUnl = AStil(fKalin, 15 * k, TextAnchor.MiddleLeft, true); aCta = AStil(fSiyah, 40 * k, TextAnchor.UpperLeft, false);
+            aUnl = AStil(fKalin, 15 * k, TextAnchor.MiddleLeft, true); aCta = AStil(fKalin, 26 * k, TextAnchor.UpperLeft, false);   // 2026-12-22 Konsept 03: "Singapur'a geç" cümle düzeni, Nunito ExtraBold (menüyle aynı)
+            
             aCtaAlt = AStil(fKalin, 15 * k, TextAnchor.UpperLeft, false);   // 2026-10-27 yön C: alt satır kalın 15 (SemiBold 14 %78 APCA sınırındaydı)
             // 2026-10-27 tur 2: aDug ataması yukarıdaki yorumun sonuna yapışmıştı (yorum içinde kaldı): aDug null, sonuç ekranının
             // ikincil düğmeleri (Tekrar/Ana menü) OnGUI'de NullReference atıyordu, ekrandan çıkılamıyordu.
@@ -2397,8 +2403,10 @@ namespace BirdieSmash.Game
             float ci = 52 * s; var cst = SigdirSar(aCta, t, r.width - ci - 48 * s); float th = cst.CalcHeight(Ic(t), r.width - ci - 48 * s), ah = string.IsNullOrEmpty(alt) ? 0 : aCtaAlt.CalcHeight(Ic(alt), r.width), ty = r.y + (r.height - th - ah) / 2;
             Yaz(new Rect(r.x + 24 * s, ty, r.width - ci - 48 * s, th), t, cst, A_CTA_MUREKKEP, al);
             if (ah > 0) Yaz(new Rect(r.x + 24 * s, ty + th, r.width - ci - 48 * s, ah), alt, aCtaAlt, A_CTA_MUREKKEP, al);   // yön C: tam opak (Lc ≥ 60)
-            var cr = new Rect(r.xMax - 24 * s - ci, r.y + (r.height - ci) / 2, ci, ci); Tex(cr, disk, new Color(A_CTA_MUREKKEP.r, A_CTA_MUREKKEP.g, A_CTA_MUREKKEP.b, al));
-            Tex(new Rect(cr.x + ci * .3f, cr.y + ci * .3f, ci * .4f, ci * .4f), Ikonlar.Ileri, new Color(A_CTA_OK.r, A_CTA_OK.g, A_CTA_OK.b, al));
+            // 2026-12-22 Konsept 03 (menünün birincil düğmesiyle aynı): mürekkep disk + sarı ok yerine iki çapraz çizgi ve mürekkep ok.
+            var cr = new Rect(r.xMax - 24 * s - ci, r.y + (r.height - ci) / 2, ci, ci);
+            if (Ikonlar.CtaCizgi != null) Tex(new Rect(cr.x - 20 * s, r.y + (r.height - 44 * s) / 2, 22 * s, 44 * s), Ikonlar.CtaCizgi, new Color(.78f, .5f, .02f, .28f * al));
+            Tex(new Rect(cr.x + ci * .2f, cr.y + ci * .2f, ci * .6f, ci * .6f), Ikonlar.Ok ?? Ikonlar.Ileri, new Color(A_CTA_MUREKKEP.r, A_CTA_MUREKKEP.g, A_CTA_MUREKKEP.b, al));
             GUI.matrix = m;
             bool b = IgTik(r, "bas"); if (b) Olcum.Dugme(L.Kaynak(t), null); return b;
         }
