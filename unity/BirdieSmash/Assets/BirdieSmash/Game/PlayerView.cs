@@ -1015,7 +1015,7 @@ namespace BirdieSmash.Game
             if (shadow != null) shadow.position = new Vector3(pos.x, .003f, pos.z);
             if (anim == null) return; if (D(clip) == null) clip = "idle";
             if (cur == clip && pozK == clip && Mathf.Abs(pozP - ph) < 1e-4f) return;
-            cur = clip; pozK = clip; pozP = ph; Sample(clip, ph, null, 0, 1); UstKol(clip, ph, 1); GirmeKoru();
+            cur = clip; pozK = clip; pozP = ph; Sample(clip, ph, null, 0, 1); UstKol(clip, ph, 1); GirmeKoru(); BilekAnatomi();
         }
 
         // Yedek figür (FBX yok): raket kafası eskiden düz beyaz bir diskti; kordaj gibi soluk saydam (2026-12-14, tool/kordaj_kapi.py).
@@ -1141,6 +1141,50 @@ namespace BirdieSmash.Game
                 if (t.name.ToLowerInvariant().Contains("spine")) kOmurga.Insert(0, t);
         }
         readonly List<Transform> kOmurga = new List<Transform>();
+        // ---- Bilek anatomisi (2026-12-21, yasin: "fiziklere eklemlere özellikle dikkat et el bileği de aynı şekilde insan
+        // anatomisi dışına çıkılmamalı") ----
+        // Klipler Blender'da onarıldı (tool/karakter/sprint/bilek_onar.py: dirsek dönüşü + el kayması, raket açısı korunur); oyunda
+        // uzanma ve üstten vuruş katmanları eli dünyada sabit tutup kolu oynatınca bilek yine sınırı aşabilir. Poz bittikten
+        // sonra (GirmeKoru'dan sonra, sevinç raket korumasından önce) her el, ön kol yönü elin çerçevesinde anatomik koninin
+        // içinde kalacak en küçük açıyla bilekten döner. Çerçeve parmaklardan: dh = bilek → orta parmak kökü, k = serçe → işaret
+        // kökü (başparmak yanı), n = avuç yönü (parmak bükümünden). Sınırlar (AAOS): bükme 80°, geri bükme 70°, başparmak
+        // yanına 20°, serçe yanına 30°. Parmak kemikleri olmayan modelde (Rocketbox/Sade) çalışmaz.
+        public const float BILEK_BUK = 80f, BILEK_GERI = 70f, BILEK_RAD = 20f, BILEK_ULN = 30f;
+        Transform[] kParmak; bool parmakKuruldu;
+        public float TaniBilekAsim;   // son karede düzeltilen en büyük bilek aşımı (°), ekran turu için
+        void ParmakKur()
+        {
+            parmakKuruldu = true; if (kKol == null) ZincirKur(); kParmak = new Transform[8];
+            for (int s = 0; s < 2; s++)
+            {
+                var h = kKol[s * 3 + 2]; if (h == null) continue;
+                kParmak[s * 4] = Cocuk(h, m => m.StartsWith("index_01"));
+                kParmak[s * 4 + 1] = Cocuk(h, m => m.StartsWith("pinky_01"));
+                kParmak[s * 4 + 2] = Cocuk(h, m => m.StartsWith("middle_01"));
+                kParmak[s * 4 + 3] = kParmak[s * 4 + 2] != null ? Cocuk(kParmak[s * 4 + 2], m => m.StartsWith("middle_03")) : null;
+            }
+        }
+        void BilekAnatomi()
+        {
+            if (!parmakKuruldu) ParmakKur(); if (kKol == null || kParmak == null) return; TaniBilekAsim = 0;
+            for (int s = 0; s < 2; s++)
+            {
+                Transform fa = kKol[s * 3 + 1], h = kKol[s * 3 + 2], ix = kParmak[s * 4], pk = kParmak[s * 4 + 1], md = kParmak[s * 4 + 2], m3 = kParmak[s * 4 + 3];
+                if (fa == null || h == null || ix == null || pk == null || md == null || m3 == null) continue;
+                Vector3 W = h.position, dh = md.position - W; if (dh.sqrMagnitude < 1e-10f) continue; dh.Normalize();
+                Vector3 k = Vector3.ProjectOnPlane(ix.position - pk.position, dh); if (k.sqrMagnitude < 1e-10f) continue; k.Normalize();
+                Vector3 n = Vector3.Cross(dh, k), c = Vector3.ProjectOnPlane(m3.position - md.position, dh); if (Vector3.Dot(c, n) < 0) n = -n;
+                Vector3 df = W - fa.position; if (df.sqrMagnitude < 1e-10f) continue; df.Normalize();
+                float x = Vector3.Dot(df, k), y = Vector3.Dot(df, n), z = Vector3.Dot(df, dh);
+                float fl = Mathf.Atan2(-y, z) * Mathf.Rad2Deg, rd = Mathf.Atan2(-x, z) * Mathf.Rad2Deg;   // + avuca bükme, + başparmak yanı
+                float flc = Mathf.Clamp(fl, -BILEK_GERI, BILEK_BUK), rdc = Mathf.Clamp(rd, -BILEK_ULN, BILEK_RAD);
+                float asim = Mathf.Abs(fl - flc) + Mathf.Abs(rd - rdc); if (asim < .5f) continue;
+                TaniBilekAsim = Mathf.Max(TaniBilekAsim, asim);
+                Vector3 vh = new Vector3(-Mathf.Tan(rdc * Mathf.Deg2Rad), -Mathf.Tan(flc * Mathf.Deg2Rad), 1).normalized;
+                Vector3 dc = (k * vh.x + n * vh.y + dh * vh.z).normalized;   // sınırdaki ön kol yönü, elin çerçevesinde
+                h.rotation = Quaternion.FromToRotation(dc, df) * h.rotation;   // el bilekten döner: ön kol koninin kenarına oturur
+            }
+        }
         // ---- Baş içine girme koruması (2026-11-21, yasin: "animasyonlarda karakterin skinlerinin içinden geçmesi") ----
         // Maskotlar Tüycük'ün kliplerini taşır ama başları çok daha büyük: bpy ölçümünde backhand drop/over'da raket eli başın
         // arkasına 20–25 cm, backhand geri adımda 14 cm giriyordu; oyuncak tiplerinde servis, clear ve round-the-head'de 8–10 cm.
@@ -1548,7 +1592,7 @@ namespace BirdieSmash.Game
             // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
-            Sevinc(M, dt); if (sevT >= 0) GovdeKoru(sevW); GirmeKoru(); if (sevT >= 0) { RaketKoru(sevId, sevW); SevincEsya(sevId, sevT, sevW, M.reduce); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
+            Sevinc(M, dt); if (sevT >= 0) GovdeKoru(sevW); GirmeKoru(); BilekAnatomi(); if (sevT >= 0) { RaketKoru(sevId, sevW); SevincEsya(sevId, sevT, sevW, M.reduce); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
             TopuElle(); Yuz(o, M, dt, clip);
         }
 
@@ -1716,7 +1760,7 @@ namespace BirdieSmash.Game
             if (anim == null) return; Sample("idle", .25f, null, 0, 1); cur = "_sevinc";   // ShowStatic çıkışta boşta pozunu yeniden örneklesin
             float d = SevincSure(id), tt = t % d;
             float w = Mathf.Clamp01(Mathf.Min(tt / .15f, (d - tt) / .25f));
-            SevincPoz(id, tt, w, Ayar.reduce); GovdeKoru(w); GirmeKoru(); RaketKoru(id, w); SevincEsya(id, tt, w, Ayar.reduce); Kalite.Canli();   // Dolap › Hareketler önizlemesi de yüksek hızda
+            SevincPoz(id, tt, w, Ayar.reduce); GovdeKoru(w); GirmeKoru(); BilekAnatomi(); RaketKoru(id, w); SevincEsya(id, tt, w, Ayar.reduce); Kalite.Canli();   // Dolap › Hareketler önizlemesi de yüksek hızda
         }
         // ---- Smaç hareketi (2026-11-10, Kozmetik.SMAC; yasin: "xp ve levele özgü animasyonlar, cool smash tricks") ----
         // Sıçrayarak smaç klibinin (jump) üstüne kemik katmanı: sevinç katmanıyla aynı yöntem, yeni FBX yok, dört modelde aynı.
@@ -1770,7 +1814,7 @@ namespace BirdieSmash.Game
             float gir = Mathf.Clamp01(Mathf.Min((u + .6f) / .25f, (1.5f - u) / .3f));
             Sample("jump", ph, "idle", .25f, Mathf.SmoothStep(0, 1, gir));
             if (hava) SmacHareket(id, u, false);
-            GirmeKoru();
+            GirmeKoru(); BilekAnatomi();
         }
         // Sevinçte bacakların dikliği (0 = boşta pozunun maç duruşu, 1 = dik). Zafer: hazırlıkta çömelir, sıçrayışta açılır,
         // inişte dizden yaylanır (.18 sn), pompada dik. Zıpla: havada dik, inişte yaylanma. Diğerleri dik durur.
@@ -1869,7 +1913,7 @@ namespace BirdieSmash.Game
             if (anim == null) return;
             SevincPoz("dur", 0, 1, Ayar.reduce);
             if (id != null && w > .001f) { SevincPoz(id, t, w, Ayar.reduce); GovdeKoru(w); }
-            GirmeKoru(); if (id != null && w > .001f) { RaketKoru(id, w); SevincEsya(id, t, w, Ayar.reduce); }
+            GirmeKoru(); BilekAnatomi(); if (id != null && w > .001f) { RaketKoru(id, w); SevincEsya(id, t, w, Ayar.reduce); }
         }
         // Kök eğrisi (sıçrama m, dönüş °, öne eğilme °, burulma °, yana yatma °, uçak dairesi rad): yalnız id ve t'nin işlevi.
         // 2026-11-19: SevincPoz'dan ayrıldı ki baş için geriden (t − BAS_GECIKME) yeniden hesaplanabilsin.

@@ -10,6 +10,12 @@ python3 -I tool/karakter/sprint/fbx.py <eski oyuncak.fbx> Birdie_Smash_Sprint_II
 python3 -I tool/karakter/sprint/tip_sac.py <oyuncak_kadin.fbx> /tmp/sp/oyuncak.fbx /tmp/sp/oyuncak_kadin.fbx 0 0 0   # Sprint saçı diğer tiplere
 python3 -I tool/karakter/sprint/klip_karsilastir.py <eski.fbx> <yeni.fbx>                       # klipler aynı mı
 BS_CARP_MODELLER=oyuncak python3 -I tool/karakter/carpisma_olc.py                               # baş küresi + gövde kesitleri
+# Bilek anatomisi (her model için; çıktı Resources/karakter/MODEL.fbx'in yerine):
+BS_MODEL=oyuncak python3 -I tool/karakter/sprint/bilek_onar.py <MODEL.fbx> /tmp/sp/MODEL.fbx /tmp/sp/bilek.json <MODEL_clips.json>
+python3 -I tool/karakter/sprint/bilek_olc.py <MODEL.fbx> <MODEL_clips.json> /tmp/sp/bilek_olc.json   # bilek açıları
+python3 -I tool/karakter/sprint/kol_sicrama.py <once.fbx> <sonra.fbx> <MODEL_clips.json>           # burgu ve titreme
+python3 -I tool/karakter/sprint/raket_fark.py <once.fbx> <sonra.fbx> <MODEL_clips.json>            # raket temas farkı
+python3 -I tool/karakter/sprint/bas_gir.py <once.fbx> <sonra.fbx> <MODEL_clips.json> carpisma.json MODEL
 ```
 (GLB dokuları `BS_BaseColor/BS_Normal/BS_Roughness`, GLB'nin ikili bölümünden çıkarılır.)
 
