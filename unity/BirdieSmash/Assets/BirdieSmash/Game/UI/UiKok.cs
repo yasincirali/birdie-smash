@@ -916,7 +916,7 @@ namespace BirdieSmash.Game
                 var hap = new VisualElement(); hap.AddToClassList("sekme-hap"); hap.pickingMode = PickingMode.Ignore; Doku(hap, Ikonlar.JoleSariDuz); d.Add(hap);   // 2026-12-20 seçili sekmenin sarı hapı (YuzenSekme.cs)
                 var im = Ikon(ik[i], 24, s == gez.sekme ? SEKME_K3_SECILI : SEKME_K3); im.AddToClassList("sekme-ikon");   // 2026-11-29: etiketsiz, 24 → 28; 2026-12-20: 26 (hapın içinde adın yanında)
                 var kap = new VisualElement(); kap.AddToClassList("sekme-ikon-kap"); kap.pickingMode = PickingMode.Ignore; kap.Add(im); d.Add(kap);
-                string ad = L.T(SEKME_AD[i]); if (etiket) d.Add(Yazi(ad, 11, "sekme-yazi"));
+                string ad = L.T(SEKME_AD[i]); if (etiket) { var sy = Yazi(ad, 11, "sekme-yazi"); SatirSigdir(sy, .8f); d.Add(sy); }   // 2026-12-22 Konsept 03: ad hep görünür; uzun ad (ja "ワークショップ") sütuna sığmazsa %80'e kadar küçülür (r477)
                 var sad = Yazi(ad, 14, "sekme-ad"); sad.pickingMode = PickingMode.Ignore; d.Add(sad); sekmeAd[i] = sad;
                 d.AddManipulator(new Clickable(() => SekmeAc(s))); Erisim.Etiket(d, ad, "sekme", s == gez.sekme);
                 if (!etiket) SekmeBalonBagla(d, ad);
