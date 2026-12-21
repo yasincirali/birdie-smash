@@ -44,7 +44,7 @@ namespace BirdieSmash.Game
         void ProfilKur(VisualElement k)
         {
             k.Clear(); var sv = Kaydirma(k); sv.AddToClassList("govde-kaydir"); var c = sv.contentContainer; c.AddToClassList("sekme-icerik");
-            var t = Yazi(L.T("Profil"), 24, "sekme-baslik"); Erisim.Etiket(t, L.T("Profil"), "baslik"); c.Add(t);
+            var t = Yazi(Buyuk(L.T("Profil")), 30, "sekme-baslik"); Erisim.Etiket(t, L.T("Profil"), "baslik"); c.Add(t);   // 2026-12-22 Konsept 03: dar italik BÜYÜK başlık
             var gr = Ayar.gear; var p = Ayar.ilerleme; int L_, kalan, gerek; gr.OyuncuSv(out L_, out kalan, out gerek);
             var un = Karakter.Gosterilen(p, L_, p.AntrenmanYildiz); var tz = Karakter.Tarz(Ayar.Tarz);
             // 2026-11-23 Profil A (yasin seçimi "Profil A", taslak https://claude.ai/artifact/Q3WbQ4HGx1Pv6VhfwXpBpV; tarif

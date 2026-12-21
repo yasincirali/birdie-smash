@@ -1711,3 +1711,84 @@
 .sandik-kart--buyuk { border-color: rgba(255, 201, 60, 0.85); }
 .sandik-kural { margin-top: 10px; -unity-text-align: middle-center; white-space: normal; }
 .sandik-sira { margin-top: 8px; -unity-text-align: middle-center; white-space: normal; }
+
+/* ===== 2026-12-22 Konsept 03 (yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menüleri revize et"; plan sayfası
+   https://claude.ai/artifact/DjMUHtnSYXBwTYd6LD15cG, faz 0 "temel dil"). Renkler konsept görsellerinden ölçüldü: zemin koyu
+   lacivert #123576, üst çubuk #092761, kart #1E4699, alt sekme çubuğu #091F4A, seçili satır #081F51. Sarı #FFC93C, limon,
+   orkide ve altın aynı (konsept oyunun paletini kullanıyor). Başlık dar italik (Barlow Condensed ExtraBold Italic, OFL);
+   gövde Nunito. Bu blok dosyanın sonunda: aynı özgüllükteki önceki kuralları ezer, eski bloklar tarihçe olarak durur.
+   Kontrast (hesap): beyaz zeminde ~11:1, kartta ~9:1; --mu #D6E2FF zeminde ~8,4:1; orkide zeminde ~5,4:1; sekme çubuğunda
+   açık mavi #A9BEE8 ~8:1. Yalnız renkle anlam yok: seçili sekme limon çizgi + kalın yazı, seçili çip açık hap + ✓. */
+:root, .kok {
+    --ink: #123576; --navy: #1E4699; --navy2: #2452A8; --navy3: #183F8A;
+    --ust: #092761; --derin: #081F51; --sekme-zemin: #091F4A; --k3-cip: #0A255D; --k3-secili: #E6EEFB;
+    --cam: rgba(30, 70, 153, 0.94); --cam2: rgba(36, 82, 168, 0.97); --cam3: rgba(24, 63, 138, 0.98);
+    --cam-ust: rgba(255, 255, 255, 0.10); --cam-kenar: rgba(9, 31, 74, 0.90); --cam-alt: #091F4A;
+}
+.kok.koyu { background-color: rgba(18, 53, 118, 1); }
+.sayfa { background-color: rgba(18, 53, 118, 1); }
+.seviye-ani, .sandik-ani { background-color: rgba(18, 53, 118, 0.97); }
+.alt-katman { background-color: rgba(4, 12, 36, 0.62); }
+
+/* başlıklar: dar italik, kontursuz (koyu zeminde kontur gerekmez) */
+.baslik, .sayfa-baslik, .sekme-baslik { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); -unity-text-outline-width: 0; letter-spacing: 0.4px; }
+.sekme-baslik { margin-bottom: 6px; }
+
+/* durum çubuğu payı ve üst çubuk: koyu lacivert, altında ince ayırıcı */
+.durum-bant { position: absolute; left: 0; top: 0; right: 0; height: 0; background-color: var(--ust); }
+.ust-serit { background-color: var(--ust); border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.07); }
+.ust-hap, .ust-hap:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+.ust-serit .ust-hap Label, .ust-serit .ust-tuy { color: var(--tx); }
+.ust-serit .tuy-arti { background-color: var(--sun); border-color: var(--sun); border-radius: 6px; }
+.ust-disli, .ust-disli:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+
+/* tam sayfa başı: ok + ortada başlık + simetrik boşluk */
+.sayfa-basi { background-color: var(--ust); padding: 0 8px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.07); }
+.geri-simge, .geri-simge:active { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: 0; border-radius: 22px; border-width: 0; border-top-width: 0; border-bottom-width: 0;
+    background-color: rgba(0, 0, 0, 0); background-image: none; align-items: center; justify-content: center; flex-shrink: 0; }
+.geri-simge:active { background-color: rgba(255, 255, 255, 0.10); }
+.geri-bosluk { width: 44px; height: 44px; flex-shrink: 0; }
+
+/* birincil düğme: düz sarı, mürekkep kontur yok, altı koyu sarı; yazı solda, sağda iki çapraz çizgi ve ok */
+.dugme--birincil, .dugme--birincil:active { border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 4px; border-bottom-color: rgb(214, 151, 16); border-radius: 14px; }
+.dugme--birincil:active { border-bottom-width: 2px; }
+.dugme--k3ok { padding-left: 20px; padding-right: 56px; min-height: 56px; }
+.dugme--k3ok .dugme-ic { align-items: flex-start; }
+.dugme--k3ok .dugme-yazi, .dugme--k3ok .dugme-alt { -unity-text-align: middle-left; }
+.dugme--k3ok .dugme-yazi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.k3-cizgi { position: absolute; top: 0; bottom: 0; right: 46px; width: 24px; }
+.k3-ok { position: absolute; top: 0; bottom: 0; right: 14px; width: 26px; align-items: center; justify-content: center; }
+.buyuk-yazi .k3-cizgi { display: none; }
+.cta { border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 5px; border-bottom-color: rgb(214, 151, 16); }
+
+/* ikincil düğme: düz lacivert, ince açık kenar */
+.dugme--cam, .dugme--cam:active { border-width: 1px; border-bottom-width: 1px; border-color: rgba(255, 255, 255, 0.12); border-top-color: rgba(255, 255, 255, 0.16); border-bottom-color: rgba(4, 16, 44, 0.6); }
+
+/* seçim çipleri: koyu kap üstünde açık hap + mürekkep yazı (konsept "Kolay Orta Zor Usta"); seçili olmayan konturusuz koyu */
+.cip { background-color: var(--k3-cip); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+.cip--secili, .cip--secili:active { background-color: var(--k3-secili); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+.cip--secili .dugme-yazi, .cip--secili .dugme-alt, .tur-cip--kilit.cip--secili .dugme-yazi { color: var(--cta-ink); }
+
+/* sayfa içi sekme şeridi: beyaz yazı, seçilide 3 pt limon alt çizgi */
+.segment-cip.cip--secili { background-color: rgba(0, 0, 0, 0); border-bottom-color: var(--lime); }
+.segment-cip .dugme-yazi { color: var(--mu); }
+.segment-cip.cip--secili .dugme-yazi { color: var(--tx); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+
+/* alt sekme çubuğu: tam genişlik koyu lacivert; seçili sekme limon üst çizgi + beyaz kalın ad (UiKok HepsiniKur) */
+.sekme-cubugu--k3, .kisa .sekme-cubugu--k3 { margin: 0; padding: 4px 4px 4px 4px; border-radius: 0; border-width: 0; border-top-width: 1px; border-bottom-width: 0;
+    border-top-color: rgba(255, 255, 255, 0.08); background-color: var(--sekme-zemin); background-image: none; }
+.genis .sekme-cubugu--k3 { width: auto; max-width: none; }
+.sekme-cubugu--k3 .sekme, .kisa .sekme-cubugu--k3 .sekme { flex-grow: 1; flex-shrink: 1; flex-basis: 0; width: auto; min-height: 48px; margin: 0 2px; padding: 4px 0 2px 0;
+    flex-direction: column; justify-content: center; align-items: center; border-width: 0; border-bottom-width: 0; border-radius: 10px; background-color: rgba(0, 0, 0, 0); }
+.sekme-cubugu--k3 .sekme--secili { background-color: rgba(255, 255, 255, 0.05); }
+.sekme-cubugu--k3 .sekme-gosterge, .sekme-cubugu--k3 .sekme-hap, .sekme-cubugu--k3 .sekme-ad { display: none; }
+.sekme-cubugu--k3 .sekme-cizgi, .gosterge-var.sekme-cubugu--k3 .sekme-cizgi { display: none; position: absolute; top: -4px; left: 20%; right: 20%; height: 3px; border-radius: 2px; background-color: var(--lime); }
+.sekme-cubugu--k3 .sekme--secili .sekme-cizgi, .gosterge-var.sekme-cubugu--k3 .sekme--secili .sekme-cizgi { display: flex; }
+.sekme-cubugu--k3 .sekme-ikon-kap, .sekme-cubugu--k3 .sekme--secili .sekme-ikon-kap, .gosterge-var.sekme-cubugu--k3 .sekme--secili .sekme-ikon-kap {
+    width: 44px; height: 28px; border-radius: 0; background-color: rgba(0, 0, 0, 0); flex-shrink: 0; align-items: center; justify-content: center; }
+.sekme-cubugu--k3 .sekme--secili .sekme-ikon { scale: 1 1; translate: 0 0; }
+.sekme-cubugu--k3 .sekme-yazi { display: flex; margin-top: 1px; color: #A9BEE8; -unity-font-definition: resource("fonts/Nunito-Bold"); -unity-text-align: middle-center; white-space: nowrap; }
+.sekme-cubugu--k3 .sekme--secili .sekme-yazi { color: var(--tx); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.sekme-cubugu--k3 .sekme-nokta { top: 0; right: 4px; border-color: var(--sekme-zemin); border-width: 2px; width: 10px; height: 10px; border-radius: 5px; }
+.sekme-cubugu--k3 .sekme-devam { top: -2px; right: 2px; background-color: var(--sun); }
+.sekme-cubugu--k3 .sekme-devam-cubuk { background-color: var(--cta-ink); }

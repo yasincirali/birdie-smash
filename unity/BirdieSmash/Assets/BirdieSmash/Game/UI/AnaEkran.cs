@@ -707,7 +707,7 @@ namespace BirdieSmash.Game
             var bas = Satir("arali"); altSayfa.Add(bas);
             // 2026-11-05 unslop: başlık içerik genişliğinde kalıp Kapat'ın yanında iki satıra kırılıyordu ("Köşe / smacı"); kalan
             // genişliği alır, Kapat daralmaz.
-            var t = Yazi(baslik, 19, "sayfa-baslik"); Erisim.Etiket(t, baslik, "baslik"); t.style.flexGrow = 1f; t.style.flexShrink = 1f; t.style.minWidth = 0f; t.style.marginRight = 12f; bas.Add(t);
+            var t = Yazi(Buyuk(baslik), 22, "sayfa-baslik"); Erisim.Etiket(t, baslik, "baslik"); t.style.flexGrow = 1f; t.style.flexShrink = 1f; t.style.minWidth = 0f; t.style.marginRight = 12f; bas.Add(t);   // 2026-12-22 Konsept 03: dar italik BÜYÜK
             // 2026-11-30 (yasin, ana ekran görseli: "close butonları güzel bir tasarımla çarpı işareti olabilir"): "Kapat" yazılı küçük
             // düğme yerine üst çubuktaki haplarla aynı açık parlak yuvarlak yüzeyde mürekkep çarpı (44 pt). Ekran okuyucu adı "Kapat".
             var kp = new VisualElement(); kp.AddToClassList("dugme"); kp.AddToClassList("ikon-dugme"); kp.AddToClassList("kapat-dugme"); Doku(kp, Ikonlar.JoleAcik); kp.Add(Ikon(Ikonlar.Carpi, 18, KOYU));

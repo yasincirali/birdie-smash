@@ -128,6 +128,14 @@ namespace BirdieSmash.Game
             ic.Add(Yazi(t, px, "dugme-yazi"));
             if (!string.IsNullOrEmpty(alt)) ic.Add(Yazi(alt, px * .78f, "dugme-alt"));
             if (ok != null) { var ol = Yazi(ok, px + 2, "dugme-ok"); ol.pickingMode = PickingMode.Ignore; d.Add(ol); }
+            // 2026-12-22 Konsept 03: birincil düğme yazısı solda, sağda iki çapraz çizgi ve mürekkep ok (konsept "Maça başla  //  →").
+            // Süs; dokunuş ve ekran okuyucu düğmenin kendisinde. Kendi oku olan düğmede ("  ›") eklenmez.
+            else if (cls == "dugme--birincil")
+            {
+                d.AddToClassList("dugme--k3ok");
+                var cz = new Image { image = Ikonlar.CtaCizgi, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(.78f, .5f, .02f, .28f) }; cz.AddToClassList("k3-cizgi"); cz.pickingMode = PickingMode.Ignore; d.Add(cz);
+                var okk = new VisualElement(); okk.AddToClassList("k3-ok"); okk.pickingMode = PickingMode.Ignore; okk.Add(Ikon(Ikonlar.Ok, 22, CTA_MUREKKEP)); d.Add(okk);
+            }
             string olcAd = t; if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); Olcum.Dugme(L.Kaynak(olcAd), null); a(); }));   // ölçüm: düğme adı Türkçe anahtar (L.Kaynak); 2026-11-06: çip ve büyük düğme gibi her düğme dokunuşta ince tık (hareketi azaltta Hap susar); 2026-11-19 ses de burada (Tik)
             string et = string.IsNullOrEmpty(alt) ? t : t + ", " + alt; if (ok == "↗") et += ". " + L.T("Tarayıcıda açılır");
             Erisim.Etiket(d, et, "dugme", false, a == null);
@@ -445,7 +453,10 @@ namespace BirdieSmash.Game
         // 2026-11-23 alt bant (yasin: "ikonlar daha minimalist olabilir"): sekme simgeleri tek kalınlıkta çizgi (iOS SF Symbols
         // kalıbı); dolu simgeler menünün içinde (Oyna düğmesi, karolar) kalır. Önizleme menu-ux-ui-2026-11-23/sekme_ikon.png.
         public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket, Kalem;
-        public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz, JoleKoyu;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
+        public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz, JoleKoyu;
+        // 2026-12-22 Konsept 03 (yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menüleri revize et"): birincil düğmenin
+        // sağındaki iki çapraz çizgi ve ok (Dugme), sekme çubuğu yerine tam genişlik koyu lacivert (USS).
+        public static Texture2D CtaCizgi, Ok;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
@@ -618,6 +629,14 @@ namespace BirdieSmash.Game
             JoleCam = Jole(32, new Color(.27f, .50f, .90f, .96f), new Color(.11f, .31f, .72f, .96f), Kit.Hex("#14306F"), .32f);   // ikincil kutucuk
             JoleAcik = Jole(44, Kit.Hex("#F6F8FF"), Kit.Hex("#D8E2FA"), Kit.Hex("#9FB4E6"), .7f);        // Tüy/profil hapı
             JoleKoyu = Jole(44, Kit.Hex("#2E3B6E"), Kit.Hex("#1B2340"), Kit.Hex("#121830"), .16f);   // 2026-12-20 yüzen sekme çubuğu (menü önerisi v3): mürekkep yüzey
+            // 2026-12-22 Konsept 03: birincil ve ikincil yüzey düz (parlama, yansıma çizgisi ve beyaz kenar yok); sarı üstten alta
+            // #FFD34C → #FFC535 (konsept görsellerinden ölçüldü), ikincil lacivert #2B58AE → #1F4A9C. Yarıçaplar ve 9 dilim aynı.
+            JoleSariBuyuk = Duz(64, Kit.Hex("#FFD34C"), Kit.Hex("#FFC535")); JoleSari = Duz(44, Kit.Hex("#FFD34C"), Kit.Hex("#FFC535"));
+            JoleCam = Duz(32, Kit.Hex("#2B58AE"), Kit.Hex("#1F4A9C"));
+            // Birincil düğmenin sağında iki çapraz çizgi (konsept "//"), beyaz maske; boya Image.tintColor. 48×96 doku, 24×48 pt.
+            CtaCizgi = Sekil(48, 96, (x, y, ic) => { float u = x - (y - 48) * .42f; return (u > 4 && u < 12) || (u > 22 && u < 30); }, (x, y) => Color.white, Color.clear, 0);
+            // Ok (konsept "→"): gövde + iki kanat, tek kalınlık.
+            Ok = Ciz((x, y) => Cizgi(x, y, -.66f, 0, .6f, 0, .12f) || Cizgi(x, y, .62f, 0, .14f, .48f, .12f) || Cizgi(x, y, .62f, 0, .14f, -.48f, .12f));
             JoleSariDuz = JoleSari; JoleAcikDuz = JoleAcik;   // 2026-11-30: bütün yüzeyler tabansız, ayrı doku gerekmez (aşağıda Jole)
             // Etiket şeridi (a-kick "SIRADAKİ MAÇ"): düz limon, küçük eğim (−12°), 22 pt.
             // 2026-10-27 yön C: dolgusuz altın çerçeve + altın yazı (C taslağı .etk span); ekranda tek doygun dolgu OYNA kalsın.
@@ -721,6 +740,12 @@ namespace BirdieSmash.Game
                 float cy = n - r * .36f; if (Cizgi(x, y, r * .5f, cy - r * .03f, r * .92f, cy + r * .05f, r * .085f)) c = Color.Lerp(c, Color.white, .85f);
                 return c;
             }, new Color(1, 1, 1, .35f), 2);
+        }
+        // 2026-12-22 Konsept 03: düz yüzey (Jole'nin parlamasız, yansımasız, kenarsız hali); 9 dilim Jole ile aynı (dilim = r).
+        static Texture2D Duz(int r, Color ust, Color alt)
+        {
+            int n = 2 * r + 8;
+            return Sekil(n, n, (x, y, ic) => YuvarlakIc(x, y, n, n, r, ic), (x, y) => Color.Lerp(alt, ust, y / (float)n), Color.clear, 0);
         }
         static bool YuvarlakIc(float x, float y, float w, float h, float r, float ic)
         {
