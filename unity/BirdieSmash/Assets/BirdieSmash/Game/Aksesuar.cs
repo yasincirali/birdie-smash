@@ -141,7 +141,7 @@ namespace BirdieSmash.Game
             if (ad == "kedi" || ad == "tavsan" || ad == "panda") { m.agiz = new Vector3(0, -.80f, 1.03f); m.kasYer = new Vector3(.45f, .06f, .78f); m.elMerkez = new Vector3(0, -.5325f, 0); m.elR = new Vector3(1.183f, 1.036f, 1.095f); kasVar = true; }
             else if (ad == "robot") m.agiz = new Vector3(0, -1.12f, .98f);
             else if (ad.StartsWith("hamambocegi")) { m.agiz = new Vector3(0, -1.13f, 1.28f); m.kasYer = new Vector3(.59f, .10f, 1.13f); kasVar = true; }   // şiş göz küresinin üst önü
-            else if (prefabAd == "oyuncak") m.agiz = new Vector3(0, -.98f, 1.12f);   // Sprint ağzı (2026-12-21, r471 yakın planından)
+            else if (prefabAd == "oyuncak") m.agiz = new Vector3(0, -.89f, 1.12f);   // Sprint ağzı (2026-12-21, r471–r479 yakın planlarından)
             else m.agiz = new Vector3(0, -1.0f, .96f);
             // r217: kaşlar üç kare turunda da görünmedi (etkin, ölçüsü doğru, yeri hesapla alın yüzeyinde; neden bulunamadı). Görülmeden
             // doğrulanamayan parça gönderilmez: kaş kapalı, dil açık. Kaş kodu duruyor; açmak için bu satırı kaldır ve kare turunda doğrula.
@@ -186,8 +186,8 @@ namespace BirdieSmash.Game
             { "hamambocegi", new Color(.71f, .32f, .10f) }, { "hamambocegi_erkek", new Color(.42f, .18f, .08f) } };
         // Ağız (yüz ifadesi için; dilin kökü m.agiz başka yerde, o kalır): dudak/ağız çizgisinin üstü, Cycles yakın planıyla seçildi.
         static readonly Dictionary<string, Vector3> AGIZ = new Dictionary<string, Vector3> {
-            // Sprint (2026-12-21, r471 yakın planı): gülen ağız göz çizgisinin .58 altında; derinlik r471 ve r475te yüzün arkasında kaldı (z 1.0 ve 1.06; efor ovali görünmedi).
-            { "oyuncak", new Vector3(0, -.96f, 1.16f) }, { "oyuncak_guclu", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.17f) },
+            // Sprint (2026-12-21): z 1.0 ve 1.06 yüzün arkasında kaldı (r471, r475); 1.16 göründü ama gülüşün altına düştü (r479), y yukarı.
+            { "oyuncak", new Vector3(0, -.87f, 1.16f) }, { "oyuncak_guclu", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.17f) },
             { "oyuncak_uzun", new Vector3(0, -1.13f, 1.15f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
             { "panda", new Vector3(0, -1.05f, 1.10f) }, { "hamambocegi", new Vector3(0, -1.32f, 1.30f) }, { "hamambocegi_erkek", new Vector3(0, -1.32f, 1.30f) } };
         static readonly Color KIRPIK_RENK = new Color(.12f, .08f, .07f), AGIZ_RENK = new Color(.30f, .07f, .09f);
