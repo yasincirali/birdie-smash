@@ -1833,14 +1833,21 @@
 .k3-mod-satir .k3-kart .k3-baslik { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 0; }
 .k3-mod-satir .k3-kart .k3-yazilar { padding: 0 36px 8px 12px; }
 .k3-mod-satir .k3-kart-ok { right: 10px; bottom: 10px; }
+.k3-mod-satir .k3-kart .k3-baslik { white-space: normal; }
+.k3-mod-satir .k3-kart .k3-satir { font-size: 12px; }
+/* r480: büyük yazıda (×2) sabit boylu kart ve bant yazıyı kesiyordu; içerik kadar uzar, üstte resim payı kalır */
+.buyuk-yazi .k3-mod-satir .k3-kart, .buyuk-yazi .k3-liste .k3-kart, .buyuk-yazi .k3-kart { height: auto; min-height: 104px; padding-top: 48px; }
+.buyuk-yazi .k3-bant--sayfa, .buyuk-yazi.kisa .k3-bant--sayfa, .buyuk-yazi .k3-bant { height: auto; min-height: 120px; padding-top: 56px; }
+.buyuk-yazi .k3-baslik { white-space: normal; }
+.buyuk-yazi .k3-diger { flex-wrap: wrap; }
 
 /* Diğer modlar satırı */
 .k3-diger { flex-direction: row; align-items: center; min-height: 52px; padding: 8px 14px; margin: 0 0 12px 0; border-radius: 12px; background-color: var(--derin);
     border-width: 1px; border-color: rgba(255, 255, 255, 0.10); }
 .k3-diger-izgara { width: 18px; height: 18px; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-content: space-between; margin-right: 12px; flex-shrink: 0; }
 .k3-diger-kare { width: 7px; height: 7px; border-radius: 2px; border-width: 1.5px; border-color: var(--tx); }
-.k3-diger-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); flex-grow: 1; flex-shrink: 0; }
-.k3-diger-ipucu { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--mu); margin: 0 8px 0 8px; flex-shrink: 1; -unity-text-align: middle-right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.k3-diger-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: normal; }
+.k3-diger-ipucu { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--gold); margin: 0 8px 0 4px; flex-shrink: 0; -unity-text-align: middle-right; white-space: nowrap; }
 .buyuk-yazi .k3-diger { flex-wrap: wrap; }
 .buyuk-yazi .k3-diger-ipucu { white-space: normal; }
 

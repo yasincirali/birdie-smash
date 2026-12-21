@@ -37,7 +37,7 @@ namespace BirdieSmash.Game
             if (t != null) { var im = new Image { image = t, scaleMode = ScaleMode.ScaleAndCrop }; im.AddToClassList("k3-resim"); im.pickingMode = PickingMode.Ignore; kap.Add(im); }
             var g = new Image { image = Ikonlar.BantGolge, scaleMode = ScaleMode.StretchToFill }; g.AddToClassList("k3-golge"); g.pickingMode = PickingMode.Ignore; kap.Add(g);
         }
-        VisualElement K3Yazilar(VisualElement kap, string etiket, string baslik, string satir, Texture2D etiketIkon, float baslikPx)
+        VisualElement K3Yazilar(VisualElement kap, string etiket, string baslik, string satir, Texture2D etiketIkon, float baslikPx, bool buyukHarf = true)
         {
             var yz = new VisualElement(); yz.AddToClassList("k3-yazilar"); yz.pickingMode = PickingMode.Ignore; kap.Add(yz);
             if (!string.IsNullOrEmpty(etiket))
@@ -46,7 +46,7 @@ namespace BirdieSmash.Game
                 if (etiketIkon != null) er.Add(Ikon(etiketIkon, 14, LIMON));
                 var el = Yazi(Buyuk(etiket), 12, "k3-etiket"); el.pickingMode = PickingMode.Ignore; er.Add(el);
             }
-            var bl = Yazi(Buyuk(baslik), baslikPx, "k3-baslik"); bl.pickingMode = PickingMode.Ignore; SatirSigdir(bl, .6f); yz.Add(bl);
+            var bl = Yazi(buyukHarf ? Buyuk(baslik) : baslik, baslikPx, "k3-baslik"); bl.pickingMode = PickingMode.Ignore; if (buyukHarf) SatirSigdir(bl, .6f); yz.Add(bl);   // cümle düzenindeki başlık (Oyna kartları) iki satıra sarar
             if (!string.IsNullOrEmpty(satir)) { var sl = Yazi(satir, 14, "k3-satir"); sl.pickingMode = PickingMode.Ignore; yz.Add(sl); }
             return yz;
         }
@@ -61,11 +61,11 @@ namespace BirdieSmash.Game
         }
 
         // Basılabilir görsel kart. ikon: görsel yokken (ör. Antrenman) kartın sağında büyük soluk simge.
-        VisualElement GorselKart(string gorsel, string etiket, string baslik, string satir, Action a, string erisim, string cls = null, Texture2D ikon = null)
+        VisualElement GorselKart(string gorsel, string etiket, string baslik, string satir, Action a, string erisim, string cls = null, Texture2D ikon = null, bool buyukHarf = true, float baslikPx = 26)
         {
             var d = new VisualElement(); d.AddToClassList("k3-kart"); d.AddToClassList("dokunulur"); if (cls != null) d.AddToClassList(cls);
             if (ikon != null) { var si = Ikon(ikon, 96, new Color(1, 1, 1, .16f)); si.AddToClassList("k3-kart-simge"); d.Add(si); }
-            K3Resim(d, gorsel); K3Yazilar(d, etiket, baslik, satir, null, 26);
+            K3Resim(d, gorsel); K3Yazilar(d, etiket, baslik, satir, null, baslikPx, buyukHarf);
             var ok = new VisualElement(); ok.AddToClassList("k3-kart-ok"); ok.pickingMode = PickingMode.Ignore; ok.Add(Ikon(Ikonlar.Ok, 18, Color.white)); d.Add(ok);
             d.AddManipulator(new Clickable(() => { Tik(); a(); })); Erisim.Etiket(d, erisim, "dugme");
             return d;
@@ -80,11 +80,12 @@ namespace BirdieSmash.Game
             var ad = Yazi(L.T("Diğer modlar"), 16, "k3-diger-ad"); ad.pickingMode = PickingMode.Ignore; d.Add(ad);
             // İpucu: Günün maçı alınmadıysa ödülüyle (oyuncunun bugün kaçırmak istemeyeceği şey, ama "kaçırma" dili yok), alındıysa yalnız adlar.
             var g = Bugun(); bool alindi = Ayar.ilerleme.GunlukAlindi(g.tarih);
-            string ip = alindi ? L.T("Sonsuz ralli") : L.T("Günün maçı") + " · " + L.T("+{0} Tüy", Gunluk.OdulTuy);
-            var ipl = Yazi(ip, 13, "k3-diger-ipucu"); ipl.pickingMode = PickingMode.Ignore; d.Add(ipl);
+            // r480: "Günün maçı · +100 Tüy" dar ekranda ve uzun dillerde kesiliyordu; ipucu yalnız ödül (tüy simgesiyle, §8.1).
+            string ip = alindi ? null : L.T("+{0} Tüy", Gunluk.OdulTuy);
+            if (ip != null) { d.Add(Ikon(Ikonlar.Tuy, 14, ALTIN)); var ipl = Yazi(ip, 13, "k3-diger-ipucu"); ipl.pickingMode = PickingMode.Ignore; d.Add(ipl); }
             d.Add(Ikon(Ikonlar.Ileri, 14, Color.white));
             d.AddManipulator(new Clickable(() => { Tik(); DigerModlarAc(); }));
-            Erisim.Etiket(d, L.T("Diğer modlar") + ", " + ip, "dugme");
+            Erisim.Etiket(d, L.T("Diğer modlar") + (ip != null ? ", " + L.T("Günün maçı") + " " + ip : ""), "dugme");
             return d;
         }
 
