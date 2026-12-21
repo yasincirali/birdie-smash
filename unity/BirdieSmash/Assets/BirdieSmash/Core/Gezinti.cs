@@ -21,7 +21,7 @@ namespace BirdieSmash.Core
 
     public class Gezinti
     {
-        public const string AYAR = "ayar", NASIL = "nasil", LISANS = "lisans", HIZLI = "hizli", KART = "kart", YUVA = "yuva", ANTRENMAN = "antrenman", DRIL = "dril", GUNLUK = "gunluk", SEC = "oyuncusec", DUKKAN = "dukkan", SEVIYE = "seviye", GELISIM = "gelisim", ARKADAS = "arkadas", HAREKET = "hareket";
+        public const string AYAR = "ayar", NASIL = "nasil", LISANS = "lisans", HIZLI = "hizli", KART = "kart", YUVA = "yuva", ANTRENMAN = "antrenman", DRIL = "dril", GUNLUK = "gunluk", SEC = "oyuncusec", DUKKAN = "dukkan", SEVIYE = "seviye", GELISIM = "gelisim", ARKADAS = "arkadas", HAREKET = "hareket", DIGER = "diger";   // DIGER: 2026-12-22 Konsept 03 "Diğer modlar" (tam sayfa)
         static readonly string[] ALT = { HIZLI, KART, YUVA, DRIL, GUNLUK, SEC, SEVIYE, GELISIM, ARKADAS, HAREKET };   // ARKADAS, HAREKET: 2026-11-21 arkadaş maçı, hareket seçimi   // SEC: ilk maçtan sonra "Oyuncunu seç" (2026-10-31)
         public Sekme sekme = Sekme.Oyna;
         readonly List<string> yigin = new List<string>();

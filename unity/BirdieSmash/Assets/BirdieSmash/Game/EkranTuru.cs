@@ -676,6 +676,7 @@ namespace BirdieSmash.Game
             ui.SekmeAc(Sekme.Profil); yield return Bekle(20); yield return Cek("menu_" + ek + "profil");
             yield return Profil(ui, ek);
             ui.SekmeAc(Sekme.Oyna); ui.HizliMacAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "hizli"); ui.Geri();
+            ui.SekmeAc(Sekme.Oyna); ui.DigerModlarAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "diger_modlar"); ui.Geri();   // 2026-12-22 Konsept 03 faz 1
             ui.SekmeAc(Sekme.Oyna); ui.SeviyeYoluAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "seviye_yolu"); ui.Geri();   // 2026-11-10 Seviye yolu
             // 2026-11-21 arkadaş maçı sayfası (Linux'ta Game Center yok: "giriş gerekiyor" durumu) ve hareket seçimi
             ui.SekmeAc(Sekme.Oyna); ui.OnlineSekmeAc(0); ui.ArkadasAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "arkadas"); ui.OnlineSekmeAc(1); yield return Bekle(8); yield return Cek("menu_" + ek + "arkadas_oda"); ui.OnlineSekmeAc(2); yield return Bekle(8); yield return Cek("menu_" + ek + "arkadas_gc"); ui.OnlineSekmeAc(0); ui.Geri();

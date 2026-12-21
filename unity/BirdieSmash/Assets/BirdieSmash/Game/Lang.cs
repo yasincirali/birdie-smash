@@ -14,6 +14,8 @@ namespace BirdieSmash.Game
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-22 Konsept 03 faz 1 (Game/UI/K3.cs, AnaEkran Oyna)
+            {"Maça başla","Start match"},{"Diğer modlar","More modes"},{"Bugün","Today"},{"Teknik","Technique"},
             // 2026-12-20 hazır noktaları (Game/UI/HazirNokta.cs): sekmede neyin beklediğini ekran okuyucu söyler
             {"Günlük hediye hazır","Daily gift is ready"},{"Alınacak set ödülü var","A set reward is ready to collect"},{"Dağıtılacak gelişim puanı var","You have development points to spend"},{"Yeni sezon rozeti var","New season badge"},
             // 2026-12-20 rakip karnesi, rövanş, yakın kayıp, en çok kaçan vuruş, arkadaş karnesi (Core/RakipKarne, Core/Ozet, GameRoot, Hud.RakipKart, ArkadasEkran)
