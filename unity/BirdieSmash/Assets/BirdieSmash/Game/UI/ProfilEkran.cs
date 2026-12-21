@@ -203,6 +203,7 @@ namespace BirdieSmash.Game
             rb.AddToClassList("dokunulur"); rb.style.minHeight = 44; rb.AddManipulator(new Clickable(() => { Tik(); KupaVitrinAc(); })); Erisim.Etiket(rb, L.T("Kupa vitrini") + ", " + L.T("{0}/{1} kazanıldı", kz_, top_), "dugme");
             Erisim.Etiket(ksy, L.T("{0}/{1} kazanıldı", kz_, top_), "metin");
             kupaK.Add(raf);
+            c.Add(ProfilKariyerim());   // 2026-12-22 Konsept 03 faz 5: "Kariyerim" yol listesi (K3Profil.cs)
 
             // Son maçlar (Profil A): tek satır G/M, en yeni solda, en çok 6 (2026-12-20: 10 maçlık şerit, ProfilForm). Skorlu haplar (14 Kas fikir 07:05 #1) bir bakışta "nasıl
             // gidiyorum"u değil on skoru okutuyordu; skor ve zorluk erişim etiketinde kalır. Harf + dolgu birlikte (yalnız renk değil:

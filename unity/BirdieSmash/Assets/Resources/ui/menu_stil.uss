@@ -1944,3 +1944,14 @@
 .k3-defter-alt .kucuk-dugme { flex-shrink: 0; margin-left: 8px; }
 .buyuk-yazi .k3-defter-alt { flex-direction: column; align-items: stretch; }
 .buyuk-yazi .k3-defter-alt .kucuk-dugme { margin: 8px 0 0 0; }
+
+/* ===== 2026-12-22 Konsept 03 faz 5: Profil "Kariyerim", Ayarlar başlıkları ve anahtarlar (Game/UI/K3Profil.cs; konsept 04). */
+.grup--k3 { color: var(--mu); letter-spacing: 1.4px; margin-top: 20px; margin-bottom: 4px; }
+.anahtar--acik { background-color: var(--lime); }
+.k3-kariyerim { margin: 12px 0 4px 0; }
+.k3-liste-satir { flex-direction: row; align-items: center; min-height: 60px; padding: 8px 4px 8px 0; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.08); }
+.k3-liste-satir.dokunulur:active { background-color: rgba(255, 255, 255, 0.05); }
+.k3-liste-resim { width: 52px; height: 40px; border-radius: 8px; overflow: hidden; margin-right: 12px; flex-shrink: 0; background-color: var(--navy2); align-items: center; justify-content: center; }
+.k3-liste-yazilar { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.k3-liste-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); white-space: normal; }
+.k3-liste-alt { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--mu); white-space: normal; }
