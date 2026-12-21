@@ -59,7 +59,8 @@ namespace BirdieSmash.EditorTools
             // 1536 genişliğindeki resmi üçte bir küçültüyordu. Boy 2048 = dosyanın kendi boyu. Tur mekânları aynı gün kortsuz dilime
             // kırpıldı (1536×366; ikisi de 6'ya bölünür, ASTC blokları tam): görsel başına ~250 KB, eskisi ~311 KB. Oyna salonu
             // 1536×1024'te ~700 KB (+390 KB); sekiz mekânın kazancı (~490 KB) bunu karşılar, uygulama boyutu büyümez.
-            if (p.Contains("Resources/ui/mekan_") || ad == "oyna_gunduz_salon") return new Hedef { sinif = "illustrasyon", bicim = TextureImporterFormat.ASTC_6x6, boy = 2048, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
+            // 2026-12-22 Konsept 03: görsel bantları (k3_arena, k3_sonsuz, k3_tur_N; 1152×768, 6'ya bölünür) aynı sınıf.
+            if (p.Contains("Resources/ui/mekan_") || p.Contains("Resources/ui/k3_") || ad == "oyna_gunduz_salon") return new Hedef { sinif = "illustrasyon", bicim = TextureImporterFormat.ASTC_6x6, boy = 2048, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
             return new Hedef { sinif = "arayuz", bicim = TextureImporterFormat.ASTC_4x4, boy = 1024, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
         }
 

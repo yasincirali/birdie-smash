@@ -456,7 +456,7 @@ namespace BirdieSmash.Game
         public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz, JoleKoyu;
         // 2026-12-22 Konsept 03 (yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menüleri revize et"): birincil düğmenin
         // sağındaki iki çapraz çizgi ve ok (Dugme), sekme çubuğu yerine tam genişlik koyu lacivert (USS).
-        public static Texture2D CtaCizgi, Ok;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
+        public static Texture2D CtaCizgi, Ok, BantGolge;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
@@ -584,7 +584,7 @@ namespace BirdieSmash.Game
         // Cam plaka (2026-11-14 gece, docs/arayuz_tasarim_dili.md §6): menu_stil.uss --cam2 / --cam ile aynı iki değer; doku
         // dikey degrade (üst açık, alt koyu) ve yarı saydam, salonun ışığı arkadan sezilir. Opaklık .84/.80: yazı okunur kalır.
         static readonly Color CAM_UST = new Color(34 / 255f, 84 / 255f, 190 / 255f, .90f), CAM_ALT = new Color(18 / 255f, 46 / 255f, 126 / 255f, .86f);   // 2026-11-22 Stadyum Pop: lacivert-mavi panel
-        static readonly Color NAVY = Kit.Hex("#1B4197"), NAVY2 = Kit.Hex("#1E4DB3"), INK = Kit.Hex("#163C8E");   // 2026-11-22 Stadyum Pop: INK = Oyna zemininin alt koyu mavisi   // 2026-10-27 yön C: kart, düğme, zemin (adlar A'dan)
+        static readonly Color NAVY = Kit.Hex("#1B4197"), NAVY2 = Kit.Hex("#1E4DB3"), INK = Kit.Hex("#123576");   // 2026-12-22 Konsept 03: zemin #123576 (alt uç zeminle dikişsiz birleşsin)   // 2026-11-22 Stadyum Pop: INK = Oyna zemininin alt koyu mavisi   // 2026-10-27 yön C: kart, düğme, zemin (adlar A'dan)
         static void YayinDokulari()
         {
             // Oyna zemini (yön A a-fade): üstte koyu (durum çubuğu ve üst şerit okunsun), ortada saydama yakın (afiş ve salon),
@@ -597,6 +597,12 @@ namespace BirdieSmash.Game
                 px[i] = new Color(INK.r, INK.g, INK.b, a);
             }
             Gradyan.SetPixels32(px); Gradyan.Apply();
+            // 2026-12-22 Konsept 03 görsel bandı: resmin üst yarısı açık, alta doğru zemin rengine (#123576) koyulaşır; yazı bandın
+            // altında okunur (beyaz ~11:1 tam koyu bölgede). 1×64, alfa yukarıdan aşağı 0 → .1 → .96.
+            BantGolge = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var bg = new Color32[64];
+            for (int i = 0; i < 64; i++) { float u = 1 - i / 63f; float a = u < .3f ? .1f * u / .3f : Mathf.Lerp(.1f, .96f, Mathf.SmoothStep(0, 1, (u - .3f) / .7f)); bg[i] = new Color(INK.r, INK.g, INK.b, a); }
+            BantGolge.SetPixels32(bg); BantGolge.Apply(false, true);
             Tuy = Ciz((x, y) =>
             {   // eğik yaprak + sap (tüy top tüyü; Tüy para birimi)
                 float c = Mathf.Cos(.785f), s = Mathf.Sin(.785f), rx = x * c - y * s, ry = x * s + y * c;

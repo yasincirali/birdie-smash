@@ -36,6 +36,8 @@ namespace BirdieSmash.Game
             SayfaBasi(p, "Antrenman");
             var sv = Kaydirma(p); sv.AddToClassList("govde-kaydir"); var c = sv.contentContainer; c.AddToClassList("sekme-icerik");
             var pr = Ayar.ilerleme;
+            // 2026-12-22 Konsept 03 faz 1 (konsept 02 "Antrenman" / "Sonsuz ralli"): tepede görsel bant; ilk giriş Sonsuz ralli.
+            { int rb = GameRoot.SonsuzRekor; var bnt = GorselBant("k3_sonsuz", L.T("Dayanıklılık"), L.T("Sonsuz ralli"), rb > 0 ? L.T("Rekorun {0} vuruş", rb) : L.T("Kaçırana kadar, her 5 vuruşta hızlanır"), Ikonlar.Simsek); c.Add(bnt); }
             if (antSaha < 0) antSaha = Mathf.Clamp(PlayerPrefs.GetInt(SAHA_ANAHTAR, 0), 0, Dril.GRUP.Length - 1);
             // Üstte iki giriş: Sonsuz ralli (ödülsüz, yalnız rekor) ve Temel ders (durumu: bitti ya da 15 adım). Büyük yazıda alt alta.
             var ust = Satir("ant-cift"); c.Add(ust);
@@ -226,6 +228,8 @@ namespace BirdieSmash.Game
         {
             var g = Bugun(); var st = Match.STIL[g.stil]; bool alindi = Ayar.ilerleme.GunlukAlindi(g.tarih);
             var c = AltSayfaKur(L.T("Günün maçı"));
+            // 2026-12-22 Konsept 03 faz 1 (konsept 02 "Günün maçı"): tepede günün görseli, BUGÜN etiketi, kuralın adı ve saha.
+            { var bnt = GorselBant(K3Tur(Mathf.Abs(g.gun) % 8), L.T("Bugün"), L.T(g.deg.ad), L.T(CourtView.SAHA[g.saha].ad), Ikonlar.Gunes); bnt.AddToClassList("k3-bant--sayfa"); c.Add(bnt); }
             c.Add(Yazi(L.T("Bugün herkes aynı maçı oynar."), 12, "etiket"));
             var rr = Satir("profil-ust"); c.Add(rr);
             var av = new VisualElement(); av.AddToClassList("avatar"); av.style.backgroundColor = Kit.Hex(st.renk); RakipAvatarIc(av, st, 30, 22); rr.Add(av);   // 2026-11-22 (fikir 07:06 #3): açılış karesinde FBX çizimi yok
