@@ -670,6 +670,7 @@ namespace BirdieSmash.Game
             ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); yield return Cek("menu_" + ek + "oyna"); rap.AppendLine("menu_" + ek + "oyna · " + ui.SahneDurumu);
             if (!hepsi) yield break;
             ui.SekmeAc(Sekme.Kariyer); yield return Bekle(20); yield return Cek("menu_" + ek + "kariyer");
+            ui.KupaVitrinAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "kupa_vitrini"); ui.Geri(); yield return Bekle(5);   // 2026-12-22 Konsept 03 faz 2
             yield return Harita(ui, ek);
             ui.SekmeAc(Sekme.Soyunma); yield return Bekle(30); yield return Cek("menu_" + ek + "soyunma");
             yield return Soyunma(ui, ek);

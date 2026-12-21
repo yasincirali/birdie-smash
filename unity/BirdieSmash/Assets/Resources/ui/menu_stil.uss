@@ -1873,3 +1873,51 @@
 .cta-k3ok { width: 32px; height: 44px; align-items: center; justify-content: center; flex-shrink: 0; }
 .buyuk-yazi .cta-cizgi { display: none; }
 .cta--k3 .cta-supurme { opacity: 0.6; }
+
+/* ===== 2026-12-22 Konsept 03 faz 2: Kariyer bandı, maç programı, Kupa vitrini (Game/UI/K3Kariyer.cs; konsept 01). */
+.k3-bant--kariyer { margin-top: 8px; }
+.k3-bant--kariyer .k3-yazilar { padding-right: 132px; }
+.kisa .k3-bant--kariyer .k3-yazilar { padding-right: 104px; }
+.buyuk-yazi .k3-bant--kariyer .k3-yazilar { padding-right: 16px; padding-top: 96px; }
+.k3-bant-kupa { position: absolute; right: 8px; bottom: 6px; width: 132px; height: 150px; align-items: center; justify-content: flex-end; }
+.kisa .k3-bant-kupa { width: 110px; height: 124px; }
+.buyuk-yazi .k3-bant-kupa { top: 6px; bottom: auto; height: 96px; width: 96px; }
+.buyuk-yazi .k3-bant-kupa .k3-kupa { width: 92px; height: 92px; }
+.kar-tur--k3 { margin-top: 0; padding: 4px 0 2px 0; background-color: rgba(0, 0, 0, 0); background-image: none; border-width: 0; }
+.kar-tur--k3 .tur-alt { margin: 0 0 6px 0; }
+.k3-program { margin-top: 2px; }
+.k3-program-bas { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); margin: 4px 0 6px 0; }
+.k3-prg-satir { flex-direction: row; align-items: center; min-height: 46px; padding: 6px 10px 6px 12px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.08);
+    border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); }
+.k3-prg-satir--simdi { background-color: var(--derin); border-left-color: var(--lime); border-radius: 8px; border-bottom-color: rgba(0, 0, 0, 0); }
+.k3-prg-no { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); color: var(--mu); width: 30px; flex-shrink: 0; }
+.k3-prg-asama { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--mu); width: 34%; flex-shrink: 1; white-space: normal; }
+.k3-prg-rakip { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); flex-grow: 1; flex-basis: 0; flex-shrink: 1; min-width: 0; white-space: normal; }
+.k3-prg-satir--kilit .k3-prg-rakip { color: var(--mu); }
+.k3-prg-durum { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 6px; }
+.k3-prg-simdi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--lime); margin-left: 4px; }
+.k3-prg-satir.dokunulur:active { background-color: rgba(255, 255, 255, 0.06); }
+.buyuk-yazi .k3-prg-satir { flex-wrap: wrap; }
+.buyuk-yazi .k3-prg-asama { width: auto; flex-grow: 1; }
+.buyuk-yazi .k3-prg-rakip { flex-basis: 100%; margin-left: 30px; }
+
+/* sıradaki maç kartı (sahnesiz) ve tur kutuları: koyu kartlar */
+.kar-hero--k3 .kar-hero-sahne { display: none; }
+.kar-hero--k3 { background-color: var(--navy); background-image: none; border-radius: 14px; }
+.kar-tur-kutu { background-color: var(--derin); border-color: rgba(255, 255, 255, 0.08); }
+.kar-tur-kutu--secili { background-color: var(--navy2); border-color: var(--lime); }
+
+/* Kupa vitrini: 2 sütun (geniş ekranda 4) */
+.k3-vitrin-ozet { margin: 4px 0 10px 0; }
+.k3-vitrin { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.k3-vitrin-hucre { width: 48.5%; min-height: 170px; margin-bottom: 12px; padding: 10px 8px 12px 8px; border-radius: 14px; align-items: center; background-color: var(--derin);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.08); }
+.genis .k3-vitrin-hucre { width: 23.8%; }
+.k3-vitrin-hucre--var { background-color: var(--navy); border-color: rgba(249, 210, 114, 0.45); }
+.k3-vitrin-hucre--sira { border-color: var(--lime); }
+.k3-vitrin-kupa { width: 112px; height: 112px; align-items: center; justify-content: center; margin-bottom: 6px; }
+.kisa .k3-vitrin-kupa { width: 96px; height: 96px; }
+.k3-vitrin-kilit { position: absolute; right: 6px; bottom: 6px; }
+.k3-vitrin-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); -unity-text-align: upper-center; white-space: normal; }
+.k3-vitrin-var { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--gold); }
+.buyuk-yazi .k3-vitrin-hucre { width: 100%; }
