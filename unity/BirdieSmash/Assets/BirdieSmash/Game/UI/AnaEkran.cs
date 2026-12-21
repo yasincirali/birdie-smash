@@ -121,7 +121,7 @@ namespace BirdieSmash.Game
             // orada; K3.cs). Kartın alt satırı eski çipin tek veri satırı (rakip, sezon); ekran okuyucu etiketleri aynı bilgiyi taşır.
             var row = Satir("k3-mod-satir"); c.Add(row);
             string hzAlt = GameRoot.HizliSecili() != null ? KariyerVeri.Stil[GameRoot.HizliSecili()].isim : L.T("Rastgele rakip");
-            row.Add(GorselKart(K3Saha(Ayar.saha), null, L.T("Hızlı maç"), hzAlt, HizliMacAc, L.T("Hızlı maç") + ", " + HizliOzet(), "k3-kart--mod"));
+            row.Add(GorselKart(K3Saha(Ayar.saha), null, L.T("Hızlı maç"), hzAlt, HizliMacAc, L.T("Hızlı maç") + ", " + HizliOzet(), "k3-kart--mod", null, false, 18));
             // 2026-12-14 sezon (Core/Sezon): dereceli oynamış oyuncuya alt satır sezon geri sayımı; sezon bittiyse ve sonucu görmediyse
             // "Sezon bitti" (Çevrimiçi'de sonuç ve Tüy). Hiç dereceli oynamamışa "Dereceli ve oda".
             if (Online.Bayrak && !root.BekleyenVar)
@@ -130,7 +130,7 @@ namespace BirdieSmash.Game
                 if (Derece.Ben.mac > 0 && Derece.SezonNotu(out snLig, out snTuy, false)) oa = L.T("Sezon bitti");
                 else if (Derece.Ben.mac > 0) oa = L.T("Sezon: {0}", Derece.SezonKalan());
                 else oa = L.T("Dereceli ve oda");
-                row.Add(GorselKart("k3_arena", null, L.T("Çevrimiçi"), oa, () => HareketOnce(ArkadasAc), L.T("Çevrimiçi") + ", " + oa, "k3-kart--mod"));
+                row.Add(GorselKart("k3_arena", null, L.T("Çevrimiçi"), oa, () => HareketOnce(ArkadasAc), L.T("Çevrimiçi") + ", " + oa, "k3-kart--mod", null, false, 18));
             }
             c.Add(DigerSatir());
             // 2026-11-10 (yasin: "catch yok", kıyas: savaş geçidi şeridi, Forza seviye ödülü): sıradaki seviyenin ödülü ana ekranda
