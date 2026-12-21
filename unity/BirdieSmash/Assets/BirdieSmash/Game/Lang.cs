@@ -14,6 +14,8 @@ namespace BirdieSmash.Game
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-22 Konsept 03 faz 3 (Tüy dükkânı cüzdanı)
+            {"Tüy bakiyen","Your Feathers"},{"Maç oynayarak Tüy kazanabilirsin.","You earn Feathers by playing matches."},
             // 2026-12-22 Konsept 03 faz 2 (Game/UI/K3Kariyer.cs: maç programı, Kupa vitrini)
             {"Çeyrek final","Quarter-final"},{"Yarı final","Semi-final"},{"Durak","Stop"},{"Maç programı","Match schedule"},{"Kupa vitrini","Trophy cabinet"},{"{0}/{1} maç kazanıldı","{0}/{1} matches won"},
             // 2026-12-22 Konsept 03 faz 1 (Game/UI/K3.cs, AnaEkran Oyna)
