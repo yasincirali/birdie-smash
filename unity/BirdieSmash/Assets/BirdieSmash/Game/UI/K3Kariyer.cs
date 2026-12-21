@@ -70,7 +70,7 @@ namespace BirdieSmash.Game
                 var rl = Yazi(rad, 16, "k3-prg-rakip"); rl.pickingMode = PickingMode.Ignore; SozcukSigdir(rl); r.Add(rl);
                 var sag = new VisualElement(); sag.AddToClassList("k3-prg-durum"); sag.pickingMode = PickingMode.Ignore; r.Add(sag);
                 string durum;
-                if (kaz) { var tk = Ikon(Ikonlar.Tik, 18, LIMON); sag.Add(tk); durum = L.T("Kazanıldı"); if (g == basAniDen && basAniA > basAniDen && !Ayar.reduce) BasamakBuyut(tk, .6f, 200);   // az önce kazanılan durak: ✓ bir kez büyür }
+                if (kaz) { var tk = Ikon(Ikonlar.Tik, 18, LIMON); sag.Add(tk); durum = L.T("Kazanıldı"); if (g == basAniDen && basAniA > basAniDen && !Ayar.reduce) BasamakBuyut(tk, .6f, 200); }   // az önce kazanılan durak: ✓ bir kez büyür
                 else if (simdi) { sag.Add(Ikon(Ikonlar.Ileri, 12, LIMON)); sag.Add(Yazi(L.T("Şimdi"), 12, "k3-prg-simdi")); durum = L.T("Şimdi"); }
                 else if (final) { sag.Add(Ikon(Ikonlar.Kupa, 18, acik ? ALTIN : SOLUK)); durum = L.T(acik ? "Açık" : "Kilitli"); }
                 else if (!acik) { sag.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); durum = L.T("Kilitli"); }
