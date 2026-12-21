@@ -1796,3 +1796,69 @@
 .sekme-cubugu--k3 .sekme-nokta { top: 0; right: 4px; border-color: var(--sekme-zemin); border-width: 2px; width: 10px; height: 10px; border-radius: 5px; }
 .sekme-cubugu--k3 .sekme-devam { top: -2px; right: 2px; background-color: var(--sun); }
 .sekme-cubugu--k3 .sekme-devam-cubuk { background-color: var(--cta-ink); }
+
+/* ===== 2026-12-22 Konsept 03 faz 1: görsel bant, görsel kart, Oyna (konsept 01–02). Yapı Game/UI/K3.cs. */
+.k3-bant { height: 196px; margin: 0 -16px 12px -16px; overflow: hidden; justify-content: flex-end; background-color: var(--ust); flex-shrink: 0; }
+.kisa .k3-bant { height: 150px; }
+.buyuk-yazi .k3-bant { height: auto; min-height: 150px; }
+.k3-bant--sayfa { margin: 0 0 12px 0; height: 150px; border-radius: 14px; }
+.kisa .k3-bant--sayfa { height: 120px; }
+.k3-resim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.k3-golge { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.k3-yazilar { padding: 0 16px 12px 16px; }
+.k3-bant--sayfa .k3-yazilar { padding: 0 14px 10px 14px; }
+.k3-etiket-satir { flex-direction: row; align-items: center; margin-bottom: 2px; }
+.k3-etiket-satir Image { margin-right: 6px; }
+.k3-etiket { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--lime); letter-spacing: 1.2px; white-space: nowrap; }
+.k3-baslik { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); color: var(--tx); -unity-text-outline-width: 0; white-space: nowrap; letter-spacing: 0.3px; margin: 0; }
+.buyuk-yazi .k3-baslik { white-space: normal; }
+.k3-satir { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--tx); margin-top: 2px; white-space: normal; }
+
+/* görsel kart: basılabilir, koyu kenar, sağ altta ok */
+.k3-kart { height: 132px; margin: 0 0 12px 0; border-radius: 14px; overflow: hidden; justify-content: flex-end; background-color: var(--navy);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.10); border-bottom-color: rgba(4, 16, 44, 0.6); }
+.kisa .k3-kart { height: 112px; }
+.buyuk-yazi .k3-kart { height: auto; min-height: 112px; }
+.k3-kart .k3-yazilar { padding: 0 44px 10px 14px; }
+.k3-kart-ok { position: absolute; right: 12px; bottom: 12px; width: 24px; height: 24px; align-items: center; justify-content: center; }
+.k3-kart-simge { position: absolute; right: 12px; top: 10px; }
+.k3-kart--duz { background-color: var(--navy2); }
+.k3-kart:active { scale: 0.98 0.98; }
+
+/* Oyna: iki kart yan yana, büyük yazıda alt alta */
+.k3-mod-satir { flex-direction: row; margin: 0 -5px 4px -5px; }
+.k3-mod-satir .k3-kart { flex-grow: 1; flex-basis: 0; height: 104px; margin: 0 5px 8px 5px; }
+.kisa .k3-mod-satir .k3-kart { height: 88px; }
+.buyuk-yazi .k3-mod-satir { flex-direction: column; }
+.k3-mod-satir .k3-kart .k3-baslik { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 0; }
+.k3-mod-satir .k3-kart .k3-yazilar { padding: 0 36px 8px 12px; }
+.k3-mod-satir .k3-kart-ok { right: 10px; bottom: 10px; }
+
+/* Diğer modlar satırı */
+.k3-diger { flex-direction: row; align-items: center; min-height: 52px; padding: 8px 14px; margin: 0 0 12px 0; border-radius: 12px; background-color: var(--derin);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.10); }
+.k3-diger-izgara { width: 18px; height: 18px; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-content: space-between; margin-right: 12px; flex-shrink: 0; }
+.k3-diger-kare { width: 7px; height: 7px; border-radius: 2px; border-width: 1.5px; border-color: var(--tx); }
+.k3-diger-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); flex-grow: 1; flex-shrink: 0; }
+.k3-diger-ipucu { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--mu); margin: 0 8px 0 8px; flex-shrink: 1; -unity-text-align: middle-right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.buyuk-yazi .k3-diger { flex-wrap: wrap; }
+.buyuk-yazi .k3-diger-ipucu { white-space: normal; }
+
+/* Diğer modlar sayfası */
+.k3-liste .k3-kart { height: 140px; }
+.kisa .k3-liste .k3-kart { height: 118px; }
+
+/* Oyna plakası: yüzeysiz, sahnenin alt gölgesinde; küçük limon BÜYÜK etiket */
+.plaka--k3 { background-color: rgba(0, 0, 0, 0); background-image: none; padding: 6px 2px 8px 2px; }
+.plaka--k3 .serit--duz .serit-yazi { color: var(--lime); letter-spacing: 1.2px; }
+.plaka--k3 .plaka-baslik { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); }
+
+/* büyük Oyna düğmesi: düz sarı, yazı solda, // ve ok sağda */
+.cta--k3 { min-height: 64px; padding: 8px 14px 10px 20px; border-radius: 14px; }
+.kisa .cta--k3 { min-height: 56px; }
+.cta--k3 .cta-baslik { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 0; white-space: nowrap; }
+.cta--k3 .cta-alt { -unity-font-definition: resource("fonts/Nunito-Bold"); }
+.cta-cizgi { width: 24px; height: 48px; flex-shrink: 0; margin: 0 6px 0 4px; }
+.cta-k3ok { width: 32px; height: 44px; align-items: center; justify-content: center; flex-shrink: 0; }
+.buyuk-yazi .cta-cizgi { display: none; }
+.cta--k3 .cta-supurme { opacity: 0.6; }
