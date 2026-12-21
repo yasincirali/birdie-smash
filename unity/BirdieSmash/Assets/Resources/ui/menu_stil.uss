@@ -1918,6 +1918,7 @@
 .k3-vitrin-kupa { width: 112px; height: 112px; align-items: center; justify-content: center; margin-bottom: 6px; }
 .kisa .k3-vitrin-kupa { width: 96px; height: 96px; }
 .k3-vitrin-kilit { position: absolute; right: 6px; bottom: 6px; }
-.k3-vitrin-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); -unity-text-align: upper-center; white-space: normal; }
-.k3-vitrin-var { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--gold); }
+.k3-vitrin-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); -unity-text-align: upper-center; white-space: normal; flex-shrink: 0; }   /* r486: iki satırlık ad (World Finals) kesiliyordu */
+.k3-vitrin-var { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--gold); flex-shrink: 0; }
+.k3-vitrin-hucre > Label { flex-shrink: 0; }
 .buyuk-yazi .k3-vitrin-hucre { width: 100%; }
