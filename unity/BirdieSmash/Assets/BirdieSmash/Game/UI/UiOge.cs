@@ -32,7 +32,7 @@ namespace BirdieSmash.Game
         // sabit kalır, orta gerilir: dikey degrade her genişlikte aynı görünür. Alt ton #FF7A5C değil #FF9458: alt satır
         // (14–15 pt) koyu yazı orada durur; #FF7A5C üstünde Lc 53 (sınırın altı), #FF9458 üstünde 60,7, altı satırın ortasında 62.
         // 2026-11-22 Stadyum Pop: sarı, üstte bir tık açık; alt dudak Egik(golge) ile koyu sarı (3B tıknaz düğme, mürekkep konturu USS).
-        public static readonly Color CTA_UST = Kit.Hex("#FFD966"), CTA_ORTA = Kit.Hex("#FFC93C"), CTA_ALT = Kit.Hex("#F7BA2C");
+        public static readonly Color CTA_UST = Kit.Hex("#FFD34C"), CTA_ORTA = Kit.Hex("#FFCB40"), CTA_ALT = Kit.Hex("#FFC535");   // 2026-12-22 Konsept 03: menünün düz sarısı (maç sonu büyük düğmesi)
 
         public const float YAZI_MIN = 11;
         // Avatar içi (2026-10-31): karakter portresi (Portre) varsa dairenin içinde, yoksa eski insan simgesi.
