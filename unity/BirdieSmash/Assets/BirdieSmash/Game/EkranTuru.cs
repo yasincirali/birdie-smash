@@ -89,6 +89,8 @@ namespace BirdieSmash.Game
                 // 2026-12-13 yeni diller (id ms da ja ko zh th): her biri ×1 menü turu; süre sınırı için `-bsdiller ja,th` ile daraltılır.
                 // Tayca ve CJK'da satır kırma ve yedek yazı tipi burada görünür; çevrilmemiş (Türkçe harfli) metin de sayılır.
                 { string d0 = Ayar.dil; foreach (var dl in YeniDiller()) { Ayar.dil = dl; root.ui.Kirlet(); yield return MenuTuru(dl + "_", true); } Ayar.dil = d0; root.ui.Kirlet(); }
+                // 2026-12-22 Konsept 03 faz 3: maç sonu kartı (IMGUI) yeni renk ve yazıyla; yazı turunda da iki kare (TR galibiyet, EN yenilgi).
+                yield return SonucKare("sonuc_tr_galibiyet", true, false, 0, "tr"); yield return SonucKare("sonuc_yenilgi", false, false, 0, "en");
                 // 2026-11-30 (yasin: "her boyuttaki telefonda da çalışabilmeli, taşmamalı"): aynı menü turu en küçük (320×568, 4 inç) ve
                 // en büyük (430×932) telefon boyunda da taranır; EN ×1 (en uzun metinler). Pencere sonunda eski boya döner.
                 {
