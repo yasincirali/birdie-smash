@@ -143,7 +143,9 @@ namespace BirdieSmash.Game
                 // tamamla"): üç sekme ince alt çizgiyle koyu sayfada kayboluyordu. Normal yazıda zorluk seçicisiyle aynı cam kapsül
                 // (dolu seçili segment + ✓; AnaEkran.KapsulThumb). Büyük yazıda eski alt çizgili sarma kalır (kapsül üç adı sığdırmaz).
                 // AD1 (sekme = alt çizgi) tam sayfa sekmeleri için sürer; bu, alt sayfanın içindeki üç yollu seçici.
-                bool kapsul = K <= 1.35f;
+                // 2026-12-22 Konsept 03 faz 4: sekmeler konseptteki gibi alt çizgili şerit (seçili beyaz kalın + limon çizgi, faz 0 USS);
+                // kapsül kalktı. Şeridin altında sekmenin görsel bandı (K3Defter.OnlineBant).
+                bool kapsul = false;
                 var seg = Satir(kapsul ? null : "segment"); c.Add(seg);
                 for (int i = 0; i < ONLINE_SEKME.Length; i++)
                 {
@@ -154,6 +156,7 @@ namespace BirdieSmash.Game
                 }
                 if (kapsul) { seg.AddToClassList("segment--kapsul"); seg.style.marginBottom = 8; KapsulThumb(seg, onlineSekme, onlineSekme); }
             }
+            c.Add(OnlineBant(onlineSekme));
             arkListe = null; ugsKab = null; onlineAlt = null;
             if (onlineSekme == 2) { ArkadasGcKur(c); return; }
             UgsBolumKur(c);
