@@ -103,6 +103,8 @@ namespace BirdieSmash.Game
             c.Add(GorselKart("k3_sonsuz", L.T("Dayanıklılık"), L.T("Sonsuz ralli"), ss, AntrenmanAc, L.T("Sonsuz ralli") + ", " + ss));
             var pr = Ayar.ilerleme; string as_ = L.T("{0}/{1} yıldız", pr.AntrenmanYildiz, Dril.ToplamYildiz);
             c.Add(GorselKart(null, L.T("Teknik"), L.T("Antrenman"), as_, AntrenmanAc, L.T("Antrenman") + ", " + as_, "k3-kart--duz", Ikonlar.SekmeRaket));
+            // 2026-12-22 faz 4: Rakip Defteri (K3Defter.cs)
+            c.Add(GorselKart("k3_arena", L.T("Rehber"), L.T("Rakip Defteri"), L.T("Oyun tarzlarını tanı"), DefterAc, L.T("Rakip Defteri") + ", " + L.T("Oyun tarzlarını tanı")));
         }
     }
 }
