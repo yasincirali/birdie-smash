@@ -99,11 +99,16 @@ namespace BirdieSmash.Game
             dukkanSv = sv; float y0 = dukkanY; dukkanY = 0;
             if (y0 > 0) { EventCallback<GeometryChangedEvent> yer = null; yer = e => { c.UnregisterCallback(yer); sv.scrollOffset = new Vector2(0, y0); }; c.RegisterCallback(yer); }
             int tuy = Ayar.gear.eko.tuy, ucusOnce = dukkanUcusOnce; dukkanUcusOnce = -1;
-            var ust = Kart("dukkan-cuzdan"); c.Add(ust);
+            // 2026-12-22 Konsept 03 faz 3 (konsept 05 "Tüy dükkânı"): cüzdan kartı bant gibi: sağda büyük altın tüy (süs), küçük limon
+            // BÜYÜK "Tüy bakiyen" etiketi, dar italik büyük sayı, altında oynayarak kazanma yolu. Uçuş animasyonu aynı sayı öğesine iner.
+            var ust = Kart("dukkan-cuzdan"); ust.AddToClassList("dukkan-cuzdan--k3"); c.Add(ust);
+            var k3Tuy = Ikon(Ikonlar.Tuy, 96, ALTIN); k3Tuy.AddToClassList("k3-cuzdan-tuy"); k3Tuy.pickingMode = PickingMode.Ignore; ust.Add(k3Tuy);
+            { var et = Yazi(Buyuk(L.T("Tüy bakiyen")), 12, "k3-etiket"); et.pickingMode = PickingMode.Ignore; ust.Add(et); }
             var cz = new VisualElement(); cz.AddToClassList("satir"); cz.pickingMode = PickingMode.Ignore; ust.Add(cz);
             // 2026-11-28 inceleme (fikir 12:06 #5): yedi yazı boyu (12/13/14/15/16/22/26) Profil/Arkadaş basamaklarına indi: 12 açıklama,
             // 14 paket adı/not, 16 başlık ve paket Tüy sayısı, 24 tek büyük sayı cüzdan (§7.2 tek odak, §10.3).
-            var czIkon = Ikon(Ikonlar.Tuy, 24, ALTIN); cz.Add(czIkon); var czSayi = Yazi(UiKok.Sayi(ucusOnce >= 0 ? ucusOnce : tuy), 24, "rakam"); cz.Add(czSayi);
+            var czIkon = Ikon(Ikonlar.Tuy, 24, ALTIN); czIkon.style.display = DisplayStyle.None; cz.Add(czIkon); var czSayi = Yazi(UiKok.Sayi(ucusOnce >= 0 ? ucusOnce : tuy), 44, "rakam"); czSayi.AddToClassList("k3-bakiye"); cz.Add(czSayi);   // 2026-12-22 Konsept 03: küçük tüy simgesi bandın büyük tüyünde; sayı 44 dar italik
+            ust.Add(Yazi(L.T("Maç oynayarak Tüy kazanabilirsin."), 14, "k3-satir"));
             Erisim.Etiket(ust, L.T("Cüzdanında {0} Tüy", tuy), "metin");
             // 2026-11-12 inceleme (#1): satın almanın nedeni (Dolap/Atölye'deki hedef eşya) dükkânda görünmüyordu, oyuncu kafasında
             // hesap yapıyordu. Hedef varsa tek satır; "≈ N maç" aynı satırda oynayarak kazanma yolunu da gösterir (baskı yok).
@@ -225,7 +230,7 @@ namespace BirdieSmash.Game
             {
                 var kk = alinanKart;
                 if (kk != null) { kk.AddToClassList("dukkan-kart--alindi"); kk.schedule.Execute(() => kk.RemoveFromClassList("dukkan-kart--alindi")).StartingIn(600); }
-                czSayi.schedule.Execute(() => TuyUcur(czIkon, czSayi, ucusOnce, tuy, kk)).StartingIn(250);   // yerleşim bitsin (kaynak ve hedefin yeri)
+                czSayi.schedule.Execute(() => TuyUcur(k3Tuy, czSayi, ucusOnce, tuy, kk)).StartingIn(250);   // yerleşim bitsin (kaynak ve hedefin yeri)
             }
             if (notYer == "iz") notEkle();
 
