@@ -1143,7 +1143,7 @@ namespace BirdieSmash.Game
         readonly List<Transform> kOmurga = new List<Transform>();
         // ---- Bilek anatomisi (2026-12-21, yasin: "fiziklere eklemlere özellikle dikkat et el bileği de aynı şekilde insan
         // anatomisi dışına çıkılmamalı") ----
-        // Klipler Blender'da onarıldı (tool/karakter/sprint/bilek_onar.py: dirsek dönüşü + el kayması, raket açısı korunur); oyunda
+        // Klipler Blender'da onarıldı (tool/karakter/sprint/bilek_onar.py: dirsek dönüşü + el bilekten sınıra, raket biraz yatar); oyunda
         // uzanma ve üstten vuruş katmanları eli dünyada sabit tutup kolu oynatınca bilek yine sınırı aşabilir. Poz bittikten
         // sonra (GirmeKoru'dan sonra, sevinç raket korumasından önce) her el, ön kol yönü elin çerçevesinde anatomik koninin
         // içinde kalacak en küçük açıyla bilekten döner. Çerçeve parmaklardan: dh = bilek → orta parmak kökü, k = serçe → işaret

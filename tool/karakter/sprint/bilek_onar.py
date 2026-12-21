@@ -1,13 +1,14 @@
 # Bilek anatomisi onarımı (2026-12-21, yasin: "fiziklere eklemlere özellikle dikkat et el bileği de aynı şekilde insan anatomisi
 # dışına çıkılmamalı"). Kullanım (bpy 5.x):
 #   BS_MODEL=oyuncak python3 -I bilek_onar.py <giris.fbx> <cikis.fbx> <rapor.json> <Resources/karakter/MODEL_clips.json>
-# El (ve raket) dünyada aynı yönde kalır. 1) Dirsek omuz-bilek ekseni çevresinde döner (kol katı döner, dirsek menteşesi
-# korunur); dönüş açısı kare kare aranır (bilek aşımı, gövde ve baş içine girme cezası), sonra klip içinde zamanda
-# yumuşatılır (titreme olmasın). 2) Kalan aşımda ön kol koninin en yakın yönüne alınır, el yönü korunarak birkaç cm kayar.
-# 3) Ön kol burgusu (pronasyon/supinasyon): dirsek dönüşünün getirdiği burgu dirsek ile bilek arasında yarı yarıya
-# paylaşılır. Kol kemikleri önce her kareye anahtarlanır (seyrek anahtarda yeni anahtar komşu klibi bükmesin).
-# Sınırlar (AAOS): bükme 80, geri bükme 70, başparmak yanı 20, serçe yanı 30. Unity PlayerView.BilekAnatomi aynı sınırları
-# oyunda (uzanma, üstten vuruş katmanlarından sonra) uygular.
+# Ölçüm: sağ bilek 47 klibin çoğunda insan sınırını aşıyordu (en çok ~90°: üstten vuruşlarda raket ön kolla aynı doğrultuda,
+# bu tutuşla ancak kırık bilekle olur). Onarım: 1) dirsek omuz-bilek ekseni çevresinde en çok ±30° katı döner (kol katı
+# döner, dirsek menteşesi ve açısı aynı kalır); açı kare kare aranır, klip içinde zamanda yumuşatılır. 2) Kalan aşımda kol
+# klipteki gibi kalır, el bilekten koninin kenarına en küçük açıyla döner: raket vuruşta öne/yana 0-40° yatar (gerçek
+# üstten vuruştaki gibi). Kolu kaydırıp raketi sabit tutan yol denendi: dirsek yüze iniyor ve bazı karelerde ters
+# bükülüyordu, bırakıldı. Kol kemikleri önce her kareye anahtarlanır (seyrek anahtarda yeni anahtar komşu klibi bükmesin).
+# Sınırlar (AAOS): bükme 80, geri bükme 70, başparmak yanı 20, serçe yanı 30. Oyunda uzanma katmanı raket başını yine
+# temas noktasına götürür; Unity PlayerView.BilekAnatomi aynı sınırları her karede uygular.
 import sys, os, json, math, bpy, mathutils
 from mathutils import Vector, Matrix, Quaternion
 src, out, rap, klipjs = sys.argv[1:5]
@@ -49,6 +50,17 @@ for f in range(f0, f1 + 1):
         t = burgu(la.matrix.to_3x3().normalized(), ha.matrix.to_3x3().normalized(), b)
         lo, hi = TW.get(s, (999, -999)); TW[s] = (min(lo, t), max(hi, t))
 print('BURGU', TW)
+# dirsek menteşe ekseni (üst kolun yerel çerçevesinde): bükülü karelerin ortalaması
+HREF = {}
+for f in range(f0, f1 + 1, 3):
+    sc.frame_set(f)
+    for s in 'rl':
+        ua, la, ha = P['upperarm_' + s], P['lowerarm_' + s], P['hand_' + s]
+        a = (la.head - ua.head).normalized(); b = (ha.head - la.head).normalized(); c = a.cross(b)
+        if math.degrees(math.asin(min(1.0, c.length))) > 40 and a.dot(b) < 0.9:
+            HREF.setdefault(s, Vector((0, 0, 0))); HREF[s] += ua.matrix.to_3x3().normalized().transposed() @ c.normalized()
+HREF = {s: v.normalized() for s, v in HREF.items()}
+print('HREF', {s: tuple(round(x, 2) for x in v) for s, v in HREF.items()})
 # seyrek anahtarlar: yeni bir anahtar komşu klibin ara karelerini bükmesin diye kol kemiklerini her kareye anahtarla
 for b in KOL:
     for i, q in enumerate(QS[b]):
@@ -87,7 +99,7 @@ for f in range(f0, f1 + 1):
         pel = P['pelvis'].head; sp3 = P['spine_03'].head; ax = (sp3 - pel).normalized()
         Lm3 = la.matrix.to_3x3().normalized(); Hm3 = ha.matrix.to_3x3().normalized(); nArm0 = (E0 - S).cross(W - E0); best = None
         kure = bas_kure(); g0 = bas_gir(S, E0, W, kure)
-        for d in range(-150, 151, 2):
+        for d in range(-30, 31, 2):
             t = math.radians(d); E = C + (e1 * math.cos(t) + e2 * math.sin(t)) * rho; df = (W - E).normalized()
             v = asim(*acilar(df, dh, k, n)); q = E - pel; h = q.dot(ax); r = (q - ax * h).length
             govde = 3.0 if (-.05 < h < (sp3 - pel).length + .05 and r < .17) else 0.0
@@ -126,14 +138,17 @@ for f in range(f0, f1 + 1):
         u = (W - S).normalized(); Rsw = Quaternion(u, math.radians(d)).to_matrix()
         E = S + Rsw @ (E0 - S)            # dirsek omuz-bilek ekseni çevresinde döner (kol katı döner, menteşe korunur)
         Us = Rsw @ Um3; Ls = Rsw @ Lm3
-        df = (W - E).normalized(); fl, rd = acilar(df, dh, k, n); W2 = W.copy(); Eb = E.copy()
-        if asim(fl, rd) > 0.01:   # koninin en yakın yönü; el yönü korunur, el kayar
+        df = (W - E).normalized(); fl, rd = acilar(df, dh, k, n); W2 = W.copy(); Eb = E.copy(); U3 = Us.copy(); elDon = None
+        if asim(fl, rd) > 0.01:   # kalan aşım: kol yerinde, el bilekten koninin kenarına döner (raket öne/yana biraz yatar)
             tf = math.radians(max(-EXT, min(FLEX, fl))); tr = math.radians(max(-ULN, min(RAD, rd)))
             v_h = Vector((-math.tan(tr), -math.tan(tf), 1.0)).normalized(); dc = (k * v_h.x + n * v_h.y + dh * v_h.z).normalized()
-            E = S + ((W - dc * Lf) - S).normalized() * Lu; W2 = E + dc * Lf
-        U3 = kok(Us, Eb - S, E - S); Lh = kok(Ls, W - Eb, W2 - E)
+            elDon = dc.rotation_difference(df)
+            R['el_dondu'] = R.get('el_dondu', 0) + 1; R['el_dondu_max'] = max(R.get('el_dondu_max', 0), math.degrees(elDon.angle))
+        L0 = U3 @ Um3.transposed() @ Lm3   # dirsekteki yerel ilişki korunur, sonra ön kol yeni yönüne salınır
+        Lh = kok(L0, L0 @ (Lm3.transposed() @ (W - E0).normalized()), W2 - E)
         U = U3.to_4x4(); U.translation = S; ua.matrix = U; bpy.context.view_layer.update()
         # ön kol burgusu: dirsek dönüşünün getirdiği burgu dirsek ile bilek arasında yarı yarıya paylaşılır (radius dönüşü gibi)
+        if elDon is not None: Hm3 = elDon.to_matrix() @ Hm3; tw0 = burgu(Lm3, Hm3)
         tA = burgu(Lh, Hm3); fark = (tw0 - tA + 180) % 360 - 180; hedef = tA + fark / 2
         L3 = Lh
         for _ in range(4):
@@ -143,7 +158,8 @@ for f in range(f0, f1 + 1):
             if abs((burgu(L3t, Hm3) - hedef + 180) % 360 - 180) > abs(dl): L3t = Quaternion((W2 - E).normalized(), math.radians(-dl)).to_matrix() @ L3
             L3 = L3t
         L4 = L3.to_4x4(); L4.translation = la.head; la.matrix = L4; bpy.context.view_layer.update()
-        H4 = Hm3.to_4x4(); H4.translation = ha.head; ha.matrix = H4; bpy.context.view_layer.update()
+        Hy = Hm3
+        H4 = Hy.to_4x4(); H4.translation = ha.head; ha.matrix = H4; bpy.context.view_layer.update()
         Wn, dhn, kn, nn = hand_frame(s); kal = asim(*acilar((Wn - la.head).normalized(), dhn, kn, nn))
         R['sonra_max'][s] = max(R['sonra_max'].get(s, 0), kal); R['el_kaydi_max'][s] = max(R['el_kaydi_max'].get(s, 0), (Wn - W).length)
         R['duzeltilen'][s] = R['duzeltilen'].get(s, 0) + 1
