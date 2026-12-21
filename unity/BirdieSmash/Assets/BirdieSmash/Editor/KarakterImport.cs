@@ -34,7 +34,8 @@ namespace BirdieSmash.EditorTools
         // 5: animasyon sıkıştırması KeyframeReduction → Optimal.
         // 6: forma ağına desen UV'si (OnPostprocessModel). 7–8: ön yönü düzeltmesi (8: kemik ölçütü).
         // 9 (2026-11-29, yasin: "boyutu küçültebiliyor muyuz"): paylaşım geri açıldı; donmanın nedeni kök nesne adıydı (PlayerView.KlipleriBagla).
-        public override uint GetVersion() { return 9; }
+        // 10 (2026-12-21, Sprint III taban model): sp_*__forma ağlarının UV0'ı boya atlasını gösterir; desen UV'si UV2'ye yazılır.
+        public override uint GetVersion() { return 10; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -98,11 +99,13 @@ namespace BirdieSmash.EditorTools
         {
             if (!Karakter()) return;
             var formalar = new System.Collections.Generic.List<(Mesh m, Matrix4x4 w)>(); Vector3 ayak = Vector3.zero; int ayakN = 0;
+            var uv2Ag = new System.Collections.Generic.HashSet<Mesh>();   // Sprint: atlas UV'si korunur, desen UV'si UV2
             foreach (var r in g.GetComponentsInChildren<Renderer>(true))
             {
                 Mesh m = r is SkinnedMeshRenderer sk ? sk.sharedMesh : r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null;
                 if (m == null) continue; string ad = r.name;
                 if (ad.EndsWith("__forma") && ad.Contains("_forma__")) formalar.Add((m, r.transform.localToWorldMatrix));
+                else if (ad.EndsWith("__forma") && ad.StartsWith("sp_")) { formalar.Add((m, r.transform.localToWorldMatrix)); uv2Ag.Add(m); }
             }
             // Ön yönü: ayak kemiğinden parmak kemiğine (bağlanma pozunda ayak ucu öndedir). r238/r239: ayakkabı ağı kutusu ölçütü
             // oyuncakta ön ile arkayı ters verdi (ön desenler sırtta), kemik ölçütüne geçildi; kemik yoksa -Z.
@@ -122,7 +125,7 @@ namespace BirdieSmash.EditorTools
                     Vector3 d = p[i] - c; float a = Mathf.Abs(Mathf.Atan2(Vector3.Dot(d, yan), Vector3.Dot(d, ileri))) / Mathf.PI;
                     uv[i] = new Vector2(a, (p[i].y - mn.y) / h);
                 }
-                m.uv = uv;
+                if (uv2Ag.Contains(m)) m.uv2 = uv; else m.uv = uv;
             }
             if (formalar.Count > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + formalar.Count + " forma ağı · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ")" : "-Z"));
         }

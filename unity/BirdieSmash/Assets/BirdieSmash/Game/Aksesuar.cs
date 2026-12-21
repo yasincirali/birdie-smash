@@ -141,6 +141,7 @@ namespace BirdieSmash.Game
             if (ad == "kedi" || ad == "tavsan" || ad == "panda") { m.agiz = new Vector3(0, -.80f, 1.03f); m.kasYer = new Vector3(.45f, .06f, .78f); m.elMerkez = new Vector3(0, -.5325f, 0); m.elR = new Vector3(1.183f, 1.036f, 1.095f); kasVar = true; }
             else if (ad == "robot") m.agiz = new Vector3(0, -1.12f, .98f);
             else if (ad.StartsWith("hamambocegi")) { m.agiz = new Vector3(0, -1.13f, 1.28f); m.kasYer = new Vector3(.59f, .10f, 1.13f); kasVar = true; }   // şiş göz küresinin üst önü
+            else if (prefabAd == "oyuncak") m.agiz = new Vector3(0, -1.08f, .97f);   // Sprint ağzı (2026-12-21)
             else m.agiz = new Vector3(0, -1.0f, .96f);
             // r217: kaşlar üç kare turunda da görünmedi (etkin, ölçüsü doğru, yeri hesapla alın yüzeyinde; neden bulunamadı). Görülmeden
             // doğrulanamayan parça gönderilmez: kaş kapalı, dil açık. Kaş kodu duruyor; açmak için bu satırı kaldır ve kare turunda doğrula.
@@ -168,7 +169,9 @@ namespace BirdieSmash.Game
         // altına koyuyordu (Blender'daki işaret pozu Unity'dekinden farklı); y, x ve ağız derinliği Unity karelerinden düzeltildi.
         // GOZ: x (göz merkezinin yandan uzaklığı), y, z (göz önü), yarı en, yarı boy; birim baş (çerçeve ölçeğinde).
         static readonly Dictionary<string, Vector3[]> GOZ = new Dictionary<string, Vector3[]> {
-            { "oyuncak",       new[] { new Vector3(.35f, -.325f, .985f), new Vector3(.17f, .105f, .05f) } },
+            // 2026-12-21 Sprint III (oyuncak = atlet): göz akı geometriden (sprint_kur.py ölçümü, bant çerçevesi yeni baş için yeniden): merkez
+            // ±.395, -.48, ön yüz .987; yarı en .27, boy .152. Unity karesiyle doğrulanacak (eski modelde Blender ölçümü 0,07–0,24 aşağıdaydı).
+            { "oyuncak",       new[] { new Vector3(.395f, -.48f, .987f), new Vector3(.27f, .152f, .05f) } },
             { "oyuncak_guclu", new[] { new Vector3(.35f, -.315f, .985f), new Vector3(.17f, .105f, .05f) } },
             { "oyuncak_kadin", new[] { new Vector3(.37f, -.35f, 1.0f), new Vector3(.18f, .125f, .05f) } },
             { "oyuncak_uzun",  new[] { new Vector3(.36f, -.435f, 1.049f), new Vector3(.17f, .105f, .05f) } },
@@ -182,7 +185,7 @@ namespace BirdieSmash.Game
             { "hamambocegi", new Color(.71f, .32f, .10f) }, { "hamambocegi_erkek", new Color(.42f, .18f, .08f) } };
         // Ağız (yüz ifadesi için; dilin kökü m.agiz başka yerde, o kalır): dudak/ağız çizgisinin üstü, Cycles yakın planıyla seçildi.
         static readonly Dictionary<string, Vector3> AGIZ = new Dictionary<string, Vector3> {
-            { "oyuncak", new Vector3(0, -1.05f, 1.11f) }, { "oyuncak_guclu", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.17f) },
+            { "oyuncak", new Vector3(0, -1.07f, 1.0f) },   // Sprint: gülen ağzın (iç hücre) önü { "oyuncak_guclu", new Vector3(0, -1.04f, 1.14f) }, { "oyuncak_kadin", new Vector3(0, -1.06f, 1.17f) },
             { "oyuncak_uzun", new Vector3(0, -1.13f, 1.15f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
             { "panda", new Vector3(0, -1.05f, 1.10f) }, { "hamambocegi", new Vector3(0, -1.32f, 1.30f) }, { "hamambocegi_erkek", new Vector3(0, -1.32f, 1.30f) } };
         static readonly Color KIRPIK_RENK = new Color(.12f, .08f, .07f), AGIZ_RENK = new Color(.30f, .07f, .09f);
