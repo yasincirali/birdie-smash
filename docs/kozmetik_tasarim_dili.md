@@ -26,6 +26,8 @@ Dil tek cümleyle: **tombul oyuncak**. Oyuncu modeli iri başlı, yuvarlak hatl�
    üretmek ve app boyutu); baş çerçevesine takılan kabuktur (`sac_model[].aks`). Saç rengini alacak her yüzey
    `SAC_YER` (#5a3a24) ile boyanır, oyun onu oyuncunun saç rengiyle değiştirir. Ayakkabı görünümü tur 4 ağıdır:
    birim ayakkabı boyu, köken taban ortası, x ayakkabı enine gerilir; hiçbir nokta tabanın altına (y < 0) inmez.
+   İstisna (2026-12-22): Sprint III saçları (`s3_*`) 600 üçgeni aşar (3.500-5.900, kafa bandı dahil), çünkü tutamlı hacim saçın kendisidir; karşılığında
+   BSA2 ile tek çizim çağrısı ve 39-67 KB'dir. Yeni eşya için 600 sınırı sürer.
 
 ## Yeni eşya eklerken sor
 

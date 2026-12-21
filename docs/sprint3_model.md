@@ -8,5 +8,17 @@ olduğu için repoya girmez; üretilen iki dosya `/mnt/project-files/birdie-smas
 
 - `tool/karakter/sprint3_sac.py`: 5 kadın + 5 erkek saç (`sac_s3_*__sac`), yalnız `head` kemiğine bağlı, atlastaki saç hücrelerini kullanır.
 - `tool/karakter/sprint3.py`: kadın yüzü, vücut inceltmesi, kestane saç hücreleri. Kemiklerin yeri değişmez, klipler aynen çalışır.
-- Oyuna henüz bağlı değil. Bağlanırken: atlas tek malzeme (forma/ten/saç rengi değiştirme oyundaki `__etiket` boyamasına uymaz),
-  dokular 2048 PNG (15 MB) olduğundan küçültülmeli, saç bütçesi (2.800-5.300 üçgen) `kozmetik_tasarim_dili.md`'deki 600'ün üstünde.
+
+## Oyuna bağlanışı (2026-12-22, yasin'in karar kartı: "Yeni tip olarak ekle")
+
+    python3 tool/karakter/sprint3_unity.py -- <Birdie_Smash_Sprint_III.glb> [çıktı klasörü] [sprint|sprint_kadin]
+    python3 -I tool/karakter/carpisma_olc.py oyuncak_sprint oyuncak_sprint_kadin
+
+- İki beden tipi (`tipler`: `sprint`, `sprint_kadin`), baştan ücretsiz. İskelet Oyuncak'ınkiyle birebir (53 kemik, fark 0), bu yüzden
+  klip taşımazlar: `_clips.json` `klipKaynak: oyuncak`. Üçgen 43 bin → ~20 bin (raket ve ayakkabı seçenekleri hariç).
+- Tek atlas parçalara ayrılır: ten + yüz `_govde.png` (512×256; ten yerle boyanır), forma baskısı `oyuncak_sprint_kit.bytes`
+  (gölge, altın şerit, krem işaret; `Desen.SprintKit` takım rengiyle boyar). Dolap'tan desen seçilince öteki forma ağı açılır.
+- 11 saç `aks/s3_*.bytes`, biçim **BSA2**: yumuşak normal, tek yüzlü üçgen, tek malzeme (8'lik palet; saç rengi ve bant rengi palette
+  değişir). Baş çerçevesinde oldukları için bütün Oyuncak tiplerine oturur. Kafa bandı saçın içindedir.
+- Başlangıç saçı "Kısa kesim" bu tiplerde modelin kendi saçıdır (`tip.sacAks`); şapkayla FBX'teki kısa kesim açılır.
+- Doğrulama: `ekran/kisa-sprint3*` dalı (Game/EkranTuruSprint.cs).
