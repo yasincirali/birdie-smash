@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.UIElements;
 using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
@@ -49,7 +50,7 @@ namespace BirdieSmash.Game
             foreach (var r in new[] { "mavi", "beyaz" })
             {
                 Ayar.gear.renk = r; Ayar.GearHesap(); root.GorunumDegisti(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(20); ui.DolapTam(true, false); yield return Bekle(30); yield return Cek("f_dolap_" + r);
-                foreach (var ud in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<UnityEngine.UIElements.ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 420));
+                foreach (var ud in FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 420));
                 yield return Bekle(20); yield return Cek("f_dolap_" + r + "_asagi"); ui.DolapTam(false, false); yield return Bekle(5); root.AnaMenu(); yield return Bekle(10);
             }
             Ayar.target = 21; var ol = gameObject.GetComponent<KareOlcum>(); if (ol == null) ol = gameObject.AddComponent<KareOlcum>();
