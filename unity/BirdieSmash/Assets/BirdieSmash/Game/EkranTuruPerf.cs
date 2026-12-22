@@ -103,6 +103,13 @@ namespace BirdieSmash.Game
                 foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) PfFigur(pv);
                 yield return PfYuk("ralli_tip_" + o.id, 60);
             }
+            // En ağır saç (yenilenen dolap saçları 4–9 bin üçgen): üstteki tiple birlikte, rakip değişmez.
+            foreach (var sid in new[] { "geriye", "ruzgar", "orgu" }) if (Kozmetik.Bul(Kozmetik.SAC, sid) != null)
+                {
+                    Ayar.KOZ[Kozmetik.TIP] = Kozmetik.Varsayilan(Kozmetik.TIP); Ayar.KOZ[Kozmetik.SAC] = sid; root.ModelDegisti(); root.StartMatch(false, false, false); botAcik = true; yield return Bekle(40);
+                    foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) PfFigur(pv);
+                    yield return PfYuk("ralli_sac_" + sid, 60); break;
+                }
             Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value; Ayar.model = m0; root.ModelDegisti();
             botAcik = false;
 
