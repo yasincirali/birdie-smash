@@ -1,13 +1,13 @@
 // Oyna sekmesinin "VS" afişi (2026-10-26, arayüz yönü A "Yayın Gecesi", faz 1; yasin yönü henüz onaylamadı, kadraj bu
 // dosyanın başındaki sabitlerle ayarlanır). Kahraman alanı: senin oyuncun solda büyük ve 3/4 önden, sıradaki rakip sağda
-// daha geride, mercan kontur ışığıyla; aralarında "VS" yazısı UI'de (UiKok.ZeminKur). Neden ayrı kamera ve RenderTexture,
+// daha geride, mercan kontur ışığıyla; arkalarında "VS" yazısı ve sahne zemini UI'de (UiKok.ZeminKur). Neden ayrı kamera ve RenderTexture,
 // ana kameranın menü kadrajı değil: maçtaki oyuncular fileye (birbirine) bakar, kameraya bakan iki figür için ikisini
 // ayrı, kameraya dönük kurmak gerekir; ana sahneyi (kort, girdi ışınları, hakemler) değiştirmeden. Vitrin ile aynı yol:
 // aynı FBX, sahneden uzakta (−500 m; Vitrin +500 m), saydam zeminli RT, UI Toolkit Image gösterir. Arkada ana kameranın
 // salon görüntüsü kalır (zemin gradyanı karartır), bu yüzden afişte zemin yok.
-// Yalnız Oyna sekmesi görünürken çizer (UiKok.Uygula; Vitrin gibi bütçe §7.3). Oyuncular boşta duruş klibinde nefes alır
-// (idle, yavaş); hareketi azaltta durağan. Raket sağ elde, aynalama yok (CLAUDE.md): rakip ayna değil, kendi tarafına
-// dönük kurulur. Gölge diski kapalı (zemin yok, havada koyu leke olurdu).
+// Yalnız Oyna sekmesi görünürken çizer (UiKok.Uygula; Vitrin gibi bütçe §7.3). Oyuncular birbirini kızdırır (Rekabet.cs
+// yönetir, PlayerViewRekabet.cs çizer); hareketi azaltta durağan. Raket sağ elde, aynalama yok (CLAUDE.md): rakip ayna değil, kendi tarafına
+// dönük kurulur. 
 using UnityEngine;
 using BirdieSmash.Core;
 
@@ -16,11 +16,16 @@ namespace BirdieSmash.Game
     public class Afis : MonoBehaviour
     {
         static readonly Vector3 YER = new Vector3(-500, 0, 0);
-        // Kadraj (metre, YER'e göre). Kamera +z'de, −z'ye bakar; yön 0 = kameraya dönük. Ben: sol önde, sağa (rakibe) 28°
-        // dönük; rakip: sağda 1,7 m geride, sola 32° dönük. Kahraman alanı ~375 × 440 pt, dikey açı 30°.
-        // r16: kamera 3,35 m'de iken baş ve raket kadraj dışındaydı (maket ph0'da baş üstte boşlukla görünür); 4,4 m ve
-        // daha alçak bakış: senin oyuncun başından dizine, ayaklar plakanın arkasında.
-        public static Vector3 BEN = new Vector3(-.85f, 0, 0), RAKIP = new Vector3(1.35f, 0, -1.7f);
+        // Kadraj (metre, YER'e göre). Kamera +z'de, −z'ye bakar; yön 0 = kameraya dönük; x ekran gözüyle (sol = ben, eksi).
+        // 2026-12-22 (yasin: "oyuncumuz ve rakip büyük rekabeti yansıtacak cool ve birbirlerini sinir eden bir sahne"): figürler
+        // artık yan yana iki ayrı poz değil, dövüş afişi gibi karşı karşıya: aynı derinlikte, 1,5 m aralıkla, 44° birbirine dönük
+        // (yüzler kameradan da okunur). Kamera alçak (55 cm) ve yakın: figür ekranda ~%50 büyüdü.
+        // Korunan kurallar: iki figür baştan ayağa görünür (26 Kas); kalkan kol ve raket kutu kenarında kesilmez, kutu ekranın
+        // tepesine kadar uzar (29 Kas, UstPay); ayaklar plakanın hemen üstünde: RT'nin alt %26'sı plakanın arkasında
+        // (Duyarli.AFIS_ALT_PAY), kutu %11 yukarı kayar (AFIS_AYAK_KALDIR), ayak çizgisi kutunun %83,5'inde (BAKIS.y bunu tutar;
+        // zemin elipsi aynı sayıyı kullanır: AYAK_CIZGI).
+        public const float AYAK_CIZGI = .835f;
+        public static Vector3 BEN = new Vector3(-.74f, 0, 0), RAKIP = new Vector3(.74f, 0, -.1f);
         // 2026-11-26 (yasin: "Oyna sayfasında rakip de bizim karakterimiz de full gözükmeli, skinler gözükmüyor, bir çerçeve var
         // gibi"): 4,4 m'de iki figür belden yukarı görünüyor, bacaklar ve ayakkabılar plaka kartının arkasında kalıyor, raket üstten
         // kesiliyordu; Dolap'ta giydirilen ayakkabı/şort/sırt eşyası Oyna'da hiç görünmüyordu. Kamera 6,6 m'ye çekildi ve bakış
@@ -35,8 +40,8 @@ namespace BirdieSmash.Game
         // Kutu artık ekranın tepesine ve tam genişliğe uzar, kamera aynı kalır, yalnız frustum yukarı açılır (UstPay: alt kenar ve
         // nokta başına ölçek aynı, ayaklar yine plakanın üstünde). Kesilme kalkınca 8,6 m'lik geri çekilmeye gerek kalmadı: 7,4 m,
         // figürler ~%16 büyük; yanlarda kadraj ekran kenarı. Yükseklik ayakları ~%28'de tutacak kadar indi (.9 → .79).
-        public static Vector3 KAMERA = new Vector3(.1f, .79f, 7.4f), BAKIS = new Vector3(.12f, .87f, -.5f);
-        public static float BEN_YON = 28, RAKIP_YON = -32, ACI = 30;
+        public static Vector3 KAMERA = new Vector3(0, .55f, 5.45f), BAKIS = new Vector3(0, .9f, 0);
+        public static float BEN_YON = 44, RAKIP_YON = -44, ACI = 30;
         // r17: −z'ye bakan kameranın ekran sağı dünya −x'tir; sabitler ekran gözüyle yazıldığı için (sol = ben) dünya
         // konumuna Ek() ile çevrilir (x ve yön işareti döner). r16–r17'de sen sağda, rakip solda çıkıyordu.
         static Vector3 Ek(Vector3 v) { return new Vector3(-v.x, v.y, v.z); }
@@ -58,22 +63,12 @@ namespace BirdieSmash.Game
             Isik(g.transform, "afis_anahtar", YER + Ek(new Vector3(-2.2f, 2.6f, 3.2f)), Color.white, 1.25f, 10);
             // 2026-10-27 yön C: rakip konturu orkide (UiKok.RAKIP; mercan birincil eylemin turuncu ailesine düşüyordu), sana limon
             // (UiKok.LIMON, C'nin kırılmış limonu). Güçler aynı: orkide mercandan biraz açık, kontur yine okunur.
-            a.konturRakip = Isik(g.transform, "afis_kontur_rakip", YER + Ek(RAKIP + new Vector3(1.25f, 1.45f, -.35f)), UiKok.RAKIP, 7f, 2.6f);
+            a.konturRakip = Isik(g.transform, "afis_kontur_rakip", YER + Ek(RAKIP + new Vector3(1.25f, 1.45f, -.35f)), UiKok.RAKIP, KONTUR_RAKIP, 2.6f);
             // 2026-10-31 (inceleme 31 Eki 12:10, r86 menu_13_oyna): yüzler zeminden koyu kalıyordu (anahtar sol üstte, yüzler
             // 3/4 sağa dönük). Önden, kameranın hafif altından zayıf beyaz dolgu; menzil afiş figürleriyle sınırlı, konturlar aynı.
             Isik(g.transform, "afis_dolgu", YER + Ek(new Vector3(KAMERA.x, .75f, 3.2f)), Color.white, .55f, 7);
-            a.konturBen = Isik(g.transform, "afis_kontur_ben", YER + Ek(BEN + new Vector3(-1.2f, 1.5f, -.35f)), UiKok.LIMON, 2.6f, 2.4f);
+            a.konturBen = Isik(g.transform, "afis_kontur_ben", YER + Ek(BEN + new Vector3(-1.2f, 1.5f, -.35f)), UiKok.LIMON, KONTUR_BEN, 2.4f);
             g.SetActive(false); return a;
-        }
-        // VS'nin yeri (2026-11-26, yasin: "oyna sayfasında kendi karakterim ve rakip arasında vs yazmalı, şu anda rakibin üstünde
-        // yazıyor"): VS kutunun sabit yüzdesindeydi (%55, %42,6; 4,4 m kadrajına göre). Kamera 6,6 m'ye çekilince figürler küçüldü ve
-        // ortaya toplandı, sabit nokta rakibin gövdesine düştü. Artık iki figürün göğüs hizasının (1,05 m) ekrandaki orta noktası bu
-        // kameradan hesaplanır: kadraj sabiti değişse de VS ikisinin arasında kalır. Dönen değer RT'nin görüş alanı (0..1, y aşağı).
-        public Vector2 VsNokta()
-        {
-            if (kam == null) return new Vector2(.55f, .426f);
-            Vector3 b = kam.WorldToViewportPoint(YER + Ek(BEN) + Vector3.up * 1.05f), r = kam.WorldToViewportPoint(YER + Ek(RAKIP) + Vector3.up * 1.05f);
-            return new Vector2((b.x + r.x) / 2, 1 - (b.y + r.y) / 2);
         }
         static RenderTexture YeniRt(int w, int h)
         {
@@ -111,6 +106,9 @@ namespace BirdieSmash.Game
             return l;
         }
 
+        // Üst şeridin alt kenarı, RT görüş alanında (0 alt – 1 üst; Duyarli.AfisYerlestir). Raket ucu bunun altında kalır
+        // (PlayerView.RaketAlan): kalkan raketin başı şeridin arkasında kesiliyordu.
+        public float UstSinir = 1;
         public bool Acik { get { return gameObject.activeSelf; } }
         public bool Ciziyor { get { return Acik && kam != null && kam.enabled; } }   // ekran turu (perf_tani)
         // rakipSt null: rakip yok (ilk açılış: önce antrenman); afişte yalnız sen.
@@ -128,84 +126,44 @@ namespace BirdieSmash.Game
         // Görünüm ya da rakip değişince figürü yeniden kur (anahtar: model + görünüm özeti; rakipte stil adı + forma).
         public void Yenile(Style rakipSt, Color rakipForma)
         {
-            var gor = PlayerView.Benim(); string k = Ayar.model + gor.Anahtar();
+            var gor = PlayerView.Benim(); string k = Ayar.model + gor.Anahtar(); bool yeniFig = false;
             if (ben == null || k != benAnah)
             {
                 if (ben != null) ben.Sil();
-                ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben);
+                ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben); yeniFig = true;
             }
-            var rg = rakipSt != null ? PlayerView.Rakip(rakipSt, rakipForma) : null;
-            string rk = rakipSt == null ? "" : PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null;
+            var rg = rakipSt != null ? PlayerView.Rakip(rakipSt, rakipForma) : null; if (rg != null && System.Array.IndexOf(YUZ_ORTEN, rg.sapka) >= 0) rg.sapka = null;
+            string rk = rakipSt == null ? "" : PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null; TaniRakip = rakipSt != null ? rakipSt.isim : null;
             if (rk != rakipAnah)
             {
                 if (rakip != null) { rakip.Sil(); rakip = null; }
                 if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); }
-                rakipAnah = rk;
+                rakipAnah = rk; yeniFig = true;
             }
             konturRakip.enabled = rakip != null; durgun = 0;   // figür değişmiş olabilir: yeniden çiz
+            if (yeniFig) { if (ben != null) ben.RekabetOteki = rakip; if (rakip != null) rakip.RekabetOteki = ben; rek.Basla(rakipId); if (rakip != null) rakip.RekabetBasti = Basti; if (ben != null) ben.RekabetBasti = Basti; }
+            rek.Tepin = Tepin; donukCizildi = false; if (yeniFig) { Ciz(0, true); uzak = Mathf.Clamp(Mathf.Max(ben != null ? ben.RekabetTepe : 0, rakip != null ? rakip.RekabetTepe : 0) / 1.66f, 1, 1.3f); }   // ilk karede ikisi de ötekinin gerçek baş yerine baksın
             Goster(0);
         }
+        // Bütün yüzü örten şapkalar: rakipte bu sahnede takılmaz, atışmada göz ve ağız okunmalı (maçta takar). Senin şapkana dokunulmaz.
+        static readonly string[] YUZ_ORTEN = { "balkabagi", "hayalet", "sovalye" };
+        void Basti() { sars = 1; }
+        void Tepin(bool sen, int ayak) { var p = sen ? ben : rakip; if (p != null) p.RekabetTepin(ayak); }
         // 2026-10-31 (Unity incelemesi Y2): afiş figürleri gölge düşürüyordu; afiş kamerası her çizimde bir gölge haritası
-        // geçişi daha yapıyordu. Afişte zemin yok, gölge görünmüyor: disk gölgesi ve gerçek zamanlı gölge kapalı.
+        // geçişi daha yapıyordu: gerçek zamanlı gölge kapalı. 2026-12-22: sahnenin zemini var (UiKok.RekabetZeminCiz), disk
+        // gölgesi açık ve kalçayı izler (PlayerView.RekabetPoz); saydam RT'de alfa karesi yazıldığı için koyusu iki katı.
         static void GolgeKapat(PlayerView p)
         {
-            var g = p.transform.Find("golge"); if (g != null) g.gameObject.SetActive(false);
+            var g = p.transform.Find("golge"); var gr = g != null ? g.GetComponent<Renderer>() : null; if (gr != null) gr.sharedMaterial.color = new Color(0, 0, 0, .8f);
             foreach (var r in p.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; }
         }
 
-        // 2026-10-31 (Unity incelemesi Y2): nefes ph'yi her kare ilerlettiği için "durağan afiş çizilmez" kuralı hiç
-        // devreye girmiyordu; Oyna sekmesinde afiş kamerası 60/120 fps çiziyordu. Nefes çok yavaş (.45 döngü/sn), 20 Hz'de
-        // adımlamak gözle ayırt edilmiyor; aradaki karelerde ph sabit kalır ve kamera kapanır (çizim ~⅓–⅙).
-        const float NEFES_ADIM = 1 / 20f; float nefesBirik;
-        // Canlı afiş (2026-11-06 ek tur fikir 1, inceleme YAP): ikisi de maç duruşunda (dizler bükük) donuk duruyordu. Şimdi
-        // ayaktalar (PlayerView.AfisPoz bacak katmanı); 4,5 sn'de bir sen raketi çevirirsin, .8 sn sonra rakip tarzına göre kısa
-        // hareket yapar (Smaşçı raket omuzda, Duvar kollar kavuşuk, diğerleri raket çevirir). Kendi oyuncuna dokununca Dolap'taki
-        // sevinç oynar (Sevinc()). Hareket sürerken poz her kare (akıcı), aralarda eski 20 Hz nefes adımı (bütçe notu aşağıda).
-        // Hareketi azaltta döngü yok, yalnız ayakta duruş; dokununca sevinç yine kollarla (PlayerView kuralı).
-        const float AKS_ARA = 4.5f, AKS_SURE = 1.6f, RAKIP_GEC = .8f;
-        float aksSaat = 2.5f, benT = -1, rakipT = -1; string benAks, rakipAks, rakipId;
+        const float AKS_SURE = 1.6f;
+        float benT = -1; string benAks, rakipId;
         // Süre ve dans sesi (2026-11-12 22:05 fikir 3, inceleme YAP): süre sabit 2,4 sn idi, 1,6 sn'lik sevinçler bir buçuk kez
         // dönüyordu ve satın alınan dans ana ekranda sessizdi. Süre PlayerView.SevincSure'den (Dolap/maç sonu ile tek kaynak),
         // dans imzası Vitrin.DansSes kancasıyla aynı kalıpta bir kez; hareketi azaltta da ses çalar (ses kanalı hareket değildir).
-        float benSure = AKS_SURE, rakipSure = AKS_SURE;
-        // Hareket çeşitliliği ve yorgunluk (yasin 13 Kas: "Play sayfasında hep aynı hareketleri yapıyorlar. Random dans hareketleri
-        // yapabilirler, yorulunca durabilirler"). Her döngü rastgele bir hareket (aynısı arka arkaya gelmez): sende raket çevirme,
-        // el sallama, alkış ve SAHİP OLDUĞUN danslar (alınmamış dans senin oyuncunda oynamaz, "bende var mı?" karışıklığı olmasın);
-        // rakipte tarz hareketi, raket çevirme ve tüm danslar (rakip senin değil, Dolap'taki dansların vitrini gibi çalışır).
-        // Dans 1, kısa hareket 0,35 yorar; 2,4'ü geçince sıradaki hareket dinlenmedir (eller dizde soluklanma ya da eller belde
-        // derin nefes, 2,8 sn) ve yorgunluk sıfırlanır. Ara 3,5–6 sn rastgele, rakip 0,4–1,3 sn gecikmeyle: ikisi aynı ritimde
-        // kımıldamaz. Hareketi azaltta döngü yok (değişmedi).
-        static readonly string[] DANSLAR = PlayerView.DANSLAR;   // 2026-11-20: tek kaynak (yeni danslar afişte de çıkar)
-        static readonly string[] DINLEN = { "dinlen", "bel" };
-        const float YORGUN_ESIK = 2.4f;
-        float benYorgun, rakipYorgun; readonly System.Collections.Generic.List<string> havuz = new System.Collections.Generic.List<string>(12);
-        // Kışkırtma düellosu (yasin 26 Kas: "birbirlerine kışkırtacak gibi hareketler yapmalılar"). Döngü artık iki kişilik bir
-        // sahne: biri kışkırtır (nanik, gel gel, kulak, toz, esneme, ağlak, çıkçık, öpücük; 20 Kas klipleri, yeni klip yok), öteki
-        // onun klibi bitmeden .25 sn önce cevap verir. Çoğu kez rakip açar; senin oyuncun yalnız SAHİP OLDUĞUN kışkırtmayla açar
-        // ya da cevap verir (alınmamış dans senin oyuncunda oynamaz kuralı sürer), yoksa umursamaz cevap verir: kollar kavuşuk,
-        // raket omuzda, raket çevirme. Rakip açılışlarının beşte biri eski çeşitlilik (tarz hareketi, diğer danslar) kalır ki
-        // sahne tek desene dönmesin. Hareketler yerinde oynar, VS'yi ve düğmeleri örtmez; kare bütçesi aynı (aynı anda en çok
-        // iki klip, eskisi gibi). Yorgunluk kuralı aynen: eşiği geçen sıradaki hareketinde dinlenir. Hareketi azaltta döngü yok.
-        static readonly string[] KISKIRT = { "nanik", "gelgel", "kulak", "toz", "esne", "aglak", "cikcik", "opucuk" };
-        static readonly string[] UMURSAMAZ = { "kavus", "omuz", "raket_cevir" };
-        string Sec(bool benim, bool cevap, ref float yorgun)
-        {
-            string onceki = benim ? benAks : rakipAks;
-            if (yorgun >= YORGUN_ESIK) { yorgun = 0; return DINLEN[Random.Range(0, DINLEN.Length)]; }
-            havuz.Clear();
-            if (benim)
-            {
-                foreach (var d in KISKIRT) if (Ayar.gear != null && Kozmetik.Sahip(Ayar.gear, Kozmetik.SEVINC, d)) havuz.Add(d);
-                if (cevap || havuz.Count == 0) foreach (var d in UMURSAMAZ) havuz.Add(d);
-            }
-            else if (cevap || Random.value < .8f) foreach (var d in KISKIRT) havuz.Add(d);
-            else { havuz.Add(rakipId == "smasci" ? "omuz" : rakipId == "duvar" ? "kavus" : "raket_cevir"); foreach (var d in DANSLAR) if (System.Array.IndexOf(KISKIRT, d) < 0) havuz.Add(d); }
-            if (havuz.Count > 1) havuz.Remove(onceki);
-            string id = havuz[Random.Range(0, havuz.Count)];
-            yorgun += PlayerView.Dans(id) ? 1 : .35f; return id;
-        }
-        bool BenKiskirtabilir() { if (Ayar.gear == null) return false; foreach (var d in KISKIRT) if (Kozmetik.Sahip(Ayar.gear, Kozmetik.SEVINC, d)) return true; return false; }
-        static float Sure(string id) { return id == "dinlen" || id == "bel" ? 2.8f : PlayerView.Dans(id) ? PlayerView.SevincSure(id) : AKS_SURE; }
+        float benSure = AKS_SURE; readonly Rekabet rek = new Rekabet(); public Rekabet Rek { get { return rek; } }
         public static System.Action<string> DansSes;
         // 2026-11-29 (yasin ekran kaydı: "Oyna'ya bastıkça animasyonda anormal hareketler oluyor"): hareket sürerken her dokunuş
         // benT'yi 0'a çekiyordu; Agirlik(0) = 0 olduğu için figür o karede yarım kalan pozdan boşta duruşa sıçrıyor, sonra yeni
@@ -215,40 +173,53 @@ namespace BirdieSmash.Game
         public void Sevinc()
         {
             if (benAktif && benT >= 0) { sevincBekle = true; return; }
-            sevincBekle = false; benAks = PlayerView.SevincSecimi(); benSure = PlayerView.SevincSure(benAks); benT = 0; benAktif = true; durgun = 0;
+            sevincBekle = false; rek.Sevindi(); benAks = PlayerView.SevincSecimi(); benSure = PlayerView.SevincSure(benAks); benT = 0; benAktif = true; durgun = 0;
             if (DansSes != null && PlayerView.Dans(benAks)) DansSes(benAks);
         }
-        // benAktif/rakipAktif: eski "rakipT > -1" denetimi 1 sn'den uzun gecikmede rakibi hiç oynatmıyordu (gecikme −1,28'e
-        // kadar çıkabiliyordu); cevap gecikmesi klip boyu kadar olabildiği için bekleme artık bayrakla, saat negatiften sayar.
-        bool benAktif, rakipAktif;
+        bool benAktif;
+        // 2026-12-22 rekabet sahnesi: figürler sırayla ayrı ayrı oynamaz; Rekabet yönetir (kim kışkırtıyor, öteki nasıl kızıyor),
+        // beden PlayerView.RekabetPoz. Atışma sürerken en çok 60 Hz, bakışırken 30 Hz (düşük kalite basamağında 30/20).
+        float adimBirik; bool donukCizildi;
         void Goster(float dt)
         {
-            bool hareket = benAktif || rakipAktif;
-            if (!Ayar.reduce)
-            {
-                aksSaat -= dt;
-                if (aksSaat <= 0 && !hareket)
-                {
-                    aksSaat = Random.Range(AKS_ARA - 1, AKS_ARA + 1.5f);
-                    bool benAcar = BenKiskirtabilir() && Random.value < .35f;
-                    benAks = Sec(true, !benAcar, ref benYorgun); benSure = Sure(benAks);
-                    rakipAks = Sec(false, benAcar, ref rakipYorgun); rakipSure = Sure(rakipAks);
-                    float gec = -Mathf.Max(RAKIP_GEC * .5f, (benAcar ? benSure : rakipSure) - .25f);
-                    benT = benAcar ? 0 : gec; rakipT = benAcar ? gec : 0; benAktif = rakipAktif = hareket = true;
-                }
+            if (Ayar.reduce)
+            {   // tek duruş, kımıltı yok; dokununca sevinç yine oynar
+                if (rakip != null) rek.Durgun(); else rek.Adim(0, true); if (benAktif) { benT += dt; ph += dt; if (benT > benSure) { benT = -1; benAktif = false; donukCizildi = false; ph += .001f; if (sevincBekle) Sevinc(); } }
+                if (donukCizildi && !benAktif && durgun > 0) return; donukCizildi = true; Ciz(0, true); KameraYaz(0); return;
             }
-            if (hareket)
-            {   // her kare: süre ve faz ilerler (ph değişir, ShowPoz yeniden örnekler)
-                ph += dt * .45f; nefesBirik = 0;
-                if (benAktif) { benT += dt; if (benT > benSure) { benT = -1; benAktif = false; if (sevincBekle) Sevinc(); } }
-                if (rakipAktif) { rakipT += dt; if (rakipT > rakipSure) { rakipT = -1; rakipAktif = false; } }
-            }
-            else if (!Ayar.reduce) { nefesBirik += dt; if (nefesBirik + dt * .5f >= NEFES_ADIM) { ph += nefesBirik * .45f; nefesBirik = 0; } }   // boşta duruş yavaş: nefes (yön A "oyuncu nefes alır"). 2026-12-22 akıcılık: yarım kare pay, yoksa ekran süresindeki küçük oynama adımı bazen 3 bazen 4 kareye bölüyordu (düzensiz tempo)
-            bool yeni = ph != uygPh || durgun == 0; uygPh = ph;
-            if (ben != null) { ben.ShowPoz(YER + Ek(BEN), -BEN_YON, "idle", ph); if (yeni) ben.AfisPoz(benT >= 0 ? benAks : null, benT, Agirlik(benT, benSure)); }
-            if (rakip != null) { rakip.ShowPoz(YER + Ek(RAKIP), -RAKIP_YON, "idle", ph + .37f); if (yeni) rakip.AfisPoz(rakipT >= 0 ? rakipAks : null, rakipT, Agirlik(rakipT, rakipSure)); }
+            donukCizildi = false; adimBirik += dt; float hz = Kalite.Basamak == 0 ? (rek.Surer || benAktif ? 30 : 20) : (rek.Surer || benAktif ? 60 : 30);
+            if (adimBirik + dt * .5f < 1 / hz && dt > 0) return;   // yarım kare pay: adım 3 ile 4 kare arasında oynamasın
+            float h = adimBirik; adimBirik = 0;
+            rek.Adim(h, rakip == null); ph += h * .45f;
+            if (benAktif) { benT += h; if (benT > benSure) { benT = -1; benAktif = false; if (sevincBekle) Sevinc(); } }
+            Ciz(h, false); KameraYaz(h);
         }
-        float uygPh = float.NaN;
+        void Ciz(float h, bool donuk)
+        {
+            // Görünür alan (üst şeridin altı, yan kenarlar): raket ucu bunun içinde tutulur (PlayerView.RaketAlan).
+            Vector3 bd = Ek(BAKIS) - Ek(KAMERA), kd = YER + (Ek(BAKIS) - bd * Mathf.Lerp(1, .92f, yakin)) * uzak; float t0 = Mathf.Tan(ACI * .5f * Mathf.Deg2Rad), us = Mathf.Tan(Mathf.Atan2(bd.y, -bd.z) + Mathf.Atan(t0 * ((1 + ekUst) * UstSinir * 2 - 1))), yn = rt != null && rt.height > 0 ? t0 * (1 + ekUst) * rt.width / rt.height : 1;
+            if (ben != null) ben.RekabetAlan(kd, us, yn); if (rakip != null) rakip.RekabetAlan(kd, us, yn);
+            Vector3 rb = rakip != null ? rakip.RekabetBas : YER + Ek(RAKIP) + Vector3.up * 1.4f, bb = ben != null ? ben.RekabetBas : YER + Ek(BEN) + Vector3.up * 1.4f, kp = YER + Ek(KAMERA);
+            // Tiyatro hilesi: bakış rakibin yüzüne ama kameraya doğru biraz açık; tam profilde yüzün yarısı ve mimik kayboluyordu.
+            if (ben != null) { ben.RekabetPoz(YER + Ek(BEN), -BEN_YON, rek.BenDurus, rek.benEk, Vector3.Lerp(rb, kp, Mathf.Lerp(BAKIS_ACIK, .82f, rek.BenDurus.acik)), h, ph, donuk); ben.RekabetSevinc(benT >= 0 ? benAks : null, benT, Agirlik(benT, benSure)); }
+            if (rakip != null) rakip.RekabetPoz(YER + Ek(RAKIP), -RAKIP_YON, rek.RakipDurus, rek.rakipEk, Vector3.Lerp(bb, kp, Mathf.Lerp(RAKIP_ACIK, .82f, rek.RakipDurus.acik)), h, ph + .37f, donuk);
+        }
+        public static float BAKIS_ACIK = .4f, RAKIP_ACIK = .2f;
+        // Kamera: alçak ve sabit bakış; burun buruna gelince yavaşça yaklaşır, tepinmede yer sarsılır (3 cm, .3 sn), arada el
+        // kamerası gibi çok hafif gezinir. Kadrajdan uzuv taşırmayacak kadar küçük.
+        float yakin, yakinV, sars, kamT, uzak = 1;   // uzak: uzun beden ve maskotta (kedi kulağı) kamera geri çekilir
+        void KameraYaz(float h)
+        {
+            Vector3 k = Ek(KAMERA), b = Ek(BAKIS); k *= uzak; b *= uzak;
+            if (h > 0)
+            {
+                kamT += h; float hedef = rek.Gergin; yakinV += (9 * (hedef - yakin) - 5.4f * yakinV) * h; yakin += yakinV * h; sars = Mathf.Max(0, sars - h * 3.4f);
+                k = Vector3.Lerp(k, b + (k - b) * .92f, yakin); k += new Vector3(.035f * Mathf.Sin(kamT * .7f), .012f * Mathf.Sin(kamT * 1.1f) + .03f * sars * sars * Mathf.Sin(kamT * 62), 0); b += new Vector3(0, .02f * sars * sars * Mathf.Sin(kamT * 55), 0);
+                if (konturBen != null) { konturBen.intensity = KONTUR_BEN * (1 + .35f * yakin); konturRakip.intensity = KONTUR_RAKIP * (1 + .35f * yakin); }
+            }
+            kam.transform.position = YER + k; kam.transform.rotation = Quaternion.LookRotation(b - k);
+        }
+        const float KONTUR_BEN = 4.2f, KONTUR_RAKIP = 6.5f;
         static float Agirlik(float t, float d) { return t < 0 ? 0 : Mathf.Clamp01(Mathf.Min(t / .2f, (d - t) / .3f)); }
         // Durağan afiş çizilmez (2026-10-27 performans turu 2): hareketi azaltta figürler durur (ph ilerlemez, ShowPoz örneklemez)
         // ama kamera her karede iki derili figürü üç piksel ışıkla 640×748 MSAA RT'ye yeniden çiziyordu. Poz ya da figür
@@ -258,9 +229,12 @@ namespace BirdieSmash.Game
         // dans zamanlanıp nefes sürüyor, kamera görünmeyen RT'ye iki derili figür çiziyordu. Donukken Goster çağrılmaz (ph sabit,
         // yeni dans yok), durgun yolu iki kare sonra kamerayı kapatır, RT son kareyi tutar; sayfa kapanınca kaldığı yerden sürer.
         public bool Dondur;
+        // Ekran turu: TaniDt ≥ 0 iken gerçek zaman yerine o adım; TaniAdim sahneyi sabit adımla ilerletir ve bir kare çizdirir.
+        public float TaniDt = -1; public string TaniRakip { get; private set; }
+        public void TaniAdim(float dt) { adimBirik = 0; Goster(dt); durgun = 0; sonPh = ph; kam.enabled = true; }
         void Update()
         {
-            if (!Dondur) Goster(Mathf.Min(.05f, Time.unscaledDeltaTime));
+            if (!Dondur) Goster(TaniDt >= 0 ? TaniDt : Mathf.Min(.05f, Time.unscaledDeltaTime));
             if (ph != sonPh) { sonPh = ph; durgun = durgun > 0 ? 1 : 0; } else durgun++;   // nefes adımı tek kare; figür kurulumu (Yenile/Ac durgun=0) iki kare
             bool ciz = durgun < 2; if (kam.enabled != ciz) kam.enabled = ciz;
         }
