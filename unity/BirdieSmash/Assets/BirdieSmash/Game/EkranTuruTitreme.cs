@@ -184,7 +184,24 @@ namespace BirdieSmash.Game
                     foreach (bool acik in new[] { false, true }) yield return TitremeOlcek((sayfa == Sekme.Kariyer ? "kariyer" : "dolap") + "_" + bo.x, acik, bo.x == 1206 && sayfa == Sekme.Kariyer);
                 }
             }
-            UiKok.PikselPayiAcik = true; yield return Boyut(w0, h0); ui.Kirlet(); yield return Bekle(20);
+            UiKok.PikselPayiAcik = true;
+            // Alt sekme çubuğu geniş ekranda (koordinatör, r599 820×1180: tek simgeye çöküyordu). "önce" = main'deki ortalama (satır içi Center),
+            // "sonra" = USS düzeltmesi (align-self: stretch). Telefon ve iki iPad boyu.
+            foreach (var bo in new[] { new Vector2Int(390, 845), new Vector2Int(768, 1024), new Vector2Int(820, 1180) })
+            {
+                yield return Boyut(bo.x, bo.y); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30);
+                VisualElement cb = null; ui.KokEleman.Query<VisualElement>(null, "sekme-cubugu--k3").ForEach(v => { if (cb == null && v.panel != null) cb = v; });
+                if (cb == null) { rap.AppendLine("titreme sekme çubuğu " + bo.x + " · bulunamadı"); continue; }
+                foreach (bool sonra in new[] { false, true })
+                {
+                    cb.style.alignSelf = sonra ? new StyleEnum<Align>(StyleKeyword.Null) : new StyleEnum<Align>(Align.Center); yield return Bekle(6);
+                    float enAz = 9999; int n = 0; foreach (var c in cb.Children()) { if (c.resolvedStyle.display == DisplayStyle.None) continue; n++; enAz = Mathf.Min(enAz, c.worldBound.width); }
+                    rap.AppendLine("titreme sekme çubuğu " + bo.x + "x" + bo.y + (sonra ? " sonra" : " önce (main)") + " · çubuk " + cb.worldBound.width.ToString("0") + " pt · " + n + " sekme · en dar " + enAz.ToString("0") + " pt");
+                    yield return Cek("titreme_sekme_" + bo.x + (sonra ? "_sonra" : "_once"));
+                }
+                cb.style.alignSelf = StyleKeyword.Null;
+            }
+            yield return Boyut(w0, h0); ui.Kirlet(); yield return Bekle(20);
             // Kahraman smaç pozu (temas anı, u .50): önden (yön 0) ve bantta kullanılan üç çeyrek (yön 40), iki model, dört smaç hareketi.
             string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ);
             foreach (var mdl in new[] { "oyuncak|atlet", "oyuncak|kadin", "kedi|", "hamambocegi|" })
