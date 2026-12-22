@@ -39,7 +39,7 @@ namespace BirdieSmash.Game
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             int i = 0; string[] renk = { "#ff5a5a", "#f2f6f4", "#2a2f33", "#ffc94a", "#3f4fa8", "#d8ff5a" };
             foreach (var t in new[] { "kadin", "uzun", "guclu" }) foreach (var d in new[] { "v_kusak", "yan_serit", "k_nefes", "kazak" }) yield return DesenFigur("b_" + t + "_" + d, "oyuncak", t, d, renk[i++ % renk.Length], null, 0, "on", "arka");
-            foreach (var m in new[] { "kedi", "hamambocegi", "robot", "tavsan" }) if (Ayar.ModelVar(m)) foreach (var d in new[] { "gogus", "v_kusak", "kazak" }) yield return DesenFigur("c_" + m + "_" + d, m, null, d, renk[i++ % renk.Length], null, 0, "on", "yan");
+            foreach (var m in new[] { "kedi", "hamambocegi", "robot", "tavsan" }) if (Ayar.ModelVar(m)) foreach (var d in new[] { "gogus", "v_kusak", "kazak" }) yield return DesenFigur("c_" + m + "_" + d, m, null, d, renk[i++ % renk.Length], null, 0, "on", "yan", "tam");
             foreach (var d in Desen.SIRA) if (d != "duz") foreach (var r in new[] { "#f2f6f4", "#2a2f33", "#ff5a5a" }) yield return DesenFigur("d_" + d + "_" + r.Substring(1), "oyuncak", null, d, r, null, 0, "on");
             string[] poz = { "smash", "clear", "run", "bh_over", "lunge", "rth" }; i = 0;
             foreach (var d in Desen.SIRA) if (d != "duz") { yield return DesenFigur("e_" + d + "_" + poz[i % 6], "oyuncak", i % 3 == 0 ? "guclu" : i % 3 == 1 ? null : "kadin", d, renk[i % 6], poz[i % 6], .45f, "tam", "arka"); i++; }
