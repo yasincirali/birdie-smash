@@ -3,10 +3,13 @@ import sys, os; B = os.path.dirname(os.path.abspath(__file__)); KOKD = os.path.a
 sys.path[:0] = [B, os.path.join(B, '..', 'court_pop'), os.path.join(B, '..', 'sprint', 'dolap')]
 from yol import *
 MR_=.030; ME=.012; MK=.035; MRK={'rth':.055}   # raket payı (m); baş arkasından vuruşta hacimli saç az ezilsin diye daha geniş
+WM,WA=[float(x) for x in os.environ.get('SB','5e5,.03').split(',')]; SERBEST={('bh_kill','guclu')}   # temasta da başa giren vuruş: el ve dirsek kayabilir, raketin merkezi yerinde kalır, yüzü en çok birkaç derece döner
 def tolerans(K):
     f=np.arange(K.N); 
     if K.hf is None: m=np.ones(K.N)
     else: d=np.abs(f-K.hf); m=np.clip((d-1.0)/3.0,0,1); m=m*m*(3-2*m)
+    s=K.sb=np.clip(1-(np.abs(f-K.hf)-1)/2.2,0,1)**3 if (K.ad,K.t) in SERBEST else None
+    if s is not None: m=np.ones(K.N)
     b=np.clip(f/3,0,1)*np.clip((K.N-1-f)/3,0,1); return m*b
 def veri(K,p,mr,ayr=False):
     E,H,RH,D,dn=K.coz(p); ra=np.einsum('nij,nmj->nmi',RH,K.ra)+H[:,None]; el=np.einsum('nij,nmj->nmi',RH,K.el)+H[:,None]; t=np.linspace(.25,.95,5)[None,:,None]; ko=E[:,None]*(1-t)+H[:,None]*t
@@ -15,14 +18,15 @@ def veri(K,p,mr,ayr=False):
     fl,rd=K.bilek(E,H,RH); asim=np.maximum(0,fl-80)+np.maximum(0,-70-fl)+np.maximum(0,rd-20)+np.maximum(0,-30-rd)
     # gövde: raket ve el, omurga çizgisine (yarıçap 9 cm model)
     g=0; A=K.gov
-    for P_,w in((ra,1),(ko,.5)):
+    for P_,w,yr in((ra,1,.075),(ko,2,.095)):
         best=np.full(P_.shape[:2],9.)
         for i in range(3):
             a=A[:,i][:,None]; b=A[:,i+1][:,None]-a; tt=np.clip(((P_-a)*b).sum(2)/np.maximum((b*b).sum(2),1e-9),0,1); best=np.minimum(best,np.linalg.norm(P_-a-b*tt[...,None],axis=2))
-        g=g+w*(np.maximum(0,.075-best)**2).sum(1)
-    om=np.maximum(0,K.omuz(E)-np.maximum(0,K.om0))**2; h=nr(E-K.S); sic=np.zeros(K.N); sic[1:]=np.maximum(0,((h[1:]-h[:-1])**2).sum(1)-K.sic0[1:])   # omuz sınırı; üst kol karede bugünkünden hızlı dönmez
+        g=g+w*(np.maximum(0,yr-best)**2).sum(1)
+    om=np.maximum(0,K.omuz(E))**2; h=nr(E-K.S); sic=np.zeros(K.N); sic[1:]=np.maximum(0,((h[1:]-h[:-1])**2).sum(1)-K.sic0[1:])   # omuz sınırı; üst kol karede bugünkünden hızlı dönmez
     uz=np.maximum(0,dn-(K.la+K.lb)*.985)**2
-    c=(np.maximum(0,mr-c1)**2).sum(1)*4e3+(np.maximum(0,ME*mr/MR_-c2)**2).sum(1)*4e3+(np.maximum(0,MK*min(1,mr/MR_)-c3)**2).sum(1)*6e3+asim**2*4e-3+g*3e3+uz*4e4+om*8+sic*3
+    c=(np.maximum(0,mr-c1)**2).sum(1)*4e3+(np.maximum(0,ME*mr/MR_-c2)**2).sum(1)*4e3+(np.maximum(0,MK*min(1,mr/MR_)-c3)**2).sum(1)*6e3+asim**2*4e-3+g*3e3+uz*4e4+om*30+sic*3
+    if getattr(K,'sb',None) is not None: d0=ra.mean(1)-(np.einsum('nij,nmj->nmi',K.RH,K.ra)+K.H[:,None]).mean(1); c=c+K.sb*((d0**2).sum(1)*WM+(p[:,4:]**2).sum(1)*40)+asim**2*WA
     if ayr: return c1.min(1)*100,c2.min(1)*100,c3.min(1)*100,asim,c
     return c
 AG=np.array([6,6,6,1.5,.8,.8,.8]); PU=np.array([60,60,60,12,10,10,10.])
