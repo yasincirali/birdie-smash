@@ -46,7 +46,7 @@ namespace BirdieSmash.Game
                 yield return YakinNokta(ad + "_2_arka", pos + Vector3.up * .85f, new Vector3(-.9f, .25f, -2.6f), 480, 640);
                 yield return YakinNokta(ad + "_3_boyun", yp + Vector3.down * .17f * o, new Vector3(.25f, .06f, .75f) * o, 480, 480);
                 yield return YakinNokta(ad + "_4_ayak", ay, new Vector3(.75f, .35f, .95f), 480, 400);
-                yield return YakinNokta(ad + "_9_alin", yp + Vector3.up * .08f * o, new Vector3(.45f, .25f, .95f) * o, 480, 480);   // saç, yenilenen boyun ve başta alına oturuyor mu
+                yield return YakinNokta(ad + "_9_alin", yp + Vector3.up * .08f * o, new Vector3(-.55f, .2f, .9f) * o, 480, 480);   // raket önünü kapatmasın diye soldan; saç, yenilenen boyun ve başta alına oturuyor mu
                 Vector3 el = KemikOrta(pv, pos + Vector3.up * .9f, false, "hand_r", "righthand");
                 yield return YakinNokta(ad + "_5_el", el, new Vector3(.45f, .15f, .6f), 480, 480);
                 pv.ShowPoz(pos, 0, "smash", .55f); yield return null; if (!pv.YuzNokta(out yp, out yr)) yp = pos + Vector3.up * 1.4f;
@@ -62,6 +62,19 @@ namespace BirdieSmash.Game
             Destroy(g); yield return null;
         }
 
+        // Yeni saçlar yenilenen boyun ve yakayla: önden alın, arkadan ense (saç oyunda PlayerView.SacOturt ile oturur).
+        IEnumerator AnatomiSac(string ad, string tip, string sac)
+        {
+            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("anatomi_sac");
+            var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sacModel = sac };
+            var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, gor); yield return null;
+            pv.ShowStatic(pos, 0, 0); yield return null; yield return null;
+            Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr)) { yp = pos + Vector3.up * 1.4f; yr = .24f; }
+            yield return YakinNokta(ad + "_sac_" + sac + "_on", yp, new Vector3(-.75f, .2f, 1.3f), 420, 420);
+            yield return YakinNokta(ad + "_sac_" + sac + "_ense", yp + Vector3.down * .1f, new Vector3(-.6f, .15f, -1.5f), 420, 420);
+            Destroy(g); yield return null;
+        }
+
         IEnumerator AnatomiTuru()
         {
             yield return Cek("00_ilk_kare");
@@ -70,6 +83,7 @@ namespace BirdieSmash.Game
             foreach (var m in ANATOMI_MASKOT) if (Ayar.ModelVar(m)) yield return AnatomiFigur(m, m, null, null, null, true); else rap.AppendLine("anatomi " + m + " · model yok");
             foreach (var t in new[] { "guclu", "uzun" }) yield return AnatomiFigur("koyu_" + t, "oyuncak", t, Kit.Hex("#7a4c33"), null, true);
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            foreach (var sc in new[] { "kisa", "geriye", "kut_bob", "atkuyrugu" }) foreach (var t in ANATOMI_TIP) yield return AnatomiSac("oyuncak" + (t != null ? "_" + t : ""), t, sc);
             foreach (var a in ANATOMI_AYAK)
             {
                 foreach (var t in ANATOMI_TIP) yield return AnatomiFigur("oyuncak" + (t != null ? "_" + t : ""), "oyuncak", t, null, a, false);
