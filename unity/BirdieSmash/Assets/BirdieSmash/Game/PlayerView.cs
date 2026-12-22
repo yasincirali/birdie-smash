@@ -26,7 +26,7 @@ using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
 {
-    public class PlayerView : MonoBehaviour
+    public partial class PlayerView : MonoBehaviour
     {
         public bool isMe; Transform model, yaw; Animation anim; string cur, prev, prev2; float blend = 1, blendS = .08f, prevPh, lastPh, prev2Ph, prev2Pay;
         Transform fbRacket, shadow; LineRenderer ringBg, ringFg; float ringA;
