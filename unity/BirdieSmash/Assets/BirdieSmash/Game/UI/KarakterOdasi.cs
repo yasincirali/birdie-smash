@@ -927,7 +927,7 @@ namespace BirdieSmash.Game
         {
             KozIzgara(c, Kozmetik.SAPKA, "Şapka", root.vitrin.deneSapka);
             string sm = Ayar.KOZ[Kozmetik.SAC];
-            if (Ayar.VaryantGorunur && (Aksesuar.HACIMLI.Contains(sm) || Aksesuar.AksSac(sm))) c.Add(Yazi(L.T("{0} saç şapkanın altında kısa kesime döner; şapkayı çıkarınca geri gelir.", L.T(Kozmetik.Oge(Kozmetik.SAC, sm).ad)), 12, "soluk"));
+            if (Ayar.VaryantGorunur && SacAg.Kisalir(sm, root.vitrin.deneSapka ?? Ayar.KOZ[Kozmetik.SAPKA])) c.Add(Yazi(L.T("{0} saç şapkanın altında kısa kesime döner; şapkayı çıkarınca geri gelir.", L.T(Kozmetik.Oge(Kozmetik.SAC, sm).ad)), 12, "soluk"));
             c.Add(Yazi(L.T("Şapkalar her oyuncu görünümünde takılır, Tüy ile bir kez alınır."), 12, "soluk"));
         }
 

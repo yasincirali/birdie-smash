@@ -384,9 +384,14 @@ namespace BirdieSmash.Game
                 if (anim != null && anim["idle"] != null) Sample("idle", 0, null, 0, 1);
                 Calibrate(); AltKatmanKur(); if (!hakem) BasKur();
                 // 2026-11-14: hazır ağlı saç (karakter.json sac_model[].aks) şapkasızken kafaya takılır; şapkayla Varyant kısa kesimi açar
-                var sacOge = gor.sacModel != null ? Kozmetik.Bul(Kozmetik.SAC, gor.sacModel) : null;
-                string sacAks = !hakem && sacOge != null && !Aksesuar.Var(gor.sapka) ? sacOge.aks : null;
-                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, sacAks, hv != null ? hv.aks : null);
+                // 2026-12-22: tel dokulu saçlar (s_*) SacAg ile; şapkanın altında kısalır ya da başa yatar. İnsan başına göre modellendi: maskotta takılmaz.
+                var sc = hakem || modelAd != "oyuncak" ? new SacAg.Secim() : SacAg.Sec(gor.sacModel, gor.sapka); System.Action<Transform> yeniSac = null;
+                if (SacAg.Yeni(sc.aks))
+                {
+                    var sr = gor.sac ?? (gor.sacModel == "sprint" ? Kit.Hex(PrefabAdi == "oyuncak_kadin" ? KADIN_SAC : SPRINT_LACIVERT) : tipMeta != null && !string.IsNullOrEmpty(tipMeta.sacRenk) ? Kit.Hex(tipMeta.sacRenk) : Kit.Hex("#2b1d14"));
+                    string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => { var sg = SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp); if (sg != null) SacOturt(sg.transform, k, bd); };
+                }
+                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, Aksesuar.Var(gor.sapka) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
@@ -907,6 +912,30 @@ namespace BirdieSmash.Game
         readonly Dictionary<string, float> adimBoy = new Dictionary<string, float>();
         // Açılan parçalar (tanı ve vitrin kadrajı): istenen bulunamayıp varsayılana düşüldüyse istenenden farklıdır.
         public string AcikSac { get; private set; }
+        // SacAg'nin saçı takılı ve görünür mü (ekran turu: ağ yüklenemezse figür kel kalır, rapora yazılsın).
+        // Saç çerçevesi ile başın gerçek yeri ve eğimi arasındaki fark (birim baş): kafa bandı ağı yalnız baş kemiğine bağlı, bağlama matrisi
+        // pozdan bağımsız yerini verir. Ağ okunmaz, yalnız kutusu kullanılır. Eğim: ağın eksenleri 90°'nin katlarına yuvarlanınca kalan dönüş.
+        Vector3 sacKay; float sacEgim;
+        static Vector3 EnYakinEksen(Vector3 v) { float x = Mathf.Abs(v.x), y = Mathf.Abs(v.y), z = Mathf.Abs(v.z); return x >= y && x >= z ? new Vector3(Mathf.Sign(v.x), 0, 0) : y >= z ? new Vector3(0, Mathf.Sign(v.y), 0) : new Vector3(0, 0, Mathf.Sign(v.z)); }
+        void SacOturt(Transform sac, Transform kok, string beden)
+        {
+            foreach (var sk in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (Etiket(sk.gameObject.name) != "bant" || sk.sharedMesh == null) continue;
+                var bp = sk.sharedMesh.bindposes; var bn = sk.bones;
+                for (int i = 0; i < bn.Length && i < bp.Length; i++)
+                {
+                    if (bn[i] != kHead) continue;
+                    var w = kHead.localToWorldMatrix * bp[i]; var ters = Quaternion.Inverse(kok.rotation);
+                    Vector3 on = (ters * w.MultiplyVector(Vector3.forward)).normalized, ust = (ters * w.MultiplyVector(Vector3.up)).normalized, on0 = EnYakinEksen(on), ust0 = EnYakinEksen(ust);
+                    var q = Mathf.Abs(Vector3.Dot(on0, ust0)) < .5f ? Quaternion.LookRotation(on, ust) * Quaternion.Inverse(Quaternion.LookRotation(on0, ust0)) : Quaternion.identity;
+                    float egim = Quaternion.Angle(Quaternion.identity, q); var d = kok.InverseTransformPoint(w.MultiplyPoint3x4(sk.sharedMesh.bounds.center)) - q * SacAg.Merkez(beden);
+                    if (d.magnitude > .4f || egim > 15f) { Debug.LogWarning("saç yeri: beklenmeyen fark " + d + " " + egim + "° " + PrefabAdi); return; }
+                    sac.localPosition = sacKay = d; sac.localRotation = q; sacEgim = egim; return;
+                }
+            }
+        }
+        public bool HazirSac { get { if (model != null) foreach (var r in model.GetComponentsInChildren<MeshRenderer>()) if (r.enabled && r.name == "sac") return true; return false; } }
         public string AcikAyk { get; private set; }
         public string PrefabAdi { get; private set; }
         void Varyant(Gorunum g)
@@ -919,7 +948,7 @@ namespace BirdieSmash.Game
                 else if (tag == "ayakkabi" && bas.StartsWith("ayk_")) ayk[bas.Substring(4)] = t.gameObject;
             }
             // Seçim yoksa (hakem, eski çağrı) ya da seçilen parça bu FBX'te yoksa tipin varsayılanı (sözleşme §6.2: _clips.json tip).
-            string sm = g.sacModel; if (Aksesuar.Var(g.sapka) && sm != null && (Aksesuar.HACIMLI.Contains(sm) || Aksesuar.AksSac(sm))) sm = "kisa";   // şapkanın altında hacimli saç (ve hazır ağlı saç) kısa kesime döner
+            string sm = g.sacModel; if (SacAg.Sec(sm, g.sapka).parcaGizle) sm = "kel";   // şapkanın altında saç parçası yerine SacAg'nin şapka altı kesimi
             var so = sm != null ? Kozmetik.Bul(Kozmetik.SAC, sm) : null; var sv = Kozmetik.Oge(Kozmetik.SAC, null);
             string sacVars = tipMeta != null && !string.IsNullOrEmpty(tipMeta.sac) ? tipMeta.sac : sv != null ? sv.varlik : null;
             string acik = VaryantAc(sac, so != null ? so.varlik : sacVars, so != null && so.varlik == null, sacVars); AcikSac = acik;
@@ -943,7 +972,7 @@ namespace BirdieSmash.Game
             foreach (var r in model.GetComponentsInChildren<Renderer>())
             {
                 if (r is TrailRenderer || !r.enabled) continue; n++; string tag = Etiket(r.gameObject.name);
-                if (tag == "sac") { if (!sv) { sacB = r.bounds; sv = true; } else sacB.Encapsulate(r.bounds); }
+                if (tag == "sac" || r.name == "sac") { if (!sv) { sacB = r.bounds; sv = true; } else sacB.Encapsulate(r.bounds); }
                 if (tag == "ayakkabi" || tag == "taban") { if (!av) { aykB = r.bounds; av = true; } else aykB.Encapsulate(r.bounds); }
             }
             foreach (var t in model.GetComponentsInChildren<Transform>())
@@ -957,7 +986,7 @@ namespace BirdieSmash.Game
             var ci = System.Globalization.CultureInfo.InvariantCulture; System.Func<Vector3, string> V = v => v.x.ToString("0.00", ci) + "×" + v.y.ToString("0.00", ci) + "×" + v.z.ToString("0.00", ci);
             return "prefab " + PrefabAdi + " · tip " + (tipMeta != null ? tipMeta.id : "-") + " · saç " + (AcikSac ?? "yok") + " · ayk " + (AcikAyk ?? "yok") + " · aktif renderer " + n
                 + " · baş " + (bas != null ? (bas.position.y - transform.position.y).ToString("0.000", ci) : "-") + " · omuz " + (ol != null && or_ != null ? Vector3.Distance(ol.position, or_.position).ToString("0.000", ci) : "-")
-                + " · saç sınır " + (sv ? V(sacB.size) : "-") + " · ayk sınır " + (av ? V(aykB.size) : "-");
+                + " · saç yeri " + sacKay.ToString("0.000", ci) + " eğim " + sacEgim.ToString("0.0", ci) + "°" + " · saç sınır " + (sv ? V(sacB.size) : "-") + " · ayk sınır " + (av ? V(aykB.size) : "-");
         }
         // Vitrinin Yüz planı: açık saç parçası (afro, topuz kadrajdan taşmasın diye kadraj saçın sınırına göre kurulur).
         public Renderer SacRenderer()
@@ -1009,7 +1038,7 @@ namespace BirdieSmash.Game
         // atlasının bir hücresinden okuyordu, tutam başına ~20×30 px düşüyordu. Şimdi ağ (tool/karakter/sprint/sac_kur.py) tutam boyunca UV
         // taşır, tel dokusu tool/karakter/sprint/sac_doku.py'den gelir: seçili renk × gri doku; "Modelin rengi" = lacivert + camgöbeği tutamlı doku.
         // Tel normali parlamayı tellere böler (bloom ya da ek ışık yok). Dört beden tipinde aynı malzeme: modelin _boya dokusuna bağlı değil.
-        static readonly Dictionary<string, Material> sprintSacM = new Dictionary<string, Material>(); const float SPRINT_SAC_PARLAK = .4f; const string KADIN_SAC = "#7a4a2c";   // kadın halinde "Modelin rengi": dosyadaki kestane (Ponytail_Chestnut), saçın tamamında
+        static readonly Dictionary<string, Material> sprintSacM = new Dictionary<string, Material>(); const float SPRINT_SAC_PARLAK = .4f; const string KADIN_SAC = "#7a4a2c", SPRINT_LACIVERT = "#2f4270";   // kadın halinde "Modelin rengi": dosyadaki kestane (Ponytail_Chestnut), saçın tamamında
         static Material SprintSacMalzeme(Color? c, bool parla)
         {
             string k = (c.HasValue ? ColorUtility.ToHtmlStringRGBA(c.Value) : "model") + (parla && c.HasValue ? "p" : ""); Material m;
