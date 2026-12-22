@@ -1,6 +1,6 @@
 // Ekran turu: dolap saçları (2026-12-22, yasin: "İkisine de başla"). `ekran/kisa-sac-*` dalı → `-bskip sac`. Tam Dolap turu her
 // saçı bir açıdan, saatlik turun sonunda çekiyordu; ten saçın içinden çıkıyor mu, bant ve şapka altında ne oluyor görünmüyordu.
-// Kareler: sac_<id>_on / _yan / _arka (vitrin, sabit açı), sac_bant_<id>, sac_sapka_<şapka>_<id>, sac_mac_<tip> (maç içi yakın plan).
+// Kareler: sac_<id>_on / _yan / _arka (vitrin, sabit açı), sac_bant_<id>, sac_sapka_<şapka>_<id>, sac_sapkatip_<şapka>_<tip>, sac_mac_<tip> (maç içi yakın plan).
 using System.Collections;
 using UnityEngine;
 using BirdieSmash.Core;
@@ -21,12 +21,17 @@ namespace BirdieSmash.Game
                 yield return SacKare("sac_" + o.id + "_on", 20); yield return SacKare("sac_" + o.id + "_yan", 90); yield return SacKare("sac_" + o.id + "_arka", 215);
                 VaryantSatir("sac=" + o.id, root.vitrin.Fig, null, SacBekle(o), null, ref t);
             }
-            foreach (var sp in new[] { "kep", "bere", "kedi", "fes" })
+            // Şapkaların saça oturması (SapkaOturus): bütün şapkalar üç saçla; saça oturanlar ve boyna inenler öbür bedenlerde de.
+            foreach (var id in new[] { "kisa", "kut_bob", "sprint" })
             {
-                if (Kozmetik.Bul(Kozmetik.SAPKA, sp) == null) continue;
-                ui.KarakterDene(Kozmetik.SAPKA, sp);
-                foreach (var id in new[] { "kisa", "afro", "kut_bob", "sprint" }) { ui.KarakterDene(Kozmetik.SAC, id); yield return Bekle(12); yield return SacKare("sac_sapka_" + sp + "_" + id, 20); }
+                ui.KarakterDene(Kozmetik.SAC, id); foreach (var sp in Kozmetik.Liste(Kozmetik.SAPKA)) if (sp.id != "yok") { ui.KarakterDene(Kozmetik.SAPKA, sp.id); yield return Bekle(12); yield return SacKare("sac_sapka_" + sp.id + "_" + id, 20); }
             }
+            ui.KarakterDene(Kozmetik.SAC, "kisa");
+            foreach (var tip in new[] { "kadin", "guclu", "uzun" })
+            {
+                ui.KarakterDene(Kozmetik.TIP, tip); foreach (var sp in new[] { "kep", "kedi", "fes", "kaktus", "tac", "mantar", "kirmizi_baslik", "hayalet", "balkabagi", "kapson", "demir", "ayi" }) { ui.KarakterDene(Kozmetik.SAPKA, sp); yield return Bekle(12); yield return SacKare("sac_sapkatip_" + sp + "_" + tip, 20); }
+            }
+            ui.KarakterDene(Kozmetik.TIP, null);
             ui.KarakterDene(Kozmetik.SAPKA, null); yield return Bekle(6);
             string b0 = Ayar.gear.bant; Ayar.gear.bant = "ter"; Ayar.GearHesap(); root.GorunumDegisti(); yield return Bekle(10);
             foreach (var id in new[] { "kazima", "afro", "pompadur", "iki_orgu", "ruzgar", "geriye" }) { ui.KarakterDene(Kozmetik.SAC, id); yield return Bekle(12); yield return SacKare("sac_bant_" + id, 20); }

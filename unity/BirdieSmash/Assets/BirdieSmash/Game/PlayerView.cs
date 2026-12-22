@@ -379,7 +379,7 @@ namespace BirdieSmash.Game
                 // (Aksesuar.Kur hayvan, Aksesuar.Bel). Çağıranın Gorunum'u değişmez: kopya üstünde ten ve saç ezilir.
                 var hv = !hakem && modelAd == "oyuncak" && gor != null && gor.tip != null ? Kozmetik.Bul(Kozmetik.TIP, gor.tip) : null; if (hv != null && hv.aks == null) hv = null;
                 tenDuz = hv != null; if (hv != null) { gor = gor.Kopya(); gor.ten = Renk(hv.renk); gor.sacModel = "kel"; }
-                tenAtlas = gor.ten; Varyant(gor); Paint(gor); kafaId = gor.kafa; if (!hakem) RaketSekil.Uygula(model, gor.kafa);   // ten önce: Varyant gövde atlasını Paint'ten önce bağlıyor
+                tenAtlas = TenAtlasi(gor); Varyant(gor); Paint(gor); kafaId = gor.kafa; if (!hakem) RaketSekil.Uygula(model, gor.kafa);   // ten önce: Varyant gövde atlasını Paint'ten önce bağlıyor
                 // 2026-11-01 (r115): ışın halesi çerçeve ağının kopyası; Paint içinde kurulunca kafa biçimi (kalp, elmas…) henüz uygulanmamıştı,
                 // hale oval kaldı ve kalp çerçevenin dışında ikinci bir halka gibi göründü. Hale biçimden sonra kurulur.
                 if (isinRenk.HasValue && kafa != null) IsinKur(isinRenk.Value);
@@ -394,7 +394,8 @@ namespace BirdieSmash.Game
                     string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => { var sg = SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp); if (sg != null) SacOturt(sg.transform, k, bd); };
                 }
                 bool sprintKadin = PrefabAdi == "oyuncak_kadin" && bantMeta != null && bantMeta.r > .12f;   // Sprint kadın (bant r .134): yüz 6–7 mm geride, Sprint saçı alçak
-                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, SacAg.Yeni(sc.aks) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac, gor.biyik, modelAd == "oyuncak" ? AcikSacId(gor) : null, sprintKadin ? .045f : 0, sprintKadin ? "kadin" : PrefabAdi == "oyuncak_uzun" ? "uzun" : null, modelAd == "oyuncak" ? (p, k) => SacOturt(p, k, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)) : (System.Action<Transform, Transform>)null);
+                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, SacAg.Yeni(sc.aks) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac, gor.biyik, modelAd == "oyuncak" ? AcikSacId(gor) : null, sprintKadin ? .045f : 0, sprintKadin ? "kadin" : PrefabAdi == "oyuncak_uzun" ? "uzun" : null, modelAd == "oyuncak" ? (p, k) => SacOturt(p, k, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)) : (System.Action<Transform, Transform>)null,
+                    y => SapkaOturus.Uygula(y, gor.sapka, sc, gor.sacModel == "sprint" && !sc.parcaGizle, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)));
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
@@ -607,6 +608,24 @@ namespace BirdieSmash.Game
             if (atlas == "oyuncak_govde") return TEN_HUCRE[2];
             return TEN_HUCRE[0];
         }
+        // 2026-12-22 gri ten: ortam ışığı mavi-yeşil (GameRoot ambientSkyColor #6f8590 = 1 : 1,2 : 1,3). Doygun ten bunu kaldırır; açık tonda
+        // (#f6d7c3) kırmızı fazlası ışığın mavi fazlasıyla birebir sıfırlanıyor, yüz kül grisi çıkıyordu (Dolap r532: doygunluk .21 → .02;
+        // Güçlü ve Uzun'un kendi teni 221,179,151 de aynı). Seçilen ton bir "ekranda görünecek renk": boyaya ışığın tersiyle yazılır,
+        // parlaklığı korunur. Sprint'in kendi rengi doygun, ona dokunulmaz; kürk (tenDuz) ton değil, aynen.
+        // Güç tonun solukluğuna göre: soluk tonda (doygunluk .25 altı) tam, doygun tonda yarıya yakın; ton açısı kaymasın (r573'te tam
+        // güçle bronz ve esmer 4° kızarmıştı), yeşil kanala dokunulmaz.
+        static readonly Color TEN_ISIK = new Color(.879f, 1, 1.11f);
+        public static Color TenIsik(Color c)
+        {
+            float mx = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), doy = mx > 0 ? (mx - Mathf.Min(c.r, Mathf.Min(c.g, c.b))) / mx : 0, g = Mathf.Lerp(1, .45f, Mathf.Clamp01((doy - .25f) / .25f));
+            var o = new Color(c.r / Mathf.Lerp(1, TEN_ISIK.r, g), c.g, c.b / Mathf.Lerp(1, TEN_ISIK.b, g));
+            float k = Mathf.Min((.299f * c.r + .587f * c.g + .114f * c.b) / Mathf.Max(.01f, .299f * o.r + .587f * o.g + .114f * o.b), .99f / Mathf.Max(o.r, .01f)); return new Color(o.r * k, o.g * k, o.b * k, 1);
+        }
+        Color? TenAtlasi(Gorunum g)
+        {
+            if (tenDuz || g == null) return g != null ? g.ten : null; if (g.ten.HasValue) return TenIsik(g.ten.Value);
+            return modelAdi == "oyuncak_guclu" || modelAdi == "oyuncak_uzun" ? TenIsik(TEN_HUCRE[0]) : (Color?)null;
+        }
         // Göz kapağının rengi: yüzün atlas hücresi (Blender'da baş bandı UV'lerinden sayıldı: üç tipte de 0),
         // oyuncu ten seçtiyse TenliAtlas'ın aynı oranıyla boyanmış hâli. r416: kapak AsilTen'i (kahverengi hücre) alıyordu.
         Color YuzTeni(string prefab)
@@ -700,7 +719,7 @@ namespace BirdieSmash.Game
         }
         void Paint(Gorunum g)
         {
-            tenAtlas = g.ten; boyaTx = modelAdi != null ? Resources.Load<Texture2D>("karakter/" + (SprintGovdeli(modelAdi) ? "oyuncak" : modelAdi) + "_boya") : null;
+            tenAtlas = TenAtlasi(g); boyaTx = modelAdi != null ? Resources.Load<Texture2D>("karakter/" + (SprintGovdeli(modelAdi) ? "oyuncak" : modelAdi) + "_boya") : null;
             // Dokulu modelde (Gerçekçi) forma = gövde dokusu × takım rengi + normal: forma dokusu açık gri gövde, koyu gri
             // yaka/raglan/kol ağzı; takım rengi gölgesi ve iki tonlu kesimiyle görünür. Doku yoksa eski düz renk birebir.
             // 2026-10-26 (oyun tasarımı incelemesi, r22 oyuncak_12/15: iki oyuncu da lacivert): oyuncak ailesinin _govde
@@ -750,7 +769,7 @@ namespace BirdieSmash.Game
                 if (g.bant.HasValue) M["bant"] = BoyaMalzeme(g.bant.Value, .2f);
                 if (g.bilek.HasValue) M["bilek"] = BoyaMalzeme(g.bilek.Value, .2f);
             }
-            if (g.ten.HasValue) M["ten"] = Kit.Lit(g.ten.Value, .3f); if (g.sac.HasValue) { M["sac"] = Kit.Lit(g.sac.Value, .2f); if (g.sacParla) Parlat(M["sac"]); } if (g.ayakkabi.HasValue) M["taban"] = Kit.Lit(g.ayakkabi.Value, .25f);
+            if (g.ten.HasValue) M["ten"] = Kit.Lit(tenAtlas.Value, .3f); if (g.sac.HasValue) { M["sac"] = Kit.Lit(g.sac.Value, .2f); if (g.sacParla) Parlat(M["sac"]); } if (g.ayakkabi.HasValue) M["taban"] = Kit.Lit(g.ayakkabi.Value, .25f);
             bool bantGizle = sacBantGizle;
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
@@ -1184,8 +1203,15 @@ namespace BirdieSmash.Game
             if (alt != null && aW > .01f) { var C = D(AltAd(alt)); if (C != null) { C.enabled = true; C.weight = aW; C.normalizedTime = ClipTime(alt, aPh); } }
             anim.Sample();
             for (int i = 0; i < tum.Length; i++) tum[i].enabled = false;
+            if (!ServisKlibi(a) && (w >= 1 || !ServisKlibi(b) && (cPay <= .001f || !ServisKlibi(c)))) ServisTopuGizle();   // b geçiş bitince de dolu kalır (w = 1): yalnız ağırlığı olan klip sayılır
             VekilDuzelt(false);
         }
+        // Servis topu (FBX vekili) yalnız servis kliplerinde görünür. Görünürlüğü klipte ölçek anahtarıdır; Unity boyunca değişmeyen ölçek
+        // eğrisini atıyor, boşta klibi topu küçültemiyordu. Servis atılmadan duruştan çıkınca (rakip ayrıldı, maç servis beklerken bitti)
+        // top yanağın yanında havada kalıyordu (r521/r534 sevinç kareleri). Servis klibi başlayınca ölçeği yine klip yazar.
+        static bool ServisKlibi(string k) { return k != null && k.StartsWith("serve", System.StringComparison.Ordinal); }
+        List<Transform> ServisTopu() { if (!tuyTopuBulundu && model != null) { tuyTopuBulundu = true; foreach (Transform c in model) if (c.name.StartsWith("Cone__") || c.name.StartsWith("Sphere__mantar")) tuyTopu.Add(c); } return tuyTopu; }
+        void ServisTopuGizle() { var l = ServisTopu(); for (int i = 0; i < l.Count; i++) if (l[i].localScale.x > .001f) l[i].localScale = Vector3.one * .0001f; }
 
         // Hakem: oturur (BWF: baş hakem file hizasında yüksek sandalyede, servis hakemi karşıda normal sandalyede; yasin build
         // 38 "hakemler yok": eskiden ayaklığın üstünde ayakta, sırtı korta dönüktü).
@@ -1818,8 +1844,7 @@ namespace BirdieSmash.Game
         void TopuElle()
         {
             if (!tuyEl || kKol == null || kKol[2] == null || model == null) return; tuyEl = false;
-            if (!tuyTopuBulundu) { tuyTopuBulundu = true; foreach (Transform c in model) if (c.name.StartsWith("Cone__") || c.name.StartsWith("Sphere__mantar")) tuyTopu.Add(c); }
-            var H = kKol[2]; Quaternion dq = H.rotation * Quaternion.Inverse(tuyLh0.rotation);
+            ServisTopu(); var H = kKol[2]; Quaternion dq = H.rotation * Quaternion.Inverse(tuyLh0.rotation);
             foreach (var t in tuyTopu)
             {
                 t.position = H.position + dq * (t.position - tuyLh0.position); t.rotation = dq * t.rotation;

@@ -41,12 +41,16 @@ namespace BirdieSmash.Game
         }
         // Tur botu rastgele vurduğu için smaç, sıçrama ve file önü sayıları seyrekti. Yalnız turda: enerji dolu tutulur, tepeden top sert
         // vurulur; henüz görülmeyen türden vuruşumda rakip uzak köşede donar, sayı benim olur. Skor maçı bitirmesin diye 5'te tutulur.
+        float botVurus = .2f;
         void TekrarAvi(System.Collections.Generic.HashSet<string> gorulen)
         {
             var M = root.match; if (M == null) return; M.energy = gorulen.Contains("Sicrama") ? 0 : 1; if (M.sc[0] > 5) M.sc[0] = 5; if (M.sc[1] > 5) M.sc[1] = 5;
             Reach R; bool ulas = M.ReachInfo(out R); SabitDt = ulas || (M.s != null && M.s.from == "me") || M.between ? 1f / 60 : 0;   // vuruşumun çevresi telefondaki gibi 60 Hz kaydedilir
+            botVurus = !gorulen.Contains("Sicrama") || !gorulen.Contains("Smac") ? 0 : .2f;   // smaç aranırken yalnız sert vurulur: tepeden smaç, alttan derin karşılama
             if (ulas && rng.NextDouble() < .12) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -260, speed = 2.4f, R = 40, dist = 8, side = 1 });
-            var s = M.s; if (s == null || s.from != "me") return; string t = s.type;
+            var s = M.s; bool smacYok = !gorulen.Contains("Sicrama") || !gorulen.Contains("Smac");
+            if (smacYok && M.icpt != null && M.icpt.who == "op") { M.icpt.kill = false; M.icpt.imza = null; M.icpt.opType = M.icpt.overhead ? "clear" : "lift"; }   // rakip derine havaya atsın ki tepeden vuruş gelsin (r534: dört sayı da file önündeydi)
+            if (s == null || s.from != "me") return; string t = s.vurus ?? s.type;
             string tur = t == "jump" ? "Sicrama" : t == "smash" ? "Smac" : t == "kill" || ((t == "drop" || t == "block") && M.me.y < Court.NET + 2.6f && M.me.y > Court.NET - 2.6f) ? "FileOnu" : null;
             if (tur == null || gorulen.Contains(tur)) return;
             float dx = s.landPred != null ? s.landPred.x : Court.MID; M.op.x = dx < Court.MID ? Court.CW - .6f : .6f; M.op.stun = 1;
@@ -102,7 +106,7 @@ namespace BirdieSmash.Game
                 }
                 if (say == 0) sb.AppendLine("tekrar: 900 sn'de tetiklenmedi (skor " + root.match.sc[0] + "–" + root.match.sc[1] + ")");
             }
-            SabitDt = 0; botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
+            SabitDt = 0; botVurus = .2f; botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
             File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
             yield return SevincCekimleri(sb); File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
             // ---- 3. patron girişi ----
