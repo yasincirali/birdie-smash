@@ -35,8 +35,8 @@ namespace BirdieSmash.EditorTools
         // 6: forma ağına desen UV'si (OnPostprocessModel). 7–8: ön yönü düzeltmesi (8: kemik ölçütü).
         // 9 (2026-11-29, yasin: "boyutu küçültebiliyor muyuz"): paylaşım geri açıldı; donmanın nedeni kök nesne adıydı (PlayerView.KlipleriBagla).
         // 10 (2026-12-21, Sprint III taban model): sp_*__forma ağlarının UV0'ı boya atlasını gösterir; desen UV'si UV2'ye yazılır.
-        // 13 (2026-12-22, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
-        public override uint GetVersion() { return 13; }
+        // 14 (2026-12-22, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
+        public override uint GetVersion() { return 14; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -180,7 +180,8 @@ namespace BirdieSmash.EditorTools
                 if (!gov[i]) return DUZ;
                 float x = (p[i].x - c.x) / Mathf.Max(1e-5f, y.x), d = (p[i].y - c.y) / Mathf.Max(1e-5f, y.y), a = Mathf.Min(Mathf.Atan2(Mathf.Abs(x), on ? Mathf.Max(d, 0) : Mathf.Max(-d, 0)) / (Mathf.PI / 2), 1), h = (p[i].z - mn.z) / Mathf.Max(1e-5f, mx.z - mn.z);
                 float z = .440f + (h - .30f) / .48f * .160f;   // görünen kuşak (h .30–.78) desenin göğüs bölümünü gösterir
-                return new Vector2((on ? .25f : .75f) + Mathf.Sign(x) * a * .21f, Mathf.Clamp((1.37f * z + .02f - .5f) * 2 + .06f, .19f, .96f));
+                float v = Mathf.Clamp((1.37f * z + .02f - .5f) * 2 + .06f, .19f, .96f), en = Mathf.Lerp(.21f, .165f, Yum(.50f, .62f, v));   // kol oyuğunun hizasında panel daralır: oyuğun kenarı kuşağın yanına düşmesin
+                return new Vector2((on ? .25f : .75f) + Mathf.Sign(x) * a * en, v);
             }
             // İlk kullanan yüz köşenin panelini belirler; öteki panelden de kullanılan yan köşe ağın sonuna eklenir. Ağ Clear edilmez: okunamaz
             // ağda Clear'dan sonra yazma reddediliyor, kuşak ve eldiven boş kalıyordu (r594). Ekleme tutmazsa kuşak yerinde kalır, yalnız yan dikiş bölünmez.
