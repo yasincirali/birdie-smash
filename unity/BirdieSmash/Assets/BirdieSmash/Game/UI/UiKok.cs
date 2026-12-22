@@ -916,7 +916,7 @@ namespace BirdieSmash.Game
                 var hap = new VisualElement(); hap.AddToClassList("sekme-hap"); hap.pickingMode = PickingMode.Ignore; Doku(hap, Ikonlar.JoleSariDuz); d.Add(hap);   // 2026-12-20 seçili sekmenin sarı hapı (YuzenSekme.cs)
                 var im = Ikon(ik[i], 24, s == gez.sekme ? SEKME_K3_SECILI : SEKME_K3); im.AddToClassList("sekme-ikon");   // 2026-11-29: etiketsiz, 24 → 28; 2026-12-20: 26 (hapın içinde adın yanında)
                 var kap = new VisualElement(); kap.AddToClassList("sekme-ikon-kap"); kap.pickingMode = PickingMode.Ignore; kap.Add(im); d.Add(kap);
-                string ad = L.T(SEKME_AD[i]); if (etiket) { var sy = Yazi(ad, 11, "sekme-yazi"); SatirSigdir(sy, .8f); d.Add(sy); }   // 2026-12-22 Konsept 03: ad hep görünür; uzun ad (ja "ワークショップ") sütuna sığmazsa %80'e kadar küçülür (r477)
+                string ad = L.T(SEKME_AD[i]); if (etiket) { var sy = Yazi(ad, 11, "sekme-yazi"); SekmeAdSigdir(d, sy); d.Add(sy); }   // 2026-12-22 Konsept 03: ad hep görünür; uzun ad (ja "ワークショップ") sütuna sığmazsa %70'e kadar küçülür (r477; r493: SatirSigdir etiketin kendi genişliğini ölçüp her adı kesiyordu)
                 var sad = Yazi(ad, 14, "sekme-ad"); sad.pickingMode = PickingMode.Ignore; d.Add(sad); sekmeAd[i] = sad;
                 d.AddManipulator(new Clickable(() => SekmeAc(s))); Erisim.Etiket(d, ad, "sekme", s == gez.sekme);
                 if (!etiket) SekmeBalonBagla(d, ad);
@@ -1351,6 +1351,21 @@ namespace BirdieSmash.Game
         static readonly Color GECE = new Color(0x12 / 255f, 0x35 / 255f, 0x76 / 255f, 1), INK_ = new Color(0x12 / 255f, 0x35 / 255f, 0x76 / 255f, 1);   // 2026-12-22 Konsept 03 (yasin: menüler bu görsellerin havasında): koyu lacivert #123576   // 2026-11-22 Stadyum Pop: kort mavisi #2659BE
         // 2026-12-22 Konsept 03: sekme simgesi koyu çubukta (#091F4A); seçili beyaz, diğerleri açık mavi #A9BEE8 (≈8:1).
         static readonly Color SEKME_K3_SECILI = Color.white, SEKME_K3 = new Color(0xA9 / 255f, 0xBE / 255f, 0xE8 / 255f, 1);
+        // Sekme adı sütun genişliğine sığdırılır (2026-12-22 Konsept 03, r493): ölçü sütunun (sekme düğmesi) genişliği, etiketin kendi
+        // genişliği değil (nowrap etiket metni kadar geniş, ona göre ölçmek hiç küçültmez). Taban 11 × K; en çok %70'e iner, sarma yok.
+        static void SekmeAdSigdir(VisualElement sutun, Label l)
+        {
+            float taban = l.style.fontSize.value.value;
+            sutun.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                float w = sutun.contentRect.width - 4; if (float.IsNaN(w) || w <= 8 || taban <= 0 || string.IsNullOrEmpty(l.text)) return;
+                float simdi = l.resolvedStyle.fontSize; if (float.IsNaN(simdi) || simdi <= 0) return;
+                var o = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                float gen = o.x * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
+                float hedef = Mathf.Max(taban * .7f, Mathf.Min(taban, Mathf.Floor(taban * w / gen * 2) / 2));
+                if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
+            });
+        }
         void OnDestroy() { if (salonRt != null) { salonRt.Release(); Destroy(salonRt); } }
 
         // Tam sayfa başı: "‹ Geri" (44 pt) + başlık.

@@ -1763,6 +1763,9 @@
 .kisa .k3-cizgi { display: none; }
 .kisa .dugme--k3ok, .buyuk-yazi .dugme--k3ok { padding-left: 14px; padding-right: 40px; }
 .kisa .k3-ok, .buyuk-yazi .k3-ok { right: 8px; }
+/* r493: büyük yazıda ok da kalkar (yuva sayfasında "Upgrade · 50 Feathers" hâlâ bölünüyordu) */
+.buyuk-yazi .k3-ok { display: none; }
+.buyuk-yazi .dugme--k3ok { padding-left: 16px; padding-right: 16px; }
 .cta { border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 5px; border-bottom-color: rgb(214, 151, 16); }
 
 /* ikincil düğme: düz lacivert, ince açık kenar */
