@@ -1,11 +1,12 @@
 """Menü dokunuş sesleri (2026-12-22, yasin: "güzel tok bir tıklama sesi ... ses mühendisi biri gibi üret").
 
 Kullanım (depo kökünden; numpy, scipy, ffmpeg):
-  python3 tool/ses/menu_tik.py A                 # Resources/ses/ui_*.wav dosyalarını A ailesiyle yeniden yazar (A, B, C)
-  python3 tool/ses/menu_tik.py A /tmp/deneme     # başka klasöre yazar
+  python3 tool/ses/menu_tik.py D                 # Resources/ses/ui_*.wav dosyalarını D ailesiyle yeniden yazar (A, B, C, K, T, D)
+  python3 tool/ses/menu_tik.py D /tmp/deneme     # başka klasöre yazar
 
 Aileler: A ahşap gövde + sert kauçuk tokmak · B sönümlü mekanik tuş (kızak, dibe vuruş, yayla geri dönüş) · C mantar + tel (ilk temas
-oyunun kendi raket kaydından, vurus_drop_1.ogg). Dışarıdan ses alınmadı.
+oyunun kendi raket kaydından, vurus_drop_1.ogg)
+· yasin A'yı seçti ve Birdie'ye özelleştirilmesini istedi: K mantarlı ahşap · D dengeli · T telli. Dışarıdan ses alınmadı.
 Yöntem: bir vurucu (kütle) doğrusal olmayan temasla (Hertz K·d^1,5, Hunt-Crossley sönümü) küçük bir gövdeye çarpar; gövde kiplerinin
 ivmesi (yayılan basınç) toplanır. Temas süresi, parlaklık ve varyant farkı çarpışmadan çıkar, zarf elle çizilmez.
 Türler: bas (birincil), pop (düğme/kart), sekme (sekme + çip), geri, kilit; her biri 3-6 varyant (Sfx.UiSes aynı örneği art arda çalmaz).
@@ -95,9 +96,23 @@ def C(tur,rng):
     g,tem=carp(olcek(MANTAR,p,max(q,.6),t),.0045*m,1.0e6*k*rng.uniform(.88,1.14),.5*v*rng.uniform(.95,1.05),rng,sure=.1,lam=.7,surt=.06,surtbant=(600,2200))
     s=temas_kaydi('vurus_drop_1.ogg',.62*p**.5*rng.uniform(.97,1.03),rng)
     return bin_((0,1,nrm(g)),(.2,.55*t,nrm(s))),tem
+# --- Birdie'ye özel ahşap (yasin 2026-12-22 23:23: "ahşap sesini kendimize göre özelleştirelim mi"): A'nın gövdesi, üstünde topun mantarı
+# (sönümü yüksek kısa gövde) ve raketin teli (oyunun kendi raket kaydının ilk teması, kısa kesilmiş). K mantarlı, T telli, D ikisinin dengesi.
+# Büyük düğme burada A'dakinden pes ve ağır; kapalı düğme telsiz.
+TURB=dict(TUR,bas=(.93,1.25,.9,1,1,1),pop=(1.05,.85,1.05,.9,.88,.95),sekme=(1.3,.5,1.35,.8,.72,.95),geri=(.82,1.15,.62,.85,.85,.6))
+KARISIM={'K':dict(mantar=.95,tel=.10,K=2.6e6,q=.72,surt=.05),'T':dict(mantar=.12,tel=.52,K=7e6,q=.95,surt=.12),'D':dict(mantar=.50,tel=.30,K=4.6e6,q=.85,surt=.08)}
+def ozel(h):
+    b=KARISIM[h]
+    def uret(tur,rng):
+        p,m,k,v,q,t=TURB[tur];j=lambda:rng.uniform(.88,1.14);w=.55*v*rng.uniform(.95,1.05)
+        g,tem=carp(olcek(AHSAP,p,q*b['q'],t),.0042*m,b['K']*k*j(),w,rng,sure=.13,surt=b['surt']*t,surtbant=(700,2600))
+        c,_=carp(olcek(MANTAR,1.12*p,max(q,.6),t),.0040*m,.8e6*k*j(),w,rng,sure=.06,lam=.8)
+        s=temas_kaydi('vurus_drop_1.ogg',.86*p**.5*rng.uniform(.98,1.02),rng,ms=30,lp=5200)
+        return bin_((0,1,nrm(g)),(0,b['mantar'],nrm(c)),(.15,b['tel']*(0 if tur=='kilit' else t),nrm(s))),tem
+    return uret
 # --- bitis: DC yok, yumusak bas/son, aile ici sabit yukseklik (telefon hoparloru suzgecinden sonra A50)
 HEDEF={'bas':-27.,'pop':-29.,'sekme':-32.,'geri':-30.5,'kilit':-34.}
-UZUN={'A':.135,'B':.115,'C':.085}
+UZUN={'K':.1,'T':.1,'D':.1,'A':.135,'B':.115,'C':.085}
 def bitir(x,aile,tur,rng):
     x=sg.sosfilt(sg.butter(2,110,'hp',fs=SR,output='sos'),x)
     n=int(UZUN[aile]*SR);x=np.concatenate([x,np.zeros(max(0,n-len(x)))])[:n]
@@ -105,7 +120,7 @@ def bitir(x,aile,tur,rng):
     x=x/np.abs(x).max();x=np.tanh(1.3*x)/np.tanh(1.3)   # hafif doyum: tepe iner, govde one gelir
     x=x*10**((HEDEF[tur]+rng.uniform(-.35,.35)-sesl(tel(x)))/20);x[0]=x[-1]=0;return x
 ADET={'bas':5,'pop':6,'sekme':5,'geri':4,'kilit':3}
-AILE={'A':A,'B':B,'C':C}
+AILE={'A':A,'B':B,'C':C,'K':ozel('K'),'T':ozel('T'),'D':ozel('D')}
 def yaz(p,x):
     with wave.open(p,'wb') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(np.round(x*32767),-32768,32767)).astype('<i2').tobytes())
 if __name__=='__main__':
