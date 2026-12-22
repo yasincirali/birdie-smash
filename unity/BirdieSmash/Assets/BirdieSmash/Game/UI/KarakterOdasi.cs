@@ -647,7 +647,7 @@ namespace BirdieSmash.Game
                 var du = Kozmetik.Durum(gr, Kozmetik.SAC, o.id, sec); string id = o.id; Texture2D ik; string durum = KozDurum(Kozmetik.SAC, o, du, out ik);
                 var k = Kart("sac-kare"); k.AddToClassList("dugme"); if (du == ModelDurum.Secili) k.AddToClassList("secili"); if (du == ModelDurum.Kilitli) k.AddToClassList("kilitli"); if (dn == o.id) k.AddToClassList("denenen");
                 if (sacGizli) k.style.opacity = .6f;
-                k.Add(Yazi(L.T(o.ad), 12, "kalin")); KucukResim(k, Kozmetik.SAC, id, ks++, 52);
+                { var ay = Yazi(L.T(o.ad), 12, "kalin"); SozcukSigdir(ay); k.Add(ay); } KucukResim(k, Kozmetik.SAC, id, ks++, 72);   // 2026-12-22 (r506): üçlü ızgara, uzun ad küçülür, harf ortasından bölünmez
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 11, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 2; dr.Add(i); }   // r55: " · deneniyor" dar kartta alta sarar
                 dr.Add(Yazi(du == ModelDurum.Kilitli ? L.T("Sv {0}", o.sv) : durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"));
                 k.AddManipulator(new Clickable(() => KozDokun(Kozmetik.SAC, id)));
@@ -900,7 +900,7 @@ namespace BirdieSmash.Game
                 var du = Kozmetik.Durum(gr, kat, o.id, sec); string id = o.id; Texture2D ik; string durum = KozDurum(kat, o, du, out ik);
                 var k = Kart("koz-kart"); k.AddToClassList("dugme"); k.AddToClassList("koz-kart--kisa"); if (du == ModelDurum.Secili) k.AddToClassList("secili"); if (du == ModelDurum.Kilitli) k.AddToClassList("kilitli"); if (dn == o.id) k.AddToClassList("denenen");
                 if (o.nadir == "mistik") k.AddToClassList("koz-kart--mistik");
-                k.Add(Yazi(L.T(o.ad), 14, "kalin")); if (resim) KucukResim(k, kat, id, ks++, 72);
+                { var ay = Yazi(L.T(o.ad), 14, "kalin"); SozcukSigdir(ay); k.Add(ay); } if (resim) KucukResim(k, kat, id, ks++, 72);   // 2026-12-22 (r506 th "ไม่ใส่เครื่องประดับ")
                 string nd = NadirAd(o.nadir); if (nd != null) k.Add(Yazi(nd, 12, "koz-nadir koz-nadir--" + o.nadir));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 13, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }
                 dr.Add(Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"));

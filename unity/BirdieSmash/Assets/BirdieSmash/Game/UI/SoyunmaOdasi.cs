@@ -895,7 +895,7 @@ namespace BirdieSmash.Game
                     var sk = sekmeKok[(int)gez.sekme]; if (sk != null && sk.panel != null) sk.schedule.Execute(() => Ayar.Kaydet()).StartingIn(0); else Ayar.Kaydet();
                 }
             }, "dugme--birincil");
-            dg.AddToClassList("yuva-dugme"); r.Add(dg);
+            dg.AddToClassList("yuva-dugme"); r.Add(dg); { var dy = dg.Q<Label>(null, "dugme-yazi"); if (dy != null) SozcukSigdir(dy); }   // 2026-12-22 (r506 büyük: "Upgrad/e · 50 Feathe/rs")
             Erisim.Etiket(kart, L.T(Y.ad) + ", " + sv + "/10", "metin");
             if (!tam) Onizle(kart, Y.k);
         }
