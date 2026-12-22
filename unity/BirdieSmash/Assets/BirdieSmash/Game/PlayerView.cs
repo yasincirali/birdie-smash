@@ -2546,33 +2546,44 @@ namespace BirdieSmash.Game
         // Buruşma: sayıyı kaybedince gözler sıkıca kapanır, ağız yassı gerilir, sonra yarı açılır (1,1 sn). Sevinç: gözler mutlu kısık,
         // ağız açık gülüş (kendi yüz mimiği olan sevinçte, örn. dil, ağız açılmaz). Hepsi en büyük değerle birleşir; kırpma en üstte.
         System.Random yuzRnd; float kirpSay = 1.2f, kirpT = -1, eforT = -1, burT = -1, oncekiSw; bool kirpIki; int yuzTop = -1;
-        const float KIRP_KAPA = .05f, KIRP_TUT = .03f, KIRP_AC = .08f, EFOR_SURE = .45f, BUR_SURE = 1.1f;
+        // 2026-12-22 (yasin: kapakların "hareketleri de garip durmamalı"): insan kırpması kapanışta hızlı, açılışta yavaş: kapanış .075,
+        // kalış .04, açılış .14 sn, ikisi de yumuşak (hızlanarak kapanır, yavaşlayarak açılır). Vuruş sürerken kırpma başlamaz (ertelenir).
+        const float KIRP_KAPA = .075f, KIRP_TUT = .04f, KIRP_AC = .14f, EFOR_SURE = .45f, BUR_SURE = 1.1f;
         static readonly HashSet<string> EFOR = new HashSet<string> { "smash", "jump", "rth", "bh_arka_smash", "kill", "bh_kill" };
         public float TaniKapak { get; private set; }
-        static float KirpEgri(float t) { return t < KIRP_KAPA ? t / KIRP_KAPA : t < KIRP_KAPA + KIRP_TUT ? 1 : Mathf.Clamp01(1 - (t - KIRP_KAPA - KIRP_TUT) / KIRP_AC); }
+        public static float KirpEgri(float t)
+        {
+            if (t < KIRP_KAPA) { float a = t / KIRP_KAPA; return a * a * (3 - 2 * a) * .35f + a * a * .65f; }   // hızlanarak iner
+            if (t < KIRP_KAPA + KIRP_TUT) return 1;
+            float b = Mathf.Clamp01((t - KIRP_KAPA - KIRP_TUT) / KIRP_AC); return 1 - b * b * (3 - 2 * b);           // yumuşak açılış
+        }
+        public static float KirpSure { get { return KIRP_KAPA + KIRP_TUT + KIRP_AC; } }
         void Yuz(Athlete o, Match M, float dt, string clip)
         {
             var y = mimik != null ? mimik.yuz : null; if (y == null || dt <= 0) return;
             if (yuzRnd == null) yuzRnd = new System.Random(GetInstanceID());
             float kirp = 0; kirpSay -= dt;
+            if (kirpT < 0 && kirpSay <= 0 && o.sw > 0) kirpSay = .12f;   // vuruşta topa bakar: kırpma vuruştan sonra
             if (kirpT < 0 && kirpSay <= 0) { kirpT = 0; kirpSay = 2.2f + (float)yuzRnd.NextDouble() * 3.4f; kirpIki = yuzRnd.NextDouble() < .15; }
             if (kirpT >= 0) { kirpT += dt; kirp = KirpEgri(kirpT); if (kirpT >= KIRP_KAPA + KIRP_TUT + KIRP_AC) { if (kirpIki) { kirpIki = false; kirpT = 0; } else kirpT = -1; } }
-            float k = 0, ac = 0, yay = 0;
+            float k = 0, ac = 0, yay = 0, kis = 0, sik = 0, gul = 0, cat = 0;   // kis/sik/gul/cat: şekil anahtarlı yüzde ayrı (kısık göz, sıkıca kapama)
             if (o.sw > 0 && oncekiSw <= 0 && clip != null && EFOR.Contains(clip)) eforT = 0; oncekiSw = o.sw;
-            if (o.jump > 0 && o.sw <= 0) { k = .35f; yay = .35f; }
-            if (eforT >= 0) { eforT += dt; float e = 1 - Evre(eforT, .1f, EFOR_SURE); k = Mathf.Max(k, .55f * e); ac = Mathf.Max(ac, .9f * e); if (eforT > EFOR_SURE) eforT = -1; }
+            if (o.jump > 0 && o.sw <= 0) { k = .35f; yay = .35f; kis = .55f; cat = .3f; }
+            if (eforT >= 0) { eforT += dt; float e = 1 - Evre(eforT, .1f, EFOR_SURE); k = Mathf.Max(k, .55f * e); ac = Mathf.Max(ac, .9f * e); kis = Mathf.Max(kis, .9f * e); cat = Mathf.Max(cat, .6f * e); if (eforT > EFOR_SURE) eforT = -1; }
             int top = M.sc[0] + M.sc[1]; if (yuzTop < 0 || top < yuzTop) yuzTop = top;
             if (top > yuzTop) { yuzTop = top; if (isMe != (M.server == "me") && M.ogr == null) burT = 0; }
             if (burT >= 0)
             {
                 burT += dt; float s1 = Zarf(burT, 0, .08f, .3f, .55f), s2 = Zarf(burT, .2f, .35f, .8f, BUR_SURE);
                 k = Mathf.Max(k, Mathf.Max(.95f * s1, .45f * s2)); yay = Mathf.Max(yay, Mathf.Max(.85f * s1, .5f * s2)); if (burT > BUR_SURE) burT = -1;
+                sik = Mathf.Max(sik, .95f * s1); kis = Mathf.Max(kis, .7f * s2); cat = Mathf.Max(cat, Mathf.Max(s1, .6f * s2));
             }
             if (sevT >= 0 && sevW > 0 && burT < 0 && !Bekleme(sevId) && sevId != "of" && sevId != "iyi_oyun")
             {
-                float a1, a2, a3, a4, a5; k = Mathf.Max(k, .38f * sevW);
+                float a1, a2, a3, a4, a5; k = Mathf.Max(k, .38f * sevW); kis = Mathf.Max(kis, .5f * sevW); gul = Mathf.Max(gul, .85f * sevW);
                 if (!MimikEgri(sevId, sevT, M.reduce, out a1, out a2, out a3, out a4, out a5)) ac = Mathf.Max(ac, .55f * sevW);
             }
+            if (Aksesuar.SekilVar(y)) { TaniKapak = Mathf.Max(kirp, sik); Aksesuar.YuzSekil(y, TaniKapak, kis, gul, ac * .8f, yay, cat, 0); return; }
             TaniKapak = Mathf.Max(k, kirp); Aksesuar.YuzAyar(y, TaniKapak, ac, yay);
         }
         // Ekran turu: yüzü zorla bir hâle getirir (kapak, açık ağız, yassı ağız); maçta çağrılmaz.
@@ -2581,7 +2592,11 @@ namespace BirdieSmash.Game
         public Transform YuzKok { get { var y = mimik != null ? mimik.yuz : null; return y != null ? y.kok : null; } }   // ekran turu: kamera başın baktığı yöne göre döner
         public bool YuzZorla(float k, float ac, float yay) { var y = mimik != null ? mimik.yuz : null; if (y == null) return false; Aksesuar.YuzYenile(y); Aksesuar.YuzAyar(y, k, ac, yay); return true; }
 
-        void LateUpdate() { if (mimik != null && mimik.kok != null && Time.frameCount > mimKare + 1 && mimik.kok.gameObject.activeSelf) mimik.kok.gameObject.SetActive(false); TopYigini(); EsyaKapat(); }
+        void LateUpdate() { if (mimik != null && mimik.kok != null && Time.frameCount > mimKare + 1 && mimik.kok.gameObject.activeSelf) { mimik.kok.gameObject.SetActive(false); Aksesuar.MimikSifirla(mimik); } TopYigini(); EsyaKapat(); }
+        // Şekil anahtarlı yüz (Sprint): sahne ve turlar için ifade. ad Aksesuar.KANAL'dan, w 0–1; yüz yoksa false.
+        public bool Ifade(string ad, float w) { return Aksesuar.Ifade(mimik != null ? mimik.yuz : null, ad, w); }
+        public void IfadeTemizle() { Aksesuar.IfadeTemizle(mimik != null ? mimik.yuz : null); }
+        public bool SekilYuzVar { get { return Aksesuar.SekilVar(mimik != null ? mimik.yuz : null); } }
 
         // ---- Antrenörün top yığını (2026-11-28, yasin: "sayı yerse … olduğu yerden elindeki toplardan yenisi ile servis atıp
         // devam ettirmeli", referans görsel: antrenör sol elinde üst üste dizili tüy toplar, sağında raket) ----
