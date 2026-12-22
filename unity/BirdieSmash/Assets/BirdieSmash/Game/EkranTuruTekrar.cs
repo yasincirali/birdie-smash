@@ -20,7 +20,7 @@ namespace BirdieSmash.Game
         IEnumerator SevincCekimleri(StringBuilder sb)
         {
             var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu; string saha0 = Ayar.saha;
-            foreach (var ad in new[] { "salon", "neon", "kulup", "sokak", "sampiyon", "online_rakip", "kayip" })
+            foreach (var ad in new[] { "salon", "sokak" })
             {
                 bool samp = ad == "sampiyon", rakip = ad == "online_rakip", kayip = ad == "kayip" || rakip; Ayar.saha = samp || kayip ? "salon" : ad;
                 if (samp) { var q = new Ilerleme(); for (int b = 0; b < 5; b++) q.tur[0][b] = 1; Ayar.ilerleme = q; Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(0, 5); } else { Ayar.kariyerModu = false; Ayar.kariyerSecim = -1; }
@@ -41,7 +41,7 @@ namespace BirdieSmash.Game
         }
         // Tur botu rastgele vurduğu için smaç, sıçrama ve file önü sayıları seyrekti. Yalnız turda: enerji dolu tutulur, tepeden top sert
         // vurulur; henüz görülmeyen türden vuruşumda rakip uzak köşede donar, sayı benim olur. Skor maçı bitirmesin diye 5'te tutulur.
-        float botVurus = .2f;
+        float botVurus = .2f; readonly StringBuilder smacGunluk = new StringBuilder();
         void TekrarAvi(System.Collections.Generic.HashSet<string> gorulen)
         {
             var M = root.match; if (M == null) return; M.energy = gorulen.Contains("Sicrama") ? 0 : 1; if (M.sc[0] > 5) M.sc[0] = 5; if (M.sc[1] > 5) M.sc[1] = 5;
@@ -50,6 +50,10 @@ namespace BirdieSmash.Game
             if (ulas && rng.NextDouble() < .12) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -260, speed = 2.4f, R = 40, dist = 8, side = 1 });
             var s = M.s; bool smacYok = !gorulen.Contains("Sicrama") || !gorulen.Contains("Smac");
             if (smacYok && M.icpt != null && M.icpt.who == "op") { M.icpt.kill = false; M.icpt.imza = null; M.icpt.opType = M.icpt.overhead ? "clear" : "lift"; }   // rakip derine havaya atsın ki tepeden vuruş gelsin (r534: dört sayı da file önündeydi)
+            {
+                PlayerView pv = root.TaniBen; if (pv != null && s != null && (s.from == "op" && s.t > .3f || s.from == "me" && s.t < .5f))
+                { Vector3 k = pv.TaniKafa, tp = Kit.W(s.x, s.y, s.z); smacGunluk.AppendLine("canli " + Time.frameCount + " " + s.from + " " + (s.vurus ?? s.type) + " t " + s.t.ToString("F3") + " klip " + pv.TaniKlip + " faz " + pv.TaniFaz.ToString("F3") + " sw " + M.me.sw.ToString("F2") + " don " + M.freeze.ToString("F2") + " jump " + M.me.jump.ToString("F2") + " prepT " + M.me.prepT.ToString("F2") + " kafa " + k.ToString("F2") + " top " + tp.ToString("F2") + " ara " + (k - tp).magnitude.ToString("F2") + " uzanW " + pv.TaniUzanW.ToString("F2") + " once " + pv.TaniUzanOnce.ToString("F2") + " sonra " + pv.TaniUzanSonra.ToString("F2")); }
+            }
             if (s == null || s.from != "me") return; string t = s.vurus ?? s.type;
             string tur = t == "jump" ? "Sicrama" : t == "smash" ? "Smac" : t == "kill" || ((t == "drop" || t == "block") && M.me.y < Court.NET + 2.6f && M.me.y > Court.NET - 2.6f) ? "FileOnu" : null;
             if (tur == null || gorulen.Contains(tur)) return;
@@ -62,7 +66,7 @@ namespace BirdieSmash.Game
             Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti();
             var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu;
             // ---- 1. sonuç kartı ----
-            foreach (var dl in new[] { "tr", "ja" })
+            foreach (var dl in new string[0])
             {
                 Ayar.dil = dl; var q = new Ilerleme(); for (int b = 0; b < 5; b++) q.tur[0][b] = 1; Ayar.ilerleme = q;
                 Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(0, 5);
@@ -82,7 +86,7 @@ namespace BirdieSmash.Game
             GameRoot.TekrarZorla = true; root.StartMatch(false, false, false); botAcik = true;
             {   // 2026-12-22 yayın kurgusu: her vuruş türünden bir tekrar (en çok 14 tekrar, 900 sn; r510: 300 sn'de yalnız ralli geldi, artık TekrarAvi eksik türe sayı kazandırır); silme, iki çekimin başı ve sonu
                 float t0 = Time.realtimeSinceStartup; var gorulen = new System.Collections.Generic.HashSet<string>(); int say = 0;
-                while (say < 14 && gorulen.Count < 4 && Time.realtimeSinceStartup - t0 < 900)
+                while (say < 14 && gorulen.Count < 3 && Time.realtimeSinceStartup - t0 < 900)
                 {
                     while (!root.TekrarAktif && root.ekran == Ekran.Oyun && Time.realtimeSinceStartup - t0 < 900) { TekrarAvi(gorulen); yield return null; }
                     SabitDt = 0; if (!root.TekrarAktif) break; say++;
@@ -91,7 +95,7 @@ namespace BirdieSmash.Game
                     if (!yeni) root.TekrarAtla();
                     else
                     {
-                        float[] es = { .02f, .2f, .36f, .55f, .75f, .92f }; int n = 0;
+                        float[] es = { .1f, .18f, .21f, .24f, .27f, .3f, .33f, .36f, .4f, .45f, .5f }; int n = 0;
                         foreach (var e in es)
                         {
                             float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < e && Time.realtimeSinceStartup - t1 < 60) yield return null;
@@ -108,8 +112,10 @@ namespace BirdieSmash.Game
             }
             SabitDt = 0; botVurus = .2f; botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
             File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
+            File.WriteAllText(Path.Combine(dir, "smac_gunluk.txt"), smacGunluk.ToString());
             yield return SevincCekimleri(sb); File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
             // ---- 3. patron girişi ----
+            if (File.Exists("/yok"))
             {
                 var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = 1; for (int b = 0; b < 5; b++) q.tur[1][b] = 1; Ayar.ilerleme = q;
                 Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(1, 5);
