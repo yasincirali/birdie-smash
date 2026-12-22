@@ -59,6 +59,12 @@ namespace BirdieSmash.Game
                 if (ol == .75f || ol == .6f || ol == 1f) yield return Cek("rk_doku_" + (int)(ol * 100)); Afis.TaniKapali = false;
             }
             Afis.TaniOlcek = 1;
+            foreach (int aa in new[] { 1, 2, 4 })
+            {
+                Afis.TaniAA = aa; ui.Kirlet(); yield return Bekle(12); float t0 = Time.realtimeSinceStartup; int n = 30; for (int i = 0; i < n; i++) yield return null;
+                rap.AppendLine("rekabet kare · kenar yumuşatma " + aa + "× (doku " + af.rt.antiAliasing + "×) · " + ((Time.realtimeSinceStartup - t0) / n * 1000).ToString("F1") + " ms (CI yazılım çizimi)"); yield return Cek("rk_aa_" + aa);
+            }
+            Afis.TaniAA = 0;
         }
         // `ekran/kisa-rekabetvideo-*`: oyunun kendi ekranından video kareleri (15 kare/sn, sabit adım, v_0000.jpg …) ve kare süresi ölçümü.
         IEnumerator RekabetVideo()
@@ -82,15 +88,15 @@ namespace BirdieSmash.Game
                 }
                 rap.AppendLine("video sahne bitti " + g + " " + mdl + " kare " + no);
             }
-            // Işık düzeyleri, telefon pikselinde (3×): anahtar / dolgu; üç rakip ve bir maskot. İlk sütun eski ışık.
-            yield return Boyut(1170, 2532);
-            foreach (var (g, mdl) in new[] { (0, ""), (1, ""), (5, ""), (3, "kedi") })
+            // Telefon pikselinde (3×) dört eşleşme; süzülen şapka (simit, hale, ufo) takan rakip sabit tohumla aranır.
+            yield return Boyut(1170, 2532); int th0 = Rakipler.Tohum;
+            foreach (var (g, mdl) in new[] { (0, ""), (1, ""), (5, ""), (3, "kedi"), (1, "simit") })
             {
-                Ayar.model = mdl == "" ? m0 : mdl; RekabetBasamak(g); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30);
-                foreach (var (a, d) in new[] { (1.25f, .55f), (1.7f, .8f), (2.1f, .9f), (2.1f, 1.3f) })
-                { af.anahtar.intensity = a; af.dolgu.intensity = d; af.Rek.Oynat("gozum", true); yield return RekabetIlerle(af, 1.5f); yield return Cek("rk_isik_" + g + "_" + Mathf.RoundToInt(a * 100) + "_" + Mathf.RoundToInt(d * 100)); }
-                af.anahtar.intensity = Afis.ANAHTAR_GUC; af.dolgu.intensity = Afis.DOLGU_GUC;
+                bool sp = mdl == "simit"; if (sp) for (int t = 0; t < 300; t++) { Rakipler.Tohum = t; var k = PlayerView.Rakip(Match.KariyerRakip(g), Color.white); if (k != null && PlayerView.ModelAd(k) == "oyuncak" && (k.sapka == "simit" || k.sapka == "hale" || k.sapka == "ufo")) { rap.AppendLine("rekabet süzülen şapka · tohum " + t + " " + k.sapka); break; } }
+                Ayar.model = mdl == "" || sp ? m0 : mdl; RekabetBasamak(g); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30);
+                af.Rek.Oynat("gozum", true); yield return RekabetIlerle(af, 1.5f); yield return Cek("rk_3x_" + g + "_" + (mdl == "" ? "sprint" : mdl));
             }
+            Rakipler.Tohum = th0;
             Ayar.model = m0; RekabetBasamak(1); ui.Kirlet(); yield return RekabetSure(ui, af);
             Ayar.ilerleme = p0; Ayar.dil = d0; Ayar.reduce = r0; af.TaniDt = -1; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
         }

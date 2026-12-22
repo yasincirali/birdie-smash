@@ -94,8 +94,13 @@ namespace BirdieSmash.Game
             foreach (var d in l) { var y = new Durus(d); y.v[Durus.RX] += d == CEVIR ? .12f : .24f; y.v[Durus.RX + 2] -= d == CEVIR ? .1f : .22f; if (d != CEVIR) y.v[Durus.RY] += .7f; r[d] = y; }
             return r;
         }
-        public Durus BenDurus { get { Durus d; return BEN_ES.TryGetValue(ben, out d) ? d : ben; } }
-        public Durus RakipDurus { get { Durus d; return RAKIP_ES.TryGetValue(rakip, out d) ? d : rakip; } }
+        // Tüycük (r652): gövdesi baş ve göğüs bir arada; kavuşan kollar ağzını, raketin sapı gözünü örtüyordu. Kavuşuk duruşların yerine eli belinde durur.
+        public bool benTuycuk, rakipTuycuk;
+        static readonly Dictionary<Durus, Durus> TUY = new Dictionary<Durus, Durus> { { KAVUS, YASLI }, { KOLLAR, YASLI }, { YAN, new Durus(YASLI).Don(-24, -3).Yuz(UKALA) }, { RED, new Durus(DIK).Bas(-3, 0, 4).Yuz(KIBIR) },
+            { SANA, new Durus(DIK).Bas(-2, 0, 5).Acik(1).Yuz(new Ifade { kisik = .5f, kasSol = 1 }) } };
+        static readonly Dictionary<Durus, Durus> TUY_BEN = new Dictionary<Durus, Durus>(TUY) { [YAN] = new Durus(YASLI).Don(24, 3).Yuz(UKALA) };
+        public Durus BenDurus { get { Durus d, t = benTuycuk && TUY_BEN.TryGetValue(ben, out d) ? d : ben; return BEN_ES.TryGetValue(t, out d) ? d : t; } }
+        public Durus RakipDurus { get { Durus d, t = rakipTuycuk && TUY.TryGetValue(rakip, out d) ? d : rakip; return RAKIP_ES.TryGetValue(t, out d) ? d : t; } }
 
         struct Satir { public float t; public bool acan; public Durus d; public int is_; }   // is_: 1 sol, 2 sağ ayakla tepinme
         class Atisma { public string ad; public float sure; public Satir[] s; }

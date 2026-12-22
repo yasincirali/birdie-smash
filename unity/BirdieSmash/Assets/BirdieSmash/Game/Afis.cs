@@ -74,7 +74,7 @@ namespace BirdieSmash.Game
         {
             // 2026-12-23: 16 bit derinlik ve .1 m yakın düzlemde iris göz akıyla titreşiyordu (z çakışması: gözbebeği çizgili, beyazımsı);
             // 24 bit, yakın düzlem 2 m. Kenar yumuşatma Dolap vitriniyle aynı (4×): saç ve kol kenarı tırtıklıydı.
-            return new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "afis", antiAliasing = Kalite.Basamak == 2 ? 4 : Kalite.Basamak == 1 ? 2 : 1, memorylessMode = RenderTextureMemoryless.MSAA | RenderTextureMemoryless.Depth };   // çok örnekli tampon karo belleğinde
+            return new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "afis", antiAliasing = TaniAA > 0 ? TaniAA : Kalite.Basamak == 2 ? 4 : Kalite.Basamak == 1 ? 2 : 1, memorylessMode = RenderTextureMemoryless.MSAA | RenderTextureMemoryless.Depth };   // çok örnekli tampon karo belleğinde
         }
         // 2026-10-31 (inceleme 31 Eki 12:10 madde 1): RT sabit 640×748 idi; kahraman alanı 3× ekranda ~1,75 kat büyütülüp
         // bulanıklaşıyordu (Dolap vitrinindeki sorunun aynısı). RT artık kutunun ekran pikseli boyunda, en-boy 640:748 sabit
@@ -85,7 +85,7 @@ namespace BirdieSmash.Game
             if (float.IsNaN(ph) || ph < 64 || float.IsNaN(asp) || asp <= 0) return; ph *= TaniOlcek;
             float ust = Kalite.Basamak == 2 ? 1600 : Kalite.Basamak == 1 ? 1280 : 768;
             int h = Mathf.RoundToInt(Mathf.Min(ph, ust)), w = Mathf.RoundToInt(h * asp);
-            if (rt != null && Mathf.Abs(h - rt.height) < rt.height * .06f && Mathf.Abs(w - rt.width) < rt.width * .06f) { Projeksiyon(); return; }
+            if (rt != null && (TaniAA == 0 || rt.antiAliasing == TaniAA) && Mathf.Abs(h - rt.height) < rt.height * .06f && Mathf.Abs(w - rt.width) < rt.width * .06f) { Projeksiyon(); return; }
             var eski = rt; rt = YeniRt(w, h); kam.targetTexture = rt;
             if (eski != null) { eski.Release(); Destroy(eski); }
             Projeksiyon();
@@ -136,6 +136,7 @@ namespace BirdieSmash.Game
             }
             var rg = rakipSt != null ? PlayerView.Rakip(rakipSt, rakipForma) : null; if (rg != null && System.Array.IndexOf(YUZ_ORTEN, rg.sapka) >= 0) rg.sapka = null;
             bool ikiz = rg != null && PlayerView.ModelAd(rg) == Ayar.model; string rk = rakipSt == null ? "" : (ikiz ? "ikiz " : "") + PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null; TaniRakip = rakipSt != null ? rakipSt.isim : null;
+            rek.benTuycuk = Ayar.model == "tuycuk"; rek.rakipTuycuk = rg != null && PlayerView.ModelAd(rg) == "tuycuk";
             if (rk != rakipAnah)
             {
                 if (rakip != null) { rakip.Sil(); rakip = null; }
@@ -230,7 +231,7 @@ namespace BirdieSmash.Game
         }
         const float KONTUR_BEN = 4.2f, KONTUR_RAKIP = 6.5f;
         // 2026-12-23: figürler menüdeki kahramana göre karanlıktı (yanak 106, kahraman anahtarı 2.1 ve sıcak beyaz). Aynı sıcak ton, aynı yön.
-        public static Color ANAHTAR = new Color(1f, .93f, .84f), DOLGU = new Color(1f, .96f, .9f); public static float ANAHTAR_GUC = 2.1f, DOLGU_GUC = .9f;
+        public static Color ANAHTAR = new Color(1f, .93f, .84f), DOLGU = new Color(1f, .96f, .9f); public static float ANAHTAR_GUC = 2.1f, DOLGU_GUC = 1.3f;
         static float Agirlik(float t, float d) { return t < 0 ? 0 : Mathf.Clamp01(Mathf.Min(t / .2f, (d - t) / .3f)); }
         // Durağan afiş çizilmez (2026-10-27 performans turu 2): hareketi azaltta figürler durur (ph ilerlemez, ShowPoz örneklemez)
         // ama kamera her karede iki derili figürü üç piksel ışıkla 640×748 MSAA RT'ye yeniden çiziyordu. Poz ya da figür
@@ -242,7 +243,7 @@ namespace BirdieSmash.Game
         public bool Dondur;
         // Ekran turu: TaniDt ≥ 0 iken gerçek zaman yerine o adım; TaniAdim sahneyi sabit adımla ilerletir ve bir kare çizdirir.
         public static bool TaniKapali;   // yalnız ekran turu: sahnenin kendi çizim payı ölçülür (UiKok Dondur'u her karede geri açıyor)
-        public static float TaniOlcek = 1;   // yalnız ekran turu: doku boyunun akıcılığa etkisi ölçülür
+        public static int TaniAA; public static float TaniOlcek = 1;   // yalnız ekran turu: doku boyunun akıcılığa etkisi ölçülür
         public float TaniDt = -1; public string TaniRakip { get; private set; }
         public void TaniAdim(float dt) { adimBirik = 0; Goster(dt); durgun = 0; sonPh = ph; kam.enabled = true; }
         void Update()
