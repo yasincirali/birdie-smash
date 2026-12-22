@@ -132,7 +132,7 @@ namespace BirdieSmash.Game
         // Menü müziği: Resources/ses/menu_muzik.ogg (2026-12-22, yasin "daha profesyonel bişey koyalım", seçimi "Touch of Funk", JMHBM, CC BY 4.0;
         // atıf Lisanslar ekranında). menude GameRoot'tan: menüdeyken ve perde menüyü örtmüyorken. Düzey .3: dosya -18 LUFS; telefon
         // hoparlöründe eski müzikle aynı yükseklikte, düğme sesleri üstünde kalır (ölçüm: ses/muzik/OKU.md).
-        public System.Func<bool> menude; AudioSource muzik; ResourceRequest muzikIstek; float muzikDuzey, digerT; bool muzikCalar, digerCaliyor;
+        public System.Func<bool> menude; AudioSource muzik; ResourceRequest muzikIstek; float muzikDuzey, digerT; int muzikYer; bool muzikCalar, digerCaliyor;
         const float MUZIK_DUZEY = .3f;
         readonly Dictionary<string, AudioClip[]> vses = new Dictionary<string, AudioClip[]>(); readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
         static readonly int[] PENTA = { 0, 2, 4, 7, 9 };
@@ -684,8 +684,13 @@ namespace BirdieSmash.Game
             muzikDuzey += ((ac ? MUZIK_DUZEY * (Ayar.muzikAz ? .45f : 1f) : 0) - muzikDuzey) * (1 - Mathf.Exp(-dt / (ac ? .8f : .35f)));
             if (ac && !muzikCalar) { if (muzik.time > 0) muzik.UnPause(); else muzik.Play(); muzikCalar = true; }
             else if (!ac && muzikCalar && muzikDuzey < .002f) { muzik.Pause(); muzikCalar = false; muzikDuzey = 0; }
+            // Arama ya da kulaklık değişimi ses motorunu yeniden başlatırsa çalan kaynak durur: kaldığı yerden sürer.
+            else if (ac && !muzik.isPlaying) { muzik.Play(); muzik.timeSamples = muzikYer; }
+            if (muzik.isPlaying) muzikYer = muzik.timeSamples;
             muzik.volume = muzikDuzey;
         }
+        // Ekran turu (EkranTuruMuzik.cs): kulakla duyulamayan ortamda müziğin hâli.
+        public AudioSource MuzikKaynagi { get { return muzik; } }
         void OnApplicationFocus(bool odak) { if (odak) digerT = 0; }
         // Maç sayısında salon susar (GameRoot.SalonCanli). 2026-11-11 inceleme #1: Hit her vuruşta crowdHedef'i yeniden yazdığı
         // için sessizlik yalnız servis beklerken sürüyor, ralli uzadıkça uğultu ve "Ooo" geri geliyordu; bayrak açıkken Hit
