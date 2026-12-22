@@ -36,7 +36,9 @@ namespace BirdieSmash.Game
         static readonly Vector3 YER = new Vector3(700, 0, 0);   // Portre +600, Vitrin +500, Afiş −500
         const int SINIR = 6;
         const float FOV = 26, BAKIS = 7, PAY = .045f;   // dikey görüş, aşağıdan yukarı bakış (°), kenar payı (kare oranı)
-        const float SMAC_U = .46f, SMAC_YON = 40, SMAC_BAKIS = -8;   // temas anı (.47), üç çeyrek yön, kamera hafif üstten (yüz görünsün)
+        // 2026-12-22 (yasin ekranı, Şampiyon yolu: "bilek fazla kırık"): .46 temastan hemen önceydi, raket başın arkasında, bilek kanca
+        // gibi geriye bükük. Tarama r566 (u .40–.66, dört smaç, iki model): .50 temas anı, kol yukarı uzanmış, bilek düz; yüz yine görünür.
+        const float SMAC_U = .50f, SMAC_YON = 40, SMAC_BAKIS = -8;   // temas anı (.47), üç çeyrek yön, kamera hafif üstten (yüz görünsün)
         const float SMAC_BAS = .35f;    // PlayerView.ShowSmac döngü başı (hazırlık)
         const string KAYIP = "nefes";
         const int KENAR = 3;            // kenar şeridi (piksel, 540 genişlikte)
