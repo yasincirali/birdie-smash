@@ -165,6 +165,20 @@ namespace BirdieSmash.Game
             if (silmeT == 1 && (tekrarBekle || TekrarAktif && cekimNo > 0 && kurgu.sure - tekrarT <= SILME)) return;   // tam örtülü bekler: sahne birazdan değişecek
             silmeT = silmeT < 1 ? Mathf.Min(1, silmeT + dt / SILME) : silmeT + dt / SILME; if (silmeT >= 2) silmeT = -1;
         }
+        // Çekim ışığı (r510): güneş yakın dipten geldiği için kameraya (fileye) dönen yüzler karanlıkta kalıyordu. Yayındaki kamera üstü
+        // yumuşak dolgu gibi: kameranın yönünden, 18° yukarıdan, gölgesiz, "önemsiz" ışık (küresel harmonikle, ek çizim geçişi yok).
+        // Yalnız tekrar ve sevinç çekimlerinde açık; parlama yapmaz, topu ve zemini az etkiler.
+        Light cekimIsik;
+        void CekimIsigi(bool acik)
+        {
+            if (!acik) { if (cekimIsik != null && cekimIsik.enabled) cekimIsik.enabled = false; return; }
+            if (cekimIsik == null)
+            {
+                var g = new GameObject("cekim_isik"); g.transform.SetParent(transform, false); cekimIsik = g.AddComponent<Light>(); cekimIsik.type = LightType.Directional;
+                cekimIsik.shadows = LightShadows.None; cekimIsik.renderMode = LightRenderMode.ForceVertex; cekimIsik.color = new Color(1, .97f, .92f);
+            }
+            cekimIsik.enabled = true; cekimIsik.intensity = TekrarAktif ? .55f : .85f; cekimIsik.transform.rotation = Quaternion.Euler(18, cam.transform.eulerAngles.y, 0);
+        }
         void TekrarKamera(ref Vector3 p, ref Quaternion q, ref float tv, ref float kay, ref bool cekimde)
         {
             if (!TekrarAktif || kurgu == null) return;

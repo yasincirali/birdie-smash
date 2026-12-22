@@ -39,6 +39,17 @@ namespace BirdieSmash.Game
             }
             Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1; Ayar.saha = saha0; root.SahaDegisti();
         }
+        // Tur botu rastgele vurduğu için smaç, sıçrama ve file önü sayıları seyrekti. Yalnız turda: enerji dolu tutulur, tepeden top sert
+        // vurulur; henüz görülmeyen türden vuruşumda rakip uzak köşede donar, sayı benim olur. Skor maçı bitirmesin diye 5'te tutulur.
+        void TekrarAvi(System.Collections.Generic.HashSet<string> gorulen)
+        {
+            var M = root.match; if (M == null) return; M.energy = 1; if (M.sc[0] > 5) M.sc[0] = 5; if (M.sc[1] > 5) M.sc[1] = 5;
+            Reach R; if (M.ReachInfo(out R) && rng.NextDouble() < .12) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -260, speed = 2.4f, R = 40, dist = 8, side = 1 });
+            var s = M.s; if (s == null || s.from != "me") return; string t = s.type;
+            string tur = t == "jump" ? "Sicrama" : t == "smash" ? "Smac" : t == "kill" || ((t == "drop" || t == "block") && M.me.y < Court.NET + 2.6f && M.me.y > Court.NET - 2.6f) ? "FileOnu" : null;
+            if (tur == null || gorulen.Contains(tur)) return;
+            float dx = s.landPred != null ? s.landPred.x : Court.MID; M.op.x = dx < Court.MID ? Court.CW - .6f : .6f; M.op.stun = 1;
+        }
         IEnumerator TekrarTuru()
         {
             var sb = new StringBuilder("=== sonuç kartı, anlık tekrar, patron girişi (ekran/kisa-tekrar)\n");
@@ -64,11 +75,11 @@ namespace BirdieSmash.Game
             File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
             // ---- 2. anlık tekrar ----
             GameRoot.TekrarZorla = true; root.StartMatch(false, false, false); botAcik = true;
-            {   // 2026-12-22 yayın kurgusu: her vuruş türünden bir tekrar (en çok 6 tekrar, 300 sn); silme, iki çekimin başı ve sonu
+            {   // 2026-12-22 yayın kurgusu: her vuruş türünden bir tekrar (en çok 14 tekrar, 600 sn; r510: 300 sn'de yalnız ralli geldi, artık TekrarAvi eksik türe sayı kazandırır); silme, iki çekimin başı ve sonu
                 float t0 = Time.realtimeSinceStartup; var gorulen = new System.Collections.Generic.HashSet<string>(); int say = 0;
-                while (say < 6 && gorulen.Count < 4 && Time.realtimeSinceStartup - t0 < 300)
+                while (say < 14 && gorulen.Count < 4 && Time.realtimeSinceStartup - t0 < 600)
                 {
-                    while (!root.TekrarAktif && root.ekran == Ekran.Oyun && Time.realtimeSinceStartup - t0 < 300) yield return null;
+                    while (!root.TekrarAktif && root.ekran == Ekran.Oyun && Time.realtimeSinceStartup - t0 < 600) { TekrarAvi(gorulen); yield return null; }
                     if (!root.TekrarAktif) break; say++;
                     string tani = root.TekrarTani, tur = tani.Split(' ')[0]; bool yeni = gorulen.Add(tur);
                     sb.AppendLine("tekrar " + say + ": " + tur + " · neden " + root.TekrarNeden + " · ralli " + root.TekrarRalli + " · skor " + root.match.sc[0] + "–" + root.match.sc[1] + (yeni ? "" : " · görüldü, kare yok"));
@@ -88,7 +99,7 @@ namespace BirdieSmash.Game
                     if (say == 1) { yield return Bekle(3); yield return Cek("tekrar_sonra_canli"); }
                     sb.AppendLine("  tekrar bitti · maç sürüyor " + (root.ekran == Ekran.Oyun));
                 }
-                if (say == 0) sb.AppendLine("tekrar: 300 sn'de tetiklenmedi (skor " + root.match.sc[0] + "–" + root.match.sc[1] + ")");
+                if (say == 0) sb.AppendLine("tekrar: 600 sn'de tetiklenmedi (skor " + root.match.sc[0] + "–" + root.match.sc[1] + ")");
             }
             botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
             File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());

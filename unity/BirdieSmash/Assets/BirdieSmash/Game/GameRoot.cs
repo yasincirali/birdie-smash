@@ -1525,7 +1525,7 @@ namespace BirdieSmash.Game
             if (shake > .01f) { float tt = Time.unscaledTime * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
             GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); float kkay = camK; bool cekimde = false;
-            ZaferKamera(dt, ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt);
+            ZaferKamera(dt, ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde);
             cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay);
         }
 
@@ -1643,7 +1643,7 @@ namespace BirdieSmash.Game
             bool rakip = RakipZafer;
             if (!ZaferVar && !rakip)
             {
-                if (zaferCekim > 0) CourtView.YakinUc(false);
+                if (!TekrarAktif) CourtView.YakinUc(false);   // KadrajSifirla çekim numarasını önce sıfırlayabilir: numaraya bakılmaz (r510: menüde açık kalıyordu)
                 zaferT = zaferT2 = 0; zaferCekim = 0; zaferKart = 0; me.zaferBak = null; if (op != null) op.zaferBak = null; zaferAn0 = -1; return;
             }
             if (!paused) { zaferT += dt; zaferT2 += dt; } zaferKart = ekran == Ekran.Bitti ? zaferKart + 1 : 0;
@@ -1653,7 +1653,7 @@ namespace BirdieSmash.Game
             if (c > zaferCekim) { zaferCekim = c; zaferT2 = 0; CourtView.YakinUc(true); }
             ZaferInis(rakip); if (zaferCekim == 0) return;
             // Kahraman ve rakibin iki çekimi tam kadraj; kendi portrem kartın üstündeki bantta (Hud ölçer).
-            bool tam = zaferCekim == 1 || rakip; float ust = tam || hud == null ? .14f : hud.zaferUst, alt = tam ? .88f : hud != null ? hud.zaferAlt : .4f;
+            bool tam = zaferCekim == 1 || rakip; float ust = tam || hud == null ? .14f : hud.zaferUst, alt = tam ? .88f : (hud != null ? hud.zaferAlt : .4f) - .02f;   // kartın üstündeki zemin geçişi ayakkabının üstüne binmesin (r510)
             TekrarKurgu.V kp, kb; ZaferKurgu.Kamera(ZaferAyak(rakip), rakip ? -1 : 1, zaferCekim, zaferT2, !rakip && ZaferSampiyon, Ayar.reduce, ust, alt, EkranOran, out kp, out kb, out tv, out kay);
             p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); cekimde = true;
         }

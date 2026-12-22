@@ -63,21 +63,18 @@ namespace BirdieSmash.Game
             // duvarlar: yakın dip (uzaktakinin aynısı) ve iki yan
             var geri = new GameObject("dip_duvar").transform; geri.SetParent(don, false); geri.localPosition = Kit.W(0, -YAKIN_DUVAR, 0) - Kit.W(0, 0, 0);
             ArkaPlan(geri, saha);
-            bool resim = CevreTur >= 0 && Resources.Load<Texture2D>("ui/mekan_" + (CevreTur + 1)) != null;
-            Color ta, tb; if (resim) { ta = Kit.Hex(MEKAN_ZEMIN[Mathf.Min(CevreTur, MEKAN_ZEMIN.Length - 1)][1]); tb = Kit.Hex(MEKAN_DOLGU[Mathf.Min(CevreTur, MEKAN_DOLGU.Length - 1)]) * .32f; tb.a = 1; }
-            else { string[] ar; if (!ARKA.TryGetValue(saha, out ar)) ar = ARKA["salon"]; var cr = CevreRenk(saha); if (cr != null) ar = cr; ta = Kit.Hex(ar[0]); tb = Kit.Hex(ar[1]); }
-            var dt = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; for (int i = 0; i < 64; i++) dt.SetPixel(0, i, Color.Lerp(ta, tb, Mathf.SmoothStep(0, 1, i / 63f))); dt.Apply(false, true);
-            var dm = Kit.Clear(Color.white, dt); float xd = T.komsu ? YAN_DUVAR_KULUP : YAN_DUVAR, z0 = -(Court.L / 2 + 3.6f + YAKIN_DUVAR), z1 = Court.L / 2 + 3.6f;
-            bool kat = !resim && saha != "park" && saha != "sokak" && saha != "kulup"; Material km = kat ? Kit.Clear(Color.white, KalabalikYumusakTex(saha)) : null;
+            // Yan duvarlar uzak duvarın aynısı (r510: düz koyu duvar çekimin üst yarısını boş bırakıyordu): dönmüş kökte, köşede boşluk
+            // kalmasın diye boyuna %7 geniş. Kulüpte komşu kortların dışında.
+            bool resim = CevreTur >= 0 && Resources.Load<Texture2D>("ui/mekan_" + (CevreTur + 1)) != null; float xd = T.komsu ? YAN_DUVAR_KULUP : YAN_DUVAR, z0 = -(Court.L / 2 + 3.6f + YAKIN_DUVAR), z1 = Court.L / 2 + 3.6f;
+            bool kat = !resim && saha != "park" && saha != "sokak" && saha != "kulup"; Material km = kat ? Kit.Clear(Color.white, KalabalikYumusakTex(saha)) : null; Vector3 b = new Vector3(22 * .92f, 1.8f, 1);
             foreach (int yan in new[] { -1, 1 })
             {
-                var y = new GameObject("yan_duvar").transform; y.SetParent(kok, false); y.localPosition = new Vector3(yan * xd, 0, (z0 + z1) / 2); y.localRotation = Quaternion.Euler(0, yan * 90, 0);   // Quad'ın görünen yüzü −z: korta döner
-                Kit.Prim(PrimitiveType.Quad, "duvar", y, new Vector3(0, 4.3f, 0), new Vector3(z1 - z0, 9, 1), dm);
-                if (kat) Kit.Prim(PrimitiveType.Quad, "ikinci_kat_yumusak", y, new Vector3(0, 3.4f, -.05f), new Vector3((z1 - z0) * .94f, 1.8f, 1), km);
+                var y = new GameObject("yan_duvar").transform; y.SetParent(kok, false); y.localRotation = Quaternion.Euler(0, yan * 90, 0); y.localScale = new Vector3((z1 - z0) / 22f, 1, 1);
+                y.localPosition = new Vector3(yan * (xd - z1), 0, (z0 + z1) / 2); ArkaPlan(y, saha);   // uzak duvar yerelde z = z1'de; 90° dönünce x = ±xd
+                if (kat) Kit.Prim(PrimitiveType.Quad, "ikinci_kat_yumusak", y, Kit.W(Court.MID, -3.6f + .05f + .025f, 3.4f), b, km);
             }
             if (kat)
             {   // uzak ve yakın dipteki ikinci kat: noktalı dokunun önüne yumuşağı (UstSalon: z 2,5–4,3; duvardan 2 cm önde)
-                Vector3 b = new Vector3(22 * .92f, 1.8f, 1);
                 Kit.Prim(PrimitiveType.Quad, "ikinci_kat_yumusak", kok, Kit.W(Court.MID, -3.6f + .05f + .025f, 3.4f), b, km); Kit.Prim(PrimitiveType.Quad, "ikinci_kat_yumusak", geri, Kit.W(Court.MID, -3.6f + .05f + .025f, 3.4f), b, km);
             }
             kok.gameObject.SetActive(false);
