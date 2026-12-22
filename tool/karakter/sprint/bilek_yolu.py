@@ -6,6 +6,7 @@
 # hızlanır, sonra yavaşlar. 2) dirseğin omuz-bilek ekseni çevresindeki yeri bütün klip için birlikte seçilir (Viterbi): bilek koni içinde, kol
 # gövde ve başın dışında, sıçrama yok. 3) önkol dönüşü dirsekle bilek arasında paylaşılır. Temas anındaki el, raket yeri ve yönü, klibin iki ucu,
 # süreler ve öbür bütün kemikler değişmez. Yalnız upperarm_r, lowerarm_r, hand_r ve raket_pivot döner.
+#   HAZIR=<çözülmüş.fbx> ile çözmeden, klipleri o dosyadan yeni FBX'e taşır (~1 dk).
 import sys, os, json, math, re, bpy, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agkit import *
@@ -35,6 +36,7 @@ def surekli(q):
     return q
 def ara(t, tk, X):   # doğrusal ara değer (dördeyde sonra normlanır)
     return np.stack([np.interp(t, tk, X[:, j]) for j in range(X.shape[1])], 1)
+HARIC = {'bh_over', 'bh_drop'}   # yalnız arka saha backhand klibi olmayan modele düşen eski klipler (Core/Match.cs BH_ESKI): oyunda görünmüyor, dokunma
 GUC = {'smash', 'jump', 'clear', 'rth', 'kill', 'drive', 'low', 'bh_over', 'bh_drive', 'bh_kill', 'bh_low', 'bh_arka_clear', 'bh_arka_smash', 'bh_arka_drive', 'serve', 'serve_gec', 'serve_flick'}   # yumuşak vuruşlar (drop, file, blok) dışında
 def zamanla(t, qR, h, N, klip):
     """raketin yolu aynı kalır, zamanı değişir: hız geri salınımdan temasa dek artar, tepe temasta, sonra söner (vuruşun gücü burada okunur)"""
@@ -56,6 +58,14 @@ if __name__ == '__main__':
     src, out, rap, cj, mcs = sys.argv[1:6]; sec = sys.argv[6].split(',') if len(sys.argv) > 6 else None; model = os.environ.get('BS_MODEL', 'oyuncak')
     s = open(mcs, encoding='utf8').read(); HIT = {k: float(v) for k, v in re.findall(r'\{"(\w+)",\s*(\.\d+)f\}', s[s.index('CLIP_HIT = new'):s.index('CLIP_N = new')])}
     clips = json.load(open(cj))['clips']; BX, BY, BZ, BR = json.load(open(os.path.join(os.path.dirname(cj), 'carpisma.json')))[model].get('bas') or (0, 0, 0, 0)   # Tüycük'ün ayrı başı yok
+    HAZIR = os.environ.get('HAZIR'); LOK = {}   # HAZIR=<fbx>: çözme, klipleri daha önce çözülmüş dosyadan taşı (model FBX'i başka işte değiştiyse)
+    if HAZIR:
+        bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.fps = 30; bpy.ops.import_scene.fbx(filepath=HAZIR, anim_offset=0.0); P = [o for o in sc.objects if o.type == 'ARMATURE'][0].pose.bones; pv = bpy.data.objects['raket_pivot']
+        for o in sc.objects:
+            if o.type == 'MESH': o.hide_viewport = True
+        for c in clips:
+            if c['name'] in HIT and c['name'] not in HARIC and (not sec or c['name'] in sec):
+                for f in range(c['first'], c['last'] + 1): sc.frame_set(f); LOK[f] = ([P[b].rotation_quaternion.copy() for b in ('upperarm_r', 'lowerarm_r', 'hand_r')], pv.location.copy(), pv.rotation_euler.copy())
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.fps = 30; bpy.ops.import_scene.fbx(filepath=src, anim_offset=0.0)
     A = [o for o in sc.objects if o.type == 'ARMATURE'][0]; f0, f1 = map(int, A.animation_data.action.frame_range); P = A.pose.bones; pv = bpy.data.objects['raket_pivot']; kafa = bpy.data.objects['raket_kafa__cerceve']
     gizli = [o for o in sc.objects if o.type == 'MESH']
@@ -84,7 +94,7 @@ if __name__ == '__main__':
     R = {}; YENI = {}
     for c in clips:
         ad = c['name']
-        if ad not in HIT or (sec and ad not in sec): continue
+        if HAZIR or ad not in HIT or ad in HARIC or (sec and ad not in sec): continue
         F = list(range(c['first'], c['last'] + 1)); N = len(F) - 1; h = HIT[ad] * N; D = [K[f] for f in F]; i0 = int(h); a0 = h - i0; atla = set(ATLA.get(ad, ())) - {i0, i0 + 1}
         # temas karesi: iki komşu karenin kemik kemik ara değeri (oyunun gösterdiği)
         def aradeger(A_, B_, a): qa, qb = surekli(np.stack([Rot.from_matrix(A_).as_quat(), Rot.from_matrix(B_).as_quat()])); return Rot.from_quat(qa * (1 - a) + qb * a).as_matrix()
@@ -217,7 +227,7 @@ if __name__ == '__main__':
         if f in YENI:
             for b, Rn in zip(bs, YENI[f][:3]): m = Matrix(Rn).to_4x4(); m.translation = b.head; b.matrix = m; bpy.context.view_layer.update()
             qs = [b.rotation_quaternion.copy() for b in bs]; Rp = YENI[f][2] @ YENI[f][3]; m = (Matrix(Rp) * k.olc).to_4x4(); m.translation = Vector(np.array(bs[2].head) + YENI[f][2] @ YENI[f][4]); pv.matrix_world = m; bpy.context.view_layer.update(); pl, pr = pv.location.copy(), pv.rotation_euler.copy()
-        else: qs, pl, pr = k.q, k.pl, k.pr
+        else: qs, pl, pr = LOK.get(f) or (k.q, k.pl, k.pr)
         for b, q in zip(bs, qs):
             if b.name in onc and q.dot(onc[b.name]) < 0: q = -q
             onc[b.name] = q; b.rotation_quaternion = q; b.keyframe_insert('rotation_quaternion', frame=f)
