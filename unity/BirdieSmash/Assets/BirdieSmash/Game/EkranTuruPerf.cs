@@ -89,6 +89,26 @@ namespace BirdieSmash.Game
             }
             Destroy(kare); rt.Release(); Destroy(rt); Destroy(cg); Destroy(g);
         }
+        // Sade ağ göz kapağını bozmamalı: her modelde tam ve sade hâl, göz kapalı; şekil anahtarı taşıyan ağ sayısı iki hâlde aynı kalmalı.
+        void PfKapat(PlayerView pv) { pv.YuzZorla(1, 0, 0); }
+        IEnumerator PfUzakGoz()
+        {
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); float olc0 = 0;
+            foreach (var kv in new[] { "oyuncak|atlet", "oyuncak|kadin", "oyuncak|guclu", "oyuncak|uzun", "kedi|", "tavsan|", "hamambocegi|", "panda|", "robot|" })
+            {
+                var a = kv.Split('|'); if (a[0] != "oyuncak" && !Ayar.ModelVar(a[0])) continue; string ad = a[0] + (a[1] != "" ? "_" + a[1] : ""); adim = "goz " + ad;
+                var g = new GameObject("pf_goz"); var pv = PlayerView.Build(g.transform, a[0], false, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = a[1] != "" ? a[1] : null }); yield return null;
+                pv.ShowStatic(pos, 0, 0); yield return null; Vector3 yp, yon = new Vector3(.35f, .04f, .95f); float yr; if (!pv.YuzNokta(out yp, out yr)) { yp = pos + Vector3.up * 1.4f; yr = 0; }
+                if (olc0 <= 0) olc0 = yr; if (olc0 > 0 && yr > 0) yon *= Mathf.Clamp(yr / olc0, .6f, 2.5f); string s = "akici goz " + ad;
+                for (int k = 0; k < 2; k++)
+                {
+                    pv.Uzak(k == 1); PfKapat(pv); yield return null; int anahtar = 0, agN = 0, sade = 0;
+                    foreach (var r in pv.GetComponentsInChildren<SkinnedMeshRenderer>(false)) { var m = r.sharedMesh; if (m == null) continue; if (m.blendShapeCount > 0) { agN++; anahtar += m.blendShapeCount; } if (m.name.Contains("_uzak")) sade++; }
+                    s += (k == 0 ? " · tam: " : " · sade: ") + "anahtarlı ağ " + agN + " anahtar " + anahtar + " sade ağ " + sade; yield return YakinNokta("akici_goz_" + ad + (k == 0 ? "_tam" : "_sade"), yp, yon, 400, 400);
+                }
+                rap.AppendLine(s); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Destroy(g); yield return null;
+            }
+        }
         // Uzak model kısa turu (`ekran/kisa-uzak-*` → `-bskip uzak`): perf turunun tamamı 50 dakika sürüyor, burada yalnız sade ağ var. Aynı
         // rallide sade ağ kapalı ve açık yük, aynı karede iki hâl yakından, sonra iki Sprint'te poz şeritleri.
         IEnumerator UzakTuru()
@@ -103,6 +123,7 @@ namespace BirdieSmash.Game
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) { rap.AppendLine("akici " + (pv.hakem ? "hakem" : pv.isMe ? "ben" : "rakip") + " sade " + pv.Uzakta); if (!pv.isMe) yield return PfUzak(pv); }
             yield return Cek("akici_mac_sade"); GameRoot.UzakKapali = true; yield return null; yield return Cek("akici_mac_tam"); GameRoot.UzakKapali = false;
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); botAcik = false; Ayar.target = t0; Ayar.antrenman = a0; root.AnaMenu(); yield return Bekle(5);   // pozlar menüde: ana kamera sahneyi çizmez, tur hızlanır
+            yield return PfUzakGoz();
             foreach (var tp in new[] { "atlet", "kadin" }) yield return PfUzakPoz(tp);
             foreach (var k in pfK) if (k.Valid) k.Dispose();
         }

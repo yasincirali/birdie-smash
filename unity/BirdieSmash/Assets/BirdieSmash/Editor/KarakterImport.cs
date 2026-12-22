@@ -91,14 +91,22 @@ namespace BirdieSmash.EditorTools
 
         // Uzak model: 600 üçgenden büyük her deri ağının %30 üçgenli hâli, alt varlık olarak FBX'in yanına eklenir ve kökteki UzakAg'a bağlanır
         // (Game/UzakAg.cs). Raket ve küçük parçalar tam kalır; yüz de (sp_yuz ve şekil
-        // anahtarı olan her ağ): mimik anahtarları sadeleşen ağda kaybolur, göz kapağı ile dudak en az üçgenle bile okunmalı. Köşeler kaynaktan kopya: yer, normal, teğet, UV, UV2, renk, kemik ağırlığı.
+        // anahtarı olan her ağ): mimik anahtarları sadeleşen ağda kaybolur, göz kapağı ile dudak en az üçgenle bile okunmalı.
+        // Yüzü ayrı ağda olmayan modelde (maskotlar, Güçlü, Uzun) başı taşıyan gövde de tam kalır: göz kapağı parçaları o yüzeye göre durur. Köşeler kaynaktan kopya: yer, normal, teğet, UV, UV2, renk, kemik ağırlığı.
         const int UZAK_EN_AZ = 600; const float UZAK_ORAN = .3f;
+        static bool BasTasir(SkinnedMeshRenderer r)
+        {
+            var bw = r.sharedMesh.boneWeights; var k = r.bones; int n = 0; if (bw.Length == 0) return false;
+            foreach (var b in bw) { var t = b.boneIndex0 < k.Length ? k[b.boneIndex0] : null; if (t != null && (t.name.StartsWith("head") || t.name.StartsWith("neck"))) n++; }
+            return n * 10 >= bw.Length;
+        }
         void UzakUret(GameObject g)
         {
+            bool ayriYuz = false; foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.name.StartsWith("sp_yuz")) ayriYuz = true;
             var tam = new System.Collections.Generic.List<Mesh>(); var uzak = new System.Collections.Generic.List<Mesh>(); int t0 = 0, t1 = 0;
             foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                var m = r.sharedMesh; if (m == null || tam.Contains(m) || m.blendShapeCount > 0 || m.name.Contains("yuz") || r.name.Contains("yuz")) continue; var alt = new int[m.subMeshCount][]; int top = 0; for (int s = 0; s < alt.Length; s++) { if (m.GetTopology(s) != MeshTopology.Triangles) { top = 0; break; } alt[s] = m.GetTriangles(s); top += alt[s].Length / 3; }
+                var m = r.sharedMesh; if (m == null || tam.Contains(m) || m.blendShapeCount > 0 || m.name.Contains("yuz") || r.name.Contains("yuz")) continue; if (!ayriYuz && !r.name.StartsWith("sac_") && BasTasir(r)) continue; var alt = new int[m.subMeshCount][]; int top = 0; for (int s = 0; s < alt.Length; s++) { if (m.GetTopology(s) != MeshTopology.Triangles) { top = 0; break; } alt[s] = m.GetTriangles(s); top += alt[s].Length / 3; }
                 if (top < UZAK_EN_AZ) continue;
                 var v = m.vertices; var yer = new float[v.Length * 3]; for (int i = 0; i < v.Length; i++) { yer[i * 3] = v[i].x; yer[i * 3 + 1] = v[i].y; yer[i * 3 + 2] = v[i].z; }
                 var bw = m.boneWeights; int[] kemik = null; if (bw.Length == v.Length) { kemik = new int[v.Length]; for (int i = 0; i < v.Length; i++) kemik[i] = bw[i].boneIndex0; }
