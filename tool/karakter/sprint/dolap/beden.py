@@ -40,7 +40,7 @@ def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t
 def uygula(V, ne, beden='oyuncak', bant=False, sapka=0):   # sapka 0 yok, 1 örten, 2 tepeye oturan
     V = V.copy(); D = veri(); d0, ic, H = D[beden]; w = V - MER; r = np.linalg.norm(w, axis=1); d = w / np.maximum(r, 1e-6)[:, None]
     if sapka:
-        h = r - ornek(D['S'], d); k = sm(-.40, -.02, V[:, 1]) if sapka == 1 else sm(.45, .75, V[:, 1]); r = r - np.maximum(0, h - .012) * k
+        h = r - ornek(D['S'], d); k = sm(-.40, -.02, V[:, 1]) if sapka == 1 else sm(.45, .75, V[:, 1]); r = r - np.maximum(0, h - .045) * k
     if beden != 'oyuncak': r = r + ornek(d0, d)
     V = MER + d * r[:, None]
     if bant and not sapka:

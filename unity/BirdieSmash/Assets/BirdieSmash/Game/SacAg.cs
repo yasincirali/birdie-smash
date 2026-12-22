@@ -41,7 +41,7 @@ namespace BirdieSmash.Game
         static readonly Dictionary<string, Veri> veri = new Dictionary<string, Veri>();
         static readonly Dictionary<string, Mesh> ag = new Dictionary<string, Mesh>();
         static readonly Dictionary<string, Material> mal = new Dictionary<string, Material>();
-        static readonly Vector3 MER = new Vector3(0, -.25f, 0); const float PO_MAX = .72f * Mathf.PI, YAPISIK = .012f;
+        static readonly Vector3 MER = new Vector3(0, -.25f, 0); const float PO_MAX = .72f * Mathf.PI, YAPISIK = .045f;
 
         // kok: Aksesuar.Kur'un birim baş çerçevesi. beden: s_beden.bytes adı (Beden). Dönüş: ağ bulunamadıysa null (saçsız kalır, çökme yok).
         public static GameObject Kur(Transform kok, string id, string beden, bool bant, int sapka, Color renk, bool parla)
