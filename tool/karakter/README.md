@@ -186,3 +186,19 @@ ayrıştırır (`tuytop_model`, Ayarlar › Oyuncu görünümü). Hızlı önizl
 - Uçak/zıpla: eksenler gövde dönüşünden önce okunuyordu (12–44 cm → 0–1 cm). `GovdeKoru` kolu gövde kesitlerinin
   (`carpisma.json` "govde", `carpisma_olc.py`) dışına iter, `RaketKoru` raketi bilekten baş ve gövdeden uzaklaştırır.
   Hepsi yalnız sevinç/afiş pozunda, sevinç ağırlığıyla. 10 cm üstü giriş 123 → 67 çift (429 içinde).
+
+## Uçlar, bilekler ve ayakkabılar (2026-12-22, yasin: "Ayakkabılar el ayak bilekleri şort tişört ve bitişleri anatomiye uygun olmalı")
+Sıra (hepsi bpy 5.x, `python3 -I`, `tool/karakter/sprint/` içinde):
+1. `anatomi.py <oyuncak.fbx> <govde.png> <ara.fbx> <rapor.json> [el kaynağı.fbx]`: kaynak dosyadan ters yüz gelen kol, kolluk, bileklik ve ayakkabı
+   şeritlerini çevirir (`kol_yonu.py`; Unity arka yüzü çizmez); bilek, yaka, kol, etek, paça, taban; ekipman ayakkabıları (`ekipman_ayk.py`).
+2. `tip_beden.py <guclu|uzun> …` ve `tip_atlas.py`: Güçlü ve Uzun'un gövdesi Sprint ağlarından; yüz, saç, iskelet ve klipler tipin kendisinin.
+   PlayerView bu iki modelde Sprint'in boya dokusunu ve tipin kendi tenini kullanır (`SprintGovdeli`, `SprintAsilTen`).
+3. `ayak_onar.py <giris.fbx> <cikis.fbx> <rapor.json> <MODEL_clips.json>`: ayak bileği sınırları. Yalnız ayak kemiği döner; idle birebir aynı
+   kalmalı (dolap ayakkabısının çerçevesi o karede ölçülüyor).
+Dolap ayakkabıları `ayakkabi.py` kalıbıyla `ozel_aksesuar.py`'de; ayakkabı ağı tek yüz ve sarımı dışa bakar. Koncu bileğin üstüne çıkanlar
+(çizme, bot, paten) baldır kemiğine de bağlanır (`Aksesuar.Ayak`). Ölçüm: `delinme_olc.py`, `bilek_olc.py`, `klip_karsilastir.py`.
+- `sprint/boyun.py` (2026-12-22): boyun ve yaka; `anatomi.py` (Sprint, kadın) ve `tip_beden.py` (Güçlü, Uzun) çağırır. Yaka fitili, gömlek ağzı ve boyun dibi aynı ağırlığı alır, pozda ayrılmaz. Ölçüm: `sprint/boyun_olc.py <fbx> <MODEL_clips.json> <out.json>` (yaka-boyun aralığı, kolun gövdeye girmesi; oyundaki GirmeKoru hesaba katılmaz).
+- `sprint/ayak_onar.py` maskotlara ve Tüycük'e de uygulandı: yalnız ayak bileği dönüşü değişti, ağlar aynı.
+- `sprint/maskot_ayk.py <giris.fbx> <MASKOT_govde.png> <cikis.fbx> <rapor.json>` (2026-12-22): maskotların beş ayakkabısı (klasik + dört ekipman) yeni kalıba; ağız maskotun bacağına göre açılır. `ayak_onar.py`'den sonra çalışır.
+- `sprint/bacak_olc.py <karakter klasörü>`: maskot bacağının kesiti; çıktı `Aksesuar.cs` `BACAK_*` tablosuna yazılır, dolap ayakkabılarının ağzı ve koncu oyunda buna göre açılır.
+Gövde değişince `carpisma_olc.py` yeniden koşulur.
