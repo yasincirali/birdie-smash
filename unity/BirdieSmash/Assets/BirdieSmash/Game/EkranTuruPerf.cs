@@ -86,6 +86,21 @@ namespace BirdieSmash.Game
             }
             Destroy(kare); rt.Release(); Destroy(rt); Destroy(cg); Destroy(g);
         }
+        // Uzak model kısa turu (`ekran/kisa-uzak-*` → `-bskip uzak`): perf turunun tamamı 50 dakika sürüyor, burada yalnız sade ağ var. Aynı
+        // rallide sade ağ kapalı ve açık yük, aynı karede iki hâl yakından, sonra iki Sprint'te poz şeritleri.
+        IEnumerator UzakTuru()
+        {
+            pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
+            int t0 = Ayar.target; bool a0 = Ayar.antrenman; iz = null; temas = null; botAcik = false; Ayar.antrenman = true;
+            rap.AppendLine("=== uzak model turu (süreler GÖRELİ: yazılım GL) · " + Screen.width + "x" + Screen.height + " · " + Kalite.Tani);
+            for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null;
+            Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);
+            for (int k = 0; k < 2; k++) { GameRoot.UzakKapali = true; yield return PfYuk("ralli_tam_" + (k + 1), 30); GameRoot.UzakKapali = false; yield return PfYuk("ralli_sade_" + (k + 1), 30); }
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) { rap.AppendLine("akici " + (pv.hakem ? "hakem" : pv.isMe ? "ben" : "rakip") + " sade " + pv.Uzakta); if (!pv.isMe) PfUzak(pv); }
+            yield return Cek("akici_mac_sade"); GameRoot.UzakKapali = true; yield return null; yield return Cek("akici_mac_tam"); GameRoot.UzakKapali = false;
+            foreach (var tp in new[] { "atlet", "kadin" }) yield return PfUzakPoz(tp);
+            botAcik = false; Ayar.target = t0; Ayar.antrenman = a0; root.AnaMenu(); yield return Bekle(5); foreach (var k in pfK) if (k.Valid) k.Dispose();
+        }
         int pfHakemN;
         void PfHakem(PlayerView pv)
         {
@@ -168,7 +183,6 @@ namespace BirdieSmash.Game
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.hakem && pv.transform.parent == root.transform) PfHakem(pv);
             // Uzak model (Game/UzakAg.cs): aynı karede tam ve sade ağ, maç kamerasının yerinden yakınlaştırılmış; üçgen ve piksel farkı.
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && pv.transform.parent == root.transform) PfUzak(pv);
-            foreach (var tp in new[] { "atlet", "kadin" }) yield return PfUzakPoz(tp);
             // Uzak figür için sade ağ (LOD) gerekli mi: figürün kendi üçgeni ve ekrandaki boyu (piksel başına üçgen).
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) PfFigur(pv);
             // Beden tipleri (anatomi ve saç işi üçgeni ~15 binden ~36 bine çıkarıyor): sen her tiple, aynı maç, aynı ölçüm.
