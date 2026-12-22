@@ -232,9 +232,26 @@ def goz_iri(P, yan, k):
     g = G[yan]; m = g['skm']; x = P[m, 0]; EU, B, _, _ = goz_cizgi(g, x, 0, 0); M = (EU + B) / 2
     P[m, 2] = M + (P[m, 2] - M) * (1 + .2 * k); P[m, 0] = g['cx'] + (P[m, 0] - g['cx']) * (1 + .03 * k)
     P[g['kpm'], 2] += .1 * k * g['H']
+# Saç çizgisi: Sprint saçı (sac_sprint) ve bant (oy_bant) kaşın önündeyse en alt kenarı; kalkan kaş bunun 1,2 mm altında kalır
+# (yoksa kaşın üst ucu saçın altına giriyordu). Sütun sütun sınırlanır, kaşın kalınlığı bozulmaz.
+def sac_cizgisi():
+    MI_ = np.array(OB.matrix_world.inverted()); xs = np.linspace(-.11, .11, 89); H = np.full(len(xs), np.inf)
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or o.name.split('__')[0] not in ('sac_sprint', 'oy_bant'): continue
+        M = MI_ @ np.array(o.matrix_world); V = np.array([v.co[:] for v in o.data.vertices]); W = V @ M[:3, :3].T + M[:3, 3]
+        for k, x0 in enumerate(xs):
+            b = KASTEPE['m'] & (np.abs(REST[:, 0] - x0) < .006)
+            if not b.any(): continue
+            h = W[(np.abs(W[:, 0] - x0) < .004) & (W[:, 1] > REST[b, 1].max() - .001) & (W[:, 2] > REST[b, 2].max() - .004), 2]
+            if len(h): H[k] = min(H[k], h.min())
+    H = np.array([H[max(0, k - 2):k + 3].min() for k in range(len(H))])   # ±5 mm en düşük: komşu saç telleri de sayılır
+    ok = np.isfinite(H); return (xs[ok], H[ok]) if ok.sum() > 3 else None
 def kas(P, yan, kalk=0, cat=0, uzgun=0):
     m = G[yan]['kas']; x = P[m, 0]; ax = np.abs(x); s = (ax - ax.min()) / max(np.ptp(ax), 1e-6); sg = np.sign(G[yan]['cx'])
     dz = kalk * (.85 + .15 * np.sin(np.pi * np.clip(s, 0, 1))) - cat * (.9 * (1 - s) ** 1.3 + .1) + cat * .15 * s + uzgun * ((1 - s) ** 1.2 - .25 * s)
+    if SAC is not None:
+        q = np.where(m)[0]; tepe = np.array([REST[q[np.abs(REST[q, 0] - v) < .004], 2].max() for v in REST[q, 0]])
+        lim = np.interp(REST[q, 0], *SAC) - .0015 - tepe; dz = np.where(dz > 0, np.minimum(dz, np.maximum(lim, 0)), dz)
     P[m, 2] += dz; P[m, 0] -= sg * (cat * .45 + uzgun * .15) * (1 - s) * .009
 
 # ---- ten alanları (baş ve üstündekiler) ----
@@ -247,8 +264,9 @@ def alan_yanak(P, yan, a, cz=.763, r=.022):
     d = np.zeros_like(P); d[:, 2] = a * w; d[:, 1] = .35 * a * w; return d
 def alan_sis(P, yan, a):
     """yanak şişirme: ağız hizasında, ağız köşesinin dışında yuvarlak şişlik (önce çene köşesine düşüp köşeli çıkıntı yapıyordu)."""
-    cx = .047 * (-1 if yan == 'sol' else 1); r2 = (P[:, 0] - cx) ** 2 / .03 ** 2 + (P[:, 2] - .742) ** 2 / .026 ** 2
-    w = np.exp(-r2) * on_w(P); yon = NR + np.array([0, .6, 0]); yon /= np.linalg.norm(yon, axis=1, keepdims=True)
+    # yön: yüzey normali + dışa (yan) + biraz öne; önden bakınca yanak çizgisi dışa taşar, şişlik okunur
+    sg = -1 if yan == 'sol' else 1; cx = .052 * sg; r2 = (P[:, 0] - cx) ** 2 / .034 ** 2 + (P[:, 2] - .744) ** 2 / .028 ** 2
+    w = np.exp(-r2) * on_w(P); yon = NR + np.array([.7 * sg, .35, 0]); yon /= np.linalg.norm(yon, axis=1, keepdims=True)
     return yon * (a * w)[:, None]
 
 # ---- anahtar tanımları ----
@@ -266,9 +284,10 @@ TAN['gozler_iri'] = anahtar(iri=1)
 ODA = {y: (float(np.ptp(G[y]['xs'])) * .5, G[y]['H']) for y in G}
 TAN['bak_sol'] = anahtar(bakis=(-.22, 0)); TAN['bak_sag'] = anahtar(bakis=(.22, 0))
 TAN['bak_yukari'] = anahtar(bakis=(0, .2)); TAN['bak_asagi'] = anahtar(bakis=(0, -.17))
+KASTEPE = {'m': np.isin(ROL, ['kas_sol', 'kas_sag'])}; SAC = sac_cizgisi(); R['sac_cizgisi'] = None if SAC is None else [[round(float(a), 4) for a in v] for v in SAC]
 TAN['kas_kalk_sol'] = anahtar(kaslar=[('sol', dict(kalk=.013))]); TAN['kas_kalk_sag'] = anahtar(kaslar=[('sag', dict(kalk=.013))])
 TAN['kas_cat'] = anahtar(kaslar=[(y, dict(cat=.011)) for y in ('sol', 'sag')])
-TAN['kas_uzgun'] = anahtar(kaslar=[(y, dict(uzgun=.008)) for y in ('sol', 'sag')])
+TAN['kas_uzgun'] = anahtar(kaslar=[(y, dict(uzgun=.012)) for y in ('sol', 'sag')])
 TAN['gulumse'] = anahtar(agiz=dict(dxL=-.005, dxR=.005, czL=.008, czR=.008, uc=.0015, lc=-.004, ust_h=DIS_H * 1.05), alanlar=[('yanak', y, .0028) for y in ('sol', 'sag')])
 sol_w = np.clip(1.6 * (1 - T), 0, 1); sag_w = np.clip(1.6 * T, 0, 1)
 TAN['sirit_sol'] = anahtar(agiz=dict(dxL=-.006, czL=.011, uc=.001, lc=-.002, yanw=sol_w, ust_h=DIS_H), alanlar=[('yanak', 'sol', .0034)])
@@ -278,7 +297,7 @@ TAN['agiz_ac'] = anahtar(agiz=dict(dxL=.003, dxR=-.003, czL=-.002, czR=-.002, uc
 TAN['bagir'] = anahtar(agiz=dict(dxL=-.007, dxR=.007, czL=-.004, czR=-.004, uc=.006, lc=-.036, ust_h=DIS_H * 1.1, alt_h=DIS_H * .9, dil=.3, ust_cap=.35, alt_cap=.3), alanlar=[('cene', .026), ('yanak', 'sol', .0015), ('yanak', 'sag', .0015)])
 TAN['sasir'] = anahtar(agiz=dict(dxL=.013, dxR=-.013, czL=-.004, czR=-.004, uc=.006, lc=-.02, ust_h=DIS_H * .6, dil=.25, dis_t=(.2, .8)), alanlar=[('cene', .012)])
 TAN['dis_sik'] = anahtar(agiz=dict(dxL=-.007, dxR=.007, czL=.001, czR=.001, uc=.003, lc=-.01, ust_h=.02, ust_ic=.0006, ust_cap=.49, alt_h=.02, alt_cap=.96, alt_t=(.1, .9), dis_t=(.1, .9)), alanlar=[('yanak', 'sol', .0012), ('yanak', 'sag', .0012)])
-TAN['yanak_sis'] = anahtar(agiz=dict(dxL=.006, dxR=-.006, kapa=1, ust_h=0), alanlar=[('sis', 'sol', .012), ('sis', 'sag', .012)])
+TAN['yanak_sis'] = anahtar(agiz=dict(dxL=.006, dxR=-.006, kapa=1, ust_h=0), alanlar=[('sis', 'sol', .02), ('sis', 'sag', .02)])
 
 def uret(k):
     P = REST.copy(); D = np.zeros_like(P)
