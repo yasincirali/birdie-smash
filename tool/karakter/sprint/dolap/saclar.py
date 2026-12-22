@@ -92,7 +92,7 @@ def orgu():      # Örgülü: önden enseye dokuz sıra kabartma örgü, uçlar�
         for t in np.linspace(0, 1, 7):   # önden arkaya yay; yanlarda kulağın üstünden döner
             y = np.array([x * (.86 + .10 * math.sin(math.pi * t)) * (1 - .32 * t), 0, math.cos(math.pi * t)]); h = math.sin(math.pi * min(1, t * 1.0)); d = nrm(on * (1 - t) ** 2 * 1.2 + nrm([x * .72, 1.0 - .35 * abs(x), -.05]) * 2 * t * (1 - t) * 1.15 + yon(180 - x * 46, 96 + 4 * abs(x)) * t ** 2 * 1.2); L.append(d)
         L = np.array(L); q = yuz(L, .045); son = L[-1]; dz = nrm([son[0], 0, son[2]]); e = q[-1]; q = np.r_[q, [e + [0, -.24, 0] + dz * .10, e + [0, -.50 - .12 * (1 - abs(x)), 0] + dz * .12]]
-        plait(s, q, .11, 5, 28, K=4, esnek=True, son=.7)
+        plait(s, q, .11, 5, 24, K=4, esnek=True, son=.7)
         u = q[-1]; halka(s, u + [0, .02, 0], [0, 1, 0], .05, .028, duz('#f2c14e'), KN=8, K=5); s.tutam([u, u + [0, -.10, 0] + dz * .02], yaprak(.055, .8), yaprak(.045, .8), 'orta', HN=4, K=5)
     return s
 
@@ -284,7 +284,7 @@ def kalp_topuz():  # Kalp topuz: tepede kalp biçiminde topuz, pembe toka
     for i in range(RN):
         p = math.pi * (i + .5) / RN - math.pi / 2; X.append([]); U.append([])
         for k in range(KN): t = 2 * math.pi * k / KN; hx = 16 * math.sin(t) ** 3 / 16; hy = (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16; c = math.cos(p) ** .6; X[-1].append(o + [hx * .43 * c, (hy * c + .12 * (1 - c)) * .43, math.sin(p) * .21]); U[-1].append(uvyer('orta' if 1 else 0, abs(1 - 2 * k / KN) * .55, i / (RN - 1)))
-    s.ag(X, U, True, (o + [0, .05, .215], uvyer('orta', .2, 1)), SAC, False, bas=(o + [0, .05, -.215], uvyer('orta', .2, 0)))
+    s.ag(X, U, True, (o + [0, .05, .215], uvyer('orta', .2, 1)), SAC, False, bas=(o + [0, .05, -.215], uvyer('orta', .2, 0)), ters=True)
     for y in (-1, 1):   # kalbin çevresini saran örtü tutamları
         for j in range(3): L = [o + [y * .03, -.42, (j - 1) * .10], o + [y * .30, -.12, (j - 1) * .15], o + [y * .44, .16, (j - 1) * .12], o + [y * .26, .36, (j - 1) * .10], o + [y * .05, .20, (j - 1) * .15]]; s.tutam(L, yaprak(.10, .5, us=2.4), .045, ('acik', 'koyu1', 'orta')[j], HN=12, K=5, esnek=False, dis=np.array([y, .2, (j - 1) * .8]), sivri=.1)
     return s
@@ -314,7 +314,7 @@ def ibik():      # Tavuk ibiği: kısa akan saç, ortada parlak kırmızı, beş
         th = math.pi * i / 8 - math.pi / 2; row = []
         for k in range(KN + 1): f = k / KN; g = math.radians(-52 + 112 * f); d = np.array([0, math.cos(g), -math.sin(g)]); h = pr(f) * math.cos(th) ** .35 if abs(th) < 1.5707 else -.02; row.append(yuz(d, max(-.02, h)) + [math.sin(th) * .115 * (.75 + .25 * math.sin(math.pi * f)), 0, 0])
         X.append(row)
-    X = np.array(X); s.ag(X, np.zeros(X.shape[:2] + (2,)), False, None, duz('#e3262e'), False); return s
+    X = np.array(X); s.ag(X, np.zeros(X.shape[:2] + (2,)), False, None, duz('#e3262e'), False, ters=True); return s
 
 @sac
 def spagetti():  # Spagetti: başa dolanan makarna telleri, üstünde sos, köfteler ve fesleğen

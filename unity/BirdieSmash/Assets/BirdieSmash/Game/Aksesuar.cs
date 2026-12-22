@@ -14,11 +14,7 @@ namespace BirdieSmash.Game
 {
     public static class Aksesuar
     {
-        // Şapkanın altında hacimli saç kısa kesime döner (saç şapkanın içinden çıkmasın; Oyuncak 3B'de saç parçası seçilir).
-        public static readonly HashSet<string> HACIMLI = new HashSet<string> { "afro", "topuz", "anime", "mohikan", "rasta", "kirpi", "ananas", "uzay", "pompadur", "atkuyrugu" };
         public static bool Var(string id) { return !string.IsNullOrEmpty(id) && id != "yok"; }
-        // Hazır ağlı saç (2026-11-14): FBX parçası değil, baş çerçevesine takılır; şapkanın içinden çıkacağı için şapkayla kısa kesime döner.
-        public static bool AksSac(string sm) { var o = Kozmetik.Bul(Kozmetik.SAC, sm); return o != null && o.aks != null; }
 
         // Baş çerçevesini ölçer ve aksesuarları kurar. Dönüş: kök (kafa kemiğinin çocuğu) ya da null.
         // 2026-10-30 r65: BakeMesh yolu baş merkezini modelin ölçeksiz yerel koordinatında verdi (oyuncak: merkez y .83, baş
@@ -29,9 +25,9 @@ namespace BirdieSmash.Game
         // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
         // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
         // oyuncunun saç rengini alır (SacBoya).
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null)
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null)
         {
-            if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(sacAks) && !Var(hayvan))) return null;
+            if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(sacAks) && !Var(hayvan) && yeniSac == null)) return null;
             Transform bas = null, goz = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) { if (t.name.StartsWith("bas__")) bas = t; else if (t.name.StartsWith("goz__")) goz = t; }
             Vector3 ileri = bas != null && goz != null ? Vector3.ProjectOnPlane(goz.position - bas.position, dikey) : Vector3.zero;
@@ -50,7 +46,8 @@ namespace BirdieSmash.Game
             var kok = new GameObject("aksesuar").transform; kok.SetParent(kafa, true);
             kok.position = c; kok.rotation = Quaternion.LookRotation(ileri.normalized, dikey.normalized);
             float ls = kafa.lossyScale.x; kok.localScale = new Vector3(yan, ust, (on + arka) * .5f) * (r / Mathf.Max(1e-5f, ls));
-            if (Var(sacAks)) HazirAg(kok, sacAks);
+            if (yeniSac != null) yeniSac(kok);   // tel dokulu saç (2026-12-22, SacAg)
+            else if (Var(sacAks)) HazirAg(kok, sacAks);
             // Hayvan tipi (2026-11-15; karakter.json tipler[].aks, tool/karakter/ozel_aksesuar.py HAYVAN): başı tümden örten kafa + kulak.
             // Kulak şapkanın altında kalır (şapka takılıyken kurulmaz). Hayvan kafası saçlı baştan geniş (yan 1,46'ya karşı 1,10) ama aynı
             // yükseklikte: şapka yalnız ende ve derinlikte büyür, tepeye aynı yerden oturur. Yüz eşyası insan yüzüne göre çizildi (göz hizası
@@ -83,7 +80,7 @@ namespace BirdieSmash.Game
                 var ms = rd.sharedMaterials; bool d = false;
                 for (int i = 0; i < ms.Length; i++)
                 {
-                    if (ms[i] == null) continue; Color32 c = ms[i].color;
+                    if (ms[i] == null || ms[i].name.StartsWith("dolap_sac")) continue; Color32 c = ms[i].color;
                     if (Mathf.Abs(c.r - SAC_YER.r) > 2 || Mathf.Abs(c.g - SAC_YER.g) > 2 || Mathf.Abs(c.b - SAC_YER.b) > 2) continue;
                     if (yeni == null) yeni = Mat(sac, .2f);
                     ms[i] = yeni; d = true;
