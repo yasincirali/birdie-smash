@@ -118,11 +118,46 @@ namespace BirdieSmash.Game
             string gs = alindi ? L.T("Bugünün ödülü alındı. Yarın yenisi.") : L.T(g.deg.ad) + " · " + L.T("+{0} Tüy", Gunluk.OdulTuy);
             c.Add(GorselKart(K3Tur(Mathf.Abs(g.gun) % 8), L.T("Bugün"), L.T("Günün maçı"), gs, GunlukAc, L.T("Günün maçı") + ", " + gs));
             int rk = GameRoot.SonsuzRekor; string ss = rk > 0 ? L.T("Rekorun {0} vuruş", rk) : L.T("Kaçırana kadar, her 5 vuruşta hızlanır");
-            c.Add(GorselKart("k3_sonsuz", L.T("Dayanıklılık"), L.T("Sonsuz ralli"), ss, AntrenmanAc, L.T("Sonsuz ralli") + ", " + ss));
+            c.Add(GorselKart("k3_sonsuz", L.T("Dayanıklılık"), L.T("Sonsuz ralli"), ss, SonsuzAc, L.T("Sonsuz ralli") + ", " + ss));
             var pr = Ayar.ilerleme; string as_ = L.T("{0}/{1} yıldız", pr.AntrenmanYildiz, Dril.ToplamYildiz);
             c.Add(GorselKart(null, L.T("Teknik"), L.T("Antrenman"), as_, AntrenmanAc, L.T("Antrenman") + ", " + as_, "k3-kart--duz", Ikonlar.SekmeRaket));
             // 2026-12-22 faz 4: Rakip Defteri (K3Defter.cs)
             c.Add(GorselKart("k3_arena", L.T("Rehber"), L.T("Rakip Defteri"), L.T("Oyun tarzlarını tanı"), DefterAc, L.T("Rakip Defteri") + ", " + L.T("Oyun tarzlarını tanı")));
+        }
+
+        // Sonsuz ralli (2026-12-22 Konsept 03 bitiş, plan "Sonsuz ralli: kendi sayfası, rekorun, tek düğme"): Diğer modlar kartı artık
+        // bu alt sayfayı açar (eskiden Antrenman'ı açıyordu; Antrenman'daki kart da kalır). Bantta senin karakterin, rekorun ya da
+        // kural; altında rakip zorluğu ve yarım saha (Antrenman'daki aynı seçimler: Sonsuz.zorluk, Sonsuz.yarim, rekor zorluk başına).
+        public void SonsuzAc() { var once = gez.sekme; if (gez.sekme != Sekme.Oyna) gez.SekmeSec(Sekme.Oyna); gez.Ac(Gezinti.SONSUZ); Uygula(once, true); }
+        void SonsuzKur()
+        {
+            var c = AltSayfaKur(L.T("Sonsuz ralli"));
+            string KURAL = L.T("Kaçırana kadar, her 5 vuruşta hızlanır");
+            System.Func<string> rekorYaz = () => { int r = GameRoot.SonsuzRekor; return r > 0 ? L.T("Rekorun {0} vuruş", r) : KURAL; };
+            var bnt = GorselBant("k3_sonsuz", L.T("Dayanıklılık"), L.T("Sonsuz ralli"), rekorYaz(), Ikonlar.Simsek, true); bnt.AddToClassList("k3-bant--sayfa"); c.Add(bnt);
+            var bs = bnt.Q<Label>(className: "k3-satir");
+            if (GameRoot.SonsuzRekor > 0) { var kr = Yazi(KURAL, 14, "ipucu"); kr.style.whiteSpace = WhiteSpace.Normal; c.Add(kr); }
+            VisualElement oy = null;
+            System.Func<string> ozet = () => L.T(Ayar.ZORLUK_AD[Mathf.Clamp(Sonsuz.zorluk, 0, 3)]) + (Sonsuz.yarim ? " · " + L.T("Yarım saha") : "");
+            System.Action tazele = () =>
+            {
+                if (bs != null) bs.text = rekorYaz();
+                if (oy != null) { var al = oy.Q<Label>(null, "dugme-alt"); if (al != null) al.text = ozet(); Erisim.Etiket(oy, L.T("Oyna") + ", " + L.T("Sonsuz ralli") + ", " + ozet(), "dugme"); }
+            };
+            c.Add(Grup(L.T("Rakip zorluğu")));
+            var sz = Satir(); sz.AddToClassList("cip-sarar"); c.Add(sz); var zc = new VisualElement[4];
+            for (int i = 0; i < 4; i++)
+            {
+                int v = i;
+                zc[i] = Cip(L.T(Ayar.ZORLUK_AD[i]), Sonsuz.zorluk == v, () => { if (Sonsuz.zorluk == v) return; GameRoot.SonsuzZorlukSec(v); for (int j = 0; j < 4; j++) CipDurum(zc[j], j == v); tazele(); });
+                if (K <= 1.35f) { zc[i].style.flexGrow = 1f; zc[i].style.flexBasis = 0f; }
+                sz.Add(zc[i]);
+            }
+            var sy = Satir(); sy.AddToClassList("cip-sarar"); c.Add(sy); VisualElement yc = null;
+            yc = AnahtarCip(Cip(L.T("Yarım saha"), Sonsuz.yarim, () => { GameRoot.SonsuzYarimSec(!Sonsuz.yarim); CipDurum(yc, Sonsuz.yarim); tazele(); }));
+            sy.Add(yc);
+            AltEylem(oy = Dugme(L.T("Oyna"), () => { gez.AltKapat(); Uygula(gez.sekme, false); root.SonsuzOyna(); }, "dugme--birincil", K > 1.35f ? null : ozet(), 19));
+            tazele();
         }
     }
 }

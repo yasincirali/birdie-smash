@@ -16,6 +16,10 @@ namespace BirdieSmash.Game
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
             // 2026-12-22 Court Pop saç, bıyık ve aksesuarları (karakter.json, UI/KarakterOdasi.cs)
             {"Bıyık","Moustache"},{"Bıyık yok","No moustache"},{"Kızıl Servis","Copper Serve"},{"İkiz Yörünge","Twin Orbit"},{"Disko Bulutu","Disco Cloud"},{"Ananas Kafa","Pineapple Head"},{"Kutup Rüzgârı","Polar Wind"},{"Alev Topu","Fireball"},{"Kaptan","Captain"},{"Süpernova","Supernova"},{"8 Bit","8-Bit"},{"Başhakem","Chief Umpire"},{"Bas Vuruşu","Bass Drop"},{"Vak Vak","Quack Quack"},{"Tüy Tacı","Feather Crown"},{"Kont","The Count"},{"Şerif","Sheriff"},{"Lokum","Turkish Delight"},{"Fesleğen","Basil"},{"Yıldırım","Lightning"},{"Koca Usta","Old Master"},{"Bıyık, gözlük ve diğer yüz aksesuarlarıyla birlikte takılır.","Moustaches can be worn together with glasses and other face accessories."},{"{0} saçını değiştirmez, üstüne oturur.","{0} sits on top of your hair and doesn't change it."},{"{0} kendi renkleriyle gelir, saç rengi bu saçı değiştirmez.","{0} comes in its own colors; hair color doesn't change it."},
+            // 2026-12-22 Konsept 03 bitiş: Antrenman vuruş seçimi (AntrenmanEkran.cs)
+            {"Smaç","Smash"},{"Drop","Drop"},{"Slice","Slice"},{"Clear","Clear"},
+            // 2026-12-22 Konsept 03 bitiş: Kariyer sekme şeridi (KariyerEkran.cs)
+            {"Turlar","Tours"},
             // 2026-12-22 Konsept 03 faz 5 (Game/UI/K3Profil.cs)
             {"Kariyerim","My career"},
             // 2026-12-22 Konsept 03 faz 4 (Game/UI/K3Defter.cs: Çevrimiçi bantları, Rakip Defteri)

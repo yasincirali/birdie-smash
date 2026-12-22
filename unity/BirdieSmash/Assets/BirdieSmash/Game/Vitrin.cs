@@ -48,7 +48,7 @@ namespace BirdieSmash.Game
             // 512×720×4 B×4 örnek ≈ 5,6 MB karo belleğinde kalır, RAM'e yazılmaz). Afiş de aynı.
             vt.rt = YeniRt(512, 720);   // ilk boy; Dolap kutusu ölçülünce Cozunurluk kutunun piksel boyuna getirir
             var cg = new GameObject("vitrin_kamera"); cg.transform.SetParent(g.transform, false); vt.kam = cg.AddComponent<Camera>();
-            vt.kam.targetTexture = vt.rt; vt.kam.clearFlags = CameraClearFlags.SolidColor; vt.kam.backgroundColor = Kit.Hex("#1E4699");   // 2026-12-22 Konsept 03: kart laciverti (zemin #123576 üstünde panel)
+            vt.kam.targetTexture = vt.rt; vt.kam.clearFlags = CameraClearFlags.SolidColor; vt.kam.backgroundColor = new Color(0x1E / 255f, 0x46 / 255f, 0x99 / 255f, 0);   // 2026-12-22 Konsept 03 bitiş: saydam; arkada soyunma odası görseli (SoyunmaOdasi, k3_soyunma)   // 2026-12-22 Konsept 03: kart laciverti (zemin #123576 üstünde panel)
               // 2026-11-22 Stadyum Pop: panel lacivert-mavisi (mor vitrin mavi menüde tek sıcak leke kalıyordu)   // 2026-10-27 yön C: kart rengi (eski koyu camgöbeği #0e1d20 menüde tek soğuk leke kalıyordu)
             vt.kam.fieldOfView = 30; vt.kam.nearClipPlane = .05f; vt.kam.farClipPlane = 20; vt.kam.enabled = false;
             // dolgu ışığı: noktasal, kamera yanında (sahnenin tavan lambaları buraya ulaşmaz)
@@ -64,6 +64,7 @@ namespace BirdieSmash.Game
             spot.transform.rotation = Quaternion.Euler(90, 0, 0); spot.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var hale = Kit.Prim(PrimitiveType.Quad, "vitrin_hale", g.transform, YER + new Vector3(0, 1.25f, -2.2f), new Vector3(5.5f, 5.5f, 1), Kit.Clear(new Color(.62f, .78f, 1f, .40f), tex));   // 2026-11-22 Stadyum Pop: mor hale yerine salon ışığı mavisi
             hale.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            hale.SetActive(false);   // 2026-12-22: soyunma odası görseli tepeden kendi ışığını taşıyor; mavi hale görselin üstünde sis gibi duruyordu
             g.SetActive(false); return vt;
         }
 

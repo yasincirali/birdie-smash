@@ -1980,3 +1980,64 @@
      yuvarlak (UiOge Duz kenar).
    - birincil ve büyük Oyna düğmesinin koyu sarı alt dudağı CSS alt kenarıydı (yarıçap 14) ama doku köşesi 22/32 pt idi: alt köşede
      lacivert bir kıymık kalıyordu. Dudak artık dokuda (UiOge SariDudak: 14 pt köşe, 4 pt dudak, 3 doku pikseli/pt = 3× ekranda 1:1). */
+
+/* ===== 2026-12-22 Konsept 03 bitiş: DÜĞME SİSTEMİ (yasin: "buton komponent iyileştirmeleri de bitirilmeli"). Bu blok dosyanın sonunda
+   durur ve düğmelerin son sözüdür; önceki katmanlar (Stadyum Pop, Jole, faz 0, kalite turu) aynı seçicilerle eziliyordu.
+   Üç yüzey, hepsi UiOge.Dugme'den: birincil (sarı, dudaklı doku), ikincil (lacivert düz doku: sınıfsız, ikincil-kart, kucuk-dugme,
+   hayalet, deneme-birak, model-dugme, ikon-dugme) ve pasif (soluk doku). Kutuya renk, kenar, yarıçap verilmez (§12 düğme kutusu kuralı).
+   Boylar: birincil 56, ikincil 48, küçük ve simge 44 (dokunma alanı 44 altına inmez). Basılı: 2 pt aşağı + hafif ezilme (birincil ve
+   ikincil aynı), hareketi azaltta kıpırtı yok. Pasif: basılmaz, yazı %55. Seçili: çip (sarı yüzey + ✓) ve sekme şeridi kendi kuralında. */
+.dugme--cam, .dugme--cam:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 0; border-radius: 0;
+    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5px; padding-top: 10px; padding-bottom: 10px; }
+.dugme--cam { min-height: 48px; }
+.kucuk-dugme.dugme--cam { min-height: 44px; padding: 8px 14px 8px 14px; }
+.ikon-dugme.dugme--cam, .ikon-dugme.dugme--cam:active { width: 44px; height: 44px; min-height: 44px; min-width: 44px; padding: 0; align-items: center; justify-content: center; }
+.buyuk-yazi .ikon-dugme.dugme--cam { width: auto; height: auto; }
+.dugme--hayalet.dugme--cam, .dugme--hayalet.dugme--cam:active, .deneme-birak.dugme--cam, .model-dugme.dugme--cam { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; }
+.dugme--pasif.dugme--cam, .dugme--pasif.dugme--cam:active { translate: 0 0; scale: 1 1; }
+.dugme--pasif .dugme-yazi, .dugme--pasif .dugme-alt { color: rgba(255, 255, 255, 0.55); }
+.dugme--cam .dugme-yazi { color: rgb(255, 255, 255); }
+.dugme--cam .dugme-alt { color: var(--mu); }
+.dugme--birincil { min-height: 56px; }
+.dugme--cam:active, .dugme--birincil:active { translate: 0 2px; scale: 0.98 0.96; }
+.az-hareket .dugme--cam:active, .az-hareket .dugme--birincil:active { translate: 0 0; scale: 1 1; }
+
+/* ===== 2026-12-22 Konsept 03 bitiş: Dolap vitrininin arkasında soyunma odası (k3_soyunma, yasin'in GPT görseli; kamera saydam temizler). */
+.vitrin-zemin { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.vitrin { position: relative; }
+
+/* Atölye bandı: arena + sağda takılı raket (VitrinRaket, kendi renkleri), solda etiket ve raket adı. Raket eğik dokudur (kafa sol üstte). */
+.k3-bant--raket .k3-raket { position: absolute; right: 4px; top: 4px; bottom: 4px; width: 132px; }
+.kisa .k3-bant--raket .k3-raket { width: 104px; }
+.k3-bant--raket .k3-yazilar { padding-right: 136px; }
+.kisa .k3-bant--raket .k3-yazilar { padding-right: 108px; }
+.buyuk-yazi .k3-bant--raket .k3-raket { width: 84px; top: 4px; bottom: auto; height: 84px; }
+.buyuk-yazi .k3-bant--raket .k3-yazilar, .buyuk-yazi.kisa .k3-bant--raket .k3-yazilar { padding-right: 14px; padding-top: 88px; }
+
+/* ===== 2026-12-22 Konsept 03 bitiş: Rakip Defteri kartında rakibin 3B figürü (Kahraman.Rakip) ve karşılığın drili. */
+.k3-defter--figur { padding-right: 104px; min-height: 150px; }
+.k3-defter-figur { position: absolute; right: 4px; top: 4px; bottom: 4px; width: 96px; }
+.kisa .k3-defter--figur { padding-right: 84px; }
+.kisa .k3-defter-figur { width: 78px; }
+.buyuk-yazi .k3-defter--figur { padding-right: 14px; padding-top: 104px; }
+.buyuk-yazi .k3-defter-figur { bottom: auto; height: 100px; width: 76px; left: 14px; right: auto; }
+.k3-defter-dril { color: var(--lime); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); margin-top: 8px; min-height: 44px; -unity-text-align: middle-left; white-space: normal; }
+
+/* Kariyer üst şeridi (Turlar | Şampiyon yolu): Çevrimiçi'nin alt çizgili sekme şeridi; başlık ve dünya sırasının altında. */
+.k3-kariyer-serit { margin: 6px 0 10px 0; }
+
+/* Antrenman vuruş seçimi (Smaç · Drop · Slice · Clear): şerit, tek cümle ve görev kartı düğmesi. */
+.k3-vurus { margin: 0 0 14px 0; }
+.k3-vurus-nasil { color: var(--tx); margin-top: 8px; }
+
+/* ===== 2026-12-22 YAZI TAŞMALARI (ekran turu r506, 39 kayıt; koordinatör: "dokuz dilde ve küçük ekranda") =====
+   Ayarlar "↗" oku: kutusu 10 px, ok 18 px (her dilde, ×2'de 37 px) taşıyordu; genişlik okun kendisi kadar, en az 10.
+   Dolap saç kartları satırda beşken içerik 52 px kalıyordu: "Hedgehog", "Gelombang", "Pompadour", #316 saçları ve Court Pop
+   adlarının yarısı harf ortasından bölünüyordu (dörtlüde bile Danca "Midterskilning", "Tvillingebane" sığmıyor). Öteki Dolap
+   ızgaraları gibi üçlü: kart ~99 px, portre 72 px (saç seçerken modeli görmek de kolaylaşır). Büyük yazıda ikili.
+   Dünya sırası: 1 numara olunca 1,12 büyüme ortadan oluyor, tam satır genişliğindeki etiket ekranın iki yanına taşıyordu (ko
+   "세계 1위" soldan kesik). Etiket yazısı kadar geniş ve soldan büyür. */
+.dugme-ok { width: auto; min-width: 10px; }
+.izgara > .sac-kare { flex-basis: 30%; }
+.buyuk-yazi .izgara > .sac-kare { flex-basis: 45%; }
+.dunya-sira { align-self: flex-start; transform-origin: left center; }

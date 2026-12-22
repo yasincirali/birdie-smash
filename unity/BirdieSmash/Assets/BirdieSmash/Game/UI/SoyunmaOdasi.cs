@@ -106,6 +106,7 @@ namespace BirdieSmash.Game
             // Tutamak dokunuşu ya da yukarı/aşağı sürükleme durak değiştirir. iPad'de (.genis) çekmece sağ panel, figür solda tam boy.
             dolapTam = false; k.AddToClassList("dolap"); k.EnableInClassList("dolap--tam", false); dolapKok = k;
             var ust = new VisualElement(); ust.AddToClassList("vitrin-alan"); k.Add(ust);
+            { var zt = K3Gorsel("k3_soyunma"); if (zt != null) { var zm = new Image { image = zt, scaleMode = ScaleMode.ScaleAndCrop }; zm.AddToClassList("vitrin-zemin"); zm.pickingMode = PickingMode.Ignore; ust.Add(zm); } }   // 2026-12-22 Konsept 03 bitiş: figürün arkasında soyunma odası (yasin'in görseli)
             vitrinIm = new Image { image = vt.rt, scaleMode = ScaleMode.ScaleAndCrop }; vitrinIm.AddToClassList("vitrin"); ust.Add(vitrinIm);
             Erisim.Etiket(vitrinIm, L.T("Oyuncun, 360 derece görünüm"), "resim");
             vitrinIm.RegisterCallback<PointerDownEvent>(VitrinBas); vitrinIm.RegisterCallback<PointerMoveEvent>(VitrinSurukle); vitrinIm.RegisterCallback<PointerUpEvent>(VitrinBirak);
@@ -115,7 +116,7 @@ namespace BirdieSmash.Game
             vitrinIm.RegisterCallback<WheelEvent>(e => { var v = root.vitrin; v.yakin = Mathf.Clamp(v.yakin * (1 + e.delta.y * .05f), Vitrin.YAKIN_MIN, Vitrin.YAKIN_MAX); YakinYaziTazele(); e.StopPropagation(); });   // iPad izleme dörtgeni / fare
             vitrinYazi = Yazi("", VitrinPx(12), "vitrin-yazi"); ust.Add(vitrinYazi);
             vitrinUst = ust; dolapIncele = false;
-            buyutDugme = new VisualElement(); buyutDugme.AddToClassList("dugme"); buyutDugme.AddToClassList("ikon-dugme"); buyutDugme.AddToClassList("vitrin-buyut");
+            buyutDugme = new VisualElement(); buyutDugme.AddToClassList("dugme"); buyutDugme.AddToClassList("ikon-dugme"); IkincilYuzey(buyutDugme); buyutDugme.AddToClassList("vitrin-buyut");
             buyutDugme.AddManipulator(new Clickable(() => DolapIncele(!dolapIncele))); ust.Add(buyutDugme); BuyutYaz();
             // 2026-10-26 (r13 incelemesi): yakın plan düğmeleri ve oklar tek bir alt sütunda (Yüz·Ayak·Tutuş üstte, oklar altta).
             // Eskiden ikisi ayrı ayrı mutlak konumdaydı (odak satırı alttan 60 pt); büyük yazıda "Raketi incele" iki satıra
@@ -127,11 +128,11 @@ namespace BirdieSmash.Game
             // Şimdi tek satır: ‹ ok · ortada üç odak düğmesi · ok ›. Vitrinin alt şeridi simetrik ve figürün önünde yalnız 44 pt kalır.
             vitrinOdak = Satir("vitrin-odak"); vitrinOdak.pickingMode = PickingMode.Ignore;
             var ok = Satir("vitrin-oklar"); ok.pickingMode = PickingMode.Ignore; alt.Add(ok);
-            var sol = new VisualElement(); sol.AddToClassList("dugme"); sol.AddToClassList("ikon-dugme"); sol.Add(Ikon(Ikonlar.Geri, 20, Color.white)); sol.AddManipulator(new Clickable(() => VitrinCevir(-1))); Erisim.Etiket(sol, L.T("Sola çevir"), "dugme"); ok.Add(sol);
+            var sol = new VisualElement(); sol.AddToClassList("dugme"); sol.AddToClassList("ikon-dugme"); IkincilYuzey(sol); sol.Add(Ikon(Ikonlar.Geri, 20, Color.white)); sol.AddManipulator(new Clickable(() => VitrinCevir(-1))); Erisim.Etiket(sol, L.T("Sola çevir"), "dugme"); ok.Add(sol);
             // 2026-11-08 (inceleme #3): ortadaki "Raketi incele / Oyuncuya dön" hapı kalktı; aynı geçiş üstteki oda seçicide
             // (Görünüm · Raket) ve rakete dokunmakta zaten var, iki yol aynı işi yapıyordu. Yerinde boşluk: oklar kenarda kalır.
             vitrinOdak.AddToClassList("vitrin-odak--orta"); ok.Add(vitrinOdak);
-            var sag = new VisualElement(); sag.AddToClassList("dugme"); sag.AddToClassList("ikon-dugme"); sag.Add(Ikon(Ikonlar.Ileri, 20, Color.white)); sag.AddManipulator(new Clickable(() => VitrinCevir(1))); Erisim.Etiket(sag, L.T("Sağa çevir"), "dugme"); ok.Add(sag);
+            var sag = new VisualElement(); sag.AddToClassList("dugme"); sag.AddToClassList("ikon-dugme"); IkincilYuzey(sag); sag.Add(Ikon(Ikonlar.Ileri, 20, Color.white)); sag.AddManipulator(new Clickable(() => VitrinCevir(1))); Erisim.Etiket(sag, L.T("Sağa çevir"), "dugme"); ok.Add(sag);
             OdakDugmeleriKur();
             // 2026-11-23 Dolap yuvaları (KarakterOdasi.YuvalarKur): kaplar dokunuşu geçirir, boşlukta sürükleme vitrini döndürür.
             yuvaSol = new VisualElement(); yuvaSol.AddToClassList("dolap-yuvalar"); yuvaSol.AddToClassList("dolap-yuvalar--sol"); yuvaSol.pickingMode = PickingMode.Ignore; ust.Add(yuvaSol);
@@ -445,13 +446,18 @@ namespace BirdieSmash.Game
         void RaketVitrin(VisualElement c)
         {
             var gr = Ayar.gear; GearModel r; if (!Gear.GEAR["raket"].TryGetValue(gr.raket, out r)) return;
-            var k = Kart("atl-vitrin"); c.Add(k);
-            var ik = Ikon(VitrinRaket(), 148, Color.white); ik.AddToClassList("atl-raket"); ik.pickingMode = PickingMode.Ignore; k.Add(ik);
+            // 2026-12-22 Konsept 03 bitiş (plan "Atölye": bantta senin raketin): raket ve adı kartın tepesinden görsel banda çıktı.
+            // Arena görseli + alta koyulaşan gölge, solda küçük limon etiket ve dar italik raket adı, sağda takılı raketin kendi
+            // renkleriyle çizimi (VitrinRaket). Ölçü çipleri ve "Raketi değiştir" kartta kalır.
+            var bnt = new VisualElement(); bnt.AddToClassList("k3-bant"); bnt.AddToClassList("k3-bant--sayfa"); bnt.AddToClassList("k3-bant--raket"); bnt.pickingMode = PickingMode.Ignore; c.Add(bnt);
+            K3Resim(bnt, "k3_arena");
+            var ik = new Image { image = VitrinRaket(), scaleMode = ScaleMode.ScaleToFit }; ik.AddToClassList("atl-raket"); ik.AddToClassList("k3-raket"); ik.pickingMode = PickingMode.Ignore; bnt.Add(ik);
             vitrinRaketIk = ik; RaketPopOynat();
-            var ad = Yazi(L.T(r.ad), 24, "kalin"); ad.AddToClassList("atl-ortala"); ad.pickingMode = PickingMode.Ignore; k.Add(ad);
+            K3Yazilar(bnt, L.T("Takılı raket"), L.T(r.ad), L.T("Çevrimiçi maçlarda ekipmanlar eşit"), Ikonlar.SekmeRaket, Px(34, 30));
+            var k = Kart("atl-vitrin"); c.Add(k);
             // 2026-11-29 inceleme (fikir 17:06 #3): raket adının altındaki 13 pt "Takılı raket" kalktı (sayfa ve vitrin aynı şeyi söylüyor);
             // erişim etiketi aşağıda aynen. Atölye yazı basamakları 12/14/16/24 (§10.3; Kariyer, Antrenman, Gelişim #194–#198 ile aynı).
-            Erisim.Etiket(ad, L.T("Takılı raket") + ": " + L.T(r.ad), "metin");
+            Erisim.Etiket(bnt, L.T("Takılı raket") + ": " + L.T(r.ad) + ", " + L.T("Çevrimiçi maçlarda ekipmanlar eşit"), "baslik");
 
             int tmin, tmax; Gear.TelAralik(gr.raket, out tmin, out tmax); int tel = Mathf.RoundToInt(gr.tel);
             int dm = r.dengeMm ?? 290; string da = Gear.DengeAd(dm), saft = r.saft ?? "orta";
@@ -889,7 +895,7 @@ namespace BirdieSmash.Game
                     var sk = sekmeKok[(int)gez.sekme]; if (sk != null && sk.panel != null) sk.schedule.Execute(() => Ayar.Kaydet()).StartingIn(0); else Ayar.Kaydet();
                 }
             }, "dugme--birincil");
-            dg.AddToClassList("yuva-dugme"); r.Add(dg);
+            dg.AddToClassList("yuva-dugme"); r.Add(dg); { var dy = dg.Q<Label>(null, "dugme-yazi"); if (dy != null) SozcukSigdir(dy); }   // 2026-12-22 (r506 büyük: "Upgrad/e · 50 Feathe/rs")
             Erisim.Etiket(kart, L.T(Y.ad) + ", " + sv + "/10", "metin");
             if (!tam) Onizle(kart, Y.k);
         }

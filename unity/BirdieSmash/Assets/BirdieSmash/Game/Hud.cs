@@ -208,6 +208,7 @@ namespace BirdieSmash.Game
         // karakter zafer anında görünür). Portreler maç başında, perde arkasında alınır: Portre ilk kez çizerse kamera render'ı
         // sonuç kartının açıldığı kareye değil perdenin arkasına düşer, OnGUI her karede anahtar dizgisi kurmaz.
         Texture portreBen, portreRk;
+        Texture kayipPoz;   // 2026-12-22 Konsept 03 bitiş: mağlubiyet kartında oyuncunun kendi karakteri, sakin soluklanma pozu (Kahraman.Poz.Kayip, yalnız önbellekten)
         public void MacBasi()
         {
             pop[0] = pop[1] = 0; cikSor = false; cams.Clear(); hawk = null; flash = 0; floats.Clear();
@@ -1856,6 +1857,7 @@ namespace BirdieSmash.Game
                 // sonradan yok edildiyse, önbellekte hazır olan alınır. Hazir sürümleri çizmez: kart açılış karesine FBX render düşmez.
                 if (portreBen == null) portreBen = Portre.BenimHazir();
                 if (portreRk == null && root.match != null) portreRk = Portre.RakipHazir(root.match.stil);
+                kayipPoz = Kahraman.BenimHazir(Kahraman.Poz.Kayip);   // çizmez: kart açılış karesine FBX render düşmez
             }
             overAcik = b;
             // Zafer kamerasının bandı (GameRoot.ZaferCekim): kart gelmeden tahmin, gelince ölçülen yer; kamera zıplamasın diye yumuşak.
@@ -1945,6 +1947,15 @@ namespace BirdieSmash.Game
                 y += th + 2 * s;
             }
             if (!string.IsNullOrEmpty(R.bittiAltNot)) { float nh = aIpucu.CalcHeight(Ic(R.bittiAltNot), w); Yaz(new Rect(x, y, w, nh), R.bittiAltNot, aIpucu, A_SOLUK, al); y += nh + 6 * s; }
+            // 2026-12-22 Konsept 03 bitiş (plan "Maç sonucu: mağlubiyette senin oyuncun"): kayıpta kamera yayın açısında kalır (kaybı
+            // yakından izletme kuralı, GameRoot.ZaferVar); karakter kartın içinde, başlığın altında durağan bir resim: oyunun kendi
+            // "nefes" klibi (eller dizde soluklanma), eklemler klibin kendi sınırında. Yalnız uzun ekranda ve normal yazıda (SE ya da
+            // büyük yazıda kart zaten sığdırılıyor); doku hazır değilse çizilmez.
+            if (!hero && !ayr && kayipPoz != null && M != null && M.sc[0] < M.sc[1] && H / W >= 2f && Ayar.YaziK <= 1.15f)
+            {
+                float fh = 150 * s, fw = fh * Kahraman.EN / (float)Kahraman.BOY; var fr = new Rect(W / 2 - fw / 2, y, fw, fh);
+                var gk = GUI.color; GUI.color = new Color(1, 1, 1, al); GUI.DrawTexture(fr, kayipPoz, ScaleMode.ScaleToFit, true); GUI.color = gk; y += fh + 6 * s;
+            }
             if (hero)
             {   // r108: başlığın altında ayrı bant + uzun kart → bant ekranın %7'si. r109: bant ekranın tepesinden başlayınca başlık
                 // karakterin yüzünü örttü. Şimdi kart kısa (açılan kart, ipucu, tur çizgisi yok), başlık 56; bant başlığın alt

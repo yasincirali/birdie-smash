@@ -103,7 +103,7 @@ namespace BirdieSmash.Game
         {
             float w = l.contentRect.width; if (float.IsNaN(w) || w <= 1 || taban <= 0 || string.IsNullOrEmpty(l.text)) return;
             float simdi = l.resolvedStyle.fontSize; if (float.IsNaN(simdi) || simdi <= 0) return;
-            float en = 0; foreach (var k in l.text.Split(' ')) { if (k.Length == 0) continue; var o = l.MeasureTextSize(k, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); if (o.x > en) en = o.x; }
+            float en = 0; foreach (var k in SozcukParca(l.text)) { var o = l.MeasureTextSize(k, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); if (o.x > en) en = o.x; }
             float gen = en * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
             float hedef = Mathf.Clamp(Mathf.Floor(taban * Mathf.Min(1, (w - 2) / gen) * 2) / 2, Mathf.Min(taban, Mathf.Max(YAZI_MIN, Mathf.Round(taban * minOran))), taban);   // 2026-10-27: küçülme de 11'in altına inmez
             if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
@@ -119,6 +119,11 @@ namespace BirdieSmash.Game
             // ikincil düğmeler (sınıfsız, ikincil kart, küçük düğme) ana sayfa kutucuklarıyla aynı camsı parlak yüzeyi alır. Sarı =
             // birincil, cam = ikincil; hayalet, pasif ve seçim çipleri kendi görünüşünde kalır (anlamları farklı).
             else if (cls == null || cls == "ikincil-kart" || cls == "kucuk-dugme") { Doku(d, Ikonlar.JoleCam); d.AddToClassList("dugme--cam"); }
+            // 2026-12-22 Konsept 03 bitiş (yasin: "buton komponent iyileştirmeleri de bitirilmeli"): hayalet, deneme bırak, model seç ve
+            // simge düğmesi ayrı CSS kutularıydı (kare kenar, kendi yarıçapı, alt kenar). Hepsi aynı ikincil yüzey: tek ortak bileşen.
+            // Pasif düğme kendi soluk dokusunda (aynı köşe ve dilim), basınca kıpırdamaz.
+            else if (cls == "dugme--hayalet" || cls == "deneme-birak" || cls == "model-dugme" || cls == "ikon-dugme") { Doku(d, Ikonlar.JoleCam); d.AddToClassList("dugme--cam"); }
+            else if (cls == "dugme--pasif") { Doku(d, Ikonlar.JolePasif ?? Ikonlar.JoleCam); d.AddToClassList("dugme--cam"); }
             // 2026-11-22 inceleme (fikir 17:06 #2): sondaki "  ›" / "  ↗" yazının parçasıydı, VoiceOver her satırda oku da okuyordu
             // ve iki ok kalıbı vardı (Nasıl oynanır satırları oku ayrı öğe çiziyor). Ok burada ayrılır: sağda dokunulmaz ayrı öğe,
             // erişim adı oksuz; "↗" dış bağlantı demek, etikete "Tarayıcıda açılır" kendiliğinden eklenir. Çağrı yerleri aynı.
@@ -142,6 +147,8 @@ namespace BirdieSmash.Game
             return d;
         }
         VisualElement Pasif(string t, string alt = null) { var d = Dugme(t, null, "dugme--pasif", alt); return d; }
+        // Elle kurulan simge düğmesi (ok, büyüt, oynat) ortak ikincil yüzeyi alsın (2026-12-22 düğme sistemi).
+        void IkincilYuzey(VisualElement d) { Doku(d, Ikonlar.JoleCam); d.AddToClassList("dugme--cam"); }
         // Seçim çipi: seçili olan ✓ ile de okunur (renk körlüğü); dokununca hafif titreşim (HTML/IMGUI Chip ile aynı).
         VisualElement Cip(string t, bool secili, Action a, string alt = null)
         {
@@ -276,6 +283,20 @@ namespace BirdieSmash.Game
                 d.RegisterCallback<GeometryChangedEvent>(e => SigdirOlc(d, l, taban, minOran));
             }
         }
+        // Satırın kırılabildiği parçalar (2026-12-22, 39 taşma): Unity boşlukta, sıfır genişlikli boşlukta (U+200B, Tayca sözcük
+        // araları dil/th.json'da) ve tireden sonra kırar (r506 ×2 "Behind-the-/back"). Ölçüm de bu parçalarla yapılır; yalnız
+        // boşlukla bölmek tireli adları ve boşluksuz Tayca cümleyi tek sözcük sayıp boşuna küçültüyordu.
+        internal static System.Collections.Generic.List<string> SozcukParca(string m)
+        {
+            var l = new System.Collections.Generic.List<string>(); if (string.IsNullOrEmpty(m)) return l; int b = 0;
+            for (int i = 0; i < m.Length; i++)
+            {
+                char c = m[i];
+                if (c == ' ' || c == '\n' || c == '\t' || c == '\u200B') { if (i > b) l.Add(m.Substring(b, i - b)); b = i + 1; }
+                else if (c == '-' && i > b) { l.Add(m.Substring(b, i - b + 1)); b = i + 1; }
+            }
+            if (m.Length > b) l.Add(m.Substring(b)); return l;
+        }
         // Sözcük sığdır (2026-11-07, r127 Profil ×2 "Neighbourhoo/d player"): sarılan yazıda en uzun sözcük kaba sığmıyorsa Unity
         // onu harf ortasından böler. Yazı boyutu, en uzun sözcük satıra sığana kadar küçülür (11 pt altına inmez); sarma kalır.
         void SozcukSigdir(Label l)
@@ -290,7 +311,7 @@ namespace BirdieSmash.Game
             {
                 float w = l.contentRect.width, simdi = l.resolvedStyle.fontSize; if (float.IsNaN(w) || w <= 1 || float.IsNaN(simdi) || simdi <= 0) return;
                 if (Mathf.Abs(w - sonW) < .5f && simdi == sonBoy && ReferenceEquals(l.text, sonMetin)) return;
-                if (!ReferenceEquals(l.text, sonMetin)) { uzun = ""; foreach (var sz in l.text.Split(' ', '\n')) if (sz.Length > uzun.Length) uzun = sz; }
+                if (!ReferenceEquals(l.text, sonMetin)) { uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz; }
                 sonW = w; sonBoy = simdi; sonMetin = l.text; if (uzun.Length < 2) return;
                 float gen = l.MeasureTextSize(uzun, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x * taban / simdi; if (gen <= 0) return;
                 float hedef = Mathf.Clamp(Mathf.Floor(taban * Mathf.Min(1, (w - 2) / gen) * 2) / 2, Mathf.Min(taban, YAZI_MIN), taban);
@@ -456,7 +477,7 @@ namespace BirdieSmash.Game
         public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz, JoleKoyu;
         // 2026-12-22 Konsept 03 (yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menüleri revize et"): birincil düğmenin
         // sağındaki iki çapraz çizgi ve ok (Dugme), sekme çubuğu yerine tam genişlik koyu lacivert (USS).
-        public static Texture2D CtaCizgi, Ok, BantGolge, SariDudak;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
+        public static Texture2D CtaCizgi, Ok, BantGolge, SariDudak, JolePasif;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
@@ -644,6 +665,7 @@ namespace BirdieSmash.Game
             // çiziliyordu; artık dokuda, köşeyle birlikte yuvarlanır (2 doku pikseli = 1 pt, beyaz %13). Çip de aynı yüzeyi taşır.
             // Birincil ve Oyna: koyu sarı alt dudak CSS alt kenarıydı, yarıçapı doku köşesiyle tutmuyordu (alt köşede lacivert kıymık).
             // Dudak dokuda: 14 pt köşe, 4 pt dudak; 3 doku pikseli/pt (USS dilim ölçeği 1/3), 3× ekranda büyütmesiz keskin kenar.
+            JolePasif = Duz(32, Kit.Hex("#1C3F85"), Kit.Hex("#183877"), new Color(1, 1, 1, .06f), 2);   // 2026-12-22: pasif düğme, ikincil ile aynı köşe; soluk
             SariDudak = Dudakli(42, 12, Kit.Hex("#FFD34C"), Kit.Hex("#FFC535"), new Color32(214, 151, 16, 255));
             // Birincil düğmenin sağında iki çapraz çizgi (konsept "//"), beyaz maske; boya Image.tintColor. 48×96 doku, 24×48 pt.
             CtaCizgi = Sekil(48, 96, (x, y, ic) => { float u = x - (y - 48) * .42f; return (u > 4 && u < 12) || (u > 22 && u < 30); }, (x, y) => Color.white, Color.clear, 0);
