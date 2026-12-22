@@ -80,7 +80,7 @@ def sprint_sac(H, Y, ad='sac_sprint__sac'):
     bm = bmesh.new(); bm.from_mesh(H.data); bm.transform(H.matrix_world); uvk = bm.loops.layers.uv.active
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.normal_update(); bm.verts.index_update(); bm.faces.index_update()
     C = bilesenler(bm); tutam = [c for c in C if len(c) == 60]; kabuk = [c for c in C if len(c) == 324][0]; kutle = [c for c in C if len(c) == 264][0]
-    assert len(tutam) == 17
+    assert len(tutam) == 17; kuyruk = [c for c in C if len(c) == 400]   # kadın hali: 16 kenar × 25 halka at kuyruğu
     yb = bmesh.new(); yb.from_mesh(Y.data); yb.transform(Y.matrix_world); basB = BVHTree.FromBMesh(yb)
     z1 = max(v.co.z for v in yb.verts); z0 = min(v.co.z for v in yb.verts); cx = np.array([0., np.mean([v.co.y for v in kabuk]), z0 + .55 * (z1 - z0)])
     def alt(c):
@@ -178,12 +178,39 @@ def sprint_sac(H, Y, ad='sac_sprint__sac'):
                     if e.is_boundary and b in ks and b not in gor: gor.add(b); st.append(b)
             out.append(r)
         return out
+    def disari(rows, pay, i0=0):   # kadın dosyasında tepe başın içine basılmıştı (saçın arasından ten görünüyordu): baş yüzeyinin dışına
+        for r in rows[i0:]:
+            for k, p in enumerate(r):
+                loc, nor, _, dist = basB.find_nearest(p)
+                q = pay(loc.z) if callable(pay) else pay
+                if (p - loc).dot(nor) < q: r[k] = loc + nor * q
     rows, vs, uvf = izgara(kabuk, 36, 48, 7, 'kabuk', True)
+    if kuyruk: disari(rows[:-1], .0045, 1); disari(rows[-1:], .002)   # kütle kabuğun altına girer, birleşme çizgisi tutamların altında
     while len(rows) > 3 and all(icinde(kutleB, p) for p in rows[-1]) and all(icinde(kutleB, p) for p in rows[-2]): rows.pop()
-    ag(rows, uvf)
+    kabuk_ust = list(rows[-1]); ag(rows, uvf)
     rows, vs, uvf = izgara(kutle, 24, 32, 9, 'kutle', False)
     tepe = sum(rows[-1], mathutils.Vector()) / 32
+    if kuyruk:
+        zb = max(p.z for p in kabuk_ust); yuk = lambda z: .0032 + .0065 * min(1, max(0, (z - zb + .02) / .02))   # bandın yanında ince (bant gömülmesin), tepede kalın (ten görünmesin)
+        disari(rows, yuk); loc, nor, _, _ = basB.find_nearest(tepe); tepe = loc + nor * .0097 if (tepe - loc).dot(nor) < .0097 else tepe
     ag(rows, uvf, (tepe, lambda k: uvyer('kutle', 1 - abs(1 - (2 * k + 1) / 32), 1.0)))
+    for c in kuyruk:
+        P = {v: np.array(v.co) for v in c}; kb = [v for v in c if any(e.is_boundary for e in v.link_edges)]; sn = bilesen_sinir(kb); assert len(sn) == 2
+        L = katman(max(sn, key=lambda r: np.mean([v.co.z for v in r])), 16); GK = len(L); M = np.array([np.mean([P[v] for v in r], 0) for r in L]); K = 14; KR = 15
+        boy = np.concatenate([[0], np.cumsum(np.linalg.norm(M[1:] - M[:-1], axis=1))]); boy /= boy[-1]; kon = []
+        for i, r in enumerate(L):   # kuyruk orta düzlemde (x ≈ 0) kıvrılır: sırt yönü = düzlem içinde, arkaya bakan
+            T = M[min(i + 1, GK - 1)] - M[max(i - 1, 0)]; T /= np.linalg.norm(T); d = np.array([0., -1., .35]); d -= T * d.dot(T); d /= np.linalg.norm(d); b = np.cross(T, d)
+            g = sorted((math.atan2((P[v] - M[i]).dot(b), (P[v] - M[i]).dot(d)), tuple(P[v])) for v in r); A = [x[0] for x in g]; Q = np.array([x[1] for x in g]); sat = []
+            for k in range(K):
+                a = 2 * math.pi * k / K; a = a - 2 * math.pi if a > math.pi else a; x = a + (2 * math.pi if a < A[0] else 0)
+                for j in range(16):
+                    a0, a1 = A[j], A[(j + 1) % 16] + (2 * math.pi if j == 15 else 0)
+                    if a0 <= x <= a1: sat.append(cr(Q, j + (x - a0) / max(1e-9, a1 - a0), True)); break
+                else: sat.append(Q[0])
+            kon.append(sat)
+        kon = np.array(kon); ts = [float(np.interp(q, boy, range(GK))) for q in np.linspace(0, 1, KR)]; rows = [[mathutils.Vector(cr(kon[:, k], t, False)) for k in range(K)] for t in ts]; vs = list(np.linspace(.12, 1, KR))
+        uvf = lambda i, k, vv=vs: uvyer('orta', 1 - abs(1 - 2 * k / K), vv[i]); uc_p = sum(rows[-1], mathutils.Vector()) / K; geri = sum(rows[-2], mathutils.Vector()) / K
+        ag(rows, uvf, (uc_p + (uc_p - geri) * .15, lambda k: uvyer('orta', 1 - abs(1 - (2 * k + 1) / K), 1.0)))
     me = bpy.data.meshes.new(ad); me.from_pydata([tuple(p) for p in V], [], F); uvl = me.uv_layers.new(name='UVMap'); li = 0
     for f, u in zip(F, U):
         for x in u: uvl.data[li].uv = x; li += 1
