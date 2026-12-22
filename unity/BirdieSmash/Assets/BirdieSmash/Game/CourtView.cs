@@ -18,7 +18,7 @@ namespace BirdieSmash.Game
     // 2026-12-18: zemin dokusu (0 düz, 2 asfalt; tahta ayrıca), komsu (yanlarda iki komşu kort: kulüp salonu).
     public class Saha { public string ad, kort, tek, cevre, ust; public bool tahta, neon, komsu; public float dol; public int doku; }
 
-    public static class CourtView
+    public static partial class CourtView   // 2026-12-22 partial: yakın uç (Game/CourtYakinUc.cs)
     {
         public static readonly Dictionary<string, Saha> SAHA = new Dictionary<string, Saha> {
             // Renkler (2026-10-26, yasin "sahalar aslında uygun çizilmeli, renkler de o şekilde olmalı"): gerçek kort gibi tek
@@ -142,6 +142,7 @@ namespace BirdieSmash.Game
                    .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             if (T.komsu) KomsuKortlar(k, T, w, h);
             Tribun(k, T); if (Reklam.KENAR_PANO && !T.komsu && T.doku != 2) KenarPano(k); Sandalyeler(k); Isik(k, T.neon); ArkaPlan(k, sahaId ?? "salon");   // amatör sahalarda LED kenar panosu yok
+            YakinUcKur(k, T, sahaId ?? "salon");   // 2026-12-22: yalnız tekrar ve maç sonu çekimlerinde açılan yakın uç (tribün, pano, duvar)
             SonSaha = sahaId ?? "salon"; SonIslem.ParlakTopla(k);   // 2026-12-19: son işlemin parlama kaynakları (yalnız ışık ve panolar)
             return k.gameObject;
         }
@@ -401,9 +402,13 @@ namespace BirdieSmash.Game
             Vector3 one = Kit.W(0, .06f, 0) - Kit.W(0, 0, 0);   // korta doğru 6 cm
             if (oncekiSicra > 0 && sicra <= 0) alkisSon = t + 1.6f; oncekiSicra = sicra;
             bool alkisVakti = t < alkisSon;
-            for (int i = 0; i < Seyirciler.Count; i++)
+            Kipirdat(Seyirciler, t, heyecan, sicra, dalgaX, one, alkisVakti); if (YakinUcAcik) Kipirdat(yakinSeyirci, t, heyecan, sicra, dalgaX, one, alkisVakti);   // yakın dip 180° dönmüş kökte: yerel yön aynı
+        }
+        static void Kipirdat(List<Seyirci> l, float t, float heyecan, float sicra, float dalgaX, Vector3 one, bool alkisVakti)
+        {
+            for (int i = 0; i < l.Count; i++)
             {
-                var s = Seyirciler[i];
+                var s = l[i];
                 float y = .01f * Mathf.Sin(t * (1.3f + heyecan * 1.5f) + s.faz);
                 float gec = Mathf.Clamp01(sicra * 1.15f - Mathf.Abs(s.x - Court.MID) * .03f);
                 float zip = sicra > 0 ? Mathf.Sin(gec * Mathf.PI) : 0;

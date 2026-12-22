@@ -49,6 +49,7 @@ namespace BirdieSmash.Game
         }
 
         // 2026-11-23 inceleme (fikir 22:06 #1): Hud.SonucTani yalnız tur açıkken kurulur; oyuncuda maç sonu kartı tanı dizesi ayırmaz.
+        public static float SabitDt;   // yalnız ekran turu: > 0 ise maç adımı (EkranTuruTekrar vuruş çevresini 60 Hz kaydeder; yazılım GL karesi 50 ms'ye kırpılıyordu)
         public static bool Acik, ReklamZorla;
         static string[] YeniDiller()
         {

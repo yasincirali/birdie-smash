@@ -15,6 +15,19 @@ namespace BirdieSmash.Game
     public partial class Hud
     {
         GUIStyle tekCip, tekAlt, vsSt; float tekPx = -1; string tekNedenYazi; int tekNedenN = -1, tekNedenR = -1; string tekNedenDil;
+        // Silme (2026-12-22): yayınların tekrar geçişi (BWF kılavuzu: tekrar her zaman silmeyle açılıp kapanır). Ekranı soldan sağa geçen
+        // 14° yatık mürekkep bant, önünde limon, arkasında turuncu ince çizgi. s 0–1 örter, tam örtüldüğü anda sahne değişir, 1–2 açar.
+        // Parlama ve beyaz flaş yok; Hareketi azaltta tekrar da silme de hiç başlamaz.
+        void SilmeCiz(float s)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float e = s;   // sabit hız: örtme ve açma tek kesintisiz geçiş gibi okunur
+            const float ACI = 14; float rad = ACI * Mathf.Deg2Rad, boy = H * 1.3f + W * .5f, yari = (W * Mathf.Cos(rad) + H * Mathf.Sin(rad)) / 2 + 6 * u, ince = 14 * u, ara = 7 * u;
+            float yol = 2 * yari + 2 * (ince + ara), x = W / 2 + (e - 1) * yol; var m = GUI.matrix;
+            GUIUtility.RotateAroundPivot(ACI, new Vector2(W / 2, H / 2)); float y = (H - boy) / 2;
+            Fill(new Rect(x - yari, y, 2 * yari, boy), A_CTA_MUREKKEP); Fill(new Rect(x + yari + ara, y, ince, boy), A_LIMON); Fill(new Rect(x - yari - ara - ince, y, ince, boy), A_TURUNCU);
+            GUI.matrix = m;
+        }
         void TekrarCiz()
         {
             float px = Mathf.Round(13 * fu);
@@ -36,7 +49,7 @@ namespace BirdieSmash.Game
             float ay = H - bant, ah = Mathf.Max(22 * u, bant - bot + 6 * u);
             Yaz(new Rect(lx, ay + 4 * u, rx - lx, Mathf.Min(ah, bant - 8 * u)), L.T("Geçmek için dokun"), tekAlt, A_SOLUK, 1);
             Fill(new Rect(0, ay, W * root.TekrarIlerleme, Mathf.Max(2, 2 * u)), A_LIMON);
-            if (EkranTuru.Acik && Event.current.type == EventType.Repaint) TekrarTani = "tekrar · bant " + bant + " px · ilerleme " + root.TekrarIlerleme.ToString("F2") + " · " + tekNedenYazi;
+            if (EkranTuru.Acik && Event.current.type == EventType.Repaint) TekrarTani = "tekrar · bant " + bant + " px · ilerleme " + root.TekrarIlerleme.ToString("F2") + " · " + tekNedenYazi + " · " + root.TekrarTani;
         }
         public string TekrarTani = "";
 

@@ -408,6 +408,7 @@ namespace BirdieSmash.Game
                 {   // ayak kilidi: boşta pozunda (taban y=0'da) bilek yüksekliği
                     ZincirKur(); bilek0 = new float[2];
                     for (int i = 0; i < 2; i++) bilek0[i] = kBacak[i * 3 + 2] != null ? Mathf.Max(.02f, yaw.InverseTransformPoint(kBacak[i * 3 + 2].position).y) : -1;
+                    for (int i = 0; i < 2; i++) if (kBacak[i * 3 + 2] != null) ayakBurun[i] = Quaternion.Inverse(kBacak[i * 3 + 2].rotation) * (yaw.rotation * (Quaternion.Inverse(calib) * Vector3.forward));   // ayak kemiğinin yerelinde burun yönü (AyakBurun)
                 }
             }
             else Fallback(gor.forma);
@@ -1193,6 +1194,8 @@ namespace BirdieSmash.Game
         //  4) eller uylukların üstüne (dizden 1/3 geride), dirsek dışa-geriye.
         // ayakY: ayakların bastığı yüzeyin dünya yüksekliği; ayakIleri: ayakların oturak merkezinden ilerideki mesafesi.
         Transform[] kBacak, kKol;   // [sol uyluk, sol baldır, sol ayak, sağ uyluk, sağ baldır, sağ ayak]; kol: üst, ön, el
+        public Transform Ayak(bool sol) { return kBacak == null ? null : kBacak[sol ? 2 : 5]; }   // 2026-12-22: tekrar kurgusu ayakkabının yerini kayıttan bu kemiklerle okur
+        readonly Vector3[] ayakBurun = { Vector3.forward, Vector3.forward }; public Vector3 AyakBurun(bool sol) { return ayakBurun[sol ? 0 : 1]; }   // hazır pozda gövde önü, ayak kemiğinin yerelinde
         static Transform Cocuk(Transform t, System.Func<string, bool> ok)
         {
             foreach (Transform c in t) { var n = c.name.ToLowerInvariant(); if (!n.Contains("__") && ok(n)) return c; }
