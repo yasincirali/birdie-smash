@@ -132,15 +132,14 @@ namespace BirdieSmash.Game
             if (ben == null || k != benAnah)
             {
                 if (ben != null) ben.Sil();
-                ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben); ben.Uzak(true);   // figür ~360 piksel: sade ağ (Game/UzakAg.cs)
-                
+                ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben);
             }
             var rg = rakipSt != null ? PlayerView.Rakip(rakipSt, rakipForma) : null;
             string rk = rakipSt == null ? "" : PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null;
             if (rk != rakipAnah)
             {
                 if (rakip != null) { rakip.Sil(); rakip = null; }
-                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); rakip.Uzak(true); }
+                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); }
                 rakipAnah = rk;
             }
             konturRakip.enabled = rakip != null; durgun = 0;   // figür değişmiş olabilir: yeniden çiz
