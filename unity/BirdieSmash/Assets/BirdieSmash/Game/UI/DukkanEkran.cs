@@ -84,7 +84,7 @@ namespace BirdieSmash.Game
             d.style.width = Mathf.Round((26 + (n - 1) * 8) * s); d.style.height = Mathf.Round(34 * s);
             for (int i = 0; i < n; i++)
             {
-                var f = Ikon(Ikonlar.Tuy, 26 * b, ALTIN); f.pickingMode = PickingMode.Ignore; f.style.position = Position.Absolute;
+                var f = Ikon(b > 1.2f ? Ikonlar.TuyBuyuk : Ikonlar.Tuy, 26 * b, ALTIN); f.pickingMode = PickingMode.Ignore; f.style.position = Position.Absolute;
                 f.style.left = i * 8 * s; f.style.top = (4 + Mathf.Abs(i - (n - 1) * .5f) * 2) * s;
                 f.style.rotate = new Rotate(new Angle((i - (n - 1) * .5f) * 14f, AngleUnit.Degree)); d.Add(f);
             }
@@ -102,7 +102,7 @@ namespace BirdieSmash.Game
             // 2026-12-22 Konsept 03 faz 3 (konsept 05 "Tüy dükkânı"): cüzdan kartı bant gibi: sağda büyük altın tüy (süs), küçük limon
             // BÜYÜK "Tüy bakiyen" etiketi, dar italik büyük sayı, altında oynayarak kazanma yolu. Uçuş animasyonu aynı sayı öğesine iner.
             var ust = Kart("dukkan-cuzdan"); ust.AddToClassList("dukkan-cuzdan--k3"); c.Add(ust);
-            var k3Tuy = Ikon(Ikonlar.Tuy, 96, ALTIN); k3Tuy.AddToClassList("k3-cuzdan-tuy"); k3Tuy.pickingMode = PickingMode.Ignore; ust.Add(k3Tuy);
+            var k3Tuy = Ikon(Ikonlar.TuyBuyuk, 96, ALTIN); k3Tuy.AddToClassList("k3-cuzdan-tuy"); k3Tuy.pickingMode = PickingMode.Ignore; ust.Add(k3Tuy);
             { var et = Yazi(Buyuk(L.T("Tüy bakiyen")), 12, "k3-etiket"); et.pickingMode = PickingMode.Ignore; ust.Add(et); }
             var cz = new VisualElement(); cz.AddToClassList("satir"); cz.pickingMode = PickingMode.Ignore; ust.Add(cz);
             // 2026-11-28 inceleme (fikir 12:06 #5): yedi yazı boyu (12/13/14/15/16/22/26) Profil/Arkadaş basamaklarına indi: 12 açıklama,

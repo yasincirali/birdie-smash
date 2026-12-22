@@ -207,7 +207,7 @@ namespace BirdieSmash.Game
         // başlamaz (2026-10-27 yön C: döngü değil, girişte bir kez; Supur). Basınca .96 ölçek (USS :active) ve hafif titreşim. Dokunma alanı ≥ 80 pt.
         VisualElement BuyukDugme(string t, string alt, System.Action a)
         {
-            var d = new VisualElement(); d.AddToClassList("cta"); Doku(d, Ikonlar.JoleSariBuyuk);   // 2026-11-29 konsept birebir (seçim 1B)
+            var d = new VisualElement(); d.AddToClassList("cta"); Doku(d, Ikonlar.SariDudak ?? Ikonlar.JoleSariBuyuk);   // 2026-12-22 kalite turu: dudak dokuda (UiOge Dudakli)   // 2026-11-29 konsept birebir (seçim 1B)
             var sup = new Image { image = Ikonlar.Parilti, scaleMode = ScaleMode.StretchToFill }; sup.AddToClassList("cta-supurme"); sup.pickingMode = PickingMode.Ignore; d.Add(sup);
             // 2026-12-20 soketli düğme (öneri belgesi #10, 14 Aralık menü önerisi v3): oynat simgesi solda mürekkep yuvada, yanında ne
             // oynanacağı; zorluk sağda çerçeveli küçük hap (ZorlukParca). Göz soldan okur: "▶ OYNA · 5 sayı · Orta". Eskiden yuva sağdaydı.

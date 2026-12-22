@@ -1750,8 +1750,8 @@
 .geri-bosluk { width: 44px; height: 44px; flex-shrink: 0; }
 
 /* birincil düğme: düz sarı, mürekkep kontur yok, altı koyu sarı; yazı solda, sağda iki çapraz çizgi ve ok */
-.dugme--birincil, .dugme--birincil:active { border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 4px; border-bottom-color: rgb(214, 151, 16); border-radius: 14px; }
-.dugme--birincil:active { border-bottom-width: 2px; }
+.dugme--birincil, .dugme--birincil:active { border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 0; border-radius: 0;
+    -unity-slice-left: 42; -unity-slice-right: 42; -unity-slice-top: 42; -unity-slice-bottom: 54; -unity-slice-scale: 0.3333px; padding-bottom: 14px; }
 .dugme--k3ok { padding-left: 20px; padding-right: 56px; min-height: 56px; }
 .dugme--k3ok .dugme-ic { align-items: flex-start; }
 .dugme--k3ok .dugme-yazi, .dugme--k3ok .dugme-alt { -unity-text-align: middle-left; }
@@ -1766,14 +1766,15 @@
 /* r493: büyük yazıda ok da kalkar (yuva sayfasında "Upgrade · 50 Feathers" hâlâ bölünüyordu) */
 .buyuk-yazi .k3-ok { display: none; }
 .buyuk-yazi .dugme--k3ok { padding-left: 16px; padding-right: 16px; }
-.cta { border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 5px; border-bottom-color: rgb(214, 151, 16); }
+.cta { border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 0; border-radius: 0;
+    -unity-slice-left: 42; -unity-slice-right: 42; -unity-slice-top: 42; -unity-slice-bottom: 54; -unity-slice-scale: 0.3333px; }
 
 /* ikincil düğme: düz lacivert, ince açık kenar */
-.dugme--cam, .dugme--cam:active { border-width: 1px; border-bottom-width: 1px; border-color: rgba(255, 255, 255, 0.12); border-top-color: rgba(255, 255, 255, 0.16); border-bottom-color: rgba(4, 16, 44, 0.6); }
+.dugme--cam, .dugme--cam:active { border-width: 0; border-top-width: 0; border-bottom-width: 0; }
 
 /* seçim çipleri: koyu kap üstünde açık hap + mürekkep yazı (konsept "Kolay Orta Zor Usta"); seçili olmayan konturusuz koyu */
-.cip { background-color: var(--k3-cip); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
-.cip--secili, .cip--secili:active { background-color: var(--k3-secili); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+.cip { border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+.cip--secili, .cip--secili:active { border-width: 0; border-top-width: 0; border-bottom-width: 0; }
 .cip--secili .dugme-yazi, .cip--secili .dugme-alt, .tur-cip--kilit.cip--secili .dugme-yazi { color: var(--cta-ink); }
 
 /* sayfa içi sekme şeridi: beyaz yazı, seçilide 3 pt limon alt çizgi */
@@ -1865,7 +1866,7 @@
 .plaka--k3 .plaka-baslik { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); }
 
 /* büyük Oyna düğmesi: düz sarı, yazı solda, // ve ok sağda */
-.cta--k3 { min-height: 64px; padding: 8px 14px 10px 20px; border-radius: 14px; }
+.cta--k3 { min-height: 64px; padding: 8px 14px 14px 20px; border-radius: 0; }
 .kisa .cta--k3 { min-height: 56px; }
 .cta--k3 .cta-baslik { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 0; white-space: nowrap; }
 .cta--k3 .cta-alt { -unity-font-definition: resource("fonts/Nunito-Bold"); }
@@ -1969,3 +1970,13 @@
 .buyuk-yazi .k3-kahraman { display: none; }
 .buyuk-yazi .k3-bant--kahraman .k3-yazilar, .buyuk-yazi .k3-bant--kahraman.k3-bant--sayfa .k3-yazilar, .buyuk-yazi.kisa .k3-bant--kahraman.k3-bant--sayfa .k3-yazilar { padding-right: 16px; }
 .k3-kahraman--belir { transition-property: opacity; transition-duration: 0.25s; }
+
+/* ===== 2026-12-22 kalite turu (yasin TF 289 görselleri: "butonlarda sorun var"). Düğme yüzeyleri dokudur (UiOge Ikonlar, 9 dilim),
+   köşeyi doku yuvarlar; öğenin kutusu kare kalır (border-radius 0). Konsept 03 faz 0 bu kare kutuya renk ve kenar veriyordu:
+   - çip zemini (--k3-cip koyu, seçilide --k3-secili açık) yuvarlak yüzeyin dört köşesinde kare olarak görünüyordu (Dolap "Oyuncu modeli",
+     Hızlı maç rakipleri); sayfa içi sekmelerde (Beden · Yüz · Saç) seçili olmayan sekme koyu kutu oluyordu. Zemin kalktı: kapsül
+     segmentin koyu kabı kendi kuralında (.segment--kapsul), sekme şeridi konseptteki gibi yalnız yazı + limon alt çizgi.
+   - ikincil düğmenin 1 pt açık kenarı kare çerçeve çiziyordu ("Atölye'ye git", Tüy dükkânı fiyatları). Kenar artık dokunun içinde,
+     yuvarlak (UiOge Duz kenar).
+   - birincil ve büyük Oyna düğmesinin koyu sarı alt dudağı CSS alt kenarıydı (yarıçap 14) ama doku köşesi 22/32 pt idi: alt köşede
+     lacivert bir kıymık kalıyordu. Dudak artık dokuda (UiOge SariDudak: 14 pt köşe, 4 pt dudak, 3 doku pikseli/pt = 3× ekranda 1:1). */
