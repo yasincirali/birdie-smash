@@ -38,6 +38,24 @@ namespace BirdieSmash.Game
             l.Sort(); rap.AppendLine("akici takılma " + ad + " · çağrı " + senk.ToString("0.0") + " ms · en uzun kare " + en.ToString("0.0") + " ms · ortanca " + l[l.Count / 2].ToString("0.0") + " ms");
             if (kapat != null) kapat(); yield return Bekle(10);
         }
+        int pfHakemN;
+        void PfHakem(PlayerView pv)
+        {
+            var g = new GameObject("pf_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.fieldOfView = 12;
+            c.transform.position = root.cam.transform.position; c.transform.LookAt(pv.transform.position + Vector3.up * .7f);
+            var rt = RenderTexture.GetTemporary(480, 640, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); var duz = RenderTexture.GetTemporary(480, 640, 0, RenderTextureFormat.ARGB32);
+            var lamba = new List<Light>(); foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name == "lamba") lamba.Add(l);
+            var px = new Color32[2][]; string ad = "akici_hakem" + (++pfHakemN);
+            for (int k = 0; k < 2; k++)
+            {
+                var m0 = new int[lamba.Count]; for (int i = 0; i < lamba.Count; i++) { m0[i] = lamba[i].cullingMask; if (k == 0) lamba[i].cullingMask = ~0; }
+                c.targetTexture = rt; c.Render(); c.targetTexture = null; for (int i = 0; i < lamba.Count; i++) lamba[i].cullingMask = m0[i];
+                Graphics.Blit(rt, duz); var t = new Texture2D(480, 640, TextureFormat.RGB24, false); var once = RenderTexture.active; RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, 480, 640), 0, 0); RenderTexture.active = once; t.Apply();
+                px[k] = t.GetPixels32(); File.WriteAllBytes(Path.Combine(dir, ad + (k == 0 ? "_lambali" : "_lambasiz") + ".png"), t.EncodeToPNG()); Destroy(t);
+            }
+            int deg = 0, en = 0; for (int i = 0; i < px[0].Length; i++) { int d = Mathf.Max(Mathf.Abs(px[0][i].r - px[1][i].r), Mathf.Abs(px[0][i].g - px[1][i].g), Mathf.Abs(px[0][i].b - px[1][i].b)); if (d > 6) deg++; en = Mathf.Max(en, d); }
+            rap.AppendLine("akici " + ad + " · lambasız fark: %" + (100f * deg / px[0].Length).ToString("0.00") + " piksel > 6/255 · en çok " + en + "/255"); RenderTexture.ReleaseTemporary(rt); RenderTexture.ReleaseTemporary(duz); Destroy(g);
+        }
         void PfFigur(PlayerView pv)
         {
             long uc = 0; int ag = 0; float y0 = float.MaxValue, y1 = float.MinValue; var kam = root.cam;
@@ -93,6 +111,8 @@ namespace BirdieSmash.Game
             if (kort != null) { var l = new List<GameObject> { kort }; goster(l, false); yield return PfYuk("ralli_kortsuz"); goster(l, true); }
             { int z0 = SonIslem.Zorla; SonIslem.Zorla = 0; yield return PfYuk("ralli_sonislemsiz"); SonIslem.Zorla = z0; }
             { int p0 = QualitySettings.pixelLightCount; QualitySettings.pixelLightCount = 1; yield return PfYuk("ralli_tek_piksel_isik"); QualitySettings.pixelLightCount = p0; }
+            // Hakem lambasız: aynı karede eski (lamba maskesi hepsi) ve yeni hâl yakından çekilir, fark rapora yazılır.
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.hakem && pv.transform.parent == root.transform) PfHakem(pv);
             // Uzak figür için sade ağ (LOD) gerekli mi: figürün kendi üçgeni ve ekrandaki boyu (piksel başına üçgen).
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) PfFigur(pv);
             // Beden tipleri (anatomi ve saç işi üçgeni ~15 binden ~36 bine çıkarıyor): sen her tiple, aynı maç, aynı ölçüm.
