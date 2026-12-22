@@ -446,6 +446,7 @@ namespace BirdieSmash.Game
         }
         void PortreIsit()
         {
+            K3Isit();   // 2026-12-22: arka planda, menü durgunluğu beklemez (ana iş parçacığına yalnız istek düşer)
             // Canlı dokuda eleman başına iki null/IsCreated okuması (ayırma yok). Çizim başarısızsa en çok 3 deneme; aynı tikte tek ağır iş.
             bool eksik = false;
             for (int i = benAvlar.Count - 1; i >= 0; i--)
@@ -1083,35 +1084,56 @@ namespace BirdieSmash.Game
         }
         Image salonIsik, salonGorsel; VisualElement kortZemin;
         // Yılbaşı karı (2026-12-17, Core/Etkinlik): yalnız 20 Aralık – 7 Ocak, yalnız Oyna'da, Hareketi azalt kapalıyken ve ekran turu
-        // dışında. Tek painter2D öğesi, 36 tane, saniyede ~15 çizim; Kalite.Hareket() çağrılmaz (kar menüyü 120 Hz'de tutmasın, pil).
-        // Taneler sıra numarasından türetilir (rastgele yok, ayırma yok): her biri kendi hızıyla düşer, hafifçe yana salınır, alta
-        // varınca üstten yeniden girer. Dönem dışında öğe gizli kalır ve zamanlayıcı yalnız koşula bakar.
-        VisualElement kar; const int KAR_N = 36;
+        // dışında. 36 tane; Kalite.Hareket() çağrılmaz (kar menüyü 120 Hz'de tutmasın, pil). Taneler sıra numarasından türetilir
+        // (rastgele yok). Dönem dışında öğe gizli kalır ve zamanlayıcı yalnız koşula bakar.
+        // 2026-12-22 akıcılık denetimi: kar 66 ms'de bir 36 daireyi yeniden çiziyordu: 60/120 Hz menüde taneler saniyede 15 adımla
+        // kesik düşüyor, her adım da 36 yayı yeniden üçgenliyordu. Artık üç katman (uzak/orta/yakın) boyutu değişince bir kez çizilir,
+        // her karede yalnız kayar (translate, yerleşim ve çizim yok): düşüş ekranın kendi hızında akar. Katman iki boy yüksek ve
+        // deseni kendini tekrarlar, bu yüzden başa dönüş görünmez. Tane sayısı, boyu, saydamlığı ve düşüş hızı aralığı aynı.
+        VisualElement kar; const int KAR_N = 36, KAR_KAT = 3; readonly VisualElement[] karKat = new VisualElement[KAR_KAT]; IVisualElementScheduledItem karIs;
+        static readonly float[] KAR_HIZ = { .029f, .042f, .055f };
         void KarKur()
         {
-            kar = new VisualElement(); kar.AddToClassList("tam"); kar.pickingMode = PickingMode.Ignore; kar.style.display = DisplayStyle.None;
-            kar.generateVisualContent += KarCiz; zemin.Add(kar);
+            kar = new VisualElement(); kar.AddToClassList("tam"); kar.pickingMode = PickingMode.Ignore; kar.style.display = DisplayStyle.None; kar.style.overflow = Overflow.Hidden;
+            for (int i = 0; i < KAR_KAT; i++)
+            {
+                var k = new VisualElement { pickingMode = PickingMode.Ignore, usageHints = UsageHints.DynamicTransform }; int n = i;
+                k.style.position = Position.Absolute; k.style.left = 0f; k.style.right = 0f; k.style.top = Length.Percent(-100); k.style.height = Length.Percent(200);
+                k.generateVisualContent += c => KarCiz(c, n); kar.Add(k); karKat[i] = k;
+            }
+            zemin.Add(kar);
+            karIs = kar.schedule.Execute(KarKay).Every(0); karIs.Pause();
             kar.schedule.Execute(() =>
             {
-                bool ac = !Ayar.reduce && !EkranTuru.Acik && !kok.ClassListContains("koyu") && Etkinlik.Yilbasi(System.DateTime.Now);
-                var d = ac ? DisplayStyle.Flex : DisplayStyle.None; if (kar.style.display.value != d) kar.style.display = d;
-                if (ac) kar.MarkDirtyRepaint();
-            }).Every(66);
+                bool ac = karDene || !Ayar.reduce && !EkranTuru.Acik && !kok.ClassListContains("koyu") && Etkinlik.Yilbasi(System.DateTime.Now);
+                KarAc(ac);
+            }).Every(250);
         }
-        static void KarCiz(MeshGenerationContext ctx)
+        void KarAc(bool ac)
         {
-            var r = ctx.visualElement.contentRect; if (r.width <= 0 || r.height <= 0) return;
-            var p = ctx.painter2D; float t = Time.realtimeSinceStartup, olc = Mathf.Min(r.width, r.height) / 390f;
-            for (int i = 0; i < KAR_N; i++)
+            var d = ac ? DisplayStyle.Flex : DisplayStyle.None; if (kar.style.display.value == d) return;
+            kar.style.display = d; if (ac) karIs.Resume(); else karIs.Pause();
+        }
+        void KarKay()
+        {
+            float h = kar.layout.height, w = kar.layout.width; if (float.IsNaN(h) || h <= 0) return; float t = Time.realtimeSinceStartup;
+            for (int i = 0; i < KAR_KAT; i++) karKat[i].style.translate = new Translate(.012f * w * Mathf.Sin(t * (.55f + .15f * i) + i * 2.1f), Mathf.Repeat(t * KAR_HIZ[i], 1) * h, 0);
+        }
+        // Katmanın deseni: üst yarı ile alt yarı aynı (bir boy kayınca başlangıç görüntüsü).
+        static void KarCiz(MeshGenerationContext ctx, int kat)
+        {
+            var r = ctx.visualElement.contentRect; float h = r.height * .5f; if (r.width <= 0 || h <= 0) return;
+            var p = ctx.painter2D; float olc = Mathf.Min(r.width, h) / 390f;
+            for (int i = kat; i < KAR_N; i += KAR_KAT)
             {
-                float h1 = Mathf.Repeat(i * .6180339f, 1), h2 = Mathf.Repeat(i * .4142136f + .3f, 1), h3 = Mathf.Repeat(i * .7320508f + .1f, 1);
-                float hiz = .025f + .035f * h2, y = Mathf.Repeat(h3 + t * hiz, 1.08f) - .04f;
-                float x = h1 + .018f * Mathf.Sin(t * (.6f + .5f * h3) + i);
-                float rr = (1.2f + 1.8f * h2) * olc;   // yakındaki (hızlı) taneler iri
+                float h1 = Mathf.Repeat(i * .6180339f, 1), h3 = Mathf.Repeat(i * .7320508f + .1f, 1), h2 = (kat + Mathf.Repeat(i * .4142136f + .3f, 1)) / KAR_KAT;
+                float rr = (1.2f + 1.8f * h2) * olc;   // yakındaki (hızlı) katmanın taneleri iri
                 p.fillColor = new Color(1, 1, 1, .35f + .3f * h2);
-                p.BeginPath(); p.Arc(new Vector2(r.x + x * r.width, r.y + y * r.height), rr, Angle.Degrees(0), Angle.Degrees(360)); p.Fill();
+                for (int k = 0; k < 2; k++) { p.BeginPath(); p.Arc(new Vector2(r.x + h1 * r.width, r.y + (h3 + k) * h), rr, Angle.Degrees(0), Angle.Degrees(360)); p.Fill(); }
             }
         }
+        // Ekran turu (kip "perf"): kar tarih ve tur kapısından bağımsız açılır, ölçülür.
+        bool karDene; public void KarDene(bool ac) { karDene = ac; if (kar != null) KarAc(ac); }
         // Oyna sahnesi (2026-11-27, yasin: "oyna ekranının arkası cool bir sahne olsun, saha çizimi gerçek saha olsun, daha kort hissi,
         // biraz sonra maça girme hissi; tribün ve file de çizili"). Eski kort düz yeşil bir yamuktu (yalnız beş çizgi, file yok, tribün
         // yok). Şimdi tek painter2D çizimi: tribün (5 sıra seyirci, koltuk bandı), reklam şeridi, gerçek oranlı kort (çift/tek yan
