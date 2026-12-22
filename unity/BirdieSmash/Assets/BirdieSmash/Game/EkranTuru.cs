@@ -2081,32 +2081,28 @@ namespace BirdieSmash.Game
         IEnumerator OyunIsigiYuz()
         {
             var ui = root != null ? root.ui : null; if (ui == null || root.afis == null || root.vitrin == null) { rap.AppendLine("oyun ışığı yüz: menü yok"); yield break; }
-            string t0 = Ayar.KOZ[Kozmetik.TIP];
+            string t0 = Ayar.KOZ[Kozmetik.TIP]; bool ant0 = Ayar.antrenman; Ayar.antrenman = true;   // afiş antrenman görüldükten sonra çizilir
             foreach (var tip in new[] { t0, "kadin" })
             {
                 string ad = tip == "kadin" ? "kadin" : "erkek";
                 Ayar.KOZ[Kozmetik.TIP] = tip; root.GorunumDegisti(); root.ModelDegisti(); root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(60);
-                var ben = root.afis.Ben; Vector3 yp; float yr;
-                if (ben != null && ben.YuzNokta(out yp, out yr))
-                {
-                    var ileri = ben.transform.forward; var sag = ben.transform.right;
-                    yield return YakinNokta("oyunisik_oyna_" + ad + "_on", yp, (ileri * .55f + Vector3.up * .03f) * (mimikRef0 > 0 ? yr / mimikRef0 : 1) * 1.6f, 420, 420, root.afis.Kam);
-                    yield return YakinNokta("oyunisik_oyna_" + ad + "_34", yp, ((ileri + sag * .8f).normalized * .55f + Vector3.up * .03f) * (mimikRef0 > 0 ? yr / mimikRef0 : 1) * 1.6f, 420, 420, root.afis.Kam);
-                }
-                else rap.AppendLine("oyun ışığı yüz: afiş figürü yok (" + ad + ")");
+                yield return OyunIsigiCek("oyunisik_oyna_" + ad, root.afis.Ben, root.afis.Kam);
                 yield return Cek("oyunisik_oyna_" + ad + "_ekran");
-                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(40); var vt = root.vitrin; vt.Odak(Vitrin.YUZ); vt.a = 0; vt.v = 0; yield return Bekle(30);
-                var fig = vt.Fig;
-                if (fig != null && fig.YuzNokta(out yp, out yr))
-                {
-                    var ileri = fig.transform.forward; var sag = fig.transform.right;
-                    yield return YakinNokta("oyunisik_dolap_" + ad + "_on", yp, (ileri * .55f + Vector3.up * .03f) * (mimikRef0 > 0 ? yr / mimikRef0 : 1) * 1.6f, 420, 420, vt.Kam);
-                    yield return YakinNokta("oyunisik_dolap_" + ad + "_34", yp, ((ileri + sag * .8f).normalized * .55f + Vector3.up * .03f) * (mimikRef0 > 0 ? yr / mimikRef0 : 1) * 1.6f, 420, 420, vt.Kam);
-                }
-                else rap.AppendLine("oyun ışığı yüz: vitrin figürü yok (" + ad + ")");
+                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(40); var vt = root.vitrin; vt.Odak(Vitrin.TAM); vt.a = 0; vt.v = 0; yield return Bekle(30);
+                yield return OyunIsigiCek("oyunisik_dolap_" + ad, vt.Fig, vt.Kam);
                 yield return Cek("oyunisik_dolap_" + ad + "_ekran");
             }
-            Ayar.KOZ[Kozmetik.TIP] = t0; root.GorunumDegisti(); root.ModelDegisti();
+            Ayar.antrenman = ant0; Ayar.KOZ[Kozmetik.TIP] = t0; root.GorunumDegisti(); root.ModelDegisti();
+        }
+        // Kaynak kameranın baktığı yönden (o sahnenin ışığı ve katmanı), başı ve boynu içine alan yakın kare; bir de 35° yandan.
+        IEnumerator OyunIsigiCek(string ad, PlayerView pv, Camera kam)
+        {
+            Vector3 yp; float yr;
+            if (pv == null || kam == null || !pv.YuzNokta(out yp, out yr)) { rap.AppendLine("oyun ışığı yüz: figür yok (" + ad + ")"); yield break; }
+            var hedef = yp + Vector3.down * yr * .25f; var yon = kam.transform.position - hedef; yon.y = 0; yon = yon.normalized;
+            float uz = (mimikRef0 > 0 ? yr / mimikRef0 : 1) * 2.6f;
+            yield return YakinNokta(ad + "_on", hedef, (yon + Vector3.up * .08f) * uz, 480, 480, kam);
+            yield return YakinNokta(ad + "_35", hedef, (Quaternion.Euler(0, 35, 0) * yon + Vector3.up * .08f) * uz, 480, 480, kam);
         }
 
         IEnumerator YakinNokta(string ad, Vector3 hedef, Vector3 ofset, int w = 720, int h = 960, Camera kaynak = null)
