@@ -220,7 +220,7 @@ namespace BirdieSmash.Game
         // okur). Tarz ekipman kartına girmez: güç ekipmandan, tarz karakterden (tasarım §5.1).
         public static Gear gear; public static GearStats GS = GearStats.Notr, GSE = GearStats.Notr;
         public static readonly Dictionary<string, string> GORUNUM = new Dictionary<string, string> { { "ten", "dogal" }, { "sac", "dogal" }, { "ayakkabi", "dogal" }, { "kaplama", "model" }, { "sort", "dogal" }, { "desen", "kumas" } };   // sort: 2026-10-27 şort rengi (Gerçekçi, Sade)
-        public static readonly Dictionary<string, string> KOZ = new Dictionary<string, string> { { Kozmetik.TIP, "atlet" }, { Kozmetik.SAC, "kisa" }, { Kozmetik.SAPKA, "yok" }, { Kozmetik.YUZ, "yok" }, { Kozmetik.SEVINC, "yumruk" }, { Kozmetik.SMAC, "duz" }, { Kozmetik.SIRT, "yok" }, { Kozmetik.KOL, "yok" }, { Kozmetik.BEL, "yok" }, { Kozmetik.AYAK, "yok" }, { Kozmetik.MAC_SONU, "zafer" } };
+        public static readonly Dictionary<string, string> KOZ = new Dictionary<string, string> { { Kozmetik.TIP, "atlet" }, { Kozmetik.SAC, "kisa" }, { Kozmetik.SAPKA, "yok" }, { Kozmetik.YUZ, "yok" }, { Kozmetik.SEVINC, "yumruk" }, { Kozmetik.SMAC, "duz" }, { Kozmetik.SIRT, "yok" }, { Kozmetik.KOL, "yok" }, { Kozmetik.BEL, "yok" }, { Kozmetik.AYAK, "yok" }, { Kozmetik.BIYIK, "yok" }, { Kozmetik.MAC_SONU, "zafer" } };
         // 2026-12-14 kostüm denemesi (reklam paketi 3, Core/OdulluReklam.Yer.Deneme): reklam izleyen oyuncu alınmamış bir kozmetiği
         // bir sonraki gerçek maçında (antrenman ve görev sayılmaz) giyer. Diske hiç yazılmaz: kayıt eski seçimi yazar, uygulama
         // kapanırsa eski seçim döner. Maç bitip menüye ya da yeni maça geçilince eski seçim geri gelir. Dolap'ta aynı kategoride
@@ -334,6 +334,8 @@ namespace BirdieSmash.Game
             string tasinan = Kozmetik.TipModel(gear, gv != null ? Json.Str(gv, Kozmetik.TIP, null) : null);
             if (tasinan != null && ModelVar(tasinan)) model = tasinan;
             if (ModelSecenek(model)) Kozmetik.Koru(gear, Kozmetik.MODEL, model);
+            // 2026-12-22: bıyık "yuz" kategorisinden ayrıldı; kayıtlı bıyık seçimi yeni yuvasına geçer (takılı bıyık kaybolmaz).
+            if (gv != null) { string y0 = Json.Str(gv, Kozmetik.YUZ, null), b0 = Json.Str(gv, Kozmetik.BIYIK, null); if (Kozmetik.Tasi(ref y0, ref b0)) { gv[Kozmetik.YUZ] = y0; gv[Kozmetik.BIYIK] = b0; } }
             foreach (var k in Kozmetik.KAT) KOZ[k] = Kozmetik.Koru(gear, k, gv != null ? Json.Str(gv, k, Kozmetik.Varsayilan(k)) : Kozmetik.Varsayilan(k));
             // 2026-12-21 (yasin: Sprint III taban model): eski varsayılan saç "Kısa kesim" her oyuncuya kayıtlı (ilk açılışta yazılır), yeni
             // taban saç Sprint. Atlet tipinde Kısa kesim'de duran oyuncu bir kez Sprint'e geçer; Dolap'tan Kısa kesim'e dönebilir, bir daha dokunulmaz.
