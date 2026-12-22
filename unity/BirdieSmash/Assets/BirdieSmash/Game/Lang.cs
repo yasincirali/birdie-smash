@@ -14,6 +14,8 @@ namespace BirdieSmash.Game
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-22 Konsept 03 bitiş: Kariyer sekme şeridi (KariyerEkran.cs)
+            {"Turlar","Tours"},
             // 2026-12-22 Konsept 03 faz 5 (Game/UI/K3Profil.cs)
             {"Kariyerim","My career"},
             // 2026-12-22 Konsept 03 faz 4 (Game/UI/K3Defter.cs: Çevrimiçi bantları, Rakip Defteri)
