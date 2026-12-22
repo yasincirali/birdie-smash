@@ -1,0 +1,225 @@
+// Sayı tekrarının kurgusu (2026-12-22, yasin: "Sayı tekrar kesitleri de cool açı ve görselde olmalı gerçekçi açılarda olmalı" ve
+// "profesyonel bir spor yayınları kurgucusu gibi üret bu sahneleri"). Saf C#: kamera yerleri, çekim sırası, hız ve kadraj Unity'siz
+// ölçülür (tool/unity_test/TekrarOlc.cs), aynı sayılar önizlemede ve oyunda çizer. GameRootTekrar yalnız sonucu kameraya yazar.
+//
+// Kaynak: BWF World Tour TV Production Guidelines. Kamera planı: 1 ana, 2 yakın takip, 3/7 dip çizgi sağ/sol, 4/5 yan, 6 el,
+// 8 file (A-panoların ARKASINDA), 9 karşı, 10 genel; yarı final ve finalde vinç (jib). Bütün kameralar A-pano sınırının dışında.
+// Tekrar: en uygun açı seçilir, aynı an birden çok açıdan verilebilir, tekrar silme geçişiyle (wipe) açılıp kapanır.
+// Kurgu kuralları (yayın yönetmenliği):
+//  - Bir tekrar = tek soru. Önce NASIL vurdu (yakın, ağır), sonra NEREYE düştü (geniş, topu izler). Fazla kesme yok: en çok iki çekim.
+//  - Kesme hareketin üstünde: temastan sonra, raket inerken. İkinci çekim temastan bir an önce başlar (aynı an iki açıdan: göz bağlar).
+//  - 180° kuralı: iki kamera kortun AYNI yanında; top iki çekimde de ekranda aynı yöne gider (YonIsareti ölçümü denetler).
+//  - Hız vuruşta en düşük, koşuda ve uçuşta yüksek (EVS kolu gibi); düşüşte bir kez daha yavaşlar.
+//  - Kamera ayaktadır: yalnız çevirme (pan/tilt), zum ve çok küçük itme; yalnız vinç yer değiştirir (≤ 1 m/sn).
+// Dünya koordinatı (Unity): x sağ, y yukarı, z fileden rakibe +; ben z < 0. Kit.W ile aynı.
+using System;
+using System.Collections.Generic;
+
+namespace BirdieSmash.Core
+{
+    public static class TekrarKurgu
+    {
+        public struct V
+        {
+            public float x, y, z; public V(float a, float b, float c) { x = a; y = b; z = c; }
+            public static V operator +(V a, V b) { return new V(a.x + b.x, a.y + b.y, a.z + b.z); }
+            public static V operator -(V a, V b) { return new V(a.x - b.x, a.y - b.y, a.z - b.z); }
+            public static V operator *(V a, float k) { return new V(a.x * k, a.y * k, a.z * k); }
+            public float Boy { get { return (float)Math.Sqrt(x * x + y * y + z * z); } }
+            public static float Ic(V a, V b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+            public static V Capraz(V a, V b) { return new V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); }
+            public static V Ara(V a, V b, float k) { return a + (b - a) * k; }
+            public V Birim { get { float n = Boy; return n > 1e-6f ? this * (1 / n) : new V(0, 0, 1); } }
+        }
+
+        // Tekrar türü: seçim vuruşun adından (Shuttle.vurus / type) ve vuruş yerinden.
+        public enum Tur { Smac, Sicrama, FileOnu, Ralli }
+        // Kamera yerleri (BWF planındaki karşılığı).
+        public enum Yer { File, FileKarsi, Dip, Vinc }
+
+        public class Cekim
+        {
+            public Yer yer; public float bas, son;      // kayıt zamanı aralığı
+            public V k0, k1;                             // kamera yeri: çekim başı ve sonu (File'da 10 cm itme, Vinç'te yol; ötekiler sabit)
+            public bool topuIzle;                        // false: oyuncu ortada; true: oyuncudan topun düşeceği yere çevirme + zum
+            public float enAz0, enAz1;                   // çekim ölçeği: öznenin uzaklığında kadrajın en küçük dikey boyu (m)
+            public V kay; public V yon0, yon1; public float tv0, tv1;   // çözülen kadraj (Coz)
+            public float sure, hizCarp = 1;              // ekrandaki süre (sn, hızlar uygulanmış); süre tavanı için çarpan
+        }
+        public class Girdi
+        {
+            public float tVurus, tSayi, ilk, son;        // kayıt saatinde: son vuruşum, sayı, tamponun başı ve sonu
+            public string vurus;                         // son vuruşumun adı (Shuttle.vurus / type)
+            public Func<float, V> ben, rakip, top;       // kayıttan: ayak noktaları (zıplama y'de) ve topun merkezi
+            public float asp = .462f;                    // ekran eni / boyu
+        }
+        public class Kurgu
+        {
+            public Tur tur; public int yan; public List<Cekim> cekim = new List<Cekim>(); public V dus, temas; public float sure;
+            public float tVurus, tDus, donma, asp; public Func<float, V> ben, rakip, top;
+        }
+
+        // ---- kamera yerleri (m). File kamerası: yan pano sırasının filedeki boşluğunda (|z| < 1,9), pano çizgisinin hizasında.
+        // Dip: arka panonun arkasındaki kamera koridorunda, kortun köşesine yakın. Vinç: aynı koridorda, kolu 2,7–3,5 m.
+        public const float FILE_X = 4.12f, FILE_Z = 1.3f, DIP_X = 2.5f, DIP_Y = 1.25f, DIP_Z = -8.85f, KORIDOR = 1.4f;
+        public const float SURE_AZAMI = 3.2f;   // eski tekrarın en uzun hâli (1,75 sn kayıt / 0,55×): uzamaz
+        public const float KESME = .13f, BINDIRME = .05f, SONRA = .28f;   // temastan sonra kesme; ikinci çekim temastan önce başlar; düşüşten sonra bekleme
+        const float SERIT = .8f, YANPAY = .86f; // kadrajın kullanılabilir payı: üst/alt "TEKRAR" şeritleri %8 + nefes; yanlarda %14
+        const float TV_AZ = .1f, TV_COK = .52f; // objektif sınırı: dikey yarım açı 6°–27,5° (gerçek yayın kamerasının orta-uzun ucu)
+
+        public static Tur TurSec(string vurus, V ben)
+        {
+            if (vurus == "jump") return Tur.Sicrama;
+            bool file = ben.z > -2.6f;   // kısa servis çizgisinin (1,98) bir adım gerisine kadar
+            if (file && vurus != "clear" && vurus != "lift") return Tur.FileOnu;
+            if (vurus == "smash" || vurus == "kill") return Tur.Smac;
+            return Tur.Ralli;
+        }
+
+        public static Kurgu Kur(Girdi g)
+        {
+            var k = new Kurgu { ben = g.ben, rakip = g.rakip ?? (t => new V(0, 0, 50)), top = g.top, asp = g.asp, tVurus = g.tVurus };
+            V b = g.ben(g.tVurus); k.tur = TurSec(g.vurus, b); k.temas = g.top(g.tVurus);
+            // Vuruş donması: oyun temasta 60–160 ms durur ve kayıt bunu olduğu gibi taşır; .3× oynatınca yarım saniyelik donuk kare
+            // olurdu. Kaç sn sürdüğü topun kıpırdamadığı süreden okunur, oynatma o aralığı hızlı geçer (Hiz).
+            while (k.donma < .25f && (g.top(g.tVurus + k.donma + 1 / 120f) - k.temas).Boy < .03f) k.donma += 1 / 120f;
+            float tV = g.tVurus + k.donma;
+            k.tDus = Math.Max(tV + .1f, Math.Min(g.tSayi, g.son)); k.dus = g.top(k.tDus);
+            // Yan: oyuncunun karşı yanı (kamera uzak kalır, sahne derinleşir); ortadayken raket kolunun yanı (+x: sağ elli, raket öne açık).
+            k.yan = b.x > .35f ? -1 : 1;
+            float s = k.yan, once;
+            var c1 = new Cekim(); var c2 = new Cekim { topuIzle = true };
+            switch (k.tur)
+            {
+                case Tur.Sicrama:   // alçak file kamerası: sıçrama tribünün üstüne, tavana açılır; sonra vuruşun arkasından düşüşe
+                    once = .62f; c1.yer = Yer.File; c1.k0 = new V(s * FILE_X, .62f, -FILE_Z); c1.k1 = new V(s * (FILE_X - .06f), .62f, -FILE_Z - .1f); c1.enAz0 = 4f; c1.enAz1 = 3.7f;
+                    c2.yer = Yer.Dip; c2.k0 = c2.k1 = new V(s * DIP_X, DIP_Y, DIP_Z); c2.enAz0 = 4.2f; c2.enAz1 = 3.4f; break;
+                case Tur.Smac:
+                    once = .55f; c1.yer = Yer.File; c1.k0 = new V(s * FILE_X, 1.05f, -FILE_Z); c1.k1 = new V(s * (FILE_X - .06f), 1.05f, -FILE_Z - .1f); c1.enAz0 = 3.8f; c1.enAz1 = 3.5f;
+                    c2.yer = Yer.Dip; c2.k0 = c2.k1 = new V(s * DIP_X, DIP_Y, DIP_Z); c2.enAz0 = 4.2f; c2.enAz1 = 3.4f; break;
+                case Tur.FileOnu:   // bant hizasında kendi yanımız: temas ve topun bandı geçişi; sonra filenin öbür yanından düşüş
+                    once = .5f; c1.yer = Yer.File; c1.k0 = new V(s * FILE_X, 1.3f, -.95f); c1.k1 = new V(s * (FILE_X - .06f), 1.3f, -1f); c1.enAz0 = 3.5f; c1.enAz1 = 3.2f;
+                    c2.yer = Yer.FileKarsi; c2.k0 = c2.k1 = new V(s * FILE_X, .95f, FILE_Z); c2.enAz0 = 3.2f; c2.enAz1 = 2.8f; break;
+                default:            // uzun ralli: vuruşa kısa bir yakın, sonra vinç bütün uçuşu ve iki oyuncuyu gösterir
+                    once = .42f; c1.yer = Yer.File; c1.k0 = new V(s * FILE_X, 1.25f, -FILE_Z); c1.k1 = c1.k0; c1.enAz0 = 3.6f; c1.enAz1 = 3.5f;
+                    c2.yer = Yer.Vinc; c2.k0 = new V(s * 2.6f, 3.6f, DIP_Z); c2.k1 = new V(s * 2.0f, 3.0f, DIP_Z); c2.enAz0 = 4.6f; c2.enAz1 = 4.6f; break;
+            }
+            c1.bas = Math.Max(g.ilk, g.tVurus - once); c1.son = tV + KESME;
+            c2.bas = c2.yer == Yer.FileKarsi ? tV : Math.Max(g.ilk, g.tVurus - BINDIRME); c2.son = Math.Max(Math.Min(k.tDus + SONRA, g.son), c2.bas + .3f);
+            k.cekim.Add(c1); k.cekim.Add(c2);
+            // Süre tavanı: vuruş çekimine dokunulmaz. Uçuş önce en çok gerçek hıza (1,1×) kadar hızlanır; yetmezse ikinci çekim uçuşun
+            // sonundan başlar (yayında olduğu gibi aradaki uçuş atlanır, düşüş atlanmaz).
+            c1.sure = Sure(k, c1); c2.sure = Sure(k, c2); float yer2 = SURE_AZAMI - c1.sure;
+            if (c2.sure > yer2) { float ucus = Ucus(k); c2.hizCarp = Math.Min(c2.sure / yer2, 1.1f / ucus); c2.sure = Sure(k, c2); while (c2.sure > yer2 && c2.bas < k.tDus - .5f) { c2.bas += 1 / 60f; c2.sure = Sure(k, c2); } }
+            k.sure = c1.sure + c2.sure; Coz(k, c1); Coz(k, c2);
+            // Dip ve vinç: ben düşüş yerinin önünde duruyorsam ya da kadrajın kenarında yarım kalıyorsam kamera koridorda kayar (hep aynı yanda).
+            if (c2.yer == Yer.Dip || c2.yer == Yer.Vinc)
+            {
+                float en = Engel(k, c2), x0 = c2.k0.x, x1 = c2.k1.x, ix = 0;
+                foreach (float a in new[] { .8f, -.8f, -1.6f, 1.3f }) { if (en < .05f) break; Tasi(c2, x0 + s * a, x1 + s * a); Coz(k, c2); float e = Engel(k, c2); if (e < en - .15f) { en = e; ix = a; } }
+                Tasi(c2, x0 + s * ix, x1 + s * ix); Coz(k, c2);
+            }
+            return k;
+        }
+        static void Tasi(Cekim c, float x0, float x1) { c.k0.x = x0; c.k1.x = x1; }
+        // Düşüş anında gövdem düşüş yerini örtüyor mu (1) ya da kadraj kenarında yarım mı (en çok .8)? 0 = temiz.
+        static float Engel(Kurgu k, Cekim c)
+        {
+            float en = 0; for (int i = 0; i < 3; i++)
+            {
+                float t = k.tDus + (i - 1) * .14f; V p, b; float tv, sx, sy, dx, dy; Kamera(k, c, t, out p, out b, out tv); V me = k.ben(t);
+                float z = Izdus(p, b, tv, k.asp, new V(me.x, 1f, me.z), out sx, out sy), zd = Izdus(p, b, tv, k.asp, k.dus, out dx, out dy); if (z < .3f) continue;
+                float yarim = .48f / z / (tv * k.asp), alt = Math.Abs(sx) - yarim, ust = Math.Abs(sx) + yarim;
+                if (z < zd && Math.Abs(sx - dx) < yarim + .05f) en = Math.Max(en, 1); else if (alt < 1 && ust > 1) en = Math.Max(en, .8f * Math.Min(1, (1 - alt) / yarim));
+            }
+            return en;
+        }
+
+        // ---- kadraj çözümü: gösterilecek noktalar (oyuncu ayaktan raket ucuna, temas, düşüş yeri, rakip) kullanılabilir alana sığar ----
+        static void Govde(List<V> l, V ayak, V p, float boy, float yarim)
+        {
+            V r = V.Capraz(new V(0, 1, 0), (ayak - p).Birim).Birim * yarim; l.Add(new V(ayak.x, ayak.y - .05f, ayak.z) + r * .6f); l.Add(new V(ayak.x, ayak.y - .05f, ayak.z) - r * .6f);
+            l.Add(new V(ayak.x, ayak.y + boy, ayak.z)); l.Add(new V(ayak.x, ayak.y + boy * .7f, ayak.z) + r); l.Add(new V(ayak.x, ayak.y + boy * .7f, ayak.z) - r);
+        }
+        static void Sigdir(V p, List<V> l, float asp, float enAzTv, out V yon, out float tv)
+        {
+            V m = new V(); foreach (var q in l) m = m + q; yon = (m * (1f / l.Count) - p).Birim; tv = enAzTv;
+            for (int it = 0; it < 6; it++)
+            {
+                float x0 = 9, x1 = -9, y0 = 9, y1 = -9; V r = V.Capraz(new V(0, 1, 0), yon).Birim, u = V.Capraz(yon, r);
+                foreach (var q in l) { V d = q - p; float z = Math.Max(.05f, V.Ic(d, yon)), x = V.Ic(d, r) / z, y = V.Ic(d, u) / z; x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
+                yon = (yon + r * ((x0 + x1) / 2) + u * ((y0 + y1) / 2)).Birim; tv = Math.Max(enAzTv, Math.Max((y1 - y0) / 2 / SERIT, (x1 - x0) / 2 / (asp * YANPAY)));
+            }
+            tv = Math.Max(TV_AZ, Math.Min(TV_COK, tv));
+        }
+        static void Coz(Kurgu k, Cekim c)
+        {
+            float tV = k.tVurus; V b = k.ben(tV); var l = new List<V>(); float boy = k.temas.y > 1.7f ? 2.35f : 2.0f;
+            Govde(l, b, c.k0, boy, .62f); l.Add(k.temas); l.Add(new V(k.temas.x, k.temas.y + .25f, k.temas.z)); V ort = b + new V(0, 1.15f, 0);
+            if (!c.topuIzle)
+            {   // topun çıkacağı yön (file) tarafında biraz boşluk: bakış payı
+                l.Add(new V(k.temas.x, k.temas.y, k.temas.z + .35f)); V y; float tv, u = (ort - c.k0).Boy; Sigdir(c.k0, l, k.asp, c.enAz0 / 2 / u, out y, out tv);
+                c.kay = c.k0 + y * u - b; c.tv0 = tv; c.tv1 = tv * c.enAz1 / c.enAz0; return;
+            }
+            // file karşısı neredeyse sabit durur (kısa uçuşta oyuncudan düşüşe çevirmek savruk olurdu): bandın üstünden düşüşe açık bir kadrajla başlar
+            if (c.yer == Yer.FileKarsi) { l.Clear(); V m = V.Ara(k.temas, k.dus, .45f); l.Add(m); l.Add(new V(k.dus.x, .2f, k.dus.z)); l.Add(new V(k.dus.x, 1.6f, k.dus.z)); }
+            Sigdir(c.k0, l, k.asp, c.enAz0 / 2 / (ort - c.k0).Boy, out c.yon0, out c.tv0);
+            V r = k.rakip(k.tDus), be = k.ben(k.tDus), ds = new V(k.dus.x, Math.Min(k.dus.y, .3f), k.dus.z); float us = (ds - c.k1).Boy, az = c.enAz1 / 2 / us; V yy; float tt;
+            V yr = V.Capraz(new V(0, 1, 0), (ds - c.k1).Birim).Birim * .32f; var e = new List<V> { ds + yr, ds - yr, new V(ds.x, .9f, ds.z), new V(ds.x, -.25f, ds.z) }; Sigdir(c.k1, e, k.asp, az, out c.yon1, out c.tv1);
+            foreach (bool ben in c.yer == Yer.Vinc ? new[] { false, true } : new[] { false })
+            {   // rakip (ve vinçte ben) düşüşün yanına rahat sığıyorsa kadraja girer; sığmıyorsa yalnız düşüş
+                var e2 = new List<V>(e); Govde(e2, ben ? be : r, c.k1, ben ? 1.9f : 1.7f, .4f); Sigdir(c.k1, e2, k.asp, az, out yy, out tt);
+                if (tt < Math.Min(TV_COK - .01f, Math.Max(az, .1f) * (c.yer == Yer.Vinc ? 2.4f : 1.7f))) { e = e2; c.yon1 = yy; c.tv1 = tt; }
+            }
+        }
+
+        static float Yum(float u) { u = Math.Max(0, Math.Min(1, u)); return u * u * (3 - 2 * u); }
+        static float Ara(float a, float b, float u) { return a + (b - a) * u; }
+        static float Ucus(Kurgu k) { return k.tur == Tur.Ralli ? .95f : k.tur == Tur.FileOnu ? .62f : .6f; }
+        // Oynatma hızı (kayıt sn / ekran sn). İlk çekim: koşu .9×, temasın çevresinde süper ağır .3×, savuruşta .5×.
+        // İkinci çekim: uçuş .6× (ralli .95×: uzun uçuş), düşüşten hemen önce .36×, sonra .75×. Oyunun vuruş donması hızlı geçilir.
+        public static float Hiz(Kurgu k, Cekim c, float t)
+        {
+            float d = t - k.tVurus; if (d >= 0 && d < k.donma - 1 / 120f) return 2.4f; if (d > 0) d -= k.donma;
+            if (!c.topuIzle)
+            {
+                float yavas = k.tur == Tur.Ralli ? .42f : k.tur == Tur.FileOnu ? .36f : .3f;
+                return d < 0 ? Ara(.9f, yavas, Yum((d + .24f) / .16f)) : Ara(yavas, .5f, Yum((d - .04f) / .09f));
+            }
+            float e = t - k.tDus, u = Ucus(k); return e < 0 ? Ara(u * c.hizCarp, .36f, Yum((e + .15f) / .12f)) : Ara(.36f, .75f, Yum((e - .02f) / .12f));
+        }
+        static float Sure(Kurgu k, Cekim c) { float s = 0; const float D = 1f / 480f; for (float t = c.bas; t < c.son; t += D) s += D / Hiz(k, c, t); return s; }
+
+        // Kamera pozu: kayıt zamanı t'de çekim c (p yer, bak hedef, tv dikey yarım açının tanjantı). Durumsuz: kayıt baştan sona bilindiği
+        // için operatör gecikmesi yok; hedef ±PENCERE sn'lik ortalama (ani adımda sıçramaz).
+        const float PENCERE = .2f;
+        public static void Kamera(Kurgu k, Cekim c, float t, out V p, out V bak, out float tv)
+        {
+            float u = c.son > c.bas ? Yum((t - c.bas) / (c.son - c.bas)) : 0; p = V.Ara(c.k0, c.k1, u);
+            if (!c.topuIzle)
+            {   // oyuncuyu izler; dikey takip yarım (sıçrama kadrajın içinde yükselsin, zemin de kaysın)
+                V b = Ortalama(k.ben, t, c); float yv = k.ben(k.tVurus).y; bak = new V(b.x, yv + (b.y - yv) * .5f, b.z) + c.kay; tv = Ara(c.tv0, c.tv1, u); return;
+            }
+            float tV = k.tVurus + k.donma, w = Yum((t - tV) / Math.Max(.12f, (k.tDus - tV) * .85f));
+            // çevirme yönle ara değerlenir (nokta değil): yakın oyuncudan uzak düşüşe geçişte dönüş hızı eşit; ortada topa doğru bükülür
+            V d = V.Ara(c.yon0, c.yon1, w), s = (Ortalama(k.top, t, c) - p).Birim; d = V.Ara(d, s, .8f * (float)Math.Sin(Math.PI * w)).Birim;
+            tv = (float)Math.Exp(Ara((float)Math.Log(c.tv0), (float)Math.Log(c.tv1), w));
+            // top kadrajdan çıkmaz: kenar payını aşan kısım kadar çevirir (yumuşatılmış top yeri; temastan sonra .1 sn'de devreye girer)
+            {
+                V r = V.Capraz(new V(0, 1, 0), d).Birim, up = V.Capraz(d, r); float z = Math.Max(.2f, V.Ic(s, d)), g = Yum((t - tV) / .1f), xs = .7f * tv * k.asp, ys = .68f * tv, x = V.Ic(s, r) / z, y = V.Ic(s, up) / z;
+                float ex = x > xs ? x - xs : x < -xs ? x + xs : 0, ey = y > ys ? y - ys : y < -ys ? y + ys : 0; d = (d + r * (ex * g) + up * (ey * g)).Birim;
+            }
+            bak = p + d * 5;
+        }
+        static V Ortalama(Func<float, V> f, float t, Cekim c)
+        {
+            V s = new V(); float n = 0; for (int i = -4; i <= 4; i++) { float a = i * PENCERE / 4, g = 1 - Math.Abs(i) / 5f; s = s + f(Math.Max(c.bas - .1f, Math.Min(c.son + .1f, t + a))) * g; n += g; } return s * (1 / n);
+        }
+        // Kadraj: noktanın ekran yeri (−1…1, sağ ve yukarı +); derinlik ≤ 0 ise kameranın arkasında.
+        public static float Izdus(V p, V bak, float tv, float asp, V w, out float sx, out float sy)
+        {
+            V f = (bak - p).Birim, r = V.Capraz(new V(0, 1, 0), f).Birim, up = V.Capraz(f, r), d = w - p; float z = V.Ic(d, f);
+            sx = V.Ic(d, r) / Math.Max(.01f, z) / (tv * asp); sy = V.Ic(d, up) / Math.Max(.01f, z) / tv; return z;
+        }
+    }
+}
