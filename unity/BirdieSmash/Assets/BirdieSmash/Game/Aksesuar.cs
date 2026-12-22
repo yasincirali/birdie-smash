@@ -172,7 +172,7 @@ namespace BirdieSmash.Game
             if (kasVar) for (int i = 0; i < 2; i++) m.kas[i] = P(PrimitiveType.Sphere, m.kok, new Vector3((i == 0 ? -1 : 1) * m.kasYer.x, m.kasYer.y, m.kasYer.z), new Vector3(.36f, .09f, .09f), Mat(KAS_RENK, .1f)).transform;
             foreach (var rd in m.kok.GetComponentsInChildren<Renderer>()) rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // yüzde gölge lekesi olmasın
             m.kok.gameObject.SetActive(false);
-            m.yuz = YuzKur(m.kok, string.IsNullOrEmpty(prefabAd) ? ad : prefabAd, m.agiz);   // tip başına göz yeri (oyuncak_kadin…)
+            m.yuz = YuzKur(m.kok, string.IsNullOrEmpty(prefabAd) ? ad : prefabAd, m.agiz, model);   // tip başına göz yeri (oyuncak_kadin…)
             return m;
         }
 
@@ -211,9 +211,15 @@ namespace BirdieSmash.Game
             { "oyuncak_uzun", new Vector3(0, -1.13f, 1.15f) }, { "kedi", new Vector3(0, -1.03f, 1.16f) }, { "tavsan", new Vector3(0, -1.06f, 1.10f) },
             { "panda", new Vector3(0, -1.05f, 1.10f) }, { "hamambocegi", new Vector3(0, -1.32f, 1.30f) }, { "hamambocegi_erkek", new Vector3(0, -1.32f, 1.30f) } };
         static readonly Color KIRPIK_RENK = new Color(.12f, .08f, .07f), AGIZ_RENK = new Color(.30f, .07f, .09f);
-        public class YuzSet { public Transform kok, agiz; public readonly Transform[] kapak = new Transform[2], kirpik = new Transform[2]; public Vector3 goz, gozB, agizYer; public float agizOlcek = 1; public Material kapakMat; public bool kirpikVar; public float sonK = -1, sonA = -1, sonY = -1; }
-        static YuzSet YuzKur(Transform mimikKok, string ad, Vector3 agiz)
+        public class YuzSet
         {
+            public Transform kok, agiz; public readonly Transform[] kapak = new Transform[2], kirpik = new Transform[2]; public Vector3 goz, gozB, agizYer; public float agizOlcek = 1; public Material kapakMat; public bool kirpikVar; public float sonK = -1, sonA = -1, sonY = -1;
+            // şekil anahtarlı yüz (Sprint): ilkel kapak/ağız yok; üç katman (oto: kırpma/efor/buruşma, mim: sevinç kaşları, dis: Ifade) en büyüğüyle birleşir
+            public SkinnedMeshRenderer sm; public Dictionary<string, int> bs; public float[] son; public readonly float[] oto = new float[KANAL.Length], mim = new float[KANAL.Length], dis = new float[KANAL.Length]; public bool kirli;
+        }
+        static YuzSet YuzKur(Transform mimikKok, string ad, Vector3 agiz, Transform model = null)
+        {
+            var sy = SekilYuz(mimikKok, model); if (sy != null) return sy;
             Vector3[] g; if (!GOZ.TryGetValue(ad, out g)) return null;
             var y = new YuzSet(); y.goz = g[0]; y.gozB = g[1]; Vector3 ay; y.agizYer = AGIZ.TryGetValue(ad, out ay) ? ay : agiz; y.agizOlcek = ad.StartsWith("oyuncak") ? 1.2f : 1f;
             y.kok = new GameObject("yuz").transform; y.kok.SetParent(mimikKok.parent, false);
@@ -238,6 +244,7 @@ namespace BirdieSmash.Game
         public static void YuzAyar(YuzSet y, float k, float agizAc, float agizYay)
         {
             if (y == null || y.kok == null) return;
+            if (y.sm != null) { YuzSekil(y, k, 0, 0, agizAc, agizYay, 0, 0); return; }
             k = Mathf.Clamp01(k); agizAc = Mathf.Clamp01(agizAc); agizYay = Mathf.Clamp01(agizYay);
             if (Mathf.Abs(k - y.sonK) > .004f)
             {
@@ -272,6 +279,14 @@ namespace BirdieSmash.Game
         public static void MimikAyar(MimikSet m, float dil, float dilYan, float w, float kalk, float tek, float kiz)
         {
             if (m == null || m.kok == null) return;
+            var y = m.yuz;
+            if (y != null && y.sm != null)
+            {   // Sprint: kaşlar yüzün kendi kaşı (şekil anahtarı); kalk/tek baş yarıçapı oranı (en çok ~.12), kiz ° (+ çatık, − üzgün)
+                System.Array.Clear(y.mim, 0, y.mim.Length);
+                y.mim[K_KALK_SOL] = Mathf.Clamp01((kalk + tek) / .12f) * w; y.mim[K_KALK_SAG] = Mathf.Clamp01(kalk / .12f) * w;
+                y.mim[K_CAT] = Mathf.Clamp01(kiz / 20f) * w; y.mim[K_UZGUN] = Mathf.Clamp01(-kiz / 18f) * w;
+                y.mim[K_AGIZ_AC] = dil > .02f ? .5f * Mathf.Clamp01(dil) : 0; y.kirli = true; Uygula(y);
+            }
             bool dv = dil > .02f; if (m.dil != null && m.dil.gameObject.activeSelf != dv) m.dil.gameObject.SetActive(dv);
             if (dv && m.dil != null)
             {   // kök ağzın içinde kalır, uç öne ve aşağı uzar
@@ -289,6 +304,76 @@ namespace BirdieSmash.Game
                 k.localPosition = new Vector3(sx * m.kasYer.x, ky, kz);
                 k.localRotation = Quaternion.Euler(0, 0, sx * kiz * w);   // dış uç yukarı = çatık
                 k.localScale = new Vector3(.36f * w, .09f, .09f);
+            }
+        }
+
+        // ---- Şekil anahtarlı yüz (2026-12-22, yasin: "Animasyon fizik atmosfer ve mimikler gerçekçi ve eğlenceli olmalı", "Göz
+        // kapaklarının da mükemmel gözükmesi gerek her açıdan hareketleri de garip durmamalı") ----
+        // Sprint (erkek, kadın) yüz ağında şekil anahtarları var (tool/karakter/sprint/mimik.py): göz katmanı kapak çizgisinde kırpılır,
+        // kirpik ve kaş onunla iner; ağız dudak hattı eğrileriyle açılır (koyu iç, üst/alt diş, dil), çene ve yanak ten ağıyla oynar.
+        // Kapak yüzden taşmaz (eski elipsoit kapak yandan tümsekti) ve ten başın kendi teni. Kırpan anahtarlar (kirp_*, kisik) doğrusal
+        // değil: ara kareleri (~25, ~50, ~75) var, ağırlık burada karelere bölünür. Dışarıdan Ifade(ad, 0–1) ile sürülür (Oyna sahnesi).
+        public static readonly string[] KANAL = { "kirp_sol", "kirp_sag", "kisik", "gozler_iri", "bak_sol", "bak_sag", "bak_yukari", "bak_asagi",
+            "kas_kalk_sol", "kas_kalk_sag", "kas_cat", "kas_uzgun", "gulumse", "sirit_sol", "sirit_sag", "dudak_buk", "agiz_ac", "bagir", "sasir", "dis_sik", "yanak_sis" };
+        const int K_KIRP_SOL = 0, K_KIRP_SAG = 1, K_KISIK = 2, K_YUKARI = 6, K_KALK_SOL = 8, K_KALK_SAG = 9, K_CAT = 10, K_UZGUN = 11, K_GUL = 12, K_AGIZ_AC = 16, K_DIS_SIK = 19, AGIZ0 = 12;
+        static readonly float[] KIRP_KARE = { .25f, .5f, .75f, 1f }, KISIK_KARE = { .5f, 1f };
+        static YuzSet SekilYuz(Transform mimikKok, Transform model)
+        {
+            if (model == null) return null; SkinnedMeshRenderer sm = null;
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.name.StartsWith("sp_yuz") && r.sharedMesh != null && r.sharedMesh.blendShapeCount > 0) { sm = r; break; }
+            if (sm == null) return null;
+            var y = new YuzSet { sm = sm, bs = new Dictionary<string, int>() }; var me = sm.sharedMesh;
+            for (int i = 0; i < me.blendShapeCount; i++) { string n = me.GetBlendShapeName(i); int d = n.LastIndexOf('.'); y.bs[d >= 0 ? n.Substring(d + 1) : n] = i; }
+            y.son = new float[me.blendShapeCount]; for (int i = 0; i < y.son.Length; i++) y.son[i] = -1;
+            y.kok = new GameObject("yuz").transform; y.kok.SetParent(mimikKok.parent, false);   // YuzNokta için çerçeve (parçası yok)
+            y.kok.localPosition = mimikKok.localPosition; y.kok.localRotation = mimikKok.localRotation; y.kok.localScale = mimikKok.localScale;
+            y.kirli = true; Uygula(y); return y;
+        }
+        public static bool SekilVar(YuzSet y) { return y != null && y.sm != null; }
+        // Dış katman (sahne, tur): ad KANAL'dan biri, w 0–1. Oto ve sevinç katmanıyla en büyüğü alınır.
+        public static bool Ifade(YuzSet y, string ad, float w)
+        {
+            if (y == null || y.sm == null) return false; int i = System.Array.IndexOf(KANAL, ad); if (i < 0) return false;
+            w = Mathf.Clamp01(w); if (Mathf.Abs(y.dis[i] - w) < 1e-4f) return true; y.dis[i] = w; y.kirli = true; Uygula(y); return true;
+        }
+        public static void IfadeTemizle(YuzSet y) { if (y == null || y.sm == null) return; System.Array.Clear(y.dis, 0, y.dis.Length); y.kirli = true; Uygula(y); }
+        public static void MimikSifirla(MimikSet m) { var y = m != null ? m.yuz : null; if (y == null || y.sm == null) return; System.Array.Clear(y.mim, 0, y.mim.Length); y.kirli = true; Uygula(y); }
+        // Oto katman (PlayerView.Yuz): kapan (kırpma, sıkıca kapama) 0–1, kis (kısık göz), ac (efor "Haa"), yay (diş sıkma/buruşma), gul, cat (kaş).
+        public static void YuzSekil(YuzSet y, float kapan, float kis, float gul, float ac, float yay, float cat, float bakY)
+        {
+            if (y == null || y.sm == null) return; var o = y.oto;
+            o[K_KIRP_SOL] = o[K_KIRP_SAG] = Mathf.Clamp01(kapan); o[K_KISIK] = Mathf.Clamp01(kis); o[K_GUL] = Mathf.Clamp01(gul);
+            o[K_AGIZ_AC] = Mathf.Clamp01(ac); o[K_DIS_SIK] = Mathf.Clamp01(yay); o[K_CAT] = Mathf.Clamp01(cat); o[K_YUKARI] = Mathf.Clamp01(bakY);
+            y.kirli = true; Uygula(y);
+        }
+        static readonly float[] kv = new float[64], vb = new float[KANAL.Length];
+        static void Uygula(YuzSet y)
+        {
+            if (!y.kirli || y.sm == null) return; y.kirli = false; int n = KANAL.Length; var v = vb;
+            for (int i = 0; i < n; i++) v[i] = Mathf.Clamp01(Mathf.Max(y.oto[i], Mathf.Max(y.mim[i], y.dis[i])));
+            float kap = Mathf.Max(v[K_KIRP_SOL], v[K_KIRP_SAG]);
+            v[K_KISIK] *= 1 - kap;                       // kapanmış göz ayrıca kısılmaz (iki kırpma toplanıp gözü alta itmesin)
+            v[K_YUKARI] *= 1 - kap; v[K_YUKARI + 1] *= 1 - kap;   // kapalı kapağın üstünde iris görünmesin
+            float t = 0; for (int i = AGIZ0; i < n; i++) t += v[i];
+            if (t > 1.3f) for (int i = AGIZ0; i < n; i++) v[i] *= 1.3f / t;   // ağız anahtarları üst üste binince dişler taşmasın
+            for (int i = 0; i < y.son.Length; i++) kv[i] = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (i == K_KIRP_SOL || i == K_KIRP_SAG) Kare(y, KANAL[i], KIRP_KARE, v[i]);
+                else if (i == K_KISIK) Kare(y, KANAL[i], KISIK_KARE, v[i]);
+                else { int j; if (y.bs.TryGetValue(KANAL[i], out j)) kv[j] = v[i]; }
+            }
+            for (int i = 0; i < y.son.Length; i++) if (Mathf.Abs(kv[i] - y.son[i]) > .002f) { y.son[i] = kv[i]; y.sm.SetBlendShapeWeight(i, kv[i] * 100); }
+        }
+        // c 0–1 → ara karelerin üçgen (şapka) ağırlıkları: c f[i]'de yalnız o kare 1; araları doğrusal.
+        static void Kare(YuzSet y, string ad, float[] f, float c)
+        {
+            for (int i = 0; i < f.Length; i++)
+            {
+                int j; if (!y.bs.TryGetValue(i == f.Length - 1 ? ad : ad + "~" + Mathf.RoundToInt(f[i] * 100), out j)) continue;
+                float a = i == 0 ? 0 : f[i - 1], w;
+                if (c <= a) w = 0; else if (c <= f[i]) w = (c - a) / (f[i] - a); else w = i == f.Length - 1 ? 1 : Mathf.Clamp01((f[i + 1] - c) / (f[i + 1] - f[i]));
+                kv[j] = w;
             }
         }
 
