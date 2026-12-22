@@ -34,6 +34,7 @@ namespace BirdieSmash.Game
         // "performans ilerletmeleri de içerilmeli"): sıcakta (2) 120 Hz kapanır ve basamak tavanı bir iner, kritikte (3) basamak 0
         // (gölge yok, çözünürlük ×.7). Isı 30 sn normal/ılık kalınca tavan kalkar, basamak eski "20 sn iyi kare" yoluyla kendisi
         // çıkar. İniş de Iste() üzerinden: ralli sürerken bekler (O5 kuralı).
+        public static int TestHedef;
         public static int Isil { get; private set; } int isilTavan = 2; float isilIyi;
         static int EkranHz()
         {
@@ -56,6 +57,7 @@ namespace BirdieSmash.Game
             bool menuHareket = !oyunda && (Basili || Time.unscaledTime - hareketSon < HAREKET_SURE || Time.unscaledTime - canliSon < HAREKET_SURE);
             int hz = EkranHz(), hedef = 60;
             if ((oyunda || menuHareket) && !Kilitli && !yuksekKapali && !dusukGuc && Isil < 2 && Basamak == 2 && tavan == 2 && hz >= 90) hedef = Mathf.Min(120, hz);
+            if (TestHedef > 0) hedef = TestHedef;
             if (Application.targetFrameRate != hedef) { Cokme.Olay("hedef kare " + Application.targetFrameRate + " → " + hedef); Application.targetFrameRate = hedef; }
             // Duraklatmada çizim yarı hızda (2026-11-07 inceleme, fikir 00:03 #4 küçültülmüş): sahne donuk ama kort, tribün ve gölge
             // her kare yeniden çiziliyordu. renderFrameInterval 2 = 30 fps çizim, Update/dokunuş 60 Hz kalır; duraklat menüsüne
