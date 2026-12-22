@@ -1523,16 +1523,16 @@ static class BotMac
         {
             var BI = Kozmetik.Liste(Kozmetik.BIYIK); var YZ = Kozmetik.Liste(Kozmetik.YUZ);
             if (BI.Length != 11 || BI[0].id != "yok" || BI[0].fiyat != 0) Fail("bıyık: ilki 'yok' ücretsiz, 10 bıyık (4 eski + 6 Court Pop): " + BI.Length);
-            foreach (var o in BI.Skip(1)) { if (YZ.Any(y => y.id == o.id)) Fail("bıyık iki kategoride: " + o.id); if (o.varlik == "ozel" && AksTur(o.id) != 0) Fail("bıyık ağı: " + o.id); if (o.fiyat <= 0 || o.fiyat > 2500 || o.sv < 2 || o.paket != null) Fail("bıyık fiyat/kapı: " + o.id); }
+            foreach (var o in BI.Skip(1)) { if (YZ.Any(yz1 => yz1.id == o.id)) Fail("bıyık iki kategoride: " + o.id); if (o.varlik == "ozel" && AksTur(o.id) != 0) Fail("bıyık ağı: " + o.id); if (o.fiyat <= 0 || o.fiyat > 2500 || o.sv < 2 || o.paket != null) Fail("bıyık fiyat/kapı: " + o.id); }
             foreach (var id in new[] { "biyik", "pos_biyik", "krema_biyik", "tuy_biyik" })
             {
                 var g = SvGear(20, 1000); g.eko.acik.Add("yuz:" + id); if (!Kozmetik.Sahip(g, Kozmetik.BIYIK, id) || Kozmetik.Al(g, Kozmetik.BIYIK, id, "yok") || g.eko.tuy != 1000) Fail("eski bıyık sahipliği geçerli kalmalı, ikinci kez satılmamalı: " + id);
-                string y = id, b = null; if (!Kozmetik.Tasi(ref y, ref b) || y != "yok" || b != id) Fail("kayıtlı bıyık yeni yuvaya geçmeli: " + id);
-                y = id; b = "cp_kont"; Kozmetik.Tasi(ref y, ref b); if (y != "yok" || b != "cp_kont") Fail("yeni bıyık seçimi eskiyle ezilmemeli");
+                string yz1 = id, by1 = null; if (!Kozmetik.Tasi(ref yz1, ref by1) || yz1 != "yok" || by1 != id) Fail("kayıtlı bıyık yeni yuvaya geçmeli: " + id);
+                yz1 = id; by1 = "cp_kont"; Kozmetik.Tasi(ref yz1, ref by1); if (yz1 != "yok" || by1 != "cp_kont") Fail("yeni bıyık seçimi eskiyle ezilmemeli");
                 var hb = Hedef.Coz(SvGear(20, 0), "yuz:" + id, kt => "yok"); if (!hb.gecerli || hb.kat != Kozmetik.BIYIK) Fail("eski bıyık hedefi: " + id);
                 var kart = OyuncuKarti.Oku("1|Ada|5|0|oyuncak||yuz=" + id); string kb; if (kart == null || !kart.gorunus.TryGetValue(Kozmetik.BIYIK, out kb) || kb != id || kart.gorunus.ContainsKey(Kozmetik.YUZ)) Fail("eski sürümlü rakibin bıyığı kartta: " + id);
             }
-            { string y = "gunes", b = "yok"; if (Kozmetik.Tasi(ref y, ref b) || y != "gunes") Fail("gözlük taşınmamalı"); }
+            { string yz1 = "gunes", by1 = "yok"; if (Kozmetik.Tasi(ref yz1, ref by1) || yz1 != "gunes") Fail("gözlük taşınmamalı"); }
             var cp = S.Where(o => o.id.StartsWith("cp_")).ToArray(); if (cp.Length != 6 || cp.Any(o => o.aks != o.id || o.bant || !o.garip)) Fail("Court Pop: 6 saç, bant gizli");
             if (S.Any(o => o.tepe == null || o.tepe[1] < -.2f || o.tepe[1] > 1.2f)) Fail("her saçta şapka tepesi olmalı: " + string.Join(",", S.Where(o => o.tepe == null).Select(o => o.id).ToArray()));
             { var sp = S.First(o => o.id == "sprint"); if (sp.tepeTip == null || !sp.tepeTip.ContainsKey("kadin") || !sp.tepeTip.ContainsKey("uzun")) Fail("Sprint saçının tepesi kadın ve uzun tipte ayrı"); }
