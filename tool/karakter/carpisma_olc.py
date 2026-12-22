@@ -13,10 +13,13 @@ import bpy, json, os
 import numpy as np
 from mathutils import Vector
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'unity', 'BirdieSmash', 'Assets', 'Resources', 'karakter')
-out = {}
+# BS_CARP_MODELLER="oyuncak,kedi": yalnız bu modeller ölçülür, diğerleri var olan carpisma.json'dan aynen kalır (2026-12-21).
+SEC = [m for m in os.environ.get('BS_CARP_MODELLER', '').split(',') if m]
+out = json.load(open(os.path.join(R, 'carpisma.json'))) if SEC else {}
 for f in sorted(os.listdir(R)):
     if not f.endswith('.fbx'): continue
     ad = f[:-4]
+    if SEC and ad not in SEC: continue
     bpy.ops.wm.read_homefile(use_empty=True); bpy.ops.import_scene.fbx(filepath=os.path.join(R, f))
     arms = [o for o in bpy.data.objects if o.type == 'ARMATURE']
     if not arms: continue
@@ -24,8 +27,12 @@ for f in sorted(os.listdir(R)):
     if not all(n in P for n in ('head', 'neck_01', 'clavicle_l', 'clavicle_r')): continue
     govde = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.endswith('__govde')]
     if not govde: continue
-    body = max(govde, key=lambda o: len(o.data.vertices)); gn = {g.index: g.name for g in body.vertex_groups}
-    hidx = [v.index for v in body.data.vertices if v.groups and gn.get(max((g.weight, g.group) for g in v.groups)[1]) == 'head']
+    # Sprint (2026-12-21): baş ayrı derili ağda (sp_yuz__deri); baş köşesi en çok olan gövde/deri ağı alınır.
+    adaylar = govde + [o for o in bpy.data.objects if o.type == 'MESH' and o.name.endswith('__deri')]
+    def _bas(o):
+        gn = {g.index: g.name for g in o.vertex_groups}
+        return [v.index for v in o.data.vertices if v.groups and gn.get(max((g.weight, g.group) for g in v.groups)[1]) == 'head']
+    body = max(adaylar, key=lambda o: len(_bas(o))); hidx = _bas(body)
     sc = bpy.context.scene; sc.frame_set(1); dg = bpy.context.evaluated_depsgraph_get()
     J = lambda n: W @ P[n].head
     hd, nk = J('head'), J('neck_01'); u = hd - nk; L = u.length; u.normalize()
@@ -48,7 +55,7 @@ for f in sorted(os.listdir(R)):
     if all(n in P for n in KES):
         V = []; VG = []
         for o2 in bpy.data.objects:
-            if o2.type != 'MESH' or not any(o2.name.endswith(k) for k in ('__govde', '__forma', '__karin')): continue
+            if o2.type != 'MESH' or not any(o2.name.endswith(k) for k in ('__govde', '__forma', '__karin', '__sort')): continue
             g2 = {g.index: g.name for g in o2.vertex_groups}; e2 = o2.evaluated_get(dg); m2 = e2.to_mesh()
             for v in m2.vertices:
                 if not v.groups: continue

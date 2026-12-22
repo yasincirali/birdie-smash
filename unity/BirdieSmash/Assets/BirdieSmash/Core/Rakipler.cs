@@ -79,7 +79,8 @@ namespace BirdieSmash.Core
             var M = Kozmetik.Liste(Kozmetik.MODEL); var maskot = new List<string>();
             foreach (var m in M) if (m.id != "oyuncak") maskot.Add(m.id);
             bool mk = maskot.Count > 0 && r.Ondalik() < MASKOT_P; string mModel = mk ? maskot[r.Sayi(maskot.Count)] : null;
-            var T = Kozmetik.Liste(Kozmetik.TIP); var S = Kozmetik.Liste(Kozmetik.SAC); var P = Kozmetik.Liste(Kozmetik.SAPKA);
+            // 2026-12-21: Sprint taban saçı listenin başına girdi; rakiplerin kurası eski listeyle aynı kalsın (görünüşleri değişmesin).
+            var T = Kozmetik.Liste(Kozmetik.TIP); var S = System.Array.FindAll(Kozmetik.Liste(Kozmetik.SAC), o => o.id != "sprint"); var P = Kozmetik.Liste(Kozmetik.SAPKA);
             var SR = Karakter.Gorunum("sac"); var TN = Karakter.Gorunum("ten");
             var g = new RakipGorunum();
             g.tip = T.Length > 0 ? T[r.Sayi(T.Length)].id : null;

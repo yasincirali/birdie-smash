@@ -335,6 +335,13 @@ namespace BirdieSmash.Game
             if (tasinan != null && ModelVar(tasinan)) model = tasinan;
             if (ModelSecenek(model)) Kozmetik.Koru(gear, Kozmetik.MODEL, model);
             foreach (var k in Kozmetik.KAT) KOZ[k] = Kozmetik.Koru(gear, k, gv != null ? Json.Str(gv, k, Kozmetik.Varsayilan(k)) : Kozmetik.Varsayilan(k));
+            // 2026-12-21 (yasin: Sprint III taban model): eski varsayılan saç "Kısa kesim" her oyuncuya kayıtlı (ilk açılışta yazılır), yeni
+            // taban saç Sprint. Atlet tipinde Kısa kesim'de duran oyuncu bir kez Sprint'e geçer; Dolap'tan Kısa kesim'e dönebilir, bir daha dokunulmaz.
+            if (PlayerPrefs.GetInt("tuytop_sprint_sac", 0) == 0)
+            {
+                if (model == "oyuncak" && KOZ[Kozmetik.TIP] == "atlet" && KOZ[Kozmetik.SAC] == "kisa" && Kozmetik.Bul(Kozmetik.SAC, "sprint") != null) KOZ[Kozmetik.SAC] = "sprint";
+                PlayerPrefs.SetInt("tuytop_sprint_sac", 1);
+            }
             AYK_GOR = gv != null ? Json.Str(gv, "ayk_gor", "taban") : "taban";
             GearHesap();
             Kaydet();

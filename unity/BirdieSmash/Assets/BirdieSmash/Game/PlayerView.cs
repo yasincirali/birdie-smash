@@ -549,7 +549,11 @@ namespace BirdieSmash.Game
         // baş renk dokusu FBX'ten çıkarılıp Resources'a kondu (<model>_govde / <model>_bas.jpg), malzeme adına göre bağlanır.
         Material DokuMalzeme(Material asil)
         {
-            if (asil == null) return null; string n = asil.name.ToLowerInvariant(); string ek = n.Contains("body") ? "_govde" : n.Contains("head") ? "_bas" : null;
+            if (asil == null) return null; string n = asil.name.ToLowerInvariant(); string ek = n.Contains("body") || n.StartsWith("sp_boya") || n.StartsWith("ayk_ust_sp") ? "_govde" : n.Contains("head") ? "_bas" : null;
+            return DokuMalzemeEk(ek);
+        }
+        Material DokuMalzemeEk(string ek)
+        {
             if (ek == null) return null; var tx = Resources.Load<Texture2D>("karakter/" + modelAdi + ek); if (tx == null) return null;
             string anahtar = modelAdi + ek; bool tenli = ek == "_govde" && tenAtlas.HasValue && modelAdi.StartsWith("oyuncak");
             if (tenli) anahtar += "#" + ColorUtility.ToHtmlStringRGB(tenAtlas.Value) + (tenDuz ? "k" : "");
@@ -559,7 +563,7 @@ namespace BirdieSmash.Game
             {
                 if (tenli)
                 {
-                    tx = TenliAtlas(tx, tenAtlas.Value, tenDuz);
+                    tx = TenliAtlas(tx, tenAtlas.Value, tenDuz, boyaTx != null);
                     // 2026-10-31 (Unity incelemesi O3): her model × ton bir atlas kopyası (~1,3 MB) üretir ve statik sözlük
                     // onu sonsuza dek tutuyordu. En eski tonlar sözlükten düşer; yok etmek yerine bırakılır, çünkü sahnedeki bir
                     // figür hâlâ kullanıyor olabilir. Menüye dönüşteki UnloadUnusedAssets kullanılmayanı boşaltır.
@@ -596,6 +600,7 @@ namespace BirdieSmash.Game
         // oyuncu ten seçtiyse TenliAtlas'ın aynı oranıyla boyanmış hâli. r416: kapak AsilTen'i (kahverengi hücre) alıyordu.
         Color YuzTeni(string prefab)
         {
+            if (boyaTx != null) return tenAtlas.HasValue ? (Color)tenAtlas.Value : (Color)SPRINT_TEN;
             var h = TEN_HUCRE[prefab == "oyuncak_uzun" || prefab == "oyuncak_guclu" ? 1 : 0];
             if (!tenAtlas.HasValue) return h;
             Color32 tn = tenAtlas.Value, asil = AsilTen(prefab + "_govde");
@@ -605,13 +610,38 @@ namespace BirdieSmash.Game
         static byte Oran(byte ton, byte hucre, byte asil) { return (byte)Mathf.Clamp(Mathf.RoundToInt(ton * (float)hucre / Mathf.Max(1, asil)), 0, 255); }
         // duz (2026-11-15 hayvan kürkü, r186): oranlı boyama insan teni için; kürkte ayrıntı hücresi asıl tenden açıksa oran 255'e
         // kırpılıp rengi kaydırıyordu (turuncu kedi kolu sarı-yeşil çıktı). Kürk üç hücreye de aynı renkle, oransız yazılır.
-        static Texture2D TenliAtlas(Texture2D kaynak, Color ten, bool duz = false)
+        // Sprint (2026-12-21, yasin: Sprint III taban model, "Seçimle değişsin"): ten düz hücre değil, gölgeli boyama (yüz, kol, bacak
+        // atlasın sol alt çeyreğinde; el, kulak, burun, göz kapağı sağ alt 6×6 hücre ızgarasında). Ten yeri piksel konumundan bilinir
+        // (tool/karakter/sprint_kur.py ile aynı yerleşim): bu piksellerde renk = piksel × ton / SPRINT_TEN (gölge ve yanak oranı korunur).
+        // Sol üst çeyrek eski 512'lik atlas (eski ayakkabı çeşitlerinin tabanı); ona ve forma yarısına dokunulmaz.
+        public static readonly Color32 SPRINT_TEN = new Color32(215, 138, 91, 255);
+        static readonly int[] SPRINT_TEN_HUCRE = { 5 * 6 + 5, 0 * 6 + 5, 2 * 6 + 5, 2 * 6 + 4 };   // satır × 6 + sütun (satır yukarıdan)
+        static bool SprintTen(int x, int y, int w, int h)
+        {
+            if (y >= h / 2) return false;            // üst yarı: forma ve eski atlas
+            if (x < w / 2) return true;              // sol alt çeyrek: ten boyaması
+            int c = Mathf.Min(5, (x - w / 2) * 12 / w), r = Mathf.Min(5, (h / 2 - 1 - y) * 12 / h), k = r * 6 + c;
+            foreach (var t in SPRINT_TEN_HUCRE) if (t == k) return true;
+            return false;
+        }
+        static Texture2D TenliAtlas(Texture2D kaynak, Color ten, bool duz = false, bool sprint = false)
         {
             int w = kaynak.width, h = kaynak.height;
             var rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             Graphics.Blit(kaynak, rt); var once = RenderTexture.active; RenderTexture.active = rt;
             var t = new Texture2D(w, h, TextureFormat.RGBA32, true, false) { name = kaynak.name + "_ten", filterMode = kaynak.filterMode, anisoLevel = kaynak.anisoLevel, wrapMode = kaynak.wrapMode };
             t.ReadPixels(new Rect(0, 0, w, h), 0, 0, false); RenderTexture.active = once; RenderTexture.ReleaseTemporary(rt);
+            if (sprint)
+            {
+                Color32 tt = ten, sa = SPRINT_TEN; var sp = t.GetPixels32(); int sy = 0;
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+                {
+                    if (!SprintTen(x, y, w, h)) continue; int i = y * w + x; var q = sp[i];
+                    sp[i] = new Color32(Oran(tt.r, q.r, sa.r), Oran(tt.g, q.g, sa.g), Oran(tt.b, q.b, sa.b), q.a); sy++;
+                }
+                TenTani = kaynak.name + " " + w + "x" + h + " Sprint ten → " + tt.r + "," + tt.g + "," + tt.b + " piksel " + sy;
+                t.SetPixels32(sp); t.Apply(true, true); return t;
+            }
             Color32 tn = ten, asil = AsilTen(kaynak.name); var yeni = new Color32[TEN_HUCRE.Length];
             for (int k = 0; k < TEN_HUCRE.Length; k++) { var c = TEN_HUCRE[k]; yeni[k] = duz ? new Color32(tn.r, tn.g, tn.b, 255) : new Color32(Oran(tn.r, c.r, asil.r), Oran(tn.g, c.g, asil.g), Oran(tn.b, c.b, asil.b), 255); }
             var px = t.GetPixels32(); int say = 0;
@@ -620,9 +650,28 @@ namespace BirdieSmash.Game
             if (say == 0) { Object.Destroy(t); return kaynak; }   // atlasta ten hücresi yok: dokuya dokunma
             t.SetPixels32(px); t.Apply(true, true); return t;
         }
+        // Sprint boyanabilir parçalar (2026-12-21): forma, kolluk, şort, saç, bant, bileklik, ayakkabı üstü <model>_boya gri dokusu × seçilen
+        // renk; seçim yoksa (şort, saç, ayakkabı "Modelin rengi") gövde atlasının kendi rengi (DokuMalzeme sp_boya → _govde). Forma hep
+        // takım rengi alır: oyuncu ve rakip ayırt edilir. Doku yoksa (diğer modeller) bu yol kapalı, görünüş birebir eski.
+        Texture2D boyaTx; static readonly Dictionary<string, Material> boyaM = new Dictionary<string, Material>();
+        Material BoyaMalzeme(Color c, float parlak)
+        {
+            string k = ColorUtility.ToHtmlStringRGBA(c) + parlak.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); Material m;
+            if (!boyaM.TryGetValue(k, out m) || m == null) { boyaM[k] = m = Kit.LitTex(c, boyaTx, parlak); Kit.Paylas(m); }
+            return m;
+        }
+        // Forma deseni Sprint'te: forma ağlarının UV0'ı atlası gösterir; desen UV'si KarakterImport'ta UV2'ye yazılır, desen seçiliyken
+        // ağın kopyası UV2'yi UV0 olarak taşır (model başına bir kez).
+        static readonly Dictionary<Mesh, Mesh> desenAg = new Dictionary<Mesh, Mesh>();
+        static Mesh DesenAgi(Mesh m)
+        {
+            if (m == null || m.uv2 == null || m.uv2.Length != m.vertexCount) return m; Mesh d;
+            if (!desenAg.TryGetValue(m, out d) || d == null) { d = Instantiate(m); d.name = m.name + "_desen"; d.uv = m.uv2; desenAg[m] = d; }
+            return d;
+        }
         void Paint(Gorunum g)
         {
-            tenAtlas = g.ten;
+            tenAtlas = g.ten; boyaTx = modelAdi != null ? Resources.Load<Texture2D>("karakter/" + modelAdi + "_boya") : null;
             // Dokulu modelde (Gerçekçi) forma = gövde dokusu × takım rengi + normal: forma dokusu açık gri gövde, koyu gri
             // yaka/raglan/kol ağzı; takım rengi gölgesi ve iki tonlu kesimiyle görünür. Doku yoksa eski düz renk birebir.
             // 2026-10-26 (oyun tasarımı incelemesi, r22 oyuncak_12/15: iki oyuncu da lacivert): oyuncak ailesinin _govde
@@ -638,12 +687,14 @@ namespace BirdieSmash.Game
             // Desen (2026-11-21): atlas modelde forma ağı KarakterImport'ta desen UV'si alır; doku rengi kendi içinde taşır (beyaz × doku).
             // Tüycük'ün forması tüy gövdesidir, desen almaz. Düz desen = eski düz renk birebir.
             var desenTx = govdeTx == null && modelAdi != "tuycuk" ? Desen.Doku(g.desen, g.forma) : null;
+            bool sprintDesen = boyaTx != null && desenTx != null;
             var formaM = govdeTx != null ? Kit.LitTex(g.forma, formaTx ?? govdeTx, .25f) : desenTx != null ? Kit.LitTex(Color.white, desenTx, .25f) : Kit.Lit(g.forma, .25f);
             if (govdeTx != null)
             {
                 Kit.Bump(formaM, Resources.Load<Texture2D>("karakter/" + modelAdi + "_govde_n"));
                 Kit.Gloss(formaM, Resources.Load<Texture2D>("karakter/" + modelAdi + "_govde_mg"), KumasParlak(g.kumas));
             }
+            if (boyaTx != null && desenTx == null) formaM = BoyaMalzeme(g.forma, .25f);
             var M = new Dictionary<string, Material> { { "forma", formaM } };
             // Şort (2026-10-27): Gerçekçi'de ayrı derili ağ (rb_sort__sort, doku açık gri) → doku × şort rengi, seçim yoksa eski
             // lacivert (SORT_VARSAYILAN; doku 2026-10-27'ye dek bu rengi basılı taşıyordu). Düz renkli modelde (Sade) yalnız
@@ -664,6 +715,12 @@ namespace BirdieSmash.Game
             if (g.bant.HasValue) M["bant"] = Kit.Lit(g.bant.Value, .2f); if (g.bilek.HasValue) M["bilek"] = Kit.Lit(g.bilek.Value, .2f);
             if (g.grip.HasValue) M["grip"] = g.gripCizgi ? Kit.LitTex(g.grip.Value, CizgiDoku(), .1f) : Kit.Lit(g.grip.Value, .15f); if (g.tel.HasValue) M["tel"] = Kit.Lit(g.tel.Value, .5f); if (g.tel2.HasValue) M["tel2"] = Kit.Lit(g.tel2.Value, .5f);
             if (isinRenk.HasValue) IsinMalzeme(M, isinRenk.Value);
+            if (boyaTx != null)
+            {   // Sprint: düz renk yerine boya dokusu (çizgi, biye ve gölge kalır); şort seçimi bu modelde artık görünür
+                if (g.sort.HasValue) M["sort"] = BoyaMalzeme(g.sort.Value, .2f); else M.Remove("sort");
+                if (g.bant.HasValue) M["bant"] = BoyaMalzeme(g.bant.Value, .2f);
+                if (g.bilek.HasValue) M["bilek"] = BoyaMalzeme(g.bilek.Value, .2f);
+            }
             if (g.ten.HasValue) M["ten"] = Kit.Lit(g.ten.Value, .3f); if (g.sac.HasValue) { M["sac"] = Kit.Lit(g.sac.Value, .2f); if (g.sacParla) Parlat(M["sac"]); } if (g.ayakkabi.HasValue) M["taban"] = Kit.Lit(g.ayakkabi.Value, .25f);
             bool bantGizle = sacBantGizle;
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
@@ -675,6 +732,7 @@ namespace BirdieSmash.Game
                 if (tag == "sac" && r.gameObject.name.StartsWith("sac_")) { SacBoya(r, g.sac, g.sacParla); continue; }
                 if (tag == "isaret" || (tag == "bant" && (!g.bant.HasValue || bantGizle)) || (tag == "bilek" && !g.bilek.HasValue) || (hakem && !(r is SkinnedMeshRenderer))) { r.enabled = false; continue; }
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (sprintDesen && tag == "forma") { var sk = r as SkinnedMeshRenderer; if (sk != null) sk.sharedMesh = DesenAgi(sk.sharedMesh); }
                 int kn = tag == "forma" ? 0 : tag == "cerceve" || tag == "grip" || tag == "tel" || tag == "tel2" ? 1 : tag == "bant" ? 2 : tag == "bilek" ? 3 : -1; if (kn >= 0) kanal[kn].Add(r);
                 Material m; M.TryGetValue(tag, out m);
                 if (m != null && (tag == "ten" || tag == "sac" || tag == "taban") && DokuluMu(r)) m = null;   // dokulu parça kendi dokusunu korur
@@ -910,7 +968,11 @@ namespace BirdieSmash.Game
             for (int k = 0; k < arr.Length; k++)
             {
                 if (arr[k] == null) continue;
-                if (arr[k].name.StartsWith("ayk_ust") && aykDoku != null)
+                if (arr[k].name.StartsWith("ayk_ust_sp") && boyaTx != null)   // Sprint ayakkabısının üstü: seçim × boya dokusu, yoksa atlas rengi
+                {
+                    var sm = c.HasValue ? BoyaMalzeme(c.Value, .3f) : DokuMalzemeEk("_govde"); if (sm != null) { arr[k] = sm; degisti = true; }
+                }
+                else if (arr[k].name.StartsWith("ayk_ust") && aykDoku != null)
                 {
                     var um = Kit.LitTex(c ?? Color.white, aykDoku, .3f); Kit.Bump(um, Resources.Load<Texture2D>("karakter/" + modelAdi + "_govde_n"));
                     Kit.Gloss(um, Resources.Load<Texture2D>("karakter/" + modelAdi + "_govde_mg")); arr[k] = um; degisti = true;
@@ -927,6 +989,12 @@ namespace BirdieSmash.Game
         void SacBoya(Renderer r, Color? c, bool parla = false)
         {
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            if (boyaTx != null && r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("sp_boya"))
+            {   // Sprint saçı: seçili renk × boya dokusu (açık tutamlar açık kalır); "Modelin rengi" = atlasın kendi laciverti
+                var sm = c.HasValue ? BoyaMalzeme(c.Value, .2f) : DokuMalzemeEk("_govde");
+                if (sm != null) { if (parla && c.HasValue) { sm = new Material(sm); Parlat(sm); } var sa = r.sharedMaterials; for (int k = 0; k < sa.Length; k++) sa[k] = sm; r.sharedMaterials = sa; }
+                return;
+            }
             Color? renk = c ?? (tipMeta != null && !string.IsNullOrEmpty(tipMeta.sacRenk) ? Kit.Hex(tipMeta.sacRenk) : (Color?)null);
             var tx = Resources.Load<Texture2D>("karakter/oyuncak_sac"); if (!renk.HasValue && tx == null) return;
             if (tx != null) tx.wrapMode = TextureWrapMode.Repeat;   // tel dokusu UV'de 1'i aşar; .meta içe aktarma ayarına bağlı kalmasın
@@ -947,7 +1015,7 @@ namespace BirdieSmash.Game
             if (shadow != null) shadow.position = new Vector3(pos.x, .003f, pos.z);
             if (anim == null) return; if (D(clip) == null) clip = "idle";
             if (cur == clip && pozK == clip && Mathf.Abs(pozP - ph) < 1e-4f) return;
-            cur = clip; pozK = clip; pozP = ph; Sample(clip, ph, null, 0, 1); UstKol(clip, ph, 1); GirmeKoru();
+            cur = clip; pozK = clip; pozP = ph; Sample(clip, ph, null, 0, 1); UstKol(clip, ph, 1); GirmeKoru(); BilekAnatomi();
         }
 
         // Yedek figür (FBX yok): raket kafası eskiden düz beyaz bir diskti; kordaj gibi soluk saydam (2026-12-14, tool/kordaj_kapi.py).
@@ -1073,6 +1141,50 @@ namespace BirdieSmash.Game
                 if (t.name.ToLowerInvariant().Contains("spine")) kOmurga.Insert(0, t);
         }
         readonly List<Transform> kOmurga = new List<Transform>();
+        // ---- Bilek anatomisi (2026-12-21, yasin: "fiziklere eklemlere özellikle dikkat et el bileği de aynı şekilde insan
+        // anatomisi dışına çıkılmamalı") ----
+        // Klipler Blender'da onarıldı (tool/karakter/sprint/bilek_onar.py: dirsek dönüşü + el bilekten sınıra, raket biraz yatar); oyunda
+        // uzanma ve üstten vuruş katmanları eli dünyada sabit tutup kolu oynatınca bilek yine sınırı aşabilir. Poz bittikten
+        // sonra (GirmeKoru'dan sonra, sevinç raket korumasından önce) her el, ön kol yönü elin çerçevesinde anatomik koninin
+        // içinde kalacak en küçük açıyla bilekten döner. Çerçeve parmaklardan: dh = bilek → orta parmak kökü, k = serçe → işaret
+        // kökü (başparmak yanı), n = avuç yönü (parmak bükümünden). Sınırlar (AAOS): bükme 80°, geri bükme 70°, başparmak
+        // yanına 20°, serçe yanına 30°. Parmak kemikleri olmayan modelde (Rocketbox/Sade) çalışmaz.
+        public const float BILEK_BUK = 80f, BILEK_GERI = 70f, BILEK_RAD = 20f, BILEK_ULN = 30f;
+        Transform[] kParmak; bool parmakKuruldu;
+        public float TaniBilekAsim;   // son karede düzeltilen en büyük bilek aşımı (°), ekran turu için
+        void ParmakKur()
+        {
+            parmakKuruldu = true; if (kKol == null) ZincirKur(); kParmak = new Transform[8];
+            for (int s = 0; s < 2; s++)
+            {
+                var h = kKol[s * 3 + 2]; if (h == null) continue;
+                kParmak[s * 4] = Cocuk(h, m => m.StartsWith("index_01"));
+                kParmak[s * 4 + 1] = Cocuk(h, m => m.StartsWith("pinky_01"));
+                kParmak[s * 4 + 2] = Cocuk(h, m => m.StartsWith("middle_01"));
+                kParmak[s * 4 + 3] = kParmak[s * 4 + 2] != null ? Cocuk(kParmak[s * 4 + 2], m => m.StartsWith("middle_03")) : null;
+            }
+        }
+        void BilekAnatomi()
+        {
+            if (!parmakKuruldu) ParmakKur(); if (kKol == null || kParmak == null) return; TaniBilekAsim = 0;
+            for (int s = 0; s < 2; s++)
+            {
+                Transform fa = kKol[s * 3 + 1], h = kKol[s * 3 + 2], ix = kParmak[s * 4], pk = kParmak[s * 4 + 1], md = kParmak[s * 4 + 2], m3 = kParmak[s * 4 + 3];
+                if (fa == null || h == null || ix == null || pk == null || md == null || m3 == null) continue;
+                Vector3 W = h.position, dh = md.position - W; if (dh.sqrMagnitude < 1e-10f) continue; dh.Normalize();
+                Vector3 k = Vector3.ProjectOnPlane(ix.position - pk.position, dh); if (k.sqrMagnitude < 1e-10f) continue; k.Normalize();
+                Vector3 n = Vector3.Cross(dh, k), c = Vector3.ProjectOnPlane(m3.position - md.position, dh); if (Vector3.Dot(c, n) < 0) n = -n;
+                Vector3 df = W - fa.position; if (df.sqrMagnitude < 1e-10f) continue; df.Normalize();
+                float x = Vector3.Dot(df, k), y = Vector3.Dot(df, n), z = Vector3.Dot(df, dh);
+                float fl = Mathf.Atan2(-y, z) * Mathf.Rad2Deg, rd = Mathf.Atan2(-x, z) * Mathf.Rad2Deg;   // + avuca bükme, + başparmak yanı
+                float flc = Mathf.Clamp(fl, -BILEK_GERI, BILEK_BUK), rdc = Mathf.Clamp(rd, -BILEK_ULN, BILEK_RAD);
+                float asim = Mathf.Abs(fl - flc) + Mathf.Abs(rd - rdc); if (asim < .5f) continue;
+                TaniBilekAsim = Mathf.Max(TaniBilekAsim, asim);
+                Vector3 vh = new Vector3(-Mathf.Tan(rdc * Mathf.Deg2Rad), -Mathf.Tan(flc * Mathf.Deg2Rad), 1).normalized;
+                Vector3 dc = (k * vh.x + n * vh.y + dh * vh.z).normalized;   // sınırdaki ön kol yönü, elin çerçevesinde
+                h.rotation = Quaternion.FromToRotation(dc, df) * h.rotation;   // el bilekten döner: ön kol koninin kenarına oturur
+            }
+        }
         // ---- Baş içine girme koruması (2026-11-21, yasin: "animasyonlarda karakterin skinlerinin içinden geçmesi") ----
         // Maskotlar Tüycük'ün kliplerini taşır ama başları çok daha büyük: bpy ölçümünde backhand drop/over'da raket eli başın
         // arkasına 20–25 cm, backhand geri adımda 14 cm giriyordu; oyuncak tiplerinde servis, clear ve round-the-head'de 8–10 cm.
@@ -1480,7 +1592,7 @@ namespace BirdieSmash.Game
             // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
-            Sevinc(M, dt); if (sevT >= 0) GovdeKoru(sevW); GirmeKoru(); if (sevT >= 0) { RaketKoru(sevId, sevW); SevincEsya(sevId, sevT, sevW, M.reduce); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
+            Sevinc(M, dt); if (sevT >= 0) GovdeKoru(sevW); GirmeKoru(); BilekAnatomi(); if (sevT >= 0) { RaketKoru(sevId, sevW); SevincEsya(sevId, sevT, sevW, M.reduce); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
             TopuElle(); Yuz(o, M, dt, clip);
         }
 
@@ -1648,7 +1760,7 @@ namespace BirdieSmash.Game
             if (anim == null) return; Sample("idle", .25f, null, 0, 1); cur = "_sevinc";   // ShowStatic çıkışta boşta pozunu yeniden örneklesin
             float d = SevincSure(id), tt = t % d;
             float w = Mathf.Clamp01(Mathf.Min(tt / .15f, (d - tt) / .25f));
-            SevincPoz(id, tt, w, Ayar.reduce); GovdeKoru(w); GirmeKoru(); RaketKoru(id, w); SevincEsya(id, tt, w, Ayar.reduce); Kalite.Canli();   // Dolap › Hareketler önizlemesi de yüksek hızda
+            SevincPoz(id, tt, w, Ayar.reduce); GovdeKoru(w); GirmeKoru(); BilekAnatomi(); RaketKoru(id, w); SevincEsya(id, tt, w, Ayar.reduce); Kalite.Canli();   // Dolap › Hareketler önizlemesi de yüksek hızda
         }
         // ---- Smaç hareketi (2026-11-10, Kozmetik.SMAC; yasin: "xp ve levele özgü animasyonlar, cool smash tricks") ----
         // Sıçrayarak smaç klibinin (jump) üstüne kemik katmanı: sevinç katmanıyla aynı yöntem, yeni FBX yok, dört modelde aynı.
@@ -1702,7 +1814,7 @@ namespace BirdieSmash.Game
             float gir = Mathf.Clamp01(Mathf.Min((u + .6f) / .25f, (1.5f - u) / .3f));
             Sample("jump", ph, "idle", .25f, Mathf.SmoothStep(0, 1, gir));
             if (hava) SmacHareket(id, u, false);
-            GirmeKoru();
+            GirmeKoru(); BilekAnatomi();
         }
         // Sevinçte bacakların dikliği (0 = boşta pozunun maç duruşu, 1 = dik). Zafer: hazırlıkta çömelir, sıçrayışta açılır,
         // inişte dizden yaylanır (.18 sn), pompada dik. Zıpla: havada dik, inişte yaylanma. Diğerleri dik durur.
@@ -1801,7 +1913,7 @@ namespace BirdieSmash.Game
             if (anim == null) return;
             SevincPoz("dur", 0, 1, Ayar.reduce);
             if (id != null && w > .001f) { SevincPoz(id, t, w, Ayar.reduce); GovdeKoru(w); }
-            GirmeKoru(); if (id != null && w > .001f) { RaketKoru(id, w); SevincEsya(id, t, w, Ayar.reduce); }
+            GirmeKoru(); BilekAnatomi(); if (id != null && w > .001f) { RaketKoru(id, w); SevincEsya(id, t, w, Ayar.reduce); }
         }
         // Kök eğrisi (sıçrama m, dönüş °, öne eğilme °, burulma °, yana yatma °, uçak dairesi rad): yalnız id ve t'nin işlevi.
         // 2026-11-19: SevincPoz'dan ayrıldı ki baş için geriden (t − BAS_GECIKME) yeniden hesaplanabilsin.
