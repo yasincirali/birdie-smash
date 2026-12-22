@@ -16,6 +16,8 @@
 # Düz gölgeleme: her üçgen kendi normalini taşır (KayKit'in köşeli görünüşü). Python 3, bağımlılık yok.
 # Kullanım: python3 tool/karakter/ozel_aksesuar.py [id ...]
 import math, os, struct, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ayakkabi as AY
 
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'unity', 'BirdieSmash', 'Assets', 'Resources', 'karakter', 'aks')
 
@@ -31,7 +33,8 @@ class Ag:
     def __init__(s): s.alt = {}   # renk → üçgen listesi [(p0,p1,p2)]
     def ucgen(s, renk, a, b, c): s.alt.setdefault(renk, []).append((a, b, c))
     def dortgen(s, renk, a, b, c, d): s.ucgen(renk, a, b, c); s.ucgen(renk, a, c, d)
-    def yaz(s, id_, tur):
+    def ucgen_n(s, renk, p, n): s.alt.setdefault(renk, []).append((*p, tuple(n)))   # köşe normalli (yumuşak gölge; ayakkabi.py)
+    def yaz(s, id_, tur, tavan=None):
         # Tasarım dili bütçesi (2026-11-12, yasin: "aşırı detaylı render sorunu yaratacak şeyler olmamalı"): renk başına bir alt ağ = bir çizim
         # çağrısı, bu yüzden en çok RENK_TAVAN renk (en yakın iki ton birleşir: vurgu renkleri kalır) ve en çok UCGEN_TAVAN üçgen. Aşan kalem
         # daha düşük DETAY ile yeniden kurulur (calistir); oyuncak dili zaten iri ve az yüzlü.
@@ -43,15 +46,16 @@ class Ag:
                     if en is None or d < en[0]: en = (d, ks[i], ks[j])
             a, b = (en[1], en[2]) if len(s.alt[en[1]]) >= len(s.alt[en[2]]) else (en[2], en[1])
             s.alt[a] += s.alt.pop(b)
-        if sum(len(u) for u in s.alt.values()) > UCGEN_TAVAN: raise Fazla(sum(len(u) for u in s.alt.values()))
+        if sum(len(u) for u in s.alt.values()) > (tavan or UCGEN_TAVAN): raise Fazla(sum(len(u) for u in s.alt.values()))
         pos, nor, idx, gruplar = [], [], {}, []
         for renk, us in s.alt.items():
             ts = []
-            for a, b, c in us:
+            for a, b, c, *kn in us:
                 u = [b[i] - a[i] for i in range(3)]; v = [c[i] - a[i] for i in range(3)]
                 n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); L = math.sqrt(sum(x * x for x in n)) or 1
-                n = tuple(x / L for x in n); uc = []
-                for p in (a, b, c):
+                n0 = tuple(x / L for x in n); uc = []
+                for q, p in enumerate((a, b, c)):
+                    n = kn[0][q] if kn else n0
                     key = (tuple(round(x, 5) for x in p), tuple(round(x, 2) for x in n))
                     if key not in idx: idx[key] = len(pos); pos.append(p); nor.append(n)
                     uc.append(idx[key])
@@ -1453,132 +1457,161 @@ def vizor():   # robot vizör: gözleri saran camgöbeği şerit, yanlarda gri k
     for sx in (-1, 1): elipsoid(ag, '#8a90a6', (sx * 1.0, -.40, .05), (.16, .26, .26), 8, 5); top(ag, '#46e0ff', (sx * 1.15, -.40, .05), .06, 5, 3)
     tasi(ag, (0, .09, 0)); ag.yaz('vizor', 0)
 
-# ---- Ayakkabı görünümü (tur 4, 2026-11-14): her ayağa ayrı takılır (Aksesuar.Ayak). Çerçeve: köken ekipman ayakkabısının tabanı
-# ortası (ayak yere basarken), +y yukarı, +z burun, birim = ayakkabı boyu (x ayakkabı enine göre gerilir: x ±.5 = ekipman
-# ayakkabısının eni). Ekipman ayakkabısı gizlenir; görünüm onun hacmini (x ±.5, z ±.5, y 0–.40) örter. Hiçbir parça y < 0'a
-# inmez (zemine girer), bu yüzden yay, tekerlek ve bulut tabanın İÇİNDE durur. Sol ve sağ aynı ağ (eşyalar simetrik).
-def ayak_iz(s=1., n=14, burun=.06):
-    """Taban izi: süper elips, burun tarafı hafif geniş; (x, z) listesi."""
-    out = []
-    for i in range(n):
-        a = 2 * math.pi * i / n; ca, sa = math.cos(a), math.sin(a)
-        x = .5 * s * math.copysign(abs(ca) ** .7, ca) * (1 + burun * max(0, sa)); z = .5 * s * math.copysign(abs(sa) ** .8, sa)
-        out.append((x, z))
-    return out
+# ---- Ayakkabı görünümü (tur 4, 2026-11-14; 2026-12-22 yeniden: yasin "ayakkabılar ... bitişleri anatomiye uygun olmalı"): her ayağa ayrı takılır
+# (Aksesuar.Ayak). Çerçeve ve kalıp ayakkabi.py'de: x burada boy biriminde yazılır, AyakAg yazarken ene böler (oyunda x ayakkabı enine gerilir).
+# Bilek ağzı gerçek bileğin üstünde (z -.25) ve çoraptan geniştir; içi çoraba iner, boş görünmez. Hiçbir parça y < 0'a inmez (zemine girer), bu
+# yüzden yay, tekerlek ve bulut tabanın İÇİNDE durur. Konç (y > .45, bilek çevresi) oyunda baldır kemiğini izler. Sol ve sağ aynı ağ (simetrik).
+AYAK_TAVAN = 2200   # ayak başına; tek yüzlü çizilir (Coz: tur 4 arka yüz eklemez, sarım burada normale göre düzeltilir)
+class AyakAg(Ag):
+    def __init__(s): Ag.__init__(s); AY.DETAY = DETAY
+    def yaz(s, id_, tur):
+        for r, us in s.alt.items():
+            y = []
+            for a, b, c, *n in us:
+                n = n[0] if n else (AY.bir(AY.carp(AY.fark(b, a), AY.fark(c, a))),) * 3
+                if sum(x * w for x, w in zip(AY.carp(AY.fark(b, a), AY.fark(c, a)), AY.ek(AY.ek(n[0], n[1]), n[2]))) < 0: b, c, n = c, b, (n[0], n[2], n[1])
+                y.append((*((p[0] / AY.EN, p[1], p[2]) for p in (a, b, c)), tuple(AY.bir((q[0] * AY.EN, q[1], q[2])) for q in n)))
+            s.alt[r] = y
+        assert min(p[1] for us in s.alt.values() for u in us for p in u[:3]) > -.002, id_
+        Ag.yaz(s, id_, tur, AYAK_TAVAN)
 
-def prizma(ag, renk, iz, y0, y1, c=(0, 0)):
-    n = len(iz); a = [(c[0] + x, y0, c[1] + z) for x, z in iz]; b = [(c[0] + x, y1, c[1] + z) for x, z in iz]
-    mx = (c[0], y0, c[1]); my = (c[0], y1, c[1])
-    for i in range(n):
-        j = (i + 1) % n; ag.dortgen(renk, a[i], a[j], b[j], b[i]); ag.ucgen(renk, b[i], b[j], my); ag.ucgen(renk, a[j], a[i], mx)
-
-def ust_kubbe(ag, renk, iz, y0, h, merkez=(0, -.12), halka=3, ac=0.):
-    """Ayakkabı sayası: iz kenarından merkeze doğru yükselen kubbe (merkez bilek tarafına kayık). ac > 0: tepe açık (bilek ağzı)."""
-    n = len(iz); mx, mz = merkez
-    def P(i, t):
-        x, z = iz[i % n]; k = 1 - t * (1 - ac) if ac else 1 - t
-        return (mx + (x - mx) * k, y0 + h * math.sin(t * math.pi / 2), mz + (z - mz) * k)
-    for s in range(halka):
-        t0, t1 = s / halka, (s + 1) / halka
-        for i in range(n):
-            if t1 >= 1 and not ac: ag.ucgen(renk, P(i, t0), P(i + 1, t0), (mx, y0 + h, mz))
-            else: ag.dortgen(renk, P(i, t0), P(i + 1, t0), P(i + 1, t1), P(i, t1))
-
-def kanvas():   # kanvas: beyaz kauçuk taban, kırmızı şerit, lacivert bez saya, beyaz lastik burun
-    ag = Ag(); iz = ayak_iz()
-    prizma(ag, '#f4f1ea', iz, 0, .10); prizma(ag, '#e94a4a', ayak_iz(1.01), .10, .13)
-    ust_kubbe(ag, '#2f4a8a', ayak_iz(.96), .13, .30); elipsoid(ag, '#f4f1ea', (0, .14, .30), (.42, .14, .22), 9, 3, 0, 90)
-    halka(ag, '#f4f1ea', .17, .045, .42, 12, 4, (0, 0, -.16))
+def kanvas():   # kanvas: beyaz kauçuk taban, kırmızı şerit, lacivert bez saya, beyaz lastik burun, beyaz bağcık
+    ag = AyakAg(); B, L, K = '#f4f1ea', '#2f4a8a', '#e94a4a'; k = AY.Kalip(y0=.11, burun=.12, dik=.15)
+    AY.taban(ag, lambda i: K if i == 3 else B, [(-.01, 0), (.012, .012), (.014, .068), (.015, .070), (.015, .092), (.012, .125), (-.02, .13), (-.05, .125)], yay=.02, altyay=.008)
+    k.saya(ag, L); k.agiz(ag, L, r=.020); k.baslik(ag, B, t1=.36); k.dil(ag, L, a1=.30, d=.010); k.bagcik(ag, B, 5, .46, .92, .36)
+    for sx in (-1, 1): k.yama(ag, B, sx * 2.0, .72, .22, .16, .008)   # bilek yanında yuvarlak arma
     ag.yaz('kanvas', 4)
 
 def tombul_taban():   # tombul taban: iki kat kalın yumuşak beyaz taban, mavi saya
-    ag = Ag(); prizma(ag, '#f4f1ea', ayak_iz(1.04), 0, .12); prizma(ag, '#d8d2e6', ayak_iz(1.04), .12, .14); prizma(ag, '#f4f1ea', ayak_iz(1.02), .14, .22)
-    ust_kubbe(ag, '#5a7bd8', ayak_iz(.95), .22, .24); halka(ag, '#f4f1ea', .16, .045, .45, 12, 4, (0, 0, -.16))
+    ag = AyakAg(); B, G, M = '#f4f1ea', '#d8d2e6', '#5a7bd8'; k = AY.Kalip(y0=.20, burun=.11, dik=.12, topuk=.47, yan=.43, on=.50)
+    AY.taban(ag, lambda i: G if i == 4 else B, [(.000, 0), (.030, .020), (.046, .060), (.040, .098), (.024, .108), (.024, .118), (.040, .128), (.044, .170), (.026, .212), (-.02, .222), (-.06, .21)], yay=.03, altyay=.02)
+    k.saya(ag, lambda a, t: B if math.cos(a) < -.86 and t > .25 else M); k.agiz(ag, B, r=.028); k.dil(ag, B, a1=.34, d=.012); k.bagcik(ag, B, 3, .56, .90, .40, r=.014, d=.018)
     ag.yaz('tombul_taban', 4)
 
-def cizme():   # yağmur çizmesi: sarı lastik, koyu taban, baldıra çıkan konç
-    ag = Ag(); S = '#ffcf33'
-    prizma(ag, '#3c4048', ayak_iz(1.02), 0, .07); ust_kubbe(ag, S, ayak_iz(.98), .07, .26)
-    silindir(ag, S, (0, .18, -.14), (0, .80, -.16), .26, 12); halka(ag, '#e0a91c', .26, .06, .80, 14, 4, (0, 0, -.16))
+def cizme():   # yağmur çizmesi: sarı lastik, koyu taban, baldıra çıkan geniş konç
+    ag = AyakAg(); S, KY, D = '#ffcf33', '#3c4048', '#e0a91c'; k = AY.Kalip(y0=.08, burun=.17, dik=.17, topuk=.42, yan=.40, on=.44, rx=.185, rz=.215)
+    AY.taban(ag, KY, [(-.012, 0), (.010, .012), (.014, .070), (.008, .090), (-.03, .092)], yay=.02, altyay=.008)
+    k.saya(ag, S); P = k.konc(ag, S, .74, .232, .245, -.245); k.baslik(ag, D, t1=.30, d=.010)
+    AY.Yama([[(p[-1][0] * (1 + .10 * math.cos(b)), p[-1][1] + .028 * math.sin(b), AY.BILEK_Z + (p[-1][2] - AY.BILEK_Z) * (1 + .10 * math.cos(b))) for b in [-1.3 + 4.2 * j / 6 for j in range(7)]] + [(p[-1][0] * .72, .60, AY.BILEK_Z + (p[-1][2] - AY.BILEK_Z) * .72)] for p in P]).yaz(ag, D)
     ag.yaz('cizme', 4)
 
-def yuksek_bilek():   # yüksek bilekli basketbol botu: kırmızı saya, beyaz taban ve bilek bandı, yanlarda yuvarlak arma
-    ag = Ag(); K = '#e94a4a'
-    prizma(ag, '#f4f1ea', ayak_iz(1.02), 0, .09); ust_kubbe(ag, K, ayak_iz(.97), .09, .28)
-    silindir(ag, K, (0, .20, -.14), (0, .62, -.15), .25, 12); halka(ag, '#f4f1ea', .25, .055, .62, 14, 4, (0, 0, -.15))
-    for sx in (-1, 1): elipsoid(ag, '#f4f1ea', (sx * .44, .30, -.12), (.03, .11, .11), 8, 3)
+def yuksek_bilek():   # yüksek bilekli basketbol botu: kırmızı saya, beyaz taban ve bilek yastığı, yanlarda yuvarlak arma
+    ag = AyakAg(); K, B, KY = '#e94a4a', '#f4f1ea', '#2a2f45'; k = AY.Kalip(y0=.12, burun=.13, dik=.16, topuk=.44, yan=.43, on=.46, rx=.186, rz=.205)
+    AY.spor_taban(ag, B, KY, .12, .018); k.saya(ag, K); k.baslik(ag, B, t1=.32)
+    P = k.konc(ag, K, .60, .196, .208, -.25, m=3, bel=.02)
+    AY.Yama([[(p[-1][0] * (1 + .12 * math.cos(b)), p[-1][1] + .030 * math.sin(b), AY.BILEK_Z + (p[-1][2] - AY.BILEK_Z) * (1 + .12 * math.cos(b))) for b in [-1.3 + 4.2 * j / 6 for j in range(7)]] + [(p[-1][0] * .74, .53, AY.BILEK_Z + (p[-1][2] - AY.BILEK_Z) * .74)] for p in P]).yaz(ag, B)
+    k.dil(ag, KY, a1=.32, t0=.44, d=.010); k.bagcik(ag, B, 4, .48, .92, .40)
+    for sx in (-1, 1): AY.kure_n(ag, B, (sx * .180, .50, -.25), (.026, .066, .066), 14, 5)
     ag.yaz('yuksek_bilek', 4)
 
-def takunya():   # takunya: tahta Hollanda takunyası, kalkık burun, üstte boyalı kırmızı çiçek
-    ag = Ag(); T = '#e2b46a'
-    prizma(ag, '#b98545', ayak_iz(1.04), 0, .06); ust_kubbe(ag, T, ayak_iz(1.03), .06, .34, (0, -.18))
-    elipsoid(ag, T, (0, .15, .36), (.34, .15, .24), 9, 4)
-    for k in range(5): a = math.radians(90 + k * 72); top(ag, '#e94a4a', (.07 * math.cos(a), .38, .12 + .07 * math.sin(a)), .045, 5, 3)
-    top(ag, '#f4f1ea', (0, .40, .12), .04, 5, 3)
+def takunya():   # takunya: tahta Hollanda takunyası, kalkık sivri burun, üstte boyalı kırmızı çiçek
+    ag = AyakAg(); T, D, K, B = '#e2b46a', '#b98545', '#e94a4a', '#f4f1ea'; k = AY.Kalip(y0=.07, burun=.20, dik=.20, topuk=.36, yan=.37, on=.42, sis=.012, yay=.05, rx=.188, rz=.205)
+    AY.taban(ag, D, [(-.03, 0), (-.006, .014), (.0, .055), (.004, .080), (-.03, .085)], yay=.05, altyay=.035)
+    k.saya(ag, T); k.agiz(ag, D, r=.022)
+    AY.boru_n(ag, T, [((0, .19, .40), .115), ((0, .215, .48), .085), ((0, .255, .545), .045), ((0, .285, .572), .018)], 12)
+    for j in range(5): b = math.radians(90 + j * 72); p = k.ust(.30 * math.cos(b), .50 + .085 * math.sin(b), .004); AY.kure_n(ag, K, p, (.034, .016, .034), 8, 4, yon=k.normal(0, .5))
+    AY.kure_n(ag, B, k.ust(0, .50, .010), (.024, .016, .024), 8, 4, yon=k.normal(0, .5))
     ag.yaz('takunya', 4)
 
-def elf():   # elf pabucu: yeşil saya, burnu yukarı kıvrılır, ucunda altın çıngırak; bilekte kırmızı kenar
-    ag = Ag(); Y = '#3fa34d'
-    prizma(ag, '#2e7d3b', ayak_iz(1.0), 0, .07); ust_kubbe(ag, Y, ayak_iz(.96), .07, .28)
-    boru(ag, Y, [((0, .16, .38), .14), ((0, .22, .56), .10), ((0, .36, .70), .07), ((0, .52, .68), .05), ((0, .60, .56), .04)], 7)
-    top(ag, '#f2c230', (0, .60, .50), .07, 7, 4); halka(ag, '#d6342f', .18, .06, .40, 12, 4, (0, 0, -.16))
-    ag.yaz('elf', 4)
+def elf():   # elf pabucu: yeşil saya, burnu yukarı kıvrılır, ucunda altın çıngırak; bilekte dilimli kırmızı yaka
+    ag = AyakAg(); Y, K2, A, K = '#3fa34d', '#2e7d3b', '#f2c230', '#d6342f'; k = AY.Kalip(y0=.07, burun=.15, dik=.16, topuk=.42, yan=.40, on=.45)
+    AY.taban(ag, K2, [(-.02, 0), (.002, .012), (.006, .055), (.0, .078), (-.03, .08)], yay=.05, altyay=.03)
+    k.saya(ag, Y); AY.boru_n(ag, Y, [((0, .19, .36), .125), ((0, .21, .47), .100), ((0, .27, .575), .072), ((0, .37, .630), .052), ((0, .47, .605), .038), ((0, .525, .540), .027)], 10)
+    AY.kure_n(ag, A, (0, .535, .490), (.048, .048, .048), 10, 6); k.agiz(ag, K, r=.024)
+    n = 9; P = []
+    for i in range(n * 2 + 1 - 1):   # sivri dilimli yaka: ağızdan dışa ve aşağı döner
+        a = math.pi * i / n; u = i % 2 == 0; c = k.nokta(a, 1.); d = AY.bir((math.sin(a), 0, math.cos(a))); P.append([AY.ek(c, (0, .012, 0)), AY.ek(AY.ek(c, d, .034), (0, -.010, 0)), AY.ek(AY.ek(c, d, .085 if u else .045), (0, -.075 if u else -.030, 0))])
+    AY.Yama(P[::-1]).yaz(ag, K); AY.Yama([[(p[0] * .94, p[1] - .012, AY.BILEK_Z + (p[2] - AY.BILEK_Z) * .94) for p in r] for r in P]).yaz(ag, K); ag.yaz('elf', 4)   # yaprağın altı da çizilir: Unity arka yüzü göstermez
 
 def kabak_pabuc():   # kabak pabuç: dilimli turuncu balkabağı, burunda kıvrık yeşil sap
-    ag = Ag(); T = '#ff8a2a'
-    prizma(ag, '#5a3a24', ayak_iz(1.0), 0, .06)
-    for sx in (-.24, 0, .24): elipsoid(ag, T, (sx, .26, 0), (.30, .25, .52), 10, 5)
-    boru(ag, '#3f8f3a', [((0, .40, .25), .06), ((0, .52, .32), .05), ((.08, .58, .22), .04)], 6)
+    ag = AyakAg(); T, KH, Y = '#ff8a2a', '#5a3a24', '#3f8f3a'; k = AY.Kalip(y0=.07, burun=.19, dik=.19, topuk=.41, yan=.40, on=.46, sis=.030)
+    AY.taban(ag, KH, [(-.02, 0), (.004, .012), (.010, .050), (.0, .080), (-.03, .08)], yay=.02, altyay=.01)
+    n, m = 48, 8; P = []
+    for i in range(n):   # dilimler: çevre boyunca oluklu saya
+        a = 2 * math.pi * i / n; o = 1 - abs(math.sin(a * 6)) ** .6; P.append([k.ust(a, j / m, .016 - .040 * o * math.sin(math.pi * min(1, .12 + j / m * .88))) for j in range(m + 1)])
+    AY.Yama(P).yaz(ag, T); k.agiz(ag, Y, r=.026); q = k.ust(0, .42)
+    AY.boru_n(ag, Y, [(q, .050), (AY.ek(q, (0, .055, .020)), .034), (AY.ek(q, (.012, .110, .050)), .028), (AY.ek(q, (.050, .150, .058)), .024)], 8)
     ag.yaz('kabak_pabuc', 4)
 
-def ordek_terlik():   # ördek terlik: sarı ördek gövdesi, burunda baş, turuncu gaga, gözler
-    ag = Ag(); S = '#ffd23f'
-    prizma(ag, '#ff8a3d', ayak_iz(1.02), 0, .06); elipsoid(ag, S, (0, .20, -.04), (.54, .30, .58), 11, 5, 0, 90)
-    top(ag, S, (0, .44, .26), .22, 10, 6); egik(ag, '#ff8a3d', (0, .40, .50), (.13, .14, .06), (0, 0, 1), 8, 3)
-    for sx in (-1, 1): top(ag, SIY, (sx * .11, .52, .42), .04, 5, 3)
+def ordek_terlik():   # ördek terlik: sarı ördek gövdesi ayağı sarar, burunda baş, turuncu gaga, gözler
+    ag = AyakAg(); S, T = '#ffd23f', '#ff8a3d'; k = AY.Kalip(y0=.07, burun=.17, dik=.19, topuk=.41, yan=.40, on=.45, sis=.030)
+    AY.taban(ag, T, [(-.02, 0), (.010, .012), (.016, .050), (.006, .080), (-.03, .08)], yay=.02, altyay=.01)
+    k.saya(ag, S); k.agiz(ag, S, r=.034); AY.kure_n(ag, S, (0, .400, .270), (.150, .145, .150), 16, 9)
+    AY.kure_n(ag, T, (0, .375, .425), (.088, .030, .085), 12, 5); AY.kure_n(ag, T, (0, .345, .410), (.070, .022, .065), 10, 4)
+    for sx in (-1, 1): AY.kure_n(ag, SIY, (sx * .078, .452, .380), (.022, .028, .018), 8, 5); AY.kure_n(ag, S, (sx * .235, .245, -.04), (.036, .085, .150), 10, 6)
+    AY.boru_n(ag, S, [((0, .30, -.44), .075), ((0, .36, -.52), .045), ((0, .42, -.555), .018)], 8)
     ag.yaz('ordek_terlik', 4)
 
-def tavsan_patik():   # tavşan patik: pofuduk pembe patik, bilekte iki tavşan kulağı
-    ag = Ag(); P_ = '#f7c3d6'
-    prizma(ag, '#f2a8c4', ayak_iz(1.02), 0, .07)
-    for (x, z, r) in ((0, .22, .34), (-.22, -.10, .28), (.22, -.10, .28), (0, -.30, .30)): elipsoid(ag, P_, (x, .26, z), (r, r * .75, r), 8, 5)
-    for sx in (-1, 1): egik(ag, P_, (sx * .17, .62, .18), (.13, .36, .07), (sx * .3, 1, .25), 8, 4); egik(ag, '#ff8fb4', (sx * .18, .63, .245), (.07, .25, .02), (sx * .3, 1, .25), 6, 2)
+def tavsan_patik():   # tavşan patik: pofuduk pembe patik, burunda yüz, ayak üstünde iki kulak, topukta ponpon
+    ag = AyakAg(); P_, D, B = '#f7c3d6', '#f2a8c4', '#fff4f8'; k = AY.Kalip(y0=.07, burun=.20, dik=.19, topuk=.41, yan=.40, on=.45, sis=.034)
+    AY.taban(ag, D, [(-.02, 0), (.010, .012), (.018, .050), (.008, .080), (-.03, .08)], yay=.02, altyay=.01)
+    k.saya(ag, P_); n = 14   # kabarık yaka
+    for i in range(n): a = 2 * math.pi * i / n; c = k.nokta(a, 1.); d = AY.bir((math.sin(a), 0, math.cos(a))); AY.kure_n(ag, B, AY.ek(c, d, .014), (.046, .042, .046), 6, 3)
+    k.agiz(ag, B, r=.020, n=16, m=3)
+    for sx in (-1, 1):
+        c = k.ust(sx * .42, .60, -.01); y = (sx * .22, 1, -.10); AY.kure_n(ag, P_, AY.ek(c, AY.bir(y), .135), (.050, .150, .026), 10, 6, yon=y); AY.kure_n(ag, D, AY.ek(AY.ek(c, AY.bir(y), .135), (0, 0, .016)), (.027, .110, .017), 8, 5, yon=y)
+        AY.kure_n(ag, SIY, k.ust(sx * .36, .27, .004), (.019, .024, .014), 7, 4)
+    AY.kure_n(ag, D, k.ust(0, .20, .004), (.024, .018, .016), 8, 4); AY.kure_n(ag, B, (0, .22, -.535), (.062, .062, .062), 9, 6)
     ag.yaz('tavsan_patik', 4)
 
 def paten():   # tekerlekli paten: kırmızı bot, gri taban plakası, altında dört beyaz tekerlek (tekerlek yere değer, zemine girmez)
-    ag = Ag()
+    ag = AyakAg(); G, B, K = '#8a90a6', '#f4f1ea', '#e94a4a'; k = AY.Kalip(y0=.21, burun=.10, dik=.11, topuk=.46, yan=.45, on=.48, rx=.186, rz=.205, yay=.01)
+    def tek(x0, x1, z, r, renk):   # yumuşak kenarlı silindir, x ekseninde
+        P = []; w = (x1 - x0) / 2; c = (x0 + x1) / 2
+        for i in range(12):
+            a = 2 * math.pi * i / 12; P.append([(c + sx, .085 + q * math.cos(a), z + q * math.sin(a)) for sx, q in ((-w, 0), (-w, r * .55), (-w * .98, r * .86), (-w * .72, r), (w * .72, r), (w * .98, r * .86), (w, r * .55), (w, 0))])
+        AY.Yama(P).yaz(ag, renk)
     for z in (-.30, .30):
-        silindir(ag, '#8a90a6', (-.40, .10, z), (.40, .10, z), .035, 5)
-        for sx in (-1, 1): silindir(ag, '#f4f1ea', (sx * .24, .10, z), (sx * .44, .10, z), .10, 8)
-    prizma(ag, '#8a90a6', ayak_iz(.98), .14, .19); ust_kubbe(ag, '#e94a4a', ayak_iz(.95), .19, .26)
-    silindir(ag, '#e94a4a', (0, .28, -.14), (0, .62, -.15), .24, 10); halka(ag, '#f4f1ea', .24, .05, .62, 12, 4, (0, 0, -.15))
-    ag.yaz('paten', 4)
+        tek(-.13, .13, z, .030, G); AY.kure_n(ag, G, (0, .125, z), (.060, .060, .075), 8, 4)
+        for sx in (-1, 1): tek(sx * .175 - .048, sx * .175 + .048, z, .085, B)
+    AY.taban(ag, G, [(-.03, .160), (-.004, .166), (.004, .196), (.0, .212), (-.03, .216)], yay=.01, altyay=.01)
+    AY.boru_n(ag, B, [((0, .16, .47), .045), ((0, .12, .505), .040)], 8)   # burun freni
+    k.saya(ag, K); P = k.konc(ag, K, .60, .196, .208, -.25, m=3, bel=.02)
+    AY.Yama([[(p[-1][0] * (1 + .12 * math.cos(b)), p[-1][1] + .030 * math.sin(b), AY.BILEK_Z + (p[-1][2] - AY.BILEK_Z) * (1 + .12 * math.cos(b))) for b in [-1.3 + 4.2 * j / 6 for j in range(7)]] + [(p[-1][0] * .74, .53, AY.BILEK_Z + (p[-1][2] - AY.BILEK_Z) * .74)] for p in P]).yaz(ag, B)
+    k.bagcik(ag, B, 4, .44, .92, .40); ag.yaz('paten', 4)
 
-def dinozor():   # dinozor ayağı: yeşil tombul ayak, önde üç beyaz pençe, sırtında turuncu dikenler
-    ag = Ag(); Y = '#4fae4a'
-    prizma(ag, '#2f7a3a', ayak_iz(1.02), 0, .06); ust_kubbe(ag, Y, ayak_iz(1.0), .06, .30)
-    for sx in (-.26, 0, .26): tutam(ag, '#f4f1ea', (sx, .12, .40), (sx * 1.15, .08, .66), .11)
-    for k, z in enumerate((.16, -.06, -.28)): tutam(ag, '#ff8a3d', (0, .28 + .04 * k, z), (0, .50 + .05 * k, z - .08), .11)
+def dinozor():   # dinozor ayağı: yeşil tombul ayak, önde üç beyaz pençe, ayak üstünde ve topukta turuncu dikenler
+    ag = AyakAg(); Y, K2, B, T = '#4fae4a', '#2f7a3a', '#f4f1ea', '#ff8a3d'; k = AY.Kalip(y0=.06, burun=.19, dik=.19, topuk=.42, yan=.41, on=.46, sis=.026)
+    AY.taban(ag, K2, [(-.02, 0), (.006, .012), (.012, .045), (.002, .070), (-.03, .07)], yay=.01, altyay=.004)
+    k.saya(ag, Y); k.agiz(ag, K2, r=.026)
+    for sx in (-1, 0, 1):
+        z = .445 - .055 * abs(sx); AY.kure_n(ag, Y, (sx * .130, .120, z - .015), (.076, .082, .095), 10, 6)
+        AY.boru_n(ag, B, [((sx * .134, .115, z + .040), .052), ((sx * .140, .105, z + .090), .040), ((sx * .145, .072, z + .130), .022), ((sx * .147, .042, z + .146), .008)], 8)
+    for t, h in ((.34, .085), (.60, .100)): p = k.ust(0, t, -.012); y = AY.bir(AY.ek(k.normal(0, t), (0, .6, -.5))); AY.boru_n(ag, T, [(p, .050), (AY.ek(p, y, h * .55), .030), (AY.ek(p, y, h), .006)], 7)
+    for t, h in ((.45, .080), (.80, .080)): p = k.ust(math.pi, t, -.012); y = AY.bir((0, .55, -1)); AY.boru_n(ag, T, [(p, .044), (AY.ek(p, y, h * .55), .026), (AY.ek(p, y, h), .006)], 7)
     ag.yaz('dinozor', 4)
 
-def yayli():   # yaylı: tabanın içinde kalın bir yay, üstünde mor bot (yay zemine girmez; zıplamayı değiştirmez)
-    ag = Ag(); disk(ag, '#3c4048', (0, .005, 0), .32, 12); prizma(ag, '#3c4048', ayak_iz(.7), 0, .03)
-    yol = [((.20 * math.cos(t), .03 + .23 * t / (5 * math.pi), .20 * math.sin(t) - .05), .045) for t in [i * math.pi / 4 for i in range(21)]]
-    boru(ag, '#c0c4d6', yol, 5)
-    prizma(ag, '#2a1d3a', ayak_iz(1.0), .26, .30); ust_kubbe(ag, '#7a5cd6', ayak_iz(.96), .30, .22)
+def yayli():   # yaylı: tabanın altında kalın bir yay, üstünde mor bot (yay zemine girmez; zıplamayı değiştirmez)
+    ag = AyakAg(); G, C, D, M = '#3c4048', '#c0c4d6', '#2a1d3a', '#7a5cd6'; k = AY.Kalip(y0=.25, burun=.10, dik=.11, topuk=.48, yan=.46, on=.51, yay=.02)
+    AY.taban(ag, G, [(-.03, 0), (-.01, .010), (-.012, .034), (-.04, .040)], s=.80, yay=.0, altyay=.0)
+    AY.kure_n(ag, G, (0, .030, 0), (.17, .016, .34), 20, 3, 0)
+    for z0 in (-.20, .20):   # topuk ve tarak altında birer yay: yük ayağın iki ucuna biner
+        AY.boru_n(ag, C, [((.105 * math.cos(t), .050 + .150 * t / (6 * math.pi), z0 + .105 * math.sin(t)), .020) for t in [i * math.pi / 3 for i in range(19)]], 6)
+    AY.taban(ag, D, [(-.03, .196), (.0, .202), (.010, .226), (.006, .250), (-.02, .256), (-.05, .25)], yay=.02, altyay=.02)
+    k.saya(ag, lambda a, t: D if math.cos(a) < -.84 and t > .2 else M); k.agiz(ag, D, r=.026); k.dil(ag, D, a1=.30, d=.010); k.bagcik(ag, C, 3, .52, .90, .38)
     ag.yaz('yayli', 4)
 
-def roket():   # roket: kırmızı bot, beyaz burun, mavi lomboz, topukta iki gri egzoz
-    ag = Ag()
-    prizma(ag, '#8a90a6', ayak_iz(1.0), 0, .08); ust_kubbe(ag, '#e94a4a', ayak_iz(.97), .08, .30)
-    elipsoid(ag, '#f4f1ea', (0, .10, .32), (.40, .14, .20), 9, 3, 0, 90)
-    for sx in (-1, 1): elipsoid(ag, '#7cc4ff', (sx * .46, .24, 0), (.03, .08, .08), 6, 3); kesik(ag, '#8a90a6', (sx * .16, .16, -.44), (sx * .19, .13, -.62), .08, .12, 8)
+def roket():   # roket: kırmızı bot, beyaz burun konisi, mavi lomboz, topukta iki gri egzoz, yanlarda kanatçık
+    ag = AyakAg(); G, K, B, M = '#8a90a6', '#e94a4a', '#f4f1ea', '#7cc4ff'; k = AY.Kalip(y0=.08, burun=.16, dik=.17, topuk=.43, yan=.41, on=.46)
+    AY.taban(ag, G, [(-.02, 0), (.004, .012), (.012, .055), (.006, .085), (-.03, .09)], yay=.03, altyay=.015)
+    k.saya(ag, lambda a, t: B if t < .375 and math.cos(a) > .52 else K); k.agiz(ag, G, r=.026)
+    for sx in (-1, 1):
+        k.yama(ag, G, sx * 1.45, .50, .26, .20, .012, 14); k.yama(ag, M, sx * 1.45, .50, .18, .14, .022, 12)
+        P = [[(sx * .085 + q * math.cos(b), .165 + q * math.sin(b), z) for z, q in ((-.40, .050), (-.50, .058), (-.55, .056), (-.62, .086), (-.625, .074), (-.55, .040), (-.54, 0))] for b in [-2 * math.pi * i / 12 for i in range(12)]]; AY.Yama(P).yaz(ag, G)
+        x0 = .165; L = [(x0, .13, -.20), (x0, .30, -.24), (x0 + .125, .10, -.50), (x0 + .125, .06, -.44)]   # kanatçık
+        nk = AY.bir(AY.carp(AY.fark(L[1], L[0]), AY.fark(L[3], L[0]))); kay = lambda q, w: (sx * (q[0] + nk[0] * w), q[1] + nk[1] * w, q[2] + nk[2] * w)
+        u, v = [kay(q, .016) for q in L], [kay(q, -.016) for q in L]; m = tuple(sum(p[j] for p in u + v) / 8 for j in range(3))   # kapalı ince kutu, düz yüzler dışa bakar
+        for d in [tuple(u), tuple(v)] + [(u[i], u[(i + 1) % 4], v[(i + 1) % 4], v[i]) for i in range(4)]:
+            for t in ((d[0], d[1], d[2]), (d[0], d[2], d[3])):
+                dis = sum(x * y for x, y in zip(AY.carp(AY.fark(t[1], t[0]), AY.fark(t[2], t[0])), AY.fark(tuple(sum(p[j] for p in t) / 3 for j in range(3)), m))) > 0; ag.ucgen(K, *(t if dis else (t[0], t[2], t[1])))
     ag.yaz('roket', 4)
 
 def bulut_taban():   # bulut taban: tabanın çevresinde yapışık pamuk bulutlar, üstünde orkide saya
-    ag = Ag(); iz = ayak_iz(1.0, 10)
-    for i, (x, z) in enumerate(iz): elipsoid(ag, '#f4f7ff', (x * 1.02, .10, z * 1.02), (.16, .11, .16), 6, 4)
-    prizma(ag, '#c9d7f5', ayak_iz(.92), .02, .14); ust_kubbe(ag, '#e99bff', ayak_iz(.94), .14, .28)
+    ag = AyakAg(); B, G, O = '#f4f7ff', '#c9d7f5', '#e99bff'; k = AY.Kalip(y0=.15, burun=.13, dik=.15, topuk=.45, yan=.43, on=.49)
+    AY.taban(ag, G, [(-.05, 0), (-.03, .012), (-.03, .12), (-.05, .15)], yay=.02, altyay=.01)
+    for i in range(13):
+        a = 2 * math.pi * i / 13; x, z = AY.iz(a, 1., -.012); r = .098 + .020 * math.sin(i * 2.4); AY.kure_n(ag, B, (x, r * .98, z), (r, r * .96, r), 10, 5)
+    k.saya(ag, O); k.agiz(ag, B, r=.030); k.dil(ag, B, a1=.30, d=.010); k.bagcik(ag, B, 3, .56, .90, .38, r=.013)
     ag.yaz('bulut_taban', 4)
 
 YENI_SAC_YUZ_AYAK = {
