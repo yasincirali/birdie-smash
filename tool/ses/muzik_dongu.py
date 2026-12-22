@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Müzikten dikişsiz döngü: muzik_dongu.py girdi cikti.ogg --bpm 110 [--enaz 45] [--encok 100] [--lufs -18]
+Ölçü sınırına oturan (a, b) çiftini, sınır çevresindeki tayf benzerliğiyle seçer; örnek düzeyinde hizalar, 60 ms geçirir."""
+import argparse, json, re, subprocess, wave
+import numpy as np
+SR = 44100
+ap = argparse.ArgumentParser(); ap.add_argument('girdi'); ap.add_argument('cikti'); ap.add_argument('--bpm', type=float, required=True)
+ap.add_argument('--enaz', type=float, default=45); ap.add_argument('--encok', type=float, default=100); ap.add_argument('--lufs', type=float, default=-18)
+A = ap.parse_args()
+def coz(p):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(r, np.float32).reshape(-1, 2).astype(np.float64)
+x = coz(A.girdi); m = x.mean(1); H = 512; W = 2048
+n = (len(m) - W) // H; win = np.hanning(W)
+S = np.empty((n, W // 2 + 1), np.float32)
+for i in range(n): S[i] = np.abs(np.fft.rfft(m[i * H:i * H + W] * win))
+# 40 logaritmik bant
+f = np.fft.rfftfreq(W, 1 / SR); kenar = np.geomspace(50, 12000, 41)
+B = np.stack([S[:, (f >= a) & (f < b)].sum(1) if ((f >= a) & (f < b)).any() else S[:, np.argmin(abs(f - a))] for a, b in zip(kenar, kenar[1:])], 1)
+L = np.log1p(B); on = np.maximum(0, np.diff(L, axis=0, prepend=L[:1])).sum(1); on -= on.mean()
+# tempo ince ayarı ve vuruş fazı
+fr = SR / H; en = None; t = np.arange(n)
+for bpm in np.arange(A.bpm * .985, A.bpm * 1.015, .02):
+    P = 60 / bpm * fr; z = np.sum(on * np.exp(-2j * np.pi * t / P)); 
+    if en is None or abs(z) > en[0]: en = (abs(z), bpm, P, (-np.angle(z) / (2 * np.pi) * P) % P)
+_, bpm, P, faz = en; olcu = 4 * P
+db = 20 * np.log10(np.sqrt(np.convolve(m ** 2, np.ones(SR) / SR, 'same'))[::H][:n] + 1e-9); tipik = np.median(db)
+Ln = L - L.mean(0); Ln /= np.linalg.norm(Ln, axis=1, keepdims=True) + 1e-9
+K = int(olcu); adaylar = []
+for v in range(int(n / P)):
+    a = faz + v * P
+    if a < K or db[int(min(a, n - 1))] < tipik - 6: continue
+    for q in range(4, 200, 4):
+        b = a + q * olcu; sn = (b - a) / fr
+        if sn < A.enaz: continue
+        if sn > A.encok or b + K >= n: break
+        ia, ib = int(round(a)), int(round(b))
+        benz = np.mean(np.sum(Ln[ia - K:ia + K] * Ln[ib - K:ib + K], 1))
+        adaylar.append((benz + (.02 if q % 8 == 0 else 0), ia, ib, q, benz))
+adaylar.sort(reverse=True); _, ia, ib, q, benz = adaylar[0]
+a = ia * H; b = ib * H; pen = m[a - 4096:a + 8192]; ara = 1600
+kor = [(float(np.dot(pen, m[b + d - 4096:b + d + 8192]) / (np.linalg.norm(pen) * np.linalg.norm(m[b + d - 4096:b + d + 8192]) + 1e-9)), d) for d in range(-ara, ara + 1)]
+k, d = max(kor); b += d
+F = int(.06 * SR); w = np.linspace(0, 1, F)[:, None]; g1, g2 = (w, 1 - w) if k > .5 else (np.sqrt(w), np.sqrt(1 - w))
+y = x[a:b].copy(); y[:F] = x[a:a + F] * g1 + x[b:b + F] * g2
+def yaz(p, z):
+    with wave.open(p, 'wb') as h: h.setnchannels(2); h.setsampwidth(2); h.setframerate(SR); h.writeframes((np.clip(z, -1, 1) * 32767).astype('<i2').tobytes())
+def olc(p):
+    e = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    j = json.loads(re.search(r'\{[^{}]*\}\s*$', e.strip()).group()); return float(j['input_i']), float(j['input_tp']), float(j['input_lra'])
+import tempfile, os
+g = tempfile.mkdtemp(); yaz(g + '/a.wav', y); I, tp, lra = olc(g + '/a.wav'); kz = min(A.lufs - I, -1.5 - tp); y *= 10 ** (kz / 20); yaz(g + '/b.wav', y)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', g + '/b.wav', '-map_metadata', '-1', '-c:a', 'libvorbis', '-q:a', '4', A.cikti], check=True)
+I2, tp2, _ = olc(A.cikti); c = coz(A.cikti)
+SP = np.abs(np.fft.rfft(y.mean(1))) ** 2; ff = np.fft.rfftfreq(len(y), 1 / SR)
+dik = np.abs(y[0] - y[-1]).max(); tipk = np.percentile(np.abs(np.diff(y, axis=0)), 99.9)
+print(f'tempo {bpm:.2f} | döngü {a/SR:.3f}–{b/SR:.3f} sn = {(b-a)/SR:.2f} sn, {q} ölçü | benzerlik {benz:.3f}, dalga eşleşmesi {k:.3f}')
+print(f'ses {I:.1f} → {I2:.1f} LUFS, tepe {tp2:.1f} dBTP, LRA {lra:.1f} | 150 Hz altı enerji %{100*SP[ff<150].sum()/SP.sum():.0f}')
+print(f'dikiş sıçraması {dik:.4f} (parçanın %99,9 örnek adımı {tipk:.4f}) | dosya {os.path.getsize(A.cikti)/1e6:.2f} MB, örnek {len(c)} / {len(y)}')

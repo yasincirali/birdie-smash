@@ -134,7 +134,7 @@ namespace BirdieSmash.Game
         // Menü müziği: döngü ilk açılışta arka iş parçacığında sentezlenir (≈1,1 M örnek), clip ana iş parçacığında kurulur.
         // menude GameRoot'tan: menüdeyken ve perde menüyü örtmüyorken. Düzey .25: döngü .8 tepeye normalize, menü tık
         // sesleri (.04–.06) üstünde duyulsun diye müzik tepesi ≈.2'de kalır.
-        public System.Func<bool> menude; AudioSource muzik; float[] muzikVeri; volatile bool muzikHazir; float muzikDuzey, digerT; bool muzikCalar, digerCaliyor;
+        public System.Func<bool> menude; AudioSource muzik; ResourceRequest muzikIstek; bool muzikSentez; float[] muzikVeri; volatile bool muzikHazir; float muzikDuzey, digerT; bool muzikCalar, digerCaliyor;
         const float MUZIK_DUZEY = .25f;
         readonly Dictionary<string, AudioClip[]> vses = new Dictionary<string, AudioClip[]>(); readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
         static readonly int[] PENTA = { 0, 2, 4, 7, 9 };
@@ -172,7 +172,7 @@ namespace BirdieSmash.Game
             crowd = gameObject.AddComponent<AudioSource>(); crowd.clip = ks != null ? ks[0] : sy.Clip("seyirci", 3); crowd.loop = true; crowd.volume = 0; crowd.playOnAwake = false; crowd.Play();
             var sg = new GameObject("ugultu"); sg.transform.SetParent(transform, false); swo = sg.AddComponent<Swoosh>();
             Isit();   // açılış perdesi bu sıra bitene kadar kapalı kalır (Hazir)
-            var th = new System.Threading.Thread(() => { try { muzikVeri = MenuMuzik.TuyPop(); muzikHazir = true; } catch { } }); th.IsBackground = true; th.Start();
+            muzikIstek = Resources.LoadAsync<AudioClip>("ses/menu_muzik");   // 2026-12-22 yasin "daha profesyonel bişey": kayıt parça; dosya yoksa eski sentez (MuzikIsle)
         }
         // döngü dikişinde tık olmasın: baş ve son karışır
         static void Yumusat(float[] b, int n) { for (int i = 0; i < n; i++) { float k = i / (float)n; b[i] = b[i] * k + b[b.Length - n + i] * (1 - k); } }
@@ -675,17 +675,36 @@ namespace BirdieSmash.Game
             for (int i = 0; i < o.Length; i++) { o[i] = v[p]; if (++p >= n) p = 0; }
             muzikPos = p;
         }
+        void MuzikKaynak(AudioClip c)
+        {
+            muzik = gameObject.AddComponent<AudioSource>(); muzik.clip = c; muzik.loop = true; muzik.volume = 0; muzik.playOnAwake = false; muzik.spatialBlend = 0;
+        }
         void MuzikIsle(float dt)
         {
             if (muzik == null)
             {
+                // Kayıt parça (Resources/ses/menu_muzik.ogg, tool/ses/muzik_dongu.py dikişsiz döngüsü; içe aktarma Editor/MuzikAyar.cs):
+                // sıkıştırılmış hâlde bellekte durur, arka planda yüklenir; menünün ilk karesi beklemez.
+                if (muzikIstek != null)
+                {
+                    if (!muzikIstek.isDone) return;
+                    var kc = muzikIstek.asset as AudioClip;
+                    if (kc != null && kc.loadState == AudioDataLoadState.Unloaded) kc.LoadAudioData();
+                    if (kc != null && kc.loadState == AudioDataLoadState.Loading) return;
+                    muzikIstek = null; if (kc != null && kc.loadState == AudioDataLoadState.Loaded) { MuzikKaynak(kc); return; }
+                }
+                if (!muzikSentez)
+                {
+                    muzikSentez = true;
+                    var th = new System.Threading.Thread(() => { try { muzikVeri = MenuMuzik.TuyPop(); muzikHazir = true; } catch { } }); th.IsBackground = true; th.Start();
+                }
                 if (!muzikHazir) return;
                 // Akış klibi (2026-11-16 inceleme, fikir 17:05 #2; yasin 15 Kas "takılma yaşamamalıyız"): ~51 sn × 44,1 kHz = ~2,27 M
                 // örnek eskiden SetData ile ana iş parçacığında TEK karede klibe kopyalanıyordu; bu kare menünün ilk açılışına
                 // (afiş, perde, sekme girişi) denk geliyordu ve dizi + klip birkaç saniye iki kopya (~18 MB) yaşıyordu. Şimdi klip
                 // diziden okur (PCMReaderCallback, istek başına birkaç bin örnek): SetData yok, kopya yok, döngü konumu MuzikKonum.
                 var c = AudioClip.Create("menu_muzik", muzikVeri.Length, 1, Synth.SR, true, MuzikOku, MuzikKonum);
-                muzik = gameObject.AddComponent<AudioSource>(); muzik.clip = c; muzik.loop = true; muzik.volume = 0; muzik.playOnAwake = false; muzik.spatialBlend = 0;
+                MuzikKaynak(c);
             }
             bool menu = menude != null && menude();
             if (menu && (digerT -= dt) <= 0) { digerT = 2; digerCaliyor = Yerel.DigerSesCaliyor(); }
