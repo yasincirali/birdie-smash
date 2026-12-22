@@ -1439,7 +1439,7 @@ namespace BirdieSmash.Core
                 o.prepHand = PrepEl(o, who, I.x, I.z, I);
                 o.prepClip = PlanRthKlip(ClipHand(o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot, o.prepHand, o, eskiKlip), o, who, I, PlanVar(o, who, I));
             }
-            else if (s == null && server == who) { tg = .6f; o.prepShot = "low"; o.prepClip = "serve"; }   // servisçi topu elinde tutar
+            else if (s == null && server == who && !matchDone) { tg = .6f; o.prepShot = "low"; o.prepClip = "serve"; }   // servisçi topu elinde tutar (maç bittiyse servis yok: sevinç servis duruşunun üstünde oynuyordu, r559)
             if (who == "me" && s != null && !s.dead && s.from == "op")
             {
                 Reach ri; bool has = ReachInfo(out ri), yakin = s.y > Court.NET && Hyp(s.x - o.x, s.y - o.y) < 2.6f;
