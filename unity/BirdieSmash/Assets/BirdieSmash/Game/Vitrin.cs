@@ -595,7 +595,7 @@ namespace BirdieSmash.Game
             // biri değişince aynı karede açılır.
             if (belirT >= 0) BelirAdim(dt);
             var kr = kam.transform.rotation;
-            bool ayni = belirT < 0 && sevinc == null && !raKay && fig == sonFig && a == sonA && ra == sonRa && gec == sonGec && ReferenceEquals(poz, sonPoz) && odak == sonOdak && cp == sonCp && kr == sonRot && parlaT < 0;
+            bool ayni = belirT < 0 && sevinc == null && !raKay && fig == sonFig && a == sonA && ra == sonRa && gec == sonGec && ReferenceEquals(poz, sonPoz) && odak == sonOdak && cp == sonCp && kr == sonRot && parlaT < 0 && !fig.SirtCanli;   // pelerin dönüşten sonra oturana kadar çizilir
             if (ayni) durgun++; else { durgun = 0; sonFig = fig; sonA = a; sonRa = ra; sonGec = gec; sonPoz = poz; sonOdak = odak; sonCp = cp; sonRot = kr; }
             bool ciz = durgun < 2; if (kam.enabled != ciz) kam.enabled = ciz;
         }
