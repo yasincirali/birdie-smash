@@ -68,7 +68,7 @@ def _agirlik(m, a, kosul):
 UZUV = ('lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'calf', 'foot', 'ball')
 @functools.lru_cache(None)
 def govde_uc(t, kol=True):
-    """gövde üçgenleri (n,3,3), sırt çerçevesinde, y ky'ye bölünmüş"""
+    """gövde üçgenleri (n,3,3), sırt çerçevesinde, omuzdan aşağısı ky'ye bölünmüş"""
     m = model(t); f = m.idle; L = []; ky = ayak(t) / ayak('oyuncak')
     for a in beden_parca(m):
         if a.endswith(('__bant', '__bilek', '__kulak')): continue
@@ -78,7 +78,7 @@ def govde_uc(t, kol=True):
         k &= _agirlik(m, a, lambda b: 'thigh' in b)[T].max(1) < .9
         if t == 'kedi' and a.endswith('govde'): k &= V[T][..., 2].min(1) > -.62   # kuyruk
         L.append(V[T[k]])
-    P = np.concatenate(L); P[..., 1] /= ky; return P
+    P = np.concatenate(L); P[..., 1] /= np.where(P[..., 1] < 0, ky, 1); return P
 def ayak(t):
     m = model(t); a = [x for x in m.geo if x.startswith('ayk_klasik')][0]; return yerel(t, poz(m, a, m.idle))[:, 1].min()
 def yonler():

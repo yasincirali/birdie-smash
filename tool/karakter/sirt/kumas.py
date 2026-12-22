@@ -38,8 +38,8 @@ class Kumas:
     def carp(s, p, G, L):
         w = s.w; A, P = G; Ai, Pi = ters4(A), ters4(P); X = p.reshape(-1, 3)
         q = X @ Ai[:3, :3].T + Ai[:3, 3]; k = np.clip((-.25 - q[:, 1] / s.ky) / .40, 0, 1)[:, None]; l = q * (1 - k) + (X @ Pi[:3, :3].T + Pi[:3, 3]) * k      # gövdenin dinlenme çerçevesi (göğüs ↔ leğen)
-        h = l / [1, np.where(1, s.ky, 1), 1] - s.c; r = np.linalg.norm(h, axis=1); d = h / np.maximum(r, 1e-6)[:, None]; R = ornek(s.S, d) + PAY; it = np.where((r < R) & (d[:, 1] > -.93), R - r, 0)
-        dl = d * it[:, None] * [1, s.ky, 1]; X = X + (dl @ A[:3, :3].T) * (1 - k) + (dl @ P[:3, :3].T) * k; geri = -nr(A[:3, 2])
+        ky = np.where(l[:, 1] < 0, s.ky, 1); h = l / np.stack([ky * 0 + 1, ky, ky * 0 + 1], 1) - s.c; r = np.linalg.norm(h, axis=1); d = h / np.maximum(r, 1e-6)[:, None]; R = ornek(s.S, d) + PAY; it = np.where((r < R) & (d[:, 1] > -.93), R - r, 0)
+        dl = d * it[:, None]; dl[:, 1] *= ky; X = X + (dl @ A[:3, :3].T) * (1 - k) + (dl @ P[:3, :3].T) * k; geri = -nr(A[:3, 2])
         for (a, b), rr in zip(L, s.rad):
             e = b - a; tt = np.clip(((X - a) @ e) / max(e @ e, 1e-9), 0, 1); n = X - a - tt[:, None] * e; u = np.linalg.norm(n, axis=1); R = (rr + PAY) * w; ic = u < R; n = n / np.maximum(u, 1e-6)[:, None]; g = n @ geri; n = np.where((g < .35)[:, None], nr(n + geri * (-g + .35)[:, None]), n); X = X + n * np.where(ic, R - u, 0)[:, None]
         return X.reshape(p.shape)

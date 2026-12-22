@@ -192,13 +192,13 @@ namespace BirdieSmash.Core
         {
             float X = p[j], Y = p[j + 1], Z = p[j + 2], x, y, z; Ga.Ters(s2, X, Y, Z, out x, out y, out z); float k = Math.Min(1, Math.Max(0, (-.25f - y / b.ky) / .40f)), m = 1 - k;
             if (k > 0) { float x2, y2, z2; Gp.Ters(s2, X, Y, Z, out x2, out y2, out z2); x = x * m + x2 * k; y = y * m + y2 * k; z = z * m + z2 * k; }   // göğüs ↔ leğen
-            x -= b.cx; y = y / b.ky - b.cy; z -= b.cz; float r = (float)Math.Sqrt(x * x + y * y + z * z), q = 1 / Math.Max(r, 1e-6f); x *= q; y *= q; z *= q;
+            float ky = y < 0 ? b.ky : 1; x -= b.cx; y = y / ky - b.cy; z -= b.cz; float r = (float)Math.Sqrt(x * x + y * y + z * z), q = 1 / Math.Max(r, 1e-6f); x *= q; y *= q; z *= q;
             if (y > -.93f)
             {
                 float d = SirtBeden.Ornek(b.R, x, y, z) + PAY - r;
                 if (d > 0)
                 {
-                    x *= d; y *= d * b.ky; z *= d;
+                    x *= d; y *= d * ky; z *= d;
                     X += (Ga.xx * x + Ga.yx * y + Ga.zx * z) * m + (Gp.xx * x + Gp.yx * y + Gp.zx * z) * k; Y += (Ga.xy * x + Ga.yy * y + Ga.zy * z) * m + (Gp.xy * x + Gp.yy * y + Gp.zy * z) * k; Z += (Ga.xz * x + Ga.yz * y + Ga.zz * z) * m + (Gp.xz * x + Gp.yz * y + Gp.zz * z) * k;
                 }
             }
