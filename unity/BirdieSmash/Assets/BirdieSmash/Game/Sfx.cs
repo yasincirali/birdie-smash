@@ -548,8 +548,9 @@ namespace BirdieSmash.Game
             if (v != null)
             {
                 if (tur == uiSonTur && Time.unscaledTime - uiSonT < .03f) return;   // iki parmak aynı anda: tek vuruş, üst üste binip patlamaz
+                float kaz = (tur == "al" || tur == "odul") && uiSonTur == "bas" && Time.unscaledTime - uiSonT < .3f ? .6f : 1;   // büyük düğmenin kuyruğuna biner: toplam kırpılmasın
                 uiSonTur = tur; uiSonT = Time.unscaledTime;
-                uiSrc.pitch = 1; uiSrc.PlayOneShot(v); return;   // sesin perdesi var (do), menü müziğiyle aynı tonda kalsın diye rastgele kaydırılmaz
+                uiSrc.pitch = 1; uiSrc.PlayOneShot(v, kaz); return;   // sesin perdesi var (do), menü müziğiyle aynı tonda kalsın diye rastgele kaydırılmaz
             }
             uiSrc.pitch = tur == "pop" || tur == "sec" ? 1 + (float)(rnd.NextDouble() - .5) * .06f : 1;
             uiSrc.PlayOneShot(UiKlip(tur));
