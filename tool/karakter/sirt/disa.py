@@ -5,6 +5,7 @@ import sys, struct, importlib, numpy as np
 from multiprocessing import Pool
 B = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, B)
 from beden import *; from kalip import tablo, C0, R0, KEMIK, deri_agirlik; import giydir
+from sade import sade
 HEPSI = ['pelerin.' + x for x in ('gezgin', 'kurk_pelerin', 'sovalye', 'yildizli', 'golge', 'ruh')] + ['esya.' + x for x in ('yarasa', 'ejderha', 'melek', 'kelebek', 'tavus', 'jetpack', 'kaplumbaga', 'cuval', 'lolipop', 'saz')]
 def f32(a): return np.asarray(a, '<f4').tobytes()
 def yaz(ad):
@@ -25,8 +26,9 @@ def yaz(ad):
     if sat:
         D = deri_agirlik(u.dugum[0], .55); oo = np.argsort(-D, 1)[:, :2]; qq = np.take_along_axis(D, oo, 1); qq /= qq.sum(1, keepdims=True); b += f32(u.dugum) + oo.astype(np.uint8).tobytes() + f32(qq)
     if kn: b += f32({1: (.075, -.06, -.375), 2: (0, -.50, -.47), 3: (.040, -.13, -.40)}[kn])
+    S = sade(V, T, W, int(len(T) * .35)); b += struct.pack('<H', len(S)) + S.astype('<u2').tobytes()      # uzaktaki rakip için seyrek üçgen listesi
     assert abs(U - np.clip(U, 0, 1)).max() < 1e-3, (u.id, U.min(), U.max())
-    open(os.path.join(AKS, u.id + '.bytes'), 'wb').write(b); y = os.path.join(KAR, 'sirt_' + u.id); u.t.kaydet(y + '.png', y + '_n.png', nboy=256); return u.id, n, len(T), len(b), len(caps), os.path.getsize(y + '.png'), os.path.getsize(y + '_n.png')
+    open(os.path.join(AKS, u.id + '.bytes'), 'wb').write(b); y = os.path.join(KAR, 'sirt_' + u.id); u.t.kaydet(y + '.png', y + '_n.png', nboy=256); return u.id, n, len(T), len(S), len(b), len(caps), os.path.getsize(y + '.png'), os.path.getsize(y + '_n.png')
 def beden():
     from kumas import uzuv_yaricap; b = b'BSG1' + struct.pack('<BBBf', len(BEDEN), PO, AZ, PM) + f32(C0) + np.round(R0 * 8192).astype('<i2').tobytes()
     for t in BEDEN: c, R, ky = tablo(t); assert R.max() < 3.99, (t, R.max()); b += t.encode().ljust(20, b'\0') + f32(c) + f32([ky]) + np.round(R * 8192).astype('<i2').tobytes() + f32(np.r_[uzuv_yaricap(t), .10])
