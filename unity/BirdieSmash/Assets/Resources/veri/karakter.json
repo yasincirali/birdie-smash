@@ -57,10 +57,10 @@
   {"id": "tuy_topuz", "ad": "Tüy top topuzu", "sv": 18, "fiyat": 1250, "varlik": null, "aks": "tuy_topuz", "garip": true, "tepe": [0, 0.261, 0.068]},
   {"id": "yildirim", "ad": "Yıldırım perçem", "sv": 12, "fiyat": 700, "varlik": null, "aks": "yildirim", "garip": true, "tepe": [0, 1.079, 0.068]},
   {"id": "cp_kizil", "ad": "Kızıl Servis", "sv": 8, "fiyat": 600, "varlik": null, "aks": "cp_kizil", "bant": false, "garip": true, "tepe": [0.0, 0.368, 0.243]},
-  {"id": "cp_ikiz", "ad": "İkiz Yörünge", "sv": 9, "fiyat": 700, "varlik": null, "aks": "cp_ikiz", "bant": false, "garip": true, "tepe": [0.0, 0.05, 0.27]},
-  {"id": "cp_disko", "ad": "Disko Bulutu", "sv": 11, "fiyat": 800, "varlik": null, "aks": "cp_disko", "bant": false, "garip": true, "tepe": [0.0, 0.786, 0.014]},
-  {"id": "cp_ananas", "ad": "Ananas Kafa", "sv": 13, "fiyat": 900, "varlik": null, "aks": "cp_ananas", "bant": false, "garip": true, "tepe": [0.0, 0.85, 0.042]},
-  {"id": "cp_kutup", "ad": "Kutup Rüzgârı", "sv": 15, "fiyat": 1000, "varlik": null, "aks": "cp_kutup", "bant": false, "garip": true, "tepe": [0.024, 0.411, 0.007]},
+  {"id": "cp_kutup", "ad": "Kutup Rüzgârı", "sv": 9, "fiyat": 700, "varlik": null, "aks": "cp_kutup", "bant": false, "garip": true, "tepe": [0.024, 0.411, 0.007]},
+  {"id": "cp_ikiz", "ad": "İkiz Yörünge", "sv": 11, "fiyat": 800, "varlik": null, "aks": "cp_ikiz", "bant": false, "garip": true, "tepe": [0.0, 0.05, 0.27]},
+  {"id": "cp_disko", "ad": "Disko Bulutu", "sv": 13, "fiyat": 900, "varlik": null, "aks": "cp_disko", "bant": false, "garip": true, "tepe": [0.0, 0.786, 0.014]},
+  {"id": "cp_ananas", "ad": "Ananas Kafa", "sv": 15, "fiyat": 1000, "varlik": null, "aks": "cp_ananas", "bant": false, "garip": true, "tepe": [0.0, 0.85, 0.042]},
   {"id": "cp_alev", "ad": "Alev Topu", "sv": 17, "fiyat": 1150, "varlik": null, "aks": "cp_alev", "bant": false, "garip": true, "tepe": [0.0, 0.68, 0.419]}
 ],
 "aksesuar_not": "2026-10-30 Soyunma › Görünüm (yasin onayı): şapka ve yüz aksesuarları YALNIZ görünüş (güç alanı yasak, Kozmetik kilitler), Tüy ve seviyeyle; gerçek para yok. Her modelde görünür: parçalar Unity'de kafa kemiğine bağlanan basit geometriler (Game/Aksesuar.cs), bant halkasından ölçülen baş çerçevesinde. Hacimli saç (afro, topuz, anime…) şapkanın altında kısa kesime döner. İlk öğe 'yok' ücretsiz varsayılan. 2026-11-01 Tüy dengesi (yasin: \"seviye ve tüy ayrı olsun, alınamasın; tüy kazanma ve ürün çeşitliliği buna göre olmalı, hemen her şeyi alabilememeli\"): seviye kapısı Tüy ya da parayla aşılmaz. Kozmetik fiyatları nadirlik bantlarına çekildi (fiyat = yuvarla50(100 + 1,5·eski + 900·(eski/1000)²): sıradan 250–350, nadir 350–950, destansı 1100–2000, mistik 2400–2500; aynı formül saç, beden tipi, sevinç ve yüze de uygulandı). Ölçü: Tüy ile XP her maçta birlikte geldiği için çok oynayan da az oynayan da aynı oranda ilerler; dengeyi Tüy/XP oranı ve fiyatlar kurar, günlük tavan gerekmez. Sv 30'a gelen ücretsiz oyuncu bütün ekipman ve yükseltmeyi alıp kozmetiklerin ~%35'ini alabilir (önce ~%80'iydi; tool/ekonomi_denge.py). Oyuncu seçer, koleksiyon uzun sürer; alınmış öğe elden alınmaz. 2026-12-14 (profil değerlendirmesi C6, yasin: \"eksiklerin hepsini düzeltelim\"): katalog o günden beri modeller, kol, bel ve ayakla ~244.000 Tüy'e büyüdü ve ölçüm aracı bu dört kategoriyi saymıyordu; Sv 30 payı ~%9'a düşmüştü. Bütün kozmetik fiyatları yarıya indi (yuvarla50(eski·0,5); sıra ve bantlar korunur: sıradan 150–200, nadir 200–500, destansı 550–1000, mistik 1200–1250) ve Günün maçı ödülü 40 → 100 Tüy. Sv 30 payı reklamsız ~%24, günde 2 reklamla ~%34, 5 reklamla ~%50 (tool/ekonomi_denge.py). Önceden alınmış öğe elden alınmaz, ödenen fark geri verilmez.",
@@ -205,9 +205,9 @@
   {"id": "sakiz", "ad": "Sakız balonu", "sv": 11, "fiyat": 550, "garip": true, "nadir": "destansi", "varlik": "ozel"},
   {"id": "vizor", "ad": "Robot vizör", "sv": 13, "fiyat": 750, "garip": true, "nadir": "destansi", "varlik": "ozel"},
   {"id": "cp_kaptan", "ad": "Kaptan", "sv": 7, "fiyat": 350, "nadir": "nadir", "varlik": "ozel"},
-  {"id": "cp_supernova", "ad": "Süpernova", "sv": 9, "fiyat": 450, "nadir": "nadir", "varlik": "ozel"},
-  {"id": "cp_8bit", "ad": "8 Bit", "sv": 11, "fiyat": 600, "nadir": "destansi", "varlik": "ozel"},
-  {"id": "cp_bashakem", "ad": "Başhakem", "sv": 14, "fiyat": 800, "nadir": "destansi", "varlik": "ozel"}
+  {"id": "cp_bashakem", "ad": "Başhakem", "sv": 9, "fiyat": 450, "nadir": "nadir", "varlik": "ozel"},
+  {"id": "cp_supernova", "ad": "Süpernova", "sv": 11, "fiyat": 600, "nadir": "destansi", "varlik": "ozel"},
+  {"id": "cp_8bit", "ad": "8 Bit", "sv": 14, "fiyat": 800, "nadir": "destansi", "varlik": "ozel"}
 ],
 "biyik_not": "2026-12-22 Bıyık (Court Pop paketi, yasin): bıyık kendi kategorisi, gözlük ve diğer yüz aksesuarlarıyla birlikte takılır; yalnız görünüş, Tüy ve seviyeyle. Eski dört bıyık yuz listesinden buraya taşındı (kimlik, fiyat ve seviye aynı); yuz:<id> sahipliği geçerli kalır (Kozmetik.Sahip, Tasi). cp_ kimlikli saç, bıyık, gözlük ve şapkalar Court Pop paketinden: renk ortak dokudan (Resources/karakter/cp_renk), saç rengi seçimi onları değiştirmez; fiyat ve seviyeler ÖNERİDİR, yasin onayı bekler. sacli şapka saçı kısaltmaz, sac_model[].tepe noktasına oturur (tool/karakter/court_pop/cevir.py ölçer).",
 "biyik": [
