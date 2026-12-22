@@ -23,7 +23,7 @@ namespace BirdieSmash.Game
                 yield return YakinNokta(ad + "_" + y, pos + Vector3.up * (y == "tam" ? .85f : boy), k, y == "tam" ? 420 : 400, y == "tam" ? 560 : 400);
             }
             int cizim = 0, ucgen = 0; string uyari = "";
-            foreach (var r in g.GetComponentsInChildren<Renderer>()) if (r.enabled) { var sk = r as SkinnedMeshRenderer; var m = sk != null ? sk.sharedMesh : r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null; cizim += Mathf.Max(r.sharedMaterials.Length, 1); if (m != null) for (int s = 0; s < m.subMeshCount; s++) ucgen += (int)m.GetIndexCount(s) / 3; if (r.name.EndsWith("__forma") && desen != "duz" && (r.sharedMaterial == null || r.sharedMaterial.shader.name != "Birdie/Forma")) uyari = " · UYARI gölgelendirici " + (r.sharedMaterial != null ? r.sharedMaterial.shader.name : "yok"); }
+            foreach (var r in g.GetComponentsInChildren<Renderer>()) if (r.enabled) { var sk = r as SkinnedMeshRenderer; var m = sk != null ? sk.sharedMesh : r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null; cizim += Mathf.Max(r.sharedMaterials.Length, 1); if (m != null) for (int s = 0; s < Mathf.Min(m.subMeshCount, r.sharedMaterials.Length); s++) ucgen += (int)m.GetIndexCount(s) / 3; if (r.name.EndsWith("__forma") && desen != "duz" && (r.sharedMaterial == null || r.sharedMaterial.shader.name != "Birdie/Forma")) uyari = " · UYARI gölgelendirici " + (r.sharedMaterial != null ? r.sharedMaterial.shader.name : "yok"); }
             rap.AppendLine("desen " + ad + " · " + desen + " · çizim " + cizim + " · üçgen " + ucgen + uyari); Destroy(g); yield return null;
         }
 
@@ -50,14 +50,14 @@ namespace BirdieSmash.Game
             foreach (var r in new[] { "mavi", "beyaz" })
             {
                 Ayar.gear.renk = r; Ayar.GearHesap(); root.GorunumDegisti(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(20); ui.DolapTam(true, false); yield return Bekle(30); yield return Cek("f_dolap_" + r);
-                foreach (var ud in FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 420));
+                foreach (var ud in FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 190));
                 yield return Bekle(20); yield return Cek("f_dolap_" + r + "_asagi"); ui.DolapTam(false, false); yield return Bekle(5); root.AnaMenu(); yield return Bekle(10);
             }
             Ayar.target = 21; var ol = gameObject.GetComponent<KareOlcum>(); if (ol == null) ol = gameObject.AddComponent<KareOlcum>();
-            foreach (var q in new[] { "duz|mavi", "v_kusak|mavi", "omuz|kirmizi", "yan_serit|beyaz", "k_nefes|mavi", "kazak|kirmizi" })
+            foreach (var q in new[] { "duz|mavi", "v_kusak|mavi", "omuz|kirmizi", "yan_serit|beyaz" })
             {
                 var a = q.Split('|'); Ayar.GORUNUM["desen"] = a[0]; Ayar.gear.renk = a[1]; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);
-                ol.Basla(); yield return Bekle(150); rap.AppendLine(ol.Bitir("ralli_" + a[0])); yield return Cek("g_mac_" + a[0]); yield return Bekle(25); yield return Cek("g_mac_" + a[0] + "_2"); botAcik = false;
+                ol.Basla(); yield return Bekle(80); rap.AppendLine(ol.Bitir("ralli_" + a[0])); yield return Cek("g_mac_" + a[0]); yield return Bekle(25); yield return Cek("g_mac_" + a[0] + "_2"); botAcik = false;
             }
             Ayar.model = m0; Ayar.target = t0; Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); root.AnaMenu(); yield return Bekle(5);
         }

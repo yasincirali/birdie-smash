@@ -689,19 +689,8 @@ namespace BirdieSmash.Game
             m.SetFloat("_Mode", 1); m.SetOverrideTag("RenderType", "TransparentCutout"); m.SetFloat("_Cutoff", .5f); m.EnableKeyword("_ALPHATEST_ON");
             m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest; Kit.Paylas(m); return baskiM[k] = m;
         }
-        // Forma deseni (2026-12-22): forma ağları desen yerleşimini UV2'de taşır (KarakterImport.DesenUv), Birdie/Forma onu okur; ağ kopyası
-        // yok. Tek kopya oy_govde: sırttaki iki koyu biye bu ağda (UV2'de işaretli) ve desenin önünde yarım çizgi gibi duruyordu; kopyada son alt
-        // ağa ayrılır, formanın malzemesini alır (altındaki deseni sürdüren kabarık dikiş olur). Model başına bir kez; biye yoksa ağın kendisi.
-        static readonly Dictionary<Mesh, Mesh> desenAg = new Dictionary<Mesh, Mesh>();
-        static Mesh DesenAgi(Mesh m)
-        {
-            if (m == null) return m; Mesh d; if (desenAg.TryGetValue(m, out d) && d != null) return d;
-            var u = m.uv2; if (u == null || u.Length != m.vertexCount) return m;
-            var kal = new List<int>[m.subMeshCount]; var biye = new List<int>();
-            for (int s = 0; s < kal.Length; s++) { kal[s] = new List<int>(); var t = m.GetTriangles(s); for (int i = 0; i < t.Length; i += 3) { var h = u[t[i]].x >= 0 && u[t[i + 1]].x >= 0 && u[t[i + 2]].x >= 0 ? biye : kal[s]; h.Add(t[i]); h.Add(t[i + 1]); h.Add(t[i + 2]); } }
-            if (biye.Count == 0) return m;
-            d = Instantiate(m); d.name = m.name + "_desen"; d.subMeshCount = kal.Length + 1; for (int s = 0; s < kal.Length; s++) d.SetTriangles(kal[s], s, false); d.SetTriangles(biye, kal.Length, false); d.bounds = m.bounds; desenAg[m] = d; return d;
-        }
+        // Forma deseni (2026-12-22): forma ağları desen yerleşimini UV2'de taşır (KarakterImport), Birdie/Forma onu okur; ağ kopyası yok. Eski
+        // yol çalışırken uv2'yi uv'ye kopyalıyordu, oyuncuda ağlar okunamadığı için Sprint'te desen atlas UV'siyle yanlış yere düşüyordu.
         void Paint(Gorunum g)
         {
             tenAtlas = g.ten; boyaTx = modelAdi != null ? Resources.Load<Texture2D>("karakter/" + (SprintGovdeli(modelAdi) ? "oyuncak" : modelAdi) + "_boya") : null;
@@ -763,7 +752,6 @@ namespace BirdieSmash.Game
                 if (tag == "sac" && r.gameObject.name.StartsWith("sac_")) { SacBoya(r, g.sac, g.sacParla); continue; }
                 if (tag == "isaret" || (tag == "bant" && (!g.bant.HasValue || bantGizle)) || (tag == "bilek" && !g.bilek.HasValue) || (hakem && !(r is SkinnedMeshRenderer))) { r.enabled = false; continue; }
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-                if (desenli && r.gameObject.name.StartsWith("oy_govde")) { var sk = r as SkinnedMeshRenderer; if (sk != null) sk.sharedMesh = DesenAgi(sk.sharedMesh); }
                 int kn = tag == "forma" ? 0 : tag == "cerceve" || tag == "grip" || tag == "tel" || tag == "tel2" ? 1 : tag == "bant" ? 2 : tag == "bilek" ? 3 : -1; if (kn >= 0) kanal[kn].Add(r);
                 Material m; M.TryGetValue(tag, out m);
                 if (m != null && (tag == "ten" || tag == "sac" || tag == "taban") && DokuluMu(r)) m = null;   // dokulu parça kendi dokusunu korur
@@ -773,7 +761,7 @@ namespace BirdieSmash.Game
                     for (int k = 0; k < asl.Length; k++) { var dm = DokuMalzeme(asl[k]); if (dm != null) { asl[k] = dm; degisti = true; } }
                     if (degisti)
                     {
-                        var ds = r as SkinnedMeshRenderer; if (desenli && ds != null && r.gameObject.name.StartsWith("oy_govde") && ds.sharedMesh != null && ds.sharedMesh.subMeshCount == asl.Length + 1) { System.Array.Resize(ref asl, asl.Length + 1); asl[asl.Length - 1] = formaM; }   // sırt biyesi
+                        var ds = r as SkinnedMeshRenderer; if (desenli && ds != null && ds.sharedMesh != null && r.gameObject.name.StartsWith("oy_govde") && ds.sharedMesh.subMeshCount > asl.Length) { System.Array.Resize(ref asl, asl.Length + 1); asl[asl.Length - 1] = formaM; }   // sırt biyesi (KarakterImport.BiyeUv)
                         r.sharedMaterials = asl; continue;
                     }
                     if (r.sharedMaterial == null || r.sharedMaterial.shader == null || r.sharedMaterial.shader.name.Contains("Error")) m = Kit.Lit(Color.gray); else continue;
