@@ -372,6 +372,99 @@ def yildirim():  # Yıldırım perçem: önden göğe çıkan şimşek biçimli 
     for k in range(7): a = -54 + 108 * k / 6; s.tutam([P(a, 26, -.02), P(a * .8, 36, .13), P(a * .45, 42, .15), P(a * .2, 40, .16)], yaprak(.14, .6, us=2.2), .06, YUV[k % 5], HN=7, K=5, acik=True)
     return s
 
+def sakak(s, yan, yon_, L):   # şakakta çizgiden geriye taranmış iki sıra tutam (yanlar çıplak kabuk kalmasın)
+    for y in yan:
+        for kat, dy in enumerate((.05, .24, .44)):
+            for k in range(5 - kat): a = y * (45 + 10 * k + 4 * kat); s.tutam(s.akit(nrm(PY(a, float(YAN_CIZ(a)) + dy) - MER), yon_, L * (.85 + .3 * s.r.random()), kokte(-.015, .10, .06), HN=8), yaprak(.13, .4, bel=.5, us=1.9), yaprak(.05, .5), YUV[(k * 2 + kat) % 5], ham=True, K=5, acik=True, sivri=.5)
+
+@sac
+def afro():      # Afro: yuvarlak, kabarık; yüzeyi birbirine kaynayan sıkı kıvırcık lüleler
+    s = Sac(61); c = cz((0, .20), (40, .20), (62, .02), (78, -.24), (100, -.26), (130, -.50), (180, -.60)); m = np.array([0, .34, -.08]); R0 = 1.42
+    def yk(d):   # yönden kabarıklık: büyük küre, saç çizgisine doğru yumuşakça başa iner
+        o = MER - m; b = float(d @ o); t = -b + math.sqrt(max(0, b * b - float(o @ o) + R0 * R0)); y = (MER + d * S(d))[1]; A, _ = azpo(d); return .06 + max(0, t - float(S(d)) - .06) * float(sm(-.02, .55, y - float(c(A))))
+    KN = 96; ts = np.r_[0, 0, .02, .055, np.linspace(.095, 1, 31)]; az = np.arange(KN) * 360. / KN; az = np.where(az > 180, az - 360, az); D0 = [nrm(PY(a, float(c(a))) - MER) for a in az]; X, U = [], []
+    TP = np.array([yon(q + 9 * (s.r.random() - .5), 122 * o) for q, o in kocan(150)]); B = .85 + .3 * s.r.random(len(TP)); tes = lambda x: 1 - abs(x % 2 - 1)
+    def lule(d): a = np.degrees(np.arccos(np.clip(TP @ d, -1, 1))) / 10.5; return .25 * float((B * np.sqrt(np.maximum(0, 1 - a * a))).max())
+    for i, t in enumerate(ts):
+        row = []
+        for d0 in D0:
+            T = min(t, .985); w = math.acos(np.clip(d0[1], -1, 1)); d = nrm(d0 * math.sin((1 - T) * w) + np.array([0, 1., 0]) * math.sin(T * w)); row.append(yuz(d, -.03 if i == 0 else yk(d) - .17 + lule(d) * (.35 if i == 1 else .75 if i == 2 else 1)))
+        X.append(row); U.append([uvyer('kivir', tes(abs(a) / 30.), tes(t * 5)) for a in az])
+    return s.ag(X, U, True, (np.mean(X[-1], 0), uvyer('kivir', .5, 1.)))
+
+@sac
+def uzay():      # Uzay topuzu: ortadan ayrık, tepede iki yanda dolanmış topuz
+    s = Sac(63); s.kabuk(YAN_CIZ, lambda a, t: .05 + .035 * sm(.2, .6, t), KN=44, RN=8)
+    for y in (-1, 1):
+        m = P(y * 96, 34, .08); e = nrm(m - MER + np.array([0, .12, 0])); ku = nrm(m - MER)
+        for k in range(12):   # ön, yan ve enseden topuza taranmış tutamlar
+            a = y * (8 + 164 * (k + .5) / 12); d0 = nrm(PY(a, YAN_CIZ(a) + .03) - MER); D = [nrm(d0 * (1 - t) + ku * t) for t in (0, .33, .66, .94)]; s.tutam([yuz(v, h) for v, h in zip(D, (.012, .075, .10, .10))], lambda t: .15 * (1 - .60 * t) * float(sm(-.3, .2, t)), .05, YUV[(k * 2) % 5], HN=8, K=5, acik=True, sivri=.1)
+        for k in range(5):   # ayrım çizgisinden
+            g = math.radians(-46 + 104 * k / 4); d0 = nrm(np.array([y * .03, math.cos(g), -math.sin(g)])); D = [nrm(d0 * (1 - t) + ku * t) for t in (0, .4, .92)]; s.tutam([yuz(v, h) for v, h in zip(D, (-.01, .11, .10))], yaprak(.20, .45, bel=.35, us=3), .055, YUV[(k * 2 + 1) % 5], HN=6, K=5, acik=True, sivri=.05)
+        halka(s, m + e * .05, e, .17, .045, duz('#35c4d7')); sarmal(s, m + e * .27, e, .31, 8)
+        s.tutam([P(y * 36, 60, .02), P(y * 46, 66, .10), PY(y * 54, -.10, .10), PY(y * 58, -.44, .07)], yaprak(.05, .5, bel=.4), yaprak(.03, .6), 'acik', HN=8, K=5, sivri=.4)
+    return s
+
+@sac
+def pompadur():  # Pompadur: önden geriye dönen kabarık rulo, yanlar arkaya yatırılmış
+    s = Sac(65); s.kabuk(YAN_CIZ, lambda a, t: .04 + .06 * sm(.3, .6, t))
+    def ak(e, t): g = float(sm(-.1, .75, -e[2])); return np.array([-e[0] * (.55 + .5 * g), -.12 - .95 * g - .3 * t, -1.05 + 1.0 * g])   # yanlar geriye, arka aşağı akar
+    for sira, (po, n, L) in enumerate(((112, 8, .46), (94, 11, .74), (74, 12, 1.0), (54, 10, 1.15), (34, 7, 1.2))):
+        for k in range(n):
+            x = (k + .5 * (sira % 2) + .25) / n * 2 - 1; a = 180 + x * (92 if sira == 0 else 126) + 7 * (s.r.random() - .5); d = yon(a, po + 12 * (s.r.random() - .5)); A, _ = azpo(d)
+            if (MER + d * S(d))[1] < float(YAN_CIZ(A)) + .10: continue
+            s.tutam(s.akit(d, ak, L * (.85 + .3 * s.r.random()), kokte(-.05, .11, .03), HN=9), yaprak(.175, .4, bel=.40, us=1.8), yaprak(.055, .5), YUV[(k * 2 + sira) % 5], ham=True, K=5, acik=True, sivri=.6)
+    sakak(s, (-1, 1), ak, .80)
+    for k in range(7): x = (k - 3) / 3; s.tutam([P(x * 46, 50, -.02), P(x * 50, 36, .30 * (1 - .3 * x * x)), P(x * 80, 14, .34 * (1 - .3 * x * x)), P(180 - x * 60, 26, .05)], yaprak(.20, .8, bel=.4, us=3), .15, 'koyu1', HN=7, K=6, sivri=.05)   # rulonun içi dolu
+    for kat in (0, 1):  # rulo: alından yükselip geriye kıvrılır
+        n = 9 - kat
+        for k in range(n):
+            x = ((k + .5) / n * 2 - 1); h = (.62 - .17 * kat) * (1 - .30 * x * x); q = [P(x * 48, 58 - 3 * abs(x), -.03), P(x * 50, 57, .20 - .05 * kat) + [0, .06, .05], P(x * 52, 44, h * .86) + [0, .05, .06], P(x * 58, 24, h * 1.02), P(x * 90, 12, h * .72) if abs(x) > .2 else P(x * 90, 8, h * .74), P(180 - x * 60, 18, h * .36), P(180 - x * 40, 34, .07)]
+            s.tutam(q, yaprak(.17, .75, bel=.35, us=2.8), yaprak(.11, .6, bel=.35), YUV[(k * 2 + kat) % 5], HN=12, K=6, sivri=.3)
+    return s
+
+@sac
+def ananas():    # Ananas: iki yanı kısa, tepede tokadan fışkıran yaprak yaprak tutamlar
+    s = Sac(67); m, e = geri_tara(s, (180, 4), oluk=.7); e = nrm(np.array([0, 1., -.04])); halka(s, m + e * .05, e, .20, .055, duz('#f2b93c')); o = m + e * .02
+    a = nrm(np.cross(e, [0, 0, 1])); b = np.cross(e, a)
+    for kat, (n, R, h, w, dn) in enumerate(((5, .10, .92, .17, .10), (8, .32, .78, .20, .28), (9, .54, .54, .21, .46), (10, .68, .24, .19, .52))):   # içte dik, dışta dışa devrilen yapraklar
+        for k in range(n):
+            g = 2 * math.pi * (k + .5 * (kat % 2) + .3 * s.r.random()) / n; v = a * math.cos(g) + b * math.sin(g); hh = h * (.9 + .2 * s.r.random()); q = [o + v * .08, o + v * (.12 + R * .25) + e * .26, o + v * (.10 + R * .72) + e * (.28 + hh * .55), o + v * (.10 + R + dn * .25) + e * (.20 + hh)]
+            s.tutam(q, yaprak(w, .5, bel=.5, us=2.3), yaprak(.07, .6), YUV[(k + kat * 2) % 5], HN=8, K=6, dis=nrm(v * .8 + e * .35), esnek=False, sivri=.6)
+    return s
+
+@sac
+def ruzgar():    # Rüzgâr tüneli: bütün saç yandan esen rüzgârla tek yöne savrulmuş
+    s = Sac(69); s.kabuk(YAN_CIZ, lambda a, t: .05 + .06 * sm(.2, .6, t)); r = s.r.random; RZ = nrm([.72, .16, -.68])   # esme yönü: karşıdan sağa ve arkaya
+    for i, (q0, o) in enumerate(kocan(84)):
+        g = math.radians(112 * o); k0 = yon(-34, 26); a = nrm(np.cross(k0, [0, 0, 1])); b = np.cross(k0, a); d = nrm(k0 * math.cos(g) + (a * math.cos(math.radians(q0)) + b * math.sin(math.radians(q0))) * math.sin(g)); A, Q = azpo(d); y0 = (MER + d * S(d))[1] - float(YAN_CIZ(A))
+        if y0 < .06: continue
+        kar = float(d @ RZ); L = (.72 + .34 * r()) * (.7 + .3 * min(1, y0 / .4)); n = d; dl = np.array([0, .10 * math.sin(i * 1.7), 0])
+        if kar > .05:   # rüzgâr altı: uçlar baştan kopup savrulur
+            p = yuz(d, -.03); t0 = nrm(RZ - d * kar); s.tutam([p, p + n * .14 + t0 * L * .25, p + n * .20 + t0 * L * .45 + RZ * L * .22, p + n * .16 + t0 * L * .56 + RZ * L * .58 + dl], yaprak(.165, .55, bel=.4, us=1.8), yaprak(.08, .6), s.renk(), HN=8, K=6, sivri=.7)
+        else: s.tutam(s.akit(d, lambda e, t: RZ + dl, L * 1.25, kokte(-.05, .15, .12), HN=8), yaprak(.165, .45, bel=.45, us=2.2), yaprak(.07, .5), s.renk(), ham=True, K=5, acik=True, sivri=.6)
+    for k in range(15): a = 78 + 204 * k / 14; d = nrm(PY(a, float(YAN_CIZ(a if a < 180 else a - 360)) + .05) - MER); s.tutam(s.akit(d, lambda e, t: RZ + np.array([0, -.10 + .05 * (k % 3), 0]), .62, kokte(-.03, .09, .10), HN=7), yaprak(.13, .45, bel=.45, us=2.), yaprak(.05, .5), YUV[(k * 2) % 5], ham=True, K=5, acik=True, sivri=.6)
+    sakak(s, (-1, 1), lambda e, t: RZ + np.array([0, .05, 0]), .78)
+    for k, (a, po, L) in enumerate(((-52, 56, 1.0), (-30, 58, 1.05), (-8, 58, 1.0), (14, 56, .95), (-38, 38, 1.1), (-6, 38, 1.1), (30, 40, .9))):   # perçem: alından yana doğru savrulan uzun tutamlar
+        d = yon(a, po); p = yuz(d, -.04); t0 = nrm(np.array([1., .25, -.15]) - d * float(d @ np.array([1., .25, -.15]))); W = nrm([1., .16, -.30]); kv = .06 * (-1) ** k
+        s.tutam([p, p + d * .20 + t0 * L * .26, p + d * .25 + t0 * L * .60, yuz(nrm(p + t0 * L * .72 - MER), .26) + W * L * .20, yuz(nrm(p + t0 * L * .72 - MER), .26) + W * L * .46 + [0, kv, 0]], yaprak(.17, .5, bel=.4, us=1.9), yaprak(.085, .5), ('acik', 'orta', 'koyu1')[k % 3], HN=10, K=6, sivri=.7)
+    return s
+
+@sac
+def alev():      # Alev: kökü kırmızı, ortası turuncu, ucu sarı, yukarı yalayan alev dilleri
+    s = Sac(71); K1, K2, K3 = tel('#e23a1c'), tel('#ff7a1f'), tel('#ffc93a'); c = cz((0, .22), (40, .22), (62, .02), (78, -.22), (100, -.24), (130, -.46), (180, -.56)); s.kabuk(c, lambda a, t: .06 + .06 * sm(.1, .5, t), yer='kabuk', mat=K1, KN=40, RN=7); r = s.r.random
+    for kat, (y0, n, L, w) in enumerate(((.03, 23, .60, .15), (.26, 19, .66, .17))):   # çizgiden yukarı yalayan, başa yatık diller
+        for k in range(n):
+            a = 360 * (k + .5 * kat) / n; a = a - 360 if a > 180 else a; d = nrm(PY(a, float(c(a)) + y0) - MER); g = (.35 if (k + kat) % 2 else -.35); s.tutam(s.akit(d, lambda e, t: np.array([0, 1., -.05]) + np.cross(e, [0, 1, 0]) * g * math.cos(5 * t), L * (.8 + .4 * r()), kokte(-.04, .10, .10 + .10 * kat), HN=8), yaprak(w, .5, bel=.35, us=1.7), yaprak(.065, .5), 'orta', ham=True, K=5, acik=True, mat=K1 if kat == 0 or k % 3 else K2, sivri=.7)
+    for sira, (po, n, L, w, mt) in enumerate(((50, 12, .74, .20, K2), (26, 7, .96, .22, K2), (6, 4, 1.10, .20, K3))):
+        for k in range(n):
+            x = (k + .5 * (sira % 2) + .3 * r()) / n; a = 360 * x; d = yon(a, po)
+            if (MER + d * S(d))[1] < c(a if a < 180 else a - 360) + .04: continue
+            ll = L * (.8 + .4 * r()); p = yuz(d, -.04); ya = nrm(np.cross(d, [0, 1, .01])) * (1 if k % 2 else -1); Y = np.array([0, 1., -.10]); q = [p, p + d * .15 + Y * ll * .18 + ya * .05, p + d * .17 + Y * ll * .48 - ya * .07, p + d * .08 + Y * ll * .76 + ya * .05, p + d * .02 + Y * ll - ya * .03]
+            s.tutam(q, yaprak(w, .6, bel=.3, us=1.5), yaprak(.11, .6, bel=.3), 'orta', HN=9, K=6, mat=mt, dis=d + [0, .01, 0], esnek=False, sivri=.6)
+            if sira < 2 and k % 2 == 0: s.tutam([v + d * .07 for v in np.array(q)[:4]], yaprak(w * .55, .5, bel=.35, us=1.6), yaprak(.09, .5), 'acik', HN=7, K=5, mat=K3, dis=d + [0, .01, 0], esnek=False, sivri=.8)
+    return s
+
 @sac
 def alt():       # Şapka altı: başa yapışık kısa kesim; favori ve ensede kısa tutamlar
     s = Sac(59); s.kabuk(ERKEK, lambda a, t: .024 + .006 * sm(.1, .4, t), KN=48, RN=7, yer='kabuk')

@@ -1,16 +1,16 @@
 # Dolap saçları (2026-12-22)
 
-Dolaptaki 29 saç Sprint'in saç kalitesinde yeniden modellendi. Kimlik, ad, seviye ve fiyat aynı; `karakter.json`'da yalnız `varlik`/`aks` değişti.
-Afro, Uzay topuzu, Pompadur, Ananas, Rüzgâr tüneli ve Alev eski hâlinde (Court Pop karşılıkları var, karar yasin'in).
+Dolaptaki 35 saç Sprint'in saç kalitesinde yeniden modellendi. Kimlik, ad, seviye ve fiyat aynı; `karakter.json`'da yalnız `varlik`/`aks` değişti.
+Afro'nun `bant: false` alanı kalktı: bant yeni saçta görünür (saç bantta sıkışır).
 
 - `kitap.py` parçalar (kabuk, tutam, akış), BSA3 yazıcı/okuyucu. Birim baş çerçevesi: `Aksesuar.Kur`.
 - `saclar.py [id ...]` → `Resources/karakter/aks/s_<id>.bytes`. `alt` = şapka altı kesimi.
 - `doku.py <klasör>` → `oyuncak_dolap_sac.png` (gri, seçilen renkle çarpılır) ve `_n.png`. Çıktı `Resources/karakter/` altına.
 - `kafa.py` baş yüzeyini ölçer (`kafa.npy`; sıra: atlet, Sprint kadın, güçlü, uzun, eski kadın). `beden.py yaz <npz>` → `s_beden.bytes`
-  (beden farkı, bant halkası). `beden.uygula` ile `Game/SacAg.cs` aynı hesap: mono'da 5 saç × 5 beden × 4 durumda en büyük fark 5e-6.
+  (beden farkı, bant halkası). `beden.uygula` ile `Game/SacAg.cs` aynı hesap: mono'da 11 saç × 5 beden × 4 durumda en büyük fark 5e-6.
 
-Ölçüm: beş bedende, bantlı ve bantsız, saçın kapladığı yönlerin hiçbirinde deri dışarı çıkmıyor (en kötü −0,000). Saç başına ortalama 4.800,
-en çok ~7.200 üçgen; dosyalar toplam 1,9 MB, yalnız takılan yüklenir.
+Ölçüm: beş bedende, bantlı ve bantsız, saçın kapladığı yönlerin hiçbirinde deri dışarı çıkmıyor (en kötü −0,000). Saç başına ortalama 5.100,
+en çok ~8.000 üçgen (Rüzgâr tüneli); dosyalar toplam 2,5 MB, yalnız takılan yüklenir.
 
 ## Saça giriş (47 klip, 1379 kare, Sprint bedeni, oyunun kol itmesi açık)
 
@@ -57,3 +57,9 @@ mullet 192 → 115, at kuyruğu 101 → 46, rasta 204 → 171, yandan dalgalı 2
 | tuy_topuz | 21 | 17 | 1 / 0.7 | 2 / 1.1 | 18 / 2.4 |
 | yan | 23 | 23 | 12 / 1.9 | 2 / 1.9 | 19 / 3.2 |
 | yildirim | 24 | 23 | 12 / 2.3 | 2 / 1.7 | 20 / 3.0 |
+| afro | 133 | 19 | 17 / 6.3 | 107 / 4.6 | 34 / 5.1 |
+| uzay | 29 | 18 | 2 / 3.1 | 9 / 5.1 | 18 / 2.6 |
+| pompadur | 61 | 21 | 4 / 3.1 | 28 / 2.8 | 31 / 4.5 |
+| ananas | 24 | 18 | 2 / 1.4 | 4 / 1.1 | 18 / 2.4 |
+| ruzgar | 106 | 19 | 4 / 4.1 | 69 / 6.6 | 53 / 8.8 |
+| alev | 94 | 18 | 3 / 1.9 | 81 / 5.6 | 13 / 3.4 |
