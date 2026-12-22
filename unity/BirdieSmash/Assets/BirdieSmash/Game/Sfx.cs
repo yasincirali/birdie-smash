@@ -25,12 +25,10 @@
 //    telefon hoparlöründe duyulmaz ama kulaklıkta "punch" verir, iOS hoparlöründe tiz katman zaten taşıyor.
 //  - Seyirci ralliye tepki verir: 8, 12, 16 … vuruşta yükselen "ooo" (gerilim), 10+ vuruşluk ralliden sonra alkış
 //    (ralli uzadıkça uzun ve gür); kısa ralli eski sevinç sesiyle kalır (her sayıda alkış ucuzlar).
-// 2026-10-30 menü müziği (Ar-Ge 30 Eki #1, yasin "1-2 yap", aday "B"): MenuMuzik aşağıda. Yalnız menüde; maçta müzik yok
-// (perde kapanırken söner, seyirci yükselir). Ayrı "Müzik" çipi (tuytop_muzik, varsayılan açık); başka uygulama ses
-// çalıyorsa başlamaz (iOS secondaryAudioShouldBeSilencedHint). Hareketi azalt müziği etkilemez (hareket değil ses).
-// 2026-11-19 "Tüy Pop" sevimli sürüm (yasin: "elektronik ve korkunç olmuş, sevimli bir ezgi olmalı", sonra "Ok ekle"):
-// eski FM piyano/minör akor/uzun yankı bırakıldı; Do majör 120 BPM, ukulele (Karplus-Strong), ksilofon, çan, ıslık,
-// pizzicato bas, yumuşak davul, kısa oda yankısı; 72 sn dikişsiz döngü. Taslağı muzik/sevimli.py, çıktısı onunla eşleşir.
+// 2026-10-30 menü müziği (Ar-Ge 30 Eki #1, yasin "1-2 yap"): yalnız menüde; maçta müzik yok (perde kapanırken söner, seyirci
+// yükselir). Ayrı "Müzik" çipi (tuytop_muzik, varsayılan açık); başka uygulama ses çalıyorsa başlamaz (iOS
+// secondaryAudioShouldBeSilencedHint). Hareketi azalt müziği etkilemez (hareket değil ses). 2026-12-22: kodla üretilen "Tüy Pop"
+// (yasin: "berbat") kalktı, yerine kayıt parça geldi: Resources/ses/menu_muzik.ogg, 142 sn dikişsiz döngü (tool/ses/muzik_dongu.py).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -131,11 +129,11 @@ namespace BirdieSmash.Game
     {
         AudioSource src, trb, opSrc, yerSrc; readonly AudioSource[] vurusSrc = new AudioSource[4]; int vurusSira; AudioLowPassFilter suAlti; float suHedef = 22000; System.Random rnd = new System.Random(5); int seed = 11;
         AudioSource crowd; float crowdHedef; Swoosh swo;
-        // Menü müziği: döngü ilk açılışta arka iş parçacığında sentezlenir (≈1,1 M örnek), clip ana iş parçacığında kurulur.
-        // menude GameRoot'tan: menüdeyken ve perde menüyü örtmüyorken. Düzey .25: döngü .8 tepeye normalize, menü tık
-        // sesleri (.04–.06) üstünde duyulsun diye müzik tepesi ≈.2'de kalır.
-        public System.Func<bool> menude; AudioSource muzik; ResourceRequest muzikIstek; bool muzikSentez; float[] muzikVeri; volatile bool muzikHazir; float muzikDuzey, digerT; bool muzikCalar, digerCaliyor;
-        const float MUZIK_DUZEY = .25f;
+        // Menü müziği: Resources/ses/menu_muzik.ogg (2026-12-22, yasin "daha profesyonel bişey koyalım", seçimi "Touch of Funk", JMHBM, CC BY 4.0;
+        // atıf Lisanslar ekranında). menude GameRoot'tan: menüdeyken ve perde menüyü örtmüyorken. Düzey .3: dosya -18 LUFS; telefon
+        // hoparlöründe eski müzikle aynı yükseklikte, düğme sesleri üstünde kalır (ölçüm: ses/muzik/OKU.md).
+        public System.Func<bool> menude; AudioSource muzik; ResourceRequest muzikIstek; float muzikDuzey, digerT; bool muzikCalar, digerCaliyor;
+        const float MUZIK_DUZEY = .3f;
         readonly Dictionary<string, AudioClip[]> vses = new Dictionary<string, AudioClip[]>(); readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
         static readonly int[] PENTA = { 0, 2, 4, 7, 9 };
         // Tür karışımı (2026-11-05 ses turu): pat = smaçın kuru şaklaması (2,9 kHz bandpass), rt/wet = salon kuyruğu süresi
@@ -172,7 +170,7 @@ namespace BirdieSmash.Game
             crowd = gameObject.AddComponent<AudioSource>(); crowd.clip = ks != null ? ks[0] : sy.Clip("seyirci", 3); crowd.loop = true; crowd.volume = 0; crowd.playOnAwake = false; crowd.Play();
             var sg = new GameObject("ugultu"); sg.transform.SetParent(transform, false); swo = sg.AddComponent<Swoosh>();
             Isit();   // açılış perdesi bu sıra bitene kadar kapalı kalır (Hazir)
-            muzikIstek = Resources.LoadAsync<AudioClip>("ses/menu_muzik");   // 2026-12-22 yasin "daha profesyonel bişey": kayıt parça; dosya yoksa eski sentez (MuzikIsle)
+            muzikIstek = Resources.LoadAsync<AudioClip>("ses/menu_muzik");
         }
         // döngü dikişinde tık olmasın: baş ve son karışır
         static void Yumusat(float[] b, int n) { for (int i = 0; i < n; i++) { float k = i / (float)n; b[i] = b[i] * k + b[b.Length - n + i] * (1 - k); } }
@@ -667,44 +665,18 @@ namespace BirdieSmash.Game
         // Menü müziği: açılır .8 sn'de (yumuşak giriş), söner .35 sn'de (perdenin kapanışı ≈.4 sn; maç sesi müziğin üstüne
         // binmesin). Sönünce duraklatılır, menüye dönünce kaldığı yerden sürer. Başka uygulamanın sesi 2 sn'de bir sorulur:
         // oyuncu menüdeyken Spotify'ı açarsa müzik çekilir, kapatırsa geri gelir.
-        int muzikPos;
-        void MuzikKonum(int p) { muzikPos = p; }
-        void MuzikOku(float[] o)
-        {
-            var v = muzikVeri; int n = v.Length, p = muzikPos;
-            for (int i = 0; i < o.Length; i++) { o[i] = v[p]; if (++p >= n) p = 0; }
-            muzikPos = p;
-        }
-        void MuzikKaynak(AudioClip c)
-        {
-            muzik = gameObject.AddComponent<AudioSource>(); muzik.clip = c; muzik.loop = true; muzik.volume = 0; muzik.playOnAwake = false; muzik.spatialBlend = 0;
-        }
         void MuzikIsle(float dt)
         {
             if (muzik == null)
             {
-                // Kayıt parça (Resources/ses/menu_muzik.ogg, tool/ses/muzik_dongu.py dikişsiz döngüsü; içe aktarma Editor/MuzikAyar.cs):
-                // sıkıştırılmış hâlde bellekte durur, arka planda yüklenir; menünün ilk karesi beklemez.
-                if (muzikIstek != null)
-                {
-                    if (!muzikIstek.isDone) return;
-                    var kc = muzikIstek.asset as AudioClip;
-                    if (kc != null && kc.loadState == AudioDataLoadState.Unloaded) kc.LoadAudioData();
-                    if (kc != null && kc.loadState == AudioDataLoadState.Loading) return;
-                    muzikIstek = null; if (kc != null && kc.loadState == AudioDataLoadState.Loaded) { MuzikKaynak(kc); return; }
-                }
-                if (!muzikSentez)
-                {
-                    muzikSentez = true;
-                    var th = new System.Threading.Thread(() => { try { muzikVeri = MenuMuzik.TuyPop(); muzikHazir = true; } catch { } }); th.IsBackground = true; th.Start();
-                }
-                if (!muzikHazir) return;
-                // Akış klibi (2026-11-16 inceleme, fikir 17:05 #2; yasin 15 Kas "takılma yaşamamalıyız"): ~51 sn × 44,1 kHz = ~2,27 M
-                // örnek eskiden SetData ile ana iş parçacığında TEK karede klibe kopyalanıyordu; bu kare menünün ilk açılışına
-                // (afiş, perde, sekme girişi) denk geliyordu ve dizi + klip birkaç saniye iki kopya (~18 MB) yaşıyordu. Şimdi klip
-                // diziden okur (PCMReaderCallback, istek başına birkaç bin örnek): SetData yok, kopya yok, döngü konumu MuzikKonum.
-                var c = AudioClip.Create("menu_muzik", muzikVeri.Length, 1, Synth.SR, true, MuzikOku, MuzikKonum);
-                MuzikKaynak(c);
+                // Sıkıştırılmış hâlde bellekte durur (Editor/MuzikAyar.cs), arka planda yüklenir; menünün ilk karesi beklemez.
+                if (muzikIstek == null || !muzikIstek.isDone) return;
+                var c = muzikIstek.asset as AudioClip;
+                if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
+                if (c != null && c.loadState == AudioDataLoadState.Loading) return;
+                muzikIstek = null; if (c == null || c.loadState != AudioDataLoadState.Loaded) { Debug.LogWarning("menü müziği yüklenemedi"); return; }
+                muzik = gameObject.AddComponent<AudioSource>(); muzik.clip = c; muzik.loop = true; muzik.volume = 0; muzik.playOnAwake = false; muzik.spatialBlend = 0;
+                Debug.Log("menü müziği hazır: " + c.length.ToString("0.0") + " sn, " + c.frequency + " Hz, " + c.channels + " kanal, " + c.loadType);
             }
             bool menu = menude != null && menude();
             if (menu && (digerT -= dt) <= 0) { digerT = 2; digerCaliyor = Yerel.DigerSesCaliyor(); }
@@ -769,178 +741,6 @@ namespace BirdieSmash.Game
                 float x = bq.Run((float)(r.NextDouble() * 2 - 1)) * g * 2;
                 for (int c = 0; c < ch; c++) data[i + c] = x;
             }
-        }
-    }
-
-    // "Tüy Pop" menü müziği. Geçmiş: 2026-10-30 yasin seçimi aday B (112 BPM kare pluck + sinüs davul, 12 ölçü ≈25,7 sn);
-    // 2026-11-12 B bölümü (A-B ≈51 sn). 2026-11-19 (yasin: müziği "kendi sentezimizi geliştir" + "Enstrüman kullan"; ilk enstrümanlı
-    // taslak FM piyano ve Em/Am ağırlığıyla "elektronik ve korkunç olmuş, sevimli bir ezgi olmalı"; ikinci taslağa "Ok ekle"):
-    // "sevimli" sürüm, /mnt/project-files/birdie-smash/muzik/sevimli.py'nin birebir kopyası (dinleme: artifact EuBVYNUGm714u44RAKf4J3).
-    // Do majör, 120 BPM, 36 ölçü = 72 sn: Giriş 4 · A 8 (ezgi ksilofon) · B 8 (ıslık) · A' 8 (çan + ksilofon) · Ara 4 (ukulele + el
-    // çırpma) · Dönüş 4. Enstrümanlar fiziksel/kip modelleri, dosya ve lisans yok: ukulele ve pizzicato bas Karplus-Strong (kesirli
-    // gecikmeli iki uçlu ortalama geri besleme, akort ±0), ksilofon (1, 3.93) ve çan (1, 2.76, 5.40) titreşim kipleri, ıslık sinüs +
-    // geç vibrato, yumuşak kick, el çırpma, shaker; kısa sıcak oda yankısı (Schroeder: 4 sönümlü tarak + 2 tüm geçiren).
-    // Dikişsiz: tampon 4 sn uzun, kuyruk başa eklenir. Sentez arka iş parçacığında (Sfx.Start); tampon 72 sn × 44,1 kHz ≈ 12,7 MB
-    // (eskisi ≈9 MB). Rastgele sayı üreteci sabit tohumlu: her cihazda aynı parça.
-    public static class MenuMuzik
-    {
-        static readonly Dictionary<char, int> NOT = new Dictionary<char, int> { { 'C', 0 }, { 'D', 2 }, { 'E', 4 }, { 'F', 5 }, { 'G', 7 }, { 'A', 9 }, { 'B', 11 } };
-        static int M(string s) { return 12 * (s[s.Length - 1] - '0' + 1) + NOT[s[0]] + (s.IndexOf('#') >= 0 ? 1 : 0); }
-        static float Hz(int m) { return 440 * Mathf.Pow(2, (m - 69) / 12f); }
-        const int SR = Synth.SR;
-        static float[] buf, yank; static System.Random rnd;
-        static float R() { return (float)(rnd.NextDouble() * 2 - 1); }
-        static void Ekle(float t, float[] x, float v, float gonder = 0)
-        {
-            int i0 = Mathf.RoundToInt(t * SR), n = Mathf.Min(x.Length, buf.Length - i0);
-            for (int i = 0; i < n; i++) { float s = x[i] * v; buf[i0 + i] += s; if (gonder > 0) yank[i0 + i] += s * gonder; }
-        }
-        // Karplus-Strong: D = SR/f, P = tam kısım, w = kesir; geri besleme P'de (1-w), P+1'de w (iki uçlu süzgecin gecikmesi w: toplam SR/f).
-        static float[] Ks(float f, float sure, float rho, float parlak, float sustur)
-        {
-            float D = SR / f; int P = (int)D; float w = D - P; int n = (int)(sure * SR); var y = new float[n]; float lp = 0, tepe = 1e-9f;
-            for (int i = 0; i < n; i++)
-            {
-                float ex = i <= P ? R() : 0; lp = parlak * ex + (1 - parlak) * lp;
-                float v = lp + (i >= P ? rho * (1 - w) * y[i - P] : 0) + (i >= P + 1 ? rho * w * y[i - P - 1] : 0); y[i] = v;
-            }
-            for (int i = 0; i < n; i++)
-            {
-                float t = (float)i / SR, g = Mathf.Clamp01((sure - t) / .02f); if (sustur > 0 && t >= sustur) g *= Mathf.Exp(-(t - sustur) / .03f);
-                y[i] *= g; tepe = Mathf.Max(tepe, Mathf.Abs(y[i]));
-            }
-            for (int i = 0; i < n; i++) y[i] /= tepe;
-            return y;
-        }
-        static float[] Kip(float f, float sure, float[] oran, float[] gen, float[] tau, float atak)
-        {
-            int n = (int)(sure * SR); var y = new float[n];
-            for (int i = 0; i < n; i++)
-            {
-                float t = (float)i / SR, s = 0; for (int k = 0; k < oran.Length; k++) s += gen[k] * Mathf.Sin(2 * Mathf.PI * f * oran[k] * t) * Mathf.Exp(-t / tau[k]);
-                y[i] = s * Mathf.Min(1, t / atak) * Mathf.Clamp01((sure - t) / .02f);
-            }
-            return y;
-        }
-        static float[] Ksilofon(float f, float sure) { float s = Mathf.Sqrt(523 / f); return Kip(f, sure, new[] { 1f, 3.93f }, new[] { 1f, .25f }, new[] { .35f * s, .06f * s }, .0008f); }
-        static float[] Can(float f, float sure) { return Kip(f, sure, new[] { 1f, 2.76f, 5.40f }, new[] { 1f, .22f, .08f }, new[] { .9f, .25f, .08f }, .002f); }
-        static float[] Islik(float f, float sure)
-        {
-            int n = (int)(sure * SR); var y = new float[n]; double ph = 0;
-            for (int i = 0; i < n; i++)
-            {
-                float t = (float)i / SR; ph += f * (1 + .006f * Mathf.Sin(2 * Mathf.PI * 5.5f * t) * Mathf.Clamp01((t - .12f) / .15f)) / SR;
-                float g = Mathf.Min(1, t / .03f) * Mathf.Clamp01((sure - t) / .06f);
-                y[i] = (Mathf.Sin(2 * Mathf.PI * (float)(ph % 1)) + .08f * Mathf.Sin(4 * Mathf.PI * (float)(ph % 1))) * g;
-            }
-            return y;
-        }
-        static float[] Kick()
-        {
-            int n = (int)(.25f * SR); var y = new float[n]; double ph = 0;
-            for (int i = 0; i < n; i++) { float t = (float)i / SR; ph += (55 + 70 * Mathf.Exp(-t / .025f)) / SR; y[i] = Mathf.Sin(2 * Mathf.PI * (float)(ph % 1)) * Mathf.Exp(-t / .11f); }
-            return y;
-        }
-        static float[] Alkis()
-        {
-            int n = (int)(.2f * SR); var y = new float[n]; var bq = new Synth.Biquad("bandpass", 1300, 1.1f); float[] d = { 0, .009f, .018f };
-            for (int i = 0; i < n; i++)
-            {
-                float t = (float)i / SR, g = 0; for (int k = 0; k < 3; k++) if (t >= d[k]) g += Mathf.Exp(-(t - d[k]) / (k < 2 ? .006f : .05f));
-                y[i] = bq.Run(R()) * g * 2.5f;
-            }
-            return y;
-        }
-        static float[] Shaker()
-        {
-            int n = (int)(.08f * SR); var y = new float[n]; var bq = new Synth.Biquad("bandpass", 6500, .9f);
-            for (int i = 0; i < n; i++) { float s = Mathf.Sin(Mathf.PI * i / (float)n); y[i] = bq.Run(R()) * s * s; }
-            return y;
-        }
-        static readonly Dictionary<string, string[]> UKE = new Dictionary<string, string[]> { { "C", new[] { "G4", "C4", "E4", "C5" } }, { "F", new[] { "A4", "C4", "F4", "A4" } }, { "G", new[] { "G4", "D4", "G4", "B4" } } };
-        static readonly Dictionary<string, string> KOK = new Dictionary<string, string> { { "C", "C3" }, { "F", "F2" }, { "G", "G2" } };
-        static readonly string[] A_AK = { "C", "F", "G", "C" }, B_AK = { "F", "C", "G", "C" };
-        static readonly string[] EZ_A = { "G4 .5", "C5 .5", "E5 .5", "G5 .5", "E5 1", "C5 1", "A4 .5", "C5 .5", "F5 .5", "A5 .5", "G5 1", "F5 1",
-            "G5 .5", "F5 .5", "E5 .5", "D5 .5", "B4 1", "D5 1", "C5 .5", "E5 .5", "G5 1", "C6 2",
-            "G4 .5", "C5 .5", "E5 .5", "G5 .5", "E5 1", "C5 1", "A4 .5", "C5 .5", "F5 .5", "A5 .5", "G5 1", "F5 1",
-            "D5 .5", "E5 .5", "F5 .5", "G5 .5", "A5 1", "B5 1", "C6 1", "G5 .5", "E5 .5", "C5 2" };
-        static readonly string[] EZ_B = { "A5 1", "G5 .5", "F5 .5", "G5 1", "A5 1", "G5 1.5", "E5 .5", "C5 2", "D5 .5", "E5 .5", "F5 .5", "G5 .5", "A5 1", "G5 1", "G5 2", "E5 1", "C5 1",
-            "A5 1", "G5 .5", "F5 .5", "G5 1", "A5 1", "G5 1.5", "E5 .5", "C5 2", "D5 .5", "E5 .5", "F5 .5", "G5 .5", "A5 1", "B5 1", "C6 1", "E5 1", "C5 2" };
-        static readonly float[] TEL_B = { 0, 1, 1.5f, 2.5f, 3, 3.5f }, TEL_V = { 1, .7f, .55f, .55f, .75f, .5f };   // ukulele: aşağı aşağı yukarı yukarı aşağı yukarı
-        struct Bolum { public int o0, n; public string[] ak; public string dv, ez; public Bolum(int a, int b, string[] c, string d, string e) { o0 = a; n = b; ak = c; dv = d; ez = e; } }
-        static readonly Bolum[] BOLUM = { new Bolum(0, 4, A_AK, "shaker", null), new Bolum(4, 8, A_AK, "tam", "ksilofon"), new Bolum(12, 8, B_AK, "tam", "islik"),
-            new Bolum(20, 8, A_AK, "tam", "can"), new Bolum(28, 4, A_AK, "alkis", null), new Bolum(32, 4, B_AK, "shaker", null) };
-
-        public static float[] TuyPop()
-        {
-            float b = 60f / 120, OLC = 4 * b; int N = Mathf.RoundToInt(36 * OLC * SR);
-            buf = new float[N + 4 * SR]; yank = new float[buf.Length]; rnd = new System.Random(7);
-            var kick = Kick(); var govde = new Dictionary<string, float[]>();
-            foreach (var bl in BOLUM)
-                for (int k = 0; k < bl.n; k++)
-                {
-                    int o = bl.o0 + k; float t0 = o * OLC; string a = bl.ak[k % 4];
-                    for (int s = 0; s < TEL_B.Length; s++)
-                    {
-                        float bt = TEL_B[s]; var tel = UKE[a]; bool yukari = bt != Mathf.Floor(bt);
-                        for (int q = 0; q < 4; q++) Ekle(t0 + bt * b + q * .008f, Ks(Hz(M(tel[yukari ? 3 - q : q])), .5f, .992f, .85f, .32f), .055f * TEL_V[s], .15f);
-                    }
-                    float f0 = Hz(M(KOK[a]));
-                    float[] bv = bl.dv != "shaker" ? new[] { 0f, 2f, 2.5f } : new[] { 0f, 2f };
-                    foreach (float bt in bv)
-                    {
-                        Ekle(t0 + bt * b, Ks(f0, .4f, .985f, .4f, .3f), .30f);
-                        float[] gv; if (!govde.TryGetValue(a, out gv)) { int nn = (int)(.4f * SR); gv = new float[nn]; for (int i = 0; i < nn; i++) { float t = (float)i / SR; gv[i] = Mathf.Sin(2 * Mathf.PI * f0 * t) * Mathf.Exp(-t / .18f) * Mathf.Min(1, t / .004f); } govde[a] = gv; }
-                        Ekle(t0 + bt * b, gv, .22f);
-                    }
-                    for (int j = 0; j < 8; j++)
-                    {
-                        float tj = t0 + j * b / 2;
-                        Ekle(tj + (j % 2 == 1 ? .02f : 0), Shaker(), j % 2 == 1 ? .05f : .035f);   // geç vuruş: kıpır kıpır his
-                        if (bl.dv == "tam" && (j == 0 || j == 4)) Ekle(tj, kick, .42f);
-                        if ((bl.dv == "tam" || bl.dv == "alkis") && (j == 2 || j == 6)) Ekle(tj, Alkis(), .16f, .2f);
-                    }
-                    if (bl.o0 == 0 && k == 3) Ekle(t0 + 3 * b, Can(Hz(M("G5")), 1.2f), .10f, .3f);   // girişten ana bölüme çan
-                }
-            foreach (var bl in BOLUM)
-            {
-                if (bl.ez == null) continue; float te = bl.o0 * OLC; var ezgi = bl.ez == "islik" ? EZ_B : EZ_A;
-                foreach (var e in ezgi)
-                {
-                    var p = e.Split(' '); float d = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture) * b, f = Hz(M(p[0]));
-                    if (bl.ez == "ksilofon") Ekle(te, Ksilofon(f, d + .35f), .22f, .2f);
-                    else if (bl.ez == "islik") Ekle(te, Islik(f, d * .92f), .11f, .25f);
-                    else { Ekle(te, Can(f, d + .6f), .13f, .25f); Ekle(te, Ksilofon(f / 2, d + .3f), .10f, .15f); }
-                    te += d;
-                }
-            }
-            var yk = Yanki(yank);
-            var cikis = new float[N]; float tepe = 1e-6f;
-            for (int i = 0; i < buf.Length; i++) { float x = buf[i] + yk[i] * .4f; cikis[i % N] += x; }
-            for (int i = 0; i < N; i++) { cikis[i] = (float)System.Math.Tanh(cikis[i] * 1.3f) / 1.3f; tepe = Mathf.Max(tepe, Mathf.Abs(cikis[i])); }
-            float g = .8f / tepe; for (int i = 0; i < N; i++) cikis[i] *= g;
-            buf = yank = null; rnd = null;
-            return cikis;
-        }
-        // Kısa sıcak oda: sönümlü tarak y[n] = x[n] - d·x[n-1] + d·y[n-1] + g(1-d)·y[n-D]; tüm geçiren y[n] = -g·x[n] + x[n-D] + g·y[n-D].
-        static float[] Yanki(float[] x)
-        {
-            int n = x.Length; var top = new float[n]; int[] TD = { 1116, 1188, 1277, 1356 }; float[] TG = { .70f, .69f, .71f, .68f }; const float dd = .4f;
-            var y = new float[n];
-            for (int c = 0; c < 4; c++)
-            {
-                int D = TD[c]; float g = TG[c] * (1 - dd);
-                for (int i = 0; i < n; i++) { float v = x[i] - (i > 0 ? dd * x[i - 1] - dd * y[i - 1] : 0) + (i >= D ? g * y[i - D] : 0); y[i] = v; top[i] += v; }
-            }
-            int[] AD = { 225, 341 };
-            foreach (int D in AD)
-            {
-                var z = new float[n];
-                for (int i = 0; i < n; i++) z[i] = -.5f * top[i] + (i >= D ? top[i - D] + .5f * z[i - D] : 0);
-                top = z;
-            }
-            for (int i = 0; i < n; i++) top[i] *= .25f;
-            return top;
         }
     }
 }
