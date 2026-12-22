@@ -53,7 +53,7 @@ for f in sorted(os.listdir(R)):
     # (s, u, f) çerçevesinde, hepsi L biriminde. Unity PlayerView.GovdeKoru kesitler arasında doğrusal ara değerle kolları dışarı iter.
     KES = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01']
     if all(n in P for n in KES):
-        V = []; VG = []
+        V = []; VG = []; SP = []
         for o2 in bpy.data.objects:
             if o2.type != 'MESH' or not any(o2.name.endswith(k) for k in ('__govde', '__forma', '__karin', '__sort')): continue
             g2 = {g.index: g.name for g in o2.vertex_groups}; e2 = o2.evaluated_get(dg); m2 = e2.to_mesh()
@@ -61,9 +61,9 @@ for f in sorted(os.listdir(R)):
                 if not v.groups: continue
                 gad = g2.get(max((g.weight, g.group) for g in v.groups)[1], '')
                 if gad not in KES and gad not in ('thigh_l', 'thigh_r'): continue   # gövde kemikleri (kuyruk, kol, baş dışarıda)
-                V.append(list(e2.matrix_world @ v.co)); VG.append(KES.index(gad) if gad in KES else -1)
+                V.append(list(e2.matrix_world @ v.co)); VG.append(KES.index(gad) if gad in KES else -1); SP.append(o2.name.startswith('sp_tisort'))
             e2.to_mesh_clear()
-        V = np.array(V); VG = np.array(VG, dtype=int); Sv, Uv, Fv = np.array(s), np.array(u), np.array(fw)
+        V = np.array(V); VG = np.array(VG, dtype=int); SP = np.array(SP, dtype=bool); Sv, Uv, Fv = np.array(s), np.array(u), np.array(fw)
         H = [float(np.dot(np.array(J(n)), Uv)) for n in KES]; vh = V @ Uv; satir = []
         for i, n in enumerate(KES):
             # Bant komşu eklemlere olan uzaklığın %75'i (maskot ağları seyrek: spine_02 bandında sırtta köşe kalmıyordu).
@@ -72,7 +72,9 @@ for f in sorted(os.listdir(R)):
             # Yalnız bu kemiğe ya da komşusuna ağırlıklı köşeler: kedinin kuyruğu leğene ağırlıklı ama sırtın arkasından spine_02/03
             # yüksekliğine kıvrılıyor, kesiti 3 L geriye şişiriyordu. Oyuncak tiplerinde kalça köşeleri uyluğa ağırlıklı (VG = -1):
             # leğen kesiti onları da alır.
-            B = V[(vh >= a) & (vh <= b) & ((np.abs(VG - i) <= 1) & (VG >= 0) | ((VG < 0) & (i == 0)))] - np.array(J(n))
+            # Sprint tişörtü (2026-12-22): etek leğene ağırlıklı, karın köşeleri iki kemik uzakta kalıp spine_02 kesitinden düşüyordu
+            # (ön yarıçap yarıya iniyordu). Tişörtte kuyruk yok: bandın bütün gövde köşeleri alınır.
+            B = V[(vh >= a) & (vh <= b) & ((np.abs(VG - i) <= 1) & (VG >= 0) | ((VG < 0) & (i == 0)) | (SP & (VG >= 0)))] - np.array(J(n))
             if len(B) < 6: print(ad, n, 'kesitinde köşe yok', len(B)); satir = None; break
             xs, zs = B @ Sv, B @ Fv; x0, x1 = np.percentile(xs, [2, 98]); z0, z1 = np.percentile(zs, [2, 98])
             satir += [round(float((x0 + x1) / 2 / L), 3), 0.0, round(float((z0 + z1) / 2 / L), 3), round(float((x1 - x0) / 2 / L), 3), round(float((z1 - z0) / 2 / L), 3)]

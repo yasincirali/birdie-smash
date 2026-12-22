@@ -21,7 +21,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.7498
+   "adim": 0.8414
   },
   {
    "name": "smash",
@@ -202,7 +202,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.2886
+   "adim": 0.3261
   },
   {
    "name": "chasse_l",
@@ -213,7 +213,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.2886
+   "adim": 0.3261
   },
   {
    "name": "fwd",
@@ -224,7 +224,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.4423
+   "adim": 0.5146
   },
   {
    "name": "back_r",
@@ -235,7 +235,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.3034
+   "adim": 0.3382
   },
   {
    "name": "back_l",
@@ -246,7 +246,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.3034
+   "adim": 0.3382
   },
   {
    "name": "jump",
@@ -297,7 +297,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.5037
+   "adim": 0.5613
   },
   {
    "name": "kros_l",
@@ -308,7 +308,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.6393
+   "adim": 0.6534
   },
   {
    "name": "geri_r",
@@ -319,7 +319,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.5878
+   "adim": 0.6482
   },
   {
    "name": "geri_l",
@@ -330,7 +330,7 @@
    "hitK": null,
    "hold": null,
    "drop": null,
-   "adim": 0.5878
+   "adim": 0.6482
   },
   {
    "name": "rth",
@@ -494,7 +494,6 @@
   "ayk_yastik__ayakkabi",
   "oy_bant__bant",
   "oy_bilek__bilek",
-  "oy_forma__forma",
   "oy_govde__govde",
   "raket_kafa__cerceve",
   "raket_koyu__koyu",
@@ -517,7 +516,14 @@
   "sac_sprint__sac",
   "sac_topuz__sac",
   "sac_uzay__sac",
-  "sac_yan__sac"
+  "sac_yan__sac",
+  "sp_bacak__deri",
+  "sp_bacak__sort",
+  "sp_kol__deri",
+  "sp_kolluk__forma",
+  "sp_sort__sort",
+  "sp_tisort__forma",
+  "sp_yuz__deri"
  ],
  "raket": {
   "kemik": "hand_r",
@@ -526,11 +532,15 @@
  "tip": {
   "id": "kadin",
   "boy": 0.87,
-  "sac": "atkuyrugu",
+  "sac": "sprint",
   "ayakkabi": "klasik",
   "sacRenk": "#3a2416"
  },
  "sac": [
+  {
+   "id": "sprint",
+   "bant": true
+  },
   {
    "id": "kisa",
    "bant": true
@@ -594,10 +604,6 @@
   {
    "id": "iki_orgu",
    "bant": true
-  },
-  {
-   "id": "sprint",
-   "bant": true
   }
  ],
  "ayakkabi": [
@@ -619,12 +625,34 @@
  ],
  "hit": {},
  "bant": {
-  "dz": 0.0217,
-  "df": -0.0076,
-  "r": 0.1005,
-  "yan": 0.95,
-  "ust": 1.12,
-  "on": 1.25,
-  "arka": 1.15
+  "dz": 0.0123,
+  "df": -0.0004,
+  "r": 0.1342,
+  "yan": 0.944,
+  "ust": 1.052,
+  "on": 1.058,
+  "arka": 1.148
+ },
+ "sprint": {
+  "kaynak": "Birdie_Smash_Female.glb (yasin 2026-12-22: \"Bunu da ekleyelim modellerimize\")",
+  "ten": [
+   215,
+   138,
+   91
+  ],
+  "ucgen": {
+   "ayk_klasik__ayakkabi": 4764,
+   "sp_yuz__deri": 4920,
+   "sp_kolluk__forma": 1936,
+   "sp_kol__deri": 1912,
+   "oy_bilek__bilek": 720,
+   "sp_bacak__sort": 982,
+   "sp_bacak__deri": 2346,
+   "oy_bant__bant": 672,
+   "sac_sprint__sac": 5152,
+   "sp_tisort__forma": 6588,
+   "sp_sort__sort": 2874,
+   "oy_govde__govde": 6096
+  }
  }
 }

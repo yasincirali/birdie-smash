@@ -659,7 +659,8 @@ namespace BirdieSmash.Game
         Texture2D boyaTx; static readonly Dictionary<string, Material> boyaM = new Dictionary<string, Material>();
         Material BoyaMalzeme(Color c, float parlak)
         {
-            string k = ColorUtility.ToHtmlStringRGBA(c) + parlak.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); Material m;
+            // anahtarda doku adı da var: Sprint kadın kendi _boya dokusunu kullanır, aynı renkte erkeğin malzemesi gelmesin (2026-12-22)
+            string k = (boyaTx != null ? boyaTx.name : "") + "#" + ColorUtility.ToHtmlStringRGBA(c) + parlak.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); Material m;
             if (!boyaM.TryGetValue(k, out m) || m == null) { boyaM[k] = m = Kit.LitTex(c, boyaTx, parlak); Kit.Paylas(m); }
             return m;
         }
@@ -1007,7 +1008,7 @@ namespace BirdieSmash.Game
         // atlasının bir hücresinden okuyordu, tutam başına ~20×30 px düşüyordu. Şimdi ağ (tool/karakter/sprint/sac_kur.py) tutam boyunca UV
         // taşır, tel dokusu tool/karakter/sprint/sac_doku.py'den gelir: seçili renk × gri doku; "Modelin rengi" = lacivert + camgöbeği tutamlı doku.
         // Tel normali parlamayı tellere böler (bloom ya da ek ışık yok). Dört beden tipinde aynı malzeme: modelin _boya dokusuna bağlı değil.
-        static readonly Dictionary<string, Material> sprintSacM = new Dictionary<string, Material>(); const float SPRINT_SAC_PARLAK = .4f;
+        static readonly Dictionary<string, Material> sprintSacM = new Dictionary<string, Material>(); const float SPRINT_SAC_PARLAK = .4f; const string KADIN_SAC = "#7a4a2c";   // kadın halinde "Modelin rengi": dosyadaki kestane (Ponytail_Chestnut), saçın tamamında
         static Material SprintSacMalzeme(Color? c, bool parla)
         {
             string k = (c.HasValue ? ColorUtility.ToHtmlStringRGBA(c.Value) : "model") + (parla && c.HasValue ? "p" : ""); Material m;
@@ -1022,7 +1023,7 @@ namespace BirdieSmash.Game
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             if (r.sharedMaterial != null && (r.sharedMaterial.name.StartsWith("sp_sac") || r.sharedMaterial.name.StartsWith("sprint_sac")))
             {
-                var tm = SprintSacMalzeme(c, parla); if (tm != null) { var ta = r.sharedMaterials; for (int k = 0; k < ta.Length; k++) ta[k] = tm; r.sharedMaterials = ta; }
+                var tm = SprintSacMalzeme(c ?? (PrefabAdi == "oyuncak_kadin" ? Kit.Hex(KADIN_SAC) : (Color?)null), parla && c.HasValue); if (tm != null) { var ta = r.sharedMaterials; for (int k = 0; k < ta.Length; k++) ta[k] = tm; r.sharedMaterials = ta; }
                 return;
             }
             if (boyaTx != null && r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("sp_boya"))
