@@ -2013,3 +2013,12 @@
 .kisa .k3-bant--raket .k3-yazilar { padding-right: 108px; }
 .buyuk-yazi .k3-bant--raket .k3-raket { width: 84px; top: 4px; bottom: auto; height: 84px; }
 .buyuk-yazi .k3-bant--raket .k3-yazilar, .buyuk-yazi.kisa .k3-bant--raket .k3-yazilar { padding-right: 14px; padding-top: 88px; }
+
+/* ===== 2026-12-22 Konsept 03 bitiş: Rakip Defteri kartında rakibin 3B figürü (Kahraman.Rakip) ve karşılığın drili. */
+.k3-defter--figur { padding-right: 104px; min-height: 150px; }
+.k3-defter-figur { position: absolute; right: 4px; top: 4px; bottom: 4px; width: 96px; }
+.kisa .k3-defter--figur { padding-right: 84px; }
+.kisa .k3-defter-figur { width: 78px; }
+.buyuk-yazi .k3-defter--figur { padding-right: 14px; padding-top: 104px; }
+.buyuk-yazi .k3-defter-figur { bottom: auto; height: 100px; width: 76px; left: 14px; right: auto; }
+.k3-defter-dril { color: var(--lime); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); margin-top: 8px; min-height: 44px; -unity-text-align: middle-left; white-space: normal; }
