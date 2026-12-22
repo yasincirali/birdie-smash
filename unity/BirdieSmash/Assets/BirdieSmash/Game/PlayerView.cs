@@ -588,20 +588,22 @@ namespace BirdieSmash.Game
         // uzun 221,179,151 (%36 / %61). Diğer ikisi o modelde küçük ayrıntı (dudak, kulak içi). Bu yüzden atlas başına asıl
         // ten hücresi tabloda; üç hücre de seçilen tona asıl tene oranlarıyla boyanır (ayrıntı tenden açık/koyu kalır).
         // Atlas yeniden üretilip roller değişirse tabloyu tool/karakter ölçümüyle güncelle.
+        // 2026-12-22 yüz lekesi: güçlü ve uzun FBX ile atlası farklı üretimlerdendi, hücreler bir kaymıştı (dudak lacivert şort rengini,
+        // iris teni okuyordu; kadında iris ile bebek yer değiştirmişti). PNG ağın sırasına göre düzeltildi: üç tipte de asıl ten 221,179,151,
+        // dudak 209,160,142, iris 129,97,63. İris ten seçimiyle boyanmaz.
         Color? tenAtlas; bool tenDuz; public static string TenTani = "yok";   // ekran turu tanısı
         static readonly Color32[] TEN_HUCRE = { new Color32(221, 179, 151, 255), new Color32(209, 160, 142, 255), new Color32(129, 97, 63, 255) };
         static Color32 AsilTen(string atlas)
         {
             if (atlas == "oyuncak_govde") return TEN_HUCRE[2];
-            if (atlas == "oyuncak_guclu_govde") return TEN_HUCRE[1];
             return TEN_HUCRE[0];
         }
-        // Göz kapağının rengi: yüzün atlas hücresi (Blender'da baş bandı UV'lerinden sayıldı: oyuncak ve kadın 0, uzun ve güçlü 1),
+        // Göz kapağının rengi: yüzün atlas hücresi (Blender'da baş bandı UV'lerinden sayıldı: üç tipte de 0),
         // oyuncu ten seçtiyse TenliAtlas'ın aynı oranıyla boyanmış hâli. r416: kapak AsilTen'i (kahverengi hücre) alıyordu.
         Color YuzTeni(string prefab)
         {
             if (boyaTx != null) return tenAtlas.HasValue ? (Color)tenAtlas.Value : (Color)SPRINT_TEN;
-            var h = TEN_HUCRE[prefab == "oyuncak_uzun" || prefab == "oyuncak_guclu" ? 1 : 0];
+            var h = TEN_HUCRE[0];
             if (!tenAtlas.HasValue) return h;
             Color32 tn = tenAtlas.Value, asil = AsilTen(prefab + "_govde");
             return tenDuz ? (Color)tn : (Color)new Color32(Oran(tn.r, h.r, asil.r), Oran(tn.g, h.g, asil.g), Oran(tn.b, h.b, asil.b), 255);
@@ -645,7 +647,8 @@ namespace BirdieSmash.Game
             Color32 tn = ten, asil = AsilTen(kaynak.name); var yeni = new Color32[TEN_HUCRE.Length];
             for (int k = 0; k < TEN_HUCRE.Length; k++) { var c = TEN_HUCRE[k]; yeni[k] = duz ? new Color32(tn.r, tn.g, tn.b, 255) : new Color32(Oran(tn.r, c.r, asil.r), Oran(tn.g, c.g, asil.g), Oran(tn.b, c.b, asil.b), 255); }
             var px = t.GetPixels32(); int say = 0;
-            for (int i = 0; i < px.Length; i++) for (int k = 0; k < TEN_HUCRE.Length; k++) if (Yakin(px[i], TEN_HUCRE[k])) { px[i] = yeni[k]; if (Yakin(TEN_HUCRE[k], asil)) say++; break; }
+            int hs = duz || kaynak.name == "oyuncak_govde" ? TEN_HUCRE.Length : 2;   // 2: iris hücresi dışarıda (tip atlasları)
+            for (int i = 0; i < px.Length; i++) for (int k = 0; k < hs; k++) if (Yakin(px[i], TEN_HUCRE[k])) { px[i] = yeni[k]; if (Yakin(TEN_HUCRE[k], asil)) say++; break; }
             TenTani = kaynak.name + " " + w + "x" + h + " asıl ten " + asil.r + "," + asil.g + "," + asil.b + " → " + tn.r + "," + tn.g + "," + tn.b + " eşleşen " + say;
             if (say == 0) { Object.Destroy(t); return kaynak; }   // atlasta ten hücresi yok: dokuya dokunma
             t.SetPixels32(px); t.Apply(true, true); return t;

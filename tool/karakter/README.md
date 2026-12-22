@@ -97,6 +97,8 @@ koordinatından çizilir (`insan.py` `_yuz_dugum`). 360° ve hakemler aynı `BS_
     vuruşun okunduğu karede tutuş klibin adıyla tutarlı kalır. Parmaklar sapa ızgara eniyilemesiyle sarılır,
     deri ağıyla son denetim; gerilim temasa doğru sıkılaşır. Sol el serviste topu tüyünden çimdikler. Poz sözlükleri
     (karakter.py) değişmedi; `unity_fbx.py` klip/kare bilgisini `OY.klip_bilgi` ile verir.
+  - **Atlas ve FBX aynı üretimden olmalı** (2026-12-22, yüz lekesi): atlas hücre sırası her koşuda değişebilir. `<tip>_govde.png` tek başına
+    yenilenirse ağ yanlış hücreyi okur (güçlü ve uzunda dudak şort lacivertiydi). Birini değiştirince ikisini birlikte kopyala.
   - **Tipler** (`BS_OY_TIP`: atlet, guclu, kadin, uzun; `TIPLER` sözlüğü): aynı iskelet adları ve klipler, MakeHuman
     makro hedefleri (cinsiyet, kas, kilo, boy oranı, etnik karışım) + omuz/kalça genişliği. Her tip kendi FBX'i
     (`oyuncak.fbx` = atlet, geriye uyum; `oyuncak_<tip>.fbx`), kendi atlası, `_clips.json`'da `tip` alanı.
