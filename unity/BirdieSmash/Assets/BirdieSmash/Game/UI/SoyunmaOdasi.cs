@@ -446,13 +446,18 @@ namespace BirdieSmash.Game
         void RaketVitrin(VisualElement c)
         {
             var gr = Ayar.gear; GearModel r; if (!Gear.GEAR["raket"].TryGetValue(gr.raket, out r)) return;
-            var k = Kart("atl-vitrin"); c.Add(k);
-            var ik = Ikon(VitrinRaket(), 148, Color.white); ik.AddToClassList("atl-raket"); ik.pickingMode = PickingMode.Ignore; k.Add(ik);
+            // 2026-12-22 Konsept 03 bitiş (plan "Atölye": bantta senin raketin): raket ve adı kartın tepesinden görsel banda çıktı.
+            // Arena görseli + alta koyulaşan gölge, solda küçük limon etiket ve dar italik raket adı, sağda takılı raketin kendi
+            // renkleriyle çizimi (VitrinRaket). Ölçü çipleri ve "Raketi değiştir" kartta kalır.
+            var bnt = new VisualElement(); bnt.AddToClassList("k3-bant"); bnt.AddToClassList("k3-bant--sayfa"); bnt.AddToClassList("k3-bant--raket"); bnt.pickingMode = PickingMode.Ignore; c.Add(bnt);
+            K3Resim(bnt, "k3_arena");
+            var ik = new Image { image = VitrinRaket(), scaleMode = ScaleMode.ScaleToFit }; ik.AddToClassList("atl-raket"); ik.AddToClassList("k3-raket"); ik.pickingMode = PickingMode.Ignore; bnt.Add(ik);
             vitrinRaketIk = ik; RaketPopOynat();
-            var ad = Yazi(L.T(r.ad), 24, "kalin"); ad.AddToClassList("atl-ortala"); ad.pickingMode = PickingMode.Ignore; k.Add(ad);
+            K3Yazilar(bnt, L.T("Takılı raket"), L.T(r.ad), L.T("Çevrimiçi maçlarda ekipmanlar eşit"), Ikonlar.SekmeRaket, Px(34, 30));
+            var k = Kart("atl-vitrin"); c.Add(k);
             // 2026-11-29 inceleme (fikir 17:06 #3): raket adının altındaki 13 pt "Takılı raket" kalktı (sayfa ve vitrin aynı şeyi söylüyor);
             // erişim etiketi aşağıda aynen. Atölye yazı basamakları 12/14/16/24 (§10.3; Kariyer, Antrenman, Gelişim #194–#198 ile aynı).
-            Erisim.Etiket(ad, L.T("Takılı raket") + ": " + L.T(r.ad), "metin");
+            Erisim.Etiket(bnt, L.T("Takılı raket") + ": " + L.T(r.ad) + ", " + L.T("Çevrimiçi maçlarda ekipmanlar eşit"), "baslik");
 
             int tmin, tmax; Gear.TelAralik(gr.raket, out tmin, out tmax); int tel = Mathf.RoundToInt(gr.tel);
             int dm = r.dengeMm ?? 290; string da = Gear.DengeAd(dm), saft = r.saft ?? "orta";

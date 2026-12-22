@@ -2005,3 +2005,11 @@
 /* ===== 2026-12-22 Konsept 03 bitiş: Dolap vitrininin arkasında soyunma odası (k3_soyunma, yasin'in GPT görseli; kamera saydam temizler). */
 .vitrin-zemin { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .vitrin { position: relative; }
+
+/* Atölye bandı: arena + sağda takılı raket (VitrinRaket, kendi renkleri), solda etiket ve raket adı. Raket eğik dokudur (kafa sol üstte). */
+.k3-bant--raket .k3-raket { position: absolute; right: 4px; top: 4px; bottom: 4px; width: 132px; }
+.kisa .k3-bant--raket .k3-raket { width: 104px; }
+.k3-bant--raket .k3-yazilar { padding-right: 136px; }
+.kisa .k3-bant--raket .k3-yazilar { padding-right: 108px; }
+.buyuk-yazi .k3-bant--raket .k3-raket { width: 84px; top: 4px; bottom: auto; height: 84px; }
+.buyuk-yazi .k3-bant--raket .k3-yazilar, .buyuk-yazi.kisa .k3-bant--raket .k3-yazilar { padding-right: 14px; padding-top: 88px; }
