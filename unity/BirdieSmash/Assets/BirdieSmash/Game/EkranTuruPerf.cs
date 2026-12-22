@@ -58,7 +58,7 @@ namespace BirdieSmash.Game
         static readonly string[] PF_POZ = { "serve", "serve_gec", "serve_bh", "smash", "jump", "kill", "net", "net_spin", "net_capraz", "bh_net", "lunge", "bh_lunge", "bh_kill", "run", "split", "chasse_r", "geri_r" };
         IEnumerator PfUzakPoz(string tip)
         {
-            const int N = 8, EN = 300, BOY = 380; var g = new GameObject("pf_poz"); var renk = Kit.Hex("#ff7a3a");
+            const int N = 6, EN = 300, BOY = 380; var g = new GameObject("pf_poz"); var renk = Kit.Hex("#ff7a3a");
             var pv = PlayerView.Build(g.transform, "oyuncak", false, renk, false, new PlayerView.Gorunum { forma = renk, cerceve = Kit.Hex("#e9eef0"), tip = tip }); yield return null;
             Vector3 pos = new Vector3(700, 0, 0); var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false;
             c.cullingMask = ~(1 << 5); c.clearFlags = CameraClearFlags.SolidColor; Color32 zemin = new Color32(255, 0, 255, 255); c.backgroundColor = zemin; c.fieldOfView = 42; c.aspect = EN / (float)BOY;
@@ -66,7 +66,7 @@ namespace BirdieSmash.Game
             var rt = new RenderTexture(EN, BOY, 24, RenderTextureFormat.ARGB32); var kare = new Texture2D(EN, BOY, TextureFormat.RGB24, false);
             foreach (var clip in PF_POZ)
             {
-                yield return new WaitForEndOfFrame();
+                adim = "poz " + tip + " " + clip; yield return new WaitForEndOfFrame();
                 var serit = new Texture2D(EN * N, BOY * 2, TextureFormat.RGB24, false); float enKotu = 1, top = 0; int kotuFaz = 0;
                 for (int i = 0; i < N; i++)
                 {
@@ -82,7 +82,7 @@ namespace BirdieSmash.Game
                     }
                 }
                 serit.Apply(); File.WriteAllBytes(Path.Combine(dir, "akici_poz_" + tip + "_" + clip + ".png"), serit.EncodeToPNG()); Destroy(serit);
-                rap.AppendLine("akici poz " + tip + " " + clip + " · silüet örtüşmesi ortalama " + (top / N).ToString("0.000") + " · en kötü " + enKotu.ToString("0.000") + " (kare " + (kotuFaz + 1) + "/" + N + ")");
+                rap.AppendLine("akici poz " + tip + " " + clip + " · silüet örtüşmesi ortalama " + (top / N).ToString("0.000") + " · en kötü " + enKotu.ToString("0.000") + " (kare " + (kotuFaz + 1) + "/" + N + ")"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());   // tur kesilirse sayılar kalsın
             }
             Destroy(kare); rt.Release(); Destroy(rt); Destroy(cg); Destroy(g);
         }
@@ -98,8 +98,9 @@ namespace BirdieSmash.Game
             for (int k = 0; k < 2; k++) { GameRoot.UzakKapali = true; yield return PfYuk("ralli_tam_" + (k + 1), 30); GameRoot.UzakKapali = false; yield return PfYuk("ralli_sade_" + (k + 1), 30); }
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) { rap.AppendLine("akici " + (pv.hakem ? "hakem" : pv.isMe ? "ben" : "rakip") + " sade " + pv.Uzakta); if (!pv.isMe) PfUzak(pv); }
             yield return Cek("akici_mac_sade"); GameRoot.UzakKapali = true; yield return null; yield return Cek("akici_mac_tam"); GameRoot.UzakKapali = false;
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); botAcik = false; Ayar.target = t0; Ayar.antrenman = a0; root.AnaMenu(); yield return Bekle(5);   // pozlar menüde: ana kamera sahneyi çizmez, tur hızlanır
             foreach (var tp in new[] { "atlet", "kadin" }) yield return PfUzakPoz(tp);
-            botAcik = false; Ayar.target = t0; Ayar.antrenman = a0; root.AnaMenu(); yield return Bekle(5); foreach (var k in pfK) if (k.Valid) k.Dispose();
+            foreach (var k in pfK) if (k.Valid) k.Dispose();
         }
         int pfHakemN;
         void PfHakem(PlayerView pv)
