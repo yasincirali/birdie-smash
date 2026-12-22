@@ -48,7 +48,7 @@ def noel_sakal():   # Noel Baba sakalı: şakaktan çeneye dolanan, kat kat dalg
     u = Urun(9); r = u.r; m = tel('#f6f3ec', .3); YR = lambda a: np.interp(abs(a), [0, 10, 16, 24, 34, 48, 64, 82], [.711, .712, .720, .746, .7625, .7730, .7920, .8180])
     u.kat = 'alt'; T5 = np.linspace(0, 1, 6)
     def orta(a):   # sakal gövdesinin ön eğrisi: kenardan kabarıp aşağı, uçta toplanır
-        q = abs(a) / 84; y0 = float(YR(a)); boy = .096 - .036 * q ** 1.3; p0 = yan(a, y0, -.002)[0]; p1 = yan(a * .985, y0 - .010, .0080 - .0015 * q)[0]; p2 = yan(a * .97, y0 - .026, .0135 - .0020 * q)[0]; x = p0[0]; on = .150 - .112 * q ** 1.45
+        q = abs(a) / 84; y0 = float(YR(a)); boy = .100 - .016 * q ** 2.2; p0 = yan(a, y0, -.002)[0]; p1 = yan(a * .985, y0 - .010, .0080 - .0015 * q)[0]; p2 = yan(a * .97, y0 - .026, .0135 - .0020 * q)[0]; x = p0[0]; on = .150 - .112 * q ** 1.45
         p2[2] = max(p2[2], on * .98 * (1 - q)); p3 = np.array([x * .93, y0 - boy * .55, on + .006]); p4 = np.array([x * .80, y0 - boy * .80, on + .004]); p5 = np.array([x * .60, y0 - boy, on - .010])
         if q > .5: k = float(sm(.5, .75, q)); z5 = p1[2] + .006;  p3 = p3 * (1 - k) + np.array([x * .985, y0 - boy * .55, z5 + .004]) * k; p4 = p4 * (1 - k) + np.array([x * .95, y0 - boy * .8, z5 + .008]) * k; p5 = p5 * (1 - k) + np.array([x * .88, y0 - boy, z5 + .010]) * k
         return np.array([p0, p1, p2, p3, p4, p5])
