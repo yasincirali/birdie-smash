@@ -30,6 +30,7 @@ for ad, (x0, x1, y0, y1) in YER.items():
         else:
             y = .4 * a + .26 * b + .13 * c + oluk; g = (.72 + .22 * sm(.02, .9, v)) * (1 - .30 * sm(.42, .95, u)) * (.80 + .20 * sm(0, .28, v)); par = np.exp(-((v - (.55 + .05 * a)) / .11) ** 2) * (1 - sm(.12, .55, u)) * (.6 + .4 * np.clip(b + .3, 0, 1)); g = g * (1 + .07 * a + .07 * b + .055 * c + .17 * oluk) + .13 * par
     G[y0:y1, x0:x1] = kucult(g) * AY[ad][1]; Y[y0 * SS:y1 * SS, x0 * SS:x1 * SS] = y * (.5 if ad == 'kabuk' else .32 if ad == 'kazima' else 1.5 if ad == 'kivir' else .85)
+G = G * 1.17; G = np.where(G > .86, .86 + .14 * np.tanh((G - .86) / .14), G)   # ortalama parlaklık eski saç dokusuyla aynı görünsün (seçilen renk koyulaşmasın)
 g8 = (np.clip(G, .3, 1) * 255 + .5).astype(np.uint8); Image.fromarray(np.dstack([g8] * 3)).save(out + '/oyuncak_dolap_sac.png', optimize=True)
 Y = gaussian_filter(Y, .8 * SS) * 3.0; dx = np.roll(Y, -1, 1) - np.roll(Y, 1, 1); dy = np.roll(Y, 1, 0) - np.roll(Y, -1, 0); n = np.dstack([-dx, -dy, np.ones_like(Y)]); n = kucult(n / np.linalg.norm(n, axis=2, keepdims=True)); n /= np.linalg.norm(n, axis=2, keepdims=True)
 Image.fromarray(np.clip((n * .5 + .5) * 255 + .5, 0, 255).astype(np.uint8)).save(out + '/oyuncak_dolap_sac_n.png', optimize=True); print('ort', G.mean())
