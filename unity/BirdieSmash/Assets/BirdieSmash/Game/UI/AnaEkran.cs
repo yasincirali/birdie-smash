@@ -46,7 +46,7 @@ namespace BirdieSmash.Game
                 else m.Add(Yazi("Birdie Smash", 34, "marka-ad"));
                 m.Add(Yazi(L.T("Kaydır, kes, smaçla."), 15, "soluk"));
             }
-            var esnek = new VisualElement(); esnek.AddToClassList("esnek"); esnek.AddToClassList("oyna-sahne"); esnek.pickingMode = PickingMode.Ignore; c.Add(esnek);
+            var esnek = new VisualElement(); esnek.AddToClassList("esnek"); esnek.AddToClassList("oyna-sahne"); esnek.pickingMode = PickingMode.Ignore; c.Add(esnek); if (!Ayar.antrenman) esnek.AddToClassList("oyna-sahne--bos");   // 2026-12-22: ilk açılışta afiş yok, kısa ekranda sahne payı ayrılmaz (USS)
             oynaSahne = esnek; esnek.RegisterCallback<GeometryChangedEvent>(e => AfisYerlestir());   // 2026-10-27: afiş bu boşluğa oturur (Duyarli.cs)
             // 2026-11-06 canlı afiş: afişin sol yarısına (senin oyuncun) dokununca Dolap'ta seçili sevinç oynar. Süs dokunuşu:
             // sağ yarı boş geçer (rakip), ekran okuyucuda tek eylem "Sevinci oynat".
