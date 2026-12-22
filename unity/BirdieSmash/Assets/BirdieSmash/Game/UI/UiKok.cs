@@ -1070,7 +1070,8 @@ namespace BirdieSmash.Game
             // 2026-11-29 inceleme (fikir 12:06 #7): görsel opak; altındaki salon ışığı ve gizli painter kort her açılışta kurulup
             // boyutlanıyordu (yarım ekran boş overdraw). Görsel varken ikisi kurulmaz; ZeminYerlestir null'a bakıyor.
             if (gs == null) { salonIsik = new Image { image = Ikonlar.Isik, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(1, 1, 1, .22f) }; salonIsik.AddToClassList("salon-isik"); salonIsik.pickingMode = PickingMode.Ignore; zemin.Add(salonIsik); }
-            if (gs != null) { salonGorsel = new Image { image = gs, scaleMode = ScaleMode.ScaleAndCrop }; salonGorsel.AddToClassList("kort-zemin"); salonGorsel.pickingMode = PickingMode.Ignore; zemin.Add(salonGorsel); }
+            if (gs != null) { salonGorsel = new Image { image = gs, scaleMode = ScaleMode.ScaleAndCrop }; salonGorsel.AddToClassList("kort-zemin"); salonGorsel.pickingMode = PickingMode.Ignore; zemin.Add(salonGorsel);
+                var son = new Image { image = Ikonlar.ZeminSon, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; son.style.position = Position.Absolute; son.style.left = 0; son.style.right = 0; son.style.bottom = -1; son.style.height = Length.Percent(34); salonGorsel.Add(son); }
             if (salonGorsel == null) { kortZemin = new VisualElement(); kortZemin.AddToClassList("kort-zemin"); kortZemin.pickingMode = PickingMode.Ignore; kortZemin.generateVisualContent += KortCiz; zemin.Add(kortZemin); }
             zemin.RegisterCallback<GeometryChangedEvent>(e => ZeminYerlestir());
             var zi = new Image { image = Ikonlar.Gradyan, scaleMode = ScaleMode.StretchToFill }; zi.pickingMode = PickingMode.Ignore; zi.AddToClassList("tam"); zemin.Add(zi);
