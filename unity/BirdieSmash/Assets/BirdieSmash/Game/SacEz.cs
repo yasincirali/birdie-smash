@@ -1,6 +1,7 @@
 // Hacimli saç raket ve el değince ezilir (2026-12-22, VurusYolu.cs'in devamı). Yol başın dışına alındıktan sonra bile Afro, Disko Bulutu gibi
 // baştan 10 cm taşan saçlar hazırlıkta raketin yolunda duruyordu; raket saçın içinden geçiyor, saç kıpırdamıyordu. Şimdi raket kafası, sapı
-// ve elin saçın içine giren noktaları altındaki saçı başa doğru yumuşakça bastırır (kafatasına kadar), raket geçince saç geri kabarır.
+// ve elin saçın içine giren noktaları yalnız altındaki saçı başa doğru yumuşakça bastırır, raket geçince saç geri kabarır. Ezilme sınırlıdır
+// (saç kalınlığının EZ_ORAN'ına yumuşakça doyar, siluet korunur) ve zamanda yumuşaktır: ne bastırırken ne kabarırken tek karede atlar.
 // Yalnız görünüş ve yalnız temas sürerken çalışır: değmeyen karede bir uzaklık karşılaştırması, sonra özgün ağ geri takılır. Ağ kopyası
 // ilk değmede bir kez alınır, karede ayırma yok.
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace BirdieSmash.Game
 {
     public partial class PlayerView
     {
-        const float EZ_PAY = .10f, EZ_GEN = .50f, EZ_YUM = .40f, EZ_KAT = .12f, EZ_ALT = .07f, EZ_GERI = 9f;   // birim baş (~14 cm): raket payı, tam ezilen genişlik, yumuşak kenar, ezilen katmanın kalınlığı, kafatası üstünde kalan en az saç; geri kabarma (1/sn)
+        const float EZ_PAY = .10f, EZ_GEN = .30f, EZ_YUM = .40f, EZ_KAT = .12f, EZ_ORAN = .70f, EZ_ALT = .07f, EZ_BAS = 26f, EZ_GERI = 7f;   // birim baş (~14 cm): raket payı, tam ezilen genişlik, yumuşak kenar, ezilen katmanın kalınlığı, en çok ezilen pay, kafatası üstünde kalan en az saç; bastırma ve geri kabarma hızı (1/sn)
         MeshFilter ezF; Mesh ezAsil, ezAg; Vector3[] ezV, ezY, ezS; float[] ezR, ezE, ezUst; float ezMax; bool ezKuruldu, ezAcik; Transform ezAksesuar; string SacHazir;
         Vector3 ezMer, ezEn, ezBoy; readonly Vector3[] ezN = new Vector3[36]; readonly float[] ezNr = new float[36], ezNg = new float[36];
         public float TaniEz { get; private set; }   // bu karede en çok ezilme (birim baş), ekran turu için
@@ -24,7 +25,7 @@ namespace BirdieSmash.Game
                 if (SacHazir != null && Aksesuar.Hazir(SacHazir) != null && f.sharedMesh == Aksesuar.Hazir(SacHazir).mesh) { ezF = f; break; }
             }
             if (ezF == null) return; ezAsil = ezF.sharedMesh; ezV = ezAsil.vertices; int n = ezV.Length; ezY = new Vector3[n]; ezS = new Vector3[n]; ezR = new float[n]; ezE = new float[n]; ezUst = new float[n]; ezMax = 0;
-            for (int i = 0; i < n; i++) { var w = ezV[i] - SacAg.MERKEZ; float r = Mathf.Max(1e-5f, w.magnitude); ezY[i] = w / r; ezR[i] = r; ezUst[i] = Mathf.Max(0, r - SacAg.Kafatasi(ezY[i]) - EZ_ALT); if (r > ezMax) ezMax = r; }
+            for (int i = 0; i < n; i++) { var w = ezV[i] - SacAg.MERKEZ; float r = Mathf.Max(1e-5f, w.magnitude); ezY[i] = w / r; ezR[i] = r; ezUst[i] = Mathf.Max(1e-4f, (r - SacAg.Kafatasi(ezY[i]) - EZ_ALT) * EZ_ORAN); if (r > ezMax) ezMax = r; }
             var mf = kafa.GetComponent<MeshFilter>(); var b = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds : new Bounds(Vector3.zero, new Vector3(.2f, .26f, .01f)); Vector3 e = b.extents; ezMer = b.center;
             // raket kafasının iki geniş ekseni (ince eksen kordaj düzleminin dikidir)
             if (e.x <= e.y && e.x <= e.z) { ezEn = Vector3.up * e.y; ezBoy = Vector3.forward * e.z; } else if (e.y <= e.z) { ezEn = Vector3.right * e.x; ezBoy = Vector3.forward * e.z; } else { ezEn = Vector3.right * e.x; ezBoy = Vector3.up * e.y; }
@@ -55,10 +56,10 @@ namespace BirdieSmash.Game
                 }
             }
             if (ezSay == 0 && !ezAcik) { TaniEz = 0; return; }
-            float son = dt > 0 ? Mathf.Exp(-dt * EZ_GERI) : 0, en = 0;
+            float bas = dt > 0 ? 1 - Mathf.Exp(-dt * EZ_BAS) : 1, geri = dt > 0 ? 1 - Mathf.Exp(-dt * EZ_GERI) : 1, en = 0;
             for (int i = 0; i < ezV.Length; i++)
             {
-                float r = ezR[i], ez = ezE[i] * son; Vector3 y = ezY[i];
+                float r = ezR[i], ez = 0, eski = ezE[i]; Vector3 y = ezY[i];
                 for (int j = 0; j < ezSay; j++)
                 {
                     float x = r - ezNr[j] + EZ_KAT; if (x <= 0) continue; float c = y.x * ezN[j].x + y.y * ezN[j].y + y.z * ezN[j].z; if (c <= .5f) continue;
@@ -66,7 +67,8 @@ namespace BirdieSmash.Game
                     float t = dik <= EZ_GEN ? 1 : 1 - (dik - EZ_GEN) / EZ_YUM; t = t * t * (3 - 2 * t);
                     float g = (x - EZ_KAT * x / (EZ_KAT + x)) * t; if (g > ez) ez = g;   // x → KAT·x/(KAT+x): katmanların sırası korunur, hepsi raketin altında kalır
                 }
-                if (ez > ezUst[i]) ez = ezUst[i];   // ten görünmesin: kafatasının üstünde ince bir saç kalır
+                if (ez > 0) ez = ezUst[i] * (1 - Mathf.Exp(-ez / ezUst[i]));   // sınıra yumuşakça doyar: ten görünmez, saçın biçimi kaybolmaz
+                ez = eski + (ez - eski) * (ez > eski ? bas : geri);
                 ezE[i] = ez; if (ez > en) en = ez; float q = r - ez; ezS[i] = SacAg.MERKEZ + y * q;
             }
             TaniEz = en;
