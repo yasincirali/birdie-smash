@@ -98,7 +98,7 @@ namespace BirdieSmash.Game
             Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti(); Ayar.KOZ[Kozmetik.AYAK] = "yok"; root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(60);
             foreach (var a in AYK_YENI) { Ayar.KOZ[Kozmetik.AYAK] = a; root.GorunumDegisti(); if (root.ekran != Ekran.Oyun) { root.StartMatch(false, false, false); root.GirisAtla(); } yield return Bekle(25); yield return Cek("m_" + a); } Ayar.KOZ[Kozmetik.AYAK] = "yok"; root.GorunumDegisti();
             botAcik = false; root.AnaMenu(); yield return Bekle(10); var ui = root.ui;
-            if (ui != null && Ayar.gear != null) { ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(Kozmetik.AYAK); yield return Bekle(60); yield return Cek("f_dolap_izgara"); foreach (var a in new[] { "ordek_terlik", "roket", "cizme" }) { ui.KarakterDene(Kozmetik.AYAK, a); yield return Bekle(30); yield return Cek("f_dolap_" + a); } ui.KarakterDene(Kozmetik.AYAK, null); yield return Bekle(5); }
+            if (ui != null && Ayar.gear != null) { ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_AYK); yield return Bekle(60); yield return Cek("f_dolap_izgara"); foreach (var a in new[] { "ordek_terlik", "roket", "cizme" }) { ui.KarakterDene(Kozmetik.AYAK, a); yield return Bekle(30); yield return Cek("f_dolap_" + a); } ui.KarakterDene(Kozmetik.AYAK, null); yield return Bekle(5); }
             sb.AppendLine("bitti"); yaz();
         }
         IEnumerator SirtTuru()
