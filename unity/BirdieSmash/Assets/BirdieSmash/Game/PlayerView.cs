@@ -384,9 +384,14 @@ namespace BirdieSmash.Game
                 if (anim != null && anim["idle"] != null) Sample("idle", 0, null, 0, 1);
                 Calibrate(); AltKatmanKur(); if (!hakem) BasKur();
                 // 2026-11-14: hazır ağlı saç (karakter.json sac_model[].aks) şapkasızken kafaya takılır; şapkayla Varyant kısa kesimi açar
-                var sacOge = gor.sacModel != null ? Kozmetik.Bul(Kozmetik.SAC, gor.sacModel) : null;
-                string sacAks = !hakem && sacOge != null && !Aksesuar.Var(gor.sapka) ? sacOge.aks : null;
-                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, sacAks, hv != null ? hv.aks : null);
+                // 2026-12-22: tel dokulu saçlar (s_*) SacAg ile; şapkanın altında kısalır ya da başa yatar. İnsan başına göre modellendi: maskotta takılmaz.
+                var sc = hakem || modelAd != "oyuncak" ? new SacAg.Secim() : SacAg.Sec(gor.sacModel, gor.sapka); System.Action<Transform> yeniSac = null;
+                if (SacAg.Yeni(sc.aks))
+                {
+                    var sr = gor.sac ?? (gor.sacModel == "sprint" ? Kit.Hex(PrefabAdi == "oyuncak_kadin" ? KADIN_SAC : SPRINT_LACIVERT) : tipMeta != null && !string.IsNullOrEmpty(tipMeta.sacRenk) ? Kit.Hex(tipMeta.sacRenk) : Kit.Hex("#2b1d14"));
+                    string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp);
+                }
+                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, Aksesuar.Var(gor.sapka) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
@@ -918,7 +923,7 @@ namespace BirdieSmash.Game
                 else if (tag == "ayakkabi" && bas.StartsWith("ayk_")) ayk[bas.Substring(4)] = t.gameObject;
             }
             // Seçim yoksa (hakem, eski çağrı) ya da seçilen parça bu FBX'te yoksa tipin varsayılanı (sözleşme §6.2: _clips.json tip).
-            string sm = g.sacModel; if (Aksesuar.Var(g.sapka) && sm != null && (Aksesuar.HACIMLI.Contains(sm) || Aksesuar.AksSac(sm))) sm = "kisa";   // şapkanın altında hacimli saç (ve hazır ağlı saç) kısa kesime döner
+            string sm = g.sacModel; if (SacAg.Sec(sm, g.sapka).parcaGizle) sm = "kel";   // şapkanın altında saç parçası yerine SacAg'nin şapka altı kesimi
             var so = sm != null ? Kozmetik.Bul(Kozmetik.SAC, sm) : null; var sv = Kozmetik.Oge(Kozmetik.SAC, null);
             string sacVars = tipMeta != null && !string.IsNullOrEmpty(tipMeta.sac) ? tipMeta.sac : sv != null ? sv.varlik : null;
             string acik = VaryantAc(sac, so != null ? so.varlik : sacVars, so != null && so.varlik == null, sacVars); AcikSac = acik;
@@ -1008,7 +1013,7 @@ namespace BirdieSmash.Game
         // atlasının bir hücresinden okuyordu, tutam başına ~20×30 px düşüyordu. Şimdi ağ (tool/karakter/sprint/sac_kur.py) tutam boyunca UV
         // taşır, tel dokusu tool/karakter/sprint/sac_doku.py'den gelir: seçili renk × gri doku; "Modelin rengi" = lacivert + camgöbeği tutamlı doku.
         // Tel normali parlamayı tellere böler (bloom ya da ek ışık yok). Dört beden tipinde aynı malzeme: modelin _boya dokusuna bağlı değil.
-        static readonly Dictionary<string, Material> sprintSacM = new Dictionary<string, Material>(); const float SPRINT_SAC_PARLAK = .4f; const string KADIN_SAC = "#7a4a2c";   // kadın halinde "Modelin rengi": dosyadaki kestane (Ponytail_Chestnut), saçın tamamında
+        static readonly Dictionary<string, Material> sprintSacM = new Dictionary<string, Material>(); const float SPRINT_SAC_PARLAK = .4f; const string KADIN_SAC = "#7a4a2c", SPRINT_LACIVERT = "#2f4270";   // kadın halinde "Modelin rengi": dosyadaki kestane (Ponytail_Chestnut), saçın tamamında
         static Material SprintSacMalzeme(Color? c, bool parla)
         {
             string k = (c.HasValue ? ColorUtility.ToHtmlStringRGBA(c.Value) : "model") + (parla && c.HasValue ? "p" : ""); Material m;
