@@ -611,10 +611,13 @@ namespace BirdieSmash.Game
         // (#f6d7c3) kırmızı fazlası ışığın mavi fazlasıyla birebir sıfırlanıyor, yüz kül grisi çıkıyordu (Dolap r532: doygunluk .21 → .02;
         // Güçlü ve Uzun'un kendi teni 221,179,151 de aynı). Seçilen ton bir "ekranda görünecek renk": boyaya ışığın tersiyle yazılır,
         // parlaklığı korunur. Sprint'in kendi rengi doygun, ona dokunulmaz; kürk (tenDuz) ton değil, aynen.
-        static readonly Color TEN_ISIK = new Color(.879f, 1.024f, 1.096f);   // ışığın rengi, %85 ağırlıkla (tamı kortun sıcak lambasında turuncuya kaçar)
+        // Güç tonun solukluğuna göre: soluk tonda (doygunluk .25 altı) tam, doygun tonda yarıya yakın; ton açısı kaymasın (r573'te tam
+        // güçle bronz ve esmer 4° kızarmıştı), yeşil kanala dokunulmaz.
+        static readonly Color TEN_ISIK = new Color(.879f, 1, 1.11f);
         public static Color TenIsik(Color c)
         {
-            var o = new Color(c.r / TEN_ISIK.r, c.g / TEN_ISIK.g, c.b / TEN_ISIK.b);
+            float mx = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), doy = mx > 0 ? (mx - Mathf.Min(c.r, Mathf.Min(c.g, c.b))) / mx : 0, g = Mathf.Lerp(1, .45f, Mathf.Clamp01((doy - .25f) / .25f));
+            var o = new Color(c.r / Mathf.Lerp(1, TEN_ISIK.r, g), c.g, c.b / Mathf.Lerp(1, TEN_ISIK.b, g));
             float k = Mathf.Min((.299f * c.r + .587f * c.g + .114f * c.b) / Mathf.Max(.01f, .299f * o.r + .587f * o.g + .114f * o.b), .99f / Mathf.Max(o.r, .01f)); return new Color(o.r * k, o.g * k, o.b * k, 1);
         }
         Color? TenAtlasi(Gorunum g)
