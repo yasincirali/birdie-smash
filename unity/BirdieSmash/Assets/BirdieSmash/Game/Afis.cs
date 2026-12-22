@@ -46,7 +46,7 @@ namespace BirdieSmash.Game
         // konumuna Ek() ile çevrilir (x ve yön işareti döner). r16–r17'de sen sağda, rakip solda çıkıyordu.
         static Vector3 Ek(Vector3 v) { return new Vector3(-v.x, v.y, v.z); }
         public RenderTexture rt; Camera kam; PlayerView ben, rakip; string benAnah, rakipAnah; float ph;
-        Light konturRakip, konturBen;
+        Light konturRakip, konturBen; public Light anahtar, dolgu;
 
         public static Afis Build(Transform root)
         {
@@ -54,25 +54,27 @@ namespace BirdieSmash.Game
             a.rt = YeniRt(640, 748);   // ilk boy; Oyna sekmesi yerleşince Cozunurluk kutunun piksel boyuna getirir (Vitrin notu)
             var cg = new GameObject("afis_kamera"); cg.transform.SetParent(g.transform, false); a.kam = cg.AddComponent<Camera>();
             a.kam.targetTexture = a.rt; a.kam.clearFlags = CameraClearFlags.SolidColor; a.kam.backgroundColor = new Color(0, 0, 0, 0);
-            a.kam.fieldOfView = ACI; a.kam.nearClipPlane = .1f; a.kam.farClipPlane = 15; a.kam.enabled = false; a.kam.allowHDR = false;
+            a.kam.fieldOfView = ACI; a.kam.nearClipPlane = 2; a.kam.farClipPlane = 10; a.kam.enabled = false; a.kam.allowHDR = false;
             cg.transform.position = YER + Ek(KAMERA); cg.transform.rotation = Quaternion.LookRotation(Ek(BAKIS) - Ek(KAMERA));
             // Işıklar: önden sol yumuşak anahtar (salon tavan lambaları buraya ulaşmaz), arkadan kontur: rakibe mercan (rakip
             // rengi, a-rival drop-shadow), sana hafif limon (senin taraf). Menzil kısa: yalnız kendi figürünü boyar.
             // r16: tam arkadan kontur Standard gölgelendiricide görünmüyordu (Fresnel kenar ışığı yok, yalnız sırtı boyar);
             // dış yana ve hafif geriye alındı, güç arttı: kameraya bakan kenar mercan/limon parlar.
-            Isik(g.transform, "afis_anahtar", YER + Ek(new Vector3(-2.2f, 2.6f, 3.2f)), Color.white, 1.25f, 10);
+            a.anahtar = Isik(g.transform, "afis_anahtar", YER + Ek(new Vector3(-2.2f, 2.6f, 3.2f)), ANAHTAR, ANAHTAR_GUC, 10);
             // 2026-10-27 yön C: rakip konturu orkide (UiKok.RAKIP; mercan birincil eylemin turuncu ailesine düşüyordu), sana limon
             // (UiKok.LIMON, C'nin kırılmış limonu). Güçler aynı: orkide mercandan biraz açık, kontur yine okunur.
             a.konturRakip = Isik(g.transform, "afis_kontur_rakip", YER + Ek(RAKIP + new Vector3(1.25f, 1.45f, -.35f)), UiKok.RAKIP, KONTUR_RAKIP, 2.6f);
             // 2026-10-31 (inceleme 31 Eki 12:10, r86 menu_13_oyna): yüzler zeminden koyu kalıyordu (anahtar sol üstte, yüzler
             // 3/4 sağa dönük). Önden, kameranın hafif altından zayıf beyaz dolgu; menzil afiş figürleriyle sınırlı, konturlar aynı.
-            Isik(g.transform, "afis_dolgu", YER + Ek(new Vector3(KAMERA.x, .75f, 3.2f)), Color.white, .55f, 7);
+            a.dolgu = Isik(g.transform, "afis_dolgu", YER + Ek(new Vector3(KAMERA.x, .75f, 3.2f)), DOLGU, DOLGU_GUC, 7);
             a.konturBen = Isik(g.transform, "afis_kontur_ben", YER + Ek(BEN + new Vector3(-1.2f, 1.5f, -.35f)), UiKok.LIMON, KONTUR_BEN, 2.4f);
             g.SetActive(false); return a;
         }
         static RenderTexture YeniRt(int w, int h)
         {
-            return new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32) { name = "afis", antiAliasing = Kalite.Basamak > 0 ? 2 : 1, memorylessMode = RenderTextureMemoryless.MSAA | RenderTextureMemoryless.Depth };   // çok örnekli tampon karo belleğinde
+            // 2026-12-23: 16 bit derinlik ve .1 m yakın düzlemde iris göz akıyla titreşiyordu (z çakışması: gözbebeği çizgili, beyazımsı);
+            // 24 bit, yakın düzlem 2 m. Kenar yumuşatma Dolap vitriniyle aynı (4×): saç ve kol kenarı tırtıklıydı.
+            return new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "afis", antiAliasing = Kalite.Basamak == 2 ? 4 : Kalite.Basamak == 1 ? 2 : 1, memorylessMode = RenderTextureMemoryless.MSAA | RenderTextureMemoryless.Depth };   // çok örnekli tampon karo belleğinde
         }
         // 2026-10-31 (inceleme 31 Eki 12:10 madde 1): RT sabit 640×748 idi; kahraman alanı 3× ekranda ~1,75 kat büyütülüp
         // bulanıklaşıyordu (Dolap vitrinindeki sorunun aynısı). RT artık kutunun ekran pikseli boyunda, en-boy 640:748 sabit
@@ -227,6 +229,8 @@ namespace BirdieSmash.Game
             kam.transform.position = YER + k; kam.transform.rotation = Quaternion.LookRotation(b - k);
         }
         const float KONTUR_BEN = 4.2f, KONTUR_RAKIP = 6.5f;
+        // 2026-12-23: figürler menüdeki kahramana göre karanlıktı (yanak 106, kahraman anahtarı 2.1 ve sıcak beyaz). Aynı sıcak ton, aynı yön.
+        public static Color ANAHTAR = new Color(1f, .93f, .84f), DOLGU = new Color(1f, .96f, .9f); public static float ANAHTAR_GUC = 2.1f, DOLGU_GUC = .9f;
         static float Agirlik(float t, float d) { return t < 0 ? 0 : Mathf.Clamp01(Mathf.Min(t / .2f, (d - t) / .3f)); }
         // Durağan afiş çizilmez (2026-10-27 performans turu 2): hareketi azaltta figürler durur (ph ilerlemez, ShowPoz örneklemez)
         // ama kamera her karede iki derili figürü üç piksel ışıkla 640×748 MSAA RT'ye yeniden çiziyordu. Poz ya da figür

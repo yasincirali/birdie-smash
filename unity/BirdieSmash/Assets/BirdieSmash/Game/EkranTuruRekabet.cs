@@ -82,6 +82,15 @@ namespace BirdieSmash.Game
                 }
                 rap.AppendLine("video sahne bitti " + g + " " + mdl + " kare " + no);
             }
+            // Işık düzeyleri, telefon pikselinde (3×): anahtar / dolgu; üç rakip ve bir maskot. İlk sütun eski ışık.
+            yield return Boyut(1170, 2532);
+            foreach (var (g, mdl) in new[] { (0, ""), (1, ""), (5, ""), (3, "kedi") })
+            {
+                Ayar.model = mdl == "" ? m0 : mdl; RekabetBasamak(g); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30);
+                foreach (var (a, d) in new[] { (1.25f, .55f), (1.7f, .8f), (2.1f, .9f), (2.1f, 1.3f) })
+                { af.anahtar.intensity = a; af.dolgu.intensity = d; af.Rek.Oynat("gozum", true); yield return RekabetIlerle(af, 1.5f); yield return Cek("rk_isik_" + g + "_" + Mathf.RoundToInt(a * 100) + "_" + Mathf.RoundToInt(d * 100)); }
+                af.anahtar.intensity = Afis.ANAHTAR_GUC; af.dolgu.intensity = Afis.DOLGU_GUC;
+            }
             Ayar.model = m0; RekabetBasamak(1); ui.Kirlet(); yield return RekabetSure(ui, af);
             Ayar.ilerleme = p0; Ayar.dil = d0; Ayar.reduce = r0; af.TaniDt = -1; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
         }
