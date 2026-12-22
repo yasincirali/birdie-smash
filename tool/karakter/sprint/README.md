@@ -51,3 +51,13 @@ python3 -I tool/karakter/sprint/tip_sac.py <TIP.fbx> /tmp/sp/oyuncak.fbx /tmp/sp
 - **`sac_kur.py`:** tutam, kabuk ve kütleyi eğriyle sıklaştırır; UV tutam boyunca, aynalı (dikişsiz). Malzeme adı `sp_sac`.
 - **Unity:** `PlayerView.SprintSacMalzeme` (gri × seçilen renk; seçim yoksa `_renk`), `BaskiMalzeme` (formanın üstüne ikinci malzeme, Standard cutout).
 - `fbx.py` çıktısı artık ara adımdır: sıfırdan üretimde `fbx.py` → `bilek_onar.py` → `kalite.py` → `tip_sac.py`.
+## Kadın hali (2026-12-22, yasin: "Kadın versiyonu da buraya ekle", kaynak dosyası Birdie_Smash_Female.glb)
+- "Atletik kadın" tipi (`oyuncak_kadin`) Sprint'in kadın haline geçti. Yasin'in dosyasında 53 kemik ve 47 klip Sprint III ile birebir
+  (klip farkı 0), atlas aynı; yüz, gövde, forma, kol, bacak ve bant kadın biçiminde (en çok 3,9 cm fark, gövdede).
+- Saç: dosyadaki gibi Sprint saçı + at kuyruğu (3840 üçgen, sadeleştirme yok). At kuyruğu dosyada ayrı düz renk malzemeydi; oyunda tek
+  `sp_boya` malzemesi için `kadin_hazir.py` onu atlasın saç hücresine UV'ler. Kadın atlasında saç hücreleri kestane (at kuyruğunun
+  rengi), "Modelin rengi" seçiliyken saçın tamamı kestane.
+- Yol: `kadin_hazir.py` → `fbx.py` (taban eski erkek FBX, ORAN'da saç yok) → `doku.py` (`oyuncak_kadin_govde/_boya`) → `bilek_onar.py`
+  (erkekle aynı sonuç, kemik farkı 0).
+- `carpisma.json` `oyuncak_kadin` yeniden ölçüldü; bant ölçüsü erkekle aynı (kafatası değişmedi); boy .87 (eski kadın tipi gibi).
+  Yüz ön yüzeyi 6–7 mm geride: Aksesuar göz kapağı ve ağız z'si buna göre.

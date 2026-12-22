@@ -342,6 +342,13 @@ namespace BirdieSmash.Game
                 if (model == "oyuncak" && KOZ[Kozmetik.TIP] == "atlet" && KOZ[Kozmetik.SAC] == "kisa" && Kozmetik.Bul(Kozmetik.SAC, "sprint") != null) KOZ[Kozmetik.SAC] = "sprint";
                 PlayerPrefs.SetInt("tuytop_sprint_sac", 1);
             }
+            // 2026-12-22 (yasin: "Kadın versiyonu da buraya ekle"): Atletik kadın da Sprint'in kadın hali oldu; eski varsayılan At kuyruğu'nda
+            // duran kadın oyuncu bir kez Sprint saçına (kadın modelde Sprint'in at kuyruğu) geçer; Dolap'tan geri dönebilir, bir daha dokunulmaz.
+            if (PlayerPrefs.GetInt("tuytop_sprint_kadin_sac", 0) == 0)
+            {
+                if (model == "oyuncak" && KOZ[Kozmetik.TIP] == "kadin" && KOZ[Kozmetik.SAC] == "atkuyrugu" && Kozmetik.Bul(Kozmetik.SAC, "sprint") != null) KOZ[Kozmetik.SAC] = "sprint";
+                PlayerPrefs.SetInt("tuytop_sprint_kadin_sac", 1);
+            }
             AYK_GOR = gv != null ? Json.Str(gv, "ayk_gor", "taban") : "taban";
             GearHesap();
             Kaydet();
