@@ -118,6 +118,42 @@ namespace BirdieSmash.Game
             rap.AppendLine(s2);
         }
 
+        // Bir ölçekte, bir sayfada: hızlı (1,37 pt/kare) ve yavaş (0,3 pt/kare) kaydırmada başvuru yazısının ekran pikseli konumu her kare.
+        // Kesirli konum oranı, kare başı piksel adımı (en az/en çok; beklenen 1,37 × ölçek), durduğu kare (takılma). video: yavaş kaydırma
+        // karelerinden yazı bölgesinin kırpıntısı (önce/sonra videosu buluttan sonra birleştirilir).
+        IEnumerator TitremeOlcek(string ad, bool acik, bool video)
+        {
+            UiKok.PikselPayiAcik = acik; var k = root.ui.KokEleman; float pp = k.layout.width > 1 ? Screen.width / k.layout.width : 1;
+            ScrollView sv = null; float svH = 0; k.Query<ScrollView>().ForEach(s => { if (s.panel != null && s.resolvedStyle.display != DisplayStyle.None && s.worldBound.height > svH && s.verticalScroller.highValue > 60) { sv = s; svH = s.worldBound.height; } });
+            if (sv == null) { rap.AppendLine("titreme ölçek " + ad + " · kaydırılacak içerik yok"); yield break; }
+            var cc = sv.contentContainer; TextElement ref_ = null; foreach (var t in TtYazilar()) if (cc.Contains(t) && t.worldBound.y > sv.worldBound.y + svH * .55f) { ref_ = t; break; }
+            if (ref_ == null) { rap.AppendLine("titreme ölçek " + ad + " · başvuru yazısı yok"); yield break; }
+            string[] tur = { "hızlı", "yavaş" }; float[] adim = { 1.37f, .3f };
+            for (int ti = 0; ti < 2; ti++)
+            {
+                sv.scrollOffset = Vector2.zero; yield return Bekle(4); float once = ref_.worldBound.y * pp; int kes = 0, dur = 0, n = 0; float enAz = 999, enCok = 0, top = 0;
+                for (int f = 1; f <= 60; f++)
+                {
+                    sv.scrollOffset = new Vector2(0, f * adim[ti]); yield return null;
+                    if (video && ti == 1) yield return TitremeKirp(ad + (acik ? "_sonra_" : "_once_") + f.ToString("00"), ref_, pp);
+                    float y = ref_.worldBound.y * pp, d = once - y; once = y; n++; top += d;
+                    if (Mathf.Abs(y - Mathf.Round(y)) > .01f) kes++; if (Mathf.Abs(d) < .01f) dur++; enAz = Mathf.Min(enAz, d); enCok = Mathf.Max(enCok, d);
+                }
+                rap.AppendLine("titreme ölçek " + ad + " " + (acik ? "düzeltme AÇIK" : "düzeltme kapalı") + " · ölçek " + pp.ToString("0.000") + " px/nokta · " + tur[ti] + " " + adim[ti].ToString("0.00") + " pt/kare (beklenen " + (adim[ti] * pp).ToString("0.00") + " px) · kesirli piksel %" + (100f * kes / n).ToString("0") + " · kare başı adım " + enAz.ToString("0.00") + "–" + enCok.ToString("0.00") + " px, ortalama " + (top / n).ToString("0.00") + " · duran kare " + dur + "/" + n);
+            }
+            sv.scrollOffset = Vector2.zero; yield return Bekle(3);
+        }
+        // Kare sonunda ekranın başvuru yazısı çevresindeki bölgesi (ekran pikseli, büyütmesiz) PNG.
+        IEnumerator TitremeKirp(string ad, TextElement t, float pp)
+        {
+            yield return new WaitForEndOfFrame();
+            var tam = ScreenCapture.CaptureScreenshotAsTexture(); if (tam == null) yield break;
+            int w = Mathf.Min(tam.width, 640), h = 240; int x0 = 0, yUst = Mathf.Clamp(Mathf.RoundToInt(t.worldBound.y * pp) - 60, 0, tam.height - h);
+            int y0 = tam.height - yUst - h;   // dokuda y aşağıdan
+            var kr = new Texture2D(w, h, TextureFormat.RGB24, false); kr.SetPixels(tam.GetPixels(x0, y0, w, h)); kr.Apply();
+            File.WriteAllBytes(Path.Combine(dir, "titreme_video_" + ad + ".png"), kr.EncodeToPNG()); Destroy(kr); Destroy(tam);
+        }
+
         IEnumerator TitremeTuru()
         {
             Ayar.antrenman = true; var ui = root.ui; if (ui == null) yield break; ui.Kirlet(); yield return Bekle(30);
@@ -136,16 +172,29 @@ namespace BirdieSmash.Game
             yield return TitremeSekme("oyna", Sekme.Oyna, null);
             yield return TitremeSekme("dolap", Sekme.Soyunma, null);
             Kalite.TestHedef = 0;
+            // Telefon ölçeklerinde hızlı ve yavaş kaydırma, düzeltme kapalı/açık (koordinatör: 3,22 iPhone 16 Pro, 3,0 ve 2,0).
+            int w0 = Screen.width, h0 = Screen.height;
+            foreach (var bo in new[] { new Vector2Int(1206, 2622), new Vector2Int(1125, 2436), new Vector2Int(750, 1624) })
+            {
+                yield return Boyut(bo.x, bo.y); ui.Kirlet(); yield return Bekle(20);
+                foreach (var sayfa in new[] { Sekme.Kariyer, Sekme.Soyunma })
+                {
+                    ui.SekmeAc(sayfa); yield return Bekle(40);
+                    foreach (bool acik in new[] { false, true }) yield return TitremeOlcek((sayfa == Sekme.Kariyer ? "kariyer" : "dolap") + "_" + bo.x, acik, bo.x == 1206 && sayfa == Sekme.Kariyer);
+                }
+            }
+            UiKok.PikselPayiAcik = true; yield return Boyut(w0, h0); ui.Kirlet(); yield return Bekle(20);
             // Kahraman smaç pozu (temas anı, u .50): önden (yön 0) ve bantta kullanılan üç çeyrek (yön 40), iki model, dört smaç hareketi.
             string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ);
-            foreach (var mdl in new[] { "oyuncak|atlet", "kedi|" })
-                foreach (var sm in new[] { "duz", "yay", "makas", "donerek" })
+            foreach (var mdl in new[] { "oyuncak|atlet", "oyuncak|kadin", "kedi|", "hamambocegi|" })
+                foreach (var sm in new[] { "duz", "yay" })
                     foreach (var yon in new[] { 0f, 40f })
-                    {
-                        var par = mdl.Split('|'); Kahraman.TestYon = yon; var g = KhGor(par[0], par[1]);
-                        var t = KhCiz("titreme_kahraman_" + par[0] + "_" + sm + "_yon" + (int)yon, () => Kahraman.Deneme(g, Kahraman.Poz.Smac, sm)); if (t != null) Destroy(t); yield return null;
-                    }
-            Kahraman.TestYon = float.NaN; Ayar.model = m0; foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value;
+                        foreach (var sinir in new[] { 180f, -1f })
+                        {
+                            var par = mdl.Split('|'); Kahraman.TestYon = yon; Kahraman.TestBasSinir = sinir; var g = KhGor(par[0], par[1]);
+                            var t = KhCiz("titreme_kahraman_" + par[0] + par[1] + "_" + sm + "_yon" + (int)yon + (sinir > 0 ? "_once" : "_sonra"), () => Kahraman.Deneme(g, Kahraman.Poz.Smac, sm)); if (t != null) Destroy(t); yield return null;
+                        }
+            Kahraman.TestYon = float.NaN; Kahraman.TestBasSinir = -1; Ayar.model = m0; foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value;
         }
     }
 }

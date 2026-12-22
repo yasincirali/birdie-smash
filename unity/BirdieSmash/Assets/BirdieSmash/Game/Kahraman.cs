@@ -39,6 +39,11 @@ namespace BirdieSmash.Game
         // 2026-12-22 (yasin ekranı, Şampiyon yolu: "bilek fazla kırık"): .46 temastan hemen önceydi, raket başın arkasında, bilek kanca
         // gibi geriye bükük. Tarama r566 (u .40–.66, dört smaç, iki model): .50 temas anı, kol yukarı uzanmış, bilek düz; yüz yine görünür.
         const float SMAC_U = .50f, SMAC_YON = 40, SMAC_BAKIS = -8;   // temas anı (.47), üç çeyrek yön, kamera hafif üstten (yüz görünsün)
+        // 2026-12-22 (koordinatör, Yasin'in Şampiyon yolu ekranı): temasta baş tüye bakarken fazla geriye yatıyor, kapak sahnesinde yüz
+        // görünmüyor, kedide yalnız çene. Klibe dokunulmaz; yalnız menü kahramanında başın dikeyden sapması BAS_SINIR'a indirilir, fazlası
+        // yarı yarıya boyun ve baştan geri alınır (yüz hâlâ yukarı, topa bakar; önden okunur).
+        const float BAS_SINIR = 28;
+        public static float TestBasSinir = -1;
         const float SMAC_BAS = .35f;    // PlayerView.ShowSmac döngü başı (hazırlık)
         const string KAYIP = "nefes";
         const int KENAR = 3;            // kenar şeridi (piksel, 540 genişlikte)
@@ -168,6 +173,18 @@ namespace BirdieSmash.Game
             anahtar.renderMode = LightRenderMode.ForcePixel; anahtar.enabled = false;
         }
 
+        static void BasSinirla(Transform bas, Vector3 yerelUst, float sinir)
+        {
+            if (bas == null || yerelUst.sqrMagnitude < .5f || sinir >= 180) return;
+            Vector3 ust = bas.rotation * yerelUst; float a = Vector3.Angle(ust, Vector3.up); if (a <= sinir) return;
+            Vector3 eksen = Vector3.Cross(ust, Vector3.up); if (eksen.sqrMagnitude < 1e-6f) return; eksen.Normalize();
+            float fazla = a - sinir; var boyun = bas.parent;
+            if (boyun != null) boyun.rotation = Quaternion.AngleAxis(fazla * .5f, eksen) * boyun.rotation;   // yarısı boyundan
+            ust = bas.rotation * yerelUst; a = Vector3.Angle(ust, Vector3.up); if (a <= sinir) return;
+            eksen = Vector3.Cross(ust, Vector3.up); if (eksen.sqrMagnitude < 1e-6f) return;
+            bas.rotation = Quaternion.AngleAxis(a - sinir, eksen.normalized) * bas.rotation;   // kalanı baştan
+        }
+
         static Texture2D Ciz(PlayerView.Gorunum g, bool ben, Poz p, string id, bool okunur)
         {
             if (g == null) return null;
@@ -192,7 +209,12 @@ namespace BirdieSmash.Game
                 // üç çeyrek, kameraya dönük (yön 0 = kameraya); rakip ters yana; smaçta yan duruş
                 float yon = !float.IsNaN(TestYon) ? TestYon : !ben ? -26 : p == Poz.Smac ? SMAC_YON : 26;
                 if (!ben) { fig.ShowPoz(YER, yon, "idle", .25f); fig.AfisPoz(id, .8f, 1); }
-                else if (p == Poz.Smac) fig.ShowSmac(YER, yon, id, SMAC_BAS + (TestSmacU >= 0 ? TestSmacU : SMAC_U) / Match.JUMP_HIZ);
+                else if (p == Poz.Smac)
+                {
+                    var bk = fig.BasKemik; Vector3 basUst = bk != null ? Quaternion.Inverse(bk.rotation) * Vector3.up : Vector3.zero;   // kurulum duruşunda başın "yukarı"sı (dik)
+                    fig.ShowSmac(YER, yon, id, SMAC_BAS + (TestSmacU >= 0 ? TestSmacU : SMAC_U) / Match.JUMP_HIZ);
+                    BasSinirla(bk, basUst, TestBasSinir >= 0 ? TestBasSinir : BAS_SINIR);
+                }
                 else fig.ShowSevinc(YER, yon, id, p == Poz.Kayip ? .6f : SevincAn(id));
                 foreach (var r in fig.GetComponentsInChildren<Renderer>(true))
                     if (r.gameObject.name == "golge" || r.gameObject.name == "takim_disk" || r is TrailRenderer || r is ParticleSystemRenderer) r.enabled = false;
