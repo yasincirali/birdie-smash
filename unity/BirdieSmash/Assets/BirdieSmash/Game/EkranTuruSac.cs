@@ -15,27 +15,16 @@ namespace BirdieSmash.Game
             Ayar.model = "oyuncak"; Ayar.KOZ[Kozmetik.TIP] = "atlet"; Ayar.KOZ[Kozmetik.SAC] = "kisa"; Ayar.KOZ[Kozmetik.SAPKA] = "yok"; root.GorunumDegisti(); root.ModelDegisti();
             root.AnaMenu(); yield return Bekle(10); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20);
             VaryantTaban t = null; ui.KarakterAc(UiKok.KAR_SAC); yield return Bekle(30);
-            foreach (var o in Kozmetik.Liste(Kozmetik.SAC))
-            {
-                ui.KarakterDene(Kozmetik.SAC, o.id); yield return Bekle(12);
-                yield return SacKare("sac_" + o.id + "_on", 20); yield return SacKare("sac_" + o.id + "_yan", 90); yield return SacKare("sac_" + o.id + "_arka", 215);
-                VaryantSatir("sac=" + o.id, root.vitrin.Fig, null, SacBekle(o), null, ref t);
-            }
-            // Şapkaların saça oturması (SapkaOturus): bütün şapkalar üç saçla; saça oturanlar ve boyna inenler öbür bedenlerde de.
-            foreach (var id in new[] { "kisa", "kut_bob", "sprint" })
-            {
-                ui.KarakterDene(Kozmetik.SAC, id); foreach (var sp in Kozmetik.Liste(Kozmetik.SAPKA)) if (sp.id != "yok") { ui.KarakterDene(Kozmetik.SAPKA, sp.id); yield return Bekle(12); yield return SacKare("sac_sapka_" + sp.id + "_" + id, 20); }
-            }
             ui.KarakterDene(Kozmetik.SAC, "kisa");
-            foreach (var tip in new[] { "kadin", "guclu", "uzun" })
+            foreach (var tip in new[] { "atlet", "kadin", "guclu", "uzun" })
             {
                 ui.KarakterDene(Kozmetik.TIP, tip); foreach (var sp in new[] { "kep", "kedi", "fes", "kaktus", "tac", "mantar", "kirmizi_baslik", "hayalet", "balkabagi", "kapson", "demir", "ayi" }) { ui.KarakterDene(Kozmetik.SAPKA, sp); yield return Bekle(12); yield return SacKare("sac_sapkatip_" + sp + "_" + tip, 20); }
             }
-            ui.KarakterDene(Kozmetik.TIP, null);
-            ui.KarakterDene(Kozmetik.SAPKA, null); yield return Bekle(6);
-            string b0 = Ayar.gear.bant; Ayar.gear.bant = "ter"; Ayar.GearHesap(); root.GorunumDegisti(); yield return Bekle(10);
-            foreach (var id in new[] { "kazima", "afro", "pompadur", "iki_orgu", "ruzgar", "geriye" }) { ui.KarakterDene(Kozmetik.SAC, id); yield return Bekle(12); yield return SacKare("sac_bant_" + id, 20); }
-            Ayar.gear.bant = b0; Ayar.GearHesap(); ui.KarakterDene(Kozmetik.SAC, null); yield return Bekle(5); ui.SoyunmaSegment(0); yield return Bekle(5);
+            yield break;
+        }
+        IEnumerator SacTuruKalan()
+        {
+            var ui = root.ui; VaryantTaban t = null; yield return null;
             foreach (var c in new[] { new[] { "atlet", "afro" }, new[] { "kadin", "iki_orgu" }, new[] { "guclu", "pompadur" }, new[] { "uzun", "kazima" } })
             {
                 Ayar.KOZ[Kozmetik.TIP] = c[0]; Ayar.KOZ[Kozmetik.SAC] = c[1]; root.StartMatch(false, false, false); botAcik = false; yield return Bekle(45);
