@@ -17,7 +17,7 @@ namespace BirdieSmash.Game
         VisualElement OnlineBant(int sekme)
         {
             VisualElement b;
-            if (sekme == 0) b = GorselBant("k3_arena", L.T("Dereceli lig"), Derece.LigAdi, Derece.Ben.mac > 0 ? L.T("Sezon: {0}", Derece.SezonKalan()) : L.T("Çevrimiçi maçlarda ekipmanlar eşit"), Ikonlar.Kupa, true);
+            if (sekme == 0) b = GorselBant("k3_arena", L.T("Dereceli lig"), Derece.LigAdi, Derece.Ben.mac > 0 ? L.T("Sezon: {0}", Derece.SezonKalan()) : L.T("Çevrimiçi maçlarda ekipmanlar eşit"), Ikonlar.Kupa);   // r498: figürle "PLACEMENT MATCHES 0/5" 208 px'e sığmadı; lig bandı figürsüz
             else if (sekme == 1) b = GorselBant("k3_sonsuz", L.T("Oda"), L.T("Özel oda"), L.T("Kodu arkadaşına gönder"));
             else b = GorselBant("k3_arena", "Game Center", L.T("Arkadaşlar"), null, Ikonlar.Arkadas);
             b.AddToClassList("k3-bant--sayfa"); return b;
