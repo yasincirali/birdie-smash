@@ -34,9 +34,14 @@ if __name__ == '__main__':
     def bl(a): W = m.poz(a, F); return (np.linalg.inv(B2W) @ np.c_[W, np.ones(len(W))].T).T[:, :3]
     g = m.geo['sp_yuz__deri']; YV, YT = bl('sp_yuz__deri'), g['vi'][g['T']]; top = [0, 0]; ortak._lib(); mas = Pool(4).map(_g, [(p, None if k[0] == 'A' else YV[YT]) for k, p in P.items()], 1)
     for (k, p), maske in zip(P.items(), mas):
+        if k[0] == 'H':   # tepenin arkasında kabuk kafaya 0,2 mm yakın: ten ince çizgi olarak çıkıyordu (kafa orada paketin ölçtüğünden köşeli); 7 cm'lik yumuşak bölge 3 mm dışa
+            o = np.array([0, 0, .9]); d = p['V'] - o; w = np.clip(1 - np.linalg.norm(p['V'] - [0, -.108, .957], axis=1) / .07, 0, 1)
+            p['V'] = p['V'] + d / np.linalg.norm(d, axis=1)[:, None] * (.003 * w * w * (3 - 2 * w) * 1.)[:, None]
         T = p['T'][maske]; l, ters = np.unique(T, return_inverse=True); V = p['V'][p['vi'][l]]; N = p['N'][l]; U = p['UV'][l]
         an = np.c_[np.round(V * 1e6), np.round(N * 100), np.round(U * 1e4)]; _, ilk, yer = np.unique(an, axis=0, return_index=True, return_inverse=True); T2 = yer.ravel()[ters.reshape(-1, 3)]
         Vu = (M @ np.c_[V[ilk], np.ones(len(ilk))].T).T[:, :3]; Nu = N[ilk] @ B2W[:3, :3].T @ C[:3, :3]   # normal: çerçevenin eşit olmayan ölçeği oyunda geri uygulanır (M^T)
+        if k == 'A07':   # fincanlar kafadan 6 cm taşıyordu, geri koşuda raket ve üstten vuruşta kol içinden geçiyordu: oyunun eski kulaklığı kadar (±1,25) inceltilir
+            w = np.abs(Vu[:, 0]) > 1; Vu[w, 0] = np.sign(Vu[w, 0]) * (1 + (np.abs(Vu[w, 0]) - 1) * .5); Nu[w, 0] /= .5
         T2 = T2[:, [0, 2, 1]]   # x sağ, y yukarı, z ön sol elli: sarım ters çevrilir (Unity saat yönü ön yüz)
         fn = np.cross(Vu[T2[:, 1]] - Vu[T2[:, 0]], Vu[T2[:, 2]] - Vu[T2[:, 0]]); uyum = (np.einsum('ij,ij->i', fn, Nu[T2].sum(1)) > 0).mean()
         yaz2(AKS + ID[k] + '.bytes', 0, Vu, Nu, U[ilk], T2); top[0] += len(p['T']); top[1] += len(T2)

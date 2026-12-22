@@ -19,7 +19,7 @@
   {"id": "robot", "ad": "Robot", "sv": 18, "fiyat": 1250}
 ],
 "sac_model": [
-  {"id": "sprint",    "ad": "Sprint",       "sv": 1,  "fiyat": 0,   "varlik": "sprint", "tepe": [0, 0.448, 0.068]},
+  {"id": "sprint",    "ad": "Sprint",       "sv": 1,  "fiyat": 0,   "varlik": "sprint", "tepe": [0, 0.448, 0.068], "tepe_kadin": 0.075, "tepe_uzun": 0.292},
   {"id": "kisa",      "ad": "Kısa kesim",   "sv": 1,  "fiyat": 0,   "varlik": "kisa", "tepe": [0, 0.142, 0.068]},
   {"id": "yan",       "ad": "Yandan ayrık", "sv": 1,  "fiyat": 0,   "varlik": "yan", "tepe": [0, 0.13, 0.068]},
   {"id": "atkuyrugu", "ad": "At kuyruğu",   "sv": 1,  "fiyat": 0,   "varlik": "atkuyrugu", "tepe": [0, -0.04, 0.068]},
@@ -28,7 +28,7 @@
   {"id": "topuz",     "ad": "Topuz",        "sv": 5,  "fiyat": 300, "varlik": "topuz", "tepe": [0, -0.038, 0.068]},
   {"id": "anime",     "ad": "Anime dikenli","sv": 6,  "fiyat": 350, "varlik": "anime", "tepe": [0, 0.124, 0.068]},
   {"id": "orgu",      "ad": "Örgülü",       "sv": 8,  "fiyat": 400, "varlik": "orgu", "tepe": [0, -0.058, 0.068]},
-  {"id": "afro",      "ad": "Afro",         "sv": 9,  "fiyat": 500, "varlik": "afro", "bant": false, "tepe": [0, 0.66, 0.068]},
+  {"id": "afro",      "ad": "Afro",         "sv": 9,  "fiyat": 500, "varlik": "afro", "bant": false, "tepe": [0, 0.66, 0.068], "tepe_uzun": 0.917},
   {"id": "rasta",     "ad": "Rasta",        "sv": 11, "fiyat": 550, "varlik": "rasta", "tepe": [0, -0.019, 0.068]},
   {"id": "mullet",    "ad": "Mullet",       "sv": 13, "fiyat": 800, "varlik": "mullet", "garip": true, "tepe": [0, 0.082, 0.068]},
   {"id": "mohikan",   "ad": "Mohikan",      "sv": 15, "fiyat": 1100, "varlik": "mohikan", "garip": true, "tepe": [0, -0.037, 0.068]},

@@ -1535,6 +1535,7 @@ static class BotMac
             { string y = "gunes", b = "yok"; if (Kozmetik.Tasi(ref y, ref b) || y != "gunes") Fail("gözlük taşınmamalı"); }
             var cp = S.Where(o => o.id.StartsWith("cp_")).ToArray(); if (cp.Length != 6 || cp.Any(o => o.aks != o.id || o.bant || !o.garip)) Fail("Court Pop: 6 saç, bant gizli");
             if (S.Any(o => o.tepe == null || o.tepe[1] < -.2f || o.tepe[1] > 1.2f)) Fail("her saçta şapka tepesi olmalı: " + string.Join(",", S.Where(o => o.tepe == null).Select(o => o.id).ToArray()));
+            { var sp = S.First(o => o.id == "sprint"); if (sp.tepeTip == null || !sp.tepeTip.ContainsKey("kadin") || !sp.tepeTip.ContainsKey("uzun")) Fail("Sprint saçının tepesi kadın ve uzun tipte ayrı"); }
             if (Kozmetik.Liste(Kozmetik.SAPKA).Count(o => o.sacli) != 3) Fail("saçın üstüne oturan 3 şapka");
         }
         // (1b) şapka ve yüz aksesuarı (2026-10-30): ilki "yok" ücretsiz varsayılan, en az 7 şapka ve 5 yüz, fiyat kuralı aynı

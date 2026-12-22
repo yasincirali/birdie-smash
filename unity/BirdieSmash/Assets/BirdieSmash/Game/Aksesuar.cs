@@ -33,7 +33,7 @@ namespace BirdieSmash.Game
         // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
         // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
         // oyuncunun saç rengini alır (SacBoya).
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, string biyik = null, string sacId = null, float yuzGeri = 0)
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null)
         {
             if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(biyik) && !Var(sacAks) && !Var(hayvan))) return null;
             Transform bas = null, goz = null;
@@ -74,7 +74,8 @@ namespace BirdieSmash.Game
                 if (so != null && so.sacli && sapka != "cp_bas")
                 {   // saçın ölçülmüş tepesine (karakter.json sac_model[].tepe; hayvan başında ve saçsız modelde kazıtılmış baş)
                     var se = Var(hayvan) ? null : Kozmetik.Bul(Kozmetik.SAC, sacId); if (se == null || se.tepe == null) se = Kozmetik.Bul(Kozmetik.SAC, "kel");
-                    var tk = new GameObject("tepe").transform; tk.SetParent(sk, false); if (se != null && se.tepe != null) tk.localPosition = new Vector3(se.tepe[0], se.tepe[1], se.tepe[2]); sk = tk;
+                    var tk = new GameObject("tepe").transform; tk.SetParent(sk, false); if (se != null && se.tepe != null) { float ty; if (tip == null || se.tepeTip == null || !se.tepeTip.TryGetValue(tip, out ty)) ty = se.tepe[1]; tk.localPosition = new Vector3(se.tepe[0], ty, se.tepe[2]); }
+                    sk = tk;
                 }
                 Sapka(sk, sapka, forma);
             }

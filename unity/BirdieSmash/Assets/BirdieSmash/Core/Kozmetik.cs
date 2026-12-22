@@ -24,7 +24,8 @@ namespace BirdieSmash.Core
     // (Resources/karakter/aks/<aks>.bytes; varlik o saçın altındaki taban saçı, null = kel). Bkz. Game/Aksesuar.Kur.
     // sacli (2026-12-22, Court Pop): saçın tepesine oturan şapka (ördek, tüy tacı, kulaklık); saç kısa kesime dönmez. tepe: saçta o şapkaların
     // oturduğu nokta, birim baş çerçevesinde (x, y, z), tool/karakter/court_pop/cevir.py ölçer; yoksa kazıtılmış başın tepesi.
-    public class KozmetikOge { public string id, ad, n, varlik, paket, nadir, renk, koleksiyon, aks; public int sv = 1, fiyat; public bool bant = true, garip, sacli; public float[] tepe; }
+    // tepeTip: aynı saçın yüksekliği başka olan beden tipinde (tepe_kadin, tepe_uzun) o noktanın y'si.
+    public class KozmetikOge { public string id, ad, n, varlik, paket, nadir, renk, koleksiyon, aks; public int sv = 1, fiyat; public bool bant = true, garip, sacli; public float[] tepe; public Dictionary<string, float> tepeTip; }
 
     // Rakibin görünüşü (stil.json gorunum). Boş alan = varsayılan (ilk öğe / modelin rengi).
     public class RakipGorunum { public string tip, sac, sacRenk, ten, ayakkabi, aykRenk, sapka; }
@@ -192,6 +193,12 @@ namespace BirdieSmash.Core
         }
         public static RakipGorunum Rakip(string stilId) { Yukle(); RakipGorunum r; return stilId != null && rakip.TryGetValue(stilId, out r) ? r : null; }
 
+        static Dictionary<string, float> TepeTip(Dictionary<string, object> d)
+        {
+            Dictionary<string, float> r = null;
+            foreach (var a in d.Keys) if (a.StartsWith("tepe_")) { if (r == null) r = new Dictionary<string, float>(); r[a.Substring(5)] = (float)Json.Num(d, a, 0); }
+            return r;
+        }
         static float[] Uclu(Dictionary<string, object> d, string k)
         {
             var l = d.ContainsKey(k) ? d[k] as List<object> : null; if (l == null) return null;
@@ -213,7 +220,7 @@ namespace BirdieSmash.Core
                         foreach (var yasak in new[] { "etki", "guc", "kontrol", "hiz", "tatli", "kosu", "enerji", "toparla", "yor", "uzanma", "jumpTatli" })
                             if (d.ContainsKey(yasak)) throw new InvalidOperationException("Birdie Smash: karakter.json " + k + " öğesinde güç alanı: " + yasak);
                         l.Add(new KozmetikOge { id = Json.Str(d, "id", "?"), ad = Json.Str(d, "ad", ""), n = Json.Str(d, "n", ""), varlik = Json.Str(d, "varlik", null), paket = Json.Str(d, "paket", null), nadir = Json.Str(d, "nadir", null), renk = Json.Str(d, "renk", null), koleksiyon = Json.Str(d, "set", null), aks = Json.Str(d, "aks", null),
-                            sv = (int)Json.Num(d, "sv", 1), fiyat = (int)Json.Num(d, "fiyat", 0), bant = Json.Bool(d, "bant", true), garip = Json.Bool(d, "garip", false), sacli = Json.Bool(d, "sacli", false), tepe = Uclu(d, "tepe") });
+                            sv = (int)Json.Num(d, "sv", 1), fiyat = (int)Json.Num(d, "fiyat", 0), bant = Json.Bool(d, "bant", true), garip = Json.Bool(d, "garip", false), sacli = Json.Bool(d, "sacli", false), tepe = Uclu(d, "tepe"), tepeTip = TepeTip(d) });
                     }
                 if (l.Count == 0 || l[0].fiyat != 0 || l[0].sv != 1) throw new InvalidOperationException("Birdie Smash: karakter.json " + k + " ilk öğesi ücretsiz ve Sv 1 olmalı (varsayılan)");
                 v[k == "tipler" ? TIP : k == "modeller" ? MODEL : k] = l.ToArray();

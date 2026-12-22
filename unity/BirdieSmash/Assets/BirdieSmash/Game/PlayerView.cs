@@ -389,7 +389,8 @@ namespace BirdieSmash.Game
                 var sacOge = gor.sacModel != null ? Kozmetik.Bul(Kozmetik.SAC, gor.sacModel) : null;
                 string sacAks = !hakem && sacOge != null && !Aksesuar.SacOrter(gor.sapka) ? sacOge.aks : null;
                 if (sacAks != null && sacAks.StartsWith("cp_") && modelAd != "oyuncak") sacAks = null;   // Court Pop saçı insan kafasını saran bir kabuk: maskot başına giydirilmez
-                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, sacAks, hv != null ? hv.aks : null, gor.biyik, AcikSacId(gor), PrefabAdi == "oyuncak_kadin" && bantMeta != null && bantMeta.r > .12f ? .045f : 0);   // Sprint kadın (bant r .134): yüz 6–7 mm geride
+                bool sprintKadin = PrefabAdi == "oyuncak_kadin" && bantMeta != null && bantMeta.r > .12f;   // Sprint kadın (bant r .134): yüz 6–7 mm geride, Sprint saçı alçak
+                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, sacAks, hv != null ? hv.aks : null, gor.biyik, AcikSacId(gor), sprintKadin ? .045f : 0, sprintKadin ? "kadin" : PrefabAdi == "oyuncak_uzun" ? "uzun" : null);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
