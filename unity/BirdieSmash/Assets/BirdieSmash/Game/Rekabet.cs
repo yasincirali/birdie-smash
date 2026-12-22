@@ -78,7 +78,7 @@ namespace BirdieSmash.Game
         // Duruşların kameraya göre sağ/sol farkı. Sağ el ikimizde de sağda: rakibin raketi aramızda, sol kolu kamera tarafında kalır.
         // Rakipte yüzünün önünden geçmemesi için sol kol yana açılır, raket de senin yüzüne uzanmasın diye dik durur ya da kendi
         // omzunun arkasına yatar. Sende raket yüzünün kamera tarafında: sağ el bir karış dışa. Dönüş ikimizde de kameraya doğru.
-        static readonly Dictionary<Durus, Durus> RAKIP_ES = RakipEs(DONUS, SASTI, TOZ, GUL, BAGIR, YETER);
+        static readonly Dictionary<Durus, Durus> RAKIP_ES = RakipEs(DONUS, SASTI, TOZ, GUL, BAGIR, YETER, YOK);
         static Dictionary<Durus, Durus> RakipEs(params Durus[] l)
         {
             var r = new Dictionary<Durus, Durus> { { CEVIR, new Durus(CEVIR).Sag(.56f, -.26f, .4f) }, { KUR, new Durus(KUR).Sol(-.62f, .3f, .3f).SolDirsek(-1, -.6f, 0) }, { DIL, new Durus(DIL).Sol(-.62f, .1f, .02f, 0, 1).Raket(.15f, .9f, .1f) },
@@ -90,6 +90,7 @@ namespace BirdieSmash.Game
         static Dictionary<Durus, Durus> BenEs(params Durus[] l)
         {
             var r = new Dictionary<Durus, Durus> { { YAN, YAN_BEN } };
+            foreach (var d in new[] { KAVUS, KOLLAR, RED, SANA, YAN }) { r[d] = new Durus(d == YAN ? YAN_BEN : d).Raket(-.45f, -.8f, .3f); }   // kavuşuk kolda raketin aşağı sarkar: ortada rakibin raketiyle üst üste binmesin
             foreach (var d in l) { var y = new Durus(d); y.v[Durus.RX] += .12f; y.v[Durus.RX + 2] -= .1f; if (d != CEVIR) y.v[Durus.RY] += .7f; r[d] = y; }
             return r;
         }
