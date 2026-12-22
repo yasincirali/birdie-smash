@@ -136,6 +136,9 @@ Kaynak: yasin 15 Kasım 2026. Amaç: oyuncu bir menüyü ilk açışta 3 saniyed
 
 ## 8. Renk
 
+> **2026-12-22 Konsept 03 güncellemesi** (yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menuleri revize et"; plan sayfası https://claude.ai/artifact/DjMUHtnSYXBwTYd6LD15cG). Bu bölümün rol tablosu yerinde durur, şu değerler değişti; ayrıntı §12'de:
+> zemin `--ink` #2659BE → koyu lacivert **#123576**; kart `--navy` #1E4699; üst çubuk `--ust` #092761; alt sekme çubuğu beyaz → **#091F4A**; birincil düğme mürekkep konturlu 3B → **düz sarı, altı koyu sarı 4 pt** (kural 3'ün "basılabilir = konturlu" maddesi birincil için kalktı; ikincil ince açık kenarlı). Vurgu renkleri (sarı, limon, orkide, altın) aynı.
+
 Palet **"Stadyum Pop"** (yasin 22 Kas 2026: "stadyum pop tan devam edelim, ama ai unslop olmalı gerçek bir tasarımcının elinden çıkmış bir ui ve ux tasarımı olmalı"; seçim sayfası `/mnt/project-files/birdie-smash/menu-tasarim-dilleri-2026-11-22/v4-gorsel-yonler.html`). Önceki "Gün Batımı Salonu" (27 Eki) ve Dünya Turu renkleri (22 Kas v3, reddedildi) bununla bitti. Değişken adları geriye uyum için aynı kaldı (`--sun` artık sarı, `--ink` mavi zemin).
 
 **Yön (beş satır):**
@@ -241,3 +244,24 @@ gezinme ve açılır panel, Brawl Stars iri simge ve bölmeli yerleşim, Apple H
    yalnız seçim/birincil eylem, kortta kullanılmaz. Parlama, nabız, beyaz flaş, gradyan yok; düz renk + yarı saydamlık. Çizgi
    1,5 pt, vurgu 2 pt, uçlar yuvarlak. Hızlı dolum (ease-out), yavaş sönüm; hareketi azaltta dolum anlık. Anlam yalnız renkle
    verilmez (ör. güç = yanan dilim sayısı).
+
+## 12. Konsept 03 (yasin, 22 Aralık 2026)
+
+Kaynak: yasin'in beş "Konsept 03" menü görseli (`/mnt/project-files/birdie/konsept03/`) ve plan sayfası (6 faz). Görsellerden ölçülen dil:
+
+- **Zemin ve yüzey**: koyu lacivert zemin #123576, kart #1E4699, üst çubuk ve sayfa başı #092761, seçili satır #081F51. Parlama, yansıma çizgisi ve beyaz kenar yok; yüzeyler düz ve hafif üstten alta (UiOge `Ikonlar.Duz`).
+- **Başlık**: Barlow Condensed ExtraBold Italic (OFL, `Resources/fonts`), BÜYÜK harf (`Buyuk()`, Türkçe i/ı doğru), konturusuz. Sekme başlığı 30, tam sayfa başlığı 24 ve ortada, alt sayfa 22. Gövde ve düğme yazısı Nunito kalır. Çince, Japonca, Korece ve Tayca panel yedek yazı tipine düşer (Lang.cs).
+- **Birincil düğme**: düz sarı #FFD34C → #FFC535, altı 4 pt koyu sarı, mürekkep kontur yok. Yazı solda; sağda iki çapraz çizgi (`//`, süs) ve mürekkep ok. Kendi oku olan düğmede ("  ›") eklenmez; büyük yazıda çizgiler gizlenir. Ekranda tek sarı kuralı aynı.
+- **İkincil düğme**: düz lacivert #2B58AE → #1F4A9C, 1 pt açık kenar.
+- **Seçim çipi**: koyu kap #0A255D; seçili çip açık hap #E6EEFB + mürekkep yazı + ✓ (yalnız renkle değil). Sayfa içi sekme şeridinde seçili: beyaz kalın yazı + limon alt çizgi.
+- **Üst çubuk**: #092761, durum çubuğu payı da aynı renk (`durum-bant`); profil ve Tüy hapı yüzeysiz, Tüy simgesi altın, dişli yüzeysiz beyaz.
+- **Sayfa başı**: 44 pt ok simgesi (ekran okuyucu adı "Geri"), ortada başlık, sağda aynı genişlikte boşluk (simetri §2).
+- **Alt sekme çubuğu**: tam genişlik #091F4A; beş sekmenin simgesi ve adı hep görünür (büyük yazıda yalnız simge). Seçili sekme: beyaz simge + kalın beyaz ad + üstte limon çizgi; diğerleri açık mavi #A9BEE8 (~8:1). Yüzen hap (§ 20 Ara) bu çubukta yok.
+- **Karakter**: menüde oyuncunun kendi seçtiği karakter görünür (maskot ya da temel oyuncu) ve havalı durmalı (yasin 22 Ara). Faz 1'den itibaren Oyna ve vitrinlerde 3B kahraman görüntüsü (`Game/Kahraman.cs`).
+- **Gerçeğe uymayan mock-up iddiaları uygulanmaz**: uydurma rakip adı ("Nora"), gruplu Asya Turu, Günün maçı serisi, "Sıralama henüz hazır değil" kartı, Ayarlar'da "Tamam" düğmesi. Oyunun gerçek verisi gösterilir.
+- **Kontrast (hesap)**: beyaz zeminde ~11:1, kartta ~9:1; `--mu` #D6E2FF zeminde ~8,4:1; orkide zeminde ~5,4:1 (artık zemine de yazılabilir); mürekkep sarıda ~10:1.
+- **Görsel bant ve görsel kart (faz 1, `Game/UI/K3.cs`)**: illüstrasyon + alta doğru zemine koyulaşan gölge (`Ikonlar.BantGolge`) + küçük limon BÜYÜK etiket + dar italik başlık + tek satır. Bant dokunulmaz; kart basılabilir, sağ altta ok. Görseller `Resources/ui/k3_*.jpg` (1152×768, yasin'in GPT çizimleri). Oyna'da dört mod çipi yerine iki büyük kart (Hızlı maç, Çevrimiçi) ve tek "Diğer modlar" satırı; Günün maçı, Sonsuz ralli ve Antrenman "Diğer modlar" sayfasında.
+- **Kariyer (faz 2, `Game/UI/K3Kariyer.cs`)**: seçili turun görsel bandı (TUR 02 / 08, tur adı, kazanılan maç, sağda turun kupası), altında "Maç programı" (altı satır: numara, aşama, rakip; geçilen ✓, şimdiki koyu zemin + limon sol çizgi + "Şimdi", gelecek "—", final kupa). Sıradaki maç kartı (sen–VS–rakip + Oyna) programın altında, tur kutuları en altta. **Kupa vitrini**: sekiz tur kupası (`Resources/ui/k3_kupa_N.png`), kazanılmayan koyu siluet; Kariyer bandındaki kupadan ve Profil'in Kupalar başlığından açılır.
+- **Maç sonu ve Tüy dükkânı (faz 3)**: maç sonu kartı IMGUI'de kaldı (UI Toolkit'e taşımak maç akışına dokunur, ayrı iş); renkleri menüyle aynı (zemin #123576, kart #1E4699, ikincil düğme #2B58AE), başlık ve skor dar italik, büyük düğme düz sarı + `//` + mürekkep ok. Tüy dükkânının cüzdan kartı bant gibi: "TÜY BAKİYEN" etiketi, dar italik büyük sayı, sağda büyük altın tüy.
+- **Çevrimiçi ve Rakip Defteri (faz 4, `Game/UI/K3Defter.cs`)**: Çevrimiçi'nin üç sekmesi alt çizgili şerit, altında sekmenin görsel bandı (Dereceli: lig adı ve sezon; Oda; Arkadaşlar). Rakip Defteri "Diğer modlar"dan açılır: her oyun tarzı bir kart (rakibin yüzü, tarz etiketi, dar italik ad, oyunun kendi ipucu limon çizgili kutuda, karne, "Bu rakiple oyna" Hızlı maç'ı o rakiple açar). Karşılaşılmayan tarz kilitli satır ve ne zaman açılacağı.
+- **Profil ve Ayarlar (faz 5, `Game/UI/K3Profil.cs`)**: Profil'de "Kariyerim" yol listesi (Kupa vitrini, Rakip Defteri, Çevrimiçi, Tüy dükkânı, Ayarlar; küçük görsel + ad + tek satır + ›). Ayarlar grup başlıkları küçük BÜYÜK harf soluk; açık anahtar limon ray + beyaz top + mürekkep ✓. Dolap vitrininin arka planı kart laciverti #1E4699.

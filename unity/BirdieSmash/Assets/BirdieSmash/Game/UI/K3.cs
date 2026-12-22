@@ -1,0 +1,111 @@
+// Konsept 03 yapı taşları (2026-12-22, yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menüleri revize et";
+// plan sayfası https://claude.ai/artifact/DjMUHtnSYXBwTYd6LD15cG, faz 1). Biçim menu_stil.uss sonundaki Konsept 03 bloğunda.
+//   · GorselBant: sayfanın tepesinde illüstrasyon, alta doğru zemine koyulaşan gölge, üstünde küçük limon BÜYÜK etiket + dar
+//     italik büyük başlık + tek satır. Yazı resmin altındaki koyu bölgede (beyaz ~11:1); resim süs, ekran okuyucu yazıyı okur.
+//   · GorselKart: aynı dil, basılabilir kart (Oyna'daki Hızlı maç / Çevrimiçi, Diğer modlar listesi); sağ altta ok.
+//   · Diğer modlar (Gezinti.DIGER): Günün maçı, Sonsuz ralli, Antrenman tek listede. Oyna'da kalabalık çip satırı yerine iki büyük
+//     kart + tek "Diğer modlar" satırı (konsept 01).
+// Görseller yasin'in GPT çizimleri (Resources/ui/k3_*.jpg, 1152×768, Editor/DokuAyar "illustrasyon" sınıfı). Dosya yoksa bant
+// düz zemin renginde kalır, yazı aynen görünür (görsel eksik diye ekran bozulmaz).
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class UiKok
+    {
+        static readonly Dictionary<string, Texture2D> k3Gorsel = new Dictionary<string, Texture2D>();
+        static Texture2D K3Gorsel(string ad)
+        {
+            if (string.IsNullOrEmpty(ad)) return null;
+            Texture2D t; if (!k3Gorsel.TryGetValue(ad, out t)) { t = Resources.Load<Texture2D>("ui/" + ad); k3Gorsel[ad] = t; }
+            return t;
+        }
+        // Tur görseli (1–8). Şanghay (7) çizimi henüz yok: gece arenası.
+        static string K3Tur(int tur) { int n = tur + 1; return n >= 1 && n <= 8 && n != 7 ? "k3_tur_" + n : "k3_arena"; }
+        // Hızlı maç sahası → bant görseli. Salon sahaları gece arenası; dış ve şehir sahaları tur şehirleri (CourtView.SIRA sırası:
+        // Neon, Salon, Turnuva, Okul, Gece, Kulüp, Sokak).
+        static readonly string[] K3_SAHA = { "k3_arena", "k3_arena", "k3_arena", "k3_tur_1", "k3_tur_2", "k3_tur_4", "k3_tur_6" };
+        static string K3Saha(string saha) { int i = Array.IndexOf(CourtView.SIRA, saha); return i >= 0 && i < K3_SAHA.Length ? K3_SAHA[i] : "k3_arena"; }
+
+        void K3Resim(VisualElement kap, string gorsel)
+        {
+            var t = K3Gorsel(gorsel);
+            if (t != null) { var im = new Image { image = t, scaleMode = ScaleMode.ScaleAndCrop }; im.AddToClassList("k3-resim"); im.pickingMode = PickingMode.Ignore; kap.Add(im); }
+            var g = new Image { image = Ikonlar.BantGolge, scaleMode = ScaleMode.StretchToFill }; g.AddToClassList("k3-golge"); g.pickingMode = PickingMode.Ignore; kap.Add(g);
+        }
+        VisualElement K3Yazilar(VisualElement kap, string etiket, string baslik, string satir, Texture2D etiketIkon, float baslikPx, bool buyukHarf = true)
+        {
+            var yz = new VisualElement(); yz.AddToClassList("k3-yazilar"); yz.pickingMode = PickingMode.Ignore; kap.Add(yz);
+            if (!string.IsNullOrEmpty(etiket))
+            {
+                var er = new VisualElement(); er.AddToClassList("k3-etiket-satir"); er.pickingMode = PickingMode.Ignore; yz.Add(er);
+                if (etiketIkon != null) er.Add(Ikon(etiketIkon, 14, LIMON));
+                var el = Yazi(Buyuk(etiket), 12, "k3-etiket"); el.pickingMode = PickingMode.Ignore; er.Add(el);
+            }
+            var bl = Yazi(buyukHarf ? Buyuk(baslik) : baslik, baslikPx, "k3-baslik"); bl.pickingMode = PickingMode.Ignore; if (buyukHarf) SatirSigdir(bl, .6f); yz.Add(bl);   // cümle düzenindeki başlık (Oyna kartları) iki satıra sarar
+            if (!string.IsNullOrEmpty(satir)) { var sl = Yazi(satir, 14, "k3-satir"); sl.pickingMode = PickingMode.Ignore; yz.Add(sl); }
+            return yz;
+        }
+
+        // Sayfa tepesi bandı (dokunulmaz). Kısa ekranda (320×568) ve büyük yazıda alçalır (USS .kisa / .buyuk-yazi).
+        VisualElement GorselBant(string gorsel, string etiket, string baslik, string satir = null, Texture2D etiketIkon = null)
+        {
+            var b = new VisualElement(); b.AddToClassList("k3-bant"); b.pickingMode = PickingMode.Ignore;
+            K3Resim(b, gorsel); K3Yazilar(b, etiket, baslik, satir, etiketIkon, Px(40, 34));
+            Erisim.Etiket(b, (string.IsNullOrEmpty(etiket) ? "" : etiket + ", ") + baslik + (string.IsNullOrEmpty(satir) ? "" : ", " + satir), "baslik");
+            return b;
+        }
+
+        // Basılabilir görsel kart. ikon: görsel yokken (ör. Antrenman) kartın sağında büyük soluk simge.
+        VisualElement GorselKart(string gorsel, string etiket, string baslik, string satir, Action a, string erisim, string cls = null, Texture2D ikon = null, bool buyukHarf = true, float baslikPx = 26)
+        {
+            var d = new VisualElement(); d.AddToClassList("k3-kart"); d.AddToClassList("dokunulur"); if (cls != null) d.AddToClassList(cls);
+            if (ikon != null) { var si = Ikon(ikon, 96, new Color(1, 1, 1, .16f)); si.AddToClassList("k3-kart-simge"); d.Add(si); }
+            K3Resim(d, gorsel); K3Yazilar(d, etiket, baslik, satir, null, baslikPx, buyukHarf);
+            var ok = new VisualElement(); ok.AddToClassList("k3-kart-ok"); ok.pickingMode = PickingMode.Ignore; ok.Add(Ikon(Ikonlar.Ok, 18, Color.white)); d.Add(ok);
+            d.AddManipulator(new Clickable(() => { Tik(); a(); })); Erisim.Etiket(d, erisim, "dugme");
+            return d;
+        }
+
+        // Oyna'nın "Diğer modlar" satırı: dört kare simgesi + ad, sağda soluk ipucu + ›; tam genişlik koyu satır (konsept 01).
+        VisualElement DigerSatir()
+        {
+            var d = new VisualElement(); d.AddToClassList("k3-diger"); d.AddToClassList("dokunulur");
+            var iz = new VisualElement(); iz.AddToClassList("k3-diger-izgara"); iz.pickingMode = PickingMode.Ignore; d.Add(iz);
+            for (int i = 0; i < 4; i++) { var k = new VisualElement(); k.AddToClassList("k3-diger-kare"); k.pickingMode = PickingMode.Ignore; iz.Add(k); }
+            var ad = Yazi(L.T("Diğer modlar"), 16, "k3-diger-ad"); ad.pickingMode = PickingMode.Ignore; d.Add(ad);
+            // İpucu: Günün maçı alınmadıysa ödülüyle (oyuncunun bugün kaçırmak istemeyeceği şey, ama "kaçırma" dili yok), alındıysa yalnız adlar.
+            var g = Bugun(); bool alindi = Ayar.ilerleme.GunlukAlindi(g.tarih);
+            // r480: "Günün maçı · +100 Tüy" dar ekranda ve uzun dillerde kesiliyordu; ipucu yalnız ödül (tüy simgesiyle, §8.1).
+            string ip = alindi ? null : L.T("+{0} Tüy", Gunluk.OdulTuy);
+            if (ip != null) { d.Add(Ikon(Ikonlar.Tuy, 14, ALTIN)); var ipl = Yazi(ip, 13, "k3-diger-ipucu"); ipl.pickingMode = PickingMode.Ignore; d.Add(ipl); }
+            d.Add(Ikon(Ikonlar.Ileri, 14, Color.white));
+            d.AddManipulator(new Clickable(() => { Tik(); DigerModlarAc(); }));
+            Erisim.Etiket(d, L.T("Diğer modlar") + (ip != null ? ", " + L.T("Günün maçı") + " " + ip : ""), "dugme");
+            return d;
+        }
+
+        public void DigerModlarAc() { var once = gez.sekme; if (gez.sekme != Sekme.Oyna) gez.SekmeSec(Sekme.Oyna); gez.Ac(Gezinti.DIGER); Uygula(once, true); }
+
+        // Diğer modlar sayfası: her mod bir görsel kart (etiket = ne tür, başlık = ad, satır = kısa vaat). Kart sırası konsept 02:
+        // Günün maçı, Sonsuz ralli, Antrenman. Rakip Defteri faz 4'te bu listeye girer.
+        void DigerKur(VisualElement p)
+        {
+            SayfaBasi(p, "Diğer modlar");
+            var sv = Kaydirma(p); sv.AddToClassList("govde-kaydir"); var c = sv.contentContainer; c.AddToClassList("sekme-icerik"); c.AddToClassList("k3-liste");
+            var g = Bugun(); bool alindi = Ayar.ilerleme.GunlukAlindi(g.tarih);
+            string gs = alindi ? L.T("Bugünün ödülü alındı. Yarın yenisi.") : L.T(g.deg.ad) + " · " + L.T("+{0} Tüy", Gunluk.OdulTuy);
+            c.Add(GorselKart(K3Tur(Mathf.Abs(g.gun) % 8), L.T("Bugün"), L.T("Günün maçı"), gs, GunlukAc, L.T("Günün maçı") + ", " + gs));
+            int rk = GameRoot.SonsuzRekor; string ss = rk > 0 ? L.T("Rekorun {0} vuruş", rk) : L.T("Kaçırana kadar, her 5 vuruşta hızlanır");
+            c.Add(GorselKart("k3_sonsuz", L.T("Dayanıklılık"), L.T("Sonsuz ralli"), ss, AntrenmanAc, L.T("Sonsuz ralli") + ", " + ss));
+            var pr = Ayar.ilerleme; string as_ = L.T("{0}/{1} yıldız", pr.AntrenmanYildiz, Dril.ToplamYildiz);
+            c.Add(GorselKart(null, L.T("Teknik"), L.T("Antrenman"), as_, AntrenmanAc, L.T("Antrenman") + ", " + as_, "k3-kart--duz", Ikonlar.SekmeRaket));
+            // 2026-12-22 faz 4: Rakip Defteri (K3Defter.cs)
+            c.Add(GorselKart("k3_arena", L.T("Rehber"), L.T("Rakip Defteri"), L.T("Oyun tarzlarını tanı"), DefterAc, L.T("Rakip Defteri") + ", " + L.T("Oyun tarzlarını tanı")));
+        }
+    }
+}

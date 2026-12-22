@@ -69,7 +69,8 @@ namespace BirdieSmash.Game
             int tr = KariyerVeri.TurOf(sira); bool veri = tr < KariyerVeri.Turlar.Length && KariyerVeri.Turlar[tr].Var;
             var k = Kart("kar-hero");
             var sh = new VisualElement(); sh.AddToClassList("kar-hero-sahne"); sh.pickingMode = PickingMode.Ignore; k.Add(sh);
-            sh.Add(new MekanSahne(tr) { style = { position = Position.Absolute, left = 0, right = 0, top = 0, bottom = 0 } });
+            // 2026-12-22 Konsept 03 faz 2: mekân görseli üstteki görsel bantta (KariyerBant); bu kart yalnız sen–VS–rakip ve Oyna.
+            k.AddToClassList("kar-hero--k3");
             // 2026-11-26 inceleme (fikir 07:06 #3, Kariyer A "ilerleme tek ölçü"): sahnedeki "Tur n" rozeti kalktı; tur adı etiket
             // satırında, numara blok başlığında. Sayfada tek ölçü "Durak n/6".
             var gv = new VisualElement(); gv.AddToClassList("kar-hero-govde"); k.Add(gv);
@@ -190,20 +191,12 @@ namespace BirdieSmash.Game
             kap.Clear();
             if (sol && !Ayar.reduce) { var ic = new VisualElement(); ic.AddToClassList("koz-solgun"); ic.schedule.Execute(() => ic.RemoveFromClassList("koz-solgun")).StartingIn(16); kap.Add(ic); kap = ic; }
             var p = Ayar.ilerleme; var tv = tr < KariyerVeri.Turlar.Length ? KariyerVeri.Turlar[tr] : null; bool veri = tv != null && tv.Var, acik = p.TurAcik(tr);
-            var kart = Kart("kar-tur"); kap.Add(kart);
-            var bas = new VisualElement(); bas.AddToClassList("kar-tur-bas"); kart.Add(bas);
-            var ad = Yazi(L.T("Tur {0}", tr + 1) + " · " + L.T(TurAd(tr)), 16, "kalin"); ad.AddToClassList("esnek-yatay-sifir"); ad.style.whiteSpace = WhiteSpace.Normal; bas.Add(ad);
-            string olcu = null;
-            if (veri && acik)
-            {
-                int kaz = 0; for (int b = 0; b < KariyerVeri.BASAMAK; b++) if (p.Kazanildi(KariyerVeri.Global(tr, b))) kaz++;
-                olcu = kaz >= KariyerVeri.BASAMAK ? L.T("Tamamlandı") : L.T("Durak {0}/{1}", kaz + 1, KariyerVeri.BASAMAK);
-                var ol = Yazi(olcu, 14, kaz >= KariyerVeri.BASAMAK ? "altin" : "kalin"); ol.AddToClassList("kar-tur-olcu"); bas.Add(ol);
-            }
-            Erisim.Etiket(bas, ad.text + (olcu != null ? ", " + olcu : ""), "baslik");
+            // 2026-12-22 Konsept 03 faz 2 (K3Kariyer.cs): başlık + "Durak n/6" satırı ve düğüm çizgisi yerine görsel bant (tur, ad,
+            // kazanılan maç, kupa) ve maç programı listesi. Kilit nedeni bandın satırında; hikâye ve eksik satırı kartta kalır.
+            kap.Add(KariyerBant(tr));
+            var kart = Kart("kar-tur"); kart.AddToClassList("kar-tur--k3"); kap.Add(kart);
             kart.Add(TurAlt(tr, tv));
-            if (!acik) { var ky = Yazi(KilitNedeni(tr), 14, "soluk"); ky.AddToClassList("kar-tur-not"); ky.style.whiteSpace = WhiteSpace.Normal; kart.Add(ky); }
-            if (veri) kart.Add(TurDuraklar(tr, sira));
+            if (veri) kart.Add(K3Program(tr, sira));
             var eks = EksikSatir(tr, tv); if (eks != null) kart.Add(eks);
             if (veri && tr == KariyerVeri.TUR - 1 && !p.HepsiBitti) kap.Add(UstaKart());   // 2026-10-26: Usta yolu son turun altında
         }

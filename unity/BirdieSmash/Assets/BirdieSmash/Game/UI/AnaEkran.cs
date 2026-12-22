@@ -98,7 +98,8 @@ namespace BirdieSmash.Game
                 string alt = ilk ? null : !Ayar.antrenman ? L.T("İlk kez: 3 adımlık antrenman, sonra 5 sayılık maç") : p.HepsiBitti ? L.Cumle(Ayar.UstaZor ? Career.Line(p) : Career.Line(p).Replace("Usta yolu: ", "Şampiyon yolu: "))
                     : SayiSure(kb.uzunluk > 0 ? kb.uzunluk : Ayar.target) + (bolunmus ? "" : " · " + L.T(Ayar.ZorlukAd))   // 2026-11-09: saha adı ("Okul (ahşap)") plakadaki yer adıyla iki ayrı yer gibi okunuyordu (inceleme 10 Kas 02:15); saha maç kartında
                       + (kb.degistirici != null && Gunluk.Deg(kb.degistirici) != null ? " · " + L.T(Gunluk.Deg(kb.degistirici).ad) : "");   // kural maçı adı
-                c.Add(BuyukDugme(L.T("Oyna"), alt, () =>
+                c.Add(BuyukDugme(L.T("Maça başla"), alt, () =>   // 2026-12-22 Konsept 03: "Oyna" → "Maça başla" (sekme adı zaten Oyna)
+                
                 {
                     if (Ayar.antrenman && !Ayar.kariyerModu) { Ayar.kariyerModu = true; Ayar.GearHesap(); Ayar.Kaydet(); }
                     Ayar.kariyerSecim = -1;   // büyük Oyna her zaman sıradakini oynatır (haritadan seçilen yeniden oynama değil)
@@ -115,28 +116,23 @@ namespace BirdieSmash.Game
             if (ilk) return;
             // 2026-11-23 Oyna B: üç kutucuk + arkadaş kartı tek sıra küçük mod çipine indi (simge + ad, ≥ 44 pt). Ayrıntı satırları
             // (Tüy ödülü, yıldız, sayı) çipte gizli (USS .cip-modu), ekran okuyucu etiketinde aynen kalır; sayfaları açınca görünür.
-            var row = Satir("karo-satir"); row.AddToClassList("cip-modu"); c.Add(row);
-            if (Ayar.antrenman && !root.BekleyenVar) row.Add(GunlukKaro());
-            // 2026-11-23 Oyna A detayı: çipte ad + tek kısa veri satırı (önceki karonun bilgisi: sayı, yıldız, ödül); 2×2 dizilir.
-            row.Add(Karo(Ikonlar.Simsek, L.T("Hızlı maç"), L.T("{0} sayı", Ayar.target), GameRoot.HizliSecili() != null ? KariyerVeri.Stil[GameRoot.HizliSecili()].isim : L.T("Rastgele rakip"), null, HizliMacAc, L.T("Hızlı maç") + ", " + HizliOzet()));
-            // 2026-12-01 inceleme (fikir 02:06 #5): çip, hemen üstteki Oyna'nın "5 sayı · Orta"sını tekrar ediyordu. Hızlı maçı
-            // kariyerden ayıran şey rakip: seçili tarz ya da "Rastgele rakip" (Karo'ya giden değer). Sayı ve zorluk yalnız Oyna'da.
-            CipAlt(row[row.childCount - 1], GameRoot.HizliSecili() != null ? KariyerVeri.Stil[GameRoot.HizliSecili()].isim : L.T("Rastgele rakip"));
-            var p2 = Ayar.ilerleme;
-            row.Add(Karo(Ikonlar.Hedef, L.T("Antrenman"), p2.AntrenmanYildiz + "/" + Dril.ToplamYildiz, L.T("yıldız"), Ikonlar.YildizDolu, AntrenmanAc,
-                L.T("Antrenman") + ", " + L.T("{0}/{1} yıldız · Temel ders ve {2} görev", p2.AntrenmanYildiz, Dril.ToplamYildiz, Dril.Liste.Length)));
-            CipAlt(row[row.childCount - 1], p2.AntrenmanYildiz + "/" + Dril.ToplamYildiz + " " + L.T("yıldız"));
-            if (Online.Bayrak && !root.BekleyenVar)
-                row.Add(Karo(Ikonlar.Arkadas, L.T("Çevrimiçi"), "", null, null, () => HareketOnce(ArkadasAc), L.T("Çevrimiçi") + ", " + L.T("Dereceli maç, oda kodu, arkadaşlar"), "karo--arkadas"));
-            // 2026-12-14 sezon (Core/Sezon): dereceli oynamış oyuncuya çipin alt satırı sezon geri sayımı; sezon bittiyse ve sonucu
-            // görmediyse "Sezon bitti" (Çevrimiçi'de sonuç ve Tüy). Hiç dereceli oynamamışa eski satır.
+            // 2026-12-22 Konsept 03 faz 1 (yasin: menüler konsept görsellerinin havasında; konsept 01 "Oyna"): dört küçük mod çipi
+            // yerine iki büyük görsel kart (Hızlı maç, Çevrimiçi) ve tek "Diğer modlar" satırı (Günün maçı, Sonsuz ralli, Antrenman
+            // orada; K3.cs). Kartın alt satırı eski çipin tek veri satırı (rakip, sezon); ekran okuyucu etiketleri aynı bilgiyi taşır.
+            var row = Satir("k3-mod-satir"); c.Add(row);
+            string hzAlt = GameRoot.HizliSecili() != null ? KariyerVeri.Stil[GameRoot.HizliSecili()].isim : L.T("Rastgele rakip");
+            row.Add(GorselKart(K3Saha(Ayar.saha), null, L.T("Hızlı maç"), hzAlt, HizliMacAc, L.T("Hızlı maç") + ", " + HizliOzet(), "k3-kart--mod", null, false, 18));
+            // 2026-12-14 sezon (Core/Sezon): dereceli oynamış oyuncuya alt satır sezon geri sayımı; sezon bittiyse ve sonucu görmediyse
+            // "Sezon bitti" (Çevrimiçi'de sonuç ve Tüy). Hiç dereceli oynamamışa "Dereceli ve oda".
             if (Online.Bayrak && !root.BekleyenVar)
             {
-                string snLig; int snTuy; var ck = row[row.childCount - 1];
-                if (Derece.Ben.mac > 0 && Derece.SezonNotu(out snLig, out snTuy, false)) { CipAlt(ck, L.T("Sezon bitti")); Erisim.Etiket(ck, L.T("Çevrimiçi") + ", " + L.T("Sezon bitti"), "dugme"); }
-                else if (Derece.Ben.mac > 0) { string sk = L.T("Sezon: {0}", Derece.SezonKalan()); CipAlt(ck, sk); Erisim.Etiket(ck, L.T("Çevrimiçi") + ", " + sk, "dugme"); }
-                else CipAlt(ck, L.T("Dereceli ve oda"));
+                string snLig; int snTuy; string oa;
+                if (Derece.Ben.mac > 0 && Derece.SezonNotu(out snLig, out snTuy, false)) oa = L.T("Sezon bitti");
+                else if (Derece.Ben.mac > 0) oa = L.T("Sezon: {0}", Derece.SezonKalan());
+                else oa = L.T("Dereceli ve oda");
+                row.Add(GorselKart("k3_arena", null, L.T("Çevrimiçi"), oa, () => HareketOnce(ArkadasAc), L.T("Çevrimiçi") + ", " + oa, "k3-kart--mod", null, false, 18));
             }
+            c.Add(DigerSatir());
             // 2026-11-10 (yasin: "catch yok", kıyas: savaş geçidi şeridi, Forza seviye ödülü): sıradaki seviyenin ödülü ana ekranda
             // tek satır; dokununca Seviye yolu (Sv 30'a kadar bütün ödüller). Sv 30'da satır yok.
             // 2026-12-14 günlük hediye (reklam paketi 2, ReklamYerleri.cs): bedava hediye, sonra bir kez reklamlı ikinci hediye; bekleyen maçta yok.
@@ -215,11 +211,14 @@ namespace BirdieSmash.Game
             var sup = new Image { image = Ikonlar.Parilti, scaleMode = ScaleMode.StretchToFill }; sup.AddToClassList("cta-supurme"); sup.pickingMode = PickingMode.Ignore; d.Add(sup);
             // 2026-12-20 soketli düğme (öneri belgesi #10, 14 Aralık menü önerisi v3): oynat simgesi solda mürekkep yuvada, yanında ne
             // oynanacağı; zorluk sağda çerçeveli küçük hap (ZorlukParca). Göz soldan okur: "▶ OYNA · 5 sayı · Orta". Eskiden yuva sağdaydı.
-            d.AddToClassList("cta--soket");
-            var ik = new VisualElement(); ik.AddToClassList("cta-ikon"); ik.pickingMode = PickingMode.Ignore; ik.Add(Ikon(Ikonlar.Oyna, 26, CTA_OK)); d.Add(ik);   // 2026-10-27 yön C: koyu daire içinde turuncu ok
+            // 2026-12-22 Konsept 03 faz 1 ("Maça başla  //  →"): yuva simgesi kalktı; yazı solda cümle düzeninde (Nunito ExtraBold),
+            // sağda iki çapraz çizgi ve mürekkep ok. Zorluk parçası eklenince (ZorlukParca) ok gizlenir, çizgiler parçanın solunda kalır.
+            d.AddToClassList("cta--soket"); d.AddToClassList("cta--k3");
             var yz = new VisualElement(); yz.AddToClassList("cta-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
-            yz.Add(Baslik(t, Px(40, 34), "cta-baslik"));   // kısa ekranda (SE) 34: düğme 80 yerine ~70 pt, afişe yer kalır
+            var tb = Yazi(t, Px(24, 22), "cta-baslik"); tb.pickingMode = PickingMode.Ignore; SatirSigdir(tb, .7f); yz.Add(tb);
             if (!string.IsNullOrEmpty(alt)) yz.Add(Yazi(alt, 14, "cta-alt"));
+            var cz = new Image { image = Ikonlar.CtaCizgi, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(.78f, .5f, .02f, .28f) }; cz.AddToClassList("cta-cizgi"); cz.pickingMode = PickingMode.Ignore; d.Add(cz);
+            var okk = new VisualElement(); okk.AddToClassList("cta-k3ok"); okk.pickingMode = PickingMode.Ignore; okk.Add(Ikon(Ikonlar.Ok, 26, CTA_MUREKKEP)); d.Add(okk);
             d.AddManipulator(new Clickable(() => { Tik(); PerdeKaynakYaz(d); a(); }));   // 2026-10-27: perde v2'nin 3B topu buradan kalkar
             Erisim.Etiket(d, string.IsNullOrEmpty(alt) ? t : t + ", " + alt, "dugme");
             if (!Ayar.reduce && !supurOynadi) Supur(sup); else sup.style.display = DisplayStyle.None;
@@ -297,6 +296,7 @@ namespace BirdieSmash.Game
             var adSat = new VisualElement(); adSat.style.flexDirection = FlexDirection.Row; adSat.style.alignItems = Align.Center; adSat.pickingMode = PickingMode.Ignore;
             adSat.Add(Yazi(L.T(Ayar.ZorlukAd), 16, "cta-zorluk-ad"));   // 2026-11-28: bu satır bir birleştirmede üstteki yorumun içine kaymıştı, Oyna kartında zorluk adı görünmüyordu
             var ok = Ikon(Ikonlar.Asagi, 12, CTA_MUREKKEP); ok.AddToClassList("cta-zorluk-ok"); adSat.Add(ok); z.Add(adSat);
+            { var ko = cta.Q(className: "cta-k3ok"); if (ko != null) ko.style.display = DisplayStyle.None; }   // 2026-12-22 Konsept 03: zorluk parçası okun yerinde
             cta.Add(z);   // 2026-12-20 soketli düğme: zorluk en sağda (yuva solda, BuyukDugme)
             var satir = Satir("zorluk-acilir"); satir.style.display = DisplayStyle.None; ZorlukSatir(satir, c, false); c.Add(satir);
             z.AddToClassList("basilir"); z.AddManipulator(new Clickable(() =>
@@ -345,7 +345,7 @@ namespace BirdieSmash.Game
         {
             var p = Ayar.ilerleme; int g = p.Siradaki(), tr = KariyerVeri.TurOf(g), i = KariyerVeri.BasOf(g); var kb = KariyerVeri.Al(g); var st = KariyerVeri.Rakip(g);
             bool tamam = p.HepsiBitti;
-            var kart = new VisualElement(); kart.AddToClassList("plaka"); kart.AddToClassList("dokunulur"); Doku(kart, Ikonlar.Plaka);   // 2026-12-02 (fikir 17:07 #1): basınca ölü görünüyordu; Profil kartıyla aynı basma dili (§6.2) // 2026-10-26 (yasin onayı, ekran/inceleme ile aynı davranış): plakaya dokunmak o basamağın maç kartını açar; kariyer
+            var kart = new VisualElement(); kart.AddToClassList("plaka"); kart.AddToClassList("dokunulur"); kart.AddToClassList("plaka--k3");   // 2026-12-22 Konsept 03: plaka yüzeysiz, sahnenin alt gölgesinde (konsept 01)   // 2026-12-02 (fikir 17:07 #1): basınca ölü görünüyordu; Profil kartıyla aynı basma dili (§6.2) // 2026-10-26 (yasin onayı, ekran/inceleme ile aynı davranış): plakaya dokunmak o basamağın maç kartını açar; kariyer
             // bittiyse (sıradaki basamak yok) Kariyer sekmesi.
             // Birleşme (2026-10-26, A + Ar-Ge) titreşimi iki yola da koymuştu; SekmeAc sekme değişince zaten "tick" verir: Kariyer
             // yolunda iki titreşim olmasın diye yalnız maç kartı yolunda.
@@ -354,7 +354,7 @@ namespace BirdieSmash.Game
             // 2026-11-16 inceleme (fikir 02:05 #2, docs/arayuz_tasarim_dili.md §8): altın = ödül, turuncu = bas. "Sıradaki maç" bir
             // ödül değil; şeritsiz soluk etiket. Altın hap yalnız "Kariyer tamam" (gerçek ödül anı) kalır.
             var serit = new VisualElement(); serit.AddToClassList("serit"); if (tamam) Doku(serit, Ikonlar.EgikLimonKucuk); else serit.AddToClassList("serit--duz"); serit.pickingMode = PickingMode.Ignore; bas.Add(serit);
-            serit.Add(Yazi(L.T(tamam ? "Kariyer tamam" : "Sıradaki maç"), 12, "serit-yazi"));   // 2026-11-06 unslop: büyük harf + geniş aralık etiket yerine cümle düzeni
+            serit.Add(Yazi(Buyuk(L.T(tamam ? "Kariyer tamam" : "Sıradaki maç")), 12, "serit-yazi"));   // 2026-12-22 Konsept 03: küçük limon BÜYÜK etiket   // 2026-11-06 unslop: büyük harf + geniş aralık etiket yerine cümle düzeni
             bas.Add(Yazi(L.T(TurAd(tr)) + " · " + (i + 1) + "/" + KariyerVeri.BASAMAK, 12, "plaka-tur"));
             if (K <= 1.35f) { var pb = Yazi(Buyuk(L.T(kb.yer)), Px(32, 28), "baslik"); pb.AddToClassList("plaka-baslik"); SatirSigdir(pb); kart.Add(pb); }   // 2026-11-16: tek satır (UiOge.SatirSigdir)
             else kart.Add(Baslik(L.T(kb.yer), Px(32, 28), "plaka-baslik"));
@@ -627,6 +627,10 @@ namespace BirdieSmash.Game
         void HizliKur()
         {
             var c = AltSayfaKur(L.T("Hızlı maç"));
+            // 2026-12-22 Konsept 03 faz 1 (konsept 01 "Hızlı maç"): tepede seçili sahanın görsel bandı; saha değişince sayfa yeniden kurulur.
+            { int si = System.Array.IndexOf(CourtView.SIRA, Ayar.saha); string sad = si >= 0 ? L.T(SAHA_KISA[si]) : L.T("Hızlı maç");
+              string rk = GameRoot.HizliSecili() != null ? L.T("Rakip") + " · " + KariyerVeri.Stil[GameRoot.HizliSecili()].isim : L.T("Rastgele rakip");
+              var bnt = GorselBant(K3Saha(Ayar.saha), L.T("Saha"), sad, rk); bnt.AddToClassList("k3-bant--sayfa"); c.Add(bnt); }
             // 2026-11-30 inceleme (fikir 12:06 #1): zorluk/uzunluk seçimi sayfayı kurmadan yerinde değişir; düğmenin özet satırı da yerinde.
             // 2026-12-03 inceleme (fikir 17:06 #2): rakip çipi de aynı yoldan; tam alt sayfa kurulumu ve büyük yazıda kaydırma sıçraması kalktı.
             VisualElement oy = null;
@@ -707,7 +711,7 @@ namespace BirdieSmash.Game
             var bas = Satir("arali"); altSayfa.Add(bas);
             // 2026-11-05 unslop: başlık içerik genişliğinde kalıp Kapat'ın yanında iki satıra kırılıyordu ("Köşe / smacı"); kalan
             // genişliği alır, Kapat daralmaz.
-            var t = Yazi(baslik, 19, "sayfa-baslik"); Erisim.Etiket(t, baslik, "baslik"); t.style.flexGrow = 1f; t.style.flexShrink = 1f; t.style.minWidth = 0f; t.style.marginRight = 12f; bas.Add(t);
+            var t = Yazi(Buyuk(baslik), 22, "sayfa-baslik"); Erisim.Etiket(t, baslik, "baslik"); t.style.flexGrow = 1f; t.style.flexShrink = 1f; t.style.minWidth = 0f; t.style.marginRight = 12f; bas.Add(t);   // 2026-12-22 Konsept 03: dar italik BÜYÜK
             // 2026-11-30 (yasin, ana ekran görseli: "close butonları güzel bir tasarımla çarpı işareti olabilir"): "Kapat" yazılı küçük
             // düğme yerine üst çubuktaki haplarla aynı açık parlak yuvarlak yüzeyde mürekkep çarpı (44 pt). Ekran okuyucu adı "Kapat".
             var kp = new VisualElement(); kp.AddToClassList("dugme"); kp.AddToClassList("ikon-dugme"); kp.AddToClassList("kapat-dugme"); Doku(kp, Ikonlar.JoleAcik); kp.Add(Ikon(Ikonlar.Carpi, 18, KOYU));

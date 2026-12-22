@@ -14,6 +14,16 @@ namespace BirdieSmash.Game
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-22 Konsept 03 faz 5 (Game/UI/K3Profil.cs)
+            {"Kariyerim","My career"},
+            // 2026-12-22 Konsept 03 faz 4 (Game/UI/K3Defter.cs: Çevrimiçi bantları, Rakip Defteri)
+            {"Özel oda","Private room"},{"Çevrimiçi maçlarda ekipmanlar eşit","Gear is equal in online matches"},{"Rakip Defteri","Rival Notebook"},{"Rehber","Guide"},{"Oyun tarzlarını tanı","Know the play styles"},{"Bu rakiple oyna","Play this rival"},{"Kariyerde yendiğinde açılır","Unlocks when you beat this style in Career"},
+            // 2026-12-22 Konsept 03 faz 3 (Tüy dükkânı cüzdanı)
+            {"Tüy bakiyen","Your Feathers"},{"Maç oynayarak Tüy kazanabilirsin.","You earn Feathers by playing matches."},
+            // 2026-12-22 Konsept 03 faz 2 (Game/UI/K3Kariyer.cs: maç programı, Kupa vitrini)
+            {"Çeyrek final","Quarter-final"},{"Yarı final","Semi-final"},{"Durak","Stop"},{"Maç programı","Match schedule"},{"Kupa vitrini","Trophy cabinet"},{"{0}/{1} maç kazanıldı","{0}/{1} matches won"},
+            // 2026-12-22 Konsept 03 faz 1 (Game/UI/K3.cs, AnaEkran Oyna)
+            {"Maça başla","Start match"},{"Diğer modlar","More modes"},{"Bugün","Today"},{"Teknik","Technique"},
             // 2026-12-20 hazır noktaları (Game/UI/HazirNokta.cs): sekmede neyin beklediğini ekran okuyucu söyler
             {"Günlük hediye hazır","Daily gift is ready"},{"Alınacak set ödülü var","A set reward is ready to collect"},{"Dağıtılacak gelişim puanı var","You have development points to spend"},{"Yeni sezon rozeti var","New season badge"},
             // 2026-12-20 rakip karnesi, rövanş, yakın kayıp, en çok kaçan vuruş, arkadaş karnesi (Core/RakipKarne, Core/Ozet, GameRoot, Hud.RakipKart, ArkadasEkran)

@@ -1711,3 +1711,247 @@
 .sandik-kart--buyuk { border-color: rgba(255, 201, 60, 0.85); }
 .sandik-kural { margin-top: 10px; -unity-text-align: middle-center; white-space: normal; }
 .sandik-sira { margin-top: 8px; -unity-text-align: middle-center; white-space: normal; }
+
+/* ===== 2026-12-22 Konsept 03 (yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menüleri revize et"; plan sayfası
+   https://claude.ai/artifact/DjMUHtnSYXBwTYd6LD15cG, faz 0 "temel dil"). Renkler konsept görsellerinden ölçüldü: zemin koyu
+   lacivert #123576, üst çubuk #092761, kart #1E4699, alt sekme çubuğu #091F4A, seçili satır #081F51. Sarı #FFC93C, limon,
+   orkide ve altın aynı (konsept oyunun paletini kullanıyor). Başlık dar italik (Barlow Condensed ExtraBold Italic, OFL);
+   gövde Nunito. Bu blok dosyanın sonunda: aynı özgüllükteki önceki kuralları ezer, eski bloklar tarihçe olarak durur.
+   Kontrast (hesap): beyaz zeminde ~11:1, kartta ~9:1; --mu #D6E2FF zeminde ~8,4:1; orkide zeminde ~5,4:1; sekme çubuğunda
+   açık mavi #A9BEE8 ~8:1. Yalnız renkle anlam yok: seçili sekme limon çizgi + kalın yazı, seçili çip açık hap + ✓. */
+:root, .kok {
+    --ink: #123576; --navy: #1E4699; --navy2: #2452A8; --navy3: #183F8A;
+    --ust: #092761; --derin: #081F51; --sekme-zemin: #091F4A; --k3-cip: #0A255D; --k3-secili: #E6EEFB;
+    --cam: rgba(30, 70, 153, 0.94); --cam2: rgba(36, 82, 168, 0.97); --cam3: rgba(24, 63, 138, 0.98);
+    --cam-ust: rgba(255, 255, 255, 0.10); --cam-kenar: rgba(9, 31, 74, 0.90); --cam-alt: #091F4A;
+}
+.kok.koyu { background-color: rgba(18, 53, 118, 1); }
+.sayfa { background-color: rgba(18, 53, 118, 1); }
+.seviye-ani, .sandik-ani { background-color: rgba(18, 53, 118, 0.97); }
+.alt-katman { background-color: rgba(4, 12, 36, 0.62); }
+
+/* başlıklar: dar italik, kontursuz (koyu zeminde kontur gerekmez) */
+.baslik, .sayfa-baslik, .sekme-baslik { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); -unity-text-outline-width: 0; letter-spacing: 0.4px; }
+.sekme-baslik { margin-bottom: 6px; }
+
+/* durum çubuğu payı ve üst çubuk: koyu lacivert, altında ince ayırıcı */
+.durum-bant { position: absolute; left: 0; top: 0; right: 0; height: 0; background-color: var(--ust); }
+.ust-serit { background-color: var(--ust); border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.07); }
+.ust-hap, .ust-hap:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+.ust-serit .ust-hap Label, .ust-serit .ust-tuy { color: var(--tx); }
+.ust-serit .tuy-arti { background-color: var(--sun); border-color: var(--sun); border-radius: 6px; }
+.ust-disli, .ust-disli:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+
+/* tam sayfa başı: ok + ortada başlık + simetrik boşluk */
+.sayfa-basi { background-color: var(--ust); padding: 0 8px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.07); }
+.geri-simge, .geri-simge:active { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: 0; border-radius: 22px; border-width: 0; border-top-width: 0; border-bottom-width: 0;
+    background-color: rgba(0, 0, 0, 0); background-image: none; align-items: center; justify-content: center; flex-shrink: 0; }
+.geri-simge:active { background-color: rgba(255, 255, 255, 0.10); }
+.geri-bosluk { width: 44px; height: 44px; flex-shrink: 0; }
+
+/* birincil düğme: düz sarı, mürekkep kontur yok, altı koyu sarı; yazı solda, sağda iki çapraz çizgi ve ok */
+.dugme--birincil, .dugme--birincil:active { border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 4px; border-bottom-color: rgb(214, 151, 16); border-radius: 14px; }
+.dugme--birincil:active { border-bottom-width: 2px; }
+.dugme--k3ok { padding-left: 20px; padding-right: 56px; min-height: 56px; }
+.dugme--k3ok .dugme-ic { align-items: flex-start; }
+.dugme--k3ok .dugme-yazi, .dugme--k3ok .dugme-alt { -unity-text-align: middle-left; }
+.dugme--k3ok .dugme-yazi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.k3-cizgi { position: absolute; top: 0; bottom: 0; right: 46px; width: 24px; }
+.k3-ok { position: absolute; top: 0; bottom: 0; right: 14px; width: 26px; align-items: center; justify-content: center; }
+.buyuk-yazi .k3-cizgi { display: none; }
+/* r486: dar ekranda ve büyük yazıda (Atölye yuva sayfası "Yükselt · 50 Tüy") ok payı yazıyı bölüyordu; çizgi gizli, pay küçük */
+.kisa .k3-cizgi { display: none; }
+.kisa .dugme--k3ok, .buyuk-yazi .dugme--k3ok { padding-left: 14px; padding-right: 40px; }
+.kisa .k3-ok, .buyuk-yazi .k3-ok { right: 8px; }
+/* r493: büyük yazıda ok da kalkar (yuva sayfasında "Upgrade · 50 Feathers" hâlâ bölünüyordu) */
+.buyuk-yazi .k3-ok { display: none; }
+.buyuk-yazi .dugme--k3ok { padding-left: 16px; padding-right: 16px; }
+.cta { border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 5px; border-bottom-color: rgb(214, 151, 16); }
+
+/* ikincil düğme: düz lacivert, ince açık kenar */
+.dugme--cam, .dugme--cam:active { border-width: 1px; border-bottom-width: 1px; border-color: rgba(255, 255, 255, 0.12); border-top-color: rgba(255, 255, 255, 0.16); border-bottom-color: rgba(4, 16, 44, 0.6); }
+
+/* seçim çipleri: koyu kap üstünde açık hap + mürekkep yazı (konsept "Kolay Orta Zor Usta"); seçili olmayan konturusuz koyu */
+.cip { background-color: var(--k3-cip); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+.cip--secili, .cip--secili:active { background-color: var(--k3-secili); border-width: 0; border-top-width: 0; border-bottom-width: 0; }
+.cip--secili .dugme-yazi, .cip--secili .dugme-alt, .tur-cip--kilit.cip--secili .dugme-yazi { color: var(--cta-ink); }
+
+/* sayfa içi sekme şeridi: beyaz yazı, seçilide 3 pt limon alt çizgi */
+.segment-cip.cip--secili { background-color: rgba(0, 0, 0, 0); border-bottom-color: var(--lime); }
+.segment-cip .dugme-yazi { color: var(--mu); }
+.segment-cip.cip--secili .dugme-yazi { color: var(--tx); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+
+/* alt sekme çubuğu: tam genişlik koyu lacivert; seçili sekme limon üst çizgi + beyaz kalın ad (UiKok HepsiniKur) */
+.sekme-cubugu--k3, .kisa .sekme-cubugu--k3 { margin: 0; padding: 4px 4px 4px 4px; border-radius: 0; border-width: 0; border-top-width: 1px; border-bottom-width: 0;
+    border-top-color: rgba(255, 255, 255, 0.08); background-color: var(--sekme-zemin); background-image: none; }
+.genis .sekme-cubugu--k3 { width: auto; max-width: none; }
+.sekme-cubugu--k3 .sekme, .kisa .sekme-cubugu--k3 .sekme { flex-grow: 1; flex-shrink: 1; flex-basis: 0; width: auto; min-height: 48px; margin: 0 2px; padding: 4px 0 2px 0;
+    flex-direction: column; justify-content: center; align-items: center; border-width: 0; border-bottom-width: 0; border-radius: 10px; background-color: rgba(0, 0, 0, 0); }
+.sekme-cubugu--k3 .sekme--secili { background-color: rgba(255, 255, 255, 0.05); }
+.sekme-cubugu--k3 .sekme-gosterge, .sekme-cubugu--k3 .sekme-hap, .sekme-cubugu--k3 .sekme-ad { display: none; }
+.sekme-cubugu--k3 .sekme-cizgi, .gosterge-var.sekme-cubugu--k3 .sekme-cizgi { display: none; position: absolute; top: -4px; left: 20%; right: 20%; height: 3px; border-radius: 2px; background-color: var(--lime); }
+.sekme-cubugu--k3 .sekme--secili .sekme-cizgi, .gosterge-var.sekme-cubugu--k3 .sekme--secili .sekme-cizgi { display: flex; }
+.sekme-cubugu--k3 .sekme-ikon-kap, .sekme-cubugu--k3 .sekme--secili .sekme-ikon-kap, .gosterge-var.sekme-cubugu--k3 .sekme--secili .sekme-ikon-kap {
+    width: 44px; height: 28px; border-radius: 0; background-color: rgba(0, 0, 0, 0); flex-shrink: 0; align-items: center; justify-content: center; }
+.sekme-cubugu--k3 .sekme--secili .sekme-ikon { scale: 1 1; translate: 0 0; }
+.sekme-cubugu--k3 .sekme-yazi { display: flex; margin-top: 1px; color: #A9BEE8; -unity-font-definition: resource("fonts/Nunito-Bold"); -unity-text-align: middle-center; white-space: nowrap; }
+.sekme-cubugu--k3 .sekme--secili .sekme-yazi { color: var(--tx); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.sekme-cubugu--k3 .sekme-nokta { top: 0; right: 4px; border-color: var(--sekme-zemin); border-width: 2px; width: 10px; height: 10px; border-radius: 5px; }
+.sekme-cubugu--k3 .sekme-devam { top: -2px; right: 2px; background-color: var(--sun); }
+.sekme-cubugu--k3 .sekme-devam-cubuk { background-color: var(--cta-ink); }
+
+/* ===== 2026-12-22 Konsept 03 faz 1: görsel bant, görsel kart, Oyna (konsept 01–02). Yapı Game/UI/K3.cs. */
+.k3-bant { height: 196px; margin: 0 -16px 12px -16px; overflow: hidden; justify-content: flex-end; background-color: var(--ust); flex-shrink: 0; }
+.kisa .k3-bant { height: 150px; }
+.buyuk-yazi .k3-bant { height: auto; min-height: 150px; }
+.k3-bant--sayfa { margin: 0 0 12px 0; height: 150px; border-radius: 14px; }
+.kisa .k3-bant--sayfa { height: 120px; }
+.k3-resim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.k3-golge { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.k3-yazilar { padding: 0 16px 12px 16px; }
+.k3-bant--sayfa .k3-yazilar { padding: 0 14px 10px 14px; }
+.k3-etiket-satir { flex-direction: row; align-items: center; margin-bottom: 2px; }
+.k3-etiket-satir Image { margin-right: 6px; }
+.k3-etiket { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--lime); letter-spacing: 1.2px; white-space: nowrap; }
+.k3-baslik { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); color: var(--tx); -unity-text-outline-width: 0; white-space: nowrap; letter-spacing: 0.3px; margin: 0; }
+.buyuk-yazi .k3-baslik { white-space: normal; }
+.k3-satir { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--tx); margin-top: 2px; white-space: normal; }
+
+/* görsel kart: basılabilir, koyu kenar, sağ altta ok */
+.k3-kart { height: 132px; margin: 0 0 12px 0; border-radius: 14px; overflow: hidden; justify-content: flex-end; background-color: var(--navy);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.10); border-bottom-color: rgba(4, 16, 44, 0.6); }
+.kisa .k3-kart { height: 112px; }
+.buyuk-yazi .k3-kart { height: auto; min-height: 112px; }
+.k3-kart .k3-yazilar { padding: 0 44px 10px 14px; }
+.k3-kart-ok { position: absolute; right: 12px; bottom: 12px; width: 24px; height: 24px; align-items: center; justify-content: center; }
+.k3-kart-simge { position: absolute; right: 12px; top: 10px; }
+.k3-kart--duz { background-color: var(--navy2); }
+.k3-kart:active { scale: 0.98 0.98; }
+
+/* Oyna: iki kart yan yana, büyük yazıda alt alta */
+.k3-mod-satir { flex-direction: row; margin: 0 -5px 4px -5px; }
+.k3-mod-satir .k3-kart { flex-grow: 1; flex-basis: 0; height: 104px; margin: 0 5px 8px 5px; }
+.kisa .k3-mod-satir .k3-kart { height: 88px; }
+.buyuk-yazi .k3-mod-satir { flex-direction: column; }
+.k3-mod-satir .k3-kart .k3-baslik { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 0; }
+.k3-mod-satir .k3-kart .k3-yazilar { padding: 0 36px 8px 12px; }
+.k3-mod-satir .k3-kart-ok { right: 10px; bottom: 10px; }
+.k3-mod-satir .k3-kart .k3-baslik { white-space: normal; }
+.k3-mod-satir .k3-kart .k3-satir { font-size: 12px; }
+/* r480: büyük yazıda (×2) sabit boylu kart ve bant yazıyı kesiyordu; içerik kadar uzar, üstte resim payı kalır */
+.buyuk-yazi .k3-mod-satir .k3-kart, .buyuk-yazi .k3-liste .k3-kart, .buyuk-yazi .k3-kart { height: auto; min-height: 104px; padding-top: 48px; }
+.buyuk-yazi .k3-mod-satir .k3-kart { flex-basis: auto; flex-grow: 0; }   /* r493: sütunda basis 0 kartı kısa tutup başlığı kesiyordu */
+.buyuk-yazi .k3-bant--sayfa, .buyuk-yazi.kisa .k3-bant--sayfa, .buyuk-yazi .k3-bant { height: auto; min-height: 120px; padding-top: 56px; }
+.buyuk-yazi .k3-baslik { white-space: normal; }
+.buyuk-yazi .k3-diger { flex-wrap: wrap; }
+
+/* Diğer modlar satırı */
+.k3-diger { flex-direction: row; align-items: center; min-height: 52px; padding: 8px 14px; margin: 0 0 12px 0; border-radius: 12px; background-color: var(--derin);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.10); }
+.k3-diger-izgara { width: 18px; height: 18px; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-content: space-between; margin-right: 12px; flex-shrink: 0; }
+.k3-diger-kare { width: 7px; height: 7px; border-radius: 2px; border-width: 1.5px; border-color: var(--tx); }
+.k3-diger-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: normal; }
+.k3-diger-ipucu { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--gold); margin: 0 8px 0 4px; flex-shrink: 0; -unity-text-align: middle-right; white-space: nowrap; }
+.buyuk-yazi .k3-diger { flex-wrap: wrap; }
+.buyuk-yazi .k3-diger-ipucu { white-space: normal; }
+
+/* Diğer modlar sayfası */
+.k3-liste .k3-kart { height: 140px; }
+.kisa .k3-liste .k3-kart { height: 118px; }
+
+/* Oyna plakası: yüzeysiz, sahnenin alt gölgesinde; küçük limon BÜYÜK etiket */
+.plaka--k3 { background-color: rgba(0, 0, 0, 0); background-image: none; padding: 6px 2px 8px 2px; }
+.plaka--k3 .serit--duz .serit-yazi { color: var(--lime); letter-spacing: 1.2px; }
+.plaka--k3 .plaka-baslik { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); }
+
+/* büyük Oyna düğmesi: düz sarı, yazı solda, // ve ok sağda */
+.cta--k3 { min-height: 64px; padding: 8px 14px 10px 20px; border-radius: 14px; }
+.kisa .cta--k3 { min-height: 56px; }
+.cta--k3 .cta-baslik { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 0; white-space: nowrap; }
+.cta--k3 .cta-alt { -unity-font-definition: resource("fonts/Nunito-Bold"); }
+.cta-cizgi { width: 24px; height: 48px; flex-shrink: 0; margin: 0 6px 0 4px; }
+.cta-k3ok { width: 32px; height: 44px; align-items: center; justify-content: center; flex-shrink: 0; }
+.buyuk-yazi .cta-cizgi { display: none; }
+.cta--k3 .cta-supurme { opacity: 0.6; }
+
+/* ===== 2026-12-22 Konsept 03 faz 2: Kariyer bandı, maç programı, Kupa vitrini (Game/UI/K3Kariyer.cs; konsept 01). */
+.k3-bant--kariyer { margin-top: 8px; }
+.k3-bant--kariyer .k3-yazilar { padding-right: 132px; }
+.kisa .k3-bant--kariyer .k3-yazilar { padding-right: 104px; }
+.buyuk-yazi .k3-bant--kariyer .k3-yazilar { padding-right: 16px; padding-top: 96px; }
+.k3-bant-kupa { position: absolute; right: 8px; bottom: 6px; width: 132px; height: 150px; align-items: center; justify-content: flex-end; }
+.kisa .k3-bant-kupa { width: 110px; height: 124px; }
+.buyuk-yazi .k3-bant-kupa { top: 6px; bottom: auto; height: 96px; width: 96px; }
+.buyuk-yazi .k3-bant-kupa .k3-kupa { width: 92px; height: 92px; }
+.kar-tur--k3 { margin-top: 0; padding: 4px 0 2px 0; background-color: rgba(0, 0, 0, 0); background-image: none; border-width: 0; }
+.kar-tur--k3 .tur-alt { margin: 0 0 6px 0; }
+.k3-program { margin-top: 2px; }
+.k3-program-bas { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); margin: 4px 0 6px 0; }
+.k3-prg-satir { flex-direction: row; align-items: center; min-height: 46px; padding: 6px 10px 6px 12px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.08);
+    border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); }
+.k3-prg-satir--simdi { background-color: var(--derin); border-left-color: var(--lime); border-radius: 8px; border-bottom-color: rgba(0, 0, 0, 0); }
+.k3-prg-no { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); color: var(--mu); width: 30px; flex-shrink: 0; }
+.k3-prg-asama { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--mu); width: 34%; flex-shrink: 1; white-space: normal; }
+.k3-prg-rakip { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); flex-grow: 1; flex-basis: 0; flex-shrink: 1; min-width: 0; white-space: normal; }
+.k3-prg-satir--kilit .k3-prg-rakip { color: var(--mu); }
+.k3-prg-durum { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 6px; }
+.k3-prg-simdi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--lime); margin-left: 4px; }
+.k3-prg-satir.dokunulur:active { background-color: rgba(255, 255, 255, 0.06); }
+.buyuk-yazi .k3-prg-satir { flex-wrap: wrap; }
+.buyuk-yazi .k3-prg-asama { width: auto; flex-grow: 1; }
+.buyuk-yazi .k3-prg-rakip { flex-basis: 100%; margin-left: 30px; }
+
+/* sıradaki maç kartı (sahnesiz) ve tur kutuları: koyu kartlar */
+.kar-hero--k3 .kar-hero-sahne { display: none; }
+.kar-hero--k3 { background-color: var(--navy); background-image: none; border-radius: 14px; }
+.kar-tur-kutu { background-color: var(--derin); border-color: rgba(255, 255, 255, 0.08); }
+.kar-tur-kutu--secili { background-color: var(--navy2); border-color: var(--lime); }
+
+/* Kupa vitrini: 2 sütun (geniş ekranda 4) */
+.k3-vitrin-ozet { margin: 4px 0 10px 0; }
+.k3-vitrin { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.k3-vitrin-hucre { width: 48.5%; min-height: 170px; margin-bottom: 12px; padding: 10px 8px 12px 8px; border-radius: 14px; align-items: center; background-color: var(--derin);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.08); }
+.genis .k3-vitrin-hucre { width: 23.8%; }
+.k3-vitrin-hucre--var { background-color: var(--navy); border-color: rgba(249, 210, 114, 0.45); }
+.k3-vitrin-hucre--sira { border-color: var(--lime); }
+.k3-vitrin-kupa { width: 112px; height: 112px; align-items: center; justify-content: center; margin-bottom: 6px; }
+.kisa .k3-vitrin-kupa { width: 96px; height: 96px; }
+.k3-vitrin-kilit { position: absolute; right: 6px; bottom: 6px; }
+.k3-vitrin-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); -unity-text-align: upper-center; white-space: normal; flex-shrink: 0; }   /* r486: iki satırlık ad (World Finals) kesiliyordu */
+.k3-vitrin-var { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--gold); flex-shrink: 0; }
+.k3-vitrin-hucre > Label { flex-shrink: 0; }
+.buyuk-yazi .k3-vitrin-hucre { width: 100%; }
+
+/* ===== 2026-12-22 Konsept 03 faz 3: Tüy dükkânı cüzdanı (konsept 05). Maç sonu kartı IMGUI (Hud.cs), renkleri orada. */
+.dukkan-cuzdan--k3 { padding: 14px 120px 14px 16px; min-height: 132px; overflow: hidden; background-color: var(--navy); background-image: none; border-radius: 14px; }
+.buyuk-yazi .dukkan-cuzdan--k3 { padding-right: 16px; padding-top: 96px; }
+.k3-cuzdan-tuy { position: absolute; right: 14px; top: 14px; rotate: -18deg; }
+.dukkan-cuzdan--k3 .k3-etiket { margin-bottom: 2px; }
+.k3-bakiye { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); color: var(--tx); -unity-text-outline-width: 0; }
+.dukkan-cuzdan--k3 .k3-satir { color: var(--mu); margin-top: 0; }
+
+/* ===== 2026-12-22 Konsept 03 faz 4: Rakip Defteri kartları (Game/UI/K3Defter.cs; konsept 03). Çevrimiçi bandı .k3-bant--sayfa. */
+.k3-defter { margin: 0 0 12px 0; padding: 12px 14px 12px 14px; border-radius: 14px; background-color: var(--navy); border-width: 1px; border-color: rgba(255, 255, 255, 0.10); }
+.k3-defter--kilit { background-color: var(--derin); }
+.k3-defter-ust { flex-direction: row; align-items: center; }
+.k3-defter-yuz { width: 56px; height: 56px; border-radius: 28px; margin-right: 12px; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+    border-width: 2px; border-color: var(--coral); background-color: var(--derin); }
+.k3-defter--kilit .k3-defter-yuz { border-color: rgba(255, 255, 255, 0.18); }
+.k3-defter-yazilar { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.k3-defter-ipucu { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--tx); margin-top: 10px; padding: 8px 10px; border-left-width: 3px; border-left-color: var(--lime); background-color: rgba(8, 31, 81, 0.55); border-radius: 6px; }
+.k3-defter-alt { flex-direction: row; align-items: center; margin-top: 10px; }
+.k3-defter-alt .kucuk-dugme { flex-shrink: 0; margin-left: 8px; }
+.buyuk-yazi .k3-defter-alt { flex-direction: column; align-items: stretch; }
+.buyuk-yazi .k3-defter-alt .kucuk-dugme { margin: 8px 0 0 0; }
+
+/* ===== 2026-12-22 Konsept 03 faz 5: Profil "Kariyerim", Ayarlar başlıkları ve anahtarlar (Game/UI/K3Profil.cs; konsept 04). */
+.grup--k3 { color: var(--mu); letter-spacing: 1.4px; margin-top: 20px; margin-bottom: 4px; }
+.anahtar--acik { background-color: var(--lime); }
+.k3-kariyerim { margin: 12px 0 4px 0; }
+.k3-liste-satir { flex-direction: row; align-items: center; min-height: 60px; padding: 8px 4px 8px 0; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.08); }
+.k3-liste-satir.dokunulur:active { background-color: rgba(255, 255, 255, 0.05); }
+.k3-liste-resim { width: 52px; height: 40px; border-radius: 8px; overflow: hidden; margin-right: 12px; flex-shrink: 0; background-color: var(--navy2); align-items: center; justify-content: center; }
+.k3-liste-yazilar { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.k3-liste-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); white-space: normal; }
+.k3-liste-alt { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--mu); white-space: normal; }

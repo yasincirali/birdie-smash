@@ -89,6 +89,8 @@ namespace BirdieSmash.Game
                 // 2026-12-13 yeni diller (id ms da ja ko zh th): her biri ×1 menü turu; süre sınırı için `-bsdiller ja,th` ile daraltılır.
                 // Tayca ve CJK'da satır kırma ve yedek yazı tipi burada görünür; çevrilmemiş (Türkçe harfli) metin de sayılır.
                 { string d0 = Ayar.dil; foreach (var dl in YeniDiller()) { Ayar.dil = dl; root.ui.Kirlet(); yield return MenuTuru(dl + "_", true); } Ayar.dil = d0; root.ui.Kirlet(); }
+                // 2026-12-22 Konsept 03 faz 3: maç sonu kartı (IMGUI) yeni renk ve yazıyla; yazı turunda da iki kare (TR galibiyet, EN yenilgi).
+                yield return SonucKare("sonuc_tr_galibiyet", true, false, 0, "tr"); yield return SonucKare("sonuc_yenilgi", false, false, 0, "en");
                 // 2026-11-30 (yasin: "her boyuttaki telefonda da çalışabilmeli, taşmamalı"): aynı menü turu en küçük (320×568, 4 inç) ve
                 // en büyük (430×932) telefon boyunda da taranır; EN ×1 (en uzun metinler). Pencere sonunda eski boya döner.
                 {
@@ -670,12 +672,15 @@ namespace BirdieSmash.Game
             ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); yield return Cek("menu_" + ek + "oyna"); rap.AppendLine("menu_" + ek + "oyna · " + ui.SahneDurumu);
             if (!hepsi) yield break;
             ui.SekmeAc(Sekme.Kariyer); yield return Bekle(20); yield return Cek("menu_" + ek + "kariyer");
+            ui.KupaVitrinAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "kupa_vitrini"); ui.Geri(); yield return Bekle(5);   // 2026-12-22 Konsept 03 faz 2
             yield return Harita(ui, ek);
             ui.SekmeAc(Sekme.Soyunma); yield return Bekle(30); yield return Cek("menu_" + ek + "soyunma");
             yield return Soyunma(ui, ek);
             ui.SekmeAc(Sekme.Profil); yield return Bekle(20); yield return Cek("menu_" + ek + "profil");
             yield return Profil(ui, ek);
             ui.SekmeAc(Sekme.Oyna); ui.HizliMacAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "hizli"); ui.Geri();
+            ui.SekmeAc(Sekme.Oyna); ui.DigerModlarAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "diger_modlar"); ui.Geri();
+            ui.SekmeAc(Sekme.Oyna); ui.DefterAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "rakip_defteri"); ui.Geri();   // 2026-12-22 Konsept 03 faz 4   // 2026-12-22 Konsept 03 faz 1
             ui.SekmeAc(Sekme.Oyna); ui.SeviyeYoluAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "seviye_yolu"); ui.Geri();   // 2026-11-10 Seviye yolu
             // 2026-11-21 arkadaş maçı sayfası (Linux'ta Game Center yok: "giriş gerekiyor" durumu) ve hareket seçimi
             ui.SekmeAc(Sekme.Oyna); ui.OnlineSekmeAc(0); ui.ArkadasAc(); yield return Bekle(20); yield return Cek("menu_" + ek + "arkadas"); ui.OnlineSekmeAc(1); yield return Bekle(8); yield return Cek("menu_" + ek + "arkadas_oda"); ui.OnlineSekmeAc(2); yield return Bekle(8); yield return Cek("menu_" + ek + "arkadas_gc"); ui.OnlineSekmeAc(0); ui.Geri();

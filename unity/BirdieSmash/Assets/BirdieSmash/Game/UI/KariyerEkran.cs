@@ -39,14 +39,15 @@ namespace BirdieSmash.Game
             var p = Ayar.ilerleme; int sira = p.Siradaki();
             BasamakAniHazirla(sira);
             if (kariyerTur < 0 || kariyerTur >= KariyerVeri.TUR) kariyerTur = sira >= 0 ? KariyerVeri.TurOf(sira) : KariyerVeri.TUR - 1;
-            var t = Yazi(L.T("Kariyer"), 24, "sekme-baslik"); Erisim.Etiket(t, L.T("Kariyer"), "baslik"); c.Add(t);
+            var t = Yazi(Buyuk(L.T("Kariyer")), 30, "sekme-baslik"); Erisim.Etiket(t, L.T("Kariyer"), "baslik"); c.Add(t);   // 2026-12-22 Konsept 03: dar italik BÜYÜK başlık
             // Dünya sırası (2026-11-14 hikâye, Core/Hikaye): kazanılan basamakla yükselir, kayıpta düşmez; 1'den sonra unvanı koru.
             { int ds = Hikaye.OyuncuSira(Hikaye.Galibiyet(p)); string dy = ds == 1 ? L.T("Dünya 1 numarası · unvanını koru") : L.T("Dünya sıralaman: {0}", SiraYaz(ds));
               var dsy = Yazi(dy, 14, "soluk"); dsy.AddToClassList("dunya-sira"); Erisim.Etiket(dsy, dy, "metin"); c.Add(dsy);
               DunyaSiraAkit(dsy, ds); }
             // Career.Line satırı kalktı (fikir 22:10 #2): aynı maç başlık altında, tur kartında, maç kartında ve düğmede dört kez yazıyordu.
-            c.Add(KariyerSiradaki(p, sira));
+            // 2026-12-22 Konsept 03 faz 2: seçili turun bandı ve maç programı önce, sıradaki maç kartı (Oyna) altında (konsept 01).
             turAltKap = new VisualElement(); c.Add(turAltKap); TurAltKur(turAltKap, kariyerTur, sira);
+            c.Add(KariyerSiradaki(p, sira));
             turKutular = TurKutular(kariyerTur, sira); c.Add(turKutular);
         }
 

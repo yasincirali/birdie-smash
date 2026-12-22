@@ -44,7 +44,7 @@ namespace BirdieSmash.Game
         void ProfilKur(VisualElement k)
         {
             k.Clear(); var sv = Kaydirma(k); sv.AddToClassList("govde-kaydir"); var c = sv.contentContainer; c.AddToClassList("sekme-icerik");
-            var t = Yazi(L.T("Profil"), 24, "sekme-baslik"); Erisim.Etiket(t, L.T("Profil"), "baslik"); c.Add(t);
+            var t = Yazi(Buyuk(L.T("Profil")), 30, "sekme-baslik"); Erisim.Etiket(t, L.T("Profil"), "baslik"); c.Add(t);   // 2026-12-22 Konsept 03: dar italik BÜYÜK başlık
             var gr = Ayar.gear; var p = Ayar.ilerleme; int L_, kalan, gerek; gr.OyuncuSv(out L_, out kalan, out gerek);
             var un = Karakter.Gosterilen(p, L_, p.AntrenmanYildiz); var tz = Karakter.Tarz(Ayar.Tarz);
             // 2026-11-23 Profil A (yasin seçimi "Profil A", taslak https://claude.ai/artifact/Q3WbQ4HGx1Pv6VhfwXpBpV; tarif
@@ -198,9 +198,12 @@ namespace BirdieSmash.Game
             }
             if (gorYeni != gorMaske || !gorVar) PlayerPrefs.SetInt(KUPA_GOR, gorYeni);   // Save yok: bir sonraki Ayar.Kaydet yazar
             if (yeniOldu) { root.sfx.Tik(1320); Yerel.Hap("tick"); }
-            var rb = Satir("arali"); kupaK.Add(rb); rb.Add(Yazi(L.T("Kupalar"), 14, "kalin")); var ksy = Yazi(kz_ + " / " + top_, 12, "soluk"); rb.Add(ksy);
+            var rb = Satir("arali"); kupaK.Add(rb); rb.Add(Yazi(L.T("Kupalar"), 14, "kalin")); var ksy = Yazi(kz_ + " / " + top_ + "  ›", 12, "soluk"); rb.Add(ksy);
+            // 2026-12-22 Konsept 03 faz 2: başlık satırı Kupa vitrinini açar (yuvalar kendi turunu açmaya devam eder).
+            rb.AddToClassList("dokunulur"); rb.style.minHeight = 44; rb.AddManipulator(new Clickable(() => { Tik(); KupaVitrinAc(); })); Erisim.Etiket(rb, L.T("Kupa vitrini") + ", " + L.T("{0}/{1} kazanıldı", kz_, top_), "dugme");
             Erisim.Etiket(ksy, L.T("{0}/{1} kazanıldı", kz_, top_), "metin");
             kupaK.Add(raf);
+            c.Add(ProfilKariyerim());   // 2026-12-22 Konsept 03 faz 5: "Kariyerim" yol listesi (K3Profil.cs)
 
             // Son maçlar (Profil A): tek satır G/M, en yeni solda, en çok 6 (2026-12-20: 10 maçlık şerit, ProfilForm). Skorlu haplar (14 Kas fikir 07:05 #1) bir bakışta "nasıl
             // gidiyorum"u değil on skoru okutuyordu; skor ve zorluk erişim etiketinde kalır. Harf + dolgu birlikte (yalnız renk değil:

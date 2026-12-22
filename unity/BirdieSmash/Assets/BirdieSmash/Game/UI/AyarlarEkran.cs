@@ -60,7 +60,7 @@ namespace BirdieSmash.Game
             // koşu burada. Üç eşit çip + seçilinin tek soluk cümlesi (kamera/kaydırma kalıbı). Maç sırasında değişmez.
             // Hareket, kaydırma ve kamera (2026-11-19 inceleme, fikir 02:05 Ayarlar #3): hiçbir sekmede görünmezler (salon kamerayı
             // kendisi izler), dokunuşta menü kurulmaz; seçim ve soluk cümle yerinde değişir (SecimYerinde). Degisti() yalnız yazı boyutunda.
-            c.Add(Grup(L.T("Oyuncu hareketi"))); var hr = Satir(); hr.AddToClassList("sigdir-grup"); c.Add(hr);   // 2026-12-02 inceleme (fikir 02:05 #2): "secim" yoktu, ×2'de 1+2 kırılıyordu; Kaydırma/Kamera/Zorluk gibi alt alta
+            c.Add(GrupK3(L.T("Oyuncu hareketi"))); var hr = Satir(); hr.AddToClassList("sigdir-grup"); c.Add(hr);   // 2026-12-02 inceleme (fikir 02:05 #2): "secim" yoktu, ×2'de 1+2 kırılıyordu; Kaydırma/Kamera/Zorluk gibi alt alta
             Label hrA = null;
             for (int i = 0; i < Ayar.HAREKET_AD.Length; i++)
             {
@@ -74,7 +74,7 @@ namespace BirdieSmash.Game
             // Hareketi azalt'tan bağımsız, açılınca örnek tık (2026-11-07; Duraklat'a eklenmez); sistem hareketi azalttıysa satır
             // pasif, altında "Sistem ayarından".
             // Kaydırma (2026-11-12 inceleme, fikir 07:05 #5): vuruş eşiği üç kademe; seçili kademenin tek soluk cümlesi (kamera kalıbı).
-            c.Add(Grup(L.T("Kaydırma"))); var kd = Satir(); kd.AddToClassList("cip-sarar"); c.Add(kd);
+            c.Add(GrupK3(L.T("Kaydırma"))); var kd = Satir(); kd.AddToClassList("cip-sarar"); c.Add(kd);
             // 2026-11-19 inceleme (fikir 02:05 Ayarlar #5): Normal'in cümlesi "Varsayılan eşik" idi; geliştirici sözcüğü, en çok seçilen
             // kademe oyuncuya bir şey söylemiyordu. Öbür ikisi gibi elden konuşur.
             string[] Ka = { "Kısa", "Normal", "Uzun" }, KaAcik = { "Kısa ve yavaş kaydırma da vuruş sayılır", "Orta hızda bir kaydırma vuruş sayılır", "Yalnız uzun, hızlı kaydırma vuruş sayılır" };
@@ -92,7 +92,7 @@ namespace BirdieSmash.Game
                 sf = Dugme(L.T("Hız ayarını sıfırla"), () => { Ayar.hizOlcek = 0; Ayar.hizDurum = 0; Ayar.hizPasif.Clear(); Ayar.KaydetSonra(); hzA.text = L.T(HIZ_ACIK[0]); sf.style.display = DisplayStyle.None; }, "dugme--hayalet");
                 c.Add(sf);
             }
-            c.Add(Grup(L.T("Kamera"))); var km = Satir(); c.Add(km);
+            c.Add(GrupK3(L.T("Kamera"))); var km = Satir(); c.Add(km);
             Label kmA = null;
             for (int i = 0; i < GameRoot.KAMERA_SIRA.Length; i++)
             {
@@ -104,7 +104,7 @@ namespace BirdieSmash.Game
             // Zorluk satırının kalıbı: seçili açının tek soluk cümlesi (cümleler GameRoot kamera kadraj yorumundan).
             int ks = System.Array.IndexOf(GameRoot.KAMERA_SIRA, Ayar.kamera);
             kmA = Yazi(ks >= 0 ? L.T(KAMERA_ACIK[ks]) : "", 12, "soluk"); kmA.style.display = ks >= 0 ? DisplayStyle.Flex : DisplayStyle.None; c.Add(kmA);
-            c.Add(Grup(L.T("Ses ve his")));
+            c.Add(GrupK3(L.T("Ses ve his")));
             // İnceleme 2026-11-15 12:05 #4: dört ayrı cam düğme yerine tek liste grubu (§6.4); yenileme geçiş bitince (DegistiSonra).
             // Hareketi azalt kendi değerini değiştirdiği için DegistiSonra açılırken bekler, kapanırken hemen yeniler: ikisi de doğru.
             // 2026-11-22 inceleme (fikir 17:06 #1, takılma): Ses, Müzik ve Titreşim de DegistiSonra çağırıyordu; 200 ms sonra dört
@@ -140,9 +140,9 @@ namespace BirdieSmash.Game
             // yana bulur. Yazı boyutu da diğer çipli gruplar gibi seçilinin tek soluk cümlesini alır. Anahtarlar aynı.
             // 2026-11-28 (yasin: "ulaşılması zor menüleri çıkar"): "Nasıl oynanır" sekizinci bölümdeydi, çoğu oyuncu oraya inmiyordu.
             // Oyun ayarlarının hemen ardına çıktı (Antrenman sayfasının başında da var); lisans/gizlilik/destek dipte "Hakkında" altında.
-            c.Add(Grup(L.T("Yardım")));
+            c.Add(GrupK3(L.T("Yardım")));
             c.Add(Dugme(L.T("Nasıl oynanır") + "  ›", () => SayfaAc(Gezinti.NASIL), null, L.T("Vuruş, servis, nefes")));
-            c.Add(Grup(L.T("Yazı boyutu"))); var yz = Satir(); c.Add(yz);
+            c.Add(GrupK3(L.T("Yazı boyutu"))); var yz = Satir(); c.Add(yz);
             string[] Yk = { "sistem", "normal", "buyuk" }, Ya = { "Sistem", "Normal", "Büyük" };
             // 2026-11-20 inceleme (fikir 12:06 #2, takılma kuralı): dokunuş Degisti() çağırıyordu; ölçek değişince bir sonraki karede
             // HepsiniKur zaten her şeyi kuruyor, yani Ayarlar ve üst çubuk iki kez kuruluyordu. Artık seçim yerinde değişir; ölçek
@@ -155,7 +155,7 @@ namespace BirdieSmash.Game
             // ve Lisanslar düğmesinin altına girdi), dar paylarda adlar kesildi ("Sist…", iki "Bah…" ayırt edilemiyordu). Artık
             // iki sütunlu ızgara (.dil-izgara, Hızlı maç rakiplerindeki yüzde tabanı): 10 çip 5 eşit sıra (§2.4), en uzun ad
             // "Bahasa Indonesia" 375 pt'de tam sığar; ×1,35 ve üstü yazıda tek sütun, her ad tam genişlikte. Ekran turu sayfanın altını da çeker.
-            c.Add(Grup(L.T("Dil"))); var dl = Satir("dil-izgara"); c.Add(dl);
+            c.Add(GrupK3(L.T("Dil"))); var dl = Satir("dil-izgara"); c.Add(dl);
             // "Sistem" (2026-11-12): iOS'un uygulama başına dil ayarını izler; Yazı satırındaki Sistem çipiyle aynı kalıp.
             // 2026-11-20 inceleme (fikir 12:06 #1): sayfa yalnız dil DEĞİŞİNCE yeniden kuruluyor (UiKok sonDil). Telefon Türkçe iken
             // Türkçe → Sistem dokunuşu dili değiştirmiyor, ✓ eski çipte kalıyordu ama Sistem kaydediliyordu. Artık ✓ yerinde taşınır;
@@ -170,7 +170,7 @@ namespace BirdieSmash.Game
             }
             // Game Center düğmesi buradan kalktı (2026-11-07 inceleme, fikir 20:09 #3): başlıksız, "Dil" grubunun parçası gibi
             // okunuyordu ve Profil › Başarımlar'da aynısı vardı. Başarımı gören oyuncu oradan geçer; Ayarlar bir öğe kısa.
-            c.Add(Grup(L.T("Hakkında")));
+            c.Add(GrupK3(L.T("Hakkında")));
             c.Add(Dugme(L.T("Lisanslar ve üçüncü taraf içerik") + "  ›", () => SayfaAc(Gezinti.LISANS)));
             // Gizlilik bağlantısı + sürüm (2026-11-07 inceleme, fikir 00:03 #1): Guideline 5.1.1(i) gizlilik politikasını uygulama
             // içinde de kolay erişilebilir ister; IAP'li oyunda inceleme arar. Sayfa store_listing/*/privacy_url.txt ile aynı adres.
@@ -198,7 +198,7 @@ namespace BirdieSmash.Game
             // 2026-12-02 (fikir 07:06 #5): FPS katmanı açıkken grup her zaman; ilk satır açılıştaki simge çiziminin süresi.
             if (Ayar.fps)
             {
-                c.Add(Grup(L.T("Tanı")));
+                c.Add(GrupK3(L.T("Tanı")));
                 if (Ikonlar.HazirlaMs >= 0f) c.Add(Yazi(L.T("Simgeler: {0} ms", Mathf.RoundToInt(Ikonlar.HazirlaMs)), 12, "soluk"));
                 { var ky = KurEnYavas(); if (ky != null) c.Add(Yazi(L.T("En yavaş kurulum: {0}", ky), 12, "soluk")); }   // 2026-12-02 (fikir 12:06 #5)
             }
