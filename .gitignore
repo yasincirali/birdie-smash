@@ -43,3 +43,7 @@ __pycache__/
 # GameAnalytics ayar dosyası CI'da GitHub sırlarından yazılır (Editor/CiBuild.GameAnalyticsAyar); anahtar repoya girmez
 unity/BirdieSmash/Assets/Resources/GameAnalytics/
 unity/BirdieSmash/Assets/Resources/GameAnalytics.meta
+
+# Menü tıklama sesleri (Pixabay): lisans tek başına dağıtmayı yasaklıyor, depo açık; CI'da UI_SES_PAKETI sırrından açılır
+unity/BirdieSmash/Assets/Resources/ses/ui_*
+UI_SES_PAKETI*
