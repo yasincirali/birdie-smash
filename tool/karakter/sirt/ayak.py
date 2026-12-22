@@ -46,7 +46,7 @@ def taban(u, yan, alt, kat, yay=.03, altyay=.018, K=36, s=1.):
     q = np.linspace(-1, 1, K + 1); a = PI * (q - .10 * np.sin(2 * PI * q)); X = []
     for i, (t, y) in enumerate(kat): x, z = iz(a, s, t); X.append(np.stack([x, y + (altyay if y <= kat[0][1] + 1e-6 else yay) * sm(.25, .5, z), z], -1))
     X = np.array(X); L = np.r_[0, np.cumsum(np.hypot(*np.diff(np.array(kat, float), axis=0).T))]; A, V = np.meshgrid(a, 1 - L / L[-1]); koy(u, X, u.t.uv(yan, A / (2 * PI) + .5, V), [0, kat[len(kat) // 2][1], 0])
-    if alt: R = np.array([np.stack([X[0][:, 0] * r, X[0][:, 1] * 1., X[0][:, 2] * r], -1) for r in (1, .55, .02)]); R[1:, :, 1] = kat[0][1] + altyay * sm(.25, .5, R[1:, :, 2]); koy(u, R, u.t.uv(alt, .5 + R[..., 0] / .46, .5 - R[..., 2] / 1.06), None, yon=np.tile([0, -1., 0], R.shape[:2] + (1,)))
+    if alt: R = np.array([np.stack([X[0][:, 0] * r, X[0][:, 1] * 1., X[0][:, 2] * r], -1) for r in (1, .55, 0)]); R[1:, :, 1] = kat[0][1] + altyay * sm(.25, .5, R[1:, :, 2]); koy(u, R, u.t.uv(alt, .5 + R[..., 0] / .46, .5 - R[..., 2] / 1.06), None, yon=np.tile([0, -1., 0], R.shape[:2] + (1,)))
 def bitir(u):
     for p in u.p: p['V'] = p['V'] / [EN, 1, 1]; p['cap'] = None
     y = min(p['V'][:, 1].min() for p in u.p); assert y > -.003, (u.id, y); u.ayak = True; return u
@@ -95,9 +95,9 @@ def kanvas():
 def tuy_fircasi(t, yer, koyu, orta, acik, n=1500, boy=.12, tohum=3): kurk(t, yer, koyu, orta, acik, n, boy, tohum, 3.2, .35)
 def ordek_terlik():
     """Ördek terlik: peluş sarı ördek, turuncu taban ve gaga"""
-    t = Tuval(tohum=62); t.bolge('saya', 0, 0, 512, 192).bolge('bas', 0, 192, 256, 384).bolge('gaga', 256, 192, 384, 288).bolge('yan', 256, 288, 512, 336).bolge('alt', 384, 336, 512, 512).bolge('agiz', 0, 384, 256, 432).bolge('kanat', 0, 432, 128, 512).bolge('goz', 128, 432, 208, 512).bolge('tuy', 256, 336, 384, 400).bolge('ped', 256, 400, 384, 512); u = Urun('ordek_terlik', t); k = Son(y0=.07, burun=.17, dik=.19, topuk=.41, yan=.40, on=.45, sis=.030); S = ('#f9a818', '#ffc526', '#ffe25a')
-    for yer, n, L in (('saya', 5200, .085), ('bas', 3200, .075), ('kanat', 900, .20), ('tuy', 500, .3)): tuy_fircasi(t, yer, *S, n, L); t.C[t.dil(yer)] = t.C[t.dil(yer)] * .55 + hx('#ffc92a') * .45; t.H[t.dil(yer)] *= .5
-    a, b, x, y, z = k.pik(t, 'saya'); t.carp('saya', 1 - .22 * sm(.16, 0, b)); t.boya('saya', '#fff0a0', .25 * sm(.5, .9, b) * sm(.3, -.1, z)); U, V = t.ag('bas'); t.carp('bas', 1.04 - .16 * sm(.55, 1, V))
+    t = Tuval(tohum=62); t.bolge('saya', 0, 0, 512, 192).bolge('bas', 0, 192, 256, 384).bolge('gaga', 256, 192, 384, 288).bolge('yan', 256, 288, 512, 336).bolge('alt', 384, 336, 512, 512).bolge('agiz', 0, 384, 256, 432).bolge('kanat', 0, 432, 128, 512).bolge('goz', 128, 432, 208, 512).bolge('tuy', 256, 336, 384, 400).bolge('ped', 256, 400, 384, 512); u = Urun('ordek_terlik', t); k = Son(y0=.07, burun=.17, dik=.19, topuk=.41, yan=.40, on=.45, sis=.030); S = ('#ffb21c', '#ffd130', '#ffea78')
+    for yer, n, L in (('saya', 5200, .085), ('bas', 3200, .075), ('kanat', 900, .20), ('tuy', 500, .3)): tuy_fircasi(t, yer, *S, n, L); t.C[t.dil(yer)] = t.C[t.dil(yer)] * .42 + hx('#ffd52f') * .58; t.H[t.dil(yer)] *= .28
+    a, b, x, y, z = k.pik(t, 'saya'); t.boya('saya', '#f59a1a', .45 * sm(.16, 0, b)); t.boya('saya', '#fff0a0', .25 * sm(.5, .9, b) * sm(.3, -.1, z)); U, V = t.ag('bas'); t.boya('bas', '#f59a1a', .35 * sm(.62, 1, V))
     for sg in (-1, 1): t.boya('bas', '#ff9c5a', .55 * sm(.055, .015, np.hypot((U - .5 - sg * .150), (V - .60) * .62)))
     U, V = t.ag('gaga'); t.boya('gaga', gecis([(0, '#ffa53a'), (.5, '#ff8420'), (1, '#d9600f')], V)); t.carp('gaga', .95 + .08 * t.gur('gaga', 5, 5, 3)); [t.boya('gaga', '#a8450a', sm(.030, .012, np.hypot(U - .5 - q * .055, (V - .33) * .6))) for q in (-1, 1)]
     U, V = t.ag('yan'); t.boya('yan', '#ff8a2a'); t.carp('yan', .95 + .08 * t.gur('yan', 30, 4, 3)); t.dikis('yan', V - .34, U, '#ffd9a0', .05, 50); t.carp('yan', 1 - .2 * sm(.6, 1, V)); teker_deseni(t, 'alt', '#ff9a3f', '#d96a16', 'kare'); U, V = t.ag('kanat'); t.dikis('kanat', np.hypot((U - .5) * 2, (V - .5) * 2) - .8, np.arctan2(U - .5, V - .5) / 6.28, '#c98712', .03, 18)

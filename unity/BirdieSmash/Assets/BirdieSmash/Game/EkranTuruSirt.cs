@@ -72,6 +72,35 @@ namespace BirdieSmash.Game
             foreach (var s in new[] { "sovalye_pelerin", "ayi_pelerin", "ejderha_kanat", "melek_kanat" }) { kbSirt = s; foreach (var kl in new[] { null, "run", "smash", "lunge" }) yield return KolBelFigur("f_" + s + "_" + (kl ?? "dur"), "oyuncak", null, null, "ejderha_kuyruk", kl, sb, ar); } kbSirt = null;
             sb.AppendLine("bitti"); yaz();
         }
+        // Ayakkabılar (2026-12-23, `ekran/kisa-ayk-*` dalı, `-bskip ayk`): 14 dolap ve dört ekipman ayakkabısı önden, yandan ve arkadan; dört beden, maskotlar, koşu ve
+        // hamle, boyalı saya; maç kamerasından her biri (küçükken tanınıyor mu) ve Dolap.
+        static readonly string[] AYK_YENI = { "kanvas", "tombul_taban", "cizme", "yuksek_bilek", "takunya", "elf", "kabak_pabuc", "ordek_terlik", "tavsan_patik", "paten", "dinozor", "yayli", "roket", "bulut_taban" }, AYK_EKIPMAN = { "hafif", "yastikli", "bilekli", "karbon" };
+        IEnumerator AykFigur(string ad, string mdl, string tip, string ayak, string model, string boya, string klip, float faz, StringBuilder sb, params KeyValuePair<string, Vector3>[] acilar)
+        {
+            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("ayk_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, ayak = ayak, aykModel = model }; if (boya != null) gor.ayakkabi = Kit.Hex(boya);
+            var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"), false, gor); yield return null; pv.ShowStatic(pos, 0, 0); yield return Bekle(3); if (klip != null) { pv.ShowPoz(pos, 0, klip, faz); yield return Bekle(2); }
+            int n = 0, uc = 0; Bounds b = new Bounds(pos, Vector3.zero); if (pv.AyakKok != null) foreach (var p in pv.AyakKok) if (p != null) foreach (var r in p.GetComponentsInChildren<Renderer>()) { if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("sirt_")) n++; b.Encapsulate(r.bounds); var mf = r.GetComponent<MeshFilter>(); var sk = r as SkinnedMeshRenderer; var me = mf != null ? mf.sharedMesh : sk != null ? sk.sharedMesh : null; if (me != null) uc += me.triangles.Length / 3; }
+            sb.AppendLine(ad + " · yeni ağ " + n + (n == 2 ? "" : " HATA") + " · " + uc + " üçgen · alt y " + (b.min.y - pos.y).ToString("F3") + " · parça " + (pv.AcikAyk ?? "yok"));
+            foreach (var a in acilar) yield return YakinNokta(ad + "_" + a.Key, pos + Vector3.up * (klip == null ? .22f : .5f), a.Value * (klip == null ? 1 : 1.9f), 480, 420);
+            Destroy(g); yield return null;
+        }
+        IEnumerator AykTuru()
+        {
+            var sb = new StringBuilder("=== ayakkabılar (ekran/kisa-ayk)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "ayk.txt"), sb.ToString()); yield return Cek("00_ilk_kare"); var gizli = new List<GameObject>();
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { pv.gameObject.SetActive(false); gizli.Add(pv.gameObject); }
+            var on = Aci("on", new Vector3(.75f, .55f, 1.15f)); var yn = Aci("yan", new Vector3(1.4f, .25f, .05f)); var ar = Aci("arka", new Vector3(-.45f, .55f, -1.3f));
+            foreach (var a in AYK_YENI) yield return AykFigur("a_" + a, "oyuncak", null, a, null, null, null, 0, sb, on, yn, ar); yaz();
+            foreach (var a in AYK_EKIPMAN) { yield return AykFigur("b_" + a, "oyuncak", null, null, a, null, null, 0, sb, on, yn, ar); yield return AykFigur("b_" + a + "_kirmizi", "oyuncak", null, null, a, "#e23b3b", null, 0, sb, on); } yaz();
+            foreach (var t in new[] { "kadin", "guclu", "uzun" }) { foreach (var a in new[] { "cizme", "paten", "ordek_terlik", "elf" }) yield return AykFigur("c_" + t + "_" + a, "oyuncak", t, a, null, null, null, 0, sb, on, ar); yield return AykFigur("c_" + t + "_bilekli", "oyuncak", t, null, "bilekli", null, null, 0, sb, on); } yaz();
+            foreach (var m in new[] { "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi" }) if (Ayar.ModelVar(m)) { foreach (var a in new[] { "cizme", "kanvas", "tavsan_patik" }) yield return AykFigur("d_" + m + "_" + a, m, null, a, null, null, null, 0, sb, on); yield return AykFigur("d_" + m + "_karbon", m, null, null, "karbon", null, null, 0, sb, on); } yaz();
+            foreach (var a in new[] { "cizme", "paten", "yayli", "roket" }) foreach (var k in new[] { "run", "lunge", "smash", "jump" }) yield return AykFigur("e_" + a + "_" + k, "oyuncak", null, a, null, null, k, .5f, sb, yn, ar); yaz();
+            foreach (var g in gizli) if (g != null) g.SetActive(true);
+            Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti(); Ayar.KOZ[Kozmetik.AYAK] = "yok"; root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(60);
+            foreach (var a in AYK_YENI) { Ayar.KOZ[Kozmetik.AYAK] = a; root.GorunumDegisti(); if (root.ekran != Ekran.Oyun) { root.StartMatch(false, false, false); root.GirisAtla(); } yield return Bekle(25); yield return Cek("m_" + a); } Ayar.KOZ[Kozmetik.AYAK] = "yok"; root.GorunumDegisti();
+            botAcik = false; root.AnaMenu(); yield return Bekle(10); var ui = root.ui;
+            if (ui != null && Ayar.gear != null) { ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(Kozmetik.AYAK); yield return Bekle(60); yield return Cek("f_dolap_izgara"); foreach (var a in new[] { "ordek_terlik", "roket", "cizme" }) { ui.KarakterDene(Kozmetik.AYAK, a); yield return Bekle(30); yield return Cek("f_dolap_" + a); } ui.KarakterDene(Kozmetik.AYAK, null); yield return Bekle(5); }
+            sb.AppendLine("bitti"); yaz();
+        }
         IEnumerator SirtTuru()
         {
             var sb = new StringBuilder("=== sırt ürünleri (ekran/kisa-sirt)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "sirt.txt"), sb.ToString());

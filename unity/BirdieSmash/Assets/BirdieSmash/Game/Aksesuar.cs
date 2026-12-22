@@ -704,9 +704,9 @@ namespace BirdieSmash.Game
         // ayakkabı enine gerilir. Ölçüden sonra ekipman ayakkabısı gizlenir; görünüm ayak kemiğine bağlanır, ayakla döner.
         // Ayakkabı parçası olmayan modelde (Sade, Tüycük) ölçü yok: null döner, figür ekipman ayakkabısıyla kalır.
         // tool/karakter/aks_giy.py aynı ölçüyü Blender'da yapar (önizleme). Yalnız görünüş: Core'a hiçbir değer gitmez.
-        public static Transform[] Ayak(Transform model, Vector3 dikey, string id, string modelAd = null)
+        public static Transform[] Ayak(Transform model, Vector3 dikey, string id, string modelAd = null, Color? renk = null)
         {
-            var h = Hazir(id); if (model == null || h == null || h.tur != 4) return null;
+            var h = SirtAg.Ayak(id, renk) ?? Hazir(id); if (model == null || h == null || h.tur != 4) return null;
             Transform bas = null, goz = null, ayakL = null, ayakR = null; SkinnedMeshRenderer ayk = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
             {

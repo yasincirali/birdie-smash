@@ -404,6 +404,7 @@ namespace BirdieSmash.Game
                 if (!hakem && Aksesuar.Var(gor.bel)) Aksesuar.Bel(model, Vector3.up, gor.bel, PrefabAdi);
                 else if (hv != null) { var ky = Aksesuar.Bel(model, Vector3.up, hv.aks + "_kuyruk"); if (ky != null) ky.gameObject.AddComponent<PelerinSalinim>().Kuyruk(); }   // kuyruk bel eşyasıyla aynı yerde: bel eşyası takılıyken yok; yay 2026-11-15
                 if (!hakem && Aksesuar.Var(gor.ayak)) ayakKok = Aksesuar.Ayak(model, Vector3.up, gor.ayak, modelAdi);
+                else if (!hakem && AcikAyk != null && SirtAg.Var("ayk_" + AcikAyk)) ayakKok = Aksesuar.Ayak(model, Vector3.up, "ayk_" + AcikAyk, modelAdi, gor.ayakkabi);   // 2026-12-23: dört ekipman ayakkabısı da dokulu ağdan (klasik FBX'te)
                 if (!hakem && kThigh.Count > 0)
                 {   // ayak kilidi: boşta pozunda (taban y=0'da) bilek yüksekliği
                     ZincirKur(); bilek0 = new float[2];
