@@ -114,7 +114,7 @@ namespace BirdieSmash.Game
         VisualElement Dugme(string t, Action a, string cls = null, string alt = null, float px = 16)
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); if (cls != null) d.AddToClassList(cls);
-            if (cls == "dugme--birincil") Doku(d, Ikonlar.JoleSari);   // 2026-11-29 konsept birebir: parlak sarı yüzey (UiOge Jole)
+            if (cls == "dugme--birincil") Doku(d, Ikonlar.SariDudak ?? Ikonlar.JoleSari);   // 2026-11-29 konsept birebir: parlak sarı yüzey (UiOge Jole)
             // 2026-11-29 (yasin: "seçtiğimiz buton tipleri tüm uygulamada aynı olmamalı mı, ana sayfada cam diğer yerlerde farklı"):
             // ikincil düğmeler (sınıfsız, ikincil kart, küçük düğme) ana sayfa kutucuklarıyla aynı camsı parlak yüzeyi alır. Sarı =
             // birincil, cam = ikincil; hayalet, pasif ve seçim çipleri kendi görünüşünde kalır (anlamları farklı).
@@ -456,7 +456,7 @@ namespace BirdieSmash.Game
         public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz, JoleKoyu;
         // 2026-12-22 Konsept 03 (yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menüleri revize et"): birincil düğmenin
         // sağındaki iki çapraz çizgi ve ok (Dugme), sekme çubuğu yerine tam genişlik koyu lacivert (USS).
-        public static Texture2D CtaCizgi, Ok, BantGolge;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
+        public static Texture2D CtaCizgi, Ok, BantGolge, SariDudak;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
@@ -603,12 +603,13 @@ namespace BirdieSmash.Game
             var bg = new Color32[64];
             for (int i = 0; i < 64; i++) { float u = 1 - i / 63f; float a = u < .3f ? .1f * u / .3f : Mathf.Lerp(.1f, .96f, Mathf.SmoothStep(0, 1, (u - .3f) / .7f)); bg[i] = new Color(INK.r, INK.g, INK.b, a); }
             BantGolge.SetPixels32(bg); BantGolge.Apply(false, true);
-            Tuy = Ciz((x, y) =>
-            {   // eğik yaprak + sap (tüy top tüyü; Tüy para birimi)
-                float c = Mathf.Cos(.785f), s = Mathf.Sin(.785f), rx = x * c - y * s, ry = x * s + y * c;
-                bool yaprak = (rx * rx) / (.3f * .3f) + ((ry - .2f) * (ry - .2f)) / (.68f * .68f) < 1 && !(Mathf.Abs(rx) < .035f && ry > -.25f && ry < .7f);
-                return yaprak || Cizgi(x, y, -.28f, -.28f, -.72f, -.72f, .07f);
-            });
+            // 2026-12-22 kalite turu (yasin TF 289: "Tüy görselinin de kalitesi çok düşük"): eski tüy 96 px, 2×2 örneklemeli bir elips +
+            // sap idi; Tüy dükkânında 96 pt (3× ekranda ~290 px) çizilince kenarı basamaklı ve bulanıktı. Biçim aynı kimlikte (eğik
+            // yaprak + sap) ama tüy gibi: kıvrık sap ekseni, uzun ve ucu yuvarlak asimetrik yaprak, kenarda dört yarık, yaprakta incelen sap çizgisi; büyük
+            // sürümde uca doğru eğik hafif tel olukları. Çizim 2×2 örnekli (TuyCiz). TuyBuyuk ilk istendiğinde çizilir (masaüstünde ~35 ms; açılışa binmesin, yalnız dükkân ister). İki boy: Tuy 96 px (≤26 pt, sayaç ve satırlar),
+            // TuyBuyuk 256 px (dükkân başlığı 96 pt, paket demetleri ~42 pt). Mip yok (arayüz kuralı, DokuAyar): küçük boyda büyük
+            // dokunun küçültülmesi pırıl pırıl olurdu, bu yüzden boy başına ayrı doku.
+            Tuy = TuyCiz(96, false, 2);
             Simsek = Ciz((x, y) => IcindeMi(x, y, new[] { .18f, .9f, -.5f, -.08f, -.02f, -.08f, -.2f, -.9f, .5f, .1f, .02f, .1f }));
             Hedef = Ciz((x, y) => { float r = Mathf.Sqrt(x * x + y * y); return Mathf.Abs(r - .78f) < .1f || Mathf.Abs(r - .46f) < .1f || r < .18f; });
             Gunes = Ciz((x, y) => { float r = Mathf.Sqrt(x * x + y * y), a = Mathf.Atan2(y, x); return r < .38f || (r > .52f && r < .9f && Mathf.Abs(Mathf.Repeat(a + Mathf.PI / 8, Mathf.PI / 4) - Mathf.PI / 8) < .13f); });
@@ -638,7 +639,12 @@ namespace BirdieSmash.Game
             // 2026-12-22 Konsept 03: birincil ve ikincil yüzey düz (parlama, yansıma çizgisi ve beyaz kenar yok); sarı üstten alta
             // #FFD34C → #FFC535 (konsept görsellerinden ölçüldü), ikincil lacivert #2B58AE → #1F4A9C. Yarıçaplar ve 9 dilim aynı.
             JoleSariBuyuk = Duz(64, Kit.Hex("#FFD34C"), Kit.Hex("#FFC535")); JoleSari = Duz(44, Kit.Hex("#FFD34C"), Kit.Hex("#FFC535"));
-            JoleCam = Duz(32, Kit.Hex("#2B58AE"), Kit.Hex("#1F4A9C"));
+            JoleCam = Duz(32, Kit.Hex("#2B58AE"), Kit.Hex("#1F4A9C"), new Color(1, 1, 1, .13f), 2);
+            // 2026-12-22 kalite turu (yasin TF 289: "butonlarda sorun var"): ikincil düğmenin ince açık kenarı CSS kenarıydı ve kare kutuya
+            // çiziliyordu; artık dokuda, köşeyle birlikte yuvarlanır (2 doku pikseli = 1 pt, beyaz %13). Çip de aynı yüzeyi taşır.
+            // Birincil ve Oyna: koyu sarı alt dudak CSS alt kenarıydı, yarıçapı doku köşesiyle tutmuyordu (alt köşede lacivert kıymık).
+            // Dudak dokuda: 14 pt köşe, 4 pt dudak; 3 doku pikseli/pt (USS dilim ölçeği 1/3), 3× ekranda büyütmesiz keskin kenar.
+            SariDudak = Dudakli(42, 12, Kit.Hex("#FFD34C"), Kit.Hex("#FFC535"), new Color32(214, 151, 16, 255));
             // Birincil düğmenin sağında iki çapraz çizgi (konsept "//"), beyaz maske; boya Image.tintColor. 48×96 doku, 24×48 pt.
             CtaCizgi = Sekil(48, 96, (x, y, ic) => { float u = x - (y - 48) * .42f; return (u > 4 && u < 12) || (u > 22 && u < 30); }, (x, y) => Color.white, Color.clear, 0);
             // Ok (konsept "→"): gövde + iki kanat, tek kalınlık.
@@ -748,10 +754,32 @@ namespace BirdieSmash.Game
             }, new Color(1, 1, 1, .35f), 2);
         }
         // 2026-12-22 Konsept 03: düz yüzey (Jole'nin parlamasız, yansımasız, kenarsız hali); 9 dilim Jole ile aynı (dilim = r).
-        static Texture2D Duz(int r, Color ust, Color alt)
+        static Texture2D Duz(int r, Color ust, Color alt, Color kenar = default(Color), float kenarKalin = 0)
         {
             int n = 2 * r + 8;
-            return Sekil(n, n, (x, y, ic) => YuvarlakIc(x, y, n, n, r, ic), (x, y) => Color.Lerp(alt, ust, y / (float)n), Color.clear, 0);
+            return Sekil(n, n, (x, y, ic) => YuvarlakIc(x, y, n, n, r, ic), (x, y) => Color.Lerp(alt, ust, y / (float)n), kenar, kenarKalin);
+        }
+        // Dudaklı düz yüzey (2026-12-22 kalite turu): üst yüz yuvarlak dikdörtgen, altında aynı yarıçapla "lip" piksel aşağı kaymış koyu
+        // taban; yalnız altta görünür. 9 dilim: sol/sağ/üst = r, alt = r + lip, ortada 8 piksel düz şerit (gerilir). Dilimlerin içinde
+        // kalsın diye yüzün alt köşe merkezi tam alt dilimin üst sınırında (y = r + lip). Örnekleme: kenar ve yüz/dudak sınırı
+        // yumuşak (renk de örnek başına karışır; 2×2: 3 piksel/pt'de yeter, masaüstünde ~3 ms).
+        static Texture2D Dudakli(int r, int lip, Color ust, Color alt, Color dudak)
+        {
+            int w = 2 * r + 8, h = 2 * r + 8 + lip; var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+                {
+                    float rr = 0, gg = 0, bb = 0; int say = 0;
+                    for (int sy = 0; sy < 2; sy++) for (int sx = 0; sx < 2; sx++)
+                        {
+                            float fx = x + .25f + .5f * sx, fy = y + .25f + .5f * sy;
+                            bool yuz = YuvarlakIc(fx, fy - lip, w, h - lip, r, 0), taban = YuvarlakIc(fx, fy, w, h - lip, r, 0);
+                            if (!yuz && !taban) continue;
+                            Color c = yuz ? Color.Lerp(alt, ust, (fy - lip) / (h - lip)) : dudak; rr += c.r; gg += c.g; bb += c.b; say++;
+                        }
+                    px[y * w + x] = say == 0 ? new Color32(0, 0, 0, 0) : (Color32)new Color(rr / say, gg / say, bb / say, say / 4f);
+                }
+            t.SetPixels32(px); t.Apply(false, true); return t;
         }
         static bool YuvarlakIc(float x, float y, float w, float h, float r, float ic)
         {
@@ -819,6 +847,49 @@ namespace BirdieSmash.Game
         // kilit, tişört ve kişi simgeleri kendi çerçevelerinde aşağıda (ayakkabı sol altta) çiziliyordu; 44 pt'lik kare düğmede ve
         // kariyer basamağı halkasında simge ortadan kaymış görünüyordu. Biçim aynı kalır, sınır kutusu ortaya taşınır (dx, dy birim
         // çerçevede; ölçü: tool/unity_test yerine 200×200 örnekle bbox merkezi).
+        // Tüy simgesi (yukarıda): birim çerçevede (−1..1, y yukarı) alfa; n piksel, ss×ss örnek. detay: tel olukları (yalnız büyükte).
+        static Texture2D TuyCiz(int n, bool detay, int ss)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+                {
+                    float top = 0, a = 1f / ss;
+                    for (int sy = 0; sy < ss; sy++) for (int sx = 0; sx < ss; sx++) top += TuyAlfa((x + a * (sx + .5f)) / n * 2 - 1, (y + a * (sy + .5f)) / n * 2 - 1, detay);
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(top / (ss * ss) * 255));
+                }
+            t.SetPixels32(px); t.Apply(false, true); return t;
+        }
+        static Texture2D tuyBuyuk;
+        public static Texture2D TuyBuyuk { get { if (tuyBuyuk == null) tuyBuyuk = TuyCiz(256, true, 2); return tuyBuyuk; } }
+        static readonly float[] TUY_CENTIK = { .32f, 1, .20f, .02f, -1, .15f, .58f, -1, .12f, -.12f, 1, .14f };   // (u, taraf, boy) × 4
+        static float[] tuyCentikW;   // yarığın kenardaki yaprak yarı genişliği (bir kez)
+        const float TUY_U0 = -.52f, TUY_L = 1.50f, TUY_SOL = .27f, TUY_SAG = .20f;
+        static float TuyProfil(float t) { return Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Clamp01(t), .62f)), .55f); }   // uzun, ucu yuvarlak
+        static float TuyAlfa(float x, float y, bool detay)
+        {
+            const float s = .70710678f; float u = (x + y) * s * 1.06f + .02f, v = (-x + y) * s;   // 45° eğik eksen: u sap boyunca, v yana
+            float d = v - (-.08f * u * u + .04f);                                                 // kıvrık sap ekseninden uzaklık
+            float qt = Mathf.Clamp01((u + .98f) / .6f);
+            if (u > -.98f && u < TUY_U0 + .08f && Mathf.Abs(d) < .02f + .02f * qt) return 1;     // çıplak kalem
+            float t = (u - TUY_U0) / TUY_L; if (t <= 0 || t >= 1) return 0;
+            float pr = TuyProfil(t);
+            if (d >= 0 ? d >= TUY_SOL * pr : -d >= TUY_SAG * pr) return 0;                        // yaprak dışı (sol geniş, sağ dar)
+            if (tuyCentikW == null)
+            {
+                tuyCentikW = new float[TUY_CENTIK.Length / 3];
+                for (int i = 0; i < tuyCentikW.Length; i++) tuyCentikW[i] = (TUY_CENTIK[i * 3 + 1] > 0 ? TUY_SOL : TUY_SAG) * TuyProfil((TUY_CENTIK[i * 3] - TUY_U0) / TUY_L);
+            }
+            for (int i = 0; i < TUY_CENTIK.Length; i += 3)
+            {   // kenardan uca doğru eğik ince yarık (tüyün ayrılmış telleri)
+                float u0 = TUY_CENTIK[i], yan = TUY_CENTIK[i + 1], L = TUY_CENTIK[i + 2], w0 = tuyCentikW[i / 3];
+                if (Cizgi(u, d, u0, yan * w0 * 1.05f, u0 + L * .9f, yan * w0 * .35f, .018f)) return 0;
+            }
+            float st = Mathf.Clamp01((u - TUY_U0) / (TUY_L * .85f));
+            if (u < TUY_U0 + TUY_L * .88f && Mathf.Abs(d) < .018f * (1 - st) + .005f) return 0;   // yapraktaki sap çizgisi (uca doğru incelir)
+            if (detay && Mathf.Abs(d) > .04f) { float g = Mathf.Repeat((u - Mathf.Abs(d) * 1.1f) * 11f, 1f); if (Mathf.Abs(g - .5f) < .07f) return .75f; }   // tel olukları: saptan dışa ve uca
+            return 1;
+        }
         static Texture2D Ciz(Func<float, float, bool> ic, float dx, float dy) { return Ciz((x, y) => ic(x - dx, y - dy)); }
         static Texture2D Ciz(Func<float, float, bool> ic)
         {

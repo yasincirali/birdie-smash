@@ -6,6 +6,8 @@ rS, dzS, dfS = .1342, .0123, -.0004
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.fps = 30
 bpy.ops.import_scene.fbx(filepath=tip, anim_offset=0.0)
 A = [o for o in sc.objects if o.type == 'ARMATURE'][0]; act = A.animation_data.action
+_e = bpy.data.objects.get('sac_sprint__sac')   # 2026-12-22: tipte eski Sprint saçı varsa yenisi yerine geçer
+if _e is not None: bpy.data.objects.remove(_e, do_unlink=True)
 O = {o.name: o for o in sc.objects}
 basT = O['bas__isaret'].matrix_world.to_translation()
 oncesi = set(sc.objects)
@@ -53,7 +55,10 @@ hi = gv.vertex_groups['head'].index
 hv = set(v.index for v in gv.data.vertices if any(g.group == hi and g.weight > .3 for g in v.groups))
 ps = [p for p in ps if all(i in hv for i in p)]
 bvh = BVHTree.FromPolygons(vs, ps); n = 0; PAY = .006
+# 2026-12-22: yalnız kabuk (dokunun 512–832 satırı) itilir. Tutam kökleri de itilince hepsi aynı yüzeye yapışıp kabukla titreşiyordu.
+kabuk = set(S.data.loops[li].vertex_index for li, u in enumerate(S.data.uv_layers.active.data) if 1 - 832 / 1024 < u.uv.y < .5)
 for v in S.data.vertices:
+    if v.index not in kabuk: continue
     w = Mw @ v.co; loc, nor, idx, dist = bvh.find_nearest(w)
     if loc is None: continue
     if (w - loc).dot(nor) < 0 or dist < PAY: v.co = Mi @ (loc + nor * PAY); n += 1
