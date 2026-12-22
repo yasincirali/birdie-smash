@@ -489,12 +489,12 @@ namespace BirdieSmash.Game
                 float basY, omuz; Vector3 sb; int ak; pv.VaryantOzet(out basY, out omuz, out sb, out ak);
                 Vector3 bas = pos + Vector3.up * (basY > .3f ? basY : 1.4f); float olc = 1;
                 Vector3 yp; float yr; if (pv.YuzNokta(out yp, out yr)) { if (ref0 <= 0) ref0 = yr; bas = yp; olc = Mathf.Clamp(yr / ref0, .6f, 2.5f); }
-                bool sekil = pv.SekilYuzVar; rap.AppendLine(ad + " · şekil anahtarlı yüz " + (sekil ? "var" : "yok"));
-                float[] haller = sekil ? new[] { 0, .25f, .5f, .75f, 1 } : new[] { .5f, 1 };
+                bool sekil = pv.SekilYuzVar, kapakS = pv.KapakSekilVar; rap.AppendLine(ad + " · şekil anahtarlı yüz " + (sekil ? "var" : kapakS ? "yalnız kapak" : "yok"));
+                float[] haller = kapakS ? new[] { 0, .25f, .5f, .75f, 1 } : new[] { .5f, 1 };
                 for (int a = 0; a < MIMIK_ACI.Length; a++)
                     foreach (var c in haller)
                     {
-                        if (sekil) { pv.IfadeTemizle(); pv.Ifade("kirp_sol", c); pv.Ifade("kirp_sag", c); } else pv.YuzZorla(c, 0, 0);
+                        if (kapakS) { pv.IfadeTemizle(); pv.Ifade("kirp_sol", c); pv.Ifade("kirp_sag", c); } else pv.YuzZorla(c, 0, 0);
                         yield return YakinNokta(ad + "_kapak_" + MIMIK_ACI_AD[a] + "_" + Mathf.RoundToInt(c * 100), bas, MIMIK_ACI[a] * olc, 360, 360);
                     }
                 if (sekil)

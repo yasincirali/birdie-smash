@@ -2567,6 +2567,7 @@ namespace BirdieSmash.Game
         public bool Ifade(string ad, float w) { return Aksesuar.Ifade(mimik != null ? mimik.yuz : null, ad, w); }
         public void IfadeTemizle() { Aksesuar.IfadeTemizle(mimik != null ? mimik.yuz : null); }
         public bool SekilYuzVar { get { return Aksesuar.SekilVar(mimik != null ? mimik.yuz : null); } }
+        public bool KapakSekilVar { get { return Aksesuar.KapakSekil(mimik != null ? mimik.yuz : null); } }
 
         // ---- Antrenörün top yığını (2026-11-28, yasin: "sayı yerse … olduğu yerden elindeki toplardan yenisi ile servis atıp
         // devam ettirmeli", referans görsel: antrenör sol elinde üst üste dizili tüy toplar, sağında raket) ----
