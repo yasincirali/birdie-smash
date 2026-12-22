@@ -39,18 +39,21 @@ namespace BirdieSmash.Game
             if (kapat != null) kapat(); yield return Bekle(10);
         }
         int pfUzakN;
-        void PfUzak(PlayerView pv)
+        // Deri ağı karede bir kez hesaplanır: aynı karede ağ değiştirip ikinci kez çizmek gövdeyi düşürür (r597, "does not match the expected
+        // mesh data size"). Her hâl kendi karesinde çizilir, maç bu sırada durur (SabitDt). Oyunda ağ kare başında bir kez değişir.
+        IEnumerator PfUzak(PlayerView pv)
         {
+            SabitDt = 1e-6f; yield return null;
             var g = new GameObject("pf_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; Vector3 hed = pv.transform.position + Vector3.up * .8f; c.transform.position = root.cam.transform.position; c.transform.LookAt(hed);
-            c.fieldOfView = 2 * Mathf.Atan(1.15f / Vector3.Distance(c.transform.position, hed)) * Mathf.Rad2Deg; bool u0 = pv.Uzakta; string ad = "akici_uzak" + (++pfUzakN) + (pv.hakem ? "_hakem" : "_rakip"); var px = new Color32[2][];
+            c.fieldOfView = 2 * Mathf.Atan(1.15f / Vector3.Distance(c.transform.position, hed)) * Mathf.Rad2Deg; string ad = "akici_uzak" + (++pfUzakN) + (pv.hakem ? "_hakem" : "_rakip"); var px = new Color32[2][];
             var rt = RenderTexture.GetTemporary(400, 520, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); var duz = RenderTexture.GetTemporary(400, 520, 0, RenderTextureFormat.ARGB32);
             for (int k = 0; k < 2; k++)
             {
-                pv.Uzak(k == 1); PfFigur(pv); c.targetTexture = rt; c.Render(); c.targetTexture = null; Graphics.Blit(rt, duz); var t = new Texture2D(400, 520, TextureFormat.RGB24, false); var once = RenderTexture.active; RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, 400, 520), 0, 0); RenderTexture.active = once; t.Apply();
+                GameRoot.UzakKapali = k == 0; yield return null; yield return new WaitForEndOfFrame(); if (pv.Uzakta != (k == 1)) rap.AppendLine("akici " + ad + " · ağ beklenen hâlde değil"); PfFigur(pv); c.targetTexture = rt; c.Render(); c.targetTexture = null; Graphics.Blit(rt, duz); var t = new Texture2D(400, 520, TextureFormat.RGB24, false); var once = RenderTexture.active; RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, 400, 520), 0, 0); RenderTexture.active = once; t.Apply();
                 px[k] = t.GetPixels32(); File.WriteAllBytes(Path.Combine(dir, ad + (k == 0 ? "_tam" : "_sade") + ".png"), t.EncodeToPNG()); Destroy(t);
             }
             int deg = 0; for (int i = 0; i < px[0].Length; i++) if (Mathf.Max(Mathf.Abs(px[0][i].r - px[1][i].r), Mathf.Abs(px[0][i].g - px[1][i].g), Mathf.Abs(px[0][i].b - px[1][i].b)) > 24) deg++;
-            rap.AppendLine("akici " + ad + " · fark > 24/255: %" + (100f * deg / px[0].Length).ToString("0.00") + " piksel"); pv.Uzak(u0); RenderTexture.ReleaseTemporary(rt); RenderTexture.ReleaseTemporary(duz); Destroy(g);
+            rap.AppendLine("akici " + ad + " · fark > 24/255: %" + (100f * deg / px[0].Length).ToString("0.00") + " piksel"); GameRoot.UzakKapali = false; SabitDt = 0; RenderTexture.ReleaseTemporary(rt); RenderTexture.ReleaseTemporary(duz); Destroy(g);
         }
         // Sade ağ pozlarda da bozulmamalı (yasin 2026-12-19: ayak hareketi ve vuruş net okunmalı): eklem ağırlıkları kenar çökertmede
         // karışır, hata dik duran figürde değil hamle, sıçrama ve kaldırılan kolda çıkar. Her klip için üst sıra tam, alt sıra sade
@@ -73,7 +76,7 @@ namespace BirdieSmash.Game
                     float ph = (i + .5f) / N; Color32[] tam = null;
                     for (int k = 0; k < 2; k++)
                     {
-                        pv.Uzak(k == 1); pv.ShowPoz(pos, 0, clip, ph); c.targetTexture = rt; c.Render(); c.targetTexture = null;
+                        yield return null; pv.Uzak(k == 1); pv.ShowPoz(pos, 0, clip, ph); c.targetTexture = rt; c.Render(); c.targetTexture = null;
                         var once = RenderTexture.active; RenderTexture.active = rt; kare.ReadPixels(new Rect(0, 0, EN, BOY), 0, 0); RenderTexture.active = once; var px = kare.GetPixels32(); serit.SetPixels32(i * EN, (1 - k) * BOY, EN, BOY, px);
                         if (k == 0) { tam = px; continue; }
                         int kes = 0, bir = 0;
@@ -97,7 +100,7 @@ namespace BirdieSmash.Game
             for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null;
             Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);
             for (int k = 0; k < 2; k++) { GameRoot.UzakKapali = true; yield return PfYuk("ralli_tam_" + (k + 1), 30); GameRoot.UzakKapali = false; yield return PfYuk("ralli_sade_" + (k + 1), 30); }
-            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) { rap.AppendLine("akici " + (pv.hakem ? "hakem" : pv.isMe ? "ben" : "rakip") + " sade " + pv.Uzakta); if (!pv.isMe) PfUzak(pv); }
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) { rap.AppendLine("akici " + (pv.hakem ? "hakem" : pv.isMe ? "ben" : "rakip") + " sade " + pv.Uzakta); if (!pv.isMe) yield return PfUzak(pv); }
             yield return Cek("akici_mac_sade"); GameRoot.UzakKapali = true; yield return null; yield return Cek("akici_mac_tam"); GameRoot.UzakKapali = false;
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); botAcik = false; Ayar.target = t0; Ayar.antrenman = a0; root.AnaMenu(); yield return Bekle(5);   // pozlar menüde: ana kamera sahneyi çizmez, tur hızlanır
             foreach (var tp in new[] { "atlet", "kadin" }) yield return PfUzakPoz(tp);
@@ -184,7 +187,7 @@ namespace BirdieSmash.Game
             // Hakem lambasız: aynı karede eski (lamba maskesi hepsi) ve yeni hâl yakından çekilir, fark rapora yazılır.
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.hakem && pv.transform.parent == root.transform) PfHakem(pv);
             // Uzak model (Game/UzakAg.cs): aynı karede tam ve sade ağ, maç kamerasının yerinden yakınlaştırılmış; üçgen ve piksel farkı.
-            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && pv.transform.parent == root.transform) PfUzak(pv);
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && pv.transform.parent == root.transform) yield return PfUzak(pv);
             // Uzak figür için sade ağ (LOD) gerekli mi: figürün kendi üçgeni ve ekrandaki boyu (piksel başına üçgen).
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) PfFigur(pv);
             // Beden tipleri (anatomi ve saç işi üçgeni ~15 binden ~36 bine çıkarıyor): sen her tiple, aynı maç, aynı ölçüm.
