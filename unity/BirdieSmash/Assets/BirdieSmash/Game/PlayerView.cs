@@ -389,7 +389,7 @@ namespace BirdieSmash.Game
                 if (SacAg.Yeni(sc.aks))
                 {
                     var sr = gor.sac ?? (gor.sacModel == "sprint" ? Kit.Hex(PrefabAdi == "oyuncak_kadin" ? KADIN_SAC : SPRINT_LACIVERT) : tipMeta != null && !string.IsNullOrEmpty(tipMeta.sacRenk) ? Kit.Hex(tipMeta.sacRenk) : Kit.Hex("#2b1d14"));
-                    string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp);
+                    string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => { var sg = SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp); if (sg != null) sg.transform.localPosition = sacKay = SacKay(k, bd); };
                 }
                 if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, Aksesuar.Var(gor.sapka) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
@@ -913,6 +913,25 @@ namespace BirdieSmash.Game
         // Açılan parçalar (tanı ve vitrin kadrajı): istenen bulunamayıp varsayılana düşüldüyse istenenden farklıdır.
         public string AcikSac { get; private set; }
         // SacAg'nin saçı takılı ve görünür mü (ekran turu: ağ yüklenemezse figür kel kalır, rapora yazılsın).
+        // Saç çerçevesi ile başın gerçek yeri arasındaki fark (birim baş): kafa bandı ağı yalnız baş kemiğine bağlı, bağlama matrisi pozdan
+        // bağımsız yerini verir. Ağ okunmaz, yalnız kutusu kullanılır.
+        Vector3 sacKay;
+        Vector3 SacKay(Transform kok, string beden)
+        {
+            foreach (var sk in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (Etiket(sk.gameObject.name) != "bant" || sk.sharedMesh == null) continue;
+                var bp = sk.sharedMesh.bindposes; var bn = sk.bones;
+                for (int i = 0; i < bn.Length && i < bp.Length; i++)
+                {
+                    if (bn[i] != kHead) continue;
+                    var d = kok.InverseTransformPoint((kHead.localToWorldMatrix * bp[i]).MultiplyPoint3x4(sk.sharedMesh.bounds.center)) - SacAg.Merkez(beden);
+                    if (d.magnitude < .4f) return d;
+                    Debug.LogWarning("saç yeri: beklenmeyen fark " + d + " " + PrefabAdi); return Vector3.zero;
+                }
+            }
+            return Vector3.zero;
+        }
         public bool HazirSac { get { if (model != null) foreach (var r in model.GetComponentsInChildren<MeshRenderer>()) if (r.enabled && r.name == "sac") return true; return false; } }
         public string AcikAyk { get; private set; }
         public string PrefabAdi { get; private set; }
@@ -964,7 +983,7 @@ namespace BirdieSmash.Game
             var ci = System.Globalization.CultureInfo.InvariantCulture; System.Func<Vector3, string> V = v => v.x.ToString("0.00", ci) + "×" + v.y.ToString("0.00", ci) + "×" + v.z.ToString("0.00", ci);
             return "prefab " + PrefabAdi + " · tip " + (tipMeta != null ? tipMeta.id : "-") + " · saç " + (AcikSac ?? "yok") + " · ayk " + (AcikAyk ?? "yok") + " · aktif renderer " + n
                 + " · baş " + (bas != null ? (bas.position.y - transform.position.y).ToString("0.000", ci) : "-") + " · omuz " + (ol != null && or_ != null ? Vector3.Distance(ol.position, or_.position).ToString("0.000", ci) : "-")
-                + " · saç sınır " + (sv ? V(sacB.size) : "-") + " · ayk sınır " + (av ? V(aykB.size) : "-");
+                + " · saç yeri " + sacKay.ToString("0.000", ci) + " · saç sınır " + (sv ? V(sacB.size) : "-") + " · ayk sınır " + (av ? V(aykB.size) : "-");
         }
         // Vitrinin Yüz planı: açık saç parçası (afro, topuz kadrajdan taşmasın diye kadraj saçın sınırına göre kurulur).
         public Renderer SacRenderer()
