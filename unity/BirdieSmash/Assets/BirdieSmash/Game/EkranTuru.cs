@@ -464,6 +464,25 @@ namespace BirdieSmash.Game
             var liste = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>("oyuncak", null), new KeyValuePair<string, string>("oyuncak", "kadin"), new KeyValuePair<string, string>("oyuncak", "guclu"), new KeyValuePair<string, string>("oyuncak", "uzun") };
             foreach (var m in new[] { "kedi", "tavsan", "panda", "hamambocegi" }) if (Ayar.ModelVar(m)) liste.Add(new KeyValuePair<string, string>(m, null));
             float ref0 = 0;
+            // Court Pop gözlük ve bıyığıyla: yüz oynarken parçalar yüze gömülmesin, havada kalmasın (iki takım, Sprint erkek ve kadın)
+            string[][] takim = { new[] { "cp_supernova", "cp_kont" }, new[] { "cp_8bit", "cp_usta" } };
+            string[][] takIfade = { new[] { "agiz_ac" }, new[] { "bagir", "kas_cat" }, new[] { "yanak_sis" }, new[] { "kas_kalk_sol", "kas_kalk_sag", "sasir", "gozler_iri" }, new[] { "kirp_sol", "kirp_sag", "gulumse" }, new[] { "dis_sik", "kisik" } };
+            foreach (var tip in new string[] { null, "kadin" })
+                for (int ti = 0; ti < takim.Length; ti++)
+                {
+                    var g = new GameObject("mimik_takim"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, yuz = takim[ti][0], biyik = takim[ti][1] };
+                    var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, gor); yield return null;
+                    pv.ShowStatic(pos, 0, 0); yield return null;
+                    Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr) || !pv.SekilYuzVar) { Destroy(g); continue; }
+                    if (ref0 <= 0) ref0 = yr; float olc = Mathf.Clamp(yr / ref0, .6f, 2.5f);
+                    for (int i = 0; i < takIfade.Length; i++)
+                        foreach (int a in new[] { 0, 2, 4 })
+                        {
+                            pv.IfadeTemizle(); foreach (var k in takIfade[i]) pv.Ifade(k, 1);
+                            yield return YakinNokta("mimik_takim_" + (tip ?? "erkek") + "_" + takim[ti][0] + "_" + takim[ti][1] + "_" + string.Join("+", takIfade[i]) + "_" + MIMIK_ACI_AD[a], yp, MIMIK_ACI[a] * olc, 360, 360);
+                        }
+                    Destroy(g); yield return null;
+                }
             foreach (var kv in liste)
             {
                 string ad = "mimik_" + kv.Key + (kv.Value != null ? "_" + kv.Value : "");
