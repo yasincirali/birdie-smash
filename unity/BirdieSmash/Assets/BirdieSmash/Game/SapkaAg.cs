@@ -1,4 +1,4 @@
-// Yenilenen dolap şapkaları (2026-12-23, yasin: "Varolan … kalitesiz olan itemlerin de kalitelerini artırmalısın"). 22 şapka Sprint başında
+// Yenilenen dolap şapkaları (2026-12-23, yasin: "Varolan … kalitesiz olan itemlerin de kalitelerini artırmalısın"). 26 şapka Sprint başında
 // dokulu tek ağ olarak modellendi (tool/karakter/sirt/sapka1-3.py, dosya: BSA4 tür 5). Eski şapkalar küre, silindir ve köşeli parçalardı;
 // başın eski, yüksek ölçüsüne göre çizildikleri için saçın içinde ya da havada duruyorlardı (kalite/dolap_saclari/sapkalar/SAPKALAR.md).
 //   Oturma : köşe, baş merkezinden baktığı yönde takanın baş yüzeyinin Sprint'ten farkı kadar kayar (dört beden ve maskotlar, sapka_beden).
