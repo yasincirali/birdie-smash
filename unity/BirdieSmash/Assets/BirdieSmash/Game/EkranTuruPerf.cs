@@ -82,7 +82,7 @@ namespace BirdieSmash.Game
             root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna);
 
             // Menü durgun: kahraman ilk kez çizilir, görseller arka planda yüklenir (oyuncu Oyna'da 12 sn durdu).
-            ol.Basla(); yield return PfSure(12); rap.AppendLine(ol.Bitir("menu_ilk_12sn")); rap.AppendLine("akici kahraman hazır " + (Kahraman.BenimHazir(Kahraman.Poz.Smac) != null) + " · kadraj " + Kahraman.SonKadraj);
+            ol.Basla(); yield return PfSure(12); rap.AppendLine(ol.Bitir("menu_ilk_12sn"));
             yield return PfTakilma("diger_modlar", ui.DigerModlarAc, ui.Geri);
             yield return PfTakilma("gunun_maci", ui.GunlukAc, ui.Geri);
             yield return PfTakilma("arkadas", ui.ArkadasAc, ui.Geri);
@@ -91,10 +91,15 @@ namespace BirdieSmash.Game
             yield return PfTakilma("profil", () => ui.SekmeAc(Sekme.Profil), null);
             yield return PfTakilma("soyunma", () => ui.SekmeAc(Sekme.Soyunma), null);
             yield return PfTakilma("oyna_donus", () => ui.SekmeAc(Sekme.Oyna), null);
-            ui.SekmeAc(Sekme.Profil); yield return Bekle(30);
-            ol.Basla(); yield return Bekle(150); rap.AppendLine(ol.Bitir("menu_profil_karsiz"));
+            // Menü kahramanı: bantlı sayfa açık durur, menü durgunlaşınca (1,5 sn) çizilir; en uzun kare çizimin bedelidir.
+            Kahraman.Bosalt(); ui.GunlukAc(); yield return Bekle(20); ol.Basla();
+            { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 15 && Kahraman.BenimHazir(Kahraman.Poz.Smac) == null) yield return null; yield return Bekle(5); }
+            rap.AppendLine(ol.Bitir("menu_kahraman_cizim")); rap.AppendLine("akici kahraman hazır " + (Kahraman.BenimHazir(Kahraman.Poz.Smac) != null) + " · kadraj " + Kahraman.SonKadraj);
+            yield return Bekle(20); yield return Cek("akici_kahraman"); ui.Geri(); yield return Bekle(20);
+            ui.SekmeAc(Sekme.Oyna); yield return Bekle(30);   // kar yalnız Oyna'da görünür (öteki sayfaların zemini opak)
+            ol.Basla(); yield return Bekle(150); rap.AppendLine(ol.Bitir("menu_oyna_karsiz"));
             ui.KarDene(true); yield return Bekle(20); yield return Cek("akici_kar_1"); yield return Bekle(20); yield return Cek("akici_kar_2");
-            ol.Basla(); yield return Bekle(150); rap.AppendLine(ol.Bitir("menu_profil_kar")); ui.KarDene(false);
+            ol.Basla(); yield return Bekle(150); rap.AppendLine(ol.Bitir("menu_oyna_kar")); ui.KarDene(false);
 
             // Ralli yükü
             Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);

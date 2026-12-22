@@ -906,8 +906,8 @@ namespace BirdieSmash.Game
             tex.SetPixels(px); tex.Apply(false, true); return tex;
         }
 
-        // 2026-12-22 akıcılık ölçümü (r505): iki hakem maçın üçgenlerinin yarısıydı (836 binin 438 bini). Sprint gövdesi 32 bin üçgen ve her
-        // lamba onu bir kez daha çiziyordu; oysa hakemler 50°'lik ışık havuzunun dışında oturur (oturuş boyunda yarıçap ~3,5 m, hakem
+        // 2026-12-22 akıcılık ölçümü (r505): iki hakem maçın üçgenlerinin yarısıydı (836 binin 438 bini). Sprint gövdesi 32 bin üçgen ve
+        // seçilen her piksel ışığı onu bir kez daha çizer (neon kortta ölçülen kazanç 836 → 775 bin, r524; kareler gözle aynı); oysa hakemler 50°'lik ışık havuzunun dışında oturur (oturuş boyunda yarıçap ~3,5 m, hakem
         // ~3,9 m). Hakemler ayrı katmanda, tavan lambaları o katmanı atlar: güneş, gölge, yan ve mekân ışığı aynen sürer.
         public const int HAKEM_KATMAN = 29;
         // Yayın ışığı: tavanda kortun boyunca üç lamba (HTML lamba havuzları NET×.45, NET, NET×1.55), sıcak beyaz.
