@@ -466,6 +466,20 @@ def alev():      # Alev: kökü kırmızı, ortası turuncu, ucu sarı, yukarı 
     return s
 
 @sac
+def geriye():    # Geriye taralı: yanlar kısa, üstü alından enseye düz geriye taranmış; önde hafif kabarık, ıslak parlaklıkta
+    s = Sac(73); s.kabuk(ERKEK, lambda a, t: .03 + .045 * sm(.3, .6, t), yer='kazima', us=1.)
+    def ak(e, t): g = float(sm(-.2, .7, -e[2])); return np.array([-e[0] * (.30 + .45 * g), -.08 - .85 * g - .25 * t, -1.1 + .95 * g])   # üst düz geriye, arkada enseye iner
+    for sira, (po, n, L, h) in enumerate(((60, 9, 1.55, .14), (44, 9, 1.50, .12), (28, 8, 1.40, .10), (12, 6, 1.25, .08), (100, 9, .50, .05), (82, 11, .78, .07), (62, 11, 1.0, .08), (40, 9, 1.1, .09), (20, 6, 1.1, .09))):
+        for k in range(n):
+            x = (k + .5 * (sira % 2) + .25) / n * 2 - 1; a = x * (46 if sira < 4 else (110, 110, 100, 90, 80)[sira - 4]) + 6 * (s.r.random() - .5); a = a if sira < 4 else 180 + a; d = yon(a, po + 8 * (s.r.random() - .5)); A, _ = azpo(d)
+            if (MER + d * S(d))[1] < float(ERKEK(A)) + .06: continue
+            s.tutam(s.akit(d, ak, L * (.88 + .25 * s.r.random()), kokte(-.05, h * (1 - .25 * abs(x)), .03), HN=10), yaprak(.18, .45, bel=.40, us=2.0), yaprak(.05, .5), ('acik', 'orta', 'koyu1', 'orta', 'koyu2')[(k * 2 + sira) % 5], ham=True, K=5, acik=True, sivri=.5)
+    for k in range(10):   # alın çizgisi: kökten kalkıp hemen geriye yatan ön sıra (alın boş kabuk kalmasın)
+        x = (k + .5) / 10 * 2 - 1; d = nrm(PY(x * 50, float(ERKEK(x * 50)) + .05) - MER); s.tutam(s.akit(d, ak, 1.6, kokte(-.04, .16 * (1 - .3 * x * x), .05), HN=12), yaprak(.20, .4, bel=.4, us=2.2), yaprak(.06, .5), ('acik', 'orta')[k % 2], ham=True, K=6, acik=True, sivri=.4)
+    sakak(s, (-1, 1), ak, .80)
+    return s
+
+@sac
 def alt():       # Şapka altı: başa yapışık kısa kesim; favori ve ensede kısa tutamlar
     s = Sac(59); s.kabuk(ERKEK, lambda a, t: .024 + .006 * sm(.1, .4, t), KN=48, RN=7, yer='kabuk')
     for j, (y, n, L, ac) in enumerate(((.10, 15, .44, 112), (-.12, 13, .40, 84), (-.32, 11, .30, 62))):

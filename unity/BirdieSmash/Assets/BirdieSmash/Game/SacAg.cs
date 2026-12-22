@@ -17,7 +17,7 @@ namespace BirdieSmash.Game
     {
         public static bool Yeni(string aks) { return aks != null && aks.StartsWith("s_"); }
         // Şapkayla birlikte uzunluğu korunan saçlar; listede olmayan (topuz, diken, ibik, bulut…) şapkayla s_alt olur.
-        static readonly HashSet<string> YATAR = new HashSet<string> { "kisa", "yan", "kazima", "mullet", "orgu", "kut_bob", "dalgali", "perde", "kase", "iki_orgu", "kivircik" };
+        static readonly HashSet<string> YATAR = new HashSet<string> { "kisa", "yan", "kazima", "mullet", "orgu", "kut_bob", "dalgali", "perde", "kase", "iki_orgu", "kivircik", "geriye" };
         // Saça dokunmayan şapkalar (kulak, boynuz, hale, taç, kulaklık), tepeye oturanlar (altındaki saç yatar) ve başın tamamını örtenler (uzun
         // saç da kısalır). Listede olmayan şapka örtücüdür (kep, bere, miğfer…).
         static readonly HashSet<string> ACIK = new HashSet<string> { "kedi", "kulaklik", "tavsan", "seytan", "tac", "hale", "simit", "ufo", "geyik", "isik_tac", "cicek_tac", "tek_boynuz" };
