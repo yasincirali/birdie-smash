@@ -1141,8 +1141,15 @@ namespace BirdieSmash.Game
             if (alt != null && aW > .01f) { var C = D(AltAd(alt)); if (C != null) { C.enabled = true; C.weight = aW; C.normalizedTime = ClipTime(alt, aPh); } }
             anim.Sample();
             for (int i = 0; i < tum.Length; i++) tum[i].enabled = false;
+            if (!ServisKlibi(a) && !ServisKlibi(b) && !ServisKlibi(c)) ServisTopuGizle();
             VekilDuzelt(false);
         }
+        // Servis topu (FBX vekili) yalnız servis kliplerinde görünür. Görünürlüğü klipte ölçek anahtarıdır; Unity boyunca değişmeyen ölçek
+        // eğrisini atıyor, boşta klibi topu küçültemiyordu. Servis atılmadan duruştan çıkınca (rakip ayrıldı, maç servis beklerken bitti)
+        // top yanağın yanında havada kalıyordu (r521/r534 sevinç kareleri). Servis klibi başlayınca ölçeği yine klip yazar.
+        static bool ServisKlibi(string k) { return k != null && k.StartsWith("serve", System.StringComparison.Ordinal); }
+        List<Transform> ServisTopu() { if (!tuyTopuBulundu && model != null) { tuyTopuBulundu = true; foreach (Transform c in model) if (c.name.StartsWith("Cone__") || c.name.StartsWith("Sphere__mantar")) tuyTopu.Add(c); } return tuyTopu; }
+        void ServisTopuGizle() { var l = ServisTopu(); for (int i = 0; i < l.Count; i++) if (l[i].localScale.x > .001f) l[i].localScale = Vector3.one * .0001f; }
 
         // Hakem: oturur (BWF: baş hakem file hizasında yüksek sandalyede, servis hakemi karşıda normal sandalyede; yasin build
         // 38 "hakemler yok": eskiden ayaklığın üstünde ayakta, sırtı korta dönüktü).
@@ -1775,8 +1782,7 @@ namespace BirdieSmash.Game
         void TopuElle()
         {
             if (!tuyEl || kKol == null || kKol[2] == null || model == null) return; tuyEl = false;
-            if (!tuyTopuBulundu) { tuyTopuBulundu = true; foreach (Transform c in model) if (c.name.StartsWith("Cone__") || c.name.StartsWith("Sphere__mantar")) tuyTopu.Add(c); }
-            var H = kKol[2]; Quaternion dq = H.rotation * Quaternion.Inverse(tuyLh0.rotation);
+            ServisTopu(); var H = kKol[2]; Quaternion dq = H.rotation * Quaternion.Inverse(tuyLh0.rotation);
             foreach (var t in tuyTopu)
             {
                 t.position = H.position + dq * (t.position - tuyLh0.position); t.rotation = dq * t.rotation;
