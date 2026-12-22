@@ -93,7 +93,7 @@ for yan, sg in (('sol', -1), ('sag', 1)):
         ic = [b for b in yi if b is not gz and b['mn'][0] >= gz['mn'][0] - .004 and b['mx'][0] <= gz['mx'][0] + .004 and b['mn'][2] >= gz['mn'][2] - .004 and b['mx'][2] <= gz['mx'][2] + .006]
         G[yan] = dict(goz=gz, icerik=[gz] + ic, parilti=ic)
     if tur in ('hamam', 'insan'):
-        top = max([b for b in yi if b['renk'].mean() > 200 and b['c'][2] > max(yi, key=lambda q: q['c'][2])['c'][2] - .12], key=lambda b: b['n'])   # beyaz göz küresi (insanda göz akı kubbesi)
+        top = max([b for b in yi if b['renk'].mean() > 170 and b['n'] >= 40 and b['c'][2] > max(yi, key=lambda q: q['c'][2])['c'][2] - .12], key=lambda b: b['n'])   # anatomi sonrası sağ göz akı 200,195,188 (ortalama 194)   # beyaz göz küresi (insanda göz akı kubbesi)
         P = co[top['m']]; Am = np.c_[2 * P, np.ones(len(P))]; cc = np.linalg.lstsq(Am, (P ** 2).sum(1), rcond=None)[0]
         mer = cc[:3]; r = float(np.sqrt(cc[3] + (mer ** 2).sum()))
         ic = [b for b in yi if b is not top and np.linalg.norm(b['c'] - mer) < r * 1.2 and b['mx'][1] > mer[1] and np.linalg.norm(b['renk'] - col[BAS].mean(0)) > 40]
@@ -111,6 +111,7 @@ def ag_ekle(V, F, U):
     for p in me.polygons: p.use_smooth = True
     me.transform(Matrix(MI.tolist())); return o
 KABUK = {}
+KR = 1.035   # kabuk yarıçapı (göz küresi r'si); 1,06'da kapalı kapak yüzden taşan şişkin küre gibi duruyordu
 if tur in ('hamam', 'insan'):
     ten = max(ADA, key=lambda b: b['n'] if np.linalg.norm(b['renk'] - col[BAS].mean(0)) < 30 else 0)
     uv_ten = uv[BAS][np.argmin(np.linalg.norm(col[BAS] - np.median(col[BAS], 0), axis=1))]; uv_koyu = uv[min(ADA, key=lambda b: b['renk'].mean())['m']].mean(0)
@@ -120,8 +121,19 @@ if tur in ('hamam', 'insan'):
         # kapak teni: gözün çevresindeki (2,5 r) baş köşelerinden rengi başın ortanca tenine en yakın olanı (gölge, kaş ya da dudak boyası değil)
         hb = np.where(BAS)[0]; yak = hb[(np.linalg.norm(co[hb][:, [0, 2]] - g['merkez'][[0, 2]], axis=1) < g['r'] * 2.5) & (co[hb][:, 1] > g['merkez'][1] - g['r'])]
         if len(yak) == 0: yak = hb
-        uv_ten = uv[yak[np.argmin(np.linalg.norm(col[yak] - np.median(col[BAS], 0), axis=1))]]
-        for kat, (rr, uvk) in enumerate(((1.06, uv_ten), (1.07, uv_koyu), (1.06, uv_ten), (1.07, uv_koyu))):   # üst kapak, üst kenar, alt kapak, alt kenar
+        # Aday: o köşelere değen baş yüzlerinin UV ortası (adanın içi; köşe UV'si ada kenarında olabilir, Unity mip'te boşluk rengiyle
+        # karışıp kapağı gri/kahve gösteriyordu). Puan: 9×9 piksel penceresinin ortanca tenden en büyük sapması.
+        Hh, Ww = TX.shape[:2]; med = np.median(col[BAS], 0); yset = set(yak.tolist()); Lp = ME.uv_layers.active.data; best = (1e9, None)
+        for poly in ME.polygons:
+            if not yset.intersection(poly.vertices): continue
+            u = np.mean([Lp[li].uv[:] for li in poly.loop_indices], 0); px, py = int(u[0] * Ww), int((1 - u[1]) * Hh)
+            win = TX[max(0, py - 4):py + 5, max(0, px - 4):px + 5, :3].reshape(-1, 3).astype(float)
+            if len(win) < 81: continue
+            sk = np.abs(win - med).max()
+            if sk < best[0]: best = (sk, u)
+        uv_ten = best[1] if best[1] is not None else uv[yak[np.argmin(np.linalg.norm(col[yak] - med, axis=1))]]
+        R.setdefault('kapak_ten', {})[yan] = dict(uv=[round(float(a), 4) for a in uv_ten], sapma=float(best[0]))
+        for kat, (rr, uvk) in enumerate(((KR, uv_ten), (KR + .014, uv_koyu), (KR, uv_ten), (KR + .014, uv_koyu))):   # üst kapak, üst kenar, alt kapak, alt kenar
             o_ = len(V)
             for i in range(NF + 1):
                 for j in range(NR_ + 1): V.append(g['merkez'] + np.array([0, 0, g['r'] * rr])); U.append(uvk)
@@ -174,7 +186,7 @@ def kapa(P, yan, c):
         # çıkar; ikisi -14°'de buluşur. Kenarda koyu kirpik şeridi. Küreden taşan iris ve parıltı kapak geçtikçe kürenin içine çekilir.
         mer, r = g['merkez'], g['r']; idx = KABUK[yan]; NF, NR_ = 28, 10; per = (NF + 1) * (NR_ + 1)
         bul = -14; ue = 95 + c * (bul - 95); le = -95 + c * (bul + 95); kal = 7 * min(1, c * 4)
-        for kat, (rr, a0, a1) in enumerate(((1.06, 95, ue), (1.075, ue + kal, ue), (1.06, -95, le), (1.075, le - kal * .6, le))):
+        for kat, (rr, a0, a1) in enumerate(((KR, 95, ue), (KR + .014, ue + kal, ue), (KR, -95, le), (KR + .014, le - kal * .6, le))):
             for i in range(NF + 1):
                 fi = math.radians(-88 + 176 * i / NF)
                 for j in range(NR_ + 1):
