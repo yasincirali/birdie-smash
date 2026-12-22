@@ -92,7 +92,7 @@ namespace BirdieSmash.Game
             if (K >= 1.35f || A < 120 || float.IsNaN(A))
             {   // büyük yazıda içerik kayar, afiş soluk süs (USS .buyuk-yazi): eski yüzde yerleşimi
                 afisImg.style.left = StyleKeyword.Null; afisImg.style.right = StyleKeyword.Null; afisImg.style.top = StyleKeyword.Null; afisImg.style.width = StyleKeyword.Null; afisImg.style.height = StyleKeyword.Null;
-                vsYazi.style.left = StyleKeyword.Null; vsYazi.style.top = StyleKeyword.Null; vsYazi.style.fontSize = StyleKeyword.Null; return;
+                vsYazi.style.left = StyleKeyword.Null; vsYazi.style.top = StyleKeyword.Null; vsYazi.style.fontSize = StyleKeyword.Null; if (rzOlcek != 0) { rzOlcek = 0; if (afisZemin != null) afisZemin.MarkDirtyRepaint(); } return;
             }
             asp = 640f / 748f;   // ölçek kutusu: figür boyu bu kutunun yüksekliğinden (eski yerleşimle aynı)
             float h = A / (1 - AFIS_ALT_PAY), w = h * asp; if (w > z.width) { w = z.width; h = w / asp; }
@@ -109,13 +109,16 @@ namespace BirdieSmash.Game
             if (root.afis != null)
             {   // RT kutunun ekran pikseli boyunda (panel birimi × ekran/panel oranı)
                 float pp = doc.rootVisualElement.layout.width > 1 ? Screen.width / doc.rootVisualElement.layout.width : 1;
-                root.afis.Cozunurluk(H * pp, w / H); root.afis.UstPay(ek / h); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;
+                root.afis.Cozunurluk(H * pp, w / H); root.afis.UstPay(ek / h); root.afis.UstSinir = 1 - Mathf.Clamp01((ustAlt - ust_) / H); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;
             }
-            float hs = h; h = H;   // VS yazı boyu ölçek kutusundan (hs), konum uzamış kutudan (h)
-            // VS: iki figürün arasındaki nokta (Afis.VsNokta, 26 Kas), boyu kutuyla (438 birimde 44). Yazı kendi ortasından konur
-            // (USS translate -50% -50%): yazı boyu ve dil değişse de orta nokta figürlerin arasında kalır.
-            var vn = root.afis != null ? root.afis.VsNokta() : new Vector2(.55f, .426f);
-            vsYazi.style.left = sol + vn.x * w; vsYazi.style.top = ust_ + vn.y * h; vsYazi.style.fontSize = Mathf.Round(44 * Mathf.Clamp(hs / 438f, .75f, 1.1f));
+            // Zemin kutuyla aynı dikdörtgeni paylaşır; ölçüler ölçek kutusundan (h). VS figürlerin arkasında, baş hizasında; boyu
+            // figürle büyür. Yazı kendi ortasından konur (USS translate -50% -50%).
+            if (afisZemin != null)
+            {
+                afisZemin.style.left = sol; afisZemin.style.top = ust_; afisZemin.style.width = w; afisZemin.style.height = H;
+                if (Mathf.Abs(rzUst - ek) > .5f || Mathf.Abs(rzOlcek - h) > .5f || Mathf.Abs(rzTepe - (ustAlt - ust_)) > .5f) { rzUst = ek; rzOlcek = h; rzTepe = ustAlt - ust_; afisZemin.MarkDirtyRepaint(); }
+            }
+            vsYazi.style.left = sol + w / 2; vsYazi.style.top = ust_ + ek + .27f * h; vsYazi.style.fontSize = Mathf.Round(.4f * h);
         }
 
         // ---- 4) alt sayfanın birincil eylemi: kaydırmanın dışında, dipte sabit ----
