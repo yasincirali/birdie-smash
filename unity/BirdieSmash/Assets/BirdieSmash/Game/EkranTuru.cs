@@ -505,6 +505,21 @@ namespace BirdieSmash.Game
                             pv.IfadeTemizle(); foreach (var k in MIMIK_IFADE[i]) pv.Ifade(k, 1);
                             yield return YakinNokta(ad + "_ifade_" + i.ToString("00") + "_" + string.Join("+", MIMIK_IFADE[i]) + "_" + MIMIK_ACI_AD[a], bas, MIMIK_ACI[a] * olc, 360, 360);
                         }
+                    // yüz noktaları: her noktaya küçük kırmızı küre (YuzaBagla); nötr ve bagir + kaşlar + yanak, önden ve 3/4'ten
+                    var kureler = new List<GameObject>();
+                    foreach (var nk in new[] { "ust_dudak", "alt_dudak", "cene", "yanak_sol", "yanak_sag", "kas_sol", "kas_sag" })
+                    {
+                        var t = pv.YuzNoktasi(nk); if (t == null) { rap.AppendLine(ad + " · yüz noktası yok: " + nk); continue; }
+                        var k = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(k.GetComponent<Collider>()); k.transform.position = t.position; k.transform.localScale = Vector3.one * .012f;
+                        k.GetComponent<Renderer>().material = Kit.Lit(Color.red, .2f); pv.YuzaBagla(k.transform, nk); kureler.Add(k);
+                    }
+                    foreach (var dur in new[] { "notr", "bagir" })
+                        for (int a = 0; a < 3; a += 2)
+                        {
+                            pv.IfadeTemizle(); if (dur == "bagir") { pv.Ifade("bagir", 1); pv.Ifade("kas_kalk_sol", 1); pv.Ifade("kas_kalk_sag", 1); pv.Ifade("yanak_sis", .5f); }
+                            yield return YakinNokta(ad + "_nokta_" + dur + "_" + MIMIK_ACI_AD[a], bas, MIMIK_ACI[a] * olc, 360, 360);
+                        }
+                    foreach (var k in kureler) Destroy(k);
                     // kırpma eğrisi (PlayerView.KirpEgri) 120 kare/sn; önden ve 3/4'ten
                     for (int a = 0; a < 2; a++)
                         for (int f = 0; f * (1 / 120f) < PlayerView.KirpSure + .06f; f++)
