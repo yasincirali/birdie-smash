@@ -549,8 +549,9 @@ namespace BirdieSmash.Game
             {
                 { var d = new float[v.samples]; v.GetData(d, 0); float mx = 0; foreach (var q in d) mx = Mathf.Max(mx, Mathf.Abs(q)); SonUi = v.name + " " + Mathf.RoundToInt(v.length * 1000) + " ms tepe " + mx.ToString("0.000"); }
                 if (tur == uiSonTur && Time.unscaledTime - uiSonT < .03f) return;   // iki parmak aynı anda: tek vuruş, üst üste binip patlamaz
+                float kaz = (tur == "al" || tur == "odul") && uiSonTur == "bas" && Time.unscaledTime - uiSonT < .3f ? .6f : 1;   // büyük düğmenin kuyruğuna biner: toplam kırpılmasın
                 uiSonTur = tur; uiSonT = Time.unscaledTime;
-                uiSrc.pitch = 1; uiSrc.PlayOneShot(v); return;   // sesin perdesi var (do), menü müziğiyle aynı tonda kalsın diye rastgele kaydırılmaz
+                uiSrc.pitch = 1; uiSrc.PlayOneShot(v, kaz); return;   // sesin perdesi var (do), menü müziğiyle aynı tonda kalsın diye rastgele kaydırılmaz
             }
             uiSrc.pitch = tur == "pop" || tur == "sec" ? 1 + (float)(rnd.NextDouble() - .5) * .06f : 1;
             uiSrc.PlayOneShot(UiKlip(tur));
