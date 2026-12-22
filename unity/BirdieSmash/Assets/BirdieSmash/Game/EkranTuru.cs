@@ -84,6 +84,7 @@ namespace BirdieSmash.Game
                 // yanlış "0" diyordu). İlk açılış tek kare (menu_ilk_oyna), sonra kaydetmeden düzenli menü; durum rapora yazılır.
                 yield return Cek("00_ilk_kare"); yield return MenuTuru("ilk_");
                 Ayar.antrenman = true; if (root.ui != null) root.ui.Kirlet(); rap.AppendLine("yazı turu: düzenli menü (antrenman=" + Ayar.antrenman + ", galibiyet=" + Ayar.wins + ")");
+                { int kh = 0; while (kh < 3 && Kahraman.Isit()) { kh++; yield return null; } rap.AppendLine("kahraman ısıtıldı: " + kh + " poz"); }   // 2026-12-22 Konsept 03: bantlardaki kendi karakter (menü durgun beklemeden)
                 yield return MenuTuru("", true); Ayar.yaziTest = 2; yield return MenuTuru("x2_", true); Ayar.yaziTest = 0;
                 { string d0 = Ayar.dil; Ayar.dil = "tr"; root.ui.Kirlet(); yield return MenuTuru("tr_", true); Ayar.yaziTest = 2; yield return MenuTuru("x2_tr_", true); Ayar.yaziTest = 0; Ayar.dil = d0; root.ui.Kirlet(); }
                 // 2026-12-13 yeni diller (id ms da ja ko zh th): her biri ×1 menü turu; süre sınırı için `-bsdiller ja,th` ile daraltılır.
