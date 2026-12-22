@@ -400,7 +400,7 @@ namespace BirdieSmash.Game
                 if (!hakem && Aksesuar.Var(gor.kol)) kolKok = Aksesuar.Kol(model, Vector3.up, gor.kol);
                 if (!hakem && Aksesuar.Var(gor.bel)) Aksesuar.Bel(model, Vector3.up, gor.bel);
                 else if (hv != null) { var ky = Aksesuar.Bel(model, Vector3.up, hv.aks + "_kuyruk"); if (ky != null) ky.gameObject.AddComponent<PelerinSalinim>().Kuyruk(); }   // kuyruk bel eşyasıyla aynı yerde: bel eşyası takılıyken yok; yay 2026-11-15
-                if (!hakem && Aksesuar.Var(gor.ayak)) ayakKok = Aksesuar.Ayak(model, Vector3.up, gor.ayak);
+                if (!hakem && Aksesuar.Var(gor.ayak)) ayakKok = Aksesuar.Ayak(model, Vector3.up, gor.ayak, modelAdi);
                 if (!hakem && kThigh.Count > 0)
                 {   // ayak kilidi: boşta pozunda (taban y=0'da) bilek yüksekliği
                     ZincirKur(); bilek0 = new float[2];
@@ -607,7 +607,7 @@ namespace BirdieSmash.Game
         // oyuncu ten seçtiyse TenliAtlas'ın aynı oranıyla boyanmış hâli. r416: kapak AsilTen'i (kahverengi hücre) alıyordu.
         Color YuzTeni(string prefab)
         {
-            if (boyaTx != null) return tenAtlas.HasValue ? (Color)tenAtlas.Value : (Color)SPRINT_TEN;
+            if (boyaTx != null) return tenAtlas.HasValue ? (Color)tenAtlas.Value : (Color)SprintAsilTen(prefab);
             var h = TEN_HUCRE[0];
             if (!tenAtlas.HasValue) return h;
             Color32 tn = tenAtlas.Value, asil = AsilTen(prefab + "_govde");
@@ -622,6 +622,10 @@ namespace BirdieSmash.Game
         // (tool/karakter/sprint_kur.py ile aynı yerleşim): bu piksellerde renk = piksel × ton / SPRINT_TEN (gölge ve yanak oranı korunur).
         // Sol üst çeyrek eski 512'lik atlas (eski ayakkabı çeşitlerinin tabanı); ona ve forma yarısına dokunulmaz.
         public static readonly Color32 SPRINT_TEN = new Color32(215, 138, 91, 255);
+        // 2026-12-22: Güçlü ve Uzun'un gövdesi Sprint ağlarından geliyor (tool/karakter/sprint/tip_beden.py): atlas düzeni ve boya dokusu Sprint'le
+        // ortak, ten kendi yüzlerinin teni.
+        static bool SprintGovdeli(string ad) { return ad != null && (ad.StartsWith("oyuncak_guclu") || ad.StartsWith("oyuncak_uzun")); }
+        static Color32 SprintAsilTen(string ad) { return SprintGovdeli(ad) ? TEN_HUCRE[0] : SPRINT_TEN; }
         static readonly int[] SPRINT_TEN_HUCRE = { 5 * 6 + 5, 0 * 6 + 5, 2 * 6 + 5, 2 * 6 + 4 };   // satır × 6 + sütun (satır yukarıdan)
         static bool SprintTen(int x, int y, int w, int h)
         {
@@ -640,7 +644,7 @@ namespace BirdieSmash.Game
             t.ReadPixels(new Rect(0, 0, w, h), 0, 0, false); RenderTexture.active = once; RenderTexture.ReleaseTemporary(rt);
             if (sprint)
             {
-                Color32 tt = ten, sa = SPRINT_TEN; var sp = t.GetPixels32(); int sy = 0;
+                Color32 tt = ten, sa = SprintAsilTen(kaynak.name); var sp = t.GetPixels32(); int sy = 0;
                 for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
                 {
                     if (!SprintTen(x, y, w, h)) continue; int i = y * w + x; var q = sp[i];
@@ -691,7 +695,7 @@ namespace BirdieSmash.Game
         }
         void Paint(Gorunum g)
         {
-            tenAtlas = g.ten; boyaTx = modelAdi != null ? Resources.Load<Texture2D>("karakter/" + modelAdi + "_boya") : null;
+            tenAtlas = g.ten; boyaTx = modelAdi != null ? Resources.Load<Texture2D>("karakter/" + (SprintGovdeli(modelAdi) ? "oyuncak" : modelAdi) + "_boya") : null;
             // Dokulu modelde (Gerçekçi) forma = gövde dokusu × takım rengi + normal: forma dokusu açık gri gövde, koyu gri
             // yaka/raglan/kol ağzı; takım rengi gölgesi ve iki tonlu kesimiyle görünür. Doku yoksa eski düz renk birebir.
             // 2026-10-26 (oyun tasarımı incelemesi, r22 oyuncak_12/15: iki oyuncu da lacivert): oyuncak ailesinin _govde
