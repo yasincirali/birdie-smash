@@ -68,5 +68,11 @@ mullet 192 → 115, at kuyruğu 101 → 46, rasta 204 → 171, yandan dalgalı 2
 
 Oyunun saç çerçevesi (bas/goz işaretleri) başın gerçek yerine göre birkaç mm geride ve hafif eğik kuruluyor; önizlemede bu fark yok. İnce
 saçlarda alından ten çıktı. `PlayerView.SacOturt` farkı kafa bandı ağından ölçer (`s_beden.bytes` içindeki bant ortası) ve saçı başa oturtur;
-`kabuk` alın üstünde en az ~7 mm kalınlık bırakır. Ekran turu raporunda `saç yeri … eğim …` bu farktır. Şapka ve yüz eşyaları eski çerçevede
-kalır, yerleri orada elle ayarlandı. Saçların oyun kareleri: `ekran/kisa-sac-*` dalı (ön, yan, arka, bant, şapka, maç).
+`kabuk` alın üstünde en az ~7 mm kalınlık bırakır. Ekran turu raporunda `saç yeri … eğim …` bu farktır. Şapkalar da aynı yere ve
+eğime oturur; yüz eşyaları eski çerçevede kalır, yerleri orada elle ayarlandı. Saçların oyun kareleri: `ekran/kisa-sac-*` dalı (ön, yan, arka, bant, şapka, maç).
+
+## Şapkanın saça oturması (22 Ara)
+
+Şapkalar tepesi .95'te olan eski başa göre çizilmişti, Sprint'in tepesi .72. `Game/SapkaOturus.cs` (ölçümde `sapka.py`) şapkayı takılı saçın
+yüksekliğine indirir: saçın ve başın üstten yükseklik haritası (`SacAg.Izgara`), şapka başına bir satır (halka, çift nokta, hava, sabit pay).
+Yeni şapkaya tabloda satır aç; satırı olmayan şapka çizildiği yükseklikte kalır (kep, bere, miğferler).

@@ -25,7 +25,7 @@ namespace BirdieSmash.Game
         // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
         // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
         // oyuncunun saç rengini alır (SacBoya).
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null)
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, System.Func<Transform, Transform> sapkaYer = null)
         {
             if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(sacAks) && !Var(hayvan) && yeniSac == null)) return null;
             Transform bas = null, goz = null;
@@ -61,7 +61,7 @@ namespace BirdieSmash.Game
                 var dn = Quaternion.Euler(15f, 0f, 0f); var eksen = new Vector3(0f, -.4f, 1.41f);
                 yk.localRotation = dn; yk.localPosition = dn * (new Vector3(0f, 0f, .40f) - eksen) + eksen;
             }
-            if (Var(sapka)) Sapka(sk, sapka, forma);
+            if (Var(sapka)) { if (sapkaYer != null && !Var(hayvan)) sk = sapkaYer(kok); Sapka(sk, sapka, forma); }   // insan başında şapka başın gerçek yerine ve saça oturur (SapkaOturus)
             if (Var(yuz)) Yuz(yk, yuz, forma, on > 1);   // elipsoit oranı yalnız Oyuncak'larda: tombul yüz, öne çıkan dudak
             if (sac.HasValue) SacBoya(kok, sac.Value);
             foreach (var rd in kok.GetComponentsInChildren<Renderer>()) rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;

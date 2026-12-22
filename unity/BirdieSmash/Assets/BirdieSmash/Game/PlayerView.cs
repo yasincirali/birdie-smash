@@ -391,7 +391,13 @@ namespace BirdieSmash.Game
                     var sr = gor.sac ?? (gor.sacModel == "sprint" ? Kit.Hex(PrefabAdi == "oyuncak_kadin" ? KADIN_SAC : SPRINT_LACIVERT) : tipMeta != null && !string.IsNullOrEmpty(tipMeta.sacRenk) ? Kit.Hex(tipMeta.sacRenk) : Kit.Hex("#2b1d14"));
                     string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => { var sg = SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp); if (sg != null) SacOturt(sg.transform, k, bd); };
                 }
-                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, Aksesuar.Var(gor.sapka) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac);
+                System.Func<Transform, Transform> sapkaYer = null;
+                if (!hakem && modelAd == "oyuncak") sapkaYer = k =>
+                {
+                    string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); var y = new GameObject("sapka_yer").transform; y.SetParent(k, false); SacOturt(y, k, bd);
+                    return SapkaOturus.Uygula(y, gor.sapka, sc, gor.sacModel == "sprint" && !sc.parcaGizle, bd);
+                };
+                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, Aksesuar.Var(gor.sapka) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac, sapkaYer);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
