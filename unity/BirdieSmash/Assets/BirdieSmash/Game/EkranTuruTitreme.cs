@@ -181,7 +181,7 @@ namespace BirdieSmash.Game
                 foreach (var sayfa in new[] { Sekme.Kariyer, Sekme.Soyunma })
                 {
                     ui.SekmeAc(sayfa); yield return Bekle(40);
-                    foreach (bool acik in new[] { false, true }) yield return TitremeOlcek((sayfa == Sekme.Kariyer ? "kariyer" : "dolap") + "_" + bo.x, acik, bo.x == 1206 && sayfa == Sekme.Kariyer);
+                    foreach (bool acik in new[] { false, true }) yield return TitremeOlcek((sayfa == Sekme.Kariyer ? "kariyer" : "dolap") + "_" + bo.x, acik, bo.x == 1206 && sayfa == Sekme.Soyunma);   // Kariyer bu boyda kaymıyor (r615)
                 }
             }
             UiKok.PikselPayiAcik = true;
