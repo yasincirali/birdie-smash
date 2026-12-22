@@ -61,7 +61,7 @@ namespace BirdieSmash.Game
         // Dolap karosu: formanın önden küçük resmi (tool/karakter/forma/onizleme.py; Resources/karakter/forma_onizleme.bytes, PNG şerit, aynı
         // maske kanalları + alfa siluet). Renk oyunda katılır. 2026-11-23'ten beri kural aynı: yalnız son iki renk tutulur; yeni sayfa
         // kurulurken eski karolar hâlâ ağaçta olabilir, o yüzden bir önceki renk hemen yok edilmez, ondan eskisi edilir.
-        const int OW = 96;
+        const int OW = 96, OH = 68;
         public static readonly string[] SIRA = { "duz", "k_hafif", "k_nefes", "k_esnek", "gogus", "yan_serit", "cift_serit", "omuz", "degrade", "v_kusak", "amblem", "kazak" };
         static Color32[] serit; static int seritEn;
         static readonly Dictionary<string, Texture2D> onizleme = new Dictionary<string, Texture2D>();
@@ -74,7 +74,7 @@ namespace BirdieSmash.Game
             if (serit == null)
             {
                 var ta = Resources.Load<TextAsset>("karakter/forma_onizleme"); if (ta == null) return null;
-                var s = new Texture2D(2, 2, TextureFormat.RGBA32, false); if (!s.LoadImage(ta.bytes) || s.width < SIRA.Length * OW || s.height < OW) { Object.Destroy(s); return null; }
+                var s = new Texture2D(2, 2, TextureFormat.RGBA32, false); if (!s.LoadImage(ta.bytes) || s.width < SIRA.Length * OW || s.height < OH) { Object.Destroy(s); return null; }
                 serit = s.GetPixels32(); seritEn = s.width; Object.Destroy(s);
             }
             if (onizlemeRenk.Remove(rk)) onizlemeRenk.Add(rk);   // kullanım sırası: geri dönülen renk en yeni sayılır, atılmaz
@@ -88,9 +88,9 @@ namespace BirdieSmash.Game
                     foreach (var s in sil) onizleme.Remove(s);
                 }
             }
-            t = new Texture2D(OW, OW, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "desen_on_" + desen };
-            var px = new Color32[OW * OW]; Color kar, vur; Renkler(c, out kar, out vur); float kal = Kaldir(c);
-            for (int y = 0; y < OW; y++) for (int x = 0; x < OW; x++)
+            t = new Texture2D(OW, OH, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "desen_on_" + desen };
+            var px = new Color32[OW * OH]; Color kar, vur; Renkler(c, out kar, out vur); float kal = Kaldir(c);
+            for (int y = 0; y < OH; y++) for (int x = 0; x < OW; x++)
             {
                 var q = serit[y * seritEn + no * OW + x]; float r = q.r / 255f, g = q.g / 255f, b = q.b / 255f, ton = b * 1.12f, ek = kal * Mathf.Clamp01(b - .35f);
                 Color s = new Color(c.r * ton + ek, c.g * ton + ek, c.b * ton + ek); s = Color.Lerp(s, kar * ton, r); s = Color.Lerp(s, vur * ton, g); s.a = q.a / 255f; px[y * OW + x] = s;

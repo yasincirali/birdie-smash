@@ -35,8 +35,8 @@ namespace BirdieSmash.EditorTools
         // 6: forma ağına desen UV'si (OnPostprocessModel). 7–8: ön yönü düzeltmesi (8: kemik ölçütü).
         // 9 (2026-11-29, yasin: "boyutu küçültebiliyor muyuz"): paylaşım geri açıldı; donmanın nedeni kök nesne adıydı (PlayerView.KlipleriBagla).
         // 10 (2026-12-21, Sprint III taban model): sp_*__forma ağlarının UV0'ı boya atlasını gösterir; desen UV'si UV2'ye yazılır.
-        // 12 (2026-12-22, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (DesenUv); sırt biyesi oy_govde'nin UV2'sinde işaretli.
-        public override uint GetVersion() { return 12; }
+        // 13 (2026-12-22, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
+        public override uint GetVersion() { return 13; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -144,8 +144,10 @@ namespace BirdieSmash.EditorTools
             }
             m.uv2 = r;
         }
-        // Sırt biyeleri (oy_govde'de, atlasın koyu hücresinde, tek yanda kalan bağlı parça; yaka iki yana uzanır): UV2 = gövde paneli, ağın geri
-        // kalanı (-1, -1). Desenli formada PlayerView.DesenAgi bu üçgenleri formanın malzemesine ayırır; desensiz formada görünüş aynı.
+        // Sırt biyeleri (oy_govde'de, atlasın koyu hücresinde, tek yanda kalan bağlı parça; yaka iki yana uzanır): UV2 = gövde paneli, üçgenleri
+        // ağın sonuna ikinci kez, ayrı alt ağ olarak eklenir. Desensiz formada figürün malzeme sayısı bu alt ağa yetmez, çizilmez (görünüş ve
+        // çizim sayısı aynı); desenli formada PlayerView ona formanın malzemesini verir ve biye altındaki deseni sürdürür. İçe aktarımda
+        // yapılır: oyuncuda ağlar okunamaz (r594: "Not allowed to access uv2", isReadable kapalı).
         static int BiyeUv(Mesh m, Matrix4x4 w, Vector3 ileri, Olcu o)
         {
             var p = Yerel(m, w, ileri); var u = m.uv; if (u.Length != p.Length) return 0; var b = new int[p.Length]; for (int i = 0; i < b.Length; i++) b[i] = i;
@@ -161,7 +163,8 @@ namespace BirdieSmash.EditorTools
                 r[i] = new Vector2(-1, -1); if (!Koyu(i)) continue; var q = kutu[Bul(i)]; if (q.min.x * q.max.x <= 0 || q.center.y > o.yc || q.size.z * o.k < .06f) continue;
                 r[i] = GovdeUv(false, p[i].x * o.k, (p[i].y - o.yc) * o.k, p[i].z * o.za + o.zb); say++;
             }
-            if (say > 0) m.uv2 = r; return say;
+            if (say == 0) return 0; m.uv2 = r; var bt = new System.Collections.Generic.List<int>(); for (int i = 0; i < t.Length; i += 3) if (r[t[i]].x >= 0 && r[t[i + 1]].x >= 0 && r[t[i + 2]].x >= 0) { bt.Add(t[i]); bt.Add(t[i + 1]); bt.Add(t[i + 2]); }
+            m.subMeshCount++; m.SetTriangles(bt.ToArray(), m.subMeshCount - 1, false); return say;
         }
         static void MaskotUv(SkinnedMeshRenderer sk, Vector3 ileri)
         {
@@ -171,18 +174,37 @@ namespace BirdieSmash.EditorTools
                 string k = bw.Length == n && bw[i].boneIndex0 < kemik.Length && kemik[bw[i].boneIndex0] != null ? kemik[bw[i].boneIndex0].name.ToLowerInvariant() : "spine";
                 gov[i] = k.Contains("spine") || k.Contains("clav") || k.Contains("neck") || k.Contains("pelvis") || k.Contains("hips"); if (gov[i]) { mn = Vector3.Min(mn, p[i]); mx = Vector3.Max(mx, p[i]); }
             }
-            Vector3 c = (mn + mx) / 2, y = (mx - mn) / 2; var uv = new System.Collections.Generic.List<Vector2>(); var kay = new System.Collections.Generic.List<int>(); var no = new int[n * 2]; for (int i = 0; i < no.Length; i++) no[i] = -1;
-            int Kose(int i, bool on)
+            Vector3 c = (mn + mx) / 2, y = (mx - mn) / 2; var uv = new System.Collections.Generic.List<Vector2>(); var kay = new System.Collections.Generic.List<int>(); var ek = new System.Collections.Generic.Dictionary<int, int>();
+            Vector2 Uv(int i, bool on)
             {
-                int k = i * 2 + (on ? 0 : 1); if (no[k] >= 0) return no[k]; no[k] = kay.Count; kay.Add(i); if (!gov[i]) { uv.Add(DUZ); return no[k]; }
+                if (!gov[i]) return DUZ;
                 float x = (p[i].x - c.x) / Mathf.Max(1e-5f, y.x), d = (p[i].y - c.y) / Mathf.Max(1e-5f, y.y), a = Mathf.Min(Mathf.Atan2(Mathf.Abs(x), on ? Mathf.Max(d, 0) : Mathf.Max(-d, 0)) / (Mathf.PI / 2), 1), h = (p[i].z - mn.z) / Mathf.Max(1e-5f, mx.z - mn.z);
                 float z = .440f + (h - .30f) / .48f * .160f;   // görünen kuşak (h .30–.78) desenin göğüs bölümünü gösterir
-                uv.Add(new Vector2((on ? .25f : .75f) + Mathf.Sign(x) * a * .21f, Mathf.Clamp((1.37f * z + .02f - .5f) * 2 + .06f, .19f, .96f))); return no[k];
+                return new Vector2((on ? .25f : .75f) + Mathf.Sign(x) * a * .21f, Mathf.Clamp((1.37f * z + .02f - .5f) * 2 + .06f, .19f, .96f));
             }
-            var alt = new int[m.subMeshCount][];
-            for (int s = 0; s < alt.Length; s++) { var t = m.GetTriangles(s); alt[s] = t; for (int i = 0; i < t.Length; i += 3) { bool on = p[t[i]].y + p[t[i + 1]].y + p[t[i + 2]].y > c.y * 3; for (int j = 0; j < 3; j++) t[i + j] = Kose(t[i + j], on); } }
-            var v = Al(m.vertices, kay); var nr = Al(m.normals, kay); var tg = Al(m.tangents, kay); var u0 = Al(m.uv, kay); var w4 = Al(bw, kay); var bp = m.bindposes; var kutu = m.bounds;
-            m.Clear(); m.vertices = v; if (nr != null) m.normals = nr; if (tg != null) m.tangents = tg; if (u0 != null) m.uv = u0; m.uv2 = uv.ToArray(); if (w4 != null) m.boneWeights = w4; m.bindposes = bp; m.subMeshCount = alt.Length; for (int s = 0; s < alt.Length; s++) m.SetTriangles(alt[s], s, false); m.bounds = kutu;
+            // İlk kullanan yüz köşenin panelini belirler; öteki panelden de kullanılan yan köşe ağın sonuna eklenir. Ağ Clear edilmez: okunamaz
+            // ağda Clear'dan sonra yazma reddediliyor, kuşak ve eldiven boş kalıyordu (r594). Ekleme tutmazsa kuşak yerinde kalır, yalnız yan dikiş bölünmez.
+            var yon = new int[n]; var alt = new int[m.subMeshCount][];
+            for (int i = 0; i < n; i++) { kay.Add(i); uv.Add(Uv(i, p[i].y > c.y)); }
+            for (int s = 0; s < alt.Length; s++)
+            {
+                var t = alt[s] = m.GetTriangles(s);
+                for (int i = 0; i < t.Length; i += 3)
+                {
+                    bool on = p[t[i]].y + p[t[i + 1]].y + p[t[i + 2]].y > c.y * 3; int yn = on ? 1 : 2;
+                    for (int j = 0; j < 3; j++)
+                    {
+                        int q = t[i + j]; if (!gov[q]) continue; if (yon[q] == 0) { yon[q] = yn; uv[q] = Uv(q, on); }
+                        if (yon[q] == yn) continue; int e; if (!ek.TryGetValue(q, out e)) { e = kay.Count; ek[q] = e; kay.Add(q); uv.Add(Uv(q, on)); } t[i + j] = e;
+                    }
+                }
+            }
+            m.uv2 = uv.GetRange(0, n).ToArray(); if (kay.Count == n) return;
+            var v = Al(m.vertices, kay); var nr = Al(m.normals, kay); var tg = Al(m.tangents, kay); var u0 = Al(m.uv, kay); var w4 = Al(bw, kay);
+            m.vertices = v; if (m.vertexCount != kay.Count) { Debug.LogError("Birdie Smash: maskot kuşağı bölünemedi " + sk.name + " · " + m.vertexCount + "/" + kay.Count); return; }
+            if (nr != null) m.normals = nr; if (tg != null) m.tangents = tg; if (u0 != null) m.uv = u0; m.uv2 = uv.ToArray(); if (w4 != null) m.boneWeights = w4;
+            for (int s = 0; s < alt.Length; s++) m.SetTriangles(alt[s], s, false);
+            Debug.Log("Birdie Smash: maskot kuşağı " + sk.name + " · " + n + " + " + ek.Count + " köşe");
         }
         static T[] Al<T>(T[] a, System.Collections.Generic.List<int> no) { if (a == null || a.Length == 0) return null; var o = new T[no.Count]; for (int i = 0; i < o.Length; i++) o[i] = a[no[i]]; return o; }
         void OnPostprocessModel(GameObject g)
