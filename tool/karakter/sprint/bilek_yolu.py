@@ -37,6 +37,9 @@ def surekli(q):
 def ara(t, tk, X):   # doğrusal ara değer (dördeyde sonra normlanır)
     return np.stack([np.interp(t, tk, X[:, j]) for j in range(X.shape[1])], 1)
 HARIC = {'bh_over', 'bh_drop'}   # yalnız arka saha backhand klibi olmayan modele düşen eski klipler (Core/Match.cs BH_ESKI): oyunda görünmüyor, dokunma
+GERI, KARSI = 35., 50.   # omuz sınırı: üst kol gövdeye göre arkaya ve göğsün önünden karşıya en çok bu kadar (derece)
+def omuz(a, k):
+    return np.maximum(0, np.degrees(np.arcsin(np.clip(-(a @ k.on), -1, 1))) - GERI) + np.maximum(0, np.degrees(np.arcsin(np.clip(-(a @ k.sag), -1, 1))) - KARSI)
 GUC = {'smash', 'jump', 'clear', 'rth', 'kill', 'drive', 'low', 'bh_over', 'bh_drive', 'bh_kill', 'bh_low', 'bh_arka_clear', 'bh_arka_smash', 'bh_arka_drive', 'serve', 'serve_gec', 'serve_flick'}   # yumuşak vuruşlar (drop, file, blok) dışında
 def zamanla(t, qR, h, N, klip):
     """raketin yolu aynı kalır, zamanı değişir: hız geri salınımdan temasa dek artar, tepe temasta, sonra söner (vuruşun gücü burada okunur)"""
@@ -79,7 +82,7 @@ if __name__ == '__main__':
         k.q = [P[b].rotation_quaternion.copy() for b in KOL]; k.pl, k.pr = pv.location.copy(), pv.rotation_euler.copy(); M = np.array(pv.matrix_world); k.R = M[:3, :3] / np.linalg.norm(M[:3, :3], axis=0); k.rp = k.H.T @ (M[:3, 3] - k.W); k.olc = np.linalg.norm(M[:3, 0])
         dh = birim(np.array(P['middle_01_r'].head) - k.W); kk = np.array(P['index_01_r'].head) - np.array(P['pinky_01_r'].head); kk = birim(kk - dh * (kk @ dh)); n = np.cross(dh, kk); c = np.array(P['middle_03_r'].head) - np.array(P['middle_01_r'].head); n = -n if (c - dh * (c @ dh)) @ n < 0 else n
         k.el = k.H.T @ np.stack([kk, n, dh], 1)
-        hd, nk = np.array(P['head'].head), np.array(P['neck_01'].head); u = hd - nk; Lb = np.linalg.norm(u); u /= Lb; sv = np.array(P['clavicle_r'].head) - np.array(P['clavicle_l'].head); sv = birim(sv - u * (sv @ u)); k.bas = hd + (sv * BX + u * BY + np.cross(u, sv) * BZ) * Lb; k.br = BR * Lb
+        hd, nk = np.array(P['head'].head), np.array(P['neck_01'].head); u = hd - nk; Lb = np.linalg.norm(u); u /= Lb; sv = np.array(P['clavicle_r'].head) - np.array(P['clavicle_l'].head); sv0 = sv; sv = birim(sv - u * (sv @ u)); k.bas = hd + (sv * BX + u * BY + np.cross(u, sv) * BZ) * Lb; k.br = BR * Lb; ug = birim(nk - k.t); k.sag = birim(sv0 - ug * (sv0 @ ug)); k.on = np.cross(ug, k.sag)
     Lu = np.median([np.linalg.norm(k.E - k.S) for k in K.values()]); Lf = np.median([np.linalg.norm(k.W - k.E) for k in K.values()])
     # dirsek menteşesi üst kolun ve önkolun yerel çerçevesinde: bükülü karelerin ortalaması
     hu, hl = np.zeros(3), np.zeros(3); m = 0
@@ -170,6 +173,7 @@ if __name__ == '__main__':
                             w_ = el(i, ga); E, df, a, c_, X, b_, as_, fl, rd = kol(i, w_, FI); d = w_[2]; eo = D[i].T @ dT if i in (i0, i0 + 1) else k.E - w_[3]; eo = birim(eo - d * (eo @ d)); sap_ = np.arccos(np.clip(yon_(i, d, FI) @ eo, -1, 1)); BUR[i, j] = b_; sabit = i in (0, N, i0, i0 + 1)
                             m_ = (as_ / (2.5 if sabit else 6)) ** 2 + (np.maximum(0, np.abs(b_ - BN) - BSIN) / 9) ** 2 + np.minimum((sap_ / math.radians(35)) ** 2, 5. if DIRSEK or i in (0, N) else 0. if sabit else 5.) * (3 if sabit else 1) + ((lambda P_: (ga + P_ / 2) % P_ - P_ / 2)(math.pi if YARIM and i not in (0, N) else 2 * math.pi) / math.radians(45)) ** 2 * (60 if sabit else .12)
                             for z, rz in ((E, .17), (E * .65 + w_[0] * .35, .165), (E * .35 + w_[0] * .65, .155)): q = z - k.pel; hq = q @ ax; r = np.linalg.norm(q - ax * hq[:, None], axis=1); m_ += np.where((hq > -.05) & (hq < hb + .05), 30 * np.maximum(0, (rz - r) / .05) ** 2, 0)
+                            m_ += 4 * (omuz(a, k) / 6) ** 2
                             for z in (E, (E + w_[0]) / 2): m_ += 30 * np.maximum(0, (k.br - np.linalg.norm(z - k.bas, axis=1)) / max(.2 * k.br, .01)) ** 2
                             M_[i, j] = m_
                     dF = np.abs((FI[None] - FI[:, None] + math.pi) % (2 * math.pi) - math.pi); gec = (((dF / math.radians(FHIZ)) ** 2)[None, :, None, :] + ((np.subtract.outer(GA, GA) / math.radians(GHIZ)) ** 2)[:, None, :, None]).reshape(nG * nF, nG * nF); top = M_[0].ravel(); ger = []
@@ -208,8 +212,8 @@ if __name__ == '__main__':
             def olcu(E, W, H, LL, RR, RP):
                 v = [birim(RR[i] @ KAFA) for i in range(N + 1)]; ra = [math.degrees(math.acos(max(-1, min(1, v[i] @ v[i + 1])))) for i in range(N)]; bi = [aci(LL[i].T @ H[i], LL[i + 1].T @ H[i + 1]) for i in range(N)]
                 hk = [W[i] + H[i] @ RP[i] for i in range(N + 1)]; kf = [hk[i] + RR[i] @ KAFA * D[i].olc for i in range(N + 1)]; bg = max(max(D[i].br - np.linalg.norm(hk[i] + (kf[i] - hk[i]) * z - D[i].bas) for z in np.linspace(.15, 1, 9)) for i in range(N + 1))
-                return dict(raket_mak=round(max(ra)), raket_top=round(sum(ra[max(0, i0 - 3):i0 + 5])), bilek_mak=round(max(bi)), dirsek_cm=round(max(np.linalg.norm(E[i + 1] - E[i]) for i in range(N)) * 175, 1), asim=round(max(asim(bilek(birim(W[i] - E[i]), H[i], D[i].el)) for i in range(N + 1)), 1), basa_cm=round(bg * 175, 1), raket=[round(x) for x in ra])
-            SO = olcu(E, W, H, LL, [H[i] @ G[i] for i in range(N + 1)], rp); PU = 3 * max(0, SO['asim'] - 2) + max(0, SO['bilek_mak'] - 30) + .5 * max(0, SO['raket_mak'] - 45) + 25 * max(0, fw * 175 - .3) + max(0, float(np.abs(bb - BN).max()) - bT) + max(0, SO['dirsek_cm'] - 24) + 2 * max(0, SO['basa_cm'] - 1)
+                return dict(raket_mak=round(max(ra)), omuz=round(max(float(omuz(birim(E[i] - D[i].S), D[i])) for i in range(N + 1))), raket_top=round(sum(ra[max(0, i0 - 3):i0 + 5])), bilek_mak=round(max(bi)), dirsek_cm=round(max(np.linalg.norm(E[i + 1] - E[i]) for i in range(N)) * 175, 1), asim=round(max(asim(bilek(birim(W[i] - E[i]), H[i], D[i].el)) for i in range(N + 1)), 1), basa_cm=round(bg * 175, 1), raket=[round(x) for x in ra])
+            SO = olcu(E, W, H, LL, [H[i] @ G[i] for i in range(N + 1)], rp); PU = 3 * max(0, SO['asim'] - 2) + max(0, SO['bilek_mak'] - 30) + .5 * max(0, SO['raket_mak'] - 45) + 25 * max(0, fw * 175 - .3) + max(0, float(np.abs(bb - BN).max()) - bT) + max(0, SO['dirsek_cm'] - 24) + 2 * max(0, SO['basa_cm'] - 1) + max(0, SO['omuz'] - 5)
             if EN is None or PU < EN[0]: EN = (PU, E, W, H, UU, LL, bb, G, rp, fa, fw, dzm, SO, (LAM, round(BSIN), GHIZ, BHIZ, FHIZ, len(MUAF), DIRSEK, YARIM), dict(SEC))
             if PU < 6: break
         PU, E, W, H, UU, LL, bb, G, rp, fa, fw, dzm, SO, CES, SEC = EN
@@ -218,7 +222,7 @@ if __name__ == '__main__':
             print('  burgu', [round(float(x)) for x in bb]); print('  aşım ', [round(asim(bilek(birim(W[i] - E[i]), H[i], D[i].el))) for i in range(N + 1)]); print('  eski ', [round(asim(bilek(birim(k.W - k.E), k.H, k.el))) for k in D]); print('  tutuş', [round(math.degrees(x)) for x in SEC['ga']]); print('  fi', [round(math.degrees(x)) for x in SEC['fi']]); print('  raket', R[ad]['sonra']['raket'])
             print('  eburgu', [round(burgu(cerceve(birim(k.W - k.E), np.cross(birim(k.E - k.S), birim(k.W - k.E))) @ BL.T, k.H)) for k in D])
         for i, f in enumerate(F): YENI[f] = (UU[i], LL[i], H[i], G[i], rp[i])
-        r = R[ad]; print('%-15s raket top %4d>%4d mak %3d>%3d bilek %3d>%3d dirsek %4.1f>%4.1f aşım %4.1f>%4.1f baş %5.1f>%5.1f temas %.2f° %.2fcm (aşım %.1f) burgu %s puan %.0f %s atla %s' % (ad, r['once']['raket_top'], r['sonra']['raket_top'], r['once']['raket_mak'], r['sonra']['raket_mak'], r['once']['bilek_mak'], r['sonra']['bilek_mak'], r['once']['dirsek_cm'], r['sonra']['dirsek_cm'], r['once']['asim'], r['sonra']['asim'], r['once']['basa_cm'], r['sonra']['basa_cm'], r['temas_aci'], r['temas_cm'], r['temas_asim'], r['burgu'], PU, CES, r['atlanan']))
+        r = R[ad]; print('%-15s raket top %4d>%4d mak %3d>%3d bilek %3d>%3d dirsek %4.1f>%4.1f aşım %4.1f>%4.1f baş %5.1f>%5.1f temas %.2f° %.2fcm (aşım %.1f) burgu %s omuz %d>%d puan %.0f %s atla %s' % (ad, r['once']['raket_top'], r['sonra']['raket_top'], r['once']['raket_mak'], r['sonra']['raket_mak'], r['once']['bilek_mak'], r['sonra']['bilek_mak'], r['once']['dirsek_cm'], r['sonra']['dirsek_cm'], r['once']['asim'], r['sonra']['asim'], r['once']['basa_cm'], r['sonra']['basa_cm'], r['temas_aci'], r['temas_cm'], r['temas_asim'], r['burgu'], r['once']['omuz'], r['sonra']['omuz'], PU, CES, r['atlanan']))
     json.dump(R, open(rap, 'w'), indent=1, default=float)
     if out == '-': sys.exit()
     onc = {}
