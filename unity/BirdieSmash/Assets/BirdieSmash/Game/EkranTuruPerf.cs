@@ -38,6 +38,20 @@ namespace BirdieSmash.Game
             l.Sort(); rap.AppendLine("akici takılma " + ad + " · çağrı " + senk.ToString("0.0") + " ms · en uzun kare " + en.ToString("0.0") + " ms · ortanca " + l[l.Count / 2].ToString("0.0") + " ms");
             if (kapat != null) kapat(); yield return Bekle(10);
         }
+        int pfUzakN;
+        void PfUzak(PlayerView pv)
+        {
+            var g = new GameObject("pf_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; Vector3 hed = pv.transform.position + Vector3.up * .8f; c.transform.position = root.cam.transform.position; c.transform.LookAt(hed);
+            c.fieldOfView = 2 * Mathf.Atan(1.15f / Vector3.Distance(c.transform.position, hed)) * Mathf.Rad2Deg; bool u0 = pv.Uzakta; string ad = "akici_uzak" + (++pfUzakN) + (pv.hakem ? "_hakem" : "_rakip"); var px = new Color32[2][];
+            var rt = RenderTexture.GetTemporary(400, 520, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); var duz = RenderTexture.GetTemporary(400, 520, 0, RenderTextureFormat.ARGB32);
+            for (int k = 0; k < 2; k++)
+            {
+                pv.Uzak(k == 1); PfFigur(pv); c.targetTexture = rt; c.Render(); c.targetTexture = null; Graphics.Blit(rt, duz); var t = new Texture2D(400, 520, TextureFormat.RGB24, false); var once = RenderTexture.active; RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, 400, 520), 0, 0); RenderTexture.active = once; t.Apply();
+                px[k] = t.GetPixels32(); File.WriteAllBytes(Path.Combine(dir, ad + (k == 0 ? "_tam" : "_sade") + ".png"), t.EncodeToPNG()); Destroy(t);
+            }
+            int deg = 0; for (int i = 0; i < px[0].Length; i++) if (Mathf.Max(Mathf.Abs(px[0][i].r - px[1][i].r), Mathf.Abs(px[0][i].g - px[1][i].g), Mathf.Abs(px[0][i].b - px[1][i].b)) > 24) deg++;
+            rap.AppendLine("akici " + ad + " · fark > 24/255: %" + (100f * deg / px[0].Length).ToString("0.00") + " piksel"); pv.Uzak(u0); RenderTexture.ReleaseTemporary(rt); RenderTexture.ReleaseTemporary(duz); Destroy(g);
+        }
         int pfHakemN;
         void PfHakem(PlayerView pv)
         {
@@ -118,6 +132,8 @@ namespace BirdieSmash.Game
             { int p0 = QualitySettings.pixelLightCount; QualitySettings.pixelLightCount = 1; yield return PfYuk("ralli_tek_piksel_isik"); QualitySettings.pixelLightCount = p0; }
             // Hakem lambasız: aynı karede eski (lamba maskesi hepsi) ve yeni hâl yakından çekilir, fark rapora yazılır.
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.hakem && pv.transform.parent == root.transform) PfHakem(pv);
+            // Uzak model (Game/UzakAg.cs): aynı karede tam ve sade ağ, maç kamerasının yerinden yakınlaştırılmış; üçgen ve piksel farkı.
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && pv.transform.parent == root.transform) PfUzak(pv);
             // Uzak figür için sade ağ (LOD) gerekli mi: figürün kendi üçgeni ve ekrandaki boyu (piksel başına üçgen).
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) PfFigur(pv);
             // Beden tipleri (anatomi ve saç işi üçgeni ~15 binden ~36 bine çıkarıyor): sen her tiple, aynı maç, aynı ölçüm.

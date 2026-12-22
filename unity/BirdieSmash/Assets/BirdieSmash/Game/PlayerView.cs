@@ -693,12 +693,13 @@ namespace BirdieSmash.Game
         }
         // Uzak model aç/kapa (UzakAg). Takılı ağın sade eşi varsa değişir; desenli formanın eşi de aynı desen UV'siyle. Kapanınca saklanan
         // tam ağ geri gelir. Yalnız durum değişince iş yapar.
-        bool uzakta; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>();
+        bool uzakta; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
         public bool Uzakta { get { return uzakta; } }
         public void Uzak(bool ac)
         {
             if (uzakta == ac) return; uzakta = ac;
-            if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); return; }
+            if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
+            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı
             var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
