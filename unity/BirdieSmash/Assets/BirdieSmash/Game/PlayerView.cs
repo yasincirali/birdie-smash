@@ -264,7 +264,7 @@ namespace BirdieSmash.Game
             mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             MaskeYolu = "stencil";
         }
-        void OnDestroy() { if (kordajAg != null) Destroy(kordajAg); if (maskeAg != null) Destroy(maskeAg); if (halkaAg != null) Destroy(halkaAg); if (halkaMat != null) Destroy(halkaMat); }
+        void OnDestroy() { if (kordajAg != null) Destroy(kordajAg); if (maskeAg != null) Destroy(maskeAg); if (ezAg != null) Destroy(ezAg); if (halkaAg != null) Destroy(halkaAg); if (halkaMat != null) Destroy(halkaMat); }
         // Karede bir: tel aralığının ekrandaki boyu (px) → alfa. Değişim küçükse malzemeye yazılmaz.
         // 2026-11-14 gece (yasin: "hala arasıra rakibin raketi içerisi beyaz oluyor", iki maç ekranı): aralık dünya AABB'sinin
         // kamera sağına izdüşümünden ölçülüyordu; raket yandan ya da eğik görününce (servis karşılama duruşu, raket dik) AABB
@@ -388,7 +388,7 @@ namespace BirdieSmash.Game
                 // 2026-11-14: hazır ağlı saç (karakter.json sac_model[].aks) şapkasızken kafaya takılır; şapkayla Varyant kısa kesimi açar
                 // 2026-12-22: tel dokulu saçlar (s_*) SacAg ile; şapkanın altında kısalır ya da başa yatar. İnsan başına göre modellendi: maskotta takılmaz.
                 var sc = hakem || modelAd != "oyuncak" ? new SacAg.Secim() : SacAg.Sec(gor.sacModel, gor.sapka); System.Action<Transform> yeniSac = null;
-                if (SacAg.Yeni(sc.aks))
+                SacHazir = SacAg.Yeni(sc.aks) ? null : sc.aks; if (SacAg.Yeni(sc.aks))
                 {
                     var sr = gor.sac ?? (gor.sacModel == "sprint" ? Kit.Hex(PrefabAdi == "oyuncak_kadin" ? KADIN_SAC : SPRINT_LACIVERT) : tipMeta != null && !string.IsNullOrEmpty(tipMeta.sacRenk) ? Kit.Hex(tipMeta.sacRenk) : Kit.Hex("#2b1d14"));
                     string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => { var sg = SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp); if (sg != null) SacOturt(sg.transform, k, bd); };
@@ -1096,7 +1096,7 @@ namespace BirdieSmash.Game
             if (shadow != null) shadow.position = new Vector3(pos.x, .003f, pos.z);
             if (anim == null) return; if (D(clip) == null) clip = "idle";
             if (cur == clip && pozK == clip && Mathf.Abs(pozP - ph) < 1e-4f) return;
-            cur = clip; pozK = clip; pozP = ph; Sample(clip, ph, null, 0, 1); UstKol(clip, ph, 1); GirmeKoru(); BilekAnatomi();
+            cur = clip; pozK = clip; pozP = ph; Sample(clip, ph, null, 0, 1); UstKol(clip, ph, 1); VurusYolu(clip, ph, 1); GirmeKoru(); BilekAnatomi(); SacEz(0);
         }
 
         // Yedek figür (FBX yok): raket kafası eskiden düz beyaz bir diskti; kordaj gibi soluk saydam (2026-12-14, tool/kordaj_kapi.py).
@@ -1665,7 +1665,7 @@ namespace BirdieSmash.Game
             // Boşta duruşun genliği nefese bağlı (B4; hız Match.IdleIlerle'de): nefes %70'in altına inince yorgun klibi
             // (eller dizde) %35'e kadar karışır, beden soluklanır. Harmanlama bitmeden karıştırılmaz.
             if (cur == "idle" && blend >= 1 && o.nefes < .7f && D("yorgun") != null)
-            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); TopuElle(); Yuz(o, M, dt, cur); return; }
+            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); SacEz(dt); TopuElle(); Yuz(o, M, dt, cur); return; }
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
@@ -1676,6 +1676,7 @@ namespace BirdieSmash.Game
             hazirKafa = UzanHazir(o, M) ? KafaVurusta(cur) : null;   // ana örneklemeden önce: önbellekte yoksa vuruş karesi örneklenir
             Sample(cur, ph, prev, prevPh, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend), altKlip, altPh, altW, prev2, prev2Ph, prev2Pay);   // smoothstep (2026-10-26): doğrusal ağırlık geçişin başında ve sonunda hız kırığı veriyordu
             UstKol(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // üstten vuruşta kol başın üstünde (uzanmadan önce: uzanma bu pozdan ölçer)
+            VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
             FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); ServisEller(); Bakis(o, M, dt); HizliGovde(o);
@@ -1683,7 +1684,7 @@ namespace BirdieSmash.Game
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); if (sevT >= 0) GovdeKoru(sevW); GirmeKoru(); BilekAnatomi(); if (sevT >= 0) { RaketKoru(sevId, sevW); SevincEsya(sevId, sevT, sevW, M.reduce); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
-            TopuElle(); Yuz(o, M, dt, clip);
+            SacEz(dt); TopuElle(); Yuz(o, M, dt, clip);
         }
 
         // ---- Sevinç (2026-11-01, Ar-Ge K3; yasin "maç sonunda da sevinç kategorisi kısmını gönder") ----
@@ -1849,7 +1850,7 @@ namespace BirdieSmash.Game
             if (anim == null) return; Sample("idle", .25f, null, 0, 1); cur = "_sevinc";   // ShowStatic çıkışta boşta pozunu yeniden örneklesin
             float d = SevincSure(id), tt = t % d;
             float w = Mathf.Clamp01(Mathf.Min(tt / .15f, (d - tt) / .25f));
-            SevincPoz(id, tt, w, Ayar.reduce); GovdeKoru(w); GirmeKoru(); BilekAnatomi(); RaketKoru(id, w); SevincEsya(id, tt, w, Ayar.reduce); Kalite.Canli();   // Dolap › Hareketler önizlemesi de yüksek hızda
+            SevincPoz(id, tt, w, Ayar.reduce); GovdeKoru(w); GirmeKoru(); BilekAnatomi(); RaketKoru(id, w); SacEz(0); SevincEsya(id, tt, w, Ayar.reduce); Kalite.Canli();   // Dolap › Hareketler önizlemesi de yüksek hızda
         }
         // ---- Smaç hareketi (2026-11-10, Kozmetik.SMAC; yasin: "xp ve levele özgü animasyonlar, cool smash tricks") ----
         // Sıçrayarak smaç klibinin (jump) üstüne kemik katmanı: sevinç katmanıyla aynı yöntem, yeni FBX yok, dört modelde aynı.
@@ -1903,7 +1904,7 @@ namespace BirdieSmash.Game
             float gir = Mathf.Clamp01(Mathf.Min((u + .6f) / .25f, (1.5f - u) / .3f));
             Sample("jump", ph, "idle", .25f, Mathf.SmoothStep(0, 1, gir));
             if (hava) SmacHareket(id, u, false);
-            GirmeKoru(); BilekAnatomi();
+            GirmeKoru(); BilekAnatomi(); SacEz(0);
         }
         // Sevinçte bacakların dikliği (0 = boşta pozunun maç duruşu, 1 = dik). Zafer: hazırlıkta çömelir, sıçrayışta açılır,
         // inişte dizden yaylanır (.18 sn), pompada dik. Zıpla: havada dik, inişte yaylanma. Diğerleri dik durur.

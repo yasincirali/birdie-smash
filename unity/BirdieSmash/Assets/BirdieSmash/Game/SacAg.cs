@@ -119,6 +119,8 @@ namespace BirdieSmash.Game
             float x = Az(d.x, d.z), y = Mathf.Clamp(Mathf.Acos(Mathf.Clamp(d.y, -1, 1)) / PO_MAX * (PO - 1), 0, PO - 1.001f); int i = (int)x % AZ, k = (i + 1) % AZ, j = (int)y; float f = x - Mathf.Floor(x);
             return Mathf.Lerp(Mathf.Lerp(g[j * AZ + i], g[j * AZ + k], f), Mathf.Lerp(g[(j + 1) * AZ + i], g[(j + 1) * AZ + k], f), y - j);
         }
+        // Birim baş çerçevesinde d yönündeki kafatasının MER'e uzaklığı (SacEz: ezilen saç başın içine girmez).
+        public static readonly Vector3 MERKEZ = MER; public static float Kafatasi(Vector3 d) { BedenOku(); return yuzey != null ? Ornek(yuzey, d) : 1; }
         static float Sm(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
         static Mesh Yap(Veri d, string beden, bool bant, int sapka)
         {
@@ -137,7 +139,7 @@ namespace BirdieSmash.Game
             }
             var m = new Mesh(); m.SetVertices(new List<Vector3>(v)); m.SetNormals(new List<Vector3>(d.n)); m.SetUVs(0, new List<Vector2>(d.uv)); m.subMeshCount = d.t.Length;
             for (int j = 0; j < d.t.Length; j++) m.SetTriangles(d.t[j], j);
-            m.RecalculateTangents(); m.RecalculateBounds(); m.UploadMeshData(true); return m;
+            m.RecalculateTangents(); m.RecalculateBounds(); m.UploadMeshData(false); return m;   // okunur kalır: raket değince ezilir (SacEz)
         }
     }
 }
