@@ -3,7 +3,8 @@
 // bin üçgen, yarısından çoğu rakip ve hakemler). Editor/KarakterImport her büyük ağın ~%30 üçgenli hâlini FBX içe aktarımında üretir
 // (Editor/AgSade: köşe yerleri, doku yeri, kemik ağırlıkları aynı köşelerden) ve bu bileşene bağlar; FBX dosyası değişmez, model
 // yenilenince sade hâli de kendiliğinden yenilenir. PlayerView.Uzak(true) ağları değiştirir; malzeme, iskelet ve pozlar aynıdır.
-// Kim: canlı oyunda rakip ve iki hakem, Oyna afişindeki iki figür. Kim değil: senin oyuncun, tekrar, maç sonu sevinci, maç girişi, Dolap.
+// Kim: canlı oyunda rakip ve iki hakem. Kim değil: senin oyuncun, tekrar, maç sonu sevinci, maç girişi, Dolap, Oyna afişi (mimikler yakından
+// görünür). Yüz ağı hiçbir yerde sadeleşmez.
 using System.Collections.Generic;
 using UnityEngine;
 
