@@ -54,11 +54,11 @@ def yan():       # Yandan ayrık: solda çizgi, tutamlar çizgiden kalkıp sağa
 @sac
 def mullet():    # Mullet: önü ve üstü kısa kabarık, yanlar kazınmış, ensesi uzun
     s = Sac(7); s.kabuk(ERKEK, lambda a, t: .03 + .06 * sm(.35, .6, t), yer='kazima')
-    for sira, (po, n, y1, ac) in enumerate(((20, 7, -.95, 56), (32, 7, -1.35, 58), (46, 8, -1.66, 52))):   # ense: tepeden kat kat uzayan, uçları dışa kıvrık
+    for sira, (po, n, y1, ac) in enumerate(((20, 7, -.82, 50), (32, 7, -1.08, 50), (46, 7, -1.32, 42))):   # ense: tepeden kat kat uzayan, uçları dışa kıvrık
         for k in range(n):
             x = (k + .5 * (sira % 2) + .25) / n * 2 - 1; a = 180 + x * ac; y = y1 + .30 * abs(x) ** 2 + .22 * (s.r.random() - .5); ic = 2 - sira; dz = np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))])
             gz = (s.r.random() - .5) * 12; yn = lambda g: np.array([math.sin(math.radians(a + g)), 0, math.cos(math.radians(a + g))])   # hafif dalga: levha gibi durmasın; uçlar boyna iner
-            q = [P(180 + x * ac * 1.2, po, -.03), P(a + gz, po + 26, .15 + .02 * ic), PY(a - gz, -.30, .12 + .035 * ic), np.array([0, (y - .55) / 2, 0]) + yn(gz) * (.93 + .05 * ic), np.array([0, y + .22, 0]) + yn(-gz * .7) * (.90 + .06 * ic), np.array([0, y, 0]) + yn(-gz * .2) * (.90 + .07 * ic)]
+            q = [P(180 + x * ac * 1.2, po, -.03), P(a + gz, po + 26, .15 + .02 * ic), PY(a - gz, -.30, .12 + .035 * ic), np.array([0, (y - .55) / 2, 0]) + yn(gz) * (.90 + .035 * ic), np.array([0, y + .22, 0]) + yn(-gz * .7) * (.84 + .045 * ic), np.array([0, y, 0]) + yn(-gz * .2) * (.80 + .055 * ic)]
             s.tutam(q, yaprak(.20, .3, bel=.45, us=3.4), yaprak(.10, .5, bel=.45, us=3), YUV[(k * 2 + sira) % 5], HN=12, K=6, sivri=.25)
     for sira, (po, n, L, h) in enumerate(((58, 7, .50, .24), (38, 7, .56, .30), (16, 5, .62, .30), (-12, 4, .55, .24))):   # üst: geriye ve yukarı kalkan kısa tutamlar
         for k in range(n):
@@ -73,8 +73,8 @@ def atkuyrugu():  # At kuyruğu: geriye sıkı taranmış, yüksek toka, dolgun 
         s.tutam(q, lambda t: .15 * (1 - .62 * t) * float(sm(-.25, .2, t)), lambda t: .045, YUV[k % 5], HN=8, K=6, sivri=.1)
     halka(s, m + e * .05, e, .155, .055, duz('#e8434f')); tb = m + e * .02
     for k in range(9):    # kuyruk: ortada dolgun, dışta yaprak yaprak açılan tutamlar
-        a = k * 2 * math.pi / 8; o = 0 if k == 8 else 1; b = np.array([math.cos(a), 0, 0]) * .10 * o + nrm(np.cross(e, [1, 0, 0])) * math.sin(a) * .10 * o; u = -1.30 - .22 * (k % 3) * .5 - (0 if o else .18); g = np.array([math.cos(a) * .22, 0, math.sin(a) * .15]) * o
-        q = [tb + b * .8, m + e * .22 + b * 1.4 + [0, .06, 0], np.array([0, .05, -1.45]) + g * 1.25, np.array([0, -.62, -1.50]) + g * 1.35, np.array([.05, u, -1.26]) + g * .8 - [0, 0, .10 * o * abs(math.sin(a))]]
+        a = k * 2 * math.pi / 8; o = 0 if k == 8 else 1; b = np.array([math.cos(a), 0, 0]) * .10 * o + nrm(np.cross(e, [1, 0, 0])) * math.sin(a) * .10 * o; u = -1.02 - .16 * (k % 3) * .5 - (0 if o else .12); g = np.array([math.cos(a) * .17, 0, math.sin(a) * .13]) * o
+        q = [tb + b * .8, m + e * .22 + b * 1.4 + [0, .06, 0], np.array([0, .10, -1.32]) + g * 1.25, np.array([0, -.50, -1.28]) + g * 1.35, np.array([.04, u, -1.04]) + g * .8 - [0, 0, .10 * o * abs(math.sin(a))]]
         s.tutam(q, yaprak(.165, .4, bel=.45, us=2.4), yaprak(.13, .5, bel=.45, us=2.4), ('orta', 'koyu1', 'acik', 'koyu2')[k % 4], HN=12, K=7, esnek=False, dis=nrm([math.cos(a) * o, .15, -.6 - math.sin(a) * .4 * o]), sivri=.4)
     return s
 
@@ -156,10 +156,10 @@ def anime():     # Anime dikenli: dışa ve geriye savrulan iri dikenler, alna i
 @sac
 def rasta():     # Rasta: tepeden dört yana dökülen kalın rastalar, birkaçında altın halka
     s = Sac(19); s.kabuk(YAN_CIZ, lambda a, t: .05 + .05 * sm(.3, .7, t), KN=36, RN=7, yer='kivir'); say = 0
-    for sira, (po, n, a0, a1, y) in enumerate(((66, 12, 78, 282, -.84), (44, 13, 62, 298, -1.02), (22, 12, 54, 306, -.86), (6, 6, 70, 290, -.52))):
+    for sira, (po, n, a0, a1, y) in enumerate(((66, 12, 82, 278, -.70), (44, 13, 68, 292, -.84), (22, 12, 58, 302, -.70), (6, 6, 70, 290, -.42))):
         for k in range(n):
             f = (k + .5 * (sira % 2) + .25) / n; a = a0 + (a1 - a0) * f + 5 * (s.r.random() - .5); y1 = y + .22 * abs(2 * f - 1) + .16 * (s.r.random() - .5); dz = np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))]); g = .03 + .04 * sira; ph = s.r.random() * 6
-            q = [P(a, po, -.02), P(a, min(86, po + 24), .10 + g), PY(a, -.02, .12 + g), np.array([0, (y1 - .1) / 2 - .05, 0]) + dz * (1.02 + g), np.array([0, y1, 0]) + dz * (1.02 + g + .05 * s.r.random())]
+            q = [P(a, po, -.02), P(a, min(86, po + 24), .10 + g), PY(a, -.02, .12 + g), np.array([0, (y1 - .1) / 2 - .05, 0]) + dz * (.98 + g), np.array([0, y1, 0]) + dz * (.93 + g + .04 * s.r.random())]
             rr = lambda t, ph=ph: (.078 + .010 * math.sin(t * 26 + ph)) * (1 if t < .93 else .75); s.tutam(q, rr, rr, YUV[(k + sira) % 5], HN=11, K=5, alt=1., esnek=False, sivri=.12); say += 1
             if say % 7 == 3: v = np.asarray(q[-1]) - q[-2]; halka(s, np.asarray(q[-1]) - v * .28, v, .082, .022, duz('#f2b93c'), KN=8, K=4)
     for k, a in enumerate((-40, -14, 14, 40)):   # alnın üstünden geriye atılmış
@@ -219,12 +219,13 @@ def dalgali():   # Yandan dalgalı: yan ayrımdan çeneye inen dalga dalga uzun 
     s = Sac(29); s.kabuk(YAN_CIZ, lambda a, t: .06 + .07 * sm(.15, .6, t), KN=40, RN=8); AY = np.array([-.42, 1.0, .30])
     for kat in (0, 1):
         for k in range(15 - kat):
-            f = (k + .5 * kat) / 14; a = 48 + 264 * f; dz = np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))]); ya = np.array([dz[2], 0, -dz[0]]); y1 = -1.12 + .16 * abs(2 * f - 1) + .10 * kat; fz = k * 1.3; q = [nrm(AY * [1, 1, 1 - 1.6 * abs(f - .5) * 0 - .9 * (1 - abs(2 * f - 1))]) , nrm(yon(a, 34) + AY * .25), yon(a, 62)]; Q = [yuz(d, h) for d, h in zip(q, (.10, .20 + .03 * kat, .19 + .03 * kat))]
-            for j, t in enumerate(np.linspace(0, 1, 6)): Q.append(np.array([0, .05 + (y1 - .05) * t, 0]) + dz * (1.10 + .035 * kat + .05 * math.sin(fz + j * 1.7) - .07 * t) + ya * .075 * math.sin(fz + j * 1.55))
+            f = (k + .5 * kat) / 14; a = 58 + 244 * f; dz = np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))]); ya = np.array([dz[2], 0, -dz[0]]); y1 = -.94 + .12 * abs(2 * f - 1) + .08 * kat; fz = k * 1.3; q = [nrm(AY * [1, 1, 1 - 1.6 * abs(f - .5) * 0 - .9 * (1 - abs(2 * f - 1))]) , nrm(yon(a, 34) + AY * .25), yon(a, 62)]; Q = [yuz(d, h) for d, h in zip(q, (.10, .20 + .03 * kat, .19 + .03 * kat))]
+            for j, t in enumerate(np.linspace(0, 1, 6)): Q.append(np.array([0, .05 + (y1 - .05) * t, 0]) + dz * (1.06 + .035 * kat + .04 * math.sin(fz + j * 1.7) - .12 * t) + ya * .075 * math.sin(fz + j * 1.55))
             s.tutam(Q, lambda t: (.05 + .15 * float(sm(0, .3, t))) * (1 if t < .8 else 1 - .75 * ((t - .8) / .2) ** 1.6), lambda t: .065 * (1 if t < .85 else .7), YUV[(k * 3 + kat) % 5], HN=14, K=5, dis=dz, sivri=.3, alt=.8)
-    for k in range(5):   # önde büyük dalga: ayrımdan karşı kaşa
-        f = k / 4; q = [yuz(nrm(np.array([-.42 + .05 * f, .9, .62 - .28 * f])), .06), yuz(nrm(np.array([-.05 + .05 * f, .9, .85 - .3 * f])), .30 - .05 * f), yuz(nrm(np.array([.45, .62 + .1 * f, .75 - .25 * f])), .19), yuz(nrm(np.array([.80, .22, .52 - .2 * f])), .17), np.array([1.07, -.42, .50 - .2 * f]), np.array([1.12, -.85 + .05 * f, .46 - .22 * f])]
-        s.tutam(q, yaprak(.17, .45, bel=.35, us=2.6), yaprak(.08, .6), ('acik', 'orta', 'acik', 'koyu1', 'orta')[k], HN=12, K=6, sivri=.3)
+    for k in range(7):   # önde büyük dalga: ayrımdan karşı şakağa, alnın üstünden (göz açık); alt kat boşluğu doldurur
+        alt_ = k >= 5; f = (k if not alt_ else (k - 5) * 2 + 1) / 4; u = -.08 if alt_ else 0
+        q = [yuz(nrm(np.array([-.42 + .05 * f, .9, .60 - .30 * f])), .02), yuz(nrm(np.array([-.05 + .05 * f, .9, .80 - .32 * f])), .20 - .03 * f + u), yuz(nrm(np.array([.45, .72 + .06 * f, .70 - .26 * f])), .17 + u), yuz(nrm(np.array([.84, .40, .40 - .2 * f])), .15 + u), yuz(nrm(np.array([.95, .02, .20 - .2 * f])), .15 + u), np.array([1.02, -.56 + .05 * f, .22 - .22 * f])]
+        s.tutam(q, yaprak(.18, .45, bel=.35, us=2.6), yaprak(.08, .6), ('acik', 'orta', 'acik', 'koyu1', 'orta', 'koyu1', 'koyu2')[k], HN=11, K=6, sivri=.3)
     return s
 
 @sac
@@ -273,9 +274,10 @@ def kivircik():  # Kıvırcık kısa: sıkı bukleler, boşluksuz
 
 @sac
 def bukle():     # Dev bukle: düz taranmış saçın önünde alna düşen kocaman tek bukle
-    s = Sac(39); taban(s); m = P(6, 50, .20); q = [P(-150, 20, .06), P(-60, 18, .20), P(0, 30, .30)]; c0 = np.array([.06, .30, 1.20])
-    for t in np.linspace(0, 1, 13): g = 1.9 - 2 * math.pi * 1.45 * t; R = .33 * (1 - .72 * t); q.append(c0 + [.10 * t, math.sin(g) * R, math.cos(g) * R * .92])
-    for j, (dx, w, y) in enumerate(((0, .19, 'acik'), (-.15, .13, 'orta'), (.15, .13, 'koyu1'))): s.tutam([np.array(p) + [dx, 0, -.02 * abs(dx) * 10 * 0] for p in q], lambda t, w=w: w * (.45 + .55 * float(sm(0, .3, t))) * (1 - .45 * float(sm(.6, 1, t))), lambda t: .075 * (1 - .4 * t), y, HN=26, K=6, esnek=False, dis=None, sivri=.2)
+    s = Sac(39); taban(s); m = P(6, 50, .20); q = [P(180, 16, -.02), P(0, 4, .08), P(4, 24, .14)]; c0 = np.array([.06, .30, 1.10])
+    for t in np.linspace(0, 1, 13): g = 1.9 - 2 * math.pi * 1.45 * t; R = .30 * (1 - .70 * t); q.append(c0 + [.10 * t, math.sin(g) * R, math.cos(g) * R * .92])
+    for j, (dx, w, y) in enumerate(((0, .19, 'acik'), (-.15, .13, 'orta'), (.15, .13, 'koyu1'))): s.tutam([np.array(p) + [dx, 0, -.02 * abs(dx) * 10 * 0] for p in q], lambda t, w=w: w * (.45 + .55 * float(sm(0, .3, t))) * (1 - .45 * float(sm(.6, 1, t))), lambda t: .075 * (1 - .4 * t), y, HN=24, K=6, esnek=False, dis=None, sivri=.2)
+    for k in range(5): x = (k - 2) / 2; s.tutam([P(180 - x * 60, 12, -.02), P(x * 80, 14, .07), P(x * 34, 32, .13), P(x * 20, 47, .13), P(x * 14, 58, .05)], yaprak(.17, .6, bel=.5, us=3), .085, YUV[k], HN=8, K=5, acik=True, sivri=.1)   # lülenin altını dolduran taban
     return s
 
 @sac
