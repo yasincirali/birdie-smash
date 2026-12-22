@@ -912,6 +912,8 @@ namespace BirdieSmash.Game
         readonly Dictionary<string, float> adimBoy = new Dictionary<string, float>();
         // Açılan parçalar (tanı ve vitrin kadrajı): istenen bulunamayıp varsayılana düşüldüyse istenenden farklıdır.
         public string AcikSac { get; private set; }
+        // SacAg'nin saçı takılı ve görünür mü (ekran turu: ağ yüklenemezse figür kel kalır, rapora yazılsın).
+        public bool HazirSac { get { if (model != null) foreach (var r in model.GetComponentsInChildren<MeshRenderer>()) if (r.enabled && r.name == "sac") return true; return false; } }
         public string AcikAyk { get; private set; }
         public string PrefabAdi { get; private set; }
         void Varyant(Gorunum g)
@@ -948,7 +950,7 @@ namespace BirdieSmash.Game
             foreach (var r in model.GetComponentsInChildren<Renderer>())
             {
                 if (r is TrailRenderer || !r.enabled) continue; n++; string tag = Etiket(r.gameObject.name);
-                if (tag == "sac") { if (!sv) { sacB = r.bounds; sv = true; } else sacB.Encapsulate(r.bounds); }
+                if (tag == "sac" || r.name == "sac") { if (!sv) { sacB = r.bounds; sv = true; } else sacB.Encapsulate(r.bounds); }
                 if (tag == "ayakkabi" || tag == "taban") { if (!av) { aykB = r.bounds; av = true; } else aykB.Encapsulate(r.bounds); }
             }
             foreach (var t in model.GetComponentsInChildren<Transform>())
