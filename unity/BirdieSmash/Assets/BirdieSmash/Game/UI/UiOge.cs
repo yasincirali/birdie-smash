@@ -437,10 +437,11 @@ namespace BirdieSmash.Game
         // Dikey kaydırmalı gövde; içerik en az görünür alan kadar uzun (alttaki "boşluk" esnesin, birincil düğme başparmak
         // bölgesine insin).
         // Kaydırma kabının çizim konumu ekran pikseline: görüş penceresine kesir kadar kayma (Kaydirma içindeki not).
+        public static bool PikselPayiAcik = true;   // ekran turu önce/sonra karşılaştırması için kapatılabilir
         static void PikselPayi(ScrollView sv)
         {
             var pn = sv.panel; float pw = pn != null ? pn.visualTree.layout.width : 0, pp = pw > 1 ? Screen.width / pw : 0;   // panel noktası başına ekran pikseli (Duyarli ile aynı)
-            if (pp <= 0) return; var kc = sv.contentContainer; float y = kc.transform.position.y, x = kc.transform.position.x; if (float.IsNaN(y)) return;
+            if (pp <= 0 || !PikselPayiAcik) { if (!PikselPayiAcik && sv.contentViewport.style.translate.keyword != StyleKeyword.Null) sv.contentViewport.style.translate = StyleKeyword.Null; return; } var kc = sv.contentContainer; float y = kc.transform.position.y, x = kc.transform.position.x; if (float.IsNaN(y)) return;
             float py = Mathf.Round(y * pp) / pp - y, px = Mathf.Round(x * pp) / pp - x;
             var t = sv.contentViewport.style.translate.value; if (Mathf.Abs(t.x.value - px) < .001f && Mathf.Abs(t.y.value - py) < .001f) return;
             sv.contentViewport.style.translate = new Translate(px, py, 0);
