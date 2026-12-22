@@ -40,6 +40,7 @@ HARIC = {'bh_over', 'bh_drop'}   # yalnız arka saha backhand klibi olmayan mode
 GERI, KARSI = 35., 50.   # omuz sınırı: üst kol gövdeye göre arkaya ve göğsün önünden karşıya en çok bu kadar (derece)
 def omuz(a, k):
     return np.maximum(0, np.degrees(np.arcsin(np.clip(-(a @ k.on), -1, 1))) - GERI) + np.maximum(0, np.degrees(np.arcsin(np.clip(-(a @ k.sag), -1, 1))) - KARSI)
+IVME = {'jump': 1.9, 'smash': 2.3, 'bh_arka_smash': 1.5}   # temasa doğru en az bu kadar hızlanır (ortalama hızın katı); smaçta güç burada okunur
 GUC = {'smash', 'jump', 'clear', 'rth', 'kill', 'drive', 'low', 'bh_over', 'bh_drive', 'bh_kill', 'bh_low', 'bh_arka_clear', 'bh_arka_smash', 'bh_arka_drive', 'serve', 'serve_gec', 'serve_flick'}   # yumuşak vuruşlar (drop, file, blok) dışında
 def zamanla(t, qR, h, N, klip):
     """raketin yolu aynı kalır, zamanı değişir: hız geri salınımdan temasa dek artar, tepe temasta, sonra söner (vuruşun gücü burada okunur)"""
@@ -50,7 +51,7 @@ def zamanla(t, qR, h, N, klip):
     while b < min(N - 1, h + 8) and hiz(b) > 8: b += .25
     Sa, Sh, Sb = (np.interp(z, x, S) for z in (a, h, b)); S1, S2 = Sh - Sa, Sb - Sh
     if S1 < 8: return np.arange(N + 1.)
-    V = min(2.3 * S1 / (h - a), max(3. * S2 / (b - h), S1 / (h - a)), 62.); k1 = max(1., V * (h - a) / S1); k2 = max(1., V * (b - h) / max(S2, 1e-6)); k2 = min(k2, 1. if klip == 'jump' else 4.)
+    V = min(2.3 * S1 / (h - a), max(3. * S2 / (b - h), IVME.get(klip, 1.) * S1 / (h - a)), 62.); k1 = max(1., V * (h - a) / S1); k2 = max(1., V * (b - h) / max(S2, 1e-6)); k2 = min(k2, 1. if klip == 'jump' else 4.)
     tau = np.arange(N + 1.); Sm = S + np.arange(len(S)) * 1e-7
     for i in range(N + 1):
         if a < i < h: tau[i] = np.interp(Sa + S1 * ((i - a) / (h - a)) ** k1, Sm, x)
