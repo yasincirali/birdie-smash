@@ -12,6 +12,7 @@ python3 paketle.py                              # → Resources/karakter/vurus_y
 bash kos.sh ugb once; bash kos.sh uygb sonra    # bugünkü zincir ve yeni zincir
 python3 nokta2.py once atlet; ET=_once python3 kafa.py atlet    # raket, el, ön kolun kafatasına en yakın uzaklığı
 KIYAS=once,sonra python3 aci.py atlet           # bilek ve omuz açıları, kare başına dönüş (insan sınırıyla)
+python3 temas.py atlet                         # temasta raketin yeri ve yüzü (tablo oynatmamalı)
 python3 ezolc.py afro,cp_disko                  # saçın içinde kalan derinlik, ezilmeden sonra
 ```
 
