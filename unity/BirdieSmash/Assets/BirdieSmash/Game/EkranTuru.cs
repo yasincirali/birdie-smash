@@ -1782,7 +1782,7 @@ namespace BirdieSmash.Game
                 else M.SwipeServe((float)(rng.NextDouble() * 160 - 80), -200, 1.8f);
             }
             Reach R;
-            if (M.ReachInfo(out R) && rng.NextDouble() < .2)
+            if (M.ReachInfo(out R) && rng.NextDouble() < botVurus)
             {
                 double k = rng.NextDouble(); float sp = k < .2 ? .5f : k < .65 ? 1.2f : 2.2f;
                 M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 200 - 100), dy = -(float)(80 + rng.NextDouble() * 220), speed = sp, R = 40, dist = (float)(rng.NextDouble() * 30), side = rng.NextDouble() < .5 ? -1 : 1 });

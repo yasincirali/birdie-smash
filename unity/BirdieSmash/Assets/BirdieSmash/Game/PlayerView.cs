@@ -394,7 +394,8 @@ namespace BirdieSmash.Game
                     string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => { var sg = SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp); if (sg != null) SacOturt(sg.transform, k, bd); };
                 }
                 bool sprintKadin = PrefabAdi == "oyuncak_kadin" && bantMeta != null && bantMeta.r > .12f;   // Sprint kadın (bant r .134): yüz 6–7 mm geride, Sprint saçı alçak
-                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, SacAg.Yeni(sc.aks) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac, gor.biyik, modelAd == "oyuncak" ? AcikSacId(gor) : null, sprintKadin ? .045f : 0, sprintKadin ? "kadin" : PrefabAdi == "oyuncak_uzun" ? "uzun" : null, modelAd == "oyuncak" ? (p, k) => SacOturt(p, k, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)) : (System.Action<Transform, Transform>)null);
+                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, SacAg.Yeni(sc.aks) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac, gor.biyik, modelAd == "oyuncak" ? AcikSacId(gor) : null, sprintKadin ? .045f : 0, sprintKadin ? "kadin" : PrefabAdi == "oyuncak_uzun" ? "uzun" : null, modelAd == "oyuncak" ? (p, k) => SacOturt(p, k, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)) : (System.Action<Transform, Transform>)null,
+                    y => SapkaOturus.Uygula(y, gor.sapka, sc, gor.sacModel == "sprint" && !sc.parcaGizle, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)));
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
@@ -1185,8 +1186,15 @@ namespace BirdieSmash.Game
             if (alt != null && aW > .01f) { var C = D(AltAd(alt)); if (C != null) { C.enabled = true; C.weight = aW; C.normalizedTime = ClipTime(alt, aPh); } }
             anim.Sample();
             for (int i = 0; i < tum.Length; i++) tum[i].enabled = false;
+            if (!ServisKlibi(a) && (w >= 1 || !ServisKlibi(b) && (cPay <= .001f || !ServisKlibi(c)))) ServisTopuGizle();   // b geçiş bitince de dolu kalır (w = 1): yalnız ağırlığı olan klip sayılır
             VekilDuzelt(false);
         }
+        // Servis topu (FBX vekili) yalnız servis kliplerinde görünür. Görünürlüğü klipte ölçek anahtarıdır; Unity boyunca değişmeyen ölçek
+        // eğrisini atıyor, boşta klibi topu küçültemiyordu. Servis atılmadan duruştan çıkınca (rakip ayrıldı, maç servis beklerken bitti)
+        // top yanağın yanında havada kalıyordu (r521/r534 sevinç kareleri). Servis klibi başlayınca ölçeği yine klip yazar.
+        static bool ServisKlibi(string k) { return k != null && k.StartsWith("serve", System.StringComparison.Ordinal); }
+        List<Transform> ServisTopu() { if (!tuyTopuBulundu && model != null) { tuyTopuBulundu = true; foreach (Transform c in model) if (c.name.StartsWith("Cone__") || c.name.StartsWith("Sphere__mantar")) tuyTopu.Add(c); } return tuyTopu; }
+        void ServisTopuGizle() { var l = ServisTopu(); for (int i = 0; i < l.Count; i++) if (l[i].localScale.x > .001f) l[i].localScale = Vector3.one * .0001f; }
 
         // Hakem: oturur (BWF: baş hakem file hizasında yüksek sandalyede, servis hakemi karşıda normal sandalyede; yasin build
         // 38 "hakemler yok": eskiden ayaklığın üstünde ayakta, sırtı korta dönüktü).
@@ -1819,8 +1827,7 @@ namespace BirdieSmash.Game
         void TopuElle()
         {
             if (!tuyEl || kKol == null || kKol[2] == null || model == null) return; tuyEl = false;
-            if (!tuyTopuBulundu) { tuyTopuBulundu = true; foreach (Transform c in model) if (c.name.StartsWith("Cone__") || c.name.StartsWith("Sphere__mantar")) tuyTopu.Add(c); }
-            var H = kKol[2]; Quaternion dq = H.rotation * Quaternion.Inverse(tuyLh0.rotation);
+            ServisTopu(); var H = kKol[2]; Quaternion dq = H.rotation * Quaternion.Inverse(tuyLh0.rotation);
             foreach (var t in tuyTopu)
             {
                 t.position = H.position + dq * (t.position - tuyLh0.position); t.rotation = dq * t.rotation;
