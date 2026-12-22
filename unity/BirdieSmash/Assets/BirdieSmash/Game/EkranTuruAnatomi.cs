@@ -46,6 +46,7 @@ namespace BirdieSmash.Game
                 yield return YakinNokta(ad + "_2_arka", pos + Vector3.up * .85f, new Vector3(-.9f, .25f, -2.6f), 480, 640);
                 yield return YakinNokta(ad + "_3_boyun", yp + Vector3.down * .17f * o, new Vector3(.25f, .06f, .75f) * o, 480, 480);
                 yield return YakinNokta(ad + "_4_ayak", ay, new Vector3(.75f, .35f, .95f), 480, 400);
+                yield return YakinNokta(ad + "_9_alin", yp + Vector3.up * .08f * o, new Vector3(.45f, .25f, .95f) * o, 480, 480);   // saç, yenilenen boyun ve başta alına oturuyor mu
                 Vector3 el = KemikOrta(pv, pos + Vector3.up * .9f, false, "hand_r", "righthand");
                 yield return YakinNokta(ad + "_5_el", el, new Vector3(.45f, .15f, .6f), 480, 480);
                 pv.ShowPoz(pos, 0, "smash", .55f); yield return null; if (!pv.YuzNokta(out yp, out yr)) yp = pos + Vector3.up * 1.4f;
