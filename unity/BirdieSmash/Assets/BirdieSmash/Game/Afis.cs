@@ -80,7 +80,7 @@ namespace BirdieSmash.Game
         // ~1×). Boy %6'dan az değişirse RT yeniden kurulmaz.
         public void Cozunurluk(float ph, float asp = 640f / 748f)
         {
-            if (float.IsNaN(ph) || ph < 64 || float.IsNaN(asp) || asp <= 0) return;
+            if (float.IsNaN(ph) || ph < 64 || float.IsNaN(asp) || asp <= 0) return; ph *= TaniOlcek;
             float ust = Kalite.Basamak == 2 ? 1600 : Kalite.Basamak == 1 ? 1280 : 768;
             int h = Mathf.RoundToInt(Mathf.Min(ph, ust)), w = Mathf.RoundToInt(h * asp);
             if (rt != null && Mathf.Abs(h - rt.height) < rt.height * .06f && Mathf.Abs(w - rt.width) < rt.width * .06f) { Projeksiyon(); return; }
@@ -237,6 +237,7 @@ namespace BirdieSmash.Game
         // yeni dans yok), durgun yolu iki kare sonra kamerayı kapatır, RT son kareyi tutar; sayfa kapanınca kaldığı yerden sürer.
         public bool Dondur;
         // Ekran turu: TaniDt ≥ 0 iken gerçek zaman yerine o adım; TaniAdim sahneyi sabit adımla ilerletir ve bir kare çizdirir.
+        public static float TaniOlcek = 1;   // yalnız ekran turu: doku boyunun akıcılığa etkisi ölçülür
         public float TaniDt = -1; public string TaniRakip { get; private set; }
         public void TaniAdim(float dt) { adimBirik = 0; Goster(dt); durgun = 0; sonPh = ph; kam.enabled = true; }
         void Update()
