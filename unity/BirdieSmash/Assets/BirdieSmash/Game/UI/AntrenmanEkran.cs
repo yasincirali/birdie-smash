@@ -175,7 +175,7 @@ namespace BirdieSmash.Game
             // Satır gövdesi alt sayfayı açmaya devam eder; iç Clickable basışı tüketir, satırınki tetiklenmez.
             if (y > 0)
             {
-                var oy = new VisualElement(); oy.AddToClassList("dugme"); oy.AddToClassList("ikon-dugme"); oy.style.marginLeft = 8; oy.style.flexShrink = 0; oy.style.alignSelf = Align.Center;
+                var oy = new VisualElement(); oy.AddToClassList("dugme"); oy.AddToClassList("ikon-dugme"); IkincilYuzey(oy); oy.style.marginLeft = 8; oy.style.flexShrink = 0; oy.style.alignSelf = Align.Center;
                 oy.Add(Ikon(Ikonlar.Oyna, 18, Color.white)); oy.AddManipulator(new Clickable(() => { Tik(); root.DrilOyna(id); }));
                 Erisim.Etiket(oy, L.T("Yeniden oyna") + ": " + L.T(d.ad), "dugme"); r.Add(oy);
             }
