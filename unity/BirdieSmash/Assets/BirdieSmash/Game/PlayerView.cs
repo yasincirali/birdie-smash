@@ -698,6 +698,22 @@ namespace BirdieSmash.Game
             if (!desenAg.TryGetValue(m, out d) || d == null) { d = Instantiate(m); d.name = m.name + "_desen"; d.uv = m.uv2; desenAg[m] = d; }
             return d;
         }
+        // Uzak model aç/kapa (UzakAg). Takılı ağın sade eşi varsa değişir; desenli formanın eşi de aynı desen UV'siyle. Kapanınca saklanan
+        // tam ağ geri gelir. Yalnız durum değişince iş yapar.
+        bool uzakta; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>();
+        public bool Uzakta { get { return uzakta; } }
+        public void Uzak(bool ac)
+        {
+            if (uzakta == ac) return; uzakta = ac;
+            if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); return; }
+            var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = r.sharedMesh; Mesh asil = m, u; foreach (var k in desenAg) if (k.Value == m) { asil = k.Key; break; }
+                u = ag.Bul(asil); if (u == null) continue; if (asil != m) u = DesenAgi(u);
+                uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, m)); r.sharedMesh = u;
+            }
+        }
         void Paint(Gorunum g)
         {
             tenAtlas = g.ten; boyaTx = modelAdi != null ? Resources.Load<Texture2D>("karakter/" + (SprintGovdeli(modelAdi) ? "oyuncak" : modelAdi) + "_boya") : null;
