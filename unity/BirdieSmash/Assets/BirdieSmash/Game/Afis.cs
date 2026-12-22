@@ -133,11 +133,11 @@ namespace BirdieSmash.Game
                 ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben); yeniFig = true;
             }
             var rg = rakipSt != null ? PlayerView.Rakip(rakipSt, rakipForma) : null; if (rg != null && System.Array.IndexOf(YUZ_ORTEN, rg.sapka) >= 0) rg.sapka = null;
-            string rk = rakipSt == null ? "" : PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null; TaniRakip = rakipSt != null ? rakipSt.isim : null;
+            bool ikiz = rg != null && PlayerView.ModelAd(rg) == Ayar.model; string rk = rakipSt == null ? "" : (ikiz ? "ikiz " : "") + PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null; TaniRakip = rakipSt != null ? rakipSt.isim : null;
             if (rk != rakipAnah)
             {
                 if (rakip != null) { rakip.Sil(); rakip = null; }
-                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); if (PlayerView.ModelAd(rg) == Ayar.model) rakip.MaskotAyir(rakipForma); }
+                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); if (ikiz) rakip.MaskotAyir(rakipForma); }
                 rakipAnah = rk; yeniFig = true;
             }
             konturRakip.enabled = rakip != null; durgun = 0;   // figür değişmiş olabilir: yeniden çiz
