@@ -20,7 +20,7 @@ def yaz(ad):
             ci[s] = k
     ix = np.argsort(-W, 1, kind='stable')[:, :4]; w = np.take_along_axis(W, ix, 1); w = w / w.sum(1, keepdims=True); q = np.floor(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); ix = np.where(q > 0, ix, 0)
     lo, hi = V.min(0), V.max(0); sat = 0 if u.dugum is None else u.dugum.shape[0] - 1; kn = {None: 0, 0: 1, 1: 2}[u.kanat.get('tur') if u.kanat else None]; kn = 3 if u.id == 'kelebek_kanat' else kn
-    b = b'BSA4' + struct.pack('<BHHBBB', 2 if mod == 'kol' else 1, n, len(T), len(caps), sat, kn) + f32(lo) + f32(hi) + np.round((V - lo) / (hi - lo) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype(np.int8).tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype('<u2').tobytes() + ci.tobytes() + np.concatenate([ix.astype(np.uint8), q.astype(np.uint8)], 1).tobytes() + T.astype('<u2').tobytes()
+    b = b'BSA4' + struct.pack('<BHHBBB', 2 if mod == 'kol' else 3 if getattr(u, 'bacak', 0) else 1, n, len(T), len(caps), sat, kn) + f32(lo) + f32(hi) + np.round((V - lo) / (hi - lo) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype(np.int8).tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype('<u2').tobytes() + ci.tobytes() + np.concatenate([ix.astype(np.uint8), q.astype(np.uint8)], 1).tobytes() + T.astype('<u2').tobytes()
     for c in caps: b += f32(c)
     if sat:
         D = deri_agirlik(u.dugum[0], .55); oo = np.argsort(-D, 1)[:, :2]; qq = np.take_along_axis(D, oo, 1); qq /= qq.sum(1, keepdims=True); b += f32(u.dugum) + oo.astype(np.uint8).tobytes() + f32(qq)

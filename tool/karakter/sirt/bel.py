@@ -3,12 +3,22 @@ from kalip import *
 from tuval import *
 from pelerin import gauss, mucevher
 from esya import deri_boya, donel
+import beden
 P_ = 'pelvis'; YB = -.60
 def cizgi(y, K):   # y yüksekliğinde gövde çevresi: konum ve dışa yön (K+1, kapalı)
     a = np.linspace(-180, 180, K + 1); po = np.linspace(80, 154, 220); P = np.stack([yuz(np.full(220, x), po, 0) for x in a]); i = abs(P[..., 1] - y).argmin(1); Q = P[np.arange(K + 1), i]; Q[:, 1] = y; Q[-1] = Q[0]; c = np.array([0, y, (Q[:, 2].max() + Q[:, 2].min()) / 2]); return Q, nr((Q - c) * [1, 0, 1.15])
 def serit(s, yer, prof, K=48, us=1, uf=0., y=YB, kalin=0., wbel=0.):
     """prof [(dışa, yukarı)]: gövdeyi saran kuşak kesiti"""
     Q, D = cizgi(y, K); pr = np.array(prof, float); X = Q[None] + D[None] * pr[:, None, :1] + np.array([0, 1., 0]) * pr[:, None, 1:]; v = np.r_[0, np.cumsum(np.hypot(*np.diff(pr, axis=0).T))]; v /= v[-1]; a, b = np.meshgrid(np.linspace(0, 1, K + 1) * us + uf, v); s.yuzey(X, s.t.uv(yer, a, b), P_, kalin, ters=isdis(X)); return X
+def _sort(L=[]):   # Sprint'in boşta duruşunda kalça ve uyluk köşeleri (sırt çerçevesi): etek bunların önünde kalır
+    if not L:
+        m = beden.model('oyuncak'); G = [a for a in beden.beden_parca(m) if not a.endswith(('__bant', '__bilek'))]; X = [(beden.yerel('oyuncak', beden.poz(m, a, m.idle)), beden._agirlik(m, a, lambda b: 'thigh' in b or 'pelvis' in b or 'spine_01' in b)) for a in G]; L.append(np.concatenate([x[w > .5] for x, w in X]))
+    return L[0]
+def bacakla(s, i0, tam, ust, alt, orta=.10):   # i0'dan sonraki parçaların ucu uyluğu izler: koşu ve hamlede bacak eteğin içinden çıkmaz (tür 3)
+    s.bacak = True; n = len(KEMIK)
+    for p in s.p[i0:]:
+        V = p['V']; g = tam * sm(ust, alt, V[:, 1]); sag = sm(-orta, orta, V[:, 0]); W = np.zeros((len(V), n + 2)); W[:, KEMIK.index(P_)] = 1 - g; W[:, n] = g * (1 - sag); W[:, n + 1] = g * sag; p['W'] = W
+    return s
 def tutu():
     t = Tuval(tohum=51); t.bolge('tul', 0, 0, 512, 256).bolge('tul2', 0, 256, 512, 384).bolge('kemer', 0, 384, 512, 448).bolge('tas', 0, 448, 64, 512); s = Urun('tutu', t)
     for yer, c in (('tul', [(0, '#ff5fa2'), (.35, '#ff8fc0'), (.8, '#ffc2de'), (1, '#ffe6f2')]), ('tul2', [(0, '#e0468c'), (1, '#ff9cc8')])):
@@ -17,7 +27,7 @@ def tutu():
     K = 104; Q, D = cizgi(YB, K); a = np.linspace(0, 2 * np.pi, K + 1); r = np.random.default_rng(2)
     for i, (yer, d1, y0, y1, n, g, f) in enumerate((('tul2', .20, -.060, -.175, 15, .026, .4), ('tul', .275, -.050, -.115, 16, .030, 1.3), ('tul', .315, -.040, -.055, 17, .028, 2.1))):
         q = np.linspace(0, 1, 5)[:, None]; dal = np.sin(n * a + f) + .35 * np.sin((2 * n + 1) * a + 2 * f); uc = 1 + .05 * np.sin(5 * a + f) + .035 * np.sign(np.sin(n * a)) * abs(np.sin(n * a)) ** .5; X = Q[None] + D[None] * ((.022 + d1 * q ** .85) * uc[None])[..., None] + np.array([0, 1., 0]) * (y0 + (y1 - y0) * q ** 1.5 + .05 * np.sin(np.pi * q) * (.4 + .3 * i) + g * q ** 1.2 * dal[None])[..., None]; X[:, -1] = X[:, 0]; u_, v_ = np.meshgrid(np.linspace(0, 1, K + 1), q[:, 0]); V = X.reshape(-1, 3); T = izgara(5, K + 1); n_ = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]).sum(0)[1]; T = T if n_ > 0 else T[:, ::-1]; s.ek(V, t.uv(yer, u_, v_), T, P_); s.ek(V - normal(V, T) * .004, t.uv(yer, u_, v_), T[:, ::-1], P_)
-    serit(s, 'kemer', [(.006, -.045), (.030, -.040), (.034, 0), (.030, .042), (.004, .046)], 56); k = Q[K // 2] + D[K // 2] * .055
+    bacakla(s, 0, .55, YB - .03, YB - .17); serit(s, 'kemer', [(.006, -.045), (.030, -.040), (.034, 0), (.030, .042), (.004, .046)], 56); k = Q[K // 2] + D[K // 2] * .055
     for sg in (-1, 1): s.boru([k, k + [sg * .055, .040, .012], k + [sg * .115, .020, .0], k + [sg * .10, -.030, .0], k], lambda q: .022 + .014 * np.sin(np.pi * q), 'kemer', 7, 13, P_, yassi=.4); s.boru([k, k + [sg * .035, -.06, .02], k + [sg * .06, -.115, .035]], lambda q: .018 + .010 * q, 'kemer', 6, 5, P_, yassi=.3)
     s.kure(k + [0, 0, .015], (.024, .024, .020), 'tas', 10, 7, P_); return s
 def yaprak_etek():
@@ -25,9 +35,13 @@ def yaprak_etek():
     for yer, c in (('y0', ['#1f6b34', '#2f9a48', '#6cc75a']), ('y1', ['#2a7a34', '#4cae42', '#a4da5e']), ('y2', ['#17583a', '#23855a', '#4fc08a'])):
         u, v = t.ag(yer); x = abs(u - .5) * 2; t.boya(yer, gecis([(0, c[0]), (.5, c[1]), (1, c[2])], v)); t.carp(yer, .9 + .18 * t.gur(yer, 6, 10, 4)); d = abs(((v * 7 - x * 1.6) % 1) - .5) * (1 / 7); t.boya(yer, c[2], .75 * sm(.012, .004, d) * sm(.95, .8, x)); t.yuk(yer, 4 * sm(.03, .0, d)); t.boya(yer, '#e4f2a8', .85 * sm(.055, .025, x)); t.yuk(yer, 6 * sm(.10, .0, x)); t.carp(yer, 1 - .25 * sm(.85, 1, x))
     u, v = t.ag('dal'); t.boya('dal', gecis([(0, '#8a5a2e'), (.5, '#b07a42'), (1, '#5e3a1c')], v)); k = np.sin((u * 36 + v * 2) * 6.283); t.carp('dal', .85 + .2 * k); t.yuk('dal', 4 * k); u, v = t.ag('cicek'); t.boya('cicek', gecis([(0, '#fff0a8'), (.3, '#ff8fc0'), (1, '#e8488e')], v)); t.carp('cicek', .92 + .1 * np.sin(u * 60)); t.boya('orta', '#ffd23a'); t.carp('orta', .85 + .2 * t.gur('orta', 14, 14, 2)); r = np.random.default_rng(5); K = 240; Q, D = cizgi(YB, K)
-    for kat, (n, L, en, d0, d1, y0) in enumerate(((23, .30, .062, .010, .115, -.010), (22, .25, .060, .026, .130, .004), (21, .185, .056, .040, .125, .020))):
+    # Yapraklar çevre uzunluğuna eşit dağılır (açıya göre dağılınca ön yarı seyrekti) ve her yükseklikte şortun dış çizgisinin önünde kalır.
+    cev = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; cev /= cev[-1]; YY = np.arange(-.60, -.961, -.03); SO = _sort()
+    def onde(X, j0, d, h):   # j0 ± 9 dilimde şortun en dış noktası
+        e = np.cross([0, 1., 0], d); so = SO - Q[j0]; a, b = so @ d, so @ e; so = (abs(b) < .075) & (a > -.2); z = np.array([max(a[so & (abs(SO[:, 1] - y) < .035)], default=0) for y in YY]); z = np.maximum.accumulate(z); g = np.interp(-X[..., 1], -YY, z) + h; o = ((X - Q[j0]) * d).sum(-1); return X + np.maximum(g - o, 0)[..., None] * d
+    for kat, (n, L, en, d0, d1, y0) in enumerate(((27, .30, .064, .010, .115, -.010), (26, .25, .062, .026, .130, .004), (25, .185, .058, .040, .125, .020))):
         for i in range(n):
-            j = (i + .5 * (kat % 2) + .12 * (r.random() - .5)) / n * K; j0 = int(j) % K; p, d = Q[j0], D[j0]; yan = np.cross([0, 1., 0], d); l = L * (.9 + .2 * r.random()); eg = .16 * (r.random() - .5); q = np.array([0, .22, .5, .78, 1]); M = p + d * (d0 + (d1 - d0) * q[:, None] ** .9 + .03 * np.sin(np.pi * q[:, None])) + yan * (eg * l * q[:, None]) + np.array([0, 1., 0]) * (y0 - l * q[:, None] ** 1.05); e = en * np.interp(q, [0, .15, .45, .75, 1], [.45, .85, 1, .66, .03]); x = np.array([-1., 0, 1]); nn = nr(d + [0, .5, 0]); X = M[:, None] + (yan[None, None] * (e[:, None] * x)[..., None]) - nn * (.022 * x[None, :] ** 2 * (e / en)[:, None])[..., None]; X = np.where(X[..., 1:2] > -.80, dis(X, .022 + .014 * kat + .034 * max(0, d[2])), X); Uv = t.uv('y%d' % ((i + kat) % 3), np.tile(x * .5 + .5, (5, 1)), np.tile(q[:, None], (1, 3))); V = X.reshape(-1, 3); T = izgara(5, 3); T = T[:, ::-1] if isdis(X) else T; s.ek(V, Uv, T, P_); s.ek(V - normal(V, T) * .004, Uv, T[:, ::-1], P_)
+            j = np.interp(((i + .5 * (kat % 2) + .12 * (r.random() - .5)) / n) % 1, cev, np.arange(K + 1)); j0 = int(j) % K; p, d = Q[j0], D[j0]; yan = np.cross([0, 1., 0], d); l = L * (.9 + .2 * r.random()); eg = .16 * (r.random() - .5); q = np.array([0, .22, .5, .78, 1]); M = p + d * (d0 + (d1 - d0) * q[:, None] ** .9 + .03 * np.sin(np.pi * q[:, None])) + yan * (eg * l * q[:, None]) + np.array([0, 1., 0]) * (y0 - l * q[:, None] ** 1.05); e = en * np.interp(q, [0, .15, .45, .75, 1], [.45, .85, 1, .66, .03]); x = np.array([-1., 0, 1]); nn = nr(d + [0, .5, 0]); X = M[:, None] + (yan[None, None] * (e[:, None] * x)[..., None]) - nn * (.022 * x[None, :] ** 2 * (e / en)[:, None])[..., None]; X = onde(X, j0, nr(d * [1, 0, 1]), .020 + .014 * kat + .012 * q[:, None]); Uv = t.uv('y%d' % ((i + kat) % 3), np.tile(x * .5 + .5, (5, 1)), np.tile(q[:, None], (1, 3))); V = X.reshape(-1, 3); T = izgara(5, 3); T = T[:, ::-1] if isdis(X) else T; s.ek(V, Uv, T, P_); s.ek(V - normal(V, T) * .004, Uv, T[:, ::-1], P_)
     a = np.linspace(0, 1, 73); Q2, D2 = cizgi(YB, 72)
     for f in (0, np.pi): M = Q2 + D2 * (.052 + .013 * np.cos(a * 2 * np.pi * 15 + f))[:, None] + np.array([0, 1., 0]) * (.032 + .016 * np.sin(a * 2 * np.pi * 15 + f))[:, None]; s.boru(M, .016, 'dal', 6, w=P_, us=1, vs=1, uc=False)
     for az, b in ((8, 1.), (-24, .62), (36, .55)):
@@ -35,7 +49,7 @@ def yaprak_etek():
         for i in range(5):
             g = 2 * np.pi * i / 5 + .3; d = x * np.sin(g) + y * np.cos(g); w = x * np.cos(g) - y * np.sin(g); q = np.linspace(0, 1, 5); e = .036 * b * np.array([.35, .9, 1.1, .9, .35]); X = p[None, None] + (d * (.075 * b * q)[:, None] + n * (.026 * b * np.sin(q * 2.4))[:, None])[:, None] + (e[:, None] * np.linspace(-1, 1, 3))[..., None] * w; s.yuzey(X, t.uv('cicek', np.tile(np.linspace(0, 1, 3), (5, 1)), np.tile(q[:, None], (1, 3))), P_, .004, ters=isdis2(X, p - n))
         s.kure(p + n * .012 * b, (.020 * b,) * 3, 'orta', 10, 7, P_)
-    return s
+    return bacakla(s, 0, .85, YB - .02, YB - .24)
 def ejderha_kuyruk():
     t = Tuval(tohum=53); t.bolge('pul', 0, 0, 512, 320).bolge('karin', 0, 320, 512, 384).bolge('diken', 0, 384, 128, 448).bolge('kayis', 128, 384, 512, 440).bolge('toka', 0, 448, 64, 512); s = Urun('ejderha_kuyruk', t); u, v = t.ag('pul'); x, y = u * 16, v * 22; x = x + .5 * (np.floor(y) % 2); fx, fy = (x % 1) - .5, y % 1; h = np.hypot(fx, fy * .85); ka = abs(u - .5) * 2; t.boya('pul', gecis([(0, '#1f6b3a'), (.45, '#2f9a4c'), (.8, '#8cc85a'), (1, '#e8d58a')], np.clip(1 - ka, 0, 1) if False else np.clip(ka * 1.05, 0, 1))); t.carp('pul', .72 + .42 * sm(.62, .20, h)); t.yuk('pul', 7 * sm(.62, .1, h)); t.boya('pul', '#c9f08a', .5 * sm(.07, .02, abs(h - .47)) * sm(.6, .3, ka)); t.carp('pul', .92 + .16 * t.gur('pul', 8, 8, 3))
     u, v = t.ag('karin'); t.boya('karin', '#e8c878'); t.boya('diken', gecis([(0, '#d8622a'), (.6, '#f2a03a'), (1, '#ffe9a8')], t.ag('diken')[1])); deri_boya(t, 'kayis', '#5a3a22', '#e8c878'); altin(t, 'toka')

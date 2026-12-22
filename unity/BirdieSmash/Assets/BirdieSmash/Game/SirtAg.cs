@@ -44,13 +44,14 @@ namespace BirdieSmash.Game
         {
             var k = Oku(id); var b = SirtBeden.Bul(beden); if (k == null || b == null) return null;
             var kok = new GameObject("sirt").transform; kok.SetParent(gogus, true); kok.position = om; kok.rotation = yon; kok.localScale = Vector3.one * (w / Mathf.Max(1e-5f, gogus.lossyScale.x));
-            int gn = SirtKalip.KEMIK.Length, yn = k.satir > 0 ? (k.satir + 1) * SirtKalip.SUTUN : k.kanat > 0 ? 2 : 0; var kemik = new Transform[gn + yn]; var M0 = kok.localToWorldMatrix;
+            int gn = SirtKalip.KEMIK.Length, yn = k.satir > 0 ? (k.satir + 1) * SirtKalip.SUTUN : k.kanat > 0 || k.tur == 3 ? 2 : 0; var kemik = new Transform[gn + yn]; var M0 = kok.localToWorldMatrix;
             var ad = new Dictionary<string, Transform>(); foreach (var t in model.GetComponentsInChildren<Transform>(true)) { string s = t.name.ToLowerInvariant(); if (!s.Contains("__") && !ad.ContainsKey(s)) ad[s] = t; }
             var bag = new Matrix4x4[gn + yn]; Transform x;
             for (int i = 0; i < gn; i++) { kemik[i] = i > 0 && ad.TryGetValue(SirtKalip.KEMIK[i], out x) ? x : kok; bag[i] = i > 0 ? kemik[i].worldToLocalMatrix * M0 : Matrix4x4.identity; }
             string an = id + "|" + b.ad; Uygun u; if (!uygun.TryGetValue(an, out u) || u.ag == null) { u = new Uygun(); u.ag = Ag(k, b, u); u.ag.name = an; uygun[an] = u; }
             for (int i = 0; i < yn; i++)
             {
+                if (k.tur == 3) { kemik[gn + i] = ad.TryGetValue(i == 0 ? "thigh_l" : "thigh_r", out x) ? x : kemik[gn - 1]; bag[gn + i] = kemik[gn + i].worldToLocalMatrix * M0; continue; }   // etek ucu uyluğu izler: koşu ve hamlede bacak eteğin içinden çıkmaz
                 var t = new GameObject("sirt_y" + i).transform; t.SetParent(kok, false);
                 if (k.satir > 0) { t.localPosition = V(u.dugum, i); t.localRotation = SirtHareket.Duzen(u.dugum, i, k.satir); }
                 else t.localPosition = new Vector3((i == 0 ? -1 : 1) * u.mentese[0], u.mentese[1], u.mentese[2]);
@@ -61,7 +62,7 @@ namespace BirdieSmash.Game
             var g = new GameObject("sirt_ag"); g.transform.SetParent(model.parent != null ? model.parent : model, false); g.layer = model.gameObject.layer;
             var r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = u.ag; r.bones = kemik; r.rootBone = kok; r.sharedMaterial = Malzeme(id); r.quality = SkinQuality.Bone4; r.updateWhenOffscreen = false; r.skinnedMotionVectors = false;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; var lb = u.ag.bounds; if (k.satir > 0) { lb.Encapsulate(lb.min - new Vector3(.15f, .05f, .5f)); lb.Encapsulate(lb.max + new Vector3(.15f, 0, 0)); } else lb.Expand(.1f); r.localBounds = lb;
-            if (yn > 0) { var h = kok.gameObject.AddComponent<SirtHareket>(); h.Kur(k, b, u.dugum, kemik, bag, ad, model, w, r); }
+            if (yn > 0 && k.tur != 3) { var h = kok.gameObject.AddComponent<SirtHareket>(); h.Kur(k, b, u.dugum, kemik, bag, ad, model, w, r); }
             return kok;
         }
         // Kol eşyası (tür 2): kemiksiz düz ağ, çerçeveyi Aksesuar.Kol kurar. Aynı biçim ve doku yolu.
