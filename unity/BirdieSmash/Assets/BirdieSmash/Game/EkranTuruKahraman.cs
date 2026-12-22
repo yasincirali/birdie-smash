@@ -68,31 +68,32 @@ namespace BirdieSmash.Game
         }
         // 2026-12-22 (yasin ekranı, Şampiyon yolu: smaç pozunda bilek fazla kırık, bacaklar oturur gibi): temas anı çevresinde u taraması,
         // dört smaç hareketi ve üç model; şerit başına bir PNG (kahu_<model>_<smaç>.png, soldan sağa u sırası). `ekran/kisa-kahu-*`.
+        // 2026-12-22 (koordinatör: menü kahramanında iki Sprint'te gözbebeği görünmüyor, göz bembeyaz). Gözler gövde ağında (kemik yok),
+        // iris gözün üst yarısında; üstten bakan kamera (SMAC_BAKIS −8) üst kapağın gölgesinde bırakıyor. Kamera bakışı × baş sınırı ızgarası,
+        // iki Sprint, kedi, hamamböceği; önden (yön 0) ve bant açısı (40). Çıktı kahu_goz_<model>_yon<y>.png, satır bakış, sütun sınır.
         IEnumerator KahUTuru()
         {
             { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 6) yield return null; }
             string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ);
-            float[] us = { .40f, .46f, .50f, .53f, .56f, .60f, .66f };
-            rap.AppendLine("kahu: u " + string.Join(" ", System.Array.ConvertAll(us, x => x.ToString("0.00"))));
+            float[] bakis = { -8, 0, 6 }, sinir = { 28, 20 };
+            rap.AppendLine("kahu göz: bakış " + string.Join(" ", System.Array.ConvertAll(bakis, x => x.ToString("0"))) + " · baş sınırı " + string.Join(" ", System.Array.ConvertAll(sinir, x => x.ToString("0"))));
             const int K = 270, KB = 360;
-            foreach (var mdl in new[] { "oyuncak|atlet", "oyuncak|", "kedi|" })
-            {
-                var par = mdl.Split('|');
-                foreach (var sm in new[] { "duz", "yay", "makas", "donerek" })
+            foreach (var mdl in new[] { "oyuncak|atlet", "oyuncak|kadin", "kedi|", "hamambocegi|" })
+                foreach (var yon in new[] { 0f, 40f })
                 {
-                    var serit = new Texture2D(K * us.Length, KB, TextureFormat.RGB24, false);
-                    for (int i = 0; i < us.Length; i++)
-                    {
-                        Kahraman.TestSmacU = us[i]; var g = KhGor(par[0], par[1]);
-                        var t = KhCiz("kahu_tek_" + par[0] + par[1] + "_" + sm + "_" + (int)(us[i] * 100), () => Kahraman.Deneme(g, Kahraman.Poz.Smac, sm));
-                        if (t != null) { serit.SetPixels(i * K, 0, K, KB, KhKucult(t, K, KB)); Destroy(t); }
-                        yield return null;
-                    }
-                    serit.Apply(); File.WriteAllBytes(Path.Combine(dir, "kahu_" + par[0] + par[1] + "_" + sm + ".png"), serit.EncodeToPNG()); Destroy(serit);
+                    var par = mdl.Split('|'); var izg = new Texture2D(K * sinir.Length, KB * bakis.Length, TextureFormat.RGB24, false);
+                    for (int bi = 0; bi < bakis.Length; bi++)
+                        for (int si = 0; si < sinir.Length; si++)
+                        {
+                            Kahraman.TestYon = yon; Kahraman.TestBakis = bakis[bi]; Kahraman.TestBasSinir = sinir[si]; var g = KhGor(par[0], par[1]);
+                            var t = KhCiz("kahu_goz_tek_" + par[0] + par[1] + "_yon" + (int)yon + "_b" + bakis[bi] + "_s" + sinir[si], () => Kahraman.Deneme(g, Kahraman.Poz.Smac, "duz"));
+                            if (t != null) { izg.SetPixels(si * K, (bakis.Length - 1 - bi) * KB, K, KB, KhKucult(t, K, KB)); Destroy(t); }
+                            yield return null;
+                        }
+                    izg.Apply(); File.WriteAllBytes(Path.Combine(dir, "kahu_goz_" + par[0] + par[1] + "_yon" + (int)yon + ".png"), izg.EncodeToPNG()); Destroy(izg);
                     File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
                 }
-            }
-            Kahraman.TestSmacU = -1; Ayar.model = m0; foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value;
+            Kahraman.TestYon = float.NaN; Kahraman.TestBakis = float.NaN; Kahraman.TestBasSinir = -1; Ayar.model = m0; foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value;
         }
         static PlayerView.Gorunum KhGor(string model, string tip)
         {
