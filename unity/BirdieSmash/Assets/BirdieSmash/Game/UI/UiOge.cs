@@ -436,6 +436,15 @@ namespace BirdieSmash.Game
         }
         // Dikey kaydırmalı gövde; içerik en az görünür alan kadar uzun (alttaki "boşluk" esnesin, birincil düğme başparmak
         // bölgesine insin).
+        // Kaydırma kabının çizim konumu ekran pikseline: görüş penceresine kesir kadar kayma (Kaydirma içindeki not).
+        static void PikselPayi(ScrollView sv)
+        {
+            var pn = sv.panel; float pw = pn != null ? pn.visualTree.layout.width : 0, pp = pw > 1 ? Screen.width / pw : 0;   // panel noktası başına ekran pikseli (Duyarli ile aynı)
+            if (pp <= 0) return; var kc = sv.contentContainer; float y = kc.transform.position.y, x = kc.transform.position.x; if (float.IsNaN(y)) return;
+            float py = Mathf.Round(y * pp) / pp - y, px = Mathf.Round(x * pp) / pp - x;
+            var t = sv.contentViewport.style.translate.value; if (Mathf.Abs(t.x.value - px) < .001f && Mathf.Abs(t.y.value - py) < .001f) return;
+            sv.contentViewport.style.translate = new Translate(px, py, 0);
+        }
         ScrollView Kaydirma(VisualElement ebeveyn, bool tamBoy = false)
         {
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.AddToClassList("kaydir"); sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
@@ -453,14 +462,12 @@ namespace BirdieSmash.Game
             float gosBoy = -1; bool gosAcik = false; IVisualElementScheduledItem gosSol = null;
             sv.verticalScroller.valueChanged += v =>
             {
-                // 2026-12-22 (yasin: "titreme var yazılarda"; ölçüm r564: sayfa dururken hiçbir yazı kıpırdamıyor, 60 ve 120 Hz'de 0 pt,
-                // ama kaydırırken yazıların %97'si ekran pikselinin arasına düşüyordu). Kayma ekran pikseline yuvarlanır: yazı her karede
-                // tam piksel adımıyla kayar, harf kenarları kare kare farklı örneklenip parıldamaz. Yuvarlanan değer bir kez daha gelir, geçer.
-                // Yalnız çizilen kabı yuvarlamak tutmuyor: ScrollView scrollOffset atadıktan sonra kabı kendi değeriyle bir kez daha yerleştiriyor.
-                // Eylemsiz kaymanın hızı ScrollView'da ayrı tutulur, yuvarlamadan etkilenmez; sürüklemede konum parmağın mutlak yerinden gelir
-                // (birikme yok). Kayıp en çok yarım ekran pikseli (3x telefonda 0,17 pt), yavaşlamanın son birkaç karesinde.
-                var pn = sv.panel; float pw = pn != null ? pn.visualTree.layout.width : 0, pp = pw > 1 ? Screen.width / pw : 0;   // panel noktası başına ekran pikseli (Duyarli ile aynı)
-                if (pp > 0 && !float.IsNaN(v)) { float yv = Mathf.Round(v * pp) / pp; if (Mathf.Abs(yv - v) > .001f) { sv.verticalScroller.value = yv; return; } }
+                // 2026-12-22 (yasin: "titreme var yazılarda"; ölçüm r564/r583). Sayfa dururken yazılar oynamıyor (0 pt). Kaydırırken UI Toolkit
+                // içerik kabını tam NOKTAYA yuvarlıyor, ekran pikseline değil; panel ölçeği tam sayı değil (375 noktalık tasarım, iPhone 16 Pro'da
+                // 1206/375 = 3,22 piksel/nokta). Her kaydırma adımı yazıyı pikselin başka bir kesrine düşürüyor, harf kenarları kare kare farklı
+                // örnekleniyor: titreme. Kaydırmanın kendisine (değer, hız, eylemsiz yavaşlama) dokunulmaz; yalnız görüş penceresi, kabın çizildiği
+                // yeri en yakın ekran pikseline getirecek kadar (1 noktadan az) kaydırılır. Kap yerleştikten sonra okunur (kendi olayı önce kayıtlı).
+                PikselPayi(sv);
                 Kalite.Hareket();   // parmak kalktıktan sonra süren eylemsiz kayma da yüksek hızda (Kalite)
                 float vh = sv.contentViewport.layout.height, ch = sv.contentContainer.layout.height, ust = sv.verticalScroller.highValue;
                 if (float.IsNaN(vh) || float.IsNaN(ch) || ch <= vh + 1 || ust <= 0) return;
