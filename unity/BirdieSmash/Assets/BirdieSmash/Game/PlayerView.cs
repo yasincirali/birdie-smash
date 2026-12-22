@@ -38,7 +38,7 @@ namespace BirdieSmash.Game
         // Varsa Match.ADIM_BOY'u ezer (oyun ölçeği = adim × SCALE); yoksa 0 gelir ve tahmin değerler kalır.
         [System.Serializable] class ClipMeta { public string name; public int poses; public bool loop; public float adim; }
         // 2026-10-26 karakter varlık sözleşmesi §5: tip (varsayılan saç/ayakkabı, saç rengi) ve saç başına bant uyumu.
-        [System.Serializable] class TipMeta { public string id, sac, ayakkabi, sacRenk; public float boy; }
+        [System.Serializable] class TipMeta { public string id, sac, ayakkabi, sacRenk, sacAks; public float boy; }   // sacAks: tipin kendi saçı hazır ağsa (Sprint III); "Kısa kesim" seçiliyken o takılır
         [System.Serializable] class SacMeta { public string id; public bool bant = true; }
         // bant: kafa bandı halkası, bas__isaret'e göre model biriminde (dz yukarı, df ileri, r yarıçap; unity_fbx.py Blender'da ölçer).
         // yan/ust/on/arka: baş elipsoidi, r'ye oran (bant yüksekliğinde yan, ön, arka; bant merkezinden tepe). 0 = küre (1).
@@ -46,7 +46,7 @@ namespace BirdieSmash.Game
         // 1,03r, yan ,83r, tepe ,74r; r67) şapkayı saçın içine gömdü: şapka saçın üstüne oturur, oranlar baş + kısa saçtan
         // (yan ,92r, tepe 1,11r, arka 1,13r) küçük payla; ön yüzden (saçsız). Gerçekçi/Sade/Tüycük küreyle oturuyor, alan yok.
         [System.Serializable] public class BantMeta { public float dz, df, r, yan, ust, on, arka; }
-        [System.Serializable] class Meta { public ClipMeta[] clips; public TipMeta tip; public SacMeta[] sac; public BantMeta bant; public string klipKaynak; }
+        [System.Serializable] class Meta { public ClipMeta[] clips; public TipMeta tip; public SacMeta[] sac; public BantMeta bant; public string klipKaynak; public bool bilekHep; }   // bilekHep: bileklik modelin parçası, seçim yokken de görünür
 
         // Görünüm: null alan = FBX'in kendi rengi (cerceve/grip/tel) ya da gizli (bant/bilek).
         public class Gorunum
@@ -365,7 +365,7 @@ namespace BirdieSmash.Game
             var js = IlkBulunan<TextAsset>("karakter/" + yol + "_clips", "karakter/" + modelAd + "_clips"); string klipKaynak = null;
             if (js != null)
             {
-                var meta = JsonUtility.FromJson<Meta>(js.text); if (meta != null) klipKaynak = meta.klipKaynak; tipMeta = meta != null && meta.tip != null && !string.IsNullOrEmpty(meta.tip.id) ? meta.tip : null; sacMeta = meta != null ? meta.sac : null; bantMeta = meta != null && meta.bant != null && meta.bant.r > 0 ? meta.bant : null;
+                var meta = JsonUtility.FromJson<Meta>(js.text); if (meta != null) { klipKaynak = meta.klipKaynak; bilekHep = meta.bilekHep; } tipMeta = meta != null && meta.tip != null && !string.IsNullOrEmpty(meta.tip.id) ? meta.tip : null; sacMeta = meta != null ? meta.sac : null; bantMeta = meta != null && meta.bant != null && meta.bant.r > 0 ? meta.bant : null;
                 if (meta != null && meta.clips != null) foreach (var c in meta.clips) { if (c.poses > 0) Match.CLIP_N[c.name] = c.poses; LOOPS[c.name] = c.loop; if (c.adim > 0 && Match.ADIM_BOY.ContainsKey(c.name)) { Match.ADIM_BOY[c.name] = c.adim * SCALE; adimBoy[c.name] = c.adim * SCALE; } }
             }
             if (prefab != null)
@@ -385,8 +385,9 @@ namespace BirdieSmash.Game
                 Calibrate(); AltKatmanKur(); if (!hakem) BasKur();
                 // 2026-11-14: hazır ağlı saç (karakter.json sac_model[].aks) şapkasızken kafaya takılır; şapkayla Varyant kısa kesimi açar
                 var sacOge = gor.sacModel != null ? Kozmetik.Bul(Kozmetik.SAC, gor.sacModel) : null;
-                string sacAks = !hakem && sacOge != null && !Aksesuar.Var(gor.sapka) ? sacOge.aks : null;
-                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, sacAks, hv != null ? hv.aks : null);
+                string sacAks = hakem ? null : tipSac ?? (sacOge != null && !Aksesuar.Var(gor.sapka) ? sacOge.aks : null);
+                var sacRengi = gor.sac ?? (tipSac != null ? Kit.Hex(tipMeta.sacRenk) : (Color?)null);
+                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, sacRengi, sacAks, hv != null ? hv.aks : null, gor.bant);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
@@ -596,10 +597,20 @@ namespace BirdieSmash.Game
         // oyuncu ten seçtiyse TenliAtlas'ın aynı oranıyla boyanmış hâli. r416: kapak AsilTen'i (kahverengi hücre) alıyordu.
         Color YuzTeni(string prefab)
         {
+            if (Sprint(prefab)) return tenAtlas ?? (Color)SPRINT_TEN;
             var h = TEN_HUCRE[prefab == "oyuncak_uzun" || prefab == "oyuncak_guclu" ? 1 : 0];
             if (!tenAtlas.HasValue) return h;
             Color32 tn = tenAtlas.Value, asil = AsilTen(prefab + "_govde");
             return tenDuz ? (Color)tn : (Color)new Color32(Oran(tn.r, h.r, asil.r), Oran(tn.g, h.g, asil.g), Oran(tn.b, h.b, asil.b), 255);
+        }
+        // Sprint III atlası (tool/karakter/sprint3_unity.py): sol yarı gölgeli ten (yanak, göz çevresi, kas), sağ yarı 6×6 düz hücre; tenli
+        // hücreler (5,5) el, (4,2) kulak içi, (5,2) burun ucu. Ten yerle bulunur, renkle değil: gölgeli tende tek renk eşleşmez.
+        static readonly Color32 SPRINT_TEN = new Color32(215, 138, 91, 255);
+        static bool Sprint(string ad) { return ad != null && ad.StartsWith("oyuncak_sprint"); }
+        static bool SprintTenHucre(int x, int y, int w, int h)
+        {
+            if (x < w / 2) return true; int s = (x - w / 2) * 12 / w, r = 5 - y * 6 / h;
+            return s == 5 && (r == 5 || r == 2) || s == 4 && r == 2;
         }
         static bool Yakin(Color32 a, Color32 b) { return Mathf.Abs(a.r - b.r) <= 8 && Mathf.Abs(a.g - b.g) <= 8 && Mathf.Abs(a.b - b.b) <= 8; }
         static byte Oran(byte ton, byte hucre, byte asil) { return (byte)Mathf.Clamp(Mathf.RoundToInt(ton * (float)hucre / Mathf.Max(1, asil)), 0, 255); }
@@ -615,6 +626,11 @@ namespace BirdieSmash.Game
             Color32 tn = ten, asil = AsilTen(kaynak.name); var yeni = new Color32[TEN_HUCRE.Length];
             for (int k = 0; k < TEN_HUCRE.Length; k++) { var c = TEN_HUCRE[k]; yeni[k] = duz ? new Color32(tn.r, tn.g, tn.b, 255) : new Color32(Oran(tn.r, c.r, asil.r), Oran(tn.g, c.g, asil.g), Oran(tn.b, c.b, asil.b), 255); }
             var px = t.GetPixels32(); int say = 0;
+            if (Sprint(kaynak.name))
+            {
+                for (int i = 0; i < px.Length; i++) if (SprintTenHucre(i % w, i / w, w, h)) { var c = px[i]; px[i] = new Color32(Oran(tn.r, c.r, SPRINT_TEN.r), Oran(tn.g, c.g, SPRINT_TEN.g), Oran(tn.b, c.b, SPRINT_TEN.b), 255); say++; }
+            }
+            else
             for (int i = 0; i < px.Length; i++) for (int k = 0; k < TEN_HUCRE.Length; k++) if (Yakin(px[i], TEN_HUCRE[k])) { px[i] = yeni[k]; if (Yakin(TEN_HUCRE[k], asil)) say++; break; }
             TenTani = kaynak.name + " " + w + "x" + h + " asıl ten " + asil.r + "," + asil.g + "," + asil.b + " → " + tn.r + "," + tn.g + "," + tn.b + " eşleşen " + say;
             if (say == 0) { Object.Destroy(t); return kaynak; }   // atlasta ten hücresi yok: dokuya dokunma
@@ -638,6 +654,10 @@ namespace BirdieSmash.Game
             // Desen (2026-11-21): atlas modelde forma ağı KarakterImport'ta desen UV'si alır; doku rengi kendi içinde taşır (beyaz × doku).
             // Tüycük'ün forması tüy gövdesidir, desen almaz. Düz desen = eski düz renk birebir.
             var desenTx = govdeTx == null && modelAdi != "tuycuk" ? Desen.Doku(g.desen, g.forma) : null;
+            // Sprint III (2026-12-22): formanın kendi baskısı ayrı ağda (spr_kit__forma, kendi UV'si). Desen seçiliyse öteki forma ağı
+            // (desen UV'li) açılır; ikisinden tam olarak biri görünür. Baskı takım rengine göre boyanır, iki takım karışmaz.
+            Transform kitAg = null, desenAg = null; foreach (Transform t in model.GetComponentsInChildren<Transform>(true)) { if (t.name == "spr_kit__forma") kitAg = t; else if (t.name == "oy_forma__forma") desenAg = t; }
+            if (kitAg != null && desenAg != null) { bool kit = desenTx == null; kitAg.gameObject.SetActive(kit); desenAg.gameObject.SetActive(!kit); if (kit) desenTx = Desen.SprintKit(g.forma); }
             var formaM = govdeTx != null ? Kit.LitTex(g.forma, formaTx ?? govdeTx, .25f) : desenTx != null ? Kit.LitTex(Color.white, desenTx, .25f) : Kit.Lit(g.forma, .25f);
             if (govdeTx != null)
             {
@@ -673,7 +693,7 @@ namespace BirdieSmash.Game
                 if (tag == "ayakkabi") { AyakkabiBoya(r, g.ayakkabi); continue; }
                 if (tag == "kulak" && Aksesuar.Var(g.sapka)) { r.enabled = false; continue; }   // maskot kulağı/anteni şapkayı delmesin (maskot.py)
                 if (tag == "sac" && r.gameObject.name.StartsWith("sac_")) { SacBoya(r, g.sac, g.sacParla); continue; }
-                if (tag == "isaret" || (tag == "bant" && (!g.bant.HasValue || bantGizle)) || (tag == "bilek" && !g.bilek.HasValue) || (hakem && !(r is SkinnedMeshRenderer))) { r.enabled = false; continue; }
+                if (tag == "isaret" || (tag == "bant" && (!g.bant.HasValue || bantGizle)) || (tag == "bilek" && !g.bilek.HasValue && !bilekHep) || (hakem && !(r is SkinnedMeshRenderer))) { r.enabled = false; continue; }
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 int kn = tag == "forma" ? 0 : tag == "cerceve" || tag == "grip" || tag == "tel" || tag == "tel2" ? 1 : tag == "bant" ? 2 : tag == "bilek" ? 3 : -1; if (kn >= 0) kanal[kn].Add(r);
                 Material m; M.TryGetValue(tag, out m);
@@ -826,10 +846,11 @@ namespace BirdieSmash.Game
         // 2026-10-27: Karakter v3'ten (51f396a) beri dört oyuncak FBX'inin her birinde 11 saç + 5 ayakkabı parçası var (eski not
         // "bugünkü oyuncak.fbx'te yok" geçersiz). Sade modelde parça yok: sözlükler boş, hiçbir şey değişmez. 2026-10-27'den beri
         // Gerçekçi'de beş ayakkabı parçası var (rocketbox_aksesuar.py; saç yok: saç dokuda, beden tek).
-        bool sacBantGizle; TipMeta tipMeta; SacMeta[] sacMeta;
+        bool sacBantGizle, bilekHep; string tipSac; TipMeta tipMeta; SacMeta[] sacMeta;
         readonly Dictionary<string, float> adimBoy = new Dictionary<string, float>();
         // Açılan parçalar (tanı ve vitrin kadrajı): istenen bulunamayıp varsayılana düşüldüyse istenenden farklıdır.
         public string AcikSac { get; private set; }
+        public string TipSac { get { return tipSac; } }   // tipin kendi hazır ağ saçı takılıysa adı (ekran turu tanısı)
         public string AcikAyk { get; private set; }
         public string PrefabAdi { get; private set; }
         void Varyant(Gorunum g)
@@ -844,10 +865,13 @@ namespace BirdieSmash.Game
             // Seçim yoksa (hakem, eski çağrı) ya da seçilen parça bu FBX'te yoksa tipin varsayılanı (sözleşme §6.2: _clips.json tip).
             string sm = g.sacModel; if (Aksesuar.Var(g.sapka) && sm != null && (Aksesuar.HACIMLI.Contains(sm) || Aksesuar.AksSac(sm))) sm = "kisa";   // şapkanın altında hacimli saç (ve hazır ağlı saç) kısa kesime döner
             var so = sm != null ? Kozmetik.Bul(Kozmetik.SAC, sm) : null; var sv = Kozmetik.Oge(Kozmetik.SAC, null);
+            // Tipin kendi saçı (2026-12-22, Sprint III): başlangıç saçı "Kısa kesim" bu tiplerde modelin kendi hazır ağ saçıdır; tipi seçen
+            // oyuncu modeli gönderildiği gibi görür. Şapkayla FBX'teki kısa kesim açılır (hazır ağ şapkadan taşar).
+            tipSac = !hakem && tipMeta != null && !string.IsNullOrEmpty(tipMeta.sacAks) && !Aksesuar.Var(g.sapka) && (sm == null || sm == Kozmetik.Varsayilan(Kozmetik.SAC)) ? tipMeta.sacAks : null;
             string sacVars = tipMeta != null && !string.IsNullOrEmpty(tipMeta.sac) ? tipMeta.sac : sv != null ? sv.varlik : null;
-            string acik = VaryantAc(sac, so != null ? so.varlik : sacVars, so != null && so.varlik == null, sacVars); AcikSac = acik;
+            string acik = VaryantAc(sac, so != null ? so.varlik : sacVars, tipSac != null || (so != null && so.varlik == null), sacVars); AcikSac = acik;
             bool bant = so == null || so.bant; if (acik != null && sacMeta != null) foreach (var m in sacMeta) if (m != null && m.id == acik) bant = m.bant;   // FBX'in ölçtüğü kazanır
-            sacBantGizle = acik != null && !bant;   // bant yalnız o saç gerçekten takılıysa gizlenir
+            sacBantGizle = tipSac != null || !bant && (acik != null || (so != null && so.aks != null));   // bant yalnız o saç gerçekten takılıysa gizlenir; hazır ağ saçta (s3_*) bant ağın içinde gelir
             GearModel am = null; if (g.aykModel != null) Gear.GEAR["ayakkabi"].TryGetValue(g.aykModel, out am);
             GearModel av; Gear.GEAR["ayakkabi"].TryGetValue(Gear.Varsayilan("ayakkabi"), out av);
             string aykVars = tipMeta != null && !string.IsNullOrEmpty(tipMeta.ayakkabi) ? tipMeta.ayakkabi : av != null ? av.varlik ?? av.id : null;
