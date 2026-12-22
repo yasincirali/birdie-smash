@@ -176,7 +176,8 @@ namespace BirdieSmash.EditorTools
             {
                 int k = i * 2 + (on ? 0 : 1); if (no[k] >= 0) return no[k]; no[k] = kay.Count; kay.Add(i); if (!gov[i]) { uv.Add(DUZ); return no[k]; }
                 float x = (p[i].x - c.x) / Mathf.Max(1e-5f, y.x), d = (p[i].y - c.y) / Mathf.Max(1e-5f, y.y), a = Mathf.Min(Mathf.Atan2(Mathf.Abs(x), on ? Mathf.Max(d, 0) : Mathf.Max(-d, 0)) / (Mathf.PI / 2), 1), h = (p[i].z - mn.z) / Mathf.Max(1e-5f, mx.z - mn.z);
-                float z = .445f + (h - .2f) / .55f * .150f; uv.Add(new Vector2((on ? .25f : .75f) + Mathf.Sign(x) * a * .21f, Mathf.Clamp((1.37f * z + .02f - .5f) * 2 + .06f, .19f, .96f))); return no[k];
+                float z = .440f + (h - .30f) / .48f * .160f;   // görünen kuşak (h .30–.78) desenin göğüs bölümünü gösterir
+                uv.Add(new Vector2((on ? .25f : .75f) + Mathf.Sign(x) * a * .21f, Mathf.Clamp((1.37f * z + .02f - .5f) * 2 + .06f, .19f, .96f))); return no[k];
             }
             var alt = new int[m.subMeshCount][];
             for (int s = 0; s < alt.Length; s++) { var t = m.GetTriangles(s); alt[s] = t; for (int i = 0; i < t.Length; i += 3) { bool on = p[t[i]].y + p[t[i + 1]].y + p[t[i + 2]].y > c.y * 3; for (int j = 0; j < 3; j++) t[i + j] = Kose(t[i + j], on); } }
