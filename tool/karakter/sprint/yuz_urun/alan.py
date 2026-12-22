@@ -71,7 +71,9 @@ def mimik():
         kk = np.zeros_like(ten)
         for s in (1, -1):
             v = kaslar[s]; o = np.argsort(V[v, 0]); v = v[o]; m = x * s > 0
-            if len(v): kk[m] = np.stack([np.convolve(np.pad(np.interp(np.linspace(V[v, 0].min(), V[v, 0].max(), 60), V[v, 0], d[v, k]), 4, mode='edge'), np.ones(9) / 9, 'valid')[np.clip(((x[m] - V[v, 0].min()) / np.ptp(V[v, 0]) * 59).round().astype(int), 0, 59)] for k in range(3)], -1)
+            if len(v):   # kaşın üst kenarı ile alt kenarı ayrı kayar (kalkınca kemer yükselir): örnek noktasının yüksekliğine göre ikisi karışır
+                X0, X1 = V[v, 0].min(), V[v, 0].max(); gx = np.linspace(X0, X1, 60); w = np.exp(-((gx[:, None] - V[v, 0]) / .006) ** 2); orta = (w * V[v, 1]).sum(1) / w.sum(1); ust = V[v, 1] > np.interp(V[v, 0], gx, orta); ic = np.clip((x[m] - X0) / (X1 - X0) * 59, 0, 59).round().astype(int)
+                e = [np.stack([np.convolve(np.pad(np.interp(gx, V[v[q], 0], d[v[q], k]), 2, mode='edge'), np.ones(5) / 5, 'valid') for k in range(3)], -1) for q in (~ust, ust)]; t = np.clip((y[m] - orta[ic]) / .010 + .5, 0, 1)[:, None]; kk[m] = e[0][ic] * (1 - t) + e[1][ic] * t
         G['kas'] = kk; O[ad_] = {k: g for k, g in G.items() if np.abs(g).max() > .00025}
     return O
 KATLAR = ['ten', 'ust', 'alt', 'kas']

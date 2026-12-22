@@ -25,8 +25,8 @@ namespace BirdieSmash.Game
         {
             const int W = 420, H = 460; Vector3 bas; float r; if (!pv.YuzNokta(out bas, out r)) { bas = pos + Vector3.up * 1.4f; r = 0; }
             // Açılar başa göredir (duruşta baş ~20° dönük). Yüz çerçevesi olmayan modelde (Tüycük) ürünün kendisi ortalanır.
-            Quaternion yon = pv.YuzKok != null ? pv.YuzKok.rotation : Quaternion.identity; if (r <= 0) foreach (var rd in pv.GetComponentsInChildren<Renderer>()) if (rd.gameObject.name == "yuz_urun") { yon = rd.transform.rotation; bas = rd.transform.TransformPoint(0, .66f, .05f); yakin *= 1.7f; break; }
-            if (yuRef <= 0 && r > 0) yuRef = r; float olc = (r > 0 ? Mathf.Clamp(r / yuRef, .6f, 2.5f) : 1) * yakin; var tex = new Texture2D(W * aci.Length, H, TextureFormat.RGB24, false);
+            Quaternion yon = pv.YuzKok != null ? pv.YuzKok.rotation : Quaternion.identity; if (r <= 0) foreach (var rd in pv.GetComponentsInChildren<Renderer>()) if (rd.gameObject.name == "yuz_urun") { yon = rd.transform.rotation; bas = rd.transform.TransformPoint(0, .66f, .05f); yakin *= 1.4f; break; }
+            if (yuRef <= 0 && r > 0) yuRef = r; float olc = (r > 0 ? Mathf.Clamp(r / yuRef, 1f, 1.4f) : 1) * yakin; var tex = new Texture2D(W * aci.Length, H, TextureFormat.RGB24, false);
             for (int i = 0; i < aci.Length; i++)
             {
                 if (once != null) { once(i); yield return null; }

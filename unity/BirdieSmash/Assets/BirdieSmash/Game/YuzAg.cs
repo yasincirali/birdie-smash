@@ -23,7 +23,7 @@ namespace BirdieSmash.Game
         static readonly Dictionary<string, Material> malzeme = new Dictionary<string, Material>();
         const float AZ0 = -180, AZ1 = 180, YB0 = .60f, YB1 = .96f;   // örnek noktasının aralığı (kit.py)
         // Ortam yansıması olmayan sahnede tam metal siyaha döner: metallik burada kısılır, rengi ışık taşır.
-        const float METAL = .35f;
+        const float METAL = .12f;
 
         // model: figür, kafa: baş kemiği, prefab: FBX adı (oyuncak_guclu, kedi…). yedek: bandı ölçülemeyen modelde (Tüycük) birim baş çerçevesi.
         // Dönüş: false = bu ürünün yeni dosyası yok (çağıran eski yola düşer).

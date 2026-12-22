@@ -310,7 +310,7 @@ def nefes_bandi():   # Nefes bandı: burun kemerini saran, iki yaylı sporcu ban
 
 @urun
 def yara_bandi():   # Yara bandı: yanakta çapraz iki bant, yuvarlak uçlu, delikli, ortası pedli
-    u = Urun(1); yama(u, (.0690, .7760), .050, .0165, -38, doku('#ffffff', .22), 'yara', .0016, 17, 7, uc=.0082, kenar=.0016); yama(u, (.0690, .7760), .050, .0165, 38, doku('#ffffff', .22), 'yara', .0030, 17, 7, uc=.0082, kenar=.0016); return u
+    u = Urun(1); yama(u, (.0690, .7760), .054, .0185, -38, doku('#ffffff', .22), 'yara', .0022, 17, 7, uc=.0092, kenar=.0016); yama(u, (.0690, .7760), .054, .0185, 38, doku('#ffffff', .22), 'yara', .0042, 17, 7, uc=.0092, kenar=.0016); return u
 
 @urun
 def kalin_kas():   # Gür kaşlar: yüzün kendi kaşını tümden örten, yukarı ve dışa taranmış gerçek kıl kaş; kaş mimiklerini izler
