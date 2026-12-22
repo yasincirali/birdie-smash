@@ -90,7 +90,7 @@ namespace BirdieSmash.Game
             Destroy(kare); rt.Release(); Destroy(rt); Destroy(cg); Destroy(g);
         }
         // Sade ağ göz kapağını bozmamalı: her modelde tam ve sade hâl, göz kapalı; şekil anahtarı taşıyan ağ sayısı iki hâlde aynı kalmalı.
-        void PfKapat(PlayerView pv) { pv.YuzZorla(1, 0, 0); }
+        void PfKapat(PlayerView pv) { pv.IfadeTemizle(); if (!pv.Ifade("kirp_sol", 1)) pv.YuzZorla(1, 0, 0); else pv.Ifade("kirp_sag", 1); }
         IEnumerator PfUzakGoz()
         {
             Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); float olc0 = 0;
