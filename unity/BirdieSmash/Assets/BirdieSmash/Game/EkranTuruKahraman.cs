@@ -42,13 +42,6 @@ namespace BirdieSmash.Game
                 sutun++; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             }
             izgara.Apply(); File.WriteAllBytes(Path.Combine(dir, "kahraman_hepsi.png"), izgara.EncodeToPNG()); Destroy(izgara);
-            // smaç anı × yön denemesi (Oyuncak 3B atlet; r487: u .30 yan duruş seçildi, çevresi)
-            foreach (var yn in new[] { 60f, 70f, 80f }) foreach (var u in new[] { .26f, .30f, .34f })
-            {
-                Kahraman.TestYon = yn; Kahraman.TestSmacU = u; var g = KhGor("oyuncak", "atlet");
-                var t = KhCiz("kahraman_smac_an_u" + (int)(u * 100) + "_y" + (int)yn, () => Kahraman.Deneme(g, Kahraman.Poz.Smac)); if (t != null) Destroy(t); yield return null;
-            }
-            Kahraman.TestYon = float.NaN; Kahraman.TestSmacU = -1;
             // smaç hareketleri ve sevinç çeşitleri (Dolap seçimleri), iki modelde
             foreach (var mdl in new[] { "oyuncak|atlet", "kedi|", "robot|" })
             {
