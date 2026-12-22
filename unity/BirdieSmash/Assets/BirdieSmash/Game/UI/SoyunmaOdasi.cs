@@ -106,6 +106,7 @@ namespace BirdieSmash.Game
             // Tutamak dokunuşu ya da yukarı/aşağı sürükleme durak değiştirir. iPad'de (.genis) çekmece sağ panel, figür solda tam boy.
             dolapTam = false; k.AddToClassList("dolap"); k.EnableInClassList("dolap--tam", false); dolapKok = k;
             var ust = new VisualElement(); ust.AddToClassList("vitrin-alan"); k.Add(ust);
+            { var zt = K3Gorsel("k3_soyunma"); if (zt != null) { var zm = new Image { image = zt, scaleMode = ScaleMode.ScaleAndCrop }; zm.AddToClassList("vitrin-zemin"); zm.pickingMode = PickingMode.Ignore; ust.Add(zm); } }   // 2026-12-22 Konsept 03 bitiş: figürün arkasında soyunma odası (yasin'in görseli)
             vitrinIm = new Image { image = vt.rt, scaleMode = ScaleMode.ScaleAndCrop }; vitrinIm.AddToClassList("vitrin"); ust.Add(vitrinIm);
             Erisim.Etiket(vitrinIm, L.T("Oyuncun, 360 derece görünüm"), "resim");
             vitrinIm.RegisterCallback<PointerDownEvent>(VitrinBas); vitrinIm.RegisterCallback<PointerMoveEvent>(VitrinSurukle); vitrinIm.RegisterCallback<PointerUpEvent>(VitrinBirak);

@@ -2001,3 +2001,7 @@
 .dugme--birincil { min-height: 56px; }
 .dugme--cam:active, .dugme--birincil:active { translate: 0 2px; scale: 0.98 0.96; }
 .az-hareket .dugme--cam:active, .az-hareket .dugme--birincil:active { translate: 0 0; scale: 1 1; }
+
+/* ===== 2026-12-22 Konsept 03 bitiş: Dolap vitrininin arkasında soyunma odası (k3_soyunma, yasin'in GPT görseli; kamera saydam temizler). */
+.vitrin-zemin { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.vitrin { position: relative; }
