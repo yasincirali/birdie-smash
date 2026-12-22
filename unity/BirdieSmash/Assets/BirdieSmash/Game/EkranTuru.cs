@@ -113,7 +113,7 @@ namespace BirdieSmash.Game
             if (kip == "yuz")
             {
                 yield return Cek("00_ilk_kare");
-                yield return MimikKareleri();
+                yield return MimikKareleri(); yield return OyunIsigiYuz();
                 yield return KlipSeritleri("oyuncak", HIZLI_SERIT, 13);
                 if (Ayar.ModelVar("kedi")) yield return KlipSeritleri("kedi", HIZLI_SERIT, 13);
                 yield return YuzKareleri(); yield return BeklemeKareleri(); yield return BakisDuranKareleri(); yield return BakisKareleri();
@@ -476,7 +476,7 @@ namespace BirdieSmash.Game
                     var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, gor); yield return null;
                     pv.ShowStatic(pos, 0, 0); yield return null;
                     Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr) || !pv.SekilYuzVar) { Destroy(g); continue; }
-                    if (ref0 <= 0) ref0 = yr; float olc = Mathf.Clamp(yr / ref0, .6f, 2.5f);
+                    if (ref0 <= 0) { ref0 = yr; mimikRef0 = yr; } float olc = Mathf.Clamp(yr / ref0, .6f, 2.5f);
                     for (int i = 0; i < takIfade.Length; i++)
                         foreach (int a in new[] { 0, 2, 4 })
                         {
@@ -493,7 +493,7 @@ namespace BirdieSmash.Game
                 pv.ShowStatic(pos, 0, 0); yield return null;
                 float basY, omuz; Vector3 sb; int ak; pv.VaryantOzet(out basY, out omuz, out sb, out ak);
                 Vector3 bas = pos + Vector3.up * (basY > .3f ? basY : 1.4f); float olc = 1;
-                Vector3 yp; float yr; if (pv.YuzNokta(out yp, out yr)) { if (ref0 <= 0) ref0 = yr; bas = yp; olc = Mathf.Clamp(yr / ref0, .6f, 2.5f); }
+                Vector3 yp; float yr; if (pv.YuzNokta(out yp, out yr)) { if (ref0 <= 0) { ref0 = yr; mimikRef0 = yr; } bas = yp; olc = Mathf.Clamp(yr / ref0, .6f, 2.5f); }
                 bool sekil = pv.SekilYuzVar; rap.AppendLine(ad + " · şekil anahtarlı yüz " + (sekil ? "var" : "yok"));
                 float[] haller = sekil ? new[] { 0, .25f, .5f, .75f, 1 } : new[] { .5f, 1 };
                 for (int a = 0; a < MIMIK_ACI.Length; a++)
@@ -2077,10 +2077,44 @@ namespace BirdieSmash.Game
             yield return YakinNokta(ad + "_arka", p, new Vector3(-.8f, .7f, -3.2f * -s));
         }
 
-        IEnumerator YakinNokta(string ad, Vector3 hedef, Vector3 ofset, int w = 720, int h = 960)
+        // Oyunun kendi ışığında yakın yüz (Oyna afişi ve Dolap vitrini; kendi ışıkları ve kameralarının katmanı): yüz, burun, kulak ve
+        // boyun aynı tende mi. Sprint erkek ve kadın, önden ve 3/4'ten. Afiş ve vitrin ışıkları yalnız kendi figürlerini boyar.
+        float mimikRef0;
+        IEnumerator OyunIsigiYuz()
+        {
+            var ui = root != null ? root.ui : null; if (ui == null || root.afis == null || root.vitrin == null) { rap.AppendLine("oyun ışığı yüz: menü yok"); yield break; }
+            string t0 = Ayar.KOZ[Kozmetik.TIP];
+            foreach (var tip in new[] { t0, "kadin" })
+            {
+                string ad = tip == "kadin" ? "kadin" : "erkek";
+                Ayar.KOZ[Kozmetik.TIP] = tip; root.GorunumDegisti(); root.ModelDegisti(); root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(60);
+                var ben = root.afis.Ben; Vector3 yp; float yr;
+                if (ben != null && ben.YuzNokta(out yp, out yr))
+                {
+                    var ileri = ben.transform.forward; var sag = ben.transform.right;
+                    yield return YakinNokta("oyunisik_oyna_" + ad + "_on", yp, (ileri * .55f + Vector3.up * .03f) * (mimikRef0 > 0 ? yr / mimikRef0 : 1) * 1.6f, 420, 420, root.afis.Kam);
+                    yield return YakinNokta("oyunisik_oyna_" + ad + "_34", yp, ((ileri + sag * .8f).normalized * .55f + Vector3.up * .03f) * (mimikRef0 > 0 ? yr / mimikRef0 : 1) * 1.6f, 420, 420, root.afis.Kam);
+                }
+                else rap.AppendLine("oyun ışığı yüz: afiş figürü yok (" + ad + ")");
+                yield return Cek("oyunisik_oyna_" + ad + "_ekran");
+                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(40); var vt = root.vitrin; vt.Odak(Vitrin.YUZ); vt.a = 0; vt.v = 0; yield return Bekle(30);
+                var fig = vt.Fig;
+                if (fig != null && fig.YuzNokta(out yp, out yr))
+                {
+                    var ileri = fig.transform.forward; var sag = fig.transform.right;
+                    yield return YakinNokta("oyunisik_dolap_" + ad + "_on", yp, (ileri * .55f + Vector3.up * .03f) * (mimikRef0 > 0 ? yr / mimikRef0 : 1) * 1.6f, 420, 420, vt.Kam);
+                    yield return YakinNokta("oyunisik_dolap_" + ad + "_34", yp, ((ileri + sag * .8f).normalized * .55f + Vector3.up * .03f) * (mimikRef0 > 0 ? yr / mimikRef0 : 1) * 1.6f, 420, 420, vt.Kam);
+                }
+                else rap.AppendLine("oyun ışığı yüz: vitrin figürü yok (" + ad + ")");
+                yield return Cek("oyunisik_dolap_" + ad + "_ekran");
+            }
+            Ayar.KOZ[Kozmetik.TIP] = t0; root.GorunumDegisti(); root.ModelDegisti();
+        }
+
+        IEnumerator YakinNokta(string ad, Vector3 hedef, Vector3 ofset, int w = 720, int h = 960, Camera kaynak = null)
         {
             yield return new WaitForEndOfFrame();
-            var g = new GameObject("yakin_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 40;   // ana kamera özel (eksen dışı) matris taşır, 2026-10-26
+            var g = new GameObject("yakin_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(kaynak != null ? kaynak : root.cam); c.ResetProjectionMatrix(); c.fieldOfView = kaynak != null ? 24 : 40; c.nearClipPlane = .02f;   // ana kamera özel (eksen dışı) matris taşır, 2026-10-26
             if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);   // menü açıkken ana kamera sahneyi çizmez (UiKok maske 0); r416'da yüz/bekleme kareleri boş çıktı
             g.transform.position = hedef + ofset; g.transform.LookAt(hedef);
             var rt = new RenderTexture(w, h, 24); c.targetTexture = rt; c.aspect = (float)w / h; c.Render();
