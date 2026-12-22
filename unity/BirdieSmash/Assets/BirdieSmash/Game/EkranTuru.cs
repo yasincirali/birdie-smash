@@ -112,6 +112,7 @@ namespace BirdieSmash.Game
             if (kip == "yuz")
             {
                 yield return Cek("00_ilk_kare");
+                yield return MimikKareleri();
                 yield return KlipSeritleri("oyuncak", HIZLI_SERIT, 13);
                 if (Ayar.ModelVar("kedi")) yield return KlipSeritleri("kedi", HIZLI_SERIT, 13);
                 yield return YuzKareleri(); yield return BeklemeKareleri(); yield return BakisDuranKareleri(); yield return BakisKareleri();
@@ -448,6 +449,79 @@ namespace BirdieSmash.Game
         // faz 0..5/6. "klip_poz" satırı: temas karesi ve sağ elin gövdeye göre yanı (+ sağ: forehand, − sol: backhand çaprazı).
         static readonly string[] KLIP_SERIT = { "karsila", "smash", "clear", "drop", "jump", "rth", "bh_over", "drive", "bh_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "block", "serve", "serve_bh", "serve_flick",
             "fwd", "run", "chasse_r", "chasse_l", "kros_r", "kros_l", "geri_r", "geri_l", "back_r", "back_l", "split", "bh_drop", "bh_net", "net_spin", "net_spin_sag", "bh_net_spin", "bh_net_spin_sol", "net_capraz", "bh_net_capraz", "block_govde", "bh_arka_clear", "bh_arka_smash", "bh_arka_drop", "bh_arka_drive" };
+        // ---- Yüz mimikleri (2026-12-22, Sprint şekil anahtarları; yasin: "Göz kapaklarının da mükemmel gözükmesi gerek her açıdan
+        // hareketleri de garip durmamalı") ----
+        // Sprint erkek ve kadın: kapak yedi açıdan (ön, iki 3/4, iki yan, alt, üst) beş hâlde (açık, çeyrek, yarı, üç çeyrek, kapalı);
+        // ifadeler ve üst üste binen çiftler önden ve 3/4'ten; kırpma eğrisi 120 kare/sn örneklenir (video: gerçek hız ve ağır çekim).
+        // Güçlü, Uzun ve maskotlar (ilkel kapak) aynı yedi açıdan yarı ve tam kapalı.
+        static readonly string[] MIMIK_ACI_AD = { "on", "34sol", "34sag", "yansol", "yansag", "alt", "ust" };
+        static readonly Vector3[] MIMIK_ACI = { new Vector3(0, .04f, .95f), new Vector3(-.64f, .05f, .7f), new Vector3(.64f, .05f, .7f), new Vector3(-.95f, .05f, .1f), new Vector3(.95f, .05f, .1f), new Vector3(0, -.58f, .75f), new Vector3(0, .62f, .72f) };
+        static readonly string[][] MIMIK_IFADE = { new[] { "gulumse" }, new[] { "sirit_sol", "kas_kalk_sag" }, new[] { "sirit_sag", "kas_kalk_sol" }, new[] { "dudak_buk", "kas_uzgun" }, new[] { "agiz_ac" },
+            new[] { "bagir", "kas_cat" }, new[] { "sasir", "kas_kalk_sol", "kas_kalk_sag", "gozler_iri" }, new[] { "dis_sik", "kas_cat", "kisik" }, new[] { "yanak_sis" }, new[] { "bak_sol" }, new[] { "bak_sag", "kas_kalk_sol" },
+            new[] { "bak_yukari" }, new[] { "bak_asagi", "kas_uzgun" }, new[] { "kirp_sol", "gulumse" }, new[] { "kirp_sol", "kirp_sag", "gulumse" }, new[] { "kisik", "sirit_sol" }, new[] { "gulumse", "agiz_ac" } };
+        IEnumerator MimikKareleri()
+        {
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0);
+            var liste = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>("oyuncak", null), new KeyValuePair<string, string>("oyuncak", "kadin"), new KeyValuePair<string, string>("oyuncak", "guclu"), new KeyValuePair<string, string>("oyuncak", "uzun") };
+            foreach (var m in new[] { "kedi", "tavsan", "panda", "hamambocegi" }) if (Ayar.ModelVar(m)) liste.Add(new KeyValuePair<string, string>(m, null));
+            float ref0 = 0;
+            // Court Pop gözlük ve bıyığıyla: yüz oynarken parçalar yüze gömülmesin, havada kalmasın (iki takım, Sprint erkek ve kadın)
+            string[][] takim = { new[] { "cp_supernova", "cp_kont" }, new[] { "cp_8bit", "cp_usta" } };
+            string[][] takIfade = { new[] { "agiz_ac" }, new[] { "bagir", "kas_cat" }, new[] { "yanak_sis" }, new[] { "kas_kalk_sol", "kas_kalk_sag", "sasir", "gozler_iri" }, new[] { "kirp_sol", "kirp_sag", "gulumse" }, new[] { "dis_sik", "kisik" } };
+            foreach (var tip in new string[] { null, "kadin" })
+                for (int ti = 0; ti < takim.Length; ti++)
+                {
+                    var g = new GameObject("mimik_takim"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, yuz = takim[ti][0], biyik = takim[ti][1] };
+                    var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, gor); yield return null;
+                    pv.ShowStatic(pos, 0, 0); yield return null;
+                    Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr) || !pv.SekilYuzVar) { Destroy(g); continue; }
+                    if (ref0 <= 0) ref0 = yr; float olc = Mathf.Clamp(yr / ref0, .6f, 2.5f);
+                    for (int i = 0; i < takIfade.Length; i++)
+                        foreach (int a in new[] { 0, 2, 4 })
+                        {
+                            pv.IfadeTemizle(); foreach (var k in takIfade[i]) pv.Ifade(k, 1);
+                            yield return YakinNokta("mimik_takim_" + (tip ?? "erkek") + "_" + takim[ti][0] + "_" + takim[ti][1] + "_" + string.Join("+", takIfade[i]) + "_" + MIMIK_ACI_AD[a], yp, MIMIK_ACI[a] * olc, 360, 360);
+                        }
+                    Destroy(g); yield return null;
+                }
+            foreach (var kv in liste)
+            {
+                string ad = "mimik_" + kv.Key + (kv.Value != null ? "_" + kv.Value : "");
+                var g = new GameObject("mimik_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = kv.Value };
+                var pv = PlayerView.Build(g.transform, kv.Key, true, Kit.Hex("#3aa0ff"), false, gor); yield return null;
+                pv.ShowStatic(pos, 0, 0); yield return null;
+                float basY, omuz; Vector3 sb; int ak; pv.VaryantOzet(out basY, out omuz, out sb, out ak);
+                Vector3 bas = pos + Vector3.up * (basY > .3f ? basY : 1.4f); float olc = 1;
+                Vector3 yp; float yr; if (pv.YuzNokta(out yp, out yr)) { if (ref0 <= 0) ref0 = yr; bas = yp; olc = Mathf.Clamp(yr / ref0, .6f, 2.5f); }
+                bool sekil = pv.SekilYuzVar; rap.AppendLine(ad + " · şekil anahtarlı yüz " + (sekil ? "var" : "yok"));
+                float[] haller = sekil ? new[] { 0, .25f, .5f, .75f, 1 } : new[] { .5f, 1 };
+                for (int a = 0; a < MIMIK_ACI.Length; a++)
+                    foreach (var c in haller)
+                    {
+                        if (sekil) { pv.IfadeTemizle(); pv.Ifade("kirp_sol", c); pv.Ifade("kirp_sag", c); } else pv.YuzZorla(c, 0, 0);
+                        yield return YakinNokta(ad + "_kapak_" + MIMIK_ACI_AD[a] + "_" + Mathf.RoundToInt(c * 100), bas, MIMIK_ACI[a] * olc, 360, 360);
+                    }
+                if (sekil)
+                {
+                    for (int i = 0; i < MIMIK_IFADE.Length; i++)
+                        for (int a = 0; a < 3; a += 2)
+                        {
+                            pv.IfadeTemizle(); foreach (var k in MIMIK_IFADE[i]) pv.Ifade(k, 1);
+                            yield return YakinNokta(ad + "_ifade_" + i.ToString("00") + "_" + string.Join("+", MIMIK_IFADE[i]) + "_" + MIMIK_ACI_AD[a], bas, MIMIK_ACI[a] * olc, 360, 360);
+                        }
+                    // kırpma eğrisi (PlayerView.KirpEgri) 120 kare/sn; önden ve 3/4'ten
+                    for (int a = 0; a < 2; a++)
+                        for (int f = 0; f * (1 / 120f) < PlayerView.KirpSure + .06f; f++)
+                        {
+                            float c = PlayerView.KirpEgri(f / 120f); pv.IfadeTemizle(); pv.Ifade("kirp_sol", c); pv.Ifade("kirp_sag", c);
+                            yield return YakinNokta(ad + "_video_" + (a == 0 ? "on" : "34") + "_" + f.ToString("000"), bas, MIMIK_ACI[a == 0 ? 0 : 2] * olc, 320, 320);
+                        }
+                    pv.IfadeTemizle();
+                }
+                Destroy(g); yield return null;
+            }
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+        }
         static readonly string[] HIZLI_SERIT = { "kill", "bh_kill", "drive", "bh_drive", "block" };
         // Yüz hâlleri: (kapak, açık ağız, yassı ağız). Figür fileye bakar, kamera yüzün önünde.
         static readonly Vector3[] YUZ_HAL = { Vector3.zero, new Vector3(1, 0, 0), new Vector3(.55f, .9f, 0), new Vector3(.95f, 0, .85f), new Vector3(.38f, .55f, 0) };
