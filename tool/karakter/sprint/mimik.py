@@ -310,6 +310,37 @@ for nm, k in TAN.items():
     dd = np.linalg.norm(P - REST, axis=1); R['anahtar'][nm] = dict(kose=int((dd > 0).sum()), en_cok_mm=round(float(dd.max()) * 1000, 2))
     print(nm, R['anahtar'][nm])
 ME.update()
+
+# ---- yüz noktaları (yüz eşyaları için): bıyık üst dudağa, sakal çeneye ... bağlanınca mimikle oynar ----
+# Noktalar ve her anahtardaki kaymaları Aksesuar'ın mimik çerçevesinde (birim baş: x karakterin sağı, y yukarı, z ön; bas/goz işareti
+# ve _clips.json bant ölçüsüyle aynı hesap) <model>_mimik.json'a yazılır; Unity Aksesuar.YuzNoktasi/YuzaBagla.
+def cerceve():
+    # Unity'deki mimik çerçevesinin merkezi Blender'daki bas__isaret kökeninde değil (Unity işaretleri başka konumda okuyor); merkez,
+    # Aksesuar'ın Unity karelerinden ayarlanmış GOZ/AGIZ değerleriyle çözüldü: Sprint gözü (±.05, .82) GOZ y -.36, ağız üstü (.745, ön
+    # .153) AGIZ (0, -.87, 1.16) → merkez (0, -.021, .873), eksen ölçüsü bant (yan, üst, (ön+arka)/2) × r. Kadın kafatası aynı.
+    ad = os.path.splitext(os.path.basename(out))[0]; bant = json.load(open(os.path.join(os.path.dirname(src), ad + '_clips.json')))['bant']
+    c = np.array([0, -.021, .873]); olc = np.array([bant['yan'], bant['ust'], (bant['on'] + bant['arka']) * .5]) * bant['r']
+    return ad, lambda P: np.stack([P[..., 0] - c[0], P[..., 2] - c[2], P[..., 1] - c[1]], -1) / olc, lambda D: np.stack([D[..., 0], D[..., 2], D[..., 1]], -1) / olc
+def yakin(m, hedef):
+    q = np.where(m)[0]; return q[np.argsort(np.linalg.norm(REST[q] - hedef, axis=1))[:3]]
+zm = float(np.interp(0, XN, (U_N + L_N) / 2)); ka = lambda ad: ROL == ad
+on_y = lambda x, z: yuzey_y(bvh_r, x, z, .14)
+NOKTA = {
+    'ust_dudak': yakin(ka('agiz_koyu'), np.array([0, on_y(0, np.interp(0, XN, U_N)), np.interp(0, XN, U_N)])),
+    'alt_dudak': yakin(ka('agiz_koyu'), np.array([0, on_y(0, np.interp(0, XN, L_N)), np.interp(0, XN, L_N)])),
+    'cene': yakin(BAS, np.array([0, on_y(0, zm - .04), zm - .04])),
+    'yanak_sol': yakin(BAS, np.array([-.05, on_y(-.05, .742), .742])), 'yanak_sag': yakin(BAS, np.array([.05, on_y(.05, .742), .742])),
+    'kas_sol': np.where(ka('kas_sol'))[0], 'kas_sag': np.where(ka('kas_sag'))[0]}
+if out != '-':
+    mad, fp, fd = cerceve(); J = {'nokta': [], 'anahtar': []}
+    for nm, q in NOKTA.items(): J['nokta'].append({'ad': nm, 'p': [round(float(v), 5) for v in fp(REST[q].mean(0))]})
+    for sk in ME.shape_keys.key_blocks[1:]:
+        P = np.array([v.co[:] for v in sk.data]); d = []
+        for nm, q in NOKTA.items(): d += [round(float(v), 5) for v in fd((P[q] - REST[q]).mean(0))]
+        J['anahtar'].append({'ad': sk.name, 'd': d})
+    json.dump(J, open(os.path.join(os.path.dirname(out), mad + '_mimik.json'), 'w'), indent=0)
+    R['nokta'] = {d['ad']: d['p'] for d in J['nokta']}
+
 sc.frame_start, sc.frame_end = int(act.frame_range[0]), int(act.frame_range[1])
 R['kose'] = n; R['ucgen'] = sum(len(p.vertices) - 2 for p in ME.polygons)
 if out != '-':

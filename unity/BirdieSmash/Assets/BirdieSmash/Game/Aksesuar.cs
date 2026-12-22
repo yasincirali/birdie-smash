@@ -218,11 +218,11 @@ namespace BirdieSmash.Game
         {
             public Transform kok, agiz; public readonly Transform[] kapak = new Transform[2], kirpik = new Transform[2]; public Vector3 goz, gozB, agizYer; public float agizOlcek = 1; public Material kapakMat; public bool kirpikVar; public float sonK = -1, sonA = -1, sonY = -1;
             // şekil anahtarlı yüz (Sprint): ilkel kapak/ağız yok; üç katman (oto: kırpma/efor/buruşma, mim: sevinç kaşları, dis: Ifade) en büyüğüyle birleşir
-            public SkinnedMeshRenderer sm; public Dictionary<string, int> bs; public float[] son; public readonly float[] oto = new float[KANAL.Length], mim = new float[KANAL.Length], dis = new float[KANAL.Length]; public bool kirli;
+            public SkinnedMeshRenderer sm; public Dictionary<string, int> bs; public float[] son; public Transform[] nokta; public Vector3[] noktaP; public float[][] noktaD; public readonly float[] oto = new float[KANAL.Length], mim = new float[KANAL.Length], dis = new float[KANAL.Length]; public bool kirli;
         }
         static YuzSet YuzKur(Transform mimikKok, string ad, Vector3 agiz, Transform model = null)
         {
-            var sy = SekilYuz(mimikKok, model); if (sy != null) return sy;
+            var sy = SekilYuz(mimikKok, model, ad); if (sy != null) return sy;
             Vector3[] g; if (!GOZ.TryGetValue(ad, out g)) return null;
             var y = new YuzSet(); y.goz = g[0]; y.gozB = g[1]; Vector3 ay; y.agizYer = AGIZ.TryGetValue(ad, out ay) ? ay : agiz; y.agizOlcek = ad.StartsWith("oyuncak") ? 1.2f : 1f;
             y.kok = new GameObject("yuz").transform; y.kok.SetParent(mimikKok.parent, false);
@@ -320,7 +320,7 @@ namespace BirdieSmash.Game
             "kas_kalk_sol", "kas_kalk_sag", "kas_cat", "kas_uzgun", "gulumse", "sirit_sol", "sirit_sag", "dudak_buk", "agiz_ac", "bagir", "sasir", "dis_sik", "yanak_sis" };
         const int K_KIRP_SOL = 0, K_KIRP_SAG = 1, K_KISIK = 2, K_YUKARI = 6, K_KALK_SOL = 8, K_KALK_SAG = 9, K_CAT = 10, K_UZGUN = 11, K_GUL = 12, K_AGIZ_AC = 16, K_DIS_SIK = 19, AGIZ0 = 12;
         static readonly float[] KIRP_KARE = { .25f, .5f, .75f, 1f }, KISIK_KARE = { .5f, 1f };
-        static YuzSet SekilYuz(Transform mimikKok, Transform model)
+        static YuzSet SekilYuz(Transform mimikKok, Transform model, string ad = null)
         {
             if (model == null) return null; SkinnedMeshRenderer sm = null;
             foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.name.StartsWith("sp_yuz") && r.sharedMesh != null && r.sharedMesh.blendShapeCount > 0) { sm = r; break; }
@@ -330,8 +330,41 @@ namespace BirdieSmash.Game
             y.son = new float[me.blendShapeCount]; for (int i = 0; i < y.son.Length; i++) y.son[i] = -1;
             y.kok = new GameObject("yuz").transform; y.kok.SetParent(mimikKok.parent, false);   // YuzNokta için çerçeve (parçası yok)
             y.kok.localPosition = mimikKok.localPosition; y.kok.localRotation = mimikKok.localRotation; y.kok.localScale = mimikKok.localScale;
+            if (ad != null) NoktaKur(y, ad);
             y.kirli = true; Uygula(y); return y;
         }
+        // ---- Yüz noktaları: yüz eşyaları (bıyık, sakal, gözlük, yüz boyası) mimikle birlikte oynasın ----
+        // karakter/<model>_mimik.json (tool/karakter/sprint/mimik.py): ust_dudak, alt_dudak, cene, yanak_sol/sag, kas_sol/sag noktalarının
+        // mimik çerçevesindeki yeri ve her şekil anahtarındaki kayması. Her nokta yüz çerçevesinin (y.kok) çocuğu bir Transform; Uygula ağırlıklar
+        // değişince yerini yazar. Eşya YuzaBagla ile bir noktaya bağlanır (dünya pozu korunur, sonra noktayla kayar).
+        [System.Serializable] class NoktaJs { public string ad; public float[] p; }
+        [System.Serializable] class AnahtarJs { public string ad; public float[] d; }
+        [System.Serializable] class MimikJs { public NoktaJs[] nokta; public AnahtarJs[] anahtar; }
+        static void NoktaKur(YuzSet y, string ad)
+        {
+            var ta = Resources.Load<TextAsset>("karakter/" + ad + "_mimik"); if (ta == null) return;
+            var j = JsonUtility.FromJson<MimikJs>(ta.text); if (j == null || j.nokta == null) return;
+            int na = j.nokta.Length; y.nokta = new Transform[na]; y.noktaP = new Vector3[na]; y.noktaD = new float[y.son.Length][];
+            for (int a = 0; a < na; a++)
+            {
+                var t = new GameObject("nokta_" + j.nokta[a].ad).transform; t.SetParent(y.kok, false);
+                y.noktaP[a] = new Vector3(j.nokta[a].p[0], j.nokta[a].p[1], j.nokta[a].p[2]); t.localPosition = y.noktaP[a]; y.nokta[a] = t;
+            }
+            if (j.anahtar != null) foreach (var k in j.anahtar) { int i; if (k.d != null && k.d.Length == na * 3 && y.bs.TryGetValue(k.ad, out i)) y.noktaD[i] = k.d; }
+            Resources.UnloadAsset(ta);
+        }
+        public static Transform YuzNoktasi(YuzSet y, string ad)
+        {
+            if (y == null || y.nokta == null) return null;
+            foreach (var t in y.nokta) if (t != null && t.name == "nokta_" + ad) return t;
+            return null;
+        }
+        // Yüz eşyasını bir yüz noktasına bağlar (ust_dudak: bıyık, cene: sakal, yanak_*: yanak boyası, kas_*: kaş üstü). Nokta yoksa false.
+        public static bool YuzaBagla(YuzSet y, Transform parca, string ad)
+        {
+            var t = YuzNoktasi(y, ad); if (t == null || parca == null) return false; parca.SetParent(t, true); return true;
+        }
+
         public static bool SekilVar(YuzSet y) { return y != null && y.sm != null; }
         // Dış katman (sahne, tur): ad KANAL'dan biri, w 0–1. Oto ve sevinç katmanıyla en büyüğü alınır.
         public static bool Ifade(YuzSet y, string ad, float w)
@@ -366,7 +399,15 @@ namespace BirdieSmash.Game
                 else if (i == K_KISIK) Kare(y, KANAL[i], KISIK_KARE, v[i]);
                 else { int j; if (y.bs.TryGetValue(KANAL[i], out j)) kv[j] = v[i]; }
             }
-            for (int i = 0; i < y.son.Length; i++) if (Mathf.Abs(kv[i] - y.son[i]) > .002f) { y.son[i] = kv[i]; y.sm.SetBlendShapeWeight(i, kv[i] * 100); }
+            bool degisti = false;
+            for (int i = 0; i < y.son.Length; i++) if (Mathf.Abs(kv[i] - y.son[i]) > .002f) { y.son[i] = kv[i]; y.sm.SetBlendShapeWeight(i, kv[i] * 100); degisti = true; }
+            if (degisti && y.nokta != null)
+                for (int a = 0; a < y.nokta.Length; a++)
+                {
+                    Vector3 p = y.noktaP[a];
+                    for (int i = 0; i < y.son.Length; i++) { var d = y.noktaD[i]; if (d != null && y.son[i] > 0) p += y.son[i] * new Vector3(d[a * 3], d[a * 3 + 1], d[a * 3 + 2]); }
+                    y.nokta[a].localPosition = p;
+                }
         }
         // c 0–1 → ara karelerin üçgen (şapka) ağırlıkları: c f[i]'de yalnız o kare 1; araları doğrusal.
         static void Kare(YuzSet y, string ad, float[] f, float c)
