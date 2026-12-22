@@ -13,6 +13,8 @@
 // menü, duraklat ve maç sonu 60. 120'de son 3 sn ortalaması 1/100 sn'yi aşarsa oturum boyunca 60'a döner (kalite inmeden);
 // ısınıp basamak inerse de 60. Ayar seçeneği yok. Benzetim kare hızından bağımsız: tool/unity_test/KareHizi.cs aynı
 // tohumlarla 60/120 Hz'i karşılaştırır (400 maç: galibiyet %87,5 / %90,3, ralli 17,97 / 18,04; fark gürültü içinde).
+// 2026-12-22: bu 3 sn'lik ortalamalar KESİK (en uzun 3 kare sayılmaz, Core/KareTempo; perde kapalıyken hiç sayılmaz) ve menünün
+// 120'yi tutamaması yalnız menüyü bir dakika 60'a indirir; maç kararı eskisi gibi oturumluk.
 using UnityEngine;
 
 namespace BirdieSmash.Game
@@ -28,8 +30,8 @@ namespace BirdieSmash.Game
         static float kadrajGolge;
         static float GolgeMesafe(int b) { float tavan = b == 2 ? 40 : 25; return kadrajGolge > 0 ? Mathf.Min(tavan, kadrajGolge) : tavan; }
         public static void KadrajGolge(float d) { kadrajGolge = d; QualitySettings.shadowDistance = GolgeMesafe(Basamak); }
-        int tavan; float top, sayac, inisBekle, iyiSure, topY, sayY; bool sonYuksek; int natW, natH; Camera cam; public static bool Kilitli;
-        GameRoot root; bool yuksekKapali; float gucBak; bool dusukGuc;
+        int tavan; float inisBekle, iyiSure; readonly BirdieSmash.Core.KareTempo tempo = new BirdieSmash.Core.KareTempo(), tempoY = new BirdieSmash.Core.KareTempo(); bool sonYuksek; int natW, natH; Camera cam; public static bool Kilitli;
+        GameRoot root; bool yuksekKapali; float menuKapaliT = -99; const float MENU_KAPALI = 60; float gucBak; bool dusukGuc;
         // Isıl tavan (2026-11-11 inceleme, fikir 21:05 #3; 6 Kas'ta "ısınma geri bildirimi gelirse" diye bekletilmişti, yasin 11 Kas
         // "performans ilerletmeleri de içerilmeli"): sıcakta (2) 120 Hz kapanır ve basamak tavanı bir iner, kritikte (3) basamak 0
         // (gölge yok, çözünürlük ×.7). Isı 30 sn normal/ılık kalınca tavan kalkar, basamak eski "20 sn iyi kare" yoluyla kendisi
@@ -55,7 +57,7 @@ namespace BirdieSmash.Game
             if (Basili && (oyunda || Time.unscaledTime - hareketSon > 5f)) Basili = false;   // bırakış olayı kaçarsa (sahne değişimi) takılı kalmasın
             bool menuHareket = !oyunda && (Basili || Time.unscaledTime - hareketSon < HAREKET_SURE || Time.unscaledTime - canliSon < HAREKET_SURE);
             int hz = EkranHz(), hedef = 60;
-            if ((oyunda || menuHareket) && !Kilitli && !yuksekKapali && !dusukGuc && Isil < 2 && Basamak == 2 && tavan == 2 && hz >= 90) hedef = Mathf.Min(120, hz);
+            if ((oyunda || menuHareket && Time.unscaledTime - menuKapaliT > MENU_KAPALI) && !Kilitli && !yuksekKapali && !dusukGuc && Isil < 2 && Basamak == 2 && tavan == 2 && hz >= 90) hedef = Mathf.Min(120, hz);
             if (Application.targetFrameRate != hedef) { Cokme.Olay("hedef kare " + Application.targetFrameRate + " → " + hedef); Application.targetFrameRate = hedef; }
             // Duraklatmada çizim yarı hızda (2026-11-07 inceleme, fikir 00:03 #4 küçültülmüş): sahne donuk ama kort, tribün ve gölge
             // her kare yeniden çiziliyordu. renderFrameInterval 2 = 30 fps çizim, Update/dokunuş 60 Hz kalır; duraklat menüsüne
@@ -193,16 +195,19 @@ namespace BirdieSmash.Game
             inisBekle -= dt;
             // Yüksek hız kareleri ayrı ortalanır: menü 120 ile 60 arasında gidip gelince karışık pencere (60'ın 16,7 ms'si)
             // 120'yi tutamıyor sanıp maçta da kapatırdı. Hedef değiştiği kare iki tarafa da sayılmaz (geçiş karesi).
-            bool yuksek = Application.targetFrameRate > 60; if (yuksek != sonYuksek) { sonYuksek = yuksek; return; }
+            bool yuksek = Application.targetFrameRate > 60; if (yuksek != sonYuksek) { sonYuksek = yuksek; tempoY.Sifirla(); return; }
+            // 2026-12-22 akıcılık denetimi: ikisi de kesik ortalama (Core/KareTempo): perde altı kurulum, sayfa kurulumu, portre çizimi gibi tek
+            // uzun kareler "bu telefon tutamıyor" sayılmaz. Perde kapalıyken (maç kuruluyor) kareler hiç sayılmaz. Menünün 120'yi
+            // tutamaması maçı da oturum boyu 60'a kilitliyordu: menü kararı yalnız menüyü, bir dakikalığına etkiler; maç kararı eskisi gibi oturumluk.
+            float ort;
+            if (root != null && root.HudKatman != null && root.HudKatman.PerdeKapali) { tempo.Sifirla(); tempoY.Sifirla(); return; }
             if (yuksek)
             {
-                topY += dt; sayY++; if (topY < 3) return;
-                float oy = topY / sayY; topY = 0; sayY = 0; if (oy > 1 / 100f) yuksekKapali = true;   // 120'yi tutamıyor: 60'a dön, kaliteye dokunma
+                if (!tempoY.Ekle(dt, out ort)) return;
+                if (ort > 1 / 100f) { if (root != null && root.ekran == Ekran.Oyun && !root.paused) yuksekKapali = true; else menuKapaliT = Time.unscaledTime; }   // 120'yi tutamıyor: 60'a dön, kaliteye dokunma
                 return;
             }
-            top += dt; sayac++;
-            if (top < 3) return;
-            float ort = top / sayac; top = 0; sayac = 0;
+            if (!tempo.Ekle(dt, out ort)) return;
             if (ort > 1 / 50f && Basamak > 0 && inisBekle <= 0) { Iste(Basamak - 1, true); inisBekle = 5; iyiSure = 0; return; }
             if (ort < 1 / 58f) { iyiSure += 3; if (iyiSure >= 20 && Basamak < Mathf.Min(tavan, isilTavan)) { Iste(Basamak + 1, false); iyiSure = 0; } }
             else iyiSure = 0;
