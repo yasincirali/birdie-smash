@@ -991,7 +991,7 @@ namespace BirdieSmash.Game
                 OrnekSira(c, L.T("Şort rengi"), sl, Ayar.GORUNUM["sort"], id => { Ayar.GORUNUM["sort"] = id; Ayar.KaydetSonra(); });
             }
             // Forma deseni (2026-11-21, yasin karar kartı "önce C, sonra A"): kumaşın görünüşü işlevinden ayrı seçilir; desenler seviyeyle
-            // açılır. Kare desenin forma rengindeki önizlemesi (göğüs solda, sırt sağda); "Kumaşına göre" giyilen kumaşın görünüşü.
+            // açılır. Kare formanın o desendeki önden küçük resmi (2026-12-22); "Kumaşına göre" giyilen kumaşın görünüşü.
             if (Ayar.DesenGorunur)
             {
                 var dl = new List<Ornek>(); Color fc = Kit.Hex(Ayar.GS.forma);

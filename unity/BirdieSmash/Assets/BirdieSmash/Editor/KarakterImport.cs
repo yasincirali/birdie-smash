@@ -35,7 +35,8 @@ namespace BirdieSmash.EditorTools
         // 6: forma ağına desen UV'si (OnPostprocessModel). 7–8: ön yönü düzeltmesi (8: kemik ölçütü).
         // 9 (2026-11-29, yasin: "boyutu küçültebiliyor muyuz"): paylaşım geri açıldı; donmanın nedeni kök nesne adıydı (PlayerView.KlipleriBagla).
         // 10 (2026-12-21, Sprint III taban model): sp_*__forma ağlarının UV0'ı boya atlasını gösterir; desen UV'si UV2'ye yazılır.
-        public override uint GetVersion() { return 10; }
+        // 12 (2026-12-22, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (DesenUv); sırt biyesi oy_govde'nin UV2'sinde işaretli.
+        public override uint GetVersion() { return 12; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -88,46 +89,121 @@ namespace BirdieSmash.EditorTools
             mi.clipAnimations = arr;
         }
 
-        // Forma deseni (2026-11-21, yasin: kıyafet katmanı "önce C, sonra A"): her modelin forma ağı (<önek>_forma__forma) içe aktarımda
-        // desen UV'si alır. Oyuncak ve hayvan modellerinde forma düz renkti, UV'si gövde atlasında tek hücreye düşüyordu ve kullanılmıyordu
-        // (PlayerView: atlas modelde düz takım rengi); o yüzden UV0 güvenle yeniden yazılır. Eşleme bağlanma pozunda silindirik ve
-        // AYNALI: u = |açı| / π (0 = göğüs ortası, 1 = sırt ortası), v = forma yüksekliği (0 bel, 1 yaka). Aynalı olduğu için dikiş
-        // yok (sağ ve sol yan aynı u'yu alır, üçgen dokunun boyunca gerilmez); bedeli: desen sağ/sol simetrik olur (sırt numarası gibi
-        // yönlü yazı yok, çapraz kuşak V olur). Ön yönü ayak → parmak kemiğinden (aşağıda).
-        // Tüycük'ün tüy gövdesi (tc_tuy__forma) desen almaz.
+        // Forma deseni yerleşimi (2026-12-22): desen dokusu (Resources/karakter/forma_<desen>, 2:1) tek yerleşimi paylaşır, bütün modellerin forma
+        // ağı onu UV2'den okur (Birdie/Forma). UV0'a dokunulmaz. Aynı eşlemenin üretim yanı: tool/karakter/forma/yerlesim.py; biri değişirse ikisi.
+        //   ön panel u 0–.5, arka panel u .5–1, v .17–.98 · sağ kol u .012–.472, sol kol u .512–.972, v .018–.118 (kol ağzı bandı .124–.150)
+        //   (.492, .10) koyu biye · (.492, .03) düz forma rengi
+        // Sprint gövdeleri (sp_*): v atlasın v'si; u panel ortasından çevre yolu (|x| + öne arkaya gidilen yol), gövdenin yanı dokuda tek
+        // piksele yığılmaz. Omuz dikişinin fitili ve sırt biyeleri gövde paneline düşer: desende altlarındaki rengi alır, yarım çizgi kalmaz.
+        // Maskotlar (<önek>_forma__forma, göğüste yumurta biçimli kuşak): ön ve arka yarı aynı panellere açıyla sarılır, yan çizgideki köşeler
+        // ikiye ayrılır; hamamböceğinin eldivenleri düz renk noktasına gider. Tüycük'ün tüy gövdesi (tc_tuy__forma) desen almaz.
+        // Ön yönü ayak → parmak kemiğinden (r238/r239: ayakkabı kutusu ölçütü oyuncakta ters verdi); kemik yoksa -Z.
+        static readonly Vector2 BIYE = new Vector2(.492f, .10f), DUZ = new Vector2(.492f, .03f);
+        static float Yum(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+        // Bedenin gövde ağından ölçüler: k metre → Sprint metresi, yc yan dikişin yeri, za z + zb = atlas v.
+        struct Olcu { public bool var; public float k, yc, za, zb; }
+        static Vector2 GovdeUv(bool on, float x, float y, float va)
+        {
+            float v = (va - .5f) * 2 + .06f, a = Mathf.Abs(x), yol = a + (.70f - .48f * Yum(.62f, .80f, v)) * Yum(.03f, .10f, a) * Mathf.Max(.118f - Mathf.Abs(y), 0);
+            return new Vector2((on ? .25f : .75f) + 1.05f * Mathf.Sign(x) * yol, v);
+        }
+        static int Hucre(Vector2 u) { return u.y > .5f ? -1 : Mathf.FloorToInt((u.x - .5f) * 12); }   // -1 gövde paneli, 0 kol, 2 koyu, 3 kol ağzı
+        static Vector3[] Yerel(Mesh m, Matrix4x4 w, Vector3 ileri)   // x karakterin sağı, y önü, z yukarı
+        {
+            var v = m.vertices; Vector3 yan = Vector3.Cross(Vector3.up, ileri); for (int i = 0; i < v.Length; i++) { var p = w.MultiplyPoint3x4(v[i]); v[i] = new Vector3(Vector3.Dot(p, yan), Vector3.Dot(p, ileri), p.y); } return v;
+        }
+        static Olcu GovdeOlc(Mesh m, Matrix4x4 w, Vector3 ileri)
+        {
+            var p = Yerel(m, w, ileri); var u = m.uv; var o = new Olcu(); if (u.Length != p.Length) return o; double xx = 0, xu = 0, n = 0, z = 0, zz = 0, h = 0, zh = 0; float on = float.MaxValue, ar = float.MinValue;
+            for (int i = 0; i < p.Length; i++)
+            {
+                if (Hucre(u[i]) >= 0) continue; bool f = u[i].x < .5f; float x = u[i].x - (f ? .25f : .75f); xx += p[i].x * p[i].x; xu += x * p[i].x; n++; z += p[i].z; zz += p[i].z * p[i].z; h += u[i].y; zh += p[i].z * u[i].y;
+                if (f) on = Mathf.Min(on, p[i].y); else ar = Mathf.Max(ar, p[i].y);
+            }
+            if (n < 8 || xx < 1e-9) return o; o.var = true; o.k = (float)(xu / xx) / 1.05f; o.yc = (on + ar) / 2; o.za = (float)((n * zh - z * h) / (n * zz - z * z)); o.zb = (float)((h - o.za * z) / n); return o;
+        }
+        static void SprintUv(Mesh m, Matrix4x4 w, Vector3 ileri, Olcu o, bool kolluk)
+        {
+            var p = Yerel(m, w, ileri); var u = m.uv; if (u.Length != p.Length) return; var r = new Vector2[p.Length];
+            // kolun ekseni: omuz dikişi (hücrede en alt v) → kol ağzı (en üst v); fitil dikiş ucunda, astar kol ağzında
+            Vector3 A = Vector3.zero, B = Vector3.zero; float v0 = 9, v1 = -9; int na = 0, nb = 0;
+            if (kolluk)
+            {
+                for (int i = 0; i < p.Length; i++) if (Hucre(u[i]) == 0) { v0 = Mathf.Min(v0, u[i].y); v1 = Mathf.Max(v1, u[i].y); }
+                for (int i = 0; i < p.Length; i++) if (Hucre(u[i]) == 0 && p[i].x > 0) { if (u[i].y < v0 + 2e-4f) { A += p[i]; na++; } else if (u[i].y > v1 - 2e-4f) { B += p[i]; nb++; } }
+                if (na > 0 && nb > 0) { A /= na; B = B / nb - A; B /= Mathf.Max(1e-9f, B.sqrMagnitude); } else kolluk = false;
+            }
+            for (int i = 0; i < p.Length; i++)
+            {
+                int h = Hucre(u[i]); float s = p[i].x > 0 ? .012f : .512f;
+                if (h < 0) { bool on = u[i].x < .5f; r[i] = GovdeUv(on, (u[i].x - (on ? .25f : .75f)) / 1.05f, (p[i].y - o.yc) * o.k, u[i].y); }
+                else if (h == 0) r[i] = new Vector2(s + (u[i].x - .5039f) / .0752f * .46f, .018f + (u[i].y - .0039f) / .0342f * .100f);
+                else if (h == 3) r[i] = new Vector2(s + (u[i].x - .7529f) / .0752f * .46f, .124f + (u[i].y - .0518f) / .0273f * .026f);
+                else if (kolluk && Vector3.Dot(new Vector3(Mathf.Abs(p[i].x), p[i].y, p[i].z) - A, B) < .55f) r[i] = GovdeUv(p[i].y > o.yc, p[i].x * o.k, (p[i].y - o.yc) * o.k, p[i].z * o.za + o.zb);
+                else r[i] = BIYE;
+            }
+            m.uv2 = r;
+        }
+        // Sırt biyeleri (oy_govde'de, atlasın koyu hücresinde, tek yanda kalan bağlı parça; yaka iki yana uzanır): UV2 = gövde paneli, ağın geri
+        // kalanı (-1, -1). Desenli formada PlayerView.DesenAgi bu üçgenleri formanın malzemesine ayırır; desensiz formada görünüş aynı.
+        static int BiyeUv(Mesh m, Matrix4x4 w, Vector3 ileri, Olcu o)
+        {
+            var p = Yerel(m, w, ileri); var u = m.uv; if (u.Length != p.Length) return 0; var b = new int[p.Length]; for (int i = 0; i < b.Length; i++) b[i] = i;
+            int Bul(int i) { while (b[i] != i) i = b[i] = b[b[i]]; return i; }
+            bool Koyu(int i) { return Hucre(u[i]) == 2 && u[i].y < 1 / 12f; }
+            var yer = new System.Collections.Generic.Dictionary<Vector3, int>();   // normal dikişinde ayrılan köşeler aynı parça sayılsın
+            for (int i = 0; i < p.Length; i++) if (Koyu(i)) { int k; if (yer.TryGetValue(p[i], out k)) b[Bul(i)] = Bul(k); else yer[p[i]] = i; }
+            var t = m.triangles; for (int i = 0; i < t.Length; i += 3) if (Koyu(t[i]) && Koyu(t[i + 1]) && Koyu(t[i + 2])) { b[Bul(t[i])] = Bul(t[i + 1]); b[Bul(t[i + 1])] = Bul(t[i + 2]); }
+            var kutu = new System.Collections.Generic.Dictionary<int, Bounds>(); for (int i = 0; i < p.Length; i++) if (Koyu(i)) { int k = Bul(i); Bounds q; if (kutu.TryGetValue(k, out q)) q.Encapsulate(p[i]); else q = new Bounds(p[i], Vector3.zero); kutu[k] = q; }
+            var r = new Vector2[p.Length]; int say = 0;
+            for (int i = 0; i < p.Length; i++)
+            {
+                r[i] = new Vector2(-1, -1); if (!Koyu(i)) continue; var q = kutu[Bul(i)]; if (q.min.x * q.max.x <= 0 || q.center.y > o.yc || q.size.z * o.k < .06f) continue;
+                r[i] = GovdeUv(false, p[i].x * o.k, (p[i].y - o.yc) * o.k, p[i].z * o.za + o.zb); say++;
+            }
+            if (say > 0) m.uv2 = r; return say;
+        }
+        static void MaskotUv(SkinnedMeshRenderer sk, Vector3 ileri)
+        {
+            var m = sk.sharedMesh; var p = Yerel(m, sk.transform.localToWorldMatrix, ileri); var bw = m.boneWeights; var kemik = sk.bones; int n = p.Length; var gov = new bool[n]; Vector3 mn = Vector3.positiveInfinity, mx = Vector3.negativeInfinity;
+            for (int i = 0; i < n; i++)
+            {   // eldiven (el ve kol kemiği) desen almaz
+                string k = bw.Length == n && bw[i].boneIndex0 < kemik.Length && kemik[bw[i].boneIndex0] != null ? kemik[bw[i].boneIndex0].name.ToLowerInvariant() : "spine";
+                gov[i] = k.Contains("spine") || k.Contains("clav") || k.Contains("neck") || k.Contains("pelvis") || k.Contains("hips"); if (gov[i]) { mn = Vector3.Min(mn, p[i]); mx = Vector3.Max(mx, p[i]); }
+            }
+            Vector3 c = (mn + mx) / 2, y = (mx - mn) / 2; var uv = new System.Collections.Generic.List<Vector2>(); var kay = new System.Collections.Generic.List<int>(); var no = new int[n * 2]; for (int i = 0; i < no.Length; i++) no[i] = -1;
+            int Kose(int i, bool on)
+            {
+                int k = i * 2 + (on ? 0 : 1); if (no[k] >= 0) return no[k]; no[k] = kay.Count; kay.Add(i); if (!gov[i]) { uv.Add(DUZ); return no[k]; }
+                float x = (p[i].x - c.x) / Mathf.Max(1e-5f, y.x), d = (p[i].y - c.y) / Mathf.Max(1e-5f, y.y), a = Mathf.Min(Mathf.Atan2(Mathf.Abs(x), on ? Mathf.Max(d, 0) : Mathf.Max(-d, 0)) / (Mathf.PI / 2), 1), h = (p[i].z - mn.z) / Mathf.Max(1e-5f, mx.z - mn.z);
+                float z = .445f + (h - .2f) / .55f * .150f; uv.Add(new Vector2((on ? .25f : .75f) + Mathf.Sign(x) * a * .21f, Mathf.Clamp((1.37f * z + .02f - .5f) * 2 + .06f, .19f, .96f))); return no[k];
+            }
+            var alt = new int[m.subMeshCount][];
+            for (int s = 0; s < alt.Length; s++) { var t = m.GetTriangles(s); alt[s] = t; for (int i = 0; i < t.Length; i += 3) { bool on = p[t[i]].y + p[t[i + 1]].y + p[t[i + 2]].y > c.y * 3; for (int j = 0; j < 3; j++) t[i + j] = Kose(t[i + j], on); } }
+            var v = Al(m.vertices, kay); var nr = Al(m.normals, kay); var tg = Al(m.tangents, kay); var u0 = Al(m.uv, kay); var w4 = Al(bw, kay); var bp = m.bindposes; var kutu = m.bounds;
+            m.Clear(); m.vertices = v; if (nr != null) m.normals = nr; if (tg != null) m.tangents = tg; if (u0 != null) m.uv = u0; m.uv2 = uv.ToArray(); if (w4 != null) m.boneWeights = w4; m.bindposes = bp; m.subMeshCount = alt.Length; for (int s = 0; s < alt.Length; s++) m.SetTriangles(alt[s], s, false); m.bounds = kutu;
+        }
+        static T[] Al<T>(T[] a, System.Collections.Generic.List<int> no) { if (a == null || a.Length == 0) return null; var o = new T[no.Count]; for (int i = 0; i < o.Length; i++) o[i] = a[no[i]]; return o; }
         void OnPostprocessModel(GameObject g)
         {
             if (!Karakter()) return;
-            var formalar = new System.Collections.Generic.List<(Mesh m, Matrix4x4 w)>(); Vector3 ayak = Vector3.zero; int ayakN = 0;
-            var uv2Ag = new System.Collections.Generic.HashSet<Mesh>();   // Sprint: atlas UV'si korunur, desen UV'si UV2
-            foreach (var r in g.GetComponentsInChildren<Renderer>(true))
-            {
-                Mesh m = r is SkinnedMeshRenderer sk ? sk.sharedMesh : r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null;
-                if (m == null) continue; string ad = r.name;
-                if (ad.EndsWith("__forma") && ad.Contains("_forma__")) formalar.Add((m, r.transform.localToWorldMatrix));
-                else if (ad.EndsWith("__forma") && ad.StartsWith("sp_")) { formalar.Add((m, r.transform.localToWorldMatrix)); uv2Ag.Add(m); }
-            }
-            // Ön yönü: ayak kemiğinden parmak kemiğine (bağlanma pozunda ayak ucu öndedir). r238/r239: ayakkabı ağı kutusu ölçütü
-            // oyuncakta ön ile arkayı ters verdi (ön desenler sırtta), kemik ölçütüne geçildi; kemik yoksa -Z.
+            Vector3 ayak = Vector3.zero; int ayakN = 0;
             foreach (var t in g.GetComponentsInChildren<Transform>(true))
             {
                 string n = t.name.ToLowerInvariant(); if (n.Contains("__") || !n.Contains("foot") || n.Contains("ik") || n.Contains("roll")) continue;
                 foreach (Transform ch in t) { string cn = ch.name.ToLowerInvariant(); if (cn.Contains("toe") || cn.Contains("ball")) { var d = ch.position - t.position; d.y = 0; if (d.sqrMagnitude > 1e-8f) { ayak += d.normalized; ayakN++; } break; } }
             }
-            foreach (var (m, w) in formalar)
+            Vector3 ileri = ayakN > 0 && ayak.sqrMagnitude > 1e-6f ? ayak.normalized : Vector3.back; var olcu = new Olcu(); int forma = 0, biye = 0;
+            var ag = g.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach (var r in ag) if (r.sharedMesh != null && r.name.StartsWith("sp_tisort")) olcu = GovdeOlc(r.sharedMesh, r.transform.localToWorldMatrix, ileri);
+            foreach (var r in ag)
             {
-                var v = m.vertices; if (v.Length == 0) continue; var p = new Vector3[v.Length]; Vector3 mn = Vector3.positiveInfinity, mx = Vector3.negativeInfinity;
-                for (int i = 0; i < v.Length; i++) { p[i] = w.MultiplyPoint3x4(v[i]); mn = Vector3.Min(mn, p[i]); mx = Vector3.Max(mx, p[i]); }
-                Vector3 c = (mn + mx) * .5f; Vector3 ileri = ayakN > 0 && ayak.sqrMagnitude > 1e-6f ? ayak.normalized : Vector3.back, yan = Vector3.Cross(Vector3.up, ileri); float h = Mathf.Max(1e-4f, mx.y - mn.y);
-                var uv = new Vector2[v.Length];
-                for (int i = 0; i < v.Length; i++)
-                {
-                    Vector3 d = p[i] - c; float a = Mathf.Abs(Mathf.Atan2(Vector3.Dot(d, yan), Vector3.Dot(d, ileri))) / Mathf.PI;
-                    uv[i] = new Vector2(a, (p[i].y - mn.y) / h);
-                }
-                if (uv2Ag.Contains(m)) m.uv2 = uv; else m.uv = uv;
+                var m = r.sharedMesh; if (m == null || m.vertexCount == 0) continue; var w = r.transform.localToWorldMatrix;
+                if (olcu.var && r.name.StartsWith("sp_") && r.name.EndsWith("__forma")) { SprintUv(m, w, ileri, olcu, r.name.StartsWith("sp_kolluk")); forma++; }
+                else if (olcu.var && r.name.StartsWith("oy_govde")) biye += BiyeUv(m, w, ileri, olcu);
+                else if (r.name.EndsWith("_forma__forma")) { MaskotUv(r, ileri); forma++; }
             }
-            if (formalar.Count > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + formalar.Count + " forma ağı · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ")" : "-Z"));
+            if (forma > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + forma + " forma ağı · sırt biyesi " + biye + " köşe · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ")" : "-Z"));
         }
     }
 }
