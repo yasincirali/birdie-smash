@@ -39,7 +39,7 @@ namespace BirdieSmash.Core
         public static readonly int[] SET_TUY = { 800, 500, 500, 600, 300, 100 };   // varsayılan, onaylanmadı (dosya başı)
         // Albüm ve set sayımına giren kategoriler: Dolap'ın bütün kozmetik bölümleri ve oyuncu modelleri. Renkler (ten, saç rengi,
         // forma) seviyeyle kendiliğinden açıldığı için koleksiyon sayılmaz.
-        public static readonly string[] SAYILAN = { Kozmetik.TIP, Kozmetik.SAC, Kozmetik.SAPKA, Kozmetik.YUZ, Kozmetik.SEVINC, Kozmetik.MAC_SONU, Kozmetik.SIRT, Kozmetik.SMAC, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK, Kozmetik.MODEL };
+        public static readonly string[] SAYILAN = { Kozmetik.TIP, Kozmetik.SAC, Kozmetik.SAPKA, Kozmetik.YUZ, Kozmetik.SEVINC, Kozmetik.MAC_SONU, Kozmetik.SIRT, Kozmetik.SMAC, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK, Kozmetik.BIYIK, Kozmetik.MODEL };
         public const string ODUL_ONEK = "set_odul:", ROZET_ONEK = "rozet:";
 
         public static int SetNo(string id) { return Array.IndexOf(SET_ID, id); }

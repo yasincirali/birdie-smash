@@ -571,7 +571,7 @@ namespace BirdieSmash.Game
         // seviyede açılan ilk resimli kozmetiğin (baş, sırt, kol, bel, ayak) küçük resmi sağda. Kaynak Dolap kartlarının önbelleği
         // (Portre.DeneHazir); yoksa aynı sıralı kuyruk (KucukSiraya: kare başına en çok bir figür, kaydırırken beklenir). Tip ve
         // hareketler resimsiz kalır (küçük resim kaynağı yok).
-        static readonly string[] SV_RESIM_KAT = { Kozmetik.SAC, Kozmetik.SAPKA, Kozmetik.YUZ, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK };
+        static readonly string[] SV_RESIM_KAT = { Kozmetik.SAC, Kozmetik.SAPKA, Kozmetik.YUZ, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK, Kozmetik.BIYIK };
         VisualElement SvYolKart(VisualElement c, int sv, int L_, bool resimli)
         {
             bool buyuk = sv % 5 == 0; string ac = SvAcilanOzet(sv, 3), vu = SvYeniVurus(sv);

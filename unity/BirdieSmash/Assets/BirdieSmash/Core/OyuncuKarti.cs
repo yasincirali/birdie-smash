@@ -49,6 +49,7 @@ namespace BirdieSmash.Core
                 {
                     int e = cift.IndexOf('='); if (e <= 0) continue;
                     string kat = cift.Substring(0, e), id = Kimlik(cift.Substring(e + 1));
+                    if (kat == Kozmetik.YUZ && Kozmetik.Bul(kat, id) == null && Kozmetik.Bul(Kozmetik.BIYIK, id) != null) kat = Kozmetik.BIYIK;   // 2026-12-22 öncesi sürümde bıyık "yuz" alanındaydı
                     if (id != "" && KatBilinir(kat) && !k.gorunus.ContainsKey(kat) && Var(kat, id)) k.gorunus[kat] = id;
                 }
             return k;
