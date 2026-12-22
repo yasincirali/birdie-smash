@@ -2029,3 +2029,24 @@
 /* Antrenman vuruş seçimi (Smaç · Drop · Slice · Clear): şerit, tek cümle ve görev kartı düğmesi. */
 .k3-vurus { margin: 0 0 14px 0; }
 .k3-vurus-nasil { color: var(--tx); margin-top: 8px; }
+
+/* ===== 2026-12-22 YAZI TAŞMALARI (ekran turu r506, 39 kayıt; koordinatör: "dokuz dilde ve küçük ekranda") =====
+   Ayarlar "↗" oku: kutusu 10 px, ok 18 px (her dilde, ×2'de 37 px) taşıyordu; genişlik okun kendisi kadar, en az 10.
+   Dolap saç kartları satırda beşken içerik 52 px kalıyordu: "Hedgehog", "Gelombang", "Pompadour", #316 saçları ve Court Pop
+   adlarının yarısı harf ortasından bölünüyordu (dörtlüde bile Danca "Midterskilning", "Tvillingebane" sığmıyor). Öteki Dolap
+   ızgaraları gibi üçlü: kart ~99 px, portre 72 px (saç seçerken modeli görmek de kolaylaşır). Büyük yazıda ikili.
+   Dünya sırası: 1 numara olunca 1,12 büyüme ortadan oluyor, tam satır genişliğindeki etiket ekranın iki yanına taşıyordu (ko
+   "세계 1위" soldan kesik). Etiket yazısı kadar geniş ve soldan büyür. */
+.dugme-ok { width: auto; min-width: 10px; }
+.izgara > .sac-kare { flex-basis: 30%; }
+.buyuk-yazi .izgara > .sac-kare { flex-basis: 45%; }
+.dunya-sira { align-self: flex-start; transform-origin: left center; }
+
+/* 2026-12-22 kısa ekran Oyna afişi (akıcılık turu; koordinatör: "figürler tam görünsün, yazı ve düğme kapanmasın, büyük ekranda düzen
+   değişmesin"). .kisa'da (kullanılabilir boy < 700: 320×568, 375×667) sahne 72 px'ti; Duyarli.AfisYerlestir 120 px altında afişi
+   eski yüzde yerleşimine (üstten %8, boy %54) bırakıyordu: iki figür plakanın, "Maça başla"nın arkasına iniyordu. Sahne kısa
+   ekranda da afişin sığacağı kadar (150 px; figür ~normal ekrandaki boyda), alttaki kutucuklar kaydırmaya iner. İlk açılışta
+   (afiş yok, marka var) eski 72 px. Uzun ekran ve büyük yazı değişmez. */
+.kisa .oyna-sahne { min-height: 150px; }
+.kisa .oyna-sahne--bos { min-height: 72px; }
+.buyuk-yazi .oyna-sahne { min-height: 60px; }
