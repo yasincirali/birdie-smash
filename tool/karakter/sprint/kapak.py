@@ -117,14 +117,19 @@ if tur in ('hamam', 'insan'):
     NF, NR_ = 28, 10
     for yan in ('sol', 'sag'):
         g = G[yan]; V, F, U = [], [], []
-        # kapak teni: gözün hemen altındaki ten köşesinin rengi (atlastaki ten gölgesi alında daha açık)
-        hb = np.where(BAS)[0]; hedef = g['merkez'][[0, 2]] - np.array([0, g['r'] * 1.15]); uv_ten = uv[hb[np.argmin(np.linalg.norm(co[hb][:, [0, 2]] - hedef, axis=1) - .3 * co[hb][:, 1])]]
+        # kapak teni: gözün çevresindeki (2,5 r) baş köşelerinden rengi başın ortanca tenine en yakın olanı (gölge, kaş ya da dudak boyası değil)
+        hb = np.where(BAS)[0]; yak = hb[(np.linalg.norm(co[hb][:, [0, 2]] - g['merkez'][[0, 2]], axis=1) < g['r'] * 2.5) & (co[hb][:, 1] > g['merkez'][1] - g['r'])]
+        if len(yak) == 0: yak = hb
+        uv_ten = uv[yak[np.argmin(np.linalg.norm(col[yak] - np.median(col[BAS], 0), axis=1))]]
         for kat, (rr, uvk) in enumerate(((1.06, uv_ten), (1.07, uv_koyu), (1.06, uv_ten), (1.07, uv_koyu))):   # üst kapak, üst kenar, alt kapak, alt kenar
             o_ = len(V)
             for i in range(NF + 1):
                 for j in range(NR_ + 1): V.append(g['merkez'] + np.array([0, 0, g['r'] * rr])); U.append(uvk)
             for i in range(NF):
-                for j in range(NR_): q = o_ + i * (NR_ + 1) + j; F.append((q, q + NR_ + 1, q + NR_ + 2, q + 1))
+                for j in range(NR_):
+                    q = o_ + i * (NR_ + 1) + j
+                    # alt kapak ve kenarı açıyı ters yönde tarar: yüz yönü çevrilmezse Unity arka yüz diye çizmiyordu (Blender iki yüzlü çizer)
+                    F.append((q, q + NR_ + 1, q + NR_ + 2, q + 1) if kat < 2 else (q, q + 1, q + NR_ + 2, q + NR_ + 1))
         o = ag_ekle(V, F, U); YENI.append((o, yan, len(V)))
 if YENI:
     bpy.ops.object.select_all(action='DESELECT')
