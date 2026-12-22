@@ -2553,6 +2553,7 @@ namespace BirdieSmash.Game
         // Ekran turu: yüzü zorla bir hâle getirir (kapak, açık ağız, yassı ağız); maçta çağrılmaz.
         // Ekran turu: yüz çerçevesinde gözle ağız arası (dünya) ve çerçevenin dünya ölçeği (kamera uzaklığı buna göre).
         public bool YuzNokta(out Vector3 p, out float r) { var y = mimik != null ? mimik.yuz : null; p = Vector3.zero; r = 0; if (y == null || y.kok == null) return false; p = y.kok.TransformPoint(0, -.65f, 0); r = y.kok.lossyScale.y; return true; }
+        public Transform YuzKok { get { var y = mimik != null ? mimik.yuz : null; return y != null ? y.kok : null; } }   // ekran turu: kamera başın baktığı yöne göre döner
         public bool YuzZorla(float k, float ac, float yay) { var y = mimik != null ? mimik.yuz : null; if (y == null) return false; Aksesuar.YuzYenile(y); Aksesuar.YuzAyar(y, k, ac, yay); return true; }
 
         void LateUpdate() { if (mimik != null && mimik.kok != null && Time.frameCount > mimKare + 1 && mimik.kok.gameObject.activeSelf) mimik.kok.gameObject.SetActive(false); TopYigini(); EsyaKapat(); }

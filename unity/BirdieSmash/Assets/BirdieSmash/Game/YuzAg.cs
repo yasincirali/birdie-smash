@@ -32,7 +32,8 @@ namespace BirdieSmash.Game
             var d = Oku(id); if (d == null) return false;
             BedenVeri b = null; AlanOku(); if (prefab != null) bedenler.TryGetValue(prefab, out b);
             var g = new GameObject("yuz_urun"); var t = g.transform; Vector3 p; Quaternion q; float s;
-            if (b != null && Yer(model, kafa, ileri, dikey, b, out p, out q, out s)) { t.SetParent(kok, false); t.position = p; t.rotation = q; t.localScale = Vector3.one * (s / Mathf.Max(1e-5f, kok.lossyScale.x)); }
+            bool yerli = false;
+            if (b != null && Yer(model, kafa, ileri, dikey, b, out p, out q, out s)) { yerli = true; t.SetParent(kok, false); t.position = p; t.rotation = q; t.localScale = Vector3.one * (s / Mathf.Max(1e-5f, kok.lossyScale.x)); }
             else
             {   // birim baş çerçevesi: Sprint'in ölçüsüyle (oyuncak_clips.json bant) metre → birim
                 BedenVeri o; if (!bedenler.TryGetValue("oyuncak", out o)) { Object.Destroy(g); return false; } b = o; var ol = new Vector3(.1267f, .1412f, .1480f); var m = SacAg.Merkez("oyuncak");
@@ -40,8 +41,15 @@ namespace BirdieSmash.Game
             }
             var yuz = Yuz(model); string k = id + "|" + b.ad + (yuz != null ? "|m" : ""); Mesh me; if (!ag.TryGetValue(k, out me) || me == null) { me = Yap(d, b, yuz != null); me.name = id; ag[k] = me; }
             var ms = new Material[d.mal.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Malzeme(d.mal[i], forma, sac);
-            Renderer rd;
-            if (yuz != null && me.blendShapeCount > 0)
+            Renderer rd; Transform[] kemik = null; Matrix4x4[] bagla = null;
+            if (b.ad == GOVDE_YUZ && yerli) GovdeKemik(model, kafa, t, out kemik, out bagla);
+            if (kemik != null)
+            {
+                if (me.bindposes.Length == 0) { me.bindposes = bagla; me.boneWeights = GovdeAgirlik(me); }
+                var sm = g.AddComponent<SkinnedMeshRenderer>(); sm.sharedMesh = me; sm.bones = kemik; sm.rootBone = kemik[0]; var kt = me.bounds; var kb = new Bounds(bagla[0].MultiplyPoint3x4(kt.center), Vector3.zero);
+                for (int i = 0; i < 8; i++) kb.Encapsulate(bagla[0].MultiplyPoint3x4(kt.center + Vector3.Scale(kt.extents * 1.3f, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i >> 1 & 2) - 1)))); sm.localBounds = kb; rd = sm;
+            }
+            else if (yuz != null && me.blendShapeCount > 0)
             {
                 var sm = g.AddComponent<SkinnedMeshRenderer>(); sm.sharedMesh = me; var kutu = me.bounds; kutu.Expand(.08f); sm.localBounds = kutu; sm.updateWhenOffscreen = false; rd = sm;
                 g.AddComponent<YuzTakip>().Bagla(yuz, sm);
@@ -81,6 +89,28 @@ namespace BirdieSmash.Game
             }
             return en;
         }
+        // Tüycük'ün yüzü gövdesinde: gözü ve ağzı göğüs ile boyun kemiğinin arasında bükülür. Ürün baş kemiğine katı bağlanırsa baş dönünce yüzden
+        // kayar; aynı iki kemiğe, yüz ağının ağırlığıyla bağlanır (tc_govde__govde: ağız ~.05 boyun, göz ~.43, bant ~.9).
+        const string GOVDE_YUZ = "tuycuk";
+        static void GovdeKemik(Transform model, Transform kafa, Transform t, out Transform[] kemik, out Matrix4x4[] bagla)
+        {
+            kemik = null; bagla = null; SkinnedMeshRenderer bant = null, govde = null; int bk = -1, bb = -1, gg = -1, gb = -1;
+            foreach (var sk in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (sk.sharedMesh == null) continue; var bn = sk.bones; int kf = -1, by = -1, go = -1;
+                for (int i = 0; i < bn.Length; i++) { if (bn[i] == null) continue; if (bn[i] == kafa) kf = i; else if (bn[i].name == "neck_01") by = i; else if (bn[i].name == "spine_03") go = i; }
+                string e = PlayerView.Etiket(sk.gameObject.name); if (e == "bant" && kf >= 0 && by >= 0) { bant = sk; bk = kf; bb = by; } else if (e == "govde" && by >= 0 && go >= 0) { govde = sk; gb = by; gg = go; }
+            }
+            if (bant == null || govde == null) return; var bp = bant.sharedMesh.bindposes; var gp = govde.sharedMesh.bindposes;
+            var agdan = (kafa.localToWorldMatrix * bp[bk]).inverse * t.localToWorldMatrix; var boyun = bp[bb] * agdan;   // ürün → boyun kemiği (dinlenme)
+            kemik = new[] { bant.bones[bb], govde.bones[gg] }; bagla = new[] { boyun, gp[gg] * gp[gb].inverse * boyun };
+        }
+        static BoneWeight[] GovdeAgirlik(Mesh me)
+        {
+            var v = me.vertices; var w = new BoneWeight[v.Length];
+            for (int i = 0; i < w.Length; i++) { float y = v[i].y, k = y < .7f ? Mathf.Lerp(.05f, .43f, (y - .58f) / .12f) : Mathf.Lerp(.43f, .9f, (y - .7f) / .158f); w[i].boneIndex0 = 0; w[i].weight0 = k; w[i].boneIndex1 = 1; w[i].weight1 = 1 - k; }
+            return w;
+        }
         static SkinnedMeshRenderer Yuz(Transform model)   // şekil anahtarlı Sprint yüzü (yoksa null: ürün sabit ağdır)
         {
             foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.sharedMesh != null && Sekil(r.sharedMesh, "gulumse") >= 0) return r;
@@ -100,9 +130,9 @@ namespace BirdieSmash.Game
             if (malzeme.TryGetValue(k, out x) && x != null) return x;
             c.a = m.tur == 2 ? m.a : 1; x = m.tur == 2 ? Kit.Lit(c, m.parlak) : Kit.LitTex(c, Resources.Load<Texture2D>("karakter/yuz_urun"), m.parlak); x.name = "yuz_urun"; x.SetFloat("_Metallic", m.metal * METAL);
             if (saydam)
-            {   // Standard "Transparent": yansıma camda kalır, alfa yalnız rengi soldurur
-                x.SetFloat("_Mode", 3); x.SetOverrideTag("RenderType", "Transparent"); x.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One); x.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                x.SetInt("_ZWrite", 0); x.EnableKeyword("_ALPHAPREMULTIPLY_ON"); x.renderQueue = 3000;
+            {   // Cam: Standard "Transparent" (yansıma camda kalır, alfa yalnız rengi soldurur). Boya ve sim: "Fade", yoksa dokunun boş yeri de parlar.
+                bool cam = m.parlak > .7f; x.SetFloat("_Mode", cam ? 3 : 2); x.SetOverrideTag("RenderType", "Transparent"); x.SetInt("_SrcBlend", (int)(cam ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.SrcAlpha)); x.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                x.SetInt("_ZWrite", 0); x.EnableKeyword(cam ? "_ALPHAPREMULTIPLY_ON" : "_ALPHABLEND_ON"); x.renderQueue = 3000;
             }
             if (m.isi > 0) { x.EnableKeyword("_EMISSION"); x.SetColor("_EmissionColor", c * m.isi); x.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; }
             Kit.Paylas(x); malzeme[k] = x; return x;

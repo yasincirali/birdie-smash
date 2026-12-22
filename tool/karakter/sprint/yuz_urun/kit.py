@@ -122,10 +122,10 @@ def normal(V, T):   # aynı yerdeki köşeler ortak normal alır (dikiş görün
     f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); q = np.unique(np.round(V * 1e6).astype(int), axis=0, return_inverse=True)[1].ravel(); N = np.zeros((q.max() + 1, 3))
     for j in range(3): np.add.at(N, q[T[:, j]], f)
     return nrm(N)[q]
-def disa(u, merkez=None):   # sarım denetimi: üçgen normali köşe normaliyle aynı yöne baksın (parça başına)
-    for p in u.p:
-        V, N, T = p[0], p[1], p[3]; f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); c = V.mean(0)
-        yield float((np.einsum('ij,ij->i', f, V[T].mean(1)).sum()) - f.sum(0) @ c)
+def disa(V, N, T):   # sarım denetimi: oyunda arka yüz çizilmez. Kapalı parça hacmine, açık parça (cam, kabuk, yama) başın ortasına göre dışa bakar
+    t = np.unique(np.round(V * 1e6).astype(int), axis=0, return_inverse=True)[1].ravel()[T]; t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]; e = {tuple(x) for x in np.r_[t[:, :2], t[:, 1:], t[:, [2, 0]]].tolist()}
+    f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); c = V.mean(0) if sum((b, a) not in e for a, b in e) < 3 else np.array([0, .80, 0]); d = (f * (V[T].mean(1) - c)).sum() < 0
+    k = (np.einsum('ij,ij->i', f, N[T].mean(1)).sum() < 0) != d; return (-N if k else N), (T[:, ::-1] if d else T)
 
 # BSA4: 'BSA4', köşe u16, alt ağ u8, kutu 6×f32, konum u16×3, normal i8×3, uv u16×2, kat u8, göz ağırlığı u8, örnek noktası (azimut, yükseklik)
 # u16×2; alt ağ: tür u8, rgb u8×3, saydamlık/parlaklık/metal/ışıma u8×4, üçgen u16, dizin u16×3. Sarım Unity'nin (saat yönü ön yüz).
@@ -134,6 +134,7 @@ def azy(o): return np.degrees(np.arctan2(o[:, 0], o[:, 2])), o[:, 1]
 def topla(u):
     M = []; [M.append(p[4]) for p in u.p if p[4] not in M]; M.sort(key=lambda m: (m[2] < 1, m[0])); k = 0; A = [[] for _ in range(6)]; I = {m: [] for m in M}
     for V, N, U, T, m, kt, g, o in u.p:
+        N, T = disa(V, N, T)
         for a, x in zip(A, (V, N, U, kt, g, o)): a.append(x)
         I[m].append(T + k); k += len(V)
     return [np.concatenate(a) for a in A], [(m, np.concatenate(I[m])) for m in M]

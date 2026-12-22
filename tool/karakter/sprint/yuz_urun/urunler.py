@@ -129,7 +129,7 @@ def cam(u, D, P, mat, hucre, R=3, bom=.0025, on=0.):
     alan = (P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]).sum(); o = D(c, on + bom); u.ag(X, U, True, mat, (o, f(o)), ters=alan > 0)
 def ayna2(P): return P * [-1, 1]
 def sap(u, bas, en, boy, mat, ucmat=None, y=.840, h=.0035, kup=3.5, K=8, uv=None, kalin=1.):   # bas: çerçevedeki menteşe noktası (sağ); simetriği de kurulur
-    Q = [np.array(bas)] + [yan(a, yy, hh)[0] for a, yy, hh in ((58, y + .0005, h + .004), (74, y, h + .001), (90, y, h), (103, y - .006, h), (112, y - .024, h - .001), (117, y - .044, h - .001))]; g = np.clip(np.linspace(0, 1, 13) / .45, 0, 1); i0 = len(u.p)
+    Q = [np.array(bas)] + [yan(a, yy, hh)[0] for a, yy, hh in ((58, y + .0005, h + .004), (74, y, h + .001), (90, y, h), (103, y - .006, h), (112, y - .024, h - .001), (117, y - .044, h - .001))]; g = np.clip(np.linspace(0, 1, 13) / .24, 0, 1); i0 = len(u.p)
     f = lambda t: (en * (1 if t < .62 else 1 + .15 * kalin), boy * (1 - .25 * min(1, t / .6)) if t < .75 else boy * (.75 + .25 * kalin * float(sm(.75, .9, t))))
     u.kat = 'yok'; u.boru(Q, f, mat, 13, K, kup=kup, ust=(0, 1, 0), goz=g, uv=uv); u.ayna(i0)
 def gozluk(u): u.kat = 'yok'; u.goz = 0.

@@ -13,7 +13,7 @@ KA, KY, KA0, KA1, KY0, KY1 = 32, 36, -62., 62., .66, .885
 NOKTA = {'oyuncak': ((.682, .737, .763, .822, .861, .990), .050, .040), 'oyuncak_kadin': ((.682, .737, .763, .822, .861, .990), .050, .040),
          'oyuncak_guclu': ((.685, .727, .755, .811, .850, .954), .037, .030), 'oyuncak_uzun': ((.790, .845, .881, .950, .996, 1.114), .0435, .035),
          'kedi': ((.785, .848, .866, .930, .985, 1.07), .076, .050), 'tavsan': ((.785, .848, .862, .930, .985, 1.07), .076, .050), 'panda': ((.785, .848, .858, .931, .988, 1.07), .078, .050),
-         'robot': ((.745, .799, .835, .920, .968, 1.07), .070, .048), 'hamambocegi': ((.742, .789, .814, .893, .975, .998), .077, .044), 'hamambocegi_erkek': ((.742, .789, .814, .893, .975, .998), .077, .044)}
+         'robot': ((.745, .799, .835, .920, .968, 1.07), .070, .048), 'hamambocegi': ((.742, .789, .814, .893, .975, .998), .077, .044), 'hamambocegi_erkek': ((.742, .789, .814, .893, .975, .998), .077, .044), 'tuycuk': ((.505, .570, .604, .700, .806, .980), .0755, .058)}
 def _bvh(b, sec=None):
     import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
     V, T, _ = kafa.bas(b); A = adalar(V, T); k = np.ones(len(T), bool) if sec is None else np.isin(A, sec); return BVHTree.FromPolygons([Vector(v) for v in V], T[k].tolist(), all_triangles=True)
@@ -76,12 +76,13 @@ def mimik():
     return O
 KATLAR = ['ten', 'ust', 'alt', 'kas']
 def yaz():
+    M = {k: g for k, g in mimik().items() if g}; assert M, 'oyuncak.fbx şekil anahtarı taşımıyor (mimik.py): mimik alanı boş yazılırdı'
     i16 = lambda a: np.round(np.asarray(a) * Q).clip(-32767, 32767).astype('<i2').tobytes()
     with open(YOL, 'wb') as f:
         f.write(b'YAL1' + struct.pack('<BBB4f', len(NOKTA), NA, NY, Y0, Y1, 0, 0))
         for b in NOKTA:
             D, s, E0, E1 = beden(b); c, bo = kafa.bant(b); f.write(b.encode().ljust(20, b'\0') + struct.pack('<13f', s, *E0, *E1, *c, *bo) + i16(D)); print(b, round(s, 3), E1.round(4), np.abs(D).max().round(3))
-        M = {k: g for k, g in mimik().items() if g}; f.write(struct.pack('<BBB4f', len(M), KA, KY, KA0, KA1, KY0, KY1))
+        f.write(struct.pack('<BBB4f', len(M), KA, KY, KA0, KA1, KY0, KY1))
         for ad_, G in M.items():
             f.write(ad_.encode().ljust(20, b'\0') + struct.pack('<B', sum(1 << KATLAR.index(k) for k in G)))
             for k in KATLAR:
