@@ -1980,3 +1980,24 @@
      yuvarlak (UiOge Duz kenar).
    - birincil ve büyük Oyna düğmesinin koyu sarı alt dudağı CSS alt kenarıydı (yarıçap 14) ama doku köşesi 22/32 pt idi: alt köşede
      lacivert bir kıymık kalıyordu. Dudak artık dokuda (UiOge SariDudak: 14 pt köşe, 4 pt dudak, 3 doku pikseli/pt = 3× ekranda 1:1). */
+
+/* ===== 2026-12-22 Konsept 03 bitiş: DÜĞME SİSTEMİ (yasin: "buton komponent iyileştirmeleri de bitirilmeli"). Bu blok dosyanın sonunda
+   durur ve düğmelerin son sözüdür; önceki katmanlar (Stadyum Pop, Jole, faz 0, kalite turu) aynı seçicilerle eziliyordu.
+   Üç yüzey, hepsi UiOge.Dugme'den: birincil (sarı, dudaklı doku), ikincil (lacivert düz doku: sınıfsız, ikincil-kart, kucuk-dugme,
+   hayalet, deneme-birak, model-dugme, ikon-dugme) ve pasif (soluk doku). Kutuya renk, kenar, yarıçap verilmez (§12 düğme kutusu kuralı).
+   Boylar: birincil 56, ikincil 48, küçük ve simge 44 (dokunma alanı 44 altına inmez). Basılı: 2 pt aşağı + hafif ezilme (birincil ve
+   ikincil aynı), hareketi azaltta kıpırtı yok. Pasif: basılmaz, yazı %55. Seçili: çip (sarı yüzey + ✓) ve sekme şeridi kendi kuralında. */
+.dugme--cam, .dugme--cam:active { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 0; border-radius: 0;
+    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5px; padding-top: 10px; padding-bottom: 10px; }
+.dugme--cam { min-height: 48px; }
+.kucuk-dugme.dugme--cam { min-height: 44px; padding: 8px 14px 8px 14px; }
+.ikon-dugme.dugme--cam, .ikon-dugme.dugme--cam:active { width: 44px; height: 44px; min-height: 44px; min-width: 44px; padding: 0; align-items: center; justify-content: center; }
+.buyuk-yazi .ikon-dugme.dugme--cam { width: auto; height: auto; }
+.dugme--hayalet.dugme--cam, .dugme--hayalet.dugme--cam:active, .deneme-birak.dugme--cam, .model-dugme.dugme--cam { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 0; }
+.dugme--pasif.dugme--cam, .dugme--pasif.dugme--cam:active { translate: 0 0; scale: 1 1; }
+.dugme--pasif .dugme-yazi, .dugme--pasif .dugme-alt { color: rgba(255, 255, 255, 0.55); }
+.dugme--cam .dugme-yazi { color: rgb(255, 255, 255); }
+.dugme--cam .dugme-alt { color: var(--mu); }
+.dugme--birincil { min-height: 56px; }
+.dugme--cam:active, .dugme--birincil:active { translate: 0 2px; scale: 0.98 0.96; }
+.az-hareket .dugme--cam:active, .az-hareket .dugme--birincil:active { translate: 0 0; scale: 1 1; }

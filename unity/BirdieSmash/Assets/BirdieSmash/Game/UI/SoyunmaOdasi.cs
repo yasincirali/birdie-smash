@@ -115,7 +115,7 @@ namespace BirdieSmash.Game
             vitrinIm.RegisterCallback<WheelEvent>(e => { var v = root.vitrin; v.yakin = Mathf.Clamp(v.yakin * (1 + e.delta.y * .05f), Vitrin.YAKIN_MIN, Vitrin.YAKIN_MAX); YakinYaziTazele(); e.StopPropagation(); });   // iPad izleme dörtgeni / fare
             vitrinYazi = Yazi("", VitrinPx(12), "vitrin-yazi"); ust.Add(vitrinYazi);
             vitrinUst = ust; dolapIncele = false;
-            buyutDugme = new VisualElement(); buyutDugme.AddToClassList("dugme"); buyutDugme.AddToClassList("ikon-dugme"); buyutDugme.AddToClassList("vitrin-buyut");
+            buyutDugme = new VisualElement(); buyutDugme.AddToClassList("dugme"); buyutDugme.AddToClassList("ikon-dugme"); IkincilYuzey(buyutDugme); buyutDugme.AddToClassList("vitrin-buyut");
             buyutDugme.AddManipulator(new Clickable(() => DolapIncele(!dolapIncele))); ust.Add(buyutDugme); BuyutYaz();
             // 2026-10-26 (r13 incelemesi): yakın plan düğmeleri ve oklar tek bir alt sütunda (Yüz·Ayak·Tutuş üstte, oklar altta).
             // Eskiden ikisi ayrı ayrı mutlak konumdaydı (odak satırı alttan 60 pt); büyük yazıda "Raketi incele" iki satıra
@@ -127,11 +127,11 @@ namespace BirdieSmash.Game
             // Şimdi tek satır: ‹ ok · ortada üç odak düğmesi · ok ›. Vitrinin alt şeridi simetrik ve figürün önünde yalnız 44 pt kalır.
             vitrinOdak = Satir("vitrin-odak"); vitrinOdak.pickingMode = PickingMode.Ignore;
             var ok = Satir("vitrin-oklar"); ok.pickingMode = PickingMode.Ignore; alt.Add(ok);
-            var sol = new VisualElement(); sol.AddToClassList("dugme"); sol.AddToClassList("ikon-dugme"); sol.Add(Ikon(Ikonlar.Geri, 20, Color.white)); sol.AddManipulator(new Clickable(() => VitrinCevir(-1))); Erisim.Etiket(sol, L.T("Sola çevir"), "dugme"); ok.Add(sol);
+            var sol = new VisualElement(); sol.AddToClassList("dugme"); sol.AddToClassList("ikon-dugme"); IkincilYuzey(sol); sol.Add(Ikon(Ikonlar.Geri, 20, Color.white)); sol.AddManipulator(new Clickable(() => VitrinCevir(-1))); Erisim.Etiket(sol, L.T("Sola çevir"), "dugme"); ok.Add(sol);
             // 2026-11-08 (inceleme #3): ortadaki "Raketi incele / Oyuncuya dön" hapı kalktı; aynı geçiş üstteki oda seçicide
             // (Görünüm · Raket) ve rakete dokunmakta zaten var, iki yol aynı işi yapıyordu. Yerinde boşluk: oklar kenarda kalır.
             vitrinOdak.AddToClassList("vitrin-odak--orta"); ok.Add(vitrinOdak);
-            var sag = new VisualElement(); sag.AddToClassList("dugme"); sag.AddToClassList("ikon-dugme"); sag.Add(Ikon(Ikonlar.Ileri, 20, Color.white)); sag.AddManipulator(new Clickable(() => VitrinCevir(1))); Erisim.Etiket(sag, L.T("Sağa çevir"), "dugme"); ok.Add(sag);
+            var sag = new VisualElement(); sag.AddToClassList("dugme"); sag.AddToClassList("ikon-dugme"); IkincilYuzey(sag); sag.Add(Ikon(Ikonlar.Ileri, 20, Color.white)); sag.AddManipulator(new Clickable(() => VitrinCevir(1))); Erisim.Etiket(sag, L.T("Sağa çevir"), "dugme"); ok.Add(sag);
             OdakDugmeleriKur();
             // 2026-11-23 Dolap yuvaları (KarakterOdasi.YuvalarKur): kaplar dokunuşu geçirir, boşlukta sürükleme vitrini döndürür.
             yuvaSol = new VisualElement(); yuvaSol.AddToClassList("dolap-yuvalar"); yuvaSol.AddToClassList("dolap-yuvalar--sol"); yuvaSol.pickingMode = PickingMode.Ignore; ust.Add(yuvaSol);
