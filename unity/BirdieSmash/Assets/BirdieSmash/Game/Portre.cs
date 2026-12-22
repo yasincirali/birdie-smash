@@ -13,7 +13,11 @@ namespace BirdieSmash.Game
     public static class Portre
     {
         static readonly Vector3 YER = new Vector3(600, 0, 0);
-        const int BOY = 256, SINIR = 8, KBOY = 160, KSINIR = 80;
+        const int BOY = 256, SINIR = 8, KSINIR = 80;
+        // 2026-12-22 kalite turu (yasin TF 289: "genel kalite iyileştirmesi"): Dolap kartının resmi (.koz-resim, kartla gerilir) 3×
+        // ekranda ~255 px çiziliyordu, 160'lık doku ~1,6× büyütülüp yumuşuyordu (saç, şapka, yüz kartları). Kalite basamağına göre
+        // 240 / 200 / 160: üst basamakta 80 × 225 KB ≈ 18 MB (eskisi 8 MB), çizim süresi figür kurulumunda (FBX), piksel sayısında değil.
+        static int KBOY { get { return Kalite.Basamak == 2 ? 240 : Kalite.Basamak == 1 ? 200 : 160; } }
         static Transform kok; static Camera kam; static Light isik;
         static readonly Dictionary<string, RenderTexture> rt = new Dictionary<string, RenderTexture>();
         static readonly List<string> sira = new List<string>();
