@@ -24,26 +24,32 @@ namespace BirdieSmash.Game
         //    (ağır çekim + kamera kesmesi hareket kuralına girer).
         //  - Zamanlama: sayı arasının sonunda (sevinç bitince, servis kurulmadan .12 sn önce) başlar; maç saati tekrar boyunca durur,
         //    bitince kalan .12 sn akar ve servis kurulur. Süre uzar ama yalnız tekrarın kendisi kadar (≤ ~3,2 sn).
-        //  - Pencere: senin son vuruşundan TEKRAR_ONCE önce başlar, sayıdan TEKRAR_SONRA sonra (ya da vuruştan 1 sn sonra) biter;
-        //    0,55x oynar. Kamera: oyuncunun kort ortası tarafından, yan-ön 78°, 12° yukarıdan, ayaktan raket ucuna (yan çizgi
-        //    panolarının arkasından bakmaz, ayaklar kesilmez), oyuncuyu yumuşak izler.
+        //  - Kurgu (2026-12-22, yasin: "Sayı tekrar kesitleri de cool açı ve görselde olmalı gerçekçi açılarda olmalı", "profesyonel bir spor
+        //    yayınları kurgucusu gibi"): tek yan kamera ve tek hız yerine vuruşa göre iki çekim, kesme ve hız eğrisi. Kamera yerleri,
+        //    süreler ve hızlar Core/TekrarKurgu'da (saf C#, ölçümü tool/unity_test/TekrarOlc.cs); burada kayıt okunur, sonuç kameraya
+        //    yazılır. Toplam süre eski üst sınırın içinde (≤ 3,2 sn).
+        //  - Geçiş: canlıdan tekrara ve tekrardan canlıya marka renkli çapraz silme (yayınların "wipe"ı; BWF kılavuzunda zorunlu).
+        //    Örtme, sayı arasının son .17 sn'sinde canlı görüntünün üstünde akar: tekrarın süresine eklenmez. Çekimler arası düz kesme.
+        //  - Ses: silmede kısa hışırtı, temasta vuruş sesi kalın ve yavaş, düşüşte yer sesi. Yalnız ses; titreşim eklenmez.
         //  - Parlama ve ışık patlaması yok (yasin 19 Ara kuralı): yalnız iki ince mürekkep şerit, köşede "TEKRAR" ve "Geçmek için dokun".
         public const int TEKRAR_RALLI = 12, TEKRAR_MAC = 3, TEKRAR_ARA = 3;
-        public const float TEKRAR_HIZ = .55f;
-        const float TEKRAR_ONCE = .75f, TEKRAR_SONRA = .3f, TEKRAR_VURUS_SONRA = 1f;
+        const float TEKRAR_SONRA = .3f; public const float SILME = .17f;   // silmenin bir yarısı (örtme ya da açma), sn
         readonly AnlikTekrar tekrar = new AnlikTekrar();
-        bool tekrarBekle, tekrarKamVar; float tekrarVurusT = -1, tekrarSayiT = -1, tekrarT = -1, tekrarBas, tekrarSon, tekrarYon; int tekrarSay, tekrarSonSayi = -99;
-        Vector3 tekrarOdak; readonly List<LineRenderer> tekrarCizgi = new List<LineRenderer>();
+        bool tekrarBekle, tekrarTemas, tekrarDus; float tekrarVurusT = -1, tekrarSayiT = -1, tekrarT = -1, kayitT; int tekrarSay, tekrarSonSayi = -99, cekimNo; string tekrarVurusAd, tekrarAd;
+        TekrarKurgu.Kurgu kurgu; float silmeT = -1;   // silmeT: 0–1 örter, 1–2 açar, < 0 yok
+        readonly List<LineRenderer> tekrarCizgi = new List<LineRenderer>();
         public bool TekrarAktif { get { return tekrarT >= 0; } }
         public int TekrarNeden { get; private set; }   // 1 smaç, 2 uzun ralli
         public int TekrarRalli { get; private set; }
-        public float TekrarIlerleme { get { return TekrarAktif && tekrarSon > tekrarBas ? Mathf.Clamp01(tekrarT / (tekrarSon - tekrarBas)) : 0; } }
+        public float TekrarIlerleme { get { return TekrarAktif && kurgu != null && kurgu.sure > 0 ? Mathf.Clamp01(tekrarT / kurgu.sure) : 0; } }
+        public float Silme { get { return silmeT; } }
+        public string TekrarTani { get { return !TekrarAktif || kurgu == null ? "" : kurgu.tur + " · çekim " + (cekimNo + 1) + " " + kurgu.cekim[cekimNo].yer + " · kayıt " + (kayitT - kurgu.tVurus).ToString("F2") + " · süre " + kurgu.sure.ToString("F2"); } }
         public static bool TekrarZorla;   // yalnız ekran turu: ilk kazandığın sayıda tetikle (EkranTuruTekrar)
         int paylasRalli0, paylasSmac0;     // maç başındaki rekorlar (görsel kart "Yeni rekor" anı)
 
         void TekrarMacBasi()
         {
-            tekrarBekle = false; tekrarT = -1; tekrarSay = 0; tekrarSonSayi = -99; tekrarVurusT = -1; tekrarSayiT = -1;
+            tekrarBekle = false; tekrarT = -1; silmeT = -1; kurgu = null; tekrarSay = 0; tekrarSonSayi = -99; tekrarVurusT = -1; tekrarSayiT = -1;
             if (me != null && op != null && shuttle != null) tekrar.Kur(me.transform, op.transform, shuttle.transform);
             paylasRalli0 = Ayar.bestRally; paylasSmac0 = PlayerPrefs.GetInt("tuytop_smac_rekor", 0); PaylasAn = null;
         }
@@ -54,7 +60,7 @@ namespace BirdieSmash.Game
             if (!tekrar.Gecerli(me.transform, op.transform, shuttle.transform)) { tekrar.Kur(me.transform, op.transform, shuttle.transform); tekrarVurusT = -1; }
             tekrar.Kaydet(dt);
         }
-        void TekrarVurus(GameEvent e) { if (e.who == "me" && !e.serve && TekrarKayitta) tekrarVurusT = tekrar.Saat; }
+        void TekrarVurus(GameEvent e) { if (e.who == "me" && !e.serve && TekrarKayitta) { tekrarVurusT = tekrar.Saat; tekrarVurusAd = e.text ?? e.type; } }   // e.text: vuruşun kendi adı (Shuttle.vurus), e.type uçuş türü
         void TekrarSayi(GameEvent e)
         {
             var M = match; if (M == null || e.who != "me" || M.matchDone || !TekrarKayitta) return;
@@ -75,16 +81,27 @@ namespace BirdieSmash.Game
         {
             if (!tekrarBekle || TekrarAktif) return; var M = match;
             if (M == null || ekran != Ekran.Oyun || !M.between || M.matchDone) { tekrarBekle = false; return; }
+            if (silmeT < 0 && M.betweenT <= .12f + SILME) { silmeT = 0; sfx.TekrarGecis(); }   // örtme canlının üstünde başlar
             if (M.betweenT > .12f) return;
-            tekrarBekle = false;
-            float son = Mathf.Min(tekrarSayiT + TEKRAR_SONRA, tekrarVurusT + TEKRAR_VURUS_SONRA, tekrar.Son), bas = Mathf.Max(tekrar.Ilk, tekrarVurusT - TEKRAR_ONCE);
-            if (son - bas < .5f) return;
-            tekrarBas = bas; tekrarSon = son; tekrarT = 0; tekrarSay++; tekrarKamVar = false;
+            tekrarBekle = false; if (!KurguKur()) { silmeT = 1; return; }
+            tekrarT = 0; cekimNo = 0; kayitT = kurgu.cekim[0].bas; tekrarTemas = tekrarDus = false; tekrarSay++; silmeT = 1; CourtView.YakinUc(true);
             IzleriSil(true); tekrarCizgi.Clear();
             foreach (var lr in shuttle.GetComponentsInChildren<LineRenderer>()) if (lr.enabled) { lr.enabled = false; tekrarCizgi.Add(lr); }
-            fx.Temizle(); sfx.Tik(520); Yerel.Hap("tick");
-            tekrar.Uygula(tekrarBas);
+            fx.Temizle(); Yerel.Hap("tick");
+            tekrar.Uygula(kayitT);
         }
+        // Kayıttan kurgu: iki oyuncunun ve topun yolu tampondan okunur, kamera yerleri ve hız eğrisi Core'da çözülür. false: tampon yetmiyor.
+        bool KurguKur()
+        {
+            kurgu = null; int a = tekrar.KokNo(me.transform), b = tekrar.KokNo(op.transform), c = tekrar.KokNo(shuttle.Govde); if (a < 0 || b < 0 || c < 0) return false;
+            float son = Mathf.Min(tekrarSayiT + TEKRAR_SONRA, tekrar.Son); if (tekrarVurusT - .3f < tekrar.Ilk || son - tekrarVurusT < .2f) return false;
+            kurgu = TekrarKurgu.Kur(new TekrarKurgu.Girdi { tVurus = tekrarVurusT, tSayi = tekrarSayiT, ilk = tekrar.Ilk, son = son, vurus = tekrarVurusAd, asp = EkranOran,
+                ben = t => K(tekrar.Konum(a, t)), rakip = t => K(tekrar.Konum(b, t)), top = t => K(tekrar.Konum(c, t)) });
+            tekrarAd = tekrarVurusAd; return kurgu.cekim.Count > 0 && kurgu.sure > .5f;
+        }
+        static float EkranOran { get { return (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height); } }
+        static TekrarKurgu.V K(Vector3 v) { return new TekrarKurgu.V(v.x, v.y, v.z); }
+        static Vector3 U(TekrarKurgu.V v) { return new Vector3(v.x, v.y, v.z); }
         // İzler (raket yayı, aksesuar izleri): tekrar başlarken ve biterken silinir (figür kayıttaki ilk pozuna sıçrarken uzun
         // çizgi bırakmasın); tekrar boyunca yayım kapalı, bitince eski hâline döner (raket yayını Show her karede kendisi yazar).
         readonly List<KeyValuePair<TrailRenderer, bool>> tekrarIz = new List<KeyValuePair<TrailRenderer, bool>>();
@@ -100,7 +117,7 @@ namespace BirdieSmash.Game
         public void TekrarAtla() { if (TekrarAktif) TekrarBitir(); }
         void TekrarBitir()
         {
-            if (!TekrarAktif) return; tekrarT = -1;
+            if (!TekrarAktif) return; tekrarT = -1; if (silmeT < 1) silmeT = 1; CourtView.YakinUc(false);   // geçilince de sahne örtünün altında değişir
             tekrar.SonCanli(); IzleriSil(false);
             foreach (var lr in tekrarCizgi) if (lr != null) lr.enabled = true; tekrarCizgi.Clear();
             input.Reset();
@@ -110,23 +127,33 @@ namespace BirdieSmash.Game
         {
             if (!TekrarAktif) return false;
             if (ekran != Ekran.Oyun || match == null) { TekrarBitir(); return false; }
-            if (!paused) tekrarT += dt * TEKRAR_HIZ;
-            float t = tekrarBas + tekrarT; if (t >= tekrarSon) { TekrarBitir(); return false; }
-            tekrar.Uygula(t); return true;
+            if (!paused)
+            {   // ekran süresi → kayıt süresi: çekimin o andaki hızı (küçük adımlarla: vuruş donması ve temas eğrisi kare hızından bağımsız)
+                tekrarT += dt; int adim = Mathf.Clamp(Mathf.CeilToInt(dt / .004f), 1, 24);
+                for (int i = 0; i < adim; i++)
+                {
+                    var c = kurgu.cekim[cekimNo]; kayitT += dt / adim * TekrarKurgu.Hiz(kurgu, c, kayitT);
+                    if (kayitT >= c.son) { if (cekimNo + 1 >= kurgu.cekim.Count) { TekrarBitir(); return false; } cekimNo++; kayitT = kurgu.cekim[cekimNo].bas; }
+                }
+                // sesler: temas yalnız ilk çekimde (ikinci çekim aynı anı yeniden gösterir), düşüş bir kez
+                if (!tekrarTemas && kayitT >= kurgu.tVurus) { tekrarTemas = true; sfx.TekrarVurus(tekrarAd); }
+                if (!tekrarDus && cekimNo > 0 && kayitT >= kurgu.tDus) { tekrarDus = true; if (kurgu.dus.y < .3f) sfx.Floor(false); }
+                if (silmeT < 0 && kurgu.sure - tekrarT <= SILME) { silmeT = 0; sfx.TekrarGecis(); }   // çıkış örtmesi tekrarın son anında
+            }
+            tekrar.Uygula(kayitT); return true;
         }
-        void TekrarKamera(float dt, ref Vector3 p, ref Quaternion q, ref float tv)
+        // Silmenin saati (her kare, Update sonunda): örtme 0→1, sahne değişince 1→2, sonra kapanır.
+        void SilmeYurut(float dt)
         {
-            if (!TekrarAktif || me == null) return;
-            var w = me.transform.position; var odak = new Vector3(w.x, .95f + Mathf.Max(0, w.y) * .5f, w.z);
-            if (!tekrarKamVar) { tekrarKamVar = true; tekrarOdak = odak; tekrarYon = w.x >= 0 ? -1 : 1; }   // kort ortası tarafından (dünya x 0 = orta çizgi)
-            tekrarOdak = Vector3.Lerp(tekrarOdak, odak, 1 - Mathf.Exp(-dt * 5));
-            // r460: 5,6 m ve 21° yarım açıda figür ekranı dolduruyordu (dikey ekranda yatay görüş ~1,9 m), fileye yakın oyuncuda
-            // kamera file düzlemini geçip ağın arkasından bakıyordu. Şimdi 6,8 m, 22° yarım açı, 18° yukarıdan (tavan yerine kort
-            // zemini ve ayak gölgesi); neredeyse tam yandan (yön 80°) ve kamera hep kendi yarı sahamızda (dünya z ≤ −0,7).
-            const float ACI = 80 * Mathf.Deg2Rad, YUKSEK = 18 * Mathf.Deg2Rad, UZAK = 6.8f;
-            var yon = new Vector3(tekrarYon * Mathf.Sin(ACI), 0, Mathf.Cos(ACI));   // + z: fileye doğru (oyuncunun önü)
-            p = tekrarOdak + yon * UZAK + Vector3.up * (UZAK * Mathf.Tan(YUKSEK)); p.z = Mathf.Min(p.z, -.7f);
-            q = Quaternion.LookRotation(tekrarOdak - p, Vector3.up); tv = Mathf.Tan(22 * Mathf.Deg2Rad);
+            if (silmeT < 0) return; if (ekran != Ekran.Oyun) { silmeT = -1; return; } if (paused) return;
+            if (silmeT == 1 && (tekrarBekle || TekrarAktif && cekimNo > 0 && kurgu.sure - tekrarT <= SILME)) return;   // tam örtülü bekler: sahne birazdan değişecek
+            silmeT = silmeT < 1 ? Mathf.Min(1, silmeT + dt / SILME) : silmeT + dt / SILME; if (silmeT >= 2) silmeT = -1;
+        }
+        void TekrarKamera(ref Vector3 p, ref Quaternion q, ref float tv, ref float kay, ref bool cekimde)
+        {
+            if (!TekrarAktif || kurgu == null) return;
+            TekrarKurgu.V kp, kb; TekrarKurgu.Kamera(kurgu, kurgu.cekim[cekimNo], kayitT, out kp, out kb, out tv);
+            p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); kay = 0; cekimde = true;
         }
 
         // ================= 2. Patron giriş sahnesi =================

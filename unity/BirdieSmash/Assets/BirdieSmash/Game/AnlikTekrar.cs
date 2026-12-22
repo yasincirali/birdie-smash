@@ -77,6 +77,17 @@ namespace BirdieSmash.Game
                 else { t.localPosition = Vector3.Lerp(p[oa + i], p[ob + i], f); t.localRotation = Quaternion.Slerp(q[oa + i], q[ob + i], f); }
             }
         }
+        // Görünüm kökünün t zamanındaki yeri (2026-12-22, yayın kurgusu kamerayı kayıttan önceden çözer: Core/TekrarKurgu). Hiçbir
+        // dönüşüme yazmaz. a kökünün indisi KokNo ile bir kez bulunur.
+        public int KokNo(Transform t) { for (int i = 0; i < n; i++) if (dugum[i] == t) return i; return -1; }
+        public Vector3 Konum(int no, float t)
+        {
+            if (say == 0 || no < 0 || no >= n) return Vector3.zero;
+            if (t <= Ilk) return p[bas * n + no]; if (t >= Son) return p[(bas + say - 1) % KARE * n + no];
+            int lo = 0, hi = say - 1; while (hi - lo > 1) { int m = (lo + hi) >> 1; if (zt[(bas + m) % KARE] <= t) lo = m; else hi = m; }
+            int a = (bas + lo) % KARE, b = (bas + hi) % KARE; float d = zt[b] - zt[a];
+            return Vector3.Lerp(p[a * n + no], p[b * n + no], d > 1e-5f ? Mathf.Clamp01((t - zt[a]) / d) : 0);
+        }
         // Oynatma sonunda canlı görünüme dönüş: son canlı kare (kayıt tekrar sürerken durur) her düğüme geri yazılır; görünüm kodu
         // her karede yazmadığı düğümler de (aksesuar, disk ölçeği) tekrar öncesindeki hâlinde kalsın.
         public void SonCanli() { if (say > 0) Uygula(Son); }

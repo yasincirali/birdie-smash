@@ -25,6 +25,7 @@ namespace BirdieSmash.Game
         public const float G = 3.2f, L = .066f * G, Rt = .032f * G, Rb = .012f * G, Rc = .0135f * G;
         public static bool SLICE_TAKLA = true;
         static readonly Color RAKIP_IZ = new Color(.914f, .608f, 1f);   // Hud.RAKIP_HUD #E99BFF; rakibin smaç izi (2026-11-15)
+        public Transform Govde { get { return body; } }   // 2026-12-22: tekrar kurgusu topun yerini kayıttan bu düğümle okur
         Transform body; GameObject lines; readonly GameObject[] ghosts = new GameObject[3]; Material[] ghostM = new Material[3];
         Transform shadow; Material shadowM; LineRenderer trail, hLine, gLine, ring, ringS, prevRing, prevX1, prevX2; Transform ringFill, ringNokta; Material ringFillM, ringNoktaM, ringSM, prevM; LineRenderer erIc, erDis, ayakL, ayakR; Material ayakM, ayakDolguM; Transform ayakDolguL, ayakDolguR;
         readonly List<Vector3> trailPts = new List<Vector3>(); readonly List<float> trailT = new List<float>();

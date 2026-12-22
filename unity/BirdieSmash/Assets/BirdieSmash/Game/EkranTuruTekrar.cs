@@ -2,8 +2,8 @@
 // #4, #9, #11, yasin "Hepsine başla"). Doğrulama kanıtı: PR'a giden kareler ve tekrar.txt.
 //  1. Sonuç kartı: Tur 1 finali 21–17 kazanılmış sayılır (EkranBitir), maç sonu kartı Paylaş simgesiyle çekilir, sonra kartın
 //     kendisi Türkçe ve Japonca PNG olarak (sonuc_karti_<dil>.png, 1080 × 1350) yazılır. Paylaş sayfası açılmaz (iOS değil).
-//  2. Anlık tekrar: GameRoot.TekrarZorla ile ilk kazandığın sayıda tetiklenir (bot oynar); tekrar sürerken dört kare, tekrar
-//     bitince canlı oyuna dönüş karesi. Tampon düğüm sayısı ve süre rapora.
+//  2. Anlık tekrar: GameRoot.TekrarZorla ile kazandığın her sayıda tetiklenir (bot oynar); her vuruş türünden (smaç, sıçrayarak,
+//     file önü, ralli) bir kez altı kare, ilk tekrar bitince canlı oyuna dönüş karesi. Tampon düğüm sayısı ve süre rapora.
 //  3. Patron girişi: Tur 2 finali ilk kez (yürüyüş + VS kartı, dört kare) ve ikinci kez (kısa sürüm, bir kare).
 using System.Collections;
 using System.IO;
@@ -40,23 +40,30 @@ namespace BirdieSmash.Game
             File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
             // ---- 2. anlık tekrar ----
             GameRoot.TekrarZorla = true; root.StartMatch(false, false, false); botAcik = true;
-            {
-                float t0 = Time.realtimeSinceStartup; while (!root.TekrarAktif && Time.realtimeSinceStartup - t0 < 240) yield return null;
-                if (!root.TekrarAktif) sb.AppendLine("tekrar: 240 sn'de tetiklenmedi (skor " + root.match.sc[0] + "–" + root.match.sc[1] + ")");
-                else
+            {   // 2026-12-22 yayın kurgusu: her vuruş türünden bir tekrar (en çok 6 tekrar, 300 sn); silme, iki çekimin başı ve sonu
+                float t0 = Time.realtimeSinceStartup; var gorulen = new System.Collections.Generic.HashSet<string>(); int say = 0;
+                while (say < 6 && gorulen.Count < 4 && Time.realtimeSinceStartup - t0 < 300)
                 {
-                    sb.AppendLine("tekrar: başladı · neden " + root.TekrarNeden + " · ralli " + root.TekrarRalli + " · skor " + root.match.sc[0] + "–" + root.match.sc[1]);
-                    float[] es = { .08f, .35f, .6f, .9f }; int n = 0;
-                    foreach (var e in es)
+                    while (!root.TekrarAktif && root.ekran == Ekran.Oyun && Time.realtimeSinceStartup - t0 < 300) yield return null;
+                    if (!root.TekrarAktif) break; say++;
+                    string tani = root.TekrarTani, tur = tani.Split(' ')[0]; bool yeni = gorulen.Add(tur);
+                    sb.AppendLine("tekrar " + say + ": " + tur + " · neden " + root.TekrarNeden + " · ralli " + root.TekrarRalli + " · skor " + root.match.sc[0] + "–" + root.match.sc[1] + (yeni ? "" : " · görüldü, kare yok"));
+                    if (!yeni) root.TekrarAtla();
+                    else
                     {
-                        float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < e && Time.realtimeSinceStartup - t1 < 60) yield return null;
-                        if (!root.TekrarAktif) break;
-                        yield return Cek("tekrar_" + (++n)); sb.AppendLine("  kare " + n + ": " + root.HudKatman.TekrarTani);
+                        float[] es = { .02f, .2f, .36f, .55f, .75f, .92f }; int n = 0;
+                        foreach (var e in es)
+                        {
+                            float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < e && Time.realtimeSinceStartup - t1 < 60) yield return null;
+                            if (!root.TekrarAktif) break;
+                            yield return Cek("tekrar_" + tur + "_" + (++n)); sb.AppendLine("  kare " + n + ": " + root.HudKatman.TekrarTani);
+                        }
                     }
                     float t2 = Time.realtimeSinceStartup; while (root.TekrarAktif && Time.realtimeSinceStartup - t2 < 60) yield return null;
-                    yield return Bekle(3); yield return Cek("tekrar_sonra_canli");
+                    if (say == 1) { yield return Bekle(3); yield return Cek("tekrar_sonra_canli"); }
                     sb.AppendLine("  tekrar bitti · maç sürüyor " + (root.ekran == Ekran.Oyun));
                 }
+                if (say == 0) sb.AppendLine("tekrar: 300 sn'de tetiklenmedi (skor " + root.match.sc[0] + "–" + root.match.sc[1] + ")");
             }
             botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
             File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
