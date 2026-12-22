@@ -172,7 +172,7 @@ namespace BirdieSmash.Game
             float om = x[Durus.OMZ] + rk.ek[Durus.OMZ] + nef * 1.2f; if (kKol[0].parent != null && kKol[3].parent != null) { kKol[0].parent.rotation = Quaternion.AngleAxis(-om, dfw) * kKol[0].parent.rotation; kKol[3].parent.rotation = Quaternion.AngleAxis(om, dfw) * kKol[3].parent.rotation; }
 
             // ---- baş: rakibe bakış + duruşun açısı ----
-            if (kHead != null)
+            if (kHead != null && bakEksen != null)
             {
                 bakW = Mathf.Clamp01(x[Durus.BAK]); if (rk.ilk || donuk) bakIlk = true; BakisUygula(bak, donuk ? 1 / 30f : dt, false);
                 float bx = x[Durus.BX] + rk.ek[Durus.BX], by = x[Durus.BY] + rk.ek[Durus.BY], bz = x[Durus.BZ] + rk.ek[Durus.BZ]; Vector3 yf = bakEksen != null ? Vector3.ProjectOnPlane(bakEksen.forward, up).normalized : dfw, yr = Vector3.Cross(up, yf);
