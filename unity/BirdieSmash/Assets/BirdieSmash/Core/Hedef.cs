@@ -48,6 +48,7 @@ namespace BirdieSmash.Core
                 return b;
             }
             if (Array.IndexOf(Kozmetik.KAT, kat) < 0) return b;
+            if (kat == Kozmetik.YUZ && Kozmetik.Bul(kat, id) == null && Kozmetik.Bul(Kozmetik.BIYIK, id) != null) b.kat = kat = Kozmetik.BIYIK;   // 2026-12-22 bıyık kategorisi ayrıldı: eski hedef kaybolmasın
             var o = Kozmetik.Bul(kat, id); if (o == null) return b;
             b.ad = o.ad; b.fiyat = o.fiyat; b.gecerli = Yapilir(Kozmetik.Durum(g, kat, id, secili != null ? secili(kat) : null)) && o.fiyat > 0;
             return b;
