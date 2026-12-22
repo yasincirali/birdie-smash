@@ -45,8 +45,9 @@ namespace BirdieSmash.Game
               var dsy = Yazi(dy, 14, "soluk"); dsy.AddToClassList("dunya-sira"); Erisim.Etiket(dsy, dy, "metin"); c.Add(dsy);
               DunyaSiraAkit(dsy, ds); }
             // Career.Line satırı kalktı (fikir 22:10 #2): aynı maç başlık altında, tur kartında, maç kartında ve düğmede dört kez yazıyordu.
-            c.Add(KariyerSiradaki(p, sira));
+            // 2026-12-22 Konsept 03 faz 2: seçili turun bandı ve maç programı önce, sıradaki maç kartı (Oyna) altında (konsept 01).
             turAltKap = new VisualElement(); c.Add(turAltKap); TurAltKur(turAltKap, kariyerTur, sira);
+            c.Add(KariyerSiradaki(p, sira));
             turKutular = TurKutular(kariyerTur, sira); c.Add(turKutular);
         }
 
