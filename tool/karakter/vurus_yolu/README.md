@@ -11,9 +11,12 @@ python3 eniyi.py <klipler> 450 guclu,uzun       # → yol_<klip>@g.npy, @u.npy
 python3 paketle.py                              # → Resources/karakter/vurus_yolu.bytes
 bash kos.sh ugb once; bash kos.sh uygb sonra    # bugünkü zincir ve yeni zincir
 python3 nokta2.py once atlet; ET=_once python3 kafa.py atlet    # raket, el, ön kolun kafatasına en yakın uzaklığı
+KIYAS=once,sonra python3 aci.py atlet           # bilek ve omuz açıları, kare başına dönüş (insan sınırıyla)
 python3 ezolc.py afro,cp_disko                  # saçın içinde kalan derinlik, ezilmeden sonra
 ```
 
+Tablo yalnız raketin, elin ya da ön kolun başa girdiği kliplere yazılır; önce tablosuz ölç (`kos.sh ugb once`, `kafa.py`), gereken klipleri çalıştır.
+
 Eniyileme kare başına yedi sayı arar: el kayması (kol boyu), dirsek dönüşü, el dönüşü. Raket kafatasından 3 cm, el 1,2 cm, ön kol 3,5 cm
-uzak durur; bilek AAOS sınırında kalır, gövdeye girilmez, ikinci fark cezası hareketi yumuşak tutar. Temas karesi ve bir komşusu sıfırdır.
+uzak durur; bilek AAOS sınırında, omuz geriye en çok 35-50° açılır, gövdeye girilmez, ikinci fark cezası hareketi yumuşak tutar. Temas karesi ve bir komşusu sıfırdır.
 Yeni ya da değişen klipte `eniyi.py` yeniden çalıştırılmalı, tablo klip karesine bağlıdır.

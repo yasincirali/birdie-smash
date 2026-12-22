@@ -13,6 +13,7 @@ def ft(a,b):   # FromToRotation (n,3)
 import re
 _c=open(os.path.join(KOKD,'unity','BirdieSmash','Assets','BirdieSmash','Core','Match.cs')).read(); _i=_c.index('CLIP_HIT = new')
 HIT={a:float(b) for a,b in re.findall(r'\{"(\w+)",([\d.]+)f\}',_c[_i:_c.index('};',_i)])}
+YON=-1   # sol elli çerçevede ön = -(yukarı × sağ)
 class Klip:
     def __init__(s,t,ad,et='ust'):
         m=mod(t); cl=m.meta['clips']; n=0
@@ -39,11 +40,14 @@ class Klip:
             s.gov.append(np.array([m.kemik(b,F)[:3,3] for b in('pelvis','spine_02','spine_03','neck_01')])@FZ)
         for k in('ra','el','B','bil','gov'): setattr(s,k,np.array(getattr(s,k)))
         s.S=s.P['upperarm_r'];s.E=s.P['lowerarm_r'];s.H=s.P['hand_r'];s.RH=s.R['hand_r']; s.la=np.linalg.norm(s.E-s.S,axis=1);s.lb=np.linalg.norm(s.H-s.E,axis=1); s.L=float((s.la+s.lb).mean())
+        u=nr(s.gov[:,3]-s.gov[:,1]); r=s.S-s.P['upperarm_l']; r=nr(r-u*(r*u).sum(1,keepdims=True)); s.tu,s.tr,s.tf=u,r,np.cross(u,r)*YON   # gövde çerçevesi: yukarı, sağ, ön
         s.olc=np.linalg.norm(C0[:3,:3],axis=0).mean()
         s.hit=HIT.get(ad); s.hf=None if s.hit is None else s.hit*(N-1)
     def coz(s,p):   # p (n,7)
         T=s.H+p[:,:3]*s.L; D=T-s.S; dn=np.linalg.norm(D,axis=1); L=np.clip(dn,abs(s.la-s.lb)+1e-3,s.la+s.lb-1e-3); u=D/dn[:,None]; k0=s.E-(s.S+s.H)*.5; k0=k0-u*(k0*u).sum(1,keepdims=True); k0=nr(k0); k=np.einsum('nij,nj->ni',rv(u*p[:,3:4]),k0)
         ca=np.clip((s.la**2+L**2-s.lb**2)/(2*s.la*L),-1,1); E=s.S+u*(s.la*ca)[:,None]+k*(s.la*np.sqrt(1-ca*ca))[:,None]; H=s.S+u*L[:,None]; RH=rv(p[:,4:7])@s.RH; return E,H,RH,D,dn
+    def omuz(s,E):   # üst kolun arkaya kaçması: 0 altı serbest. Kol aşağıdayken 50°, omuz hizası ve üstünde yana göre 35-40° geriye izin
+        h=nr(E-s.S); y=(h*s.tu).sum(1); ar=-(h*s.tf).sum(1); g=np.clip((y+.5)/.4,0,1); return ar-((1-g)*.75+g*(.70*np.maximum(0,(h*s.tr).sum(1))+.15))
     def bosluk(s,W):   # dünya noktaları (n,m,3) → kafatasına uzaklık (m)
         q=np.einsum('nij,nmj->nmi',s.B[:,:3,:3],W)+s.B[:,None,:3,3]-MR; r=np.linalg.norm(q,axis=2); return (r-kitap.S(q/np.maximum(r,1e-6)[...,None]))*s.olc, q[...,1]/np.maximum(r,1e-6)
     def bilek(s,E,H,RH):
