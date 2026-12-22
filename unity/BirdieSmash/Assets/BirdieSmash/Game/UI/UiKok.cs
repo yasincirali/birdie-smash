@@ -1082,14 +1082,14 @@ namespace BirdieSmash.Game
         // dışında. Tek painter2D öğesi, 36 tane, saniyede ~15 çizim; Kalite.Hareket() çağrılmaz (kar menüyü 120 Hz'de tutmasın, pil).
         // Taneler sıra numarasından türetilir (rastgele yok, ayırma yok): her biri kendi hızıyla düşer, hafifçe yana salınır, alta
         // varınca üstten yeniden girer. Dönem dışında öğe gizli kalır ve zamanlayıcı yalnız koşula bakar.
-        VisualElement kar; const int KAR_N = 36;
+        VisualElement kar; const int KAR_N = 36; bool karDene; public void KarDene(bool ac) { karDene = ac; }   // yalnız ölçüm dalı
         void KarKur()
         {
             kar = new VisualElement(); kar.AddToClassList("tam"); kar.pickingMode = PickingMode.Ignore; kar.style.display = DisplayStyle.None;
             kar.generateVisualContent += KarCiz; zemin.Add(kar);
             kar.schedule.Execute(() =>
             {
-                bool ac = !Ayar.reduce && !EkranTuru.Acik && !kok.ClassListContains("koyu") && Etkinlik.Yilbasi(System.DateTime.Now);
+                bool ac = karDene || !Ayar.reduce && !EkranTuru.Acik && !kok.ClassListContains("koyu") && Etkinlik.Yilbasi(System.DateTime.Now);
                 var d = ac ? DisplayStyle.Flex : DisplayStyle.None; if (kar.style.display.value != d) kar.style.display = d;
                 if (ac) kar.MarkDirtyRepaint();
             }).Every(66);
