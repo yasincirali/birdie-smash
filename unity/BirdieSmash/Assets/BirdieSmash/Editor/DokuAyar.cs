@@ -50,7 +50,7 @@ namespace BirdieSmash.EditorTools
                 if (ad.EndsWith("_mg")) return new Hedef { sinif = "maske", bicim = TextureImporterFormat.ASTC_6x6, boy = 512, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
                 // 2026-12-22 (yasin TF 289: "genel kalite iyileştirmesi"): Sprint'in atlası, boyası, saç telleri ve forma baskısı ince çizgi taşır;
                 // 6×6 blok telleri ve dikişleri eritiyordu. 5×5 = doku başına +~270 KB (1024, mip'li); diğer modeller düz hücreli, 6×6'da kalır.
-                if (ad == "oyuncak_govde" || ad == "oyuncak_guclu_govde" || ad == "oyuncak_uzun_govde" || ad == "oyuncak_boya" || ad == "oyuncak_kadin_govde" || ad == "oyuncak_kadin_boya" || ad == "oyuncak_sac" || ad == "oyuncak_baski" || ad.StartsWith("oyuncak_sprint_") || ad == "oyuncak_dolap_sac")
+                if (ad == "oyuncak_govde" || ad == "oyuncak_guclu_govde" || ad == "oyuncak_uzun_govde" || ad == "oyuncak_boya" || ad == "oyuncak_kadin_govde" || ad == "oyuncak_kadin_boya" || ad == "oyuncak_sac" || ad == "oyuncak_baski" || ad.StartsWith("oyuncak_sprint_") || ad == "oyuncak_dolap_sac" || ad.StartsWith("forma_"))   // forma_<desen>: 1024 × 512 maske, dikiş ve file çizgisi taşır (~450 KB, yalnız giyilen yüklenir)
                     return new Hedef { sinif = "karakter", bicim = TextureImporterFormat.ASTC_5x5, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 2 };
                 return new Hedef { sinif = "karakter", bicim = TextureImporterFormat.ASTC_6x6, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
             }
