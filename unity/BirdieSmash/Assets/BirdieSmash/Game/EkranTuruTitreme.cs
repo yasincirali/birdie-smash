@@ -80,6 +80,16 @@ namespace BirdieSmash.Game
                     ofs += 1.37f; sv.scrollOffset = new Vector2(0, ofs); yield return null; adim++;
                     foreach (var t in ic) { if (t.panel == null) continue; var r = t.worldBound; var d = r.position - cc.worldBound.position - rel[t]; enSap = Mathf.Max(enSap, d.magnitude); float py = r.y * pp; top++; if (Mathf.Abs(py - Mathf.Round(py)) > .01f) kes++; }
                 }
+                // yavaş kaydırma (sürükleme gibi mutlak konum, kare başı 0,15 pt) ve eylemsiz yavaşlama (ScrollView gibi: konum += hız, hız × 0,94;
+                // konum her kare scrollOffset'ten geri okunur, yuvarlama birikirse burada görünür)
+                {
+                    sv.scrollOffset = Vector2.zero; yield return Bekle(3); var t0 = ic.Count > 0 ? ic[0] : null; float y0 = t0 != null ? t0.worldBound.y : 0, onceY = y0; int adimKare = 0; float enAtla = 0;
+                    for (int f = 1; f <= 60; f++) { sv.scrollOffset = new Vector2(0, f * .15f); yield return null; if (t0 == null) continue; float y = t0.worldBound.y; float d = Mathf.Abs(y - onceY) * pp; if (d > .01f) adimKare++; enAtla = Mathf.Max(enAtla, d); onceY = y; }
+                    float yavasYol = t0 != null ? (y0 - t0.worldBound.y) : 0;
+                    sv.scrollOffset = Vector2.zero; yield return Bekle(3); float hiz = 18, beklenen = 0; int kare = 0;
+                    while (hiz > .02f && kare < 240) { beklenen += hiz; sv.scrollOffset = new Vector2(0, sv.scrollOffset.y + hiz); hiz *= .94f; kare++; yield return null; }
+                    rap.AppendLine("titreme " + ad + " " + hz + " Hz yavaş · 60 kare × 0,15 pt: yol " + yavasYol.ToString("0.00") + " pt (beklenen 9,00) · yer değiştiren kare " + adimKare + " · kare başı en büyük sıçrama " + enAtla.ToString("0.00") + " px · yavaşlama: yol " + sv.scrollOffset.y.ToString("0.00") + " pt (yuvarlamasız " + beklenen.ToString("0.00") + ") · " + kare + " kare");
+                }
                 rap.AppendLine("titreme " + ad + " " + hz + " Hz kaydırma · " + ic.Count + " yazı · " + adim + " kare · içeriğe göre en çok sapma " + enSap.ToString("0.00") + " pt · ekran pikselinde kesirli dikey konum %" + (top > 0 ? 100f * kes / top : 0).ToString("0"));
                 sv.scrollOffset = Vector2.zero; yield return Bekle(10);
             }
@@ -126,6 +136,16 @@ namespace BirdieSmash.Game
             yield return TitremeSekme("oyna", Sekme.Oyna, null);
             yield return TitremeSekme("dolap", Sekme.Soyunma, null);
             Kalite.TestHedef = 0;
+            // Kahraman smaç pozu (temas anı, u .50): önden (yön 0) ve bantta kullanılan üç çeyrek (yön 40), iki model, dört smaç hareketi.
+            string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ);
+            foreach (var mdl in new[] { "oyuncak|atlet", "kedi|" })
+                foreach (var sm in new[] { "duz", "yay", "makas", "donerek" })
+                    foreach (var yon in new[] { 0f, 40f })
+                    {
+                        var par = mdl.Split('|'); Kahraman.TestYon = yon; var g = KhGor(par[0], par[1]);
+                        var t = KhCiz("titreme_kahraman_" + par[0] + "_" + sm + "_yon" + (int)yon, () => Kahraman.Deneme(g, Kahraman.Poz.Smac, sm)); if (t != null) Destroy(t); yield return null;
+                    }
+            Kahraman.TestYon = float.NaN; Ayar.model = m0; foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value;
         }
     }
 }

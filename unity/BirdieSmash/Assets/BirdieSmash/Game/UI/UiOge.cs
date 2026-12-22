@@ -456,6 +456,9 @@ namespace BirdieSmash.Game
                 // 2026-12-22 (yasin: "titreme var yazılarda"; ölçüm r564: sayfa dururken hiçbir yazı kıpırdamıyor, 60 ve 120 Hz'de 0 pt,
                 // ama kaydırırken yazıların %97'si ekran pikselinin arasına düşüyordu). Kayma ekran pikseline yuvarlanır: yazı her karede
                 // tam piksel adımıyla kayar, harf kenarları kare kare farklı örneklenip parıldamaz. Yuvarlanan değer bir kez daha gelir, geçer.
+                // Yalnız çizilen kabı yuvarlamak tutmuyor: ScrollView scrollOffset atadıktan sonra kabı kendi değeriyle bir kez daha yerleştiriyor.
+                // Eylemsiz kaymanın hızı ScrollView'da ayrı tutulur, yuvarlamadan etkilenmez; sürüklemede konum parmağın mutlak yerinden gelir
+                // (birikme yok). Kayıp en çok yarım ekran pikseli (3x telefonda 0,17 pt), yavaşlamanın son birkaç karesinde.
                 var pn = sv.panel; float pw = pn != null ? pn.visualTree.layout.width : 0, pp = pw > 1 ? Screen.width / pw : 0;   // panel noktası başına ekran pikseli (Duyarli ile aynı)
                 if (pp > 0 && !float.IsNaN(v)) { float yv = Mathf.Round(v * pp) / pp; if (Mathf.Abs(yv - v) > .001f) { sv.verticalScroller.value = yv; return; } }
                 Kalite.Hareket();   // parmak kalktıktan sonra süren eylemsiz kayma da yüksek hızda (Kalite)
