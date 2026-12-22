@@ -1,0 +1,97 @@
+// Ekran turu: akıcılık ölçümü (2026-12-22, yasin: "bir agent da uygulama menü ve oyun içi akıcılığı denetlesin, iyileştirmeleri
+// yapsın"). `ekran/kisa-perf-*` dalı → `-bskip perf`. Tam turdaki PerfTuru'nun kısa ve ayrıntılı kardeşi; "akici ..." satırları.
+//  1) Takılma: sayfanın İLK açılışında en uzun kare (kupa vitrini, kariyer, soyunma, arkadaş, günün maçı, diğer modlar) ve menü
+//     kahramanı çizilirken en uzun kare. Yazılım GL'de kare zaten uzun: satır en uzun kareyi o ekranın ortancasıyla birlikte yazar.
+//  2) Kar açıkken ve kapalıyken menü karesi.
+//  3) Ralli çizim yükü: üçgen, köşe, çizim çağrısı, SetPass (ProfilerRecorder; GPU'dan bağımsız, telefonda da aynı sayılar) her şey
+//     açıkken ve parçalar tek tek gizliyken: fark o parçanın payıdır (oyuncular, hakemler, hakem gölgesi, kort + tribün).
+//  4) Maç sonu kare başı çöp: arayüz (Hud) açık/kapalı, oyuncular açık/kapalı → 13 KB/karenin kaynağı.
+// Kare görüntüsü yok. Yalnız -bsekran ile çalışır, oyuncuda hiç kurulmaz.
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using Unity.Profiling;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class EkranTuru
+    {
+        static readonly string[] PF_AD = { "Triangles Count", "Vertices Count", "Draw Calls Count", "SetPass Calls Count" };
+        static readonly string[] PF_TR = { "üçgen", "köşe", "çizim", "setpass" };
+        ProfilerRecorder[] pfK;
+
+        IEnumerator PfYuk(string ad, int kareN = 40)
+        {
+            yield return Bekle(4); var top = new long[PF_AD.Length]; var olc = gameObject.GetComponent<KareOlcum>(); olc.Basla();
+            for (int i = 0; i < kareN; i++) { yield return null; for (int k = 0; k < pfK.Length; k++) if (pfK[k].Valid) top[k] += pfK[k].LastValue; }
+            string sure = olc.Bitir(ad); int c = sure.IndexOf(" · p99/p50"); if (c > 0) sure = sure.Substring(0, c);
+            string s = "akici yük " + ad; for (int k = 0; k < top.Length; k++) s += " · " + PF_TR[k] + " " + (pfK[k].Valid ? (top[k] / kareN).ToString() : "yok");
+            rap.AppendLine(s + " · " + sure);
+        }
+        // Bir işin açtığı en uzun kare: iş aynı karede yapılır, sonraki 25 kare ölçülür.
+        IEnumerator PfTakilma(string ad, System.Action ac, System.Action kapat)
+        {
+            yield return Bekle(20); float t0 = Time.realtimeSinceStartup; ac(); float senk = (Time.realtimeSinceStartup - t0) * 1000, en = 0; var l = new List<float>();
+            float son = t0; for (int i = 0; i < 25; i++) { yield return null; float s = Time.realtimeSinceStartup; float d = (s - son) * 1000; son = s; l.Add(d); en = Mathf.Max(en, d); }
+            l.Sort(); rap.AppendLine("akici takılma " + ad + " · çağrı " + senk.ToString("0.0") + " ms · en uzun kare " + en.ToString("0.0") + " ms · ortanca " + l[l.Count / 2].ToString("0.0") + " ms");
+            if (kapat != null) kapat(); yield return Bekle(10);
+        }
+        static IEnumerator PfSure(float sn) { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < sn) yield return null; }
+
+        IEnumerator AkiciTuru()
+        {
+            var ui = root.ui; var hud = root.HudKatman; var ol = gameObject.GetComponent<KareOlcum>(); if (ol == null) ol = gameObject.AddComponent<KareOlcum>();
+            pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
+            string m0 = Ayar.model; int t0 = Ayar.target; bool a0 = Ayar.antrenman; iz = null; temas = null; botAcik = false; Ayar.antrenman = true;
+            rap.AppendLine("=== akıcılık turu (süreler GÖRELİ: yazılım GL; üçgen/çizim/çöp sayıları cihazla aynı) · " + Screen.width + "x" + Screen.height + " · " + Kalite.Tani);
+            for (int i = 0; i < 900 && hud.PerdeVar; i++) yield return null;
+            root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna);
+
+            // Menü durgun: kahraman ilk kez çizilir, görseller arka planda yüklenir (oyuncu Oyna'da 12 sn durdu).
+            ol.Basla(); yield return PfSure(12); rap.AppendLine(ol.Bitir("menu_ilk_12sn")); rap.AppendLine("akici kahraman hazır " + (Kahraman.BenimHazir(Kahraman.Poz.Smac) != null) + " · kadraj " + Kahraman.SonKadraj);
+            yield return PfTakilma("diger_modlar", ui.DigerModlarAc, ui.Geri);
+            yield return PfTakilma("gunun_maci", ui.GunlukAc, ui.Geri);
+            yield return PfTakilma("arkadas", ui.ArkadasAc, ui.Geri);
+            yield return PfTakilma("kariyer", () => ui.SekmeAc(Sekme.Kariyer), null);
+            yield return PfTakilma("kupa_vitrini", ui.KupaVitrinAc, ui.Geri);
+            yield return PfTakilma("profil", () => ui.SekmeAc(Sekme.Profil), null);
+            yield return PfTakilma("soyunma", () => ui.SekmeAc(Sekme.Soyunma), null);
+            yield return PfTakilma("oyna_donus", () => ui.SekmeAc(Sekme.Oyna), null);
+            ui.SekmeAc(Sekme.Profil); yield return Bekle(30);
+            ol.Basla(); yield return Bekle(150); rap.AppendLine(ol.Bitir("menu_profil_karsiz"));
+            ui.KarDene(true); yield return Bekle(20); yield return Cek("akici_kar_1"); yield return Bekle(20); yield return Cek("akici_kar_2");
+            ol.Basla(); yield return Bekle(150); rap.AppendLine(ol.Bitir("menu_profil_kar")); ui.KarDene(false);
+
+            // Ralli yükü
+            Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);
+            var oy = new List<GameObject>(); var hk = new List<GameObject>(); GameObject kort = null;
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) (pv.hakem ? hk : oy).Add(pv.gameObject);
+            foreach (Transform t in root.transform) if (t.name.StartsWith("kort_") && t.gameObject.activeInHierarchy) kort = t.gameObject;
+            System.Action<List<GameObject>, bool> goster = (l, ac) => { foreach (var g in l) if (g != null) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = !ac; };
+            yield return PfYuk("ralli_hepsi", 120);
+            goster(oy, false); yield return PfYuk("ralli_oyuncusuz"); goster(oy, true);
+            goster(hk, false); yield return PfYuk("ralli_hakemsiz"); goster(hk, true);
+            var golge = new List<KeyValuePair<Renderer, UnityEngine.Rendering.ShadowCastingMode>>();
+            foreach (var g in hk) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { golge.Add(new KeyValuePair<Renderer, UnityEngine.Rendering.ShadowCastingMode>(r, r.shadowCastingMode)); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+            yield return PfYuk("ralli_hakem_golgesiz"); foreach (var k in golge) k.Key.shadowCastingMode = k.Value;
+            if (kort != null) { var l = new List<GameObject> { kort }; goster(l, false); yield return PfYuk("ralli_kortsuz"); goster(l, true); }
+            { int z0 = SonIslem.Zorla; SonIslem.Zorla = 0; yield return PfYuk("ralli_sonislemsiz"); SonIslem.Zorla = z0; }
+            { int p0 = QualitySettings.pixelLightCount; QualitySettings.pixelLightCount = 1; yield return PfYuk("ralli_tek_piksel_isik"); QualitySettings.pixelLightCount = p0; }
+            botAcik = false;
+
+            // Maç sonu: çöpün kaynağı
+            Ayar.target = 3; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(30);
+            if (root.match != null && !root.match.matchDone) { root.match.sc[0] = 2; root.match.sc[1] = 0; }
+            Olcum = true; for (int i = 0; i < 2400 && root.ekran != Ekran.Bitti; i++) yield return null;
+            rap.AppendLine("akici maç bitti " + (root.ekran == Ekran.Bitti)); yield return Bekle(60);
+            ol.Basla(); yield return Bekle(80); rap.AppendLine(ol.Bitir("mac_sonu_hepsi"));
+            hud.enabled = false; yield return Bekle(3); ol.Basla(); yield return Bekle(80); rap.AppendLine(ol.Bitir("mac_sonu_arayuzsuz")); hud.enabled = true;
+            var acik = new List<GameObject>(); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) { acik.Add(pv.gameObject); pv.gameObject.SetActive(false); }
+            yield return Bekle(3); ol.Basla(); yield return Bekle(80); rap.AppendLine(ol.Bitir("mac_sonu_oyuncusuz")); foreach (var g in acik) g.SetActive(true);
+            Olcum = false; botAcik = false; Ayar.model = m0; Ayar.target = t0; Ayar.antrenman = a0; root.AnaMenu(); yield return Bekle(5);
+            foreach (var k in pfK) if (k.Valid) k.Dispose();
+        }
+    }
+}
