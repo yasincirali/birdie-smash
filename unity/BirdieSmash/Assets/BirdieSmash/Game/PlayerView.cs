@@ -1184,7 +1184,7 @@ namespace BirdieSmash.Game
             if (alt != null && aW > .01f) { var C = D(AltAd(alt)); if (C != null) { C.enabled = true; C.weight = aW; C.normalizedTime = ClipTime(alt, aPh); } }
             anim.Sample();
             for (int i = 0; i < tum.Length; i++) tum[i].enabled = false;
-            if (!ServisKlibi(a) && !ServisKlibi(b) && !ServisKlibi(c)) ServisTopuGizle();
+            if (!ServisKlibi(a) && (w >= 1 || !ServisKlibi(b) && (cPay <= .001f || !ServisKlibi(c)))) ServisTopuGizle();   // b geçiş bitince de dolu kalır (w = 1): yalnız ağırlığı olan klip sayılır
             VekilDuzelt(false);
         }
         // Servis topu (FBX vekili) yalnız servis kliplerinde görünür. Görünürlüğü klipte ölçek anahtarıdır; Unity boyunca değişmeyen ölçek
