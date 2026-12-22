@@ -44,6 +44,19 @@ def sik(kod):
         return {chr(c) for c in range(0x0E00, 0x0E80)}
     return set()
 
+def sifir_bosluk(f):
+    """U+200B için boş, sıfır genişlikli harf (2026-12-22, tool/dil/tay_kirilma.py Tayca sözcük aralarına koyar). Noto Sans Thai
+    onu taşımıyor; maç içi IMGUI yazısı yedek listesi tanımadığından eksik harf kutu olarak çizilebilirdi."""
+    from fontTools.ttLib.tables._g_l_y_f import Glyph
+    cm = f.getBestCmap()
+    if 0x200B in cm: return
+    ad = 'uni200B'; sira = f.getGlyphOrder() + [ad]; f.setGlyphOrder(sira)
+    f['glyf'].glyphs[ad] = Glyph(); f['glyf'].glyphOrder = sira; f['hmtx'].metrics[ad] = (0, 0)
+    for t in f['cmap'].tables:
+        if t.isUnicode(): t.cmap[0x200B] = ad
+    f['maxp'].numGlyphs = len(sira)
+    if 'hhea' in f: f['hhea'].numberOfHMetrics = len(f['hmtx'].metrics)
+
 def main():
     kaynak = sys.argv[1]; hedef = os.path.join(KOK, 'fonts', 'dil'); os.makedirs(hedef, exist_ok=True)
     for kod, ad in KAYNAK.items():
@@ -58,6 +71,7 @@ def main():
         sec = subset.Options(); sec.layout_features = ['*']; sec.name_IDs = ['*']; sec.notdef_outline = True
         sec.glyph_names = False; sec.hinting = False; sec.desubroutinize = True
         sb = subset.Subsetter(sec); sb.populate(unicodes=[ord(c) for c in harf]); sb.subset(f)
+        if kod == 'th': sifir_bosluk(f)
         cik = os.path.join(hedef, 'noto_' + kod + '.ttf'); f.save(cik)
         eksik = sorted(c for c in set(''.join(sozluk.values())) if ord(c) not in f.getBestCmap() and not c.isspace())
         print(kod, os.path.getsize(cik) // 1024, 'KB', 'sözlükte olup yazı tipinde olmayan:', ''.join(eksik) or 'yok')

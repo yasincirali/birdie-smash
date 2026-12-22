@@ -53,6 +53,11 @@ def oku(dil):
 
 def yaz(dil, var, kay):
     var = {k: var[k] for k in kay if k in var}   # kaynak sırası, kullanılmayan anahtar düşer
+    if dil == 'th':   # 2026-12-22: Tayca sözcük araları (U+200B), satır sözcük ortasından kırılmasın (tay_kirilma.py)
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from tay_kirilma import ayir
+            var = {k: ayir(v) for k, v in var.items()}
+        except ImportError: print('uyarı: pythainlp yok, Tayca sözcük araları eklenmedi (pip install pythainlp)', file=sys.stderr)
     os.makedirs(os.path.dirname(yol(dil)), exist_ok=True)
     with open(yol(dil), 'w', encoding='utf-8') as f:
         json.dump(var, f, ensure_ascii=False, indent=0); f.write('\n')

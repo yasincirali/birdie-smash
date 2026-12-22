@@ -99,6 +99,8 @@ namespace BirdieSmash.Game
                 {
                     int yw = Screen.width, yh = Screen.height;
                     yield return Boyut(320, 568); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("kucuk_", true);
+                    // 2026-12-22 (akıcılık turu: kısa ekranda Oyna VS figürleri yazının ve "Maça başla"nın arkasında): iPhone SE boyu Oyna.
+                    yield return Boyut(375, 667); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("se_");
                     yield return Boyut(430, 932); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("buyuk_", true);
                     yield return Boyut(yw, yh); root.ui.Kirlet();
                 }
@@ -1778,7 +1780,7 @@ namespace BirdieSmash.Game
                 else M.SwipeServe((float)(rng.NextDouble() * 160 - 80), -200, 1.8f);
             }
             Reach R;
-            if (M.ReachInfo(out R) && rng.NextDouble() < .2)
+            if (M.ReachInfo(out R) && rng.NextDouble() < botVurus)
             {
                 double k = rng.NextDouble(); float sp = k < .2 ? .5f : k < .65 ? 1.2f : 2.2f;
                 M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 200 - 100), dy = -(float)(80 + rng.NextDouble() * 220), speed = sp, R = 40, dist = (float)(rng.NextDouble() * 30), side = rng.NextDouble() < .5 ? -1 : 1 });
@@ -1967,7 +1969,7 @@ namespace BirdieSmash.Game
             // yanlış alarm veriyordu. Kana/Han karakteri kendi başına kelime sayılır. Taşan yükseklik yine "kesik yükseklik"le yakalanır.
             var sb = new System.Text.StringBuilder(m.Length * 2);
             foreach (char c in m) { if ((c >= '\u3040' && c <= '\u30FF') || (c >= '\u3400' && c <= '\u9FFF') || (c >= '\uFF00' && c <= '\uFFEF') || (c >= '\u3000' && c <= '\u303F')) sb.Append(' ').Append(c).Append(' '); else sb.Append(c); }
-            foreach (var k in sb.ToString().Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries))
+            foreach (var k in UiKok.SozcukParca(sb.ToString()))   // 2026-12-22: oyun gibi U+200B'de ve tireden sonra da kırar
             {
                 float x = te.MeasureTextSize(k, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
                 if (x > enGenis) enGenis = x;
