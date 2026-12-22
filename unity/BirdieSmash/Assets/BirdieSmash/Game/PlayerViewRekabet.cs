@@ -271,13 +271,43 @@ namespace BirdieSmash.Game
             if (rk.kirpT >= 0) { rk.kirpT += dt; kirp = KirpEgri(rk.kirpT); if (rk.kirpT >= KIRP_KAPA + KIRP_TUT + KIRP_AC) rk.kirpT = -1; }
             rkKirp = kirp; f.kirp = Mathf.Max(f.kirp, kirp); YuzUygula(f);
         }
+        // İki taraf aynı maskotsa rakibin gövdesi takım rengine çalan koyu tona döner, yan yana ayırt edilsin (yalnız bu sahne).
+        public void MaskotAyir(Color forma)
+        {
+            string ad = modelAdi ?? ""; if (!(ad == "kedi" || ad == "tavsan" || ad == "panda" || ad == "robot" || ad.StartsWith("hamambocegi"))) return;
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) if (Etiket(r.gameObject.name) == "govde") { var m = new Material(r.sharedMaterial); r.sharedMaterial = m; m.color = m.color * Color.Lerp(Color.white, forma * .5f, .6f); }
+        }
+        // Maskot kaşı (yalnız bu sahnede, ilk karede kurulur): çatık = iç uç aşağı, alay = tek kaş yukarı, korku = iç uç yukarı.
+        Transform[] rkKas; bool rkKasBak;
+        bool MaskotKas(Ifade f)
+        {
+            if (!rkKasBak)
+            {
+                rkKasBak = true; string ad = modelAdi ?? "";
+                if (mimik.kok != null && (ad == "kedi" || ad == "tavsan" || ad == "panda" || ad.StartsWith("hamambocegi")))
+                {
+                    rkKas = new Transform[2]; var yk = new GameObject("rk_yuz").transform; yk.SetParent(mimik.kok.parent, false); yk.localPosition = mimik.kok.localPosition; yk.localRotation = mimik.kok.localRotation; yk.localScale = mimik.kok.localScale;   // mimik kökü dil yokken kapalı
+                    var mt = Kit.Lit(new Color(.13f, .09f, .1f), .1f);
+                    for (int i = 0; i < 2; i++) { rkKas[i] = Kit.Prim(PrimitiveType.Sphere, "rk_kas", yk, mimik.kasYer, new Vector3(.56f, .19f, .24f), mt).transform; var r = rkKas[i].GetComponent<Renderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; }
+                }
+            }
+            if (rkKas == null) return false; bool hb = mimik.elR.x <= 0;
+            for (int i = 0; i < 2; i++)
+            {
+                int sx = i == 0 ? -1 : 1; float kalk = i == 0 ? f.kasSol : f.kasSag, y = mimik.kasYer.y + (hb ? -.27f : -.2f) + .2f * kalk - .1f * f.cat, z = mimik.kasYer.z + (hb ? .34f : 0);
+                if (!hb) { float xx = mimik.kasYer.x / mimik.elR.x, yy = (y - mimik.elMerkez.y) / mimik.elR.y; z = mimik.elR.z * Mathf.Sqrt(Mathf.Max(.05f, 1 - xx * xx - yy * yy)) + .1f; }
+                rkKas[i].localPosition = new Vector3(sx * mimik.kasYer.x * .95f, y, z); rkKas[i].localRotation = Quaternion.Euler(0, sx * 14, sx * ((hb ? 15 : 8) + 22 * f.cat - 30 * f.uzgun + 8 * kalk));
+            }
+            return true;
+        }
         float rkKirp;   // yalnız kırpma (ifadenin kapalı gözü hariç)
         void YuzUygula(Ifade f)
         {
             if (mimik == null) return;
-            // Şekil anahtarı olmayan yüz: yalnız kırpma, açık ağız ve dil. Uzun kapalı göz, yarım kapak ve yassı ağız parçaları yandan
-            // yüzden ayrı ya da yamuk duruyor (gözlük gibi); kısma, kaş ve gülüş şekil anahtarı gelince Aksesuar.Ifade'den.
-if (mimik.yuz != null) { float ac = Mathf.Max(f.ac, f.bagir); Aksesuar.YuzAyar(mimik.yuz, rkKirp, ac > .25f ? ac : 0, 0); }
+            // Şekil anahtarı olmayan yüz: insanda yalnız kırpma ve dil (yarım kapak ve ağız parçası yandan yüzden ayrı, leke gibi
+            // duruyor); kaş, kısma, gülüş ve bağırma şekil anahtarı gelince Aksesuar.Ifade'den. Maskotta göz ayrı bir küre: kapak
+            // yarım inebilir ve kaş takılabilir, öfke ve alay oradan okunur.
+            bool kas = MaskotKas(f); if (mimik.yuz != null) Aksesuar.YuzAyar(mimik.yuz, kas ? Mathf.Max(rkKirp, .12f + .26f * Mathf.Max(f.kisik, f.cat) - .3f * f.iri) : rkKirp, 0, 0);
             if (f.dil > .02f && mimik.kok != null) { mimKare = Time.frameCount; if (!mimik.kok.gameObject.activeSelf) mimik.kok.gameObject.SetActive(true); Aksesuar.MimikAyar(mimik, f.dil, 0, 1, 0, 0, 0); }
         }
     }
