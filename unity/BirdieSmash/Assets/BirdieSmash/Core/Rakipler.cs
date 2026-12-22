@@ -60,6 +60,7 @@ namespace BirdieSmash.Core
             s.hiz *= o.hiz; s.hata *= o.hata; s.hucum *= o.hucum; s.tepki *= o.tepki; s.yorK *= o.yorK; s.aldatP += o.aldatP; s.uyum = Math.Min(.3f, s.uyum + o.uyum);
         }
 
+        static bool EskiKurada(KozmetikOge o) { return o.id != "sprint" && o.id != "geriye" && !o.id.StartsWith("cp_"); }
         public static RakipKimlik Kimlik(int anahtar)
         {
             RakipKimlik k; if (onbellek.TryGetValue(anahtar, out k)) return k;
@@ -80,7 +81,8 @@ namespace BirdieSmash.Core
             foreach (var m in M) if (m.id != "oyuncak") maskot.Add(m.id);
             bool mk = maskot.Count > 0 && r.Ondalik() < MASKOT_P; string mModel = mk ? maskot[r.Sayi(maskot.Count)] : null;
             // 2026-12-21: Sprint taban saçı listenin başına girdi; rakiplerin kurası eski listeyle aynı kalsın (görünüşleri değişmesin).
-            var T = Kozmetik.Liste(Kozmetik.TIP); var S = System.Array.FindAll(Kozmetik.Liste(Kozmetik.SAC), o => o.id != "sprint"); var P = Kozmetik.Liste(Kozmetik.SAPKA);
+            // 2026-12-22: Geriye taralı ve Court Pop parçaları (cp_) da kura dışı; sonradan eklenen saç ve şapka buraya yazılır.
+            var T = Kozmetik.Liste(Kozmetik.TIP); var S = System.Array.FindAll(Kozmetik.Liste(Kozmetik.SAC), EskiKurada); var P = System.Array.FindAll(Kozmetik.Liste(Kozmetik.SAPKA), EskiKurada);
             var SR = Karakter.Gorunum("sac"); var TN = Karakter.Gorunum("ten");
             var g = new RakipGorunum();
             g.tip = T.Length > 0 ? T[r.Sayi(T.Length)].id : null;

@@ -1512,6 +1512,8 @@ static class BotMac
         // (1a') hazır ağlı saç (2026-11-14, yasin: "tüy harcatmaya değecek saç modelleri"): aks = Resources/karakter/aks/<aks>.bytes, baş (tur 0);
         // varlik altındaki FBX saçıdır (null kazıtılmış, tekrar serbest). Ayakkabı görünümü (ayak): ilki "yok" ücretsiz, ağlar tur 4.
         foreach (var o in S.Where(o => o.aks != null)) if (AksTur(o.aks) != 0) Fail("saç hazır ağı yok ya da baş ağı değil: " + o.id);
+        // Game/SacAg: şapka altı kesimi ve beden farkı katalogda değil; düşerlerse şapkalı figür kel kalır (2026-12-22).
+        if (AksTur("s_alt") != 0) Fail("şapka altı saçı yok: s_alt"); if (AksTur("s_beden") < 0) Fail("beden farkı yok: s_beden");
         {
             var AY = Kozmetik.Liste(Kozmetik.AYAK);
             if (AY.Length < 10 || AY[0].id != "yok" || AY[0].fiyat != 0 || AY[0].sv != 1) Fail("ayak: ilki 'yok' ücretsiz, en az 9 görünüm");
