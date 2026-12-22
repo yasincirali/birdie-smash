@@ -58,6 +58,8 @@ namespace BirdieSmash.Game
         void KombinGiy(Dictionary<string, object> d)
         {
             var gr = Ayar.gear; int sv = gr.Seviye(); string v;
+            // 2026-12-22: bıyık ayrı kategori olmadan kaydedilmiş kombin; bıyık yeni alanına geçer, eskide olmayan alan "yok" sayılır
+            if (!d.ContainsKey("koz_" + Kozmetik.BIYIK)) { string y0 = Json.Str(d, "koz_" + Kozmetik.YUZ, null), b0 = Kozmetik.Varsayilan(Kozmetik.BIYIK); if (Kozmetik.Tasi(ref y0, ref b0)) d["koz_" + Kozmetik.YUZ] = y0; d["koz_" + Kozmetik.BIYIK] = b0; }
             foreach (var k in Kozmetik.KAT) { v = Json.Str(d, "koz_" + k, null); if (v != null && (Kozmetik.Sahip(gr, k, v) || Ayar.KOZ[k] == v)) Ayar.KOZ[k] = v; }
             foreach (var k in KOMBIN_GOR) { v = Json.Str(d, "gor_" + k, null); var o = v != null ? Karakter.Oge(k, v) : null; if (o != null && o.id == v && o.sv <= sv) Ayar.GORUNUM[k] = v; }
             foreach (var k in KOMBIN_RGOR)

@@ -15,6 +15,10 @@ namespace BirdieSmash.Game
     public static class Aksesuar
     {
         public static bool Var(string id) { return !string.IsNullOrEmpty(id) && id != "yok"; }
+        // 2026-12-22 Court Pop: "sacli" şapka (Vak Vak, Tüy Tacı, Bas Vuruşu) saçın üstüne oturur, saçı kısaltmaz ve gizlemez.
+        public static bool SacOrter(string sapka) { if (!Var(sapka)) return false; var o = Kozmetik.Bul(Kozmetik.SAPKA, sapka); return o == null || !o.sacli; }
+        // Kendi bıyığı olan yüz eşyası (Noel Baba sakalı) takılıyken ayrı bıyık çizilmez.
+        public static bool BiyikOrter(string yuz) { return yuz == "noel_sakal"; }
 
         // Baş çerçevesini ölçer ve aksesuarları kurar. Dönüş: kök (kafa kemiğinin çocuğu) ya da null.
         // 2026-10-30 r65: BakeMesh yolu baş merkezini modelin ölçeksiz yerel koordinatında verdi (oyuncak: merkez y .83, baş
@@ -25,9 +29,9 @@ namespace BirdieSmash.Game
         // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
         // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
         // oyuncunun saç rengini alır (SacBoya).
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null)
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null, System.Action<Transform, Transform> oturt = null)
         {
-            if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(sacAks) && !Var(hayvan) && yeniSac == null)) return null;
+            if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(biyik) && !Var(sacAks) && !Var(hayvan) && yeniSac == null)) return null;
             Transform bas = null, goz = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) { if (t.name.StartsWith("bas__")) bas = t; else if (t.name.StartsWith("goz__")) goz = t; }
             Vector3 ileri = bas != null && goz != null ? Vector3.ProjectOnPlane(goz.position - bas.position, dikey) : Vector3.zero;
@@ -46,8 +50,10 @@ namespace BirdieSmash.Game
             var kok = new GameObject("aksesuar").transform; kok.SetParent(kafa, true);
             kok.position = c; kok.rotation = Quaternion.LookRotation(ileri.normalized, dikey.normalized);
             float ls = kafa.lossyScale.x; kok.localScale = new Vector3(yan, ust, (on + arka) * .5f) * (r / Mathf.Max(1e-5f, ls));
+            // Court Pop parçaları milimetresine başa göre modellendi; çerçevenin başa göre kayması ve eğimi (PlayerView.SacOturt) onlarda geri alınır.
+            Transform cpk = kok; if (oturt != null && !Var(hayvan)) { cpk = new GameObject("cp_yer").transform; cpk.SetParent(kok, false); oturt(cpk, kok); }
             if (yeniSac != null) yeniSac(kok);   // tel dokulu saç (2026-12-22, SacAg)
-            else if (Var(sacAks)) HazirAg(kok, sacAks);
+            else if (Var(sacAks)) HazirAg(sacAks.StartsWith("cp_") ? cpk : kok, sacAks);
             // Hayvan tipi (2026-11-15; karakter.json tipler[].aks, tool/karakter/ozel_aksesuar.py HAYVAN): başı tümden örten kafa + kulak.
             // Kulak şapkanın altında kalır (şapka takılıyken kurulmaz). Hayvan kafası saçlı baştan geniş (yan 1,46'ya karşı 1,10) ama aynı
             // yükseklikte: şapka yalnız ende ve derinlikte büyür, tepeye aynı yerden oturur. Yüz eşyası insan yüzüne göre çizildi (göz hizası
@@ -61,8 +67,21 @@ namespace BirdieSmash.Game
                 var dn = Quaternion.Euler(15f, 0f, 0f); var eksen = new Vector3(0f, -.4f, 1.41f);
                 yk.localRotation = dn; yk.localPosition = dn * (new Vector3(0f, 0f, .40f) - eksen) + eksen;
             }
-            if (Var(sapka)) Sapka(sk, sapka, forma);
-            if (Var(yuz)) Yuz(yk, yuz, forma, on > 1);   // elipsoit oranı yalnız Oyuncak'larda: tombul yüz, öne çıkan dudak
+            if (Var(sapka))
+            {
+                var so = Kozmetik.Bul(Kozmetik.SAPKA, sapka); if (so != null && so.sacli && !Var(hayvan)) sk = cpk;
+                if (so != null && so.sacli && sapka != "cp_bas")
+                {   // saçın ölçülmüş tepesine (karakter.json sac_model[].tepe; hayvan başında ve saçsız modelde kazıtılmış baş)
+                    var se = Var(hayvan) ? null : Kozmetik.Bul(Kozmetik.SAC, sacId); if (se == null || se.tepe == null) se = Kozmetik.Bul(Kozmetik.SAC, "kel");
+                    var tk = new GameObject("tepe").transform; tk.SetParent(sk, false); if (se != null && se.tepe != null) { float ty; if (tip == null || se.tepeTip == null || !se.tepeTip.TryGetValue(tip, out ty)) ty = se.tepe[1]; tk.localPosition = new Vector3(se.tepe[0], ty, se.tepe[2]); }
+                    sk = tk;
+                }
+                Sapka(sk, sapka, forma);
+            }
+            // Court Pop gözlük ve bıyıkları Sprint'in yüzüne göre ölçüldü; yüzü daha geride olan tipte (yuzGeri) o kadar geri alınır.
+            var yc = Var(hayvan) ? yk : cpk; if (yuzGeri != 0) { yc = new GameObject("yuz_geri").transform; yc.SetParent(Var(hayvan) ? yk : cpk, false); yc.localPosition = new Vector3(0, 0, -yuzGeri); }
+            if (Var(biyik) && !BiyikOrter(yuz)) Yuz(biyik.StartsWith("cp_") ? yc : yk, biyik, forma, on > 1);
+            if (Var(yuz)) Yuz(yuz.StartsWith("cp_") ? yc : yk, yuz, forma, on > 1);   // elipsoit oranı yalnız Oyuncak'larda: tombul yüz, öne çıkan dudak
             if (sac.HasValue) SacBoya(kok, sac.Value);
             foreach (var rd in kok.GetComponentsInChildren<Renderer>()) rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             return kok;
@@ -413,7 +432,7 @@ namespace BirdieSmash.Game
                 catch (System.Exception e) { Debug.LogWarning("aksesuar " + id + ": " + e.Message); h = null; }
                 Resources.UnloadAsset(ta);
             }
-            if (h != null) Boya(h, Kozmetik.Bul(Kozmetik.SAPKA, id) ?? Kozmetik.Bul(Kozmetik.SIRT, id) ?? Kozmetik.Bul(Kozmetik.KOL, id) ?? Kozmetik.Bul(Kozmetik.BEL, id) ?? Kozmetik.Bul(Kozmetik.SAC, id) ?? Kozmetik.Bul(Kozmetik.YUZ, id) ?? Kozmetik.Bul(Kozmetik.AYAK, id));
+            if (h != null) Boya(h, Kozmetik.Bul(Kozmetik.SAPKA, id) ?? Kozmetik.Bul(Kozmetik.SIRT, id) ?? Kozmetik.Bul(Kozmetik.KOL, id) ?? Kozmetik.Bul(Kozmetik.BEL, id) ?? Kozmetik.Bul(Kozmetik.SAC, id) ?? Kozmetik.Bul(Kozmetik.YUZ, id) ?? Kozmetik.Bul(Kozmetik.BIYIK, id) ?? Kozmetik.Bul(Kozmetik.AYAK, id));
             // 2026-11-15 tip parçaları (hv_: hayvan/robot kafası, kulak, kuyruk) hafifçe kendinden ışır: vitrin ışığında beyaz kürk gri,
             // yüz çizgileri donuk okunuyordu (r187). Renkle orantılı olduğundan koyu parça koyu kalır, açık renk ve robot ışıkları canlanır.
             if (h != null && h.mats != null && id.StartsWith("hv_")) foreach (var m in h.mats) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", m.color * .3f); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; }
@@ -424,7 +443,7 @@ namespace BirdieSmash.Game
         // (Standard _EMISSION, raket parlamasıyla aynı yol): gece renkli pelerin karanlık sahnede kaybolmasın, "büyülü" okunsun.
         static void Boya(HazirVeri h, KozmetikOge o)
         {
-            if (o == null || h.mats.Length == 0) return;
+            if (o == null || h.mats.Length == 0 || o.id.StartsWith("cp_")) return;   // Court Pop parçaları tek malzemeyi paylaşır: birine verilen ışıma hepsini ağartır (r516)
             int ana = 0, enc = -1; for (int a = 0; a < h.mats.Length; a++) { int n = (int)h.mesh.GetIndexCount(a); if (n > enc) { enc = n; ana = a; } }
             if (o.renk != null) h.mats[ana].color = Kit.Hex(o.renk);
             if (o.nadir == "mistik") { var m = h.mats[ana]; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", m.color * .45f); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; }
@@ -433,7 +452,7 @@ namespace BirdieSmash.Game
         {
             using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(b)))
             {
-                if (new string(r.ReadChars(4)) != "BSA1") throw new System.Exception("biçim");
+                string bicim = new string(r.ReadChars(4)); if (bicim == "BSA2") return Coz2(r); if (bicim != "BSA1") throw new System.Exception("biçim");
                 var h = new HazirVeri { tur = r.ReadByte() }; int n = r.ReadUInt16();
                 var v = new Vector3[n]; var nr = new Vector3[n]; float alt = 0;
                 for (int i = 0; i < n; i++)
@@ -460,6 +479,23 @@ namespace BirdieSmash.Game
                 }
                 m.RecalculateBounds(); h.mesh = m; h.mats = mats; h.altY = alt; return h;
             }
+        }
+        // BSA2 (2026-12-22, Court Pop; yazan tool/karakter/court_pop/cevir.py): yumuşak normalli, dokulu, tek alt ağ. Renk bütün parçaların
+        // ortak dokusundan (karakter/cp_renk, 256², düz renk hücreleri) gelir: parça başına bir çizim, tek malzeme. Ağlar kapalı ve dışa
+        // bakan sarımlı olduğu için BSA1'deki gibi arka yüz kopyası yazılmaz. Konum kutuya göre 16 bit, normal 8 bit.
+        static Material cpMat;
+        static HazirVeri Coz2(System.IO.BinaryReader r)
+        {
+            var h = new HazirVeri { tur = r.ReadByte() }; int n = r.ReadUInt16(), tn = r.ReadUInt16();
+            var a = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); var b = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            var v = new Vector3[n]; var nr = new Vector3[n]; var uv = new Vector2[n]; var t = new int[tn * 3]; const float K = 1f / 65535f;
+            for (int i = 0; i < n; i++) { float x = r.ReadUInt16() * K, y = r.ReadUInt16() * K, z = r.ReadUInt16() * K; v[i] = new Vector3(Mathf.Lerp(a.x, b.x, x), Mathf.Lerp(a.y, b.y, y), Mathf.Lerp(a.z, b.z, z)); }
+            for (int i = 0; i < n; i++) { float x = r.ReadSByte(), y = r.ReadSByte(), z = r.ReadSByte(); nr[i] = new Vector3(x, y, z).normalized; }
+            for (int i = 0; i < n; i++) { float x = r.ReadUInt16() * K, y = r.ReadUInt16() * K; uv[i] = new Vector2(x, y); }
+            for (int i = 0; i < t.Length; i++) t[i] = r.ReadUInt16();
+            var m = new Mesh { name = "aks2" }; m.SetVertices(new List<Vector3>(v)); m.SetNormals(new List<Vector3>(nr)); m.SetUVs(0, new List<Vector2>(uv)); m.SetTriangles(t, 0); m.RecalculateBounds();
+            if (cpMat == null) { cpMat = Kit.LitTex(Color.white, Resources.Load<Texture2D>("karakter/cp_renk"), .38f); cpMat.name = "court_pop"; Kit.Paylas(cpMat); }
+            h.mesh = m; h.mats = new[] { cpMat }; h.altY = a.y; return h;
         }
         // PlayerView.Sol/Sag ile aynı ad kuralı (dört modelin kemik adları)
         static bool Sol(string n) { return n.EndsWith(".l") || n.EndsWith("_l") || n.Contains(" l ") || n.Contains("left"); }
