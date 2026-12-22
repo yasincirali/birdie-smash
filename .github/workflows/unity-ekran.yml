@@ -121,15 +121,23 @@ jobs:
         if: always()
         run: |
           git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"
-          # Ayrı çalışma ağacı: Unity'nin değiştirdiği dosyalar (manifest, ProjectVersion) checkout'u bozmasın.
-          git fetch origin ekran-sonuc
-          W="$RUNNER_TEMP/sonuc"; git worktree add -B ekran-sonuc "$W" origin/ekran-sonuc
-          D="r${{ github.run_number }}"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
+          # 2026-12-23: dalın bütün geçmişi ve eski kareleri indirilip çalışma ağacına açılıyordu (7-12 dk). Artık yalnız son commit'in
+          # klasör listesi çekilir (sığ, kareler hariç); kendi rN klasörü ayrı bir index'te eklenip üstüne commit edilir. Eski klasörler
+          # ve geçmiş aynen kalır: zorla itme yok, itme yalnız ileri sarar.
+          # Aynı anda biten turlar (2026-11-21, r227/r229): itme reddedilirse güncel uç yeniden çekilir, aynı klasör onun üstüne yazılır.
+          D="r${{ github.run_number }}"; W="$RUNNER_TEMP/sonuc"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
           echo "${{ github.sha }}" > "$W/$D/sha.txt"
-          cd "$W" && git add "$D" && git commit -qm "ekran $D (${{ github.sha }})"
-          # 2026-11-21: iki tur aynı anda bitince ikincinin push'u "fetch first" ile reddedildi, kareler kayboldu (r227/r229 sırası).
-          # Her koşu yalnız kendi rN klasörünü yazar: üstüne almak çakışmasızdır.
-          for i in 1 2 3 4 5; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc; done
+          export GIT_INDEX_FILE="$RUNNER_TEMP/sonuc.index"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git fetch -q --no-tags --depth=1 --filter=blob:none origin ekran-sonuc; then
+              UC=$(git rev-parse FETCH_HEAD); rm -f "$GIT_INDEX_FILE"; git read-tree "$UC"
+              git --work-tree="$W" add -f -A -- ":/$D"
+              C=$(git commit-tree "$(git write-tree --missing-ok)" -p "$UC" -m "ekran $D (${{ github.sha }})")
+              if git push -q origin "$C:refs/heads/ekran-sonuc"; then echo "ekran-sonuc/$D yazıldı (deneme $i)"; exit 0; fi
+            fi
+            sleep $((i * 3 + RANDOM % 5))
+          done
+          echo "::error::ekran-sonuc/$D yazılamadı"; exit 1
 
       # 2026-11-10 yazı taşma kapısı (tool/yazi_tasma_kapi.py): sonuçlar dala yazıldıktan sonra; sayı tavanı geçerse iş kırmızı.
       - name: yazı taşma kapısı
