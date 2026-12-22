@@ -62,7 +62,8 @@ class Sac:
         ts = np.concatenate([[0, 0, .035], np.linspace(.035, tmax, RN)[1:]]); X, U = [], []; ol = 1 + oluk * np.abs(np.sin(np.radians(az) * olukn / 2)) ** .7 if oluk else 1
         for i, t in enumerate(ts):
             tt = t if t < .999 else .985; d = (np.sin((1 - tt) * ac)[:, None] * D0 + np.sin(tt * ac)[:, None] * k) / np.sin(ac)[:, None]
-            h = np.array([kal(a, t) for a in az], float) * (ol if i > 2 else 1); h = [np.full(KN, -dudak), h * .45, h][min(i, 2)] if i < 3 else h
+            h = np.maximum(np.array([kal(a, t) for a in az], float), [.056 * float(sm(75, 35, abs(a))) * (t < .7) for a in az]) * (ol if i > 2 else 1);   # alın üstü en az ~7 mm: baş duruşundaki küçük farkta ten çıkmasın
+            h = [np.full(KN, -dudak), h * .45, h][min(i, 2)] if i < 3 else h
             X.append(yuz(d, h)); U.append([uvyer(yer, abs(a) / 180. * us, t) for a in az])
         uc = (np.mean(X[-1], 0), uvyer(yer, .5, 1.)) if tmax > .99 else None
         return s.ag(X, U, True, uc, mat)

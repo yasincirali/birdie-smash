@@ -389,7 +389,7 @@ namespace BirdieSmash.Game
                 if (SacAg.Yeni(sc.aks))
                 {
                     var sr = gor.sac ?? (gor.sacModel == "sprint" ? Kit.Hex(PrefabAdi == "oyuncak_kadin" ? KADIN_SAC : SPRINT_LACIVERT) : tipMeta != null && !string.IsNullOrEmpty(tipMeta.sacRenk) ? Kit.Hex(tipMeta.sacRenk) : Kit.Hex("#2b1d14"));
-                    string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => { var sg = SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp); if (sg != null) sg.transform.localPosition = sacKay = SacKay(k, bd); };
+                    string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => { var sg = SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp); if (sg != null) SacOturt(sg.transform, k, bd); };
                 }
                 if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, Aksesuar.Var(gor.sapka) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
@@ -913,10 +913,11 @@ namespace BirdieSmash.Game
         // Açılan parçalar (tanı ve vitrin kadrajı): istenen bulunamayıp varsayılana düşüldüyse istenenden farklıdır.
         public string AcikSac { get; private set; }
         // SacAg'nin saçı takılı ve görünür mü (ekran turu: ağ yüklenemezse figür kel kalır, rapora yazılsın).
-        // Saç çerçevesi ile başın gerçek yeri arasındaki fark (birim baş): kafa bandı ağı yalnız baş kemiğine bağlı, bağlama matrisi pozdan
-        // bağımsız yerini verir. Ağ okunmaz, yalnız kutusu kullanılır.
-        Vector3 sacKay;
-        Vector3 SacKay(Transform kok, string beden)
+        // Saç çerçevesi ile başın gerçek yeri ve eğimi arasındaki fark (birim baş): kafa bandı ağı yalnız baş kemiğine bağlı, bağlama matrisi
+        // pozdan bağımsız yerini verir. Ağ okunmaz, yalnız kutusu kullanılır. Eğim: ağın eksenleri 90°'nin katlarına yuvarlanınca kalan dönüş.
+        Vector3 sacKay; float sacEgim;
+        static Vector3 EnYakinEksen(Vector3 v) { float x = Mathf.Abs(v.x), y = Mathf.Abs(v.y), z = Mathf.Abs(v.z); return x >= y && x >= z ? new Vector3(Mathf.Sign(v.x), 0, 0) : y >= z ? new Vector3(0, Mathf.Sign(v.y), 0) : new Vector3(0, 0, Mathf.Sign(v.z)); }
+        void SacOturt(Transform sac, Transform kok, string beden)
         {
             foreach (var sk in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
@@ -925,12 +926,14 @@ namespace BirdieSmash.Game
                 for (int i = 0; i < bn.Length && i < bp.Length; i++)
                 {
                     if (bn[i] != kHead) continue;
-                    var d = kok.InverseTransformPoint((kHead.localToWorldMatrix * bp[i]).MultiplyPoint3x4(sk.sharedMesh.bounds.center)) - SacAg.Merkez(beden);
-                    if (d.magnitude < .4f) return d;
-                    Debug.LogWarning("saç yeri: beklenmeyen fark " + d + " " + PrefabAdi); return Vector3.zero;
+                    var w = kHead.localToWorldMatrix * bp[i]; var ters = Quaternion.Inverse(kok.rotation);
+                    Vector3 on = (ters * w.MultiplyVector(Vector3.forward)).normalized, ust = (ters * w.MultiplyVector(Vector3.up)).normalized, on0 = EnYakinEksen(on), ust0 = EnYakinEksen(ust);
+                    var q = Mathf.Abs(Vector3.Dot(on0, ust0)) < .5f ? Quaternion.LookRotation(on, ust) * Quaternion.Inverse(Quaternion.LookRotation(on0, ust0)) : Quaternion.identity;
+                    float egim = Quaternion.Angle(Quaternion.identity, q); var d = kok.InverseTransformPoint(w.MultiplyPoint3x4(sk.sharedMesh.bounds.center)) - q * SacAg.Merkez(beden);
+                    if (d.magnitude > .4f || egim > 15f) { Debug.LogWarning("saç yeri: beklenmeyen fark " + d + " " + egim + "° " + PrefabAdi); return; }
+                    sac.localPosition = sacKay = d; sac.localRotation = q; sacEgim = egim; return;
                 }
             }
-            return Vector3.zero;
         }
         public bool HazirSac { get { if (model != null) foreach (var r in model.GetComponentsInChildren<MeshRenderer>()) if (r.enabled && r.name == "sac") return true; return false; } }
         public string AcikAyk { get; private set; }
@@ -983,7 +986,7 @@ namespace BirdieSmash.Game
             var ci = System.Globalization.CultureInfo.InvariantCulture; System.Func<Vector3, string> V = v => v.x.ToString("0.00", ci) + "×" + v.y.ToString("0.00", ci) + "×" + v.z.ToString("0.00", ci);
             return "prefab " + PrefabAdi + " · tip " + (tipMeta != null ? tipMeta.id : "-") + " · saç " + (AcikSac ?? "yok") + " · ayk " + (AcikAyk ?? "yok") + " · aktif renderer " + n
                 + " · baş " + (bas != null ? (bas.position.y - transform.position.y).ToString("0.000", ci) : "-") + " · omuz " + (ol != null && or_ != null ? Vector3.Distance(ol.position, or_.position).ToString("0.000", ci) : "-")
-                + " · saç yeri " + sacKay.ToString("0.000", ci) + " · saç sınır " + (sv ? V(sacB.size) : "-") + " · ayk sınır " + (av ? V(aykB.size) : "-");
+                + " · saç yeri " + sacKay.ToString("0.000", ci) + " eğim " + sacEgim.ToString("0.0", ci) + "°" + " · saç sınır " + (sv ? V(sacB.size) : "-") + " · ayk sınır " + (av ? V(aykB.size) : "-");
         }
         // Vitrinin Yüz planı: açık saç parçası (afro, topuz kadrajdan taşmasın diye kadraj saçın sınırına göre kurulur).
         public Renderer SacRenderer()
