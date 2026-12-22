@@ -45,6 +45,11 @@ namespace BirdieSmash.Game
             yield return Boyut(390, 845); Ayar.reduce = true; ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); af.TaniDt = -1; yield return Bekle(30); yield return Cek("rk_azalt");
             rap.AppendLine("rekabet azalt · afiş kamera " + (af.Ciziyor ? "ÇİZİYOR (beklenen: durgun)" : "durgun")); af.Dokun(false); yield return Bekle(20); yield return Cek("rk_azalt_dokun"); Ayar.reduce = false;
             Ayar.yaziTest = 2; ui.Kirlet(); yield return Bekle(20); yield return Cek("rk_x2"); Ayar.yaziTest = 0;
+            yield return RekabetSure(ui, af);
+            Ayar.ilerleme = p0; Ayar.dil = d0; Ayar.reduce = r0; af.TaniDt = -1; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
+        }
+        IEnumerator RekabetSure(UiKok ui, Afis af)
+        {
             // akıcılık: telefon pikselinde (3×) Oyna'nın karesi; sahne tam boy, %75, %60, %50 doku ve sahne kapalı
             yield return Boyut(1170, 2532); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); af.TaniDt = -1; yield return Bekle(30);
             foreach (var ol in new[] { 1f, .75f, .6f, .5f, 0f, 1f })
@@ -54,6 +59,30 @@ namespace BirdieSmash.Game
                 if (ol == .75f || ol == .6f || ol == 1f) yield return Cek("rk_doku_" + (int)(ol * 100)); Afis.TaniKapali = false;
             }
             Afis.TaniOlcek = 1;
+        }
+        // `ekran/kisa-rekabetvideo-*`: oyunun kendi ekranından video kareleri (15 kare/sn, sabit adım, v_0000.jpg …) ve kare süresi ölçümü.
+        IEnumerator RekabetVideo()
+        {
+            var ui = root != null ? root.ui : null; if (ui == null || root.afis == null) { rap.AppendLine("rekabet video: menü ya da afiş yok"); yield break; }
+            var af = root.afis; var p0 = Ayar.ilerleme; string d0 = Ayar.dil, m0 = Ayar.model; bool r0 = Ayar.reduce; int yw = Screen.width, yh = Screen.height, no = 0; Ayar.antrenman = true; Ayar.dil = "tr"; Ayar.reduce = false;
+            yield return Boyut(585, 1267);
+            // basamak, maskot (boş = Sprint), süre, dokunuşlar (sn; eksi = kendi oyuncun)
+            var sahne = new[] { (0, "", 7f, new float[0]), (1, "", 4.5f, new[] { .8f }), (4, "", 4.5f, new[] { .8f }), (5, "", 5.5f, new[] { .7f, 1.1f, 1.5f }), (3, "", 6f, new[] { -.6f, -3.1f }), (1, "hamambocegi", 4f, new[] { .8f }) };
+            foreach (var (g, mdl, sure, dok) in sahne)
+            {
+                Ayar.model = mdl == "" ? m0 : mdl; RekabetBasamak(g); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30); af.TaniDt = 0; yield return RekabetIlerle(af, 1f);
+                int n = Mathf.RoundToInt(sure * 15), d = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if (d < dok.Length && i / 15f >= Mathf.Abs(dok[d])) { rap.AppendLine("video dokun " + no + (dok[d] < 0 ? " sen" : " rakip")); af.Dokun(dok[d] < 0); d++; }
+                    for (int k = 0; k < 4; k++) af.TaniAdim(1 / 60f);
+                    yield return null; yield return new WaitForEndOfFrame();
+                    var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "v_" + (no++).ToString("D4") + ".jpg"), t.EncodeToJPG(88)); Destroy(t);
+                }
+                rap.AppendLine("video sahne bitti " + g + " " + mdl + " kare " + no);
+            }
+            Ayar.model = m0; RekabetBasamak(1); ui.Kirlet(); yield return RekabetSure(ui, af);
             Ayar.ilerleme = p0; Ayar.dil = d0; Ayar.reduce = r0; af.TaniDt = -1; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
         }
         static void RekabetBasamak(int g) { var p = new Ilerleme(); p.Ad = "Yasin"; for (int i = 0; i < g; i++) p.Isle(i, true, false, 7, 5, 7); Ayar.ilerleme = p; }
