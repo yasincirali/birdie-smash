@@ -64,8 +64,9 @@ mullet 192 → 115, at kuyruğu 101 → 46, rasta 204 → 171, yandan dalgalı 2
 | ruzgar | 106 | 19 | 4 / 4.1 | 69 / 6.6 | 53 / 8.8 |
 | alev | 94 | 18 | 3 / 1.9 | 81 / 5.6 | 13 / 3.4 |
 
-## Oyundaki yer (22 Ara, ekran turu r515)
+## Oyundaki yer (22 Ara, ekran turu r515 ve r522)
 
-Oyunun saç çerçevesi (bas/goz işaretleri) başın gerçek yerine göre ~1 cm geride ve aşağıda kuruluyor; önizlemede bu fark yok. İnce saçlarda alından
-ten çıktı. `PlayerView.SacKay` farkı kafa bandı ağından ölçer (`s_beden.bytes` içindeki bant ortası) ve saçı başa oturtur. Ekran turu raporunda
-`saç yeri` bu farktır. Şapka ve yüz eşyaları eski çerçevede kalır, yerleri orada elle ayarlandı.
+Oyunun saç çerçevesi (bas/goz işaretleri) başın gerçek yerine göre birkaç mm geride ve hafif eğik kuruluyor; önizlemede bu fark yok. İnce
+saçlarda alından ten çıktı. `PlayerView.SacOturt` farkı kafa bandı ağından ölçer (`s_beden.bytes` içindeki bant ortası) ve saçı başa oturtur;
+`kabuk` alın üstünde en az ~7 mm kalınlık bırakır. Ekran turu raporunda `saç yeri … eğim …` bu farktır. Şapka ve yüz eşyaları eski çerçevede
+kalır, yerleri orada elle ayarlandı. Saçların oyun kareleri: `ekran/kisa-sac-*` dalı (ön, yan, arka, bant, şapka, maç).
