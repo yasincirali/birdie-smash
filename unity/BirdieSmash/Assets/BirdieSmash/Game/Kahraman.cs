@@ -40,6 +40,9 @@ namespace BirdieSmash.Game
         const float SMAC_BAS = .35f;    // PlayerView.ShowSmac döngü başı (hazırlık)
         const string KAYIP = "nefes";
         const int KENAR = 3;            // kenar şeridi (piksel, 540 genişlikte)
+        // 2026-12-22 (yasin ekranı, Şampiyon yolu bandı): limon/mavi şerit telefonda figürün çevresinde kesik payı gibi açık yeşil bir
+        // kenar olarak okunuyordu (kesilmiş çıkartma). Kapalı: figür arka plana kendi ışığıyla oturur. Kod durur, açmak tek satır.
+        public static bool KENAR_SERIT = false;
         static Transform kok; static Camera kam; static Light anahtar;
         static readonly Dictionary<string, Texture2D> on = new Dictionary<string, Texture2D>();
         static readonly List<string> sira = new List<string>();
@@ -264,6 +267,7 @@ namespace BirdieSmash.Game
                 var c = px[i]; maske[i] = c.a;
                 if (c.a > 0 && c.a < 255) { float k = 255f / c.a; px[i] = new Color32((byte)Mathf.Min(255, c.r * k), (byte)Mathf.Min(255, c.g * k), (byte)Mathf.Min(255, c.b * k), c.a); }
             }
+            if (!KENAR_SERIT) return;
             for (int y = 0; y < BOY; y++)
                 for (int x = 0; x < EN; x++)
                 {

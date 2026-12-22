@@ -66,6 +66,34 @@ namespace BirdieSmash.Game
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             root.AnaMenu(); yield return Bekle(5);
         }
+        // 2026-12-22 (yasin ekranı, Şampiyon yolu: smaç pozunda bilek fazla kırık, bacaklar oturur gibi): temas anı çevresinde u taraması,
+        // dört smaç hareketi ve üç model; şerit başına bir PNG (kahu_<model>_<smaç>.png, soldan sağa u sırası). `ekran/kisa-kahu-*`.
+        IEnumerator KahUTuru()
+        {
+            { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 6) yield return null; }
+            string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ);
+            float[] us = { .40f, .46f, .50f, .53f, .56f, .60f, .66f };
+            rap.AppendLine("kahu: u " + string.Join(" ", System.Array.ConvertAll(us, x => x.ToString("0.00"))));
+            const int K = 270, KB = 360;
+            foreach (var mdl in new[] { "oyuncak|atlet", "oyuncak|", "kedi|" })
+            {
+                var par = mdl.Split('|');
+                foreach (var sm in new[] { "duz", "yay", "makas", "donerek" })
+                {
+                    var serit = new Texture2D(K * us.Length, KB, TextureFormat.RGB24, false);
+                    for (int i = 0; i < us.Length; i++)
+                    {
+                        Kahraman.TestSmacU = us[i]; var g = KhGor(par[0], par[1]);
+                        var t = KhCiz("kahu_tek_" + par[0] + par[1] + "_" + sm + "_" + (int)(us[i] * 100), () => Kahraman.Deneme(g, Kahraman.Poz.Smac, sm));
+                        if (t != null) { serit.SetPixels(i * K, 0, K, KB, KhKucult(t, K, KB)); Destroy(t); }
+                        yield return null;
+                    }
+                    serit.Apply(); File.WriteAllBytes(Path.Combine(dir, "kahu_" + par[0] + par[1] + "_" + sm + ".png"), serit.EncodeToPNG()); Destroy(serit);
+                    File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+                }
+            }
+            Kahraman.TestSmacU = -1; Ayar.model = m0; foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value;
+        }
         static PlayerView.Gorunum KhGor(string model, string tip)
         {
             Ayar.model = model; if (!string.IsNullOrEmpty(tip)) Ayar.KOZ[Kozmetik.TIP] = tip;
