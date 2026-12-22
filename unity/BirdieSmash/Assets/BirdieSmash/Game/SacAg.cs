@@ -120,7 +120,24 @@ namespace BirdieSmash.Game
             return Mathf.Lerp(Mathf.Lerp(g[j * AZ + i], g[j * AZ + k], f), Mathf.Lerp(g[(j + 1) * AZ + i], g[(j + 1) * AZ + k], f), y - j);
         }
         static float Sm(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
-        static Mesh Yap(Veri d, string beden, bool bant, int sapka)
+        // Başın ve takılı saçın üstten yükseklik haritası (birim baş, IZ×IZ göz, ±IZ_W): şapka bununla saça oturur (SapkaOturus). aks null: çıplak baş.
+        public const int IZ = 24; const float IZ_W = 1.2f; static readonly Dictionary<string, float[]> izgara = new Dictionary<string, float[]>();
+        public static int Goz(float x) { return Mathf.Clamp(Mathf.FloorToInt((x + IZ_W) / (2 * IZ_W) * IZ), 0, IZ - 1); }
+        public static float[] Izgara(string aks, string beden, int sapka)
+        {
+            string k = aks + "|" + beden + "|" + sapka; float[] g; if (izgara.TryGetValue(k, out g)) return g; BedenOku(); BedenVeri b;
+            if (bedenler.Count == 0) return null; if (!bedenler.TryGetValue(beden, out b)) b = bedenler["oyuncak"];
+            g = new float[IZ * IZ]; for (int i = 0; i < g.Length; i++) g[i] = -9;
+            for (int i = 0; i < 70; i++) for (int j = 0; j < 120; j++)
+            {
+                float po = i * .6f * Mathf.PI / 69, a = j * 2 * Mathf.PI / 120; var y = new Vector3(Mathf.Sin(po) * Mathf.Sin(a), Mathf.Cos(po), Mathf.Sin(po) * Mathf.Cos(a));
+                Isle(g, MER + y * (Ornek(yuzey, y) + Ornek(b.fark, y)));
+            }
+            var d = aks != null ? Oku(aks) : null; if (d != null) foreach (var p in Kose(d, beden, false, sapka)) Isle(g, p);
+            izgara[k] = g; return g;
+        }
+        static void Isle(float[] g, Vector3 p) { if (Mathf.Abs(p.x) >= IZ_W || Mathf.Abs(p.z) >= IZ_W) return; int i = Goz(p.x) * IZ + Goz(p.z); if (p.y > g[i]) g[i] = p.y; }
+        static Vector3[] Kose(Veri d, string beden, bool bant, int sapka)
         {
             BedenOku(); var v = (Vector3[])d.v.Clone(); BedenVeri b = null; if (bedenler.Count > 0 && !bedenler.TryGetValue(beden, out b)) b = bedenler["oyuncak"];
             if (b != null) for (int i = 0; i < v.Length; i++)
@@ -135,7 +152,11 @@ namespace BirdieSmash.Game
                 }
                 v[i] = p;
             }
-            var m = new Mesh(); m.SetVertices(new List<Vector3>(v)); m.SetNormals(new List<Vector3>(d.n)); m.SetUVs(0, new List<Vector2>(d.uv)); m.subMeshCount = d.t.Length;
+            return v;
+        }
+        static Mesh Yap(Veri d, string beden, bool bant, int sapka)
+        {
+            var v = Kose(d, beden, bant, sapka); var m = new Mesh(); m.SetVertices(new List<Vector3>(v)); m.SetNormals(new List<Vector3>(d.n)); m.SetUVs(0, new List<Vector2>(d.uv)); m.subMeshCount = d.t.Length;
             for (int j = 0; j < d.t.Length; j++) m.SetTriangles(d.t[j], j);
             m.RecalculateTangents(); m.RecalculateBounds(); m.UploadMeshData(true); return m;
         }

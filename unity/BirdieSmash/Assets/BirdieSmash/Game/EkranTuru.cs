@@ -70,6 +70,7 @@ namespace BirdieSmash.Game
             if (kip == "kordaj") { yield return KordajTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-14: rakip raketi ölçümü (Game/EkranTuruKordaj.cs)
             if (kip == "tekrar") { yield return TekrarTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: görsel sonuç kartı, anlık tekrar, patron girişi (Game/EkranTuruTekrar.cs)
             if (kip == "spin") { yield return SpinTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: üç file vuruşu maç içinden (Game/EkranTuruSpin.cs)
+            if (kip == "sirt") { yield return SirtTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: pelerin, kanat, sırt eşyaları (Game/EkranTuruSirt.cs)
             if (kip == "anatomi") { yield return AnatomiTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: uçlar, boyunlar, ayakkabılar (Game/EkranTuruAnatomi.cs)
             if (kip == "sonislem") { yield return SonIslemTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19: son işlem önce/sonra + seyirci (Game/EkranTuruSonIslem.cs)
             if (kip == "magaza") { yield return MagazaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-10-29: mağaza kareleri (Game/MagazaTuru.cs)
@@ -202,6 +203,7 @@ namespace BirdieSmash.Game
             if (kip == "kahraman") { yield return Cek("00_ilk_kare"); yield return KahramanTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 menü kahramanı: her model × poz (EkranTuruKahraman.cs)
             if (kip == "sac") { yield return Cek("00_ilk_kare"); yield return SacTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 dolap saçları: ön, arka, şapka, bant, maç (EkranTuruSac.cs)
             if (kip == "yuzurun") { yield return Cek("00_ilk_kare"); yield return YuzUrunTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 yenilenen yüz ürünleri (EkranTuruYuzUrun.cs)
+            if (kip == "ten") { yield return Cek("00_ilk_kare"); yield return TenTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 ten tonları, dört beden: Dolap ve kort (EkranTuruTen.cs)
             if (kip == "courtpop") { yield return Cek("00_ilk_kare"); yield return CourtPopTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 Court Pop parçaları (EkranTuruCourtPop.cs)
             if (kip == "sandik") { yield return Cek("00_ilk_kare"); yield return SandikTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 görev sandığı (EkranTuruSandik.cs)
             if (kip == "koleksiyon") { yield return Cek("00_ilk_kare"); yield return KoleksiyonTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19 albüm + dereceli maç sonu (EkranTuruKoleksiyon.cs)
@@ -1349,7 +1351,7 @@ namespace BirdieSmash.Game
         string SirtTani()
         {
             var f = root.vitrin.Fig; var k = f != null ? f.SirtKok : null; if (k == null) return "sırt yok";
-            var b = new Bounds(k.position, Vector3.zero); foreach (var r in k.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+            var b = new Bounds(k.position, Vector3.zero); foreach (var r in k.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds); foreach (var r in f.GetComponentsInChildren<SkinnedMeshRenderer>()) if (r.name == "sirt_ag") b.Encapsulate(r.bounds);
             return "omuz " + k.lossyScale.x.ToString("0.000") + " · boy " + k.lossyScale.y.ToString("0.000") + " · kök y " + (k.position.y - f.transform.position.y).ToString("0.00") + " · alt uç y " + (b.min.y - f.transform.position.y).ToString("0.00");
         }
         IEnumerator Varyantlar()

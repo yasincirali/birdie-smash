@@ -29,7 +29,7 @@ namespace BirdieSmash.Game
         // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
         // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
         // oyuncunun saç rengini alır (SacBoya).
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null, System.Action<Transform, Transform> oturt = null, string prefab = null)
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null, System.Action<Transform, Transform> oturt = null, System.Func<Transform, Transform> sapkaYer = null, string prefab = null)
         {
             if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(biyik) && !Var(sacAks) && !Var(hayvan) && yeniSac == null)) return null;
             Transform bas = null, goz = null;
@@ -76,6 +76,7 @@ namespace BirdieSmash.Game
                     var tk = new GameObject("tepe").transform; tk.SetParent(sk, false); if (se != null && se.tepe != null) { float ty; if (tip == null || se.tepeTip == null || !se.tepeTip.TryGetValue(tip, out ty)) ty = se.tepe[1]; tk.localPosition = new Vector3(se.tepe[0], ty, se.tepe[2]); }
                     sk = tk;
                 }
+                else if (sapkaYer != null && cpk != kok && (so == null || !so.sacli)) sk = sapkaYer(cpk);   // öbür şapkalar: insan başında başın gerçek yerine ve saçın üstüne (SapkaOturus)
                 Sapka(sk, sapka, forma);
             }
             // Court Pop gözlük ve bıyıkları Sprint'in yüzüne göre ölçüldü; yüzü daha geride olan tipte (yuzGeri) o kadar geri alınır.
@@ -536,9 +537,10 @@ namespace BirdieSmash.Game
         // birim = omuz genişliği, z=0 sırt yüzeyi (omuz yüksekliğinde gövdenin en arka noktası; BakeMesh bir kez). KayKit
         // pelerini figürün topuğuna iner (3 baş boylu gövde); bizim modellerde koşuyu ve hamleyi kapatmasın diye boyu, alt ucu
         // omuz yüksekliğinin %45'inde (diz arkası) kalacak kadar kısaltılır; omuzluk gibi kısa parçalar olduğu gibi kalır.
-        public static Transform Sirt(Transform model, Vector3 dikey, string id)
+        // 2026-12-22: BSA4 ürünler (pelerin, kanat, kuyruk, jetpack…) aynı çerçeveyi kullanır ama deri ağıdır, Game/SirtAg.cs kurar.
+        public static Transform Sirt(Transform model, Vector3 dikey, string id, string beden = null)
         {
-            var h = Hazir(id); if (model == null || h == null || h.tur != 1) return null;
+            bool yeni = SirtAg.Var(id); var h = yeni ? null : Hazir(id); if (model == null || (!yeni && (h == null || h.tur != 1))) return null;
             Transform bas = null, goz = null, ol = null, or_ = null, boyun = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
             {
@@ -555,6 +557,7 @@ namespace BirdieSmash.Game
             ileri.Normalize(); var sag = Vector3.Cross(up, ileri);
             Vector3 om = (ol.position + or_.position) * .5f; float w = Vector3.ProjectOnPlane(ol.position - or_.position, up).magnitude;
             if (w < 1e-4f) return null;
+            if (yeni) return SirtAg.Kur(model, boyun.parent, om, Quaternion.LookRotation(ileri, up), w, id, beden);
             float arka = 0; bool bulundu = false;
             foreach (var rd in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
