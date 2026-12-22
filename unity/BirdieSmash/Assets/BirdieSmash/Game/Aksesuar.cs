@@ -29,7 +29,7 @@ namespace BirdieSmash.Game
         // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
         // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
         // oyuncunun saç rengini alır (SacBoya).
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null, System.Action<Transform, Transform> oturt = null)
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null, System.Action<Transform, Transform> oturt = null, System.Func<Transform, Transform> sapkaYer = null)
         {
             if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(biyik) && !Var(sacAks) && !Var(hayvan) && yeniSac == null)) return null;
             Transform bas = null, goz = null;
@@ -76,6 +76,7 @@ namespace BirdieSmash.Game
                     var tk = new GameObject("tepe").transform; tk.SetParent(sk, false); if (se != null && se.tepe != null) { float ty; if (tip == null || se.tepeTip == null || !se.tepeTip.TryGetValue(tip, out ty)) ty = se.tepe[1]; tk.localPosition = new Vector3(se.tepe[0], ty, se.tepe[2]); }
                     sk = tk;
                 }
+                else if (sapkaYer != null && cpk != kok && (so == null || !so.sacli)) sk = sapkaYer(cpk);   // öbür şapkalar: insan başında başın gerçek yerine ve saçın üstüne (SapkaOturus)
                 Sapka(sk, sapka, forma);
             }
             // Court Pop gözlük ve bıyıkları Sprint'in yüzüne göre ölçüldü; yüzü daha geride olan tipte (yuzGeri) o kadar geri alınır.
