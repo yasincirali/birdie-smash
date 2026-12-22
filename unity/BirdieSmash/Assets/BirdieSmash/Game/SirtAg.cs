@@ -64,6 +64,18 @@ namespace BirdieSmash.Game
             if (yn > 0) { var h = kok.gameObject.AddComponent<SirtHareket>(); h.Kur(k, b, u.dugum, kemik, bag, ad, model, w, r); }
             return kok;
         }
+        // Kol eşyası (tür 2): kemiksiz düz ağ, çerçeveyi Aksesuar.Kol kurar. Aynı biçim ve doku yolu.
+        static readonly Dictionary<string, Mesh> duz = new Dictionary<string, Mesh>();
+        public static GameObject Duz(Transform kok, string id)
+        {
+            var k = Oku(id); if (k == null) return null; Mesh m;
+            if (!duz.TryGetValue(id, out m) || m == null)
+            {
+                var v = new Vector3[k.n]; var nr = new Vector3[k.n]; var uv = new Vector2[k.n]; for (int i = 0; i < k.n; i++) { v[i] = V(k.v, i); nr[i] = V(k.nr, i).normalized; uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]); }
+                m = new Mesh { name = id }; m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = k.ucgen; m.RecalculateTangents(); m.RecalculateBounds(); duz[id] = m;
+            }
+            return Kit.MeshObj("aks", kok, m, Malzeme(id), true);
+        }
         internal static Vector3 V(float[] a, int i) { return new Vector3(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]); }
         static Mesh Ag(SirtKalip k, SirtBeden b, Uygun u)
         {

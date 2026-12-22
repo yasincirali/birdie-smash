@@ -5,7 +5,7 @@ import sys, struct, importlib, numpy as np
 from multiprocessing import Pool
 B = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, B)
 from beden import *; from kalip import tablo, C0, R0, KEMIK, deri_agirlik; import giydir
-HEPSI = ['pelerin.' + x for x in ('gezgin', 'kurk_pelerin', 'sovalye', 'yildizli', 'golge', 'ruh')] + ['esya.' + x for x in ('yarasa', 'ejderha', 'melek', 'kelebek', 'tavus', 'jetpack', 'kaplumbaga', 'cuval', 'lolipop', 'saz')]
+HEPSI = ['pelerin.' + x for x in ('gezgin', 'kurk_pelerin', 'sovalye', 'yildizli', 'golge', 'ruh')] + ['esya.' + x for x in ('yarasa', 'ejderha', 'melek', 'kelebek', 'tavus', 'jetpack', 'kaplumbaga', 'cuval', 'lolipop', 'saz')] + ['kol.' + x for x in ('dur', 'celenk', 'dev_yuzuk', 'donut', 'tuy_kalkan')] + ['bel.' + x for x in ('tutu', 'yaprak_etek', 'ejderha_kuyruk', 'havlu')]
 def f32(a): return np.asarray(a, '<f4').tobytes()
 def yaz(ad):
     mod, fn = ad.split('.'); u = getattr(importlib.import_module(mod), fn)(); W, T, U, o = giydir._birlestir(u); V = np.concatenate([p['V'] for p in u.p]); n = len(V)
@@ -20,11 +20,11 @@ def yaz(ad):
             ci[s] = k
     ix = np.argsort(-W, 1, kind='stable')[:, :4]; w = np.take_along_axis(W, ix, 1); w = w / w.sum(1, keepdims=True); q = np.floor(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); ix = np.where(q > 0, ix, 0)
     lo, hi = V.min(0), V.max(0); sat = 0 if u.dugum is None else u.dugum.shape[0] - 1; kn = {None: 0, 0: 1, 1: 2}[u.kanat.get('tur') if u.kanat else None]; kn = 3 if u.id == 'kelebek_kanat' else kn
-    b = b'BSA4' + struct.pack('<BHHBBB', 1, n, len(T), len(caps), sat, kn) + f32(lo) + f32(hi) + np.round((V - lo) / (hi - lo) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype(np.int8).tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype('<u2').tobytes() + ci.tobytes() + np.concatenate([ix.astype(np.uint8), q.astype(np.uint8)], 1).tobytes() + T.astype('<u2').tobytes()
+    b = b'BSA4' + struct.pack('<BHHBBB', 2 if mod == 'kol' else 1, n, len(T), len(caps), sat, kn) + f32(lo) + f32(hi) + np.round((V - lo) / (hi - lo) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype(np.int8).tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype('<u2').tobytes() + ci.tobytes() + np.concatenate([ix.astype(np.uint8), q.astype(np.uint8)], 1).tobytes() + T.astype('<u2').tobytes()
     for c in caps: b += f32(c)
     if sat:
         D = deri_agirlik(u.dugum[0], .55); oo = np.argsort(-D, 1)[:, :2]; qq = np.take_along_axis(D, oo, 1); qq /= qq.sum(1, keepdims=True); b += f32(u.dugum) + oo.astype(np.uint8).tobytes() + f32(qq)
-    if kn: b += f32({1: (.075, -.06, -.375), 2: (0, -.50, -.47), 3: (.040, -.13, -.40)}[kn])
+    if kn: b += f32(u.kanat.get('kok') or {1: (.075, -.06, -.375), 2: (0, -.50, -.47), 3: (.040, -.13, -.40)}[kn])
     assert abs(U - np.clip(U, 0, 1)).max() < 1e-3, (u.id, U.min(), U.max())
     open(os.path.join(AKS, u.id + '.bytes'), 'wb').write(b); y = os.path.join(KAR, 'sirt_' + u.id); u.t.kaydet(y + '.png', y + '_n.png', nboy=256); return u.id, n, len(T), len(b), len(caps), os.path.getsize(y + '.png'), os.path.getsize(y + '_n.png')
 def beden():

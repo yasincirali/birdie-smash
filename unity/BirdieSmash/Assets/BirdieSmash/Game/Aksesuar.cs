@@ -583,7 +583,7 @@ namespace BirdieSmash.Game
         const float KOL_OLCEK = 1.7f, KOL_BOSLUK = .05f, KOL_BILEK = .12f;
         public static Transform Kol(Transform model, Vector3 dikey, string id)
         {
-            var h = Hazir(id); if (model == null || h == null || h.tur != 2) return null;
+            bool yeni = SirtAg.Var(id); var h = yeni ? null : Hazir(id); if (model == null || (!yeni && (h == null || h.tur != 2))) return null;   // yeni: dokulu ağ (2026-12-23, SirtAg.Duz)
             Transform bas = null, goz = null, ust = null, on = null, el = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
             {
@@ -630,7 +630,7 @@ namespace BirdieSmash.Game
             // (dirsek tarafı üst kola ve gövdeye girmesin) ve koldan kayış payı kadar açık durur; kayışlar boşluğu doldurur.
             kok.position = orta + dis * (yuzey + KOL_BOSLUK * L) + eks * (KOL_BILEK * L); kok.rotation = Quaternion.LookRotation(dis, eks);
             float ls = on.lossyScale.x; kok.localScale = Vector3.one * (L * KOL_OLCEK / Mathf.Max(1e-5f, ls));
-            var g = HazirObj(kok, h); g.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            var g = yeni ? SirtAg.Duz(kok, id) : HazirObj(kok, h); g.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             return kok;
         }
 
@@ -639,8 +639,9 @@ namespace BirdieSmash.Game
         // bel ölçmek denendi (tool/karakter/aks_giy.py): ağırlık boyaması tipten tipe değiştiği için tutarsız çıktı; kemik ölçüsü dört
         // oyuncak tipinde gövdeyi yarı genişlik ≈ .75, öne ≈ .65, arkaya ≈ .45 veriyor, eşyalar bu paya göre çizilir (ozel_aksesuar.py).
         const float BEL_YUK = .25f;
-        public static Transform Bel(Transform model, Vector3 dikey, string id)
+        public static Transform Bel(Transform model, Vector3 dikey, string id, string beden = null)
         {
+            if (SirtAg.Var(id)) return Sirt(model, dikey, id, beden);   // 2026-12-23: tütü, yaprak etek, ejderha kuyruğu, havlu gövde yüzeyine uyar
             var h = Hazir(id); if (model == null || h == null || h.tur != 3) return null;
             Transform bas = null, goz = null, legen = null, sol = null, sag = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
