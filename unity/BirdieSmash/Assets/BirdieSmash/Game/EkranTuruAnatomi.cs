@@ -63,13 +63,14 @@ namespace BirdieSmash.Game
         }
 
         // Yeni saçlar yenilenen boyun ve yakayla: önden alın, arkadan ense (saç oyunda PlayerView.SacOturt ile oturur).
-        IEnumerator AnatomiSac(string ad, string tip, string sac)
+        IEnumerator AnatomiSac(string ad, string tip, string sac, string sapka = null, string yuz = null, string biyik = null)
         {
             Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("anatomi_sac");
-            var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sacModel = sac };
+            var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sacModel = sac, sapka = sapka, yuz = yuz, biyik = biyik };
             var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, gor); yield return null;
             pv.ShowStatic(pos, 0, 0); yield return null; yield return null;
             Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr)) { yp = pos + Vector3.up * 1.4f; yr = .24f; }
+            if (sapka != null) sac += "_" + sapka;
             yield return YakinNokta(ad + "_sac_" + sac + "_on", yp, new Vector3(-.75f, .2f, 1.3f), 420, 420);
             yield return YakinNokta(ad + "_sac_" + sac + "_ense", yp + Vector3.down * .1f, new Vector3(-.6f, .15f, -1.5f), 420, 420);
             Destroy(g); yield return null;
@@ -84,6 +85,12 @@ namespace BirdieSmash.Game
             foreach (var t in new[] { "guclu", "uzun" }) yield return AnatomiFigur("koyu_" + t, "oyuncak", t, Kit.Hex("#7a4c33"), null, true);
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             foreach (var sc in new[] { "kisa", "geriye", "kut_bob", "atkuyrugu" }) foreach (var t in ANATOMI_TIP) yield return AnatomiSac("oyuncak" + (t != null ? "_" + t : ""), t, sc);
+            // Court Pop: kulaklık, bıyık, gözlük ve omza inen saçlar yeni boyun ve yakayla.
+            foreach (var t in ANATOMI_TIP)
+            {
+                string ad = "oyuncak" + (t != null ? "_" + t : "");
+                yield return AnatomiSac(ad, t, "cp_kizil", "cp_bas", "cp_supernova", "cp_kont"); yield return AnatomiSac(ad, t, "cp_kutup", null, null, "cp_usta"); yield return AnatomiSac(ad, t, "cp_ikiz", null, "cp_kaptan", null);
+            }
             foreach (var a in ANATOMI_AYAK)
             {
                 foreach (var t in ANATOMI_TIP) yield return AnatomiFigur("oyuncak" + (t != null ? "_" + t : ""), "oyuncak", t, null, a, false);
