@@ -52,12 +52,29 @@ namespace BirdieSmash.Game
         }
 
         // Sayfa tepesi bandı (dokunulmaz). Kısa ekranda (320×568) ve büyük yazıda alçalır (USS .kisa / .buyuk-yazi).
-        VisualElement GorselBant(string gorsel, string etiket, string baslik, string satir = null, Texture2D etiketIkon = null)
+        // kahraman: bandın sağında oyuncunun KENDİ karakteri, smaç anında (Kahraman.cs; yasin 22 Ara: menüde seçtiği karakter görünsün).
+        VisualElement GorselBant(string gorsel, string etiket, string baslik, string satir = null, Texture2D etiketIkon = null, bool kahraman = false)
         {
             var b = new VisualElement(); b.AddToClassList("k3-bant"); b.pickingMode = PickingMode.Ignore;
-            K3Resim(b, gorsel); K3Yazilar(b, etiket, baslik, satir, etiketIkon, Px(40, 34));
+            K3Resim(b, gorsel); if (kahraman) { b.AddToClassList("k3-bant--kahraman"); b.Add(KahramanResim(Kahraman.Poz.Smac)); }
+            K3Yazilar(b, etiket, baslik, satir, etiketIkon, Px(40, 34));
             Erisim.Etiket(b, (string.IsNullOrEmpty(etiket) ? "" : etiket + ", ") + baslik + (string.IsNullOrEmpty(satir) ? "" : ", " + satir), "baslik");
             return b;
+        }
+
+        // Oyuncunun kendi karakteri (Kahraman, saydam 540×720). Önbellekte varsa hemen; yoksa sayfa açılış karesinde FBX çizilmez,
+        // menü durgunken (IsitmaSirasi: kare başına tek ağır çizim) bir kez çizilir ve yumuşakça belirir. Işıma yok, yalnız figür.
+        Image KahramanResim(Kahraman.Poz poz)
+        {
+            var im = new Image { scaleMode = ScaleMode.ScaleToFit }; im.AddToClassList("k3-kahraman"); im.pickingMode = PickingMode.Ignore;
+            var t = Kahraman.BenimHazir(poz); if (t != null) { im.image = t; return im; }
+            im.style.opacity = 0; bool bitti = false;
+            im.schedule.Execute(() =>
+            {
+                if (bitti || !IsitmaSirasi()) return; bitti = true; var c = Kahraman.Benim(poz); if (c == null) return;
+                im.image = c; im.AddToClassList("k3-kahraman--belir"); im.style.opacity = 1;
+            }).Every(300).Until(() => bitti || im.panel == null);
+            return im;
         }
 
         // Basılabilir görsel kart. ikon: görsel yokken (ör. Antrenman) kartın sağında büyük soluk simge.
