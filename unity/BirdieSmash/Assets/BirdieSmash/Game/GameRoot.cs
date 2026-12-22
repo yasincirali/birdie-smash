@@ -1421,7 +1421,7 @@ namespace BirdieSmash.Game
         void Update()
         {
             FitCamera(); Cokme.Tik(this);
-            float dt = Mathf.Min(.05f, Time.unscaledDeltaTime);
+            float dt = EkranTuru.Acik && EkranTuru.SabitDt > 0 ? EkranTuru.SabitDt : Mathf.Min(.05f, Time.unscaledDeltaTime);
             // Uzun takılmadan sonra duraklat (2026-12-07, yasin'in kaydı: maçta bir kare 10 sn sürdü, sonra oyun kendiliğinden sürdü).
             // dt .05'e kırpıldığı için top sıçramaz ama oyuncunun parmağı ve dikkati o sırada gitmiş olur; 1 sn'yi aşan karede ralli
             // duraklat menüsüyle bekler, oyuncu Devam ile kendisi başlatır. Arka plandan dönüş zaten duraklatır; online maç durmaz (Duraklat).

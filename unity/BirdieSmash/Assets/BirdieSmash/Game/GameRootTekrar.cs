@@ -35,7 +35,7 @@ namespace BirdieSmash.Game
         public const int TEKRAR_RALLI = 12, TEKRAR_MAC = 3, TEKRAR_ARA = 3;
         const float TEKRAR_SONRA = .3f; public const float SILME = .17f;   // silmenin bir yarısı (örtme ya da açma), sn
         readonly AnlikTekrar tekrar = new AnlikTekrar();
-        bool tekrarBekle, tekrarTemas, tekrarDus; float tekrarVurusT = -1, tekrarSayiT = -1, tekrarT = -1, kayitT; int tekrarSay, tekrarSonSayi = -99, cekimNo; string tekrarVurusAd, tekrarAd;
+        bool tekrarBekle, tekrarTemas, tekrarDus, vurusYeni, sayiYeni; float tekrarVurusT = -1, tekrarSayiT = -1, tekrarT = -1, kayitT; int tekrarSay, tekrarSonSayi = -99, cekimNo; string tekrarVurusAd, tekrarAd;
         TekrarKurgu.Kurgu kurgu; float silmeT = -1;   // silmeT: 0–1 örter, 1–2 açar, < 0 yok
         readonly List<LineRenderer> tekrarCizgi = new List<LineRenderer>();
         public bool TekrarAktif { get { return tekrarT >= 0; } }
@@ -49,7 +49,7 @@ namespace BirdieSmash.Game
 
         void TekrarMacBasi()
         {
-            tekrarBekle = false; tekrarT = -1; silmeT = -1; kurgu = null; tekrarSay = 0; tekrarSonSayi = -99; tekrarVurusT = -1; tekrarSayiT = -1;
+            tekrarBekle = vurusYeni = sayiYeni = false; tekrarT = -1; silmeT = -1; kurgu = null; tekrarSay = 0; tekrarSonSayi = -99; tekrarVurusT = -1; tekrarSayiT = -1;
             if (me != null && op != null && shuttle != null) tekrar.Kur(me.transform, op.transform, shuttle.transform);
             paylasRalli0 = Ayar.bestRally; paylasSmac0 = PlayerPrefs.GetInt("tuytop_smac_rekor", 0); PaylasAn = null;
         }
@@ -58,9 +58,12 @@ namespace BirdieSmash.Game
         {
             if (!TekrarKayitta || me == null || op == null || shuttle == null) return;
             if (!tekrar.Gecerli(me.transform, op.transform, shuttle.transform)) { tekrar.Kur(me.transform, op.transform, shuttle.transform); tekrarVurusT = -1; }
-            tekrar.Kaydet(dt);
+            // Vuruş ve sayı olayı kareyi çizmeden ÖNCE gelir: anları, olayı gösteren kaydın zamanıdır, bir önceki karenin değil. Önceden bir
+            // kare erkendi: ağır çekim raket topa değmeden başlıyor, vuruş donması da hiç bulunamıyordu (r521 kareleri).
+            float onceki = tekrar.Say > 0 ? tekrar.Son : -1; tekrar.Kaydet(dt); if (tekrar.Son <= onceki) return;
+            if (vurusYeni) { vurusYeni = false; tekrarVurusT = tekrar.Son; } if (sayiYeni) { sayiYeni = false; tekrarSayiT = tekrar.Son; }
         }
-        void TekrarVurus(GameEvent e) { if (e.who == "me" && !e.serve && TekrarKayitta) { tekrarVurusT = tekrar.Saat; tekrarVurusAd = e.text ?? e.type; } }   // e.text: vuruşun kendi adı (Shuttle.vurus), e.type uçuş türü
+        void TekrarVurus(GameEvent e) { if (e.who == "me" && !e.serve && TekrarKayitta) { tekrarVurusT = tekrar.Saat; vurusYeni = true; tekrarVurusAd = e.text ?? e.type; } }   // e.text: vuruşun kendi adı (Shuttle.vurus), e.type uçuş türü
         void TekrarSayi(GameEvent e)
         {
             var M = match; if (M == null || e.who != "me" || M.matchDone || !TekrarKayitta) return;
@@ -74,7 +77,7 @@ namespace BirdieSmash.Game
                 if (!uzun && sayiNo - tekrarSonSayi < TEKRAR_ARA) return;
             }
             if (tekrarVurusT < 0 || tekrar.Saat - tekrarVurusT > 2.2f) return;   // son vuruşun tamponda değil
-            tekrarBekle = true; TekrarNeden = smac ? 1 : 2; TekrarRalli = (int)e.k; tekrarSayiT = tekrar.Saat; tekrarSonSayi = sayiNo;
+            tekrarBekle = true; TekrarNeden = smac ? 1 : 2; TekrarRalli = (int)e.k; tekrarSayiT = tekrar.Saat; sayiYeni = true; tekrarSonSayi = sayiNo;
         }
         // Update'te, maç ilerlemeden önce: sayı arası bitmek üzereyse tekrar başlar (maç saati o kare durur).
         void TekrarBaslatKontrol()
