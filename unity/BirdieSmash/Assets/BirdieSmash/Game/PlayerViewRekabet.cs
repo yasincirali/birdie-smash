@@ -84,6 +84,7 @@ namespace BirdieSmash.Game
         public void RekabetSifirla() { rk = null; }
         // Darbe: tepinmede ya da irkilmede kalçaya verilen hız (H/sn, aşağı +). Ayak: 0 sol, 1 sağ.
         public void RekabetTepin(int ayak) { if (rk == null || rk.ayT[ayak] >= 0) return; rk.ayT[ayak] = 0; rk.bas0[ayak] = rk.yer[ayak]; rk.basDon0[ayak] = rk.donus[ayak]; rk.vur[ayak] = true; }
+        public void RekabetDurt() { if (rk == null) return; rk.darbeV += .8f; rk.hv[Durus.BZ] += 60; rk.hv[Durus.OMZ] += 70; }   // dokunuldu: omuz ve baş kısa bir sarsılır
         public System.Action RekabetBasti;   // tepinen ayak yere değdi (kamera sarsıntısı, ses)
         public Vector3 RekabetBas { get { return kHead != null ? kHead.position : transform.position + Vector3.up * 1.4f; } }
 
@@ -102,7 +103,7 @@ namespace BirdieSmash.Game
             var x = rk.x;
             // Oyunculuk: duruş değişince önce kısa bir ters hazırlık (ani irkilme ve vuruşta yok), sonra hedefi aşan tepki, sonra oturma.
             if (rk.d != d) { if (rk.d != null) { System.Array.Copy(x, rk.once, Durus.N); rk.dT = 0; } rk.d = d; } rk.dT += dt;
-            float asim = donuk || rk.dT > .62f ? 0 : d.hiz < 2 && rk.dT < .13f ? -1.16f : .2f * (1 - Mathf.SmoothStep(0, 1, (rk.dT - .3f) / .32f));
+            float asim = donuk || rk.dT > .62f ? 0 : d.hiz < 2 && rk.dT < .13f ? -1.16f : .2f * (1 - Mathf.SmoothStep(0, 1, (rk.dT - .3f) / .32f)); if (d.hiz < 1) asim *= .35f;   // ağır, havalı geçişte abartı yok
             for (int i = 0; i < Durus.N; i++) rk.hedef[i] = i < Durus.RO && i != Durus.BAK || i >= Durus.SX && i < Durus.SO ? d.v[i] + (d.v[i] - rk.once[i]) * asim : d.v[i];
             if (rk.ilk || donuk) { System.Array.Copy(d.v, x, Durus.N); System.Array.Clear(rk.hv, 0, Durus.N); rk.yuz = d.yuz; }
             else

@@ -1,15 +1,18 @@
 // Rekabet sahnesinin yönetmeni (2026-12-22, yasin: "Oyna sayfasında oyuncumuz ve rakip büyük rekabeti yansıtacak cool ve
-// birbirlerini sinir eden bir sahne göstermeli"). Afiş figürleri (Afis) buradan sürülür; bedeni PlayerViewRekabet.cs çizer.
+// birbirlerini sinir eden bir sahne göstermeli"; ilk sürümü görünce: "Daha cool ve az hareket yapıtırılabilir, karakterlere
+// dokunulduğunda ayrıca tepkiler verebilirler"). Afiş figürleri (Afis) buradan sürülür; bedeni PlayerViewRekabet.cs çizer.
 //
-// Kurgu: iki figür karşı karşıya, dik dik bakışır (bekleme). Birkaç saniyede bir atışma oynar: biri kışkırtır, öteki sinirlenir,
-// karşılık verir, sahne yeniden bakışmaya döner. Atışma bir satır listesidir: (saniye, kim, duruş). Aynı atışma arka arkaya
-// gelmez; çoğunda açan taraf dönüşümlüdür. Rakibin kişiliği (stil kimliği) hangi atışmaları açtığını, neye nasıl kızdığını seçer:
-//   Blaze (smasci) çabuk parlar, tepinir · Rocco (duvar) hiç tınmaz, esner · Mika (file) muzip, dil çıkarır · Nova yerinde
-//   duramaz, raketle meydan okur · Vex sinsi, sahte smaçla korkutur · Aria seni taklit eder.
-// Üretilmiş rakipler tarzlarının (st.id) kişiliğini taşır. Çevrimiçi ve kişiliği bilinmeyen rakip dengeli karışım oynar.
+// Kurgu iki katman:
+//   1. Kendi hâlinde: dövüş afişi. İkisi havalı bir duruşu uzun tutar (raket omuzda, kollar kavuşuk, omuz üstünden bakış) ve dik
+//      dik bakışır; yalnız nefes ve küçük ağırlık değişimi vardır. 5–8 saniyede bir TEK kısa jest olur (raketi çevirir, "gözüm
+//      üstünde", omuz silker, raketler çaprazlanır), öteki küçük bir karşılık verir, yeniden durulur. Bağırma, tepinme, gülme yok.
+//   2. Dokununca: tepki. Rakibin tepkisi kişiliğinden (stil kimliği): Blaze parlar, Rocco tınmaz, Mika dil çıkarır, Nova raketle
+//      meydan okur, Vex sahte smaçla korkutur, Aria sırtını döner. Üst üste dürtünce sabrı taşar, öteki güler. Sen: seçili
+//      sevincin, selam ve gıdıklanma sırayla.
+// Üretilmiş rakipler tarzlarının (st.id) kişiliğini taşır; kişiliği bilinmeyen rakip dengeli karışım oynar.
 // Satılık hareketler (Dolap sevinçleri) senin figüründe kendiliğinden oynamaz (13 Kas kuralı): buradaki duruşların hiçbiri
-// satılık değildir. Mizah oyuncak tarzı: el işareti olarak yalnız raketle ya da avuçla gösterme, "gözüm üstünde" ve alkış var.
-// Hareketi azalt: tek, sakin, karşı karşıya duruş; hiçbir şey kımıldamaz.
+// satılık değildir. Mizah oyuncak tarzı: el işareti olarak yalnız raketle, avuçla ya da iki parmakla gösterme var.
+// Hareketi azalt: tek, sakin, karşı karşıya duruş; dokununca yalnız duruş değişir, hareket yok.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,8 +23,8 @@ namespace BirdieSmash.Game
         // ---- yüzler ----
         static readonly Ifade DIKBAK = new Ifade { kisik = .45f, cat = .55f, dis = .0f }, UKALA = new Ifade { kisik = .35f, kasSag = .8f, siritSol = .7f }, OFKE_Y = new Ifade { cat = 1, kisik = .35f, dis = .9f },
             GULEN = new Ifade { kisik = .9f, gulus = 1, ac = .8f, kasSol = .4f, kasSag = .4f }, KORKU = new Ifade { kirp = 1, uzgun = .7f, dis = .8f }, SASKIN = new Ifade { iri = 1, kasSol = 1, kasSag = 1, sas = .8f },
-            BAGIRAN = new Ifade { cat = 1, bagir = 1, kisik = .2f }, SIKILMIS = new Ifade { kisik = .7f, bakDik = .7f, buk = .5f }, ESNEYEN = new Ifade { kirp = .95f, ac = 1, kasSol = .7f, kasSag = .7f }, KIBIR = new Ifade { kirp = .9f, buk = .35f, kasSol = .5f, kasSag = .5f },
-            TUTAN = new Ifade { cat = .8f, yanak = 1, kisik = .3f }, MUZIP = new Ifade { gulus = .8f, siritSag = .4f, kasSol = .7f }, DILLI = new Ifade { dil = 1, kisik = .4f, gulus = .5f, kasSag = .6f };
+            BAGIRAN = new Ifade { cat = 1, bagir = 1, kisik = .2f }, KIBIR = new Ifade { kirp = .9f, buk = .35f, kasSol = .5f, kasSag = .5f },
+            TUTAN = new Ifade { cat = .8f, yanak = 1, kisik = .3f }, SOGUK = new Ifade { kisik = .5f, kasSol = .25f, cat = .25f }, GOZKIRP = new Ifade { gulus = .6f, siritSag = .7f, kasSag = .6f }, DILLI = new Ifade { dil = 1, kisik = .4f, gulus = .5f, kasSag = .6f };
 
         // ---- duruşlar (ölçü birimi ve kanallar: Durus) ----
         static readonly Durus
@@ -38,10 +41,8 @@ namespace BirdieSmash.Game
             SAVUR = new Durus().Kalca(-.03f, -.06f, .15f).Govde(17, -20, -4).Bas(-6, 8, 0).Sag(.3f, .3f, .72f).Dirsek(1, 0, 0).Raket(-.12f, .82f, .56f).Sol(-.2f, -.4f, .1f).El(.8f).Ayak(-.02f, .16f, -8, .03f, -.08f, 30).Yuz(BAGIRAN).Hiz(2.1f),
             // irkilme: geri kaç, raketi siper et, gözler sımsıkı
             IRKIL = new Durus().Kalca(.05f, -.17f, -.17f).Govde(12, 14, -6).Bas(8, 12, 8, .7f).Omuz(16).Sag(.3f, .5f, .42f).Dirsek(1, -.4f, 0).Raket(-.55f, .7f, .15f).Sol(-.12f, .66f, .36f).SolDirsek(-1, -.3f, .1f).El(.05f).Ayak(-.04f, -.1f, -20, .05f, -.34f, 26).Yuz(KORKU).Hiz(2.3f),
-            GOZUCU = new Durus(IRKIL).Kalca(.03f, -.12f, -.14f).Bas(6, 6, 10, .9f).Sag(.32f, .1f, .42f).Sol(-.1f, -.2f, .5f).Yuz(new Ifade { kirp = .0f, iri = .7f, uzgun = .5f, sas = .3f, kasSol = 1 }).Hiz(1.1f),
             // kahkaha: karnını tutar, omuzlar sekerek
             GUL = new Durus().Kalca(.03f, -.09f, -.07f).Govde(19, 8, 3).Bas(-12, 6, 6, .55f).Omuz(9).Sol(.12f, -.5f, .36f, .7f).SolDirsek(-1, -.3f, .1f).El(.35f).Sag(.36f, -.36f, .4f).Raket(.55f, .75f, .1f).Acik(.75f).Dirsek(1, -.9f, -.2f).Yuz(GULEN),
-            GULGOSTER = new Durus().Kalca(.02f, -.09f, .03f).Govde(16, 12, 0).Bas(-6, 0, 8).Omuz(6).Sol(.02f, -.02f, .88f).SolDirsek(-.8f, -1, 0).El(.95f, .02f, .95f).Sag(.4f, -.36f, .3f).Raket(.65f, .7f, 0).Acik(.45f).Dirsek(1, -.9f, -.3f).Yuz(GULEN),
             // farkına varma → köpürme
             DONUS = new Durus().Kalca(.0f, .0f, -.05f).Govde(-3, 0, 0).Bas(-2, 0, 0).Sag(.34f, -.4f, .4f).Sol(-.32f, -.7f, .04f).El(.2f).Dirsek(1, -.9f, -.2f).Raket(.55f, .75f, .1f).Yuz(SASKIN).Hiz(1.5f),
             KOPUR = new Durus().Kalca(.0f, -.05f, .05f).Govde(16, 0, 0).Bas(6, 0, 0).Omuz(18).Sag(.36f, -.34f, .4f).Dirsek(1, -.7f, -.4f).Raket(.25f, .85f, .25f).Sol(-.36f, -.68f, -.02f).SolDirsek(-1, .1f, -.6f).El(1).Yuz(OFKE_Y),
@@ -53,37 +54,42 @@ namespace BirdieSmash.Game
             GOZ2 = new Durus().Kalca(.0f, -.04f, .08f).Govde(9, 14, 0).Bas(2, 0, 3).Sol(.04f, .1f, .92f).SolDirsek(-.7f, -1, 0).El(1, .03f, .03f).Sag(.34f, -.46f, .36f).Dirsek(1, -.9f, -.2f).Raket(.45f, .8f, .1f).Yuz(new Ifade { kisik = .7f, cat = .6f, siritSag = .3f }).Hiz(1.25f),
             // sırt dönme: kollar kavuşuk, burun havada
             SIRT = new Durus(KAVUS).Don(-62, -6).Govde(-7, -8, 0).Bas(-14, -22, 0, 0).Yuz(KIBIR).Ayak(-.02f, .02f, -8, .04f, -.04f, 12),
-            SIRT_BEN = new Durus(SIRT).Don(66, 6).Govde(-7, 8, 0).Bas(-14, 20, 0, 0).Yuz(KIBIR),   // dönüş hep kameraya doğru: yüz görünür
             // raketler havada çapraz: dövüş afişi
-            CAPRAZ = new Durus().Kalca(.0f, -.07f, .1f).Govde(8, -16, 0).Bas(-2, 4, 3).Sag(.02f, -.1f, .7f).Dirsek(.9f, -1, 0).Raket(-.06f, .8f, .6f).Sol(-.36f, -.6f, -.2f).SolDirsek(-1, 0, -.7f).El(1).Ayak(-.02f, .26f, -12, .03f, -.1f, 20).Yuz(OFKE_Y),
-            // yandan bakmaya çalışma
-            UZAN = new Durus().Kalca(-.07f, -.07f, .12f).Govde(10, 0, 17).Bas(0, 6, 12).Sag(.34f, -.4f, .36f).Raket(.45f, .8f, .1f).Sol(-.46f, -.4f, .2f).El(.15f).Ayak(-.06f, .14f, -20, .02f, -.1f, 10).Dirsek(1, -.9f, -.2f).Yuz(new Ifade { kasSol = 1, kasSag = .3f, buk = .3f }),
-            // esneme (el ağzı pat pat), bulaşması
-            ESNE = new Durus().Kalca(.05f, .0f, -.05f).Govde(-13, 3, 0).Bas(-17, 0, 5, .5f).Sol(-.06f, -.3f, .3f, 0, 1).SolDirsek(-.35f, -1, .25f).El(.08f).Sag(.5f, .5f, -.12f).Dirsek(1, .2f, -.4f).Raket(.35f, 1, -.15f).Acik(.6f).Yuz(ESNEYEN).Hiz(.72f),
-            BULAS = new Durus().Kalca(.04f, .0f, -.03f).Govde(-8, 0, 0).Bas(-12, 0, -4, .7f).Sol(-.12f, -.6f, .36f, 0, .75f).SolDirsek(-1, -.6f, 0).El(.2f).Sag(.34f, -.46f, .36f).Dirsek(1, -.9f, -.2f).Raket(.45f, .8f, .1f).Yuz(ESNEYEN).Hiz(.8f),
-            // alaycı yavaş alkış: sol avuç tele
-            ALKIS = new Durus().Kalca(.06f, -.01f, -.03f).Govde(-3, 0, 0).Bas(3, 0, -10).Sag(.26f, -.36f, .46f, 1).Dirsek(1, -.8f, 0).Raket(-.62f, .6f, .35f).Sol(-.3f, -.08f, .62f, 1).SolDirsek(-1, -.5f, 0).El(.05f).Yuz(UKALA),
+            CAPRAZ = new Durus().Kalca(.0f, -.07f, .1f).Govde(8, -16, 0).Bas(-2, 4, 3).Sag(.02f, -.1f, .7f).Dirsek(.9f, -1, 0).Raket(-.06f, .8f, .6f).Sol(-.36f, -.6f, -.2f).SolDirsek(-1, 0, -.7f).El(1).Ayak(-.02f, .26f, -12, .03f, -.1f, 20).Yuz(DIKBAK).Hiz(.85f),
             // omuzdan toz silkme
             TOZ = new Durus().Kalca(.05f, -.01f, -.03f).Govde(-5, 5, 0).Bas(8, 26, 6, .25f).Sol(.3f, .2f, .08f, 1).SolDirsek(-.6f, -.7f, .6f).El(.12f).Sag(.34f, -.46f, .36f).Acik(.4f).Dirsek(1, -.9f, -.2f).Raket(.45f, .8f, .1f).Yuz(KIBIR),
             // raket çevirme gösterisi (yön Ritim'de döner)
             CEVIR = new Durus().Kalca(.03f, -.03f, .02f).Govde(-2, -6, 0).Bas(2, 0, -4).Sag(.46f, -.2f, .46f).Dirsek(1, -.8f, 0).Raket(0, 1, .1f).Sol(-.2f, -.64f, .02f).SolDirsek(-1, 0, -.55f).El(.75f).Yuz(UKALA),
-            // yerinde sekme (Nova), dil çıkarma (Mika), yan yan bakma
-            SEK = new Durus().Kalca(.0f, -.07f, .03f).Govde(10, 0, 0).Bas(-5, 0, 0).Sag(.38f, -.36f, .42f).Dirsek(1, -.8f, 0).Raket(.1f, .75f, .6f).Sol(-.14f, -.34f, .5f).SolDirsek(-1, -.8f, 0).El(.85f).Yuz(new Ifade { cat = .5f, siritSag = .6f }),
+            // dil çıkarma (Mika)
             DIL = new Durus().Kalca(.0f, -.09f, .1f).Govde(16, 0, 0).Bas(-9, 0, 8).Sag(.5f, .0f, -.02f, 0, 0).Dirsek(1, -.4f, -.2f).Raket(.6f, .75f, .1f).Sol(-.42f, .02f, .06f, 0, 1).SolDirsek(-1, -.2f, 0).El(.02f).Yuz(DILLI),
             // inanamaz: baş iki yana, eller açık
             YOK = new Durus().Kalca(.03f, -.01f, -.05f).Govde(-5, 0, 0).Bas(2, 0, 6).Omuz(13).Sag(.46f, -.42f, .36f).Dirsek(.8f, -1, 0).Raket(.8f, .5f, .3f).Sol(-.5f, -.38f, .36f).SolDirsek(-.8f, -1, 0).El(.05f).Acik(.7f).Yuz(new Ifade { kasSol = 1, kasSag = 1, buk = .6f }),
-            // boyun kütletme (bekleme çeşidi)
+            // havalı bekleyişler: ağırlık bir bacakta, çene yukarıda. Hız düşük: acele etmeyen beden kendinden emin görünür
+            SALLA = new Durus().Kalca(.08f, -.008f, -.03f).Govde(-6, 5, 0).Bas(-8, 0, -4).Sag(.32f, -.74f, .16f).Dirsek(1, -.2f, -.4f).Raket(.12f, -.85f, .3f).Sol(-.2f, -.64f, .02f).SolDirsek(-1, 0, -.55f).El(.75f).Ayak(-.05f, .1f, -14, .02f, -.08f, 24).Yuz(SOGUK).Hiz(.72f),
+            YASLI = new Durus(OMUZ).Sag(.42f, -.1f, .24f).Dirsek(1, -.7f, -.2f).Raket(.42f, .78f, -.45f).Bas(-9, 0, -4).Yuz(SOGUK).Hiz(.72f), KOLLAR = new Durus(KAVUS).Kalca(.05f, -.006f, -.03f).Bas(-8, 0, -3).Yuz(SOGUK).Hiz(.72f),
+            YAN = new Durus(KOLLAR).Don(-36, -4).Govde(-6, -4, 0).Bas(-7, 0, -5).Yuz(UKALA), YAN_BEN = new Durus(YAN).Don(36, 4).Govde(-6, 4, 0).Bas(-7, 0, 5),
+            RED = new Durus(KOLLAR).Bas(-3, 0, 4).Yuz(KIBIR), CENE = new Durus(DIK).Govde(-3, 0, 0).Bas(-13, 0, -3).Yuz(UKALA).Hiz(.8f), ISTE = new Durus(UZAT).Hiz(.7f), GOZLER = new Durus(BURUN).Sag(.34f, -.76f, .04f).Dirsek(1, -.2f, -.5f).Raket(.25f, -.85f, -.25f).Omuz(3).Yuz(DIKBAK).Hiz(.62f),
+            // dokunana bakış: baş sana döner
+            SANA = new Durus(KOLLAR).Bas(-2, 0, 5).Acik(1).Yuz(new Ifade { kisik = .5f, kasSol = 1 }).Hiz(.9f), SASTI = new Durus(DONUS).Acik(1),
+            SELAM = new Durus(YASLI).Bas(-3, 0, 7).Sol(-.52f, .06f, .06f, 0, 1).SolDirsek(-1, -.25f, .1f).El(1, .02f, .02f).Acik(1).Yuz(GOZKIRP).Hiz(1.1f), YETER = new Durus(YOK).Acik(1),
+            // boyun kütletme
             BOYUN = new Durus(DIK).Bas(6, 0, 20, .8f).Yuz(DIKBAK);
 
-        // Duruşların kameraya göre sağ/sol farkı. Sağ el ikimizde de sağda: rakibin raketi aramızda, sol kolu kamera tarafında kalır;
-        // yüzünün önünden geçmemesi için sol kol yana açılır. Sırt dönme sende öbür yana: dönüş hep kameraya doğru.
-        static readonly Dictionary<Durus, Durus> RAKIP_ES = new Dictionary<Durus, Durus> {
-            { CEVIR, new Durus(CEVIR).Sag(.56f, -.26f, .4f) }, { KUR, new Durus(KUR).Sol(-.62f, .3f, .3f).SolDirsek(-1, -.6f, 0) }, { DIL, new Durus(DIL).Sol(-.62f, .1f, .02f, 0, 1) }, { GOZ1, new Durus(GOZ1).Sol(-.3f, -.4f, .4f, 0, 1) }, { GOZ2, new Durus(GOZ2).Sol(-.1f, -.12f, .9f) } };
-                // Sende raket yüzünün kamera tarafında: bu duruşlarda sağ el bir karış dışa.
-        static readonly Dictionary<Durus, Durus> BEN_ES = BenEs(DIK, BOYUN, DONUS, KOPUR, SEK, BAGIR, BULAS, TOZ, CEVIR, GOZ1, GOZ2);
+        // Duruşların kameraya göre sağ/sol farkı. Sağ el ikimizde de sağda: rakibin raketi aramızda, sol kolu kamera tarafında kalır.
+        // Rakipte yüzünün önünden geçmemesi için sol kol yana açılır, raket de senin yüzüne uzanmasın diye dik durur ya da kendi
+        // omzunun arkasına yatar. Sende raket yüzünün kamera tarafında: sağ el bir karış dışa. Dönüş ikimizde de kameraya doğru.
+        static readonly Dictionary<Durus, Durus> RAKIP_ES = RakipEs(DONUS, SASTI, TOZ, GUL, BAGIR, YETER);
+        static Dictionary<Durus, Durus> RakipEs(params Durus[] l)
+        {
+            var r = new Dictionary<Durus, Durus> { { CEVIR, new Durus(CEVIR).Sag(.56f, -.26f, .4f) }, { KUR, new Durus(KUR).Sol(-.62f, .3f, .3f).SolDirsek(-1, -.6f, 0) }, { DIL, new Durus(DIL).Sol(-.62f, .1f, .02f, 0, 1).Raket(.15f, .9f, .1f) },
+                { GOZ1, new Durus(GOZ1).Sol(-.3f, -.4f, .4f, 0, 1).Raket(.05f, .9f, .1f) }, { GOZ2, new Durus(GOZ2).Sol(-.1f, -.12f, .9f).Raket(.05f, .9f, .1f) }, { YASLI, new Durus(YASLI).Raket(-.2f, .8f, -.55f) }, { SELAM, new Durus(SELAM).Raket(-.2f, .8f, -.55f) } };
+            foreach (var d in l) { var y = new Durus(d); y.v[Durus.RY] = .08f; r[d] = y; }
+            return r;
+        }
+        static readonly Dictionary<Durus, Durus> BEN_ES = BenEs(DIK, CENE, BOYUN, DONUS, SASTI, KOPUR, BAGIR, TOZ, CEVIR, GOZ1, GOZ2);
         static Dictionary<Durus, Durus> BenEs(params Durus[] l)
         {
-            var r = new Dictionary<Durus, Durus> { { SIRT, SIRT_BEN }, { UZAN, new Durus(UZAN).Sag(.5f, -.56f, .12f).Dirsek(1, -.2f, -.5f).Raket(1, .35f, .1f) } };
+            var r = new Dictionary<Durus, Durus> { { YAN, YAN_BEN } };
             foreach (var d in l) { var y = new Durus(d); y.v[Durus.RX] += .12f; y.v[Durus.RX + 2] -= .1f; if (d != CEVIR) y.v[Durus.RY] += .7f; r[d] = y; }
             return r;
         }
@@ -96,67 +102,102 @@ namespace BirdieSmash.Game
         static Satir B(float t, Durus d, int i = 0) { return new Satir { t = t, acan = false, d = d, is_ = i }; }
         static Atisma S(string ad, float sure, params Satir[] s) { return new Atisma { ad = ad, sure = sure, s = s }; }
 
-        // A = açan, B = öteki. Tepki kışkırtmanın bitmesini beklemez: gerçek insanlar gibi üst üste biner.
+        // Kısa jestler: A = açan, B = öteki. Bitişteki duruş olduğu gibi tutulur (herkes her seferinde aynı duruşa dönmez).
         static readonly Dictionary<string, Atisma> ATISMA = Kur(
-            S("sahtesmac", 8.4f, A(0, KUR), A(1.05f, SAVUR), B(1.2f, IRKIL), A(2.1f, OMUZ), A(2.6f, GUL), B(2.75f, GOZUCU), B(3.6f, DONUS), A(4.0f, GULGOSTER), B(4.5f, KOPUR), B(4.95f, KOPUR, 2), B(5.45f, KOPUR, 1), B(6.1f, BAGIR), A(6.4f, DONUS), A(7.1f, DIK), B(7.6f, DIK)),
-            S("gozum", 7.2f, A(0, GOZ1), A(.8f, GOZ2), B(1.2f, DONUS), B(1.75f, YOK), A(1.9f, DIK), B(2.7f, GOZ1), B(3.4f, GOZ2), A(3.75f, DONUS), A(4.2f, BURUN), B(4.5f, BURUN), B(6.4f, DIK), A(6.55f, DIK)),
-            S("esneme", 8f, A(0, OMUZ), B(.3f, UZAT), A(1.1f, ESNE), B(2.3f, DONUS), B(3.0f, BULAS), A(3.5f, OMUZ), B(4.2f, DONUS), A(4.5f, GUL), B(4.95f, KOPUR), B(5.4f, KOPUR, 2), B(6.2f, UZAT), A(6.6f, DIK), B(7.4f, DIK)),
-            S("sirtdon", 7.8f, A(0, KAVUS), A(.7f, SIRT), B(1.05f, DONUS), B(1.8f, UZAN), B(3.0f, YOK), B(3.9f, UZAN), A(4.5f, KUR), B(4.75f, IRKIL), A(5.35f, GULGOSTER), B(6.0f, KOPUR), B(6.4f, KOPUR, 1), A(6.8f, OMUZ), A(7.3f, DIK), B(7.4f, DIK)),
-            S("taklit", 8.4f, B(0, CEVIR), A(1.0f, CEVIR), B(1.6f, YOK), A(2.2f, YOK), B(2.9f, KOPUR), A(3.3f, KOPUR), B(3.8f, KOPUR, 2), A(4.2f, KOPUR, 2), B(4.8f, UZAT), A(5.15f, UZAT), B(5.7f, DONUS), A(5.95f, GUL), B(6.45f, BAGIR), A(7.5f, DIK), B(7.7f, DIK)),
-            S("alkis", 7.4f, B(0, CEVIR), B(1.4f, OMUZ), A(1.1f, ALKIS), B(2.4f, DONUS), A(3.0f, TOZ), B(3.35f, KOPUR), B(3.8f, KOPUR, 2), A(4.2f, DONUS), B(4.4f, BURUN), A(4.75f, BURUN), A(6.5f, DIK), B(6.6f, DIK)),
-            S("meydan", 7.8f, A(0, SEK), A(1.1f, UZAT), B(1.4f, KAVUS), A(2.4f, SEK), B(2.7f, TOZ), A(3.6f, KOPUR), A(4.0f, KOPUR, 2), B(4.3f, DONUS), A(4.7f, CAPRAZ), B(5.0f, CAPRAZ), A(6.9f, DIK), B(7.1f, DIK)),
-            S("dil", 7.2f, A(0, DIK), A(.2f, DIL), B(.6f, DONUS), B(1.5f, KOPUR), A(2.0f, OMUZ), B(2.0f, KOPUR, 1), A(2.8f, DIL), B(3.15f, BAGIR), A(4.0f, GUL), B(4.7f, KAVUS), A(5.4f, YOK), A(6.3f, DIK), B(6.5f, DIK)));
+            S("cevir", 3.2f, A(0, CEVIR), A(1.55f, YASLI), B(1.8f, RED)),
+            S("gozum", 3.4f, A(0, GOZ1), A(.95f, GOZ2), B(1.7f, CENE), A(2.6f, YASLI)),
+            S("iste", 3.8f, A(0, ISTE), B(1.3f, TOZ), A(2.5f, YASLI), B(2.7f, KOLLAR)),
+            S("yaklas", 5.2f, A(0, GOZLER), B(.8f, GOZLER), A(3.7f, YAN), B(4.1f, YASLI)),
+            S("capraz", 4.4f, A(0, CAPRAZ), B(.3f, CAPRAZ), A(3.1f, YASLI), B(3.3f, SALLA)),
+            S("toz", 3.2f, A(0, TOZ), A(1.5f, KOLLAR), B(1.7f, BOYUN)),
+            S("yan", 3f, A(0, YAN), B(1.5f, CENE)),
+            // dokunma tepkileri: A = dokunulan
+            S("d_parla", 3.6f, A(0, SASTI), A(.55f, KOPUR), A(.95f, KOPUR, 2), B(.9f, YASLI), A(2.2f, DIK), B(2.4f, KOLLAR)),
+            S("d_tinmaz", 3.8f, A(0, SANA), A(1.5f, RED), B(1.7f, YOK), B(2.9f, YASLI)),
+            S("d_dil", 3.6f, A(0, SASTI), A(.45f, DIL), B(.9f, RED), A(2.1f, YASLI)),
+            S("d_hazir", 3.8f, A(0, IRKIL), A(.55f, CEVIR), A(1.75f, UZAT), B(2.0f, CENE), A(3.0f, SALLA)),
+            S("d_sahte", 4.2f, A(0, SASTI), A(.4f, KUR), A(1.25f, SAVUR), B(1.38f, IRKIL), A(2.1f, YASLI), B(2.5f, YOK), B(3.5f, SALLA)),
+            S("d_sirt", 3.8f, A(0, SASTI), A(.6f, SIRT), B(1.2f, YOK), B(2.4f, YASLI), A(2.7f, YAN)),
+            S("d_irkil", 3.6f, A(0, IRKIL), B(.5f, GUL), A(.75f, SASTI), A(1.4f, KOPUR), B(2.4f, YASLI), A(2.7f, KOLLAR)),
+            S("d_patlar", 4.6f, A(0, KOPUR), A(.25f, KOPUR, 2), A(.7f, KOPUR, 1), B(.5f, GUL), A(1.2f, BAGIR), A(2.7f, SIRT), B(3.2f, YASLI), A(4.1f, YAN)),
+            S("d_selam", 3f, A(0, SELAM), B(.8f, RED), A(1.7f, YASLI)),
+            S("d_gidik", 3.2f, A(0, IRKIL), A(.45f, GUL), B(.8f, YOK), A(2.1f, YASLI), B(2.3f, KOLLAR)),
+            S("d_yeter", 3.4f, A(0, YETER), B(.4f, GUL), A(1.6f, KOLLAR), B(2.4f, YASLI)));
         static Dictionary<string, Atisma> Kur(params Atisma[] a) { var d = new Dictionary<string, Atisma>(); foreach (var x in a) d[x.ad] = x; return d; }
 
-        // Kişilik: rakibin açtığı atışmalar ve sen açınca oynananlar (ağırlık = tekrar).
+        // Kişilik: rakibin kendi jestleri, beklerken tuttuğu duruşlar ve dokununca verdiği tepki.
         static readonly Dictionary<string, string[]> ACAR = new Dictionary<string, string[]> {
-            { "smasci", new[] { "sahtesmac", "meydan", "gozum", "sahtesmac" } }, { "duvar", new[] { "esneme", "sirtdon", "alkis" } }, { "file", new[] { "dil", "sirtdon", "dil", "alkis" } },
-            { "nova", new[] { "meydan", "gozum", "alkis", "meydan" } }, { "vex", new[] { "sahtesmac", "gozum", "alkis", "sirtdon" } }, { "aria", new[] { "taklit", "alkis", "gozum", "taklit" } } };
-        static readonly string[] SEN = { "sahtesmac", "gozum", "esneme", "alkis", "sirtdon", "taklit" }, KARISIK = { "sahtesmac", "gozum", "esneme", "meydan", "alkis" };
-        static readonly Durus[] BEKLE_SEN = { DIK, DIK, BOYUN, OMUZ };
-        static Durus[] BekleRakip(string id) { return id == "duvar" ? new[] { KAVUS, KAVUS, DIK } : id == "nova" ? new[] { SEK, DIK } : id == "vex" ? new[] { OMUZ, DIK } : id == "file" ? new[] { OMUZ, SEK } : id == "aria" ? new[] { KAVUS, OMUZ } : new[] { DIK, KOPUR, BOYUN }; }
+            { "smasci", new[] { "iste", "yaklas", "capraz" } }, { "duvar", new[] { "toz", "yan" } }, { "file", new[] { "cevir", "yan", "gozum" } },
+            { "nova", new[] { "iste", "cevir", "capraz" } }, { "vex", new[] { "gozum", "yan", "yaklas" } }, { "aria", new[] { "cevir", "toz", "yan" } } };
+        static readonly string[] SEN = { "cevir", "gozum", "iste", "capraz", "toz", "yaklas" }, KARISIK = { "cevir", "gozum", "iste", "yan", "capraz" };
+        static readonly Dictionary<string, string> DOKUN = new Dictionary<string, string> { { "smasci", "d_parla" }, { "duvar", "d_tinmaz" }, { "file", "d_dil" }, { "nova", "d_hazir" }, { "vex", "d_sahte" }, { "aria", "d_sirt" } };
+        static readonly Durus[] BEKLE_SEN = { YASLI, SALLA, KOLLAR };
+        static readonly Dictionary<string, Durus[]> BEKLE = new Dictionary<string, Durus[]> { { "smasci", new[] { CENE, SALLA } }, { "duvar", new[] { KOLLAR, KOLLAR, YAN } }, { "file", new[] { YASLI, YAN } }, { "nova", new[] { SALLA, YASLI } }, { "vex", new[] { YAN, YASLI } }, { "aria", new[] { KOLLAR, SALLA } } };
+        static readonly Durus[] BEKLE_KARISIK = { KOLLAR, SALLA, YASLI };
+        Durus[] BekleRakip { get { Durus[] l; return id != null && BEKLE.TryGetValue(id, out l) ? l : BEKLE_KARISIK; } }
 
         // ---- oynatıcı ----
-        Durus ben = DIK, rakip = DIK; float benT, rakipT; public readonly float[] benEk = new float[Durus.N], rakipEk = new float[Durus.N];
-        Atisma su; float sa, sal; int sira; bool senAcar; float bekle = .9f, bekBen = 2, bekRakip = 1.4f; string id, sonAd; bool sonAcan;
+        Durus ben = YASLI, rakip = KOLLAR; float benT, rakipT; public readonly float[] benEk = new float[Durus.N], rakipEk = new float[Durus.N];
+        Atisma su; float sa, sal; int sira; bool senAcar, dokunma; float bekle = 3, bekPoz = 8; string id, sonAd; bool sonAcan, sonPoz;
         public System.Action<bool, int> Tepin;   // (sen mi, ayak)
         public string TaniAd { get { return su != null ? su.ad + (senAcar ? "·sen" : "·rakip") : "bekle"; } }
-        // Kamera gerilimi 0–1: burun buruna 1, bağırmada yarım.
-        public float Gergin { get { bool a = ben == BURUN, b = rakip == BURUN; return a && b || ben == CAPRAZ && rakip == CAPRAZ ? 1 : a || b ? .7f : ben == BAGIR || rakip == BAGIR ? .4f : 0; } }
-        // Kendi oyuncuna dokununca Dolap'taki sevinç oynar: atışma kesilir, rakip buna kızar.
-        public void Sevindi() { su = null; ben = DIK; benT = 0; rakip = YOK; rakipT = 0; bekle = 3.2f; bekBen = 3; bekRakip = 1.3f; }
+        // Kamera gerilimi 0–1: burun buruna ve çapraz rakette 1, bağırmada yarım.
+        public float Gergin { get { bool a = ben == GOZLER, b = rakip == GOZLER; return a && b || ben == CAPRAZ && rakip == CAPRAZ ? 1 : a || b ? .7f : ben == BAGIR || rakip == BAGIR ? .4f : 0; } }
+        void Ben(Durus d) { if (ben != d) { ben = d; benT = 0; } }
+        void Rakip(Durus d) { if (rakip != d) { rakip = d; rakipT = 0; } }
+        // Kendi oyuncuna dokununca Dolap'taki sevinç oynar: jest kesilir, rakip kollarını kavuşturup başını sallar.
+        public void Sevindi() { su = null; Ben(DIK); Rakip(RED); bekle = 4.5f; bekPoz = 3; }
         public bool Surer { get { return su != null; } }
-        public void Basla(string rakipId) { id = rakipId; su = null; ben = DIK; var br = BekleRakip(id); rakip = br[0]; bekle = .7f; benT = rakipT = 0; }
-        // Hareketi azalt: raketler çapraz, tek durağan afiş karesi.
-        public void Durgun() { ben = rakip = CAPRAZ; }
-        public void Oynat(string ad, bool sen) { su = ATISMA[ad]; sa = 0; sira = 0; senAcar = sen; sonAd = ad; }
+        public void Basla(string rakipId)
+        {
+            id = rakipId; su = null; dokunma = false; var br = BekleRakip; rakip = br[0]; ben = rakip == YASLI ? SALLA : YASLI; bekle = 2.6f; bekPoz = 8; benT = rakipT = 0; dSay = 0;
+        }
+        public void Durgun(float dt) { if (su != null && dokunma) { Ilerle(dt); if (su != null) return; } ben = rakip = CAPRAZ; }   // hareketi azalt: raketler çapraz, tek durağan kare
+        public void Oynat(string ad, bool sen) { su = ATISMA[ad]; sa = 0; sira = 0; senAcar = sen; sonAd = ad; dokunma = ad.StartsWith("d_"); }
         public static IEnumerable<string> Adlar { get { return ATISMA.Keys; } }
+
+        // Dokunma. Sen: ilk dokunuş seçili sevinç (true döner, Afis oynatır), sonrakiler selam ve gıdıklanma. Rakip: kişiliğinin tepkisi,
+        // ardından irkilme. 2,4 sn içinde üçüncü dürtme: sabır taşar. Tepkinin ilk saniyesinde yeni tepki başlamaz (yalnız sayılır).
+        int dSay, dSen, dRakip; float dT = 9; bool dYan;
+        public bool Dokun(bool sen)
+        {
+            dSay = dT < 2.4f && dYan == sen ? dSay + 1 : 1; dT = 0; dYan = sen;
+            if (dSay == 3) { dSay = 0; dT = 9; Oynat(sen ? "d_yeter" : "d_patlar", sen); return false; }
+            if (su != null && dokunma && sa < 1) return false;
+            if (sen) { int k = dSen++ % 3; if (k == 0) return true; Oynat(k == 1 ? "d_selam" : "d_gidik", true); return false; }
+            string ad; if (id == null || !DOKUN.TryGetValue(id, out ad)) ad = "d_tinmaz"; Oynat(dRakip++ % 2 == 0 ? ad : "d_irkil", false); return false;
+        }
 
         void Sec()
         {
-            string[] ac; bool sen = Random.value < (sonAcan ? .3f : .6f); sonAcan = sen;
+            string[] ac; bool sen = Random.value < (sonAcan ? .3f : .65f); sonAcan = sen;
             if (sen) ac = SEN; else if (id == null || !ACAR.TryGetValue(id, out ac)) ac = KARISIK;
             string ad = ac[Random.Range(0, ac.Length)]; for (int i = 0; i < 6 && ad == sonAd; i++) ad = ac[Random.Range(0, ac.Length)];
             Oynat(ad, sen);
         }
+        void Ilerle(float dt)
+        {
+            sa += dt;
+            while (sira < su.s.Length && su.s[sira].t <= sa)
+            {
+                var r = su.s[sira++]; bool sen = r.acan == senAcar; if (r.is_ > 0 && Tepin != null) Tepin(sen, r.is_ - 1);
+                if (sen) Ben(r.d); else Rakip(r.d);
+            }
+            if (sa >= su.sure) { su = null; dokunma = false; bekle = Random.Range(5f, 8f); bekPoz = Random.Range(2.5f, 4f); }
+        }
         public void Adim(float dt, bool yalniz)
         {
-            benT += dt; rakipT += dt; sal += dt;
-            if (yalniz) { ben = OMUZ; Ritim(ben, benT, sal, benEk); return; }
-            if (su != null)
-            {
-                sa += dt;
-                while (sira < su.s.Length && su.s[sira].t <= sa)
-                {
-                    var r = su.s[sira++]; bool sen = r.acan == senAcar; if (r.is_ > 0) { if (Tepin != null) Tepin(sen, r.is_ - 1); }
-                    if (sen) { if (ben != r.d) { ben = r.d; benT = 0; } } else if (rakip != r.d) { rakip = r.d; rakipT = 0; }
-                }
-                if (sa >= su.sure) { su = null; bekle = Random.Range(1.6f, 3f); bekBen = Random.Range(.5f, 1.4f); bekRakip = Random.Range(.3f, 1.2f); }
-            }
+            benT += dt; rakipT += dt; sal += dt; dT += dt;
+            if (su != null) Ilerle(dt);
+            else if (yalniz) Ben(YASLI);
             else
-            {
-                bekle -= dt; if ((bekBen -= dt) <= 0) { var d = BEKLE_SEN[Random.Range(0, BEKLE_SEN.Length)]; if (ben != d) { ben = d; benT = 0; } bekBen = Random.Range(1.8f, 3.2f); }
-                if ((bekRakip -= dt) <= 0) { var l = BekleRakip(id); var d = l[Random.Range(0, l.Length)]; if (rakip != d) { rakip = d; rakipT = 0; } bekRakip = Random.Range(1.8f, 3.4f); }
+            {   // bekleyiş: duruşlar uzun tutulur; arada yalnız biri, ötekininkinden farklı bir duruşa geçer
+                bekle -= dt;
+                if ((bekPoz -= dt) <= 0)
+                {
+                    sonPoz = !sonPoz; var l = sonPoz ? BEKLE_SEN : BekleRakip; var o = sonPoz ? rakip : ben; var d = l[Random.Range(0, l.Length)]; for (int i = 0; i < 4 && d == o; i++) d = l[Random.Range(0, l.Length)];
+                    if (d != o) { if (sonPoz) Ben(d); else Rakip(d); } bekPoz = Random.Range(7f, 11f);
+                }
                 if (bekle <= 0) Sec();
             }
             Ritim(ben, benT, sal, benEk); Ritim(rakip, rakipT, sal * 1.13f + 4, rakipEk);
@@ -166,34 +207,32 @@ namespace BirdieSmash.Game
         {
             System.Array.Clear(e, 0, e.Length); float g = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .12f) / .3f));
             // Her duruşta canlılık: ağırlık bir ayaktan öbürüne süzülür, gövde ve baş küçük, birbirine kat olmayan hızlarla gezinir.
-            e[Durus.KX] = (.016f * Mathf.Sin(sal * 1.7f) + .006f * Mathf.Sin(sal * 3.1f)) * g; e[Durus.GY] = 2.2f * Mathf.Sin(sal * 1.27f) * g; e[Durus.GX] = 1.1f * Mathf.Sin(sal * 2.3f) * g; e[Durus.BY] = 2.4f * Mathf.Sin(sal * 1.9f + 1) * g; e[Durus.BZ] = 1.8f * Mathf.Sin(sal * 1.43f + 2) * g;
-            e[Durus.RX + 1] = .02f * Mathf.Sin(sal * 2.1f) * g; e[Durus.SX + 1] = .02f * Mathf.Sin(sal * 2.6f + 1) * g; e[Durus.RY + 1] = .05f * Mathf.Sin(sal * 1.8f + .5f) * g;
+            // 22 Ara 23:09 (yasin: "daha cool ve az hareket"): genlik yarıya, hız üçte ikiye indi; duran beden yalnız nefes alır gibi.
+            e[Durus.KX] = (.008f * Mathf.Sin(sal * .9f) + .002f * Mathf.Sin(sal * 1.9f)) * g; e[Durus.GY] = 1f * Mathf.Sin(sal * .74f) * g; e[Durus.GX] = .5f * Mathf.Sin(sal * 1.3f) * g; e[Durus.BY] = 1.1f * Mathf.Sin(sal * .83f + 1) * g; e[Durus.BZ] = .8f * Mathf.Sin(sal * .61f + 2) * g;
+            e[Durus.RX + 1] = .008f * Mathf.Sin(sal * 1.1f) * g; e[Durus.SX + 1] = .008f * Mathf.Sin(sal * 1.3f + 1) * g; e[Durus.RY + 1] = .02f * Mathf.Sin(sal * .9f + .5f) * g;
             RitimEk(d, t, g, e);
         }
         static void RitimEk(Durus d, float t, float g, float[] e)
         {
-            if (d == GUL || d == GULGOSTER)
+            if (d == GUL)
             {   // kahkaha: omuz ve karın aynı anda, dizler hafif; her üç "ha"da bir nefes
                 float f = t * 4.3f, p = Mathf.Repeat(f, 1), ha = Mathf.Exp(-p * 4) * (Mathf.Repeat(f, 4) < 3 ? 1 : .15f);
                 e[Durus.OMZ] += 13 * ha * g; e[Durus.GX] += 7 * ha * g; e[Durus.BX] += -6 * ha * g; e[Durus.KY] += -.022f * ha * g; e[Durus.BZ] += 4 * Mathf.Sin(t * 3.1f) * g;
             }
-            else if (d == IRKIL || d == GOZUCU) { float q = d == IRKIL ? 1 : .6f; e[Durus.KY] += .008f * Mathf.Sin(t * 44) * g * q; e[Durus.GY] += 1.4f * Mathf.Sin(t * 39) * g * q; e[Durus.RX] += .012f * Mathf.Sin(t * 47) * g * q; e[Durus.SX] += .012f * Mathf.Sin(t * 42 + 1) * g * q; e[Durus.BZ] += 1.2f * Mathf.Sin(t * 41) * g * q; }
+            else if (d == IRKIL) { e[Durus.KY] += .008f * Mathf.Sin(t * 44) * g; e[Durus.GY] += 1.4f * Mathf.Sin(t * 39) * g; e[Durus.RX] += .012f * Mathf.Sin(t * 47) * g; e[Durus.SX] += .012f * Mathf.Sin(t * 42 + 1) * g; e[Durus.BZ] += 1.2f * Mathf.Sin(t * 41) * g; }
             else if (d == KOPUR) { e[Durus.GY] += 1.3f * Mathf.Sin(t * 41) * g; e[Durus.BY] += 1.1f * Mathf.Sin(t * 47 + 1) * g; e[Durus.OMZ] += 1.5f * Mathf.Sin(t * 38) * g; e[Durus.SX + 1] += .008f * Mathf.Sin(t * 43) * g; e[Durus.RX + 1] += .008f * Mathf.Sin(t * 39 + 2) * g; }
             else if (d == BAGIR) { e[Durus.BY] += 7 * Mathf.Sin(t * 11) * g; e[Durus.GX] += 3 * Mathf.Sin(t * 11 + 1) * g; e[Durus.SX + 2] += .05f * Mathf.Sin(t * 11) * g; e[Durus.RX + 2] += -.05f * Mathf.Sin(t * 11) * g; }
-            else if (d == BURUN) { e[Durus.KZ] += .018f * Mathf.Sin(t * 5.2f) * g; e[Durus.BY] += .8f * Mathf.Sin(t * 40) * g; e[Durus.BZ] += 2.5f * Mathf.Sin(t * 2.6f) * g; }
-            else if (d == ESNE || d == BULAS) { if (d == ESNE && t > .75f && t < 1.9f) e[Durus.SX + 2] += .09f * Mathf.Abs(Mathf.Sin((t - .75f) * 9)); e[Durus.GX] += -3 * Mathf.Sin(Mathf.Clamp01(t / 1.8f) * Mathf.PI); }
-            else if (d == ALKIS) { float p = Mathf.Repeat(t * 1.25f, 1), c = p < .28f ? 1 - Mathf.SmoothStep(0, 1, p / .28f) : Mathf.SmoothStep(0, 1, (p - .28f) / .5f); e[Durus.SX] += -.17f * c * g; e[Durus.SX + 2] += .02f * c; e[Durus.BZ] += 2.5f * (1 - c); }
+            else if (d == GOZLER) { e[Durus.KZ] += .008f * Mathf.Sin(t * 1.6f) * g; e[Durus.BZ] += 1.5f * Mathf.Sin(t * 1.1f) * g; }
             else if (d == TOZ) { float c = Mathf.Sin(t * 13); e[Durus.SX] += .07f * c * g; e[Durus.SX + 1] += -.03f * c * g; }
             else if (d == CEVIR) { float a = 720 * Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .22f) / 1.05f)) * Mathf.Deg2Rad; e[Durus.RY] += Mathf.Sin(a); e[Durus.RY + 1] += Mathf.Cos(a) - 1; }
-            else if (d == SEK) { float s = Mathf.Abs(Mathf.Sin(t * 7.2f)); e[Durus.KY] += .045f * s * g; e[Durus.KX] += .03f * Mathf.Sin(t * 7.2f) * g; e[Durus.RX + 1] += .03f * s; e[Durus.SX + 1] += .03f * s; e[Durus.BZ] += 3 * Mathf.Sin(t * 7.2f) * g; }
             else if (d == DIL) { e[Durus.BZ] += 11 * Mathf.Sin(t * 9) * g; e[Durus.SX + 1] += .05f * Mathf.Sin(t * 17) * g; e[Durus.RX + 1] += -.05f * Mathf.Sin(t * 17) * g; }
             else if (d == YOK) e[Durus.BY] += 13 * Mathf.Sin(t * 7.5f) * g * Mathf.Exp(-t * .5f);
-            else if (d == CAPRAZ) { e[Durus.KZ] += .02f * Mathf.Sin(t * 6.1f) * g; e[Durus.RX] += .03f * Mathf.Sin(t * 6.1f) * g; e[Durus.RY] += .07f * Mathf.Sin(t * 6.1f) * g; e[Durus.BY] += .8f * Mathf.Sin(t * 37) * g; }
-            else if (d == UZAN) e[Durus.GZ] += 3 * Mathf.Sin(t * 3.4f) * g;
-            else if (d == OMUZ) { e[Durus.RY + 1] += .09f * Mathf.Abs(Mathf.Sin(t * 5)) * g; e[Durus.BZ] += 2 * Mathf.Sin(t * 1.6f) * g; }
-            else if (d == UZAT) { e[Durus.RY] += .05f * Mathf.Sin(t * 4.4f) * g; e[Durus.RY + 1] += .05f * Mathf.Sin(t * 5.3f) * g; }
+            else if (d == CAPRAZ) { e[Durus.KZ] += .008f * Mathf.Sin(t * 2.1f) * g; e[Durus.RX] += .012f * Mathf.Sin(t * 2.1f) * g; e[Durus.RY] += .03f * Mathf.Sin(t * 2.1f) * g; }
+            else if (d == RED || d == YETER) e[Durus.BY] += (d == RED ? 8 : 13) * Mathf.Sin(t * (d == RED ? 4.2f : 7.5f)) * g * Mathf.Exp(-t * .7f);   // ağır ağır "hayır"
+            else if (d == YASLI || d == OMUZ || d == SELAM) { float p = Mathf.Repeat(t, 5.5f) - 2.6f; if (p > 0 && p < .9f) e[Durus.RY + 1] += .1f * Mathf.Abs(Mathf.Sin(p / .9f * 2 * Mathf.PI)) * g; }   // arada iki kez raketi omzuna vurur
+            else if (d == UZAT || d == ISTE) { e[Durus.RY] += .02f * Mathf.Sin(t * 2.2f) * g; e[Durus.RY + 1] += .02f * Mathf.Sin(t * 2.7f) * g; }
             else if (d == BOYUN) { float a = Mathf.Clamp01(t / 1.3f); e[Durus.BZ] += -40 * Mathf.SmoothStep(0, 1, Mathf.Clamp01((a - .45f) / .35f)); }
-            else if (d == DIK) { e[Durus.KZ] += .012f * Mathf.Sin(t * 1.9f); e[Durus.RY + 1] += .05f * Mathf.Sin(t * 2.3f); e[Durus.BZ] += 1.5f * Mathf.Sin(t * 1.3f); }
+            else if (d == CENE) e[Durus.BX] += -5 * Mathf.Sin(Mathf.Clamp01((t - .5f) / .9f) * Mathf.PI);   // çenesini bir kez kaldırır: "ne var?"
         }
     }
 }

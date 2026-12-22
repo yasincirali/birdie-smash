@@ -1,5 +1,5 @@
 // Ekran turu: Oyna'daki rekabet sahnesi (2026-12-22). `ekran/kisa-rekabet-*` dalı → `-bskip rekabet`.
-//   · Kariyerin ilk altı rakibiyle sekiz atışma, 390 × 845'te; zaman sabit adımla (Afis.TaniDt) ilerler, kare hızına bağlı değil.
+//   · Kariyerin ilk altı rakibiyle jestler ve dokunma tepkileri, 390 × 845'te; zaman sabit adımla (Afis.TaniDt) ilerler, kare hızına bağlı değil.
 //   · Rakip eşleşmesi: afişteki figürün adı kartta yazan adla aynı mı (rapor "ad").
 //   · Boylar: 320 × 568, 375 × 667, 430 × 932, iPad; ×2 yazı; hareketi azalt; maskotlar ve Tüycük; dokununca sevinç.
 //   · Süre: bir pozun ve bir çizim isteğinin CPU maliyeti (iki figür), en uzun ve ortalama.
@@ -22,27 +22,28 @@ namespace BirdieSmash.Game
                 RekabetBasamak(g); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30);
                 var st = Match.KariyerRakip(Ayar.ilerleme.Siradaki()); int say = 0; ui.GetComponent<UIDocument>().rootVisualElement.Query<Label>().ForEach(l => { if (l.text != null && l.text.Contains(st.isim)) say++; });
                 rap.AppendLine("rekabet ad · basamak " + g + " kart " + st.isim + " (" + say + " yazı) afiş " + af.TaniRakip + (say > 0 && af.TaniRakip == st.isim ? " EŞ" : " FARKLI"));
-                string a = ad[g % ad.Count]; af.Rek.Oynat(a, g % 2 == 0); for (int k = 0; k < 5; k++) { yield return RekabetIlerle(af, k == 0 ? .5f : 1.3f); yield return Cek("rk_" + g + "_" + a + "_" + k); }
+                string a = ad[g % ad.Count]; af.Rek.Oynat(a, g % 2 == 0); for (int k = 0; k < 4; k++) { yield return RekabetIlerle(af, k == 0 ? .7f : 1.1f); yield return Cek("rk_" + g + "_" + a + "_" + k); }
+                af.Dokun(false); yield return RekabetIlerle(af, 1.1f); yield return Cek("rk_" + g + "_dokun_rakip"); yield return RekabetIlerle(af, 2.6f); af.Dokun(true); yield return RekabetIlerle(af, .8f); yield return Cek("rk_" + g + "_dokun_sen");
             }
             RekabetBasamak(1); ui.Kirlet(); yield return Bekle(10);
-            for (int i = 6; i < ad.Count; i++) { af.Rek.Oynat(ad[i], i % 2 == 0); for (int k = 0; k < 4; k++) { yield return RekabetIlerle(af, k == 0 ? .5f : 1.5f); yield return Cek("rk_1_" + ad[i] + "_" + k); } }
+            for (int i = 6; i < ad.Count; i++) { af.Rek.Oynat(ad[i], i % 2 == 0); for (int k = 0; k < 3; k++) { yield return RekabetIlerle(af, k == 0 ? .7f : 1.1f); yield return Cek("rk_1_" + ad[i] + "_" + k); } }
             // süre: 300 adım, iki figür
             { var sw = new System.Diagnostics.Stopwatch(); double top = 0, en = 0; af.TaniDt = 0; for (int i = 0; i < 300; i++) { sw.Restart(); af.TaniAdim(1 / 60f); double ms = sw.Elapsed.TotalMilliseconds; top += ms; if (ms > en) en = ms; } rap.AppendLine("rekabet süre · iki figür poz " + (top / 300).ToString("F3") + " ms ort, " + en.ToString("F3") + " ms en uzun (CI işlemcisi)"); }
-            // dokununca sevinç, rakip kızar
+            // seçili sevinç, rakip başını sallar
             af.Sevinc(); yield return RekabetIlerle(af, .8f); yield return Cek("rk_sevinc_0"); yield return RekabetIlerle(af, .8f); yield return Cek("rk_sevinc_1");
             foreach (var mdl in new[] { "kedi", "hamambocegi", "robot", "tuycuk" })
             {
                 if (!Ayar.ModelVar(mdl)) continue; Ayar.model = mdl; ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30);
-                af.Rek.Oynat("meydan", true); yield return RekabetIlerle(af, 1.8f); yield return Cek("rk_" + mdl + "_0"); yield return RekabetIlerle(af, 3.9f); yield return Cek("rk_" + mdl + "_1");
+                af.Rek.Oynat("yaklas", true); yield return RekabetIlerle(af, 2.8f); yield return Cek("rk_" + mdl + "_0"); af.Rek.Oynat("d_patlar", false); yield return RekabetIlerle(af, 1.9f); yield return Cek("rk_" + mdl + "_1");
             }
             Ayar.model = m0; ui.Kirlet();
             foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(430, 932), new Vector2Int(820, 1180) })
             {
                 yield return Boyut(b.x, b.y); ui.Kirlet(); yield return Bekle(20); string bk = b.x + "x" + b.y;
-                af.Rek.Oynat("meydan", true); yield return RekabetIlerle(af, 5.8f); yield return Cek("rk_" + bk + "_capraz"); af.Rek.Oynat("sahtesmac", false); yield return RekabetIlerle(af, 1.6f); yield return Cek("rk_" + bk + "_smac");
+                af.Rek.Oynat("capraz", true); yield return RekabetIlerle(af, 2.4f); yield return Cek("rk_" + bk + "_capraz"); af.Rek.Oynat("d_sahte", false); yield return RekabetIlerle(af, 1.5f); yield return Cek("rk_" + bk + "_smac");
             }
             yield return Boyut(390, 845); Ayar.reduce = true; ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); af.TaniDt = -1; yield return Bekle(30); yield return Cek("rk_azalt");
-            rap.AppendLine("rekabet azalt · afiş kamera " + (af.Ciziyor ? "ÇİZİYOR (beklenen: durgun)" : "durgun")); Ayar.reduce = false;
+            rap.AppendLine("rekabet azalt · afiş kamera " + (af.Ciziyor ? "ÇİZİYOR (beklenen: durgun)" : "durgun")); af.Dokun(false); yield return Bekle(20); yield return Cek("rk_azalt_dokun"); Ayar.reduce = false;
             Ayar.yaziTest = 2; ui.Kirlet(); yield return Bekle(20); yield return Cek("rk_x2"); Ayar.yaziTest = 0;
             Ayar.ilerleme = p0; Ayar.dil = d0; Ayar.reduce = r0; af.TaniDt = -1; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
         }

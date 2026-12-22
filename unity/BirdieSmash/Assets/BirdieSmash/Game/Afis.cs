@@ -170,6 +170,13 @@ namespace BirdieSmash.Game
         // hareket baştan açılıyordu (art arda dokununca kesik kesik sarsılma). Hareket sürerken dokunuş sıraya girer: süren hareket
         // kendi .3 sn çıkışıyla biter, sevinç ardından başlar. Bekleyen sevinç varken yeni dokunuş bir şey eklemez.
         bool sevincBekle;
+        // Karaktere dokunma (2026-12-22, yasin: "karakterlere dokunulduğunda ayrıca tepkiler verebilirler"): dürtülen figür hafif
+        // sarsılır, sonra tepkisini verir (Rekabet.Dokun). Senin ilk dokunuşun eskisi gibi seçili sevinci oynatır.
+        public void Dokun(bool sen)
+        {
+            if (!sen && rakip == null) return; var p = sen ? ben : rakip; if (p != null) p.RekabetDurt(); durgun = 0; donukCizildi = false;
+            if (rek.Dokun(sen || rakip == null)) Sevinc();
+        }
         public void Sevinc()
         {
             if (benAktif && benT >= 0) { sevincBekle = true; return; }
@@ -183,8 +190,8 @@ namespace BirdieSmash.Game
         void Goster(float dt)
         {
             if (Ayar.reduce)
-            {   // tek duruş, kımıltı yok; dokununca sevinç yine oynar
-                if (rakip != null) rek.Durgun(); else rek.Adim(0, true); if (benAktif) { benT += dt; ph += dt; if (benT > benSure) { benT = -1; benAktif = false; donukCizildi = false; ph += .001f; if (sevincBekle) Sevinc(); } }
+            {   // tek duruş, kımıltı yok; dokununca sevinç yine oynar, tepkide yalnız duruş değişir
+                var b0 = rek.BenDurus; var r0 = rek.RakipDurus; if (rakip != null) rek.Durgun(dt); else rek.Adim(0, true); if (rek.BenDurus != b0 || rek.RakipDurus != r0) { donukCizildi = false; ph += .001f; } if (benAktif) { benT += dt; ph += dt; if (benT > benSure) { benT = -1; benAktif = false; donukCizildi = false; ph += .001f; if (sevincBekle) Sevinc(); } }
                 if (donukCizildi && !benAktif && durgun > 0) return; donukCizildi = true; Ciz(0, true); KameraYaz(0); return;
             }
             donukCizildi = false; adimBirik += dt; float hz = Kalite.Basamak == 0 ? (rek.Surer || benAktif ? 30 : 20) : (rek.Surer || benAktif ? 60 : 30);
