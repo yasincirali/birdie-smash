@@ -34,8 +34,8 @@ namespace BirdieSmash.Game
             if (YATAR.Contains(sac) && Yeni(o.aks) && !TAM.Contains(sapka)) { s.sapka = TEPE.Contains(sapka) ? 2 : 1; return s; }
             s.aks = "s_alt"; s.parcaGizle = true; return s;
         }
-        // Dolap › Şapka notu: bu saç örten şapkanın altında kısa kesime döner mi.
-        public static bool Kisalir(string sac) { return Sec(sac, "kep").aks == "s_alt"; }
+        // Dolap › Şapka notu: bu saç seçili şapkanın (yoksa örten bir şapkanın) altında kısa kesime döner mi.
+        public static bool Kisalir(string sac, string sapka) { return Sec(sac, Aksesuar.Var(sapka) ? sapka : "kep").aks == "s_alt"; }
 
         class Veri { public Vector3[] v, n; public Vector2[] uv; public int esnek; public int[][] t; public int[] tur; public Color32[] renk; }
         static readonly Dictionary<string, Veri> veri = new Dictionary<string, Veri>();
