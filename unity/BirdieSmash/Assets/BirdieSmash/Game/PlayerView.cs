@@ -65,6 +65,8 @@ namespace BirdieSmash.Game
             public string tip, sacModel, aykModel;
             // 2026-10-30 Soyunma › Görünüm: şapka ve yüz aksesuarı kimlikleri (Kozmetik.SAPKA / YUZ; null ya da "yok" = takılı değil).
             public string sapka, yuz;
+            // 2026-12-22 Bıyık (Kozmetik.BIYIK): yüz aksesuarıyla birlikte takılır.
+            public string biyik;
             // 2026-11-01 Dolap › Sırt: pelerin/omuzluk (Kozmetik.SIRT; hazır KayKit ağı, Aksesuar.Sirt).
             public string sirt;
             // 2026-11-12 Dolap › Kol: raketsiz ön kola kalkan (Kozmetik.KOL; Aksesuar.Kol).
@@ -79,7 +81,7 @@ namespace BirdieSmash.Game
             public string kafa; public Color? saft;
             // Sahnedeki figürü yeniden kurmak gerekip gerekmediğinin özeti (GameRoot, Vitrin).
             public Gorunum Kopya() { return (Gorunum)MemberwiseClone(); }
-            public string Anahtar() { return "" + desen + "|" + forma + cerceve + bant + bilek + grip + tel + tel2 + ten + sac + ayakkabi + sort + gripCizgi + "|" + tip + "|" + sacModel + "|" + aykModel + "|" + kumas + "|" + sapka + "|" + yuz + "|" + sirt + "|" + kol + "|" + bel + "|" + ayak + "|" + kafa + saft + (sacParla ? "|p" : "") + (isin ? "|i" : "") + (model != null ? "|m" + model : ""); }
+            public string Anahtar() { return "" + desen + "|" + forma + cerceve + bant + bilek + grip + tel + tel2 + ten + sac + ayakkabi + sort + gripCizgi + "|" + tip + "|" + sacModel + "|" + aykModel + "|" + kumas + "|" + sapka + "|" + yuz + "|" + biyik + "|" + sirt + "|" + kol + "|" + bel + "|" + ayak + "|" + kafa + saft + (sacParla ? "|p" : "") + (isin ? "|i" : "") + (model != null ? "|m" + model : ""); }
         }
         static Color? Renk(string h) { return h != null ? Kit.Hex(h) : (Color?)null; }
         public static Gorunum Benim()
@@ -88,7 +90,7 @@ namespace BirdieSmash.Game
             return new Gorunum { forma = Kit.Hex(gs.forma), cerceve = Kit.Hex(kp ?? gs.raketRenk), bant = gs.bant != null ? Kit.Hex(gs.bant) : (Color?)null, bilek = gs.bileklik != null ? Kit.Hex(gs.bileklik) : (Color?)null,
                 grip = Kit.Hex(Vitrin.RAK_RENK[r["grip"]]), tel = Kit.Hex(Vitrin.RAK_RENK[r["tel"]]), tel2 = Kit.Hex(Vitrin.RAK_RENK[r["desen"] == "iki" ? r["tel2"] : r["tel"]]),
                 ten = Renk(Ayar.GorunumRenk("ten")), sac = Renk(Ayar.GorunumRenk("sac")), ayakkabi = Renk(Ayar.GorunumRenk("ayakkabi")), gripCizgi = gs.gripDoku == "cizgi",
-                tip = Ayar.KOZ[Kozmetik.TIP], sacModel = Ayar.KOZ[Kozmetik.SAC], aykModel = Ayar.AykGorunum, sapka = Ayar.KOZ[Kozmetik.SAPKA], yuz = Ayar.KOZ[Kozmetik.YUZ], sirt = Ayar.KOZ[Kozmetik.SIRT], kol = Ayar.KOZ[Kozmetik.KOL], bel = Ayar.KOZ[Kozmetik.BEL], ayak = Ayar.KOZ[Kozmetik.AYAK], sacParla = Ayar.SacParla, isin = Ayar.KaplamaIsin,
+                tip = Ayar.KOZ[Kozmetik.TIP], sacModel = Ayar.KOZ[Kozmetik.SAC], aykModel = Ayar.AykGorunum, sapka = Ayar.KOZ[Kozmetik.SAPKA], yuz = Ayar.KOZ[Kozmetik.YUZ], biyik = Ayar.KOZ[Kozmetik.BIYIK], sirt = Ayar.KOZ[Kozmetik.SIRT], kol = Ayar.KOZ[Kozmetik.KOL], bel = Ayar.KOZ[Kozmetik.BEL], ayak = Ayar.KOZ[Kozmetik.AYAK], sacParla = Ayar.SacParla, isin = Ayar.KaplamaIsin,
                 sort = Renk(Ayar.GorunumRenk("sort")), kumas = Ayar.gear != null ? Ayar.gear.kumas : null, desen = Desen.Coz(Ayar.GORUNUM["desen"], Ayar.gear != null ? Ayar.gear.kumas : null),
                 kafa = r["kafa"], saft = r["saft"] != "model" && Vitrin.RAK_RENK.ContainsKey(r["saft"]) ? Kit.Hex(Vitrin.RAK_RENK[r["saft"]]) : (Color?)null };
         }
@@ -121,7 +123,7 @@ namespace BirdieSmash.Game
             if (k.model != null && Ayar.ModelVar(k.model)) g.model = k.model;
             var d = k.gorunus; string v;
             if (d.TryGetValue(Kozmetik.TIP, out v)) g.tip = v; if (d.TryGetValue(Kozmetik.SAC, out v)) g.sacModel = v;
-            if (d.TryGetValue(Kozmetik.SAPKA, out v)) g.sapka = v; if (d.TryGetValue(Kozmetik.YUZ, out v)) g.yuz = v;
+            if (d.TryGetValue(Kozmetik.SAPKA, out v)) g.sapka = v; if (d.TryGetValue(Kozmetik.YUZ, out v)) g.yuz = v; if (d.TryGetValue(Kozmetik.BIYIK, out v)) g.biyik = v;
             if (d.TryGetValue(Kozmetik.SIRT, out v)) g.sirt = v; if (d.TryGetValue(Kozmetik.KOL, out v)) g.kol = v;
             if (d.TryGetValue(Kozmetik.BEL, out v)) g.bel = v; if (d.TryGetValue(Kozmetik.AYAK, out v)) g.ayak = v;
             if (d.TryGetValue("ayakkabi_model", out v)) g.aykModel = v;
@@ -391,7 +393,8 @@ namespace BirdieSmash.Game
                     var sr = gor.sac ?? (gor.sacModel == "sprint" ? Kit.Hex(PrefabAdi == "oyuncak_kadin" ? KADIN_SAC : SPRINT_LACIVERT) : tipMeta != null && !string.IsNullOrEmpty(tipMeta.sacRenk) ? Kit.Hex(tipMeta.sacRenk) : Kit.Hex("#2b1d14"));
                     string bd = SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0); bool bv = gor.bant.HasValue && !sacBantGizle, sp = gor.sacParla; yeniSac = k => { var sg = SacAg.Kur(k, sc.aks, bd, bv, sc.sapka, sr, sp); if (sg != null) sg.transform.localPosition = sacKay = SacKay(k, bd); };
                 }
-                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, Aksesuar.Var(gor.sapka) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac);
+                bool sprintKadin = PrefabAdi == "oyuncak_kadin" && bantMeta != null && bantMeta.r > .12f;   // Sprint kadın (bant r .134): yüz 6–7 mm geride, Sprint saçı alçak
+                if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, SacAg.Yeni(sc.aks) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac, gor.biyik, modelAd == "oyuncak" ? AcikSacId(gor) : null, sprintKadin ? .045f : 0, sprintKadin ? "kadin" : PrefabAdi == "oyuncak_uzun" ? "uzun" : null, modelAd == "oyuncak" ? k => sacKay = SacKay(k, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)) : (System.Func<Transform, Vector3>)null);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
@@ -934,6 +937,13 @@ namespace BirdieSmash.Game
         public bool HazirSac { get { if (model != null) foreach (var r in model.GetComponentsInChildren<MeshRenderer>()) if (r.enabled && r.name == "sac") return true; return false; } }
         public string AcikAyk { get; private set; }
         public string PrefabAdi { get; private set; }
+        // Başta gerçekten görünen saçın kimliği (saçın üstüne oturan şapkanın yüksekliği için): modelde saç parçası yoksa null.
+        string AcikSacId(Gorunum g)
+        {
+            var o = g.sacModel != null ? Kozmetik.Bul(Kozmetik.SAC, g.sacModel) : null; if (o != null && (o.aks != null || o.varlik == AcikSac)) return o.id;
+            if (AcikSac != null) foreach (var x in Kozmetik.Liste(Kozmetik.SAC)) if (x.aks == null && x.varlik == AcikSac) return x.id;
+            return null;
+        }
         void Varyant(Gorunum g)
         {
             var sac = new Dictionary<string, GameObject>(); var ayk = new Dictionary<string, GameObject>();
@@ -949,7 +959,7 @@ namespace BirdieSmash.Game
             string sacVars = tipMeta != null && !string.IsNullOrEmpty(tipMeta.sac) ? tipMeta.sac : sv != null ? sv.varlik : null;
             string acik = VaryantAc(sac, so != null ? so.varlik : sacVars, so != null && so.varlik == null, sacVars); AcikSac = acik;
             bool bant = so == null || so.bant; if (acik != null && sacMeta != null) foreach (var m in sacMeta) if (m != null && m.id == acik) bant = m.bant;   // FBX'in ölçtüğü kazanır
-            sacBantGizle = acik != null && !bant;   // bant yalnız o saç gerçekten takılıysa gizlenir
+            sacBantGizle = !bant && (acik != null || (so != null && so.aks != null));   // bant yalnız o saç gerçekten takılıysa gizlenir (hazır ağlı saçta taban kel olabilir: Court Pop)
             GearModel am = null; if (g.aykModel != null) Gear.GEAR["ayakkabi"].TryGetValue(g.aykModel, out am);
             GearModel av; Gear.GEAR["ayakkabi"].TryGetValue(Gear.Varsayilan("ayakkabi"), out av);
             string aykVars = tipMeta != null && !string.IsNullOrEmpty(tipMeta.ayakkabi) ? tipMeta.ayakkabi : av != null ? av.varlik ?? av.id : null;

@@ -23,10 +23,10 @@ KOK = os.path.join(os.path.dirname(__file__), 'veri')
 JR = lambda v: int(math.floor(v + .5))
 esik = lambda L: JR((100 + 60 * (L - 1) ** 1.35) / 10) * 10
 YUK_FIYAT = [50, 110, 180, 290, 450, 680, 1000, 1450, 2100]; YUK_SV = [1, 2, 4, 6, 9, 12, 16, 20, 24]; YUVA = 6
-KOZ = ('tipler', 'modeller', 'sac_model', 'sapka', 'sevinc', 'mac_sonu', 'yuz', 'sirt', 'kol', 'bel', 'ayak')
+KOZ = ('tipler', 'modeller', 'sac_model', 'sapka', 'sevinc', 'mac_sonu', 'yuz', 'sirt', 'kol', 'bel', 'ayak', 'biyik')
 REKLAM = (0, 2, 5)
 SECENEK = ((12, 300, 200), (10, 400, 250), (15, 250, 150))   # (KAPASITE, FIYAT_TAVAN, SANDIK_TUY); ilk = Core'daki (yasin onayı)
-SANDIK_KAT = ('sac_model', 'sapka', 'yuz', 'sevinc', 'mac_sonu', 'sirt', 'kol', 'bel', 'ayak')
+SANDIK_KAT = ('sac_model', 'sapka', 'yuz', 'sevinc', 'mac_sonu', 'sirt', 'kol', 'bel', 'ayak', 'biyik')
 GUNLUK = json.load(open(os.path.join(KOK, 'gunluk.json')))['odul']['tuy']   # günde izlenen ödüllü reklam
 
 def mac(won, f=2, zor=1, g=1.5, p=5):
