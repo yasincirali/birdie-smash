@@ -1964,7 +1964,7 @@ namespace BirdieSmash.Game
             // yanlış alarm veriyordu. Kana/Han karakteri kendi başına kelime sayılır. Taşan yükseklik yine "kesik yükseklik"le yakalanır.
             var sb = new System.Text.StringBuilder(m.Length * 2);
             foreach (char c in m) { if ((c >= '\u3040' && c <= '\u30FF') || (c >= '\u3400' && c <= '\u9FFF') || (c >= '\uFF00' && c <= '\uFFEF') || (c >= '\u3000' && c <= '\u303F')) sb.Append(' ').Append(c).Append(' '); else sb.Append(c); }
-            foreach (var k in sb.ToString().Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries))
+            foreach (var k in UiKok.SozcukParca(sb.ToString()))   // 2026-12-22: oyun gibi U+200B'de ve tireden sonra da kırar
             {
                 float x = te.MeasureTextSize(k, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
                 if (x > enGenis) enGenis = x;
