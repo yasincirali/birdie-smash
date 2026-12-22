@@ -88,6 +88,21 @@ namespace BirdieSmash.Game
             int a = (bas + lo) % KARE, b = (bas + hi) % KARE; float d = zt[b] - zt[a];
             return Vector3.Lerp(p[a * n + no], p[b * n + no], d > 1e-5f ? Mathf.Clamp01((t - zt[a]) / d) : 0);
         }
+        // Alt düğümün (kemik) t zamanındaki dünya yeri ve yönü: üst zinciri kayıttan bir kez toplanır (ZincirNo), sahneye yazmadan çarpılır.
+        // Kayıtta ölçek yok; zincirdeki ölçekler maç boyunca sabittir, o anki değerleri okunur. false: düğüm kayıtta değil.
+        public int[] ZincirNo(Transform t)
+        {
+            var l = new List<int>(); Transform k = t; while (k != null) { int i = KokNo(k); if (i < 0) break; l.Add(i); k = k.parent; }
+            l.Reverse(); return l.ToArray();
+        }
+        public bool Dunya(int[] z, float t, out Vector3 yer, out Quaternion yon)
+        {
+            yer = Vector3.zero; yon = Quaternion.identity; if (say == 0 || z == null || z.Length == 0) return false;
+            int lo = 0, hi = say - 1; while (hi - lo > 1) { int m = (lo + hi) >> 1; if (zt[(bas + m) % KARE] <= t) lo = m; else hi = m; }
+            int k = (bas + (t >= Son ? say - 1 : lo)) % KARE; Vector3 olc = Vector3.one;
+            foreach (int i in z) { if (dugum[i] == null) return false; yer += yon * Vector3.Scale(olc, p[k * n + i]); yon = yon * q[k * n + i]; olc = Vector3.Scale(olc, dugum[i].localScale); }
+            return true;
+        }
         // Oynatma sonunda canlı görünüme dönüş: son canlı kare (kayıt tekrar sürerken durur) her düğüme geri yazılır; görünüm kodu
         // her karede yazmadığı düğümler de (aksesuar, disk ölçeği) tekrar öncesindeki hâlinde kalsın.
         public void SonCanli() { if (say > 0) Uygula(Son); }

@@ -12,8 +12,8 @@ using V = BirdieSmash.Core.TekrarKurgu.V;
 
 static class TekrarOlc
 {
-    class Fr { public float t; public V me, op, top; public bool var; public string mc, oc; public float mp, opf, mt, ot, md, od; public float[] v; public object Kopya() { return MemberwiseClone(); } }
-    class An { public List<Fr> f; public float tV, tS; public string vurus; public int ralli; public bool smac; public string ad; }
+    class Fr { public float t; public V me, op, top; public bool var; public string mc, oc; public float mp, opf, mt, ot, md, od; public V[] ayak; public float[] v; public object Kopya() { return MemberwiseClone(); } }
+    class An { public List<Fr> f; public float tV, tS; public string vurus; public int ralli; public bool smac, gercek; public string ad; }
     static V W(float x, float y, float z) { return new V(x - Court.MID, z, Court.NET - y); }
     static string F(float v) { return v.ToString("0.####", CultureInfo.InvariantCulture); }
     static string J(V v) { return "[" + F(v.x) + "," + F(v.y) + "," + F(v.z) + "]"; }
@@ -24,10 +24,29 @@ static class TekrarOlc
         int lo = 0, hi = f.Count - 1; while (hi - lo > 1) { int m = (lo + hi) / 2; if (f[m].t <= t) lo = m; else hi = m; }
         float u = (t - f[lo].t) / Math.Max(1e-5f, f[hi].t - f[lo].t); return V.Ara(g(f[lo]), g(f[hi]), u);
     }
+    // Rakibin gerçek ayakları: klip × faz tablosu (DOKUM=<dosya> tekrar_onizleme.py yazar; AYAK=<dosya> ile okunur). Yoksa kurgu hazır duruşu kullanır.
+    static readonly Dictionary<string, float[]> AYAK = AyakOku();
+    static Dictionary<string, float[]> AyakOku()
+    {
+        string y = Environment.GetEnvironmentVariable("AYAK"); if (y == null || !File.Exists(y)) return null; var d = new Dictionary<string, float[]>();
+        foreach (var l in File.ReadAllLines(y)) { var p = l.Split(' '); d[p[0] + " " + p[1]] = p.Skip(2).Select(q => float.Parse(q, CultureInfo.InvariantCulture)).ToArray(); } return d;
+    }
+    static V[] Ayak(List<Fr> f, float t)
+    {
+        var q = f[0]; foreach (var z in f) if (Math.Abs(z.t - t) < Math.Abs(q.t - t)) q = z; float[] a; float u = q.opf % 1; if (u < 0) u += 1;
+        if (!AYAK.TryGetValue(q.oc + " " + (int)Math.Round(u * 20), out a)) a = AYAK["idle 0"];
+        double h = Math.PI - q.od * Math.PI / 180; float c = (float)Math.Cos(h), s = (float)Math.Sin(h); var r = new V[4];
+        for (int i = 0; i < 2; i++)
+        {
+            float x0 = a[i * 6], y0 = a[i * 6 + 1], z0 = a[i * 6 + 2] - .115f, x1 = x0 + (a[i * 6 + 3] - x0) * .65f, y1 = y0 + (a[i * 6 + 4] - y0) * .65f, z1 = a[i * 6 + 5] + .058f;   // bilek → tabanın ortası, parmak kemiği ucu → ayakkabı burnu
+            r[i * 2] = q.op + new V(x0 * c - y0 * s, z0, x0 * s + y0 * c); r[i * 2 + 1] = q.op + new V(x1 * c - y1 * s, z1, x1 * s + y1 * c);
+        }
+        return r;
+    }
     static List<An> Topla(int mac)
     {
-        var L = new List<An>();
-        for (int seed = 1; seed <= mac; seed++)
+        var L = new List<An>(); int ilk = int.Parse(Environment.GetEnvironmentVariable("ILK") ?? "1"); bool yalnizGercek = Environment.GetEnvironmentVariable("GERCEK") == "1";   // GERCEK=1: yalnız maçta gerçekten kazanılan sayılar (türetilmiş düşüşte rakip topa varmış olur)
+        for (int seed = ilk; seed < ilk + mac; seed++)
         {
             var st = Match.STIL[Match.STIL_SIRA[seed % 3]];
             var M = new Match(seed, new MatchOptions { easy = seed % 3 != 0, target = 21, stil = st, saha = "salon", bestRally = 99 });
@@ -46,9 +65,9 @@ static class TekrarOlc
                 {
                     if (e.kind == Ev.Hit && e.who == "me") { tV = clk; vur = M.s != null && M.s.serve ? null : M.s != null ? (M.s.vurus ?? M.s.type) : null; }
                     if (e.kind == Ev.Point && e.who == "me" && vur != null && clk - tV < 2.2f && !M.matchDone && syn == null)
-                    { bool sm = M.s != null && M.s.from == "me" && (M.s.type == "smash" || M.s.type == "jump"); if (sm || e.k >= 8) bek = new An { tV = tV, tS = clk, vurus = vur, ralli = (int)e.k, smac = sm }; }
+                    { bool sm = M.s != null && M.s.from == "me" && (M.s.type == "smash" || M.s.type == "jump"); if (sm || e.k >= 8) bek = new An { tV = tV, tS = clk, vurus = vur, ralli = (int)e.k, smac = sm, gercek = true }; }
                     // her vuruş türünden kazanan top: rakip yetişmemiş sayılır, top tahmin edilen yolunda yere iner (oyuncular gerçek kayıttan)
-                    if (e.kind == Ev.Hit && e.who == "me" && vur != null && syn == null && bek == null && rng.NextDouble() < (vur == "kill" ? .05 : .5) && M.s != null && M.s.landPred != null && M.s.landPred.path != null && M.s.landPred.net != null && M.s.landPred.net.ok && M.s.landPred.t < 1.9f)
+                    if (!yalnizGercek && e.kind == Ev.Hit && e.who == "me" && vur != null && syn == null && bek == null && rng.NextDouble() < (vur == "kill" ? .05 : .5) && M.s != null && M.s.landPred != null && M.s.landPred.path != null && M.s.landPred.net != null && M.s.landPred.net.ok && M.s.landPred.t < 1.9f)
                     { yol = M.s.landPred.path; syn = new An { tV = clk, tS = clk + M.s.landPred.t + .07f, vurus = vur, ralli = 14, smac = vur == "smash" || vur == "kill" || vur == "jump" }; }
                 }
                 M.events.Clear();
@@ -69,7 +88,7 @@ static class TekrarOlc
     }
     static TekrarKurgu.Kurgu Kur(An a, float asp)
     {
-        return TekrarKurgu.Kur(new TekrarKurgu.Girdi { tVurus = a.tV, tSayi = a.tS, ilk = a.f[0].t, son = a.f[a.f.Count - 1].t, vurus = a.vurus, ben = t => Al(a.f, t, q => q.me), rakip = t => Al(a.f, t, q => q.op), top = t => Al(a.f, t, q => q.top), asp = asp });
+        return TekrarKurgu.Kur(new TekrarKurgu.Girdi { tVurus = a.tV, tSayi = a.tS, ilk = a.f[0].t, son = a.f[a.f.Count - 1].t, vurus = a.vurus, ben = t => Al(a.f, t, q => q.me), rakip = t => Al(a.f, t, q => q.op), top = t => Al(a.f, t, q => q.top), rakipAyak = AYAK == null ? (Func<float, V[]>)null : t => Ayak(a.f, t), asp = asp });
     }
     static void Yaz(string dir, string ad, An a, float asp)
     {
@@ -115,7 +134,7 @@ static class TekrarOlc
     }
     static void Denetle(List<An> L)
     {
-        var enY = new Dictionary<string, float>(); var kesen = new Dictionary<string, int>(); var dis = new Dictionary<string, int>(); var hizlar = new List<float>(); int kare = 0, top = 0, topIc = 0, temasDis = 0, dusDis = 0, ayakDis = 0, n = 0, ortuk = 0, dusN = 0; float don = 0, zum = 0; string donAd = ""; float insan = 9;
+        var enY = new Dictionary<string, float>(); var kesen = new Dictionary<string, int>(); var dis = new Dictionary<string, int>(); var hizlar = new List<float>(); int kare = 0, top = 0, topIc = 0, temasDis = 0, dusDis = 0, ayakDis = 0, n = 0, ortuk = 0, dusN = 0, anN = 0, anBin = 0, anArd = 0; var ara = new Dictionary<string, List<float>>(); float don = 0, zum = 0; string donAd = ""; float insan = 9;
         foreach (float asp in new[] { .4615f, .5622f, .75f }) for (int saha = 0; saha < 3; saha++)
         {
             var E = Engel(saha);
@@ -136,13 +155,14 @@ static class TekrarOlc
                         if (t >= k.tVurus - .06f) { top++; if (TekrarKurgu.Izdus(p, b, tv, asp, tp, out sx, out sy) > 0 && Math.Abs(sx) < 1 && Math.Abs(sy) < .86f || !c.topuIzle && t > k.tVurus + k.donma) topIc++; else { int o; dis.TryGetValue(k.tur + " " + a.vurus, out o); dis[k.tur + " " + a.vurus] = o + 1; } }
                     }
                     { V p, b; float tv, sx, sy; if (ci == 0) { TekrarKurgu.Kamera(k, c, k.tVurus, out p, out b, out tv); TekrarKurgu.Izdus(p, b, tv, asp, k.temas, out sx, out sy); if (Math.Abs(sx) > .97f || Math.Abs(sy) > .86f) temasDis++; TekrarKurgu.Izdus(p, b, tv, asp, k.ben(k.tVurus), out sx, out sy); if (Math.Abs(sx) > .95f || Math.Abs(sy) > .86f) ayakDis++; }
-                      else { TekrarKurgu.Kamera(k, c, k.tDus, out p, out b, out tv); TekrarKurgu.Izdus(p, b, tv, asp, k.dus, out sx, out sy); if (Math.Abs(sx) > .95f || Math.Abs(sy) > .86f) dusDis++; dusN++; V m = k.ben(k.tDus); if (new Kutu("ben", m.x - .3f, 0, m.z - .3f, m.x + .3f, 1.7f, m.z + .3f).Keser(p, k.dus)) ortuk++; } }
+                      else { TekrarKurgu.Kamera(k, c, k.tDus, out p, out b, out tv); TekrarKurgu.Izdus(p, b, tv, asp, k.dus, out sx, out sy); if (Math.Abs(sx) > .95f || Math.Abs(sy) > .86f) dusDis++; dusN++; { float ar = Enumerable.Range(0, 3).Average(i => { float q = TekrarKurgu.AyakAra(k, c.k1, i); anN++; if (q < 0) anBin++; if (q < -TekrarKurgu.ARDINDA) anArd++; return q; }); string kt = (a.gercek ? "" : "türetilmiş ") + k.tur; if (!ara.ContainsKey(kt)) ara[kt] = new List<float>(); ara[kt].Add(ar); if (saha == 0 && asp < .47f && ar < 0) { if (Environment.GetEnvironmentVariable("DOK") != null) Console.WriteLine("BIN " + a.vurus + " ara " + F(ar) + " kam " + J(c.k1) + " dus " + J(k.dus) + " ayak " + string.Join(" ", k.ayak[0].Select(J)) + " op " + J(k.rakip(k.tDus)) + " ben " + J(k.ben(k.tDus))); } } V m = k.ben(k.tDus); if (new Kutu("ben", m.x - .3f, 0, m.z - .3f, m.x + .3f, 1.7f, m.z + .3f).Keser(p, k.dus)) ortuk++; } }
                     ci++;
                 }
             }
         }
         Console.WriteLine("denetim: " + n + " tekrar (3 ekran × 3 saha düzeni), " + kare + " kare");
         Console.WriteLine("  top kadrajda %" + F(100f * topIc / top) + " · temas dışarıda " + temasDis + " · ayak dışarıda " + ayakDis + " · düşüş dışarıda " + dusDis + " · düşüşü oyuncunun örttüğü " + ortuk + "/" + dusN + " · en hızlı çevirme " + F(don) + "°/sn (" + donAd + ") · en hızlı zum " + F(zum) + "/sn · oyuncuya en yakın " + F(insan) + " m");
+        Console.WriteLine("  düşen top / rakibin ayakkabısı (" + (AYAK == null ? "hazır duruş" : "iskeletten") + "): " + string.Join(" | ", ara.Select(q => q.Key + " biniyor " + q.Value.Count(v => v < 0) + "/" + q.Value.Count + ", ayakkabının ardında " + q.Value.Count(v => v < -TekrarKurgu.ARDINDA))) + " · bütün anlarda biniyor %" + F(100f * anBin / anN) + ", ayakkabının ardında %" + F(100f * anArd / anN));
         hizlar.Sort(); Console.WriteLine("  çevirme hızı: ortanca " + F(hizlar[hizlar.Count / 2]) + " · %95 " + F(hizlar[hizlar.Count * 95 / 100]) + " · %99 " + F(hizlar[hizlar.Count * 99 / 100]) + "°/sn · topun kadraj dışı kareleri: " + string.Join(" | ", dis.OrderByDescending(q => q.Value).Select(q => q.Key + " " + q.Value)));
         Console.WriteLine("  kameraya en yakın engeller: " + string.Join(" | ", enY.OrderBy(q => q.Value).Take(9).Select(q => q.Key + " " + F(q.Value) + " m")));
         Console.WriteLine("  özneyi kesen engel (kare): " + (kesen.Count == 0 ? "yok" : string.Join(" | ", kesen.Select(q => q.Key + " " + q.Value))));

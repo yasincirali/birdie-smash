@@ -261,6 +261,16 @@ class Oyuncu:
         for _ in range(2):
             e = s.yer('hand_r'); q = (s.kafaYer() - e).rotation_difference(h - e); q = Quaternion().slerp(q, min(1, math.radians(26) / max(1e-4, q.angle))); s.dondur('hand_r', q)
 BEN = Oyuncu('oyuncak', '#4fb8ff'); RAK = Oyuncu('oyuncak_guclu', '#e8483a')
+if os.environ.get('DOKUM'):   # rakibin ayak tablosu (klip × 21 faz; topuk ve parmak ucu, kökün yerelinde: x sağ, y ön, z yukarı) → TekrarOlc top/ayakkabı ölçümü
+    RAK.kemik('hand_r'); ad_ = [b.name for b in RAK.arm.pose.bones]; print('ayak kemikleri', [n for n in ad_ if any(q in n for q in ('foot', 'ball', 'toe', 'calf'))]); L_ = []
+    ayk = [o for o in RAK.arm.children_recursive if o.type == 'MESH' and o.name.startswith('ayk_klasik')]; print('ayakkabı ağları', [(o.name, tuple(round(v, 2) for v in o.dimensions)) for o in ayk])
+    for c in RAK.clips:
+        for i in range(21):
+            RAK.koy((0, 0, 0), c, i / 20 * .999, 0, 0, 0); bpy.context.view_layer.update(); o_ = []
+            for y in ('l', 'r'):
+                b = RAK.arm.pose.bones['foot_' + y]; W_ = RAK.arm.matrix_world; h = W_ @ b.head; t = RAK.arm.pose.bones.get('ball_' + y); u = W_ @ (t.tail if t else b.tail); o_ += [h.x, h.y, h.z, u.x, u.y, u.z]
+            L_.append(c + ' ' + str(i) + ' ' + ' '.join('%.3f' % v for v in o_))
+    open(os.environ['DOKUM'], 'w').write('\n'.join(L_)); sys.exit(0)
 # ---- top (ShuttleView: BWF ölçüsü × 3,2) ----
 GB = 3.2; TL, RT, RB, RC = .066 * GB, .032 * GB, .012 * GB, .0135 * GB; V, F, I = [], [], []
 for i in range(16):

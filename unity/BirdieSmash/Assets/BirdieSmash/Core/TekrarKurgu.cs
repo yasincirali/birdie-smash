@@ -51,12 +51,13 @@ namespace BirdieSmash.Core
             public float tVurus, tSayi, ilk, son;        // kayıt saatinde: son vuruşum, sayı, tamponun başı ve sonu
             public string vurus;                         // son vuruşumun adı (Shuttle.vurus / type)
             public Func<float, V> ben, rakip, top;       // kayıttan: ayak noktaları (zıplama y'de) ve topun merkezi
+            public Func<float, V[]> rakipAyak;           // rakibin ayakları (sol bilek, sol burun, sağ bilek, sağ burun); null: kökten hazır duruş
             public float asp = .462f;                    // ekran eni / boyu
         }
         public class Kurgu
         {
             public Tur tur; public int yan; public List<Cekim> cekim = new List<Cekim>(); public V dus, temas; public float sure;
-            public float tVurus, tDus, donma, asp; public Func<float, V> ben, rakip, top;
+            public float tVurus, tDus, donma, asp; public Func<float, V> ben, rakip, top; public V[][] ayak; public float puan;   // ayak: düşüşten sonraki üç anda rakibin ayakları (Binme)
         }
 
         // ---- kamera yerleri (m). File kamerası: yan pano sırasının filedeki boşluğunda (|z| < 1,9), pano çizgisinin hizasında.
@@ -76,7 +77,19 @@ namespace BirdieSmash.Core
             return Tur.Ralli;
         }
 
+        // Kortun hangi yanından: önce oyuncunun karşı yanı. File önünde top o yandan ayakkabının ardında ya da üstünde kalıyorsa ve oyuncu
+        // öbür kameraya fazla yakın değilse bütün tekrar öbür yandan çekilir (iki çekim yine aynı yanda: 180° kuralı bozulmaz).
         public static Kurgu Kur(Girdi g)
+        {
+            float x = g.ben(g.tVurus).x; int y = x > .35f ? -1 : 1; var k = KurYan(g, y); if (k.tur != Tur.FileOnu || k.puan < .1f || -y * x > 1.2f) return k;
+            var o = KurYan(g, -y); return o.puan < k.puan - .1f && Tam(o) ? o : k;
+        }
+        // Vuruş çekiminde ayaklar ve temas noktası kadrajın içinde mi (yakın kamerada taşabilir).
+        static bool Tam(Kurgu k)
+        {
+            V p, b; float tv, x, y; Kamera(k, k.cekim[0], k.tVurus, out p, out b, out tv); foreach (V w in new[] { k.temas, k.ben(k.tVurus) }) { Izdus(p, b, tv, k.asp, w, out x, out y); if (Math.Abs(x) > .92f || Math.Abs(y) > .84f) return false; } return true;
+        }
+        static Kurgu KurYan(Girdi g, int yan)
         {
             var k = new Kurgu { ben = g.ben, rakip = g.rakip ?? (t => new V(0, 0, 50)), top = g.top, asp = g.asp, tVurus = g.tVurus };
             V b = g.ben(g.tVurus); k.tur = TurSec(g.vurus, b); k.temas = g.top(g.tVurus);
@@ -86,7 +99,8 @@ namespace BirdieSmash.Core
             float tV = g.tVurus + k.donma;
             k.tDus = Math.Max(tV + .1f, Math.Min(g.tSayi, g.son)); k.dus = g.top(k.tDus);
             // Yan: oyuncunun karşı yanı (kamera uzak kalır, sahne derinleşir); ortadayken raket kolunun yanı (+x: sağ elli, raket öne açık).
-            k.yan = b.x > .35f ? -1 : 1;
+            k.yan = yan;
+            Func<float, V[]> fa = t => (g.rakipAyak != null ? g.rakipAyak(t) : null) ?? HazirAyak(k.rakip(t)); k.ayak = new[] { fa(k.tDus), fa(k.tDus + SONRA / 2), fa(k.tDus + SONRA) };
             float s = k.yan, once;
             var c1 = new Cekim(); var c2 = new Cekim { topuIzle = true };
             switch (k.tur)
@@ -112,16 +126,43 @@ namespace BirdieSmash.Core
             c1.sure = Sure(k, c1); c2.sure = Sure(k, c2); float yer2 = SURE_AZAMI - c1.sure;
             if (c2.sure > yer2) { float ucus = Ucus(k); c2.hizCarp = Math.Min(c2.sure / yer2, 1.1f / ucus); c2.sure = Sure(k, c2); while (c2.sure > yer2 && c2.bas < k.tDus - .5f) { c2.bas += 1 / 60f; c2.sure = Sure(k, c2); } }
             k.sure = c1.sure + c2.sure; Coz(k, c1); Coz(k, c2);
-            // Dip ve vinç: ben düşüş yerinin önünde duruyorsam ya da kadrajın kenarında yarım kalıyorsam kamera koridorda kayar (hep aynı yanda).
-            if (c2.yer == Yer.Dip || c2.yer == Yer.Vinc)
+            // İkinci çekimin yeri: önce kurgudaki yer; top rakibin ayakkabısına biniyorsa, ben düşüş yerinin önünde duruyorsam ya da kadraj
+            // kenarında yarım kalıyorsam kamera aynı yanda kayar ya da yükselir (yasin 2026-12-22, file önünde beyaz top beyaz ayakkabının
+            // üstünde seçilmiyordu: "Evet, kaydır"). Her adım bir bedel taşır: kazanç yoksa yer değişmez. Son iki file adımı kendi yarımızın
+            // yanıdır (düşüş ağın arkasından görünür): top ayakkabının dış yanına değdiğinde en açık görüş oradan.
             {
-                float en = Engel(k, c2), x0 = c2.k0.x, x1 = c2.k1.x, ix = 0;
-                foreach (float a in new[] { .8f, -.8f, -1.6f, 1.3f }) { if (en < .05f) break; Tasi(c2, x0 + s * a, x1 + s * a); Coz(k, c2); float e = Engel(k, c2); if (e < en - .15f) { en = e; ix = a; } }
-                Tasi(c2, x0 + s * ix, x1 + s * ix); Coz(k, c2);
+                V a0 = c2.k0, a1 = c2.k1; float en = Puan(k, c2), ix = 0, iy = 0, iz = 0; bool dip = c2.yer != Yer.FileKarsi;
+                foreach (float dy in dip ? DIP_Y_ARA : FILE_Y_ARA) foreach (float d in dip ? DIP_X_ARA : FILE_Z_ARA)
+                {
+                    if (en < .05f) break; float dx = dip ? s * d : 0, dz = dip ? 0 : d;
+                    Tasi(c2, a0, a1, dx, dy, dz); Coz(k, c2); float e = Puan(k, c2) + .015f * Math.Abs(d) + .02f * dy; if (e < en - .01f) { en = e; ix = dx; iy = dy; iz = dz; }
+                }
+                Tasi(c2, a0, a1, ix, iy, iz); Coz(k, c2); k.puan = en;
             }
             return k;
         }
-        static void Tasi(Cekim c, float x0, float x1) { c.k0.x = x0; c.k1.x = x1; }
+        static readonly float[] DIP_X_ARA = { 0, .8f, -.8f, -1.6f, 1.3f }, DIP_Y_ARA = { 0, .7f }, FILE_Z_ARA = { 0, -.4f, .5f, 1.2f, 2f, 2.8f, -3.4f, -4.2f }, FILE_Y_ARA = { 0, .5f, 1f, 1.6f };
+        static void Tasi(Cekim c, V a0, V a1, float x, float y, float z) { var d = new V(x, y, z); c.k0 = a0 + d; c.k1 = a1 + d; }
+        static float Puan(Kurgu k, Cekim c) { return (c.yer == Yer.FileKarsi && c.k0.z > 0 ? 0 : Engel(k, c)) + .8f * Binme(k, c); }
+        // Hazır duruştaki ayaklar (yüzü fileye dönük): iskelet verilmezse.
+        static V[] HazirAyak(V r) { float o = r.z >= 0 ? -1 : 1; return new[] { new V(r.x - .28f, .1f, r.z), new V(r.x - .28f, .1f, r.z + o * .37f), new V(r.x + .28f, .1f, r.z), new V(r.x + .28f, .1f, r.z + o * .37f) }; }
+        // Yerdeki topla rakibin ayakkabısı arasında ekranda görünen boşluk (topun uzaklığında metre; eksi: biniyor). Top oyunda 3,2 kat
+        // büyütülmüş çizilir (yarıçap ~10 cm), ayakkabı ~11 cm yarıçaplı kapsül.
+        public const float TOP_R = .1f, AYK_R = .11f, BOSLUK = .03f, ARDINDA = .2f;
+        public static float AyakAra(Kurgu k, V p, int an)   // an: 0 düşüş, 1 ve 2 sonrası
+        {
+            V m = new V(k.dus.x, Math.Max(k.dus.y, TOP_R * .8f), k.dus.z), f = (m - p).Birim, r = V.Capraz(new V(0, 1, 0), f).Birim, u = V.Capraz(f, r); float uz = (m - p).Boy, en = 9;
+            var l = k.ayak[an]; for (int i = 0; i < 4; i += 2)
+                {
+                    V a = l[i] - p, b = l[i + 1] - p; float za = Math.Max(.2f, V.Ic(a, f)), zb = Math.Max(.2f, V.Ic(b, f)), ax = V.Ic(a, r) * uz / za, ay = V.Ic(a, u) * uz / za, bx = V.Ic(b, r) * uz / zb, by = V.Ic(b, u) * uz / zb;
+                    float dx = bx - ax, dy = by - ay, n = dx * dx + dy * dy, t = n > 1e-8f ? Math.Max(0, Math.Min(1, -(ax * dx + ay * dy) / n)) : 0, x = ax + dx * t, y = ay + dy * t;
+                    float ara = (float)Math.Sqrt(x * x + y * y) - TOP_R - AYK_R; if (ara < 0 && za + (zb - za) * t < uz) ara -= ARDINDA;   // ayakkabı önde: top seçilmemekle kalmaz, görünmez
+                    en = Math.Min(en, ara);
+                }
+            return en;
+        }
+        // Üç anın ortalaması: rakip adım atar, hiçbir yer hepsinde açık olmayabilir.
+        static float Binme(Kurgu k, Cekim c) { float s = 0; for (int i = 0; i < 3; i++) s += Math.Max(0, Math.Min(1.5f, (BOSLUK - AyakAra(k, c.k1, i)) / .3f)); return s / 3; }
         // Düşüş anında gövdem düşüş yerini örtüyor mu (1) ya da kadraj kenarında yarım mı (en çok .8)? 0 = temiz.
         static float Engel(Kurgu k, Cekim c)
         {

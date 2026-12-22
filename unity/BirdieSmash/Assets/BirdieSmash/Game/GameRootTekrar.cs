@@ -96,8 +96,24 @@ namespace BirdieSmash.Game
             kurgu = null; int a = tekrar.KokNo(me.transform), b = tekrar.KokNo(op.transform), c = tekrar.KokNo(shuttle.Govde); if (a < 0 || b < 0 || c < 0) return false;
             float son = Mathf.Min(tekrarSayiT + TEKRAR_SONRA, tekrar.Son); if (tekrarVurusT - .3f < tekrar.Ilk || son - tekrarVurusT < .2f) return false;
             kurgu = TekrarKurgu.Kur(new TekrarKurgu.Girdi { tVurus = tekrarVurusT, tSayi = tekrarSayiT, ilk = tekrar.Ilk, son = son, vurus = tekrarVurusAd, asp = EkranOran,
-                ben = t => K(tekrar.Konum(a, t)), rakip = t => K(tekrar.Konum(b, t)), top = t => K(tekrar.Konum(c, t)) });
+                ben = t => K(tekrar.Konum(a, t)), rakip = t => K(tekrar.Konum(b, t)), top = t => K(tekrar.Konum(c, t)), rakipAyak = AyakOku(op) });
             tekrarAd = tekrarVurusAd; return kurgu.cekim.Count > 0 && kurgu.sure > .5f;
+        }
+        // Rakibin ayakkabıları kayıttan (kamera topu ayakkabıdan ayıracak yeri seçer). Burun yönü: ayak kemiğinin o anki yönü, hazır pozdaki
+        // gövde önüne göre (kemik eksenleri modelden modele değişir). Kemik bulunamazsa null: Core kökten hazır duruşu kullanır.
+        System.Func<float, TekrarKurgu.V[]> AyakOku(PlayerView v)
+        {
+            var zi = new int[2][]; for (int i = 0; i < 2; i++) { var a = v.Ayak(i == 0); if (a == null) return null; zi[i] = tekrar.ZincirNo(a); if (zi[i].Length == 0 || tekrar.KokNo(v.transform) != zi[i][0]) return null; }
+            return t =>
+            {
+                var r = new TekrarKurgu.V[4];
+                for (int i = 0; i < 2; i++)
+                {
+                    Vector3 y; Quaternion d; if (!tekrar.Dunya(zi[i], t, out y, out d)) return null; Vector3 b = d * v.AyakBurun(i == 0); b.y = 0; b = b.sqrMagnitude > .01f ? b.normalized : Vector3.back;
+                    y.y = Mathf.Max(.1f, y.y - .115f); r[i * 2] = K(y); r[i * 2 + 1] = K(y + b * .37f);
+                }
+                return r;
+            };
         }
         static float EkranOran { get { return (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height); } }
         static TekrarKurgu.V K(Vector3 v) { return new TekrarKurgu.V(v.x, v.y, v.z); }
