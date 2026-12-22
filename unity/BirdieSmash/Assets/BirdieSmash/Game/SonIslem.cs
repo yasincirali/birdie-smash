@@ -89,10 +89,10 @@ namespace BirdieSmash.Game
         {
             figurBak = Time.unscaledTime + .5f; figurler.Clear();
             if (root == null) return;
-            root.GetComponentsInChildren(false, pvListe);   // listeye: kare başı ayırma yok (GC)
+            pvListe.Clear(); root.SahneOyunculari(pvListe);   // 2026-12-22 akıcılık: yarım saniyede bir bütün sahne ağacı (kort, tribün, kemikler) taranıyordu
             foreach (var pv in pvListe)
             {
-                if (pv.hakem) continue;   // hakemler oturur, kuralın konusu oyuncu (r414: hakem sınırları ekranın iki yanını kaplıyordu)
+                if (pv.hakem || !pv.gameObject.activeInHierarchy) continue;   // hakemler oturur, kuralın konusu oyuncu (r414: hakem sınırları ekranın iki yanını kaplıyordu)
                 var p = pv.transform.position; if (Mathf.Abs(p.x) > 9 || Mathf.Abs(p.z) > 12 || p.y > 4 || p.y < -2) continue;   // vitrin/afiş figürleri kortun dışında
                 figurler.Add(pv.transform);
             }

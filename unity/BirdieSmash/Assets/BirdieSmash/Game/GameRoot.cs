@@ -29,6 +29,8 @@ namespace BirdieSmash.Game
         // üste biner, maç başını uzatmaz. Antrenmanda ve öğretici maçta yok; sayı arasındaki duraklatmadan dönüşte yok (top yok).
         public const float GERI = 1.2f; public float geriT; public static bool geriKapali;   // geriKapali: yalnız ekran turu (kare sayımları geri sayımsız)
         PlayerView me, op, hk1, hk2; public ShuttleView shuttle; NetView net; public Sfx sfx; Hud hud; public Vitrin vitrin; public Afis afis; public Fx fx; public Yukleyici yukleyici;
+        // Sahnedeki iki oyuncu (SonIslem elipsleri; hakem yok).
+        public void SahneOyunculari(System.Collections.Generic.List<PlayerView> l) { if (me != null) l.Add(me); if (op != null) l.Add(op); }
         public bool bekleyen;   // duraklatılmış maç ana menüde bekliyor (HTML ekran(): "Maça devam et")
         // 2026-12-14 yarım maç kaydı (Core/YarimMac notu): yarim = soğuk açılışta diskten okunan, henüz sürdürülmemiş maç. Menü
         // ikisini tek "bekleyen maç" diye gösterir (BekleyenVar); bellekteki maç her zaman önce gelir.
