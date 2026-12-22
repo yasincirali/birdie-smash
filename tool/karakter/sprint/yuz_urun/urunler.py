@@ -27,8 +27,8 @@ def pos_biyik():   # Pos bıyık: ortadan iki yana taranmış, uçları yukarı 
     for s in (1, -1):
         for i in range(13):
             f = i / 12; k = (i * 7 % 13) / 12; e = lambda q: r.uniform(-q, q); a = f - .5     # f: demetin altından üstüne
-            L = .078 - .014 * abs(a) - .006 * k; yk = .0195 + .006 * f; P = [(s * (.0012 + .002 * k), .7525 + .0105 * a), (s * .021, .7475 + .015 * a), (s * .046, .7405 + .0095 * a), (s * (L - .012), .7425 + .004 * a), (s * L, .7425 + yk)]
-            h = .0045 + .0065 * math.cos(a * 2.6) + .0012 * k; kil(u, P, [h * .6, h * 1.1, h, h * .85 + .001, h * .7 + .003], yaprak(.0062, .55, .35, 1.5, .14), yaprak(.0042, .6, .35, 1.5, .2), m, 11, 6)
+            P = [(s * (.0012 + .002 * k), .7525 + .0105 * a), (s * .021, .7475 + .015 * a), (s * .046, .7405 + .0100 * a), (s * (.0640 - .003 * a), .7415 + .0060 * a), (s * (.0765 - .003 * a), .7500 + .0022 * a), (s * (.0785 - .0016 * a), .7605 + .0006 * a), (s * (.0730 + .0012 * k), .7672 - .0010 * k)]   # bütün teller tek kıvrımda toplanır
+            h = .0045 + .0065 * math.cos(a * 2.6) + .0012 * k; kil(u, P, [h * .6, h * 1.1, h, h * .85 + .001, .0078 + .0012 * k, .0076 + .0008 * k, .0074], yaprak(.0062, .55, .35, 1.25, .08), yaprak(.0042, .6, .35, 1.3, .14), m, 13, 6)
     return u
 
 @urun
@@ -245,7 +245,7 @@ def dalgic():   # Dalgıç maskesi: burnu alan silikon etekli tek cam, geniş ka
 
 @urun
 def duduk():   # Hakem düdüğü: ağızda, bilyeli düdük; halkası ve kısa kordonu
-    u = Urun(1); u.kat = 'ust'; o = np.array([-.0060, .7350, .1485]); u.capa = o; a = math.radians(-38); c, s = math.cos(a), math.sin(a); M = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]).T; W = lambda P: np.asarray(P, float) @ M.T + o   # yerel: z ileri, x en
+    u = Urun(1); u.kat = 'ust'; o = np.array([-.0060 + .0062 * math.sin(math.radians(38)), .7372, .1485 - .0062 * math.cos(math.radians(38))]); u.capa = o; a = math.radians(-38); c, s = math.cos(a), math.sin(a); M = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]).T; W = lambda P: np.asarray(P, float) @ M.T + o   # yerel: z ileri, x en
     m = duz('#ffc61a', .72); w = .0088; R = .0150; oz, oy = .0330, -.0040
     # gövde: yandan kesit (z, y) x boyunca; ağızlık düz kutu, arkası bilye odası
     pr = np.array([(-.0030, .0036), (.0100, .0052), (.0205, .0078), (.0260, .0092)] + [(oz + R * math.sin(b), oy + R * math.cos(b)) for b in np.linspace(math.radians(12), math.radians(262), 16)] + [(.0150, -.0052), (.0060, -.0040), (-.0030, -.0034)]); q = pr.mean(0); X = []
