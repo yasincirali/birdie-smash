@@ -1840,6 +1840,7 @@
 .k3-mod-satir .k3-kart .k3-satir { font-size: 12px; }
 /* r480: büyük yazıda (×2) sabit boylu kart ve bant yazıyı kesiyordu; içerik kadar uzar, üstte resim payı kalır */
 .buyuk-yazi .k3-mod-satir .k3-kart, .buyuk-yazi .k3-liste .k3-kart, .buyuk-yazi .k3-kart { height: auto; min-height: 104px; padding-top: 48px; }
+.buyuk-yazi .k3-mod-satir .k3-kart { flex-basis: auto; flex-grow: 0; }   /* r493: sütunda basis 0 kartı kısa tutup başlığı kesiyordu */
 .buyuk-yazi .k3-bant--sayfa, .buyuk-yazi.kisa .k3-bant--sayfa, .buyuk-yazi .k3-bant { height: auto; min-height: 120px; padding-top: 56px; }
 .buyuk-yazi .k3-baslik { white-space: normal; }
 .buyuk-yazi .k3-diger { flex-wrap: wrap; }
