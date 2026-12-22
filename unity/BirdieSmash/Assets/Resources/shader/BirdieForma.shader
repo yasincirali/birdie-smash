@@ -1,7 +1,7 @@
 // Forma deseni (2026-12-22, yasin: "Varolan … forma … kalitesiz olan itemlerin de kalitelerini artırmalısın"). Desen dokusu renk değil
 // maske taşır: r = beyaz (açık formada lacivert) baskı, g = vurgu çizgisi, b = ton (.89 = forma renginin kendisi: gölge, dikiş, file).
 // Renkler malzemeden gelir; takım rengi değişince doku yeniden üretilmez, bütün renkler aynı sıkıştırılmış dokuyu paylaşır.
-// UV2: KarakterImport.DesenUv yerleşimi (ön, arka, iki kol). _Dokuma döşenen kumaş dokusudur (yakında iplik görünür, uzakta mip ile söner).
+// UV2: KarakterImport yerleşimi (ön, arka, iki kol). _Dokuma döşenen kumaş dokusudur (yakında iplik görünür, uzakta mip ile söner).
 // Işık Standard ile aynı (aynı GGX, aynı pürüzsüzlük). _EmissionColor: PlayerView.Parlat (yükseltme parlaması).
 Shader "Birdie/Forma"
 {
@@ -19,9 +19,9 @@ Shader "Birdie/Forma"
     }
     SubShader
     {
-        Tags { "RenderType" = "Opaque" }
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry+1" }
         LOD 200
-        Offset -1, -1   // sırt biyesi gövdenin aynı üçgenleri üstüne ikinci kez çizilir (KarakterImport.BiyeUv): derinlikte önde kalsın
+        Offset 0, -1   // sırt biyesi gövdenin aynı üçgenleri üstüne ikinci kez çizilir (KarakterImport.BiyeUv): gövdeden sonra ve kıl payı önde. Eğime bağlı kaydırma (-1, …) kolda ince kırıklar açıyordu (r631)
         CGPROGRAM
         #pragma surface surf Standard fullforwardshadows exclude_path:deferred exclude_path:prepass nolightmap nodynlightmap nodirlightmap nometa
         #pragma target 3.0
