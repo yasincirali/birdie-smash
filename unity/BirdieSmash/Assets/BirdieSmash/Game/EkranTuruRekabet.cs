@@ -49,9 +49,9 @@ namespace BirdieSmash.Game
             yield return Boyut(1170, 2532); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); af.TaniDt = -1; yield return Bekle(30);
             foreach (var ol in new[] { 1f, .75f, .6f, .5f, 0f, 1f })
             {
-                Afis.TaniOlcek = ol > 0 ? ol : 1; ui.Kirlet(); yield return Bekle(12); if (ol <= 0) af.Dondur = true; yield return Bekle(4);
+                Afis.TaniOlcek = ol > 0 ? ol : 1; ui.Kirlet(); yield return Bekle(12); Afis.TaniKapali = ol <= 0; yield return Bekle(4);
                 float t0 = Time.realtimeSinceStartup; int n = 40; for (int i = 0; i < n; i++) yield return null; rap.AppendLine("rekabet kare · doku " + (ol > 0 ? ol.ToString("F2") + " (" + af.rt.width + "×" + af.rt.height + ")" : "sahne durgun") + " · " + ((Time.realtimeSinceStartup - t0) / n * 1000).ToString("F1") + " ms (CI yazılım çizimi)");
-                if (ol == .75f || ol == .6f || ol == 1f) yield return Cek("rk_doku_" + (int)(ol * 100)); af.Dondur = false;
+                if (ol == .75f || ol == .6f || ol == 1f) yield return Cek("rk_doku_" + (int)(ol * 100)); Afis.TaniKapali = false;
             }
             Afis.TaniOlcek = 1;
             Ayar.ilerleme = p0; Ayar.dil = d0; Ayar.reduce = r0; af.TaniDt = -1; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);

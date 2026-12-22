@@ -237,11 +237,13 @@ namespace BirdieSmash.Game
         // yeni dans yok), durgun yolu iki kare sonra kamerayı kapatır, RT son kareyi tutar; sayfa kapanınca kaldığı yerden sürer.
         public bool Dondur;
         // Ekran turu: TaniDt ≥ 0 iken gerçek zaman yerine o adım; TaniAdim sahneyi sabit adımla ilerletir ve bir kare çizdirir.
+        public static bool TaniKapali;   // yalnız ekran turu: sahnenin kendi çizim payı ölçülür (UiKok Dondur'u her karede geri açıyor)
         public static float TaniOlcek = 1;   // yalnız ekran turu: doku boyunun akıcılığa etkisi ölçülür
         public float TaniDt = -1; public string TaniRakip { get; private set; }
         public void TaniAdim(float dt) { adimBirik = 0; Goster(dt); durgun = 0; sonPh = ph; kam.enabled = true; }
         void Update()
         {
+            if (TaniKapali) { kam.enabled = false; return; }
             if (!Dondur) Goster(TaniDt >= 0 ? TaniDt : Mathf.Min(.05f, Time.unscaledDeltaTime));
             if (ph != sonPh) { sonPh = ph; durgun = durgun > 0 ? 1 : 0; } else durgun++;   // nefes adımı tek kare; figür kurulumu (Yenile/Ac durgun=0) iki kare
             bool ciz = durgun < 2; if (kam.enabled != ciz) kam.enabled = ciz;
