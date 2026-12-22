@@ -31,7 +31,7 @@ namespace BirdieSmash.Game
 
         IEnumerator AnatomiFigur(string ad, string mdl, string tip, Color? ten, string ayak, bool tam)
         {
-            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0);
+            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0);   // kort ortası: yan çizgi dışında reklam panoları ayakları örtüyordu (r511); maç figürleri AnatomiTuru'nda gizlenir
             var g = new GameObject("anatomi_vitrin");
             var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, ten = ten, ayak = ayak };
             var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"), false, gor); yield return null;
@@ -54,6 +54,7 @@ namespace BirdieSmash.Game
                 {
                     pv.ShowPoz(pos, 0, kl, .5f); yield return null;
                     yield return YakinNokta(ad + "_7_" + kl, pos + Vector3.up * .8f, new Vector3(1.6f, .3f, 2.3f), 480, 640);
+                    yield return YakinNokta(ad + "_8_" + kl + "_arka", pos + Vector3.up * .8f, new Vector3(-1.6f, .3f, -2.3f), 480, 640);
                 }
                 rap.AppendLine("anatomi " + ad + " · yüz " + yr.ToString("F3") + " · baş itme " + (pv.GirmeTani * 100).ToString("F1") + " cm");
             }
@@ -63,6 +64,7 @@ namespace BirdieSmash.Game
         IEnumerator AnatomiTuru()
         {
             yield return Cek("00_ilk_kare");
+            var gizli = new List<GameObject>(); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { gizli.Add(pv.gameObject); pv.gameObject.SetActive(false); }
             foreach (var t in ANATOMI_TIP) yield return AnatomiFigur("oyuncak" + (t != null ? "_" + t : ""), "oyuncak", t, null, null, true);
             foreach (var m in ANATOMI_MASKOT) if (Ayar.ModelVar(m)) yield return AnatomiFigur(m, m, null, null, null, true); else rap.AppendLine("anatomi " + m + " · model yok");
             foreach (var t in new[] { "guclu", "uzun" }) yield return AnatomiFigur("koyu_" + t, "oyuncak", t, Kit.Hex("#7a4c33"), null, true);
@@ -73,6 +75,7 @@ namespace BirdieSmash.Game
                 foreach (var m in new[] { "tuycuk", "kedi", "hamambocegi" }) if (Ayar.ModelVar(m)) yield return AnatomiFigur(m, m, null, null, a, false);
             }
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            foreach (var o in gizli) if (o != null) o.SetActive(true);
             // Maç: kare süresi ve bir kare; kayıtlı model geri yazılır.
             string m0 = Ayar.model; int t0 = Ayar.target; Ayar.target = 21;
             var ol = gameObject.GetComponent<KareOlcum>(); if (ol == null) ol = gameObject.AddComponent<KareOlcum>();
