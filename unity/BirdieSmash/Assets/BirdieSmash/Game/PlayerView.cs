@@ -708,14 +708,18 @@ namespace BirdieSmash.Game
             m.SetFloat("_Mode", 1); m.SetOverrideTag("RenderType", "TransparentCutout"); m.SetFloat("_Cutoff", .5f); m.EnableKeyword("_ALPHATEST_ON");
             m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest; Kit.Paylas(m); return baskiM[k] = m;
         }
-        // Forma deseni Sprint'te: forma ağlarının UV0'ı atlası gösterir; desen UV'si KarakterImport'ta UV2'ye yazılır, desen seçiliyken
-        // ağın kopyası UV2'yi UV0 olarak taşır (model başına bir kez).
+        // Forma deseni (2026-12-22): forma ağları desen yerleşimini UV2'de taşır (KarakterImport.DesenUv), Birdie/Forma onu okur; ağ kopyası
+        // yok. Tek kopya oy_govde: sırttaki iki koyu biye bu ağda (UV2'de işaretli) ve desenin önünde yarım çizgi gibi duruyordu; kopyada son alt
+        // ağa ayrılır, formanın malzemesini alır (altındaki deseni sürdüren kabarık dikiş olur). Model başına bir kez; biye yoksa ağın kendisi.
         static readonly Dictionary<Mesh, Mesh> desenAg = new Dictionary<Mesh, Mesh>();
         static Mesh DesenAgi(Mesh m)
         {
-            if (m == null || m.uv2 == null || m.uv2.Length != m.vertexCount) return m; Mesh d;
-            if (!desenAg.TryGetValue(m, out d) || d == null) { d = Instantiate(m); d.name = m.name + "_desen"; d.uv = m.uv2; desenAg[m] = d; }
-            return d;
+            if (m == null) return m; Mesh d; if (desenAg.TryGetValue(m, out d) && d != null) return d;
+            var u = m.uv2; if (u == null || u.Length != m.vertexCount) return m;
+            var kal = new List<int>[m.subMeshCount]; var biye = new List<int>();
+            for (int s = 0; s < kal.Length; s++) { kal[s] = new List<int>(); var t = m.GetTriangles(s); for (int i = 0; i < t.Length; i += 3) { var h = u[t[i]].x >= 0 && u[t[i + 1]].x >= 0 && u[t[i + 2]].x >= 0 ? biye : kal[s]; h.Add(t[i]); h.Add(t[i + 1]); h.Add(t[i + 2]); } }
+            if (biye.Count == 0) return m;
+            d = Instantiate(m); d.name = m.name + "_desen"; d.subMeshCount = kal.Length + 1; for (int s = 0; s < kal.Length; s++) d.SetTriangles(kal[s], s, false); d.SetTriangles(biye, kal.Length, false); d.bounds = m.bounds; desenAg[m] = d; return d;
         }
         void Paint(Gorunum g)
         {
@@ -732,17 +736,15 @@ namespace BirdieSmash.Game
             // (<model>_forma_<kumas>: rocketbox_kit.py _kumas; hafif yan panel + delik, nefes çift şerit, esnek çapraz kuşak) ve
             // parlaklığı. Dosya yoksa (klasik, ya da doku üretilmemiş model) gövde dokusu: bugünkü görünüş birebir.
             var formaTx = govdeTx != null && g.kumas != null ? Resources.Load<Texture2D>("karakter/" + modelAdi + "_forma_" + g.kumas) : null;
-            // Desen (2026-11-21): atlas modelde forma ağı KarakterImport'ta desen UV'si alır; doku rengi kendi içinde taşır (beyaz × doku).
-            // Tüycük'ün forması tüy gövdesidir, desen almaz. Düz desen = eski düz renk birebir.
-            var desenTx = govdeTx == null && modelAdi != "tuycuk" ? Desen.Doku(g.desen, g.forma) : null;
-            bool sprintDesen = boyaTx != null && desenTx != null;
-            var formaM = govdeTx != null ? Kit.LitTex(g.forma, formaTx ?? govdeTx, .25f) : desenTx != null ? Kit.LitTex(Color.white, desenTx, .25f) : Kit.Lit(g.forma, .25f);
+            // Desen (2026-11-21; 2026-12-22 maske dokusu + Birdie/Forma): Tüycük'ün forması tüy gövdesidir, desen almaz. Düz desen = varsayılan forma.
+            var desenM = govdeTx == null && modelAdi != "tuycuk" ? Desen.Malzeme(g.desen, g.forma) : null; bool desenli = desenM != null;
+            var formaM = govdeTx != null ? Kit.LitTex(g.forma, formaTx ?? govdeTx, .25f) : desenli ? desenM : Kit.Lit(g.forma, .25f);
             if (govdeTx != null)
             {
                 Kit.Bump(formaM, Resources.Load<Texture2D>("karakter/" + modelAdi + "_govde_n"));
                 Kit.Gloss(formaM, Resources.Load<Texture2D>("karakter/" + modelAdi + "_govde_mg"), KumasParlak(g.kumas));
             }
-            if (boyaTx != null && desenTx == null) formaM = BoyaMalzeme(g.forma, .25f);
+            if (boyaTx != null && !desenli) formaM = BoyaMalzeme(g.forma, .25f);
             var M = new Dictionary<string, Material> { { "forma", formaM } };
             // Şort (2026-10-27): Gerçekçi'de ayrı derili ağ (rb_sort__sort, doku açık gri) → doku × şort rengi, seçim yoksa eski
             // lacivert (SORT_VARSAYILAN; doku 2026-10-27'ye dek bu rengi basılı taşıyordu). Düz renkli modelde (Sade) yalnız
@@ -780,7 +782,7 @@ namespace BirdieSmash.Game
                 if (tag == "sac" && r.gameObject.name.StartsWith("sac_")) { SacBoya(r, g.sac, g.sacParla); continue; }
                 if (tag == "isaret" || (tag == "bant" && (!g.bant.HasValue || bantGizle)) || (tag == "bilek" && !g.bilek.HasValue) || (hakem && !(r is SkinnedMeshRenderer))) { r.enabled = false; continue; }
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-                if (sprintDesen && tag == "forma") { var sk = r as SkinnedMeshRenderer; if (sk != null) sk.sharedMesh = DesenAgi(sk.sharedMesh); }
+                if (desenli && r.gameObject.name.StartsWith("oy_govde")) { var sk = r as SkinnedMeshRenderer; if (sk != null) sk.sharedMesh = DesenAgi(sk.sharedMesh); }
                 int kn = tag == "forma" ? 0 : tag == "cerceve" || tag == "grip" || tag == "tel" || tag == "tel2" ? 1 : tag == "bant" ? 2 : tag == "bilek" ? 3 : -1; if (kn >= 0) kanal[kn].Add(r);
                 Material m; M.TryGetValue(tag, out m);
                 if (m != null && (tag == "ten" || tag == "sac" || tag == "taban") && DokuluMu(r)) m = null;   // dokulu parça kendi dokusunu korur
@@ -788,11 +790,15 @@ namespace BirdieSmash.Game
                 {
                     var asl = r.sharedMaterials; bool degisti = false;
                     for (int k = 0; k < asl.Length; k++) { var dm = DokuMalzeme(asl[k]); if (dm != null) { asl[k] = dm; degisti = true; } }
-                    if (degisti) { r.sharedMaterials = asl; continue; }
+                    if (degisti)
+                    {
+                        var ds = r as SkinnedMeshRenderer; if (desenli && ds != null && r.gameObject.name.StartsWith("oy_govde") && ds.sharedMesh != null && ds.sharedMesh.subMeshCount == asl.Length + 1) { System.Array.Resize(ref asl, asl.Length + 1); asl[asl.Length - 1] = formaM; }   // sırt biyesi
+                        r.sharedMaterials = asl; continue;
+                    }
                     if (r.sharedMaterial == null || r.sharedMaterial.shader == null || r.sharedMaterial.shader.name.Contains("Error")) m = Kit.Lit(Color.gray); else continue;
                 }
                 var arr = r.sharedMaterials; for (int k = 0; k < arr.Length; k++) arr[k] = m; if (arr.Length == 0) arr = new[] { m };
-                if (tag == "forma" && boyaTx != null && r.gameObject.name.StartsWith("sp_tisort")) { var bm = sprintDesen || hakem ? null : BaskiMalzeme(g.forma); arr = bm != null ? new[] { m, bm } : new[] { m }; }
+                if (tag == "forma" && boyaTx != null && r.gameObject.name.StartsWith("sp_tisort")) { var bm = desenli || hakem ? null : BaskiMalzeme(g.forma); arr = bm != null ? new[] { m, bm } : new[] { m }; }
                 r.sharedMaterials = arr;
             }
             if (hakem) { var hg = Kit.Lit(Kit.Hex("#0a1530"), .2f); foreach (var r in model.GetComponentsInChildren<Renderer>()) if (r.gameObject.name.Contains("__sort")) r.sharedMaterial = hg; }
