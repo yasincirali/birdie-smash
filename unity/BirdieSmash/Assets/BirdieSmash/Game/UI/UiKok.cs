@@ -46,7 +46,7 @@ namespace BirdieSmash.Game
         {
             get
             {
-                string u = gez.Ust; if (u == Gezinti.SEVIYE) return "Seviye yolu"; if (u == Gezinti.GELISIM) return "Gelişim"; if (u == Gezinti.AYAR) return "Ayarlar"; if (u == Gezinti.DIGER) return "Diğer modlar"; if (u == Gezinti.KUPA) return "Kupa vitrini"; if (u == Gezinti.DEFTER) return "Rakip Defteri"; if (u == Gezinti.NASIL) return "Nasıl oynanır"; if (u == Gezinti.LISANS) return "Lisanslar"; if (u == Gezinti.HIZLI) return "Hızlı maç"; if (u == Gezinti.KART) return "Maç kartı"; if (u == Gezinti.YUVA) return "Yuva"; if (u == Gezinti.ANTRENMAN) return "Antrenman"; if (u == Gezinti.DRIL) return "Görev kartı"; if (u == Gezinti.GUNLUK) return "Günün maçı"; if (u == Gezinti.SEC) return "Oyuncunu seç"; if (u == Gezinti.ARKADAS) return "Çevrimiçi"; if (u == Gezinti.HAREKET) return "Nasıl oynamak istersin?"; if (u == Gezinti.DUKKAN) return "Tüy dükkânı";
+                string u = gez.Ust; if (u == Gezinti.SEVIYE) return "Seviye yolu"; if (u == Gezinti.GELISIM) return "Gelişim"; if (u == Gezinti.AYAR) return "Ayarlar"; if (u == Gezinti.DIGER) return "Diğer modlar"; if (u == Gezinti.KUPA) return "Kupa vitrini"; if (u == Gezinti.DEFTER) return "Rakip Defteri"; if (u == Gezinti.SONSUZ) return "Sonsuz ralli"; if (u == Gezinti.NASIL) return "Nasıl oynanır"; if (u == Gezinti.LISANS) return "Lisanslar"; if (u == Gezinti.HIZLI) return "Hızlı maç"; if (u == Gezinti.KART) return "Maç kartı"; if (u == Gezinti.YUVA) return "Yuva"; if (u == Gezinti.ANTRENMAN) return "Antrenman"; if (u == Gezinti.DRIL) return "Görev kartı"; if (u == Gezinti.GUNLUK) return "Günün maçı"; if (u == Gezinti.SEC) return "Oyuncunu seç"; if (u == Gezinti.ARKADAS) return "Çevrimiçi"; if (u == Gezinti.HAREKET) return "Nasıl oynamak istersin?"; if (u == Gezinti.DUKKAN) return "Tüy dükkânı";
                 if (gez.sekme == Sekme.Soyunma) return root.vitrin.hedefGec >= 1 ? "Raket tezgâhı" : "Dolap";
                 if (gez.sekme == Sekme.Atolye) return "Atölye";
                 return gez.sekme == Sekme.Kariyer ? "Kariyer" : gez.sekme == Sekme.Profil ? "Profil" : "Menü";
@@ -272,7 +272,8 @@ namespace BirdieSmash.Game
         public void HizliMacAc() { var once = gez.sekme; gez.Ac(Gezinti.HIZLI); Uygula(once, true); }
         // Kariyer haritası: düğüme dokununca maç kartı (alt sayfa); tur seçici (EkranTuru da kullanır).
         public void MacKartAc(int g) { var once = gez.sekme; kartBasamak = g; gez.Ac(Gezinti.KART); Uygula(once, true); }
-        public void KariyerTurSec(int t) { kariyerTur = t; kirli[(int)Sekme.Kariyer] = true; if (gez.sekme == Sekme.Kariyer && gez.Ust == null) SekmeKur(Sekme.Kariyer); }
+        public void KariyerUstaSekme(bool u) { kariyerUsta = u; kirli[(int)Sekme.Kariyer] = true; if (gez.sekme == Sekme.Kariyer && gez.Ust == null) SekmeKur(Sekme.Kariyer); }   // 2026-12-22 Konsept 03 bitiş (ekran turu)
+        public void KariyerTurSec(int t) { kariyerTur = t; kariyerUsta = false; kirli[(int)Sekme.Kariyer] = true; if (gez.sekme == Sekme.Kariyer && gez.Ust == null) SekmeKur(Sekme.Kariyer); }
         void SayfaAc(string s) { var once = gez.sekme; gez.Ac(s); Uygula(once, true); }
         public void Geri() { var once = gez.sekme; if (gez.Geri()) { if (!BasisCaldi()) { root.sfx.UiSes("geri"); Yerel.Hap("tick"); } Uygula(once, true); } }
         void AltKapat() { var once = gez.sekme; gez.AltKapat(); Uygula(once, false); }
@@ -477,6 +478,9 @@ namespace BirdieSmash.Game
             // 2026-11-27 inceleme (fikir 07:06 #8, takılma): maç başında bırakılan vitrin RT'si ilk Dolap dokunuşunda figür çizimi ve
             // Dolap kurulumuyla aynı karede yeniden ayrılıyordu. Menü durgunken yalnız ayırma (çizim yok); tikte tek ağır iş.
             if (root != null && root.ekran == Ekran.Menu && root.vitrin != null && !root.vitrin.gameObject.activeSelf && root.vitrin.Bosaltildi && Kalite.MenuDurgun) { root.vitrin.RtIsit(); return; }
+            // 2026-12-22 Konsept 03 bitiş: oyuncunun kendi karakterinin üç pozu (Kahraman: bantlarda smaç, maç sonunda sevinç/kayıp)
+            // menü durgunken çizilir; çağrı başına en çok bir poz, hepsi hazırsa iş yok.
+            if (root != null && root.ekran == Ekran.Menu && seviyeAni == null && Kalite.MenuDurgun && Kahraman.Isit()) return;
             // 2026-12-05 inceleme (fikir 17:09 #4): Kariyer kirliyken sıradaki turun mekân resmi arka planda (MekanSahne.Isit; tur aynıysa iş yok).
             if (kirli[(int)Sekme.Kariyer] && gez.sekme != Sekme.Kariyer && root != null && root.ekran == Ekran.Menu && Kalite.MenuDurgun) { int sr = Ayar.ilerleme.Siradaki(); MekanSahne.Isit(sr >= 0 ? KariyerVeri.TurOf(sr) : KariyerVeri.TUR - 1); }
             if (root == null || root.vitrin == null || !root.vitrin.gameObject.activeSelf || !Kalite.MenuDurgun) return;

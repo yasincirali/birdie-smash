@@ -37,7 +37,8 @@ namespace BirdieSmash.Game
             var sv = Kaydirma(p); sv.AddToClassList("govde-kaydir"); var c = sv.contentContainer; c.AddToClassList("sekme-icerik");
             var pr = Ayar.ilerleme;
             // 2026-12-22 Konsept 03 faz 1 (konsept 02 "Antrenman" / "Sonsuz ralli"): tepede görsel bant; ilk giriş Sonsuz ralli.
-            { int rb = GameRoot.SonsuzRekor; var bnt = GorselBant("k3_sonsuz", L.T("Dayanıklılık"), L.T("Sonsuz ralli"), rb > 0 ? L.T("Rekorun {0} vuruş", rb) : L.T("Kaçırana kadar, her 5 vuruşta hızlanır"), Ikonlar.Simsek, true); c.Add(bnt); }
+            { var bnt = GorselBant("k3_arena", L.T("Teknik"), L.T("Antrenman"), L.T("{0}/{1} yıldız", pr.AntrenmanYildiz, Dril.ToplamYildiz), Ikonlar.SekmeRaket, true); c.Add(bnt); }   // 2026-12-22 Konsept 03 bitiş: Sonsuz ralli kendi sayfasında; bu bant Antrenman'ın, bantta senin karakterin
+            VurusSecim(c);   // 2026-12-22 Konsept 03 bitiş (plan "Antrenman: Smaç · Drop · Slice · Clear seçimi"): dört vuruşun dersi
             if (antSaha < 0) antSaha = Mathf.Clamp(PlayerPrefs.GetInt(SAHA_ANAHTAR, 0), 0, Dril.GRUP.Length - 1);
             // Üstte iki giriş: Sonsuz ralli (ödülsüz, yalnız rekor) ve Temel ders (durumu: bitti ya da 15 adım). Büyük yazıda alt alta.
             var ust = Satir("ant-cift"); c.Add(ust);
@@ -175,7 +176,7 @@ namespace BirdieSmash.Game
             // Satır gövdesi alt sayfayı açmaya devam eder; iç Clickable basışı tüketir, satırınki tetiklenmez.
             if (y > 0)
             {
-                var oy = new VisualElement(); oy.AddToClassList("dugme"); oy.AddToClassList("ikon-dugme"); oy.style.marginLeft = 8; oy.style.flexShrink = 0; oy.style.alignSelf = Align.Center;
+                var oy = new VisualElement(); oy.AddToClassList("dugme"); oy.AddToClassList("ikon-dugme"); IkincilYuzey(oy); oy.style.marginLeft = 8; oy.style.flexShrink = 0; oy.style.alignSelf = Align.Center;
                 oy.Add(Ikon(Ikonlar.Oyna, 18, Color.white)); oy.AddManipulator(new Clickable(() => { Tik(); root.DrilOyna(id); }));
                 Erisim.Etiket(oy, L.T("Yeniden oyna") + ": " + L.T(d.ad), "dugme"); r.Add(oy);
             }
@@ -316,6 +317,31 @@ namespace BirdieSmash.Game
             kart.Add(Dugme(L.T("Şampiyon yolunu oyna"), () => root.UstaOyna(), "dugme--birincil", L.T("{0}. basamak", pr.Usta + 1), 16));   // 2026-12-03: kart içi düğme 16 (21 Kas basamağı)
             Erisim.Etiket(kart, L.T(Ayar.YolAd) + ", " + L.T(Ayar.ZorlukAd) + ", " + L.T("{0} basamak geçildi", pr.Usta) + ", " + L.T("Sıradaki") + " " + L.T(b.yer), "metin");
             return kart;
+        }
+
+        // Vuruş seçimi (2026-12-22 Konsept 03 bitiş, plan "Antrenman"): Smaç · Drop · Slice · Clear alt çizgili şerit; altında o vuruşun
+        // dersindeki tek cümle (görevin kendi "nasıl"ı) ve görev kartını açan düğme. Dril listesi aşağıda olduğu gibi kalır.
+        static readonly string[] VURUS_AD = { "Smaç", "Drop", "Slice", "Clear" }, VURUS_DRIL = { "duz_smac", "drop", "aldat", "derin" };
+        int vurusSec;
+        void VurusSecim(VisualElement c)
+        {
+            var kap = new VisualElement(); kap.AddToClassList("k3-vurus"); c.Add(kap);
+            var seg = Satir("segment"); kap.Add(seg); var cip = new VisualElement[4];
+            var nas = Yazi("", 14, "k3-vurus-nasil"); nas.style.whiteSpace = WhiteSpace.Normal; VisualElement dg = null;
+            System.Action yaz = null;
+            yaz = () =>
+            {
+                for (int i = 0; i < 4; i++) CipDurum(cip[i], i == vurusSec);
+                var dt = Dril.Bul(VURUS_DRIL[vurusSec]); nas.text = dt != null ? L.T(dt.nasil) : "";
+                if (dg != null) dg.RemoveFromHierarchy();
+                if (dt != null) { string id = dt.id; dg = Dugme(L.T(dt.ad) + "  ›", () => DrilKartAc(id), "kucuk-dugme"); dg.style.alignSelf = Align.FlexStart; dg.style.marginTop = 8; kap.Add(dg); }
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                int v = i; cip[i] = Cip(L.T(VURUS_AD[i]), i == vurusSec, () => { if (vurusSec == v) return; vurusSec = v; yaz(); });
+                cip[i].AddToClassList("segment-cip"); var eb = cip[i].userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; seg.Add(cip[i]);
+            }
+            kap.Add(nas); yaz();
         }
     }
 }

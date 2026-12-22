@@ -29,6 +29,7 @@ namespace BirdieSmash.Game
     public partial class UiKok
     {
         int kariyerTur = -1, kartBasamak;
+        bool kariyerUsta;   // 2026-12-22 Konsept 03 bitiş: Kariyer üst şeridi Turlar | Şampiyon yolu
 
         // 2026-11-23 Kariyer A (DunyaTuru.cs başı): başlık + dünya sırası, sıradaki maç kartı, seçili turun duraklar çizgisi, sekiz
         // tur kutusu. Sayfa başı yıldız sayacı kalktı (ilerleme tek ölçü: durak); sabit "Sıradaki maç" şeridi kalktı (aynı maç artık
@@ -46,6 +47,19 @@ namespace BirdieSmash.Game
               DunyaSiraAkit(dsy, ds); }
             // Career.Line satırı kalktı (fikir 22:10 #2): aynı maç başlık altında, tur kartında, maç kartında ve düğmede dört kez yazıyordu.
             // 2026-12-22 Konsept 03 faz 2: seçili turun bandı ve maç programı önce, sıradaki maç kartı (Oyna) altında (konsept 01).
+            // 2026-12-22 Konsept 03 bitiş (plan "Kariyer · Şampiyon Yolu: kendi sekmesi"): üstte Turlar | Şampiyon yolu şeridi
+            // (alt çizgili sekme şeridi, Çevrimiçi ile aynı). Şampiyon yolu sekmesi: bandında basamağın şehri ve senin karakterin,
+            // altında yolun kartı (rakip, basamak görevi, Oyna). Kilitliyken de açılır ve nedeni yazar (UstaKart).
+            {
+                var seg = Satir("segment"); seg.AddToClassList("k3-kariyer-serit"); c.Add(seg);
+                string[] AD = { L.T("Turlar"), L.T(Ayar.YolAd) };
+                for (int i = 0; i < 2; i++)
+                {
+                    bool u = i == 1; var cp = Cip(AD[i], kariyerUsta == u, () => { if (kariyerUsta == u) return; kariyerUsta = u; Tik(); KariyerKur(k); });
+                    cp.AddToClassList("segment-cip"); var eb = cp.userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; seg.Add(cp);
+                }
+            }
+            if (kariyerUsta) { turAltKap = null; turKutular = null; c.Add(UstaBant(p)); c.Add(UstaKart()); return; }
             turAltKap = new VisualElement(); c.Add(turAltKap); TurAltKur(turAltKap, kariyerTur, sira);
             c.Add(KariyerSiradaki(p, sira));
             turKutular = TurKutular(kariyerTur, sira); c.Add(turKutular);
@@ -343,6 +357,18 @@ namespace BirdieSmash.Game
             // Erişim etiketi durumu söylemeye devam eder.
             r.Add(Yazi(ad, 16, "esnek-yatay")); string d = L.T(var_ ? "Alındı" : "Henüz değil");
             Erisim.Etiket(r, L.T("Yıldız") + ": " + ad + ", " + d, "metin");
+        }
+
+        VisualElement UstaBant(Ilerleme p)
+        {
+            if (!UstaYolu.Acik(p))
+            {
+                int sn = KariyerVeri.Turlar.Length - 1; string kosul = sn >= 0 ? L.T("{0} finalini kazan", L.T(KariyerVeri.Turlar[sn].ad)) : L.T("Kilitli");
+                return GorselBant("k3_arena", L.T(Ayar.YolAd), L.T("Kilitli"), kosul, Ikonlar.Kilit);
+            }
+            var b = UstaYolu.Basamak(p.Usta);
+            string satir = L.T("{0}. basamak", p.Usta + 1) + " · " + (b.final ? L.T("Final") : L.T("Finale {0}", 5 - p.Usta % 6));
+            return GorselBant(K3Tur(KariyerVeri.TurOf(b.kaynak)), L.T(Ayar.YolAd), L.T(b.yer), satir, Ikonlar.Kupa, true);
         }
     }
 }
