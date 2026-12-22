@@ -547,6 +547,7 @@ namespace BirdieSmash.Game
             var v = UiYeni(tur);
             if (v != null)
             {
+                { var d = new float[v.samples]; v.GetData(d, 0); float mx = 0; foreach (var q in d) mx = Mathf.Max(mx, Mathf.Abs(q)); SonUi = v.name + " " + Mathf.RoundToInt(v.length * 1000) + " ms tepe " + mx.ToString("0.000"); }
                 if (tur == uiSonTur && Time.unscaledTime - uiSonT < .03f) return;   // iki parmak aynı anda: tek vuruş, üst üste binip patlamaz
                 uiSonTur = tur; uiSonT = Time.unscaledTime;
                 uiSrc.pitch = 1; uiSrc.PlayOneShot(v); return;   // sesin perdesi var (do), menü müziğiyle aynı tonda kalsın diye rastgele kaydırılmaz
@@ -564,6 +565,7 @@ namespace BirdieSmash.Game
             { "pop", ("ui_dugme", 0, .341f) }, { "sekme", ("ui_kisa", 2, .215f) }, { "sec", ("ui_kisa", 2, .215f) }, { "geri", ("ui_kisa", -3, .358f) },
             { "ac", ("ui_kisa", 5, .182f) }, { "kapa", ("ui_kisa", -2, .3f) }, { "kaydir", ("ui_dugme", 7, .194f) }, { "kilit", ("ui_kisa", -5, .267f) },
             { "bas", ("ui_buyuk", 0, 1) }, { "al", ("ui_buyuk", 2, .911f) }, { "odul", ("ui_buyuk", 7, .519f) } };
+        public static string SonUi = "-";
         string uiSonTur; float uiSonT = -1; readonly Dictionary<string, AudioClip> uiRol = new Dictionary<string, AudioClip>();
         // Anahtar kendi aç/kapa sesini yalnız yeni ses varken alır (UiKok.UiSesTuru).
         public bool UiYeniVar { get { return Ayar.dugmeSes == 0 && UiRol("pop") != null; } }

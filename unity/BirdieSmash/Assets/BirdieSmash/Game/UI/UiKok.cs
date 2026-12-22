@@ -1470,6 +1470,17 @@ namespace BirdieSmash.Game
             if (BasisCaldi()) return;   // bu basışın sesi basışta çaldı (BasisSesiKur)
             tur = tur ?? UiSesTuru(e); root.sfx.UiSes(tur); Yerel.Hap(tur == "bas" ? "hit" : "tick");
         }
+        public string SesDokum(string sayfaAd)   // yalnız sınama dalı
+        {
+            var sb = new System.Text.StringBuilder(); var gor = new HashSet<string>();
+            kok.Query<VisualElement>().ForEach(e =>
+            {
+                if (Basilir(e) != e || e.worldBound.width < 2) return; string tur = UiSesTuru(e); var l = e.Q<Label>(); string ad = e is TextElement && ((TextElement)e).text != "" ? ((TextElement)e).text : l != null ? l.text : "-";
+                if (!gor.Add(tur + "|" + ad)) return; basEl = e; Sfx.SonUi = "sentez"; BasisCal(); basCaldiT = -10; basEl = null;
+                sb.Append("menuses ").Append(sayfaAd).Append(" | ").Append(ad.Replace('\n', ' ')).Append(" | ").Append(tur).Append(" | ").Append(Sfx.SonUi).Append('\n');
+            });
+            return sb.ToString();
+        }
         string UiSesTuru(VisualElement e)
         {
             if (e == null) return "pop";
