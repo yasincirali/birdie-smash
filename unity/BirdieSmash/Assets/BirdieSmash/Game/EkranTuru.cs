@@ -70,6 +70,7 @@ namespace BirdieSmash.Game
             if (kip == "kordaj") { yield return KordajTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-14: rakip raketi ölçümü (Game/EkranTuruKordaj.cs)
             if (kip == "tekrar") { yield return TekrarTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: görsel sonuç kartı, anlık tekrar, patron girişi (Game/EkranTuruTekrar.cs)
             if (kip == "spin") { yield return SpinTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: üç file vuruşu maç içinden (Game/EkranTuruSpin.cs)
+            if (kip == "anatomi") { yield return AnatomiTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: uçlar, boyunlar, ayakkabılar (Game/EkranTuruAnatomi.cs)
             if (kip == "sonislem") { yield return SonIslemTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19: son işlem önce/sonra + seyirci (Game/EkranTuruSonIslem.cs)
             if (kip == "magaza") { yield return MagazaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-10-29: mağaza kareleri (Game/MagazaTuru.cs)
             // 2026-11-12 kısa tur (`ekran/kisa-*` dalı → `-bskip dolap`): katalog büyüdükçe tam tur + derleme 90 dk iş sınırını aştı (r157 kare
@@ -98,6 +99,8 @@ namespace BirdieSmash.Game
                 {
                     int yw = Screen.width, yh = Screen.height;
                     yield return Boyut(320, 568); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("kucuk_", true);
+                    // 2026-12-22 (akıcılık turu: kısa ekranda Oyna VS figürleri yazının ve "Maça başla"nın arkasında): iPhone SE boyu Oyna.
+                    yield return Boyut(375, 667); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("se_");
                     yield return Boyut(430, 932); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("buyuk_", true);
                     yield return Boyut(yw, yh); root.ui.Kirlet();
                 }
@@ -1965,7 +1968,7 @@ namespace BirdieSmash.Game
             // yanlış alarm veriyordu. Kana/Han karakteri kendi başına kelime sayılır. Taşan yükseklik yine "kesik yükseklik"le yakalanır.
             var sb = new System.Text.StringBuilder(m.Length * 2);
             foreach (char c in m) { if ((c >= '\u3040' && c <= '\u30FF') || (c >= '\u3400' && c <= '\u9FFF') || (c >= '\uFF00' && c <= '\uFFEF') || (c >= '\u3000' && c <= '\u303F')) sb.Append(' ').Append(c).Append(' '); else sb.Append(c); }
-            foreach (var k in sb.ToString().Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries))
+            foreach (var k in UiKok.SozcukParca(sb.ToString()))   // 2026-12-22: oyun gibi U+200B'de ve tireden sonra da kırar
             {
                 float x = te.MeasureTextSize(k, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
                 if (x > enGenis) enGenis = x;

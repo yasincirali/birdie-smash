@@ -191,10 +191,12 @@ namespace BirdieSmash.Game
             // 2026-12-21 Sprint III (oyuncak = atlet): Blender ölçümü (±.395, -.48, .987) Unity'de kapağı gözün dışına ve altına koydu,
             // yüze gömdü (r471 yakın planı: kapak yanakta, z+.06'da bile göz önünde değil). Unity karesinden: göz merkezi ±.29, -.38,
             // göz akı yarı en .24, boy .13; derinlik göz şişkinliği için öne alındı.
-            { "oyuncak",       new[] { new Vector3(.29f, -.38f, 1.06f), new Vector3(.25f, .14f, .05f) } },
+            // 2026-12-22 göz kapağı: kapalıyken göz akı üstten ve iç köşeden açıkta kalıyor, iris kapağın içinden çıkıyordu (r507). Göz akının
+            // Unity karesindeki kutusuna göre kapak biraz genişledi ve dışa kaydı, 2 cm yukarı çıktı; kalınlığı arttı ve öne alındı (göz şişkinliğini örter).
+            { "oyuncak",       new[] { new Vector3(.33f, -.36f, 1.075f), new Vector3(.29f, .16f, .075f) } },
             { "oyuncak_guclu", new[] { new Vector3(.35f, -.315f, .985f), new Vector3(.17f, .105f, .05f) } },
             // 2026-12-22 Sprint kadın (yasin'in Birdie_Smash_Female.glb'si): iskelet aynı, yüz ön yüzeyi 6–7 mm geride, göz yeri ve boyu aynı.
-            { "oyuncak_kadin", new[] { new Vector3(.29f, -.38f, 1.01f), new Vector3(.25f, .14f, .05f) } },
+            { "oyuncak_kadin", new[] { new Vector3(.33f, -.36f, 1.035f), new Vector3(.29f, .16f, .075f) } },
             { "oyuncak_uzun",  new[] { new Vector3(.36f, -.435f, 1.049f), new Vector3(.17f, .105f, .05f) } },
             { "kedi",          new[] { new Vector3(.43f, -.44f, 1.087f), new Vector3(.165f, .25f, .05f) } },
             { "tavsan",        new[] { new Vector3(.435f, -.44f, 1.087f), new Vector3(.17f, .25f, .05f) } },
@@ -421,7 +423,7 @@ namespace BirdieSmash.Game
         // KayKit Adventurers 1.0 ve Skeletons 1.0 (CC0) şapka ve pelerinleri, tool/karakter/kaykit_aksesuar.py ile birim
         // çerçevede Resources/karakter/aks/<id>.bytes olarak yazılır (biçim betiğin başında). Renk başına bir alt ağ, düz
         // malzeme: doku yok, sıkıştırma/mipmap paleti bulandırmaz, sahnedeki yordamsal aksesuarlarla aynı ışık.
-        public class HazirVeri { public Mesh mesh; public Material[] mats; public int tur; public float altY; }
+        public class HazirVeri { public Mesh mesh; public Material[] mats; public int tur; public float altY; public bool konc; }   // konc: bileğin üstüne çıkan ayakkabı (Ayak)
         static readonly Dictionary<string, HazirVeri> hazir = new Dictionary<string, HazirVeri>();
         public static HazirVeri Hazir(string id)
         {
@@ -469,13 +471,25 @@ namespace BirdieSmash.Game
                     for (int i = 0; i < t.Length; i++) t[i] = r.ReadUInt16();
                     tris.Add(t); mats[a] = Mat(c, .2f);
                 }
-                // iki yüz: pelerinler tek düzlem, şapka içi de görünür olabilir (IkiYuz ile aynı kural, alt ağ başına)
-                var vv = new List<Vector3>(v); var nn = new List<Vector3>(nr);
-                for (int i = 0; i < n; i++) { vv.Add(v[i]); nn.Add(-nr[i]); }
+                // iki yüz: pelerinler tek düzlem, şapka içi de görünür olabilir (IkiYuz ile aynı kural, alt ağ başına). Ayakkabı (tur 4) kapalı
+                // hacimdir ve sarımı dışa bakar (ayakkabi.py): tek yüz, yarı üçgen. Bilek çevresinde y .55'i aşan ağ konçludur: Ayak baldıra bağlar.
+                bool tek = h.tur == 4; var vv = new List<Vector3>(v); var nn = new List<Vector3>(nr);
+                if (!tek) for (int i = 0; i < n; i++) { vv.Add(v[i]); nn.Add(-nr[i]); }
                 var m = new Mesh { name = "aks" }; m.SetVertices(vv); m.SetNormals(nn); m.subMeshCount = alt_n;
+                if (tek)
+                {
+                    var bw = new BoneWeight[n];
+                    for (int i = 0; i < n; i++)
+                    {
+                        float w = v[i].z < .02f ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.42f, .58f, v[i].y)) : 0; if (w > .9f) h.konc = true;
+                        bw[i] = new BoneWeight { boneIndex0 = 0, boneIndex1 = 1, weight0 = 1 - w, weight1 = w };
+                    }
+                    if (h.konc) { m.boneWeights = bw; m.bindposes = new[] { Matrix4x4.identity, Matrix4x4.identity }; }
+                }
                 for (int a = 0; a < alt_n; a++)
                 {
-                    var t = tris[a]; var o = new int[t.Length * 2];
+                    var t = tris[a]; if (tek) { m.SetTriangles(t, a); continue; }
+                    var o = new int[t.Length * 2];
                     for (int i = 0; i < t.Length; i += 3) { o[i] = t[i]; o[i + 1] = t[i + 1]; o[i + 2] = t[i + 2]; o[t.Length + i] = t[i] + n; o[t.Length + i + 1] = t[i + 2] + n; o[t.Length + i + 2] = t[i + 1] + n; }
                     m.SetTriangles(o, a);
                 }
@@ -646,13 +660,48 @@ namespace BirdieSmash.Game
             return kok;
         }
 
+        // Maskot bacağı (2026-12-22, yasin: "Evet, geçir"): dolap ayakkabılarının bilek ağzı ve koncu Sprint çorabına göre örülü; kedide
+        // çizme ve botun, Tüycük'te hepsinin içinden bacak çıkıyordu. Bacağın ayakkabı çerçevesindeki kesiti iki yükseklikte (y .45 ve .80)
+        // yazılı: dışa kayma, ileri kayma, yarı en, yarı boy; önce sol, sonra sağ ayak (tool/karakter/sprint/bacak_olc.py). Ağız ve konç
+        // Sprint kesitinden maskotun kesitine taşınır; taban, burun ve burundaki süsler yerinde kalır.
+        static readonly float[] BACAK_SPRINT = { -0.004f, -0.249f, 0.264f, 0.154f, -0.055f, -0.188f, 0.308f, 0.190f, -0.004f, -0.242f, 0.264f, 0.156f, -0.065f, -0.103f, 0.317f, 0.200f };
+        static readonly float[] BACAK_BOCEK = { -0.073f, -0.259f, 0.238f, 0.098f, -0.143f, -0.175f, 0.320f, 0.140f, -0.071f, -0.255f, 0.239f, 0.096f, -0.126f, -0.099f, 0.332f, 0.151f };
+        static readonly float[] BACAK_KALIN = { -0.020f, -0.251f, 0.378f, 0.164f, -0.079f, -0.174f, 0.465f, 0.212f, -0.021f, -0.241f, 0.383f, 0.162f, -0.064f, -0.097f, 0.481f, 0.228f };
+        static readonly float[] BACAK_TUYCUK = { 0.003f, -0.256f, 0.421f, 0.206f, -0.074f, -0.160f, 0.450f, 0.226f, 0.003f, -0.246f, 0.421f, 0.213f, -0.062f, -0.080f, 0.450f, 0.241f };
+        static float[] Bacak(string ad)
+        {
+            switch (ad)
+            {
+                case "hamambocegi": case "hamambocegi_erkek": return BACAK_BOCEK;
+                case "kedi": case "panda": case "robot": case "tavsan": return BACAK_KALIN;
+                case "tuycuk": return BACAK_TUYCUK;
+                default: return null;
+            }
+        }
+        static float Yumusak(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }
+        static Mesh BacagaUydur(Mesh asil, string id, float[] b, int s)
+        {
+            return Onb("bacak_" + id + "_" + (b == BACAK_BOCEK ? "b" : b == BACAK_KALIN ? "k" : "t") + s, () =>
+            {
+                var m = Object.Instantiate(asil); var v = m.vertices; float yon = s == 0 ? -1 : 1; int o = s * 8;
+                for (int i = 0; i < v.Length; i++)
+                {
+                    var p = v[i]; float q = Yumusak(.10f, .42f, p.y) * (1 - Yumusak(.02f, .16f, p.z)); if (q <= 0) continue;
+                    float t = Mathf.Clamp((p.y - .45f) / .35f, 0, 1.3f); System.Func<float[], int, float> al = (d, k) => Mathf.LerpUnclamped(d[o + k], d[o + 4 + k], t);
+                    float x = yon * al(b, 0) + (p.x - yon * al(BACAK_SPRINT, 0)) * (al(b, 2) + .05f) / (al(BACAK_SPRINT, 2) + .05f);
+                    float z = al(b, 1) + (p.z - al(BACAK_SPRINT, 1)) * (al(b, 3) + .03f) / (al(BACAK_SPRINT, 3) + .03f);
+                    v[i] = new Vector3(Mathf.Lerp(p.x, x, q), p.y, Mathf.Lerp(p.z, z, q));
+                }
+                m.vertices = v; m.RecalculateBounds(); return m;
+            });
+        }
         // Ayakkabı görünümü (2026-11-14; tur 4): her ayağa bir kopya, ekipman ayakkabısının yerine. Çerçeve ekipman ayakkabısının
         // kendisinden ölçülür (ayakkabı ağı BakeMesh, ayak yere basarken; tip ve ayakkabı modeli ne olursa olsun aynı yol): sağ/sol
         // ayrı, zemin düzleminde temel bileşen yönü = burun (ileriye çevrilir), köken taban ortası, birim = ayakkabı boyu, x ekseni
         // ayakkabı enine gerilir. Ölçüden sonra ekipman ayakkabısı gizlenir; görünüm ayak kemiğine bağlanır, ayakla döner.
         // Ayakkabı parçası olmayan modelde (Sade, Tüycük) ölçü yok: null döner, figür ekipman ayakkabısıyla kalır.
         // tool/karakter/aks_giy.py aynı ölçüyü Blender'da yapar (önizleme). Yalnız görünüş: Core'a hiçbir değer gitmez.
-        public static Transform[] Ayak(Transform model, Vector3 dikey, string id)
+        public static Transform[] Ayak(Transform model, Vector3 dikey, string id, string modelAd = null)
         {
             var h = Hazir(id); if (model == null || h == null || h.tur != 4) return null;
             Transform bas = null, goz = null, ayakL = null, ayakR = null; SkinnedMeshRenderer ayk = null;
@@ -708,7 +757,17 @@ namespace BirdieSmash.Game
                 k.position = o; k.rotation = Quaternion.LookRotation(f, up);
                 // x = en, y ve z = boy; kemiğin ölçeğine bölünür (oyuncak FBX'te kemik ölçeği 1 değil; Bel ile aynı varsayım: kemik ölçeği eşit)
                 k.localScale = new Vector3(W, L, L) / Mathf.Max(1e-5f, kemik.lossyScale.x);
-                var g = HazirObj(k, h); g.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                Transform baldir = kemik.parent; var bk = Bacak(modelAd); var ag = bk != null ? BacagaUydur(h.mesh, id, bk, s) : h.mesh;
+                if (h.konc && baldir != null)
+                {   // Konç (2026-12-22, yasin: "ayak bilekleri ... anatomiye uygun olmalı"): çizme, bot ve paten ayakla birlikte dönünce koncu
+                    // baldırdan ayrılıyordu. Bileğin üstü baldır kemiğini, altı ayağı izler; arası yumuşak geçer (ağırlık Coz'da).
+                    var ust = new GameObject(s == 0 ? "konc_sol" : "konc_sag").transform; ust.SetParent(baldir, false); ust.position = k.position; ust.rotation = k.rotation;
+                    ust.localScale = new Vector3(W, L, L) / Mathf.Max(1e-5f, baldir.lossyScale.x);
+                    var go = new GameObject("aks"); go.transform.SetParent(k, false); go.layer = kemik.gameObject.layer;
+                    var sk = go.AddComponent<SkinnedMeshRenderer>(); sk.sharedMesh = ag; sk.sharedMaterials = h.mats; sk.bones = new[] { k, ust }; sk.rootBone = k;
+                    var sb = ag.bounds; sb.Expand(.5f); sk.localBounds = sb; sk.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                }
+                else { var ho = HazirObj(k, h); ho.GetComponent<MeshFilter>().sharedMesh = ag; ho.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; }
                 kok.Add(k);
             }
             ayk.enabled = false;   // ekipman ayakkabısı görünmez (ağı ve kemiği durur: ayak kilidi ve tanı bundan etkilenmez)
