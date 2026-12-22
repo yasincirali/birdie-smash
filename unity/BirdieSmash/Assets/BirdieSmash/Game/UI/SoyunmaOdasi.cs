@@ -245,7 +245,7 @@ namespace BirdieSmash.Game
             avK.AddManipulator(new Clickable(() => SekmeAc(Sekme.Soyunma))); Erisim.Etiket(avK, L.T("Görünümünü değiştir"), "dugme");
             var bp = Portre.BenimHazir(); AvatarIc(av, bp, 20);
             if (bp == null) { bool isitti = false; av.schedule.Execute(() => { if (isitti || !IsitmaSirasi()) return; isitti = true; var t = Portre.Benim(); if (t != null) { av.Clear(); AvatarIc(av, t, 20); } }).Every(300).Until(() => isitti || av.panel == null); }
-            var bt = Yazi(L.T("Atölye"), 24, "sekme-baslik"); Erisim.Etiket(bt, L.T("Atölye"), "baslik"); bsol.Add(bt);
+            var bt = Yazi(Buyuk(L.T("Atölye")), 30, "sekme-baslik"); Erisim.Etiket(bt, L.T("Atölye"), "baslik"); bsol.Add(bt);   // 2026-12-22 Konsept 03: dar italik BÜYÜK başlık
             // 2026-11-23 (Atölye A): başlığın sağındaki raket adı kalktı; ad hemen altta raket vitrininde büyük yazıyor (iki kez söylenmez).
             EkipmanGovde(c); c.Add(Bosluk(20));
             if (of.y > 0) { atolyeKaydir.scrollOffset = of; var sk = atolyeKaydir; sk.schedule.Execute(() => sk.scrollOffset = of).StartingIn(33); }
