@@ -175,7 +175,7 @@ def kapa(P, yan, c):
                 for j in range(NR_ + 1):
                     th = math.radians(a0 + (a1 - a0) * j / NR_)
                     d = np.array([math.sin(fi), math.cos(fi) * math.cos(th), math.cos(fi) * math.sin(th)])
-                    P[idx[kat * per + i * (NR_ + 1) + j]] = mer + d * r * rr
+                    P[idx[kat * per + i * (NR_ + 1) + j]] = mer + d * (r * rr + 1e-5 * j)   # +1e-5·j: dinlenmede üst üste binen köşeleri Unity kaynaştırmasın
         for b in g['icerik']:
             q = np.where(b['m'])[0]; q = q[q < n0]; v = P[q] - mer; th = np.degrees(np.arctan2(v[:, 2], v[:, 1])); L = np.linalg.norm(v, axis=1)
             gizle = (th > ue - 3) | (th < le + 3)
