@@ -31,6 +31,7 @@ namespace BirdieSmash.Game
             for (int i = 0; i < 25; i++)
             {
                 yield return null; float s = Time.realtimeSinceStartup; var v = new double[prK.Count]; for (int k = 0; k < v.Length; k++) v[k] = prK[k].LastValue;
+                if (i < 5) rap.AppendLine("prof okuma " + ad + " " + i + " · geçen " + ((s - son) * 1000).ToString("0") + " ms · kare " + Time.frameCount + PrIlk(v, 5, 1));
                 if (al) { sonraki = v; al = false; }   // işaretler bir kare geriden gelir: uzun karenin kendisi bir sonraki okumada
                 if (s - son > en) { en = s - son; enI = i; enV = v; al = true; } son = s;
             }
