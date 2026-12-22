@@ -38,6 +38,20 @@ namespace BirdieSmash.Game
             l.Sort(); rap.AppendLine("akici takılma " + ad + " · çağrı " + senk.ToString("0.0") + " ms · en uzun kare " + en.ToString("0.0") + " ms · ortanca " + l[l.Count / 2].ToString("0.0") + " ms");
             if (kapat != null) kapat(); yield return Bekle(10);
         }
+        void PfFigur(PlayerView pv)
+        {
+            long uc = 0; int ag = 0; float y0 = float.MaxValue, y1 = float.MinValue; var kam = root.cam;
+            foreach (var r in pv.GetComponentsInChildren<Renderer>(false))
+            {
+                var sm = r as SkinnedMeshRenderer; var mf = sm == null ? r.GetComponent<MeshFilter>() : null; var m = sm != null ? sm.sharedMesh : mf != null ? mf.sharedMesh : null;
+                if (!r.enabled || m == null) continue; ag++; int gecis = Mathf.Max(m.subMeshCount, r.sharedMaterials.Length);
+                for (int i = 0; i < gecis; i++) uc += (long)m.GetIndexCount(Mathf.Min(i, m.subMeshCount - 1)) / 3;   // fazla malzeme son alt ağı yeniden çizer (forma baskısı)
+                if (sm == null) continue; var b = r.bounds;
+                for (int k = 0; k < 8; k++) { var v = kam.WorldToScreenPoint(b.center + Vector3.Scale(b.extents, new Vector3((k & 1) * 2 - 1, (k & 2) - 1, (k & 4) / 2 - 1))); if (v.z <= 0) continue; y0 = Mathf.Min(y0, v.y); y1 = Mathf.Max(y1, v.y); }
+            }
+            float boy = y1 > y0 ? (y1 - y0) / Screen.height : 0;
+            rap.AppendLine("akici figür " + (pv.hakem ? "hakem" : pv.isMe ? "ben" : "rakip") + " · üçgen " + uc + " · ağ " + ag + " · ekran boyu %" + (boy * 100).ToString("0.0") + " (2556 piksellik telefonda ≈" + (boy * 2556).ToString("0") + " px)");
+        }
         static IEnumerator PfSure(float sn) { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < sn) yield return null; }
 
         IEnumerator AkiciTuru()
@@ -79,6 +93,17 @@ namespace BirdieSmash.Game
             if (kort != null) { var l = new List<GameObject> { kort }; goster(l, false); yield return PfYuk("ralli_kortsuz"); goster(l, true); }
             { int z0 = SonIslem.Zorla; SonIslem.Zorla = 0; yield return PfYuk("ralli_sonislemsiz"); SonIslem.Zorla = z0; }
             { int p0 = QualitySettings.pixelLightCount; QualitySettings.pixelLightCount = 1; yield return PfYuk("ralli_tek_piksel_isik"); QualitySettings.pixelLightCount = p0; }
+            // Uzak figür için sade ağ (LOD) gerekli mi: figürün kendi üçgeni ve ekrandaki boyu (piksel başına üçgen).
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) PfFigur(pv);
+            // Beden tipleri (anatomi ve saç işi üçgeni ~15 binden ~36 bine çıkarıyor): sen her tiple, aynı maç, aynı ölçüm.
+            var koz0 = new Dictionary<string, string>(Ayar.KOZ);
+            foreach (var o in Kozmetik.Liste(Kozmetik.TIP))
+            {
+                Ayar.model = "oyuncak"; Ayar.KOZ[Kozmetik.TIP] = o.id; root.ModelDegisti(); root.StartMatch(false, false, false); botAcik = true; yield return Bekle(40);
+                foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) PfFigur(pv);
+                yield return PfYuk("ralli_tip_" + o.id, 60);
+            }
+            Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value; Ayar.model = m0; root.ModelDegisti();
             botAcik = false;
 
             // Maç sonu: çöpün kaynağı
