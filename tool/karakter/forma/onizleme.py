@@ -1,10 +1,10 @@
 # Dolap karolarının önden küçük forma resimleri: python3 -I onizleme.py <oyuncak.pkl> <maske klasörü> <forma_onizleme.bytes>
-# PNG şerit, 12 × 96²; r baskı, g vurgu, b ton (gölgesiyle), a siluet. Sıra Game/Desen.SIRA ile aynı.
+# PNG şerit, 12 × (96 × 68); r baskı, g vurgu, b ton (gölgesiyle), a siluet. Sıra Game/Desen.SIRA ile aynı.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import io, pickle, numpy as np
 from PIL import Image
 from yerlesim import desen_uv, olcu
-SIRA = ['duz', 'k_hafif', 'k_nefes', 'k_esnek', 'gogus', 'yan_serit', 'cift_serit', 'omuz', 'degrade', 'v_kusak', 'amblem', 'kazak']; N = 96; S = 5; KAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../unity/BirdieSmash/Assets/Resources/karakter/')
+SIRA = ['duz', 'k_hafif', 'k_nefes', 'k_esnek', 'gogus', 'yan_serit', 'cift_serit', 'omuz', 'degrade', 'v_kusak', 'amblem', 'kazak']; N, NH = 96, 68; S = 5; KAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../unity/BirdieSmash/Assets/Resources/karakter/')
 def ciz(P, W=N * S):
     """önden z-tamponu: piksel başına (parça, uv0, yerleşim uv, ışık)"""
     ol = olcu(P); L = []
@@ -26,11 +26,11 @@ def ciz(P, W=N * S):
     return A
 def orn(im, u, v): h, w = im.shape[:2]; return im[np.clip((v * h).astype(int), 0, h - 1), np.clip((u * w).astype(int), 0, w - 1)]
 if __name__ == '__main__':
-    P = pickle.load(open(sys.argv[1], 'rb'))['P']; A = ciz(P); ac = lambda y, m=None: np.asarray(Image.open(y) if m is None else Image.open(y).convert(m)).astype(np.float32)[::-1] / 255; out = np.zeros((N, N * len(SIRA), 4))
+    P = pickle.load(open(sys.argv[1], 'rb'))['P']; A = ciz(P); ac = lambda y, m=None: np.asarray(Image.open(y) if m is None else Image.open(y).convert(m)).astype(np.float32)[::-1] / 255; out = np.zeros((NH, N * len(SIRA), 4))
     for i, d in enumerate(SIRA):
         if d == 'duz':
             b = orn(ac(KAR + 'oyuncak_boya.png', 'L'), A[..., 0], A[..., 1]); bs = ac(KAR + 'oyuncak_baski.png', 'RGBA')[..., 3]; m = np.zeros(A.shape[:2] + (3,), np.float32); m[..., 2] = b / 1.12; m[..., 0] = orn(bs, A[..., 0], np.clip((A[..., 1] - .5) * 2, 0, 1)) * (A[..., 1] > .5) * (A[..., 5] == 0)
             m[..., 2] = np.where(m[..., 0] > .5, .86, m[..., 2])
         else: m = orn(ac(os.path.join(sys.argv[2], 'forma_%s.png' % d), 'RGB'), A[..., 2], A[..., 3]).copy()
-        y = A[..., 5] == 2; m[y] = [0, 0, .13]; m[..., 2] *= A[..., 4]; m = np.clip(m, 0, 1); a = A[..., 6:7]; t = np.concatenate([m * a, a], -1).reshape(N, S, N, S, 4).mean((1, 3)); t[..., :3] /= np.maximum(t[..., 3:], 1e-3); out[:, i * N:(i + 1) * N] = t
+        y = A[..., 5] == 2; m[y] = [0, 0, .13]; m[..., 2] *= A[..., 4]; m = np.clip(m, 0, 1); a = A[..., 6:7]; t = np.concatenate([m * a, a], -1).reshape(N, S, N, S, 4).mean((1, 3)); t[..., :3] /= np.maximum(t[..., 3:], 1e-3); out[:, i * N:(i + 1) * N] = t[(N - NH) // 2:(N + NH) // 2]
     b = io.BytesIO(); Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype('uint8')[::-1]).save(b, 'PNG', optimize=True); open(sys.argv[3], 'wb').write(b.getvalue()); print(len(b.getvalue()), 'bayt')

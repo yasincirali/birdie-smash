@@ -21,6 +21,7 @@ Shader "Birdie/Forma"
     {
         Tags { "RenderType" = "Opaque" }
         LOD 200
+        Offset -1, -1   // sırt biyesi gövdenin aynı üçgenleri üstüne ikinci kez çizilir (KarakterImport.BiyeUv): derinlikte önde kalsın
         CGPROGRAM
         #pragma surface surf Standard fullforwardshadows exclude_path:deferred exclude_path:prepass nolightmap nodynlightmap nodirlightmap nometa
         #pragma target 3.0
