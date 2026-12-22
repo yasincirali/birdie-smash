@@ -101,6 +101,46 @@ namespace BirdieSmash.Game
             if (ui != null && Ayar.gear != null) { ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_AYK); yield return Bekle(60); yield return Cek("f_dolap_izgara"); foreach (var a in new[] { "ordek_terlik", "roket", "cizme" }) { ui.KarakterDene(Kozmetik.AYAK, a); yield return Bekle(30); yield return Cek("f_dolap_" + a); } ui.KarakterDene(Kozmetik.AYAK, null); yield return Bekle(5); }
             sb.AppendLine("bitti"); yaz();
         }
+        // Şapkalar (2026-12-23, `ekran/kisa-sapka-*` dalı, `-bskip sapka`; Game/SapkaAg.cs): 22 şapka kısa saçla ve Sprint saçıyla; dört beden, maskotlar, uzun saçların
+        // arkadan görünüşü, baş üstü pozlar, hepsi takılı oyuncunun üçgen toplamı, maç kamerası ve Dolap.
+        static readonly string[] SAPKA_YENI = { "kep", "kep_ters", "bere", "kedi", "kulaklik", "tavsan", "buyucu", "yildiz", "demir", "sovalye", "tac", "kapson", "kemik_buyucu", "mantar", "top_sapka", "dev_tuy", "balkabagi", "cicek_tac", "kurbaga", "tek_boynuz", "kirmizi_baslik", "dondurma" };
+        IEnumerator SapkaFigur(string ad, string mdl, string tip, string sac, string sapka, string klip, float faz, StringBuilder sb, params KeyValuePair<string, Vector3>[] acilar)
+        {
+            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("sapka_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sacModel = sac, sapka = sapka };
+            var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"), false, gor); yield return null; pv.ShowStatic(pos, 0, 0); yield return Bekle(3); if (klip != null) { pv.ShowPoz(pos, 0, klip, faz); yield return Bekle(2); }
+            int uc = 0; Transform bas = null; foreach (var t in g.GetComponentsInChildren<Transform>()) if (bas == null && t.name.ToLowerInvariant() == "head") bas = t;
+            foreach (var r in g.GetComponentsInChildren<MeshRenderer>()) if (r.sharedMaterial != null && r.sharedMaterial.name == "sirt_" + sapka) uc += r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3;
+            sb.AppendLine(ad + " · " + uc + " üçgen" + (uc == 0 && System.Array.IndexOf(SAPKA_YENI, sapka) >= 0 ? " HATA: yeni ağ yok" : "") + (bas == null ? " HATA: baş yok" : ""));
+            var m = bas != null ? bas.position + Vector3.up * .16f : pos + Vector3.up * 1.4f; foreach (var a in acilar) yield return YakinNokta(ad + "_" + a.Key, m, a.Value, 460, 460);
+            Destroy(g); yield return null;
+        }
+        IEnumerator SapkaTuru()
+        {
+            var sb = new StringBuilder("=== şapkalar (ekran/kisa-sapka)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "sapka.txt"), sb.ToString()); yield return Cek("00_ilk_kare"); var gizli = new List<GameObject>();
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { pv.gameObject.SetActive(false); gizli.Add(pv.gameObject); }
+            var on = Aci("on", new Vector3(.75f, .22f, 1.35f)); var yn = Aci("yan", new Vector3(1.55f, .15f, 0f)); var ar = Aci("arka", new Vector3(-.75f, .30f, -1.35f));
+            foreach (var s in SAPKA_YENI) yield return SapkaFigur("a_" + s, "oyuncak", null, "kisa", s, null, 0, sb, on, yn, ar); yaz();
+            foreach (var s in SAPKA_YENI) yield return SapkaFigur("b_" + s, "oyuncak", null, "sprint", s, null, 0, sb, on); yaz();
+            foreach (var t in new[] { "kadin", "guclu", "uzun" }) foreach (var s in new[] { "kep", "buyucu", "sovalye", "kedi", "tac", "kapson", "kulaklik" }) yield return SapkaFigur("c_" + t + "_" + s, "oyuncak", t, t == "kadin" ? "kut_bob" : "kisa", s, null, 0, sb, on, ar); yaz();
+            foreach (var m in new[] { "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" }) if (Ayar.ModelVar(m)) foreach (var s in new[] { "kep", "buyucu", "sovalye", "tac", "kurbaga" }) yield return SapkaFigur("d_" + m + "_" + s, m, null, null, s, null, 0, sb, on); yaz();
+            foreach (var h in new[] { "atkuyrugu", "orgu", "iki_orgu", "dalgali", "mullet", "afro" }) foreach (var s in new[] { "kep", "buyucu", "bere" }) yield return SapkaFigur("e_" + h + "_" + s, "oyuncak", h == "dalgali" ? "kadin" : null, h, s, null, 0, sb, ar);
+            foreach (var h in new[] { "topuz", "iki_orgu", "afro" }) foreach (var s in new[] { "tac", "tavsan", "kulaklik", "cicek_tac" }) yield return SapkaFigur("e_" + h + "_" + s, "oyuncak", null, h, s, null, 0, sb, on);
+            foreach (var s in new[] { "sombrero", "hasir", "yildiz", "viking", "noel_sapka" }) { yield return SapkaFigur("f_" + s, "oyuncak", null, "kisa", s, null, 0, sb, on, ar); foreach (var k in new[] { "smash", "clear", "rth" }) yield return SapkaFigur("f_" + s + "_" + k, "oyuncak", null, "kisa", s, k, .5f, sb, on); } yaz();
+            // hepsi takılı oyuncu: üçgen toplamı
+            foreach (var dolu in new[] { false, true })
+            {
+                var g = new GameObject("butce"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), sacModel = "kisa" }; if (dolu) { gor.sapka = "tac"; gor.sirt = "ayi_pelerin"; gor.kol = "celenk"; gor.bel = "yaprak_etek"; gor.ayak = "paten"; }
+                var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, gor); yield return null; pv.ShowStatic(Kit.W(Court.MID, Court.NET + 3f, 0), 0, 0); yield return Bekle(3); int uc = 0, ciz = 0; long doku = 0; var dk = new HashSet<Texture>();
+                foreach (var r in g.GetComponentsInChildren<Renderer>()) { if (!r.enabled) continue; var sk = r as SkinnedMeshRenderer; var mf = r.GetComponent<MeshFilter>(); var ms = sk != null ? sk.sharedMesh : mf != null ? mf.sharedMesh : null; if (ms == null) continue; for (int i = 0; i < ms.subMeshCount; i++) uc += (int)ms.GetIndexCount(i) / 3; ciz += r.sharedMaterials.Length; foreach (var mt in r.sharedMaterials) if (mt != null) foreach (var ad in mt.GetTexturePropertyNames()) { var t = mt.GetTexture(ad); if (t != null) dk.Add(t); } }
+                foreach (var t in dk) doku += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); sb.AppendLine("bütçe " + (dolu ? "hepsi takılı" : "ürünsüz") + " · " + uc + " üçgen · " + ciz + " çizim · doku " + (doku / 1048576f).ToString("F1") + " MB"); if (dolu) yield return YakinNokta("g_hepsi_on", Kit.W(Court.MID, Court.NET + 3f, 0) + Vector3.up * .95f, SIRT_ON, 480, 600); Destroy(g); yield return null;
+            }
+            yaz(); foreach (var g in gizli) if (g != null) g.SetActive(true);
+            Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti(); root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(60);
+            foreach (var a in SAPKA_YENI) { Ayar.KOZ[Kozmetik.SAPKA] = a; root.GorunumDegisti(); if (root.ekran != Ekran.Oyun) { root.StartMatch(false, false, false); root.GirisAtla(); } yield return Bekle(25); yield return Cek("m_" + a); } Ayar.KOZ[Kozmetik.SAPKA] = "yok"; root.GorunumDegisti();
+            botAcik = false; root.AnaMenu(); yield return Bekle(10); var ui = root.ui;
+            if (ui != null && Ayar.gear != null) { ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SAPKA); yield return Bekle(60); yield return Cek("h_dolap_izgara"); foreach (var a in new[] { "kep", "tavsan", "kurbaga" }) { ui.KarakterDene(Kozmetik.SAPKA, a); yield return Bekle(30); yield return Cek("h_dolap_" + a); } ui.KarakterDene(Kozmetik.SAPKA, null); }
+            sb.AppendLine("bitti"); yaz();
+        }
         IEnumerator SirtTuru()
         {
             var sb = new StringBuilder("=== sırt ürünleri (ekran/kisa-sirt)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "sirt.txt"), sb.ToString());

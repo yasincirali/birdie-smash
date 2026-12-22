@@ -17,3 +17,16 @@
 - Ürün değişince: `python3 disa.py esya.melek`. Beden (FBX) değişince: `python3 disa.py --beden`.
 - Klip değişince: `N=4 python3 olc.py oyuncak pelerin.sovalye esya.melek` (N: kaç klipte bir).
 - Kural: arkadan bakan maç kamerasında ayak işi, vuruş kolu ve raket açık kalır. Etek diz üstünde biter; kanat 40° geriye bakar. Işıma ve parlama yok.
+
+## Şapkalar (2026-12-23)
+
+Dolaptaki 22 şapka (kep, ters kep, bere, kedi, kulaklık, tavşan, büyücü, yıldız, demir, şövalye, taç, kapşon, gece büyücüsü, mantar, iki dev tüy top, balkabağı, çiçek taç,
+kurbağa, tek boynuz, kırmızı başlık, dondurma) dokulu tek ağ (BSA4 tür 5). Kimlik, ad, fiyat ve seviye aynı.
+
+- `bas.py` baş yüzeyi (dört beden, yedi maskot), takılı saçın yüksekliği, uydurma. `python3 bas.py` → `aks/sapka_beden.bytes`. Oyundaki eşi `Game/SapkaAg.cs`.
+- `baslik.py` ortak parçalar (kabuk, siper, biye, bant, metal), `sapka1.py` … `sapka3.py` ürünler, `disa.py` yazar.
+- Köşenin saç payı: 0 baş (saç altta yatar), 1 saçın yüksekliği eklenir (bant, kulak), 2 çevre ortalaması eklenir (taç, çiçek taç). Çapalı parça bütün kayar.
+- Saç: örten yeni şapkada saç yalnız şapkanın içinde yatar (kip 3); kısalan saçlar `s_kisa`, at kuyruğu `s_alt_kuyruk`, başı tümden örten başlıklarda `s_alt`.
+- `kenar.py` eski ağlı Hasır ve Sombrero'nun kenarını daraltır.
+- `olcbas.py` raket, el ve kolun şapkaya girişi. 47 klip, 1379 kare, kalite/vurus-bilek klipleri (4300586), Sprint, kısa saç; raketin girdiği kare, önce → sonra:
+  Sombrero 267 → 98, Yıldız 252 → 78, Hasır 243 → 82, Gece büyücüsü 184 → 68, Mantar 55 → 48; Büyücü 72, Kep 34, Viking 32, Noel 51. Kalanların çoğu başın çevresinden vuruşta (rth).
