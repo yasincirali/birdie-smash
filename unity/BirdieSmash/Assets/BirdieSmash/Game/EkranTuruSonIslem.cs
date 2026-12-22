@@ -21,9 +21,9 @@ namespace BirdieSmash.Game
         {
             var sb = new StringBuilder("# sonislem turu · " + Screen.width + "x" + Screen.height + " · renk uzayı " + QualitySettings.activeColorSpace + "\n");
             {   // yalnız sınama dalı: menü dokunuş sesleri dökümü, saha kareleri atlanır
-                var ui = root.ui; root.AnaMenu(); yield return Bekle(60);
-                foreach (var sk in new[] { Sekme.Oyna, Sekme.Kariyer, Sekme.Soyunma, Sekme.Profil }) { ui.SekmeAc(sk); yield return Bekle(30); sb.Append(ui.SesDokum(sk.ToString())); }
-                ui.SekmeAc(Sekme.Oyna); ui.AyarlarAc(); yield return Bekle(30); sb.Append(ui.SesDokum("Ayarlar")); ui.Geri(); yield return Bekle(5);
+                Ayar.antrenman = true; Ayar.wins = 3; var ui = root.ui; root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); yield return Bekle(90);
+                foreach (var sk in new[] { Sekme.Oyna, Sekme.Kariyer, Sekme.Soyunma, Sekme.Atolye, Sekme.Profil }) { ui.SekmeAc(sk); yield return Bekle(30); sb.Append(ui.SesDokum(sk.ToString())); }
+                ui.DukkanAc(); yield return Bekle(30); sb.Append(ui.SesDokum("Dukkan")); ui.Geri(); ui.SekmeAc(Sekme.Oyna); ui.AyarlarAc(); yield return Bekle(30); sb.Append(ui.SesDokum("Ayarlar")); ui.Geri(); yield return Bekle(5);
                 foreach (var tur in Sfx.UI_TURLER) { Sfx.SonUi = "sentez"; root.sfx.UiSes(tur); sb.Append("tur ").Append(tur).Append(" | ").Append(Sfx.SonUi).Append('\n'); yield return Bekle(10); }
                 Ayar.dugmeSes = 5; Sfx.SonUi = "sessiz"; root.sfx.UiSes("pop"); sb.Append("kapali pop | ").Append(Sfx.SonUi).Append('\n'); Ayar.dugmeSes = 0;
                 sb.Append("tani · ").Append(Kalite.Tani).Append('\n'); File.WriteAllText(Path.Combine(dir, "sonislem.txt"), sb.ToString()); rap.Append(sb); yield break;
