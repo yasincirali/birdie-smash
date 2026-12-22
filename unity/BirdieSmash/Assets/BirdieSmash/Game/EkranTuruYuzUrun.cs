@@ -72,8 +72,6 @@ namespace BirdieSmash.Game
             foreach (var y in YU_YUZ) yield return YuBir("a_" + y, "oyuncak", YuGor("atlet", "sprint", "yok", y, "yok"), pos, YU_ACI);
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             foreach (var tip in new[] { "kadin", "guclu", "uzun" }) foreach (var t in YU_TAKIM) yield return YuBir("b_" + tip + "_" + t[0] + "_" + t[1], "oyuncak", YuGor(tip, tip == "kadin" ? "atkuyrugu" : "kisa", t[0], t[1], "yok"), pos, uc);
-            foreach (var m in new[] { "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" }) if (Ayar.ModelVar(m)) foreach (var t in YU_TAKIM) yield return YuBir("c_" + m + "_" + t[0] + "_" + t[1], m, YuGor("atlet", "sprint", t[0], t[1], "yok"), pos, uc);
-            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             // yüz oynarken: ürün yüzle birlikte hareket etmeli (soldan sağa YU_IFADE)
             foreach (var tip in new[] { "atlet", "kadin" })
                 foreach (var t in new[] { new[] { "biyik", "yok" }, new[] { "pos_biyik", "gunes" }, new[] { "krema_biyik", "kalin_kas" }, new[] { "tuy_biyik", "yuvarlak" }, new[] { "yok", "noel_sakal" }, new[] { "yok", "kecisakal" }, new[] { "yok", "duduk" }, new[] { "yok", "vampir_dis" }, new[] { "yok", "sakiz" }, new[] { "yok", "dalgic" }, new[] { "yok", "boya" }, new[] { "yok", "monokl" } })
@@ -82,22 +80,7 @@ namespace BirdieSmash.Game
                     foreach (int a in new[] { 0, 3 }) yield return YuSerit("yu_e_" + tip + "_" + t[0] + "_" + t[1] + (a == 0 ? "_on" : "_34"), pv, pos, new[] { YU_ACI[a], YU_ACI[a], YU_ACI[a], YU_ACI[a], YU_ACI[a] }, i => { pv.IfadeTemizle(); foreach (var k in YU_IFADE[i]) pv.Ifade(k, 1); });
                     Destroy(g); yield return null;
                 }
-            // saç, bıyık, yüz, şapka
-            foreach (var k in new[] { new[] { "sprint", "pos_biyik", "gunes", "kep" }, new[] { "kisa", "yok", "noel_sakal", "noel_sapka" }, new[] { "afro", "biyik", "korsan", "yok" }, new[] { "kel", "yok", "noel_sakal", "yok" }, new[] { "kisa", "tuy_biyik", "monokl", "top_sapka" }, new[] { "cp_disko", "yok", "spor_gozluk", "yok" }, new[] { "uzay", "yok", "dalgic", "yok" }, new[] { "sprint", "yok", "vizor", "bere" }, new[] { "perde", "yok", "pilot", "yok" }, new[] { "kisa", "krema_biyik", "kare_gozluk", "kapson" }, new[] { "kel", "yok", "korsan", "yok" }, new[] { "kisa", "yok", "kalin_kas", "kep" } })
-                yield return YuBir("d_" + k[0] + "_" + k[1] + "_" + k[2] + "_" + k[3], "oyuncak", YuGor("atlet", k[0], k[1], k[2], k[3]), pos, uc);
-            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             YuIsik(false);
-            if (root.ui != null)
-            {
-                root.AnaMenu(); yield return Bekle(10); var ui = root.ui; bool rd0 = Ayar.reduce, rs0 = Ayar.reduceSecim; Ayar.reduce = Ayar.reduceSecim = true; Ayar.dil = "tr"; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10); ui.KarakterAc(UiKok.KAR_TEN);
-                foreach (var y in new[] { "gunes", "noel_sakal", "dalgic", "kalin_kas" }) { ui.KarakterDene(Kozmetik.YUZ, y); yield return Bekle(60); root.vitrin.a = 25; yield return Bekle(6); yield return Cek("yu_dolap_" + y); }
-                ui.DolapSonaKaydir(); ui.KarakterDene(Kozmetik.YUZ, "yok"); ui.KarakterDene(Kozmetik.BIYIK, "pos_biyik"); yield return Bekle(60); yield return Cek("yu_dolap_pos_biyik"); Ayar.reduce = rd0; Ayar.reduceSecim = rs0; Ayar.dil = d0; ui.Kirlet();
-            }
-            foreach (var k in new[] { new[] { "atlet", "sprint", "pos_biyik", "gunes" }, new[] { "kadin", "atkuyrugu", "yok", "noel_sakal" } })
-            {
-                Ayar.KOZ[Kozmetik.TIP] = k[0]; Ayar.KOZ[Kozmetik.SAC] = k[1]; Ayar.KOZ[Kozmetik.BIYIK] = k[2]; Ayar.KOZ[Kozmetik.YUZ] = k[3]; Ayar.KOZ[Kozmetik.SAPKA] = "yok";
-                root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("yu_mac_" + k[0] + "_1"); yield return Bekle(90); yield return Cek("yu_mac_" + k[0] + "_2"); botAcik = false; root.AnaMenu(); yield return Bekle(10);
-            }
             foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value; Ayar.model = m0;
         }
     }
