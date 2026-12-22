@@ -517,6 +517,13 @@ namespace BirdieSmash.Game
         public void Gorev() { Arpej(660, new[] { 0, 4, 7, 12, 16 }, .18f, .05f, .07f); }
         public void OgrTamam() { Arpej(660, new[] { 0, 4, 7 }, .14f, .05f, .06f); }
         public void Yukselt() { Arpej(523, new[] { 0, 4, 7, 12 }, .14f, .05f, .06f); }
+        // Tekrar kurgusu (2026-12-22): silme geçişinin hışırtısı ve temasın yavaşlatılmış (kalın) vuruş sesi. Vuruş aynı kayıttan çalar.
+        public void TekrarGecis() { src.PlayOneShot(Bir("silme", s => s.NoiseSweep(0, .34f, 500, 2600, 1.1f, .11f, true, u => Mathf.Sin(Mathf.PI * u)), .36f)); }
+        public void TekrarVurus(string type)
+        {
+            string t = Tur(type ?? "clear"); var kv = Kayit(type == "jump" && Kayit("vurus_jump") != null ? "vurus_jump" : "vurus_" + t);
+            VurusCal(kv != null ? kv[rnd.Next(kv.Length)] : Vurus(type ?? "clear", "good", false, false, false, false), .75f, .62f);
+        }
         public void Tik(float f = 880) { Ton(f, .05f, "triangle", .04f); }
         // 2026-11-22 (yasin: "tüm butonlarda tatmin edici ses olmalı"; ses tasarımcısı ajanının tarifi): menü dokunuşları türüne göre
         // sentezlenir, bir kez üretilip önbellekte durur (Bir). Tek 50 ms'lik bip her düğmede aynıydı ve telefon hoparlöründe incecikti.
