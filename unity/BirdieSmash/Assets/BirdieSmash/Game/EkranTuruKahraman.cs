@@ -42,13 +42,13 @@ namespace BirdieSmash.Game
                 sutun++; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             }
             izgara.Apply(); File.WriteAllBytes(Path.Combine(dir, "kahraman_hepsi.png"), izgara.EncodeToPNG()); Destroy(izgara);
-            // smaç anı × yön denemesi (Oyuncak 3B atlet; r487: u .30 yan duruş seçildi, çevresi)
-            foreach (var yn in new[] { 60f, 70f, 80f }) foreach (var u in new[] { .26f, .30f, .34f })
+            // smaç anı × yön × kamera eğimi denemesi (r490: yan duruşta maskotların başı arkadan görünüyordu), Oyuncak 3B ve kedi
+            foreach (var mdl in new[] { "oyuncak|atlet", "kedi|" }) foreach (var bk in new[] { 7f, -8f }) foreach (var yn in new[] { 20f, 40f }) foreach (var u in new[] { .30f, .40f, .46f })
             {
-                Kahraman.TestYon = yn; Kahraman.TestSmacU = u; var g = KhGor("oyuncak", "atlet");
-                var t = KhCiz("kahraman_smac_an_u" + (int)(u * 100) + "_y" + (int)yn, () => Kahraman.Deneme(g, Kahraman.Poz.Smac)); if (t != null) Destroy(t); yield return null;
+                var par = mdl.Split('|'); Kahraman.TestYon = yn; Kahraman.TestSmacU = u; Kahraman.TestBakis = bk; var g = KhGor(par[0], par[1]);
+                var t = KhCiz("kahraman_smac_an_" + par[0] + "_b" + (int)bk + "_y" + (int)yn + "_u" + (int)(u * 100), () => Kahraman.Deneme(g, Kahraman.Poz.Smac)); if (t != null) Destroy(t); yield return null;
             }
-            Kahraman.TestYon = float.NaN; Kahraman.TestSmacU = -1;
+            Kahraman.TestYon = float.NaN; Kahraman.TestSmacU = -1; Kahraman.TestBakis = float.NaN;
             // smaç hareketleri ve sevinç çeşitleri (Dolap seçimleri), iki modelde
             foreach (var mdl in new[] { "oyuncak|atlet", "kedi|", "robot|" })
             {
