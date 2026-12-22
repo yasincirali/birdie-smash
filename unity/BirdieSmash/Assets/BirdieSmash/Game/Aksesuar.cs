@@ -175,10 +175,10 @@ namespace BirdieSmash.Game
             // göz akı yarı en .24, boy .13; derinlik göz şişkinliği için öne alındı.
             // 2026-12-22 göz kapağı: kapalıyken göz akı üstten ve iç köşeden açıkta kalıyor, iris kapağın içinden çıkıyordu (r507). Göz akının
             // Unity karesindeki kutusuna göre kapak biraz genişledi ve dışa kaydı, 2 cm yukarı çıktı; kalınlığı arttı ve öne alındı (göz şişkinliğini örter).
-            { "oyuncak",       new[] { new Vector3(.33f, -.36f, 1.07f), new Vector3(.26f, .155f, .075f) } },
+            { "oyuncak",       new[] { new Vector3(.33f, -.36f, 1.075f), new Vector3(.29f, .16f, .075f) } },
             { "oyuncak_guclu", new[] { new Vector3(.35f, -.315f, .985f), new Vector3(.17f, .105f, .05f) } },
             // 2026-12-22 Sprint kadın (yasin'in Birdie_Smash_Female.glb'si): iskelet aynı, yüz ön yüzeyi 6–7 mm geride, göz yeri ve boyu aynı.
-            { "oyuncak_kadin", new[] { new Vector3(.33f, -.36f, 1.02f), new Vector3(.26f, .155f, .075f) } },
+            { "oyuncak_kadin", new[] { new Vector3(.33f, -.36f, 1.035f), new Vector3(.29f, .16f, .075f) } },
             { "oyuncak_uzun",  new[] { new Vector3(.36f, -.435f, 1.049f), new Vector3(.17f, .105f, .05f) } },
             { "kedi",          new[] { new Vector3(.43f, -.44f, 1.087f), new Vector3(.165f, .25f, .05f) } },
             { "tavsan",        new[] { new Vector3(.435f, -.44f, 1.087f), new Vector3(.17f, .25f, .05f) } },
