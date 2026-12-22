@@ -32,10 +32,10 @@ namespace BirdieSmash.Game
             // kollar kavuşuk: tınmaz
             KAVUS = new Durus().Kalca(-.02f, -.005f, -.02f).Govde(-4, 0, 0).Bas(-4, 0, 0).Sag(-.1f, -.34f, .4f, 1).Dirsek(.5f, -1, .2f).Sol(.12f, -.27f, .46f, 1).SolDirsek(-.5f, -1, .2f).Raket(-.5f, .85f, .1f).El(.6f).Ayak(-.04f, .02f, -14, .04f, -.02f, 14).Yuz(UKALA),
             // raketi uzatıp meydan okur
-            UZAT = new Durus().Kalca(.0f, -.05f, .09f).Govde(9, -20, 0).Bas(0, 6, 3).Sag(.02f, -.06f, .8f).Dirsek(.7f, -1, 0).Raket(-.12f, -.16f, 1).Sol(-.32f, -.58f, -.22f).El(.95f).Ayak(-.03f, -.06f, -16, .03f, .18f, 6).Yuz(DIKBAK),
+            UZAT = new Durus().Kalca(.0f, -.05f, .09f).Govde(9, -20, 0).Bas(0, 6, 3).Sag(.08f, -.12f, .62f).Dirsek(.7f, -1, 0).Raket(-.1f, -.3f, .95f).Sol(-.32f, -.58f, -.22f).El(.95f).Ayak(-.03f, -.06f, -16, .03f, .18f, 6).Yuz(DIKBAK),
             // sahte smaç: kur, vurur gibi yap, dur
             KUR = new Durus().Kalca(.08f, -.07f, -.1f).Govde(-13, 26, 4).Bas(-8, -10, 0).Sag(.4f, .42f, -.28f).Dirsek(1, .25f, -.35f).Raket(.25f, .75f, -.7f).Sol(-.12f, .72f, .5f).SolDirsek(-1, -.3f, 0).El(.1f).Ayak(-.02f, .14f, -8, .03f, -.2f, 38).Yuz(BAGIRAN).Hiz(1.25f),
-            SAVUR = new Durus().Kalca(-.03f, -.06f, .15f).Govde(17, -20, -4).Bas(-6, 8, 0).Sag(.26f, .2f, .9f).Dirsek(1, 0, 0).Raket(-.14f, .66f, .74f).Sol(-.2f, -.4f, .1f).El(.8f).Ayak(-.02f, .16f, -8, .03f, -.08f, 30).Yuz(BAGIRAN).Hiz(2.1f),
+            SAVUR = new Durus().Kalca(-.03f, -.06f, .15f).Govde(17, -20, -4).Bas(-6, 8, 0).Sag(.3f, .3f, .72f).Dirsek(1, 0, 0).Raket(-.12f, .82f, .56f).Sol(-.2f, -.4f, .1f).El(.8f).Ayak(-.02f, .16f, -8, .03f, -.08f, 30).Yuz(BAGIRAN).Hiz(2.1f),
             // irkilme: geri kaç, raketi siper et, gözler sımsıkı
             IRKIL = new Durus().Kalca(.05f, -.17f, -.17f).Govde(12, 14, -6).Bas(8, 12, 8, .7f).Omuz(16).Sag(.3f, .5f, .42f).Dirsek(1, -.4f, 0).Raket(-.55f, .7f, .15f).Sol(-.12f, .66f, .36f).SolDirsek(-1, -.3f, .1f).El(.05f).Ayak(-.04f, -.1f, -20, .05f, -.34f, 26).Yuz(KORKU).Hiz(2.3f),
             GOZUCU = new Durus(IRKIL).Kalca(.03f, -.12f, -.14f).Bas(6, 6, 10, .9f).Sag(.32f, .1f, .42f).Sol(-.1f, -.2f, .5f).Yuz(new Ifade { kirp = .0f, iri = .7f, uzgun = .5f, sas = .3f, kasSol = 1 }).Hiz(1.1f),

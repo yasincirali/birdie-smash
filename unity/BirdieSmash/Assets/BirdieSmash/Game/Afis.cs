@@ -137,7 +137,7 @@ namespace BirdieSmash.Game
             if (rk != rakipAnah)
             {
                 if (rakip != null) { rakip.Sil(); rakip = null; }
-                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); }
+                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); if (PlayerView.ModelAd(rg) == Ayar.model) rakip.MaskotAyir(rakipForma); }
                 rakipAnah = rk; yeniFig = true;
             }
             konturRakip.enabled = rakip != null; durgun = 0;   // figür değişmiş olabilir: yeniden çiz
