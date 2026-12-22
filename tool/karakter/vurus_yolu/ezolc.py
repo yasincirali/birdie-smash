@@ -31,15 +31,25 @@ def kareN(t,et):   # klip,kare → (N birim baş, pay)
     return o
 if __name__=='__main__':
     os.environ['ET']='_sonra'; t='atlet'; S,X=yukle(t); O=np.array(kitap.MER)*S; NN=kareN(t,'sonra')
-    for s in sys.argv[1].split(','):
-        V,T=agx(s,t); ters=isaret(V,T,S)<0; T=T if ters else T[:,::-1]; R_=np.linalg.norm(V*S-O,axis=1).max(); st={}; em=0
+    So=float(np.mean(S)); ALT_=2; DT=1/30./ALT_   # klip karesi 1/30 sn; aradaki yarım kareler doğrusal
+    def is_(s):
+        V,T=agx(s,t); ters=isaret(V,T,S)<0; T=T if ters else T[:,::-1]; R_=np.linalg.norm(V*S-O,axis=1).max(); st={}; em=0; hac={}; adim_={}; y=(V-np.array(kitap.MER)); r=np.linalg.norm(y,axis=1); kal=np.maximum(1e-4,r-kitap.S(y/r[:,None])); dolu=kal>.15; son=None; e=None
         for c,f,ra,el,ko in X:
-            N,P=NN[c,f]; W=None
+            N,P=NN[c,f]
+            if son!=c: e=None; W,e=ez(V,N,P); e1=e
+            else:
+                for k in range(1,ALT_+1):
+                    e0=e; W,e=ez(V,N0+(N-N0)*k/ALT_,P,e,DT); a=float(np.abs(e-e0).max())*So*100; adim_[c]=max(adim_.get(c,0),a)
+            son=c; N0=N; em=max(em,e.max()); h=float((e[dolu]).sum()/kal[dolu].sum())*100
+            if h>hac.get(c,(0,0))[0]: hac[c]=(h,f)
             for g,Q in(('raket',ra),('el',el),('kol',ko)):
                 Q=Q[np.linalg.norm(Q-O,axis=1)<R_]
                 if len(Q)==0: continue
                 if ic(Q,O,(V*S)[T]).max()<.005: continue
-                if W is None: W,e=ez(V,N,P); em=max(em,e.max())
                 d=ic(Q,O,(W*S)[T]).max()
                 if d>.005: q=st.setdefault(g,{}).setdefault(c,[0,0,0]); q[1]+=1; q[0],q[2]=max((q[0],q[2]),(round(float(d)*100,1),f))
-        print('%-10s ezilme en çok %.0f cm'%(s,em*14),*('| %s kare %d ençok %.1f: %s'%(g,sum(x[1] for x in k.values()),max(x[0] for x in k.values()),' '.join('%s %.1f/%d@%d'%(c,*v) for c,v in sorted(k.items(),key=lambda x:-x[1][0])[:5])) for g,k in st.items()),flush=True)
+        kv=lambda d,k=3:' '.join('%s %.0f'%(c,v) for c,v in sorted(d.items(),key=lambda x:-x[1])[:k])
+        return '%-10s en çok %.0f cm | hacim kaybı %% %s | 1/60 sn adımı cm %s'%(s,em*So*100,' '.join('%s %.0f@%d'%(c,*v) for c,v in sorted(hac.items(),key=lambda x:-x[1][0])[:4]),kv(adim_))+''.join(' | %s kare %d ençok %.1f: %s'%(g,sum(x[1] for x in k.values()),max(x[0] for x in k.values()),' '.join('%s %.1f/%d@%d'%(c,*v) for c,v in sorted(k.items(),key=lambda x:-x[1][0])[:4])) for g,k in st.items())
+    import builtins; builtins.is_=is_
+    with Pool(4) as p_:
+        for x in p_.imap(is_,sys.argv[1].split(',')): print(x,flush=True)
