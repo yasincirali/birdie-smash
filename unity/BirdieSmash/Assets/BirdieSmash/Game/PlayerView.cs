@@ -659,7 +659,8 @@ namespace BirdieSmash.Game
         Texture2D boyaTx; static readonly Dictionary<string, Material> boyaM = new Dictionary<string, Material>();
         Material BoyaMalzeme(Color c, float parlak)
         {
-            string k = ColorUtility.ToHtmlStringRGBA(c) + parlak.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); Material m;
+            // anahtarda doku adı da var: Sprint kadın kendi _boya dokusunu kullanır, aynı renkte erkeğin malzemesi gelmesin (2026-12-22)
+            string k = (boyaTx != null ? boyaTx.name : "") + "#" + ColorUtility.ToHtmlStringRGBA(c) + parlak.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); Material m;
             if (!boyaM.TryGetValue(k, out m) || m == null) { boyaM[k] = m = Kit.LitTex(c, boyaTx, parlak); Kit.Paylas(m); }
             return m;
         }
