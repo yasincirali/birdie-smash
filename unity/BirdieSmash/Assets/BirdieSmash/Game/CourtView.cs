@@ -906,6 +906,10 @@ namespace BirdieSmash.Game
             tex.SetPixels(px); tex.Apply(false, true); return tex;
         }
 
+        // 2026-12-22 akıcılık ölçümü (r505): iki hakem maçın üçgenlerinin yarısıydı (836 binin 438 bini). Sprint gövdesi 32 bin üçgen ve her
+        // lamba onu bir kez daha çiziyordu; oysa hakemler 50°'lik ışık havuzunun dışında oturur (oturuş boyunda yarıçap ~3,5 m, hakem
+        // ~3,9 m). Hakemler ayrı katmanda, tavan lambaları o katmanı atlar: güneş, gölge, yan ve mekân ışığı aynen sürer.
+        public const int HAKEM_KATMAN = 29;
         // Yayın ışığı: tavanda kortun boyunca üç lamba (HTML lamba havuzları NET×.45, NET, NET×1.55), sıcak beyaz.
         static void Isik(Transform k, bool neon = false)
         {
@@ -933,7 +937,7 @@ namespace BirdieSmash.Game
                 var g = new GameObject("lamba"); g.transform.SetParent(k, false); var l = g.AddComponent<Light>(); l.type = LightType.Spot;
                 g.transform.position = Kit.W(Court.MID, y, 9); g.transform.rotation = Quaternion.Euler(90, 0, 0);
                 // Stüdyo incelemesi (2026-11-05, sanat 3): 62° → 50°, ışık havuzu kortu toplar, kenarlar hafif kararır (doğal vinyet).
-                l.spotAngle = neon ? 44 : 50; l.range = 16; l.intensity = neon ? 1.05f : 1.6f; l.color = neon ? new Color(.9f, .95f, 1f) : new Color(1, .965f, .88f); l.shadows = LightShadows.None;
+                l.spotAngle = neon ? 44 : 50; l.range = 16; l.cullingMask = ~(1 << HAKEM_KATMAN); l.intensity = neon ? 1.05f : 1.6f; l.color = neon ? new Color(.9f, .95f, 1f) : new Color(1, .965f, .88f); l.shadows = LightShadows.None;
                 if (mekanIsik != null) l.color = Color.Lerp(l.color, Kit.Hex(mekanIsik), .45f);
             }
         }

@@ -153,6 +153,7 @@ namespace BirdieSmash.Game
                 {
                     if (hk1 != null) { Destroy(hk1.gameObject); Destroy(hk2.gameObject); }
                     hk1 = PlayerView.Build(transform, Ayar.model, false, Kit.Hex("#0a1530"), true); hk2 = PlayerView.Build(transform, Ayar.model, false, Kit.Hex("#0a1530"), true);
+                    foreach (var h in new[] { hk1, hk2 }) foreach (var t in h.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = CourtView.HAKEM_KATMAN;   // tavan lambaları hakemi çizmez (CourtView.Isik)
                 }
                 modelId = Ayar.model;
             }
