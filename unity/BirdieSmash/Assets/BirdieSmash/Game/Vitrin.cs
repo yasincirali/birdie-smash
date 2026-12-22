@@ -32,10 +32,10 @@ namespace BirdieSmash.Game
         public string poz { get; private set; }
         // 2026-11-20 inceleme (fikir 22:06 #2): alınmamış model de önce vitrinde denenir; Ayar.model ve maç figürü değişmez.
         public string deneModel;
-        public string deneTip, deneSac, deneAyk, deneSapka, deneYuz, deneSevinc, deneMacSonu, deneSirt, deneSmac, deneKol, deneBel, deneAyak;   // sevinç denemeleri figürü değiştirmez, önizlemede oynar
+        public string deneTip, deneSac, deneAyk, deneSapka, deneYuz, deneSevinc, deneMacSonu, deneSirt, deneSmac, deneKol, deneBel, deneAyak, deneBiyik;   // sevinç denemeleri figürü değiştirmez, önizlemede oynar
         // Kozmetik kategorisine göre deneme alanı (kategori → alan eşlemesi tek yerde; "ayakkabi" ayakkabı modeli).
-        public string DeneAl(string kat) { return kat == Kozmetik.TIP ? deneTip : kat == Kozmetik.SAC ? deneSac : kat == Kozmetik.SAPKA ? deneSapka : kat == Kozmetik.YUZ ? deneYuz : kat == Kozmetik.SEVINC ? deneSevinc : kat == Kozmetik.MAC_SONU ? deneMacSonu : kat == Kozmetik.SIRT ? deneSirt : kat == Kozmetik.KOL ? deneKol : kat == Kozmetik.BEL ? deneBel : kat == Kozmetik.AYAK ? deneAyak : kat == Kozmetik.SMAC ? deneSmac : deneAyk; }
-        public void DeneYaz(string kat, string id) { if (kat == Kozmetik.TIP) deneTip = id; else if (kat == Kozmetik.SAC) deneSac = id; else if (kat == Kozmetik.SAPKA) deneSapka = id; else if (kat == Kozmetik.YUZ) deneYuz = id; else if (kat == Kozmetik.SEVINC) deneSevinc = id; else if (kat == Kozmetik.MAC_SONU) deneMacSonu = id; else if (kat == Kozmetik.SIRT) deneSirt = id; else if (kat == Kozmetik.KOL) deneKol = id; else if (kat == Kozmetik.BEL) deneBel = id; else if (kat == Kozmetik.AYAK) deneAyak = id; else if (kat == Kozmetik.SMAC) deneSmac = id; else deneAyk = id; }
+        public string DeneAl(string kat) { return kat == Kozmetik.TIP ? deneTip : kat == Kozmetik.SAC ? deneSac : kat == Kozmetik.SAPKA ? deneSapka : kat == Kozmetik.YUZ ? deneYuz : kat == Kozmetik.SEVINC ? deneSevinc : kat == Kozmetik.MAC_SONU ? deneMacSonu : kat == Kozmetik.SIRT ? deneSirt : kat == Kozmetik.KOL ? deneKol : kat == Kozmetik.BEL ? deneBel : kat == Kozmetik.AYAK ? deneAyak : kat == Kozmetik.BIYIK ? deneBiyik : kat == Kozmetik.SMAC ? deneSmac : deneAyk; }
+        public void DeneYaz(string kat, string id) { if (kat == Kozmetik.TIP) deneTip = id; else if (kat == Kozmetik.SAC) deneSac = id; else if (kat == Kozmetik.SAPKA) deneSapka = id; else if (kat == Kozmetik.YUZ) deneYuz = id; else if (kat == Kozmetik.SEVINC) deneSevinc = id; else if (kat == Kozmetik.MAC_SONU) deneMacSonu = id; else if (kat == Kozmetik.SIRT) deneSirt = id; else if (kat == Kozmetik.KOL) deneKol = id; else if (kat == Kozmetik.BEL) deneBel = id; else if (kat == Kozmetik.AYAK) deneAyak = id; else if (kat == Kozmetik.BIYIK) deneBiyik = id; else if (kat == Kozmetik.SMAC) deneSmac = id; else deneAyk = id; }
         Transform bBas, bEl, bParmak; readonly List<Transform> bAyak = new List<Transform>(); Renderer bGrip, bTel, bSac, bGovde; Vector3 camS, hedefS; bool camVar;
         public PlayerView Fig { get { return fig; } }   // ekran turu tanısı (VaryantOzet)
         public Camera Kam { get { return kam; } }       // ekran turu: bölge rengi vitrin RT'sinden örneklenir (2026-10-27)
@@ -116,7 +116,7 @@ namespace BirdieSmash.Game
         // Menü durgunken UiKok yalnız maçta bırakılan RT'yi geri ayırır (hiç açılmamış Dolap için bellek baştan ayrılmasın).
         [System.NonSerialized] public bool Bosaltildi;
         public void RtIsit() { Bosaltildi = false; if (rt != null && !rt.IsCreated()) rt.Create(); }
-        public void Kapat() { yakin = 1; kisiyor = false; kisOdakVar = false; sevinc = null; smacId = null; kam.enabled = false; suruk = false; gec = hedefGec = 0; parca = null; raKay = false; odak = TAM; RaketGoster(); poz = null; deneModel = null; deneTip = deneSac = deneAyk = deneSapka = deneYuz = deneSevinc = deneMacSonu = deneSirt = deneSmac = deneKol = deneBel = deneAyak = null; camVar = false; gameObject.SetActive(false); }
+        public void Kapat() { yakin = 1; kisiyor = false; kisOdakVar = false; sevinc = null; smacId = null; kam.enabled = false; suruk = false; gec = hedefGec = 0; parca = null; raKay = false; odak = TAM; RaketGoster(); poz = null; deneModel = null; deneTip = deneSac = deneAyk = deneSapka = deneYuz = deneSevinc = deneMacSonu = deneSirt = deneSmac = deneKol = deneBel = deneAyak = deneBiyik = null; camVar = false; gameObject.SetActive(false); }
         // Yakın plan seç (aynı odağa ikinci dokunuş Soyunma odasında Tüm boy'a döner). Tutuşa girerken el kameraya döner.
         public void Odak(int o, string klip = null)
         {
@@ -157,7 +157,7 @@ namespace BirdieSmash.Game
         public void Yenile()
         {
             var g = PlayerView.Benim();
-            if (deneTip != null) g.tip = deneTip; if (deneSac != null) g.sacModel = deneSac; if (deneAyk != null) g.aykModel = deneAyk; if (deneSapka != null) g.sapka = deneSapka; if (deneYuz != null) g.yuz = deneYuz; if (deneSirt != null) g.sirt = deneSirt; if (deneKol != null) g.kol = deneKol; if (deneBel != null) g.bel = deneBel; if (deneAyak != null) g.ayak = deneAyak;
+            if (deneTip != null) g.tip = deneTip; if (deneSac != null) g.sacModel = deneSac; if (deneAyk != null) g.aykModel = deneAyk; if (deneSapka != null) g.sapka = deneSapka; if (deneYuz != null) g.yuz = deneYuz; if (deneSirt != null) g.sirt = deneSirt; if (deneKol != null) g.kol = deneKol; if (deneBel != null) g.bel = deneBel; if (deneAyak != null) g.ayak = deneAyak; if (deneBiyik != null) g.biyik = deneBiyik;
             string mdl = deneModel ?? Ayar.model, k = mdl + g.Anahtar();
             if (k == anah && fig != null) return; anah = k;
             if (fig != null) fig.Sil(); if (raketPivot != null) Destroy(raketPivot.gameObject);

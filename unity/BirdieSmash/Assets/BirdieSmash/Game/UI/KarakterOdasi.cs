@@ -55,8 +55,8 @@ namespace BirdieSmash.Game
             var vt = root.vitrin; if (vt == null) return; bool d = DenemeVar();
             DenemeSil(); vt.Sevinc(null); vt.Odak(Vitrin.TAM); if (d) vt.Yenile();
         }
-        bool DenemeVar() { var vt = root.vitrin; return vt.deneModel != null || vt.deneTip != null || vt.deneSac != null || vt.deneAyk != null || vt.deneSapka != null || vt.deneYuz != null || vt.deneSevinc != null || vt.deneMacSonu != null || vt.deneSirt != null || vt.deneKol != null || vt.deneBel != null || vt.deneAyak != null; }
-        void DenemeSil() { var vt = root.vitrin; modelAday = null; vt.deneModel = null; vt.deneTip = vt.deneSac = vt.deneAyk = vt.deneSapka = vt.deneYuz = vt.deneSevinc = vt.deneMacSonu = vt.deneSirt = vt.deneSmac = vt.deneKol = vt.deneBel = vt.deneAyak = null; }
+        bool DenemeVar() { var vt = root.vitrin; return vt.deneModel != null || vt.deneTip != null || vt.deneSac != null || vt.deneAyk != null || vt.deneSapka != null || vt.deneYuz != null || vt.deneSevinc != null || vt.deneMacSonu != null || vt.deneSirt != null || vt.deneKol != null || vt.deneBel != null || vt.deneAyak != null || vt.deneBiyik != null; }
+        void DenemeSil() { var vt = root.vitrin; modelAday = null; vt.deneModel = null; vt.deneTip = vt.deneSac = vt.deneAyk = vt.deneSapka = vt.deneYuz = vt.deneSevinc = vt.deneMacSonu = vt.deneSirt = vt.deneSmac = vt.deneKol = vt.deneBel = vt.deneAyak = vt.deneBiyik = null; }
         // Kategori kamerayı çağırır (araştırma: her kategorinin bir kadrajı); Raket vitrini tezgâha geçirir, diğerleri figüre döndürür.
         void KarakterOdakAyarla()
         {
@@ -119,7 +119,7 @@ namespace BirdieSmash.Game
         // anahtar yok). Ayakkabı ve Forma ekipman/renk tabanlı, sayıları burada yok. Rozet, parıltı, "YENİ" yok: yalnız sayı.
         static string[] KarKat(int i)
         {
-            return i == KAR_TIP ? new[] { Kozmetik.TIP } : i == KAR_SAC ? new[] { Kozmetik.SAC } : i == KAR_SAPKA ? new[] { Kozmetik.SAPKA } : i == KAR_TEN ? new[] { Kozmetik.YUZ }
+            return i == KAR_TIP ? new[] { Kozmetik.TIP } : i == KAR_SAC ? new[] { Kozmetik.SAC } : i == KAR_SAPKA ? new[] { Kozmetik.SAPKA } : i == KAR_TEN ? new[] { Kozmetik.YUZ, Kozmetik.BIYIK }
                 : i == KAR_SEVINC ? new[] { Kozmetik.SEVINC, Kozmetik.MAC_SONU, Kozmetik.SMAC } : i == KAR_SIRT ? new[] { Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL } : i == KAR_AYK ? new[] { Kozmetik.AYAK } : null;
         }
         static bool KarSayim(int i, out int sahip, out int toplam)
@@ -181,7 +181,7 @@ namespace BirdieSmash.Game
         bool KategoriDeneniyor(int i)
         {
             var vt = root.vitrin; if (vt == null) return false;
-            return i == KAR_TIP ? vt.deneTip != null : i == KAR_SAC ? vt.deneSac != null : i == KAR_SAPKA ? vt.deneSapka != null : i == KAR_TEN ? vt.deneYuz != null : i == KAR_SEVINC ? vt.deneSevinc != null || vt.deneMacSonu != null || vt.deneSmac != null : i == KAR_SIRT ? vt.deneSirt != null || vt.deneKol != null || vt.deneBel != null : i == KAR_AYK && (vt.deneAyk != null || vt.deneAyak != null);
+            return i == KAR_TIP ? vt.deneTip != null : i == KAR_SAC ? vt.deneSac != null : i == KAR_SAPKA ? vt.deneSapka != null : i == KAR_TEN ? vt.deneYuz != null || vt.deneBiyik != null : i == KAR_SEVINC ? vt.deneSevinc != null || vt.deneMacSonu != null || vt.deneSmac != null : i == KAR_SIRT ? vt.deneSirt != null || vt.deneKol != null || vt.deneBel != null : i == KAR_AYK && (vt.deneAyk != null || vt.deneAyak != null);
         }
         void KategoriSec(int i)
         {
@@ -250,7 +250,9 @@ namespace BirdieSmash.Game
             var vt = root.vitrin; string id = YuvaDeneId(i);
             // Sırt yuvası kol ve bel denemesini de taşır ("Deneme" etiketi üçünde açılıyor): resim denenen parçayı gösterir.
             if (id == null && i == KAR_SIRT && vt != null) { if (vt.deneKol != null) { kat = Kozmetik.KOL; id = vt.deneKol; } else if (vt.deneBel != null) { kat = Kozmetik.BEL; id = vt.deneBel; } }
+            if (id == null && i == KAR_TEN && vt != null && vt.deneBiyik != null) { kat = Kozmetik.BIYIK; id = vt.deneBiyik; }
             if (id == null) Ayar.KOZ.TryGetValue(kat, out id);
+            if (i == KAR_TEN && kat == Kozmetik.YUZ && (string.IsNullOrEmpty(id) || id == "yok") && Ayar.KOZ[Kozmetik.BIYIK] != "yok") { kat = Kozmetik.BIYIK; id = Ayar.KOZ[kat]; }   // yüz boş, bıyık takılı: yuva bıyığı gösterir
             // Boş yuva ("yok") yalnız ad: şapkasız baş resmi "takılı eşya" gibi okunurdu.
             bool bos = string.IsNullOrEmpty(id) || id == "yok"; im.style.display = bos ? DisplayStyle.None : DisplayStyle.Flex; if (bos) return;
             // Önbellek anahtarı ten/forma/saç rengini de içerir: aynı id'de görünüm değişirse resim yenilenir; her çağrıda bakılır (sözlük okuması).
@@ -658,6 +660,7 @@ namespace BirdieSmash.Game
             if (go != null && !go.bant && Ayar.gear.bant != "yok") c.Add(Yazi(L.T("{0} saçta kafa bandı görünmez (saçın içinde kalır); bandın etkisi sürer.", L.T(go.ad)), 12, "soluk"));
             if (dn != null) { var o = Kozmetik.Oge(Kozmetik.SAC, dn); DenemeKart(c, Kozmetik.SAC, dn, o.ad, o.fiyat, o.sv, Kozmetik.Durum(gr, Kozmetik.SAC, dn, sec), Kozmetik.AlOlur(gr, Kozmetik.SAC, dn, sec)); }
             var l = new List<Ornek>(); foreach (var o in Karakter.Gorunum("sac")) l.Add(new Ornek { id = o.id, ad = o.ad, renk = o.renk, parla = o.parla, acik = sv >= o.sv, neden = L.T("Sv {0} gerekli", o.sv), kisa = L.T("Sv {0}", o.sv) });
+            if (go != null && go.aks != null && go.aks.StartsWith("cp_")) c.Add(Yazi(L.T("{0} kendi renkleriyle gelir, saç rengi bu saçı değiştirmez.", L.T(go.ad)), 12, "soluk"));
             OrnekSira(c, L.T("Saç rengi"), l, Ayar.GORUNUM["sac"], id => { Ayar.GORUNUM["sac"] = id; Ayar.KaydetSonra(); }, true, false);
         }
 
@@ -927,7 +930,9 @@ namespace BirdieSmash.Game
         {
             KozIzgara(c, Kozmetik.SAPKA, "Şapka", root.vitrin.deneSapka);
             string sm = Ayar.KOZ[Kozmetik.SAC];
-            if (Ayar.VaryantGorunur && (Aksesuar.HACIMLI.Contains(sm) || Aksesuar.AksSac(sm))) c.Add(Yazi(L.T("{0} saç şapkanın altında kısa kesime döner; şapkayı çıkarınca geri gelir.", L.T(Kozmetik.Oge(Kozmetik.SAC, sm).ad)), 12, "soluk"));
+            var so = Kozmetik.Oge(Kozmetik.SAPKA, root.vitrin.deneSapka ?? Ayar.KOZ[Kozmetik.SAPKA]);
+            if (so != null && so.sacli) c.Add(Yazi(L.T("{0} saçını değiştirmez, üstüne oturur.", L.T(so.ad)), 12, "soluk"));
+            else if (Ayar.VaryantGorunur && (Aksesuar.HACIMLI.Contains(sm) || Aksesuar.AksSac(sm))) c.Add(Yazi(L.T("{0} saç şapkanın altında kısa kesime döner; şapkayı çıkarınca geri gelir.", L.T(Kozmetik.Oge(Kozmetik.SAC, sm).ad)), 12, "soluk"));
             c.Add(Yazi(L.T("Şapkalar her oyuncu görünümünde takılır, Tüy ile bir kez alınır."), 12, "soluk"));
         }
 
@@ -949,6 +954,9 @@ namespace BirdieSmash.Game
         {
             int sv = Ayar.gear.Seviye();
             KozIzgara(c, Kozmetik.YUZ, "Yüz aksesuarı", root.vitrin.deneYuz);
+            // 2026-12-22 Bıyık (Court Pop): aynı sayfada ikinci ızgara, gözlükle birlikte takılır (kol ve belin Sırt sayfasındaki düzeni)
+            KozIzgara(c, Kozmetik.BIYIK, "Bıyık", root.vitrin.deneBiyik);
+            c.Add(Yazi(L.T("Bıyık, gözlük ve diğer yüz aksesuarlarıyla birlikte takılır."), 12, "soluk"));
             if (!Ayar.VaryantGorunur && Ayar.model != "sade") return;   // Gerçekçi ve Tüycük'te ten sabit
             // 2026-11-15 inceleme #1: hayvan/robot tipinde ten görünmez; sıra seçilebilir ama vitrinde hiçbir şey değiştirmiyordu.
             var tipO = Kozmetik.Bul(Kozmetik.TIP, root.vitrin.deneTip ?? Ayar.KOZ[Kozmetik.TIP]);

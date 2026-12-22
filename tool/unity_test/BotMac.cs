@@ -1496,7 +1496,7 @@ static class BotMac
         // (1) veri: yalnız görünüş, ilk öğe ücretsiz varsayılan, başta 1–2 tip ücretsiz, fiyatlar makul, garip saç pahalı
         var veri = Json.Obj(Json.Parse(System.IO.File.ReadAllText("tool/veri/karakter.json")));
         string[] guc = { "etki", "guc", "kontrol", "hiz", "tatli", "kosu", "enerji", "toparla", "yor", "uzanma", "jumpTatli", "slice", "akis" };
-        foreach (var k in new[] { "tipler", "sac_model", "sapka", "yuz" }) foreach (var x in (List<object>)veri[k]) { var d = Json.Obj(x); foreach (var alan in guc) if (d.ContainsKey(alan)) Fail("kozmetikte güç alanı: " + k + "/" + Json.Str(d, "id", "?") + "." + alan); }
+        foreach (var k in new[] { "tipler", "sac_model", "sapka", "yuz", "biyik" }) foreach (var x in (List<object>)veri[k]) { var d = Json.Obj(x); foreach (var alan in guc) if (d.ContainsKey(alan)) Fail("kozmetikte güç alanı: " + k + "/" + Json.Str(d, "id", "?") + "." + alan); }
         var T = Kozmetik.Liste(Kozmetik.TIP); var S = Kozmetik.Liste(Kozmetik.SAC);
         // 2026-11-15 hayvan tipleri: beden tipi sayısı (aks'sız) yine 4; hayvan = var olan bir bedenin FBX'i + aks ön eki + kürk rengi, yeni FBX yok.
         if (T.Count(o => o.aks == null) != 4 || T[0].id != "atlet" || T[0].varlik != null) Fail("4 beden tipi, ilki Atlet (oyuncak.fbx)");
@@ -1517,6 +1517,25 @@ static class BotMac
             if (AY.Length < 10 || AY[0].id != "yok" || AY[0].fiyat != 0 || AY[0].sv != 1) Fail("ayak: ilki 'yok' ücretsiz, en az 9 görünüm");
             foreach (var o in AY.Skip(1)) { if (AksTur(o.id) != 4) Fail("ayak ağı yok ya da tur 4 değil: " + o.id); if (o.fiyat <= 0 || o.fiyat > 2500 || o.sv < 2 || o.nadir == null || o.paket != null) Fail("ayak fiyat/kapı/nadirlik: " + o.id); }
             foreach (var o in Kozmetik.Liste(Kozmetik.YUZ)) if (o.varlik == "ozel" && AksTur(o.id) != 0) Fail("yüz ağı yok ya da baş ağı değil: " + o.id);
+        }
+        // (1a'') 2026-12-22 Court Pop: bıyık ayrı kategori. İlki "yok"; ağlar baş ağı; hiçbir kimlik hem yuz hem biyik listesinde değil; eski
+        // "yuz:<bıyık>" sahipliği, kayıtlı seçimi, hedefi ve online kartı yeni yuvada geçerli. Saçın üstüne oturan şapka (sacli) için her saçta tepe var.
+        {
+            var BI = Kozmetik.Liste(Kozmetik.BIYIK); var YZ = Kozmetik.Liste(Kozmetik.YUZ);
+            if (BI.Length != 11 || BI[0].id != "yok" || BI[0].fiyat != 0) Fail("bıyık: ilki 'yok' ücretsiz, 10 bıyık (4 eski + 6 Court Pop): " + BI.Length);
+            foreach (var o in BI.Skip(1)) { if (YZ.Any(y => y.id == o.id)) Fail("bıyık iki kategoride: " + o.id); if (o.varlik == "ozel" && AksTur(o.id) != 0) Fail("bıyık ağı: " + o.id); if (o.fiyat <= 0 || o.fiyat > 2500 || o.sv < 2 || o.paket != null) Fail("bıyık fiyat/kapı: " + o.id); }
+            foreach (var id in new[] { "biyik", "pos_biyik", "krema_biyik", "tuy_biyik" })
+            {
+                var g = SvGear(20, 1000); g.eko.acik.Add("yuz:" + id); if (!Kozmetik.Sahip(g, Kozmetik.BIYIK, id) || Kozmetik.Al(g, Kozmetik.BIYIK, id, "yok") || g.eko.tuy != 1000) Fail("eski bıyık sahipliği geçerli kalmalı, ikinci kez satılmamalı: " + id);
+                string y = id, b = null; if (!Kozmetik.Tasi(ref y, ref b) || y != "yok" || b != id) Fail("kayıtlı bıyık yeni yuvaya geçmeli: " + id);
+                y = id; b = "cp_kont"; Kozmetik.Tasi(ref y, ref b); if (y != "yok" || b != "cp_kont") Fail("yeni bıyık seçimi eskiyle ezilmemeli");
+                var hb = Hedef.Coz(SvGear(20, 0), "yuz:" + id, kt => "yok"); if (!hb.gecerli || hb.kat != Kozmetik.BIYIK) Fail("eski bıyık hedefi: " + id);
+                var kart = OyuncuKarti.Oku("1|Ada|5|0|oyuncak||yuz=" + id); string kb; if (kart == null || !kart.gorunus.TryGetValue(Kozmetik.BIYIK, out kb) || kb != id || kart.gorunus.ContainsKey(Kozmetik.YUZ)) Fail("eski sürümlü rakibin bıyığı kartta: " + id);
+            }
+            { string y = "gunes", b = "yok"; if (Kozmetik.Tasi(ref y, ref b) || y != "gunes") Fail("gözlük taşınmamalı"); }
+            var cp = S.Where(o => o.id.StartsWith("cp_")).ToArray(); if (cp.Length != 6 || cp.Any(o => o.aks != o.id || o.bant || !o.garip)) Fail("Court Pop: 6 saç, bant gizli");
+            if (S.Any(o => o.tepe == null || o.tepe[1] < -.2f || o.tepe[1] > 1.2f)) Fail("her saçta şapka tepesi olmalı: " + string.Join(",", S.Where(o => o.tepe == null).Select(o => o.id).ToArray()));
+            if (Kozmetik.Liste(Kozmetik.SAPKA).Count(o => o.sacli) != 3) Fail("saçın üstüne oturan 3 şapka");
         }
         // (1b) şapka ve yüz aksesuarı (2026-10-30): ilki "yok" ücretsiz varsayılan, en az 7 şapka ve 5 yüz, fiyat kuralı aynı
         var SA = Kozmetik.Liste(Kozmetik.SAPKA); var YU = Kozmetik.Liste(Kozmetik.YUZ);

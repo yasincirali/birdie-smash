@@ -63,7 +63,7 @@ namespace BirdieSmash.Game
         static PlayerView.Gorunum DeneGorunum(string kat, string id)
         {
             var g = PlayerView.Benim();
-            if (kat == Kozmetik.SAC) { g.sacModel = id; g.sapka = null; } else if (kat == Kozmetik.SAPKA) g.sapka = id; else if (kat == Kozmetik.YUZ) g.yuz = id; else if (kat == Kozmetik.SIRT) g.sirt = id; else if (kat == Kozmetik.KOL) g.kol = id; else if (kat == Kozmetik.BEL) g.bel = id; else if (kat == Kozmetik.AYAK) g.ayak = id;
+            if (kat == Kozmetik.SAC) { g.sacModel = id; g.sapka = null; } else if (kat == Kozmetik.SAPKA) g.sapka = id; else if (kat == Kozmetik.YUZ) g.yuz = id; else if (kat == Kozmetik.BIYIK) g.biyik = id; else if (kat == Kozmetik.SIRT) g.sirt = id; else if (kat == Kozmetik.KOL) g.kol = id; else if (kat == Kozmetik.BEL) g.bel = id; else if (kat == Kozmetik.AYAK) g.ayak = id;
             return g;
         }
         // İnceleme 2026-11-15 12:05 #3: anahtar bütün görünüştü (Gorunum.Anahtar: raket rengi, tel, grip, ayakkabı…). Katalog 166
@@ -74,9 +74,9 @@ namespace BirdieSmash.Game
         static string DeneAnahtar(string kat, string id, PlayerView.Gorunum g)
         {
             string ortak = "" + g.forma + "|" + g.ten + "|" + g.tip + "|" + g.kumas + "|" + g.sirt;
-            string bas = "|" + g.sac + "|" + g.sacModel + "|" + g.sapka + "|" + g.yuz + "|" + g.bant + (g.sacParla ? "|p" : "");
+            string bas = "|" + g.sac + "|" + g.sacModel + "|" + g.sapka + "|" + g.yuz + "|" + g.biyik + "|" + g.bant + (g.sacParla ? "|p" : "");
             string govde = "|" + g.bilek + "|" + g.kol + "|" + g.bel + "|" + g.sort, alt = "|" + g.ayakkabi + "|" + g.aykModel + "|" + g.ayak + "|" + g.sort;
-            string dar = kat == Kozmetik.SAC || kat == Kozmetik.SAPKA || kat == Kozmetik.YUZ ? ortak + bas : kat == Kozmetik.KOL ? ortak + govde : kat == Kozmetik.AYAK ? ortak + alt : ortak + bas + govde + alt;
+            string dar = kat == Kozmetik.SAC || kat == Kozmetik.SAPKA || kat == Kozmetik.YUZ || kat == Kozmetik.BIYIK ? ortak + bas : kat == Kozmetik.KOL ? ortak + govde : kat == Kozmetik.AYAK ? ortak + alt : ortak + bas + govde + alt;
             return "kc|" + kat + "|" + id + "|" + Ayar.model + "|" + dar;
         }
         // Önbellekte varsa hemen döner (kart kurulurken çizim beklemesin); yoksa null: çağıran Dene'yi sırayla, kare kare çağırır.

@@ -31,7 +31,7 @@ namespace BirdieSmash.EditorTools
     public class DokuAyar : AssetPostprocessor
     {
         public override int GetPostprocessOrder() { return 100; }   // KarakterImport (0) tür/sRGB'yi yazdıktan sonra
-        public override uint GetVersion() { return 4; }             // değişince Unity dokuları yeniden içe aktarır
+        public override uint GetVersion() { return 5; }             // değişince Unity dokuları yeniden içe aktarır
 
         public struct Hedef { public string sinif; public TextureImporterFormat bicim; public int boy; public bool mip; public FilterMode suzme; public int aniso; public bool npotYok; public bool sikistirmasiz; }
 
@@ -43,6 +43,9 @@ namespace BirdieSmash.EditorTools
             if (p.Contains("/BirdieSmash/Icon/")) return new Hedef { sinif = "ikon", bicim = TextureImporterFormat.RGBA32, boy = 1024, mip = false, suzme = FilterMode.Bilinear, npotYok = true, sikistirmasiz = true };
             if (p.Contains("Resources/karakter/"))
             {
+                // 2026-12-22 Court Pop: 256², 16 piksellik düz renk hücreleri (aks/cp_*.bytes UV'leri hücre içine bakar). Mip ve ASTC komşu
+                // hücrelerin rengini karıştırır; sıkıştırmasız 256 KB, tek doku.
+                if (ad == "cp_renk") return new Hedef { sinif = "palet", bicim = TextureImporterFormat.RGBA32, boy = 256, mip = false, suzme = FilterMode.Bilinear, npotYok = true, sikistirmasiz = true };
                 if (ad.EndsWith("_n")) return new Hedef { sinif = "normal", bicim = TextureImporterFormat.ASTC_5x5, boy = 512, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
                 if (ad.EndsWith("_mg")) return new Hedef { sinif = "maske", bicim = TextureImporterFormat.ASTC_6x6, boy = 512, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
                 // 2026-12-22 (yasin TF 289: "genel kalite iyileştirmesi"): Sprint'in atlası, boyası, saç telleri ve forma baskısı ince çizgi taşır;

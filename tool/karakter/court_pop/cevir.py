@@ -1,0 +1,55 @@
+# Court Pop paketi → Resources/karakter/aks/cp_*.bytes (BSA2) + cp_renk.png + tepe tablosu (2026-12-22, yasin: "Bunlarla yeni skinleri de ekleyebiliyor musun").
+# Kullanım: python3 -I tool/karakter/court_pop/cevir.py <CourtPop_Skinned.fbx> <CourtPop.png> <catalog.json>
+# 1) Hiçbir yönden görünmeyen üçgen atılır (260 yön, 900 px, arka yüzler elenmiş; saç ve bıyıkta kafa derisi de örter): biçim değişmez,
+#    saçlarda üçgenin yarısından fazlası iç içe geçmiş tutamların içindeydi.
+# 2) Kafa kemiğinin dinlenme pozu oyunla birebir aynı (denetlenir): ağ oyuncak.fbx'in "idle" ilk karesindeki birim baş çerçevesine çevrilir, böylece
+#    Aksesuar.Kur onu Sprint'te paketteki yerine, öteki tiplerde o tipin başına oranla oturtur.
+# 3) Vak Vak ve Tüy Tacı saçın tepesine oturur: her saç için tepe noktası (karakter.json sac_model[].tepe) yazdırılır.
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ortak
+from ortak import *
+import shutil
+from multiprocessing import Pool
+def _g(a): return gorunen(*a)
+def gorunen(p, kafa):
+    n = len(p['T']); say = np.zeros(n, int); sc = Sahne(); t = sc.duz((255,) * 3); V = p['V'][p['vi']][p['T']]; sc.ekle('p', V, p['N'][p['T']], None, t, True)
+    if kafa is not None: sc.ekle('k', kafa, None, None, t)
+    W = V.reshape(-1, 3); c = (W.min(0) + W.max(0)) / 2; b = np.linalg.norm(np.ptp(W, 0)) * 1.02; Y = 260
+    for i in range(Y):
+        z = 1 - 2 * (i + .5) / Y; r = np.sqrt(1 - z * z); a = np.pi * i * (np.sqrt(5) - 1) * 2 / 2
+        I = sc.ciz(c + np.array([r * np.cos(a), r * np.sin(a), z]), c, b, 900, 900, 1, kimlik=True, up=(0, 0, 1) if abs(z) < .95 else (0, 1, 0)); I = I[(I >= 0) & (I < n)]; say += np.bincount(I, minlength=n)
+    return say > 0
+def yukseklik(V, T, cx, cy, r, n=25):
+    g = np.linspace(-r, r, n); X, Y = np.meshgrid(cx + g, cy + g); H = np.full(X.shape, -9.); t = V[T]; lo, hi = t[..., :2].min(1), t[..., :2].max(1)
+    for p, q, s in t[(lo[:, 0] < cx + r) & (hi[:, 0] > cx - r) & (lo[:, 1] < cy + r) & (hi[:, 1] > cy - r)]:
+        D = (q[1] - s[1]) * (p[0] - s[0]) + (s[0] - q[0]) * (p[1] - s[1])
+        if abs(D) < 1e-14: continue
+        u = ((q[1] - s[1]) * (X - s[0]) + (s[0] - q[0]) * (Y - s[1])) / D; v = ((s[1] - p[1]) * (X - s[0]) + (p[0] - s[0]) * (Y - s[1])) / D; w = 1 - u - v
+        H = np.where((u >= 0) & (v >= 0) & (w >= 0), np.maximum(H, u * p[2] + v * q[2] + w * s[2]), H)
+    return H[(X - cx) ** 2 + (Y - cy) ** 2 <= r * r]
+if __name__ == '__main__':
+    P, bag = paket(sys.argv[1]); kat = json.load(open(sys.argv[3]))['pieces']; m = Model(KAR + 'oyuncak.fbx', KAR + 'oyuncak_clips.json'); F = m.meta['clips'][0]['first']
+    B2W = m.kemik('head', F) @ bag; C = m.cerceve(F); M = np.linalg.inv(C) @ B2W   # Blender m → birim baş
+    kb = m.geo['sp_yuz__deri']['cl']['head'][2]; print('kafa bağlama farkı (oyun/paket):', np.abs(kb - bag).max().round(6)); assert np.abs(kb - bag).max() < 1e-3
+    def bl(a): W = m.poz(a, F); return (np.linalg.inv(B2W) @ np.c_[W, np.ones(len(W))].T).T[:, :3]
+    g = m.geo['sp_yuz__deri']; YV, YT = bl('sp_yuz__deri'), g['vi'][g['T']]; top = [0, 0]; ortak._lib(); mas = Pool(4).map(_g, [(p, None if k[0] == 'A' else YV[YT]) for k, p in P.items()], 1)
+    for (k, p), maske in zip(P.items(), mas):
+        T = p['T'][maske]; l, ters = np.unique(T, return_inverse=True); V = p['V'][p['vi'][l]]; N = p['N'][l]; U = p['UV'][l]
+        an = np.c_[np.round(V * 1e6), np.round(N * 100), np.round(U * 1e4)]; _, ilk, yer = np.unique(an, axis=0, return_index=True, return_inverse=True); T2 = yer.ravel()[ters.reshape(-1, 3)]
+        Vu = (M @ np.c_[V[ilk], np.ones(len(ilk))].T).T[:, :3]; Nu = N[ilk] @ B2W[:3, :3].T @ C[:3, :3]   # normal: çerçevenin eşit olmayan ölçeği oyunda geri uygulanır (M^T)
+        T2 = T2[:, [0, 2, 1]]   # x sağ, y yukarı, z ön sol elli: sarım ters çevrilir (Unity saat yönü ön yüz)
+        fn = np.cross(Vu[T2[:, 1]] - Vu[T2[:, 0]], Vu[T2[:, 2]] - Vu[T2[:, 0]]); uyum = (np.einsum('ij,ij->i', fn, Nu[T2].sum(1)) > 0).mean()
+        yaz2(AKS + ID[k] + '.bytes', 0, Vu, Nu, U[ilk], T2); top[0] += len(p['T']); top[1] += len(T2)
+        print(k, ID[k], 'üçgen', len(p['T']), '→', len(T2), 'köşe', len(ilk), 'KB', os.path.getsize(AKS + ID[k] + '.bytes') // 1024, 'dışa bakan', round(uyum, 3), 'kutu', Vu.min(0).round(2), Vu.max(0).round(2))
+    print('toplam üçgen', top); shutil.copy(sys.argv[2], KAR + 'cp_renk.png')
+    # tepe: paketin kendi saçlarında katalogdaki çapa; ötekilerde y = +1 cm'de 4,5 cm'lik tabanın orta yüksekliği − 3 mm. Birim baş farkı: (0,0,1.000 m) çapasından.
+    taban = (M @ [0, 0, 1, 1])[:3]; birim = lambda a: [round(float(x), 3) + 0. for x in ((M @ [*a, 1])[:3] - taban)]; veri = json.load(open(os.path.join(KOK, 'tool', 'veri', 'karakter.json')))
+    for o in veri['sac_model']:
+        kod = [k for k, v in ID.items() if v == o.get('aks')]
+        if kod: a = np.array(kat[kod[0]]['anchor']) * .001
+        else:
+            H = yukseklik(YV, YT, 0, .01, .045)
+            if o.get('varlik'): s = m.geo['sac_' + o['varlik'] + '__sac']; H = np.maximum(H, yukseklik(bl('sac_' + o['varlik'] + '__sac'), s['vi'][s['T']], 0, .01, .045))
+            if o.get('aks'): V, _, _, T, _ = oku2(AKS + o['aks'] + '.bytes'); V = (np.linalg.inv(M) @ np.c_[V, np.ones(len(V))].T).T[:, :3]; H = np.maximum(H, yukseklik(V, T, 0, .01, .045))
+            a = np.array([0, .01, np.median(H) - .003])
+        print('tepe', o['id'], birim(a))

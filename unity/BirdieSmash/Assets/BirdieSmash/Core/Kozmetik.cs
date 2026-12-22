@@ -22,7 +22,9 @@ namespace BirdieSmash.Core
     // renk: hazır ağın (varlik kaykit) ana rengi yerine (KayKit iskelet paketinde hepsi aynı gül kurusu; mistikler gece rengine).
     // aks (2026-11-14, saç/yüz/ayakkabı rafı): saç biçimi FBX parçası yerine baş çerçevesine takılan hazır ağla gelir
     // (Resources/karakter/aks/<aks>.bytes; varlik o saçın altındaki taban saçı, null = kel). Bkz. Game/Aksesuar.Kur.
-    public class KozmetikOge { public string id, ad, n, varlik, paket, nadir, renk, koleksiyon, aks; public int sv = 1, fiyat; public bool bant = true, garip; }
+    // sacli (2026-12-22, Court Pop): saçın tepesine oturan şapka (ördek, tüy tacı, kulaklık); saç kısa kesime dönmez. tepe: saçta o şapkaların
+    // oturduğu nokta, birim baş çerçevesinde (x, y, z), tool/karakter/court_pop/cevir.py ölçer; yoksa kazıtılmış başın tepesi.
+    public class KozmetikOge { public string id, ad, n, varlik, paket, nadir, renk, koleksiyon, aks; public int sv = 1, fiyat; public bool bant = true, garip, sacli; public float[] tepe; }
 
     // Rakibin görünüşü (stil.json gorunum). Boş alan = varsayılan (ilk öğe / modelin rengi).
     public class RakipGorunum { public string tip, sac, sacRenk, ten, ayakkabi, aykRenk, sapka; }
@@ -50,6 +52,17 @@ namespace BirdieSmash.Core
         // değişmez. Ayrı kategori, çünkü Gear'in ayakkabı modeli satın alınan bir ekipman, bu Tüy ile alınan bir görünüş.
         // Sona eklendi (kayıt sırası değişmez).
         public const string AYAK = "ayak";
+        // 2026-12-22 Bıyık (Court Pop, yasin: "Bunlarla yeni skinleri de ekleyebiliyor musun"): paketin kombinleri bıyık ile gözlüğü birlikte
+        // takıyor, ikisi "yuz" kategorisinde birbirini çıkarıyordu. Bıyık kendi kategorisine geçti; Dolap'ta yeri yine Yüz sayfası. Eski
+        // dört bıyık da buraya taşındı: "yuz:<id>" sahipliği geçerli kalır (Sahip), kayıtlı seçim Tasi ile taşınır. Sona eklendi.
+        public const string BIYIK = "biyik";
+        // Eski kayıt, kombin ya da eski sürümlü rakibin kartı: "yuz" alanında artık bıyık olan kimlik. Bıyık boşsa oraya geçer.
+        public static bool Tasi(ref string yuz, ref string biyik)
+        {
+            if (yuz == null || Bul(YUZ, yuz) != null || Bul(BIYIK, yuz) == null) return false;
+            if (string.IsNullOrEmpty(biyik) || biyik == Varsayilan(BIYIK)) biyik = yuz;
+            yuz = Varsayilan(YUZ); return true;
+        }
         // 2026-11-20 Oyuncu modeli (yasin: "toy 3d dışı ücretli olmalı"): karakter.json modeller. Aynı sahiplik/fiyat kuralı, yalnız
         // görünüş. KAT'a girmez: Dolap sayımı ve deneme akışı kategori sayfalarına göre kurulu; model Beden sayfasının başındaki
         // çiplerden alınır ve seçilir (seçim Ayar.model, kayıt tuytop_model).
@@ -69,7 +82,7 @@ namespace BirdieSmash.Core
             if (degisti) g.EkoYaz();
             return hedef;
         }
-        public static readonly string[] KAT = { TIP, SAC, SAPKA, YUZ, SEVINC, MAC_SONU, SIRT, SMAC, KOL, BEL, AYAK };
+        public static readonly string[] KAT = { TIP, SAC, SAPKA, YUZ, SEVINC, MAC_SONU, SIRT, SMAC, KOL, BEL, AYAK, BIYIK };
         static Dictionary<string, KozmetikOge[]> veri; static Dictionary<string, RakipGorunum> rakip;
         static Dictionary<string, KozmetikOge[]> gosterim;
         public static void Sifirla() { veri = null; rakip = null; gosterim = null; }
@@ -104,6 +117,7 @@ namespace BirdieSmash.Core
         {
             var o = Bul(kat, id); if (o == null) return false;
             if (g.eko.acik.Contains(kat + ":" + id) || (o.fiyat == 0 && g.Seviye() >= o.sv)) return true;
+            if (kat == BIYIK && g.eko.acik.Contains(YUZ + ":" + id)) return true;   // bıyık "yuz" kategorisindeyken alınmış
             // 2026-11-07 (inceleme turu: "Zıpla ve dön" hem Sevinç hem Maç sonu listesinde satılıyordu, aynı poz iki kez ücret):
             // aynı kimlikli hareket iki listede de varsa birini almak ikisini de açar. Kayıt biçimi aynı (tek "kat:id" satırı).
             string es = kat == SEVINC ? MAC_SONU : kat == MAC_SONU ? SEVINC : null;
@@ -178,12 +192,18 @@ namespace BirdieSmash.Core
         }
         public static RakipGorunum Rakip(string stilId) { Yukle(); RakipGorunum r; return stilId != null && rakip.TryGetValue(stilId, out r) ? r : null; }
 
+        static float[] Uclu(Dictionary<string, object> d, string k)
+        {
+            var l = d.ContainsKey(k) ? d[k] as List<object> : null; if (l == null) return null;
+            if (l.Count != 3) throw new InvalidOperationException("Birdie Smash: karakter.json " + k + " üç sayı olmalı");
+            var r = new float[3]; for (int i = 0; i < 3; i++) r[i] = Convert.ToSingle(l[i], System.Globalization.CultureInfo.InvariantCulture); return r;
+        }
         static void Yukle()
         {
             if (veri != null) return;
             var o = Json.Obj(Json.Parse(KariyerVeri.Metin("karakter"))); if (o == null) throw new InvalidOperationException("Birdie Smash: veri/karakter.json okunamadı");
             var v = new Dictionary<string, KozmetikOge[]>();
-            foreach (var k in new[] { "tipler", SAC, SAPKA, YUZ, SEVINC, MAC_SONU, SIRT, SMAC, KOL, BEL, AYAK, "modeller" })
+            foreach (var k in new[] { "tipler", SAC, SAPKA, YUZ, SEVINC, MAC_SONU, SIRT, SMAC, KOL, BEL, AYAK, BIYIK, "modeller" })
             {
                 var l = new List<KozmetikOge>(); var a = o.ContainsKey(k) ? o[k] as List<object> : null;
                 if (a != null) foreach (var x in a)
@@ -193,7 +213,7 @@ namespace BirdieSmash.Core
                         foreach (var yasak in new[] { "etki", "guc", "kontrol", "hiz", "tatli", "kosu", "enerji", "toparla", "yor", "uzanma", "jumpTatli" })
                             if (d.ContainsKey(yasak)) throw new InvalidOperationException("Birdie Smash: karakter.json " + k + " öğesinde güç alanı: " + yasak);
                         l.Add(new KozmetikOge { id = Json.Str(d, "id", "?"), ad = Json.Str(d, "ad", ""), n = Json.Str(d, "n", ""), varlik = Json.Str(d, "varlik", null), paket = Json.Str(d, "paket", null), nadir = Json.Str(d, "nadir", null), renk = Json.Str(d, "renk", null), koleksiyon = Json.Str(d, "set", null), aks = Json.Str(d, "aks", null),
-                            sv = (int)Json.Num(d, "sv", 1), fiyat = (int)Json.Num(d, "fiyat", 0), bant = Json.Bool(d, "bant", true), garip = Json.Bool(d, "garip", false) });
+                            sv = (int)Json.Num(d, "sv", 1), fiyat = (int)Json.Num(d, "fiyat", 0), bant = Json.Bool(d, "bant", true), garip = Json.Bool(d, "garip", false), sacli = Json.Bool(d, "sacli", false), tepe = Uclu(d, "tepe") });
                     }
                 if (l.Count == 0 || l[0].fiyat != 0 || l[0].sv != 1) throw new InvalidOperationException("Birdie Smash: karakter.json " + k + " ilk öğesi ücretsiz ve Sv 1 olmalı (varsayılan)");
                 v[k == "tipler" ? TIP : k == "modeller" ? MODEL : k] = l.ToArray();
