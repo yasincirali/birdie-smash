@@ -90,6 +90,7 @@ namespace BirdieSmash.Game
         // rallide sade ağ kapalı ve açık yük, aynı karede iki hâl yakından, sonra iki Sprint'te poz şeritleri.
         IEnumerator UzakTuru()
         {
+            if (gameObject.GetComponent<KareOlcum>() == null) gameObject.AddComponent<KareOlcum>();
             pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
             int t0 = Ayar.target; bool a0 = Ayar.antrenman; iz = null; temas = null; botAcik = false; Ayar.antrenman = true;
             rap.AppendLine("=== uzak model turu (süreler GÖRELİ: yazılım GL) · " + Screen.width + "x" + Screen.height + " · " + Kalite.Tani);
