@@ -325,9 +325,13 @@ def yakin(m, hedef):
     q = np.where(m)[0]; return q[np.argsort(np.linalg.norm(REST[q] - hedef, axis=1))[:3]]
 zm = float(np.interp(0, XN, (U_N + L_N) / 2)); ka = lambda ad: ROL == ad
 on_y = lambda x, z: yuzey_y(bvh_r, x, z, .14)
+ORTA = np.argsort(np.abs(REST[n0 + np.arange(NT + 1) * (KAT[0][1] + 1), 0]))[:3]   # x = 0'a en yakın üç koyu sütun
 NOKTA = {
-    'ust_dudak': yakin(ka('agiz_koyu'), np.array([0, on_y(0, np.interp(0, XN, U_N)), np.interp(0, XN, U_N)])),
-    'alt_dudak': yakin(ka('agiz_koyu'), np.array([0, on_y(0, np.interp(0, XN, L_N)), np.interp(0, XN, L_N)])),
+    # dudak noktaları: koyu ızgaranın orta üç sütununun ilk ve son satırı (KAT'ta ilk katman koyu, satır 0 ve son satır dudak çizgilerinde);
+    # hangisinin üst dudak olduğu agiz_ac anahtarında yüksekliğe bakılarak seçilir
+    **(lambda s0, sN: (lambda ac: {'ust_dudak': s0, 'alt_dudak': sN} if ac[s0, 2].mean() > ac[sN, 2].mean() else {'ust_dudak': sN, 'alt_dudak': s0})(
+        np.array([v.co[:] for v in ME.shape_keys.key_blocks['agiz_ac'].data]) @ np.eye(3)))(
+        *[np.array([n0 + i * (KAT[0][1] + 1) + j for i in ORTA]) for j in (0, KAT[0][1])]),
     'cene': yakin(BAS, np.array([0, on_y(0, zm - .04), zm - .04])),
     'yanak_sol': yakin(BAS, np.array([-.05, on_y(-.05, .742), .742])), 'yanak_sag': yakin(BAS, np.array([.05, on_y(.05, .742), .742])),
     'kas_sol': np.where(ka('kas_sol'))[0], 'kas_sag': np.where(ka('kas_sag'))[0]}
