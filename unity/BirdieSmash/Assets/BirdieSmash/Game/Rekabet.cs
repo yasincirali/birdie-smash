@@ -86,12 +86,12 @@ namespace BirdieSmash.Game
             foreach (var d in l) { var y = new Durus(d); y.v[Durus.RY] = .08f; r[d] = y; }
             return r;
         }
-        static readonly Dictionary<Durus, Durus> BEN_ES = BenEs(DIK, CENE, BOYUN, DONUS, SASTI, KOPUR, BAGIR, TOZ, CEVIR, GOZ1, GOZ2);
+        static readonly Dictionary<Durus, Durus> BEN_ES = BenEs(DIK, CENE, BOYUN, DONUS, SASTI, KOPUR, BAGIR, TOZ, CEVIR, GOZ1, GOZ2, GUL, YOK, YETER);
         static Dictionary<Durus, Durus> BenEs(params Durus[] l)
         {
             var r = new Dictionary<Durus, Durus> { { YAN, YAN_BEN } };
             foreach (var d in new[] { KAVUS, KOLLAR, RED, SANA, YAN }) { r[d] = new Durus(d == YAN ? YAN_BEN : d).Raket(-.45f, -.8f, .3f); }   // kavuşuk kolda raketin aşağı sarkar: ortada rakibin raketiyle üst üste binmesin
-            foreach (var d in l) { var y = new Durus(d); y.v[Durus.RX] += .12f; y.v[Durus.RX + 2] -= .1f; if (d != CEVIR) y.v[Durus.RY] += .7f; r[d] = y; }
+            foreach (var d in l) { var y = new Durus(d); y.v[Durus.RX] += d == CEVIR ? .12f : .24f; y.v[Durus.RX + 2] -= d == CEVIR ? .1f : .22f; if (d != CEVIR) y.v[Durus.RY] += .7f; r[d] = y; }
             return r;
         }
         public Durus BenDurus { get { Durus d; return BEN_ES.TryGetValue(ben, out d) ? d : ben; } }

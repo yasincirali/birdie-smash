@@ -555,7 +555,8 @@
 .afis-zemin { position: absolute; left: 0; right: 0; top: 0; height: 40%; }
 .buyuk-yazi .afis { opacity: 0.45; }
 .buyuk-yazi .vs { display: none; }
-.oyna-sahne { min-height: 260px; }   /* 2026-12-22 rekabet sahnesi: figürler büyüsün; Maça başla ve iki mod kartı 390 × 845'te hâlâ ilk ekranda */
+.oyna-sahne { min-height: 290px; }
+.genis .oyna-sahne { min-height: 330px; }   /* 2026-12-22 rekabet sahnesi: figürler büyüsün; Maça başla ve iki mod kartı 390 × 845'te hâlâ ilk ekranda */
 .oyna-sahne--bos { min-height: 140px; }   /* ilk açılış: afiş yok */
 .buyuk-yazi .oyna-sahne { min-height: 60px; }
 
@@ -619,7 +620,7 @@
 .kisa .ust-serit { min-height: 50px; }
 .kisa .sayfa-basi { min-height: 50px; }
 .kisa .oyna-icerik { padding-top: 4px; padding-bottom: 6px; }
-.kisa .oyna-sahne { min-height: 150px; }
+.kisa .oyna-sahne { min-height: 176px; }
 .kisa .marka { margin-top: 0; }
 .kisa .logo { width: 60px; height: 60px; }
 .kisa .marka-ad-gorsel { width: 190px; height: 52px; margin-top: 2px; margin-bottom: 0; }

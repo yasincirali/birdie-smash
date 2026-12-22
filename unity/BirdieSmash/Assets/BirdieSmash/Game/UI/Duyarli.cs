@@ -87,7 +87,11 @@ namespace BirdieSmash.Game
         {
             var sahne = oynaSahne; if (afisImg == null || vsYazi == null || sahne == null || sahne.panel == null || zemin == null) return;
             var z = zemin.worldBound; if (float.IsNaN(z.width) || z.width <= 1) return;
-            float ustAlt = (ust.resolvedStyle.display == DisplayStyle.None ? z.y : ust.worldBound.yMax) - z.y, plaka = sahne.worldBound.yMax - z.y, A = plaka - ustAlt;
+            float ustAlt = (ust.resolvedStyle.display == DisplayStyle.None ? z.y : ust.worldBound.yMax) - z.y, plaka = sahne.worldBound.yMax - z.y;
+            // Plaka sahnenin altına biner (USS .plaka--sahne eksi üst boşluk): sınır onun gerçek üst kenarı, platformun ön yayı kadar da pay.
+            // r587: ayaklar ve halka "Sıradaki maç" satırının üstündeydi.
+            var pl = sahne.parent != null && sahne.parent.IndexOf(sahne) + 1 < sahne.parent.childCount ? sahne.parent[sahne.parent.IndexOf(sahne) + 1] : null; if (pl != null && pl.worldBound.height > 1) plaka = Mathf.Min(plaka, pl.worldBound.yMin - z.y);
+            plaka -= .04f * (plaka - ustAlt); float A = plaka - ustAlt;
             var rt = root.afis != null ? root.afis.rt : null; float asp = rt != null && rt.height > 0 ? (float)rt.width / rt.height : .856f;
             if (K >= 1.35f || A < 120 || float.IsNaN(A))
             {   // büyük yazıda içerik kayar, afiş soluk süs (USS .buyuk-yazi): eski yüzde yerleşimi

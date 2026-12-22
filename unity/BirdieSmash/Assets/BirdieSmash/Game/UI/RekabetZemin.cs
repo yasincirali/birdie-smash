@@ -34,11 +34,11 @@ namespace BirdieSmash.Game
             Cizgi(m, ref n, cx, cy, 0, .9f, new Color(1, 1, 1, .5f), ys, ya); Cizgi(m, ref n, cx, cy, -26, 1.3f, Alfa(RZ_LIMON, .36f), ys, ya); Cizgi(m, ref n, cx, cy, -34, 1.3f, Alfa(RZ_LIMON, .2f), ys, ya);
             Cizgi(m, ref n, cx, cy, 26, 1.3f, Alfa(RZ_ORKIDE, .36f), ys, ya); Cizgi(m, ref n, cx, cy, 34, 1.3f, Alfa(RZ_ORKIDE, .2f), ys, ya);
             // platform: koyu elips ve iki renkli ince halka
-            float ey = rzUst + Afis.AYAK_CIZGI * h, ex = Mathf.Min(W * .47f, h * .62f), eb = h * .066f; ushort orta = n; Kose(m, ref n, cx, ey, RZ_PLATFORM); ushort hal = n;
+            float ey = rzUst + Afis.AYAK_CIZGI * h, ex = Mathf.Min(W * .47f, h * .62f), eb = h * .05f; ushort orta = n; Kose(m, ref n, cx, ey, RZ_PLATFORM); ushort hal = n;
             for (int i = 0; i <= RZ_DILIM; i++)
             {
                 float a = i / (float)RZ_DILIM * Mathf.PI * 2, c = Mathf.Cos(a), s = Mathf.Sin(a); var renk = Color.Lerp(RZ_LIMON, RZ_ORKIDE, Mathf.SmoothStep(0, 1, Mathf.Clamp01(c * 3 + .5f)));
-                Kose(m, ref n, cx + c * ex, ey + s * eb, RZ_PLATFORM); Kose(m, ref n, cx + c * (ex + 1.6f), ey + s * (eb + 1.6f), Alfa(renk, .8f));
+                Kose(m, ref n, cx + c * ex, ey + s * eb, RZ_PLATFORM); Kose(m, ref n, cx + c * (ex + 1.6f), ey + s * (eb + 1.6f), Alfa(renk, Mathf.Lerp(.8f, .4f, s)));
             }
             for (int i = 0; i < RZ_DILIM; i++)
             {

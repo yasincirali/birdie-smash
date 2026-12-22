@@ -1298,7 +1298,7 @@ namespace BirdieSmash.Game
             else if (Ayar.antrenman && UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.HepsiBitti) st = UstaYolu.Rakip(Ayar.ilerleme.Usta);
             else if (Ayar.antrenman) st = Match.KariyerRakip(Ayar.ilerleme.Siradaki());
             a.Ac(st, st != null ? Kit.Hex(Match.OpRenk(st, Ayar.FORMA)) : Color.white);
-            if (vsYazi != null) vsYazi.style.display = st != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (vsYazi != null) vsYazi.style.display = st != null && K < 1.35f ? DisplayStyle.Flex : DisplayStyle.None;
             if (afisZemin != null) afisZemin.style.display = DisplayStyle.Flex;
         }
 
