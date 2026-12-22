@@ -453,6 +453,11 @@ namespace BirdieSmash.Game
             float gosBoy = -1; bool gosAcik = false; IVisualElementScheduledItem gosSol = null;
             sv.verticalScroller.valueChanged += v =>
             {
+                // 2026-12-22 (yasin: "titreme var yazılarda"; ölçüm r564: sayfa dururken hiçbir yazı kıpırdamıyor, 60 ve 120 Hz'de 0 pt,
+                // ama kaydırırken yazıların %97'si ekran pikselinin arasına düşüyordu). Kayma ekran pikseline yuvarlanır: yazı her karede
+                // tam piksel adımıyla kayar, harf kenarları kare kare farklı örneklenip parıldamaz. Yuvarlanan değer bir kez daha gelir, geçer.
+                var pn = sv.panel; float pw = pn != null ? pn.visualTree.layout.width : 0, pp = pw > 1 ? Screen.width / pw : 0;   // panel noktası başına ekran pikseli (Duyarli ile aynı)
+                if (pp > 0 && !float.IsNaN(v)) { float yv = Mathf.Round(v * pp) / pp; if (Mathf.Abs(yv - v) > .001f) { sv.verticalScroller.value = yv; return; } }
                 Kalite.Hareket();   // parmak kalktıktan sonra süren eylemsiz kayma da yüksek hızda (Kalite)
                 float vh = sv.contentViewport.layout.height, ch = sv.contentContainer.layout.height, ust = sv.verticalScroller.highValue;
                 if (float.IsNaN(vh) || float.IsNaN(ch) || ch <= vh + 1 || ust <= 0) return;
