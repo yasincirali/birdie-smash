@@ -4,6 +4,7 @@
 //   · Döngü: son saniyeye sarılır, başa dönüşte çalmaya devam. · Kaynak dışarıdan durursa (arama, kulaklık) kaldığı yerden sürme.
 //   · Odak kaybı ve dönüşü. · Lisanslar sayfasında atıf (kare).
 using System.Collections;
+using System.IO;
 using UnityEngine;
 using BirdieSmash.Core;
 
@@ -16,7 +17,8 @@ namespace BirdieSmash.Game
             int hata = 0; System.Action<string, bool, string> yaz = (ad, tamam, ek) => { if (!tamam) hata++; rap.AppendLine("muzik " + (tamam ? "TAMAM" : "HATA") + " · " + ad + " · " + ek); };
             float t0 = Time.realtimeSinceStartup; while ((root.sfx == null || root.sfx.MuzikKaynagi == null) && Time.realtimeSinceStartup - t0 < 30) yield return null;
             var m = root.sfx != null ? root.sfx.MuzikKaynagi : null; if (m == null) { yaz("yükleme", false, "30 sn'de kaynak yok"); yield break; }
-            var c = m.clip; yaz("klip", c.length > 141 && c.length < 143.5f && c.channels == 2 && c.frequency == 44100 && c.loadType == AudioClipLoadType.CompressedInMemory && m.loop, c.length.ToString("0.00") + " sn, " + c.frequency + " Hz, " + c.channels + " kanal, " + c.loadType + ", döngü " + m.loop);
+            var c = m.clip; yaz("klip", c.length > 141 && c.length < 143.5f && c.channels == 2 && c.frequency == 44100 && c.loadType == AudioClipLoadType.Streaming && m.loop, c.length.ToString("0.00") + " sn, " + c.frequency + " Hz, " + c.channels + " kanal, " + c.loadType + ", döngü " + m.loop);
+            PaketOku(yaz, c.length);
             bool mz0 = Ayar.muzik, az0 = Ayar.muzikAz, ses0 = Ayar.ses; Ayar.antrenman = true; root.ui.SekmeAc(Sekme.Oyna);
 
             Ayar.ses = true; Ayar.muzik = true; Ayar.muzikAz = false; yield return Sure(6); int p0 = m.timeSamples; yield return Sure(1); int p1 = m.timeSamples;
@@ -45,6 +47,21 @@ namespace BirdieSmash.Game
             var lt = Resources.Load<TextAsset>("lisanslar"); yaz("atıf metni", lt != null && lt.text.Contains("Touch of Funk") && lt.text.Contains("CC BY 4.0"), "Resources/lisanslar.txt");
             foreach (var dl in new[] { "tr", "en" }) { Ayar.dil = dl; root.ui.Kirlet(); root.ui.LisansAc(); yield return Bekle(30); yield return Cek("muzik_lisans_" + dl); root.ui.Geri(); root.ui.Geri(); yield return Bekle(10); }
             Ayar.dil = "tr"; Ayar.muzik = mz0; Ayar.muzikAz = az0; Ayar.ses = ses0; rap.AppendLine("muzik toplam hata " + hata);
+        }
+        // Paketteki gerçek ses verisi: .resource dosyalarındaki FSB5 başlıkları (mod 15 = Vorbis). İçe aktarmanın kaliteyi düşürmediğinin kanıtı.
+        void PaketOku(System.Action<string, bool, string> yaz, float sn)
+        {
+            long enB = 0; uint mod = 0; string ad = "-";
+            foreach (var f in Directory.GetFiles(Application.dataPath, "*.resource", SearchOption.AllDirectories))
+            {
+                var b = File.ReadAllBytes(f);
+                for (int i = 0; i + 60 < b.Length; i++)
+                {
+                    if (b[i] != 'F' || b[i + 1] != 'S' || b[i + 2] != 'B' || b[i + 3] != '5') continue;
+                    long veri = System.BitConverter.ToUInt32(b, i + 20); if (veri > enB && i + veri <= b.Length) { enB = veri; mod = System.BitConverter.ToUInt32(b, i + 24); ad = Path.GetFileName(f); }
+                }
+            }
+            float kbit = enB * 8f / sn / 1000; yaz("paketteki bit hızı", mod == 15 && kbit > 256 && kbit < 420, kbit.ToString("0") + " kbit/sn, " + (enB / 1e6f).ToString("0.00") + " MB, mod " + mod + ", " + ad);
         }
         static bool Yakin(float a, float b) { return Mathf.Abs(a - b) < .01f; }
         IEnumerator Sure(float sn) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < sn) yield return null; }

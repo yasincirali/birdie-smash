@@ -28,7 +28,7 @@
 // 2026-10-30 menü müziği (Ar-Ge 30 Eki #1, yasin "1-2 yap"): yalnız menüde; maçta müzik yok (perde kapanırken söner, seyirci
 // yükselir). Ayrı "Müzik" çipi (tuytop_muzik, varsayılan açık); başka uygulama ses çalıyorsa başlamaz (iOS
 // secondaryAudioShouldBeSilencedHint). Hareketi azalt müziği etkilemez (hareket değil ses). 2026-12-22: kodla üretilen "Tüy Pop"
-// (yasin: "berbat") kalktı, yerine kayıt parça geldi: Resources/ses/menu_muzik.ogg, 142 sn dikişsiz döngü (tool/ses/muzik_dongu.py).
+// (yasin: "berbat") kalktı, yerine kayıt parça geldi: Resources/ses/menu_muzik.wav, 142 sn dikişsiz döngü (tool/ses/muzik_dongu.py).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -129,7 +129,7 @@ namespace BirdieSmash.Game
     {
         AudioSource src, trb, opSrc, yerSrc; readonly AudioSource[] vurusSrc = new AudioSource[4]; int vurusSira; AudioLowPassFilter suAlti; float suHedef = 22000; System.Random rnd = new System.Random(5); int seed = 11;
         AudioSource crowd; float crowdHedef; Swoosh swo;
-        // Menü müziği: Resources/ses/menu_muzik.ogg (2026-12-22, yasin "daha profesyonel bişey koyalım", seçimi "Touch of Funk", JMHBM, CC BY 4.0;
+        // Menü müziği: Resources/ses/menu_muzik.wav (2026-12-22, yasin "daha profesyonel bişey koyalım", seçimi "Touch of Funk", JMHBM, CC BY 4.0;
         // atıf Lisanslar ekranında). menude GameRoot'tan: menüdeyken ve perde menüyü örtmüyorken. Düzey .3: dosya -18 LUFS; telefon
         // hoparlöründe eski müzikle aynı yükseklikte, düğme sesleri üstünde kalır (ölçüm: ses/muzik/OKU.md).
         public System.Func<bool> menude; AudioSource muzik; ResourceRequest muzikIstek; float muzikDuzey, digerT; int muzikYer; bool muzikCalar, digerCaliyor;
@@ -669,7 +669,7 @@ namespace BirdieSmash.Game
         {
             if (muzik == null)
             {
-                // Sıkıştırılmış hâlde bellekte durur (Editor/MuzikAyar.cs), arka planda yüklenir; menünün ilk karesi beklemez.
+                // Diskten akar (Editor/MuzikAyar.cs: Streaming), arka planda açılır; menünün ilk karesi beklemez.
                 if (muzikIstek == null || !muzikIstek.isDone) return;
                 var c = muzikIstek.asset as AudioClip;
                 if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();

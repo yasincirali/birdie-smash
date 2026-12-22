@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Müzikten dikişsiz döngü: muzik_dongu.py girdi cikti.ogg --bpm 110 [--enaz 45] [--encok 100] [--lufs -18]
+"""Müzikten dikişsiz döngü: muzik_dongu.py girdi cikti.wav --bpm 110 [--enaz 45] [--encok 100] [--lufs -18]
 Ölçü sınırına oturan (a, b) çiftini, sınır çevresindeki tayf benzerliğiyle seçer (ya da --a/--b ile verilir); örnek düzeyinde hizalar, vuruşun hemen önünde 10 ms'de geçirir."""
 import argparse, json, re, subprocess, wave
 import numpy as np
 SR = 44100
 ap = argparse.ArgumentParser(); ap.add_argument('girdi'); ap.add_argument('cikti'); ap.add_argument('--bpm', type=float, required=True)
 ap.add_argument('--enaz', type=float, default=45); ap.add_argument('--encok', type=float, default=100); ap.add_argument('--lufs', type=float, default=-18)
-ap.add_argument('--a', type=float, help='döngü başı (sn), --b ile: arama yapılmaz, yalnız hizalanır'); ap.add_argument('--b', type=float); ap.add_argument('--eq', default='', help='ffmpeg süzgeci')
+ap.add_argument('--a', type=float, help='döngü başı (sn), --b ile: arama yapılmaz, yalnız hizalanır'); ap.add_argument('--b', type=float); ap.add_argument('--q', type=float, default=9); ap.add_argument('--eq', default='', help='ffmpeg süzgeci')
 A = ap.parse_args()
 def coz(p):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
@@ -61,14 +61,18 @@ if A.eq:
     # süzgeç döngü üstünde koşar: üç tur çalınır, ortadaki alınır, dikişte süzgeç geçişi kalmaz
     r = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f64le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', A.eq, '-f', 'f32le', '-ar', str(SR), '-'], input=np.concatenate([y[-SR * 4:], y, y[:SR * 4]]).astype('<f8').tobytes(), capture_output=True, check=True).stdout
     y = np.frombuffer(r, np.float32).reshape(-1, 2).astype(np.float64)[SR * 4:SR * 4 + len(y)]
+TITRE = np.random.default_rng(7)
 def yaz(p, z):
-    with wave.open(p, 'wb') as h: h.setnchannels(2); h.setsampwidth(2); h.setframerate(SR); h.writeframes((np.clip(z, -1, 1) * 32767).astype('<i2').tobytes())
+    with wave.open(p, 'wb') as h: h.setnchannels(2); h.setsampwidth(2); h.setframerate(SR); h.writeframes(np.clip(np.round(z * 32767 + TITRE.triangular(-1, 0, 1, z.shape)), -32768, 32767).astype('<i2').tobytes())   # üçgen titreme: 16 bite iniş bozulma bırakmaz
 def olc(p):
     e = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
     j = json.loads(re.search(r'\{[^{}]*\}\s*$', e.strip()).group()); return float(j['input_i']), float(j['input_tp']), float(j['input_lra'])
 import tempfile, os
 g = tempfile.mkdtemp(); yaz(g + '/a.wav', y); I, tp, lra = olc(g + '/a.wav'); kz = min(A.lufs - I, -1.5 - tp); y *= 10 ** (kz / 20); yaz(g + '/b.wav', y)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', g + '/b.wav', '-map_metadata', '-1', '-c:a', 'libvorbis', '-q:a', '4', A.cikti], check=True)
+# .wav: kayıpsız döngü (depoya bu girer; tek kayıplı adım Unity'nin içe aktarmasıdır, Editor/MuzikAyar.cs). .ogg: dinletme kopyası.
+if A.cikti.endswith('.wav'):
+    import shutil; shutil.copyfile(g + '/b.wav', A.cikti)
+else: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', g + '/b.wav', '-map_metadata', '-1', '-c:a', 'libvorbis', '-q:a', str(A.q), A.cikti], check=True)
 I2, tp2, _ = olc(A.cikti); c = coz(A.cikti)
 SP = np.abs(np.fft.rfft(y.mean(1))) ** 2; ff = np.fft.rfftfreq(len(y), 1 / SR)
 dik = np.abs(y[0] - y[-1]).max(); tipk = np.percentile(np.abs(np.diff(y, axis=0)), 99.9)
