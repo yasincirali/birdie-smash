@@ -59,6 +59,13 @@ namespace BirdieSmash.Game
         // karışır, hata dik duran figürde değil hamle, sıçrama ve kaldırılan kolda çıkar. Her klip için üst sıra tam, alt sıra sade
         // ağ; silüet örtüşmesi (kesişim/birleşim) en kötü fazdan rapora yazılır. Kortun 700 m dışında, düz zeminde: arka plan karışmaz.
         static readonly string[] PF_POZ = { "serve", "serve_gec", "serve_bh", "smash", "jump", "kill", "net", "net_spin", "net_capraz", "bh_net", "lunge", "bh_lunge", "bh_kill", "run", "split", "chasse_r", "geri_r" };
+        // Açık kamera iki tam kare çizer, sonra okunur: deri hesabı karenin kendi akışında yapılır. Elle Render(), ağın ya da pozun değiştiği
+        // karede eski deriyi çizer ya da gövdeyi düşürür (r597, r613).
+        IEnumerator PfCek(Camera c, RenderTexture rt, Texture2D kare)
+        {
+            c.targetTexture = rt; c.enabled = true; yield return new WaitForEndOfFrame(); yield return new WaitForEndOfFrame(); c.enabled = false;
+            var once = RenderTexture.active; RenderTexture.active = rt; kare.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); kare.Apply(); RenderTexture.active = once; c.targetTexture = null;
+        }
         IEnumerator PfUzakPoz(string tip)
         {
             const int N = 6, EN = 300, BOY = 380; var g = new GameObject("pf_poz"); var renk = Kit.Hex("#ff7a3a");
@@ -69,15 +76,15 @@ namespace BirdieSmash.Game
             var rt = new RenderTexture(EN, BOY, 24, RenderTextureFormat.ARGB32); var kare = new Texture2D(EN, BOY, TextureFormat.RGB24, false);
             foreach (var clip in PF_POZ)
             {
-                adim = "poz " + tip + " " + clip; yield return new WaitForEndOfFrame();
+                adim = "poz " + tip + " " + clip;
                 var serit = new Texture2D(EN * N, BOY * 2, TextureFormat.RGB24, false); float enKotu = 1, top = 0; int kotuFaz = 0;
                 for (int i = 0; i < N; i++)
                 {
                     float ph = (i + .5f) / N; Color32[] tam = null;
                     for (int k = 0; k < 2; k++)
                     {
-                        yield return null; pv.Uzak(k == 1); pv.ShowPoz(pos, 0, clip, ph); c.targetTexture = rt; c.Render(); c.targetTexture = null;
-                        var once = RenderTexture.active; RenderTexture.active = rt; kare.ReadPixels(new Rect(0, 0, EN, BOY), 0, 0); RenderTexture.active = once; var px = kare.GetPixels32(); serit.SetPixels32(i * EN, (1 - k) * BOY, EN, BOY, px);
+                        pv.Uzak(k == 1); pv.ShowPoz(pos, 0, clip, ph); yield return PfCek(c, rt, kare);
+                        var px = kare.GetPixels32(); serit.SetPixels32(i * EN, (1 - k) * BOY, EN, BOY, px);
                         if (k == 0) { tam = px; continue; }
                         int kes = 0, bir = 0;
                         for (int q = 0; q < px.Length; q++) { bool a = tam[q].g > 24 || tam[q].r < 230 || tam[q].b < 230, b = px[q].g > 24 || px[q].r < 230 || px[q].b < 230; if (a && b) kes++; if (a || b) bir++; }
@@ -93,7 +100,8 @@ namespace BirdieSmash.Game
         void PfKapat(PlayerView pv) { pv.IfadeTemizle(); if (!pv.Ifade("kirp_sol", 1)) pv.YuzZorla(1, 0, 0); else pv.Ifade("kirp_sag", 1); }
         IEnumerator PfUzakGoz()
         {
-            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); float olc0 = 0;
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); float olc0 = 0; var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.cullingMask = ~(1 << 5); c.fieldOfView = 40; c.aspect = 1;
+            var rt = new RenderTexture(400, 400, 24, RenderTextureFormat.ARGB32); var kare = new Texture2D(400, 400, TextureFormat.RGB24, false);
             foreach (var kv in new[] { "oyuncak|atlet", "oyuncak|kadin", "oyuncak|guclu", "oyuncak|uzun", "kedi|", "tavsan|", "hamambocegi|", "panda|", "robot|" })
             {
                 var a = kv.Split('|'); if (a[0] != "oyuncak" && !Ayar.ModelVar(a[0])) continue; string ad = a[0] + (a[1] != "" ? "_" + a[1] : ""); adim = "goz " + ad;
@@ -104,10 +112,11 @@ namespace BirdieSmash.Game
                 {
                     pv.Uzak(k == 1); PfKapat(pv); yield return null; int anahtar = 0, agN = 0, sade = 0;
                     foreach (var r in pv.GetComponentsInChildren<SkinnedMeshRenderer>(false)) { var m = r.sharedMesh; if (m == null) continue; if (m.blendShapeCount > 0) { agN++; anahtar += m.blendShapeCount; } if (m.name.Contains("_uzak")) sade++; }
-                    s += (k == 0 ? " · tam: " : " · sade: ") + "anahtarlı ağ " + agN + " anahtar " + anahtar + " sade ağ " + sade; yield return YakinNokta("akici_goz_" + ad + (k == 0 ? "_tam" : "_sade"), yp, yon, 400, 400);
+                    s += (k == 0 ? " · tam: " : " · sade: ") + "anahtarlı ağ " + agN + " anahtar " + anahtar + " sade ağ " + sade; cg.transform.position = yp + yon; cg.transform.LookAt(yp); yield return PfCek(c, rt, kare); File.WriteAllBytes(Path.Combine(dir, "akici_goz_" + ad + (k == 0 ? "_tam" : "_sade") + ".png"), kare.EncodeToPNG());
                 }
                 rap.AppendLine(s); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Destroy(g); yield return null;
             }
+            Destroy(cg); Destroy(kare); rt.Release(); Destroy(rt);
         }
         // Uzak model kısa turu (`ekran/kisa-uzak-*` → `-bskip uzak`): perf turunun tamamı 50 dakika sürüyor, burada yalnız sade ağ var. Aynı
         // rallide sade ağ kapalı ve açık yük, aynı karede iki hâl yakından, sonra iki Sprint'te poz şeritleri.
