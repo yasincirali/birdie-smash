@@ -35,3 +35,19 @@ python3 -I tool/karakter/sprint/bas_gir.py <once.fbx> <sonra.fbx> <MODEL_clips.j
   ölçeklenip aynı itmeyle eklendi (BotMac: her saç her tip FBX'inde).
 - **Bant ölçüsü** `_clips.json` `bant`: dz .0123, df -.0004, r .1342 (yeni bant); elips oranları yeni baş + kısa saçtan, eski ölçümün
   aynı yöntemle saklanan değere oranıyla düzeltildi (yan .944, üst 1.052, ön 1.058, arka 1.148).
+
+## Saç ve kaplama kalitesi (2026-12-22, yasin TF 289: "saç kaplamasında sorun var, kalite çok düşük")
+
+```bash
+python3 -I tool/karakter/sprint/sac_doku.py /tmp/sp <eski oyuncak_sac.png>       # oyuncak_sprint_sac(.png, _renk, _n) + oyuncak_sac 512
+python3 -I tool/karakter/sprint/baski.py BS_BaseColor.png /tmp/sp                # oyuncak_baski.png (amblem, göğüs çizgisi, sırt çizgisi)
+python3 -I tool/karakter/sprint/kalite.py <oyuncak.fbx> <sprint.glb> /tmp/sp/oyuncak.fbx /tmp/sp/rapor.json
+python3 -I tool/karakter/sprint/tip_sac.py <TIP.fbx> /tmp/sp/oyuncak.fbx /tmp/sp/TIP.fbx 0 0 0     # guclu, uzun; eski Sprint saçını kendisi siler (kadın tipi ayrı geliyor)
+```
+- **Neden kötüydü:** saç UV'si atlasın düz renk hücresindeydi (tutam başına ~20×30 px, ASTC 6×6'da 3×5 blok). `fbx.py` GLB'nin UV/normal
+  dikişinde ayrılmış köşelerini kaynaştırmadan sadeleştirmişti: yaka, etek, şort, bacak, ayakkabı ve saç yırtıktı.
+- **`kalite.py`:** önce kaynaştırır, sonra sadeleştirir (kıyı, UV dikişi ve rol sınırı korunur), normali tam ağdan aktarır. Ayakkabıda yalnız
+  düz yüzler birleşir (ince katmanlar çökertmede iç içe giriyordu). ~19k → ~34k üçgen, GPU köşesi 15,5k → 22,5k.
+- **`sac_kur.py`:** tutam, kabuk ve kütleyi eğriyle sıklaştırır; UV tutam boyunca, aynalı (dikişsiz). Malzeme adı `sp_sac`.
+- **Unity:** `PlayerView.SprintSacMalzeme` (gri × seçilen renk; seçim yoksa `_renk`), `BaskiMalzeme` (formanın üstüne ikinci malzeme, Standard cutout).
+- `fbx.py` çıktısı artık ara adımdır: sıfırdan üretimde `fbx.py` → `bilek_onar.py` → `kalite.py` → `tip_sac.py`.
