@@ -46,7 +46,7 @@ namespace BirdieSmash.Game
         {
             get
             {
-                string u = gez.Ust; if (u == Gezinti.SEVIYE) return "Seviye yolu"; if (u == Gezinti.GELISIM) return "Gelişim"; if (u == Gezinti.AYAR) return "Ayarlar"; if (u == Gezinti.NASIL) return "Nasıl oynanır"; if (u == Gezinti.LISANS) return "Lisanslar"; if (u == Gezinti.HIZLI) return "Hızlı maç"; if (u == Gezinti.KART) return "Maç kartı"; if (u == Gezinti.YUVA) return "Yuva"; if (u == Gezinti.ANTRENMAN) return "Antrenman"; if (u == Gezinti.DRIL) return "Görev kartı"; if (u == Gezinti.GUNLUK) return "Günün maçı"; if (u == Gezinti.SEC) return "Oyuncunu seç"; if (u == Gezinti.ARKADAS) return "Çevrimiçi"; if (u == Gezinti.HAREKET) return "Nasıl oynamak istersin?"; if (u == Gezinti.DUKKAN) return "Tüy dükkânı";
+                string u = gez.Ust; if (u == Gezinti.SEVIYE) return "Seviye yolu"; if (u == Gezinti.GELISIM) return "Gelişim"; if (u == Gezinti.AYAR) return "Ayarlar"; if (u == Gezinti.DIGER) return "Diğer modlar"; if (u == Gezinti.NASIL) return "Nasıl oynanır"; if (u == Gezinti.LISANS) return "Lisanslar"; if (u == Gezinti.HIZLI) return "Hızlı maç"; if (u == Gezinti.KART) return "Maç kartı"; if (u == Gezinti.YUVA) return "Yuva"; if (u == Gezinti.ANTRENMAN) return "Antrenman"; if (u == Gezinti.DRIL) return "Görev kartı"; if (u == Gezinti.GUNLUK) return "Günün maçı"; if (u == Gezinti.SEC) return "Oyuncunu seç"; if (u == Gezinti.ARKADAS) return "Çevrimiçi"; if (u == Gezinti.HAREKET) return "Nasıl oynamak istersin?"; if (u == Gezinti.DUKKAN) return "Tüy dükkânı";
                 if (gez.sekme == Sekme.Soyunma) return root.vitrin.hedefGec >= 1 ? "Raket tezgâhı" : "Dolap";
                 if (gez.sekme == Sekme.Atolye) return "Atölye";
                 return gez.sekme == Sekme.Kariyer ? "Kariyer" : gez.sekme == Sekme.Profil ? "Profil" : "Menü";
@@ -371,7 +371,7 @@ namespace BirdieSmash.Game
             SekmeBekleBitir();   // 2026-12-14 (B3): ilk "Oyuncunu seç" kapandıysa sekme çubuğu belirir
             var s = gez.sekme; string ustS = gez.Ust; bool tamSayfa = ustS != null && !Gezinti.AltSayfa(ustS);
             // Yığındaki son tam sayfa (alt sayfa açıkken altında duran)
-            string tam = null; if (tamSayfa) tam = ustS; else if (gez.Derinlik > 1) tam = gez.Acik(Gezinti.LISANS) ? Gezinti.LISANS : gez.Acik(Gezinti.NASIL) ? Gezinti.NASIL : gez.Acik(Gezinti.AYAR) ? Gezinti.AYAR : gez.Acik(Gezinti.ANTRENMAN) ? Gezinti.ANTRENMAN : null;
+            string tam = null; if (tamSayfa) tam = ustS; else if (gez.Derinlik > 1) tam = gez.Acik(Gezinti.LISANS) ? Gezinti.LISANS : gez.Acik(Gezinti.NASIL) ? Gezinti.NASIL : gez.Acik(Gezinti.AYAR) ? Gezinti.AYAR : gez.Acik(Gezinti.ANTRENMAN) ? Gezinti.ANTRENMAN : gez.Acik(Gezinti.DIGER) ? Gezinti.DIGER : null;
             // 2026-12-04 (yasin, menü son taraması: "Tüy dükkanına gidince altta seçili sekmeyi kaldır, geri gelince previous state
             // gelmeli"): üst çubuktan açılan Tüy dükkânı ve Ayarlar hiçbir sekmenin sayfası değil; altta sekme seçili görünmesi
             // (ör. Atölye) dükkânı o sekmenin altında sanıyordu. Bu sayfalarda çubukta seçim ve kapsül yok; gez.sekme değişmez,
@@ -1059,7 +1059,9 @@ namespace BirdieSmash.Game
             // taslağını seçti: "bu olsun"): tribünlü painter2D sahnenin yerine illüstrasyon. Dosya adı ilk seçimden kaldı. Yalnız arka katman: yazı, karakter, kart ve düğme kodda kalır (görsel üretim kuralı, 2026-11-29). Görsel
             // ChatGPT'de üretildi (API kredisi yoktu), Resources/ui/oyna_gunduz_salon.jpg; yoksa eski çizim aynen çalışır.
             // Aynı dikdörtgeni paylaşır (ZeminYerlestir) ve "kort-zemin" sınıfını taşır ki büyük yazıda aynı soluklaşma uygulansın.
-            var gs = Resources.Load<Texture2D>("ui/oyna_gunduz_salon");
+            // 2026-12-22 Konsept 03 faz 1: Oyna arkası gece arenası (yasin'in GPT çizimi, k3_arena; konsept 01'in koyu stadyumu).
+            // Yoksa eski gündüz salonu.
+            var gs = K3Gorsel("k3_arena") ?? Resources.Load<Texture2D>("ui/oyna_gunduz_salon");
             // 2026-11-29 inceleme (fikir 12:06 #7): görsel opak; altındaki salon ışığı ve gizli painter kort her açılışta kurulup
             // boyutlanıyordu (yarım ekran boş overdraw). Görsel varken ikisi kurulmaz; ZeminYerlestir null'a bakıyor.
             if (gs == null) { salonIsik = new Image { image = Ikonlar.Isik, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(1, 1, 1, .22f) }; salonIsik.AddToClassList("salon-isik"); salonIsik.pickingMode = PickingMode.Ignore; zemin.Add(salonIsik); }
@@ -1390,7 +1392,7 @@ namespace BirdieSmash.Game
         void SayfaKur(string s)
         {
             sayfa.Clear();
-            if (s == Gezinti.AYAR) AyarlarKur(sayfa); else if (s == Gezinti.NASIL) NasilKur(sayfa); else if (s == Gezinti.LISANS) LisansKur(sayfa); else if (s == Gezinti.ANTRENMAN) AntrenmanKur(sayfa); else if (s == Gezinti.DUKKAN) DukkanKur(sayfa);
+            if (s == Gezinti.AYAR) AyarlarKur(sayfa); else if (s == Gezinti.NASIL) NasilKur(sayfa); else if (s == Gezinti.LISANS) LisansKur(sayfa); else if (s == Gezinti.ANTRENMAN) AntrenmanKur(sayfa); else if (s == Gezinti.DUKKAN) DukkanKur(sayfa); else if (s == Gezinti.DIGER) DigerKur(sayfa);
         }
 
         // 2026-11-19 inceleme (fikir 17:07 #3, yasin "düğme tıklamaları standart"): dokunuş geri bildirimi bileşende (Dugme/Cip/ham
