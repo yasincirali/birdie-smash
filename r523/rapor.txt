@@ -1,0 +1,610 @@
+prof · compute True · gpu llvmpipe (LLVM 22.1.2, 256 bits) · OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+prof işaret 2132
+prof açılış kariyer1 · en uzun kare 3381 ms (sıra 1)
+      52.7 ms Internal/Idle
+      34.4 ms Render/CPU Total Frame Time
+      34.4 ms Render/CPU Main Thread Frame Time
+      25.9 ms Render/CPU Render Thread Frame Time
+      25.7 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      25.0 ms Internal/Semaphore.WaitForSignal
+      16.0 ms Render/Camera.Render
+      10.2 ms Render/Graphics.Blit
+      10.2 ms Render/Camera.ImageEffects
+      10.1 ms Render/RenderTexture.ResolveAA
+      8.2 ms Render/Gfx.PresentFrame
+      1.4 ms Render/UpdateDepthTexture
+      1.4 ms Render/DepthPass.Job
+      1.2 ms Render/MeshSkinning.Skin
+      1.2 ms GC/GC.Collect
+      1.0 ms VSync/TimeUpdate.WaitForLastPresentationAndUpdateTime
+      1.0 ms VSync/WaitForTargetFPS
+      1.0 ms GC/GarbageCollector.CollectIncremental
+      0.7 ms UI Render/UI.RenderOverlays
+      0.7 ms Render/UIR.DrawChain
+      0.6 ms Render/UIR.DrawRanges
+      0.3 ms Gui/GUI.Repaint
+      0.3 ms Render/RenderForward.RenderLoopJob
+      0.2 ms Audio/Audio.Thread
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/FinalizeUpdateRendererBoundingVolumes
+      0.2 ms Render/UpdateRendererBoundingVolumes
+      0.1 ms Render/PutGeometryJobFence
+prof işaret 2132
+prof açılış kupa1 · en uzun kare 1833 ms (sıra 1)
+      35.8 ms Internal/Idle
+      16.7 ms Render/CPU Total Frame Time
+      11.5 ms VSync/TimeUpdate.WaitForLastPresentationAndUpdateTime
+      11.5 ms VSync/WaitForTargetFPS
+      9.3 ms Render/RenderLoop
+      5.1 ms Render/Gfx.PresentFrame
+      4.4 ms Render/CPU Render Thread Frame Time
+      3.3 ms Render/Camera.Render
+      3.2 ms Render/Graphics.Blit
+      3.1 ms Render/Camera.ImageEffects
+      3.1 ms Render/RenderTexture.ResolveAA
+      2.9 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      2.9 ms Internal/Semaphore.WaitForSignal
+      0.8 ms Render/CPU Main Thread Frame Time
+      0.8 ms UI Render/UI.RenderOverlays
+      0.7 ms Render/UIR.DrawChain
+      0.7 ms Render/MeshSkinning.Skin
+      0.6 ms Render/UIR.DrawRanges
+      0.4 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      0.4 ms Gui/GUI.Repaint
+      0.2 ms Memory/GC.Alloc
+      0.2 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.1 ms Render/Gfx.DrawDynamic
+      0.1 ms PlayerLoop/PostLateUpdate.UpdateAllRenderers
+      0.1 ms Render/FinalizeUpdateRendererBoundingVolumes
+      0.1 ms Render/SkinnedMeshFinalizeUpdate
+      0.1 ms PlayerLoop/UIEvents.CanvasManagerRenderOverlays
+      0.1 ms Render/Drawing
+prof işaret 2132
+prof açılış profil1 · en uzun kare 994 ms (sıra 1)
+      38.9 ms Internal/Idle
+      16.7 ms Render/CPU Total Frame Time
+      11.6 ms VSync/TimeUpdate.WaitForLastPresentationAndUpdateTime
+      11.6 ms VSync/WaitForTargetFPS
+      9.1 ms Render/RenderLoop
+      5.1 ms Render/Gfx.PresentFrame
+      4.1 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      4.1 ms Internal/Semaphore.WaitForSignal
+      4.1 ms Render/CPU Render Thread Frame Time
+      3.1 ms Render/Camera.Render
+      3.0 ms Render/Graphics.Blit
+      2.9 ms Render/Camera.ImageEffects
+      2.9 ms Render/RenderTexture.ResolveAA
+      1.4 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      1.3 ms Gui/GUI.Repaint
+      1.2 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      1.1 ms Render/Material.SetPassFast
+      0.8 ms UI Render/UI.RenderOverlays
+      0.7 ms Render/CPU Main Thread Frame Time
+      0.7 ms Render/UIR.DrawChain
+      0.6 ms Render/UIR.DrawRanges
+      0.6 ms Render/MeshSkinning.Skin
+      0.2 ms Memory/GC.Alloc
+      0.1 ms Render/Gfx.DrawDynamic
+      0.1 ms Render/Drawing
+      0.1 ms PlayerLoop/UIEvents.CanvasManagerRenderOverlays
+      0.1 ms Render/FinalizeUpdateRendererBoundingVolumes
+      0.1 ms Render/Render.OpaqueGeometry
+prof işaret 2132
+prof açılış diger1 · en uzun kare 756 ms (sıra 1)
+      38.9 ms Internal/Idle
+      16.7 ms Render/CPU Total Frame Time
+      12.6 ms VSync/TimeUpdate.WaitForLastPresentationAndUpdateTime
+      12.6 ms VSync/WaitForTargetFPS
+      9.3 ms Render/RenderLoop
+      5.4 ms Render/Gfx.PresentFrame
+      4.2 ms Render/CPU Render Thread Frame Time
+      4.0 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      4.0 ms Internal/Semaphore.WaitForSignal
+      3.1 ms Render/Camera.Render
+      2.9 ms Render/Graphics.Blit
+      2.9 ms Render/Camera.ImageEffects
+      2.9 ms Render/RenderTexture.ResolveAA
+      0.8 ms Render/CPU Main Thread Frame Time
+      0.7 ms UI Render/UI.RenderOverlays
+      0.7 ms Render/UIR.DrawChain
+      0.6 ms Render/UIR.DrawRanges
+      0.6 ms Render/MeshSkinning.Skin
+      0.4 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      0.3 ms Gui/GUI.Repaint
+      0.2 ms Memory/GC.Alloc
+      0.2 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.1 ms PlayerLoop/PostLateUpdate.UIElementsRepaintPanels
+      0.1 ms Render/Gfx.DrawDynamic
+      0.1 ms Render/Drawing
+      0.1 ms PlayerLoop/UIEvents.CanvasManagerRenderOverlays
+      0.1 ms Render/FinalizeUpdateRendererBoundingVolumes
+      0.1 ms Render/Render.OpaqueGeometry
+prof işaret 2132
+prof açılış oyna1 · en uzun kare 39 ms (sıra 3)
+      91.0 ms Internal/Idle
+      36.8 ms Render/CPU Total Frame Time
+      36.8 ms Render/CPU Main Thread Frame Time
+      30.5 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      29.7 ms Internal/Semaphore.WaitForSignal
+      25.3 ms Render/CPU Render Thread Frame Time
+      20.4 ms Render/Camera.Render
+      10.0 ms Render/Graphics.Blit
+      10.0 ms Render/Camera.ImageEffects
+      9.9 ms Render/RenderTexture.ResolveAA
+      8.3 ms Render/Gfx.PresentFrame
+      1.3 ms Render/MeshSkinning.Skin
+      1.0 ms UI Render/UI.RenderOverlays
+      0.8 ms Render/UIR.DrawChain
+      0.7 ms Render/UIR.DrawRanges
+      0.5 ms Render/UpdateDepthTexture
+      0.4 ms Render/DepthPass.Job
+      0.3 ms Render/ScheduleGeometryJobs
+      0.3 ms Gui/GUI.Repaint
+      0.3 ms Render/RenderForward.RenderLoopJob
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/FinalizeUpdateRendererBoundingVolumes
+      0.2 ms Audio/Audio.Thread
+      0.2 ms Render/UpdateRendererBoundingVolumes
+      0.2 ms Render/SkinnedMeshFinalizeUpdate
+      0.1 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.1 ms Render/Gfx.DrawDynamic
+      0.1 ms PlayerLoop/UIEvents.CanvasManagerRenderOverlays
+prof işaret 2132
+prof açılış kariyer2 · en uzun kare 519 ms (sıra 1)
+      95.7 ms Internal/Idle
+      34.3 ms Render/CPU Total Frame Time
+      34.2 ms Render/CPU Main Thread Frame Time
+      32.1 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      31.2 ms Internal/Semaphore.WaitForSignal
+      26.1 ms Render/CPU Render Thread Frame Time
+      22.0 ms Render/Camera.Render
+      10.4 ms Render/Graphics.Blit
+      10.4 ms Render/Camera.ImageEffects
+      10.3 ms Render/RenderTexture.ResolveAA
+      8.4 ms Render/Gfx.PresentFrame
+      1.3 ms Render/MeshSkinning.Skin
+      0.8 ms UI Render/UI.RenderOverlays
+      0.8 ms Render/UIR.DrawChain
+      0.7 ms Render/UIR.DrawRanges
+      0.4 ms Render/UpdateDepthTexture
+      0.4 ms Render/ScheduleGeometryJobs
+      0.3 ms Gui/GUI.Repaint
+      0.3 ms Render/RenderForward.RenderLoopJob
+      0.3 ms Render/FinalizeUpdateRendererBoundingVolumes
+      0.2 ms Render/SkinnedMeshFinalizeUpdate
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/UpdateRendererBoundingVolumes
+      0.1 ms Render/Gfx.DrawDynamic
+      0.1 ms Render/BatchRenderer.RenderSingle
+      0.1 ms Audio/Audio.Thread
+      0.1 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.1 ms Render/Culling
+prof işaret 2132
+prof açılış kupa2 · en uzun kare 17 ms (sıra 21)
+      30.8 ms Internal/Idle
+      16.7 ms Render/CPU Total Frame Time
+      9.7 ms Render/RenderLoop
+      9.5 ms VSync/TimeUpdate.WaitForLastPresentationAndUpdateTime
+      9.5 ms VSync/WaitForTargetFPS
+      5.2 ms Render/Gfx.PresentFrame
+      4.3 ms Render/CPU Render Thread Frame Time
+      3.7 ms Render/Camera.Render
+      3.5 ms Render/Graphics.Blit
+      3.4 ms Render/Camera.ImageEffects
+      3.4 ms Render/RenderTexture.ResolveAA
+      2.5 ms GC/GC.Collect
+      0.8 ms UI Render/UI.RenderOverlays
+      0.8 ms Render/UIR.DrawChain
+      0.7 ms Render/CPU Main Thread Frame Time
+      0.7 ms Render/UIR.DrawRanges
+      0.6 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      0.6 ms Internal/Semaphore.WaitForSignal
+      0.5 ms Render/MeshSkinning.Skin
+      0.5 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      0.3 ms Gui/GUI.Repaint
+      0.2 ms Memory/GC.Alloc
+      0.2 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.1 ms PlayerLoop/UIEvents.CanvasManagerRenderOverlays
+      0.1 ms Render/Drawing
+      0.1 ms Scripts/Panel.Render.PanelSettings
+      0.1 ms Render/Gfx.DrawDynamic
+      0.1 ms Render/Render.OpaqueGeometry
+prof işaret 2132
+prof açılış profil2 · en uzun kare 17 ms (sıra 21)
+      25.8 ms Internal/Idle
+      16.7 ms Render/CPU Total Frame Time
+      12.6 ms VSync/TimeUpdate.WaitForLastPresentationAndUpdateTime
+      12.6 ms VSync/WaitForTargetFPS
+      9.6 ms Render/RenderLoop
+      5.1 ms Render/Gfx.PresentFrame
+      4.2 ms Render/CPU Render Thread Frame Time
+      3.6 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      3.6 ms Internal/Semaphore.WaitForSignal
+      3.6 ms Render/Camera.Render
+      3.4 ms Render/Graphics.Blit
+      3.4 ms Render/Camera.ImageEffects
+      3.3 ms Render/RenderTexture.ResolveAA
+      0.8 ms Render/CPU Main Thread Frame Time
+      0.8 ms UI Render/UI.RenderOverlays
+      0.7 ms Render/UIR.DrawChain
+      0.7 ms Render/MeshSkinning.Skin
+      0.6 ms Render/UIR.DrawRanges
+      0.4 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      0.3 ms Gui/GUI.Repaint
+      0.2 ms Memory/GC.Alloc
+      0.1 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.1 ms Render/Gfx.DrawDynamic
+      0.1 ms PlayerLoop/UIEvents.CanvasManagerRenderOverlays
+      0.1 ms PlayerLoop/PostLateUpdate.UpdateAllRenderers
+      0.1 ms Scripts/Panel.Render.PanelSettings
+      0.1 ms Audio/Audio.Thread
+      0.1 ms Render/Drawing
+prof işaret 2132
+prof açılış diger2 · en uzun kare 17 ms (sıra 6)
+      38.9 ms Internal/Idle
+      16.7 ms Render/CPU Total Frame Time
+      11.4 ms VSync/TimeUpdate.WaitForLastPresentationAndUpdateTime
+      11.4 ms VSync/WaitForTargetFPS
+      9.0 ms Render/RenderLoop
+      4.6 ms Render/Gfx.PresentFrame
+      4.2 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      4.2 ms Internal/Semaphore.WaitForSignal
+      3.9 ms Render/CPU Render Thread Frame Time
+      3.4 ms Render/Camera.Render
+      3.2 ms Render/Graphics.Blit
+      3.2 ms Render/Camera.ImageEffects
+      3.1 ms Render/RenderTexture.ResolveAA
+      1.6 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      1.4 ms Gui/GUI.Repaint
+      1.3 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      1.0 ms UI Render/UI.RenderOverlays
+      0.9 ms Render/UIR.DrawChain
+      0.9 ms Render/UIR.DrawRanges
+      0.8 ms Render/CPU Main Thread Frame Time
+      0.5 ms Render/MeshSkinning.Skin
+      0.2 ms Memory/GC.Alloc
+      0.1 ms Render/FinalizeUpdateRendererBoundingVolumes
+      0.1 ms Render/Gfx.DrawDynamic
+      0.1 ms PlayerLoop/UIEvents.CanvasManagerRenderOverlays
+      0.1 ms Audio/Audio.Thread
+      0.1 ms Render/Drawing
+      0.1 ms Render/SkinnedMeshFinalizeUpdate
+prof işaret 2132
+prof açılış oyna2 · en uzun kare 39 ms (sıra 7)
+      61.0 ms Internal/Idle
+      33.2 ms Render/CPU Total Frame Time
+      33.2 ms Render/CPU Main Thread Frame Time
+      28.4 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      27.7 ms Internal/Semaphore.WaitForSignal
+      25.2 ms Render/CPU Render Thread Frame Time
+      18.4 ms Render/Camera.Render
+      10.0 ms Render/Graphics.Blit
+      9.9 ms Render/Camera.ImageEffects
+      9.8 ms Render/RenderTexture.ResolveAA
+      8.2 ms Render/Gfx.PresentFrame
+      2.6 ms Render/UpdateDepthTexture
+      2.6 ms GC/GC.Collect
+      2.5 ms Render/DepthPass.Job
+      2.2 ms VSync/TimeUpdate.WaitForLastPresentationAndUpdateTime
+      2.2 ms VSync/WaitForTargetFPS
+      2.2 ms GC/GarbageCollector.CollectIncremental
+      1.1 ms Render/MeshSkinning.Skin
+      0.9 ms UI Render/UI.RenderOverlays
+      0.8 ms Render/UIR.DrawChain
+      0.7 ms Render/UIR.DrawRanges
+      0.3 ms Render/RenderForward.RenderLoopJob
+      0.3 ms Gui/GUI.Repaint
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/FinalizeUpdateRendererBoundingVolumes
+      0.2 ms Audio/Audio.Thread
+      0.2 ms Render/SkinnedMeshFinalizeUpdate
+      0.2 ms Render/UpdateRendererBoundingVolumes
+prof işaret 2134
+prof ralli · kare ort 590.7 ms
+      1232.1 ms Internal/Idle
+      1098.4 ms Render/Camera.ImageEffects
+      730.0 ms Render/CPU Total Frame Time
+      729.9 ms Render/CPU Main Thread Frame Time
+      625.9 ms Render/CPU Render Thread Frame Time
+      616.2 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      615.0 ms Internal/Semaphore.WaitForSignal
+      549.2 ms Render/SonIslem
+      544.0 ms Render/RenderTexture.ResolveAA
+      541.2 ms Render/son_islem_kaynak
+      61.7 ms Render/Drawing
+      60.8 ms Render/RenderForwardOpaque.Render
+      60.7 ms Render/Render.OpaqueGeometry
+      48.4 ms Render/RenderForward.RenderLoopJob
+      9.0 ms Render/Shadows.RenderJob
+      9.0 ms Render/Shadows.RenderJobDir
+      9.0 ms Render/Shadows.RenderShadowMap
+      7.8 ms Render/Graphics.Blit
+      5.1 ms Render/RenderForwardOpaque.CollectShadows
+      5.1 ms Render/Shadows.CollectShadows
+      4.8 ms Render/Gfx.DrawDynamic
+      4.1 ms Render/Gfx.PresentFrame
+      2.3 ms Audio/Audio.Thread
+      1.5 ms Render/RenderLoop
+      1.5 ms Render/MeshSkinning.Skin
+      1.4 ms Audio/
+      1.2 ms Render/UpdateDepthTexture
+      1.2 ms Render/DepthPass.Job
+      0.7 ms Gui/GUI.Repaint
+      0.7 ms Render/RenderForwardAlpha.Render
+      0.7 ms Render/Render.TransparentGeometry
+      0.6 ms Render/BatchRenderer.RenderSingle
+      0.4 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.3 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      0.3 ms Other/LogStringToConsole
+      0.2 ms Audio/FMOD Lowpass
+      0.2 ms Render/PutGeometryJobFence
+      0.2 ms Render/EndRenderQueueExtraction
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/CullResults.CreateSharedRendererScene
+      0.2 ms Render/BatchRenderer.Flush
+      0.2 ms Render/UpdateRendererBoundingVolumes
+      0.1 ms Render/GUITexture.Draw
+      0.1 ms Render/ScheduleGeometryJobs
+      0.1 ms Render/ExecuteRenderQueueJob
+prof ralli_sinir_sabit · kare ort 628.6 ms
+      1232.1 ms Internal/Idle
+      1098.4 ms Render/Camera.ImageEffects
+      730.0 ms Render/CPU Total Frame Time
+      729.9 ms Render/CPU Main Thread Frame Time
+      625.9 ms Render/CPU Render Thread Frame Time
+      616.2 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      615.0 ms Internal/Semaphore.WaitForSignal
+      549.2 ms Render/SonIslem
+      544.0 ms Render/RenderTexture.ResolveAA
+      541.2 ms Render/son_islem_kaynak
+      61.7 ms Render/Drawing
+      60.8 ms Render/RenderForwardOpaque.Render
+      60.7 ms Render/Render.OpaqueGeometry
+      48.4 ms Render/RenderForward.RenderLoopJob
+      9.0 ms Render/Shadows.RenderJob
+      9.0 ms Render/Shadows.RenderJobDir
+      9.0 ms Render/Shadows.RenderShadowMap
+      7.8 ms Render/Graphics.Blit
+      5.1 ms Render/RenderForwardOpaque.CollectShadows
+      5.1 ms Render/Shadows.CollectShadows
+      4.8 ms Render/Gfx.DrawDynamic
+      4.1 ms Render/Gfx.PresentFrame
+      2.3 ms Audio/Audio.Thread
+      1.5 ms Render/RenderLoop
+      1.5 ms Render/MeshSkinning.Skin
+      1.4 ms Audio/
+      1.2 ms Render/UpdateDepthTexture
+      1.2 ms Render/DepthPass.Job
+      0.7 ms Gui/GUI.Repaint
+      0.7 ms Render/RenderForwardAlpha.Render
+      0.7 ms Render/Render.TransparentGeometry
+      0.6 ms Render/BatchRenderer.RenderSingle
+      0.4 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.3 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      0.3 ms Other/LogStringToConsole
+      0.2 ms Audio/FMOD Lowpass
+      0.2 ms Render/PutGeometryJobFence
+      0.2 ms Render/EndRenderQueueExtraction
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/CullResults.CreateSharedRendererScene
+      0.2 ms Render/BatchRenderer.Flush
+      0.2 ms Render/UpdateRendererBoundingVolumes
+      0.1 ms Render/GUITexture.Draw
+      0.1 ms Render/ScheduleGeometryJobs
+      0.1 ms Render/ExecuteRenderQueueJob
+prof ralli_tek_kemik · kare ort 598.8 ms
+      1232.1 ms Internal/Idle
+      1098.4 ms Render/Camera.ImageEffects
+      730.0 ms Render/CPU Total Frame Time
+      729.9 ms Render/CPU Main Thread Frame Time
+      625.9 ms Render/CPU Render Thread Frame Time
+      616.2 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      615.0 ms Internal/Semaphore.WaitForSignal
+      549.2 ms Render/SonIslem
+      544.0 ms Render/RenderTexture.ResolveAA
+      541.2 ms Render/son_islem_kaynak
+      61.7 ms Render/Drawing
+      60.8 ms Render/RenderForwardOpaque.Render
+      60.7 ms Render/Render.OpaqueGeometry
+      48.4 ms Render/RenderForward.RenderLoopJob
+      9.0 ms Render/Shadows.RenderJob
+      9.0 ms Render/Shadows.RenderJobDir
+      9.0 ms Render/Shadows.RenderShadowMap
+      7.8 ms Render/Graphics.Blit
+      5.1 ms Render/RenderForwardOpaque.CollectShadows
+      5.1 ms Render/Shadows.CollectShadows
+      4.8 ms Render/Gfx.DrawDynamic
+      4.1 ms Render/Gfx.PresentFrame
+      2.3 ms Audio/Audio.Thread
+      1.5 ms Render/RenderLoop
+      1.5 ms Render/MeshSkinning.Skin
+      1.4 ms Audio/
+      1.2 ms Render/UpdateDepthTexture
+      1.2 ms Render/DepthPass.Job
+      0.7 ms Gui/GUI.Repaint
+      0.7 ms Render/RenderForwardAlpha.Render
+      0.7 ms Render/Render.TransparentGeometry
+      0.6 ms Render/BatchRenderer.RenderSingle
+      0.4 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.3 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      0.3 ms Other/LogStringToConsole
+      0.2 ms Audio/FMOD Lowpass
+      0.2 ms Render/PutGeometryJobFence
+      0.2 ms Render/EndRenderQueueExtraction
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/CullResults.CreateSharedRendererScene
+      0.2 ms Render/BatchRenderer.Flush
+      0.2 ms Render/UpdateRendererBoundingVolumes
+      0.1 ms Render/GUITexture.Draw
+      0.1 ms Render/ScheduleGeometryJobs
+      0.1 ms Render/ExecuteRenderQueueJob
+prof ralli_ben_derisiz · kare ort 228.2 ms
+      1232.1 ms Internal/Idle
+      1098.4 ms Render/Camera.ImageEffects
+      730.0 ms Render/CPU Total Frame Time
+      729.9 ms Render/CPU Main Thread Frame Time
+      625.9 ms Render/CPU Render Thread Frame Time
+      616.2 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      615.0 ms Internal/Semaphore.WaitForSignal
+      549.2 ms Render/SonIslem
+      544.0 ms Render/RenderTexture.ResolveAA
+      541.2 ms Render/son_islem_kaynak
+      61.7 ms Render/Drawing
+      60.8 ms Render/RenderForwardOpaque.Render
+      60.7 ms Render/Render.OpaqueGeometry
+      48.4 ms Render/RenderForward.RenderLoopJob
+      9.0 ms Render/Shadows.RenderJob
+      9.0 ms Render/Shadows.RenderJobDir
+      9.0 ms Render/Shadows.RenderShadowMap
+      7.8 ms Render/Graphics.Blit
+      5.1 ms Render/RenderForwardOpaque.CollectShadows
+      5.1 ms Render/Shadows.CollectShadows
+      4.8 ms Render/Gfx.DrawDynamic
+      4.1 ms Render/Gfx.PresentFrame
+      2.3 ms Audio/Audio.Thread
+      1.5 ms Render/RenderLoop
+      1.5 ms Render/MeshSkinning.Skin
+      1.4 ms Audio/
+      1.2 ms Render/UpdateDepthTexture
+      1.2 ms Render/DepthPass.Job
+      0.7 ms Gui/GUI.Repaint
+      0.7 ms Render/RenderForwardAlpha.Render
+      0.7 ms Render/Render.TransparentGeometry
+      0.6 ms Render/BatchRenderer.RenderSingle
+      0.4 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.3 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      0.3 ms Other/LogStringToConsole
+      0.2 ms Audio/FMOD Lowpass
+      0.2 ms Render/PutGeometryJobFence
+      0.2 ms Render/EndRenderQueueExtraction
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/CullResults.CreateSharedRendererScene
+      0.2 ms Render/BatchRenderer.Flush
+      0.2 ms Render/UpdateRendererBoundingVolumes
+      0.1 ms Render/GUITexture.Draw
+      0.1 ms Render/ScheduleGeometryJobs
+      0.1 ms Render/ExecuteRenderQueueJob
+prof gizli ayk_bilekli__ayakkabi köşe 1629 malzeme 2 · kare 757 ms
+prof gizli ayk_hafif__ayakkabi köşe 1762 malzeme 2 · kare 752 ms
+prof gizli ayk_karbon__ayakkabi köşe 1952 malzeme 2 · kare 718 ms
+prof gizli ayk_klasik__ayakkabi köşe 4068 malzeme 2 · kare 532 ms
+prof gizli ayk_yastik__ayakkabi köşe 1624 malzeme 2 · kare 570 ms
+prof gizli oy_bant__bant köşe 596 malzeme 1 · kare 542 ms
+prof gizli oy_bilek__bilek köşe 798 malzeme 1 · kare 674 ms
+prof gizli oy_govde__govde köşe 2519 malzeme 1 · kare 513 ms
+prof gizli sac_afro__sac köşe 381 malzeme 1 · kare 541 ms
+prof gizli sac_ananas__sac köşe 748 malzeme 1 · kare 584 ms
+prof gizli sac_anime__sac köşe 720 malzeme 1 · kare 599 ms
+prof gizli sac_atkuyrugu__sac köşe 465 malzeme 1 · kare 583 ms
+prof gizli sac_iki_orgu__sac köşe 552 malzeme 1 · kare 628 ms
+prof gizli sac_kazima__sac köşe 346 malzeme 1 · kare 665 ms
+prof gizli sac_kirpi__sac köşe 1126 malzeme 1 · kare 584 ms
+prof gizli sac_kisa__sac köşe 381 malzeme 1 · kare 578 ms
+prof gizli sac_mohikan__sac köşe 445 malzeme 1 · kare 598 ms
+prof gizli sac_mullet__sac köşe 452 malzeme 1 · kare 587 ms
+prof gizli sac_orgu__sac köşe 1357 malzeme 1 · kare 576 ms
+prof gizli sac_pompadur__sac köşe 366 malzeme 1 · kare 558 ms
+prof gizli sac_rasta__sac köşe 1564 malzeme 1 · kare 534 ms
+prof gizli sac_sprint__sac köşe 3074 malzeme 1 · kare 539 ms
+prof gizli sac_topuz__sac köşe 443 malzeme 1 · kare 660 ms
+prof gizli sac_uzay__sac köşe 574 malzeme 1 · kare 640 ms
+prof gizli sac_yan__sac köşe 396 malzeme 1 · kare 518 ms
+prof gizli sp_bacak__deri köşe 1743 malzeme 1 · kare 593 ms
+prof gizli sp_bacak__sort köşe 511 malzeme 1 · kare 587 ms
+prof gizli sp_kol__deri köşe 1088 malzeme 1 · kare 537 ms
+prof gizli sp_kolluk__forma köşe 462 malzeme 1 · kare 532 ms
+prof gizli sp_sort__sort köşe 1634 malzeme 1 · kare 672 ms
+prof gizli sp_tisort__forma köşe 3507 malzeme 2 · kare 494 ms
+prof gizli sp_yuz__deri köşe 3058 malzeme 1 · kare 535 ms
+prof ralli_msaa0 · kare ort 94.9 ms
+      1232.1 ms Internal/Idle
+      1098.4 ms Render/Camera.ImageEffects
+      730.0 ms Render/CPU Total Frame Time
+      729.9 ms Render/CPU Main Thread Frame Time
+      625.9 ms Render/CPU Render Thread Frame Time
+      616.2 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      615.0 ms Internal/Semaphore.WaitForSignal
+      549.2 ms Render/SonIslem
+      544.0 ms Render/RenderTexture.ResolveAA
+      541.2 ms Render/son_islem_kaynak
+      61.7 ms Render/Drawing
+      60.8 ms Render/RenderForwardOpaque.Render
+      60.7 ms Render/Render.OpaqueGeometry
+      48.4 ms Render/RenderForward.RenderLoopJob
+      9.0 ms Render/Shadows.RenderJob
+      9.0 ms Render/Shadows.RenderJobDir
+      9.0 ms Render/Shadows.RenderShadowMap
+      7.8 ms Render/Graphics.Blit
+      5.1 ms Render/RenderForwardOpaque.CollectShadows
+      5.1 ms Render/Shadows.CollectShadows
+      4.8 ms Render/Gfx.DrawDynamic
+      4.1 ms Render/Gfx.PresentFrame
+      2.3 ms Audio/Audio.Thread
+      1.5 ms Render/RenderLoop
+      1.5 ms Render/MeshSkinning.Skin
+      1.4 ms Audio/
+      1.2 ms Render/UpdateDepthTexture
+      1.2 ms Render/DepthPass.Job
+      0.7 ms Gui/GUI.Repaint
+      0.7 ms Render/RenderForwardAlpha.Render
+      0.7 ms Render/Render.TransparentGeometry
+      0.6 ms Render/BatchRenderer.RenderSingle
+      0.4 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.3 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      0.3 ms Other/LogStringToConsole
+      0.2 ms Audio/FMOD Lowpass
+      0.2 ms Render/PutGeometryJobFence
+      0.2 ms Render/EndRenderQueueExtraction
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/CullResults.CreateSharedRendererScene
+      0.2 ms Render/BatchRenderer.Flush
+      0.2 ms Render/UpdateRendererBoundingVolumes
+      0.1 ms Render/GUITexture.Draw
+      0.1 ms Render/ScheduleGeometryJobs
+      0.1 ms Render/ExecuteRenderQueueJob
+prof duraklat · kare ort 562.2 ms
+      1232.1 ms Internal/Idle
+      1098.4 ms Render/Camera.ImageEffects
+      730.0 ms Render/CPU Total Frame Time
+      729.9 ms Render/CPU Main Thread Frame Time
+      625.9 ms Render/CPU Render Thread Frame Time
+      616.2 ms PlayerLoop/PostLateUpdate.FinishFrameRendering
+      615.0 ms Internal/Semaphore.WaitForSignal
+      549.2 ms Render/SonIslem
+      544.0 ms Render/RenderTexture.ResolveAA
+      541.2 ms Render/son_islem_kaynak
+      61.7 ms Render/Drawing
+      60.8 ms Render/RenderForwardOpaque.Render
+      60.7 ms Render/Render.OpaqueGeometry
+      48.4 ms Render/RenderForward.RenderLoopJob
+      9.0 ms Render/Shadows.RenderJob
+      9.0 ms Render/Shadows.RenderJobDir
+      9.0 ms Render/Shadows.RenderShadowMap
+      7.8 ms Render/Graphics.Blit
+      5.1 ms Render/RenderForwardOpaque.CollectShadows
+      5.1 ms Render/Shadows.CollectShadows
+      4.8 ms Render/Gfx.DrawDynamic
+      4.1 ms Render/Gfx.PresentFrame
+      2.3 ms Audio/Audio.Thread
+      1.5 ms Render/RenderLoop
+      1.5 ms Render/MeshSkinning.Skin
+      1.4 ms Audio/
+      1.2 ms Render/UpdateDepthTexture
+      1.2 ms Render/DepthPass.Job
+      0.7 ms Gui/GUI.Repaint
+      0.7 ms Render/RenderForwardAlpha.Render
+      0.7 ms Render/Render.TransparentGeometry
+      0.6 ms Render/BatchRenderer.RenderSingle
+      0.4 ms PlayerLoop/UIEvents.IMGUIRenderOverlays
+      0.3 ms Internal/Gfx.WaitForGfxCommandsFromMainThread
+      0.3 ms Other/LogStringToConsole
+      0.2 ms Audio/FMOD Lowpass
+      0.2 ms Render/PutGeometryJobFence
+      0.2 ms Render/EndRenderQueueExtraction
+      0.2 ms Memory/GC.Alloc
+      0.2 ms Render/CullResults.CreateSharedRendererScene
+      0.2 ms Render/BatchRenderer.Flush
+      0.2 ms Render/UpdateRendererBoundingVolumes
+      0.1 ms Render/GUITexture.Draw
+      0.1 ms Render/ScheduleGeometryJobs
+      0.1 ms Render/ExecuteRenderQueueJob

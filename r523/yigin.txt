@@ -1,0 +1,530 @@
+[New LWP 13336]
+[New LWP 13334]
+[New LWP 13333]
+[New LWP 13332]
+[New LWP 13331]
+[New LWP 13330]
+[New LWP 13329]
+[New LWP 13328]
+[New LWP 13327]
+[New LWP 13326]
+[New LWP 13325]
+[New LWP 13324]
+[New LWP 13323]
+[New LWP 13322]
+[New LWP 13321]
+[New LWP 13320]
+[New LWP 13319]
+[New LWP 13318]
+[New LWP 13317]
+[New LWP 13316]
+[New LWP 13315]
+[New LWP 13314]
+[New LWP 13313]
+[New LWP 13312]
+[New LWP 13311]
+[New LWP 13310]
+[New LWP 13309]
+[New LWP 13308]
+[New LWP 13307]
+[New LWP 13306]
+[New LWP 13305]
+[New LWP 13304]
+[New LWP 13303]
+[New LWP 13302]
+[New LWP 13301]
+[New LWP 13300]
+[New LWP 13299]
+[New LWP 13298]
+[New LWP 13296]
+[New LWP 13295]
+[New LWP 13294]
+[New LWP 13293]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+
+warning: 38	../sysdeps/unix/sysv/linux/x86_64/syscall.S: No such file or directory
+
+Thread 43 (Thread 0x7f3e7d2ff6c0 (LWP 13293) "Profiler.Dispat"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e80aaa149 in profiling::Dispatcher::Run() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e80aa9439 in profiling::Dispatcher::ThreadFunc(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 42 (Thread 0x7f3e7c2fe6c0 (LWP 13294) "AssetGarbageCol"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e80a2a4e0 in AGCThread::Run() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e80a39ce6 in AGCThread::RunThread(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 41 (Thread 0x7f3e7b2fd6c0 (LWP 13295) "AssetGarbageCol"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e80a2a4e0 in AGCThread::Run() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e80a39ce6 in AGCThread::RunThread(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 40 (Thread 0x7f3e7a2fc6c0 (LWP 13296) "AssetGarbageCol"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e80a2a4e0 in AGCThread::Run() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e80a39ce6 in AGCThread::RunThread(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 39 (Thread 0x7f3e792fb6c0 (LWP 13298) "SDLTimer"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=417318960, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x18dfc830, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x18dfc830, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x18dfc830, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeb46bf in do_futex_wait (sem=sem@entry=0x18dfc830, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f3e7eeb4758 in __new_sem_wait_slow64 (sem=0x18dfc830, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x00007f3e8222f041 in SDL_SemWait () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#8  0x00007f3e8222f0c9 in SDL_SemWaitTimeout () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#9  0x00007f3e8222eed6 in SDL_TimerThread () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#10 0x00007f3e8222e92a in SDL_RunThread () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#11 0x00007f3e8222eaf1 in RunThread () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#12 0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#13 0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 38 (Thread 0x7f3e76dff6c0 (LWP 13299) "Finalizer"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=139906271360056, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x7f3e779b3438, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x7f3e779b3438, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f3e779b3438, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeb46bf in do_futex_wait (sem=sem@entry=0x7f3e779b3438, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f3e7eeb4758 in __new_sem_wait_slow64 (sem=0x7f3e779b3438, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x00007f3e7763975c in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007f3e77602f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#9  0x00007f3e77602ded in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#10 0x00007f3e7767bfc0 in GC_inner_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#11 0x00007f3e7767bc51 in GC_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#12 0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#13 0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 37 (Thread 0x7f3e76bfe6c0 (LWP 13300) "Job.Worker 0"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 36 (Thread 0x7f3e75bfd6c0 (LWP 13301) "Job.Worker 1"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 35 (Thread 0x7f3e74bfc6c0 (LWP 13302) "Job.Worker 2"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 34 (Thread 0x7f3e73bfb6c0 (LWP 13303) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 33 (Thread 0x7f3e72bfa6c0 (LWP 13304) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 32 (Thread 0x7f3e71bf96c0 (LWP 13305) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 31 (Thread 0x7f3daffff6c0 (LWP 13306) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 30 (Thread 0x7f3daeffe6c0 (LWP 13307) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 29 (Thread 0x7f3dadffd6c0 (LWP 13308) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 28 (Thread 0x7f3da7fff6c0 (LWP 13309) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 27 (Thread 0x7f3da6ffe6c0 (LWP 13310) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 26 (Thread 0x7f3da5ffd6c0 (LWP 13311) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 25 (Thread 0x7f3da4ffc6c0 (LWP 13312) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 24 (Thread 0x7f3da3ffb6c0 (LWP 13313) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 23 (Thread 0x7f3da2ffa6c0 (LWP 13314) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 22 (Thread 0x7f3da1ff96c0 (LWP 13315) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 21 (Thread 0x7f3da0ff86c0 (LWP 13316) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 20 (Thread 0x7f3d9fff76c0 (LWP 13317) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 19 (Thread 0x7f3d9eff66c0 (LWP 13318) "Background Job."):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e8093b1fe in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e8093c9d8 in worker_thread_routine(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 18 (Thread 0x7f3d9dff56c0 (LWP 13319) "BatchDeleteObje"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e80c607ef in ThreadedStreamBuffer::HandleOutOfBufferToReadFrom(ThreadedStreamBuffer::DataOffsets) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e809f5ab2 in BatchDeleteStep2Threaded(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 17 (Thread 0x7f3d9cff46c0 (LWP 13320) "Loading.AsyncRe"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e80653ede in AsyncReadManagerThreaded::ThreadEntry() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e80652fe6 in AsyncReadManagerThreaded::StaticThreadEntry(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 16 (Thread 0x7f3d8e7ff6c0 (LWP 13321) "llvmpipe-0"):
+#0  futex_wait (futex_word=0x190ce154, expected=58852, private=0) at ../sysdeps/nptl/futex-internal.h:126
+#1  futex_wait_simple (futex_word=0x190ce154, expected=58852, private=0) at ../sysdeps/nptl/futex-internal.h:157
+#2  ___pthread_barrier_wait (barrier=0x190ce150) at ./nptl/pthread_barrier_wait.c:184
+#3  0x00007f3d994acb6d in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#4  0x00007f3d9981df5b in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#5  0x00007f3d994f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#6  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#7  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 15 (Thread 0x7f3d8d7fe6c0 (LWP 13322) "llvmpipe-1"):
+#0  futex_wait (futex_word=0x190ce154, expected=58852, private=0) at ../sysdeps/nptl/futex-internal.h:126
+#1  futex_wait_simple (futex_word=0x190ce154, expected=58852, private=0) at ../sysdeps/nptl/futex-internal.h:157
+#2  ___pthread_barrier_wait (barrier=0x190ce150) at ./nptl/pthread_barrier_wait.c:184
+#3  0x00007f3d994acb6d in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#4  0x00007f3d9981df5b in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#5  0x00007f3d994f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#6  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#7  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 14 (Thread 0x7f3d887fd6c0 (LWP 13323) "llvmpipe-2"):
+#0  0x00007f3d7ef50484 in ?? ()
+#1  0x3e2657fe3e2579a3 in ?? ()
+#2  0x3e264a683e256c20 in ?? ()
+#3  0x3e28146a3e273640 in ?? ()
+#4  0x3f4000003e800000 in ?? ()
+#5  0x3f4000003f400000 in ?? ()
+#6  0x3f80000000000000 in ?? ()
+#7  0x3f76f6f73f66e6e7 in ?? ()
+#8  0x3f7bfbfc00000000 in ?? ()
+#9  0x3ef245bf3efa8873 in ?? ()
+#10 0x3f04b80f3f053659 in ?? ()
+#11 0x0000000000000000 in ?? ()
+
+Thread 13 (Thread 0x7f3d8c7fd6c0 (LWP 13324) "llvmpipe-3"):
+#0  0x00007f3d7ef478bf in ?? ()
+#1  0x0000000000000000 in ?? ()
+
+Thread 12 (Thread 0x7f3d8b7fc6c0 (LWP 13325) "BirdieSmash"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=417974872, a2=<optimized out>, a3=a3@entry=2129260253, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x18e9ca58, expected=2129260253, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x18e9ca58, expected=2129260253, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x18e9ca58, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x18e9ca10, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x18e9ca10) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f3d994f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#8  0x00007f3d99815dec in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#9  0x00007f3d994f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#10 0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#11 0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 11 (Thread 0x7f3d8a7fb6c0 (LWP 13326) "BirdieSmash"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=417974872, a2=<optimized out>, a3=a3@entry=2129260253, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x18e9ca58, expected=2129260253, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x18e9ca58, expected=2129260253, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x18e9ca58, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x18e9ca10, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x18e9ca10) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f3d994f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#8  0x00007f3d99815dec in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#9  0x00007f3d994f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#10 0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#11 0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 10 (Thread 0x7f3d877fc6c0 (LWP 13327) "BirdieSmash"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=417974872, a2=<optimized out>, a3=a3@entry=2129260253, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x18e9ca58, expected=2129260253, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x18e9ca58, expected=2129260253, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x18e9ca58, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x18e9ca10, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x18e9ca10) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f3d994f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#8  0x00007f3d99815dec in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#9  0x00007f3d994f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#10 0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#11 0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 9 (Thread 0x7f3d867fb6c0 (LWP 13328) "BirdieSmash"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=417974872, a2=<optimized out>, a3=a3@entry=2129260253, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x18e9ca58, expected=2129260253, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x18e9ca58, expected=2129260253, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x18e9ca58, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x18e9ca10, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x18e9ca10) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f3d994f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#8  0x00007f3d99815dec in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#9  0x00007f3d994f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#10 0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#11 0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 8 (Thread 0x7f3d857fa6c0 (LWP 13329) "BirdieS:disk$0"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=420449712, a2=<optimized out>, a3=a3@entry=9694, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x190f8db0, expected=9694, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x190f8db0, expected=9694, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x190f8db0, expected=expected@entry=254, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x190f8d60, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x190f8d60) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f3d994f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#8  0x00007f3d994ab39c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#9  0x00007f3d994f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#10 0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#11 0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 7 (Thread 0x7f3d7ffff6c0 (LWP 13330) "UnityGfxDeviceW"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=139898659515272, a2=<optimized out>, a3=a3@entry=476451584, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x7f3cb1e7ab88, expected=476451584, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x7f3cb1e7ab88, expected=476451584, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f3cb1e7ab88, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x7f3cb1e7ab40, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x7f3cb1e7ab40) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f3d994f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#8  0x00007f3d99816a8b in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#9  0x00007f3d997ee6b9 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#10 0x00007f3d99817051 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#11 0x00007f3d9981712c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#12 0x00007f3d9983a6c6 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#13 0x00007f3d99f3068f in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#14 0x00007f3d99f31564 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#15 0x00007f3d9983c889 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#16 0x00007f3d992fd698 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#17 0x00007f3d992fe085 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#18 0x00007f3e8110fae9 in ApiGLES::BlitFramebuffer(gl::Handle<(gl::ObjectType)8>, gl::FramebufferRead, gl::Handle<(gl::ObjectType)8>, gl::Handle<(gl::ObjectType)8>, int, int, int, int, int, int, int, int, gl::FramebufferType, bool) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#19 0x00007f3e8110ff08 in ApiGLES::BlitFramebuffer(gl::Handle<(gl::ObjectType)8>, gl::FramebufferRead, gl::Handle<(gl::ObjectType)8>, int, int, gl::FramebufferType, bool) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#20 0x00007f3e81128310 in GfxFramebufferGLES::ReadbackResolveMSAA(RenderSurfaceGLES*, RenderSurfaceGLES*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#21 0x00007f3e81e8f0e6 in GfxDeviceWorker::RunCommand(ThreadedStreamBuffer&) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#22 0x00007f3e81e873df in GfxDeviceWorker::RunExt(ThreadedStreamBuffer&) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#23 0x00007f3e81e86fbf in GfxDeviceWorker::RunGfxDeviceWorker(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#24 0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+
+Thread 6 (Thread 0x7f3e701ff6c0 (LWP 13331) "Audio Mixer Thr"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=0, a2=a2@entry=0, a3=a3@entry=139906145834416, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=0, nr=230) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eef7d42 in __GI___clock_nanosleep (clock_id=<optimized out>, clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7f3e701fd5b0, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:48
+#3  0x00007f3e7ef07a07 in __GI___nanosleep (req=req@entry=0x7f3e701fd5b0, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/nanosleep.c:25
+#4  0x00007f3e7ef3f1ba in usleep (useconds=<optimized out>) at ../sysdeps/posix/usleep.c:31
+#5  0x00007f3e824081ec in FMOD_OS_Time_Sleep(unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#6  0x00007f3e823d4888 in FMOD::Thread::callback(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#7  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#8  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 5 (Thread 0x7f3e700fe6c0 (LWP 13332) "Audio Stream Th"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=0, a2=a2@entry=0, a3=a3@entry=139906144781744, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=0, nr=230) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eef7d42 in __GI___clock_nanosleep (clock_id=<optimized out>, clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7f3e700fc5b0, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:48
+#3  0x00007f3e7ef07a07 in __GI___nanosleep (req=req@entry=0x7f3e700fc5b0, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/nanosleep.c:25
+#4  0x00007f3e7ef3f1ba in usleep (useconds=<optimized out>) at ../sysdeps/posix/usleep.c:31
+#5  0x00007f3e824081ec in FMOD_OS_Time_Sleep(unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#6  0x00007f3e823d4888 in FMOD::Thread::callback(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#7  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#8  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 4 (Thread 0x7f3d9bff36c0 (LWP 13333) "Loading.Preload"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e80a6d12c in PreloadManager::Run() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e80a6ce93 in PreloadManager::Run(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e80c487f6 in Thread::RunThreadWrapper(void*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e7eeabf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f3e7ef3f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 3 (Thread 0x7f3d88d546c0 (LWP 13334) "BirdieBekci"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=139906271362968, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=139902265400808, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x7f3e779b3f98, expected=0, op=393, abstime=0x7f3d88d51de8, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x7f3e779b3f98, expected=0, clockid=0, abstime=0x7f3d88d51de8, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f3e779b3f98, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0x7f3d88d51e48, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeab4c2 in __pthread_cond_wait_common (cond=0x7f3e779b3f78, mutex=0x7f3e779b3f50, clockid=<optimized out>, abstime=0x7f3d88d51e48) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_timedwait64 (cond=0x7f3e779b3f78, mutex=0x7f3e779b3f50, abstime=0x7f3d88d51e48) at ./nptl/pthread_cond_wait.c:478
+#7  0x00007f3e7764d303 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007f3e7765648c in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#9  0x00007f3e775fc78d in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#10 0x00007f3e775ac8f8 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#11 0x0000000041ab4d26 in ?? ()
+#12 0x0000000000000001 in ?? ()
+#13 0x0000000000000000 in ?? ()
+
+Thread 2 (Thread 0x7f3d842586c0 (LWP 13336) "BirdieSmash"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f3e7eea83bc in __internal_syscall_cancel (a1=a1@entry=139906271362968, a2=<optimized out>, a3=a3@entry=2957351488, a4=a4@entry=139902927088672, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f3e7eea8797 in __futex_abstimed_wait_common64 (private=32573, futex_word=0x7f3e779b3f98, expected=2957351488, op=8339636, abstime=0x7f3db045ac20, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x7f3e779b3f98, expected=2957351488, clockid=32574, abstime=0x7f3db045ac20, private=32573, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f3e779b3f98, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0x7f3d84255e88, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f3e7eeab4c2 in __pthread_cond_wait_common (cond=0x7f3e779b3f78, mutex=0x7f3e779b3f50, clockid=<optimized out>, abstime=0x7f3d84255e88) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_timedwait64 (cond=0x7f3e779b3f78, mutex=0x7f3e779b3f50, abstime=0x7f3d84255e88) at ./nptl/pthread_cond_wait.c:478
+#7  0x00007f3e7764d303 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007f3e7765648c in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#9  0x00007f3e775fc78d in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#10 0x00007f3e775ac8f8 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#11 0x0000000041ab4d26 in ?? ()
+#12 0x00007f3d7d009780 in ?? ()
+#13 0x00007f3d7e3427e0 in ?? ()
+#14 0x00007f3d7e3427e0 in ?? ()
+#15 0x000000000000000e in ?? ()
+#16 0x0000000000002710 in ?? ()
+#17 0x00007f3cbc002140 in ?? ()
+#18 0x00007f3d84256150 in ?? ()
+#19 0x00007f3d84255ff0 in ?? ()
+#20 0x00007f3d892e6b40 in ?? ()
+#21 0x0000000041ab4c7c in ?? ()
+#22 0x0000000000000001 in ?? ()
+#23 0x0000000041c19500 in ?? ()
+#24 0x00007f3d7de50c40 in ?? ()
+
+Thread 1 (Thread 0x7f3e83143fc0 (LWP 13292) "BirdieSmash"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f3e822175fe in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007f3e81e87214 in GfxDeviceWorker::WaitForEvent(GfxDeviceWorker::EventType) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007f3e810b69a1 in GfxDeviceClient::WaitForPendingPresent() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007f3e810b688f in GfxDeviceClient::BeginFrame() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007f3e80a3518d in PlayerRender(bool) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#6  0x00007f3e80a367f4 in InitPlayerLoopCallbacks()::PostLateUpdateFinishFrameRenderingRegistrator::Forward() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#7  0x00007f3e80a0dbfe in ExecutePlayerLoop(NativePlayerLoopSystem*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#8  0x00007f3e80a0dc3a in ExecutePlayerLoop(NativePlayerLoopSystem*) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#9  0x00007f3e80a0e208 in PlayerLoop() () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#10 0x00007f3e8102f5b0 in PlayerMain(int, char**) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#11 0x00007f3e7ee2a8c1 in __libc_start_call_main (main=main@entry=0x2010e0 <main>, argc=argc@entry=14, argv=argv@entry=0x7ffe210ef238) at ../sysdeps/nptl/libc_start_call_main.h:59
+#12 0x00007f3e7ee2a9d8 in __libc_start_main_impl (main=0x2010e0 <main>, argc=14, argv=0x7ffe210ef238, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7ffe210ef228) at ../csu/libc-start.c:360
+#13 0x0000000000201029 in _start ()
+[Inferior 1 (process 13292) detached]
