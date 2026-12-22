@@ -246,8 +246,10 @@ def alan_yanak(P, yan, a, cz=.763, r=.022):
     cx = .058 * (-1 if yan == 'sol' else 1); w = np.exp(-((P[:, 0] - cx) ** 2 + (P[:, 2] - cz) ** 2) / r ** 2) * on_w(P)
     d = np.zeros_like(P); d[:, 2] = a * w; d[:, 1] = .35 * a * w; return d
 def alan_sis(P, yan, a):
-    cx = .062 * (-1 if yan == 'sol' else 1); w = np.exp(-((P[:, 0] - cx) ** 2 / .026 ** 2 + (P[:, 2] - .735) ** 2 / .024 ** 2)) * on_w(P)
-    return NR * (a * w)[:, None]
+    """yanak şişirme: ağız hizasında, ağız köşesinin dışında yuvarlak şişlik (önce çene köşesine düşüp köşeli çıkıntı yapıyordu)."""
+    cx = .047 * (-1 if yan == 'sol' else 1); r2 = (P[:, 0] - cx) ** 2 / .03 ** 2 + (P[:, 2] - .742) ** 2 / .026 ** 2
+    w = np.exp(-r2) * on_w(P); yon = NR + np.array([0, .6, 0]); yon /= np.linalg.norm(yon, axis=1, keepdims=True)
+    return yon * (a * w)[:, None]
 
 # ---- anahtar tanımları ----
 def anahtar(goz=(), bakis=None, iri=0, kaslar=(), agiz=None, alanlar=()):
@@ -276,7 +278,7 @@ TAN['agiz_ac'] = anahtar(agiz=dict(dxL=.003, dxR=-.003, czL=-.002, czR=-.002, uc
 TAN['bagir'] = anahtar(agiz=dict(dxL=-.007, dxR=.007, czL=-.004, czR=-.004, uc=.006, lc=-.036, ust_h=DIS_H * 1.1, alt_h=DIS_H * .9, dil=.3, ust_cap=.35, alt_cap=.3), alanlar=[('cene', .026), ('yanak', 'sol', .0015), ('yanak', 'sag', .0015)])
 TAN['sasir'] = anahtar(agiz=dict(dxL=.013, dxR=-.013, czL=-.004, czR=-.004, uc=.006, lc=-.02, ust_h=DIS_H * .6, dil=.25, dis_t=(.2, .8)), alanlar=[('cene', .012)])
 TAN['dis_sik'] = anahtar(agiz=dict(dxL=-.007, dxR=.007, czL=.001, czR=.001, uc=.003, lc=-.01, ust_h=.02, ust_ic=.0006, ust_cap=.49, alt_h=.02, alt_cap=.96, alt_t=(.1, .9), dis_t=(.1, .9)), alanlar=[('yanak', 'sol', .0012), ('yanak', 'sag', .0012)])
-TAN['yanak_sis'] = anahtar(agiz=dict(dxL=.006, dxR=-.006, kapa=1, ust_h=0), alanlar=[('sis', 'sol', .014), ('sis', 'sag', .014)])
+TAN['yanak_sis'] = anahtar(agiz=dict(dxL=.006, dxR=-.006, kapa=1, ust_h=0), alanlar=[('sis', 'sol', .012), ('sis', 'sag', .012)])
 
 def uret(k):
     P = REST.copy(); D = np.zeros_like(P)
