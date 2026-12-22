@@ -4,12 +4,13 @@
 // çünkü yalnız PlayerView.Build'i çağırır) saydam zeminli bir dokuya BİR KEZ çizilir. Pozlar yalnız oyunun kendi kliplerinden ve
 // katmanlarından gelir (yeni kemik açısı yok; yasin 21 Ara: eklemler ve bilek insan anatomisinin dışına çıkmaz, sağ elle gerçek
 // badminton; PlayerView'in koruma katmanları, Sprint'le gelen bilek sınırı dahil, Show* içinde zaten çalışır):
-//   Smac   : sıçrayarak smaçın geri salınımı: raket sırtın arkasında düşmüş, sol kol tüye uzanmış, gövde yan (gerçek smaç hazırlığı;
-//            r487 denemesi: temas anı (u .40) önden "yukarı uzanan çocuk" gibi okunuyordu). Dolap'ta seçili smaç hareketiyle.
+//   Smac   : sıçrayarak smaçın temas anı (raket başın üstünde, kol uzanmış), Dolap'ta seçili smaç hareketiyle. Bu pozda baş tüye
+//            bakar (klip), yüz yukarı döner: alttan bakan kamerada (r487/r490) yalnız çene ya da maskotların başının arkası görünüyordu.
+//            r494 denemesinde (u .30/.40/.46 × yön 20/40 × kamera ±) yüzü en iyi gösteren: u .46, yön 40°, kamera 8° üstten.
 //   Sevinc : Dolap'ta seçili maç sonu sevincinin zirvesi (PlayerView.ShowSevinc, kazanma ekranı)
 //   Kayip  : "nefes": eller dizde soluklanma (oyunun kendi kayıp/dinlenme tepkisi, Afiş ve maçta zaten oynuyor)
 //   Rakip  : rakibin kendi görünüşü, afiş duruşu (raket omuzda), oyuncuya dönük
-// Görünüş: alçak üç çeyrek kamera (aşağıdan hafif yukarı), karakter kareyi doldurur, önden-solda sıcak anahtar ışık. Kenar ışığı:
+// Görünüş: alçak üç çeyrek kamera (aşağıdan hafif yukarı; smaçta hafif üstten), karakter kareyi doldurur, önden-solda sıcak anahtar ışık. Kenar ışığı:
 // ince limon (#C9EE4B, sol ve üst kenar) ve mavi (#7DBEFF, sağ kenar) şerit, çizilen karenin kendi siluetinden: kenara 1–3 piksel
 // içerideki pikseller renge karışır. Noktasal arka ışık r478/r487'de hiç görünmedi (Standard'da sırt ışığı silüete düşmüyor), bu
 // yüzden 2B. Işıma/bulanıklık/parlama patlaması YOK (yasin 19 Ara: efekt ayak işini ve vuruşu örtmez): şerit keskin, figürün içinde
@@ -35,7 +36,7 @@ namespace BirdieSmash.Game
         static readonly Vector3 YER = new Vector3(700, 0, 0);   // Portre +600, Vitrin +500, Afiş −500
         const int SINIR = 6;
         const float FOV = 26, BAKIS = 7, PAY = .045f;   // dikey görüş, aşağıdan yukarı bakış (°), kenar payı (kare oranı)
-        const float SMAC_U = .30f, SMAC_YON = 70;      // sıçramanın ilerlemesi (temas .47) ve figür yönü (yan duruş)
+        const float SMAC_U = .46f, SMAC_YON = 40, SMAC_BAKIS = -8;   // temas anı (.47), üç çeyrek yön, kamera hafif üstten (yüz görünsün)
         const float SMAC_BAS = .35f;    // PlayerView.ShowSmac döngü başı (hazırlık)
         const string KAYIP = "nefes";
         const int KENAR = 3;            // kenar şeridi (piksel, 540 genişlikte)
@@ -136,7 +137,7 @@ namespace BirdieSmash.Game
                 else fig.ShowSevinc(YER, yon, id, p == Poz.Kayip ? .6f : SevincAn(id));
                 foreach (var r in fig.GetComponentsInChildren<Renderer>(true))
                     if (r.gameObject.name == "golge" || r.gameObject.name == "takim_disk" || r is TrailRenderer || r is ParticleSystemRenderer) r.enabled = false;
-                return Cek(fig.transform, okunur);
+                return Cek(fig.transform, okunur, ben && p == Poz.Smac ? SMAC_BAKIS : BAKIS);
             }
             catch (System.Exception e) { Debug.LogWarning("Birdie Smash kahraman çizilemedi: " + e.Message); return null; }
             finally { Ayar.reduce = r0; if (fig != null) { fig.gameObject.SetActive(false); fig.Sil(); } }
@@ -146,7 +147,7 @@ namespace BirdieSmash.Game
         // payla sığacak kadar, açısal merkez kareye oturur. Sınır kutusu bol olabilir (r478/r487: deri ağı sınırı ve pişirilmiş köşeler
         // ölçekli kemik zinciriyle şaşıyordu), doğru kadrajı ince ayar çizilen kareden bulur.
         static readonly List<Vector3> kose = new List<Vector3>(256);
-        static Texture2D Cek(Transform fig, bool okunur)
+        static Texture2D Cek(Transform fig, bool okunur, float bakis)
         {
             kose.Clear();
             foreach (var r in fig.GetComponentsInChildren<Renderer>())
@@ -156,7 +157,7 @@ namespace BirdieSmash.Game
                 Kutu(r.bounds);
             }
             if (kose.Count == 0) Kutu(new Bounds(YER + Vector3.up * .9f, new Vector3(.8f, 1.8f, .5f)));
-            float bk = (float.IsNaN(TestBakis) ? BAKIS : TestBakis) * Mathf.Deg2Rad;
+            float bk = (float.IsNaN(TestBakis) ? bakis : TestBakis) * Mathf.Deg2Rad;
             var R = Quaternion.LookRotation(new Vector3(0, Mathf.Sin(bk), -Mathf.Cos(bk)));   // kamera +z'de, figüre ve hafif yukarı bakar
             var Ri = Quaternion.Inverse(R); Vector3 mn = kose[0], mx = kose[0]; foreach (var v in kose) { mn = Vector3.Min(mn, v); mx = Vector3.Max(mx, v); }
             Vector3 T = (mn + mx) * .5f; float oran = EN / (float)BOY;
