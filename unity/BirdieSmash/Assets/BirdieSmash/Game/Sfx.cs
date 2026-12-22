@@ -187,7 +187,7 @@ namespace BirdieSmash.Game
         public void Isit()
         {
             isitSira.Clear();   // tel/raket değişip yeniden istenirse sıra ikilenmesin
-            foreach (var u in UI_TURLER) { string uu = u; isitSira.Enqueue(() => UiKlip(uu)); }   // 2026-11-22: ilk menü dokunuşunda sentez takılması olmasın
+            foreach (var u in UI_TURLER) { string uu = u; isitSira.Enqueue(() => UiIsit(uu)); }   // 2026-11-22: ilk menü dokunuşunda sentez takılması olmasın
             Sira("clear", "good", false, false, true, false); Sira("drop", "good", false, false, true, false);
             foreach (var t in HITMIX.Keys) foreach (var q in new[] { "good", "perfect", "poor" }) { string tt = t, qq = q; Sira(tt, qq, false, false, false, false); }
             Sira("smash", "perfect", false, true, false, false); Sira("smash", "good", false, true, false, false);
@@ -544,8 +544,29 @@ namespace BirdieSmash.Game
         {
             if (uiSrc == null) { Tik(); return; }
             if (Ayar.dugmeSes == PAKETLER.Length - 1 && tur != "odul") return;
+            var v = UiKayit(tur);
+            if (v != null)
+            {
+                if (tur == uiSonTur && Time.unscaledTime - uiSonT < .03f) return;   // iki parmak aynı anda: tek vuruş, üst üste binip patlamaz
+                uiSonTur = tur; uiSonT = Time.unscaledTime;
+                int i = rnd.Next(v.Length); if (v[i] == uiSonKlip) i = (i + 1) % v.Length; uiSonKlip = v[i];   // aynı örnek art arda gelmez
+                uiSrc.pitch = 1 + (float)(rnd.NextDouble() - .5) * .03f; uiSrc.PlayOneShot(v[i], .92f + .08f * (float)rnd.NextDouble()); return;
+            }
             uiSrc.pitch = tur == "pop" || tur == "sec" ? 1 + (float)(rnd.NextDouble() - .5) * .06f : 1;
             uiSrc.PlayOneShot(UiKlip(tur));
+        }
+        // 2026-12-22 (yasin: "güzel tok bir tıklama sesi ... ses mühendisi biri gibi üret"): varsayılan paketin (0) dokunuşları artık
+        // Resources/ses/ui_<tur>_1..n.wav dosyalarından. Üreten betik tool/ses/menu_tik.py (aday ailesi tek komutla değişir); düzeyleri
+        // menü müziğinin üstünde duyulacak biçimde orada ölçülür (eski sentez müziğin 2-9 dB altındaydı). Dosya yoksa eski sentez çalar.
+        // kaydir ve odul sentezde kalır: ilki kart oturması, ikincisi ödül müziği. Diğer paketler (Ahşap, Balon ...) değişmedi.
+        string uiSonTur; float uiSonT = -1; AudioClip uiSonKlip;
+        AudioClip[] UiKayit(string tur) { return Ayar.dugmeSes != 0 || tur == "odul" || tur == "kaydir" ? null : Kayit("ui_" + (tur == "sec" ? "sekme" : tur)); }
+        // Tanı satırı (Kalite.Tani, ekran turu raporu): dosyaların içe aktarma ayarı tuttu mu (PCM, açılışta çözülmüş).
+        public static string UiTani = "-";
+        void UiIsit(string tur)
+        {
+            var v = UiKayit(tur); if (v == null) UiKlip(tur);
+            if (tur == "bas") UiTani = v == null ? "sentez" : v.Length + " dosya " + Mathf.RoundToInt(v[0].length * 1000) + " ms " + v[0].frequency + " Hz " + v[0].loadType + " " + v[0].loadState;
         }
         AudioClip UiKlip(string tur)
         {
