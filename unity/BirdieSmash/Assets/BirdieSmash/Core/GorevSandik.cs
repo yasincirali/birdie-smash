@@ -46,7 +46,7 @@ namespace BirdieSmash.Core
         public const string BAS_ONEK = "sandik_bas:", ACILAN_ONEK = "sandik:";
         // Sandıktan çıkabilen kategoriler: Dolap'ın Tüy ile satılan görünüşleri. Smaç hareketi seviyeyle açılır, satılmaz (girmez);
         // oyuncu modelleri ve beden tipleri tavanın üstünde (girmez). Maç sonu'nda Sevinç ile ortak hareket bir kez sayılır.
-        public static readonly string[] KATLAR = { Kozmetik.SAC, Kozmetik.SAPKA, Kozmetik.YUZ, Kozmetik.SEVINC, Kozmetik.MAC_SONU, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK };
+        public static readonly string[] KATLAR = { Kozmetik.SAC, Kozmetik.SAPKA, Kozmetik.YUZ, Kozmetik.SEVINC, Kozmetik.MAC_SONU, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK, Kozmetik.BIYIK };
 
         // Başlangıç satırı yoksa yazar (EkoYaz). Dönüş: yazıldı mı. Menü ilk kurulurken bir kez çağrılır.
         public static bool Baslat(Gear g, int gorevToplam)

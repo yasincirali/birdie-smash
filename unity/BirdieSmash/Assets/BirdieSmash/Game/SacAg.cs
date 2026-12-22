@@ -28,8 +28,8 @@ namespace BirdieSmash.Game
         public static Secim Sec(string sac, string sapka)
         {
             var o = sac != null ? Kozmetik.Bul(Kozmetik.SAC, sac) : null; var s = new Secim { aks = o != null ? o.aks : null };
-            if (o == null || !Aksesuar.Var(sapka) || (o.aks == null && o.varlik == null)) return s;
-            bool acik = ACIK.Contains(sapka) || sapka.StartsWith("cp_");
+            if (o == null || !Aksesuar.SacOrter(sapka) || (o.aks == null && o.varlik == null)) return s;   // saçın üstüne oturan şapka (sacli) saça dokunmaz
+            bool acik = ACIK.Contains(sapka);
             if (acik && (YATAR.Contains(sac) || sac == "sprint")) return s;
             if (YATAR.Contains(sac) && Yeni(o.aks) && !TAM.Contains(sapka)) { s.sapka = TEPE.Contains(sapka) ? 2 : 1; return s; }
             s.aks = "s_alt"; s.parcaGizle = true; return s;
