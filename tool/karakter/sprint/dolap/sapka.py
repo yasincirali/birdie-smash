@@ -34,7 +34,7 @@ T.update({
  'fes':('halka',.72,.62,.10,.92),'cam_agaci':('halka',.45,.82,.06,1),'hediye_sapka':('halka',.62,.77,.05,1),'kaktus':('halka',.50,.80,.06,1),'kardan_sapka':('halka',.45,.80,.05,1),'ordek':('halka',.40,.98,.05,1),'kurbaga':('halka',.45,.85,.05,1),'top_sapka':('halka',.62,.85,.05,1),'orumcek':('halka',.40,.90,.05,1),'dondurma':('ort',-.36),
  'kedi':('nokta',[(.55,0)],.92,.10,1),'seytan':('nokta',[(.5,.22)],.90,.06,1),'tac':('halka',.86,.98,.04,.8),'tek_boynuz':('nokta',[(0,.5)],.9,.05,1),
  'hale':('hava',.42,1.71),'simit':('hava',.40,1.66),'ufo':('hava',.45,1.78),'isik_tac':('hava',.35,1.53),
- 'mantar':('ort',-.32),'pervane':('ort',-.2),'tencere':('ort',-.2),'hasir':('ort',-.15),'sombrero':('ort',-.2),'dev_tuy':('ort',-.2),'buyucu':('ort',-.12),'cupcake':('ort',-.1),'kavuk':('ort',-.05),
+ 'mantar':('ort',-.32),'pervane':('ort',-.2),'tencere':('ort',-.2),'hasir':('ort',-.15),'sombrero':('ort',-.2),'dev_tuy':('ort',-.2),'buyucu':('ort',-.12),'cupcake':('ort',-.1),'kavuk':('ort',-.05),'balkabagi':('ort',-.06),
 })
 def yer(sp,sac,bd):   # (dy, xz ölçek)
     t=T.get(sp); 

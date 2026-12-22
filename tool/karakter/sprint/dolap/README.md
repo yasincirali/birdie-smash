@@ -75,4 +75,5 @@ eğime oturur; yüz eşyaları eski çerçevede kalır, yerleri orada elle ayarl
 
 Şapkalar tepesi .95'te olan eski başa göre çizilmişti, Sprint'in tepesi .72. `Game/SapkaOturus.cs` (ölçümde `sapka.py`) şapkayı takılı saçın
 yüksekliğine indirir: saçın ve başın üstten yükseklik haritası (`SacAg.Izgara`), şapka başına bir satır (halka, çift nokta, hava, sabit pay).
-Yeni şapkaya tabloda satır aç; satırı olmayan şapka çizildiği yükseklikte kalır (kep, bere, miğferler).
+Yeni şapkaya tabloda satır aç; satırı olmayan şapka çizildiği yükseklikte kalır (kep, bere, miğferler). Omza inen başlıklar
+(`DIK`: Kırmızı başlık, Hayalet, Balkabağı) başın eğimiyle dönmez, dik durur.
