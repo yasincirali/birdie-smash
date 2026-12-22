@@ -147,11 +147,12 @@ namespace BirdieSmash.Game
         IEnumerator TitremeKirp(string ad, TextElement t, float pp)
         {
             yield return new WaitForEndOfFrame();
-            var tam = ScreenCapture.CaptureScreenshotAsTexture(); if (tam == null) yield break;
-            int w = Mathf.Min(tam.width, 640), h = 240; int x0 = 0, yUst = Mathf.Clamp(Mathf.RoundToInt(t.worldBound.y * pp) - 60, 0, tam.height - h);
-            int y0 = tam.height - yUst - h;   // dokuda y aşağıdan
-            var kr = new Texture2D(w, h, TextureFormat.RGB24, false); kr.SetPixels(tam.GetPixels(x0, y0, w, h)); kr.Apply();
-            File.WriteAllBytes(Path.Combine(dir, "titreme_video_" + ad + ".png"), kr.EncodeToPNG()); Destroy(kr); Destroy(tam);
+            // ScreenCapture modülü projede yok (Packages/manifest.json): arka tampondan ReadPixels (y aşağıdan).
+            int w = Mathf.Min(Screen.width, 640), h = 240; int x0 = 0, yUst = Mathf.Clamp(Mathf.RoundToInt(t.worldBound.y * pp) - 60, 0, Screen.height - h);
+            int y0 = Screen.height - yUst - h;
+            var kr = new Texture2D(w, h, TextureFormat.RGB24, false); var onceRt = RenderTexture.active; RenderTexture.active = null;
+            kr.ReadPixels(new Rect(x0, y0, w, h), 0, 0); kr.Apply(); RenderTexture.active = onceRt;
+            File.WriteAllBytes(Path.Combine(dir, "titreme_video_" + ad + ".png"), kr.EncodeToPNG()); Destroy(kr);
         }
 
         IEnumerator TitremeTuru()
