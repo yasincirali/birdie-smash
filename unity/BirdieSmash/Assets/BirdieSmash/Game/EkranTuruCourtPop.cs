@@ -54,8 +54,8 @@ namespace BirdieSmash.Game
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             yield return CpSerit("atlet", new[] { "cp_disko", "cp_usta", "cp_kaptan", "cp_tuytaci" }, "disko_tac", pos); yield return CpSerit("kadin", new[] { "cp_ananas", "yok", "cp_supernova", "cp_bas" }, "ananas_kulaklik", pos);
             foreach (var gs in new[] { "afro", "cp_disko", "cp_ikiz", "cp_ananas", "bulut" }) foreach (var arka in new[] { true, false })
-                yield return CpSerit(gs == "cp_ikiz" ? "kadin" : "atlet", new[] { gs, "yok", "yok", "yok" }, "giris_" + gs + (arka ? "_arka" : "_on"), pos, new[] { "rth", "clear", "serve" }, arka ? new Vector3(-.7f, 1.5f, -1.4f) : new Vector3(.7f, 1.3f, 1.5f), .1f, .9f);
-            foreach (var gt in new[] { "guclu", "uzun" }) yield return CpSerit(gt, new[] { "afro", "yok", "yok", "yok" }, "giris_afro", pos, new[] { "rth", "clear", "bh_kill" }, new Vector3(-.7f, 1.5f, -1.4f), .1f, .9f);
+                yield return CpSerit(gs == "cp_ikiz" ? "kadin" : "atlet", new[] { gs, "yok", "yok", "yok" }, "giris_" + gs + (arka ? "_arka" : "_on"), pos, new[] { "rth", "clear", "serve" }, arka ? new Vector3(-.8f, 1.8f, -2.1f) : new Vector3(.7f, 1.3f, 1.5f), .1f, .9f);
+            foreach (var gt in new[] { "guclu", "uzun" }) yield return CpSerit(gt, new[] { "afro", "yok", "yok", "yok" }, "giris_afro", pos, new[] { "rth", "clear", "bh_kill" }, new Vector3(-.8f, 1.8f, -2.1f), .1f, .9f);
             foreach (var sv in new[] { "selam", "helikopter", "zipla", "disko", "ucak" }) { var g = CpGor("atlet", new[] { "cp_disko", "cp_usta", "cp_kaptan", "cp_tuytaci" }); var t = KhCiz("cp_sevinc_" + sv, () => Kahraman.Deneme(g, Kahraman.Poz.Sevinc, sv)); if (t != null) Destroy(t); yield return null; }
             // Dolap sayfaları
             if (root.ui != null)
