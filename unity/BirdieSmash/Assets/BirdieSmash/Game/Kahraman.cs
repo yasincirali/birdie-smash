@@ -266,8 +266,11 @@ namespace BirdieSmash.Game
             // anahtar ışık önden-solda, yukarıda (Portre/Afiş yönü); menzil figürün boyuna göre
             Vector3 ileri = R * Vector3.forward, sag = R * Vector3.right; float h = k.h;
             anahtar.transform.position = T - ileri * (1.1f * h) - sag * (.7f * h) + Vector3.up * (.55f * h); anahtar.range = 2.6f * h + 1;
-            var gec = RenderTexture.GetTemporary(EN, BOY, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4);
+            // Gözbebeği ile göz akı arasında birkaç mm var. 16 bit derinlik ve 0,05 yakın düzlemle ~5,5 m uzaklıkta
+            // çözünürlük ~9 mm kalıyordu: iris göz akıyla çakışıp çizgili beyaz görünüyordu. 24 bit + figüre yakın düzlem.
+            var gec = RenderTexture.GetTemporary(EN, BOY, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4);
             var duz = RenderTexture.GetTemporary(EN, BOY, 0, RenderTextureFormat.ARGB32); var prev = RenderTexture.active;
+            float yakin0 = kam.nearClipPlane, uzak0 = kam.farClipPlane; kam.nearClipPlane = Mathf.Max(.05f, d * .35f); kam.farClipPlane = d * 2 + 2;
             anahtar.enabled = true;
             try
             {
@@ -276,7 +279,7 @@ namespace BirdieSmash.Game
                 RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, EN, BOY), 0, 0, false); RenderTexture.active = prev;
                 return t;
             }
-            finally { kam.targetTexture = null; kam.ResetAspect(); anahtar.enabled = false; RenderTexture.active = prev; RenderTexture.ReleaseTemporary(gec); RenderTexture.ReleaseTemporary(duz); }
+            finally { kam.targetTexture = null; kam.ResetAspect(); kam.nearClipPlane = yakin0; kam.farClipPlane = uzak0; anahtar.enabled = false; RenderTexture.active = prev; RenderTexture.ReleaseTemporary(gec); RenderTexture.ReleaseTemporary(duz); }
         }
 
         // Önçarpımlı → düz alfa, sonra kenar şeridi. Bir piksel limon kenardadır: kendisi opak, solunda (ya da üstünde) k ≤ KENAR
