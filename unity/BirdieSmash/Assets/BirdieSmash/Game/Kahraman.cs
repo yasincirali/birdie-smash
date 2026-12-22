@@ -74,7 +74,7 @@ namespace BirdieSmash.Game
         // Ekran turu raporu: son çizimin kadrajı ve ince ayar turları.
         public static string SonKadraj = "-";
         // Ekran turu: smaç anı ve figür yönü denemesi (−1 / NaN = varsayılan).
-        public static float TestSmacU = -1, TestYon = float.NaN;
+        public static float TestSmacU = -1, TestYon = float.NaN, TestBakis = float.NaN;
 
         // ---- seçimler ----
         static string Secim(string kat) { string v; return Ayar.KOZ.TryGetValue(kat, out v) && v != null ? v : Kozmetik.Varsayilan(kat); }
@@ -156,7 +156,8 @@ namespace BirdieSmash.Game
                 Kutu(r.bounds);
             }
             if (kose.Count == 0) Kutu(new Bounds(YER + Vector3.up * .9f, new Vector3(.8f, 1.8f, .5f)));
-            var R = Quaternion.LookRotation(new Vector3(0, Mathf.Sin(BAKIS * Mathf.Deg2Rad), -Mathf.Cos(BAKIS * Mathf.Deg2Rad)));   // kamera +z'de, figüre ve hafif yukarı bakar
+            float bk = (float.IsNaN(TestBakis) ? BAKIS : TestBakis) * Mathf.Deg2Rad;
+            var R = Quaternion.LookRotation(new Vector3(0, Mathf.Sin(bk), -Mathf.Cos(bk)));   // kamera +z'de, figüre ve hafif yukarı bakar
             var Ri = Quaternion.Inverse(R); Vector3 mn = kose[0], mx = kose[0]; foreach (var v in kose) { mn = Vector3.Min(mn, v); mx = Vector3.Max(mx, v); }
             Vector3 T = (mn + mx) * .5f; float oran = EN / (float)BOY;
             float tv = Mathf.Tan(FOV * .5f * Mathf.Deg2Rad) * (1 - 2 * PAY), th = tv * oran, d = 3;
