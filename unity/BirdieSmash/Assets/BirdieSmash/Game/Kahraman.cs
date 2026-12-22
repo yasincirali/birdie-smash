@@ -55,6 +55,46 @@ namespace BirdieSmash.Game
             return false;
         }
 
+        // ---- adımlı çizim (2026-12-22 akıcılık denetimi) ----
+        // Tek çağrıda FBX kurulumu + üç küçük deneme çizimi + 540×720 okuma + 389 bin piksellik kenar geçişi aynı kareye biniyordu (CI'da
+        // poz başına 45–290 ms). Menü yolu artık kare başına bir adım atar: figür ve poz → kadraj → son çizim ve okuma → kenar (arka iş
+        // parçacığı) → doku. Sonuç Benim() ile aynı pikseller (aynı işlevler, aynı sıra). Figür adımlar arasında kapalı durur.
+        // true: bitti (t null olabilir: çizilemedi). false: sonraki kare yine çağır.
+        class Is { public string a; public int evre; public float son; public PlayerView fig; public Poz p; public Kadraj k; public Texture2D t; public System.Threading.Tasks.Task kenar; }
+        static Is isi;
+        public static bool Adim(Poz p, out Texture t)
+        {
+            string a = BenAnahtar(p); Texture2D h; t = null; if (Var(a, out h)) { t = h; return true; }
+            float simdi = Time.unscaledTime;
+            if (isi != null && isi.a != a) { if (simdi - isi.son < 2) return false; IsBirak(); }   // başka poz çiziliyor: bitmesini bekle; yarım kalmışsa bırak
+            if (isi == null) isi = new Is { a = a, p = p };
+            isi.son = simdi;
+            try
+            {
+                switch (isi.evre)
+                {
+                    case 0: isi.fig = FigurKur(PlayerView.Benim(), true, p, PozId(p)); break;
+                    case 1: isi.fig.gameObject.SetActive(true); isi.k = KadrajBul(isi.fig.transform, Bakis(true, p)); break;
+                    case 2: isi.fig.gameObject.SetActive(true); isi.t = SonCiz(isi.k); FigurSil(isi.fig); isi.fig = null; isi.t.GetRawTextureData<Color32>().CopyTo(Tampon()); isi.kenar = System.Threading.Tasks.Task.Run((System.Action)KenarTampon); break;
+                    default:
+                        if (!isi.kenar.IsCompleted) return false;
+                        if (isi.kenar.IsFaulted) throw isi.kenar.Exception;
+                        isi.t.SetPixels32(tampon); isi.t.Apply(false, true); var r = isi.t; isi = null; t = Ekle(a, r); return true;
+                }
+                if (isi.fig != null) isi.fig.gameObject.SetActive(false);
+                isi.evre++; return false;
+            }
+            catch (System.Exception e) { Debug.LogWarning("Birdie Smash kahraman çizilemedi: " + e.Message); IsBirak(); return true; }
+        }
+        static void IsBirak()
+        {
+            if (isi == null) return; var i = isi; isi = null;
+            if (i.kenar != null) { try { i.kenar.Wait(); } catch (System.Exception) { } }   // tampon ortak: yenisi başlamadan bitsin (birkaç ms)
+            if (i.fig != null) FigurSil(i.fig); if (i.t != null) Object.Destroy(i.t);
+        }
+        static Color32[] tampon; static Color32[] Tampon() { return tampon ?? (tampon = new Color32[EN * BOY]); }
+        static void KenarTampon() { Kenar(tampon); }
+
         // ---- rakip (Şampiyon Yolu, Rakip Defteri) ----
         public static Texture Rakip(Style st)
         {
@@ -66,6 +106,7 @@ namespace BirdieSmash.Game
         // Düşük bellek (Cokme.DusukBellek): güncel "ben" pozları dışında hepsi bırakılır.
         public static void Bosalt()
         {
+            IsBirak(); tampon = null; maske = null;
             for (int i = sira.Count - 1; i >= 0; i--) { var e = sira[i]; if (System.Array.IndexOf(benSon, e) >= 0) continue; Birak(e); sira.RemoveAt(i); }
         }
 
@@ -125,6 +166,19 @@ namespace BirdieSmash.Game
         static Texture2D Ciz(PlayerView.Gorunum g, bool ben, Poz p, string id, bool okunur)
         {
             if (g == null) return null;
+            IsBirak(); PlayerView fig = null;   // yarım adımlı iş varsa kenar tamponu (maske) ortak
+            try
+            {
+                fig = FigurKur(g, ben, p, id); var t = SonCiz(KadrajBul(fig.transform, Bakis(ben, p)));
+                var px = t.GetPixels32(); Kenar(px); t.SetPixels32(px); t.Apply(false, !okunur); return t;
+            }
+            catch (System.Exception e) { Debug.LogWarning("Birdie Smash kahraman çizilemedi: " + e.Message); return null; }
+            finally { if (fig != null) FigurSil(fig); }
+        }
+        static float Bakis(bool ben, Poz p) { return ben && p == Poz.Smac ? SMAC_BAKIS : BAKIS; }
+        static void FigurSil(PlayerView fig) { fig.gameObject.SetActive(false); fig.Sil(); }
+        static PlayerView FigurKur(PlayerView.Gorunum g, bool ben, Poz p, string id)
+        {
             Kur(); bool r0 = Ayar.reduce; PlayerView fig = null;
             try
             {
@@ -137,17 +191,18 @@ namespace BirdieSmash.Game
                 else fig.ShowSevinc(YER, yon, id, p == Poz.Kayip ? .6f : SevincAn(id));
                 foreach (var r in fig.GetComponentsInChildren<Renderer>(true))
                     if (r.gameObject.name == "golge" || r.gameObject.name == "takim_disk" || r is TrailRenderer || r is ParticleSystemRenderer) r.enabled = false;
-                return Cek(fig.transform, okunur, ben && p == Poz.Smac ? SMAC_BAKIS : BAKIS);
+                return fig;
             }
-            catch (System.Exception e) { Debug.LogWarning("Birdie Smash kahraman çizilemedi: " + e.Message); return null; }
-            finally { Ayar.reduce = r0; if (fig != null) { fig.gameObject.SetActive(false); fig.Sil(); } }
+            catch { if (fig != null) FigurSil(fig); throw; }
+            finally { Ayar.reduce = r0; }
         }
 
         // Kaba kadraj: figürün yanındaki (YER'den 2,5 m) ağların sınır kutularının köşeleri kamera uzayına alınır, uzaklık hepsi
         // payla sığacak kadar, açısal merkez kareye oturur. Sınır kutusu bol olabilir (r478/r487: deri ağı sınırı ve pişirilmiş köşeler
         // ölçekli kemik zinciriyle şaşıyordu), doğru kadrajı ince ayar çizilen kareden bulur.
         static readonly List<Vector3> kose = new List<Vector3>(256);
-        static Texture2D Cek(Transform fig, bool okunur, float bakis)
+        struct Kadraj { public Vector3 T; public Quaternion R; public float d, h; }
+        static Kadraj KadrajBul(Transform fig, float bakis)
         {
             kose.Clear();
             foreach (var r in fig.GetComponentsInChildren<Renderer>())
@@ -171,12 +226,19 @@ namespace BirdieSmash.Game
                 T += R * new Vector3((xa + xu) * .5f * d, (ya + yu) * .5f * d, 0);
             }
             kam.fieldOfView = FOV; kam.aspect = oran;
-            int duzelt = Incelt(R, ref T, ref d, tv, th);
+            int duzelt; try { duzelt = Incelt(R, ref T, ref d, tv, th); } finally { kam.ResetAspect(); }
+            SonKadraj = "uzaklık " + d.ToString("F2") + " · ince ayar " + duzelt + " " + IncelTani;
+            return new Kadraj { T = T, R = R, d = d, h = Mathf.Max(mx.y - mn.y, .6f) };
+        }
+        // Son çizim: kadraj bulunmuş figür 540×720'ye çizilir ve okunur (kenar geçişi ve Apply çağırana kalır).
+        static Texture2D SonCiz(Kadraj k)
+        {
+            Vector3 T = k.T; var R = k.R; float d = k.d;
+            kam.fieldOfView = FOV; kam.aspect = EN / (float)BOY;
             kam.transform.SetPositionAndRotation(T - R * Vector3.forward * d, R);
             // anahtar ışık önden-solda, yukarıda (Portre/Afiş yönü); menzil figürün boyuna göre
-            Vector3 ileri = R * Vector3.forward, sag = R * Vector3.right; float h = Mathf.Max(mx.y - mn.y, .6f);
+            Vector3 ileri = R * Vector3.forward, sag = R * Vector3.right; float h = k.h;
             anahtar.transform.position = T - ileri * (1.1f * h) - sag * (.7f * h) + Vector3.up * (.55f * h); anahtar.range = 2.6f * h + 1;
-            SonKadraj = "uzaklık " + d.ToString("F2") + " · ince ayar " + duzelt + " " + IncelTani;
             var gec = RenderTexture.GetTemporary(EN, BOY, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4);
             var duz = RenderTexture.GetTemporary(EN, BOY, 0, RenderTextureFormat.ARGB32); var prev = RenderTexture.active;
             anahtar.enabled = true;
@@ -185,7 +247,6 @@ namespace BirdieSmash.Game
                 kam.targetTexture = gec; kam.Render(); kam.targetTexture = null; Graphics.Blit(gec, duz);
                 var t = new Texture2D(EN, BOY, TextureFormat.RGBA32, false) { name = "kahraman", wrapMode = TextureWrapMode.Clamp };
                 RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, EN, BOY), 0, 0, false); RenderTexture.active = prev;
-                var px = t.GetPixels32(); Kenar(px); t.SetPixels32(px); t.Apply(false, !okunur);
                 return t;
             }
             finally { kam.targetTexture = null; kam.ResetAspect(); anahtar.enabled = false; RenderTexture.active = prev; RenderTexture.ReleaseTemporary(gec); RenderTexture.ReleaseTemporary(duz); }
