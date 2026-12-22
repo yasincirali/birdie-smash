@@ -96,16 +96,19 @@ namespace BirdieSmash.Game
             veri[id] = d; return d;
         }
 
-        class BedenVeri { public float[] fark, bant; public float yari; }
+        // Kafa bandı ağının kutu ortası, saçların modellendiği çerçevede. Oyundaki çerçeve (bas/goz işaretleri) başa göre ~1 cm geride ve
+        // aşağıda kuruluyor (r515: ince saçlarda alından ten çıktı); PlayerView aradaki farkı bandın kendisinden ölçüp saçı başa oturtur.
+        public static Vector3 Merkez(string beden) { BedenOku(); BedenVeri b; return bedenler.TryGetValue(beden, out b) || bedenler.TryGetValue("oyuncak", out b) ? b.merkez : Vector3.zero; }
+        class BedenVeri { public float[] fark, bant; public float yari; public Vector3 merkez; }
         static Dictionary<string, BedenVeri> bedenler; static float[] yuzey; static int PO, AZ;
         static void BedenOku()
         {
             if (bedenler != null) return; bedenler = new Dictionary<string, BedenVeri>(); var ta = Resources.Load<TextAsset>("karakter/aks/s_beden"); if (ta == null) { Debug.LogWarning("saç: s_beden yok"); return; }
             using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(ta.bytes)))
             {
-                if (new string(r.ReadChars(4)) != "BSB1") { Debug.LogWarning("saç: s_beden biçimi"); return; }
+                if (new string(r.ReadChars(4)) != "BSB2") { Debug.LogWarning("saç: s_beden biçimi"); return; }
                 int n = r.ReadByte(); PO = r.ReadByte(); AZ = r.ReadByte(); yuzey = Dizi(r, PO * AZ);
-                for (int i = 0; i < n; i++) { string ad = System.Text.Encoding.ASCII.GetString(r.ReadBytes(16)).TrimEnd('\0'); bedenler[ad] = new BedenVeri { fark = Dizi(r, PO * AZ), bant = Dizi(r, AZ), yari = r.ReadSingle() }; }
+                for (int i = 0; i < n; i++) { string ad = System.Text.Encoding.ASCII.GetString(r.ReadBytes(16)).TrimEnd('\0'); bedenler[ad] = new BedenVeri { fark = Dizi(r, PO * AZ), bant = Dizi(r, AZ), yari = r.ReadSingle(), merkez = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()) }; }
             }
             Resources.UnloadAsset(ta);
         }

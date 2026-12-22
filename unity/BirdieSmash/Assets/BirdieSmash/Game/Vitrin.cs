@@ -36,7 +36,7 @@ namespace BirdieSmash.Game
         // Kozmetik kategorisine göre deneme alanı (kategori → alan eşlemesi tek yerde; "ayakkabi" ayakkabı modeli).
         public string DeneAl(string kat) { return kat == Kozmetik.TIP ? deneTip : kat == Kozmetik.SAC ? deneSac : kat == Kozmetik.SAPKA ? deneSapka : kat == Kozmetik.YUZ ? deneYuz : kat == Kozmetik.SEVINC ? deneSevinc : kat == Kozmetik.MAC_SONU ? deneMacSonu : kat == Kozmetik.SIRT ? deneSirt : kat == Kozmetik.KOL ? deneKol : kat == Kozmetik.BEL ? deneBel : kat == Kozmetik.AYAK ? deneAyak : kat == Kozmetik.SMAC ? deneSmac : deneAyk; }
         public void DeneYaz(string kat, string id) { if (kat == Kozmetik.TIP) deneTip = id; else if (kat == Kozmetik.SAC) deneSac = id; else if (kat == Kozmetik.SAPKA) deneSapka = id; else if (kat == Kozmetik.YUZ) deneYuz = id; else if (kat == Kozmetik.SEVINC) deneSevinc = id; else if (kat == Kozmetik.MAC_SONU) deneMacSonu = id; else if (kat == Kozmetik.SIRT) deneSirt = id; else if (kat == Kozmetik.KOL) deneKol = id; else if (kat == Kozmetik.BEL) deneBel = id; else if (kat == Kozmetik.AYAK) deneAyak = id; else if (kat == Kozmetik.SMAC) deneSmac = id; else deneAyk = id; }
-        Transform bBas, bEl, bParmak; readonly List<Transform> bAyak = new List<Transform>(); Renderer bGrip, bTel, bSac, bGovde; Vector3 camS, hedefS; bool camVar;
+        Transform bBas, bEl, bParmak; readonly List<Transform> bAyak = new List<Transform>(); Renderer bGrip, bTel, bSac, bGovde, bYuz; Vector3 camS, hedefS; bool camVar;
         public PlayerView Fig { get { return fig; } }   // ekran turu tanısı (VaryantOzet)
         public Camera Kam { get { return kam; } }       // ekran turu: bölge rengi vitrin RT'sinden örneklenir (2026-10-27)
 
@@ -195,7 +195,7 @@ namespace BirdieSmash.Game
         // Yakın plan noktaları: baş, ayaklar, sağ el kemiği, raket sapı ve kafası (PlayerView.Calibrate ile aynı ad kuralları).
         void OdakKemikleri()
         {
-            bBas = null; bEl = null; bParmak = null; bAyak.Clear(); bGrip = null; bTel = null; bSac = null; bGovde = null; if (fig == null || fig.Model == null) return;
+            bBas = null; bEl = null; bParmak = null; bAyak.Clear(); bGrip = null; bTel = null; bSac = null; bGovde = null; bYuz = null; if (fig == null || fig.Model == null) return;
             bSac = fig.SacRenderer();
             foreach (var t in fig.Model.GetComponentsInChildren<Transform>(true))
             {
@@ -206,7 +206,7 @@ namespace BirdieSmash.Game
                 if (bEl == null && sag && n.Contains("hand") && !n.Contains("ik") && !n.Contains("slot")) bEl = t;
                 if (bParmak == null && n == "middle_01_r") bParmak = t;
             }
-            foreach (var r in fig.Model.GetComponentsInChildren<Renderer>(true)) if (bGovde == null && PlayerView.Etiket(r.gameObject.name) == "govde") bGovde = r;
+            foreach (var r in fig.Model.GetComponentsInChildren<Renderer>(true)) { if (bGovde == null && PlayerView.Etiket(r.gameObject.name) == "govde") bGovde = r; if (r.gameObject.name.StartsWith("sp_yuz")) bYuz = r; }
             foreach (var r in fig.kanal[1])
             {
                 if (r == null) continue; string e = PlayerView.Etiket(r.gameObject.name);
@@ -367,7 +367,8 @@ namespace BirdieSmash.Game
         // Baş kemiğinden ten tepesine yükseklik (gövde ağı sınırı; saç ayrı parça, dahil değil) boyun %14'ünden büyükse iri baş.
         bool IriBas(float boy, out float ust)
         {
-            ust = bGovde != null && bBas != null ? bGovde.bounds.max.y - bBas.position.y : 0; return ust > .14f * boy;
+            // 2026-12-22: Sprint'in başı ayrı ağ (sp_yuz); yalnız gövdeye bakınca pencere küçük kaldı, Kel saçta kadraj göze giriyordu.
+            ust = bGovde != null && bBas != null ? (bYuz != null ? Mathf.Max(bYuz.bounds.max.y, bGovde.bounds.max.y) : bGovde.bounds.max.y) - bBas.position.y : 0; return ust > .14f * boy;
         }
         // r13: forehand'de sap kameraya doğru uzanıyor, yüzün önünü kesiyor, beş parmak okunmuyordu. Kamera artık sapa dik
         // bir yönden bakar (sap kadrajı yatay keser, el ve parmaklar yandan görünür) ve o dik yönlerden, figürün önüne ve

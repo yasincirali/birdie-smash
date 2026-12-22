@@ -26,7 +26,7 @@ def girdap(s, W, n, enaz, encok, L, h, w=.155, uc=.03, sap=.35, sec=None, d=.065
 
 @sac
 def kisa():      # Kısa kesim: üstü öne taranmış dokulu tutamlar, arkada kısalarak enseye karışır
-    s = Sac(3); s.kabuk(ERKEK, lambda a, t: .022 + .07 * sm(.3, .62, t), yer='kazima', us=1.)
+    s = Sac(3); s.kabuk(ERKEK, lambda a, t: .036 + .07 * sm(.3, .62, t), yer='kazima', us=1.)
     for j, (po, n, L, h, w, dd) in reversed(list(enumerate(((34, 8, .78, .15, .16, .06), (52, 11, .56, .085, .13, .042), (70, 14, .42, .05, .105, .03), (86, 15, .30, .034, .085, .02))))):   # arka ve yan geçiş: kat kat kısalan, incelen tutamlar
         for k in range(n):
             r = s.r.random; x = (k + .5 * (j % 2) + .25 + .3 * (r() - .5)) / n * 2 - 1; a = 180 + x * (100, 104, 106, 84)[j]; g = (r() - .5) * .5 + .12; q = s.akit(yon(a, po + 9 * (r() - .5)), lambda e, t: np.array([g, -1., -.1 + .25 * (abs(x) > .7)]), L * (.85 + .35 * r()), kokte(-.04, h, h * .5), HN=7)
@@ -53,7 +53,7 @@ def yan():       # Yandan ayrık: solda çizgi, tutamlar çizgiden kalkıp sağa
 
 @sac
 def mullet():    # Mullet: önü ve üstü kısa kabarık, yanlar kazınmış, ensesi uzun
-    s = Sac(7); s.kabuk(ERKEK, lambda a, t: .03 + .06 * sm(.35, .6, t), yer='kazima')
+    s = Sac(7); s.kabuk(ERKEK, lambda a, t: .04 + .06 * sm(.35, .6, t), yer='kazima')
     for sira, (po, n, y1, ac) in enumerate(((20, 7, -.82, 50), (32, 7, -1.08, 50), (46, 7, -1.32, 42))):   # ense: tepeden kat kat uzayan, uçları dışa kıvrık
         for k in range(n):
             x = (k + .5 * (sira % 2) + .25) / n * 2 - 1; a = 180 + x * ac; y = y1 + .30 * abs(x) ** 2 + .22 * (s.r.random() - .5); ic = 2 - sira; dz = np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))])
@@ -86,7 +86,7 @@ def plait(s, Q, R, n, HN, mat=SAC, esnek=False, K=5, son=.75, dis=None):   # ü�
 
 @sac
 def orgu():      # Örgülü: önden enseye dokuz sıra kabartma örgü, uçları ensede sarkar
-    s = Sac(11); s.kabuk(YAN_CIZ, lambda a, t: .025 + .03 * sm(.4, .8, t), KN=48, RN=10, yer='kazima', us=1.)
+    s = Sac(11); s.kabuk(YAN_CIZ, lambda a, t: .038 + .03 * sm(.4, .8, t), KN=48, RN=10, yer='kazima', us=1.)
     for k in range(9):
         x = (k - 4) / 4; a0 = x * 60; on = nrm(PY(a0, YAN_CIZ(a0) + .03) - MER); L = []
         for t in np.linspace(0, 1, 7):   # önden arkaya yay; yanlarda kulağın üstünden döner
@@ -133,7 +133,7 @@ def sarmal(s, m, e, R, n=7, kal=.55, mat=SAC, K=6, HN=9, w=.42):   # topuz: topa
 @sac
 def kazima():    # Kazıma: makineyle alınmış, keskin çizgili; yanda iki kazınmış şerit
     s = Sac(1); c = cz((0, .20), (34, .22), (46, .17), (50, .02), (64, -.06), (72, -.36), (82, -.37), (92, -.27), (104, -.30), (116, -.52), (132, -.66), (180, -.74))
-    s.kabuk(c, lambda a, t: .024 + .02 * sm(.2, .6, t), KN=72, RN=12, yer='kazima', dudak=.02)
+    s.kabuk(c, lambda a, t: .038 + .02 * sm(.2, .6, t), KN=72, RN=12, yer='kazima', dudak=.02)
     return s
 
 @sac
@@ -168,7 +168,7 @@ def rasta():     # Rasta: tepeden dört yana dökülen kalın rastalar, birkaç�
 
 @sac
 def mohikan():   # Mohikan: yanlar kazınmış, ortada alından enseye yelpaze gibi dikilen ibik
-    s = Sac(21); s.kabuk(ERKEK, lambda a, t: .024 + .03 * sm(.3, .7, t), KN=56, RN=9, yer='kazima')
+    s = Sac(21); s.kabuk(ERKEK, lambda a, t: .038 + .03 * sm(.3, .7, t), KN=56, RN=9, yer='kazima')
     for kat in (0, 1, 2):
         n = (13, 12, 12)[kat]
         for k in range(n):
@@ -178,7 +178,7 @@ def mohikan():   # Mohikan: yanlar kazınmış, ortada alından enseye yelpaze g
 
 @sac
 def kirpi():     # Kirpi: bütün başa eşit dağılmış kısa, sivri dikenler
-    s = Sac(23); s.kabuk(ERKEK, lambda a, t: .03 + .05 * sm(.2, .5, t), yer='kazima', KN=40, RN=7)
+    s = Sac(23); s.kabuk(ERKEK, lambda a, t: .042 + .05 * sm(.2, .5, t), yer='kazima', KN=40, RN=7)
     for i, (q, o) in enumerate(kocan(120)):
         d = nrm(yon(180, 18) * math.cos(math.radians(100 * o)) + 0); k0 = yon(180, 18); a = nrm(np.cross(k0, [1, 0, 0])); b = np.cross(k0, a); g = math.radians(100 * o); d = nrm(k0 * math.cos(g) + (a * math.cos(math.radians(q)) + b * math.sin(math.radians(q))) * math.sin(g)); A, Q = azpo(d)
         y = (MER + d * S(d))[1]
@@ -207,7 +207,7 @@ def levha(s, A, hem, r, kat=0, w=.21, kal=.17, HN=9, ic=.10, yer=None, po0=8, d=
 
 @sac
 def kase():      # Kâse kesim: başın çevresinde tek hizada düz kesik
-    s = Sac(27); s.kabuk(ERKEK, lambda a, t: .024 + .10 * sm(.2, .5, t), KN=40, RN=8, yer='kazima'); hem = lambda a: .0 - .22 * float(sm(30, 80, abs((a + 180) % 360 - 180))) - .10 * float(sm(120, 180, abs((a + 180) % 360 - 180)))
+    s = Sac(27); s.kabuk(ERKEK, lambda a, t: .038 + .10 * sm(.2, .5, t), KN=40, RN=8, yer='kazima'); hem = lambda a: .0 - .22 * float(sm(30, 80, abs((a + 180) % 360 - 180))) - .10 * float(sm(120, 180, abs((a + 180) % 360 - 180)))
     r = lambda a: 1.0 + .11 * max(0, math.cos(math.radians(a))) + .03 * max(0, -math.cos(math.radians(a)))
     for kat in (0, 1): levha(s, [(k + .5 * kat) * 18 for k in range(20)], lambda a: hem(a) - .02 * kat, r, kat, w=.215, kal=.17, HN=8, ic=.09)
     return s
@@ -333,7 +333,7 @@ def spagetti():  # Spagetti: başa dolanan makarna telleri, üstünde sos, köft
 
 @sac
 def gokkusagi():  # Gökkuşağı: alından enseye yedi renk yay yay taranmış kabarık saç, yanlar kısa
-    s = Sac(51); s.kabuk(ERKEK, lambda a, t: .024 + .05 * sm(.3, .6, t), yer='kazima', KN=48, RN=8); RK = ['#e8384f', '#f5822a', '#f9d335', '#45b85a', '#2ea9df', '#3f62d6', '#8d4fd0']
+    s = Sac(51); s.kabuk(ERKEK, lambda a, t: .040 + .05 * sm(.3, .6, t), yer='kazima', KN=48, RN=8); RK = ['#e8384f', '#f5822a', '#f9d335', '#45b85a', '#2ea9df', '#3f62d6', '#8d4fd0']
     for k, c in enumerate(RK):
         x = (k - 3) / 3; h = .46 * (1 - .42 * abs(x) ** 2)
         for j in range(2):
@@ -467,7 +467,7 @@ def alev():      # Alev: kökü kırmızı, ortası turuncu, ucu sarı, yukarı 
 
 @sac
 def geriye():    # Geriye taralı: yanlar kısa, üstü alından enseye düz geriye taranmış; önde hafif kabarık, ıslak parlaklıkta
-    s = Sac(73); s.kabuk(ERKEK, lambda a, t: .03 + .045 * sm(.3, .6, t), yer='kazima', us=1.)
+    s = Sac(73); s.kabuk(ERKEK, lambda a, t: .04 + .045 * sm(.3, .6, t), yer='kazima', us=1.)
     def ak(e, t): g = float(sm(-.2, .7, -e[2])); return np.array([-e[0] * (.30 + .45 * g), -.08 - .85 * g - .25 * t, -1.1 + .95 * g])   # üst düz geriye, arkada enseye iner
     for sira, (po, n, L, h) in enumerate(((60, 9, 1.55, .14), (44, 9, 1.50, .12), (28, 8, 1.40, .10), (12, 6, 1.25, .08), (100, 9, .50, .05), (82, 11, .78, .07), (62, 11, 1.0, .08), (40, 9, 1.1, .09), (20, 6, 1.1, .09))):
         for k in range(n):
@@ -481,7 +481,7 @@ def geriye():    # Geriye taralı: yanlar kısa, üstü alından enseye düz ger
 
 @sac
 def alt():       # Şapka altı: başa yapışık kısa kesim; favori ve ensede kısa tutamlar
-    s = Sac(59); s.kabuk(ERKEK, lambda a, t: .024 + .006 * sm(.1, .4, t), KN=48, RN=7, yer='kabuk')
+    s = Sac(59); s.kabuk(ERKEK, lambda a, t: .046 + .006 * sm(.1, .4, t), KN=48, RN=13, yer='kabuk')
     for j, (y, n, L, ac) in enumerate(((.10, 15, .44, 112), (-.12, 13, .40, 84), (-.32, 11, .30, 62))):
         for k in range(n): x = (k + .5 * (j % 2) + .25) / n * 2 - 1; a = 180 + x * ac; g = (s.r.random() - .5) * .5; s.tutam(s.akit(nrm(PY(a, y) - MER), lambda e, t: np.array([g, -1., 0]), L * (.85 + .3 * s.r.random()), kokte(-.03, .03, .02), HN=6), yaprak(.12, .5, us=2.2), .026, YUV[(k * 2 + j) % 5], ham=True, K=5, acik=True, sivri=.4)
     return s
