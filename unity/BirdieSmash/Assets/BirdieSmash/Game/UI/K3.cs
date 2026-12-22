@@ -24,6 +24,25 @@ namespace BirdieSmash.Game
             Texture2D t; if (!k3Gorsel.TryGetValue(ad, out t)) { t = Resources.Load<Texture2D>("ui/" + ad); k3Gorsel[ad] = t; }
             return t;
         }
+        // 2026-12-22 akıcılık denetimi (takılma): bant görselleri (1152×768) ve yedi kupa, sayfaya ilk dokunulan karede eşzamanlı
+        // okunuyordu (Kupa vitrini yedisini birden). PortreIsit tiki (300 ms) sıradaki eksik görseli arka planda yükler: tikte en çok bir
+        // istek, olası sıra: açık turun şehri, günün maçı, kupalar. Yüklenmeden dokunulursa eski yol (eşzamanlı). Hepsi ≈ 5 MB (ASTC 6×6);
+        // en düşük basamakta (bellek < 1,8 GB) yapılmaz.
+        static ResourceRequest k3Istek; static string k3IstekAd; static readonly List<string> k3Sira = new List<string>(); static bool k3SiraBitti;
+        static void K3Isit()
+        {
+            if (k3SiraBitti || k3Istek != null || Kalite.Basamak == 0) return;
+            if (k3Sira.Count == 0)
+            {
+                int sr = Ayar.ilerleme != null ? Ayar.ilerleme.Siradaki() : -1; int t = sr >= 0 ? KariyerVeri.TurOf(sr) : KariyerVeri.TUR - 1;
+                k3Sira.Add(K3Tur(t)); if (t != 6) k3Sira.Add("k3_kupa_" + (t + 1));
+                k3Sira.Add("k3_sonsuz"); for (int i = 0; i < 8; i++) { if (i != 6) k3Sira.Add("k3_kupa_" + (i + 1)); k3Sira.Add(K3Tur(i)); }
+            }
+            while (k3Sira.Count > 0 && k3Gorsel.ContainsKey(k3Sira[0])) k3Sira.RemoveAt(0);
+            if (k3Sira.Count == 0) { k3SiraBitti = true; return; }
+            k3IstekAd = k3Sira[0]; k3Istek = Resources.LoadAsync<Texture2D>("ui/" + k3IstekAd);
+            k3Istek.completed += _ => { if (!k3Gorsel.ContainsKey(k3IstekAd)) k3Gorsel[k3IstekAd] = k3Istek.asset as Texture2D; k3Istek = null; };
+        }
         // Tur görseli (1–8). Şanghay (7) çizimi henüz yok: gece arenası.
         static string K3Tur(int tur) { int n = tur + 1; return n >= 1 && n <= 8 && n != 7 ? "k3_tur_" + n : "k3_arena"; }
         // Hızlı maç sahası → bant görseli. Salon sahaları gece arenası; dış ve şehir sahaları tur şehirleri (CourtView.SIRA sırası:
@@ -69,11 +88,12 @@ namespace BirdieSmash.Game
             var im = new Image { scaleMode = ScaleMode.ScaleToFit }; im.AddToClassList("k3-kahraman"); im.pickingMode = PickingMode.Ignore;
             var t = Kahraman.BenimHazir(poz); if (t != null) { im.image = t; return im; }
             im.style.opacity = 0; bool bitti = false;
+            // 2026-12-22 akıcılık denetimi: çizim dört kareye bölündü (Kahraman.Adim), yoklama her kare: başlayınca art arda karelerde biter.
             im.schedule.Execute(() =>
             {
-                if (bitti || !IsitmaSirasi()) return; bitti = true; var c = Kahraman.Benim(poz); if (c == null) return;
+                Texture c; if (bitti || !IsitmaSirasi() || !Kahraman.Adim(poz, out c)) return; bitti = true; if (c == null) return;
                 im.image = c; im.AddToClassList("k3-kahraman--belir"); im.style.opacity = 1;
-            }).Every(300).Until(() => bitti || im.panel == null);
+            }).Every(0).StartingIn(100).Until(() => bitti || im.panel == null);
             return im;
         }
 

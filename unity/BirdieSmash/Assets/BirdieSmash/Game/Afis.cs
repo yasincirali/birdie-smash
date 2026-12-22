@@ -243,7 +243,7 @@ namespace BirdieSmash.Game
                 if (benAktif) { benT += dt; if (benT > benSure) { benT = -1; benAktif = false; if (sevincBekle) Sevinc(); } }
                 if (rakipAktif) { rakipT += dt; if (rakipT > rakipSure) { rakipT = -1; rakipAktif = false; } }
             }
-            else if (!Ayar.reduce) { nefesBirik += dt; if (nefesBirik >= NEFES_ADIM) { ph += nefesBirik * .45f; nefesBirik = 0; } }   // boşta duruş yavaş: nefes (yön A "oyuncu nefes alır")
+            else if (!Ayar.reduce) { nefesBirik += dt; if (nefesBirik + dt * .5f >= NEFES_ADIM) { ph += nefesBirik * .45f; nefesBirik = 0; } }   // boşta duruş yavaş: nefes (yön A "oyuncu nefes alır"). 2026-12-22 akıcılık: yarım kare pay, yoksa ekran süresindeki küçük oynama adımı bazen 3 bazen 4 kareye bölüyordu (düzensiz tempo)
             bool yeni = ph != uygPh || durgun == 0; uygPh = ph;
             if (ben != null) { ben.ShowPoz(YER + Ek(BEN), -BEN_YON, "idle", ph); if (yeni) ben.AfisPoz(benT >= 0 ? benAks : null, benT, Agirlik(benT, benSure)); }
             if (rakip != null) { rakip.ShowPoz(YER + Ek(RAKIP), -RAKIP_YON, "idle", ph + .37f); if (yeni) rakip.AfisPoz(rakipT >= 0 ? rakipAks : null, rakipT, Agirlik(rakipT, rakipSure)); }
