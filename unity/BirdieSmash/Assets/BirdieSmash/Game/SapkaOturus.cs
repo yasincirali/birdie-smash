@@ -25,7 +25,10 @@ namespace BirdieSmash.Game
             { "kedi", Nokta(.55f, 0, .92f, .10f) }, { "seytan", Nokta(.50f, .22f, .90f, .06f) }, { "tek_boynuz", Nokta(0, .50f, .90f, .05f) },
             { "hale", Hava(.42f, 1.71f) }, { "simit", Hava(.40f, 1.66f) }, { "ufo", Hava(.45f, 1.78f) }, { "isik_tac", Hava(.35f, 1.53f) },
             { "dondurma", Indir(-.36f) }, { "mantar", Indir(-.32f) }, { "pervane", Indir(-.20f) }, { "tencere", Indir(-.20f) }, { "hasir", Indir(-.15f) }, { "sombrero", Indir(-.20f) },
-            { "dev_tuy", Indir(-.20f) }, { "buyucu", Indir(-.12f) }, { "cupcake", Indir(-.10f) }, { "kavuk", Indir(-.05f) } };
+            { "dev_tuy", Indir(-.20f) }, { "buyucu", Indir(-.12f) }, { "cupcake", Indir(-.10f) }, { "kavuk", Indir(-.05f) },
+            { "balkabagi", Indir(-.06f) } };
+        // Omza inen ve çeneyi saran başlıklar dik durur: başın eğimiyle dönünce Kırmızı başlığın yakası ağzı kapatıyor, Balkabağı çeneyi açıyordu (r590).
+        static readonly HashSet<string> DIK = new HashSet<string> { "kirmizi_baslik", "hayalet", "balkabagi" };
 
         // sprintSac: Sprint'in kendi saçı (FBX parçası) görünüyor; ağı okunmadığı için dikenlerin baş yüzeyinden yüksekliği sabit alınır.
         public static void Hesap(string sapka, SacAg.Secim sac, bool sprintSac, string beden, out float dy, out float olcek)
@@ -38,10 +41,10 @@ namespace BirdieSmash.Game
             else if (y.t == Tur.Hava) dy = Tepe(g) + ek * 1.7f + y.a - y.y0;
             else { var s = SacAg.Izgara(null, "oyuncak", 0); dy = y.a + Tepe(SacAg.Izgara(null, beden, 0)) - Tepe(s); }
         }
-        // yer: PlayerView.SacOturt ile başa oturtulmuş kök. Dönüş: şapkanın çizileceği düğüm.
+        // yer: PlayerView.SacOturt ile başa oturtulmuş düğüm, üstü birim baş çerçevesi (Aksesuar.Kur kökü). Dönüş: şapkanın çizileceği düğüm.
         public static Transform Uygula(Transform yer, string sapka, SacAg.Secim sac, bool sprintSac, string beden)
         {
-            float dy, o; Hesap(sapka, sac, sprintSac, beden, out dy, out o); var t = new GameObject("sapka").transform; t.SetParent(yer, false);
+            float dy, o; Hesap(sapka, sac, sprintSac, beden, out dy, out o); var t = new GameObject("sapka").transform; t.SetParent(DIK.Contains(sapka) ? yer.parent : yer, false);
             t.localPosition = new Vector3(0, dy, 0); t.localScale = new Vector3(o, o, o); return t;
         }
         static float Tepe(float[] g) { float m = -9; foreach (var y in g) if (y > m) m = y; return m; }
