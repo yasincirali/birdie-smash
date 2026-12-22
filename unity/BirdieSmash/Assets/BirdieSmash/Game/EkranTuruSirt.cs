@@ -50,11 +50,12 @@ namespace BirdieSmash.Game
 
         // Kol ve bel eşyaları (2026-12-23, `ekran/kisa-kolbel-*` dalı, `-bskip kolbel`): dokuz ürün önden, arkadan ve yandan; dört beden, maskotlar, üç vuruş pozu, bir maç anı.
         static readonly string[] KOL_YENI = { "dur", "celenk", "dev_yuzuk", "donut", "tuy_kalkan" }, BEL_YENI = { "tutu", "yaprak_etek", "ejderha_kuyruk", "havlu" };
+        string kbSirt;
         IEnumerator KolBelFigur(string ad, string mdl, string tip, string kol, string bel, string klip, StringBuilder sb, params KeyValuePair<string, Vector3>[] acilar)
         {
-            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("kolbel_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, kol = kol, bel = bel };
+            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("kolbel_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, kol = kol, bel = bel, sirt = kbSirt };
             var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"), false, gor); yield return null; pv.ShowStatic(pos, 0, 0); yield return Bekle(3); if (klip != null) { pv.ShowPoz(pos, 0, klip, .5f); yield return Bekle(2); }
-            int n = 0; foreach (var r in g.GetComponentsInChildren<Renderer>()) if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("sirt_")) n++; sb.AppendLine(ad + " · yeni ağ " + n + (n == (kol != null ? 1 : 0) + (bel != null ? 1 : 0) ? "" : " HATA"));
+            int n = 0; foreach (var r in g.GetComponentsInChildren<Renderer>()) if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("sirt_")) n++; sb.AppendLine(ad + " · yeni ağ " + n + (n == (kol != null ? 1 : 0) + (bel != null ? 1 : 0) + (kbSirt != null ? 1 : 0) ? "" : " HATA"));
             foreach (var a in acilar) yield return YakinNokta(ad + "_" + a.Key, pos + Vector3.up * .8f, a.Value, 480, 600);
             Destroy(g); yield return null;
         }
@@ -67,7 +68,8 @@ namespace BirdieSmash.Game
             var cift = new[] { new[] { "dur", "tutu" }, new[] { "celenk", "ejderha_kuyruk" }, new[] { "dev_yuzuk", "yaprak_etek" }, new[] { "donut", "havlu" } };
             foreach (var t in new[] { "kadin", "guclu", "uzun" }) foreach (var c in cift) yield return KolBelFigur("c_" + t + "_" + c[0] + "_" + c[1], "oyuncak", t, c[0], c[1], null, sb, on, ar);
             foreach (var m in new[] { "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi" }) if (Ayar.ModelVar(m)) foreach (var c in cift) yield return KolBelFigur("d_" + m + "_" + c[0] + "_" + c[1], m, null, c[0], c[1], null, sb, on); yaz();
-            foreach (var c in cift) foreach (var kl in new[] { "smash", "bh_arka_clear", "lunge" }) yield return KolBelFigur("e_" + kl + "_" + c[0] + "_" + c[1], "oyuncak", null, c[0], c[1], kl, sb, ar, on);
+            foreach (var c in cift) foreach (var kl in new[] { "smash", "bh_arka_clear", "bh_over", "lunge", "run", "geri_l", "serve_bh" }) yield return KolBelFigur("e_" + kl + "_" + c[0] + "_" + c[1], "oyuncak", null, c[0], c[1], kl, sb, ar, on);
+            foreach (var s in new[] { "sovalye_pelerin", "ayi_pelerin", "ejderha_kanat", "melek_kanat" }) { kbSirt = s; foreach (var kl in new[] { null, "run", "smash", "lunge" }) yield return KolBelFigur("f_" + s + "_" + (kl ?? "dur"), "oyuncak", null, null, "ejderha_kuyruk", kl, sb, ar); } kbSirt = null;
             sb.AppendLine("bitti"); yaz();
         }
         IEnumerator SirtTuru()
@@ -96,7 +98,7 @@ namespace BirdieSmash.Game
                 foreach (var s in new[] { "ayi_pelerin", "yildiz_pelerin", "kelebek_kanat", "tavus" })
                 {
                     ui.KarakterDene(Kozmetik.SIRT, s); yield return Bekle(20); root.vitrin.a = 150; root.vitrin.v = 0; yield return Bekle(12); yield return Cek("f_dolap_" + s); sb.AppendLine("dolap " + s + " · " + SirtTani());
-                    { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 3) yield return null; } sb.AppendLine("  3 sn sonra canlı " + (root.vitrin.Fig != null && root.vitrin.Fig.SirtCanli) + " (false beklenir)");
+                    float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 15 && root.vitrin.Fig != null && root.vitrin.Fig.SirtCanli) yield return null; sb.AppendLine("  " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " sn sonra uyudu" + (root.vitrin.Fig != null && root.vitrin.Fig.SirtCanli ? " HATA: uyumadı" : ""));
                 }
                 ui.KarakterDene(Kozmetik.SIRT, null); yield return Bekle(5);
             }
