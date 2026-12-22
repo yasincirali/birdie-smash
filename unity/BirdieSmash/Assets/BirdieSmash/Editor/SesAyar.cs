@@ -1,6 +1,6 @@
-// Menü dokunuş sesleri (Resources/ses/ui_*.wav) içe aktarma ayarı (2026-12-22). Depoda .meta yok, ayar yalnız postprocessor'la sabitlenir
-// (DokuAyar notu). PCM + açılışta çözülmüş: dokunuşta kod çözme yok, ses titreşimle aynı karede çıkar; dosyalar 85-135 ms, tek kanal,
-// toplam birkaç yüz KB. Diğer kayıtlar (vurus_*.ogg) varsayılan ayarda kalır.
+// Menü dokunuş sesleri (Resources/ses/ui_*.wav) içe aktarma ayarı (2026-12-23; dosyalar derlemede açılır, tool/ses/ui_ses_ac.sh). Depoda .meta yok, ayar yalnız postprocessor'la sabitlenir
+// (DokuAyar notu). PCM + açılışta çözülmüş: dokunuşta kod çözme yok, ses titreşimle aynı karede çıkar; üç dosya, tek kanal,
+// toplam 26 KB; Sfx.UiRol örnekleri okuyup türleri bunlardan kurar. Diğer kayıtlar (vurus_*.ogg) varsayılan ayarda kalır.
 using UnityEditor;
 using UnityEngine;
 

@@ -170,6 +170,13 @@ jobs:
             echo "::notice::GA_GAME_KEY / GA_SECRET_KEY yok: GameAnalytics kapalı, olaylar yalnız günlükte"
           fi
 
+      # Menü tıklama sesleri (2026-12-23): Pixabay lisansı sesin tek başına dağıtılmasını yasaklıyor, depo herkese açık; dosyalar
+      # UI_SES_PAKETI sırrından açılır. Sır yoksa adım boş geçer, menü eski sentez sesiyle derlenir. Önbellek anahtarından önce.
+      - name: Menü tıklama sesi (sır varsa)
+        env:
+          UI_SES_PAKETI: ${{ secrets.UI_SES_PAKETI }}
+        run: bash tool/ses/ui_ses_ac.sh unity/BirdieSmash/Assets/Resources/ses
+
       # Library = Unity'nin içe aktarma önbelleği; yoksa her build FBX'leri ve shader'ları baştan işler.
       - name: Unity Library önbelleği
         uses: actions/cache@v4

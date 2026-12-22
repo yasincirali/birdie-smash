@@ -1470,16 +1470,19 @@ namespace BirdieSmash.Game
             if (BasisCaldi()) return;   // bu basışın sesi basışta çaldı (BasisSesiKur)
             tur = tur ?? UiSesTuru(e); root.sfx.UiSes(tur); Yerel.Hap(tur == "bas" ? "hit" : "tick");
         }
-        static string UiSesTuru(VisualElement e)
+        string UiSesTuru(VisualElement e)
         {
             if (e == null) return "pop";
             if (e.ClassListContains("sekme")) return "sekme";
             if (e.ClassListContains("geri-dugme") || e.ClassListContains("kapat-dugme")) return "geri";
             if (e.ClassListContains("dugme--birincil")) return "bas";
             if (e.ClassListContains("dugme--pasif") || e.ClassListContains("kar-tur-kutu--kilit")) return "kilit";
-            // 2026-12-22: aç/kapa kendi sesini çalar (açılırken yükselen, kapanırken alçalan iki vuruş); basışta durum henüz eski
-            if (e.ClassListContains("anahtar-satir")) return e.Q(null, "anahtar--acik") != null ? "kapa" : "ac";
-            if (e.ClassListContains("cip--anahtar")) return e.ClassListContains("cip--secili") ? "kapa" : "ac";
+            // 2026-12-23: aç/kapa kendi sesini çalar (açılırken ince, kapanırken kalın); basışta durum henüz eski. Yeni ses yoksa eski türler.
+            if (root.sfx.UiYeniVar)
+            {
+                if (e.ClassListContains("anahtar-satir")) return e.Q(null, "anahtar--acik") != null ? "kapa" : "ac";
+                if (e.ClassListContains("cip--anahtar")) return e.ClassListContains("cip--secili") ? "kapa" : "ac";
+            }
             if (e.ClassListContains("cip")) return "sec";
             return "pop";
         }
