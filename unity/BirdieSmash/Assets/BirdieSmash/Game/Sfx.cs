@@ -516,7 +516,7 @@ namespace BirdieSmash.Game
         public void AkisSondu() { Arpej(784, new[] { 0, -5 }, .16f, .028f, .09f); }   // Akış arpejinin tersi, kısık: ceza değil, "söndü" (2026-11-06)
         public void Gorev() { Arpej(660, new[] { 0, 4, 7, 12, 16 }, .18f, .05f, .07f); }
         public void OgrTamam() { Arpej(660, new[] { 0, 4, 7 }, .14f, .05f, .06f); }
-        public void Yukselt() { Arpej(523, new[] { 0, 4, 7, 12 }, .14f, .05f, .06f); }
+        public void Yukselt() { if (UiKayit("al") != null) { UiSes("al"); return; } Arpej(523, new[] { 0, 4, 7, 12 }, .14f, .05f, .06f); }
         // Tekrar kurgusu (2026-12-22): silme geçişinin hışırtısı ve temasın yavaşlatılmış (kalın) vuruş sesi. Vuruş aynı kayıttan çalar.
         public void TekrarGecis() { src.PlayOneShot(Bir("silme", s => s.NoiseSweep(0, .34f, 500, 2600, 1.1f, .11f, true, u => Mathf.Sin(Mathf.PI * u)), .36f)); }
         public void TekrarVurus(string type)
@@ -532,7 +532,7 @@ namespace BirdieSmash.Game
         // odul = satın alma/ödül (üç nota). pop ve sec ±%3 perde: art arda dokunuş robot gibi tekrarlamasın. Düzey oyun içi vuruşların
         // altında (en yüksek tepe bas .14; Tik .04 idi). Sessiz ayarı AudioListener'dan (GameRoot), ayrı kontrol gerekmez.
         AudioSource uiSrc;
-        public static readonly string[] UI_TURLER = { "pop", "bas", "sec", "sekme", "geri", "kilit", "kaydir", "odul" };
+        public static readonly string[] UI_TURLER = { "pop", "bas", "sec", "sekme", "geri", "kilit", "kaydir", "odul", "ac", "kapa", "al" };   // 22 Aralık: ac/kapa = anahtar, al = satın alma (Yukselt)
         // Düğme sesi paketi (2026-11-22, yasin: "tuşlar sesli olmalı, ses modunda o sesi de özel seçmek istiyorum"). Ayarlar >
         // "Düğme sesi" satırı Ayar.dugmeSes'i döndürür, her dokunuşta seçilen paketin bas sesi önizlenir. 0 Tüy = ilk tarif (aşağıda),
         // diğerleri aynı sekiz türü tek bir tını ailesiyle çalar (tür perdeyi ve nota sayısını belirler, paket tınıyı). Kayıt yok,
@@ -543,7 +543,7 @@ namespace BirdieSmash.Game
         public void UiSes(string tur)
         {
             if (uiSrc == null) { Tik(); return; }
-            if (Ayar.dugmeSes == PAKETLER.Length - 1 && tur != "odul") return;
+            if (Ayar.dugmeSes == PAKETLER.Length - 1 && tur != "odul" && tur != "al") return;
             var v = UiKayit(tur);
             if (v != null)
             {
@@ -555,17 +555,17 @@ namespace BirdieSmash.Game
             uiSrc.pitch = tur == "pop" || tur == "sec" ? 1 + (float)(rnd.NextDouble() - .5) * .06f : 1;
             uiSrc.PlayOneShot(UiKlip(tur));
         }
-        // 2026-12-22 (yasin: "güzel tok bir tıklama sesi ... ses mühendisi biri gibi üret"): varsayılan paketin (0) dokunuşları artık
-        // Resources/ses/ui_<tur>_1..n.wav dosyalarından. Üreten betik tool/ses/menu_tik.py (aday ailesi tek komutla değişir); düzeyleri
-        // menü müziğinin üstünde duyulacak biçimde orada ölçülür (eski sentez müziğin 2-9 dB altındaydı). Dosya yoksa eski sentez çalar.
-        // kaydir ve odul sentezde kalır: ilki kart oturması, ikincisi ödül müziği. Diğer paketler (Ahşap, Balon ...) değişmedi.
+        // 2026-12-22 (yasin: "güzel tok bir tıklama sesi ... ses mühendisi biri gibi üret", "buton sesine de bi odaklanalım"): varsayılan
+        // paketin (0) dokunuşları Resources/ses/ui_<tur>_1..n.wav dosyalarından; gerçek ahşap kayıtlarından tool/ses/menu_kayit.py üretir
+        // (aile ve düzey tek komutla değişir, düzey menü müziğinin üstünde ölçülür; eski sentez müziğin 2-9 dB altındaydı). Dosyası
+        // olmayan tür eski senteze döner. al, kaydir ve odul parmak kalkınca, basış sesinin ardından gelir. Diğer paketler değişmedi.
         string uiSonTur; float uiSonT = -1; AudioClip uiSonKlip;
-        AudioClip[] UiKayit(string tur) { return Ayar.dugmeSes != 0 || tur == "odul" || tur == "kaydir" ? null : Kayit("ui_" + (tur == "sec" ? "sekme" : tur)); }
+        AudioClip[] UiKayit(string tur) { return Ayar.dugmeSes == 0 || Ayar.dugmeSes == PAKETLER.Length - 1 && (tur == "odul" || tur == "al") ? Kayit("ui_" + (tur == "sec" ? "sekme" : tur)) : null; }
         // Tanı satırı (Kalite.Tani, ekran turu raporu): dosyaların içe aktarma ayarı tuttu mu (PCM, açılışta çözülmüş).
         public static string UiTani = "-";
         void UiIsit(string tur)
         {
-            var v = UiKayit(tur); if (v == null) UiKlip(tur);
+            var v = UiKayit(tur); if (v == null && tur != "al") UiKlip(tur);
             if (tur == "bas") UiTani = v == null ? "sentez" : v.Length + " dosya " + Mathf.RoundToInt(v[0].length * 1000) + " ms " + v[0].frequency + " Hz " + v[0].loadType + " " + v[0].loadState;
         }
         AudioClip UiKlip(string tur)
