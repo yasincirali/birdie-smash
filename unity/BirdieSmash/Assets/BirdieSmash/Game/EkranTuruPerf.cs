@@ -1,0 +1,164 @@
+// Ekran turu: akıcılık ölçümü (2026-12-22, yasin: "bir agent da uygulama menü ve oyun içi akıcılığı denetlesin, iyileştirmeleri
+// yapsın"). `ekran/kisa-perf-*` dalı → `-bskip perf`. Tam turdaki PerfTuru'nun kısa ve ayrıntılı kardeşi; "akici ..." satırları.
+//  1) Takılma: sayfanın İLK açılışında en uzun kare (kupa vitrini, kariyer, soyunma, arkadaş, günün maçı, diğer modlar) ve menü
+//     kahramanı çizilirken en uzun kare. Yazılım GL'de kare zaten uzun: satır en uzun kareyi o ekranın ortancasıyla birlikte yazar.
+//  2) Kar açıkken ve kapalıyken menü karesi.
+//  3) Ralli çizim yükü: üçgen, köşe, çizim çağrısı, SetPass (ProfilerRecorder; GPU'dan bağımsız, telefonda da aynı sayılar) her şey
+//     açıkken ve parçalar tek tek gizliyken: fark o parçanın payıdır (oyuncular, hakemler, hakem gölgesi, kort + tribün).
+//  4) Maç sonu kare başı çöp: arayüz (Hud) açık/kapalı, oyuncular açık/kapalı → 13 KB/karenin kaynağı.
+// Kare görüntüsü yok. Yalnız -bsekran ile çalışır, oyuncuda hiç kurulmaz.
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using Unity.Profiling;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class EkranTuru
+    {
+        static readonly string[] PF_AD = { "Triangles Count", "Vertices Count", "Draw Calls Count", "SetPass Calls Count" };
+        static readonly string[] PF_TR = { "üçgen", "köşe", "çizim", "setpass" };
+        ProfilerRecorder[] pfK;
+
+        IEnumerator PfYuk(string ad, int kareN = 40)
+        {
+            yield return Bekle(4); var top = new long[PF_AD.Length]; var olc = gameObject.GetComponent<KareOlcum>(); olc.Basla();
+            for (int i = 0; i < kareN; i++) { yield return null; for (int k = 0; k < pfK.Length; k++) if (pfK[k].Valid) top[k] += pfK[k].LastValue; }
+            string sure = olc.Bitir(ad); int c = sure.IndexOf(" · p99/p50"); if (c > 0) sure = sure.Substring(0, c);
+            string s = "akici yük " + ad; for (int k = 0; k < top.Length; k++) s += " · " + PF_TR[k] + " " + (pfK[k].Valid ? (top[k] / kareN).ToString() : "yok");
+            rap.AppendLine(s + " · " + sure);
+        }
+        // Bir işin açtığı en uzun kare: iş aynı karede yapılır, sonraki 25 kare ölçülür.
+        IEnumerator PfTakilma(string ad, System.Action ac, System.Action kapat)
+        {
+            yield return Bekle(20); float t0 = Time.realtimeSinceStartup; ac(); float senk = (Time.realtimeSinceStartup - t0) * 1000, en = 0; var l = new List<float>();
+            float son = t0; for (int i = 0; i < 25; i++) { yield return null; float s = Time.realtimeSinceStartup; float d = (s - son) * 1000; son = s; l.Add(d); en = Mathf.Max(en, d); }
+            l.Sort(); rap.AppendLine("akici takılma " + ad + " · çağrı " + senk.ToString("0.0") + " ms · en uzun kare " + en.ToString("0.0") + " ms · ortanca " + l[l.Count / 2].ToString("0.0") + " ms");
+            if (kapat != null) kapat(); yield return Bekle(10);
+        }
+        int pfHakemN;
+        void PfHakem(PlayerView pv)
+        {
+            var g = new GameObject("pf_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.fieldOfView = 12;
+            c.transform.position = root.cam.transform.position; c.transform.LookAt(pv.transform.position + Vector3.up * .7f);
+            var rt = RenderTexture.GetTemporary(480, 640, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); var duz = RenderTexture.GetTemporary(480, 640, 0, RenderTextureFormat.ARGB32);
+            var lamba = new List<Light>(); foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name == "lamba") lamba.Add(l);
+            var px = new Color32[2][]; string ad = "akici_hakem" + (++pfHakemN);
+            for (int k = 0; k < 2; k++)
+            {
+                var m0 = new int[lamba.Count]; for (int i = 0; i < lamba.Count; i++) { m0[i] = lamba[i].cullingMask; if (k == 0) lamba[i].cullingMask = ~0; }
+                c.targetTexture = rt; c.Render(); c.targetTexture = null; for (int i = 0; i < lamba.Count; i++) lamba[i].cullingMask = m0[i];
+                Graphics.Blit(rt, duz); var t = new Texture2D(480, 640, TextureFormat.RGB24, false); var once = RenderTexture.active; RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, 480, 640), 0, 0); RenderTexture.active = once; t.Apply();
+                px[k] = t.GetPixels32(); File.WriteAllBytes(Path.Combine(dir, ad + (k == 0 ? "_lambali" : "_lambasiz") + ".png"), t.EncodeToPNG()); Destroy(t);
+            }
+            int deg = 0, en = 0; for (int i = 0; i < px[0].Length; i++) { int d = Mathf.Max(Mathf.Abs(px[0][i].r - px[1][i].r), Mathf.Abs(px[0][i].g - px[1][i].g), Mathf.Abs(px[0][i].b - px[1][i].b)); if (d > 6) deg++; en = Mathf.Max(en, d); }
+            rap.AppendLine("akici " + ad + " · lambasız fark: %" + (100f * deg / px[0].Length).ToString("0.00") + " piksel > 6/255 · en çok " + en + "/255"); RenderTexture.ReleaseTemporary(rt); RenderTexture.ReleaseTemporary(duz); Destroy(g);
+        }
+        void PfFigur(PlayerView pv)
+        {
+            long uc = 0; int ag = 0; float y0 = float.MaxValue, y1 = float.MinValue; var kam = root.cam;
+            foreach (var r in pv.GetComponentsInChildren<Renderer>(false))
+            {
+                var sm = r as SkinnedMeshRenderer; var mf = sm == null ? r.GetComponent<MeshFilter>() : null; var m = sm != null ? sm.sharedMesh : mf != null ? mf.sharedMesh : null;
+                if (!r.enabled || m == null) continue; ag++; int gecis = Mathf.Max(m.subMeshCount, r.sharedMaterials.Length);
+                for (int i = 0; i < gecis; i++) uc += (long)m.GetIndexCount(Mathf.Min(i, m.subMeshCount - 1)) / 3;   // fazla malzeme son alt ağı yeniden çizer (forma baskısı)
+                if (sm == null) continue; var b = r.bounds;
+                for (int k = 0; k < 8; k++) { var v = kam.WorldToScreenPoint(b.center + Vector3.Scale(b.extents, new Vector3((k & 1) * 2 - 1, (k & 2) - 1, (k & 4) / 2 - 1))); if (v.z <= 0) continue; y0 = Mathf.Min(y0, v.y); y1 = Mathf.Max(y1, v.y); }
+            }
+            float boy = y1 > y0 ? (y1 - y0) / Screen.height : 0;
+            rap.AppendLine("akici figür " + (pv.hakem ? "hakem" : pv.isMe ? "ben" : "rakip") + " · üçgen " + uc + " · ağ " + ag + " · ekran boyu %" + (boy * 100).ToString("0.0") + " (2556 piksellik telefonda ≈" + (boy * 2556).ToString("0") + " px)");
+        }
+        static IEnumerator PfSure(float sn) { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < sn) yield return null; }
+
+        IEnumerator AkiciTuru()
+        {
+            var ui = root.ui; var hud = root.HudKatman; var ol = gameObject.GetComponent<KareOlcum>(); if (ol == null) ol = gameObject.AddComponent<KareOlcum>();
+            pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
+            string m0 = Ayar.model; int t0 = Ayar.target; bool a0 = Ayar.antrenman; iz = null; temas = null; botAcik = false; Ayar.antrenman = true;
+            rap.AppendLine("=== akıcılık turu (süreler GÖRELİ: yazılım GL; üçgen/çizim/çöp sayıları cihazla aynı) · " + Screen.width + "x" + Screen.height + " · " + Kalite.Tani);
+            for (int i = 0; i < 900 && hud.PerdeVar; i++) yield return null;
+            root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna);
+
+            // Menü durgun: kahraman ilk kez çizilir, görseller arka planda yüklenir (oyuncu Oyna'da 12 sn durdu).
+            ol.Basla(); yield return PfSure(12); rap.AppendLine(ol.Bitir("menu_ilk_12sn"));
+            yield return PfTakilma("diger_modlar", ui.DigerModlarAc, ui.Geri);
+            yield return PfTakilma("gunun_maci", ui.GunlukAc, ui.Geri);
+            yield return PfTakilma("arkadas", ui.ArkadasAc, ui.Geri);
+            yield return PfTakilma("kariyer", () => ui.SekmeAc(Sekme.Kariyer), null);
+            yield return PfTakilma("kupa_vitrini", ui.KupaVitrinAc, ui.Geri);
+            yield return PfTakilma("profil", () => ui.SekmeAc(Sekme.Profil), null);
+            yield return PfTakilma("soyunma", () => ui.SekmeAc(Sekme.Soyunma), null);
+            yield return PfTakilma("oyna_donus", () => ui.SekmeAc(Sekme.Oyna), null);
+            // Menü kahramanı: bantlı sayfa açık durur, menü durgunlaşınca (1,5 sn) çizilir; en uzun kare çizimin bedelidir.
+            Kahraman.Bosalt(); ui.GunlukAc(); yield return Bekle(20); ol.Basla();
+            { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 15 && Kahraman.BenimHazir(Kahraman.Poz.Smac) == null) yield return null; yield return Bekle(5); }
+            rap.AppendLine(ol.Bitir("menu_kahraman_cizim")); rap.AppendLine("akici kahraman hazır " + (Kahraman.BenimHazir(Kahraman.Poz.Smac) != null) + " · kadraj " + Kahraman.SonKadraj);
+            yield return Bekle(20); yield return Cek("akici_kahraman"); ui.Geri(); yield return Bekle(20);
+            ui.SekmeAc(Sekme.Oyna); yield return Bekle(30);   // kar yalnız Oyna'da görünür (öteki sayfaların zemini opak)
+            ol.Basla(); yield return Bekle(150); rap.AppendLine(ol.Bitir("menu_oyna_karsiz"));
+            ui.KarDene(true); yield return Bekle(20); yield return Cek("akici_kar_1"); yield return Bekle(20); yield return Cek("akici_kar_2");
+            ol.Basla(); yield return Bekle(150); rap.AppendLine(ol.Bitir("menu_oyna_kar")); ui.KarDene(false);
+
+            // Ralli yükü
+            Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);
+            var oy = new List<GameObject>(); var hk = new List<GameObject>(); GameObject kort = null;
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) (pv.hakem ? hk : oy).Add(pv.gameObject);
+            foreach (Transform t in root.transform) if (t.name.StartsWith("kort_") && t.gameObject.activeInHierarchy) kort = t.gameObject;
+            System.Action<List<GameObject>, bool> goster = (l, ac) => { foreach (var g in l) if (g != null) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = !ac; };
+            yield return PfYuk("ralli_hepsi", 120);
+            goster(oy, false); yield return PfYuk("ralli_oyuncusuz"); goster(oy, true);
+            goster(hk, false); yield return PfYuk("ralli_hakemsiz"); goster(hk, true);
+            var golge = new List<KeyValuePair<Renderer, UnityEngine.Rendering.ShadowCastingMode>>();
+            foreach (var g in hk) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { golge.Add(new KeyValuePair<Renderer, UnityEngine.Rendering.ShadowCastingMode>(r, r.shadowCastingMode)); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+            yield return PfYuk("ralli_hakem_golgesiz"); foreach (var k in golge) k.Key.shadowCastingMode = k.Value;
+            if (kort != null) { var l = new List<GameObject> { kort }; goster(l, false); yield return PfYuk("ralli_kortsuz"); goster(l, true); }
+            { int z0 = SonIslem.Zorla; SonIslem.Zorla = 0; yield return PfYuk("ralli_sonislemsiz"); SonIslem.Zorla = z0; }
+            { int p0 = QualitySettings.pixelLightCount; QualitySettings.pixelLightCount = 1; yield return PfYuk("ralli_tek_piksel_isik"); QualitySettings.pixelLightCount = p0; }
+            // Hakem lambasız: aynı karede eski (lamba maskesi hepsi) ve yeni hâl yakından çekilir, fark rapora yazılır.
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.hakem && pv.transform.parent == root.transform) PfHakem(pv);
+            // Uzak figür için sade ağ (LOD) gerekli mi: figürün kendi üçgeni ve ekrandaki boyu (piksel başına üçgen).
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) PfFigur(pv);
+            // Beden tipleri (anatomi ve saç işi üçgeni ~15 binden ~36 bine çıkarıyor): sen her tiple, aynı maç, aynı ölçüm.
+            var koz0 = new Dictionary<string, string>(Ayar.KOZ);
+            foreach (var o in Kozmetik.Liste(Kozmetik.TIP))
+            {
+                Ayar.model = "oyuncak"; Ayar.KOZ[Kozmetik.TIP] = o.id; root.ModelDegisti(); root.StartMatch(false, false, false); botAcik = true; yield return Bekle(40);
+                foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) PfFigur(pv);
+                yield return PfYuk("ralli_tip_" + o.id, 60);
+            }
+            // En ağır saç (yenilenen dolap saçları 4–9 bin üçgen): üstteki tiple birlikte, rakip değişmez.
+            foreach (var sid in new[] { "geriye", "ruzgar", "orgu" }) if (Kozmetik.Bul(Kozmetik.SAC, sid) != null)
+                {
+                    Ayar.KOZ[Kozmetik.TIP] = Kozmetik.Varsayilan(Kozmetik.TIP); Ayar.KOZ[Kozmetik.SAC] = sid; root.ModelDegisti(); root.StartMatch(false, false, false); botAcik = true; yield return Bekle(40);
+                    foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) PfFigur(pv);
+                    yield return PfYuk("ralli_sac_" + sid, 60); break;
+                }
+            Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value; Ayar.model = m0; root.ModelDegisti();
+            // Anlık tekrar (yayın kameraları, #322): yakın uç (dolu tribün) yalnız tekrarda açılır; tekrarın yükü, aynı çekimde uç açık ve kapalı.
+            GameRoot.TekrarZorla = true; root.StartMatch(false, false, false); botAcik = true; rap.AppendLine("akici rallide yakın uç açık " + CourtView.YakinUcAcik);
+            { float t1 = Time.realtimeSinceStartup; while (!root.TekrarAktif && Time.realtimeSinceStartup - t1 < 240) { if (root.match != null && root.match.sc[1] > 5) root.match.sc[1] = 0; yield return null; } }
+            if (!root.TekrarAktif) rap.AppendLine("akici tekrar: 240 sn'de tetiklenmedi");
+            else
+            {
+                SabitDt = 1f / 240; yield return PfYuk("tekrar", 15); string once = root.TekrarTani; CourtView.YakinUc(false); yield return PfYuk("tekrar_yakin_ucsuz", 15);
+                rap.AppendLine("akici tekrar · " + once + " → " + root.TekrarTani + " · sürüyor " + root.TekrarAktif); if (root.TekrarAktif) CourtView.YakinUc(true); SabitDt = 0; root.TekrarAtla(); rap.AppendLine("akici tekrar sonrası yakın uç açık " + CourtView.YakinUcAcik);
+            }
+            GameRoot.TekrarZorla = false;
+            botAcik = false;
+
+            // Maç sonu: çöpün kaynağı
+            Ayar.target = 3; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(30);
+            if (root.match != null && !root.match.matchDone) { root.match.sc[0] = 2; root.match.sc[1] = 0; }
+            Olcum = true; for (int i = 0; i < 2400 && root.ekran != Ekran.Bitti; i++) yield return null;
+            rap.AppendLine("akici maç bitti " + (root.ekran == Ekran.Bitti)); yield return Bekle(60);
+            ol.Basla(); yield return Bekle(80); rap.AppendLine(ol.Bitir("mac_sonu_hepsi"));
+            hud.enabled = false; yield return Bekle(3); ol.Basla(); yield return Bekle(80); rap.AppendLine(ol.Bitir("mac_sonu_arayuzsuz")); hud.enabled = true;
+            var acik = new List<GameObject>(); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) { acik.Add(pv.gameObject); pv.gameObject.SetActive(false); }
+            yield return Bekle(3); ol.Basla(); yield return Bekle(80); rap.AppendLine(ol.Bitir("mac_sonu_oyuncusuz")); foreach (var g in acik) g.SetActive(true);
+            Olcum = false; botAcik = false; Ayar.model = m0; Ayar.target = t0; Ayar.antrenman = a0; root.AnaMenu(); yield return Bekle(5);
+            foreach (var k in pfK) if (k.Valid) k.Dispose();
+        }
+    }
+}

@@ -154,28 +154,46 @@ namespace BirdieSmash.Core
         public const float FILE_PAY = .06f;
         // kd: uçuşun gerçek sürüklenmesi (2026-10-26: slice ×1,35 sürüklenmeyle uçar; nişan KD ile alınırsa top kısa kalıp fileye
         // gidiyordu, bot ölçümü 150/150). Varsayılan KD, diğer vuruşlar birebir aynı.
+        // 2026-12-22 akıcılık denetimi: vuruş karesi 18–400 tam uçuş benzetimi koşuyordu ve her biri iki nesne ayırıyordu (vuruş başına
+        // ~6 KB çöp). Deneme uçuşu artık ayırmasız (Dene) ve menzil sorusunda uçuş hedefi YATAYDA geçtiği anda durur: yatay hız sürüklenmeyle
+        // yalnız azalır, yön değiştirmez, yani menzil bir kez R'yi (1 mm payla) aştıysa sonuç değişmez. Kararlar ve çıkan hızlar
+        // bit bit aynı (tool/unity_test/AimOlc.cs eski işlevle karşılaştırır).
+        struct Deneme { public float menzil, pay; }
+        static Deneme Dene(float fx, float fy, float fz, float ux, float uy, float v, float a, float kd, float dur)
+        {
+            float c = (float)Math.Cos(a), x = fx, y = fy, z = fz, vx = ux * v * c, vy = uy * v * c, vz = v * (float)Math.Sin(a);
+            var d = new Deneme { pay = -9 }; bool ag = false; float d2 = dur > 0 ? (dur + .001f) * (dur + .001f) : float.MaxValue;
+            for (int i = 0; i < 4000; i++)
+            {
+                float py = y; Step(ref x, ref y, ref z, ref vx, ref vy, ref vz, kd, DT);
+                if (!ag && (py > Court.NET) != (y > Court.NET)) { ag = true; float lim = Court.NetLimit(x); d.pay = z - lim; if (!(z > lim)) break; }
+                if (z <= 0) break;
+                if ((x - fx) * (x - fx) + (y - fy) * (y - fy) > d2) break;
+            }
+            d.menzil = (float)Math.Sqrt((x - fx) * (x - fx) + (y - fy) * (y - fy)); return d;
+        }
+        static float HizBul(float fx, float fy, float fz, float ux, float uy, float a, float kd, float R)
+        {
+            float l = 1, h = 140; for (int k = 0; k < 18; k++) { float m = (l + h) / 2; if (Dene(fx, fy, fz, ux, uy, m, a, kd, R).menzil < R) l = m; else h = m; } return (l + h) / 2;
+        }
         public static void Aim(float fx, float fy, float fz, float tx, float ty, bool byAngle, float val, out float ovx, out float ovy, out float ovz, float kd = KD)
         {
             float dx = tx - fx, dy = ty - fy, R = (float)Math.Sqrt(dx * dx + dy * dy); if (R < 1e-3f) R = 1e-3f;
             float ux = dx / R, uy = dy / R;
-            Func<float, float, SimResult> sim = (v, a) => { float c = (float)Math.Cos(a); return Simulate(fx, fy, fz, ux * v * c, uy * v * c, v * (float)Math.Sin(a), false, kd); };
-            Func<SimResult, float> range = r => (float)Math.Sqrt((r.x - fx) * (r.x - fx) + (r.y - fy) * (r.y - fy));
-            Func<SimResult, float> pay = r => r.net == null ? -9 : r.net.z - r.net.lim;
-            Func<float, float> hizBul = a => { float l = 1, h = 140; for (int k = 0; k < 18; k++) { float m = (l + h) / 2; if (range(sim(m, a)) < R) l = m; else h = m; } return (l + h) / 2; };
             float lo, hi, vv, aa;
-            if (byAngle) { aa = val; vv = hizBul(aa); }
-            else { vv = val; lo = -1.2f; hi = .9f; for (int k = 0; k < 18; k++) { float m = (lo + hi) / 2; if (range(sim(vv, m)) < R) lo = m; else hi = m; } aa = (lo + hi) / 2; }
-            var r0 = sim(vv, aa);
-            if (pay(r0) < FILE_PAY || (byAngle && Math.Abs(range(r0) - R) > .3f))
+            if (byAngle) { aa = val; vv = HizBul(fx, fy, fz, ux, uy, aa, kd, R); }
+            else { vv = val; lo = -1.2f; hi = .9f; for (int k = 0; k < 18; k++) { float m = (lo + hi) / 2; if (Dene(fx, fy, fz, ux, uy, vv, m, kd, R).menzil < R) lo = m; else hi = m; } aa = (lo + hi) / 2; }
+            var r0 = Dene(fx, fy, fz, ux, uy, vv, aa, kd, 0);
+            if (r0.pay < FILE_PAY || (byAngle && Math.Abs(r0.menzil - R) > .3f))
             {
                 if (byAngle)
                 {   // fileye olan yol boyu mesafe ve bandın FILE_PAY üstüne çekilen kirişin açısı: aramanın başlangıcı
                     float dn = Math.Abs(fy - Court.NET) / Math.Max(.05f, Math.Abs(uy)), a0 = Math.Max(aa + .05f, (float)Math.Atan2(Court.NETH + FILE_PAY - fz, dn) + .05f);
-                    for (float a2 = a0; a2 < 1.45f; a2 += .06f) { float v2 = hizBul(a2); var r2 = sim(v2, a2); if (pay(r2) >= FILE_PAY && Math.Abs(range(r2) - R) < .3f) { vv = v2; aa = a2; break; } }
+                    for (float a2 = a0; a2 < 1.45f; a2 += .06f) { float v2 = HizBul(fx, fy, fz, ux, uy, a2, kd, R); var r2 = Dene(fx, fy, fz, ux, uy, v2, a2, kd, 0); if (r2.pay >= FILE_PAY && Math.Abs(r2.menzil - R) < .3f) { vv = v2; aa = a2; break; } }
                 }
-                else if (pay(sim(vv, .9f)) >= FILE_PAY)
+                else if (Dene(fx, fy, fz, ux, uy, vv, .9f, kd, 0).pay >= FILE_PAY)
                 {   // pay açıyla artar: payı FILE_PAY olan en düşük açı
-                    lo = aa; hi = .9f; for (int k = 0; k < 14; k++) { float m = (lo + hi) / 2; if (pay(sim(vv, m)) < FILE_PAY) lo = m; else hi = m; } aa = hi;
+                    lo = aa; hi = .9f; for (int k = 0; k < 14; k++) { float m = (lo + hi) / 2; if (Dene(fx, fy, fz, ux, uy, vv, m, kd, 0).pay < FILE_PAY) lo = m; else hi = m; } aa = hi;
                 }
             }
             float cc = (float)Math.Cos(aa);

@@ -29,6 +29,8 @@ namespace BirdieSmash.Game
         // üste biner, maç başını uzatmaz. Antrenmanda ve öğretici maçta yok; sayı arasındaki duraklatmadan dönüşte yok (top yok).
         public const float GERI = 1.2f; public float geriT; public static bool geriKapali;   // geriKapali: yalnız ekran turu (kare sayımları geri sayımsız)
         PlayerView me, op, hk1, hk2; public ShuttleView shuttle; NetView net; public Sfx sfx; Hud hud; public Vitrin vitrin; public Afis afis; public Fx fx; public Yukleyici yukleyici;
+        // Sahnedeki iki oyuncu (SonIslem elipsleri; hakem yok).
+        public void SahneOyunculari(System.Collections.Generic.List<PlayerView> l) { if (me != null) l.Add(me); if (op != null) l.Add(op); }
         public bool bekleyen;   // duraklatılmış maç ana menüde bekliyor (HTML ekran(): "Maça devam et")
         // 2026-12-14 yarım maç kaydı (Core/YarimMac notu): yarim = soğuk açılışta diskten okunan, henüz sürdürülmemiş maç. Menü
         // ikisini tek "bekleyen maç" diye gösterir (BekleyenVar); bellekteki maç her zaman önce gelir.
@@ -151,6 +153,7 @@ namespace BirdieSmash.Game
                 {
                     if (hk1 != null) { Destroy(hk1.gameObject); Destroy(hk2.gameObject); }
                     hk1 = PlayerView.Build(transform, Ayar.model, false, Kit.Hex("#0a1530"), true); hk2 = PlayerView.Build(transform, Ayar.model, false, Kit.Hex("#0a1530"), true);
+                    foreach (var h in new[] { hk1, hk2 }) foreach (var t in h.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = CourtView.HAKEM_KATMAN;   // tavan lambaları hakemi çizmez (CourtView.Isik)
                 }
                 modelId = Ayar.model;
             }
