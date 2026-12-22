@@ -478,6 +478,9 @@ namespace BirdieSmash.Game
             // 2026-11-27 inceleme (fikir 07:06 #8, takılma): maç başında bırakılan vitrin RT'si ilk Dolap dokunuşunda figür çizimi ve
             // Dolap kurulumuyla aynı karede yeniden ayrılıyordu. Menü durgunken yalnız ayırma (çizim yok); tikte tek ağır iş.
             if (root != null && root.ekran == Ekran.Menu && root.vitrin != null && !root.vitrin.gameObject.activeSelf && root.vitrin.Bosaltildi && Kalite.MenuDurgun) { root.vitrin.RtIsit(); return; }
+            // 2026-12-22 Konsept 03 bitiş: oyuncunun kendi karakterinin üç pozu (Kahraman: bantlarda smaç, maç sonunda sevinç/kayıp)
+            // menü durgunken çizilir; çağrı başına en çok bir poz, hepsi hazırsa iş yok.
+            if (root != null && root.ekran == Ekran.Menu && seviyeAni == null && Kalite.MenuDurgun && Kahraman.Isit()) return;
             // 2026-12-05 inceleme (fikir 17:09 #4): Kariyer kirliyken sıradaki turun mekân resmi arka planda (MekanSahne.Isit; tur aynıysa iş yok).
             if (kirli[(int)Sekme.Kariyer] && gez.sekme != Sekme.Kariyer && root != null && root.ekran == Ekran.Menu && Kalite.MenuDurgun) { int sr = Ayar.ilerleme.Siradaki(); MekanSahne.Isit(sr >= 0 ? KariyerVeri.TurOf(sr) : KariyerVeri.TUR - 1); }
             if (root == null || root.vitrin == null || !root.vitrin.gameObject.activeSelf || !Kalite.MenuDurgun) return;
