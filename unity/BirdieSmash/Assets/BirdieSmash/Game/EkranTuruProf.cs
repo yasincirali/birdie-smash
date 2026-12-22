@@ -27,7 +27,14 @@ namespace BirdieSmash.Game
         IEnumerator PrAcilis(string ad, System.Action ac, System.Action kapat)
         {
             yield return Bekle(15); PrKur(); yield return Bekle(3); ac(); float son = Time.realtimeSinceStartup, en = 0; int enI = 0; double[] enV = null;
-            for (int i = 0; i < 25; i++) { yield return null; float s = Time.realtimeSinceStartup; if (s - son > en) { en = s - son; enI = i; enV = new double[prK.Count]; for (int k = 0; k < enV.Length; k++) enV[k] = prK[k].LastValue; } son = s; }
+            double[] sonraki = null; bool al = false;
+            for (int i = 0; i < 25; i++)
+            {
+                yield return null; float s = Time.realtimeSinceStartup; var v = new double[prK.Count]; for (int k = 0; k < v.Length; k++) v[k] = prK[k].LastValue;
+                if (al) { sonraki = v; al = false; }   // işaretler bir kare geriden gelir: uzun karenin kendisi bir sonraki okumada
+                if (s - son > en) { en = s - son; enI = i; enV = v; al = true; } son = s;
+            }
+            if (sonraki != null) enV = sonraki;
             rap.AppendLine("prof açılış " + ad + " · en uzun kare " + (en * 1000).ToString("0") + " ms (sıra " + enI + ")" + PrIlk(enV, 28, 1)); Debug.Log("prof " + ad); if (kapat != null) kapat(); yield return Bekle(5);
         }
         IEnumerator ProfTuru()
@@ -41,16 +48,6 @@ namespace BirdieSmash.Game
                 yield return PrAcilis("profil" + tur, () => ui.SekmeAc(Sekme.Profil), null); yield return PrAcilis("diger" + tur, ui.DigerModlarAc, ui.Geri); yield return PrAcilis("oyna" + tur, () => ui.SekmeAc(Sekme.Oyna), null);
             }
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
-            Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(40); PrKur();
-            PlayerView ben = null; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) ben = pv;
-            var sm = ben.GetComponentsInChildren<SkinnedMeshRenderer>(true); yield return PrYuk("ralli");
-            foreach (var r in sm) r.updateWhenOffscreen = false; yield return PrYuk("ralli_sinir_sabit"); foreach (var r in sm) r.updateWhenOffscreen = true;
-            foreach (var r in sm) r.quality = SkinQuality.Bone1; yield return PrYuk("ralli_tek_kemik"); foreach (var r in sm) r.quality = SkinQuality.Auto;
-            foreach (var r in sm) r.forceRenderingOff = true; yield return PrYuk("ralli_ben_derisiz"); foreach (var r in sm) r.forceRenderingOff = false;
-            foreach (var r in sm) { float a0 = Time.realtimeSinceStartup; r.forceRenderingOff = true; yield return Bekle(3); a0 = Time.realtimeSinceStartup; yield return Bekle(8); rap.AppendLine("prof gizli " + r.name + " köşe " + (r.sharedMesh != null ? r.sharedMesh.vertexCount : 0) + " malzeme " + r.sharedMaterials.Length + " · kare " + ((Time.realtimeSinceStartup - a0) * 1000 / 8).ToString("0") + " ms"); r.forceRenderingOff = false; }
-            { var l = new List<Material>(); }
-            QualitySettings.antiAliasing = 0; yield return PrYuk("ralli_msaa0"); QualitySettings.antiAliasing = 4;
-            botAcik = false; root.match.between = root.match.between; root.paused = true; yield return PrYuk("duraklat"); root.paused = false;
         }
     }
 }
