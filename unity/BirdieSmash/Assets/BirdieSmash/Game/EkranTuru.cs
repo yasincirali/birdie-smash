@@ -1374,7 +1374,7 @@ namespace BirdieSmash.Game
             foreach (var o in Kozmetik.Liste(Kozmetik.SAC))
             {
                 ui.KarakterDene(Kozmetik.SAC, o.id); yield return Bekle(20); yield return Cek("model_vitrin_sac_" + o.id);
-                VaryantSatir("vitrin sac=" + o.id, root.vitrin.Fig, null, o.varlik ?? "yok", null, ref t);
+                VaryantSatir("vitrin sac=" + o.id, root.vitrin.Fig, null, SacBekle(o), null, ref t);
             }
             t = null; ui.KarakterAc(UiKok.KAR_AYK); yield return Bekle(30);
             foreach (var a in Gear.GEAR["ayakkabi"].Values)
@@ -1416,7 +1416,7 @@ namespace BirdieSmash.Game
                 yield return Yakin("model_mac_" + tip, root.match.me, true);
                 { var bv = Ben(); if (bv != null) rap.AppendLine("servis eli " + tip + " · klip " + bv.TaniKlip + " · inme " + bv.TaniServisIn.ToString("0.000") + " m"); }
                 var ka = Gear.GEAR["ayakkabi"][ayk];
-                VaryantSatir("maç tip=" + tip + " sac=" + sac + " ayk=" + ayk, Ben(), PlayerView.ModelYolu("oyuncak", tip), Kozmetik.Bul(Kozmetik.SAC, sac).varlik, ka.varlik ?? ka.id, ref t);
+                VaryantSatir("maç tip=" + tip + " sac=" + sac + " ayk=" + ayk, Ben(), PlayerView.ModelYolu("oyuncak", tip), SacBekle(Kozmetik.Bul(Kozmetik.SAC, sac)), ka.varlik ?? ka.id, ref t);
             }
             // pelerin maçta (koşu salınımı, yakın plan önden ve arkadan): seçim olarak
             Ayar.KOZ[Kozmetik.SIRT] = "golge_pelerin"; Ayar.KOZ[Kozmetik.SAPKA] = "kapson";
@@ -1697,7 +1697,7 @@ namespace BirdieSmash.Game
                 f.ShowPoz(p0 + Vector3.right * ((k - (n - 1) * .5f) * .85f) + Vector3.forward * (sira * 1.1f), 0, "idle", 0); figs.Add(f);
             }
             yield return Bekle(8);
-            for (int i = 0; i < figs.Count; i++) VaryantSatir("sac izgara sac=" + saclar[i].id, figs[i], null, saclar[i].varlik ?? "yok", null, ref t);
+            for (int i = 0; i < figs.Count; i++) VaryantSatir("sac izgara sac=" + saclar[i].id, figs[i], null, SacBekle(saclar[i]), null, ref t);
             var orta = p0 + Vector3.forward * .55f + Vector3.up * 1.2f;
             yield return YakinNokta("model_sac_izgara_arka", orta, new Vector3(0, 1.6f, -5.5f), 1280, 720);
             yield return YakinNokta("model_sac_izgara_yuksek", orta, new Vector3(0, 6.5f, -3.5f), 1280, 720);
@@ -1717,6 +1717,7 @@ namespace BirdieSmash.Game
         class VaryantTaban { public float bas, omuz; public Vector3 sac; }
         // Sahnedeki benim figürüm (GameRoot'un doğrudan çocuğu; vitrin ve afiş figürleri kendi düğümlerinin altında).
         PlayerView Ben() { foreach (Transform c in root.transform) { var pv = c.GetComponent<PlayerView>(); if (pv != null && pv.isMe && !pv.hakem) return pv; } return null; }
+        static string SacBekle(KozmetikOge o) { return o.aks != null ? "ağ" : o.varlik ?? "yok"; }
         void VaryantSatir(string ad, PlayerView pv, string prefab, string sac, string ayk, ref VaryantTaban t)
         {
             if (pv == null) { rap.AppendLine("varyant " + ad + " · FİGÜR YOK"); return; }
@@ -1724,7 +1725,7 @@ namespace BirdieSmash.Game
             var ci = System.Globalization.CultureInfo.InvariantCulture; var sorun = new StringBuilder();
             if (n == 0 || !pv.gameObject.activeInHierarchy) sorun.Append(" GÖRÜNMEZ");
             if (prefab != null && pv.PrefabAdi != prefab) sorun.Append(" PARÇA YOK prefab " + pv.PrefabAdi + "≠" + prefab);
-            if (sac != null && (pv.AcikSac ?? "yok") != sac) sorun.Append(" PARÇA YOK saç " + (pv.AcikSac ?? "yok") + "≠" + sac);
+            string sacVar = pv.HazirSac ? "ağ" : pv.AcikSac ?? "yok"; if (sac != null && sacVar != sac) sorun.Append(" PARÇA YOK saç " + sacVar + "≠" + sac);
             if (ayk != null && (pv.AcikAyk ?? "yok") != ayk) sorun.Append(" PARÇA YOK ayk " + (pv.AcikAyk ?? "yok") + "≠" + ayk);
             string fark = "";
             if (t == null) t = new VaryantTaban { bas = b, omuz = o, sac = sb };
