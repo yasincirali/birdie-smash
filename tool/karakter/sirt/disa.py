@@ -1,0 +1,37 @@
+# Dışa yazıcı: python3 disa.py [mod.fn …]  → Resources/karakter/aks/<id>.bytes (BSA4), sirt_<id>.png + _n.png; --beden: aks/sirt_beden.bytes
+# BSA4 ve BSG1 biçimi Core/SirtKalip.cs başında; okuyan ve bedene uyduran da orası.
+import os; os.environ['OMP_NUM_THREADS'] = '1'
+import sys, struct, importlib, numpy as np
+from multiprocessing import Pool
+B = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, B)
+from beden import *; from kalip import tablo, C0, R0, KEMIK, deri_agirlik; import giydir
+HEPSI = ['pelerin.' + x for x in ('gezgin', 'kurk_pelerin', 'sovalye', 'yildizli', 'golge', 'ruh')] + ['esya.' + x for x in ('yarasa', 'ejderha', 'melek', 'kelebek', 'tavus', 'jetpack', 'kaplumbaga', 'cuval', 'lolipop', 'saz')]
+def f32(a): return np.asarray(a, '<f4').tobytes()
+def yaz(ad):
+    mod, fn = ad.split('.'); u = getattr(importlib.import_module(mod), fn)(); W, T, U, o = giydir._birlestir(u); V = np.concatenate([p['V'] for p in u.p]); n = len(V)
+    from kalip import normal
+    N = normal(V, T); caps = []; ci = np.full(n, 255, np.uint8)
+    for p, a in zip(u.p, o):
+        s = slice(a, a + len(p['V']))
+        if p['N'] is not None: N[s] = p['N']
+        if p['cap'] is not None:
+            k = next((i for i, c in enumerate(caps) if np.allclose(c, p['cap'])), None)
+            if k is None: caps.append(p['cap']); k = len(caps) - 1
+            ci[s] = k
+    ix = np.argsort(-W, 1, kind='stable')[:, :4]; w = np.take_along_axis(W, ix, 1); w = w / w.sum(1, keepdims=True); q = np.floor(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); ix = np.where(q > 0, ix, 0)
+    lo, hi = V.min(0), V.max(0); sat = 0 if u.dugum is None else u.dugum.shape[0] - 1; kn = {None: 0, 0: 1, 1: 2}[u.kanat.get('tur') if u.kanat else None]; kn = 3 if u.id == 'kelebek_kanat' else kn
+    b = b'BSA4' + struct.pack('<BHHBBB', 1, n, len(T), len(caps), sat, kn) + f32(lo) + f32(hi) + np.round((V - lo) / (hi - lo) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype(np.int8).tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype('<u2').tobytes() + ci.tobytes() + np.concatenate([ix.astype(np.uint8), q.astype(np.uint8)], 1).tobytes() + T.astype('<u2').tobytes()
+    for c in caps: b += f32(c)
+    if sat:
+        D = deri_agirlik(u.dugum[0], .55); oo = np.argsort(-D, 1)[:, :2]; qq = np.take_along_axis(D, oo, 1); qq /= qq.sum(1, keepdims=True); b += f32(u.dugum) + oo.astype(np.uint8).tobytes() + f32(qq)
+    if kn: b += f32({1: (.075, -.06, -.375), 2: (0, -.50, -.47), 3: (.040, -.13, -.40)}[kn])
+    assert abs(U - np.clip(U, 0, 1)).max() < 1e-3, (u.id, U.min(), U.max())
+    open(os.path.join(AKS, u.id + '.bytes'), 'wb').write(b); y = os.path.join(KAR, 'sirt_' + u.id); u.t.kaydet(y + '.png', y + '_n.png', nboy=256); return u.id, n, len(T), len(b), len(caps), os.path.getsize(y + '.png'), os.path.getsize(y + '_n.png')
+def beden():
+    from kumas import uzuv_yaricap; b = b'BSG1' + struct.pack('<BBBf', len(BEDEN), PO, AZ, PM) + f32(C0) + np.round(R0 * 8192).astype('<i2').tobytes()
+    for t in BEDEN: c, R, ky = tablo(t); assert R.max() < 3.99, (t, R.max()); b += t.encode().ljust(20, b'\0') + f32(c) + f32([ky]) + np.round(R * 8192).astype('<i2').tobytes() + f32(np.r_[uzuv_yaricap(t), .10])
+    open(os.path.join(AKS, 'sirt_beden.bytes'), 'wb').write(b); return 'sirt_beden', len(b)
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if not a or '--beden' in a: print(beden())
+    with Pool(4) as P: [print(r) for r in P.imap(yaz, [x for x in a if x != '--beden'] or ([] if '--beden' in a else HEPSI))]

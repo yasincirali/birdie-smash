@@ -87,7 +87,7 @@ namespace BirdieSmash.Game
             if (silmeT < 0 && M.betweenT <= .12f + SILME) { silmeT = 0; sfx.TekrarGecis(); }   // örtme canlının üstünde başlar
             if (M.betweenT > .12f) return;
             tekrarBekle = false; if (!KurguKur()) { silmeT = 1; return; }
-            tekrarT = 0; cekimNo = 0; kayitT = kurgu.cekim[0].bas; tekrarTemas = tekrarDus = false; tekrarSay++; silmeT = 1; CourtView.YakinUc(true);
+            tekrarT = 0; SirtAg.Kesme++; cekimNo = 0; kayitT = kurgu.cekim[0].bas; tekrarTemas = tekrarDus = false; tekrarSay++; silmeT = 1; CourtView.YakinUc(true);
             IzleriSil(true); tekrarCizgi.Clear();
             foreach (var lr in shuttle.GetComponentsInChildren<LineRenderer>()) if (lr.enabled) { lr.enabled = false; tekrarCizgi.Add(lr); }
             fx.Temizle(); Yerel.Hap("tick");
@@ -136,6 +136,7 @@ namespace BirdieSmash.Game
         public void TekrarAtla() { if (TekrarAktif) TekrarBitir(); }
         void TekrarBitir()
         {
+            SirtAg.Hiz = 1; SirtAg.Kesme++;
             if (!TekrarAktif) return; tekrarT = -1; if (silmeT < 1) silmeT = 1; CourtView.YakinUc(false);   // geçilince de sahne örtünün altında değişir
             tekrar.SonCanli(); IzleriSil(false);
             foreach (var lr in tekrarCizgi) if (lr != null) lr.enabled = true; tekrarCizgi.Clear();
@@ -148,17 +149,19 @@ namespace BirdieSmash.Game
             if (ekran != Ekran.Oyun || match == null) { TekrarBitir(); return false; }
             if (!paused)
             {   // ekran süresi → kayıt süresi: çekimin o andaki hızı (küçük adımlarla: vuruş donması ve temas eğrisi kare hızından bağımsız)
-                tekrarT += dt; int adim = Mathf.Clamp(Mathf.CeilToInt(dt / .004f), 1, 24);
+                tekrarT += dt; int adim = Mathf.Clamp(Mathf.CeilToInt(dt / .004f), 1, 24); float k0 = kayitT; int cek0 = cekimNo;
                 for (int i = 0; i < adim; i++)
                 {
                     var c = kurgu.cekim[cekimNo]; kayitT += dt / adim * TekrarKurgu.Hiz(kurgu, c, kayitT);
                     if (kayitT >= c.son) { if (cekimNo + 1 >= kurgu.cekim.Count) { TekrarBitir(); return false; } cekimNo++; kayitT = kurgu.cekim[cekimNo].bas; }
                 }
+                if (cekimNo != cek0) SirtAg.Kesme++; SirtAg.Hiz = dt > 1e-5f && cekimNo == cek0 ? Mathf.Clamp01((kayitT - k0) / dt) : 1;   // pelerin ağır çekimde gövdeyle aynı zamanda akar
                 // sesler: temas yalnız ilk çekimde (ikinci çekim aynı anı yeniden gösterir), düşüş bir kez
                 if (!tekrarTemas && kayitT >= kurgu.tVurus) { tekrarTemas = true; sfx.TekrarVurus(tekrarAd); }
                 if (!tekrarDus && cekimNo > 0 && kayitT >= kurgu.tDus) { tekrarDus = true; if (kurgu.dus.y < .3f) sfx.Floor(false); }
                 if (silmeT < 0 && kurgu.sure - tekrarT <= SILME) { silmeT = 0; sfx.TekrarGecis(); }   // çıkış örtmesi tekrarın son anında
             }
+            else SirtAg.Hiz = 0;
             tekrar.Uygula(kayitT); return true;
         }
         // Silmenin saati (her kare, Update sonunda): örtme 0→1, sahne değişince 1→2, sonra kapanır.

@@ -530,9 +530,10 @@ namespace BirdieSmash.Game
         // birim = omuz genişliği, z=0 sırt yüzeyi (omuz yüksekliğinde gövdenin en arka noktası; BakeMesh bir kez). KayKit
         // pelerini figürün topuğuna iner (3 baş boylu gövde); bizim modellerde koşuyu ve hamleyi kapatmasın diye boyu, alt ucu
         // omuz yüksekliğinin %45'inde (diz arkası) kalacak kadar kısaltılır; omuzluk gibi kısa parçalar olduğu gibi kalır.
-        public static Transform Sirt(Transform model, Vector3 dikey, string id)
+        // 2026-12-22: BSA4 ürünler (pelerin, kanat, kuyruk, jetpack…) aynı çerçeveyi kullanır ama deri ağıdır, Game/SirtAg.cs kurar.
+        public static Transform Sirt(Transform model, Vector3 dikey, string id, string beden = null)
         {
-            var h = Hazir(id); if (model == null || h == null || h.tur != 1) return null;
+            bool yeni = SirtAg.Var(id); var h = yeni ? null : Hazir(id); if (model == null || (!yeni && (h == null || h.tur != 1))) return null;
             Transform bas = null, goz = null, ol = null, or_ = null, boyun = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
             {
@@ -549,6 +550,7 @@ namespace BirdieSmash.Game
             ileri.Normalize(); var sag = Vector3.Cross(up, ileri);
             Vector3 om = (ol.position + or_.position) * .5f; float w = Vector3.ProjectOnPlane(ol.position - or_.position, up).magnitude;
             if (w < 1e-4f) return null;
+            if (yeni) return SirtAg.Kur(model, boyun.parent, om, Quaternion.LookRotation(ileri, up), w, id, beden);
             float arka = 0; bool bulundu = false;
             foreach (var rd in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
