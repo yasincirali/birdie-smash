@@ -2041,3 +2041,12 @@
 .izgara > .sac-kare { flex-basis: 30%; }
 .buyuk-yazi .izgara > .sac-kare { flex-basis: 45%; }
 .dunya-sira { align-self: flex-start; transform-origin: left center; }
+
+/* 2026-12-22 kısa ekran Oyna afişi (akıcılık turu; koordinatör: "figürler tam görünsün, yazı ve düğme kapanmasın, büyük ekranda düzen
+   değişmesin"). .kisa'da (kullanılabilir boy < 700: 320×568, 375×667) sahne 72 px'ti; Duyarli.AfisYerlestir 120 px altında afişi
+   eski yüzde yerleşimine (üstten %8, boy %54) bırakıyordu: iki figür plakanın, "Maça başla"nın arkasına iniyordu. Sahne kısa
+   ekranda da afişin sığacağı kadar (150 px; figür ~normal ekrandaki boyda), alttaki kutucuklar kaydırmaya iner. İlk açılışta
+   (afiş yok, marka var) eski 72 px. Uzun ekran ve büyük yazı değişmez. */
+.kisa .oyna-sahne { min-height: 150px; }
+.kisa .oyna-sahne--bos { min-height: 72px; }
+.buyuk-yazi .oyna-sahne { min-height: 60px; }

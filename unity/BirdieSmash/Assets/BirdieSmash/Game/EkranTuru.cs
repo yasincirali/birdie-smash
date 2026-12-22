@@ -99,6 +99,8 @@ namespace BirdieSmash.Game
                 {
                     int yw = Screen.width, yh = Screen.height;
                     yield return Boyut(320, 568); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("kucuk_", true);
+                    // 2026-12-22 (akıcılık turu: kısa ekranda Oyna VS figürleri yazının ve "Maça başla"nın arkasında): iPhone SE boyu Oyna.
+                    yield return Boyut(375, 667); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("se_");
                     yield return Boyut(430, 932); root.ui.Kirlet(); yield return Bekle(10); yield return MenuTuru("buyuk_", true);
                     yield return Boyut(yw, yh); root.ui.Kirlet();
                 }
