@@ -136,6 +136,16 @@ namespace BirdieSmash.Game
                     yield return PfYuk("ralli_sac_" + sid, 60); break;
                 }
             Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value; Ayar.model = m0; root.ModelDegisti();
+            // Anlık tekrar (yayın kameraları, #322): yakın uç (dolu tribün) yalnız tekrarda açılır; tekrarın yükü, aynı çekimde uç açık ve kapalı.
+            GameRoot.TekrarZorla = true; root.StartMatch(false, false, false); botAcik = true; rap.AppendLine("akici rallide yakın uç açık " + CourtView.YakinUcAcik);
+            { float t1 = Time.realtimeSinceStartup; while (!root.TekrarAktif && Time.realtimeSinceStartup - t1 < 240) { if (root.match != null && root.match.sc[1] > 5) root.match.sc[1] = 0; yield return null; } }
+            if (!root.TekrarAktif) rap.AppendLine("akici tekrar: 240 sn'de tetiklenmedi");
+            else
+            {
+                SabitDt = 1f / 240; yield return PfYuk("tekrar", 15); string once = root.TekrarTani; CourtView.YakinUc(false); yield return PfYuk("tekrar_yakin_ucsuz", 15);
+                rap.AppendLine("akici tekrar · " + once + " → " + root.TekrarTani + " · sürüyor " + root.TekrarAktif); if (root.TekrarAktif) CourtView.YakinUc(true); SabitDt = 0; root.TekrarAtla(); rap.AppendLine("akici tekrar sonrası yakın uç açık " + CourtView.YakinUcAcik);
+            }
+            GameRoot.TekrarZorla = false;
             botAcik = false;
 
             // Maç sonu: çöpün kaynağı
