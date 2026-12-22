@@ -27,11 +27,29 @@ def yukseklik(V, T, cx, cy, r, n=25):
         u = ((q[1] - s[1]) * (X - s[0]) + (s[0] - q[0]) * (Y - s[1])) / D; v = ((s[1] - p[1]) * (X - s[0]) + (p[0] - s[0]) * (Y - s[1])) / D; w = 1 - u - v
         H = np.where((u >= 0) & (v >= 0) & (w >= 0), np.maximum(H, u * p[2] + v * q[2] + w * s[2]), H)
     return H[(X - cx) ** 2 + (Y - cy) ** 2 <= r * r]
+YAPRAK = .6   # Ananas Kafa'nın yaprakları (1 = paketteki boy)
+TOPUZ = .8    # İkiz Yörünge'nin topuzları (1 = paketteki boy)
+def yaprak(V):
+    W = np.array(V, float); u = W[:, 2] > 1.09; W[u, 2] = 1.09 + (W[u, 2] - 1.09) * YAPRAK; W[u, :2] *= YAPRAK ** .5; return W
+def topuz(V, T):   # yan topuz = kutu ortası |x| > 11,5 cm ve z > 95,5 cm olan bağlı parçalar; başa değdiği yere doğru küçülür
+    k = np.unique(np.round(V * 1e5).astype(int), axis=0, return_inverse=True)[1].ravel(); p = list(range(k.max() + 1)); W = V.copy(); sec = np.zeros(len(V), bool)
+    def b(x):
+        while p[x] != x: p[x] = p[p[x]]; x = p[x]
+        return x
+    for a, c, d in k[T]: p[b(a)] = b(c); p[b(c)] = b(d)
+    c = np.array([b(i) for i in range(len(p))])[k]
+    for i in np.unique(c):
+        o = (V[c == i].min(0) + V[c == i].max(0)) / 2
+        if abs(o[0]) > .115 and o[2] > .955: sec |= c == i
+    for y in (-1, 1):
+        w = sec & (np.sign(V[:, 0]) == y); q = V[w]; o = np.array([y * np.abs(q[:, 0]).min(), (q[:, 1].min() + q[:, 1].max()) / 2, q[:, 2].min() + .02]); W[w] = o + (q - o) * TOPUZ
+    return W
 if __name__ == '__main__':
     P, bag = paket(sys.argv[1]); kat = json.load(open(sys.argv[3]))['pieces']; m = Model(KAR + 'oyuncak.fbx', KAR + 'oyuncak_clips.json'); F = m.meta['clips'][0]['first']
     B2W = m.kemik('head', F) @ bag; C = m.cerceve(F); M = np.linalg.inv(C) @ B2W   # Blender m → birim baş
     kb = m.geo['sp_yuz__deri']['cl']['head'][2]; print('kafa bağlama farkı (oyun/paket):', np.abs(kb - bag).max().round(6)); assert np.abs(kb - bag).max() < 1e-3
     def bl(a): W = m.poz(a, F); return (np.linalg.inv(B2W) @ np.c_[W, np.ones(len(W))].T).T[:, :3]
+    P['H06']['V'] = yaprak(P['H06']['V']); P['H03']['V'] = topuz(P['H03']['V'], P['H03']['vi'][P['H03']['T']])   # smaç, clear ve backhand drop'ta raket içlerinden geçiyordu (4,5–5 → 2,5 cm)
     g = m.geo['sp_yuz__deri']; YV, YT = bl('sp_yuz__deri'), g['vi'][g['T']]; top = [0, 0]; ortak._lib(); mas = Pool(4).map(_g, [(p, None if k[0] == 'A' else YV[YT]) for k, p in P.items()], 1)
     for (k, p), maske in zip(P.items(), mas):
         if k[0] == 'H':   # tepenin arkasında kabuk kafaya 0,2 mm yakın: ten ince çizgi olarak çıkıyordu (kafa orada paketin ölçtüğünden köşeli); 7 cm'lik yumuşak bölge 3 mm dışa
@@ -51,7 +69,7 @@ if __name__ == '__main__':
     taban = (M @ [0, 0, 1, 1])[:3]; birim = lambda a: [round(float(x), 3) + 0. for x in ((M @ [*a, 1])[:3] - taban)]; veri = json.load(open(os.path.join(KOK, 'tool', 'veri', 'karakter.json')))
     for o in veri['sac_model']:
         kod = [k for k, v in ID.items() if v == o.get('aks')]
-        if kod: a = np.array(kat[kod[0]]['anchor']) * .001
+        if kod: a = np.array(kat[kod[0]]['anchor']) * .001; a = yaprak(a[None])[0] if kod[0] == 'H06' else a
         else:
             H = yukseklik(YV, YT, 0, .01, .045)
             if o.get('varlik'): s = m.geo['sac_' + o['varlik'] + '__sac']; H = np.maximum(H, yukseklik(bl('sac_' + o['varlik'] + '__sac'), s['vi'][s['T']], 0, .01, .045))

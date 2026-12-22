@@ -10,8 +10,9 @@ Blender gerekmez: numpy, Pillow ve gcc yeter (`ciz.c` küçük z-tampon çizicis
 (BSA2, bkz. `ortak.yaz2`), `Resources/karakter/cp_renk.png` ve ekrana `karakter.json` için `tepe` değerleri.
 
 ## Çevirirken yapılanlar
-- Hiçbir açıdan görünmeyen üçgenler atılır: toplam 92.584 → 51.266 (en ağır saç 16.536 → 5.784).
+- Hiçbir açıdan görünmeyen üçgenler atılır: toplam 92.584 → 51.212 (en ağır saç 16.536 → 5.784).
 - Saç kabuğu tepenin arkasında 3 mm dışa alınır (erkek Sprint'in kafası oradan ince çizgi olarak çıkıyordu).
+- İkiz Yörünge topuzları %80, Ananas Kafa yaprakları %60 boya iner (`TOPUZ`, `YAPRAK`; 1 = paketteki boy): raket içlerinden geçiyordu.
 - Bas Vuruşu kulaklığının fincanları yarı kalınlığa iner (eski kulaklıkla aynı genişlik, ±1,25).
 - Paketin `BS_Hair_*` kemikleri kullanılmaz: oyunun iskeletinde yoklar. Saç kafaya katı bağlıdır, sallanmaz.
 
@@ -26,6 +27,9 @@ Blender gerekmez: numpy, Pillow ve gcc yeter (`ciz.c` küçük z-tampon çizicis
 | Bas Vuruşu | 1,0 / 1,0 | 2,0 / 2,0 | 2,0 / 2,0 | 2,0 / 2,0 |
 | Eski Kulaklık | - | 2,0 / 2,0 | 2,0 / 2,0 | 2,0 / 2,0 |
 | Gözlük ve bıyıklar | - | 1,0 / 1,0 | 1,0 / 1,0 | 1,0 / 1,0 |
+
+Tablo topuz ve yapraklar küçülmeden önceki ölçüdür. Küçülünce round-the-head dışında raket İkiz Yörünge'ye 4,5 → 2,5, Ananas Kafa'ya
+5,0 → 2,5 cm girer. Ölçüm paketin kapalı ağıyla yapılır (görünmeyen üçgenleri atılmış `.bytes` açık olduğu için az gösterir).
 
 Kalanlar round-the-head ve arka backhand anlarında birkaç karedir. Kodla kurulan sevinçler klip değildir, bu ölçümde yoktur
 (`EkranTuruCourtPop` kareleri).
