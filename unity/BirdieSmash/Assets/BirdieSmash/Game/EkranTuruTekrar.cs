@@ -15,6 +15,30 @@ namespace BirdieSmash.Game
 {
     public partial class EkranTuru
     {
+        // Maç sonu sevincinin çekimleri (2026-12-22): kazandığın maç dört sahada, tur şampiyonluğu, online'da rakibin galibiyeti, çevrimdışı kayıp.
+        // Kareler süreye değil çekime göre alınır (CI'da kare yavaş): her çekimin başı ve biraz sonrası.
+        IEnumerator SevincCekimleri(StringBuilder sb)
+        {
+            var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu; string saha0 = Ayar.saha;
+            foreach (var ad in new[] { "salon", "neon", "kulup", "sokak", "sampiyon", "online_rakip", "kayip" })
+            {
+                bool samp = ad == "sampiyon", rakip = ad == "online_rakip", kayip = ad == "kayip" || rakip; Ayar.saha = samp || kayip ? "salon" : ad;
+                if (samp) { var q = new Ilerleme(); for (int b = 0; b < 5; b++) q.tur[0][b] = 1; Ayar.ilerleme = q; Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(0, 5); } else { Ayar.kariyerModu = false; Ayar.kariyerSecim = -1; }
+                root.SahaDegisti(); root.StartMatch(false, false, false); botAcik = false; root.GirisAtla(); { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 4) yield return null; }
+                var M = root.match; if (rakip) root.EkranOnlineDans(true); M.sc[0] = kayip ? 7 : 11; M.sc[1] = kayip ? 11 : 7; M.matchDone = true; M.between = true; M.betweenT = 1.4f;
+                float ts = Time.realtimeSinceStartup; int son = -1, n = 0; bool kart = false;
+                while (Time.realtimeSinceStartup - ts < 40)
+                {
+                    int c = root.ZaferCekimNo; if (c != son) { son = c; yield return Bekle(2); yield return Cek("sevinc_" + ad + "_c" + c); sb.AppendLine("sevinç " + ad + " · çekim " + c + " · yakın uç " + CourtView.YakinUcAcik + " · ekran " + root.ekran); n = 0; continue; }
+                    if (++n == 14) yield return Cek("sevinc_" + ad + "_c" + c + "_b");
+                    if (rakip && c == 2 && n > 40) root.EkranOnlineDans(false);
+                    if (root.ekran == Ekran.Bitti && !kart && n > 60) { kart = true; yield return Cek("sevinc_" + ad + "_kart"); sb.AppendLine("sevinç " + ad + " · kart · " + (Time.realtimeSinceStartup - ts).ToString("F1") + " sn"); break; }
+                    yield return null;
+                }
+                root.EkranOnlineDans(false); root.AnaMenu(); yield return Bekle(10); if (CourtView.YakinUcAcik) sb.AppendLine("  HATA: menüde yakın uç açık");
+            }
+            Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1; Ayar.saha = saha0; root.SahaDegisti();
+        }
         IEnumerator TekrarTuru()
         {
             var sb = new StringBuilder("=== sonuç kartı, anlık tekrar, patron girişi (ekran/kisa-tekrar)\n");
@@ -57,6 +81,7 @@ namespace BirdieSmash.Game
                             float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < e && Time.realtimeSinceStartup - t1 < 60) yield return null;
                             if (!root.TekrarAktif) break;
                             yield return Cek("tekrar_" + tur + "_" + (++n)); sb.AppendLine("  kare " + n + ": " + root.HudKatman.TekrarTani);
+                            { float a0 = Time.realtimeSinceStartup; int f0 = Time.frameCount; while (root.TekrarAktif && Time.frameCount - f0 < 4) yield return null; if (Time.frameCount > f0) sb.AppendLine("    kare süresi (yazılım GL) " + ((Time.realtimeSinceStartup - a0) * 1000 / (Time.frameCount - f0)).ToString("F0") + " ms"); }
                         }
                     }
                     float t2 = Time.realtimeSinceStartup; while (root.TekrarAktif && Time.realtimeSinceStartup - t2 < 60) yield return null;
@@ -67,6 +92,7 @@ namespace BirdieSmash.Game
             }
             botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
             File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
+            yield return SevincCekimleri(sb); File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
             // ---- 3. patron girişi ----
             {
                 var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = 1; for (int b = 0; b < 5; b++) q.tur[1][b] = 1; Ayar.ilerleme = q;
