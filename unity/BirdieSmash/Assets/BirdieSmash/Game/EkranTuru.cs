@@ -202,6 +202,7 @@ namespace BirdieSmash.Game
             if (kip == "perf") { yield return AkiciTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 akıcılık denetimi (EkranTuruPerf.cs)
             if (kip == "kahraman") { yield return Cek("00_ilk_kare"); yield return KahramanTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 menü kahramanı: her model × poz (EkranTuruKahraman.cs)
             if (kip == "sac") { yield return Cek("00_ilk_kare"); yield return SacTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 dolap saçları: ön, arka, şapka, bant, maç (EkranTuruSac.cs)
+            if (kip == "ten") { yield return Cek("00_ilk_kare"); yield return TenTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 ten tonları, dört beden: Dolap ve kort (EkranTuruTen.cs)
             if (kip == "courtpop") { yield return Cek("00_ilk_kare"); yield return CourtPopTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 Court Pop parçaları (EkranTuruCourtPop.cs)
             if (kip == "sandik") { yield return Cek("00_ilk_kare"); yield return SandikTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 görev sandığı (EkranTuruSandik.cs)
             if (kip == "koleksiyon") { yield return Cek("00_ilk_kare"); yield return KoleksiyonTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19 albüm + dereceli maç sonu (EkranTuruKoleksiyon.cs)
@@ -1780,7 +1781,7 @@ namespace BirdieSmash.Game
                 else M.SwipeServe((float)(rng.NextDouble() * 160 - 80), -200, 1.8f);
             }
             Reach R;
-            if (M.ReachInfo(out R) && rng.NextDouble() < .2)
+            if (M.ReachInfo(out R) && rng.NextDouble() < botVurus)
             {
                 double k = rng.NextDouble(); float sp = k < .2 ? .5f : k < .65 ? 1.2f : 2.2f;
                 M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 200 - 100), dy = -(float)(80 + rng.NextDouble() * 220), speed = sp, R = 40, dist = (float)(rng.NextDouble() * 30), side = rng.NextDouble() < .5 ? -1 : 1 });
