@@ -48,6 +48,28 @@ namespace BirdieSmash.Game
             root.AnaMenu(); yield return Bekle(8);
         }
 
+        // Kol ve bel eşyaları (2026-12-23, `ekran/kisa-kolbel-*` dalı, `-bskip kolbel`): dokuz ürün önden, arkadan ve yandan; dört beden, maskotlar, üç vuruş pozu, bir maç anı.
+        static readonly string[] KOL_YENI = { "dur", "celenk", "dev_yuzuk", "donut", "tuy_kalkan" }, BEL_YENI = { "tutu", "yaprak_etek", "ejderha_kuyruk", "havlu" };
+        IEnumerator KolBelFigur(string ad, string mdl, string tip, string kol, string bel, string klip, StringBuilder sb, params KeyValuePair<string, Vector3>[] acilar)
+        {
+            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("kolbel_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, kol = kol, bel = bel };
+            var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"), false, gor); yield return null; pv.ShowStatic(pos, 0, 0); yield return Bekle(3); if (klip != null) { pv.ShowPoz(pos, 0, klip, .5f); yield return Bekle(2); }
+            int n = 0; foreach (var r in g.GetComponentsInChildren<Renderer>()) if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("sirt_")) n++; sb.AppendLine(ad + " · yeni ağ " + n + (n == (kol != null ? 1 : 0) + (bel != null ? 1 : 0) ? "" : " HATA"));
+            foreach (var a in acilar) yield return YakinNokta(ad + "_" + a.Key, pos + Vector3.up * .8f, a.Value, 480, 600);
+            Destroy(g); yield return null;
+        }
+        IEnumerator KolBelTuru()
+        {
+            var sb = new StringBuilder("=== kol ve bel eşyaları (ekran/kisa-kolbel)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "kolbel.txt"), sb.ToString()); yield return Cek("00_ilk_kare");
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) pv.gameObject.SetActive(false);
+            var ar = Aci("arka", SIRT_ARKA); var on = Aci("on", new Vector3(-1.1f, .25f, 2.3f)); var yn = Aci("yan", new Vector3(-2.6f, .2f, .1f));
+            foreach (var k in KOL_YENI) yield return KolBelFigur("k_" + k, "oyuncak", null, k, null, null, sb, on, yn, ar); foreach (var b in BEL_YENI) yield return KolBelFigur("b_" + b, "oyuncak", null, null, b, null, sb, on, yn, ar); yaz();
+            var cift = new[] { new[] { "dur", "tutu" }, new[] { "celenk", "ejderha_kuyruk" }, new[] { "dev_yuzuk", "yaprak_etek" }, new[] { "donut", "havlu" } };
+            foreach (var t in new[] { "kadin", "guclu", "uzun" }) foreach (var c in cift) yield return KolBelFigur("c_" + t + "_" + c[0] + "_" + c[1], "oyuncak", t, c[0], c[1], null, sb, on, ar);
+            foreach (var m in new[] { "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi" }) if (Ayar.ModelVar(m)) foreach (var c in cift) yield return KolBelFigur("d_" + m + "_" + c[0] + "_" + c[1], m, null, c[0], c[1], null, sb, on); yaz();
+            foreach (var c in cift) foreach (var kl in new[] { "smash", "bh_arka_clear", "lunge" }) yield return KolBelFigur("e_" + kl + "_" + c[0] + "_" + c[1], "oyuncak", null, c[0], c[1], kl, sb, ar, on);
+            sb.AppendLine("bitti"); yaz();
+        }
         IEnumerator SirtTuru()
         {
             var sb = new StringBuilder("=== sırt ürünleri (ekran/kisa-sirt)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "sirt.txt"), sb.ToString());
