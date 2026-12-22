@@ -1,0 +1,131 @@
+// Ekran turu: menü yazılarında titreme ölçümü (2026-12-22, yasin: "Titreme falan var yazılarda", Kariyer › Şampiyon yolu ekranı).
+// `ekran/kisa-titreme-*` dalı → `-bskip titreme`. Kare görüntüsü yalnız sayfa başına bir tane; asıl çıktı rapor.txt "titreme ..." satırları.
+// Her sayfada ve iki kare hedefinde (60, 120): (1) durgun 180 kare: her görünür yazının dünya kutusu ve yazı boyu her karede; kıpırdayan
+// yazı sayısı, en büyük kayma (pt), yazı boyu değişimi, yazılara gelen GeometryChanged sayısı, Image dokusu değişimi (kahraman yeniden
+// çizimi); (2) kaydırma: içerik her karede 1,37 pt kayarken yazının içeriğe göre konumu sabit mi, ekran pikselinde kesirli konum oranı;
+// (3) sekme değişimi: açılıştan sonraki 1-30. karede yazıların son yerinden uzaklığı (yerleşim sıçraması). Yalnız -bsekran ile.
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.UIElements;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class EkranTuru
+    {
+        class TtKayit { public Rect r0; public float fs0, dx, dy, dw, dfs; public int geo; }
+
+        List<TextElement> TtYazilar()
+        {
+            var l = new List<TextElement>(); var k = root.ui != null ? root.ui.KokEleman : null; if (k == null) return l;
+            float W = k.layout.width, H = k.layout.height;
+            k.Query<TextElement>().ForEach(t =>
+            {
+                if (t.panel == null || string.IsNullOrEmpty(t.text) || t.resolvedStyle.display == DisplayStyle.None || t.resolvedStyle.visibility != Visibility.Visible) return;
+                var b = t.worldBound; if (float.IsNaN(b.x) || b.width < 1 || b.yMax < 0 || b.y > H || b.xMax < 0 || b.x > W) return;
+                for (var p = t.parent; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.opacity < .01f) return;
+                l.Add(t);
+            });
+            return l;
+        }
+
+        IEnumerator TitremeSayfa(string ad, int hz)
+        {
+            Kalite.TestHedef = hz; yield return Bekle(60);
+            var k = root.ui.KokEleman; float pp = k.layout.width > 1 ? Screen.width / k.layout.width : 1;
+            // (1) durgun
+            var yz = TtYazilar(); var kay = new Dictionary<TextElement, TtKayit>(); var geoCb = new Dictionary<TextElement, EventCallback<GeometryChangedEvent>>();
+            foreach (var t in yz)
+            {
+                var kk = new TtKayit { r0 = t.worldBound, fs0 = t.resolvedStyle.fontSize }; kay[t] = kk;
+                EventCallback<GeometryChangedEvent> cb = e => kk.geo++; t.RegisterCallback(cb); geoCb[t] = cb;
+            }
+            var resim = new Dictionary<Image, Texture>(); k.Query<Image>().ForEach(im => { if (im.panel != null) resim[im] = im.image; }); int resimDeg = 0;
+            int kipKare = 0, kesirli = 0, olcum = 0;
+            for (int f = 0; f < 180; f++)
+            {
+                yield return null; bool kip = false;
+                foreach (var kv in kay)
+                {
+                    var t = kv.Key; var r = t.worldBound; if (t.panel == null) continue; var c = kv.Value;
+                    float dx = Mathf.Abs(r.x - c.r0.x), dy = Mathf.Abs(r.y - c.r0.y), dw = Mathf.Abs(r.width - c.r0.width), dfs = Mathf.Abs(t.resolvedStyle.fontSize - c.fs0);
+                    if (dx > .01f || dy > .01f || dw > .01f || dfs > .01f) kip = true;
+                    c.dx = Mathf.Max(c.dx, dx); c.dy = Mathf.Max(c.dy, dy); c.dw = Mathf.Max(c.dw, dw); c.dfs = Mathf.Max(c.dfs, dfs);
+                    olcum++; float px = r.x * pp, py = r.y * pp; if (Mathf.Abs(px - Mathf.Round(px)) > .01f || Mathf.Abs(py - Mathf.Round(py)) > .01f) kesirli++;
+                }
+                if (kip) kipKare++;
+                foreach (var im in new List<Image>(resim.Keys)) if (im.image != resim[im]) { resimDeg++; resim[im] = im.image; }
+            }
+            int oynayan = 0, geoTop = 0; float enX = 0, enY = 0, enW = 0, enFs = 0; string enAd = "";
+            foreach (var kv in kay)
+            {
+                var c = kv.Value; geoTop += c.geo; float m = Mathf.Max(c.dx, c.dy, c.dw);
+                if (m > .01f || c.dfs > .01f) { oynayan++; if (m >= Mathf.Max(enX, enY, enW)) enAd = kv.Key.text.Length > 30 ? kv.Key.text.Substring(0, 30) : kv.Key.text; }
+                enX = Mathf.Max(enX, c.dx); enY = Mathf.Max(enY, c.dy); enW = Mathf.Max(enW, c.dw); enFs = Mathf.Max(enFs, c.dfs);
+            }
+            foreach (var kv in geoCb) kv.Key.UnregisterCallback(kv.Value);
+            rap.AppendLine("titreme " + ad + " " + hz + " Hz durgun · " + kay.Count + " yazı · kıpırdayan " + oynayan + " · kıpırdanan kare " + kipKare + "/180 · en çok x " + enX.ToString("0.00") + " y " + enY.ToString("0.00") + " en " + enW.ToString("0.00") + " pt · boy " + enFs.ToString("0.00") + " pt · GeometryChanged " + geoTop + " · doku değişimi " + resimDeg + " · kesirli piksel %" + (olcum > 0 ? 100f * kesirli / olcum : 0).ToString("0") + (oynayan > 0 ? " · en çok kıpırdayan \"" + enAd + "\"" : ""));
+            // (2) kaydırma
+            ScrollView sv = null; float svH = 0; k.Query<ScrollView>().ForEach(s => { if (s.panel != null && s.resolvedStyle.display != DisplayStyle.None && s.worldBound.height > svH && s.verticalScroller.highValue > 20) { sv = s; svH = s.worldBound.height; } });
+            if (sv != null)
+            {
+                sv.scrollOffset = Vector2.zero; yield return Bekle(5);
+                var cc = sv.contentContainer; var ic = new List<TextElement>(); foreach (var t in TtYazilar()) if (cc.Contains(t)) ic.Add(t);
+                var rel = new Dictionary<TextElement, Vector2>(); foreach (var t in ic) rel[t] = t.worldBound.position - cc.worldBound.position;
+                float enSap = 0; int kes = 0, top = 0, adim = 0; float ofs = 0;
+                for (int f = 0; f < 90 && ofs < sv.verticalScroller.highValue - 2; f++)
+                {
+                    ofs += 1.37f; sv.scrollOffset = new Vector2(0, ofs); yield return null; adim++;
+                    foreach (var t in ic) { if (t.panel == null) continue; var r = t.worldBound; var d = r.position - cc.worldBound.position - rel[t]; enSap = Mathf.Max(enSap, d.magnitude); float py = r.y * pp; top++; if (Mathf.Abs(py - Mathf.Round(py)) > .01f) kes++; }
+                }
+                rap.AppendLine("titreme " + ad + " " + hz + " Hz kaydırma · " + ic.Count + " yazı · " + adim + " kare · içeriğe göre en çok sapma " + enSap.ToString("0.00") + " pt · ekran pikselinde kesirli dikey konum %" + (top > 0 ? 100f * kes / top : 0).ToString("0"));
+                sv.scrollOffset = Vector2.zero; yield return Bekle(10);
+            }
+            else rap.AppendLine("titreme " + ad + " " + hz + " Hz kaydırma · kaydırılacak içerik yok");
+            yield return Cek("titreme_" + ad + "_" + hz);
+        }
+
+        // Sekme açılışından sonraki kareler: yazıların son yerine uzaklığı (yerleşim sonradan oturuyor mu).
+        IEnumerator TitremeSekme(string ad, Sekme s, System.Action ek)
+        {
+            root.ui.SekmeAc(Sekme.Profil); yield return Bekle(40);
+            root.ui.SekmeAc(s); if (ek != null) ek();
+            var iz = new List<Dictionary<string, Rect>>();
+            for (int f = 0; f < 40; f++)
+            {
+                yield return null; var d = new Dictionary<string, Rect>();
+                foreach (var t in TtYazilar()) { string a = t.text; int n = 0; while (d.ContainsKey(a + "#" + n)) n++; d[a + "#" + n] = t.worldBound; }
+                iz.Add(d);
+            }
+            var son = iz[iz.Count - 1]; var s2 = "titreme sekme " + ad + " · son yerinden en çok uzaklık:";
+            foreach (int f in new[] { 0, 1, 2, 4, 9, 19, 29 })
+            {
+                float en = 0; int fark = 0; foreach (var kv in iz[f]) { Rect r; if (!son.TryGetValue(kv.Key, out r)) continue; float m = Mathf.Max(Mathf.Abs(r.x - kv.Value.x), Mathf.Abs(r.y - kv.Value.y), Mathf.Abs(r.width - kv.Value.width)); if (m > .01f) fark++; en = Mathf.Max(en, m); }
+                s2 += " kare " + (f + 1) + " " + en.ToString("0.0") + " pt (" + fark + " yazı)";
+            }
+            rap.AppendLine(s2);
+        }
+
+        IEnumerator TitremeTuru()
+        {
+            Ayar.antrenman = true; var ui = root.ui; if (ui == null) yield break; ui.Kirlet(); yield return Bekle(30);
+            rap.AppendLine("titreme turu · pencere " + Screen.width + "x" + Screen.height + " · " + Kalite.Tani);
+            foreach (var hz in new[] { 60, 120 })
+            {
+                ui.SekmeAc(Sekme.Oyna); yield return TitremeSayfa("oyna", hz);
+                ui.SekmeAc(Sekme.Kariyer); ui.KariyerUstaSekme(false); yield return TitremeSayfa("kariyer", hz);
+                ui.KariyerUstaSekme(true); yield return TitremeSayfa("kariyer_usta", hz); ui.KariyerUstaSekme(false);
+                ui.SekmeAc(Sekme.Soyunma); yield return TitremeSayfa("dolap", hz);
+                ui.SekmeAc(Sekme.Atolye); yield return TitremeSayfa("atolye", hz);
+                ui.SekmeAc(Sekme.Profil); yield return TitremeSayfa("profil", hz);
+            }
+            Kalite.TestHedef = 60;
+            yield return TitremeSekme("kariyer_usta", Sekme.Kariyer, () => ui.KariyerUstaSekme(true));
+            yield return TitremeSekme("oyna", Sekme.Oyna, null);
+            yield return TitremeSekme("dolap", Sekme.Soyunma, null);
+            Kalite.TestHedef = 0;
+        }
+    }
+}
