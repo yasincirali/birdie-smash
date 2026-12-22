@@ -74,7 +74,7 @@ namespace BirdieSmash.Game
                 foreach (var s in new[] { "ayi_pelerin", "yildiz_pelerin", "kelebek_kanat", "tavus" })
                 {
                     ui.KarakterDene(Kozmetik.SIRT, s); yield return Bekle(20); root.vitrin.a = 150; root.vitrin.v = 0; yield return Bekle(12); yield return Cek("f_dolap_" + s); sb.AppendLine("dolap " + s + " · " + SirtTani());
-                    { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 3) yield return null; } sb.AppendLine("  3 sn sonra canlı " + (root.vitrin.Fig != null && root.vitrin.Fig.SirtCanli) + " (false beklenir)");
+                    float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 15 && root.vitrin.Fig != null && root.vitrin.Fig.SirtCanli) yield return null; sb.AppendLine("  " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " sn sonra uyudu" + (root.vitrin.Fig != null && root.vitrin.Fig.SirtCanli ? " HATA: uyumadı" : ""));
                 }
                 ui.KarakterDene(Kozmetik.SIRT, null); yield return Bekle(5);
             }
