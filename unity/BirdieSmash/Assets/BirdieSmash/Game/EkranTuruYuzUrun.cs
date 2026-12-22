@@ -1,0 +1,80 @@
+// Ekran turu: yenilenen yüz ürünleri (2026-12-22, YuzAg, tool/karakter/sprint/yuz_urun). `ekran/kisa-yuzurun-*` dalı → `-bskip yuzurun`.
+// Şeritler (her şerit tek png, soldan sağa açılar): 26 ürün Sprint'te; takımlar öbür üç tipte ve maskotlarda; şapka ve saçlarla; Dolap'ın
+// Yüz sayfası; maç anı. rapor.txt: ürünün üçgeni, çizim sayısı ve figürün toplamı.
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class EkranTuru
+    {
+        static readonly string[] YU_BIYIK = { "biyik", "pos_biyik", "krema_biyik", "tuy_biyik" };
+        static readonly string[] YU_YUZ = { "kecisakal", "noel_sakal", "gunes", "yuvarlak", "kare_gozluk", "pilot", "yildiz_gozluk", "kalp_gozluk", "spor_gozluk", "monokl", "korsan", "vizor", "dalgic", "duduk", "kirmizi_burun", "vampir_dis", "sakiz", "boya", "pirilti", "nefes_bandi", "yara_bandi", "kalin_kas" };
+        // bıyık, yüz
+        static readonly string[][] YU_TAKIM = { new[] { "pos_biyik", "gunes" }, new[] { "krema_biyik", "yildiz_gozluk" }, new[] { "tuy_biyik", "korsan" }, new[] { "biyik", "pilot" }, new[] { "yok", "noel_sakal" }, new[] { "yok", "kecisakal" }, new[] { "yok", "dalgic" }, new[] { "yok", "kalin_kas" }, new[] { "yok", "boya" }, new[] { "yok", "vizor" }, new[] { "yok", "monokl" }, new[] { "yok", "duduk" } };
+        static readonly Vector3[] YU_ACI = { new Vector3(0, .04f, .95f), new Vector3(-.64f, .05f, .7f), new Vector3(-.95f, .05f, .02f), new Vector3(.64f, .05f, .7f), new Vector3(0, -.58f, .75f) };
+        static PlayerView.Gorunum YuGor(string tip, string sac, string biyik, string yuz, string sapka)
+        {
+            var g = PlayerView.Benim(); g.tip = tip; g.sacModel = sac; g.biyik = biyik; g.yuz = yuz; g.sapka = sapka; g.sirt = g.kol = g.bel = "yok"; g.ayak = "yok"; g.sac = null; return g;
+        }
+        // Açıları tek png'ye yan yana çizer. once: her kareden önce çağrılır (mimik hâli gibi), kare sayısı kadar.
+        IEnumerator YuSerit(string ad, PlayerView pv, Vector3 pos, Vector3[] aci, System.Action<int> once = null, float yakin = .74f)
+        {
+            const int W = 420, H = 460; Vector3 bas; float r; if (!pv.YuzNokta(out bas, out r)) { bas = pos + Vector3.up * 1.4f; r = 0; }
+            if (yuRef <= 0 && r > 0) yuRef = r; float olc = (r > 0 ? Mathf.Clamp(r / yuRef, .6f, 2.5f) : 1) * yakin; var tex = new Texture2D(W * aci.Length, H, TextureFormat.RGB24, false);
+            for (int i = 0; i < aci.Length; i++)
+            {
+                if (once != null) { once(i); yield return null; }
+                yield return new WaitForEndOfFrame(); var cg = new GameObject("yu_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 40; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);
+                cg.transform.position = bas + aci[i] * olc; cg.transform.LookAt(bas); c.nearClipPlane = .02f; var rt = new RenderTexture(W, H, 24); c.targetTexture = rt; c.aspect = (float)W / H; c.Render();
+                var prev = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, W, H), i * W, 0); RenderTexture.active = prev; c.targetTexture = null; Destroy(cg); rt.Release(); Destroy(rt);
+            }
+            tex.Apply(); File.WriteAllBytes(Path.Combine(dir, ad + ".png"), tex.EncodeToPNG()); Destroy(tex);
+        }
+        float yuRef;
+        static void YuSay(PlayerView pv, out int urun, out int cizim, out int hepsi)
+        {
+            urun = cizim = hepsi = 0;
+            foreach (var rd in pv.GetComponentsInChildren<Renderer>())
+            {
+                if (!rd.enabled) continue; var sk = rd as SkinnedMeshRenderer; var mf = rd.GetComponent<MeshFilter>(); var m = sk != null ? sk.sharedMesh : mf != null ? mf.sharedMesh : null; if (m == null) continue; int u = 0; for (int s = 0; s < m.subMeshCount; s++) u += (int)m.GetIndexCount(s) / 3;
+                hepsi += u; if (rd.gameObject.name == "yuz_urun") { urun += u; cizim += m.subMeshCount; }
+            }
+        }
+        IEnumerator YuBir(string ad, string model, PlayerView.Gorunum gor, Vector3 pos, Vector3[] aci)
+        {
+            var g = new GameObject("yu_vitrin"); var pv = PlayerView.Build(g.transform, model, true, Kit.Hex("#3aa0ff"), false, gor); yield return null; pv.ShowStatic(pos, 0, 0); yield return null;
+            int u, c, h; YuSay(pv, out u, out c, out h); rap.AppendLine("yuzurun " + ad + " · ürün üçgeni " + u + " · çizim " + c + " · figür " + h); yield return YuSerit("yu_" + ad, pv, pos, aci); Destroy(g); yield return null;
+        }
+        IEnumerator YuzUrunTuru()
+        {
+            { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 5) yield return null; }
+            string m0 = Ayar.model, d0 = Ayar.dil; var koz0 = new Dictionary<string, string>(Ayar.KOZ); Ayar.model = "oyuncak"; Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); var uc = new[] { YU_ACI[0], YU_ACI[1], YU_ACI[2] };
+            foreach (var b in YU_BIYIK) yield return YuBir("a_" + b, "oyuncak", YuGor("atlet", "sprint", b, "yok", "yok"), pos, YU_ACI);
+            foreach (var y in YU_YUZ) yield return YuBir("a_" + y, "oyuncak", YuGor("atlet", "sprint", "yok", y, "yok"), pos, YU_ACI);
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            foreach (var tip in new[] { "kadin", "guclu", "uzun" }) foreach (var t in YU_TAKIM) yield return YuBir("b_" + tip + "_" + t[0] + "_" + t[1], "oyuncak", YuGor(tip, tip == "kadin" ? "atkuyrugu" : "kisa", t[0], t[1], "yok"), pos, uc);
+            foreach (var m in new[] { "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" }) if (Ayar.ModelVar(m)) foreach (var t in YU_TAKIM) yield return YuBir("c_" + m + "_" + t[0] + "_" + t[1], m, YuGor("atlet", "sprint", t[0], t[1], "yok"), pos, uc);
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            // saç, bıyık, yüz, şapka
+            foreach (var k in new[] { new[] { "sprint", "pos_biyik", "gunes", "kep" }, new[] { "kisa", "yok", "noel_sakal", "noel_sapka" }, new[] { "afro", "biyik", "korsan", "yok" }, new[] { "kel", "yok", "noel_sakal", "yok" }, new[] { "kisa", "tuy_biyik", "monokl", "top_sapka" }, new[] { "cp_disko", "yok", "spor_gozluk", "yok" }, new[] { "uzay", "yok", "dalgic", "yok" }, new[] { "sprint", "yok", "vizor", "bere" }, new[] { "perde", "yok", "pilot", "yok" }, new[] { "kisa", "krema_biyik", "kare_gozluk", "kapson" }, new[] { "kel", "yok", "korsan", "yok" }, new[] { "kisa", "yok", "kalin_kas", "kep" } })
+                yield return YuBir("d_" + k[0] + "_" + k[1] + "_" + k[2] + "_" + k[3], "oyuncak", YuGor("atlet", k[0], k[1], k[2], k[3]), pos, uc);
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            if (root.ui != null)
+            {
+                root.AnaMenu(); yield return Bekle(10); var ui = root.ui; bool rd0 = Ayar.reduce, rs0 = Ayar.reduceSecim; Ayar.reduce = Ayar.reduceSecim = true; Ayar.dil = "tr"; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10); ui.KarakterAc(UiKok.KAR_TEN);
+                foreach (var y in new[] { "gunes", "noel_sakal", "dalgic", "kalin_kas" }) { ui.KarakterDene(Kozmetik.YUZ, y); yield return Bekle(60); root.vitrin.a = 25; yield return Bekle(6); yield return Cek("yu_dolap_" + y); }
+                ui.DolapSonaKaydir(); ui.KarakterDene(Kozmetik.YUZ, "yok"); ui.KarakterDene(Kozmetik.BIYIK, "pos_biyik"); yield return Bekle(60); yield return Cek("yu_dolap_pos_biyik"); Ayar.reduce = rd0; Ayar.reduceSecim = rs0; Ayar.dil = d0; ui.Kirlet();
+            }
+            foreach (var k in new[] { new[] { "atlet", "sprint", "pos_biyik", "gunes" }, new[] { "kadin", "atkuyrugu", "yok", "noel_sakal" } })
+            {
+                Ayar.KOZ[Kozmetik.TIP] = k[0]; Ayar.KOZ[Kozmetik.SAC] = k[1]; Ayar.KOZ[Kozmetik.BIYIK] = k[2]; Ayar.KOZ[Kozmetik.YUZ] = k[3]; Ayar.KOZ[Kozmetik.SAPKA] = "yok";
+                root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("yu_mac_" + k[0] + "_1"); yield return Bekle(90); yield return Cek("yu_mac_" + k[0] + "_2"); botAcik = false; root.AnaMenu(); yield return Bekle(10);
+            }
+            foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value; Ayar.model = m0;
+        }
+    }
+}

@@ -55,7 +55,7 @@ namespace BirdieSmash.Game
         // Sprint kadın ile eski kadın aynı FBX adını taşır; ayıran bant yarıçapı (.134 ve .1005).
         public static string Beden(string prefab, float bantR) { return prefab == "oyuncak_kadin" && bantR < .12f ? "eski_kadin" : prefab ?? "oyuncak"; }
 
-        static Material Malzeme(int tur, Color c, bool parla)
+        public static Material Malzeme(int tur, Color c, bool parla)   // yüz ürünleri de kullanır (YuzAg: bıyık, sakal, kaş)
         {
             string k = tur + ColorUtility.ToHtmlStringRGBA(c) + (parla ? "p" : ""); Material m; if (mal.TryGetValue(k, out m) && m != null) return m;
             if (tur == 2) m = Kit.Lit(c, .35f);
