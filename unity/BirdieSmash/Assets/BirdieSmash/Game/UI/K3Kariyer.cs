@@ -16,7 +16,7 @@ namespace BirdieSmash.Game
 {
     public partial class UiKok
     {
-        static Texture2D K3Kupa(int tur) { int n = tur + 1; return n == 7 ? null : K3Gorsel("k3_kupa_" + n); }
+        static Texture2D K3Kupa(int tur) { int n = tur + 1; return n >= 1 && n <= 8 ? K3Gorsel("k3_kupa_" + n) : null; }   // 2026-12-22: kupa_7 de Yasin'in görsellerinde vardı (yalnız tur_7 Şanghay manzarası eksik)
         static readonly Color KUPA_SILUET = new Color(.10f, .17f, .36f, 1f);
 
         static int TurKazanilan(Ilerleme p, int t) { int kaz = 0; for (int b = 0; b < KariyerVeri.BASAMAK; b++) if (p.Kazanildi(KariyerVeri.Global(t, b))) kaz++; return kaz; }
