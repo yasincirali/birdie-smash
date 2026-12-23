@@ -53,6 +53,10 @@ namespace BirdieSmash.Game
                     string ad = "mn_" + s.ToString().ToLowerInvariant() + "_" + bk; yield return SekmeKare(ad, ui, s);
                     int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); mbKare++; mbSorun += n; bs += n;
                 }
+                // Dolap'ta alınabilir beden tipi denenirken satın alma şeridi (model turu r759, iPad'de harf harf dizilme)
+                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10); ui.KarakterDene(Kozmetik.TIP, "uzun"); yield return Bekle(25); yield return Cek("mn_dene_" + bk);
+                { int n; rap.AppendLine(ui.TasmaDenetimi("mn_dene_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
+                ui.KarakterDene(Kozmetik.TIP, null); yield return Bekle(10);
                 ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(12); yield return Cek("mn_profil_kol_" + bk);
                 { int n; rap.AppendLine(ui.TasmaDenetimi("mn_profil_kol_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
                 if (bs > 0) mbSorunlu.Append(" " + bk + ":" + bs);
@@ -67,6 +71,17 @@ namespace BirdieSmash.Game
                 yield return SekmeKare("mn_oyna_" + dl, ui, Sekme.Oyna); yield return SekmeKare("mn_atolye_" + dl, ui, Sekme.Atolye); yield return SekmeKare("mn_soyunma_" + dl, ui, Sekme.Soyunma);
             }
             Ayar.dil = "en"; Ayar.yaziTest = 2; ui.Kirlet(); yield return SekmeKare("mn_oyna_x2_en", ui, Sekme.Oyna); yield return SekmeKare("mn_profil_x2_en", ui, Sekme.Profil); Ayar.yaziTest = 0;
+            // Deneme şeridi en uzun dillerde, iPad yan panelinde ve 320'de
+            foreach (var dz in new[] { new Vector2Int(744, 1133), new Vector2Int(320, 568) })
+            {
+                Guvenli.test = true; Guvenli.ust = dz.x > 700 ? 24 : 20; Guvenli.alt = dz.x > 700 ? 20 : 0; yield return Boyut(dz.x, dz.y);
+                foreach (var dl in new[] { "en", "da", "id", "ms", "th", "ja" })
+                {
+                    Ayar.dil = dl; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10); ui.KarakterDene(Kozmetik.TIP, "uzun"); yield return Bekle(25);
+                    string ad = "mn_dene_" + dl + "_" + dz.x; yield return Cek(ad); int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); ui.KarakterDene(Kozmetik.TIP, null); yield return Bekle(5);
+                }
+                Guvenli.test = false;
+            }
             yield return Boyut(320, 568);
             Ayar.dil = "tr"; ui.Kirlet(); yield return SekmeKare("mn_oyna_320", ui, Sekme.Oyna); yield return SekmeKare("mn_atolye_320", ui, Sekme.Atolye);
             Ayar.dil = "ja"; ui.Kirlet(); yield return SekmeKare("mn_atolye_320_ja", ui, Sekme.Atolye);
