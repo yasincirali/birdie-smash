@@ -37,7 +37,7 @@ namespace BirdieSmash.EditorTools
         // 10 (2026-12-21, Sprint III taban model): sp_*__forma ağlarının UV0'ı boya atlasını gösterir; desen UV'si UV2'ye yazılır.
         // 11 (2026-12-22, yüz mimikleri): şekil anahtarları içe alınır (Sprint yüzü, tool/karakter/sprint/mimik.py); şekil normali alınmaz
         // (katmanlar yüzeyde kayar, taban normali yeter; bellek).
-        public override uint GetVersion() { return 11; }
+        public override uint GetVersion() { return 13; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
