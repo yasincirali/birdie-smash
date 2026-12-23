@@ -429,7 +429,12 @@ def anahtar(Pk, nm_=''):
             else:
                 if le <= le0 + .5: continue
                 yeni = np.maximum(th, le - 3)
-            rL = np.maximum(L, 1.06 * g['r'])
+            # Kapandıkça çizginin uçları göz küresinin enine çekilir ve küreye sarılır: uçlar kürenin yanından taşınca kapalı kapağın
+            # köşesinden dışarı ince çizgi uzuyordu (r720, 2026-12-23).
+            t = np.clip((ue0 - ue) / (ue0 + 14), 0, 1) if tur_ == 'surme' else np.clip((le - le0) / (-14 - le0), 0, 1)
+            dx = REST[idx, 0] - g['mer'][0]; uc = np.where(dx > 0, max(dx.max(), 1e-9), max(-dx.min(), 1e-9))   # iki uç ayrı: iç köşe daha kısa
+            dxn = dx * (1 - t + t * np.minimum(1., .93 * g['r'] / uc)); P[idx, 0] = g['mer'][0] + dxn
+            kure = np.sqrt(np.maximum((1.062 * g['r']) ** 2 - dxn ** 2, 0)); rL = np.maximum(L, 1.06 * g['r']) * (1 - t) + kure * t   # kapalıyken küreye yatar, köşede ten altına iner
             P[idx, 1] = g['mer'][1] + rL * np.cos(np.radians(yeni)); P[idx, 2] = g['mer'][2] + rL * np.sin(np.radians(yeni))
         # kaş: eski kaşın aynı boy konumundaki (s) ortalama hareketi
         q, s_ = KAS_E[yan]; dq = Pk[q] - REST0[q]
@@ -442,7 +447,16 @@ def anahtar(Pk, nm_=''):
                 h1 = bvh_d.ray_cast(Vector((x1, REST[v, 1] + .25, z1)), Vector((0, -1, 0)))
                 y1 = REST[v, 1] + (h1[0][1] - h0[0][1] if h0[0] is not None and h1[0] is not None else dd_[1])
                 P[v] = (x1, y1, z1)
-    d = P - REST; d[np.abs(d).max(1) < 2e-7] = 0; return REST + d
+    d = P - REST
+    # Ağız ve yanak anahtarları (gülümse, sırıt, yanak şişir…) göz çevresindeki teni de oynatıyordu: kapalı kapakla birlikte (göz kırpıp
+    # gülümseme) ten kabuğun kenarını açıp kapak ucunda koyu çizgi ve alt kenarda tırtık bırakıyordu (r720, 2026-12-23). Göz anahtarı
+    # olmayanlarda göz merkezinin 1,35 r'sine kadar ten oynamaz, 2,1 r'de tam oynar.
+    if not nm_.startswith(('kirp', 'kisik', 'bak_', 'gozler', 'kas_')):
+        w = np.ones(len(P))
+        for g in GZ.values():
+            dd = np.linalg.norm(REST - g['mer'], axis=1) / g['r']; t = np.clip((dd - 1.35) / .75, 0, 1); w = np.minimum(w, t * t * (3 - 2 * t))
+        d = d * w[:, None]
+    d[np.abs(d).max(1) < 2e-7] = 0; return REST + d
 OB.shape_key_add(name='Basis', from_mix=False)
 for nm, Pk in ESKI:
     P = anahtar(Pk, nm); sk = OB.shape_key_add(name=nm, from_mix=False); sk.data.foreach_set('co', yerel(P).ravel()); sk.value = 0
