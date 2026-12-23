@@ -16,9 +16,15 @@ NOKTA = {'oyuncak': ((.682, .737, .763, .822, .861, .990), .050, .040), 'oyuncak
          'robot': ((.745, .799, .835, .920, .968, 1.07), .070, .048), 'hamambocegi': ((.742, .789, .814, .893, .975, .998), .077, .044), 'hamambocegi_erkek': ((.742, .789, .814, .893, .975, .998), .077, .044), 'tuycuk': ((.505, .570, .604, .700, .806, .980), .0755, .058)}
 # Hamamböceğinin gözü yanağa iner: yanak hizası (Sprint .802) gözün altına eşlenir, boya ve bant göz akına binmez
 YANAK = {b: (NOKTA['oyuncak'][0][:3] + (.802,) + NOKTA['oyuncak'][0][3:], NOKTA[b][0][:3] + (.843,) + NOKTA[b][0][3:]) for b in ('hamambocegi', 'hamambocegi_erkek')}
+def _tutam(V, T):   # küçük bağlı parçalar (yanak tutamı 42 üçgen)
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    _, q = np.unique(np.round(V, 5), axis=0, return_inverse=True); t = q.ravel()[T]; n = t.max() + 1
+    _, c = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (n, n)), False); c = c[t[:, 0]]; return np.bincount(c)[c] == 42
 def _bvh(b, sec=None):
     import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
-    V, T, _ = kafa.bas(b); A = adalar(V, T); k = np.ones(len(T), bool) if sec is None else np.isin(A, sec); return BVHTree.FromPolygons([Vector(v) for v in V], T[k].tolist(), all_triangles=True)
+    V, T, _ = kafa.bas(b)
+    if b == 'kedi': m = V[T].mean(1); T = T[~((np.abs(V[T][..., 0]).max(1) > .112) & (m[:, 2] < .115) & _tutam(V, T))]   # yanak tutamları yüzeyden sayılmaz: sakal ve maske onların önüne itilirdi
+    A = adalar(V, T); k = np.ones(len(T), bool) if sec is None else np.isin(A, sec); return BVHTree.FromPolygons([Vector(v) for v in V], T[k].tolist(), all_triangles=True)
 def _r(bv, a, y, yedek=None):   # eksenden dışa en uzak yüzey
     from mathutils import Vector
     d = Vector((math.sin(math.radians(a)), 0, math.cos(math.radians(a)))); k = bv.ray_cast(Vector((0, y, 0)) + d * .5, -d); return .5 - k[3] if k[0] is not None and k[3] < .5 else yedek
