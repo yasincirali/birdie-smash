@@ -100,7 +100,9 @@ namespace BirdieSmash.Game
             float enaz = Kisa ? SAHNE_ENAZ_KISA : SAHNE_ENAZ, boy = V - y0 - (son.layout.yMax - y1);   // sahnenin altındakilerin boyu sahneye bağlı değil: tek adımda oturur
             int di = c.IndexOf(son) + 1; if (di < c.childCount && !float.IsNaN(c[di].layout.yMax)) { float b2 = V - y0 - (c[di].layout.yMax - y1) - 8; if (b2 >= SAHNE_RAHAT) boy = b2; }   // yer bolsa (iPad) sonraki satır da bütün görünür
             if (boy < enaz) { boy = enaz; if (ana != null) boy = Mathf.Min(boy, V - y0 - (ana.layout.yMax - y1) - 8); }
-            boy = Mathf.Round(Mathf.Clamp(boy, SAHNE_DIP, SAHNE_ENCOK)); if (sahne.style.minHeight.keyword != StyleKeyword.Undefined || Mathf.Abs(sahne.style.minHeight.value.value - boy) > .5f) sahne.style.minHeight = boy;
+            // Pay 2,5 birim (2026-12-23 hız denetimi, r729): altındakilerin yeri ekran pikseline yuvarlanır, ölçü sahnenin boyuna göre 1 piksel oynar.
+            // .5 payla boy iki değer arasında gidip geliyor, Oyna dururken her karede yeniden yerleşiyordu ("Layout update is struggling").
+            boy = Mathf.Round(Mathf.Clamp(boy, SAHNE_DIP, SAHNE_ENCOK)); if (sahne.style.minHeight.keyword != StyleKeyword.Undefined || Mathf.Abs(sahne.style.minHeight.value.value - boy) > 2.5f) sahne.style.minHeight = boy;
         }
         // Ekran turu: sahnenin boyu, ana düğme ve mod kartlarının altı ile sekme çubuğu arasındaki boşluk (birim; eksi = ilk bakışta görünmüyor).
         public string SahneTani
