@@ -6,7 +6,6 @@ public partial class PV {
   void ZincirKur() { } void MimikPoz(string id, float t, float w, bool rm) { }
   static Vector4? CarpismaBul(string ad) { Vector4 r; return carp.TryGetValue(ad, out r) ? r : (Vector4?)null; }
   public static Dictionary<string, float[]> govHam = new Dictionary<string, float[]>(); static float[] GovdeBul(string ad) { float[] r; return govHam.TryGetValue(ad, out r) ? r : null; }
-  static float ClipTime(string c, float ph) { int n; return BirdieSmash.Core.Match.CLIP_N.TryGetValue(c, out n) && n > 1 ? Mathf.Clamp01((ph * n - .5f) / (n - 1)) : Mathf.Clamp01(ph); }
   public void Kur() { BasKur(); }
   public void Poz(string clip, float ph, string mod) { cur = clip; if (mod.Contains("u")) UstKol(clip, ph, 1);
 #if YOL

@@ -21,4 +21,3 @@ Tablo yalnız raketin, elin ya da ön kolun başa girdiği kliplere yazılır; �
 Eniyileme kare başına yedi sayı arar: el kayması (kol boyu), dirsek dönüşü, el dönüşü. Raket kafatasından 3 cm, el 1,2 cm, ön kol 3,5 cm
 uzak durur; bilek AAOS sınırında, omuz geriye en çok 35-50° açılır, gövdeye girilmez, ikinci fark cezası hareketi yumuşak tutar. Temas karesi ve bir komşusu sıfırdır.
 Yeni ya da değişen klipte `eniyi.py` yeniden çalıştırılmalı, tablo klip karesine bağlıdır.
-Klipte yalnız kolun zamanı kaydıysa (`sprint/temas_ani.py`) `kaydir.py` o satırları aynı kadar kaydırır; yeniden arama gerekmez (23 Aralık: smaç, sıçrayarak smaç, baş arkası).

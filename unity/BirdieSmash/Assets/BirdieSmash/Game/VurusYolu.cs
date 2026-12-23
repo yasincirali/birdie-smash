@@ -4,7 +4,6 @@
 // iter, bilek sınırı da raketi başın içine çevirebiliyordu. Yol artık klip başına önceden hesaplı: el kayması (kol boyu biriminde), dirsek
 // dönüşü ve el dönüşü, kare kare (30/sn) ve zamanda yumuşatılmış; raket, el ve ön kol başın dışında, bilek insan sınırının içinde kalır.
 // İki Sprint aynı satırı kullanır; Güçlü (@g) ve Uzun (@u) tipin gövdesi ayrı olduğu için kendi satırları var.
-// Satır klip karesidir: faz, klibin kendisi gibi ClipTime ile kareye çevrilir (2026-12-23; önce faz × N idi, yarım-bir buçuk kare kayıyordu).
 // Temas karesi ve komşuları sıfırdır: vuruş noktası, uzanma ölçüsü ve Core'daki hiçbir şey değişmez. Durum yok, ayırma yok.
 using System.Collections.Generic;
 using UnityEngine;
@@ -35,7 +34,7 @@ namespace BirdieSmash.Game
             if (hakem || w < .01f || PrefabAdi == null || !PrefabAdi.StartsWith("oyuncak")) return; if (clip != yolAd || PrefabAdi != yolGovde) { yolAd = clip; yolGovde = PrefabAdi; yolDizi = clip == null ? null : YolBul(PrefabAdi == "oyuncak_guclu" ? clip + "@g" : PrefabAdi == "oyuncak_uzun" ? clip + "@u" : clip); }
             var a = yolDizi; if (a == null) return;
             if (kKol == null) ZincirKur(); if (kKol == null) return; Transform S = kKol[3], E = kKol[4], H = kKol[5]; if (S == null || E == null || H == null) return;
-            int n = a.Length / YOL_K; float x = ClipTime(clip, ph) * (n - 1); int i = Mathf.Min((int)x, n - 2); float f = x - i; int p = i * YOL_K, q = p + YOL_K; float k = YOL_OLC * w;
+            int n = a.Length / YOL_K; float x = Mathf.Clamp01(ph) * (n - 1); int i = Mathf.Min((int)x, n - 2); float f = x - i; int p = i * YOL_K, q = p + YOL_K; float k = YOL_OLC * w;
             Vector3 d = new Vector3(Mathf.Lerp(a[p], a[q], f), Mathf.Lerp(a[p + 1], a[q + 1], f), Mathf.Lerp(a[p + 2], a[q + 2], f)) * k; float fi = Mathf.Lerp(a[p + 3], a[q + 3], f) * k;
             Vector3 ro = new Vector3(Mathf.Lerp(a[p + 4], a[q + 4], f), Mathf.Lerp(a[p + 5], a[q + 5], f), Mathf.Lerp(a[p + 6], a[q + 6], f)) * k;
             if (d.sqrMagnitude < 1e-8f && ro.sqrMagnitude < 1e-7f && Mathf.Abs(fi) < 1e-3f) return;
