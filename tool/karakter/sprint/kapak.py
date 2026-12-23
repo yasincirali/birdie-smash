@@ -121,18 +121,28 @@ if tur in ('hamam', 'insan'):
         # kapak teni: gözün çevresindeki (2,5 r) baş köşelerinden rengi başın ortanca tenine en yakın olanı (gölge, kaş ya da dudak boyası değil)
         hb = np.where(BAS)[0]; yak = hb[(np.linalg.norm(co[hb][:, [0, 2]] - g['merkez'][[0, 2]], axis=1) < g['r'] * 2.5) & (co[hb][:, 1] > g['merkez'][1] - g['r'])]
         if len(yak) == 0: yak = hb
-        # Aday: o köşelere değen baş yüzlerinin UV ortası (adanın içi; köşe UV'si ada kenarında olabilir, Unity mip'te boşluk rengiyle
-        # karışıp kapağı gri/kahve gösteriyordu). Puan: 9×9 piksel penceresinin ortanca tenden en büyük sapması.
-        Hh, Ww = TX.shape[:2]; med = np.median(col[BAS], 0); yset = set(yak.tolist()); Lp = ME.uv_layers.active.data; best = (1e9, None)
+        # Kapak teni: gözün hemen altındaki baş yüzünün UV ortası (çevresindeki tenle aynı doku; atlasın düz ten hücresi Unity'de ten
+        # boyamasıyla başka renge dönüp kapağı krem gösteriyordu). Yüz, göz merkezinin 1,3 r altındaki noktaya en yakın ön yüz.
+        hedef3 = g['merkez'] + np.array([0, 0, -1.3 * g['r']]); Lp = ME.uv_layers.active.data; best = (1e9, None)
         for poly in ME.polygons:
-            if not yset.intersection(poly.vertices): continue
-            u = np.mean([Lp[li].uv[:] for li in poly.loop_indices], 0); px, py = int(u[0] * Ww), int((1 - u[1]) * Hh)
-            win = TX[max(0, py - 4):py + 5, max(0, px - 4):px + 5, :3].reshape(-1, 3).astype(float)
-            if len(win) < 81: continue
-            sk = np.abs(win - med).max()
-            if sk < best[0]: best = (sk, u)
-        uv_ten = best[1] if best[1] is not None else uv[yak[np.argmin(np.linalg.norm(col[yak] - med, axis=1))]]
-        R.setdefault('kapak_ten', {})[yan] = dict(uv=[round(float(a), 4) for a in uv_ten], sapma=float(best[0]))
+            v0 = poly.vertices[0]
+            if v0 >= len(BAS) or not BAS[v0]: continue
+            c3 = co[list(poly.vertices)].mean(0)
+            if c3[1] < g['merkez'][1] - g['r']: continue
+            d = np.linalg.norm(c3 - hedef3)
+            if d < best[0]: best = (d, np.mean([Lp[li].uv[:] for li in poly.loop_indices], 0))
+        uv_ten = best[1] if best[1] is not None else uv[yak[0]]
+        if tur == 'hamam':   # hamamböceğinde gözün altı ağız çıkıntısı (açık ten): baş rengindeki atlas hücresinin ortası
+            Hh, Ww = TX.shape[:2]; med = np.median(col[BAS], 0); yset = set(yak.tolist()); best = (1e9, None)
+            for poly in ME.polygons:
+                if not yset.intersection(poly.vertices): continue
+                u = np.mean([Lp[li].uv[:] for li in poly.loop_indices], 0); px, py = int(u[0] * Ww), int((1 - u[1]) * Hh)
+                win = TX[max(0, py - 4):py + 5, max(0, px - 4):px + 5, :3].reshape(-1, 3).astype(float)
+                if len(win) < 81: continue
+                sk = np.abs(win - med).max()
+                if sk < best[0]: best = (sk, u)
+            if best[1] is not None: uv_ten = best[1]
+        R.setdefault('kapak_ten', {})[yan] = dict(uv=[round(float(a), 4) for a in uv_ten], uzak=float(best[0]))
         for kat, (rr, uvk) in enumerate(((KR, uv_ten), (KR + .014, uv_koyu), (KR, uv_ten), (KR + .014, uv_koyu))):   # üst kapak, üst kenar, alt kapak, alt kenar
             o_ = len(V)
             for i in range(NF + 1):
@@ -235,13 +245,19 @@ if tur in ('hamam', 'insan'):
     # Kabuk normalleri: dinlenmede şerit sıfır genişlikte, Blender'ın hesapladığı normal anlamsız; Unity şekil anahtarlarında taban normalini
     # kullanır (importBlendShapeNormals None), kapak yalnız ortam ışığı alıp gri-yeşil/koyu kahve görünüyordu. Kabuk köşeleri her durumda göz
     # küresiyle eş merkezli kürede: normal = merkezden dışa (yerel eksende), öbür köşelerin normali olduğu gibi kalır.
+    # Kapalı kapak çevresindeki tenle aynı ışığı alsın diye normal, göz çevresindeki halkanın (1,1–2 r) ten normali ağırlıklı; küresellik
+    # için dışa yönün %35'i eklenir (yalnız dışa yön Güçlü/Uzun'da kapağı çevresinden çok parlak gösteriyordu).
     RN = MI[:3, :3]
+    cn = [tuple(c.vector) for c in ME.corner_normals]
+    vn = np.zeros((len(ME.vertices), 3))
+    for li, l in enumerate(ME.loops): vn[l.vertex_index] += cn[li]
     nor = {}
     for yan, idx in KABUK.items():
-        mer = G[yan]['merkez']
+        mer = G[yan]['merkez']; r = G[yan]['r']; hb = np.where(BAS[:n0])[0]
+        dd = np.linalg.norm(REST[hb] - mer, axis=1); halka = hb[(dd > 1.1 * r) & (dd < 2.0 * r) & (REST[hb, 1] > mer[1])]
+        nh = vn[halka].sum(0) if len(halka) else np.zeros(3); nh = nh / max(np.linalg.norm(nh), 1e-9)
         for i in idx:
-            d = REST[i] - mer; d = RN @ d; nor[int(i)] = d / max(np.linalg.norm(d), 1e-9)
-    cn = [tuple(c.vector) for c in ME.corner_normals]
+            d = RN @ (REST[i] - mer); d = d / max(np.linalg.norm(d), 1e-9); v = .35 * d + .65 * nh; nor[int(i)] = v / max(np.linalg.norm(v), 1e-9)
     yeni = [tuple(nor[ME.loops[li].vertex_index]) if ME.loops[li].vertex_index in nor else cn[li] for li in range(len(ME.loops))]
     ME.normals_split_custom_set(yeni)
 OB.shape_key_add(name='Basis', from_mix=False); R['anahtar'] = {}
