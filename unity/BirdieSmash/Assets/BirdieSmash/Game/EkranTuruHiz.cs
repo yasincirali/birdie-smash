@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Profiling;
+using UnityEngine.UIElements;
 using Unity.Profiling;
 using BirdieSmash.Core;
 
@@ -17,8 +18,8 @@ namespace BirdieSmash.Game
 {
     public partial class EkranTuru
     {
-        int hzHata; readonly HashSet<string> hzHataAd = new HashSet<string>();
-        void HzGunluk(string m, string iz, LogType t) { if (t != LogType.Exception && t != LogType.Error && t != LogType.Assert) return; hzHata++; if (hzHataAd.Count < 20 && hzHataAd.Add(m)) rap.AppendLine("hiz_hata " + m.Replace('\n', ' ')); }
+        int hzHata, hzDongu; readonly HashSet<string> hzHataAd = new HashSet<string>();
+        void HzGunluk(string m, string iz, LogType t) { if (m.StartsWith("Layout update is struggling")) { hzDongu++; return; } if (t != LogType.Exception && t != LogType.Error && t != LogType.Assert) return; hzHata++; if (hzHataAd.Count < 20 && hzHataAd.Add(m)) rap.AppendLine("hiz_hata " + m.Replace('\n', ' ')); }
         void Hz(string ad, double v, string birim) { rap.AppendLine("hiz;" + ad + ";" + v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ";" + birim); }
         void HzYaz() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
         // Linux: işlemin bellekteki yeri (yazılım GL dokuları da burada). Dosya yoksa 0.
@@ -63,19 +64,20 @@ namespace BirdieSmash.Game
         // Her ürün tek başına takılı figürün üçgeni (yakın ve uzak ağ) ve kurulum süresi. Çizim yok, sayım. En ağır ürünler takım olur.
         IEnumerator HzUrunler(Dictionary<string, string> enAgir)
         {
-            var kok = new GameObject("hz_urun"); kok.transform.position = new Vector3(0, -700, 0); long top = 0; double kurTop = 0, kurEn = 0; int n = 0; string kurAd = ""; var sw = new System.Diagnostics.Stopwatch();
+            var kok = new GameObject("hz_urun"); kok.transform.position = new Vector3(0, -700, 0); long top = 0; double kurTop = 0, kurEn = 0; int n = 0; string kurAd = ""; var kur2 = new List<double>(); var kurL = new List<KeyValuePair<double, string>>(); var sw = new System.Diagnostics.Stopwatch();
             foreach (var kat in HZ_KAT)
             {
                 long enk = -1; foreach (var o in Kozmetik.Liste(kat))
                 {
                     adim = "urun " + kat + " " + o.id; var g = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = Kozmetik.Varsayilan(Kozmetik.TIP) }; HzTak(g, kat, o.id);
                     var go = new GameObject("u"); go.transform.SetParent(kok.transform, false); sw.Restart(); var pv = PlayerView.Build(go.transform, "oyuncak", false, g.forma, false, g); double ms = sw.Elapsed.TotalMilliseconds; yield return null;
-                    long yakin = HzFigur(pv); pv.Uzak(true); long uzak = HzFigur(pv); Hz("urun." + kat + "." + o.id, yakin, "adet"); Hz("urunuzak." + kat + "." + o.id, uzak, "adet"); top += yakin; n++; kurTop += ms; if (ms > kurEn) { kurEn = ms; kurAd = kat + "." + o.id; }
+                    if (n % 6 == 0) { var g2 = new GameObject("u2"); g2.transform.SetParent(kok.transform, false); sw.Restart(); PlayerView.Build(g2.transform, "oyuncak", false, g.forma, false, g); kur2.Add(sw.Elapsed.TotalMilliseconds); Destroy(g2); }   // ikinci kurulum: dosya ve doku yüklenmişken kalan iş
+                    long yakin = HzFigur(pv); pv.Uzak(true); long uzak = HzFigur(pv); Hz("urun." + kat + "." + o.id, yakin, "adet"); Hz("urunuzak." + kat + "." + o.id, uzak, "adet"); top += yakin; n++; kurTop += ms; kurL.Add(new KeyValuePair<double, string>(ms, kat + "." + o.id)); if (ms > kurEn) { kurEn = ms; kurAd = kat + "." + o.id; }
                     if (yakin > enk) { enk = yakin; enAgir[kat] = o.id; }
                     Destroy(go); if (n % 25 == 0) { yield return Resources.UnloadUnusedAssets(); HzYaz(); }
                 }
             }
-            Destroy(kok); Hz("urun_sayisi", n, "adet"); Hz("urun_kurulum_ort", kurTop / System.Math.Max(1, n), "ms"); Hz("urun_kurulum_en", kurEn, "ms"); rap.AppendLine("hiz_bilgi en yavaş kurulan ürün " + kurAd); yield return Resources.UnloadUnusedAssets();
+            Destroy(kok); Hz("urun_sayisi", n, "adet"); Hz("urun_kurulum_ort", kurTop / System.Math.Max(1, n), "ms"); Hz("urun_kurulum_en", kurEn, "ms"); kur2.Sort(); Hz("urun_kurulum_ikinci", kur2.Count > 0 ? kur2[kur2.Count / 2] : 0, "ms"); kurL.Sort((a, b) => b.Key.CompareTo(a.Key)); string yv = ""; for (int i = 0; i < 8 && i < kurL.Count; i++) yv += " " + kurL[i].Value + "=" + kurL[i].Key.ToString("0"); rap.AppendLine("hiz_bilgi en yavaş kurulan ürünler (ms, ilk kez)" + yv); yield return Resources.UnloadUnusedAssets();
         }
         IEnumerator HzSayfalar(string on)
         {
@@ -91,6 +93,29 @@ namespace BirdieSmash.Game
             }
             HzYaz();
         }
+        // Yerleşim döngüsü: bir öğe kendi boyunu her yerleşimde yeniden değiştirirse Unity turu bırakır ("Layout update is struggling") ve sayfa durduğu
+        // hâlde her karede yeniden yerleşir: kasma ve pil. Her boyda her sayfa açılır, uyarı sayılır; döngüdeki öğeler adıyla yazılır. Sınır 0.
+        // (2026-12-23: akşam provasında Oyna'da karede iki kez, r729; ana sürümde yok, r728.)
+        static readonly int[][] HZ_BOY = { new[] { 320, 568 }, new[] { 375, 667 }, new[] { 390, 845 }, new[] { 402, 874 }, new[] { 430, 932 }, new[] { 744, 1133 }, new[] { 820, 1180 }, new[] { 1024, 1366 } };
+        IEnumerator HzYerlesim()
+        {
+            var ui = root.ui; int w0 = Screen.width, h0 = Screen.height; var say = new Dictionary<VisualElement, int>(); EventCallback<GeometryChangedEvent> cb = e => { var v = e.currentTarget as VisualElement; int c; say.TryGetValue(v, out c); say[v] = c + 1; };
+            var l = new List<KeyValuePair<string, System.Action>> {
+                new KeyValuePair<string, System.Action>("oyna", () => ui.SekmeAc(Sekme.Oyna)), new KeyValuePair<string, System.Action>("kariyer", () => ui.SekmeAc(Sekme.Kariyer)), new KeyValuePair<string, System.Action>("soyunma", () => ui.SekmeAc(Sekme.Soyunma)), new KeyValuePair<string, System.Action>("profil", () => ui.SekmeAc(Sekme.Profil)),
+                new KeyValuePair<string, System.Action>("diger_modlar", ui.DigerModlarAc), new KeyValuePair<string, System.Action>("gunun_maci", ui.GunlukAc), new KeyValuePair<string, System.Action>("arkadas", ui.ArkadasAc), new KeyValuePair<string, System.Action>("kupa_vitrini", ui.KupaVitrinAc) };
+            int hep = hzDongu; foreach (var b in HZ_BOY)
+            {
+                yield return Boyut(b[0], b[1]); ui.Kirlet(); foreach (var s in l)
+                {
+                    adim = "yerleşim " + b[0] + " " + s.Key; s.Value(); yield return Bekle(12); var og = new List<VisualElement>(); var kok = ui.KokEleman; if (kok != null) kok.Query<VisualElement>().ForEach(v => og.Add(v)); say.Clear(); foreach (var v in og) v.RegisterCallback(cb);
+                    int u0 = hzDongu; yield return Bekle(8); int d = hzDongu - u0; foreach (var v in og) v.UnregisterCallback(cb); Hz("yerlesim." + b[0] + "x" + b[1] + "." + s.Key, d, "adet");
+                    if (d > 0) { var sl = new List<KeyValuePair<VisualElement, int>>(say); sl.Sort((x, y) => y.Value.CompareTo(x.Value)); for (int i = 0; i < 6 && i < sl.Count; i++) { var v = sl[i].Key; rap.AppendLine("hiz_bilgi döngü " + b[0] + "x" + b[1] + " " + s.Key + " · " + sl[i].Value + " kez · " + v.GetType().Name + " " + v.name + " ." + string.Join(".", v.GetClasses()) + " · " + v.layout + (v is TextElement ? " \"" + ((TextElement)v).text + "\" " + v.resolvedStyle.fontSize : "")); } }
+                    if (s.Key == "diger_modlar" || s.Key == "gunun_maci" || s.Key == "arkadas" || s.Key == "kupa_vitrini") ui.Geri();
+                }
+                HzYaz();
+            }
+            Hz("yerlesim_dongu", hzDongu - hep, "adet"); yield return Boyut(w0, h0); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(6);
+        }
         IEnumerator HzBellek(string ad)
         {
             yield return Resources.UnloadUnusedAssets(); System.GC.Collect(); yield return null; int doku = 0, agN = 0, mal = 0; foreach (var t in Resources.FindObjectsOfTypeAll<Texture>()) if (t != null) doku++; foreach (var t in Resources.FindObjectsOfTypeAll<Mesh>()) if (t != null) agN++; foreach (var t in Resources.FindObjectsOfTypeAll<Material>()) if (t != null) mal++;
@@ -102,20 +127,23 @@ namespace BirdieSmash.Game
             rap.AppendLine("=== hız denetimi · " + Screen.width + "x" + Screen.height + " · " + Kalite.Tani); for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null; Hz("acilis", Time.realtimeSinceStartup, "sn");
             Ayar.antrenman = true; iz = null; temas = null; botAcik = false; int tg0 = Ayar.target;
             double boy = 0; try { foreach (var f in Directory.GetFiles(Application.dataPath, "*", SearchOption.AllDirectories)) { double b = new FileInfo(f).Length / 1048576.0; boy += b; if (b > 4) rap.AppendLine("hiz_bilgi dosya " + Path.GetFileName(f) + " " + b.ToString("0.0") + " MB"); } } catch (System.Exception) { } Hz("boyut", boy, "MB");
-            Hz("olcek.bas", HzOlcek(), "ms"); root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return PfSure(12); yield return HzBellek("menu");
-            adim = "sayfalar"; yield return HzSayfalar("ilk"); yield return PfSure(4); yield return HzSayfalar("ikinci"); yield return PfSure(6); adim = "oyna"; yield return HzOlc("oyna", 120);
+            Hz("olcek.bas", HzOlcek(), "ms");
+            // Rakip tohumu cihazda rastgele üretilir: r728'de insan, r729'da maskot geldi, ralli ve Oyna üçgenleri karşılaştırılamadı. Sabit: ilk insan rakip.
+            int rt0 = Rakipler.Tohum; for (int t = 1; t < 300; t++) { Rakipler.Tohum = t; var rk = PlayerView.Rakip(Match.KariyerRakip(Ayar.ilerleme.Siradaki()), Color.white); if (rk != null && rk.model == null) { rap.AppendLine("hiz_bilgi rakip tohumu " + t + " tip " + rk.tip + " saç " + rk.sacModel + " şapka " + rk.sapka + " sırt " + rk.sirt); break; } }
+            root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return PfSure(12); yield return HzBellek("menu");
+            adim = "sayfalar"; yield return HzSayfalar("ilk"); yield return PfSure(4); yield return HzSayfalar("ikinci"); yield return PfSure(6); adim = "oyna"; yield return HzOlc("oyna", 120); yield return HzYerlesim();
             adim = "ralli"; Ayar.kariyerModu = true; GameRoot.TurTohum = 4242; Random.InitState(4242); SabitDt = .05f; Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return HzOlc("ralli", 90); Hz("olcek.ralli", HzOlcek(), "ms"); yield return Cek("hiz_ralli"); yield return HzBellek("ralli"); botAcik = false; root.AnaMenu(); SabitDt = 0; yield return Bekle(5);
             var agir = new Dictionary<string, string>(); yield return HzUrunler(agir);
             // En ağır takım: her bölümün en çok üçgenli ürünü birlikte, senin oyuncunda. Oyuncunun kurabileceği en kötü hâl.
             adim = "agir"; string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ); Ayar.model = "oyuncak"; string ad = ""; foreach (var k in agir) { Ayar.KOZ[k.Key] = k.Value; ad += " " + k.Key + "=" + k.Value; } rap.AppendLine("hiz_bilgi en ağır takım" + ad); root.ModelDegisti();
             SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) Hz("agir.figur", HzFigur(pv), "adet"); yield return HzOlc("agir", 60); yield return Cek("hiz_agir"); yield return HzBellek("agir");
             // Sayı tekrarı (en yakın kameralar, dolu yakın tribün)
-            adim = "tekrar"; GameRoot.TekrarZorla = true; { float t1 = Time.realtimeSinceStartup; while (!root.TekrarAktif && Time.realtimeSinceStartup - t1 < 150) { if (root.match != null && root.match.sc[1] > 5) root.match.sc[1] = 0; yield return null; } }
+            adim = "tekrar"; GameRoot.TekrarZorla = true; var tkCam = Camera.main; int tkM = tkCam != null ? tkCam.cullingMask : 0; if (tkCam != null) tkCam.cullingMask = 0; /* sayıyı beklerken sahne çizilmez: kareler hızlı geçer */ { float t1 = Time.realtimeSinceStartup; while (!root.TekrarAktif && Time.realtimeSinceStartup - t1 < 150) { if (root.match != null && root.match.sc[1] > 5) root.match.sc[1] = 0; yield return null; } } if (tkCam != null) tkCam.cullingMask = tkM;
             if (root.TekrarAktif) { SabitDt = 1f / 240; yield return HzOlc("tekrar", 20); root.TekrarAtla(); } else rap.AppendLine("hiz_bilgi tekrar 150 sn'de açılmadı"); GameRoot.TekrarZorla = false; SabitDt = .05f;
             botAcik = false; Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value; Ayar.model = m0; root.ModelDegisti(); root.AnaMenu(); yield return Bekle(5);
             // Sızıntı: maç aç, menüye dön. İkinci turdan son tura bellek ve nesne sayısı artmamalı (uzun oturumda çökmenin ilk nedeni bellek).
             for (int d = 1; d <= 6; d++) { adim = "sizinti " + d; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(12); botAcik = false; root.AnaMenu(); yield return Bekle(6); if (d == 2 || d == 6) yield return HzBellek("tur" + d); }
-            SabitDt = 0; GameRoot.TurTohum = 0; Ayar.target = tg0; Hz("olcek.son", HzOlcek(), "ms"); Hz("bellek.tepe", HzRss("VmHWM"), "MB"); Hz("hata", hzHata, "adet"); Hz("tur_suresi", Time.realtimeSinceStartup - t0, "sn"); Application.logMessageReceived -= HzGunluk; foreach (var k in pfK) if (k.Valid) k.Dispose(); rap.AppendLine("hiz_bitti"); HzYaz();
+            SabitDt = 0; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; Ayar.target = tg0; Hz("olcek.son", HzOlcek(), "ms"); Hz("bellek.tepe", HzRss("VmHWM"), "MB"); Hz("hata", hzHata, "adet"); Hz("tur_suresi", Time.realtimeSinceStartup - t0, "sn"); Application.logMessageReceived -= HzGunluk; foreach (var k in pfK) if (k.Valid) k.Dispose(); rap.AppendLine("hiz_bitti"); HzYaz();
         }
     }
 }
