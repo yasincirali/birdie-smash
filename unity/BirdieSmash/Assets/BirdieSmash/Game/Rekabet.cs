@@ -73,6 +73,12 @@ namespace BirdieSmash.Game
             // dokunana bakış: baş sana döner
             SANA = new Durus(KOLLAR).Bas(-2, 0, 5).Acik(1).Yuz(new YuzIfade { kisik = .5f, kasSol = 1 }).Hiz(.9f), SASTI = new Durus(DONUS).Acik(1),
             SELAM = new Durus(YASLI).Bas(-3, 0, 7).Sol(-.52f, .06f, .06f, 0, 1).SolDirsek(-1, -.25f, .1f).El(1, .02f, .02f).Acik(1).Yuz(GOZKIRP).Hiz(1.1f), YETER = new Durus(YOK).Acik(1),
+            // tüy topa uzanma (2026-12-23): önce göz topta, sonra raket uzanır; çömelip sıçrama; ötekinden önce davranma
+            TOPBAK = new Durus(YASLI).Kalca(.05f, -.012f, .0f).Govde(-5, 3, 0).Bas(-2, 0, 6).Topa(0, .75f).Yuz(new YuzIfade { kasSol = .8f, kasSag = 1, iri = .35f, siritSol = .3f }).Hiz(.8f),
+            TOPUZAN = new Durus().Kalca(.0f, -.005f, .16f).Govde(6, -16, 0).Bas(-3, 0, 4).Sag(.12f, .7f, .62f).Dirsek(1, -.5f, 0).Raket(0, .8f, .6f).Sol(-.42f, -.42f, -.12f).SolDirsek(-1, -.3f, -.2f).El(.2f).Ayak(-.02f, .3f, -10, .03f, -.06f, 24).Yakin().Topa(1, .8f).Yuz(new YuzIfade { kisik = .3f, cat = .35f, siritSag = .6f, kasSol = .5f }).Hiz(.9f),
+            COMEL = new Durus(DIK).Kalca(.0f, -.19f, .0f).Govde(24, 0, 0).Bas(-20, 0, 0).Sag(.4f, -.5f, -.25f).Dirsek(1, -.2f, -.5f).Raket(.2f, .2f, -.95f).Sol(-.4f, -.5f, -.3f).El(.6f).Yakin(.6f).Topa(0).Yuz(new YuzIfade { cat = .6f, dis = .5f, kisik = .3f }).Hiz(1.5f),
+            ZIPLA = new Durus().Kalca(.0f, .012f, .06f).Govde(-5, -14, 0).Bas(-8, 0, 0).Sag(.1f, .9f, .4f).Dirsek(1, 0, 0).Raket(0, .9f, .4f).Sol(-.5f, .1f, .2f).SolDirsek(-1, -.3f, 0).El(.1f).Ayak(-.03f, .08f, -8, .03f, -.1f, 14).Yakin(.6f).Topa(1, .75f).Yuz(new YuzIfade { iri = .5f, ac = .7f, kasSol = .8f, kasSag = .8f, dis = .3f }).Hiz(2.1f),
+            BICIMSIZ = new Durus(YOK).Bas(-2, 0, 4).Topa(0, .7f),
             // boyun kütletme
             BOYUN = new Durus(DIK).Bas(6, 0, 20, .8f).Yuz(DIKBAK);
 
@@ -83,7 +89,7 @@ namespace BirdieSmash.Game
         static Dictionary<Durus, Durus> RakipEs(params Durus[] l)
         {
             var r = new Dictionary<Durus, Durus> { { CEVIR, new Durus(CEVIR).Sag(.56f, -.26f, .4f) }, { KUR, new Durus(KUR).Sol(-.62f, .3f, .3f).SolDirsek(-1, -.6f, 0) }, { DIL, new Durus(DIL).Sol(-.62f, .1f, .02f, 0, 1).Raket(.15f, .9f, .1f) },
-                { GOZ1, new Durus(GOZ1).Sol(-.3f, -.4f, .4f, 0, 1).Raket(.05f, .9f, .1f) }, { GOZ2, new Durus(GOZ2).Sol(-.1f, -.12f, .9f).Raket(.05f, .9f, .1f) }, { YASLI, new Durus(YASLI).Raket(-.36f, .78f, -.62f) }, { SELAM, new Durus(SELAM).Raket(-.36f, .78f, -.62f) } };
+                { GOZ1, new Durus(GOZ1).Sol(-.3f, -.4f, .4f, 0, 1).Raket(.05f, .9f, .1f) }, { GOZ2, new Durus(GOZ2).Sol(-.1f, -.12f, .9f).Raket(.05f, .9f, .1f) }, { YASLI, new Durus(YASLI).Raket(-.36f, .78f, -.62f) }, { SELAM, new Durus(SELAM).Raket(-.36f, .78f, -.62f) }, { TOPBAK, new Durus(TOPBAK).Raket(-.36f, .78f, -.62f) } };
             foreach (var d in l) { var y = new Durus(d); y.v[Durus.RY] = .08f; r[d] = y; }
             foreach (var d in new[] { DIK, CENE, BOYUN }) r[d] = new Durus(d).Raket(-.22f, .94f, .05f);   // 2026-12-23: uzun tutulan duruşta raket ortadaki tüy topun önüne girmesin
             return r;
@@ -93,6 +99,8 @@ namespace BirdieSmash.Game
         {
             var r = new Dictionary<Durus, Durus> { { YAN, YAN_BEN } };
             foreach (var d in new[] { KAVUS, KOLLAR, RED, SANA, YAN }) { r[d] = new Durus(d == YAN ? YAN_BEN : d).Raket(-.45f, -.8f, .3f); }   // kavuşuk kolda raketin aşağı sarkar: ortada rakibin raketiyle üst üste binmesin
+            // topa uzanan sağ kolun senin yüzünün kamera tarafında: kol başın üstünden, yandan kalkar ki yüz açık kalsın
+            r[TOPUZAN] = new Durus(TOPUZAN).Kalca(-.02f, .0f, .2f).Govde(5, -6, -11).Sag(.36f, .9f, .1f).Dirsek(1, .1f, -.4f).Raket(-.5f, .8f, .1f); r[ZIPLA] = new Durus(ZIPLA).Govde(-3, -4, -7).Sag(.38f, .92f, .0f).Dirsek(1, .1f, -.4f).Raket(-.5f, .8f, .1f);
             foreach (var d in l) { var y = new Durus(d); y.v[Durus.RX] += d == CEVIR ? .12f : .24f; y.v[Durus.RX + 2] -= d == CEVIR ? .1f : .22f; if (d != CEVIR) y.v[Durus.RY] += .7f; r[d] = y; }
             return r;
         }
@@ -119,6 +127,10 @@ namespace BirdieSmash.Game
             S("capraz", 4.4f, A(0, CAPRAZ), B(.3f, CAPRAZ), A(3.1f, YASLI), B(3.3f, SALLA)),
             S("toz", 3.2f, A(0, TOZ), A(1.5f, KOLLAR), B(1.7f, BOYUN)),
             S("yan", 3f, A(0, YAN), B(1.5f, CENE)),
+            // tüy top: dokunur ve kasılır · sıçrar, top kaçar · ikisi birden uzanır, dik dik bakışırlar
+            S("t_dokun", 4.6f, A(0, TOPBAK), A(.75f, TOPUZAN), B(1.2f, TOPBAK), A(2.5f, YASLI), B(2.9f, RED)),
+            S("t_zipla", 5f, A(0, TOPBAK), A(.75f, COMEL), A(1.08f, ZIPLA, 3), A(1.72f, BICIMSIZ), B(1.8f, YASLI), A(3.5f, SALLA)),
+            S("t_kap", 6f, A(0, TOPBAK), B(.5f, TOPUZAN), A(.8f, TOPUZAN), B(2.5f, GOZLER), A(2.7f, GOZLER), A(4.6f, YAN), B(5f, YASLI)),
             // dokunma tepkileri: A = dokunulan
             S("d_parla", 3.6f, A(0, SASTI), A(.55f, KOPUR), A(.95f, KOPUR, 2), B(.9f, YASLI), A(2.2f, DIK), B(2.4f, KOLLAR)),
             S("d_tinmaz", 3.8f, A(0, SANA), A(1.5f, RED), B(1.7f, YOK), B(2.9f, YASLI)),
@@ -137,7 +149,7 @@ namespace BirdieSmash.Game
         static readonly Dictionary<string, string[]> ACAR = new Dictionary<string, string[]> {
             { "smasci", new[] { "iste", "yaklas", "capraz" } }, { "duvar", new[] { "toz", "yan" } }, { "file", new[] { "cevir", "yan", "gozum" } },
             { "nova", new[] { "iste", "cevir", "capraz" } }, { "vex", new[] { "gozum", "yan", "yaklas" } }, { "aria", new[] { "cevir", "toz", "yan" } } };
-        static readonly string[] SEN = { "cevir", "gozum", "iste", "capraz", "toz", "yaklas" }, KARISIK = { "cevir", "gozum", "iste", "yan", "capraz" };
+        static readonly string[] SEN = { "cevir", "gozum", "iste", "capraz", "toz", "yaklas" }, KARISIK = { "cevir", "gozum", "iste", "yan", "capraz" }, TOPLU = { "t_dokun", "t_kap", "t_zipla" };
         static readonly Dictionary<string, string> DOKUN = new Dictionary<string, string> { { "smasci", "d_parla" }, { "duvar", "d_tinmaz" }, { "file", "d_dil" }, { "nova", "d_hazir" }, { "vex", "d_sahte" }, { "aria", "d_sirt" } };
         static readonly Durus[] BEKLE_SEN = { YASLI, SALLA, KOLLAR };
         static readonly Dictionary<string, Durus[]> BEKLE = new Dictionary<string, Durus[]> { { "smasci", new[] { CENE, SALLA } }, { "duvar", new[] { KOLLAR, KOLLAR, YAN } }, { "file", new[] { YASLI, YAN } }, { "nova", new[] { SALLA, YASLI } }, { "vex", new[] { YAN, YASLI } }, { "aria", new[] { KOLLAR, SALLA } } };
@@ -147,6 +159,7 @@ namespace BirdieSmash.Game
         // ---- oynatıcı ----
         Durus ben = YASLI, rakip = KOLLAR; float benT, rakipT; public readonly float[] benEk = new float[Durus.N], rakipEk = new float[Durus.N];
         Atisma su; float sa, sal; int sira; bool senAcar, dokunma; float bekle = 3, bekPoz = 8; string id, sonAd; bool sonAcan, sonPoz;
+        public System.Action<bool> Zipla;   // topa sıçrar (sen mi)
         public System.Action<bool, int> Tepin;   // (sen mi, ayak)
         public string TaniAd { get { return su != null ? su.ad + (senAcar ? "·sen" : "·rakip") : "bekle"; } }
         // Kamera gerilimi 0–1: burun buruna ve çapraz rakette 1, bağırmada yarım.
@@ -158,7 +171,7 @@ namespace BirdieSmash.Game
         public bool Surer { get { return su != null; } }
         public void Basla(string rakipId)
         {
-            id = rakipId; su = null; dokunma = false; var br = BekleRakip; rakip = br[0]; ben = rakip == YASLI ? SALLA : YASLI; bekle = 2.6f; bekPoz = 8; benT = rakipT = 0; dSay = 0; benTep = rakTep = -1; sevindi = 0;
+            id = rakipId; su = null; dokunma = false; var br = BekleRakip; rakip = br[0]; ben = rakip == YASLI ? SALLA : YASLI; bekle = 2.6f; bekPoz = 8; topSay = 0; benT = rakipT = 0; dSay = 0; benTep = rakTep = -1; sevindi = 0;
         }
         public void Durgun(float dt) { if (su != null && dokunma) { Ilerle(dt); if (su != null) return; } ben = rakip = CAPRAZ; }   // hareketi azalt: raketler çapraz, tek durağan kare
         public void Oynat(string ad, bool sen) { su = ATISMA[ad]; sa = 0; sira = 0; senAcar = sen; sonAd = ad; dokunma = ad.StartsWith("d_"); }
@@ -197,10 +210,13 @@ namespace BirdieSmash.Game
             y.bakDik = w; y.bakYan = w * Mathf.Lerp(-.8f, .8f, Mathf.SmoothStep(0, 1, (t - .2f) / .75f)); y.kisik *= 1 - w; y.kasSag += .35f * w; return y;
         }
 
+        int topSay, topSira;
         void Sec()
         {
             string[] ac; bool sen = Random.value < (sonAcan ? .3f : .65f); sonAcan = sen;
             if (sen) ac = SEN; else if (id == null || !ACAR.TryGetValue(id, out ac)) ac = KARISIK;
+            // Her üç jestten biri tüy topla; sayfa açılınca ilk jest de o. Sırayla gelir, arka arkaya aynısı olmaz.
+            if (topSay++ % 3 == 0) { Oynat(TOPLU[topSira++ % TOPLU.Length], sen); return; }
             string ad = ac[Random.Range(0, ac.Length)]; for (int i = 0; i < 6 && ad == sonAd; i++) ad = ac[Random.Range(0, ac.Length)];
             Oynat(ad, sen);
         }
@@ -209,7 +225,7 @@ namespace BirdieSmash.Game
             sa += dt;
             while (sira < su.s.Length && su.s[sira].t <= sa)
             {
-                var r = su.s[sira++]; bool sen = r.acan == senAcar; if (r.is_ > 0 && Tepin != null) Tepin(sen, r.is_ - 1);
+                var r = su.s[sira++]; bool sen = r.acan == senAcar; if (r.is_ == 3) { if (Zipla != null) Zipla(sen); } else if (r.is_ > 0 && Tepin != null) Tepin(sen, r.is_ - 1);
                 if (sen) Ben(r.d); else Rakip(r.d);
             }
             if (sa >= su.sure) { su = null; dokunma = false; bekle = Random.Range(5f, 8f); bekPoz = Random.Range(2.5f, 4f); }
@@ -241,6 +257,7 @@ namespace BirdieSmash.Game
             e[Durus.RX + 1] = .008f * Mathf.Sin(sal * 1.1f) * g; e[Durus.SX + 1] = .008f * Mathf.Sin(sal * 1.3f + 1) * g; e[Durus.RY + 1] = .02f * Mathf.Sin(sal * .9f + .5f) * g;
             RitimEk(d, t, g, e);
         }
+        static float Dalga(float t, float bas, float sure) { t = (t - bas) / sure; return t <= 0 || t >= 1 ? 0 : Mathf.Sin(t * Mathf.PI) * Mathf.Sin(t * Mathf.PI); }
         static void RitimEk(Durus d, float t, float g, float[] e)
         {
             if (d == GUL)
@@ -251,6 +268,7 @@ namespace BirdieSmash.Game
             else if (d == IRKIL) { e[Durus.KY] += .008f * Mathf.Sin(t * 44) * g; e[Durus.GY] += 1.4f * Mathf.Sin(t * 39) * g; e[Durus.RX] += .012f * Mathf.Sin(t * 47) * g; e[Durus.SX] += .012f * Mathf.Sin(t * 42 + 1) * g; e[Durus.BZ] += 1.2f * Mathf.Sin(t * 41) * g; }
             else if (d == KOPUR) { e[Durus.GY] += 1.3f * Mathf.Sin(t * 41) * g; e[Durus.BY] += 1.1f * Mathf.Sin(t * 47 + 1) * g; e[Durus.OMZ] += 1.5f * Mathf.Sin(t * 38) * g; e[Durus.SX + 1] += .008f * Mathf.Sin(t * 43) * g; e[Durus.RX + 1] += .008f * Mathf.Sin(t * 39 + 2) * g; }
             else if (d == BAGIR) { e[Durus.BY] += 7 * Mathf.Sin(t * 11) * g; e[Durus.GX] += 3 * Mathf.Sin(t * 11 + 1) * g; e[Durus.SX + 2] += .05f * Mathf.Sin(t * 11) * g; e[Durus.RX + 2] += -.05f * Mathf.Sin(t * 11) * g; }
+            else if (d == TOPUZAN) { float u = Dalga(t, .55f, .5f) + Dalga(t, 1.35f, .5f); e[Durus.KZ] += .1f * u; e[Durus.KY] += .02f * u; e[Durus.GX] += 5 * u; e[Durus.RX + 1] += .06f * u; e[Durus.RX + 2] += .1f * u; }   // iki kez uzanıp dürter
             else if (d == GOZLER) { e[Durus.KZ] += .008f * Mathf.Sin(t * 1.6f) * g; e[Durus.BZ] += 1.5f * Mathf.Sin(t * 1.1f) * g; }
             else if (d == TOZ) { float c = Mathf.Sin(t * 13); e[Durus.SX] += .07f * c * g; e[Durus.SX + 1] += -.03f * c * g; }
             else if (d == CEVIR) { float a = 720 * Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .22f) / 1.05f)) * Mathf.Deg2Rad; e[Durus.RY] += Mathf.Sin(a); e[Durus.RY + 1] += Mathf.Cos(a) - 1; }

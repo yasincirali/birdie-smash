@@ -18,6 +18,17 @@ namespace BirdieSmash.Game
         const float DONUS = .9f, GEZI = .3f, EGIM = 19, ONE = 10;   // rad/sn, rad/sn, derece, derece (ağzı kameraya hafif açık)
         static readonly Color SEN = new Color(.8f, .95f, .31f), O = new Color(.94f, .384f, .675f);   // eski VS'nin iki rengi: V limon, S orkide
         Transform eksen, govde; float faz, gezi = -.9f;
+        // Dokunulunca (2026-12-23, yasin: "oyuncular da belki bi interaksiyona girebilir, dokunmaya çalışmak vs gibi"): top görünmez bir ipe
+        // asılı gibi sallanır, hızlanır, yerine döner. kay: yerinden kayma (m), hiz: m/sn, don: ek dönüş (rad/sn).
+        Vector3 kay, hiz; float don; const float YAY = 26, SONUM = 2.1f, KAY_EN = .24f;
+        public Vector3 Kay { get { return kay; } }
+        public void Durt(Vector3 v) { hiz = Vector3.ClampMagnitude(hiz + v, 1.7f); don = Mathf.Clamp(don + v.magnitude * 7 * (v.x > 0 ? -1 : 1), -11, 11); }
+        // Raketin başı topun içine girmez: değdiyse top dışarı itilir ve raketin hızıyla savrulur. merkez: raket başı, r: en yakın uzaklık.
+        public bool Degdi(Vector3 merkez, Vector3 raketHiz, float r)
+        {
+            Vector3 n = transform.position - merkez; float m = n.magnitude; if (m >= r || m < 1e-4f) return false; n /= m; kay += n * (r - m); transform.position += n * (r - m);
+            float v = Mathf.Max(.35f, Vector3.Dot(raketHiz, n)) - Vector3.Dot(hiz, n); if (v > 0) Durt(n * Mathf.Min(v, 1.1f)); return true;
+        }
 
         public static AfisTop Build(Transform ust)
         {
@@ -30,12 +41,17 @@ namespace BirdieSmash.Game
         }
         // Boyu 1 birim: çağıran yerini ve boyunu (metre) verir.
         public void Yer(Vector3 p, float boy) { transform.position = p; transform.localScale = Vector3.one * boy; }
-        public void Adim(float dt) { faz = Mathf.Repeat(faz + dt * DONUS, Mathf.PI * 2); gezi = Mathf.Repeat(gezi + dt * GEZI, Mathf.PI * 2); Dur(); }
+        public void Adim(float dt)
+        {
+            int n = Mathf.Clamp(Mathf.CeilToInt(dt * 120), 1, 8); float h = Mathf.Min(dt, .066f) / n; for (int i = 0; i < n; i++) { hiz += (-YAY * kay - SONUM * hiz) * h; kay = Vector3.ClampMagnitude(kay + hiz * h, KAY_EN); } don *= Mathf.Exp(-dt * .9f);
+            faz = Mathf.Repeat(faz + dt * (DONUS + don) + Mathf.PI * 2, Mathf.PI * 2); gezi = Mathf.Repeat(gezi + dt * GEZI, Mathf.PI * 2); Dur();
+        }
         public Vector3 Eksen { get { return eksen.up; } }
         public float Faz { set { faz = value; gezi = value * GEZI / DONUS - .9f; Dur(); } }   // ekran turu ve önizleme
         void Dur()
         {   // kamera +z'de: ekran sağı −x
-            var yatik = Quaternion.AngleAxis(EGIM, new Vector3(Mathf.Cos(gezi), 0, Mathf.Sin(gezi))); eksen.localRotation = Quaternion.AngleAxis(ONE, Vector3.right) * yatik * Quaternion.AngleAxis(faz * Mathf.Rad2Deg, Vector3.up);
+            var yatik = Quaternion.AngleAxis(EGIM, new Vector3(Mathf.Cos(gezi), 0, Mathf.Sin(gezi))); var sal = Quaternion.AngleAxis(-kay.x * 95, Vector3.forward) * Quaternion.AngleAxis(kay.z * 60, Vector3.right);   // kaydığı yana doğru etek geride kalır
+            eksen.localRotation = sal * Quaternion.AngleAxis(ONE, Vector3.right) * yatik * Quaternion.AngleAxis(faz * Mathf.Rad2Deg, Vector3.up);
         }
 
         // ---- ağ (mm; y yukarı = etek ağzı, y 0 = mantarın üst yüzü) ----

@@ -154,12 +154,21 @@ namespace BirdieSmash.Game
             if (top == null && rakip != null) top = AfisTop.Build(transform); if (top != null) top.gameObject.SetActive(rakip != null);
             konturRakip.enabled = rakip != null; durgun = 0;   // figür değişmiş olabilir: yeniden çiz
             if (yeniFig) { adimBen = ben != null ? ben.RekabetAdimPay() : 1; adimRak = rakip != null ? rakip.RekabetAdimPay() : 1; if (ben != null) ben.RekabetOteki = rakip; if (rakip != null) rakip.RekabetOteki = ben; rek.Basla(rakipId); if (rakip != null) rakip.RekabetBasti = Basti; if (ben != null) ben.RekabetBasti = Basti; }
-            rek.Tepin = Tepin; donukCizildi = false; if (yeniFig) { Ciz(0, true); uzak = Mathf.Clamp(Mathf.Max(ben != null ? ben.RekabetTepe : 0, rakip != null ? rakip.RekabetTepe : 0) / 1.66f, 1, 1.3f); }   // ilk karede ikisi de ötekinin gerçek baş yerine baksın
+            rek.Tepin = Tepin; rek.Zipla = Zipla; donukCizildi = false; if (yeniFig) { Ciz(0, true); uzak = Mathf.Clamp(Mathf.Max(ben != null ? ben.RekabetTepe : 0, rakip != null ? rakip.RekabetTepe : 0) / 1.66f, 1, 1.3f); }   // ilk karede ikisi de ötekinin gerçek baş yerine baksın
             Goster(0);
         }
         // Bütün yüzü örten şapkalar: rakipte bu sahnede takılmaz, atışmada göz ve ağız okunmalı (maçta takar). Senin şapkana dokunulmaz.
         static readonly string[] YUZ_ORTEN = { "balkabagi", "hayalet", "sovalye", "simit", "ufo", "isik_tac" };   // son üçü başın çok üstünde süzülür: burada havada unutulmuş gibi duruyordu (r672)
         void Basti() { sars = 1; }
+        // Sıçrayan yetişemez: top o anda yukarı ve öteye kaçar.
+        void Zipla(bool sen) { var p = sen ? ben : rakip; if (p != null) p.RekabetZipla(2.35f); if (top != null) top.Durt(new Vector3(sen ? -.75f : .75f, .75f, -.2f)); }
+        Vector3 benKafa, rakKafa;
+        // Raketin başı topa değdi mi: yalnız topa uzanan duruşta (ötekiler zaten önünden çekilir).
+        void TopaDeg(PlayerView p, Durus d, ref Vector3 once, float h)
+        {
+            Vector3 k = p.RaketBas, v = h > 0 ? (k - once) / h : Vector3.zero; once = k; if (d.topa <= 0 || h <= 0) return; float boy = TOP_BOY * uzak;
+            if (top.Degdi(k, v, boy * .27f + .1f)) p.TopYer = top.transform.position;
+        }
         void Tepin(bool sen, int ayak) { var p = sen ? ben : rakip; if (p != null) p.RekabetTepin(ayak); }
         // 2026-10-31 (Unity incelemesi Y2): afiş figürleri gölge düşürüyordu; afiş kamerası her çizimde bir gölge haritası
         // geçişi daha yapıyordu: gerçek zamanlı gölge kapalı. 2026-12-22: sahnenin zemini var (UiKok.RekabetZeminCiz), disk
@@ -223,14 +232,16 @@ namespace BirdieSmash.Game
             if (ben != null) ben.RekabetYakin = -acB * adimBen; if (rakip != null) rakip.RekabetYakin = -acR * adimRak;
             if (top != null && rakip != null)
             {   // üst şeride değmesin: topun tepesi görünür alanın üst kenarının altında (küçük ekranda biraz iner)
-                float boy = TOP_BOY * uzak; var tp = Ek(TOP) * uzak; float tavan = kd.y - YER.y + us * (kd.z - YER.z - tp.z) - boy * .56f; tp.y = Mathf.Min(tp.y, tavan); top.Yer(YER + tp, boy); if (!donuk) top.Adim(h); Vector3 te = top.Eksen;
+                float boy = TOP_BOY * uzak; var tp = Ek(TOP) * uzak; float tavan = kd.y - YER.y + us * (kd.z - YER.z - tp.z) - boy * .56f; tp.y = Mathf.Min(tp.y, tavan); if (!donuk) top.Adim(h); tp += donuk ? Vector3.zero : top.Kay; tp.y = Mathf.Min(tp.y, tavan); top.Yer(YER + tp, boy); Vector3 te = top.Eksen;
                 rakip.TopYer = YER + tp; rakip.TopEksen = te; rakip.TopBoy = boy; if (ben != null) { ben.TopYer = YER + tp; ben.TopEksen = te; ben.TopBoy = boy; }
             }
             Vector3 rb = rakip != null ? rakip.RekabetBas : YER + Ek(RAKIP) + Vector3.up * 1.4f, bb = ben != null ? ben.RekabetBas : YER + Ek(BEN) + Vector3.up * 1.4f, kp = YER + Ek(KAMERA);
             // Tiyatro hilesi: bakış rakibin yüzüne ama kameraya doğru biraz açık; tam profilde yüzün yarısı ve mimik kayboluyordu.
-            if (ben != null) { ben.RekabetPoz(YER + Ek(rakip != null ? BEN : Vector3.zero) + acB, rakip != null ? -BEN_YON : -18, rek.BenDurus, rek.benEk, Vector3.Lerp(rb, kp, Mathf.Lerp(BAKIS_ACIK, .82f, rek.BenDurus.acik)), h, ph, donuk, donuk ? null : rek.YuzTepki(true)); ben.RekabetSevinc(benT >= 0 ? benAks : null, benT, Agirlik(benT, benSure)); }
-            if (rakip != null) rakip.RekabetPoz(YER + Ek(RAKIP) + acR, -RAKIP_YON, rek.RakipDurus, rek.rakipEk, Vector3.Lerp(bb, kp, Mathf.Lerp(RAKIP_ACIK, .82f, rek.RakipDurus.acik)), h, ph + .37f, donuk, donuk ? null : rek.YuzTepki(false));
+            if (ben != null) { ben.RekabetPoz(YER + Ek(rakip != null ? BEN : Vector3.zero) + acB, rakip != null ? -BEN_YON : -18, rek.BenDurus, rek.benEk, TopBak(rek.BenDurus, Vector3.Lerp(rb, kp, Mathf.Lerp(BAKIS_ACIK, .82f, rek.BenDurus.acik))), h, ph, donuk, donuk ? null : rek.YuzTepki(true)); ben.RekabetSevinc(benT >= 0 ? benAks : null, benT, Agirlik(benT, benSure)); }
+            if (rakip != null) rakip.RekabetPoz(YER + Ek(RAKIP) + acR, -RAKIP_YON, rek.RakipDurus, rek.rakipEk, TopBak(rek.RakipDurus, Vector3.Lerp(bb, kp, Mathf.Lerp(RAKIP_ACIK, .82f, rek.RakipDurus.acik))), h, ph + .37f, donuk, donuk ? null : rek.YuzTepki(false));
+            if (top != null && rakip != null && !donuk) { if (ben != null) TopaDeg(ben, rek.BenDurus, ref benKafa, h); TopaDeg(rakip, rek.RakipDurus, ref rakKafa, h); }
         }
+        Vector3 TopBak(Durus d, Vector3 b) { return top == null || d.topBak <= 0 ? b : Vector3.Lerp(b, top.transform.position + new Vector3(0, -.12f, 1.35f), d.topBak); }   // biraz kameraya doğru: yüz seyirciden kaçmaz
         public static float BAKIS_ACIK = .4f, RAKIP_ACIK = .2f;
         // Kamera: alçak ve sabit bakış; burun buruna gelince yavaşça yaklaşır, tepinmede yer sarsılır (3 cm, .3 sn), arada el
         // kamerası gibi çok hafif gezinir. Kadrajdan uzuv taşırmayacak kadar küçük.

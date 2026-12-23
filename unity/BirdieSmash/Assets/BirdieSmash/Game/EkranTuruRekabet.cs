@@ -113,7 +113,7 @@ namespace BirdieSmash.Game
             for (int i = 0; i < RB_AD.Length; i++)
             {
                 var wh = RB_AD[i].Split('x'); int w = int.Parse(wh[0]), h = int.Parse(wh[1]); Guvenli.ust = RB_UST[i]; Guvenli.alt = RB_ALT[i]; Guvenli.sol = Guvenli.sag = 0; yield return Boyut(w, h);
-                Ayar.dil = "tr"; RekabetBasamak(0); yield return RekabetSayfa(ui, af, "cevir", .3f, "rb_" + RB_AD[i] + "_siradaki");
+                Ayar.dil = "tr"; RekabetBasamak(0); yield return RekabetSayfa(ui, af, "cevir", .3f, "rb_" + RB_AD[i] + "_siradaki"); yield return RekabetSayfa(ui, af, "t_zipla", 1.3f, "rb_" + RB_AD[i] + "_zipla");
                 Ayar.ilerleme = usta; yield return RekabetSayfa(ui, af, "capraz", 2.2f, "rb_" + RB_AD[i] + "_usta");
                 Ayar.KOZ[Kozmetik.SAPKA] = "sombrero"; RekabetBasamak(4); yield return RekabetSayfa(ui, af, "yaklas", 2.6f, "rb_" + RB_AD[i] + "_sapka"); if (s0 == null) Ayar.KOZ.Remove(Kozmetik.SAPKA); else Ayar.KOZ[Kozmetik.SAPKA] = s0;
                 if (i == 0 || i == 5) { Ayar.dil = "de"; Ayar.ilerleme = usta; yield return RekabetSayfa(ui, af, "gozum", 1.4f, "rb_" + RB_AD[i] + "_de"); Ayar.dil = "tr"; }

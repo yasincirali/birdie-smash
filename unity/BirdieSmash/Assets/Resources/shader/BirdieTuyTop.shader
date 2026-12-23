@@ -33,7 +33,7 @@ Shader "Birdie/TuyTop"
             {
                 fixed4 t = tex2D(_MainTex, i.uv); float3 n = normalize(i.n), v = normalize(i.v); fixed3 b = t.rgb * i.c.rgb; float ao = i.c.a;
                 float nl = dot(n, float3(-0.4, 0.28, 0.873)), g = saturate((nl + 0.3) / 1.3), geri = saturate(-nl) * 0.42 * t.a;
-                fixed3 isik = lerp(fixed3(0.42, 0.45, 0.54), fixed3(0.58, 0.58, 0.60), n.y * 0.5 + 0.5) + fixed3(0.70, 0.67, 0.60) * (g + geri);
+                fixed3 isik = lerp(fixed3(0.42, 0.45, 0.54), fixed3(0.58, 0.58, 0.60), n.y * 0.5 + 0.5) + fixed3(0.70, 0.67, 0.60) * (g + geri) + fixed3(0.40, 0.37, 0.29) * saturate(n.y * 0.9 + 0.1) * (0.55 + 0.45 * t.a);   // sondaki: tepedeki sahne ışığı, etek içini aydınlatır
                 float k = 1 - saturate(dot(n, v)); k = k * k * (0.35 + 0.65 * k);
                 k = saturate(k * saturate(abs(n.x) * 1.6) * 1.35); fixed3 kenar = lerp(_Sol.rgb, _Sag.rgb, smoothstep(-0.35, 0.35, n.x)) * k;
                 float3 h = normalize(float3(-0.4, 0.28, 0.873) + v); float p = pow(saturate(dot(n, h)), 40) * 0.16 * (1 - 0.7 * t.a);
