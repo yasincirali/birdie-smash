@@ -246,14 +246,26 @@ namespace BirdieSmash.Core
             if (c.yer == Yer.FileKarsi) { l.Clear(); V m = V.Ara(k.temas, k.dus, .45f); l.Add(m); l.Add(new V(k.dus.x, .2f, k.dus.z)); l.Add(new V(k.dus.x, 1.6f, k.dus.z)); }
             Sigdir(c.k0, l, k.asp, c.enAz0 / 2 / (ort - c.k0).Boy, out c.yon0, out c.tv0);
             V r = k.rakip(k.tDus), be = k.ben(k.tDus), ds = new V(k.dus.x, Math.Min(k.dus.y, .3f), k.dus.z); float us = (ds - c.k1).Boy, az = c.enAz1 / 2 / us; V yy; float tt;
-            V yr = V.Capraz(new V(0, 1, 0), (ds - c.k1).Birim).Birim * .32f; var e = new List<V> { ds + yr, ds - yr, new V(ds.x, .9f, ds.z), new V(ds.x, -.25f, ds.z) }; Sigdir(c.k1, e, k.asp, az, out c.yon1, out c.tv1);
+            V yr = V.Capraz(new V(0, 1, 0), (ds - c.k1).Birim).Birim * .32f; bool rk = false; var e = new List<V> { ds + yr, ds - yr, new V(ds.x, .9f, ds.z), new V(ds.x, -.25f, ds.z) }; Sigdir(c.k1, e, k.asp, az, out c.yon1, out c.tv1);
             foreach (bool ben in c.yer == Yer.Vinc && !c.bensiz ? new[] { false, true } : new[] { false })
             {   // rakip (ve vinçte ben) düşüşün yanına rahat sığıyorsa kadraja girer; sığmıyorsa yalnız düşüş
-                var e2 = new List<V>(e); Govde(e2, ben ? be : r, c.k1, ben ? 1.9f : 1.7f, .4f); Sigdir(c.k1, e2, k.asp, az, out yy, out tt);
-                if (tt < Math.Min(TV_COK - .01f, Math.Max(az, .1f) * (c.yer == Yer.Vinc ? 2.4f : 1.7f))) { e = e2; c.yon1 = yy; c.tv1 = tt; }
+                var e2 = new List<V>(e); Govde(e2, ben ? be : r, c.k1, ben ? 1.9f : 1.7f, ben ? .4f : .6f); Sigdir(c.k1, e2, k.asp, az, out yy, out tt);
+                if (tt < Math.Min(TV_COK - .01f, Math.Max(az, .1f) * (c.yer == Yer.Vinc ? 2.6f : 2f))) { e = e2; c.yon1 = yy; c.tv1 = tt; if (!ben) rk = true; }
             }
+            if (!rk) RakipKenar(k, c, r, ds, e, az);
         }
 
+        // Düşüş kadrajına sığmayan rakip kenarda yarım durmaz (r838: küçük iPhone'da balkabağının yarısı): kadraj ondan uzağa kayar, düşüş ekranın
+        // DUS_KENAR'ından öteye gitmez; kayma yetmezse rakip bütün girecek kadar açılır, o da olmazsa kadraj eskisi gibi kalır.
+        const float RAKIP_EN = .66f, DUS_KENAR = .74f;
+        static void RakipKenar(Kurgu k, Cekim c, V r, V ds, List<V> e, float az)
+        {
+            float sx, sy, dx, dy, z = Izdus(c.k1, c.k1 + c.yon1, c.tv1, k.asp, r + new V(0, 1, 0), out sx, out sy); if (z < .3f) return;
+            float h = RAKIP_EN / z / (c.tv1 * k.asp), yon = sx < 0 ? -1 : 1, ic = yon * sx - h; if (ic >= 1) return;   // iç kenarı zaten dışarıda
+            Izdus(c.k1, c.k1 + c.yon1, c.tv1, k.asp, ds, out dx, out dy); V sag = V.Capraz(new V(0, 1, 0), c.yon1).Birim; float kay = 1.02f - ic;
+            if (-yon * dx <= DUS_KENAR && yon * dx + kay <= DUS_KENAR) { c.yon1 = (c.yon1 - sag * (yon * kay * c.tv1 * k.asp)).Birim; return; }
+            V yy; float tt; var e2 = new List<V>(e); Govde(e2, r, c.k1, 1.8f, RAKIP_EN); Sigdir(c.k1, e2, k.asp, az, out yy, out tt); if (tt < Math.Min(TV_COK - .01f, Math.Max(az, .1f) * 2.6f)) { c.yon1 = yy; c.tv1 = tt; }
+        }
         static float Yum(float u) { u = Math.Max(0, Math.Min(1, u)); return u * u * (3 - 2 * u); }
         static float Ara(float a, float b, float u) { return a + (b - a) * u; }
         static float Ucus(Kurgu k) { return k.tur == Tur.Ralli ? .95f : k.tur == Tur.FileOnu ? .62f : .6f; }
