@@ -103,8 +103,8 @@ namespace BirdieSmash.Game
         // `ekran/kisa-rekabetboy-*` (2026-12-23, yasin: "tüm boyutlardaki telefonlarda düzgün gözükmeli"): Oyna, en küçük iPhone'dan Pro Max ve
         // iPad'e, gerçek çentik paylarıyla; iki kart (sıradaki maç, Şampiyon yolu), duruşlar, geniş ve yüksek şapka, maskot, Güçlü ve Uzun rakip,
         // uzun çeviriler, hareketi azalt. Rapor: ana düğme ve mod kartları sekme çubuğunun üstünde mi (SahneTani) + taşma denetimi.
-        static readonly string[] RB_AD = { "320x568", "375x667", "375x812", "390x844", "393x852", "402x874", "430x932", "440x956", "360x800", "744x1133", "1024x1366" };
-        static readonly int[] RB_UST = { 20, 20, 50, 47, 59, 62, 59, 62, 28, 24, 24 }, RB_ALT = { 0, 0, 34, 34, 34, 34, 34, 34, 0, 20, 20 };
+        static readonly string[] RB_AD = { "320x568", "375x667", "375x812", "390x844", "393x852", "402x874", "430x932", "440x956", "360x800", "744x1133", "768x1024", "820x1180", "1024x1366" };
+        static readonly int[] RB_UST = { 20, 20, 50, 47, 59, 62, 59, 62, 28, 24, 20, 24, 24 }, RB_ALT = { 0, 0, 34, 34, 34, 34, 34, 34, 0, 20, 0, 20, 20 };
         IEnumerator RekabetBoy()
         {
             var ui = root != null ? root.ui : null; if (ui == null || root.afis == null) { rap.AppendLine("rekabet boy: menü ya da afiş yok"); yield break; }
