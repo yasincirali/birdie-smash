@@ -96,12 +96,17 @@ namespace BirdieSmash.Game
                     else
                     {
                         // 2026-12-23 ağır çekim videosu (yalnız ekran dalı): tekrarın her karesi, 30 kare/sn sabit adım, v_<tür>_0000.jpg
-                        SabitDt = 1e-6f; yield return Boyut(585, 1267); SabitDt = 1f / 30; float t1 = Time.realtimeSinceStartup; int n = 0;
-                        while (root.TekrarAktif && n < 200 && Time.realtimeSinceStartup - t1 < 240)
+                        SabitDt = 1e-6f; yield return Boyut(585, 1267); SabitDt = 1f / 30; float t1 = Time.realtimeSinceStartup; int n = 0, boyNo = 0; float[] boyAn = { .31f, .5f, .8f };
+                        while (root.TekrarAktif && n < 200 && Time.realtimeSinceStartup - t1 < 400)
                         {
                             yield return new WaitForEndOfFrame(); if (!root.TekrarAktif) break;
                             var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
                             File.WriteAllBytes(Path.Combine(dir, "v_" + tur + "_" + n.ToString("D4") + ".jpg"), t.EncodeToJPG(90)); Destroy(t); sb.AppendLine("  kare " + n + ": " + root.HudKatman.TekrarTani); n++; yield return null;
+                            if (boyNo < boyAn.Length && root.TekrarAktif && root.TekrarIlerleme >= boyAn[boyNo])
+                            {   // aynı an üç ekran boyunda: en küçük iPhone, Pro Max, büyük iPad (zaman durur)
+                                SabitDt = 1e-6f; foreach (var (w, h) in new[] { (320, 568), (440, 956), (1024, 1366) }) { yield return Boyut(w, h); yield return Cek("boy_" + tur + "_" + boyNo + "_" + w + "x" + h); }
+                                yield return Boyut(585, 1267); SabitDt = 1f / 30; boyNo++;
+                            }
                         }
                         SabitDt = 1e-6f; yield return Boyut(390, 845); SabitDt = 0; sb.AppendLine("  video " + tur + " · " + n + " kare · " + (Time.realtimeSinceStartup - t1).ToString("F0") + " sn");
                     }
