@@ -691,11 +691,13 @@ namespace BirdieSmash.Game
             var gr = Ayar.gear; int sv = gr.eko.sv[Y.k], f, kp; bool hazir = gr.YukseltOlur(Y.k, out f, out kp) || gr.AlinabilirVar(Y.m);
             var m = Gear.GEAR[Y.m][gr.Secili(Y.m)];
             var kart = Kart("yuva-kare"); kart.AddToClassList("dugme");
-            kart.Add(Yazi(L.T(Y.ad), 12, "soluk")); kart.Add(Yazi(L.T(m.ad), 16, "kalin"));
+            kart.Add(Yazi(L.T(Y.ad), 12, "soluk")); var mAd = Yazi(L.T(m.ad), 16, "kalin"); kart.Add(mAd); SozcukSigdir(mAd);   // 2026-12-23 (r741, 320 pt: "Dayanıklı" harf ortasından bölünüyordu)
             var bol = Satir("seviye-bolme"); bol.pickingMode = PickingMode.Ignore; kart.Add(bol);
             for (int i = 0; i < 10; i++) { var b = new VisualElement(); b.AddToClassList("bolme"); b.AddToClassList("bolme--kucuk"); if (i < sv) b.AddToClassList("bolme--dolu"); b.pickingMode = PickingMode.Ignore; bol.Add(b); }
             var alt = Satir("rakip-satir"); alt.pickingMode = PickingMode.Ignore; kart.Add(alt); alt.Add(Yazi(L.T("Kademe {0}/10", sv), 12, "soluk"));
-            if (hazir) { var h = Ikon(Ikonlar.Yukari, 12, TURUNCU); h.style.marginLeft = 6; alt.Add(h); var hy = Yazi(L.T("Hazır"), 12, "durum-gecti"); hy.style.marginLeft = 2; alt.Add(hy); }
+            // 2026-12-23 (13 boylu tur, Atölye: "Hazır" kartın sağından 10 pt taşıyordu): kademe ve "↑ Hazır" sığmazsa alt satıra iner.
+            if (hazir) { alt.style.flexWrap = Wrap.Wrap; var hg = Satir(); hg.pickingMode = PickingMode.Ignore; hg.style.flexShrink = 0; hg.style.alignItems = Align.Center; hg.style.marginLeft = 0; hg.style.marginRight = 0;
+                var h = Ikon(Ikonlar.Yukari, 12, TURUNCU); h.style.marginLeft = 6; hg.Add(h); var hy = Yazi(L.T("Hazır"), 12, "durum-gecti"); hy.style.marginLeft = 2; hg.Add(hy); alt.Add(hg); }
             kart.AddManipulator(new Clickable(() => { Tik(); YuvaAc(Y.k); }));
             Erisim.Etiket(kart, L.T(Y.ad) + ", " + L.T(m.ad) + ", " + L.T("Kademe {0}/10", sv) + (hazir ? ", " + L.T("yükseltme ya da yeni model hazır") : ""), "dugme");
             return kart;
@@ -1120,13 +1122,6 @@ namespace BirdieSmash.Game
                 if (o.acik) { var oo = o; var dd = d; d.AddManipulator(new Clickable(() => OrnekDokun(s, g, l, oo, dd, baslik, sec, yerinde))); }
                 else { var oo = o; var dd = d; d.AddManipulator(new Clickable(() => KilitDokun(g, dd, oo, baslik))); }
                 s.Add(d);
-            }
-            // 2026-12-23: forma karoları satırı doldurmak için büyür; son satırda tek kalan karo ötekilerden geniş duruyordu. Görünmez, yüksekliği
-            // sıfır dolgu öğeleri son satırı tamamlar (en çok dört sütun). Karolardan sonra eklenir: OrnekDokun sırayla (s[i] ↔ l[i]) eşler.
-            if (l.Count > 0 && l[l.Count - 1].doku != null) for (int i = 0; i < 3; i++)
-            {
-                var b = new VisualElement(); b.AddToClassList("renk"); b.AddToClassList("renk--forma"); b.pickingMode = PickingMode.Ignore; b.style.visibility = Visibility.Hidden;
-                b.style.height = 0; b.style.minHeight = 0; b.style.marginTop = 0; b.style.marginBottom = 0; b.style.borderTopWidth = 0; b.style.borderBottomWidth = 0; s.Add(b);
             }
         }
         void OrnekIc(VisualElement d, Ornek o, bool on, string baslik)
