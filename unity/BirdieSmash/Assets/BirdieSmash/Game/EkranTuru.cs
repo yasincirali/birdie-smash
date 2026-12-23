@@ -121,10 +121,12 @@ namespace BirdieSmash.Game
             }
             if (kip == "gorsel")
             {
-                // 2026-11-21 baş içine girme koruması (PlayerView.GirmeKoru): maskotun en çok giren üstten/backhand klipleri önce (süre sınırı).
-                yield return Cek("00_ilk_kare"); yield return GucKareleri();   // 2026-11-22 güç yayı (kısa turun başında, süre sınırı)
-                if (Ayar.ModelVar("kedi")) yield return KlipSeritleri("kedi", new[] { "bh_arka_clear", "bh_arka_smash", "bh_arka_drop", "bh_arka_drive", "rth", "serve", "clear" });
-                yield return KlipSeritleri("oyuncak"); yield return FileKare();
+                yield return Cek("00_ilk_kare"); var vs = new[] { "smash", "jump", "clear", "bh_arka_smash" };
+                yield return KlipSeritleri("oyuncak", vs, 10);
+                seritArka = true; var ar = new[] { "idle", "run", "geri_r", "lunge", "smash", "bh_arka_clear" };
+                foreach (var t in new[] { null, "kadin", "guclu", "uzun" }) yield return KlipSeritleri("oyuncak", ar, 8, t);
+                seritArka = false; if (Ayar.ModelVar("robot")) yield return KlipSeritleri("robot", new[] { "smash", "rth" }, 10);
+                { var bb = new StringBuilder("=== boylar\n"); yield return BoyTuru(bb); rap.Append(bb); }
                 if (root.ui != null) { root.AnaMenu(); root.ui.SekmeAc(Sekme.Oyna); }
                 for (int i = 0; i < 3; i++) { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 4) yield return null; yield return Cek("afis_" + i); }
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
@@ -643,10 +645,12 @@ namespace BirdieSmash.Game
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem) rap.AppendLine("hizli_girme " + (pv.isMe ? "ben" : "rakip") + " · " + (pv.TaniHizliGirme * 100).ToString("F1") + " cm (idle tabanı düşülmüş, kol kalınlığı payıyla) · " + pv.TaniHizliYer);
             botAcik = false; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
         }
-        IEnumerator KlipSeritleri(string mdl, string[] klipler = null, int kareN = 6)
+        bool seritArka, seritMac;
+        IEnumerator KlipSeritleri(string mdl, string[] klipler = null, int kareN = 6, string tip = null)
         {
-            var g = new GameObject("klip_serit"); var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"));
-            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0), hedef = pos + Vector3.up * 1.0f;   // yan çizginin 1,6 m dışı, kendi yarım: kortta oyuncu yok, ışık aynı
+            var g = new GameObject("klip_serit"); var pv = tip == null ? PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff")) : PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip });
+            foreach (var x in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (x != pv && !x.hakem && x.transform.parent == root.transform) x.gameObject.SetActive(false);   // kort ortasında çekilir: yan çizgi dışında pano örtüyor
+            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0), hedef = pos + Vector3.up * 1.0f;   // yan çizginin 1,6 m dışı, kendi yarım: kortta oyuncu yok, ışık aynı
             yield return null;
             // Süre (koşu turu 2400 sn; r42 832 sn sürdü): ayak işi şeritleri yalnız varsayılan modelde, 2000 sn'den sonra şerit yok.
             foreach (var clip in klipler ?? KLIP_SERIT)
@@ -657,10 +661,11 @@ namespace BirdieSmash.Game
                 var ph = new float[kareN];
                 for (int i = 0; i < kareN; i++) ph[i] = vurus || !Match.ADIM_BOY.ContainsKey(clip) ? (Mathf.RoundToInt(i * (n - 1) / (float)(kareN - 1)) + .5f) / n : i / (float)kareN;
                 if (hitF >= 0) { int en = 0; for (int i = 1; i < kareN; i++) if (Mathf.Abs(ph[i] * n - .5f - hitF) < Mathf.Abs(ph[en] * n - .5f - hitF)) en = i; ph[en] = (hitF + .5f) / n; }
+                if (vurus && !seritArka) for (int i = 0; i < kareN; i++) ph[i] = Mathf.Clamp01(hit + (i - 6) * .025f);   // temas anı 7. karede
                 yield return new WaitForEndOfFrame();
                 var cg = new GameObject("klip_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 50;
                 if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);   // 2026-12-20: menüde ana kamera sahneyi çizmez (UiKok maske 0); r450'de gorsel turunun bütün şeritleri düz lacivertti (GucKareleri sonrası AnaMenu)   // dar (320 px) karede hamledeki raket de sığsın
-                cg.transform.position = pos + new Vector3(1.5f, .8f, 3.2f); cg.transform.LookAt(hedef);
+                cg.transform.position = pos + (seritArka ? new Vector3(-.5f, .3f, -2.6f) : new Vector3(1.5f, .8f, 3.2f)); if (seritArka) c.fieldOfView = 36; cg.transform.LookAt(hedef); if (seritMac) { cg.transform.SetPositionAndRotation(root.cam.transform.position, root.cam.transform.rotation); cg.transform.LookAt(hedef + Vector3.up * .5f); c.fieldOfView = 24; }
                 // Her kare kendi 320×480 dokusuna çizilip şeride kopyalanır (2026-11-05): eskiden altı kare tek dokuya c.rect ile
                 // çiziliyordu; kamera her Render'da bütün dokuyu temizlediği için şeritte yalnız son kare (klibin sonundaki hazır
                 // duruş) 1920 px'e yayılmış görünüyordu: hamle ve file vuruşu şeritleri "duruş" gibi okunuyordu.
@@ -668,13 +673,13 @@ namespace BirdieSmash.Game
                 var tex = new Texture2D(320 * kareN, 480, TextureFormat.RGB24, false); var prev = RenderTexture.active;
                 for (int i = 0; i < kareN; i++)
                 {
-                    pv.ShowPoz(pos, 0, clip, ph[i]); c.Render();
+                    pv.ShowPoz(pos, 0, clip, ph[i]); yield return null; yield return new WaitForEndOfFrame(); c.Render();   // aynı karede ikinci Render eski deriyi çizer: ağ karede bir kez kemiğe uyar
                     RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 320, 480), i * 320, 0); RenderTexture.active = prev;
                     Vector3 l, r, e; float se; if (pv.TaniAyak(out l, out r, out e, out se)) sb.Append(" " + (e.x - pos.x).ToString("F2") + (Mathf.Abs(ph[i] * n - .5f - hitF) < .01f ? "*" : ""));
                     if (pv.GirmeTani > .005f) sb.Append(" [baş " + (pv.GirmeTani * 100).ToString("F0") + " cm itildi]");
                 }
                 tex.Apply(); c.targetTexture = null;
-                File.WriteAllBytes(Path.Combine(dir, mdl + "_klip_" + clip + ".png"), tex.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(dir, mdl + (tip != null ? "_" + tip : "") + (seritArka ? "_arka" : seritMac ? "_mac" : "") + "_klip_" + clip + ".png"), tex.EncodeToPNG());
                 Destroy(tex); Destroy(cg); rt.Release(); Destroy(rt); rap.AppendLine(sb.ToString());
             }
             Destroy(g); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());

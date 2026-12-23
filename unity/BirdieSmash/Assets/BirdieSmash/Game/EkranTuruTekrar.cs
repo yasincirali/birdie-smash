@@ -20,7 +20,7 @@ namespace BirdieSmash.Game
         IEnumerator SevincCekimleri(StringBuilder sb)
         {
             var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu; string saha0 = Ayar.saha;
-            foreach (var ad in new[] { "salon", "neon", "kulup", "sokak", "sampiyon", "online_rakip", "kayip" })
+            foreach (var ad in new[] { "salon", "sokak" })
             {
                 bool samp = ad == "sampiyon", rakip = ad == "online_rakip", kayip = ad == "kayip" || rakip; Ayar.saha = samp || kayip ? "salon" : ad;
                 if (samp) { var q = new Ilerleme(); for (int b = 0; b < 5; b++) q.tur[0][b] = 1; Ayar.ilerleme = q; Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(0, 5); } else { Ayar.kariyerModu = false; Ayar.kariyerSecim = -1; }
@@ -41,7 +41,7 @@ namespace BirdieSmash.Game
         }
         // Tur botu rastgele vurduğu için smaç, sıçrama ve file önü sayıları seyrekti. Yalnız turda: enerji dolu tutulur, tepeden top sert
         // vurulur; henüz görülmeyen türden vuruşumda rakip uzak köşede donar, sayı benim olur. Skor maçı bitirmesin diye 5'te tutulur.
-        float botVurus = .2f;
+        float botVurus = .2f; readonly StringBuilder smacGunluk = new StringBuilder();
         void TekrarAvi(System.Collections.Generic.HashSet<string> gorulen)
         {
             var M = root.match; if (M == null) return; M.energy = gorulen.Contains("Sicrama") ? 0 : 1; if (M.sc[0] > 5) M.sc[0] = 5; if (M.sc[1] > 5) M.sc[1] = 5;
@@ -50,10 +50,46 @@ namespace BirdieSmash.Game
             if (ulas && rng.NextDouble() < .12) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -260, speed = 2.4f, R = 40, dist = 8, side = 1 });
             var s = M.s; bool smacYok = !gorulen.Contains("Sicrama") || !gorulen.Contains("Smac");
             if (smacYok && M.icpt != null && M.icpt.who == "op") { M.icpt.kill = false; M.icpt.imza = null; M.icpt.opType = M.icpt.overhead ? "clear" : "lift"; }   // rakip derine havaya atsın ki tepeden vuruş gelsin (r534: dört sayı da file önündeydi)
+            {
+                PlayerView pv = root.TaniBen; if (pv != null && s != null && (s.from == "op" && s.t > .3f || s.from == "me" && s.t < .5f))
+                { Vector3 k = pv.TaniKafa, tp = Kit.W(s.x, s.y, s.z); smacGunluk.AppendLine("canli " + Time.frameCount + " " + s.from + " " + (s.vurus ?? s.type) + " t " + s.t.ToString("F3") + " klip " + pv.TaniKlip + " faz " + pv.TaniFaz.ToString("F3") + " sw " + M.me.sw.ToString("F2") + " don " + M.freeze.ToString("F2") + " jump " + M.me.jump.ToString("F2") + " prepT " + M.me.prepT.ToString("F2") + " kafa " + k.ToString("F2") + " top " + tp.ToString("F2") + " ara " + (k - tp).magnitude.ToString("F2") + " uzanW " + pv.TaniUzanW.ToString("F2") + " once " + pv.TaniUzanOnce.ToString("F2") + " sonra " + pv.TaniUzanSonra.ToString("F2")); }
+            }
             if (s == null || s.from != "me") return; string t = s.vurus ?? s.type;
             string tur = t == "jump" ? "Sicrama" : t == "smash" ? "Smac" : t == "kill" || ((t == "drop" || t == "block") && M.me.y < Court.NET + 2.6f && M.me.y > Court.NET - 2.6f) ? "FileOnu" : null;
             if (tur == null || gorulen.Contains(tur)) return;
             float dx = s.landPred != null ? s.landPred.x : Court.MID; M.op.x = dx < Court.MID ? Court.CW - .6f : .6f; M.op.stun = 1;
+        }
+        // Yalnız ekran dalı (2026-12-23, yasin: "tüm boyutlardaki telefonlarda düzgün gözükmeli"): aksam/TUR.md boylarının hepsinde canlı maçta üstten
+        // vuruş. Temas ve takip kareleri, raket başının ekrandan çıkıp çıkmadığı rapora. 1024x1366 aynı oranda (3:4) 960x1280 açılır, sanal ekran 1300 px.
+        IEnumerator BoyTuru(StringBuilder sb)
+        {
+            int[,] b = { { 320, 568, 20, 0 }, { 375, 667, 20, 0 }, { 375, 812, 50, 34 }, { 390, 844, 47, 34 }, { 393, 852, 59, 34 }, { 402, 874, 62, 34 }, { 430, 932, 59, 34 }, { 440, 956, 62, 34 }, { 744, 1133, 24, 20 }, { 768, 1024, 20, 0 }, { 750, 1079, 24, 20 }, { 768, 1025, 24, 20 } };
+            string[] md = { "oyuncak", "robot", "oyuncak", "oyuncak", "kedi", "oyuncak", "oyuncak", "tuycuk", "oyuncak", "panda", "oyuncak", "tavsan" }, tp = { "uzun", null, "guclu", "kadin", null, null, "uzun", null, "guclu", null, null, null };
+            int w0 = Screen.width, h0 = Screen.height; string m0 = Ayar.model, t0 = Ayar.KOZ[Kozmetik.TIP]; Ayar.saha = "salon"; GameRoot.TekrarZorla = false;
+            for (int i = 0; i < b.GetLength(0); i++)
+            {
+                string ad = "boy_" + b[i, 0] + "x" + b[i, 1] + "_" + (tp[i] ?? md[i]); Ayar.model = Ayar.ModelVar(md[i]) ? md[i] : "oyuncak"; Ayar.KOZ[Kozmetik.TIP] = tp[i] ?? "atlet"; root.GorunumDegisti();
+                Guvenli.test = true; Guvenli.ust = b[i, 2]; Guvenli.alt = b[i, 3]; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut(b[i, 0], b[i, 1]);
+                if (Screen.width != b[i, 0] || Screen.height != b[i, 1]) sb.AppendLine(ad + ": pencere istenen boyda açılmadı");
+                root.StartMatch(false, false, false); root.GirisAtla(); botAcik = true; yield return Bekle(20); yield return Cek(ad + "_0");
+                float ts = Time.realtimeSinceStartup; int n = 0, kare = -1, disari = 0, bak = 0; string klip = "-"; Vector2 mn = Vector2.one * 9, mx = Vector2.one * -9; var gor = new System.Collections.Generic.HashSet<string>();
+                while (Time.realtimeSinceStartup - ts < (n == 0 ? 200 : 75) && n < 2 && root.ekran == Ekran.Oyun)
+                {
+                    if (root.TekrarAktif) root.TekrarAtla(); gor.Clear(); if (n > 0) gor.Add("Sicrama"); TekrarAvi(gor);
+                    var pv = root.TaniBen; var M = root.match; bool ust = pv != null && M != null && M.me.sw > 0 && (pv.TaniKlip == "smash" || pv.TaniKlip == "jump" || pv.TaniKlip == "clear" || pv.TaniKlip == "rth");
+                    if (ust)
+                    {
+                        if (kare < 0) { kare = 0; klip = pv.TaniKlip; }
+                        var v = root.cam.WorldToViewportPoint(pv.TaniKafa); mn = Vector2.Min(mn, v); mx = Vector2.Max(mx, v); bak++; if (v.x < 0 || v.x > 1 || v.y < 0 || v.y > 1) disari++;
+                        if (kare == 1 || kare == 5 || kare == 9 || kare == 14) yield return Cek(ad + "_" + (n + 1) + klip + "_" + kare); kare++;
+                    }
+                    else if (kare >= 0) { kare = -1; n++; }
+                    yield return null;
+                }
+                sb.AppendLine(ad + " · vuruş " + n + " · raket başı ekranda x " + mn.x.ToString("F2") + "–" + mx.x.ToString("F2") + " y " + mn.y.ToString("F2") + "–" + mx.y.ToString("F2") + " · dışarıda " + disari + "/" + bak + " kare · fov " + root.cam.fieldOfView.ToString("F1"));
+                SabitDt = 0; botAcik = false; botVurus = .2f; root.AnaMenu(); yield return Bekle(8); File.WriteAllText(Path.Combine(dir, "boylar.txt"), sb.ToString());
+            }
+            Guvenli.test = false; Ayar.model = m0; Ayar.KOZ[Kozmetik.TIP] = t0; root.GorunumDegisti(); yield return Boyut(w0, h0);
         }
         IEnumerator TekrarTuru()
         {
@@ -62,7 +98,7 @@ namespace BirdieSmash.Game
             Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti();
             var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu;
             // ---- 1. sonuç kartı ----
-            foreach (var dl in new[] { "tr", "ja" })
+            foreach (var dl in new string[0])
             {
                 Ayar.dil = dl; var q = new Ilerleme(); for (int b = 0; b < 5; b++) q.tur[0][b] = 1; Ayar.ilerleme = q;
                 Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(0, 5);
@@ -82,7 +118,7 @@ namespace BirdieSmash.Game
             GameRoot.TekrarZorla = true; root.StartMatch(false, false, false); botAcik = true;
             {   // 2026-12-22 yayın kurgusu: her vuruş türünden bir tekrar (en çok 14 tekrar, 900 sn; r510: 300 sn'de yalnız ralli geldi, artık TekrarAvi eksik türe sayı kazandırır); silme, iki çekimin başı ve sonu
                 float t0 = Time.realtimeSinceStartup; var gorulen = new System.Collections.Generic.HashSet<string>(); int say = 0;
-                while (say < 14 && gorulen.Count < 4 && Time.realtimeSinceStartup - t0 < 900)
+                while (say < 14 && gorulen.Count < 3 && Time.realtimeSinceStartup - t0 < 900)
                 {
                     while (!root.TekrarAktif && root.ekran == Ekran.Oyun && Time.realtimeSinceStartup - t0 < 900) { TekrarAvi(gorulen); yield return null; }
                     SabitDt = 0; if (!root.TekrarAktif) break; say++;
@@ -91,7 +127,7 @@ namespace BirdieSmash.Game
                     if (!yeni) root.TekrarAtla();
                     else
                     {
-                        float[] es = { .02f, .2f, .36f, .55f, .75f, .92f }; int n = 0;
+                        float[] es = { .1f, .21f, .27f, .3f, .32f, .34f, .36f, .38f, .4f, .42f, .44f, .46f, .48f, .5f }; int n = 0;
                         foreach (var e in es)
                         {
                             float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < e && Time.realtimeSinceStartup - t1 < 60) yield return null;
@@ -108,8 +144,10 @@ namespace BirdieSmash.Game
             }
             SabitDt = 0; botVurus = .2f; botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
             File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
+            File.WriteAllText(Path.Combine(dir, "smac_gunluk.txt"), smacGunluk.ToString());
             yield return SevincCekimleri(sb); File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
             // ---- 3. patron girişi ----
+            if (File.Exists("/yok"))
             {
                 var q = new Ilerleme(); for (int b = 0; b < 6; b++) q.tur[0][b] = 1; for (int b = 0; b < 5; b++) q.tur[1][b] = 1; Ayar.ilerleme = q;
                 Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(1, 5);
@@ -131,6 +169,7 @@ namespace BirdieSmash.Game
                 PlayerPrefs.SetString("tuytop_rakip_giris", gor); Ayar.ilerleme = eski; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1;
             }
             File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
+            var bb = new StringBuilder("=== boylar\n"); yield return BoyTuru(bb); sb.Append(bb); File.WriteAllText(Path.Combine(dir, "tekrar.txt"), sb.ToString());
             rap.Append(sb);
         }
     }
