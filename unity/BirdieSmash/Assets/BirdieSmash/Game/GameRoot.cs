@@ -29,6 +29,14 @@ namespace BirdieSmash.Game
         // üste biner, maç başını uzatmaz. Antrenmanda ve öğretici maçta yok; sayı arasındaki duraklatmadan dönüşte yok (top yok).
         public const float GERI = 1.2f; public float geriT; public static bool geriKapali;   // geriKapali: yalnız ekran turu (kare sayımları geri sayımsız)
         PlayerView me, op, hk1, hk2; public ShuttleView shuttle; NetView net; public Sfx sfx; Hud hud; public Vitrin vitrin; public Afis afis; public Fx fx; public Yukleyici yukleyici;
+        // Uzak model (2026-12-22, Game/UzakAg.cs): canlı oyunda rakip ve hakemler sade ağla çizilir. Yakın kamera olan her yerde (maç girişi,
+        // tekrar, maç sonu sevinci) tam ağ; değişim çekimin kendi kesmesinde ya da figür uzaktayken olur.
+        public static bool UzakKapali;   // yalnız ekran turu: aynı rallide sade ağsız yük ölçülür
+        void UzakModel(bool cekimde)
+        {
+            bool u = !UzakKapali && ekran == Ekran.Oyun && !cekimde && !TekrarAktif && girisT <= 0 && match != null && !match.matchDone;
+            if (op != null) op.Uzak(u); if (hk1 != null) hk1.Uzak(u); if (hk2 != null) hk2.Uzak(u);
+        }
         // Sahnedeki iki oyuncu (SonIslem elipsleri; hakem yok).
         public void SahneOyunculari(System.Collections.Generic.List<PlayerView> l) { if (me != null) l.Add(me); if (op != null) l.Add(op); }
         public bool bekleyen;   // duraklatılmış maç ana menüde bekliyor (HTML ekran(): "Maça devam et")
@@ -1528,7 +1536,7 @@ namespace BirdieSmash.Game
             if (shake > .01f) { float tt = Time.unscaledTime * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
             GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); float kkay = camK; bool cekimde = false;
-            ZaferKamera(dt, ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde);
+            ZaferKamera(dt, ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde); UzakModel(cekimde);
             cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay);
         }
 

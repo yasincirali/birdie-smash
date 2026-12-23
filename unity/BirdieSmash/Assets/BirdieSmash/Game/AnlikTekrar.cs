@@ -47,7 +47,7 @@ namespace BirdieSmash.Game
             for (int i = 0; i < n; i++)
             {
                 var t = dugum[i]; if (t == null) { ak[o + i] = false; continue; }
-                p[o + i] = t.localPosition; q[o + i] = t.localRotation; ak[o + i] = go[i].activeSelf;
+                t.GetLocalPositionAndRotation(out p[o + i], out q[o + i]); ak[o + i] = go[i].activeSelf;
             }
         }
 
@@ -73,8 +73,8 @@ namespace BirdieSmash.Game
             {
                 var t = dugum[i]; if (t == null) continue;
                 bool e = ak[oa + i]; if (go[i].activeSelf != e) go[i].SetActive(e);
-                if (f <= 0) { t.localPosition = p[oa + i]; t.localRotation = q[oa + i]; }
-                else { t.localPosition = Vector3.Lerp(p[oa + i], p[ob + i], f); t.localRotation = Quaternion.Slerp(q[oa + i], q[ob + i], f); }
+                if (f <= 0) t.SetLocalPositionAndRotation(p[oa + i], q[oa + i]);
+                else t.SetLocalPositionAndRotation(Vector3.Lerp(p[oa + i], p[ob + i], f), Quaternion.Slerp(q[oa + i], q[ob + i], f));
             }
         }
         // Görünüm kökünün t zamanındaki yeri (2026-12-22, yayın kurgusu kamerayı kayıttan önceden çözer: Core/TekrarKurgu). Hiçbir
