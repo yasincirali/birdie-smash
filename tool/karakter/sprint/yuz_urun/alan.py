@@ -49,7 +49,7 @@ def beden(b):
 # ---- mimik alanları ----
 def sekiller(b='oyuncak'):
     from ortak import fbx, ad, KAR
-    _, r = fbx.load(KAR + b + '.fbx'); S = {}; n = len(kafa.model(b).geo['sp_yuz__deri']['V'])
+    _, r = fbx.load(KAR + b + '.fbx'); S = {}; n = len(kafa.bas(b)[0])
     for o in r.one('Objects').ch:
         if o.name == 'Geometry' and o.props[2] == 'Shape': d = np.zeros((n, 3)); d[o.one('Indexes').props[0].astype(int)] = kafa.X(o.one('Vertices').props[0].reshape(-1, 3).astype(float)); S[ad(o)] = d
     return S
