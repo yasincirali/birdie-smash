@@ -151,7 +151,7 @@ namespace BirdieSmash.Game
             Goster(0);
         }
         // Bütün yüzü örten şapkalar: rakipte bu sahnede takılmaz, atışmada göz ve ağız okunmalı (maçta takar). Senin şapkana dokunulmaz.
-        static readonly string[] YUZ_ORTEN = { "balkabagi", "hayalet", "sovalye" };
+        static readonly string[] YUZ_ORTEN = { "balkabagi", "hayalet", "sovalye", "simit", "ufo", "isik_tac" };   // son üçü başın çok üstünde süzülür: burada havada unutulmuş gibi duruyordu (r672)
         void Basti() { sars = 1; }
         void Tepin(bool sen, int ayak) { var p = sen ? ben : rakip; if (p != null) p.RekabetTepin(ayak); }
         // 2026-10-31 (Unity incelemesi Y2): afiş figürleri gölge düşürüyordu; afiş kamerası her çizimde bir gölge haritası
