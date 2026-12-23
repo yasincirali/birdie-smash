@@ -279,6 +279,7 @@ namespace BirdieSmash.Game
         {
             string ad = modelAdi ?? ""; if (!(ad == "kedi" || ad == "tavsan" || ad == "panda" || ad == "robot" || ad.StartsWith("hamambocegi"))) return;
             foreach (var r in model.GetComponentsInChildren<Renderer>(true)) if (Etiket(r.gameObject.name) == "govde") { var m = new Material(r.sharedMaterial); r.sharedMaterial = m; m.color = m.color * Color.Lerp(Color.white, forma * .5f, .6f); }
+            var km = mimik != null && mimik.yuz != null ? mimik.yuz.kapakMat : null; if (km != null) km.color = km.color * Color.Lerp(Color.white, forma * .5f, .6f);   // göz kapağı da koyu: kırparken parlak kapak görünüyordu
         }
         // Maskot kaşı (yalnız bu sahnede, ilk karede kurulur): çatık = iç uç aşağı, alay = tek kaş yukarı, korku = iç uç yukarı.
         Transform[] rkKas; bool rkKasBak;
