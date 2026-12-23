@@ -139,7 +139,7 @@ namespace BirdieSmash.Game
             var d = aks != null ? Oku(aks) : null; if (d != null) foreach (var p in Kose(d, beden, false, sapka)) Isle(g, p);
             izgara[k] = g; return g;
         }
-        static void Isle(float[] g, Vector3 p) { if (Mathf.Abs(p.x) >= IZ_W || Mathf.Abs(p.z) >= IZ_W) return; int i = Goz(p.x) * IZ + Goz(p.z); if (p.y > g[i]) g[i] = p.y; }
+        public static void Isle(float[] g, Vector3 p) { if (Mathf.Abs(p.x) >= IZ_W || Mathf.Abs(p.z) >= IZ_W) return; int i = Goz(p.x) * IZ + Goz(p.z); if (p.y > g[i]) g[i] = p.y; }
         static Vector3[] Kose(Veri d, string beden, bool bant, int sapka)
         {
             BedenOku(); var v = (Vector3[])d.v.Clone(); BedenVeri b = null; if (bedenler.Count > 0 && !bedenler.TryGetValue(beden, out b)) b = bedenler["oyuncak"];

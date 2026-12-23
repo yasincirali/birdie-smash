@@ -69,7 +69,8 @@ namespace BirdieSmash.Game
             }
             if (Var(sapka) && (yeniSapka == null || Var(hayvan) || !yeniSapka(cpk)))   // yenilenen şapkayı SapkaAg çizer (2026-12-23)
             {
-                var so = Kozmetik.Bul(Kozmetik.SAPKA, sapka); if (so != null && so.sacli && !Var(hayvan)) sk = cpk;
+                var so = Kozmetik.Bul(Kozmetik.SAPKA, sapka); if (cpk == kok && sapkaYer != null && !Var(hayvan)) sk = sapkaYer(kok);   // maskot: kendi baş yüzeyine (SapkaOturus.Maskot, 2026-12-23)
+                else if (so != null && so.sacli && !Var(hayvan)) sk = cpk;
                 if (so != null && so.sacli && sapka != "cp_bas")
                 {   // saçın ölçülmüş tepesine (karakter.json sac_model[].tepe; hayvan başında ve saçsız modelde kazıtılmış baş)
                     var se = Var(hayvan) ? null : Kozmetik.Bul(Kozmetik.SAC, sacId); if (se == null || se.tepe == null) se = Kozmetik.Bul(Kozmetik.SAC, "kel");

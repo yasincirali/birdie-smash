@@ -64,6 +64,28 @@ namespace BirdieSmash.Game
         // Halka (taç): çevredeki ortalama ile en yükseğin ortası; taç yuvarlak kalır.
         static float[] Halka(float[] h) { var o = new float[h.Length]; for (int j = 0; j < PO; j++) { float t = 0, m = -9; for (int i = 0; i < AZ; i++) { t += h[j * AZ + i]; m = Mathf.Max(m, h[j * AZ + i]); } for (int i = 0; i < AZ; i++) o[j * AZ + i] = .5f * t / AZ + .5f * m; } return o; }
 
+        // Eski ağlı şapkalar maskotta (2026-12-23, SapkaOturus.Uygula): başın üstten yükseklik haritası (SacAg.Izgara düzeni) ve enin Sprint'e oranı.
+        // Maskotun tepesi birim başta .09-.22, eski şapkanın çizildiği baş .95: boynuz, taç, tencere yarım baş yukarıda kalıyordu. İnsanda null.
+        static readonly Dictionary<string, KeyValuePair<float[], float>> maskot = new Dictionary<string, KeyValuePair<float[], float>>();
+        public static float[] Maskot(string beden, out float en)
+        {
+            en = 1; Bas b; if (beden == null || beden.StartsWith("oyuncak") || beden == "eski_kadin" || !BasOku() || !baslar.TryGetValue(beden, out b)) return null;
+            KeyValuePair<float[], float> k; if (maskot.TryGetValue(beden, out k)) { en = k.Value; return k.Key; }
+            var g = new float[SacAg.IZ * SacAg.IZ]; for (int i = 0; i < g.Length; i++) g[i] = -9;
+            for (int i = 0; i < 70; i++) for (int j = 0; j < 120; j++)
+            {
+                float po = i * .6f * Mathf.PI / 69, a = j * 2 * Mathf.PI / 120; var d = new Vector3(Mathf.Sin(po) * Mathf.Sin(a), Mathf.Cos(po), Mathf.Sin(po) * Mathf.Cos(a));
+                var p = MER + d * Ornek(b.R, d) + new Vector3(0, b.dy, 0); SacAg.Isle(g, p);
+            }
+            en = En(b.R) / En(R0); maskot[beden] = new KeyValuePair<float[], float>(g, en); return g;
+        }
+        // Tepeden .7 aşağıdaki yarıçapın çevre ortalaması
+        static float En(float[] R)
+        {
+            float t = 0; for (int i = 0; i < AZ; i++) for (int j = 0; j < PO; j++) { float po = j * PM / (PO - 1), r = R[j * AZ + i]; if (Mathf.Cos(po) * r < R[i] - .7f || j == PO - 1) { t += Mathf.Sin(po) * r; break; } }
+            return t / AZ;
+        }
+
         // yer: başa oturtulmuş düğüm (insanda PlayerView.SacOturt'lu cp_yer, maskotta birim baş). false: bu şapka yeni değil, eski yol çizsin.
         public static bool Kur(Transform yer, string id, Color forma, string beden, SacAg.Secim sac, bool sprintSac)
         {
