@@ -41,7 +41,7 @@ namespace BirdieSmash.EditorTools
         // 18 (2026-12-23, göz kapakları): Güçlü, Uzun, hamamböceği ve maskotların gövde ağında kırpma/kaş/bakış anahtarları (kapak.py).
         // 19 (2026-12-23, Güçlü ve Uzun ağzı): alt yüz yeniden örüldü, Sprint'in ağız katmanları ve ağız anahtarları (agiz_insan.py).
         // 30 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
-        // 35 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik); 31–34 başka işlere ayrılı.
+        // 35 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik), tek ağlı Güçlü ve Uzun'da çene ile boyun arası (GidiYumusat); 31–34 başka işlere ayrılı.
         public override uint GetVersion() { return 35; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
@@ -259,6 +259,7 @@ namespace BirdieSmash.EditorTools
         static void BoyunIsik(GameObject g)
         {
             SkinnedMeshRenderer bas = null, govde = null; foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { if (r.name == "sp_yuz__deri") bas = r; else if (r.name == "oy_govde__govde") govde = r; }
+            if (bas == null && govde != null && govde.sharedMesh != null && (g.name.StartsWith("oyuncak_guclu") || g.name.StartsWith("oyuncak_uzun"))) { GidiYumusat(g, govde); return; }
             if (bas == null || govde == null || bas.sharedMesh == null || govde.sharedMesh == null) return;
             Matrix4x4 bw = bas.transform.localToWorldMatrix, gw = govde.transform.localToWorldMatrix, gt = govde.transform.worldToLocalMatrix; Vector3[] bv = bas.sharedMesh.vertices, bn = bas.sharedMesh.normals;
             for (int i = 0; i < bv.Length; i++) { bv[i] = bw.MultiplyPoint3x4(bv[i]); bn[i] = bw.MultiplyVector(bn[i]).normalized; }
@@ -272,6 +273,42 @@ namespace BirdieSmash.EditorTools
                 n[i] = gt.MultiplyVector(Vector3.Lerp(gw.MultiplyVector(n[i]).normalized, bn[en], u)).normalized; say++;
             }
             if (say > 0) { m.normals = n; Debug.Log("Birdie Smash: boyun ışığı " + g.name + " · " + say + " köşe"); }
+        }
+        // Güçlü ve Uzun'da baş ile boyun tek ağ: çene altı aşağı, boyun öne bakıyor, geçiş tek sıra üçgende bitip tırtıklı bir çizgi çiziyordu.
+        // Baş–boyun birleşmesinden GIDI_PAY'a kadar olan köşelerin normali çevresinin ortalamasına yumuşar. Yaka ve biye ayrı parça, dokunulmaz.
+        const float GIDI_PAY = .06f / 1.75f, GIDI_S = .03f / 1.75f;
+        static void GidiYumusat(GameObject g, SkinnedMeshRenderer govde)
+        {
+            var m = govde.sharedMesh; var v = m.vertices; var n = m.normals; var w = m.boneWeights; var k = govde.bones; if (n.Length != v.Length || w.Length != v.Length) return; int b0 = -1, b1 = -1; for (int i = 0; i < k.Length; i++) if (k[i] != null) { if (k[i].name == "head") b0 = i; else if (k[i].name == "neck_01") b1 = i; }
+            if (b0 < 0 || b1 < 0) return; Matrix4x4 gw = govde.transform.localToWorldMatrix, gt = govde.transform.worldToLocalMatrix; var h = new float[v.Length]; var b = new float[v.Length];
+            for (int i = 0; i < v.Length; i++) { v[i] = gw.MultiplyPoint3x4(v[i]); n[i] = gw.MultiplyVector(n[i]).normalized; h[i] = Agirlik(w[i], b0); b[i] = Agirlik(w[i], b1); }
+            int say = GidiNormal(v, n, m.triangles, h, b); if (say == 0) return; for (int i = 0; i < n.Length; i++) n[i] = gt.MultiplyVector(n[i]).normalized;
+            m.normals = n; Debug.Log("Birdie Smash: gıdı ışığı " + g.name + " · " + say + " köşe");
+        }
+        static float Agirlik(BoneWeight w, int b) { return (w.boneIndex0 == b ? w.weight0 : 0) + (w.boneIndex1 == b ? w.weight1 : 0) + (w.boneIndex2 == b ? w.weight2 : 0) + (w.boneIndex3 == b ? w.weight3 : 0); }
+        static int GidiKok(int[] ata, int x) { while (ata[x] != x) x = ata[x] = ata[ata[x]]; return x; }
+        public static int GidiNormal(Vector3[] v, Vector3[] n, int[] t, float[] bas, float[] boyun)   // n yerinde değişir; değişen köşe sayısı
+        {
+            // aynı yerdeki köşeler (doku dikişi) tek düğüm; bağlı parçalar
+            var ilk = new System.Collections.Generic.Dictionary<long, int>(); var dugum = new int[v.Length]; var ata = new int[v.Length];
+            for (int i = 0; i < v.Length; i++) { ata[i] = i; long a = ((long)Mathf.RoundToInt(v[i].x * 1e5f) + 1000000) * 4000037L * 4000037L + ((long)Mathf.RoundToInt(v[i].y * 1e5f) + 1000000) * 4000037L + Mathf.RoundToInt(v[i].z * 1e5f) + 1000000; int d; if (!ilk.TryGetValue(a, out d)) ilk[a] = d = i; dugum[i] = d; }
+            for (int i = 0; i < t.Length; i += 3) for (int j = 1; j < 3; j++) ata[GidiKok(ata, dugum[t[i + j]])] = GidiKok(ata, dugum[t[i]]);
+            var say = new System.Collections.Generic.Dictionary<int, int>(); int en = -1; for (int i = 0; i < v.Length; i++) if (dugum[i] == i && bas[i] > .1f && boyun[i] > .1f) { int r = GidiKok(ata, i), c; say.TryGetValue(r, out c); say[r] = c + 1; if (en < 0 || c + 1 > say[en]) en = r; }
+            if (en < 0) return 0; var aday = new System.Collections.Generic.List<int>(); var ek = new System.Collections.Generic.List<int>(); var top = new Vector3[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (GidiKok(ata, dugum[i]) != en || bas[i] + boyun[i] <= .3f) continue; top[dugum[i]] += n[i];
+                if (dugum[i] == i) { aday.Add(i); if (bas[i] > .1f && boyun[i] > .1f) ek.Add(i); }
+            }
+            var yeni = new System.Collections.Generic.Dictionary<int, Vector3>(); foreach (int i in aday) top[i] = top[i].normalized;
+            foreach (int i in aday)
+            {
+                float d2 = float.MaxValue; foreach (int j in ek) d2 = Mathf.Min(d2, (v[j] - v[i]).sqrMagnitude); float u = Mathf.Clamp01(1 - Mathf.Sqrt(d2) / GIDI_PAY); if (u <= 0) continue; u = u * u * (3 - 2 * u); Vector3 o = Vector3.zero;
+                foreach (int j in aday) { float d = (v[j] - v[i]).sqrMagnitude; if (d < 9 * GIDI_S * GIDI_S) o += top[j] * Mathf.Exp(-d / (2 * GIDI_S * GIDI_S)); }
+                yeni[i] = Vector3.Lerp(top[i], o.normalized, u).normalized;
+            }
+            for (int i = 0; i < v.Length; i++) { Vector3 o; if (yeni.TryGetValue(dugum[i], out o)) n[i] = o; }
+            return yeni.Count;
         }
         void OnPostprocessModel(GameObject g)
         {
