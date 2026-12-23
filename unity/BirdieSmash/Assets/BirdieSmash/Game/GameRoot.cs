@@ -34,8 +34,8 @@ namespace BirdieSmash.Game
         public static bool UzakKapali;   // yalnız ekran turu: aynı rallide sade ağsız yük ölçülür
         void UzakModel(bool cekimde)
         {
-            bool u = !UzakKapali && ekran == Ekran.Oyun && !cekimde && !TekrarAktif && girisT <= 0 && match != null && !match.matchDone;
-            if (op != null) op.Uzak(u); if (hk1 != null) hk1.Uzak(u); if (hk2 != null) hk2.Uzak(u);
+            bool oyun = !UzakKapali && ekran == Ekran.Oyun && girisT <= 0 && match != null && !match.matchDone, u = oyun && !cekimde && !TekrarAktif; int h = u ? 2 : oyun ? 1 : 0;
+            if (me != null) me.Sade(u ? 1 : 0); if (op != null) op.Uzak(u); if (hk1 != null) hk1.Sade(h); if (hk2 != null) hk2.Sade(h);
         }
         // Sahnedeki iki oyuncu (SonIslem elipsleri; hakem yok).
         public void SahneOyunculari(System.Collections.Generic.List<PlayerView> l) { if (me != null) l.Add(me); if (op != null) l.Add(op); }
