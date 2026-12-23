@@ -75,6 +75,8 @@ namespace BirdieSmash.Game
             if (kip == "sapka") { yield return SapkaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: şapkalar (Game/EkranTuruSirt.cs)
             if (kip == "msapka") { yield return MaskotSapkaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: bütün şapkalar yedi maskotta (Game/EkranTuruSirt.cs)
             if (kip == "kalan49") { yield return Kalan49Turu(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: son 49 ürün, yedi ekran boyu
+            if (kip == "yeni8y") { yield return Yeni8YuzTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
+            if (kip == "yeni8") { yield return Yeni8Turu(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: yenilenen sekiz skin (Game/EkranTuruYeni8.cs)
             if (kip == "utablo") { yield return UrunTabloTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: sırt, kol ve bel ürünleri 11 bedende (EkranTuruSirt.cs)
             if (kip == "urunboy") { yield return UrunBoyTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: ürünler altı ekran boyunda (Game/EkranTuruSirt.cs)
             if (kip == "ayk") { yield return AykTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: ayakkabılar (Game/EkranTuruSirt.cs)
