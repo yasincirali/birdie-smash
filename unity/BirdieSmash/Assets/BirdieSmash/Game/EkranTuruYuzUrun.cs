@@ -93,10 +93,10 @@ namespace BirdieSmash.Game
                 foreach (var y in new[] { "gunes", "noel_sakal", "dalgic", "kalin_kas" }) { ui.KarakterDene(Kozmetik.YUZ, y); yield return Bekle(60); root.vitrin.a = 25; yield return Bekle(6); yield return Cek("yu_dolap_" + y); }
                 ui.DolapSonaKaydir(); ui.KarakterDene(Kozmetik.YUZ, "yok"); ui.KarakterDene(Kozmetik.BIYIK, "pos_biyik"); yield return Bekle(60); yield return Cek("yu_dolap_pos_biyik"); Ayar.reduce = rd0; Ayar.reduceSecim = rs0; Ayar.dil = d0; ui.Kirlet();
             }
-            foreach (var k in new[] { new[] { "atlet", "sprint", "pos_biyik", "gunes" }, new[] { "kadin", "atkuyrugu", "yok", "noel_sakal" } })
+            foreach (var k in new[] { new[] { "atlet", "sprint", "pos_biyik", "gunes" }, new[] { "kadin", "atkuyrugu", "yok", "noel_sakal" }, new[] { "atlet", "kisa", "krema_biyik", "kecisakal" } })
             {
                 Ayar.KOZ[Kozmetik.TIP] = k[0]; Ayar.KOZ[Kozmetik.SAC] = k[1]; Ayar.KOZ[Kozmetik.BIYIK] = k[2]; Ayar.KOZ[Kozmetik.YUZ] = k[3]; Ayar.KOZ[Kozmetik.SAPKA] = "yok";
-                root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("yu_mac_" + k[0] + "_1"); yield return Bekle(90); yield return Cek("yu_mac_" + k[0] + "_2"); botAcik = false; root.AnaMenu(); yield return Bekle(10);
+                root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("yu_mac_" + k[0] + "_" + k[3] + "_1"); yield return Bekle(90); yield return Cek("yu_mac_" + k[0] + "_" + k[3] + "_2"); botAcik = false; root.AnaMenu(); yield return Bekle(10);
             }
             foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value; Ayar.model = m0;
         }
