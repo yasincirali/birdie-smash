@@ -280,7 +280,7 @@
 .renk { flex-grow: 1; flex-basis: 20%; min-width: 44px; height: 44px; margin: 3px; border-radius: 12px; border-width: 1px; border-color: rgba(255, 255, 255, 0.25); align-items: center; justify-content: center; }
 .renk--secili { border-width: 3px; border-color: var(--sun); }
 /* 2026-12-22 forma deseni karosu: formanın 96 × 68 küçük resmi; renk karosu gibi yayılmaz (son karo satırı kaplamasın), resim esnemez */
-.renk--forma { flex-grow: 0; flex-basis: 23%; height: 72px; background-size: contain; background-position: center top; background-repeat: no-repeat; }
+.renk--forma { flex-basis: 22%; min-width: 72px; max-width: 96px; height: 72px; background-size: contain; background-position: center top; background-repeat: no-repeat; }
 .yuva { padding: 12px; }
 .yuva-satir { flex-direction: row; align-items: center; margin: 0; flex-wrap: nowrap; }
 .yuva-sol { flex-grow: 1; flex-shrink: 1; margin-right: 10px; }
@@ -552,11 +552,13 @@
 .isik-sol { position: absolute; left: -120px; top: -80px; width: 300px; height: 300px; }
 .isik-sag { position: absolute; right: -120px; top: -80px; width: 300px; height: 300px; }
 .afis { position: absolute; left: 0; right: 0; top: 8%; height: 54%; }
-.vs { position: absolute; left: 55%; top: 31%; -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); font-size: 44px; color: var(--tx);
-      text-shadow: 0 0 12px rgba(255, 201, 60, 0.85); -unity-text-outline-width: 0; translate: -50% -50%; }
+.vs { position: absolute; left: 50%; top: 24%; -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); font-size: 120px; color: var(--tx);
+      margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-center; -unity-text-outline-width: 0; translate: -50% -50%; }
+.afis-zemin { position: absolute; left: 0; right: 0; top: 0; height: 40%; }
 .buyuk-yazi .afis { opacity: 0.45; }
 .buyuk-yazi .vs { display: none; }
-.oyna-sahne { min-height: 140px; }
+.oyna-sahne { min-height: 290px; }   /* 2026-12-22 rekabet sahnesi: figürler büyüsün; Maça başla ve iki mod kartı 390 × 845'te hâlâ ilk ekranda */
+.oyna-sahne--bos { min-height: 140px; }   /* ilk açılış: afiş yok */
 .buyuk-yazi .oyna-sahne { min-height: 60px; }
 
 /* yayın plakası (a-plate): doku Ikonlar.Plaka (3 köşe yuvarlak, sağ alt kesik), 9 dilim */
@@ -1788,7 +1790,7 @@
 /* alt sekme çubuğu: tam genişlik koyu lacivert; seçili sekme limon üst çizgi + beyaz kalın ad (UiKok HepsiniKur) */
 .sekme-cubugu--k3, .kisa .sekme-cubugu--k3 { margin: 0; padding: 4px 4px 4px 4px; border-radius: 0; border-width: 0; border-top-width: 1px; border-bottom-width: 0;
     border-top-color: rgba(255, 255, 255, 0.08); background-color: var(--sekme-zemin); background-image: none; }
-.genis .sekme-cubugu--k3 { width: auto; max-width: none; }
+.genis .sekme-cubugu--k3 { width: auto; max-width: none; align-self: stretch; }   /* 2026-12-22 (r599 820×1180): eski yüzen çubuğun ".genis { align-self: center }" kuralı kalıyordu, genişlik auto + ortalama çubuğu içeriği kadar daraltıyor, flex-basis 0 sekmeler tek simgeye çöküyordu */
 .sekme-cubugu--k3 .sekme, .kisa .sekme-cubugu--k3 .sekme { flex-grow: 1; flex-shrink: 1; flex-basis: 0; width: auto; min-height: 48px; margin: 0 2px; padding: 4px 0 2px 0;
     flex-direction: column; justify-content: center; align-items: center; border-width: 0; border-bottom-width: 0; border-radius: 10px; background-color: rgba(0, 0, 0, 0); }
 .sekme-cubugu--k3 .sekme--secili { background-color: rgba(255, 255, 255, 0.05); }
@@ -2050,6 +2052,28 @@
    eski yüzde yerleşimine (üstten %8, boy %54) bırakıyordu: iki figür plakanın, "Maça başla"nın arkasına iniyordu. Sahne kısa
    ekranda da afişin sığacağı kadar (150 px; figür ~normal ekrandaki boyda), alttaki kutucuklar kaydırmaya iner. İlk açılışta
    (afiş yok, marka var) eski 72 px. Uzun ekran ve büyük yazı değişmez. */
-.kisa .oyna-sahne { min-height: 150px; }
+.kisa .oyna-sahne { min-height: 176px; }   /* rekabet sahnesi: ayaklar plakanın üstünde kalsın */
 .kisa .oyna-sahne--bos { min-height: 72px; }
 .buyuk-yazi .oyna-sahne { min-height: 60px; }
+/* 2026-12-23 (r661 430×932): Dolap yuvasında "Ayakkabı" 12 pt'de 52 px, yuvanın içi 52 px'ten darken iki satıra bölünüyordu.
+   Yan dolgu 4 → 2 ve etiket yuva genişliğinde (SozcukSigdir ölçüsü kabın genişliğinden alınsın; yazı ortalı kalır). */
+.dolap-yuva { padding-left: 2px; padding-right: 2px; }
+.dolap-yuva--hareket { padding-left: 12px; padding-right: 12px; }
+.dolap-yuva-yazi { align-self: stretch; }
+/* 2026-12-23: üst çubuktaki seviye şeridinin izi mürekkep (#1B2340) lacivert şerit (#092761) üstünde ≈1,1:1 kalıyordu, boş kısım
+   görünmüyordu. İz açık lacivert: şeride karşı ≈2,7:1, limon dolgu ize karşı ≈3,9:1. */
+.ust-serit .ust-xp { background-color: #4F6BAE; }
+/* 2026-12-23 (r739, iPad 744/820/1024 Dolap: "Hamamböceği" 11 pt'de de 72 birim, sarılan çipin içi 64–71): sarılan çipte yan iç
+   boşluk 10 → 4; tek sözcük sığar, harf ortasından bölünmez (seçili "Oyuncak 3B" ✓ ile de). */
+.cip.cip--sar { padding-left: 4px; padding-right: 4px; }
+.cip--sar .cip-tik { margin-right: 3px; }
+/* 2026-12-23 Dolap deneme şeridi dar çekmecede (iPad yan paneli, 320 pt): satın alma düğmesi tam genişlik, Bırak altında tam genişlik.
+   ".satir.arali.deneme-cubuk-dugmeler" üç sınıflı kurallar (büyük yazı) gibi yazıldı, yoksa ".satir.arali" yön kuralı ezer. */
+.deneme-cubuk--dar .satir.arali.deneme-cubuk-dugmeler { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+.deneme-cubuk--dar .deneme-cubuk-al { margin-right: 0; margin-bottom: 6px; flex-grow: 0; flex-shrink: 0; }
+.deneme-cubuk--dar .deneme-birak { min-width: 0; }
+.genis .deneme-cubuk { margin-left: 8px; margin-right: 8px; }
+/* 2026-12-23 (r777/r776 SE 375×667 ve 320×568: deneme şeridi sekme çubuğunun altında kalıyordu): kısa ekranda vitrin %50 + çekmecenin
+   en az yükseklikleri (tutamak, kategori, liste 96, şerit) sayfadan uzundu. Kısa ekranda listenin en az yüksekliği yok; liste kalan
+   yeri doldurur, şerit hep görünür. */
+.kisa .dolap .soyunma-kaydir { min-height: 0; }

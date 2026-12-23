@@ -35,8 +35,11 @@ namespace BirdieSmash.EditorTools
         // 6: forma ağına desen UV'si (OnPostprocessModel). 7–8: ön yönü düzeltmesi (8: kemik ölçütü).
         // 9 (2026-11-29, yasin: "boyutu küçültebiliyor muyuz"): paylaşım geri açıldı; donmanın nedeni kök nesne adıydı (PlayerView.KlipleriBagla).
         // 10 (2026-12-21, Sprint III taban model): sp_*__forma ağlarının UV0'ı boya atlasını gösterir; desen UV'si UV2'ye yazılır.
-        // 14 (2026-12-22, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
-        public override uint GetVersion() { return 14; }
+        // 11 (2026-12-22, yüz mimikleri): şekil anahtarları içe alınır (Sprint yüzü, tool/karakter/sprint/mimik.py); şekil normali alınmaz
+        // (katmanlar yüzeyde kayar, taban normali yeter; bellek).
+        // 14 (2026-12-22, akıcılık): büyük deri ağlarının sade hâli (uzak model) içe aktarımda üretilir (UzakUret, Editor/AgSade).
+        // 30 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
+        public override uint GetVersion() { return 30; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -60,7 +63,7 @@ namespace BirdieSmash.EditorTools
             mi.animationRotationError = .2f; mi.animationPositionError = .2f; mi.animationScaleError = .2f;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard; mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.useFileScale = true; mi.globalScale = 1;
-            mi.importBlendShapes = false; mi.importCameras = false; mi.importLights = false;
+            mi.importBlendShapes = true; mi.importBlendShapeNormals = ModelImporterNormals.None; mi.importCameras = false; mi.importLights = false;
             mi.meshCompression = ModelImporterMeshCompression.Low;
             var meta = MetaOku(); if (meta != null && PaylasilanKlip(meta)) mi.importAnimation = false;
         }
@@ -88,6 +91,45 @@ namespace BirdieSmash.EditorTools
             }
             mi.clipAnimations = arr;
         }
+
+        // Uzak model: 600 üçgenden büyük her deri ağının %30 üçgenli hâli, alt varlık olarak FBX'in yanına eklenir ve kökteki UzakAg'a bağlanır
+        // (Game/UzakAg.cs). Raket ve küçük parçalar tam kalır; yüz de (sp_yuz ve şekil
+        // anahtarı olan her ağ): mimik anahtarları sadeleşen ağda kaybolur, göz kapağı ile dudak en az üçgenle bile okunmalı.
+        // Yüzü ayrı ağda olmayan modelde (maskotlar, Güçlü, Uzun) başı taşıyan gövde de tam kalır: göz kapağı parçaları o yüzeye göre durur. Köşeler kaynaktan kopya: yer, normal, teğet, UV, UV2, renk, kemik ağırlığı.
+        const int UZAK_EN_AZ = 600; const float UZAK_ORAN = .3f;
+        static bool BasTasir(SkinnedMeshRenderer r)
+        {
+            var bw = r.sharedMesh.boneWeights; var k = r.bones; int n = 0; if (bw.Length == 0) return false;
+            foreach (var b in bw) { var t = b.boneIndex0 < k.Length ? k[b.boneIndex0] : null; if (t != null && (t.name.StartsWith("head") || t.name.StartsWith("neck"))) n++; }
+            return n * 10 >= bw.Length;
+        }
+        void UzakUret(GameObject g)
+        {
+            bool ayriYuz = false; foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.name.StartsWith("sp_yuz")) ayriYuz = true;
+            var tam = new System.Collections.Generic.List<Mesh>(); var uzak = new System.Collections.Generic.List<Mesh>(); int t0 = 0, t1 = 0;
+            foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = r.sharedMesh; if (m == null || tam.Contains(m) || m.blendShapeCount > 0 || m.name.Contains("yuz") || r.name.Contains("yuz")) continue; if (!ayriYuz && !r.name.StartsWith("sac_") && BasTasir(r)) continue; int biye = r.name.StartsWith("oy_govde") && m.subMeshCount > r.sharedMaterials.Length ? 1 : 0; var alt = new int[m.subMeshCount - biye][]; int top = 0; for (int s = 0; s < alt.Length; s++) { if (m.GetTopology(s) != MeshTopology.Triangles) { top = 0; break; } alt[s] = m.GetTriangles(s); top += alt[s].Length / 3; }
+                if (top < UZAK_EN_AZ) continue;
+                var v = m.vertices; var yer = new float[v.Length * 3]; for (int i = 0; i < v.Length; i++) { yer[i * 3] = v[i].x; yer[i * 3 + 1] = v[i].y; yer[i * 3 + 2] = v[i].z; }
+                var bw = m.boneWeights; int[] kemik = null; if (bw.Length == v.Length) { kemik = new int[v.Length]; for (int i = 0; i < v.Length; i++) kemik[i] = bw[i].boneIndex0; }
+                var yeni = AgSade.Sade(yer, kemik, alt, UZAK_ORAN);
+                if (biye > 0)
+                {   // sırt biyesi (BiyeUv) gövde üçgenlerinin eşidir: sade gövdeden yeniden toplanır; iki kopya birlikte sadeleşseydi biye hiç seyrelmez, pay gövdeden kesilirdi
+                    var u2 = m.uv2; var bt = new System.Collections.Generic.List<int>(); foreach (var d in yeni) for (int i = 0; i < d.Length; i += 3) if (u2[d[i]].x >= 0 && u2[d[i + 1]].x >= 0 && u2[d[i + 2]].x >= 0) { bt.Add(d[i]); bt.Add(d[i + 1]); bt.Add(d[i + 2]); }
+                    System.Array.Resize(ref yeni, yeni.Length + 1); yeni[yeni.Length - 1] = bt.ToArray();
+                }
+                var no = new int[v.Length]; for (int i = 0; i < no.Length; i++) no[i] = -1; var kul = new System.Collections.Generic.List<int>();
+                foreach (var d in yeni) for (int i = 0; i < d.Length; i++) { if (no[d[i]] < 0) { no[d[i]] = kul.Count; kul.Add(d[i]); } d[i] = no[d[i]]; }
+                var u = new Mesh { name = m.name + "_uzak" }; u.vertices = Sec(v, kul); if (m.normals.Length == v.Length) u.normals = Sec(m.normals, kul); if (m.tangents.Length == v.Length) u.tangents = Sec(m.tangents, kul);
+                if (m.uv.Length == v.Length) u.uv = Sec(m.uv, kul); if (m.uv2.Length == v.Length) u.uv2 = Sec(m.uv2, kul); if (m.colors32.Length == v.Length) u.colors32 = Sec(m.colors32, kul);
+                if (bw.Length == v.Length) u.boneWeights = Sec(bw, kul); u.bindposes = m.bindposes; u.subMeshCount = yeni.Length; int son = 0; for (int s = 0; s < yeni.Length; s++) { u.SetTriangles(yeni[s], s, false); son += yeni[s].Length / 3; }
+                u.bounds = m.bounds; MeshUtility.Optimize(u); MeshUtility.SetMeshCompression(u, ModelImporterMeshCompression.Low); context.AddObjectToAsset(u.name, u); tam.Add(m); uzak.Add(u); t0 += top; t1 += son;
+            }
+            if (tam.Count == 0) return; var b = g.AddComponent<BirdieSmash.Game.UzakAg>(); b.tam = tam.ToArray(); b.uzak = uzak.ToArray();
+            Debug.Log("Birdie Smash: uzak model " + Path.GetFileNameWithoutExtension(assetPath) + " · " + tam.Count + " ağ · üçgen " + t0 + " → " + t1);
+        }
+        static T[] Sec<T>(T[] a, System.Collections.Generic.List<int> no) { var o = new T[no.Count]; for (int i = 0; i < o.Length; i++) o[i] = a[no[i]]; return o; }
 
         // Forma deseni yerleşimi (2026-12-22): desen dokusu (Resources/karakter/forma_<desen>, 2:1) tek yerleşimi paylaşır, bütün modellerin forma
         // ağı onu UV2'den okur (Birdie/Forma). UV0'a dokunulmaz. Aynı eşlemenin üretim yanı: tool/karakter/forma/yerlesim.py; biri değişirse ikisi.
@@ -211,14 +253,24 @@ namespace BirdieSmash.EditorTools
         void OnPostprocessModel(GameObject g)
         {
             if (!Karakter()) return;
-            Vector3 ayak = Vector3.zero; int ayakN = 0;
-            foreach (var t in g.GetComponentsInChildren<Transform>(true))
+            // Ön yönü ayak → parmak kemiğinden, BAĞLANMA pozunda: dosyadaki kemik düğümleri kliplerin ilk karesinde durabiliyor (yeni maskot dosyalarında
+            // ayaklar yana dönüktü, desenin önü yana kayıyordu: r712).
+            Vector3 ayak = Vector3.zero; int ayakN = 0; var ag = g.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach (var r in ag)
             {
-                string n = t.name.ToLowerInvariant(); if (n.Contains("__") || !n.Contains("foot") || n.Contains("ik") || n.Contains("roll")) continue;
-                foreach (Transform ch in t) { string cn = ch.name.ToLowerInvariant(); if (cn.Contains("toe") || cn.Contains("ball")) { var d = ch.position - t.position; d.y = 0; if (d.sqrMagnitude > 1e-8f) { ayak += d.normalized; ayakN++; } break; } }
+                var ke = r.bones; var bp = r.sharedMesh != null ? r.sharedMesh.bindposes : null; if (bp == null || bp.Length != ke.Length) continue;
+                for (int i = 0; i < ke.Length; i++)
+                {
+                    if (ke[i] == null) continue; string n = ke[i].name.ToLowerInvariant(); if (!n.Contains("foot") || n.Contains("ik") || n.Contains("roll")) continue;
+                    for (int j = 0; j < ke.Length; j++)
+                    {
+                        if (ke[j] == null || ke[j].parent != ke[i]) continue; string cn = ke[j].name.ToLowerInvariant(); if (!cn.Contains("toe") && !cn.Contains("ball")) continue;
+                        var w = r.transform.localToWorldMatrix; Vector3 d = w.MultiplyPoint3x4(bp[j].inverse.MultiplyPoint3x4(Vector3.zero)) - w.MultiplyPoint3x4(bp[i].inverse.MultiplyPoint3x4(Vector3.zero)); d.y = 0; if (d.sqrMagnitude > 1e-8f) { ayak += d.normalized; ayakN++; } break;
+                    }
+                }
+                if (ayakN > 0) break;
             }
             Vector3 ileri = ayakN > 0 && ayak.sqrMagnitude > 1e-6f ? ayak.normalized : Vector3.back; var olcu = new Olcu(); int forma = 0, biye = 0;
-            var ag = g.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             foreach (var r in ag) if (r.sharedMesh != null && r.name.StartsWith("sp_tisort")) olcu = GovdeOlc(r.sharedMesh, r.transform.localToWorldMatrix, ileri);
             foreach (var r in ag)
             {
@@ -227,7 +279,8 @@ namespace BirdieSmash.EditorTools
                 else if (olcu.var && r.name.StartsWith("oy_govde")) biye += BiyeUv(m, w, ileri, olcu);
                 else if (r.name.EndsWith("_forma__forma")) { MaskotUv(r, ileri); forma++; }
             }
-            if (forma > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + forma + " forma ağı · sırt biyesi " + biye + " köşe · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ")" : "-Z"));
+            UzakUret(g);
+            if (forma > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + forma + " forma ağı · sırt biyesi " + biye + " köşe · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ") " + ileri.ToString("F2") : "-Z"));
         }
     }
 }

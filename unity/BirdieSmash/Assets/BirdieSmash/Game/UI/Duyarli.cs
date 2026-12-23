@@ -87,12 +87,16 @@ namespace BirdieSmash.Game
         {
             var sahne = oynaSahne; if (afisImg == null || vsYazi == null || sahne == null || sahne.panel == null || zemin == null) return;
             var z = zemin.worldBound; if (float.IsNaN(z.width) || z.width <= 1) return;
-            float ustAlt = (ust.resolvedStyle.display == DisplayStyle.None ? z.y : ust.worldBound.yMax) - z.y, plaka = sahne.worldBound.yMax - z.y, A = plaka - ustAlt;
+            float ustAlt = (ust.resolvedStyle.display == DisplayStyle.None ? z.y : ust.worldBound.yMax) - z.y, plaka = sahne.worldBound.yMax - z.y;
+            // Plaka sahnenin altına biner (USS .plaka--sahne eksi üst boşluk): sınır onun gerçek üst kenarı, platformun ön yayı kadar da pay.
+            // r587: ayaklar ve halka "Sıradaki maç" satırının üstündeydi.
+            var pl = sahne.parent != null && sahne.parent.IndexOf(sahne) + 1 < sahne.parent.childCount ? sahne.parent[sahne.parent.IndexOf(sahne) + 1] : null; if (pl != null && pl.worldBound.height > 1) plaka = Mathf.Min(plaka, pl.worldBound.yMin - z.y);
+            plaka -= .04f * (plaka - ustAlt); float A = plaka - ustAlt;
             var rt = root.afis != null ? root.afis.rt : null; float asp = rt != null && rt.height > 0 ? (float)rt.width / rt.height : .856f;
             if (K >= 1.35f || A < 120 || float.IsNaN(A))
             {   // büyük yazıda içerik kayar, afiş soluk süs (USS .buyuk-yazi): eski yüzde yerleşimi
                 afisImg.style.left = StyleKeyword.Null; afisImg.style.right = StyleKeyword.Null; afisImg.style.top = StyleKeyword.Null; afisImg.style.width = StyleKeyword.Null; afisImg.style.height = StyleKeyword.Null;
-                vsYazi.style.left = StyleKeyword.Null; vsYazi.style.top = StyleKeyword.Null; vsYazi.style.fontSize = StyleKeyword.Null; return;
+                vsYazi.style.left = StyleKeyword.Null; vsYazi.style.top = StyleKeyword.Null; vsYazi.style.fontSize = StyleKeyword.Null; if (rzOlcek != 0) { rzOlcek = 0; if (afisZemin != null) afisZemin.MarkDirtyRepaint(); } return;
             }
             asp = 640f / 748f;   // ölçek kutusu: figür boyu bu kutunun yüksekliğinden (eski yerleşimle aynı)
             float h = A / (1 - AFIS_ALT_PAY), w = h * asp; if (w > z.width) { w = z.width; h = w / asp; }
@@ -109,13 +113,16 @@ namespace BirdieSmash.Game
             if (root.afis != null)
             {   // RT kutunun ekran pikseli boyunda (panel birimi × ekran/panel oranı)
                 float pp = doc.rootVisualElement.layout.width > 1 ? Screen.width / doc.rootVisualElement.layout.width : 1;
-                root.afis.Cozunurluk(H * pp, w / H); root.afis.UstPay(ek / h); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;
+                root.afis.Cozunurluk(H * pp, w / H); root.afis.UstPay(ek / h); root.afis.UstSinir = 1 - Mathf.Clamp01((ustAlt - ust_) / H); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;
             }
-            float hs = h; h = H;   // VS yazı boyu ölçek kutusundan (hs), konum uzamış kutudan (h)
-            // VS: iki figürün arasındaki nokta (Afis.VsNokta, 26 Kas), boyu kutuyla (438 birimde 44). Yazı kendi ortasından konur
-            // (USS translate -50% -50%): yazı boyu ve dil değişse de orta nokta figürlerin arasında kalır.
-            var vn = root.afis != null ? root.afis.VsNokta() : new Vector2(.55f, .426f);
-            vsYazi.style.left = sol + vn.x * w; vsYazi.style.top = ust_ + vn.y * h; vsYazi.style.fontSize = Mathf.Round(44 * Mathf.Clamp(hs / 438f, .75f, 1.1f));
+            // Zemin kutuyla aynı dikdörtgeni paylaşır; ölçüler ölçek kutusundan (h). VS figürlerin arkasında, baş hizasında; boyu
+            // figürle büyür. Yazı kendi ortasından konur (USS translate -50% -50%).
+            if (afisZemin != null)
+            {
+                afisZemin.style.left = sol; afisZemin.style.top = ust_; afisZemin.style.width = w; afisZemin.style.height = H;
+                if (Mathf.Abs(rzUst - ek) > .5f || Mathf.Abs(rzOlcek - h) > .5f || Mathf.Abs(rzTepe - (ustAlt - ust_)) > .5f) { rzUst = ek; rzOlcek = h; rzTepe = ustAlt - ust_; afisZemin.MarkDirtyRepaint(); }
+            }
+            vsYazi.style.left = sol + w / 2; vsYazi.style.top = ust_ + ek + .27f * h; vsYazi.style.fontSize = Mathf.Round(.4f * h);
         }
 
         // ---- 4) alt sayfanın birincil eylemi: kaydırmanın dışında, dipte sabit ----
@@ -164,7 +171,7 @@ namespace BirdieSmash.Game
                         // harf harf böler; yükseklik sığdığı için "kesik" yakalamıyordu.
                         if (l.resolvedStyle.whiteSpace != WhiteSpace.NoWrap)
                         {
-                            string uzun = ""; foreach (var sz in l.text.Split(' ', '\n')) if (sz.Length > uzun.Length) uzun = sz;
+                            string uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz;   // 2026-12-23: Tayca U+200B ve tire de sözcük sınırı (SozcukSigdir ile aynı)
                             if (uzun.Length > 1) { var mw = l.MeasureTextSize(uzun, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); if (mw.x > cw + 2) Sorun(sb, ref sorun, "sözcük bölünüyor \"" + uzun + "\" " + mw.x.ToString("F0") + ">" + cw.ToString("F0"), Ad(v), r); }
                         }
                     }
