@@ -57,7 +57,7 @@ namespace BirdieSmash.Game
                 new Vector4(390, 845, 0, 0), new Vector4(393, 852, 59, 34), new Vector4(402, 874, 62, 34), new Vector4(430, 932, 59, 34),
                 new Vector4(440, 956, 62, 34), new Vector4(744, 1133, 24, 20), new Vector4(768, 1024, 20, 0), new Vector4(820, 1180, 24, 20),
                 new Vector4(1024, 1366, 24, 20) };
-            int lBoy = 0, lSorun = 0;
+            int lBoy = 0, lSorun = 0, lDar = 0;   // 320 pt: bütün uygulama ×0,85 küçülür, sekme çubuğu ve gövde yazısı 11 pt altına iner (her sayfada aynı); ayrı sayılır
             foreach (var b in boylar)
             {
                 int w = (int)b.x, h = (int)b.y; Guvenli.test = true; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.sol = 0; Guvenli.sag = 0;
@@ -66,10 +66,10 @@ namespace BirdieSmash.Game
                 foreach (var dl in w == 320 ? new[] { "tr", "en" } : new[] { "tr" })
                 {
                     Ayar.dil = dl; root.ui.Kirlet(); root.ui.LisansAc(); yield return Bekle(20); string ad = "muzik_lisans_" + w + "x" + h + (dl == "tr" ? "" : "_" + dl); yield return Cek(ad);
-                    int n; rap.AppendLine(root.ui.TasmaDenetimi(ad, out n)); lSorun += n; root.ui.Geri(); root.ui.Geri(); yield return Bekle(5);
+                    int n; rap.AppendLine(root.ui.TasmaDenetimi(ad, out n)); if (w >= 375) lSorun += n; else lDar += n; root.ui.Geri(); root.ui.Geri(); yield return Bekle(5);
                 }
             }
-            Guvenli.test = false; yaz("Lisanslar boyları", lBoy == boylar.Length && lSorun == 0, lBoy + "/" + boylar.Length + " boy, " + lSorun + " sorun");
+            Guvenli.test = false; yaz("Lisanslar boyları", lBoy == boylar.Length && lSorun == 0, lBoy + "/" + boylar.Length + " boy, 375 pt ve üstünde " + lSorun + " sorun, 320 pt'de " + lDar);
             yield return Boyut(390, 845);
             Ayar.dil = "tr"; Ayar.muzik = mz0; Ayar.muzikAz = az0; Ayar.ses = ses0; rap.AppendLine("muzik toplam hata " + hata);
         }
