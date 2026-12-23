@@ -26,7 +26,11 @@ def sapka_ekle(s,M,u,sp,sac,t,dy=0.,forma=FORMA):
         if m.any(): s.ekle(W,T[m],U,u.C,u.Nn,r,u.parlak,q)
     return W
 def sahne(ad,t,sac,f=None,u=None,raket=False,dy=0.):
-    m=model(t); f=m.idle if f is None else f; s=Sahne(); spr=t in INSAN and sac_sec(sac,ad)[2]; figur(s,t,f,sac='sprint' if spr else 'kel',raket=raket,gizle=tuple(a for a in m.geo if a.endswith('__kulak'))); M=kemik(m,'head',f)@bas_cerceve(t); sac_ekle(s,M,ad,sac,t); W=sapka_ekle(s,M,u or yap(ad),ad,sac,t,dy); return s,M,W
+    m=model(t); f=m.idle if f is None else f; s=Sahne(); spr=t in INSAN and sac_sec(sac,ad)[2]; tz=tuysuz(m) if t=='tuycuk' and ad not in TUY_KALIR else None; T0=tz and m.geo[tz[0]]['T']
+    if tz: m.geo[tz[0]]['T']=tz[1]
+    figur(s,t,f,sac='sprint' if spr else 'kel',raket=raket,gizle=tuple(a for a in m.geo if a.endswith('__kulak')));
+    if tz: m.geo[tz[0]]['T']=T0
+    M=kemik(m,'head',f)@bas_cerceve(t); sac_ekle(s,M,ad,sac,t); W=sapka_ekle(s,M,u or yap(ad),ad,sac,t,dy); return s,M,W
 VERI=json.load(open(os.path.join(AKS,'..','..','veri','karakter.json'))); SAPK={x['id']:x for x in VERI['sapka'] if 'id' in x}; KEL=[x for x in VERI['sac_model'] if x.get('id')=='kel'][0]
 MAS=['panda','kedi','tavsan','robot','tuycuk','hamambocegi','hamambocegi_erkek']
 from importlib.machinery import SourceFileLoader as L

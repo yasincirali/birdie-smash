@@ -4,8 +4,8 @@
 #   baş (pay 0)  : saç şapkanın altında yatar (SacAg kip 1), yalnız bedenin farkı eklenir
 #   saç (pay 1)  : bant ve kulak: takılı saçın o yöndeki yüksekliği de eklenir, bant saçın içinden geçmez
 #   halka (pay 2): taç: saç yüksekliğinin çevre ortalaması eklenir, halka yuvarlak kalır
-#   çarşaf (pay 3): baş gibi; yalnız Tüycük'te bedenin farkı çevre boyunca ortalanır (2026-12-23)
-#   sert (pay 4)  : tencere, fes, kavuk, kek: başın 68° enine göre kalıp olarak büyür, biçimi hiç değişmez
+#   çarşaf (pay 3): baş gibi; Tüycük'te bedenin farkı çevre boyunca ortalanır, hamamböceğinde sert gibi büyür (2026-12-23)
+#   sert (pay 4)  : tencere, fes, kavuk, kek, pervaneli bere: başın 68° enine göre kalıp olarak büyür, biçimi hiç değişmez
 # Katı parça (kulak, boynuz, taş) çapasıyla birlikte kayar, biçimi bozulmaz.
 #   python3 bas.py → Resources/karakter/aks/sapka_beden.bytes
 import os, sys, struct, functools, numpy as np
@@ -85,12 +85,20 @@ def uydurb(V, cap, W, t, H):
     """V: Sprint ölçüsünde köşeler; W (n, 3+): 1. sütun saç payı, 2. sütun halka payı; cap: None ya da çapa"""
     R = bas_yuzey(t); q = (V if cap is None else cap[None]) - MER; r = np.maximum(np.linalg.norm(q, axis=1), 1e-9); d = q / r[:, None]; w = W if cap is None else W[:1]; k = ornekb(R, d) - ornekb(S0, d) + ornekb(H, d) * w[:, 1] + ornekb(halka(H), d) * w[:, 2]; 
     if W.shape[1] > 4 and (W[:, 3:5] > 0).any():
-        F = halka(R - S0); k = np.where((w[:, 3] > 0) & (t == 'tuycuk'), ornekb(F, d), k)      # çarşaf Tüycük'te çepeçevre aynı genişler, yoksa sırtı açılır
-        if (W[:, 4] > 0).all():
-            o = 1 + ornekb(F, SERT) * SERT[0] / .98 + (.05 if t == 'oyuncak_uzun' else 0); return V * [o, 1, o] + [0, ornekb(F, np.array([0, 1., 0])) + bas_dy(t) + (.22 if t.startswith('hamambocegi') else 0 if t in INSAN or t == 'tuycuk' else .06), 0]      # göz kapakları ve gözler açıkta kalsın diye maskotta biraz yukarıda. sert: kalıp olarak büyür
+        F = halka(R - S0); ham = t.startswith('hamambocegi'); k = np.where((w[:, 3] > 0) & (t == 'tuycuk'), ornekb(F, d), k)      # çarşaf Tüycük'te çepeçevre aynı genişler, yoksa sırtı açılır
+        if (W[:, 4] > 0).all() or ham:      # sert şapka, hamamböceğinde çarşaf da: kalıp olarak büyür. Göz kapakları ve gözler açıkta kalsın diye maskotta biraz yukarıda
+            o = 1 + ornekb(F, SERT) * SERT[0] / .98 + (.05 if t == 'oyuncak_uzun' else .04 if ham else 0) + (.10 if ham and (W[:, 3] > 0).any() else 0); return V * [o, 1, o] + [0, ornekb(F, np.array([0, 1., 0])) + bas_dy(t) + (.38 if t == 'hamambocegi_erkek' else .28 if ham else 0 if t in INSAN or t == 'tuycuk' else .06), 0]
     return V + d * k[:, None] + [0, bas_dy(t), 0]
 SERT = np.array([np.sin(np.radians(68)), np.cos(np.radians(68)), 0])
 TUYCUK_KISA = {'balkabagi': .62, 'kirmizi_baslik': .65, 'kapson': .65}      # Tüycük'ün başı gövdesidir: başı tümden örten üç başlık gözlerin üstünde biter, omuz yakası (y < -.66) takılmaz (SapkaAg.Yap ile aynı)
+TUY_KALIR = set("kedi kulaklik tavsan seytan tac hale simit geyik isik_tac cicek_tac tek_boynuz cp_bas cp_tuytaci".split())      # Tüycük'ün tepe tüyü yalnız bu açık şapkalarda görünür, öbürlerinde gizlenir (SapkaAg.Tuysuz)
+def tuysuz(m):   # tepedeki üç tüy: forma ağının en küçük adaları
+    a = [x for x in m.geo if x.endswith('__forma')][0]; g = m.geo[a]; F = g['vi'][g['T']]; p = np.arange(F.max() + 1)
+    def kok(x):
+        while p[x] != x: p[x] = p[p[x]]; x = p[x]
+        return x
+    for t_ in F: p[kok(t_[0])] = kok(t_[1]); p[kok(t_[1])] = kok(t_[2])
+    k = np.array([kok(t_[0]) for t_ in F]); _, i, n = np.unique(k, return_inverse=True, return_counts=True); return a, g['T'][n[i] >= len(F) / 12]
 def kisalt(sp, t, V):
     k = TUYCUK_KISA.get(sp) if t == 'tuycuk' else None; return V if k is None or V is None else np.where(np.arange(3) == 1, .72 + (V - .72) * k, V)
 def yakasiz(sp, t, V, T): return T if t != 'tuycuk' or sp not in ('kirmizi_baslik', 'kapson') else T[(V[T][:, :, 1] > -.66).any(1)]
