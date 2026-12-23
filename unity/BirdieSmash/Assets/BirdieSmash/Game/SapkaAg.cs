@@ -17,6 +17,7 @@ namespace BirdieSmash.Game
         static int PO, AZ; static float[] R0; class Bas { public float dy; public float[] R; } static Dictionary<string, Bas> baslar; static readonly Dictionary<string, float[]> sprint = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> sacYuk = new Dictionary<string, float[]>(); static readonly Dictionary<string, Mesh> ag = new Dictionary<string, Mesh>(); static readonly Dictionary<string, Material> mal = new Dictionary<string, Material>();
         public static bool Var(string id) { var k = SirtAg.Oku(id); return k != null && k.tur == 5; }
+        internal static void Bosalt(HashSet<string> kal, HashSet<Texture> doku) { SirtAg.Birak(mal, kal, doku); SirtAg.Birak(ag, kal, doku); }   // SirtAg.Bosalt
 
         // BSH1: beden u8, PO u8, AZ u8, Sprint baş yüzeyi i16/8192 [PO×AZ]; beden başına ad 20, dy f32, yüzey; sonra Sprint saçı (FBX parçası) olan
         // beden u8: ad 20, saç yüksekliği tablosu.
@@ -99,7 +100,7 @@ namespace BirdieSmash.Game
         }
         static Material Mal(string id, Color c, float parlak)
         {
-            string a = id + ColorUtility.ToHtmlStringRGB(c); Material m; if (mal.TryGetValue(a, out m) && m != null) return m;
+            string a = id + "|" + ColorUtility.ToHtmlStringRGB(c); Material m; if (mal.TryGetValue(a, out m) && m != null) return m;
             m = Kit.LitTex(c, Resources.Load<Texture2D>("karakter/sirt_" + id), parlak); Kit.Bump(m, Resources.Load<Texture2D>("karakter/sirt_" + id + "_n")); m.name = "sirt_" + id; Kit.Paylas(m); mal[a] = m; return m;
         }
         // Tüycük'ün başı gövdesidir (2026-12-23): başı tümden örten üç başlık kısalır ve gözlerin üstünde biter, kapşonların omuz yakası takılmaz

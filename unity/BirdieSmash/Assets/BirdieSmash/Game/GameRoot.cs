@@ -37,6 +37,17 @@ namespace BirdieSmash.Game
             bool oyun = !UzakKapali && ekran == Ekran.Oyun && girisT <= 0 && match != null && !match.matchDone, u = oyun && !cekimde && !TekrarAktif; int h = u ? 2 : oyun ? 1 : 0;
             if (me != null) me.Sade(u ? 1 : 0); if (op != null) op.Uzak(u); if (hk1 != null) hk1.Sade(h); if (hk2 != null) hk2.Sade(h);
         }
+        // Yakın çekimlerde (sayı tekrarı, maç sonu) hakemler çoğu karede ekranın dışında kalır ama gölge geçidinde yine çizilir: tekrarda 23 bin,
+        // tam ağlı sevinçte daha fazla üçgen (2026-12-23, r841; yasin "hiçbir geliştirme performansı etkilememeli"). Kutu, güneşin yönünde yere kadar
+        // uzatılır: ne gövdesi ne gölgesi kadraja giren hakem o karede çizilmez. Girdiği karede geri gelir, görüntü değişmez.
+        public static bool HakemHep;   // yalnız ekran turu: aynı kare iki hâliyle
+        static readonly Plane[] kadrajDuz = new Plane[6];
+        void HakemKadraj(bool cekimde)
+        {
+            bool s = cekimde && !HakemHep; if (s) GeometryUtility.CalculateFrustumPlanes(cam.projectionMatrix * cam.worldToCameraMatrix, kadrajDuz);
+            Vector3 g = sun != null ? sun.transform.forward : Vector3.down;
+            if (hk1 != null) hk1.Gizle(s && !hk1.Kadrajda(kadrajDuz, g)); if (hk2 != null) hk2.Gizle(s && !hk2.Kadrajda(kadrajDuz, g));
+        }
         // Sahnedeki iki oyuncu (SonIslem elipsleri; hakem yok).
         public void SahneOyunculari(System.Collections.Generic.List<PlayerView> l) { if (me != null) l.Add(me); if (op != null) l.Add(op); }
         public bool bekleyen;   // duraklatılmış maç ana menüde bekliyor (HTML ekran(): "Maça devam et")
@@ -198,6 +209,7 @@ namespace BirdieSmash.Game
 
         public void StartMatch(bool ogr, bool kisa, bool ilk)
         {
+            SirtAg.Bosalt();   // Dolap'ta bakılıp giyilmeyen ürünler; dokuyu perdedeki UnloadUnusedAssets siler (Hud bosalt)
             ustaDeneBu = ustaDeneSonraki && !ogr; ustaDeneSonraki = false;   // Zor daveti yalnız bu maç (Ayar.zorluk değişmez; rakip Zor kademesinde, oyuncunun hareket ayarı aynı)
             var o = Secenek(ogr); o.ilk = ilk; o.ogrKisa = kisa;
             IlkMac.Uygula(o);   // 2026-12-14 (B1): 5 sayılık ilk maç oyuncunun zorluk ayarından bağımsız yumuşak rakiple (Core/IlkMac)
@@ -1539,7 +1551,7 @@ namespace BirdieSmash.Game
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
             GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); float kkay = camK; bool cekimde = false;
             ZaferKamera(dt, ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde); UzakModel(cekimde);
-            cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay);
+            cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay); HakemKadraj(cekimde);
         }
 
         // ---- Canlı salon (2026-11-06 ek tur, yasin "10 yaratıcı fikir"; fikir 2, 3, 4) ----
