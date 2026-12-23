@@ -3,7 +3,7 @@
 # 340 piksel ve rakip 300 piksel boyunda, fark görünüyor. Liste artık orana göre değil, kaymaya göre seyrelir (sade_ag.c).
 #   python3 sade_denetle.py                ölçer, sınırı aşan varsa çıkış 1
 #   python3 sade_denetle.py --yaz [ad...]  listeleri yeniden kurar (sınırı geçen en seyrek liste)
-#   python3 sade_denetle.py --arit [ad...]  tam listeyi görünüşü bozmadan seyreltir (yakın bakışta en çok bir piksel kayma; katı üründe hiç görünmeyen üçgen de gider)
+#   python3 sade_denetle.py --arit [ad...]  tam listeyi görünüşü bozmadan seyreltir (yakın bakışta en çok bir piksel kayma; katı üründe hiç görünmeyen üçgen de gider); ardından --yaz
 # Ölçü: ürün, oyuncunun telefondaki boyunun 3 katında 8 yönden tam ve sade çizilir, telefon pikseline indirilir; rengi 24/255'ten çok
 # değişen pikselin ürünün alanına payı. Doku ve düz ışıkla; dikiş kayması ve delik burada görünür. C derleyicisi (cc) ister.
 import sys, os, glob, struct, ctypes, subprocess, tempfile, numpy as np
@@ -126,6 +126,6 @@ if __name__ == '__main__':
     with Pool() as p: R = p.map(is_, [(a, y) for a in ads], 1)
     kotu = 0
     for ad, n, n0, x0, n1, x1 in R:
-        k = x1[1] > ORT2 + .003 or x1[0] > ENB2 + .003; kotu += k
+        o = yukle(ad); k = x1[1] > ORT2 + .003 or x1[0] > ENB2 + .003 or not np.isin(o['u'], o['t']).all(); kotu += k   # sade liste yalnız tam listenin köşelerini kullanır: SirtAg.Uzak öbürlerini çizmez, delik kalır
         if y or k: print(f'{ad}: {n} üçgen, sade {n0} → {n1} · fark ort %{100 * x1[1]:.1f} en %{100 * x1[0]:.1f}')
     print(len(R), 'ürün,', sum(r[1] for r in R), 'üçgen, sade', sum(r[2] for r in R), '→', sum(r[4] for r in R), '·', kotu, 'sınırı aşıyor'); sys.exit(1 if kotu else 0)
