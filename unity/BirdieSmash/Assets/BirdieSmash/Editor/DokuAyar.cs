@@ -31,7 +31,7 @@ namespace BirdieSmash.EditorTools
     public class DokuAyar : AssetPostprocessor
     {
         public override int GetPostprocessOrder() { return 100; }   // KarakterImport (0) tür/sRGB'yi yazdıktan sonra
-        public override uint GetVersion() { return 6; }             // değişince Unity dokuları yeniden içe aktarır
+        public override uint GetVersion() { return 7; }             // değişince Unity dokuları yeniden içe aktarır
 
         public struct Hedef { public string sinif; public TextureImporterFormat bicim; public int boy; public bool mip; public FilterMode suzme; public int aniso; public bool npotYok; public bool sikistirmasiz; }
 
@@ -50,7 +50,7 @@ namespace BirdieSmash.EditorTools
                 if (ad.EndsWith("_mg")) return new Hedef { sinif = "maske", bicim = TextureImporterFormat.ASTC_6x6, boy = 512, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
                 // 2026-12-22 (yasin TF 289: "genel kalite iyileştirmesi"): Sprint'in atlası, boyası, saç telleri ve forma baskısı ince çizgi taşır;
                 // 6×6 blok telleri ve dikişleri eritiyordu. 5×5 = doku başına +~270 KB (1024, mip'li); diğer modeller düz hücreli, 6×6'da kalır.
-                if (ad == "oyuncak_govde" || ad == "oyuncak_guclu_govde" || ad == "oyuncak_uzun_govde" || ad == "oyuncak_boya" || ad == "oyuncak_kadin_govde" || ad == "oyuncak_kadin_boya" || ad == "oyuncak_sac" || ad == "oyuncak_baski" || ad.StartsWith("oyuncak_sprint_") || ad == "oyuncak_dolap_sac")
+                if (ad == "oyuncak_govde" || ad == "oyuncak_guclu_govde" || ad == "oyuncak_uzun_govde" || ad == "oyuncak_boya" || ad == "oyuncak_kadin_govde" || ad == "oyuncak_kadin_boya" || ad == "oyuncak_sac" || ad == "oyuncak_baski" || ad.StartsWith("oyuncak_sprint_") || ad == "oyuncak_dolap_sac" || ad == "yuz_urun")
                     return new Hedef { sinif = "karakter", bicim = TextureImporterFormat.ASTC_5x5, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 2 };
                 // 2026-12-22 forma deseni maskeleri (1024 × 512): astcenc ile ölçüldü, 6×6 35–47 dB, dikiş ve file 5×5'ten ayırt edilmiyor; doku başına
                 // ~313 KB, yalnız giyilen desen yüklenir.
