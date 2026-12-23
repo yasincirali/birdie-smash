@@ -725,11 +725,15 @@ namespace BirdieSmash.Game
         }
         // Uzak model aç/kapa (UzakAg). Takılı ağın sade eşi varsa değişir; desenli formanın eşi de aynı desen UV'siyle. Kapanınca saklanan
         // tam ağ geri gelir. Yalnız durum değişince iş yapar.
-        bool sadeAg; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
-        public bool Uzakta { get { return sadeAg; } }
-        public void Uzak(bool ac)
+        int sadeTur; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
+        public bool Uzakta { get { return sadeTur == 2; } }
+        // 0 tam, 1 gövde sade ama saç ve yüz tam, 2 hepsi sade. 1: canlı rallide senin oyuncun, tekrarda arkadaki hakemler. 2026-12-23 (r782, telefon
+        // boyunda yan yana): sade saçın tutamları arkadan bakınca kırık görünüyordu, gövdede fark yoktu.
+        public void Uzak(bool ac) { Sade(ac ? 2 : 0); }
+        public void Sade(int tur)
         {
-            if (sadeAg == ac) return; sadeAg = ac; SacEzBirak(); UzakTak(ac); SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
+            if (sadeTur == tur) return; bool sac = sadeTur == 2 || tur == 2;
+            if (sac) SacEzBirak(); UzakTak(false); sadeTur = tur; if (tur > 0) UzakTak(true, tur == 1); if (sac) SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
         }
         // Takılı ürünlerin (şapka, sırt, kol, bel, ayakkabı) sade eşi (SirtAg.Uzak). 2026-12-23 hız denetimi: listeler dosyalarda vardı ama hiç
         // takılmıyordu; iki oyuncu da en ağır takımı giyince ralli ana sürümden %35 ağır çiziliyordu (r751).
@@ -738,9 +742,6 @@ namespace BirdieSmash.Game
             foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var u = SirtAg.Uzak(f.sharedMesh); if (u == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = u; }
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { var u = SirtAg.Uzak(r.sharedMesh); if (u == null) continue; uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, r.sharedMesh)); r.sharedMesh = u; }
         }
-        // Senin oyuncun canlı rallide: gövde, forma, ayakkabı ve takılı ürünler sade, yüz ve saç tam. 2026-12-23 (r782, telefon boyunda yan yana):
-        // sade saçın tutamları kamera arkadan bakınca kırık görünüyordu, gövdede fark yoktu. Tekrar, giriş, sevinç ve menüde hepsi tam.
-        bool govdeSade; public void UzakBen(bool ac) { if (govdeSade == ac) return; govdeSade = ac; UzakTak(ac, true); }
         void UzakTak(bool ac, bool sacTam = false)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
