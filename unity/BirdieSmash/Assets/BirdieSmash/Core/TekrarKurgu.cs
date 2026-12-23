@@ -52,6 +52,7 @@ namespace BirdieSmash.Core
             public bool topuIzle;                        // false: oyuncu ortada; true: oyuncudan topun düşeceği yere çevirme + zum
             public float enAz0, enAz1;                   // çekim ölçeği: öznenin uzaklığında kadrajın en küçük dikey boyu (m)
             public V kay; public V yon0, yon1; public float tv0, tv1;   // çözülen kadraj (Coz)
+            public float cevir = .85f; public bool bensiz; public List<Ornek> ornek;   // çevirmenin uçuşa oranı; vinçte düşüş kadrajı bensiz (Yarim: vuran kenarda yarım kalmasın)
             public float sure, hizCarp = 1;              // ekrandaki süre (sn, hızlar uygulanmış); süre tavanı için çarpan
         }
         public class Girdi
@@ -145,13 +146,44 @@ namespace BirdieSmash.Core
                     if (en < .05f) break; float dx = dip ? s * d : 0, dz = dip ? 0 : d;
                     Tasi(c2, a0, a1, dx, dy, dz); Coz(k, c2); float e = Puan(k, c2) + .015f * Math.Abs(d) + .02f * dy; if (e < en - .01f) { en = e; ix = dx; iy = dy; iz = dz; }
                 }
-                Tasi(c2, a0, a1, ix, iy, iz); Coz(k, c2); k.puan = en;
+                Tasi(c2, a0, a1, ix, iy, iz); Coz(k, c2);
+                // Vuran hâlâ kenarda yarım kalıyorsa: çevirme erken biter (kadrajdan hızlı çıkar) ya da vinç yalnız düşüşe iner.
+                if (Yarim(k, c2) > YARIM)
+                {
+                    float iyi = en, icv = c2.cevir; bool ib = false;
+                    foreach (bool bz in c2.yer == Yer.Vinc ? new[] { false, true } : new[] { false }) foreach (float cv in CEVIR_ARA) foreach (float d in dip ? DIP_X_ARA : FILE_Z_ARA)
+                    {
+                        if (iyi < .05f) break; float dx = dip ? s * d : ix, dz = dip ? iz : d; c2.cevir = cv; c2.bensiz = bz; Tasi(c2, a0, a1, dx, iy, dz); Coz(k, c2);
+                        float e = Puan(k, c2) + .015f * Math.Abs(d) + .02f * iy + .05f * (.85f - cv) + (bz ? .03f : 0); if (e < iyi - .01f) { iyi = e; icv = cv; ib = bz; ix = dx; iz = dz; }
+                    }
+                    en = iyi; c2.cevir = icv; c2.bensiz = ib; Tasi(c2, a0, a1, ix, iy, iz); Coz(k, c2);
+                }
+                k.puan = en;
             }
             return k;
         }
         static readonly float[] DIP_X_ARA = { 0, .8f, -.8f, -1.6f, 1.3f }, DIP_Y_ARA = { 0, .7f }, FILE_Z_ARA = { 0, -.4f, .5f, 1.2f, 2f, 2.8f, -3.4f, -4.2f }, FILE_Y_ARA = { 0, .5f, 1f, 1.6f };
         static void Tasi(Cekim c, V a0, V a1, float x, float y, float z) { var d = new V(x, y, z); c.k0 = a0 + d; c.k1 = a1 + d; }
-        static float Puan(Kurgu k, Cekim c) { return (c.yer == Yer.FileKarsi && c.k0.z > 0 ? 0 : Engel(k, c)) + .8f * Binme(k, c); }
+        static float Puan(Kurgu k, Cekim c) { return (c.yer == Yer.FileKarsi && c.k0.z > 0 ? 0 : Engel(k, c)) + .8f * Binme(k, c) + Math.Min(.5f, Math.Max(0, Yarim(k, c) - YARIM)); }
+        // Vuran oyuncunun ikinci çekimde kadraj kenarında kesintisiz yarım kaldığı en uzun ekran süresi (sn). Çevirme sırasında kenardan geçmesi
+        // olağan; kenarda takılıp kalması değil: ya tam görünür ya hiç.
+        public const float YARIM = .2f; static readonly float[] CEVIR_ARA = { .85f, .6f, .42f };
+        // Kayıttan okunan yerler çekim başına bir kez toplanır (Hazirla): aday kadrajlar yalnız hesap yapar, tekrar açılırken kare düşmez.
+        public struct Ornek { public float t; public V ben, top; }
+        static List<Ornek> Hazirla(Kurgu k, Cekim c)
+        { var l = new List<Ornek>(); for (float t = c.bas; t < c.son; t += Hiz(k, c, t) * YDT) l.Add(new Ornek { t = t, ben = k.ben(t), top = Ortalama(k.top, t, c) }); return l; }
+        const float YDT = 1 / 30f;
+        public static float Yarim(Kurgu k, Cekim c)
+        {
+            if (c.ornek == null) c.ornek = Hazirla(k, c); float en = 0, kos = 0;
+            foreach (var o in c.ornek)
+            {
+                V p, b; float tv, sx, sy, u = c.son > c.bas ? Yum((o.t - c.bas) / (c.son - c.bas)) : 0; p = V.Ara(c.k0, c.k1, u); Izle(k, c, o.t, p, o.top, out b, out tv);
+                float z = Izdus(p, b, tv, k.asp, o.ben + new V(0, 1.1f, 0), out sx, out sy), h = .45f / Math.Max(.1f, z) / (tv * k.asp);
+                float pay = z < .3f || Math.Abs(sy) - 1 / z / tv > .84f ? 0 : (Math.Min(1, sx + h) - Math.Max(-1, sx - h)) / (2 * h); if (pay > .08f && pay < .92f) en = Math.Max(en, kos += YDT); else kos = 0;
+            }
+            return en;
+        }
         // Hazır duruştaki ayaklar (yüzü fileye dönük): iskelet verilmezse.
         static V[] HazirAyak(V r) { float o = r.z >= 0 ? -1 : 1; return new[] { new V(r.x - .28f, .1f, r.z), new V(r.x - .28f, .1f, r.z + o * .37f), new V(r.x + .28f, .1f, r.z), new V(r.x + .28f, .1f, r.z + o * .37f) }; }
         // Yerdeki topla rakibin ayakkabısı arasında ekranda görünen boşluk (topun uzaklığında metre; eksi: biniyor). Top oyunda 3,2 kat
@@ -215,7 +247,7 @@ namespace BirdieSmash.Core
             Sigdir(c.k0, l, k.asp, c.enAz0 / 2 / (ort - c.k0).Boy, out c.yon0, out c.tv0);
             V r = k.rakip(k.tDus), be = k.ben(k.tDus), ds = new V(k.dus.x, Math.Min(k.dus.y, .3f), k.dus.z); float us = (ds - c.k1).Boy, az = c.enAz1 / 2 / us; V yy; float tt;
             V yr = V.Capraz(new V(0, 1, 0), (ds - c.k1).Birim).Birim * .32f; var e = new List<V> { ds + yr, ds - yr, new V(ds.x, .9f, ds.z), new V(ds.x, -.25f, ds.z) }; Sigdir(c.k1, e, k.asp, az, out c.yon1, out c.tv1);
-            foreach (bool ben in c.yer == Yer.Vinc ? new[] { false, true } : new[] { false })
+            foreach (bool ben in c.yer == Yer.Vinc && !c.bensiz ? new[] { false, true } : new[] { false })
             {   // rakip (ve vinçte ben) düşüşün yanına rahat sığıyorsa kadraja girer; sığmıyorsa yalnız düşüş
                 var e2 = new List<V>(e); Govde(e2, ben ? be : r, c.k1, ben ? 1.9f : 1.7f, .4f); Sigdir(c.k1, e2, k.asp, az, out yy, out tt);
                 if (tt < Math.Min(TV_COK - .01f, Math.Max(az, .1f) * (c.yer == Yer.Vinc ? 2.4f : 1.7f))) { e = e2; c.yon1 = yy; c.tv1 = tt; }
@@ -249,9 +281,14 @@ namespace BirdieSmash.Core
             {   // oyuncuyu izler; dikey takip yarım (sıçrama kadrajın içinde yükselsin, zemin de kaysın)
                 V b = Ortalama(k.ben, t, c); float yv = k.ben(k.tVurus).y; bak = new V(b.x, yv + (b.y - yv) * .5f, b.z) + c.kay; tv = Ara(c.tv0, c.tv1, u); return;
             }
-            float tV = k.tVurus + k.donma, w = Yum((t - tV) / Math.Max(.12f, (k.tDus - tV) * .85f));
+            Izle(k, c, t, p, Ortalama(k.top, t, c), out bak, out tv);
+        }
+        // İkinci çekimin bakışı: p kamera yeri, top yumuşatılmış top yeri.
+        static void Izle(Kurgu k, Cekim c, float t, V p, V top, out V bak, out float tv)
+        {
+            float tV = k.tVurus + k.donma, w = Yum((t - tV) / Math.Max(.12f, (k.tDus - tV) * c.cevir));
             // çevirme yönle ara değerlenir (nokta değil): yakın oyuncudan uzak düşüşe geçişte dönüş hızı eşit; ortada topa doğru bükülür
-            V d = V.Ara(c.yon0, c.yon1, w), s = (Ortalama(k.top, t, c) - p).Birim; d = V.Ara(d, s, .8f * (float)Math.Sin(Math.PI * w)).Birim;
+            V d = V.Ara(c.yon0, c.yon1, w), s = (top - p).Birim; d = V.Ara(d, s, .8f * (float)Math.Sin(Math.PI * w)).Birim;
             tv = (float)Math.Exp(Ara((float)Math.Log(c.tv0), (float)Math.Log(c.tv1), w));
             // top kadrajdan çıkmaz: kenar payını aşan kısım kadar çevirir (yumuşatılmış top yeri; temastan sonra .1 sn'de devreye girer)
             {
