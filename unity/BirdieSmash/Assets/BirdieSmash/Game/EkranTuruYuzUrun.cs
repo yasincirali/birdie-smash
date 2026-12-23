@@ -17,6 +17,9 @@ namespace BirdieSmash.Game
         static readonly string[][] YU_TAKIM = { new[] { "pos_biyik", "gunes" }, new[] { "krema_biyik", "yildiz_gozluk" }, new[] { "tuy_biyik", "korsan" }, new[] { "biyik", "pilot" }, new[] { "yok", "noel_sakal" }, new[] { "yok", "kecisakal" }, new[] { "yok", "dalgic" }, new[] { "yok", "kalin_kas" }, new[] { "yok", "boya" }, new[] { "yok", "vizor" }, new[] { "yok", "monokl" }, new[] { "yok", "duduk" } };
         static readonly Vector3[] YU_ACI = { new Vector3(0, .04f, .95f), new Vector3(-.64f, .05f, .7f), new Vector3(-.95f, .05f, .02f), new Vector3(.64f, .05f, .7f), new Vector3(0, -.58f, .75f) };
         static readonly string[][] YU_IFADE = { new string[0], new[] { "gulumse" }, new[] { "agiz_ac" }, new[] { "bagir", "kas_cat" }, new[] { "sasir", "kas_kalk_sol", "kas_kalk_sag" } };
+        // kapak ve kaş anahtarlı öbür bedenler (sprint/kapak.py): model, tip, bıyık, yüz
+        static readonly string[][] YU_KAPAK = { new[] { "oyuncak", "guclu", "krema_biyik", "kalin_kas" }, new[] { "oyuncak", "uzun", "krema_biyik", "kalin_kas" }, new[] { "oyuncak", "guclu", "yok", "dalgic" }, new[] { "oyuncak", "uzun", "yok", "korsan" }, new[] { "oyuncak", "atlet", "yok", "korsan" }, new[] { "oyuncak", "atlet", "yok", "kalin_kas" }, new[] { "kedi", "atlet", "yok", "kalin_kas" }, new[] { "tavsan", "atlet", "yok", "monokl" }, new[] { "panda", "atlet", "yok", "dalgic" }, new[] { "hamambocegi", "atlet", "yok", "korsan" }, new[] { "hamambocegi_erkek", "atlet", "yok", "yuvarlak" } };
+        static readonly string[][] YU_KAPAK_IFADE = { new string[0], new[] { "kirp_sol", "kirp_sag" }, new[] { "kas_cat", "kisik" }, new[] { "kas_kalk_sol", "kas_kalk_sag" }, new[] { "kas_uzgun" } };
         static PlayerView.Gorunum YuGor(string tip, string sac, string biyik, string yuz, string sapka)
         {
             var g = PlayerView.Benim(); g.tip = tip; g.sacModel = sac; g.biyik = biyik; g.yuz = yuz; g.sapka = sapka; g.sirt = g.kol = g.bel = "yok"; g.ayak = "yok"; g.sac = null; return g;
@@ -82,6 +85,12 @@ namespace BirdieSmash.Game
                     foreach (int a in new[] { 0, 3 }) yield return YuSerit("yu_e_" + tip + "_" + t[0] + "_" + t[1] + (a == 0 ? "_on" : "_34"), pv, pos, new[] { YU_ACI[a], YU_ACI[a], YU_ACI[a], YU_ACI[a], YU_ACI[a] }, i => { pv.IfadeTemizle(); foreach (var k in YU_IFADE[i]) pv.Ifade(k, 1); });
                     Destroy(g); yield return null;
                 }
+            foreach (var t in YU_KAPAK)
+            {
+                if (!Ayar.ModelVar(t[0])) continue; var g = new GameObject("yu_kapak"); var pv = PlayerView.Build(g.transform, t[0], true, Kit.Hex("#3aa0ff"), false, YuGor(t[1], "kisa", t[2], t[3], "yok")); yield return null; pv.ShowStatic(pos, 0, 0); yield return null;
+                yield return YuSerit("yu_f_" + t[0] + "_" + t[1] + "_" + t[3], pv, pos, new[] { YU_ACI[0], YU_ACI[0], YU_ACI[0], YU_ACI[0], YU_ACI[0] }, i => { pv.IfadeTemizle(); foreach (var k in YU_KAPAK_IFADE[i]) pv.Ifade(k, 1); });
+                Destroy(g); yield return null;
+            }
             // saç, bıyık, yüz, şapka
             foreach (var k in new[] { new[] { "sprint", "pos_biyik", "gunes", "kep" }, new[] { "kisa", "yok", "noel_sakal", "noel_sapka" }, new[] { "afro", "biyik", "korsan", "yok" }, new[] { "kel", "yok", "noel_sakal", "yok" }, new[] { "kisa", "tuy_biyik", "monokl", "top_sapka" }, new[] { "cp_disko", "yok", "spor_gozluk", "yok" }, new[] { "uzay", "yok", "dalgic", "yok" }, new[] { "sprint", "yok", "vizor", "bere" }, new[] { "perde", "yok", "pilot", "yok" }, new[] { "kisa", "krema_biyik", "kare_gozluk", "kapson" }, new[] { "kel", "yok", "korsan", "yok" }, new[] { "kisa", "yok", "kalin_kas", "kep" } })
                 yield return YuBir("d_" + k[0] + "_" + k[1] + "_" + k[2] + "_" + k[3], "oyuncak", YuGor("atlet", k[0], k[1], k[2], k[3]), pos, uc);
