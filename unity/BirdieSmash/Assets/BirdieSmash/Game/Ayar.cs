@@ -323,6 +323,8 @@ namespace BirdieSmash.Game
             // için "Ana ve çapraz ayrı" seçimi her açılışta 'tek'e dönüyordu; eski 'capraz' kaydı da 'iki' sayılır.
             if (rg != null) foreach (var k in new List<string>(RGOR.Keys)) { string v = Json.Str(rg, k, null); if (k == "desen" && v == "capraz") v = "iki"; if (v != null && (k == "desen" ? v == "tek" || v == "iki" : k == "kafa" ? System.Array.IndexOf(RaketSekil.SIRA, v) >= 0 : k == "saft" ? v == "model" || Vitrin.RAK_RENK.ContainsKey(v) : Vitrin.RAK_RENK.ContainsKey(v))) RGOR[k] = v; }
             gear = new Gear(kayit, wins); gear.kariyerModu = kariyerModu; gelisim = null;   // dağılım yeni kayıttan okunsun (GearHesap)
+            // Dolap'tan kaldırılan eşyaların Tüy'ü bir kez geri verilir; not Oyna'da "Tamam"a basılana kadar durur (AnaEkran.IadeKart).
+            { int adet, iade = Kozmetik.EmekliIade(gear, out adet); if (iade > 0) PlayerPrefs.SetString(IADE_ANAHTAR, adet + "|" + iade); }   // toplanmaz: iCloud kaydı yerine geçerse iade yeni cüzdanda bir kezdir
             if (gear.renk == "sampiyon" && !sampiyon) gear.renk = "mavi";   // v1 kuralı (forma = Şampiyon), artık renkte
             // Görünüm (karakter): bilinmeyen değer varsayılana düşer; seviyesi düşmüş gibi görünen değer (bozuk XP) silinmez,
             // ekranda Karakter.Oge ile yine geçerli öğeye çözülür.
@@ -355,6 +357,13 @@ namespace BirdieSmash.Game
             GearHesap();
             Kaydet();
         }
+        const string IADE_ANAHTAR = "tuytop_iade_not";
+        public static bool IadeNotu(out int adet, out int tuy)
+        {
+            adet = tuy = 0; var p = PlayerPrefs.GetString(IADE_ANAHTAR, "").Split('|');
+            return p.Length == 2 && int.TryParse(p[0], out adet) && int.TryParse(p[1], out tuy) && tuy > 0;
+        }
+        public static void IadeNotuSil() { PlayerPrefs.DeleteKey(IADE_ANAHTAR); KaydetSonra(); }
         // Ayarlar › Oyuncu görünümü seçenekleri (kimlik, etiket). Sade ve Tüycük yalnız FBX'i build'deyse (Resources) gösterilir.
         // 2026-10-29 Tüycük (yasin: "Oyuncu modellerimi değiştirme" → "yeni 3d model önerin varsa yeni seçenek olarak ekle"):
         // dördüncü seçenek sona eklendi; var olan sıra ve varsayılan "oyuncak" değişmez. Kayıt değeri "tuycuk"; FBX'i olmayan
