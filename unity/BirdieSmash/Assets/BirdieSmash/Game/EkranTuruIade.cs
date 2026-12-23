@@ -23,6 +23,7 @@ namespace BirdieSmash.Game
             Ayar.dil = "tr"; Ayar.Yukle(); int n, t; D(Ayar.gear.eko.tuy == 120 + bek, "iade " + bek + " Tüy, cüzdan " + Ayar.gear.eko.tuy); D(Ayar.IadeNotu(out n, out t) && n == 9 && t == bek, "not " + n + " eşya " + t);
             foreach (var k in new[] { Kozmetik.SAPKA, Kozmetik.SAC, Kozmetik.YUZ, Kozmetik.BIYIK, Kozmetik.AYAK }) D(Kozmetik.Bul(k, Ayar.KOZ[k]) != null, "takılı " + k + " → " + Ayar.KOZ[k]);
             Ayar.Kaydet(); Ayar.Yukle(); D(Ayar.gear.eko.tuy == 120 + bek, "ikinci açılış, cüzdan " + Ayar.gear.eko.tuy);
+            Ayar.antrenman = true;   // ilk maç ekranında kart yok
             root.GorunumDegisti(); root.ModelDegisti(); int hep = 0;
             foreach (var b in new[] { new Vector4(320, 568, 20, 0), new Vector4(375, 667, 20, 0), new Vector4(375, 812, 50, 34), new Vector4(390, 844, 47, 34), new Vector4(393, 852, 59, 34), new Vector4(402, 874, 62, 34), new Vector4(420, 912, 68, 34), new Vector4(430, 932, 59, 34), new Vector4(440, 956, 62, 34), new Vector4(744, 1133, 24, 20), new Vector4(768, 1024, 20, 0), new Vector4(820, 1180, 24, 20), new Vector4(1024, 1366, 24, 20) })
             {
@@ -33,7 +34,7 @@ namespace BirdieSmash.Game
                 }
                 Ayar.dil = "tr"; ui.Kirlet(); yaz();
             }
-            Ayar.IadeNotuSil(); Ayar.Kaydet(); Ayar.Yukle(); D(!Ayar.IadeNotu(out n, out t), "Tamam'dan sonra not yok"); D(Ayar.gear.eko.tuy == 120 + bek, "üçüncü açılış, cüzdan " + Ayar.gear.eko.tuy);
+            Ayar.IadeNotuSil(); Ayar.Kaydet(); Ayar.Yukle(); Ayar.antrenman = true; D(!Ayar.IadeNotu(out n, out t), "Tamam'dan sonra not yok"); D(Ayar.gear.eko.tuy == 120 + bek, "üçüncü açılış, cüzdan " + Ayar.gear.eko.tuy);
             foreach (var b in new[] { new Vector4(320, 568, 20, 0), new Vector4(402, 874, 62, 34), new Vector4(1024, 1366, 24, 20) })
             {
                 Guvenli.ust = b.z; Guvenli.alt = b.w; yield return Boyut((int)b.x, (int)b.y); string bk = (int)b.x + "x" + (int)b.y; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30); yield return Cek("b_" + bk + "_oyna_tamam");
