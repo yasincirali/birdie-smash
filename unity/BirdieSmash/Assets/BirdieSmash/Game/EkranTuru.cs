@@ -122,9 +122,11 @@ namespace BirdieSmash.Game
             if (kip == "gorsel")
             {
                 yield return Cek("00_ilk_kare"); var vs = new[] { "smash", "jump", "clear", "bh_arka_smash" };
-                yield return KlipSeritleri("oyuncak", null, 10);
-                foreach (var t in new[] { "guclu", "uzun", "kadin" }) yield return KlipSeritleri("oyuncak", vs, 10, t);
-                foreach (var m in new[] { "kedi", "tuycuk", "hamambocegi", "hamambocegi_erkek", "panda", "robot", "tavsan" }) if (Ayar.ModelVar(m)) yield return KlipSeritleri(m, vs, 10);
+                yield return KlipSeritleri("oyuncak", vs, 10);
+                seritArka = true; var ar = new[] { "idle", "run", "smash", "geri_r", "lunge", "bh_arka_clear" };
+                foreach (var t in new[] { null, "kadin", "guclu", "uzun" }) yield return KlipSeritleri("oyuncak", ar, 8, t);
+                seritArka = false;
+                foreach (var m in new[] { "kedi" }) if (Ayar.ModelVar(m)) yield return KlipSeritleri(m, vs, 10);
                 if (root.ui != null) { root.AnaMenu(); root.ui.SekmeAc(Sekme.Oyna); }
                 for (int i = 0; i < 3; i++) { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 4) yield return null; yield return Cek("afis_" + i); }
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
@@ -640,6 +642,7 @@ namespace BirdieSmash.Game
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem) rap.AppendLine("hizli_girme " + (pv.isMe ? "ben" : "rakip") + " · " + (pv.TaniHizliGirme * 100).ToString("F1") + " cm (idle tabanı düşülmüş, kol kalınlığı payıyla) · " + pv.TaniHizliYer);
             botAcik = false; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
         }
+        bool seritArka;
         IEnumerator KlipSeritleri(string mdl, string[] klipler = null, int kareN = 6, string tip = null)
         {
             var g = new GameObject("klip_serit"); var pv = tip == null ? PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff")) : PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip });
@@ -655,10 +658,11 @@ namespace BirdieSmash.Game
                 var ph = new float[kareN];
                 for (int i = 0; i < kareN; i++) ph[i] = vurus || !Match.ADIM_BOY.ContainsKey(clip) ? (Mathf.RoundToInt(i * (n - 1) / (float)(kareN - 1)) + .5f) / n : i / (float)kareN;
                 if (hitF >= 0) { int en = 0; for (int i = 1; i < kareN; i++) if (Mathf.Abs(ph[i] * n - .5f - hitF) < Mathf.Abs(ph[en] * n - .5f - hitF)) en = i; ph[en] = (hitF + .5f) / n; }
+                if (vurus && !seritArka) for (int i = 0; i < kareN; i++) ph[i] = Mathf.Clamp01(hit + (i - 6) * .025f);   // temas anı 7. karede
                 yield return new WaitForEndOfFrame();
                 var cg = new GameObject("klip_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 50;
                 if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);   // 2026-12-20: menüde ana kamera sahneyi çizmez (UiKok maske 0); r450'de gorsel turunun bütün şeritleri düz lacivertti (GucKareleri sonrası AnaMenu)   // dar (320 px) karede hamledeki raket de sığsın
-                cg.transform.position = pos + new Vector3(1.5f, .8f, 3.2f); cg.transform.LookAt(hedef);
+                cg.transform.position = pos + (seritArka ? new Vector3(-.5f, .3f, -2.6f) : new Vector3(1.5f, .8f, 3.2f)); if (seritArka) c.fieldOfView = 36; cg.transform.LookAt(hedef);
                 // Her kare kendi 320×480 dokusuna çizilip şeride kopyalanır (2026-11-05): eskiden altı kare tek dokuya c.rect ile
                 // çiziliyordu; kamera her Render'da bütün dokuyu temizlediği için şeritte yalnız son kare (klibin sonundaki hazır
                 // duruş) 1920 px'e yayılmış görünüyordu: hamle ve file vuruşu şeritleri "duruş" gibi okunuyordu.
@@ -672,7 +676,7 @@ namespace BirdieSmash.Game
                     if (pv.GirmeTani > .005f) sb.Append(" [baş " + (pv.GirmeTani * 100).ToString("F0") + " cm itildi]");
                 }
                 tex.Apply(); c.targetTexture = null;
-                File.WriteAllBytes(Path.Combine(dir, mdl + (tip != null ? "_" + tip : "") + "_klip_" + clip + ".png"), tex.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(dir, mdl + (tip != null ? "_" + tip : "") + (seritArka ? "_arka" : "") + "_klip_" + clip + ".png"), tex.EncodeToPNG());
                 Destroy(tex); Destroy(cg); rt.Release(); Destroy(rt); rap.AppendLine(sb.ToString());
             }
             Destroy(g); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
