@@ -315,6 +315,7 @@ static class BotMac
     }
     static int Main()
     {
+        if (Environment.GetEnvironmentVariable("BOT_EMEKLI") != null) { Emekliler(); Koleksiyonlar(); GorevSandiklari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails; }
         if (Environment.GetEnvironmentVariable("BOT_USTALIK") != null) { Ustaliklar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız vuruş ustalığı
         if (Environment.GetEnvironmentVariable("BOT_FILE") != null) { FileVuruslari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız file vuruşu ölçümü (hızlı deneme)
         var clipSeen = new Dictionary<string, int>(); var serveSeen = new Dictionary<string, int>();
@@ -423,6 +424,7 @@ static class BotMac
         Ligler(); Kartlar();   // 2026-11-07 online: lig puanı (Core/Lig), oyuncu kartı (Core/OyuncuKarti)
         Sezonlar();   // 2026-12-14 lig sezonu (Core/Sezon) ve ligin iCloud seçimi (BulutKayit.LigSec)
         Koleksiyonlar(); LigAnlari();
+        Emekliler();   // 2026-12-23 Dolap'tan kaldırılan eşyalar
         GorevSandiklari();   // 2026-12-20 görev sandığı (Core/GorevSandik): sayım, belirlenimli içerik, bir kez açılış, kayıt   // 2026-12-19 koleksiyon albümü, set ödülü, sezon rozeti (Core/Koleksiyon) ve dereceli maç sonu anı (Core/LigAni)
         SicrayisBantlari();   // 2026-11-07 inceleme 16:05 #3: sıçrayış file uzaklığına göre (yalnız ölçüm, kural değişmedi)
         HizOlcekleri();   // 2026-12-13 kişiye göre kaydırma hızı (Core/HizOlcek, Match.hizK)
@@ -1524,9 +1526,9 @@ static class BotMac
         // "yuz:<bıyık>" sahipliği, kayıtlı seçimi, hedefi ve online kartı yeni yuvada geçerli. Saçın üstüne oturan şapka (sacli) için her saçta tepe var.
         {
             var BI = Kozmetik.Liste(Kozmetik.BIYIK); var YZ = Kozmetik.Liste(Kozmetik.YUZ);
-            if (BI.Length != 11 || BI[0].id != "yok" || BI[0].fiyat != 0) Fail("bıyık: ilki 'yok' ücretsiz, 10 bıyık (4 eski + 6 Court Pop): " + BI.Length);
+            if (BI.Length != 10 || BI[0].id != "yok" || BI[0].fiyat != 0) Fail("bıyık: ilki 'yok' ücretsiz, 9 bıyık (3 eski + 6 Court Pop): " + BI.Length);
             foreach (var o in BI.Skip(1)) { if (YZ.Any(yz1 => yz1.id == o.id)) Fail("bıyık iki kategoride: " + o.id); if (o.varlik == "ozel" && AksTur(o.id) != 0) Fail("bıyık ağı: " + o.id); if (o.fiyat <= 0 || o.fiyat > 2500 || o.sv < 2 || o.paket != null) Fail("bıyık fiyat/kapı: " + o.id); }
-            foreach (var id in new[] { "biyik", "pos_biyik", "krema_biyik", "tuy_biyik" })
+            foreach (var id in new[] { "biyik", "krema_biyik", "tuy_biyik" })
             {
                 var g = SvGear(20, 1000); g.eko.acik.Add("yuz:" + id); if (!Kozmetik.Sahip(g, Kozmetik.BIYIK, id) || Kozmetik.Al(g, Kozmetik.BIYIK, id, "yok") || g.eko.tuy != 1000) Fail("eski bıyık sahipliği geçerli kalmalı, ikinci kez satılmamalı: " + id);
                 string yz1 = id, by1 = null; if (!Kozmetik.Tasi(ref yz1, ref by1) || yz1 != "yok" || by1 != id) Fail("kayıtlı bıyık yeni yuvaya geçmeli: " + id);
@@ -3190,6 +3192,46 @@ static class BotMac
     // 2026-12-19 koleksiyon albümü (Core/Koleksiyon): sayım Dolap'la aynı, set ödülü yalnız tamamken ve bir kez, alınan ödül/rozet
     // ekonomi kaydının acik listesinde gidiş-dönüş ve iCloud görüntüsünde kalır, eski kayıt (satırsız) bozulmaz, set unvanı yalnız
     // ödülle gelir, sezon rozeti sezon başına bir, ödül tablosu (varsayılan, onaylanmadı) değişince burası da değişir.
+    // 2026-12-23 Dolap'tan kaldırılan dokuz eşya (karakter.json "emekli"): Tüy bir kez iade, eski kayıt ve kombin açılır, rakiplerin görünüşü kaymaz.
+    static void Emekliler()
+    {
+        var E = Kozmetik.Emekliler; if (E.Length != 9) Fail("emekli: 9 eşya beklenir, " + E.Length); int hepsi = 0;
+        foreach (var e in E)
+        {
+            hepsi += e.fiyat; if (e.fiyat <= 0) Fail("emekli: fiyat yok " + e.id); if (Kozmetik.Bul(e.kat, e.id) != null) Fail("emekli: hâlâ listede " + e.id); if (Kozmetik.Bul(e.kat, e.yerine) == null) Fail("emekli: benzeri yok " + e.id);
+        }
+        // eski sürümün kaydı: dördü satın alınmış (biri bıyığın eski "yuz" satırıyla), biri sandıktan; başka eşyalar ve sayaçlar da var
+        var k = new BellekKayit(); k.Set("tuytop_ekonomi", "{\"tuy\":120,\"xp\":9000,\"gun\":\"\",\"esit\":false,\"sv\":{},\"acik\":[\"sapka:boynuz\",\"sapka:viking\",\"sac_model:alev\",\"yuz:pos_biyik\",\"ayak:tombul_taban\",\"sandik:1\",\"rozet:0:2\"]}");
+        var g = new Gear(k, 0); int adet, ver = Kozmetik.EmekliIade(g, out adet); int bek = 950 + 1200 + 200 + 250;
+        if (ver != bek || adet != 4 || g.eko.tuy != 120 + bek) Fail("emekli: iade " + ver + " (" + adet + " eşya), beklenen " + bek);
+        if (Kozmetik.EmekliIade(g, out adet) != 0 || adet != 0 || g.eko.tuy != 120 + bek) Fail("emekli: aynı oturumda iki kez iade");
+        var g2 = new Gear(k, 0); if (g2.eko.tuy != 120 + bek || Kozmetik.EmekliIade(g2, out adet) != 0) Fail("emekli: ikinci açılışta iki kez iade ya da iade kaydedilmedi");
+        if (!g2.eko.acik.Contains("sapka:boynuz") || !g2.eko.acik.Contains("sapka:viking") || !g2.eko.acik.Contains("sandik:1") || !g2.eko.acik.Contains("rozet:0:2")) Fail("emekli: eski satır kayboldu");
+        // takılı olan varsayılana döner, sahip sayılmaz, Tüy düşmez
+        foreach (var e in E) if (Kozmetik.Koru(g2, e.kat, e.id) != Kozmetik.Varsayilan(e.kat) || Kozmetik.Sahip(g2, e.kat, e.id) || !Kozmetik.EmekliMi(e.kat, e.id) || Kozmetik.Al(g2, e.kat, e.id, null)) Fail("emekli: takılı eşya " + e.id);
+        if (Kozmetik.Koru(g2, Kozmetik.SAPKA, "viking") != "viking") Fail("emekli: kalan eşya da düştü"); if (!Kozmetik.EmekliMi(Kozmetik.YUZ, "pos_biyik") || Kozmetik.EmekliMi(Kozmetik.SEVINC, "yildiz")) Fail("emekli: kombin ayıklaması");
+        string y = "pos_biyik", b = Kozmetik.Varsayilan(Kozmetik.BIYIK); Kozmetik.Tasi(ref y, ref b); if (Kozmetik.Koru(g2, Kozmetik.YUZ, y) != Kozmetik.Varsayilan(Kozmetik.YUZ)) Fail("emekli: eski yüz alanındaki bıyık");
+        // iCloud: iade edilmiş görüntü yeni cihazda yeniden iade etmez; iade öncesi görüntü bir kez eder
+        string gor = BulutKayit.Goruntu(x => k.Get(x), x => null); var bk = new BellekKayit(); BulutKayit.Ac(gor, (x, v) => bk.Set(x, v), (x, v) => { }); if (Kozmetik.EmekliIade(new Gear(bk, 0), out adet) != 0) Fail("emekli: buluttan gelen kopyada ikinci iade");
+        // hiçbirine sahip olmayan ve yeni oyuncu: iade ve kayıt değişikliği yok
+        var yk = new BellekKayit(); var yg = new Gear(yk, 0); string once = yk.Get("tuytop_ekonomi"); if (Kozmetik.EmekliIade(yg, out adet) != 0 || yk.Get("tuytop_ekonomi") != once) Fail("emekli: yeni oyuncuya iade");
+        foreach (var kat in Kozmetik.KAT) if (kat == "iade") Fail("emekli: önek kategori adı"); foreach (var yu in Gear.MODEL_YUVA) if (yu == "iade") Fail("emekli: önek yuva adı");
+        // set: Geleneksel 14 eşya; hepsi alınınca tamamlanır. Sandıktan kaldırılan çıkmaz.
+        var gel = Koleksiyon.Set(g2, "gelenek"); if (gel.toplam != 14) Fail("emekli: Geleneksel set " + gel.toplam); foreach (var kat in Koleksiyon.SAYILAN) foreach (var o in Kozmetik.Liste(kat)) if (o.koleksiyon == "gelenek") g2.eko.acik.Add(kat + ":" + o.id); if (!Koleksiyon.Set(g2, "gelenek").Tamam) Fail("emekli: set tamamlanmıyor");
+        for (int no = 1; no < 60; no++) { var ic = GorevSandik.Icerik(g2, no); if (ic.Esya && Kozmetik.EmekliMi(ic.kat, ic.oge.id)) Fail("emekli: sandıkta " + ic.oge.id); }
+        // eski sürümlü rakibin kartı: kaldırılan eşya elenir, kalan alanlar durur
+        var kart = OyuncuKarti.Oku("1|Ali|5|1|oyuncak|yok|sapka=boynuz,sac_model=ananas,sirt=" + Kozmetik.Liste(Kozmetik.SIRT)[1].id); if (kart == null || kart.gorunus.ContainsKey(Kozmetik.SAPKA) || kart.gorunus.ContainsKey(Kozmetik.SAC)) Fail("emekli: eski sürüm kartı");
+        // rakip kurası: kaldırma öncesi liste, yalnız kaldırılanların yerinde benzeri
+        const string SAC0 = "kisa,yan,atkuyrugu,kazima,kel,topuz,anime,orgu,afro,rasta,mullet,mohikan,kirpi,iki_orgu,uzay,pompadur,ananas,kase,dalgali,perde,kut_bob,duz_tepe,daginik,kivircik,bukle,kalp_topuz,anten,brokoli,ibik,spagetti,ruzgar,gokkusagi,bulut,alev,tuy_topuz,yildirim", SAPKA0 = "yok,kep,kep_ters,bere,kedi,kulaklik,tavsan,ayi,seytan,buyucu,yildiz,demir,boynuz,sovalye,tac,kapson,kemik_buyucu,hale,pervane,tencere,mantar,kaktus,ordek,top_sapka,simit,ufo,noel_sapka,geyik,hediye_sapka,isik_tac,kardan_sapka,cam_agaci,orumcek,hayalet,balkabagi,cicek_tac,kurbaga,tek_boynuz,kirmizi_baslik,fes,hasir,viking,sombrero,kavuk,dondurma,cupcake,dev_tuy";
+        foreach (var q in new[] { new[] { Kozmetik.SAC, SAC0 }, new[] { Kozmetik.SAPKA, SAPKA0 } })
+        {
+            var bek2 = q[1].Split(',').Select(i => { var e = Array.Find(E, z => z.kat == q[0] && z.id == i); return e != null ? e.yerine : i; }); if (string.Join(",", bek2) != string.Join(",", Rakipler.KuraListe(q[0]))) Fail("emekli: rakip kurası kaydı (" + q[0] + ")");
+        }
+        // 20 bin üretilmiş rakip: hiçbiri kaldırılan ya da listede olmayan saç ve şapka takmaz
+        for (int i = 0; i < 20000; i++) { var r = Rakipler.Kimlik(i * 7919 + 13).gor; if (r == null) continue; if (r.sac != null && Kozmetik.Bul(Kozmetik.SAC, r.sac) == null) Fail("emekli: rakipte olmayan saç " + r.sac); if (r.sapka != null && Kozmetik.Bul(Kozmetik.SAPKA, r.sapka) == null) Fail("emekli: rakipte olmayan şapka " + r.sapka); }
+        Console.WriteLine("emekli: 9 eşya, hepsine sahip olana iade " + hepsi + " Tüy; eski kayıt, bulut kopyası, set, sandık, kart, rakip kurası ve 20 bin rakip tamam");
+    }
+
     static void Koleksiyonlar()
     {
         if (Koleksiyon.SET_TUY.Length != Koleksiyon.SET_ID.Length || Koleksiyon.SET_AD.Length != Koleksiyon.SET_ID.Length) Fail("koleksiyon: set tabloları eşit uzunlukta değil");
