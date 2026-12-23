@@ -14,7 +14,8 @@ namespace BirdieSmash.Game
 {
     public partial class EkranTuru
     {
-        static readonly string[] SIRT_YENI = { "gezgin_pelerin", "ayi_pelerin", "sovalye_pelerin", "yildiz_pelerin", "golge_pelerin", "ruh_pelerin", "yarasa_kanat", "ejderha_kanat", "melek_kanat", "kelebek_kanat", "tavus", "jetpack", "kaplumbaga", "hediye_cuvali", "lolipop", "saz" };
+        static readonly string[] SIRT_YENI = { "gezgin_pelerin", "ayi_pelerin", "sovalye_pelerin", "yildiz_pelerin", "golge_pelerin", "ruh_pelerin", "yarasa_kanat", "ejderha_kanat", "melek_kanat", "kelebek_kanat", "tavus", "jetpack", "kaplumbaga", "hediye_cuvali", "lolipop", "saz",
+            "top_tupu", "kurma", "balon", "seker_baston", "havai_fisek", "cam_sirt", "supurge", "fasulye", "davul", "yelpaze", "raket_canta" };   // 2026-12-23: sırtın kalanı da dokulu ağda
         static readonly Vector3 SIRT_ARKA = new Vector3(-.75f, .35f, -2.5f), SIRT_ON = new Vector3(.75f, .25f, 2.5f), SIRT_YAN = new Vector3(2.6f, .2f, -.35f);
 
         IEnumerator SirtFigur(string ad, string mdl, string tip, string sirt, string sac, string sapka, string klip, float faz, StringBuilder sb, params KeyValuePair<string, Vector3>[] acilar)
@@ -172,7 +173,8 @@ namespace BirdieSmash.Game
             var ui = root.ui; if (ui == null) yield break; string m0 = Ayar.model, d0 = Ayar.dil; Ayar.dil = "tr"; Ayar.antrenman = true;
             string[][] takim = {   // ad, model, şapka, sırt, kol, bel, ayak
                 new[] { "havlu", "oyuncak", "yok", "jetpack", "yok", "havlu", "dinozor" }, new[] { "yilbasi", "oyuncak", "geyik", "hediye_cuvali", "celenk", "yok", "elf" }, new[] { "genis", "oyuncak", "sombrero", "tavus", "dev_yuzuk", "tutu", "paten" },
-                new[] { "ejderha", "oyuncak", "viking", "ejderha_kanat", "yok", "ejderha_kuyruk", "cizme" }, new[] { "panda", "panda", "isik_tac", "melek_kanat", "donut", "yok", "yok" }, new[] { "tuycuk", "tuycuk", "buyucu", "sovalye_pelerin", "yok", "yok", "yok" } };
+                new[] { "ejderha", "oyuncak", "viking", "ejderha_kanat", "yok", "ejderha_kuyruk", "cizme" }, new[] { "panda", "panda", "isik_tac", "melek_kanat", "donut", "yok", "yok" }, new[] { "tuycuk", "tuycuk", "buyucu", "sovalye_pelerin", "yok", "yok", "yok" },
+                new[] { "balon", "oyuncak", "yok", "balon", "yok", "yok", "yok" }, new[] { "fasulye", "oyuncak", "yok", "fasulye", "yok", "yok", "yok" }, new[] { "cam", "tavsan", "yok", "cam_sirt", "yok", "yok", "yok" }, new[] { "yelpaze", "tuycuk", "yok", "yelpaze", "yok", "yok", "yok" } };   // son dördü: en uzun ve en geniş sırt eşyaları
             foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(360, 800), new Vector2Int(402, 874), new Vector2Int(440, 956), new Vector2Int(820, 1180) })
             {
                 yield return Boyut(b.x, b.y);
@@ -183,6 +185,37 @@ namespace BirdieSmash.Game
                 }
             }
             foreach (var k in new[] { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK }) Ayar.KOZ[k] = "yok"; Ayar.model = m0; Ayar.dil = d0; root.GorunumDegisti(); yield return Boyut(390, 845);
+        }
+        // Dokulu sırt, kol ve bel ürünleri dört bedende ve yedi maskotta (2026-12-23, `ekran/kisa-utablo-*` dalı, `-bskip utablo`): her ürün bir tablo
+        // (üst sıra arka çapraz, alt sıra ön çapraz; soldan TABLO sırasıyla). Ardından sırtın son 11 ürünü maçta ve Dolap'ta.
+        static readonly string[] TABLO = { "oyuncak", "oyuncak:kadin", "oyuncak:guclu", "oyuncak:uzun", "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" };
+        IEnumerator UrunTabloTuru()
+        {
+            var sb = new StringBuilder("=== ürün tabloları (ekran/kisa-utablo)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "utablo.txt"), sb.ToString()); yield return Cek("00_ilk_kare"); var gizli = new List<GameObject>();
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { pv.gameObject.SetActive(false); gizli.Add(pv.gameObject); }
+            const int G = 230; foreach (var tur in new[] { Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL }) foreach (var o in Kozmetik.Liste(tur))
+            {
+                if (!SirtAg.Var(o.id)) continue; var g = new GameObject("utablo"); var fig = new List<PlayerView>(); var yer = new List<Vector3>();
+                for (int i = 0; i < TABLO.Length; i++)
+                {
+                    var q = TABLO[i].Split(':'); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = q.Length > 1 ? q[1] : null, sacModel = q[0] == "oyuncak" ? "kisa" : null }; if (tur == Kozmetik.SIRT) gor.sirt = o.id; else if (tur == Kozmetik.KOL) gor.kol = o.id; else gor.bel = o.id;
+                    var d = new GameObject(TABLO[i]).transform; d.SetParent(g.transform, false); fig.Add(PlayerView.Build(d, q[0], true, Kit.Hex("#3aa0ff"), false, gor)); yer.Add(Kit.W(Court.MID, Court.NET + 3f, 0) + Vector3.right * (i - 5) * 4f);
+                }
+                yield return null; for (int i = 0; i < fig.Count; i++) fig[i].ShowStatic(yer[i], 0, 0); yield return Bekle(3); yield return new WaitForEndOfFrame();
+                var kg = new GameObject("tablo_kamera"); var c = kg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 40; c.nearClipPlane = .02f; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);
+                var rt = new RenderTexture(G, G, 24); c.targetTexture = rt; c.aspect = 1; var tex = new Texture2D(G * TABLO.Length, G * 2, TextureFormat.RGB24, false); var satir = new StringBuilder(o.id);
+                for (int i = 0; i < TABLO.Length; i++)
+                {
+                    bool var_ = false; foreach (var t in fig[i].GetComponentsInChildren<Renderer>()) if (t.sharedMaterial != null && t.sharedMaterial.name.StartsWith("sirt_" + o.id)) var_ = true; satir.Append(var_ ? " ok" : " HATA:" + TABLO[i]); var h = yer[i] + Vector3.up * 1.15f;
+                    for (int a = 0; a < 2; a++) { kg.transform.position = h + (a == 0 ? SIRT_ARKA : SIRT_ON).normalized * 3.6f; kg.transform.LookAt(h); c.Render(); var once = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, G, G), i * G, (1 - a) * G); RenderTexture.active = once; }
+                }
+                tex.Apply(); c.targetTexture = null; File.WriteAllBytes(Path.Combine(dir, "t_" + tur + "_" + o.id + ".png"), tex.EncodeToPNG()); Destroy(tex); Destroy(kg); rt.Release(); Destroy(rt); Destroy(g); sb.AppendLine(satir.ToString()); yaz(); yield return null;
+            }
+            foreach (var g in gizli) if (g != null) g.SetActive(true); Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti(); root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(60);
+            for (int i = 16; i < SIRT_YENI.Length; i++) { Ayar.KOZ[Kozmetik.SIRT] = SIRT_YENI[i]; root.GorunumDegisti(); if (root.ekran != Ekran.Oyun) { root.StartMatch(false, false, false); root.GirisAtla(); } yield return Bekle(25); yield return Cek("n_" + SIRT_YENI[i]); } Ayar.KOZ[Kozmetik.SIRT] = "yok"; root.GorunumDegisti();
+            botAcik = false; root.AnaMenu(); yield return Bekle(10); var ui = root.ui;
+            if (ui != null && Ayar.gear != null) { ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SIRT); yield return Bekle(60); yield return Cek("h_dolap_izgara"); for (int i = 16; i < SIRT_YENI.Length; i++) { ui.KarakterDene(Kozmetik.SIRT, SIRT_YENI[i]); yield return Bekle(30); yield return Cek("h_dolap_" + SIRT_YENI[i]); } ui.KarakterDene(Kozmetik.SIRT, null); }
+            sb.AppendLine("bitti"); yaz();
         }
         IEnumerator SapkaTuru()
         {
@@ -221,7 +254,6 @@ namespace BirdieSmash.Game
             var gizli = new List<GameObject>(); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { gizli.Add(pv.gameObject); pv.gameObject.SetActive(false); }
             var ar = Aci("arka", SIRT_ARKA); var on = Aci("on", SIRT_ON); var yn = Aci("yan", SIRT_YAN);
             foreach (var s in SIRT_YENI) yield return SirtFigur("a_" + s, "oyuncak", null, s, null, null, null, 0, sb, ar, yn, on);
-            foreach (var s in new[] { "raket_canta", "davul" }) yield return SirtFigur("a_eski_" + s, "oyuncak", null, s, null, null, null, 0, sb, ar);
             yaz();
             foreach (var t in new[] { "kadin", "guclu", "uzun" }) foreach (var s in new[] { "sovalye_pelerin", "ayi_pelerin", "melek_kanat", "tavus", "jetpack", "saz" }) yield return SirtFigur("b_" + t + "_" + s, "oyuncak", t, s, null, null, null, 0, sb, ar);
             yield return SirtFigur("b_kadin_golge", "oyuncak", "kadin", "golge_pelerin", null, null, null, 0, sb, ar, on);
