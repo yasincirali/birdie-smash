@@ -116,7 +116,7 @@ namespace BirdieSmash.Game
             }
             var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = k.ucgen; m.boneWeights = bw; m.RecalculateTangents(); m.RecalculateBounds(); return m;
         }
-        // Uzaktaki rakibin seyrek eşi (üçgenlerin ~%35'i; PlayerView.Uzak ister). Yalnız kullanılan köşeler taşınır, deri ve bağlama aynı kalır.
+        // Rallide çizilen seyrek eş (üçgenlerin ~%50'si, tool/karakter/sirt/sade_denetle.py; PlayerView.UrunSade ister). Yalnız kullanılan köşeler taşınır, deri ve bağlama aynı kalır.
         static readonly Dictionary<Mesh, Mesh> uzak = new Dictionary<Mesh, Mesh>();
         public static Mesh Uzak(Mesh m)
         {

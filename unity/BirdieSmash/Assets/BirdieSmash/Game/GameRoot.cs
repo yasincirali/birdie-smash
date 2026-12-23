@@ -35,7 +35,7 @@ namespace BirdieSmash.Game
         void UzakModel(bool cekimde)
         {
             bool u = !UzakKapali && ekran == Ekran.Oyun && !cekimde && !TekrarAktif && girisT <= 0 && match != null && !match.matchDone;
-            if (me != null) me.UzakUrun(u); if (op != null) op.Uzak(u); if (hk1 != null) hk1.Uzak(u); if (hk2 != null) hk2.Uzak(u);
+            if (me != null) me.UzakBen(u); if (op != null) op.Uzak(u); if (hk1 != null) hk1.Uzak(u); if (hk2 != null) hk2.Uzak(u);
         }
         // Sahnedeki iki oyuncu (SonIslem elipsleri; hakem yok).
         public void SahneOyunculari(System.Collections.Generic.List<PlayerView> l) { if (me != null) l.Add(me); if (op != null) l.Add(op); }
