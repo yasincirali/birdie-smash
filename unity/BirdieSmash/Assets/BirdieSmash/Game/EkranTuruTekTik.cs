@@ -1,5 +1,5 @@
-// Tek tıklama sesi denetimi (2026-12-23, yasin: "menüde tıklamalar bazen çift ses çıkarıyor"). `ekran/kisa-tektik-*` dalı → `-bskip tektik` (ilk üç
-// geçiş), `ekran/kisa-tektikb-*` → `-bskip tektikb` (son üçü); ikisi yan yana koşar, tek turda iş sınırını aşıyor.
+// Tek tıklama sesi denetimi (2026-12-23, yasin: "menüde tıklamalar bazen çift ses çıkarıyor"). `ekran/kisa-tektik-*` dalı → `-bskip tektik` (kısa, hızlı),
+// `ekran/kisa-tektikb-*` (yeniden kurulum, maç dönüşü), `ekran/kisa-tektikc-*` (uzun, başka paket); yan yana koşar, tek turda iş sınırını aşıyor.
 // Kural: bir dokunuş, bir menü sesi. Her sayfada basılabilir her öğe açılır, gerçek işaretçi olayıyla (UI Toolkit seçimi, Clickable) basılır ve
 // dokunuş başından kalkıştan 0,3 sn sonrasına kadar çalan sesler sayılır (Sfx.Izle); ilk ses düğmenin türü olmalı. Altı geçiş: kısa basış,
 // hızlı basış (aynı karede bas-bırak: eylem basış sesinden önce gelir), uzun basış (1 sn), menü üç kez
@@ -107,13 +107,14 @@ namespace BirdieSmash.Game
             rap.AppendLine("tektik_ozet " + gecis + " · basılan " + (ttBasilan - b0) + " · çift ses " + (ttCift - c0) + " · sessiz " + (ttSessiz - s0) + " · yanlış ses " + (ttYanlis - x0) + " · ulaşılamayan " + (ttUlasmadi - y0) + " · t=" + Time.realtimeSinceStartup.ToString("F0"));
         }
         float ttSon;
-        IEnumerator TekTikTuru(bool ikinci)
+        IEnumerator TekTikTuru(string kipi)
         {
             ttSon = Time.realtimeSinceStartup + 3300; Sfx.Izle = s => ttSes.Add(s);
             root.ui.KokEleman.RegisterCallback<PointerUpEvent>(e => ttKalkis++, TrickleDown.TrickleDown);
             Ayar.antrenman = true; Ayar.wins = 5; root.AnaMenu(); root.ui.Kirlet(); yield return Bekle(60);
             rap.AppendLine("tektik_bilgi " + Sfx.UiTani + " · " + Screen.width + "x" + Screen.height);
-            if (!ikinci) { yield return TekTikGecis("kisa", .08f, 0, null); yield return TekTikGecis("hizli", 0, 0, null); yield return TekTikGecis("uzun", 1f, 0, null); }
+            if (kipi == "tektik") { yield return TekTikGecis("kisa", .08f, 0, null); yield return TekTikGecis("hizli", 0, 0, null); }
+            else if (kipi == "tektikc") { yield return TekTikGecis("uzun", 1f, 0, null); yield return TekTikGecis("ahsap", .08f, 1, null); }
             else yield return TekTikIkinci();
             Sfx.Izle = null;
             rap.AppendLine("tektik_sonuc " + (ttCift + ttSessiz + ttYanlis == 0 && ttBasilan > 0 ? "GEÇTİ" : "GEÇMEDİ") + " · basılan " + ttBasilan + " · çift ses " + ttCift + " · sessiz " + ttSessiz + " · yanlış ses " + ttYanlis + " · ulaşılamayan " + ttUlasmadi + " · köke ulaşan kalkış " + ttKalkis);
@@ -125,7 +126,6 @@ namespace BirdieSmash.Game
             TtSifirla(); root.StartMatch(false, false, false); yield return Bekle(60); root.AnaMenu(); yield return Bekle(10);
             // Maç kazanıp dönmüş gibi: Kariyer açılışındaki yeni basamak kutlaması her basışta beklesin.
             yield return TekTikGecis("mac_donusu", .08f, 0, sf => { PlayerPrefs.SetInt("tuytop_kariyer_gorulen", 0); root.ui.Kirlet(); });
-            yield return TekTikGecis("ahsap", .08f, 1, null);
         }
     }
 }

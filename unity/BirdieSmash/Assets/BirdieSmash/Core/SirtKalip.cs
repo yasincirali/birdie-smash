@@ -5,9 +5,10 @@
 //   Çerçeve : köken iki üst kol ekleminin ortası, x figürün sağı, y yukarı, z ön, birim omuz genişliği; boşta klibinin ilk karesi.
 //   Uydurma : köşe, merkezden baktığı yöndeki gövde yüzeyinin Sprint'ten farkı kadar içeri ya da dışarı alınır; belden aşağısı bacak boyuna oranlanır.
 //   Kumaş   : 5 sütun × 4 serbest satır nokta (yumuşak kemik), mesafe kısıtı, gövde yüzeyi ve uzuv kapsülleriyle çarpışma. Karede ~20 nokta.
-// BSA4: 'BSA4', tür u8 (1 sırt), köşe u16, üçgen u16, çapa u8, serbest satır u8 (0: kumaş yok), kanat u8 (1 kanat, 2 kuyruk, 3 kelebek), kutu 6×f32,
+// BSA4: 'BSA4', tür u8 (1 gövdeye uyan: sırt ve bel, 2 düz ağ: kol eşyası, 3 etek: yumuşak kemik 9 ve 10 sol ve sağ uyluk, 4 ayakkabı, 5 şapka: kemik 0 baş, 1 saç, 2 halka payı, Game/SapkaAg.cs), köşe u16, üçgen u16, çapa u8, serbest satır u8 (0: kumaş yok), kanat u8 (1 kanat, 2 kuyruk, 3 kelebek), kutu 6×f32,
 //   konum u16×3, normal i8×3, uv u16×2, çapa no u8 (255: köşe köşe uyar), 4 kemik u8 + 4 pay u8, dizin u16×3, çapalar 3×f32;
-//   kumaşta düğümler (satır+1)×5×3 f32, 0. satırın iki kemiği (5×2 u8) ve payı (5×2 f32); kanatta menteşe 3×f32.
+//   kumaşta düğümler (satır+1)×5×3 f32, 0. satırın iki kemiği (5×2 u8) ve payı (5×2 f32); kanatta menteşe 3×f32;
+//   sonda uzak ağın üçgenleri (u16 sayı, u16×3 dizin; köşeler aynı, tool/karakter/sirt/sade.py).
 // BSG1 (sirt_beden): beden u8, PO u8, AZ u8, PM f32, Sprint merkezi 3×f32, Sprint yüzeyi i16/8192; beden başına ad 20, merkez 3×f32, ky f32,
 //   yüzey, 9 uzuv yarıçapı f32 (iki uyluk, iki baldır, iki üst kol, iki ön kol, raket).
 using System;
@@ -21,14 +22,14 @@ namespace BirdieSmash.Core
         // Gövde kemikleri (palet 0-8); sonrası yumuşak kemik: pelerinde düğüm (satır × 5 + sütun), kanatta 9 sol 10 sağ.
         public static readonly string[] KEMIK = { "spine_03", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "neck_01", "spine_02", "spine_01", "pelvis" };
         public const int SUTUN = 5;
-        public int n, satir, kanat; public float[] v, nr, uv, dugum, mentese, capa, agirlik, ustPay; public byte[] capaNo, kemik, ustKemik; public int[] ucgen;
+        public int tur, n, satir, kanat, boyali, uzakBoyali; public float parlak = .22f; public float[] v, nr, uv, dugum, mentese, capa, agirlik, ustPay; public byte[] capaNo, kemik, ustKemik; public int[] ucgen, uzak;
 
         public static SirtKalip Oku(byte[] b)
         {
             using (var r = new BinaryReader(new MemoryStream(b)))
             {
                 if (new string(r.ReadChars(4)) != "BSA4") throw new Exception("biçim");
-                r.ReadByte(); var k = new SirtKalip { n = r.ReadUInt16() }; int tn = r.ReadUInt16(), cn = r.ReadByte(); k.satir = r.ReadByte(); k.kanat = r.ReadByte(); var a = F(r, 6); int n = k.n;
+                var k = new SirtKalip { tur = r.ReadByte(), n = r.ReadUInt16() }; int tn = r.ReadUInt16(), cn = r.ReadByte(); k.satir = r.ReadByte(); k.kanat = r.ReadByte(); var a = F(r, 6); int n = k.n;
                 k.v = new float[n * 3]; for (int i = 0; i < n * 3; i++) { int e = i % 3; k.v[i] = a[e] + (a[e + 3] - a[e]) * r.ReadUInt16() / 65535f; }
                 k.nr = new float[n * 3]; for (int i = 0; i < n * 3; i++) k.nr[i] = r.ReadSByte() / 127f;
                 k.uv = new float[n * 2]; for (int i = 0; i < n * 2; i++) k.uv[i] = r.ReadUInt16() / 65535f;
@@ -38,6 +39,8 @@ namespace BirdieSmash.Core
                 k.capa = F(r, cn * 3);
                 if (k.satir > 0) { k.dugum = F(r, (k.satir + 1) * SUTUN * 3); k.ustKemik = r.ReadBytes(SUTUN * 2); k.ustPay = F(r, SUTUN * 2); }
                 if (k.kanat > 0) k.mentese = F(r, 3);
+                if (r.BaseStream.Position < r.BaseStream.Length) { k.uzak = new int[r.ReadUInt16() * 3]; for (int i = 0; i < k.uzak.Length; i++) k.uzak[i] = r.ReadUInt16(); }
+                if (k.tur >= 4) { k.boyali = r.ReadUInt16(); k.uzakBoyali = r.ReadUInt16(); k.parlak = r.ReadByte() / 255f; }   // ayakkabı ve şapka: oyuncunun rengiyle boyanan üçgen sayısı (baştan), yüzey parlaklığı
                 return k;
             }
         }
