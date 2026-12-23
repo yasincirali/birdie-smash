@@ -733,6 +733,8 @@ namespace BirdieSmash.Game
             if (sadeTur == tur) return; bool sac = sadeTur == 2 || tur == 2;
             if (sac) SacEzBirak(); UzakTak(false); sadeTur = tur; if (tur > 0) UzakTak(true); if (sac) SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
         }
+        // 1'de tam kalanlar: saç; çorabı taşıyan bacak, kol ve kolluk (iki katman ayrı seyrelince ten çorabın ve kolun üstünden benek benek çıkıyordu, r793).
+        static bool SadeKalmaz(string ad) { return Etiket(ad) == "sac" || ad.StartsWith("sp_bacak") || ad.StartsWith("sp_kol"); }
         void UzakTak(bool ac)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
@@ -740,7 +742,7 @@ namespace BirdieSmash.Game
             var ag = GetComponentInChildren<UzakAg>(true);
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                var m = r.sharedMesh; var u = (ag != null && !(sadeTur == 1 && Etiket(r.gameObject.name) == "sac") ? ag.Bul(m) : null) ?? SirtAg.Uzak(m); if (u == null) continue;   // gövde; pelerin, kanat, konçlu ayakkabı
+                var m = r.sharedMesh; var u = (ag != null && !(sadeTur == 1 && SadeKalmaz(r.gameObject.name)) ? ag.Bul(m) : null) ?? SirtAg.Uzak(m); if (u == null) continue;   // gövde; pelerin, kanat, konçlu ayakkabı
                 uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, m)); r.sharedMesh = u;
             }
         }
