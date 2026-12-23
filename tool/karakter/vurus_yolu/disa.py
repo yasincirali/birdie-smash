@@ -8,6 +8,8 @@ def q4(R):
     else:
         i=int(np.argmax(np.diag(R))); j=(i+1)%3;k=(i+2)%3; s=np.sqrt(max(0,1+R[i,i]-R[j,j]-R[k,k]))*2; q=[0]*4; q[i]=.25*s; q[j]=(R[j,i]+R[i,j])/s; q[k]=(R[k,i]+R[i,k])/s; q[3]=(R[k,j]-R[j,k])/s
     return np.array(q)
+import re; _s=open(os.path.join(KOKD,'unity/BirdieSmash/Assets/BirdieSmash/Core/Match.cs')).read(); _i=_s.index('CLIP_N ='); CN={k:int(v) for k,v in re.findall(r'\{"(\w+)",\s*(\d+)\}',_s[_i:_s.index('};',_i)])}
+def faz(c,x): n=CN.get(c,0); return (x*(n-1)+.5)/n if n>1 else x   # klip süresinin payı → oyunun fazı (PlayerView.ClipTime'ın tersi)
 if __name__=='__main__':
   for t in sys.argv[1:]:
     m=mod(t); pr=m.s.parent; ad={i:n for n,i in m.s.byname.items()}; kem=[]; 
@@ -21,5 +23,5 @@ if __name__=='__main__':
         raf=[x for x in m.geo if x.startswith('raket_kafa')][0]
         for c in m.meta['clips']:
             for f in range(c['first'],c['last']+1):
-                o.write('F %s %d %.5f\n'%(c['name'],f-c['first'],(f-c['first'])/max(1,c['last']-c['first'])))
+                o.write('F %s %d %.5f\n'%(c['name'],f-c['first'],faz(c['name'],(f-c['first'])/max(1,c['last']-c['first']))))
                 for n in keep: M=m.kemik(n,f); q=q4(M[:3,:3]); p=M[:3,3]; o.write('%.6f %.6f %.6f %.6f %.6f %.6f %.6f\n'%(p[0],p[1],-p[2],-q[0],-q[1],q[2],q[3]))
