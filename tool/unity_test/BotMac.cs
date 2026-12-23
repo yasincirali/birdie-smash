@@ -3227,8 +3227,8 @@ static class BotMac
         {
             var bek2 = q[1].Split(',').Select(i => { var e = Array.Find(E, z => z.kat == q[0] && z.id == i); return e != null ? e.yerine : i; }); if (string.Join(",", bek2) != string.Join(",", Rakipler.KuraListe(q[0]))) Fail("emekli: rakip kurası kaydı (" + q[0] + ")");
         }
-        // 20 bin üretilmiş rakip: hiçbiri kaldırılan ya da listede olmayan saç ve şapka takmaz
-        for (int i = 0; i < 20000; i++) { var r = Rakipler.Kimlik(i * 7919 + 13).gor; if (r == null) continue; if (r.sac != null && Kozmetik.Bul(Kozmetik.SAC, r.sac) == null) Fail("emekli: rakipte olmayan saç " + r.sac); if (r.sapka != null && Kozmetik.Bul(Kozmetik.SAPKA, r.sapka) == null) Fail("emekli: rakipte olmayan şapka " + r.sapka); }
+        // 500 oyuncunun 40'ar üretilmiş rakibi: hiçbiri kaldırılan ya da listede olmayan saç ve şapka takmaz
+        int th = Rakipler.Tohum; for (int o = 0; o < 500; o++) { Rakipler.Tohum = o * 7919 + 13; for (int i = 0; i < 40; i++) { var r = Rakipler.Kimlik(i).gor; if (r.sac != null && Kozmetik.Bul(Kozmetik.SAC, r.sac) == null) Fail("emekli: rakipte olmayan saç " + r.sac); if (r.sapka != null && Kozmetik.Bul(Kozmetik.SAPKA, r.sapka) == null) Fail("emekli: rakipte olmayan şapka " + r.sapka); } } Rakipler.Tohum = th;
         Console.WriteLine("emekli: 9 eşya, hepsine sahip olana iade " + hepsi + " Tüy; eski kayıt, bulut kopyası, set, sandık, kart, rakip kurası ve 20 bin rakip tamam");
     }
 

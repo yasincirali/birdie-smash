@@ -32,7 +32,7 @@ namespace BirdieSmash.Core
 
         static Ozellik[] oz; static Dictionary<string, string[]> adlar; static Dictionary<string, string[]> karisik;
         static readonly Dictionary<int, RakipKimlik> onbellek = new Dictionary<int, RakipKimlik>();
-        public static void Sifirla() { oz = null; adlar = null; karisik = null; onbellek.Clear(); }
+        public static void Sifirla() { oz = null; adlar = null; karisik = null; onbellek.Clear(); kuraListe.Clear(); }
 
         public static Ozellik[] Ozellikler { get { Yukle(); return oz; } }
 
@@ -62,11 +62,14 @@ namespace BirdieSmash.Core
 
         // Kuranın listesi: sonradan eklenen eşya girmez, kaldırılan eşyanın yerinde benzeri durur (Kozmetik.Emekliler). Uzunluk ve sıra değişmez,
         // yani sürüm güncellenince hiçbir rakibin saçı ya da şapkası başka birinin olmaz.
+        // Bir rakibin adı önceki bütün anahtarların kurasını gezer: liste bir kez kurulur.
+        static readonly Dictionary<string, string[]> kuraListe = new Dictionary<string, string[]>();
         public static string[] KuraListe(string kat)
         {
+            string[] hz; if (kuraListe.TryGetValue(kat, out hz)) return hz;
             var l = new List<string>(); foreach (var o in Kozmetik.Liste(kat)) if (EskiKurada(o)) l.Add(o.id);
             foreach (var e in Kozmetik.Emekliler) if (e.kat == kat && e.sira >= 0) l.Insert(Math.Min(e.sira, l.Count), e.yerine);
-            return l.ToArray();
+            return kuraListe[kat] = l.ToArray();
         }
         static bool EskiKurada(KozmetikOge o) { return o.id != "sprint" && o.id != "geriye" && !o.id.StartsWith("cp_"); }
         public static RakipKimlik Kimlik(int anahtar)
