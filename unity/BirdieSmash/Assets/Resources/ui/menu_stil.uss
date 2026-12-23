@@ -2052,6 +2052,18 @@
 .kisa .oyna-sahne { min-height: 176px; }   /* rekabet sahnesi: ayaklar plakanın üstünde kalsın */
 .kisa .oyna-sahne--bos { min-height: 72px; }
 .buyuk-yazi .oyna-sahne { min-height: 60px; }
+/* 2026-12-23 (r661 430×932): Dolap yuvasında "Ayakkabı" 12 pt'de 52 px, yuvanın içi 52 px'ten darken iki satıra bölünüyordu.
+   Yan dolgu 4 → 2 ve etiket yuva genişliğinde (SozcukSigdir ölçüsü kabın genişliğinden alınsın; yazı ortalı kalır). */
+.dolap-yuva { padding-left: 2px; padding-right: 2px; }
+.dolap-yuva--hareket { padding-left: 12px; padding-right: 12px; }
+.dolap-yuva-yazi { align-self: stretch; }
+/* 2026-12-23: üst çubuktaki seviye şeridinin izi mürekkep (#1B2340) lacivert şerit (#092761) üstünde ≈1,1:1 kalıyordu, boş kısım
+   görünmüyordu. İz açık lacivert: şeride karşı ≈2,7:1, limon dolgu ize karşı ≈3,9:1. */
+.ust-serit .ust-xp { background-color: #4F6BAE; }
+/* 2026-12-23 (r739, iPad 744/820/1024 Dolap: "Hamamböceği" 11 pt'de de 72 birim, sarılan çipin içi 64–71): sarılan çipte yan iç
+   boşluk 10 → 4; tek sözcük sığar, harf ortasından bölünmez (seçili "Oyuncak 3B" ✓ ile de). */
+.cip.cip--sar { padding-left: 4px; padding-right: 4px; }
+.cip--sar .cip-tik { margin-right: 3px; }
 /* 2026-12-23 Dolap deneme şeridi dar çekmecede (iPad yan paneli, 320 pt): satın alma düğmesi tam genişlik, Bırak altında tam genişlik.
    ".satir.arali.deneme-cubuk-dugmeler" üç sınıflı kurallar (büyük yazı) gibi yazıldı, yoksa ".satir.arali" yön kuralı ezer. */
 .deneme-cubuk--dar .satir.arali.deneme-cubuk-dugmeler { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
