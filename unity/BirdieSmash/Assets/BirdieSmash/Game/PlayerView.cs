@@ -1623,6 +1623,19 @@ namespace BirdieSmash.Game
             shadow.position = new Vector3(pos.x, .003f, pos.z);
             if (anim != null && cur != "idle") { cur = "idle"; Sample("idle", .25f, null, 0, 1); }
         }
+        // 2026-12-23 Dolap duruşu: boşta pozu maç duruşudur (raket başın üstünde, sap yüzün önünden geçer). Dolap'ta figür dik,
+        // kollar yanda, raket sağ elde aşağıda; sevinç katmanıyla aynı yol (IK, gövde/girme koruması, bilek sınırı, raket gövdeye
+        // girmez). Kare başına yalnız açı ya da yer değişince yeniden kurulur: dönmeyen vitrinde maliyet sıfır.
+        float vitA = float.NaN; Vector3 vitP;
+        public void ShowVitrin(Vector3 pos, float yawDeg)
+        {
+            if (anim == null) { ShowStatic(pos, yawDeg, 0); return; }
+            if (cur == "_vitrin" && vitA == yawDeg && vitP == pos) return;
+            transform.position = pos; yaw.localRotation = Quaternion.Euler(0, yawDeg, 0) * calib;
+            shadow.position = new Vector3(pos.x, .003f, pos.z);
+            Sample("idle", .25f, null, 0, 1); cur = "_vitrin"; vitA = yawDeg; vitP = pos;
+            SevincPoz("vitrin", 0, 1, true); GovdeKoru(1); GirmeKoru(); BilekAnatomi(); RaketKoru("vitrin", 1);
+        }
 
         float jGor;
         const float KAY_SURE = .30f; float kaySonX = float.NaN, kaySonY, kayX, kayY, kayT = KAY_SURE;
@@ -1980,6 +1993,7 @@ namespace BirdieSmash.Game
             if (id == "raket_vur") return .3f * Zarf(t, 0, .2f, .8f, 1.05f);
             if (id == "bas_salla") return .45f * Zarf(t, 0, .25f, .8f, 1.05f);
             if (id == "nefes") return 0;   // eller dizde: maç duruşunun bükük dizleri kalır
+            if (id == "vitrin") return .75f;   // Dolap duruşu: dik ama dizler kilitli değil
             if (rm) return 1;
             if (id == "zafer")
             {
@@ -2349,6 +2363,12 @@ namespace BirdieSmash.Game
                       IK(LU, LE, LH, kHead.position + up * L * .35f - ri * L * .42f + fw * L * .05f, -ri + up * .3f - fw * .3f); }
                     IK(SU, SE, SH, sR - up * L * .62f + ri * L * .14f - fw * L * .04f, ri - fw * .5f);
                     RaketDik(SH, -up - fw * .4f + ri * .3f); break;
+                case "vitrin":   // Dolap duruşu: iki kol gevşek yanda, raket sağ elde kafası dışa ve hafif öne açık; yüzü, formayı ve beli örtmez
+                    // r875: raket dimdik aşağı bakınca kafası yere değiyordu. Ön kol öne-dışa iner (dirsek hafif bükük, arkada), raket ön
+                    // kolun doğrultusunda biraz yukarı kalkık: bilek yalnız doğal tutuş açısında (BilekAnatomi yine sınırlar).
+                    IK(SU, SE, SH, sR - up * L * .55f + ri * L * .3f + fw * L * .28f, ri * .6f - fw * .5f);
+                    IK(LU, LE, LH, sL - up * L * .68f - ri * L * .14f + fw * L * .06f, -ri - fw * .5f);
+                    RaketDik(SH, fw * .55f + ri * .55f - up * .25f); break;
                 case "toz":     // sol el sağ omzun üstünü dışa doğru süpürür (hızlı gidiş, yavaş dönüş); raket yanda, yere değmez
                     { float p = rm ? .5f : (t * 2.2f) % 1, a = p < .35f ? Mathf.SmoothStep(0, 1, p / .35f) : 1 - Mathf.SmoothStep(0, 1, (p - .35f) / .65f);
                       IK(LU, LE, LH, sR + up * L * .12f + fw * L * .22f + ri * L * (-.12f + .26f * a), -ri - up * .5f + fw * .3f);
