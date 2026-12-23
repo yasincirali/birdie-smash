@@ -138,8 +138,19 @@ def topla(u):
         for a, x in zip(A, (V, N, U, kt, g, o)): a.append(x)
         I[m].append(T + k); k += len(V)
     return [np.concatenate(a) for a in A], [(m, np.concatenate(I[m])) for m in M]
+def guvenli(N, V, T):   # Sıfır normal ya da bir üçgende tam karşıt iki normal: ara değer sıfırdan geçer, ekranda NaN olur, son işlem onu siyah lekeye büyütür (şapkalarda görüldü, 2026-12-23)
+    N = nrm(N)
+    for _ in range(6):
+        k = 0
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            for i, j in T[(N[T[:, a]] * N[T[:, b]]).sum(1) < -.94][:, (a, b)]:
+                if N[i] @ N[j] > -.94: continue
+                p = np.cross(N[i], V[j] - V[i]); p = p if np.linalg.norm(p) > 1e-7 else np.cross(N[i], (0, 1, .1)); p = nrm(p); k += 1
+                for q in (i, j): N[q] = nrm(N[q] + .3 * p)
+        if not k: break
+    assert (np.linalg.norm(N, axis=1) > .5).all(); return N
 def yaz(ad, u):
-    (V, N, U, K, G, O), L = topla(u); n = len(V); a, b = V.min(0), V.max(0); assert n < 65535, n
+    (V, N, U, K, G, O), L = topla(u); n = len(V); N = guvenli(N, V, np.concatenate([t for _, t in L])); a, b = V.min(0), V.max(0); assert n < 65535, n
     az, y = azy(O); q = lambda x, lo, hi: np.round(np.clip((x - lo) / (hi - lo), 0, 1) * 65535).astype('<u2'); u8 = lambda x: int(round(min(1, max(0, x)) * 255))
     with open(AKS + ad + '.bytes', 'wb') as f:
         f.write(b'BSA4' + struct.pack('<BHB', 0, n, len(L)) + a.astype('<f4').tobytes() + b.astype('<f4').tobytes() + np.round((V - a) / np.maximum(b - a, 1e-9) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype('i1').tobytes()

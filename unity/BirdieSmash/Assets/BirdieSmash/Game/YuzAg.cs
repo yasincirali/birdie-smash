@@ -113,7 +113,7 @@ namespace BirdieSmash.Game
         }
         static SkinnedMeshRenderer Yuz(Transform model)   // şekil anahtarlı Sprint yüzü (yoksa null: ürün sabit ağdır)
         {
-            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.sharedMesh != null && Sekil(r.sharedMesh, "gulumse") >= 0) return r;
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.sharedMesh != null && r.GetComponent<YuzTakip>() == null && Sekil(r.sharedMesh, "gulumse") >= 0) return r;   // takılı bıyık da bu anahtarı taşır: yüz sanılmasın
             return null;
         }
         public static int Sekil(Mesh m, string ad)
