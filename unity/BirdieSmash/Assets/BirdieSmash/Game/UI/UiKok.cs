@@ -860,7 +860,14 @@ namespace BirdieSmash.Game
         // 2026-11-23 (yasin "Beyaz alt bant incelmeli", seçim "Alt bant C"): sekme çubuğu kenarlardan ayrık yüzen beyaz hap.
         // Ev çizgisi payı artık çubuğun içine dolgu olarak girmiyor (bant o kadar kalınlaşıyordu); hap, payın bir kısmı kadar
         // yukarıda durur, altında zemin görünür. Akışta kalır: içerik hapın üstünde biter, her sayfaya ayrı alt boşluk gerekmez.
-        void CubukAltPay() { if (sekmeCubugu == null) return; sekmeCubugu.style.paddingBottom = StyleKeyword.Null; sekmeCubugu.style.marginBottom = Mathf.Max(12f, altBosluk - 14f); }   // 2026-11-23 (yasin "biraz daha aşağı"): kapsülün altı ana ekran çizgisinin hemen üstünde (iPhone 34 pt güvenli alanda 12 pt); daha aşağısı çizginin hareket alanına girer, dokunuş sistemle çakışır. 2026-11-26 (yasin "alt barı biraz yukarı alabiliriz", Dolap'ta): 8 pt yukarı, 34 pt alanda 20 pt; ev çizgisi olmayan cihazda en az 12
+        void CubukAltPay()
+        {
+            // 2026-12-23 (yasin IMG_1966, iPhone 16 Pro: sekme çubuğunun altında açık mavi şerit, kar taneleri orada görünüyordu):
+            // Konsept 03 çubuğu tam genişlik zemin; eski yüzen kapsülün "ev çizgisinin 20 pt üstünde dur" dış payı kalmıştı.
+            // Zemin artık ekranın dibine iner, simgeler ev çizgisinin üstünde kalır (alt iç pay = USS 4 + güvenli alan).
+            if (sekmeCubugu == null) return; sekmeCubugu.style.marginBottom = 0f;
+            sekmeCubugu.style.paddingBottom = altBosluk > 0 ? 4f + altBosluk : (StyleLength)StyleKeyword.Null;
+        }   // 2026-11-23 (yasin "biraz daha aşağı"): kapsülün altı ana ekran çizgisinin hemen üstünde (iPhone 34 pt güvenli alanda 12 pt); daha aşağısı çizginin hareket alanına girer, dokunuş sistemle çakışır. 2026-11-26 (yasin "alt barı biraz yukarı alabiliriz", Dolap'ta): 8 pt yukarı, 34 pt alanda 20 pt; ev çizgisi olmayan cihazda en az 12
         // 2026-11-30 (yasin, yakın çekim: "navigation tabbar merkeze ortalanmamış, tam merkezde olmalı ikonlar"): alt iç pay burada 0'a
         // çekiliyordu (eski tam genişlik bandın ev çizgisi dolgusundan kalma), üst pay 6 kalıyordu; simgeler çubuğun ve sarı hapın
         // ortasından 3 pt aşağıdaydı. İç pay artık yalnız USS'ten, üstte ve altta eşit.
