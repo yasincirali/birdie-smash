@@ -15,7 +15,7 @@ namespace BirdieSmash.Game
         {
             Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("desen_vitrin");
             var gor = new PlayerView.Gorunum { forma = Kit.Hex(renk), cerceve = Kit.Hex("#e9eef0"), tip = tip, desen = desen }; var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex(renk), false, gor); yield return null;
-            if (poz == null) pv.ShowStatic(pos, 0, 0); else pv.ShowPoz(pos, 0, poz, t); yield return null; yield return null;
+            if (ad.StartsWith("u_")) pv.Uzak(true); if (poz == null) pv.ShowStatic(pos, 0, 0); else pv.ShowPoz(pos, 0, poz, t); yield return null; yield return null;
             float boy = mdl == "oyuncak" ? .92f : .95f;
             foreach (var y in yon)
             {
@@ -32,9 +32,9 @@ namespace BirdieSmash.Game
         IEnumerator DesenEkranlar(UiKok ui)
         {
             string d0 = Ayar.GORUNUM["desen"], r0 = Ayar.gear.renk; int w0 = Screen.width, h0 = Screen.height;
-            foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(440, 956), new Vector2Int(1024, 1366), new Vector2Int(1206, 2622) })
+            foreach (var g in new[] { new Vector4(320, 568, 20, 0), new Vector4(375, 667, 20, 0), new Vector4(440, 956, 62, 34), new Vector4(1024, 1366, 24, 20), new Vector4(1206, 2622, 186, 102) })   // en, boy, güvenli alan üst, alt
             {
-                yield return Boyut(b.x, b.y); string bk = b.x + "x" + b.y;
+                var b = new Vector2Int((int)g.x, (int)g.y); yield return Boyut(b.x, b.y); Guvenli.test = true; Guvenli.ust = g.z; Guvenli.alt = g.w; Guvenli.sol = Guvenli.sag = 0; string bk = b.x + "x" + b.y;
                 foreach (var q in b.x > 1200 ? new[] { "kazak|kirmizi", "v_kusak|mavi", "k_nefes|beyaz", "amblem|yesil" } : new[] { "kazak|kirmizi" })
                 {
                     var a = q.Split('|'); Ayar.GORUNUM["desen"] = a[0]; Ayar.gear.renk = a[1]; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30); yield return Cek("h_oyna_" + bk + "_" + a[0]);
@@ -43,7 +43,7 @@ namespace BirdieSmash.Game
                 foreach (var ud in FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 190));
                 yield return Bekle(15); yield return Cek("h_dolap_" + bk); ui.DolapTam(false, false); yield return Bekle(5); root.AnaMenu(); yield return Bekle(5);
             }
-            yield return Boyut(w0, h0); Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); yield return Bekle(10);
+            Guvenli.test = false; yield return Boyut(w0, h0); Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); yield return Bekle(10);
         }
 
         IEnumerator DesenTuru()
@@ -62,6 +62,9 @@ namespace BirdieSmash.Game
             foreach (var d in Desen.SIRA) if (d != "duz") foreach (var r in new[] { "#f2f6f4", "#2a2f33", "#ff5a5a" }) yield return DesenFigur("d_" + d + "_" + r.Substring(1), "oyuncak", null, d, r, null, 0, "on");
             string[] poz = { "smash", "clear", "run", "bh_over", "lunge", "rth" }; i = 0;
             foreach (var d in Desen.SIRA) if (d != "duz") { yield return DesenFigur("e_" + d + "_" + poz[i % 6], "oyuncak", i % 3 == 0 ? "guclu" : i % 3 == 1 ? null : "kadin", d, renk[i % 6], poz[i % 6], .45f, "tam", "arka"); i++; }
+            // uzak model (#326): sade ağda desen ve sırt biyesi yerinde mi (üçgen sayısı raporda düşmeli)
+            foreach (var t in new[] { null, "kadin", "uzun", "guclu" }) foreach (var d in new[] { "v_kusak", "kazak", "yan_serit" }) yield return DesenFigur("u_" + (t ?? "sprint") + "_" + d, "oyuncak", t, d, t == null ? MAVI : "#ff5a5a", null, 0, "on", "arka", "tam");
+            foreach (var m in new[] { "kedi", "hamambocegi" }) if (Ayar.ModelVar(m)) yield return DesenFigur("u_" + m + "_v_kusak", m, null, "v_kusak", "#ff5a5a", null, 0, "on", "tam");
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             foreach (var o in gizli) if (o != null) o.SetActive(true);
             // Dolap karoları: mavi ve beyaz formada; sonra maç kamerası (kayıtlı seçim geri yazılır).

@@ -109,11 +109,16 @@ namespace BirdieSmash.EditorTools
             var tam = new System.Collections.Generic.List<Mesh>(); var uzak = new System.Collections.Generic.List<Mesh>(); int t0 = 0, t1 = 0;
             foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                var m = r.sharedMesh; if (m == null || tam.Contains(m) || m.blendShapeCount > 0 || m.name.Contains("yuz") || r.name.Contains("yuz")) continue; if (!ayriYuz && !r.name.StartsWith("sac_") && BasTasir(r)) continue; var alt = new int[m.subMeshCount][]; int top = 0; for (int s = 0; s < alt.Length; s++) { if (m.GetTopology(s) != MeshTopology.Triangles) { top = 0; break; } alt[s] = m.GetTriangles(s); top += alt[s].Length / 3; }
+                var m = r.sharedMesh; if (m == null || tam.Contains(m) || m.blendShapeCount > 0 || m.name.Contains("yuz") || r.name.Contains("yuz")) continue; if (!ayriYuz && !r.name.StartsWith("sac_") && BasTasir(r)) continue; int biye = r.name.StartsWith("oy_govde") && m.subMeshCount > r.sharedMaterials.Length ? 1 : 0; var alt = new int[m.subMeshCount - biye][]; int top = 0; for (int s = 0; s < alt.Length; s++) { if (m.GetTopology(s) != MeshTopology.Triangles) { top = 0; break; } alt[s] = m.GetTriangles(s); top += alt[s].Length / 3; }
                 if (top < UZAK_EN_AZ) continue;
                 var v = m.vertices; var yer = new float[v.Length * 3]; for (int i = 0; i < v.Length; i++) { yer[i * 3] = v[i].x; yer[i * 3 + 1] = v[i].y; yer[i * 3 + 2] = v[i].z; }
                 var bw = m.boneWeights; int[] kemik = null; if (bw.Length == v.Length) { kemik = new int[v.Length]; for (int i = 0; i < v.Length; i++) kemik[i] = bw[i].boneIndex0; }
                 var yeni = AgSade.Sade(yer, kemik, alt, UZAK_ORAN);
+                if (biye > 0)
+                {   // sırt biyesi (BiyeUv) gövde üçgenlerinin eşidir: sade gövdeden yeniden toplanır; iki kopya birlikte sadeleşseydi biye hiç seyrelmez, pay gövdeden kesilirdi
+                    var u2 = m.uv2; var bt = new System.Collections.Generic.List<int>(); foreach (var d in yeni) for (int i = 0; i < d.Length; i += 3) if (u2[d[i]].x >= 0 && u2[d[i + 1]].x >= 0 && u2[d[i + 2]].x >= 0) { bt.Add(d[i]); bt.Add(d[i + 1]); bt.Add(d[i + 2]); }
+                    System.Array.Resize(ref yeni, yeni.Length + 1); yeni[yeni.Length - 1] = bt.ToArray();
+                }
                 var no = new int[v.Length]; for (int i = 0; i < no.Length; i++) no[i] = -1; var kul = new System.Collections.Generic.List<int>();
                 foreach (var d in yeni) for (int i = 0; i < d.Length; i++) { if (no[d[i]] < 0) { no[d[i]] = kul.Count; kul.Add(d[i]); } d[i] = no[d[i]]; }
                 var u = new Mesh { name = m.name + "_uzak" }; u.vertices = Sec(v, kul); if (m.normals.Length == v.Length) u.normals = Sec(m.normals, kul); if (m.tangents.Length == v.Length) u.tangents = Sec(m.tangents, kul);
