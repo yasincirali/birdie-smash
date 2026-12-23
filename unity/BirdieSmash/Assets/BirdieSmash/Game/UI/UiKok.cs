@@ -387,6 +387,7 @@ namespace BirdieSmash.Game
                 if (sekmeDugme[i] != null)
                 {
                     on &= !sekmesiz;
+                    if (sekmeDugme[i].ClassListContains("sekme--secili") != on) Doku(sekmeDugme[i], on ? Ikonlar.TusSari : Ikonlar.TusMavi);   // Arcade tuşu: seçim değişince doku
                     sekmeDugme[i].EnableInClassList("sekme--secili", on); var b = sekmeDugme[i].userData as ErisimBilgi; if (b != null) b.secili = on;
                     var im = sekmeDugme[i].Q<Image>(null, "sekme-ikon"); if (im != null) im.tintColor = on ? SEKME_K3_SECILI : SEKME_K3;   // 2026-12-22 Konsept 03: koyu çubukta beyaz / açık mavi   // 2026-11-22 Stadyum Pop: beyaz çubuk, seçili sarı hap üstünde mürekkep   // seçili: limon dolgu üstünde koyu simge; 2026-10-27 yön C: dolgu yok, turuncu simge
                 }
@@ -916,12 +917,12 @@ namespace BirdieSmash.Game
             // 2026-12-22 Konsept 03 (yasin: menüler konsept görsellerinin havasında): tam genişlik koyu lacivert çubuk, beş sekmenin
             // simgesi ve adı hep görünür; seçili sekme beyaz simge + kalın beyaz ad + üstte limon çizgi (renk, kalınlık ve çizgi:
             // yalnız renkle değil). Yüzen hap ve kayan kapsül bu çubukta yok (USS .sekme-cubugu--k3); YuzenSekme genişlik yazmaz.
-            sekmeCubugu.style.backgroundImage = StyleKeyword.Null; sekmeCubugu.Clear(); sekmeCubugu.RemoveFromClassList("sekme-cubugu--yuzen"); sekmeCubugu.AddToClassList("sekme-cubugu--k3"); sekmeCubugu.AddToClassList("sekme-cubugu--tus"); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
+            sekmeCubugu.style.backgroundImage = StyleKeyword.Null; sekmeCubugu.Clear(); sekmeCubugu.RemoveFromClassList("sekme-cubugu--yuzen"); sekmeCubugu.AddToClassList("sekme-cubugu--k3"); sekmeCubugu.AddToClassList("sekme-cubugu--tus"); Doku(sekmeCubugu, Ikonlar.CubukDesen); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
             bool etiket = K < 1.35f;   // 2026-12-22 Konsept 03: adlar görünür (büyük yazıda sığmaz: yalnız simge + basılı tutunca balon). Eski: 2026-11-29 seçim 4B "Konsept birebir": etiketsiz, büyük hap; ekran okuyucu etiketi kalır (Erisim). Eskiden ×1,5 üstünde kalkıyordu (§2.4)
             var ik = new[] { Ikonlar.SekmeOyna, Ikonlar.SekmeKupa, Ikonlar.SekmeTisort, Ikonlar.SekmeKisi, Ikonlar.SekmeRaket };   // 2026-11-23: çizgi simgeler (UiOge). Statik diziye alınmaz: simgeler Ikonlar.Hazirla'da çizilir, sınıf açılışında null olurdu (2026-12-02)
             foreach (var s in SEKME_SIRA)
             {
-                int i = (int)s; var d = new VisualElement(); d.AddToClassList("sekme"); sekmeDugme[i] = d;
+                int i = (int)s; var d = new VisualElement(); d.AddToClassList("sekme"); sekmeDugme[i] = d; Doku(d, s == gez.sekme ? Ikonlar.TusSari : Ikonlar.TusMavi);   // 2026-12-23 Arcade tuşu dokusu (UiOge Tus)
                 var cizgi = new VisualElement(); cizgi.AddToClassList("sekme-cizgi"); cizgi.pickingMode = PickingMode.Ignore; d.Add(cizgi);
                 // 2026-11-07 (stüdyo AD4): simge 22 → 24, etiket 11 → 12; seçili simge USS'te büyür ve kalkar (stok iOS sekmesi gibiydi).
                 // 2026-11-23 yüzen hap (yasin "Alt bant C"): sarı yalnız simgenin arkasındaki kapta, yazı mürekkep; etiket 12 → 11.
