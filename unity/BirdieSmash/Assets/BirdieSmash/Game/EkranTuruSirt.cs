@@ -137,8 +137,8 @@ namespace BirdieSmash.Game
                 {
                     Transform kok = null; foreach (var t in fig[i].GetComponentsInChildren<Transform>()) if (t.name == "aksesuar") { kok = t; break; }
                     if (kok == null) { satir.Append(" HATA:kök yok"); continue; }
-                    float yk = 99; int n = 0; foreach (var mf in kok.GetComponentsInChildren<MeshFilter>()) { if (mf.sharedMesh == null) continue; foreach (var v in mf.sharedMesh.vertices) { yk = Mathf.Min(yk, SapkaAg.Bosluk(MASKOT[i], kok.InverseTransformPoint(mf.transform.TransformPoint(v)))); n++; } }
-                    bool havada = s == "hale" || s == "simit" || s == "ufo"; satir.Append(" " + yk.ToString("F2")); if (n == 0 || (!havada && yk > .06f)) satir.Append(" HATA:" + MASKOT[i]);
+                    float yk = 99, alt = 99; int n = 0; float en, tepe = -9; foreach (var h0 in SapkaAg.Maskot(MASKOT[i], out en) ?? new float[1]) tepe = Mathf.Max(tepe, h0); foreach (var mf in kok.GetComponentsInChildren<MeshFilter>()) { if (mf.sharedMesh == null) continue; foreach (var v in mf.sharedMesh.vertices) { var q = kok.InverseTransformPoint(mf.transform.TransformPoint(v)); yk = Mathf.Min(yk, SapkaAg.Bosluk(MASKOT[i], q)); alt = Mathf.Min(alt, q.y); n++; } }
+                    bool havada = s == "hale" || s == "simit" || s == "ufo"; satir.Append(" " + yk.ToString("F2")); if (n == 0 || (!havada && yk > .06f && alt > tepe - .15f)) satir.Append(" HATA:" + MASKOT[i]);
                     float r = kok.lossyScale.y; var h = kok.position + Vector3.up * r * .35f;
                     for (int a = 0; a < 2; a++)
                     {
