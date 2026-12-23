@@ -75,9 +75,9 @@ namespace BirdieSmash.Game
             SELAM = new Durus(YASLI).Bas(-3, 0, 7).Sol(-.52f, .06f, .06f, 0, 1).SolDirsek(-1, -.25f, .1f).El(1, .02f, .02f).Acik(1).Yuz(GOZKIRP).Hiz(1.1f), YETER = new Durus(YOK).Acik(1),
             // tüy topa uzanma (2026-12-23): önce göz topta, sonra raket uzanır; çömelip sıçrama; ötekinden önce davranma
             TOPBAK = new Durus(YASLI).Kalca(.05f, -.012f, .0f).Govde(-5, 3, 0).Bas(-2, 0, 6).Topa(0, .75f).Yuz(new YuzIfade { kasSol = .8f, kasSag = 1, iri = .35f, siritSol = .3f }).Hiz(.8f),
-            TOPUZAN = new Durus().Kalca(.0f, -.005f, .16f).Govde(6, -16, 0).Bas(-3, 0, 4).Sag(.12f, .7f, .62f).Dirsek(1, -.5f, 0).Raket(0, .8f, .6f).Sol(-.42f, -.42f, -.12f).SolDirsek(-1, -.3f, -.2f).El(.2f).Ayak(-.02f, .3f, -10, .03f, -.06f, 24).Yakin().Topa(1, .8f).Yuz(new YuzIfade { kisik = .3f, cat = .35f, siritSag = .6f, kasSol = .5f }).Hiz(.9f),
+            TOPUZAN = new Durus().Kalca(.0f, -.005f, .05f).Govde(3, -6, 0).Bas(-3, 0, 4).Sag(.12f, .7f, .62f).Dirsek(1, -.5f, 0).Raket(0, .8f, .6f).Sol(-.42f, -.42f, -.12f).SolDirsek(-1, -.3f, -.2f).El(.2f).Ayak(-.02f, .3f, -10, .03f, -.06f, 24).Yakin().Topa(1, .8f).Omuz(.2f, 1.03f, .12f, -.8f).Yuz(new YuzIfade { kisik = .3f, cat = .35f, siritSag = .6f, kasSol = .5f }).Hiz(.9f),
             COMEL = new Durus(DIK).Kalca(.0f, -.19f, .0f).Govde(24, 0, 0).Bas(-20, 0, 0).Sag(.4f, -.5f, -.25f).Dirsek(1, -.2f, -.5f).Raket(.2f, .2f, -.95f).Sol(-.4f, -.5f, -.3f).El(.6f).Yakin(.6f).Topa(0).Yuz(new YuzIfade { cat = .6f, dis = .5f, kisik = .3f }).Hiz(1.5f),
-            ZIPLA = new Durus().Kalca(.0f, .012f, .06f).Govde(-5, -14, 0).Bas(-8, 0, 0).Sag(.1f, .9f, .4f).Dirsek(1, 0, 0).Raket(0, .9f, .4f).Sol(-.5f, .1f, .2f).SolDirsek(-1, -.3f, 0).El(.1f).Ayak(-.03f, .08f, -8, .03f, -.1f, 14).Yakin(.6f).Topa(1, .75f).Yuz(new YuzIfade { iri = .5f, ac = .7f, kasSol = .8f, kasSag = .8f, dis = .3f }).Hiz(2.1f),
+            ZIPLA = new Durus().Kalca(.0f, .012f, .06f).Govde(-5, -14, 0).Bas(-8, 0, 0).Sag(.1f, .9f, .4f).Dirsek(1, 0, 0).Raket(0, .9f, .4f).Sol(-.5f, .1f, .2f).SolDirsek(-1, -.3f, 0).El(.1f).Ayak(-.03f, .08f, -8, .03f, -.1f, 14).Yakin(.6f).Topa(1, .75f).Omuz(.2f, 1.25f, .06f, .05f).Yuz(new YuzIfade { iri = .5f, ac = .7f, kasSol = .8f, kasSag = .8f, dis = .3f }).Hiz(2.1f),
             BICIMSIZ = new Durus(YOK).Bas(-2, 0, 4).Topa(0, .7f),
             // boyun kütletme
             BOYUN = new Durus(DIK).Bas(6, 0, 20, .8f).Yuz(DIKBAK);
@@ -99,8 +99,8 @@ namespace BirdieSmash.Game
         {
             var r = new Dictionary<Durus, Durus> { { YAN, YAN_BEN } };
             foreach (var d in new[] { KAVUS, KOLLAR, RED, SANA, YAN }) { r[d] = new Durus(d == YAN ? YAN_BEN : d).Raket(-.45f, -.8f, .3f); }   // kavuşuk kolda raketin aşağı sarkar: ortada rakibin raketiyle üst üste binmesin
-            // topa uzanan sağ kolun senin yüzünün kamera tarafında: kol başın üstünden, yandan kalkar ki yüz açık kalsın
-            r[TOPUZAN] = new Durus(TOPUZAN).Kalca(-.02f, .0f, .2f).Govde(5, -6, -11).Sag(.36f, .9f, .1f).Dirsek(1, .1f, -.4f).Raket(-.5f, .8f, .1f); r[ZIPLA] = new Durus(ZIPLA).Govde(-3, -4, -7).Sag(.38f, .92f, .0f).Dirsek(1, .1f, -.4f).Raket(-.5f, .8f, .1f);
+            // sağ omuzun kamera tarafında: uzanırken gövde topa yan döner, kol göğsün ve yüzün önünden geçmeden açılır
+            r[TOPUZAN] = new Durus(TOPUZAN).Govde(4, -36, 0).Omuz(.12f, 1.03f, .26f, -.8f); r[ZIPLA] = new Durus(ZIPLA).Govde(-4, -32, 0).Omuz(.12f, 1.25f, .2f, .05f);
             foreach (var d in l) { var y = new Durus(d); y.v[Durus.RX] += d == CEVIR ? .12f : .24f; y.v[Durus.RX + 2] -= d == CEVIR ? .1f : .22f; if (d != CEVIR) y.v[Durus.RY] += .7f; r[d] = y; }
             return r;
         }
@@ -108,7 +108,8 @@ namespace BirdieSmash.Game
         public bool benTuycuk, rakipTuycuk;
         static readonly Dictionary<Durus, Durus> TUY = new Dictionary<Durus, Durus> { { KAVUS, YASLI }, { KOLLAR, YASLI }, { YAN, new Durus(YASLI).Don(-24, -3).Yuz(UKALA) }, { RED, new Durus(DIK).Bas(-3, 0, 4).Yuz(KIBIR) },
             { SANA, new Durus(DIK).Bas(-2, 0, 5).Acik(1).Yuz(new YuzIfade { kisik = .5f, kasSol = 1 }) } };
-        static readonly Dictionary<Durus, Durus> TUY_BEN = new Dictionary<Durus, Durus>(TUY) { [YAN] = new Durus(YASLI).Don(24, 3).Yuz(UKALA) };
+        static readonly Dictionary<Durus, Durus> TUY_BEN = new Dictionary<Durus, Durus>(TUY) { [YAN] = new Durus(YASLI).Don(24, 3).Yuz(UKALA),
+            [TOPUZAN] = new Durus(TOPUZAN).Govde(3, -26, 0).Omuz(.15f, 1.03f, .22f, -.8f), [ZIPLA] = new Durus(ZIPLA).Govde(-4, -26, 0).Omuz(.2f, 1.25f, .1f, .05f) };
         public Durus BenDurus { get { Durus d, t = benTuycuk && TUY_BEN.TryGetValue(ben, out d) ? d : ben; return BEN_ES.TryGetValue(t, out d) ? d : t; } }
         public Durus RakipDurus { get { Durus d, t = rakipTuycuk && TUY.TryGetValue(rakip, out d) ? d : rakip; return RAKIP_ES.TryGetValue(t, out d) ? d : t; } }
 
@@ -268,7 +269,7 @@ namespace BirdieSmash.Game
             else if (d == IRKIL) { e[Durus.KY] += .008f * Mathf.Sin(t * 44) * g; e[Durus.GY] += 1.4f * Mathf.Sin(t * 39) * g; e[Durus.RX] += .012f * Mathf.Sin(t * 47) * g; e[Durus.SX] += .012f * Mathf.Sin(t * 42 + 1) * g; e[Durus.BZ] += 1.2f * Mathf.Sin(t * 41) * g; }
             else if (d == KOPUR) { e[Durus.GY] += 1.3f * Mathf.Sin(t * 41) * g; e[Durus.BY] += 1.1f * Mathf.Sin(t * 47 + 1) * g; e[Durus.OMZ] += 1.5f * Mathf.Sin(t * 38) * g; e[Durus.SX + 1] += .008f * Mathf.Sin(t * 43) * g; e[Durus.RX + 1] += .008f * Mathf.Sin(t * 39 + 2) * g; }
             else if (d == BAGIR) { e[Durus.BY] += 7 * Mathf.Sin(t * 11) * g; e[Durus.GX] += 3 * Mathf.Sin(t * 11 + 1) * g; e[Durus.SX + 2] += .05f * Mathf.Sin(t * 11) * g; e[Durus.RX + 2] += -.05f * Mathf.Sin(t * 11) * g; }
-            else if (d == TOPUZAN) { float u = Dalga(t, .55f, .5f) + Dalga(t, 1.35f, .5f); e[Durus.KZ] += .1f * u; e[Durus.KY] += .02f * u; e[Durus.GX] += 5 * u; e[Durus.RX + 1] += .06f * u; e[Durus.RX + 2] += .1f * u; }   // iki kez uzanıp dürter
+            else if (d == TOPUZAN) { float u = Dalga(t, .55f, .5f) + Dalga(t, 1.35f, .5f); e[Durus.KZ] += .03f * u; e[Durus.KY] += .02f * u; e[Durus.GX] += 2 * u; e[Durus.RX + 1] += .06f * u; e[Durus.RX + 2] += .1f * u; }   // iki kez uzanıp dürter
             else if (d == GOZLER) { e[Durus.KZ] += .008f * Mathf.Sin(t * 1.6f) * g; e[Durus.BZ] += 1.5f * Mathf.Sin(t * 1.1f) * g; }
             else if (d == TOZ) { float c = Mathf.Sin(t * 13); e[Durus.SX] += .07f * c * g; e[Durus.SX + 1] += -.03f * c * g; }
             else if (d == CEVIR) { float a = 720 * Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .22f) / 1.05f)) * Mathf.Deg2Rad; e[Durus.RY] += Mathf.Sin(a); e[Durus.RY + 1] += Mathf.Cos(a) - 1; }

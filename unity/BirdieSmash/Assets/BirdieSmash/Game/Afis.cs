@@ -232,8 +232,8 @@ namespace BirdieSmash.Game
             if (ben != null) ben.RekabetYakin = -acB * adimBen; if (rakip != null) rakip.RekabetYakin = -acR * adimRak;
             if (top != null && rakip != null)
             {   // üst şeride değmesin: topun tepesi görünür alanın üst kenarının altında (küçük ekranda biraz iner)
-                float boy = TOP_BOY * uzak; var tp = Ek(TOP) * uzak; float tavan = kd.y - YER.y + us * (kd.z - YER.z - tp.z) - boy * .56f; tp.y = Mathf.Min(tp.y, tavan); if (!donuk) top.Adim(h); tp += donuk ? Vector3.zero : top.Kay; tp.y = Mathf.Min(tp.y, tavan); top.Yer(YER + tp, boy); Vector3 te = top.Eksen;
-                rakip.TopYer = YER + tp; rakip.TopEksen = te; rakip.TopBoy = boy; if (ben != null) { ben.TopYer = YER + tp; ben.TopEksen = te; ben.TopBoy = boy; }
+                float boy = TOP_BOY * uzak; var tp = Ek(TOP) * uzak; float tavan = kd.y - YER.y + us * (kd.z - YER.z - tp.z) - boy * .56f; tp.y = Mathf.Min(tp.y, tavan); Vector3 dur = YER + tp; if (!donuk) top.Adim(h); tp += donuk ? Vector3.zero : top.Kay; tp.y = Mathf.Min(tp.y, tavan); top.Yer(YER + tp, boy); Vector3 te = top.Eksen;
+                rakip.TopYer = YER + tp; rakip.TopDurak = dur; rakip.TopEksen = te; rakip.TopBoy = boy; if (ben != null) { ben.TopYer = YER + tp; ben.TopDurak = dur; ben.TopEksen = te; ben.TopBoy = boy; }
             }
             Vector3 rb = rakip != null ? rakip.RekabetBas : YER + Ek(RAKIP) + Vector3.up * 1.4f, bb = ben != null ? ben.RekabetBas : YER + Ek(BEN) + Vector3.up * 1.4f, kp = YER + Ek(KAMERA);
             // Tiyatro hilesi: bakış rakibin yüzüne ama kameraya doğru biraz açık; tam profilde yüzün yarısı ve mimik kayboluyordu.
