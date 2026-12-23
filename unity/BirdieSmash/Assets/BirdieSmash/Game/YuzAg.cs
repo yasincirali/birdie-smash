@@ -17,7 +17,7 @@ namespace BirdieSmash.Game
     public static class YuzAg
     {
         class Mal { public int tur; public Color renk; public float a, parlak, metal, isi; }
-        class Veri { public Vector3[] v, n; public Vector2[] uv, ornek; public byte[] kat, goz; public int[][] t; public Mal[] mal; }
+        class Veri { public Vector3[] v, n; public Vector2[] uv, ornek; public byte[] kat, goz; public int[][] t, u; public Mal[] mal; }
         static readonly Dictionary<string, Veri> veri = new Dictionary<string, Veri>();
         static readonly Dictionary<string, Mesh> ag = new Dictionary<string, Mesh>();
         static readonly Dictionary<string, Material> malzeme = new Dictionary<string, Material>();
@@ -58,6 +58,22 @@ namespace BirdieSmash.Game
             rd.sharedMaterials = ms; rd.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; return true;
         }
         public static bool Var(string id) { return Oku(id) != null; }
+        // Rallide çizilen seyrek eş (2026-12-23): Noel sakalı tek başına 8 bin üçgendi, figürün en pahalı parçası. Liste ürünün kendi köşelerini kullanır
+        // (tool/karakter/sprint/yuz_urun/sade_yuz.py, maçtaki boyda ölçülür); yalnız kullanılan köşeler taşınır, mimik anahtarları ve deri aynı sırada kalır.
+        static readonly Dictionary<Mesh, Mesh> uzak = new Dictionary<Mesh, Mesh>();
+        public static Mesh Uzak(Mesh m)
+        {
+            Mesh x; Veri d; if (m == null) return null; if (uzak.TryGetValue(m, out x) && x != null) return x;
+            if (!veri.TryGetValue(m.name, out d) || d == null || d.u == null || d.v.Length != m.vertexCount || d.t.Length != m.subMeshCount || !m.isReadable) return null;
+            var no = new int[d.v.Length]; var sec = new List<int>(); var t = new int[d.u.Length][];
+            for (int j = 0; j < t.Length; j++) { t[j] = new int[d.u[j].Length]; for (int i = 0; i < t[j].Length; i++) { int k = d.u[j][i]; if (no[k] == 0) { sec.Add(k); no[k] = sec.Count; } t[j][i] = no[k] - 1; } }
+            x = new Mesh(); x.name = m.name + "|uzak"; x.vertices = Sec(m.vertices, sec); x.normals = Sec(m.normals, sec); x.uv = Sec(m.uv, sec); if (m.tangents.Length > 0) x.tangents = Sec(m.tangents, sec);
+            if (m.bindposes.Length > 0) { x.bindposes = m.bindposes; x.boneWeights = Sec(m.boneWeights, sec); }
+            x.subMeshCount = t.Length; for (int j = 0; j < t.Length; j++) x.SetTriangles(t[j], j, false); x.bounds = m.bounds; var f = new Vector3[d.v.Length];
+            for (int i = 0; i < m.blendShapeCount; i++) { m.GetBlendShapeFrameVertices(i, 0, f, null, null); x.AddBlendShapeFrame(m.GetBlendShapeName(i), 100, Sec(f, sec), null, null); }
+            x.UploadMeshData(true); uzak[m] = x; return x;
+        }
+        static T[] Sec<T>(T[] a, List<int> s) { var o = new T[s.Count]; for (int i = 0; i < o.Length; i++) o[i] = a[s[i]]; return o; }
 
         // Bandın bindpose'u ağ uzayını baş kemiğine bağlar: ağ uzayının eksenleri figürün sağ/yukarı/ön yönlerine en yakın olanlarla eşlenir
         // (içe aktarma x'i çevirir), ölçek ve köken bant kutusundan gelir. Pozdan bağımsızdır.
@@ -166,6 +182,7 @@ namespace BirdieSmash.Game
                                 m.a = r.ReadByte() / 255f; m.parlak = r.ReadByte() / 255f; m.metal = r.ReadByte() / 255f; m.isi = r.ReadByte() / 255f; d.mal[j] = m;
                                 var t = new int[r.ReadUInt16() * 3]; for (int i = 0; i < t.Length; i++) t[i] = r.ReadUInt16(); d.t[j] = t;
                             }
+                            if (r.BaseStream.Position < r.BaseStream.Length) { d.u = new int[a][]; for (int j = 0; j < a; j++) { var t = new int[r.ReadUInt16() * 3]; for (int i = 0; i < t.Length; i++) t[i] = r.ReadUInt16(); d.u[j] = t; } }   // sade eş (sade_yuz.py)
                         }
                 }
                 catch (System.Exception e) { Debug.LogWarning("yüz ürünü " + id + ": " + e.Message); d = null; }
