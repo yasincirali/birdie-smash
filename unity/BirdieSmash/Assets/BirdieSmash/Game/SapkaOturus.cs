@@ -2,6 +2,7 @@
 // saksı, fes, kedi kulağı ve benzerleri havada kaldı. Artık şapka da saç gibi başın gerçek yerine ve eğimine oturur (PlayerView.SacOturt) ve
 // takılı saçın o noktadaki yüksekliğine iner. Birim baş çerçevesi (Aksesuar.Kur); yükseklik SacAg.Izgara'dan okunur. Listede olmayan şapka
 // (kep, bere, miğfer, başlık…) kendi yüksekliğinde kalır. Önizleme ve ölçüm aynı hesabı yapar: tool/karakter/sprint/dolap/sapka.py.
+// Maskotta (2026-12-23) aynı tablo, maskotun kendi baş yüzeyiyle (SapkaAg.Maskot); önizlemesi tool/karakter/sirt/maskot.py.
 // Yalnız görünüş; maçta hiçbir hesaba girmez.
 using System.Collections.Generic;
 using UnityEngine;
@@ -44,8 +45,26 @@ namespace BirdieSmash.Game
         // yer: PlayerView.SacOturt ile başa oturtulmuş düğüm, üstü birim baş çerçevesi (Aksesuar.Kur kökü). Dönüş: şapkanın çizileceği düğüm.
         public static Transform Uygula(Transform yer, string sapka, SacAg.Secim sac, bool sprintSac, string beden)
         {
+            float en; var mg = SapkaAg.Maskot(beden, out en); if (mg != null) return Maskot(yer, sapka, beden, mg, en);
             float dy, o; Hesap(sapka, sac, sprintSac, beden, out dy, out o); var t = new GameObject("sapka").transform; t.SetParent(DIK.Contains(sapka) ? yer.parent : yer, false);
             t.localPosition = new Vector3(0, dy, 0); t.localScale = new Vector3(o, o, o); return t;
+        }
+        // Maskot (2026-12-23): yer birim baş. Üste konan parça baş yüzeyine iner; başı saran şapka tepeye göre iner ve başın eni kadar genişler.
+        // Tüycük'ün başı koni gibi: biraz daha iner. Hamamböceğinin gözleri tepeden çıkar: şapka gözü örtmesin diye biraz yukarıda durur.
+        // Court Pop parçaları (cp_) saçsız insan tepesine göre çizildi (Aksesuar "tepe" düğümü bunun altına girer), yalnız tepe farkı kadar iner.
+        static Transform Maskot(Transform yer, string sapka, string beden, float[] g, float en)
+        {
+            float dy, ex = 1, ey = 1; Yer y; TABLO.TryGetValue(sapka, out y); bool cp = sapka.StartsWith("cp_");
+            if (y != null && y.t == Tur.Halka) { float h = 0; for (int i = 0; i < 16; i++) h += Bak(g, y.a * y.olcek * Mathf.Cos(i * Mathf.PI / 8), y.a * y.olcek * Mathf.Sin(i * Mathf.PI / 8)); dy = h / 16 - y.gom - y.y0 * y.olcek; ex = ey = y.olcek; }
+            else if (y != null && y.t == Tur.Nokta) dy = (Bak(g, y.a, y.b) + Bak(g, -y.a, y.b)) * .5f - y.gom - y.y0;
+            else if (y != null && y.t == Tur.Hava) dy = Tepe(g) + y.a - y.y0;
+            else
+            {
+                dy = (y != null ? y.a : 0) + Tepe(g) - Tepe(SacAg.Izgara(null, "oyuncak", 0)); ex = en;
+                if (beden == "tuycuk") { if (sapka == "hayalet") ex *= 1.3f; else if (sapka == "cp_bas") ex *= 1.25f; else if (!cp) dy -= .14f; }
+                else if (!cp && sapka != "hayalet") dy += beden == "hamambocegi" ? .10f : beden == "hamambocegi_erkek" ? .06f : 0;
+            }
+            var t = new GameObject("sapka").transform; t.SetParent(yer, false); t.localPosition = new Vector3(0, dy, 0); t.localScale = new Vector3(ex, ey, ex); return t;
         }
         static float Tepe(float[] g) { float m = -9; foreach (var y in g) if (y > m) m = y; return m; }
         static float Bak(float[] g, float x, float z) { return g[SacAg.Goz(x) * SacAg.IZ + SacAg.Goz(z)]; }

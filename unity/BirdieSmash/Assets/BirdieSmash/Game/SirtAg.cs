@@ -17,7 +17,7 @@ namespace BirdieSmash.Game
         class Uygun { public Mesh ag; public float[] dugum, mentese; }
         static readonly Dictionary<string, Uygun> uygun = new Dictionary<string, Uygun>();
         public static bool Var(string id) { return Oku(id) != null; }
-        static SirtKalip Oku(string id)
+        internal static SirtKalip Oku(string id)
         {
             if (!Aksesuar.Var(id)) return null; SirtKalip k; if (kalip.TryGetValue(id, out k)) return k;
             var ta = Resources.Load<TextAsset>("karakter/aks/" + id);
@@ -88,7 +88,7 @@ namespace BirdieSmash.Game
             }
             var m = new Mesh { name = id + "|ayak" }; m.vertices = v; m.normals = nr; m.uv = uv; AltAg(m, k.ucgen, k.boyali); m.RecalculateTangents(); if (konc) { m.boneWeights = bw; m.bindposes = new[] { Matrix4x4.identity, Matrix4x4.identity }; } m.RecalculateBounds(); return m;
         }
-        static void AltAg(Mesh m, int[] t, int boyali)
+        internal static void AltAg(Mesh m, int[] t, int boyali)
         {
             if (boyali == 0) { m.triangles = t; return; }
             var a = new int[boyali * 3]; var b = new int[t.Length - a.Length]; System.Array.Copy(t, a, a.Length); System.Array.Copy(t, a.Length, b, 0, b.Length); m.subMeshCount = 2; m.SetTriangles(a, 0); m.SetTriangles(b, 1);
