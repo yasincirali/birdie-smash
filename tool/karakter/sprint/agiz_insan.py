@@ -67,20 +67,28 @@ ZC = ZU - .1 * W                                                         # dudak
 R['olcu'] = dict(W=W, ZU=ZU, ZK=ZK, ZC=ZC, YF=YF)
 print('olcu', R['olcu'])
 
-# ---- pembe taç tene döner (UV: ağzın yanındaki baş yüzü) ----
-Lp = ME.uv_layers.active.data; hedef = np.array([1.9 * W, YF, ZC + .2 * W]); best = (1e9, None)
+# ---- eski ağız boyası tene döner: pembe taç ve dudak köşelerindeki açık "diş" üçgenleri (tırtıklı görünüyordu). Ten UV'si, rengi
+# atlasın ten hücresine (221,179,151; Unity oyuncunun ten rengine boyar) yakın, ağzın yanındaki bir baş yüzünden.
+TEN = np.array([221, 179, 151])
+def ten_mi(c): return np.abs(c - TEN).max() <= 8
+Lp = ME.uv_layers.active.data; hedef = np.array([2.2 * W, YF, ZC + .6 * W]); best = (1e9, None)
+for p in ME.polygons:
+    v = list(p.vertices)
+    if not BAS[v[0]]: continue
+    u = np.mean([Lp[li].uv[:] for li in p.loop_indices], 0); c = TX[int(np.clip((1 - u[1]) * TH, 0, TH - 1)), int(np.clip(u[0] * TW, 0, TW - 1))]
+    if not ten_mi(c): continue
+    d = np.linalg.norm(co[v].mean(0) - hedef)
+    if d < best[0]: best = (d, u)
+UV_TEN = best[1]; boyanan = 0
 for p in ME.polygons:
     v = list(p.vertices)
     if not BAS[v[0]]: continue
     c3 = co[v].mean(0)
-    if np.abs(col[v] - PEMBE).max() < 3: continue
-    d = np.linalg.norm(c3 - hedef)
-    if d < best[0]: best = (d, np.mean([Lp[li].uv[:] for li in p.loop_indices], 0))
-UV_TEN = best[1]; boyanan = 0
-for p in ME.polygons:
-    if BAS[p.vertices[0]] and any(np.abs(col[i] - PEMBE).max() < 3 for i in p.vertices):
-        for li in p.loop_indices: Lp[li].uv = tuple(UV_TEN)
-        boyanan += 1
+    rz = 1.25 * W if c3[2] > ZC else 1.7 * W   # yukarıda burun deliklerine değmesin
+    if (c3[0] / (2.3 * W)) ** 2 + ((c3[2] - ZC) / rz) ** 2 > 1 or c3[1] < YF - .035: continue
+    if all(ten_mi(col[i]) for i in v): continue
+    for li in p.loop_indices: Lp[li].uv = tuple(UV_TEN)
+    boyanan += 1
 R['ten_uv'] = UV_TEN.tolist(); R['boyanan_yuz'] = boyanan
 
 # ---- ağız bölgesini yumuşat ----
