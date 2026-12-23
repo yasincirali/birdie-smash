@@ -108,6 +108,7 @@ namespace BirdieSmash.Game
         // Tüycük'ün tepe tüyü kapalı şapkaların içinden çıkıyordu (2026-12-23): açık şapkalar dışında tüysüz ağ takılır. Üç tüy forma ağının en küçük
         // adalarıdır (168'er üçgen; gövde 1800, kol ve bacak 450+). bas.py TUY_KALIR ve tuysuz ile aynı.
         static readonly HashSet<string> TUY_KALIR = new HashSet<string> { "kedi", "kulaklik", "tavsan", "seytan", "tac", "hale", "simit", "geyik", "isik_tac", "cicek_tac", "tek_boynuz", "cp_bas", "cp_tuytaci" };
+        public static bool TuyKalir(string sapka) { return TUY_KALIR.Contains(sapka); }
         static readonly Dictionary<Mesh, Mesh> tuysuz = new Dictionary<Mesh, Mesh>();
         public static Mesh Tuysuz(Mesh m, string sapka)
         {

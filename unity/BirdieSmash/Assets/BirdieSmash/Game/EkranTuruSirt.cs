@@ -188,6 +188,33 @@ namespace BirdieSmash.Game
             }
             foreach (var k in new[] { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK }) Ayar.KOZ[k] = "yok"; Ayar.model = m0; Ayar.dil = d0; root.GorunumDegisti(); yield return Boyut(390, 845);
         }
+        // Son 49 ürün bir arada (2026-12-23, `ekran/kisa-kalan49-*` dalı, `-bskip kalan49`): 18 takım 18 şapka, 11 sırt, 11 kol ve 9 bel ürününün hepsini
+        // en az bir kez giyer; dört beden ve yedi maskot döner. Her takım yedi ekran boyunda (320×568 … iPad 1024×1366) Dolap ve Oyna'da, üç boyda maçta çekilir.
+        static readonly string[] SAPKA_KALAN = { "ayi", "seytan", "boynuz", "hale", "pervane", "tencere", "kaktus", "ordek", "simit", "ufo", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "hayalet", "fes", "kavuk", "cupcake" };
+        IEnumerator Kalan49Turu()
+        {
+            var ui = root.ui; if (ui == null) yield break; var sb = new StringBuilder("=== son 49 ürün (ekran/kisa-kalan49)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "kalan49.txt"), sb.ToString());
+            string m0 = Ayar.model, d0 = Ayar.dil, t0 = Ayar.KOZ[Kozmetik.TIP], s0 = Ayar.KOZ[Kozmetik.SAC]; Ayar.dil = "tr"; Ayar.antrenman = true; Ayar.saha = "salon"; root.SahaDegisti();
+            // 1) Tüycük'ün tepe tüyü kapalı şapkada gizli, açık şapkada duruyor mu (ağ okunamazsa ayıklama sessizce atlanır)
+            foreach (var s in new[] { "tencere", "hayalet", "fes", "hale", "simit" })
+            {
+                var g = new GameObject("tuy"); var pv = PlayerView.Build(g.transform, "tuycuk", true, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), sapka = s }); yield return null; bool gizli = false;
+                foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>()) if (r.sharedMesh != null && r.sharedMesh.name.EndsWith("_tuysuz")) gizli = true; bool bek = !SapkaAg.TuyKalir(s); sb.AppendLine("tüy " + s + " · " + (gizli ? "gizli" : "duruyor") + (gizli == bek ? "" : " HATA")); Destroy(g); yield return null;
+            }
+            yaz(); var boylar = new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(360, 800), new Vector2Int(402, 874), new Vector2Int(440, 956), new Vector2Int(820, 1180), new Vector2Int(1024, 1366) };
+            foreach (var b in boylar)
+            {
+                yield return Boyut(b.x, b.y); string on = b.x + "x" + b.y + "_"; bool mac = b.x == 320 || b.x == 440 || b.x == 1024;
+                for (int i = 0; i < SAPKA_KALAN.Length; i++) { KalanGiy(i); ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(30); yield return Cek("k_" + on + i.ToString("00") + "_dolap"); ui.SekmeAc(Sekme.Oyna); yield return Bekle(40); yield return Cek("k_" + on + i.ToString("00") + "_oyna"); }
+                if (mac) for (int i = 0; i < SAPKA_KALAN.Length; i++) { KalanGiy(i); root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(35); yield return Cek("k_" + on + i.ToString("00") + "_mac"); botAcik = false; root.AnaMenu(); yield return Bekle(5); }
+                sb.AppendLine(on + " bitti"); yaz();
+            }
+            foreach (var k in new[] { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL }) Ayar.KOZ[k] = "yok"; Ayar.model = m0; Ayar.dil = d0; Ayar.KOZ[Kozmetik.TIP] = t0; Ayar.KOZ[Kozmetik.SAC] = s0; root.GorunumDegisti(); yield return Boyut(390, 845); sb.AppendLine("bitti"); yaz();
+        }
+        void KalanGiy(int i)
+        {
+            var q = TABLO[i % TABLO.Length].Split(':'); Ayar.model = Ayar.ModelVar(q[0]) ? q[0] : "oyuncak"; Ayar.KOZ[Kozmetik.TIP] = q.Length > 1 ? q[1] : "atlet"; Ayar.KOZ[Kozmetik.SAPKA] = SAPKA_KALAN[i]; Ayar.KOZ[Kozmetik.SIRT] = SIRT_YENI[16 + i % 11]; Ayar.KOZ[Kozmetik.KOL] = KOL_KALAN[(i + 3) % 11]; Ayar.KOZ[Kozmetik.BEL] = BEL_KALAN[i % 9]; root.GorunumDegisti(); root.ModelDegisti();
+        }
         // Dokulu sırt, kol ve bel ürünleri dört bedende ve yedi maskotta (2026-12-23, `ekran/kisa-utablo-*` dalı, `-bskip utablo`): her ürün bir tablo
         // (üst sıra arka çapraz, alt sıra ön çapraz; soldan TABLO sırasıyla). Ardından sırtın son 11 ürünü maçta ve Dolap'ta.
         static readonly string[] TABLO = { "oyuncak", "oyuncak:kadin", "oyuncak:guclu", "oyuncak:uzun", "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" };
