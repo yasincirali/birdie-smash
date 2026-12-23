@@ -2060,3 +2060,8 @@
    boşluğu 8 → 2 (vitrin 6 pt kısalır, figür kesilmez: vitrinin en az yüksekliği aynı). */
 .cekmece-tutamak { height: 44px; }
 .dolap-cekmece { margin-top: 2px; }
+/* 2026-12-23 iPad Dolap (koordinatör notu, kalite/yuz_urunleri/10_dolap_12_ekran_boyu.jpg): yan panel ~%42'ydi, çip adları ve
+   "Sıradaki" kartı üç dört satıra iniyordu. Vitrin ile panel eşit (1,4 → 1); figür yine tam boy görünür.
+   Yan karolardaki "Deneme" etiketi karonun soluna dayanıp kenardan taşıyordu: üstte ortalı. */
+.genis .dolap .vitrin-alan, .genis.buyuk-yazi .dolap .vitrin-alan { flex-grow: 1; }
+.dolap-yuva-deneme { left: 50%; translate: -50% 0; }
