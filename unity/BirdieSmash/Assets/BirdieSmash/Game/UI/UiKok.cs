@@ -1046,7 +1046,7 @@ namespace BirdieSmash.Game
         // Katmanlar (arkadan öne): iki projektör ışığı (sol limon, sağ gök; a-flood), karartma gradyanı (a-fade: üst şerit ve
         // alttaki plaka okunsun, ortada salon görünsün), VS afişi (Afis RT; ScaleAndCrop: her en-boyda kırpılır, esnemez) ve
         // "VS". Zemin yalnız Oyna'da görünür (.kok.koyu #zemin gizli). Büyük yazıda afiş soluklaşır (dekor; içerik kayar).
-        Image afisImg; Label vsYazi;
+        Image afisImg; Label vsYazi; VisualElement afisZemin;
         void ZeminKur()
         {
             // 2026-10-29 (yasin: "menüler düzeltilecek, uygulama içi sanat tasarımı splashteki loading'i örnek alacak"): bulanık
@@ -1070,13 +1070,16 @@ namespace BirdieSmash.Game
             // 2026-11-29 inceleme (fikir 12:06 #7): görsel opak; altındaki salon ışığı ve gizli painter kort her açılışta kurulup
             // boyutlanıyordu (yarım ekran boş overdraw). Görsel varken ikisi kurulmaz; ZeminYerlestir null'a bakıyor.
             if (gs == null) { salonIsik = new Image { image = Ikonlar.Isik, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(1, 1, 1, .22f) }; salonIsik.AddToClassList("salon-isik"); salonIsik.pickingMode = PickingMode.Ignore; zemin.Add(salonIsik); }
-            if (gs != null) { salonGorsel = new Image { image = gs, scaleMode = ScaleMode.ScaleAndCrop }; salonGorsel.AddToClassList("kort-zemin"); salonGorsel.pickingMode = PickingMode.Ignore; zemin.Add(salonGorsel); }
+            if (gs != null) { salonGorsel = new Image { image = gs, scaleMode = ScaleMode.ScaleAndCrop }; salonGorsel.AddToClassList("kort-zemin"); salonGorsel.pickingMode = PickingMode.Ignore; zemin.Add(salonGorsel);
+                var son = new Image { image = Ikonlar.ZeminSon, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; son.style.position = Position.Absolute; son.style.left = 0; son.style.right = 0; son.style.bottom = -1; son.style.height = Length.Percent(34); salonGorsel.Add(son); }
             if (salonGorsel == null) { kortZemin = new VisualElement(); kortZemin.AddToClassList("kort-zemin"); kortZemin.pickingMode = PickingMode.Ignore; kortZemin.generateVisualContent += KortCiz; zemin.Add(kortZemin); }
             zemin.RegisterCallback<GeometryChangedEvent>(e => ZeminYerlestir());
             var zi = new Image { image = Ikonlar.Gradyan, scaleMode = ScaleMode.StretchToFill }; zi.pickingMode = PickingMode.Ignore; zi.AddToClassList("tam"); zemin.Add(zi);
             KarKur();   // yılbaşı dönemi: salonun önünde, afişin (figürlerin) arkasında hafif kar
+            // 2026-12-22 rekabet sahnesi: arkadan öne iki renkli zemin (senin limonun, rakibin orkidesi), büyük VS, figürler.
+            afisZemin = new VisualElement(); afisZemin.AddToClassList("afis-zemin"); afisZemin.pickingMode = PickingMode.Ignore; afisZemin.generateVisualContent += RekabetZeminCiz; zemin.Add(afisZemin);
+            vsYazi = new Label("<color=#CDF250>V</color><color=#F062AC>S</color>") { enableRichText = true }; vsYazi.AddToClassList("vs"); vsYazi.pickingMode = PickingMode.Ignore; zemin.Add(vsYazi);
             afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.ScaleAndCrop }; afisImg.AddToClassList("afis"); afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
-            vsYazi = new Label("VS"); vsYazi.AddToClassList("yazi"); vsYazi.AddToClassList("vs"); vsYazi.pickingMode = PickingMode.Ignore; zemin.Add(vsYazi);
             // 2026-11-07 stüdyo incelemesi (AD3): koyu sekmelerde (Kariyer, Dolap, Atölye, Profil, tam sayfalar) dünya hiç yoktu,
             // şablon hissinin ana kaynağıydı. Oyna'nın güneşinin soluk bir kesiti üst şeridin arkasından batar: aynı doku, sabit
             // (dönmez, hareket yok), %20 opak; yazılar sekme başlığından sonra başladığı için kontrast değişmez. Yeni asset yok.
@@ -1290,13 +1293,14 @@ namespace BirdieSmash.Game
             // "Birdie Smash" yazısının ve logonun üstüne biniyordu (menu_ilk_oyna). Afiş ilk maçtan sonra gelir.
             bool goster = gerek && Ayar.antrenman;
             if (afisImg != null) afisImg.style.display = goster ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!goster) { if (a.Acik) a.Kapat(); if (vsYazi != null) vsYazi.style.display = DisplayStyle.None; return; }
+            if (!goster) { if (a.Acik) a.Kapat(); if (vsYazi != null) vsYazi.style.display = DisplayStyle.None; if (afisZemin != null) afisZemin.style.display = DisplayStyle.None; return; }
             Style st = null;
             if (root.bekleyen && root.match != null) st = root.match.stil;
             else if (Ayar.antrenman && UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.HepsiBitti) st = UstaYolu.Rakip(Ayar.ilerleme.Usta);
             else if (Ayar.antrenman) st = Match.KariyerRakip(Ayar.ilerleme.Siradaki());
             a.Ac(st, st != null ? Kit.Hex(Match.OpRenk(st, Ayar.FORMA)) : Color.white);
-            if (vsYazi != null) vsYazi.style.display = st != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (vsYazi != null) vsYazi.style.display = st != null && K < 1.35f ? DisplayStyle.Flex : DisplayStyle.None;
+            if (afisZemin != null) afisZemin.style.display = DisplayStyle.Flex;
         }
 
         // ---- 2026-10-26 gece (yasin, build 40, gerçek iPhone: "Menüler de sahaya iç içe geçmiş görünüyor") ----
@@ -1470,13 +1474,20 @@ namespace BirdieSmash.Game
             if (BasisCaldi()) return;   // bu basışın sesi basışta çaldı (BasisSesiKur)
             tur = tur ?? UiSesTuru(e); root.sfx.UiSes(tur); Yerel.Hap(tur == "bas" ? "hit" : "tick");
         }
-        static string UiSesTuru(VisualElement e)
+        string UiSesTuru(VisualElement e)
         {
             if (e == null) return "pop";
             if (e.ClassListContains("sekme")) return "sekme";
             if (e.ClassListContains("geri-dugme") || e.ClassListContains("kapat-dugme")) return "geri";
             if (e.ClassListContains("dugme--birincil")) return "bas";
             if (e.ClassListContains("dugme--pasif") || e.ClassListContains("kar-tur-kutu--kilit")) return "kilit";
+            // 2026-12-23: aç/kapa kendi sesini çalar (açılırken ince, kapanırken kalın); basışta durum henüz eski. Yeni ses yoksa eski türler.
+            if (root.sfx.UiYeniVar)
+            {
+                if (e.ClassListContains("cta")) return "bas";   // Oyna sayfasındaki "Maça başla": büyük düğme sesi (yasin onayı 23 Aralık)
+                if (e.ClassListContains("anahtar-satir")) return e.Q(null, "anahtar") == null ? "sec" : e.Q(null, "anahtar--acik") != null ? "kapa" : "ac";   // anahtarı olmayan değer satırı = seçim
+                if (e.ClassListContains("cip--anahtar")) return e.ClassListContains("cip--secili") ? "kapa" : "ac";
+            }
             if (e.ClassListContains("cip")) return "sec";
             return "pop";
         }

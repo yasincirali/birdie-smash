@@ -28,19 +28,20 @@ namespace BirdieSmash.Game
             int uc = 0, ciz = 0; foreach (var rd in pv.GetComponentsInChildren<Renderer>()) { if (!rd.enabled) continue; var sk = rd as SkinnedMeshRenderer; var mf = rd.GetComponent<MeshFilter>(); var m = sk != null ? sk.sharedMesh : mf != null ? mf.sharedMesh : null; if (m == null) continue; for (int s = 0; s < m.subMeshCount; s++) uc += (int)m.GetIndexCount(s) / 3; ciz += rd.sharedMaterials.Length; }
             rap.AppendLine("courtpop " + tip + " " + string.Join("+", k) + " · üçgen " + uc + " · çizim " + ciz + " · " + pv.VaryantOzet()); Destroy(g); yield return null;
         }
-        IEnumerator CpSerit(string tip, string[] k, string ad, Vector3 pos)
+        // klipler/goz/bas/son: başka klip, bakış ve faz aralığı (raketin saça girişi: SacEz, VurusYolu).
+        IEnumerator CpSerit(string tip, string[] k, string ad, Vector3 pos, string[] klipler = null, Vector3? goz = null, float bas = 0, float son = 1)
         {
             const int N = 7; var g = new GameObject("cp_serit"); var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, CpGor(tip, k)); yield return null;
             foreach (var sk in pv.GetComponentsInChildren<SkinnedMeshRenderer>(true)) sk.forceMatrixRecalculationPerRender = true;   // aynı karede ardışık pozlar: yoksa gövde ilk pozda kalır, saç kafadan ayrı görünür (r516)
-            foreach (var clip in CP_SERIT)
+            float ezEn = 0; foreach (var clip in klipler ?? CP_SERIT)
             {
                 yield return new WaitForEndOfFrame(); var cg = new GameObject("klip_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 70; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);
-                cg.transform.position = pos + new Vector3(.8f, .9f, 1.5f); cg.transform.LookAt(pos + Vector3.up * 1.05f);
+                cg.transform.position = pos + (goz ?? new Vector3(.8f, .9f, 1.5f)); cg.transform.LookAt(pos + Vector3.up * 1.05f);
                 var rt = new RenderTexture(320, 480, 24); c.targetTexture = rt; c.aspect = 320f / 480f; var tex = new Texture2D(320 * N, 480, TextureFormat.RGB24, false); var prev = RenderTexture.active;
-                for (int i = 0; i < N; i++) { pv.ShowPoz(pos, 0, clip, (i + .5f) / N); c.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 320, 480), i * 320, 0); RenderTexture.active = prev; }
+                for (int i = 0; i < N; i++) { pv.ShowPoz(pos, 0, clip, Mathf.Lerp(bas, son, (i + .5f) / N)); ezEn = Mathf.Max(ezEn, pv.TaniEz); c.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 320, 480), i * 320, 0); RenderTexture.active = prev; }
                 tex.Apply(); c.targetTexture = null; File.WriteAllBytes(Path.Combine(dir, "cp_serit_" + tip + "_" + ad + "_" + clip + ".png"), tex.EncodeToPNG()); Destroy(tex); Destroy(cg); rt.Release(); Destroy(rt);
             }
-            Destroy(g); yield return null;
+            rap.AppendLine("saç ezilmesi " + tip + " " + ad + " en çok " + ezEn.ToString("F2") + " (birim baş)"); Destroy(g); yield return null;
         }
         IEnumerator CourtPopTuru()
         {
@@ -52,6 +53,9 @@ namespace BirdieSmash.Game
             yield return CpBas("atlet", new[] { "cp_kizil", "yok", "yok", "kep" }, "kep_altinda", pos); yield return CpBas("atlet", new[] { "sprint", "cp_usta", "noel_sakal", "yok" }, "sakal_ustu", pos);
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             yield return CpSerit("atlet", new[] { "cp_disko", "cp_usta", "cp_kaptan", "cp_tuytaci" }, "disko_tac", pos); yield return CpSerit("kadin", new[] { "cp_ananas", "yok", "cp_supernova", "cp_bas" }, "ananas_kulaklik", pos);
+            foreach (var gs in new[] { "afro", "cp_disko", "cp_ikiz", "cp_ananas", "bulut" }) foreach (var arka in new[] { true, false })
+                yield return CpSerit(gs == "cp_ikiz" ? "kadin" : "atlet", new[] { gs, "yok", "yok", "yok" }, "giris_" + gs + (arka ? "_arka" : "_on"), pos, new[] { "rth", "clear", "serve" }, arka ? new Vector3(-.8f, 1.8f, -2.1f) : new Vector3(.7f, 1.3f, 1.5f), .1f, .9f);
+            foreach (var gt in new[] { "guclu", "uzun" }) yield return CpSerit(gt, new[] { "afro", "yok", "yok", "yok" }, "giris_afro", pos, new[] { "rth", "clear", "bh_kill" }, new Vector3(-.8f, 1.8f, -2.1f), .1f, .9f);
             foreach (var sv in new[] { "selam", "helikopter", "zipla", "disko", "ucak" }) { var g = CpGor("atlet", new[] { "cp_disko", "cp_usta", "cp_kaptan", "cp_tuytaci" }); var t = KhCiz("cp_sevinc_" + sv, () => Kahraman.Deneme(g, Kahraman.Poz.Sevinc, sv)); if (t != null) Destroy(t); yield return null; }
             // Dolap sayfaları
             if (root.ui != null)

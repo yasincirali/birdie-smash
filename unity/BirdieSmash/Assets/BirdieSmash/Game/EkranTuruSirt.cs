@@ -1,0 +1,101 @@
+// Ekran turu: sırt ürünleri (2026-12-22, `ekran/kisa-sirt-*` dalı, `-bskip sirt`; Game/SirtAg.cs). Doğrulama kanıtı: PR'a giden kareler ve sirt.txt.
+//  1. Yenilenen 16 ürün Sprint'te arkadan, yandan ve önden; seçilmiş ürünler kadın, güçlü, uzun ve maskotlarda arkadan.
+//  2. Uzun saç, at kuyruğu ve büyük şapka pelerin yakasıyla; baş üstü ve arka saha vuruş pozlarında pelerin ve kanat.
+//  3. Maç kamerasından 60 Hz bot rallisi (saniyede 30 kare jpg, video için): kumaşın kare başına süresi rapora. Pelerinsiz aynı ölçüm karşılaştırma için.
+//  4. Dolap vitrini, anlık tekrar ve maç sonu sevinci.
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class EkranTuru
+    {
+        static readonly string[] SIRT_YENI = { "gezgin_pelerin", "ayi_pelerin", "sovalye_pelerin", "yildiz_pelerin", "golge_pelerin", "ruh_pelerin", "yarasa_kanat", "ejderha_kanat", "melek_kanat", "kelebek_kanat", "tavus", "jetpack", "kaplumbaga", "hediye_cuvali", "lolipop", "saz" };
+        static readonly Vector3 SIRT_ARKA = new Vector3(-.75f, .35f, -2.5f), SIRT_ON = new Vector3(.75f, .25f, 2.5f), SIRT_YAN = new Vector3(2.6f, .2f, -.35f);
+
+        IEnumerator SirtFigur(string ad, string mdl, string tip, string sirt, string sac, string sapka, string klip, float faz, StringBuilder sb, params KeyValuePair<string, Vector3>[] acilar)
+        {
+            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("sirt_vitrin");
+            var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sirt = sirt, sacModel = sac, sapka = sapka };
+            var pv = PlayerView.Build(g.transform, mdl, true, Kit.Hex("#3aa0ff"), false, gor); yield return null; pv.ShowStatic(pos, 0, 0); yield return Bekle(3);
+            if (klip != null) { for (int i = 0; i <= 8; i++) { pv.ShowPoz(pos, 0, klip, faz * i / 8f); yield return null; } }   // poza kumaşla birlikte gelinir
+            SkinnedMeshRenderer ag = null; foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>()) if (r.name == "sirt_ag") ag = r;
+            sb.AppendLine(ad + " · " + (ag == null ? (System.Array.IndexOf(SIRT_YENI, sirt) >= 0 ? "HATA: ağ yok" : "eski yol") : ag.sharedMesh.vertexCount + " köşe · " + ag.sharedMesh.triangles.Length / 3 + " üçgen · doku " + (ag.sharedMaterial.mainTexture != null ? ag.sharedMaterial.mainTexture.width + "" : "YOK") + " · normal " + (ag.sharedMaterial.GetTexture("_BumpMap") != null) + " · kutu " + ag.bounds.size.ToString("F2")));
+            foreach (var a in acilar) yield return YakinNokta(ad + "_" + a.Key, pos + Vector3.up * .95f, a.Value, 480, 600);
+            Destroy(g); yield return null;
+        }
+        static KeyValuePair<string, Vector3> Aci(string a, Vector3 v) { return new KeyValuePair<string, Vector3>(a, v); }
+
+        IEnumerator SirtRalli(string sirt, bool kare, StringBuilder sb)
+        {
+            Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti(); Ayar.KOZ[Kozmetik.SIRT] = sirt; root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(30);
+            SirtAg.TaniMs = 0; SirtAg.TaniKare = 0; SabitDt = 1f / 60; int n = 0; float t0 = Time.realtimeSinceStartup, bas = -1;
+            while (n < 720 && Time.realtimeSinceStartup - t0 < 420)
+            {
+                if (root.match == null || root.ekran != Ekran.Oyun) break; if (bas < 0 && !root.match.between && root.match.s != null) { bas = n; SirtAg.TaniMs = 0; SirtAg.TaniKare = 0; }
+                if (kare && bas >= 0 && n % 2 == 0)
+                {
+                    yield return new WaitForEndOfFrame(); var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
+                    File.WriteAllBytes(Path.Combine(dir, "ralli_" + sirt + "_" + (n / 2).ToString("000") + ".jpg"), t.EncodeToJPG(82)); Destroy(t);
+                }
+                if (bas >= 0) n++; yield return null;
+            }
+            SabitDt = 0; botAcik = false; sb.AppendLine("ralli " + sirt + " · " + n + " kare · kumaş " + (SirtAg.TaniKare > 0 ? (SirtAg.TaniMs / SirtAg.TaniKare).ToString("F4") + " ms/kare (işlemci, CI) · " + SirtAg.TaniKare + " adım" : "yok") + " · toplam kare " + ((Time.realtimeSinceStartup - t0) * 1000 / Mathf.Max(1, n)).ToString("F1") + " ms (yazılım GL)");
+            root.AnaMenu(); yield return Bekle(8);
+        }
+
+        IEnumerator SirtTuru()
+        {
+            var sb = new StringBuilder("=== sırt ürünleri (ekran/kisa-sirt)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "sirt.txt"), sb.ToString());
+            yield return Cek("00_ilk_kare"); string sirt0 = Ayar.KOZ[Kozmetik.SIRT], tip0 = Ayar.KOZ[Kozmetik.TIP], sac0 = Ayar.KOZ[Kozmetik.SAC];
+            var gizli = new List<GameObject>(); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { gizli.Add(pv.gameObject); pv.gameObject.SetActive(false); }
+            var ar = Aci("arka", SIRT_ARKA); var on = Aci("on", SIRT_ON); var yn = Aci("yan", SIRT_YAN);
+            foreach (var s in SIRT_YENI) yield return SirtFigur("a_" + s, "oyuncak", null, s, null, null, null, 0, sb, ar, yn, on);
+            foreach (var s in new[] { "raket_canta", "davul" }) yield return SirtFigur("a_eski_" + s, "oyuncak", null, s, null, null, null, 0, sb, ar);
+            yaz();
+            foreach (var t in new[] { "kadin", "guclu", "uzun" }) foreach (var s in new[] { "sovalye_pelerin", "ayi_pelerin", "melek_kanat", "tavus", "jetpack", "saz" }) yield return SirtFigur("b_" + t + "_" + s, "oyuncak", t, s, null, null, null, 0, sb, ar);
+            yield return SirtFigur("b_kadin_golge", "oyuncak", "kadin", "golge_pelerin", null, null, null, 0, sb, ar, on);
+            foreach (var m in new[] { "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" }) if (Ayar.ModelVar(m)) foreach (var s in new[] { "sovalye_pelerin", "ejderha_kanat", "kaplumbaga" }) yield return SirtFigur("c_" + m + "_" + s, m, null, s, null, null, null, 0, sb, ar);
+            yaz();
+            foreach (var q in new[] { new[] { null, "atkuyrugu", "sovalye_pelerin" }, new[] { null, "orgu", "ayi_pelerin" }, new[] { null, "mullet", "golge_pelerin" }, new[] { "kadin", "sprint", "yildiz_pelerin" }, new[] { "kadin", "dalgali", "ayi_pelerin" }, new[] { "kadin", "iki_orgu", "melek_kanat" }, new[] { null, "rasta", "ruh_pelerin" } })
+                yield return SirtFigur("d_sac_" + q[1] + "_" + q[2], "oyuncak", q[0], q[2], q[1], null, null, 0, sb, ar, yn);
+            foreach (var q in new[] { new[] { "sovalye", "sovalye_pelerin" }, new[] { "kapson", "ayi_pelerin" }, new[] { "sombrero", "melek_kanat" } }) yield return SirtFigur("d_sapka_" + q[0], "oyuncak", null, q[1], null, q[0], null, 0, sb, ar, yn);
+            foreach (var s in new[] { "sovalye_pelerin", "yarasa_kanat", "hediye_cuvali" }) foreach (var k in new[] { "smash", "jump", "rth", "bh_arka_clear", "bh_arka_smash", "lunge" }) yield return SirtFigur("e_" + s + "_" + k, "oyuncak", null, s, null, null, k, .5f, sb, ar);
+            foreach (var g in gizli) if (g != null) g.SetActive(true); yaz();
+            // Dolap vitrini: pelerin sırttan; dönüşten sonra oturuyor ve çizim duruyor mu
+            var ui = root.ui;
+            if (ui != null && Ayar.gear != null)
+            {
+                root.AnaMenu(); yield return Bekle(10); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SAC); yield return Bekle(20);
+                foreach (var s in new[] { "ayi_pelerin", "yildiz_pelerin", "kelebek_kanat", "tavus" })
+                {
+                    ui.KarakterDene(Kozmetik.SIRT, s); yield return Bekle(20); root.vitrin.a = 150; root.vitrin.v = 0; yield return Bekle(12); yield return Cek("f_dolap_" + s); sb.AppendLine("dolap " + s + " · " + SirtTani());
+                    { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 3) yield return null; } sb.AppendLine("  3 sn sonra canlı " + (root.vitrin.Fig != null && root.vitrin.Fig.SirtCanli) + " (false beklenir)");
+                }
+                ui.KarakterDene(Kozmetik.SIRT, null); yield return Bekle(5);
+            }
+            yaz();
+            yield return SirtRalli("sovalye_pelerin", true, sb); yaz(); yield return SirtRalli("ayi_pelerin", false, sb); yield return SirtRalli("yok", false, sb); yaz();
+            // anlık tekrar ve maç sonu sevinci: yan ve ön kameralar
+            Ayar.KOZ[Kozmetik.SIRT] = "golge_pelerin"; root.GorunumDegisti(); GameRoot.TekrarZorla = true; root.StartMatch(false, false, false); botAcik = true;
+            {
+                float t0 = Time.realtimeSinceStartup; var gorulen = new HashSet<string>(); while (!root.TekrarAktif && root.ekran == Ekran.Oyun && Time.realtimeSinceStartup - t0 < 300) { TekrarAvi(gorulen); yield return null; } SabitDt = 0; int n = 0;
+                foreach (var e in new[] { .08f, .25f, .42f, .6f, .8f }) { float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < e && Time.realtimeSinceStartup - t1 < 60) yield return null; if (!root.TekrarAktif) break; yield return Cek("g_tekrar_" + (++n)); }
+                sb.AppendLine("tekrar karesi " + n + " · hız sonra " + SirtAg.Hiz);
+            }
+            botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10); yaz();
+            foreach (var s in new[] { "ayi_pelerin", "ejderha_kanat" })
+            {
+                Ayar.KOZ[Kozmetik.SIRT] = s; root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = false; root.GirisAtla(); { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 4) yield return null; }
+                var M = root.match; M.sc[0] = 11; M.sc[1] = 7; M.matchDone = true; M.between = true; M.betweenT = 1.4f; float ts = Time.realtimeSinceStartup; int son = -1, n = 0;
+                while (Time.realtimeSinceStartup - ts < 40 && root.ekran == Ekran.Oyun) { int c = root.ZaferCekimNo; if (c != son) { son = c; n = 0; yield return Bekle(2); yield return Cek("h_sevinc_" + s + "_c" + c); } else if (++n == 14) yield return Cek("h_sevinc_" + s + "_c" + c + "_b"); yield return null; }
+                root.AnaMenu(); yield return Bekle(10);
+            }
+            Ayar.KOZ[Kozmetik.SIRT] = sirt0; Ayar.KOZ[Kozmetik.TIP] = tip0; Ayar.KOZ[Kozmetik.SAC] = sac0; root.GorunumDegisti(); sb.AppendLine("bitti"); yaz();
+        }
+    }
+}

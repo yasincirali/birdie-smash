@@ -49,8 +49,39 @@ namespace BirdieSmash.Game
             var d = Oku(id); if (d == null) return null; var ms = new Material[d.tur.Length];
             for (int i = 0; i < ms.Length; i++) ms[i] = Malzeme(d.tur[i], d.tur[i] == 0 ? renk : (Color)d.renk[i], parla && d.tur[i] == 0);
             string k = id + "|" + beden + (bant ? "|b" : "") + "|" + sapka; Mesh m;
-            if (!ag.TryGetValue(k, out m) || m == null) { m = Yap(d, beden, bant, sapka); m.name = id; ag[k] = m; }
+            if (!ag.TryGetValue(k, out m) || m == null) { m = Yap(d, d.t, beden, bant, sapka); m.name = id; ag[k] = m; uzakKur[m] = () => { var ut = UzakDizin(id, d); return ut == null ? null : Yap(d, ut, beden, bant, sapka); }; }
             var g = Kit.MeshObj("sac", kok, m, ms[0], true); g.GetComponent<MeshRenderer>().sharedMaterials = ms; return g;
+        }
+        // Uzak model (Game/UzakAg.cs): aynı köşeler, ~%35 üçgen. Dizinler tool/unity_test/AgSadeOlc.cs "sac" ile önceden hesaplanır
+        // (s_uzak.bytes, BSU1). İlk istekte kurulur ve saklanır. Dosyada olmayan ya da köşe sayısı tutmayan saç: null, tam ağ kalır.
+        static readonly Dictionary<Mesh, System.Func<Mesh>> uzakKur = new Dictionary<Mesh, System.Func<Mesh>>(); static readonly Dictionary<Mesh, Mesh> uzakAg = new Dictionary<Mesh, Mesh>();
+        static Dictionary<string, KeyValuePair<int, int[][]>> uzakDizin;
+        public static Mesh Uzak(Mesh m)
+        {
+            if (m == null) return null; Mesh u; if (uzakAg.TryGetValue(m, out u)) return u; System.Func<Mesh> f; if (!uzakKur.TryGetValue(m, out f)) return null;
+            u = f(); if (u != null) u.name = m.name + "_uzak"; uzakAg[m] = u; return u;
+        }
+        static int[][] UzakDizin(string id, Veri d)
+        {
+            if (uzakDizin == null)
+            {
+                uzakDizin = new Dictionary<string, KeyValuePair<int, int[][]>>(); var ta = Resources.Load<TextAsset>("karakter/aks/s_uzak"); if (ta == null) { Debug.LogWarning("saç: s_uzak yok"); return null; }
+                try
+                {
+                    using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(ta.bytes)))
+                    {
+                        if (new string(r.ReadChars(4)) != "BSU1") throw new System.Exception("biçim"); int n = r.ReadUInt16();
+                        for (int s = 0; s < n; s++)
+                        {
+                            string ad = System.Text.Encoding.ASCII.GetString(r.ReadBytes(r.ReadByte())); int v = r.ReadUInt16(); var t = new int[r.ReadByte()][];
+                            for (int j = 0; j < t.Length; j++) { t[j] = new int[r.ReadUInt16() * 3]; for (int i = 0; i < t[j].Length; i++) t[j][i] = r.ReadUInt16(); } uzakDizin[ad] = new KeyValuePair<int, int[][]>(v, t);
+                        }
+                    }
+                }
+                catch (System.Exception e) { Debug.LogWarning("saç uzak: " + e.Message); }
+                Resources.UnloadAsset(ta);
+            }
+            KeyValuePair<int, int[][]> k; if (!uzakDizin.TryGetValue(id, out k) || k.Key != d.v.Length || k.Value.Length != d.t.Length) { Debug.LogWarning("saç uzak eskimiş: " + id); return null; } return k.Value;
         }
         // Sprint kadın ile eski kadın aynı FBX adını taşır; ayıran bant yarıçapı (.134 ve .1005).
         public static string Beden(string prefab, float bantR) { return prefab == "oyuncak_kadin" && bantR < .12f ? "eski_kadin" : prefab ?? "oyuncak"; }
@@ -119,8 +150,27 @@ namespace BirdieSmash.Game
             float x = Az(d.x, d.z), y = Mathf.Clamp(Mathf.Acos(Mathf.Clamp(d.y, -1, 1)) / PO_MAX * (PO - 1), 0, PO - 1.001f); int i = (int)x % AZ, k = (i + 1) % AZ, j = (int)y; float f = x - Mathf.Floor(x);
             return Mathf.Lerp(Mathf.Lerp(g[j * AZ + i], g[j * AZ + k], f), Mathf.Lerp(g[(j + 1) * AZ + i], g[(j + 1) * AZ + k], f), y - j);
         }
+        // Birim baş çerçevesinde d yönündeki kafatasının MER'e uzaklığı (SacEz: ezilen saç başın içine girmez).
+        public static readonly Vector3 MERKEZ = MER; public static float Kafatasi(Vector3 d) { BedenOku(); return yuzey != null ? Ornek(yuzey, d) : 1; }
         static float Sm(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
-        static Mesh Yap(Veri d, string beden, bool bant, int sapka)
+        // Başın ve takılı saçın üstten yükseklik haritası (birim baş, IZ×IZ göz, ±IZ_W): şapka bununla saça oturur (SapkaOturus). aks null: çıplak baş.
+        public const int IZ = 24; const float IZ_W = 1.2f; static readonly Dictionary<string, float[]> izgara = new Dictionary<string, float[]>();
+        public static int Goz(float x) { return Mathf.Clamp(Mathf.FloorToInt((x + IZ_W) / (2 * IZ_W) * IZ), 0, IZ - 1); }
+        public static float[] Izgara(string aks, string beden, int sapka)
+        {
+            string k = aks + "|" + beden + "|" + sapka; float[] g; if (izgara.TryGetValue(k, out g)) return g; BedenOku(); BedenVeri b;
+            if (bedenler.Count == 0) return null; if (!bedenler.TryGetValue(beden, out b)) b = bedenler["oyuncak"];
+            g = new float[IZ * IZ]; for (int i = 0; i < g.Length; i++) g[i] = -9;
+            for (int i = 0; i < 70; i++) for (int j = 0; j < 120; j++)
+            {
+                float po = i * .6f * Mathf.PI / 69, a = j * 2 * Mathf.PI / 120; var y = new Vector3(Mathf.Sin(po) * Mathf.Sin(a), Mathf.Cos(po), Mathf.Sin(po) * Mathf.Cos(a));
+                Isle(g, MER + y * (Ornek(yuzey, y) + Ornek(b.fark, y)));
+            }
+            var d = aks != null ? Oku(aks) : null; if (d != null) foreach (var p in Kose(d, beden, false, sapka)) Isle(g, p);
+            izgara[k] = g; return g;
+        }
+        static void Isle(float[] g, Vector3 p) { if (Mathf.Abs(p.x) >= IZ_W || Mathf.Abs(p.z) >= IZ_W) return; int i = Goz(p.x) * IZ + Goz(p.z); if (p.y > g[i]) g[i] = p.y; }
+        static Vector3[] Kose(Veri d, string beden, bool bant, int sapka)
         {
             BedenOku(); var v = (Vector3[])d.v.Clone(); BedenVeri b = null; if (bedenler.Count > 0 && !bedenler.TryGetValue(beden, out b)) b = bedenler["oyuncak"];
             if (b != null) for (int i = 0; i < v.Length; i++)
@@ -135,9 +185,13 @@ namespace BirdieSmash.Game
                 }
                 v[i] = p;
             }
-            var m = new Mesh(); m.SetVertices(new List<Vector3>(v)); m.SetNormals(new List<Vector3>(d.n)); m.SetUVs(0, new List<Vector2>(d.uv)); m.subMeshCount = d.t.Length;
-            for (int j = 0; j < d.t.Length; j++) m.SetTriangles(d.t[j], j);
-            m.RecalculateTangents(); m.RecalculateBounds(); m.UploadMeshData(true); return m;
+            return v;
+        }
+        static Mesh Yap(Veri d, int[][] dizin, string beden, bool bant, int sapka)
+        {
+            var v = Kose(d, beden, bant, sapka); var m = new Mesh(); m.SetVertices(new List<Vector3>(v)); m.SetNormals(new List<Vector3>(d.n)); m.SetUVs(0, new List<Vector2>(d.uv)); m.subMeshCount = d.t.Length;
+            for (int j = 0; j < dizin.Length; j++) m.SetTriangles(dizin[j], j);
+            m.RecalculateTangents(); m.RecalculateBounds(); m.UploadMeshData(false); return m;   // okunur kalır: raket değince ezilir (SacEz)
         }
     }
 }
