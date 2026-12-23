@@ -53,6 +53,10 @@ namespace BirdieSmash.Game
                     string ad = "mn_" + s.ToString().ToLowerInvariant() + "_" + bk; yield return SekmeKare(ad, ui, s);
                     int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); mbKare++; mbSorun += n; bs += n;
                 }
+                // 2026-12-23 Dolap > Yüz (1024'te "Aksesuar yok" kartı uyarısı, yüz ürünleri turu): kategori her boyda denetlenir
+                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10); ui.KategoriGec(UiKok.KAR_TEN); yield return Bekle(20); yield return Cek("mn_dolap_yuz_" + bk);
+                { int n; rap.AppendLine(ui.TasmaDenetimi("mn_dolap_yuz_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
+                ui.KategoriGec(UiKok.KAR_TIP); yield return Bekle(5);
                 ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(12); yield return Cek("mn_profil_kol_" + bk);
                 { int n; rap.AppendLine(ui.TasmaDenetimi("mn_profil_kol_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
                 if (bs > 0) mbSorunlu.Append(" " + bk + ":" + bs);
