@@ -2,6 +2,9 @@ name: Unity ekran
 on:
   push:
     branches: ['ekran/**']
+permissions:
+  contents: write
+
 jobs:
   sade:
     runs-on: ubuntu-latest
@@ -19,7 +22,26 @@ jobs:
           dotnet build -c Release -v q -o /tmp/s/out /tmp/s/s.csproj 2>&1 | grep -E "error|Error" | sort -u | head
           dotnet /tmp/s/out/s.dll
           mkdir -p /tmp/cikti; for o in .3 .35 .4 .5; do cp -r unity/BirdieSmash/Assets/Resources/karakter/aks /tmp/a$o; (dotnet /tmp/s/out/s.dll sac /tmp/a$o $o > /tmp/cikti/o$o.txt 2>&1; cp /tmp/a$o/s_uzak.bytes /tmp/cikti/uzak$o.bytes) & done; wait; grep -h 'yildirim\|spagetti\|afro' /tmp/cikti/*.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sade
-          path: /tmp/cikti
+      - run: mkdir -p "$RUNNER_TEMP/ekran" && cp /tmp/cikti/* "$RUNNER_TEMP/ekran/"
+      # Sonuçlar ayrı dala (bulut oturumu artifact indiremiyor, dalı çekebiliyor): ekran-sonuc/<run>/
+      - name: ekran-sonuc dalına yaz
+        if: always()
+        run: |
+          git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"
+          # 2026-12-23: dalın bütün geçmişi ve eski kareleri indirilip çalışma ağacına açılıyordu (7-12 dk). Artık yalnız son commit'in
+          # klasör listesi çekilir (sığ, kareler hariç); kendi rN klasörü ayrı bir index'te eklenip üstüne commit edilir. Eski klasörler
+          # ve geçmiş aynen kalır: zorla itme yok, itme yalnız ileri sarar.
+          # Aynı anda biten turlar (2026-11-21, r227/r229): itme reddedilirse güncel uç yeniden çekilir, aynı klasör onun üstüne yazılır.
+          D="r${{ github.run_number }}"; W="$RUNNER_TEMP/sonuc"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
+          echo "${{ github.sha }}" > "$W/$D/sha.txt"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/sonuc.index"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git fetch -q --no-tags --depth=1 --filter=blob:none origin ekran-sonuc; then
+              UC=$(git rev-parse FETCH_HEAD); rm -f "$GIT_INDEX_FILE"; git read-tree "$UC"
+              git --work-tree="$W" add -f -A -- ":/$D"
+              C=$(git commit-tree "$(git write-tree --missing-ok)" -p "$UC" -m "ekran $D (${{ github.sha }})")
+              if git push -q origin "$C:refs/heads/ekran-sonuc"; then echo "ekran-sonuc/$D yazıldı (deneme $i)"; exit 0; fi
+            fi
+            sleep $((i * 3 + RANDOM % 5))
+          done
+          echo "::error::ekran-sonuc/$D yazılamadı"; exit 1
