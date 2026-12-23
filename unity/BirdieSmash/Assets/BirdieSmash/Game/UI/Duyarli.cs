@@ -208,7 +208,7 @@ namespace BirdieSmash.Game
                         // harf harf böler; yükseklik sığdığı için "kesik" yakalamıyordu.
                         if (l.resolvedStyle.whiteSpace != WhiteSpace.NoWrap)
                         {
-                            string uzun = ""; foreach (var sz in l.text.Split(' ', '\n')) if (sz.Length > uzun.Length) uzun = sz;
+                            string uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz;   // 2026-12-23: Tayca U+200B ve tire de sözcük sınırı (SozcukSigdir ile aynı)
                             if (uzun.Length > 1) { var mw = l.MeasureTextSize(uzun, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); if (mw.x > cw + 2) Sorun(sb, ref sorun, "sözcük bölünüyor \"" + uzun + "\" " + mw.x.ToString("F0") + ">" + cw.ToString("F0"), Ad(v), r); }
                         }
                     }
