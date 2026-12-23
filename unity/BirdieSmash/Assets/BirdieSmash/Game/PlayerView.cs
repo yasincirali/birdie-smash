@@ -724,6 +724,7 @@ namespace BirdieSmash.Game
         // 0 tam, 1 gövde sade ama saç, yüz, kol ve bacak tam, 2 hepsi sade. 1: canlı rallide senin oyuncun, tekrarda arkadaki hakemler. 2026-12-23 (r782, telefon
         // boyunda yan yana): sade saçın tutamları arkadan bakınca kırık görünüyordu, gövdede fark yoktu.
         public void Uzak(bool ac) { Sade(ac ? 2 : 0); }
+        public bool SadeAz { get { return sadeTur == 1; } }
         public void Sade(int tur)
         {
             if (sadeTur == tur) return; bool sac = sadeTur == 2 || tur == 2;

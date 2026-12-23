@@ -35,7 +35,14 @@ namespace BirdieSmash.Game
         void UzakModel(bool cekimde)
         {
             bool oyun = !UzakKapali && ekran == Ekran.Oyun && girisT <= 0 && match != null && !match.matchDone, u = oyun && !cekimde && !TekrarAktif; int h = u ? 2 : oyun ? 1 : 0;
-            if (me != null) me.Sade(u ? 1 : 0); if (op != null) op.Uzak(u); if (hk1 != null) hk1.Sade(h); if (hk2 != null) hk2.Sade(h);
+            if (me != null) me.Sade(u || oyun && Kucuk(me) ? 1 : 0); if (op != null) op.Sade(u ? 2 : oyun && Kucuk(op) ? 1 : 0); if (hk1 != null) hk1.Sade(h); if (hk2 != null) hk2.Sade(h);
+        }
+        // Sayı tekrarında kameradan uzaktaki oyuncu, rallide senin oyuncunun çizildiği boydan (ekranın %12-15'i) büyük görünmüyorsa aynı sade eşiyle
+        // çizilir: iki tam figür birden 0,9 milyon üçgendi (2026-12-23, r855). Eşikte gidip gelmesin diye giriş %14, çıkış %15,5.
+        bool Kucuk(PlayerView p)
+        {
+            if (!TekrarAktif) return false; var t = cam.transform; float z = Vector3.Dot(p.transform.position + Vector3.up * .85f - t.position, t.forward); if (z < 3) return false;
+            return 1.7f * cam.projectionMatrix.m11 / (2 * z) < (p.SadeAz ? .155f : .14f);
         }
         // Yakın çekimlerde (sayı tekrarı, maç sonu) hakemler çoğu karede ekranın dışında kalır ama gölge geçidinde yine çizilir: tekrarda 23 bin,
         // tam ağlı sevinçte daha fazla üçgen (2026-12-23, r841; yasin "hiçbir geliştirme performansı etkilememeli"). Kutu, güneşin yönünde yere kadar
@@ -1549,8 +1556,8 @@ namespace BirdieSmash.Game
             if (shake > .01f) { float tt = Time.unscaledTime * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
             GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); float kkay = camK; bool cekimde = false;
-            ZaferKamera(dt, ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde); UzakModel(cekimde);
-            cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay); HakemKadraj(cekimde);
+            ZaferKamera(dt, ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde);
+            cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay); UzakModel(cekimde); HakemKadraj(cekimde);
         }
 
         // ---- Canlı salon (2026-11-06 ek tur, yasin "10 yaratıcı fikir"; fikir 2, 3, 4) ----
