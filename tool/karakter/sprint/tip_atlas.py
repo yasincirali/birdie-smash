@@ -1,5 +1,6 @@
 # Tip atlası: python3 -I tip_atlas.py <oyuncak_govde.png> <eski oyuncak_TIP_govde.png (512)> <cikti.png>
 # Sprint yerleşimi (1024): sağ üst ve sağ alt Sprint'ten, sol üst çeyrek tipin eski atlası, ten bölgeleri tipin teni (oran korunur), (2,4) hücresi dudak (201,151,126: agiz_insan.py'nin dudak halkası, tenin biraz koyusu; Unity ten rengiyle orantılı boyar).
+# Göz ve kaş hücreleri (goz_insan.py, sağ alt çeyrek): (0,0) iris kenarı, (0,1) iris, (0,2) iris hilali, (0,4) iris içi, (1,2) kaş; goz_insan.py yazar.
 import sys, numpy as np
 from PIL import Image
 sp, es, out = sys.argv[1:4]; a = np.array(Image.open(sp).convert('RGB')).astype(float); H, W = a.shape[:2]; e = Image.open(es).convert('RGB').resize((W // 2, H // 2), Image.NEAREST); k = np.array([221, 179, 151.]) / np.array([215, 138, 91.])
