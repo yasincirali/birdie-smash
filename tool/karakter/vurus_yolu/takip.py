@@ -10,6 +10,7 @@ SURE = dict(smash=.3, jump=.3, clear=.3, rth=.3, drop=.2)   # Match.swHiz (üstt
 # Top köke göre (m: sağ, zeminden yükseklik, öne) ve geç kalma (sn). Dağılım bot maçından (Core): top hep ~0,45 sağda, 0,28 önde, yükseklik 2,0-3,05 (orta 2,7).
 DS = [('sağ 2.7', .45, 2.7, .28, 0), ('sağ 3.0', .45, 3.0, .28, 0), ('sağ 2.4', .45, 2.4, .28, .05), ('geç 2.1', .45, 2.1, .28, .11), ('orta 2.6', .05, 2.6, .28, 0), ('baş 2.6', -.3, 2.6, .28, 0), ('dış 2.5', .8, 2.5, .28, 0)]
 DR = [('baş 2.7', -.8, 2.7, .28, 0), ('baş 3.0', -.8, 3.0, .28, 0), ('baş 2.4', -.75, 2.4, .28, .05)]
+RAKIP = ('sağ 2.7', 'baş 2.7')   # bu yerler rakip gibi (temas anı belli), öbürleri oyuncu gibi (kaydırana dek bekler) oynatılır
 SAL = dict(jump=.28, smash=.16, rth=.16, clear=.16, drop=.16)
 def derle(et):
     s = open(PVS, encoding='utf8').read(); os.environ['EK'] = 'void UstKol(|void ParmakKur()|void BilekAnatomi()|static bool UstVurus(|Transform Cocuk('
@@ -77,11 +78,11 @@ def senaryo(a):
             k = round(ph, 5)
             if k not in on: on[k] = kare(C[c]['first'] + np.clip((ph * n - .5) / (n - 1), 0, 1) * N)
             return on[k]
-        hit = next(x[0] for x in kareler(c, 0)[1] if x[1] == 1); o.write('F %s %.5f 1 1 0 0 0 0 0 0 0 0\n' % (c, hit)); poz(al(hit)); H.append(None)
+        hit = next(x[0] for x in kareler(c, 0)[1] if x[1] == 1); o.write('F %s %.5f 1 1 0 0 0 0 0 0 0 0 0\n' % (c, hit)); poz(al(hit)); H.append(None)
         for di, (ad_, x, y, z, gec) in enumerate(DR if c == 'rth' else DS):
             for i, (ph, sw, jm, tau, tm, t, d) in enumerate(kareler(c, gec)[1]):
                 top = y + (4.5 * -t if sw == 0 else 0) if gec else y   # geç kaydırmada düşen top
-                o.write('F %s %.5f %.5f %.5f %.5f %.5f %g %g %g %d %.5f %.5f\n' % (c, ph, sw, 1 / SURE[c], jm, tau, x, y, z, tm, d, top)); poz(al(ph)); H.append((c, di, t, ph, sw, x, top, z))
+                o.write('F %s %.5f %.5f %.5f %.5f %.5f %g %g %g %d %.5f %.5f %d\n' % (c, ph, sw, 1 / SURE[c], jm, tau, x, y, z, tm, d, top, ad_ not in RAKIP)); poz(al(ph)); H.append((c, di, t, ph, sw, x, top, z))
     o.close(); subprocess.check_call(['mono', IS + 't_%s.exe' % et, KAR + 'carpisma.json', o.name, m, mod, IS + 'tb_%s_%s.bin' % (m, et), YOL])
     X = np.fromfile(IS + 'tb_%s_%s.bin' % (m, et), np.float32).reshape(len(H), (len(kem) + 1) * 7 + 3); os.remove(o.name)
     S = {n: np.linalg.norm(W0[n][:3,:3], axis=0) for n in kem}; R = []
@@ -127,10 +128,10 @@ if __name__ == '__main__':
     with Pool(4) as p:
         list(p.imap_unordered(senaryo, [(m, et, mod) for m in ms])); O = dict(p.map(olc, [(m, et) for m in ms], 1))
     json.dump(O, open(IS + 'O_%s.json' % et, 'w'))
-    print('temasta raket ortası–top m (donmanın sonu) | kol açıklığı | bilek° | bilek aşımı° | kök yük m || temastan sonra en az cm el/sap/önkol | el en hızlı cm/kare | temasa girerken kafa en büyük adım m')
+    print('temasta raket ortası–top m (donmanın sonu) | kol açıklığı | bilek° | bilek aşımı° | kök yük m || temastan sonra en az cm el/sap/önkol | el en hızlı cm/kare | temas anında raket kafası m/sn')
     for m in ms:
         print(m)
         for c in SURE:
             for d, ad in enumerate(x[0] for x in (DR if c == 'rth' else DS)):
                 q = [r for r in O[m] if r['c'] == c and r['d'] == d]; k = [r for r in q if r['sw'] == 1]; s = [r for r in q if r['t'] > 0 and 'el' in r]; v = np.array([r['eli'] for r in q if r['t'] >= 0]); f = np.array([r['kf'] for r in q if r['t'] <= 0])
-                print('  %-6s %-8s %.2f %.2f | %.2f | %3.0f | %2.0f | %.2f || %5.1f %5.1f %5.1f | %3.0f | %.2f' % (c, ad, k[0]['top'], k[-1]['top'], k[-1]['uz'], k[-1]['bil'], k[-1]['asim'], k[-1]['j'], *(min(r[x] for r in s) for x in ('el', 'sap', 'kol')), np.linalg.norm(np.diff(v, axis=0), axis=1).max(), np.linalg.norm(np.diff(f, axis=0), axis=1).max()))
+                print('  %-6s %-8s %.2f %.2f | %.2f | %3.0f | %2.0f | %.2f || %5.1f %5.1f %5.1f | %3.0f | %3.0f' % (c, ad, k[0]['top'], k[-1]['top'], k[-1]['uz'], k[-1]['bil'], k[-1]['asim'], k[-1]['j'], *(min(r[x] for r in s) for x in ('el', 'sap', 'kol')), np.linalg.norm(np.diff(v, axis=0), axis=1).max(), np.linalg.norm(np.diff(f, axis=0), axis=1)[-6:].max() * 60))

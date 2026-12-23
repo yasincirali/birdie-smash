@@ -2836,14 +2836,18 @@ namespace BirdieSmash.Game
                 float sig = (1 - o.sw) / Mathf.Max(.01f, o.swHiz); hedef = Kit.W(o.tmX, o.tmY, o.tmZ);
                 if (o.tmN != uzanN) { uzanN = o.tmN; uzanS0 = sig; uzanD = hedef - kafa.position; TaniUzanOnce = uzanD.magnitude; }
                 else if (sig - uzanS0 < 1e-4f) uzanD = hedef - kafa.position;   // vuruş donması: klip geçişi sürerken poz değişir, kayma her karede yeniden ölçülür (raket donmada toptan ~0,9 m kayıyordu)
-                if (UstVurus(cur)) { float x = Mathf.Clamp01((sig - uzanS0) / UST_CIK); x = (1 - x) * Mathf.Sqrt(1 - x); UstHedef(hedef, x, x); return; }
+                if (UstVurus(cur)) { float x = Mathf.Clamp01((sig - uzanS0) / UST_CIK); x = (1 - x) * Mathf.Sqrt(1 - x); uzanGeri = 0; UstHedef(hedef, x, x); return; }
                 w = 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_CIK); D = uzanD;
                 float ark = Vector3.Dot(D, yaw.forward); if (ark < 0) D -= yaw.forward * ark * Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_ARK);   // geriye çeken pay erken söner: el takipte yüze gelmesin
             }
             else if (hazirKafa.HasValue && UzanHazir(o, M))
             {
                 float tau = o.prepT; var I = M.icpt; hedef = Kit.W(I.x, I.y, I.z);
-                if (UstVurus(cur)) { w = UstOnAgirlik(o, M); UstHedef(UstBekle(o, M), w, tau >= 0 ? Mathf.SmoothStep(0, 1, 1 - tau / UST_SAVUR) : w); return; }   // el önce yerine gelir, raket son anda savrulur
+                if (UstVurus(cur))
+                {   // Savruluş: raket temastan önce başın arkasında (UST_KUR° geride). Rakibin temas anı bellidir, son UST_SAVUR sn'de hızlanarak gelir;
+                    // oyuncunun kaydırma anı bilinmez, raket kaydırana dek geride bekler ve temasta savrulur (ağır çekim iki kaydın arasını tamamlar).
+                    w = UstOnAgirlik(o, M); float x = isMe ? 1 : Mathf.Clamp01(tau / UST_SAVUR); uzanGeri = UST_KUR * (1 - (1 - x) * (1 - x)); UstHedef(UstBekle(o, M), w * Mathf.Lerp(1, UST_EL, x), w); return;
+                }
                 w = tau >= 0 ? Mathf.SmoothStep(0, 1, 1 - tau / UZAN_GIR) : 1 - Mathf.SmoothStep(0, 1, -tau / UZAN_CIK);
                 float t = Mathf.Max(0, tau);   // gövdenin temastaki tahmini yeri: yumuşatılmış hızla τ ileri
                 Vector3 kayma = Kit.W(o.x + o.svx * t, o.y + o.svy * t, 0) + Vector3.up * j - transform.position;
@@ -2910,8 +2914,8 @@ namespace BirdieSmash.Game
         // Yalnız eli ötelemek yetmiyor, el başa giriyor. Burada el ile raket yönü birlikte çözülür: kafa merkezi topa oturur, kol
         // olabildiğince açık, el başın dışında ve önünde, ön kolla raket arası küçük. Top alçaksa (geç kaydırma) sıçrayış alçalır,
         // yüksekse yerdeki oyuncu küçük makas sıçrayışıyla uzanır. Kurallar ve topun yolu Core'da, değişmez.
-        const float UST_GIR = .2f, UST_GEC = .3f, UST_CIK = .12f, UST_HOP = .58f, UST_TAVAN = .62f, UST_EN_AZ = 1.95f, UST_ARKA = .16f, UST_SAVUR = .085f;
-        readonly Dictionary<string, Vector4> vurusOmuz = new Dictionary<string, Vector4>(); float ustDj; bool uzanUst; float uzanR; public float TaniUstDj;
+        const float UST_GIR = .2f, UST_GEC = .3f, UST_CIK = .12f, UST_HOP = .58f, UST_TAVAN = .62f, UST_EN_AZ = 1.95f, UST_ARKA = .16f, UST_SAVUR = .04f, UST_KUR = 75f, UST_EL = .7f;
+        readonly Dictionary<string, Vector4> vurusOmuz = new Dictionary<string, Vector4>(); float ustDj; bool uzanUst; float uzanR, uzanGeri; public float TaniUstDj;
         bool UstGec(Match M) { return M.s != null && M.s.z > UST_EN_AZ; }
         // Temastan önceki hedef: tahmin; oyuncu geç kaydırıyorsa düşen top izlenir, raket hemen arkasında bekler.
         Vector3 UstBekle(Athlete o, Match M)
@@ -2978,7 +2982,7 @@ namespace BirdieSmash.Game
                         if (c < enk) { enk = c; eniyi = h; }
                     }
                 }
-            Vector3 rf = (T - eniyi).normalized, hd = Vector3.Lerp(H.position, eniyi, w), rd = Vector3.Slerp(r0, rf, uzanR).normalized; var rot = H.rotation;
+            Vector3 rf = (T - eniyi).normalized; if (uzanGeri > .1f) rf = Quaternion.AngleAxis(-uzanGeri, ri) * rf; Vector3 hd = Vector3.Lerp(H.position, eniyi, w), rd = Vector3.Slerp(r0, rf, uzanR).normalized; var rot = H.rotation;
             Vector3 kut0 = E.position - (s0 + H.position) * .5f; if (kut0.sqrMagnitude > 1e-6f) kut0.Normalize(); else kut0 = kutup.normalized;
             IK(S, E, H, hd, Vector3.Slerp(kut0, kutup.normalized, w)); H.rotation = Quaternion.FromToRotation(r0, rd) * rot;
             {   // ön kol dönmesi: bilek insan sınırını aşıyorsa raket kendi ekseninde en az gereken kadar döner (yoksa BilekAnatomi kafayı toptan çeker)
