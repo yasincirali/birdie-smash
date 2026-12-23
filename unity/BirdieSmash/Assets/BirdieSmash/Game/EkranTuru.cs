@@ -72,6 +72,7 @@ namespace BirdieSmash.Game
             if (kip == "spin") { yield return SpinTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: üç file vuruşu maç içinden (Game/EkranTuruSpin.cs)
             if (kip == "sirt") { yield return SirtTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: pelerin, kanat, sırt eşyaları (Game/EkranTuruSirt.cs)
             if (kip == "anatomi") { yield return AnatomiTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: uçlar, boyunlar, ayakkabılar (Game/EkranTuruAnatomi.cs)
+            if (kip == "desen") { yield return DesenTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: forma desenleri (Game/EkranTuruDesen.cs)
             if (kip == "sonislem") { yield return SonIslemTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19: son işlem önce/sonra + seyirci (Game/EkranTuruSonIslem.cs)
             if (kip == "magaza") { yield return MagazaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-10-29: mağaza kareleri (Game/MagazaTuru.cs)
             // 2026-11-12 kısa tur (`ekran/kisa-*` dalı → `-bskip dolap`): katalog büyüdükçe tam tur + derleme 90 dk iş sınırını aştı (r157 kare
@@ -1574,7 +1575,7 @@ namespace BirdieSmash.Game
                     Ayar.GORUNUM["desen"] = o.id; root.GorunumDegisti(); root.vitrin.Yenile(); yield return Bekle(12);
                     root.vitrin.a = 20; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("desen_" + o.id);
                     root.vitrin.a = 200; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("desen_" + o.id + "_arka");
-                    rap.AppendLine("desen " + o.id + " · doku " + (Desen.Doku(Desen.Coz(o.id, Ayar.gear.kumas), Kit.Hex(Ayar.GS.forma)) != null ? "var" : "düz"));
+                    rap.AppendLine("desen " + o.id + " · doku " + (Desen.Doku(Desen.Coz(o.id, Ayar.gear.kumas)) != null ? "var" : "düz"));
                 }
                 Ayar.gear.renk = "beyaz"; Ayar.GearHesap(); Ayar.GORUNUM["desen"] = "gogus"; root.GorunumDegisti(); root.vitrin.Yenile(); yield return Bekle(12); root.vitrin.a = 20; yield return Bekle(6); yield return Cek("desen_gogus_beyaz");
                 ui.KarakterDene(Kozmetik.TIP, "kedi"); Ayar.GORUNUM["desen"] = "v_kusak"; root.GorunumDegisti(); root.vitrin.Yenile(); yield return Bekle(25); root.vitrin.a = 20; yield return Bekle(6); yield return Cek("desen_v_kusak_kedi");
