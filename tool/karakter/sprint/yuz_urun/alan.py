@@ -108,11 +108,12 @@ def oku():
 def ornek(G, x, y):   # iki doğrusal; x, y ızgara birimi
     i = np.clip(np.floor(x).astype(int), 0, G.shape[0] - 2); j = np.clip(np.floor(y).astype(int), 0, G.shape[1] - 2); f = np.clip(x - i, 0, 1)[:, None]; g = np.clip(y - j, 0, 1)[:, None]
     return (G[i, j] * (1 - f) + G[i + 1, j] * f) * (1 - g) + (G[i, j + 1] * (1 - f) + G[i + 1, j + 1] * f) * g
-def uygula(A, b, mim=None):   # A: kit.topla'nın dizileri. mim: 'agiz_ac:1+kas_cat:.5' (yalnız Sprint)
+MIMIK_BOY = {'oyuncak': 1, 'oyuncak_kadin': 1, 'oyuncak_guclu': .88, 'oyuncak_uzun': 1.1}   # YuzAg.MimikBoy
+def uygula(A, b, mim=None):   # A: kit.topla'nın dizileri. mim: 'agiz_ac:1+kas_cat:.5' (Güçlü/Uzun'da yalnız göz ve kaş)
     V, N, U, K, G, O = A; Bd, Mm = oku(); az, y = azy(O); f, D = Bd[b]; s, E0, E1 = f[0], np.array(f[1:4]), np.array(f[4:7]); W = V.copy()
     for p in (mim or '').split('+'):
-        if not p or b not in ('oyuncak', 'oyuncak_kadin'): continue
-        ad_, _, w = p.partition(':'); w = float(w or 1)
+        if not p or b not in MIMIK_BOY: continue
+        ad_, _, w = p.partition(':'); w = float(w or 1) * MIMIK_BOY[b]
         for k, g in Mm.get(ad_, {}).items(): m = K == k; W[m] += w * ornek(g, (az[m] - KA0) / (KA1 - KA0) * (KA - 1), (y[m] - KY0) / (KY1 - KY0) * (KY - 1))
     if b != 'oyuncak': W = W + (V + ornek(D, (az + 180) / 360 * (NA - 1), (y - Y0) / (Y1 - Y0) * (NY - 1)) - V) * G[:, None] + (E1 + (V - E0) * s - V) * (1 - G)[:, None]
     return W

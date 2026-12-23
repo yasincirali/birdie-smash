@@ -111,12 +111,17 @@ namespace BirdieSmash.Game
             for (int i = 0; i < w.Length; i++) { float y = v[i].y, k = y < .7f ? Mathf.Lerp(.05f, .43f, (y - .58f) / .12f) : Mathf.Lerp(.43f, .9f, (y - .7f) / .158f); w[i].boneIndex0 = 0; w[i].weight0 = k; w[i].boneIndex1 = 1; w[i].weight1 = 1 - k; }
             return w;
         }
-        static SkinnedMeshRenderer Yuz(Transform model)   // şekil anahtarlı Sprint yüzü (yoksa null: ürün sabit ağdır)
+        // Mimik anahtarı taşıyan yüz ya da gövde ağı: Sprint'te bütün yüz, Güçlü/Uzun'da kaş ve göz (kapak.py). Kaşı oynamayan bedende null: ürün
+        // sabit ağdır. Takılı ürünün anahtarları MIM önekini taşır ve atlanır: ne burası ne de yüzü arayan kod (Aksesuar) ürünü yüz sansın.
+        const string MIM = "yu_";
+        static float MimikBoy(string ad) { return ad == "oyuncak_guclu" ? .88f : ad == "oyuncak_uzun" ? 1.1f : 1f; }   // kaş yolu Sprint'inkine oranı (kapak.py)
+        static SkinnedMeshRenderer Yuz(Transform model)
         {
-            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.sharedMesh != null && r.GetComponent<YuzTakip>() == null && Sekil(r.sharedMesh, "gulumse") >= 0) return r;   // takılı bıyık da bu anahtarı taşır: yüz sanılmasın
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.sharedMesh != null && r.GetComponent<YuzTakip>() == null && Sekil(r.sharedMesh, "kas_cat") >= 0) return r;
             return null;
         }
-        public static int Sekil(Mesh m, string ad)
+        public static int Kaynak(Mesh yuz, string ad) { return Sekil(yuz, ad.Substring(MIM.Length)); }
+        static int Sekil(Mesh m, string ad)
         {
             for (int i = 0; i < m.blendShapeCount; i++) { string n = m.GetBlendShapeName(i); if (n == ad || n.EndsWith("." + ad)) return i; }
             return -1;
@@ -219,15 +224,15 @@ namespace BirdieSmash.Game
             var m = new Mesh(); m.SetVertices(new List<Vector3>(v)); m.SetNormals(new List<Vector3>(d.n)); m.SetUVs(0, new List<Vector2>(d.uv)); m.subMeshCount = d.t.Length;
             for (int j = 0; j < d.t.Length; j++) m.SetTriangles(d.t[j], j);
             m.RecalculateBounds(); foreach (var x in d.mal) if (x.tur < 2) { m.RecalculateTangents(); break; }
-            if (mimik) foreach (var k in mimikler)
+            float boy = MimikBoy(b.ad); if (mimik) foreach (var k in mimikler)
             {
                 Vector3[] f = null;
                 for (int i = 0; i < n; i++)
                 {
                     var g = k.g[d.kat[i]]; if (g == null) continue; var o = d.ornek[i]; if (f == null) f = new Vector3[n];
-                    f[i] = Ornek(g, KA, KY, (o.x - KA0) / (KA1 - KA0) * (KA - 1), (o.y - KY0) / (KY1 - KY0) * (KY - 1));
+                    f[i] = Ornek(g, KA, KY, (o.x - KA0) / (KA1 - KA0) * (KA - 1), (o.y - KY0) / (KY1 - KY0) * (KY - 1)) * boy;
                 }
-                if (f != null) m.AddBlendShapeFrame(k.ad, 100, f, null, null);
+                if (f != null) m.AddBlendShapeFrame(MIM + k.ad, 100, f, null, null);
             }
             return m;   // okunur kalır: Portre ağı BakeMesh ile pişirir
         }
@@ -237,16 +242,16 @@ namespace BirdieSmash.Game
     [DefaultExecutionOrder(200)]
     public class YuzTakip : MonoBehaviour
     {
-        SkinnedMeshRenderer yuz, ben; int[] kaynak; float[] son;
+        SkinnedMeshRenderer yuz, ben; Mesh asil; int[] kaynak; float[] son;
         public void Bagla(SkinnedMeshRenderer y, SkinnedMeshRenderer b)
         {
-            yuz = y; ben = b; int n = b.sharedMesh.blendShapeCount; kaynak = new int[n]; son = new float[n];
-            for (int i = 0; i < n; i++) kaynak[i] = YuzAg.Sekil(y.sharedMesh, b.sharedMesh.GetBlendShapeName(i));
+            yuz = y; asil = y.sharedMesh; ben = b; int n = b.sharedMesh.blendShapeCount; kaynak = new int[n]; son = new float[n];
+            for (int i = 0; i < n; i++) kaynak[i] = YuzAg.Kaynak(y.sharedMesh, b.sharedMesh.GetBlendShapeName(i));
             LateUpdate();
         }
         void LateUpdate()
         {
-            if (yuz == null || ben == null) return;
+            if (yuz == null || ben == null || yuz.sharedMesh != asil) return;   // uzakta sade ağ takılıyken (UzakAg) anahtar olmayabilir
             for (int i = 0; i < kaynak.Length; i++)
             {
                 if (kaynak[i] < 0) continue; float w = yuz.GetBlendShapeWeight(kaynak[i]); if (Mathf.Abs(w - son[i]) < .05f) continue; son[i] = w; ben.SetBlendShapeWeight(i, w);
