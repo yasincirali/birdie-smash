@@ -91,7 +91,8 @@ namespace BirdieSmash.Game
         public void RekabetTepin(int ayak) { if (rk == null || rk.ayT[ayak] >= 0) return; rk.ayT[ayak] = 0; rk.bas0[ayak] = rk.yer[ayak]; rk.basDon0[ayak] = rk.donus[ayak]; rk.vur[ayak] = true; }
         public void RekabetDurt() { if (rk == null) return; rk.darbeV += .8f; rk.hv[Durus.BZ] += 60; rk.hv[Durus.OMZ] += 70; }   // dokunuldu: omuz ve baş kısa bir sarsılır
         // Sıçrama (topa yetişmeye): yerden çıkış hızı (m/sn); havada serbest düşüş, inişte dizler çöker (darbe).
-        public void RekabetZipla(float v) { if (rk == null || rk.zip > 0 || rk.zipV > 0) return; rk.zipV = v * Mathf.Sqrt(Mathf.Max(.5f, RekabetTepe / 1.66f)); rk.zip = 1e-4f; }
+        // oda: başın üstünde kalan yer (m); sıçrama onu aşmaz, şapka üst şeridin arkasına girmez.
+        public void RekabetZipla(float v, float oda = 9) { if (rk == null || rk.zip > 0 || rk.zipV > 0) return; rk.zipV = Mathf.Min(v * Mathf.Sqrt(Mathf.Max(.5f, RekabetTepe / 1.66f)), Mathf.Sqrt(2 * 9.81f * oda)); rk.zip = 1e-4f; }
         public Vector3 RaketBas { get { return kafa != null ? kafa.position : Vector3.zero; } }
         public Vector3 RekabetYakin;   // yakın duruşlarda ortaya atılan adım (dünya; Afis aralığı açtığı kadar)
         // Şapkanın başın ekseninden en uzak yanı ve başın üstüne çıkan boyu (m): geniş siperli ya da çok yüksek şapkada yakın duruşta ortaya
@@ -107,6 +108,33 @@ namespace BirdieSmash.Game
 
         // Başın tepesi (yerden, saç/kulak payıyla): baş küresi varsa ondan.
         public float RekabetTepe { get { float r = BasR(); return (RekabetBas.y - transform.position.y) + (r > 0 ? 1.9f * r : .3f); } }
+
+        // Yukarı uzanan her parçanın (saç, şapka, kulak, balon, sırt eşyası) tepe noktaları, kendi ekseninde: figür kurulunca bir kez ölçülür.
+        // Her karede yalnız bunlar ve raketin ucu dönüştürülür; Afis kamerayı en yükseğine göre açar (kesilen şapka ve raket kalmaz).
+        readonly System.Collections.Generic.List<Vector3> tepeN = new System.Collections.Generic.List<Vector3>(); readonly System.Collections.Generic.List<Transform> tepeT = new System.Collections.Generic.List<Transform>();
+        public Vector3 RekabetTepeYer { get; private set; } public Vector3 RekabetUc { get; private set; }
+        public void RekabetTepeOlc()
+        {
+            tepeN.Clear(); tepeT.Clear(); if (kHead == null) return; float alt = transform.position.y + RekabetTepe - .2f;
+            foreach (var f in GetComponentsInChildren<MeshFilter>())
+            {
+                Transform t = f.transform; if (f.sharedMesh == null || kKol != null && kKol[5] != null && t.IsChildOf(kKol[5])) continue; var r = f.GetComponent<Renderer>(); if (r == null || !r.enabled) continue;
+                var q = f.sharedMesh.bounds; Vector3 yk = t.InverseTransformDirection(Vector3.up); int ek = Mathf.Abs(yk.x) > Mathf.Abs(yk.y) ? (Mathf.Abs(yk.x) > Mathf.Abs(yk.z) ? 0 : 2) : Mathf.Abs(yk.y) > Mathf.Abs(yk.z) ? 1 : 2, a = (ek + 1) % 3, b = (ek + 2) % 3;
+                // kutunun üst yüzünün ortası ve yarı yolda dört köşesi: kubbe ve sivri şapkada kutu köşesi boş kalır
+                for (int i = 0; i < 5; i++)
+                {
+                    Vector3 c = q.center; c[ek] += Mathf.Sign(yk[ek]) * q.extents[ek]; if (i > 0) { c[a] += ((i & 1) * 2 - 1) * q.extents[a] * .55f; c[b] += (i > 2 ? 1 : -1) * q.extents[b] * .55f; }
+                    if (t.TransformPoint(c).y > alt) { tepeN.Add(c); tepeT.Add(t); }
+                }
+            }
+        }
+        // Üst şeride en yakın nokta (us: üst sınırın eğimi); raketin ucu da sayılır.
+        public Vector3 RekabetTepeBul(float us)
+        {
+            Vector3 en = kHead != null ? new Vector3(kHead.position.x, transform.position.y + RekabetTepe, kHead.position.z) : transform.position + Vector3.up * 1.7f; float e = en.y + us * en.z;
+            for (int i = 0; i < tepeN.Count; i++) { if (tepeT[i] == null) continue; Vector3 p = tepeT[i].TransformPoint(tepeN[i]); float v = p.y + us * p.z; if (v > e) { e = v; en = p; } }
+            RekabetTepeYer = en; if (kafa != null && kKol != null && kKol[5] != null) { Vector3 h = kKol[5].position, p = h + (kafa.position - h) * 1.27f; RekabetUc = p; p.y = Mathf.Max(p.y - .01f, kafa.position.y + .13f); if (p.y + us * p.z > e) en = p; } else RekabetUc = en; return en;   // raketi RaketAlan da sınırda tutar: payı küçük; yatık rakette çember sapın ekseninden yukarıdadır (.13)
+        }
 
         // Karenin pozu. d: hedef duruş; ek: duruşun kendi ritmi (Rekabet.Ritim, yaydan sonra eklenir); bak: bakılan nokta; w: katman ağırlığı.
         public void RekabetPoz(Vector3 pos, float yawDeg, Durus d, float[] ek, Vector3 bak, float dt, float ph, bool donuk, YuzIfade? tepki = null)
