@@ -169,6 +169,11 @@ namespace BirdieSmash.Game
         }
         // Ürünler farklı ekran boylarında (2026-12-23, yasin: "tüm boyutlardaki telefonlarda düzgün gözükmeli"; `ekran/kisa-urunboy-*` dalı, `-bskip urunboy`): altı takım, altı
         // boy, Oyna afişi ve Dolap. Bakılan: uzun şapka ve geniş kanat kadrajda mı, sahnede kaba (eski) ürün kaldı mı.
+        // Pencere boyu ve o cihazın çentik / ev çizgisi payı (1 piksel = 1 pt; değerler EkranTuruMenu ile aynı).
+        IEnumerator Cihaz(int w, int h)
+        {
+            Guvenli.sol = Guvenli.sag = 0; Guvenli.ust = h == 568 || h == 667 ? 20 : h == 874 || h == 956 ? 62 : w > 700 ? 24 : 40; Guvenli.alt = h == 568 || h == 667 ? 0 : w > 700 ? 20 : 34; Guvenli.test = true; yield return Boyut(w, h);
+        }
         IEnumerator UrunBoyTuru()
         {
             var ui = root.ui; if (ui == null) yield break; string m0 = Ayar.model, d0 = Ayar.dil; Ayar.dil = "tr"; Ayar.antrenman = true;
@@ -179,14 +184,14 @@ namespace BirdieSmash.Game
                 new[] { "kazan", "oyuncak", "yok", "yok", "kilim", "kazan", "yok" }, new[] { "simit", "tuycuk", "yok", "yok", "kabak_kalkan", "simit_bel", "yok" }, new[] { "kuyruk", "kedi", "yok", "yok", "ag_kalkan", "seytan_kuyruk", "yok" } };   // kol ve belin en genişleri
             foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(360, 800), new Vector2Int(402, 874), new Vector2Int(440, 956), new Vector2Int(820, 1180) })
             {
-                yield return Boyut(b.x, b.y);
+                yield return Cihaz(b.x, b.y);
                 foreach (var t in takim)
                 {
                     if (!Ayar.ModelVar(t[1])) continue; Ayar.model = t[1]; Ayar.KOZ[Kozmetik.SAPKA] = t[2]; Ayar.KOZ[Kozmetik.SIRT] = t[3]; Ayar.KOZ[Kozmetik.KOL] = t[4]; Ayar.KOZ[Kozmetik.BEL] = t[5]; Ayar.KOZ[Kozmetik.AYAK] = t[6]; root.GorunumDegisti();
                     ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(40); yield return Cek("u_" + b.x + "x" + b.y + "_" + t[0] + "_dolap"); ui.SekmeAc(Sekme.Oyna); yield return Bekle(60); yield return Cek("u_" + b.x + "x" + b.y + "_" + t[0] + "_oyna");
                 }
             }
-            foreach (var k in new[] { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK }) Ayar.KOZ[k] = "yok"; Ayar.model = m0; Ayar.dil = d0; root.GorunumDegisti(); yield return Boyut(390, 845);
+            foreach (var k in new[] { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK }) Ayar.KOZ[k] = "yok"; Ayar.model = m0; Ayar.dil = d0; root.GorunumDegisti(); Guvenli.test = false; yield return Boyut(390, 845);
         }
         // Son 49 ürün bir arada (2026-12-23, `ekran/kisa-kalan49-*` dalı, `-bskip kalan49`): 18 takım 18 şapka, 11 sırt, 11 kol ve 9 bel ürününün hepsini
         // en az bir kez giyer; dört beden ve yedi maskot döner. Her takım yedi ekran boyunda (320×568 … iPad 1024×1366) Dolap ve Oyna'da, üç boyda maçta çekilir.
