@@ -63,8 +63,8 @@ namespace BirdieSmash.Game
         // vuruş. Temas ve takip kareleri, raket başının ekrandan çıkıp çıkmadığı rapora. 1024x1366 aynı oranda (3:4) 960x1280 açılır, sanal ekran 1300 px.
         IEnumerator BoyTuru(StringBuilder sb)
         {
-            int[,] b = { { 320, 568, 20, 0 }, { 375, 667, 20, 0 }, { 375, 812, 50, 34 }, { 390, 844, 47, 34 }, { 393, 852, 59, 34 }, { 402, 874, 62, 34 }, { 430, 932, 59, 34 }, { 440, 956, 62, 34 }, { 744, 1133, 24, 20 }, { 768, 1024, 20, 0 }, { 750, 1079, 24, 20 }, { 768, 1025, 24, 20 } };
-            string[] md = { "oyuncak", "robot", "oyuncak", "oyuncak", "kedi", "oyuncak", "oyuncak", "tuycuk", "oyuncak", "panda", "oyuncak", "tavsan" }, tp = { "uzun", null, "guclu", "kadin", null, null, "uzun", null, "guclu", null, null, null };
+            int[,] b = { { 375, 812, 50, 34 }, { 744, 1133, 24, 20 }, { 375, 812, 50, 34 }, { 744, 1133, 24, 20 } };
+            string[] md = { "oyuncak", "oyuncak", "hamambocegi", "tavsan" }, tp = { "guclu", "guclu", null, null };
             int w0 = Screen.width, h0 = Screen.height; string m0 = Ayar.model, t0 = Ayar.KOZ[Kozmetik.TIP]; Ayar.saha = "salon"; GameRoot.TekrarZorla = false;
             for (int i = 0; i < b.GetLength(0); i++)
             {
@@ -73,7 +73,7 @@ namespace BirdieSmash.Game
                 if (Screen.width != b[i, 0] || Screen.height != b[i, 1]) sb.AppendLine(ad + ": pencere istenen boyda açılmadı");
                 root.StartMatch(false, false, false); root.GirisAtla(); botAcik = true; yield return Bekle(20); yield return Cek(ad + "_0");
                 float ts = Time.realtimeSinceStartup; int n = 0, kare = -1, disari = 0, bak = 0; string klip = "-"; Vector2 mn = Vector2.one * 9, mx = Vector2.one * -9; var gor = new System.Collections.Generic.HashSet<string>();
-                while (Time.realtimeSinceStartup - ts < 75 && n < 2 && root.ekran == Ekran.Oyun)
+                while (Time.realtimeSinceStartup - ts < 240 && n < 3 && root.ekran == Ekran.Oyun)
                 {
                     if (root.TekrarAktif) root.TekrarAtla(); gor.Clear(); if (n > 0) gor.Add("Sicrama"); TekrarAvi(gor);
                     var pv = root.TaniBen; var M = root.match; bool ust = pv != null && M != null && M.me.sw > 0 && (pv.TaniKlip == "smash" || pv.TaniKlip == "jump" || pv.TaniKlip == "clear" || pv.TaniKlip == "rth");
@@ -94,6 +94,7 @@ namespace BirdieSmash.Game
         IEnumerator TekrarTuru()
         {
             var sb = new StringBuilder("=== sonuç kartı, anlık tekrar, patron girişi (ekran/kisa-tekrar)\n");
+            { var b2 = new StringBuilder("=== iki boy\n"); yield return BoyTuru(b2); File.WriteAllText(Path.Combine(dir, "tekrar.txt"), b2.ToString()); File.WriteAllText(Path.Combine(dir, "smac_gunluk.txt"), smacGunluk.ToString()); if (b2.Length > 0) yield break; }   // yalnız iki boy (r774'te üstten vuruş yakalanmayan boylar)
             yield return Cek("00_ilk_kare");
             Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti();
             var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu;
