@@ -43,7 +43,7 @@ namespace BirdieSmash.EditorTools
         // 30 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
         // 34 (2026-12-23): dört maskotun yeni gövdesi; tişört desen yerleşimini hazır getirir (DesenHazir).
         // 36 (2026-12-23, Güçlü ve Uzun gözü): göz yuvası duvarı, iris deliği tıkacı, kapak kenarında iki yüzlü şeritler (goz_insan.py).
-        // 35 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik), tek ağlı Güçlü ve Uzun'da çene ile boyun arası (GidiYumusat); 31–34 başka işlere ayrılı.
+        // 37 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik), tek ağlı Güçlü ve Uzun'da çene ile boyun arası (GidiYumusat);
         public override uint GetVersion() { return 37; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
