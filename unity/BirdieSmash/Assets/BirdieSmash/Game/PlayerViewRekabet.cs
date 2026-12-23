@@ -36,9 +36,9 @@ namespace BirdieSmash.Game
         public const int KX = 0, KY = 1, KZ = 2, DON = 3, LEG = 4, GX = 5, GY = 6, GZ = 7, BX = 8, BY = 9, BZ = 10, BAK = 11, OMZ = 12,
             RX = 13, RD = 16, RY = 19, RO = 22, RB = 23, SX = 24, SD = 27, SO = 30, SB = 31, PAR = 32, ISR = 33, ORT = 34, N = 35,
             FLX = 0, FLZ = 1, FLY = 2, FRX = 3, FRZ = 4, FRY = 5;
-        public readonly float[] v = new float[N]; public readonly float[] ayak = { -.02f, .1f, -10, .03f, -.12f, 16 }; public YuzIfade yuz; public float hiz = 1, acik;   // acik: bakış kameraya ne kadar açılır (0 rakibe – 1 seyirciye)
+        public readonly float[] v = new float[N]; public readonly float[] ayak = { -.02f, .1f, -10, .03f, -.12f, 16 }; public YuzIfade yuz; public float hiz = 1, acik; public float yakin; public bool serbest;   // serbest: raket tüy topun önünden geçebilir (çevirme, vuruş); yakin: geniş aralıkta ortaya bir adım atar (RekabetYakin); acik: bakış kameraya ne kadar açılır (0 rakibe – 1 seyirciye)
         public Durus() { v[BAK] = 1; Raket(.5f, .55f, .55f); Dirsek(1, -.2f, -.6f); SolDirsek(-1, -.2f, -.6f); Sag(.26f, -.68f, .2f); Sol(-.26f, -.8f, .06f); El(.55f); }
-        public Durus(Durus a) { System.Array.Copy(a.v, v, N); System.Array.Copy(a.ayak, ayak, 6); yuz = a.yuz; hiz = a.hiz; acik = a.acik; }
+        public Durus(Durus a) { System.Array.Copy(a.v, v, N); System.Array.Copy(a.ayak, ayak, 6); yuz = a.yuz; hiz = a.hiz; acik = a.acik; yakin = a.yakin; serbest = a.serbest; }
         Durus Y(int i, float a, float b, float c) { v[i] = a; v[i + 1] = b; v[i + 2] = c; return this; }
         public Durus Kalca(float sag, float yuk, float ileri) { return Y(KX, sag, yuk, ileri); }                       // H birimi
         public Durus Govde(float egil, float bur, float yat) { return Y(GX, egil, bur, yat); }                          // ° (+ öne, + sağa dön, + sola yat)
@@ -56,6 +56,8 @@ namespace BirdieSmash.Game
         public Durus Yuz(YuzIfade y) { yuz = y; return this; }
         public Durus Acik(float a) { acik = a; return this; }
         public Durus Hiz(float h) { hiz = h; return this; }
+        public Durus Yakin(float k = 1) { yakin = k; return this; }
+        public Durus Serbest() { serbest = true; return this; }
     }
 
     public partial class PlayerView
@@ -65,7 +67,7 @@ namespace BirdieSmash.Game
         {
             public readonly float[] x = new float[Durus.N], hv = new float[Durus.N], ek = new float[Durus.N]; public bool ilk = true;
             public readonly Vector3[] yer = new Vector3[2], bas0 = new Vector3[2]; public readonly float[] donus = new float[2], ayT = { -1, -1 }, basDon0 = new float[2], ayBoy = new float[2]; public readonly bool[] vur = new bool[2];
-            public YuzIfade yuz; public float kirpSay = 1.5f, kirpT = -1, gozT, darbe, darbeV, nefes, dT = 9;
+            public YuzIfade yuz; public float kirpSay = 1.5f, kirpT = -1, gozT, darbe, darbeV, nefes, dT = 9, topAci;
             public Durus d; public readonly float[] once = new float[Durus.N], hedef = new float[Durus.N];
         }
         RekabetDurum rk;
@@ -86,6 +88,15 @@ namespace BirdieSmash.Game
         // Darbe: tepinmede ya da irkilmede kalçaya verilen hız (H/sn, aşağı +). Ayak: 0 sol, 1 sağ.
         public void RekabetTepin(int ayak) { if (rk == null || rk.ayT[ayak] >= 0) return; rk.ayT[ayak] = 0; rk.bas0[ayak] = rk.yer[ayak]; rk.basDon0[ayak] = rk.donus[ayak]; rk.vur[ayak] = true; }
         public void RekabetDurt() { if (rk == null) return; rk.darbeV += .8f; rk.hv[Durus.BZ] += 60; rk.hv[Durus.OMZ] += 70; }   // dokunuldu: omuz ve baş kısa bir sarsılır
+        public Vector3 RekabetYakin;   // yakın duruşlarda ortaya atılan adım (dünya; Afis aralığı açtığı kadar)
+        // Şapkanın başın ekseninden en uzak yanı ve başın üstüne çıkan boyu (m): geniş siperli ya da çok yüksek şapkada yakın duruşta ortaya
+        // adım atılmaz, şapka tüy topa ve ötekinin yüzüne girer. 1 = tam adım, 0 = adım yok.
+        public float RekabetAdimPay()
+        {
+            Transform k = null; foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "sapka") { k = t; break; } if (k == null) return 1;
+            float yan = 0, ust = 0; Vector3 b = RekabetBas; foreach (var f in k.GetComponentsInChildren<MeshFilter>()) { if (f.sharedMesh == null) continue; var q = f.sharedMesh.bounds; for (int i = 0; i < 8; i++) { var c = f.transform.TransformPoint(q.center + Vector3.Scale(q.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) * .5f - 1))) - b; ust = Mathf.Max(ust, c.y); c.y = 0; yan = Mathf.Max(yan, c.magnitude * .8f); } }
+            return 1 - Mathf.Clamp01(Mathf.Max((yan - .24f) / .1f, (ust - .52f) / .1f));
+        }
         public System.Action RekabetBasti;   // tepinen ayak yere değdi (kamera sarsıntısı, ses)
         public Vector3 RekabetBas { get { return kHead != null ? kHead.position : transform.position + Vector3.up * 1.4f; } }
 
@@ -126,7 +137,7 @@ namespace BirdieSmash.Game
             for (int i = 0; i < 2; i++)
             {
                 Transform ft = kBacak[i * 3 + 2]; Vector3 y0 = yaw.InverseTransformPoint(ft.position); rk.ayBoy[i] = y0.y;
-                float hx = (i == 0 ? -.17f : .17f) * H + d.ayak[i * 3] * H, hz = d.ayak[i * 3 + 1] * H; var hedef = Quaternion.AngleAxis(d.v[Durus.DON], Vector3.up) * new Vector3(hx, 0, hz); float hd = d.ayak[i * 3 + 2] + d.v[Durus.DON];
+                float hx = (i == 0 ? -.17f : .17f) * H + d.ayak[i * 3] * H, hz = d.ayak[i * 3 + 1] * H; var hedef = Quaternion.AngleAxis(d.v[Durus.DON], Vector3.up) * new Vector3(hx, 0, hz); if (d.yakin > 0) hedef += yaw.InverseTransformVector(RekabetYakin) * d.yakin; float hd = d.ayak[i * 3 + 2] + d.v[Durus.DON];
                 if (rk.ilk || donuk) { rk.yer[i] = hedef; rk.donus[i] = hd; rk.ayT[i] = -1; }
                 else if (rk.ayT[i] < 0 && rk.ayT[1 - i] < 0 && ((hedef - rk.yer[i]).magnitude > .035f * H || Mathf.Abs(hd - rk.donus[i]) > 9)) { rk.ayT[i] = 0; rk.bas0[i] = rk.yer[i]; rk.basDon0[i] = rk.donus[i]; rk.vur[i] = false; }
                 if (rk.ayT[i] >= 0)
@@ -192,7 +203,7 @@ namespace BirdieSmash.Game
                 IK(kKol[s * 3], kKol[s * 3 + 1], kKol[s * 3 + 2], hd, ku);
             }
             RaketDik(kKol[5], gri * (x[Durus.RY] + rk.ek[Durus.RY]) + up * (x[Durus.RY + 1] + rk.ek[Durus.RY + 1]) + gfw * (x[Durus.RY + 2] + rk.ek[Durus.RY + 2]));
-            RaketAlan(up); GovdeKoru(1); GirmeKoru(); BilekAnatomi(); RaketKoru("", 1); RaketKac(up); RaketAlan(up); ParmakUygula(x[Durus.PAR], x[Durus.ISR], x[Durus.ORT]);
+            RaketAlan(up); TopKac(d, donuk ? -1 : dt); GovdeKoru(1); GirmeKoru(); BilekAnatomi(); RaketKoru("", 1); RaketKac(up); RaketAlan(up); ParmakUygula(x[Durus.PAR], x[Durus.ISR], x[Durus.ORT]);
             if (shadow != null) { Vector3 y = kHip.position; y.y = transform.position.y + .003f; shadow.position = y; }
             RekabetYuz(dt, donuk); rk.ilk = false;
         }
@@ -227,6 +238,33 @@ namespace BirdieSmash.Game
             for (hi = 8; hi <= 120; hi += 8) if (RaketAcik(e, e + Quaternion.AngleAxis(hi, ax) * v) >= 0) break; if (hi > 120) return; lo = hi - 8;
             for (int i = 0; i < 5; i++) { float m = (lo + hi) * .5f; if (RaketAcik(e, e + Quaternion.AngleAxis(m, ax) * v) >= 0) hi = m; else lo = m; }
             h.rotation = Quaternion.AngleAxis(hi, ax) * h.rotation;
+        }
+        // Ortadaki tüy top (2026-12-23, Game/AfisTop): raketin başı ekranda onun önünde durmasın. Kameradan bakınca biniyorsa raket, başının
+        // durduğu yana doğru en az açıyla yatar (yumuşak, en çok 40°); bilek sınırı sonra yine uygulanır. Çapraz rakette başlar topun iki yanına ayrılır.
+        public Vector3 TopYer, TopEksen; public float TopBoy;   // boy 0: top yok
+        static readonly float[] TOP_Y = { -.42f, -.2f, .1f, .4f }, TOP_R = { .14f, .15f, .25f, .37f };   // eksen boyunca yer ve yarıçap (boy birimi)
+        float TopAcik(Vector3 e, Vector3 bas)
+        {   // raket sapı ve başı ile topun görünen aralığı (m, topun derinliğinde)
+            float m = 9; for (int i = 0; i < 4; i++)
+            {
+                Vector3 y = TopYer + TopEksen * (TOP_Y[i] * TopBoy) - alanK; float D = y.magnitude; y /= D;
+                Vector3 a = e - alanK, b = bas - alanK; a = a * (D / Mathf.Max(.1f, Vector3.Dot(a, y))) - y * D; b = b * (D / Mathf.Max(.1f, Vector3.Dot(b, y))) - y * D;
+                float rr = TOP_R[i] * TopBoy; m = Mathf.Min(m, Mathf.Min(b.magnitude - .15f, Uzak(a, b, Vector3.zero) - .03f) - rr);
+            }
+            return m;
+        }
+        void TopKac(Durus d, float dt)
+        {
+            if (rk == null || kafa == null) return; Transform h = kKol[5]; Vector3 e = h.position, v = kafa.position - e, ax = (e - alanK).normalized; float ist = 0;
+            if (TopBoy > 0 && !d.serbest && v.y > 0 && TopAcik(e, e + v) < 0)
+            {
+                Vector3 c = TopYer - alanK, b = e + v - alanK; float yan = Mathf.Abs(rk.topAci) > 2 ? Mathf.Sign(rk.topAci) : Vector3.Dot(Vector3.Cross(c, b), Vector3.up) >= 0 ? -1 : 1;   // başladığı yanda kalır, iki yan arasında gidip gelmez
+                float ac = 40;
+                for (float q = 4; q <= 40; q += 4) if (TopAcik(e, e + Quaternion.AngleAxis(q * yan, ax) * v) >= 0) { ac = q; break; }
+                float lo = ac - 4, hi = ac; for (int i = 0; i < 3; i++) { float m = (lo + hi) * .5f; if (TopAcik(e, e + Quaternion.AngleAxis(m * yan, ax) * v) >= 0) hi = m; else lo = m; }
+                ist = hi * yan;
+            }
+            rk.topAci = dt < 0 || rk.ilk ? ist : Mathf.Lerp(rk.topAci, ist, 1 - Mathf.Exp(-dt * 7)); if (Mathf.Abs(rk.topAci) > .05f) h.rotation = Quaternion.AngleAxis(rk.topAci, ax) * h.rotation;
         }
         static Quaternion DON2(Vector3 up, float d) { return Quaternion.AngleAxis(d, up); }
         readonly Quaternion[] rkAyR = new Quaternion[2];

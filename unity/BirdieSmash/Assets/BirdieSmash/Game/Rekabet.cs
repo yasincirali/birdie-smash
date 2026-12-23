@@ -35,12 +35,12 @@ namespace BirdieSmash.Game
             // kollar kavuşuk: tınmaz
             KAVUS = new Durus().Kalca(-.02f, -.005f, -.02f).Govde(-4, 0, 0).Bas(-4, 0, 0).Sag(-.1f, -.34f, .4f, 1).Dirsek(.5f, -1, .2f).Sol(.12f, -.27f, .46f, 1).SolDirsek(-.5f, -1, .2f).Raket(-.5f, .85f, .1f).El(.6f).Ayak(-.04f, .02f, -14, .04f, -.02f, 14).Yuz(UKALA),
             // raketi uzatıp meydan okur
-            UZAT = new Durus().Kalca(.0f, -.05f, .09f).Govde(9, -20, 0).Bas(0, 6, 3).Sag(.08f, -.12f, .62f).Dirsek(.7f, -1, 0).Raket(-.1f, -.3f, .95f).Sol(-.32f, -.58f, -.22f).El(.95f).Ayak(-.03f, -.06f, -16, .03f, .18f, 6).Yuz(DIKBAK),
+            UZAT = new Durus().Kalca(.0f, -.05f, .09f).Govde(9, -20, 0).Bas(0, 6, 3).Sag(.08f, -.12f, .62f).Dirsek(.7f, -1, 0).Raket(-.1f, -.3f, .95f).Sol(-.32f, -.58f, -.22f).El(.95f).Ayak(-.03f, -.06f, -16, .03f, .18f, 6).Yuz(DIKBAK).Serbest(),
             // sahte smaç: kur, vurur gibi yap, dur
-            KUR = new Durus().Kalca(.08f, -.07f, -.1f).Govde(-13, 26, 4).Bas(-8, -10, 0).Sag(.4f, .42f, -.28f).Dirsek(1, .25f, -.35f).Raket(.25f, .75f, -.7f).Sol(-.12f, .72f, .5f).SolDirsek(-1, -.3f, 0).El(.1f).Ayak(-.02f, .14f, -8, .03f, -.2f, 38).Yuz(BAGIRAN).Hiz(1.25f),
-            SAVUR = new Durus().Kalca(-.03f, -.06f, .15f).Govde(17, -20, -4).Bas(-6, 8, 0).Sag(.3f, .3f, .72f).Dirsek(1, 0, 0).Raket(-.12f, .82f, .56f).Sol(-.2f, -.4f, .1f).El(.8f).Ayak(-.02f, .16f, -8, .03f, -.08f, 30).Yuz(BAGIRAN).Hiz(2.1f),
+            KUR = new Durus().Kalca(.08f, -.07f, -.1f).Govde(-13, 26, 4).Bas(-8, -10, 0).Sag(.4f, .42f, -.28f).Dirsek(1, .25f, -.35f).Raket(.25f, .75f, -.7f).Sol(-.12f, .72f, .5f).SolDirsek(-1, -.3f, 0).El(.1f).Ayak(-.02f, .14f, -8, .03f, -.2f, 38).Yuz(BAGIRAN).Hiz(1.25f).Serbest(),
+            SAVUR = new Durus().Kalca(-.03f, -.06f, .15f).Govde(17, -20, -4).Bas(-6, 8, 0).Sag(.3f, .3f, .72f).Dirsek(1, 0, 0).Raket(-.12f, .82f, .56f).Sol(-.2f, -.4f, .1f).El(.8f).Ayak(-.02f, .16f, -8, .03f, -.08f, 30).Yuz(BAGIRAN).Hiz(2.1f).Serbest(),
             // irkilme: geri kaç, raketi siper et, gözler sımsıkı
-            IRKIL = new Durus().Kalca(.05f, -.17f, -.17f).Govde(12, 14, -6).Bas(8, 12, 8, .7f).Omuz(16).Sag(.3f, .5f, .42f).Dirsek(1, -.4f, 0).Raket(-.55f, .7f, .15f).Sol(-.12f, .66f, .36f).SolDirsek(-1, -.3f, .1f).El(.05f).Ayak(-.04f, -.1f, -20, .05f, -.34f, 26).Yuz(KORKU).Hiz(2.3f),
+            IRKIL = new Durus().Kalca(.05f, -.17f, -.17f).Govde(12, 14, -6).Bas(8, 12, 8, .7f).Omuz(16).Sag(.3f, .5f, .42f).Dirsek(1, -.4f, 0).Raket(-.55f, .7f, .15f).Sol(-.12f, .66f, .36f).SolDirsek(-1, -.3f, .1f).El(.05f).Ayak(-.04f, -.1f, -20, .05f, -.34f, 26).Yuz(KORKU).Hiz(2.3f).Serbest(),
             // kahkaha: karnını tutar, omuzlar sekerek
             GUL = new Durus().Kalca(.03f, -.09f, -.07f).Govde(19, 8, 3).Bas(-12, 6, 6, .55f).Omuz(9).Sol(.12f, -.5f, .36f, .7f).SolDirsek(-1, -.3f, .1f).El(.35f).Sag(.36f, -.36f, .4f).Raket(.55f, .75f, .1f).Acik(.75f).Dirsek(1, -.9f, -.2f).Yuz(GULEN),
             // farkına varma → köpürme
@@ -55,11 +55,12 @@ namespace BirdieSmash.Game
             // sırt dönme: kollar kavuşuk, burun havada
             SIRT = new Durus(KAVUS).Don(-62, -6).Govde(-7, -8, 0).Bas(-14, -22, 0, 0).Yuz(KIBIR).Ayak(-.02f, .02f, -8, .04f, -.04f, 12),
             // raketler havada çapraz: dövüş afişi
-            CAPRAZ = new Durus().Kalca(.0f, -.07f, .1f).Govde(8, -16, 0).Bas(-2, 4, 3).Sag(.02f, -.1f, .7f).Dirsek(.9f, -1, 0).Raket(-.06f, .8f, .6f).Sol(-.36f, -.6f, -.2f).SolDirsek(-1, 0, -.7f).El(1).Ayak(-.02f, .26f, -12, .03f, -.1f, 20).Yuz(DIKBAK).Hiz(.85f),
+            CAPRAZ = new Durus().Kalca(.0f, -.07f, .1f).Govde(8, -16, 0).Bas(-2, 4, 3).Sag(.02f, -.18f, .66f).Dirsek(.9f, -1, 0).Raket(-.06f, .43f, .9f).Sol(-.36f, -.6f, -.2f).SolDirsek(-1, 0, -.7f).El(1).Ayak(-.02f, .26f, -12, .03f, -.1f, 20).Yuz(DIKBAK).Hiz(.85f).Serbest(),   // 2026-12-23: raketler tüy topun altında çaprazlanır
+
             // omuzdan toz silkme
             TOZ = new Durus().Kalca(.05f, -.01f, -.03f).Govde(-5, 5, 0).Bas(8, 26, 6, .25f).Sol(.3f, .2f, .08f, 1).SolDirsek(-.6f, -.7f, .6f).El(.12f).Sag(.34f, -.46f, .36f).Acik(.4f).Dirsek(1, -.9f, -.2f).Raket(.45f, .8f, .1f).Yuz(KIBIR),
             // raket çevirme gösterisi (yön Ritim'de döner)
-            CEVIR = new Durus().Kalca(.03f, -.03f, .02f).Govde(-2, -6, 0).Bas(2, 0, -4).Sag(.46f, -.2f, .46f).Dirsek(1, -.8f, 0).Raket(0, 1, .1f).Sol(-.2f, -.64f, .02f).SolDirsek(-1, 0, -.55f).El(.75f).Yuz(UKALA),
+            CEVIR = new Durus().Kalca(.03f, -.03f, .02f).Govde(-2, -6, 0).Bas(2, 0, -4).Sag(.46f, -.2f, .46f).Dirsek(1, -.8f, 0).Raket(0, 1, .1f).Sol(-.2f, -.64f, .02f).SolDirsek(-1, 0, -.55f).El(.75f).Yuz(UKALA).Serbest(),
             // dil çıkarma (Mika)
             DIL = new Durus().Kalca(.0f, -.09f, .1f).Govde(16, 0, 0).Bas(-9, 0, 8).Sag(.5f, .0f, -.02f, 0, 0).Dirsek(1, -.4f, -.2f).Raket(.6f, .75f, .1f).Sol(-.42f, .02f, .06f, 0, 1).SolDirsek(-1, -.2f, 0).El(.02f).Yuz(DILLI),
             // inanamaz: baş iki yana, eller açık
@@ -68,7 +69,7 @@ namespace BirdieSmash.Game
             SALLA = new Durus().Kalca(.08f, -.008f, -.03f).Govde(-6, 5, 0).Bas(-8, 0, -4).Sag(.32f, -.74f, .16f).Dirsek(1, -.2f, -.4f).Raket(.12f, -.85f, .3f).Sol(-.2f, -.64f, .02f).SolDirsek(-1, 0, -.55f).El(.75f).Ayak(-.05f, .1f, -14, .02f, -.08f, 24).Yuz(SOGUK).Hiz(.72f),
             YASLI = new Durus(OMUZ).Sag(.42f, -.1f, .24f).Dirsek(1, -.7f, -.2f).Raket(.42f, .78f, -.45f).Bas(-9, 0, -4).Yuz(SOGUK).Hiz(.72f), KOLLAR = new Durus(KAVUS).Kalca(.05f, -.006f, -.03f).Bas(-8, 0, -3).Yuz(SOGUK).Hiz(.72f),
             YAN = new Durus(KOLLAR).Don(-36, -4).Govde(-6, -4, 0).Bas(-7, 0, -5).Yuz(UKALA), YAN_BEN = new Durus(YAN).Don(36, 4).Govde(-6, 4, 0).Bas(-7, 0, 5),
-            RED = new Durus(KOLLAR).Bas(-3, 0, 4).Yuz(KIBIR), CENE = new Durus(DIK).Govde(-3, 0, 0).Bas(-13, 0, -3).Yuz(UKALA).Hiz(.8f), ISTE = new Durus(UZAT).Hiz(.7f), GOZLER = new Durus(BURUN).Sag(.34f, -.76f, .04f).Dirsek(1, -.2f, -.5f).Raket(.25f, -.85f, -.25f).Omuz(3).Yuz(DIKBAK).Hiz(.62f),
+            RED = new Durus(KOLLAR).Bas(-3, 0, 4).Yuz(KIBIR), CENE = new Durus(DIK).Govde(-3, 0, 0).Bas(-13, 0, -3).Yuz(UKALA).Hiz(.8f), ISTE = new Durus(UZAT).Hiz(.7f), GOZLER = new Durus(BURUN).Sag(.34f, -.76f, .04f).Dirsek(1, -.2f, -.5f).Raket(.25f, -.85f, -.25f).Omuz(3).Yuz(DIKBAK).Hiz(.62f).Yakin(),
             // dokunana bakış: baş sana döner
             SANA = new Durus(KOLLAR).Bas(-2, 0, 5).Acik(1).Yuz(new YuzIfade { kisik = .5f, kasSol = 1 }).Hiz(.9f), SASTI = new Durus(DONUS).Acik(1),
             SELAM = new Durus(YASLI).Bas(-3, 0, 7).Sol(-.52f, .06f, .06f, 0, 1).SolDirsek(-1, -.25f, .1f).El(1, .02f, .02f).Acik(1).Yuz(GOZKIRP).Hiz(1.1f), YETER = new Durus(YOK).Acik(1),
@@ -82,8 +83,9 @@ namespace BirdieSmash.Game
         static Dictionary<Durus, Durus> RakipEs(params Durus[] l)
         {
             var r = new Dictionary<Durus, Durus> { { CEVIR, new Durus(CEVIR).Sag(.56f, -.26f, .4f) }, { KUR, new Durus(KUR).Sol(-.62f, .3f, .3f).SolDirsek(-1, -.6f, 0) }, { DIL, new Durus(DIL).Sol(-.62f, .1f, .02f, 0, 1).Raket(.15f, .9f, .1f) },
-                { GOZ1, new Durus(GOZ1).Sol(-.3f, -.4f, .4f, 0, 1).Raket(.05f, .9f, .1f) }, { GOZ2, new Durus(GOZ2).Sol(-.1f, -.12f, .9f).Raket(.05f, .9f, .1f) }, { YASLI, new Durus(YASLI).Raket(-.2f, .8f, -.55f) }, { SELAM, new Durus(SELAM).Raket(-.2f, .8f, -.55f) } };
+                { GOZ1, new Durus(GOZ1).Sol(-.3f, -.4f, .4f, 0, 1).Raket(.05f, .9f, .1f) }, { GOZ2, new Durus(GOZ2).Sol(-.1f, -.12f, .9f).Raket(.05f, .9f, .1f) }, { YASLI, new Durus(YASLI).Raket(-.36f, .78f, -.62f) }, { SELAM, new Durus(SELAM).Raket(-.36f, .78f, -.62f) } };
             foreach (var d in l) { var y = new Durus(d); y.v[Durus.RY] = .08f; r[d] = y; }
+            foreach (var d in new[] { DIK, CENE, BOYUN }) r[d] = new Durus(d).Raket(-.22f, .94f, .05f);   // 2026-12-23: uzun tutulan duruşta raket ortadaki tüy topun önüne girmesin
             return r;
         }
         static readonly Dictionary<Durus, Durus> BEN_ES = BenEs(DIK, CENE, BOYUN, DONUS, SASTI, KOPUR, BAGIR, TOZ, CEVIR, GOZ1, GOZ2, GUL, YOK, YETER);

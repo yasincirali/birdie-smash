@@ -1046,7 +1046,7 @@ namespace BirdieSmash.Game
         // Katmanlar (arkadan öne): iki projektör ışığı (sol limon, sağ gök; a-flood), karartma gradyanı (a-fade: üst şerit ve
         // alttaki plaka okunsun, ortada salon görünsün), VS afişi (Afis RT; ScaleAndCrop: her en-boyda kırpılır, esnemez) ve
         // "VS". Zemin yalnız Oyna'da görünür (.kok.koyu #zemin gizli). Büyük yazıda afiş soluklaşır (dekor; içerik kayar).
-        Image afisImg; Label vsYazi; VisualElement afisZemin;
+        Image afisImg; VisualElement afisZemin;
         void ZeminKur()
         {
             // 2026-10-29 (yasin: "menüler düzeltilecek, uygulama içi sanat tasarımı splashteki loading'i örnek alacak"): bulanık
@@ -1076,9 +1076,9 @@ namespace BirdieSmash.Game
             zemin.RegisterCallback<GeometryChangedEvent>(e => ZeminYerlestir());
             var zi = new Image { image = Ikonlar.Gradyan, scaleMode = ScaleMode.StretchToFill }; zi.pickingMode = PickingMode.Ignore; zi.AddToClassList("tam"); zemin.Add(zi);
             KarKur();   // yılbaşı dönemi: salonun önünde, afişin (figürlerin) arkasında hafif kar
-            // 2026-12-22 rekabet sahnesi: arkadan öne iki renkli zemin (senin limonun, rakibin orkidesi), büyük VS, figürler.
+            // 2026-12-22 rekabet sahnesi: arkadan öne iki renkli zemin (senin limonun, rakibin orkidesi), figürler.
+            // 2026-12-23 (yasin): VS yazısının yerinde ağır dönen 3B tüy top; figürlerle aynı dokuda çizilir (Game/AfisTop.cs).
             afisZemin = new VisualElement(); afisZemin.AddToClassList("afis-zemin"); afisZemin.pickingMode = PickingMode.Ignore; afisZemin.generateVisualContent += RekabetZeminCiz; zemin.Add(afisZemin);
-            vsYazi = new Label("<color=#CDF250>V</color><color=#F062AC>S</color>") { enableRichText = true }; vsYazi.AddToClassList("vs"); vsYazi.pickingMode = PickingMode.Ignore; zemin.Add(vsYazi);
             afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.ScaleAndCrop }; afisImg.AddToClassList("afis"); afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
             // 2026-11-07 stüdyo incelemesi (AD3): koyu sekmelerde (Kariyer, Dolap, Atölye, Profil, tam sayfalar) dünya hiç yoktu,
             // şablon hissinin ana kaynağıydı. Oyna'nın güneşinin soluk bir kesiti üst şeridin arkasından batar: aynı doku, sabit
@@ -1293,13 +1293,12 @@ namespace BirdieSmash.Game
             // "Birdie Smash" yazısının ve logonun üstüne biniyordu (menu_ilk_oyna). Afiş ilk maçtan sonra gelir.
             bool goster = gerek && Ayar.antrenman;
             if (afisImg != null) afisImg.style.display = goster ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!goster) { if (a.Acik) a.Kapat(); if (vsYazi != null) vsYazi.style.display = DisplayStyle.None; if (afisZemin != null) afisZemin.style.display = DisplayStyle.None; return; }
+            if (!goster) { if (a.Acik) a.Kapat(); if (afisZemin != null) afisZemin.style.display = DisplayStyle.None; return; }
             Style st = null;
             if (root.bekleyen && root.match != null) st = root.match.stil;
             else if (Ayar.antrenman && UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.HepsiBitti) st = UstaYolu.Rakip(Ayar.ilerleme.Usta);
             else if (Ayar.antrenman) st = Match.KariyerRakip(Ayar.ilerleme.Siradaki());
             a.Ac(st, st != null ? Kit.Hex(Match.OpRenk(st, Ayar.FORMA)) : Color.white);
-            if (vsYazi != null) vsYazi.style.display = st != null && K < 1.35f ? DisplayStyle.Flex : DisplayStyle.None;
             if (afisZemin != null) afisZemin.style.display = DisplayStyle.Flex;
         }
 

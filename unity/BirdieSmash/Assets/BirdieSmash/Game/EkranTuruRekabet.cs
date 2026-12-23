@@ -100,6 +100,40 @@ namespace BirdieSmash.Game
             Ayar.model = m0; RekabetBasamak(1); ui.Kirlet(); yield return RekabetSure(ui, af);
             Ayar.ilerleme = p0; Ayar.dil = d0; Ayar.reduce = r0; af.TaniDt = -1; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
         }
+        // `ekran/kisa-rekabetboy-*` (2026-12-23, yasin: "tüm boyutlardaki telefonlarda düzgün gözükmeli"): Oyna, en küçük iPhone'dan Pro Max ve
+        // iPad'e, gerçek çentik paylarıyla; iki kart (sıradaki maç, Şampiyon yolu), duruşlar, geniş ve yüksek şapka, maskot, Güçlü ve Uzun rakip,
+        // uzun çeviriler, hareketi azalt. Rapor: ana düğme ve mod kartları sekme çubuğunun üstünde mi (SahneTani) + taşma denetimi.
+        static readonly string[] RB_AD = { "320x568", "375x667", "375x812", "390x844", "393x852", "402x874", "430x932", "440x956", "360x800", "744x1133", "1024x1366" };
+        static readonly int[] RB_UST = { 20, 20, 50, 47, 59, 62, 59, 62, 28, 24, 24 }, RB_ALT = { 0, 0, 34, 34, 34, 34, 34, 34, 0, 20, 20 };
+        IEnumerator RekabetBoy()
+        {
+            var ui = root != null ? root.ui : null; if (ui == null || root.afis == null) { rap.AppendLine("rekabet boy: menü ya da afiş yok"); yield break; }
+            var af = root.afis; var p0 = Ayar.ilerleme; string d0 = Ayar.dil, m0 = Ayar.model, s0; bool r0 = Ayar.reduce; int yw = Screen.width, yh = Screen.height; Ayar.KOZ.TryGetValue(Kozmetik.SAPKA, out s0); Ayar.antrenman = true; Ayar.dil = "tr"; Ayar.reduce = false; Guvenli.test = true;
+            var usta = new Ilerleme { Ad = "Yasin" }; for (int t = 0; t < KariyerVeri.Turlar.Length; t++) for (int b = 0; b < 6; b++) usta.tur[t][b] = 3; usta.UstaIsle(0, true, true); usta.UstaIsle(1, true, false);
+            for (int i = 0; i < RB_AD.Length; i++)
+            {
+                var wh = RB_AD[i].Split('x'); int w = int.Parse(wh[0]), h = int.Parse(wh[1]); Guvenli.ust = RB_UST[i]; Guvenli.alt = RB_ALT[i]; Guvenli.sol = Guvenli.sag = 0; yield return Boyut(w, h);
+                Ayar.dil = "tr"; RekabetBasamak(0); yield return RekabetSayfa(ui, af, "cevir", .3f, "rb_" + RB_AD[i] + "_siradaki");
+                Ayar.ilerleme = usta; yield return RekabetSayfa(ui, af, "capraz", 2.2f, "rb_" + RB_AD[i] + "_usta");
+                Ayar.KOZ[Kozmetik.SAPKA] = "sombrero"; RekabetBasamak(4); yield return RekabetSayfa(ui, af, "yaklas", 2.6f, "rb_" + RB_AD[i] + "_sapka"); if (s0 == null) Ayar.KOZ.Remove(Kozmetik.SAPKA); else Ayar.KOZ[Kozmetik.SAPKA] = s0;
+                if (i == 0 || i == 5) { Ayar.dil = "de"; Ayar.ilerleme = usta; yield return RekabetSayfa(ui, af, "gozum", 1.4f, "rb_" + RB_AD[i] + "_de"); Ayar.dil = "tr"; }
+                if (i == 1 || i == 5) foreach (var mdl in new[] { "kedi", "tuycuk" }) { if (!Ayar.ModelVar(mdl)) continue; Ayar.model = mdl; RekabetBasamak(1); yield return RekabetSayfa(ui, af, "yaklas", 2.6f, "rb_" + RB_AD[i] + "_" + mdl); Ayar.model = m0; }
+            }
+            // tüy topun payı: aynı sayfa, topla ve topsuz (yazılım çizimi; yalnız oran anlamlı)
+            Guvenli.ust = 62 * 3; Guvenli.alt = 34 * 3; RekabetBasamak(0); yield return Boyut(1206, 2622); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); af.TaniDt = -1; yield return Bekle(30);
+            foreach (bool acik in new[] { true, false, true, false })
+            {
+                var tp = af.transform.Find("tuytop_afis"); if (tp != null) tp.gameObject.SetActive(acik); yield return Bekle(4); float t0 = Time.realtimeSinceStartup; const int N = 30; for (int k = 0; k < N; k++) yield return null;
+                rap.AppendLine("rekabet kare · tüy top " + (acik ? "var" : "yok") + " · " + ((Time.realtimeSinceStartup - t0) / N * 1000).ToString("F1") + " ms (CI yazılım çizimi)"); if (acik) yield return Cek("rb_3x_top");
+            }
+            { var tp = af.transform.Find("tuytop_afis"); if (tp != null) tp.gameObject.SetActive(true); }
+            Ayar.reduce = true; ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30); yield return Cek("rb_3x_azalt"); rap.AppendLine("rekabet azalt · afiş kamera " + (af.Ciziyor ? "ÇİZİYOR (beklenen: durgun)" : "durgun"));
+            Guvenli.test = false; Ayar.ilerleme = p0; Ayar.dil = d0; Ayar.reduce = r0; af.TaniDt = -1; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
+        }
+        IEnumerator RekabetSayfa(UiKok ui, Afis af, string jest, float sn, string ad)
+        {
+            ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(24); af.Rek.Oynat(jest, true); yield return RekabetIlerle(af, sn); yield return Cek(ad); int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); rap.AppendLine(ad + " · " + ui.SahneTani);
+        }
         static void RekabetBasamak(int g) { var p = new Ilerleme(); p.Ad = "Yasin"; for (int i = 0; i < g; i++) p.Isle(i, true, false, 7, 5, 7); Ayar.ilerleme = p; }
         static IEnumerator RekabetIlerle(Afis af, float sn) { af.TaniDt = 0; int n = Mathf.RoundToInt(sn * 60); for (int i = 0; i < n; i++) af.TaniAdim(1 / 60f); yield return null; yield return null; }
     }
