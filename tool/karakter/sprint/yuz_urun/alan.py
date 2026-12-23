@@ -14,6 +14,8 @@ NOKTA = {'oyuncak': ((.682, .737, .763, .822, .861, .990), .050, .040), 'oyuncak
          'oyuncak_guclu': ((.685, .733, .755, .811, .850, .954), .037, .030), 'oyuncak_uzun': ((.790, .851, .881, .950, .996, 1.114), .0435, .035),
          'kedi': ((.785, .848, .866, .930, .985, 1.07), .076, .050), 'tavsan': ((.785, .848, .862, .930, .985, 1.07), .076, .050), 'panda': ((.785, .848, .858, .931, .988, 1.07), .078, .050),
          'robot': ((.745, .799, .835, .920, .968, 1.07), .070, .048), 'hamambocegi': ((.742, .789, .814, .893, .975, .998), .077, .044), 'hamambocegi_erkek': ((.742, .789, .814, .893, .975, .998), .077, .044), 'tuycuk': ((.505, .570, .604, .700, .806, .980), .0755, .058)}
+# Hamamböceğinin gözü yanağa iner: yanak hizası (Sprint .802) gözün altına eşlenir, boya ve bant göz akına binmez
+YANAK = {b: (NOKTA['oyuncak'][0][:3] + (.802,) + NOKTA['oyuncak'][0][3:], NOKTA[b][0][:3] + (.843,) + NOKTA[b][0][3:]) for b in ('hamambocegi', 'hamambocegi_erkek')}
 def _bvh(b, sec=None):
     import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
     V, T, _ = kafa.bas(b); A = adalar(V, T); k = np.ones(len(T), bool) if sec is None else np.isin(A, sec); return BVHTree.FromPolygons([Vector(v) for v in V], T[k].tolist(), all_triangles=True)
@@ -21,7 +23,7 @@ def _r(bv, a, y, yedek=None):   # eksenden dışa en uzak yüzey
     from mathutils import Vector
     d = Vector((math.sin(math.radians(a)), 0, math.cos(math.radians(a)))); k = bv.ray_cast(Vector((0, y, 0)) + d * .5, -d); return .5 - k[3] if k[0] is not None and k[3] < .5 else yedek
 def esle(b, a, y):   # Sprint (azimut, yükseklik) → bedeninki
-    n0, e0, m0 = NOKTA['oyuncak']; n1, e1, m1 = NOKTA[b]; yy = float(np.interp(y, n0, n1)) if y > n0[0] else n1[0] + (y - n0[0])
+    n0, e0, m0 = NOKTA['oyuncak']; n1, e1, m1 = NOKTA[b]; yy = float(np.interp(y, *YANAK.get(b, (n0, n1)))) if y > n0[0] else n1[0] + (y - n0[0])
     bv = _B[b]; za = lambda x, y, q: math.degrees(math.atan2(x, q)); r0, r1 = .134, max(.05, (_r(bv, 25, n1[3], .13) ** 2 - e1 ** 2)) ** .5 if False else _r(bv, 25, n1[3], .13) * .9
     sg = za(e1, 0, r1) / za(e0, 0, r0); sa = za(m1, 0, _r(bv, 15, n1[1], .13)) / za(m0, 0, .142); t = float(sm(n0[2], n0[3], y)); s = sa + (sg - sa) * t; return a + (s - 1) * a * max(0, 1 - (abs(a) / 90) ** 2), yy
 _B = {}
@@ -37,6 +39,14 @@ def beden(b):
             if b not in ('oyuncak', 'oyuncak_kadin'): r1 = max([r1] + [_r(_B[b], a1 + da, y1 + dy, 0) for da in (-1.4, 0, 1.4) for dy in (-.0045, 0, .0045)])   # hücrenin en yükseği: ince parça köşeli yüze gömülmesin
             p, q = math.radians(a), math.radians(a1); D[i, j] = (r1 * math.sin(q) - r0 * math.sin(p), y1 - ys, r1 * math.cos(q) - r0 * math.cos(p))
     D = np.concatenate([D[:-1], D[:1]]); G = gaussian_filter(D[:-1], (.7, .6, 0), mode=('wrap', 'nearest', 'nearest')); D = np.concatenate([G, G[:1]])
+    if b in ('robot', 'hamambocegi', 'hamambocegi_erkek'):   # gözdeki parıltı küresi ızgara aralığından küçük: korsan bandını delmesin, çevresindeki düğümler onun önüne çıkar
+        V, F, _ = kafa.bas(b); u = np.unique(F); u = u[(V[u, 2] > .08) & (np.abs(V[u, 1] - m[3]) < .05)]; az = np.degrees(np.arctan2(V[u, 0], V[u, 2])); rv = np.hypot(V[u, 0], V[u, 2])
+        p0 = np.stack([np.stack([_r(_B['oyuncak'], a, max(y, n[0] + .004), .05) * np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))]) + [0, max(y, n[0] + .004), 0] for y in Y]) for a in A]) + D
+        ag = np.degrees(np.arctan2(p0[..., 0], p0[..., 2])); rg = np.hypot(p0[..., 0], p0[..., 2]); ek = np.zeros_like(rg)
+        for a, y, r in zip(az, V[u, 1], rv):
+            t = np.hypot(np.radians(ag - a) * r, p0[..., 1] - y); k = np.unravel_index(t.argmin(), t.shape); f = r + .0008 - rg[k]
+            if .0008 < f < .012: ek = np.maximum(ek, f * np.clip(1.6 - t / .0125, 0, 1))
+        D = D + ek[..., None] * np.stack([np.sin(np.radians(ag)), 0 * ag, np.cos(np.radians(ag))], -1)
     if b == 'oyuncak': return np.zeros_like(D), 1., np.array([0, .822, .1605]), np.array([0, .822, .1605])
     # gözlük: ölçek göz aralığından; düzlem yüzün (göz ve kaş dahil) en az 4 mm önünde
     s = NOKTA[b][1] / NOKTA['oyuncak'][1]; bv = _bvh(b); E = np.array([0, NOKTA[b][0][3], 0]); from mathutils import Vector; zb = -1
