@@ -31,16 +31,42 @@ namespace BirdieSmash.Game
             ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(20);
 
             int yw = Screen.width, yh = Screen.height;
-            var boylar = new[] { new Vector2Int(375, 667), new Vector2Int(390, 845), new Vector2Int(430, 932) };
+            // 2026-12-23 (yasin: "tüm boyutlardaki telefonlarda düzgün gözükmeli her değişikliği o açıdan da değerlendirip çıkmalıyız"):
+            // en küçük iPhone'dan Pro Max'e ve iPad'e kadar, her boy kendi güvenli alanıyla (üst/alt pt; Guvenli.test). Her karede
+            // UiKok.TasmaDenetimi (taşma, kesik, sözcük bölünmesi, üst üste yazı, sekme çubuğu çakışması, dokunma alanı) rapora
+            // yazılır; sonda "menü boyları özet". Eski üç boy (375x667, 390x845, 430x932) aynı adla kalır, karşılaştırma için.
+            var boylar = new[] {
+                new Vector4(320, 568, 20, 0), new Vector4(375, 667, 20, 0), new Vector4(375, 812, 50, 34), new Vector4(390, 844, 47, 34),
+                new Vector4(390, 845, 0, 0), new Vector4(393, 852, 59, 34), new Vector4(402, 874, 62, 34), new Vector4(430, 932, 59, 34),
+                new Vector4(440, 956, 62, 34), new Vector4(744, 1133, 24, 20), new Vector4(768, 1024, 20, 0), new Vector4(820, 1180, 24, 20),
+                new Vector4(1024, 1366, 24, 20) };
             var sekmeler = new[] { Sekme.Oyna, Sekme.Kariyer, Sekme.Soyunma, Sekme.Atolye, Sekme.Profil };
-            Ayar.dil = "tr";
+            // yalnız deneme dalı: bütün boylar desenli formayla (kırmızı kazak, Yasin'in seçimi)
+            string dsn0 = Ayar.GORUNUM["desen"], rnk0 = Ayar.gear.renk; Ayar.GORUNUM["desen"] = "kazak"; Ayar.gear.renk = "kirmizi"; RekabetBasamak(1); Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); yield return Bekle(40);
+            Ayar.dil = "tr"; int mbKare = 0, mbSorun = 0, mbBoy = 0; var mbSorunlu = new System.Text.StringBuilder();
             foreach (var b in boylar)
             {
-                yield return Boyut(b.x, b.y); string bk = b.x + "x" + b.y;
-                foreach (var s in sekmeler) yield return SekmeKare("mn_" + s.ToString().ToLowerInvariant() + "_" + bk, ui, s);
+                int bw = (int)b.x, bh = (int)b.y; Guvenli.test = true; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.sol = 0; Guvenli.sag = 0;
+                yield return Boyut(bw, bh); string bk = bw + "x" + bh;
+                if (Screen.width != bw || Screen.height != bh) { rap.AppendLine("menü boyu " + bk + ": pencere istenen boyda açılmadı, atlandı"); continue; }
+                mbBoy++; int bs = 0;
+                foreach (var s in sekmeler)
+                {
+                    string ad = "mn_" + s.ToString().ToLowerInvariant() + "_" + bk; yield return SekmeKare(ad, ui, s);
+                    int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); mbKare++; mbSorun += n; bs += n;
+                }
+                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(12); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(12); ui.DolapTam(true, false); yield return Bekle(20);
+                foreach (var ud in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.ScrollView>(ud.rootVisualElement).ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 190));
+                yield return Bekle(12); yield return Cek("mn_desen_" + bk); { int n; rap.AppendLine(ui.TasmaDenetimi("mn_desen_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
+                ui.DolapTam(false, false); yield return Bekle(4); root.AnaMenu(); yield return Bekle(4);
                 ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(12); yield return Cek("mn_profil_kol_" + bk);
+                { int n; rap.AppendLine(ui.TasmaDenetimi("mn_profil_kol_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
+                if (bs > 0) mbSorunlu.Append(" " + bk + ":" + bs);
                 ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
             }
+            Ayar.GORUNUM["desen"] = dsn0; Ayar.gear.renk = rnk0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet();
+            Guvenli.test = false;
+            rap.AppendLine("menü boyları özet · " + mbBoy + " boy · " + mbKare + " kare · " + mbSorun + " sorun" + (mbSorun > 0 ? " ·" + mbSorunlu : ""));
             yield return Boyut(390, 845);
             foreach (var dl in new[] { "en", "ja", "th", "da" })
             {
