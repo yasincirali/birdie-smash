@@ -100,6 +100,7 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-sirt-*) KIP="-bskip sirt";; esac   # 2026-12-22: pelerin, kanat, sırt eşyaları (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-anatomi-*) KIP="-bskip anatomi";; esac   # 2026-12-22: uçlar, boyunlar, ayakkabılar (EkranTuruAnatomi.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-desen-*) KIP="-bskip desen";; esac   # 2026-12-22: forma desenleri (EkranTuruDesen.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-agirpay-*) KIP="-bskip agirpay";; esac
           case "$GITHUB_REF_NAME" in ekran/kisa-hiz-*) KIP="-bskip hiz";; esac   # 2026-12-23: hız denetimi
           case "$GITHUB_REF_NAME" in ekran/kisa-uzakurun-*) KIP="-bskip uzakurun";; esac   # 2026-12-23: ürünlerin sade eşleri (EkranTuruPerf.cs)
             case "$GITHUB_REF_NAME" in ekran/kisa-uzak-*) KIP="-bskip uzak";; esac   # 2026-12-22: uzak model tam/sade (EkranTuruPerf.cs)
