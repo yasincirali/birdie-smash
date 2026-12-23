@@ -32,7 +32,7 @@ namespace BirdieSmash.Core
 
         static Ozellik[] oz; static Dictionary<string, string[]> adlar; static Dictionary<string, string[]> karisik;
         static readonly Dictionary<int, RakipKimlik> onbellek = new Dictionary<int, RakipKimlik>();
-        public static void Sifirla() { oz = null; adlar = null; karisik = null; onbellek.Clear(); }
+        public static void Sifirla() { oz = null; adlar = null; karisik = null; onbellek.Clear(); kuraListe.Clear(); }
 
         public static Ozellik[] Ozellikler { get { Yukle(); return oz; } }
 
@@ -60,6 +60,17 @@ namespace BirdieSmash.Core
             s.hiz *= o.hiz; s.hata *= o.hata; s.hucum *= o.hucum; s.tepki *= o.tepki; s.yorK *= o.yorK; s.aldatP += o.aldatP; s.uyum = Math.Min(.3f, s.uyum + o.uyum);
         }
 
+        // Kuranın listesi: sonradan eklenen eşya girmez, kaldırılan eşyanın yerinde benzeri durur (Kozmetik.Emekliler). Uzunluk ve sıra değişmez,
+        // yani sürüm güncellenince hiçbir rakibin saçı ya da şapkası başka birinin olmaz.
+        // Bir rakibin adı önceki bütün anahtarların kurasını gezer: liste bir kez kurulur.
+        static readonly Dictionary<string, string[]> kuraListe = new Dictionary<string, string[]>();
+        public static string[] KuraListe(string kat)
+        {
+            string[] hz; if (kuraListe.TryGetValue(kat, out hz)) return hz;
+            var l = new List<string>(); foreach (var o in Kozmetik.Liste(kat)) if (EskiKurada(o)) l.Add(o.id);
+            foreach (var e in Kozmetik.Emekliler) if (e.kat == kat && e.sira >= 0) l.Insert(Math.Min(e.sira, l.Count), e.yerine);
+            return kuraListe[kat] = l.ToArray();
+        }
         static bool EskiKurada(KozmetikOge o) { return o.id != "sprint" && o.id != "geriye" && !o.id.StartsWith("cp_"); }
         public static RakipKimlik Kimlik(int anahtar)
         {
@@ -82,14 +93,14 @@ namespace BirdieSmash.Core
             bool mk = maskot.Count > 0 && r.Ondalik() < MASKOT_P; string mModel = mk ? maskot[r.Sayi(maskot.Count)] : null;
             // 2026-12-21: Sprint taban saçı listenin başına girdi; rakiplerin kurası eski listeyle aynı kalsın (görünüşleri değişmesin).
             // 2026-12-22: Geriye taralı ve Court Pop parçaları (cp_) da kura dışı; sonradan eklenen saç ve şapka buraya yazılır.
-            var T = Kozmetik.Liste(Kozmetik.TIP); var S = System.Array.FindAll(Kozmetik.Liste(Kozmetik.SAC), EskiKurada); var P = System.Array.FindAll(Kozmetik.Liste(Kozmetik.SAPKA), EskiKurada);
+            var T = Kozmetik.Liste(Kozmetik.TIP); var S = KuraListe(Kozmetik.SAC); var P = KuraListe(Kozmetik.SAPKA);
             var SR = Karakter.Gorunum("sac"); var TN = Karakter.Gorunum("ten");
             var g = new RakipGorunum();
             g.tip = T.Length > 0 ? T[r.Sayi(T.Length)].id : null;
-            g.sac = S.Length > 0 ? S[r.Sayi(S.Length)].id : null;
+            g.sac = S.Length > 0 ? S[r.Sayi(S.Length)] : null;
             g.sacRenk = SR.Length > 1 ? SR[1 + r.Sayi(SR.Length - 1)].id : null;   // 0 = "modelin rengi"
             g.ten = TN.Length > 1 ? TN[1 + r.Sayi(TN.Length - 1)].id : null;
-            if (P.Length > 1 && r.Ondalik() < SAPKA_P) g.sapka = P[1 + r.Sayi(P.Length - 1)].id;   // 0 = "yok"
+            if (P.Length > 1 && r.Ondalik() < SAPKA_P) g.sapka = P[1 + r.Sayi(P.Length - 1)];   // 0 = "yok"
             k.gor = g; k.model = mModel;
             k.kat = mk ? "maskot" : g.tip == "kadin" ? "kadin" : "erkek";
             if (!adlar.ContainsKey(k.kat) || adlar[k.kat].Length == 0) k.kat = "erkek";

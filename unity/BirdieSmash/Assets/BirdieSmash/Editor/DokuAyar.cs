@@ -38,7 +38,7 @@ namespace BirdieSmash.EditorTools
         // 2026-12-23 (boyut): 120 dokulu eşya uygulamada 36 MB tutuyordu. Ürün rengi ASTC 8×8, normali 6×6 (yakın karede fark görünmüyor);
         // blokta dağılan ince desenler (astcenc ölçümü: renk < 36 dB, normal < 32 dB) eski blokta kalır. Yeni ürün ince desenliyse buraya eklenir.
         static readonly HashSet<string> INCE_RENK = new HashSet<string> { "ayi", "ayk_karbon", "cam_agaci", "celenk", "davul", "demir", "kaktus", "kedi", "kilim", "kilt", "obi", "pullu_kusak", "seker_baston", "simit", "sombrero", "tavsan", "yayli" };
-        static readonly HashSet<string> INCE_NORMAL = new HashSet<string> { "ayi", "ayk_hafif", "ayk_karbon", "ayk_yastik", "bere", "bulut_taban", "cam_agaci", "cam_sirt", "celenk", "demir", "dinozor", "dondurma", "ejderha_kuyruk", "hasir", "havlu", "kabak_pabuc", "kaktus", "kanvas", "kilim", "kulaklik", "ordek_terlik", "orumcek", "roket", "simit", "sombrero", "tavsan", "tencere", "tombul_taban", "yaprak_etek", "yayli", "yuksek_bilek" };
+        static readonly HashSet<string> INCE_NORMAL = new HashSet<string> { "ayi", "ayk_hafif", "ayk_karbon", "ayk_yastik", "bere", "bulut_taban", "cam_agaci", "cam_sirt", "celenk", "demir", "dinozor", "dondurma", "ejderha_kuyruk", "hasir", "havlu", "kabak_pabuc", "kaktus", "kanvas", "kilim", "kulaklik", "ordek_terlik", "orumcek", "roket", "simit", "sombrero", "tavsan", "tencere", "yaprak_etek", "yayli", "yuksek_bilek" };
 
         // Yol → hedef ayar; Assets dışı ya da bilinmeyen (null) dokuya dokunulmaz.
         public static Hedef? Sinif(string yol)

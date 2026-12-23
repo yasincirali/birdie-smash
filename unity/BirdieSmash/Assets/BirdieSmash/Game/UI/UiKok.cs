@@ -254,7 +254,7 @@ namespace BirdieSmash.Game
         }
 
         // ---- gezinti ----
-        public void SekmeAc(Sekme s) { Olcum.Dugme("sekme_" + SEKME_OLCUM[(int)s], null); var once = gez.sekme; bool sayfaYok = gez.Ust == null; bool d = gez.SekmeSec(s); if (d && !BasisCaldi()) { root.sfx.UiSes("sekme"); Yerel.Hap("tick"); } Uygula(once, d); if (!d && sayfaYok) BasaKaydir(); }
+        public void SekmeAc(Sekme s) { Olcum.Dugme("sekme_" + SEKME_OLCUM[(int)s], null); var once = gez.sekme; bool sayfaYok = gez.Ust == null; bool d = gez.SekmeSec(s), caldi = BasisCaldi(); if (d && !caldi) { root.sfx.UiSes("sekme"); Yerel.Hap("tick"); } Uygula(once, d); if (!d && sayfaYok) BasaKaydir(); }
         // 2026-11-19 inceleme (fikir 07:06 #2, HIG sistem kalıbı): seçili sekmeye ikinci dokunuş, açık sayfa yoksa listeyi başa
         // kaydırır (iOS sekme çubuğu davranışı; Kariyer 8 tur, Dükkân uzun). Açık sayfa varken ilk dokunuş köke döner (eskisi gibi).
         // .25 sn ease-out, hareketi azaltta anında; yalnız scrollOffset değişir, sekme yeniden kurulmaz.
@@ -1056,7 +1056,7 @@ namespace BirdieSmash.Game
             ustTuy = tuy; ustTz = tz;   // menü reklam ödülü buraya uçar (ReklamYerleri.RekTuyUcur)
             OdulAnlari(tuy, tz, gr.eko.tuy, L_);
             var ayar = new VisualElement(); ayar.AddToClassList("dugme"); ayar.AddToClassList("ikon-dugme"); ayar.AddToClassList("ust-disli"); ayar.Add(Ikon(Ikonlar.Disli, 24, Color.white));   // 2026-12-22 Konsept 03: yüzeysiz beyaz dişli   // 2026-11-29 seçim 3B: sarı yuvarlak dişli
-            ayar.AddManipulator(new Clickable(AyarlarAc)); Erisim.Etiket(ayar, L.T("Ayarlar"), "dugme"); ust.Add(ayar);
+            ayar.AddManipulator(new Clickable(() => { Tik(ayar); AyarlarAc(); })); Erisim.Etiket(ayar, L.T("Ayarlar"), "dugme"); ust.Add(ayar);
         }
         // Binlik ayraçlı sayı (Türkçe nokta, İngilizce virgül): 1.240 Tüy.
         public static string Sayi(int n) { return n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", L.Binlik); }
