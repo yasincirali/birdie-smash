@@ -603,7 +603,7 @@ namespace BirdieSmash.Game
         // iris teni okuyordu; kadında iris ile bebek yer değiştirmişti). PNG ağın sırasına göre düzeltildi: üç tipte de asıl ten 221,179,151,
         // dudak 209,160,142, iris 129,97,63. İris ten seçimiyle boyanmaz.
         Color? tenAtlas; bool tenDuz; public static string TenTani = "yok";   // ekran turu tanısı
-        static readonly Color32[] TEN_HUCRE = { new Color32(221, 179, 151, 255), new Color32(209, 160, 142, 255), new Color32(129, 97, 63, 255) };
+        static readonly Color32[] TEN_HUCRE = { new Color32(221, 179, 151, 255), new Color32(209, 160, 142, 255), new Color32(129, 97, 63, 255), new Color32(201, 151, 126, 255) };   // 3: Güçlü/Uzun dudak halkası (agiz_insan.py, tip atlasının (2,4) hücresi)
         static Color32 AsilTen(string atlas)
         {
             if (atlas == "oyuncak_govde") return TEN_HUCRE[2];
@@ -680,8 +680,13 @@ namespace BirdieSmash.Game
             Color32 tn = ten, asil = AsilTen(kaynak.name); var yeni = new Color32[TEN_HUCRE.Length];
             for (int k = 0; k < TEN_HUCRE.Length; k++) { var c = TEN_HUCRE[k]; yeni[k] = duz ? new Color32(tn.r, tn.g, tn.b, 255) : new Color32(Oran(tn.r, c.r, asil.r), Oran(tn.g, c.g, asil.g), Oran(tn.b, c.b, asil.b), 255); }
             var px = t.GetPixels32(); int say = 0;
-            int hs = duz || kaynak.name == "oyuncak_govde" ? TEN_HUCRE.Length : 2;   // 2: iris hücresi dışarıda (tip atlasları)
-            for (int i = 0; i < px.Length; i++) for (int k = 0; k < hs; k++) if (Yakin(px[i], TEN_HUCRE[k])) { px[i] = yeni[k]; if (Yakin(TEN_HUCRE[k], asil)) say++; break; }
+            int hs = duz || kaynak.name == "oyuncak_govde" ? 3 : 2;   // 2: iris hücresi dışarıda (tip atlasları); 3. dizin yalnız tip atlasının dudağı
+            for (int i = 0; i < px.Length; i++)
+            {
+                for (int k = 0; k < hs; k++) if (Yakin(px[i], TEN_HUCRE[k])) { px[i] = yeni[k]; if (Yakin(TEN_HUCRE[k], asil)) say++; goto sonraki; }
+                if (hs == 2 && Yakin(px[i], TEN_HUCRE[3])) px[i] = yeni[3];   // tip atlasında dudak halkası tenle birlikte koyulaşır
+                sonraki:;
+            }
             TenTani = kaynak.name + " " + w + "x" + h + " asıl ten " + asil.r + "," + asil.g + "," + asil.b + " → " + tn.r + "," + tn.g + "," + tn.b + " eşleşen " + say;
             if (say == 0) { Object.Destroy(t); return kaynak; }   // atlasta ten hücresi yok: dokuya dokunma
             t.SetPixels32(px); t.Apply(true, true); return t;
@@ -2632,6 +2637,8 @@ namespace BirdieSmash.Game
         // Yüz eşyası bağlama (Aksesuar.YuzaBagla): nokta ust_dudak, alt_dudak, cene, yanak_sol, yanak_sag, kas_sol, kas_sag.
         public bool YuzaBagla(Transform parca, string nokta) { return Aksesuar.YuzaBagla(mimik != null ? mimik.yuz : null, parca, nokta); }
         public Transform YuzNoktasi(string nokta) { return Aksesuar.YuzNoktasi(mimik != null ? mimik.yuz : null, nokta); }
+        public bool KapakSekilVar { get { return Aksesuar.KapakSekil(mimik != null ? mimik.yuz : null); } }
+        public bool YuzAnahtarVar(string ad) { return Aksesuar.AnahtarVar(mimik != null ? mimik.yuz : null, ad); }
 
         // ---- Antrenörün top yığını (2026-11-28, yasin: "sayı yerse … olduğu yerden elindeki toplardan yenisi ile servis atıp
         // devam ettirmeli", referans görsel: antrenör sol elinde üst üste dizili tüy toplar, sağında raket) ----
