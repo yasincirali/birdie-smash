@@ -137,6 +137,9 @@ namespace BirdieSmash.Game
             yaz(); foreach (var g in gizli) if (g != null) g.SetActive(true);
             Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti(); root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(60);
             foreach (var a in SAPKA_YENI) { Ayar.KOZ[Kozmetik.SAPKA] = a; root.GorunumDegisti(); if (root.ekran != Ekran.Oyun) { root.StartMatch(false, false, false); root.GirisAtla(); } yield return Bekle(25); yield return Cek("m_" + a); } Ayar.KOZ[Kozmetik.SAPKA] = "yok"; root.GorunumDegisti();
+            // Sırt, kol ve bel ürünleri de maç kamerasında: sıfır normal son işlemde siyah lekeye büyür, yalnız burada görünür (2026-12-23).
+            for (int i = 0; i < SIRT_YENI.Length; i++) { Ayar.KOZ[Kozmetik.SIRT] = SIRT_YENI[i]; Ayar.KOZ[Kozmetik.KOL] = KOL_YENI[i % KOL_YENI.Length]; Ayar.KOZ[Kozmetik.BEL] = BEL_YENI[i % BEL_YENI.Length]; root.GorunumDegisti(); if (root.ekran != Ekran.Oyun) { root.StartMatch(false, false, false); root.GirisAtla(); } yield return Bekle(25); yield return Cek("n_" + SIRT_YENI[i] + "_" + Ayar.KOZ[Kozmetik.KOL] + "_" + Ayar.KOZ[Kozmetik.BEL]); }
+            Ayar.KOZ[Kozmetik.SIRT] = Ayar.KOZ[Kozmetik.KOL] = Ayar.KOZ[Kozmetik.BEL] = "yok"; root.GorunumDegisti();
             botAcik = false; root.AnaMenu(); yield return Bekle(10); var ui = root.ui;
             if (ui != null && Ayar.gear != null) { ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SAPKA); yield return Bekle(60); yield return Cek("h_dolap_izgara"); foreach (var a in new[] { "kep", "tavsan", "kurbaga" }) { ui.KarakterDene(Kozmetik.SAPKA, a); yield return Bekle(30); yield return Cek("h_dolap_" + a); } ui.KarakterDene(Kozmetik.SAPKA, null); }
             sb.AppendLine("bitti"); yaz();

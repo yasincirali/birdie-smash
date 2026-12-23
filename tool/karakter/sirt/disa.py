@@ -11,6 +11,20 @@ SAPKA = {'sapka1': ('kep', 'kep_ters', 'buyucu', 'sovalye'), 'sapka2': ('bere', 
 HEPSI += [m + '.' + ('yildiz_sapka' if x == 'yildiz' else x) for m, L in SAPKA.items() for x in L]
 def sapka_urun(ad): m = next(m for m, L in SAPKA.items() if ad in L); return getattr(importlib.import_module(m), 'yildiz_sapka' if ad == 'yildiz' else ad)()
 def f32(a): return np.asarray(a, '<f4').tobytes()
+def guvenli(N, V, T):
+    """Sıfır normal ekranda NaN olur, son işlem onu siyah lekeye büyütür (Çiçek taç, Balkabağı, 2026-12-23). Üst üste iki yüzün sıfırladığı
+    köşe kendi yüzünün normalini alır; bir üçgende birbirine tam karşı bakan iki normal ortak yana 14° eğilir, ara değer sıfırdan geçmez."""
+    from kalip import normal
+    N = N.copy(); L = lambda a: np.linalg.norm(a, axis=-1); M = normal(V, T, False); z = L(N) < .5; N[z] = M[z]; N[L(N) < .5] = (0, 1, 0); N /= L(N)[:, None]
+    for _ in range(4):
+        k = 0
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            for i, j in T[(N[T[:, a]] * N[T[:, b]]).sum(1) < -.985][:, (a, b)]:
+                if N[i] @ N[j] > -.985: continue
+                p = np.cross(N[i], V[j] - V[i]); p = p if L(p) > 1e-6 else np.cross(N[i], (0, 1, .1)); p /= L(p); k += 1
+                for q in (i, j): N[q] += .25 * p; N[q] /= L(N[q])
+        if not k: break
+    return N
 def yaz(ad):
     mod, fn = ad.split('.'); u = getattr(importlib.import_module(mod), fn)(); ay = mod.startswith('ayak'); sp = mod.startswith('sapka'); u.p.sort(key=lambda p: not p.get('boya', False)); by = sum(len(p['T']) for p in u.p if p.get('boya')); W, T, U, o = giydir._birlestir(u); V = np.concatenate([p['V'] for p in u.p]); n = len(V)
     from kalip import normal
@@ -24,6 +38,7 @@ def yaz(ad):
             ci[s] = k
     ix = np.argsort(-W, 1, kind='stable')[:, :4]; w = np.take_along_axis(W, ix, 1); w = w / w.sum(1, keepdims=True); q = np.floor(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); ix = np.where(q > 0, ix, 0)
     lo, hi = V.min(0), V.max(0); sat = 0 if u.dugum is None else u.dugum.shape[0] - 1; kn = {None: 0, 0: 1, 1: 2}[u.kanat.get('tur') if u.kanat else None]; kn = 3 if u.id == 'kelebek_kanat' else kn
+    N = guvenli(N, V, T)
     b = b'BSA4' + struct.pack('<BHHBBB', 2 if mod == 'kol' else 5 if sp else 4 if ay else 3 if getattr(u, 'bacak', 0) else 1, n, len(T), len(caps), sat, kn) + f32(lo) + f32(hi) + np.round((V - lo) / (hi - lo) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype(np.int8).tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype('<u2').tobytes() + ci.tobytes() + np.concatenate([ix.astype(np.uint8), q.astype(np.uint8)], 1).tobytes() + T.astype('<u2').tobytes()
     for c in caps: b += f32(c)
     if sat:
