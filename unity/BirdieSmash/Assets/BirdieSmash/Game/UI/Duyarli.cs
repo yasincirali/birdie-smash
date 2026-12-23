@@ -209,6 +209,9 @@ namespace BirdieSmash.Game
                         if (l.resolvedStyle.whiteSpace != WhiteSpace.NoWrap)
                         {
                             string uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz;   // 2026-12-23: Tayca U+200B ve tire de sözcük sınırı (SozcukSigdir ile aynı)
+                            // 2026-12-23 (r777, iPad Dolap deneme şeridi): kap bir iki harf enine inince yazı harf harf alt alta dizilir; ayrı
+                            // adla raporlanır ki özette gözden kaçmasın (bir sözcük bölünmesinden çok daha ağır).
+                            if (uzun.Length > 2) { var mh = l.MeasureTextSize("M", 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); if (cw < mh.x * 1.6f) { Sorun(sb, ref sorun, "harf harf dizilmiş (en " + cw.ToString("F0") + ")", Ad(v), r); uzun = ""; } }
                             if (uzun.Length > 1) { var mw = l.MeasureTextSize(uzun, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); if (mw.x > cw + 2) Sorun(sb, ref sorun, "sözcük bölünüyor \"" + uzun + "\" " + mw.x.ToString("F0") + ">" + cw.ToString("F0"), Ad(v), r); }
                         }
                     }
