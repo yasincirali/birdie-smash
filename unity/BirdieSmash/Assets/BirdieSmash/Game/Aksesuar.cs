@@ -372,6 +372,12 @@ namespace BirdieSmash.Game
             if (y == null || y.sm == null) return false; int i = System.Array.IndexOf(KANAL, ad); if (i < 0) return false;
             w = Mathf.Clamp01(w); if (Mathf.Abs(y.dis[i] - w) < 1e-4f) return true; y.dis[i] = w; y.kirli = true; Uygula(y); return true;
         }
+        // Dış katmanın tamamı tek seferde (KANAL sırası; rekabet sahnesi her karede yazar).
+        public static void Ifadeler(YuzSet y, float[] w)
+        {
+            if (y == null || y.sm == null) return; for (int i = 0; i < y.dis.Length && i < w.Length; i++) { float a = Mathf.Clamp01(w[i]); if (Mathf.Abs(y.dis[i] - a) > 1e-4f) { y.dis[i] = a; y.kirli = true; } }
+            Uygula(y);
+        }
         public static void IfadeTemizle(YuzSet y) { if (y == null || y.sm == null) return; System.Array.Clear(y.dis, 0, y.dis.Length); y.kirli = true; Uygula(y); }
         public static void MimikSifirla(MimikSet m) { var y = m != null ? m.yuz : null; if (y == null || y.sm == null) return; System.Array.Clear(y.mim, 0, y.mim.Length); y.kirli = true; Uygula(y); }
         // Oto katman (PlayerView.Yuz): kapan (kırpma, sıkıca kapama) 0–1, kis (kısık göz), ac (efor "Haa"), yay (diş sıkma/buruşma), gul, cat (kaş).
