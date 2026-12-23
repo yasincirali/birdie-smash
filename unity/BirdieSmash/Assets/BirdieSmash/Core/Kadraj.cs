@@ -198,6 +198,7 @@ namespace BirdieSmash.Core
         // Baş üstü vuruşun hazırlığında raketin ucu gövdenin yanından RAKET m, RAKET_Z yükseklikte geçer; payı smaç yakınlaşmasını (1,09) karşılar.
         public const float RAKET = 1.15f, RAKET_Z = 1.5f, RAKET_KENAR = .045f;
         public const float YAN_AZAMI = 1.4f, YAN_HIZ = 1.4f, YAN_TAU = .28f, YAN_ONGORU = 1.6f, YAN_TUT = .3f;
+        public const float SERVIS_TAU = .12f, SERVIS_HIZ = 4f;   // çizgide biten sayıdan sonra servis atılmadan yerine döner (sayı bitince oyuncular da servis yerine geçer)
         // Noktanın kadrajda kalması için kameranın olması gereken x aralığı (dünya, m): x − pay … x + pay.
         static void Aralik(Kamera c, float egim, float yakin, float x, float y, float z, float yari, float kenar, ref float az, ref float cok)
         {
@@ -227,9 +228,10 @@ namespace BirdieSmash.Core
                 float hedef = kapali || M == null ? 0 : Hedef(c, egim, M, yakin), t = M != null ? M.clock : 0, dt = saat < 0 ? 0 : Math.Max(0, Math.Min(.1f, t - saat)); saat = t;
                 if (kapali) { X = V = tut = 0; return 0; }
                 if (M != null) { if (M.icpt != null && M.icpt.who == "me") { tut = hedef; tutT = t; } else if (t >= tutT && t - tutT < YAN_TUT && tut * hedef >= 0 && Math.Abs(hedef) < Math.Abs(tut)) hedef = tut; }
-                for (int i = 0; i < 2 && dt > 0; i++)
+                bool servis = M != null && M.s == null; float tau = servis ? SERVIS_TAU : YAN_TAU, azami = servis ? SERVIS_HIZ : YAN_HIZ;
+                for (int i = 0; i < 4 && dt > 0; i++)
                 {   // kritik sönümlü yay: aşmaz, geri tepmez
-                    float d = dt / 2, w = 1 / YAN_TAU; float a = w * w * (hedef - X) - 2 * w * V; V += a * d; V = Math.Max(-YAN_HIZ, Math.Min(YAN_HIZ, V)); X += V * d;
+                    float d = dt / 4, w = 1 / tau; float a = w * w * (hedef - X) - 2 * w * V; V += a * d; V = Math.Max(-azami, Math.Min(azami, V)); X += V * d;
                 }
                 return X;
             }

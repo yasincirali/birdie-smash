@@ -1113,7 +1113,7 @@ namespace BirdieSmash.Game
             var M = match; bool kapali = Ayar.reduce || ekran == Ekran.Menu || M == null;
             kadrajEgim = takip.Egim(kam, kapali ? null : M.s, M != null ? M.clock : 0, kapali);
             kadrajGenis = Kadraj.Genis(kam, kadrajEgim); camRot = Quaternion.Euler(kam.p - kadrajEgim, 0, 0);
-            camBase.x = yan.Ilerle(kam, kadrajEgim, M, kapali, 1 - UZUN_YAKIN * uzunK);
+            camBase.x = yan.Ilerle(kam, kadrajEgim, M, kapali || TekrarAktif, 1 - UZUN_YAKIN * uzunK);   // tekrar silmenin altında başlar ve biter: canlıya dönünce kamera yerinde
         }
         // Menüye dönüşte kadraj hemen düz (tur 2 inceleme): Oyna'nın bulanık salon fonu (UiKok.SalonCek) menünün ilk karesinde ana
         // kameradan çekiliyor; UiKok bu Update'ten önce koşarsa duraklatmada (top havadayken) ya da maç sonunda kalan eğim ve
