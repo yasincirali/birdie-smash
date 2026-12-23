@@ -61,7 +61,7 @@ namespace BirdieSmash.Game
                         yield return Boyut(bw, bh); string bk = bw + "x" + bh;
                         if (Screen.width != bw || Screen.height != bh) { rap.AppendLine("menü boyu " + bk + ": pencere istenen boyda açılmadı, atlandı"); continue; }
                         if (ana) mbBoy++; int bs = 0;
-                        rap.AppendLine("sekme çubuğu " + bk + ek + " · boy " + UiKok.CubukBoy.ToString("F1") + " · alt iç pay " + UiKok.CubukAltIc(b.w).ToString("F0"));
+                        rap.AppendLine("sekme çubuğu " + bk + ek + " · boy " + "?" + " · alt iç pay " + "?");
                         foreach (var s in sekmeler)
                         {
                             string ad = "mn_" + s.ToString().ToLowerInvariant() + "_" + bk + ek; yield return SekmeKare(ad, ui, s);
