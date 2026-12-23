@@ -120,6 +120,27 @@ namespace BirdieSmash.Game
                 if (i == 0 || i == 5) { Ayar.dil = "de"; Ayar.ilerleme = usta; yield return RekabetSayfa(ui, af, "gozum", 1.4f, "rb_" + RB_AD[i] + "_de"); Ayar.dil = "tr"; }
                 if (i == 1 || i == 5) foreach (var mdl in new[] { "kedi", "tuycuk" }) { if (!Ayar.ModelVar(mdl)) continue; Ayar.model = mdl; RekabetBasamak(1); yield return RekabetSayfa(ui, af, "yaklas", 2.6f, "rb_" + RB_AD[i] + "_" + mdl); yield return RekabetSayfa(ui, af, "t_dokun", 1.5f, "rb_" + RB_AD[i] + "_" + mdl + "_dokun"); Ayar.model = m0; }
             }
+            // bütün karakterler topa uzanır (402×874): dürtme, sıçrama, birlikte uzanma
+            Guvenli.ust = 62; Guvenli.alt = 34; yield return Boyut(402, 874); Ayar.dil = "tr"; int kg = 0;
+            foreach (var mdl in new[] { "oyuncak", "oyuncak_kadin", "oyuncak_uzun", "oyuncak_guclu", "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" })
+            {
+                if (!Ayar.ModelVar(mdl)) { rap.AppendLine("rekabet karakter yok " + mdl); continue; } Ayar.model = mdl; RekabetBasamak(kg++ % 6);
+                yield return RekabetSayfa(ui, af, "t_dokun", 1.3f, "rk_" + mdl + "_dokun"); yield return RekabetSayfa(ui, af, "t_zipla", 1.35f, "rk_" + mdl + "_zipla"); yield return RekabetSayfa(ui, af, "t_kap", 1.5f, "rk_" + mdl + "_kap");
+            }
+            Ayar.model = m0;
+            // oyunun kendi ekranından video (15 kare/sn, sabit adım, v_0000.jpg …): üç uzanma, rakip sıçrar, iki dokunuş
+            Guvenli.ust = 62 * 585 / 402f; Guvenli.alt = 34 * 585 / 402f; yield return Boyut(585, 1272); RekabetBasamak(0); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30); af.TaniDt = 0; int no = 0;
+            foreach (var (j, sen, sure, dok) in new[] { ("t_dokun", true, 4.6f, -1f), ("t_zipla", false, 5f, -1f), ("t_kap", true, 6f, -1f), ("capraz", true, 4f, 1.2f) })
+            {
+                af.Rek.Oynat(j, sen); int n = Mathf.RoundToInt(sure * 15);
+                for (int k = 0; k < n; k++)
+                {
+                    if (dok > 0 && k == Mathf.RoundToInt(dok * 15)) af.Dokun(false); for (int q = 0; q < 4; q++) af.TaniAdim(1 / 60f); yield return null; yield return new WaitForEndOfFrame();
+                    var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "v_" + (no++).ToString("D4") + ".jpg"), t.EncodeToJPG(88)); Destroy(t);
+                }
+            }
+            rap.AppendLine("rekabet video kare " + no); af.TaniDt = -1;
             // yük: aynı sayfa telefon pikselinde (yazılım çizimi; yalnız oran anlamlı). "ikisi yok" = 2026-12-22 sahnesinin yükü.
             Guvenli.ust = 62 * 3; Guvenli.alt = 34 * 3; RekabetBasamak(0); yield return Boyut(1206, 2622); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); af.TaniDt = -1; yield return Bekle(30);
             var yuk = new float[4]; const int N = 30;
