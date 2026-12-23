@@ -687,7 +687,7 @@ namespace BirdieSmash.Game
             var gr = Ayar.gear; int sv = gr.eko.sv[Y.k], f, kp; bool hazir = gr.YukseltOlur(Y.k, out f, out kp) || gr.AlinabilirVar(Y.m);
             var m = Gear.GEAR[Y.m][gr.Secili(Y.m)];
             var kart = Kart("yuva-kare"); kart.AddToClassList("dugme");
-            kart.Add(Yazi(L.T(Y.ad), 12, "soluk")); kart.Add(Yazi(L.T(m.ad), 16, "kalin"));
+            kart.Add(Yazi(L.T(Y.ad), 12, "soluk")); var mAd = Yazi(L.T(m.ad), 16, "kalin"); kart.Add(mAd); SozcukSigdir(mAd);   // 2026-12-23 (r741, 320 pt: "Dayanıklı" harf ortasından bölünüyordu)
             var bol = Satir("seviye-bolme"); bol.pickingMode = PickingMode.Ignore; kart.Add(bol);
             for (int i = 0; i < 10; i++) { var b = new VisualElement(); b.AddToClassList("bolme"); b.AddToClassList("bolme--kucuk"); if (i < sv) b.AddToClassList("bolme--dolu"); b.pickingMode = PickingMode.Ignore; bol.Add(b); }
             var alt = Satir("rakip-satir"); alt.pickingMode = PickingMode.Ignore; kart.Add(alt); alt.Add(Yazi(L.T("Kademe {0}/10", sv), 12, "soluk"));
