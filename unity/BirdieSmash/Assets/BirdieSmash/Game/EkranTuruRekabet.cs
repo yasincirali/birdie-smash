@@ -88,11 +88,11 @@ namespace BirdieSmash.Game
                 }
                 rap.AppendLine("video sahne bitti " + g + " " + mdl + " kare " + no);
             }
-            // Telefon pikselinde (3×) dört eşleşme; süzülen şapka (simit, hale, ufo) takan rakip sabit tohumla aranır.
+            // Telefon pikselinde (3×) dört eşleşme; simit şapkalı rakip sabit tohumla aranır.
             yield return Boyut(1170, 2532); int th0 = Rakipler.Tohum;
             foreach (var (g, mdl) in new[] { (0, ""), (1, ""), (5, ""), (3, "kedi"), (1, "simit") })
             {
-                bool sp = mdl == "simit"; if (sp) for (int t = 0; t < 300; t++) { Rakipler.Tohum = t; var k = PlayerView.Rakip(Match.KariyerRakip(g), Color.white); if (k != null && PlayerView.ModelAd(k) == "oyuncak" && (k.sapka == "simit" || k.sapka == "hale" || k.sapka == "ufo")) { rap.AppendLine("rekabet süzülen şapka · tohum " + t + " " + k.sapka); break; } }
+                bool sp = mdl == "simit"; if (sp) for (int t = 0; t < 300; t++) { Rakipler.Tohum = t; var k = PlayerView.Rakip(Match.KariyerRakip(g), Color.white); if (k != null && k.model == null && k.sapka == "simit") { rap.AppendLine("rekabet süzülen şapka · tohum " + t + " " + k.sapka); break; } }
                 Ayar.model = mdl == "" || sp ? m0 : mdl; RekabetBasamak(g); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30);
                 af.Rek.Oynat("gozum", true); yield return RekabetIlerle(af, 1.5f); yield return Cek("rk_3x_" + g + "_" + (mdl == "" ? "sprint" : mdl));
             }
