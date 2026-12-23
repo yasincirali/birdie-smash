@@ -97,6 +97,8 @@ namespace BirdieSmash.Game
             yield return Cek("00_ilk_kare");
             Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti();
             var eski = Ayar.ilerleme; bool km = Ayar.kariyerModu;
+            // yalnız deneme dalı: bu tur sadece ekran boylarını çeker (günlük ve ağır çekim tekrar işinin turunda)
+            if (!File.Exists("/yok")) { yield return BoyTuru(sb); File.WriteAllText(Path.Combine(dir, "smac_gunluk.txt"), smacGunluk.ToString()); rap.Append(sb); yield break; }
             // ---- 1. sonuç kartı ----
             foreach (var dl in new string[0])
             {
