@@ -233,7 +233,7 @@ namespace BirdieSmash.Game
             { var bnt = GorselBant(K3Tur(Mathf.Abs(g.gun) % 8), L.T("Bugün"), L.T(g.deg.ad), L.T(CourtView.SAHA[g.saha].ad), Ikonlar.Gunes, true); bnt.AddToClassList("k3-bant--sayfa"); c.Add(bnt); }
             c.Add(Yazi(L.T("Bugün herkes aynı maçı oynar."), 12, "etiket"));
             var rr = Satir("profil-ust"); c.Add(rr);
-            var av = new VisualElement(); av.AddToClassList("avatar"); av.style.backgroundColor = Kit.Hex(st.renk); RakipAvatarIc(av, st, 30, 22); rr.Add(av);   // 2026-11-22 (fikir 07:06 #3): açılış karesinde FBX çizimi yok
+            var av = new VisualElement(); av.AddToClassList("avatar"); av.style.backgroundColor = PlayerView.RakipForma(st); RakipAvatarIc(av, st, 30, 22); rr.Add(av);   // 2026-11-22 (fikir 07:06 #3): açılış karesinde FBX çizimi yok
             var ra = new VisualElement(); ra.AddToClassList("esnek-yatay"); rr.Add(ra);
             // 2026-11-10 inceleme (fikir 02:05 #4): saha, uzunluk ve zorluk ayrı satırdı; rakibin tarzıyla aynı satırda (maçın
             // kimliği tek yerde), sayfa altı yazı bloğundan beşe iner, ödül satırı öne çıkar.
@@ -302,7 +302,7 @@ namespace BirdieSmash.Game
             // rakip, aynı 30 px daireler) renk noktasının yerine. Rakip portresi durgun karede ısıtılır (RakipAvatarIc).
             var cift = new VisualElement(); cift.AddToClassList("av-cift"); cift.pickingMode = PickingMode.Ignore; rk.Add(cift);
             var ben = new VisualElement(); ben.AddToClassList("serit-av"); ben.style.backgroundColor = Kit.Hex(Ayar.FORMA); BenAvatar(ben, 16); cift.Add(ben);
-            var rav = new VisualElement(); rav.AddToClassList("serit-av"); rav.AddToClassList("serit-av--rakip"); rav.style.backgroundColor = Kit.Hex(st.renk); RakipAvatarIc(rav, st, 16, 13); cift.Add(rav);
+            var rav = new VisualElement(); rav.AddToClassList("serit-av"); rav.AddToClassList("serit-av--rakip"); rav.style.backgroundColor = PlayerView.RakipForma(st); RakipAvatarIc(rav, st, 16, 13); cift.Add(rav);
             { var rkY = Yazi(L.T("Rakip") + " " + st.isim + " · " + L.T(st.ad) + " · " + L.T("{0} sayı", b.uzunluk), 14, "soluk"); rkY.style.whiteSpace = WhiteSpace.Normal; rkY.style.flexShrink = 1; rk.Add(rkY); }
             // 2026-12-03 inceleme (fikir 07:06 #1): basamak görevi kartta yoktu; kayıpta da yıldız veren tek hedef, oyuncu ne yapacağını
             // bilmeden oynuyordu (geçilen basamağa dönülmez, kaçan yıldız geri gelmez). Kariyer kartının yıldız satırı kalıbı; "Kaybetmek
