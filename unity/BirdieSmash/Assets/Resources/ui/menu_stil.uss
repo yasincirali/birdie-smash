@@ -2052,3 +2052,9 @@
 .kisa .oyna-sahne { min-height: 176px; }   /* rekabet sahnesi: ayaklar plakanın üstünde kalsın */
 .kisa .oyna-sahne--bos { min-height: 72px; }
 .buyuk-yazi .oyna-sahne { min-height: 60px; }
+/* 2026-12-23 Dolap deneme şeridi dar çekmecede (iPad yan paneli, 320 pt): satın alma düğmesi tam genişlik, Bırak altında tam genişlik.
+   ".satir.arali.deneme-cubuk-dugmeler" üç sınıflı kurallar (büyük yazı) gibi yazıldı, yoksa ".satir.arali" yön kuralı ezer. */
+.deneme-cubuk--dar .satir.arali.deneme-cubuk-dugmeler { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+.deneme-cubuk--dar .deneme-cubuk-al { margin-right: 0; margin-bottom: 6px; flex-grow: 0; flex-shrink: 0; }
+.deneme-cubuk--dar .deneme-birak { min-width: 0; }
+.genis .deneme-cubuk { margin-left: 8px; margin-right: 8px; }
