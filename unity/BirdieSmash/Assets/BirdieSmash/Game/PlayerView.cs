@@ -395,7 +395,7 @@ namespace BirdieSmash.Game
                 }
                 bool sprintKadin = PrefabAdi == "oyuncak_kadin" && bantMeta != null && bantMeta.r > .12f;   // Sprint kadın (bant r .134): yüz 6–7 mm geride, Sprint saçı alçak
                 if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, gor.sac, SacAg.Yeni(sc.aks) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac, gor.biyik, modelAd == "oyuncak" ? AcikSacId(gor) : null, sprintKadin ? .045f : 0, sprintKadin ? "kadin" : PrefabAdi == "oyuncak_uzun" ? "uzun" : null, modelAd == "oyuncak" ? (p, k) => SacOturt(p, k, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)) : (System.Action<Transform, Transform>)null,
-                    y => SapkaOturus.Uygula(y, gor.sapka, sc, gor.sacModel == "sprint" && !sc.parcaGizle, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)));
+                    y => SapkaOturus.Uygula(y, gor.sapka, sc, gor.sacModel == "sprint" && !sc.parcaGizle, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)), PrefabAdi);
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
@@ -2629,6 +2629,7 @@ namespace BirdieSmash.Game
         // Ekran turu: yüzü zorla bir hâle getirir (kapak, açık ağız, yassı ağız); maçta çağrılmaz.
         // Ekran turu: yüz çerçevesinde gözle ağız arası (dünya) ve çerçevenin dünya ölçeği (kamera uzaklığı buna göre).
         public bool YuzNokta(out Vector3 p, out float r) { var y = mimik != null ? mimik.yuz : null; p = Vector3.zero; r = 0; if (y == null || y.kok == null) return false; p = y.kok.TransformPoint(0, -.65f, 0); r = y.kok.lossyScale.y; return true; }
+        public Transform YuzKok { get { var y = mimik != null ? mimik.yuz : null; return y != null ? y.kok : null; } }   // ekran turu: kamera başın baktığı yöne göre döner
         public bool YuzZorla(float k, float ac, float yay) { var y = mimik != null ? mimik.yuz : null; if (y == null) return false; Aksesuar.YuzYenile(y); Aksesuar.YuzAyar(y, k, ac, yay); return true; }
 
         void LateUpdate() { if (mimik != null && mimik.kok != null && Time.frameCount > mimKare + 1 && mimik.kok.gameObject.activeSelf) { mimik.kok.gameObject.SetActive(false); Aksesuar.MimikSifirla(mimik); } TopYigini(); EsyaKapat(); }
