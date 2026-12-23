@@ -24,7 +24,7 @@ namespace BirdieSmash.Game
             if (ta != null)
             {
                 var b = ta.bytes;
-                if (b.Length > 4 && b[0] == 'B' && b[1] == 'S' && b[2] == 'A' && b[3] == '4') try { k = SirtKalip.Oku(b); } catch (System.Exception e) { Debug.LogWarning("sırt " + id + ": " + e.Message); k = null; }
+                if (b.Length > 4 && b[0] == 'B' && b[1] == 'S' && b[2] == 'A' && (b[3] == '4' || b[3] == '5')) try { k = SirtKalip.Oku(b); } catch (System.Exception e) { Debug.LogWarning("sırt " + id + ": " + e.Message); k = null; }
                 Resources.UnloadAsset(ta);
             }
             if (k != null && !SirtBeden.Yuklu)
@@ -42,7 +42,7 @@ namespace BirdieSmash.Game
         // Çerçeveyi Aksesuar.Sirt ölçer (boşta klibinin ilk karesi): om iki üst kol ekleminin ortası, w omuz genişliği, gogus göğüs kemiği.
         public static Transform Kur(Transform model, Transform gogus, Vector3 om, Quaternion yon, float w, string id, string beden)
         {
-            var k = Oku(id); var b = SirtBeden.Bul(beden); if (k == null || b == null) return null;
+            var k = Oku(id); var b = k == null ? null : SirtBeden.Bul(k.Tablo(beden)); if (b == null) return null;
             var kok = new GameObject("sirt").transform; kok.SetParent(gogus, true); kok.position = om; kok.rotation = yon; kok.localScale = Vector3.one * (w / Mathf.Max(1e-5f, gogus.lossyScale.x));
             int gn = SirtKalip.KEMIK.Length, yn = k.satir > 0 ? (k.satir + 1) * SirtKalip.SUTUN : k.kanat > 0 || k.tur == 3 ? 2 : 0; var kemik = new Transform[gn + yn]; var M0 = kok.localToWorldMatrix;
             var ad = new Dictionary<string, Transform>(); foreach (var t in model.GetComponentsInChildren<Transform>(true)) { string s = t.name.ToLowerInvariant(); if (!s.Contains("__") && !ad.ContainsKey(s)) ad[s] = t; }

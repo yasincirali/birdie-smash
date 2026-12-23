@@ -42,7 +42,9 @@ namespace BirdieSmash.EditorTools
         // 19 (2026-12-23, Güçlü ve Uzun ağzı): alt yüz yeniden örüldü, Sprint'in ağız katmanları ve ağız anahtarları (agiz_insan.py).
         // 30 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
         // 32 (2026-12-23, Güçlü ve Uzun gözü): badem göz yuvası, iris diski, kirpik çizgisi, yeni kaş (goz_insan.py); akşam sırasında 336 (30) ve kalan49 (31) sonrasına.
-        public override uint GetVersion() { return 32; }
+        // 31 (2026-12-23): tuycuk.fbx okunabilir (16–19 ve 30 aynı akşamın paketleri: bilek, forma sırtı, göz kapağı, ağız, forma deseni; 20–22 deneme
+        // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
+        public override uint GetVersion() { return 33; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -68,6 +70,7 @@ namespace BirdieSmash.EditorTools
             mi.useFileScale = true; mi.globalScale = 1;
             mi.importBlendShapes = true; mi.importBlendShapeNormals = ModelImporterNormals.None; mi.importCameras = false; mi.importLights = false;
             mi.meshCompression = ModelImporterMeshCompression.Low;
+            if (Path.GetFileNameWithoutExtension(assetPath) == "tuycuk") mi.isReadable = true;   // tepe tüyü kapalı şapkada çalışma anında ayıklanır (SapkaAg.Tuysuz)
             var meta = MetaOku(); if (meta != null && PaylasilanKlip(meta)) mi.importAnimation = false;
         }
 
