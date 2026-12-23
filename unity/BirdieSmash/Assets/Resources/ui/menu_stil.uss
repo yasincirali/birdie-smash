@@ -2060,3 +2060,7 @@
 /* 2026-12-23: üst çubuktaki seviye şeridinin izi mürekkep (#1B2340) lacivert şerit (#092761) üstünde ≈1,1:1 kalıyordu, boş kısım
    görünmüyordu. İz açık lacivert: şeride karşı ≈2,7:1, limon dolgu ize karşı ≈3,9:1. */
 .ust-serit .ust-xp { background-color: #4F6BAE; }
+/* 2026-12-23 (r739, iPad 744/820/1024 Dolap: "Hamamböceği" 11 pt'de de 72 birim, sarılan çipin içi 64–71): sarılan çipte yan iç
+   boşluk 10 → 4; tek sözcük sığar, harf ortasından bölünmez (seçili "Oyuncak 3B" ✓ ile de). */
+.cip.cip--sar { padding-left: 4px; padding-right: 4px; }
+.cip--sar .cip-tik { margin-right: 3px; }
