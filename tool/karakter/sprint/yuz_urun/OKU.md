@@ -18,3 +18,6 @@ Sprint erkeğin yüz biçimi değişmedikçe.
 
 Ürün Sprint erkeğin yüzünde bir kez modellenir. Her köşe iki bilgi taşır: örnek noktası (azimut, yükseklik) ve katman (sabit, ten,
 üst dudak, alt dudak, kaş). Oyun ürünü bedene bu noktalardan uyarlar; yüzde şekil anahtarı varsa ürün de aynı adlı anahtarları alır.
+
+`arit_yuz.py` dışarıdan hiç görünmeyen iç üçgenleri atar: on bir bedenin yüzünde ve dört bedenin on iki mimiğinde, her yönden bakar.
+`kit.py` bir ürünü yeniden yazarsa `python3 arit_yuz.py <ad>` yeniden koşulur.
