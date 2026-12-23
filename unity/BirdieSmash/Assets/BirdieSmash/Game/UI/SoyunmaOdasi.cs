@@ -935,7 +935,7 @@ namespace BirdieSmash.Game
             var gr = Ayar.gear;
             telYazi = Grup(TelBaslik()); c.Add(telYazi);   // 2026-11-07 tek tip bölüm başlığı
             var r = Satir("tel-satir"); c.Add(r);
-            var eksi = Dugme("−", () => TelAdim(-1), "ikon-dugme"); Erisim.Etiket(eksi, L.T("Tel gerginliği") + " −1", "dugme"); r.Add(eksi);
+            var eksi = Dugme("−", () => TelAdim(-1), "ikon-dugme"); Erisim.Etiket(eksi, L.T("Tel gerginliği") + " −1", "dugme"); r.Add(eksi); if (Ayar.gear.tel > 18) eksi.AddToClassList(SES_KENDI);   // her adım deneme smacını çalar; sınırda düz tıklama
             var sl = new Slider(18, 32) { value = gr.tel }; sl.AddToClassList("tel-kaydirici"); r.Add(sl);
             Erisim.Etiket(sl, L.T("Tel gerginliği"), "kaydirici", false, false, Mathf.RoundToInt(gr.tel) + " lbs");
             sl.RegisterValueChangedCallback(e =>
@@ -945,7 +945,7 @@ namespace BirdieSmash.Game
             // bırakınca kaydet + deneme smacı (HTML: deneme smacı titreşimiyle); tutamak işaretçiyi yakaladığı için TrickleDown
             sl.RegisterCallback<PointerUpEvent>(e => TelBitti(), TrickleDown.TrickleDown);
             sl.RegisterCallback<PointerCaptureOutEvent>(e => TelBitti(), TrickleDown.TrickleDown);
-            var arti = Dugme("+", () => TelAdim(1), "ikon-dugme"); Erisim.Etiket(arti, L.T("Tel gerginliği") + " +1", "dugme"); r.Add(arti);
+            var arti = Dugme("+", () => TelAdim(1), "ikon-dugme"); Erisim.Etiket(arti, L.T("Tel gerginliği") + " +1", "dugme"); r.Add(arti); if (Ayar.gear.tel < 32) arti.AddToClassList(SES_KENDI);
             telNot = Yazi(TelNot(), 12, "soluk"); telNot.style.whiteSpace = WhiteSpace.Normal; c.Add(telNot);
         }
         // Raketin önerdiği aralık her zaman yazılır; dışına çıkınca oyun engellemez, ne olacağını söyler (gerçekte de üretici garantisi dışı).
