@@ -496,7 +496,8 @@ namespace BirdieSmash.Game
         public static Texture2D JoleSariBuyuk, JoleSari, JoleCam, JoleAcik, JoleSariDuz, JoleAcikDuz, JoleKoyu;
         // 2026-12-22 Konsept 03 (yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menüleri revize et"): birincil düğmenin
         // sağındaki iki çapraz çizgi ve ok (Dugme), sekme çubuğu yerine tam genişlik koyu lacivert (USS).
-        public static Texture2D CtaCizgi, Ok, BantGolge, SariDudak, JolePasif;   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
+        public static Texture2D CtaCizgi, Ok, BantGolge, SariDudak, JolePasif;
+        public static Texture2D TusMavi, TusSari;   // 2026-12-23 Arcade tuşları (yasin seçimi "4"): alt çubuk tuşları ve zemin dokusu (UiOge Tus)   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
@@ -689,6 +690,12 @@ namespace BirdieSmash.Game
             // Dudak dokuda: 14 pt köşe, 4 pt dudak; 3 doku pikseli/pt (USS dilim ölçeği 1/3), 3× ekranda büyütmesiz keskin kenar.
             JolePasif = Duz(32, Kit.Hex("#1C3F85"), Kit.Hex("#183877"), new Color(1, 1, 1, .06f), 2);   // 2026-12-22: pasif düğme, ikincil ile aynı köşe; soluk
             SariDudak = Dudakli(42, 12, Kit.Hex("#FFD34C"), Kit.Hex("#FFC535"), new Color32(214, 151, 16, 255));
+            // 2026-12-23 Arcade tuşları (yasin "4 · Arcade tuşları"; çizim konsept03/sekme_tasarim/4_arcade_tuslari_v2.jpg): tuş tek dokuda,
+            // 9 dilim: 2 pt mürekkep kontur, yüzde üstten alta renk geçişi, altında tuşun kendi renginin koyusu kalınlık (mavi 5 pt,
+            // basılı sarı 3 pt), yüzün üst köşelerini izleyen ince ışık kenarı (üst dilimin içinde söner, gerilmez). Ek katman ve
+            // karede çizim yok: doku açılışta bir kez üretilir, seçim değişince yalnız backgroundImage değişir.
+            TusMavi = Tus(42, 15, new Color32(50, 104, 206, 255), new Color32(33, 82, 176, 255), new Color32(14, 46, 112, 255));
+            TusSari = Tus(42, 9, new Color32(255, 216, 102, 255), new Color32(255, 201, 60, 255), new Color32(201, 138, 18, 255));
             // Birincil düğmenin sağında iki çapraz çizgi (konsept "//"), beyaz maske; boya Image.tintColor. 48×96 doku, 24×48 pt.
             CtaCizgi = Sekil(48, 96, (x, y, ic) => { float u = x - (y - 48) * .42f; return (u > 4 && u < 12) || (u > 22 && u < 30); }, (x, y) => Color.white, Color.clear, 0);
             // Ok (konsept "→"): gövde + iki kanat, tek kalınlık.
@@ -820,6 +827,39 @@ namespace BirdieSmash.Game
                             bool yuz = YuvarlakIc(fx, fy - lip, w, h - lip, r, 0), taban = YuvarlakIc(fx, fy, w, h - lip, r, 0);
                             if (!yuz && !taban) continue;
                             Color c = yuz ? Color.Lerp(alt, ust, (fy - lip) / (h - lip)) : dudak; rr += c.r; gg += c.g; bb += c.b; say++;
+                        }
+                    px[y * w + x] = say == 0 ? new Color32(0, 0, 0, 0) : (Color32)new Color(rr / say, gg / say, bb / say, say / 4f);
+                }
+            t.SetPixels32(px); t.Apply(false, true); return t;
+        }
+        // Arcade tuşu (2026-12-23): 3 doku pikseli = 1 pt. Dış şekil mürekkep (6 px kontur); içinde altta "lip" piksel koyu kalınlık,
+        // üstünde yüz (ust → alt geçiş); yüzde 3 px içeriden 3,6 px kalın beyaz ışık kenarı, üstten r/2'ye kadar tam, r'de sıfır
+        // (üst dilim r piksel: ışık gerilen orta şeride girmez). 9 dilim: sol/sağ/üst = r, alt = r + lip.
+        static Texture2D Tus(int r, int lip, Color ust, Color alt, Color dudak)
+        {
+            const float k = 6; Color ink = Kit.Hex("#1B2340");
+            int w = 2 * r + 8, h = 2 * r + 8 + lip; var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+                {
+                    float rr = 0, gg = 0, bb = 0; int say = 0;
+                    for (int sy = 0; sy < 2; sy++) for (int sx = 0; sx < 2; sx++)
+                        {
+                            float fx = x + .25f + .5f * sx, fy = y + .25f + .5f * sy;
+                            if (!YuvarlakIc(fx, fy, w, h, r, 0)) continue;
+                            Color c;
+                            if (!YuvarlakIc(fx, fy, w, h, r, k)) c = ink;
+                            else if (!YuvarlakIc(fx, fy - lip, w, h - lip, r, k)) c = dudak;
+                            else
+                            {
+                                c = Color.Lerp(alt, ust, (fy - lip - k) / (h - lip - 2 * k));
+                                if (YuvarlakIc(fx, fy - lip, w, h - lip, r, k + 3) && !YuvarlakIc(fx, fy - lip, w, h - lip, r, k + 6.6f))
+                                {
+                                    float d = (h - k) - fy, sol = d < r * .5f ? 1 : Mathf.Clamp01(1 - (d - r * .5f) / (r * .5f));
+                                    c = Color.Lerp(c, Color.white, .3f * sol);
+                                }
+                            }
+                            rr += c.r; gg += c.g; bb += c.b; say++;
                         }
                     px[y * w + x] = say == 0 ? new Color32(0, 0, 0, 0) : (Color32)new Color(rr / say, gg / say, bb / say, say / 4f);
                 }
