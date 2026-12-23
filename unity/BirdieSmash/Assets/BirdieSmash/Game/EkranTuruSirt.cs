@@ -228,7 +228,7 @@ namespace BirdieSmash.Game
         {
             var sb = new StringBuilder("=== sırt duruşu\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "utablo.txt"), sb.ToString()); yield return Cek("00_ilk_kare"); var gizli = new List<GameObject>();
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { pv.gameObject.SetActive(false); gizli.Add(pv.gameObject); }
-            string[] B = { "oyuncak", "oyuncak:kadin", "oyuncak:guclu", "oyuncak:uzun", "kedi", "tuycuk" }; const int G = 260;
+            string[] B = { "oyuncak", "oyuncak:kadin", "oyuncak:guclu", "oyuncak:uzun", "kedi", "tuycuk", "hamambocegi" }; const int G = 260;
             string[] K = { null, null, "run", "smash", "lunge" }; float[] F = { 0, 0, .3f, .5f, .5f }; var A = new[] { SIRT_YAN, SIRT_ON, SIRT_YAN, SIRT_YAN, SIRT_ARKA };
             var ids = new List<string>(SIRT_YENI); ids.AddRange(BEL_YENI); ids.AddRange(BEL_KALAN);
             foreach (var id in ids)
@@ -237,9 +237,9 @@ namespace BirdieSmash.Game
                 for (int i = 0; i < B.Length; i++)
                 {
                     var q = B[i].Split(':'); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = q.Length > 1 ? q[1] : null, sacModel = q[0] == "oyuncak" ? "kisa" : null, sirt = bel ? null : id, bel = bel ? id : null };
-                    var d = new GameObject(B[i]).transform; d.SetParent(g.transform, false); fig.Add(PlayerView.Build(d, q[0], true, Kit.Hex("#3aa0ff"), false, gor)); yer.Add(Kit.W(Court.MID, Court.NET + 3f, 0) + Vector3.right * (i - 2.5f) * 4f);
+                    var d = new GameObject(B[i]).transform; d.SetParent(g.transform, false); fig.Add(PlayerView.Build(d, q[0], true, Kit.Hex("#3aa0ff"), false, gor)); yer.Add(Kit.W(Court.MID, Court.NET + 3f, 0) + Vector3.right * (i - 3) * 4f);
                 }
-                yield return null; var kg = new GameObject("tablo_kamera"); var c = kg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 34; c.nearClipPlane = .02f; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5); c.farClipPlane = 6;
+                yield return null; var kg = new GameObject("tablo_kamera"); var c = kg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 34; c.nearClipPlane = 2.1f; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5); c.farClipPlane = 6;
                 c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Kit.Hex("#6b7a94");
                 var rt = new RenderTexture(G, G, 24); c.targetTexture = rt; c.aspect = 1; var tex = new Texture2D(G * B.Length, G * K.Length, TextureFormat.RGB24, false);
                 for (int p = 0; p < K.Length; p++)
