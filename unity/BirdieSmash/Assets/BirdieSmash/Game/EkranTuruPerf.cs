@@ -1,4 +1,5 @@
 // Ekran turu: akıcılık ölçümü (2026-12-22, yasin: "bir agent da uygulama menü ve oyun içi akıcılığı denetlesin, iyileştirmeleri
+// Yalnız ekran dalı: ana sürümün karşılaştırma ölçümü (23 Aralık).
 // yapsın"). `ekran/kisa-perf-*` dalı → `-bskip perf`. Tam turdaki PerfTuru'nun kısa ve ayrıntılı kardeşi; "akici ..." satırları.
 //  1) Takılma: sayfanın İLK açılışında en uzun kare (kupa vitrini, kariyer, soyunma, arkadaş, günün maçı, diğer modlar) ve menü
 //     kahramanı çizilirken en uzun kare. Yazılım GL'de kare zaten uzun: satır en uzun kareyi o ekranın ortancasıyla birlikte yazar.
