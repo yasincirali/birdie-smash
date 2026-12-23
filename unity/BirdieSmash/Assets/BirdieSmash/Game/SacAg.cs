@@ -16,26 +16,29 @@ namespace BirdieSmash.Game
     public static class SacAg
     {
         public static bool Yeni(string aks) { return aks != null && aks.StartsWith("s_"); }
-        // Şapkayla birlikte uzunluğu korunan saçlar; listede olmayan (topuz, diken, ibik, bulut…) şapkayla s_alt olur.
+        // Şapkayla birlikte uzunluğu korunan saçlar; listede olmayan (topuz, diken, ibik, bulut…) şapkayla kısa kesime döner.
         static readonly HashSet<string> YATAR = new HashSet<string> { "kisa", "yan", "kazima", "mullet", "orgu", "kut_bob", "dalgali", "perde", "kase", "iki_orgu", "kivircik", "geriye" };
         // Saça dokunmayan şapkalar (kulak, boynuz, hale, taç, kulaklık), tepeye oturanlar (altındaki saç yatar) ve başın tamamını örtenler (uzun
-        // saç da kısalır). Listede olmayan şapka örtücüdür (kep, bere, miğfer…).
+        // saç da kısalır). Listede olmayan şapka örtücüdür (kep, bere, miğfer…). 2026-12-23: Dev tüy top ve Dondurma kafa artık başı sarıyor.
         static readonly HashSet<string> ACIK = new HashSet<string> { "kedi", "kulaklik", "tavsan", "seytan", "tac", "hale", "simit", "ufo", "geyik", "isik_tac", "cicek_tac", "tek_boynuz" };
-        static readonly HashSet<string> TEPE = new HashSet<string> { "kaktus", "ordek", "top_sapka", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "kurbaga", "fes", "dondurma" };
+        static readonly HashSet<string> TEPE = new HashSet<string> { "kaktus", "ordek", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "kurbaga" };
         static readonly HashSet<string> TAM = new HashSet<string> { "sovalye", "demir", "ayi", "kapson", "hayalet", "balkabagi", "kirmizi_baslik" };
-        public struct Secim { public string aks; public int sapka; public bool parcaGizle; }   // sapka: 0 yok, 1 örten, 2 tepeye oturan
+        public struct Secim { public string aks; public int sapka; public bool parcaGizle; }   // sapka: 0 yok, 1 örten, 2 tepeye oturan, 3 yenilenen örten (saç yalnız şapkanın içinde yatar, ensede dolgun kalır)
         // Görünüşteki saç ve şapkaya göre çizilecek ağ. aks null: saç FBX parçası (Sprint) ya da yok (kel).
         public static Secim Sec(string sac, string sapka)
         {
             var o = sac != null ? Kozmetik.Bul(Kozmetik.SAC, sac) : null; var s = new Secim { aks = o != null ? o.aks : null };
             if (o == null || !Aksesuar.SacOrter(sapka) || (o.aks == null && o.varlik == null)) return s;   // saçın üstüne oturan şapka (sacli) saça dokunmaz
-            bool acik = ACIK.Contains(sapka);
+            bool acik = ACIK.Contains(sapka), tam = TAM.Contains(sapka); int kip = acik ? 0 : TEPE.Contains(sapka) ? 2 : SapkaAg.Var(sapka) ? 3 : 1;
             if (acik && (YATAR.Contains(sac) || sac == "sprint")) return s;
-            if (YATAR.Contains(sac) && Yeni(o.aks) && !TAM.Contains(sapka)) { s.sapka = TEPE.Contains(sapka) ? 2 : 1; return s; }
-            s.aks = "s_alt"; s.parcaGizle = true; return s;
+            if (YATAR.Contains(sac) && Yeni(o.aks) && !tam) { s.sapka = kip; return s; }
+            // Başı tümden örtmeyen şapkada ense görünür: s_alt'ın düz sıraları yerine kısa kesimin dokulu tutamları; at kuyruğu ensede toplanıp iner (2026-12-23)
+            s.parcaGizle = true; if (tam) s.aks = "s_alt"; else { s.aks = sac == "atkuyrugu" && (kip == 1 || kip == 3) ? "s_alt_kuyruk" : "s_kisa"; s.sapka = kip; } return s;
         }
         // Dolap › Şapka notu: bu saç seçili şapkanın (yoksa örten bir şapkanın) altında kısa kesime döner mi.
-        public static bool Kisalir(string sac, string sapka) { return Sec(sac, Aksesuar.Var(sapka) ? sapka : "kep").aks == "s_alt"; }
+        public static bool Kisalir(string sac, string sapka) { var s = Sec(sac, Aksesuar.Var(sapka) ? sapka : "kep"); return s.parcaGizle && s.aks != "s_alt_kuyruk"; }
+        // SapkaAg: çizilen saçın köşeleri (birim baş çerçevesi)
+        public static Vector3[] Noktalar(string aks, string beden, int sapka) { var d = Oku(aks); return d == null ? null : Kose(d, beden, false, sapka); }
 
         class Veri { public Vector3[] v, n; public Vector2[] uv; public int esnek; public int[][] t; public int[] tur; public Color32[] renk; }
         static readonly Dictionary<string, Veri> veri = new Dictionary<string, Veri>();
@@ -175,14 +178,14 @@ namespace BirdieSmash.Game
             var d = aks != null ? Oku(aks) : null; if (d != null) foreach (var p in Kose(d, beden, false, sapka)) Isle(g, p);
             izgara[k] = g; return g;
         }
-        static void Isle(float[] g, Vector3 p) { if (Mathf.Abs(p.x) >= IZ_W || Mathf.Abs(p.z) >= IZ_W) return; int i = Goz(p.x) * IZ + Goz(p.z); if (p.y > g[i]) g[i] = p.y; }
+        public static void Isle(float[] g, Vector3 p) { if (Mathf.Abs(p.x) >= IZ_W || Mathf.Abs(p.z) >= IZ_W) return; int i = Goz(p.x) * IZ + Goz(p.z); if (p.y > g[i]) g[i] = p.y; }
         static Vector3[] Kose(Veri d, string beden, bool bant, int sapka)
         {
             BedenOku(); var v = (Vector3[])d.v.Clone(); BedenVeri b = null; if (bedenler.Count > 0 && !bedenler.TryGetValue(beden, out b)) b = bedenler["oyuncak"];
             if (b != null) for (int i = 0; i < v.Length; i++)
             {
                 var w = v[i] - MER; float r = Mathf.Max(1e-6f, w.magnitude); var y = w / r;
-                if (sapka != 0) r -= Mathf.Max(0, r - Ornek(yuzey, y) - YAPISIK) * (sapka == 1 ? Sm(-.40f, -.02f, v[i].y) : Sm(.45f, .75f, v[i].y));
+                if (sapka != 0) r -= Mathf.Max(0, r - Ornek(yuzey, y) - YAPISIK) * (sapka == 1 ? Sm(-.40f, -.02f, v[i].y) : sapka == 3 ? Sm(-.26f, -.06f, v[i].y) : Sm(.45f, .75f, v[i].y));
                 var p = MER + y * (r + Ornek(b.fark, y));
                 if (bant && sapka == 0 && i < d.esnek)
                 {

@@ -29,7 +29,7 @@ namespace BirdieSmash.Game
         // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
         // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
         // oyuncunun saç rengini alır (SacBoya).
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null, System.Action<Transform, Transform> oturt = null, System.Func<Transform, Transform> sapkaYer = null, string prefab = null)
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null, System.Action<Transform, Transform> oturt = null, System.Func<Transform, Transform> sapkaYer = null, string prefab = null, System.Func<Transform, bool> yeniSapka = null)
         {
             if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(biyik) && !Var(sacAks) && !Var(hayvan) && yeniSac == null)) return null;
             Transform bas = null, goz = null;
@@ -67,9 +67,10 @@ namespace BirdieSmash.Game
                 var dn = Quaternion.Euler(15f, 0f, 0f); var eksen = new Vector3(0f, -.4f, 1.41f);
                 yk.localRotation = dn; yk.localPosition = dn * (new Vector3(0f, 0f, .40f) - eksen) + eksen;
             }
-            if (Var(sapka))
+            if (Var(sapka) && (yeniSapka == null || Var(hayvan) || !yeniSapka(cpk)))   // yenilenen şapkayı SapkaAg çizer (2026-12-23)
             {
-                var so = Kozmetik.Bul(Kozmetik.SAPKA, sapka); if (so != null && so.sacli && !Var(hayvan)) sk = cpk;
+                var so = Kozmetik.Bul(Kozmetik.SAPKA, sapka); if (cpk == kok && sapkaYer != null && !Var(hayvan)) sk = sapkaYer(kok);   // maskot: kendi baş yüzeyine (SapkaOturus.Maskot, 2026-12-23)
+                else if (so != null && so.sacli && !Var(hayvan)) sk = cpk;
                 if (so != null && so.sacli && sapka != "cp_bas")
                 {   // saçın ölçülmüş tepesine (karakter.json sac_model[].tepe; hayvan başında ve saçsız modelde kazıtılmış baş)
                     var se = Var(hayvan) ? null : Kozmetik.Bul(Kozmetik.SAC, sacId); if (se == null || se.tepe == null) se = Kozmetik.Bul(Kozmetik.SAC, "kel");
@@ -769,7 +770,7 @@ namespace BirdieSmash.Game
         const float KOL_OLCEK = 1.7f, KOL_BOSLUK = .05f, KOL_BILEK = .12f;
         public static Transform Kol(Transform model, Vector3 dikey, string id)
         {
-            var h = Hazir(id); if (model == null || h == null || h.tur != 2) return null;
+            bool yeni = SirtAg.Var(id); var h = yeni ? null : Hazir(id); if (model == null || (!yeni && (h == null || h.tur != 2))) return null;   // yeni: dokulu ağ (2026-12-23, SirtAg.Duz)
             Transform bas = null, goz = null, ust = null, on = null, el = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
             {
@@ -816,7 +817,7 @@ namespace BirdieSmash.Game
             // (dirsek tarafı üst kola ve gövdeye girmesin) ve koldan kayış payı kadar açık durur; kayışlar boşluğu doldurur.
             kok.position = orta + dis * (yuzey + KOL_BOSLUK * L) + eks * (KOL_BILEK * L); kok.rotation = Quaternion.LookRotation(dis, eks);
             float ls = on.lossyScale.x; kok.localScale = Vector3.one * (L * KOL_OLCEK / Mathf.Max(1e-5f, ls));
-            var g = HazirObj(kok, h); g.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            var g = yeni ? SirtAg.Duz(kok, id) : HazirObj(kok, h); g.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             return kok;
         }
 
@@ -825,8 +826,9 @@ namespace BirdieSmash.Game
         // bel ölçmek denendi (tool/karakter/aks_giy.py): ağırlık boyaması tipten tipe değiştiği için tutarsız çıktı; kemik ölçüsü dört
         // oyuncak tipinde gövdeyi yarı genişlik ≈ .75, öne ≈ .65, arkaya ≈ .45 veriyor, eşyalar bu paya göre çizilir (ozel_aksesuar.py).
         const float BEL_YUK = .25f;
-        public static Transform Bel(Transform model, Vector3 dikey, string id)
+        public static Transform Bel(Transform model, Vector3 dikey, string id, string beden = null)
         {
+            if (SirtAg.Var(id)) return Sirt(model, dikey, id, beden);   // 2026-12-23: tütü, yaprak etek, ejderha kuyruğu, havlu gövde yüzeyine uyar
             var h = Hazir(id); if (model == null || h == null || h.tur != 3) return null;
             Transform bas = null, goz = null, legen = null, sol = null, sag = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
@@ -889,9 +891,9 @@ namespace BirdieSmash.Game
         // ayakkabı enine gerilir. Ölçüden sonra ekipman ayakkabısı gizlenir; görünüm ayak kemiğine bağlanır, ayakla döner.
         // Ayakkabı parçası olmayan modelde (Sade, Tüycük) ölçü yok: null döner, figür ekipman ayakkabısıyla kalır.
         // tool/karakter/aks_giy.py aynı ölçüyü Blender'da yapar (önizleme). Yalnız görünüş: Core'a hiçbir değer gitmez.
-        public static Transform[] Ayak(Transform model, Vector3 dikey, string id, string modelAd = null)
+        public static Transform[] Ayak(Transform model, Vector3 dikey, string id, string modelAd = null, Color? renk = null)
         {
-            var h = Hazir(id); if (model == null || h == null || h.tur != 4) return null;
+            var h = SirtAg.Ayak(id, renk) ?? Hazir(id); if (model == null || h == null || h.tur != 4) return null;
             Transform bas = null, goz = null, ayakL = null, ayakR = null; SkinnedMeshRenderer ayk = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
             {

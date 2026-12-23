@@ -5,9 +5,10 @@
 //   Çerçeve : köken iki üst kol ekleminin ortası, x figürün sağı, y yukarı, z ön, birim omuz genişliği; boşta klibinin ilk karesi.
 //   Uydurma : köşe, merkezden baktığı yöndeki gövde yüzeyinin Sprint'ten farkı kadar içeri ya da dışarı alınır; belden aşağısı bacak boyuna oranlanır.
 //   Kumaş   : 5 sütun × 4 serbest satır nokta (yumuşak kemik), mesafe kısıtı, gövde yüzeyi ve uzuv kapsülleriyle çarpışma. Karede ~20 nokta.
-// BSA4: 'BSA4', tür u8 (1 sırt), köşe u16, üçgen u16, çapa u8, serbest satır u8 (0: kumaş yok), kanat u8 (1 kanat, 2 kuyruk, 3 kelebek), kutu 6×f32,
+// BSA4: 'BSA4', tür u8 (1 gövdeye uyan: sırt ve bel, 2 düz ağ: kol eşyası, 3 etek: yumuşak kemik 9 ve 10 sol ve sağ uyluk, 4 ayakkabı, 5 şapka: kemik 0 baş, 1 saç, 2 halka payı, Game/SapkaAg.cs), köşe u16, üçgen u16, çapa u8, serbest satır u8 (0: kumaş yok), kanat u8 (1 kanat, 2 kuyruk, 3 kelebek), kutu 6×f32,
 //   konum u16×3, normal i8×3, uv u16×2, çapa no u8 (255: köşe köşe uyar), 4 kemik u8 + 4 pay u8, dizin u16×3, çapalar 3×f32;
-//   kumaşta düğümler (satır+1)×5×3 f32, 0. satırın iki kemiği (5×2 u8) ve payı (5×2 f32); kanatta menteşe 3×f32.
+//   kumaşta düğümler (satır+1)×5×3 f32, 0. satırın iki kemiği (5×2 u8) ve payı (5×2 f32); kanatta menteşe 3×f32;
+//   sonda uzak ağın üçgenleri (u16 sayı, u16×3 dizin; köşeler aynı, tool/karakter/sirt/sade.py).
 // BSG1 (sirt_beden): beden u8, PO u8, AZ u8, PM f32, Sprint merkezi 3×f32, Sprint yüzeyi i16/8192; beden başına ad 20, merkez 3×f32, ky f32,
 //   yüzey, 9 uzuv yarıçapı f32 (iki uyluk, iki baldır, iki üst kol, iki ön kol, raket).
 using System;
@@ -21,32 +22,56 @@ namespace BirdieSmash.Core
         // Gövde kemikleri (palet 0-8); sonrası yumuşak kemik: pelerinde düğüm (satır × 5 + sütun), kanatta 9 sol 10 sağ.
         public static readonly string[] KEMIK = { "spine_03", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "neck_01", "spine_02", "spine_01", "pelvis" };
         public const int SUTUN = 5;
-        public int n, satir, kanat; public float[] v, nr, uv, dugum, mentese, capa, agirlik, ustPay; public byte[] capaNo, kemik, ustKemik; public int[] ucgen;
+        public int tur, n, satir, kanat, boyali, uzakBoyali; public float parlak = .22f; public float[] v, nr, uv, dugum, mentese, capa, agirlik, ustPay; public byte[] capaNo, kemik, ustKemik; public int[] ucgen, uzak;
 
         public static SirtKalip Oku(byte[] b)
         {
             using (var r = new BinaryReader(new MemoryStream(b)))
             {
-                if (new string(r.ReadChars(4)) != "BSA4") throw new Exception("biçim");
-                r.ReadByte(); var k = new SirtKalip { n = r.ReadUInt16() }; int tn = r.ReadUInt16(), cn = r.ReadByte(); k.satir = r.ReadByte(); k.kanat = r.ReadByte(); var a = F(r, 6); int n = k.n;
+                var imza = new string(r.ReadChars(4)); bool dar = imza == "BSA5"; if (!dar && imza != "BSA4") throw new Exception("biçim");   // BSA5: aynı ağ, kayıpsız sıkışık (tool/karakter/sirt/paket.py)
+                var k = new SirtKalip { tur = r.ReadByte(), n = r.ReadUInt16() }; int tn = r.ReadUInt16(), cn = r.ReadByte(); k.satir = r.ReadByte(); k.kanat = r.ReadByte(); var a = F(r, 6); int n = k.n;
                 k.v = new float[n * 3]; for (int i = 0; i < n * 3; i++) { int e = i % 3; k.v[i] = a[e] + (a[e + 3] - a[e]) * r.ReadUInt16() / 65535f; }
                 k.nr = new float[n * 3]; for (int i = 0; i < n * 3; i++) k.nr[i] = r.ReadSByte() / 127f;
                 k.uv = new float[n * 2]; for (int i = 0; i < n * 2; i++) k.uv[i] = r.ReadUInt16() / 65535f;
-                k.capaNo = r.ReadBytes(n); k.kemik = new byte[n * 4]; k.agirlik = new float[n * 4];
-                for (int i = 0; i < n; i++) { for (int j = 0; j < 4; j++) k.kemik[i * 4 + j] = r.ReadByte(); for (int j = 0; j < 4; j++) k.agirlik[i * 4 + j] = r.ReadByte() / 255f; }
-                k.ucgen = new int[tn * 3]; for (int i = 0; i < k.ucgen.Length; i++) k.ucgen[i] = r.ReadUInt16();
+                k.capaNo = dar ? new byte[n] : r.ReadBytes(n); k.kemik = new byte[n * 4]; k.agirlik = new float[n * 4];
+                if (dar) { bool ard = r.ReadByte() == 1; int m = ard ? r.ReadUInt16() : n; for (int q = 0, i = 0; q < m; q++) { int l = ard ? r.ReadUInt16() : 1; var h = r.ReadBytes(9); for (; l > 0; l--, i++) { k.capaNo[i] = h[0]; for (int j = 0; j < 4; j++) { k.kemik[i * 4 + j] = h[1 + j]; k.agirlik[i * 4 + j] = h[5 + j] / 255f; } } } }
+                else for (int i = 0; i < n; i++) { for (int j = 0; j < 4; j++) k.kemik[i * 4 + j] = r.ReadByte(); for (int j = 0; j < 4; j++) k.agirlik[i * 4 + j] = r.ReadByte() / 255f; }
+                k.ucgen = Dizin(r, tn * 3, dar);
                 k.capa = F(r, cn * 3);
                 if (k.satir > 0) { k.dugum = F(r, (k.satir + 1) * SUTUN * 3); k.ustKemik = r.ReadBytes(SUTUN * 2); k.ustPay = F(r, SUTUN * 2); }
                 if (k.kanat > 0) k.mentese = F(r, 3);
+                if (r.BaseStream.Position < r.BaseStream.Length) { k.uzak = Dizin(r, r.ReadUInt16() * 3, dar); }
+                if (k.tur >= 4) { k.boyali = r.ReadUInt16(); k.uzakBoyali = r.ReadUInt16(); k.parlak = r.ReadByte() / 255f; }   // ayakkabı ve şapka: oyuncunun rengiyle boyanan üçgen sayısı (baştan), yüzey parlaklığı
                 return k;
             }
         }
+        static int[] Dizin(BinaryReader r, int n, bool dar)
+        {
+            var o = new int[n]; int e = 0; for (int i = 0; i < n; i++) { if (!dar) { o[i] = r.ReadUInt16(); continue; } int z = 0, k = 0, b; do { b = r.ReadByte(); z |= (b & 127) << k; k += 7; } while (b > 127); o[i] = e += (z >> 1) ^ -(z & 1); } return o;
+        }
+        // Bel eşyası: her köşenin baş kemiği leğen ya da ondan sonraki yumuşak kemik (uyluk, kuyruk).
+        public bool Bel { get { bool var_ = false; for (int i = 0; i < n; i++) { int b = kemik[i * 4]; if (b < 8) return false; var_ |= b == 8; } return var_; } }
+        // Hamamböceğinin kanat kılıfı omuzdan taşar: katı sırt eşyasının askısı kılıfın ve boynun içinden geçiyor, uçları arkada havada bıçak gibi duruyordu
+        // (2026-12-23, r770). O iki bedende askı (çapasız köşeler) çizilmez, eşya kılıfın üstünde durur. Pelerin ve kemer aynen kalır.
+        public int[] Ucgen(SirtBeden b)
+        {
+            if (!b.Kilifli || tur != 1 || satir > 0 || capa.Length == 0 || Bel) return ucgen;
+            var o = new List<int>(ucgen.Length); for (int i = 0; i < ucgen.Length; i += 3) if (capaNo[ucgen[i]] != 255) { o.Add(ucgen[i]); o.Add(ucgen[i + 1]); o.Add(ucgen[i + 2]); } return o.ToArray();
+        }
+        // Tavşan ve pandanın gövde tablosunda kuyruk topu da var; kemer, etek ve simit arkada onun üstünden dolaşıp V gibi sarkıyordu (2026-12-23).
+        // Üç maskotun gövdesi aynı ağ, kedinin tablosunda kuyruk yok: bel eşyası onu kullanır, top çeperin arasından çıkar.
+        public string Tablo(string beden) { return Bel && (beden == "tavsan" || beden == "panda") ? "kedi" : beden; }
         internal static float[] F(BinaryReader r, int n) { var a = new float[n]; for (int i = 0; i < n; i++) a[i] = r.ReadSingle(); return a; }
 
         // Bedene uydurulmuş köşeler (3n). dugumler ve mentese de aynı bedene taşınır.
         public float[] Uydur(SirtBeden b, out float[] dugumler, out float[] menteseler)
         {
             var o = new float[n * 3]; float olcek = (float)Math.Sqrt(b.ky); var cp = new float[capa.Length]; for (int i = 0; i < cp.Length; i += 3) b.Tasi(capa, i, cp, i, true);
+            if (b.Yumurta && tur == 1 && capa.Length > 0 && !Bel) for (int c = 0; c < capa.Length / 3; c++)
+                {   // 2026-12-23: Tüycük'ün sırtı aşağı doğru içe kıvrılır, katı eşya arkada boşlukta duruyordu. Çapa, eşya gövdeye Sprint'teki kadar yakın olana dek yatayda yaklaşır (giydir.py yanas).
+                    float h = SirtBeden.Aciklik(null, v, capaNo, c, capa, capa, 1), x = cp[c * 3] - b.cx, z = cp[c * 3 + 2] - b.cz, u = 1 / Math.Max((float)Math.Sqrt(x * x + z * z), 1e-9f); if (h > 1e8f) continue;
+                    for (int t = 0; t < 3; t++) { float d = SirtBeden.Aciklik(b, v, capaNo, c, capa, cp, olcek) - h; cp[c * 3] -= x * u * d; cp[c * 3 + 2] -= z * u * d; }
+                }
             for (int i = 0; i < n; i++)
             {
                 int c = capaNo[i], j = i * 3; if (c == 255) { b.Tasi(v, j, o, j, false); continue; }
@@ -64,6 +89,19 @@ namespace BirdieSmash.Core
     {
         public string ad; public float cx, cy, cz, ky; public float[] R, yaricap; bool yumurta;
         static int PO, AZ; static float PM; static float[] R0, C0; static Dictionary<string, SirtBeden> hepsi;
+        internal bool Yumurta { get { return yumurta; } }
+        internal bool Kilifli { get { return ad.StartsWith("hamambocegi", StringComparison.Ordinal); } }
+        // c çapasına bağlı katı parçanın gövde yüzeyine en küçük uzaklığı (b null: Sprint kalıbı).
+        internal static float Aciklik(SirtBeden b, float[] v, byte[] no, int c, float[] capa, float[] cp, float olcek)
+        {
+            float en = 1e9f, cx = b == null ? C0[0] : b.cx, cy = b == null ? C0[1] : b.cy, cz = b == null ? C0[2] : b.cz, ky = b == null ? 1 : b.ky; var g = b == null ? R0 : b.R;
+            for (int i = 0; i < no.Length; i++)
+            {
+                if (no[i] != c) continue; int j = i * 3, k = c * 3; float x = cp[k] + (v[j] - capa[k]) * olcek - cx, y = cp[k + 1] + (v[j + 1] - capa[k + 1]) * olcek, z = cp[k + 2] + (v[j + 2] - capa[k + 2]) * olcek - cz; y = (y < 0 ? y / ky : y) - cy;
+                float r = (float)Math.Sqrt(x * x + y * y + z * z), q = 1 / Math.Max(r, 1e-9f), d = r - Ornek(g, x * q, y * q, z * q); if (d < en) en = d;
+            }
+            return en;
+        }
         public static bool Yuklu { get { return hepsi != null; } }
         public static void Yukle(byte[] b)
         {
