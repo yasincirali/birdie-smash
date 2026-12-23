@@ -118,7 +118,7 @@ def olc(a):
     for h, W, uw, (asim, jj, kf) in R[1:]:
         n_ = np.linalg.norm; S_, E_, H_ = (W[k][:3,3] for k in ('upperarm_r', 'lowerarm_r', 'hand_r')); top = np.array([h[5], h[6], -h[7]]) / 1.75
         ek = dict(c=h[0], d=h[1], t=h[2], sw=h[4], top=float(n_(kf - top) * 1.75), uz=float(n_(H_ - S_) / (n_(E_ - S_) + n_(H_ - E_))), bil=float(np.degrees(np.arccos(np.clip(nrm(H_ - E_) @ nrm(kf - H_), -1, 1)))), asim=asim, j=jj, kf=(kf * 1.75).tolist(), eli=((H_ - W['spine_03'][:3,3]) * 175).tolist(), uw=uw, elR=don(W['hand_r']).tolist(), koR=don(W['lowerarm_r']).tolist(), sy=nrm(kf - H_).tolist())
-        if h[2] < -.05: O.append(ek); continue
+        if h[2] < -.21: O.append(ek); continue
         P = {a: ag(M, a, W) for a in D}; T = []
         for a in D:
             t = M.geo[a]['T']; t = M.geo[a]['vi'][t]; t = t[bas[a][t].all(1)]
@@ -134,13 +134,13 @@ if __name__ == '__main__':
     with Pool(4) as p:
         list(p.imap_unordered(senaryo, [(m, et, mod) for m in ms])); O = dict(p.map(olc, [(m, et) for m in ms], 1))
     json.dump(O, open(IS + 'O_%s.json' % et, 'w'))
-    print('temasta raket ortası–top m (donmanın sonu) | kol açıklığı | bilek° | bilek aşımı° | kök yük m || temastan sonra en az cm el/sap/önkol | el en hızlı cm/kare | temas anında raket kafası m/sn | dönme °/kare: bekleyişte bilek, bekleyişte yüz, savruluşta yüz, titreme')
+    print('temasta raket ortası–top m (donmanın sonu) | kol açıklığı | bilek° | bilek aşımı° | kök yük m || temastan sonra en az cm el/sap/önkol | el en hızlı cm/kare | temas anında raket kafası m/sn | dönme °/kare: bekleyişte bilek, bekleyişte yüz, savruluşta yüz, titreme | vuruştan önce el–yüz en az cm')
     asan = []   # ardışık karelerde dönme sınırı (°/kare): bekleyişte bilek 65, bekleyişte raket yüzü 45, titreme 60 (ana sürüm 23 Aralık: 77, 60, 57)
     for m in ms:
         print(m)
         for c in SURE:
             for d, ad in enumerate(x[0] for x in (DR if c == 'rth' else DS)):
                 q = [r for r in O[m] if r['c'] == c and r['d'] == d]; k = [r for r in q if r['sw'] == 1]; s = [r for r in q if r['t'] > 0 and 'el' in r]; v = np.array([r['eli'] for r in q if r['t'] >= 0]); f = np.array([r['kf'] for r in q if r['t'] <= 0])
-                print('  %-6s %-9s %.2f %.2f | %.2f | %3.0f | %2.0f | %.2f || %5.1f %5.1f %5.1f | %3.0f | %3.0f | %3.0f %3.0f %3.0f %3.0f' % (c, ad, k[0]['top'], k[-1]['top'], k[-1]['uz'], k[-1]['bil'], k[-1]['asim'], k[-1]['j'], *(min(r[x] for r in s) for x in ('el', 'sap', 'kol')), np.linalg.norm(np.diff(v, axis=0), axis=1).max(), np.linalg.norm(np.diff(f, axis=0), axis=1)[-6:].max() * 60, *titreme(q)))
+                print('  %-6s %-9s %.2f %.2f | %.2f | %3.0f | %2.0f | %.2f || %5.1f %5.1f %5.1f | %3.0f | %3.0f | %3.0f %3.0f %3.0f %3.0f | %4.1f' % (c, ad, k[0]['top'], k[-1]['top'], k[-1]['uz'], k[-1]['bil'], k[-1]['asim'], k[-1]['j'], *(min(r[x] for r in s) for x in ('el', 'sap', 'kol')), np.linalg.norm(np.diff(v, axis=0), axis=1).max(), np.linalg.norm(np.diff(f, axis=0), axis=1)[-6:].max() * 60, *titreme(q), min(r['el'] for r in q if r['t'] < 0 and 'el' in r)))
                 b, y, _, t = titreme(q); asan += [(m, c, ad, round(b), round(y), round(t))] if b > 65 or y > 45 or t > 60 else []
     print('dönme sınırı: ' + ('aşan ' + str(asan) if asan else 'tamam')); sys.exit(1 if asan else 0)

@@ -2985,6 +2985,7 @@ namespace BirdieSmash.Game
                     }
                 }
             Vector3 rf = (T - eniyi).normalized; if (uzanGeri > .1f) rf = Quaternion.AngleAxis(-uzanGeri, ri) * rf; Vector3 hd = Vector3.Lerp(H.position, eniyi, w), rd = Vector3.Slerp(r0, rf, uzanR).normalized; var rot = H.rotation;
+            Vector3 eo = hd + rd * (L * .12f), bd = eo - mc; float bu = bd.magnitude, eb = R + TAKIP_BOSLUK + .06f; if (bu < eb && bu > 1e-3f) hd += bd * ((eb / bu - 1) * Mathf.Min(1, w * 9));   // kliple çözüm arasındaki yolda da el ve sap yüzün dışında (beklerken el ağzın önündeydi)
             Vector3 kut0 = E.position - (s0 + H.position) * .5f; if (kut0.sqrMagnitude > 1e-6f) kut0.Normalize(); else kut0 = kutup.normalized;
             IK(S, E, H, hd, Vector3.Slerp(kut0, kutup.normalized, w)); H.rotation = Quaternion.FromToRotation(r0, rd) * rot;
             {   // ön kol dönmesi: raket kendi ekseninde bileği insan sınırında tutan en az dönüşe yaklaşır; önceki kareden en çok UST_DON (savruluşta UST_DONV) °/sn uzaklaşır,
