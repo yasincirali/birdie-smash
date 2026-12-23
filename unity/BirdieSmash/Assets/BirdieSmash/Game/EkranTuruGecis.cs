@@ -26,6 +26,16 @@ namespace BirdieSmash.Game
             }
             foreach (var t in hal) Destroy(t);
         }
+        // Tekrarın aynı anı: hakemler sade ve tam (kare ikisinde de duruyor).
+        IEnumerator HakemKare(string ad)
+        {
+            SabitDt = 1e-6f; yield return null; yield return null;
+            for (int k = 0; k < 2; k++)
+            {
+                GameRoot.UzakKapali = k == 1; yield return null; yield return null; yield return new WaitForEndOfFrame(); var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply(); GcYaz(t, ad + (k == 0 ? "_sade" : "_tam")); Destroy(t);
+            }
+            GameRoot.UzakKapali = false; yield return null; SabitDt = .05f;
+        }
         IEnumerator GecisTuru()
         {
             var koz0 = new Dictionary<string, string>(Ayar.KOZ); int t0 = Ayar.target; Ayar.antrenman = true; iz = null; temas = null; GameRoot.TekrarZorla = true; gcNo = 0; Ayar.target = 11;
@@ -36,7 +46,7 @@ namespace BirdieSmash.Game
                 yield return Bekle(90); var gor = new HashSet<string>(); float r0 = Time.realtimeSinceStartup;
                 while (!root.TekrarAktif && root.match != null && !root.match.matchDone && Time.realtimeSinceStartup - r0 < 300) { TekrarAvi(gor); yield return null; }
                 rap.AppendLine("gecis " + gcAd + " tekrar " + (root.TekrarAktif ? "açıldı" : "açılmadı")); SabitDt = .05f; r0 = Time.realtimeSinceStartup;
-                while (root.TekrarAktif && Time.realtimeSinceStartup - r0 < 200) yield return null; yield return Bekle(8);
+                { int q = 0; while (root.TekrarAktif && Time.realtimeSinceStartup - r0 < 260) { yield return null; if (++q % 9 == 5 && root.TekrarAktif) yield return HakemKare(gcAd + "_tekrar" + (q / 9)); } } yield return Bekle(8);
                 r0 = Time.realtimeSinceStartup; while (root.match != null && !root.match.matchDone && Time.realtimeSinceStartup - r0 < 240) { var M = root.match; if (M.sc[0] < 10) M.sc[0] = 10; M.sc[1] = 3; M.op.stun = 1; if (root.TekrarAktif) root.TekrarAtla(); yield return null; }
                 rap.AppendLine("gecis " + gcAd + " maç bitti " + (root.match != null && root.match.matchDone)); r0 = Time.realtimeSinceStartup; yield return Bekle(90);
                 botAcik = false; SabitDt = 0; root.AnaMenu(); yield return Bekle(12); gcAc = false; yield return Bekle(3); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());

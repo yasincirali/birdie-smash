@@ -728,7 +728,7 @@ namespace BirdieSmash.Game
         // Senin oyuncun canlı rallide: gövde, yüz ve saç tam kalır, yalnız takılı ürünler (şapka, sırt, kol, bel, ayakkabı) sade eşiyle çizilir.
         // Kort kamerasında oyuncu ekranın ~%14'ü; en ağır takım ana sürümden ağır çıkmasın diye (2026-12-23 hız denetimi).
         public void UzakUrun(bool ac) { Sade(ac ? 1 : 0); }
-        void Sade(int tur)
+        public void Sade(int tur)
         {
             if (sadeTur == tur) return; bool sac = sadeTur == 2 || tur == 2;
             if (sac) SacEzBirak(); UzakTak(false); sadeTur = tur; if (tur > 0) UzakTak(true); if (sac) SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
