@@ -149,6 +149,12 @@ if YENI:
     OB.select_set(True); bpy.context.view_layer.objects.active = OB; bpy.ops.object.join()
     q = n0
     for o, yan, k in YENI: KABUK[yan] = np.arange(q, q + k); q += k
+    # kabuk yüzleri başın malzeme yuvasını alsın: Unity yuvanın malzeme adından atlası seçer (body → _govde); 0. yuva başka bir atlası
+    # (ör. _bas) gösteriyordu, kapak gri-yeşil ya da koyu kahve çıkıyordu
+    mi_bas = np.bincount([p_.material_index for p_ in ME.polygons if p_.vertices[0] < n0 and BAS[p_.vertices[0]]]).argmax()
+    for p_ in ME.polygons:
+        if p_.vertices[0] >= n0: p_.material_index = int(mi_bas)
+    R['kabuk_malzeme'] = ME.materials[int(mi_bas)].name
 co2, uv2, isl2, col2, hw2 = diziler(); n = len(co2); REST = co2.copy()
 assert np.allclose(REST[:n0], co[:n0], atol=1e-6)
 BAS = np.zeros(n, bool); BAS[:n0] = isl[:n0] == bas; FC = [list(p.vertices) for p in ME.polygons]
@@ -226,6 +232,18 @@ def yerel(P): return (np.c_[P, np.ones(len(P))] @ MI.T)[:, :3]
 if tur in ('hamam', 'insan'):
     L = yerel(REST)
     for i, v in enumerate(ME.vertices): v.co = L[i]
+    # Kabuk normalleri: dinlenmede şerit sıfır genişlikte, Blender'ın hesapladığı normal anlamsız; Unity şekil anahtarlarında taban normalini
+    # kullanır (importBlendShapeNormals None), kapak yalnız ortam ışığı alıp gri-yeşil/koyu kahve görünüyordu. Kabuk köşeleri her durumda göz
+    # küresiyle eş merkezli kürede: normal = merkezden dışa (yerel eksende), öbür köşelerin normali olduğu gibi kalır.
+    RN = MI[:3, :3]
+    nor = {}
+    for yan, idx in KABUK.items():
+        mer = G[yan]['merkez']
+        for i in idx:
+            d = REST[i] - mer; d = RN @ d; nor[int(i)] = d / max(np.linalg.norm(d), 1e-9)
+    cn = [tuple(c.vector) for c in ME.corner_normals]
+    yeni = [tuple(nor[ME.loops[li].vertex_index]) if ME.loops[li].vertex_index in nor else cn[li] for li in range(len(ME.loops))]
+    ME.normals_split_custom_set(yeni)
 OB.shape_key_add(name='Basis', from_mix=False); R['anahtar'] = {}
 for yan in ('sol', 'sag'):
     for c in KARE:
