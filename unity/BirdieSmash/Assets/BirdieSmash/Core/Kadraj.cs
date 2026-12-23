@@ -196,7 +196,7 @@ namespace BirdieSmash.Core
         // Gereken yer şu andan ve oyuncunun topla buluşacağı noktadan çıkar; hareket yaylıdır (tau sn), hızı sınırlı. Sayılar: tool/unity_test/YanOlc.cs.
         public const float GOVDE = .5f, KENAR = .1f;                 // gövdenin yarım eni (m), ekran kenarında kalan pay (genişliğin payı)
         // Baş üstü vuruşun hazırlığında raketin ucu gövdenin yanından RAKET m, RAKET_Z yükseklikte geçer; payı smaç yakınlaşmasını (1,09) karşılar.
-        public const float RAKET = .95f, RAKET_Z = 2f, RAKET_KENAR = .045f;
+        public const float RAKET = 1.15f, RAKET_Z = 1.5f, RAKET_KENAR = .045f;
         public const float YAN_AZAMI = 1.4f, YAN_HIZ = 1.4f, YAN_TAU = .28f, YAN_ONGORU = 1.6f, YAN_TUT = .3f;
         // Noktanın kadrajda kalması için kameranın olması gereken x aralığı (dünya, m): x − pay … x + pay.
         static void Aralik(Kamera c, float egim, float yakin, float x, float y, float z, float yari, float kenar, ref float az, ref float cok)

@@ -38,9 +38,9 @@ static class YanOlc
                     Oyna(M); M.Update(1 / 60f); clk += 1 / 60f; float e = T.Egim(c, M.s, M.clock, false), x = Y.Ilerle(c, e, M, false);
                     foreach (var ev in M.events) if (ev.kind == Ev.Hit && ev.who == "me" && M.s != null) { v++; float yr = Yari(c, e, M.s.y, M.s.z), rx = M.s.x - Court.MID; if (Math.Abs(rx) + .1f > yr) r0++; if (Math.Abs(rx - x) + .1f > yr) r1++; }
                     foreach (var ev in M.events) if (ev.kind == Ev.Hit && ev.who == "me" && M.s != null && (M.s.type == "smash" || M.s.type == "jump")) ptT = M.clock;
-                    // Baş üstü forehand hazırlığında ve smacın ardından (yakınlaşma sürerken) raketin sağdaki ucu: gövdenin .95 m sağı, 2 m yükseklik.
+                    // Baş üstü forehand hazırlığında ve smacın ardından (yakınlaşma sürerken) raketin sağdaki ucu: gövdenin 1,15 m sağı, 1,5 m yükseklik.
                     bool haz = M.icpt != null && M.icpt.who == "me" && M.icpt.overhead && M.s != null && M.s.from == "op" && M.icpt.t - M.s.t < .5f, ard = M.clock >= ptT && M.clock - ptT < .25f;
-                    if (haz || ard) { sm++; float pz = ard ? 1 + .09f * (float)Math.Pow(.0005, M.clock - ptT) : 1, yr = Yari(c, e, M.me.y, 2f) / pz, ya2 = haz && M.icpt.x < M.me.x - .25f ? -1 : 1, sag = M.me.x - Court.MID + ya2 * .95f; if (sag * ya2 > yr) s0++; if ((sag - x) * ya2 > yr) { s1++; eks = Math.Max(eks, ((sag - x) * ya2 - yr) / yr / 2 * 100); } }
+                    if (haz || ard) { sm++; float pz = ard ? 1 + .09f * (float)Math.Pow(.0005, M.clock - ptT) : 1, yr = Yari(c, e, M.me.y, 1.5f) / pz, ya2 = haz && M.icpt.x < M.me.x - .25f ? -1 : 1, sag = M.me.x - Court.MID + ya2 * 1.15f; if (sag * ya2 > yr) s0++; if ((sag - x) * ya2 > yr) { s1++; eks = Math.Max(eks, ((sag - x) * ya2 - yr) / yr / 2 * 100); } }
                     M.events.Clear(); if (M.s == null) continue; n++; float ya = Yari(c, e, M.me.y, 1.1f), b = M.me.x - Court.MID, G = .45f;
                     float d0 = (Math.Abs(b) + G - ya) / (2 * G), d1 = (Math.Abs(b - x) + G - ya) / (2 * G); if (d0 > .05f) t0++; if (d1 > .05f) t1++; if (d0 > .5f) y0++; if (d1 > .5f) y1++;
                     if (Math.Abs(x) > .02f) kip++; azami = Math.Max(azami, Math.Abs(x)); H.Add(Math.Abs(Y.V)); if (Math.Abs(Y.V) > .1f) { if (sonV != 0 && Math.Sign(Y.V) != Math.Sign(sonV)) yon++; sonV = Y.V; }
