@@ -1719,7 +1719,7 @@ namespace BirdieSmash.Game
             VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
-            FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); ServisEller(); Bakis(o, M, dt); HizliGovde(o);
+            FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); Bakis(o, M, dt); HizliGovde(o);
             // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
@@ -2773,7 +2773,7 @@ namespace BirdieSmash.Game
         //    sabit kayma UZAN_CIK sn'de söner (takip klibin kendi yayıyla sürer). Servis: kayma yok (top elden, poz servis klibi).
         //  - Yetişmezse: kayma, kol boyunu en çok UZAN_PAY0 aşacak kadar kısalır (kol topa doğru gergin; UZAN_CIK sn'de söner).
         // Durum yok sayılır: ağırlık τ'nun ve temastan geçen sürenin fonksiyonu; tek bellek temas karesinde ölçülen kayma.
-        const float UZAN_GIR = .15f, UZAN_CIK = .1f, UZAN_EGIM = 20f, UZAN_EGIM_PAY = .6f, UZAN_PAY0 = .45f,
+        const float UZAN_GIR = .15f, UZAN_CIK = .1f, UZAN_ARK = .04f, UZAN_EGIM = 20f, UZAN_EGIM_PAY = .6f, UZAN_PAY0 = .45f,
             UZAN_KALCA = .45f, UZAN_KALCA_MAX = .2f, UZAN_BILEK = 40f, BILEK_SINIR = 32f;
         public float TaniBilek;
         Vector3? hazirKafa; int uzanN = -1; float uzanS0; Vector3 uzanD;
@@ -2824,6 +2824,7 @@ namespace BirdieSmash.Game
                 if (o.tmN != uzanN) { uzanN = o.tmN; uzanS0 = sig; uzanD = hedef - kafa.position; TaniUzanOnce = uzanD.magnitude; }
                 else if (sig - uzanS0 < 1e-4f) uzanD = hedef - kafa.position;   // vuruş donması: klip geçişi sürerken poz değişir, kayma her karede yeniden ölçülür (raket donmada toptan ~0,9 m kayıyordu)
                 w = 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_CIK); D = uzanD;
+                float ark = Vector3.Dot(D, yaw.forward); if (ark < 0) D -= yaw.forward * ark * Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_ARK);   // geriye çeken pay erken söner: el takipte yüze gelmesin
             }
             else if (hazirKafa.HasValue && UzanHazir(o, M))
             {
@@ -2889,6 +2890,34 @@ namespace BirdieSmash.Game
             TaniUzanW = w * f; TaniUzanSonra = (uzanHedef - kafa.position).magnitude;
         }
 
+        // Takip yolu (2026-12-23, yasin: "bilek de insan anatomisinin dışına çıkmasın", "fizik ve eklemlere dikkat"): üstten vuruşta temastan sonra
+        // el ve sap yüzün önünden, yer yer içinden geçiyordu (ölçüm tool/karakter/vurus_yolu/takip.py: sap 10 cm içeride). El artık başın çevresinde
+        // en az TAKIP_BOSLUK aralıkla, önden dolanıp öbür kalçaya iner: el ortası, sapın ucu ve sapın önü baş küresinin dışında kalacak kadar
+        // el ötelenir (dirsek yönü ve elin dünya dönüşü korunur). Temas anında sıfır, TAKIP_GIR sn'de açılır. Durum yok, ayırma yok.
+        const float TAKIP_BOSLUK = .09f, TAKIP_GIR = .06f, TAKIP_BILEK = 60f; public float TaniTakip; Quaternion elYerel = Quaternion.identity;
+        void TakipYolu(Athlete o)
+        {
+            TaniTakip = 0; if (hakem || o.sw <= 0 || o.sw >= 1 || cur == null || !UstVurus(cur) || kafa == null || kKol == null || kHead == null) return;
+            if (!basKuruldu) BasKur(); if (basR <= 0) return;
+            Transform S = kKol[3], E = kKol[4], H = kKol[5]; if (S == null || E == null || H == null) return;
+            float olc = kHead.lossyScale.x, w = Mathf.SmoothStep(0, 1, (1 - o.sw) / Mathf.Max(.01f, o.swHiz) / TAKIP_GIR), R = basR * olc + TAKIP_BOSLUK; if (w < .01f) return;
+            float sap = Quaternion.Angle(elYerel, H.localRotation), sin = Mathf.Lerp(180, TAKIP_BILEK, w); if (sap > sin) H.localRotation = Quaternion.Slerp(elYerel, H.localRotation, sin / sap);   // el dünya dönüşünü koruyunca bilek ters dönüyordu (maskot, baş arkası: tek karede 150°)
+            Vector3 mc = kHead.TransformPoint(basYerel), r = kafa.position - H.position, h0 = H.position, kay = Vector3.zero; float boy = r.magnitude; if (boy < 1e-4f) return; r /= boy;
+            for (int tur = 0; tur < 6; tur++)
+            {
+                float en = 0; Vector3 n = Vector3.zero;
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 v = h0 + kay + r * (boy * (i == 0 ? 0 : i == 1 ? -.1f : i == 2 ? .12f : .28f)) - mc; float d = R - v.magnitude; if (d <= en) continue;
+                    en = d; v += yaw.forward * (.35f * R); n = v.sqrMagnitude > 1e-8f ? v.normalized : yaw.forward;   // itme öne yatık: el yüzün yanına değil önüne açılır
+                }
+                if (en < .002f) break; kay += n * en;
+            }
+            if (kay.sqrMagnitude < 1e-7f) return; TaniTakip = kay.magnitude * w;
+            Vector3 orta = (S.position + h0) * .5f, kutup = E.position - orta; var rot = H.rotation;
+            IK(S, E, H, h0 + kay * w, kutup.sqrMagnitude > 1e-6f ? kutup : yaw.right - yaw.up); H.rotation = rot;
+        }
+
         // Üstten vuruş kolu (yasin 13 Kas: "raket sallama gerçekçi durmuyor, anatomik olarak"). Klip şeridinde (r163
         // oyuncak_klip_clear) clear/smaç boyunca sağ el göğüs hizasında kalıyor, raket bilek çevresinde pervane gibi dönüyordu:
         // ortak iskelette pişen kol açıları tıknaz gövdede (kısa kol, büyük baş) eli omuzun üstüne çıkaramıyor. Gerçek üstten
@@ -2905,6 +2934,7 @@ namespace BirdieSmash.Game
             TaniUstKol = 0;
             if (hakem || clip == null || !UstVurus(clip) || anim == null) return;
             if (kKol == null) ZincirKur(); if (kKol == null) return;
+            if (kKol[5] != null) elYerel = kKol[5].localRotation;   // klibin bileği (TakipYolu sapmayı buna göre sınırlar)
             float hit; if (!Match.CLIP_HIT.TryGetValue(clip, out hit)) return;
             float w = Mathf.SmoothStep(0, 1, (ph - (hit - .4f)) / .25f) * (1 - Mathf.SmoothStep(0, 1, (ph - (hit + .06f)) / .22f)) * agirlik;
             if (w < .01f) return;
@@ -2914,9 +2944,10 @@ namespace BirdieSmash.Game
             {
                 float L = (E.position - S.position).magnitude + (H.position - E.position).magnitude;
                 float s = Mathf.SmoothStep(0, 1, (ph - (hit - .2f)) / .2f);   // 0 = geri yay (el başın arkasında), 1 = temas (yukarıda uzanık)
-                Vector3 geri = S.position + up * L * .5f + ri * L * .12f - fw * L * .12f, temas = S.position + up * L * .86f + ri * L * .1f + fw * L * .22f;
+                float s2 = Mathf.SmoothStep(0, 1, (ph - hit) / .13f);   // temastan sonra: el önde uzanıp iner (2026-12-23; hedef temas yüksekliğinde kalıyor, el yüzün önünde asılı duruyordu)
+                Vector3 geri = S.position + up * L * .5f + ri * L * .12f - fw * L * .12f, temas = S.position + up * L * (.86f - .46f * s2) + ri * L * (.1f - .12f * s2) + fw * L * (.22f + .6f * s2);
                 Vector3 hedef = Vector3.Lerp(geri, temas, s), d = hedef - H.position;
-                float alt = Vector3.Dot(d, up); float k = Mathf.Clamp01(alt / (.15f * L)) * w;   // el zaten hedef yüksekliğindeyse dokunma
+                float alt = Vector3.Dot(d, up); float k = Mathf.Lerp(Mathf.Clamp01(alt / (.15f * L)), 1, (ph - hit) / .06f) * w;   // temasa dek: el zaten hedef yüksekliğindeyse dokunma; sonra yayı izle
                 if (k > .01f)
                 {
                     var rot = H.rotation;
