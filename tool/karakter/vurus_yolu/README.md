@@ -23,9 +23,9 @@ uzak durur; bilek AAOS sınırında, omuz geriye en çok 35-50° açılır, göv
 Yeni ya da değişen klipte `eniyi.py` yeniden çalıştırılmalı, tablo klip karesine bağlıdır.
 Klipte yalnız kolun zamanı kaydıysa (`sprint/temas_ani.py`) `kaydir.py` o satırları aynı kadar kaydırır; yeniden arama gerekmez (23 Aralık: smaç, sıçrayarak smaç, baş arkası).
 
-## Vuruştan sonraki takip
+## Temas ve sonraki takip
 
-`takip.py` (mono, scipy) üstten vuruşların temastan sonrasını 60 fps, uzanma katmanı ve `TakipYolu` dahil oyunun kendi koduyla oynatır; top altı farklı yerdeyken elin, sapın ve ön kolun yüze en kısa uzaklığını verir.
+`takip.py` (mono, scipy) üstten vuruşları bekleyişten takibin sonuna 60 fps, uzanma katmanı (`UstTemas`, `UstYukselt`), `TakipYolu` ve `BasCekil` dahil oyunun kendi koduyla oynatır. Top gerçek yerlerinde (Core bot maçı: hep ~0,45 m sağda, 0,28 m önde, 2,0-3,05 m yüksekte; ayrıca ortada, baş tarafında, dışta ve geç kaydırmada düşerken).
+Verdiği: temasta raket ortası–top uzaklığı, kol açıklığı, bilek açısı ve sınır aşımı, kökün yüksekliği; temastan sonra el, sap ve ön kolun yüze en kısa uzaklığı.
 `python3 takip.py sonra oyuncak kedi`, eski kodla `PV=<eski PlayerView.cs> python3 takip.py once oyuncak kedi`; çizim `python3 takip_ciz.py cikti.png oyuncak smash 0 once:Önce sonra:Sonra`.
-23 Aralık: smaçta el 4 cm, sap 10 cm yüzün içindeydi; şimdi 11 modelde el en az 6 cm, sap 12 cm uzakta (Güçlü ve Tüycük'te 16 cm'den çok).
-Robot'un başı temasta vuran kola 22° döner (`BasCekil`); ön kol kulak vidasına 3–6 cm giriyordu, şimdi 2,5 cm'den uzakta (top tam raketteyken baş arkasında 3 cm kalıyor).
+23 Aralık: klipte raket temasta sola yatık (kafa topun 0,7-0,9 m solunda) olduğu için el başa giriyor, geç sıçramada raket toptan 0,46 m uzakta kalıyordu. Şimdi 11 modelde smaç, sıçrayarak smaç, clear ve drop'ta uzaklık 0-0,08 m (Uzun'da orta topta 0,24'e kadar), kol yüzde 80-99 açık. Kalan: baş arkasında 3 m'deki topa 0,3-0,75 m yetişmiyor, maskotlarda el başa 3-4 cm değiyor.
