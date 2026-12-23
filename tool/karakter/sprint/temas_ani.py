@@ -25,6 +25,7 @@ if __name__ == '__main__':
     if not os.path.basename(cj).startswith('oyuncak'):   # maskotların sıçrayarak smacında raket temas çevresinde geri dönüyordu: kol smaçınkini izler (gövde ve ayak sıçramanın)
         C = {c['name']: c for c in json.load(open(cj))['clips']}; J, Z = C['jump']['first'], C['smash']['first']; n = C['jump']['last'] - J; g = lambda m, q, u: m.slerp(q if m.dot(q) >= 0 else -q, u); yum = lambda x: (lambda u: u * u * (3 - 2 * u))(min(1., max(0., x)))
         for i in range(n + 1): u = yum((i - 12) / 5) * yum((n - i) / 4); p, q = L[J + i], L[Z + i]; L[J + i] = ([g(x, y, u) for x, y in zip(p[0], q[0])], p[1].lerp(q[1], u), g(p[2], q[2], u))
+    else: ACI.update(smash=78., jump=82.)   # gövdelerde raket yana da yatık (sıçrayarak smaçta 55°): 3B dikliği smaç, clear ve drop'unkine yaklaştırır
     YENI, R = {}, {}
     for c in json.load(open(cj))['clips']:
         ad = c['name']

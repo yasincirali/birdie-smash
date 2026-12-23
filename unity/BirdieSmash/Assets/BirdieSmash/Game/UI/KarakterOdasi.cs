@@ -233,7 +233,7 @@ namespace BirdieSmash.Game
             // resmi, ad altında kalır. Kaynak kart ızgarasının önbelleği (Portre.DeneHazir); yoksa aynı sıralı kuyruk (kare başına bir figür).
             // Forma, Ayakkabı, Raket, Beden, Hareketler şimdilik yalnız ad: ayrı resim kaynakları (Desen/RaketSekil) yuva ölçeğinde denenmedi.
             if (YuvaPortreKat(i) != null) { var im = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.AddToClassList("dolap-yuva-resim"); d.Add(im); }
-            var y = Yazi(L.T(KAR_AD[i]), 12, "dolap-yuva-yazi"); y.pickingMode = PickingMode.Ignore; d.Add(y);
+            var y = Yazi(L.T(KAR_AD[i]), 12, "dolap-yuva-yazi"); y.pickingMode = PickingMode.Ignore; d.Add(y); SozcukSigdir(y);   // 2026-12-23 (r661 430×932: "Ayakkab / ı"): sözcük sığmazsa 11 pt'ye kadar küçülür, bölünmez
             // 2026-11-26 inceleme (fikir 12:06 #5): denenen kategori 7 px sarı noktaydı, seçili ✓ ile aynı renk; yalnız renkle okunuyordu.
             // Artık sol üst köşede "Deneme" yazılı küçük etiket (✓ sağ üstte: şekil ve yazı ayrı).
             var n = Yazi(L.T("Deneme"), 12, "dolap-yuva-deneme"); n.pickingMode = PickingMode.Ignore; d.Add(n);
@@ -490,7 +490,7 @@ namespace BirdieSmash.Game
                         root.sfx.Yukselt(); Yerel.Hap("tick"); ustKirli = true; UstKur();
                     }
                     modelAday = null; Ayar.model = id; Ayar.KaydetSonra(); DenemeSil(); root.ModelDegisti(); karAlt = KarGecerli(id == "oyuncak" ? KAR_TIP : karAlt); KarakterOdakAyarla(); Tik(); SoyunmaGovdeKur(true);
-                }, alt);
+                }, alt, true);
                 if (alt != null) { modelAltL[i] = ci.Q<Label>(className: "dugme-alt"); modelCi[i] = ci; }
                 ci.style.flexBasis = new StyleLength(new Length(40, LengthUnit.Percent)); m.Add(ci);
             }
@@ -991,7 +991,7 @@ namespace BirdieSmash.Game
                 OrnekSira(c, L.T("Şort rengi"), sl, Ayar.GORUNUM["sort"], id => { Ayar.GORUNUM["sort"] = id; Ayar.KaydetSonra(); });
             }
             // Forma deseni (2026-11-21, yasin karar kartı "önce C, sonra A"): kumaşın görünüşü işlevinden ayrı seçilir; desenler seviyeyle
-            // açılır. Kare desenin forma rengindeki önizlemesi (göğüs solda, sırt sağda); "Kumaşına göre" giyilen kumaşın görünüşü.
+            // açılır. Kare formanın o desendeki önden küçük resmi (2026-12-22); "Kumaşına göre" giyilen kumaşın görünüşü.
             if (Ayar.DesenGorunur)
             {
                 var dl = new List<Ornek>(); Color fc = Kit.Hex(Ayar.GS.forma);
@@ -1004,7 +1004,7 @@ namespace BirdieSmash.Game
             }
             c.Add(Yazi(L.T("Renkler ücretsiz."), 12, "soluk"));   // 2026-11-21 (fikir 12:06 #6): "yalnız görünüş" segment rozetinde zaten yazıyor
             c.Add(Grup(L.T("Takılı olanlar")));
-            KiyafetSatir(c, "forma", L.T(Ayar.model == "rocketbox" ? "Formanın deseni ve parlaklığı kumaşa göre değişir." : tc ? "Kumaşın işlevi maçta; Tüycük'ün tüyü forma renginde, karnı onun açığı." : "Kumaşın işlevi maçta; bu modelde forma düz renk."));
+            KiyafetSatir(c, "forma", L.T(Ayar.model == "rocketbox" ? "Formanın deseni ve parlaklığı kumaşa göre değişir." : tc ? "Kumaşın işlevi maçta; Tüycük'ün tüyü forma renginde, karnı onun açığı." : "Kumaşın işlevi maçta."));
             KiyafetSatir(c, "bant", L.T(tc ? "Perçemin altında görünür." : "Alında görünür."));
             KiyafetSatir(c, "bileklik", L.T("Raket kolunun bileğinde görünür."));
             c.Add(Yazi(L.T("Raketin görünüşü Raket kategorisinde."), 12, "soluk"));
