@@ -114,7 +114,7 @@ namespace BirdieSmash.Game
                 v[i] = V(o, i); nr[i] = V(k.nr, i).normalized; uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]); int j = i * 4;
                 bw[i] = new BoneWeight { boneIndex0 = k.kemik[j], boneIndex1 = k.kemik[j + 1], boneIndex2 = k.kemik[j + 2], boneIndex3 = k.kemik[j + 3], weight0 = k.agirlik[j], weight1 = k.agirlik[j + 1], weight2 = k.agirlik[j + 2], weight3 = k.agirlik[j + 3] };
             }
-            var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = k.ucgen; m.boneWeights = bw; m.RecalculateTangents(); m.RecalculateBounds(); return m;
+            var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = k.Ucgen(b); m.boneWeights = bw; m.RecalculateTangents(); m.RecalculateBounds(); return m;
         }
         // Uzaktaki rakibin seyrek eşi (üçgenlerin ~%35'i; PlayerView.Uzak ister). Yalnız kullanılan köşeler taşınır, deri ve bağlama aynı kalır.
         static readonly Dictionary<Mesh, Mesh> uzak = new Dictionary<Mesh, Mesh>();
