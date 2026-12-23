@@ -160,6 +160,10 @@ namespace BirdieSmash.Game
             soyunmaGovde = soyunmaKaydir.contentContainer; soyunmaGovde.AddToClassList("sekme-icerik");
             // K4 (2026-10-31): satın alma alt çubuğu kaydırma alanının dışında, çekmecenin altında sabit (Kombin.cs).
             denemeCubuk = new VisualElement(); denemeCubuk.AddToClassList("deneme-cubuk"); denemeCubuk.style.display = DisplayStyle.None; cekmeceIc.Add(denemeCubuk);
+            // 2026-12-23 (model turu r759: iPad'in dört boyunda Dolap yan paneli ~200 pt; "Uzun ve ince · 350 Tüy ile al" Bırak'ın yanında
+            // harf harf alt alta diziliyor, şerit ekrandan taşıyordu): dar çekmecede (< 330 birim) satın alma düğmesi tam genişlik,
+            // Bırak altında (USS .deneme-cubuk--dar). Sınıf yalnız genişlik eşiği geçilince değişir; yükseklik değişimi döngü kurmaz.
+            denemeCubuk.RegisterCallback<GeometryChangedEvent>(e => { float w = e.newRect.width; if (float.IsNaN(w) || w <= 1) return; bool dar = w < 330f; if (denemeCubuk.ClassListContains("deneme-cubuk--dar") != dar) denemeCubuk.EnableInClassList("deneme-cubuk--dar", dar); });
             if (root.vitrin.odak == Vitrin.TAM) KarakterOdakAyarla();   // sekmeye dönüşte (Kapat odağı ve raket görünümünü sıfırladı)
             SoyunmaGovdeKur(false);
         }
@@ -1110,7 +1114,7 @@ namespace BirdieSmash.Game
             {
                 var d = new VisualElement(); d.AddToClassList("renk"); if (yuvarlak) d.AddToClassList("renk--yuvarlak"); if (!o.acik) d.AddToClassList("renk--kilit");
                 d.style.backgroundColor = o.renk != null ? Kit.Hex(o.renk) : Kit.Hex("#22343a");
-                if (o.doku != null) { d.style.backgroundImage = new StyleBackground(o.doku); }
+                if (o.doku != null) { d.style.backgroundImage = new StyleBackground(o.doku); d.style.backgroundColor = Kit.Hex("#22343a"); d.AddToClassList("renk--forma"); }   // 2026-12-22: karo formanın önden resmi, koyu zeminde, oranı bozulmadan
                 OrnekIc(d, o, o.id == secili, baslik);
                 d.AddToClassList("basilir");
                 if (o.acik) { var oo = o; var dd = d; d.AddManipulator(new Clickable(() => OrnekDokun(s, g, l, oo, dd, baslik, sec, yerinde))); }
