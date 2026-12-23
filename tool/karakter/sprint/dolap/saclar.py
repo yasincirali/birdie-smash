@@ -386,7 +386,7 @@ def simsek(s, YOL, SAT, der, mat, C=9, dal=9, egim=0.):   # şimşek biçimli pe
 @sac
 def yildirim(ham=False):  # Yıldırım perçem (2026-12-23, Blender): iki ucu sivri dolgun tutamlardan şimşek; tel tel yüksek modelden pişmiş normal, gölge ve renk. Üretim: tool/karakter/blender/yildirim.py
     s = Sac(57); taban(s); z = np.load(os.path.join(B, '..', '..', 'blender', 'yildirim.npz')); s.p.append([z['V'].astype(float), z['U'].astype(float), z['T'].astype(int), DOKU, False]); s.n = {id(s.p[-1][0]): z['N'].astype(float)}
-    m = np.array([-.12, 0, .58])   # dibini saran, kökten kalkıp şimşeğe yaslanan saç rengi tutamlar
+    m = np.array([-.18, 0, .58])   # dibini saran, kökten kalkıp şimşeğe yaslanan saç rengi tutamlar
     for kat, n, y1, r1, w in ((0, 9, 1.04, .33, .150), (1, 10, .92, .40, .165)):
         for k in range(n):
             a = 2 * math.pi * (k + .5 * kat) / n; e = np.array([math.sin(a), 0, math.cos(a) * .80]); g = m + e * (.40 + .16 * kat); d = nrm(np.array([g[0], .80 - .25 * kat, g[2]]) - MER); k0 = yuz(d, -.04); yy = y1 + .13 * ((k * 3) % 4) / 3 - .10 * max(0, -math.cos(a)); eg = .22 * (yy - .7)
