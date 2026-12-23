@@ -441,6 +441,8 @@ def anahtar(Pk, nm_=''):
             dx = REST[idx, 0] - g['mer'][0]; uc = np.where(dx > 0, max(dx.max(), 1e-9), max(-dx.min(), 1e-9))   # iki uç ayrı: iç köşe daha kısa
             dxn = dx * (1 - t + t * np.minimum(1., .93 * g['r'] / uc)); P[idx, 0] = g['mer'][0] + dxn
             kure = np.sqrt(np.maximum((1.062 * g['r']) ** 2 - dxn ** 2, 0)); rL = np.maximum(L, 1.06 * g['r']) * (1 - t) + kure * t   # kapalıyken küreye yatar, köşede ten altına iner
+            if tur_ == 'surme':   # uçlar (son %18) kapandıkça kürenin içine iner: 3/4 bakışta kapalı gözün dış ucunda koyu dikey çizgi kalıyordu (r834)
+                uc_ = np.clip((np.abs(dx) / uc - .82) / .18, 0, 1) * t; ic_ = np.sqrt(np.maximum((.97 * g['r']) ** 2 - dxn ** 2, 0)); rL = rL * (1 - uc_) + np.minimum(rL, ic_) * uc_
             P[idx, 1] = g['mer'][1] + rL * np.cos(np.radians(yeni)); P[idx, 2] = g['mer'][2] + rL * np.sin(np.radians(yeni))
         # kaş: eski kaşın aynı boy konumundaki (s) ortalama hareketi
         q, s_ = KAS_E[yan]; dq = Pk[q] - REST0[q]
