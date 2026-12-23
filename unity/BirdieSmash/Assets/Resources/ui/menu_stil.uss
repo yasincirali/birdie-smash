@@ -552,12 +552,9 @@
 .isik-sol { position: absolute; left: -120px; top: -80px; width: 300px; height: 300px; }
 .isik-sag { position: absolute; right: -120px; top: -80px; width: 300px; height: 300px; }
 .afis { position: absolute; left: 0; right: 0; top: 8%; height: 54%; }
-.vs { position: absolute; left: 50%; top: 24%; -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); font-size: 120px; color: var(--tx);
-      margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-center; -unity-text-outline-width: 0; translate: -50% -50%; }
 .afis-zemin { position: absolute; left: 0; right: 0; top: 0; height: 40%; }
 .buyuk-yazi .afis { opacity: 0.45; }
-.buyuk-yazi .vs { display: none; }
-.oyna-sahne { min-height: 290px; }   /* 2026-12-22 rekabet sahnesi: figürler büyüsün; Maça başla ve iki mod kartı 390 × 845'te hâlâ ilk ekranda */
+.oyna-sahne { min-height: 290px; }   /* 2026-12-23: ilk yerleşim değeri; sonra ekrandan hesaplanır (UI/Duyarli.cs SahneBoyu) */   /* 2026-12-22 rekabet sahnesi: figürler büyüsün; Maça başla ve iki mod kartı 390 × 845'te hâlâ ilk ekranda */
 .oyna-sahne--bos { min-height: 140px; }   /* ilk açılış: afiş yok */
 .buyuk-yazi .oyna-sahne { min-height: 60px; }
 
@@ -693,7 +690,6 @@
 .cta { -unity-slice-top: 34; -unity-slice-bottom: 44; }
 .cta:active { scale: 0.98 0.98; }
 .plaka { -unity-slice-bottom: 34; }
-.vs { text-shadow: 0 3px 0 rgba(27, 35, 64, 0.85); }
 .az-hareket .dugme:active, .az-hareket .cta:active, .az-hareket .ikon-dugme:active { translate: 0 0; scale: 1 1; }
 /* r51: Nunito ExtraBold Barlow Bold'dan geniş, "MATCH OF THE DAY" kutucukta kesiliyordu: harf aralığı daraldı. */
 .karo-etiket { letter-spacing: 0; }
@@ -1185,7 +1181,7 @@
 
 /* 2026-11-23 Kariyer A "Sıradaki maç önde" (DunyaTuru.cs başı). Üç blok: sıradaki maç kartı (sahne + sen/VS/rakip + tek sarı Oyna),
    seçili turun duraklar çizgisi (altı 44 pt düğüm, aşama etiketleri), sekiz tur kutusu (4 × 2, büyük yazıda 2 sütun).
-   Sarı yalnız Oyna ve "şimdi"de; seçili tur kutusu beyaz çerçeve. VS beyaz + mürekkep konturu (.vs'nin konturu; .vs sınıfı mutlak konumlu olduğu için kullanılmaz). */
+   Sarı yalnız Oyna ve "şimdi"de; seçili tur kutusu beyaz çerçeve. VS beyaz + mürekkep konturu. */
 .kar-hero { padding: 0; overflow: hidden; margin-top: 10px; }
 .kar-hero-sahne { height: 120px; overflow: hidden; }   /* 2026-11-29 (fikir 02:06 #3): BWF kortu kutudan taşıp kart yazılarını çizgilerin üstüne bırakıyordu */
 .kisa .kar-hero-sahne, .buyuk-yazi .kar-hero-sahne { height: 84px; }
@@ -1261,7 +1257,7 @@
 .segment-cip.cip--secili { background-color: rgba(0, 0, 0, 0); }
 .segment-cip.cip--secili .dugme-yazi { color: var(--tx); }
 /* beyaz başlık: ince mürekkep konturu, açık mavi zeminde harf kenarı netleşir (yazı tipi tek ağırlık, sahte kalınlık yok) */
-.baslik, .marka-ad, .vs { -unity-text-outline-width: 0.6px; -unity-text-outline-color: var(--cta-ink); }
+.baslik, .marka-ad { -unity-text-outline-width: 0.6px; -unity-text-outline-color: var(--cta-ink); }
 /* sekme çubuğu: beyaz panel, üstte 3 birim mürekkep çizgi; seçili sekme sarı hap + mürekkep yazı. Kayan gösterge ve üst çizgi
    kalktı (hap tek başına okunur; iki gösterge aynı şeyi söylüyordu). */
 .sekme-cubugu { background-color: var(--bar); border-top-width: 3px; border-color: var(--cta-ink); }
