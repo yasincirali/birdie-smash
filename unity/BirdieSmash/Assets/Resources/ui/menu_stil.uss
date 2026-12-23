@@ -2063,3 +2063,13 @@
    boşluk 10 → 4; tek sözcük sığar, harf ortasından bölünmez (seçili "Oyuncak 3B" ✓ ile de). */
 .cip.cip--sar { padding-left: 4px; padding-right: 4px; }
 .cip--sar .cip-tik { margin-right: 3px; }
+/* 2026-12-23 Dolap deneme şeridi dar çekmecede (iPad yan paneli, 320 pt): satın alma düğmesi tam genişlik, Bırak altında tam genişlik.
+   ".satir.arali.deneme-cubuk-dugmeler" üç sınıflı kurallar (büyük yazı) gibi yazıldı, yoksa ".satir.arali" yön kuralı ezer. */
+.deneme-cubuk--dar .satir.arali.deneme-cubuk-dugmeler { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+.deneme-cubuk--dar .deneme-cubuk-al { margin-right: 0; margin-bottom: 6px; flex-grow: 0; flex-shrink: 0; }
+.deneme-cubuk--dar .deneme-birak { min-width: 0; }
+.genis .deneme-cubuk { margin-left: 8px; margin-right: 8px; }
+/* 2026-12-23 (r777/r776 SE 375×667 ve 320×568: deneme şeridi sekme çubuğunun altında kalıyordu): kısa ekranda vitrin %50 + çekmecenin
+   en az yükseklikleri (tutamak, kategori, liste 96, şerit) sayfadan uzundu. Kısa ekranda listenin en az yüksekliği yok; liste kalan
+   yeri doldurur, şerit hep görünür. */
+.kisa .dolap .soyunma-kaydir { min-height: 0; }
