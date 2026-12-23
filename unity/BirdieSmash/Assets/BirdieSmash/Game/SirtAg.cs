@@ -17,6 +17,26 @@ namespace BirdieSmash.Game
         class Uygun { public Mesh ag; public float[] dugum, mentese; }
         static readonly Dictionary<string, Uygun> uygun = new Dictionary<string, Uygun>();
         public static bool Var(string id) { return Oku(id) != null; }
+        // Takılmayan ürünleri bırakır (2026-12-23, hız turu r792): önbellekler Dolap'ta bakılan her ürünün iki dokusunu, ağını ve kalıbını oyun kapanana dek
+        // tutuyordu, bütün ürünlere bakınca 200 doku (+%8 bellek). Maç kurulurken perdenin arkasında (GameRoot.StartMatch), bellek uyarısında (Cokme) ve Dolap'ta
+        // bakılan ürün ESIK'i geçince (Oku) çağrılır. Doku ve ağ hemen silinir: r805'te birikme bitti ama Dolap gezilirken en yüksek an düşmemişti, çünkü silme
+        // maçın perdesini bekliyordu. Bir çizicide duran (malzeme adı "sirt_" + kimlik), giyili ya da o an okunan (ek) ürüne dokunulmaz.
+        const int ESIK = 24; static int esik = ESIK;
+        public static int Bosalt(string ek = null)
+        {
+            var kal = new HashSet<string>(Ayar.KOZ.Values); if (ek != null) kal.Add(ek); var ms = new List<Material>(); var doku = new HashSet<Texture>();
+            foreach (var r in Resources.FindObjectsOfTypeAll<Renderer>()) { r.GetSharedMaterials(ms); foreach (var m in ms) if (m != null && m.name.StartsWith("sirt_", System.StringComparison.Ordinal)) { int b = m.name.IndexOf(' '); kal.Add(b < 0 ? m.name.Substring(5) : m.name.Substring(5, b - 5)); } }
+            foreach (var a in new List<string>(ayak.Keys)) if (!kal.Contains(Kimlik(a))) { foreach (var m in ayak[a].mats) At(m, doku); Object.Destroy(ayak[a].mesh); ayak.Remove(a); }
+            foreach (var m in new List<Mesh>(uzak.Keys)) if (m == null || !kal.Contains(Kimlik(m.name))) { Object.Destroy(uzak[m]); uzak.Remove(m); }
+            Birak(mal, kal, doku); foreach (var a in new List<string>(uygun.Keys)) if (!kal.Contains(Kimlik(a))) { Object.Destroy(uygun[a].ag); uygun.Remove(a); }
+            Birak(duz, kal, doku); SapkaAg.Bosalt(kal, doku); int n = 0, k = 0;
+            foreach (var a in new List<string>(kalip.Keys)) if (kalip[a] != null) { if (kal.Contains(a)) k++; else { kalip.Remove(a); n++; } }   // null kalır: "bu ürün eski biçim" bilgisi
+            foreach (var t in doku) if (t != null) Resources.UnloadAsset(t);
+            esik = Mathf.Max(ESIK, k + 12); return n;
+        }
+        internal static string Kimlik(string anahtar) { int c = anahtar.IndexOf('|'); return c < 0 ? anahtar : anahtar.Substring(0, c); }
+        static void At(Material m, HashSet<Texture> doku) { if (m == null) return; Kit.Paylasilan.Remove(m); foreach (var a in m.GetTexturePropertyNames()) { var t = m.GetTexture(a); if (t != null && t.name.StartsWith("sirt_", System.StringComparison.Ordinal)) doku.Add(t); } Object.Destroy(m); }
+        internal static void Birak<T>(Dictionary<string, T> d, HashSet<string> kal, HashSet<Texture> doku) where T : Object { foreach (var a in new List<string>(d.Keys)) if (!kal.Contains(Kimlik(a))) { var m = d[a] as Material; if (m != null) At(m, doku); else Object.Destroy(d[a]); d.Remove(a); } }
         internal static SirtKalip Oku(string id)
         {
             if (!Aksesuar.Var(id)) return null; SirtKalip k; if (kalip.TryGetValue(id, out k)) return k;
@@ -24,7 +44,7 @@ namespace BirdieSmash.Game
             if (ta != null)
             {
                 var b = ta.bytes;
-                if (b.Length > 4 && b[0] == 'B' && b[1] == 'S' && b[2] == 'A' && b[3] == '4') try { k = SirtKalip.Oku(b); } catch (System.Exception e) { Debug.LogWarning("sırt " + id + ": " + e.Message); k = null; }
+                if (b.Length > 4 && b[0] == 'B' && b[1] == 'S' && b[2] == 'A' && (b[3] == '4' || b[3] == '5')) try { k = SirtKalip.Oku(b); } catch (System.Exception e) { Debug.LogWarning("sırt " + id + ": " + e.Message); k = null; }
                 Resources.UnloadAsset(ta);
             }
             if (k != null && !SirtBeden.Yuklu)
@@ -32,6 +52,7 @@ namespace BirdieSmash.Game
                 var tb = Resources.Load<TextAsset>("karakter/aks/sirt_beden"); if (tb == null) { Debug.LogWarning("sırt: sirt_beden yok"); return null; }
                 SirtBeden.Yukle(tb.bytes); Resources.UnloadAsset(tb);
             }
+            if (k != null) { int c = 0; foreach (var q in kalip.Values) if (q != null) c++; if (c >= esik) Bosalt(id); }
             kalip[id] = k; return k;
         }
         static Material Malzeme(string id)
@@ -42,7 +63,7 @@ namespace BirdieSmash.Game
         // Çerçeveyi Aksesuar.Sirt ölçer (boşta klibinin ilk karesi): om iki üst kol ekleminin ortası, w omuz genişliği, gogus göğüs kemiği.
         public static Transform Kur(Transform model, Transform gogus, Vector3 om, Quaternion yon, float w, string id, string beden)
         {
-            var k = Oku(id); var b = SirtBeden.Bul(beden); if (k == null || b == null) return null;
+            var k = Oku(id); var b = k == null ? null : SirtBeden.Bul(k.Tablo(beden)); if (b == null) return null;
             var kok = new GameObject("sirt").transform; kok.SetParent(gogus, true); kok.position = om; kok.rotation = yon; kok.localScale = Vector3.one * (w / Mathf.Max(1e-5f, gogus.lossyScale.x));
             int gn = SirtKalip.KEMIK.Length, yn = k.satir > 0 ? (k.satir + 1) * SirtKalip.SUTUN : k.kanat > 0 || k.tur == 3 ? 2 : 0; var kemik = new Transform[gn + yn]; var M0 = kok.localToWorldMatrix;
             var ad = new Dictionary<string, Transform>(); foreach (var t in model.GetComponentsInChildren<Transform>(true)) { string s = t.name.ToLowerInvariant(); if (!s.Contains("__") && !ad.ContainsKey(s)) ad[s] = t; }
@@ -114,18 +135,21 @@ namespace BirdieSmash.Game
                 v[i] = V(o, i); nr[i] = V(k.nr, i).normalized; uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]); int j = i * 4;
                 bw[i] = new BoneWeight { boneIndex0 = k.kemik[j], boneIndex1 = k.kemik[j + 1], boneIndex2 = k.kemik[j + 2], boneIndex3 = k.kemik[j + 3], weight0 = k.agirlik[j], weight1 = k.agirlik[j + 1], weight2 = k.agirlik[j + 2], weight3 = k.agirlik[j + 3] };
             }
-            var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = k.ucgen; m.boneWeights = bw; m.RecalculateTangents(); m.RecalculateBounds(); return m;
+            var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = k.Ucgen(b); m.boneWeights = bw; m.RecalculateTangents(); m.RecalculateBounds(); return m;
         }
-        // Uzaktaki rakibin seyrek eşi (üçgenlerin ~%35'i; PlayerView.Uzak ister). Yalnız kullanılan köşeler taşınır, deri ve bağlama aynı kalır.
+        // Rallide çizilen seyrek eş (üçgenlerin ~%50'si, tool/karakter/sirt/sade_denetle.py; PlayerView.UrunSade ister). Yalnız kullanılan köşeler taşınır, deri ve bağlama aynı kalır.
         static readonly Dictionary<Mesh, Mesh> uzak = new Dictionary<Mesh, Mesh>();
         public static Mesh Uzak(Mesh m)
         {
             Mesh u; if (m == null) return null; if (uzak.TryGetValue(m, out u) && u != null) return u;
-            int c = m.name.IndexOf('|'); SirtKalip k; if (c < 0 || !kalip.TryGetValue(m.name.Substring(0, c), out k) || k == null || k.uzak == null) return null;
+            int c = m.name.IndexOf('|'); SirtKalip k; if (!kalip.TryGetValue(c < 0 ? m.name : m.name.Substring(0, c), out k) || k == null || k.uzak == null || k.n != m.vertexCount || !m.isReadable) return null;
+            // Yakın ağda bilerek düşürülen üçgen (SapkaAg.Yap: kısalan çarşafın alt şeridi) uzakta da çizilmez.
+            var acik = new bool[k.n]; for (int s = 0; s < m.subMeshCount; s++) { var g = m.GetTriangles(s); for (int i = 0; i + 2 < g.Length; i += 3) if (g[i] != g[i + 1]) { acik[g[i]] = acik[g[i + 1]] = acik[g[i + 2]] = true; } }
             var no = new int[k.n]; var sec = new List<int>(); var t = new int[k.uzak.Length]; for (int i = 0; i < t.Length; i++) { int v = k.uzak[i]; if (no[v] == 0) { sec.Add(v); no[v] = sec.Count; } t[i] = no[v] - 1; }
+            for (int i = 0; i + 2 < t.Length; i += 3) if (!acik[k.uzak[i]] || !acik[k.uzak[i + 1]] || !acik[k.uzak[i + 2]]) t[i + 1] = t[i + 2] = t[i];
             var v0 = m.vertices; var n0 = m.normals; var u0 = m.uv; var t0 = m.tangents; var b0 = m.boneWeights; if (b0.Length == 0) b0 = new BoneWeight[v0.Length]; int n = sec.Count; var v1 = new Vector3[n]; var n1 = new Vector3[n]; var u1 = new Vector2[n]; var t1 = new Vector4[n]; var b1 = new BoneWeight[n];
             for (int i = 0; i < n; i++) { int j = sec[i]; v1[i] = v0[j]; n1[i] = n0[j]; u1[i] = u0[j]; t1[i] = t0[j]; b1[i] = b0[j]; }
-            u = new Mesh { name = m.name + "|uzak" }; u.vertices = v1; u.normals = n1; u.uv = u1; u.tangents = t1; if (m.bindposes.Length > 0) { u.boneWeights = b1; u.bindposes = m.bindposes; } AltAg(u, t, k.uzakBoyali); u.RecalculateBounds(); uzak[m] = u; return u;
+            u = new Mesh { name = m.name + "|uzak" }; u.vertices = v1; u.normals = n1; u.uv = u1; u.tangents = t1; if (m.bindposes.Length > 0) { u.boneWeights = b1; u.bindposes = m.bindposes; } AltAg(u, t, m.subMeshCount > 1 ? k.uzakBoyali : 0); u.RecalculateBounds(); u.UploadMeshData(true) /* bellekteki ikinci kopya bırakılır, sade ağ bir daha okunmaz */; uzak[m] = u; return u;
         }
         // Tekrar ağır çekimi: kumaşın zamanı gövdeninkiyle aynı aksın (GameRoot.TekrarOynat yazar). Kesme: çekim değişti, kumaş yeni poza oturur.
         public static float Hiz = 1; public static int Kesme;

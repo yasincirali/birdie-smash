@@ -249,7 +249,17 @@ namespace BirdieSmash.Game
                 float alt0 = YER.y - .04f * boy, ust0 = YER.y + 1.4f * boy, kayT;
                 var hT = new Vector3(YER.x, (alt0 + ust0) * .5f, YER.z);
                 float dT = Mathf.Min(6.2f, Uzaklik((ust0 - alt0) * .5f, .48f * boy, out kayT));
-                hedef = hT - Vector3.up * kayT; cam = hedef + new Vector3(0, .1f / 6.2f * dT, dT);
+                hedef = hT - Vector3.up * kayT;
+                // 2026-12-23 (r882, r903): iri başlı hamamböceğinde büyücü külahının ucu kadrajın üstünden taşıyordu. Şapkanın tepesi görünen üst kenarı
+                // (hedef + UZAK_TAM · uzaklık · düşey görüş) aşarsa alt kenar yerinde kalır, pencere tepeye kadar büyür; sığan şapkada kadraj aynen.
+                var sk = odak == TAM && fig != null ? fig.AksesuarKok : null;
+                if (sk != null && sk.gameObject.activeInHierarchy)
+                {
+                    float gx, gy, tp = float.MinValue; Gorus(out gx, out gy); sk.GetComponentsInChildren(false, rTampon); foreach (var r in rTampon) if (r.enabled) tp = Mathf.Max(tp, r.bounds.max.y);
+                    float yari = UZAK_TAM * dT * gy, alt = hedef.y - yari; tp += .08f * boy;
+                    if (tp > hedef.y + yari) { hedef.y = (tp + alt) * .5f; dT = (tp - alt) * .5f / (UZAK_TAM * gy); }
+                }
+                cam = hedef + new Vector3(0, .1f / 6.2f * dT, dT);
             }
             if (odak == YUZ && bBas != null)
             {   // baş + saç (afro, topuz kesilmesin): yarı yükseklik ~16 cm
