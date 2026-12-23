@@ -4,6 +4,7 @@
 # Burada ağırlık boynun tabanından çene ucuna deri boyunca düzgün artar (harmonik çözüm); boğaz gerilince köşe açılır.
 # Dosya Blender'dan geçmez: yalnız gövde ağının deri ağırlıkları yazılır. Köşe, üçgen, normal, UV, şekil anahtarı ve klip baytı değişmez.
 import sys, json, struct, zlib, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl
+GUC = .6         # çözüme doğru ne kadar gidilir (1: tam; tamı boğazı içeri çökertiyor)
 TUR = 4          # çözümden sonraki komşu ortalaması
 BOY = 1.75       # model birimi → oyunda metre
 
@@ -67,12 +68,17 @@ def agirlik(V, T, A, B):
     ek = ten & (P[:, 1] > 0) & (P[:, 2] < z0 + .114) & (a > .03) & (a < .995); kn = np.maximum(np.asarray(K.sum(1)).ravel(), 1)
     for _ in range(3): bol |= ek & ((K @ bol.astype(float)) / kn >= .5)   # bölgenin içinde eski ağırlığıyla kalan tek köşe çentik yapar
     f, h = np.nonzero(bol)[0], np.nonzero(~bol)[0]; y = a.copy(); y[f] = sl.spsolve(L[f][:, f].tocsc(), -(L[f][:, h] @ a[h]))
-    t = np.clip(P[:, 1] / .05, 0, 1); t = t * t * (3 - 2 * t); y = a + (y - a) * t; r = np.abs(y - a) > .01; dg = np.maximum(np.asarray(K.sum(1)).ravel(), 1)   # kulak altına doğru eski ağırlığa döner
+    t = np.clip(P[:, 1] / .05, 0, 1); t = t * t * (3 - 2 * t); y = a + (y - a) * t * GUC; r = np.abs(y - a) > .01; dg = np.maximum(np.asarray(K.sum(1)).ravel(), 1)   # kulak altına doğru eski ağırlığa döner
     for _ in range(TUR): o = (K @ y) / dg; y[r] = .5 * y[r] + .5 * o[r]
     y = np.clip(y, 0, 1); e = ten[E].all(1); return y[wl], dict(kose=int(r.sum()), kose_cizgisi_z=round(float(z0), 3), en_az=round(float((y - a).min()), 2), en_cok=round(float((y - a).max()), 2), komsu_farki=[round(float(np.abs(w[E[e, 0]] - w[E[e, 1]]).max()), 2) for w in (a, y)])
 
+def yumusak(V, T, b, pay=.03):
+    """değişen bölgede 1, dışına doğru pay (m) içinde 0'a söner"""
+    from scipy.spatial import cKDTree
+    u = np.clip(1 - cKDTree(V[b]).query(V)[0] / pay, 0, 1); return u * u * (3 - 2 * u)
+
 if __name__ == '__main__':
-    src, ag, out, rap = sys.argv[1:5]; ham = open(src, 'rb').read(); L, bas, son, H = oku(ham)
+    src, ag, out, rap = sys.argv[1:5]; GUC = float(sys.argv[5]) if len(sys.argv) > 5 else GUC; ham = open(src, 'rb').read(); L, bas, son, H = oku(ham)
     O = next(d for d in L if d.ad == b'Objects').cocuk; BG = [ozler(c) for c in next(d for d in L if d.ad == b'Connections').cocuk]; ust = {}; [ust.setdefault(c[1], []).append(c[2]) for c in BG]
     ID = {ozler(d)[0]: d for d in O if d.say >= 2}; isim = lambda d: ozler(d)[1].split(b'\0')[0].decode()
     geo = next(d for d in O if d.ad == b'Geometry' and isim(d).startswith(ag)); gid = ozler(geo)[0]; V = dizi(bir(geo, b'Vertices')).reshape(-1, 3)
@@ -87,6 +93,10 @@ if __name__ == '__main__':
     AD = [kad(c) for c in CL]; hb, bb = AD.index('head'), AD.index('neck_01')
     X = V * BOY   # x yan, y ön, z yukarı
     y, R = agirlik(X, np.array(T), W[:, hb], W[:, bb]); d = np.abs(y - W[:, hb]) > 1e-4; kal = W.sum(1) - W[:, hb]; k = np.where(d & (kal > 1e-6), (W.sum(1) - y) / np.maximum(kal, 1e-6), 1); W2 = W * k[:, None]; W2[:, hb] = np.where(d & (kal > 1e-6), y, W[:, hb])
+    # Düşük kalitede köşe başına iki kemik çizilir (Kalite.cs, TwoBones): boğazda omurga + boyun + baş üçü birden varsa sıradan sıraya farklı ikili seçilir,
+    # boyunda basamak çıkar (r936). Ortak pay boyna geçer: altta omurga + boyun, üstte boyun + baş kalır.
+    ob = [j for j in range(len(CL)) if j not in (hb, bb)]; dg = d & (kal > 1e-6); dg = yumusak(X, np.array(T), dg); o_ = W2[:, ob].sum(1); m = np.minimum(o_, W2[:, hb]) * dg
+    W2[:, bb] += 2 * m; W2[:, hb] -= m; W2[:, ob] *= ((o_ - m) / np.maximum(o_, 1e-9))[:, None]
     for j, c in enumerate(CL):
         if np.array_equal(W2[:, j], W[:, j]): continue
         i = np.nonzero(W2[:, j] > 1e-6)[0]; dizi_yaz(bir(c, b'Indexes'), i); dizi_yaz(bir(c, b'Weights'), W2[i, j]); R.setdefault('kemik', []).append(AD[j])
