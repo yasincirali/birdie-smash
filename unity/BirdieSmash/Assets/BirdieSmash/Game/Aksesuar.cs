@@ -83,6 +83,8 @@ namespace BirdieSmash.Game
             var yc = Var(hayvan) ? yk : cpk; if (yuzGeri != 0) { yc = new GameObject("yuz_geri").transform; yc.SetParent(Var(hayvan) ? yk : cpk, false); yc.localPosition = new Vector3(0, 0, -yuzGeri); }
             // Uzun tipin ağzı daha aşağıda ve önde (2026-12-22, tool/karakter/court_pop ile dört tipte çizilip ölçüldü): bıyık yanakta kalmasın.
             var bc = yc; if (tip == "uzun" && !Var(hayvan)) { bc = new GameObject("biyik_yer").transform; bc.SetParent(yc, false); bc.localPosition = new Vector3(0, -.16f, .05f); }
+            // Maskotun yuvarlak yüzü insanınkinden önde: bıyık .04–.10 (birim baş) içeride kalıp görünmüyordu (2026-12-23, kare r866); Sprint'teki kadar öne alınır.
+            else if (tip == "maskot" && !Var(hayvan)) { bc = new GameObject("biyik_yer").transform; bc.SetParent(yc, false); bc.localPosition = new Vector3(0, 0, .16f); }
             // 2026-12-22 yenilenen yüz ürünleri (YuzAg): kendi yerini ve bedene uyumunu taşır; çerçevenin eşit olmayan ölçeği dışında, ortak kökte.
             Transform ortak = null; System.Func<string, bool> yeniYuz = id =>
             {

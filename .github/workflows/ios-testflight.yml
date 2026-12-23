@@ -259,8 +259,8 @@ jobs:
   unity_upload:
     needs: [kapi, unity_xcode]
     if: needs.kapi.outputs.hazir == 'true' && needs.kapi.outputs.unity == 'true'
-    runs-on: macos-26   # 2026-12-23: `macos-latest` ile aynı imaj (macOS 26 arm64, Xcode 26.6); o etikete üç koşuda (376, 377, 381) 15 dakikada makine bulunamadı
-    timeout-minutes: 75
+    runs-on: macos-26-intel   # 2026-12-23: arm64 Mac'lere makine bulunamıyor (376, 377, 381, 386, 392 yüklenemedi); Intel havuzu ayrı, Xcode aynı (26.6)
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -289,7 +289,7 @@ jobs:
 
       - name: Fastlane beta_unity (match + gym + TestFlight)
         working-directory: ios
-        timeout-minutes: 60
+        timeout-minutes: 100   # Intel yavaş: pod install tek başına ~15 dk
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
