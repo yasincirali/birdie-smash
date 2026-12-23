@@ -17,18 +17,18 @@ namespace BirdieSmash.Game
         IEnumerator YanTuru()
         {
             yield return Bekle(60); yield return Cek("00_ilk_kare"); Ayar.saha = "salon"; Ayar.model = "oyuncak"; Ayar.reduce = false; GameRoot.TekrarZorla = false;
-            int[,] b = { { 603, 1311, 93, 51 }, { 480, 852, 30, 0 }, { 660, 1434, 93, 51 }, { 1024, 1366, 24, 20 }, { 603, 1311, 93, 51 } }; string[] ad = { "16pro", "kucuk", "promax", "ipad", "16pro_alcak" };
+            int[,] b = { { 1024, 1366, 24, 20 }, { 480, 852, 30, 0 }, { 603, 1311, 93, 51 }, { 660, 1434, 93, 51 }, { 603, 1311, 93, 51 } }; string[] ad = { "ipad", "kucuk", "16pro", "promax", "16pro_alcak" };
             for (int i = 0; i < ad.Length; i++)
             {
-                Ayar.kamera = i == 4 ? "alcak" : "yayin"; Guvenli.test = true; Guvenli.ust = b[i, 2]; Guvenli.alt = b[i, 3]; Guvenli.sol = Guvenli.sag = 0; yield return Boyut(b[i, 0], b[i, 1]); root.KameraDegisti();
+                Ayar.kamera = i == 4 ? "alcak" : "yayin"; Guvenli.test = true; Guvenli.ust = b[i, 2]; Guvenli.alt = b[i, 3]; Guvenli.sol = Guvenli.sag = 0; int kw = b[i, 0] / 3, kh = b[i, 1] / 3; Guvenli.ust = b[i, 2] / 3f; Guvenli.alt = b[i, 3] / 3f; yield return Boyut(kw, kh); root.KameraDegisti();
                 float t0 = Time.realtimeSinceStartup; int olay = 0, toplam = 0; botVurus = .2f;
-                while (olay < 2 && Time.realtimeSinceStartup - t0 < (i == 0 ? 600 : 420))
+                while (olay < 1 && Time.realtimeSinceStartup - t0 < 600)
                 {
                     if (root.ekran != Ekran.Oyun) { root.StartMatch(false, false, false); root.GirisAtla(); botAcik = true; SabitDt = .05f; yield return Bekle(5); }
                     if (root.TekrarAktif) root.TekrarAtla(); var M = root.match; float h = root.YanHedef();
-                    bool bas = M != null && M.s != null && M.icpt != null && M.icpt.who == "me" && M.icpt.t - M.s.t > .45f && (olay == 0 ? h < -.45f : Mathf.Abs(h) > .45f);
+                    bool bas = M != null && M.s != null && M.icpt != null && M.icpt.who == "me" && M.icpt.t - M.s.t > .45f && (h < (i == 0 ? -.4f : -.5f));
                     if (!bas) { yield return null; continue; }
-                    olay++; int n = 0, son = 0; float enX = 0; SabitDt = 1f / 30;
+                    olay++; int n = 0, son = 0; float enX = 0; SabitDt = 1e-6f; botAcik = false; Guvenli.ust = b[i, 2]; Guvenli.alt = b[i, 3]; yield return Boyut(b[i, 0], b[i, 1]); botAcik = true; SabitDt = 1f / 30;
                     while (n < 110 && son < 14 && root.ekran == Ekran.Oyun && !root.TekrarAktif)
                     {
                         yield return new WaitForEndOfFrame(); string k = ad[i] + "_" + olay + "_" + n.ToString("D3"); float x = root.YanTani; YanKare("b_" + k); enX = Mathf.Max(enX, Mathf.Abs(x));
