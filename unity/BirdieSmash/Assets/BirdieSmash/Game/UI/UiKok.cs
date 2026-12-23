@@ -387,7 +387,7 @@ namespace BirdieSmash.Game
                 if (sekmeDugme[i] != null)
                 {
                     on &= !sekmesiz;
-                    if (sekmeDugme[i].ClassListContains("sekme--secili") != on) Doku(sekmeDugme[i], on ? Ikonlar.TusSari : Ikonlar.TusMavi);   // Arcade tuşu: seçim değişince doku
+                    if (tusSari[i] != on) { tusSari[i] = on; Doku(sekmeDugme[i], on ? Ikonlar.TusSari : Ikonlar.TusMavi); }   // Arcade tuşu: doku yalnız seçim değişince (tusSari, HepsiniKur)
                     sekmeDugme[i].EnableInClassList("sekme--secili", on); var b = sekmeDugme[i].userData as ErisimBilgi; if (b != null) b.secili = on;
                     var im = sekmeDugme[i].Q<Image>(null, "sekme-ikon"); if (im != null) im.tintColor = on ? SEKME_K3_SECILI : SEKME_K3;   // 2026-12-22 Konsept 03: koyu çubukta beyaz / açık mavi   // 2026-11-22 Stadyum Pop: beyaz çubuk, seçili sarı hap üstünde mürekkep   // seçili: limon dolgu üstünde koyu simge; 2026-10-27 yön C: dolgu yok, turuncu simge
                 }
@@ -922,7 +922,7 @@ namespace BirdieSmash.Game
             var ik = new[] { Ikonlar.SekmeOyna, Ikonlar.SekmeKupa, Ikonlar.SekmeTisort, Ikonlar.SekmeKisi, Ikonlar.SekmeRaket };   // 2026-11-23: çizgi simgeler (UiOge). Statik diziye alınmaz: simgeler Ikonlar.Hazirla'da çizilir, sınıf açılışında null olurdu (2026-12-02)
             foreach (var s in SEKME_SIRA)
             {
-                int i = (int)s; var d = new VisualElement(); d.AddToClassList("sekme"); sekmeDugme[i] = d; Doku(d, s == gez.sekme ? Ikonlar.TusSari : Ikonlar.TusMavi);   // 2026-12-23 Arcade tuşu dokusu (UiOge Tus)
+                int i = (int)s; var d = new VisualElement(); d.AddToClassList("sekme"); sekmeDugme[i] = d; tusSari[i] = false; Doku(d, Ikonlar.TusMavi);   // 2026-12-23 Arcade tuşu: her tuş mavi kurulur, seçiliyi hemen ardından gelen Uygula sarı yapar. Eskiden seçili sekme sarı kuruluyordu; Ayarlar açıkken (sekmesiz) dil ya da yazı boyu değişince Uygula onu söndürmüyordu, Kariyer'e geçince iki tuş sarı kalıyordu (müzik turu r813) dokusu (UiOge Tus)
                 var cizgi = new VisualElement(); cizgi.AddToClassList("sekme-cizgi"); cizgi.pickingMode = PickingMode.Ignore; d.Add(cizgi); cizgi.style.display = DisplayStyle.None;   // 2026-12-23 Arcade tuşları: ışık kenarı dokuda; ".gosterge-var.sekme-cubugu--k3 .sekme--secili .sekme-cizgi" (4 sınıf) seçili tuşun üst konturuna gri şerit çiziyordu (r772 3×)
                 // 2026-11-07 (stüdyo AD4): simge 22 → 24, etiket 11 → 12; seçili simge USS'te büyür ve kalkar (stok iOS sekmesi gibiydi).
                 // 2026-11-23 yüzen hap (yasin "Alt bant C"): sarı yalnız simgenin arkasındaki kapta, yazı mürekkep; etiket 12 → 11.
@@ -1608,6 +1608,9 @@ namespace BirdieSmash.Game
                 p.BeginPath(); p.MoveTo(new Vector2(x0, y0)); p.LineTo(new Vector2(x1, y1)); p.Stroke();
             }
         }
+        // Arcade tuşlarının o an yazılı dokusu (sarı mı). Sınıfa bakılmaz: sekmesiz sayfada (Ayarlar, Tüy dükkânı) sınıf hep false kalır.
+        readonly bool[] tusSari = new bool[SEKME_N];
+        public int SariTusSay { get { int n = 0; for (int i = 0; i < SEKME_N; i++) if (tusSari[i]) n++; return n; } }   // ekran turu denetimi
         IVisualElementScheduledItem popIs; VisualElement popIkon;
         void SekmePop(VisualElement d) { popIkon?.RemoveFromClassList("sekme-ikon--pop"); popIkon = d.Q<Image>(null, "sekme-ikon"); popIkon?.AddToClassList("sekme-ikon--pop"); }
         void PopBitir() { gostergeIc.RemoveFromClassList("gosterge-ic--uza"); if (popIkon != null) { popIkon.RemoveFromClassList("sekme-ikon--pop"); popIkon = null; } }
