@@ -158,11 +158,24 @@ def kare_gozluk():   # Kalın kare gözlük: bağa desenli kalın çerçeve, say
     sap(u, D((.0985, .8440), -.001), .0022, .0062, m, y=.841, uv=lambda a, t: duv('kemik', .1 + .8 * abs(a - .5) * 2, t)); return u
 
 @urun
-def pilot():   # Pilot gözlüğü: damla cam, ince altın çerçeve, çift köprü, dumanlı yeşil cam
-    u = Urun(1); gozluk(u); D = Duzlem(.1612, 3.3, .12); P = egri([(.0150, .8420), (.034, .8500), (.066, .8515), (.0900, .8455), (.0945, .8260), (.0840, .7985), (.0620, .7830), (.0400, .7880), (.0215, .8090)], 36); m = duz('#d8a945', .82, .8)
-    for Q in (P, ayna2(P)): cerceve(u, D, Q, .0026, .0034, m, 6, kup=2); cam(u, D, Q, doku('#5f7a4c', .88, .99), 'camkoyu', bom=.0035)
-    kopru(u, D, (-.0150, .8330), (.0150, .8330), .0025, .0013, m, K=6); u.boru([D((s, y)) for s, y in ((-.034, .8525), (-.016, .8518), (0, .8510), (.016, .8518), (.034, .8525))], .0016, m, 9, 6); yastik(u, D, duz('#efe6d6', .6))
-    [u.kure(D((s * .0965, .841)), (.0030, .0036, .0028), m, 8, 5) for s in (1, -1)]; sap(u, D((.0975, .841), -.001), .0012, .0017, m, y=.841, h=.0028, kup=0, K=6); return u
+def pilot():   # Pilot gözlüğü (2026-12-23 yeniden; eskisi Kaptan'ın ikiziydi): eski tip uçuş gözlüğü. Pirinç çift çember, bal rengi bombeli cam, dikişli deri yastık, burun mafsalı, başı saran tokalı deri kayış
+    u = Urun(1); gozluk(u); D = Duzlem(.1735, 3.3, .08); P = egri([(.0150, .8300), (.0215, .8475), (.0420, .8560), (.0680, .8560), (.0890, .8470), (.0960, .8290), (.0885, .8100), (.0690, .7985), (.0440, .7965), (.0230, .8085)], 24)
+    pr = duz('#c98f35', .80, .85); kop = duz('#8a5a1e', .70, .85); der = doku('#c27a48', .34); dik = duz('#f0d9a8', .3)
+    for s, Q in ((1, P), (-1, ayna2(P))):
+        nn = dis2(Q); alan = (Q[:, 0] * np.roll(Q[:, 1], -1) - np.roll(Q[:, 0], -1) * Q[:, 1]).sum()
+        cam(u, D, Q, doku('#ffb03a', .94, .99), 'camkoyu', R=2, bom=.0062, on=.0010); cerceve(u, D, Q, .0066, .0094, pr, 6, kup=2.2, on=.0006); q = Q + nn * .0012; cerceve(u, D, q, .0022, .0030, duz('#ffd98a', .9, .85), 4, kup=2., on=.0056)
+        # deri yastık: çemberin arkasından yüze doğru kabarır
+        x = Q[:, 0:1] * s; ic = np.clip((.0265 - x) / .012, 0, 1); X = [D(Q + nn * .0040, -.0020)]; UU = []
+        for t, e in ((.15, .0100), (.60, .0124), (1., .0092)): q = Q + nn * e * (1 - .52 * ic); y = yz(q[:, 0], q[:, 1], -.0022 if t == 1 else .0035 * (1 - t)); a = D(Q + nn * e * (1 - .52 * ic), -.0030); X.append(a * (1 - t) + y * t)
+        X = np.array(X); X = np.concatenate([X, X[:, :1]], 1); UU = [[duv('deri', (i * 6 / 24.) % 1 if i % 24 else 0, .05 + .9 * k / 3) for i in range(25)] for k in range(4)]; u.ag(X, UU, False, der, ters=alan > 0)
+    # burun mafsalı: iki halka, ortada tırtıklı vida
+    u.boru([D((-.0165, .8330), .0010), D((0, .8350), .0030), D((.0165, .8330), .0010)], (.0020, .0032), pr, 5, 6); u.boru([D((-.0150, .8240), .0005), D((0, .8252), .0020), D((.0150, .8240), .0005)], .0014, kop, 4, 5); u.boru([D((0, .8210), .0024), D((0, .8395), .0036)], .0029, kop, 2, 8)
+    for s in (1, -1):
+        u.kure(D((s * .1035, .8290), -.0010), (.0052, .0085, .0046), pr, 7, 5); yol = ((58, .8300), (74, .8365), (92, .8440), (125, .8490), (155, .8475), (180, .8465)); q = [D((s * .1050, .8290), -.003)] + [yan(s * a, y, .0024 if a < 90 else .0010)[0] for a, y in yol]; N = [nrm(D.n(np.array([s * .101, .827])))] + [yan(s * a, y)[1] for a, y in yol]
+        serit(u, q, N, .0085, .0026, doku('#a8643a', .32), 10, 2, goz=np.clip(np.linspace(0, 1, 10) / .13, 0, 1))
+        # toka: şakakta kayışı saran pirinç çerçeve ve dili
+        c, n = yan(s * 70, .8352, .0050); n = nrm(np.asarray(n)); t = nrm(np.cross([0, 1., 0], n)); b = np.cross(n, t); u.goz = 1.; K_ = [c + t * a + b * h for a, h in ((-.0060, -.0105), (.0060, -.0105), (.0060, .0105), (-.0060, .0105))]; [u.boru([K_[i], K_[(i + 1) % 4]], .0015, pr, 2, 4) for i in range(4)]; u.boru([c - t * .006, c + t * .0075 + n * .0010], .0011, pr, 2, 4); u.goz = 0.
+    return u
 
 def yildizP(cx, cy, R, r, N, aci=0): return egri([(cx + q * math.sin(a), cy + q * math.cos(a)) for i in range(5) for a, q in ((aci + i * 2 * np.pi / 5 - .13, R * .955), (aci + i * 2 * np.pi / 5 + .13, R * .955), (aci + (i + .5) * 2 * np.pi / 5, r))], N)
 @urun
@@ -313,16 +326,18 @@ def yara_bandi():   # Yara bandı: yanakta çapraz iki bant, yuvarlak uçlu, del
     u = Urun(1); yama(u, (.0690, .7760), .054, .0185, -38, doku('#ffffff', .22), 'yara', .0022, 17, 7, uc=.0092, kenar=.0016); yama(u, (.0690, .7760), .054, .0185, 38, doku('#ffffff', .22), 'yara', .0042, 17, 7, uc=.0092, kenar=.0016); return u
 
 @urun
-def kalin_kas():   # Gür kaşlar: yüzün kendi kaşını tümden örten, yukarı ve dışa taranmış gerçek kıl kaş; kaş mimiklerini izler
-    u = Urun(8); u.kat = 'kas'; r = u.r; m = sac('#3a2415'); X = [.0100, .0182, .0303, .0423, .0544, .0664, .0755, .0845, .0925]; ALT = [.8440, .8450, .8492, .8537, .8575, .8590, .8565, .8528, .8488]; UST = [.8515, .8600, .8675, .8725, .8768, .8780, .8745, .8620, .8535]; al, us = lambda x: np.interp(x, X, ALT), lambda x: np.interp(x, X, UST)
+def kalin_kas():   # Gür kaşlar (2026-12-23 yeniden): çalı gibi kabarık, dağınık kaş; kıllar uçta yukarı kalkar, iki üç tel başına buyruk. Yüzün kendi kaşını örter, kaş mimiklerini izler
+    u = Urun(8); u.kat = 'kas'; r = u.r; m = sac('#3a2415'); X = [.0075, .0182, .0303, .0423, .0544, .0664, .0755, .0830, .0905]; ALT = [.8442, .8452, .8502, .8552, .8580, .8592, .8572, .8540, .8515]; UST = [.8590, .8685, .8762, .8812, .8848, .8852, .8805, .8690, .8590]; al, us = lambda x: np.interp(x, X, ALT), lambda x: np.interp(x, X, UST)
     for s in (1, -1):
-        gx = np.linspace(.0085, .0940, 18); rows = []; UU = []
-        for v, h in ((-1.10, .001), (-1.16, .0074), (-.6, .0094), (0, .0102), (.6, .0094), (1.16, .0074), (1.10, .001)): c, b = (al(gx) + us(gx)) / 2, (us(gx) - al(gx)) / 2 + .0012; rows.append(yz(s * gx, c + b * v, h * (.55 + .45 * sm(0, .10, (gx - .0085) / .0855) * sm(0, .12, (.0940 - gx) / .0855)) if abs(v) < 1.15 else h)); UU.append([uvyer('koyu1', .5 + .4 * v / 1.2, q) for q in np.linspace(0, 1, 18)])
+        gx = np.linspace(.0085, .0905, 15); rows = []; UU = []
+        for v, h in ((-1.10, .001), (-1.14, .0070), (-.55, .0104), (.1, .0114), (.65, .0104), (1.14, .0070), (1.10, .001)): c, b = (al(gx) + us(gx)) / 2, (us(gx) - al(gx)) / 2 + .0010; rows.append(yz(s * gx, c + b * v, h * (.45 + .55 * sm(0, .14, (gx - .0085) / .0820) * sm(0, .16, (.0905 - gx) / .0820)) if abs(v) < 1.12 else h)); UU.append([uvyer('koyu1', .5 + .4 * v / 1.2, q) for q in np.linspace(0, 1, 15)])
         u.ag(rows, UU, False, m, ters=s < 0)
-        for kat, n, h in ((0, 13, .0100), (1, 12, .0110), (2, 8, .0118)):
+        for kat, n, h in ((0, 12, .0100), (1, 12, .0116), (2, 9, .0128)):
             for i in range(n):
-                f = (i + .5 * (kat % 2)) / n; x = .0095 + .0700 * f; a, b = float(al(x)), float(us(x)); v = (.18, .42, .62)[kat] + r.uniform(-.06, .06); y = a + (b - a) * v; L = .0300 - .008 * f; th = math.radians(56 - 64 * float(sm(0, .75, f)) - 24 * float(sm(.55, 1, f))) + r.uniform(-.10, .10); x1 = min(.0960, x + L * math.cos(th)); y1 = min(y + L * math.sin(th), float(us(x1)) + .0035); y1 = max(y1, float(al(x1)) - .001)
-                kil(u, [(s * x, y - .001), (s * (x + x1) / 2, (y + y1) / 2 + .0008), (s * x1, y1)], [h * .86, h, h * .90], yaprak(.0046, .35, .4, 1.7, .08), yaprak(.0017, .3, .45, 2, .25), m, 7, 5)
+                f = (i + .5 * (kat % 2)) / n; x = .0100 + .0690 * f; a, b = float(al(x)), float(us(x)); v = (.12, .40, .66)[kat] + r.uniform(-.08, .08); y = a + (b - a) * v; L = .0280 - .012 * f + r.uniform(-.003, .004); th = math.radians(66 - 58 * float(sm(0, .8, f)) - 22 * float(sm(.62, 1, f)) + (0, 6, 12)[kat]) + r.uniform(-.24, .24)
+                x1 = min(.0945 - .0025 * (i % 3), x + L * math.cos(th)); y1 = min(y + L * math.sin(th), float(us(x1)) + (.0030, .0055, .0085)[kat]); y1 = max(y1, float(al(x1)) - .0005); e = 1 + r.uniform(-.12, .20)
+                kil(u, [(s * x, y - .001), (s * (x * .55 + x1 * .45), (y + y1) / 2 + .0016), (s * x1, y1)], [h * .80, h * 1.05, h * (1.0 + .12 * (kat == 2))], yaprak(.0058 * e, .40, .42, 1.8, .06), yaprak(.0026, .35, .45, 2, .20), m, 6, 5)
+        for x, y, x1, y1, h in ((.018, .864, .0220, .8880, .0150), (.047, .875, .0570, .8960, .0155), (.070, .876, .0850, .8890, .0150)): kil(u, [(s * x, y), (s * (x * .6 + x1 * .4), (y + y1) / 2 + .002), (s * x1, y1)], [.010, h * .9, h], yaprak(.0036, .45, .4, 1.8, .05), yaprak(.0018, .35, .45, 2, .2), m, 6, 5)   # başına buyruk teller
     return u
 if __name__ == '__main__':
     for ad in sys.argv[1:] or HEP: print(ad, *yaz(ad, HEP[ad]()))
