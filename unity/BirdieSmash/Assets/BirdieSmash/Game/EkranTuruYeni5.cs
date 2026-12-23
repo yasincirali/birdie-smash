@@ -11,6 +11,7 @@ namespace BirdieSmash.Game
 {
     public partial class EkranTuru
     {
+        static readonly string[] Y8_TABLO = { "oyuncak", "oyuncak:kadin", "oyuncak:guclu", "oyuncak:uzun", "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" };
         IEnumerator Yeni5Turu()
         {
             var ui = root.ui; if (ui == null) yield break; var sb = new StringBuilder("=== yenilenen beş skin\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "yeni5.txt"), sb.ToString()); yield return Cek("00_ilk_kare");
