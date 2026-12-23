@@ -38,7 +38,7 @@ namespace BirdieSmash.EditorTools
         // 11 (2026-12-22, yüz mimikleri): şekil anahtarları içe alınır (Sprint yüzü, tool/karakter/sprint/mimik.py); şekil normali alınmaz
         // (katmanlar yüzeyde kayar, taban normali yeter; bellek).
         // 14 (2026-12-22, akıcılık): büyük deri ağlarının sade hâli (uzak model) içe aktarımda üretilir (UzakUret, Editor/AgSade).
-        public override uint GetVersion() { return 16; }
+        public override uint GetVersion() { return 17; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
