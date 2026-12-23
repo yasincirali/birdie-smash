@@ -83,9 +83,47 @@ namespace BirdieSmash.Game
 
         // ---- 3) afiş: üst şerit ile plaka arasındaki boşluğa, dokunun en-boyuyla ----
         VisualElement oynaSahne;
+        // 2026-12-23 (yasin, iPhone ekranı: "Karşılaşma kısmı çok mu yukarıda bir de tüm boyutlardaki telefonlarda düzgün gözükmeli"):
+        // sahnenin boyu USS'te sabit 290 birimdi; altında kalan yer kadar "Diğer modlar" satırı yarım görünüyor, figürler üst şeride
+        // yapışıyordu. Artık ekrandan hesaplanır: sahne, iki mod kartı sekme çubuğunun hemen üstünde bitecek kadar uzar. Yer dar ise
+        // (küçük telefon) en az boyunda durur, o da ana düğmeyi ilk bakıştan düşürüyorsa düğme görünecek kadar kısalır. USS değerleri
+        // ilk yerleşim ve büyük yazı içindir.
+        const float SAHNE_ENAZ = 250, SAHNE_ENAZ_KISA = 180, SAHNE_DIP = 140, SAHNE_ENCOK = 400, SAHNE_RAHAT = 290;
+        // Hesabın girdileri (görüş alanı, sahnenin üstü, alttaki üç satırın sahneye uzaklığı) ekran pikseline yuvarlanmış gelir ve sahnenin
+        // kendi boyuna göre 1 piksel oynar. Boy her yerleşimde yeniden hesaplanınca iki değer arasında gidip geliyor, Oyna dururken her
+        // karede yeniden yerleşiyordu (r714, r729: "Layout update is struggling"). Boy artık yalnız bir girdi yuvarlama payından (2 piksel)
+        // fazla değişince hesaplanır: ekran, güvenli alan, dil ya da alttaki yazı.
+        VisualElement sbSahne; readonly float[] sbOlcu = new float[5];
+        void SahneBoyu(VisualElement sahne)
+        {
+            var c = sahne.parent; var sv = sahne.GetFirstAncestorOfType<ScrollView>();
+            if (K >= 1.35f || !Ayar.antrenman || c == null || sv == null) { sahne.style.minHeight = StyleKeyword.Null; sbSahne = null; return; }
+            float V = sv.contentViewport.layout.height, y0 = sahne.layout.y, y1 = sahne.layout.yMax; if (float.IsNaN(V) || V < 100 || float.IsNaN(y1)) return;
+            int si = c.IndexOf(sahne); VisualElement son = null, ana = null;
+            for (int i = si + 1; i < c.childCount; i++) { var e = c[i]; if (ana == null && (e.ClassListContains("cta") || e.Q(null, "cta") != null || e.Q(null, "dugme--birincil") != null)) ana = e; if (e.ClassListContains("k3-mod-satir")) { son = e; break; } }
+            if (son == null || float.IsNaN(son.layout.yMax)) return;
+            int di = c.IndexOf(son) + 1; bool diger = di < c.childCount && !float.IsNaN(c[di].layout.yMax); if (ana != null && float.IsNaN(ana.layout.yMax)) return;
+            float aSon = son.layout.yMax - y1, aDi = diger ? c[di].layout.yMax - y1 : -1, aAna = ana != null ? ana.layout.yMax - y1 : -1, tam = doc.rootVisualElement.layout.width, pay = 2.05f * (tam > 1 && Screen.width > 0 ? tam / Screen.width : 1);
+            if (sbSahne == sahne && Mathf.Abs(sbOlcu[0] - V) <= pay && Mathf.Abs(sbOlcu[1] - y0) <= pay && Mathf.Abs(sbOlcu[2] - aSon) <= pay && Mathf.Abs(sbOlcu[3] - aDi) <= pay && Mathf.Abs(sbOlcu[4] - aAna) <= pay) return;
+            sbSahne = sahne; sbOlcu[0] = V; sbOlcu[1] = y0; sbOlcu[2] = aSon; sbOlcu[3] = aDi; sbOlcu[4] = aAna;
+            float enaz = Kisa ? SAHNE_ENAZ_KISA : SAHNE_ENAZ, boy = V - y0 - aSon;   // sahnenin altındakilerin boyu sahneye bağlı değil: tek adımda oturur
+            if (diger) { float b2 = V - y0 - aDi - 8; if (b2 >= SAHNE_RAHAT) boy = b2; }   // yer bolsa (iPad) sonraki satır da bütün görünür
+            if (boy < enaz) { boy = enaz; if (ana != null) boy = Mathf.Min(boy, V - y0 - aAna - 8); }
+            boy = Mathf.Round(Mathf.Clamp(boy, SAHNE_DIP, SAHNE_ENCOK)); if (sahne.style.minHeight.keyword != StyleKeyword.Undefined || Mathf.Abs(sahne.style.minHeight.value.value - boy) > .5f) sahne.style.minHeight = boy;
+        }
+        // Ekran turu: sahnenin boyu, ana düğme ve mod kartlarının altı ile sekme çubuğu arasındaki boşluk (birim; eksi = ilk bakışta görünmüyor).
+        public string SahneTani
+        {
+            get
+            {
+                var s = oynaSahne; var sv = s != null ? s.GetFirstAncestorOfType<ScrollView>() : null; if (sv == null || s.parent == null) return "sahne yok"; float V = sv.contentViewport.worldBound.yMax, mod = float.NaN; VisualElement dug = s.parent.Q(null, "cta") ?? s.parent.Q(null, "dugme--birincil");
+                var m = s.parent.Q(null, "k3-mod-satir"); if (m != null) mod = V - m.worldBound.yMax; float ds = dug != null ? V - dug.worldBound.yMax : float.NaN;
+                return "sahne " + s.layout.height.ToString("F0") + " · düğme payı " + ds.ToString("F0") + " · mod kartı payı " + mod.ToString("F0") + (ds < 0 ? " DÜĞME GÖRÜNMÜYOR" : "");
+            }
+        }
         void AfisYerlestir()
         {
-            var sahne = oynaSahne; if (afisImg == null || vsYazi == null || sahne == null || sahne.panel == null || zemin == null) return;
+            var sahne = oynaSahne; if (afisImg == null || sahne == null || sahne.panel == null || zemin == null) return; SahneBoyu(sahne);
             var z = zemin.worldBound; if (float.IsNaN(z.width) || z.width <= 1) return;
             float ustAlt = (ust.resolvedStyle.display == DisplayStyle.None ? z.y : ust.worldBound.yMax) - z.y, plaka = sahne.worldBound.yMax - z.y;
             // Plaka sahnenin altına biner (USS .plaka--sahne eksi üst boşluk): sınır onun gerçek üst kenarı, platformun ön yayı kadar da pay.
@@ -96,10 +134,11 @@ namespace BirdieSmash.Game
             if (K >= 1.35f || A < 120 || float.IsNaN(A))
             {   // büyük yazıda içerik kayar, afiş soluk süs (USS .buyuk-yazi): eski yüzde yerleşimi
                 afisImg.style.left = StyleKeyword.Null; afisImg.style.right = StyleKeyword.Null; afisImg.style.top = StyleKeyword.Null; afisImg.style.width = StyleKeyword.Null; afisImg.style.height = StyleKeyword.Null;
-                vsYazi.style.left = StyleKeyword.Null; vsYazi.style.top = StyleKeyword.Null; vsYazi.style.fontSize = StyleKeyword.Null; if (rzOlcek != 0) { rzOlcek = 0; if (afisZemin != null) afisZemin.MarkDirtyRepaint(); } return;
+                if (rzOlcek != 0) { rzOlcek = 0; if (afisZemin != null) afisZemin.MarkDirtyRepaint(); } return;
             }
             asp = 640f / 748f;   // ölçek kutusu: figür boyu bu kutunun yüksekliğinden (eski yerleşimle aynı)
-            float h = A / (1 - AFIS_ALT_PAY), w = h * asp; if (w > z.width) { w = z.width; h = w / asp; }
+            // 2026-12-23: üst şeridin altında nefes payı; figürler ve tüy top şeride yapışmaz.
+            float nefes = Mathf.Clamp(.08f * A, 8, 24), h = (A - nefes) / (1 - AFIS_ALT_PAY), w = h * asp; if (w > z.width) { w = z.width; h = w / asp; }
             float ust_ = plaka - (1 - AFIS_ALT_PAY) * h;
             // 2026-12-01 inceleme (fikir 02:06 #1, r333 neon Oyna: iki oyuncunun ayakkabısı ve dizden aşağısı plakanın arkasında;
             // yasin 26 Kas "rakip de bizim karakterimiz de full gözükmeli"). Hazır duruşta ayak çizgisi yorumdaki ~%28'in altında,
@@ -113,16 +152,14 @@ namespace BirdieSmash.Game
             if (root.afis != null)
             {   // RT kutunun ekran pikseli boyunda (panel birimi × ekran/panel oranı)
                 float pp = doc.rootVisualElement.layout.width > 1 ? Screen.width / doc.rootVisualElement.layout.width : 1;
-                root.afis.Cozunurluk(H * pp, w / H); root.afis.UstPay(ek / h); root.afis.UstSinir = 1 - Mathf.Clamp01((ustAlt - ust_) / H); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;
+                root.afis.Cozunurluk(H * pp, w / H); root.afis.UstPay(ek / h); root.afis.UstSinir = 1 - Mathf.Clamp01((ustAlt + 6 - ust_) / H); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;
             }
-            // Zemin kutuyla aynı dikdörtgeni paylaşır; ölçüler ölçek kutusundan (h). VS figürlerin arkasında, baş hizasında; boyu
-            // figürle büyür. Yazı kendi ortasından konur (USS translate -50% -50%).
+            // Zemin kutuyla aynı dikdörtgeni paylaşır; ölçüler ölçek kutusundan (h).
             if (afisZemin != null)
             {
                 afisZemin.style.left = sol; afisZemin.style.top = ust_; afisZemin.style.width = w; afisZemin.style.height = H;
                 if (Mathf.Abs(rzUst - ek) > .5f || Mathf.Abs(rzOlcek - h) > .5f || Mathf.Abs(rzTepe - (ustAlt - ust_)) > .5f) { rzUst = ek; rzOlcek = h; rzTepe = ustAlt - ust_; afisZemin.MarkDirtyRepaint(); }
             }
-            vsYazi.style.left = sol + w / 2; vsYazi.style.top = ust_ + ek + .27f * h; vsYazi.style.fontSize = Mathf.Round(.4f * h);
         }
 
         // ---- 4) alt sayfanın birincil eylemi: kaydırmanın dışında, dipte sabit ----
@@ -171,7 +208,7 @@ namespace BirdieSmash.Game
                         // harf harf böler; yükseklik sığdığı için "kesik" yakalamıyordu.
                         if (l.resolvedStyle.whiteSpace != WhiteSpace.NoWrap)
                         {
-                            string uzun = ""; foreach (var sz in l.text.Split(' ', '\n')) if (sz.Length > uzun.Length) uzun = sz;
+                            string uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz;   // 2026-12-23: Tayca U+200B ve tire de sözcük sınırı (SozcukSigdir ile aynı)
                             if (uzun.Length > 1) { var mw = l.MeasureTextSize(uzun, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); if (mw.x > cw + 2) Sorun(sb, ref sorun, "sözcük bölünüyor \"" + uzun + "\" " + mw.x.ToString("F0") + ">" + cw.ToString("F0"), Ad(v), r); }
                         }
                     }

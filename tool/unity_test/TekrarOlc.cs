@@ -1,6 +1,7 @@
 // Sayı tekrarı kurgusunun ölçümü ve önizleme kaydı (2026-12-22, Core/TekrarKurgu). Bot maçları oynar; tekrar tetikleyen her sayıda
 // kurguyu kurar ve denetler. Unity gerekmez:
 //   mcs -out:/tmp/tekrar.exe tool/unity_test/TekrarOlc.cs unity/BirdieSmash/Assets/BirdieSmash/Core/*.cs && mono /tmp/tekrar.exe [json klasörü]
+//   mono /tmp/tekrar.exe say [maç]   her maç uzunluğunda maç başına kaç tekrar çıkıyor (TekrarKurgu.Olur; eski kural yanında)
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -53,13 +54,7 @@ static class TekrarOlc
             var f = new List<Fr>(); float clk = 0, tV = -1; string vur = null; An bek = null, syn = null; List<PathPt> yol = null; int guard = 0; const float dt = 1 / 60f; V son = new V();
             while (!M.over && guard++ < 60 * 1500)
             {
-                if (M.s == null && M.server == "me" && M.wait <= 0 && !M.between && M.svPending == null && rng.NextDouble() < .05)
-                { double u = rng.NextDouble(); if (u < .5) M.SwipeServe((float)(rng.NextDouble() * 60 - 30), -60, .6f); else if (u < .75) M.SwipeServe(0, -70, 1.6f); else M.SwipeServe((float)(rng.NextDouble() * 120 - 60), -200, 1.8f); }
-                Reach R; if (M.ReachInfo(out R) && rng.NextDouble() < .14)
-                {
-                    double k = rng.NextDouble(); float sp = R.over ? (k < .6 ? 2.3f : k < .8 ? 1.25f : .6f) : (k < .3 ? 2.0f : k < .7 ? 1.2f : .6f);
-                    M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 220 - 110), dy = -(float)(120 + rng.NextDouble() * 150), speed = sp, R = 52, dist = (float)(rng.NextDouble() * 25), side = 1 });
-                }
+                Oyna(M);
                 M.Update(dt); clk += dt;
                 foreach (var e in M.events)
                 {
@@ -186,9 +181,48 @@ static class TekrarOlc
             } }
         Console.WriteLine("maç sonu: " + n + " durum · engele en yakın " + F(en) + " m (" + ad + ") · .12 m'den yakın " + kot + " · özneyi kesen " + kes + " · baş/ayak kadraj dışı " + dis + " · kesmede en az açı farkı " + F(fark) + "° (" + farkYer + ", " + dar + " yer) · en geniş tv " + F(yaTv));
     }
+    // Maç başına tekrar sayısı: aynı bot maçlarında eski (3 tavan, 3 ara, uzun ralli muaf) ve yeni kural. Kurallar bozulursa 1 döner.
+    static int Say(int mac)
+    {
+        int hata = 0; Console.WriteLine("hedef · maç · ort. toplam sayı · uygun sayı/maç · tekrar/maç eski → yeni · en çok eski → yeni · tekrarsız maç eski → yeni · en kısa ara eski → yeni");
+        foreach (int hedef in new[] { 5, 7, 11, 15, 21 })
+        {
+            int top = 0, uygun = 0, bitti = 0; var es = new List<int>(); var ye = new List<int>(); int esAra = 99, yeAra = 99;
+            for (int seed = 1; seed <= mac; seed++)
+            {
+                var M = new Match(seed, new MatchOptions { easy = seed % 3 != 0, target = hedef, stil = Match.STIL[Match.STIL_SIRA[seed % 3]], saha = "salon", bestRally = 99 });
+                int e0 = 0, y0 = 0, eS = -99, yS = -99, guard = 0;
+                while (!M.over && guard++ < 60 * 1500)
+                {
+                    Oyna(M); M.Update(1 / 60f);
+                    foreach (var e in M.events) if (e.kind == Ev.Point && e.who == "me" && !M.matchDone)
+                    {
+                        bool sm = M.s != null && M.s.from == "me" && (M.s.type == "smash" || M.s.type == "jump"); int r = (int)e.k, no = M.sc[0] + M.sc[1]; if (sm || r >= 12) uygun++;
+                        if ((sm || r >= 12) && e0 < 3 && (r >= 12 || no - eS >= 3)) { if (e0 > 0) esAra = Math.Min(esAra, no - eS); e0++; eS = no; }
+                        if (TekrarKurgu.Olur(sm, r, hedef, y0, no, yS)) { if (y0 > 0) yeAra = Math.Min(yeAra, no - yS); y0++; yS = no; }
+                    }
+                    M.events.Clear();
+                }
+                if (M.over) bitti++; top += M.sc[0] + M.sc[1]; es.Add(e0); ye.Add(y0); if (y0 > TekrarKurgu.Tavan(hedef)) hata++;
+            }
+            if (yeAra < TekrarKurgu.ARA) hata++;
+            Console.WriteLine(hedef + " · " + bitti + "/" + mac + " · " + F(top / (float)mac) + " · " + F(uygun / (float)mac) + " · " + F((float)es.Average()) + " → " + F((float)ye.Average()) + " · " + es.Max() + " → " + ye.Max() + " · " + es.Count(q => q == 0) + " → " + ye.Count(q => q == 0) + " · " + (esAra == 99 ? "-" : esAra.ToString()) + " → " + (yeAra == 99 ? "-" : yeAra.ToString()));
+        }
+        Console.WriteLine(hata == 0 ? "TAMAM" : "HATA " + hata); return hata == 0 ? 0 : 1;
+    }
+    static void Oyna(Match M)
+    {
+        if (M.s == null && M.server == "me" && M.wait <= 0 && !M.between && M.svPending == null && rng.NextDouble() < .05)
+        { double u = rng.NextDouble(); if (u < .5) M.SwipeServe((float)(rng.NextDouble() * 60 - 30), -60, .6f); else if (u < .75) M.SwipeServe(0, -70, 1.6f); else M.SwipeServe((float)(rng.NextDouble() * 120 - 60), -200, 1.8f); }
+        Reach R; if (M.ReachInfo(out R) && rng.NextDouble() < .14)
+        {
+            double k = rng.NextDouble(); float sp = R.over ? (k < .6 ? 2.3f : k < .8 ? 1.25f : .6f) : (k < .3 ? 2.0f : k < .7 ? 1.2f : .6f);
+            M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 220 - 110), dy = -(float)(120 + rng.NextDouble() * 150), speed = sp, R = 52, dist = (float)(rng.NextDouble() * 25), side = 1 });
+        }
+    }
     static int Main(string[] args)
     {
-        Console.OutputEncoding = new UTF8Encoding(false);
+        Console.OutputEncoding = new UTF8Encoding(false); if (args.Length > 0 && args[0] == "say") return Say(args.Length > 1 ? int.Parse(args[1]) : 60);
         var L = Topla(args.Length > 1 ? int.Parse(args[1]) : 12);
         Console.WriteLine("aday sayı: " + L.Count);
         foreach (var g in L.GroupBy(a => Kur(a, .462f).tur).OrderBy(g => g.Key)) { var d = g.Select(a => Kur(a, .462f).sure).ToList(); Console.WriteLine(g.Key + ": " + g.Count() + " · süre ort " + F(d.Average()) + " en çok " + F(d.Max()) + " · vuruş " + string.Join(" ", g.GroupBy(a => a.vurus).Select(q => q.Key + ":" + q.Count()))); }
