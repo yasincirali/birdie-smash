@@ -29,6 +29,10 @@ jobs:
       - name: Rakip raketi kordaj kapısı
         run: python3 tool/kordaj_kapi.py
 
+      # 2026-12-23: vuruş kliplerinde raket, oyunun temas karesinde doğru yerde mi (çevrimdışı hesap yarım kare kaymıştı)
+      - name: Temas karesi kapısı
+        run: python3 -c 'import numpy' || python3 -m pip install -q --break-system-packages numpy; python3 tool/temas_kapi.py
+
   # Unity'siz C# derleme kapısı (29 Kas): TestFlight'ı kıran ad çakışması/sözdizimi hatası PR'da kırmızı olsun.
   # Roslyn + Unity modül başvuru DLL'leri; bilinen paket/API farkları tool/unity_test/derleme/derleme_taban.txt'de.
   unity_csharp_derleme:

@@ -236,6 +236,8 @@ gezinme ve açılır panel, Brawl Stars iri simge ve bölmeli yerleşim, Apple H
    `sekme` (alt gezinme), `geri` (geri, alt sayfa kapanışı), `kilit` (pasif/kilitli; hata vızıltısı değil), `kaydir`
    (giyilen parça), `odul` (satın alma, seviye, tur mührü). Sesler sentezlenir, önbellekte durur, açılışta ısıtılır; düzey
    oyun içi vuruşların altında. Yeni dokunulur öğe kendi sesini bu listeden alır, yeni bip yazılmaz.
+   23 Aralık 2026 (yasin "bu ikiliyi kullanalım durumlara göre"): varsayılan paket iki hazır sesten çalar. Button 1 = düğme, sekme, geri,
+   anahtar, kilit; Button 14 = birincil düğme, satın alma, ödül. Dosyalar depoda durmaz (lisans), derlemede `UI_SES_PAKETI` sırrından açılır.
 6. **Basılabilir her şey tıknaz** (22 Kasım 2026 Stadyum Pop, §8). Düğme, çip, ikon düğmesi ve sekme: 2 pt mürekkep kontur,
    alt kenar 4 pt (birincil 5, büyük Oyna 6); basınca 1–2 pt aşağı oturur. Birincil sarı dolgu + mürekkep yazı, ikincil
    lacivert-mavi + beyaz yazı. Kart konturusuz kalır: basılabilir olanla olmayan biçimden ayrılır.

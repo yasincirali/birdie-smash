@@ -185,7 +185,7 @@ namespace BirdieSmash.Game
         public void Isit()
         {
             isitSira.Clear();   // tel/raket değişip yeniden istenirse sıra ikilenmesin
-            foreach (var u in UI_TURLER) { string uu = u; isitSira.Enqueue(() => UiKlip(uu)); }   // 2026-11-22: ilk menü dokunuşunda sentez takılması olmasın
+            foreach (var u in UI_TURLER) { string uu = u; isitSira.Enqueue(() => UiIsit(uu)); }   // 2026-11-22: ilk menü dokunuşunda sentez takılması olmasın
             Sira("clear", "good", false, false, true, false); Sira("drop", "good", false, false, true, false);
             foreach (var t in HITMIX.Keys) foreach (var q in new[] { "good", "perfect", "poor" }) { string tt = t, qq = q; Sira(tt, qq, false, false, false, false); }
             Sira("smash", "perfect", false, true, false, false); Sira("smash", "good", false, true, false, false);
@@ -514,7 +514,7 @@ namespace BirdieSmash.Game
         public void AkisSondu() { Arpej(784, new[] { 0, -5 }, .16f, .028f, .09f); }   // Akış arpejinin tersi, kısık: ceza değil, "söndü" (2026-11-06)
         public void Gorev() { Arpej(660, new[] { 0, 4, 7, 12, 16 }, .18f, .05f, .07f); }
         public void OgrTamam() { Arpej(660, new[] { 0, 4, 7 }, .14f, .05f, .06f); }
-        public void Yukselt() { Arpej(523, new[] { 0, 4, 7, 12 }, .14f, .05f, .06f); }
+        public void Yukselt() { if (UiYeni("al") != null) { UiSes("al"); return; } Arpej(523, new[] { 0, 4, 7, 12 }, .14f, .05f, .06f); }
         // Tekrar kurgusu (2026-12-22): silme geçişinin hışırtısı ve temasın yavaşlatılmış (kalın) vuruş sesi. Vuruş aynı kayıttan çalar.
         public void TekrarGecis() { src.PlayOneShot(Bir("silme", s => s.NoiseSweep(0, .34f, 500, 2600, 1.1f, .11f, true, u => Mathf.Sin(Mathf.PI * u)), .36f)); }
         public void TekrarVurus(string type)
@@ -530,7 +530,7 @@ namespace BirdieSmash.Game
         // odul = satın alma/ödül (üç nota). pop ve sec ±%3 perde: art arda dokunuş robot gibi tekrarlamasın. Düzey oyun içi vuruşların
         // altında (en yüksek tepe bas .14; Tik .04 idi). Sessiz ayarı AudioListener'dan (GameRoot), ayrı kontrol gerekmez.
         AudioSource uiSrc;
-        public static readonly string[] UI_TURLER = { "pop", "bas", "sec", "sekme", "geri", "kilit", "kaydir", "odul" };
+        public static readonly string[] UI_TURLER = { "pop", "bas", "sec", "sekme", "geri", "kilit", "kaydir", "odul", "ac", "kapa", "al" };   // 22 Aralık: ac/kapa = anahtar, al = satın alma (Yukselt)
         // Düğme sesi paketi (2026-11-22, yasin: "tuşlar sesli olmalı, ses modunda o sesi de özel seçmek istiyorum"). Ayarlar >
         // "Düğme sesi" satırı Ayar.dugmeSes'i döndürür, her dokunuşta seçilen paketin bas sesi önizlenir. 0 Tüy = ilk tarif (aşağıda),
         // diğerleri aynı sekiz türü tek bir tını ailesiyle çalar (tür perdeyi ve nota sayısını belirler, paket tınıyı). Kayıt yok,
@@ -541,9 +541,56 @@ namespace BirdieSmash.Game
         public void UiSes(string tur)
         {
             if (uiSrc == null) { Tik(); return; }
-            if (Ayar.dugmeSes == PAKETLER.Length - 1 && tur != "odul") return;
+            if (Ayar.dugmeSes == PAKETLER.Length - 1 && tur != "odul" && tur != "al") return;
+            var v = UiYeni(tur);
+            if (v != null)
+            {
+                if (tur == uiSonTur && Time.unscaledTime - uiSonT < .03f) return;   // iki parmak aynı anda: tek vuruş, üst üste binip patlamaz
+                float kaz = (tur == "al" || tur == "odul") && uiSonTur == "bas" && Time.unscaledTime - uiSonT < .3f ? .6f : 1;   // büyük düğmenin kuyruğuna biner: toplam kırpılmasın
+                uiSonTur = tur; uiSonT = Time.unscaledTime;
+                uiSrc.pitch = 1; uiSrc.PlayOneShot(v, kaz); return;   // sesin perdesi var (do), menü müziğiyle aynı tonda kalsın diye rastgele kaydırılmaz
+            }
             uiSrc.pitch = tur == "pop" || tur == "sec" ? 1 + (float)(rnd.NextDouble() - .5) * .06f : 1;
             uiSrc.PlayOneShot(UiKlip(tur));
+        }
+        // 2026-12-23 (yasin: "bu ikiliyi kullanalım durumlara göre"): varsayılan paketin (0) dokunuşları hazır iki sesten, Pixabay
+        // Button 1 (gündelik dokunuş) ve Button 14 (büyük düğme, satın alma, ödül). Lisans sesin tek başına dağıtılmasını yasaklıyor,
+        // depo herkese açık: dosyalar burada durmaz, derlemede UI_SES_PAKETI sırrından Resources/ses/ui_*.wav olarak açılır
+        // (tool/ses/ui_ses_ac.sh). Paket yoksa UiYeni null döner ve menü eski sentezle, eski türlerle çalar.
+        // Her tür = kaynak dosya + yarım ton + kazanç; klip bir kez kurulur (AudioSource.pitch çalan kuyruğu da kaydırırdı).
+        // Kazançlar telefon hoparlörü süzgecinden geçen düzeye göre: düğme -28,5, sekme -31, büyük düğme -29 dB, müzik -39/-31.
+        static readonly Dictionary<string, (string ad, int yt, float kaz)> UI_ROL = new Dictionary<string, (string ad, int yt, float kaz)> {
+            { "pop", ("ui_dugme", 0, .341f) }, { "sekme", ("ui_kisa", 2, .215f) }, { "sec", ("ui_kisa", 2, .215f) }, { "geri", ("ui_kisa", -3, .358f) },
+            { "ac", ("ui_kisa", 5, .182f) }, { "kapa", ("ui_kisa", -2, .3f) }, { "kaydir", ("ui_dugme", 7, .194f) }, { "kilit", ("ui_kisa", -5, .267f) },
+            { "bas", ("ui_buyuk", 0, 1) }, { "al", ("ui_buyuk", 2, .911f) }, { "odul", ("ui_buyuk", 7, .519f) } };
+        string uiSonTur; float uiSonT = -1; readonly Dictionary<string, AudioClip> uiRol = new Dictionary<string, AudioClip>();
+        // Anahtar kendi aç/kapa sesini yalnız yeni ses varken alır (UiKok.UiSesTuru).
+        public bool UiYeniVar { get { return Ayar.dugmeSes == 0 && UiRol("pop") != null; } }
+        AudioClip UiYeni(string tur) { return Ayar.dugmeSes == 0 || Ayar.dugmeSes == PAKETLER.Length - 1 && (tur == "odul" || tur == "al") ? UiRol(tur) : null; }
+        AudioClip UiRol(string tur)
+        {
+            AudioClip c; if (uiRol.TryGetValue(tur, out c)) return c;
+            (string ad, int yt, float kaz) r; var k = UI_ROL.TryGetValue(tur, out r) ? Kayit(r.ad) : null;
+            if (k != null && k[0].channels == 1)
+            {
+                var x = new float[k[0].samples];
+                if (k[0].GetData(x, 0))
+                {
+                    float h = Mathf.Pow(2, r.yt / 12f); var y = new float[(int)(x.Length / h)];
+                    for (int i = 0; i < y.Length; i++) { float t = i * h; int j = Mathf.Min((int)t, x.Length - 1), j2 = Mathf.Min(j + 1, x.Length - 1); y[i] = Mathf.Lerp(x[j], x[j2], t - j) * r.kaz; }
+                    c = AudioClip.Create("ui_rol_" + tur, y.Length, 1, k[0].frequency, false); c.SetData(y, 0);
+                }
+            }
+            uiRol[tur] = c; return c;
+        }
+        // Tanı satırı (Kalite.Tani, ekran turu raporu): paket açıldı mı, içe aktarma ayarı tuttu mu.
+        public static string UiTani = "-";
+        void UiIsit(string tur)
+        {
+            var v = UiYeni(tur); if (v == null && tur != "al" && tur != "ac" && tur != "kapa") UiKlip(tur);
+            if (tur != "bas") return;
+            int n = 0; foreach (var ad in new[] { "ui_dugme", "ui_kisa", "ui_buyuk" }) { var k = Kayit(ad); if (k != null) n += k.Length; }
+            UiTani = v == null ? "sentez" : n + " dosya " + Mathf.RoundToInt(v.length * 1000) + " ms " + v.frequency + " Hz " + v.loadState;
         }
         AudioClip UiKlip(string tur)
         {

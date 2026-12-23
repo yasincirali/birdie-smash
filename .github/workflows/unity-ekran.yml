@@ -30,6 +30,13 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
           df -h /
 
+      # Menü tıklama sesleri (2026-12-23): Pixabay lisansı sesin tek başına dağıtılmasını yasaklıyor, depo herkese açık; dosyalar
+      # UI_SES_PAKETI sırrından açılır. Sır yoksa adım boş geçer, menü eski sentez sesiyle derlenir. Önbellek anahtarından önce.
+      - name: Menü tıklama sesi (sır varsa)
+        env:
+          UI_SES_PAKETI: ${{ secrets.UI_SES_PAKETI }}
+        run: bash tool/ses/ui_ses_ac.sh unity/BirdieSmash/Assets/Resources/ses
+
       # restore/save ayrı: sonraki adım kırılsa da (ilk derleme ~33 dk) önbellek kaydedilsin.
       - name: Unity Library önbelleği (geri yükle)
         uses: actions/cache/restore@v4
@@ -79,10 +86,13 @@ jobs:
           # 2026-11-12: tur r151'de 1875 sn sürdü; r152 ve r154 2400 sn sınırında kesildi (son bölümler ve perf satırları yazılmadı). Sınır 3300 sn.
           # 2026-11-12 kısa tur: `ekran/kisa-*` dalı yalnız Dolap vitrinini çeker (EkranTuru kip "dolap"); tam tur 90 dk iş sınırını aşıyordu.
           # 2026-11-13 görsel kısa tur: `ekran/kisa-gorsel-*` klip şeritleri (oyuncak), file çarpması ve Oyna afişi (EkranTuru kip "gorsel").
-          KIP=""; case "$GITHUB_REF_NAME" in ekran/kisa-yazi-*) KIP="-bskip yazi";; ekran/kisa-gorsel-*) KIP="-bskip gorsel";; ekran/kisa-saha-*) KIP="-bskip saha";; ekran/kisa-reklam-*) KIP="-bskip reklam";; ekran/kisa-sonsuz-*) KIP="-bskip sonsuz";; ekran/kisa-kordaj-*) KIP="-bskip kordaj";; ekran/kisa-koleksiyon-*) KIP="-bskip koleksiyon";; ekran/kisa-sandik-*) KIP="-bskip sandik";; ekran/kisa-ustalik-*) KIP="-bskip ustalik";; ekran/kisa-karne-*) KIP="-bskip karne";; ekran/kisa-sonislem-*) KIP="-bskip sonislem";; ekran/kisa-hud-*) KIP="-bskip hud";; ekran/kisa-dalga-*) KIP="-bskip dalga";; ekran/kisa-yuz-*) KIP="-bskip yuz";; ekran/kisa-spin-*) KIP="-bskip spin";; ekran/kisa-tekrar-*) KIP="-bskip tekrar";; ekran/kisa-menu-*) KIP="-bskip menu";; ekran/kisa-kahraman-*) KIP="-bskip kahraman";; ekran/kisa-perf-*) KIP="-bskip perf";; ekran/kisa-sac-*) KIP="-bskip sac";; ekran/kisa-courtpop-*) KIP="-bskip courtpop";; ekran/kisa-muzik-*) KIP="-bskip muzik";; ekran/kisa-*) KIP="-bskip dolap";; esac
+          KIP=""; case "$GITHUB_REF_NAME" in ekran/kisa-yazi-*) KIP="-bskip yazi";; ekran/kisa-gorsel-*) KIP="-bskip gorsel";; ekran/kisa-saha-*) KIP="-bskip saha";; ekran/kisa-reklam-*) KIP="-bskip reklam";; ekran/kisa-sonsuz-*) KIP="-bskip sonsuz";; ekran/kisa-kordaj-*) KIP="-bskip kordaj";; ekran/kisa-koleksiyon-*) KIP="-bskip koleksiyon";; ekran/kisa-sandik-*) KIP="-bskip sandik";; ekran/kisa-ustalik-*) KIP="-bskip ustalik";; ekran/kisa-karne-*) KIP="-bskip karne";; ekran/kisa-sonislem-*) KIP="-bskip sonislem";; ekran/kisa-hud-*) KIP="-bskip hud";; ekran/kisa-dalga-*) KIP="-bskip dalga";; ekran/kisa-yuz-*) KIP="-bskip yuz";; ekran/kisa-spin-*) KIP="-bskip spin";; ekran/kisa-tekrar-*) KIP="-bskip tekrar";; ekran/kisa-menu-*) KIP="-bskip menu";; ekran/kisa-kahraman-*) KIP="-bskip kahraman";; ekran/kisa-perf-*) KIP="-bskip perf";; ekran/kisa-sac-*) KIP="-bskip sac";; ekran/kisa-courtpop-*) KIP="-bskip courtpop";; ekran/kisa-rekabet-*) KIP="-bskip rekabet";; ekran/kisa-rekabetvideo-*) KIP="-bskip rekabetvideo";; ekran/kisa-ten-*) KIP="-bskip ten";; ekran/kisa-kahu-*) KIP="-bskip kahu";; ekran/kisa-titreme-*) KIP="-bskip titreme";; ekran/kisa-muzik-*) KIP="-bskip muzik";; ekran/kisa-*) KIP="-bskip dolap";; esac
           # 2026-12-17: kordaj turu 8 faz (takip üç kamerada + halka), 3300 sn sınırına dayanıyordu; sınır 4200 sn.
+          case "$GITHUB_REF_NAME" in ekran/kisa-sirt-*) KIP="-bskip sirt";; esac   # 2026-12-22: pelerin, kanat, sırt eşyaları (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-anatomi-*) KIP="-bskip anatomi";; esac   # 2026-12-22: uçlar, boyunlar, ayakkabılar (EkranTuruAnatomi.cs)
-          timeout 4200 xvfb-run -a -s "-screen 0 800x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            case "$GITHUB_REF_NAME" in ekran/kisa-uzak-*) KIP="-bskip uzak";; esac   # 2026-12-22: uzak model tam/sade (EkranTuruPerf.cs)
+          XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-titreme-*) XS="1300x2700";; esac   # 2026-12-22: titreme ölçümü telefon pikseli ölçeklerinde (1206×2622 pencere)
+          timeout 4200 xvfb-run -a -s "-screen 0 ${XS}x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -bsekran "$RUNNER_TEMP/ekran" $KIP &
           # Takılma tanısı: 150 sn sonra hâlâ ilk karelerdeyse yığın dökümü (gdb, tüm iş parçacıkları).
           sleep 150
@@ -121,15 +131,23 @@ jobs:
         if: always()
         run: |
           git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"
-          # Ayrı çalışma ağacı: Unity'nin değiştirdiği dosyalar (manifest, ProjectVersion) checkout'u bozmasın.
-          git fetch origin ekran-sonuc
-          W="$RUNNER_TEMP/sonuc"; git worktree add -B ekran-sonuc "$W" origin/ekran-sonuc
-          D="r${{ github.run_number }}"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
+          # 2026-12-23: dalın bütün geçmişi ve eski kareleri indirilip çalışma ağacına açılıyordu (7-12 dk). Artık yalnız son commit'in
+          # klasör listesi çekilir (sığ, kareler hariç); kendi rN klasörü ayrı bir index'te eklenip üstüne commit edilir. Eski klasörler
+          # ve geçmiş aynen kalır: zorla itme yok, itme yalnız ileri sarar.
+          # Aynı anda biten turlar (2026-11-21, r227/r229): itme reddedilirse güncel uç yeniden çekilir, aynı klasör onun üstüne yazılır.
+          D="r${{ github.run_number }}"; W="$RUNNER_TEMP/sonuc"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
           echo "${{ github.sha }}" > "$W/$D/sha.txt"
-          cd "$W" && git add "$D" && git commit -qm "ekran $D (${{ github.sha }})"
-          # 2026-11-21: iki tur aynı anda bitince ikincinin push'u "fetch first" ile reddedildi, kareler kayboldu (r227/r229 sırası).
-          # Her koşu yalnız kendi rN klasörünü yazar: üstüne almak çakışmasızdır.
-          for i in 1 2 3 4 5; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc; done
+          export GIT_INDEX_FILE="$RUNNER_TEMP/sonuc.index"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git fetch -q --no-tags --depth=1 --filter=blob:none origin ekran-sonuc; then
+              UC=$(git rev-parse FETCH_HEAD); rm -f "$GIT_INDEX_FILE"; git read-tree "$UC"
+              git --work-tree="$W" add -f -A -- ":/$D"
+              C=$(git commit-tree "$(git write-tree --missing-ok)" -p "$UC" -m "ekran $D (${{ github.sha }})")
+              if git push -q origin "$C:refs/heads/ekran-sonuc"; then echo "ekran-sonuc/$D yazıldı (deneme $i)"; exit 0; fi
+            fi
+            sleep $((i * 3 + RANDOM % 5))
+          done
+          echo "::error::ekran-sonuc/$D yazılamadı"; exit 1
 
       # 2026-11-10 yazı taşma kapısı (tool/yazi_tasma_kapi.py): sonuçlar dala yazıldıktan sonra; sayı tavanı geçerse iş kırmızı.
       - name: yazı taşma kapısı

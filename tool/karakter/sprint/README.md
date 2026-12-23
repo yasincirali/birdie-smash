@@ -61,3 +61,21 @@ python3 -I tool/karakter/sprint/tip_sac.py <TIP.fbx> /tmp/sp/oyuncak.fbx /tmp/sp
   (erkekle aynı sonuç, kemik farkı 0).
 - `carpisma.json` `oyuncak_kadin` yeniden ölçüldü; bant ölçüsü erkekle aynı (kafatası değişmedi); boy .87 (eski kadın tipi gibi).
   Yüz ön yüzeyi 6–7 mm geride: Aksesuar göz kapağı ve ağız z'si buna göre.
+
+## Yüz mimikleri (2026-12-22, yasin: "Animasyon fizik atmosfer ve mimikler gerçekçi ve eğlenceli olmalı", "Göz kapaklarının da mükemmel gözükmesi gerek her açıdan hareketleri de garip durmamalı")
+
+```bash
+python3 -I tool/karakter/sprint/mimik.py <işlenmemiş oyuncak.fbx> oyuncak_govde.png <Resources/karakter/oyuncak.fbx> /tmp/rapor.json   # kadın için oyuncak_kadin
+```
+- Girdi her zaman şekil anahtarı eklenmemiş FBX olmalı (eski koyu ağız ve diş adaları ölçülüp silinir). Model dosyası değişince (anatomi,
+  kalite) betik yeniden çalışır; `<model>_mimik.json` (yüz noktaları) da yeniden yazılır.
+- 21 kanal (Aksesuar.KANAL), kırpan anahtarların ara kareleri (~25/~50/~75). Göz katmanı kapak çizgisinde kırpılır, kirpik ve kaş iner; ağız
+  U/L eğrilerinden ızgara (koyu iç, üst/alt diş, dil). Ofsetler tene 1,2–2,2 mm.
+- **Yüz noktaları (yüz eşyaları için):** `karakter/<model>_mimik.json` yedi noktanın (ust_dudak, alt_dudak, cene, yanak_sol, yanak_sag,
+  kas_sol, kas_sag) mimik çerçevesindeki yerini ve her şekil anahtarındaki kaymasını tutar. Unity'de bu noktalar yüz çerçevesinin
+  (`Aksesuar.YuzSet.kok`) çocuğu `nokta_<ad>` Transform'larıdır; `Aksesuar.Uygula` ağırlıklar değişince yerlerini yazar. Bir eşya
+  `PlayerView.YuzaBagla(parca, "ust_dudak")` (ya da `Aksesuar.YuzaBagla(yuzSet, parca, nokta)`) ile bağlanır: dünya pozu korunur, sonra
+  nokta ile kayar (bıyık üst dudağa, sakal çeneye, yanak boyası yanağa, kaş üstü eşya kaşa). Gözlük bağlanmaz (burun kökü oynamaz). Noktanın yeri bir kaç mm tenin altında olabilir; eşya kendi
+  yerinde kalır, nokta yalnız kaymayı taşır.
+  Mimik çerçevesinin merkezi Unity'de bas__isaret kökeninde değil; Aksesuar'ın Unity karelerinden ayarlı GOZ/AGIZ değerlerinden çözüldü
+  (Blender (0, -.021, .873)), ekran turu `mimik_*_nokta_*` karelerinde noktalarda kırmızı küre var.
