@@ -123,11 +123,10 @@ namespace BirdieSmash.Game
             {
                 yield return Cek("00_ilk_kare"); var vs = new[] { "smash", "jump", "clear", "bh_arka_smash" };
                 yield return KlipSeritleri("oyuncak", vs, 10);
-                foreach (var t in new[] { "guclu", "uzun" }) yield return KlipSeritleri("oyuncak", vs, 10, t);
-                root.StartMatch(false, false, false); botAcik = false; yield return Bekle(90); seritMac = true;
-                foreach (var t in new[] { null, "guclu", "uzun" }) yield return KlipSeritleri("oyuncak", vs, 10, t);
-                seritMac = false;
-                foreach (var m in new[] { "kedi" }) if (Ayar.ModelVar(m)) yield return KlipSeritleri(m, vs, 10);
+                seritArka = true; var ar = new[] { "idle", "run", "geri_r", "lunge", "smash", "bh_arka_clear" };
+                foreach (var t in new[] { null, "kadin", "guclu", "uzun" }) yield return KlipSeritleri("oyuncak", ar, 8, t);
+                seritArka = false; if (Ayar.ModelVar("robot")) yield return KlipSeritleri("robot", new[] { "smash", "rth" }, 10);
+                { var bb = new StringBuilder("=== boylar\n"); yield return BoyTuru(bb); rap.Append(bb); }
                 if (root.ui != null) { root.AnaMenu(); root.ui.SekmeAc(Sekme.Oyna); }
                 for (int i = 0; i < 3; i++) { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 4) yield return null; yield return Cek("afis_" + i); }
                 File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
