@@ -17,7 +17,7 @@ namespace BirdieSmash.Game
         static int PO, AZ; static float[] R0; class Bas { public float dy; public float[] R; } static Dictionary<string, Bas> baslar; static readonly Dictionary<string, float[]> sprint = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> sacYuk = new Dictionary<string, float[]>(); static readonly Dictionary<string, Mesh> ag = new Dictionary<string, Mesh>(); static readonly Dictionary<string, Material> mal = new Dictionary<string, Material>();
         public static bool Var(string id) { var k = SirtAg.Oku(id); return k != null && k.tur == 5; }
-        internal static void Bosalt(HashSet<string> kal) { SirtAg.Birak(mal, kal); SirtAg.Birak(ag, kal); }   // SirtAg.Bosalt
+        internal static void Bosalt(HashSet<string> kal, HashSet<Texture> doku) { SirtAg.Birak(mal, kal, doku); SirtAg.Birak(ag, kal, doku); }   // SirtAg.Bosalt
 
         // BSH1: beden u8, PO u8, AZ u8, Sprint baş yüzeyi i16/8192 [PO×AZ]; beden başına ad 20, dy f32, yüzey; sonra Sprint saçı (FBX parçası) olan
         // beden u8: ad 20, saç yüksekliği tablosu.
