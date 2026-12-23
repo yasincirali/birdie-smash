@@ -319,16 +319,27 @@ def ibik():      # Tavuk ibiği: kısa akan saç, ortada parlak kırmızı, beş
     X = np.array(X); s.ag(X, np.zeros(X.shape[:2] + (2,)), False, None, duz('#e3262e'), False, ters=True); return s
 
 @sac
-def spagetti():  # Spagetti: başa dolanan makarna telleri, üstünde sos, köfteler ve fesleğen
-    s = Sac(49); M1, M2 = duz('#f6d46e'), duz('#e9bd4e'); r = s.r.random; s.kabuk(cz((0, .22), (40, .22), (62, .02), (80, -.24), (104, -.26), (130, -.5), (180, -.60)), lambda a, t: .06 + .07 * sm(.1, .5, t), mat=duz('#dcae45'), KN=32, RN=6)
-    for i in range(34):  # tepeden sarkan teller
-        a = 40 + 280 * (i + .5) / 34 if i < 28 else -36 + 72 * (i - 28) / 5; y1 = (-.45 - .75 * r()) if i < 28 else .22 + .12 * r(); g = (r() - .5) * 13; q = [P(a + 60 * (r() - .5), 10 + 14 * r(), .16 + .06 * r()), P(a + g, 36, .19 + .06 * r()), P(a - g, 58, .17 + .05 * r())] + ([PY(a + g * .5, -.10, .15 + .05 * r()), PY(a, min(-.3, y1 * .6), .14 + .05 * r()), PY(a - g * .4, y1, .10 + .08 * r())] if i < 28 else [PY(a, y1, .13)])
-        s.tutam(q, .043, .043, None or 'orta', HN=12 if i < 28 else 7, K=5, mat=(M1, M2)[i % 2], alt=1., sivri=.2)
-    for i in range(9):   # tepede dolanan halkalar
-        c = yon(i * 137.5, 12 + 24 * math.sqrt(i / 9)); a = nrm(np.cross(c, [.3, .1, 1])); b = np.cross(c, a); R = .26 + .14 * r(); q = [yuz(nrm(c + (a * math.cos(t) + b * math.sin(t)) * R), .20 + .05 * math.sin(3 * t + i)) for t in np.linspace(0, 5.6, 11)]; s.tutam(q, .043, .043, 'orta', HN=14, K=5, mat=(M1, M2)[i % 2], alt=1., sivri=.2)
-    X = [[P(a, po + (7 * math.sin(a * math.pi / 180 * 5 + 1) if j > 1 else 0), h) for a in np.arange(26) * 360 / 26] for j, (po, h) in enumerate(((38, .16), (35, .245), (24, .30), (10, .31)))]; s.ag(X, np.zeros((4, 26, 2)), True, (P(0, 0, .31), (0, 0)), duz('#d5341f'), False)
-    for a, po, R in ((20, 14, .19), (150, 18, .175), (265, 20, .165)): topak(s, P(a, po, .42), R, duz('#7a3f24'), None, 10, 7, puruz=.06)
-    for a in (75, 110): s.tutam([P(a, 6, .34), P(a, 20, .40), P(a, 34, .36)], yaprak(.10, .4, us=2), .018, 'orta', HN=6, K=6, mat=duz('#3e9b3a'), dis=[0, 1, 0], esnek=False)
+def spagetti():  # Spagetti: başı bütünüyle saran kalın makarna telleri, tepede çatala dolanmış yuva, üstünden akan domates sosu, köfteler, fesleğen (2026-12-23 yeniden)
+    s = Sac(49); r = s.r.random; MK = (duz('#f8d873'), duz('#efc557'), duz('#fbe08a')); c = cz((0, .20), (40, .20), (62, .0), (76, -.30), (100, -.34), (130, -.56), (180, -.66)); s.kabuk(c, lambda a, t: .05 + .05 * sm(.1, .5, t), mat=duz('#d9a63f'), KN=32, RN=6)
+    n = 44   # saran teller: tepeden saç çizgisine, hafif dalgalı, uçları içe kıvrık; alt kat boşlukları kapatır
+    for i in range(n):
+        a = -180 + 360 * (i + .5) / n; on = abs(a) < 58; y1 = float(c(a)) + (.02 if on else .10 if 68 < abs(a) < 104 else -.10 - .16 * r()); g = 7 * (r() - .5); k = i % 3; h = (.10, .145, .12)[k]; A = lambda t: a + g * math.sin(3.1 * t * math.pi + k)
+        q = [P(A(0) + 22, 24, h + .05)]; y0 = P(a, 24)[1]
+        for t in (.28, .52, .76, 1.): q.append(PY(A(t) + 22 * (1 - t) ** 2, y0 + (y1 - y0) * t, h + .015 * math.sin(7 * t + i)))
+        q.append(PY(A(1.) + (5 if i % 2 else -5), y1 - .02, .02)); s.tutam(q, .078, .062, 'orta', HN=9, K=5, mat=MK[k], alt=1., sivri=.15)
+    for kat, (R, y, w) in enumerate(((.74, .93, .085), (.60, 1.06, .085), (.44, 1.17, .08), (.27, 1.25, .075))):   # tepede çatala sarılmış yuva: üst üste daralan halkalar
+        for m in range(2):
+            t = np.linspace(0, 2 * np.pi * 1.02, 19 - 3 * kat); f = m * 2.4 + kat; q = np.stack([(R - .10 * m) * np.sin(t + f), y + .05 * m + .035 * np.sin(3 * t + kat + m), (R - .10 * m) * np.cos(t + f) * 1.04 - .10], -1); s.tutam(q, w, w * .85, 'orta', HN=len(t), K=5, mat=MK[(kat + m) % 3], alt=1., sivri=.05, esnek=False, ham=True, dis=(0, 1, 0))
+    SOS = duz('#d8301c'); KS = 40; AZ = np.arange(KS) * 360 / KS   # sos: tepede yuvarlak, yuvanın dışından damla damla akar
+    DM = ((-20, 1.0, 17), (48, .72, 15), (112, .95, 16), (168, .62, 14), (214, 1.0, 17), (286, .78, 15)); dam = lambda a: .14 + max(b * math.exp(-(((a - m + 180) % 360 - 180) / g) ** 4) for m, b, g in DM)
+    DIS = np.array([(.40, 1.36), (.58, 1.245), (.755, 1.12), (.875, .97), (.915, .80)]); X = [[(R * math.sin(math.radians(a)), y, R * math.cos(math.radians(a)) * 1.04 - .10) for a in AZ] for R, y in ((.10, 1.42), (.26, 1.41))]
+    for k in (.0, .30, .62, .90, 1.0, 1.0):
+        row = []
+        for a in AZ: q = cr(DIS, np.array([dam(a) * k * .92]))[0]; R, y = q - (np.array([.055, .035]) if len(X) == 7 else 0) + (np.array([.022, .01]) if k > .5 and len(X) < 6 else 0); row.append((R * math.sin(math.radians(a)), y, R * math.cos(math.radians(a)) * 1.04 - .10))
+        X.append(row)
+    s.ag(X[::-1], np.zeros((8, KS, 2)), True, ((0, 1.43, -.10), (0, 0)), SOS, esnek=False)
+    for a, R, y, b in ((-38, .29, 1.50, .20), (88, .29, 1.48, .19), (205, .27, 1.49, .20)): A = math.radians(a); topak(s, np.array([R * math.sin(A), y, R * math.cos(A) - .10]), b, duz('#7d4326'), None, 12, 8, puruz=.05)
+    for a, e in ((20, .30), (62, .34), (-8, .26)): A = math.radians(a); d = np.array([math.sin(A), 0, math.cos(A)]); o = np.array([0, 1.60, -.06]); s.tutam([o, o + d * e * .5 + [0, .10, 0], o + d * e * 1.15 + [0, .04, 0]], yaprak(.12, .3, bel=.45, us=2), .020, 'orta', HN=7, K=6, mat=duz('#3fa648'), dis=[0, 1, 0], esnek=False)
     return s
 
 @sac
@@ -360,16 +371,32 @@ def tuy_topuz():  # Tüy top topuzu: topuzun üstünde açılan badminton topu t
     for h, R in ((.17, .172), (.30, .222)): halka(s, o + e * h, e, R, .010, CZ, KN=20, K=4)
     return s
 
+# şimşek biçimli tutam: YOL orta çizgi (alındaki uçtan tepeye), SAT satırlar (boy, sol, sağ); köşeler keskin, kenarlar pahlı. Önü ve arkası
+# aynı: hem karşıdan hem oyunun arka kamerasından şimşek okunur.
+def simsek(s, YOL, SAT, en, kal, mat, yan, egim=.10, dal=12):
+    L = []
+    for (a, l0, r0), (b, l1, r1) in zip(SAT, SAT[1:]): n = max(1, int(round(abs(b - a) * dal))); L += [(a + (b - a) * k / n, l0 + (l1 - l0) * k / n, r0 + (r1 - r0) * k / n) for k in range(n)]
+    L.append(SAT[-1]); YOL = np.array(YOL, float)
+    def nok(t, x, h):
+        t = np.clip(t + egim * x, 0, 1.0); p, q = cr(YOL, np.array([t]))[0], cr(YOL, np.array([min(1, t + .02)]))[0] - cr(YOL, np.array([max(0, t - .02)]))[0]; n = nrm(np.cross([1., 0, 0], q)); n = -n if n[2] < 0 and t < .5 else n
+        return p + np.array([x * en, 0, 0]) + n * h
+    X = []
+    for t, l, r in L:
+        k = kal(t); w = r - l; pa = min(.055 / en, w * .30); X.append([nok(t, x, h) for x, h in ((l, -k * .5), (l, k * .5), (l + pa, k), ((l + r) / 2, k * 1.10), (r - pa, k), (r, k * .5), (r, -k * .5), (r - pa, -k), ((l + r) / 2, -k * 1.10), (l + pa, -k))])
+    X = np.array(X); R = len(L)
+    for sut, m, yer in (((0, 1, 2), yan, 'orta'), ((2, 3, 4), mat, 'acik'), ((4, 5, 6, 7), yan, 'orta'), ((7, 8, 9), mat, 'acik'), ((9, 0), yan, 'orta')):
+        n = len(sut); s.ag(X[:, sut], [[uvyer(yer, .15 + .7 * q, t) for q in np.linspace(0, 1, n)] for t, _, _ in L], False, None, m, esnek=False)
+    c = X[-1].mean(0); g = np.concatenate([X[-1], X[-1][:1]]); s.ag(np.stack([g, np.repeat(c[None], 11, 0)]), np.array([[uvyer('orta', k / 10, .5) for k in range(11)]] * 2), False, None, yan, esnek=False)
+
 @sac
-def yildirim():  # Yıldırım perçem: önden göğe çıkan şimşek biçimli kalın perçem
-    s = Sac(57); taban(s); c = P(0, 38, 0)
-    Z = np.array([(-.02, -.14), (.10, .52), (-.30, .66), (.12, 1.50)]); GL = [(.34, .32), (.30, .25), (.24, .29), (.27, .0)]   # keskin köşeli şimşek: iki geniş kırık, sivri uç
-    for kat, (dz, o, d, y) in enumerate(((0, 1., .085, 'orta'), (.07, .62, .06, 'acik'))):
-        q, w = [], []
-        for a in range(3):
-            for t in (0, .06, .5, .94) + ((1.,) if a == 2 else ()): v = Z[a] * (1 - t) + Z[a + 1] * t; q.append(c + np.array([v[0], v[1], .10 * v[1] + dz + .02])); w.append((GL[a][0] * (1 - t) + (GL[a + 1][0] if a < 2 else .015) * t) * o)
-        s.tutam(np.array(q), lambda t, w=w: float(np.interp(t, np.linspace(0, 1, len(w)), w)), lambda t, d=d: d * (1 if t < .7 else 1 - .8 * (t - .7) / .3), y, K=8, ham=True, esnek=False, dis=np.array([0, 0, 1.]), sivri=.1, alt=1.)
-    for k in range(7): a = -54 + 108 * k / 6; s.tutam([P(a, 26, -.02), P(a * .8, 36, .13), P(a * .45, 42, .15), P(a * .2, 40, .16)], yaprak(.14, .6, us=2.2), .06, YUV[k % 5], HN=7, K=5, acik=True)
+def yildirim():  # Yıldırım perçem: alından kalkıp geriye savrulan kalın sarı şimşek perçem, dibi kısa taranmış saçta (2026-12-23 yeniden)
+    s = Sac(57); taban(s)
+    YOL = [P(0, 66, .07), P(0, 54, .13), P(0, 42, .22), P(0, 29, .38), P(0, 14, .56), P(0, -10, .66)]
+    SAT = [(0, -.32, -.26), (.42, -.12, .18), (.421, -.46, .18), (.60, -.32, .44), (.601, -.32, .10), (.84, -.10, .36), (1, .30, .36)]
+    simsek(s, YOL, SAT, 1.12, lambda t: .045 + .085 * float(sm(0, .5, t)), duz('#ffd52e'), duz('#f2901a'))
+    for k in range(9): a = -70 + 140 * k / 8; s.tutam([P(a, 30, -.02), P(a * .9, 30, .14), P(a * .7, 24, .24), P(a * .5, 14, .28)], yaprak(.17, .6, us=2.2), .06, YUV[k % 5], HN=7, K=6)   # perçemin dibini saran, geriye taranmış tutamlar
+    AR = [P(180, 100, .07), P(180, 84, .13), P(180, 66, .16), P(180, 48, .17), P(180, 30, .15), P(180, 14, .10)]   # arkada küçük şimşek: oyunun arka kamerası bunu görür
+    simsek(s, AR, [(0, .26, .32), (.42, -.18, .12), (.421, -.18, .46), (.60, -.44, .32), (.601, -.10, .32), (1, -.40, .04)], .95, lambda t: .07, duz('#ffd52e'), duz('#f2901a'), egim=-.10)
     return s
 
 def sakak(s, yan, yon_, L):   # şakakta çizgiden geriye taranmış iki sıra tutam (yanlar çıplak kabuk kalmasın)
