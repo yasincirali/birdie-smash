@@ -1,0 +1,122 @@
+// Yenilenen dolap şapkaları (2026-12-23, yasin: "Varolan … kalitesiz olan itemlerin de kalitelerini artırmalısın"). 28 şapka Sprint başında
+// dokulu tek ağ olarak modellendi (tool/karakter/sirt/sapka1-5.py, dosya: BSA4 tür 5). Eski şapkalar küre, silindir ve köşeli parçalardı;
+// başın eski, yüksek ölçüsüne göre çizildikleri için saçın içinde ya da havada duruyorlardı (kalite/dolap_saclari/sapkalar/SAPKALAR.md).
+//   Oturma : köşe, baş merkezinden baktığı yönde takanın baş yüzeyinin Sprint'ten farkı kadar kayar (dört beden ve maskotlar, sapka_beden).
+//            Bant, kulak ve taç ayrıca takılı saçın o yöndeki yüksekliği kadar çıkar: bant saçın içinden geçmez. Hesap bas.py ile aynı.
+//   Boya   : kep, bere, sorguç ve kulaklık kapağı forma rengiyle çarpılır (ilk alt ağ), arma ve biye kendi renginde kalır.
+// Eski ağlı şapkalar Aksesuar.Sapka + SapkaOturus yolunda kalır. Yalnız görünüş; maçta hiçbir hesaba girmez, ışıma yok.
+using System.Collections.Generic;
+using UnityEngine;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public static class SapkaAg
+    {
+        const float PM = .72f * Mathf.PI; static readonly Vector3 MER = new Vector3(0, -.25f, 0);
+        static int PO, AZ; static float[] R0; class Bas { public float dy; public float[] R; } static Dictionary<string, Bas> baslar; static readonly Dictionary<string, float[]> sprint = new Dictionary<string, float[]>();
+        static readonly Dictionary<string, float[]> sacYuk = new Dictionary<string, float[]>(); static readonly Dictionary<string, Mesh> ag = new Dictionary<string, Mesh>(); static readonly Dictionary<string, Material> mal = new Dictionary<string, Material>();
+        public static bool Var(string id) { var k = SirtAg.Oku(id); return k != null && k.tur == 5; }
+
+        // BSH1: beden u8, PO u8, AZ u8, Sprint baş yüzeyi i16/8192 [PO×AZ]; beden başına ad 20, dy f32, yüzey; sonra Sprint saçı (FBX parçası) olan
+        // beden u8: ad 20, saç yüksekliği tablosu.
+        static bool BasOku()
+        {
+            if (baslar != null) return baslar.Count > 0; baslar = new Dictionary<string, Bas>(); var ta = Resources.Load<TextAsset>("karakter/aks/sapka_beden"); if (ta == null) { Debug.LogWarning("şapka: sapka_beden yok"); return false; }
+            using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(ta.bytes)))
+            {
+                if (new string(r.ReadChars(4)) != "BSH1") { Debug.LogWarning("şapka: sapka_beden biçimi"); return false; }
+                int n = r.ReadByte(); PO = r.ReadByte(); AZ = r.ReadByte(); R0 = Dizi(r);
+                for (int i = 0; i < n; i++) { string ad = Ad(r); baslar[ad] = new Bas { dy = r.ReadSingle(), R = Dizi(r) }; }
+                n = r.ReadByte(); for (int i = 0; i < n; i++) { string ad = Ad(r); sprint[ad] = Dizi(r); }
+            }
+            Resources.UnloadAsset(ta); return true;
+        }
+        static string Ad(System.IO.BinaryReader r) { return System.Text.Encoding.ASCII.GetString(r.ReadBytes(20)).TrimEnd('\0'); }
+        static float[] Dizi(System.IO.BinaryReader r) { var a = new float[PO * AZ]; for (int i = 0; i < a.Length; i++) a[i] = r.ReadInt16() / 8192f; return a; }
+        static void Goz(Vector3 d, out float x, out float y) { x = Mathf.Repeat(Mathf.Atan2(d.x, d.z) / (2 * Mathf.PI), 1f) * AZ; y = Mathf.Acos(Mathf.Clamp(d.y, -1, 1)) / PM * (PO - 1); }
+        static float Ornek(float[] g, Vector3 d)
+        {
+            float x, y; Goz(d, out x, out y); y = Mathf.Clamp(y, 0, PO - 1.001f); int i = (int)x % AZ, k = (i + 1) % AZ, j = (int)y; float f = x - Mathf.Floor(x);
+            return Mathf.Lerp(Mathf.Lerp(g[j * AZ + i], g[j * AZ + k], f), Mathf.Lerp(g[(j + 1) * AZ + i], g[(j + 1) * AZ + k], f), y - j);
+        }
+
+        // Takılı saçın baş yüzeyinden yüksekliği (yön tablosu): gözdeki en yüksek köşe, komşunun en yükseği, sonra iki kez 1-2-1.
+        static float[] SacYuk(string aks, int kip, bool sprintSac, string beden, Bas b)
+        {
+            string k = (sprintSac ? "sprint" : aks) + "|" + beden + "|" + kip; float[] h; if (sacYuk.TryGetValue(k, out h)) return h;
+            if (sprintSac) { if (!sprint.TryGetValue(beden, out h)) h = new float[PO * AZ]; sacYuk[k] = h; return h; }
+            h = new float[PO * AZ]; var v = SacAg.Noktalar(aks, beden, kip);
+            if (v != null)
+            {
+                foreach (var p in v) { var w = p - MER; float r = w.magnitude, x, y; var d = w / Mathf.Max(1e-6f, r); Goz(d, out x, out y); int j = Mathf.RoundToInt(y), i = Mathf.RoundToInt(x) % AZ; if (j < PO) h[j * AZ + i] = Mathf.Max(h[j * AZ + i], r - Ornek(b.R, d)); }
+                float m = 0; for (int i = 0; i < AZ * 2; i++) m = Mathf.Max(m, h[i]); for (int i = 0; i < AZ * 2; i++) h[i] = m; var q = new float[h.Length];
+                for (int j = 0; j < PO; j++) for (int i = 0; i < AZ; i++) { float e = -9; for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) e = Mathf.Max(e, h[Mathf.Clamp(j + a, 0, PO - 1) * AZ + (i + c + AZ) % AZ]); q[j * AZ + i] = e; }
+                for (int t = 0; t < 2; t++)
+                {
+                    for (int j = 0; j < PO; j++) for (int i = 0; i < AZ; i++) h[j * AZ + i] = (q[j * AZ + (i + AZ - 1) % AZ] + 2 * q[j * AZ + i] + q[j * AZ + (i + 1) % AZ]) / 4;
+                    for (int j = 0; j < PO; j++) for (int i = 0; i < AZ; i++) q[j * AZ + i] = (h[Mathf.Max(0, j - 1) * AZ + i] + 2 * h[j * AZ + i] + h[Mathf.Min(PO - 1, j + 1) * AZ + i]) / 4;
+                }
+                h = q;
+            }
+            sacYuk[k] = h; return h;
+        }
+        // Halka (taç): çevredeki ortalama ile en yükseğin ortası; taç yuvarlak kalır.
+        static float[] Halka(float[] h) { var o = new float[h.Length]; for (int j = 0; j < PO; j++) { float t = 0, m = -9; for (int i = 0; i < AZ; i++) { t += h[j * AZ + i]; m = Mathf.Max(m, h[j * AZ + i]); } for (int i = 0; i < AZ; i++) o[j * AZ + i] = .5f * t / AZ + .5f * m; } return o; }
+
+        // Eski ağlı şapkalar maskotta (2026-12-23, SapkaOturus.Uygula): başın üstten yükseklik haritası (SacAg.Izgara düzeni) ve enin Sprint'e oranı.
+        // Maskotun tepesi birim başta .09-.22, eski şapkanın çizildiği baş .95: boynuz, taç, tencere yarım baş yukarıda kalıyordu. İnsanda null.
+        static readonly Dictionary<string, KeyValuePair<float[], float>> maskot = new Dictionary<string, KeyValuePair<float[], float>>();
+        public static float[] Maskot(string beden, out float en)
+        {
+            en = 1; Bas b; if (beden == null || beden.StartsWith("oyuncak") || beden == "eski_kadin" || !BasOku() || !baslar.TryGetValue(beden, out b)) return null;
+            KeyValuePair<float[], float> k; if (maskot.TryGetValue(beden, out k)) { en = k.Value; return k.Key; }
+            var g = new float[SacAg.IZ * SacAg.IZ]; for (int i = 0; i < g.Length; i++) g[i] = -9;
+            for (int i = 0; i < 70; i++) for (int j = 0; j < 120; j++)
+            {
+                float po = i * .6f * Mathf.PI / 69, a = j * 2 * Mathf.PI / 120; var d = new Vector3(Mathf.Sin(po) * Mathf.Sin(a), Mathf.Cos(po), Mathf.Sin(po) * Mathf.Cos(a));
+                var p = MER + d * Ornek(b.R, d) + new Vector3(0, b.dy, 0); SacAg.Isle(g, p);
+            }
+            en = En(b.R) / En(R0); maskot[beden] = new KeyValuePair<float[], float>(g, en); return g;
+        }
+        // Noktanın (birim baş) baş yüzeyinden uzaklığı: ekran turu havada kalan şapkayı bununla bulur
+        public static float Bosluk(string beden, Vector3 p) { Bas b; if (!BasOku() || !baslar.TryGetValue(beden, out b)) return 99; var w = p - MER - new Vector3(0, b.dy, 0); float r = w.magnitude; return r - Ornek(b.R, w / Mathf.Max(1e-6f, r)); }
+        // Tepeden .7 aşağıdaki yarıçapın çevre ortalaması
+        static float En(float[] R)
+        {
+            float t = 0; for (int i = 0; i < AZ; i++) for (int j = 0; j < PO; j++) { float po = j * PM / (PO - 1), r = R[j * AZ + i]; if (Mathf.Cos(po) * r < R[i] - .7f || j == PO - 1) { t += Mathf.Sin(po) * r; break; } }
+            return t / AZ;
+        }
+
+        // yer: başa oturtulmuş düğüm (insanda PlayerView.SacOturt'lu cp_yer, maskotta birim baş). false: bu şapka yeni değil, eski yol çizsin.
+        public static bool Kur(Transform yer, string id, Color forma, string beden, SacAg.Secim sac, bool sprintSac)
+        {
+            if (!Var(id) || !BasOku()) return false; if (beden == "eski_kadin") beden = "oyuncak_kadin"; Bas b; if (beden == null || !baslar.TryGetValue(beden, out b)) { beden = "oyuncak"; b = baslar[beden]; }
+            var k = SirtAg.Oku(id); string an = id + "|" + beden + "|" + (sprintSac ? "sprint" : sac.aks) + "|" + sac.sapka; Mesh m;
+            if (!ag.TryGetValue(an, out m) || m == null) { m = Yap(k, b, beden, sac, sprintSac, id); m.name = an; ag[an] = m; }
+            var ms = k.boyali > 0 ? k.boyali * 3 < k.ucgen.Length ? new[] { Mal(id, forma, k.parlak), Mal(id, Color.white, k.parlak) } : new[] { Mal(id, forma, k.parlak) } : new[] { Mal(id, Color.white, k.parlak) };
+            Kit.MeshObj("aks", yer, m, ms[0], true).GetComponent<MeshRenderer>().sharedMaterials = ms; return true;
+        }
+        static Material Mal(string id, Color c, float parlak)
+        {
+            string a = id + ColorUtility.ToHtmlStringRGB(c); Material m; if (mal.TryGetValue(a, out m) && m != null) return m;
+            m = Kit.LitTex(c, Resources.Load<Texture2D>("karakter/sirt_" + id), parlak); Kit.Bump(m, Resources.Load<Texture2D>("karakter/sirt_" + id + "_n")); m.name = "sirt_" + id; Kit.Paylas(m); mal[a] = m; return m;
+        }
+        // Tüycük'ün başı gövdesidir (2026-12-23): başı tümden örten üç başlık kısalır ve gözlerin üstünde biter, kapşonların omuz yakası takılmaz
+        // (yoksa yaka gözlerin önünden geçiyordu). Değerler tool/karakter/sirt/bas.py TUYCUK_KISA ile aynı.
+        static float Kisa(string id, string beden) { return beden != "tuycuk" ? 1 : id == "balkabagi" ? .62f : id == "kirmizi_baslik" || id == "kapson" ? .65f : 1; }
+        static Mesh Yap(SirtKalip k, Bas b, string beden, SacAg.Secim sac, bool sprintSac, string id)
+        {
+            int n = k.n; bool insan = beden.StartsWith("oyuncak"); float[] h = null, hh = null; if (insan && (sprintSac || SacAg.Yeni(sac.aks))) { h = SacYuk(sac.aks, sac.sapka, sprintSac, beden, b); hh = Halka(h); }
+            var v = new Vector3[n]; var nr = new Vector3[n]; var uv = new Vector2[n]; var alt = new Vector3(0, b.dy, 0); float ks = Kisa(id, beden);
+            for (int i = 0; i < n; i++)
+            {
+                var p = SirtAg.V(k.v, i); int c = k.capaNo[i], pay = k.kemik[i * 4]; var q = c == 255 ? p : SirtAg.V(k.capa, c); if (ks < 1) { p.y = .72f + (p.y - .72f) * ks; q.y = .72f + (q.y - .72f) * ks; } var d = (q - MER) / Mathf.Max(1e-6f, (q - MER).magnitude);   // çapalı parça bütün olarak kayar
+                float e = Ornek(b.R, d) - Ornek(R0, d); if (h != null && pay == 1) e += Ornek(h, d); else if (h != null && pay == 2) e += Ornek(hh, d);
+                v[i] = p + d * e + alt; nr[i] = SirtAg.V(k.nr, i).normalized; if (ks < 1) { nr[i].y /= ks; nr[i] = nr[i].normalized; } uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]);
+            }
+            var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; var uc = k.ucgen; if (ks < 1 && id != "balkabagi") { uc = (int[])uc.Clone(); for (int i = 0; i < uc.Length; i += 3) if (SirtAg.V(k.v, uc[i]).y <= -.66f && SirtAg.V(k.v, uc[i + 1]).y <= -.66f && SirtAg.V(k.v, uc[i + 2]).y <= -.66f) uc[i + 1] = uc[i + 2] = uc[i]; }
+            SirtAg.AltAg(m, uc, k.boyali * 3 < k.ucgen.Length ? k.boyali : 0); m.RecalculateTangents(); m.RecalculateBounds(); return m;
+        }
+    }
+}

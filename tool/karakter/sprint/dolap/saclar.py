@@ -485,5 +485,18 @@ def alt():       # Şapka altı: başa yapışık kısa kesim; favori ve ensede 
     for j, (y, n, L, ac) in enumerate(((.10, 15, .44, 112), (-.12, 13, .40, 84), (-.32, 11, .30, 62))):
         for k in range(n): x = (k + .5 * (j % 2) + .25) / n * 2 - 1; a = 180 + x * ac; g = (s.r.random() - .5) * .5; s.tutam(s.akit(nrm(PY(a, y) - MER), lambda e, t: np.array([g, -1., 0]), L * (.85 + .3 * s.r.random()), kokte(-.03, .03, .02), HN=6), yaprak(.12, .5, us=2.2), .026, YUV[(k * 2 + j) % 5], ham=True, K=5, acik=True, sivri=.4)
     return s
+@sac
+def alt_kuyruk():  # At kuyruğunun şapkalı hâli (2026-12-23): aynı tarama, tokası ensede; kepin ve siperin altından iner
+    s = Sac(9); KU = (180, 99); m = P(*KU, .07); e = nrm(yon(180, 104)); s.kabuk(YAN_CIZ, lambda a, t: .045 + .015 * math.sin(math.pi * t), kutup=KU, KN=60, RN=10, oluk=.55, olukn=30, us=1)
+    for k in range(18):
+        a = -150 + 300 * (k + .5) / 18; d0 = nrm(PY(a, YAN_CIZ(a) + .03) - MER) if abs(a) > 60 else yon(a, 62); d1 = yon(*KU); D = [nrm(d0 * (1 - t) + d1 * t) for t in (0, .33, .66, .93)]; q = [yuz(d, h) for d, h in zip(D, (.010, .045, .055, .065))]
+        s.tutam(q, lambda t: .14 * (1 - .62 * t) * float(sm(-.25, .2, t)), lambda t: .040, YUV[k % 5], HN=8, K=6, sivri=.1)
+    halka(s, m + e * .05, e, .125, .050, duz('#e8434f')); tb = m + e * .02
+    for k in range(8):
+        a = k * 2 * math.pi / 7; o = 0 if k == 7 else 1; b = np.array([math.cos(a), 0, 0]) * .08 * o + nrm(np.cross(e, [1, 0, 0])) * math.sin(a) * .08 * o; g = np.array([math.cos(a) * .15, 0, math.sin(a) * .10]) * o; u = -1.36 - .07 * (k % 3) - (0 if o else .10)
+        q = [tb + b * .8, m + e * .20 + b * 1.3, np.array([0, -.66, -1.20]) + g, np.array([0, -1.02, -1.14]) + g * 1.1, np.array([.03, u, -1.00]) + g * .6]
+        s.tutam(q, yaprak(.140, .4, bel=.45, us=2.4), yaprak(.11, .5, bel=.45, us=2.4), ('orta', 'koyu1', 'acik', 'koyu2')[k % 4], HN=10, K=7, esnek=False, dis=nrm([math.cos(a) * o, .15, -.6 - math.sin(a) * .4 * o]), sivri=.4)
+    return s
+
 if __name__ == '__main__':
     for a in sys.argv[1:] or T: s = T[a](); yaz(os.path.join(AKS, 's_%s.bytes' % a), s); print(a, *s.bilgi(), os.path.getsize(os.path.join(AKS, 's_%s.bytes' % a)))
