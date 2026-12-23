@@ -225,7 +225,7 @@ namespace BirdieSmash.Game
             // Şekil anahtarlı yüz: Sprint'te bütün yüz (SekilYuz), Güçlü/Uzun/maskotlarda yalnız göz kapağı (kirp_*, tool/karakter/sprint/kapak.py);
             // o zaman ağız ilkeli kalır, ilkel kapak kurulmaz.
             var kirpAg = KirpAg(model);
-            if (kirpAg != null && kirpAg.name.StartsWith("sp_yuz")) return SekilYuz(mimikKok, kirpAg, ad);   // bütün yüz: ağzın içi de şekil anahtarında
+            if (kirpAg != null && TamYuz(kirpAg)) return SekilYuz(mimikKok, kirpAg, ad);   // bütün yüz: ağzın içi de şekil anahtarında (Sprint; Güçlü/Uzun agiz_insan.py)
             Vector3[] g; if (!GOZ.TryGetValue(ad, out g)) return kirpAg != null ? SekilYuz(mimikKok, kirpAg) : null;
             var y = new YuzSet(); y.goz = g[0]; y.gozB = g[1]; Vector3 ay; y.agizYer = AGIZ.TryGetValue(ad, out ay) ? ay : agiz; y.agizOlcek = ad.StartsWith("oyuncak") ? 1.2f : 1f;
             y.kok = new GameObject("yuz").transform; y.kok.SetParent(mimikKok.parent, false);
@@ -343,12 +343,19 @@ namespace BirdieSmash.Game
                     for (int i = 0; i < r.sharedMesh.blendShapeCount; i++) { string n = r.sharedMesh.GetBlendShapeName(i); if (n == "kirp_sol" || n.EndsWith(".kirp_sol")) return r; }
             return null;
         }
+        // Bütün yüz şekil anahtarlı mı: ağzın içi de anahtarda (Sprint'in yüz ağı; Güçlü ve Uzun'un gövde ağı, agiz_insan.py).
+        static bool TamYuz(SkinnedMeshRenderer sm)
+        {
+            if (sm == null || sm.sharedMesh == null) return false; var me = sm.sharedMesh;
+            for (int i = 0; i < me.blendShapeCount; i++) { string n = me.GetBlendShapeName(i); if (n == "agiz_ac" || n.EndsWith(".agiz_ac")) return true; }
+            return false;
+        }
         static void SekilBagla(YuzSet y, SkinnedMeshRenderer sm)
         {
             y.sm = sm; y.bs = new Dictionary<string, int>(); var me = sm.sharedMesh;
             for (int i = 0; i < me.blendShapeCount; i++) { string n = me.GetBlendShapeName(i); int d = n.LastIndexOf('.'); y.bs[d >= 0 ? n.Substring(d + 1) : n] = i; }
-            // tam: yüz ayrı ağda (Sprint), ağız da şekil anahtarlı. Güçlü/Uzun gövde ağında aynı adlı kaş ve göz anahtarları var, ağız ilkel.
-            y.tam = sm.name.StartsWith("sp_yuz") && y.bs.ContainsKey("gulumse");
+            // tam: ağız da şekil anahtarlı (Sprint'in yüz ağı; Güçlü/Uzun gövde ağı). Maskotlarda yalnız kapak, ağız ilkel.
+            y.tam = TamYuz(sm);
             y.son = new float[me.blendShapeCount]; for (int i = 0; i < y.son.Length; i++) y.son[i] = -1;
             y.kirli = true; Uygula(y);
         }
