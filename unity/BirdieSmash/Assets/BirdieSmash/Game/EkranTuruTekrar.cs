@@ -91,14 +91,15 @@ namespace BirdieSmash.Game
                     if (!yeni) root.TekrarAtla();
                     else
                     {
-                        float[] es = { .02f, .2f, .36f, .55f, .75f, .92f }; int n = 0;
-                        foreach (var e in es)
+                        // 2026-12-23 ağır çekim videosu (yalnız ekran dalı): tekrarın her karesi, 30 kare/sn sabit adım, v_<tür>_0000.jpg
+                        SabitDt = 1e-6f; yield return Boyut(585, 1267); SabitDt = 1f / 30; float t1 = Time.realtimeSinceStartup; int n = 0;
+                        while (root.TekrarAktif && n < 200 && Time.realtimeSinceStartup - t1 < 240)
                         {
-                            float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < e && Time.realtimeSinceStartup - t1 < 60) yield return null;
-                            if (!root.TekrarAktif) break;
-                            yield return Cek("tekrar_" + tur + "_" + (++n)); sb.AppendLine("  kare " + n + ": " + root.HudKatman.TekrarTani);
-                            { float a0 = Time.realtimeSinceStartup; int f0 = Time.frameCount; while (root.TekrarAktif && Time.frameCount - f0 < 4) yield return null; if (Time.frameCount > f0) sb.AppendLine("    kare süresi (yazılım GL) " + ((Time.realtimeSinceStartup - a0) * 1000 / (Time.frameCount - f0)).ToString("F0") + " ms"); }
+                            yield return new WaitForEndOfFrame(); if (!root.TekrarAktif) break;
+                            var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
+                            File.WriteAllBytes(Path.Combine(dir, "v_" + tur + "_" + n.ToString("D4") + ".jpg"), t.EncodeToJPG(90)); Destroy(t); sb.AppendLine("  kare " + n + ": " + root.HudKatman.TekrarTani); n++; yield return null;
                         }
+                        SabitDt = 1e-6f; yield return Boyut(390, 845); SabitDt = 0; sb.AppendLine("  video " + tur + " · " + n + " kare · " + (Time.realtimeSinceStartup - t1).ToString("F0") + " sn");
                     }
                     float t2 = Time.realtimeSinceStartup; while (root.TekrarAktif && Time.realtimeSinceStartup - t2 < 60) yield return null;
                     if (say == 1) { yield return Bekle(3); yield return Cek("tekrar_sonra_canli"); }
