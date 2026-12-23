@@ -278,6 +278,12 @@ namespace BirdieSmash.Game
                     if (kv) { c.localPosition = new Vector3(sx * y.goz.x, y.goz.y + ry - 2 * h + .012f, y.goz.z + d * .55f + YuzZEk); c.localScale = new Vector3(2 * rx * .92f, .035f, .03f); }
                 }
             }
+            AgizCiz(y, agizAc, agizYay);
+        }
+        // İlkel ağız (yüzü ayrı ağda olmayan modeller): açık oval / yassı buruşma
+        static void AgizCiz(YuzSet y, float agizAc, float agizYay)
+        {
+            if (y.agiz == null) return;
             float a = Mathf.Max(agizAc, agizYay);
             if (Mathf.Abs(agizAc - y.sonA) > .004f || Mathf.Abs(agizYay - y.sonY) > .004f)
             {
@@ -289,6 +295,13 @@ namespace BirdieSmash.Game
                     y.agiz.localPosition = y.agizYer + new Vector3(0, -hh * .3f, .03f + YuzZEk); y.agiz.localScale = new Vector3(w, Mathf.Max(.01f, hh), .06f);
                 }
             }
+        }
+        // Kısmi şekil anahtarlı yüzde (Güçlü, Uzun) ifade ilkel ağzı da açar; maçta YuzAyar her karede çizer, durağan sahnede (rekabet,
+        // tur) yalnız Ifade çağrılır.
+        static void IlkelAgiz(YuzSet y)
+        {
+            if (y.tam || y.agiz == null) return;
+            AgizCiz(y, Mathf.Clamp01(Mathf.Max(Kanal(y, K_AGIZ_AC) * .8f, Mathf.Max(Kanal(y, K_BAGIR), Kanal(y, K_SASIR) * .75f))), Mathf.Clamp01(Kanal(y, K_DIS_SIK) * .8f));
         }
         // dil 0–1 (uzama), dilYan ° (iki yana), w sevinç ağırlığı (kaşlar onunla belirir), kalk/tek baş yarıçapı oranı, kiz ° (+ çatık).
         public static void MimikAyar(MimikSet m, float dil, float dilYan, float w, float kalk, float tek, float kiz)
@@ -398,9 +411,9 @@ namespace BirdieSmash.Game
         public static bool Ifade(YuzSet y, string ad, float w)
         {
             if (y == null || y.sm == null) return false; int i = System.Array.IndexOf(KANAL, ad); if (i < 0) return false;
-            w = Mathf.Clamp01(w); if (Mathf.Abs(y.dis[i] - w) < 1e-4f) return true; y.dis[i] = w; y.kirli = true; Uygula(y); return true;
+            w = Mathf.Clamp01(w); if (Mathf.Abs(y.dis[i] - w) < 1e-4f) return true; y.dis[i] = w; y.kirli = true; Uygula(y); IlkelAgiz(y); return true;
         }
-        public static void IfadeTemizle(YuzSet y) { if (y == null || y.sm == null) return; System.Array.Clear(y.dis, 0, y.dis.Length); y.kirli = true; Uygula(y); }
+        public static void IfadeTemizle(YuzSet y) { if (y == null || y.sm == null) return; System.Array.Clear(y.dis, 0, y.dis.Length); y.kirli = true; Uygula(y); IlkelAgiz(y); }
         public static void MimikSifirla(MimikSet m) { var y = m != null ? m.yuz : null; if (y == null || y.sm == null) return; System.Array.Clear(y.mim, 0, y.mim.Length); y.kirli = true; Uygula(y); }
         // Oto katman (PlayerView.Yuz): kapan (kırpma, sıkıca kapama) 0–1, kis (kısık göz), ac (efor "Haa"), yay (diş sıkma/buruşma), gul, cat (kaş).
         public static void YuzSekil(YuzSet y, float kapan, float kis, float gul, float ac, float yay, float cat, float bakY)

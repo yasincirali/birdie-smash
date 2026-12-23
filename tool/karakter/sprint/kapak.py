@@ -301,10 +301,10 @@ if tur == 'insan':
         D = np.zeros_like(P)
         for sg, gw in ((-1, gul + gulS), (1, gul + gulR)):
             if gw:   # köşe yukarı ve dışa, yanak hafif kalkar
-                w = alan(sg * HW, ZC, .7 * HW, .55 * HW); D[:, 2] += .5 * HW * gw * w; D[:, 0] += sg * .18 * HW * gw * w; D[:, 1] -= .08 * HW * gw * w
+                w = alan(sg * HW, ZC, .7 * HW, .55 * HW); D[:, 2] += .75 * HW * gw * w; D[:, 0] += sg * .22 * HW * gw * w; D[:, 1] -= .08 * HW * gw * w
                 w = alan(sg * 1.7 * HW, ZC + .9 * HW, 1.1 * HW, .8 * HW); D[:, 2] += .12 * HW * gw * w; D[:, 1] += .06 * HW * gw * w
             if buk:  # köşe aşağı
-                w = alan(sg * HW, ZC, .7 * HW, .6 * HW); D[:, 2] -= .28 * HW * buk * w
+                w = alan(sg * HW, ZC, .7 * HW, .6 * HW); D[:, 2] -= .45 * HW * buk * w
             if gen:  # dişleri sıkınca dudak yana gerilir
                 w = alan(sg * .9 * HW, ZC, .9 * HW, .6 * HW); D[:, 0] += sg * .22 * HW * gen * w; D[:, 2] -= .04 * HW * gen * w
             if yuvar: # şaşırınca köşeler içe
