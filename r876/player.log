@@ -22,7 +22,7 @@ exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_r
 pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
 xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
 OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
-OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 94553984
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 542358176
 ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -44,7 +44,7 @@ ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
 FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 Begin MonoManager ReloadAssembly
-- Loaded All Assemblies, in  0.072 seconds
+- Loaded All Assemblies, in  0.058 seconds
 - Finished resetting the current domain, in  0.002 seconds
 [Physics::Module] Selected backend.
 [Physics::Module] Name: PhysX
@@ -56,7 +56,7 @@ Default vsync count 1
 requesting resize 390 x 845
 resizing window to 390 x 845
 Desktop is 1100 x 1400 @ 0 Hz
-UnloadTime: 0.517639 ms
+UnloadTime: 0.506909 ms
 Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=-2029632138 rules=1401 complexSelectors=1624 m_Rules=1401 m_ComplexSelectors=1624 imports=0
 EkranTuru başladı: /home/runner/work/_temp/ekran
 requesting resize 390 x 845
@@ -67,201 +67,197 @@ EkranTuru GameRoot True
 EkranTuru bekçi: kare 5 adım başlangıç
 EkranTuru bekçi: kare 17 adım başlangıç
 EkranTuru bekçi: kare 30 adım başlangıç
-EkranTuru bekçi: kare 37 adım başlangıç
 Assertion failed
+EkranTuru bekçi: kare 39 adım başlangıç
 Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
 - Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
 or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
 - If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
 Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 812 unused Assets to reduce memory usage. Loaded Objects now: 6828.
-Total: 11.919800 ms (FindLiveObjects: 0.493163 ms CreateObjectMapping: 0.059248 ms MarkObjects: 11.045491 ms  DeleteObjects: 0.321457 ms)
+Unloading 812 unused Assets to reduce memory usage. Loaded Objects now: 6837.
+Total: 10.009374 ms (FindLiveObjects: 0.331719 ms CreateObjectMapping: 0.109444 ms MarkObjects: 9.316113 ms  DeleteObjects: 0.251635 ms)
 
-EkranTuru bekçi: kare 50 adım sayfalar
-EkranTuru bekçi: kare 91 adım sayfalar
-EkranTuru bekçi: kare 133 adım sayfalar
+EkranTuru bekçi: kare 54 adım sayfalar
+EkranTuru bekçi: kare 96 adım sayfalar
+EkranTuru bekçi: kare 139 adım sayfalar
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
-EkranTuru bekçi: kare 176 adım sayfalar
+EkranTuru bekçi: kare 183 adım sayfalar
 Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
 Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
-EkranTuru bekçi: kare 304 adım sayfalar
-EkranTuru bekçi: kare 343 adım sayfalar
-EkranTuru bekçi: kare 367 adım sayfalar
-EkranTuru bekçi: kare 391 adım sayfalar
-EkranTuru bekçi: kare 460 adım sayfalar
+EkranTuru bekçi: kare 316 adım sayfalar
+EkranTuru bekçi: kare 353 adım sayfalar
+EkranTuru bekçi: kare 377 adım sayfalar
+EkranTuru bekçi: kare 425 adım sayfalar
+EkranTuru bekçi: kare 470 adım sayfalar
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
-EkranTuru bekçi: kare 504 adım sayfalar
-EkranTuru bekçi: kare 639 adım sayfalar
-EkranTuru bekçi: kare 691 adım sayfalar
-EkranTuru bekçi: kare 717 adım oyna
-EkranTuru bekçi: kare 739 adım oyna
-EkranTuru bekçi: kare 763 adım oyna
-EkranTuru bekçi: kare 786 adım oyna
-EkranTuru bekçi: kare 807 adım oyna
-EkranTuru bekçi: kare 831 adım oyna
-EkranTuru bekçi: kare 853 adım oyna
-EkranTuru bekçi: kare 875 adım oyna
-EkranTuru bekçi: kare 900 adım oyna
+EkranTuru bekçi: kare 517 adım sayfalar
+EkranTuru bekçi: kare 682 adım sayfalar
+EkranTuru bekçi: kare 705 adım sayfalar
+EkranTuru bekçi: kare 731 adım oyna
+EkranTuru bekçi: kare 755 adım oyna
+EkranTuru bekçi: kare 778 adım oyna
+EkranTuru bekçi: kare 802 adım oyna
+EkranTuru bekçi: kare 826 adım oyna
+EkranTuru bekçi: kare 849 adım oyna
+EkranTuru bekçi: kare 871 adım oyna
+EkranTuru bekçi: kare 894 adım oyna
+EkranTuru bekçi: kare 918 adım oyna
 requesting resize 320 x 568
-EkranTuru bekçi: kare 922 adım oyna
 resizing window to 320 x 568
 Desktop is 1100 x 1400 @ 0 Hz
-EkranTuru bekçi: kare 943 adım yerleşim 320 oyna
-EkranTuru bekçi: kare 983 adım yerleşim 320 soyunma
+EkranTuru bekçi: kare 939 adım yerleşim 320 oyna
+EkranTuru bekçi: kare 977 adım yerleşim 320 soyunma
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
 requesting resize 375 x 667
 resizing window to 375 x 667
 Desktop is 1100 x 1400 @ 0 Hz
-EkranTuru bekçi: kare 1105 adım yerleşim 375 oyna
-EkranTuru bekçi: kare 1149 adım yerleşim 375 soyunma
+EkranTuru bekçi: kare 1103 adım yerleşim 320 kupa_vitrini
+EkranTuru bekçi: kare 1148 adım yerleşim 375 soyunma
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
 requesting resize 390 x 845
 resizing window to 390 x 845
 Desktop is 1100 x 1400 @ 0 Hz
-EkranTuru bekçi: kare 1269 adım yerleşim 375 kupa_vitrini
-EkranTuru bekçi: kare 1293 adım yerleşim 390 oyna
+EkranTuru bekçi: kare 1270 adım yerleşim 375 kupa_vitrini
+EkranTuru bekçi: kare 1294 adım yerleşim 390 oyna
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
 requesting resize 402 x 874
 resizing window to 402 x 874
 Desktop is 1100 x 1400 @ 0 Hz
-EkranTuru bekçi: kare 1441 adım yerleşim 390 kupa_vitrini
-EkranTuru bekçi: kare 1465 adım yerleşim 402 oyna
+EkranTuru bekçi: kare 1442 adım yerleşim 390 kupa_vitrini
+EkranTuru bekçi: kare 1466 adım yerleşim 402 oyna
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
 requesting resize 430 x 932
 resizing window to 430 x 932
 Desktop is 1100 x 1400 @ 0 Hz
-EkranTuru bekçi: kare 1613 adım yerleşim 402 kupa_vitrini
-EkranTuru bekçi: kare 1637 adım yerleşim 430 kariyer
+EkranTuru bekçi: kare 1614 adım yerleşim 402 kupa_vitrini
+EkranTuru bekçi: kare 1638 adım yerleşim 430 oyna
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
 requesting resize 744 x 1133
 resizing window to 744 x 1133
 Desktop is 1100 x 1400 @ 0 Hz
-EkranTuru bekçi: kare 1784 adım yerleşim 430 kupa_vitrini
-EkranTuru bekçi: kare 1807 adım yerleşim 744 oyna
+EkranTuru bekçi: kare 1786 adım yerleşim 430 kupa_vitrini
+EkranTuru bekçi: kare 1810 adım yerleşim 744 oyna
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
 requesting resize 820 x 1180
-EkranTuru bekçi: kare 1948 adım yerleşim 744 kupa_vitrini
 resizing window to 820 x 1180
 Desktop is 1100 x 1400 @ 0 Hz
-EkranTuru bekçi: kare 1971 adım yerleşim 820 oyna
-EkranTuru bekçi: kare 2066 adım yerleşim 820 gunun_maci
+EkranTuru bekçi: kare 1953 adım yerleşim 744 kupa_vitrini
+EkranTuru bekçi: kare 1976 adım yerleşim 820 oyna
+EkranTuru bekçi: kare 2083 adım yerleşim 820 arkadas
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
 requesting resize 1024 x 1366
 resizing window to 1024 x 1366
 Desktop is 1100 x 1400 @ 0 Hz
-EkranTuru bekçi: kare 2134 adım yerleşim 1024 oyna
-EkranTuru bekçi: kare 2175 adım yerleşim 1024 soyunma
+EkranTuru bekçi: kare 2140 adım yerleşim 1024 oyna
+EkranTuru bekçi: kare 2184 adım yerleşim 1024 soyunma
 [UgsSira] LeaderboardsException: Leaderboard config could not be found
 requesting resize 390 x 845
 resizing window to 390 x 845
 Desktop is 1100 x 1400 @ 0 Hz
-EkranTuru bekçi: kare 2292 adım yerleşim 1024 kupa_vitrini
-EkranTuru bekçi: kare 2313 adım ralli
-EkranTuru bekçi: kare 2338 adım ralli
-EkranTuru bekçi: kare 2369 adım ralli
-EkranTuru bekçi: kare 2396 adım ralli
-EkranTuru bekçi: kare 2421 adım ralli
-EkranTuru bekçi: kare 2446 adım ralli
-EkranTuru kare 2459 t=511.3 → hiz_ralli
+EkranTuru bekçi: kare 2301 adım yerleşim 1024 kupa_vitrini
+EkranTuru bekçi: kare 2323 adım ralli
+EkranTuru bekçi: kare 2352 adım ralli
+EkranTuru bekçi: kare 2384 adım ralli
+EkranTuru bekçi: kare 2411 adım ralli
+EkranTuru bekçi: kare 2437 adım ralli
+EkranTuru bekçi: kare 2462 adım ralli
+EkranTuru kare 2462 t=496.1 → hiz_ralli
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 1215 unused Assets to reduce memory usage. Loaded Objects now: 5456.
-Total: 16.805448 ms (FindLiveObjects: 0.418381 ms CreateObjectMapping: 0.058417 ms MarkObjects: 15.235726 ms  DeleteObjects: 1.092463 ms)
+Unloading 1214 unused Assets to reduce memory usage. Loaded Objects now: 5456.
+Total: 25.874976 ms (FindLiveObjects: 0.459543 ms CreateObjectMapping: 0.081127 ms MarkObjects: 24.448190 ms  DeleteObjects: 0.885634 ms)
 
-EkranTuru bekçi: kare 2465 adım hiz_ralli
-EkranTuru bekçi: kare 2489 adım urun sac_model anime
-EkranTuru bekçi: kare 2513 adım urun sac_model dalgali
+EkranTuru bekçi: kare 2482 adım urun sac_model yan
+EkranTuru bekçi: kare 2508 adım urun sac_model uzay
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 1517 unused Assets to reduce memory usage. Loaded Objects now: 5507.
-Total: 41.498217 ms (FindLiveObjects: 0.435177 ms CreateObjectMapping: 0.064606 ms MarkObjects: 39.919431 ms  DeleteObjects: 1.078562 ms)
+Total: 18.158915 ms (FindLiveObjects: 0.344580 ms CreateObjectMapping: 0.118720 ms MarkObjects: 16.823028 ms  DeleteObjects: 0.871934 ms)
 
-EkranTuru bekçi: kare 2538 adım urun sac_model spagetti
-EkranTuru bekçi: kare 2562 adım urun sac_model cp_alev
+EkranTuru bekçi: kare 2533 adım urun sac_model kalp_topuz
+EkranTuru bekçi: kare 2558 adım urun sac_model cp_kutup
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 514 unused Assets to reduce memory usage. Loaded Objects now: 5578.
-Total: 46.520044 ms (FindLiveObjects: 0.383991 ms CreateObjectMapping: 0.101771 ms MarkObjects: 45.486769 ms  DeleteObjects: 0.546933 ms)
+Total: 28.899706 ms (FindLiveObjects: 0.308820 ms CreateObjectMapping: 0.055971 ms MarkObjects: 28.060102 ms  DeleteObjects: 0.474277 ms)
 
-EkranTuru bekçi: kare 2587 adım urun sapka demir
-EkranTuru bekçi: kare 2611 adım urun sapka top_sapka
+EkranTuru bekçi: kare 2583 adım urun sapka ayi
+EkranTuru bekçi: kare 2606 adım urun sapka tencere
 Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 540 unused Assets to reduce memory usage. Loaded Objects now: 5700.
-Total: 21.417761 ms (FindLiveObjects: 0.409518 ms CreateObjectMapping: 0.056214 ms MarkObjects: 20.483894 ms  DeleteObjects: 0.467634 ms)
+Total: 28.740044 ms (FindLiveObjects: 0.332916 ms CreateObjectMapping: 0.067319 ms MarkObjects: 27.858859 ms  DeleteObjects: 0.480169 ms)
 
-EkranTuru bekçi: kare 2634 adım urun sapka balkabagi
-EkranTuru bekçi: kare 2658 adım urun sapka dev_tuy
+EkranTuru bekçi: kare 2630 adım urun sapka kardan_sapka
+EkranTuru bekçi: kare 2655 adım urun sapka kavuk
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 515 unused Assets to reduce memory usage. Loaded Objects now: 5796.
-Total: 21.353256 ms (FindLiveObjects: 0.419092 ms CreateObjectMapping: 0.060831 ms MarkObjects: 20.377045 ms  DeleteObjects: 0.495847 ms)
+Total: 16.305874 ms (FindLiveObjects: 0.331729 ms CreateObjectMapping: 0.077808 ms MarkObjects: 15.570537 ms  DeleteObjects: 0.325277 ms)
 
-EkranTuru bekçi: kare 2681 adım urun yuz vampir_dis
-EkranTuru bekçi: kare 2705 adım urun yuz kalp_gozluk
+EkranTuru bekçi: kare 2679 adım urun yuz korsan
+EkranTuru bekçi: kare 2704 adım urun yuz pilot
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 517 unused Assets to reduce memory usage. Loaded Objects now: 5883.
-Total: 29.177020 ms (FindLiveObjects: 0.395247 ms CreateObjectMapping: 0.116503 ms MarkObjects: 28.106200 ms  DeleteObjects: 0.558640 ms)
+Total: 18.549501 ms (FindLiveObjects: 0.345220 ms CreateObjectMapping: 0.064157 ms MarkObjects: 17.709834 ms  DeleteObjects: 0.429797 ms)
 
-EkranTuru bekçi: kare 2729 adım urun biyik tuy_biyik
-EkranTuru bekçi: kare 2752 adım urun sirt sovalye_pelerin
+EkranTuru bekçi: kare 2728 adım urun biyik biyik
+EkranTuru bekçi: kare 2752 adım urun sirt ayi_pelerin
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 522 unused Assets to reduce memory usage. Loaded Objects now: 5957.
-Total: 21.084357 ms (FindLiveObjects: 0.421466 ms CreateObjectMapping: 0.057145 ms MarkObjects: 20.154925 ms  DeleteObjects: 0.450349 ms)
+Total: 21.166766 ms (FindLiveObjects: 0.326092 ms CreateObjectMapping: 0.066448 ms MarkObjects: 17.495966 ms  DeleteObjects: 3.277793 ms)
 
-EkranTuru bekçi: kare 2776 adım urun sirt hediye_cuvali
-EkranTuru bekçi: kare 2799 adım urun sirt raket_canta
+EkranTuru bekçi: kare 2775 adım urun sirt tavus
+EkranTuru bekçi: kare 2800 adım urun sirt lolipop
+EkranTuru bekçi: kare 2825 adım urun kol ag_kalkan
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
-EkranTuru bekçi: kare 2822 adım urun kol ag_kalkan
 Unloading 523 unused Assets to reduce memory usage. Loaded Objects now: 6068.
-Total: 29.816686 ms (FindLiveObjects: 0.675424 ms CreateObjectMapping: 0.092087 ms MarkObjects: 28.460500 ms  DeleteObjects: 0.588074 ms)
+Total: 20.500015 ms (FindLiveObjects: 0.325774 ms CreateObjectMapping: 0.065257 ms MarkObjects: 19.639267 ms  DeleteObjects: 0.469242 ms)
 
-EkranTuru bekçi: kare 2843 adım urun bel seytan_kuyruk
-EkranTuru bekçi: kare 2863 adım urun ayak yok
+EkranTuru bekçi: kare 2848 adım urun bel simit_bel
+EkranTuru bekçi: kare 2872 adım urun ayak tombul_taban
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 514 unused Assets to reduce memory usage. Loaded Objects now: 6166.
-Total: 22.362045 ms (FindLiveObjects: 0.694882 ms CreateObjectMapping: 0.129141 ms MarkObjects: 20.961144 ms  DeleteObjects: 0.576297 ms)
+Total: 33.246059 ms (FindLiveObjects: 0.482422 ms CreateObjectMapping: 0.112899 ms MarkObjects: 32.250573 ms  DeleteObjects: 0.399542 ms)
 
-EkranTuru bekçi: kare 2883 adım urun ayak tavsan_patik
+EkranTuru bekçi: kare 2895 adım urun ayak roket
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 357 unused Assets to reduce memory usage. Loaded Objects now: 6205.
-Total: 25.409764 ms (FindLiveObjects: 0.399524 ms CreateObjectMapping: 0.056564 ms MarkObjects: 24.405101 ms  DeleteObjects: 0.548164 ms)
+Total: 25.531066 ms (FindLiveObjects: 0.350666 ms CreateObjectMapping: 0.073519 ms MarkObjects: 24.817810 ms  DeleteObjects: 0.288564 ms)
 
 Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
 Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
-EkranTuru bekçi: kare 2898 adım agir
-EkranTuru bekçi: kare 2910 adım agir
-EkranTuru bekçi: kare 2925 adım agir
-EkranTuru bekçi: kare 2944 adım agir
-EkranTuru bekçi: kare 2968 adım agir
-EkranTuru bekçi: kare 2985 adım agir
-EkranTuru bekçi: kare 3002 adım agir
-EkranTuru kare 3017 t=773.0 → hiz_agir
-EkranTuru bekçi: kare 3017 adım hiz_agir
+EkranTuru bekçi: kare 2907 adım agir
+EkranTuru bekçi: kare 2921 adım agir
+EkranTuru bekçi: kare 2938 adım agir
+EkranTuru bekçi: kare 2963 adım agir
+EkranTuru bekçi: kare 2984 adım agir
+EkranTuru bekçi: kare 3001 adım agir
+EkranTuru bekçi: kare 3019 adım agir
+EkranTuru kare 3021 t=745.3 → hiz_agir
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 830 unused Assets to reduce memory usage. Loaded Objects now: 6547.
-Total: 20.058752 ms (FindLiveObjects: 0.461686 ms CreateObjectMapping: 0.081942 ms MarkObjects: 19.184794 ms  DeleteObjects: 0.329930 ms)
+Total: 15.844475 ms (FindLiveObjects: 0.393733 ms CreateObjectMapping: 0.094636 ms MarkObjects: 15.028703 ms  DeleteObjects: 0.327159 ms)
 
-EkranTuru bekçi: kare 3030 adım agir2
-EkranTuru bekçi: kare 3042 adım agir2
-EkranTuru bekçi: kare 3054 adım agir2
-EkranTuru bekçi: kare 3066 adım agir2
-EkranTuru bekçi: kare 3078 adım agir2
-EkranTuru bekçi: kare 3090 adım agir2
-EkranTuru bekçi: kare 3100 adım agir2
-EkranTuru bekçi: kare 3110 adım agir2
-EkranTuru kare 3111 t=854.8 → hiz_agir2
-EkranTuru bekçi: kare 3462 adım tekrar
+EkranTuru bekçi: kare 3032 adım agir2
+EkranTuru bekçi: kare 3045 adım agir2
+EkranTuru bekçi: kare 3057 adım agir2
+EkranTuru bekçi: kare 3071 adım agir2
+EkranTuru bekçi: kare 3083 adım agir2
+EkranTuru bekçi: kare 3095 adım agir2
+EkranTuru bekçi: kare 3106 adım agir2
+EkranTuru kare 3115 t=822.9 → hiz_agir2
+EkranTuru bekçi: kare 3115 adım hiz_agir2
+EkranTuru bekçi: kare 3475 adım tekrar
 Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
 Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
-EkranTuru bekçi: kare 3493 adım sizinti 1
-EkranTuru bekçi: kare 3516 adım sizinti 2
+EkranTuru bekçi: kare 3506 adım sizinti 1
+EkranTuru bekçi: kare 3528 adım sizinti 2
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 1007 unused Assets to reduce memory usage. Loaded Objects now: 6260.
-Total: 39.959540 ms (FindLiveObjects: 0.702984 ms CreateObjectMapping: 0.121069 ms MarkObjects: 38.437179 ms  DeleteObjects: 0.697686 ms)
+Total: 17.728076 ms (FindLiveObjects: 0.380363 ms CreateObjectMapping: 0.090058 ms MarkObjects: 16.622130 ms  DeleteObjects: 0.634806 ms)
 
-EkranTuru bekçi: kare 3538 adım sizinti 3
-EkranTuru bekçi: kare 3560 adım sizinti 4
-EkranTuru bekçi: kare 3581 adım sizinti 5
+EkranTuru bekçi: kare 3550 adım sizinti 3
+EkranTuru bekçi: kare 3574 adım sizinti 5
+EkranTuru bekçi: kare 3596 adım sizinti 6
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
-EkranTuru bekçi: kare 3603 adım sizinti 6
 Unloading 324 unused Assets to reduce memory usage. Loaded Objects now: 6260.
-Total: 20.004047 ms (FindLiveObjects: 0.473453 ms CreateObjectMapping: 0.056975 ms MarkObjects: 19.267553 ms  DeleteObjects: 0.205665 ms)
+Total: 26.059347 ms (FindLiveObjects: 0.326741 ms CreateObjectMapping: 0.064447 ms MarkObjects: 25.435474 ms  DeleteObjects: 0.232217 ms)
 
 [Physics::Module] Cleanup current backned.
 [Physics::Module] Id: 0xf2b8ea05
