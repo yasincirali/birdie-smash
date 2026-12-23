@@ -730,11 +730,11 @@ namespace BirdieSmash.Game
         void UzakTak(bool ac)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
-            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı
+            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh) ?? SirtAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı, şapka, kol ve bel eşyası, ayakkabı
             var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                var m = r.sharedMesh; var u = ag.Bul(m); if (u == null) continue;
+                var m = r.sharedMesh; var u = ag.Bul(m) ?? SirtAg.Uzak(m); if (u == null) continue;   // gövde; pelerin, kanat, konçlu ayakkabı
                 uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, m)); r.sharedMesh = u;
             }
         }
