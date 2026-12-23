@@ -223,34 +223,35 @@ namespace BirdieSmash.Game
         // Dokulu sırt, kol ve bel ürünleri dört bedende ve yedi maskotta (2026-12-23, `ekran/kisa-utablo-*` dalı, `-bskip utablo`): her ürün bir tablo
         // (üst sıra arka çapraz, alt sıra ön çapraz; soldan TABLO sırasıyla). Ardından sırtın son 11 ürünü maçta ve Dolap'ta.
         static readonly string[] TABLO = { "oyuncak", "oyuncak:kadin", "oyuncak:guclu", "oyuncak:uzun", "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" };
+        // DENEME (yalnız deneme dalı): bütün sırt ürünleri yandan ve önden, dururken, koşarken, vururken; dört beden, kedi ve Tüycük.
         IEnumerator UrunTabloTuru()
         {
-            var sb = new StringBuilder("=== ürün tabloları (ekran/kisa-utablo)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "utablo.txt"), sb.ToString()); yield return Cek("00_ilk_kare"); var gizli = new List<GameObject>();
+            var sb = new StringBuilder("=== sırt duruşu\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "utablo.txt"), sb.ToString()); yield return Cek("00_ilk_kare"); var gizli = new List<GameObject>();
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { pv.gameObject.SetActive(false); gizli.Add(pv.gameObject); }
-            const int G = 230; foreach (var tur in new[] { Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL }) foreach (var o in Kozmetik.Liste(tur))
+            string[] B = { "oyuncak", "oyuncak:kadin", "oyuncak:guclu", "oyuncak:uzun", "kedi", "tuycuk" }; const int G = 260;
+            string[] K = { null, null, "run", "smash", "lunge" }; float[] F = { 0, 0, .3f, .5f, .5f }; var A = new[] { SIRT_YAN, SIRT_ON, SIRT_YAN, SIRT_YAN, SIRT_ARKA };
+            var ids = new List<string>(SIRT_YENI); ids.AddRange(BEL_YENI); ids.AddRange(BEL_KALAN);
+            foreach (var id in ids)
             {
-                if (!SirtAg.Var(o.id)) continue; var g = new GameObject("utablo"); var fig = new List<PlayerView>(); var yer = new List<Vector3>();
-                for (int i = 0; i < TABLO.Length; i++)
+                bool bel = System.Array.IndexOf(SIRT_YENI, id) < 0; var g = new GameObject("durus"); var fig = new List<PlayerView>(); var yer = new List<Vector3>();
+                for (int i = 0; i < B.Length; i++)
                 {
-                    var q = TABLO[i].Split(':'); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = q.Length > 1 ? q[1] : null, sacModel = q[0] == "oyuncak" ? "kisa" : null }; if (tur == Kozmetik.SIRT) gor.sirt = o.id; else if (tur == Kozmetik.KOL) gor.kol = o.id; else gor.bel = o.id;
-                    var d = new GameObject(TABLO[i]).transform; d.SetParent(g.transform, false); fig.Add(PlayerView.Build(d, q[0], true, Kit.Hex("#3aa0ff"), false, gor)); yer.Add(Kit.W(Court.MID, Court.NET + 3f, 0) + Vector3.right * (i - 5) * 4f);
+                    var q = B[i].Split(':'); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = q.Length > 1 ? q[1] : null, sacModel = q[0] == "oyuncak" ? "kisa" : null, sirt = bel ? null : id, bel = bel ? id : null };
+                    var d = new GameObject(B[i]).transform; d.SetParent(g.transform, false); fig.Add(PlayerView.Build(d, q[0], true, Kit.Hex("#3aa0ff"), false, gor)); yer.Add(Kit.W(Court.MID, Court.NET + 3f, 0) + Vector3.right * (i - 2.5f) * 4f);
                 }
-                yield return null; for (int i = 0; i < fig.Count; i++) fig[i].ShowStatic(yer[i], 0, 0); yield return Bekle(3); yield return new WaitForEndOfFrame();
-                var kg = new GameObject("tablo_kamera"); var c = kg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 40; c.nearClipPlane = .02f; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);
-                var rt = new RenderTexture(G, G, 24); c.targetTexture = rt; c.aspect = 1; var tex = new Texture2D(G * TABLO.Length, G * 2, TextureFormat.RGB24, false); var satir = new StringBuilder(o.id);
-                for (int i = 0; i < TABLO.Length; i++)
+                yield return null; var kg = new GameObject("tablo_kamera"); var c = kg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 34; c.nearClipPlane = .02f; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5); c.farClipPlane = 6;
+                c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Kit.Hex("#6b7a94");
+                var rt = new RenderTexture(G, G, 24); c.targetTexture = rt; c.aspect = 1; var tex = new Texture2D(G * B.Length, G * K.Length, TextureFormat.RGB24, false);
+                for (int p = 0; p < K.Length; p++)
                 {
-                    bool var_ = false; foreach (var t in fig[i].GetComponentsInChildren<Renderer>()) if (t.sharedMaterial != null && t.sharedMaterial.name.StartsWith("sirt_" + o.id)) var_ = true; satir.Append(var_ ? " ok" : " HATA:" + TABLO[i]); var h = yer[i] + Vector3.up * 1.15f;
-                    for (int a = 0; a < 2; a++) { kg.transform.position = h + (a == 0 ? SIRT_ARKA : SIRT_ON).normalized * 3.6f; kg.transform.LookAt(h); c.Render(); var once = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, G, G), i * G, (1 - a) * G); RenderTexture.active = once; }
+                    if (p == 0) { for (int i = 0; i < fig.Count; i++) fig[i].ShowStatic(yer[i], 0, 0); yield return Bekle(3); }
+                    else if (K[p] != null) for (int s = 0; s <= 8; s++) { for (int i = 0; i < fig.Count; i++) fig[i].ShowPoz(yer[i], 0, K[p], F[p] * s / 8f); yield return null; }
+                    yield return new WaitForEndOfFrame();
+                    for (int i = 0; i < fig.Count; i++) { var h = yer[i] + Vector3.up * 1.05f; kg.transform.position = h + A[p].normalized * 3.4f; kg.transform.LookAt(h); c.Render(); var once = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, G, G), i * G, (K.Length - 1 - p) * G); RenderTexture.active = once; }
                 }
-                tex.Apply(); c.targetTexture = null; File.WriteAllBytes(Path.Combine(dir, "t_" + tur + "_" + o.id + ".png"), tex.EncodeToPNG()); Destroy(tex); Destroy(kg); rt.Release(); Destroy(rt); Destroy(g); sb.AppendLine(satir.ToString()); yaz(); yield return null;
+                tex.Apply(); c.targetTexture = null; File.WriteAllBytes(Path.Combine(dir, "y_" + id + ".png"), tex.EncodeToPNG()); Destroy(tex); Destroy(kg); rt.Release(); Destroy(rt); Destroy(g); sb.AppendLine(id); yaz(); yield return null;
             }
-            foreach (var g in gizli) if (g != null) g.SetActive(true); Ayar.model = "oyuncak"; Ayar.saha = "salon"; root.SahaDegisti(); root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(60);
-            for (int i = 16; i < SIRT_YENI.Length; i++) { int j = i - 16; Ayar.KOZ[Kozmetik.SIRT] = SIRT_YENI[i]; Ayar.KOZ[Kozmetik.KOL] = KOL_KALAN[j % KOL_KALAN.Length]; Ayar.KOZ[Kozmetik.BEL] = BEL_KALAN[j % BEL_KALAN.Length]; root.GorunumDegisti(); if (root.ekran != Ekran.Oyun) { root.StartMatch(false, false, false); root.GirisAtla(); } yield return Bekle(25); yield return Cek("n_" + SIRT_YENI[i] + "_" + Ayar.KOZ[Kozmetik.KOL] + "_" + Ayar.KOZ[Kozmetik.BEL]); }
-            Ayar.KOZ[Kozmetik.SIRT] = Ayar.KOZ[Kozmetik.KOL] = Ayar.KOZ[Kozmetik.BEL] = "yok"; root.GorunumDegisti();
-            botAcik = false; root.AnaMenu(); yield return Bekle(10); var ui = root.ui;
-            if (ui != null && Ayar.gear != null) { ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SIRT); yield return Bekle(60); yield return Cek("h_dolap_izgara"); for (int i = 16; i < SIRT_YENI.Length; i++) { ui.KarakterDene(Kozmetik.SIRT, SIRT_YENI[i]); yield return Bekle(30); yield return Cek("h_dolap_" + SIRT_YENI[i]); } ui.KarakterDene(Kozmetik.SIRT, null); }
-            sb.AppendLine("bitti"); yaz();
+            foreach (var g in gizli) if (g != null) g.SetActive(true); sb.AppendLine("bitti"); yaz();
         }
         IEnumerator SapkaTuru()
         {
