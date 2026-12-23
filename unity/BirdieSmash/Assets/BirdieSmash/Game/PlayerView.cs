@@ -722,7 +722,7 @@ namespace BirdieSmash.Game
         // tam ağ geri gelir. Yalnız durum değişince iş yapar.
         int sadeTur; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
         public bool Uzakta { get { return sadeTur == 2; } }
-        // 0 tam, 1 gövde sade ama saç ve yüz tam, 2 hepsi sade. 1: canlı rallide senin oyuncun, tekrarda arkadaki hakemler. 2026-12-23 (r782, telefon
+        // 0 tam, 1 gövde sade ama saç, yüz, kol ve bacak tam, 2 hepsi sade. 1: canlı rallide senin oyuncun, tekrarda arkadaki hakemler. 2026-12-23 (r782, telefon
         // boyunda yan yana): sade saçın tutamları arkadan bakınca kırık görünüyordu, gövdede fark yoktu.
         public void Uzak(bool ac) { Sade(ac ? 2 : 0); }
         public void Sade(int tur)
@@ -730,6 +730,8 @@ namespace BirdieSmash.Game
             if (sadeTur == tur) return; bool sac = sadeTur == 2 || tur == 2;
             if (sac) SacEzBirak(); UzakTak(false); sadeTur = tur; if (tur > 0) UzakTak(true, tur == 1); if (sac) SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
         }
+        // 1'de tam kalanlar: saç; çorabı taşıyan bacak, kol ve kolluk (iki katman ayrı seyrelince ten çorabın ve kolun üstünden benek benek çıkıyordu, r793).
+        static bool SadeKalmaz(string ad) { return Etiket(ad) == "sac" || ad.StartsWith("sp_bacak") || ad.StartsWith("sp_kol"); }
         void UzakTak(bool ac, bool sacTam = false)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
@@ -737,7 +739,7 @@ namespace BirdieSmash.Game
             var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                if (sacTam && Etiket(r.gameObject.name) == "sac") continue;
+                if (sacTam && SadeKalmaz(r.gameObject.name)) continue;
                 var m = r.sharedMesh; Mesh asil = m, u; foreach (var k in desenAg) if (k.Value == m) { asil = k.Key; break; }
                 u = ag.Bul(asil); if (u == null) continue; if (asil != m) u = DesenAgi(u);
                 uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, m)); r.sharedMesh = u;
