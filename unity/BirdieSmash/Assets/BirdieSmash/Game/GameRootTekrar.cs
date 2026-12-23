@@ -168,16 +168,21 @@ namespace BirdieSmash.Game
         // Çekim ışığı (r510): güneş yakın dipten geldiği için kameraya (fileye) dönen yüzler karanlıkta kalıyordu. Yayındaki kamera üstü
         // yumuşak dolgu gibi: kameranın yönünden, 18° yukarıdan, gölgesiz, "önemsiz" ışık (küresel harmonikle, ek çizim geçişi yok).
         // Yalnız tekrar ve sevinç çekimlerinde açık; parlama yapmaz, topu ve zemini az etkiler.
+        // Kort dolgusu (2026-12-23): oyunda lambalar tepeden vurduğu için yüz ve boyun, elin üstünden çok koyu kalıyordu (ölçüm: aynı ten,
+        // el üstü 142, yanak 89, çene 50). Aynı ışık maç sırasında da yanar, ama daha kısık (DOLGU) ve daha yatık (10°): dik yüzeyler
+        // (yüz, boyun, forma) açılır, zemin ve çizgiler neredeyse aynı kalır. Ek çizim geçişi, gölge ve parlama yok.
+        public static float DOLGU = .45f; const float DOLGU_ACI = 10;
         Light cekimIsik;
         void CekimIsigi(bool acik)
         {
-            if (!acik) { if (cekimIsik != null && cekimIsik.enabled) cekimIsik.enabled = false; return; }
+            bool dolgu = !acik && ekran == Ekran.Oyun && match != null && DOLGU > 0;
+            if (!acik && !dolgu) { if (cekimIsik != null && cekimIsik.enabled) cekimIsik.enabled = false; return; }
             if (cekimIsik == null)
             {
                 var g = new GameObject("cekim_isik"); g.transform.SetParent(transform, false); cekimIsik = g.AddComponent<Light>(); cekimIsik.type = LightType.Directional;
                 cekimIsik.shadows = LightShadows.None; cekimIsik.renderMode = LightRenderMode.ForceVertex; cekimIsik.color = new Color(1, .97f, .92f);
             }
-            cekimIsik.enabled = true; cekimIsik.intensity = TekrarAktif ? .55f : .85f; cekimIsik.transform.rotation = Quaternion.Euler(18, cam.transform.eulerAngles.y, 0);
+            cekimIsik.enabled = true; cekimIsik.intensity = dolgu ? DOLGU : TekrarAktif ? .55f : .85f; cekimIsik.transform.rotation = Quaternion.Euler(dolgu ? DOLGU_ACI : 18, cam.transform.eulerAngles.y, 0);
         }
         void TekrarKamera(ref Vector3 p, ref Quaternion q, ref float tv, ref float kay, ref bool cekimde)
         {
