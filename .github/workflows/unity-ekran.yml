@@ -18,7 +18,7 @@ jobs:
           X
           dotnet build -c Release -v q -o /tmp/s/out /tmp/s/s.csproj 2>&1 | grep -E "error|Error" | sort -u | head
           dotnet /tmp/s/out/s.dll
-          mkdir -p /tmp/cikti; for o in .3 .35 .4 .5; do cp -r unity/BirdieSmash/Assets/Resources/karakter/aks /tmp/a$o; (dotnet /tmp/s/out/s.dll sac /tmp/a$o $o > /tmp/cikti/$o.txt 2>&1; cp /tmp/a$o/s_uzak.bytes /tmp/cikti/uzak$o.bytes) & done; wait; grep -h 'yildirim\|spagetti\|afro' /tmp/cikti/*.txt
+          mkdir -p /tmp/cikti; for o in .3 .35 .4 .5; do cp -r unity/BirdieSmash/Assets/Resources/karakter/aks /tmp/a$o; (dotnet /tmp/s/out/s.dll sac /tmp/a$o $o > /tmp/cikti/o$o.txt 2>&1; cp /tmp/a$o/s_uzak.bytes /tmp/cikti/uzak$o.bytes) & done; wait; grep -h 'yildirim\|spagetti\|afro' /tmp/cikti/*.txt
       - uses: actions/upload-artifact@v4
         with:
           name: sade
