@@ -84,6 +84,19 @@ namespace BirdieSmash.Game
                 }
             }
             Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; Ayar.dil = "tr"; ui.Kirlet();
+            // 2026-12-23 (r909 oh_402x874_x2): ×2 yazıda üst şeritte "Sv 27" ile Tüy sayısı üst üste biniyordu. İlerlemiş oyuncu, 16 Pro ve
+            // en küçük telefon, beş sayfa, denetimli.
+            {
+                Ayar.ilerleme = pIleri; g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = 40071; Ayar.yaziTest = 2; ui.Kirlet();
+                int xs = 0;
+                foreach (var b2 in new[] { new Vector4(402, 874, 62, 34), new Vector4(320, 568, 20, 0) })
+                {
+                    Guvenli.test = true; Guvenli.ust = b2.z; Guvenli.alt = b2.w; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut((int)b2.x, (int)b2.y);
+                    foreach (var s2 in sekmeler) { string ad = "mn_" + s2.ToString().ToLowerInvariant() + "_" + (int)b2.x + "x" + (int)b2.y + "_x2_ileri"; yield return SekmeKare(ad, ui, s2); int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); xs += n; }
+                }
+                ozet.AppendLine("menü boyları özet_x2_ileri · 10 kare · " + xs + " sorun");
+                Ayar.yaziTest = 0; Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; ui.Kirlet();
+            }
             // 2026-12-23 3× kare: iPhone 16 Pro'nun gerçek pikseli (1206 × 2622, güvenli alan 62/34 pt = 186/102 piksel). Turun öteki
             // kareleri 1 piksel/pt; ince kenarlar (tuş ışığı, çubuk dokusu) telefondaki gibi yalnız bu karede görünür. Denetim yok.
             Guvenli.test = true; Guvenli.ust = 186; Guvenli.alt = 102; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut(1206, 2622);
