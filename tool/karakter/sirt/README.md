@@ -12,12 +12,14 @@
 | `giydir.py`, `kumas.py` | bedene uydurma ve kumaş; `Core/SirtKalip.cs` ile aynı hesap |
 | `onizle.py`, `ciz2.c` | Unity Standard'a yakın önizleme çizici |
 | `olc.py`, `kesis.c` | 47 klibin her karesinde kol, el, raket, bacak, gövde ve baş kesişimi |
-| `disa.py` | `Resources/karakter/aks/<id>.bytes` (BSA4), `sirt_<id>.png`, `_n.png`, `sirt_beden.bytes` |
+| `disa.py`, `paket.py` | `Resources/karakter/aks/<id>.bytes` (BSA5; BSA4'ün kayıpsız sıkışık hâli, oyun ikisini de okur), `sirt_<id>.png`, `_n.png`, `sirt_beden.bytes` |
 | `parite.py` | numpy ↔ C# karşılaştırma girdisi (`tool/unity_test/KumasOlc.cs`) |
 
 - Ürün değişince: `python3 disa.py esya.melek`. Beden (FBX) değişince: `python3 disa.py --beden`.
 - Oyunda 11 bedende tablo: `ekran/kisa-utablo-*`.
 - Klip değişince: `N=4 python3 olc.py oyuncak pelerin.sovalye esya.melek` (N: kaç klipte bir).
+- Boyut: ürün rengi ASTC 8×8, normali 6×6; ince desenliler `Editor/DokuAyar.cs` listelerinde eski blokta. Yeni ürün listeye girmeli mi: `astcenc -cs … 8x8` ile renk < 36 dB, normal (6×6) < 32 dB ise evet.
+- Tavşan ve pandada bel eşyası kedinin gövde tablosunu kullanır (`SirtKalip.Tablo`): kuyruk topu çeperi aşağı çekmez.
 - Kural: arkadan bakan maç kamerasında ayak işi, vuruş kolu ve raket açık kalır. Etek diz üstünde biter; kanat 40° geriye bakar. Işıma ve parlama yok.
 
 ## Şapkalar (2026-12-23)

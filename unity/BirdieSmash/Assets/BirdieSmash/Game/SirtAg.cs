@@ -24,7 +24,7 @@ namespace BirdieSmash.Game
             if (ta != null)
             {
                 var b = ta.bytes;
-                if (b.Length > 4 && b[0] == 'B' && b[1] == 'S' && b[2] == 'A' && b[3] == '4') try { k = SirtKalip.Oku(b); } catch (System.Exception e) { Debug.LogWarning("sırt " + id + ": " + e.Message); k = null; }
+                if (b.Length > 4 && b[0] == 'B' && b[1] == 'S' && b[2] == 'A' && (b[3] == '4' || b[3] == '5')) try { k = SirtKalip.Oku(b); } catch (System.Exception e) { Debug.LogWarning("sırt " + id + ": " + e.Message); k = null; }
                 Resources.UnloadAsset(ta);
             }
             if (k != null && !SirtBeden.Yuklu)

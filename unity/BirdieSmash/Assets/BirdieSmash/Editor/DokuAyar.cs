@@ -31,9 +31,14 @@ namespace BirdieSmash.EditorTools
     public class DokuAyar : AssetPostprocessor
     {
         public override int GetPostprocessOrder() { return 100; }   // KarakterImport (0) tür/sRGB'yi yazdıktan sonra
-        public override uint GetVersion() { return 6; }             // değişince Unity dokuları yeniden içe aktarır
+        public override uint GetVersion() { return 7; }             // değişince Unity dokuları yeniden içe aktarır
 
         public struct Hedef { public string sinif; public TextureImporterFormat bicim; public int boy; public bool mip; public FilterMode suzme; public int aniso; public bool npotYok; public bool sikistirmasiz; }
+
+        // 2026-12-23 (boyut): 120 dokulu eşya uygulamada 36 MB tutuyordu. Ürün rengi ASTC 8×8, normali 6×6 (yakın karede fark görünmüyor);
+        // blokta dağılan ince desenler (astcenc ölçümü: renk < 36 dB, normal < 32 dB) eski blokta kalır. Yeni ürün ince desenliyse buraya eklenir.
+        static readonly HashSet<string> INCE_RENK = new HashSet<string> { "ayi", "ayk_karbon", "cam_agaci", "celenk", "davul", "demir", "kaktus", "kedi", "kilim", "kilt", "obi", "pullu_kusak", "seker_baston", "simit", "sombrero", "tavsan", "yayli" };
+        static readonly HashSet<string> INCE_NORMAL = new HashSet<string> { "ayi", "ayk_hafif", "ayk_karbon", "ayk_yastik", "bere", "bulut_taban", "cam_agaci", "cam_sirt", "celenk", "demir", "dinozor", "dondurma", "ejderha_kuyruk", "hasir", "havlu", "kabak_pabuc", "kaktus", "kanvas", "kilim", "kulaklik", "ordek_terlik", "orumcek", "roket", "simit", "sombrero", "tavsan", "tencere", "tombul_taban", "yaprak_etek", "yayli", "yuksek_bilek" };
 
         // Yol → hedef ayar; Assets dışı ya da bilinmeyen (null) dokuya dokunulmaz.
         public static Hedef? Sinif(string yol)
@@ -46,6 +51,12 @@ namespace BirdieSmash.EditorTools
                 // 2026-12-22 Court Pop: 256², 16 piksellik düz renk hücreleri (aks/cp_*.bytes UV'leri hücre içine bakar). Mip ve ASTC komşu
                 // hücrelerin rengini karıştırır; sıkıştırmasız 256 KB, tek doku.
                 if (ad == "cp_renk") return new Hedef { sinif = "palet", bicim = TextureImporterFormat.RGBA32, boy = 256, mip = false, suzme = FilterMode.Bilinear, npotYok = true, sikistirmasiz = true };
+                if (ad.StartsWith("sirt_"))
+                {
+                    bool nr = ad.EndsWith("_n"); string id = nr ? ad.Substring(5, ad.Length - 7) : ad.Substring(5);
+                    if (nr) return new Hedef { sinif = "eşya normali", bicim = INCE_NORMAL.Contains(id) ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6, boy = 512, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
+                    return new Hedef { sinif = "eşya", bicim = INCE_RENK.Contains(id) ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_8x8, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
+                }
                 if (ad.EndsWith("_n")) return new Hedef { sinif = "normal", bicim = TextureImporterFormat.ASTC_5x5, boy = 512, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
                 if (ad.EndsWith("_mg")) return new Hedef { sinif = "maske", bicim = TextureImporterFormat.ASTC_6x6, boy = 512, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
                 // 2026-12-22 (yasin TF 289: "genel kalite iyileştirmesi"): Sprint'in atlası, boyası, saç telleri ve forma baskısı ince çizgi taşır;

@@ -28,21 +28,26 @@ namespace BirdieSmash.Core
         {
             using (var r = new BinaryReader(new MemoryStream(b)))
             {
-                if (new string(r.ReadChars(4)) != "BSA4") throw new Exception("biçim");
+                var imza = new string(r.ReadChars(4)); bool dar = imza == "BSA5"; if (!dar && imza != "BSA4") throw new Exception("biçim");   // BSA5: aynı ağ, kayıpsız sıkışık (tool/karakter/sirt/paket.py)
                 var k = new SirtKalip { tur = r.ReadByte(), n = r.ReadUInt16() }; int tn = r.ReadUInt16(), cn = r.ReadByte(); k.satir = r.ReadByte(); k.kanat = r.ReadByte(); var a = F(r, 6); int n = k.n;
                 k.v = new float[n * 3]; for (int i = 0; i < n * 3; i++) { int e = i % 3; k.v[i] = a[e] + (a[e + 3] - a[e]) * r.ReadUInt16() / 65535f; }
                 k.nr = new float[n * 3]; for (int i = 0; i < n * 3; i++) k.nr[i] = r.ReadSByte() / 127f;
                 k.uv = new float[n * 2]; for (int i = 0; i < n * 2; i++) k.uv[i] = r.ReadUInt16() / 65535f;
-                k.capaNo = r.ReadBytes(n); k.kemik = new byte[n * 4]; k.agirlik = new float[n * 4];
-                for (int i = 0; i < n; i++) { for (int j = 0; j < 4; j++) k.kemik[i * 4 + j] = r.ReadByte(); for (int j = 0; j < 4; j++) k.agirlik[i * 4 + j] = r.ReadByte() / 255f; }
-                k.ucgen = new int[tn * 3]; for (int i = 0; i < k.ucgen.Length; i++) k.ucgen[i] = r.ReadUInt16();
+                k.capaNo = dar ? new byte[n] : r.ReadBytes(n); k.kemik = new byte[n * 4]; k.agirlik = new float[n * 4];
+                if (dar) { bool ard = r.ReadByte() == 1; int m = ard ? r.ReadUInt16() : n; for (int q = 0, i = 0; q < m; q++) { int l = ard ? r.ReadUInt16() : 1; var h = r.ReadBytes(9); for (; l > 0; l--, i++) { k.capaNo[i] = h[0]; for (int j = 0; j < 4; j++) { k.kemik[i * 4 + j] = h[1 + j]; k.agirlik[i * 4 + j] = h[5 + j] / 255f; } } } }
+                else for (int i = 0; i < n; i++) { for (int j = 0; j < 4; j++) k.kemik[i * 4 + j] = r.ReadByte(); for (int j = 0; j < 4; j++) k.agirlik[i * 4 + j] = r.ReadByte() / 255f; }
+                k.ucgen = Dizin(r, tn * 3, dar);
                 k.capa = F(r, cn * 3);
                 if (k.satir > 0) { k.dugum = F(r, (k.satir + 1) * SUTUN * 3); k.ustKemik = r.ReadBytes(SUTUN * 2); k.ustPay = F(r, SUTUN * 2); }
                 if (k.kanat > 0) k.mentese = F(r, 3);
-                if (r.BaseStream.Position < r.BaseStream.Length) { k.uzak = new int[r.ReadUInt16() * 3]; for (int i = 0; i < k.uzak.Length; i++) k.uzak[i] = r.ReadUInt16(); }
+                if (r.BaseStream.Position < r.BaseStream.Length) { k.uzak = Dizin(r, r.ReadUInt16() * 3, dar); }
                 if (k.tur >= 4) { k.boyali = r.ReadUInt16(); k.uzakBoyali = r.ReadUInt16(); k.parlak = r.ReadByte() / 255f; }   // ayakkabı ve şapka: oyuncunun rengiyle boyanan üçgen sayısı (baştan), yüzey parlaklığı
                 return k;
             }
+        }
+        static int[] Dizin(BinaryReader r, int n, bool dar)
+        {
+            var o = new int[n]; int e = 0; for (int i = 0; i < n; i++) { if (!dar) { o[i] = r.ReadUInt16(); continue; } int z = 0, k = 0, b; do { b = r.ReadByte(); z |= (b & 127) << k; k += 7; } while (b > 127); o[i] = e += (z >> 1) ^ -(z & 1); } return o;
         }
         // Bel eşyası: her köşenin baş kemiği leğen ya da ondan sonraki yumuşak kemik (uyluk, kuyruk).
         public bool Bel { get { bool var_ = false; for (int i = 0; i < n; i++) { int b = kemik[i * 4]; if (b < 8) return false; var_ |= b == 8; } return var_; } }

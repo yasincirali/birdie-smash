@@ -6,6 +6,7 @@ from multiprocessing import Pool
 B = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, B)
 from beden import *; from kalip import tablo, C0, R0, KEMIK, deri_agirlik; import giydir
 from sade import sade
+from paket import paketle
 HEPSI = ['pelerin.' + x for x in ('gezgin', 'kurk_pelerin', 'sovalye', 'yildizli', 'golge', 'ruh')] + ['esya.' + x for x in ('yarasa', 'ejderha', 'melek', 'kelebek', 'tavus', 'jetpack', 'kaplumbaga', 'cuval', 'lolipop', 'saz')] + ['kol.' + x for x in ('dur', 'celenk', 'dev_yuzuk', 'donut', 'tuy_kalkan')] + ['bel.' + x for x in ('tutu', 'yaprak_etek', 'ejderha_kuyruk', 'havlu')] + ['ayak.' + x for x in ('kanvas', 'ordek_terlik', 'paten')] + ['ayak2.' + x for x in ('tombul_taban', 'cizme', 'yuksek_bilek', 'takunya', 'elf')] + ['ayak3.' + x for x in ('kabak_pabuc', 'tavsan_patik', 'dinozor', 'yayli', 'roket', 'bulut_taban', 'ayk_hafif', 'ayk_yastik', 'ayk_bilekli', 'ayk_karbon')]
 SAPKA = {'sapka1': ('kep', 'kep_ters', 'buyucu', 'sovalye'), 'sapka2': ('bere', 'mantar', 'yildiz', 'kemik_buyucu', 'kapson', 'kirmizi_baslik', 'demir'), 'sapka3': ('kedi', 'tavsan', 'tac', 'kulaklik', 'cicek_tac', 'tek_boynuz', 'kurbaga', 'balkabagi', 'dondurma', 'dev_tuy', 'top_sapka'), 'sapka4': ('hasir', 'sombrero', 'viking', 'noel_sapka'), 'sapka5': ('isik_tac', 'geyik'), 'sapka6': ('ayi', 'seytan', 'boynuz', 'hale', 'pervane', 'tencere', 'kaktus', 'ordek', 'simit'),
          'sapka7': ('ufo', 'hediye_sapka', 'kardan_sapka', 'cam_agaci', 'orumcek', 'hayalet', 'fes', 'kavuk', 'cupcake')}
@@ -53,7 +54,7 @@ def yaz(ad):
     S = [sade(V, q, W, int(len(q) * .35)) for q in (T[:by], T[by:]) if len(q)]; sb = len(S[0]) if by else 0; S = np.concatenate(S); b += struct.pack('<H', len(S)) + S.astype('<u2').tobytes()      # uzaktaki rakip için seyrek üçgen listesi
     if ay or sp: b += struct.pack('<HHB', by, sb, round(getattr(u, 'parlak', .22) * 255)); assert sp or abs(V[:, 0]).max() < 1, u.id
     assert abs(U - np.clip(U, 0, 1)).max() < 1e-3, (u.id, U.min(), U.max())
-    open(os.path.join(AKS, u.id + '.bytes'), 'wb').write(b); y = os.path.join(KAR, 'sirt_' + u.id); u.t.kaydet(y + '.png', y + '_n.png', nboy=256); return u.id, n, len(T), len(S), len(b), len(caps), os.path.getsize(y + '.png'), os.path.getsize(y + '_n.png')
+    b = paketle(b); open(os.path.join(AKS, u.id + '.bytes'), 'wb').write(b); y = os.path.join(KAR, 'sirt_' + u.id); u.t.kaydet(y + '.png', y + '_n.png', nboy=256); return u.id, n, len(T), len(S), len(b), len(caps), os.path.getsize(y + '.png'), os.path.getsize(y + '_n.png')
 def beden():
     from kumas import uzuv_yaricap; b = b'BSG1' + struct.pack('<BBBf', len(BEDEN), PO, AZ, PM) + f32(C0) + np.round(R0 * 8192).astype('<i2').tobytes()
     for t in BEDEN: c, R, ky = tablo(t); assert R.max() < 3.99, (t, R.max()); b += t.encode().ljust(20, b'\0') + f32(c) + f32([ky]) + np.round(R * 8192).astype('<i2').tobytes() + f32(np.r_[uzuv_yaricap(t), .10])
