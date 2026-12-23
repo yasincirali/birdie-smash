@@ -24,7 +24,7 @@ namespace BirdieSmash.Game
         static readonly YuzIfade DIKBAK = new YuzIfade { kisik = .45f, cat = .55f, dis = .0f }, UKALA = new YuzIfade { kisik = .35f, kasSag = .8f, siritSol = .7f }, OFKE_Y = new YuzIfade { cat = 1, kisik = .35f, dis = .9f },
             GULEN = new YuzIfade { kisik = .9f, gulus = 1, ac = .8f, kasSol = .4f, kasSag = .4f }, KORKU = new YuzIfade { kirp = 1, uzgun = .7f, dis = .8f }, SASKIN = new YuzIfade { iri = 1, kasSol = 1, kasSag = 1, sas = .8f },
             BAGIRAN = new YuzIfade { cat = 1, bagir = 1, kisik = .2f }, KIBIR = new YuzIfade { kirp = .5f, buk = .35f, kasSol = .5f, kasSag = .5f },
-            TUTAN = new YuzIfade { cat = .8f, yanak = 1, kisik = .3f }, SOGUK = new YuzIfade { kisik = .5f, kasSol = .25f, cat = .4f, buk = .45f }, GOZKIRP = new YuzIfade { kirpSol = 1, gulus = .6f, siritSag = .7f, kasSag = .6f }, DILLI = new YuzIfade { dil = 1, kisik = .4f, gulus = .5f, kasSag = .6f };
+            TUTAN = new YuzIfade { cat = .8f, yanak = 1, kisik = .3f }, SOGUK = new YuzIfade { kisik = .5f, kasSol = .25f, cat = .4f, buk = .45f }, GOZKIRP = new YuzIfade { kirpSag = 1, gulus = .6f, siritSag = .7f, kasSag = .6f }, DILLI = new YuzIfade { dil = 1, kisik = .4f, gulus = .5f, kasSag = .6f };
 
         // ---- duruşlar (ölçü birimi ve kanallar: Durus) ----
         static readonly Durus
@@ -152,11 +152,11 @@ namespace BirdieSmash.Game
         void Ben(Durus d) { if (ben != d) { ben = d; benT = 0; } }
         void Rakip(Durus d) { if (rakip != d) { rakip = d; rakipT = 0; } }
         // Kendi oyuncuna dokununca Dolap'taki sevinç oynar: jest kesilir, rakip kollarını kavuşturup başını sallar.
-        public void Sevindi() { su = null; Ben(DIK); Rakip(RED); bekle = 4.5f; bekPoz = 3; }
+        public void Sevindi() { sevindi = 2; su = null; Ben(DIK); Rakip(RED); bekle = 4.5f; bekPoz = 3; }
         public bool Surer { get { return su != null; } }
         public void Basla(string rakipId)
         {
-            id = rakipId; su = null; dokunma = false; var br = BekleRakip; rakip = br[0]; ben = rakip == YASLI ? SALLA : YASLI; bekle = 2.6f; bekPoz = 8; benT = rakipT = 0; dSay = 0;
+            id = rakipId; su = null; dokunma = false; var br = BekleRakip; rakip = br[0]; ben = rakip == YASLI ? SALLA : YASLI; bekle = 2.6f; bekPoz = 8; benT = rakipT = 0; dSay = 0; benTep = rakTep = -1; sevindi = 0;
         }
         public void Durgun(float dt) { if (su != null && dokunma) { Ilerle(dt); if (su != null) return; } ben = rakip = CAPRAZ; }   // hareketi azalt: raketler çapraz, tek durağan kare
         public void Oynat(string ad, bool sen) { su = ATISMA[ad]; sa = 0; sira = 0; senAcar = sen; sonAd = ad; dokunma = ad.StartsWith("d_"); }
@@ -172,6 +172,27 @@ namespace BirdieSmash.Game
             if (su != null && dokunma && sa < 1) return false;
             if (sen) { int k = dSen++ % 3; if (k == 0) return true; Oynat(k == 1 ? "d_selam" : "d_gidik", true); return false; }
             string ad; if (id == null || !DOKUN.TryGetValue(id, out ad)) ad = "d_tinmaz"; Oynat(dRakip++ % 2 == 0 ? ad : "d_irkil", false); return false;
+        }
+
+        // ---- karşıdakinin yüzü ----
+        // Sataşılan taraf duruşunu bozmadan yüzüyle cevap verir: kaş çatar ya da göz devirir (jest sürerken ve ardından kısa süre).
+        static readonly HashSet<Durus> SATASMA = new HashSet<Durus> { CEVIR, GOZ1, GOZ2, UZAT, ISTE, TOZ, DIL, GUL, BAGIR, SELAM, SANA, SAVUR, SIRT, BOYUN }, DINLER = new HashSet<Durus> { YASLI, KOLLAR, SALLA, YAN, DIK, CENE, RED };
+        static readonly HashSet<string> DEVIRIR = new HashSet<string> { "file", "aria", "vex" };
+        static readonly YuzIfade CATIK = new YuzIfade { cat = .95f, kisik = .6f, buk = .6f }, BIKKIN = new YuzIfade { kisik = .45f, kasSol = .55f, kasSag = .2f, buk = .7f };
+        float benTep = -1, rakTep = -1; int benTepSay;
+        void Tepkiler(float dt)
+        {
+            Tepkile(ref benTep, SATASMA.Contains(rakip) && su != null, DINLER.Contains(ben), dt); bool yeni = benTep == 0; if (yeni) benTepSay++;
+            Tepkile(ref rakTep, sevindi > 0 || SATASMA.Contains(ben) && su != null, DINLER.Contains(rakip), dt); if (sevindi > 0) sevindi -= dt;
+        }
+        // t: tepkinin yaşı (−1 yok). Sataşma bitince 1.6 sn sürüp söner.
+        static void Tepkile(ref float t, bool sataan, bool dinler, float dt) { if (!dinler) t = -1; else if (t < 0) t = sataan ? 0 : -1; else { if (sataan && t > TEP_TUT) t = TEP_TUT; t += dt; if (t > TEP_TUT + 1.6f) t = -1; } }
+        const float TEP_GEC = .3f, TEP_TUT = 1.7f; float sevindi;
+        public YuzIfade? YuzTepki(bool sen)
+        {
+            float t = (sen ? benTep : rakTep) - TEP_GEC; if (t < 0) return null; bool dev = sen ? benTepSay % 2 == 0 : id != null && DEVIRIR.Contains(id); if (!dev) return CATIK;
+            var y = BIKKIN; float w = Mathf.SmoothStep(0, 1, t / .22f) * (1 - Mathf.SmoothStep(0, 1, (t - 1.0f) / .25f));   // göz devirme: yukarıdan bir yandan öbürüne, bir kez
+            y.bakDik = w; y.bakYan = w * Mathf.Lerp(-.8f, .8f, Mathf.SmoothStep(0, 1, (t - .2f) / .75f)); y.kisik *= 1 - w; y.kasSag += .35f * w; return y;
         }
 
         void Sec()
@@ -206,7 +227,7 @@ namespace BirdieSmash.Game
                 }
                 if (bekle <= 0) Sec();
             }
-            Ritim(ben, benT, sal, benEk); Ritim(rakip, rakipT, sal * 1.13f + 4, rakipEk);
+            Tepkiler(dt); Ritim(ben, benT, sal, benEk); Ritim(rakip, rakipT, sal * 1.13f + 4, rakipEk);
         }
         // Duruşun kendi ritmi: gülerken omuzlar seker, köpürürken titrer, esnerken el ağza pat pat vurur… Yaydan sonra eklenir.
         static void Ritim(Durus d, float t, float sal, float[] e)

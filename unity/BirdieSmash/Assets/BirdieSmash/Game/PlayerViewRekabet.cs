@@ -18,10 +18,10 @@ namespace BirdieSmash.Game
     // agiz_ac, bagir, sasir, dis_sik, yanak_sis); anahtarı olmayan modelde YuzUygula eldeki parçalara (kapak, ağız, dil) indirger.
     public struct YuzIfade
     {
-        public float kirp, kirpSol, kisik, iri, bakYan, bakDik, kasSol, kasSag, cat, uzgun, gulus, siritSol, siritSag, buk, ac, bagir, sas, dis, yanak, dil;
+        public float kirp, kirpSag, kisik, iri, bakYan, bakDik, kasSol, kasSag, cat, uzgun, gulus, siritSol, siritSag, buk, ac, bagir, sas, dis, yanak, dil;
         public static YuzIfade Git(YuzIfade a, YuzIfade b, float k)
         {
-            a.kirp += (b.kirp - a.kirp) * k; a.kirpSol += (b.kirpSol - a.kirpSol) * k; a.kisik += (b.kisik - a.kisik) * k; a.iri += (b.iri - a.iri) * k; a.bakYan += (b.bakYan - a.bakYan) * k; a.bakDik += (b.bakDik - a.bakDik) * k;
+            a.kirp += (b.kirp - a.kirp) * k; a.kirpSag += (b.kirpSag - a.kirpSag) * k; a.kisik += (b.kisik - a.kisik) * k; a.iri += (b.iri - a.iri) * k; a.bakYan += (b.bakYan - a.bakYan) * k; a.bakDik += (b.bakDik - a.bakDik) * k;
             a.kasSol += (b.kasSol - a.kasSol) * k; a.kasSag += (b.kasSag - a.kasSag) * k; a.cat += (b.cat - a.cat) * k; a.uzgun += (b.uzgun - a.uzgun) * k; a.gulus += (b.gulus - a.gulus) * k;
             a.siritSol += (b.siritSol - a.siritSol) * k; a.siritSag += (b.siritSag - a.siritSag) * k; a.buk += (b.buk - a.buk) * k; a.ac += (b.ac - a.ac) * k; a.bagir += (b.bagir - a.bagir) * k;
             a.sas += (b.sas - a.sas) * k; a.dis += (b.dis - a.dis) * k; a.yanak += (b.yanak - a.yanak) * k; a.dil += (b.dil - a.dil) * k;
@@ -93,12 +93,12 @@ namespace BirdieSmash.Game
         public float RekabetTepe { get { float r = BasR(); return (RekabetBas.y - transform.position.y) + (r > 0 ? 1.9f * r : .3f); } }
 
         // Karenin pozu. d: hedef duruş; ek: duruşun kendi ritmi (Rekabet.Ritim, yaydan sonra eklenir); bak: bakılan nokta; w: katman ağırlığı.
-        public void RekabetPoz(Vector3 pos, float yawDeg, Durus d, float[] ek, Vector3 bak, float dt, float ph, bool donuk)
+        public void RekabetPoz(Vector3 pos, float yawDeg, Durus d, float[] ek, Vector3 bak, float dt, float ph, bool donuk, YuzIfade? tepki = null)
         {
             pozP = -1; ShowPoz(pos, yawDeg, "idle", .25f);   // kemikler her karede boşta pozundan başlar
-            if (anim == null || d == null) return; if (kKol == null) ZincirKur(); if (kKol == null || kBacak == null || kHip == null) return;
+            if (anim == null || d == null) return; var hy = tepki ?? d.yuz; if (kKol == null) ZincirKur(); if (kKol == null || kBacak == null || kHip == null) return;
             for (int i = 0; i < 6; i++) if (kKol[i] == null || kBacak[i] == null) return;
-            if (rk == null) { rk = new RekabetDurum(); rk.nefes = ph * 7; }
+            if (rk == null) { rk = new RekabetDurum(); rk.nefes = ph * 7; rk.kirpSay = .8f + Random.value * 2.5f; }
             Vector3 up = yaw.up, ri = yaw.right, fw = yaw.forward; float H = (kBacak[1].position - kBacak[0].position).magnitude + (kBacak[2].position - kBacak[1].position).magnitude;
             float L = (kKol[4].position - kKol[3].position).magnitude + (kKol[5].position - kKol[4].position).magnitude;
             var x = rk.x;
@@ -106,7 +106,7 @@ namespace BirdieSmash.Game
             if (rk.d != d) { if (rk.d != null) { System.Array.Copy(x, rk.once, Durus.N); rk.dT = 0; } rk.d = d; } rk.dT += dt;
             float asim = donuk || rk.dT > .62f ? 0 : d.hiz < 2 && rk.dT < .13f ? -1.16f : .2f * (1 - Mathf.SmoothStep(0, 1, (rk.dT - .3f) / .32f)); if (d.hiz < 1) asim *= .35f;   // ağır, havalı geçişte abartı yok
             for (int i = 0; i < Durus.N; i++) rk.hedef[i] = i < Durus.RO && i != Durus.BAK || i >= Durus.SX && i < Durus.SO ? d.v[i] + (d.v[i] - rk.once[i]) * asim : d.v[i];
-            if (rk.ilk || donuk) { System.Array.Copy(d.v, x, Durus.N); System.Array.Clear(rk.hv, 0, Durus.N); rk.yuz = d.yuz; }
+            if (rk.ilk || donuk) { System.Array.Copy(d.v, x, Durus.N); System.Array.Clear(rk.hv, 0, Durus.N); rk.yuz = hy; }
             else
             {   // yarı örtük yay, en çok 1/120 sn adım
                 int n = Mathf.Clamp(Mathf.CeilToInt(dt * 120), 1, 8); float h = Mathf.Min(dt, .066f) / n;
@@ -115,7 +115,7 @@ namespace BirdieSmash.Game
                     for (int i = 0; i < Durus.N; i++) { float w0 = RK_F[i] * d.hiz * 6.2831853f; rk.hv[i] += (w0 * w0 * (rk.hedef[i] - x[i]) - 2 * RK_Z[i] * w0 * rk.hv[i]) * h; x[i] += rk.hv[i] * h; }
                     rk.darbeV += (-420 * rk.darbe - 22 * rk.darbeV) * h; rk.darbe += rk.darbeV * h;
                 }
-                rk.yuz = YuzIfade.Git(rk.yuz, d.yuz, 1 - Mathf.Exp(-dt * 11 * Mathf.Max(1, d.hiz)));
+                rk.yuz = YuzIfade.Git(rk.yuz, hy, 1 - Mathf.Exp(-dt * 11 * Mathf.Max(1, d.hiz)));
             }
             for (int i = 0; i < Durus.N; i++) rk.ek[i] = donuk || ek == null ? 0 : ek[i];
             // nefes: göğüs ve omuz; öfkede hızlanır, dinginde yavaş
@@ -271,7 +271,7 @@ namespace BirdieSmash.Game
             var f = rk.yuz; float kirp = 0; rk.kirpSay -= dt;
             if (!donuk && rk.kirpT < 0 && rk.kirpSay <= 0) { rk.kirpT = 0; rk.kirpSay = 1.8f + Random.value * 3.2f; }
             if (rk.kirpT >= 0) { rk.kirpT += dt; kirp = KirpEgri(rk.kirpT); if (rk.kirpT >= KIRP_KAPA + KIRP_TUT + KIRP_AC) rk.kirpT = -1; }
-            rk.gozT = f.kirpSol > .4f && !donuk ? rk.gozT + dt : 0; f.kirpSol = Zarf(rk.gozT, .12f, .22f, .42f, .6f);   // göz kırpma jesti: tek göz, bir kez
+            rk.gozT = f.kirpSag > .4f && !donuk ? rk.gozT + dt : 0; f.kirpSag = Zarf(rk.gozT, .12f, .22f, .42f, .6f);   // göz kırpma jesti: tek göz, bir kez
             rkKirp = kirp; f.kirp = Mathf.Max(f.kirp, kirp); YuzUygula(f);
         }
         // İki taraf aynı maskotsa rakibin gövdesi takım rengine çalan koyu tona döner, yan yana ayırt edilsin (yalnız bu sahne).
@@ -312,7 +312,7 @@ namespace BirdieSmash.Game
             // yalnız kırpma ve dil. Maskotta göz ayrı bir küre: kapak yarım inebilir ve kaş takılabilir, öfke ve alay oradan okunur.
             if (Aksesuar.SekilVar(mimik.yuz))
             {
-                var k = rkKanal; k[0] = Mathf.Max(rkKirp, Mathf.Max(f.kirp, f.kirpSol)); k[1] = Mathf.Max(rkKirp, f.kirp); k[2] = f.kisik; k[3] = f.iri; k[4] = Mathf.Max(0, -f.bakYan); k[5] = Mathf.Max(0, f.bakYan); k[6] = Mathf.Max(0, f.bakDik); k[7] = Mathf.Max(0, -f.bakDik);
+                var k = rkKanal; k[0] = Mathf.Max(rkKirp, f.kirp); k[1] = Mathf.Max(rkKirp, Mathf.Max(f.kirp, f.kirpSag)); k[2] = f.kisik; k[3] = f.iri; k[4] = Mathf.Max(0, -f.bakYan); k[5] = Mathf.Max(0, f.bakYan); k[6] = Mathf.Max(0, f.bakDik); k[7] = Mathf.Max(0, -f.bakDik);
                 k[8] = f.kasSol; k[9] = f.kasSag; k[10] = f.cat; k[11] = f.uzgun; k[12] = f.gulus; k[13] = f.siritSol; k[14] = f.siritSag; k[15] = f.buk; k[16] = f.ac; k[17] = f.bagir; k[18] = f.sas; k[19] = f.dis; k[20] = f.yanak;
                 Aksesuar.Ifadeler(mimik.yuz, k); if (f.dil > .02f) { mimKare = Time.frameCount; if (!mimik.kok.gameObject.activeSelf) mimik.kok.gameObject.SetActive(true); Aksesuar.MimikAyar(mimik, f.dil, 0, 0, 0, 0, 0); } return;
             }

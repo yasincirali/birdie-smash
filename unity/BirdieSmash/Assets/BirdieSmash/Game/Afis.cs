@@ -213,8 +213,8 @@ namespace BirdieSmash.Game
             if (ben != null) ben.RekabetAlan(kd, us, yn); if (rakip != null) rakip.RekabetAlan(kd, us, yn);
             Vector3 rb = rakip != null ? rakip.RekabetBas : YER + Ek(RAKIP) + Vector3.up * 1.4f, bb = ben != null ? ben.RekabetBas : YER + Ek(BEN) + Vector3.up * 1.4f, kp = YER + Ek(KAMERA);
             // Tiyatro hilesi: bakış rakibin yüzüne ama kameraya doğru biraz açık; tam profilde yüzün yarısı ve mimik kayboluyordu.
-            if (ben != null) { ben.RekabetPoz(YER + Ek(rakip != null ? BEN : Vector3.zero), rakip != null ? -BEN_YON : -18, rek.BenDurus, rek.benEk, Vector3.Lerp(rb, kp, Mathf.Lerp(BAKIS_ACIK, .82f, rek.BenDurus.acik)), h, ph, donuk); ben.RekabetSevinc(benT >= 0 ? benAks : null, benT, Agirlik(benT, benSure)); }
-            if (rakip != null) rakip.RekabetPoz(YER + Ek(RAKIP), -RAKIP_YON, rek.RakipDurus, rek.rakipEk, Vector3.Lerp(bb, kp, Mathf.Lerp(RAKIP_ACIK, .82f, rek.RakipDurus.acik)), h, ph + .37f, donuk);
+            if (ben != null) { ben.RekabetPoz(YER + Ek(rakip != null ? BEN : Vector3.zero), rakip != null ? -BEN_YON : -18, rek.BenDurus, rek.benEk, Vector3.Lerp(rb, kp, Mathf.Lerp(BAKIS_ACIK, .82f, rek.BenDurus.acik)), h, ph, donuk, donuk ? null : rek.YuzTepki(true)); ben.RekabetSevinc(benT >= 0 ? benAks : null, benT, Agirlik(benT, benSure)); }
+            if (rakip != null) rakip.RekabetPoz(YER + Ek(RAKIP), -RAKIP_YON, rek.RakipDurus, rek.rakipEk, Vector3.Lerp(bb, kp, Mathf.Lerp(RAKIP_ACIK, .82f, rek.RakipDurus.acik)), h, ph + .37f, donuk, donuk ? null : rek.YuzTepki(false));
         }
         public static float BAKIS_ACIK = .4f, RAKIP_ACIK = .2f;
         // Kamera: alçak ve sabit bakış; burun buruna gelince yavaşça yaklaşır, tepinmede yer sarsılır (3 cm, .3 sn), arada el
