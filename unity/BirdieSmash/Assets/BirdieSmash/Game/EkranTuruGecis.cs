@@ -27,6 +27,16 @@ namespace BirdieSmash.Game
             foreach (var t in hal) Destroy(t);
         }
         // Tekrarın aynı anı: hakemler sade ve tam (kare ikisinde de duruyor).
+        Color32[] HkOku() { var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply(); var c = t.GetPixels32(); Destroy(t); return c; }
+        static int HkFark(Color32[] a, Color32[] b) { int n = 0; for (int i = 0; i < a.Length; i++) if (Mathf.Abs(a[i].r - b[i].r) > 6 || Mathf.Abs(a[i].g - b[i].g) > 6 || Mathf.Abs(a[i].b - b[i].b) > 6) n++; return n; }
+        // Çekimin her karesi: saat dururken gizli, hep çizilen, yine gizli. Gizli iki okumanın farkı gürültüdür; hep ile fark onu aşarsa hakem görünürken gizlenmiş demektir.
+        IEnumerator HkHerKare(string ad)
+        {
+            string d = HkDurum(); if (!d.Contains("hakem 0 ")) { rap.AppendLine("kare " + ad + " çizili" + d); yield break; }
+            SabitDt = 1e-6f; yield return null; var c = new Color32[3][]; for (int k = 0; k < 3; k++) { GameRoot.HakemHep = k == 1; yield return null; yield return null; yield return new WaitForEndOfFrame(); c[k] = HkOku(); }
+            GameRoot.HakemHep = false; int f = HkFark(c[0], c[1]), g = HkFark(c[0], c[2]); rap.AppendLine("kare " + ad + " fark " + f + " gürültü " + g + d); SabitDt = .05f;
+            if (f > g + 20) for (int k = 0; k < 2; k++) { var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.SetPixels32(c[k]); t.Apply(); GcYaz(t, "FARK_" + ad + (k == 0 ? "_gizli" : "_hep")); Destroy(t); }
+        }
         ProfilerRecorder[] hkU;
         string HkDurum() { string b = ""; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.hakem && pv.transform.parent == root.transform) { int c = 0; foreach (var r in pv.GetComponentsInChildren<Renderer>(false)) if (r.enabled && !r.forceRenderingOff) c++; b += " · hakem " + c + " parça " + root.cam.WorldToViewportPoint(pv.transform.position + Vector3.up).ToString("F2"); } return b; }
         IEnumerator HakemKare(string ad)
@@ -48,9 +58,9 @@ namespace BirdieSmash.Game
                 yield return Bekle(90); var gor = new HashSet<string>(); float r0 = Time.realtimeSinceStartup;
                 while (!root.TekrarAktif && root.match != null && !root.match.matchDone && Time.realtimeSinceStartup - r0 < 300) { TekrarAvi(gor); yield return null; }
                 rap.AppendLine("gecis " + gcAd + " tekrar " + (root.TekrarAktif ? "açıldı" : "açılmadı")); SabitDt = .05f; r0 = Time.realtimeSinceStartup;
-                { int q = 0; while (root.TekrarAktif && Time.realtimeSinceStartup - r0 < 260) { yield return null; if (++q % 9 == 5 && root.TekrarAktif) yield return HakemKare(gcAd + "_tekrar" + (q / 9)); } } yield return Bekle(8);
+                { int q = 0; while (root.TekrarAktif && Time.realtimeSinceStartup - r0 < 420) { yield return null; q++; if (!root.TekrarAktif) break; yield return HkHerKare(gcAd + "_t" + q.ToString("000")); if (q % 9 == 5 && root.TekrarAktif) yield return HakemKare(gcAd + "_tekrar" + (q / 9)); } } yield return Bekle(8);
                 r0 = Time.realtimeSinceStartup; while (root.TekrarAktif && Time.realtimeSinceStartup - r0 < 60) { root.TekrarAtla(); yield return null; } yield return Bekle(40); { var M = root.match; if (M != null) { M.sc[0] = 11; M.sc[1] = 7; M.matchDone = true; M.between = true; M.betweenT = 1.4f; } }
-                rap.AppendLine("gecis " + gcAd + " maç bitti " + (root.match != null && root.match.matchDone)); r0 = Time.realtimeSinceStartup; for (int q = 0; q < 400 && root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - r0 < 200; q++) { yield return new WaitForEndOfFrame(); if (q % 12 == 0 && q < 132) { var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply(); GcYaz(t, gcAd + "_son" + (q / 12).ToString("00")); Destroy(t); if (q % 24 == 0) yield return HakemKare(gcAd + "_sevinc" + (q / 24)); } yield return null; } rap.AppendLine("gecis " + gcAd + " son ekran " + root.ekran); yield return Bekle(20);
+                rap.AppendLine("gecis " + gcAd + " maç bitti " + (root.match != null && root.match.matchDone)); r0 = Time.realtimeSinceStartup; for (int q = 0; q < 400 && root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - r0 < 420; q++) { yield return new WaitForEndOfFrame(); if (q % 12 == 0 && q < 132) { var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply(); GcYaz(t, gcAd + "_son" + (q / 12).ToString("00")); Destroy(t); if (q % 24 == 0) yield return HakemKare(gcAd + "_sevinc" + (q / 24)); } if (q < 100 && root.match != null && root.match.matchDone) yield return HkHerKare(gcAd + "_s" + q.ToString("000")); yield return null; } rap.AppendLine("gecis " + gcAd + " son ekran " + root.ekran); yield return Bekle(20);
                 botAcik = false; SabitDt = 0; root.AnaMenu(); yield return Bekle(12); gcAc = false; yield return Bekle(3); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             }
             GameRoot.TekrarZorla = false; GameRoot.TurTohum = 0; Ayar.target = t0; Ayar.model = m0; Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value;
