@@ -872,9 +872,9 @@ namespace BirdieSmash.Game
         }
         // 2026-12-23 (yasin IMG_1972, iPhone 16 Pro: "alt menü navbar garip duruyor"): alt iç pay 4 + güvenli alanın tamamıydı (16 Pro'da 38
         // nokta); tuşların altında 41 pt çizgili boşluk kalıyor, tuşlar yukarıda asılı, çubuk 109 pt'ydi. Ev çizgisinin hareket alanı
-        // güvenli alanın alt yarısı: pay artık güvenli alanın %45'i (16 Pro'da 15, iPad'de 9), güvenli alanı olmayan cihazda USS'teki 4.
-        // Tuşlar ev çizgisinin hemen üstünde biter; çubuk ~85 pt. Değer tek yerden: CubukAltIc ve çubuğun gerçek boyu CubukBoy.
-        public static float CubukAltIc(float guvenliAlt) { return guvenliAlt > 0 ? Mathf.Max(4f, Mathf.Round(guvenliAlt * .45f)) : 4f; }
+        // güvenli alanın alt yarısı: pay artık güvenli alanın %55'i (16 Pro'da 19, iPad'de 11), güvenli alanı olmayan cihazda USS'teki 4.
+        // Ev çizgisi alttan 8–13 pt arasında: tuşun alt kenarı ondan en az 5 pt yukarıda biter (koordinatör, 19:40); çubuk ~89 pt. Değer tek yerden: CubukAltIc ve çubuğun gerçek boyu CubukBoy.
+        public static float CubukAltIc(float guvenliAlt) { return guvenliAlt > 0 ? Mathf.Max(4f, Mathf.Round(guvenliAlt * .55f)) : 4f; }
         // Sekme çubuğunun panel birimiyle gerçek yüksekliği (görünmüyorsa 0). Çubuğun üstüne oturması gereken sahneler ve sayfalar buradan okur.
         public static float CubukBoy { get; private set; }
         void CubukBoyIzle() { if (sekmeCubugu == null) return; sekmeCubugu.RegisterCallback<GeometryChangedEvent>(e => { float h = sekmeCubugu.resolvedStyle.display == DisplayStyle.None ? 0 : sekmeCubugu.layout.height; if (!float.IsNaN(h)) CubukBoy = h; }); }   // 2026-11-23 (yasin "biraz daha aşağı"): kapsülün altı ana ekran çizgisinin hemen üstünde (iPhone 34 pt güvenli alanda 12 pt); daha aşağısı çizginin hareket alanına girer, dokunuş sistemle çakışır. 2026-11-26 (yasin "alt barı biraz yukarı alabiliriz", Dolap'ta): 8 pt yukarı, 34 pt alanda 20 pt; ev çizgisi olmayan cihazda en az 12
