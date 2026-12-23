@@ -364,7 +364,7 @@ for yan, g in GZ.items():
     for p in KN:
         u_ = (p - mer) / np.linalg.norm(p - mer); Vs += [p.copy(), mer + u_ * .95 * r]
     nk = len(KN)
-    ekle(Vs, [(2 * k, 2 * ((k + 1) % nk), 2 * ((k + 1) % nk) + 1, 2 * k + 1) for k in range(nk)], [UVR['alt_cizgi']] * nk, (yan, 'duvar'))
+    ekle(Vs, [(2 * k, 2 * ((k + 1) % nk), 2 * ((k + 1) % nk) + 1, 2 * k + 1) for k in range(nk)], [UVT] * nk, (yan, 'duvar'))   # ten rengi: koyu hücre kapalı kapağın üstünde ince koyu çizgi gibi okunuyordu (r880)
     # kaş: eski kaşın uçları ve kemeri; kalın gövde, incelen kuyruk; alın yüzeyine oturur
     Q = co[ADA[g['kas']]['m']]; ic_x = Q[np.argmin(np.abs(Q[:, 0])), 0]; dis_x = Q[np.argmax(np.abs(Q[:, 0])), 0]
     orta = []
@@ -419,6 +419,10 @@ ORT = {}
 for li, l in enumerate(ME.loops):
     v = l.vertex_index
     if v in bant: ORT[v] = ORT.get(v, 0) + CN[li]
+DUVAR_KENAR = {}
+for yan, g in GZ.items():
+    dv = [v for v in range(N_DERI, n3) if ROLA[v] == (yan, 'duvar')]
+    for k, v in enumerate(dv): DUVAR_KENAR[v] = g['kenar_i'][k // 2]
 yn = []
 for li, l in enumerate(ME.loops):
     v = l.vertex_index
@@ -431,7 +435,8 @@ for li, l in enumerate(ME.loops):
             w = float(np.clip(1 - dA / (.45 * GZ[yan]['r']), 0, 1)); q = w * VN[v] + (1 - w) * NIP[v]
     else:
         yan, t_ = ROLA[v]; g = GZ[yan]
-        if t_ in ('iris', 'ak'): q = MI[:3, :3] @ ((REST[v] - g['mer']) / np.linalg.norm(REST[v] - g['mer']))   # küre normali (yerel)
+        if t_ == 'duvar': q = VN[DUVAR_KENAR[v]]   # duvar ten gibi gölgelensin (kendi normali yana bakıyor, koyu çizgi gibi okunuyordu)
+        elif t_ in ('iris', 'ak'): q = MI[:3, :3] @ ((REST[v] - g['mer']) / np.linalg.norm(REST[v] - g['mer']))   # küre normali (yerel)
         else: q = VN[v]
     yn.append(tuple(q / max(np.linalg.norm(q), 1e-9)))
 ME.normals_split_custom_set(yn)
