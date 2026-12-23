@@ -486,7 +486,7 @@ namespace BirdieSmash.Game
     // Koddan çizilen simgeler (beyaz + alfa; boya Image.tintColor). 96 px, 2×2 örnekleme ile kenar yumuşatma.
     public static class Ikonlar
     {
-        public static Texture2D Tik, Geri, Ileri, Halka, Disli, Kilit, Oyna, Kupa, Raket, Kisi, Tisort, Gradyan, YildizDolu, YildizBos, Yukari, Asagi, Yuz, Ayak, Tutus, Solma, Buyut, Arkadas, Arti;
+        public static Texture2D Tik, Geri, Ileri, Halka, Disli, Kilit, Oyna, Kupa, Raket, Kisi, Tisort, Gradyan, YildizDolu, YildizBos, Yukari, Asagi, Yuz, Ayak, Tutus, Solma, ZeminSon, Buyut, Arkadas, Arti;
         // 2026-11-23 alt bant (yasin: "ikonlar daha minimalist olabilir"): sekme simgeleri tek kalınlıkta çizgi (iOS SF Symbols
         // kalıbı); dolu simgeler menünün içinde (Oyna düğmesi, karolar) kalır. Önizleme menu-ux-ui-2026-11-23/sekme_ikon.png.
         public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket, Kalem;
@@ -634,6 +634,9 @@ namespace BirdieSmash.Game
                 px[i] = new Color(INK.r, INK.g, INK.b, a);
             }
             Gradyan.SetPixels32(px); Gradyan.Apply();
+            // Salon görselinin alt ucu zemine erir (2026-12-23, r624: yeşil saha "Sıradaki maç" yazısının, iPad'de başlığın ortasından bıçak gibi kesiliyordu).
+            ZeminSon = new Texture2D(1, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int i = 0; i < 32; i++) ZeminSon.SetPixel(0, i, new Color(INK.r, INK.g, INK.b, Mathf.SmoothStep(1, 0, i / 31f))); ZeminSon.Apply(false, true);
             // 2026-12-22 Konsept 03 görsel bandı: resmin üst yarısı açık, alta doğru zemin rengine (#123576) koyulaşır; yazı bandın
             // altında okunur (beyaz ~11:1 tam koyu bölgede). 1×64, alfa yukarıdan aşağı 0 → .1 → .96.
             BantGolge = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };

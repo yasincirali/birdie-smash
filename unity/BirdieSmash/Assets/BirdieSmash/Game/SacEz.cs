@@ -30,6 +30,14 @@ namespace BirdieSmash.Game
             // raket kafasının iki geniş ekseni (ince eksen kordaj düzleminin dikidir)
             if (e.x <= e.y && e.x <= e.z) { ezEn = Vector3.up * e.y; ezBoy = Vector3.forward * e.z; } else if (e.y <= e.z) { ezEn = Vector3.right * e.x; ezBoy = Vector3.forward * e.z; } else { ezEn = Vector3.right * e.x; ezBoy = Vector3.up * e.y; }
         }
+        // Uzak model (PlayerView.Uzak) saçın ağını değiştirirken ezik kopya takılı kalmasın: geçişten önce asıl ağ geri takılır, geçişten sonra asıl ağ
+        // yenisidir. Sade saç aynı köşeleri kullanır (yalnız üçgen dizini farklı), bu yüzden köşe başına hesap ve sürmekte olan ezilme aynen geçerli.
+        void SacEzBirak() { if (ezF != null && ezAcik) { ezAcik = false; ezF.sharedMesh = ezAsil; } }
+        void SacEzAg()
+        {
+            if (ezF == null || ezF.sharedMesh == ezAsil) return; if (ezF.sharedMesh == null || ezF.sharedMesh.vertexCount != ezV.Length) { ezKuruldu = false; return; }
+            ezAsil = ezF.sharedMesh; if (ezAg != null) Destroy(ezAg); ezAg = null;
+        }
         int ezSay;
         void EzNokta(Transform k, Vector3 dunya, float pay)
         {
