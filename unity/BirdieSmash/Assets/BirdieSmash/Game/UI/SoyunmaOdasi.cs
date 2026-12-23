@@ -1114,12 +1114,19 @@ namespace BirdieSmash.Game
             {
                 var d = new VisualElement(); d.AddToClassList("renk"); if (yuvarlak) d.AddToClassList("renk--yuvarlak"); if (!o.acik) d.AddToClassList("renk--kilit");
                 d.style.backgroundColor = o.renk != null ? Kit.Hex(o.renk) : Kit.Hex("#22343a");
-                if (o.doku != null) { d.style.backgroundImage = new StyleBackground(o.doku); }
+                if (o.doku != null) { d.style.backgroundImage = new StyleBackground(o.doku); d.style.backgroundColor = Kit.Hex("#22343a"); d.AddToClassList("renk--forma"); }   // 2026-12-22: karo formanın önden resmi, koyu zeminde, oranı bozulmadan
                 OrnekIc(d, o, o.id == secili, baslik);
                 d.AddToClassList("basilir");
                 if (o.acik) { var oo = o; var dd = d; d.AddManipulator(new Clickable(() => OrnekDokun(s, g, l, oo, dd, baslik, sec, yerinde))); }
                 else { var oo = o; var dd = d; d.AddManipulator(new Clickable(() => KilitDokun(g, dd, oo, baslik))); }
                 s.Add(d);
+            }
+            // 2026-12-23: forma karoları satırı doldurmak için büyür; son satırda tek kalan karo ötekilerden geniş duruyordu. Görünmez, yüksekliği
+            // sıfır dolgu öğeleri son satırı tamamlar (en çok dört sütun). Karolardan sonra eklenir: OrnekDokun sırayla (s[i] ↔ l[i]) eşler.
+            if (l.Count > 0 && l[l.Count - 1].doku != null) for (int i = 0; i < 3; i++)
+            {
+                var b = new VisualElement(); b.AddToClassList("renk"); b.AddToClassList("renk--forma"); b.pickingMode = PickingMode.Ignore; b.style.visibility = Visibility.Hidden;
+                b.style.height = 0; b.style.minHeight = 0; b.style.marginTop = 0; b.style.marginBottom = 0; b.style.borderTopWidth = 0; b.style.borderBottomWidth = 0; s.Add(b);
             }
         }
         void OrnekIc(VisualElement d, Ornek o, bool on, string baslik)

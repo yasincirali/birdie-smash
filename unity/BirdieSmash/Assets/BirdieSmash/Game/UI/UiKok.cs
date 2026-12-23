@@ -267,6 +267,7 @@ namespace BirdieSmash.Game
                 .Every(0).Until(() => sv.scrollOffset.y <= 0);   // 2026-12-04 inceleme (fikir 12:06 #2): Every(16) ProMotion'da (Kalite 120 Hz) değeri iki karede bir yazıyordu, kaydırma/sayaç titriyordu; değer süre bazlı (unscaledTime), Every(0) her karede.
         }
         public void AyarlarAc() { var once = gez.sekme; gez.Ac(Gezinti.AYAR); Uygula(once, true); }
+        public void LisansAc() { AyarlarAc(); SayfaAc(Gezinti.LISANS); }   // EkranTuruMuzik
         public void SeviyeYoluAc() { var once = gez.sekme; gez.Ac(Gezinti.SEVIYE); Uygula(once, true); }
         public void GelisimAc() { var once = gez.sekme; gez.Ac(Gezinti.GELISIM); Uygula(once, true); }
         public void HizliMacAc() { var once = gez.sekme; gez.Ac(Gezinti.HIZLI); Uygula(once, true); }
@@ -387,6 +388,7 @@ namespace BirdieSmash.Game
                 if (sekmeDugme[i] != null)
                 {
                     on &= !sekmesiz;
+                    if (tusSari[i] != on) { tusSari[i] = on; Doku(sekmeDugme[i], on ? Ikonlar.TusSari : Ikonlar.TusMavi); }   // Arcade tuşu: doku yalnız seçim değişince (tusSari, HepsiniKur)
                     sekmeDugme[i].EnableInClassList("sekme--secili", on); var b = sekmeDugme[i].userData as ErisimBilgi; if (b != null) b.secili = on;
                     var im = sekmeDugme[i].Q<Image>(null, "sekme-ikon"); if (im != null) im.tintColor = on ? SEKME_K3_SECILI : SEKME_K3;   // 2026-12-22 Konsept 03: koyu çubukta beyaz / açık mavi   // 2026-11-22 Stadyum Pop: beyaz çubuk, seçili sarı hap üstünde mürekkep   // seçili: limon dolgu üstünde koyu simge; 2026-10-27 yön C: dolgu yok, turuncu simge
                 }
@@ -916,13 +918,13 @@ namespace BirdieSmash.Game
             // 2026-12-22 Konsept 03 (yasin: menüler konsept görsellerinin havasında): tam genişlik koyu lacivert çubuk, beş sekmenin
             // simgesi ve adı hep görünür; seçili sekme beyaz simge + kalın beyaz ad + üstte limon çizgi (renk, kalınlık ve çizgi:
             // yalnız renkle değil). Yüzen hap ve kayan kapsül bu çubukta yok (USS .sekme-cubugu--k3); YuzenSekme genişlik yazmaz.
-            sekmeCubugu.style.backgroundImage = StyleKeyword.Null; sekmeCubugu.Clear(); sekmeCubugu.RemoveFromClassList("sekme-cubugu--yuzen"); sekmeCubugu.AddToClassList("sekme-cubugu--k3"); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
+            sekmeCubugu.style.backgroundImage = StyleKeyword.Null; sekmeCubugu.Clear(); sekmeCubugu.RemoveFromClassList("sekme-cubugu--yuzen"); sekmeCubugu.AddToClassList("sekme-cubugu--k3"); sekmeCubugu.AddToClassList("sekme-cubugu--tus"); sekmeCubugu.generateVisualContent -= CubukDesenCiz; sekmeCubugu.generateVisualContent += CubukDesenCiz; kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
             bool etiket = K < 1.35f;   // 2026-12-22 Konsept 03: adlar görünür (büyük yazıda sığmaz: yalnız simge + basılı tutunca balon). Eski: 2026-11-29 seçim 4B "Konsept birebir": etiketsiz, büyük hap; ekran okuyucu etiketi kalır (Erisim). Eskiden ×1,5 üstünde kalkıyordu (§2.4)
             var ik = new[] { Ikonlar.SekmeOyna, Ikonlar.SekmeKupa, Ikonlar.SekmeTisort, Ikonlar.SekmeKisi, Ikonlar.SekmeRaket };   // 2026-11-23: çizgi simgeler (UiOge). Statik diziye alınmaz: simgeler Ikonlar.Hazirla'da çizilir, sınıf açılışında null olurdu (2026-12-02)
             foreach (var s in SEKME_SIRA)
             {
-                int i = (int)s; var d = new VisualElement(); d.AddToClassList("sekme"); sekmeDugme[i] = d;
-                var cizgi = new VisualElement(); cizgi.AddToClassList("sekme-cizgi"); cizgi.pickingMode = PickingMode.Ignore; d.Add(cizgi);
+                int i = (int)s; var d = new VisualElement(); d.AddToClassList("sekme"); sekmeDugme[i] = d; tusSari[i] = false; Doku(d, Ikonlar.TusMavi);   // 2026-12-23 Arcade tuşu: her tuş mavi kurulur, seçiliyi hemen ardından gelen Uygula sarı yapar. Eskiden seçili sekme sarı kuruluyordu; Ayarlar açıkken (sekmesiz) dil ya da yazı boyu değişince Uygula onu söndürmüyordu, Kariyer'e geçince iki tuş sarı kalıyordu (müzik turu r813) dokusu (UiOge Tus)
+                var cizgi = new VisualElement(); cizgi.AddToClassList("sekme-cizgi"); cizgi.pickingMode = PickingMode.Ignore; d.Add(cizgi); cizgi.style.display = DisplayStyle.None;   // 2026-12-23 Arcade tuşları: ışık kenarı dokuda; ".gosterge-var.sekme-cubugu--k3 .sekme--secili .sekme-cizgi" (4 sınıf) seçili tuşun üst konturuna gri şerit çiziyordu (r772 3×)
                 // 2026-11-07 (stüdyo AD4): simge 22 → 24, etiket 11 → 12; seçili simge USS'te büyür ve kalkar (stok iOS sekmesi gibiydi).
                 // 2026-11-23 yüzen hap (yasin "Alt bant C"): sarı yalnız simgenin arkasındaki kapta, yazı mürekkep; etiket 12 → 11.
                 var hap = new VisualElement(); hap.AddToClassList("sekme-hap"); hap.pickingMode = PickingMode.Ignore; Doku(hap, Ikonlar.JoleSariDuz); d.Add(hap);   // 2026-12-20 seçili sekmenin sarı hapı (YuzenSekme.cs)
@@ -1053,7 +1055,7 @@ namespace BirdieSmash.Game
         // Katmanlar (arkadan öne): iki projektör ışığı (sol limon, sağ gök; a-flood), karartma gradyanı (a-fade: üst şerit ve
         // alttaki plaka okunsun, ortada salon görünsün), VS afişi (Afis RT; ScaleAndCrop: her en-boyda kırpılır, esnemez) ve
         // "VS". Zemin yalnız Oyna'da görünür (.kok.koyu #zemin gizli). Büyük yazıda afiş soluklaşır (dekor; içerik kayar).
-        Image afisImg; Label vsYazi; VisualElement afisZemin;
+        Image afisImg; VisualElement afisZemin;
         void ZeminKur()
         {
             // 2026-10-29 (yasin: "menüler düzeltilecek, uygulama içi sanat tasarımı splashteki loading'i örnek alacak"): bulanık
@@ -1083,9 +1085,9 @@ namespace BirdieSmash.Game
             zemin.RegisterCallback<GeometryChangedEvent>(e => ZeminYerlestir());
             var zi = new Image { image = Ikonlar.Gradyan, scaleMode = ScaleMode.StretchToFill }; zi.pickingMode = PickingMode.Ignore; zi.AddToClassList("tam"); zemin.Add(zi);
             KarKur();   // yılbaşı dönemi: salonun önünde, afişin (figürlerin) arkasında hafif kar
-            // 2026-12-22 rekabet sahnesi: arkadan öne iki renkli zemin (senin limonun, rakibin orkidesi), büyük VS, figürler.
+            // 2026-12-22 rekabet sahnesi: arkadan öne iki renkli zemin (senin limonun, rakibin orkidesi), figürler.
+            // 2026-12-23 (yasin): VS yazısının yerinde ağır dönen 3B tüy top; figürlerle aynı dokuda çizilir (Game/AfisTop.cs).
             afisZemin = new VisualElement(); afisZemin.AddToClassList("afis-zemin"); afisZemin.pickingMode = PickingMode.Ignore; afisZemin.generateVisualContent += RekabetZeminCiz; zemin.Add(afisZemin);
-            vsYazi = new Label("<color=#CDF250>V</color><color=#F062AC>S</color>") { enableRichText = true }; vsYazi.AddToClassList("vs"); vsYazi.pickingMode = PickingMode.Ignore; zemin.Add(vsYazi);
             afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.ScaleAndCrop }; afisImg.AddToClassList("afis"); afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
             // 2026-11-07 stüdyo incelemesi (AD3): koyu sekmelerde (Kariyer, Dolap, Atölye, Profil, tam sayfalar) dünya hiç yoktu,
             // şablon hissinin ana kaynağıydı. Oyna'nın güneşinin soluk bir kesiti üst şeridin arkasından batar: aynı doku, sabit
@@ -1300,13 +1302,12 @@ namespace BirdieSmash.Game
             // "Birdie Smash" yazısının ve logonun üstüne biniyordu (menu_ilk_oyna). Afiş ilk maçtan sonra gelir.
             bool goster = gerek && Ayar.antrenman;
             if (afisImg != null) afisImg.style.display = goster ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!goster) { if (a.Acik) a.Kapat(); if (vsYazi != null) vsYazi.style.display = DisplayStyle.None; if (afisZemin != null) afisZemin.style.display = DisplayStyle.None; return; }
+            if (!goster) { if (a.Acik) a.Kapat(); if (afisZemin != null) afisZemin.style.display = DisplayStyle.None; return; }
             Style st = null;
             if (root.bekleyen && root.match != null) st = root.match.stil;
             else if (Ayar.antrenman && UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.HepsiBitti) st = UstaYolu.Rakip(Ayar.ilerleme.Usta);
             else if (Ayar.antrenman) st = Match.KariyerRakip(Ayar.ilerleme.Siradaki());
             a.Ac(st, st != null ? Kit.Hex(Match.OpRenk(st, Ayar.FORMA)) : Color.white);
-            if (vsYazi != null) vsYazi.style.display = st != null && K < 1.35f ? DisplayStyle.Flex : DisplayStyle.None;
             if (afisZemin != null) afisZemin.style.display = DisplayStyle.Flex;
         }
 
@@ -1389,7 +1390,7 @@ namespace BirdieSmash.Game
         // 2026-10-27 yön C: GECE (diğer sekmeler) ve INK_ (Oyna, tam sayfa) mor-kahve zemin; ikisi aynı ton, Oyna'da salon fonu üstte.
         static readonly Color GECE = new Color(0x12 / 255f, 0x35 / 255f, 0x76 / 255f, 1), INK_ = new Color(0x12 / 255f, 0x35 / 255f, 0x76 / 255f, 1);   // 2026-12-22 Konsept 03 (yasin: menüler bu görsellerin havasında): koyu lacivert #123576   // 2026-11-22 Stadyum Pop: kort mavisi #2659BE
         // 2026-12-22 Konsept 03: sekme simgesi koyu çubukta (#091F4A); seçili beyaz, diğerleri açık mavi #A9BEE8 (≈8:1).
-        static readonly Color SEKME_K3_SECILI = Color.white, SEKME_K3 = new Color(0xA9 / 255f, 0xBE / 255f, 0xE8 / 255f, 1);
+        static readonly Color SEKME_K3_SECILI = new Color(0x1B / 255f, 0x23 / 255f, 0x40 / 255f, 1), SEKME_K3 = new Color(0xF0 / 255f, 0xF4 / 255f, 0xFF / 255f, 1);   // 2026-12-23 Arcade tuşları (yasin seçimi "4 · Arcade tuşları"): seçili sarı tuşta mürekkep, mavi tuşta açık beyaz
         // Sekme adı sütun genişliğine sığdırılır (2026-12-22 Konsept 03, r493): ölçü sütunun (sekme düğmesi) genişliği, etiketin kendi
         // genişliği değil (nowrap etiket metni kadar geniş, ona göre ölçmek hiç küçültmez). Taban 11 × K; en çok %70'e iner, sarma yok.
         static void SekmeAdSigdir(VisualElement sutun, Label l)
@@ -1593,6 +1594,23 @@ namespace BirdieSmash.Game
             // yaylandırır (USS "hedef durumun süresi" kalıbı). Yalnız scale, yerleşim yok; sekme değişiminde bir kez, karede değil.
             if (!az && Mathf.Abs(once - x) > 1f) { gostergeIc.AddToClassList("gosterge-ic--uza"); SekmePop(d); popIs?.Pause(); popIs = gostergeIc.schedule.Execute(PopBitir); popIs.ExecuteLater(110); }
         }
+        // 2026-12-23 Arcade tuşları: çubuk zemininde 6 pt aralıklı ince çapraz çizgi (çizimdeki doku). USS döşemesi (background-repeat)
+        // oyunda düz renk çıktı (r760); çizgiler çubuğun kendi ağına bir kez çizilir. UI Toolkit bunu yalnız boy değişince yeniden
+        // üretir (karede çizim yok), ek öğe ve doku yok.
+        static void CubukDesenCiz(MeshGenerationContext mgc)
+        {
+            var lb = mgc.visualElement.layout; float w = lb.width, h = lb.height; if (float.IsNaN(w) || w <= 1 || h <= 1) return;
+            var p = mgc.painter2D; p.strokeColor = new Color(1, 1, 1, .06f); p.lineWidth = 1f; p.lineCap = LineCap.Butt;
+            for (float k = -h; k < w; k += 6f)
+            {
+                float x0 = k, y0 = 0, x1 = k + h, y1 = h;
+                if (x0 < 0) { y0 = -x0; x0 = 0; } if (x1 > w) { y1 = h - (x1 - w); x1 = w; } if (y1 <= y0) continue;
+                p.BeginPath(); p.MoveTo(new Vector2(x0, y0)); p.LineTo(new Vector2(x1, y1)); p.Stroke();
+            }
+        }
+        // Arcade tuşlarının o an yazılı dokusu (sarı mı). Sınıfa bakılmaz: sekmesiz sayfada (Ayarlar, Tüy dükkânı) sınıf hep false kalır.
+        readonly bool[] tusSari = new bool[SEKME_N];
+        public int SariTusSay { get { int n = 0; for (int i = 0; i < SEKME_N; i++) if (tusSari[i]) n++; return n; } }   // ekran turu denetimi
         IVisualElementScheduledItem popIs; VisualElement popIkon;
         void SekmePop(VisualElement d) { popIkon?.RemoveFromClassList("sekme-ikon--pop"); popIkon = d.Q<Image>(null, "sekme-ikon"); popIkon?.AddToClassList("sekme-ikon--pop"); }
         void PopBitir() { gostergeIc.RemoveFromClassList("gosterge-ic--uza"); if (popIkon != null) { popIkon.RemoveFromClassList("sekme-ikon--pop"); popIkon = null; } }
