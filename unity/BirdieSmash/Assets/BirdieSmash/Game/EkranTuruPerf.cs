@@ -45,11 +45,11 @@ namespace BirdieSmash.Game
         {
             SabitDt = 1e-6f; yield return null;
             var g = new GameObject("pf_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; Vector3 hed = pv.transform.position + Vector3.up * .8f; c.transform.position = root.cam.transform.position; c.transform.LookAt(hed);
-            c.fieldOfView = 2 * Mathf.Atan(1.15f / Vector3.Distance(c.transform.position, hed)) * Mathf.Rad2Deg; string ad = "akici_uzak" + (++pfUzakN) + (pv.hakem ? "_hakem" : "_rakip"); var px = new Color32[2][];
-            var rt = RenderTexture.GetTemporary(400, 520, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); var duz = RenderTexture.GetTemporary(400, 520, 0, RenderTextureFormat.ARGB32);
+            c.fieldOfView = 2 * Mathf.Atan(1.15f / Vector3.Distance(c.transform.position, hed)) * Mathf.Rad2Deg; string ad = "akici_uzak" + (++pfUzakN) + (pv.hakem ? "_hakem" : pv.isMe ? "_ben" : "_rakip"); var px = new Color32[2][];
+            var rt = RenderTexture.GetTemporary(800, 1040, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); var duz = RenderTexture.GetTemporary(800, 1040, 0, RenderTextureFormat.ARGB32);
             for (int k = 0; k < 2; k++)
             {
-                GameRoot.UzakKapali = k == 0; yield return null; yield return new WaitForEndOfFrame(); if (pv.Uzakta != (k == 1)) rap.AppendLine("akici " + ad + " · ağ beklenen hâlde değil"); PfFigur(pv); c.targetTexture = rt; c.Render(); c.targetTexture = null; Graphics.Blit(rt, duz); var t = new Texture2D(400, 520, TextureFormat.RGB24, false); var once = RenderTexture.active; RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, 400, 520), 0, 0); RenderTexture.active = once; t.Apply();
+                GameRoot.UzakKapali = k == 0; yield return null; yield return new WaitForEndOfFrame(); if (pv.Uzakta != (k == 1)) rap.AppendLine("akici " + ad + " · ağ beklenen hâlde değil"); PfFigur(pv); c.targetTexture = rt; c.Render(); c.targetTexture = null; Graphics.Blit(rt, duz); var t = new Texture2D(800, 1040, TextureFormat.RGB24, false); var once = RenderTexture.active; RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, 800, 1040), 0, 0); RenderTexture.active = once; t.Apply();
                 px[k] = t.GetPixels32(); File.WriteAllBytes(Path.Combine(dir, ad + (k == 0 ? "_tam" : "_sade") + ".png"), t.EncodeToPNG()); Destroy(t);
             }
             int deg = 0; for (int i = 0; i < px[0].Length; i++) if (Mathf.Max(Mathf.Abs(px[0][i].r - px[1][i].r), Mathf.Abs(px[0][i].g - px[1][i].g), Mathf.Abs(px[0][i].b - px[1][i].b)) > 24) deg++;
@@ -119,6 +119,21 @@ namespace BirdieSmash.Game
             Destroy(cg); Destroy(kare); rt.Release(); Destroy(rt);
         }
         // Saç ve şapka sade gövdeyle uyuşmalı (#327 şapkayı saça oturtur): tam ve sade hâl yan yana, dört saç × dört şapka hâli, 3/4 önden ve arkadan.
+        IEnumerator BenSadeTuru()
+        {
+            var koz0 = new Dictionary<string, string>(Ayar.KOZ); int t0 = Ayar.target; string m0 = Ayar.model; Ayar.antrenman = true; Ayar.target = 21; iz = null; temas = null; pfUzakN = 0;
+            foreach (var h in new[] { "atlet|", "uzun|", "guclu|", "kedi|" })
+            {
+                var p = h.Split('|'); Ayar.model = p[0] == "kedi" ? "kedi" : "oyuncak"; Ayar.KOZ[Kozmetik.TIP] = p[0]; Ayar.KOZ[Kozmetik.SAC] = p[1] == "geriye" ? "geriye" : "sprint"; var u = p[1].Split('+'); Ayar.KOZ[Kozmetik.SAPKA] = u.Length > 1 ? u[0] : "yok"; Ayar.KOZ[Kozmetik.SIRT] = u.Length > 1 ? u[1] : "yok"; Ayar.KOZ[Kozmetik.KOL] = u.Length > 2 ? u[2] : "yok"; Ayar.KOZ[Kozmetik.BEL] = u.Length > 3 ? u[3] : "yok"; Ayar.KOZ[Kozmetik.AYAK] = u.Length > 4 ? u[4] : "yok";
+                adim = "bensade " + h; root.ModelDegisti(); GameRoot.TurTohum = 4242; SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(50); rap.AppendLine("bensade " + h);
+                for (int k = 0; k < 6; k++)
+                {
+                    SabitDt = .05f; yield return Bekle(5 + k * 3); var pv = System.Array.Find(FindObjectsByType<PlayerView>(FindObjectsSortMode.None), q => q.isMe && q.transform.parent == root.transform); if (pv != null) yield return PfUzak(pv);
+                }
+                botAcik = false; SabitDt = 0; root.AnaMenu(); yield return Bekle(5); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            }
+            GameRoot.TurTohum = 0; Ayar.target = t0; Ayar.model = m0; Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value;
+        }
         IEnumerator PfUzakSapka()
         {
             Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.cullingMask = ~(1 << 5); c.fieldOfView = 34; c.aspect = 1;
