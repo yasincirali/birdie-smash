@@ -2077,3 +2077,30 @@
    en az yükseklikleri (tutamak, kategori, liste 96, şerit) sayfadan uzundu. Kısa ekranda listenin en az yüksekliği yok; liste kalan
    yeri doldurur, şerit hep görünür. */
 .kisa .dolap .soyunma-kaydir { min-height: 0; }
+/* 2026-12-23 alt menü "4 · Arcade tuşları" (yasin seçimi; önizleme konsept03/sekme_tasarim/4_arcade_tuslari_v2.jpg). Beş ayrı 3B tuş:
+   mürekkep kontur, altı kalın (birincil düğmenin imzası), yüzün üstünde ince iç ışık kenarı; seçili tuş sarı, mürekkep simge ve yazı,
+   3 pt basılı (alt kalınlık 6 → 3, üstten 3 pt pay: alt kenarlar aynı hizada kalır). Doku yok, yalnız renk ve kenar; parıltı yok.
+   Adlar her dilde görünür (SekmeAdSigdir %70'e kadar küçültür). iPad'de tuşlar ortada, en çok 112 pt. */
+.sekme-cubugu--tus, .kisa .sekme-cubugu--tus { padding: 6px 5px 4px 5px; background-color: #081D4C; border-top-width: 1px; border-top-color: rgba(255, 255, 255, 0.16); }
+.sekme-cubugu--tus .sekme, .kisa .sekme-cubugu--tus .sekme { margin: 0 3px; min-height: 50px; padding: 5px 0 3px 0; border-radius: 14px;
+    border-width: 2px; border-bottom-width: 6px; border-color: var(--cta-ink); background-color: #2A5BB8; transition-property: background-color; transition-duration: 0.12s; }
+.sekme-cubugu--tus .sekme:active { background-color: #234E9F; }
+.sekme-cubugu--tus .sekme--secili, .sekme-cubugu--tus .sekme--secili:active, .kisa .sekme-cubugu--tus .sekme--secili { background-color: var(--sun); border-bottom-width: 3px; margin-top: 3px; }   /* .kisa: kısa ekranın ".kisa .sekme-cubugu--tus .sekme" kuralı (3 sınıf) seçiliyi eziyordu (r733 SE) */
+.sekme-cubugu--tus .sekme-cizgi, .gosterge-var.sekme-cubugu--tus .sekme-cizgi, .sekme-cubugu--tus .sekme--secili .sekme-cizgi { display: flex; position: absolute; top: 1px; left: 14px; right: 14px; height: 2px; border-radius: 1px; background-color: rgba(255, 255, 255, 0.28); }
+.sekme-cubugu--tus .sekme--secili .sekme-cizgi { background-color: rgba(255, 255, 255, 0.5); }
+.sekme-cubugu--tus .sekme-yazi { color: #F0F4FF; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.sekme-cubugu--tus .sekme--secili .sekme-yazi { color: var(--cta-ink); }
+.sekme-cubugu--tus .sekme-nokta { top: -4px; right: -2px; border-color: var(--cta-ink); }
+.genis .sekme-cubugu--tus { justify-content: center; }
+.genis .sekme-cubugu--tus .sekme { max-width: 112px; }
+/* 2026-12-23 Arcade tuşları çizime yaklaştı (koordinatör incelemesi): tuş yüzeyi dokuda (UiOge Tus, 9 dilim, 3 px/pt): kontur,
+   kendi renginin koyusu kalınlık, üstten alta geçiş, köşeleri izleyen ışık kenarı. CSS kenarı ve zemin rengi kalktı; basılınca doku
+   hafif kararır (tint, yeniden çizim yok). Çubuk zemininde 6 pt çapraz doku (18 px döşeme). Ayrı ışık çizgisi öğesi gizli. */
+.sekme-cubugu--tus, .kisa .sekme-cubugu--tus { background-color: #0A2050; }   /* çapraz doku UiKok.CubukDesenCiz */
+.sekme-cubugu--tus .sekme, .kisa .sekme-cubugu--tus .sekme { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 7px 0 9px 0; border-radius: 0;
+    -unity-slice-left: 42; -unity-slice-right: 42; -unity-slice-top: 42; -unity-slice-bottom: 57; -unity-slice-scale: 0.3333px;
+    -unity-background-image-tint-color: #FFFFFF; transition-property: -unity-background-image-tint-color; transition-duration: 0.08s; }
+.sekme-cubugu--tus .sekme:active, .kisa .sekme-cubugu--tus .sekme:active { background-color: rgba(0, 0, 0, 0); -unity-background-image-tint-color: #C9D3E8; }
+.sekme-cubugu--tus .sekme--secili, .sekme-cubugu--tus .sekme--secili:active, .kisa .sekme-cubugu--tus .sekme--secili { background-color: rgba(0, 0, 0, 0); border-width: 0;
+    margin-top: 2px; padding: 7px 0 7px 0; -unity-slice-bottom: 51; }
+.sekme-cubugu--tus .sekme-cizgi, .gosterge-var.sekme-cubugu--tus .sekme-cizgi, .sekme-cubugu--tus .sekme--secili .sekme-cizgi { display: none; }

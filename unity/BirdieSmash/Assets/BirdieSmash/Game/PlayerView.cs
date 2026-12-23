@@ -603,7 +603,7 @@ namespace BirdieSmash.Game
         // iris teni okuyordu; kadında iris ile bebek yer değiştirmişti). PNG ağın sırasına göre düzeltildi: üç tipte de asıl ten 221,179,151,
         // dudak 209,160,142, iris 129,97,63. İris ten seçimiyle boyanmaz.
         Color? tenAtlas; bool tenDuz; public static string TenTani = "yok";   // ekran turu tanısı
-        static readonly Color32[] TEN_HUCRE = { new Color32(221, 179, 151, 255), new Color32(209, 160, 142, 255), new Color32(129, 97, 63, 255) };
+        static readonly Color32[] TEN_HUCRE = { new Color32(221, 179, 151, 255), new Color32(209, 160, 142, 255), new Color32(129, 97, 63, 255), new Color32(201, 151, 126, 255) };   // 3: Güçlü/Uzun dudak halkası (agiz_insan.py, tip atlasının (2,4) hücresi)
         static Color32 AsilTen(string atlas)
         {
             if (atlas == "oyuncak_govde") return TEN_HUCRE[2];
@@ -680,8 +680,13 @@ namespace BirdieSmash.Game
             Color32 tn = ten, asil = AsilTen(kaynak.name); var yeni = new Color32[TEN_HUCRE.Length];
             for (int k = 0; k < TEN_HUCRE.Length; k++) { var c = TEN_HUCRE[k]; yeni[k] = duz ? new Color32(tn.r, tn.g, tn.b, 255) : new Color32(Oran(tn.r, c.r, asil.r), Oran(tn.g, c.g, asil.g), Oran(tn.b, c.b, asil.b), 255); }
             var px = t.GetPixels32(); int say = 0;
-            int hs = duz || kaynak.name == "oyuncak_govde" ? TEN_HUCRE.Length : 2;   // 2: iris hücresi dışarıda (tip atlasları)
-            for (int i = 0; i < px.Length; i++) for (int k = 0; k < hs; k++) if (Yakin(px[i], TEN_HUCRE[k])) { px[i] = yeni[k]; if (Yakin(TEN_HUCRE[k], asil)) say++; break; }
+            int hs = duz || kaynak.name == "oyuncak_govde" ? 3 : 2;   // 2: iris hücresi dışarıda (tip atlasları); 3. dizin yalnız tip atlasının dudağı
+            for (int i = 0; i < px.Length; i++)
+            {
+                for (int k = 0; k < hs; k++) if (Yakin(px[i], TEN_HUCRE[k])) { px[i] = yeni[k]; if (Yakin(TEN_HUCRE[k], asil)) say++; goto sonraki; }
+                if (hs == 2 && Yakin(px[i], TEN_HUCRE[3])) px[i] = yeni[3];   // tip atlasında dudak halkası tenle birlikte koyulaşır
+                sonraki:;
+            }
             TenTani = kaynak.name + " " + w + "x" + h + " asıl ten " + asil.r + "," + asil.g + "," + asil.b + " → " + tn.r + "," + tn.g + "," + tn.b + " eşleşen " + say;
             if (say == 0) { Object.Destroy(t); return kaynak; }   // atlasta ten hücresi yok: dokuya dokunma
             t.SetPixels32(px); t.Apply(true, true); return t;
@@ -714,19 +719,27 @@ namespace BirdieSmash.Game
 
         // Uzak model aç/kapa (UzakAg). Takılı ağın sade eşi varsa değişir; sade eş desen UV2'sini ve biye alt ağını da taşır. Kapanınca saklanan
         // tam ağ geri gelir. Yalnız durum değişince iş yapar.
-        bool sadeAg; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
-        public bool Uzakta { get { return sadeAg; } }
-        public void Uzak(bool ac)
+        int sadeTur; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
+        public bool Uzakta { get { return sadeTur == 2; } }
+        // 0 tam, 1 gövde sade ama saç, yüz, kol ve bacak tam, 2 hepsi sade. 1: canlı rallide senin oyuncun, tekrarda arkadaki hakemler. 2026-12-23 (r782, telefon
+        // boyunda yan yana): sade saçın tutamları arkadan bakınca kırık görünüyordu, gövdede fark yoktu.
+        public void Uzak(bool ac) { Sade(ac ? 2 : 0); }
+        public void Sade(int tur)
         {
-            if (sadeAg == ac) return; sadeAg = ac; SacEzBirak(); UzakTak(ac); SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
+            if (sadeTur == tur) return; bool sac = sadeTur == 2 || tur == 2;
+            if (sac) SacEzBirak(); UzakTak(false); sadeTur = tur; if (tur > 0) UzakTak(true, tur == 1); if (sac) SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
         }
-        void UzakTak(bool ac)
+        // 1'de tam kalanlar: saç; çorabı taşıyan bacak, kol ve kolluk (iki katman ayrı seyrelince ten çorabın ve kolun üstünden benek benek çıkıyordu, r793);
+        // varsayılan dışındaki eski ayakkabılar (burun boyasının kenarı seyrelince kırılıyor, r665).
+        static bool SadeKalmaz(string ad) { return Etiket(ad) == "sac" || ad.StartsWith("sp_bacak") || ad.StartsWith("sp_kol") || Etiket(ad) == "ayakkabi" && !ad.StartsWith("ayk_klasik"); }
+        void UzakTak(bool ac, bool sacTam = false)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
-            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı
+            if (!sacTam) foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı
             var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
+                if (sacTam && SadeKalmaz(r.gameObject.name)) continue;
                 var m = r.sharedMesh; var u = ag.Bul(m); if (u == null) continue;
                 uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, m)); r.sharedMesh = u;
             }
@@ -2626,6 +2639,8 @@ namespace BirdieSmash.Game
         // Yüz eşyası bağlama (Aksesuar.YuzaBagla): nokta ust_dudak, alt_dudak, cene, yanak_sol, yanak_sag, kas_sol, kas_sag.
         public bool YuzaBagla(Transform parca, string nokta) { return Aksesuar.YuzaBagla(mimik != null ? mimik.yuz : null, parca, nokta); }
         public Transform YuzNoktasi(string nokta) { return Aksesuar.YuzNoktasi(mimik != null ? mimik.yuz : null, nokta); }
+        public bool KapakSekilVar { get { return Aksesuar.KapakSekil(mimik != null ? mimik.yuz : null); } }
+        public bool YuzAnahtarVar(string ad) { return Aksesuar.AnahtarVar(mimik != null ? mimik.yuz : null, ad); }
 
         // ---- Antrenörün top yığını (2026-11-28, yasin: "sayı yerse … olduğu yerden elindeki toplardan yenisi ile servis atıp
         // devam ettirmeli", referans görsel: antrenör sol elinde üst üste dizili tüy toplar, sağında raket) ----
