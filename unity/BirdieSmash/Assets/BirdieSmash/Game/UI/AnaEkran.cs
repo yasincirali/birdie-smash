@@ -120,6 +120,8 @@ namespace BirdieSmash.Game
             // 2026-12-22 Konsept 03 faz 1 (yasin: menüler konsept görsellerinin havasında; konsept 01 "Oyna"): dört küçük mod çipi
             // yerine iki büyük görsel kart (Hızlı maç, Çevrimiçi) ve tek "Diğer modlar" satırı (Günün maçı, Sonsuz ralli, Antrenman
             // orada; K3.cs). Kartın alt satırı eski çipin tek veri satırı (rakip, sezon); ekran okuyucu etiketleri aynı bilgiyi taşır.
+            // İade kartı büyük düğmenin hemen altında: listenin sonunda kıvrımın altında kalıyordu, kaydırmayan görmüyordu (r885).
+            int iadeN, iadeT; bool iade = Ayar.IadeNotu(out iadeN, out iadeT) && !root.BekleyenVar; if (iade) c.Add(IadeKart(k, iadeN, iadeT));
             var row = Satir("k3-mod-satir"); c.Add(row);
             string hzAlt = GameRoot.HizliSecili() != null ? KariyerVeri.Stil[GameRoot.HizliSecili()].isim : L.T("Rastgele rakip");
             row.Add(GorselKart(K3Saha(Ayar.saha), null, L.T("Hızlı maç"), hzAlt, HizliMacAc, L.T("Hızlı maç") + ", " + HizliOzet(), "k3-kart--mod", null, false, 18));
@@ -141,7 +143,7 @@ namespace BirdieSmash.Game
             // 2026-12-20 görev sandığı (Game/UI/SandikEkran.cs, Core/GorevSandik): biten görevler sandığı doldurur; bekleyen maçta yok.
             if (!root.BekleyenVar) { var sd = SandikSatir(k); if (sd != null) c.Add(sd); }
             var sh = SvHedefSatir(); if (sh != null) c.Add(sh);
-            if (root.bildirimSor && !root.BekleyenVar) c.Add(BildirimKart(k));
+            if (root.bildirimSor && !iade && !root.BekleyenVar) c.Add(BildirimKart(k));
             // Menü ilk kez tam açılıyor (2026-11-12 inceleme, fikir 07:05 #3): öğreticiden sonra plaka, çipler, OYNA, kutucuklar ve
             // seviye satırı tek karede düşüyordu; nereye bakılacağı belli değildi. Yalnız bir kez (tuytop_menu_acildi): öğeler
             // yukarıdan aşağı 60 ms arayla 0,25 sn'de belirir (≤ 0,6 sn), dokunuş engellenmez. Hareketi azaltta anında son hâl.
@@ -171,6 +173,18 @@ namespace BirdieSmash.Game
                 v.schedule.Execute(() => { v.style.opacity = 1f; v.style.translate = new Translate(0, 0, 0); Kalite.Hareket(); }).StartingIn(bas);
                 v.schedule.Execute(() => { v.style.opacity = StyleKeyword.Null; v.style.translate = StyleKeyword.Null; v.style.transitionProperty = StyleKeyword.Null; v.style.transitionDuration = StyleKeyword.Null; v.style.transitionTimingFunction = StyleKeyword.Null; }).StartingIn(bas + (int)(sure * 1000) + 50);
             }
+        }
+
+        // Dolap'tan kaldırılan eşyaların iadesi (Kozmetik.EmekliIade): Tüy çoktan cüzdanda, kart yalnız haber verir; "Tamam"la kalkar.
+        VisualElement IadeKart(VisualElement k, int adet, int tuy)
+        {
+            var kart = Kart("bildirim-kart"); kart.style.marginTop = 8;
+            string bas = L.T("Tüy'ün geri verildi: +{0}", Sayi(tuy)), acik = L.T("Dolap'ı sadeleştirdik. Kaldırılan eşyalarından {0} tanesinin Tüy'ü cüzdanında.", adet);
+            kart.Add(Yazi(bas, 16, "kalin")); var a = Yazi(acik, 14, "soluk"); a.style.whiteSpace = WhiteSpace.Normal; kart.Add(a);
+            var sr = Satir("arali"); sr.style.marginTop = 8; kart.Add(sr);
+            sr.Add(Dugme(L.T("Tamam"), () => { Ayar.IadeNotuSil(); k.schedule.Execute(() => OynaKur(k)); }, "dugme--birincil"));
+            Erisim.Etiket(kart, bas + ", " + acik, "metin");
+            return kart;
         }
 
         // "Günün maçı hazır" bildirimi sorusu (2026-12-14, Game/Bildirim notu): Günün maçı galibiyetinden sonra Oyna'nın altında tek
