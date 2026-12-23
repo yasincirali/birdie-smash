@@ -116,16 +116,19 @@ namespace BirdieSmash.Game
             }
             var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = k.ucgen; m.boneWeights = bw; m.RecalculateTangents(); m.RecalculateBounds(); return m;
         }
-        // Uzaktaki rakibin seyrek eşi (üçgenlerin ~%35'i; PlayerView.Uzak ister). Yalnız kullanılan köşeler taşınır, deri ve bağlama aynı kalır.
+        // Rallide çizilen seyrek eş (üçgenlerin ~%50'si, tool/karakter/sirt/sade_denetle.py; PlayerView.UrunSade ister). Yalnız kullanılan köşeler taşınır, deri ve bağlama aynı kalır.
         static readonly Dictionary<Mesh, Mesh> uzak = new Dictionary<Mesh, Mesh>();
         public static Mesh Uzak(Mesh m)
         {
             Mesh u; if (m == null) return null; if (uzak.TryGetValue(m, out u) && u != null) return u;
-            int c = m.name.IndexOf('|'); SirtKalip k; if (c < 0 || !kalip.TryGetValue(m.name.Substring(0, c), out k) || k == null || k.uzak == null) return null;
+            int c = m.name.IndexOf('|'); SirtKalip k; if (!kalip.TryGetValue(c < 0 ? m.name : m.name.Substring(0, c), out k) || k == null || k.uzak == null || k.n != m.vertexCount || !m.isReadable) return null;
+            // Yakın ağda bilerek düşürülen üçgen (SapkaAg.Yap: kısalan çarşafın alt şeridi) uzakta da çizilmez.
+            var acik = new bool[k.n]; for (int s = 0; s < m.subMeshCount; s++) { var g = m.GetTriangles(s); for (int i = 0; i + 2 < g.Length; i += 3) if (g[i] != g[i + 1]) { acik[g[i]] = acik[g[i + 1]] = acik[g[i + 2]] = true; } }
             var no = new int[k.n]; var sec = new List<int>(); var t = new int[k.uzak.Length]; for (int i = 0; i < t.Length; i++) { int v = k.uzak[i]; if (no[v] == 0) { sec.Add(v); no[v] = sec.Count; } t[i] = no[v] - 1; }
+            for (int i = 0; i + 2 < t.Length; i += 3) if (!acik[k.uzak[i]] || !acik[k.uzak[i + 1]] || !acik[k.uzak[i + 2]]) t[i + 1] = t[i + 2] = t[i];
             var v0 = m.vertices; var n0 = m.normals; var u0 = m.uv; var t0 = m.tangents; var b0 = m.boneWeights; if (b0.Length == 0) b0 = new BoneWeight[v0.Length]; int n = sec.Count; var v1 = new Vector3[n]; var n1 = new Vector3[n]; var u1 = new Vector2[n]; var t1 = new Vector4[n]; var b1 = new BoneWeight[n];
             for (int i = 0; i < n; i++) { int j = sec[i]; v1[i] = v0[j]; n1[i] = n0[j]; u1[i] = u0[j]; t1[i] = t0[j]; b1[i] = b0[j]; }
-            u = new Mesh { name = m.name + "|uzak" }; u.vertices = v1; u.normals = n1; u.uv = u1; u.tangents = t1; if (m.bindposes.Length > 0) { u.boneWeights = b1; u.bindposes = m.bindposes; } AltAg(u, t, k.uzakBoyali); u.RecalculateBounds(); uzak[m] = u; return u;
+            u = new Mesh { name = m.name + "|uzak" }; u.vertices = v1; u.normals = n1; u.uv = u1; u.tangents = t1; if (m.bindposes.Length > 0) { u.boneWeights = b1; u.bindposes = m.bindposes; } AltAg(u, t, m.subMeshCount > 1 ? k.uzakBoyali : 0); u.RecalculateBounds(); u.UploadMeshData(true) /* bellekteki ikinci kopya bırakılır, sade ağ bir daha okunmaz */; uzak[m] = u; return u;
         }
         // Tekrar ağır çekimi: kumaşın zamanı gövdeninkiyle aynı aksın (GameRoot.TekrarOynat yazar). Kesme: çekim değişti, kumaş yeni poza oturur.
         public static float Hiz = 1; public static int Kesme;
