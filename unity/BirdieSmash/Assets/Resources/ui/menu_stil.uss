@@ -2113,3 +2113,6 @@
    Yan karolardaki "Deneme" etiketi karonun soluna dayanıp kenardan taşıyordu: üstte ortalı. */
 .genis .dolap .vitrin-alan, .genis.buyuk-yazi .dolap .vitrin-alan { flex-grow: 1; }
 .dolap-yuva-deneme { left: 50%; translate: -50% 0; }
+/* r875: panel genişleyince Yüz ve Şapka kartları iPad'de üç sütuna çıkıyor, 768'de "Başhakem" ve "Süpernova" sözcük ortasından
+   bölünüyordu. iPad'de kart ızgarası eskisi gibi iki sütun; kartlar geniş, adlar tam sözcük. */
+.genis .dolap .izgara > .koz-kart { flex-basis: 45%; }

@@ -198,6 +198,9 @@ namespace BirdieSmash.Game
             foreach (var sv in svl)
             {
                 var v = sv.contentViewport.worldBound;
+                // 2026-12-23 (r874, Dolap > Yüz "koz-set-kaydir"): başka bir kaydırma alanının içindeki şerit o alanla kırpılır; çekmecenin
+                // aşağısında, henüz kaydırılmamış şerit ekran dışında sayılmaz.
+                { bool ic; var kp = Kirp(sv, out ic); if (ic) { v = Kes(v, kp); if (v.width < 1 || v.height < 1) continue; } }
                 if (Disinda(v, guv)) Sorun(sb, ref sorun, "kaydırma alanı güvenli alan dışında", Ad(sv), v);
                 if (!altAcik && !Altinda(sv, sekmeCubugu) && Kesisim(v, sekme)) Sorun(sb, ref sorun, "kaydırma alanı sekme çubuğunun altında", Ad(sv), v);
             }
