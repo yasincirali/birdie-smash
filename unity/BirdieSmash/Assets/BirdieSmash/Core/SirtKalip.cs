@@ -60,6 +60,11 @@ namespace BirdieSmash.Core
         public float[] Uydur(SirtBeden b, out float[] dugumler, out float[] menteseler)
         {
             var o = new float[n * 3]; float olcek = (float)Math.Sqrt(b.ky); var cp = new float[capa.Length]; for (int i = 0; i < cp.Length; i += 3) b.Tasi(capa, i, cp, i, true);
+            if (b.Yumurta && tur == 1 && capa.Length > 0 && !Bel) for (int c = 0; c < capa.Length / 3; c++)
+                {   // 2026-12-23: Tüycük'ün sırtı aşağı doğru içe kıvrılır, katı eşya arkada boşlukta duruyordu. Çapa, eşya gövdeye Sprint'teki kadar yakın olana dek yatayda yaklaşır (giydir.py yanas).
+                    float h = SirtBeden.Aciklik(null, v, capaNo, c, capa, capa, 1), x = cp[c * 3] - b.cx, z = cp[c * 3 + 2] - b.cz, u = 1 / Math.Max((float)Math.Sqrt(x * x + z * z), 1e-9f); if (h > 1e8f) continue;
+                    for (int t = 0; t < 3; t++) { float d = SirtBeden.Aciklik(b, v, capaNo, c, capa, cp, olcek) - h; cp[c * 3] -= x * u * d; cp[c * 3 + 2] -= z * u * d; }
+                }
             for (int i = 0; i < n; i++)
             {
                 int c = capaNo[i], j = i * 3; if (c == 255) { b.Tasi(v, j, o, j, false); continue; }
@@ -77,6 +82,18 @@ namespace BirdieSmash.Core
     {
         public string ad; public float cx, cy, cz, ky; public float[] R, yaricap; bool yumurta;
         static int PO, AZ; static float PM; static float[] R0, C0; static Dictionary<string, SirtBeden> hepsi;
+        internal bool Yumurta { get { return yumurta; } }
+        // c çapasına bağlı katı parçanın gövde yüzeyine en küçük uzaklığı (b null: Sprint kalıbı).
+        internal static float Aciklik(SirtBeden b, float[] v, byte[] no, int c, float[] capa, float[] cp, float olcek)
+        {
+            float en = 1e9f, cx = b == null ? C0[0] : b.cx, cy = b == null ? C0[1] : b.cy, cz = b == null ? C0[2] : b.cz, ky = b == null ? 1 : b.ky; var g = b == null ? R0 : b.R;
+            for (int i = 0; i < no.Length; i++)
+            {
+                if (no[i] != c) continue; int j = i * 3, k = c * 3; float x = cp[k] + (v[j] - capa[k]) * olcek - cx, y = cp[k + 1] + (v[j + 1] - capa[k + 1]) * olcek, z = cp[k + 2] + (v[j + 2] - capa[k + 2]) * olcek - cz; y = (y < 0 ? y / ky : y) - cy;
+                float r = (float)Math.Sqrt(x * x + y * y + z * z), q = 1 / Math.Max(r, 1e-9f), d = r - Ornek(g, x * q, y * q, z * q); if (d < en) en = d;
+            }
+            return en;
+        }
         public static bool Yuklu { get { return hepsi != null; } }
         public static void Yukle(byte[] b)
         {
