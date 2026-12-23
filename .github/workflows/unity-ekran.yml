@@ -90,6 +90,7 @@ jobs:
           # 2026-12-17: kordaj turu 8 faz (takip üç kamerada + halka), 3300 sn sınırına dayanıyordu; sınır 4200 sn.
           case "$GITHUB_REF_NAME" in ekran/kisa-kolbel-*) KIP="-bskip kolbel";; esac   # 2026-12-23: kol ve bel eşyaları (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-sapka-*) KIP="-bskip sapka";; esac   # 2026-12-23: şapkalar (EkranTuruSirt.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-msapka-*) KIP="-bskip msapka";; esac   # 2026-12-23: bütün şapkalar yedi maskotta (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-ayk-*) KIP="-bskip ayk";; esac   # 2026-12-23: ayakkabılar (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-sirt-*) KIP="-bskip sirt";; esac   # 2026-12-22: pelerin, kanat, sırt eşyaları (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-anatomi-*) KIP="-bskip anatomi";; esac   # 2026-12-22: uçlar, boyunlar, ayakkabılar (EkranTuruAnatomi.cs)

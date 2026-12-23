@@ -20,12 +20,13 @@
 
 ## Şapkalar (2026-12-23)
 
-Dolaptaki 26 şapka (kep, ters kep, bere, kedi, kulaklık, tavşan, büyücü, yıldız, demir, şövalye, taç, kapşon, gece büyücüsü, mantar, iki dev tüy top, balkabağı, çiçek taç,
-kurbağa, tek boynuz, kırmızı başlık, dondurma, hasır, sombrero, Viking miğferi, Noel Baba şapkası) dokulu tek ağ (BSA4 tür 5). Kimlik, ad, fiyat ve seviye aynı.
+Dolaptaki 28 şapka (kep, ters kep, bere, kedi, kulaklık, tavşan, büyücü, yıldız, demir, şövalye, taç, kapşon, gece büyücüsü, mantar, iki dev tüy top, balkabağı, çiçek taç,
+kurbağa, tek boynuz, kırmızı başlık, dondurma, hasır, sombrero, Viking miğferi, Noel Baba şapkası, Yılbaşı ışıkları, Ren geyiği boynuzu) dokulu tek ağ (BSA4 tür 5). Kimlik, ad, fiyat ve seviye aynı.
 
 - `bas.py` baş yüzeyi (dört beden, yedi maskot), takılı saçın yüksekliği, uydurma. `python3 bas.py` → `aks/sapka_beden.bytes`. Oyundaki eşi `Game/SapkaAg.cs`.
 - `baslik.py` ortak parçalar (kabuk, siper, biye, bant, metal), `sapka1.py` … `sapka4.py` ürünler, `disa.py` yazar.
 - Köşenin saç payı: 0 baş (saç altta yatar), 1 saçın yüksekliği eklenir (bant, kulak), 2 çevre ortalaması eklenir (taç, çiçek taç). Çapalı parça bütün kayar.
 - Saç: örten yeni şapkada saç yalnız şapkanın içinde yatar (kip 3); kısalan saçlar `s_kisa`, at kuyruğu `s_alt_kuyruk`, başı tümden örten başlıklarda `s_alt`.
+- Maskotta eski ağlı şapkalar da (boynuz, tencere, fes, Court Pop…) maskotun baş yüzeyine oturur: Game/SapkaOturus.cs `Maskot`, önizleme `maskot.py`, ekran turu `ekran/kisa-msapka-*`. Önceden insan başına göre duruyor, .5-.85 birim baş havada kalıyordu.
 - `olcbas.py` raket, el ve kolun şapkaya girişi. 47 klip, 1379 kare, kalite/vurus-bilek klipleri (4300586), Sprint, kısa saç; raketin girdiği kare, önce → sonra:
   Sombrero 267 → 109, Yıldız 252 → 78, Hasır 243 → 82, Balkabağı 233 → 152, Gece büyücüsü 184 → 68, Mantar 55 → 48; Büyücü 72, Kep 34, Viking 32 → 27, Noel 51 → 24 (külah raketin öbür yanına devrilir). Kalanların çoğu başın çevresinden vuruşta (rth).

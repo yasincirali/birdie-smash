@@ -1,5 +1,5 @@
-// Yenilenen dolap şapkaları (2026-12-23, yasin: "Varolan … kalitesiz olan itemlerin de kalitelerini artırmalısın"). 26 şapka Sprint başında
-// dokulu tek ağ olarak modellendi (tool/karakter/sirt/sapka1-3.py, dosya: BSA4 tür 5). Eski şapkalar küre, silindir ve köşeli parçalardı;
+// Yenilenen dolap şapkaları (2026-12-23, yasin: "Varolan … kalitesiz olan itemlerin de kalitelerini artırmalısın"). 28 şapka Sprint başında
+// dokulu tek ağ olarak modellendi (tool/karakter/sirt/sapka1-5.py, dosya: BSA4 tür 5). Eski şapkalar küre, silindir ve köşeli parçalardı;
 // başın eski, yüksek ölçüsüne göre çizildikleri için saçın içinde ya da havada duruyorlardı (kalite/dolap_saclari/sapkalar/SAPKALAR.md).
 //   Oturma : köşe, baş merkezinden baktığı yönde takanın baş yüzeyinin Sprint'ten farkı kadar kayar (dört beden ve maskotlar, sapka_beden).
 //            Bant, kulak ve taç ayrıca takılı saçın o yöndeki yüksekliği kadar çıkar: bant saçın içinden geçmez. Hesap bas.py ile aynı.
@@ -79,6 +79,8 @@ namespace BirdieSmash.Game
             }
             en = En(b.R) / En(R0); maskot[beden] = new KeyValuePair<float[], float>(g, en); return g;
         }
+        // Noktanın (birim baş) baş yüzeyinden uzaklığı: ekran turu havada kalan şapkayı bununla bulur
+        public static float Bosluk(string beden, Vector3 p) { Bas b; if (!BasOku() || !baslar.TryGetValue(beden, out b)) return 99; var w = p - MER - new Vector3(0, b.dy, 0); float r = w.magnitude; return r - Ornek(b.R, w / Mathf.Max(1e-6f, r)); }
         // Tepeden .7 aşağıdaki yarıçapın çevre ortalaması
         static float En(float[] R)
         {
