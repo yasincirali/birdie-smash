@@ -233,7 +233,7 @@ namespace BirdieSmash.Game
             // resmi, ad altında kalır. Kaynak kart ızgarasının önbelleği (Portre.DeneHazir); yoksa aynı sıralı kuyruk (kare başına bir figür).
             // Forma, Ayakkabı, Raket, Beden, Hareketler şimdilik yalnız ad: ayrı resim kaynakları (Desen/RaketSekil) yuva ölçeğinde denenmedi.
             if (YuvaPortreKat(i) != null) { var im = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.AddToClassList("dolap-yuva-resim"); d.Add(im); }
-            var y = Yazi(L.T(KAR_AD[i]), 12, "dolap-yuva-yazi"); y.pickingMode = PickingMode.Ignore; d.Add(y);
+            var y = Yazi(L.T(KAR_AD[i]), 12, "dolap-yuva-yazi"); y.pickingMode = PickingMode.Ignore; d.Add(y); SozcukSigdir(y);   // 2026-12-23 (r661 430×932: "Ayakkab / ı"): sözcük sığmazsa 11 pt'ye kadar küçülür, bölünmez
             // 2026-11-26 inceleme (fikir 12:06 #5): denenen kategori 7 px sarı noktaydı, seçili ✓ ile aynı renk; yalnız renkle okunuyordu.
             // Artık sol üst köşede "Deneme" yazılı küçük etiket (✓ sağ üstte: şekil ve yazı ayrı).
             var n = Yazi(L.T("Deneme"), 12, "dolap-yuva-deneme"); n.pickingMode = PickingMode.Ignore; d.Add(n);
@@ -490,7 +490,7 @@ namespace BirdieSmash.Game
                         root.sfx.Yukselt(); Yerel.Hap("tick"); ustKirli = true; UstKur();
                     }
                     modelAday = null; Ayar.model = id; Ayar.KaydetSonra(); DenemeSil(); root.ModelDegisti(); karAlt = KarGecerli(id == "oyuncak" ? KAR_TIP : karAlt); KarakterOdakAyarla(); Tik(); SoyunmaGovdeKur(true);
-                }, alt);
+                }, alt, true);
                 if (alt != null) { modelAltL[i] = ci.Q<Label>(className: "dugme-alt"); modelCi[i] = ci; }
                 ci.style.flexBasis = new StyleLength(new Length(40, LengthUnit.Percent)); m.Add(ci);
             }
