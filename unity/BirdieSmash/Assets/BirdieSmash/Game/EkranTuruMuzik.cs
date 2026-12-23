@@ -50,10 +50,26 @@ namespace BirdieSmash.Game
 
             var lt = Resources.Load<TextAsset>("lisanslar"); yaz("atıf metni", lt != null && lt.text.Contains("Touch of Funk") && lt.text.Contains("CC BY 4.0"), "Resources/lisanslar.txt");
             foreach (var dl in new[] { "tr", "en" }) { Ayar.dil = dl; root.ui.Kirlet(); root.ui.LisansAc(); yield return Bekle(30); yield return Cek("muzik_lisans_" + dl); root.ui.Geri(); root.ui.Geri(); yield return Bekle(10); }
-            // yasin 2026-12-23: "tüm boyutlardaki telefonlarda düzgün gözükmeli": Lisanslar en küçük iPhone'dan iPad'e
-            Ayar.dil = "tr"; root.ui.Kirlet();
-            foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(430, 932), new Vector2Int(768, 1024), new Vector2Int(1024, 1366) })
-            { yield return Boyut(b.x, b.y); root.ui.LisansAc(); yield return Bekle(20); yield return Cek("muzik_lisans_" + b.x + "x" + b.y); root.ui.Geri(); root.ui.Geri(); yield return Bekle(5); }
+            // yasin 2026-12-23: "tüm boyutlardaki telefonlarda düzgün gözükmeli": Lisanslar 13 boyda (aksam/TUR.md listesi), güvenli alan
+            // taklidiyle; her karede TasmaDenetimi. En dar ekranda İngilizce de çekilir.
+            var boylar = new[] {
+                new Vector4(320, 568, 20, 0), new Vector4(375, 667, 20, 0), new Vector4(375, 812, 50, 34), new Vector4(390, 844, 47, 34),
+                new Vector4(390, 845, 0, 0), new Vector4(393, 852, 59, 34), new Vector4(402, 874, 62, 34), new Vector4(430, 932, 59, 34),
+                new Vector4(440, 956, 62, 34), new Vector4(744, 1133, 24, 20), new Vector4(768, 1024, 20, 0), new Vector4(820, 1180, 24, 20),
+                new Vector4(1024, 1366, 24, 20) };
+            int lBoy = 0, lSorun = 0;
+            foreach (var b in boylar)
+            {
+                int w = (int)b.x, h = (int)b.y; Guvenli.test = true; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.sol = 0; Guvenli.sag = 0;
+                yield return Boyut(w, h); if (Screen.width != w || Screen.height != h) { rap.AppendLine("muzik lisans " + w + "x" + h + ": pencere istenen boyda açılmadı"); continue; }
+                lBoy++;
+                foreach (var dl in w == 320 ? new[] { "tr", "en" } : new[] { "tr" })
+                {
+                    Ayar.dil = dl; root.ui.Kirlet(); root.ui.LisansAc(); yield return Bekle(20); string ad = "muzik_lisans_" + w + "x" + h + (dl == "tr" ? "" : "_" + dl); yield return Cek(ad);
+                    int n; rap.AppendLine(root.ui.TasmaDenetimi(ad, out n)); lSorun += n; root.ui.Geri(); root.ui.Geri(); yield return Bekle(5);
+                }
+            }
+            Guvenli.test = false; yaz("Lisanslar boyları", lBoy == boylar.Length && lSorun == 0, lBoy + "/" + boylar.Length + " boy, " + lSorun + " sorun");
             yield return Boyut(390, 845);
             Ayar.dil = "tr"; Ayar.muzik = mz0; Ayar.muzikAz = az0; Ayar.ses = ses0; rap.AppendLine("muzik toplam hata " + hata);
         }
