@@ -43,6 +43,10 @@ onay beklemeden yap, sonunda Türkçe özetle; push saatleri kuralı (hafta içi
   15 Kas (yasin: "menüleri kolaylaştır, anlaşılır ve estetik kıl; HIG + glassmorphism, renkte best practice"): §7 sadelik (ekran başına tek iş, tek birincil eylem,
   öğe bütçesi, kademeli açma), §8 renk rol tablosu + 60-30-10 + ölçülmüş kontrast, §9 denetim listesi, §10 gerçek tasarım (AI slop yok); her UI PR'ı §9'u yanıtlar.
 
+- **Performans kuralı (yasin 2026-12-23: "Kasma, donma, crash. İstemiyoruz." ve "sonradan yaptığımız hiçbir geliştirme performansı etkilememeli"):**
+  oyuna giren her PR `docs/performans.md`'ye uyar: birleşmeden önce `ekran/kisa-hiz-*` turu koşar, `tool/hiz_karsilastir.py` ana sürümle
+  karşılaştırır, `GEÇMEDİ` diyen iş birleşmez. Son satırı PR'a yaz; telefonda ölçülmeyeni ölçülmüş gibi yazma. Sınırı yalnız yasin yükseltir.
+
 ## Skill ve MCP yönlendirmesi (yasin 2026-10-29: "Unity oyuna Unity, Flutter'a Flutter")
 
 Kod yazmadan önce ilgili skill çağrılır; uymuyorsa özette "skill dışı" yazılır.
