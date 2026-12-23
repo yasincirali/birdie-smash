@@ -45,7 +45,7 @@ namespace BirdieSmash.Game
         {
             SabitDt = 1e-6f; yield return null;
             var g = new GameObject("pf_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; Vector3 hed = pv.transform.position + Vector3.up * .8f; c.transform.position = root.cam.transform.position; c.transform.LookAt(hed);
-            c.fieldOfView = 2 * Mathf.Atan(1.15f / Vector3.Distance(c.transform.position, hed)) * Mathf.Rad2Deg; string ad = "akici_uzak" + (++pfUzakN) + (pv.hakem ? "_hakem" : "_rakip"); var px = new Color32[2][];
+            c.fieldOfView = 2 * Mathf.Atan(1.15f / Vector3.Distance(c.transform.position, hed)) * Mathf.Rad2Deg; string ad = "akici_uzak" + (++pfUzakN) + (pv.hakem ? "_hakem" : pv.isMe ? "_ben" : "_rakip"); var px = new Color32[2][];
             var rt = RenderTexture.GetTemporary(400, 520, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); var duz = RenderTexture.GetTemporary(400, 520, 0, RenderTextureFormat.ARGB32);
             for (int k = 0; k < 2; k++)
             {
@@ -121,6 +121,22 @@ namespace BirdieSmash.Game
         // Saç ve şapka sade gövdeyle uyuşmalı (#327 şapkayı saça oturtur): tam ve sade hâl yan yana, dört saç × dört şapka hâli, 3/4 önden ve arkadan.
         // Sade eşi olan bütün ürünler (şapka, sırt, kol, bel, ayakkabı) rakibin maçtaki boyunda, tam ve sade, önden ve arkadan (kisa-uzakurun). Rapora
         // belirgin değişen pikselin figüre oranı yazılır; büyük olanlara gözle bakılır.
+        // Senin oyuncun maç kamerasından, tam ve sade, değişik anlarda (kisa-bensade): dört tip, ikisi giyinik.
+        IEnumerator BenSadeTuru()
+        {
+            var koz0 = new Dictionary<string, string>(Ayar.KOZ); int t0 = Ayar.target; Ayar.antrenman = true; Ayar.target = 21; iz = null; temas = null; pfUzakN = 0;
+            foreach (var h in new[] { "atlet|", "kadin|geriye", "uzun|", "guclu|noel_sapka+ayi_pelerin", "kadin|kep+top_tupu" })
+            {
+                var p = h.Split('|'); Ayar.KOZ[Kozmetik.TIP] = p[0]; Ayar.KOZ[Kozmetik.SAC] = p[1] == "geriye" ? "geriye" : "sprint"; var u = p[1].Split('+'); Ayar.KOZ[Kozmetik.SAPKA] = u.Length > 1 ? u[0] : "yok"; Ayar.KOZ[Kozmetik.SIRT] = u.Length > 1 ? u[1] : "yok";
+                adim = "bensade " + h; root.ModelDegisti(); GameRoot.TurTohum = 4242; SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(50); rap.AppendLine("bensade " + h);
+                for (int k = 0; k < 4; k++)
+                {
+                    SabitDt = .05f; yield return Bekle(7 + k * 4); var pv = System.Array.Find(FindObjectsByType<PlayerView>(FindObjectsSortMode.None), q => q.isMe && q.transform.parent == root.transform); if (pv != null) yield return PfUzak(pv);
+                }
+                botAcik = false; SabitDt = 0; root.AnaMenu(); yield return Bekle(5); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            }
+            GameRoot.TurTohum = 0; Ayar.target = t0; Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value;
+        }
         IEnumerator PfUzakUrun()
         {
             const int B = 320; Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.cullingMask = ~(1 << 5); c.fieldOfView = 24; c.aspect = 1;
