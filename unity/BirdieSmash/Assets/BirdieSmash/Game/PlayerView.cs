@@ -2925,7 +2925,7 @@ namespace BirdieSmash.Game
         // olabildiğince açık, el başın dışında ve önünde, ön kolla raket arası küçük. Top alçaksa (geç kaydırma) sıçrayış alçalır,
         // yüksekse yerdeki oyuncu küçük makas sıçrayışıyla uzanır. Kurallar ve topun yolu Core'da, değişmez.
         const float UST_GIR = .2f, UST_GEC = .3f, UST_CIK = .12f, UST_HOP = .58f, UST_TAVAN = .62f, UST_EN_AZ = 1.95f, UST_ARKA = .16f, UST_SAVUR = .04f, UST_KUR = 75f, UST_EL = .4f, UST_DON = 700f, UST_DONV = 3000f;
-        readonly Dictionary<string, Vector4> vurusOmuz = new Dictionary<string, Vector4>(); float ustDj; bool uzanUst, ustVar; float uzanR, uzanGeri, ustDt, ustJ; Vector3 ustEl; Quaternion ustDon; public float TaniUstDj;
+        readonly Dictionary<string, Vector4> vurusOmuz = new Dictionary<string, Vector4>(); float ustDj; bool uzanUst, ustVar; float uzanR, uzanGeri, ustGeri, ustDt, ustJ; Vector3 ustEl; Quaternion ustDon; public float TaniUstDj;
         bool UstGec(Match M) { return M.s != null && M.s.z > UST_EN_AZ; }
         // Temastan önceki hedef: tahmin; oyuncu geç kaydırıyorsa düşen top izlenir, raket hemen arkasında bekler.
         Vector3 UstBekle(Athlete o, Match M)
@@ -2980,6 +2980,7 @@ namespace BirdieSmash.Game
             s0 = S.position; float la = (E.position - s0).magnitude, lb = (H.position - E.position).magnitude, A = la + lb; Vector3 r0 = kafa.position - H.position; float L = r0.magnitude; if (L < 1e-4f) return; r0 /= L;
             Vector3 d = T - s0; float n0 = d.magnitude; if (n0 < 1e-3f) return; Vector3 u = d / n0;
             if (!basKuruldu) BasKur(); float olc = kHead != null ? kHead.lossyScale.x : 1, R = basR * olc; Vector3 mc = kHead != null ? kHead.TransformPoint(basYerel) : s0;
+            bool savrul = ustGeri > 1 && uzanGeri < .1f;   // temas karesi: raket başın arkasından tek karede gelir, bekleyişin çözümüne bağlı kalmaz
             Vector3 e1 = Vector3.ProjectOnPlane(ri + fw * .6f, u).normalized, e2 = Vector3.Cross(u, e1), kutup = ri + fw * .25f - up * .2f, eniyi = s0 + u * Mathf.Min(n0, A * .985f); float enk = float.MaxValue;
             if (n0 < (A + L) * .985f)
                 for (int i = 0; i < 9; i++)
@@ -2990,12 +2991,12 @@ namespace BirdieSmash.Game
                         float fi = k * Mathf.PI / 8; Vector3 h = s0 + u * x + (e1 * Mathf.Cos(fi) + e2 * Mathf.Sin(fi)) * y, hr = (T - h) / L, dir = DirsekYeri(s0, h, la, lb, kutup), on = (h - dir).normalized;
                         float bil = Vector3.Angle(on, hr), g1 = R + TAKIP_BOSLUK - (h - mc).magnitude, g2 = R + kolKalin * olc - ((h + dir) * .5f - mc).magnitude, g3 = R + .05f - (h + hr * (L * .2f) - mc).magnitude;
                         float c = i * .12f + Mathf.Max(0, bil - 25) * .02f + Mathf.Max(0, bil - 50) * .06f + 12 * (Mathf.Max(0, g1) + Mathf.Max(0, g2) + Mathf.Max(0, g3)) + .25f * (1 - Vector3.Dot((h - s0).normalized, (up + fw * .35f + ri * .15f).normalized));
-                        if (ustVar) c += (h - s0 - (ri * ustEl.x + up * ustEl.y + fw * ustEl.z)).magnitude * .8f;   // önceki karenin çözümüne yakın kal
+                        if (ustVar && !savrul) c += (h - s0 - (ri * ustEl.x + up * ustEl.y + fw * ustEl.z)).magnitude * .8f;   // önceki karenin çözümüne yakın kal
                         if (c < enk) { enk = c; eniyi = h; }
                     }
                 }
             Vector3 rf = (T - eniyi).normalized; if (uzanGeri > .1f) rf = Quaternion.AngleAxis(-uzanGeri, ri) * rf; Vector3 hd = Vector3.Lerp(H.position, eniyi, w), rd = Vector3.Slerp(r0, rf, uzanR).normalized; var rot = H.rotation;
-            Vector3 eo = hd + rd * (L * .12f), bd = eo - mc; float bu = bd.magnitude, eb = R + TAKIP_BOSLUK + .06f; if (bu < eb && bu > 1e-3f) hd += bd * ((eb / bu - 1) * Mathf.Min(1, w * 9));   // kliple çözüm arasındaki yolda da el ve sap yüzün dışında (beklerken el ağzın önündeydi)
+            Vector3 eo = hd + rd * (L * .12f), bd = eo - mc; float bu = bd.magnitude, gr = Mathf.Clamp01(uzanGeri / UST_KUR * 2), eb = R + TAKIP_BOSLUK + .06f; if (bu < eb && bu > 1e-3f) hd += bd * ((eb / bu - 1) * Mathf.Min(1, w * 9) * gr);   // kliple çözüm arasındaki yolda da el ve sap yüzün dışında (beklerken el ağzın önündeydi)
             Vector3 kut0 = E.position - (s0 + H.position) * .5f; if (kut0.sqrMagnitude > 1e-6f) kut0.Normalize(); else kut0 = kutup.normalized;
             IK(S, E, H, hd, Vector3.Slerp(kut0, kutup.normalized, w)); H.rotation = Quaternion.FromToRotation(r0, rd) * rot;
             {   // ön kol dönmesi: raket kendi ekseninde bileği insan sınırında tutan en az dönüşe yaklaşır; önceki kareden en çok UST_DON (savruluşta UST_DONV) °/sn uzaklaşır,
@@ -3004,14 +3005,14 @@ namespace BirdieSmash.Game
                 if (ustVar)
                 {
                     var fark = (yaw.rotation * ustDon) * Quaternion.Inverse(hr0); once = 2 * Mathf.Atan2(fark.x * rd.x + fark.y * rd.y + fark.z * rd.z, fark.w) * Mathf.Rad2Deg; once = Mathf.Repeat(once + 180, 360) - 180;
-                    sinir = Mathf.Max(1, (uzanGeri > UST_KUR * .98f ? UST_DON : UST_DONV) * ustDt);
+                    sinir = savrul ? 90 : Mathf.Max(1, (uzanGeri > UST_KUR * .98f ? UST_DON : UST_DONV) * ustDt);   // temas karesi: savruluş tek karede, sınır kare hızına bağlı olmasın
                 }
                 for (int i = -9; i <= 9; i++)
                 {
                     float ro = ustVar ? once + sinir * i / 9 : i * 10; H.rotation = Quaternion.AngleAxis(ro, rd) * hr0;
                     float c = BilekAsim(1) + Mathf.Abs(ro) * .1f + (ustVar ? Mathf.Abs(ro - once) * .05f : 0); if (c < en) { en = c; sec = ro; }
                 }
-                H.rotation = Quaternion.AngleAxis(sec, rd) * hr0; ustDon = yq * H.rotation; Vector3 es = eniyi - s0; ustEl = new Vector3(Vector3.Dot(es, ri), Vector3.Dot(es, up), Vector3.Dot(es, fw)); ustVar = true;
+                H.rotation = Quaternion.AngleAxis(sec, rd) * hr0; ustDon = yq * H.rotation; Vector3 es = eniyi - s0; ustEl = new Vector3(Vector3.Dot(es, ri), Vector3.Dot(es, up), Vector3.Dot(es, fw)); ustVar = true; ustGeri = uzanGeri;
             }
             TaniUzanW = w; TaniBilek = Vector3.Angle(H.position - E.position, rd); TaniUzanSonra = (uzanHedef - kafa.position).magnitude;
         }
