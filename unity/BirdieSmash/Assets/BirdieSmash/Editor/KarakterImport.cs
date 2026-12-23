@@ -41,7 +41,8 @@ namespace BirdieSmash.EditorTools
         // 18 (2026-12-23, göz kapakları): Güçlü, Uzun, hamamböceği ve maskotların gövde ağında kırpma/kaş/bakış anahtarları (kapak.py).
         // 19 (2026-12-23, Güçlü ve Uzun ağzı): alt yüz yeniden örüldü, Sprint'in ağız katmanları ve ağız anahtarları (agiz_insan.py).
         // 30 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
-        public override uint GetVersion() { return 30; }
+        // 35 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik); 31–34 başka işlere ayrılı.
+        public override uint GetVersion() { return 35; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -252,6 +253,26 @@ namespace BirdieSmash.EditorTools
             Debug.Log("Birdie Smash: maskot kuşağı " + sk.name + " · " + n + " + " + ek.Count + " köşe");
         }
         static T[] Al<T>(T[] a, System.Collections.Generic.List<int> no) { if (a == null || a.Length == 0) return null; var o = new T[no.Count]; for (int i = 0; i < o.Length; i++) o[i] = a[no[i]]; return o; }
+        // Çenenin altındaki açık leke (2026-12-23): boyun ayrı ağ, başın altına girerken normali dışa bakıyor, çene altı ise aşağı bakıyor; aynı yerde
+        // iki ayrı ışık tırtıklı bir sınır çiziyordu. Başın içinde ve dışına BOYUN_PAY'a kadar olan boyun köşeleri en yakın baş normaline yumuşar. Yalnız normal değişir.
+        const float BOYUN_PAY = .05f / 1.75f;   // 5 cm oyunda; model 1 birim boyunda
+        static void BoyunIsik(GameObject g)
+        {
+            SkinnedMeshRenderer bas = null, govde = null; foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { if (r.name == "sp_yuz__deri") bas = r; else if (r.name == "oy_govde__govde") govde = r; }
+            if (bas == null || govde == null || bas.sharedMesh == null || govde.sharedMesh == null) return;
+            Matrix4x4 bw = bas.transform.localToWorldMatrix, gw = govde.transform.localToWorldMatrix, gt = govde.transform.worldToLocalMatrix; Vector3[] bv = bas.sharedMesh.vertices, bn = bas.sharedMesh.normals;
+            for (int i = 0; i < bv.Length; i++) { bv[i] = bw.MultiplyPoint3x4(bv[i]); bn[i] = bw.MultiplyVector(bn[i]).normalized; }
+            var m = govde.sharedMesh; var v = m.vertices; var n = m.normals; var w = m.boneWeights; var k = govde.bones; if (n.Length != v.Length || w.Length != v.Length) return;
+            var boyun = new bool[k.Length]; for (int i = 0; i < k.Length; i++) boyun[i] = k[i] != null && (k[i].name == "neck_01" || k[i].name == "head"); int say = 0;
+            for (int i = 0; i < v.Length; i++)
+            {
+                float a = (boyun[w[i].boneIndex0] ? w[i].weight0 : 0) + (boyun[w[i].boneIndex1] ? w[i].weight1 : 0) + (boyun[w[i].boneIndex2] ? w[i].weight2 : 0) + (boyun[w[i].boneIndex3] ? w[i].weight3 : 0); if (a <= .3f) continue;
+                Vector3 p = gw.MultiplyPoint3x4(v[i]); int en = 0; float ed = float.MaxValue; for (int j = 0; j < bv.Length; j++) { float d = (bv[j] - p).sqrMagnitude; if (d < ed) { ed = d; en = j; } }
+                float u = Mathf.Clamp01(1 - Mathf.Max(0, Vector3.Dot(p - bv[en], bn[en])) / BOYUN_PAY); if (u <= 0) continue; u = u * u * (3 - 2 * u);
+                n[i] = gt.MultiplyVector(Vector3.Lerp(gw.MultiplyVector(n[i]).normalized, bn[en], u)).normalized; say++;
+            }
+            if (say > 0) { m.normals = n; Debug.Log("Birdie Smash: boyun ışığı " + g.name + " · " + say + " köşe"); }
+        }
         void OnPostprocessModel(GameObject g)
         {
             if (!Karakter()) return;
@@ -281,7 +302,7 @@ namespace BirdieSmash.EditorTools
                 else if (olcu.var && r.name.StartsWith("oy_govde")) biye += BiyeUv(m, w, ileri, olcu);
                 else if (r.name.EndsWith("_forma__forma")) { MaskotUv(r, ileri); forma++; }
             }
-            UzakUret(g);
+            BoyunIsik(g); UzakUret(g);
             if (forma > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + forma + " forma ağı · sırt biyesi " + biye + " köşe · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ") " + ileri.ToString("F2") : "-Z"));
         }
     }
