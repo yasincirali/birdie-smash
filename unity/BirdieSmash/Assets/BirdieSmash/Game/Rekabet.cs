@@ -21,10 +21,10 @@ namespace BirdieSmash.Game
     public class Rekabet
     {
         // ---- yüzler ----
-        static readonly Ifade DIKBAK = new Ifade { kisik = .45f, cat = .55f, dis = .0f }, UKALA = new Ifade { kisik = .35f, kasSag = .8f, siritSol = .7f }, OFKE_Y = new Ifade { cat = 1, kisik = .35f, dis = .9f },
-            GULEN = new Ifade { kisik = .9f, gulus = 1, ac = .8f, kasSol = .4f, kasSag = .4f }, KORKU = new Ifade { kirp = 1, uzgun = .7f, dis = .8f }, SASKIN = new Ifade { iri = 1, kasSol = 1, kasSag = 1, sas = .8f },
-            BAGIRAN = new Ifade { cat = 1, bagir = 1, kisik = .2f }, KIBIR = new Ifade { kirp = .9f, buk = .35f, kasSol = .5f, kasSag = .5f },
-            TUTAN = new Ifade { cat = .8f, yanak = 1, kisik = .3f }, SOGUK = new Ifade { kisik = .5f, kasSol = .25f, cat = .25f }, GOZKIRP = new Ifade { gulus = .6f, siritSag = .7f, kasSag = .6f }, DILLI = new Ifade { dil = 1, kisik = .4f, gulus = .5f, kasSag = .6f };
+        static readonly YuzIfade DIKBAK = new YuzIfade { kisik = .45f, cat = .55f, dis = .0f }, UKALA = new YuzIfade { kisik = .35f, kasSag = .8f, siritSol = .7f }, OFKE_Y = new YuzIfade { cat = 1, kisik = .35f, dis = .9f },
+            GULEN = new YuzIfade { kisik = .9f, gulus = 1, ac = .8f, kasSol = .4f, kasSag = .4f }, KORKU = new YuzIfade { kirp = 1, uzgun = .7f, dis = .8f }, SASKIN = new YuzIfade { iri = 1, kasSol = 1, kasSag = 1, sas = .8f },
+            BAGIRAN = new YuzIfade { cat = 1, bagir = 1, kisik = .2f }, KIBIR = new YuzIfade { kirp = .5f, buk = .35f, kasSol = .5f, kasSag = .5f },
+            TUTAN = new YuzIfade { cat = .8f, yanak = 1, kisik = .3f }, SOGUK = new YuzIfade { kisik = .5f, kasSol = .25f, cat = .4f, buk = .45f }, GOZKIRP = new YuzIfade { kirpSol = 1, gulus = .6f, siritSag = .7f, kasSag = .6f }, DILLI = new YuzIfade { dil = 1, kisik = .4f, gulus = .5f, kasSag = .6f };
 
         // ---- duruşlar (ölçü birimi ve kanallar: Durus) ----
         static readonly Durus
@@ -51,7 +51,7 @@ namespace BirdieSmash.Game
             BURUN = new Durus().Kalca(.0f, -.05f, .3f).Govde(17, 0, 0).Bas(-7, 0, 5).Omuz(8).Sag(.42f, -.36f, .22f).Dirsek(1, -.7f, -.6f).Raket(.6f, .75f, -.05f).Sol(-.36f, -.62f, -.2f).SolDirsek(-1, 0, -.7f).El(1).Ayak(-.02f, .42f, -10, .03f, .1f, 18).Yuz(OFKE_Y).Hiz(1.1f),
             // "gözüm üstünde": iki parmak önce kendi gözüne, sonra rakibe
             GOZ1 = new Durus().Kalca(.02f, -.03f, .04f).Govde(6, 6, 0).Bas(4, 0, 0).Sol(-.12f, -.2f, .36f, 0, 1).SolDirsek(-.3f, -1, .25f).El(1, .1f, .1f).Sag(.34f, -.46f, .36f).Dirsek(1, -.9f, -.2f).Raket(.45f, .8f, .1f).Yuz(DIKBAK).Hiz(1.2f),
-            GOZ2 = new Durus().Kalca(.0f, -.04f, .08f).Govde(9, 14, 0).Bas(2, 0, 3).Sol(.04f, .1f, .92f).SolDirsek(-.7f, -1, 0).El(1, .03f, .03f).Sag(.34f, -.46f, .36f).Dirsek(1, -.9f, -.2f).Raket(.45f, .8f, .1f).Yuz(new Ifade { kisik = .7f, cat = .6f, siritSag = .3f }).Hiz(1.25f),
+            GOZ2 = new Durus().Kalca(.0f, -.04f, .08f).Govde(9, 14, 0).Bas(2, 0, 3).Sol(.04f, .1f, .92f).SolDirsek(-.7f, -1, 0).El(1, .03f, .03f).Sag(.34f, -.46f, .36f).Dirsek(1, -.9f, -.2f).Raket(.45f, .8f, .1f).Yuz(new YuzIfade { kisik = .7f, cat = .6f, siritSag = .3f }).Hiz(1.25f),
             // sırt dönme: kollar kavuşuk, burun havada
             SIRT = new Durus(KAVUS).Don(-62, -6).Govde(-7, -8, 0).Bas(-14, -22, 0, 0).Yuz(KIBIR).Ayak(-.02f, .02f, -8, .04f, -.04f, 12),
             // raketler havada çapraz: dövüş afişi
@@ -63,14 +63,14 @@ namespace BirdieSmash.Game
             // dil çıkarma (Mika)
             DIL = new Durus().Kalca(.0f, -.09f, .1f).Govde(16, 0, 0).Bas(-9, 0, 8).Sag(.5f, .0f, -.02f, 0, 0).Dirsek(1, -.4f, -.2f).Raket(.6f, .75f, .1f).Sol(-.42f, .02f, .06f, 0, 1).SolDirsek(-1, -.2f, 0).El(.02f).Yuz(DILLI),
             // inanamaz: baş iki yana, eller açık
-            YOK = new Durus().Kalca(.03f, -.01f, -.05f).Govde(-5, 0, 0).Bas(2, 0, 6).Omuz(13).Sag(.46f, -.42f, .36f).Dirsek(.8f, -1, 0).Raket(.8f, .5f, .3f).Sol(-.5f, -.38f, .36f).SolDirsek(-.8f, -1, 0).El(.05f).Acik(.7f).Yuz(new Ifade { kasSol = 1, kasSag = 1, buk = .6f }),
+            YOK = new Durus().Kalca(.03f, -.01f, -.05f).Govde(-5, 0, 0).Bas(2, 0, 6).Omuz(13).Sag(.46f, -.42f, .36f).Dirsek(.8f, -1, 0).Raket(.8f, .5f, .3f).Sol(-.5f, -.38f, .36f).SolDirsek(-.8f, -1, 0).El(.05f).Acik(.7f).Yuz(new YuzIfade { kasSol = 1, kasSag = 1, buk = .6f }),
             // havalı bekleyişler: ağırlık bir bacakta, çene yukarıda. Hız düşük: acele etmeyen beden kendinden emin görünür
             SALLA = new Durus().Kalca(.08f, -.008f, -.03f).Govde(-6, 5, 0).Bas(-8, 0, -4).Sag(.32f, -.74f, .16f).Dirsek(1, -.2f, -.4f).Raket(.12f, -.85f, .3f).Sol(-.2f, -.64f, .02f).SolDirsek(-1, 0, -.55f).El(.75f).Ayak(-.05f, .1f, -14, .02f, -.08f, 24).Yuz(SOGUK).Hiz(.72f),
             YASLI = new Durus(OMUZ).Sag(.42f, -.1f, .24f).Dirsek(1, -.7f, -.2f).Raket(.42f, .78f, -.45f).Bas(-9, 0, -4).Yuz(SOGUK).Hiz(.72f), KOLLAR = new Durus(KAVUS).Kalca(.05f, -.006f, -.03f).Bas(-8, 0, -3).Yuz(SOGUK).Hiz(.72f),
             YAN = new Durus(KOLLAR).Don(-36, -4).Govde(-6, -4, 0).Bas(-7, 0, -5).Yuz(UKALA), YAN_BEN = new Durus(YAN).Don(36, 4).Govde(-6, 4, 0).Bas(-7, 0, 5),
             RED = new Durus(KOLLAR).Bas(-3, 0, 4).Yuz(KIBIR), CENE = new Durus(DIK).Govde(-3, 0, 0).Bas(-13, 0, -3).Yuz(UKALA).Hiz(.8f), ISTE = new Durus(UZAT).Hiz(.7f), GOZLER = new Durus(BURUN).Sag(.34f, -.76f, .04f).Dirsek(1, -.2f, -.5f).Raket(.25f, -.85f, -.25f).Omuz(3).Yuz(DIKBAK).Hiz(.62f),
             // dokunana bakış: baş sana döner
-            SANA = new Durus(KOLLAR).Bas(-2, 0, 5).Acik(1).Yuz(new Ifade { kisik = .5f, kasSol = 1 }).Hiz(.9f), SASTI = new Durus(DONUS).Acik(1),
+            SANA = new Durus(KOLLAR).Bas(-2, 0, 5).Acik(1).Yuz(new YuzIfade { kisik = .5f, kasSol = 1 }).Hiz(.9f), SASTI = new Durus(DONUS).Acik(1),
             SELAM = new Durus(YASLI).Bas(-3, 0, 7).Sol(-.52f, .06f, .06f, 0, 1).SolDirsek(-1, -.25f, .1f).El(1, .02f, .02f).Acik(1).Yuz(GOZKIRP).Hiz(1.1f), YETER = new Durus(YOK).Acik(1),
             // boyun kütletme
             BOYUN = new Durus(DIK).Bas(6, 0, 20, .8f).Yuz(DIKBAK);
@@ -97,7 +97,7 @@ namespace BirdieSmash.Game
         // Tüycük (r652): gövdesi baş ve göğüs bir arada; kavuşan kollar ağzını, raketin sapı gözünü örtüyordu. Kavuşuk duruşların yerine eli belinde durur.
         public bool benTuycuk, rakipTuycuk;
         static readonly Dictionary<Durus, Durus> TUY = new Dictionary<Durus, Durus> { { KAVUS, YASLI }, { KOLLAR, YASLI }, { YAN, new Durus(YASLI).Don(-24, -3).Yuz(UKALA) }, { RED, new Durus(DIK).Bas(-3, 0, 4).Yuz(KIBIR) },
-            { SANA, new Durus(DIK).Bas(-2, 0, 5).Acik(1).Yuz(new Ifade { kisik = .5f, kasSol = 1 }) } };
+            { SANA, new Durus(DIK).Bas(-2, 0, 5).Acik(1).Yuz(new YuzIfade { kisik = .5f, kasSol = 1 }) } };
         static readonly Dictionary<Durus, Durus> TUY_BEN = new Dictionary<Durus, Durus>(TUY) { [YAN] = new Durus(YASLI).Don(24, 3).Yuz(UKALA) };
         public Durus BenDurus { get { Durus d, t = benTuycuk && TUY_BEN.TryGetValue(ben, out d) ? d : ben; return BEN_ES.TryGetValue(t, out d) ? d : t; } }
         public Durus RakipDurus { get { Durus d, t = rakipTuycuk && TUY.TryGetValue(rakip, out d) ? d : rakip; return RAKIP_ES.TryGetValue(t, out d) ? d : t; } }
