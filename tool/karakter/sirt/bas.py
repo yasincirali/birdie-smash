@@ -40,6 +40,7 @@ def bas_yuzey(t):   # maskotta kulak ve anten sayılmaz (şapka takılınca gizl
     P = np.concatenate(T); D = yonb(); ust = P[..., 1].max() if t != 'tuycuk' else TUY_TEPE; dy = ust - .72 + (.18 if t != 'tuycuk' else 0)      # maskotun başı yuvarlak ve merkezi alçak: tablo o kadar aşağıdan ölçülür
     R = _isin(P, D.reshape(-1, 3), MER + [0, dy, 0]).reshape(P_, A_); R = np.where(np.isnan(R), np.nanmean(R), R); R[0] = R[0].mean()
     if t == 'tuycuk': k = int(np.ceil(np.radians(52) / PMB * (P_ - 1))); g = np.linspace(0, 1, k)[:, None]; R[:k] = (.97 * (1 - g ** 2) + R[k].mean() * g ** 2)     # tepedeki tüy tutamı şapkayı itmez
+    if t.startswith('hamambocegi'): from scipy.ndimage import maximum_filter as mx; R = mx(R, (3, 5), mode=('nearest', 'wrap'))      # göz kapakları tepeden taşar: şapka onların da üstünden geçsin (2026-12-23)
     _DY[t] = dy; return _yum(np.maximum(_es(R), _yum(_es(R))))
 S0 = bas_yuzey('oyuncak')
 def Sb(d): return ornekb(S0, d)
@@ -81,6 +82,10 @@ def halka(H): return np.repeat((.5 * H.mean(1) + .5 * H.max(1))[:, None], A_, 1)
 def uydurb(V, cap, W, t, H):
     """V: Sprint ölçüsünde köşeler; W (n, 3+): 1. sütun saç payı, 2. sütun halka payı; cap: None ya da çapa"""
     R = bas_yuzey(t); q = (V if cap is None else cap[None]) - MER; r = np.maximum(np.linalg.norm(q, axis=1), 1e-9); d = q / r[:, None]; w = W if cap is None else W[:1]; k = ornekb(R, d) - ornekb(S0, d) + ornekb(H, d) * w[:, 1] + ornekb(halka(H), d) * w[:, 2]; return V + d * k[:, None] + [0, bas_dy(t), 0]
+TUYCUK_KISA = {'balkabagi': .62, 'kirmizi_baslik': .65, 'kapson': .65}      # Tüycük'ün başı gövdesidir: başı tümden örten üç başlık gözlerin üstünde biter, omuz yakası (y < -.66) takılmaz (SapkaAg.Yap ile aynı)
+def kisalt(sp, t, V):
+    k = TUYCUK_KISA.get(sp) if t == 'tuycuk' else None; return V if k is None or V is None else np.where(np.arange(3) == 1, .72 + (V - .72) * k, V)
+def yakasiz(sp, t, V, T): return T if t != 'tuycuk' or sp not in ('kirmizi_baslik', 'kapson') else T[(V[T][:, :, 1] > -.66).any(1)]
 def yaz():
     b = b'BSH1' + struct.pack('<BBB', len(BEDEN), P_, A_); i16 = lambda a: np.round(np.asarray(a) * 8192).astype('<i2').tobytes(); b += i16(S0)
     for t in BEDEN: b += t.encode().ljust(20, b'\0') + struct.pack('<f', bas_dy(t)) + i16(bas_yuzey(t)); assert bas_yuzey(t).max() < 3.99, t

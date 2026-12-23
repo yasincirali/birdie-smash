@@ -16,7 +16,7 @@ def sac_ekle(s,M,sp,sac,t,renk='#2b3a67'):
     for k,rgb,Tt in L: s.ekle(X,Tt,U,None if k==2 else K('oyuncak_dolap_sac'),None if k==2 else K('oyuncak_dolap_sac_n'),hx(renk) if k==0 else np.array(rgb)/255.,.4,q)
 def sapka_ekle(s,M,u,sp,sac,t,dy=0.,forma=FORMA):
     H=sac_yuk(sac,sp,t); X,T,U,B=[],[],[],[]; o=0
-    for p in u.p: X.append(uydurb(p['V'],p['cap'],p['W'],t,H)); T.append(p['T']+o); U.append(p['U']); B.append(np.full(len(p['T']),bool(p.get('boya')))); o+=len(p['V'])
+    for p in u.p: X.append(uydurb(kisalt(sp,t,p['V']),kisalt(sp,t,p['cap']),p['W'],t,H)); tt=yakasiz(sp,t,p['V'],p['T']); T.append(tt+o); U.append(p['U']); B.append(np.full(len(tt),bool(p.get('boya')))); o+=len(p['V'])
     X=np.concatenate(X)+[0,dy,0]; T=np.concatenate(T); U=np.concatenate(U); B=np.concatenate(B); N=normal(X,T); o=0
     for p in u.p:
         if p['N'] is not None: N[o:o+len(p['V'])]=p['N']

@@ -93,7 +93,7 @@ namespace BirdieSmash.Game
         {
             if (!Var(id) || !BasOku()) return false; if (beden == "eski_kadin") beden = "oyuncak_kadin"; Bas b; if (beden == null || !baslar.TryGetValue(beden, out b)) { beden = "oyuncak"; b = baslar[beden]; }
             var k = SirtAg.Oku(id); string an = id + "|" + beden + "|" + (sprintSac ? "sprint" : sac.aks) + "|" + sac.sapka; Mesh m;
-            if (!ag.TryGetValue(an, out m) || m == null) { m = Yap(k, b, beden, sac, sprintSac); m.name = an; ag[an] = m; }
+            if (!ag.TryGetValue(an, out m) || m == null) { m = Yap(k, b, beden, sac, sprintSac, id); m.name = an; ag[an] = m; }
             var ms = k.boyali > 0 ? k.boyali * 3 < k.ucgen.Length ? new[] { Mal(id, forma, k.parlak), Mal(id, Color.white, k.parlak) } : new[] { Mal(id, forma, k.parlak) } : new[] { Mal(id, Color.white, k.parlak) };
             Kit.MeshObj("aks", yer, m, ms[0], true).GetComponent<MeshRenderer>().sharedMaterials = ms; return true;
         }
@@ -102,17 +102,21 @@ namespace BirdieSmash.Game
             string a = id + ColorUtility.ToHtmlStringRGB(c); Material m; if (mal.TryGetValue(a, out m) && m != null) return m;
             m = Kit.LitTex(c, Resources.Load<Texture2D>("karakter/sirt_" + id), parlak); Kit.Bump(m, Resources.Load<Texture2D>("karakter/sirt_" + id + "_n")); m.name = "sirt_" + id; Kit.Paylas(m); mal[a] = m; return m;
         }
-        static Mesh Yap(SirtKalip k, Bas b, string beden, SacAg.Secim sac, bool sprintSac)
+        // Tüycük'ün başı gövdesidir (2026-12-23): başı tümden örten üç başlık kısalır ve gözlerin üstünde biter, kapşonların omuz yakası takılmaz
+        // (yoksa yaka gözlerin önünden geçiyordu). Değerler tool/karakter/sirt/bas.py TUYCUK_KISA ile aynı.
+        static float Kisa(string id, string beden) { return beden != "tuycuk" ? 1 : id == "balkabagi" ? .62f : id == "kirmizi_baslik" || id == "kapson" ? .65f : 1; }
+        static Mesh Yap(SirtKalip k, Bas b, string beden, SacAg.Secim sac, bool sprintSac, string id)
         {
             int n = k.n; bool insan = beden.StartsWith("oyuncak"); float[] h = null, hh = null; if (insan && (sprintSac || SacAg.Yeni(sac.aks))) { h = SacYuk(sac.aks, sac.sapka, sprintSac, beden, b); hh = Halka(h); }
-            var v = new Vector3[n]; var nr = new Vector3[n]; var uv = new Vector2[n]; var alt = new Vector3(0, b.dy, 0);
+            var v = new Vector3[n]; var nr = new Vector3[n]; var uv = new Vector2[n]; var alt = new Vector3(0, b.dy, 0); float ks = Kisa(id, beden);
             for (int i = 0; i < n; i++)
             {
-                var p = SirtAg.V(k.v, i); int c = k.capaNo[i], pay = k.kemik[i * 4]; var q = c == 255 ? p : SirtAg.V(k.capa, c); var d = (q - MER) / Mathf.Max(1e-6f, (q - MER).magnitude);   // çapalı parça bütün olarak kayar
+                var p = SirtAg.V(k.v, i); int c = k.capaNo[i], pay = k.kemik[i * 4]; var q = c == 255 ? p : SirtAg.V(k.capa, c); if (ks < 1) { p.y = .72f + (p.y - .72f) * ks; q.y = .72f + (q.y - .72f) * ks; } var d = (q - MER) / Mathf.Max(1e-6f, (q - MER).magnitude);   // çapalı parça bütün olarak kayar
                 float e = Ornek(b.R, d) - Ornek(R0, d); if (h != null && pay == 1) e += Ornek(h, d); else if (h != null && pay == 2) e += Ornek(hh, d);
-                v[i] = p + d * e + alt; nr[i] = SirtAg.V(k.nr, i).normalized; uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]);
+                v[i] = p + d * e + alt; nr[i] = SirtAg.V(k.nr, i).normalized; if (ks < 1) { nr[i].y /= ks; nr[i] = nr[i].normalized; } uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]);
             }
-            var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; SirtAg.AltAg(m, k.ucgen, k.boyali * 3 < k.ucgen.Length ? k.boyali : 0); m.RecalculateTangents(); m.RecalculateBounds(); return m;
+            var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; var uc = k.ucgen; if (ks < 1 && id != "balkabagi") { uc = (int[])uc.Clone(); for (int i = 0; i < uc.Length; i += 3) if (SirtAg.V(k.v, uc[i]).y <= -.66f && SirtAg.V(k.v, uc[i + 1]).y <= -.66f && SirtAg.V(k.v, uc[i + 2]).y <= -.66f) uc[i + 1] = uc[i + 2] = uc[i]; }
+            SirtAg.AltAg(m, uc, k.boyali * 3 < k.ucgen.Length ? k.boyali : 0); m.RecalculateTangents(); m.RecalculateBounds(); return m;
         }
     }
 }
