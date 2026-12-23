@@ -17,6 +17,7 @@ namespace BirdieSmash.Game
         static int PO, AZ; static float[] R0; class Bas { public float dy; public float[] R; } static Dictionary<string, Bas> baslar; static readonly Dictionary<string, float[]> sprint = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> sacYuk = new Dictionary<string, float[]>(); static readonly Dictionary<string, Mesh> ag = new Dictionary<string, Mesh>(); static readonly Dictionary<string, Material> mal = new Dictionary<string, Material>();
         public static bool Var(string id) { var k = SirtAg.Oku(id); return k != null && k.tur == 5; }
+        internal static void Bosalt(HashSet<string> kal, HashSet<Texture> doku) { SirtAg.Birak(mal, kal, doku); SirtAg.Birak(ag, kal, doku); }   // SirtAg.Bosalt
 
         // BSH1: beden u8, PO u8, AZ u8, Sprint baş yüzeyi i16/8192 [PO×AZ]; beden başına ad 20, dy f32, yüzey; sonra Sprint saçı (FBX parçası) olan
         // beden u8: ad 20, saç yüksekliği tablosu.
@@ -99,21 +100,45 @@ namespace BirdieSmash.Game
         }
         static Material Mal(string id, Color c, float parlak)
         {
-            string a = id + ColorUtility.ToHtmlStringRGB(c); Material m; if (mal.TryGetValue(a, out m) && m != null) return m;
+            string a = id + "|" + ColorUtility.ToHtmlStringRGB(c); Material m; if (mal.TryGetValue(a, out m) && m != null) return m;
             m = Kit.LitTex(c, Resources.Load<Texture2D>("karakter/sirt_" + id), parlak); Kit.Bump(m, Resources.Load<Texture2D>("karakter/sirt_" + id + "_n")); m.name = "sirt_" + id; Kit.Paylas(m); mal[a] = m; return m;
         }
         // Tüycük'ün başı gövdesidir (2026-12-23): başı tümden örten üç başlık kısalır ve gözlerin üstünde biter, kapşonların omuz yakası takılmaz
         // (yoksa yaka gözlerin önünden geçiyordu). Değerler tool/karakter/sirt/bas.py TUYCUK_KISA ile aynı.
         static float Kisa(string id, string beden) { return beden != "tuycuk" ? 1 : id == "balkabagi" ? .62f : id == "kirmizi_baslik" || id == "kapson" ? .65f : 1; }
+        // Tüycük'ün tepe tüyü kapalı şapkaların içinden çıkıyordu (2026-12-23): açık şapkalar dışında tüysüz ağ takılır. Üç tüy forma ağının en küçük
+        // adalarıdır (168'er üçgen; gövde 1800, kol ve bacak 450+). bas.py TUY_KALIR ve tuysuz ile aynı.
+        static readonly HashSet<string> TUY_KALIR = new HashSet<string> { "kedi", "kulaklik", "tavsan", "seytan", "tac", "hale", "simit", "geyik", "isik_tac", "cicek_tac", "tek_boynuz", "cp_bas", "cp_tuytaci" };
+        public static bool TuyKalir(string sapka) { return TUY_KALIR.Contains(sapka); }
+        static readonly Dictionary<Mesh, Mesh> tuysuz = new Dictionary<Mesh, Mesh>();
+        public static Mesh Tuysuz(Mesh m, string sapka)
+        {
+            Mesh o; if (m == null || !Aksesuar.Var(sapka) || TUY_KALIR.Contains(sapka) || tuysuz.ContainsValue(m) || !m.isReadable) return m; if (tuysuz.TryGetValue(m, out o) && o != null) return o;
+            var v = m.vertices; var yer = new Dictionary<Vector3, int>(); var p = new int[v.Length]; for (int i = 0; i < v.Length; i++) { int q; if (!yer.TryGetValue(v[i], out q)) yer[v[i]] = q = i; p[i] = q; }
+            System.Func<int, int> kok = x => { while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; } return x; };
+            var t = m.triangles; for (int i = 0; i < t.Length; i += 3) { p[kok(t[i])] = kok(t[i + 1]); p[kok(t[i + 1])] = kok(t[i + 2]); }
+            var say = new Dictionary<int, int>(); for (int i = 0; i < t.Length; i += 3) { int q = kok(t[i]), a; say.TryGetValue(q, out a); say[q] = a + 1; }
+            o = Object.Instantiate(m); o.name = m.name + "_tuysuz"; for (int s = 0; s < m.subMeshCount; s++) { var al = new List<int>(); var g = m.GetTriangles(s); for (int i = 0; i < g.Length; i += 3) if (say[kok(g[i])] * 36 >= t.Length) { al.Add(g[i]); al.Add(g[i + 1]); al.Add(g[i + 2]); } o.SetTriangles(al, s); }
+            tuysuz[m] = o; return o;
+        }
         static Mesh Yap(SirtKalip k, Bas b, string beden, SacAg.Secim sac, bool sprintSac, string id)
         {
             int n = k.n; bool insan = beden.StartsWith("oyuncak"); float[] h = null, hh = null; if (insan && (sprintSac || SacAg.Yeni(sac.aks))) { h = SacYuk(sac.aks, sac.sapka, sprintSac, beden, b); hh = Halka(h); }
+            // 2026-12-23: çarşafta (pay 3) baş farkı Tüycük'te çevre boyunca ortalanır, yoksa sırtı açılır. Sert şapka (pay 4: tencere, fes, kavuk, kek,
+            // pervaneli bere) ve hamamböceğinde çarşaf da başın 68° enine göre kalıp olarak büyür, biçimi değişmez. kay: göz kapakları açıkta kalsın.
+            bool hamam = beden.StartsWith("hamambocegi"), tuycuk = beden == "tuycuk"; float[] rh = null; float olcek = 1, kay = 0;
+            for (int i = 0; i < n && rh == null; i++) if (k.kemik[i * 4] >= 3)
+            {
+                rh = new float[R0.Length]; for (int j = 0; j < rh.Length; j++) rh[j] = b.R[j] - R0[j]; rh = Halka(rh); float s68 = Mathf.Sin(68 * Mathf.Deg2Rad);
+                olcek = 1 + Ornek(rh, new Vector3(s68, Mathf.Cos(68 * Mathf.Deg2Rad), 0)) * s68 / .98f + (beden == "oyuncak_uzun" ? .05f : hamam ? .04f : 0) + (hamam && k.kemik[i * 4] == 3 ? .10f : 0);
+                kay = Ornek(rh, Vector3.up) + (beden == "hamambocegi_erkek" ? .38f : hamam ? .28f : insan || tuycuk ? 0 : .06f);
+            }
             var v = new Vector3[n]; var nr = new Vector3[n]; var uv = new Vector2[n]; var alt = new Vector3(0, b.dy, 0); float ks = Kisa(id, beden);
             for (int i = 0; i < n; i++)
             {
                 var p = SirtAg.V(k.v, i); int c = k.capaNo[i], pay = k.kemik[i * 4]; var q = c == 255 ? p : SirtAg.V(k.capa, c); if (ks < 1) { p.y = .72f + (p.y - .72f) * ks; q.y = .72f + (q.y - .72f) * ks; } var d = (q - MER) / Mathf.Max(1e-6f, (q - MER).magnitude);   // çapalı parça bütün olarak kayar
-                float e = Ornek(b.R, d) - Ornek(R0, d); if (h != null && pay == 1) e += Ornek(h, d); else if (h != null && pay == 2) e += Ornek(hh, d);
-                v[i] = p + d * e + alt; nr[i] = SirtAg.V(k.nr, i).normalized; if (ks < 1) { nr[i].y /= ks; nr[i] = nr[i].normalized; } uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]);
+                float e = pay == 3 && tuycuk ? Ornek(rh, d) : Ornek(b.R, d) - Ornek(R0, d); if (h != null && pay == 1) e += Ornek(h, d); else if (h != null && pay == 2) e += Ornek(hh, d);
+                v[i] = (pay == 4 || pay == 3 && hamam ? new Vector3(p.x * olcek, p.y + kay, p.z * olcek) : p + d * e) + alt; nr[i] = SirtAg.V(k.nr, i).normalized; if (ks < 1) { nr[i].y /= ks; nr[i] = nr[i].normalized; } uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]);
             }
             var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; var uc = k.ucgen; if (ks < 1 && id != "balkabagi") { uc = (int[])uc.Clone(); for (int i = 0; i < uc.Length; i += 3) if (SirtAg.V(k.v, uc[i]).y <= -.66f && SirtAg.V(k.v, uc[i + 1]).y <= -.66f && SirtAg.V(k.v, uc[i + 2]).y <= -.66f) uc[i + 1] = uc[i + 2] = uc[i]; }
             SirtAg.AltAg(m, uc, k.boyali * 3 < k.ucgen.Length ? k.boyali : 0); m.RecalculateTangents(); m.RecalculateBounds(); return m;
