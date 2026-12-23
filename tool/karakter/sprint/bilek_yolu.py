@@ -60,6 +60,7 @@ def zamanla(t, qR, h, N, klip):
 class Kare: pass
 if __name__ == '__main__':
     src, out, rap, cj, mcs = sys.argv[1:6]; sec = sys.argv[6].split(',') if len(sys.argv) > 6 else None; model = os.environ.get('BS_MODEL', 'oyuncak')
+    from temas_kare import Temas; TK = Temas(mcs)   # 2026-12-23'e dek h = CLIP_HIT × N idi, oyunun karesi değil
     s = open(mcs, encoding='utf8').read(); HIT = {k: float(v) for k, v in re.findall(r'\{"(\w+)",\s*(\.\d+)f\}', s[s.index('CLIP_HIT = new'):s.index('CLIP_N = new')])}
     clips = json.load(open(cj))['clips']; BX, BY, BZ, BR = json.load(open(os.path.join(os.path.dirname(cj), 'carpisma.json')))[model].get('bas') or (0, 0, 0, 0)   # Tüycük'ün ayrı başı yok
     HAZIR = os.environ.get('HAZIR'); LOK = {}   # HAZIR=<fbx>: çözme, klipleri daha önce çözülmüş dosyadan taşı (model FBX'i başka işte değiştiyse)
@@ -99,7 +100,7 @@ if __name__ == '__main__':
     for c in clips:
         ad = c['name']
         if HAZIR or ad not in HIT or ad in HARIC or (sec and ad not in sec): continue
-        F = list(range(c['first'], c['last'] + 1)); N = len(F) - 1; h = HIT[ad] * N; D = [K[f] for f in F]; i0 = int(h); a0 = h - i0; atla = set(ATLA.get(ad, ())) - {i0, i0 + 1}
+        F = list(range(c['first'], c['last'] + 1)); N = len(F) - 1; h = TK.kare(ad, N); D = [K[f] for f in F]; i0 = int(h); a0 = h - i0; atla = set(ATLA.get(ad, ())) - {i0, i0 + 1}
         # temas karesi: iki komşu karenin kemik kemik ara değeri (oyunun gösterdiği)
         def aradeger(A_, B_, a): qa, qb = surekli(np.stack([Rot.from_matrix(A_).as_quat(), Rot.from_matrix(B_).as_quat()])); return Rot.from_quat(qa * (1 - a) + qb * a).as_matrix()
         def temas(X):   # X[i] = (T, t, S, U, L, H, R, rp): yerel dönüşler ara değerlenir

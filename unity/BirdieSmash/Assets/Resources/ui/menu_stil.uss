@@ -550,11 +550,13 @@
 .isik-sol { position: absolute; left: -120px; top: -80px; width: 300px; height: 300px; }
 .isik-sag { position: absolute; right: -120px; top: -80px; width: 300px; height: 300px; }
 .afis { position: absolute; left: 0; right: 0; top: 8%; height: 54%; }
-.vs { position: absolute; left: 55%; top: 31%; -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); font-size: 44px; color: var(--tx);
-      text-shadow: 0 0 12px rgba(255, 201, 60, 0.85); -unity-text-outline-width: 0; translate: -50% -50%; }
+.vs { position: absolute; left: 50%; top: 24%; -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); font-size: 120px; color: var(--tx);
+      margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-center; -unity-text-outline-width: 0; translate: -50% -50%; }
+.afis-zemin { position: absolute; left: 0; right: 0; top: 0; height: 40%; }
 .buyuk-yazi .afis { opacity: 0.45; }
 .buyuk-yazi .vs { display: none; }
-.oyna-sahne { min-height: 140px; }
+.oyna-sahne { min-height: 290px; }   /* 2026-12-22 rekabet sahnesi: figürler büyüsün; Maça başla ve iki mod kartı 390 × 845'te hâlâ ilk ekranda */
+.oyna-sahne--bos { min-height: 140px; }   /* ilk açılış: afiş yok */
 .buyuk-yazi .oyna-sahne { min-height: 60px; }
 
 /* yayın plakası (a-plate): doku Ikonlar.Plaka (3 köşe yuvarlak, sağ alt kesik), 9 dilim */
@@ -2047,6 +2049,6 @@
    eski yüzde yerleşimine (üstten %8, boy %54) bırakıyordu: iki figür plakanın, "Maça başla"nın arkasına iniyordu. Sahne kısa
    ekranda da afişin sığacağı kadar (150 px; figür ~normal ekrandaki boyda), alttaki kutucuklar kaydırmaya iner. İlk açılışta
    (afiş yok, marka var) eski 72 px. Uzun ekran ve büyük yazı değişmez. */
-.kisa .oyna-sahne { min-height: 150px; }
+.kisa .oyna-sahne { min-height: 176px; }   /* rekabet sahnesi: ayaklar plakanın üstünde kalsın */
 .kisa .oyna-sahne--bos { min-height: 72px; }
 .buyuk-yazi .oyna-sahne { min-height: 60px; }
