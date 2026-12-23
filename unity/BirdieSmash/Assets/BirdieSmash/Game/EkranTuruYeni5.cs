@@ -12,6 +12,15 @@ namespace BirdieSmash.Game
     public partial class EkranTuru
     {
         static readonly string[] Y8_TABLO = { "oyuncak", "oyuncak:kadin", "oyuncak:guclu", "oyuncak:uzun", "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" };
+        // Oyuncu karede maçtaki kadar iri (~220 piksel/m, 3x telefon); kamera kare başına kesirli piksel kayar ve hafif döner.
+        IEnumerator Y5Titre(string ad, PlayerView.Gorunum gor, bool on)
+        {
+            const int G = 240, N = 12; var o = new GameObject("y5_titre"); var pv = PlayerView.Build(o.transform, "oyuncak", true, gor.forma, false, gor); var yer = Kit.W(Court.MID, Court.NET + 3f, 0); yield return null; pv.ShowStatic(yer, 0, 0); yield return null; yield return new WaitForEndOfFrame();
+            var kg = new GameObject("titre_kamera"); var c = kg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 10; c.nearClipPlane = .1f; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);
+            var rt = new RenderTexture(G, G, 24); rt.antiAliasing = Mathf.Max(1, QualitySettings.antiAliasing); c.targetTexture = rt; c.aspect = 1; var tex = new Texture2D(G * N, G, TextureFormat.RGB24, false); var h = yer + Vector3.up * 1.55f;
+            for (int i = 0; i < N; i++) { float a = (on ? 0 : 180) + 8 + i * .6f; var y = Quaternion.Euler(0, a, 0) * new Vector3(0, .18f, 1).normalized; kg.transform.position = h + y * 6.3f + new Vector3(i * .0017f, i * .0011f, 0); kg.transform.rotation = Quaternion.LookRotation(-y); c.Render(); var once = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, G, G), i * G, 0); RenderTexture.active = once; }
+            tex.Apply(); c.targetTexture = null; File.WriteAllBytes(Path.Combine(dir, ad + ".png"), tex.EncodeToPNG()); Destroy(tex); Destroy(kg); rt.Release(); Destroy(rt); Destroy(o); yield return null;
+        }
         IEnumerator Yeni5Turu()
         {
             var ui = root.ui; if (ui == null) yield break; var sb = new StringBuilder("=== yenilenen beş skin\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "yeni5.txt"), sb.ToString()); yield return Cek("00_ilk_kare");
@@ -29,6 +38,17 @@ namespace BirdieSmash.Game
             }
             System.Func<System.Action<PlayerView.Gorunum>, List<PlayerView.Gorunum>> hepsi = f => { var r = new List<PlayerView.Gorunum>(); foreach (var t in tt) { var g = Y8Gor(t); f(g); r.Add(g); } return r; };
             yield return Y8Tablo("c_tuy_biyik", tm, hepsi(g => g.biyik = "tuy_biyik"), new[] { on, capraz, yan }, 1.6f, 1.5f, null, 0, false, false, sb); yaz();
+            // mimiklerde bıyık ağza, spagetti uçları göze ve kaşa değiyor mu; dört beden, üç açı
+            foreach (var t in Y8_TIP)
+            {
+                var o = new GameObject("y5_mimik"); var gm = Y8Gor(t); gm.sacModel = "spagetti"; gm.biyik = "tuy_biyik"; var pv = PlayerView.Build(o.transform, "oyuncak", true, gm.forma, false, gm); yield return null; pv.ShowStatic(Kit.W(Court.MID, Court.NET + 3f, 0), 0, 0); yield return null; Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr)) { sb.AppendLine("yüz noktası yok " + t); Destroy(o); continue; }
+                foreach (var ifa in new[] { "", "gulumse", "gulumse+agiz_ac", "agiz_ac", "bagir+kas_cat", "sirit_sol+kas_kalk_sag", "sasir+kas_kalk_sol+kas_kalk_sag+gozler_iri" })
+                    foreach (int a in new[] { 0, 1, 3 }) { pv.IfadeTemizle(); foreach (var k in ifa.Split('+')) if (k != "") pv.Ifade(k, 1); yield return null; yield return null; yield return YakinNokta("e_mimik_" + (t ?? "atlet") + "_" + (ifa == "" ? "bos" : ifa) + "_" + MIMIK_ACI_AD[a], yp, MIMIK_ACI[a], 360, 360); }
+                Destroy(o); yield return null;
+            }
+            // maç uzaklığında on iki ardışık kare: ince teller karıncalanıyor mu (kısa saç ve pala bıyıkla kıyas)
+            foreach (var z in new[] { "kisa|", "sprint|", "spagetti|", "yildirim|", "kisa|pala", "kisa|tuy_biyik" }) { var q = z.Split('|'); var gt = Y8Gor("atlet"); gt.sacModel = q[0]; if (q[1] != "") gt.biyik = q[1]; yield return Y5Titre("t_" + q[0] + (q[1] != "" ? "_" + q[1] : "") + "_sirt", gt, false); yield return Y5Titre("t_" + q[0] + (q[1] != "" ? "_" + q[1] : "") + "_on", gt, true); } yaz();
+            foreach (var y in new[] { "sac_yildirim", "sac_yildirim_n", "sac_spagetti", "sac_spagetti_n", "yuz_tuy", "yuz_tuy_n", "sirt_tuy_kalkan", "sirt_tuy_kalkan_n", "sirt_ruh_pelerin", "sirt_ruh_pelerin_n" }) { var t = Resources.Load<Texture2D>("karakter/" + y); sb.AppendLine("doku " + y + (t == null ? " YOK" : " · " + t.width + "x" + t.height + " " + t.format + " mip " + t.mipmapCount + " · " + UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t) / 1024 + " KB")); } yaz();
             foreach (var u in new[] { "kol|tuy_kalkan", "sirt|ruh_pelerin" })
             {
                 var q = u.Split('|'); System.Action<PlayerView.Gorunum> giy = g => { if (q[0] == "kol") g.kol = q[1]; else g.sirt = q[1]; }; var A = q[0] == "kol" ? new[] { sol, capraz, arka } : new[] { arka, capraz, yan };
