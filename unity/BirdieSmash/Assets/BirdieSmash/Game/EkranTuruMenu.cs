@@ -58,12 +58,23 @@ namespace BirdieSmash.Game
                 ui.SekmeAc(Sekme.Soyunma); yield return Bekle(12); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(12); ui.DolapTam(true, false); yield return Bekle(20);
                 foreach (var ud in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.ScrollView>(ud.rootVisualElement).ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 190));
                 yield return Bekle(12); yield return Cek("mn_desen_" + bk); { int n; rap.AppendLine(ui.TasmaDenetimi("mn_desen_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
+                foreach (var ud in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.ScrollView>(ud.rootVisualElement).ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 430));
+                yield return Bekle(12); yield return Cek("mn_desen2_" + bk);
                 ui.DolapTam(false, false); yield return Bekle(4); root.AnaMenu(); yield return Bekle(4);
                 ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(12); yield return Cek("mn_profil_kol_" + bk);
                 { int n; rap.AppendLine(ui.TasmaDenetimi("mn_profil_kol_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
                 if (bs > 0) mbSorunlu.Append(" " + bk + ":" + bs);
                 ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
             }
+            yield return Boyut(390, 845);
+            foreach (var dl in new[] { "en", "ja", "th", "da", "zh", "ko", "id", "ms" })
+            {
+                Ayar.dil = dl; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(12); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(12); ui.DolapTam(true, false); yield return Bekle(20);
+                foreach (var ud in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.ScrollView>(ud.rootVisualElement).ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 430));
+                yield return Bekle(12); yield return Cek("mn_desen2_" + dl);
+                ui.DolapTam(false, false); yield return Bekle(4); root.AnaMenu(); yield return Bekle(4);
+            }
+            Ayar.dil = "tr"; ui.Kirlet();
             Ayar.GORUNUM["desen"] = dsn0; Ayar.gear.renk = rnk0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet();
             Guvenli.test = false;
             rap.AppendLine("menü boyları özet · " + mbBoy + " boy · " + mbKare + " kare · " + mbSorun + " sorun" + (mbSorun > 0 ? " ·" + mbSorunlu : ""));
