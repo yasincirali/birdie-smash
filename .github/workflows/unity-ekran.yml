@@ -106,6 +106,12 @@ jobs:
           P=$(pgrep -x BirdieSmash | head -1)
           if [ -n "$P" ]; then sudo gdb -p "$P" -batch -ex "thread apply all bt 25" > "$RUNNER_TEMP/ekran/yigin.txt" 2>&1 || true; fi
           wait || echo "oyuncu çıkış kodu $?"
+          # DENEME (2026-12-23, yalnız deneme dalı): tek derlemeyle dört tur; ilki yukarıda (ayk), öbürleri alt klasörlere.
+          for T in utablo msapka sapka; do
+            mkdir -p "$RUNNER_TEMP/ekran/$T"; date
+            timeout 1500 xvfb-run -a -s "-screen 0 800x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+              -force-glcore -logFile "$RUNNER_TEMP/ekran/$T/player.log" -bsekran "$RUNNER_TEMP/ekran/$T" -bskip $T || echo "$T oyuncu çıkış kodu $?"
+          done
           ls -la "$RUNNER_TEMP/ekran"
           grep -E "EkranTuru|Exception|Error" "$RUNNER_TEMP/ekran/player.log" | grep -v ALSA | tail -60 || true
 
