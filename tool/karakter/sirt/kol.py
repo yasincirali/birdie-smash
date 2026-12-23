@@ -95,7 +95,7 @@ def tuy_kalkan(ham=False):
     for b in ('on', 'mantar', 'altin'): d = t.dil(b); t.C[d] = C[d]
     g = np.ones_like(ao); 
     for b, k in (('on', .85), ('mantar', .8), ('altin', .7), ('ark', .6), ('bant', .7)): d = t.dil(b); g[d] = 1 - k * (1 - ao[d])
-    t.C *= np.stack([g ** 1.1, g ** 1.05, g ** .9], -1); d = t.dil('tuy'); I = lambda a: np.asarray(Image.open(os.path.join(BL, a)).convert('RGB').resize((512, 512), Image.LANCZOS), float) / 255.; t.C[d] = I('tuy_renk.png') * .985; N[d] = I('tuy_n.png') * 2 - 1; t.N = N
+    t.C *= np.stack([g ** 1.1, g ** 1.05, g ** .9], -1); d = t.dil('tuy'); I = lambda a: np.asarray(Image.open(os.path.join(BL, a)).convert('RGB').resize((512, 512), Image.LANCZOS), float) / 255.; t.C[d] = I('tuy_renk.png') * .97; N[d] = I('tuy_n.png') * 2 - 1; t.N = N
     cevir(s); kayislar(s, 'kayis'); return s
 
 def cember(a, q, k=1., kab=0.):   # çemberin yüzeyi: a çevre, q kesit açısı; ön yüz geniş ve basık
