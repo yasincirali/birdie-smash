@@ -2771,9 +2771,9 @@ namespace BirdieSmash.Game
         //    yalnız bütün kol hedefe doğru ötelenir. Tahmin geçerse (vuruş olmadı) UZAN_CIK içinde söner.
         //  - Temasta: hedef gerçek temas noktası (Athlete.tm*, StartFlight); ilk görünen karede kayma = hedef − kafa, sonra
         //    sabit kayma UZAN_CIK sn'de söner (takip klibin kendi yayıyla sürer). Servis: kayma yok (top elden, poz servis klibi).
-        //  - Yetişmezse: kol boyunu aşan pay UZAN_PAY0'dan UZAN_PAY1'e dek ağırlığı sıfıra indirir (gergin kol takılıp kalmaz).
+        //  - Yetişmezse: kayma, kol boyunu en çok UZAN_PAY0 aşacak kadar kısalır (kol topa doğru gergin; UZAN_CIK sn'de söner).
         // Durum yok sayılır: ağırlık τ'nun ve temastan geçen sürenin fonksiyonu; tek bellek temas karesinde ölçülen kayma.
-        const float UZAN_GIR = .15f, UZAN_CIK = .1f, UZAN_EGIM = 20f, UZAN_EGIM_PAY = .6f, UZAN_PAY0 = .45f, UZAN_PAY1 = .8f,
+        const float UZAN_GIR = .15f, UZAN_CIK = .1f, UZAN_EGIM = 20f, UZAN_EGIM_PAY = .6f, UZAN_PAY0 = .45f,
             UZAN_KALCA = .45f, UZAN_KALCA_MAX = .2f, UZAN_BILEK = 40f, BILEK_SINIR = 32f;
         public float TaniBilek;
         Vector3? hazirKafa; int uzanN = -1; float uzanS0; Vector3 uzanD;
@@ -2822,6 +2822,7 @@ namespace BirdieSmash.Game
                 if (servis) return;
                 float sig = (1 - o.sw) / Mathf.Max(.01f, o.swHiz); hedef = Kit.W(o.tmX, o.tmY, o.tmZ);
                 if (o.tmN != uzanN) { uzanN = o.tmN; uzanS0 = sig; uzanD = hedef - kafa.position; TaniUzanOnce = uzanD.magnitude; }
+                else if (sig - uzanS0 < 1e-4f) uzanD = hedef - kafa.position;   // vuruş donması: klip geçişi sürerken poz değişir, kayma her karede yeniden ölçülür (raket donmada toptan ~0,9 m kayıyordu)
                 w = 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_CIK); D = uzanD;
             }
             else if (hazirKafa.HasValue && UzanHazir(o, M))
@@ -2857,7 +2858,12 @@ namespace BirdieSmash.Game
             Vector3 H1 = H.position, Hd = H1 + (kHedef - kafa.position);
             float la = (E.position - S.position).magnitude, lb = (H.position - E.position).magnitude, pay = (Hd - S.position).magnitude - (la + lb);
             TaniUzanPay = pay;
-            float f = pay > UZAN_PAY0 ? 1 - Mathf.SmoothStep(0, 1, (pay - UZAN_PAY0) / (UZAN_PAY1 - UZAN_PAY0)) : 1;   // yetişilmez: söner
+            float f = 1;
+            if (pay > UZAN_PAY0)   // yetişilmez: kol yetiştiği kadar uzanır (2026-12-23; eskiden ağırlık sıfıra iniyor, raket toptan 1,5 m uzakta klibin kendi yolunda kalıyordu)
+            {
+                Vector3 a = H1 - S.position, b = Hd - H1; float R = la + lb + UZAN_PAY0, A = b.sqrMagnitude, B = Vector3.Dot(a, b), C = a.sqrMagnitude - R * R;
+                f = A > 1e-8f && C < 0 ? Mathf.Clamp01((-B + Mathf.Sqrt(B * B - A * C)) / A) : 0;
+            }
             Hd = H1 + (Hd - H1) * f; kHedef = kafa.position + (kHedef - kafa.position) * f;
             Vector3 orta = (S.position + H1) * .5f, kutup = E.position - orta, ekO = (H1 - S.position).normalized;
             var rot = H.rotation; var elKlip = H.localRotation;
