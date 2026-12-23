@@ -279,7 +279,8 @@ namespace BirdieSmash.EditorTools
         }
         // Güçlü ve Uzun'da baş ile boyun tek ağ: çene altı aşağı, boyun öne bakıyor, geçiş tek sıra üçgende bitip tırtıklı bir çizgi çiziyordu.
         // Baş–boyun birleşmesinden GIDI_PAY'a kadar olan köşelerin normali çevresinin ortalamasına yumuşar. Yaka ve biye ayrı parça, dokunulmaz.
-        const float GIDI_PAY = .06f / 1.75f, GIDI_S = .03f / 1.75f;
+        // Çene kendi ışığını korur: baş ağırlığı GIDI_CENE'den 1'e çıkarken etki söner (r892: Güçlü'nün çene ucu açılıyor, altında yeni leke çıkıyordu).
+        const float GIDI_PAY = .06f / 1.75f, GIDI_S = .03f / 1.75f, GIDI_CENE = .4f;
         static void GidiYumusat(GameObject g, SkinnedMeshRenderer govde)
         {
             var m = govde.sharedMesh; var v = m.vertices; var n = m.normals; var w = m.boneWeights; var k = govde.bones; if (n.Length != v.Length || w.Length != v.Length) return; int b0 = -1, b1 = -1; for (int i = 0; i < k.Length; i++) if (k[i] != null) { if (k[i].name == "head") b0 = i; else if (k[i].name == "neck_01") b1 = i; }
@@ -306,7 +307,7 @@ namespace BirdieSmash.EditorTools
             var yeni = new System.Collections.Generic.Dictionary<int, Vector3>(); foreach (int i in aday) top[i] = top[i].normalized;
             foreach (int i in aday)
             {
-                float d2 = float.MaxValue; foreach (int j in ek) d2 = Mathf.Min(d2, (v[j] - v[i]).sqrMagnitude); float u = Mathf.Clamp01(1 - Mathf.Sqrt(d2) / GIDI_PAY); if (u <= 0) continue; u = u * u * (3 - 2 * u); Vector3 o = Vector3.zero;
+                float d2 = float.MaxValue; foreach (int j in ek) d2 = Mathf.Min(d2, (v[j] - v[i]).sqrMagnitude); float u = Mathf.Clamp01(1 - Mathf.Sqrt(d2) / GIDI_PAY); if (u <= 0) continue; u = u * u * (3 - 2 * u); float c = Mathf.Clamp01((bas[i] - GIDI_CENE) / (1 - GIDI_CENE)); u *= 1 - c * c * (3 - 2 * c); if (u <= 0) continue; Vector3 o = Vector3.zero;
                 foreach (int j in aday) { float d = (v[j] - v[i]).sqrMagnitude; if (d < 9 * GIDI_S * GIDI_S) o += top[j] * Mathf.Exp(-d / (2 * GIDI_S * GIDI_S)); }
                 yeni[i] = Vector3.Lerp(top[i], o.normalized, u).normalized;
             }
