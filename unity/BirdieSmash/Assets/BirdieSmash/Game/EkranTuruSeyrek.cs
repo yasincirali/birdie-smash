@@ -9,30 +9,45 @@ namespace BirdieSmash.Game
 {
     public partial class EkranTuru
     {
+        IEnumerator SeyrekBoy(int[,] b, int q, int bol)
+        {
+            Guvenli.ust = b[q, 2] / (float)bol; Guvenli.alt = b[q, 3] / (float)bol; Guvenli.sol = Guvenli.sag = 0; yield return Boyut(b[q, 0] / bol, b[q, 1] / bol);
+        }
         IEnumerator SeyrekTuru()
         {
             yield return Bekle(60); yield return Cek("00_ilk_kare"); Ayar.saha = "salon"; Ayar.model = "oyuncak"; Ayar.reduce = false; GameRoot.TekrarZorla = false; GameRoot.TekrarTurda = true;
-            int[] H = { 7, 11, 21, 7, 11 }; int t0 = Ayar.target; bool hata = false;
-            for (int i = 0; i < H.Length; i++)
+            int[] H = { 7, 11, 21, 7, 11, 7 }; int[,] b = { { 480, 852, 30, 0 }, { 1024, 1366, 24, 20 }, { 603, 1311, 93, 51 } }; string[] ad = { "kucuk", "ipad", "16pro" };
+            int t0 = Ayar.target; bool hata = false; bool[] cekildi = new bool[3]; Guvenli.test = true; float bas = Time.realtimeSinceStartup;
+            for (int i = 0; i < H.Length && Time.realtimeSinceStartup - bas < 2700; i++)
             {
-                yield return Boyut(268, 583); Ayar.target = H[i]; root.StartMatch(false, false, false); root.GirisAtla(); botAcik = true; botVurus = .2f; SabitDt = 1f / 30; yield return Bekle(5);
-                float t = Time.realtimeSinceStartup; int n = 0, son = -99, enAz = 99; string s = ""; int a = 0, b = 0;
-                while (root.ekran == Ekran.Oyun && root.match != null && !root.match.matchDone && Time.realtimeSinceStartup - t < 780)
+                int q = i < 3 ? i : !cekildi[0] ? 0 : !cekildi[1] ? 1 : 2;
+                yield return SeyrekBoy(b, q, 3); Ayar.target = H[i]; root.StartMatch(false, false, false); root.GirisAtla(); botAcik = true; botVurus = .2f; SabitDt = 1f / 30; yield return Bekle(5);
+                float t = Time.realtimeSinceStartup; int n = 0, son = -99, enAz = 99; string s = ""; int a = 0, c = 0;
+                while (root.ekran == Ekran.Oyun && root.match != null && !root.match.matchDone && Time.realtimeSinceStartup - t < 900)
                 {
-                    a = root.match.sc[0]; b = root.match.sc[1];
+                    a = root.match.sc[0]; c = root.match.sc[1];
                     if (root.TekrarAktif)
                     {
-                        n++; int no = a + b; if (son > 0) enAz = Mathf.Min(enAz, no - son); son = no; s += " " + a + "–" + b + " (" + (root.TekrarNeden == 1 ? "smaç" : "ralli " + root.TekrarRalli) + ")";
-                        while (root.TekrarAktif && root.TekrarIlerleme < .3f) yield return null;
-                        if (i < 3) { bool ba = botAcik; botAcik = false; yield return Cek("sey_" + H[i] + "_" + n); botAcik = ba; }
-                        root.TekrarAtla(); while (root.TekrarAktif) yield return null;
+                        n++; int no = a + c; if (son > 0) enAz = Mathf.Min(enAz, no - son); son = no; s += " " + a + "–" + c + " (" + (root.TekrarNeden == 1 ? "smaç" : "ralli " + root.TekrarRalli) + ")";
+                        if (!cekildi[q])
+                        {   // giriş, orta, çıkış ve maça dönüş kareleri gerçek boyda; boy değişirken zaman durur
+                            cekildi[q] = true; string k = "sey_" + ad[q] + "_"; SabitDt = 1e-6f; yield return SeyrekBoy(b, q, 1); SabitDt = 1f / 30;
+                            for (int f = 0; f < 5; f++) { yield return Cek(k + "0_giris" + f); yield return Bekle(2); }
+                            while (root.TekrarAktif && root.TekrarIlerleme < .5f) yield return null; yield return Cek(k + "1_orta");
+                            while (root.TekrarAktif && root.TekrarIlerleme < .93f) yield return null; for (int f = 0; f < 9; f++) { yield return Cek(k + "2_cikis" + f + (root.TekrarAktif ? "" : "_mac")); yield return Bekle(3); }
+                            SabitDt = 1e-6f; yield return SeyrekBoy(b, q, 3); SabitDt = 1f / 30;
+                        }
+                        else { root.TekrarAtla(); while (root.TekrarAktif) yield return null; }
                     }
                     yield return null;
                 }
-                bool bitti = root.match != null && root.match.matchDone, kotu = n > (H[i] <= 11 ? 1 : 2) || enAz < 6; hata |= kotu;
-                rap.AppendLine("seyrek " + (root.match != null ? root.match.target : 0) + " sayı · " + (bitti ? "bitti" : "süre doldu") + " " + a + "–" + b + " · " + n + " tekrar:" + (s == "" ? " yok" : s) + (enAz < 99 ? " · en kısa ara " + enAz : "") + (kotu ? " · KURAL DIŞI" : "") + " · " + (Time.realtimeSinceStartup - t).ToString("F0") + " sn");
+                bool bitti = root.match != null && root.match.matchDone; if (bitti) { a = root.match.sc[0]; c = root.match.sc[1]; }
+                bool sonda = false; for (int f = 0; bitti && f < 240 && root.ekran == Ekran.Oyun; f++) { sonda |= root.TekrarAktif; yield return null; }   // maçı bitiren sayıdan sonra 8 sn tekrar gelmemeli
+                bool kotu = n > (H[i] <= 11 ? 1 : 2) || enAz < 6 || sonda; hata |= kotu;
+                rap.AppendLine("seyrek " + H[i] + " sayı · " + ad[q] + " · " + (bitti ? "bitti" : "süre doldu") + " " + a + "–" + c + " · " + n + " tekrar:" + (s == "" ? " yok" : s) + (enAz < 99 ? " · en kısa ara " + enAz : "") + " · maç sonunda tekrar " + (sonda ? "VAR" : "yok") + (kotu ? " · KURAL DIŞI" : "") + " · " + (Time.realtimeSinceStartup - t).ToString("F0") + " sn");
                 File.WriteAllText(Path.Combine(dir, "seyrek.txt"), rap.ToString()); SabitDt = 0; botAcik = false; root.AnaMenu(); yield return Bekle(10);
             }
+            Guvenli.test = false;
             Ayar.target = t0; GameRoot.TekrarTurda = false; rap.AppendLine(hata ? "seyrek: KURAL DIŞI" : "seyrek: kural tuttu");
         }
     }
