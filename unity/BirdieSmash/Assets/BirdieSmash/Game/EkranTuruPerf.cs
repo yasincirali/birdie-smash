@@ -141,20 +141,20 @@ namespace BirdieSmash.Game
         {
             const int B = 320; Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.cullingMask = ~(1 << 5); c.fieldOfView = 24; c.aspect = 1;
             var rt = new RenderTexture(B, B, 24, RenderTextureFormat.ARGB32); rt.antiAliasing = 4; var kare = new Texture2D(B, B, TextureFormat.RGB24, false); int sayfa = 0, sade = 0, hep = 0; double t0 = 0, t1 = 0; Texture2D serit = null; int yer = 0; string adlar = "";
-            foreach (var mdl in new[] { "oyuncak", "kedi" }) foreach (var kat in mdl == "kedi" ? new[] { Kozmetik.SAPKA } : new[] { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK }) foreach (var o in Kozmetik.Liste(kat))
+            foreach (var mdl in new[] { "oyuncak" }) foreach (var kat in new[] { Kozmetik.YUZ, Kozmetik.BIYIK }) foreach (var o in Kozmetik.Liste(kat))
             {
-                var kal = SirtAg.Oku(o.id); if (kal == null || kal.uzak == null) continue; adim = "uzak ürün " + mdl + " " + o.id; hep++;
+                var kal = SirtAg.Oku(o.id); if (!YuzAg.Var(o.id)) continue; adim = "uzak ürün " + mdl + " " + o.id; hep++;
                 if (serit == null) { serit = new Texture2D(B * 12, B * 2, TextureFormat.RGB24, false); yer = 0; adlar = ""; }
                 var go = new GameObject("pf_urun"); var gg = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = "atlet", sacModel = "sprint" }; HzTak(gg, kat, o.id); var pv = PlayerView.Build(go.transform, mdl, false, gg.forma, false, gg); yield return null; pv.ShowStatic(pos, 0, 0); yield return null; yield return null;
                 var px = new Color32[4][]; long u0 = HzFigur(pv), u1 = 0;
                 for (int k = 0; k < 2; k++)
                 {
                     pv.Uzak(k == 1); if (k == 1) u1 = HzFigur(pv); yield return null;
-                    for (int a = 0; a < 2; a++) { cg.transform.position = pos + (a == 0 ? new Vector3(1.6f, 2.2f, 4.6f) : new Vector3(-1.6f, 2.2f, -4.6f)); cg.transform.LookAt(pos + Vector3.up * .95f); yield return PfCek(c, rt, kare); px[k * 2 + a] = kare.GetPixels32(); serit.SetPixels32((yer * 2 + a) * B, (1 - k) * B, B, B, px[k * 2 + a]); }
+                    for (int a = 0; a < 2; a++) { cg.transform.position = pos + (a == 0 ? new Vector3(1.6f, 2.2f, 4.6f) : new Vector3(0, 1.7f, 2.4f)); cg.transform.LookAt(pos + Vector3.up * (a == 0 ? .95f : 1.35f)); yield return PfCek(c, rt, kare); px[k * 2 + a] = kare.GetPixels32(); serit.SetPixels32((yer * 2 + a) * B, (1 - k) * B, B, B, px[k * 2 + a]); }
                 }
                 string s = ""; for (int a = 0; a < 2; a++) { int f = 0; for (int i = 0; i < px[a].Length; i++) { var p = px[a][i]; var q = px[2 + a][i]; if (Mathf.Max(Mathf.Abs(p.r - q.r), Mathf.Max(Mathf.Abs(p.g - q.g), Mathf.Abs(p.b - q.b))) > 40) f++; } s += " " + (a == 0 ? "ön" : "arka") + " " + f; }
                 bool tak = pv.GetComponentsInChildren<Renderer>(false).Length > 0 && System.Linq.Enumerable.Any(pv.GetComponentsInChildren<Renderer>(false), r => { var sm = r as SkinnedMeshRenderer; var mf = r.GetComponent<MeshFilter>(); var m = sm != null ? sm.sharedMesh : mf != null ? mf.sharedMesh : null; return m != null && m.name.EndsWith("|uzak"); }); if (tak) sade++;
-                rap.AppendLine("uzakurun " + mdl + " " + kat + "." + o.id + " · figür " + u0 + " → " + u1 + " · ürün " + kal.ucgen.Length / 3 + " → " + kal.uzak.Length / 3 + " · sade " + tak + " · değişen piksel" + s); t0 += kal.ucgen.Length / 3; t1 += kal.uzak.Length / 3; adlar += " " + o.id;
+                rap.AppendLine("uzakurun " + mdl + " " + kat + "." + o.id + " · figür " + u0 + " → " + u1 + " · sade " + tak + " · değişen piksel" + s); t0 += u0; t1 += u1; adlar += " " + o.id;
                 Destroy(go); yield return null; if (++yer == 6) { serit.Apply(); File.WriteAllBytes(Path.Combine(dir, "uzakurun_" + (++sayfa).ToString("00") + ".png"), serit.EncodeToPNG()); rap.AppendLine("uzakurun sayfa " + sayfa + adlar); Destroy(serit); serit = null; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); yield return Resources.UnloadUnusedAssets(); }
             }
             if (serit != null) { serit.Apply(); File.WriteAllBytes(Path.Combine(dir, "uzakurun_" + (++sayfa).ToString("00") + ".png"), serit.EncodeToPNG()); rap.AppendLine("uzakurun sayfa " + sayfa + adlar); }
