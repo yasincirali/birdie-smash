@@ -81,13 +81,15 @@ def sac_yuk(sac, sp, t):
     if spr: X = _sprint_sac(t); return _sac_tablo(X, R) if X is not None else np.zeros((P_, A_))
     return _sac_tablo(sac_ag(ad, t, kip)[0], R) if ad else np.zeros((P_, A_))
 def halka(H): return np.repeat((.5 * H.mean(1) + .5 * H.max(1))[:, None], A_, 1)
-def uydurb(V, cap, W, t, H):
+KUMAS = ('kapson', 'kirmizi_baslik')      # hamamböceğinde kumaş başlık baş yüzeyini izler; öbür örten şapkalar ve taç kalıp olarak büyür, gözün biçimiyle bükülmez (SapkaAg.Yap ile aynı, 2026-12-23)
+def uydurb(V, cap, W, t, H, sp=None):
     """V: Sprint ölçüsünde köşeler; W (n, 3+): 1. sütun saç payı, 2. sütun halka payı; cap: None ya da çapa"""
     R = bas_yuzey(t); q = (V if cap is None else cap[None]) - MER; r = np.maximum(np.linalg.norm(q, axis=1), 1e-9); d = q / r[:, None]; w = W if cap is None else W[:1]; k = ornekb(R, d) - ornekb(S0, d) + ornekb(H, d) * w[:, 1] + ornekb(halka(H), d) * w[:, 2]; 
-    if W.shape[1] > 4 and (W[:, 3:5] > 0).any():
-        F = halka(R - S0); ham = t.startswith('hamambocegi'); k = np.where((w[:, 3] > 0) & (t == 'tuycuk'), ornekb(F, d), k)      # çarşaf Tüycük'te çepeçevre aynı genişler, yoksa sırtı açılır
+    ham = t.startswith('hamambocegi'); kal = ham and sp not in KUMAS and not (W[:, 1] > 0).any(); ince = kal and not (W.shape[1] > 4 and (W[:, 3:5] > 0).any())
+    if kal or W.shape[1] > 4 and (W[:, 3:5] > 0).any():
+        W = W if W.shape[1] > 4 else np.pad(W, ((0, 0), (0, 5 - W.shape[1]))); w = W if cap is None else W[:1]; F = halka(R - S0); k = np.where((w[:, 3] > 0) & (t == 'tuycuk'), ornekb(F, d), k)      # çarşaf Tüycük'te çepeçevre aynı genişler, yoksa sırtı açılır
         if (W[:, 4] > 0).all() or ham:      # sert şapka, hamamböceğinde çarşaf da: kalıp olarak büyür. Göz kapakları ve gözler açıkta kalsın diye maskotta biraz yukarıda
-            o = 1 + ornekb(F, SERT) * SERT[0] / .98 + (.05 if t == 'oyuncak_uzun' else .04 if ham else 0) + (.10 if ham and (W[:, 3] > 0).any() else 0); return V * [o, 1, o] + [0, ornekb(F, np.array([0, 1., 0])) + bas_dy(t) + (.38 if t == 'hamambocegi_erkek' else .28 if ham else 0 if t in INSAN or t == 'tuycuk' else .06), 0]
+            o = 1 + ornekb(F, SERT) * SERT[0] / .98 + (.05 if t == 'oyuncak_uzun' else .04 if ham else 0) + (.10 if ham and (W[:, 3] > 0).any() else .05 if ince else 0); oy = 1 + (o - 1) * .5 if ince else 1; return V * [o, oy, o] + [0, ornekb(F, np.array([0, 1., 0])) + bas_dy(t) + (.06 if ince else 0) + (.38 if t == 'hamambocegi_erkek' else .28 if ham else 0 if t in INSAN or t == 'tuycuk' else .06), 0]
     return V + d * k[:, None] + [0, bas_dy(t), 0]
 SERT = np.array([np.sin(np.radians(68)), np.cos(np.radians(68)), 0])
 TUYCUK_KISA = {'balkabagi': .62, 'kirmizi_baslik': .65, 'kapson': .65}      # Tüycük'ün başı gövdesidir: başı tümden örten üç başlık gözlerin üstünde biter, omuz yakası (y < -.66) takılmaz (SapkaAg.Yap ile aynı)

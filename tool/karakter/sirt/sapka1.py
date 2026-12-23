@@ -46,6 +46,7 @@ def _yildizlar(t, yer, x, y, liste, c='#ffd75e', k='#a9701a'):   # (u, v, yarı�
 def _buyucu(id, tohum, ana, ic, kemer, uc, kir, kenar_r, yildizlar, toka, boya2=None, sark=.10, sag=.27, dal=(.05, 3, .4), kir2=None, biye=None):
     t = Tuval(tohum=tohum); t.bolge('koni', 0, 0, 512, 288).bolge('ken', 0, 288, 320, 512).bolge('alt', 320, 288, 512, 416).bolge('kem', 320, 416, 512, 464).bolge('tok', 320, 464, 368, 512).bolge('biy', 368, 464, 512, 512); u = Urun(id, t)
     k = Bas(lambda az: .19 - .14 * (.5 - .5 * np.cos(np.radians(az))), lambda az, po: 0 * po + .075); X, C, a, T_ = _koni_ana(k, uc, lambda q: (1 - q) ** 1.12 * .985 + .012 + .06 * np.sin(PI * min(1, q * 2.6)) * (1 - q), kir=kir)
+    X[0] = k.nokta(a, 0.) - [0, .012, 0]      # külahın ağzı siperin ağzına oturur: önde beşte bir parmak aralık kalıyor, kelde ve maskotta başın rengi görünüyordu (2026-12-23)
     A, V = np.meshgrid(a, 1 - T_); koy(u, X, t.uv('koni', A / (2 * PI) + .5, V), None, yon=X - C[:, None])
     U_, V_ = t.ag('koni'); w = 1 - V_; aa = (U_ - .5) * 2 * PI; t.boya('koni', gecis(ana, w)); n = gurp(t, 'koni', 7, 9, 4, 2); t.carp('koni', .86 + .28 * n); t.kumas('koni', 170, .05, .9)
     for m, g, b, f in kir: d = (w - m - .012 * np.sin(aa * 2 + f)) / g; t.carp('koni', 1 + .16 * np.exp(-(d - .3) ** 2 * 3) - .30 * np.exp(-(d + 1.1) ** 2 * 3)); t.yuk('koni', 5 * np.exp(-d * d * 2))
