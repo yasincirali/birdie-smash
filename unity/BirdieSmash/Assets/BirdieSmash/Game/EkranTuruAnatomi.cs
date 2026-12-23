@@ -34,16 +34,16 @@ namespace BirdieSmash.Game
         {
             foreach (var x in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!x.hakem && x.transform.parent == root.transform) x.gameObject.SetActive(false);
             Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0);
-            foreach (var tip in new[] { "atlet", "guclu", "kadin", "uzun" }) for (int koyu = 0; koyu < 2; koyu++)
+            foreach (var tip in new[] { "guclu", "atlet" }) for (int koyu = 0; koyu < (tip == "guclu" ? 4 : 1); koyu++)
             {
-                var g = new GameObject("cene_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip }; if (koyu == 1) gor.ten = Kit.Hex("#8a5a3c");
+                var g = new GameObject("cene_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip }; if (koyu == 1) gor.ten = Kit.Hex("#8a5a3c"); if (koyu == 2) gor.yuz = "noel_sakal"; if (koyu == 3) gor.yuz = "kecisakal";
                 var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, gor); yield return null; int no = 0;
                 foreach (var (kl, f) in new[] { ("idle", .3f), ("smash", .35f), ("smash", .55f), ("jump", .5f), ("bh_arka_clear", .5f) })
                 {
-                    if (koyu == 1 && no != 0 && no != 2) { no++; continue; }
+                    if (koyu > 0 && no != 0 && no != 2 && no != 4) { no++; continue; }
                     pv.ShowPoz(pos, 0, kl, f); yield return null; yield return null; Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr)) { yp = pos + Vector3.up * 1.4f; yr = .12f; }
                     float o = Mathf.Clamp(yr / .12f, .8f, 2.2f); var yk = pv.YuzKok; Vector3 on = yk != null ? yk.forward : Vector3.forward; on.y = 0; if (on.sqrMagnitude < .01f) on = Vector3.forward; on.Normalize(); Vector3 yan = Vector3.Cross(Vector3.up, on), hd = yp + Vector3.down * .13f * o;
-                    int ac = 0; foreach (var of in new[] { on * .75f, on * .5f + yan * .6f, on * .5f - yan * .6f }) { yield return YakinNokta("cene_" + tip + (koyu == 1 ? "_koyu" : "") + "_" + no + kl + "_" + ac, hd, (of + Vector3.down * .22f) * o, 480, 480); ac++; }
+                    int ac = 0; foreach (var of in new[] { on * .75f, on * .5f + yan * .6f, on * .5f - yan * .6f }) { yield return YakinNokta("cene_" + tip + (koyu == 1 ? "_koyu" : koyu == 2 ? "_noelsakal" : koyu == 3 ? "_keci" : "") + "_" + no + kl + "_" + ac, hd, (of + Vector3.down * .22f) * o, 480, 480); ac++; }
                     no++;
                 }
                 Destroy(g); yield return null;
