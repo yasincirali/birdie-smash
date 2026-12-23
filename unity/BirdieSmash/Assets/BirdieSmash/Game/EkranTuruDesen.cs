@@ -31,19 +31,19 @@ namespace BirdieSmash.Game
         // iPad ve gerçek telefon pikseli (1206 × 2622; kırmızı kazak onun ekran görüntüsündeki seçim).
         IEnumerator DesenEkranlar(UiKok ui)
         {
-            string d0 = Ayar.GORUNUM["desen"], r0 = Ayar.gear.renk; int w0 = Screen.width, h0 = Screen.height;
+            string d0 = Ayar.GORUNUM["desen"], r0 = Ayar.gear.renk; int w0 = Screen.width, h0 = Screen.height; var p0 = Ayar.ilerleme; bool an0 = Ayar.antrenman; Ayar.antrenman = true; RekabetBasamak(1);   // ilk maç ekranı değil, rekabet sahnesi
             foreach (var g in new[] { new Vector4(320, 568, 20, 0), new Vector4(375, 667, 20, 0), new Vector4(440, 956, 62, 34), new Vector4(1024, 1366, 24, 20), new Vector4(1206, 2622, 186, 102) })   // en, boy, güvenli alan üst, alt
             {
                 var b = new Vector2Int((int)g.x, (int)g.y); yield return Boyut(b.x, b.y); Guvenli.test = true; Guvenli.ust = g.z; Guvenli.alt = g.w; Guvenli.sol = Guvenli.sag = 0; string bk = b.x + "x" + b.y;
                 foreach (var q in b.x > 1200 ? new[] { "kazak|kirmizi", "v_kusak|mavi", "k_nefes|beyaz", "amblem|yesil" } : new[] { "kazak|kirmizi" })
                 {
-                    var a = q.Split('|'); Ayar.GORUNUM["desen"] = a[0]; Ayar.gear.renk = a[1]; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30); yield return Cek("h_oyna_" + bk + "_" + a[0]);
+                    var a = q.Split('|'); Ayar.GORUNUM["desen"] = a[0]; Ayar.gear.renk = a[1]; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(60); yield return Cek("h_oyna_" + bk + "_" + a[0]);
                 }
                 ui.SekmeAc(Sekme.Soyunma); yield return Bekle(15); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(15); ui.DolapTam(true, false); yield return Bekle(25);
                 foreach (var ud in FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 190));
                 yield return Bekle(15); yield return Cek("h_dolap_" + bk); ui.DolapTam(false, false); yield return Bekle(5); root.AnaMenu(); yield return Bekle(5);
             }
-            Guvenli.test = false; yield return Boyut(w0, h0); Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); yield return Bekle(10);
+            Guvenli.test = false; yield return Boyut(w0, h0); Ayar.ilerleme = p0; Ayar.antrenman = an0; Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); yield return Bekle(10);
         }
 
         IEnumerator DesenTuru()

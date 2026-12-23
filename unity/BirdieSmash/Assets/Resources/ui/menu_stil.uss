@@ -280,7 +280,7 @@
 .renk { flex-grow: 1; flex-basis: 20%; min-width: 44px; height: 44px; margin: 3px; border-radius: 12px; border-width: 1px; border-color: rgba(255, 255, 255, 0.25); align-items: center; justify-content: center; }
 .renk--secili { border-width: 3px; border-color: var(--sun); }
 /* 2026-12-22 forma deseni karosu: formanın 96 × 68 küçük resmi; renk karosu gibi yayılmaz (son karo satırı kaplamasın), resim esnemez */
-.renk--forma { flex-grow: 0; flex-basis: 23%; height: 72px; background-size: contain; background-position: center top; background-repeat: no-repeat; }
+.renk--forma { flex-basis: 22%; min-width: 72px; max-width: 96px; height: 72px; background-size: contain; background-position: center top; background-repeat: no-repeat; }
 .yuva { padding: 12px; }
 .yuva-satir { flex-direction: row; align-items: center; margin: 0; flex-wrap: nowrap; }
 .yuva-sol { flex-grow: 1; flex-shrink: 1; margin-right: 10px; }

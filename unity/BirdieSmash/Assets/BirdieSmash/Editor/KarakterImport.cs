@@ -38,8 +38,8 @@ namespace BirdieSmash.EditorTools
         // 11 (2026-12-22, yüz mimikleri): şekil anahtarları içe alınır (Sprint yüzü, tool/karakter/sprint/mimik.py); şekil normali alınmaz
         // (katmanlar yüzeyde kayar, taban normali yeter; bellek).
         // 14 (2026-12-22, akıcılık): büyük deri ağlarının sade hâli (uzak model) içe aktarımda üretilir (UzakUret, Editor/AgSade).
-        // 20 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
-        public override uint GetVersion() { return 20; }
+        // 22 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
+        public override uint GetVersion() { return 22; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -253,14 +253,24 @@ namespace BirdieSmash.EditorTools
         void OnPostprocessModel(GameObject g)
         {
             if (!Karakter()) return;
-            Vector3 ayak = Vector3.zero; int ayakN = 0;
-            foreach (var t in g.GetComponentsInChildren<Transform>(true))
+            // Ön yönü ayak → parmak kemiğinden, BAĞLANMA pozunda: dosyadaki kemik düğümleri kliplerin ilk karesinde durabiliyor (yeni maskot dosyalarında
+            // ayaklar yana dönüktü, desenin önü yana kayıyordu: r712).
+            Vector3 ayak = Vector3.zero; int ayakN = 0; var ag = g.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach (var r in ag)
             {
-                string n = t.name.ToLowerInvariant(); if (n.Contains("__") || !n.Contains("foot") || n.Contains("ik") || n.Contains("roll")) continue;
-                foreach (Transform ch in t) { string cn = ch.name.ToLowerInvariant(); if (cn.Contains("toe") || cn.Contains("ball")) { var d = ch.position - t.position; d.y = 0; if (d.sqrMagnitude > 1e-8f) { ayak += d.normalized; ayakN++; } break; } }
+                var ke = r.bones; var bp = r.sharedMesh != null ? r.sharedMesh.bindposes : null; if (bp == null || bp.Length != ke.Length) continue;
+                for (int i = 0; i < ke.Length; i++)
+                {
+                    if (ke[i] == null) continue; string n = ke[i].name.ToLowerInvariant(); if (!n.Contains("foot") || n.Contains("ik") || n.Contains("roll")) continue;
+                    for (int j = 0; j < ke.Length; j++)
+                    {
+                        if (ke[j] == null || ke[j].parent != ke[i]) continue; string cn = ke[j].name.ToLowerInvariant(); if (!cn.Contains("toe") && !cn.Contains("ball")) continue;
+                        var w = r.transform.localToWorldMatrix; Vector3 d = w.MultiplyPoint3x4(bp[j].inverse.MultiplyPoint3x4(Vector3.zero)) - w.MultiplyPoint3x4(bp[i].inverse.MultiplyPoint3x4(Vector3.zero)); d.y = 0; if (d.sqrMagnitude > 1e-8f) { ayak += d.normalized; ayakN++; } break;
+                    }
+                }
+                if (ayakN > 0) break;
             }
             Vector3 ileri = ayakN > 0 && ayak.sqrMagnitude > 1e-6f ? ayak.normalized : Vector3.back; var olcu = new Olcu(); int forma = 0, biye = 0;
-            var ag = g.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             foreach (var r in ag) if (r.sharedMesh != null && r.name.StartsWith("sp_tisort")) olcu = GovdeOlc(r.sharedMesh, r.transform.localToWorldMatrix, ileri);
             foreach (var r in ag)
             {
@@ -270,7 +280,7 @@ namespace BirdieSmash.EditorTools
                 else if (r.name.EndsWith("_forma__forma")) { MaskotUv(r, ileri); forma++; }
             }
             UzakUret(g);
-            if (forma > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + forma + " forma ağı · sırt biyesi " + biye + " köşe · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ")" : "-Z"));
+            if (forma > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + forma + " forma ağı · sırt biyesi " + biye + " köşe · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ") " + ileri.ToString("F2") : "-Z"));
         }
     }
 }
