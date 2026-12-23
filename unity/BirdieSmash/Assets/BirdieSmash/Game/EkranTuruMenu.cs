@@ -58,6 +58,11 @@ namespace BirdieSmash.Game
                 if (bs > 0) mbSorunlu.Append(" " + bk + ":" + bs);
                 ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
             }
+            // 2026-12-23 3× kare: iPhone 16 Pro'nun gerçek pikseli (1206 × 2622, güvenli alan 62/34 pt = 186/102 piksel). Turun öteki
+            // kareleri 1 piksel/pt; ince kenarlar (tuş ışığı, çubuk dokusu) telefondaki gibi yalnız bu karede görünür. Denetim yok.
+            Guvenli.test = true; Guvenli.ust = 186; Guvenli.alt = 102; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut(1206, 2622);
+            if (Screen.width == 1206 && Screen.height == 2622) foreach (var s3 in new[] { Sekme.Oyna, Sekme.Kariyer }) yield return SekmeKare("mn_" + s3.ToString().ToLowerInvariant() + "_402x874_3x", ui, s3);
+            else rap.AppendLine("3× kare: pencere 1206x2622 açılmadı");
             Guvenli.test = false;
             rap.AppendLine("menü boyları özet · " + mbBoy + " boy · " + mbKare + " kare · " + mbSorun + " sorun" + (mbSorun > 0 ? " ·" + mbSorunlu : ""));
             yield return Boyut(390, 845);
