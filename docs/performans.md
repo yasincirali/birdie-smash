@@ -43,7 +43,9 @@ Kaynak: ana sürüm 730955e, bulutta `ekran/kisa-hiz-*` turu (r746, 23 Aralık 2
 
 Aynı kod üç kez koşuldu (r727, r728, r746): üçgen %1,1, ölçü sahnesine bölünen kare süresi %6, çöp %27, ayrılan bellek %5 oynadı. Paylar bunun üstünde seçildi.
 
-Ölçülmeyenler: telefonda kare süresi, ısınma, pil; sayı tekrarının yükü (tur tekrarı açamadı).
+Sayı tekrarı en ağır takımla baştan sona ölçülür: üçgen ana sürümden en çok %3 fazla. Oyna sahnesi ve tekrar sabit tohum ve adımla oynar; iki raporun `hiz_bilgi tekrar` satırındaki kameralar aynı değilse iki ayrı sayı ölçülmüştür, karşılaştırma sayılmaz.
+
+Ölçülmeyenler: telefonda kare süresi, ısınma, pil.
 
 **Uygulama boyu** (App Store Connect'e giden paket, sıkıştırılmış): TestFlight koşuları 354 → 375 arasında 102,7 → 114,3 MB. Boy akıcılığı bozmaz ama indirmeyi ağırlaştırır: 5 MB'tan fazla ekleyen iş yasin'e sayısıyla söylenir.
 
