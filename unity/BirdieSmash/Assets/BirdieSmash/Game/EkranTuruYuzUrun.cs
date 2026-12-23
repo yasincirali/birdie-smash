@@ -1,4 +1,4 @@
-// Ekran turu: yenilenen yüz ürünleri (2026-12-22, YuzAg, tool/karakter/sprint/yuz_urun). `ekran/kisa-yuzurun-*` dalı → `-bskip yuzurun`.
+// Ekran turu: yenilenen yüz ürünleri (2026-12-22, YuzAg, tool/karakter/sprint/yuz_urun). `ekran/kisa-yuzurun-*` dalı → `-bskip yuzurun`. (deneme turu)
 // Şeritler (her şerit tek png, soldan sağa açılar): 26 ürün Sprint'te; takımlar öbür üç tipte ve maskotlarda; mimiklerle; şapka ve saçlarla; Dolap'ın
 // Yüz sayfası; maç anı. rapor.txt: ürünün üçgeni, çizim sayısı ve figürün toplamı.
 using System.Collections;
