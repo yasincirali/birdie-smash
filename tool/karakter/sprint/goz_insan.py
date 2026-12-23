@@ -353,7 +353,7 @@ for yan, g in GZ.items():
     for i in g['ust_k'] + g['alt_k']:
         if ADA[i]['n'] in KENAR_N: Fk = [(f_, u) for f_, u in g['kabuk_yuz'][i] if np.abs(co[f_, 0].mean() - mer[0]) > .45 * r]   # ortası hiç yandan görünmüyor
         elif ADA[i]['n'] == 21 * 7:   # ten kabuğunun kenar satırı da iki yüzlü: kapanırken alttan (üst kapak) bakınca kabuğun içi görünüyordu
-            b0 = int(np.where(ADA[i]['m'])[0].min()); Fk = [(f_, u) for f_, u in g['kabuk_yuz'][i] if min((v - b0) % 7 for v in f_) >= 5 and np.abs(co[f_, 0].mean() - mer[0]) > .45 * r]
+            b0 = int(np.where(ADA[i]['m'])[0].min()); Fk = [(f_, u) for f_, u in g['kabuk_yuz'][i] if min((v - b0) % 7 for v in f_) >= 5 and np.abs(co[f_, 0].mean() - mer[0]) > .30 * r]
         else: continue
         kv = np.array(sorted(set(v for f_, _ in Fk for v in f_))); yer_ = {v: k for k, v in enumerate(kv)}
         g.setdefault('kabuk_kaynak', []).extend(kv.tolist())
