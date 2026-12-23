@@ -10,6 +10,7 @@ HEPSI = ['pelerin.' + x for x in ('gezgin', 'kurk_pelerin', 'sovalye', 'yildizli
 SAPKA = {'sapka1': ('kep', 'kep_ters', 'buyucu', 'sovalye'), 'sapka2': ('bere', 'mantar', 'yildiz', 'kemik_buyucu', 'kapson', 'kirmizi_baslik', 'demir'), 'sapka3': ('kedi', 'tavsan', 'tac', 'kulaklik', 'cicek_tac', 'tek_boynuz', 'kurbaga', 'balkabagi', 'dondurma', 'dev_tuy', 'top_sapka'), 'sapka4': ('hasir', 'sombrero', 'viking', 'noel_sapka'), 'sapka5': ('isik_tac', 'geyik'), 'sapka6': ('ayi', 'seytan', 'boynuz', 'hale', 'pervane', 'tencere', 'kaktus', 'ordek', 'simit'),
          'sapka7': ('ufo', 'hediye_sapka', 'kardan_sapka', 'cam_agaci', 'orumcek', 'hayalet', 'fes', 'kavuk', 'cupcake')}
 HEPSI += ['esya2.' + x for x in ('top_tupu', 'kurma', 'balon', 'seker_baston', 'havai_fisek', 'cam_sirt', 'supurge', 'fasulye', 'davul', 'yelpaze', 'raket_canta')]
+HEPSI += ['kol2.' + x for x in ('kapak', 'kalkan', 'pizza', 'yildiz_kalkan', 'kurabiye', 'kar_tanesi', 'kabak_kalkan', 'ag_kalkan', 'ugur_bocegi', 'tef', 'kilim')] + ['bel2.' + x for x in ('noel_kemer', 'seytan_kuyruk', 'simit_bel', 'kedi_kuyruk', 'kazan', 'obi', 'pullu_kusak', 'kilt', 'makaron_kusak')]
 HEPSI += [m + '.' + ('yildiz_sapka' if x == 'yildiz' else x) for m, L in SAPKA.items() for x in L]
 def sapka_urun(ad): m = next(m for m, L in SAPKA.items() if ad in L); return getattr(importlib.import_module(m), 'yildiz_sapka' if ad == 'yildiz' else ad)()
 def f32(a): return np.asarray(a, '<f4').tobytes()
@@ -35,13 +36,16 @@ def yaz(ad):
         s = slice(a, a + len(p['V']))
         if p['N'] is not None: N[s] = p['N']
         if p['cap'] is not None:
-            k = next((i for i, c in enumerate(caps) if np.allclose(c, p['cap'])), None)
-            if k is None: caps.append(p['cap']); k = len(caps) - 1
-            ci[s] = k
+            Q, no = np.unique(np.round(np.atleast_2d(p['cap']), 6), axis=0, return_inverse=True); ko = []
+            for q in Q:
+                k = next((i for i, c in enumerate(caps) if np.allclose(c, q)), None)
+                if k is None: caps.append(q); k = len(caps) - 1
+                ko.append(k)
+            assert len(caps) < 255, u.id; ci[s] = np.array(ko)[no.ravel()]
     ix = np.argsort(-W, 1, kind='stable')[:, :4]; w = np.take_along_axis(W, ix, 1); w = w / w.sum(1, keepdims=True); q = np.floor(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); ix = np.where(q > 0, ix, 0)
     lo, hi = V.min(0), V.max(0); sat = 0 if u.dugum is None else u.dugum.shape[0] - 1; kn = {None: 0, 0: 1, 1: 2}[u.kanat.get('tur') if u.kanat else None]; kn = 3 if u.id == 'kelebek_kanat' else kn
     N = guvenli(N, V, T)
-    b = b'BSA4' + struct.pack('<BHHBBB', 2 if mod == 'kol' else 5 if sp else 4 if ay else 3 if getattr(u, 'bacak', 0) else 1, n, len(T), len(caps), sat, kn) + f32(lo) + f32(hi) + np.round((V - lo) / (hi - lo) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype(np.int8).tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype('<u2').tobytes() + ci.tobytes() + np.concatenate([ix.astype(np.uint8), q.astype(np.uint8)], 1).tobytes() + T.astype('<u2').tobytes()
+    b = b'BSA4' + struct.pack('<BHHBBB', 2 if mod.startswith('kol') else 5 if sp else 4 if ay else 3 if getattr(u, 'bacak', 0) else 1, n, len(T), len(caps), sat, kn) + f32(lo) + f32(hi) + np.round((V - lo) / (hi - lo) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype(np.int8).tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype('<u2').tobytes() + ci.tobytes() + np.concatenate([ix.astype(np.uint8), q.astype(np.uint8)], 1).tobytes() + T.astype('<u2').tobytes()
     for c in caps: b += f32(c)
     if sat:
         D = deri_agirlik(u.dugum[0], .55); oo = np.argsort(-D, 1)[:, :2]; qq = np.take_along_axis(D, oo, 1); qq /= qq.sum(1, keepdims=True); b += f32(u.dugum) + oo.astype(np.uint8).tobytes() + f32(qq)

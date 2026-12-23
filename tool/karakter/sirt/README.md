@@ -8,6 +8,7 @@
 | `tuval.py` | 512² renk + yükseklik (normal) boyacısı |
 | `kalip.py` | pelerin kalıbı, parça kurucular, deri ağırlığı |
 | `pelerin.py`, `esya.py`, `esya2.py` | ürünler (`esya2.py` 2026-12-23: top tüpü, kurma kolu, balonlar, bastonlar, fişekler, çam ağacı, süpürge, fasulye, davul, yelpaze, raket çantası) |
+| `kol.py`, `kol2.py`, `bel.py`, `bel2.py` | kol ve bel ürünleri (`kol2.py`, `bel2.py` 2026-12-23: kalan 11 kalkan, 9 bel eşyası). Çapa köşe başına da verilir: kuyruk halkaları gövdeyi izler, kazan ve simidin çeperi yumurta gövdede yassılmaz. Etekler `onde` ile şortun önünde kalır |
 | `giydir.py`, `kumas.py` | bedene uydurma ve kumaş; `Core/SirtKalip.cs` ile aynı hesap |
 | `onizle.py`, `ciz2.c` | Unity Standard'a yakın önizleme çizici |
 | `olc.py`, `kesis.c` | 47 klibin her karesinde kol, el, raket, bacak, gövde ve baş kesişimi |

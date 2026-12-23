@@ -3,13 +3,13 @@ import numpy as np
 from beden import *
 from kalip import tablo, C0, R0, KEMIK, normal
 def uydur(V, cap, t):
-    """Sprint ölçüsündeki köşeleri t bedenine taşır. cap: None köşe köşe, (3,) katı parça çapası"""
-    c, R, ky = tablo(t); q = (V if cap is None else cap[None]) - C0; r = np.linalg.norm(q, axis=1); d = q / np.maximum(r, 1e-9)[:, None]; r0 = ornek(R0, d); d2 = d
+    """Sprint ölçüsündeki köşeleri t bedenine taşır. cap: None köşe köşe, (3,) katı parça çapası, (n, 3) köşe başına çapa (kuyruk halkaları, kazanın dilimleri)"""
+    c, R, ky = tablo(t); q = (V if cap is None else np.atleast_2d(cap)) - C0; r = np.linalg.norm(q, axis=1); d = q / np.maximum(r, 1e-9)[:, None]; r0 = ornek(R0, d); d2 = d
     if t == 'tuycuk':   # yumurta gövde: boyun yok, yaka kolların hizasına iner
         p = np.arccos(np.clip(d[:, 1], -1, 1)); a = np.arctan2(d[:, 0], d[:, 2]); P0 = np.radians(66 - 14 * (.5 - .5 * np.cos(a))); p2 = P0 + p * (PM - P0) / PM; d2 = np.stack([np.sin(p2) * np.sin(a), np.cos(p2), np.sin(p2) * np.cos(a)], -1)
     k = 1 - np.clip((r - r0 - .35) / 1.2, 0, 1) if cap is None else 1.; X = c + d2 * (r + (ornek(R, d2) - r0) * k)[:, None]
     X[:, 1] *= np.where(X[:, 1] < 0, ky, 1)
-    if cap is not None: X = X + (V - cap[None]) * np.sqrt(ky)      # katı parça: biçimi bozulmaz, boyu bacak oranının kareköküyle
+    if cap is not None: X = X + (V - np.atleast_2d(cap)) * np.sqrt(ky)      # katı parça: biçimi bozulmaz, boyu bacak oranının kareköküyle
     return X
 def _birlestir(u):
     if not hasattr(u, '_b'):
