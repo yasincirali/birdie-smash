@@ -923,7 +923,7 @@ namespace BirdieSmash.Game
             foreach (var s in SEKME_SIRA)
             {
                 int i = (int)s; var d = new VisualElement(); d.AddToClassList("sekme"); sekmeDugme[i] = d; Doku(d, s == gez.sekme ? Ikonlar.TusSari : Ikonlar.TusMavi);   // 2026-12-23 Arcade tuşu dokusu (UiOge Tus)
-                var cizgi = new VisualElement(); cizgi.AddToClassList("sekme-cizgi"); cizgi.pickingMode = PickingMode.Ignore; d.Add(cizgi);
+                var cizgi = new VisualElement(); cizgi.AddToClassList("sekme-cizgi"); cizgi.pickingMode = PickingMode.Ignore; d.Add(cizgi); cizgi.style.display = DisplayStyle.None;   // 2026-12-23 Arcade tuşları: ışık kenarı dokuda; ".gosterge-var.sekme-cubugu--k3 .sekme--secili .sekme-cizgi" (4 sınıf) seçili tuşun üst konturuna gri şerit çiziyordu (r772 3×)
                 // 2026-11-07 (stüdyo AD4): simge 22 → 24, etiket 11 → 12; seçili simge USS'te büyür ve kalkar (stok iOS sekmesi gibiydi).
                 // 2026-11-23 yüzen hap (yasin "Alt bant C"): sarı yalnız simgenin arkasındaki kapta, yazı mürekkep; etiket 12 → 11.
                 var hap = new VisualElement(); hap.AddToClassList("sekme-hap"); hap.pickingMode = PickingMode.Ignore; Doku(hap, Ikonlar.JoleSariDuz); d.Add(hap);   // 2026-12-20 seçili sekmenin sarı hapı (YuzenSekme.cs)
