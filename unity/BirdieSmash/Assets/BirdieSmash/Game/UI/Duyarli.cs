@@ -89,17 +89,26 @@ namespace BirdieSmash.Game
         // (küçük telefon) en az boyunda durur, o da ana düğmeyi ilk bakıştan düşürüyorsa düğme görünecek kadar kısalır. USS değerleri
         // ilk yerleşim ve büyük yazı içindir.
         const float SAHNE_ENAZ = 250, SAHNE_ENAZ_KISA = 180, SAHNE_DIP = 140, SAHNE_ENCOK = 400, SAHNE_RAHAT = 290;
+        // Hesabın girdileri (görüş alanı, sahnenin üstü, alttaki üç satırın sahneye uzaklığı) ekran pikseline yuvarlanmış gelir ve sahnenin
+        // kendi boyuna göre 1 piksel oynar. Boy her yerleşimde yeniden hesaplanınca iki değer arasında gidip geliyor, Oyna dururken her
+        // karede yeniden yerleşiyordu (r714, r729: "Layout update is struggling"). Boy artık yalnız bir girdi yuvarlama payından (2 piksel)
+        // fazla değişince hesaplanır: ekran, güvenli alan, dil ya da alttaki yazı.
+        VisualElement sbSahne; readonly float[] sbOlcu = new float[5];
         void SahneBoyu(VisualElement sahne)
         {
             var c = sahne.parent; var sv = sahne.GetFirstAncestorOfType<ScrollView>();
-            if (K >= 1.35f || !Ayar.antrenman || c == null || sv == null) { sahne.style.minHeight = StyleKeyword.Null; return; }
+            if (K >= 1.35f || !Ayar.antrenman || c == null || sv == null) { sahne.style.minHeight = StyleKeyword.Null; sbSahne = null; return; }
             float V = sv.contentViewport.layout.height, y0 = sahne.layout.y, y1 = sahne.layout.yMax; if (float.IsNaN(V) || V < 100 || float.IsNaN(y1)) return;
             int si = c.IndexOf(sahne); VisualElement son = null, ana = null;
             for (int i = si + 1; i < c.childCount; i++) { var e = c[i]; if (ana == null && (e.ClassListContains("cta") || e.Q(null, "cta") != null || e.Q(null, "dugme--birincil") != null)) ana = e; if (e.ClassListContains("k3-mod-satir")) { son = e; break; } }
             if (son == null || float.IsNaN(son.layout.yMax)) return;
-            float enaz = Kisa ? SAHNE_ENAZ_KISA : SAHNE_ENAZ, boy = V - y0 - (son.layout.yMax - y1);   // sahnenin altındakilerin boyu sahneye bağlı değil: tek adımda oturur
-            int di = c.IndexOf(son) + 1; if (di < c.childCount && !float.IsNaN(c[di].layout.yMax)) { float b2 = V - y0 - (c[di].layout.yMax - y1) - 8; if (b2 >= SAHNE_RAHAT) boy = b2; }   // yer bolsa (iPad) sonraki satır da bütün görünür
-            if (boy < enaz) { boy = enaz; if (ana != null) boy = Mathf.Min(boy, V - y0 - (ana.layout.yMax - y1) - 8); }
+            int di = c.IndexOf(son) + 1; bool diger = di < c.childCount && !float.IsNaN(c[di].layout.yMax); if (ana != null && float.IsNaN(ana.layout.yMax)) return;
+            float aSon = son.layout.yMax - y1, aDi = diger ? c[di].layout.yMax - y1 : -1, aAna = ana != null ? ana.layout.yMax - y1 : -1, tam = doc.rootVisualElement.layout.width, pay = 2.05f * (tam > 1 && Screen.width > 0 ? tam / Screen.width : 1);
+            if (sbSahne == sahne && Mathf.Abs(sbOlcu[0] - V) <= pay && Mathf.Abs(sbOlcu[1] - y0) <= pay && Mathf.Abs(sbOlcu[2] - aSon) <= pay && Mathf.Abs(sbOlcu[3] - aDi) <= pay && Mathf.Abs(sbOlcu[4] - aAna) <= pay) return;
+            sbSahne = sahne; sbOlcu[0] = V; sbOlcu[1] = y0; sbOlcu[2] = aSon; sbOlcu[3] = aDi; sbOlcu[4] = aAna;
+            float enaz = Kisa ? SAHNE_ENAZ_KISA : SAHNE_ENAZ, boy = V - y0 - aSon;   // sahnenin altındakilerin boyu sahneye bağlı değil: tek adımda oturur
+            if (diger) { float b2 = V - y0 - aDi - 8; if (b2 >= SAHNE_RAHAT) boy = b2; }   // yer bolsa (iPad) sonraki satır da bütün görünür
+            if (boy < enaz) { boy = enaz; if (ana != null) boy = Mathf.Min(boy, V - y0 - aAna - 8); }
             boy = Mathf.Round(Mathf.Clamp(boy, SAHNE_DIP, SAHNE_ENCOK)); if (sahne.style.minHeight.keyword != StyleKeyword.Undefined || Mathf.Abs(sahne.style.minHeight.value.value - boy) > .5f) sahne.style.minHeight = boy;
         }
         // Ekran turu: sahnenin boyu, ana düğme ve mod kartlarının altı ile sekme çubuğu arasındaki boşluk (birim; eksi = ilk bakışta görünmüyor).
