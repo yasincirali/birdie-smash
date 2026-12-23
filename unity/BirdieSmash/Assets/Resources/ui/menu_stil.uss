@@ -2116,3 +2116,7 @@
 /* r875: panel genişleyince Yüz ve Şapka kartları iPad'de üç sütuna çıkıyor, 768'de "Başhakem" ve "Süpernova" sözcük ortasından
    bölünüyordu. iPad'de kart ızgarası eskisi gibi iki sütun; kartlar geniş, adlar tam sözcük. */
 .genis .dolap .izgara > .koz-kart { flex-basis: 45%; }
+/* 2026-12-23 (r909 ×2): büyük yazıda üst şerit sarar; seviye bloğu sıkışmaz, Tüy hapı ve dişli alt satırda sağa yaslı. */
+.ust-serit--sar { flex-wrap: wrap; }
+.ust-serit--sar .ust-sol { flex-shrink: 0; flex-grow: 1; }
+.ust-serit--sar .tuy-hap { margin-left: auto; }
