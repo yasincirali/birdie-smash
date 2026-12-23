@@ -124,6 +124,24 @@ namespace BirdieSmash.Game
             yield return Resources.UnloadUnusedAssets(); System.GC.Collect(); yield return null; int doku = 0, agN = 0, mal = 0; foreach (var t in Resources.FindObjectsOfTypeAll<Texture>()) if (t != null) doku++; foreach (var t in Resources.FindObjectsOfTypeAll<Mesh>()) if (t != null) agN++; foreach (var t in Resources.FindObjectsOfTypeAll<Material>()) if (t != null) mal++;
             Hz("bellek." + ad + ".ayrilan", Profiler.GetTotalAllocatedMemoryLong() / 1048576.0, "MB"); Hz("bellek." + ad + ".islem", HzRss("VmRSS"), "MB"); Hz("bellek." + ad + ".mono", Profiler.GetMonoUsedSizeLong() / 1048576.0, "MB"); Hz("bellek." + ad + ".doku", doku, "adet"); Hz("bellek." + ad + ".ag", agN, "adet"); Hz("bellek." + ad + ".malzeme", mal, "adet"); HzYaz();
         }
+        // En ağır takımda yük nereden geliyor (kisa-agirpay): maç donuk, aynı duruş; iki oyuncuya aynı takım, her seferinde bir bölüm çıkarılır.
+        IEnumerator AgirPayTuru()
+        {
+            pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
+            Ayar.antrenman = true; iz = null; temas = null; botAcik = false; Ayar.model = "oyuncak"; Ayar.kariyerModu = true; GameRoot.TurTohum = 4242; Random.InitState(4242); Ayar.target = 21;
+            var takim = new Dictionary<string, string> { { Kozmetik.TIP, "kadin" }, { Kozmetik.SAC, "geriye" }, { Kozmetik.SAPKA, "noel_sapka" }, { Kozmetik.YUZ, "noel_sakal" }, { Kozmetik.BIYIK, "krema_biyik" }, { Kozmetik.SIRT, "ayi_pelerin" }, { Kozmetik.KOL, "kurabiye" }, { Kozmetik.BEL, "pullu_kusak" }, { Kozmetik.AYAK, "paten" } };
+            SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(45); botAcik = false; SabitDt = 1e-6f; yield return Bekle(3); Hz("olcek.bas", HzOlcek(), "ms");
+            foreach (var cik in new[] { "", Kozmetik.SAPKA, Kozmetik.YUZ, Kozmetik.BIYIK, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK, "hepsi", "" , "yama" })
+            {
+                adim = "agirpay " + cik; var kart = new OyuncuKarti { ad = "hz", model = "oyuncak" };
+                foreach (var k in takim) { string v = cik == k.Key || cik == "hepsi" && k.Key != Kozmetik.TIP && k.Key != Kozmetik.SAC ? "yok" : k.Value; Ayar.KOZ[k.Key] = v; if (v != "yok") kart.gorunus[k.Key] = v; }
+                var st = root.match.stil; var k0 = st.kart; st.kart = kart; root.ModelDegisti(); st.kart = k0; yield return Bekle(6);
+                if (cik == "yama") foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) foreach (var r in pv.GetComponentsInChildren<Renderer>(false)) foreach (var m in r.materials) if (m.HasProperty("_BumpMap")) { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }   // normal haritasının payı
+                long kose = 0; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) foreach (var r in pv.GetComponentsInChildren<Renderer>(false)) { var sm = r as SkinnedMeshRenderer; var mf = r.GetComponent<MeshFilter>(); var m = sm != null ? sm.sharedMesh : mf != null ? mf.sharedMesh : null; if (m != null && r.enabled) kose += m.vertexCount; }
+                string ad = "pay_" + (cik == "" ? "tam" + (adim.Length > 0 && rap.ToString().Contains("pay_tam.") ? "2" : "") : cik); Hz(ad + ".kose_iki_oyuncu", kose, "adet"); yield return HzOlc(ad, 24); if (cik == "") yield return Cek("agir" + ad);
+            }
+            Hz("olcek.son", HzOlcek(), "ms"); SabitDt = 0; GameRoot.TurTohum = 0; rap.AppendLine("hiz_bitti"); HzYaz();
+        }
         IEnumerator HizTuru()
         {
             Application.logMessageReceived += HzGunluk; var ui = root.ui; float t0 = Time.realtimeSinceStartup; pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
