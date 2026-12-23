@@ -916,7 +916,7 @@ namespace BirdieSmash.Game
             // 2026-12-22 Konsept 03 (yasin: menüler konsept görsellerinin havasında): tam genişlik koyu lacivert çubuk, beş sekmenin
             // simgesi ve adı hep görünür; seçili sekme beyaz simge + kalın beyaz ad + üstte limon çizgi (renk, kalınlık ve çizgi:
             // yalnız renkle değil). Yüzen hap ve kayan kapsül bu çubukta yok (USS .sekme-cubugu--k3); YuzenSekme genişlik yazmaz.
-            sekmeCubugu.style.backgroundImage = StyleKeyword.Null; sekmeCubugu.Clear(); sekmeCubugu.RemoveFromClassList("sekme-cubugu--yuzen"); sekmeCubugu.AddToClassList("sekme-cubugu--k3"); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
+            sekmeCubugu.style.backgroundImage = StyleKeyword.Null; sekmeCubugu.Clear(); sekmeCubugu.RemoveFromClassList("sekme-cubugu--yuzen"); sekmeCubugu.AddToClassList("sekme-cubugu--k3"); sekmeCubugu.AddToClassList("sekme-cubugu--tus"); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
             bool etiket = K < 1.35f;   // 2026-12-22 Konsept 03: adlar görünür (büyük yazıda sığmaz: yalnız simge + basılı tutunca balon). Eski: 2026-11-29 seçim 4B "Konsept birebir": etiketsiz, büyük hap; ekran okuyucu etiketi kalır (Erisim). Eskiden ×1,5 üstünde kalkıyordu (§2.4)
             var ik = new[] { Ikonlar.SekmeOyna, Ikonlar.SekmeKupa, Ikonlar.SekmeTisort, Ikonlar.SekmeKisi, Ikonlar.SekmeRaket };   // 2026-11-23: çizgi simgeler (UiOge). Statik diziye alınmaz: simgeler Ikonlar.Hazirla'da çizilir, sınıf açılışında null olurdu (2026-12-02)
             foreach (var s in SEKME_SIRA)
@@ -1389,7 +1389,7 @@ namespace BirdieSmash.Game
         // 2026-10-27 yön C: GECE (diğer sekmeler) ve INK_ (Oyna, tam sayfa) mor-kahve zemin; ikisi aynı ton, Oyna'da salon fonu üstte.
         static readonly Color GECE = new Color(0x12 / 255f, 0x35 / 255f, 0x76 / 255f, 1), INK_ = new Color(0x12 / 255f, 0x35 / 255f, 0x76 / 255f, 1);   // 2026-12-22 Konsept 03 (yasin: menüler bu görsellerin havasında): koyu lacivert #123576   // 2026-11-22 Stadyum Pop: kort mavisi #2659BE
         // 2026-12-22 Konsept 03: sekme simgesi koyu çubukta (#091F4A); seçili beyaz, diğerleri açık mavi #A9BEE8 (≈8:1).
-        static readonly Color SEKME_K3_SECILI = Color.white, SEKME_K3 = new Color(0xA9 / 255f, 0xBE / 255f, 0xE8 / 255f, 1);
+        static readonly Color SEKME_K3_SECILI = new Color(0x1B / 255f, 0x23 / 255f, 0x40 / 255f, 1), SEKME_K3 = new Color(0xF0 / 255f, 0xF4 / 255f, 0xFF / 255f, 1);   // 2026-12-23 Arcade tuşları (yasin seçimi "4 · Arcade tuşları"): seçili sarı tuşta mürekkep, mavi tuşta açık beyaz
         // Sekme adı sütun genişliğine sığdırılır (2026-12-22 Konsept 03, r493): ölçü sütunun (sekme düğmesi) genişliği, etiketin kendi
         // genişliği değil (nowrap etiket metni kadar geniş, ona göre ölçmek hiç küçültmez). Taban 11 × K; en çok %70'e iner, sarma yok.
         static void SekmeAdSigdir(VisualElement sutun, Label l)
