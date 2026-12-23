@@ -32,10 +32,11 @@ namespace BirdieSmash.Game
         // Uzak model (2026-12-22, Game/UzakAg.cs): canlı oyunda rakip ve hakemler sade ağla çizilir. Yakın kamera olan her yerde (maç girişi,
         // tekrar, maç sonu sevinci) tam ağ; değişim çekimin kendi kesmesinde ya da figür uzaktayken olur.
         public static bool UzakKapali;   // yalnız ekran turu: aynı rallide sade ağsız yük ölçülür
+        public static int HakemTur = -1;
         void UzakModel(bool cekimde)
         {
             bool oyun = !UzakKapali && ekran == Ekran.Oyun && girisT <= 0 && match != null && !match.matchDone, u = oyun && !cekimde && !TekrarAktif; int h = u ? 2 : oyun ? 1 : 0;
-            if (me != null) me.Sade(u ? 1 : 0); if (op != null) op.Uzak(u); if (hk1 != null) hk1.Sade(h); if (hk2 != null) hk2.Sade(h);
+            if (me != null) me.Sade(u ? 1 : 0); if (op != null) op.Uzak(u); if (HakemTur >= 0) h = HakemTur; if (hk1 != null) hk1.Sade(h); if (hk2 != null) hk2.Sade(h);
         }
         // Sahnedeki iki oyuncu (SonIslem elipsleri; hakem yok).
         public void SahneOyunculari(System.Collections.Generic.List<PlayerView> l) { if (me != null) l.Add(me); if (op != null) l.Add(op); }
