@@ -252,8 +252,10 @@ namespace BirdieSmash.Game
         }
         // Maç kurulumunun ortak kuyruğu (2026-10-26: dört mod aynı yoldan; davranış eski StartMatch'le birebir).
         [System.NonSerialized] public int ekranMekan = -1;
+        public static int TurTohum;   // yalnız ekran turu (EkranTuruHiz): 0 değilse her maç aynı tohumla kurulur, iki koşu aynı ralliyi çizer
         void MacKur(int tohum, MatchOptions o)
         {
+            if (EkranTuru.Acik && TurTohum != 0) tohum = TurTohum;
             // Kariyer ve online ortamını kendi yazar (CevreTur ≥ 0); kalan her maç (hızlı maç, Günün maçı, Usta yolu) sahasının
             // ortamında, antrenman ve driller antrenman ortamlarından birinde oynanır (2026-12-01, CourtView.MEKAN_HIZLI).
             if (EkranTuru.Acik && ekranMekan >= 0) { CourtView.Cevre = null; CourtView.CevreTur = ekranMekan; }   // yalnız ekran turu: ortam_<n> kareleri
