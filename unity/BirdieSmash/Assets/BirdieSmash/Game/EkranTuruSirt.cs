@@ -178,6 +178,11 @@ namespace BirdieSmash.Game
             {
                 if (root.ekran == Ekran.Oyun) { root.AnaMenu(); yield return Bekle(10); }
                 Ayar.model = takim[k][0]; for (int i = 0; i < GIYILI.Length; i++) Ayar.KOZ[GIYILI[i]] = takim[k][i + 1]; root.GorunumDegisti(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SIRT); yield return Bekle(50); yield return Cek("g_" + k + "_1_once");
+                if (k == 1)
+                {   // iri başta uzun şapka kadrajda mı: en küçük, en büyük telefon ve iPad (Vitrin.OdakPoz)
+                    int w0 = Screen.width, h0 = Screen.height; foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(440, 956), new Vector2Int(1024, 1366) }) foreach (var m in new[] { "hamambocegi", "hamambocegi_erkek", "tuycuk" }) { yield return Cihaz(b.x, b.y); Ayar.model = m; root.GorunumDegisti(); yield return Bekle(50); yield return Cek("k_" + b.x + "x" + b.y + "_" + m); }
+                    Guvenli.test = false; yield return Boyut(w0, h0); Ayar.model = takim[k][0]; root.GorunumDegisti(); yield return Bekle(20);
+                }
                 int bakilan = 0; foreach (var yuva in new[] { Kozmetik.SIRT, Kozmetik.SAPKA }) { foreach (var o in Kozmetik.Liste(yuva)) if (Aksesuar.Var(o.id) && o.id != Ayar.KOZ[yuva]) { ui.KarakterDene(yuva, o.id); bakilan++; yield return Bekle(3); } ui.KarakterDene(yuva, null); yield return Bekle(5); }
                 yield return Bekle(40); yield return Cek("g_" + k + "_2_sonra"); sb.AppendLine("giyili " + string.Join(" ", takim[k]) + " · bakılan " + bakilan);
                 root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(60); yield return Cek("g_" + k + "_3_mac");
