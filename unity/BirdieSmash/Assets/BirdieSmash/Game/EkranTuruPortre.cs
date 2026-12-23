@@ -87,6 +87,15 @@ namespace BirdieSmash.Game
                 for (int i = 0; i < 40 && !ok; i++) { yield return new WaitForSecondsRealtime(.2f); s = ui.PortreDenetim(st, "kar-yuz--rakip", out ok); }
                 kTop++; if (ok) kAyni++; rap.AppendLine("portre kart · kariyer " + (g + 1) + " " + st.isim + " · " + s + (ok ? "" : " FARK")); yield return Bekle(12); yield return Cek("pt_k" + (g + 1) + "_kariyer"); ui.MacKartAc(g); yield return Bekle(30); yield return Cek("pt_k" + (g + 1) + "_mackarti"); root.AnaMenu(); yield return Bekle(5);
             }
+            // 3) şapkalı maskot rakiplerin hepsi sahnede (2026-12-24, #343'ten sonra şapkaları başlarında): baş, şapka ve kadraj
+            int sTop = 0, sKotu = 0; Ayar.gear.renk = "mavi"; Ayar.GearHesap();
+            for (int n = 0; n < USTA; n++)
+            {
+                var st = UstaYolu.Rakip(n); var g = PlayerView.RakipMenu(st); if (PlayerView.ModelAd(g) == "oyuncak" || !Aksesuar.Var(g.sapka)) continue;
+                Ayar.ilerleme = OhUsta(n); yield return OhKur(ui, 12); af.TaniDt = 0; yield return Bekle(3); yield return new WaitForEndOfFrame(); int so; string s = ui.SahneDenetim(out so); sTop++; if (so > 0) sKotu++;
+                rap.AppendLine("portre maskot · şampiyon " + (n + 1) + " " + st.isim + " · " + PlayerView.ModelAd(g) + " + " + g.sapka + " · " + s + (so > 0 ? " SORUN" : "")); yield return Cek("pt_m" + (n + 1) + "_" + PlayerView.ModelAd(g) + "_" + g.sapka); af.TaniDt = -1;
+            }
+            rap.AppendLine("portre özet · şapkalı maskot sahnesi " + (sTop - sKotu) + "/" + sTop + " temiz");
             rap.AppendLine("portre özet · portre = sahne " + ayni + "/" + top + " · eskiden ayrışan " + eskiFark + " · maçtaki portre = kort " + mAyni + "/" + mTop + " · sayfadaki kart " + kAyni + "/" + kTop + (ayni == top && mAyni == mTop && kAyni == kTop ? " · TEMİZ" : " · SORUN"));
             Guvenli.test = false; Ayar.gear.eko.xp = xp0; Ayar.ilerleme = p0; Ayar.dil = d0; Ayar.model = m0; Ayar.gear.renk = r0; Ayar.GearHesap(); Ayar.antrenman = an0; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
         }
