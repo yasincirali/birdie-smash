@@ -203,11 +203,14 @@ namespace BirdieSmash.Game
             if (kip == "kahu") { yield return KahUTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 smaç pozu u taraması
             if (kip == "titreme") { yield return TitremeTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 menü yazı titremesi (EkranTuruTitreme.cs)
             if (kip == "perf") { yield return AkiciTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 akıcılık denetimi (EkranTuruPerf.cs)
+            if (kip == "uzak") { yield return UzakTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 uzak model (EkranTuruPerf.cs)
             if (kip == "kahraman") { yield return Cek("00_ilk_kare"); yield return KahramanTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 menü kahramanı: her model × poz (EkranTuruKahraman.cs)
             if (kip == "sac") { yield return Cek("00_ilk_kare"); yield return SacTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 dolap saçları: ön, arka, şapka, bant, maç (EkranTuruSac.cs)
             if (kip == "yuzurun") { yield return Cek("00_ilk_kare"); yield return YuzUrunTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 yenilenen yüz ürünleri (EkranTuruYuzUrun.cs)
             if (kip == "ten") { yield return Cek("00_ilk_kare"); yield return TenTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 ten tonları, dört beden: Dolap ve kort (EkranTuruTen.cs)
             if (kip == "courtpop") { yield return Cek("00_ilk_kare"); yield return CourtPopTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 Court Pop parçaları (EkranTuruCourtPop.cs)
+            if (kip == "rekabetvideo") { yield return Cek("00_ilk_kare"); yield return RekabetVideo(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
+            if (kip == "rekabet") { yield return Cek("00_ilk_kare"); yield return RekabetTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 Oyna rekabet sahnesi
             if (kip == "sandik") { yield return Cek("00_ilk_kare"); yield return SandikTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 görev sandığı (EkranTuruSandik.cs)
             if (kip == "koleksiyon") { yield return Cek("00_ilk_kare"); yield return KoleksiyonTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19 albüm + dereceli maç sonu (EkranTuruKoleksiyon.cs)
             // 2026-12-19 HUD kısa turu (`ekran/kisa-hud-*`, gelişim belgesi #1 + #9): üç kamerada maç HUD'u, smaç hızı kartı (sen/rakip),
@@ -497,14 +500,21 @@ namespace BirdieSmash.Game
                 float basY, omuz; Vector3 sb; int ak; pv.VaryantOzet(out basY, out omuz, out sb, out ak);
                 Vector3 bas = pos + Vector3.up * (basY > .3f ? basY : 1.4f); float olc = 1;
                 Vector3 yp; float yr; if (pv.YuzNokta(out yp, out yr)) { if (ref0 <= 0) { ref0 = yr; mimikRef0 = yr; } bas = yp; olc = Mathf.Clamp(yr / ref0, .6f, 2.5f); }
-                bool sekil = pv.SekilYuzVar; rap.AppendLine(ad + " · şekil anahtarlı yüz " + (sekil ? "var" : "yok"));
-                float[] haller = sekil ? new[] { 0, .25f, .5f, .75f, 1 } : new[] { .5f, 1 };
+                bool sekil = pv.SekilYuzVar, kapakS = pv.KapakSekilVar; rap.AppendLine(ad + " · şekil anahtarlı yüz " + (sekil ? "var" : kapakS ? "yalnız kapak" : "yok"));
+                float[] haller = kapakS ? new[] { 0, .25f, .5f, .75f, 1 } : new[] { .5f, 1 };
                 for (int a = 0; a < MIMIK_ACI.Length; a++)
                     foreach (var c in haller)
                     {
-                        if (sekil) { pv.IfadeTemizle(); pv.Ifade("kirp_sol", c); pv.Ifade("kirp_sag", c); } else pv.YuzZorla(c, 0, 0);
+                        if (kapakS) { pv.IfadeTemizle(); pv.Ifade("kirp_sol", c); pv.Ifade("kirp_sag", c); } else pv.YuzZorla(c, 0, 0);
                         yield return YakinNokta(ad + "_kapak_" + MIMIK_ACI_AD[a] + "_" + Mathf.RoundToInt(c * 100), bas, MIMIK_ACI[a] * olc, 360, 360);
                     }
+                if (!sekil && kapakS && pv.YuzAnahtarVar("kas_cat"))   // Güçlü, Uzun: gövde ağında aynı adlı kaş ve göz anahtarları, ağız ilkel
+                    for (int i = 0; i < MIMIK_IFADE.Length; i++)
+                        for (int a = 0; a < 3; a += 2)
+                        {
+                            pv.IfadeTemizle(); foreach (var k in MIMIK_IFADE[i]) pv.Ifade(k, 1); yield return null; yield return null;
+                            yield return YakinNokta(ad + "_ifade_" + i.ToString("00") + "_" + string.Join("+", MIMIK_IFADE[i]) + "_" + MIMIK_ACI_AD[a], bas, MIMIK_ACI[a] * olc, 360, 360);
+                        }
                 if (sekil)
                 {
                     for (int i = 0; i < MIMIK_IFADE.Length; i++)

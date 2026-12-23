@@ -11,7 +11,7 @@ YOL = kafa.AKS + 'yuz_alan.bytes'; NA, NY, Y0, Y1 = 121, 29, .66, .94; Q = 20000
 KA, KY, KA0, KA1, KY0, KY1 = 32, 36, -62., 62., .66, .885
 #        çene, ağız, burun dibi, göz, kaş, tepe | göz x, ağız yarı eni
 NOKTA = {'oyuncak': ((.682, .737, .763, .822, .861, .990), .050, .040), 'oyuncak_kadin': ((.682, .737, .763, .822, .861, .990), .050, .040),
-         'oyuncak_guclu': ((.685, .727, .755, .811, .850, .954), .037, .030), 'oyuncak_uzun': ((.790, .845, .881, .950, .996, 1.114), .0435, .035),
+         'oyuncak_guclu': ((.685, .733, .755, .811, .850, .954), .037, .030), 'oyuncak_uzun': ((.790, .851, .881, .950, .996, 1.114), .0435, .035),
          'kedi': ((.785, .848, .866, .930, .985, 1.07), .076, .050), 'tavsan': ((.785, .848, .862, .930, .985, 1.07), .076, .050), 'panda': ((.785, .848, .858, .931, .988, 1.07), .078, .050),
          'robot': ((.745, .799, .835, .920, .968, 1.07), .070, .048), 'hamambocegi': ((.742, .789, .814, .893, .975, .998), .077, .044), 'hamambocegi_erkek': ((.742, .789, .814, .893, .975, .998), .077, .044), 'tuycuk': ((.505, .570, .604, .700, .806, .980), .0755, .058)}
 def _bvh(b, sec=None):
@@ -49,7 +49,7 @@ def beden(b):
 # ---- mimik alanları ----
 def sekiller(b='oyuncak'):
     from ortak import fbx, ad, KAR
-    _, r = fbx.load(KAR + b + '.fbx'); S = {}; n = len(kafa.model(b).geo['sp_yuz__deri']['V'])
+    _, r = fbx.load(KAR + b + '.fbx'); S = {}; n = len(kafa.bas(b)[0])
     for o in r.one('Objects').ch:
         if o.name == 'Geometry' and o.props[2] == 'Shape': d = np.zeros((n, 3)); d[o.one('Indexes').props[0].astype(int)] = kafa.X(o.one('Vertices').props[0].reshape(-1, 3).astype(float)); S[ad(o)] = d
     return S
@@ -108,11 +108,12 @@ def oku():
 def ornek(G, x, y):   # iki doğrusal; x, y ızgara birimi
     i = np.clip(np.floor(x).astype(int), 0, G.shape[0] - 2); j = np.clip(np.floor(y).astype(int), 0, G.shape[1] - 2); f = np.clip(x - i, 0, 1)[:, None]; g = np.clip(y - j, 0, 1)[:, None]
     return (G[i, j] * (1 - f) + G[i + 1, j] * f) * (1 - g) + (G[i, j + 1] * (1 - f) + G[i + 1, j + 1] * f) * g
-def uygula(A, b, mim=None):   # A: kit.topla'nın dizileri. mim: 'agiz_ac:1+kas_cat:.5' (yalnız Sprint)
+MIMIK_BOY = {'oyuncak': 1, 'oyuncak_kadin': 1, 'oyuncak_guclu': .88, 'oyuncak_uzun': 1.1}   # YuzAg.MimikBoy
+def uygula(A, b, mim=None):   # A: kit.topla'nın dizileri. mim: 'agiz_ac:1+kas_cat:.5' (Güçlü/Uzun'da yalnız göz ve kaş)
     V, N, U, K, G, O = A; Bd, Mm = oku(); az, y = azy(O); f, D = Bd[b]; s, E0, E1 = f[0], np.array(f[1:4]), np.array(f[4:7]); W = V.copy()
     for p in (mim or '').split('+'):
-        if not p or b not in ('oyuncak', 'oyuncak_kadin'): continue
-        ad_, _, w = p.partition(':'); w = float(w or 1)
+        if not p or b not in MIMIK_BOY: continue
+        ad_, _, w = p.partition(':'); w = float(w or 1) * MIMIK_BOY[b]
         for k, g in Mm.get(ad_, {}).items(): m = K == k; W[m] += w * ornek(g, (az[m] - KA0) / (KA1 - KA0) * (KA - 1), (y[m] - KY0) / (KY1 - KY0) * (KY - 1))
     if b != 'oyuncak': W = W + (V + ornek(D, (az + 180) / 360 * (NA - 1), (y - Y0) / (Y1 - Y0) * (NY - 1)) - V) * G[:, None] + (E1 + (V - E0) * s - V) * (1 - G)[:, None]
     return W
