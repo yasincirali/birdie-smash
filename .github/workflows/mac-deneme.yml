@@ -1,0 +1,49 @@
+name: Mac denemesi — Intel (yükleme yok)
+
+# Yalnız deneme dalı (`deneme/mac-intel-*`), ana sürüme girmez (2026-12-23). arm64 Mac'ler `ios-testflight.yml`'in yükleme işine
+# makine vermiyor (376, 377, 381, 386). Soru iki: Intel etiketi makine veriyor mu, oyun orada derleniyor mu? 386'nın hazır Unity
+# çıktısı imzasız derlenir; gizli anahtar okunmaz, arşiv ve yükleme yok, çıktı saklanmaz.
+on:
+  push:
+    branches: ['deneme/mac-intel-*']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  intel:
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+      - name: Makine
+        run: uname -m; sw_vers; sysctl -n machdep.cpu.brand_string hw.ncpu; xcodebuild -version
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: unity-ios-xcode
+          run-id: 51395723238
+          github-token: ${{ github.token }}
+
+      - name: Xcode projesini aç
+        run: |
+          mkdir -p "$RUNNER_TEMP/unity"; tar -C "$RUNNER_TEMP/unity" -xf unity-ios-xcode.tar; rm unity-ios-xcode.tar
+          cd "$RUNNER_TEMP/unity/iOS"; echo "UNITY_XCODE_DIR=$PWD" >> "$GITHUB_ENV"; ls; ls Il2CppOutputProject/IL2CPP/build 2>/dev/null || true
+          grep -o 'deploy_[a-z0-9_]*' Unity-iPhone.xcodeproj/project.pbxproj | sort | uniq -c || true
+
+      - name: Select stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "^26.0"
+
+      - name: pod install
+        run: cd "$UNITY_XCODE_DIR"; if [ -f Podfile ]; then pod install --repo-update; fi
+
+      - name: İmzasız derle
+        run: |
+          cd "$UNITY_XCODE_DIR"; set -o pipefail; t=$(date +%s)
+          if [ -d Unity-iPhone.xcworkspace ]; then H="-workspace Unity-iPhone.xcworkspace"; else H="-project Unity-iPhone.xcodeproj"; fi
+          xcodebuild $H -scheme Unity-iPhone -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= CODE_SIGN_ENTITLEMENTS= build > "$RUNNER_TEMP/derle.log" 2>&1 || s=$?
+          grep -n "error:\|\*\* BUILD" "$RUNNER_TEMP/derle.log" | head -40; tail -25 "$RUNNER_TEMP/derle.log" | cut -c1-300
+          echo "derleme $(( $(date +%s) - t )) sn · çıkış ${s:-0}"; find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name '*.app' -exec du -sh {} +; exit ${s:-0}
