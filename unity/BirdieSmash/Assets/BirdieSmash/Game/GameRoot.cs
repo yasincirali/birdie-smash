@@ -198,6 +198,7 @@ namespace BirdieSmash.Game
 
         public void StartMatch(bool ogr, bool kisa, bool ilk)
         {
+            SirtAg.Bosalt();   // Dolap'ta bakılıp giyilmeyen ürünler; dokuyu perdedeki UnloadUnusedAssets siler (Hud bosalt)
             ustaDeneBu = ustaDeneSonraki && !ogr; ustaDeneSonraki = false;   // Zor daveti yalnız bu maç (Ayar.zorluk değişmez; rakip Zor kademesinde, oyuncunun hareket ayarı aynı)
             var o = Secenek(ogr); o.ilk = ilk; o.ogrKisa = kisa;
             IlkMac.Uygula(o);   // 2026-12-14 (B1): 5 sayılık ilk maç oyuncunun zorluk ayarından bağımsız yumuşak rakiple (Core/IlkMac)
