@@ -38,6 +38,7 @@ namespace BirdieSmash.Game
             }
             System.Func<System.Action<PlayerView.Gorunum>, List<PlayerView.Gorunum>> hepsi = f => { var r = new List<PlayerView.Gorunum>(); foreach (var t in tt) { var g = Y8Gor(t); f(g); r.Add(g); } return r; };
             yield return Y8Tablo("c_tuy_biyik", tm, hepsi(g => g.biyik = "tuy_biyik"), new[] { on, capraz, yan }, 1.6f, 1.5f, null, 0, false, false, sb); yaz();
+            yield return Y8Tablo("k_kedi", new List<string> { "kedi", "kedi" }, new List<PlayerView.Gorunum> { Y8Gor(), Y8Gor() }, new[] { on, capraz, yan, sol, arka }, 1.9f, 1.4f);
             // mimiklerde bıyık ağza, spagetti uçları göze ve kaşa değiyor mu; dört beden, üç açı
             foreach (var t in Y8_TIP)
             {
