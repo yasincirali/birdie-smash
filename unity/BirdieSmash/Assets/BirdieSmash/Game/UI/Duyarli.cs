@@ -193,6 +193,9 @@ namespace BirdieSmash.Game
             if (float.IsNaN(pw) || pw <= 0) return "taşma " + ad + " · yerleşim yok";
             float pt = Screen.width / pw, s = pw / Screen.width; var sa = Guvenli.Alan;
             var guv = new Rect(sa.xMin * s, (Screen.height - sa.yMax) * s, sa.width * s, sa.height * s);
+            // 2026-12-23 (#371): sekme çubuğunun tuşları alt güvenli alana bilerek iner; ev çizgisinin üstünde CubukAltIc kadar pay kalır.
+            // Çubuktaki öğeler için alt sınır ekranın dibinden CubukAltIc yukarısı.
+            float gAlt = Mathf.Max(0, sa.yMin) * s; var guvCubuk = new Rect(guv.x, guv.y, guv.width, guv.height + Mathf.Max(0, gAlt - CubukAltIc(gAlt)));
             bool altAcik = altKatman.resolvedStyle.display != DisplayStyle.None;
             Rect sekme = sekmeCubugu.resolvedStyle.display == DisplayStyle.None ? new Rect(0, 0, 0, 0) : sekmeCubugu.worldBound;
             var sb = new StringBuilder(); var oge = new List<VisualElement>(); var svl = new List<ScrollView>();
@@ -210,7 +213,7 @@ namespace BirdieSmash.Game
             {
                 n++; var r = v.worldBound; bool kaydir; var kirp = Kirp(v, out kaydir); var gor = kaydir ? Kes(r, kirp) : r;
                 bool cubukta = Altinda(v, sekmeCubugu);
-                if (!kaydir && Disinda(r, guv)) Sorun(sb, ref sorun, "güvenli alan / ekran dışında", Ad(v), r);
+                if (!kaydir && Disinda(r, cubukta ? guvCubuk : guv)) Sorun(sb, ref sorun, "güvenli alan / ekran dışında", Ad(v), r);
                 if (kaydir && !YatayKayar(v) && (r.xMin < kirp.xMin - 1 || r.xMax > kirp.xMax + 1)) Sorun(sb, ref sorun, "yatay taşma (kaydırılamaz)", Ad(v), r);
                 if (!cubukta && !altAcik && gor.height > 1 && Kesisim(gor, sekme)) Sorun(sb, ref sorun, "sekme çubuğuyla çakışıyor", Ad(v), r);
                 var l = v as Label;
