@@ -68,7 +68,7 @@ koordinatından çizilir (`insan.py` `_yuz_dugum`). 360° ve hakemler aynı `BS_
     medyan 0,25–0,31, p90 0,31–0,36; en büyük bh_kill (0,5–1,4 m, raket yana yatıyor). Unity uzanma katmanı
     (`PlayerView.Uzan`) bu farkı kol IK'sıyla kapatır; gerçek raket–top p90'ı ekran turunun `*_temas.csv`'sinden okunur.
     Tanı: `unity_fbx.py` her temas karesinin kafa konumunu `<ad>_kafa.json`'a yazar (Resources'a kopyalanmaz).
-  - **Performans bütçesi** (yasin: "her telefonda akıcı"; ekranda 4 figür): gövde ~7,3–7,4k üçgen (govde+forma+bant+bilek; raket ayrıca ~1k),
+  - **Performans bütçesi** (2026-12-23: geçerli sınırlar `docs/performans.md`; aşağıdaki sayılar eski modelin geçmişidir. yasin: "her telefonda akıcı"; ekranda 4 figür): gövde ~7,3–7,4k üçgen (govde+forma+bant+bilek; raket ayrıca ~1k),
     seçili saç (0,5–1,7k) + ayakkabı çifti (1,2–1,8k) ile ekrandaki en ağır figür ~10,7k; 53 kemik (iki elde 5×3 parmak:
     tutuş ve servis kıskacı kemikle okunsun diye), FBX ~2,9 MB (`BS_OY_ANIMSADE` 0,01 anahtar sadeleştirmesi; kayıpsız, 6,3 →
     2,9 MB). Sabit renkli her şey TEK derili ağ
