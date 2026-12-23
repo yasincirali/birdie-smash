@@ -56,7 +56,17 @@ namespace BirdieSmash.Game
         static void PanelBoyu(out float pw, out float ph)
         {
             float W = Mathf.Max(1, Screen.width), H = Mathf.Max(1, Screen.height);
-            if (W / H > .6f) { ph = 812; pw = 812 * W / H; } else { pw = 375; ph = 375 * H / W; }
+            if (W / H > .6f) { ph = 812; pw = 812 * W / H; } else { pw = TelefonEni(); ph = pw * H / W; }
+        }
+        // 2026-12-23 (13 boylu tur, 320×568'de 329 uyarı; yasin: "tüm boyutlardaki telefonlarda düzgün gözükmeli"): panel 375 birim
+        // genişliğe ölçekleniyordu, 320 pt'lik iPhone SE (1. nesil) ekranında her şey %85'e küçülüyordu (11 pt yazı 9,4 pt, 44 pt
+        // dokunma alanı 38 pt). 375 pt'den dar telefonda panel ekranın kendi nokta genişliğinde kurulur: 1 birim = 1 pt, yerleşim
+        // dar sütuna akar. Nokta eni ekran pikseli / ölçek; ölçek dpi/163'ün yuvarlağı (iOS 2× = 326 dpi, 3× = 458–460). Turda
+        // (Guvenli.test) ve dpi bilinmiyorsa pencere pikseli nokta sayılır.
+        static float TelefonEni()
+        {
+            float W = Mathf.Max(1, Screen.width), olcek = Guvenli.test || Screen.dpi <= 0 ? 1 : Mathf.Max(1, Mathf.Round(Screen.dpi / 163f));
+            float pt = W / olcek; return pt < 370 ? Mathf.Max(300, pt) : 375;
         }
 
         // Ekran ya da güvenli alan değiştiyse eşleme ve boyut sınıfı. Dönüş: sınıf değişti (menü yeniden kurulmalı).
@@ -65,7 +75,11 @@ namespace BirdieSmash.Game
             var sa = Guvenli.Alan; if (Screen.width == dSonW && Screen.height == dSonH && sa == dSonSafe) return false;
             dSonW = Screen.width; dSonH = Screen.height; dSonSafe = sa;
             var p = doc != null ? doc.panelSettings : null;
-            if (p != null && Screen.height > 0) { float m = (float)Screen.width / Screen.height > .6f ? 1 : 0; if (p.match != m) p.match = m; }
+            if (p != null && Screen.height > 0)
+            {
+                float m = (float)Screen.width / Screen.height > .6f ? 1 : 0; if (p.match != m) p.match = m;
+                int rx = m > .5f ? 375 : Mathf.RoundToInt(TelefonEni()); if (p.referenceResolution.x != rx) p.referenceResolution = new Vector2Int(rx, 812);   // dar telefonda 1 birim = 1 pt (TelefonEni)
+            }
             float pw, ph; PanelBoyu(out pw, out ph); float s = pw / Mathf.Max(1, Screen.width);
             float kullan = ph - Mathf.Max(0, Screen.height - sa.yMax) * s - Mathf.Max(0, sa.yMin) * s;
             bool k = kullan < KISA_ESIK, g = pw >= GENIS_ESIK, d = k != Kisa || g != Genis; Kisa = k; Genis = g;
