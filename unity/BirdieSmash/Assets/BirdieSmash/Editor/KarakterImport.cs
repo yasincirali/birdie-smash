@@ -42,7 +42,8 @@ namespace BirdieSmash.EditorTools
         // 19 (2026-12-23, Güçlü ve Uzun ağzı): alt yüz yeniden örüldü, Sprint'in ağız katmanları ve ağız anahtarları (agiz_insan.py).
         // 30 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
         // 34 (2026-12-23): dört maskotun yeni gövdesi; tişört desen yerleşimini hazır getirir (DesenHazir).
-        public override uint GetVersion() { return 34; }
+        // 36 (2026-12-23, Güçlü ve Uzun gözü): göz yuvası duvarı, iris deliği tıkacı, kapak kenarında iki yüzlü şeritler (goz_insan.py).
+        public override uint GetVersion() { return 36; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
