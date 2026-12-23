@@ -2099,3 +2099,8 @@
 .sekme-cubugu--tus .sekme--secili, .sekme-cubugu--tus .sekme--secili:active, .kisa .sekme-cubugu--tus .sekme--secili { background-color: rgba(0, 0, 0, 0); border-width: 0;
     margin-top: 2px; padding: 7px 0 7px 0; -unity-slice-bottom: 51; }
 .sekme-cubugu--tus .sekme-cizgi, .gosterge-var.sekme-cubugu--tus .sekme-cizgi, .sekme-cubugu--tus .sekme--secili .sekme-cizgi { display: none; }
+/* 2026-12-23 (yasin IMG_1972, iPhone 16 Pro: "alt menü navbar garip duruyor"): seçili sarı tuş 2 pt aşağıda ve 2 pt kısaydı, öteki
+   tuşlarla aynı hizada durmuyordu. Beş tuşun dış kutusu aynı (üst, alt, boy); basılı görünüş yalnız dokuda (sarı tuşun kalınlığı ince).
+   Alt iç pay UiKok.CubukAltIc'te (güvenli alanın %55'i). Sayfa dibindeki solma: UiOge.AltSolma. */
+.sekme-cubugu--tus .sekme--secili, .sekme-cubugu--tus .sekme--secili:active, .kisa .sekme-cubugu--tus .sekme--secili { margin-top: 0; padding: 7px 0 9px 0; }
+.sayfa-solma { height: 28px; }
