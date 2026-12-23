@@ -21,7 +21,7 @@ namespace BirdieSmash.Game
         static Yer Indir(float dy) { return new Yer { t = Tur.Indir, a = dy }; }
         static readonly Dictionary<string, Yer> TABLO = new Dictionary<string, Yer> {
             { "fes", Halka(.72f, .62f, .10f, .92f) }, { "cam_agaci", Halka(.45f, .82f, .06f) }, { "hediye_sapka", Halka(.62f, .77f, .05f) }, { "kaktus", Halka(.50f, .80f, .06f) },
-            { "kardan_sapka", Halka(.45f, .80f, .05f) }, { "ordek", Halka(.40f, .98f, .05f) }, { "kurbaga", Halka(.45f, .85f, .05f) }, { "top_sapka", Halka(.62f, .85f, .05f) },
+            { "kardan_sapka", Halka(.45f, .80f, .05f) }, { "kurbaga", Halka(.45f, .85f, .05f) },
             { "orumcek", Halka(.40f, .90f, .05f) }, { "tac", Halka(.86f, .98f, .04f, .8f) },
             { "kedi", Nokta(.55f, 0, .92f, .10f) }, { "seytan", Nokta(.50f, .22f, .90f, .06f) }, { "tek_boynuz", Nokta(0, .50f, .90f, .05f) },
             { "hale", Hava(.42f, 1.71f) }, { "simit", Hava(.40f, 1.66f) }, { "ufo", Hava(.45f, 1.78f) }, { "isik_tac", Hava(.35f, 1.53f) },

@@ -36,7 +36,6 @@
   {"id": "iki_orgu", "ad": "İki örgü", "sv": 4, "fiyat": 250, "varlik": null, "aks": "s_iki_orgu", "tepe": [0, -0.012, 0.068], "tepe_uzun": -0.182},
   {"id": "uzay", "ad": "Uzay topuzu", "sv": 7, "fiyat": 400, "varlik": null, "aks": "s_uzay", "tepe": [0, -0.001, 0.068], "tepe_uzun": -0.157},
   {"id": "pompadur", "ad": "Pompadur", "sv": 10, "fiyat": 550, "varlik": null, "aks": "s_pompadur", "tepe": [0, 0.289, 0.068], "tepe_uzun": 0.104},
-  {"id": "ananas", "ad": "Ananas", "sv": 12, "fiyat": 900, "varlik": null, "aks": "s_ananas", "garip": true, "tepe": [0, 0.682, 0.068], "tepe_uzun": 0.541},
   {"id": "kase", "ad": "Kâse kesim", "sv": 3, "fiyat": 150, "varlik": null, "aks": "s_kase", "tepe": [0, 0.036, 0.068], "tepe_uzun": -0.134},
   {"id": "dalgali", "ad": "Yandan dalgalı", "sv": 4, "fiyat": 200, "varlik": null, "aks": "s_dalgali", "tepe": [0, 0.098, 0.068], "tepe_uzun": -0.072},
   {"id": "perde", "ad": "Orta ayrık perde", "sv": 5, "fiyat": 200, "varlik": null, "aks": "s_perde", "tepe": [0, 0.028, 0.068], "tepe_uzun": -0.129},
@@ -54,7 +53,6 @@
   {"id": "ruzgar", "ad": "Rüzgâr tüneli", "sv": 13, "fiyat": 700, "varlik": null, "aks": "s_ruzgar", "garip": true, "tepe": [0, 0.087, 0.068], "tepe_uzun": -0.095},
   {"id": "gokkusagi", "ad": "Gökkuşağı", "sv": 14, "fiyat": 800, "varlik": null, "aks": "s_gokkusagi", "garip": true, "tepe": [0, 0.308, 0.068], "tepe_uzun": 0.132},
   {"id": "bulut", "ad": "Bulut", "sv": 16, "fiyat": 1000, "varlik": null, "aks": "s_bulut", "garip": true, "tepe": [0, 0.625, 0.068], "tepe_uzun": 0.422},
-  {"id": "alev", "ad": "Alev", "sv": 17, "fiyat": 1200, "varlik": null, "aks": "s_alev", "garip": true, "tepe": [0, 0.494, 0.068], "tepe_uzun": 0.106},
   {"id": "tuy_topuz", "ad": "Tüy top topuzu", "sv": 18, "fiyat": 1250, "varlik": null, "aks": "s_tuy_topuz", "garip": true, "tepe": [0, 0.706, 0.068], "tepe_uzun": 0.567},
   {"id": "yildirim", "ad": "Yıldırım perçem", "sv": 12, "fiyat": 700, "varlik": null, "aks": "s_yildirim", "garip": true, "tepe": [0, -0.012, 0.068], "tepe_uzun": -0.191},
   {"id": "cp_kizil", "ad": "Kızıl Servis", "sv": 8, "fiyat": 600, "varlik": null, "aks": "cp_kizil", "bant": false, "garip": true, "tepe": [0.0, 0.368, 0.243]},
@@ -76,9 +74,7 @@
   {"id": "ayi", "ad": "Ayı başlığı", "sv": 8, "fiyat": 500, "nadir": "nadir", "varlik": "kaykit"},
   {"id": "seytan", "ad": "Şeytan boynuzu", "sv": 9, "fiyat": 500, "nadir": "nadir", "varlik": "ozel", "set": "cadilar"},
   {"id": "buyucu", "ad": "Büyücü şapkası", "sv": 10, "fiyat": 550, "garip": true, "nadir": "destansi"},
-  {"id": "yildiz", "ad": "Yıldız şapkası", "sv": 11, "fiyat": 650, "nadir": "destansi", "varlik": "kaykit"},
   {"id": "demir", "ad": "Demir miğfer", "sv": 12, "fiyat": 800, "nadir": "destansi", "varlik": "kaykit"},
-  {"id": "boynuz", "ad": "Boynuzlu miğfer", "sv": 13, "fiyat": 950, "nadir": "destansi", "varlik": "kaykit"},
   {"id": "sovalye", "ad": "Şövalye kaskı", "sv": 14, "fiyat": 950, "garip": true, "nadir": "destansi"},
   {"id": "tac", "ad": "Taç", "sv": 15, "fiyat": 1000, "nadir": "destansi", "varlik": "ozel"},
   {"id": "kapson", "ad": "Gölge kapşonu", "sv": 16, "fiyat": 1200, "nadir": "mistik", "varlik": "kaykit", "renk": "#2A2236"},
@@ -88,8 +84,6 @@
   {"id": "tencere", "ad": "Tencere", "sv": 5, "fiyat": 250, "garip": true, "nadir": "nadir", "varlik": "ozel"},
   {"id": "mantar", "ad": "Mantar şapka", "sv": 6, "fiyat": 350, "nadir": "nadir", "varlik": "ozel"},
   {"id": "kaktus", "ad": "Saksı kaktüs", "sv": 9, "fiyat": 500, "garip": true, "nadir": "nadir", "varlik": "ozel"},
-  {"id": "ordek", "ad": "Lastik ördek", "sv": 11, "fiyat": 650, "garip": true, "nadir": "destansi", "varlik": "ozel"},
-  {"id": "top_sapka", "ad": "Dev tüy top", "sv": 13, "fiyat": 800, "nadir": "destansi", "varlik": "ozel"},
   {"id": "simit", "ad": "Simit hale", "sv": 17, "fiyat": 1000, "garip": true, "nadir": "destansi", "varlik": "ozel"},
   {"id": "ufo", "ad": "UFO", "sv": 20, "fiyat": 1250, "nadir": "mistik", "varlik": "ozel"},
   {"id": "noel_sapka", "ad": "Noel Baba şapkası", "sv": 2, "fiyat": 150, "nadir": "siradan", "varlik": "ozel", "set": "yilbasi"},
@@ -200,7 +194,6 @@
   {"id": "monokl", "ad": "Monokl", "sv": 6, "fiyat": 250, "garip": true, "nadir": "nadir", "varlik": "ozel"},
   {"id": "duduk", "ad": "Hakem düdüğü", "sv": 6, "fiyat": 300, "nadir": "nadir", "varlik": "ozel"},
   {"id": "pilot", "ad": "Pilot gözlüğü", "sv": 7, "fiyat": 300, "nadir": "nadir", "varlik": "ozel"},
-  {"id": "yildiz_gozluk", "ad": "Yıldız gözlük", "sv": 8, "fiyat": 350, "garip": true, "nadir": "nadir", "varlik": "ozel"},
   {"id": "kalp_gozluk", "ad": "Kalp gözlük", "sv": 8, "fiyat": 350, "garip": true, "nadir": "nadir", "varlik": "ozel"},
   {"id": "dalgic", "ad": "Dalgıç maskesi", "sv": 10, "fiyat": 500, "garip": true, "nadir": "nadir", "varlik": "ozel"},
   {"id": "sakiz", "ad": "Sakız balonu", "sv": 11, "fiyat": 550, "garip": true, "nadir": "destansi", "varlik": "ozel"},
@@ -214,7 +207,6 @@
 "biyik": [
   {"id": "yok", "ad": "Bıyık yok", "sv": 1, "fiyat": 0},
   {"id": "biyik", "ad": "Kalın bıyık", "sv": 6, "fiyat": 300, "garip": true},
-  {"id": "pos_biyik", "ad": "Pos bıyık", "sv": 4, "fiyat": 200, "nadir": "nadir", "varlik": "ozel", "set": "gelenek"},
   {"id": "krema_biyik", "ad": "Krem şanti bıyık", "sv": 4, "fiyat": 200, "garip": true, "nadir": "nadir", "varlik": "ozel", "set": "tatli"},
   {"id": "tuy_biyik", "ad": "Tüy bıyık", "sv": 12, "fiyat": 650, "garip": true, "nadir": "destansi", "varlik": "ozel"},
   {"id": "cp_kont", "ad": "Kont", "sv": 3, "fiyat": 200, "nadir": "nadir", "varlik": "ozel"},
@@ -296,7 +288,6 @@
 "ayak": [
   {"id": "yok", "ad": "Görünüm yok", "sv": 1, "fiyat": 0},
   {"id": "kanvas", "ad": "Kanvas", "sv": 3, "fiyat": 150, "nadir": "siradan", "varlik": "ozel"},
-  {"id": "tombul_taban", "ad": "Tombul taban", "sv": 4, "fiyat": 250, "nadir": "nadir", "varlik": "ozel"},
   {"id": "cizme", "ad": "Yağmur çizmesi", "sv": 5, "fiyat": 250, "nadir": "nadir", "varlik": "ozel"},
   {"id": "yuksek_bilek", "ad": "Yüksek bilekli", "sv": 6, "fiyat": 350, "nadir": "nadir", "varlik": "ozel"},
   {"id": "takunya", "ad": "Takunya", "sv": 7, "fiyat": 350, "nadir": "nadir", "varlik": "ozel", "set": "gelenek"},
@@ -415,5 +406,16 @@
   {"id": "v_kusak", "ad": "V kuşak", "sv": 15},
   {"id": "amblem", "ad": "Tüy amblemi", "sv": 19},
   {"id": "kazak", "ad": "Yılbaşı kazağı", "sv": 4}
-]
+],
+ "emekli": [
+  {"kat": "sapka", "id": "boynuz", "fiyat": 950, "yerine": "viking", "sira": 12},
+  {"kat": "sapka", "id": "yildiz", "fiyat": 650, "yerine": "buyucu", "sira": 10},
+  {"kat": "sapka", "id": "ordek", "fiyat": 650, "yerine": "kurbaga", "sira": 22},
+  {"kat": "sapka", "id": "top_sapka", "fiyat": 800, "yerine": "dev_tuy", "sira": 23},
+  {"kat": "sac_model", "id": "ananas", "fiyat": 900, "yerine": "cp_ananas", "sira": 16},
+  {"kat": "sac_model", "id": "alev", "fiyat": 1200, "yerine": "cp_alev", "sira": 33},
+  {"kat": "yuz", "id": "yildiz_gozluk", "fiyat": 350, "yerine": "kalp_gozluk", "sira": 18},
+  {"kat": "biyik", "id": "pos_biyik", "fiyat": 200, "yerine": "biyik", "sira": 2},
+  {"kat": "ayak", "id": "tombul_taban", "fiyat": 250, "yerine": "bulut_taban", "sira": 2}
+ ]
 }

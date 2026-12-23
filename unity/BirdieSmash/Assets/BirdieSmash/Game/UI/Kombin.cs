@@ -31,6 +31,8 @@ namespace BirdieSmash.Game
             if (kombinler != null) return; kombinler = new List<Dictionary<string, object>>();
             var l = Json.Parse(PlayerPrefs.GetString(KOMBIN_ANAHTAR, "")) as List<object>;
             for (int i = 0; i < KOMBIN_SAY; i++) kombinler.Add(l != null && i < l.Count ? Json.Obj(l[i]) : null);
+            // Dolap'tan kaldırılan eşya kombinde varsayılana döner; yoksa giyince o yuva değişmez, kombin hiç "giyili" görünmezdi.
+            foreach (var d in kombinler) if (d != null) foreach (var k in Kozmetik.KAT) if (Kozmetik.EmekliMi(k, Json.Str(d, "koz_" + k, null))) d["koz_" + k] = Kozmetik.Varsayilan(k);
             int a; kombinAktif = int.TryParse(PlayerPrefs.GetString(KOMBIN_AKTIF, "-1"), out a) && a >= 0 && a < KOMBIN_SAY && kombinler[a] != null ? a : -1;
         }
         void KombinYaz() { PlayerPrefs.SetString(KOMBIN_ANAHTAR, Json.Write(kombinler)); PlayerPrefs.SetString(KOMBIN_AKTIF, kombinAktif.ToString()); Ayar.KaydetSonra(); }

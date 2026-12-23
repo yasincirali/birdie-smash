@@ -21,7 +21,7 @@ namespace BirdieSmash.Game
         // Saça dokunmayan şapkalar (kulak, boynuz, hale, taç, kulaklık), tepeye oturanlar (altındaki saç yatar) ve başın tamamını örtenler (uzun
         // saç da kısalır). Listede olmayan şapka örtücüdür (kep, bere, miğfer…). 2026-12-23: Dev tüy top ve Dondurma kafa artık başı sarıyor.
         static readonly HashSet<string> ACIK = new HashSet<string> { "kedi", "kulaklik", "tavsan", "seytan", "tac", "hale", "simit", "ufo", "geyik", "isik_tac", "cicek_tac", "tek_boynuz" };
-        static readonly HashSet<string> TEPE = new HashSet<string> { "kaktus", "ordek", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "kurbaga" };
+        static readonly HashSet<string> TEPE = new HashSet<string> { "kaktus", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "kurbaga" };
         static readonly HashSet<string> TAM = new HashSet<string> { "sovalye", "demir", "ayi", "kapson", "hayalet", "balkabagi", "kirmizi_baslik" };
         public struct Secim { public string aks; public int sapka; public bool parcaGizle; }   // sapka: 0 yok, 1 örten, 2 tepeye oturan, 3 yenilenen örten (saç yalnız şapkanın içinde yatar, ensede dolgun kalır)
         // Görünüşteki saç ve şapkaya göre çizilecek ağ. aks null: saç FBX parçası (Sprint) ya da yok (kel).
