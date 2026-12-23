@@ -52,6 +52,9 @@ namespace BirdieSmash.EditorTools
                 // 6×6 blok telleri ve dikişleri eritiyordu. 5×5 = doku başına +~270 KB (1024, mip'li); diğer modeller düz hücreli, 6×6'da kalır.
                 if (ad == "oyuncak_govde" || ad == "oyuncak_guclu_govde" || ad == "oyuncak_uzun_govde" || ad == "oyuncak_boya" || ad == "oyuncak_kadin_govde" || ad == "oyuncak_kadin_boya" || ad == "oyuncak_sac" || ad == "oyuncak_baski" || ad.StartsWith("oyuncak_sprint_") || ad == "oyuncak_dolap_sac" || ad == "yuz_urun")
                     return new Hedef { sinif = "karakter", bicim = TextureImporterFormat.ASTC_5x5, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 2 };
+                // 2026-12-22 forma deseni maskeleri (1024 × 512): astcenc ile ölçüldü, 6×6 35–47 dB, dikiş ve file 5×5'ten ayırt edilmiyor; doku başına
+                // ~313 KB, yalnız giyilen desen yüklenir.
+                if (ad.StartsWith("forma_")) return new Hedef { sinif = "karakter", bicim = TextureImporterFormat.ASTC_6x6, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 2 };
                 return new Hedef { sinif = "karakter", bicim = TextureImporterFormat.ASTC_6x6, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
             }
             // açılış tüy topu (4×4 kare): perde topu küçük de çizildiği için mip açık (küçültmede pırıltı yok).
