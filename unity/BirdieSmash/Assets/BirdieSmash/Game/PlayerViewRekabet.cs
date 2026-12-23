@@ -111,7 +111,7 @@ namespace BirdieSmash.Game
 
         // Yukarı uzanan her parçanın (saç, şapka, kulak, balon, sırt eşyası) tepe noktaları, kendi ekseninde: figür kurulunca bir kez ölçülür.
         // Her karede yalnız bunlar ve raketin ucu dönüştürülür; Afis kamerayı en yükseğine göre açar (kesilen şapka ve raket kalmaz).
-        readonly System.Collections.Generic.List<Vector3> tepeN = new System.Collections.Generic.List<Vector3>(); readonly System.Collections.Generic.List<Transform> tepeT = new System.Collections.Generic.List<Transform>();
+        readonly System.Collections.Generic.List<Vector3> tepeN = new System.Collections.Generic.List<Vector3>(); readonly System.Collections.Generic.List<Transform> tepeT = new System.Collections.Generic.List<Transform>(); int tepeSay;   // ilk tepeSay nokta tepe, kalanı yana açılan parça (kanat, balon, geniş siper)
         public Vector3 RekabetTepeYer { get; private set; } public Vector3 RekabetUc { get; private set; }
         public void RekabetTepeOlc()
         {
@@ -127,13 +127,34 @@ namespace BirdieSmash.Game
                     if (t.TransformPoint(c).y > alt) { tepeN.Add(c); tepeT.Add(t); }
                 }
             }
+            // Sırt eşyası derili ağdır (SirtAg): kutusu eşya kökünün ekseninde, kanatta her yan kendi menteşesiyle döner.
+            var sa = SirtDeri(); if (sa != null) for (int i = 0; i < 8; i++) { Transform t; Vector3 c = SirtKose(sa, i, out t); if (t.TransformPoint(c).y > alt) { tepeN.Add(c); tepeT.Add(t); } }
+            tepeSay = tepeN.Count;
+            if (sa != null) for (int i = 0; i < 8; i++) { Transform t; Vector3 c = SirtKose(sa, i, out t), g = t.TransformPoint(c) - transform.position; g.y = 0; if (g.magnitude > .45f) { tepeN.Add(c); tepeT.Add(t); } }
+            foreach (var f in GetComponentsInChildren<MeshFilter>())
+            {
+                Transform t = f.transform; if (f.sharedMesh == null || kKol != null && kKol[5] != null && t.IsChildOf(kKol[5])) continue; var r = f.GetComponent<Renderer>(); if (r == null || !r.enabled) continue; var q = f.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++) { Vector3 c = q.center + Vector3.Scale(q.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) * .5f - 1)), g = t.TransformPoint(c) - transform.position; g.y = 0; if (g.magnitude > .5f) { tepeN.Add(c); tepeT.Add(t); } }
+            }
+        }
+        SkinnedMeshRenderer SirtDeri() { foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>()) if (r.name == "sirt_ag" && r.enabled && r.sharedMesh != null && r.bones != null && r.bones.Length > 0 && r.bones[0] != null) return r; return null; }
+        static Vector3 SirtKose(SkinnedMeshRenderer r, int i, out Transform t)
+        {
+            var q = r.sharedMesh.bounds; Vector3 c = q.center + Vector3.Scale(q.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) * .5f - 1) * .95f); var b = r.bones; int n = b.Length, k = 0;
+            if (n > 2 && b[n - 2] != null && b[n - 1] != null && b[n - 2].name == "sirt_y0" && b[n - 1].name == "sirt_y1") k = c.x < 0 ? n - 2 : n - 1; t = b[k]; return k == 0 ? c : r.sharedMesh.bindposes[k].MultiplyPoint3x4(c);
         }
         // Üst şeride en yakın nokta (us: üst sınırın eğimi); raketin ucu da sayılır.
         public Vector3 RekabetTepeBul(float us)
         {
             Vector3 en = kHead != null ? new Vector3(kHead.position.x, transform.position.y + RekabetTepe, kHead.position.z) : transform.position + Vector3.up * 1.7f; float e = en.y + us * en.z;
-            for (int i = 0; i < tepeN.Count; i++) { if (tepeT[i] == null) continue; Vector3 p = tepeT[i].TransformPoint(tepeN[i]); float v = p.y + us * p.z; if (v > e) { e = v; en = p; } }
+            for (int i = 0; i < tepeSay; i++) { if (tepeT[i] == null) continue; Vector3 p = tepeT[i].TransformPoint(tepeN[i]); float v = p.y + us * p.z; if (v > e) { e = v; en = p; } }
             RekabetTepeYer = en; if (kafa != null && kKol != null && kKol[5] != null) { Vector3 h = kKol[5].position, p = h + (kafa.position - h) * 1.27f; RekabetUc = p; p.y = Mathf.Max(p.y - .01f, kafa.position.y + .13f); if (p.y + us * p.z > e) en = p; } else RekabetUc = en; return en;   // raketi RaketAlan da sınırda tutar: payı küçük; yatık rakette çember sapın ekseninden yukarıdadır (.13)
+        }
+
+        // Ekranın yan kenarına en yakın nokta (m): |x| + yn·z; kanat, balon ve raketin ucu.
+        public float RekabetYanBul(float x0, float z0, float yn)
+        {
+            float e = Mathf.Abs(RekabetUc.x - x0) + yn * (RekabetUc.z - z0); for (int i = tepeSay; i < tepeN.Count; i++) if (tepeT[i] != null) { Vector3 p = tepeT[i].TransformPoint(tepeN[i]); e = Mathf.Max(e, Mathf.Abs(p.x - x0) + yn * (p.z - z0)); } return e;
         }
 
         // Karenin pozu. d: hedef duruş; ek: duruşun kendi ritmi (Rekabet.Ritim, yaydan sonra eklenir); bak: bakılan nokta; w: katman ağırlığı.

@@ -88,7 +88,7 @@ namespace BirdieSmash.Game
         // yapışıyordu. Artık ekrandan hesaplanır: sahne, iki mod kartı sekme çubuğunun hemen üstünde bitecek kadar uzar. Yer dar ise
         // (küçük telefon) en az boyunda durur, o da ana düğmeyi ilk bakıştan düşürüyorsa düğme görünecek kadar kısalır. USS değerleri
         // ilk yerleşim ve büyük yazı içindir.
-        const float SAHNE_ENAZ = 250, SAHNE_ENAZ_KISA = 180, SAHNE_DIP = 140, SAHNE_ENCOK = 400, SAHNE_RAHAT = 290, SAHNE_YOK = 44;
+        const float SAHNE_ENAZ = 210, SAHNE_ENAZ_KISA = 180, SAHNE_DIP = 140, SAHNE_ENCOK = 400, SAHNE_RAHAT = 290, SAHNE_YOK = 44;
         // Hesabın girdileri (görüş alanı, sahnenin üstü, alttaki üç satırın sahneye uzaklığı) ekran pikseline yuvarlanmış gelir ve sahnenin
         // kendi boyuna göre 1 piksel oynar. Boy her yerleşimde yeniden hesaplanınca iki değer arasında gidip geliyor, Oyna dururken her
         // karede yeniden yerleşiyordu (r714, r729: "Layout update is struggling"). Boy artık yalnız bir girdi yuvarlama payından (2 piksel)

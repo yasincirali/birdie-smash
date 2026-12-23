@@ -259,7 +259,7 @@ namespace BirdieSmash.Game
             }
         }
         const float UST_PAY = .08f, UZAK_EN = 1.7f; float uzakTaban = 1, tavA = 2, tavUs, tavYn = 1, tavYz = 5;
-        float UzakGerek(PlayerView p) { if (p == null) return 1; Vector3 t = p.RekabetTepeBul(tavUs), u = p.RekabetUc; return Mathf.Max((t.y - YER.y + UST_PAY + tavUs * (t.z - YER.z)) / tavA, Mathf.Min(1.2f, (Mathf.Abs(u.x - YER.x) + .08f + tavYn * (u.z - YER.z)) / tavYz)); }
+        float UzakGerek(PlayerView p) { if (p == null) return 1; Vector3 t = p.RekabetTepeBul(tavUs); return Mathf.Max((t.y - YER.y + UST_PAY + tavUs * (t.z - YER.z)) / tavA, Mathf.Min(1.2f, (p.RekabetYanBul(YER.x, YER.z, tavYn) + .08f) / tavYz)); }
         Vector3 TopBak(Durus d, Vector3 b) { return top == null || d.topBak <= 0 ? b : Vector3.Lerp(b, top.transform.position + new Vector3(0, -.12f, 1.35f), d.topBak); }   // biraz kameraya doğru: yüz seyirciden kaçmaz
         public static float BAKIS_ACIK = .4f, RAKIP_ACIK = .2f;
         // Kamera: alçak ve sabit bakış; burun buruna gelince yavaşça yaklaşır, tepinmede yer sarsılır (3 cm, .3 sn), arada el
