@@ -104,7 +104,7 @@ namespace BirdieSmash.Game
         }
         // Şapkalar (2026-12-23, `ekran/kisa-sapka-*` dalı, `-bskip sapka`; Game/SapkaAg.cs): 28 şapka kısa saçla ve Sprint saçıyla; dört beden, maskotlar, uzun saçların
         // arkadan görünüşü, baş üstü pozlar, hepsi takılı oyuncunun üçgen toplamı, maç kamerası ve Dolap.
-        static readonly string[] SAPKA_YENI = { "kep", "kep_ters", "bere", "kedi", "kulaklik", "tavsan", "buyucu", "yildiz", "demir", "sovalye", "tac", "kapson", "kemik_buyucu", "mantar", "top_sapka", "dev_tuy", "balkabagi", "cicek_tac", "kurbaga", "tek_boynuz", "hasir", "sombrero", "viking", "noel_sapka", "kirmizi_baslik", "dondurma", "isik_tac", "geyik" };
+        static readonly string[] SAPKA_YENI = { "kep", "kep_ters", "bere", "kedi", "kulaklik", "tavsan", "buyucu", "yildiz", "demir", "sovalye", "tac", "kapson", "kemik_buyucu", "mantar", "top_sapka", "dev_tuy", "balkabagi", "cicek_tac", "kurbaga", "tek_boynuz", "hasir", "sombrero", "viking", "noel_sapka", "kirmizi_baslik", "dondurma", "isik_tac", "geyik", "ayi", "seytan", "boynuz", "hale", "pervane", "tencere", "kaktus", "ordek", "simit", "ufo", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "hayalet", "fes", "kavuk", "cupcake" };
         IEnumerator SapkaFigur(string ad, string mdl, string tip, string sac, string sapka, string klip, float faz, StringBuilder sb, params KeyValuePair<string, Vector3>[] acilar)
         {
             Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("sapka_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sacModel = sac, sapka = sapka };

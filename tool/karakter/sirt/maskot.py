@@ -4,7 +4,7 @@
 import os; os.environ['OMP_NUM_THREADS']='1'
 import sys, json, struct; B0=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,B0)
 from onizle import *; import importlib; from bas import *; from kalip import normal; from multiprocessing import Pool; from PIL import ImageDraw
-PX=int(os.environ.get('PX','150')); MOD=['sapka1','sapka2','sapka3','sapka4','sapka5']
+PX=int(os.environ.get('PX','150')); MOD=['sapka1','sapka2','sapka3','sapka4','sapka5','sapka6','sapka7']
 FN={'yildiz':'yildiz_sapka'}
 def yap(ad):
     u=getattr([m for m in map(importlib.import_module,MOD) if hasattr(m,FN.get(ad,ad))][0],FN.get(ad,ad))(); y='/tmp/_s_%d_'%os.getpid()+ad; u.t.kaydet(y+'.png',y+'_n.png'); u.C,u.Nn=resim(y+'.png'),resim(y+'_n.png'); os.remove(y+'.png'); os.remove(y+'_n.png'); return u

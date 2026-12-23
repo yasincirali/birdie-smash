@@ -4,6 +4,8 @@
 #   baş (pay 0)  : saç şapkanın altında yatar (SacAg kip 1), yalnız bedenin farkı eklenir
 #   saç (pay 1)  : bant ve kulak: takılı saçın o yöndeki yüksekliği de eklenir, bant saçın içinden geçmez
 #   halka (pay 2): taç: saç yüksekliğinin çevre ortalaması eklenir, halka yuvarlak kalır
+#   çarşaf (pay 3): baş gibi; yalnız Tüycük'te bedenin farkı çevre boyunca ortalanır (2026-12-23)
+#   sert (pay 4)  : tencere, fes, kavuk, kek: başın 68° enine göre kalıp olarak büyür, biçimi hiç değişmez
 # Katı parça (kulak, boynuz, taş) çapasıyla birlikte kayar, biçimi bozulmaz.
 #   python3 bas.py → Resources/karakter/aks/sapka_beden.bytes
 import os, sys, struct, functools, numpy as np
@@ -56,7 +58,7 @@ def _sac_tablo(X, R):   # köşelerden yön tablosu: gözün en yükseği, boşl
 def _kutu(H, n=2):   # C# ile aynı 1-2-1 süzgeç
     for _ in range(n): H = (np.roll(H, 1, 1) + 2 * H + np.roll(H, -1, 1)) / 4; Q = np.vstack([H[:1], H, H[-1:]]); H = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
     return H
-ACIK = set("kedi kulaklik tavsan seytan tac hale simit ufo geyik isik_tac cicek_tac tek_boynuz".split()); TEPE = set("kaktus ordek hediye_sapka kardan_sapka cam_agaci orumcek kurbaga fes".split()); TAM = set("sovalye demir ayi kapson hayalet balkabagi kirmizi_baslik".split())
+ACIK = set("kedi kulaklik tavsan seytan tac hale simit ufo geyik isik_tac cicek_tac tek_boynuz".split()); TEPE = set("kaktus ordek hediye_sapka kardan_sapka cam_agaci orumcek kurbaga".split()); TAM = set("sovalye demir ayi kapson hayalet balkabagi kirmizi_baslik".split())
 YATAR = set("kisa yan kazima mullet orgu kut_bob dalgali perde kase iki_orgu kivircik geriye".split())
 def sac_sec(sac, sp):   # SacAg.Sec: (ağ, kip, Sprint parçası görünür)
     if sac == 'kel': return None, 0, False
@@ -81,7 +83,13 @@ def sac_yuk(sac, sp, t):
 def halka(H): return np.repeat((.5 * H.mean(1) + .5 * H.max(1))[:, None], A_, 1)
 def uydurb(V, cap, W, t, H):
     """V: Sprint ölçüsünde köşeler; W (n, 3+): 1. sütun saç payı, 2. sütun halka payı; cap: None ya da çapa"""
-    R = bas_yuzey(t); q = (V if cap is None else cap[None]) - MER; r = np.maximum(np.linalg.norm(q, axis=1), 1e-9); d = q / r[:, None]; w = W if cap is None else W[:1]; k = ornekb(R, d) - ornekb(S0, d) + ornekb(H, d) * w[:, 1] + ornekb(halka(H), d) * w[:, 2]; return V + d * k[:, None] + [0, bas_dy(t), 0]
+    R = bas_yuzey(t); q = (V if cap is None else cap[None]) - MER; r = np.maximum(np.linalg.norm(q, axis=1), 1e-9); d = q / r[:, None]; w = W if cap is None else W[:1]; k = ornekb(R, d) - ornekb(S0, d) + ornekb(H, d) * w[:, 1] + ornekb(halka(H), d) * w[:, 2]; 
+    if W.shape[1] > 4 and (W[:, 3:5] > 0).any():
+        F = halka(R - S0); k = np.where((w[:, 3] > 0) & (t == 'tuycuk'), ornekb(F, d), k)      # çarşaf Tüycük'te çepeçevre aynı genişler, yoksa sırtı açılır
+        if (W[:, 4] > 0).all():
+            o = 1 + ornekb(F, SERT) * SERT[0] / .98 + (.05 if t == 'oyuncak_uzun' else 0); return V * [o, 1, o] + [0, ornekb(F, np.array([0, 1., 0])) + bas_dy(t) + (.22 if t.startswith('hamambocegi') else 0 if t in INSAN or t == 'tuycuk' else .06), 0]      # göz kapakları ve gözler açıkta kalsın diye maskotta biraz yukarıda. sert: kalıp olarak büyür
+    return V + d * k[:, None] + [0, bas_dy(t), 0]
+SERT = np.array([np.sin(np.radians(68)), np.cos(np.radians(68)), 0])
 TUYCUK_KISA = {'balkabagi': .62, 'kirmizi_baslik': .65, 'kapson': .65}      # Tüycük'ün başı gövdesidir: başı tümden örten üç başlık gözlerin üstünde biter, omuz yakası (y < -.66) takılmaz (SapkaAg.Yap ile aynı)
 def kisalt(sp, t, V):
     k = TUYCUK_KISA.get(sp) if t == 'tuycuk' else None; return V if k is None or V is None else np.where(np.arange(3) == 1, .72 + (V - .72) * k, V)

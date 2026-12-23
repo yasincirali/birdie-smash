@@ -108,12 +108,14 @@ namespace BirdieSmash.Game
         static Mesh Yap(SirtKalip k, Bas b, string beden, SacAg.Secim sac, bool sprintSac, string id)
         {
             int n = k.n; bool insan = beden.StartsWith("oyuncak"); float[] h = null, hh = null; if (insan && (sprintSac || SacAg.Yeni(sac.aks))) { h = SacYuk(sac.aks, sac.sapka, sprintSac, beden, b); hh = Halka(h); }
+            // 2026-12-23: çarşafta (pay 3) Tüycük'ün baş farkı çevre boyunca ortalanır, yoksa sırtı açılır; sert şapka (pay 4: tencere, fes, kavuk, kek) başın 68° enine göre kalıp olarak büyür, biçimi değişmez
+            float[] rh = null; float olcek = 1, kay = 0; for (int i = 0; i < n && rh == null; i++) if (k.kemik[i * 4] >= 3) { rh = new float[R0.Length]; for (int j = 0; j < rh.Length; j++) rh[j] = b.R[j] - R0[j]; rh = Halka(rh); float s68 = Mathf.Sin(68 * Mathf.Deg2Rad); olcek = 1 + Ornek(rh, new Vector3(s68, Mathf.Cos(68 * Mathf.Deg2Rad), 0)) * s68 / .98f + (beden == "oyuncak_uzun" ? .05f : 0); kay = Ornek(rh, Vector3.up) + (beden.StartsWith("hamambocegi") ? .22f : insan || beden == "tuycuk" ? 0 : .06f); }   // kay: göz kapakları ve gözler açıkta kalsın
             var v = new Vector3[n]; var nr = new Vector3[n]; var uv = new Vector2[n]; var alt = new Vector3(0, b.dy, 0); float ks = Kisa(id, beden);
             for (int i = 0; i < n; i++)
             {
                 var p = SirtAg.V(k.v, i); int c = k.capaNo[i], pay = k.kemik[i * 4]; var q = c == 255 ? p : SirtAg.V(k.capa, c); if (ks < 1) { p.y = .72f + (p.y - .72f) * ks; q.y = .72f + (q.y - .72f) * ks; } var d = (q - MER) / Mathf.Max(1e-6f, (q - MER).magnitude);   // çapalı parça bütün olarak kayar
-                float e = Ornek(b.R, d) - Ornek(R0, d); if (h != null && pay == 1) e += Ornek(h, d); else if (h != null && pay == 2) e += Ornek(hh, d);
-                v[i] = p + d * e + alt; nr[i] = SirtAg.V(k.nr, i).normalized; if (ks < 1) { nr[i].y /= ks; nr[i] = nr[i].normalized; } uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]);
+                float e = pay == 3 && beden == "tuycuk" ? Ornek(rh, d) : Ornek(b.R, d) - Ornek(R0, d); if (h != null && pay == 1) e += Ornek(h, d); else if (h != null && pay == 2) e += Ornek(hh, d);
+                v[i] = (pay == 4 ? new Vector3(p.x * olcek, p.y + kay, p.z * olcek) : p + d * e) + alt; nr[i] = SirtAg.V(k.nr, i).normalized; if (ks < 1) { nr[i].y /= ks; nr[i] = nr[i].normalized; } uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]);
             }
             var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; var uc = k.ucgen; if (ks < 1 && id != "balkabagi") { uc = (int[])uc.Clone(); for (int i = 0; i < uc.Length; i += 3) if (SirtAg.V(k.v, uc[i]).y <= -.66f && SirtAg.V(k.v, uc[i + 1]).y <= -.66f && SirtAg.V(k.v, uc[i + 2]).y <= -.66f) uc[i + 1] = uc[i + 2] = uc[i]; }
             SirtAg.AltAg(m, uc, k.boyali * 3 < k.ucgen.Length ? k.boyali : 0); m.RecalculateTangents(); m.RecalculateBounds(); return m;
