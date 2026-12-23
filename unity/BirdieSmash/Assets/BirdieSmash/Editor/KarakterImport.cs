@@ -46,7 +46,7 @@ namespace BirdieSmash.EditorTools
         // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
         // 36 (2026-12-23, Güçlü ve Uzun gözü): göz yuvası duvarı, iris deliği tıkacı, kapak kenarında iki yüzlü şeritler (goz_insan.py).
         // 37 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik), tek ağlı Güçlü ve Uzun'da çene ile boyun arası (GidiYumusat);
-        public override uint GetVersion() { return 39; }
+        public override uint GetVersion() { return 64; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
