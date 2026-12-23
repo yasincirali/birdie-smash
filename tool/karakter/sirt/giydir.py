@@ -28,4 +28,5 @@ def poz(u, t, f, dug=None, ek=None):
     m = model(t); W, T, UV, _ = _birlestir(u); V, N, D = dinlenme(u, t); M0 = cerceve(t)[0]; f0 = m.idle; ek = {} if ek is None else ek; n = len(KEMIK); M = np.zeros((W.shape[1], 4, 4))
     for i, b in enumerate(KEMIK): M[i] = ek.get(b, np.eye(4)) @ kemik(m, b, f) @ np.linalg.inv(kemik(m, b, f0)) @ M0
     for i in range(n, W.shape[1]): M[i] = M[0] if dug is None or i - n not in dug else dug[i - n]
+    if getattr(u, 'bacak', 0): M[n], M[n + 1] = [ek.get(b, np.eye(4)) @ kemik(m, b, f) @ np.linalg.inv(kemik(m, b, f0)) @ M0 for b in ('thigh_l', 'thigh_r')]
     A = np.einsum('ij,jkl->ikl', W, M); X = np.einsum('ikl,il->ik', A[:, :3, :3], V) + A[:, :3, 3]; Q = np.einsum('ikl,il->ik', A[:, :3, :3], N / (cerceve(t)[1] ** 2)); return X, Q / np.maximum(np.linalg.norm(Q, axis=1)[:, None], 1e-12), UV, T[:, ::-1], None
