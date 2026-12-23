@@ -114,17 +114,26 @@ namespace BirdieSmash.Game
             {
                 var wh = RB_AD[i].Split('x'); int w = int.Parse(wh[0]), h = int.Parse(wh[1]); Guvenli.ust = RB_UST[i]; Guvenli.alt = RB_ALT[i]; Guvenli.sol = Guvenli.sag = 0; yield return Boyut(w, h);
                 Ayar.dil = "tr"; RekabetBasamak(0); yield return RekabetSayfa(ui, af, "cevir", .3f, "rb_" + RB_AD[i] + "_siradaki"); yield return RekabetSayfa(ui, af, "t_zipla", 1.3f, "rb_" + RB_AD[i] + "_zipla");
+                if (i == 0 || i == 5 || i >= 9) yield return RekabetSayfa(ui, af, "t_kap", 1.35f, "rb_" + RB_AD[i] + "_kap");
                 Ayar.ilerleme = usta; yield return RekabetSayfa(ui, af, "capraz", 2.2f, "rb_" + RB_AD[i] + "_usta");
                 Ayar.KOZ[Kozmetik.SAPKA] = "sombrero"; RekabetBasamak(4); yield return RekabetSayfa(ui, af, "yaklas", 2.6f, "rb_" + RB_AD[i] + "_sapka"); if (s0 == null) Ayar.KOZ.Remove(Kozmetik.SAPKA); else Ayar.KOZ[Kozmetik.SAPKA] = s0;
                 if (i == 0 || i == 5) { Ayar.dil = "de"; Ayar.ilerleme = usta; yield return RekabetSayfa(ui, af, "gozum", 1.4f, "rb_" + RB_AD[i] + "_de"); Ayar.dil = "tr"; }
-                if (i == 1 || i == 5) foreach (var mdl in new[] { "kedi", "tuycuk" }) { if (!Ayar.ModelVar(mdl)) continue; Ayar.model = mdl; RekabetBasamak(1); yield return RekabetSayfa(ui, af, "yaklas", 2.6f, "rb_" + RB_AD[i] + "_" + mdl); Ayar.model = m0; }
+                if (i == 1 || i == 5) foreach (var mdl in new[] { "kedi", "tuycuk" }) { if (!Ayar.ModelVar(mdl)) continue; Ayar.model = mdl; RekabetBasamak(1); yield return RekabetSayfa(ui, af, "yaklas", 2.6f, "rb_" + RB_AD[i] + "_" + mdl); yield return RekabetSayfa(ui, af, "t_dokun", 1.5f, "rb_" + RB_AD[i] + "_" + mdl + "_dokun"); Ayar.model = m0; }
             }
-            // tüy topun payı: aynı sayfa, topla ve topsuz (yazılım çizimi; yalnız oran anlamlı)
+            // yük: aynı sayfa telefon pikselinde (yazılım çizimi; yalnız oran anlamlı). "ikisi yok" = 2026-12-22 sahnesinin yükü.
             Guvenli.ust = 62 * 3; Guvenli.alt = 34 * 3; RekabetBasamak(0); yield return Boyut(1206, 2622); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); af.TaniDt = -1; yield return Bekle(30);
-            foreach (bool acik in new[] { true, false, true, false })
+            var yuk = new float[4]; const int N = 30;
+            for (int tekrar = 0; tekrar < 2; tekrar++) for (int d = 0; d < 4; d++)
             {
-                var tp = af.transform.Find("tuytop_afis"); if (tp != null) tp.gameObject.SetActive(acik); yield return Bekle(4); float t0 = Time.realtimeSinceStartup; const int N = 30; for (int k = 0; k < N; k++) yield return null;
-                rap.AppendLine("rekabet kare · tüy top " + (acik ? "var" : "yok") + " · " + ((Time.realtimeSinceStartup - t0) / N * 1000).ToString("F1") + " ms (CI yazılım çizimi)"); if (acik) yield return Cek("rb_3x_top");
+                var tp = af.transform.Find("tuytop_afis"); if (tp != null) tp.gameObject.SetActive((d & 1) == 0); UiKok.TaniIsikKapali = (d & 2) != 0; ui.Kirlet(); yield return Bekle(12); if (tp != null) tp.gameObject.SetActive((d & 1) == 0); yield return Bekle(4);
+                float t0 = Time.realtimeSinceStartup; for (int k = 0; k < N; k++) yield return null; yuk[d] += (Time.realtimeSinceStartup - t0) / N * 500; if (tekrar == 0) yield return Cek("rb_3x_" + new[] { "tam", "topsuz", "isiksiz", "ikisi_yok" }[d]);
+            }
+            UiKok.TaniIsikKapali = false; rap.AppendLine("rekabet yük · kare: top+ışık " + yuk[0].ToString("F1") + " ms, yalnız ışık " + yuk[1].ToString("F1") + ", yalnız top " + yuk[2].ToString("F1") + ", ikisi yok " + yuk[3].ToString("F1") + " · artış %" + ((yuk[0] / Mathf.Max(.01f, yuk[3]) - 1) * 100).ToString("F0") + " (CI yazılım çizimi)");
+            // işlemci: iki figürün pozu, atışmada ve topa uzanırken
+            foreach (var j in new[] { "capraz", "t_kap" })
+            {
+                var sw = new System.Diagnostics.Stopwatch(); double top = 0, en = 0; int say = 0; af.TaniDt = 0; for (int q = 0; q < 4; q++) { af.Rek.Oynat(j, q % 2 == 0); for (int k = 0; k < 150; k++) { sw.Restart(); af.TaniAdim(1 / 60f); double ms = sw.Elapsed.TotalMilliseconds; top += ms; say++; if (ms > en) en = ms; } }
+                rap.AppendLine("rekabet süre · " + j + " " + (top / say).ToString("F3") + " ms ort, " + en.ToString("F3") + " ms en uzun (CI işlemcisi)"); af.TaniDt = -1;
             }
             { var tp = af.transform.Find("tuytop_afis"); if (tp != null) tp.gameObject.SetActive(true); }
             Ayar.reduce = true; ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30); yield return Cek("rb_3x_azalt"); rap.AppendLine("rekabet azalt · afiş kamera " + (af.Ciziyor ? "ÇİZİYOR (beklenen: durgun)" : "durgun"));
