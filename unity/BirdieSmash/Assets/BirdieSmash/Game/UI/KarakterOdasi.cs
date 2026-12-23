@@ -490,7 +490,7 @@ namespace BirdieSmash.Game
                         root.sfx.Yukselt(); Yerel.Hap("tick"); ustKirli = true; UstKur();
                     }
                     modelAday = null; Ayar.model = id; Ayar.KaydetSonra(); DenemeSil(); root.ModelDegisti(); karAlt = KarGecerli(id == "oyuncak" ? KAR_TIP : karAlt); KarakterOdakAyarla(); Tik(); SoyunmaGovdeKur(true);
-                }, alt);
+                }, alt, true);
                 if (alt != null) { modelAltL[i] = ci.Q<Label>(className: "dugme-alt"); modelCi[i] = ci; }
                 ci.style.flexBasis = new StyleLength(new Length(40, LengthUnit.Percent)); m.Add(ci);
             }

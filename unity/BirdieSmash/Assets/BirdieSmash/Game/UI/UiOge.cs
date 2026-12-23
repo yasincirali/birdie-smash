@@ -150,7 +150,7 @@ namespace BirdieSmash.Game
         // Elle kurulan simge düğmesi (ok, büyüt, oynat) ortak ikincil yüzeyi alsın (2026-12-22 düğme sistemi).
         void IkincilYuzey(VisualElement d) { Doku(d, Ikonlar.JoleCam); d.AddToClassList("dugme--cam"); }
         // Seçim çipi: seçili olan ✓ ile de okunur (renk körlüğü); dokununca hafif titreşim (HTML/IMGUI Chip ile aynı).
-        VisualElement Cip(string t, bool secili, Action a, string alt = null)
+        VisualElement Cip(string t, bool secili, Action a, string alt = null, bool sar = false)
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("cip"); if (secili) d.AddToClassList("cip--secili");
             // 2026-11-30 (yasin, Profil › Unvan görseli: "butonlar hala standart hale gelememiş, ayrışma olmamalı"): seçim çipi de
@@ -161,10 +161,13 @@ namespace BirdieSmash.Game
             var ic = new VisualElement(); ic.AddToClassList("cip-ic"); ic.pickingMode = PickingMode.Ignore; d.Add(ic);
             if (secili) { var tk = Ikon(Ikonlar.Tik, 16, KOYU); tk.AddToClassList("cip-tik"); ic.Add(tk); }   // 2026-11-07: seçili dili turuncu çerçeve + ✓ (krem dolgu kalktı); segment sekmesinde ✓ gizli (USS); 2026-11-22 Stadyum Pop: sarı dolgu üstünde mürekkep ✓
             var yz = new VisualElement(); yz.AddToClassList("cip-yazilar"); yz.pickingMode = PickingMode.Ignore; ic.Add(yz);
-            yz.Add(Yazi(t, 14, "dugme-yazi")); if (!string.IsNullOrEmpty(alt)) yz.Add(Yazi(alt, 12, "dugme-alt"));   // 2026-11-29 (fikir 22:06 #4): 11,5 basamak dışı ve HIG 11 alt sınırına yapışıktı → 12
+            var ty = Yazi(t, 14, "dugme-yazi"); yz.Add(ty); if (!string.IsNullOrEmpty(alt)) yz.Add(Yazi(alt, 12, "dugme-alt"));
+            // 2026-12-23 (r709/r716 iPad Dolap: "Erkek Hamamböceği" 103>72, "Bu görünüşü kaydet" 100>72): dar sütunda iki sözcüklü ad
+            // tek satıra 11 pt'de de sığmıyordu. sar: ad sözcük arasından iki satıra iner, sözcük bölünmez (gerekirse SozcukSigdir küçültür).
+            if (sar) { ty.style.whiteSpace = WhiteSpace.Normal; ty.style.flexShrink = 1f; ty.style.unityTextAlign = TextAnchor.MiddleCenter; SozcukSigdir(ty); }   // 2026-11-29 (fikir 22:06 #4): 11,5 basamak dışı ve HIG 11 alt sınırına yapışıktı → 12
             if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); Olcum.Dugme("cip_" + L.Kaynak(t), null); a(); }));
             Erisim.Etiket(d, string.IsNullOrEmpty(alt) ? t : t + ", " + alt, "dugme", secili, a == null);
-            Sigdir(d); return d;
+            Sigdir(d, .7f, sar ? new[] { "dugme-alt" } : null); return d;
         }
         // Çipin seçili hâlini yerinde yazar (çerçeve sınıfı, ✓, erişim durumu); sayfa kurulmadan aç/kapa için (2026-11-22, fikir 12:06 #6).
         void CipDurum(VisualElement d, bool secili)
@@ -273,10 +276,10 @@ namespace BirdieSmash.Game
         // boyuttan değil), çip genişliği yazıdan değil satırdan geldiği için GeometryChanged döngüye girmez.
         // 2026-11-07 dar çip kuralı (yasin "yap", arayüz cilası): her çipte etiket ve alt yazı tek satır; sığmazsa küçülür
         // (11 pt altına inmez). Cip() bunu kendisi çağırır; ikinci çağrı (eski çağıranlar) bir şey eklemez.
-        void Sigdir(VisualElement d, float minOran = .7f)
+        void Sigdir(VisualElement d, float minOran = .7f, string[] siniflar = null)
         {
             if (d.ClassListContains("sigdir")) return; d.AddToClassList("sigdir");
-            foreach (var sinif in new[] { "dugme-yazi", "dugme-alt" })
+            foreach (var sinif in siniflar ?? new[] { "dugme-yazi", "dugme-alt" })
             {
                 var l = d.Q<Label>(null, sinif); if (l == null) continue;
                 l.style.whiteSpace = WhiteSpace.NoWrap; l.style.flexShrink = 0f; float taban = l.style.fontSize.value.value;
