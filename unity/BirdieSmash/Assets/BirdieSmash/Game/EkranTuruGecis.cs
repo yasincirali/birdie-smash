@@ -38,20 +38,20 @@ namespace BirdieSmash.Game
         }
         IEnumerator GecisTuru()
         {
-            var koz0 = new Dictionary<string, string>(Ayar.KOZ); int t0 = Ayar.target; Ayar.antrenman = true; iz = null; temas = null; GameRoot.TekrarZorla = true; gcNo = 0; Ayar.target = 11;
-            foreach (var h in new[] { "kadin|geriye|noel_sapka|ayi_pelerin|kilim|pullu_kusak|paten", "kedi|sprint|kep|top_tupu|yok|yok|yok" })
+            var koz0 = new Dictionary<string, string>(Ayar.KOZ); int t0 = Ayar.target; string m0 = Ayar.model; Ayar.antrenman = true; iz = null; temas = null; GameRoot.TekrarZorla = true; gcNo = 0; Ayar.target = 11;
+            foreach (var h in new[] { "kadin|geriye|noel_sapka|ayi_pelerin|kilim|pullu_kusak|paten", "kedi|sprint|kep|top_tupu|yok|yok|yok", "bocek|sprint|yok|yok|kurabiye|yok|yok" })
             {
-                var p = h.Split('|'); string[] K = { Kozmetik.TIP, Kozmetik.SAC, Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK }; for (int i = 0; i < K.Length; i++) Ayar.KOZ[K[i]] = p[i];
+                var p = h.Split('|'); Ayar.model = p[0] == "kedi" ? "kedi" : p[0] == "bocek" ? "hamambocegi" : "oyuncak"; string[] K = { Kozmetik.TIP, Kozmetik.SAC, Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK }; for (int i = 0; i < K.Length; i++) Ayar.KOZ[K[i]] = p[i];
                 gcAd = "gecis_" + p[0]; adim = gcAd; root.ModelDegisti(); GameRoot.TurTohum = 4242; SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; gcAc = true; StartCoroutine(GecisKaydi());
                 yield return Bekle(90); var gor = new HashSet<string>(); float r0 = Time.realtimeSinceStartup;
                 while (!root.TekrarAktif && root.match != null && !root.match.matchDone && Time.realtimeSinceStartup - r0 < 300) { TekrarAvi(gor); yield return null; }
                 rap.AppendLine("gecis " + gcAd + " tekrar " + (root.TekrarAktif ? "açıldı" : "açılmadı")); SabitDt = .05f; r0 = Time.realtimeSinceStartup;
                 { int q = 0; while (root.TekrarAktif && Time.realtimeSinceStartup - r0 < 260) { yield return null; if (++q % 9 == 5 && root.TekrarAktif) yield return HakemKare(gcAd + "_tekrar" + (q / 9)); } } yield return Bekle(8);
-                r0 = Time.realtimeSinceStartup; while (root.match != null && !root.match.matchDone && Time.realtimeSinceStartup - r0 < 240) { var M = root.match; if (M.sc[0] < 10) M.sc[0] = 10; M.sc[1] = 3; M.op.stun = 1; if (root.TekrarAktif) root.TekrarAtla(); yield return null; }
-                rap.AppendLine("gecis " + gcAd + " maç bitti " + (root.match != null && root.match.matchDone)); r0 = Time.realtimeSinceStartup; yield return Bekle(90);
+                r0 = Time.realtimeSinceStartup; while (root.TekrarAktif && Time.realtimeSinceStartup - r0 < 60) { root.TekrarAtla(); yield return null; } yield return Bekle(40); { var M = root.match; if (M != null) { M.sc[0] = 11; M.sc[1] = 7; M.matchDone = true; M.between = true; M.betweenT = 1.4f; } }
+                rap.AppendLine("gecis " + gcAd + " maç bitti " + (root.match != null && root.match.matchDone)); r0 = Time.realtimeSinceStartup; for (int q = 0; q < 400 && root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - r0 < 200; q++) { yield return new WaitForEndOfFrame(); if (q % 12 == 0 && q < 132) { var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply(); GcYaz(t, gcAd + "_son" + (q / 12).ToString("00")); Destroy(t); } yield return null; } rap.AppendLine("gecis " + gcAd + " son ekran " + root.ekran); yield return Bekle(20);
                 botAcik = false; SabitDt = 0; root.AnaMenu(); yield return Bekle(12); gcAc = false; yield return Bekle(3); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             }
-            GameRoot.TekrarZorla = false; GameRoot.TurTohum = 0; Ayar.target = t0; Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value;
+            GameRoot.TekrarZorla = false; GameRoot.TurTohum = 0; Ayar.target = t0; Ayar.model = m0; Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value;
         }
     }
 }
