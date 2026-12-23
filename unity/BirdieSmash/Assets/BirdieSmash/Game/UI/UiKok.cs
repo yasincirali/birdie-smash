@@ -98,7 +98,7 @@ namespace BirdieSmash.Game
             kok.RegisterCallback<TransitionRunEvent>(e => Kalite.Hareket(), TrickleDown.TrickleDown);
             zemin = kok.Q<VisualElement>("zemin"); alan = kok.Q<VisualElement>("alan"); ust = kok.Q<VisualElement>("ust"); icerik = kok.Q<VisualElement>("icerik");
             ust.schedule.Execute(PortreIsit).Every(300);   // Dolap açıkken bugünkü portreyi durgun anda ısıtır (aşağıda)
-            sayfa = kok.Q<VisualElement>("sayfa"); sekmeCubugu = kok.Q<VisualElement>("sekmeler"); ReklamKur(kok.Q<VisualElement>("reklam")); altKatman = kok.Q<VisualElement>("alt-katman"); kalkan = kok.Q<VisualElement>("kalkan");
+            sayfa = kok.Q<VisualElement>("sayfa"); sekmeCubugu = kok.Q<VisualElement>("sekmeler"); CubukBoyIzle(); ReklamKur(kok.Q<VisualElement>("reklam")); altKatman = kok.Q<VisualElement>("alt-katman"); kalkan = kok.Q<VisualElement>("kalkan");
             // 2026-10-26 Yayın Gecesi: gövde yazı tipi (2026-10-29 Tüycükler: Nunito; eskisi Barlow; Resources/fonts, OFL). Sınıf kuralları (menu_stil.uss) kalın ve başlık
             // dosyalarını seçer; kökteki satır içi değer, USS çözülemezse ya da tema yoksa da gövde yazısına düşülsün diye.
             var barlow = Resources.Load<Font>("fonts/Nunito-SemiBold");
@@ -147,8 +147,8 @@ namespace BirdieSmash.Game
             if (!temaFontVar) TemaFontOku();
             float k = Ayar.MenuYaziK; if (Mathf.Abs(k - K) > .001f || sonDil != Ayar.dil) { K = k; sonDil = Ayar.dil; L.YedekKur(doc.panelSettings); HepsiniKur(); KurSol(); }
             if (Ayar.reduce != sonReduce) { sonReduce = Ayar.reduce; kok.EnableInClassList("az-hareket", sonReduce); }
-            GuvenliAlan();
-            if (root.afis != null) root.afis.Dondur = gez.AcikAltSayfa != null;   // alt sayfa afişi örter: dans/nefes durur (Afis.Dondur)
+            GuvenliAlan(); if (gez.sekme == Sekme.Oyna) AfisIzle();
+            if (root.afis != null) root.afis.Dondur = gez.AcikAltSayfa != null || AfisDisarida;   // alt sayfa afişi örter: dans/nefes durur (Afis.Dondur)
             var hud = root.HudKatman; float o = hud != null ? hud.PerdeOrtu : 0; bool pv = hud != null && hud.PerdeVar;
             if (Mathf.Abs(o - sonOrtu) > .01f || (o == 0 && sonOrtu != 0)) { sonOrtu = o; kok.style.opacity = 1 - o; }
             PerdeKaymaUygula(hud);   // 2026-10-27 perde v2: içerik solarken 12 pt aşağı (yalnız translate)
@@ -868,8 +868,17 @@ namespace BirdieSmash.Game
             // Konsept 03 çubuğu tam genişlik zemin; eski yüzen kapsülün "ev çizgisinin 20 pt üstünde dur" dış payı kalmıştı.
             // Zemin artık ekranın dibine iner, simgeler ev çizgisinin üstünde kalır (alt iç pay = USS 4 + güvenli alan).
             if (sekmeCubugu == null) return; sekmeCubugu.style.marginBottom = 0f;
-            sekmeCubugu.style.paddingBottom = altBosluk > 0 ? 4f + altBosluk : (StyleLength)StyleKeyword.Null;
-        }   // 2026-11-23 (yasin "biraz daha aşağı"): kapsülün altı ana ekran çizgisinin hemen üstünde (iPhone 34 pt güvenli alanda 12 pt); daha aşağısı çizginin hareket alanına girer, dokunuş sistemle çakışır. 2026-11-26 (yasin "alt barı biraz yukarı alabiliriz", Dolap'ta): 8 pt yukarı, 34 pt alanda 20 pt; ev çizgisi olmayan cihazda en az 12
+            sekmeCubugu.style.paddingBottom = altBosluk > 0 ? CubukAltIc(altBosluk) : (StyleLength)StyleKeyword.Null;
+        }
+        // 2026-12-23 (yasin IMG_1972, iPhone 16 Pro: "alt menü navbar garip duruyor"): alt iç pay 4 + güvenli alanın tamamıydı (16 Pro'da 38
+        // nokta); tuşların altında 41 pt çizgili boşluk kalıyor, tuşlar yukarıda asılı, çubuk 109 pt'ydi. Ev çizgisinin hareket alanı
+        // güvenli alanın alt yarısı: pay artık güvenli alanın %55'i, en az 18 (16 Pro'da 19, iPad'de 18), güvenli alanı olmayan cihazda USS'teki 4.
+        // Ev çizgisi alttan 8–13 pt arasında: tuşun alt kenarı ondan en az 5 pt yukarıda biter (koordinatör, 19:40); çubuk ~89 pt. Değer tek yerden: CubukAltIc ve çubuğun gerçek boyu CubukBoy.
+        // r905 levhası: iPad'de (güvenli alan 20) %55 = 11 pt, ev çizgisine (alttan 8–13 pt) değiyordu: en az 18 pt.
+        public static float CubukAltIc(float guvenliAlt) { return guvenliAlt > 0 ? Mathf.Max(18f, Mathf.Round(guvenliAlt * .55f)) : 4f; }
+        // Sekme çubuğunun panel birimiyle gerçek yüksekliği (görünmüyorsa 0). Çubuğun üstüne oturması gereken sahneler ve sayfalar buradan okur.
+        public static float CubukBoy { get; private set; }
+        void CubukBoyIzle() { if (sekmeCubugu == null) return; sekmeCubugu.RegisterCallback<GeometryChangedEvent>(e => { float h = sekmeCubugu.resolvedStyle.display == DisplayStyle.None ? 0 : sekmeCubugu.layout.height; if (!float.IsNaN(h)) CubukBoy = h; }); }   // 2026-11-23 (yasin "biraz daha aşağı"): kapsülün altı ana ekran çizgisinin hemen üstünde (iPhone 34 pt güvenli alanda 12 pt); daha aşağısı çizginin hareket alanına girer, dokunuş sistemle çakışır. 2026-11-26 (yasin "alt barı biraz yukarı alabiliriz", Dolap'ta): 8 pt yukarı, 34 pt alanda 20 pt; ev çizgisi olmayan cihazda en az 12
         // 2026-11-30 (yasin, yakın çekim: "navigation tabbar merkeze ortalanmamış, tam merkezde olmalı ikonlar"): alt iç pay burada 0'a
         // çekiliyordu (eski tam genişlik bandın ev çizgisi dolgusundan kalma), üst pay 6 kalıyordu; simgeler çubuğun ve sarı hapın
         // ortasından 3 pt aşağıdaydı. İç pay artık yalnız USS'ten, üstte ve altta eşit.
@@ -1091,7 +1100,7 @@ namespace BirdieSmash.Game
             // 2026-12-22 rekabet sahnesi: arkadan öne iki renkli zemin (senin limonun, rakibin orkidesi), figürler.
             // 2026-12-23 (yasin): VS yazısının yerinde ağır dönen 3B tüy top; figürlerle aynı dokuda çizilir (Game/AfisTop.cs).
             afisZemin = new VisualElement(); afisZemin.AddToClassList("afis-zemin"); afisZemin.pickingMode = PickingMode.Ignore; afisZemin.generateVisualContent += RekabetZeminCiz; zemin.Add(afisZemin);
-            afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.ScaleAndCrop }; afisImg.AddToClassList("afis"); afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
+            afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.StretchToFill, usageHints = UsageHints.DynamicTransform }; afisImg.AddToClassList("afis"); afisZemin.usageHints = UsageHints.DynamicTransform; ayUst = float.NaN; ayKay = 0; afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
             // 2026-11-07 stüdyo incelemesi (AD3): koyu sekmelerde (Kariyer, Dolap, Atölye, Profil, tam sayfalar) dünya hiç yoktu,
             // şablon hissinin ana kaynağıydı. Oyna'nın güneşinin soluk bir kesiti üst şeridin arkasından batar: aynı doku, sabit
             // (dönmez, hareket yok), %20 opak; yazılar sekme başlığından sonra başladığı için kontrast değişmez. Yeni asset yok.

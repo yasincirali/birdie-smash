@@ -553,7 +553,6 @@
 .isik-sag { position: absolute; right: -120px; top: -80px; width: 300px; height: 300px; }
 .afis { position: absolute; left: 0; right: 0; top: 8%; height: 54%; }
 .afis-zemin { position: absolute; left: 0; right: 0; top: 0; height: 40%; }
-.buyuk-yazi .afis { opacity: 0.45; }
 .oyna-sahne { min-height: 290px; }   /* 2026-12-23: ilk yerleşim değeri; sonra ekrandan hesaplanır (UI/Duyarli.cs SahneBoyu) */   /* 2026-12-22 rekabet sahnesi: figürler büyüsün; Maça başla ve iki mod kartı 390 × 845'te hâlâ ilk ekranda */
 .oyna-sahne--bos { min-height: 140px; }   /* ilk açılış: afiş yok */
 .buyuk-yazi .oyna-sahne { min-height: 60px; }
@@ -2120,3 +2119,8 @@
 .ust-serit--sar { flex-wrap: wrap; }
 .ust-serit--sar .ust-sol { flex-shrink: 0; flex-grow: 1; }
 .ust-serit--sar .tuy-hap { margin-left: auto; }
+/* 2026-12-23 (yasin IMG_1972, iPhone 16 Pro: "alt menü navbar garip duruyor"): seçili sarı tuş 2 pt aşağıda ve 2 pt kısaydı, öteki
+   tuşlarla aynı hizada durmuyordu. Beş tuşun dış kutusu aynı (üst, alt, boy); basılı görünüş yalnız dokuda (sarı tuşun kalınlığı ince).
+   Alt iç pay UiKok.CubukAltIc'te (güvenli alanın %55'i). Sayfa dibindeki solma: UiOge.AltSolma. */
+.sekme-cubugu--tus .sekme--secili, .sekme-cubugu--tus .sekme--secili:active, .kisa .sekme-cubugu--tus .sekme--secili { margin-top: 0; padding: 7px 0 9px 0; }
+.sayfa-solma { height: 28px; }

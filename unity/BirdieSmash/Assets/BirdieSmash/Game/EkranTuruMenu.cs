@@ -41,31 +41,59 @@ namespace BirdieSmash.Game
                 new Vector4(440, 956, 62, 34), new Vector4(744, 1133, 24, 20), new Vector4(768, 1024, 20, 0), new Vector4(820, 1180, 24, 20),
                 new Vector4(1024, 1366, 24, 20) };
             var sekmeler = new[] { Sekme.Oyna, Sekme.Kariyer, Sekme.Soyunma, Sekme.Atolye, Sekme.Profil };
-            Ayar.dil = "tr"; int mbKare = 0, mbSorun = 0, mbBoy = 0; var mbSorunlu = new System.Text.StringBuilder();
-            foreach (var b in boylar)
+            // 2026-12-23 (yasin IMG_1972, iPhone 16 Pro, Sv 27, Şampiyon yolu): ilerlemiş oyuncunun sayfaları yeni oyuncununkinden uzun
+            // (Şampiyon yolu kartı, 40 bin Tüy, dolu Profil). Her boy iki oyuncu hâliyle ve iki dilde: Türkçe ve en uzun dil Malayca
+            // (dil dosyalarında toplam yazı en uzun). Kare adı: yeni oyuncu + tr eski adla (karşılaştırma), öteki hâller _ileri / _ms eki.
+            int mbKare = 0, mbSorun = 0, mbBoy = 0; var mbSorunlu = new System.Text.StringBuilder(); var ozet = new System.Text.StringBuilder();
+            var pYeni = p; var pIleri = IleriOyuncu();
+            foreach (var durum in new[] { "", "_ileri" })
             {
-                int bw = (int)b.x, bh = (int)b.y; Guvenli.test = true; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.sol = 0; Guvenli.sag = 0;
-                yield return Boyut(bw, bh); string bk = bw + "x" + bh;
-                if (Screen.width != bw || Screen.height != bh) { rap.AppendLine("menü boyu " + bk + ": pencere istenen boyda açılmadı, atlandı"); continue; }
-                mbBoy++; int bs = 0;
-                foreach (var s in sekmeler)
+                if (durum == "") { Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; }
+                else { Ayar.ilerleme = pIleri; g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = 40071; }
+                rap.AppendLine("menu oyuncu" + (durum == "" ? " yeni" : " ileri") + ": sv " + g.Seviye() + ", " + Ayar.YolAd + " " + Ayar.ilerleme.Usta + ", Tüy " + g.eko.tuy);
+                foreach (var dl in new[] { "tr", "ms" })
                 {
-                    string ad = "mn_" + s.ToString().ToLowerInvariant() + "_" + bk; yield return SekmeKare(ad, ui, s);
-                    int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); mbKare++; mbSorun += n; bs += n;
+                    Ayar.dil = dl; ui.Kirlet(); string ek = durum + (dl == "tr" ? "" : "_" + dl); bool ana = ek == "";
+                    int hKare = 0, hSorun = 0; var hSorunlu = new System.Text.StringBuilder();
+                    foreach (var b in boylar)
+                    {
+                        int bw = (int)b.x, bh = (int)b.y; Guvenli.test = true; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.sol = 0; Guvenli.sag = 0;
+                        yield return Boyut(bw, bh); string bk = bw + "x" + bh;
+                        if (Screen.width != bw || Screen.height != bh) { rap.AppendLine("menü boyu " + bk + ": pencere istenen boyda açılmadı, atlandı"); continue; }
+                        if (ana) mbBoy++; int bs = 0;
+                        rap.AppendLine("sekme çubuğu " + bk + ek + " · boy " + UiKok.CubukBoy.ToString("F1") + " · alt iç pay " + UiKok.CubukAltIc(b.w).ToString("F0"));
+                        foreach (var s in sekmeler)
+                        {
+                            string ad = "mn_" + s.ToString().ToLowerInvariant() + "_" + bk + ek; yield return SekmeKare(ad, ui, s);
+                            int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); bs += n; hKare++;
+                        }
+                        if (ana)
+                        {
+                            // 2026-12-23 Dolap > Yüz (1024'te "Aksesuar yok" kartı uyarısı, yüz ürünleri turu): kategori her boyda denetlenir
+                            ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10); ui.KategoriGec(UiKok.KAR_TEN); yield return Bekle(20); yield return Cek("mn_dolap_yuz_" + bk);
+                            { int n; rap.AppendLine(ui.TasmaDenetimi("mn_dolap_yuz_" + bk, out n)); bs += n; hKare++; }
+                            ui.KategoriGec(UiKok.KAR_TIP); yield return Bekle(5);
+                            ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(12); yield return Cek("mn_profil_kol_" + bk);
+                            { int n; rap.AppendLine(ui.TasmaDenetimi("mn_profil_kol_" + bk, out n)); bs += n; hKare++; }
+                        }
+                        if (bs > 0) hSorunlu.Append(" " + bk + ":" + bs); hSorun += bs;
+                        ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
+                    }
+                    if (ana) { mbKare += hKare; mbSorun += hSorun; mbSorunlu.Append(hSorunlu); }
+                    else ozet.AppendLine("menü boyları özet" + ek + " · " + hKare + " kare · " + hSorun + " sorun" + (hSorun > 0 ? " ·" + hSorunlu : ""));
                 }
-                // 2026-12-23 Dolap > Yüz (1024'te "Aksesuar yok" kartı uyarısı, yüz ürünleri turu): kategori her boyda denetlenir
-                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10); ui.KategoriGec(UiKok.KAR_TEN); yield return Bekle(20); yield return Cek("mn_dolap_yuz_" + bk);
-                { int n; rap.AppendLine(ui.TasmaDenetimi("mn_dolap_yuz_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
-                ui.KategoriGec(UiKok.KAR_TIP); yield return Bekle(5);
-                ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(12); yield return Cek("mn_profil_kol_" + bk);
-                { int n; rap.AppendLine(ui.TasmaDenetimi("mn_profil_kol_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
-                if (bs > 0) mbSorunlu.Append(" " + bk + ":" + bs);
-                ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
             }
+            Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; Ayar.dil = "tr"; ui.Kirlet();
             // 2026-12-23 3× kare: iPhone 16 Pro'nun gerçek pikseli (1206 × 2622, güvenli alan 62/34 pt = 186/102 piksel). Turun öteki
             // kareleri 1 piksel/pt; ince kenarlar (tuş ışığı, çubuk dokusu) telefondaki gibi yalnız bu karede görünür. Denetim yok.
             Guvenli.test = true; Guvenli.ust = 186; Guvenli.alt = 102; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut(1206, 2622);
             if (Screen.width == 1206 && Screen.height == 2622) foreach (var s3 in new[] { Sekme.Oyna, Sekme.Kariyer }) yield return SekmeKare("mn_" + s3.ToString().ToLowerInvariant() + "_402x874_3x", ui, s3);
+            if (Screen.width == 1206 && Screen.height == 2622)
+            {   // telefondaki kareyle (IMG_1972) aynı hâl: ilerlemiş oyuncu, 3×
+                Ayar.ilerleme = pIleri; g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = 40071; ui.Kirlet();
+                foreach (var s3 in sekmeler) yield return SekmeKare("mn_" + s3.ToString().ToLowerInvariant() + "_402x874_3x_ileri", ui, s3);
+                Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; ui.Kirlet();
+            }
             else rap.AppendLine("3× kare: pencere 1206x2622 açılmadı");
             // 2026-12-23 sarı tuş denetimi (müzik turu r813): Ayarlar açıkken dil değişince menü yeniden kurulur; Ayarlar'da sarı tuş olmamalı,
             // Kariyer'e geçince tek sarı tuş (Kariyer). Sonra dil geri, Oyna.
@@ -77,6 +105,7 @@ namespace BirdieSmash.Game
             Ayar.dil = "tr"; ui.SekmeAc(Sekme.Oyna); yield return Bekle(15); rap.AppendLine("sarı tuş · tr, Oyna: " + ui.SariTusSay + " (beklenen 1)");
             Guvenli.test = false;
             rap.AppendLine("menü boyları özet · " + mbBoy + " boy · " + mbKare + " kare · " + mbSorun + " sorun" + (mbSorun > 0 ? " ·" + mbSorunlu : ""));
+            rap.Append(ozet.ToString());
             yield return Boyut(390, 845);
             foreach (var dl in new[] { "en", "ja", "th", "da" })
             {
@@ -107,6 +136,13 @@ namespace BirdieSmash.Game
             if (rozGor0 < 0) PlayerPrefs.DeleteKey("tuytop_rozet_gorulen"); else PlayerPrefs.SetInt("tuytop_rozet_gorulen", rozGor0);
             if (dolGor0 < 0) PlayerPrefs.DeleteKey("tuytop_dolap_gorulen_sv"); else PlayerPrefs.SetInt("tuytop_dolap_gorulen_sv", dolGor0);
             yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
+        }
+        // İlerlemiş oyuncu (yasin'in telefonundaki hâl, IMG_1972): bütün turlar bitmiş, Şampiyon yolunda 159 basamak, 60 maç.
+        static Ilerleme IleriOyuncu()
+        {
+            var pi = new Ilerleme(); pi.Ad = "Yasin"; for (int i = 0; i < 60; i++) pi.MacSay(3);
+            for (int t = 0; t < KariyerVeri.Turlar.Length && t < pi.tur.Length; t++) if (KariyerVeri.Turlar[t].Var) for (int b = 0; b < KariyerVeri.BASAMAK; b++) pi.tur[t][b] = Ilerleme.KAZAN | Ilerleme.GOREV | Ilerleme.FARK;
+            for (int i = 0; i < 159; i++) pi.UstaIlerle(); return pi;
         }
         IEnumerator SekmeKare(string ad, UiKok ui, Sekme s)
         {
