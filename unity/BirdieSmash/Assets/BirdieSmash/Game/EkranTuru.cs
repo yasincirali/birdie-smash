@@ -67,6 +67,7 @@ namespace BirdieSmash.Game
             // Bekçi: ana döngü takılırsa nerede takıldığını günlükten görmek için 10 sn'de bir kare sayısı ve son adım.
             var bekci = new System.Threading.Thread(() => { for (int i = 0; i < 300; i++) { System.Threading.Thread.Sleep(10000); Debug.Log("EkranTuru bekçi: kare " + kare + " adım " + adim); } }); bekci.IsBackground = true; bekci.Start();
             GameRoot.geriKapali = true; UiKok.OdulAnlariKapali = true; L.EksikTopla = true; yield return null; root = FindFirstObjectByType<GameRoot>(); Debug.Log("EkranTuru GameRoot " + (root != null));
+            if (kip == "gorev") { yield return Cek("00_ilk_kare"); yield return GorevBoy(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // deneme: maç servis şeridi, görev satırı
             if (kip == "kordaj") { yield return KordajTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-14: rakip raketi ölçümü (Game/EkranTuruKordaj.cs)
             if (kip == "tekrar") { yield return TekrarTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: görsel sonuç kartı, anlık tekrar, patron girişi (Game/EkranTuruTekrar.cs)
             if (kip == "spin") { yield return SpinTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: üç file vuruşu maç içinden (Game/EkranTuruSpin.cs)
