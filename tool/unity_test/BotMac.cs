@@ -1526,7 +1526,7 @@ static class BotMac
         // "yuz:<bıyık>" sahipliği, kayıtlı seçimi, hedefi ve online kartı yeni yuvada geçerli. Saçın üstüne oturan şapka (sacli) için her saçta tepe var.
         {
             var BI = Kozmetik.Liste(Kozmetik.BIYIK); var YZ = Kozmetik.Liste(Kozmetik.YUZ);
-            if (BI.Length != 11 || BI[0].id != "yok" || BI[0].fiyat != 0) Fail("bıyık: ilki 'yok' ücretsiz, 10 bıyık (4 eski + 6 Court Pop): " + BI.Length);
+            if (BI.Length != 10 || BI[0].id != "yok" || BI[0].fiyat != 0) Fail("bıyık: ilki 'yok' ücretsiz, 9 bıyık (3 eski + 6 Court Pop): " + BI.Length);
             foreach (var o in BI.Skip(1)) { if (YZ.Any(yz1 => yz1.id == o.id)) Fail("bıyık iki kategoride: " + o.id); if (o.varlik == "ozel" && AksTur(o.id) != 0) Fail("bıyık ağı: " + o.id); if (o.fiyat <= 0 || o.fiyat > 2500 || o.sv < 2 || o.paket != null) Fail("bıyık fiyat/kapı: " + o.id); }
             foreach (var id in new[] { "biyik", "krema_biyik", "tuy_biyik" })
             {
