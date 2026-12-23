@@ -27,6 +27,25 @@ namespace BirdieSmash.Game
             rap.AppendLine("desen " + ad + " · " + desen + " · çizim " + cizim + " · üçgen " + ucgen + uyari); Destroy(g); yield return null;
         }
 
+        // Yasin 23 Aralık: "tüm boyutlardaki telefonlarda düzgün gözükmeli". Oyna'daki yakın figür ve Dolap karoları: küçük, orta, büyük telefon,
+        // iPad ve gerçek telefon pikseli (1206 × 2622; kırmızı kazak onun ekran görüntüsündeki seçim).
+        IEnumerator DesenEkranlar(UiKok ui)
+        {
+            string d0 = Ayar.GORUNUM["desen"], r0 = Ayar.gear.renk; int w0 = Screen.width, h0 = Screen.height;
+            foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(440, 956), new Vector2Int(1024, 1366), new Vector2Int(1206, 2622) })
+            {
+                yield return Boyut(b.x, b.y); string bk = b.x + "x" + b.y;
+                foreach (var q in b.x > 1200 ? new[] { "kazak|kirmizi", "v_kusak|mavi", "k_nefes|beyaz", "amblem|yesil" } : new[] { "kazak|kirmizi" })
+                {
+                    var a = q.Split('|'); Ayar.GORUNUM["desen"] = a[0]; Ayar.gear.renk = a[1]; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(30); yield return Cek("h_oyna_" + bk + "_" + a[0]);
+                }
+                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(15); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(15); ui.DolapTam(true, false); yield return Bekle(25);
+                foreach (var ud in FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 190));
+                yield return Bekle(15); yield return Cek("h_dolap_" + bk); ui.DolapTam(false, false); yield return Bekle(5); root.AnaMenu(); yield return Bekle(5);
+            }
+            yield return Boyut(w0, h0); Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); yield return Bekle(10);
+        }
+
         IEnumerator DesenTuru()
         {
             var ui = root != null ? root.ui : null; yield return Cek("00_ilk_kare"); if (ui == null) yield break; const string MAVI = "#4fb8ff";
@@ -53,6 +72,7 @@ namespace BirdieSmash.Game
                 foreach (var ud in FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 190));
                 yield return Bekle(20); yield return Cek("f_dolap_" + r + "_asagi"); ui.DolapTam(false, false); yield return Bekle(5); root.AnaMenu(); yield return Bekle(10);
             }
+            yield return DesenEkranlar(ui);
             Ayar.target = 21; var ol = gameObject.GetComponent<KareOlcum>(); if (ol == null) ol = gameObject.AddComponent<KareOlcum>();
             foreach (var q in new[] { "duz|mavi", "v_kusak|mavi", "omuz|kirmizi", "yan_serit|beyaz" })
             {
