@@ -1785,7 +1785,7 @@
 /* alt sekme çubuğu: tam genişlik koyu lacivert; seçili sekme limon üst çizgi + beyaz kalın ad (UiKok HepsiniKur) */
 .sekme-cubugu--k3, .kisa .sekme-cubugu--k3 { margin: 0; padding: 4px 4px 4px 4px; border-radius: 0; border-width: 0; border-top-width: 1px; border-bottom-width: 0;
     border-top-color: rgba(255, 255, 255, 0.08); background-color: var(--sekme-zemin); background-image: none; }
-.genis .sekme-cubugu--k3 { width: auto; max-width: none; }
+.genis .sekme-cubugu--k3 { width: auto; max-width: none; align-self: stretch; }   /* 2026-12-22 (r599 820×1180): eski yüzen çubuğun ".genis { align-self: center }" kuralı kalıyordu, genişlik auto + ortalama çubuğu içeriği kadar daraltıyor, flex-basis 0 sekmeler tek simgeye çöküyordu */
 .sekme-cubugu--k3 .sekme, .kisa .sekme-cubugu--k3 .sekme { flex-grow: 1; flex-shrink: 1; flex-basis: 0; width: auto; min-height: 48px; margin: 0 2px; padding: 4px 0 2px 0;
     flex-direction: column; justify-content: center; align-items: center; border-width: 0; border-bottom-width: 0; border-radius: 10px; background-color: rgba(0, 0, 0, 0); }
 .sekme-cubugu--k3 .sekme--secili { background-color: rgba(255, 255, 255, 0.05); }

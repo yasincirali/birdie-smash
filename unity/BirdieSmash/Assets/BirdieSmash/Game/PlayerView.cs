@@ -554,6 +554,7 @@ namespace BirdieSmash.Game
         // Parça kanalları (HTML turParlat): 0 forma, 1 raket (cerceve/grip/tel/tel2), 2 bant, 3 bileklik.
         public readonly List<Renderer>[] kanal = { new List<Renderer>(), new List<Renderer>(), new List<Renderer>(), new List<Renderer>() };
         public Transform Model { get { return model; } }
+        public Transform BasKemik { get { return kHead; } }   // 2026-12-22 menü kahramanı (Kahraman.BasSinirla): baş geriye yatışı yalnız orada sınırlanır
         string modelAdi;
         // Gömülü doku Unity'de malzemeye bağlanmıyor (ekran turu rapor.txt: Rocketbox ten malzemesi siyah, doku yok): gövde ve
         // baş renk dokusu FBX'ten çıkarılıp Resources'a kondu (<model>_govde / <model>_bas.jpg), malzeme adına göre bağlanır.
