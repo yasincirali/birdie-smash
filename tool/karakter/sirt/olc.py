@@ -55,18 +55,28 @@ from beden import _agirlik
 class Eski:   # BSA1: göğse katı bağlı, eski Sirt çerçevesi (boy kısaltması dahil)
     def __init__(s, y, t):
         V, _, _, T, _ = oku2(y); P = np.concatenate([yerel(t, poz(model(t), a, model(t).idle)) for a in beden_parca(model(t)) if not a.endswith(('__bant', '__bilek'))]); k = (abs(P[:, 1]) <= .12) & (abs(P[:, 0]) <= .3); ar = P[k, 2].min(); al = V[:, 1].min(); boy = min(1, .55 * (-ayak(t)) / -al) if al < -.8 else 1.; s.V = V * [1, boy, 1] + [0, 0, ar - .01]; s.T = T
+def kolcer(t):   # Aksesuar.Kol
+    m=model(t); f=m.idle; on,el=kemik(m,'lowerarm_l',f)[:3,3],kemik(m,'hand_l',f)[:3,3]; e=el-on; L=np.linalg.norm(e); e/=L; M,_=cerceve(t); sag=nr(M[:3,0]); d=-sag; d=nr(d-e*(d@e)); yan=np.cross(e,d); o=on+e*L*.5; P=np.concatenate([poz(m,a,f) for a in beden_parca(m) if not a.endswith('__bilek')])-o; z=P@d; k=(abs(P@e)<=.3*L)&(abs(P@yan)<=.45*L)&(z<=.8*L); y=z[k].max(); y=y if .08*L<=y<=.5*L else .22*L
+    R=np.stack([np.cross(e,d),e,d],1); 
+    A=np.eye(4); s=L*1.7; x=np.cross(e,d); A[:3,0]=-x*s; A[:3,1]=e*s; A[:3,2]=d*s; A[:3,3]=o+d*(y+.05*L)+e*.12*L; return A,L
 def olc(a):
     t, ad, kl, dizi = a; m = model(t); K_ = Koru(t); G = gruplar(t); w = cerceve(t)[1]; ku = None
-    if ad.startswith('eski:'): e = Eski(ad[5:], t); Tt = e.T
+    kol = ad.startswith(('kol.', 'eskikol:'))
+    if kol:   # kol eşyası ön kola katı bağlı; kendi kolu ve eli (sol) sayılmaz
+        if ad[0] == 'k': u = urun(ad); o = np.cumsum([0] + [len(p['V']) for p in u.p]); V_ = np.concatenate([p['V'] for p in u.p]); Tt = np.concatenate([p['T'] + k for p, k in zip(u.p, o)])
+        else: V_, _, _, Tt, _ = oku2(ad[8:])
+        A = np.linalg.inv(kemik(m, 'lowerarm_l', m.idle)) @ kolcer(t)[0]; G = {g: [(a_, E[_agirlik(m, a_, lambda b: b.endswith('_l') and any(x in b for x in EL + ('arm', 'clavicle')))[E].max(1) < .02]) for a_, E in L] for g, L in G.items()}; G = {g: [x for x in L if len(x[1])] for g, L in G.items()}; G = {g: L for g, L in G.items() if L}
+    elif ad.startswith('eski:'): e = Eski(ad[5:], t); Tt = e.T
     else:
-        u = urun(ad); ku = Kumas(u, t) if u.dugum is not None else None; o = np.cumsum([0] + [len(p['T']) for p in u.p]); sec = [0] if ku else [i for i, p in enumerate(u.p) if p['cap'] is not None]
+        u = urun(ad); ku = Kumas(u, t) if u.dugum is not None else None; o = np.cumsum([0] + [len(p['T']) for p in u.p]); sec = [0] if ku else [i for i, p in enumerate(u.p) if p['cap'] is not None] or list(range(len(u.p)))
         if u.id == 'ruh_pelerin': sec = [0, 6]
     out = []
     for c in kl:
         if ku: K = ku.kemikler(c['first'], K_(c['first'])); ku.basla(K); [ku.adim(K, 1 / 30) for _ in range(12)]
         for f in range(c['first'], c['last'] + 1):
             D = K_(f)
-            if ad.startswith('eski:'): M = kemik(m, 'spine_03', f) @ np.linalg.inv(kemik(m, 'spine_03', m.idle)) @ cerceve(t)[0]; X = e.V @ M[:3, :3].T + M[:3, 3]; P = X[Tt]
+            if kol: M = D.get('lowerarm_l', np.eye(4)) @ kemik(m, 'lowerarm_l', f) @ A; P = (V_ @ M[:3, :3].T + M[:3, 3])[Tt]
+            elif ad.startswith('eski:'): M = kemik(m, 'spine_03', f) @ np.linalg.inv(kemik(m, 'spine_03', m.idle)) @ cerceve(t)[0]; X = e.V @ M[:3, :3].T + M[:3, 3]; P = X[Tt]
             else:
                 dug = None
                 if ku: K = ku.kemikler(f, D); ku.adim(K, 1 / 30); dug = ku.donusum(K)
@@ -81,7 +91,7 @@ def urun(ad):
     return _U[ad]
 ESIK = .5
 if __name__ == '__main__':
-    t = sys.argv[1]; kl = model(t).klip.meta['clips']; adim = int(os.environ.get('N', '1')); kl = kl[::adim]; [urun(a) for a in sys.argv[2:] if not a.startswith('eski:')]
+    t = sys.argv[1]; kl = model(t).klip.meta['clips']; adim = int(os.environ.get('N', '1')); kl = kl[::adim]; [urun(a) for a in sys.argv[2:] if not a.startswith('eski')]
     with Pool(int(os.environ.get("IS", "4"))) as P:
         for ad in sys.argv[2:]:
             R = sum(P.map(olc, [(t, ad, [c], 0) for c in kl], 1), []); n = len(R); g = {k: [(r[k], c, f) for c, f, r in R if r.get(k, 0) > ESIK] for k in ('gövde', 'bacak', 'kol', 'el', 'raket', 'baş')}

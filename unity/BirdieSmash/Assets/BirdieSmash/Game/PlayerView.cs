@@ -384,7 +384,7 @@ namespace BirdieSmash.Game
                 // hale oval kaldı ve kalp çerçevenin dışında ikinci bir halka gibi göründü. Hale biçimden sonra kurulur.
                 if (isinRenk.HasValue && kafa != null) IsinKur(isinRenk.Value);
                 if (anim != null && anim["idle"] != null) Sample("idle", 0, null, 0, 1);
-                Calibrate(); AltKatmanKur(); if (!hakem) BasKur();
+                var yon0 = model.localRotation; Calibrate(); AltKatmanKur(); if (!hakem) BasKur();
                 // 2026-11-14: hazır ağlı saç (karakter.json sac_model[].aks) şapkasızken kafaya takılır; şapkayla Varyant kısa kesimi açar
                 // 2026-12-22: tel dokulu saçlar (s_*) SacAg ile; şapkanın altında kısalır ya da başa yatar. İnsan başına göre modellendi: maskotta takılmaz.
                 var sc = hakem || modelAd != "oyuncak" ? new SacAg.Secim() : SacAg.Sec(gor.sacModel, gor.sapka); System.Action<Transform> yeniSac = null;
@@ -400,11 +400,15 @@ namespace BirdieSmash.Game
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
                 if (!hakem) BakisKur(modelAd); yuzRnd = new System.Random(GetInstanceID());
-                if (!hakem && Aksesuar.Var(gor.sirt)) { sirtKok = Aksesuar.Sirt(model, Vector3.up, gor.sirt, PrefabAdi); sirtHar = sirtKok != null ? sirtKok.GetComponent<SirtHareket>() : null; }
+                // 2026-12-23: sırt ve bel ürünleri FBX'in kendi dikliğinde modellendi (tool/karakter/sirt). Calibrate modeli ayak-baş doğrusuna göre ~10°
+                // geri yatırır; çerçeve dünya dikliğinden alınınca ürün gövdeye göre öne eğik kalıyor, askılar ve etekler önde formaya gömülüyordu.
+                var govdeDik = yaw.rotation * (model.localRotation * Quaternion.Inverse(yon0)) * Vector3.up;
+                if (!hakem && Aksesuar.Var(gor.sirt)) { sirtKok = Aksesuar.Sirt(model, SirtAg.Var(gor.sirt) ? govdeDik : Vector3.up, gor.sirt, PrefabAdi); sirtHar = sirtKok != null ? sirtKok.GetComponent<SirtHareket>() : null; }
                 if (!hakem && Aksesuar.Var(gor.kol)) kolKok = Aksesuar.Kol(model, Vector3.up, gor.kol);
-                if (!hakem && Aksesuar.Var(gor.bel)) Aksesuar.Bel(model, Vector3.up, gor.bel);
+                if (!hakem && Aksesuar.Var(gor.bel)) Aksesuar.Bel(model, SirtAg.Var(gor.bel) ? govdeDik : Vector3.up, gor.bel, PrefabAdi);
                 else if (hv != null) { var ky = Aksesuar.Bel(model, Vector3.up, hv.aks + "_kuyruk"); if (ky != null) ky.gameObject.AddComponent<PelerinSalinim>().Kuyruk(); }   // kuyruk bel eşyasıyla aynı yerde: bel eşyası takılıyken yok; yay 2026-11-15
                 if (!hakem && Aksesuar.Var(gor.ayak)) ayakKok = Aksesuar.Ayak(model, Vector3.up, gor.ayak, modelAdi);
+                else if (!hakem && AcikAyk != null && SirtAg.Var("ayk_" + AcikAyk)) ayakKok = Aksesuar.Ayak(model, Vector3.up, "ayk_" + AcikAyk, modelAdi, gor.ayakkabi);   // 2026-12-23: dört ekipman ayakkabısı da dokulu ağdan (klasik FBX'te)
                 if (!hakem && kThigh.Count > 0)
                 {   // ayak kilidi: boşta pozunda (taban y=0'da) bilek yüksekliği
                     ZincirKur(); bilek0 = new float[2];
