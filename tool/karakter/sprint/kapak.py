@@ -203,7 +203,10 @@ def kapa(P, yan, c, cl=None):
         # çıkar; ikisi -14°'de buluşur. Kenarda koyu kirpik şeridi. Küreden taşan iris ve parıltı kapak geçtikçe kürenin içine çekilir.
         mer, r = g['merkez'], g['r']; idx = KABUK[yan]; NF, NR_ = 28, 10; per = (NF + 1) * (NR_ + 1)
         bul = -14; ue = 95 + c * (bul - 95); le = -95 + cl * (bul + 95); kal = 7 * min(1, max(c, cl) * 4)
-        for kat, (rr, a0, a1) in enumerate(((KR, 95, ue), (KR + .014, ue + kal, ue), (KR, -95, le), (KR + .014, le - kal * .6, le))):
+        # Hamamböceğinin göz küresi başın önünden taşar, akı arkaya kadar sarar (-180°…163°): yan ve 3/4 bakışta kapalı kapağın arkasında
+        # (alt arka) beyaz üçgen kalıyordu (r720, 2026-12-23). Kapandıkça kabuğun gizli ucu da arkaya uzar; dinlenmede yine sıfır genişlik.
+        ua0, la0 = (95 + 70 * min(1, c * 1.5), -95 - 85 * min(1, cl * 1.5)) if tur == 'hamam' else (95, -95)
+        for kat, (rr, a0, a1) in enumerate(((KR, ua0, ue), (KR + .014, ue + kal, ue), (KR, la0, le), (KR + .014, le - kal * .6, le))):
             for i in range(NF + 1):
                 fi = math.radians(-88 + 176 * i / NF)
                 for j in range(NR_ + 1):
