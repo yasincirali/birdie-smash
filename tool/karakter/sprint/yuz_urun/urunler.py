@@ -99,14 +99,15 @@ def tuy(u, Q, W, dis, HN=12, K=5, kivrim=.18, mat=None, r=None):   # gerçek kaz
     u.boru(M - N * .0001, lambda a: ((.0011 * (1 - .8 * a),) * 2), duz('#e8d9b4', .4), HN, 5, ham=True)
 
 @urun
-def tuy_biyik():   # Tüy bıyık: tüy topunun gerçek kaz tüylerinden iki yana açılan bıyık, ortada mantarı ve yeşil şeridi
-    u = Urun(6); u.kat = 'ust'
+def tuy_biyik():   # Tüy bıyık: iri kaz tüylerinden gür palabıyık; burnun altından iki yana dökülür, kat kat biner, uçları yukarı kıvrılır (2026-12-23 yeniden)
+    u = Urun(6); u.kat = 'ust'; R_ = ('#ffffff', '#eef5ff', '#fff8ea')
     for s in (1, -1):
-        for i, (x, y, h, W) in enumerate(((.050, .7405, .0060, .0068), (.062, .7510, .0085, .0076), (.055, .7680, .0062, .0068))):
-            o = yz(s * .003, .7530 + .0018 * (i - 1), .0050); b = yz(s * x * .45, .7530 + (y - .7530) * .30, h); c = yz(s * x * .8, .7530 + (y - .7530) * .72, h * 1.05); e = yz(s * x, y + .0025, h * 1.0 + .002); tuy(u, [o, b, c, e], W, nrm(nor(s * x * .6, .745) + [0, .15 * (i - 1), 0]))
-    o = yz(0, .7530, .0010); a = np.linspace(0, 1, 7); K = 18; ph = np.arange(K) * 2 * np.pi / K; u.capa = o; M = np.array([nrm(np.cross([0, 1, 0], nor(0, .753))), [0, 1, 0], nor(0, .753)]); OV = lambda g, q: o + np.stack([g * np.sin(ph), g * np.cos(ph), np.full(K, q)], -1) @ M
-    X = [OV(g, q) for g, q in ((.0080, -.004), (.0084, .0030), (.0082, .0056), (.0070, .0080), (.0046, .0096), (.0020, .0103))]; u.ag(X, None, True, duz('#f3ead6', .3), (o + nor(0, .753) * .0105, (0, 0)), ters=True)
-    X = [OV(g, q) for g, q in ((.0082, .0014), (.0090, .0020), (.0090, .0042), (.0082, .0048))]; u.ag(X, None, True, duz('#1f9d63', .4), ters=True); u.capa = None
+        for P, h, W, kr, e in ((((-.0030, .7550), (.017, .7545), (.034, .7570), (.0480, .7700)), (.0030, .0062, .0060, .0062), .0092, 1, .5),    # arkadan öne dört kat
+                               (((-.0040, .7550), (.021, .7480), (.044, .7480), (.0610, .7680)), (.0040, .0088, .0080, .0080), .0104, 0, .25),
+                               (((-.0040, .7550), (.018, .7430), (.042, .7385), (.0640, .7550)), (.0050, .0112, .0096, .0080), .0104, 2, -.05),
+                               (((-.0040, .7560), (.008, .7480), (.022, .7420), (.0370, .7425)), (.0060, .0140, .0135, .0112), .0098, 0, .1),
+                               (((-.0030, .7565), (.003, .7500), (.009, .7435), (.0175, .7375)), (.0080, .0160, .0158, .0130), .0082, 1, 0.)):
+            Q = [yz(s * x, y, q) for (x, y), q in zip(P, h)]; tuy(u, Q, W, nrm(nor(s * P[2][0] * .75, P[2][1]) + np.array([0, e, 0])), HN=11, K=5, mat=doku(R_[kr], .22), kivrim=.24)
     return u
 
 # ---- gözlükler: çerçeve düzlemi yüzün önünde, yana doğru başın çevresini izler; saplar yüzeyi izleyip kulağın üstünden arkasına iner ----
