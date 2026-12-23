@@ -649,6 +649,14 @@ namespace BirdieSmash.Game
                     for (int i = 0; i < t.Length; i++) t[i] = r.ReadUInt16();
                     tris.Add(t); mats[a] = Mat(c, .2f);
                 }
+                // Yazım sırasında karşılıklı yüzleri birbirini götüren köşede normal sıfır kalıyor (paten, kanvas, roket; 2026-12-23, r836). Işıkta tanımsız
+                // renk veriyor, parlama süzgeci onu yayınca ayağın çevresi simsiyah bir leke oluyordu: normal, köşenin yüzlerinden kurulur.
+                for (int i = 0; i < n; i++)
+                {
+                    if (nr[i].sqrMagnitude > 1e-6f) continue; Vector3 en = Vector3.zero;
+                    foreach (var t in tris) for (int j = 0; j < t.Length; j += 3) if (t[j] == i || t[j + 1] == i || t[j + 2] == i) { var y = Vector3.Cross(v[t[j + 1]] - v[t[j]], v[t[j + 2]] - v[t[j]]); if (y.sqrMagnitude > en.sqrMagnitude) en = y; }
+                    float b0 = en.magnitude; nr[i] = b0 > 0 ? en / b0 : Vector3.up;   // en büyük yüz: ortalama yine sıfırlanırdı
+                }
                 // iki yüz: pelerinler tek düzlem, şapka içi de görünür olabilir (IkiYuz ile aynı kural, alt ağ başına). Ayakkabı (tur 4) kapalı
                 // hacimdir ve sarımı dışa bakar (ayakkabi.py): tek yüz, yarı üçgen. Bilek çevresinde y .55'i aşan ağ konçludur: Ayak baldıra bağlar.
                 bool tek = h.tur == 4; var vv = new List<Vector3>(v); var nn = new List<Vector3>(nr);
