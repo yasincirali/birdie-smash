@@ -194,8 +194,8 @@ namespace BirdieSmash.Core
         // topta gövdesi, sağ çizgideki yüksek topta raketi ekrandan taşıyordu. Kamera yalnız böyle anlarda, gerektiği kadar yana kayar
         // (dönmez: çizgiler ve yön duygusu yerinde kalır), oyuncu ortaya dönünce geri gelir. Kortun içindeki oyunda hiç kıpırdamaz.
         // Gereken yer şu andan ve oyuncunun topla buluşacağı noktadan çıkar; hareket yaylıdır (tau sn), hızı sınırlı. Sayılar: tool/unity_test/YanOlc.cs.
-        public const float GOVDE = .5f, KENAR = .06f;                 // gövdenin yarım eni (m), ekran kenarında kalan pay (genişliğin payı)
-        public const float YAN_AZAMI = 1.1f, YAN_HIZ = 1.3f, YAN_TAU = .3f, YAN_ONGORU = 1.6f;
+        public const float GOVDE = .5f, KENAR = .1f;                 // gövdenin yarım eni (m), ekran kenarında kalan pay (genişliğin payı)
+        public const float YAN_AZAMI = 1.4f, YAN_HIZ = 1.4f, YAN_TAU = .28f, YAN_ONGORU = 1.6f;
         // Noktanın kadrajda kalması için kameranın olması gereken x aralığı (dünya, m): x − pay … x + pay.
         static void Aralik(Kamera c, float egim, float yakin, float x, float y, float z, float yari, ref float az, ref float cok)
         {
