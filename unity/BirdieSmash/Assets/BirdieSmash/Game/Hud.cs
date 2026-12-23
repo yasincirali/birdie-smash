@@ -944,9 +944,12 @@ namespace BirdieSmash.Game
                 for (int i = 0; i < sMetin.Count; i++)
                 {
                     // ilk satır kalın: Öğretici dönemde servis satırı, sonrasında şeridin tek konusu (mesaj ya da görev)
-                    var f = Sigdir(i == 0 ? st0 : st, sMetin[i], enW); var sz = f.CalcSize(Ic(sMetin[i]));
+                    // 2026-12-23 (rekabet turu, 320×568 İngilizce: "Missions: …" en küçük boyda da sığmayıp kutudan ve ekrandan taşıyordu):
+                    // küçülme tabana vurur da sığmazsa satır aynı boyda sözcük arasından sarar, yükseklik CalcHeight ile (SigdirSar).
+                    var f = SigdirSar(i == 0 ? st0 : st, sMetin[i], enW); var ic = Ic(sMetin[i]); var sz = f.CalcSize(ic);
+                    if (f.wordWrap) sz = new Vector2(enW, f.CalcHeight(ic, enW));
                     sWW = Mathf.Max(sWW, Mathf.Min(sz.x, enW)); sHH += sz.y; sBoy.Add(sz.y);
-                    sStil.Add(new GUIStyle(f) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Overflow });
+                    sStil.Add(new GUIStyle(f) { alignment = TextAnchor.MiddleCenter, wordWrap = f.wordWrap, clipping = f.wordWrap ? TextClipping.Clip : TextClipping.Overflow });
                 }
                 sWW += 24 * u;
             }

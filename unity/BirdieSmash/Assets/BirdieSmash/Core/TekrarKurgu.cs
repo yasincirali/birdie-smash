@@ -19,6 +19,14 @@ namespace BirdieSmash.Core
 {
     public static class TekrarKurgu
     {
+        // Hangi sayıdan sonra tekrar gelir (2026-12-23, yasin: "Bu pozisyon tekrarlarını da biraz azaltabiliriz"). Önce maçta 3 tekrar ve en az 3 sayı
+        // ara vardı, uzun ralli araya uymuyordu; kısa maçta arka arkaya sayılarda tekrar çıkabiliyordu. Maç başına sayım: TekrarOlc.cs `say`.
+        public const int RALLI = 12, ARA = 6;                                  // RALLI: uzun ralli sayılan vuruş; ARA: iki tekrar arasında en az sayı
+        public static int Tavan(int hedef) { return hedef <= 11 ? 1 : 2; }     // 5, 7 ve 11 sayılık maçta 1; 15 ve 21 sayılıkta 2
+        // sayiNo: maçta oynanan toplam sayı; sonSayi: son tekrarın sayısı (yoksa çok küçük); olan: bu maçta gösterilen tekrar
+        public static bool Olur(bool smac, int ralli, int hedef, int olan, int sayiNo, int sonSayi)
+        { return (smac || ralli >= RALLI) && olan < Tavan(hedef) && sayiNo - sonSayi >= ARA; }
+
         public struct V
         {
             public float x, y, z; public V(float a, float b, float c) { x = a; y = b; z = c; }
