@@ -77,6 +77,16 @@ def yumusak(V, T, b, pay=.03):
     from scipy.spatial import cKDTree
     u = np.clip(1 - cKDTree(V[b]).query(V)[0] / pay, 0, 1); return u * u * (3 - 2 * u)
 
+def uc(V, T, W, ek=540):
+    from scipy.spatial import cKDTree
+    _, wl = np.unique(np.round(V / BOY, 5), axis=0, return_inverse=True); wl = wl.ravel(); C = wl[T]
+    lab = sp.csgraph.connected_components(sp.coo_matrix((np.ones(2 * len(C)), (np.r_[C[:, 0], C[:, 0]], np.r_[C[:, 1], C[:, 2]])), shape=(wl.max() + 1,) * 2), directed=False)[1][wl]
+    bo = np.bincount(lab); y = np.nonzero(bo[lab] == ek)[0]; t = T[bo[lab[T[:, 0]]] == bo.max()]
+    if not len(y): return W, 0
+    A = V[t]; n = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; m = A.mean(1); ds, j = cKDTree(m).query(V[y], 4)
+    d = np.median(((V[y][:, None] - m[j]) * n[j]).sum(2), 1); u = np.clip((-d - .001) / .002, 0, 1) * (ds[:, 0] < .02); u = u * u * (3 - 2 * u); d_, q = cKDTree(V[np.unique(t)]).query(V[y], 4); q = np.unique(t)[q]; w = 1 / np.maximum(d_, 1e-4) ** 2
+    Y = (W[q] * (w / w.sum(1, keepdims=True))[..., None]).sum(1); Z = W[y] * (1 - u)[:, None] + Y * u[:, None]; o = np.argsort(-Z, 1)[:, 4:]; np.put_along_axis(Z, o, 0, 1); W = W.copy(); W[y] = Z / Z.sum(1, keepdims=True); return W, int((u > .01).sum())
+
 if __name__ == '__main__':
     src, ag, out, rap = sys.argv[1:5]; GUC = float(sys.argv[5]) if len(sys.argv) > 5 else GUC; ham = open(src, 'rb').read(); L, bas, son, H = oku(ham)
     O = next(d for d in L if d.ad == b'Objects').cocuk; BG = [ozler(c) for c in next(d for d in L if d.ad == b'Connections').cocuk]; ust = {}; [ust.setdefault(c[1], []).append(c[2]) for c in BG]
@@ -97,6 +107,8 @@ if __name__ == '__main__':
     # boyunda basamak çıkar (r936). Ortak pay boyna geçer: altta omurga + boyun, üstte boyun + baş kalır.
     ob = [j for j in range(len(CL)) if j not in (hb, bb)]; dg = d & (kal > 1e-6); dg = yumusak(X, np.array(T), dg); o_ = W2[:, ob].sum(1); m = np.minimum(o_, W2[:, hb]) * dg
     W2[:, bb] += 2 * m; W2[:, hb] -= m; W2[:, ob] *= ((o_ - m) / np.maximum(o_, 1e-9))[:, None]
+    # Yakanın içe kıvrılan ucu derinin 4-8 mm altında; deriden ayrı döndüğü için dört kemikle pozda deriden dışarı çıkıyordu (r951). Uç, üstündeki derinin ağırlığını alır.
+    W2, R['yaka_ucu'] = uc(X, np.array(T), W2)
     for j, c in enumerate(CL):
         if np.array_equal(W2[:, j], W[:, j]): continue
         i = np.nonzero(W2[:, j] > 1e-6)[0]; dizi_yaz(bir(c, b'Indexes'), i); dizi_yaz(bir(c, b'Weights'), W2[i, j]); R.setdefault('kemik', []).append(AD[j])
