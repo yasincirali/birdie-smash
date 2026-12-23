@@ -51,6 +51,7 @@ def yaz(ad):
     if sat:
         D = deri_agirlik(u.dugum[0], .55); oo = np.argsort(-D, 1)[:, :2]; qq = np.take_along_axis(D, oo, 1); qq /= qq.sum(1, keepdims=True); b += f32(u.dugum) + oo.astype(np.uint8).tobytes() + f32(qq)
     if kn: b += f32(u.kanat.get('kok') or {1: (.075, -.06, -.375), 2: (0, -.50, -.47), 3: (.040, -.13, -.40)}[kn])
+    # Buradaki %35 yalnız geçicidir: dışa aktardıktan sonra "python3 sade_denetle.py --yaz <ad>" görünüşe göre ölçüp yeniden kurar (2026-12-23).
     S = [sade(V, q, W, int(len(q) * .35)) for q in (T[:by], T[by:]) if len(q)]; sb = len(S[0]) if by else 0; S = np.concatenate(S); b += struct.pack('<H', len(S)) + S.astype('<u2').tobytes()      # uzaktaki rakip için seyrek üçgen listesi
     if ay or sp: b += struct.pack('<HHB', by, sb, round(getattr(u, 'parlak', .22) * 255)); assert sp or abs(V[:, 0]).max() < 1, u.id
     assert abs(U - np.clip(U, 0, 1)).max() < 1e-3, (u.id, U.min(), U.max())
