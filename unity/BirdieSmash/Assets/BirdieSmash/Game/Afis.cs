@@ -136,7 +136,7 @@ namespace BirdieSmash.Game
                 if (ben != null) ben.Sil();
                 ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben); yeniFig = true;
             }
-            var rg = rakipSt != null ? PlayerView.Rakip(rakipSt, rakipForma) : null; if (rg != null && System.Array.IndexOf(YUZ_ORTEN, rg.sapka) >= 0) rg.sapka = null;
+            var rg = rakipSt != null ? PlayerView.Rakip(rakipSt, rakipForma) : null; if (rg != null && (System.Array.IndexOf(YUZ_ORTEN, rg.sapka) >= 0 || PlayerView.ModelAd(rg) != "oyuncak")) rg.sapka = null;   // maskotta şapka insan başına göre duruyor: yuvarlak başlarda taç ve boynuz havada kalıyordu (r672)
             bool ikiz = rg != null && PlayerView.ModelAd(rg) == Ayar.model; string rk = rakipSt == null ? "" : (ikiz ? "ikiz " : "") + PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null; TaniRakip = rakipSt != null ? rakipSt.isim : null;
             rek.benTuycuk = Ayar.model == "tuycuk"; rek.rakipTuycuk = rg != null && PlayerView.ModelAd(rg) == "tuycuk";
             if (rk != rakipAnah)
