@@ -733,6 +733,17 @@ namespace BirdieSmash.Game
         // 1'de tam kalanlar: saç; çorabı taşıyan bacak, kol ve kolluk (iki katman ayrı seyrelince ten çorabın ve kolun üstünden benek benek çıkıyordu, r793);
         // varsayılan dışındaki eski ayakkabılar (burun boyasının kenarı seyrelince kırılıyor, r665).
         static bool SadeKalmaz(string ad) { return Etiket(ad) == "sac" || ad.StartsWith("sp_bacak") || ad.StartsWith("sp_kol") || Etiket(ad) == "ayakkabi" && !ad.StartsWith("ayk_klasik"); }
+        // Kadraj dışında kalan figür hiç çizilmez (GameRoot.HakemKadraj). Renderer.enabled'a dokunulmaz: gizli parçaların kendi durumu orada.
+        bool gizli; Renderer[] gizR;
+        public bool Kadrajda(Plane[] duz, Vector3 isik)
+        {
+            if (gizR == null) gizR = GetComponentsInChildren<Renderer>(true);
+            bool dolu = false; Bounds b = default(Bounds); foreach (var r in gizR) { if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue; if (dolu) b.Encapsulate(r.bounds); else { b = r.bounds; dolu = true; } }
+            if (!dolu) return true; b.Expand(.3f); float yer = transform.parent != null ? transform.parent.position.y : 0;
+            if (isik.y < -.1f) { var k = isik * (Mathf.Max(0, b.max.y - yer) / -isik.y); var a = b; a.center += k; b.Encapsulate(a); }
+            return GeometryUtility.TestPlanesAABB(duz, b);
+        }
+        public void Gizle(bool g) { if (gizli == g) return; gizli = g; if (gizR != null) foreach (var r in gizR) if (r != null) r.forceRenderingOff = g; }
         void UzakTak(bool ac, bool sacTam = false)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
