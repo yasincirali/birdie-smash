@@ -68,32 +68,38 @@ def donut():
         if yer and min(np.linalg.norm(p - y) for y in yer) < .075: continue
         yer.append(p); d = nr(np.cross(n, rn.normal(size=3))) * .030; s.boru([p - d, p + d], .0115, 's%d' % (len(yer) % 5), 6, 2, G)
     kayislar(s, 'kayis'); return s
-def tuy_kalkan():
-    """Tüy top kalkanı (2026-12-23 yeniden): altın çemberli lacivert yuvarlak kalkan; üstünde yandan görünen kabartma tüy top (mantar aşağıda, tüyler yelpaze)"""
-    t = Tuval(tohum=45); t.bolge('on', 0, 0, 256, 256).bolge('tuy', 256, 0, 384, 256).bolge('mantar', 384, 0, 512, 128).bolge('bant', 384, 128, 512, 160).bolge('altin', 384, 160, 512, 256).bolge('ark', 0, 256, 128, 384).bolge('kayis', 0, 384, 512, 440).bolge('ip', 128, 256, 256, 288); s = Urun('tuy_kalkan', t)
-    u, v = t.ag('on'); x, y = (u - .5) * 2, (.5 - v) * 2; q = np.hypot(x, y); a = np.arctan2(x, y - .0); t.boya('on', gecis([(0, '#2f6fe0'), (.55, '#1d4fc0'), (1, '#12327f')], q)); isin = np.sin(np.arctan2(x, y + .62) * 18) * .5 + .5; t.boya('on', '#4b8df5', .55 * sm(.45, .60, isin) * sm(.10, .5, q)); t.carp('on', .95 + .10 * t.gur('on', 9, 9, 4)); t.boya('on', '#f6c844', sm(.012, -.004, abs(q - .90) - .018)); t.yuk('on', 2 * sm(.012, -.004, abs(q - .90) - .018))
-    u, v = t.ag('tuy'); t.boya('tuy', gecis([(0, '#cfdcec'), (.30, '#ffffff'), (1, '#f6faff')], v)); k = np.sin((v * 30 - abs(u - .5) * 12) * 6.283) * .5 + .5; t.carp('tuy', .92 + .10 * k); t.yuk('tuy', k * 1.2); t.boya('tuy', '#c9b68c', sm(.035, .012, abs(u - .5)) * sm(.95, .80, v)); t.carp('tuy', 1 - .25 * sm(.36, .5, abs(u - .5)))
-    u, v = t.ag('mantar'); n = t.gur('mantar', 20, 20, 4); t.boya('mantar', gecis([(0, '#fffaf0'), (1, '#e6d8bf')], v)); t.carp('mantar', .93 + .1 * n); t.yuk('mantar', n * 1.5); u, v = t.ag('bant'); t.boya('bant', '#e02833'); t.boya('bant', '#ffffff', sm(.10, .04, abs(v - .5) - .05)); altin(t, 'altin'); t.boya('ark', '#28344c'); t.carp('ark', .9 + .2 * t.gur('ark', 8, 8, 4)); deri_boya(t, 'kayis', '#7a4a26', '#e8c890'); t.boya('ip', '#e02833')
-    R = .50; r_ = np.array([0, .18, .36, .47, .50]); h = lambda r: .115 - .30 * r ** 2   # bombeli gövde
-    A, Q = np.meshgrid(np.linspace(0, 2 * np.pi, 37), r_); X = np.stack([np.sin(A) * Q, np.cos(A) * Q, h(Q)], -1); s.ek(X.reshape(-1, 3), t.uv('on', .5 + .5 * (np.sin(A) * Q / R).ravel(), .5 - .5 * (np.cos(A) * Q / R).ravel()), dogrult(X, izgara(5, 37), [0, 0, -9.]), G)
-    X = np.stack([np.sin(A) * Q, np.cos(A) * Q, h(Q) - .035], -1); s.ek(X.reshape(-1, 3), t.uv('ark', .5 + .5 * (np.sin(A) * Q / R).ravel(), .5 - .5 * (np.cos(A) * Q / R).ravel()), dogrult(X, izgara(5, 37), [0, 0, 9.]), G)
-    halka(s, 'altin', .498, .040, 36, 8, 1, 1, (0, 0, h(.5) - .012))
-    for i in range(8): b = np.pi * 2 * (i + .5) / 8; s.kure((np.sin(b) * .498, np.cos(b) * .498, h(.5) + .026), .024, 'altin', 8, 5, w=G)
-    # tüyler: dipte toplu, yukarı yelpaze; beş ön tüy üstte, dört arka tüy aralarda
-    o = np.array([0, -.135]); yer = lambda x, y: h(np.hypot(x, y))
-    for kat, L in ((0, (-30, -10, 10, 30)), (1, (-40, -20, 0, 20, 40))):
-        for g in L:
-            f = np.radians(g * .92); d = np.array([np.sin(f), np.cos(f)]); e = np.array([d[1], -d[0]]); boy = .475 - .045 * abs(g) / 40 - .03 * (kat == 0); k = np.linspace(0, 1, 8); W = .064 * np.interp(k, [0, .22, .40, .72, .92, 1], [.20, .30, .92, 1.08, .80, .30]); J = np.linspace(-1, 1, 5); c0 = o + np.array([g / 40 * .055, .02])
-            P = c0 + (k * boy)[:, None] * d; XY = P[:, None] + (W[:, None] * J)[..., None] * e; H = yer(XY[..., 0], XY[..., 1]) + (.020 + .026 * kat) + .030 * np.sin(np.pi * np.minimum(1, k * 1.05))[:, None] * (1 - .55 * J ** 2) + .006 * J; X = np.concatenate([XY, H[..., None]], -1); T = izgara(8, 5); U = t.uv('tuy', np.tile((J + 1) / 2, (8, 1)), np.tile((1 - k)[:, None], (1, 5)))
-            s.ek(X.reshape(-1, 3), U, dogrult(X, T, [0, 0, -9.]), G)
-    for z, w in ((.145, .155), (.215, .200)):   # tüyleri bağlayan iki sıra ip
-        q = np.linspace(-1, 1, 9); f = np.radians(q * 37); s.boru(np.stack([o[0] + np.sin(f) * (z + .045), o[1] + .0 + np.cos(f) * (z + .02), yer(np.sin(f) * z, z - .1) + .088 - .030 * q ** 2], -1), .0085, 'ip', 5, w=G)
-    s.kure((0, -.205, yer(0, -.2) + .042), (.128, .118, .073), 'mantar', 18, 10, w=G)
-    X = []; q = np.linspace(-np.pi / 2, np.pi / 2, 11)
-    for y, rr in ((-.178, .134), (-.172, .140), (-.128, .132), (-.122, .124)): X.append(np.stack([np.sin(q) * rr, np.full(11, y), yer(0, y) + .026 + np.cos(q) * rr * .68], -1))
-    X = np.array(X); s.ek(X.reshape(-1, 3), t.uv('bant', np.tile(np.linspace(0, 1, 11), (4, 1)), np.tile(np.array([0, .1, .9, 1])[:, None], (1, 11))), dogrult(X, izgara(4, 11), [0, -.15, .0]), G)
+def tuy_kalkan(ham=False):
+    """Tüy top kalkanı (2026-12-23, Blender): altın çemberli, ışınları oyulmuş lacivert mine kalkan; üstünde gerçek kaz tüylerinden kabartma tüy top. Pişirme: tool/karakter/blender/kalkan.py"""
+    import os; from PIL import Image; BL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blender'); z = np.load(os.path.join(BL, 'tuy.npz'))
+    t = Tuval(tohum=45); t.bolge('on', 0, 0, 256, 256).bolge('tuy', 256, 0, 512, 256).bolge('mantar', 0, 256, 128, 384).bolge('altin', 128, 256, 256, 384).bolge('ark', 256, 256, 384, 384).bolge('bant', 384, 256, 512, 304).bolge('ip', 384, 304, 512, 336).bolge('kayis', 0, 384, 512, 448); s = Urun('tuy_kalkan', t); s.ad = []
+    t.boya('on', '#1d4fc0'); t.boya('tuy', '#ffffff'); t.boya('mantar', '#f4ead8'); t.boya('altin', '#e0a92e'); t.boya('ark', '#6b4326'); t.carp('ark', .82 + .30 * t.gur('ark', 3, 40, 4)); u, v = t.ag('bant'); t.boya('bant', '#d8202c'); t.boya('bant', '#ffffff', sm(.10, .05, abs(v - .5) - .07)); deri_boya(t, 'kayis', '#7a4a26', '#e8c890'); u, v = t.ag('ip'); t.boya('ip', '#d8202c'); t.carp('ip', .80 + .28 * (np.sin((u * 26 + v * 2) * 6.283) * .5 + .5))
+    R = .50; r_ = np.array([0, .18, .36, .45, .49]); h = lambda r: .115 - .30 * r ** 2   # bombeli gövde
+    A, Q = np.meshgrid(np.linspace(0, 2 * np.pi, 33), r_); X = np.stack([np.sin(A) * Q, np.cos(A) * Q, h(Q)], -1); s.ek(X.reshape(-1, 3), t.uv('on', .5 + .5 * (np.sin(A) * Q / R).ravel(), .5 - .5 * (np.cos(A) * Q / R).ravel()), dogrult(X, izgara(5, 33), [0, 0, -9.]), G); s.ad.append('on')
+    X = np.stack([np.sin(A) * Q, np.cos(A) * Q, h(Q) - .035], -1); s.ek(X.reshape(-1, 3), t.uv('ark', .5 + .5 * (np.sin(A) * Q / R).ravel(), .5 - .5 * (np.cos(A) * Q / R).ravel()), dogrult(X, izgara(5, 33), [0, 0, 9.]), G); s.ad.append('ark')
+    for m in range(8):   # çember: 8 eş dilim, her dilimin ortasında bir perçin (tek pişmiş dilim)
+        a, q = np.meshgrid(np.pi / 4 * (m + np.linspace(0, 1, 6)), np.linspace(0, 2 * np.pi, 10)[::-1]); X = cember(a, q); T = izgara(10, 6); V = X.reshape(-1, 3); o = np.stack([np.sin(a), np.cos(a), 0 * a + (h(.5) - .012) / .497], -1).reshape(-1, 3) * .497; n = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (n * (V[T] - o[T]).mean(1)).sum() > 0 else T[:, ::-1]
+        s.ek(V, t.uv('altin', (a * 4 / np.pi - m).ravel(), (1 - q / (2 * np.pi)).ravel()), T, G); s.ad.append('altin' if m == 0 else 'es')
+    o = np.array([0, -.150]); yer = lambda x, y: h(np.hypot(x, y))   # tüyler: dipte toplu, yukarı yelpaze; arka sıra aralarda, ön sıra üstte
+    for kat, L in ((0, (-31, -10.5, 10.5, 31)), (1, (-41, -20.5, 0, 20.5, 41))):
+        for i, g in enumerate(L):
+            tip = (i + kat) % 2; F, Uf = z['X%d' % tip].astype(float), z['U%d' % tip].astype(float); f = np.radians(g * .95); d = np.array([np.sin(f), np.cos(f)]); e = np.array([d[1], -d[0]]); boy = .500 - .050 * abs(g) / 40 - .030 * (kat == 0); c0 = o + np.array([g / 40 * .050, .010]); k = F[..., 1]; en = .098 / .155
+            XY = c0 + (k * boy)[..., None] * d + (F[..., 0] * en)[..., None] * e; H = yer(XY[..., 0], XY[..., 1]) + .020 + .030 * kat + .034 * np.sin(np.pi * np.minimum(1, k * 1.02)) + (F[..., 2] - F[:, 2:3, 2]) * en * 1.4 + .014 * F[..., 0] / .155; X = np.concatenate([XY, H[..., None]], -1)
+            s.ek(X.reshape(-1, 3), t.uv('tuy', Uf[..., 0].ravel(), 1 - Uf[..., 1].ravel()), dogrult(X, izgara(*F.shape[:2]), [0, 0, -9.]), G); s.ad.append('tuy')
+    for zz in (.150, .225):   # tüyleri bağlayan iki sıra ip
+        q = np.linspace(-1, 1, 11); f = np.radians(q * 38); s.boru(np.stack([o[0] + np.sin(f) * (zz + .050), o[1] + np.cos(f) * (zz + .025), yer(np.sin(f) * zz, zz - .1) + .100 - .034 * q ** 2], -1), .0085, 'ip', 5, w=G); s.ad.append('ip')
+    s.kure((0, -.215, yer(0, -.2) + .042), (.132, .122, .080), 'mantar', 18, 10, w=G); s.ad.append('mantar'); X = []; q = np.linspace(-np.pi / 2, np.pi / 2, 13)
+    for y, rr in ((-.190, .137), (-.183, .143), (-.137, .135), (-.130, .127)): X.append(np.stack([np.sin(q) * rr, np.full(13, y), yer(0, y) + .026 + np.cos(q) * rr * .70], -1))
+    X = np.array(X); s.ek(X.reshape(-1, 3), t.uv('bant', np.tile(np.linspace(0, 1, 13), (4, 1)), np.tile(np.array([0, .1, .9, 1])[:, None], (1, 13))), dogrult(X, izgara(4, 13), [0, -.15, .0]), G); s.ad.append('bant')
+    if ham: return s
+    R_ = lambda a: np.asarray(Image.open(os.path.join(BL, a)).convert('RGB').resize((1024, 1024), Image.LANCZOS), float) / 255.; C, ao, N = R_('kalkan_renk.png'), R_('kalkan_ao.png')[..., 0], R_('kalkan_n.png') * 2 - 1
+    for b in ('on', 'mantar', 'altin'): d = t.dil(b); t.C[d] = C[d]
+    g = np.ones_like(ao); 
+    for b, k in (('on', .85), ('mantar', .8), ('altin', .7), ('ark', .6), ('bant', .7)): d = t.dil(b); g[d] = 1 - k * (1 - ao[d])
+    t.C *= np.stack([g ** 1.1, g ** 1.05, g ** .9], -1); d = t.dil('tuy'); I = lambda a: np.asarray(Image.open(os.path.join(BL, a)).convert('RGB').resize((512, 512), Image.LANCZOS), float) / 255.; t.C[d] = I('tuy_renk.png') * .985; N[d] = I('tuy_n.png') * 2 - 1; t.N = N
     cevir(s); kayislar(s, 'kayis'); return s
 
+def cember(a, q, k=1., kab=0.):   # çemberin yüzeyi: a çevre, q kesit açısı; ön yüz geniş ve basık
+    r = .040 * k + kab; return np.stack([np.sin(a) * (.497 + np.sin(q) * r), np.cos(a) * (.497 + np.sin(q) * r), .115 - .30 * .25 - .012 + np.cos(q) * r * .92], -1)
 def dogrult(X, T, mer):   # üçgenleri merkezden dışa baktır
     V = np.asarray(X).reshape(-1, 3); m = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); return T if (m * (V[T].mean(1) - mer)).sum() > 0 else T[:, ::-1]
 
