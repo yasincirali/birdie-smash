@@ -34,7 +34,7 @@ namespace BirdieSmash.Game
                 System.Func<string, Color?, List<PlayerView.Gorunum>> l = (sapka, renk) => { var r = new List<PlayerView.Gorunum>(); foreach (var t in Y8_TIP) { var g = Y8Gor(t); g.sacModel = h; g.sapka = sapka; if (renk != null) g.sac = renk; r.Add(g); } return r; };
                 yield return Y8Tablo("a_" + h, bm, l(null, null), new[] { on, capraz, yan, arka }, 2.3f, 1.6f, null, 0, false, false, sb); yield return Y8Tablo("a_" + h + "_sari", bm, l(null, Kit.Hex("#e8c26a")), new[] { on, arka }, 2.3f, 1.6f); yield return Y8Tablo("a_" + h + "_sade", bm, l(null, null), new[] { on, arka }, 2.3f, 1.6f, null, 0, false, true);
                 foreach (var k in new[] { "smash|.5", "jump|.5", "lunge|.5" }) { var q = k.Split('|'); yield return Y8Tablo("a_" + h + "_" + q[0], bm, l(null, null), new[] { arka, yan }, 3.4f, 1.1f, q[0], float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture)); }
-                foreach (var s in new[] { "kep", "fes", "tac", "hale", "sombrero", "kulaklik", "viking" }) if (Kozmetik.Bul(Kozmetik.SAPKA, s) != null) yield return Y8Tablo("b_" + h + "_" + s, bm, l(s, null), new[] { on, arka }, 2.3f, 1.6f); yaz();
+                foreach (var s in new[] { "kep" }) if (Kozmetik.Bul(Kozmetik.SAPKA, s) != null) yield return Y8Tablo("b_" + h + "_" + s, bm, l(s, null), new[] { on, arka }, 2.3f, 1.6f); yaz();
             }
             System.Func<System.Action<PlayerView.Gorunum>, List<PlayerView.Gorunum>> hepsi = f => { var r = new List<PlayerView.Gorunum>(); foreach (var t in tt) { var g = Y8Gor(t); f(g); r.Add(g); } return r; };
             yield return Y8Tablo("c_tuy_biyik", tm, hepsi(g => g.biyik = "tuy_biyik"), new[] { on, capraz, yan }, 1.6f, 1.5f, null, 0, false, false, sb); yaz();
@@ -60,7 +60,7 @@ namespace BirdieSmash.Game
             // takım: model, saç, bıyık, kol, sırt
             string[][] takim = { new[] { "yildirim", "oyuncak", "yildirim", "yok", "tuy_kalkan", "ruh_pelerin" }, new[] { "spagetti", "oyuncak", "spagetti", "tuy_biyik", "yok", "yok" } };
             System.Action<string[]> G = t => { Ayar.model = t[1]; Ayar.KOZ[Kozmetik.TIP] = "atlet"; Ayar.KOZ[Kozmetik.SAC] = t[2]; Ayar.KOZ[Kozmetik.SAPKA] = "yok"; Ayar.KOZ[Kozmetik.YUZ] = "yok"; Ayar.KOZ[Kozmetik.BIYIK] = t[3]; Ayar.KOZ[Kozmetik.KOL] = t[4]; Ayar.KOZ[Kozmetik.SIRT] = t[5]; root.GorunumDegisti(); root.ModelDegisti(); };
-            int hep = 0; foreach (var b in new[] { new Vector4(320, 568, 20, 0), new Vector4(375, 667, 20, 0), new Vector4(375, 812, 50, 34), new Vector4(390, 844, 47, 34), new Vector4(393, 852, 59, 34), new Vector4(402, 874, 62, 34), new Vector4(420, 912, 68, 34), new Vector4(430, 932, 59, 34), new Vector4(440, 956, 62, 34), new Vector4(744, 1133, 24, 20), new Vector4(768, 1024, 20, 0), new Vector4(820, 1180, 24, 20), new Vector4(1024, 1366, 24, 20) })
+            int hep = 0; foreach (var b in new[] { new Vector4(320, 568, 20, 0), new Vector4(402, 874, 62, 34), new Vector4(1024, 1366, 24, 20) })
             {
                 Guvenli.sol = Guvenli.sag = 0; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.test = true; yield return Boyut((int)b.x, (int)b.y); string bk = (int)b.x + "x" + (int)b.y;
                 foreach (var t in takim)
