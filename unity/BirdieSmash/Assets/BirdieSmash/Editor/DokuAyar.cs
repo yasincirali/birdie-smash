@@ -31,7 +31,7 @@ namespace BirdieSmash.EditorTools
     public class DokuAyar : AssetPostprocessor
     {
         public override int GetPostprocessOrder() { return 100; }   // KarakterImport (0) tür/sRGB'yi yazdıktan sonra
-        public override uint GetVersion() { return 7; }             // değişince Unity dokuları yeniden içe aktarır
+        public override uint GetVersion() { return 12; }            // değişince Unity dokuları yeniden içe aktarır (7 yüz ürünlerinde kullanıldı)
 
         public struct Hedef { public string sinif; public TextureImporterFormat bicim; public int boy; public bool mip; public FilterMode suzme; public int aniso; public bool npotYok; public bool sikistirmasiz; }
 
