@@ -141,6 +141,7 @@ namespace BirdieSmash.Core
         public GearStats GS = GearStats.Notr;
         public Shuttle s; public Intercept icpt; public ServeBox serveBox; public Style stil;
         public string server = "me", serveMsg = "", saha = "salon";
+        public static bool TestSol, TestSag;   // yalnız ekran dalı
         public int rally, maxRally, pstreak, target = 21, bestRally;
         public float energy, clock, opHitAt = -9, wait, betweenT, freeze, slow = 1, slowT;
         // 2026-11-10 inceleme (fikir 07:06 #6): servis ipucu bayrağı "hint" kalktı; okuyan yoktu. İpucu kararı tek yerde: Hud.ServisSeridi
@@ -1059,6 +1060,7 @@ namespace BirdieSmash.Core
                 Shuttle.Aim(hx, hy, hz, SonsuzYarim ? YarimX(Court.MID + (R01() - .5f) * 2.4f) : Court.MID + (R01() - .5f) * 2.4f, Court.NET + 1.0f, true, 1.15f, out vx, out vy, out vz);
                 StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drop", false, q); return;
             }
+            if (TestSag && rally % 3 == 2) type = "clear";   // yalnız ekran dalı
             float tx, ty, val; bool byAngle; Plan(type, OpYerSec(type), I.overhead, out tx, out ty, out byAngle, out val);
             if (SonsuzYarim) tx = YarimX(tx);   // yarım saha: antrenör de sol koridora oynar
             if (type == "drive") val *= DriveHiz();
@@ -1069,6 +1071,7 @@ namespace BirdieSmash.Core
             if (I.zor) { hata *= 1.6f; if (type == "lift" || type == "clear") ty = Math.Max(Court.NET + 2.2f, ty - 1.4f); }   // baskıda dönüş kısa kalır
             else if (I.overhead && arka > ARKA_GEC) { hata *= 1.3f; if (type == "clear") ty = Math.Max(Court.NET + 2.2f, ty - .8f); }   // geç kalınan baş üstü: savunma clear'ı
             Func<float> g = () => (R01() - .5f) * hata;
+            if (TestSol && rally % 3 == 2) tx = Court.SL + .15f; if (TestSag && rally % 3 == 2) tx = Court.SR - .15f;   // yalnız ekran dalı
             Shuttle.Aim(hx, hy, hz, tx + g(), ty + g(), byAngle, val, out vx, out vy, out vz);
             var chk = Shuttle.Simulate(hx, hy, hz, vx, vy, vz, false, Shuttle.KD);
             if (chk.net != null && !chk.net.ok && R01() < .9f) Shuttle.Aim(hx, hy, hz, tx, ty, true, Math.Max(.75f, byAngle ? val : .75f), out vx, out vy, out vz);
