@@ -47,7 +47,7 @@ namespace BirdieSmash.Game
                 Destroy(o); yield return null;
             }
             // maç uzaklığında on iki ardışık kare: ince teller karıncalanıyor mu (kısa saç ve pala bıyıkla kıyas)
-            foreach (var z in new[] { "kisa|", "sprint|", "spagetti|", "yildirim|", "kisa|pala", "kisa|tuy_biyik" }) { var q = z.Split('|'); var gt = Y8Gor("atlet"); gt.sacModel = q[0]; if (q[1] != "") gt.biyik = q[1]; yield return Y5Titre("t_" + q[0] + (q[1] != "" ? "_" + q[1] : "") + "_sirt", gt, false); yield return Y5Titre("t_" + q[0] + (q[1] != "" ? "_" + q[1] : "") + "_on", gt, true); } yaz();
+            foreach (var z in new[] { "kisa|", "sprint|", "spagetti|", "yildirim|", "kisa|pos_biyik", "kisa|tuy_biyik" }) { var q = z.Split('|'); var gt = Y8Gor("atlet"); gt.sacModel = q[0]; if (q[1] != "") gt.biyik = q[1]; yield return Y5Titre("t_" + q[0] + (q[1] != "" ? "_" + q[1] : "") + "_sirt", gt, false); yield return Y5Titre("t_" + q[0] + (q[1] != "" ? "_" + q[1] : "") + "_on", gt, true); } yaz();
             foreach (var y in new[] { "sac_yildirim", "sac_yildirim_n", "sac_spagetti", "sac_spagetti_n", "yuz_tuy", "yuz_tuy_n", "sirt_tuy_kalkan", "sirt_tuy_kalkan_n", "sirt_ruh_pelerin", "sirt_ruh_pelerin_n" }) { var t = Resources.Load<Texture2D>("karakter/" + y); sb.AppendLine("doku " + y + (t == null ? " YOK" : " · " + t.width + "x" + t.height + " " + t.format + " mip " + t.mipmapCount + " · " + UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t) / 1024 + " KB")); } yaz();
             foreach (var u in new[] { "kol|tuy_kalkan", "sirt|ruh_pelerin" })
             {
