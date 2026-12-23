@@ -11,7 +11,7 @@ def ag(ad, t, sac):
         from importlib.machinery import SourceFileLoader as L
         ad = ad[5:]; dl = os.path.join(B, '..', 'sprint', 'dolap'); eb = sys.modules['beden']; sys.modules['beden'] = L('beden', os.path.join(dl, 'beden.py')).load_module(); s = L('sap_yer', os.path.join(dl, 'sapka.py')).load_module(); sys.modules['beden'] = eb; V, _, _, T, _ = oku2(os.path.join(os.environ.get('ESKI', ortak.AKS), ad + '.bytes')); dy, o = s.yer(ad, sac, t); return V * o + [0, dy, 0], T
     u = sapka_urun(ad); H = sac_yuk(sac, ad, t); V, T, o = [], [], 0
-    for p in u.p: V.append(uydurb(p['V'], p['cap'], p['W'], t, H)); T.append(p['T'] + o); o += len(p['V'])
+    for p in u.p: V.append(uydurb(p["V"], p["cap"], p["W"], t, H, ad)); T.append(p['T'] + o); o += len(p['V'])
     return np.concatenate(V), np.concatenate(T)
 _A = {}
 def bir(a):
