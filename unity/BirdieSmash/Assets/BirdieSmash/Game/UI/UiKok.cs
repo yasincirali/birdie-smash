@@ -917,7 +917,7 @@ namespace BirdieSmash.Game
             // 2026-12-22 Konsept 03 (yasin: menüler konsept görsellerinin havasında): tam genişlik koyu lacivert çubuk, beş sekmenin
             // simgesi ve adı hep görünür; seçili sekme beyaz simge + kalın beyaz ad + üstte limon çizgi (renk, kalınlık ve çizgi:
             // yalnız renkle değil). Yüzen hap ve kayan kapsül bu çubukta yok (USS .sekme-cubugu--k3); YuzenSekme genişlik yazmaz.
-            sekmeCubugu.style.backgroundImage = StyleKeyword.Null; sekmeCubugu.Clear(); sekmeCubugu.RemoveFromClassList("sekme-cubugu--yuzen"); sekmeCubugu.AddToClassList("sekme-cubugu--k3"); sekmeCubugu.AddToClassList("sekme-cubugu--tus"); Doku(sekmeCubugu, Ikonlar.CubukDesen); kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
+            sekmeCubugu.style.backgroundImage = StyleKeyword.Null; sekmeCubugu.Clear(); sekmeCubugu.RemoveFromClassList("sekme-cubugu--yuzen"); sekmeCubugu.AddToClassList("sekme-cubugu--k3"); sekmeCubugu.AddToClassList("sekme-cubugu--tus"); sekmeCubugu.generateVisualContent -= CubukDesenCiz; sekmeCubugu.generateVisualContent += CubukDesenCiz; kok.EnableInClassList("buyuk-yazi", K >= 1.35f);   // büyük yazıda çipler ve ızgaralar alt alta (USS)
             bool etiket = K < 1.35f;   // 2026-12-22 Konsept 03: adlar görünür (büyük yazıda sığmaz: yalnız simge + basılı tutunca balon). Eski: 2026-11-29 seçim 4B "Konsept birebir": etiketsiz, büyük hap; ekran okuyucu etiketi kalır (Erisim). Eskiden ×1,5 üstünde kalkıyordu (§2.4)
             var ik = new[] { Ikonlar.SekmeOyna, Ikonlar.SekmeKupa, Ikonlar.SekmeTisort, Ikonlar.SekmeKisi, Ikonlar.SekmeRaket };   // 2026-11-23: çizgi simgeler (UiOge). Statik diziye alınmaz: simgeler Ikonlar.Hazirla'da çizilir, sınıf açılışında null olurdu (2026-12-02)
             foreach (var s in SEKME_SIRA)
@@ -1593,6 +1593,20 @@ namespace BirdieSmash.Game
             // yeni sekmenin simgesi bir kez sıçrar. Sınıf 110 ms durur (hızlı geçiş), kalkınca taban kuralın ease-out-back'i geri
             // yaylandırır (USS "hedef durumun süresi" kalıbı). Yalnız scale, yerleşim yok; sekme değişiminde bir kez, karede değil.
             if (!az && Mathf.Abs(once - x) > 1f) { gostergeIc.AddToClassList("gosterge-ic--uza"); SekmePop(d); popIs?.Pause(); popIs = gostergeIc.schedule.Execute(PopBitir); popIs.ExecuteLater(110); }
+        }
+        // 2026-12-23 Arcade tuşları: çubuk zemininde 6 pt aralıklı ince çapraz çizgi (çizimdeki doku). USS döşemesi (background-repeat)
+        // oyunda düz renk çıktı (r760); çizgiler çubuğun kendi ağına bir kez çizilir. UI Toolkit bunu yalnız boy değişince yeniden
+        // üretir (karede çizim yok), ek öğe ve doku yok.
+        static void CubukDesenCiz(MeshGenerationContext mgc)
+        {
+            var lb = mgc.visualElement.layout; float w = lb.width, h = lb.height; if (float.IsNaN(w) || w <= 1 || h <= 1) return;
+            var p = mgc.painter2D; p.strokeColor = new Color(1, 1, 1, .06f); p.lineWidth = 1f; p.lineCap = LineCap.Butt;
+            for (float k = -h; k < w; k += 6f)
+            {
+                float x0 = k, y0 = 0, x1 = k + h, y1 = h;
+                if (x0 < 0) { y0 = -x0; x0 = 0; } if (x1 > w) { y1 = h - (x1 - w); x1 = w; } if (y1 <= y0) continue;
+                p.BeginPath(); p.MoveTo(new Vector2(x0, y0)); p.LineTo(new Vector2(x1, y1)); p.Stroke();
+            }
         }
         IVisualElementScheduledItem popIs; VisualElement popIkon;
         void SekmePop(VisualElement d) { popIkon?.RemoveFromClassList("sekme-ikon--pop"); popIkon = d.Q<Image>(null, "sekme-ikon"); popIkon?.AddToClassList("sekme-ikon--pop"); }

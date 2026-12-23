@@ -494,7 +494,7 @@ namespace BirdieSmash.Game
         // 2026-12-22 Konsept 03 (yasin: "bu görsellere benzer bir atmosfer yaratacak şekilde menüleri revize et"): birincil düğmenin
         // sağındaki iki çapraz çizgi ve ok (Dugme), sekme çubuğu yerine tam genişlik koyu lacivert (USS).
         public static Texture2D CtaCizgi, Ok, BantGolge, SariDudak, JolePasif;
-        public static Texture2D TusMavi, TusSari, CubukDesen;   // 2026-12-23 Arcade tuşları (yasin seçimi "4"): alt çubuk tuşları ve zemin dokusu (UiOge Tus)   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
+        public static Texture2D TusMavi, TusSari;   // 2026-12-23 Arcade tuşları (yasin seçimi "4"): alt çubuk tuşları ve zemin dokusu (UiOge Tus)   // 2026-11-29 konsept birebir düğme yüzeyleri (Jole, aşağıda)
         // 2026-10-26 Yayın Gecesi: simgeler (tüy, şimşek, hedef, güneş, çarpı, açık kilit) ve şekil dokuları (eğik düğme,
         // yayın plakası, etiket şeridi, basamak çizgisi, altın kutucuk, ışık süpürmesi, ışın). Hepsi 2× çözünürlükte (1 pt =
         // 2 doku pikseli; USS'te -unity-slice-scale: 0.5), açılışta bir kez; her biri birkaç KB.
@@ -693,9 +693,6 @@ namespace BirdieSmash.Game
             // karede çizim yok: doku açılışta bir kez üretilir, seçim değişince yalnız backgroundImage değişir.
             TusMavi = Tus(42, 15, new Color32(50, 104, 206, 255), new Color32(33, 82, 176, 255), new Color32(14, 46, 112, 255));
             TusSari = Tus(42, 9, new Color32(255, 216, 102, 255), new Color32(255, 201, 60, 255), new Color32(201, 138, 18, 255));
-            // Çubuk zemini: 6 pt aralıklı çapraz ince çizgi, 18 piksellik döşeme (USS background-repeat; renk zeminden).
-            CubukDesen = new Texture2D(18, 18, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
-            { var dp = new Color32[18 * 18]; for (int y = 0; y < 18; y++) for (int x = 0; x < 18; x++) { float u = Mathf.Repeat(x - y, 18f), d = Mathf.Min(Mathf.Abs(u - 1.5f), 18 - Mathf.Abs(u - 1.5f)); float a = Mathf.Clamp01(2f - d) * .055f; dp[y * 18 + x] = new Color(1, 1, 1, a); } CubukDesen.SetPixels32(dp); CubukDesen.Apply(false, true); }
             // Birincil düğmenin sağında iki çapraz çizgi (konsept "//"), beyaz maske; boya Image.tintColor. 48×96 doku, 24×48 pt.
             CtaCizgi = Sekil(48, 96, (x, y, ic) => { float u = x - (y - 48) * .42f; return (u > 4 && u < 12) || (u > 22 && u < 30); }, (x, y) => Color.white, Color.clear, 0);
             // Ok (konsept "→"): gövde + iki kanat, tek kalınlık.

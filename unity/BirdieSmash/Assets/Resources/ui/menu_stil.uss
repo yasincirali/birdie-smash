@@ -2071,7 +2071,7 @@
 /* 2026-12-23 Arcade tuşları çizime yaklaştı (koordinatör incelemesi): tuş yüzeyi dokuda (UiOge Tus, 9 dilim, 3 px/pt): kontur,
    kendi renginin koyusu kalınlık, üstten alta geçiş, köşeleri izleyen ışık kenarı. CSS kenarı ve zemin rengi kalktı; basılınca doku
    hafif kararır (tint, yeniden çizim yok). Çubuk zemininde 6 pt çapraz doku (18 px döşeme). Ayrı ışık çizgisi öğesi gizli. */
-.sekme-cubugu--tus, .kisa .sekme-cubugu--tus { background-color: #0A2050; background-repeat: repeat repeat; background-size: 6px 6px; }
+.sekme-cubugu--tus, .kisa .sekme-cubugu--tus { background-color: #0A2050; }   /* çapraz doku UiKok.CubukDesenCiz */
 .sekme-cubugu--tus .sekme, .kisa .sekme-cubugu--tus .sekme { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 7px 0 9px 0; border-radius: 0;
     -unity-slice-left: 42; -unity-slice-right: 42; -unity-slice-top: 42; -unity-slice-bottom: 57; -unity-slice-scale: 0.3333px;
     -unity-background-image-tint-color: #FFFFFF; transition-property: -unity-background-image-tint-color; transition-duration: 0.08s; }
