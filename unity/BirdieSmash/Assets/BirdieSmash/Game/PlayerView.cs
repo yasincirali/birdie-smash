@@ -742,8 +742,9 @@ namespace BirdieSmash.Game
             foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var u = SirtAg.Uzak(f.sharedMesh); if (u == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = u; }
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { var u = SirtAg.Uzak(r.sharedMesh); if (u == null) continue; uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, r.sharedMesh)); r.sharedMesh = u; }
         }
-        // 1'de tam kalanlar: saç; çorabı taşıyan bacak, kol ve kolluk (iki katman ayrı seyrelince ten çorabın ve kolun üstünden benek benek çıkıyordu, r793).
-        static bool SadeKalmaz(string ad) { return Etiket(ad) == "sac" || ad.StartsWith("sp_bacak") || ad.StartsWith("sp_kol"); }
+        // 1'de tam kalanlar: saç; çorabı taşıyan bacak, kol ve kolluk (iki katman ayrı seyrelince ten çorabın ve kolun üstünden benek benek çıkıyordu, r793);
+        // varsayılan dışındaki eski ayakkabılar (burun boyasının kenarı seyrelince kırılıyor, r665).
+        static bool SadeKalmaz(string ad) { return Etiket(ad) == "sac" || ad.StartsWith("sp_bacak") || ad.StartsWith("sp_kol") || Etiket(ad) == "ayakkabi" && !ad.StartsWith("ayk_klasik"); }
         void UzakTak(bool ac, bool sacTam = false)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
