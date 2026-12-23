@@ -120,6 +120,8 @@ namespace BirdieSmash.Game
             // 2026-12-22 Konsept 03 faz 1 (yasin: menüler konsept görsellerinin havasında; konsept 01 "Oyna"): dört küçük mod çipi
             // yerine iki büyük görsel kart (Hızlı maç, Çevrimiçi) ve tek "Diğer modlar" satırı (Günün maçı, Sonsuz ralli, Antrenman
             // orada; K3.cs). Kartın alt satırı eski çipin tek veri satırı (rakip, sezon); ekran okuyucu etiketleri aynı bilgiyi taşır.
+            // İade kartı büyük düğmenin hemen altında: listenin sonunda kıvrımın altında kalıyordu, kaydırmayan görmüyordu (r885).
+            int iadeN, iadeT; bool iade = Ayar.IadeNotu(out iadeN, out iadeT) && !root.BekleyenVar; if (iade) c.Add(IadeKart(k, iadeN, iadeT));
             var row = Satir("k3-mod-satir"); c.Add(row);
             string hzAlt = GameRoot.HizliSecili() != null ? KariyerVeri.Stil[GameRoot.HizliSecili()].isim : L.T("Rastgele rakip");
             row.Add(GorselKart(K3Saha(Ayar.saha), null, L.T("Hızlı maç"), hzAlt, HizliMacAc, L.T("Hızlı maç") + ", " + HizliOzet(), "k3-kart--mod", null, false, 18));
@@ -141,7 +143,6 @@ namespace BirdieSmash.Game
             // 2026-12-20 görev sandığı (Game/UI/SandikEkran.cs, Core/GorevSandik): biten görevler sandığı doldurur; bekleyen maçta yok.
             if (!root.BekleyenVar) { var sd = SandikSatir(k); if (sd != null) c.Add(sd); }
             var sh = SvHedefSatir(); if (sh != null) c.Add(sh);
-            int iadeN, iadeT; bool iade = Ayar.IadeNotu(out iadeN, out iadeT) && !root.BekleyenVar; if (iade) c.Add(IadeKart(k, iadeN, iadeT));
             if (root.bildirimSor && !iade && !root.BekleyenVar) c.Add(BildirimKart(k));
             // Menü ilk kez tam açılıyor (2026-11-12 inceleme, fikir 07:05 #3): öğreticiden sonra plaka, çipler, OYNA, kutucuklar ve
             // seviye satırı tek karede düşüyordu; nereye bakılacağı belli değildi. Yalnız bir kez (tuytop_menu_acildi): öğeler
