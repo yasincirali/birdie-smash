@@ -721,20 +721,26 @@ namespace BirdieSmash.Game
 
         // Uzak model aç/kapa (UzakAg). Takılı ağın sade eşi varsa değişir; sade eş desen UV2'sini ve biye alt ağını da taşır. Kapanınca saklanan
         // tam ağ geri gelir. Yalnız durum değişince iş yapar.
-        bool sadeAg; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
-        public bool Uzakta { get { return sadeAg; } }
-        public void Uzak(bool ac)
+        int sadeTur;   // 0 tam, 1 yalnız ürünler (senin oyuncun rallide), 2 hepsi (rakip, hakem)
+        readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
+        public bool Uzakta { get { return sadeTur == 2; } }
+        public void Uzak(bool ac) { Sade(ac ? 2 : 0); }
+        // Senin oyuncun canlı rallide: gövde, yüz ve saç tam kalır, yalnız takılı ürünler (şapka, sırt, kol, bel, ayakkabı) sade eşiyle çizilir.
+        // Kort kamerasında oyuncu ekranın ~%14'ü; en ağır takım ana sürümden ağır çıkmasın diye (2026-12-23 hız denetimi).
+        public void UzakUrun(bool ac) { Sade(ac ? 1 : 0); }
+        void Sade(int tur)
         {
-            if (sadeAg == ac) return; sadeAg = ac; SacEzBirak(); UzakTak(ac); SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
+            if (sadeTur == tur) return; bool sac = sadeTur == 2 || tur == 2;
+            if (sac) SacEzBirak(); UzakTak(false); sadeTur = tur; if (tur > 0) UzakTak(true); if (sac) SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
         }
         void UzakTak(bool ac)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
-            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh) ?? SirtAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı, şapka, kol ve bel eşyası, ayakkabı
-            var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
+            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = (sadeTur == 2 ? SacAg.Uzak(f.sharedMesh) : null) ?? SirtAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı, şapka, kol ve bel eşyası, ayakkabı
+            var ag = sadeTur == 2 ? GetComponentInChildren<UzakAg>(true) : null;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                var m = r.sharedMesh; var u = ag.Bul(m) ?? SirtAg.Uzak(m); if (u == null) continue;   // gövde; pelerin, kanat, konçlu ayakkabı
+                var m = r.sharedMesh; var u = (ag != null ? ag.Bul(m) : null) ?? SirtAg.Uzak(m); if (u == null) continue;   // gövde; pelerin, kanat, konçlu ayakkabı
                 uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, m)); r.sharedMesh = u;
             }
         }
