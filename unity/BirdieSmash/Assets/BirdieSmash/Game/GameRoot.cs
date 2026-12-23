@@ -1106,12 +1106,14 @@ namespace BirdieSmash.Game
         }
         // Takip: maçta (sonuç ekranında da, top yere inerken) uçuşun eğimi; menüde ve hareketi azaltta 0. Saat Match.clock:
         // duraklatınca kamera da durur, ağır çekimde yavaşlar.
+        public static bool YanGizle; public float YanTani; public float YanHedef() { return match == null ? 0 : Kadraj.Yan.Hedef(kam, kadrajEgim, match); }
         void KadrajTakip()
         {
             var M = match; bool kapali = Ayar.reduce || ekran == Ekran.Menu || M == null;
             kadrajEgim = takip.Egim(kam, kapali ? null : M.s, M != null ? M.clock : 0, kapali);
             kadrajGenis = Kadraj.Genis(kam, kadrajEgim); camRot = Quaternion.Euler(kam.p - kadrajEgim, 0, 0);
             camBase.x = yan.Ilerle(kam, kadrajEgim, M, kapali, 1 - UZUN_YAKIN * uzunK);
+            YanTani = camBase.x; if (EkranTuru.Acik && YanGizle) camBase.x = 0;   // yalnız ekran dalı: aynı anın eski kadrajı
         }
         // Menüye dönüşte kadraj hemen düz (tur 2 inceleme): Oyna'nın bulanık salon fonu (UiKok.SalonCek) menünün ilk karesinde ana
         // kameradan çekiliyor; UiKok bu Update'ten önce koşarsa duraklatmada (top havadayken) ya da maç sonunda kalan eğim ve
