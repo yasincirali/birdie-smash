@@ -76,7 +76,7 @@ namespace BirdieSmash.Game
         }
         // Ayakkabılar (2026-12-23, `ekran/kisa-ayk-*` dalı, `-bskip ayk`): 14 dolap ve dört ekipman ayakkabısı önden, yandan ve arkadan; dört beden, maskotlar, koşu ve
         // hamle, boyalı saya; maç kamerasından her biri (küçükken tanınıyor mu) ve Dolap.
-        static readonly string[] AYK_YENI = { "kanvas", "tombul_taban", "cizme", "yuksek_bilek", "takunya", "elf", "kabak_pabuc", "ordek_terlik", "tavsan_patik", "paten", "dinozor", "yayli", "roket", "bulut_taban" }, AYK_EKIPMAN = { "hafif", "yastikli", "bilekli", "karbon" };
+        static readonly string[] AYK_YENI = { "kanvas", "cizme", "yuksek_bilek", "takunya", "elf", "kabak_pabuc", "ordek_terlik", "tavsan_patik", "paten", "dinozor", "yayli", "roket", "bulut_taban" }, AYK_EKIPMAN = { "hafif", "yastikli", "bilekli", "karbon" };
         IEnumerator AykFigur(string ad, string mdl, string tip, string ayak, string model, string boya, string klip, float faz, StringBuilder sb, params KeyValuePair<string, Vector3>[] acilar)
         {
             Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("ayk_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, ayak = ayak, aykModel = model }; if (boya != null) gor.ayakkabi = Kit.Hex(boya);
@@ -105,7 +105,7 @@ namespace BirdieSmash.Game
         }
         // Şapkalar (2026-12-23, `ekran/kisa-sapka-*` dalı, `-bskip sapka`; Game/SapkaAg.cs): 28 şapka kısa saçla ve Sprint saçıyla; dört beden, maskotlar, uzun saçların
         // arkadan görünüşü, baş üstü pozlar, hepsi takılı oyuncunun üçgen toplamı, maç kamerası ve Dolap.
-        static readonly string[] SAPKA_YENI = { "kep", "kep_ters", "bere", "kedi", "kulaklik", "tavsan", "buyucu", "yildiz", "demir", "sovalye", "tac", "kapson", "kemik_buyucu", "mantar", "top_sapka", "dev_tuy", "balkabagi", "cicek_tac", "kurbaga", "tek_boynuz", "hasir", "sombrero", "viking", "noel_sapka", "kirmizi_baslik", "dondurma", "isik_tac", "geyik", "ayi", "seytan", "boynuz", "hale", "pervane", "tencere", "kaktus", "ordek", "simit", "ufo", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "hayalet", "fes", "kavuk", "cupcake" };
+        static readonly string[] SAPKA_YENI = { "kep", "kep_ters", "bere", "kedi", "kulaklik", "tavsan", "buyucu", "demir", "sovalye", "tac", "kapson", "kemik_buyucu", "mantar", "dev_tuy", "balkabagi", "cicek_tac", "kurbaga", "tek_boynuz", "hasir", "sombrero", "viking", "noel_sapka", "kirmizi_baslik", "dondurma", "isik_tac", "geyik", "ayi", "seytan", "hale", "pervane", "tencere", "kaktus", "simit", "ufo", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "hayalet", "fes", "kavuk", "cupcake" };
         IEnumerator SapkaFigur(string ad, string mdl, string tip, string sac, string sapka, string klip, float faz, StringBuilder sb, params KeyValuePair<string, Vector3>[] acilar)
         {
             Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("sapka_vitrin"); var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sacModel = sac, sapka = sapka };
@@ -163,7 +163,7 @@ namespace BirdieSmash.Game
             botAcik = false; root.AnaMenu(); yield return Bekle(10); var ui = root.ui;
             if (ui != null && Ayar.gear != null) for (int i = 0; i < 7; i++)
             {
-                Ayar.model = MASKOT[i]; Ayar.KOZ[Kozmetik.SAPKA] = new[] { "geyik", "isik_tac", "tac", "seytan", "tencere", "boynuz", "tek_boynuz" }[i]; root.GorunumDegisti(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SAPKA); yield return Bekle(50); yield return Cek("h_dolap_" + MASKOT[i] + "_" + Ayar.KOZ[Kozmetik.SAPKA]);
+                Ayar.model = MASKOT[i]; Ayar.KOZ[Kozmetik.SAPKA] = new[] { "geyik", "isik_tac", "tac", "seytan", "tencere", "viking", "tek_boynuz" }[i]; root.GorunumDegisti(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SAPKA); yield return Bekle(50); yield return Cek("h_dolap_" + MASKOT[i] + "_" + Ayar.KOZ[Kozmetik.SAPKA]);
             }
             yield return GiyiliKalir(sb, model0); yaz(); Ayar.model = model0; foreach (var y in GIYILI) Ayar.KOZ[y] = "yok"; root.GorunumDegisti(); sb.AppendLine("bitti"); yaz();
         }
@@ -224,7 +224,7 @@ namespace BirdieSmash.Game
         }
         // Son 49 ürün bir arada (2026-12-23, `ekran/kisa-kalan49-*` dalı, `-bskip kalan49`): 18 takım 18 şapka, 11 sırt, 11 kol ve 9 bel ürününün hepsini
         // en az bir kez giyer; dört beden ve yedi maskot döner. Her takım yedi ekran boyunda (320×568 … iPad 1024×1366) Dolap ve Oyna'da, üç boyda maçta çekilir.
-        static readonly string[] SAPKA_KALAN = { "ayi", "seytan", "boynuz", "hale", "pervane", "tencere", "kaktus", "ordek", "simit", "ufo", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "hayalet", "fes", "kavuk", "cupcake" };
+        static readonly string[] SAPKA_KALAN = { "ayi", "seytan", "hale", "pervane", "tencere", "kaktus", "simit", "ufo", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "hayalet", "fes", "kavuk", "cupcake" };
         IEnumerator Kalan49Turu()
         {
             var ui = root.ui; if (ui == null) yield break; var sb = new StringBuilder("=== son 49 ürün (ekran/kisa-kalan49)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "kalan49.txt"), sb.ToString());
@@ -292,7 +292,7 @@ namespace BirdieSmash.Game
             foreach (var m in new[] { "tuycuk", "kedi", "tavsan", "panda", "robot", "hamambocegi", "hamambocegi_erkek" }) if (Ayar.ModelVar(m)) foreach (var s in new[] { "kep", "buyucu", "sovalye", "tac", "kurbaga" }) yield return SapkaFigur("d_" + m + "_" + s, m, null, null, s, null, 0, sb, on); yaz();
             foreach (var h in new[] { "atkuyrugu", "orgu", "iki_orgu", "dalgali", "mullet", "afro" }) foreach (var s in new[] { "kep", "buyucu", "bere" }) yield return SapkaFigur("e_" + h + "_" + s, "oyuncak", h == "dalgali" ? "kadin" : null, h, s, null, 0, sb, ar);
             foreach (var h in new[] { "topuz", "iki_orgu", "afro" }) foreach (var s in new[] { "tac", "tavsan", "kulaklik", "cicek_tac" }) yield return SapkaFigur("e_" + h + "_" + s, "oyuncak", null, h, s, null, 0, sb, on);
-            foreach (var s in new[] { "sombrero", "hasir", "yildiz", "viking", "noel_sapka" }) { yield return SapkaFigur("f_" + s, "oyuncak", null, "kisa", s, null, 0, sb, on, ar); foreach (var k in new[] { "smash", "clear", "rth" }) yield return SapkaFigur("f_" + s + "_" + k, "oyuncak", null, "kisa", s, k, .5f, sb, on); } yaz();
+            foreach (var s in new[] { "sombrero", "hasir", "viking", "noel_sapka" }) { yield return SapkaFigur("f_" + s, "oyuncak", null, "kisa", s, null, 0, sb, on, ar); foreach (var k in new[] { "smash", "clear", "rth" }) yield return SapkaFigur("f_" + s + "_" + k, "oyuncak", null, "kisa", s, k, .5f, sb, on); } yaz();
             // hepsi takılı oyuncu: üçgen toplamı
             foreach (var dolu in new[] { false, true })
             {
