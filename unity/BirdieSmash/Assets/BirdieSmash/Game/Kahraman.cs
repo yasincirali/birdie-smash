@@ -36,10 +36,20 @@ namespace BirdieSmash.Game
         static readonly Vector3 YER = new Vector3(700, 0, 0);   // Portre +600, Vitrin +500, Afiş −500
         const int SINIR = 6;
         const float FOV = 26, BAKIS = 7, PAY = .045f;   // dikey görüş, aşağıdan yukarı bakış (°), kenar payı (kare oranı)
-        const float SMAC_U = .46f, SMAC_YON = 40, SMAC_BAKIS = -8;   // temas anı (.47), üç çeyrek yön, kamera hafif üstten (yüz görünsün)
+        // 2026-12-22 (yasin ekranı, Şampiyon yolu: "bilek fazla kırık"): .46 temastan hemen önceydi, raket başın arkasında, bilek kanca
+        // gibi geriye bükük. Tarama r566 (u .40–.66, dört smaç, iki model): .50 temas anı, kol yukarı uzanmış, bilek düz; yüz yine görünür.
+        const float SMAC_U = .50f, SMAC_YON = 40, SMAC_BAKIS = -8;   // temas anı (.47), üç çeyrek yön, kamera hafif üstten (yüz görünsün)
+        // 2026-12-22 (koordinatör, Yasin'in Şampiyon yolu ekranı): temasta baş tüye bakarken fazla geriye yatıyor, kapak sahnesinde yüz
+        // görünmüyor, kedide yalnız çene. Klibe dokunulmaz; yalnız menü kahramanında başın dikeyden sapması BAS_SINIR'a indirilir, fazlası
+        // yarı yarıya boyun ve baştan geri alınır (yüz hâlâ yukarı, topa bakar; önden okunur).
+        const float BAS_SINIR = 28;
+        public static float TestBasSinir = -1;
         const float SMAC_BAS = .35f;    // PlayerView.ShowSmac döngü başı (hazırlık)
         const string KAYIP = "nefes";
         const int KENAR = 3;            // kenar şeridi (piksel, 540 genişlikte)
+        // 2026-12-22 (yasin ekranı, Şampiyon yolu bandı): limon/mavi şerit telefonda figürün çevresinde kesik payı gibi açık yeşil bir
+        // kenar olarak okunuyordu (kesilmiş çıkartma). Kapalı: figür arka plana kendi ışığıyla oturur. Kod durur, açmak tek satır.
+        public static bool KENAR_SERIT = false;
         static Transform kok; static Camera kam; static Light anahtar;
         static readonly Dictionary<string, Texture2D> on = new Dictionary<string, Texture2D>();
         static readonly List<string> sira = new List<string>();
@@ -163,6 +173,18 @@ namespace BirdieSmash.Game
             anahtar.renderMode = LightRenderMode.ForcePixel; anahtar.enabled = false;
         }
 
+        static void BasSinirla(Transform bas, Vector3 yerelUst, float sinir)
+        {
+            if (bas == null || yerelUst.sqrMagnitude < .5f || sinir >= 180) return;
+            Vector3 ust = bas.rotation * yerelUst; float a = Vector3.Angle(ust, Vector3.up); if (a <= sinir) return;
+            Vector3 eksen = Vector3.Cross(ust, Vector3.up); if (eksen.sqrMagnitude < 1e-6f) return; eksen.Normalize();
+            float fazla = a - sinir; var boyun = bas.parent;
+            if (boyun != null) boyun.rotation = Quaternion.AngleAxis(fazla * .5f, eksen) * boyun.rotation;   // yarısı boyundan
+            ust = bas.rotation * yerelUst; a = Vector3.Angle(ust, Vector3.up); if (a <= sinir) return;
+            eksen = Vector3.Cross(ust, Vector3.up); if (eksen.sqrMagnitude < 1e-6f) return;
+            bas.rotation = Quaternion.AngleAxis(a - sinir, eksen.normalized) * bas.rotation;   // kalanı baştan
+        }
+
         static Texture2D Ciz(PlayerView.Gorunum g, bool ben, Poz p, string id, bool okunur)
         {
             if (g == null) return null;
@@ -187,7 +209,12 @@ namespace BirdieSmash.Game
                 // üç çeyrek, kameraya dönük (yön 0 = kameraya); rakip ters yana; smaçta yan duruş
                 float yon = !float.IsNaN(TestYon) ? TestYon : !ben ? -26 : p == Poz.Smac ? SMAC_YON : 26;
                 if (!ben) { fig.ShowPoz(YER, yon, "idle", .25f); fig.AfisPoz(id, .8f, 1); }
-                else if (p == Poz.Smac) fig.ShowSmac(YER, yon, id, SMAC_BAS + (TestSmacU >= 0 ? TestSmacU : SMAC_U) / Match.JUMP_HIZ);
+                else if (p == Poz.Smac)
+                {
+                    var bk = fig.BasKemik; Vector3 basUst = bk != null ? Quaternion.Inverse(bk.rotation) * Vector3.up : Vector3.zero;   // kurulum duruşunda başın "yukarı"sı (dik)
+                    fig.ShowSmac(YER, yon, id, SMAC_BAS + (TestSmacU >= 0 ? TestSmacU : SMAC_U) / Match.JUMP_HIZ);
+                    BasSinirla(bk, basUst, TestBasSinir >= 0 ? TestBasSinir : BAS_SINIR);
+                }
                 else fig.ShowSevinc(YER, yon, id, p == Poz.Kayip ? .6f : SevincAn(id));
                 foreach (var r in fig.GetComponentsInChildren<Renderer>(true))
                     if (r.gameObject.name == "golge" || r.gameObject.name == "takim_disk" || r is TrailRenderer || r is ParticleSystemRenderer) r.enabled = false;
@@ -239,8 +266,11 @@ namespace BirdieSmash.Game
             // anahtar ışık önden-solda, yukarıda (Portre/Afiş yönü); menzil figürün boyuna göre
             Vector3 ileri = R * Vector3.forward, sag = R * Vector3.right; float h = k.h;
             anahtar.transform.position = T - ileri * (1.1f * h) - sag * (.7f * h) + Vector3.up * (.55f * h); anahtar.range = 2.6f * h + 1;
-            var gec = RenderTexture.GetTemporary(EN, BOY, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4);
+            // Gözbebeği ile göz akı arasında birkaç mm var. 16 bit derinlik ve 0,05 yakın düzlemle ~5,5 m uzaklıkta
+            // çözünürlük ~9 mm kalıyordu: iris göz akıyla çakışıp çizgili beyaz görünüyordu. 24 bit + figüre yakın düzlem.
+            var gec = RenderTexture.GetTemporary(EN, BOY, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4);
             var duz = RenderTexture.GetTemporary(EN, BOY, 0, RenderTextureFormat.ARGB32); var prev = RenderTexture.active;
+            float yakin0 = kam.nearClipPlane, uzak0 = kam.farClipPlane; kam.nearClipPlane = Mathf.Max(.05f, d * .35f); kam.farClipPlane = d * 2 + 2;
             anahtar.enabled = true;
             try
             {
@@ -249,7 +279,7 @@ namespace BirdieSmash.Game
                 RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, EN, BOY), 0, 0, false); RenderTexture.active = prev;
                 return t;
             }
-            finally { kam.targetTexture = null; kam.ResetAspect(); anahtar.enabled = false; RenderTexture.active = prev; RenderTexture.ReleaseTemporary(gec); RenderTexture.ReleaseTemporary(duz); }
+            finally { kam.targetTexture = null; kam.ResetAspect(); kam.nearClipPlane = yakin0; kam.farClipPlane = uzak0; anahtar.enabled = false; RenderTexture.active = prev; RenderTexture.ReleaseTemporary(gec); RenderTexture.ReleaseTemporary(duz); }
         }
 
         // Önçarpımlı → düz alfa, sonra kenar şeridi. Bir piksel limon kenardadır: kendisi opak, solunda (ya da üstünde) k ≤ KENAR
@@ -264,6 +294,7 @@ namespace BirdieSmash.Game
                 var c = px[i]; maske[i] = c.a;
                 if (c.a > 0 && c.a < 255) { float k = 255f / c.a; px[i] = new Color32((byte)Mathf.Min(255, c.r * k), (byte)Mathf.Min(255, c.g * k), (byte)Mathf.Min(255, c.b * k), c.a); }
             }
+            if (!KENAR_SERIT) return;
             for (int y = 0; y < BOY; y++)
                 for (int x = 0; x < EN; x++)
                 {
