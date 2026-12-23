@@ -1,6 +1,6 @@
 // Menü müziği (Resources/ses/menu_muzik.wav) içe aktarma ayarı (2026-12-22). Depoda .meta yok, ayar postprocessor'la sabitlenir (DokuAyar notu).
 // 2026-12-23 (yasin: "seçtiğimiz müziği de yüksek çözünürlükte koy"): depodaki dosya kayıpsız döngü; tek kayıplı adım buradaki Vorbis .9
-// (≈310 kbit/sn, kaynak mp3 320). Örnekleme 44,1 kHz ve stereo korunur, düzey eşitleme yok. Streaming: 142 sn'lik parça diskten akar,
+// (ölçülen 336 kbit/sn, 6,0 MB; kaynak mp3 320). Örnekleme 44,1 kHz ve stereo korunur, düzey eşitleme yok. Streaming: 142 sn'lik parça diskten akar,
 // bellekte yalnız birkaç yüz KB'lık tampon durur. Gerçek bit hızı ekran turunda paketten okunur (Game/EkranTuruMuzik.cs).
 using UnityEditor;
 using UnityEngine;
