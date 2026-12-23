@@ -550,7 +550,7 @@ namespace BirdieSmash.Game
         public bool DokunusAcik { get { return Time.unscaledTime < dokBitis || Time.frameCount <= dokKare + 2; } }   // +2 kare: sayfa kurulumu 0,35 sn'yi aşan eski telefonda da aynı dokunuş
         public bool DokunusCaldi { get { return dokTur != null && DokunusAcik; } }
         public static System.Action<string> Izle;   // yalnız ekran turu (EkranTuruTekTik): çalan her menü sesi
-        System.Collections.IEnumerator OdulSonra() { float t = Time.unscaledTime + DOK_BASILI; while (DokunusCaldi && Time.unscaledTime < t) yield return null; dokTur = null; UiSes("odul"); }
+        System.Collections.IEnumerator OdulSonra() { float t = Time.unscaledTime + DOK_BASILI; while (DokunusCaldi && Time.unscaledTime < t) yield return null; string d = dokTur; dokTur = null; UiSes("odul"); dokTur = d; }   // araya yeni dokunuş girdiyse onun sesini yutmaz
         public void UiSes(string tur)
         {
             if (DokunusCaldi) { if (tur == "odul" && dokTur != "odul" && dokTur != "al" && isActiveAndEnabled) StartCoroutine(OdulSonra()); return; }
