@@ -46,7 +46,7 @@ namespace BirdieSmash.EditorTools
         // 37 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik), tek ağlı Güçlü ve Uzun'da çene ile boyun arası (GidiYumusat);
         // 31 (2026-12-23): tuycuk.fbx okunabilir (16–19 ve 30 aynı akşamın paketleri: bilek, forma sırtı, göz kapağı, ağız, forma deseni; 20–22 deneme
         // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
-        public override uint GetVersion() { return 38; }
+        public override uint GetVersion() { return 39; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 

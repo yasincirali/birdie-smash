@@ -734,12 +734,20 @@ namespace BirdieSmash.Game
             if (sadeTur == tur) return; bool sac = sadeTur == 2 || tur == 2;
             if (sac) SacEzBirak(); UzakTak(false); sadeTur = tur; if (tur > 0) UzakTak(true, tur == 1); if (sac) SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
         }
+        // Takılı ürünlerin (şapka, sırt, kol, bel, ayakkabı) sade eşi (SirtAg.Uzak). 2026-12-23 hız denetimi: listeler dosyalarda vardı ama hiç
+        // takılmıyordu; iki oyuncu da en ağır takımı giyince ralli ana sürümden %35 ağır çiziliyordu (r751).
+        void UrunSade()
+        {
+            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var u = SirtAg.Uzak(f.sharedMesh); if (u == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = u; }
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { var u = SirtAg.Uzak(r.sharedMesh); if (u == null) continue; uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, r.sharedMesh)); r.sharedMesh = u; }
+        }
         // 1'de tam kalanlar: saç; çorabı taşıyan bacak, kol ve kolluk (iki katman ayrı seyrelince ten çorabın ve kolun üstünden benek benek çıkıyordu, r793);
         // varsayılan dışındaki eski ayakkabılar (burun boyasının kenarı seyrelince kırılıyor, r665).
         static bool SadeKalmaz(string ad) { return Etiket(ad) == "sac" || ad.StartsWith("sp_bacak") || ad.StartsWith("sp_kol") || Etiket(ad) == "ayakkabi" && !ad.StartsWith("ayk_klasik"); }
         void UzakTak(bool ac, bool sacTam = false)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
+            UrunSade();
             if (!sacTam) foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı
             var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -1622,6 +1630,23 @@ namespace BirdieSmash.Game
                 IK(ua, kKol[s * 3 + 1], kKol[s * 3 + 2], el, sag * yon * .5f - ileri);
             }
             shadow.position = new Vector3(transform.position.x, .003f, transform.position.z);
+            if (hakem && !sitKutu) SitKutu();
+        }
+        // Oturan hakemin çizim kutusu (2026-12-23, yasin "hiçbir geliştirme performansı etkilememeli"). Init'teki kutu ayakta, kollar açık pozun 1,4 katı:
+        // sayı tekrarında kamera servis hakeminin 1,4 m önünde, sırtı ona dönükken kutu kamerayı içine alıyor, hakem ne kendisi ne gölgesi görünürken 23 bin
+        // üçgenle çiziliyordu (r841, r889). Oturan ağın gerçek köşeleri bir kez ölçülür (maç perdenin arkasında kurulurken); hakem sonra yalnız bütün gövdesiyle
+        // döner ve başını eğer, .12 m pay bunu karşılar. Kutu kök kemiğin uzayında: gövdeyle birlikte döner. Kadraj ve gölge kararı yine motorun.
+        bool sitKutu;
+        void SitKutu()
+        {
+            sitKutu = true; var t = new Mesh();
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r.sharedMesh == null) continue; var kok = r.rootBone != null ? r.rootBone : r.transform; r.BakeMesh(t, true); var vs = t.vertices; if (vs.Length == 0) continue;
+                var m = kok.worldToLocalMatrix * r.transform.localToWorldMatrix; var kb = new Bounds(m.MultiplyPoint3x4(vs[0]), Vector3.zero); foreach (var v in vs) kb.Encapsulate(m.MultiplyPoint3x4(v));
+                kb.Expand(.24f / Mathf.Max(1e-4f, Mathf.Abs(kok.lossyScale.y))); r.localBounds = kb;
+            }
+            Destroy(t);
         }
         public void ShowStatic(Vector3 pos, float yawDeg, float tiltDeg)
         {
