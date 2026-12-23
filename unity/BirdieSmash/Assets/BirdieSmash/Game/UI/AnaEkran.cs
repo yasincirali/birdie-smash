@@ -717,7 +717,7 @@ namespace BirdieSmash.Game
             // düğme yerine üst çubuktaki haplarla aynı açık parlak yuvarlak yüzeyde mürekkep çarpı (44 pt). Ekran okuyucu adı "Kapat".
             var kp = new VisualElement(); kp.AddToClassList("dugme"); kp.AddToClassList("ikon-dugme"); kp.AddToClassList("kapat-dugme"); Doku(kp, Ikonlar.JoleAcik); kp.Add(Ikon(Ikonlar.Carpi, 18, KOYU));
             kp.AddManipulator(new Clickable(() => { Tik(kp); AltKapatKay(); })); Erisim.Etiket(kp, L.T("Kapat"), "dugme"); kp.style.flexShrink = 0f; bas.Add(kp);
-            var sv = Kaydirma(altSayfa); sv.AddToClassList("alt-kaydir");
+            var sv = Kaydirma(altSayfa, false, false); sv.AddToClassList("alt-kaydir");   // kendi solması aşağıda (alt sayfa rengi)
             // 2026-11-07 (UX2): içerik görünen alandan uzunsa altta solma; sona kaydırınca kalkar (kaydırılabilir olduğu belli olsun).
             var sol = new Image { image = Ikonlar.Solma, scaleMode = ScaleMode.StretchToFill }; sol.AddToClassList("kaydir-solma"); sol.pickingMode = PickingMode.Ignore; sv.hierarchy.Add(sol);
             System.Action solGuncelle = () => { var vs = sv.verticalScroller; bool kalan = vs.highValue > 2 && vs.value < vs.highValue - 2; var ds = kalan ? DisplayStyle.Flex : DisplayStyle.None; if (sol.resolvedStyle.display != ds) sol.style.display = ds; };
