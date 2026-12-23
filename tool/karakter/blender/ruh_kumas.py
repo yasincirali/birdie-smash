@@ -12,7 +12,7 @@ duman = lambda u: .050 - .150 * abs(np.cos(np.pi * 2.5 * u)) ** 1.6 * (1 - .25 *
 def ag(ad, X, T): m = bpy.data.meshes.new(ad); m.from_pydata(X.reshape(-1, 3).tolist(), [], T.tolist()); m.update(); return bagla(bpy.data.objects.new(ad, m))
 def kare(R, K, kapali=False): i, j = np.meshgrid(np.arange(R - 1), np.arange(K - (not kapali)), indexing='ij'); a = i * K + j; b = i * K + (j + 1) % K; return np.stack([a, b, b + K, a + K], -1).reshape(-1, 4)
 def yap():
-    s = sifirla(); X, U, V, _ = pelerin(K=61, R=40, boy=-.80, en=.74, kat=3.2, derin=.036, etek=duman, faz=.9)
+    s = sifirla(); X, U, V, _ = pelerin(K=61, R=40, boy=-.80, en=.86, kat=3.2, derin=.036, etek=duman, faz=.9)
     u, v = np.linspace(-1, 1, K), np.r_[np.linspace(0, VS, 15)[:-1], np.linspace(VS, 1, R - 14)]; X = np.stack([RB(V[:, 0], U[0], X[..., k], s=0)(v, u) for k in range(3)], -1); U, V = np.meshgrid(u, v)
     rng = np.random.default_rng(4); X[..., 2] -= .012 * gaussian_filter(rng.standard_normal(U.shape), 3.2) * 11 * sm(.3, .6, V)
     c = ag('kumas', Bl(X), kare(R, K)); g = c.vertex_groups.new(name='sabit'); w = 1 - sm(.20, .40, V).ravel()

@@ -384,15 +384,13 @@ def simsek(s, YOL, SAT, der, mat, C=9, dal=9, egim=0.):   # şimşek biçimli pe
     A = np.array(SAT, float); return lambda t, th, h: nok(t, float(np.interp(t, A[:, 0], A[:, 1])), float(np.interp(t, A[:, 0], A[:, 2])), th, 1., h)
 
 @sac
-def yildirim():  # Yıldırım perçem: perçemin kendisi şimşek; alın üstünden zikzak kalkan dolu, oluklu sarı tutamlar, dibini saç renginde sivri tutamlar sarar (2026-12-23 yeniden)
-    s = Sac(57); taban(s)
-    YOL = [(0, .72, .58), (0, 1.06, .69), (0, 1.40, .70), (0, 1.74, .60), (0, 2.06, .38)]
-    SAT = [(0, -.42, .12), (.22, -.28, .30), (.52, .02, .56), (.521, -.50, .56), (.62, -.42, .64), (.621, -.42, .10), (.82, -.05, .27), (1, .33, .37)]
-    yer = simsek(s, YOL, SAT, lambda t: .33 - .10 * t if t < .62 else .268 * max(.05, 1 - ((t - .62) / .38) ** 1.3), duz('#ffd429'), egim=.22)
-    for kat, n, h, mat, u0, u1 in ((0, 9, .012, tel('#f08c16'), .40, .13), (1, 11, .036, SAC, .25, .16)):   # renk geçişi: turuncu, üstünde saç rengi; uçları sivri ve boy boy
+def yildirim(ham=False):  # Yıldırım perçem (2026-12-23, Blender): iki ucu sivri dolgun tutamlardan şimşek; tel tel yüksek modelden pişmiş normal, gölge ve renk. Üretim: tool/karakter/blender/yildirim.py
+    s = Sac(57); taban(s); z = np.load(os.path.join(B, '..', '..', 'blender', 'yildirim.npz')); s.p.append([z['V'].astype(float), z['U'].astype(float), z['T'].astype(int), DOKU, False]); s.n = {id(s.p[-1][0]): z['N'].astype(float)}
+    m = np.array([-.12, 0, .58])   # dibini saran, kökten kalkıp şimşeğe yaslanan saç rengi tutamlar
+    for kat, n, y1, r1, w in ((0, 9, 1.04, .33, .150), (1, 10, .92, .40, .165)):
         for k in range(n):
-            th = 2 * math.pi * (k + .5 * kat) / n; T_ = u0 + u1 * ((k * 5 % 7) / 6); s.tutam([yer(t, th, h * (1 if t < T_ * .9 else .3)) for t in np.linspace(.0, T_, 5)], yaprak(.20 if kat else .21, .85, bel=.3, us=1.7), .05, (YUV[k % 5] if kat else 'orta'), HN=7, K=6, mat=mat, dis=yer(T_ * .5, th, 1.) - yer(T_ * .5, th, 0.), esnek=False, sivri=.4)
-    for k in range(9): a = -76 + 152 * k / 8; s.tutam([P(a, 40, -.02), P(a * .95, 34, .14), P(a * .85, 25, .24), P(a * .8, 15, .20)], yaprak(.18, .6, us=2.2), .065, YUV[k % 5], HN=7, K=6)   # perçemin dibini saran, geriye taranmış tutamlar
+            a = 2 * math.pi * (k + .5 * kat) / n; e = np.array([math.sin(a), 0, math.cos(a) * .80]); g = m + e * (.40 + .16 * kat); d = nrm(np.array([g[0], .80 - .25 * kat, g[2]]) - MER); k0 = yuz(d, -.04); yy = y1 + .13 * ((k * 3) % 4) / 3 - .10 * max(0, -math.cos(a)); eg = .22 * (yy - .7)
+            q = [k0, yuz(d, .10 - .05 * kat) + e * .02, m + e * (r1 + .10) + [eg * .35, (k0[1] + yy) / 2 + .03, .04], m + e * r1 * .92 + [eg, yy, .07]]; s.tutam(q, yaprak(w, .7, bel=.35, us=1.9), yaprak(.070, .8, bel=.35), YUV[(k * 3 + kat) % 5], HN=6, K=6, dis=e + [0, .25, 0], esnek=False, sivri=.6)
     return s
 
 def sakak(s, yan, yon_, L):   # şakakta çizgiden geriye taranmış iki sıra tutam (yanlar çıplak kabuk kalmasın)
