@@ -128,7 +128,7 @@ namespace BirdieSmash.Game
             for (int i = 0; i + 2 < t.Length; i += 3) if (!acik[k.uzak[i]] || !acik[k.uzak[i + 1]] || !acik[k.uzak[i + 2]]) t[i + 1] = t[i + 2] = t[i];
             var v0 = m.vertices; var n0 = m.normals; var u0 = m.uv; var t0 = m.tangents; var b0 = m.boneWeights; if (b0.Length == 0) b0 = new BoneWeight[v0.Length]; int n = sec.Count; var v1 = new Vector3[n]; var n1 = new Vector3[n]; var u1 = new Vector2[n]; var t1 = new Vector4[n]; var b1 = new BoneWeight[n];
             for (int i = 0; i < n; i++) { int j = sec[i]; v1[i] = v0[j]; n1[i] = n0[j]; u1[i] = u0[j]; t1[i] = t0[j]; b1[i] = b0[j]; }
-            u = new Mesh { name = m.name + "|uzak" }; u.vertices = v1; u.normals = n1; u.uv = u1; u.tangents = t1; if (m.bindposes.Length > 0) { u.boneWeights = b1; u.bindposes = m.bindposes; } AltAg(u, t, m.subMeshCount > 1 ? k.uzakBoyali : 0); u.RecalculateBounds(); uzak[m] = u; return u;
+            u = new Mesh { name = m.name + "|uzak" }; u.vertices = v1; u.normals = n1; u.uv = u1; u.tangents = t1; if (m.bindposes.Length > 0) { u.boneWeights = b1; u.bindposes = m.bindposes; } AltAg(u, t, m.subMeshCount > 1 ? k.uzakBoyali : 0); u.RecalculateBounds(); u.UploadMeshData(true) /* bellekteki ikinci kopya bırakılır, sade ağ bir daha okunmaz */; uzak[m] = u; return u;
         }
         // Tekrar ağır çekimi: kumaşın zamanı gövdeninkiyle aynı aksın (GameRoot.TekrarOynat yazar). Kesme: çekim değişti, kumaş yeni poza oturur.
         public static float Hiz = 1; public static int Kesme;
