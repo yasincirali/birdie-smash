@@ -3,7 +3,7 @@ using UnityEngine; using System; using System.Collections.Generic; using System.
 public class AthS { public float jump, sw, swHiz, tmX, tmY, tmZ, x, y, svx, svy, prepT = float.NaN; public int tmN; }
 public class ShS { public bool serve; public string from; public bool dead; public float x, y, z; } public class IcS { public string who = "me"; public float x, y, z; } public class MacS { public ShS s; public IcS icpt; }
 static class Kit { public static Vector3 W(float x, float y, float z) => new Vector3(x, z, y); }
-public partial class PV { Vector3? hazirKafa = null; string Kim => "me"; Vector3? KafaVurusta(string c) => null; public float TaniJ; readonly Dictionary<string, Vector3> kafaHit = new Dictionary<string, Vector3>();
+public partial class PV { Vector3? hazirKafa = null; string Kim => "me"; Vector3? KafaVurusta(string c) => null; public float TaniJ; public bool isMe; readonly Dictionary<string, Vector3> kafaHit = new Dictionary<string, Vector3>();
   bool UzanHazir(AthS o, MacS M) => o.sw <= 0 && !float.IsNaN(o.prepT) && o.prepT < UST_GIR && o.prepT > -UST_GEC;
   // T: temas noktası (köke göre: sağ, yukarı, öne). o.tmN temasta artar. Kök j kadar yükselir (oyundaki sıçrama + UstYukselt).
   public void Adim(string clip, float ph, AthS o, MacS M, float dt) {
@@ -23,7 +23,7 @@ static class T { static CultureInfo C = CultureInfo.InvariantCulture; static flo
       var p = l.Split(' '); if (p[0] == "K") { var t = new Transform(p[1], p[2] == "-" ? pv.model : kem[ad[p[2]]]); ad[p[1]] = kem.Count; kem.Add(t); continue; }
       pv.transform.position = Vector3.zero; foreach (var t in kem) { var v = sr.ReadLine().Split(' '); t.position = new Vector3(F(v[0]), F(v[1]), F(v[2])) * 1.75f; t.rotation = new Quaternion(F(v[3]), F(v[4]), F(v[5]), F(v[6])); }
       if (!kur) { kur = true; pv.kHead = K("head"); pv.kHip = K("pelvis"); pv.kafa = K("kafa"); pv.kKol = new[] { "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r" }.Select(K).ToArray(); pv.kBacak = new Transform[6]; foreach (var n in new[] { "spine_01", "spine_02", "spine_03" }) if (K(n) != null) pv.kOmurga.Add(K(n)); pv.Kur(); }
-      // F klip faz sw swHiz jump prepT x y z temas(0/1) dt topY
-      if (p[1] != "-") { o.sw = F(p[3]); o.swHiz = F(p[4]); o.jump = F(p[5]); o.prepT = F(p[6]); o.tmX = F(p[7]); o.tmZ = F(p[8]); o.tmY = F(p[9]); if (p[10] == "1") o.tmN++; M.s.from = o.sw > 0 ? "me" : "op"; M.s.x = o.tmX; M.s.y = o.tmY; M.s.z = F(p[12]); M.icpt = new IcS { x = o.tmX, y = o.tmY, z = F(p[12]) }; pv.Adim(p[1], F(p[2]), o, M, F(p[11])); }
+      // F klip faz sw swHiz jump prepT x y z temas(0/1) dt topY ben(0/1)
+      if (p[1] != "-") { o.sw = F(p[3]); o.swHiz = F(p[4]); o.jump = F(p[5]); o.prepT = F(p[6]); o.tmX = F(p[7]); o.tmZ = F(p[8]); o.tmY = F(p[9]); if (p[10] == "1") o.tmN++; pv.isMe = p[13] == "1"; M.s.from = o.sw > 0 ? "me" : "op"; M.s.x = o.tmX; M.s.y = o.tmY; M.s.z = F(p[12]); M.icpt = new IcS { x = o.tmX, y = o.tmY, z = F(p[12]) }; pv.Adim(p[1], F(p[2]), o, M, F(p[11])); }
       foreach (var t in kem) { var q = t.position / 1.75f; var r = t.rotation; foreach (var x in new[] { q.x, q.y, -q.z, -r.x, -r.y, r.z, r.w }) say.Write(x); } say.Write(pv.TaniUzanW); say.Write(pv.TaniBilekAsim); say.Write(pv.TaniJ);
     } say.Close(); } }
