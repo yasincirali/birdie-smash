@@ -2060,7 +2060,7 @@
 .sekme-cubugu--tus .sekme, .kisa .sekme-cubugu--tus .sekme { margin: 0 3px; min-height: 50px; padding: 5px 0 3px 0; border-radius: 14px;
     border-width: 2px; border-bottom-width: 6px; border-color: var(--cta-ink); background-color: #2A5BB8; transition-property: background-color; transition-duration: 0.12s; }
 .sekme-cubugu--tus .sekme:active { background-color: #234E9F; }
-.sekme-cubugu--tus .sekme--secili, .sekme-cubugu--tus .sekme--secili:active { background-color: var(--sun); border-bottom-width: 3px; margin-top: 3px; }
+.sekme-cubugu--tus .sekme--secili, .sekme-cubugu--tus .sekme--secili:active, .kisa .sekme-cubugu--tus .sekme--secili { background-color: var(--sun); border-bottom-width: 3px; margin-top: 3px; }   /* .kisa: kısa ekranın ".kisa .sekme-cubugu--tus .sekme" kuralı (3 sınıf) seçiliyi eziyordu (r733 SE) */
 .sekme-cubugu--tus .sekme-cizgi, .gosterge-var.sekme-cubugu--tus .sekme-cizgi, .sekme-cubugu--tus .sekme--secili .sekme-cizgi { display: flex; position: absolute; top: 1px; left: 14px; right: 14px; height: 2px; border-radius: 1px; background-color: rgba(255, 255, 255, 0.28); }
 .sekme-cubugu--tus .sekme--secili .sekme-cizgi { background-color: rgba(255, 255, 255, 0.5); }
 .sekme-cubugu--tus .sekme-yazi { color: #F0F4FF; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
