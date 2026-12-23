@@ -92,8 +92,9 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-ayk-*) KIP="-bskip ayk";; esac   # 2026-12-23: ayakkabılar (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-sirt-*) KIP="-bskip sirt";; esac   # 2026-12-22: pelerin, kanat, sırt eşyaları (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-anatomi-*) KIP="-bskip anatomi";; esac   # 2026-12-22: uçlar, boyunlar, ayakkabılar (EkranTuruAnatomi.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-hiz-*) KIP="-bskip hiz";; esac   # 2026-12-23: hız denetimi (EkranTuruHiz.cs, docs/performans.md)
             case "$GITHUB_REF_NAME" in ekran/kisa-uzak-*) KIP="-bskip uzak";; esac   # 2026-12-22: uzak model tam/sade (EkranTuruPerf.cs)
-          XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-titreme-*) XS="1300x2700";; esac   # 2026-12-22: titreme ölçümü telefon pikseli ölçeklerinde (1206×2622 pencere)
+          XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-titreme-*|ekran/kisa-menu-*) XS="1300x2700";; ekran/kisa-hiz-*) XS="1100x1400";; esac
           timeout 4200 xvfb-run -a -s "-screen 0 ${XS}x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -bsekran "$RUNNER_TEMP/ekran" $KIP &
           # Takılma tanısı: 150 sn sonra hâlâ ilk karelerdeyse yığın dökümü (gdb, tüm iş parçacıkları).
