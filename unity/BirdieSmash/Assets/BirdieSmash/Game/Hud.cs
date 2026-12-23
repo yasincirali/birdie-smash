@@ -2405,10 +2405,11 @@ namespace BirdieSmash.Game
         }
         // 2026-11-23 inceleme (fikir 22:06 #3, §6.2 tek davranış): IMGUI düğmeleri de menü gibi ses + titreşim verir; çağıranlardaki
         // tekil Hap'ler kalktı (çift titreşim olmasın). Birincil düğme menüdeki gibi "bas" sesi.
+        public static System.Func<Rect, bool> DenBas;   // yalnız ekran turu (EkranTuruTekTik): çizilen düğmeye basılmış say
         bool IgTik(Rect r, string ses)
         {
             if (OverKilitli(r)) return false;
-            bool b = GUI.Button(r, GUIContent.none, GUIStyle.none); if (b) DugmeSes(ses); return b;
+            bool b = GUI.Button(r, GUIContent.none, GUIStyle.none) || DenBas != null && Event.current.type == EventType.Repaint && DenBas(r); if (b) DugmeSes(ses); return b;
         }
         bool BuyukDugme(Rect r, string t, string alt, float s, float al)
         {
