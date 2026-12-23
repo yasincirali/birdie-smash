@@ -1,6 +1,8 @@
 # Beş pelerin ve Ruh omuzluğu
 from kalip import *
 from tuval import *
+import os
+from PIL import Image
 def kumas_doku(t, ad, f, U, V, guc=.30):
     """kıvrım gölgesi: ızgaranın f değeri dokuya işlenir"""
     from scipy.ndimage import map_coordinates
@@ -132,27 +134,28 @@ def golge():
     for a in np.radians([35, 90, 145, 215, 270, 325]): x_ = nr(np.cross([0, 1., 0], n)); y_ = np.cross(n, x_); d_ = x_ * np.cos(a) + y_ * np.sin(a); s.boru([p + d_ * .095, p + d_ * .078 + n * .022, p + d_ * .044 + n * .030], lambda q: .013 * (1 - q * .75), 'metal', 6, 4, w='spine_03')
     kemer(s, 'metal', .03, .016, 48, 42); return s
 
-def ruh():
-    """Ruh omuzluğu (2026-12-23 yeniden): gece moru uzun pelerin, etekleri dumana dönüp turkuaza açılır; sırtında gülen koca hayalet, omuzlarda iki küçük hayalet"""
-    t = Tuval(tohum=7); t.bolge('ana', 0, 0, 512, 320).bolge('ust', 0, 320, 512, 416).bolge('ic', 0, 416, 256, 448).bolge('yaka', 256, 416, 512, 448).bolge('ruh', 0, 448, 64, 512).bolge('bant', 64, 448, 320, 512).bolge('kuyruk', 320, 448, 448, 512).bolge('toka', 448, 448, 512, 512)
-    s = Urun('ruh_pelerin', t); K = 41; duman = lambda u: .050 - .150 * abs(np.cos(np.pi * 2.5 * u)) ** 1.6 * (1 - .25 * abs(u)); X, U, V, f = pelerin(K=K, R=18, boy=-.90, en=.62, kat=5, derin=.042, etek=duman)
-    u, v = t.ag('ana'); n = t.gur('ana', 6, 5, 5, 3); w = np.clip(v + (n - .5) * .26, 0, 1); t.boya('ana', gecis([(0, '#231447'), (.38, '#3b2380'), (.62, '#5a3bb8'), (.78, '#4a86d8'), (.90, '#4fe0cf'), (1, '#d8fff6')], w))
-    du = np.sin((u * 7 + .9 * t.gur('ana', 4, 3, 4, 5) + .25 * np.sin(v * 9)) * 6.283) * .5 + .5; t.boya('ana', '#8ff5e6', .50 * sm(.72, 1, du) * sm(.45, .95, v)); t.kumas('ana', 150, .015, .15); kumas_doku(t, 'ana', f, U, V, .30)
-    # sırttaki hayalet: yuvarlak baş, iki kol, üç dalga etek; iri gözler, gülen ağız, pembe yanak
-    x, y = (u - .5) * 1.50, v - .47; a_ = abs(x); gv = np.where(y < 0, np.hypot(x, y) - .185, np.maximum(a_ - .185 - .030 * sm(0, .2, y), y - .205 - .032 * np.cos(x * 47))); kl = np.hypot((a_ - .215) / 1.25, y - .045 + .35 * (a_ - .2)) - .045; gh = np.minimum(gv, kl)
-    t.boya('ana', '#7df3e2', .75 * sm(.060, .0, gh)); t.boya('ana', gecis([(0, '#ffffff'), (.6, '#eafffb'), (1, '#9ff2e4')], np.clip((y + .19) / .42, 0, 1)), sm(.006, -.006, gh), sm(.010, -.010, gh) * 4); t.carp('ana', 1 - .12 * sm(-.05, .0, gh) * sm(.004, -.004, gh))
-    for sg in (-1, 1): t.boya('ana', '#1d1440', sm(.005, -.005, np.hypot((x - sg * .070) * 1.25, y + .030) - .044)); t.boya('ana', '#ffffff', sm(.004, -.004, np.hypot(x - sg * .070 + .012, y + .048) - .014)); t.boya('ana', '#ff9ec4', .75 * sm(.030, .010, np.hypot(x - sg * .125, (y - .030) * 1.3)))
-    t.boya('ana', '#1d1440', sm(.005, -.005, np.maximum(np.hypot(x * .95, y - .035) - .046, -(y - .040)))); t.boya('ana', '#ff7f9f', sm(.005, -.005, np.maximum(np.hypot(x * 1.2, y - .082) - .026, np.maximum(np.hypot(x * .95, y - .035) - .042, -(y - .040)))))
-    k0 = Kumas_yer(X, U, V); V2 = np.linspace(0, 1, 9)[:, None] * np.ones((1, K)); U2 = np.tile(U[:1], (9, 1)); vm = .235 - .055 * abs(np.cos(np.pi * 3.5 * U2)) ** 1.4; vg = V2 * vm; X2, N2, _, _, _ = k0(U2.ravel(), vg.ravel()); X2 = (X2 + N2 * (.010 + .022 * sm(0, .12, vg.ravel()))[:, None]).reshape(9, K, 3); f2 = np.stack([np.interp(vg[:, j], V[:, 0], f[:, j]) for j in range(K)], 1)
-    u, v = t.ag('ust'); n = t.gur('ust', 8, 4, 5, 9); t.boya('ust', gecis([(0, '#1a0f38'), (.55, '#2d1a63'), (.80, '#3f79cf'), (1, '#7ff5e4')], np.clip(v + (n - .5) * .2, 0, 1))); t.kumas('ust', 150, .02, .2); kumas_doku(t, 'ust', f2, U2, V2, .25)
-    t.boya('ic', '#160c30'); a, b = t.ag('yaka'); t.boya('yaka', gecis([(0, '#7ff5e4'), (.20, '#2f9f96'), (.28, '#2d1a63'), (1, '#1a0f38')], b)); a, b = t.ag('bant'); t.boya('bant', '#2d1a63'); [t.dikis('bant', b - q, a, '#7ff5e4', .03, 20) for q in (.15, .85)]; a, b = t.ag('kuyruk'); t.boya('kuyruk', gecis([(0, '#f4fffd'), (.6, '#a8f5e8'), (1, '#4fcfc4')], b))
-    a, b = t.ag('ruh'); a, b = a * 2 - 1, b * 2 - 1; t.boya('ruh', gecis([(0, '#ffffff'), (.75, '#e6fffa'), (1, '#8fe6da')], np.hypot(a, b))); [t.boya('ruh', '#1d1440', sm(.05, -.02, np.hypot((a - sg * .30) * 1.15, b + .12) - .18)) for sg in (-1, 1)]; [t.boya('ruh', '#ffffff', sm(.04, -.02, np.hypot(a - sg * .30 + .06, b + .20) - .06)) for sg in (-1, 1)]; [t.boya('ruh', '#ff9ec4', .8 * sm(.14, .04, np.hypot(a - sg * .55, b - .12))) for sg in (-1, 1)]; t.boya('ruh', '#1d1440', sm(.05, -.02, np.hypot(a * 1.1, b - .26) - .13)); mucevher(t, 'toka', '#1a7f78', '#4fe0cf', '#eafffb')
-    W = kumas_agirlik(X, U, V, 2); s.yuzey(X, t.uv('ana', (U + 1) / 2, V), W, .010, t.uv('ic', (U + 1) / 2, V)); s.dugum = dugumler(X, U[0], V[:, 0], 2)
-    W2 = kumas_agirlik(X2, U2, vg, 2); s.yuzey(X2, t.uv('ust', (U2 + 1) / 2, V2), W2, .010, t.uv('ic', (U2 + 1) / 2, V2))
-    yakalik(s, X2, U2, V2, lambda a: [(-.012, -.03), (.0, .035), (.045, .085), (.075, .075), (.075, .0), (.05, -.06)], 'yaka', .98, 27)
-    kemer(s, 'bant', .045, .02, 47, 46); p, n = toka_yer(0, 47, .045); s.disk(p, n, .072, .032, 'toka', K=16)
-    ruh_ = lambda q: 1 + (.10 * np.cos(q * 7) if np.cos(q) < -.15 else 0)   # alt kenarı dalgalı hayalet
-    for sg in (-1, 1):
-        kem = 'clavicle_r' if sg > 0 else 'clavicle_l'; p, n = toka_yer(sg * 90, 35, .110); n = nr(n * [1, .55, 1] + [0, 0, .25]); s.disk(p, n, .122, .080, 'ruh', K=22, bombe=.5, up=(0, 1, 0), w=kem, oran=(1, 1.14), sekil=ruh_)
-        q = p - n * .045 + [0, .02, 0]; s.boru([q, q + [sg * .010, .085, -.045], q + [sg * .045, .150, -.085], q + [sg * .030, .205, -.105], q + [-sg * .006, .215, -.100]], lambda k: .075 * (1 - k) ** .9 + .006, 'kuyruk', 9, 9, w=kem)   # tepeden kıvrılan duman
+def ruh(ham=False):
+    """Ruh omuzluğu (2026-12-23, Blender): kumaşı benzetimle dökülen gece moru pelerin, dikişli kabartma hayalet, omuzlarda yumuşak iki hayalet.
+    Biçim ve pişmiş normal/gölge: tool/karakter/blender/ruh.npz, ruh_*.png (ruh.py üretir). ham: yalnız düşük ağ (pişirme girdisi)"""
+    BL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blender'); z = np.load(os.path.join(BL, 'ruh.npz')); X, U, V = (z[k].astype(float) for k in ('X', 'U', 'V'))
+    t = Tuval(tohum=7); t.bolge('ana', 0, 0, 512, 312).bolge('ust', 0, 312, 512, 384).bolge('ruh', 0, 384, 128, 512).bolge('toka', 128, 384, 192, 448).bolge('bant', 192, 384, 512, 448).bolge('yaka', 128, 448, 512, 480).bolge('ic', 128, 480, 512, 512); s = Urun('ruh_pelerin', t)
+    u, v = t.ag('ana'); n = t.gur('ana', 6, 5, 5, 3); w = np.clip(v + (n - .5) * .20, 0, 1); t.boya('ana', gecis([(0, '#2a1857'), (.40, '#44299a'), (.64, '#5f41c4'), (.80, '#4a86d8'), (.91, '#4fe0cf'), (1, '#c8fff4')], w)); gh, goz, isik, ag, dil, yan_ = hayalet_iz(u, v)
+    t.boya('ana', '#6fe8da', .45 * sm(.050, .0, gh)); t.boya('ana', gecis([(0, '#ffffff'), (.6, '#effffb'), (1, '#a6f4e6')], np.clip((v - .28) / .42, 0, 1)), sm(.004, -.004, gh)); t.boya('ana', '#1d1440', sm(.004, -.004, goz)); t.boya('ana', '#ffffff', sm(.003, -.003, isik)); t.boya('ana', '#ff9ec4', .8 * yan_); t.boya('ana', '#1d1440', sm(.004, -.004, ag)); t.boya('ana', '#ff7f9f', sm(.004, -.004, dil))
+    t.boya('ana', '#7de9db', dikis_iz(gh - .013, u, v)); e = etek_iz(u, v); t.boya('ana', '#e6fffa', sm(.022, .014, e)); t.boya('ana', '#1f8f8a', .85 * dikis_iz(e - .034, u, v, 70)); y = np.minimum(u, 1 - u) * 1.6; t.boya('ana', '#7de9db', .8 * dikis_iz(y - .030, u, v, 70))
+    u, v = t.ag('ust'); n = t.gur('ust', 8, 4, 5, 9); t.boya('ust', gecis([(0, '#1f1245'), (.55, '#33206f'), (.78, '#3f63c4'), (1, '#4fd6cc')], np.clip(v + (n - .5) * .16, 0, 1))); t.boya('ust', '#d8fff6', sm(.93, .97, v)); t.boya('ust', '#7de9db', .9 * sm(.030, .016, abs(v - .84)) * (np.sin(u * 2 * np.pi * 62) > -.35))
+    t.boya('ic', '#4a2f9e'); a, b = t.ag('yaka'); t.boya('yaka', gecis([(0, '#7ff5e4'), (.16, '#2f9f96'), (.24, '#33206f'), (1, '#1f1245')], b)); a, b = t.ag('bant'); t.boya('bant', '#33206f'); [t.boya('bant', '#7de9db', sm(.04, .02, abs(b - q)) * (np.sin(a * 2 * np.pi * 20) > -.35)) for q in (.17, .83)]
+    k0 = Kumas_yer(X, U, V, 2); K = X.shape[1]; V2 = np.linspace(0, 1, 9)[:, None] * np.ones((1, K)); U2 = np.tile(U[:1], (9, 1)); vm = .262 - .050 * abs(np.cos(np.pi * 3.5 * U2)) ** 1.4; vg = V2 * vm; X2, N2, _, _, _ = k0(U2.ravel(), vg.ravel()); X2 = (X2 + N2 * (.012 + .026 * sm(0, .12, vg.ravel()))[:, None]).reshape(9, K, 3)
+    W = kumas_agirlik(X, U, V, 2); s.yuzey(X, t.uv('ana', (U + 1) / 2, V), W, .012, t.uv('ic', (U + 1) / 2, V)); s.dugum = dugumler(X, U[0], V[:, 0], 2); s.ad = ['ana', 'ana_ic'] + ['kenar'] * 4
+    W2 = kumas_agirlik(X2, U2, vg, 2); s.yuzey(X2, t.uv('ust', (U2 + 1) / 2, V2), W2, .012, t.uv('ic', (U2 + 1) / 2, V2)); s.ad += ['ust', 'ust_ic'] + ['kenar'] * 4; s.ust = (X2, U2, V2, vg)
+    yakalik(s, X2, U2, V2, lambda a: [(-.012, -.03), (.0, .035), (.045, .085), (.075, .075), (.075, .0), (.05, -.06)], 'yaka', .98, 27); s.ad += ['yaka'] * (len(s.p) - len(s.ad)); kemer(s, 'bant', .045, .02, 47, 46); s.ad += ['bant'] * (len(s.p) - len(s.ad))
+    p, n = toka_yer(0, 47, .045); s.disk(p, n, .076, .034, 'toka', K=16); s.ad.append('toka'); s.toka = (p, n)
+    for sg in (1, -1):
+        Q = z['GV' if sg > 0 else 'GV2'].astype(float); s.ek(Q, t.uv('ruh', z['GU'][:, 0], z['GU'][:, 1]), z['GT'], 'clavicle_r' if sg > 0 else 'clavicle_l'); s.ad.append('ruh' if sg > 0 else 'ruh_l')
+    if ham: return s
+    R = lambda a: np.asarray(Image.open(os.path.join(BL, 'ruh_%s.png' % a)).convert('RGB'), float) / 255.; d = t.dil('ruh'); t.C[d] = R('renk')[d]; d = t.dil('toka'); t.C[d] = R('renk')[d]; ao = R('ao')[..., 0]; g = 1 - .80 * (1 - np.clip(ao, 0, 1)); d = t.dil('ic'); g[d] = np.maximum(g[d], .62); t.C *= np.stack([g ** 1.1, g ** 1.05, g ** .92], -1); t.N = R('n') * 2 - 1
     return s
+def hayalet_iz(u, v):   # sırttaki hayalet: gövde, göz, göz ışığı, ağız, dil (işaretli uzaklık) ve yanak
+    x, y = (u - .5) * 1.50, v - .50; a_ = abs(x); gv = np.where(y < 0, np.hypot(x, y) - .170, np.maximum(a_ - .170 - .030 * sm(0, .2, y), y - .175 - .030 * np.cos(x * 50))); kl = np.hypot((a_ - .200) / 1.25, y - .040 + .35 * (a_ - .185)) - .040; gh = np.minimum(gv, kl)
+    goz = np.hypot((a_ - .064) * 1.25, y + .028) - .041; isik = np.hypot(a_ * np.sign(x) - np.sign(x) * .064 + .011, y + .044) - .013; ag = np.maximum(np.hypot(x * .95, y - .033) - .043, -(y - .037)); dil = np.maximum(np.hypot(x * 1.2, y - .076) - .024, ag + .004); return gh, goz, isik, ag, dil, sm(.028, .010, np.hypot(a_ - .115, (y - .028) * 1.3))
+def etek_iz(u, v): return (1 - v) * .62   # eteğe uzaklık
+def dikis_iz(d, u, v, n=46): a = np.arctan2(v - .5, (u - .5) * 1.5) * n / (2 * np.pi) * 1.4 if n == 46 else (u + v * .62) * n; return sm(.0052, .0030, abs(d)) * sm(.0, .15, .32 - abs(a % 1 - .5))
