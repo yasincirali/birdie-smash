@@ -721,7 +721,7 @@ namespace BirdieSmash.Game
 
         // Uzak model aç/kapa (UzakAg). Takılı ağın sade eşi varsa değişir; sade eş desen UV2'sini ve biye alt ağını da taşır. Kapanınca saklanan
         // tam ağ geri gelir. Yalnız durum değişince iş yapar.
-        int sadeTur;   // 0 tam, 1 yalnız ürünler (senin oyuncun rallide), 2 hepsi (rakip, hakem)
+        int sadeTur;   // 0 tam, 1 saç ve yüz dışında hepsi (senin oyuncun rallide), 2 hepsi (rakip, hakem)
         readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
         public bool Uzakta { get { return sadeTur == 2; } }
         public void Uzak(bool ac) { Sade(ac ? 2 : 0); }
@@ -737,10 +737,10 @@ namespace BirdieSmash.Game
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
             foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = (sadeTur == 2 ? SacAg.Uzak(f.sharedMesh) : null) ?? SirtAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı, şapka, kol ve bel eşyası, ayakkabı
-            var ag = sadeTur == 2 ? GetComponentInChildren<UzakAg>(true) : null;
+            var ag = GetComponentInChildren<UzakAg>(true);
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                var m = r.sharedMesh; var u = (ag != null ? ag.Bul(m) : null) ?? SirtAg.Uzak(m); if (u == null) continue;   // gövde; pelerin, kanat, konçlu ayakkabı
+                var m = r.sharedMesh; var u = (ag != null && !(sadeTur == 1 && Etiket(r.gameObject.name) == "sac") ? ag.Bul(m) : null) ?? SirtAg.Uzak(m); if (u == null) continue;   // gövde; pelerin, kanat, konçlu ayakkabı
                 uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, m)); r.sharedMesh = u;
             }
         }

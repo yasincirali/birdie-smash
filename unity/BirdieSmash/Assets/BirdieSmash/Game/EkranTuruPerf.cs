@@ -125,9 +125,9 @@ namespace BirdieSmash.Game
         IEnumerator BenSadeTuru()
         {
             var koz0 = new Dictionary<string, string>(Ayar.KOZ); int t0 = Ayar.target; Ayar.antrenman = true; Ayar.target = 21; iz = null; temas = null; pfUzakN = 0;
-            foreach (var h in new[] { "atlet|", "kadin|geriye", "uzun|", "guclu|noel_sapka+ayi_pelerin", "kadin|kep+top_tupu" })
+            foreach (var h in new[] { "atlet|", "kadin|geriye", "guclu|noel_sapka+ayi_pelerin+kilim+pullu_kusak+paten", "kadin|kep+top_tupu+kurabiye+tutu+bulut_taban", "atlet|sombrero+fasulye+ag_kalkan+kazan+yayli" })
             {
-                var p = h.Split('|'); Ayar.KOZ[Kozmetik.TIP] = p[0]; Ayar.KOZ[Kozmetik.SAC] = p[1] == "geriye" ? "geriye" : "sprint"; var u = p[1].Split('+'); Ayar.KOZ[Kozmetik.SAPKA] = u.Length > 1 ? u[0] : "yok"; Ayar.KOZ[Kozmetik.SIRT] = u.Length > 1 ? u[1] : "yok";
+                var p = h.Split('|'); Ayar.KOZ[Kozmetik.TIP] = p[0]; Ayar.KOZ[Kozmetik.SAC] = p[1] == "geriye" ? "geriye" : "sprint"; var u = p[1].Split('+'); Ayar.KOZ[Kozmetik.SAPKA] = u.Length > 1 ? u[0] : "yok"; Ayar.KOZ[Kozmetik.SIRT] = u.Length > 1 ? u[1] : "yok"; Ayar.KOZ[Kozmetik.KOL] = u.Length > 2 ? u[2] : "yok"; Ayar.KOZ[Kozmetik.BEL] = u.Length > 3 ? u[3] : "yok"; Ayar.KOZ[Kozmetik.AYAK] = u.Length > 4 ? u[4] : "yok";
                 adim = "bensade " + h; root.ModelDegisti(); GameRoot.TurTohum = 4242; SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(50); rap.AppendLine("bensade " + h);
                 for (int k = 0; k < 4; k++)
                 {
