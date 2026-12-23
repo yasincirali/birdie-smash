@@ -127,8 +127,9 @@ namespace BirdieSmash.Game
                     if (!yeni) root.TekrarAtla();
                     else
                     {
-                        float[] es = { .1f, .21f, .27f, .3f, .32f, .34f, .36f, .38f, .4f, .42f, .44f, .46f, .48f, .5f }; int n = 0;
-                        foreach (var e in es)
+                        // 2026-12-23 ağır çekim videosu (yalnız ekran dalı): tekrarın her karesi, 30 kare/sn sabit adım, v_<tür>_0000.jpg
+                        SabitDt = 1e-6f; yield return Boyut(585, 1267); SabitDt = 1f / 30; float t1 = Time.realtimeSinceStartup; int n = 0, boyNo = 0; float[] boyAn = { .31f, .5f, .8f };
+                        while (root.TekrarAktif && n < 200 && Time.realtimeSinceStartup - t1 < 400)
                         {
                             yield return new WaitForEndOfFrame(); if (!root.TekrarAktif) break;
                             var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
