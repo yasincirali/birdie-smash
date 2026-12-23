@@ -94,7 +94,7 @@ namespace BirdieSmash.Game
                 Destroy(g); yield return null;
             }
             // saç, bıyık, yüz, şapka
-            foreach (var k in new[] { new[] { "sprint", "krema_biyik", "gunes", "kep" }, new[] { "kisa", "yok", "noel_sakal", "noel_sapka" }, new[] { "afro", "biyik", "korsan", "yok" }, new[] { "kel", "yok", "noel_sakal", "yok" }, new[] { "kisa", "tuy_biyik", "monokl", "top_sapka" }, new[] { "cp_disko", "yok", "spor_gozluk", "yok" }, new[] { "uzay", "yok", "dalgic", "yok" }, new[] { "sprint", "yok", "vizor", "bere" }, new[] { "perde", "yok", "pilot", "yok" }, new[] { "kisa", "krema_biyik", "kare_gozluk", "kapson" }, new[] { "kel", "yok", "korsan", "yok" }, new[] { "kisa", "yok", "kalin_kas", "kep" } })
+            foreach (var k in new[] { new[] { "sprint", "krema_biyik", "gunes", "kep" }, new[] { "kisa", "yok", "noel_sakal", "noel_sapka" }, new[] { "afro", "biyik", "korsan", "yok" }, new[] { "kel", "yok", "noel_sakal", "yok" }, new[] { "kisa", "tuy_biyik", "monokl", "dev_tuy" }, new[] { "cp_disko", "yok", "spor_gozluk", "yok" }, new[] { "uzay", "yok", "dalgic", "yok" }, new[] { "sprint", "yok", "vizor", "bere" }, new[] { "perde", "yok", "pilot", "yok" }, new[] { "kisa", "krema_biyik", "kare_gozluk", "kapson" }, new[] { "kel", "yok", "korsan", "yok" }, new[] { "kisa", "yok", "kalin_kas", "kep" } })
                 yield return YuBir("d_" + k[0] + "_" + k[1] + "_" + k[2] + "_" + k[3], "oyuncak", YuGor("atlet", k[0], k[1], k[2], k[3]), pos, uc);
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             YuIsik(false);

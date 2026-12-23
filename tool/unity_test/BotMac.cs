@@ -3227,7 +3227,9 @@ static class BotMac
         {
             var bek2 = q[1].Split(',').Select(i => { var e = Array.Find(E, z => z.kat == q[0] && z.id == i); return e != null ? e.yerine : i; }); if (string.Join(",", bek2) != string.Join(",", Rakipler.KuraListe(q[0]))) Fail("emekli: rakip kurası kaydı (" + q[0] + ")");
         }
-        Console.WriteLine("emekli: 9 eşya, hepsine sahip olana iade " + hepsi + " Tüy; eski kayıt, bulut kopyası, set, sandık, kart ve rakip kurası tamam");
+        // 20 bin üretilmiş rakip: hiçbiri kaldırılan ya da listede olmayan saç ve şapka takmaz
+        for (int i = 0; i < 20000; i++) { var r = Rakipler.Kimlik(i * 7919 + 13).gor; if (r == null) continue; if (r.sac != null && Kozmetik.Bul(Kozmetik.SAC, r.sac) == null) Fail("emekli: rakipte olmayan saç " + r.sac); if (r.sapka != null && Kozmetik.Bul(Kozmetik.SAPKA, r.sapka) == null) Fail("emekli: rakipte olmayan şapka " + r.sapka); }
+        Console.WriteLine("emekli: 9 eşya, hepsine sahip olana iade " + hepsi + " Tüy; eski kayıt, bulut kopyası, set, sandık, kart, rakip kurası ve 20 bin rakip tamam");
     }
 
     static void Koleksiyonlar()
