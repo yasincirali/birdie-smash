@@ -51,6 +51,13 @@ namespace BirdieSmash.Core
         }
         // Bel eşyası: her köşenin baş kemiği leğen ya da ondan sonraki yumuşak kemik (uyluk, kuyruk).
         public bool Bel { get { bool var_ = false; for (int i = 0; i < n; i++) { int b = kemik[i * 4]; if (b < 8) return false; var_ |= b == 8; } return var_; } }
+        // Hamamböceğinin kanat kılıfı omuzdan taşar: katı sırt eşyasının askısı kılıfın ve boynun içinden geçiyor, uçları arkada havada bıçak gibi duruyordu
+        // (2026-12-23, r770). O iki bedende askı (çapasız köşeler) çizilmez, eşya kılıfın üstünde durur. Pelerin ve kemer aynen kalır.
+        public int[] Ucgen(SirtBeden b)
+        {
+            if (!b.Kilifli || tur != 1 || satir > 0 || capa.Length == 0 || Bel) return ucgen;
+            var o = new List<int>(ucgen.Length); for (int i = 0; i < ucgen.Length; i += 3) if (capaNo[ucgen[i]] != 255) { o.Add(ucgen[i]); o.Add(ucgen[i + 1]); o.Add(ucgen[i + 2]); } return o.ToArray();
+        }
         // Tavşan ve pandanın gövde tablosunda kuyruk topu da var; kemer, etek ve simit arkada onun üstünden dolaşıp V gibi sarkıyordu (2026-12-23).
         // Üç maskotun gövdesi aynı ağ, kedinin tablosunda kuyruk yok: bel eşyası onu kullanır, top çeperin arasından çıkar.
         public string Tablo(string beden) { return Bel && (beden == "tavsan" || beden == "panda") ? "kedi" : beden; }
@@ -83,6 +90,7 @@ namespace BirdieSmash.Core
         public string ad; public float cx, cy, cz, ky; public float[] R, yaricap; bool yumurta;
         static int PO, AZ; static float PM; static float[] R0, C0; static Dictionary<string, SirtBeden> hepsi;
         internal bool Yumurta { get { return yumurta; } }
+        internal bool Kilifli { get { return ad.StartsWith("hamambocegi", StringComparison.Ordinal); } }
         // c çapasına bağlı katı parçanın gövde yüzeyine en küçük uzaklığı (b null: Sprint kalıbı).
         internal static float Aciklik(SirtBeden b, float[] v, byte[] no, int c, float[] capa, float[] cp, float olcek)
         {
