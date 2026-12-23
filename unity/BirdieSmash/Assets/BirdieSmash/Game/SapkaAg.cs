@@ -132,6 +132,7 @@ namespace BirdieSmash.Game
                 olcek = 1 + Ornek(rh, new Vector3(s68, Mathf.Cos(68 * Mathf.Deg2Rad), 0)) * s68 / .98f + (beden == "oyuncak_uzun" ? .05f : hamam ? .04f : 0) + (hamam && k.kemik[i * 4] == 3 ? .10f : 0);
                 kay = Ornek(rh, Vector3.up) + (beden == "hamambocegi_erkek" ? .38f : hamam ? .28f : insan || tuycuk ? 0 : .06f);
             }
+            var v = new Vector3[n]; var nr = new Vector3[n]; var uv = new Vector2[n]; var alt = new Vector3(0, b.dy, 0); float ks = Kisa(id, beden);
             for (int i = 0; i < n; i++)
             {
                 var p = SirtAg.V(k.v, i); int c = k.capaNo[i], pay = k.kemik[i * 4]; var q = c == 255 ? p : SirtAg.V(k.capa, c); if (ks < 1) { p.y = .72f + (p.y - .72f) * ks; q.y = .72f + (q.y - .72f) * ks; } var d = (q - MER) / Mathf.Max(1e-6f, (q - MER).magnitude);   // çapalı parça bütün olarak kayar
