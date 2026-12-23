@@ -35,7 +35,9 @@ namespace BirdieSmash.EditorTools
         // 6: forma ağına desen UV'si (OnPostprocessModel). 7–8: ön yönü düzeltmesi (8: kemik ölçütü).
         // 9 (2026-11-29, yasin: "boyutu küçültebiliyor muyuz"): paylaşım geri açıldı; donmanın nedeni kök nesne adıydı (PlayerView.KlipleriBagla).
         // 10 (2026-12-21, Sprint III taban model): sp_*__forma ağlarının UV0'ı boya atlasını gösterir; desen UV'si UV2'ye yazılır.
-        public override uint GetVersion() { return 10; }
+        // 11 (2026-12-22, yüz mimikleri): şekil anahtarları içe alınır (Sprint yüzü, tool/karakter/sprint/mimik.py); şekil normali alınmaz
+        // (katmanlar yüzeyde kayar, taban normali yeter; bellek).
+        public override uint GetVersion() { return 11; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -59,7 +61,7 @@ namespace BirdieSmash.EditorTools
             mi.animationRotationError = .2f; mi.animationPositionError = .2f; mi.animationScaleError = .2f;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard; mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.useFileScale = true; mi.globalScale = 1;
-            mi.importBlendShapes = false; mi.importCameras = false; mi.importLights = false;
+            mi.importBlendShapes = true; mi.importBlendShapeNormals = ModelImporterNormals.None; mi.importCameras = false; mi.importLights = false;
             mi.meshCompression = ModelImporterMeshCompression.Low;
             var meta = MetaOku(); if (meta != null && PaylasilanKlip(meta)) mi.importAnimation = false;
         }

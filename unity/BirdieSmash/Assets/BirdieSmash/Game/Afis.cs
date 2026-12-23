@@ -112,7 +112,9 @@ namespace BirdieSmash.Game
         // (PlayerView.RaketAlan): kalkan raketin başı şeridin arkasında kesiliyordu.
         public float UstSinir = 1;
         public bool Acik { get { return gameObject.activeSelf; } }
-        public bool Ciziyor { get { return Acik && kam != null && kam.enabled; } }   // ekran turu (perf_tani)
+        public bool Ciziyor { get { return Acik && kam != null && kam.enabled; } }
+        public PlayerView Ben { get { return ben; } }   // ekran turu: oyun ışığında yakın yüz karesi (mimik)
+        public Camera Kam { get { return kam; } }   // ekran turu (perf_tani)
         // rakipSt null: rakip yok (ilk açılış: önce antrenman); afişte yalnız sen.
         public void Ac(Style rakipSt, Color rakipForma)
         {
