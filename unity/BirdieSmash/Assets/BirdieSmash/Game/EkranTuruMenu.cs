@@ -55,6 +55,8 @@ namespace BirdieSmash.Game
                 }
                 ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(12); yield return Cek("mn_profil_kol_" + bk);
                 { int n; rap.AppendLine(ui.TasmaDenetimi("mn_profil_kol_" + bk, out n)); mbKare++; mbSorun += n; bs += n; }
+                foreach (var tip in new[] { "guclu", "uzun" })   // deneme: Güçlü ve Uzun'un yeni gözü bu boyda (yalnız tur dalı)
+                { ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterDene(Kozmetik.TIP, tip); yield return Bekle(30); yield return Cek("mn_tip_" + tip + "_" + bk); ui.KarakterDene(Kozmetik.TIP, null); yield return Bekle(10); }
                 if (bs > 0) mbSorunlu.Append(" " + bk + ":" + bs);
                 ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
             }
