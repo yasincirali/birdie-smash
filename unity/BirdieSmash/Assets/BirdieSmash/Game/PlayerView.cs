@@ -1630,6 +1630,43 @@ namespace BirdieSmash.Game
                 IK(ua, kKol[s * 3 + 1], kKol[s * 3 + 2], el, sag * yon * .5f - ileri);
             }
             shadow.position = new Vector3(transform.position.x, .003f, transform.position.z);
+            if (hakem) SitKutu();
+        }
+        // Oturan hakemin çizim kutusu (2026-12-23, yasin "hiçbir geliştirme performansı etkilememeli"). İçe aktarma kutusu ayaktaki pozun 1,4 katıydı: sayı
+        // tekrarında kamera hakemin yanındayken (r841, r856) hakem ne kendisi ne gölgesi görünürken 23 bin üçgenle çiziliyordu. Kutu artık oturan pozdan:
+        // kemiklerin kapladığı yer + ağın kemikten taşması. Taşma model başına bir kez gerçek ağdan ölçülür (maç perdenin arkasında kurulurken).
+        // Kadrajda mı, gölgesi düşer mi kararı yine motorun; kutu ağı hep içine alır (tur denetler: EkranTuru).
+        static readonly Dictionary<string, Vector3> sitPay = new Dictionary<string, Vector3>(); SkinnedMeshRenderer[] sitR; Transform[] sitB;   // pay: x yanlar, y alt, z üst
+        void SitKutu()
+        {
+            if (sitR == null)
+            {
+                sitR = model.GetComponentsInChildren<SkinnedMeshRenderer>(true); var h = new HashSet<Transform>(); foreach (var r in sitR) foreach (var k in r.bones) if (k != null) h.Add(k); sitB = new Transform[h.Count]; h.CopyTo(sitB);
+            }
+            if (sitB.Length == 0) return; Vector3 lo = sitB[0].position, hi = lo; foreach (var k in sitB) { var p = k.position; lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+            Vector3 pay; string ad = modelAdi ?? "";
+            if (!sitPay.TryGetValue(ad, out pay))
+            {
+                Vector3 a, b; if (!SitGercek(out a, out b)) return;
+                pay = new Vector3(Mathf.Max(0, Mathf.Max(Mathf.Max(lo.x - a.x, lo.z - a.z), Mathf.Max(b.x - hi.x, b.z - hi.z))) * 1.2f + .08f, Mathf.Max(0, lo.y - a.y) + .06f, Mathf.Max(0, b.y - hi.y) + .1f); sitPay[ad] = pay;
+            }
+            lo -= new Vector3(pay.x, pay.y, pay.x); hi += new Vector3(pay.x, pay.z, pay.x);
+            foreach (var r in sitR)
+            {
+                if (r == null) continue; var m = (r.rootBone != null ? r.rootBone : r.transform).worldToLocalMatrix; var kb = new Bounds(m.MultiplyPoint3x4(lo), Vector3.zero);
+                for (int i = 1; i < 8; i++) kb.Encapsulate(m.MultiplyPoint3x4(new Vector3((i & 1) != 0 ? hi.x : lo.x, (i & 2) != 0 ? hi.y : lo.y, (i & 4) != 0 ? hi.z : lo.z))); r.localBounds = kb;
+            }
+        }
+        // Pozlu ağın dünyadaki gerçek sınırı (çizilen parçalar).
+        public bool SitGercek(out Vector3 a, out Vector3 b)
+        {
+            a = b = Vector3.zero; bool var_ = false; var t = new Mesh();
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r == null || r.sharedMesh == null || !r.enabled) continue; r.BakeMesh(t, true); t.RecalculateBounds(); var kb = t.bounds; var m = r.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++) { var p = m.MultiplyPoint3x4(kb.center + Vector3.Scale(kb.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2f - 1))); if (var_) { a = Vector3.Min(a, p); b = Vector3.Max(b, p); } else { a = b = p; var_ = true; } }
+            }
+            Destroy(t); return var_;
         }
         public void ShowStatic(Vector3 pos, float yawDeg, float tiltDeg)
         {
