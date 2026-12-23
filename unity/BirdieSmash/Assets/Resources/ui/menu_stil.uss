@@ -279,6 +279,8 @@
 .renkler { flex-wrap: wrap; margin: 0 -3px; }
 .renk { flex-grow: 1; flex-basis: 20%; min-width: 44px; height: 44px; margin: 3px; border-radius: 12px; border-width: 1px; border-color: rgba(255, 255, 255, 0.25); align-items: center; justify-content: center; }
 .renk--secili { border-width: 3px; border-color: var(--sun); }
+/* 2026-12-22 forma deseni karosu: formanın 96 × 68 küçük resmi; renk karosu gibi yayılmaz (son karo satırı kaplamasın), resim esnemez */
+.renk--forma { flex-basis: 22%; min-width: 72px; max-width: 96px; height: 72px; background-size: contain; background-position: center top; background-repeat: no-repeat; }
 .yuva { padding: 12px; }
 .yuva-satir { flex-direction: row; align-items: center; margin: 0; flex-wrap: nowrap; }
 .yuva-sol { flex-grow: 1; flex-shrink: 1; margin-right: 10px; }
@@ -702,6 +704,7 @@
 /* r56: .dugme ortaya hizaladığı için üst satır içerik genişliğinde kalıyor, taban 0 etiket harf harf alt alta diziliyordu. */
 .karo-ust { align-self: stretch; }
 .buyuk-yazi .renk { height: auto; min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+.buyuk-yazi .renk--forma { height: 80px; min-height: 80px; }
 .buyuk-yazi .ikon-dugme { height: auto; min-height: 44px; width: auto; min-width: 44px; }
 
 /* 2026-10-30 Dolap: kategori şeridi vitrinin altında sabit (eski Oyun|Görünüm segmentinin yeri); 7 kategori 4 + 3 satır.
