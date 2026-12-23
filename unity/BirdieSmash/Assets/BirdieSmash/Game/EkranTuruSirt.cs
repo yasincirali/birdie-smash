@@ -209,12 +209,12 @@ namespace BirdieSmash.Game
             yaz(); var boylar = new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(360, 800), new Vector2Int(402, 874), new Vector2Int(440, 956), new Vector2Int(820, 1180), new Vector2Int(1024, 1366) };
             foreach (var b in boylar)
             {
-                yield return Boyut(b.x, b.y); string on = b.x + "x" + b.y + "_"; bool mac = b.x == 320 || b.x == 440 || b.x == 1024;
+                yield return Cihaz(b.x, b.y); string on = b.x + "x" + b.y + "_"; bool mac = b.x == 320 || b.x == 440 || b.x == 1024;
                 for (int i = 0; i < SAPKA_KALAN.Length; i++) { KalanGiy(i); ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(30); yield return Cek("k_" + on + i.ToString("00") + "_dolap"); ui.SekmeAc(Sekme.Oyna); yield return Bekle(40); yield return Cek("k_" + on + i.ToString("00") + "_oyna"); }
                 if (mac) for (int i = 0; i < SAPKA_KALAN.Length; i++) { KalanGiy(i); root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(35); yield return Cek("k_" + on + i.ToString("00") + "_mac"); botAcik = false; root.AnaMenu(); yield return Bekle(5); }
                 sb.AppendLine(on + " bitti"); yaz();
             }
-            foreach (var k in new[] { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL }) Ayar.KOZ[k] = "yok"; Ayar.model = m0; Ayar.dil = d0; Ayar.KOZ[Kozmetik.TIP] = t0; Ayar.KOZ[Kozmetik.SAC] = s0; root.GorunumDegisti(); yield return Boyut(390, 845); sb.AppendLine("bitti"); yaz();
+            foreach (var k in new[] { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL }) Ayar.KOZ[k] = "yok"; Ayar.model = m0; Ayar.dil = d0; Ayar.KOZ[Kozmetik.TIP] = t0; Ayar.KOZ[Kozmetik.SAC] = s0; root.GorunumDegisti(); Guvenli.test = false; yield return Boyut(390, 845); sb.AppendLine("bitti"); yaz();
         }
         void KalanGiy(int i)
         {
