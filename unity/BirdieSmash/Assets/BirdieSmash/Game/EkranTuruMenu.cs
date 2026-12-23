@@ -58,6 +58,19 @@ namespace BirdieSmash.Game
                 if (bs > 0) mbSorunlu.Append(" " + bk + ":" + bs);
                 ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
             }
+            // 2026-12-23 3× kare: iPhone 16 Pro'nun gerçek pikseli (1206 × 2622, güvenli alan 62/34 pt = 186/102 piksel). Turun öteki
+            // kareleri 1 piksel/pt; ince kenarlar (tuş ışığı, çubuk dokusu) telefondaki gibi yalnız bu karede görünür. Denetim yok.
+            Guvenli.test = true; Guvenli.ust = 186; Guvenli.alt = 102; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut(1206, 2622);
+            if (Screen.width == 1206 && Screen.height == 2622) foreach (var s3 in new[] { Sekme.Oyna, Sekme.Kariyer }) yield return SekmeKare("mn_" + s3.ToString().ToLowerInvariant() + "_402x874_3x", ui, s3);
+            else rap.AppendLine("3× kare: pencere 1206x2622 açılmadı");
+            // 2026-12-23 sarı tuş denetimi (müzik turu r813): Ayarlar açıkken dil değişince menü yeniden kurulur; Ayarlar'da sarı tuş olmamalı,
+            // Kariyer'e geçince tek sarı tuş (Kariyer). Sonra dil geri, Oyna.
+            Guvenli.test = true; Guvenli.ust = 62; Guvenli.alt = 34; yield return Boyut(402, 874);
+            ui.SekmeAc(Sekme.Oyna); yield return Bekle(10); ui.AyarlarAc(); yield return Bekle(10); Ayar.dil = "en"; yield return Bekle(20);
+            yield return Cek("mn_saritus_ayar_en"); rap.AppendLine("sarı tuş · Ayarlar, dil en: " + ui.SariTusSay + " (beklenen 0)");
+            ui.SekmeAc(Sekme.Kariyer); yield return Bekle(15); yield return Cek("mn_saritus_kariyer_en"); rap.AppendLine("sarı tuş · Kariyer'e geçince: " + ui.SariTusSay + " (beklenen 1)");
+            Ayar.yaziTest = 2; yield return Bekle(20); rap.AppendLine("sarı tuş · yazı ×2 yeniden kurulunca: " + ui.SariTusSay + " (beklenen 1)"); Ayar.yaziTest = 0; yield return Bekle(15);
+            Ayar.dil = "tr"; ui.SekmeAc(Sekme.Oyna); yield return Bekle(15); rap.AppendLine("sarı tuş · tr, Oyna: " + ui.SariTusSay + " (beklenen 1)");
             Guvenli.test = false;
             rap.AppendLine("menü boyları özet · " + mbBoy + " boy · " + mbKare + " kare · " + mbSorun + " sorun" + (mbSorun > 0 ? " ·" + mbSorunlu : ""));
             yield return Boyut(390, 845);
