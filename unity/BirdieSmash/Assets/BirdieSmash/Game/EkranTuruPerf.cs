@@ -129,7 +129,7 @@ namespace BirdieSmash.Game
             {
                 var kal = SirtAg.Oku(o.id); if (kal == null || kal.uzak == null) continue; adim = "uzak ürün " + mdl + " " + o.id; hep++;
                 if (serit == null) { serit = new Texture2D(B * 12, B * 2, TextureFormat.RGB24, false); yer = 0; adlar = ""; }
-                var go = new GameObject("pf_urun"); var gg = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = "atlet" }; HzTak(gg, kat, o.id); var pv = PlayerView.Build(go.transform, mdl, false, gg.forma, false, gg); yield return null; pv.ShowStatic(pos, 0, 0); yield return null; yield return null;
+                var go = new GameObject("pf_urun"); var gg = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = "atlet", sacModel = "sprint" }; HzTak(gg, kat, o.id); var pv = PlayerView.Build(go.transform, mdl, false, gg.forma, false, gg); yield return null; pv.ShowStatic(pos, 0, 0); yield return null; yield return null;
                 var px = new Color32[4][]; long u0 = HzFigur(pv), u1 = 0;
                 for (int k = 0; k < 2; k++)
                 {
