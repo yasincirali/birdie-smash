@@ -2100,3 +2100,9 @@
 .sekme-cubugu--tus .sekme--secili, .sekme-cubugu--tus .sekme--secili:active, .kisa .sekme-cubugu--tus .sekme--secili { background-color: rgba(0, 0, 0, 0); border-width: 0;
     margin-top: 2px; padding: 7px 0 7px 0; -unity-slice-bottom: 51; }
 .sekme-cubugu--tus .sekme-cizgi, .gosterge-var.sekme-cubugu--tus .sekme-cizgi, .sekme-cubugu--tus .sekme--secili .sekme-cizgi { display: none; }
+/* 2026-12-23 13 boylu tur: Oyna sahnesinin dokunuşu plakanın üstünde biter (plaka -36 / kısa ekranda -24 pt biner); Dolap çekmece
+   tutamağı 30 → 44 pt dokunma alanı (görünen çizgi aynı yerde, üst ve altta 7 pt eksi pay). */
+.oyna-sahne-dokun { position: absolute; left: 0; right: 0; top: 0; bottom: 36px; }
+.kisa .oyna-sahne-dokun { bottom: 24px; }
+.cekmece-tutamak { height: 44px; margin-top: -7px; margin-bottom: -7px; }
+.dolap-cekmece--kapali .cekmece-tutamak { margin-top: 0; margin-bottom: 0; }
