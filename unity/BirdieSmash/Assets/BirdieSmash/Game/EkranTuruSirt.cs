@@ -165,7 +165,36 @@ namespace BirdieSmash.Game
             {
                 Ayar.model = MASKOT[i]; Ayar.KOZ[Kozmetik.SAPKA] = new[] { "geyik", "isik_tac", "tac", "seytan", "tencere", "boynuz", "tek_boynuz" }[i]; root.GorunumDegisti(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SAPKA); yield return Bekle(50); yield return Cek("h_dolap_" + MASKOT[i] + "_" + Ayar.KOZ[Kozmetik.SAPKA]);
             }
-            Ayar.model = model0; Ayar.KOZ[Kozmetik.SAPKA] = "yok"; root.GorunumDegisti(); sb.AppendLine("bitti"); yaz();
+            yield return GiyiliKalir(sb, model0); yaz(); Ayar.model = model0; foreach (var y in GIYILI) Ayar.KOZ[y] = "yok"; root.GorunumDegisti(); sb.AppendLine("bitti"); yaz();
+        }
+        // Takım giyili, Dolap'ta 70'ten fazla başka ürüne bakılır, sonra maça girilir (2026-12-23): SirtAg.Bosalt giyili ürünün dokusunu ya da ağını silmemeli.
+        // Yazılan: oyuncunun üstündeki ürün çizicisi sayısı; ağı, malzemesi ya da rengi eksik olan HATA.
+        static readonly string[] GIYILI = { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK };
+        IEnumerator GiyiliKalir(StringBuilder sb, string insan)
+        {
+            var ui = root.ui; if (ui == null || Ayar.gear == null) yield break;
+            var takim = new[] { new[] { insan, "tac", "sovalye_pelerin", "kalkan", "kilt", "yayli" }, new[] { "hamambocegi", "buyucu", "jetpack", "pizza", "simit_bel", "paten" }, new[] { "kedi", "sovalye", "fasulye", "donut", "tutu", "roket" } };
+            for (int k = 0; k < takim.Length; k++)
+            {
+                if (root.ekran == Ekran.Oyun) { root.AnaMenu(); yield return Bekle(10); }
+                Ayar.model = takim[k][0]; for (int i = 0; i < GIYILI.Length; i++) Ayar.KOZ[GIYILI[i]] = takim[k][i + 1]; root.GorunumDegisti(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_SIRT); yield return Bekle(50); yield return Cek("g_" + k + "_1_once");
+                if (k == 1)
+                {   // iri başta uzun şapka kadrajda mı: en küçük, en büyük telefon ve iPad (Vitrin.OdakPoz)
+                    int w0 = Screen.width, h0 = Screen.height; foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(440, 956), new Vector2Int(1024, 1366) }) foreach (var m in new[] { "hamambocegi", "hamambocegi_erkek", "tuycuk" }) { yield return Cihaz(b.x, b.y); Ayar.model = m; root.GorunumDegisti(); yield return Bekle(50); yield return Cek("k_" + b.x + "x" + b.y + "_" + m); }
+                    Guvenli.test = false; yield return Boyut(w0, h0); Ayar.model = takim[k][0]; root.GorunumDegisti(); yield return Bekle(20);
+                }
+                int bakilan = 0; foreach (var yuva in new[] { Kozmetik.SIRT, Kozmetik.SAPKA }) { foreach (var o in Kozmetik.Liste(yuva)) if (Aksesuar.Var(o.id) && o.id != Ayar.KOZ[yuva]) { ui.KarakterDene(yuva, o.id); bakilan++; yield return Bekle(3); } ui.KarakterDene(yuva, null); yield return Bekle(5); }
+                yield return Bekle(40); yield return Cek("g_" + k + "_2_sonra"); sb.AppendLine("giyili " + string.Join(" ", takim[k]) + " · bakılan " + bakilan);
+                root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(60); yield return Cek("g_" + k + "_3_mac");
+                foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None))
+                {
+                    if (pv.hakem) continue; int n = 0, kotu = 0; var ad = new HashSet<string>();
+                    foreach (var r in pv.GetComponentsInChildren<Renderer>()) { bool urun = false; foreach (var m in r.sharedMaterials) { if (m == null) { kotu++; continue; } if (!m.name.StartsWith("sirt_", System.StringComparison.Ordinal)) continue; urun = true; ad.Add(m.name); if (m.mainTexture == null) kotu++; } if (!urun) continue; n++; var mf = r.GetComponent<MeshFilter>(); var sr = r as SkinnedMeshRenderer; if ((mf == null || mf.sharedMesh == null) && (sr == null || sr.sharedMesh == null)) kotu++; }
+                    sb.AppendLine("  maçta " + pv.name + " · ürün çizicisi " + n + " · " + string.Join(" ", ad) + (kotu > 0 ? " HATA: eksik " + kotu : ""));
+                }
+                botAcik = false; yield return null;
+            }
+            root.AnaMenu(); yield return Bekle(10);
         }
         // Ürünler farklı ekran boylarında (2026-12-23, yasin: "tüm boyutlardaki telefonlarda düzgün gözükmeli"; `ekran/kisa-urunboy-*` dalı, `-bskip urunboy`): altı takım, altı
         // boy, Oyna afişi ve Dolap. Bakılan: uzun şapka ve geniş kanat kadrajda mı, sahnede kaba (eski) ürün kaldı mı.
