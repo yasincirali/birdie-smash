@@ -33,7 +33,7 @@ class Bas(Son):
         a = np.linspace(a0, a1, K + 1); return s.serit(u, yer, np.stack([a, np.broadcast_to(t(a) if callable(t) else t, a.shape), 0 * a], -1), en, kal, d, vs)
 def isle(u, i0, pay=None, cap=None):   # i0'dan sonra eklenen parçalar: saç payı ve katı parça çapası
     for p in u.p[i0:]:
-        if pay is not None: W = np.zeros_like(p['W']); W[:, 0] = pay == 0; W[:, 1] = pay == 1; W[:, 2] = pay == 2; p['W'] = W
+        if pay is not None: W = np.zeros_like(p['W']); W[:, 0] = pay == 0; W[:, 1] = pay == 1; W[:, 2] = pay == 2; W[:, 3] = pay == 3; W[:, 4] = pay == 4; p['W'] = W
         if cap is not None: p['cap'] = np.asarray(cap, float)
 def bitirs(u, boyali=0, parlak=.25):   # ilk 'boyali' parça oyuncunun forma rengiyle çarpılır
     for p in u.p[:boyali]: p['boya'] = True

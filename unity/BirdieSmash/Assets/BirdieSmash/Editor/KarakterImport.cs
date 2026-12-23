@@ -44,7 +44,9 @@ namespace BirdieSmash.EditorTools
         // 34 (2026-12-23): dört maskotun yeni gövdesi; tişört desen yerleşimini hazır getirir (DesenHazir).
         // 36 (2026-12-23, Güçlü ve Uzun gözü): göz yuvası duvarı, iris deliği tıkacı, kapak kenarında iki yüzlü şeritler (goz_insan.py).
         // 37 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik), tek ağlı Güçlü ve Uzun'da çene ile boyun arası (GidiYumusat);
-        public override uint GetVersion() { return 37; }
+        // 31 (2026-12-23): tuycuk.fbx okunabilir (16–19 ve 30 aynı akşamın paketleri: bilek, forma sırtı, göz kapağı, ağız, forma deseni; 20–22 deneme
+        // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
+        public override uint GetVersion() { return 38; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -70,6 +72,7 @@ namespace BirdieSmash.EditorTools
             mi.useFileScale = true; mi.globalScale = 1;
             mi.importBlendShapes = true; mi.importBlendShapeNormals = ModelImporterNormals.None; mi.importCameras = false; mi.importLights = false;
             mi.meshCompression = ModelImporterMeshCompression.Low;
+            if (Path.GetFileNameWithoutExtension(assetPath) == "tuycuk") mi.isReadable = true;   // tepe tüyü kapalı şapkada çalışma anında ayıklanır (SapkaAg.Tuysuz)
             var meta = MetaOku(); if (meta != null && PaylasilanKlip(meta)) mi.importAnimation = false;
         }
 

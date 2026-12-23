@@ -4,7 +4,7 @@
 import os; os.environ['OMP_NUM_THREADS']='1'
 import sys, json, struct; B0=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,B0)
 from onizle import *; import importlib; from bas import *; from kalip import normal; from multiprocessing import Pool; from PIL import ImageDraw
-PX=int(os.environ.get('PX','150')); MOD=['sapka1','sapka2','sapka3','sapka4','sapka5']
+PX=int(os.environ.get('PX','150')); MOD=['sapka1','sapka2','sapka3','sapka4','sapka5','sapka6','sapka7']
 FN={'yildiz':'yildiz_sapka'}
 def yap(ad):
     u=getattr([m for m in map(importlib.import_module,MOD) if hasattr(m,FN.get(ad,ad))][0],FN.get(ad,ad))(); y='/tmp/_s_%d_'%os.getpid()+ad; u.t.kaydet(y+'.png',y+'_n.png'); u.C,u.Nn=resim(y+'.png'),resim(y+'_n.png'); os.remove(y+'.png'); os.remove(y+'_n.png'); return u
@@ -26,7 +26,11 @@ def sapka_ekle(s,M,u,sp,sac,t,dy=0.,forma=FORMA):
         if m.any(): s.ekle(W,T[m],U,u.C,u.Nn,r,u.parlak,q)
     return W
 def sahne(ad,t,sac,f=None,u=None,raket=False,dy=0.):
-    m=model(t); f=m.idle if f is None else f; s=Sahne(); spr=t in INSAN and sac_sec(sac,ad)[2]; figur(s,t,f,sac='sprint' if spr else 'kel',raket=raket,gizle=tuple(a for a in m.geo if a.endswith('__kulak'))); M=kemik(m,'head',f)@bas_cerceve(t); sac_ekle(s,M,ad,sac,t); W=sapka_ekle(s,M,u or yap(ad),ad,sac,t,dy); return s,M,W
+    m=model(t); f=m.idle if f is None else f; s=Sahne(); spr=t in INSAN and sac_sec(sac,ad)[2]; tz=tuysuz(m) if t=='tuycuk' and ad not in TUY_KALIR else None; T0=tz and m.geo[tz[0]]['T']
+    if tz: m.geo[tz[0]]['T']=tz[1]
+    figur(s,t,f,sac='sprint' if spr else 'kel',raket=raket,gizle=tuple(a for a in m.geo if a.endswith('__kulak')));
+    if tz: m.geo[tz[0]]['T']=T0
+    M=kemik(m,'head',f)@bas_cerceve(t); sac_ekle(s,M,ad,sac,t); W=sapka_ekle(s,M,u or yap(ad),ad,sac,t,dy); return s,M,W
 VERI=json.load(open(os.path.join(AKS,'..','..','veri','karakter.json'))); SAPK={x['id']:x for x in VERI['sapka'] if 'id' in x}; KEL=[x for x in VERI['sac_model'] if x.get('id')=='kel'][0]
 MAS=['panda','kedi','tavsan','robot','tuycuk','hamambocegi','hamambocegi_erkek']
 from importlib.machinery import SourceFileLoader as L
