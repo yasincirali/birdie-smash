@@ -20,6 +20,8 @@ namespace BirdieSmash.Game
         // kapak ve kaş anahtarlı öbür bedenler (sprint/kapak.py): model, tip, bıyık, yüz
         static readonly string[][] YU_KAPAK = { new[] { "oyuncak", "guclu", "krema_biyik", "kalin_kas" }, new[] { "oyuncak", "uzun", "krema_biyik", "kalin_kas" }, new[] { "oyuncak", "guclu", "yok", "dalgic" }, new[] { "oyuncak", "uzun", "yok", "korsan" }, new[] { "oyuncak", "atlet", "yok", "korsan" }, new[] { "oyuncak", "atlet", "yok", "kalin_kas" }, new[] { "kedi", "atlet", "yok", "kalin_kas" }, new[] { "tavsan", "atlet", "yok", "monokl" }, new[] { "panda", "atlet", "yok", "dalgic" }, new[] { "hamambocegi", "atlet", "yok", "korsan" }, new[] { "hamambocegi_erkek", "atlet", "yok", "yuvarlak" } };
         static readonly string[][] YU_KAPAK_IFADE = { new string[0], new[] { "kirp_sol", "kirp_sag" }, new[] { "kas_cat", "kisik" }, new[] { "kas_kalk_sol", "kas_kalk_sag" }, new[] { "kas_uzgun" } };
+        // her telefon boyu (yasin, 2026-12-23: "tüm boyutlardaki telefonlarda düzgün gözükmeli"): genişlik, yükseklik, güvenli üst, güvenli alt (pt)
+        static readonly int[][] YU_BOY = { new[] { 320, 568, 0, 0 }, new[] { 375, 667, 0, 0 }, new[] { 375, 812, 44, 34 }, new[] { 390, 844, 47, 34 }, new[] { 393, 852, 59, 34 }, new[] { 402, 874, 62, 34 }, new[] { 420, 912, 68, 34 }, new[] { 430, 932, 59, 34 }, new[] { 440, 956, 62, 34 }, new[] { 744, 1133, 24, 20 }, new[] { 820, 1180, 24, 20 }, new[] { 1024, 1366, 24, 20 } };
         static PlayerView.Gorunum YuGor(string tip, string sac, string biyik, string yuz, string sapka)
         {
             var g = PlayerView.Benim(); g.tip = tip; g.sacModel = sac; g.biyik = biyik; g.yuz = yuz; g.sapka = sapka; g.sirt = g.kol = g.bel = "yok"; g.ayak = "yok"; g.sac = null; return g;
@@ -106,6 +108,21 @@ namespace BirdieSmash.Game
             {
                 Ayar.KOZ[Kozmetik.TIP] = k[0]; Ayar.KOZ[Kozmetik.SAC] = k[1]; Ayar.KOZ[Kozmetik.BIYIK] = k[2]; Ayar.KOZ[Kozmetik.YUZ] = k[3]; Ayar.KOZ[Kozmetik.SAPKA] = "yok";
                 root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("yu_mac_" + k[0] + "_" + k[3] + "_1"); yield return Bekle(90); yield return Cek("yu_mac_" + k[0] + "_" + k[3] + "_2"); botAcik = false; root.AnaMenu(); yield return Bekle(10);
+            }
+            if (root.ui != null)
+            {   // Dolap ve maç her ekran boyunda: taşma ve çakışma denetimi rapor.txt'de ("taşma yu_boy_…")
+                var ui = root.ui; int w0 = Screen.width, h0 = Screen.height; bool rd0 = Ayar.reduce, rs0 = Ayar.reduceSecim; Ayar.reduce = Ayar.reduceSecim = true; Ayar.dil = "tr"; dKare = 0; dSorun = 0;
+                foreach (var b in YU_BOY)
+                {
+                    Guvenli.test = true; Guvenli.ust = b[2]; Guvenli.alt = b[3]; Guvenli.sol = Guvenli.sag = 0; string ek = "yu_boy_" + b[0] + "x" + b[1]; yield return Boyut(b[0], b[1]); ui.Kirlet();
+                    ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(5); ui.KarakterAc(UiKok.KAR_TEN);
+                    ui.KarakterDene(Kozmetik.BIYIK, "yok"); ui.KarakterDene(Kozmetik.YUZ, "noel_sakal"); yield return DCek(ui, ek + "_noel_sakal", 40);
+                    ui.KarakterDene(Kozmetik.YUZ, "dalgic"); ui.KarakterDene(Kozmetik.BIYIK, "krema_biyik"); ui.DolapSonaKaydir(); yield return DCek(ui, ek + "_dalgic", 40);
+                    if (b[0] != 320 && b[0] != 440 && b[0] != 1024) continue;
+                    Ayar.KOZ[Kozmetik.TIP] = "atlet"; Ayar.KOZ[Kozmetik.SAC] = "kisa"; Ayar.KOZ[Kozmetik.BIYIK] = "pos_biyik"; Ayar.KOZ[Kozmetik.YUZ] = "gunes"; Ayar.KOZ[Kozmetik.SAPKA] = "yok";
+                    root.StartMatch(false, false, false); botAcik = true; yield return Bekle(90); yield return Cek(ek + "_mac"); botAcik = false; root.AnaMenu(); yield return Bekle(10);
+                }
+                Guvenli.test = false; yield return Boyut(w0, h0); Ayar.reduce = rd0; Ayar.reduceSecim = rs0; Ayar.dil = d0; ui.Kirlet(); rap.AppendLine("yüz ürünü boyları · " + dKare + " kare · " + dSorun + " sorun"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             }
             foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value; Ayar.model = m0;
         }

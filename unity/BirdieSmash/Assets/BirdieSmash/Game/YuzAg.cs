@@ -242,16 +242,16 @@ namespace BirdieSmash.Game
     [DefaultExecutionOrder(200)]
     public class YuzTakip : MonoBehaviour
     {
-        SkinnedMeshRenderer yuz, ben; Mesh asil; int[] kaynak; float[] son;
+        SkinnedMeshRenderer yuz, ben; int sayi; int[] kaynak; float[] son;
         public void Bagla(SkinnedMeshRenderer y, SkinnedMeshRenderer b)
         {
-            yuz = y; asil = y.sharedMesh; ben = b; int n = b.sharedMesh.blendShapeCount; kaynak = new int[n]; son = new float[n];
+            yuz = y; sayi = y.sharedMesh.blendShapeCount; ben = b; int n = b.sharedMesh.blendShapeCount; kaynak = new int[n]; son = new float[n];
             for (int i = 0; i < n; i++) kaynak[i] = YuzAg.Kaynak(y.sharedMesh, b.sharedMesh.GetBlendShapeName(i));
             LateUpdate();
         }
         void LateUpdate()
         {
-            if (yuz == null || ben == null || yuz.sharedMesh != asil) return;   // uzakta sade ağ takılıyken (UzakAg) anahtar olmayabilir
+            if (yuz == null || ben == null || yuz.sharedMesh == null || yuz.sharedMesh.blendShapeCount != sayi) return;   // anahtarsız bir ağ takılıysa (sade model) bekle
             for (int i = 0; i < kaynak.Length; i++)
             {
                 if (kaynak[i] < 0) continue; float w = yuz.GetBlendShapeWeight(kaynak[i]); if (Mathf.Abs(w - son[i]) < .05f) continue; son[i] = w; ben.SetBlendShapeWeight(i, w);
