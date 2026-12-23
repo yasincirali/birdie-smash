@@ -319,27 +319,29 @@ def ibik():      # Tavuk ibiği: kısa akan saç, ortada parlak kırmızı, beş
     X = np.array(X); s.ag(X, np.zeros(X.shape[:2] + (2,)), False, None, duz('#e3262e'), False, ters=True); return s
 
 @sac
-def spagetti():  # Spagetti: başı bütünüyle saran kalın makarna telleri, tepede çatala dolanmış yuva, üstünden akan domates sosu, köfteler, fesleğen (2026-12-23 yeniden)
-    s = Sac(49); r = s.r.random; MK = (duz('#f8d873'), duz('#efc557'), duz('#fbe08a')); c = cz((0, .20), (40, .20), (62, .0), (76, -.30), (100, -.34), (130, -.56), (180, -.66)); s.kabuk(c, lambda a, t: .05 + .05 * sm(.1, .5, t), mat=duz('#d9a63f'), KN=32, RN=6)
-    n = 44   # saran teller: tepeden saç çizgisine, hafif dalgalı, uçları içe kıvrık; alt kat boşlukları kapatır
-    for i in range(n):
-        a = -180 + 360 * (i + .5) / n; on = abs(a) < 58; y1 = float(c(a)) + (.02 if on else .10 if 68 < abs(a) < 104 else -.10 - .16 * r()); g = 7 * (r() - .5); k = i % 3; h = (.10, .145, .12)[k]; A = lambda t: a + g * math.sin(3.1 * t * math.pi + k)
-        q = [P(A(0) + 22, 24, h + .05)]; y0 = P(a, 24)[1]
-        for t in (.28, .52, .76, 1.): q.append(PY(A(t) + 22 * (1 - t) ** 2, y0 + (y1 - y0) * t, h + .015 * math.sin(7 * t + i)))
-        q.append(PY(A(1.) + (5 if i % 2 else -5), y1 - .02, .02)); s.tutam(q, .078, .062, 'orta', HN=9, K=5, mat=MK[k], alt=1., sivri=.15)
-    for kat, (R, y, w) in enumerate(((.74, .93, .085), (.60, 1.06, .085), (.44, 1.17, .08), (.27, 1.25, .075))):   # tepede çatala sarılmış yuva: üst üste daralan halkalar
-        for m in range(2):
-            t = np.linspace(0, 2 * np.pi * 1.02, 19 - 3 * kat); f = m * 2.4 + kat; q = np.stack([(R - .10 * m) * np.sin(t + f), y + .05 * m + .035 * np.sin(3 * t + kat + m), (R - .10 * m) * np.cos(t + f) * 1.04 - .10], -1); s.tutam(q, w, w * .85, 'orta', HN=len(t), K=5, mat=MK[(kat + m) % 3], alt=1., sivri=.05, esnek=False, ham=True, dis=(0, 1, 0))
-    SOS = duz('#d8301c'); KS = 40; AZ = np.arange(KS) * 360 / KS   # sos: tepede yuvarlak, yuvanın dışından damla damla akar
-    DM = ((-20, 1.0, 17), (48, .72, 15), (112, .95, 16), (168, .62, 14), (214, 1.0, 17), (286, .78, 15)); dam = lambda a: .14 + max(b * math.exp(-(((a - m + 180) % 360 - 180) / g) ** 4) for m, b, g in DM)
-    DIS = np.array([(.40, 1.36), (.58, 1.245), (.755, 1.12), (.875, .97), (.915, .80)]); X = [[(R * math.sin(math.radians(a)), y, R * math.cos(math.radians(a)) * 1.04 - .10) for a in AZ] for R, y in ((.10, 1.42), (.26, 1.41))]
-    for k in (.0, .30, .62, .90, 1.0, 1.0):
-        row = []
-        for a in AZ: q = cr(DIS, np.array([dam(a) * k * .92]))[0]; R, y = q - (np.array([.055, .035]) if len(X) == 7 else 0) + (np.array([.022, .01]) if k > .5 and len(X) < 6 else 0); row.append((R * math.sin(math.radians(a)), y, R * math.cos(math.radians(a)) * 1.04 - .10))
-        X.append(row)
-    s.ag(X[::-1], np.zeros((8, KS, 2)), True, ((0, 1.43, -.10), (0, 0)), SOS, esnek=False)
-    for a, R, y, b in ((-38, .29, 1.50, .20), (88, .29, 1.48, .19), (205, .27, 1.49, .20)): A = math.radians(a); topak(s, np.array([R * math.sin(A), y, R * math.cos(A) - .10]), b, duz('#7d4326'), None, 12, 8, puruz=.05)
-    for a, e in ((20, .30), (62, .34), (-8, .26)): A = math.radians(a); d = np.array([math.sin(A), 0, math.cos(A)]); o = np.array([0, 1.60, -.06]); s.tutam([o, o + d * e * .5 + [0, .10, 0], o + d * e * 1.15 + [0, .04, 0]], yaprak(.12, .3, bel=.45, us=2), .020, 'orta', HN=7, K=6, mat=duz('#3fa648'), dis=[0, 1, 0], esnek=False)
+def spagetti():  # Spagetti (2026-12-23, Blender): demet demet makarna, tepede çatala sarılmış yuva, domates sosu, köfteler, fesleğen. Üretim: tool/karakter/blender/spagetti.py
+    sys.path.insert(0, os.path.join(B, '..', '..', 'blender')); import spagetti as bl; s = Sac(49); r = s.r.random; c = cz((0, .20), (40, .20), (62, .0), (76, -.30), (100, -.34), (130, -.56), (180, -.66)); ekle = lambda V, U, T: s.p.append([V, U, T, DOKU, False])
+    s.kabuk(c, lambda a, t: .05 + .04 * sm(.1, .5, t), mat=DOKU, KN=32, RN=5); p = s.p[-1]; p[4] = False; p[1] = bl.uv('d1', bl.AY(np.r_[np.repeat(np.arange(32)[None], (len(p[0]) - 1) // 32, 0).ravel(), 0] * .5), np.r_[np.repeat(np.linspace(.1, .9, (len(p[0]) - 1) // 32), 32), .95])
+    def dem(Q, w, d, ad, HN, v0=0., v1=1., gn=bl.GN, dis=None, uc=True, ayna=None): t = np.linspace(0, 1, HN); M = cr(np.array(Q), t); ekle(*bl.demet(M, nrm(M - MER) if dis is None else dis(M), w * gn(t), d * gn(t), ad, v0, v1, uc, ayna))
+    n = 25
+    for kat in (0, 1):   # alt kat boşlukları kapatır, üst kat aralara oturur
+        m = n if kat else 13
+        for i in range(m):
+            a = -180 + 360 * (i + .5 * kat) / m; on = abs(a) < 58; y1 = float(c(a)) + (.03 if on else .10 if 66 < abs(a) < 106 else -.08 - .16 * r()) + (.05 if on and i % 2 else 0) - (0 if kat else .02); g = 8 * (r() - .5); h = .085 + .045 * (i % 2) + .01 * r() if kat else .055; A = lambda t: a + g * math.sin(1.7 * t * math.pi + i); y0 = P(a, 24)[1]; q = [P(a + 20, 22, h + .02)]
+            for t in (.30, .55, .78, 1.): q.append(PY(A(t) + 20 * (1 - t) ** 2, y0 + (y1 - y0) * t, h + .015 * math.sin(7 * t + i)))
+            q.append(PY(A(1.) + (6 if i % 2 else -6), y1 - .05, h * .45)); L = float(np.linalg.norm(np.diff(cr(np.array(q), np.linspace(0, 1, 30)), axis=0), axis=1).sum()); dem(q, .128 if kat else .15, .080 if kat else .05, 'd%d' % ((i * 3 + kat) % 4), 9 if kat else 5, max(0, 1 - L / bl.BOY))
+    for i in range(13):   # başıboş teller: uçları kıvrık
+        a = -170 + 340 * (i + .3 * r()) / 12.; on = abs(a) < 58; y1 = float(c(a)) + (.04 if abs(a) < 106 else -.20 - .14 * r()); yo = 1 if i % 2 else -1; q = [P(a - 14 * yo, 46, .15)] + [PY(a - 14 * yo * (1 - t) + 4 * math.sin(6 * t + i), P(a, 46)[1] * (1 - t) + y1 * t, .165 + .01 * math.sin(5 * t)) for t in (.35, .7, 1.)] + [PY(a + 9 * yo, y1 - .05, .15), PY(a + 13 * yo, y1 + .02, .15)]
+        s.tutam(q, .036, .036, 'orta', HN=9, K=4, mat=DOKU, alt=1., sivri=.02, esnek=False); W = s.p[-1][1]; k = np.r_[np.tile(np.arange(4), 9), 0]; W[:] = bl.uv('tel', bl.AY(k * .5) * .5, np.r_[np.repeat(np.linspace(0, 1, 9), 4), 1.])
+    for kat, (R, y, w) in enumerate(((.70, .870, .135), (.55, 1.020, .125), (.38, 1.140, .115))):   # çatala sarılmış yuva: burgulu üç halka
+        F = (6, 5, 4)[kat]; f = kat * 1.3; yol = lambda t: np.stack([R * np.sin(t + f), y + .022 * np.sin(3 * t + kat), R * np.cos(t + f) * 1.04 - .10], -1)
+        for k in range(F): t = 2 * np.pi * (k + np.linspace(0, 1, 4)) / F; ekle(*bl.demet(yol(t), nrm(np.stack([np.sin(t + f), 1. + 0 * t, np.cos(t + f)], -1)), w, w * .88, 'ip', uc=False, teget=nrm(yol(t + .01) - yol(t - .01))))
+    X, A, Q = bl.sos(); V = X.reshape(-1, 3); ekle(V, bl.sos_uv(A, Q).reshape(-1, 2), bl.temiz(V, bl.izgara(*X.shape[:2]), lambda m: m - [0, .9, -.1]))
+    X, U = bl.kofte(); X = X.reshape(-1, 3); T = bl.temiz(X, bl.izgara(9, 13), lambda m: m)
+    for a, R, y, b in ((-38, .27, 1.415, .20), (88, .27, 1.40, .19), (205, .25, 1.41, .20)): q = math.radians(a); k, z = math.radians(a * 1.7), .25; D = np.array([[math.cos(k), 0, math.sin(k)], [0, 1, 0], [-math.sin(k), 0, math.cos(k)]]) @ np.array([[1, 0, 0], [0, math.cos(z), -math.sin(z)], [0, math.sin(z), math.cos(z)]]); ekle(X @ D.T * b * [1.05, .95, 1.05] + np.array([R * math.sin(q), y, R * math.cos(q) - .10]), U.reshape(-1, 2).copy(), T)
+    X, U = bl.yaprak()
+    for a, b, e in ((24, .42, .35), (100, .38, .5), (-62, .36, .45), (190, .34, .4)):   # fesleğen: iki yüzü de görünür
+        q = math.radians(a); d = nrm(np.array([math.sin(q), e, math.cos(q)])); yan = np.array([math.cos(q), 0, -math.sin(q)]); u = np.cross(d, yan); u = u * np.sign(u[1]); V = np.array([0, 1.47, -.09]) + (X[..., :1] * yan + X[..., 1:2] * d + X[..., 2:] * u).reshape(-1, 3) * b; T = bl.temiz(V, bl.izgara(*X.shape[:2]), lambda m: np.tile(u, (len(m), 1))); ekle(V + u * .004, U.reshape(-1, 2).copy(), T); ekle(V - u * .004, U.reshape(-1, 2).copy(), T[:, ::-1])
     return s
 
 @sac
@@ -386,7 +388,7 @@ def simsek(s, YOL, SAT, der, mat, C=9, dal=9, egim=0.):   # şimşek biçimli pe
 @sac
 def yildirim(ham=False):  # Yıldırım perçem (2026-12-23, Blender): iki ucu sivri dolgun tutamlardan şimşek; tel tel yüksek modelden pişmiş normal, gölge ve renk. Üretim: tool/karakter/blender/yildirim.py
     s = Sac(57); taban(s); z = np.load(os.path.join(B, '..', '..', 'blender', 'yildirim.npz')); s.p.append([z['V'].astype(float), z['U'].astype(float), z['T'].astype(int), DOKU, False]); s.n = {id(s.p[-1][0]): z['N'].astype(float)}
-    m = np.array([-.12, 0, .58])   # dibini saran, kökten kalkıp şimşeğe yaslanan saç rengi tutamlar
+    m = np.array([-.18, 0, .58])   # dibini saran, kökten kalkıp şimşeğe yaslanan saç rengi tutamlar
     for kat, n, y1, r1, w in ((0, 9, 1.04, .33, .150), (1, 10, .92, .40, .165)):
         for k in range(n):
             a = 2 * math.pi * (k + .5 * kat) / n; e = np.array([math.sin(a), 0, math.cos(a) * .80]); g = m + e * (.40 + .16 * kat); d = nrm(np.array([g[0], .80 - .25 * kat, g[2]]) - MER); k0 = yuz(d, -.04); yy = y1 + .13 * ((k * 3) % 4) / 3 - .10 * max(0, -math.cos(a)); eg = .22 * (yy - .7)
