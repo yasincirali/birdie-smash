@@ -486,8 +486,8 @@ namespace BirdieSmash.Game
             ebeveyn.Add(sv); return sv;
         }
         // 2026-12-23 (yasin IMG_1972, iPhone 16 Pro: "Hızlı maç / Çevrimiçi" kartları sekme çubuğunun üstünde yazının ortasından
-        // kesiliyordu): içerik görünen alandan uzunsa sayfanın dibinde 28 nokta yumuşak solma; sona kaydırınca kalkar, son satır tam
-        // görünür. Renk sayfanın kendi zemininden (ilk dolu arka plan rengi); zemini doku olan sayfada (Oyna gradyanı) K3 sayfa zemini.
+        // kesiliyordu; asıl çözüm çubuğun alçalması): kaydırırken altta içerik kaldıkça sayfanın dibinde 28 nokta yumuşak solma; en
+        // üstte ve sonda yok, son satır tam görünür. Renk sayfanın kendi zemininden (ilk dolu arka plan rengi); zemini doku olan sayfada (Oyna gradyanı) K3 sayfa zemini.
         // Yalnız görünürlük değişince yazılır (ayırma yok); renk bir kez, ilk yerleşimde okunur.
         static readonly Color SOLMA_VARSAYILAN = new Color(0x12 / 255f, 0x35 / 255f, 0x76 / 255f);
         void AltSolma(ScrollView sv)
@@ -506,7 +506,9 @@ namespace BirdieSmash.Game
                     }
                     sol.tintColor = c; renkVar = true;
                 }
-                var vs = sv.verticalScroller; bool kalan = vs.highValue > 2 && vs.value < vs.highValue - 2; var ds = kalan ? DisplayStyle.Flex : DisplayStyle.None;
+                // r905 (koordinatör): sayfa en üstteyken solma kartların alt kenarını ve köşelerini örtüyordu. Sayfa açıldığında içerik
+                // olduğu gibi, çerçeveler tam görünür; solma yalnız kaydırmaya başlanınca ve altta içerik kaldıkça.
+                var vs = sv.verticalScroller; bool kalan = vs.highValue > 2 && vs.value > 2 && vs.value < vs.highValue - 2; var ds = kalan ? DisplayStyle.Flex : DisplayStyle.None;
                 if (sol.resolvedStyle.display != ds) sol.style.display = ds;
             };
             sv.verticalScroller.valueChanged += v => guncelle(); sv.RegisterCallback<GeometryChangedEvent>(e => guncelle()); sv.contentContainer.RegisterCallback<GeometryChangedEvent>(e => guncelle());
