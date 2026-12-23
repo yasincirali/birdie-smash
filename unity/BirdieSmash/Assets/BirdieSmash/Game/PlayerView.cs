@@ -2640,6 +2640,8 @@ namespace BirdieSmash.Game
         // Yüz eşyası bağlama (Aksesuar.YuzaBagla): nokta ust_dudak, alt_dudak, cene, yanak_sol, yanak_sag, kas_sol, kas_sag.
         public bool YuzaBagla(Transform parca, string nokta) { return Aksesuar.YuzaBagla(mimik != null ? mimik.yuz : null, parca, nokta); }
         public Transform YuzNoktasi(string nokta) { return Aksesuar.YuzNoktasi(mimik != null ? mimik.yuz : null, nokta); }
+        public bool KapakSekilVar { get { return Aksesuar.KapakSekil(mimik != null ? mimik.yuz : null); } }
+        public bool YuzAnahtarVar(string ad) { return Aksesuar.AnahtarVar(mimik != null ? mimik.yuz : null, ad); }
 
         // ---- Antrenörün top yığını (2026-11-28, yasin: "sayı yerse … olduğu yerden elindeki toplardan yenisi ile servis atıp
         // devam ettirmeli", referans görsel: antrenör sol elinde üst üste dizili tüy toplar, sağında raket) ----
