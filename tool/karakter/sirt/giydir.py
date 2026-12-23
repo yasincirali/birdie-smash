@@ -11,6 +11,15 @@ def uydur(V, cap, t):
     X[:, 1] *= np.where(X[:, 1] < 0, ky, 1)
     if cap is not None: X = X + (V - np.atleast_2d(cap)) * np.sqrt(ky)      # katı parça: biçimi bozulmaz, boyu bacak oranının kareköküyle
     return X
+YANAS = ('tuycuk',)
+def aciklik(V, c, R, ky):   # köşelerin gövde yüzeyine en küçük uzaklığı
+    q = np.stack([V[:, 0], np.where(V[:, 1] < 0, V[:, 1] / ky, V[:, 1]), V[:, 2]], -1) - c; r = np.linalg.norm(q, axis=1); d = q / np.maximum(r, 1e-9)[:, None]; return (r - ornek(R, d)).min()
+def yanas(V, C, X, t):   # SirtKalip.Yanas ile aynı: katı sırt eşyası Tüycük'ün ve hamamböceğinin sırtına Sprint'teki kadar yakın durur
+    c, R, ky = tablo(t); X = X.copy()
+    for a in np.unique(C, axis=0):
+        k = (C == a).all(1); h = aciklik(V[k], C0, R0, 1.); q = uydur(a[None], a, t)[0] - c; q[1] = 0; q /= max(np.linalg.norm(q), 1e-9)
+        for _ in range(3): X[k] -= q * (aciklik(X[k], c, R, ky) - h)
+    return X
 def _birlestir(u):
     if not hasattr(u, '_b'):
         n = max(p['W'].shape[1] for p in u.p); W = np.concatenate([np.pad(p['W'], ((0, 0), (0, n - p['W'].shape[1]))) for p in u.p]); o = np.cumsum([0] + [len(p['V']) for p in u.p]); u._b = (W, np.concatenate([p['T'] + k for p, k in zip(u.p, o)]), np.concatenate([p['U'] for p in u.p]), o)
@@ -18,7 +27,11 @@ def _birlestir(u):
 def dinlenme(u, t):
     if not hasattr(u, '_d'): u._d = {}
     if t not in u._d:
-        W, T, U, o = _birlestir(u); g = 'kedi' if t in ('tavsan', 'panda') and (W.argmax(1) >= KEMIK.index('pelvis')).all() else t; V = np.concatenate([uydur(p['V'], p['cap'], g) for p in u.p]); N = normal(V, T)   # g: SirtKalip.Tablo ile aynı, bel eşyası kuyruk topunu görmez
+        W, T, U, o = _birlestir(u); g = 'kedi' if t in ('tavsan', 'panda') and (W.argmax(1) >= KEMIK.index('pelvis')).all() else t; V = np.concatenate([uydur(p['V'], p['cap'], g) for p in u.p])
+        if t in YANAS and (W.argmax(1) < KEMIK.index('pelvis')).any():
+            C = np.concatenate([np.full((len(p['V']), 3), np.nan) if p['cap'] is None else np.broadcast_to(np.atleast_2d(p['cap']), (len(p['V']), 3)) for p in u.p]); k = ~np.isnan(C[:, 0]); V0 = np.concatenate([p['V'] for p in u.p])
+            if k.any(): V[k] = yanas(V0[k], C[k], V[k], t)
+        N = normal(V, T)   # g: SirtKalip.Tablo ile aynı, bel eşyası kuyruk topunu görmez
         for p, a in zip(u.p, o):
             if p['N'] is not None: N[a:a + len(p['V'])] = p['N']
         u._d[t] = (V, N, None if u.dugum is None else uydur(u.dugum.reshape(-1, 3), None, t).reshape(u.dugum.shape))
