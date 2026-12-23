@@ -3,6 +3,7 @@
 # 340 piksel ve rakip 300 piksel boyunda, fark görünüyor. Liste artık orana göre değil, kaymaya göre seyrelir (sade_ag.c).
 #   python3 sade_denetle.py                ölçer, sınırı aşan varsa çıkış 1
 #   python3 sade_denetle.py --yaz [ad...]  listeleri yeniden kurar (sınırı geçen en seyrek liste)
+#   python3 sade_denetle.py --arit [ad...]  tam listeyi görünüşü bozmadan seyreltir (yakın bakışta en çok bir piksel kayma; katı üründe hiç görünmeyen üçgen de gider)
 # Ölçü: ürün, oyuncunun telefondaki boyunun 3 katında 8 yönden tam ve sade çizilir, telefon pikseline indirilir; rengi 24/255'ten çok
 # değişen pikselin ürünün alanına payı. Doku ve düz ışıkla; dikiş kayması ve delik burada görünür. C derleyicisi (cc) ister.
 import sys, os, glob, struct, ctypes, subprocess, tempfile, numpy as np
@@ -30,6 +31,7 @@ def dizin(b, p, n, dar):
             if c < 128: break
         e += (z >> 1) ^ -(z & 1); o[i] = e
     return o, p
+def yonler(n, k=0): r = np.arange(n); return zip(np.arccos(1 - 2 * (r + .5) / n), np.pi * (1 + 5 ** .5) * r + k)   # küreye eşit yayılmış bakışlar
 def yazdizin(t, dar):
     t = [int(x) for x in np.ravel(t)]
     if not dar: return struct.pack(f'<{len(t)}H', *t)
@@ -75,9 +77,9 @@ def olc(k, t, b=3):
         if ('tam', i) not in k: A, m = resim(k, k['t'], a, el, S * b, w); k['tam', i] = kc(A), kc(m[..., None].astype('f4')).sum()
         A, m = k['tam', i]; e.append((np.abs(A - kc(resim(k, t, a, el, S * b, w)[0])).max(-1) > 24).sum() / max(1, m))
     return max(e), float(np.mean(e))
-def gorunur(k, t, S=160):   # 64 yönden en az birinde görünen üçgenler
-    w = W(k, S, 1); v = k['v'] - (k['v'].min(0) + k['v'].max(0)) / 2; q = v[t]; N = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); g = np.zeros(len(t), bool); r = np.arange(64)
-    for a, b in zip(np.arccos(1 - 2 * (r + .5) / 64), np.pi * (1 + 5 ** .5) * r):
+def gorunur(k, t, S=160, bak=None):   # bakışlardan (64 yön) en az birinde görünen üçgenler
+    w = W(k, S, 1); v = k['v'] - (k['v'].min(0) + k['v'].max(0)) / 2; q = v[t]; N = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); g = np.zeros(len(t), bool)
+    for a, b in bak or yonler(64):
         f = np.array([np.sin(a) * np.cos(b), np.cos(a), np.sin(a) * np.sin(b)]); x = np.cross([0, 1, 0], f); x = x / np.linalg.norm(x); u = np.cross(f, x); on = np.where(N @ f * yon(k) > 0)[0].astype('i4'); V = np.ascontiguousarray(np.c_[q.reshape(-1, 3) @ x * S + w / 2, -(q.reshape(-1, 3) @ u) * S + w / 2, q.reshape(-1, 3) @ f])
         o = np.full((w, w), -1, 'i4'); z = np.full((w, w), -1e9, 'f4'); kitap().kimlik(len(on), PT(on), PT(V), w, PT(z), PT(o)); o = np.unique(o); g[o[o >= 0]] = 1
     return g
@@ -95,16 +97,32 @@ def kur(k):   # sınırı geçen en seyrek liste ve boyalı üçgen sayısı
     return t, by
 def yaz(k, t, by):
     b = k['b']; dar = b[:4] == b'BSA5'; q = b[:k['p0']] + struct.pack('<H', len(t)) + yazdizin(t, dar) + (struct.pack('<HH', k['boy'][0], by) + b[k['p1'] + 4:] if k['tur'] >= 4 else b[k['p1']:]); w = oku(q); assert (w[2] == t).all() and (w[1] == k['t']).all(); return q
+def arit(ad):   # tam liste: maçtaki boyun 5 katında (tekrar ve menü yakınlığı) bir pikselden az kayan köşe ve, katı üründe, 480 bakışın hiçbirinde görünmeyen üçgen atılır
+    k = yukle(ad); t = k['t']; b = k['b']; dar = b[:4] == b'BSA5'; S = px(k['tur']) * 5; w = W(k, S, 1); h = 0.
+    for o in (1, .5):
+        y, by = sadele(k, o / S, (8 if o == 1 else 5) / S)
+        if k['tur'] in (2, 4, 5): g = gorunur(k, y, S, list(yonler(300)) + list(yonler(180, 1.))); y, by = y[g], int(g[:by].sum())
+        h = 0.
+        for az, el in ((20, 35), (-60, 15), (160, 10), (200, 55), (100, -10)): A, m = resim(k, t, az, el, S, w); h = max(h, (np.abs(A - resim(k, y, az, el, S, w)[0]).max(-1) > 40).sum() / m.sum())
+        if h <= .006: break
+    if h > .006 or len(y) > .97 * len(t): return ad, len(t), len(t), h
+    e = yazdizin(t, dar); m = b.index(e, 36); f = yazdizin(y, dar); q = b[:7] + struct.pack('<H', len(y)) + b[9:m] + f + b[m + len(e):]
+    if k['tur'] >= 4: p1 = k['p1'] - len(e) + len(f); q = q[:p1] + struct.pack('<H', by) + q[p1 + 2:]
+    w = yukle(ad, q); assert (w['t'] == y).all() and (w['u'] == k['u']).all() and (w['v'] == k['v']).all() and w['boy'][1] == k['boy'][1]; open(P + ad + '.bytes', 'wb').write(q); return ad, len(t), len(y), h
 def is_(a):
     ad, y = a; k = yukle(ad); n0 = len(k['u']); x0 = olc(k, k['u'])
     if not y: return ad, len(k['t']), n0, x0, n0, x0
     t, by = kur(k); open(P + ad + '.bytes', 'wb').write(yaz(k, t, by)); return ad, len(k['t']), n0, x0, len(t), olc(k, t)
 if __name__ == '__main__':
-    y = '--yaz' in sys.argv; ads = [a for a in sys.argv[1:] if a != '--yaz']; kitap()
+    y = '--yaz' in sys.argv; ads = [a for a in sys.argv[1:] if a[0] != '-']; kitap()
     if not ads:
         for f in sorted(glob.glob(P + '*.bytes')):
             b = open(f, 'rb').read(5)
             if b[:4] in (b'BSA4', b'BSA5') and b[4] and os.path.exists(f'{P}../sirt_{os.path.basename(f)[:-6]}.png'): ads.append(os.path.basename(f)[:-6])
+    if '--arit' in sys.argv:
+        with Pool() as p: R = p.map(arit, ads, 1)
+        for ad, n, m, h in R: print(f'{ad}: {n} → {m} · fark %{100 * h:.2f}')
+        print(sum(r[1] for r in R), '→', sum(r[2] for r in R)); sys.exit()
     with Pool() as p: R = p.map(is_, [(a, y) for a in ads], 1)
     kotu = 0
     for ad, n, n0, x0, n1, x1 in R:
