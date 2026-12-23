@@ -38,6 +38,182 @@ namespace BirdieSmash.Game
             l.Sort(); rap.AppendLine("akici takılma " + ad + " · çağrı " + senk.ToString("0.0") + " ms · en uzun kare " + en.ToString("0.0") + " ms · ortanca " + l[l.Count / 2].ToString("0.0") + " ms");
             if (kapat != null) kapat(); yield return Bekle(10);
         }
+        int pfUzakN;
+        // Deri ağı karede bir kez hesaplanır: aynı karede ağ değiştirip ikinci kez çizmek gövdeyi düşürür (r597, "does not match the expected
+        // mesh data size"). Her hâl kendi karesinde çizilir, maç bu sırada durur (SabitDt). Oyunda ağ kare başında bir kez değişir.
+        IEnumerator PfUzak(PlayerView pv)
+        {
+            SabitDt = 1e-6f; yield return null;
+            var g = new GameObject("pf_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; Vector3 hed = pv.transform.position + Vector3.up * .8f; c.transform.position = root.cam.transform.position; c.transform.LookAt(hed);
+            c.fieldOfView = 2 * Mathf.Atan(1.15f / Vector3.Distance(c.transform.position, hed)) * Mathf.Rad2Deg; string ad = "akici_uzak" + (++pfUzakN) + (pv.hakem ? "_hakem" : "_rakip"); var px = new Color32[2][];
+            var rt = RenderTexture.GetTemporary(400, 520, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); var duz = RenderTexture.GetTemporary(400, 520, 0, RenderTextureFormat.ARGB32);
+            for (int k = 0; k < 2; k++)
+            {
+                GameRoot.UzakKapali = k == 0; yield return null; yield return new WaitForEndOfFrame(); if (pv.Uzakta != (k == 1)) rap.AppendLine("akici " + ad + " · ağ beklenen hâlde değil"); PfFigur(pv); c.targetTexture = rt; c.Render(); c.targetTexture = null; Graphics.Blit(rt, duz); var t = new Texture2D(400, 520, TextureFormat.RGB24, false); var once = RenderTexture.active; RenderTexture.active = duz; t.ReadPixels(new Rect(0, 0, 400, 520), 0, 0); RenderTexture.active = once; t.Apply();
+                px[k] = t.GetPixels32(); File.WriteAllBytes(Path.Combine(dir, ad + (k == 0 ? "_tam" : "_sade") + ".png"), t.EncodeToPNG()); Destroy(t);
+            }
+            int deg = 0; for (int i = 0; i < px[0].Length; i++) if (Mathf.Max(Mathf.Abs(px[0][i].r - px[1][i].r), Mathf.Abs(px[0][i].g - px[1][i].g), Mathf.Abs(px[0][i].b - px[1][i].b)) > 24) deg++;
+            rap.AppendLine("akici " + ad + " · fark > 24/255: %" + (100f * deg / px[0].Length).ToString("0.00") + " piksel"); GameRoot.UzakKapali = false; SabitDt = 0; RenderTexture.ReleaseTemporary(rt); RenderTexture.ReleaseTemporary(duz); Destroy(g);
+        }
+        // Sade ağ pozlarda da bozulmamalı (yasin 2026-12-19: ayak hareketi ve vuruş net okunmalı): eklem ağırlıkları kenar çökertmede
+        // karışır, hata dik duran figürde değil hamle, sıçrama ve kaldırılan kolda çıkar. Her klip için üst sıra tam, alt sıra sade
+        // ağ; silüet örtüşmesi (kesişim/birleşim) en kötü fazdan rapora yazılır. Kortun 700 m dışında, düz zeminde: arka plan karışmaz.
+        static readonly string[] PF_POZ = { "serve", "serve_gec", "serve_bh", "smash", "jump", "kill", "net", "net_spin", "net_capraz", "bh_net", "lunge", "bh_lunge", "bh_kill", "run", "split", "chasse_r", "geri_r" };
+        // Açık kamera iki tam kare çizer, sonra okunur: deri hesabı karenin kendi akışında yapılır. Elle Render(), ağın ya da pozun değiştiği
+        // karede eski deriyi çizer ya da gövdeyi düşürür (r597, r613).
+        IEnumerator PfCek(Camera c, RenderTexture rt, Texture2D kare)
+        {
+            c.targetTexture = rt; c.enabled = true; yield return new WaitForEndOfFrame(); yield return new WaitForEndOfFrame(); c.enabled = false;
+            var once = RenderTexture.active; RenderTexture.active = rt; kare.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); kare.Apply(); RenderTexture.active = once; c.targetTexture = null;
+        }
+        IEnumerator PfUzakPoz(string tip)
+        {
+            const int N = 6, EN = 300, BOY = 380; var g = new GameObject("pf_poz"); var renk = Kit.Hex("#ff7a3a");
+            var pv = PlayerView.Build(g.transform, "oyuncak", false, renk, false, new PlayerView.Gorunum { forma = renk, cerceve = Kit.Hex("#e9eef0"), tip = tip }); yield return null;
+            Vector3 pos = new Vector3(700, 0, 0); var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false;
+            c.cullingMask = ~(1 << 5); c.clearFlags = CameraClearFlags.SolidColor; Color32 zemin = new Color32(255, 0, 255, 255); c.backgroundColor = zemin; c.fieldOfView = 42; c.aspect = EN / (float)BOY;
+            cg.transform.position = pos + new Vector3(1.5f, .8f, 3.2f); cg.transform.LookAt(pos + Vector3.up * 1.05f);
+            var rt = new RenderTexture(EN, BOY, 24, RenderTextureFormat.ARGB32); var kare = new Texture2D(EN, BOY, TextureFormat.RGB24, false);
+            foreach (var clip in PF_POZ)
+            {
+                adim = "poz " + tip + " " + clip;
+                var serit = new Texture2D(EN * N, BOY * 2, TextureFormat.RGB24, false); float enKotu = 1, top = 0; int kotuFaz = 0;
+                for (int i = 0; i < N; i++)
+                {
+                    float ph = (i + .5f) / N; Color32[] tam = null;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        pv.Uzak(k == 1); pv.ShowPoz(pos, 0, clip, ph); yield return PfCek(c, rt, kare);
+                        var px = kare.GetPixels32(); serit.SetPixels32(i * EN, (1 - k) * BOY, EN, BOY, px);
+                        if (k == 0) { tam = px; continue; }
+                        int kes = 0, bir = 0;
+                        for (int q = 0; q < px.Length; q++) { bool a = tam[q].g > 24 || tam[q].r < 230 || tam[q].b < 230, b = px[q].g > 24 || px[q].r < 230 || px[q].b < 230; if (a && b) kes++; if (a || b) bir++; }
+                        float o = bir > 0 ? kes / (float)bir : 0; top += o; if (o < enKotu) { enKotu = o; kotuFaz = i; }
+                    }
+                }
+                serit.Apply(); File.WriteAllBytes(Path.Combine(dir, "akici_poz_" + tip + "_" + clip + ".png"), serit.EncodeToPNG()); Destroy(serit);
+                rap.AppendLine("akici poz " + tip + " " + clip + " · silüet örtüşmesi ortalama " + (top / N).ToString("0.000") + " · en kötü " + enKotu.ToString("0.000") + " (kare " + (kotuFaz + 1) + "/" + N + ")"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());   // tur kesilirse sayılar kalsın
+            }
+            Destroy(kare); rt.Release(); Destroy(rt); Destroy(cg); Destroy(g);
+        }
+        // Sade ağ göz kapağını bozmamalı: her modelde tam ve sade hâl, göz kapalı; şekil anahtarı taşıyan ağ sayısı iki hâlde aynı kalmalı.
+        void PfKapat(PlayerView pv) { pv.IfadeTemizle(); if (!pv.Ifade("kirp_sol", 1)) pv.YuzZorla(1, 0, 0); else pv.Ifade("kirp_sag", 1); }
+        IEnumerator PfUzakGoz()
+        {
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); float olc0 = 0; var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.cullingMask = ~(1 << 5); c.fieldOfView = 40; c.aspect = 1;
+            var rt = new RenderTexture(400, 400, 24, RenderTextureFormat.ARGB32); var kare = new Texture2D(400, 400, TextureFormat.RGB24, false);
+            foreach (var kv in new[] { "oyuncak|atlet", "oyuncak|kadin", "oyuncak|guclu", "oyuncak|uzun", "kedi|", "tavsan|", "hamambocegi|", "panda|", "robot|" })
+            {
+                var a = kv.Split('|'); if (a[0] != "oyuncak" && !Ayar.ModelVar(a[0])) continue; string ad = a[0] + (a[1] != "" ? "_" + a[1] : ""); adim = "goz " + ad;
+                var g = new GameObject("pf_goz"); var pv = PlayerView.Build(g.transform, a[0], false, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = a[1] != "" ? a[1] : null }); yield return null;
+                pv.ShowStatic(pos, 0, 0); yield return null; Vector3 yp, yon = new Vector3(.35f, .04f, .95f); float yr; if (!pv.YuzNokta(out yp, out yr)) { yp = pos + Vector3.up * 1.4f; yr = 0; }
+                if (olc0 <= 0) olc0 = yr; if (olc0 > 0 && yr > 0) yon *= Mathf.Clamp(yr / olc0, .6f, 2.5f); string s = "akici goz " + ad;
+                for (int k = 0; k < 2; k++)
+                {
+                    pv.Uzak(k == 1); PfKapat(pv); yield return null; int anahtar = 0, agN = 0, sade = 0;
+                    foreach (var r in pv.GetComponentsInChildren<SkinnedMeshRenderer>(false)) { var m = r.sharedMesh; if (m == null) continue; if (m.blendShapeCount > 0) { agN++; anahtar += m.blendShapeCount; } if (m.name.Contains("_uzak")) sade++; }
+                    s += (k == 0 ? " · tam: " : " · sade: ") + "anahtarlı ağ " + agN + " anahtar " + anahtar + " sade ağ " + sade; cg.transform.position = yp + yon; cg.transform.LookAt(yp); yield return PfCek(c, rt, kare); File.WriteAllBytes(Path.Combine(dir, "akici_goz_" + ad + (k == 0 ? "_tam" : "_sade") + ".png"), kare.EncodeToPNG());
+                }
+                rap.AppendLine(s); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Destroy(g); yield return null;
+            }
+            Destroy(cg); Destroy(kare); rt.Release(); Destroy(rt);
+        }
+        // Saç ve şapka sade gövdeyle uyuşmalı (#327 şapkayı saça oturtur): tam ve sade hâl yan yana, dört saç × dört şapka hâli, 3/4 önden ve arkadan.
+        IEnumerator PfUzakSapka()
+        {
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.cullingMask = ~(1 << 5); c.fieldOfView = 34; c.aspect = 1;
+            var rt = new RenderTexture(300, 300, 24, RenderTextureFormat.ARGB32); var kare = new Texture2D(300, 300, TextureFormat.RGB24, false); var sac = new[] { "sprint", "geriye", "afro", "orgu", "kut_bob" }; var sapka = new[] { "yok", "kep", "tac", "fes", "ayi" };
+            foreach (var tip in new[] { "atlet", "kadin", "guclu" }) foreach (var sc in sac)
+                {
+                    if (Kozmetik.Bul(Kozmetik.SAC, sc) == null) { rap.AppendLine("akici sapka · saç yok: " + sc); continue; }
+                    adim = "sapka " + tip + " " + sc; var serit = new Texture2D(300 * sapka.Length * 2, 600, TextureFormat.RGB24, false); int saded = 0;
+                    for (int h = 0; h < sapka.Length; h++)
+                    {
+                        var g = new GameObject("pf_sapka"); var pv = PlayerView.Build(g.transform, "oyuncak", false, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sacModel = sc, sapka = sapka[h] }); yield return null;
+                        pv.ShowStatic(pos, 0, 0); yield return null; Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr)) yp = pos + Vector3.up * 1.4f; yp += Vector3.up * .12f;
+                        for (int k = 0; k < 2; k++)
+                        {
+                            pv.Uzak(k == 1); if (k == 1) foreach (var f in pv.GetComponentsInChildren<MeshFilter>(false)) if (f.sharedMesh != null && f.sharedMesh.name.EndsWith("_uzak")) saded++;
+                            for (int a = 0; a < 2; a++) { cg.transform.position = yp + (a == 0 ? new Vector3(.75f, .2f, 1.6f) : new Vector3(-.75f, .3f, -1.6f)); cg.transform.LookAt(yp); yield return PfCek(c, rt, kare); serit.SetPixels32((h * 2 + a) * 300, (1 - k) * 300, 300, 300, kare.GetPixels32()); }
+                        }
+                        Destroy(g); yield return null;
+                    }
+                    serit.Apply(); File.WriteAllBytes(Path.Combine(dir, "akici_sapka_" + tip + "_" + sc + ".png"), serit.EncodeToPNG()); Destroy(serit); rap.AppendLine("akici sapka " + tip + " " + sc + " · sade dolap saçı " + saded + "/" + sapka.Length);
+                }
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Destroy(cg); Destroy(kare); rt.Release(); Destroy(rt);
+        }
+        // Bütün dolap saçları tam ve sade, iki bedende önden ve arkadan: sade saçın altından ten görünmesin (r656: örgünün tepesinde leke). Rapora
+        // iki hâl arasında belirgin değişen pikselin yüzdesi yazılır.
+        IEnumerator PfUzakSac()
+        {
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.cullingMask = ~(1 << 5); c.fieldOfView = 34; c.aspect = 1;
+            const int B = 200; var rt = new RenderTexture(B, B, 24, RenderTextureFormat.ARGB32); var kare = new Texture2D(B, B, TextureFormat.RGB24, false); var tip = new[] { "atlet", "uzun" }; Vector3[] yon = { new Vector3(-.75f, .3f, 1.6f), new Vector3(-.75f, .9f, -1.5f), new Vector3(.75f, .3f, -1.6f) };
+            foreach (var o in Kozmetik.Liste(Kozmetik.SAC))
+            {
+                if (o.aks == null) continue; adim = "sac " + o.id; var serit = new Texture2D(B * 6, B * 2, TextureFormat.RGB24, false); string s = "";
+                for (int h = 0; h < 2; h++)
+                {
+                    var g = new GameObject("pf_sac"); var pv = PlayerView.Build(g.transform, "oyuncak", false, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip[h], sacModel = o.id }); yield return null;
+                    pv.ShowStatic(pos, 0, 0); yield return null; Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr)) yp = pos + Vector3.up * 1.4f; yp += Vector3.up * .05f; var tam = new Color32[3][];
+                    for (int k = 0; k < 2; k++)
+                    {
+                        pv.Uzak(k == 1);
+                        for (int a = 0; a < 3; a++)
+                        {
+                            cg.transform.position = yp + yon[a]; cg.transform.LookAt(yp); yield return PfCek(c, rt, kare); var px = kare.GetPixels32(); serit.SetPixels32((h * 3 + a) * B, (1 - k) * B, B, B, px); if (k == 0) { tam[a] = px; continue; }
+                            int f = 0; for (int i = 0; i < px.Length; i++) if (Mathf.Max(Mathf.Abs(px[i].r - tam[a][i].r), Mathf.Abs(px[i].g - tam[a][i].g), Mathf.Abs(px[i].b - tam[a][i].b)) > 40) f++; s += " " + (100f * f / px.Length).ToString("0.0");
+                        }
+                    }
+                    Destroy(g); yield return null;
+                }
+                serit.Apply(); File.WriteAllBytes(Path.Combine(dir, "akici_sac_" + o.id + ".png"), serit.EncodeToPNG()); Destroy(serit); rap.AppendLine("akici sac " + o.id + " · fark > 40/255 yüzde:" + s);
+            }
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Destroy(cg); Destroy(kare); rt.Release(); Destroy(rt);
+        }
+        // Yüz mimikleri (#333) sade gövdeyle de aynı: iki Sprint, beş ifade, tam üstte sade altta.
+        static readonly string[][] PF_IFADE = { new[] { "kas_kalk_sol", "kas_kalk_sag" }, new[] { "kas_uzgun" }, new[] { "yanak_sis" }, new[] { "kirp_sol", "kirp_sag" }, new[] { "agiz_ac", "kas_cat" } };
+        IEnumerator PfUzakMimik()
+        {
+            Vector3 pos = Kit.W(-1.6f, Court.NET + 3.5f, 0); var cg = new GameObject("pf_kamera"); var c = cg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.enabled = false; c.cullingMask = ~(1 << 5); c.fieldOfView = 34; c.aspect = 1;
+            const int B = 300; var rt = new RenderTexture(B, B, 24, RenderTextureFormat.ARGB32); var kare = new Texture2D(B, B, TextureFormat.RGB24, false); var serit = new Texture2D(B * PF_IFADE.Length * 2, B * 2, TextureFormat.RGB24, false); var tip = new[] { "atlet", "kadin" };
+            for (int h = 0; h < 2; h++)
+            {
+                adim = "mimik " + tip[h]; var g = new GameObject("pf_mimik"); var pv = PlayerView.Build(g.transform, "oyuncak", false, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip[h] }); yield return null;
+                pv.ShowStatic(pos, 0, 0); yield return null; Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr)) yp = pos + Vector3.up * 1.4f; cg.transform.position = yp + new Vector3(-.45f, .05f, 1.15f); cg.transform.LookAt(yp); string s = "";
+                for (int i = 0; i < PF_IFADE.Length; i++)
+                {
+                    Color32[] tam = null;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        pv.Uzak(k == 1); pv.IfadeTemizle(); bool ok = true; foreach (var a in PF_IFADE[i]) ok &= pv.Ifade(a, 1); if (!ok) s += " (ifade yok)"; yield return PfCek(c, rt, kare); var px = kare.GetPixels32(); serit.SetPixels32((h * PF_IFADE.Length + i) * B, (1 - k) * B, B, B, px); if (k == 0) { tam = px; continue; }
+                        int f = 0; for (int q = 0; q < px.Length; q++) if (Mathf.Max(Mathf.Abs(px[q].r - tam[q].r), Mathf.Abs(px[q].g - tam[q].g), Mathf.Abs(px[q].b - tam[q].b)) > 24) f++; s += " · " + string.Join("+", PF_IFADE[i]) + " %" + (100f * f / px.Length).ToString("0.00");
+                    }
+                }
+                rap.AppendLine("akici mimik " + tip[h] + " tam/sade fark > 24/255" + s); Destroy(g); yield return null;
+            }
+            serit.Apply(); File.WriteAllBytes(Path.Combine(dir, "akici_mimik.png"), serit.EncodeToPNG()); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Destroy(serit); Destroy(cg); Destroy(kare); rt.Release(); Destroy(rt);
+        }
+        // Uzak model kısa turu (`ekran/kisa-uzak-*` → `-bskip uzak`): perf turunun tamamı 50 dakika sürüyor, burada yalnız sade ağ var. Aynı
+        // rallide sade ağ kapalı ve açık yük, aynı karede iki hâl yakından, sonra iki Sprint'te poz şeritleri.
+        IEnumerator UzakTuru()
+        {
+            if (gameObject.GetComponent<KareOlcum>() == null) gameObject.AddComponent<KareOlcum>();
+            pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
+            int t0 = Ayar.target; bool a0 = Ayar.antrenman; iz = null; temas = null; botAcik = false; Ayar.antrenman = true;
+            rap.AppendLine("=== uzak model turu (süreler GÖRELİ: yazılım GL) · " + Screen.width + "x" + Screen.height + " · " + Kalite.Tani);
+            for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null;
+            Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);
+            for (int k = 0; k < 2; k++) { GameRoot.UzakKapali = true; yield return PfYuk("ralli_tam_" + (k + 1), 30); GameRoot.UzakKapali = false; yield return PfYuk("ralli_sade_" + (k + 1), 30); }
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) { rap.AppendLine("akici " + (pv.hakem ? "hakem" : pv.isMe ? "ben" : "rakip") + " sade " + pv.Uzakta); if (!pv.isMe) yield return PfUzak(pv); }
+            yield return Cek("akici_mac_sade"); GameRoot.UzakKapali = true; yield return null; yield return Cek("akici_mac_tam"); GameRoot.UzakKapali = false;
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); botAcik = false; Ayar.target = t0; Ayar.antrenman = a0; root.AnaMenu(); yield return Bekle(5);   // pozlar menüde: ana kamera sahneyi çizmez, tur hızlanır
+            yield return PfUzakMimik();
+            yield return PfUzakSac();
+            yield return PfUzakSapka();
+            yield return PfUzakGoz();
+            foreach (var tp in new[] { "atlet", "kadin" }) yield return PfUzakPoz(tp);
+            foreach (var k in pfK) if (k.Valid) k.Dispose();
+        }
         int pfHakemN;
         void PfHakem(PlayerView pv)
         {
@@ -118,6 +294,8 @@ namespace BirdieSmash.Game
             { int p0 = QualitySettings.pixelLightCount; QualitySettings.pixelLightCount = 1; yield return PfYuk("ralli_tek_piksel_isik"); QualitySettings.pixelLightCount = p0; }
             // Hakem lambasız: aynı karede eski (lamba maskesi hepsi) ve yeni hâl yakından çekilir, fark rapora yazılır.
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.hakem && pv.transform.parent == root.transform) PfHakem(pv);
+            // Uzak model (Game/UzakAg.cs): aynı karede tam ve sade ağ, maç kamerasının yerinden yakınlaştırılmış; üçgen ve piksel farkı.
+            foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && pv.transform.parent == root.transform) yield return PfUzak(pv);
             // Uzak figür için sade ağ (LOD) gerekli mi: figürün kendi üçgeni ve ekrandaki boyu (piksel başına üçgen).
             foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.transform.parent == root.transform) PfFigur(pv);
             // Beden tipleri (anatomi ve saç işi üçgeni ~15 binden ~36 bine çıkarıyor): sen her tiple, aynı maç, aynı ölçüm.

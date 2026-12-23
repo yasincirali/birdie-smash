@@ -718,6 +718,23 @@ namespace BirdieSmash.Game
             if (!desenAg.TryGetValue(m, out d) || d == null) { d = Instantiate(m); d.name = m.name + "_desen"; d.uv = m.uv2; desenAg[m] = d; }
             return d;
         }
+        // Uzak model aç/kapa (UzakAg). Takılı ağın sade eşi varsa değişir; desenli formanın eşi de aynı desen UV'siyle. Kapanınca saklanan
+        // tam ağ geri gelir. Yalnız durum değişince iş yapar.
+        bool sadeAg; readonly List<KeyValuePair<SkinnedMeshRenderer, Mesh>> uzakTam = new List<KeyValuePair<SkinnedMeshRenderer, Mesh>>(); readonly List<KeyValuePair<MeshFilter, Mesh>> uzakSac = new List<KeyValuePair<MeshFilter, Mesh>>();
+        public bool Uzakta { get { return sadeAg; } }
+        public void Uzak(bool ac)
+        {
+            if (sadeAg == ac) return; sadeAg = ac;
+            if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
+            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı
+            var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = r.sharedMesh; Mesh asil = m, u; foreach (var k in desenAg) if (k.Value == m) { asil = k.Key; break; }
+                u = ag.Bul(asil); if (u == null) continue; if (asil != m) u = DesenAgi(u);
+                uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, m)); r.sharedMesh = u;
+            }
+        }
         void Paint(Gorunum g)
         {
             tenAtlas = TenAtlasi(g); boyaTx = modelAdi != null ? Resources.Load<Texture2D>("karakter/" + (SprintGovdeli(modelAdi) ? "oyuncak" : modelAdi) + "_boya") : null;
