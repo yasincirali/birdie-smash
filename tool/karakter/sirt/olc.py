@@ -61,7 +61,7 @@ def kolcer(t):   # Aksesuar.Kol
     A=np.eye(4); s=L*1.7; x=np.cross(e,d); A[:3,0]=-x*s; A[:3,1]=e*s; A[:3,2]=d*s; A[:3,3]=o+d*(y+.05*L)+e*.12*L; return A,L
 def olc(a):
     t, ad, kl, dizi = a; m = model(t); K_ = Koru(t); G = gruplar(t); w = cerceve(t)[1]; ku = None
-    kol = ad.startswith(('kol.', 'eskikol:'))
+    kol = ad.startswith(('kol.', 'kol2.', 'eskikol:'))
     if kol:   # kol eşyası ön kola katı bağlı; kendi kolu ve eli (sol) sayılmaz
         if ad[0] == 'k': u = urun(ad); o = np.cumsum([0] + [len(p['V']) for p in u.p]); V_ = np.concatenate([p['V'] for p in u.p]); Tt = np.concatenate([p['T'] + k for p, k in zip(u.p, o)])
         else: V_, _, _, Tt, _ = oku2(ad[8:])

@@ -38,7 +38,9 @@ namespace BirdieSmash.EditorTools
         // 11 (2026-12-22, yüz mimikleri): şekil anahtarları içe alınır (Sprint yüzü, tool/karakter/sprint/mimik.py); şekil normali alınmaz
         // (katmanlar yüzeyde kayar, taban normali yeter; bellek).
         // 14 (2026-12-22, akıcılık): büyük deri ağlarının sade hâli (uzak model) içe aktarımda üretilir (UzakUret, Editor/AgSade).
-        public override uint GetVersion() { return 17; }
+        // 31 (2026-12-23): tuycuk.fbx okunabilir (16–19 ve 30 aynı akşamın paketleri: bilek, forma sırtı, göz kapağı, ağız, forma deseni; 20–22 deneme
+        // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
+        public override uint GetVersion() { return 31; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -64,6 +66,7 @@ namespace BirdieSmash.EditorTools
             mi.useFileScale = true; mi.globalScale = 1;
             mi.importBlendShapes = true; mi.importBlendShapeNormals = ModelImporterNormals.None; mi.importCameras = false; mi.importLights = false;
             mi.meshCompression = ModelImporterMeshCompression.Low;
+            if (Path.GetFileNameWithoutExtension(assetPath) == "tuycuk") mi.isReadable = true;   // tepe tüyü kapalı şapkada çalışma anında ayıklanır (SapkaAg.Tuysuz)
             var meta = MetaOku(); if (meta != null && PaylasilanKlip(meta)) mi.importAnimation = false;
         }
 
