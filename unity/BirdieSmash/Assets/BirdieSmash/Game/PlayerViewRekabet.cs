@@ -95,12 +95,12 @@ namespace BirdieSmash.Game
         public Vector3 RaketBas { get { return kafa != null ? kafa.position : Vector3.zero; } }
         public Vector3 RekabetYakin;   // yakın duruşlarda ortaya atılan adım (dünya; Afis aralığı açtığı kadar)
         // Şapkanın başın ekseninden en uzak yanı ve başın üstüne çıkan boyu (m): geniş siperli ya da çok yüksek şapkada yakın duruşta ortaya
-        // adım atılmaz, şapka tüy topa ve ötekinin yüzüne girer. 1 = tam adım, 0 = adım yok.
+        // adım atılmaz, şapka tüy topa ve ötekinin yüzüne girer. 1 = tam adım, 0 = adım yok, eksi = geri.
         public float RekabetAdimPay()
         {
             Transform k = null; foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "sapka") { k = t; break; } if (k == null) return 1;
             float yan = 0, ust = 0; Vector3 b = RekabetBas; foreach (var f in k.GetComponentsInChildren<MeshFilter>()) { if (f.sharedMesh == null) continue; var q = f.sharedMesh.bounds; for (int i = 0; i < 8; i++) { var c = f.transform.TransformPoint(q.center + Vector3.Scale(q.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) * .5f - 1))) - b; ust = Mathf.Max(ust, c.y); c.y = 0; yan = Mathf.Max(yan, c.magnitude * .8f); } }
-            return 1 - Mathf.Clamp01(Mathf.Max((yan - .24f) / .1f, (ust - .52f) / .1f));
+            return 1 - Mathf.Max(Mathf.Clamp((yan - .24f) / .1f, 0, 2.1f), Mathf.Clamp01((ust - .52f) / .1f));   // eksi: sombrero gibi çok geniş siperde yarım adım geri durur
         }
         public System.Action RekabetBasti;   // tepinen ayak yere değdi (kamera sarsıntısı, ses)
         public Vector3 RekabetBas { get { return kHead != null ? kHead.position : transform.position + Vector3.up * 1.4f; } }
