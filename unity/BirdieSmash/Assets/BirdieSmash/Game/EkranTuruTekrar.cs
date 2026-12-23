@@ -95,7 +95,7 @@ namespace BirdieSmash.Game
                     if (!yeni) root.TekrarAtla();
                     else
                     {
-                        float[] es = { .1f, .18f, .21f, .24f, .27f, .3f, .33f, .36f, .4f, .45f, .5f }; int n = 0;
+                        float[] es = { .1f, .21f, .27f, .3f, .32f, .34f, .36f, .38f, .4f, .42f, .44f, .46f, .48f, .5f }; int n = 0;
                         foreach (var e in es)
                         {
                             float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < e && Time.realtimeSinceStartup - t1 < 60) yield return null;
