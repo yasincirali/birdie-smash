@@ -2,7 +2,9 @@
 # açıdan hareketleri de garip durmamalı"). Sprint yüzü için mimik.py; bu betik yalnız kırpma anahtarlarını (kirp_sol/kirp_sag ve
 # ~25/~50/~75 ara kareleri) gövde ağına ekler. Eski ilkel kapak (Aksesuar) yandan ve 3/4'ten yüzden kopuk bir tümsekti.
 # Kullanım (bpy 5.x): python3 -I kapak.py <giris.fbx> <govde_agi> <tur> <atlas.png> <cikis.fbx> <rapor.json>
-#   tur insan   (Güçlü, Uzun): göz akı, iris, parıltı kapak çizgisinde kırpılır; kirpik ve kaş iner (Sprint gibi).
+#   tur insan   (Güçlü, Uzun): göz küresine eş merkezli ten kabuğu (hamamböceği gibi). Ayrıca Sprint'in kaş, göz ve ağız anahtarları
+#               aynı adlarla (kisik, gozler_iri, bak_*, kas_*, gulumse, sirit_*, dudak_buk, agiz_ac, bagir, sasir, dis_sik, yanak_sis);
+#               dudaklar heykel olduğundan açık ağzın içini Aksesuar'ın ilkel ağzı çizer (2026-12-23, rekabet sahnesi).
 #       maskot  (kedi, tavşan): koyu göz, kapanınca ince bir yarık olarak kalır (kapalı göz çizgisi); parıltı kaybolur.
 #       panda   : göz bebeği ve parıltı koyu lekenin içinde kapanır (leke kalır).
 #       hamam   (hamamböceği): iri göz küresinin üstüne küreyi saran üst ve alt kapak kabuğu (ten renginde, kenarı koyu)
@@ -195,13 +197,13 @@ def cizgi(g, x, c):
     xc = np.clip(x, g['xs'][0], g['xs'][-1]); T = np.interp(xc, g['xs'], g['T']); B = np.interp(xc, g['xs'], g['B']); Cl = B + KAPALI * (T - B)
     ys = YARIK * min(1, c / .75)
     return T, B, T + c * (Cl + ys - T), B + c * (Cl - ys - B)
-def kapa(P, yan, c):
-    g = G[yan]
+def kapa(P, yan, c, cl=None):
+    g = G[yan]; cl = c if cl is None else cl
     if tur in ('hamam', 'insan'):
         # Kabuk: göz küresiyle eş merkezli, yarıçap 1,06 r; üst kapak 95°'den (gizli, sıfır genişlik) kenara iner, alt kapak -95°'den
         # çıkar; ikisi -14°'de buluşur. Kenarda koyu kirpik şeridi. Küreden taşan iris ve parıltı kapak geçtikçe kürenin içine çekilir.
         mer, r = g['merkez'], g['r']; idx = KABUK[yan]; NF, NR_ = 28, 10; per = (NF + 1) * (NR_ + 1)
-        bul = -14; ue = 95 + c * (bul - 95); le = -95 + c * (bul + 95); kal = 7 * min(1, c * 4)
+        bul = -14; ue = 95 + c * (bul - 95); le = -95 + cl * (bul + 95); kal = 7 * min(1, max(c, cl) * 4)
         for kat, (rr, a0, a1) in enumerate(((KR, 95, ue), (KR + .014, ue + kal, ue), (KR, -95, le), (KR + .014, le - kal * .6, le))):
             for i in range(NF + 1):
                 fi = math.radians(-88 + 176 * i / NF)
@@ -255,9 +257,12 @@ if tur in ('hamam', 'insan'):
     for yan, idx in KABUK.items():
         mer = G[yan]['merkez']; r = G[yan]['r']; hb = np.where(BAS[:n0])[0]
         dd = np.linalg.norm(REST[hb] - mer, axis=1); halka = hb[(dd > 1.1 * r) & (dd < 2.0 * r) & (REST[hb, 1] > mer[1])]
-        nh = vn[halka].sum(0) if len(halka) else np.zeros(3); nh = nh / max(np.linalg.norm(nh), 1e-9)
+        nh = vn[halka].sum(0) if len(halka) else np.zeros(3); nh = nh / max(np.linalg.norm(nh), 1e-9); R.setdefault('halka_normal', {})[yan] = [len(halka)] + [round(float(a), 3) for a in nh]
+        # Unity taban normalini kullanır; dinlenmede kapak köşeleri kürenin tepesinde/dibinde toplu (normal yukarı/aşağı bakar ve kapalı kapak
+        # üstten ışıkla krem görünür). Bu yüzden normal, köşenin KAPALI hâldeki yerinden alınır: kapak her açıklıkta öne bakar.
+        P1 = REST.copy(); kapa(P1, yan, 1)
         for i in idx:
-            d = RN @ (REST[i] - mer); d = d / max(np.linalg.norm(d), 1e-9); v = .35 * d + .65 * nh; nor[int(i)] = v / max(np.linalg.norm(v), 1e-9)
+            d = RN @ (P1[i] - mer); d = d / max(np.linalg.norm(d), 1e-9); v = .5 * d + .5 * nh; nor[int(i)] = v / max(np.linalg.norm(v), 1e-9)
     yeni = [tuple(nor[ME.loops[li].vertex_index]) if ME.loops[li].vertex_index in nor else cn[li] for li in range(len(ME.loops))]
     ME.normals_split_custom_set(yeni)
 OB.shape_key_add(name='Basis', from_mix=False); R['anahtar'] = {}
@@ -266,6 +271,67 @@ for yan in ('sol', 'sag'):
         nm = 'kirp_' + yan + ('' if c == 1 else '~%d' % round(c * 100)); P = uret(yan, c)
         sk = OB.shape_key_add(name=nm, from_mix=False); sk.data.foreach_set('co', yerel(P).ravel()); sk.value = 0
         dd = np.linalg.norm(P - REST, axis=1); R['anahtar'][nm] = dict(kose=int((dd > 0).sum()), en_cok_mm=round(float(dd.max()) * 1000, 2))
+# ---- insan (Güçlü, Uzun): Sprint'teki kaş, göz ve ağız anahtarları aynı adlarla (2026-12-23, rekabet sahnesinde bu rakiplerin yüzü
+# donuk kalıyordu). Ağzın içi yok (dudaklar heykel): açık ağız Aksesuar'ın ilkel ağzıyla çizilir, anahtar çeneyi ve dudakları oynatır.
+if tur == 'insan':
+    def ss(e0, e1, x): t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
+    dud = np.where(BAS[:n0] & (np.abs(col[:n0, :3] - np.array([209, 160, 142])).max(1) < 3))[0]
+    HW = float(np.abs(REST[dud, 0]).max()); ZC = float(np.median(REST[dud, 2])); YM = float(REST[dud, 1].max())
+    BASn = np.zeros(len(REST), bool); BASn[:n0] = BAS[:n0]
+    def tam(m): q = np.zeros(len(REST), bool); q[:n0] = m[:n0]; return q
+    rr = float(np.mean([G[y]['r'] for y in G])); R['agiz_insan'] = dict(yari_en=HW, z=ZC, on=YM)
+    bas_i = np.where(BAS[:n0])[0]; ONW = ss(YM - .07, YM - .02, REST[:, 1])
+    def alan(cx, cz, rx, rz):
+        w = np.exp(-((REST[:, 0] - cx) ** 2 / rx ** 2 + (REST[:, 2] - cz) ** 2 / rz ** 2)) * ONW; w[~BASn] = 0; return w
+    def kas_oyna(P, yan, kalk=0, cat=0, uzgun=0):
+        m = tam(G[yan]['kas']['m']); x = REST[m, 0]; ax = np.abs(x); s_ = (ax - ax.min()) / max(np.ptp(ax), 1e-6); sg = np.sign(G[yan]['merkez'][0])
+        dz = kalk * (.85 + .15 * np.sin(np.pi * s_)) - cat * (.9 * (1 - s_) ** 1.3 + .1) + cat * .15 * s_ + uzgun * ((1 - s_) ** 1.2 - .25 * s_)
+        P[m, 2] += dz; P[m, 0] -= sg * (cat * .45 + uzgun * .15) * (1 - s_) * .4 * rr
+        for i in np.where(m)[0]:   # kaş alın yüzeyine oturur (inerken tene gömülmesin, kalkarken havada kalmasın)
+            y0 = yuzey_y(bvh0, REST[i, 0], REST[i, 2], None); y1 = yuzey_y(bvh0, P[i, 0], P[i, 2], None)
+            if y0 is not None and y1 is not None: P[i, 1] = y1 + (REST[i, 1] - y0)
+    def goz_don(P, yan, yaw=0, pitch=0, olcek=1):
+        g = G[yan]; m = tam(g['goz']['m']); d = P[m] - g['merkez']
+        a, b = math.radians(yaw), math.radians(pitch)
+        x, y, z = d[:, 0], d[:, 1], d[:, 2]
+        x2 = x * math.cos(a) + y * math.sin(a); y2 = -x * math.sin(a) + y * math.cos(a)
+        y3 = y2 * math.cos(b) - z * math.sin(b); z3 = y2 * math.sin(b) + z * math.cos(b)
+        P[m] = g['merkez'] + np.c_[x2, y3, z3] * olcek
+    def agiz_alan(P, gul=0, gulS=0, gulR=0, buk=0, cene=0, gen=0, yuvar=0, sis=0):
+        D = np.zeros_like(P)
+        for sg, gw in ((-1, gul + gulS), (1, gul + gulR)):
+            if gw:   # köşe yukarı ve dışa, yanak hafif kalkar
+                w = alan(sg * HW, ZC, .7 * HW, .55 * HW); D[:, 2] += .5 * HW * gw * w; D[:, 0] += sg * .18 * HW * gw * w; D[:, 1] -= .08 * HW * gw * w
+                w = alan(sg * 1.7 * HW, ZC + .9 * HW, 1.1 * HW, .8 * HW); D[:, 2] += .12 * HW * gw * w; D[:, 1] += .06 * HW * gw * w
+            if buk:  # köşe aşağı
+                w = alan(sg * HW, ZC, .7 * HW, .6 * HW); D[:, 2] -= .28 * HW * buk * w
+            if gen:  # dişleri sıkınca dudak yana gerilir
+                w = alan(sg * .9 * HW, ZC, .9 * HW, .6 * HW); D[:, 0] += sg * .22 * HW * gen * w; D[:, 2] -= .04 * HW * gen * w
+            if yuvar: # şaşırınca köşeler içe
+                w = alan(sg * HW, ZC, .7 * HW, .6 * HW); D[:, 0] -= sg * .25 * HW * yuvar * w
+            if sis:  # yanak şişirme: ağız hizasında yana ve öne yuvarlak
+                w = alan(sg * 1.6 * HW, ZC, 1.15 * HW, 1.0 * HW); D[:, 0] += sg * .55 * HW * sis * w; D[:, 1] += .3 * HW * sis * w
+        if buk:      # alt dudak ortası yukarı (somurtma)
+            w = alan(0, ZC - .25 * HW, .9 * HW, .5 * HW); D[:, 2] += .08 * HW * buk * w; D[:, 1] += .06 * HW * buk * w
+        if cene:     # çene ve alt dudak aşağı (açık ağız; içini Aksesuar çizer)
+            w = ss(ZC + .05 * HW, ZC - .35 * HW, REST[:, 2]) * np.exp(-(REST[:, 0] / (2.2 * HW)) ** 2) * ONW; w[~BASn] = 0
+            D[:, 2] -= cene * HW * w; D[:, 1] -= .25 * cene * HW * w
+        P += D
+    def ek(nm, f):
+        P = REST.copy(); f(P); d = P - REST; d[np.abs(d).max(1) < 2e-7] = 0; P = REST + d
+        sk = OB.shape_key_add(name=nm, from_mix=False); sk.data.foreach_set('co', yerel(P).ravel()); sk.value = 0
+        dd = np.linalg.norm(d, axis=1); R['anahtar'][nm] = dict(kose=int((dd > 0).sum()), en_cok_mm=round(float(dd.max()) * 1000, 2))
+    for f_, nm in ((.5, 'kisik~50'), (1, 'kisik')):
+        ek(nm, lambda P, f_=f_: [kapa(P, y, .42 * f_, .5 * f_) for y in G])
+    ek('gozler_iri', lambda P: [(goz_don(P, y, olcek=1.06), kas_oyna(P, y, kalk=.25 * rr)) for y in G])
+    for nm, yw, pt in (('bak_sol', -22, 0), ('bak_sag', 22, 0), ('bak_yukari', 0, 16), ('bak_asagi', 0, -13)):
+        ek(nm, lambda P, yw=yw, pt=pt: [goz_don(P, y, yaw=yw, pitch=pt) for y in G])
+    ek('kas_kalk_sol', lambda P: kas_oyna(P, 'sol', kalk=.5 * rr)); ek('kas_kalk_sag', lambda P: kas_oyna(P, 'sag', kalk=.5 * rr))
+    ek('kas_cat', lambda P: [kas_oyna(P, y, cat=.45 * rr) for y in G]); ek('kas_uzgun', lambda P: [kas_oyna(P, y, uzgun=.5 * rr) for y in G])
+    ek('gulumse', lambda P: agiz_alan(P, gul=1)); ek('sirit_sol', lambda P: agiz_alan(P, gulS=1)); ek('sirit_sag', lambda P: agiz_alan(P, gulR=1))
+    ek('dudak_buk', lambda P: agiz_alan(P, buk=1)); ek('agiz_ac', lambda P: agiz_alan(P, cene=.55))
+    ek('bagir', lambda P: agiz_alan(P, cene=.9, gen=.5)); ek('sasir', lambda P: agiz_alan(P, cene=.7, yuvar=1))
+    ek('dis_sik', lambda P: agiz_alan(P, gen=1)); ek('yanak_sis', lambda P: agiz_alan(P, sis=1))
 print(R['anahtar'])
 sc.frame_start, sc.frame_end = int(act.frame_range[0]), int(act.frame_range[1])
 if out != '-':
