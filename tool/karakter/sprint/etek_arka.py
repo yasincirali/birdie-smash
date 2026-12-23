@@ -72,13 +72,24 @@ def etek(G, KEM, K, F):
     # eski kırışığın deseni: dikiş ve şeritler ortada zikzak yapıyordu, UV çevresindeki düzgün eğriyle sürer
     P = Vn[ts.T]; ar = (P[:, :, 1] < c[1] - .02).all(1) & tb & (P[:, :, 2] < z0 + .11).all(1) & (np.abs(P[:, :, 0]) < .085).all(1) & (ts.N[:, :, 1].mean(1) < -.3); x, zz = P[ar][..., 0].ravel(), (P[ar][..., 2] - z0).ravel(); U = ts.UV[ar].reshape(-1, 2); X = np.column_stack([(x * 10) ** i * (zz * 10) ** j for i in range(4) for j in range(4 - i)]); y = np.abs(x) > .038; y &= np.linalg.norm(U - np.median(U, 0), axis=1) < .25
     cf = np.linalg.lstsq(X[y], U[y], rcond=None)[0]; e0 = np.abs(X[y] @ cf - U[y]); kv = ((1 - adim(.024, .042, np.abs(x))) * (1 - adim(.075, .10, zz)))[:, None]; yk = (np.abs(X @ cf - U).max(1) < .06).reshape(-1, 3).all(1).repeat(3); kv = kv * yk[:, None]; fk = np.abs(X @ cf - U) * kv; ts.UV[ar] = (U + kv * (X @ cf - U)).reshape(-1, 3, 2)
-    return dict(kayma_cm=round(float(np.abs(Vn - V).max() * BOL), 2), kose=len(q), kare=len(H), kenar=n, inen_cm=round(float(dk.max() * BOL), 2), bant=int(len(bant)), uv_uyum=[round(float(np.percentile(e0, 95)), 4), round(float(fk.max()), 4)])
+    # bandın hemen üstünde bant rengi taşıyan yüzler tırtıklı bir koyu çizgi yapıyordu: komşu kumaş yüzünün deseni aşağı sürer
+    bt = ~tb & bm[ts.T].all(1); bu = np.median(ts.UV[bt].reshape(-1, 2), 0); ko_ = tb & (np.linalg.norm(ts.UV - bu, axis=2).max(1) < .03); ort_ = Vn[ts.T].mean(1); ko_ &= ort_[:, 2] < z0 + .06; iyi = tb & ~ko_ & (ort_[:, 2] < z0 + .09) & (np.linalg.norm(ts.UV - ts.UV.mean(1, keepdims=True), axis=2).max(1) < .05); gi = np.nonzero(iyi)[0]; nd = birim(f_)
+    from scipy.spatial import cKDTree; kd_ = cKDTree(ort_[gi]); say = 0
+    for t in np.nonzero(ko_)[0]:
+        if np.hypot(*(ort_[t, :2] - c)) < .05: continue
+        ds, js = kd_.query(ort_[t], 24); js = js[(nd[gi[js]] @ nd[t]) > .3]
+        for g_ in gi[js]:
+            A3 = Vn[ts.T[g_]]; e1, e2 = A3[1] - A3[0], A3[2] - A3[0]; alan = np.linalg.norm(np.cross(e1, e2)); 
+            if alan < 2e-6 or alan < .15 * max(e1 @ e1, e2 @ e2): continue
+            ab_, *_ = np.linalg.lstsq(np.column_stack([e1, e2]), (Vn[ts.T[t]] - A3[0]).T, rcond=None); yeni = ts.UV[g_, 0] + ab_.T @ np.stack([ts.UV[g_, 1] - ts.UV[g_, 0], ts.UV[g_, 2] - ts.UV[g_, 0]])
+            if np.abs(yeni - ts.UV[g_].mean(0)).max() < .05: ts.UV[t] = yeni; say += 1; break
+    return dict(renk=[int(ko_.sum()), say], kayma_cm=round(float(np.abs(Vn - V).max() * BOL), 2), kose=len(q), kare=len(H), kenar=n, inen_cm=round(float(dk.max() * BOL), 2), bant=int(len(bant)), uv_uyum=[round(float(np.percentile(e0, 95)), 4), round(float(fk.max()), 4)])
 
 def flap(G, KEM, K, F):
     """kolluğun altındaki gömlek ucu: hiçbir karede kolluğun dışında belirgin görünmeyen, dikişten 1,5 cm içerideki yüzler kesilir"""
-    ts, ko = G[TS], G[KO]; at = np.zeros(len(ko.V), bool); at[np.concatenate(fitiller(ko) or [[0]])] = True; kT = ko.T[~at[ko.T].any(1)]; sil = np.zeros(len(ts.V), bool)
+    ts, ko = G[TS], G[KO]; at = np.zeros(len(ko.V), bool); at[np.concatenate(fitiller(ko) or [[0]])] = True; kT = ko.T[~at[ko.T].any(1)]; sil = np.zeros(len(ts.V), bool); ust = sil.copy(); ice = np.zeros_like(ts.V)
     for s in 'lr':
-        U = K['upperarm_' + s]; d = birim(K['lowerarm_' + s] - U); yan = np.sign(ts.V[:, 0]) == np.sign(U[0]); t = (ts.V - U) @ d; v = ts.V - U - np.outer(t, d); r = np.linalg.norm(v, axis=1); kb = BVHTree.FromPolygons(ko.V.tolist(), kT.tolist()); ky = np.sign(ko.V[:, 0]) == np.sign(U[0]); t0 = ((ko.V[ky & ~at] - U) @ d).min(); Q = np.nonzero(yan & (t > t0 + .010) & (r < .085))[0]
+        U = K['upperarm_' + s]; d = birim(K['lowerarm_' + s] - U); yan = np.sign(ts.V[:, 0]) == np.sign(U[0]); t = (ts.V - U) @ d; v = ts.V - U - np.outer(t, d); r = np.linalg.norm(v, axis=1); kb = BVHTree.FromPolygons(ko.V.tolist(), kT.tolist()); ky = np.sign(ko.V[:, 0]) == np.sign(U[0]); t0 = ((ko.V[ky & ~at] - U) @ d).min(); Q = np.nonzero(yan & (t > t0 + .008) & (r < .085))[0]
         ic = np.zeros(len(ts.V), bool)
         for i in Q: x = carpmalar(kb, U + d * t[i], v[i] / r[i], .12); ic[i] = bool(x) and r[i] < max(x) + .0004
         tasma = np.zeros(len(ts.V))
@@ -86,8 +97,10 @@ def flap(G, KEM, K, F):
             P, S = poz(ko, M), poz(ts, M); b = BVHTree.FromPolygons(P.tolist(), kT.tolist()); a = M[KEM.index('upperarm_' + s)]; o = a[:3, :3] @ U + a[:3, 3]; e = a[:3, :3] @ d
             for i in np.nonzero(ic)[0]:
                 c = o + e * ((S[i] - o) @ e); w = S[i] - c; L = np.linalg.norm(w); x = carpmalar(b, c, w / L, .15); tasma[i] = max(tasma[i], L - max(x) if x else .03)
-        sil |= ic & (tasma < .008)
-    y = sil[ts.T].all(1); n = int(y.sum()); ts.sil(y); return dict(kesilen_yuz=n, kose=int(sil.sum()))
+        p = birim(np.array([0, 0, -1.]) + d * d[2]); alt = (v @ p) / np.maximum(r, 1e-9) > .6   # koltuk altı: kol kalkınca kumaş oradan görünür, yalnız hiç çıkmayan kesilir
+        sil |= ic & (tasma < np.where(alt, .003, .020)); ust |= ic & ~alt; ice -= (v / np.maximum(r, 1e-9)[:, None]) * (.0045 * ic * adim(.012, .022, t - t0) * adim(.02, .035, r))[:, None]
+    ts.tasi(ts.V + ice)   # kalan uç kolluğun biraz daha altına girer
+    y = sil[ts.T].all(1) | (ust[ts.T].all(1) & sil[ts.T].any(1)); n = int(y.sum()); ts.sil(y); return dict(kesilen_yuz=n, kose=int(sil.sum()))
 
 if __name__ == '__main__':
     src, cj, out, rap = sys.argv[1:5]; sc, A, KEM = yukle(src); act = A.animation_data.action; G = {n: Ag.oku(bpy.data.objects[n], KEM) for n in (TS, KO) + SO}; K = kemikler(A)
