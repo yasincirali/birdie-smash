@@ -1,6 +1,6 @@
 // GameRoot'un 20 Aralık 2026 eklemeleri (öneri belgesi #4, #9, #11; yasin "Hepsine başla"). Ayrı dosya: GameRoot.cs aynı gün
 // başka işlerde de değişiyor; orada yalnız bağlantı satırları var (MacKur, Update, OnEvent, kamera zinciri, GirisKur, EndMatch).
-//  1. Anlık tekrar (Game/AnlikTekrar): smaçla aldığın ya da 12+ vuruşluk kazandığın sayıdan sonra, sevinç bitince 2-3 sn yandan
+//  1. Anlık tekrar (Game/AnlikTekrar): smaçla aldığın ya da 12+ vuruşluk kazandığın sayıdan sonra (maçta 1-2 kez), sevinç bitince 2-3 sn yandan
 //     ağır çekim; dokununca geçer. Online'da yok (oyun duraklamaz; maç sonu tekrarı da yok: yasin "Önerilerin gibi ilerle").
 //  2. Patron giriş sahnesi: tur finalinde rakip sahaya yürüyerek gelir, VS kartı ve imza vuruşunun adı (Hud.PatronVsKart);
 //     ikinci kez aynı finalde kısa sürüm (yürüyüş yok), dokununca geçer. Gerçek badminton duruşu: yürüyüş "run" klibiyle hafif
@@ -17,9 +17,9 @@ namespace BirdieSmash.Game
         // ================= 1. Anlık tekrar =================
         // Kurallar (öneri #9 "Dikkat" sütunu + kod kuralları):
         //  - Yalnız kazandığın sayı (kaybı ağır çekimde izletmek cezalandırır: Match.cs maç sonu kuralıyla aynı ilke).
-        //  - Tetik: son top senin smacın (smaç/sıçrayarak/file önü kill uçuşu) ya da ralli ≥ TEKRAR_RALLI vuruş.
-        //  - Maçta en çok TEKRAR_MAC kez; smaç tekrarları arasında en az TEKRAR_ARA sayı (her smaçta durmasın, ritim bozulmasın).
-        //    Uzun ralli seyrek olduğu için ara kuralı ona uygulanmaz (tavan yine geçerli).
+        //  - Tetik: son top senin smacın (smaç/sıçrayarak/file önü kill uçuşu) ya da ralli ≥ 12 vuruş (TekrarKurgu.RALLI).
+        //  - Seyrek (2026-12-23, yasin: "Bu pozisyon tekrarlarını da biraz azaltabiliriz"): 11 sayıya kadar olan maçta en çok 1, 15 ve 21
+        //    sayılıkta en çok 2; iki tekrar arasında en az 6 sayı, uzun ralli dahil. Kural Core/TekrarKurgu.Olur'da.
         //  - Maçı bitiren sayıda yok (zafer anı ve kamerası var), antrenman, görev, öğretici maç ve online'da yok, Hareketi azaltta yok
         //    (ağır çekim + kamera kesmesi hareket kuralına girer).
         //  - Zamanlama: sayı arasının sonunda (sevinç bitince, servis kurulmadan .12 sn önce) başlar; maç saati tekrar boyunca durur,
@@ -32,7 +32,6 @@ namespace BirdieSmash.Game
         //    Örtme, sayı arasının son .17 sn'sinde canlı görüntünün üstünde akar: tekrarın süresine eklenmez. Çekimler arası düz kesme.
         //  - Ses: silmede kısa hışırtı, temasta vuruş sesi kalın ve yavaş, düşüşte yer sesi. Yalnız ses; titreşim eklenmez.
         //  - Parlama ve ışık patlaması yok (yasin 19 Ara kuralı): yalnız iki ince mürekkep şerit, köşede "TEKRAR" ve "Geçmek için dokun".
-        public const int TEKRAR_RALLI = 12, TEKRAR_MAC = 3, TEKRAR_ARA = 3;
         const float TEKRAR_SONRA = .3f; public const float SILME = .17f;   // silmenin bir yarısı (örtme ya da açma), sn
         readonly AnlikTekrar tekrar = new AnlikTekrar();
         bool tekrarBekle, tekrarTemas, tekrarDus, vurusYeni, sayiYeni; float tekrarVurusT = -1, tekrarSayiT = -1, tekrarT = -1, kayitT; int tekrarSay, tekrarSonSayi = -99, cekimNo; string tekrarVurusAd, tekrarAd;
@@ -69,13 +68,8 @@ namespace BirdieSmash.Game
             var M = match; if (M == null || e.who != "me" || M.matchDone || !TekrarKayitta) return;
             if (EkranTuru.Acik && !TekrarZorla) return;   // ekran turlarının kareleri (HUD, saha, video) kendiliğinden tekrara düşmesin
             var s = M.s; bool smac = s != null && s.from == "me" && (s.type == "smash" || s.type == "jump");
-            bool uzun = e.k >= TEKRAR_RALLI; int sayiNo = M.sc[0] + M.sc[1];
-            if (!TekrarZorla)
-            {
-                if (!smac && !uzun) return;
-                if (tekrarSay >= TEKRAR_MAC) return;
-                if (!uzun && sayiNo - tekrarSonSayi < TEKRAR_ARA) return;
-            }
+            int sayiNo = M.sc[0] + M.sc[1];
+            if (!TekrarZorla && !TekrarKurgu.Olur(smac, (int)e.k, M.target, tekrarSay, sayiNo, tekrarSonSayi)) return;
             if (tekrarVurusT < 0 || tekrar.Saat - tekrarVurusT > 2.2f) return;   // son vuruşun tamponda değil
             tekrarBekle = true; TekrarNeden = smac ? 1 : 2; TekrarRalli = (int)e.k; tekrarSayiT = tekrar.Saat; sayiYeni = true; tekrarSonSayi = sayiNo;
         }
@@ -174,16 +168,21 @@ namespace BirdieSmash.Game
         // Çekim ışığı (r510): güneş yakın dipten geldiği için kameraya (fileye) dönen yüzler karanlıkta kalıyordu. Yayındaki kamera üstü
         // yumuşak dolgu gibi: kameranın yönünden, 18° yukarıdan, gölgesiz, "önemsiz" ışık (küresel harmonikle, ek çizim geçişi yok).
         // Yalnız tekrar ve sevinç çekimlerinde açık; parlama yapmaz, topu ve zemini az etkiler.
+        // Kort dolgusu (2026-12-23): oyunda lambalar tepeden vurduğu için yüz ve boyun, elin üstünden çok koyu kalıyordu (ölçüm: aynı ten,
+        // el üstü 142, yanak 89, çene 50). Aynı ışık maç sırasında da yanar, ama daha kısık (DOLGU) ve daha yatık (10°): dik yüzeyler
+        // (yüz, boyun, forma) açılır, zemin ve çizgiler neredeyse aynı kalır. Ek çizim geçişi, gölge ve parlama yok.
+        public static float DOLGU = .45f; const float DOLGU_ACI = 10;
         Light cekimIsik;
         void CekimIsigi(bool acik)
         {
-            if (!acik) { if (cekimIsik != null && cekimIsik.enabled) cekimIsik.enabled = false; return; }
+            bool dolgu = !acik && ekran == Ekran.Oyun && match != null && DOLGU > 0;
+            if (!acik && !dolgu) { if (cekimIsik != null && cekimIsik.enabled) cekimIsik.enabled = false; return; }
             if (cekimIsik == null)
             {
                 var g = new GameObject("cekim_isik"); g.transform.SetParent(transform, false); cekimIsik = g.AddComponent<Light>(); cekimIsik.type = LightType.Directional;
                 cekimIsik.shadows = LightShadows.None; cekimIsik.renderMode = LightRenderMode.ForceVertex; cekimIsik.color = new Color(1, .97f, .92f);
             }
-            cekimIsik.enabled = true; cekimIsik.intensity = TekrarAktif ? .55f : .85f; cekimIsik.transform.rotation = Quaternion.Euler(18, cam.transform.eulerAngles.y, 0);
+            cekimIsik.enabled = true; cekimIsik.intensity = dolgu ? DOLGU : TekrarAktif ? .55f : .85f; cekimIsik.transform.rotation = Quaternion.Euler(dolgu ? DOLGU_ACI : 18, cam.transform.eulerAngles.y, 0);
         }
         void TekrarKamera(ref Vector3 p, ref Quaternion q, ref float tv, ref float kay, ref bool cekimde)
         {
