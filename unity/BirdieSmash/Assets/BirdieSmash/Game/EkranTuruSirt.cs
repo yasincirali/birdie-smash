@@ -165,6 +165,25 @@ namespace BirdieSmash.Game
             }
             Ayar.model = model0; Ayar.KOZ[Kozmetik.SAPKA] = "yok"; root.GorunumDegisti(); sb.AppendLine("bitti"); yaz();
         }
+        // Ürünler farklı ekran boylarında (2026-12-23, yasin: "tüm boyutlardaki telefonlarda düzgün gözükmeli"; `ekran/kisa-urunboy-*` dalı, `-bskip urunboy`): altı takım, altı
+        // boy, Oyna afişi ve Dolap. Bakılan: uzun şapka ve geniş kanat kadrajda mı, sahnede kaba (eski) ürün kaldı mı.
+        IEnumerator UrunBoyTuru()
+        {
+            var ui = root.ui; if (ui == null) yield break; string m0 = Ayar.model, d0 = Ayar.dil; Ayar.dil = "tr"; Ayar.antrenman = true;
+            string[][] takim = {   // ad, model, şapka, sırt, kol, bel, ayak
+                new[] { "havlu", "oyuncak", "yok", "jetpack", "yok", "havlu", "dinozor" }, new[] { "yilbasi", "oyuncak", "geyik", "hediye_cuvali", "celenk", "yok", "elf" }, new[] { "genis", "oyuncak", "sombrero", "tavus", "dev_yuzuk", "tutu", "paten" },
+                new[] { "ejderha", "oyuncak", "viking", "ejderha_kanat", "yok", "ejderha_kuyruk", "cizme" }, new[] { "panda", "panda", "isik_tac", "melek_kanat", "donut", "yok", "yok" }, new[] { "tuycuk", "tuycuk", "buyucu", "sovalye_pelerin", "yok", "yok", "yok" } };
+            foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(360, 800), new Vector2Int(402, 874), new Vector2Int(440, 956), new Vector2Int(820, 1180) })
+            {
+                yield return Boyut(b.x, b.y);
+                foreach (var t in takim)
+                {
+                    if (!Ayar.ModelVar(t[1])) continue; Ayar.model = t[1]; Ayar.KOZ[Kozmetik.SAPKA] = t[2]; Ayar.KOZ[Kozmetik.SIRT] = t[3]; Ayar.KOZ[Kozmetik.KOL] = t[4]; Ayar.KOZ[Kozmetik.BEL] = t[5]; Ayar.KOZ[Kozmetik.AYAK] = t[6]; root.GorunumDegisti();
+                    ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(40); yield return Cek("u_" + b.x + "x" + b.y + "_" + t[0] + "_dolap"); ui.SekmeAc(Sekme.Oyna); yield return Bekle(60); yield return Cek("u_" + b.x + "x" + b.y + "_" + t[0] + "_oyna");
+                }
+            }
+            foreach (var k in new[] { Kozmetik.SAPKA, Kozmetik.SIRT, Kozmetik.KOL, Kozmetik.BEL, Kozmetik.AYAK }) Ayar.KOZ[k] = "yok"; Ayar.model = m0; Ayar.dil = d0; root.GorunumDegisti(); yield return Boyut(390, 845);
+        }
         IEnumerator SapkaTuru()
         {
             var sb = new StringBuilder("=== şapkalar (ekran/kisa-sapka)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "sapka.txt"), sb.ToString()); yield return Cek("00_ilk_kare"); var gizli = new List<GameObject>();
