@@ -43,6 +43,7 @@ namespace BirdieSmash.Game
         public float TekrarIlerleme { get { return TekrarAktif && kurgu != null && kurgu.sure > 0 ? Mathf.Clamp01(tekrarT / kurgu.sure) : 0; } }
         public float Silme { get { return silmeT; } }
         public string TekrarTani { get { return !TekrarAktif || kurgu == null ? "" : kurgu.tur + " · çekim " + (cekimNo + 1) + " " + kurgu.cekim[cekimNo].yer + " · kayıt " + (kayitT - kurgu.tVurus).ToString("F2") + " · süre " + kurgu.sure.ToString("F2"); } }
+        public static bool TekrarTurda;   // yalnız ekran dalı
         public static bool TekrarZorla;   // yalnız ekran turu: ilk kazandığın sayıda tetikle (EkranTuruTekrar)
         int paylasRalli0, paylasSmac0;     // maç başındaki rekorlar (görsel kart "Yeni rekor" anı)
 
@@ -66,7 +67,7 @@ namespace BirdieSmash.Game
         void TekrarSayi(GameEvent e)
         {
             var M = match; if (M == null || e.who != "me" || M.matchDone || !TekrarKayitta) return;
-            if (EkranTuru.Acik && !TekrarZorla) return;   // ekran turlarının kareleri (HUD, saha, video) kendiliğinden tekrara düşmesin
+            if (EkranTuru.Acik && !TekrarZorla && !TekrarTurda) return;   // ekran turlarının kareleri (HUD, saha, video) kendiliğinden tekrara düşmesin
             var s = M.s; bool smac = s != null && s.from == "me" && (s.type == "smash" || s.type == "jump");
             int sayiNo = M.sc[0] + M.sc[1];
             if (!TekrarZorla && !TekrarKurgu.Olur(smac, (int)e.k, M.target, tekrarSay, sayiNo, tekrarSonSayi)) return;
