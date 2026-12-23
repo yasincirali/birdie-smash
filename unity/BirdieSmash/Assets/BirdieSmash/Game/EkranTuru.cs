@@ -507,7 +507,7 @@ namespace BirdieSmash.Game
                         if (kapakS) { pv.IfadeTemizle(); pv.Ifade("kirp_sol", c); pv.Ifade("kirp_sag", c); } else pv.YuzZorla(c, 0, 0);
                         yield return YakinNokta(ad + "_kapak_" + MIMIK_ACI_AD[a] + "_" + Mathf.RoundToInt(c * 100), bas, MIMIK_ACI[a] * olc, 360, 360);
                     }
-                if (!sekil && kapakS && pv.YuzAnahtarVar("gulumse"))   // Güçlü, Uzun: gövde ağında aynı adlı anahtarlar, açık ağız ilkel
+                if (!sekil && kapakS && pv.YuzAnahtarVar("kas_cat"))   // Güçlü, Uzun: gövde ağında aynı adlı kaş ve göz anahtarları, ağız ilkel
                     for (int i = 0; i < MIMIK_IFADE.Length; i++)
                         for (int a = 0; a < 3; a += 2)
                         {

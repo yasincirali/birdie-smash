@@ -2,9 +2,8 @@
 # açıdan hareketleri de garip durmamalı"). Sprint yüzü için mimik.py; bu betik yalnız kırpma anahtarlarını (kirp_sol/kirp_sag ve
 # ~25/~50/~75 ara kareleri) gövde ağına ekler. Eski ilkel kapak (Aksesuar) yandan ve 3/4'ten yüzden kopuk bir tümsekti.
 # Kullanım (bpy 5.x): python3 -I kapak.py <giris.fbx> <govde_agi> <tur> <atlas.png> <cikis.fbx> <rapor.json>
-#   tur insan   (Güçlü, Uzun): göz küresine eş merkezli ten kabuğu (hamamböceği gibi). Ayrıca Sprint'in kaş, göz ve ağız anahtarları
-#               aynı adlarla (kisik, gozler_iri, bak_*, kas_*, gulumse, sirit_*, dudak_buk, agiz_ac, bagir, sasir, dis_sik, yanak_sis);
-#               dudaklar heykel olduğundan açık ağzın içini Aksesuar'ın ilkel ağzı çizer (2026-12-23, rekabet sahnesi).
+#   tur insan   (Güçlü, Uzun): göz küresine eş merkezli ten kabuğu (hamamböceği gibi). Ayrıca Sprint'in kaş ve göz anahtarları aynı
+#               adlarla (kisik, gozler_iri, bak_*, kas_*); ağız anahtarları ayrı işte (INSAN_AGIZ=1 deneme içindir).
 #       maskot  (kedi, tavşan): koyu göz, kapanınca ince bir yarık olarak kalır (kapalı göz çizgisi); parıltı kaybolur.
 #       panda   : göz bebeği ve parıltı koyu lekenin içinde kapanır (leke kalır).
 #       hamam   (hamamböceği): iri göz küresinin üstüne küreyi saran üst ve alt kapak kabuğu (ten renginde, kenarı koyu)
@@ -93,7 +92,7 @@ for yan, sg in (('sol', -1), ('sag', 1)):
             koyu = [b for b in yi if b is not leke and b['mn'][0] >= leke['mn'][0] - .002 and b['mx'][0] <= leke['mx'][0] + .002 and b['mn'][2] >= leke['mn'][2] - .002 and b['mx'][2] <= leke['mx'][2] + .002]
         gz = max(koyu, key=lambda b: np.ptp(co[b['m'], 0]) * np.ptp(co[b['m'], 2]))
         ic = [b for b in yi if b is not gz and b['mn'][0] >= gz['mn'][0] - .004 and b['mx'][0] <= gz['mx'][0] + .004 and b['mn'][2] >= gz['mn'][2] - .004 and b['mx'][2] <= gz['mx'][2] + .006]
-        G[yan] = dict(goz=gz, icerik=[gz] + ic, parilti=ic)
+        G[yan] = dict(goz=gz, icerik=[gz] + ic, parilti=ic, leke=leke if tur == 'panda' else None)
     if tur in ('hamam', 'insan'):
         top = max([b for b in yi if b['renk'].mean() > 170 and b['n'] >= 40 and b['c'][2] > max(yi, key=lambda q: q['c'][2])['c'][2] - .12], key=lambda b: b['n'])   # anatomi sonrası sağ göz akı 200,195,188 (ortalama 194)   # beyaz göz küresi (insanda göz akı kubbesi)
         P = co[top['m']]; Am = np.c_[2 * P, np.ones(len(P))]; cc = np.linalg.lstsq(Am, (P ** 2).sum(1), rcond=None)[0]
@@ -232,13 +231,29 @@ def kapa(P, yan, c, cl=None):
 
 if tur in ('hamam', 'insan'):   # dinlenme: kabuk gizli yerinde
     for y in G: kapa(REST, y, 0)
+# Üstten bakışta kapalı gözün altında beyaz çizgi kalmasın (2026-12-23): parıltı (ve pandada göz bebeği) kapandıkça tenin altına iner;
+# pandada açık renkli göz, kapandıkça lekenin yüzeyine yatar (kabarık kalırsa üstten hilal gibi görünüyordu). Kedi/tavşanın koyu
+# yarığı olduğu gibi kalır.
+PAR = {}; GOZM = {}; BVH_LEKE = {}
+for yan, g in G.items():
+    PAR[yan] = np.zeros(n, bool); GOZM[yan] = np.zeros(n, bool)
+    for b in g.get('parilti') or []: PAR[yan][:n0] |= b['m']
+    if g.get('leke'):
+        GOZM[yan][:n0] |= g['goz']['m']; lm = g['leke']['m']
+        BVH_LEKE[yan] = BVHTree.FromPolygons([Vector(v) for v in REST], [f for f in FC if f[0] < n0 and lm[f[0]]], all_triangles=False)
 def uret(yan, c):
-    P = REST.copy(); kapa(P, yan, c)
+    P = REST.copy(); kapa(P, yan, c); s = min(1., c * 1.6)
     if tur not in ('hamam', 'insan'):
         for i in np.where(KATMAN)[0]:
-            if abs(P[i, 2] - REST[i, 2]) > 1e-7:
+            ozel = c > 0 and (PAR[yan][i] or GOZM[yan][i])
+            if abs(P[i, 2] - REST[i, 2]) > 1e-7 or ozel:
                 y = yuzey_y(bvh0, P[i, 0], P[i, 2], None)
-                if y is not None: P[i, 1] = y + OF[i]
+                if y is None: continue
+                if PAR[yan][i]: P[i, 1] = y + OF[i] * (1 - 1.3 * s)
+                elif GOZM[yan][i]:
+                    yl = yuzey_y(BVH_LEKE[yan], P[i, 0], P[i, 2], None); yl = y + OF[i] if yl is None else yl + 3e-4
+                    P[i, 1] = (y + OF[i]) * (1 - s) + yl * s
+                else: P[i, 1] = y + OF[i]
     d = P - REST; d[np.abs(d).max(1) < 2e-7] = 0; return REST + d
 def yerel(P): return (np.c_[P, np.ones(len(P))] @ MI.T)[:, :3]
 if tur in ('hamam', 'insan'):
@@ -328,10 +343,12 @@ if tur == 'insan':
         ek(nm, lambda P, yw=yw, pt=pt: [goz_don(P, y, yaw=yw, pitch=pt) for y in G])
     ek('kas_kalk_sol', lambda P: kas_oyna(P, 'sol', kalk=.5 * rr)); ek('kas_kalk_sag', lambda P: kas_oyna(P, 'sag', kalk=.5 * rr))
     ek('kas_cat', lambda P: [kas_oyna(P, y, cat=.45 * rr) for y in G]); ek('kas_uzgun', lambda P: [kas_oyna(P, y, uzgun=.5 * rr) for y in G])
-    ek('gulumse', lambda P: agiz_alan(P, gul=1)); ek('sirit_sol', lambda P: agiz_alan(P, gulS=1)); ek('sirit_sag', lambda P: agiz_alan(P, gulR=1))
-    ek('dudak_buk', lambda P: agiz_alan(P, buk=1)); ek('agiz_ac', lambda P: agiz_alan(P, cene=.55))
-    ek('bagir', lambda P: agiz_alan(P, cene=.9, gen=.5)); ek('sasir', lambda P: agiz_alan(P, cene=.7, yuvar=1))
-    ek('dis_sik', lambda P: agiz_alan(P, gen=1)); ek('yanak_sis', lambda P: agiz_alan(P, sis=1))
+    # Ağız anahtarları ayrı işte (ağız ve çene Sprint'in ağız yapısıyla yeniden modellenecek; dudaklar heykel, içi yok). agiz_alan oraya taşınır.
+    if os.environ.get('INSAN_AGIZ') == '1':
+        ek('gulumse', lambda P: agiz_alan(P, gul=1)); ek('sirit_sol', lambda P: agiz_alan(P, gulS=1)); ek('sirit_sag', lambda P: agiz_alan(P, gulR=1))
+        ek('dudak_buk', lambda P: agiz_alan(P, buk=1)); ek('agiz_ac', lambda P: agiz_alan(P, cene=.55))
+        ek('bagir', lambda P: agiz_alan(P, cene=.9, gen=.5)); ek('sasir', lambda P: agiz_alan(P, cene=.7, yuvar=1))
+        ek('dis_sik', lambda P: agiz_alan(P, gen=1)); ek('yanak_sis', lambda P: agiz_alan(P, sis=1))
 print(R['anahtar'])
 sc.frame_start, sc.frame_end = int(act.frame_range[0]), int(act.frame_range[1])
 if out != '-':
