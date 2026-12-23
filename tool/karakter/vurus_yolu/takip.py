@@ -20,6 +20,7 @@ def derle(et):
     i = s.index('const float UZAN_GIR'); sab = s[i:s.index(';', i) + 1]
     alan = 'public float TaniBilek; int uzanN = -1; float uzanS0; Vector3 uzanD; public float TaniUzanW, TaniUzanOnce, TaniUzanSonra, TaniDirsek, TaniUzanPay; bool uzanVar; float uzanW; Vector3 uzanHedef, uzanKafaHedef, kalcaKay;'
     tk = s[s.index('const float TAKIP_BOSLUK'):s.index('void TakipYolu(')] + fn('void TakipYolu(Athlete') if 'void TakipYolu(' in s else 'void TakipYolu(AthS o) { }'
+    tk += s[s.index('const float KOSE_DON'):s.index('void BasCekil(')] + fn('void BasCekil(Athlete') if 'void BasCekil(' in s else 'void BasCekil(AthS o, float ph, Quaternion q) { }'
     u = tk + sab + alan + fn('void Uzan(Athlete') + fn('void UzanKol()'); u = u.replace('Athlete o', 'AthS o').replace('Match M', 'MacS M')
     open(IS + 'U_%s.cs' % et, 'w').write('using UnityEngine; using System.Collections.Generic;\npublic partial class PV {' + u + '}\n')
     v = open(B + '/Vurus.cs').read(); v = v[:v.index('static class P {')]; open(IS + 'V_%s.cs' % et, 'w').write(v)

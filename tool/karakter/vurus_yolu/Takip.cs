@@ -8,7 +8,7 @@ public partial class PV { Vector3? hazirKafa = null; string Kim => "me"; bool Uz
     cur = clip; UstKol(clip, ph, 1); if (mod.Contains("y")) VurusYolu(clip, ph, 1);
     if (o.tmX > 1e8f) { }   // ilk karede hedef = kafa + D (Program)
     if (ilk != null) { var h = kafa.position + ilk.Value; o.tmX = h.x; o.tmY = h.z; o.tmZ = h.y; o.tmN++; ilk = null; }
-    if (mod.Contains("z")) { Uzan(o, M, 0); UzanKol(); TakipYolu(o); } GirmeKoru(); BilekAnatomi(); }
+    if (mod.Contains("z")) { Uzan(o, M, 0); UzanKol(); TakipYolu(o); BasCekil(o, ph, kHead.rotation); } GirmeKoru(); BilekAnatomi(); }
   public Vector3? ilk; }
 static class T { static CultureInfo C = CultureInfo.InvariantCulture; static float F(string s) => float.Parse(s, C);
   static void Main(string[] a) {   // carpisma.json k.txt prefab mod cikti yol.bytes
