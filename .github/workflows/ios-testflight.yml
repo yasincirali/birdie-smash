@@ -259,7 +259,7 @@ jobs:
   unity_upload:
     needs: [kapi, unity_xcode]
     if: needs.kapi.outputs.hazir == 'true' && needs.kapi.outputs.unity == 'true'
-    runs-on: macos-latest
+    runs-on: macos-26   # 2026-12-23: `macos-latest` ile aynı imaj (macOS 26 arm64, Xcode 26.6); o etikete üç koşuda (376, 377, 381) 15 dakikada makine bulunamadı
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
