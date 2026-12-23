@@ -1,0 +1,716 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/Managed'
+Mono config path = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 800x1300 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 800 x 1300 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 988959616
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.071 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 800 x 1300 @ 0 Hz
+UnloadTime: 0.469269 ms
+Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=871298985 rules=1395 complexSelectors=1617 m_Rules=1395 m_ComplexSelectors=1617 imports=0
+EkranTuru başladı: /home/runner/work/_temp/ekran
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 800 x 1300 @ 0 Hz
+menü müziği hazır: 142.2 sn, 44100 Hz, 2 kanal, Streaming
+EkranTuru GameRoot True
+EkranTuru bekçi: kare 3 adım başlangıç
+Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+- Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+- If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+EkranTuru bekçi: kare 9 adım başlangıç
+EkranTuru bekçi: kare 17 adım başlangıç
+EkranTuru bekçi: kare 25 adım başlangıç
+EkranTuru bekçi: kare 34 adım başlangıç
+Assertion failed
+EkranTuru bekçi: kare 46 adım başlangıç
+EkranTuru bekçi: kare 68 adım başlangıç
+EkranTuru bekçi: kare 82 adım başlangıç
+EkranTuru bekçi: kare 102 adım başlangıç
+EkranTuru bekçi: kare 123 adım başlangıç
+EkranTuru bekçi: kare 146 adım başlangıç
+EkranTuru bekçi: kare 185 adım başlangıç
+EkranTuru bekçi: kare 206 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 227 adım başlangıç
+EkranTuru bekçi: kare 405 adım başlangıç
+EkranTuru bekçi: kare 887 adım başlangıç
+EkranTuru bekçi: kare 1033 adım başlangıç
+EkranTuru bekçi: kare 1075 adım başlangıç
+EkranTuru bekçi: kare 1100 adım başlangıç
+EkranTuru bekçi: kare 1136 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 1229 adım başlangıç
+Assertion failed
+EkranTuru bekçi: kare 1265 adım başlangıç
+EkranTuru bekçi: kare 1434 adım başlangıç
+EkranTuru bekçi: kare 1817 adım başlangıç
+EkranTuru bekçi: kare 2288 adım başlangıç
+EkranTuru bekçi: kare 2847 adım başlangıç
+EkranTuru bekçi: kare 3446 adım başlangıç
+EkranTuru bekçi: kare 4017 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4614 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5111 adım başlangıç
+EkranTuru bekçi: kare 5609 adım başlangıç
+EkranTuru bekçi: kare 6102 adım başlangıç
+EkranTuru bekçi: kare 6581 adım başlangıç
+EkranTuru bekçi: kare 7021 adım başlangıç
+EkranTuru bekçi: kare 7493 adım başlangıç
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1358 unused Assets to reduce memory usage. Loaded Objects now: 6076.
+Total: 103.497693 ms (FindLiveObjects: 0.468026 ms CreateObjectMapping: 0.067891 ms MarkObjects: 101.926175 ms  DeleteObjects: 1.035040 ms)
+
+EkranTuru bekçi: kare 7535 adım başlangıç
+EkranTuru bekçi: kare 8133 adım başlangıç
+EkranTuru bekçi: kare 8716 adım başlangıç
+EkranTuru bekçi: kare 9222 adım başlangıç
+[13551:13690:1223/220413.165502:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+EkranTuru bekçi: kare 9690 adım başlangıç
+[13551:13690:1223/220413.660093:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[13551:13690:1223/220413.781718:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[13551:13697:1223/220413.954878:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[13551:13697:1223/220413.954912:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[13551:13697:1223/220413.954921:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[13551:13551:1223/220414.829278:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[13551:13690:1223/220414.829365:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[13551:13551:1223/220414.829396:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[13551:13690:1223/220414.829432:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+Opening in existing browser session.
+[13551:13551:1223/220414.949728:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[13551:13551:1223/220414.950318:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[13551:13690:1223/220414.950390:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[13551:13551:1223/220414.998654:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[13551:13690:1223/220414.998776:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[13551:13551:1223/220415.007585:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
+[13551:13551:1223/220415.012729:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[13551:13690:1223/220415.012900:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[13551:13551:1223/220415.027923:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+EkranTuru bekçi: kare 9959 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 10364 adım başlangıç
+Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+- Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+- If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+EkranTuru bekçi: kare 10722 adım başlangıç
+EkranTuru bekçi: kare 10976 adım başlangıç
+EkranTuru bekçi: kare 11160 adım başlangıç
+EkranTuru bekçi: kare 11368 adım başlangıç
+EkranTuru bekçi: kare 11723 adım başlangıç
+EkranTuru bekçi: kare 12086 adım başlangıç
+EkranTuru bekçi: kare 12435 adım başlangıç
+EkranTuru bekçi: kare 12764 adım başlangıç
+EkranTuru bekçi: kare 13168 adım başlangıç
+EkranTuru bekçi: kare 13751 adım başlangıç
+Assertion failed
+EkranTuru bekçi: kare 13914 adım başlangıç
+EkranTuru bekçi: kare 14085 adım başlangıç
+EkranTuru bekçi: kare 14307 adım başlangıç
+EkranTuru bekçi: kare 14753 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 623 unused Assets to reduce memory usage. Loaded Objects now: 5589.
+Total: 91.835029 ms (FindLiveObjects: 0.375689 ms CreateObjectMapping: 0.095732 ms MarkObjects: 90.950133 ms  DeleteObjects: 0.413015 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 276 unused Assets to reduce memory usage. Loaded Objects now: 5589.
+Total: 90.812276 ms (FindLiveObjects: 0.533534 ms CreateObjectMapping: 0.073839 ms MarkObjects: 90.026968 ms  DeleteObjects: 0.177364 ms)
+
+EkranTuru bekçi: kare 14770 adım başlangıç
+EkranTuru bekçi: kare 15073 adım başlangıç
+EkranTuru bekçi: kare 15670 adım başlangıç
+EkranTuru bekçi: kare 16265 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 276 unused Assets to reduce memory usage. Loaded Objects now: 5564.
+Total: 106.764865 ms (FindLiveObjects: 0.564339 ms CreateObjectMapping: 0.190253 ms MarkObjects: 105.811156 ms  DeleteObjects: 0.198685 ms)
+
+EkranTuru bekçi: kare 16409 adım başlangıç
+EkranTuru bekçi: kare 16558 adım başlangıç
+EkranTuru bekçi: kare 16746 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 308 unused Assets to reduce memory usage. Loaded Objects now: 5566.
+Total: 103.112621 ms (FindLiveObjects: 0.354057 ms CreateObjectMapping: 0.081081 ms MarkObjects: 102.445007 ms  DeleteObjects: 0.232075 ms)
+
+EkranTuru bekçi: kare 16783 adım başlangıç
+EkranTuru bekçi: kare 16927 adım başlangıç
+EkranTuru bekçi: kare 17070 adım başlangıç
+EkranTuru bekçi: kare 17254 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 17410 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 17553 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru bekçi: kare 17726 adım başlangıç
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru bekçi: kare 17891 adım başlangıç
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru bekçi: kare 18130 adım başlangıç
+EkranTuru bekçi: kare 18349 adım başlangıç
+EkranTuru bekçi: kare 18543 adım başlangıç
+EkranTuru bekçi: kare 18805 adım başlangıç
+EkranTuru bekçi: kare 18994 adım başlangıç
+EkranTuru bekçi: kare 19437 adım başlangıç
+EkranTuru bekçi: kare 19838 adım başlangıç
+EkranTuru bekçi: kare 20319 adım başlangıç
+EkranTuru bekçi: kare 20657 adım başlangıç
+EkranTuru bekçi: kare 20845 adım başlangıç
+EkranTuru bekçi: kare 21051 adım başlangıç
+EkranTuru bekçi: kare 21390 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 631 unused Assets to reduce memory usage. Loaded Objects now: 5595.
+Total: 104.725290 ms (FindLiveObjects: 0.647503 ms CreateObjectMapping: 0.255850 ms MarkObjects: 103.361051 ms  DeleteObjects: 0.460325 ms)
+
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 21441 adım başlangıç
+EkranTuru bekçi: kare 22026 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 22582 adım başlangıç
+EkranTuru bekçi: kare 23178 adım başlangıç
+EkranTuru bekçi: kare 23466 adım başlangıç
+EkranTuru bekçi: kare 23511 adım başlangıç
+EkranTuru bekçi: kare 23555 adım başlangıç
+EkranTuru bekçi: kare 23598 adım başlangıç
+EkranTuru bekçi: kare 23640 adım başlangıç
+EkranTuru bekçi: kare 23681 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23722 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23764 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23809 adım başlangıç
+EkranTuru bekçi: kare 23864 adım başlangıç
+EkranTuru bekçi: kare 23935 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1308 unused Assets to reduce memory usage. Loaded Objects now: 5712.
+Total: 106.938775 ms (FindLiveObjects: 0.423660 ms CreateObjectMapping: 0.062863 ms MarkObjects: 105.334849 ms  DeleteObjects: 1.116932 ms)
+
+EkranTuru bekçi: kare 23945 adım başlangıç
+EkranTuru bekçi: kare 23966 adım başlangıç
+EkranTuru bekçi: kare 24023 adım başlangıç
+EkranTuru bekçi: kare 24045 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 24129 adım başlangıç
+EkranTuru bekçi: kare 24666 adım başlangıç
+EkranTuru bekçi: kare 24862 adım başlangıç
+EkranTuru bekçi: kare 24905 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 24944 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 24983 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 25053 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 25156 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 25362 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 25817 adım başlangıç
+EkranTuru bekçi: kare 26402 adım başlangıç
+EkranTuru bekçi: kare 26953 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 27532 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 28127 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 28638 adım başlangıç
+EkranTuru bekçi: kare 29074 adım başlangıç
+EkranTuru bekçi: kare 29467 adım başlangıç
+EkranTuru bekçi: kare 29961 adım başlangıç
+EkranTuru bekçi: kare 30496 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1049 unused Assets to reduce memory usage. Loaded Objects now: 5680.
+Total: 125.843327 ms (FindLiveObjects: 0.462328 ms CreateObjectMapping: 0.077976 ms MarkObjects: 124.456552 ms  DeleteObjects: 0.845978 ms)
+
+EkranTuru bekçi: kare 30556 adım başlangıç
+EkranTuru bekçi: kare 31104 adım başlangıç
+EkranTuru bekçi: kare 31673 adım başlangıç
+EkranTuru bekçi: kare 32234 adım başlangıç
+Opening in existing browser session.
+[1:1:0100/000000.872945:ERROR:content/zygote/zygote_main_linux.cc:197] Failed sending zygote boot message: Broken pipe (32)
+[14070:14070:0100/000000.877383:ERROR:content/zygote/zygote_linux.cc:662] write: Broken pipe (32)
+Opening in existing browser session.
+[14181:14181:0100/000000.485563:ERROR:content/zygote/zygote_linux.cc:662] write: Broken pipe (32)
+[1:1:0100/000000.489703:ERROR:content/zygote/zygote_main_linux.cc:197] Failed sending zygote boot message: Broken pipe (32)
+EkranTuru bekçi: kare 32767 adım başlangıç
+EkranTuru bekçi: kare 33132 adım başlangıç
+EkranTuru bekçi: kare 33552 adım başlangıç
+EkranTuru bekçi: kare 33866 adım başlangıç
+EkranTuru bekçi: kare 33987 adım başlangıç
+EkranTuru bekçi: kare 34125 adım başlangıç
+EkranTuru bekçi: kare 34352 adım başlangıç
+EkranTuru bekçi: kare 34619 adım başlangıç
+EkranTuru bekçi: kare 34869 adım başlangıç
+EkranTuru bekçi: kare 35123 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 316 unused Assets to reduce memory usage. Loaded Objects now: 8101.
+Total: 157.999948 ms (FindLiveObjects: 0.958697 ms CreateObjectMapping: 0.411883 ms MarkObjects: 156.289683 ms  DeleteObjects: 0.338965 ms)
+
+EkranTuru bekçi: kare 35264 adım başlangıç
+EkranTuru bekçi: kare 35637 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+EkranTuru bekçi: kare 36136 adım başlangıç
+Unloading 506 unused Assets to reduce memory usage. Loaded Objects now: 5728.
+Total: 128.499158 ms (FindLiveObjects: 0.636087 ms CreateObjectMapping: 0.101541 ms MarkObjects: 127.169850 ms  DeleteObjects: 0.591150 ms)
+
+EkranTuru bekçi: kare 36144 adım başlangıç
+EkranTuru bekçi: kare 36283 adım başlangıç
+EkranTuru bekçi: kare 36399 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 365 unused Assets to reduce memory usage. Loaded Objects now: 6317.
+Total: 145.873983 ms (FindLiveObjects: 0.697137 ms CreateObjectMapping: 0.114671 ms MarkObjects: 144.658455 ms  DeleteObjects: 0.403190 ms)
+
+EkranTuru bekçi: kare 36452 adım başlangıç
+EkranTuru bekçi: kare 36988 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 348 unused Assets to reduce memory usage. Loaded Objects now: 5713.
+Total: 111.484138 ms (FindLiveObjects: 0.652531 ms CreateObjectMapping: 0.095312 ms MarkObjects: 110.384612 ms  DeleteObjects: 0.351182 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 311 unused Assets to reduce memory usage. Loaded Objects now: 5713.
+Total: 127.282958 ms (FindLiveObjects: 0.609146 ms CreateObjectMapping: 0.108913 ms MarkObjects: 126.283070 ms  DeleteObjects: 0.281168 ms)
+
+EkranTuru bekçi: kare 37002 adım başlangıç
+EkranTuru bekçi: kare 37220 adım başlangıç
+EkranTuru bekçi: kare 37812 adım başlangıç
+EkranTuru bekçi: kare 38400 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 311 unused Assets to reduce memory usage. Loaded Objects now: 5688.
+Total: 130.282692 ms (FindLiveObjects: 0.396800 ms CreateObjectMapping: 0.060791 ms MarkObjects: 129.539716 ms  DeleteObjects: 0.284904 ms)
+
+EkranTuru bekçi: kare 38474 adım başlangıç
+EkranTuru bekçi: kare 38670 adım başlangıç
+EkranTuru bekçi: kare 38829 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 273 unused Assets to reduce memory usage. Loaded Objects now: 5689.
+Total: 109.290914 ms (FindLiveObjects: 0.619412 ms CreateObjectMapping: 0.098566 ms MarkObjects: 108.374151 ms  DeleteObjects: 0.198145 ms)
+
+EkranTuru bekçi: kare 38860 adım başlangıç
+EkranTuru bekçi: kare 38961 adım başlangıç
+EkranTuru bekçi: kare 39101 adım başlangıç
+EkranTuru bekçi: kare 39220 adım başlangıç
+EkranTuru bekçi: kare 39359 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 39450 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 39596 adım başlangıç
+EkranTuru bekçi: kare 39741 adım başlangıç
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru bekçi: kare 39901 adım başlangıç
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru bekçi: kare 40082 adım başlangıç
+EkranTuru bekçi: kare 40268 adım başlangıç
+EkranTuru bekçi: kare 40412 adım başlangıç
+EkranTuru bekçi: kare 40664 adım başlangıç
+EkranTuru bekçi: kare 41060 adım başlangıç
+EkranTuru bekçi: kare 41574 adım başlangıç
+EkranTuru bekçi: kare 42052 adım başlangıç
+EkranTuru bekçi: kare 42420 adım başlangıç
+EkranTuru bekçi: kare 42566 adım başlangıç
+EkranTuru bekçi: kare 42748 adım başlangıç
+EkranTuru bekçi: kare 43025 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 596 unused Assets to reduce memory usage. Loaded Objects now: 5712.
+Total: 113.119902 ms (FindLiveObjects: 0.414527 ms CreateObjectMapping: 0.066299 ms MarkObjects: 112.172101 ms  DeleteObjects: 0.466534 ms)
+
+EkranTuru bekçi: kare 43085 adım başlangıç
+EkranTuru bekçi: kare 43649 adım başlangıç
+EkranTuru bekçi: kare 44223 adım başlangıç
+EkranTuru bekçi: kare 44762 adım başlangıç
+EkranTuru bekçi: kare 44804 adım başlangıç
+EkranTuru bekçi: kare 44846 adım başlangıç
+EkranTuru bekçi: kare 44888 adım başlangıç
+EkranTuru bekçi: kare 44931 adım başlangıç
+EkranTuru bekçi: kare 44973 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 45015 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 45056 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 45097 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 45139 adım başlangıç
+EkranTuru bekçi: kare 45268 adım başlangıç
+Assertion failed
+EkranTuru bekçi: kare 45310 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1196 unused Assets to reduce memory usage. Loaded Objects now: 5876.
+Total: 109.612323 ms (FindLiveObjects: 0.699040 ms CreateObjectMapping: 0.313546 ms MarkObjects: 107.481693 ms  DeleteObjects: 1.117543 ms)
+
+EkranTuru bekçi: kare 45323 adım başlangıç
+EkranTuru bekçi: kare 45339 adım başlangıç
+EkranTuru bekçi: kare 45361 adım başlangıç
+EkranTuru bekçi: kare 45392 adım başlangıç
+EkranTuru bekçi: kare 45412 adım başlangıç
+EkranTuru bekçi: kare 45478 adım başlangıç
+EkranTuru bekçi: kare 45547 adım başlangıç
+EkranTuru bekçi: kare 46057 adım başlangıç
+EkranTuru bekçi: kare 46509 adım başlangıç
+EkranTuru bekçi: kare 46676 adım başlangıç
+EkranTuru bekçi: kare 46717 adım başlangıç
+EkranTuru bekçi: kare 46775 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 46818 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 46870 adım başlangıç
+EkranTuru bekçi: kare 46996 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 47102 adım başlangıç
+EkranTuru bekçi: kare 47235 adım başlangıç
+EkranTuru bekçi: kare 47455 adım başlangıç
+EkranTuru bekçi: kare 47980 adım başlangıç
+EkranTuru bekçi: kare 48428 adım başlangıç
+EkranTuru bekçi: kare 49024 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 49605 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 50165 adım başlangıç
+EkranTuru bekçi: kare 50704 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 51301 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 51897 adım başlangıç
+EkranTuru bekçi: kare 52491 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 53044 adım başlangıç
+EkranTuru bekçi: kare 53642 adım başlangıç
+EkranTuru bekçi: kare 54177 adım başlangıç
+EkranTuru bekçi: kare 54659 adım başlangıç
+EkranTuru bekçi: kare 55220 adım başlangıç
+EkranTuru bekçi: kare 55703 adım başlangıç
+EkranTuru bekçi: kare 56301 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 785 unused Assets to reduce memory usage. Loaded Objects now: 5739.
+Total: 125.750488 ms (FindLiveObjects: 0.716146 ms CreateObjectMapping: 0.285455 ms MarkObjects: 123.914064 ms  DeleteObjects: 0.834351 ms)
+
+EkranTuru bekçi: kare 56530 adım başlangıç
+EkranTuru bekçi: kare 56957 adım başlangıç
+EkranTuru bekçi: kare 57554 adım başlangıç
+EkranTuru bekçi: kare 58150 adım başlangıç
+EkranTuru bekçi: kare 58746 adım başlangıç
+EkranTuru bekçi: kare 59337 adım başlangıç
+EkranTuru bekçi: kare 59923 adım başlangıç
+Opening in existing browser session.
+[1:1:0100/000000.946190:ERROR:content/zygote/zygote_main_linux.cc:197] Failed sending zygote boot message: Broken pipe (32)
+[14491:14491:0100/000000.957228:ERROR:content/zygote/zygote_linux.cc:662] write: Broken pipe (32)
+Opening in existing browser session.
+[14600:14600:0100/000000.533520:ERROR:content/zygote/zygote_linux.cc:662] write: Broken pipe (32)
+[1:1:0100/000000.535272:ERROR:content/zygote/zygote_main_linux.cc:197] Failed sending zygote boot message: Broken pipe (32)
+EkranTuru bekçi: kare 60396 adım başlangıç
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 60964 adım başlangıç
+EkranTuru bekçi: kare 61420 adım başlangıç
+EkranTuru bekçi: kare 61950 adım başlangıç
+EkranTuru bekçi: kare 62111 adım başlangıç
+EkranTuru bekçi: kare 62290 adım başlangıç
+EkranTuru bekçi: kare 62609 adım başlangıç
+EkranTuru bekçi: kare 62951 adım başlangıç
+EkranTuru bekçi: kare 63297 adım başlangıç
+EkranTuru bekçi: kare 63648 adım başlangıç
+EkranTuru bekçi: kare 63999 adım başlangıç
+EkranTuru bekçi: kare 64332 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 316 unused Assets to reduce memory usage. Loaded Objects now: 8155.
+Total: 129.969416 ms (FindLiveObjects: 0.613884 ms CreateObjectMapping: 0.206217 ms MarkObjects: 128.822078 ms  DeleteObjects: 0.326576 ms)
+
+EkranTuru bekçi: kare 64514 adım başlangıç
+EkranTuru bekçi: kare 64901 adım başlangıç
+EkranTuru bekçi: kare 65496 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 387 unused Assets to reduce memory usage. Loaded Objects now: 5901.
+Total: 117.246232 ms (FindLiveObjects: 0.595957 ms CreateObjectMapping: 0.070815 ms MarkObjects: 116.172866 ms  DeleteObjects: 0.405984 ms)
+
+EkranTuru bekçi: kare 65738 adım başlangıç
+EkranTuru bekçi: kare 65844 adım başlangıç
+EkranTuru bekçi: kare 66026 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 365 unused Assets to reduce memory usage. Loaded Objects now: 6367.
+Total: 112.982979 ms (FindLiveObjects: 0.675285 ms CreateObjectMapping: 0.097435 ms MarkObjects: 111.830424 ms  DeleteObjects: 0.379234 ms)
+
+EkranTuru bekçi: kare 66107 adım başlangıç
+EkranTuru bekçi: kare 66578 adım başlangıç
+EkranTuru bekçi: kare 67112 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 348 unused Assets to reduce memory usage. Loaded Objects now: 5763.
+Total: 114.689559 ms (FindLiveObjects: 0.631310 ms CreateObjectMapping: 0.088702 ms MarkObjects: 113.699695 ms  DeleteObjects: 0.269390 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 311 unused Assets to reduce memory usage. Loaded Objects now: 5763.
+Total: 102.979322 ms (FindLiveObjects: 0.389169 ms CreateObjectMapping: 0.111105 ms MarkObjects: 102.204971 ms  DeleteObjects: 0.273667 ms)
+
+EkranTuru bekçi: kare 67144 adım başlangıç
+EkranTuru bekçi: kare 67383 adım başlangıç
+EkranTuru bekçi: kare 67980 adım başlangıç
+EkranTuru bekçi: kare 68577 adım başlangıç
+EkranTuru bekçi: kare 69171 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 276 unused Assets to reduce memory usage. Loaded Objects now: 5738.
+Total: 124.665072 ms (FindLiveObjects: 0.385563 ms CreateObjectMapping: 0.157815 ms MarkObjects: 123.921747 ms  DeleteObjects: 0.199517 ms)
+
+EkranTuru bekçi: kare 69614 adım başlangıç
+EkranTuru bekçi: kare 69749 adım başlangıç
+EkranTuru bekçi: kare 69921 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+EkranTuru bekçi: kare 70140 adım başlangıç
+Unloading 308 unused Assets to reduce memory usage. Loaded Objects now: 5739.
+Total: 108.365808 ms (FindLiveObjects: 0.403110 ms CreateObjectMapping: 0.054140 ms MarkObjects: 107.636904 ms  DeleteObjects: 0.271134 ms)
+
+EkranTuru bekçi: kare 70167 adım başlangıç
+EkranTuru bekçi: kare 70339 adım başlangıç
+EkranTuru bekçi: kare 70495 adım başlangıç
+EkranTuru bekçi: kare 70653 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 70840 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 71071 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 71299 adım başlangıç
+EkranTuru bekçi: kare 71447 adım başlangıç
+EkranTuru bekçi: kare 71677 adım başlangıç
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru bekçi: kare 72050 adım başlangıç
+EkranTuru bekçi: kare 72260 adım başlangıç
+EkranTuru bekçi: kare 72442 adım başlangıç
+EkranTuru bekçi: kare 72754 adım başlangıç
+EkranTuru bekçi: kare 73097 adım başlangıç
+EkranTuru bekçi: kare 73606 adım başlangıç
+EkranTuru bekçi: kare 74205 adım başlangıç
+EkranTuru bekçi: kare 74674 adım başlangıç
+EkranTuru bekçi: kare 75257 adım başlangıç
+EkranTuru bekçi: kare 75695 adım başlangıç
+EkranTuru bekçi: kare 75830 adım başlangıç
+EkranTuru bekçi: kare 75992 adım başlangıç
+EkranTuru bekçi: kare 76299 adım başlangıç
+EkranTuru bekçi: kare 76620 adım başlangıç
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 343 unused Assets to reduce memory usage. Loaded Objects now: 5762.
+Total: 120.250534 ms (FindLiveObjects: 0.414267 ms CreateObjectMapping: 0.115782 ms MarkObjects: 119.358617 ms  DeleteObjects: 0.361408 ms)
+
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 76657 adım başlangıç
+EkranTuru bekçi: kare 77202 adım başlangıç
+EkranTuru bekçi: kare 77779 adım başlangıç
+EkranTuru bekçi: kare 78370 adım başlangıç
+EkranTuru bekçi: kare 78961 adım başlangıç
+EkranTuru bekçi: kare 79258 adım başlangıç
+EkranTuru bekçi: kare 79294 adım başlangıç
+EkranTuru bekçi: kare 79333 adım başlangıç
+EkranTuru bekçi: kare 79372 adım başlangıç
+EkranTuru bekçi: kare 79411 adım başlangıç
+EkranTuru bekçi: kare 79450 adım başlangıç
+EkranTuru bekçi: kare 79490 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 79530 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 79568 adım başlangıç
+Assertion failed
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 79608 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 79641 adım başlangıç
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[13705:13728:1223/224643.814931:ERROR:ui/gfx/x/connection.cc:64] X connection error received.
+[13705:13705:1223/224643.814931:ERROR:ui/gfx/x/connection.cc:64] X connection error received.
