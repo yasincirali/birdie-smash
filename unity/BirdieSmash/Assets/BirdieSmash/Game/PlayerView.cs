@@ -2918,15 +2918,15 @@ namespace BirdieSmash.Game
             IK(S, E, H, h0 + kay * w, kutup.sqrMagnitude > 1e-6f ? kutup : yaw.right - yaw.up); H.rotation = rot;
         }
 
-        // Köşeli baş (Robot): üstten vuruşta kol dümdüz uzanınca ön kol kutunun sağ köşesinden 3–6 cm içeri giriyordu; dirseği döndürmek
-        // düz kolda işe yaramaz. Baş temasta vuran kola doğru KOSE_DON derece döner (topa bakış yönü de o taraf), köşe geri çekilir.
-        const float KOSE_DON = 22f;
+        // Robot: üstten vuruşta kol dümdüz uzanınca ön kol, yuvarlak başın yanındaki kulak vidasından 3–6 cm içeri giriyordu; dirseği
+        // döndürmek düz kolda işe yaramaz. Baş temasta vuran kola doğru KULAK_DON derece döner (bakış yönü de o taraf), kulak geriye çekilir.
+        const float KULAK_DON = 22f;
         void BasCekil(Athlete o, float ph, Quaternion basKlip)
         {
             if (hakem || kHead == null || PrefabAdi != "robot" || cur == null || !UstVurus(cur)) return;
             float hit; if (!Match.CLIP_HIT.TryGetValue(cur, out hit)) return;
             float w = o.sw > 0 ? 1 - Mathf.SmoothStep(0, 1, ((1 - o.sw) / Mathf.Max(.01f, o.swHiz) - .07f) / .13f) : Mathf.SmoothStep(0, 1, (ph - (hit - .16f)) / .14f); if (w < .01f) return;
-            kHead.rotation = Quaternion.Slerp(kHead.rotation, Quaternion.AngleAxis(KOSE_DON, yaw.up) * basKlip, w);
+            kHead.rotation = Quaternion.Slerp(kHead.rotation, Quaternion.AngleAxis(KULAK_DON, yaw.up) * basKlip, w);
         }
 
         // Üstten vuruş kolu (yasin 13 Kas: "raket sallama gerçekçi durmuyor, anatomik olarak"). Klip şeridinde (r163
