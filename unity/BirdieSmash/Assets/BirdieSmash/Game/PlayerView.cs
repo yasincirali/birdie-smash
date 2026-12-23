@@ -395,7 +395,8 @@ namespace BirdieSmash.Game
                 }
                 bool sprintKadin = PrefabAdi == "oyuncak_kadin" && bantMeta != null && bantMeta.r > .12f;   // Sprint kadın (bant r .134): yüz 6–7 mm geride, Sprint saçı alçak
                 if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, kil, SacAg.Yeni(sc.aks) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac, gor.biyik, modelAd == "oyuncak" ? AcikSacId(gor) : null, sprintKadin ? .045f : 0, sprintKadin ? "kadin" : PrefabAdi == "oyuncak_uzun" ? "uzun" : modelAd == "kedi" || modelAd == "tavsan" || modelAd == "panda" || modelAd == "robot" ? "maskot" : null, modelAd == "oyuncak" ? (p, k) => SacOturt(p, k, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)) : (System.Action<Transform, Transform>)null,
-                    y => SapkaOturus.Uygula(y, gor.sapka, sc, gor.sacModel == "sprint" && !sc.parcaGizle, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)), PrefabAdi);
+                    y => SapkaOturus.Uygula(y, gor.sapka, sc, gor.sacModel == "sprint" && !sc.parcaGizle, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)), PrefabAdi,
+                    y => SapkaAg.Kur(y, gor.sapka, gor.forma, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0), sc, gor.sacModel == "sprint" && !sc.parcaGizle));
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
@@ -733,12 +734,20 @@ namespace BirdieSmash.Game
             if (sadeTur == tur) return; bool sac = sadeTur == 2 || tur == 2;
             if (sac) SacEzBirak(); UzakTak(false); sadeTur = tur; if (tur > 0) UzakTak(true, tur == 1); if (sac) SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
         }
+        // Takılı ürünlerin (şapka, sırt, kol, bel, ayakkabı) sade eşi (SirtAg.Uzak). 2026-12-23 hız denetimi: listeler dosyalarda vardı ama hiç
+        // takılmıyordu; iki oyuncu da en ağır takımı giyince ralli ana sürümden %35 ağır çiziliyordu (r751).
+        void UrunSade()
+        {
+            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var u = SirtAg.Uzak(f.sharedMesh); if (u == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = u; }
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { var u = SirtAg.Uzak(r.sharedMesh); if (u == null) continue; uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, r.sharedMesh)); r.sharedMesh = u; }
+        }
         // 1'de tam kalanlar: saç; çorabı taşıyan bacak, kol ve kolluk (iki katman ayrı seyrelince ten çorabın ve kolun üstünden benek benek çıkıyordu, r793);
         // varsayılan dışındaki eski ayakkabılar (burun boyasının kenarı seyrelince kırılıyor, r665).
         static bool SadeKalmaz(string ad) { return Etiket(ad) == "sac" || ad.StartsWith("sp_bacak") || ad.StartsWith("sp_kol") || Etiket(ad) == "ayakkabi" && !ad.StartsWith("ayk_klasik"); }
         void UzakTak(bool ac, bool sacTam = false)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
+            UrunSade();
             if (!sacTam) foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı
             var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -809,6 +818,7 @@ namespace BirdieSmash.Game
                 if (tag == "sac" && r.gameObject.name.StartsWith("sac_")) { SacBoya(r, g.sac, g.sacParla); continue; }
                 if (tag == "isaret" || (tag == "bant" && (!g.bant.HasValue || bantGizle)) || (tag == "bilek" && !g.bilek.HasValue) || (hakem && !(r is SkinnedMeshRenderer))) { r.enabled = false; continue; }
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (tag == "forma" && modelAdi == "tuycuk") { var sk = r as SkinnedMeshRenderer; if (sk != null) sk.sharedMesh = SapkaAg.Tuysuz(sk.sharedMesh, g.sapka); }   // tepe tüyü kapalı şapkadan çıkmasın
                 int kn = tag == "forma" ? 0 : tag == "cerceve" || tag == "grip" || tag == "tel" || tag == "tel2" ? 1 : tag == "bant" ? 2 : tag == "bilek" ? 3 : -1; if (kn >= 0) kanal[kn].Add(r);
                 Material m; M.TryGetValue(tag, out m);
                 if (m != null && (tag == "ten" || tag == "sac" || tag == "taban") && DokuluMu(r)) m = null;   // dokulu parça kendi dokusunu korur
@@ -1620,6 +1630,23 @@ namespace BirdieSmash.Game
                 IK(ua, kKol[s * 3 + 1], kKol[s * 3 + 2], el, sag * yon * .5f - ileri);
             }
             shadow.position = new Vector3(transform.position.x, .003f, transform.position.z);
+            if (hakem && !sitKutu) SitKutu();
+        }
+        // Oturan hakemin çizim kutusu (2026-12-23, yasin "hiçbir geliştirme performansı etkilememeli"). Init'teki kutu ayakta, kollar açık pozun 1,4 katı:
+        // sayı tekrarında kamera servis hakeminin 1,4 m önünde, sırtı ona dönükken kutu kamerayı içine alıyor, hakem ne kendisi ne gölgesi görünürken 23 bin
+        // üçgenle çiziliyordu (r841, r889). Oturan ağın gerçek köşeleri bir kez ölçülür (maç perdenin arkasında kurulurken); hakem sonra yalnız bütün gövdesiyle
+        // döner ve başını eğer, .12 m pay bunu karşılar. Kutu kök kemiğin uzayında: gövdeyle birlikte döner. Kadraj ve gölge kararı yine motorun.
+        bool sitKutu;
+        void SitKutu()
+        {
+            sitKutu = true; var t = new Mesh();
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r.sharedMesh == null) continue; var kok = r.rootBone != null ? r.rootBone : r.transform; r.BakeMesh(t, true); var vs = t.vertices; if (vs.Length == 0) continue;
+                var m = kok.worldToLocalMatrix * r.transform.localToWorldMatrix; var kb = new Bounds(m.MultiplyPoint3x4(vs[0]), Vector3.zero); foreach (var v in vs) kb.Encapsulate(m.MultiplyPoint3x4(v));
+                kb.Expand(.24f / Mathf.Max(1e-4f, Mathf.Abs(kok.lossyScale.y))); r.localBounds = kb;
+            }
+            Destroy(t);
         }
         public void ShowStatic(Vector3 pos, float yawDeg, float tiltDeg)
         {
