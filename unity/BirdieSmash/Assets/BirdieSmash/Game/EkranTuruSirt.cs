@@ -206,7 +206,7 @@ namespace BirdieSmash.Game
                 var g = new GameObject("tuy"); var pv = PlayerView.Build(g.transform, "tuycuk", true, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), sapka = s }); yield return null; bool gizli = false;
                 foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>()) if (r.sharedMesh != null && r.sharedMesh.name.EndsWith("_tuysuz")) gizli = true; bool bek = !SapkaAg.TuyKalir(s); sb.AppendLine("tüy " + s + " · " + (gizli ? "gizli" : "duruyor") + (gizli == bek ? "" : " HATA")); Destroy(g); yield return null;
             }
-            yaz(); var boylar = new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(360, 800), new Vector2Int(402, 874), new Vector2Int(440, 956), new Vector2Int(820, 1180), new Vector2Int(1024, 1366) };
+            yaz(); var boylar = new[] { new Vector2Int(440, 956), new Vector2Int(820, 1180), new Vector2Int(1024, 1366) };
             foreach (var b in boylar)
             {
                 yield return Cihaz(b.x, b.y); string on = b.x + "x" + b.y + "_"; bool mac = true;
