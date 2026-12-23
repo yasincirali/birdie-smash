@@ -48,7 +48,34 @@ namespace BirdieSmash.Game
             root.AnaMenu(); yield return Bekle(8);
         }
 
+        // Deneme (2026-12-23): gövde dikliği düzeltmesi tek başına; 6 pelerin/kanat, dört beden, iki maskot, iki telefon boyu.
         IEnumerator SirtTuru()
+        {
+            var sb = new StringBuilder("=== gövde dikliği (ekran/kisa-sirt)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "sirt.txt"), sb.ToString()); yield return Cek("00_ilk_kare");
+            var gizli = new List<GameObject>(); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { gizli.Add(pv.gameObject); pv.gameObject.SetActive(false); }
+            var ar = Aci("arka", SIRT_ARKA); var on = Aci("on", SIRT_ON); var yn = Aci("yan", SIRT_YAN); var urun = new[] { "gezgin_pelerin", "sovalye_pelerin", "golge_pelerin", "yarasa_kanat", "melek_kanat", "jetpack" };
+            var beden = new[] { new[] { "sprint", "oyuncak", null }, new[] { "kadin", "oyuncak", "kadin" }, new[] { "guclu", "oyuncak", "guclu" }, new[] { "uzun", "oyuncak", "uzun" }, new[] { "kedi", "kedi", null }, new[] { "tuycuk", "tuycuk", null } };
+            foreach (var s in urun) foreach (var q in beden)
+            {
+                yield return SirtFigur("a_" + s + "_" + q[0], q[1], q[2], s, null, null, null, 0, sb, on, yn, ar);
+                yield return SirtFigur("e_" + s + "_" + q[0], q[1], q[2], s, null, null, "smash", .5f, sb, yn); yaz();
+            }
+            foreach (var g in gizli) if (g != null) g.SetActive(true);
+            string m0 = Ayar.model, t0 = Ayar.KOZ[Kozmetik.TIP]; Ayar.antrenman = true; var ui = root.ui;
+            foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(440, 956) })
+            {
+                yield return Boyut(b.x, b.y);
+                for (int i = 0; i < urun.Length; i++)
+                {
+                    Ayar.model = beden[i][1]; Ayar.KOZ[Kozmetik.TIP] = beden[i][2] ?? "atlet"; Ayar.KOZ[Kozmetik.SIRT] = urun[i]; root.GorunumDegisti(); root.ModelDegisti(); string ad = "k_" + b.x + "_" + urun[i];
+                    if (ui != null) { ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(30); yield return Cek(ad + "_dolap"); ui.SekmeAc(Sekme.Oyna); yield return Bekle(40); yield return Cek(ad + "_oyna"); }
+                    root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(35); yield return Cek(ad + "_mac"); botAcik = false; root.AnaMenu(); yield return Bekle(5);
+                }
+                sb.AppendLine(b.x + "x" + b.y + " bitti"); yaz();
+            }
+            Ayar.model = m0; Ayar.KOZ[Kozmetik.TIP] = t0; Ayar.KOZ[Kozmetik.SIRT] = "yok"; root.GorunumDegisti(); sb.AppendLine("bitti"); yaz();
+        }
+        IEnumerator SirtTuruTam()
         {
             var sb = new StringBuilder("=== sırt ürünleri (ekran/kisa-sirt)\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "sirt.txt"), sb.ToString());
             yield return Cek("00_ilk_kare"); string sirt0 = Ayar.KOZ[Kozmetik.SIRT], tip0 = Ayar.KOZ[Kozmetik.TIP], sac0 = Ayar.KOZ[Kozmetik.SAC];
