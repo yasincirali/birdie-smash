@@ -41,6 +41,7 @@ namespace BirdieSmash.EditorTools
         // 18 (2026-12-23, göz kapakları): Güçlü, Uzun, hamamböceği ve maskotların gövde ağında kırpma/kaş/bakış anahtarları (kapak.py).
         // 19 (2026-12-23, Güçlü ve Uzun ağzı): alt yüz yeniden örüldü, Sprint'in ağız katmanları ve ağız anahtarları (agiz_insan.py).
         // 30 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
+        // 34 (2026-12-23): dört maskotun yeni gövdesi; tişört desen yerleşimini hazır getirir (DesenHazir).
         // 35 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik), tek ağlı Güçlü ve Uzun'da çene ile boyun arası (GidiYumusat); 31–34 başka işlere ayrılı.
         public override uint GetVersion() { return 35; }
 
@@ -211,6 +212,8 @@ namespace BirdieSmash.EditorTools
             if (say == 0) return 0; m.uv2 = r; var bt = new System.Collections.Generic.List<int>(); for (int i = 0; i < t.Length; i += 3) if (r[t[i]].x >= 0 && r[t[i + 1]].x >= 0 && r[t[i + 2]].x >= 0) { bt.Add(t[i]); bt.Add(t[i + 1]); bt.Add(t[i + 2]); }
             m.subMeshCount++; m.SetTriangles(bt.ToArray(), m.subMeshCount - 1, false); return say;
         }
+        // Kedi, tavşan, panda ve robotun tişörtü (tool/karakter/maskot2) yerleşimi UV0'da hazır getirir: panel, kol ve yan dikiş ağda kurulur.
+        static bool DesenHazir(Mesh m) { var u = m.uv; if (u.Length != m.vertexCount) return false; foreach (var q in u) if (q.y > .5f) { m.uv2 = u; return true; } return false; }
         static void MaskotUv(SkinnedMeshRenderer sk, Vector3 ileri)
         {
             var m = sk.sharedMesh; var p = Yerel(m, sk.transform.localToWorldMatrix, ileri); var bw = m.boneWeights; var kemik = sk.bones; int n = p.Length; var gov = new bool[n]; Vector3 mn = Vector3.positiveInfinity, mx = Vector3.negativeInfinity;
@@ -337,7 +340,7 @@ namespace BirdieSmash.EditorTools
                 var m = r.sharedMesh; if (m == null || m.vertexCount == 0) continue; var w = r.transform.localToWorldMatrix;
                 if (olcu.var && r.name.StartsWith("sp_") && r.name.EndsWith("__forma")) { SprintUv(m, w, ileri, olcu, r.name.StartsWith("sp_kolluk")); forma++; }
                 else if (olcu.var && r.name.StartsWith("oy_govde")) biye += BiyeUv(m, w, ileri, olcu);
-                else if (r.name.EndsWith("_forma__forma")) { MaskotUv(r, ileri); forma++; }
+                else if (r.name.EndsWith("_forma__forma")) { if (!DesenHazir(m)) MaskotUv(r, ileri); forma++; }
             }
             BoyunIsik(g); UzakUret(g);
             if (forma > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + forma + " forma ağı · sırt biyesi " + biye + " köşe · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ") " + ileri.ToString("F2") : "-Z"));
