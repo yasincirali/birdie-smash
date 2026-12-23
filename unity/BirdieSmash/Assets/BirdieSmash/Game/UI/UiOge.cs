@@ -449,7 +449,7 @@ namespace BirdieSmash.Game
             var t = sv.contentViewport.style.translate.value; if (Mathf.Abs(t.x.value - px) < .001f && Mathf.Abs(t.y.value - py) < .001f) return;
             sv.contentViewport.style.translate = new Translate(px, py, 0);
         }
-        ScrollView Kaydirma(VisualElement ebeveyn, bool tamBoy = false)
+        ScrollView Kaydirma(VisualElement ebeveyn, bool tamBoy = false, bool solma = true)
         {
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.AddToClassList("kaydir"); sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             sv.verticalScrollerVisibility = ScrollerVisibility.Hidden; sv.touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic;
@@ -482,14 +482,41 @@ namespace BirdieSmash.Game
                 if (gosSol == null) gosSol = gos.schedule.Execute(() => { gosAcik = false; gos.style.opacity = 0; }).StartingIn(600); else gosSol.ExecuteLater(600);   // her kaydırma solmayı 0,6 sn öteler
             };
             if (tamBoy) sv.contentViewport.RegisterCallback<GeometryChangedEvent>(e => { float h = sv.contentViewport.layout.height; if (!float.IsNaN(h)) sv.contentContainer.style.minHeight = h; });
+            if (solma) AltSolma(sv);
             ebeveyn.Add(sv); return sv;
+        }
+        // 2026-12-23 (yasin IMG_1972, iPhone 16 Pro: "Hızlı maç / Çevrimiçi" kartları sekme çubuğunun üstünde yazının ortasından
+        // kesiliyordu): içerik görünen alandan uzunsa sayfanın dibinde 28 nokta yumuşak solma; sona kaydırınca kalkar, son satır tam
+        // görünür. Renk sayfanın kendi zemininden (ilk dolu arka plan rengi); zemini doku olan sayfada (Oyna gradyanı) K3 sayfa zemini.
+        // Yalnız görünürlük değişince yazılır (ayırma yok); renk bir kez, ilk yerleşimde okunur.
+        static readonly Color SOLMA_VARSAYILAN = new Color(0x12 / 255f, 0x35 / 255f, 0x76 / 255f);
+        void AltSolma(ScrollView sv)
+        {
+            var sol = new Image { image = Ikonlar.SolmaAk, scaleMode = ScaleMode.StretchToFill }; sol.AddToClassList("kaydir-solma"); sol.AddToClassList("sayfa-solma"); sol.pickingMode = PickingMode.Ignore; sv.hierarchy.Add(sol);
+            bool renkVar = false;
+            System.Action guncelle = () =>
+            {
+                if (!renkVar && sv.panel != null)
+                {
+                    var c = SOLMA_VARSAYILAN;
+                    for (var e = sv.hierarchy.parent; e != null; e = e.hierarchy.parent)
+                    {
+                        var rs = e.resolvedStyle; if (rs.backgroundImage.texture != null || rs.backgroundImage.sprite != null) break;
+                        if (rs.backgroundColor.a > .95f) { c = rs.backgroundColor; break; }
+                    }
+                    sol.tintColor = c; renkVar = true;
+                }
+                var vs = sv.verticalScroller; bool kalan = vs.highValue > 2 && vs.value < vs.highValue - 2; var ds = kalan ? DisplayStyle.Flex : DisplayStyle.None;
+                if (sol.resolvedStyle.display != ds) sol.style.display = ds;
+            };
+            sv.verticalScroller.valueChanged += v => guncelle(); sv.RegisterCallback<GeometryChangedEvent>(e => guncelle()); sv.contentContainer.RegisterCallback<GeometryChangedEvent>(e => guncelle());
         }
     }
 
     // Koddan çizilen simgeler (beyaz + alfa; boya Image.tintColor). 96 px, 2×2 örnekleme ile kenar yumuşatma.
     public static class Ikonlar
     {
-        public static Texture2D Tik, Geri, Ileri, Halka, Disli, Kilit, Oyna, Kupa, Raket, Kisi, Tisort, Gradyan, YildizDolu, YildizBos, Yukari, Asagi, Yuz, Ayak, Tutus, Solma, ZeminSon, Buyut, Arkadas, Arti;
+        public static Texture2D Tik, Geri, Ileri, Halka, Disli, Kilit, Oyna, Kupa, Raket, Kisi, Tisort, Gradyan, YildizDolu, YildizBos, Yukari, Asagi, Yuz, Ayak, Tutus, Solma, SolmaAk, ZeminSon, Buyut, Arkadas, Arti;
         // 2026-11-23 alt bant (yasin: "ikonlar daha minimalist olabilir"): sekme simgeleri tek kalınlıkta çizgi (iOS SF Symbols
         // kalıbı); dolu simgeler menünün içinde (Oyna düğmesi, karolar) kalır. Önizleme menu-ux-ui-2026-11-23/sekme_ikon.png.
         public static Texture2D SekmeOyna, SekmeKupa, SekmeTisort, SekmeKisi, SekmeRaket, Kalem;
@@ -616,6 +643,10 @@ namespace BirdieSmash.Game
             Solma = new Texture2D(1, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             for (int i = 0; i < 32; i++) Solma.SetPixel(0, i, new Color(0x1A / 255f, 0x3F / 255f, 0x95 / 255f,   /* 2026-11-22 Stadyum Pop: alt sayfa #1A3F95 */ Mathf.SmoothStep(1, 0, i / 31f)));
             Solma.Apply(false, true);
+            // 2026-12-23 sayfa solması: beyaz, aşağı doğru opaklaşan şerit; rengi her sayfada kendi zemininden (Image.tintColor, AltSolma).
+            SolmaAk = new Texture2D(1, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int i = 0; i < 32; i++) SolmaAk.SetPixel(0, i, new Color(1, 1, 1, Mathf.SmoothStep(1, 0, i / 31f)));
+            SolmaAk.Apply(false, true);
             // Oyna sekmesinin zemini: USS'te gradyan yok. 2026-10-26: renk ve duraklar yön A'ya göre YayinDokulari'nda.
             Gradyan = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             YayinDokulari();
