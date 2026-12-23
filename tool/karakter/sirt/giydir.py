@@ -18,7 +18,7 @@ def _birlestir(u):
 def dinlenme(u, t):
     if not hasattr(u, '_d'): u._d = {}
     if t not in u._d:
-        W, T, U, o = _birlestir(u); V = np.concatenate([uydur(p['V'], p['cap'], t) for p in u.p]); N = normal(V, T)
+        W, T, U, o = _birlestir(u); g = 'kedi' if t in ('tavsan', 'panda') and (W.argmax(1) >= KEMIK.index('pelvis')).all() else t; V = np.concatenate([uydur(p['V'], p['cap'], g) for p in u.p]); N = normal(V, T)   # g: SirtKalip.Tablo ile aynı, bel eşyası kuyruk topunu görmez
         for p, a in zip(u.p, o):
             if p['N'] is not None: N[a:a + len(p['V'])] = p['N']
         u._d[t] = (V, N, None if u.dugum is None else uydur(u.dugum.reshape(-1, 3), None, t).reshape(u.dugum.shape))

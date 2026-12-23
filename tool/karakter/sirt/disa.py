@@ -31,7 +31,7 @@ def guvenli(N, V, T):
 def yaz(ad):
     mod, fn = ad.split('.'); u = getattr(importlib.import_module(mod), fn)(); ay = mod.startswith('ayak'); sp = mod.startswith('sapka'); u.p.sort(key=lambda p: not p.get('boya', False)); by = sum(len(p['T']) for p in u.p if p.get('boya')); W, T, U, o = giydir._birlestir(u); V = np.concatenate([p['V'] for p in u.p]); n = len(V)
     from kalip import normal
-    N = normal(V, T); caps = []; ci = np.full(n, 255, np.uint8)
+    N = normal(V, T); caps = [np.array(u.kanat['kok'], float)] if u.kanat and u.kanat.get('kok') and any(p['cap'] is not None and np.ndim(p['cap']) > 1 for p in u.p) else []; ci = np.full(n, 255, np.uint8)
     for p, a in zip(u.p, o):
         s = slice(a, a + len(p['V']))
         if p['N'] is not None: N[s] = p['N']

@@ -44,6 +44,11 @@ namespace BirdieSmash.Core
                 return k;
             }
         }
+        // Bel eşyası: her köşenin baş kemiği leğen ya da ondan sonraki yumuşak kemik (uyluk, kuyruk).
+        public bool Bel { get { bool var_ = false; for (int i = 0; i < n; i++) { int b = kemik[i * 4]; if (b < 8) return false; var_ |= b == 8; } return var_; } }
+        // Tavşan ve pandanın gövde tablosunda kuyruk topu da var; kemer, etek ve simit arkada onun üstünden dolaşıp V gibi sarkıyordu (2026-12-23).
+        // Üç maskotun gövdesi aynı ağ, kedinin tablosunda kuyruk yok: bel eşyası onu kullanır, top çeperin arasından çıkar.
+        public string Tablo(string beden) { return Bel && (beden == "tavsan" || beden == "panda") ? "kedi" : beden; }
         internal static float[] F(BinaryReader r, int n) { var a = new float[n]; for (int i = 0; i < n; i++) a[i] = r.ReadSingle(); return a; }
 
         // Bedene uydurulmuş köşeler (3n). dugumler ve mentese de aynı bedene taşınır.
