@@ -162,6 +162,27 @@ static class TekrarOlc
         Console.WriteLine("  kameraya en yakın engeller: " + string.Join(" | ", enY.OrderBy(q => q.Value).Take(9).Select(q => q.Key + " " + F(q.Value) + " m")));
         Console.WriteLine("  özneyi kesen engel (kare): " + (kesen.Count == 0 ? "yok" : string.Join(" | ", kesen.Select(q => q.Key + " " + q.Value))));
     }
+    // Vuran oyuncu ikinci çekimde kadraj kenarında yarım mı: gövdenin (±.45 m) görünen payı %8–92 arası olan ekran süresi
+    static void Yarim(List<An> L)
+    {
+        foreach (float asp in new[] { .4615f, .5622f, .75f }) foreach (var g in L.GroupBy(a => Kur(a, asp).tur).OrderBy(q => q.Key))
+        {
+            var ya = new List<float>(); var ta = new List<float>(); var yo = new List<float>(); var su = new List<float>(); var uz=new List<float>();
+            foreach (var a in g)
+            {
+                var k = Kur(a, asp); var c = k.cekim[1]; const float dt = 1 / 120f; float y = 0, tam = 0, yok = 0, s = 0, kos = 0, enk = 0;
+                for (float t = c.bas; t < c.son; t += TekrarKurgu.Hiz(k, c, t) * dt)
+                {
+                    V p, b; float tv, sx, sy; TekrarKurgu.Kamera(k, c, t, out p, out b, out tv); V me = Al(a.f, t, q => q.me);
+                    float z = TekrarKurgu.Izdus(p, b, tv, asp, me + new V(0, 1.1f, 0), out sx, out sy), h = .45f / Math.Max(.1f, z) / (tv * asp); s += dt;
+                    float pay = z < .3f ? 0 : Math.Max(0, Math.Min(1, sx + h) - Math.Max(-1, sx - h)) / (2 * h); if (pay > 0 && Math.Abs(sy) - 1.0f / z / tv > .84f) pay = 0;
+                    if (pay < .08f) { yok += dt; kos = 0; } else if (pay > .92f) { tam += dt; kos = 0; } else { y += dt; kos += dt; enk = Math.Max(enk, kos); }
+                }
+                ya.Add(y); ta.Add(tam); yo.Add(yok); su.Add(s); uz.Add(enk);
+            }
+            ya.Sort(); uz.Sort(); Console.WriteLine(F(asp) + " " + g.Key + " n" + ya.Count + " · yarım ort " + F(ya.Average()) + " %90 " + F(ya[ya.Count * 9 / 10]) + " en çok " + F(ya.Last()) + " · kesintisiz %90 " + F(uz[uz.Count*9/10]) + " · tam ort " + F(ta.Average()) + " · yok " + F(yo.Average()) + " · çekim " + F(su.Average()));
+        }
+    }
     // Maç sonu: kazananın durabileceği her yer (25 cm ızgara), iki yarı, iki çekim, üç ekran; kamera engele .12 m'den yakın olmamalı.
     static void Zafer()
     {
@@ -226,7 +247,7 @@ static class TekrarOlc
         var L = Topla(args.Length > 1 ? int.Parse(args[1]) : 12);
         Console.WriteLine("aday sayı: " + L.Count);
         foreach (var g in L.GroupBy(a => Kur(a, .462f).tur).OrderBy(g => g.Key)) { var d = g.Select(a => Kur(a, .462f).sure).ToList(); Console.WriteLine(g.Key + ": " + g.Count() + " · süre ort " + F(d.Average()) + " en çok " + F(d.Max()) + " · vuruş " + string.Join(" ", g.GroupBy(a => a.vurus).Select(q => q.Key + ":" + q.Count()))); }
-        if (args.Length < 3) { if (L.Count > 0) Denetle(L); Zafer(); }   // üçüncü bağımsız değişken: yalnız önizleme kaydı
+        if (args.Length < 3) { if (L.Count > 0) { Denetle(L); Yarim(L); } Zafer(); }   // üçüncü bağımsız değişken: yalnız önizleme kaydı
         if (args.Length > 0)
         {
             Directory.CreateDirectory(args[0]);
