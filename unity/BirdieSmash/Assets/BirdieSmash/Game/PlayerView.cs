@@ -1719,7 +1719,7 @@ namespace BirdieSmash.Game
             VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
-            FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); Bakis(o, M, dt); HizliGovde(o);
+            FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BasCekil(o, ph, basKlip); HizliGovde(o);
             // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
@@ -2916,6 +2916,17 @@ namespace BirdieSmash.Game
             if (kay.sqrMagnitude < 1e-7f) return; TaniTakip = kay.magnitude * w;
             Vector3 orta = (S.position + h0) * .5f, kutup = E.position - orta; var rot = H.rotation;
             IK(S, E, H, h0 + kay * w, kutup.sqrMagnitude > 1e-6f ? kutup : yaw.right - yaw.up); H.rotation = rot;
+        }
+
+        // Köşeli baş (Robot): üstten vuruşta kol dümdüz uzanınca ön kol kutunun sağ köşesinden 3–6 cm içeri giriyordu; dirseği döndürmek
+        // düz kolda işe yaramaz. Baş temasta vuran kola doğru KOSE_DON derece döner (topa bakış yönü de o taraf), köşe geri çekilir.
+        const float KOSE_DON = 22f;
+        void BasCekil(Athlete o, float ph, Quaternion basKlip)
+        {
+            if (hakem || kHead == null || PrefabAdi != "robot" || cur == null || !UstVurus(cur)) return;
+            float hit; if (!Match.CLIP_HIT.TryGetValue(cur, out hit)) return;
+            float w = o.sw > 0 ? 1 - Mathf.SmoothStep(0, 1, ((1 - o.sw) / Mathf.Max(.01f, o.swHiz) - .07f) / .13f) : Mathf.SmoothStep(0, 1, (ph - (hit - .16f)) / .14f); if (w < .01f) return;
+            kHead.rotation = Quaternion.Slerp(kHead.rotation, Quaternion.AngleAxis(KOSE_DON, yaw.up) * basKlip, w);
         }
 
         // Üstten vuruş kolu (yasin 13 Kas: "raket sallama gerçekçi durmuyor, anatomik olarak"). Klip şeridinde (r163

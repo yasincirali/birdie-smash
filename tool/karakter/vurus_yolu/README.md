@@ -28,3 +28,4 @@ Klipte yalnız kolun zamanı kaydıysa (`sprint/temas_ani.py`) `kaydir.py` o sat
 `takip.py` (mono, scipy) üstten vuruşların temastan sonrasını 60 fps, uzanma katmanı ve `TakipYolu` dahil oyunun kendi koduyla oynatır; top altı farklı yerdeyken elin, sapın ve ön kolun yüze en kısa uzaklığını verir.
 `python3 takip.py sonra oyuncak kedi`, eski kodla `PV=<eski PlayerView.cs> python3 takip.py once oyuncak kedi`; çizim `python3 takip_ciz.py cikti.png oyuncak smash 0 once:Önce sonra:Sonra`.
 23 Aralık: smaçta el 4 cm, sap 10 cm yüzün içindeydi; şimdi 11 modelde el en az 6 cm, sap 12 cm uzakta (Güçlü ve Tüycük'te 16 cm'den çok).
+Robot'un köşeli başı temasta vuran kola 22° döner (`BasCekil`); ön kol kutunun köşesine 3–6 cm giriyordu, şimdi 2,5 cm'den uzakta (top tam raketteyken baş arkasında 3 cm kalıyor).
