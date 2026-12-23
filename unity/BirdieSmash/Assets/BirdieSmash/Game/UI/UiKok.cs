@@ -1443,7 +1443,7 @@ namespace BirdieSmash.Game
         // düğmeyi (dugme/cta/karo/cip/dokunulur) bulur; parmak 50 ms içinde 10 birimden fazla kaymadıysa (kaydırma değil) ses +
         // titreşim hemen, daha kısa dokunuşta kalkış anında (Clickable'dan önce). Ardından gelen Tik aynı basış için sessiz kalır
         // (çift ses yok). Kaydırmaya dönen basış sessiz; klavye/ekran okuyucu yolu Tik'te eskisi gibi çalar.
-        VisualElement basEl; Vector2 basP; float basT = -1, basCaldiT = -10; bool basCaldi; int basPid = -1;
+        VisualElement basEl; Vector2 basP; float basT = -1; bool basCaldi; int basPid = -1;
         static VisualElement Basilir(VisualElement e)
         {
             for (; e != null; e = e.parent)
@@ -1459,20 +1459,22 @@ namespace BirdieSmash.Game
         {
             kok.RegisterCallback<PointerDownEvent>(e =>
             {
+                root.sfx.DokunusBasla();
                 basEl = Basilir(e.target as VisualElement); basCaldi = false; basP = e.position; basT = Time.unscaledTime; basPid = e.pointerId;
                 if (basEl == null) return; var el = basEl;
                 kok.schedule.Execute(() => { if (basEl == el && !basCaldi && basPid >= 0) BasisCal(); }).StartingIn(50);
             }, TrickleDown.TrickleDown);
             kok.RegisterCallback<PointerMoveEvent>(e => { if (basEl != null && !basCaldi && e.pointerId == basPid && ((Vector2)e.position - basP).sqrMagnitude > 100f) basEl = null; }, TrickleDown.TrickleDown);
-            kok.RegisterCallback<PointerUpEvent>(e => { if (basEl != null && !basCaldi && e.pointerId == basPid) BasisCal(); basPid = -1; }, TrickleDown.TrickleDown);
-            kok.RegisterCallback<PointerCancelEvent>(e => { basEl = null; basPid = -1; }, TrickleDown.TrickleDown);
+            kok.RegisterCallback<PointerUpEvent>(e => { if (basEl != null && !basCaldi && e.pointerId == basPid) BasisCal(); basPid = -1; root.sfx.DokunusBitti(); }, TrickleDown.TrickleDown);
+            kok.RegisterCallback<PointerCancelEvent>(e => { basEl = null; basPid = -1; root.sfx.DokunusBitti(); }, TrickleDown.TrickleDown);
         }
-        // Basışta çalan ses bu eylemin sesiydi: bir kez true döner (sonraki eylem yine kendi sesini çalar).
-        bool BasisCaldi() { if (Time.unscaledTime - basCaldiT >= .8f) return false; basCaldiT = -10; return true; }
+        // Bu dokunuş sesini ve titreşimini basışta verdi mi. 2026-12-23: soran tüketmez ve basılı tutma süresi önemsizdir; yeni dokunuşta sıfırlanır
+        // (Sfx.DokunusBasla). Eskiden Tik işareti tüketiyor, ardından gelen SekmeAc/Geri ikinci sesi çalıyordu.
+        bool BasisCaldi() { return basCaldi && root.sfx.DokunusAcik || root.sfx.DokunusCaldi; }
         void BasisCal()
         {
-            basCaldi = true; basCaldiT = Time.unscaledTime; tikKare = Time.frameCount;
-            string tur = UiSesTuru(basEl); root.sfx.UiSes(tur); Yerel.Hap(tur == "bas" ? "hit" : "tick");
+            basCaldi = true; tikKare = Time.frameCount;
+            string tur = UiSesTuru(basEl); if (tur != null) root.sfx.UiSes(tur); Yerel.Hap(tur == "bas" || basEl.ClassListContains("dugme--birincil") ? "hit" : "tick");
         }
         // 2026-11-22 (yasin "tüm butonlarda tatmin edici ses"): ses türü öğenin sınıfından (Sfx.UiSes); öğesiz çağrılar pop çalar.
         // Birincil düğme "hit" titreşimi (14 ms), gerisi "tick": göz ve elin en çok bastığı yer en dolgun karşılığı alır.
@@ -1480,11 +1482,18 @@ namespace BirdieSmash.Game
         {
             if (Time.frameCount == tikKare) return; tikKare = Time.frameCount;
             if (BasisCaldi()) return;   // bu basışın sesi basışta çaldı (BasisSesiKur)
-            tur = tur ?? UiSesTuru(e); root.sfx.UiSes(tur); Yerel.Hap(tur == "bas" ? "hit" : "tick");
+            tur = tur ?? UiSesTuru(e); if (tur != null) root.sfx.UiSes(tur); Yerel.Hap(tur == "bas" ? "hit" : "tick");
         }
+        const string SES_AL = "ses-al", SES_ODUL = "ses-odul", SES_KENDI = "ses-kendi";   // yalnız işaret, USS'te kuralı yok
+        static VisualElement Sesli(VisualElement d, string ses) { if (d != null) d.AddToClassList(ses); return d; }
         string UiSesTuru(VisualElement e)
         {
             if (e == null) return "pop";
+            // 2026-12-23 tek ses: satın alma/kaydetme düğmesi basışta doğrudan satın alma sesini çalar (önce tıklama, sonra alım çalıyordu);
+            // null = eylem kendi örneğini çalar (raket sesi, düğme sesi önizlemesi), basış yalnız titreşir.
+            if (e.ClassListContains(SES_AL)) return root.sfx.UiAlVar ? "al" : null;
+            if (e.ClassListContains(SES_ODUL)) return "odul";
+            if (e.ClassListContains(SES_KENDI)) return null;
             if (e.ClassListContains("sekme")) return "sekme";
             if (e.ClassListContains("geri-dugme") || e.ClassListContains("kapat-dugme")) return "geri";
             if (e.ClassListContains("dugme--birincil")) return "bas";

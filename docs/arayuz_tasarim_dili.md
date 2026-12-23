@@ -238,6 +238,9 @@ gezinme ve açılır panel, Brawl Stars iri simge ve bölmeli yerleşim, Apple H
    oyun içi vuruşların altında. Yeni dokunulur öğe kendi sesini bu listeden alır, yeni bip yazılmaz.
    23 Aralık 2026 (yasin "bu ikiliyi kullanalım durumlara göre"): varsayılan paket iki hazır sesten çalar. Button 1 = düğme, sekme, geri,
    anahtar, kilit; Button 14 = birincil düğme, satın alma, ödül. Dosyalar depoda durmaz (lisans), derlemede `UI_SES_PAKETI` sırrından açılır.
+   23 Aralık 2026 (yasin "bazen çift ses çıkarıyor"): **bir dokunuş, bir ses.** Parmak değince ilk çalan ses kalır, aynı dokunuştan gelen
+   sayfa/giyme/kapatma sesi susar (`Sfx.DokunusBasla`). Satın alma ve kaydetme düğmesi `ses-al`, ödül düğmesi `ses-odul`, kendi örneğini
+   çalan (raket seçimi, düğme sesi önizlemesi) `ses-kendi` sınıfını alır. Denetim: `ekran/kisa-tektik-*` ve `ekran/kisa-tektikb-*` turu, çift ses 0.
 6. **Basılabilir her şey tıknaz** (22 Kasım 2026 Stadyum Pop, §8). Düğme, çip, ikon düğmesi ve sekme: 2 pt mürekkep kontur,
    alt kenar 4 pt (birincil 5, büyük Oyna 6); basınca 1–2 pt aşağı oturur. Birincil sarı dolgu + mürekkep yazı, ikincil
    lacivert-mavi + beyaz yazı. Kart konturusuz kalır: basılabilir olanla olmayan biçimden ayrılır.

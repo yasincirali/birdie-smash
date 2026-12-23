@@ -1,0 +1,128 @@
+// Tek tıklama sesi denetimi (2026-12-23, yasin: "menüde tıklamalar bazen çift ses çıkarıyor"). `ekran/kisa-tektik-*` dalı → `-bskip tektik` (ilk iki
+// geçiş), `ekran/kisa-tektikb-*` → `-bskip tektikb` (son üçü); ikisi yan yana koşar, tek turda iş sınırını aşıyor.
+// Kural: bir dokunuş, bir menü sesi. Her sayfada basılabilir her öğe açılır, gerçek işaretçi olayıyla (UI Toolkit seçimi, Clickable) basılır ve
+// dokunuş başından kalkıştan 0,35 sn sonrasına kadar çalan sesler sayılır (Sfx.Izle). Beş geçiş: kısa basış, uzun basış (1 sn), menü üç kez
+// yeniden kurulduktan sonra, maçtan dönünce, "Düğme sesi" başka pakette. Ödül sesi pencereden sonra çalarsa ayrı yazılır, çift sayılmaz.
+// Çıktı rapor.txt: "tektik <geçiş> <sayfa> | <düğme> | <ses sayısı> | <sesler> | sonra <sesler>" ve geçiş başına bir özet satırı.
+// GEÇTİ/GEÇMEDİ son satırdadır. 0 ses de yazılır (kendi örneğini çalanlar dışında hata sayılmaz, listelenir). Yalnız -bsekran ile çalışır.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.UIElements;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class UiKok
+    {
+        // Şu an görünen (kaydırınca görünecekler dahil) basılabilir öğeler, üstteki katmandan.
+        public List<VisualElement> TekTikOge()
+        {
+            var l = new List<VisualElement>();
+            kok.Query<VisualElement>().ForEach(e =>
+            {
+                if (Basilir(e) != e || e.panel == null || e.layout.width < 2) return;
+                for (var p = e; p != null && p != kok; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility != Visibility.Visible) return;
+                l.Add(e);
+            });
+            return l;
+        }
+        public static VisualElement TekTikBul(VisualElement e) { return Basilir(e); }
+        // Önceki basışın açtığı kutlama ve sayfalar bir sonrakini örtmesin.
+        public void TekTikTemizle()
+        {
+            SeviyeAniKapat(); kok.Query<VisualElement>(null, "seviye-ani").ForEach(v => v.RemoveFromHierarchy()); gez.Kok(); rekAcik = false;
+        }
+    }
+
+    public partial class EkranTuru
+    {
+        readonly List<string> ttSes = new List<string>(); int ttBasilan, ttCift, ttSessiz, ttUlasmadi;
+        static string TtAd(VisualElement e)
+        {
+            string s = ""; e.Query<TextElement>().ForEach(t => { if (s.Length < 40 && !string.IsNullOrEmpty(t.text)) s += (s == "" ? "" : " / ") + t.text; });
+            if (s.Length > 48) s = s.Substring(0, 48); return s.Replace('\n', ' ').Replace('|', '/') + " [" + string.Join(".", e.GetClasses()) + "]";
+        }
+        static void TtGonder(IPanel p, EventType t, Vector2 yer)
+        {
+            var o = new Event { type = t, mousePosition = yer, button = 0, clickCount = 1 };
+            if (t == EventType.MouseDown) using (var e = PointerDownEvent.GetPooled(o)) p.visualTree.SendEvent(e);
+            else using (var e = PointerUpEvent.GetPooled(o)) p.visualTree.SendEvent(e);
+        }
+        static bool TtNokta(VisualElement e, out Vector2 yer)
+        {
+            var b = e.worldBound; var ek = e.panel.visualTree.worldBound; yer = b.center;
+            foreach (var k in new[] { new Vector2(.5f, .5f), new Vector2(.5f, .2f), new Vector2(.2f, .5f), new Vector2(.8f, .5f), new Vector2(.5f, .8f), new Vector2(.1f, .1f) })
+            {
+                var y = new Vector2(b.x + b.width * k.x, b.y + b.height * k.y); if (!ek.Contains(y)) continue;
+                if (UiKok.TekTikBul(e.panel.Pick(y)) == e) { yer = y; return true; }
+            }
+            return false;
+        }
+        void TtSifirla()
+        {
+            if (root.ekran != Ekran.Menu) root.AnaMenu();
+            Ayar.gear.eko.tuy = 90000; Ayar.ses = true; Ayar.reduceSecim = false; Ayar.SistemOku(); root.ui.TekTikTemizle();
+        }
+        IEnumerator TekTikGecis(string gecis, float basili, int paket, Action<string> once)
+        {
+            var u = root.ui; int b0 = ttBasilan, c0 = ttCift, s0 = ttSessiz, y0 = ttUlasmadi;
+            var sayfalar = new (string ad, Action ac)[] {
+                ("Oyna", () => u.SekmeAc(Sekme.Oyna)), ("Kariyer", () => u.SekmeAc(Sekme.Kariyer)), ("Dolap", () => u.SekmeAc(Sekme.Soyunma)), ("Atolye", () => u.SekmeAc(Sekme.Atolye)), ("Profil", () => u.SekmeAc(Sekme.Profil)),
+                ("Ayarlar", u.AyarlarAc), ("Lisans", u.LisansAc), ("Dukkan", u.DukkanAc), ("Hizli", u.HizliMacAc), ("MacKart", () => { u.SekmeAc(Sekme.Kariyer); u.MacKartAc(0); }), ("Gunluk", u.GunlukAc), ("Antrenman", u.AntrenmanAc),
+                ("Dril", () => u.DrilKartAc("aldat")), ("Gelisim", u.GelisimAc), ("Seviye", u.SeviyeYoluAc), ("Arkadas", u.ArkadasAc), ("Hareket", u.HareketSecAc), ("Kupa", u.KupaVitrinAc), ("DigerModlar", u.DigerModlarAc),
+                ("Defter", u.DefterAc), ("Sonsuz", u.SonsuzAc), ("Raket", () => { u.SekmeAc(Sekme.Atolye); u.YuvaAc("raket"); }), ("OyuncuSec", u.OyuncuSecAc) };
+            foreach (var sf in sayfalar)
+            {
+                var gorulen = new HashSet<string>(); int n = 1;
+                for (int i = 0; i < n; i++)
+                {
+                    if (Time.realtimeSinceStartup > ttSon) { rap.AppendLine("tektik_eksik " + gecis + " " + sf.ad + " · süre bitti, " + i + "/" + n); yield break; }
+                    TtSifirla(); Ayar.dugmeSes = paket; if (once != null) once(sf.ad);
+                    string hata = null; try { u.SekmeAc(Sekme.Oyna); sf.ac(); } catch (Exception x) { hata = x.Message; }
+                    if (hata != null) { rap.AppendLine("tektik_eksik " + gecis + " " + sf.ad + " · açılmadı: " + hata); break; }
+                    yield return Bekle(4); yield return new WaitForSecondsRealtime(.3f);   // sayfa kayması bitsin, açılış sesi pencereye girmesin
+                    var l = u.TekTikOge(); n = l.Count; if (i >= n) break; var e = l[i];
+                    // Alt sekmeler her sayfada aynı beş öğe: yalnız sekme sayfalarında basılır. Aynı ad+sınıf bir sayfada iki kez basılmaz.
+                    string ad = TtAd(e); if (e.ClassListContains("sekme") && sf.ad != "Oyna" && sf.ad != "Dolap" && sf.ad != "Ayarlar" || !gorulen.Add(ad)) continue;
+                    var sv = e.GetFirstAncestorOfType<ScrollView>(); if (sv != null) { sv.ScrollTo(e); yield return Bekle(3); }
+                    Vector2 yer; bool var_ = e.panel != null && TtNokta(e, out yer); if (!var_) { ttUlasmadi++; rap.AppendLine("tektik_ulasilmadi " + gecis + " " + sf.ad + " | " + ad); continue; }
+                    TtNokta(e, out yer); var p = e.panel; ttSes.Clear(); ttBasilan++;
+                    TtGonder(p, EventType.MouseDown, yer); float t0 = Time.realtimeSinceStartup;
+                    do yield return null; while (Time.realtimeSinceStartup - t0 < basili);
+                    TtGonder(p, EventType.MouseUp, yer); t0 = Time.realtimeSinceStartup;
+                    do yield return null; while (Time.realtimeSinceStartup - t0 < .3f);
+                    int say = ttSes.Count; string ilk = string.Join("+", ttSes); t0 = Time.realtimeSinceStartup;
+                    do yield return null; while (Time.realtimeSinceStartup - t0 < .35f);
+                    string sonra = ttSes.Count > say ? string.Join("+", ttSes.GetRange(say, ttSes.Count - say)) : "-";
+                    if (say > 1) ttCift++; if (say == 0) ttSessiz++;
+                    rap.AppendLine("tektik " + gecis + " " + sf.ad + " | " + ad + " | " + say + " | " + (ilk == "" ? "-" : ilk) + " | sonra " + sonra);
+                }
+                File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            }
+            rap.AppendLine("tektik_ozet " + gecis + " · basılan " + (ttBasilan - b0) + " · çift ses " + (ttCift - c0) + " · sessiz " + (ttSessiz - s0) + " · ulaşılamayan " + (ttUlasmadi - y0) + " · t=" + Time.realtimeSinceStartup.ToString("F0"));
+        }
+        float ttSon;
+        IEnumerator TekTikTuru(bool ikinci)
+        {
+            ttSon = Time.realtimeSinceStartup + 3300; Sfx.Izle = s => ttSes.Add(s);
+            Ayar.antrenman = true; Ayar.wins = 5; root.AnaMenu(); root.ui.Kirlet(); yield return Bekle(60);
+            rap.AppendLine("tektik_bilgi " + Sfx.UiTani + " · " + Screen.width + "x" + Screen.height);
+            if (!ikinci) { yield return TekTikGecis("kisa", .08f, 0, null); yield return TekTikGecis("uzun", 1f, 0, null); }
+            else yield return TekTikIkinci();
+            Sfx.Izle = null;
+            rap.AppendLine("tektik_sonuc " + (ttCift == 0 && ttBasilan > 0 ? "GEÇTİ" : "GEÇMEDİ") + " · basılan " + ttBasilan + " · çift ses " + ttCift + " · sessiz " + ttSessiz + " · ulaşılamayan " + ttUlasmadi);
+        }
+        IEnumerator TekTikIkinci()
+        {
+            for (int i = 0; i < 3; i++) { root.ui.Kirlet(); foreach (Sekme s in Enum.GetValues(typeof(Sekme))) { root.ui.SekmeAc(s); yield return Bekle(5); } }
+            yield return TekTikGecis("yeniden", .08f, 0, null);
+            TtSifirla(); root.StartMatch(false, false, false); yield return Bekle(60); root.AnaMenu(); yield return Bekle(10);
+            // Maç kazanıp dönmüş gibi: Kariyer açılışındaki yeni basamak kutlaması her basışta beklesin.
+            yield return TekTikGecis("mac_donusu", .08f, 0, sf => { PlayerPrefs.SetInt("tuytop_kariyer_gorulen", 0); root.ui.Kirlet(); });
+            yield return TekTikGecis("ahsap", .08f, 1, null);
+        }
+    }
+}
