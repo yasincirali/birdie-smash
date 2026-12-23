@@ -91,6 +91,8 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-rekabetboy-*) KIP="-bskip rekabetboy";; esac   # 2026-12-23: Oyna sahnesi on üç boyda (EkranTuruRekabet.cs)
           # 2026-12-17: kordaj turu 8 faz (takip üç kamerada + halka), 3300 sn sınırına dayanıyordu; sınır 4200 sn.
           case "$GITHUB_REF_NAME" in ekran/kisa-yuzurun-*) KIP="-bskip yuzurun";; esac   # 2026-12-22: bıyık, sakal, gözlük, boya (EkranTuruYuzUrun.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-kolbel-*) KIP="-bskip kolbel";; esac   # 2026-12-23: kol ve bel eşyaları (EkranTuruSirt.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-ayk-*) KIP="-bskip ayk";; esac   # 2026-12-23: ayakkabılar (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-sirt-*) KIP="-bskip sirt";; esac   # 2026-12-22: pelerin, kanat, sırt eşyaları (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-anatomi-*) KIP="-bskip anatomi";; esac   # 2026-12-22: uçlar, boyunlar, ayakkabılar (EkranTuruAnatomi.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-hiz-*) KIP="-bskip hiz";; esac   # 2026-12-23: hız denetimi (EkranTuruHiz.cs, docs/performans.md)
