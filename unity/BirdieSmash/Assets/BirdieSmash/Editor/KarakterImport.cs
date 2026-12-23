@@ -43,7 +43,7 @@ namespace BirdieSmash.EditorTools
         // 30 (2026-12-23, forma desenleri): forma ağları UV2'de yeni desen yerleşimini taşır (SprintUv, MaskotUv); sırt biyesi oy_govde'nin son alt ağıdır (BiyeUv).
         // 31 (2026-12-23): tuycuk.fbx okunabilir (16–19 ve 30 aynı akşamın paketleri: bilek, forma sırtı, göz kapağı, ağız, forma deseni; 20–22 deneme
         // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
-        public override uint GetVersion() { return 31; }
+        public override uint GetVersion() { return 62; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
