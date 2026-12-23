@@ -2,6 +2,7 @@
 
 Birdie Smash oyuncu figürleri şu açık lisanslı içeriklerden üretilir. Sprite'lar bu modellerden render edilmiştir.
 
+- **Menü müziği (2026-12-22)**: "Touch of Funk" by JMHBM (Johnathon M. Horner, Beat Mekanik). Kaynak / Source: Free Music Archive, freemusicarchive.org/music/beat-mekanik/single/touch-of-funk. Lisans / Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), creativecommons.org/licenses/by/4.0. Döngü olması için kesildi, ses düzeyi ayarlandı / Edited to loop, level adjusted. `Resources/ses/menu_muzik.wav`.
 - **Oyuncak 3B**: MakeHuman veri dosyaları (taban ağ, hedefler, iskelet ağırlıkları; makehumancommunity.org), CC0 1.0, atıf gerekmez. Kıyafet, yüz, saç, ayakkabı ve bantlar Birdie Smash'in kendi geometrisidir (2026-10-26). 2026-10-27 oyuncak oranı: yüz aynı paketteki 'child' yaş hedefleriyle karışır (yine MakeHuman CC0); oran dönüşümü kendi kodumuz, yeni kaynak yok. Önceki sürüm KayKit Character Pack: Adventurers 1.0 (Kay Lousberg, CC0 1.0) arşivde, oyunda kullanılmıyor.
 - **Gerçekçi (Rocketbox)**: Microsoft Rocketbox Avatar Library, Sports_Male_02 (oyun; kıyafet dokusu Birdie Smash'in badminton boyaması, 2026-10-26) ve Sports_Male_04 (HTML sprite). MIT License, aşağıdaki metin.
   2026-10-27 aksesuarları (`tool/karakter/rocketbox_aksesuar.py`, `rocketbox_kit.py`): şort ve beş ayakkabı modeli aynı paketin ağından türetilmiş parçalar (MIT, aynı metin); kafa bandı, bileklik, bilekli ayakkabı yakalığı ve forma kumaş desenleri (`rocketbox_forma_*.jpg`) Birdie Smash'in kendi bpy/numpy üretimi. Yeni üçüncü taraf kaynak yok.

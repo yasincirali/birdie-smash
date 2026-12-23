@@ -29,7 +29,7 @@ namespace BirdieSmash.Game
         // sacAks (2026-11-14): saç biçimi baş çerçevesine takılan hazır ağ (karakter.json sac_model[].aks); şapka takılıyken çağıran
         // null verir (saç şapkanın altında kısa kesime döner, PlayerView.Varyant). Saç ve yüz ağlarında SAC_YER rengindeki alt ağ
         // oyuncunun saç rengini alır (SacBoya).
-        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null, System.Action<Transform, Transform> oturt = null, System.Func<Transform, Transform> sapkaYer = null)
+        public static Transform Kur(Transform model, Transform kafa, Vector3 dikey, PlayerView.BantMeta bant, string sapka, string yuz, Color forma, Color? sac, string sacAks = null, string hayvan = null, System.Action<Transform> yeniSac = null, string biyik = null, string sacId = null, float yuzGeri = 0, string tip = null, System.Action<Transform, Transform> oturt = null, System.Func<Transform, Transform> sapkaYer = null, string prefab = null)
         {
             if (model == null || kafa == null || (!Var(sapka) && !Var(yuz) && !Var(biyik) && !Var(sacAks) && !Var(hayvan) && yeniSac == null)) return null;
             Transform bas = null, goz = null;
@@ -83,9 +83,16 @@ namespace BirdieSmash.Game
             var yc = Var(hayvan) ? yk : cpk; if (yuzGeri != 0) { yc = new GameObject("yuz_geri").transform; yc.SetParent(Var(hayvan) ? yk : cpk, false); yc.localPosition = new Vector3(0, 0, -yuzGeri); }
             // Uzun tipin ağzı daha aşağıda ve önde (2026-12-22, tool/karakter/court_pop ile dört tipte çizilip ölçüldü): bıyık yanakta kalmasın.
             var bc = yc; if (tip == "uzun" && !Var(hayvan)) { bc = new GameObject("biyik_yer").transform; bc.SetParent(yc, false); bc.localPosition = new Vector3(0, -.16f, .05f); }
-            if (Var(biyik) && !BiyikOrter(yuz)) Yuz(biyik.StartsWith("cp_") ? bc : yk, biyik, forma, on > 1);
-            if (Var(yuz)) Yuz(yuz.StartsWith("cp_") ? yc : yk, yuz, forma, on > 1);   // elipsoit oranı yalnız Oyuncak'larda: tombul yüz, öne çıkan dudak
+            // 2026-12-22 yenilenen yüz ürünleri (YuzAg): kendi yerini ve bedene uyumunu taşır; çerçevenin eşit olmayan ölçeği dışında, ortak kökte.
+            Transform ortak = null; System.Func<string, bool> yeniYuz = id =>
+            {
+                if (!YuzAg.Var(id)) return false; if (ortak == null) { ortak = new GameObject("aksesuarlar").transform; ortak.SetParent(kafa, false); }
+                return YuzAg.Kur(model, kafa, ortak, ileri, dikey, id, Var(hayvan) ? null : prefab, forma, sac, yk);
+            };
+            if (Var(biyik) && !BiyikOrter(yuz) && !yeniYuz(biyik)) Yuz(biyik.StartsWith("cp_") ? bc : yk, biyik, forma, on > 1);
+            if (Var(yuz) && !yeniYuz(yuz)) Yuz(yuz.StartsWith("cp_") ? yc : yk, yuz, forma, on > 1);   // elipsoit oranı yalnız Oyuncak'larda: tombul yüz, öne çıkan dudak
             if (sac.HasValue) SacBoya(kok, sac.Value);
+            if (ortak != null) { kok.SetParent(ortak, false); kok = ortak; }
             foreach (var rd in kok.GetComponentsInChildren<Renderer>()) rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             return kok;
         }
@@ -639,6 +646,14 @@ namespace BirdieSmash.Game
                     var c = new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte()); int tn = r.ReadUInt16(); var t = new int[tn * 3];
                     for (int i = 0; i < t.Length; i++) t[i] = r.ReadUInt16();
                     tris.Add(t); mats[a] = Mat(c, .2f);
+                }
+                // Yazım sırasında karşılıklı yüzleri birbirini götüren köşede normal sıfır kalıyor (paten, kanvas, roket; 2026-12-23, r836). Işıkta tanımsız
+                // renk veriyor, parlama süzgeci onu yayınca ayağın çevresi simsiyah bir leke oluyordu: normal, köşenin yüzlerinden kurulur.
+                for (int i = 0; i < n; i++)
+                {
+                    if (nr[i].sqrMagnitude > 1e-6f) continue; Vector3 en = Vector3.zero;
+                    foreach (var t in tris) for (int j = 0; j < t.Length; j += 3) if (t[j] == i || t[j + 1] == i || t[j + 2] == i) { var y = Vector3.Cross(v[t[j + 1]] - v[t[j]], v[t[j + 2]] - v[t[j]]); if (y.sqrMagnitude > en.sqrMagnitude) en = y; }
+                    float b0 = en.magnitude; nr[i] = b0 > 0 ? en / b0 : Vector3.up;   // en büyük yüz: ortalama yine sıfırlanırdı
                 }
                 // iki yüz: pelerinler tek düzlem, şapka içi de görünür olabilir (IkiYuz ile aynı kural, alt ağ başına). Ayakkabı (tur 4) kapalı
                 // hacimdir ve sarımı dışa bakar (ayakkabi.py): tek yüz, yarı üçgen. Bilek çevresinde y .55'i aşan ağ konçludur: Ayak baldıra bağlar.
