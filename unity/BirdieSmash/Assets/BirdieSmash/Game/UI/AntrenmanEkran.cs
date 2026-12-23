@@ -303,7 +303,7 @@ namespace BirdieSmash.Game
             var cift = new VisualElement(); cift.AddToClassList("av-cift"); cift.pickingMode = PickingMode.Ignore; rk.Add(cift);
             var ben = new VisualElement(); ben.AddToClassList("serit-av"); ben.style.backgroundColor = Kit.Hex(Ayar.FORMA); BenAvatar(ben, 16); cift.Add(ben);
             var rav = new VisualElement(); rav.AddToClassList("serit-av"); rav.AddToClassList("serit-av--rakip"); rav.style.backgroundColor = PlayerView.RakipForma(st); RakipAvatarIc(rav, st, 16, 13); cift.Add(rav);
-            { var rkY = Yazi(L.T("Rakip") + " " + st.isim + " · " + L.T(st.ad) + " · " + L.T("{0} sayı", b.uzunluk), 14, "soluk"); rkY.style.whiteSpace = WhiteSpace.Normal; rkY.style.flexShrink = 1; rk.Add(rkY); }
+            { var rkY = Yazi(L.T("Rakip") + " " + st.isim + " · " + L.T(st.ad) + " · " + L.T("{0} sayı", b.uzunluk), 14, "soluk"); rkY.style.whiteSpace = WhiteSpace.Normal; rkY.style.flexShrink = 1; rkY.style.flexGrow = 1; rk.Add(rkY); }   // 2026-12-24: kutu yazı kadar dardı, yuvarlamada son sözcük alttaki görev satırının üstüne düşüyordu (r950 "5 / sayı"); satırın kalanını kaplar
             // 2026-12-03 inceleme (fikir 07:06 #1): basamak görevi kartta yoktu; kayıpta da yıldız veren tek hedef, oyuncu ne yapacağını
             // bilmeden oynuyordu (geçilen basamağa dönülmez, kaçan yıldız geri gelmez). Kariyer kartının yıldız satırı kalıbı; "Kaybetmek
             // geri düşürmez" satırı göreve bağlandı ("kaybetsen de sayılır"), satır sayısı aynı.

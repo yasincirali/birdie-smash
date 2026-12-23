@@ -78,7 +78,7 @@ namespace BirdieSmash.Game
                 {
                     ui.SekmeAc(Sekme.Profil); Ayar.gear.renk = rk; Ayar.GearHesap(); ui.SekmeAc(Sekme.Oyna); bool ok = false; string s = "";
                     for (int i = 0; i < 40 && !ok; i++) { yield return new WaitForSecondsRealtime(.2f); s = ui.PortreDenetim(st, "serit-av--rakip", out ok); }
-                    kTop++; if (ok) kAyni++; rap.AppendLine("portre kart · şampiyon " + (n + 1) + " " + st.isim + " · formam " + rk + " · " + s + (ok ? "" : " FARK")); af.TaniDt = 0; yield return Bekle(3); yield return Cek("pt_s" + (n + 1) + "_" + rk); af.TaniDt = -1;
+                    kTop++; if (ok) kAyni++; rap.AppendLine("portre kart · şampiyon " + (n + 1) + " " + st.isim + " · formam " + rk + " · " + s + (ok ? "" : " FARK")); af.TaniDt = 0; yield return Bekle(3); yield return Cek("pt_s" + (n + 1) + "_" + rk); int tn; rap.AppendLine(ui.TasmaDenetimi("pt_s" + (n + 1) + "_" + rk, out tn)); af.TaniDt = -1;
                 }
             }
             foreach (int g in Enumerable.Range(0, kn).Where(g => { var st = KariyerVeri.Rakip(g); Ayar.gear.renk = "mavi"; Ayar.GearHesap(); var a = PlayerView.Rakip(st, Color.white); return Match.OpRenk(st, Ayar.FORMA) != st.renk || PlayerView.ModelAd(a) != "oyuncak" && Aksesuar.Var(a.sapka); }).Take(4).ToList())
