@@ -64,20 +64,22 @@ namespace BirdieSmash.Game
         // Her ürün tek başına takılı figürün üçgeni (yakın ve uzak ağ) ve kurulum süresi. Çizim yok, sayım. En ağır ürünler takım olur.
         IEnumerator HzUrunler(Dictionary<string, string> enAgir)
         {
-            var kok = new GameObject("hz_urun"); kok.transform.position = new Vector3(0, -700, 0); long top = 0; double kurTop = 0, kurEn = 0; int n = 0; string kurAd = ""; var kur2 = new List<double>(); var kurL = new List<KeyValuePair<double, string>>(); var sw = new System.Diagnostics.Stopwatch();
+            var kok = new GameObject("hz_urun"); kok.transform.position = new Vector3(0, -700, 0); long top = 0; double kurTop = 0, kurEn = 0, yukTop = 0; int n = 0; string kurAd = ""; var kur2 = new List<double>(); var kurL = new List<KeyValuePair<double, string>>(); var sw = new System.Diagnostics.Stopwatch();
             foreach (var kat in HZ_KAT)
             {
                 long enk = -1; foreach (var o in Kozmetik.Liste(kat))
                 {
                     adim = "urun " + kat + " " + o.id; var g = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = Kozmetik.Varsayilan(Kozmetik.TIP) }; HzTak(g, kat, o.id);
-                    var go = new GameObject("u"); go.transform.SetParent(kok.transform, false); sw.Restart(); var pv = PlayerView.Build(go.transform, "oyuncak", false, g.forma, false, g); double ms = sw.Elapsed.TotalMilliseconds; yield return null;
+                    var go = new GameObject("u"); go.transform.SetParent(kok.transform, false);
+                    sw.Restart(); foreach (var da in new[] { "karakter/sirt_" + o.id, "karakter/sirt_" + o.id + "_n" }) Resources.Load<Texture2D>(da); Resources.Load<TextAsset>("karakter/aks/" + o.id); double yuk = sw.Elapsed.TotalMilliseconds; yukTop += yuk;   // dosya payı ayrı
+                    sw.Restart(); var pv = PlayerView.Build(go.transform, "oyuncak", false, g.forma, false, g); double ms = sw.Elapsed.TotalMilliseconds + yuk; yield return null;
                     if (n % 6 == 0) { var g2 = new GameObject("u2"); g2.transform.SetParent(kok.transform, false); sw.Restart(); PlayerView.Build(g2.transform, "oyuncak", false, g.forma, false, g); kur2.Add(sw.Elapsed.TotalMilliseconds); Destroy(g2); }   // ikinci kurulum: dosya ve doku yüklenmişken kalan iş
                     long yakin = HzFigur(pv); pv.Uzak(true); long uzak = HzFigur(pv); Hz("urun." + kat + "." + o.id, yakin, "adet"); Hz("urunuzak." + kat + "." + o.id, uzak, "adet"); top += yakin; n++; kurTop += ms; kurL.Add(new KeyValuePair<double, string>(ms, kat + "." + o.id)); if (ms > kurEn) { kurEn = ms; kurAd = kat + "." + o.id; }
                     if (yakin > enk) { enk = yakin; enAgir[kat] = o.id; }
                     Destroy(go); if (n % 25 == 0) { yield return Resources.UnloadUnusedAssets(); HzYaz(); }
                 }
             }
-            Destroy(kok); Hz("urun_sayisi", n, "adet"); Hz("urun_kurulum_ort", kurTop / System.Math.Max(1, n), "ms"); Hz("urun_kurulum_en", kurEn, "ms"); kur2.Sort(); Hz("urun_kurulum_ikinci", kur2.Count > 0 ? kur2[kur2.Count / 2] : 0, "ms"); kurL.Sort((a, b) => b.Key.CompareTo(a.Key)); string yv = ""; for (int i = 0; i < 8 && i < kurL.Count; i++) yv += " " + kurL[i].Value + "=" + kurL[i].Key.ToString("0"); rap.AppendLine("hiz_bilgi en yavaş kurulan ürünler (ms, ilk kez)" + yv); yield return Resources.UnloadUnusedAssets();
+            Destroy(kok); Hz("urun_sayisi", n, "adet"); Hz("urun_kurulum_ort", kurTop / System.Math.Max(1, n), "ms"); Hz("urun_kurulum_en", kurEn, "ms"); kur2.Sort(); Hz("urun_yukleme_ort", yukTop / System.Math.Max(1, n), "ms"); Hz("urun_kurulum_ikinci", kur2.Count > 0 ? kur2[kur2.Count / 2] : 0, "ms"); kurL.Sort((a, b) => b.Key.CompareTo(a.Key)); string yv = ""; for (int i = 0; i < 8 && i < kurL.Count; i++) yv += " " + kurL[i].Value + "=" + kurL[i].Key.ToString("0"); rap.AppendLine("hiz_bilgi en yavaş kurulan ürünler (ms, ilk kez)" + yv); yield return Resources.UnloadUnusedAssets();
         }
         IEnumerator HzSayfalar(string on)
         {
@@ -137,6 +139,8 @@ namespace BirdieSmash.Game
             // En ağır takım: her bölümün en çok üçgenli ürünü birlikte, senin oyuncunda. Oyuncunun kurabileceği en kötü hâl.
             adim = "agir"; string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ); Ayar.model = "oyuncak"; string ad = ""; foreach (var k in agir) { Ayar.KOZ[k.Key] = k.Value; ad += " " + k.Key + "=" + k.Value; } rap.AppendLine("hiz_bilgi en ağır takım" + ad); root.ModelDegisti();
             SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) Hz("agir.figur", HzFigur(pv), "adet"); yield return HzOlc("agir", 60); yield return Cek("hiz_agir"); yield return HzBellek("agir");
+            // Online'da rakip de aynı en ağır takımla gelebilir (kartından okunur): iki oyuncu birlikte.
+            adim = "agir2"; { var st = root.match.stil; var kart = new OyuncuKarti { ad = "hz", model = "oyuncak" }; foreach (var k in agir) kart.gorunus[k.Key] = k.Value; var kart0 = st.kart; st.kart = kart; root.ModelDegisti(); st.kart = kart0; yield return Bekle(30); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && !pv.hakem && pv.transform.parent == root.transform) Hz("agir2.figur_rakip", HzFigur(pv), "adet"); yield return HzOlc("agir2", 60); yield return Cek("hiz_agir2"); }
             // Sayı tekrarı (en yakın kameralar, dolu yakın tribün)
             adim = "tekrar"; GameRoot.TekrarZorla = true; var tkCam = Camera.main; int tkM = tkCam != null ? tkCam.cullingMask : 0; if (tkCam != null) tkCam.cullingMask = 0; /* sayıyı beklerken sahne çizilmez: kareler hızlı geçer */ { float t1 = Time.realtimeSinceStartup; while (!root.TekrarAktif && Time.realtimeSinceStartup - t1 < 150) { if (root.match != null && root.match.sc[1] > 5) root.match.sc[1] = 0; yield return null; } } if (tkCam != null) tkCam.cullingMask = tkM;
             if (root.TekrarAktif) { SabitDt = 1f / 240; yield return HzOlc("tekrar", 20); root.TekrarAtla(); } else rap.AppendLine("hiz_bilgi tekrar 150 sn'de açılmadı"); GameRoot.TekrarZorla = false; SabitDt = .05f;
