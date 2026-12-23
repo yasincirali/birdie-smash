@@ -41,7 +41,7 @@ namespace BirdieSmash.EditorTools
         // 18 (2026-12-23, göz kapakları): Güçlü, Uzun, hamamböceği ve maskotların gövde ağında kırpma/kaş/bakış anahtarları (kapak.py).
         // 19 (2026-12-23, Güçlü ve Uzun ağzı): alt yüz yeniden örüldü, Sprint'in ağız katmanları ve ağız anahtarları (agiz_insan.py).
         // 32 (2026-12-23, Güçlü ve Uzun gözü): badem göz yuvası, iris diski, kirpik çizgisi, yeni kaş (goz_insan.py); akşam sırasında 336 (30) ve kalan49 (31) sonrasına.
-        public override uint GetVersion() { return 32; }
+        public override uint GetVersion() { return 33; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 

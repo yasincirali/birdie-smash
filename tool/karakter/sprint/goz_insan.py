@@ -91,7 +91,7 @@ for yan, sg in (('sol', -1), ('sag', 1)):
     m = ADA[kubbe]['m']; P = co[m]; Am = np.c_[2 * P, np.ones(len(P))]; cc = np.linalg.lstsq(Am, (P ** 2).sum(1), rcond=None)[0]
     mer = cc[:3]; r = float(np.sqrt(cc[3] + (mer ** 2).sum()))
     # kapak kabukları (kapak.py): ızgara köşe sayısı (enlem+1)·(satır+1); dinlenmede kürenin tepesinde ya da dibinde toplu
-    KABUK_N = {(nf + 1) * (nr + 1) for nf, nrs in ((20, (6, 2)), (28, (10,))) for nr in nrs}
+    KABUK_N = {(nf + 1) * (nr + 1) for nf, nrs in ((20, (6, 2)), (28, (10,))) for nr in nrs}; KENAR_N = {21 * 3}
     kabuk = [i for i in sec(sg, lambda b: b['n'] in KABUK_N) if np.linalg.norm(ADA[i]['c'] - mer) < 1.2 * r]
     kas = max([i for i in sec(sg, lambda b: b['n'] >= 12 and b['renk'].mean() < 120 and b['ext'][2] < .03 and b['n'] < 60) if i not in kabuk], key=lambda i: ADA[i]['c'][2])
     kirpik = [i for i in sec(sg, lambda b: b['renk'].mean() < 90 and b['n'] < 60 and b['ext'][0] > .03) if i != kas and i not in kabuk]
@@ -103,7 +103,11 @@ for yan, sg in (('sol', -1), ('sag', 1)):
     for k in iris_f: koyu[FC[k]] = True
     eks = co[koyu].mean(0) - mer; eks /= np.linalg.norm(eks)
     ac = float(np.arccos(np.clip(((co[koyu] - mer) / r) @ eks, -1, 1)).max())
-    GZ[yan] = dict(sg=sg, kubbe=kubbe, kas=kas, kirpik=kirpik, parilti=parilti, ust_k=ust_k, alt_k=alt_k, iris_f=iris_f, mer=mer, r=r, eks=eks, ac=ac)
+    # göz akının UV'si: kubbenin en açık (iris dışı) yüzü
+    kabuk_yuz = {i: [(f_, tuple(np.mean([ME.uv_layers.active.data[l].uv[:] for l in ME.polygons[k].loop_indices], 0))) for k, f_ in enumerate(FC) if ADA[i]['m'][f_[0]]] for i in kabuk}
+    ifs = set(iris_f); ak_k = max([k for k, f_ in enumerate(FC) if m[f_[0]] and k not in ifs], key=lambda k: yuz_renk(k).mean())
+    ak_uv = tuple(np.mean([ME.uv_layers.active.data[l].uv[:] for l in ME.polygons[ak_k].loop_indices], 0))
+    GZ[yan] = dict(sg=sg, kubbe=kubbe, kas=kas, kirpik=kirpik, parilti=parilti, ust_k=ust_k, alt_k=alt_k, iris_f=iris_f, mer=mer, r=r, eks=eks, ac=ac, ak_uv=ak_uv, kabuk_yuz=kabuk_yuz)
     R.setdefault('goz', {})[yan] = dict(r=round(r, 5), iris_aci=round(math.degrees(ac), 1), kabuk=[ADA[i]['n'] for i in kabuk], parilti=len(parilti), kirpik=kirpik is not None)
     assert len(ust_k) == 2 and len(alt_k) == 2, 'kapak kabukları bulunamadı (girdi kapak.py çıktısı olmalı)'
 
@@ -197,6 +201,7 @@ for yan, g in GZ.items():
             if x_ > 1e-4: v[dl][g_] = x_
     for i, (x, z) in enumerate(A2):
         v = bm.verts.new(tuple(yerel(np.array([[x, ya[i], z]]))[0])); agirlik(v, x, z); VS.append(v); YENI_DERI[v] = (yan, 'kenar')
+    g['kenar_bm'] = list(VS[:NA])
     VS += [BV0[i] for i in B]
     for x, z in TV[NA + len(B):]:
         v = bm.verts.new(tuple(yerel(np.array([[x, mer[1], z]]))[0])); agirlik(v, x, z); VS.append(v); YENI_DERI[v] = (yan, 'ic')
@@ -224,6 +229,7 @@ yeni_index = {v: v.index for v in YENI_DERI}
 bm.to_mesh(ME); bm.free(); ME.update()
 YD = {}   # yeni deri köşe dizini -> (yan, tür)
 for v, iv in yeni_index.items(): YD[iv] = YENI_DERI[v]
+for g in GZ.values(): g['kenar_i'] = [yeni_index[v] for v in g.pop('kenar_bm')]
 
 # ---- yeni derinin derinliği: eski yüzeye yaslı çift harmonik, küre önünde ----
 co2 = dunya(np.array([v.co[:] for v in ME.vertices])); n2 = len(co2)
@@ -281,10 +287,13 @@ bvh_d = BVHTree.FromPolygons([Vector(v) for v in co2], [list(p_.vertices) for p_
 def yuzey(x, z, y0):
     h = bvh_d.ray_cast(Vector((x, y0 + .25, z)), Vector((0, -1, 0)))
     return (np.array(h[0][:]), np.array(h[1][:])) if h[0] is not None else (None, None)
-V, F, FU, ROL = [], [], [], []   # köşe, yüz, yüz başına UV, köşe rolü (yan, tür)
-def ekle(Vs, Fs, uvs, rol):
-    o_ = len(V); V.extend(Vs); ROL.extend([rol] * len(Vs))
-    for f_, u in zip(Fs, uvs): F.append(tuple(o_ + q for q in f_)); FU.append(u)
+V, F, FU, ROL, IKIZ = [], [], [], [], []   # köşe, yüz, yüz başına UV, köşe rolü (yan, tür), ikiz yüzün eşi (F sırası) ya da -1
+def ekle(Vs, Fs, uvs, rol, cift=False):
+    o_ = len(V); V.extend(Vs); ROL.extend([rol] * len(Vs)); f0 = len(F)
+    for f_, u in zip(Fs, uvs): F.append(tuple(o_ + q for q in f_)); FU.append(u); IKIZ.append(-1)
+    if cift:   # ince şeritler iki yüzlü: Unity arka yüzü çizmez, köşede yandan bakınca şerit kesik görünmesin (ayrı köşeler, ters sarım)
+        o2 = len(V); V.extend([np.array(p) for p in Vs]); ROL.extend([rol] * len(Vs))
+        for k, (f_, u) in enumerate(zip(Fs, uvs)): F.append(tuple(o2 + q for q in f_[::-1])); FU.append(u); IKIZ.append(f0 + k)
 for yan, g in GZ.items():
     sg, mer, r, eks, ac = g['sg'], g['mer'], g['r'], g['eks'], g['ac']
     t1 = np.cross(eks, [0, 0, 1.]); t1 /= np.linalg.norm(t1); t2 = np.cross(eks, t1)
@@ -312,7 +321,7 @@ for yan, g in GZ.items():
     for (da, db, aci) in ((-sg * a_ir * .36, a_ir * .40, a_ir * .26), (sg * a_ir * .40, -a_ir * .34, a_ir * .11)):
         dm = yon(da, db); f1 = np.cross(dm, t2); f1 /= np.linalg.norm(f1); f2 = np.cross(f1, dm); NP_ = 8
         Vs = [mer + dm * (r + .0006)] + [mer + (np.cos(aci) * dm + np.sin(aci) * (np.cos(2 * np.pi * s_ / NP_) * f1 + np.sin(2 * np.pi * s_ / NP_) * f2)) * (r + .0006) for s_ in range(NP_)]
-        ekle(Vs, [(0, 1 + s_, 1 + (s_ + 1) % NP_) for s_ in range(NP_)], [UVR['parilti']] * NP_, (yan, 'iris'))
+        ekle(Vs, [(0, 1 + s_, 1 + (s_ + 1) % NP_) for s_ in range(NP_)], [UVR['parilti']] * NP_, (yan, 'iris'), cift=True)
     # üst kirpik çizgisi: badem üst kenarı boyunca, deriye yaslı, ince; dış köşede biter
     A2, NU = g['badem'], g['NU']
     ust = g['ust']
@@ -322,14 +331,40 @@ for yan, g in GZ.items():
         alt_p = np.array([x, kure_y(g, x, z, RK * r)[0] + .0004, z - .03 * r])
         p_, nr = yuzey(x, z + kal, mer[1]); ust_p = p_ + nr * .0004 if p_ is not None else np.array([x, alt_p[1], z + kal])
         Vs += [alt_p, ust_p]
-    ekle(Vs, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(NU)], [UVR['surme']] * NU, (yan, 'surme'))
+    ekle(Vs, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(NU)], [UVR['surme']] * NU, (yan, 'surme'), cift=True)
     # alt çizgi: ince, açık
     alt_ = g['alt']
     Vs = []; m_ = len(alt_)
     for k, (x, z) in enumerate(alt_):
         t = k / max(m_ - 1, 1); kal = r * .022 * np.sin(np.pi * t) ** .6; y0 = kure_y(g, x, z, RK * r)[0] + .0004
         Vs += [np.array([x, y0, z + .01 * r]), np.array([x, y0, z - kal])]
-    ekle(Vs, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(m_ - 1)], [UVR['alt_cizgi']] * (m_ - 1), (yan, 'alt_cizgi'))
+    ekle(Vs, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(m_ - 1)], [UVR['alt_cizgi']] * (m_ - 1), (yan, 'alt_cizgi'), cift=True)
+    # Kubbede eski irisin bıraktığı delik: kapanırken kapağın arkasında kalan iris köşeleri kürenin içine çekilince (seyrek kabukta
+    # parıltı taşmasın diye) delik açılıyor, yandan bakınca kubbenin içi ve kafanın içi görünüyordu. Kürenin içinde, iris diskinin
+    # biraz ötesine kadar beyaz tıkaç (göz dönüşünü izler, kapakla içeri çekilmez).
+    # Kenarı deliğin kenarında kubbeye kavuşur (aralıktan yandan ışık sızmasın); içe çekilen iris tıkacın arkasında kalır.
+    NT = 16; Vs = [mer + eks * .975 * r]; HT = ((ac * .6, .985 * r), (ac, r - .0001), (ac + np.radians(4), r + .00003))
+    for a_, rr in HT:
+        for s_ in range(NT):
+            th = 2 * np.pi * s_ / NT; d = np.cos(a_) * eks + np.sin(a_) * (np.cos(th) * e1 + np.sin(th) * e2); Vs.append(mer + d * rr)
+    Fs = [(0, 1 + s_, 1 + (s_ + 1) % NT) for s_ in range(NT)] + [(1 + h * NT + s_, 1 + (h + 1) * NT + s_, 1 + (h + 1) * NT + (s_ + 1) % NT, 1 + h * NT + (s_ + 1) % NT) for h in range(len(HT) - 1) for s_ in range(NT)]
+    ekle(Vs, Fs, [g['ak_uv']] * len(Fs), (yan, 'ak'))
+    # Kapak kabuğunun koyu kenar şeritleri iki yüzlü: kapalı kapağın köşesinde yandan bakınca şeridin arkası görünüyordu (Unity çizmez).
+    for i in g['ust_k'] + g['alt_k']:
+        if ADA[i]['n'] in KENAR_N: Fk = [(f_, u) for f_, u in g['kabuk_yuz'][i] if np.abs(co[f_, 0].mean() - mer[0]) > .45 * r]   # ortası hiç yandan görünmüyor
+        elif ADA[i]['n'] == 21 * 7:   # ten kabuğunun kenar satırı da iki yüzlü: kapanırken alttan (üst kapak) bakınca kabuğun içi görünüyordu
+            b0 = int(np.where(ADA[i]['m'])[0].min()); Fk = [(f_, u) for f_, u in g['kabuk_yuz'][i] if min((v - b0) % 7 for v in f_) >= 5 and np.abs(co[f_, 0].mean() - mer[0]) > .45 * r]
+        else: continue
+        kv = np.array(sorted(set(v for f_, _ in Fk for v in f_))); yer_ = {v: k for k, v in enumerate(kv)}
+        g.setdefault('kabuk_kaynak', []).extend(kv.tolist())
+        ekle([co[v] for v in kv], [tuple(yer_[v] for v in f_[::-1]) for f_, _ in Fk], [u for _, u in Fk], (yan, 'kabuk_ikiz'))
+    # Badem kenarından göz küresinin içine inen ince ten duvarı: kenar (1,085 r) ile kapak kabuğu (1,035 r) arasındaki aralıktan yandan
+    # bakınca göz akı ya da boşluk görünmesin. Dış kenarı yeni derinin badem kenarıyla aynı köşelerde, aynı hareketle.
+    KN = co2[g['kenar_i']]; Vs = []
+    for p in KN:
+        u_ = (p - mer) / np.linalg.norm(p - mer); Vs += [p.copy(), mer + u_ * .95 * r]
+    nk = len(KN)
+    ekle(Vs, [(2 * k, 2 * ((k + 1) % nk), 2 * ((k + 1) % nk) + 1, 2 * k + 1) for k in range(nk)], [UVR['alt_cizgi']] * nk, (yan, 'duvar'))
     # kaş: eski kaşın uçları ve kemeri; kalın gövde, incelen kuyruk; alın yüzeyine oturur
     Q = co[ADA[g['kas']]['m']]; ic_x = Q[np.argmin(np.abs(Q[:, 0])), 0]; dis_x = Q[np.argmax(np.abs(Q[:, 0])), 0]
     orta = []
@@ -350,20 +385,27 @@ for yan, g in GZ.items():
 bm = bmesh.new(); bm.from_mesh(ME); uvl = bm.loops.layers.uv.active; dl = bm.verts.layers.deform.verify()
 yeni_v = [bm.verts.new(tuple(p)) for p in yerel(np.array(V))]
 for v in yeni_v: v[dl][gi] = 1.0
-for f_, u in zip(F, FU):
+bm.faces.ensure_lookup_table(); YF0 = len(bm.faces); YF = {}   # F sırası -> oluşan yüz sırası
+for k_f, (f_, u) in enumerate(zip(F, FU)):
     try: ff = bm.faces.new([yeni_v[q] for q in f_])
     except ValueError: continue
+    YF[k_f] = len(YF)
     ff.material_index = mi_bas; ff.smooth = True
     for l in ff.loops: l[uvl].uv = tuple(u)
 bm.to_mesh(ME); bm.free(); ME.update()
 # süslerin yüzü öne baksın (sarma yönü): yüz normali dünyada +y'ye ya da göz merkezinden dışa
 bm = bmesh.new(); bm.from_mesh(ME); bm.faces.ensure_lookup_table(); ters = []
+ESIN = {YF0 + YF[k]: YF0 + YF[e] for k, e in enumerate(IKIZ) if e >= 0 and k in YF and e in YF}   # ikiz yüz -> asıl yüz
 for f_ in bm.faces:
-    if f_.verts[0].index < N_DERI: continue
+    if f_.verts[0].index < N_DERI or f_.index in ESIN: continue
     c3 = dunya(np.array([f_.calc_center_median()[:]]))[0]; nw = MW3 @ np.array(f_.normal[:])
     yan, tur_ = ROL[f_.verts[0].index - N_DERI]; g = GZ[yan]
-    dis = (c3 - g['mer']) if tur_ == 'iris' else np.array([0, 1., 0])
+    if tur_ == 'kabuk_ikiz': continue   # aslının tersi kalır
+    if tur_ in ('iris', 'ak'): dis = c3 - g['mer']
+    elif tur_ == 'duvar': v_ = c3 - g['mer']; dis = -(v_ - (v_ @ g['eks']) * g['eks'])   # duvar badem açıklığının içine baksın
+    else: dis = np.array([0, 1., 0])
     if nw @ dis < 0: ters.append(f_)
+tset = set(f_.index for f_ in ters); ters += [bm.faces[i] for i, e in ESIN.items() if e in tset]   # ikiz, eşi dönerse o da döner (hep ters kalır)
 bmesh.ops.reverse_faces(bm, faces=ters); bm.to_mesh(ME); bm.free(); ME.update()
 R['ters_cevrilen'] = len(ters)
 n3 = len(ME.vertices); REST = dunya(np.array([v.co[:] for v in ME.vertices]))
@@ -389,7 +431,7 @@ for li, l in enumerate(ME.loops):
             w = float(np.clip(1 - dA / (.45 * GZ[yan]['r']), 0, 1)); q = w * VN[v] + (1 - w) * NIP[v]
     else:
         yan, t_ = ROLA[v]; g = GZ[yan]
-        if t_ == 'iris': q = MI[:3, :3] @ ((REST[v] - g['mer']) / np.linalg.norm(REST[v] - g['mer']))   # küre normali (yerel)
+        if t_ in ('iris', 'ak'): q = MI[:3, :3] @ ((REST[v] - g['mer']) / np.linalg.norm(REST[v] - g['mer']))   # küre normali (yerel)
         else: q = VN[v]
     yn.append(tuple(q / max(np.linalg.norm(q), 1e-9)))
 ME.normals_split_custom_set(yn)
@@ -412,11 +454,15 @@ def anahtar(Pk, nm_=''):
     for i, (yan, t_) in YD.items():
         if i in BAR: ixp, ww = BAR[i]; P[i] = REST[i] + ww @ d_old[ixp]
     for yan, g in GZ.items():
+        dv = np.array([v for v in range(N_DERI, n3) if ROLA[v] == (yan, 'duvar')]); ki = np.array(g['kenar_i'])
+        P[dv] = REST[dv] + np.repeat(P[ki] - REST[ki], 2, axis=0)   # duvar badem kenarıyla birlikte
+    for yan, g in GZ.items():
         km = ADA[g['kubbe']]['m']
         if nm_ == 'gozler_iri': P[np.where(km)[0]] = REST0[km]   # büyüyen küre yeni göz yuvasının alt kenarından taşıyordu: iri gözü kaş ve kapak verir
         f_ = benzerlik(REST0[km], P[np.where(km)[0]])
         idx = [v for v in range(N_DERI, n3) if ROLA[v] == (yan, 'iris')]
         P[idx] = f_(REST[idx])
+        ak_ = [v for v in range(N_DERI, n3) if ROLA[v] == (yan, 'ak')]; P[ak_] = f_(REST[ak_])   # iris deliği tıkacı: dönüşü izler, kapakla içeri çekilmez
         # kapak kenarı: üst kabuğun en alt açısı, alt kabuğun en üst açısı
         uq = np.concatenate([np.where(ADA[i]['m'])[0] for i in g['ust_k']]); lq = np.concatenate([np.where(ADA[i]['m'])[0] for i in g['alt_k']])
         ue = aci(g, Pk[uq]).min(); le = aci(g, Pk[lq]).max()
@@ -424,8 +470,15 @@ def anahtar(Pk, nm_=''):
         # kapağın arkasında kalan iris ve parıltı köşeleri kürenin içine çekilir: seyrek kabuk ızgarasında (20 × 6) parıltı kapalı
         # kapağın yüzünden ince açık çizgi olarak görünüyordu (kapak.py'nin eski göz içeriği için yaptığı gibi)
         if ue < ue0 - .5 or le > le0 + .5:
-            ia = np.array(idx); v_ = P[ia] - g['mer']; th = aci(g, P[ia]); gz_ = (th > ue - 2) | (th < le + 2); L_ = np.linalg.norm(v_, axis=1)
-            P[ia[gz_]] = g['mer'] + v_[gz_] / L_[gz_][:, None] * np.minimum(L_[gz_], .97 * g['r'])[:, None]
+            ia = np.array(idx); v_ = P[ia] - g['mer']; th = aci(g, P[ia]); L_ = np.linalg.norm(v_, axis=1)
+            # yumuşak geçiş (kapak kenarının 6 derece önünden başlar): basamak gibi çekilince kapak kenarında iris yüzleri katlanıp ters dönüyordu
+            tt = np.zeros(len(ia))
+            if ue < ue0 - .5: tt = np.maximum(tt, np.clip((th - (ue - 6)) / 4, 0, 1))
+            if le > le0 + .5: tt = np.maximum(tt, np.clip(((le + 6) - th) / 4, 0, 1))
+            # parıltılar 0,97 r'ye, iris diski yalnız kubbe hizasının hemen altına (derin çekilince disk katlanıp ters dönüyordu)
+            hedef_ = np.where(np.linalg.norm(REST[ia] - g['mer'], axis=1) > g['r'] + .00045, .97 * g['r'], g['r'] - .00005)
+            L2_ = L_ * (1 - tt) + np.minimum(L_, hedef_) * tt
+            P[ia] = g['mer'] + v_ / L_[:, None] * L2_[:, None]
         for tur_, sinir_ in (('surme', ue), ('alt_cizgi', le)):
             idx = np.array([v for v in range(N_DERI, n3) if ROLA[v] == (yan, tur_)])
             d = REST[idx] - g['mer']; L = np.linalg.norm(d[:, 1:], axis=1); th = aci(g, REST[idx])
@@ -464,6 +517,11 @@ def anahtar(Pk, nm_=''):
         for g in GZ.values():
             dd = np.linalg.norm(REST - g['mer'], axis=1) / g['r']; t = np.clip((dd - 1.35) / .75, 0, 1); w = np.minimum(w, t * t * (3 - 2 * t))
         d = d * w[:, None]
+    for yan, g in GZ.items():   # duvar kenarın yer değişimini birebir alır (ağız anahtarı sönümü de kenarınki); kabuk ikizi aslını
+        dv = np.array([v for v in range(N_DERI, n3) if ROLA[v] == (yan, 'duvar')]); ki = np.array(g['kenar_i'])
+        d[dv] = np.repeat(d[ki], 2, axis=0)
+        kv_ = np.array([v for v in range(N_DERI, n3) if ROLA[v] == (yan, 'kabuk_ikiz')])
+        if len(kv_): d[kv_] = d[np.array(g['kabuk_kaynak'])]
     d[np.abs(d).max(1) < 2e-7] = 0; return REST + d
 OB.shape_key_add(name='Basis', from_mix=False)
 for nm, Pk in ESKI:
