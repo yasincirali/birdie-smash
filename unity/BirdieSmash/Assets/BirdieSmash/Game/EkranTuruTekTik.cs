@@ -1,5 +1,6 @@
 // Tek tıklama sesi denetimi (2026-12-23, yasin: "menüde tıklamalar bazen çift ses çıkarıyor"). `ekran/kisa-tektik-*` dalı → `-bskip tektik` (ilk üç
-// geçiş), `ekran/kisa-tektikb-*` → `-bskip tektikb` (son üçü); ikisi yan yana koşar, tek turda iş sınırını aşıyor.
+// geçiş), `ekran/kisa-tektikb-*` → `-bskip tektikb` (son üçü), `ekran/kisa-tektikm-*` → maç sonu ve
+// duraklatma düğmeleri; yan yana koşar, tek turda iş sınırını aşıyor.
 // Kural: bir dokunuş, bir menü sesi. Her sayfada basılabilir her öğe açılır, gerçek işaretçi olayıyla (UI Toolkit seçimi, Clickable) basılır ve
 // dokunuş başından kalkıştan 0,3 sn sonrasına kadar çalan sesler sayılır (Sfx.Izle); ilk ses düğmenin türü olmalı. Altı geçiş: kısa basış,
 // hızlı basış (aynı karede bas-bırak: eylem basış sesinden önce gelir), uzun basış (1 sn), menü üç kez
@@ -107,16 +108,50 @@ namespace BirdieSmash.Game
             rap.AppendLine("tektik_ozet " + gecis + " · basılan " + (ttBasilan - b0) + " · çift ses " + (ttCift - c0) + " · sessiz " + (ttSessiz - s0) + " · yanlış ses " + (ttYanlis - x0) + " · ulaşılamayan " + (ttUlasmadi - y0) + " · t=" + Time.realtimeSinceStartup.ToString("F0"));
         }
         float ttSon;
-        IEnumerator TekTikTuru(bool ikinci)
+        IEnumerator TekTikTuru(string kipi)
         {
             ttSon = Time.realtimeSinceStartup + 3300; Sfx.Izle = s => ttSes.Add(s);
             root.ui.KokEleman.RegisterCallback<PointerUpEvent>(e => ttKalkis++, TrickleDown.TrickleDown);
             Ayar.antrenman = true; Ayar.wins = 5; root.AnaMenu(); root.ui.Kirlet(); yield return Bekle(60);
             rap.AppendLine("tektik_bilgi " + Sfx.UiTani + " · " + Screen.width + "x" + Screen.height);
-            if (!ikinci) { yield return TekTikGecis("kisa", .08f, 0, null); yield return TekTikGecis("hizli", 0, 0, null); yield return TekTikGecis("uzun", 1f, 0, null); }
+            if (kipi == "tektikm")
+            {
+                yield return TekTikMacSonu("galibiyet", true, 7, 3); yield return TekTikMacSonu("maglubiyet", true, 3, 7); yield return TekTikMacSonu("hizli", false, 7, 3); yield return TekTikMacSonu("duraklat", false, 0, 0);
+            }
+            else if (kipi == "tektik") { yield return TekTikGecis("kisa", .08f, 0, null); yield return TekTikGecis("hizli", 0, 0, null); yield return TekTikGecis("uzun", 1f, 0, null); }
             else yield return TekTikIkinci();
             Sfx.Izle = null;
             rap.AppendLine("tektik_sonuc " + (ttCift + ttSessiz + ttYanlis == 0 && ttBasilan > 0 ? "GEÇTİ" : "GEÇMEDİ") + " · basılan " + ttBasilan + " · çift ses " + ttCift + " · sessiz " + ttSessiz + " · yanlış ses " + ttYanlis + " · ulaşılamayan " + ttUlasmadi + " · köke ulaşan kalkış " + ttKalkis);
+        }
+        // Maç sonu ve duraklatma düğmeleri IMGUI'dir (Hud.IgTik): olay gönderilemez, çizim sırasındaki düğme basılmış sayılır (Hud.DenBas).
+        // Ses bastıktan 0,3 sn içinde sayılır; "Ana menü", "Ekipmanı yükselt" gibi menüye dönenlerin menüde çaldığı ikinci ses de yakalanır.
+        IEnumerator TekTikMacSonu(string durum, bool kariyer, int ben, int rakip)
+        {
+            int n = 1, b0 = ttBasilan, c0 = ttCift, s0 = ttSessiz;
+            for (int i = 0; i < n; i++)
+            {
+                TtSifirla(); Ayar.dugmeSes = 0; yield return Bekle(5); Ayar.kariyerModu = kariyer; Ayar.kariyerSecim = -1; root.StartMatch(false, false, false); botAcik = false;
+                float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 2.5f) yield return null;
+                if (durum == "duraklat") root.Duraklat();
+                else
+                {
+                    var mt = root.match; mt.sc[0] = ben; mt.sc[1] = rakip; mt.matchDone = true; mt.between = true; mt.betweenT = 1.4f; t0 = Time.realtimeSinceStartup;
+                    while (root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - t0 < 10) yield return null;
+                }
+                // Ödül sahnesi sürerken düğmeler kilitli: çizilen düğme sayısı 1 sn sabit kalınca basılır.
+                int say = 0, son = 0, kare = -1, hedef = -1; bool basildi = false;
+                Hud.DenBas = r => { if (Time.frameCount != kare) { son = say; say = 0; kare = Time.frameCount; } return !basildi && say++ == hedef && (basildi = true); };
+                float sabit = Time.realtimeSinceStartup; int once = -1; t0 = sabit;
+                while (Time.realtimeSinceStartup - t0 < 25) { yield return null; if (son != once || son == 0) { once = son; sabit = Time.realtimeSinceStartup; } else if (Time.realtimeSinceStartup - sabit > 1) break; }
+                n = son; if (i >= n) { if (n == 0) rap.AppendLine("tektik_eksik macsonu " + durum + " · düğme çizilmedi"); break; }
+                ttSes.Clear(); hedef = i; t0 = Time.realtimeSinceStartup; while (!basildi && Time.realtimeSinceStartup - t0 < 5) yield return null;
+                t0 = Time.realtimeSinceStartup; do yield return null; while (Time.realtimeSinceStartup - t0 < .3f);
+                int c = ttSes.Count; ttBasilan++; if (c > 1) ttCift++; if (c == 0) ttSessiz++;
+                rap.AppendLine("tektik macsonu " + durum + " | düğme " + (i + 1) + "/" + n + (basildi ? "" : " (basılamadı)") + " → " + root.ekran + " | " + c + " | " + string.Join("+", ttSes) + " | sonra -");
+                Hud.DenBas = null; if (root.paused) root.Devam();
+            }
+            Hud.DenBas = null; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            rap.AppendLine("tektik_ozet macsonu " + durum + " · basılan " + (ttBasilan - b0) + " · çift ses " + (ttCift - c0) + " · sessiz " + (ttSessiz - s0));
         }
         IEnumerator TekTikIkinci()
         {
