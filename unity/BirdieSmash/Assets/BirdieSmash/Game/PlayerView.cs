@@ -395,7 +395,8 @@ namespace BirdieSmash.Game
                 }
                 bool sprintKadin = PrefabAdi == "oyuncak_kadin" && bantMeta != null && bantMeta.r > .12f;   // Sprint kadın (bant r .134): yüz 6–7 mm geride, Sprint saçı alçak
                 if (!hakem) aksesuar = Aksesuar.Kur(model, kHead, Vector3.up, bantMeta, gor.sapka, gor.yuz, gor.forma, kil, SacAg.Yeni(sc.aks) ? null : sc.aks, hv != null ? hv.aks : null, yeniSac, gor.biyik, modelAd == "oyuncak" ? AcikSacId(gor) : null, sprintKadin ? .045f : 0, sprintKadin ? "kadin" : PrefabAdi == "oyuncak_uzun" ? "uzun" : modelAd == "kedi" || modelAd == "tavsan" || modelAd == "panda" || modelAd == "robot" ? "maskot" : null, modelAd == "oyuncak" ? (p, k) => SacOturt(p, k, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)) : (System.Action<Transform, Transform>)null,
-                    y => SapkaOturus.Uygula(y, gor.sapka, sc, gor.sacModel == "sprint" && !sc.parcaGizle, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)), PrefabAdi);
+                    y => SapkaOturus.Uygula(y, gor.sapka, sc, gor.sacModel == "sprint" && !sc.parcaGizle, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0)), PrefabAdi,
+                    y => SapkaAg.Kur(y, gor.sapka, gor.forma, SacAg.Beden(PrefabAdi, bantMeta != null ? bantMeta.r : 0), sc, gor.sacModel == "sprint" && !sc.parcaGizle));
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
