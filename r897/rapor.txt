@@ -1,0 +1,1454 @@
+menu örnek: sv 7, gelişim boş 6, set bekleyen 1, rozet 1, yükseltme True
+menu oyuncu yeni: sv 7, Şampiyon yolu 0, Tüy 4000
+ekran boyu istendi 320x568 · oldu 320x568
+sekme çubuğu 320x568 · boy ? · alt iç pay ?
+mn_oyna_320x568 · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_320x568 · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 47 öğe · 17 sorun
+   ! dokunma alanı 128×38 pt · Seviye 7, Sonraki seviyeye 160 XP, Profi… · [16,27 150x45]
+   ! dokunma alanı 112×38 pt · 4000 Tüy, Tüy dükkânı · [171,27 131x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,25 46x48]
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,287 342x123]
+   ! küçük yazı 10.2 pt · "SIRADAKİ MAÇ" · [30,299 91x16]
+   ! küçük yazı 10.2 pt · "Yerel yol · 1/6" · [132,299 80x16]
+   ! dokunma alanı 65×41 pt · Zorluk, Orta · [272,429 76x48]
+   ! küçük yazı 10.2 pt · "Zorluk" · [292,434 36x16]
+   ! dokunma alanı 292×39 pt · Günlük hediye, +30 Tüy · [16,667 342x46]
+   ! küçük yazı 10.2 pt · "Bugünkü hediyen hazır, dokun al" · [29,691 258x16]
+   ! küçük yazı 10.2 pt · "İçinde: Gezgin pelerini" · [68,759 236x16]
+   ! dokunma alanı 292×37 pt · Sv 8 ödülü · 160 XP kaldı, Dağıtılacak p… · [16,788 342x43]
+   ! küçük yazı 9.4 pt · "Oyna" · [27,640 28x15]
+   ! küçük yazı 9.4 pt · "Kariyer" · [95,638 39x15]
+   ! küçük yazı 9.4 pt · "Dolap" · [172,638 32x15]
+   ! küçük yazı 9.4 pt · "Atölye" · [243,638 35x15]
+   ! küçük yazı 9.4 pt · "Profil" · [319,638 29x15]
+mn_kariyer_320x568 · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_320x568 · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 74 öğe · 24 sorun
+   ! dokunma alanı 128×38 pt · Seviye 7, Sonraki seviyeye 160 XP, Profi… · [16,26 150x45]
+   ! dokunma alanı 112×38 pt · 4000 Tüy, Tüy dükkânı · [171,26 131x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,23 46x48]
+   ! dokunma alanı 140×37 pt · Turlar · [20,166 164x43]
+   ! dokunma alanı 140×37 pt · Şampiyon yolu · [191,166 164x43]
+   ! küçük yazı 10.2 pt · "TUR 01/08" · [16,288 63x16]
+   ! dokunma alanı 292×39 pt · 1, Durak, Bolt, Şimdi · [16,482 342x46]
+   ! küçük yazı 10.2 pt · "Şimdi" · [315,496 33x16]
+   ! küçük yazı 10.2 pt · "+60" · [309,793 22x16]
+   ! küçük yazı 10.2 pt · "Orta" · [88,854 80x16]
+   ! küçük yazı 10.2 pt · "File oyuncusu" · [209,854 79x16]
+   ! küçük yazı 10.2 pt · "Yerel yol" · [43,1076 49x16]
+   ! küçük yazı 10.2 pt · "Asya Turu" · [121,1076 55x16]
+   ! küçük yazı 10.2 pt · "Avrupa Turu" · [197,1076 61x33]
+   ! küçük yazı 10.2 pt · "Dünya Finalleri" · [275,1076 62x33]
+   ! küçük yazı 10.2 pt · "Pasifik Turu" · [40,1172 57x33]
+   ! küçük yazı 10.2 pt · "Amerika Turu" · [117,1172 62x33]
+   ! küçük yazı 10.2 pt · "Büyük Kupa" · [197,1172 60x33]
+   ! küçük yazı 10.2 pt · "Efsaneler Kupası" · [275,1172 63x33]
+   ! küçük yazı 9.4 pt · "Oyna" · [27,638 28x15]
+   ! küçük yazı 9.4 pt · "Kariyer" · [95,640 39x15]
+   ! küçük yazı 9.4 pt · "Dolap" · [172,638 32x15]
+   ! küçük yazı 9.4 pt · "Atölye" · [243,638 35x15]
+   ! küçük yazı 9.4 pt · "Profil" · [319,638 29x15]
+mn_soyunma_320x568 · gösterge x 158 w 0 sekme Soyunma
+taşma mn_soyunma_320x568 · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 90 öğe · 50 sorun
+   ! dokunma alanı 128×38 pt · Seviye 7, Sonraki seviyeye 160 XP, Profi… · [16,26 150x45]
+   ! dokunma alanı 112×38 pt · 4000 Tüy, Tüy dükkânı · [171,26 131x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,23 46x48]
+   ! dokunma alanı 37×38 pt · Oyuncuyu büyüt ve incele · [16,81 43x45]
+   ! dokunma alanı 37×37 pt · Sola çevir · [16,301 43x43]
+   ! dokunma alanı 38×41 pt · Yakın plan: Tutuş · [165,299 45x48]
+   ! dokunma alanı 37×37 pt · Sağa çevir · [315,301 43x43]
+   ! dokunma alanı 320×25 pt · Listeyi büyüt · [0,364 375x29]
+   ! dokunma alanı 70×38 pt · Beden, 4 eşyadan 2 tanesi senin · [15,397 82x45]
+   ! küçük yazı 9.4 pt · "Beden 2/4" · [29,410 54x15]
+   ! dokunma alanı 61×38 pt · Yüz, 38 eşyadan 2 tanesi senin · [107,397 71x45]
+   ! küçük yazı 9.4 pt · "Yüz 2/38" · [121,413 43x15]
+   ! dokunma alanı 62×38 pt · Saç, 44 eşyadan 4 tanesi senin · [188,397 73x45]
+   ! küçük yazı 9.4 pt · "Saç 4/44" · [202,413 45x15]
+   ! dokunma alanı 73×38 pt · Şapka, 50 eşyadan 2 tanesi senin · [270,397 86x45]
+   ! küçük yazı 9.4 pt · "Şapka 2/50" · [284,413 57x15]
+   ! dokunma alanı 62×38 pt · Sırt, 59 eşyadan 6 tanesi senin · [364,397 73x45]
+   ! küçük yazı 9.4 pt · "Sırt 6/59" · [379,413 45x15]
+   ! dokunma alanı 86×38 pt · Ayakkabı, 15 eşyadan 1 tanesi senin · [446,397 101x45]
+   ! küçük yazı 9.4 pt · "Ayakkabı 1/15" · [461,413 73x15]
+   ! dokunma alanı 51×38 pt · Forma · [557,397 60x45]
+   ! küçük yazı 9.4 pt · "Forma" · [571,413 32x15]
+   ! dokunma alanı 92×38 pt · Hareketler, 34 eşyadan 5 tanesi senin · [626,397 108x45]
+   ! küçük yazı 9.4 pt · "Hareketler 5/34" · [640,413 80x15]
+   ! dokunma alanı 49×38 pt · Raket · [743,397 57x45]
+   ! küçük yazı 9.4 pt · "Raket" · [757,413 29x15]
+   ! küçük yazı 10.2 pt · "600 Tüy" · [253,534 45x16]
+   ! küçük yazı 10.2 pt · "Sv 8 · 1000 Tüy" · [57,601 86x16]
+   ! küçük yazı 10.2 pt · "Sv 12 · 1100 Tüy" · [229,601 93x16]
+   ! küçük yazı 10.2 pt · "900 Tüy" · [79,668 45x16]
+   ! küçük yazı 10.2 pt · "Sv 10 · 1100 Tüy" · [229,668 93x16]
+   ! küçük yazı 10.2 pt · "Sv 14 · 1250 Tüy" · [54,735 93x16]
+   ! küçük yazı 10.2 pt · "Sv 18 · 1250 Tüy" · [229,735 93x16]
+   ! küçük yazı 10.2 pt · "Yalnız görünüş: maçta boy ve kol uzunluğ…" · [16,806 342x33]
+   ! küçük yazı 10.2 pt · "Dengeli boy ve omuz" · [27,884 82x33]
+   ! küçük yazı 10.2 pt · "Seçili" · [43,920 30x16]
+   ! küçük yazı 10.2 pt · "Çevik, dengeli yapı" · [143,906 87x33]
+   ! küçük yazı 10.2 pt · "Ücretsiz" · [143,942 45x16]
+   ! küçük yazı 10.2 pt · "Uzun bacak, dar omuz" · [260,906 88x33]
+   ! küçük yazı 10.2 pt · "350 Tüy" · [260,942 45x16]
+mn_atolye_320x568 · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_320x568 · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 126 öğe · 66 sorun
+   ! dokunma alanı 128×38 pt · Seviye 7, Sonraki seviyeye 160 XP, Profi… · [16,26 150x45]
+   ! dokunma alanı 112×38 pt · 4000 Tüy, Tüy dükkânı · [171,26 131x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,23 46x48]
+   ! dokunma alanı 38×37 pt · Görünümünü değiştir · [13,81 45x43]
+   ! küçük yazı 10.2 pt · "TAKILI RAKET" · [50,137 83x16]
+   ! küçük yazı 10.2 pt · "Ağırlık" · [90,323 36x16]
+   ! küçük yazı 10.2 pt · "Denge noktası" · [229,323 79x16]
+   ! küçük yazı 10.2 pt · "Şaft" · [97,390 22x16]
+   ! küçük yazı 10.2 pt · "Gerginlik" · [243,390 50x16]
+   ! dokunma alanı 266×41 pt · Raketi değiştir · [32,478 312x48]
+   ! küçük yazı 10.2 pt · "≈ 83 mm (3¼ inç)" · [246,687 97x16]
+   ! küçük yazı 10.2 pt · "Kalın" · [67,742 28x16]
+   ! küçük yazı 10.2 pt · "Orta" · [186,742 25x16]
+   ! küçük yazı 10.2 pt · "İnce" · [282,742 22x16]
+   ! küçük yazı 10.2 pt · "Nötr: artı ve eksi yok" · [28,780 111x16]
+   ! küçük yazı 10.2 pt · "Seviye istemez. Kalın sargı sapı yarım ö…" · [32,797 312x16]
+   ! dokunma alanı 38×37 pt · Tel gerginliği −1 · [16,875 45x43]
+   ! dokunma alanı 38×37 pt · Tel gerginliği +1 · [314,875 45x43]
+   ! küçük yazı 10.2 pt · "Orta: güç ve kontrol dengede Raketin öne…" · [16,919 342x33]
+   ! küçük yazı 10.2 pt · "Raket" · [29,1009 32x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [29,1066 74x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [123,1066 30x16]
+   ! küçük yazı 10.2 pt · "Kordaj" · [145,1009 36x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [145,1066 74x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [240,1066 30x16]
+   ! küçük yazı 10.2 pt · "Sargı" · [263,1009 29x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [263,1089 74x16]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [356,1089 30x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [356,1089 30x16]
+   ! küçük yazı 10.2 pt · "Bileklik" · [29,1139 41x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [29,1195 74x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [123,1195 30x16]
+   ! küçük yazı 10.2 pt · "Kafa bandı" · [145,1139 59x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [145,1195 74x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [240,1195 30x16]
+   ! küçük yazı 10.2 pt · "Forma kumaşı" · [263,1139 77x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [263,1195 74x16]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [356,1195 30x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [356,1195 30x16]
+   ! küçük yazı 10.2 pt · "Seçili" · [314,1295 30x16]
+mn_profil_320x568 · gösterge x 304 w 0 sekme Profil
+taşma mn_profil_320x568 · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 147 öğe · 71 sorun
+   ! dokunma alanı 128×38 pt · Seviye 7, Sonraki seviyeye 160 XP, Profi… · [16,26 150x45]
+   ! dokunma alanı 112×38 pt · 4000 Tüy, Tüy dükkânı · [171,26 131x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,23 46x48]
+   ! dokunma alanı 38×37 pt · Adını değiştir · [205,139 45x43]
+   ! küçük yazı 10.2 pt · "Dengeli tarz · Çırak raketi" · [141,198 137x33]
+   ! küçük yazı 10.2 pt · "Dünya" · [298,179 36x16]
+   ! küçük yazı 10.2 pt · "Seviye 7 · Sonraki seviyeye 160 XP" · [30,252 314x16]
+   ! küçük yazı 10.2 pt · "Rekor ralli" · [43,353 56x16]
+   ! küçük yazı 10.2 pt · "Smaç" · [172,353 30x16]
+   ! küçük yazı 10.2 pt · "Galibiyet" · [279,353 49x16]
+   ! dokunma alanı 266×38 pt · Kupa vitrini, 0/8 kazanıldı · [32,454 312x45]
+   ! küçük yazı 10.2 pt · 0/8 kazanıldı · [309,468 34x16]
+   ! dokunma alanı 63×41 pt · Yerel yol, Kazanılmadı · [32,506 74x48]
+   ! dokunma alanı 62×41 pt · Asya Turu, Kazanılmadı · [113,506 73x48]
+   ! dokunma alanı 63×41 pt · Avrupa Turu, Kazanılmadı · [192,506 74x48]
+   ! dokunma alanı 62×41 pt · Dünya Finalleri, Kazanılmadı · [273,506 73x48]
+   ! dokunma alanı 63×41 pt · Pasifik Turu, Kazanılmadı · [32,560 74x48]
+   ! dokunma alanı 62×41 pt · Amerika Turu, Kazanılmadı · [113,560 73x48]
+   ! dokunma alanı 63×41 pt · Büyük Kupa, Kazanılmadı · [192,560 74x48]
+   ! dokunma alanı 62×41 pt · Efsaneler Kupası, Kazanılmadı · [273,560 73x48]
+   ! küçük yazı 10.2 pt · "0/8 kazanıldı" · [80,710 264x16]
+   ! küçük yazı 10.2 pt · "Oyun tarzlarını tanı · 3/6" · [80,771 264x16]
+   ! küçük yazı 10.2 pt · "Yerleşme maçları 0/5" · [80,831 264x16]
+   ! küçük yazı 10.2 pt · "Cüzdanında 4.000 Tüy" · [80,891 264x16]
+   ! küçük yazı 10.2 pt · Vuruş ustalığı, 0/27 kademe · [287,1125 71x16]
+   ! küçük yazı 10.2 pt · "Sonraki: Bronz 0/20" · [82,1200 261x16]
+   ! küçük yazı 10.2 pt · "Sonraki: Bronz 0/10" · [82,1260 261x16]
+   ! küçük yazı 10.2 pt · "Sonraki: Bronz 0/10" · [82,1321 261x16]
+   ! dokunma alanı 266×38 pt · Tümünü göster (9) · [32,1350 312x45]
+   ! küçük yazı 10.2 pt · "Tam orta vuruşların sayılır. Altın kadem…" · [32,1400 312x33]
+   ! küçük yazı 10.2 pt · Koleksiyon %9, 252 eşyadan 23 tanesi sen… · [340,1472 19x16]
+   ! küçük yazı 10.2 pt · "23/252 eşya" · [32,1538 312x16]
+   ! dokunma alanı 266×41 pt · Yılbaşı, 20 eşyadan 0 tanesi senin. Ödül… · [32,1563 312x48]
+   ! küçük yazı 10.2 pt · "0/20" · [229,1573 26x16]
+   ! küçük yazı 10.2 pt · "20 eşya kaldı ›" · [265,1579 79x16]
+   ! dokunma alanı 266×41 pt · Cadılar Bayramı, 13 eşyadan 0 tanesi sen… · [32,1617 312x48]
+   ! küçük yazı 10.2 pt · "0/13" · [229,1627 26x16]
+   ! küçük yazı 10.2 pt · "13 eşya kaldı ›" · [265,1632 79x16]
+   ! dokunma alanı 266×41 pt · Masallar, 12 eşyadan 0 tanesi senin. Ödü… · [32,1671 312x48]
+   ! küçük yazı 10.2 pt · "0/12" · [229,1679 26x16]
+taşma mn_profil_kol_320x568 · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 147 öğe · 71 sorun
+   ! dokunma alanı 128×38 pt · Seviye 7, Sonraki seviyeye 160 XP, Profi… · [16,26 150x45]
+   ! dokunma alanı 112×38 pt · 4000 Tüy, Tüy dükkânı · [171,26 131x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,23 46x48]
+   ! dokunma alanı 38×37 pt · Adını değiştir · [205,-1185 45x43]
+   ! küçük yazı 10.2 pt · "Dengeli tarz · Çırak raketi" · [141,-1126 137x33]
+   ! küçük yazı 10.2 pt · "Dünya" · [298,-1145 36x16]
+   ! küçük yazı 10.2 pt · "Seviye 7 · Sonraki seviyeye 160 XP" · [30,-1072 314x16]
+   ! küçük yazı 10.2 pt · "Rekor ralli" · [43,-971 56x16]
+   ! küçük yazı 10.2 pt · "Smaç" · [172,-971 30x16]
+   ! küçük yazı 10.2 pt · "Galibiyet" · [279,-971 49x16]
+   ! dokunma alanı 266×38 pt · Kupa vitrini, 0/8 kazanıldı · [32,-871 312x45]
+   ! küçük yazı 10.2 pt · 0/8 kazanıldı · [309,-857 34x16]
+   ! dokunma alanı 63×41 pt · Yerel yol, Kazanılmadı · [32,-818 74x48]
+   ! dokunma alanı 62×41 pt · Asya Turu, Kazanılmadı · [113,-818 73x48]
+   ! dokunma alanı 63×41 pt · Avrupa Turu, Kazanılmadı · [192,-818 74x48]
+   ! dokunma alanı 62×41 pt · Dünya Finalleri, Kazanılmadı · [273,-818 73x48]
+   ! dokunma alanı 63×41 pt · Pasifik Turu, Kazanılmadı · [32,-764 74x48]
+   ! dokunma alanı 62×41 pt · Amerika Turu, Kazanılmadı · [113,-764 73x48]
+   ! dokunma alanı 63×41 pt · Büyük Kupa, Kazanılmadı · [192,-764 74x48]
+   ! dokunma alanı 62×41 pt · Efsaneler Kupası, Kazanılmadı · [273,-764 73x48]
+   ! küçük yazı 10.2 pt · "0/8 kazanıldı" · [80,-614 264x16]
+   ! küçük yazı 10.2 pt · "Oyun tarzlarını tanı · 3/6" · [80,-553 264x16]
+   ! küçük yazı 10.2 pt · "Yerleşme maçları 0/5" · [80,-493 264x16]
+   ! küçük yazı 10.2 pt · "Cüzdanında 4.000 Tüy" · [80,-434 264x16]
+   ! küçük yazı 10.2 pt · Vuruş ustalığı, 0/27 kademe · [287,-199 71x16]
+   ! küçük yazı 10.2 pt · "Sonraki: Bronz 0/20" · [82,-124 261x16]
+   ! küçük yazı 10.2 pt · "Sonraki: Bronz 0/10" · [82,-64 261x16]
+   ! küçük yazı 10.2 pt · "Sonraki: Bronz 0/10" · [82,-4 261x16]
+   ! dokunma alanı 266×38 pt · Tümünü göster (9) · [32,26 312x45]
+   ! küçük yazı 10.2 pt · "Tam orta vuruşların sayılır. Altın kadem…" · [32,76 312x33]
+   ! küçük yazı 10.2 pt · Koleksiyon %9, 252 eşyadan 23 tanesi sen… · [340,148 19x16]
+   ! küçük yazı 10.2 pt · "23/252 eşya" · [32,213 312x16]
+   ! dokunma alanı 266×41 pt · Yılbaşı, 20 eşyadan 0 tanesi senin. Ödül… · [32,239 312x48]
+   ! küçük yazı 10.2 pt · "0/20" · [229,248 26x16]
+   ! küçük yazı 10.2 pt · "20 eşya kaldı ›" · [265,254 79x16]
+   ! dokunma alanı 266×41 pt · Cadılar Bayramı, 13 eşyadan 0 tanesi sen… · [32,293 312x48]
+   ! küçük yazı 10.2 pt · "0/13" · [229,302 26x16]
+   ! küçük yazı 10.2 pt · "13 eşya kaldı ›" · [265,308 79x16]
+   ! dokunma alanı 266×41 pt · Masallar, 12 eşyadan 0 tanesi senin. Ödü… · [32,347 312x48]
+   ! küçük yazı 10.2 pt · "0/12" · [229,355 26x16]
+ekran boyu istendi 375x667 · oldu 375x667
+sekme çubuğu 375x667 · boy ? · alt iç pay ?
+mn_oyna_375x667 · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_375x667 · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,289 343x123]
+mn_kariyer_375x667 · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_375x667 · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_375x667 · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_375x667 · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 375×30 pt · Listeyi büyüt · [0,363 375x30]
+mn_atolye_375x667 · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_375x667 · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1084 30x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1193 30x17]
+mn_profil_375x667 · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_375x667 · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_375x667 · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 375x812 · oldu 375x812
+sekme çubuğu 375x812 · boy ? · alt iç pay ?
+mn_oyna_375x812 · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_375x812 · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,367 343x126]
+mn_kariyer_375x812 · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_375x812 · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_375x812 · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_375x812 · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 375×30 pt · Listeyi büyüt · [0,475 375x30]
+mn_atolye_375x812 · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_375x812 · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1150 30x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1259 30x17]
+mn_profil_375x812 · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_375x812 · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_375x812 · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 390x844 · oldu 390x844
+sekme çubuğu 390x844 · boy ? · alt iç pay ?
+mn_oyna_390x844 · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_390x844 · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,373 342x124]
+mn_kariyer_390x844 · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_390x844 · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_390x844 · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_390x844 · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 390×31 pt · Listeyi büyüt · [0,474 375x30]
+mn_atolye_390x844 · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_390x844 · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1138 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1246 31x17]
+mn_profil_390x844 · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_390x844 · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_390x844 · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 390x845 · oldu 390x845
+sekme çubuğu 390x845 · boy ? · alt iç pay ?
+mn_oyna_390x845 · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_390x845 · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,343 342x124]
+mn_kariyer_390x845 · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_390x845 · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_390x845 · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_390x845 · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 390×32 pt · Listeyi büyüt · [0,476 375x31]
+mn_atolye_390x845 · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_390x845 · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1092 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1201 31x17]
+mn_profil_390x845 · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_390x845 · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_390x845 · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 393x852 · oldu 393x852
+sekme çubuğu 393x852 · boy ? · alt iç pay ?
+mn_oyna_393x852 · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_393x852 · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,374 343x124]
+mn_kariyer_393x852 · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_393x852 · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_393x852 · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_393x852 · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 393×31 pt · Listeyi büyüt · [0,480 375x30]
+mn_atolye_393x852 · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_393x852 · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1149 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1256 31x17]
+mn_profil_393x852 · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_393x852 · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_393x852 · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 402x874 · oldu 402x874
+sekme çubuğu 402x874 · boy ? · alt iç pay ?
+mn_oyna_402x874 · gösterge x 10 w 0 sekme Oyna
+taşma mn_oyna_402x874 · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,372 343x125]
+mn_kariyer_402x874 · gösterge x 83 w 0 sekme Kariyer
+taşma mn_kariyer_402x874 · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_402x874 · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_402x874 · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 402×32 pt · Listeyi büyüt · [0,482 375x30]
+mn_atolye_402x874 · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_402x874 · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1152 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1259 31x17]
+mn_profil_402x874 · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_402x874 · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_402x874 · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 430x932 · oldu 430x932
+sekme çubuğu 430x932 · boy ? · alt iç pay ?
+mn_oyna_430x932 · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_430x932 · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,374 344x126]
+mn_kariyer_430x932 · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_430x932 · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_430x932 · gösterge x 156 w 0 sekme Soyunma
+taşma mn_soyunma_430x932 · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 430×34 pt · Listeyi büyüt · [0,479 375x30]
+mn_atolye_430x932 · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_430x932 · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1144 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1253 31x17]
+mn_profil_430x932 · gösterge x 302 w 0 sekme Profil
+taşma mn_profil_430x932 · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_430x932 · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 440x956 · oldu 440x956
+sekme çubuğu 440x956 · boy ? · alt iç pay ?
+mn_oyna_440x956 · gösterge x 12 w 0 sekme Oyna
+taşma mn_oyna_440x956 · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,376 343x126]
+mn_kariyer_440x956 · gösterge x 85 w 0 sekme Kariyer
+taşma mn_kariyer_440x956 · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_440x956 · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_440x956 · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 440×35 pt · Listeyi büyüt · [0,481 375x30]
+mn_atolye_440x956 · gösterge x 231 w 0 sekme Atolye
+taşma mn_atolye_440x956 · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1151 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1262 31x17]
+mn_profil_440x956 · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_440x956 · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_440x956 · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 744x1133 · oldu 744x1133
+sekme çubuğu 744x1133 · boy ? · alt iç pay ?
+mn_oyna_744x1133 · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_744x1133 · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [16,399 502x125]
+mn_kariyer_744x1133 · gösterge x 116 w 0 sekme Kariyer
+taşma mn_kariyer_744x1133 · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_744x1133 · gösterge x 220 w 0 sekme Soyunma
+taşma mn_soyunma_744x1133 · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_744x1133 · gösterge x 325 w 0 sekme Atolye
+taşma mn_atolye_744x1133 · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_744x1133 · gösterge x 429 w 0 sekme Profil
+taşma mn_profil_744x1133 · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_744x1133 · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 768x1024 · oldu 768x1024
+sekme çubuğu 768x1024 · boy ? · alt iç pay ?
+mn_oyna_768x1024 · gösterge x 15 w 0 sekme Oyna
+taşma mn_oyna_768x1024 · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [40,336 528x126]
+mn_kariyer_768x1024 · gösterge x 133 w 0 sekme Kariyer
+taşma mn_kariyer_768x1024 · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_768x1024 · gösterge x 251 w 0 sekme Soyunma
+taşma mn_soyunma_768x1024 · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_768x1024 · gösterge x 370 w 0 sekme Atolye
+taşma mn_atolye_768x1024 · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_768x1024 · gösterge x 488 w 0 sekme Profil
+taşma mn_profil_768x1024 · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_768x1024 · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 820x1180 · oldu 820x1180
+sekme çubuğu 820x1180 · boy ? · alt iç pay ?
+mn_oyna_820x1180 · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_820x1180 · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [18,389 528x126]
+mn_kariyer_820x1180 · gösterge x 121 w 0 sekme Kariyer
+taşma mn_kariyer_820x1180 · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_820x1180 · gösterge x 232 w 0 sekme Soyunma
+taşma mn_soyunma_820x1180 · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_820x1180 · gösterge x 344 w 0 sekme Atolye
+taşma mn_atolye_820x1180 · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_820x1180 · gösterge x 454 w 0 sekme Profil
+taşma mn_profil_820x1180 · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_820x1180 · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 1024x1366 · oldu 1024x1366
+sekme çubuğu 1024x1366 · boy ? · alt iç pay ?
+mn_oyna_1024x1366 · gösterge x 15 w 0 sekme Oyna
+taşma mn_oyna_1024x1366 · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Sevinci oynat · Sıradaki maç, Yerel yol, Mahalle salonu,… · [40,391 528x125]
+mn_kariyer_1024x1366 · gösterge x 133 w 0 sekme Kariyer
+taşma mn_kariyer_1024x1366 · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_1024x1366 · gösterge x 251 w 0 sekme Soyunma
+taşma mn_soyunma_1024x1366 · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_1024x1366 · gösterge x 369 w 0 sekme Atolye
+taşma mn_atolye_1024x1366 · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_1024x1366 · gösterge x 487 w 0 sekme Profil
+taşma mn_profil_1024x1366 · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+taşma mn_profil_kol_1024x1366 · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 320x568 · oldu 320x568
+sekme çubuğu 320x568_ms · boy ? · alt iç pay ?
+mn_oyna_320x568_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_320x568_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 47 öğe · 17 sorun
+   ! dokunma alanı 128×39 pt · Tahap 7, 160 XP ke tahap seterusnya, Pro… · [16,27 150x46]
+   ! dokunma alanı 112×38 pt · 4000 Bulu, Kedai Bulu · [171,27 131x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,25 46x48]
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,278 342x122]
+   ! küçük yazı 10.2 pt · "PERLAWANAN SETERUSNYA" · [30,289 175x16]
+   ! küçük yazı 10.2 pt · "Laluan tempatan · 1/6" · [216,289 125x16]
+   ! dokunma alanı 105×41 pt · Kesukaran, Sederhana · [225,416 123x48]
+   ! küçük yazı 10.2 pt · "Kesukaran" · [257,421 59x16]
+   ! dokunma alanı 292×39 pt · Hadiah harian, +30 Bulu · [16,653 342x46]
+   ! küçük yazı 10.2 pt · "Hadiah hari ini sedia, ketik untuk ambil" · [29,677 258x16]
+   ! küçük yazı 10.2 pt · "Isi: Jubah pengembara" · [68,745 236x16]
+   ! dokunma alanı 292×38 pt · Ganjaran Lv 8 · kurang 160 XP, Mata untu… · [16,772 342x45]
+   ! küçük yazı 9.4 pt · "Main" · [28,640 26x15]
+   ! küçük yazı 9.4 pt · "Kerjaya" · [95,638 40x15]
+   ! küçük yazı 9.4 pt · "Almari" · [170,638 36x15]
+   ! küçük yazı 9.4 pt · "Bengkel" · [239,638 43x15]
+   ! küçük yazı 9.4 pt · "Profil" · [319,638 29x15]
+mn_kariyer_320x568_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_320x568_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 74 öğe · 24 sorun
+   ! dokunma alanı 128×39 pt · Tahap 7, 160 XP ke tahap seterusnya, Pro… · [16,26 150x46]
+   ! dokunma alanı 112×38 pt · 4000 Bulu, Kedai Bulu · [171,26 131x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,23 46x48]
+   ! dokunma alanı 140×37 pt · Jelajah · [20,166 164x43]
+   ! dokunma alanı 140×37 pt · Laluan juara · [191,166 164x43]
+   ! küçük yazı 10.2 pt · "JELAJAH 01/08" · [16,288 89x16]
+   ! dokunma alanı 292×39 pt · 1, Hentian, Bolt, Sekarang · [16,482 342x46]
+   ! küçük yazı 10.2 pt · "Sekarang" · [294,496 54x16]
+   ! küçük yazı 10.2 pt · "+60" · [309,793 22x16]
+   ! küçük yazı 10.2 pt · "Sederhana" · [88,854 80x16]
+   ! küçük yazı 10.2 pt · "Pemain jaring" · [209,854 79x16]
+   ! küçük yazı 10.2 pt · "Laluan tempatan" · [38,1076 62x33]
+   ! küçük yazı 10.2 pt · "Jelajah Asia" · [118,1076 59x33]
+   ! küçük yazı 10.2 pt · "Jelajah Eropah" · [198,1076 59x33]
+   ! küçük yazı 10.2 pt · "Final Dunia" · [275,1076 63x16]
+   ! küçük yazı 10.2 pt · "Jelajah Pasifik" · [36,1172 63x33]
+   ! küçük yazı 10.2 pt · "Jelajah Amerika" · [118,1172 60x33]
+   ! küçük yazı 10.2 pt · "Piala Agung" · [197,1172 61x33]
+   ! küçük yazı 10.2 pt · "Piala Lagenda" · [278,1172 57x33]
+   ! küçük yazı 9.4 pt · "Main" · [28,638 26x15]
+   ! küçük yazı 9.4 pt · "Kerjaya" · [95,640 40x15]
+   ! küçük yazı 9.4 pt · "Almari" · [170,638 36x15]
+   ! küçük yazı 9.4 pt · "Bengkel" · [239,638 43x15]
+   ! küçük yazı 9.4 pt · "Profil" · [319,638 29x15]
+mn_soyunma_320x568_ms · gösterge x 158 w 0 sekme Soyunma
+taşma mn_soyunma_320x568_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 90 öğe · 50 sorun
+   ! dokunma alanı 128×39 pt · Tahap 7, 160 XP ke tahap seterusnya, Pro… · [16,26 150x46]
+   ! dokunma alanı 112×38 pt · 4000 Bulu, Kedai Bulu · [171,26 131x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,23 46x48]
+   ! dokunma alanı 37×38 pt · Besarkan dan periksa pemain kamu · [16,81 43x45]
+   ! dokunma alanı 37×37 pt · Pusing ke kiri · [16,301 43x43]
+   ! dokunma alanı 38×41 pt · Dekat: Genggaman · [165,299 45x48]
+   ! dokunma alanı 37×37 pt · Pusing ke kanan · [315,301 43x43]
+   ! dokunma alanı 320×25 pt · Besarkan senarai · [0,364 375x29]
+   ! dokunma alanı 70×38 pt · Badan, kamu ada 2 daripada 4 barang · [15,397 82x45]
+   ! küçük yazı 9.4 pt · "Badan 2/4" · [29,410 54x15]
+   ! dokunma alanı 70×38 pt · Muka, kamu ada 2 daripada 38 barang · [107,397 82x45]
+   ! küçük yazı 9.4 pt · "Muka 2/38" · [121,413 54x15]
+   ! dokunma alanı 80×38 pt · Rambut, kamu ada 4 daripada 44 barang · [198,397 94x45]
+   ! küçük yazı 9.4 pt · "Rambut 4/44" · [212,413 66x15]
+   ! dokunma alanı 65×38 pt · Topi, kamu ada 2 daripada 50 barang · [301,397 76x45]
+   ! küçük yazı 9.4 pt · "Topi 2/50" · [315,413 48x15]
+   ! dokunma alanı 69×38 pt · Bahu, kamu ada 6 daripada 59 barang · [387,397 81x45]
+   ! küçük yazı 9.4 pt · "Bahu 6/59" · [401,413 53x15]
+   ! dokunma alanı 71×38 pt · Kasut, kamu ada 1 daripada 15 barang · [477,397 83x45]
+   ! küçük yazı 9.4 pt · "Kasut 1/15" · [491,413 55x15]
+   ! dokunma alanı 43×38 pt · Jersi · [570,397 50x45]
+   ! küçük yazı 9.4 pt · "Jersi" · [584,413 22x15]
+   ! dokunma alanı 82×38 pt · Gerakan, kamu ada 5 daripada 34 barang · [629,397 96x45]
+   ! küçük yazı 9.4 pt · "Gerakan 5/34" · [643,413 68x15]
+   ! dokunma alanı 49×38 pt · Raket · [735,397 57x45]
+   ! küçük yazı 9.4 pt · "Raket" · [749,413 29x15]
+   ! küçük yazı 10.2 pt · "600 Bulu" · [250,534 50x16]
+   ! küçük yazı 10.2 pt · "Lv 8 · 1000 Bulu" · [55,601 90x16]
+   ! küçük yazı 10.2 pt · "Lv 12 · 1100 Bulu" · [226,601 97x16]
+   ! küçük yazı 10.2 pt · "900 Bulu" · [75,668 50x16]
+   ! küçük yazı 10.2 pt · "Lv 10 · 1100 Bulu" · [226,668 97x16]
+   ! küçük yazı 10.2 pt · "Lv 14 · 1250 Bulu" · [52,735 97x16]
+   ! küçük yazı 10.2 pt · "Lv 18 · 1250 Bulu" · [226,735 97x16]
+   ! küçük yazı 10.2 pt · "Rupa sahaja: ketinggian dan panjang leng…" · [16,806 342x49]
+   ! küçük yazı 10.2 pt · "Ketinggian dan bahu seimbang" · [27,900 84x33]
+   ! küçük yazı 10.2 pt · "Dipilih" · [43,936 38x16]
+   ! küçük yazı 10.2 pt · "Tangkas, susuk seimbang" · [143,922 83x33]
+   ! küçük yazı 10.2 pt · "Percuma" · [143,959 48x16]
+   ! küçük yazı 10.2 pt · "Kaki panjang, bahu sempit" · [260,922 84x33]
+   ! küçük yazı 10.2 pt · "350 Bulu" · [260,959 50x16]
+mn_atolye_320x568_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_320x568_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 126 öğe · 66 sorun
+   ! dokunma alanı 128×39 pt · Tahap 7, 160 XP ke tahap seterusnya, Pro… · [16,26 150x46]
+   ! dokunma alanı 112×38 pt · 4000 Bulu, Kedai Bulu · [171,26 131x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,23 46x48]
+   ! dokunma alanı 38×37 pt · Tukar rupa kamu · [13,81 45x43]
+   ! küçük yazı 10.2 pt · "RAKET DIPASANG" · [50,137 110x16]
+   ! küçük yazı 10.2 pt · "Berat" · [93,323 30x16]
+   ! küçük yazı 10.2 pt · "Titik imbangan" · [226,323 82x16]
+   ! küçük yazı 10.2 pt · "Batang" · [88,390 40x16]
+   ! küçük yazı 10.2 pt · "Ketegangan" · [234,390 67x16]
+   ! dokunma alanı 266×41 pt · Tukar raket · [32,459 312x48]
+   ! küçük yazı 10.2 pt · "≈ 83 mm (3¼ inci)" · [244,668 100x16]
+   ! küçük yazı 10.2 pt · "Tebal" · [66,723 30x16]
+   ! küçük yazı 10.2 pt · "Sederhana" · [158,723 60x16]
+   ! küçük yazı 10.2 pt · "Nipis" · [280,723 28x16]
+   ! küçük yazı 10.2 pt · "Neutral: tiada tambah, tiada tolak" · [28,762 184x16]
+   ! küçük yazı 10.2 pt · "Tidak perlu tahap. Overgrip tebal menamb…" · [32,778 312x33]
+   ! dokunma alanı 38×37 pt · Ketegangan tali −1 · [16,873 45x43]
+   ! dokunma alanı 38×37 pt · Ketegangan tali +1 · [314,873 45x43]
+   ! küçük yazı 10.2 pt · "Sederhana: kuasa dan kawalan seimbang Ca…" · [16,916 342x33]
+   ! küçük yazı 10.2 pt · "Raket" · [29,1007 32x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [29,1064 62x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [111,1064 32x16]
+   ! küçük yazı 10.2 pt · "Tali" · [145,1007 20x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [145,1086 62x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [229,1086 32x16]
+   ! küçük yazı 10.2 pt · "Overgrip" · [263,1007 48x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [263,1086 62x16]
+   ! yatay taşma (kaydırılamaz) · "Sedia" · [345,1086 32x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [345,1086 32x16]
+   ! küçük yazı 10.2 pt · "Gelang tangan" · [29,1137 81x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [29,1193 62x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [111,1193 32x16]
+   ! küçük yazı 10.2 pt · "Ikat kepala" · [145,1137 60x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [145,1193 62x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [229,1193 32x16]
+   ! küçük yazı 10.2 pt · "Fabrik baju" · [263,1137 61x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [263,1193 62x16]
+   ! yatay taşma (kaydırılamaz) · "Sedia" · [345,1193 32x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [345,1193 32x16]
+   ! küçük yazı 10.2 pt · "Dipilih" · [307,1293 38x16]
+mn_profil_320x568_ms · gösterge x 304 w 0 sekme Profil
+taşma mn_profil_320x568_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 147 öğe · 71 sorun
+   ! dokunma alanı 128×39 pt · Tahap 7, 160 XP ke tahap seterusnya, Pro… · [16,26 150x46]
+   ! dokunma alanı 112×38 pt · 4000 Bulu, Kedai Bulu · [171,26 131x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,23 46x48]
+   ! dokunma alanı 38×37 pt · Tukar nama anda · [205,139 45x43]
+   ! küçük yazı 10.2 pt · "Gaya Seimbang · raket Pemula" · [141,198 137x33]
+   ! küçük yazı 10.2 pt · "Dunia" · [299,179 33x16]
+   ! küçük yazı 10.2 pt · "Tahap 7 · 160 XP ke tahap seterusnya" · [30,252 314x16]
+   ! küçük yazı 10.2 pt · "Rali terbaik" · [40,353 63x16]
+   ! küçük yazı 10.2 pt · "Smash" · [169,353 38x16]
+   ! küçük yazı 10.2 pt · "Menang" · [281,353 45x16]
+   ! dokunma alanı 266×38 pt · Almari trofi, 0/8 diperoleh · [32,454 312x45]
+   ! küçük yazı 10.2 pt · 0/8 diperoleh · [309,468 34x16]
+   ! dokunma alanı 63×41 pt · Laluan tempatan, Belum dimenangi · [32,506 74x48]
+   ! dokunma alanı 62×41 pt · Jelajah Asia, Belum dimenangi · [113,506 73x48]
+   ! dokunma alanı 63×41 pt · Jelajah Eropah, Belum dimenangi · [192,506 74x48]
+   ! dokunma alanı 62×41 pt · Final Dunia, Belum dimenangi · [273,506 73x48]
+   ! dokunma alanı 63×41 pt · Jelajah Pasifik, Belum dimenangi · [32,560 74x48]
+   ! dokunma alanı 62×41 pt · Jelajah Amerika, Belum dimenangi · [113,560 73x48]
+   ! dokunma alanı 63×41 pt · Piala Agung, Belum dimenangi · [192,560 74x48]
+   ! dokunma alanı 62×41 pt · Piala Lagenda, Belum dimenangi · [273,560 73x48]
+   ! küçük yazı 10.2 pt · "0/8 diperoleh" · [80,710 264x16]
+   ! küçük yazı 10.2 pt · "Kenali gaya permainan · 3/6" · [80,771 264x16]
+   ! küçük yazı 10.2 pt · "Perlawanan penempatan 0/5" · [80,831 264x16]
+   ! küçük yazı 10.2 pt · "4,000 Bulu dalam dompet kamu" · [80,891 264x16]
+   ! küçük yazı 10.2 pt · Kemahiran pukulan, 0/27 tahap · [299,1125 60x16]
+   ! küçük yazı 10.2 pt · "Seterusnya: Gangsa 0/20" · [82,1200 261x16]
+   ! küçük yazı 10.2 pt · "Seterusnya: Gangsa 0/10" · [82,1260 261x16]
+   ! küçük yazı 10.2 pt · "Seterusnya: Gangsa 0/10" · [82,1321 261x16]
+   ! dokunma alanı 266×38 pt · Tunjuk semua (9) · [32,1350 312x45]
+   ! küçük yazı 10.2 pt · "Pukulan tepat anda dikira. Emas memberi …" · [32,1400 312x33]
+   ! küçük yazı 10.2 pt · Koleksi 9%, kamu ada 23 daripada 252 bar… · [340,1472 19x16]
+   ! küçük yazı 10.2 pt · "23/252 item" · [32,1538 312x16]
+   ! dokunma alanı 266×41 pt · Tahun Baru, kamu ada 0 daripada 20 baran… · [32,1563 312x48]
+   ! küçük yazı 10.2 pt · "0/20" · [236,1573 26x16]
+   ! küçük yazı 10.2 pt · "20 item lagi ›" · [272,1579 71x16]
+   ! dokunma alanı 266×41 pt · Halloween, kamu ada 0 daripada 13 barang… · [32,1617 312x48]
+   ! küçük yazı 10.2 pt · "0/13" · [236,1627 26x16]
+   ! küçük yazı 10.2 pt · "13 item lagi ›" · [272,1632 71x16]
+   ! dokunma alanı 266×41 pt · Cerita dongeng, kamu ada 0 daripada 12 b… · [32,1671 312x48]
+   ! küçük yazı 10.2 pt · "0/12" · [236,1679 26x16]
+ekran boyu istendi 375x667 · oldu 375x667
+sekme çubuğu 375x667_ms · boy ? · alt iç pay ?
+mn_oyna_375x667_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_375x667_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,294 343x123]
+mn_kariyer_375x667_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_375x667_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_375x667_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_375x667_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 375×30 pt · Besarkan senarai · [0,363 375x30]
+mn_atolye_375x667_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_375x667_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_375x667_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_375x667_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 375x812 · oldu 375x812
+sekme çubuğu 375x812_ms · boy ? · alt iç pay ?
+mn_oyna_375x812_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_375x812_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,374 343x126]
+mn_kariyer_375x812_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_375x812_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_375x812_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_375x812_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 375×30 pt · Besarkan senarai · [0,475 375x30]
+mn_atolye_375x812_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_375x812_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_375x812_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_375x812_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 390x844 · oldu 390x844
+sekme çubuğu 390x844_ms · boy ? · alt iç pay ?
+mn_oyna_390x844_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_390x844_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,380 342x124]
+mn_kariyer_390x844_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_390x844_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_390x844_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_390x844_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 390×31 pt · Besarkan senarai · [0,474 375x30]
+mn_atolye_390x844_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_390x844_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_390x844_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_390x844_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 390x845 · oldu 390x845
+sekme çubuğu 390x845_ms · boy ? · alt iç pay ?
+mn_oyna_390x845_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_390x845_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,349 342x124]
+mn_kariyer_390x845_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_390x845_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_390x845_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_390x845_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 390×32 pt · Besarkan senarai · [0,476 375x31]
+mn_atolye_390x845_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_390x845_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_390x845_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_390x845_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 393x852 · oldu 393x852
+sekme çubuğu 393x852_ms · boy ? · alt iç pay ?
+mn_oyna_393x852_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_393x852_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,381 343x124]
+mn_kariyer_393x852_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_393x852_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_393x852_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_393x852_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 393×31 pt · Besarkan senarai · [0,480 375x30]
+mn_atolye_393x852_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_393x852_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_393x852_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_393x852_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 402x874 · oldu 402x874
+sekme çubuğu 402x874_ms · boy ? · alt iç pay ?
+mn_oyna_402x874_ms · gösterge x 10 w 0 sekme Oyna
+taşma mn_oyna_402x874_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,379 343x126]
+mn_kariyer_402x874_ms · gösterge x 83 w 0 sekme Kariyer
+taşma mn_kariyer_402x874_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_402x874_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_402x874_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 402×32 pt · Besarkan senarai · [0,482 375x30]
+mn_atolye_402x874_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_402x874_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_402x874_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_402x874_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 430x932 · oldu 430x932
+sekme çubuğu 430x932_ms · boy ? · alt iç pay ?
+mn_oyna_430x932_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_430x932_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,380 344x126]
+mn_kariyer_430x932_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_430x932_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_430x932_ms · gösterge x 156 w 0 sekme Soyunma
+taşma mn_soyunma_430x932_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 430×34 pt · Besarkan senarai · [0,479 375x30]
+mn_atolye_430x932_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_430x932_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_430x932_ms · gösterge x 302 w 0 sekme Profil
+taşma mn_profil_430x932_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 440x956 · oldu 440x956
+sekme çubuğu 440x956_ms · boy ? · alt iç pay ?
+mn_oyna_440x956_ms · gösterge x 12 w 0 sekme Oyna
+taşma mn_oyna_440x956_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,382 343x126]
+mn_kariyer_440x956_ms · gösterge x 85 w 0 sekme Kariyer
+taşma mn_kariyer_440x956_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_440x956_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_440x956_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 440×35 pt · Besarkan senarai · [0,481 375x30]
+mn_atolye_440x956_ms · gösterge x 231 w 0 sekme Atolye
+taşma mn_atolye_440x956_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_440x956_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_440x956_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 744x1133 · oldu 744x1133
+sekme çubuğu 744x1133_ms · boy ? · alt iç pay ?
+mn_oyna_744x1133_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_744x1133_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [16,399 502x125]
+mn_kariyer_744x1133_ms · gösterge x 116 w 0 sekme Kariyer
+taşma mn_kariyer_744x1133_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_744x1133_ms · gösterge x 220 w 0 sekme Soyunma
+taşma mn_soyunma_744x1133_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_744x1133_ms · gösterge x 325 w 0 sekme Atolye
+taşma mn_atolye_744x1133_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_744x1133_ms · gösterge x 429 w 0 sekme Profil
+taşma mn_profil_744x1133_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 768x1024 · oldu 768x1024
+sekme çubuğu 768x1024_ms · boy ? · alt iç pay ?
+mn_oyna_768x1024_ms · gösterge x 15 w 0 sekme Oyna
+taşma mn_oyna_768x1024_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [40,336 528x126]
+mn_kariyer_768x1024_ms · gösterge x 133 w 0 sekme Kariyer
+taşma mn_kariyer_768x1024_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_768x1024_ms · gösterge x 251 w 0 sekme Soyunma
+taşma mn_soyunma_768x1024_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_768x1024_ms · gösterge x 370 w 0 sekme Atolye
+taşma mn_atolye_768x1024_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_768x1024_ms · gösterge x 488 w 0 sekme Profil
+taşma mn_profil_768x1024_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 820x1180 · oldu 820x1180
+sekme çubuğu 820x1180_ms · boy ? · alt iç pay ?
+mn_oyna_820x1180_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_820x1180_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [18,389 528x126]
+mn_kariyer_820x1180_ms · gösterge x 121 w 0 sekme Kariyer
+taşma mn_kariyer_820x1180_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_820x1180_ms · gösterge x 232 w 0 sekme Soyunma
+taşma mn_soyunma_820x1180_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_820x1180_ms · gösterge x 344 w 0 sekme Atolye
+taşma mn_atolye_820x1180_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_820x1180_ms · gösterge x 454 w 0 sekme Profil
+taşma mn_profil_820x1180_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+ekran boyu istendi 1024x1366 · oldu 1024x1366
+sekme çubuğu 1024x1366_ms · boy ? · alt iç pay ?
+mn_oyna_1024x1366_ms · gösterge x 15 w 0 sekme Oyna
+taşma mn_oyna_1024x1366_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 47 öğe · 1 sorun
+   ! dokunma alanı çakışıyor: Main raikan · Perlawanan seterusnya, Laluan tempatan, … · [40,391 528x125]
+mn_kariyer_1024x1366_ms · gösterge x 133 w 0 sekme Kariyer
+taşma mn_kariyer_1024x1366_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 74 öğe · 0 sorun
+mn_soyunma_1024x1366_ms · gösterge x 251 w 0 sekme Soyunma
+taşma mn_soyunma_1024x1366_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_1024x1366_ms · gösterge x 369 w 0 sekme Atolye
+taşma mn_atolye_1024x1366_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_1024x1366_ms · gösterge x 487 w 0 sekme Profil
+taşma mn_profil_1024x1366_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 147 öğe · 0 sorun
+menu oyuncu ileri: sv 27, Şampiyon yolu 159, Tüy 40071
+ekran boyu istendi 320x568 · oldu 320x568
+sekme çubuğu 320x568_ileri · boy ? · alt iç pay ?
+mn_oyna_320x568_ileri · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_320x568_ileri · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 45 öğe · 15 sorun
+   ! dokunma alanı 128×39 pt · Seviye 27, Sonraki seviyeye 4680 XP, Pro… · [16,27 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Tüy, Tüy dükkânı · [166,27 136x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,25 46x48]
+   ! küçük yazı 10.2 pt · "Orta" · [152,266 27x16]
+   ! küçük yazı 10.2 pt · "159 basamak geçildi" · [230,266 114x16]
+   ! küçük yazı 10.2 pt · "160. basamak" · [46,429 80x16]
+   ! dokunma alanı 292×39 pt · Günlük hediye, +30 Tüy · [16,653 342x46]
+   ! küçük yazı 10.2 pt · "Bugünkü hediyen hazır, dokun al" · [29,677 258x16]
+   ! küçük yazı 10.2 pt · "İçinde: Gezgin pelerini" · [68,746 236x16]
+   ! dokunma alanı 292×37 pt · Sv 28 ödülü · 4680 XP kaldı, Dağıtılacak… · [16,772 342x43]
+   ! küçük yazı 9.4 pt · "Oyna" · [27,640 28x15]
+   ! küçük yazı 9.4 pt · "Kariyer" · [95,638 39x15]
+   ! küçük yazı 9.4 pt · "Dolap" · [172,638 32x15]
+   ! küçük yazı 9.4 pt · "Atölye" · [243,638 35x15]
+   ! küçük yazı 9.4 pt · "Profil" · [319,638 29x15]
+mn_kariyer_320x568_ileri · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_320x568_ileri · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 77 öğe · 28 sorun
+   ! dokunma alanı 128×39 pt · Seviye 27, Sonraki seviyeye 4680 XP, Pro… · [16,26 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Tüy, Tüy dükkânı · [166,26 136x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,23 46x48]
+   ! dokunma alanı 140×37 pt · Turlar · [20,166 164x43]
+   ! dokunma alanı 140×37 pt · Şampiyon yolu · [191,166 164x43]
+   ! küçük yazı 10.2 pt · "TUR 01/08" · [16,288 63x16]
+   ! dokunma alanı 292×39 pt · 1, Durak, Bolt, Kazanıldı · [16,482 342x46]
+   ! dokunma alanı 292×40 pt · 2, Durak, Hugo, Kazanıldı · [16,527 342x47]
+   ! dokunma alanı 292×39 pt · 3, Durak, Priya, Kazanıldı · [16,574 342x46]
+   ! dokunma alanı 292×39 pt · 4, Durak, Bruno, Kazanıldı · [16,620 342x46]
+   ! dokunma alanı 292×39 pt · 5, Yarı final, Ilyas, Kazanıldı · [16,666 342x46]
+   ! dokunma alanı 292×40 pt · 6, Final, Rocco, Kazanıldı · [16,711 342x47]
+   ! küçük yazı 10.2 pt · "Orta" · [152,788 27x16]
+   ! küçük yazı 10.2 pt · "159 basamak geçildi" · [230,788 114x16]
+   ! küçük yazı 10.2 pt · "160. basamak" · [46,950 80x16]
+   ! küçük yazı 10.2 pt · "Yerel yol" · [45,1110 48x16]
+   ! küçük yazı 10.2 pt · "Asya Turu" · [121,1110 55x16]
+   ! küçük yazı 10.2 pt · "Avrupa Turu" · [197,1110 61x33]
+   ! küçük yazı 10.2 pt · "Dünya Finalleri" · [275,1110 62x33]
+   ! küçük yazı 10.2 pt · "Pasifik Turu" · [36,1206 64x16]
+   ! küçük yazı 10.2 pt · "Amerika Turu" · [117,1206 62x33]
+   ! küçük yazı 10.2 pt · "Büyük Kupa" · [197,1206 60x33]
+   ! küçük yazı 10.2 pt · "Efsaneler Kupası" · [275,1206 63x33]
+   ! küçük yazı 9.4 pt · "Oyna" · [27,638 28x15]
+   ! küçük yazı 9.4 pt · "Kariyer" · [95,640 39x15]
+   ! küçük yazı 9.4 pt · "Dolap" · [172,638 32x15]
+   ! küçük yazı 9.4 pt · "Atölye" · [243,638 35x15]
+   ! küçük yazı 9.4 pt · "Profil" · [319,638 29x15]
+mn_soyunma_320x568_ileri · gösterge x 158 w 0 sekme Soyunma
+taşma mn_soyunma_320x568_ileri · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 90 öğe · 50 sorun
+   ! dokunma alanı 128×39 pt · Seviye 27, Sonraki seviyeye 4680 XP, Pro… · [16,26 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Tüy, Tüy dükkânı · [166,26 136x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,23 46x48]
+   ! dokunma alanı 37×38 pt · Oyuncuyu büyüt ve incele · [16,81 43x45]
+   ! dokunma alanı 37×37 pt · Sola çevir · [16,301 43x43]
+   ! dokunma alanı 38×41 pt · Yakın plan: Tutuş · [165,299 45x48]
+   ! dokunma alanı 37×37 pt · Sağa çevir · [315,301 43x43]
+   ! dokunma alanı 320×25 pt · Listeyi büyüt · [0,364 375x29]
+   ! dokunma alanı 70×38 pt · Beden, 4 eşyadan 2 tanesi senin · [15,397 82x45]
+   ! küçük yazı 9.4 pt · "Beden 2/4" · [29,410 54x15]
+   ! dokunma alanı 61×38 pt · Yüz, 38 eşyadan 2 tanesi senin · [107,397 71x45]
+   ! küçük yazı 9.4 pt · "Yüz 2/38" · [121,413 43x15]
+   ! dokunma alanı 62×38 pt · Saç, 44 eşyadan 4 tanesi senin · [188,397 73x45]
+   ! küçük yazı 9.4 pt · "Saç 4/44" · [202,413 45x15]
+   ! dokunma alanı 73×38 pt · Şapka, 50 eşyadan 2 tanesi senin · [270,397 86x45]
+   ! küçük yazı 9.4 pt · "Şapka 2/50" · [284,413 57x15]
+   ! dokunma alanı 62×38 pt · Sırt, 59 eşyadan 6 tanesi senin · [364,397 73x45]
+   ! küçük yazı 9.4 pt · "Sırt 6/59" · [379,413 45x15]
+   ! dokunma alanı 86×38 pt · Ayakkabı, 15 eşyadan 1 tanesi senin · [446,397 101x45]
+   ! küçük yazı 9.4 pt · "Ayakkabı 1/15" · [461,413 73x15]
+   ! dokunma alanı 51×38 pt · Forma · [557,397 60x45]
+   ! küçük yazı 9.4 pt · "Forma" · [571,413 32x15]
+   ! dokunma alanı 92×38 pt · Hareketler, 34 eşyadan 7 tanesi senin · [626,397 108x45]
+   ! küçük yazı 9.4 pt · "Hareketler 7/34" · [640,413 80x15]
+   ! dokunma alanı 49×38 pt · Raket · [743,397 57x45]
+   ! küçük yazı 9.4 pt · "Raket" · [757,413 29x15]
+   ! küçük yazı 10.2 pt · "600 Tüy" · [253,534 45x16]
+   ! küçük yazı 10.2 pt · "1000 Tüy" · [75,601 52x16]
+   ! küçük yazı 10.2 pt · "1100 Tüy" · [250,601 52x16]
+   ! küçük yazı 10.2 pt · "900 Tüy" · [79,668 45x16]
+   ! küçük yazı 10.2 pt · "1100 Tüy" · [250,668 52x16]
+   ! küçük yazı 10.2 pt · "1250 Tüy" · [75,735 52x16]
+   ! küçük yazı 10.2 pt · "1250 Tüy" · [250,735 52x16]
+   ! küçük yazı 10.2 pt · "Yalnız görünüş: maçta boy ve kol uzunluğ…" · [16,806 342x33]
+   ! küçük yazı 10.2 pt · "Dengeli boy ve omuz" · [27,884 82x33]
+   ! küçük yazı 10.2 pt · "Seçili" · [43,920 30x16]
+   ! küçük yazı 10.2 pt · "Çevik, dengeli yapı" · [143,906 87x33]
+   ! küçük yazı 10.2 pt · "Ücretsiz" · [143,942 45x16]
+   ! küçük yazı 10.2 pt · "Uzun bacak, dar omuz" · [260,906 88x33]
+   ! küçük yazı 10.2 pt · "350 Tüy" · [260,942 45x16]
+mn_atolye_320x568_ileri · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_320x568_ileri · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 126 öğe · 66 sorun
+   ! dokunma alanı 128×39 pt · Seviye 27, Sonraki seviyeye 4680 XP, Pro… · [16,26 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Tüy, Tüy dükkânı · [166,26 136x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,23 46x48]
+   ! dokunma alanı 38×37 pt · Görünümünü değiştir · [13,81 45x43]
+   ! küçük yazı 10.2 pt · "TAKILI RAKET" · [50,137 83x16]
+   ! küçük yazı 10.2 pt · "Ağırlık" · [90,323 36x16]
+   ! küçük yazı 10.2 pt · "Denge noktası" · [229,323 79x16]
+   ! küçük yazı 10.2 pt · "Şaft" · [97,390 22x16]
+   ! küçük yazı 10.2 pt · "Gerginlik" · [243,390 50x16]
+   ! dokunma alanı 266×41 pt · Raketi değiştir · [32,478 312x48]
+   ! küçük yazı 10.2 pt · "≈ 83 mm (3¼ inç)" · [246,687 97x16]
+   ! küçük yazı 10.2 pt · "Kalın" · [67,742 28x16]
+   ! küçük yazı 10.2 pt · "Orta" · [186,742 25x16]
+   ! küçük yazı 10.2 pt · "İnce" · [282,742 22x16]
+   ! küçük yazı 10.2 pt · "Nötr: artı ve eksi yok" · [28,780 111x16]
+   ! küçük yazı 10.2 pt · "Seviye istemez. Kalın sargı sapı yarım ö…" · [32,797 312x16]
+   ! dokunma alanı 38×37 pt · Tel gerginliği −1 · [16,875 45x43]
+   ! dokunma alanı 38×37 pt · Tel gerginliği +1 · [314,875 45x43]
+   ! küçük yazı 10.2 pt · "Orta: güç ve kontrol dengede Raketin öne…" · [16,919 342x33]
+   ! küçük yazı 10.2 pt · "Raket" · [29,1009 32x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [29,1066 74x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [123,1066 30x16]
+   ! küçük yazı 10.2 pt · "Kordaj" · [145,1009 36x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [145,1066 74x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [240,1066 30x16]
+   ! küçük yazı 10.2 pt · "Sargı" · [263,1009 29x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [263,1089 74x16]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [356,1089 30x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [356,1089 30x16]
+   ! küçük yazı 10.2 pt · "Bileklik" · [29,1139 41x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [29,1195 74x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [123,1195 30x16]
+   ! küçük yazı 10.2 pt · "Kafa bandı" · [145,1139 59x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [145,1195 74x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [240,1195 30x16]
+   ! küçük yazı 10.2 pt · "Forma kumaşı" · [263,1139 77x16]
+   ! küçük yazı 10.2 pt · "Kademe 1/10" · [263,1195 74x16]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [356,1195 30x16]
+   ! küçük yazı 10.2 pt · "Hazır" · [356,1195 30x16]
+   ! küçük yazı 10.2 pt · "Seçili" · [314,1295 30x16]
+mn_profil_320x568_ileri · gösterge x 304 w 0 sekme Profil
+taşma mn_profil_320x568_ileri · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 186 öğe · 85 sorun
+   ! dokunma alanı 128×39 pt · Seviye 27, Sonraki seviyeye 4680 XP, Pro… · [16,26 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Tüy, Tüy dükkânı · [166,26 136x45]
+   ! dokunma alanı 39×41 pt · Ayarlar · [313,23 46x48]
+   ! dokunma alanı 38×37 pt · Adını değiştir · [205,148 45x43]
+   ! küçük yazı 10.2 pt · "Dengeli tarz · Çırak raketi" · [141,206 139x16]
+   ! küçük yazı 10.2 pt · "Dünya" · [299,179 36x16]
+   ! küçük yazı 10.2 pt · "Seviye 27 · Sonraki seviyeye 4680 XP" · [30,252 314x16]
+   ! küçük yazı 10.2 pt · "Rekor ralli" · [43,353 56x16]
+   ! küçük yazı 10.2 pt · "Smaç" · [172,353 30x16]
+   ! küçük yazı 10.2 pt · "Galibiyet" · [279,353 49x16]
+   ! küçük yazı 10.2 pt · 28. seviyede açılır: Gümüş, Altın (Ayakk… · [16,389 342x16]
+   ! dokunma alanı 266×37 pt · Kupa vitrini, 8/8 kazanıldı · [32,427 312x43]
+   ! küçük yazı 10.2 pt · 8/8 kazanıldı · [309,441 34x16]
+   ! dokunma alanı 63×41 pt · Yerel yol, Kazanıldı · [32,478 74x48]
+   ! dokunma alanı 62×41 pt · Asya Turu, Kazanıldı · [113,478 73x48]
+   ! dokunma alanı 63×41 pt · Avrupa Turu, Kazanıldı · [192,478 74x48]
+   ! dokunma alanı 62×41 pt · Dünya Finalleri, Kazanıldı · [273,478 73x48]
+   ! dokunma alanı 63×41 pt · Pasifik Turu, Kazanıldı · [32,532 74x48]
+   ! dokunma alanı 62×41 pt · Amerika Turu, Kazanıldı · [113,532 73x48]
+   ! dokunma alanı 63×41 pt · Büyük Kupa, Kazanıldı · [192,532 74x48]
+   ! dokunma alanı 62×41 pt · Efsaneler Kupası, Kazanıldı · [273,532 73x48]
+   ! küçük yazı 10.2 pt · "8/8 kazanıldı" · [80,683 264x16]
+   ! küçük yazı 10.2 pt · "Oyun tarzlarını tanı · 6/6" · [80,743 264x16]
+   ! küçük yazı 10.2 pt · "Yerleşme maçları 0/5" · [80,803 264x16]
+   ! küçük yazı 10.2 pt · "Cüzdanında 40.071 Tüy" · [80,864 264x16]
+   ! küçük yazı 10.2 pt · Vuruş ustalığı, 0/27 kademe · [287,1097 71x16]
+   ! küçük yazı 10.2 pt · "Sonraki: Bronz 0/20" · [82,1172 261x16]
+   ! küçük yazı 10.2 pt · "Sonraki: Bronz 0/10" · [82,1233 261x16]
+   ! küçük yazı 10.2 pt · "Sonraki: Bronz 0/10" · [82,1293 261x16]
+   ! dokunma alanı 266×37 pt · Tümünü göster (9) · [32,1323 312x43]
+   ! küçük yazı 10.2 pt · "Tam orta vuruşların sayılır. Altın kadem…" · [32,1372 312x33]
+   ! küçük yazı 10.2 pt · Koleksiyon %9, 252 eşyadan 25 tanesi sen… · [340,1444 19x16]
+   ! küçük yazı 10.2 pt · "25/252 eşya" · [32,1509 312x16]
+   ! dokunma alanı 266×41 pt · Yılbaşı, 20 eşyadan 0 tanesi senin. Ödül… · [32,1535 312x48]
+   ! küçük yazı 10.2 pt · "0/20" · [229,1545 26x16]
+   ! küçük yazı 10.2 pt · "20 eşya kaldı ›" · [265,1552 79x16]
+   ! dokunma alanı 266×41 pt · Cadılar Bayramı, 13 eşyadan 0 tanesi sen… · [32,1589 312x48]
+   ! küçük yazı 10.2 pt · "0/13" · [229,1598 26x16]
+   ! küçük yazı 10.2 pt · "13 eşya kaldı ›" · [265,1605 79x16]
+   ! dokunma alanı 266×41 pt · Masallar, 12 eşyadan 0 tanesi senin. Ödü… · [32,1643 312x48]
+ekran boyu istendi 375x667 · oldu 375x667
+sekme çubuğu 375x667_ileri · boy ? · alt iç pay ?
+mn_oyna_375x667_ileri · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_375x667_ileri · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_375x667_ileri · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_375x667_ileri · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_375x667_ileri · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_375x667_ileri · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 375×30 pt · Listeyi büyüt · [0,363 375x30]
+mn_atolye_375x667_ileri · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_375x667_ileri · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1084 30x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1193 30x17]
+mn_profil_375x667_ileri · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_375x667_ileri · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 375x812 · oldu 375x812
+sekme çubuğu 375x812_ileri · boy ? · alt iç pay ?
+mn_oyna_375x812_ileri · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_375x812_ileri · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_375x812_ileri · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_375x812_ileri · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_375x812_ileri · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_375x812_ileri · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 375×30 pt · Listeyi büyüt · [0,475 375x30]
+mn_atolye_375x812_ileri · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_375x812_ileri · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1150 30x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1259 30x17]
+mn_profil_375x812_ileri · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_375x812_ileri · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 390x844 · oldu 390x844
+sekme çubuğu 390x844_ileri · boy ? · alt iç pay ?
+mn_oyna_390x844_ileri · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_390x844_ileri · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_390x844_ileri · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_390x844_ileri · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_390x844_ileri · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_390x844_ileri · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 390×31 pt · Listeyi büyüt · [0,474 375x30]
+mn_atolye_390x844_ileri · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_390x844_ileri · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1138 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1246 31x17]
+mn_profil_390x844_ileri · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_390x844_ileri · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 390x845 · oldu 390x845
+sekme çubuğu 390x845_ileri · boy ? · alt iç pay ?
+mn_oyna_390x845_ileri · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_390x845_ileri · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_390x845_ileri · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_390x845_ileri · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_390x845_ileri · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_390x845_ileri · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 390×32 pt · Listeyi büyüt · [0,476 375x31]
+mn_atolye_390x845_ileri · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_390x845_ileri · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1092 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1201 31x17]
+mn_profil_390x845_ileri · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_390x845_ileri · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 393x852 · oldu 393x852
+sekme çubuğu 393x852_ileri · boy ? · alt iç pay ?
+mn_oyna_393x852_ileri · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_393x852_ileri · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_393x852_ileri · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_393x852_ileri · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_393x852_ileri · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_393x852_ileri · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 393×31 pt · Listeyi büyüt · [0,480 375x30]
+mn_atolye_393x852_ileri · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_393x852_ileri · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1149 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [354,1256 31x17]
+mn_profil_393x852_ileri · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_393x852_ileri · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 402x874 · oldu 402x874
+sekme çubuğu 402x874_ileri · boy ? · alt iç pay ?
+mn_oyna_402x874_ileri · gösterge x 10 w 0 sekme Oyna
+taşma mn_oyna_402x874_ileri · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_402x874_ileri · gösterge x 83 w 0 sekme Kariyer
+taşma mn_kariyer_402x874_ileri · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_402x874_ileri · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_402x874_ileri · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 402×32 pt · Listeyi büyüt · [0,482 375x30]
+mn_atolye_402x874_ileri · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_402x874_ileri · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1152 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1259 31x17]
+mn_profil_402x874_ileri · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_402x874_ileri · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 430x932 · oldu 430x932
+sekme çubuğu 430x932_ileri · boy ? · alt iç pay ?
+mn_oyna_430x932_ileri · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_430x932_ileri · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_430x932_ileri · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_430x932_ileri · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_430x932_ileri · gösterge x 156 w 0 sekme Soyunma
+taşma mn_soyunma_430x932_ileri · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 430×34 pt · Listeyi büyüt · [0,479 375x30]
+mn_atolye_430x932_ileri · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_430x932_ileri · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1144 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1253 31x17]
+mn_profil_430x932_ileri · gösterge x 302 w 0 sekme Profil
+taşma mn_profil_430x932_ileri · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 440x956 · oldu 440x956
+sekme çubuğu 440x956_ileri · boy ? · alt iç pay ?
+mn_oyna_440x956_ileri · gösterge x 12 w 0 sekme Oyna
+taşma mn_oyna_440x956_ileri · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_440x956_ileri · gösterge x 85 w 0 sekme Kariyer
+taşma mn_kariyer_440x956_ileri · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_440x956_ileri · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_440x956_ileri · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 440×35 pt · Listeyi büyüt · [0,481 375x30]
+mn_atolye_440x956_ileri · gösterge x 231 w 0 sekme Atolye
+taşma mn_atolye_440x956_ileri · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 126 öğe · 2 sorun
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1151 31x17]
+   ! yatay taşma (kaydırılamaz) · "Hazır" · [355,1262 31x17]
+mn_profil_440x956_ileri · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_440x956_ileri · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 744x1133 · oldu 744x1133
+sekme çubuğu 744x1133_ileri · boy ? · alt iç pay ?
+mn_oyna_744x1133_ileri · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_744x1133_ileri · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_744x1133_ileri · gösterge x 116 w 0 sekme Kariyer
+taşma mn_kariyer_744x1133_ileri · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_744x1133_ileri · gösterge x 220 w 0 sekme Soyunma
+taşma mn_soyunma_744x1133_ileri · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_744x1133_ileri · gösterge x 325 w 0 sekme Atolye
+taşma mn_atolye_744x1133_ileri · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_744x1133_ileri · gösterge x 429 w 0 sekme Profil
+taşma mn_profil_744x1133_ileri · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 768x1024 · oldu 768x1024
+sekme çubuğu 768x1024_ileri · boy ? · alt iç pay ?
+mn_oyna_768x1024_ileri · gösterge x 15 w 0 sekme Oyna
+taşma mn_oyna_768x1024_ileri · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_768x1024_ileri · gösterge x 133 w 0 sekme Kariyer
+taşma mn_kariyer_768x1024_ileri · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_768x1024_ileri · gösterge x 251 w 0 sekme Soyunma
+taşma mn_soyunma_768x1024_ileri · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_768x1024_ileri · gösterge x 370 w 0 sekme Atolye
+taşma mn_atolye_768x1024_ileri · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_768x1024_ileri · gösterge x 488 w 0 sekme Profil
+taşma mn_profil_768x1024_ileri · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 820x1180 · oldu 820x1180
+sekme çubuğu 820x1180_ileri · boy ? · alt iç pay ?
+mn_oyna_820x1180_ileri · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_820x1180_ileri · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_820x1180_ileri · gösterge x 121 w 0 sekme Kariyer
+taşma mn_kariyer_820x1180_ileri · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_820x1180_ileri · gösterge x 232 w 0 sekme Soyunma
+taşma mn_soyunma_820x1180_ileri · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_820x1180_ileri · gösterge x 344 w 0 sekme Atolye
+taşma mn_atolye_820x1180_ileri · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_820x1180_ileri · gösterge x 454 w 0 sekme Profil
+taşma mn_profil_820x1180_ileri · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 1024x1366 · oldu 1024x1366
+sekme çubuğu 1024x1366_ileri · boy ? · alt iç pay ?
+mn_oyna_1024x1366_ileri · gösterge x 15 w 0 sekme Oyna
+taşma mn_oyna_1024x1366_ileri · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_1024x1366_ileri · gösterge x 133 w 0 sekme Kariyer
+taşma mn_kariyer_1024x1366_ileri · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_1024x1366_ileri · gösterge x 251 w 0 sekme Soyunma
+taşma mn_soyunma_1024x1366_ileri · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_1024x1366_ileri · gösterge x 369 w 0 sekme Atolye
+taşma mn_atolye_1024x1366_ileri · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_1024x1366_ileri · gösterge x 487 w 0 sekme Profil
+taşma mn_profil_1024x1366_ileri · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 320x568 · oldu 320x568
+sekme çubuğu 320x568_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_320x568_ileri_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_320x568_ileri_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 45 öğe · 15 sorun
+   ! dokunma alanı 128×39 pt · Tahap 27, 4680 XP ke tahap seterusnya, P… · [16,27 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Bulu, Kedai Bulu · [166,27 136x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,25 46x48]
+   ! küçük yazı 10.2 pt · "Sederhana" · [135,266 62x16]
+   ! küçük yazı 10.2 pt · "159 peringkat selesai" · [225,266 118x16]
+   ! küçük yazı 10.2 pt · "Peringkat 160" · [46,429 81x16]
+   ! dokunma alanı 292×39 pt · Hadiah harian, +30 Bulu · [16,653 342x46]
+   ! küçük yazı 10.2 pt · "Hadiah hari ini sedia, ketik untuk ambil" · [29,677 258x16]
+   ! küçük yazı 10.2 pt · "Isi: Jubah pengembara" · [68,746 236x16]
+   ! dokunma alanı 292×37 pt · Ganjaran Lv 28 · kurang 4680 XP, Mata un… · [16,772 342x43]
+   ! küçük yazı 9.4 pt · "Main" · [28,640 26x15]
+   ! küçük yazı 9.4 pt · "Kerjaya" · [95,638 40x15]
+   ! küçük yazı 9.4 pt · "Almari" · [170,638 36x15]
+   ! küçük yazı 9.4 pt · "Bengkel" · [239,638 43x15]
+   ! küçük yazı 9.4 pt · "Profil" · [319,638 29x15]
+mn_kariyer_320x568_ileri_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_320x568_ileri_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 77 öğe · 28 sorun
+   ! dokunma alanı 128×39 pt · Tahap 27, 4680 XP ke tahap seterusnya, P… · [16,26 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Bulu, Kedai Bulu · [166,26 136x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,23 46x48]
+   ! dokunma alanı 140×37 pt · Jelajah · [20,166 164x43]
+   ! dokunma alanı 140×37 pt · Laluan juara · [191,166 164x43]
+   ! küçük yazı 10.2 pt · "JELAJAH 01/08" · [16,288 89x16]
+   ! dokunma alanı 292×39 pt · 1, Hentian, Bolt, Diperoleh · [16,482 342x46]
+   ! dokunma alanı 292×40 pt · 2, Hentian, Hugo, Diperoleh · [16,527 342x47]
+   ! dokunma alanı 292×39 pt · 3, Hentian, Priya, Diperoleh · [16,574 342x46]
+   ! dokunma alanı 292×39 pt · 4, Hentian, Bruno, Diperoleh · [16,620 342x46]
+   ! dokunma alanı 292×39 pt · 5, Separuh akhir, Ilyas, Diperoleh · [16,666 342x46]
+   ! dokunma alanı 292×40 pt · 6, Final, Rocco, Diperoleh · [16,711 342x47]
+   ! küçük yazı 10.2 pt · "Sederhana" · [135,788 62x16]
+   ! küçük yazı 10.2 pt · "159 peringkat selesai" · [225,788 118x16]
+   ! küçük yazı 10.2 pt · "Peringkat 160" · [46,950 81x16]
+   ! küçük yazı 10.2 pt · "Laluan tempatan" · [38,1110 62x33]
+   ! küçük yazı 10.2 pt · "Jelajah Asia" · [118,1110 59x33]
+   ! küçük yazı 10.2 pt · "Jelajah Eropah" · [198,1110 59x33]
+   ! küçük yazı 10.2 pt · "Final Dunia" · [275,1110 63x16]
+   ! küçük yazı 10.2 pt · "Jelajah Pasifik" · [36,1206 63x33]
+   ! küçük yazı 10.2 pt · "Jelajah Amerika" · [118,1206 60x33]
+   ! küçük yazı 10.2 pt · "Piala Agung" · [197,1206 61x33]
+   ! küçük yazı 10.2 pt · "Piala Lagenda" · [278,1206 57x33]
+   ! küçük yazı 9.4 pt · "Main" · [28,638 26x15]
+   ! küçük yazı 9.4 pt · "Kerjaya" · [95,640 40x15]
+   ! küçük yazı 9.4 pt · "Almari" · [170,638 36x15]
+   ! küçük yazı 9.4 pt · "Bengkel" · [239,638 43x15]
+   ! küçük yazı 9.4 pt · "Profil" · [319,638 29x15]
+mn_soyunma_320x568_ileri_ms · gösterge x 158 w 0 sekme Soyunma
+taşma mn_soyunma_320x568_ileri_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 90 öğe · 50 sorun
+   ! dokunma alanı 128×39 pt · Tahap 27, 4680 XP ke tahap seterusnya, P… · [16,26 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Bulu, Kedai Bulu · [166,26 136x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,23 46x48]
+   ! dokunma alanı 37×38 pt · Besarkan dan periksa pemain kamu · [16,81 43x45]
+   ! dokunma alanı 37×37 pt · Pusing ke kiri · [16,301 43x43]
+   ! dokunma alanı 38×41 pt · Dekat: Genggaman · [165,299 45x48]
+   ! dokunma alanı 37×37 pt · Pusing ke kanan · [315,301 43x43]
+   ! dokunma alanı 320×25 pt · Besarkan senarai · [0,364 375x29]
+   ! dokunma alanı 70×38 pt · Badan, kamu ada 2 daripada 4 barang · [15,397 82x45]
+   ! küçük yazı 9.4 pt · "Badan 2/4" · [29,410 54x15]
+   ! dokunma alanı 70×38 pt · Muka, kamu ada 2 daripada 38 barang · [107,397 82x45]
+   ! küçük yazı 9.4 pt · "Muka 2/38" · [121,413 54x15]
+   ! dokunma alanı 80×38 pt · Rambut, kamu ada 4 daripada 44 barang · [198,397 94x45]
+   ! küçük yazı 9.4 pt · "Rambut 4/44" · [212,413 66x15]
+   ! dokunma alanı 65×38 pt · Topi, kamu ada 2 daripada 50 barang · [301,397 76x45]
+   ! küçük yazı 9.4 pt · "Topi 2/50" · [315,413 48x15]
+   ! dokunma alanı 69×38 pt · Bahu, kamu ada 6 daripada 59 barang · [387,397 81x45]
+   ! küçük yazı 9.4 pt · "Bahu 6/59" · [401,413 53x15]
+   ! dokunma alanı 71×38 pt · Kasut, kamu ada 1 daripada 15 barang · [477,397 83x45]
+   ! küçük yazı 9.4 pt · "Kasut 1/15" · [491,413 55x15]
+   ! dokunma alanı 43×38 pt · Jersi · [570,397 50x45]
+   ! küçük yazı 9.4 pt · "Jersi" · [584,413 22x15]
+   ! dokunma alanı 82×38 pt · Gerakan, kamu ada 7 daripada 34 barang · [629,397 96x45]
+   ! küçük yazı 9.4 pt · "Gerakan 7/34" · [643,413 68x15]
+   ! dokunma alanı 49×38 pt · Raket · [735,397 57x45]
+   ! küçük yazı 9.4 pt · "Raket" · [749,413 29x15]
+   ! küçük yazı 10.2 pt · "600 Bulu" · [250,534 50x16]
+   ! küçük yazı 10.2 pt · "1000 Bulu" · [71,601 59x16]
+   ! küçük yazı 10.2 pt · "1100 Bulu" · [246,601 59x16]
+   ! küçük yazı 10.2 pt · "900 Bulu" · [75,668 50x16]
+   ! küçük yazı 10.2 pt · "1100 Bulu" · [246,668 59x16]
+   ! küçük yazı 10.2 pt · "1250 Bulu" · [71,735 59x16]
+   ! küçük yazı 10.2 pt · "1250 Bulu" · [246,735 59x16]
+   ! küçük yazı 10.2 pt · "Rupa sahaja: ketinggian dan panjang leng…" · [16,806 342x49]
+   ! küçük yazı 10.2 pt · "Ketinggian dan bahu seimbang" · [27,900 84x33]
+   ! küçük yazı 10.2 pt · "Dipilih" · [43,936 38x16]
+   ! küçük yazı 10.2 pt · "Tangkas, susuk seimbang" · [143,922 83x33]
+   ! küçük yazı 10.2 pt · "Percuma" · [143,959 48x16]
+   ! küçük yazı 10.2 pt · "Kaki panjang, bahu sempit" · [260,922 84x33]
+   ! küçük yazı 10.2 pt · "350 Bulu" · [260,959 50x16]
+mn_atolye_320x568_ileri_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_320x568_ileri_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 126 öğe · 66 sorun
+   ! dokunma alanı 128×39 pt · Tahap 27, 4680 XP ke tahap seterusnya, P… · [16,26 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Bulu, Kedai Bulu · [166,26 136x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,23 46x48]
+   ! dokunma alanı 38×37 pt · Tukar rupa kamu · [13,81 45x43]
+   ! küçük yazı 10.2 pt · "RAKET DIPASANG" · [50,137 110x16]
+   ! küçük yazı 10.2 pt · "Berat" · [93,323 30x16]
+   ! küçük yazı 10.2 pt · "Titik imbangan" · [226,323 82x16]
+   ! küçük yazı 10.2 pt · "Batang" · [88,390 40x16]
+   ! küçük yazı 10.2 pt · "Ketegangan" · [234,390 67x16]
+   ! dokunma alanı 266×41 pt · Tukar raket · [32,459 312x48]
+   ! küçük yazı 10.2 pt · "≈ 83 mm (3¼ inci)" · [244,668 100x16]
+   ! küçük yazı 10.2 pt · "Tebal" · [66,723 30x16]
+   ! küçük yazı 10.2 pt · "Sederhana" · [158,723 60x16]
+   ! küçük yazı 10.2 pt · "Nipis" · [280,723 28x16]
+   ! küçük yazı 10.2 pt · "Neutral: tiada tambah, tiada tolak" · [28,762 184x16]
+   ! küçük yazı 10.2 pt · "Tidak perlu tahap. Overgrip tebal menamb…" · [32,778 312x33]
+   ! dokunma alanı 38×37 pt · Ketegangan tali −1 · [16,873 45x43]
+   ! dokunma alanı 38×37 pt · Ketegangan tali +1 · [314,873 45x43]
+   ! küçük yazı 10.2 pt · "Sederhana: kuasa dan kawalan seimbang Ca…" · [16,916 342x33]
+   ! küçük yazı 10.2 pt · "Raket" · [29,1007 32x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [29,1064 62x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [111,1064 32x16]
+   ! küçük yazı 10.2 pt · "Tali" · [145,1007 20x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [145,1086 62x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [229,1086 32x16]
+   ! küçük yazı 10.2 pt · "Overgrip" · [263,1007 48x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [263,1086 62x16]
+   ! yatay taşma (kaydırılamaz) · "Sedia" · [345,1086 32x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [345,1086 32x16]
+   ! küçük yazı 10.2 pt · "Gelang tangan" · [29,1137 81x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [29,1193 62x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [111,1193 32x16]
+   ! küçük yazı 10.2 pt · "Ikat kepala" · [145,1137 60x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [145,1193 62x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [229,1193 32x16]
+   ! küçük yazı 10.2 pt · "Fabrik baju" · [263,1137 61x16]
+   ! küçük yazı 10.2 pt · "Tahap 1/10" · [263,1193 62x16]
+   ! yatay taşma (kaydırılamaz) · "Sedia" · [345,1193 32x16]
+   ! küçük yazı 10.2 pt · "Sedia" · [345,1193 32x16]
+   ! küçük yazı 10.2 pt · "Dipilih" · [307,1293 38x16]
+mn_profil_320x568_ileri_ms · gösterge x 304 w 0 sekme Profil
+taşma mn_profil_320x568_ileri_ms · ekran 320x568 · panel 375x666 · 1 birim 0.85 pt · güvenli üst 23 alt 0 · kısa · yazı ×1.00 · 186 öğe · 85 sorun
+   ! dokunma alanı 128×39 pt · Tahap 27, 4680 XP ke tahap seterusnya, P… · [16,26 150x46]
+   ! dokunma alanı 116×38 pt · 40071 Bulu, Kedai Bulu · [166,26 136x45]
+   ! dokunma alanı 39×41 pt · Tetapan · [313,23 46x48]
+   ! dokunma alanı 38×37 pt · Tukar nama anda · [205,139 45x43]
+   ! küçük yazı 10.2 pt · "Gaya Seimbang · raket Pemula" · [141,198 139x33]
+   ! küçük yazı 10.2 pt · "Dunia" · [300,179 33x16]
+   ! küçük yazı 10.2 pt · "Tahap 27 · 4680 XP ke tahap seterusnya" · [30,252 314x16]
+   ! küçük yazı 10.2 pt · "Rali terbaik" · [40,353 63x16]
+   ! küçük yazı 10.2 pt · "Smash" · [169,353 38x16]
+   ! küçük yazı 10.2 pt · "Menang" · [281,353 45x16]
+   ! küçük yazı 10.2 pt · Dibuka pada tahap 28: Perak, Emas (Warna… · [16,389 342x16]
+   ! dokunma alanı 266×37 pt · Almari trofi, 8/8 diperoleh · [32,427 312x43]
+   ! küçük yazı 10.2 pt · 8/8 diperoleh · [309,441 34x16]
+   ! dokunma alanı 63×41 pt · Laluan tempatan, Diperoleh · [32,478 74x48]
+   ! dokunma alanı 62×41 pt · Jelajah Asia, Diperoleh · [113,478 73x48]
+   ! dokunma alanı 63×41 pt · Jelajah Eropah, Diperoleh · [192,478 74x48]
+   ! dokunma alanı 62×41 pt · Final Dunia, Diperoleh · [273,478 73x48]
+   ! dokunma alanı 63×41 pt · Jelajah Pasifik, Diperoleh · [32,532 74x48]
+   ! dokunma alanı 62×41 pt · Jelajah Amerika, Diperoleh · [113,532 73x48]
+   ! dokunma alanı 63×41 pt · Piala Agung, Diperoleh · [192,532 74x48]
+   ! dokunma alanı 62×41 pt · Piala Lagenda, Diperoleh · [273,532 73x48]
+   ! küçük yazı 10.2 pt · "8/8 diperoleh" · [80,683 264x16]
+   ! küçük yazı 10.2 pt · "Kenali gaya permainan · 6/6" · [80,743 264x16]
+   ! küçük yazı 10.2 pt · "Perlawanan penempatan 0/5" · [80,803 264x16]
+   ! küçük yazı 10.2 pt · "40,071 Bulu dalam dompet kamu" · [80,864 264x16]
+   ! küçük yazı 10.2 pt · Kemahiran pukulan, 0/27 tahap · [299,1097 60x16]
+   ! küçük yazı 10.2 pt · "Seterusnya: Gangsa 0/20" · [82,1172 261x16]
+   ! küçük yazı 10.2 pt · "Seterusnya: Gangsa 0/10" · [82,1233 261x16]
+   ! küçük yazı 10.2 pt · "Seterusnya: Gangsa 0/10" · [82,1293 261x16]
+   ! dokunma alanı 266×37 pt · Tunjuk semua (9) · [32,1323 312x43]
+   ! küçük yazı 10.2 pt · "Pukulan tepat anda dikira. Emas memberi …" · [32,1372 312x33]
+   ! küçük yazı 10.2 pt · Koleksi 9%, kamu ada 25 daripada 252 bar… · [340,1444 19x16]
+   ! küçük yazı 10.2 pt · "25/252 item" · [32,1509 312x16]
+   ! dokunma alanı 266×41 pt · Tahun Baru, kamu ada 0 daripada 20 baran… · [32,1535 312x48]
+   ! küçük yazı 10.2 pt · "0/20" · [236,1545 26x16]
+   ! küçük yazı 10.2 pt · "20 item lagi ›" · [272,1552 71x16]
+   ! dokunma alanı 266×41 pt · Halloween, kamu ada 0 daripada 13 barang… · [32,1589 312x48]
+   ! küçük yazı 10.2 pt · "0/13" · [236,1598 26x16]
+   ! küçük yazı 10.2 pt · "13 item lagi ›" · [272,1605 71x16]
+   ! dokunma alanı 266×41 pt · Cerita dongeng, kamu ada 0 daripada 12 b… · [32,1643 312x48]
+ekran boyu istendi 375x667 · oldu 375x667
+sekme çubuğu 375x667_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_375x667_ileri_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_375x667_ileri_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_375x667_ileri_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_375x667_ileri_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_375x667_ileri_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_375x667_ileri_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 375×30 pt · Besarkan senarai · [0,363 375x30]
+mn_atolye_375x667_ileri_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_375x667_ileri_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_375x667_ileri_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_375x667_ileri_ms · ekran 375x667 · panel 375x667 · 1 birim 1.00 pt · güvenli üst 20 alt 0 · kısa · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 375x812 · oldu 375x812
+sekme çubuğu 375x812_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_375x812_ileri_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_375x812_ileri_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_375x812_ileri_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_375x812_ileri_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_375x812_ileri_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_375x812_ileri_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 375×30 pt · Besarkan senarai · [0,475 375x30]
+mn_atolye_375x812_ileri_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_375x812_ileri_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_375x812_ileri_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_375x812_ileri_ms · ekran 375x812 · panel 375x812 · 1 birim 1.00 pt · güvenli üst 50 alt 34 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 390x844 · oldu 390x844
+sekme çubuğu 390x844_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_390x844_ileri_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_390x844_ileri_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_390x844_ileri_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_390x844_ileri_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_390x844_ileri_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_390x844_ileri_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 390×31 pt · Besarkan senarai · [0,474 375x30]
+mn_atolye_390x844_ileri_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_390x844_ileri_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_390x844_ileri_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_390x844_ileri_ms · ekran 390x844 · panel 375x812 · 1 birim 1.04 pt · güvenli üst 45 alt 33 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 390x845 · oldu 390x845
+sekme çubuğu 390x845_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_390x845_ileri_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_390x845_ileri_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_390x845_ileri_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_390x845_ileri_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_390x845_ileri_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_390x845_ileri_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 390×32 pt · Besarkan senarai · [0,476 375x31]
+mn_atolye_390x845_ileri_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_390x845_ileri_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_390x845_ileri_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_390x845_ileri_ms · ekran 390x845 · panel 375x813 · 1 birim 1.04 pt · güvenli üst 0 alt 0 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 393x852 · oldu 393x852
+sekme çubuğu 393x852_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_393x852_ileri_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_393x852_ileri_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_393x852_ileri_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_393x852_ileri_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_393x852_ileri_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_393x852_ileri_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 393×31 pt · Besarkan senarai · [0,480 375x30]
+mn_atolye_393x852_ileri_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_393x852_ileri_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_393x852_ileri_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_393x852_ileri_ms · ekran 393x852 · panel 375x813 · 1 birim 1.05 pt · güvenli üst 56 alt 32 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 402x874 · oldu 402x874
+sekme çubuğu 402x874_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_402x874_ileri_ms · gösterge x 10 w 0 sekme Oyna
+taşma mn_oyna_402x874_ileri_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_402x874_ileri_ms · gösterge x 83 w 0 sekme Kariyer
+taşma mn_kariyer_402x874_ileri_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_402x874_ileri_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_402x874_ileri_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 402×32 pt · Besarkan senarai · [0,482 375x30]
+mn_atolye_402x874_ileri_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_402x874_ileri_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_402x874_ileri_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_402x874_ileri_ms · ekran 402x874 · panel 375x815 · 1 birim 1.07 pt · güvenli üst 58 alt 32 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 430x932 · oldu 430x932
+sekme çubuğu 430x932_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_430x932_ileri_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_430x932_ileri_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_430x932_ileri_ms · gösterge x 84 w 0 sekme Kariyer
+taşma mn_kariyer_430x932_ileri_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_430x932_ileri_ms · gösterge x 156 w 0 sekme Soyunma
+taşma mn_soyunma_430x932_ileri_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 430×34 pt · Besarkan senarai · [0,479 375x30]
+mn_atolye_430x932_ileri_ms · gösterge x 230 w 0 sekme Atolye
+taşma mn_atolye_430x932_ileri_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_430x932_ileri_ms · gösterge x 302 w 0 sekme Profil
+taşma mn_profil_430x932_ileri_ms · ekran 430x932 · panel 375x813 · 1 birim 1.15 pt · güvenli üst 51 alt 30 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 440x956 · oldu 440x956
+sekme çubuğu 440x956_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_440x956_ileri_ms · gösterge x 12 w 0 sekme Oyna
+taşma mn_oyna_440x956_ileri_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_440x956_ileri_ms · gösterge x 85 w 0 sekme Kariyer
+taşma mn_kariyer_440x956_ileri_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_440x956_ileri_ms · gösterge x 157 w 0 sekme Soyunma
+taşma mn_soyunma_440x956_ileri_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 90 öğe · 1 sorun
+   ! dokunma alanı 440×35 pt · Besarkan senarai · [0,481 375x30]
+mn_atolye_440x956_ileri_ms · gösterge x 231 w 0 sekme Atolye
+taşma mn_atolye_440x956_ileri_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_440x956_ileri_ms · gösterge x 303 w 0 sekme Profil
+taşma mn_profil_440x956_ileri_ms · ekran 440x956 · panel 375x815 · 1 birim 1.17 pt · güvenli üst 53 alt 29 · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 744x1133 · oldu 744x1133
+sekme çubuğu 744x1133_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_744x1133_ileri_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_744x1133_ileri_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_744x1133_ileri_ms · gösterge x 116 w 0 sekme Kariyer
+taşma mn_kariyer_744x1133_ileri_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_744x1133_ileri_ms · gösterge x 220 w 0 sekme Soyunma
+taşma mn_soyunma_744x1133_ileri_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_744x1133_ileri_ms · gösterge x 325 w 0 sekme Atolye
+taşma mn_atolye_744x1133_ileri_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_744x1133_ileri_ms · gösterge x 429 w 0 sekme Profil
+taşma mn_profil_744x1133_ileri_ms · ekran 744x1133 · panel 533x812 · 1 birim 1.40 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 768x1024 · oldu 768x1024
+sekme çubuğu 768x1024_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_768x1024_ileri_ms · gösterge x 15 w 0 sekme Oyna
+taşma mn_oyna_768x1024_ileri_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_768x1024_ileri_ms · gösterge x 133 w 0 sekme Kariyer
+taşma mn_kariyer_768x1024_ileri_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_768x1024_ileri_ms · gösterge x 251 w 0 sekme Soyunma
+taşma mn_soyunma_768x1024_ileri_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_768x1024_ileri_ms · gösterge x 370 w 0 sekme Atolye
+taşma mn_atolye_768x1024_ileri_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_768x1024_ileri_ms · gösterge x 488 w 0 sekme Profil
+taşma mn_profil_768x1024_ileri_ms · ekran 768x1024 · panel 609x812 · 1 birim 1.26 pt · güvenli üst 16 alt 0 · geniş · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 820x1180 · oldu 820x1180
+sekme çubuğu 820x1180_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_820x1180_ileri_ms · gösterge x 11 w 0 sekme Oyna
+taşma mn_oyna_820x1180_ileri_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_820x1180_ileri_ms · gösterge x 121 w 0 sekme Kariyer
+taşma mn_kariyer_820x1180_ileri_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_820x1180_ileri_ms · gösterge x 232 w 0 sekme Soyunma
+taşma mn_soyunma_820x1180_ileri_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_820x1180_ileri_ms · gösterge x 344 w 0 sekme Atolye
+taşma mn_atolye_820x1180_ileri_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_820x1180_ileri_ms · gösterge x 454 w 0 sekme Profil
+taşma mn_profil_820x1180_ileri_ms · ekran 820x1180 · panel 564x812 · 1 birim 1.45 pt · güvenli üst 17 alt 14 · geniş · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 1024x1366 · oldu 1024x1366
+sekme çubuğu 1024x1366_ileri_ms · boy ? · alt iç pay ?
+mn_oyna_1024x1366_ileri_ms · gösterge x 15 w 0 sekme Oyna
+taşma mn_oyna_1024x1366_ileri_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 45 öğe · 0 sorun
+mn_kariyer_1024x1366_ileri_ms · gösterge x 133 w 0 sekme Kariyer
+taşma mn_kariyer_1024x1366_ileri_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 77 öğe · 0 sorun
+mn_soyunma_1024x1366_ileri_ms · gösterge x 251 w 0 sekme Soyunma
+taşma mn_soyunma_1024x1366_ileri_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 89 öğe · 0 sorun
+mn_atolye_1024x1366_ileri_ms · gösterge x 369 w 0 sekme Atolye
+taşma mn_atolye_1024x1366_ileri_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 126 öğe · 0 sorun
+mn_profil_1024x1366_ileri_ms · gösterge x 487 w 0 sekme Profil
+taşma mn_profil_1024x1366_ileri_ms · ekran 1024x1366 · panel 609x812 · 1 birim 1.68 pt · güvenli üst 14 alt 12 · geniş · yazı ×1.00 · 186 öğe · 0 sorun
+ekran boyu istendi 1206x2622 · oldu 1206x2622
+mn_oyna_402x874_3x · gösterge x 11 w 0 sekme Oyna
+mn_kariyer_402x874_3x · gösterge x 84 w 0 sekme Kariyer
+mn_oyna_402x874_3x_ileri · gösterge x 11 w 0 sekme Oyna
+mn_kariyer_402x874_3x_ileri · gösterge x 84 w 0 sekme Kariyer
+mn_soyunma_402x874_3x_ileri · gösterge x 157 w 0 sekme Soyunma
+mn_atolye_402x874_3x_ileri · gösterge x 230 w 0 sekme Atolye
+mn_profil_402x874_3x_ileri · gösterge x 303 w 0 sekme Profil
+ekran boyu istendi 402x874 · oldu 402x874
+sarı tuş · Ayarlar, dil en: 0 (beklenen 0)
+sarı tuş · Kariyer'e geçince: 1 (beklenen 1)
+sarı tuş · yazı ×2 yeniden kurulunca: 1 (beklenen 1)
+sarı tuş · tr, Oyna: 1 (beklenen 1)
+menü boyları özet · 13 boy · 78 kare · 335 sorun · 320x568:299 375x667:4 375x812:4 390x844:4 390x845:4 393x852:4 402x874:4 430x932:4 440x956:4 744x1133:1 768x1024:1 820x1180:1 1024x1366:1
+menü boyları özet_ms · 65 kare · 248 sorun · 320x568:228 375x667:2 375x812:2 390x844:2 390x845:2 393x852:2 402x874:2 430x932:2 440x956:2 744x1133:1 768x1024:1 820x1180:1 1024x1366:1
+menü boyları özet_ileri · 65 kare · 268 sorun · 320x568:244 375x667:3 375x812:3 390x844:3 390x845:3 393x852:3 402x874:3 430x932:3 440x956:3
+menü boyları özet_ileri_ms · 65 kare · 252 sorun · 320x568:244 375x667:1 375x812:1 390x844:1 390x845:1 393x852:1 402x874:1 430x932:1 440x956:1
+ekran boyu istendi 390x845 · oldu 390x845
+mn_oyna_en · gösterge x 0 w 0 sekme Oyna
+mn_atolye_en · gösterge x 230 w 0 sekme Atolye
+mn_soyunma_en · gösterge x 157 w 0 sekme Soyunma
+mn_oyna_ja · gösterge x 11 w 0 sekme Oyna
+mn_atolye_ja · gösterge x 230 w 0 sekme Atolye
+mn_soyunma_ja · gösterge x 157 w 0 sekme Soyunma
+mn_oyna_th · gösterge x 11 w 0 sekme Oyna
+mn_atolye_th · gösterge x 230 w 0 sekme Atolye
+mn_soyunma_th · gösterge x 157 w 0 sekme Soyunma
+mn_oyna_da · gösterge x 11 w 0 sekme Oyna
+mn_atolye_da · gösterge x 230 w 0 sekme Atolye
+mn_soyunma_da · gösterge x 157 w 0 sekme Soyunma
+mn_oyna_x2_en · gösterge x 11 w 0 sekme Oyna
+mn_profil_x2_en · gösterge x 303 w 0 sekme Profil
+ekran boyu istendi 320x568 · oldu 320x568
+mn_oyna_320 · gösterge x 0 w 0 sekme Oyna
+mn_atolye_320 · gösterge x 230 w 0 sekme Atolye
+mn_atolye_320_ja · gösterge x 230 w 0 sekme Atolye
+ekran boyu istendi 390x845 · oldu 390x845
+ekran boyu istendi 390x845 · oldu 390x845
