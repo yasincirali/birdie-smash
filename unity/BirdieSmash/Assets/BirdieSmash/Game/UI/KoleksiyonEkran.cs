@@ -53,7 +53,7 @@ namespace BirdieSmash.Game
                 else if (sd.Tamam)
                 {
                     VisualElement db = null;
-                    db = Dugme(L.T("Ödülü al"), () => SetOdulAl(sd.id, db), "kucuk-dugme", null, 14); db.AddToClassList(SES_ODUL); db.style.flexShrink = 0; if (dikey) { db.style.marginTop = 6; db.style.alignSelf = Align.FlexStart; } sr.Add(db);
+                    db = Dugme(L.T("Ödülü al"), () => SetOdulAl(sd.id, db), "kucuk-dugme", null, 14); db.style.flexShrink = 0; if (dikey) { db.style.marginTop = 6; db.style.alignSelf = Align.FlexStart; } sr.Add(db);
                     Erisim.Etiket(db, L.T("Ödülü al") + ", " + L.T(sd.ad) + ". " + odulY, "dugme");
                     var on = Yazi(odulY, 12, "soluk"); on.style.whiteSpace = WhiteSpace.Normal; on.style.marginTop = 2; sol.Add(on);
                 }

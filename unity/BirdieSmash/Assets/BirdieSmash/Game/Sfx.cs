@@ -523,7 +523,6 @@ namespace BirdieSmash.Game
             VurusCal(kv != null ? kv[rnd.Next(kv.Length)] : Vurus(type ?? "clear", "good", false, false, false, false), .75f, .62f);
         }
         public void Tik(float f = 880) { if (Izle != null) Izle("ton"); Ton(f, .05f, "triangle", .04f); }
-        public void MenuTik(float f) { if (!DokunusCaldi) Tik(f); }   // sayfa açılışındaki kutlama tıkı: dokunuşun kendi sesi varsa susar
         // 2026-11-22 (yasin: "tüm butonlarda tatmin edici ses olmalı"; ses tasarımcısı ajanının tarifi): menü dokunuşları türüne göre
         // sentezlenir, bir kez üretilip önbellekte durur (Bir). Tek 50 ms'lik bip her düğmede aynıydı ve telefon hoparlöründe incecikti.
         // pop = varsayılan düğme/kart, bas = ekranın tek birincil düğmesi (gövdeli "tok" + parlak kuyruk), sec = çip/segment, sekme = alt
@@ -539,34 +538,21 @@ namespace BirdieSmash.Game
         // düğmelerini susturur; oyun sesleri ve ödül anları Ses anahtarına bağlı kalır. iOS sessiz anahtarı açıkken Apple HIG gereği
         // efektler zaten çalmaz (ambient oturum); düğmeyi zorla çaldırmak için oturum değiştirilmedi.
         public static readonly string[] PAKETLER = { "Tüy", "Ahşap", "Balon", "Retro", "Kristal", "Kapalı" };
-        // Dokunuş kapısı (2026-12-23, yasin: "menüde tıklamalar bazen çift ses çıkarıyor"): bir dokunuş tek tıklama sesi. Parmak değince
-        // açılır (DokunusBasla), kalktıktan DOK_SURE sonra kapanır; arada ilk çalan ses kalır, aynı dokunuştan gelen ikincisi (sayfa
-        // geçişi, giyme, kapatma) susar. Eskisi "basışta çaldı" işaretini ilk soran tüketiyor ve 0,8 sn'de siliyordu: Tik ardından
-        // SekmeAc çağıran düğmeler ve uzun basışlar iki ses veriyordu. Ödül (odul) kaybolmaz: düz tıklamanın ardından pencere bitince çalar.
-        const float DOK_SURE = .35f, DOK_BASILI = 8;   // basılıyken üst sınır: kalkış olayı hiç gelmezse sesler kilitli kalmasın
-        float dokBitis = -1; int dokKare = -1; string dokTur;
-        public void DokunusBasla() { dokTur = null; dokBitis = Time.unscaledTime + DOK_BASILI; dokKare = Time.frameCount; }
-        public void DokunusBitti() { dokBitis = Time.unscaledTime + DOK_SURE; dokKare = Time.frameCount; }
-        public bool DokunusAcik { get { return Time.unscaledTime < dokBitis || Time.frameCount <= dokKare + 2; } }   // +2 kare: sayfa kurulumu 0,35 sn'yi aşan eski telefonda da aynı dokunuş
-        public bool DokunusCaldi { get { return dokTur != null && DokunusAcik; } }
-        public static System.Action<string> Izle;   // yalnız ekran turu (EkranTuruTekTik): çalan her menü sesi
-        System.Collections.IEnumerator OdulSonra() { float t = Time.unscaledTime + DOK_BASILI; while (DokunusCaldi && Time.unscaledTime < t) yield return null; dokTur = null; UiSes("odul"); }
+        public static System.Action<string> Izle;
         public void UiSes(string tur)
         {
-            if (DokunusCaldi) { if (tur == "odul" && dokTur != "odul" && dokTur != "al" && isActiveAndEnabled) StartCoroutine(OdulSonra()); return; }
+            if (uiSrc == null) { Tik(); return; }
             if (Ayar.dugmeSes == PAKETLER.Length - 1 && tur != "odul" && tur != "al") return;
-            dokTur = tur; if (!DokunusAcik) { dokBitis = Time.unscaledTime; dokKare = Time.frameCount - 2; }   // dokunuşsuz çağrı (ekran okuyucu, donanım geri tuşu): yalnız bu kare
-            if (Izle != null) Izle(tur);
-            if (uiSrc == null) { Ton(880, .05f, "triangle", .04f); return; }
             var v = UiYeni(tur);
             if (v != null)
             {
                 if (tur == uiSonTur && Time.unscaledTime - uiSonT < .03f) return;   // iki parmak aynı anda: tek vuruş, üst üste binip patlamaz
-                uiSonTur = tur; uiSonT = Time.unscaledTime;
-                uiSrc.pitch = 1; uiSrc.PlayOneShot(v); return;   // sesin perdesi var (do), menü müziğiyle aynı tonda kalsın diye rastgele kaydırılmaz
+                float kaz = (tur == "al" || tur == "odul") && uiSonTur == "bas" && Time.unscaledTime - uiSonT < .3f ? .6f : 1;   // büyük düğmenin kuyruğuna biner: toplam kırpılmasın
+                uiSonTur = tur; uiSonT = Time.unscaledTime; if (Izle != null) Izle(tur);
+                uiSrc.pitch = 1; uiSrc.PlayOneShot(v, kaz); return;   // sesin perdesi var (do), menü müziğiyle aynı tonda kalsın diye rastgele kaydırılmaz
             }
             uiSrc.pitch = tur == "pop" || tur == "sec" ? 1 + (float)(rnd.NextDouble() - .5) * .06f : 1;
-            uiSrc.PlayOneShot(UiKlip(tur));
+            if (Izle != null) Izle(tur); uiSrc.PlayOneShot(UiKlip(tur));
         }
         // 2026-12-23 (yasin: "bu ikiliyi kullanalım durumlara göre"): varsayılan paketin (0) dokunuşları hazır iki sesten, Pixabay
         // Button 1 (gündelik dokunuş) ve Button 14 (büyük düğme, satın alma, ödül). Lisans sesin tek başına dağıtılmasını yasaklıyor,
@@ -580,7 +566,6 @@ namespace BirdieSmash.Game
             { "bas", ("ui_buyuk", 0, 1) }, { "al", ("ui_buyuk", 2, .911f) }, { "odul", ("ui_buyuk", 7, .519f) } };
         string uiSonTur; float uiSonT = -1; readonly Dictionary<string, AudioClip> uiRol = new Dictionary<string, AudioClip>();
         // Anahtar kendi aç/kapa sesini yalnız yeni ses varken alır (UiKok.UiSesTuru).
-        public bool UiAlVar { get { return UiYeni("al") != null; } }   // basışta "al" çalabilir mi (yoksa alımın kendi arpeji çalar)
         public bool UiYeniVar { get { return Ayar.dugmeSes == 0 && UiRol("pop") != null; } }
         AudioClip UiYeni(string tur) { return Ayar.dugmeSes == 0 || Ayar.dugmeSes == PAKETLER.Length - 1 && (tur == "odul" || tur == "al") ? UiRol(tur) : null; }
         AudioClip UiRol(string tur)

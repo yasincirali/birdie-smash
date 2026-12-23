@@ -108,7 +108,7 @@ namespace BirdieSmash.Game
             PlayerPrefs.SetInt("tuytop_kariyer_gorulen", sira); Ayar.KaydetSonra();
             if (gorulen < 0 || sira < gorulen) return;
             basAniDen = gorulen; basAniA = sira;
-            if (root != null && root.sfx != null) root.sfx.MenuTik(1175); Yerel.Hap("tick");
+            if (root != null && root.sfx != null) root.sfx.Tik(1175); Yerel.Hap("tick");
         }
         // 2026-11-15 (inceleme turu, yasin 14 Kas "zaman geçtikçe güçlendiğimi hissetmeliyim"): dünya sırası Kariyer her
         // kurulduğunda son değeri düz yazıyordu; galibiyetten sonraki 1.840 → 1.360 düşüşü hiç görülmüyordu. Son gösterilen

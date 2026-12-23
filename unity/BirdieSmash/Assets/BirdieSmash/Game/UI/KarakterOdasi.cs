@@ -491,22 +491,16 @@ namespace BirdieSmash.Game
                     }
                     modelAday = null; Ayar.model = id; Ayar.KaydetSonra(); DenemeSil(); root.ModelDegisti(); karAlt = KarGecerli(id == "oyuncak" ? KAR_TIP : karAlt); KarakterOdakAyarla(); Tik(); SoyunmaGovdeKur(true);
                 }, alt, true);
-                if (alt != null) { modelAltL[i] = ci.Q<Label>(className: "dugme-alt"); modelCi[i] = ci; ModelSes(i); }
+                if (alt != null) { modelAltL[i] = ci.Q<Label>(className: "dugme-alt"); modelCi[i] = ci; }
                 ci.style.flexBasis = new StyleLength(new Length(40, LengthUnit.Percent)); m.Add(ci);
             }
-        }
-        // İkinci dokunuşta alınacak aday satın alma sesini basışta çalar (tek ses).
-        void ModelSes(int i)
-        {
-            string id = Ayar.MODELLER[i]; var mo = Kozmetik.Bul(Kozmetik.MODEL, id); if (modelCi[i] == null) return;
-            modelCi[i].EnableInClassList(SES_AL, mo != null && modelAday == id && Kozmetik.Durum(Ayar.gear, Kozmetik.MODEL, id, Ayar.model) == ModelDurum.Alinir && Ayar.gear.eko.tuy >= mo.fiyat);
         }
         void ModelDene(string id, VisualElement satir)
         {
             if (modelAday == id) return;
             modelAday = id;
             for (int i = 0; i < modelAltL.Length; i++)
-                if (modelAltL[i] != null) { ModelSes(i); string a = ModelAlt(i); modelAltL[i].text = a; Erisim.Etiket(modelCi[i], L.T(Ayar.MODEL_AD[i]) + ", " + a, "dugme", false, false); }
+                if (modelAltL[i] != null) { string a = ModelAlt(i); modelAltL[i].text = a; Erisim.Etiket(modelCi[i], L.T(Ayar.MODEL_AD[i]) + ", " + a, "dugme", false, false); }
             var vt = root.vitrin; if (vt == null) return;
             vt.deneModel = id;
             satir.schedule.Execute(() => { if (vt.deneModel == id) vt.Yenile(); });
@@ -608,7 +602,7 @@ namespace BirdieSmash.Game
                 else if (!alOlur) kart.Add(Yazi(L.T("{0} Tüy daha gerekli", fiyat - Ayar.gear.eko.tuy), 12, "ipucu"));
             }
             else if (du == ModelDurum.Kilitli) kart.Add(Pasif(cta, L.T("Sv {0}'da açılır · seviye atladıkça", sv)));
-            else if (alOlur) kart.Add(Sesli(Dugme(cta, () => KozAl(kat, id), "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16), SES_AL));
+            else if (alOlur) kart.Add(Dugme(cta, () => KozAl(kat, id), "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16));
             else kart.Add(HedefDugme(kat, id, fiyat - Ayar.gear.eko.tuy, L.T("{0} Tüy daha gerekli", fiyat - Ayar.gear.eko.tuy), Degisti));
             ReklamDenemeDugme(kart, kat, id, du);   // 2026-12-14 reklam paketi 3: "Bir maç giy · reklam izle" (ReklamYerleri.cs)
             kart.Add(Dugme(L.T("Denemeyi bırak"), () => DenemeBirak(kat), "deneme-birak"));

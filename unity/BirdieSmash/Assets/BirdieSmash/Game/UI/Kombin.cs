@@ -144,7 +144,7 @@ namespace BirdieSmash.Game
             if (hicYok)
             {
                 var kd = Cip(L.T("Bu görünüşü kaydet"), false, () => { kombinler[0] = KombinSimdi(); kombinAktif = 0; kombinPop = 0; KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); }, null, true);
-                kd.AddToClassList("kombin-cip"); kd.AddToClassList(SES_AL); s.Add(kd);
+                kd.AddToClassList("kombin-cip"); s.Add(kd);
                 Erisim.Etiket(kd, L.T("Bu görünüşü kaydet") + ", " + L.T("Kombin {0}", 1), "dugme");
             }
             for (int i = 0; i < KOMBIN_SAY && !hicYok; i++)
@@ -157,7 +157,7 @@ namespace BirdieSmash.Game
                     if (yerineMod) { kombinYerine = false; kombinler[ii] = KombinSimdi(); kombinAktif = ii; kombinPop = ii; KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); return; }
                     if (kombinler[ii] == null) { kombinler[ii] = KombinSimdi(); kombinAktif = ii; kombinPop = ii; KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); }
                     else { kombinAktif = ii; kombinPop = ii; KombinYaz(); KombinGiy(kombinler[ii]); if (!Ayar.reduce && root.vitrin != null && root.vitrin.gameObject.activeSelf) root.vitrin.Parlat("forma"); }   // Tik Cip'in içinde (çift titreşimdi)
-                }, alt); if (yerineMod || !dolu) d.AddToClassList(SES_AL);
+                }, alt);
                 d.AddToClassList("dar-cip"); d.AddToClassList("kombin-cip"); Sigdir(d); s.Add(d);
                 if (ii == kombinPop) KombinPopAni(d);
             }
@@ -180,7 +180,7 @@ namespace BirdieSmash.Game
             if (giyili < 0 && kombinAktif >= 0 && kombinler[kombinAktif] != null)
             {
                 int a = kombinAktif;
-                c.Add(Sesli(Dugme(L.T("Kombin {0}'i bu görünüşle güncelle", a + 1), () => { kombinler[a] = KombinSimdi(); KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); }, "kombin-kaydet", null, 14), SES_AL));
+                c.Add(Dugme(L.T("Kombin {0}'i bu görünüşle güncelle", a + 1), () => { kombinler[a] = KombinSimdi(); KombinYaz(); root.sfx.Yukselt(); KombinSatirKur(); }, "kombin-kaydet", null, 14));
             }
             // 2026-11-27 inceleme (fikir 07:06 #6): üç yuva doluyken Rastgele ya da elle kurulan görünüş kaydedilemiyordu (yuvalar yalnız
             // "Giy", giymek yeni görünüşü siliyordu). Tek satır yuvaları "Yerine kaydet" moduna alır; ikinci dokunuş yazar, satır
@@ -233,7 +233,7 @@ namespace BirdieSmash.Game
             VisualElement al = alinir == 0 ? Yazi(kilitNot ?? L.T("Sv {0}'da açılır · seviye atladıkça", enAzSv), 14, "deneme-kilit-not")
                 : eksik > 0 && alinir == 1 ? HedefDugme(tek.kat, tek.id, eksik, ne + " · " + L.T("{0} Tüy daha gerekli", eksik), DenemeCubukKur)
                 : eksik > 0 ? Pasif(cta, ne + " · " + L.T("{0} Tüy daha gerekli", eksik))
-                : Sesli(Dugme(cta, () => DenemeHepsiniAl(), "dugme--birincil", kilitNot != null ? ne + " · " + kilitNot : ne, 16), SES_AL);   // 2026-11-29 (fikir 22:06 #4, §10.3): 15 basamak dışıydı; tek birincil eylem 16
+                : Dugme(cta, () => DenemeHepsiniAl(), "dugme--birincil", kilitNot != null ? ne + " · " + kilitNot : ne, 16);   // 2026-11-29 (fikir 22:06 #4, §10.3): 15 basamak dışıydı; tek birincil eylem 16
             al.AddToClassList("deneme-cubuk-al"); s.Add(al);
             var b = Dugme(L.T("Bırak"), () => { DenemeSil(); root.vitrin.Yenile(); Tik(); SoyunmaGovdeKur(true); }, "deneme-birak", null, 14); s.Add(b);
         }
