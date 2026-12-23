@@ -2363,10 +2363,12 @@ namespace BirdieSmash.Game
                       IK(LU, LE, LH, kHead.position + up * L * .35f - ri * L * .42f + fw * L * .05f, -ri + up * .3f - fw * .3f); }
                     IK(SU, SE, SH, sR - up * L * .62f + ri * L * .14f - fw * L * .04f, ri - fw * .5f);
                     RaketDik(SH, -up - fw * .4f + ri * .3f); break;
-                case "vitrin":   // Dolap duruşu: iki kol gevşek yanda, raket sağ elde kafası önde-aşağıda-dışta; yüzü, formayı ve beli örtmez
-                    IK(SU, SE, SH, sR - up * L * .64f + ri * L * .2f + fw * L * .1f, ri - fw * .5f);
+                case "vitrin":   // Dolap duruşu: iki kol gevşek yanda, raket sağ elde kafası dışa ve hafif öne açık; yüzü, formayı ve beli örtmez
+                    // r875: raket dimdik aşağı bakınca kafası yere değiyordu. Ön kol öne-dışa iner (dirsek hafif bükük, arkada), raket ön
+                    // kolun doğrultusunda biraz yukarı kalkık: bilek yalnız doğal tutuş açısında (BilekAnatomi yine sınırlar).
+                    IK(SU, SE, SH, sR - up * L * .55f + ri * L * .3f + fw * L * .28f, ri * .6f - fw * .5f);
                     IK(LU, LE, LH, sL - up * L * .68f - ri * L * .14f + fw * L * .06f, -ri - fw * .5f);
-                    RaketDik(SH, fw * .55f - up * .5f + ri * .35f); break;
+                    RaketDik(SH, fw * .55f + ri * .55f - up * .25f); break;
                 case "toz":     // sol el sağ omzun üstünü dışa doğru süpürür (hızlı gidiş, yavaş dönüş); raket yanda, yere değmez
                     { float p = rm ? .5f : (t * 2.2f) % 1, a = p < .35f ? Mathf.SmoothStep(0, 1, p / .35f) : 1 - Mathf.SmoothStep(0, 1, (p - .35f) / .65f);
                       IK(LU, LE, LH, sR + up * L * .12f + fw * L * .22f + ri * L * (-.12f + .26f * a), -ri - up * .5f + fw * .3f);
