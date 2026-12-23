@@ -51,7 +51,39 @@ def zar_kanat(id, tohum, W, F, G, renk, kemik, damar, kr, pul=False, tirnak=True
         if tirnak: Q = f(np.array([W[0], W[0] + .02, W[0] + .075]), np.array([W[1], W[1] + .075, W[1] + .125]), 0.); s.boru(Q, lambda x: kr * .8 * (1 - x) ** .8 + .002, 'uc', 7, 6, cap=CAP); s.p[-1]['W'] = kan_agirlik(len(s.p[-1]['V']), sg)
     deri_boya(t, 'kayis', kayis, '#d9c9a0'); kanat_askisi(s, 'kayis'); s.kanat = dict(kok=(.075, -.06, -.375), tur=0); return s
 def yarasa(): return zar_kanat('yarasa_kanat', 11, (.50, .40), [(1.04, .30), (1.00, -.08), (.72, -.40), (.34, -.50)], (.02, -.26), [(0, '#9a63b8'), (.35, '#74459a'), (.75, '#533078'), (1, '#8a4fa0')], [(0, '#8c78a6'), (.5, '#5a4674'), (1, '#33254a')], '#2c1840', .026)
-def ejderha(): return zar_kanat('ejderha_kanat', 12, (.46, .47), [(1.08, .50), (1.10, .04), (.84, -.36), (.38, -.50)], (.02, -.28), [(0, '#f0b04a'), (.25, '#e07a35'), (.6, '#b8432f'), (1, '#7a2430')], [(0, '#8fd66a'), (.45, '#3f9a48'), (1, '#1e5a34')], '#6a1c28', .036, True, sag_=.16)
+def ejderha():
+    """Ejderha kanatları (2026-12-23 yeniden): yarasadan ayrı siluet. Yukarı süpürülen uçlar, derin oyuklu kor zar, iri pullu kol, üst kenarda boynuz dikenler, sırtta plaka sırası"""
+    W = np.array((.40, .50)); F = [np.array(f) for f in ((.95, .76), (1.12, .24), (.90, -.20), (.48, -.42))]; G = np.array((.075, -.255)); K0 = np.zeros(2); kr = .046; r = np.random.default_rng(12)
+    t = Tuval(tohum=12); t.bolge('zar', 0, 0, 416, 416).bolge('kemik', 416, 0, 512, 416).bolge('uc', 0, 416, 128, 512).bolge('kayis', 128, 416, 512, 512); s = Urun('ejderha_kanat', t); A0, A1, B0, B1 = -.06, 1.18, -.48, .82; uvz = lambda a, b: t.uv('zar', (a - A0) / (A1 - A0), 1 - (b - B0) / (B1 - B0))
+    def egri(P, Q, kb): m = (P + Q) / 2 + np.array([-(Q - P)[1], (Q - P)[0]]) * kb; x = np.linspace(0, 1, 9)[:, None]; return (1 - x) ** 2 * P + 2 * x * (1 - x) * m + x * x * Q
+    C = [egri(W, f, k_) for f, k_ in zip(F, (-.16, .10, -.06, -.14))]; kol = egri(K0, W, .20); gov = egri(K0, G, 0.); C2 = C[1:] + [gov]
+    # zar: dipte koyu bordo, kenara doğru kor turuncu, en uçta sıcak sarı; kemik kıyısı gölgeli, damarlar açık
+    u, v = t.ag('zar'); a = A0 + u * (A1 - A0); b = B1 - v * (B1 - B0); n = t.gur('zar', 6, 5, 5, 3); q = np.hypot(a - W[0], b - W[1]) / .74; q = np.where((a < .42) & (b < .44), np.maximum(q, 0) * .92, q); t.boya('zar', gecis([(0, '#4a1020'), (.28, '#7d1c26'), (.58, '#c23c24'), (.84, '#ee7f2c'), (1, '#ffc458')], np.clip(q + (n - .5) * .20, 0, 1))); D = np.full(u.shape, 9.); dm = np.zeros(u.shape)
+    for c in C + [kol, gov]:
+        for p, r_ in zip(c, c[1:]): D = np.minimum(D, dogru(a, b, p, r_))
+    t.carp('zar', 1 - .42 * sm(.070, .0, D))
+    for c, c2 in zip(C, C2):
+        for y in (.30, .46, .62, .78):   # parmaktan parmağa sarkan kırışıklar
+            g = lambda c_, z: np.array([np.interp(z * 8, np.arange(9), c_[:, j]) for j in (0, 1)]); P, Q = g(c, y), g(c2, y); x = np.linspace(0, 1, 9)[:, None]; M = P * (1 - x) + Q * x; M = M + (W - M) * (.20 * 4 * x * (1 - x)) + (r.random((9, 2)) - .5) * .012
+            for p, r_ in zip(M, M[1:]): dm = np.maximum(dm, sm(.0075, .001, dogru(a, b, p, r_)) * (.55 + .45 * y))
+    t.boya('zar', '#ffb765', dm * .34, dm * 2.6); t.yuk('zar', (n - .5) * 4); t.carp('zar', .90 + .20 * t.gur('zar', 40, 34, 3, 9))
+    # pullu kol: sırtı zümrüt, altı kum rengi karın pulu
+    u, v = t.ag('kemik'); x, y = u * 6, v * 22; x = x + .5 * (np.floor(y) % 2); h = np.hypot(((x % 1) - .5) * 1.05, (y % 1) - .10); t.boya('kemik', gecis([(0, '#1c6b4c'), (.5, '#2f9a5e'), (1, '#15503c')], u)); t.carp('kemik', .82 + .36 * t.gur('kemik', 6, 20, 3)); t.carp('kemik', 1 - .48 * sm(.44, .62, h)); t.carp('kemik', 1 + .34 * sm(.26, .10, np.hypot(((x % 1) - .5), (y % 1) - .42))); t.yuk('kemik', 6 * sm(.62, .15, h))
+    u, v = t.ag('uc'); t.boya('uc', gecis([(0, '#5c4030'), (.30, '#b08a58'), (.65, '#ecd9a8'), (1, '#fff6dc')], u)); t.carp('uc', .90 + .16 * np.sin(u * 60) * sm(.7, .1, u))
+    for sg in (-1, 1):
+        f = kanat_yer(sg); g = lambda c, z: np.stack([np.interp(z * 8, np.arange(9), c[:, j]) for j in (0, 1)], -1); agr = lambda V: kan_agirlik(len(V), sg, np.clip(np.linalg.norm(V - f(0., 0.), axis=1) / .10, .3, 1))
+        for i, (sol, sag) in enumerate(zip(C, C2)):
+            R, Kk = 7, 8; son = i == 3; x = np.linspace(0, 1, Kk)[None, :]; y = np.linspace(0, 1, R)[:, None]; ys = np.broadcast_to(y * (1 - (.30 if not son else .16) * (4 * x * (1 - x)) ** .75 * y), (R, Kk)); P = g(sol, ys) * (1 - x)[..., None] + g(sag, ys) * x[..., None]; c = .062 * np.sin(np.pi * x) * np.sin(np.pi * np.clip(y * .85 + .12, 0, 1)); X = f(P[..., 0], P[..., 1], np.broadcast_to(c, (R, Kk))); s.yuzey(X, uvz(P[..., 0], P[..., 1]), kan_agirlik(R * Kk, sg, np.clip(np.hypot(P[..., 0], P[..., 1]).ravel() / .10, .3, 1)), .004, cap=CAP, ters=sg < 0)
+        def boru(Q, rr, yer, HN, VN): s.boru(Q, rr, yer, HN, VN, cap=CAP); s.p[-1]['W'] = agr(s.p[-1]['V'])
+        def diken(p, yon, L, kal, eg=.35):   # geriye kıvrık boynuz diken (kanat düzleminde)
+            d = nr(np.array(yon, float)); e = np.array([d[1], -d[0]]); x = np.linspace(-.12, 1, 6); M = p + d * (x * L)[:, None] + e * (eg * L * np.clip(x, 0, 1) ** 2)[:, None]; boru(f(M[:, 0], M[:, 1], 0.), lambda q: kal * (1 - q) ** .75 + .002, 'uc', 4, 4)
+        boru(f(kol[:, 0], kol[:, 1], 0.), lambda x: kr * (1.30 - .36 * x + .26 * np.exp(-((x - .22) / .16) ** 2)) * (.66 + .34 * min(1., x / .16)), 'kemik', 7, 8)
+        for i, c in enumerate(C): boru(f(c[:, 0], c[:, 1], 0.), lambda x, z=(.84 if i == 0 else .62): kr * (z * (1 - x) ** .8 + .16 + .10 * np.exp(-((x - .42) / .05) ** 2)), 'kemik', 5, 8); d = nr(c[-1] - c[-2]); diken(c[-1] - d * .015, d, .085 if i else .12, kr * .30, .25 if i else -.25)
+        s.kure(f(*W), kr * 1.42, 'kemik', 8, 6, cap=CAP); s.p[-1]['W'] = agr(s.p[-1]['V']); s.kure(f(0., 0.), (kr * 1.7, kr * 1.9, kr * 1.4), 'kemik', 8, 6, 'spine_03', cap=CAP)
+        diken(W, (-.10, 1), .20, kr * .85, .45)
+        for z, L in ((.30, .085), (.52, .105), (.74, .115)): p, d = g(kol, z), g(kol, z + .05) - g(kol, z); d = nr(d); diken(p + np.array([-d[1], d[0]]) * kr * .75, (-d[1] - .25 * d[0], d[0] - .25 * d[1]), L, kr * .50)
+        for z, L in ((.24, .080), (.46, .065), (.66, .050)): p, d = g(C[0], z), g(C[0], z + .05) - g(C[0], z); d = nr(d); diken(p + np.array([-d[1], d[0]]) * kr * .40, (-d[1] - .3 * d[0], d[0] - .3 * d[1]), L, kr * .36)
+    deri_boya(t, 'kayis', '#5a3322', '#e2b45c'); kanat_askisi(s, 'kayis'); s.kanat = dict(kok=(.075, -.06, -.375), tur=0); return s
 # ---- tüy ----
 def tuy(s, f, sg, kok, uc, en, yer, kav=.0, yuks=.0, HN=6, w=None, kalk=.012, ucu=.55):
     """tek tüy: kok → uc (kanat düzleminde), en yarı genişlik, kav yana kavis, yuks düzlemden kalkıklık"""
