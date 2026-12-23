@@ -6,3 +6,6 @@ class Temas:
     def kare(s, klip, uzunluk):
         """klibin temas karesi (kesirli, 0 = ilk kare); uzunluk = son kare − ilk kare"""
         h, n = s.HIT[klip], s.N.get(klip, 0); return min(1., max(0., (h * n - .5) / (n - 1) if n > 1 else h)) * uzunluk
+    def once(s, klip, uzunluk):
+        """temastan önce ekranda duran son kare: üstten vuruşlar tam karede bekler (Match.PickClip), öbürleri temasa dek kesintisiz ilerler"""
+        n = s.N.get(klip, 0); return (int(s.HIT[klip] * n) - 1) / (n - 1) * uzunluk
