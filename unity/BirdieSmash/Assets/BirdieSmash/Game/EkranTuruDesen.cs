@@ -46,43 +46,37 @@ namespace BirdieSmash.Game
             Guvenli.test = false; yield return Boyut(w0, h0); Ayar.ilerleme = p0; Ayar.antrenman = an0; Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); yield return Bekle(10);
         }
 
+        // yalnız deneme dalı: Dolap'ın iki düzeltmesi üç boyda; desenli formayla ralli, sade (#351) ve tam gövde, kort dolgusu (#342) açık ve kapalı, aynı donmuş karede
         IEnumerator DesenTuru()
         {
-            var ui = root != null ? root.ui : null; yield return Cek("00_ilk_kare"); if (ui == null) yield break; const string MAVI = "#4fb8ff";
-            var gizli = new List<GameObject>(); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { gizli.Add(pv.gameObject); pv.gameObject.SetActive(false); }
-            foreach (var d in Desen.SIRA)
+            var ui = root != null ? root.ui : null; yield return Cek("00_ilk_kare"); if (ui == null) yield break;
+            string m0 = Ayar.model, d0 = Ayar.GORUNUM["desen"], r0 = Ayar.gear.renk; int t0 = Ayar.target, w0 = Screen.width, h0 = Screen.height; Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.GORUNUM["desen"] = "kazak"; Ayar.gear.renk = "kirmizi"; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti();
+            foreach (var g in new[] { new Vector4(320, 568, 20, 0), new Vector4(440, 956, 62, 34), new Vector4(1024, 1366, 24, 20) }) foreach (var dl in new[] { "tr", "en" })
             {
-                yield return DesenFigur("a_" + d, "oyuncak", null, d, MAVI, null, 0, "on", "yan", "arka"); var tx = Desen.Doku(d);
-                if (tx != null) rap.AppendLine("desen dokusu " + d + " · " + tx.width + "x" + tx.height + " " + tx.format + " mip " + tx.mipmapCount + " · " + (UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(tx) / 1024) + " KB (bu platform)");
+                yield return Boyut((int)g.x, (int)g.y); Guvenli.test = true; Guvenli.ust = g.z; Guvenli.alt = g.w; Guvenli.sol = Guvenli.sag = 0; string bk = (int)g.x + "x" + (int)g.y + "_" + dl; Ayar.dil = dl; ui.Kirlet();
+                ui.SekmeAc(Sekme.Soyunma); yield return Bekle(15); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(15); ui.DolapTam(true, false); yield return Bekle(25);
+                foreach (int kay in new[] { 190, 430 })
+                {
+                    foreach (var ud in FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, kay));
+                    yield return Bekle(12); yield return Cek("h_dolap_" + bk + "_" + kay); int n; rap.AppendLine(ui.TasmaDenetimi("h_dolap_" + bk + "_" + kay, out n));
+                }
+                ui.DolapTam(false, false); yield return Bekle(5); root.AnaMenu(); yield return Bekle(5);
             }
-            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
-            int i = 0; string[] renk = { "#ff5a5a", "#f2f6f4", "#2a2f33", "#ffc94a", "#3f4fa8", "#d8ff5a" };
-            foreach (var t in new[] { "kadin", "uzun", "guclu" }) foreach (var d in new[] { "v_kusak", "yan_serit", "k_nefes", "kazak" }) yield return DesenFigur("b_" + t + "_" + d, "oyuncak", t, d, renk[i++ % renk.Length], null, 0, "on", "arka");
-            foreach (var m in new[] { "kedi", "hamambocegi", "robot", "tavsan" }) if (Ayar.ModelVar(m)) foreach (var d in new[] { "gogus", "v_kusak", "kazak" }) yield return DesenFigur("c_" + m + "_" + d, m, null, d, renk[i++ % renk.Length], null, 0, "on", "yan", "tam");
-            foreach (var d in Desen.SIRA) if (d != "duz") foreach (var r in new[] { "#f2f6f4", "#2a2f33", "#ff5a5a" }) yield return DesenFigur("d_" + d + "_" + r.Substring(1), "oyuncak", null, d, r, null, 0, "on");
-            string[] poz = { "smash", "clear", "run", "bh_over", "lunge", "rth" }; i = 0;
-            foreach (var d in Desen.SIRA) if (d != "duz") { yield return DesenFigur("e_" + d + "_" + poz[i % 6], "oyuncak", i % 3 == 0 ? "guclu" : i % 3 == 1 ? null : "kadin", d, renk[i % 6], poz[i % 6], .45f, "tam", "arka"); i++; }
-            // uzak model (#326): sade ağda desen ve sırt biyesi yerinde mi (üçgen sayısı raporda düşmeli)
-            foreach (var t in new[] { null, "kadin", "uzun", "guclu" }) foreach (var d in new[] { "v_kusak", "kazak", "yan_serit" }) yield return DesenFigur("u_" + (t ?? "sprint") + "_" + d, "oyuncak", t, d, t == null ? MAVI : "#ff5a5a", null, 0, "on", "arka", "tam");
-            foreach (var m in new[] { "kedi", "hamambocegi" }) if (Ayar.ModelVar(m)) yield return DesenFigur("u_" + m + "_v_kusak", m, null, "v_kusak", "#ff5a5a", null, 0, "on", "tam");
-            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
-            foreach (var o in gizli) if (o != null) o.SetActive(true);
-            // Dolap karoları: mavi ve beyaz formada; sonra maç kamerası (kayıtlı seçim geri yazılır).
-            string m0 = Ayar.model, d0 = Ayar.GORUNUM["desen"], r0 = Ayar.gear.renk; int t0 = Ayar.target; Ayar.model = "oyuncak"; root.ModelDegisti();
-            foreach (var r in new[] { "mavi", "beyaz" })
+            Guvenli.test = false; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            yield return Boyut(804, 1748); Ayar.target = 21; float ts0 = Time.timeScale, dg0 = GameRoot.DOLGU; bool uz0 = GameRoot.UzakKapali;
+            foreach (var q in new[] { "kazak|kirmizi|", "v_kusak|mavi|", "yan_serit|beyaz|", "omuz|siyah|", "gogus|kirmizi|kedi" })
             {
-                Ayar.gear.renk = r; Ayar.GearHesap(); root.GorunumDegisti(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(20); ui.DolapTam(true, false); yield return Bekle(30); yield return Cek("f_dolap_" + r);
-                foreach (var ud in FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) if (ud.rootVisualElement != null) ud.rootVisualElement.Query<ScrollView>().ForEach(sv => sv.scrollOffset = new Vector2(sv.scrollOffset.x, 190));
-                yield return Bekle(20); yield return Cek("f_dolap_" + r + "_asagi"); ui.DolapTam(false, false); yield return Bekle(5); root.AnaMenu(); yield return Bekle(10);
+                var a = q.Split('|'); string ek = a[0] + (a[2] == "" ? "" : "_" + a[2]); Ayar.model = a[2] == "" ? "oyuncak" : a[2]; Ayar.GORUNUM["desen"] = a[0]; Ayar.gear.renk = a[1]; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); root.StartMatch(false, false, false); botAcik = true; yield return Bekle(70); Time.timeScale = 0;
+                foreach (var h in new[] { "sade_isik", "tam_isik", "sade_isiksiz", "tam_isiksiz" })
+                {
+                    GameRoot.UzakKapali = h.StartsWith("tam"); GameRoot.DOLGU = h.EndsWith("isiksiz") ? 0 : dg0; yield return Bekle(4); int uc = 0; var l = new List<PlayerView>(); root.SahneOyunculari(l);
+                    foreach (var pv in l) foreach (var r in pv.GetComponentsInChildren<SkinnedMeshRenderer>()) if (r.enabled && r.sharedMesh != null) for (int s = 0; s < Mathf.Min(r.sharedMesh.subMeshCount, r.sharedMaterials.Length); s++) uc += (int)r.sharedMesh.GetIndexCount(s) / 3;
+                    rap.AppendLine("ralli " + ek + " " + h + " · iki oyuncu " + uc + " üçgen · " + (l.Count > 0 ? "ben uzakta " + l[0].Uzakta : ""));
+                    yield return Cek("r_" + ek + "_" + h); yield return Yakin("y_" + ek + "_" + h, root.match.me, true); if (h.EndsWith("isik")) yield return Yakin("z_" + ek + "_" + h, root.match.op, false);
+                }
+                GameRoot.UzakKapali = uz0; GameRoot.DOLGU = dg0; Time.timeScale = ts0; botAcik = false; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); root.AnaMenu(); yield return Bekle(5);
             }
-            yield return DesenEkranlar(ui);
-            Ayar.target = 21; var ol = gameObject.GetComponent<KareOlcum>(); if (ol == null) ol = gameObject.AddComponent<KareOlcum>();
-            foreach (var q in new[] { "duz|mavi", "v_kusak|mavi", "omuz|kirmizi", "yan_serit|beyaz" })
-            {
-                var a = q.Split('|'); Ayar.GORUNUM["desen"] = a[0]; Ayar.gear.renk = a[1]; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60);
-                ol.Basla(); yield return Bekle(80); rap.AppendLine(ol.Bitir("ralli_" + a[0])); yield return Cek("g_mac_" + a[0]); yield return Bekle(25); yield return Cek("g_mac_" + a[0] + "_2"); botAcik = false;
-            }
-            Ayar.model = m0; Ayar.target = t0; Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); root.AnaMenu(); yield return Bekle(5);
+            yield return Boyut(w0, h0); Ayar.model = m0; Ayar.target = t0; Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.ModelDegisti(); root.AnaMenu(); yield return Bekle(5);
         }
     }
 }
