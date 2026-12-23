@@ -731,9 +731,19 @@ namespace BirdieSmash.Game
         {
             if (sadeAg == ac) return; sadeAg = ac; SacEzBirak(); UzakTak(ac); SacEzAg();   // ezilen saç (SacEz) geçici ağ takar: önce asıl ağ, sonra yeni ağ üstünden sürer
         }
+        // Takılı ürünlerin (şapka, sırt, kol, bel, ayakkabı) sade eşi (SirtAg.Uzak). 2026-12-23 hız denetimi: listeler dosyalarda vardı ama hiç
+        // takılmıyordu; iki oyuncu da en ağır takımı giyince ralli ana sürümden %35 ağır çiziliyordu (r751), bununla altında (r756).
+        void UrunSade()
+        {
+            foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var u = SirtAg.Uzak(f.sharedMesh); if (u == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = u; }
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { var u = SirtAg.Uzak(r.sharedMesh); if (u == null) continue; uzakTam.Add(new KeyValuePair<SkinnedMeshRenderer, Mesh>(r, r.sharedMesh)); r.sharedMesh = u; }
+        }
+        // Senin oyuncun canlı rallide: gövde, yüz ve saç tam kalır, yalnız takılı ürünler sade çizilir. Tekrar, giriş, sevinç ve menüde hepsi tam.
+        bool urunSade; public void UzakUrun(bool ac) { if (urunSade == ac) return; urunSade = ac; if (ac) UrunSade(); else UzakTak(false); }
         void UzakTak(bool ac)
         {
             if (!ac) { foreach (var k in uzakTam) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakTam.Clear(); foreach (var k in uzakSac) if (k.Key != null) k.Key.sharedMesh = k.Value; uzakSac.Clear(); return; }
+            UrunSade();
             foreach (var f in GetComponentsInChildren<MeshFilter>(true)) { var su = SacAg.Uzak(f.sharedMesh); if (su == null) continue; uzakSac.Add(new KeyValuePair<MeshFilter, Mesh>(f, f.sharedMesh)); f.sharedMesh = su; }   // dolap saçı
             var ag = GetComponentInChildren<UzakAg>(true); if (ag == null) return;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))

@@ -210,6 +210,7 @@ namespace BirdieSmash.Game
             if (kip == "kahu") { yield return KahUTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 smaç pozu u taraması
             if (kip == "titreme") { yield return TitremeTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 menü yazı titremesi (EkranTuruTitreme.cs)
             if (kip == "perf") { yield return AkiciTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 akıcılık denetimi (EkranTuruPerf.cs)
+            if (kip == "uzakurun") { for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null; yield return PfUzakUrun(); HzYaz(); Application.Quit(0); yield break; }   // 2026-12-23 ürünlerin sade eşleri (EkranTuruPerf.cs)
             if (kip == "hiz") { yield return HizTuru(); HzYaz(); Application.Quit(0); yield break; }   // 2026-12-23 hız denetimi (EkranTuruHiz.cs, docs/performans.md)
             if (kip == "uzak") { yield return UzakTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 uzak model (EkranTuruPerf.cs)
             if (kip == "kahraman") { yield return Cek("00_ilk_kare"); yield return KahramanTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 menü kahramanı: her model × poz (EkranTuruKahraman.cs)
