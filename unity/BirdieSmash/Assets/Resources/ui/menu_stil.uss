@@ -2104,5 +2104,7 @@
    tutamağı 30 → 44 pt dokunma alanı (görünen çizgi aynı yerde, üst ve altta 7 pt eksi pay). */
 .oyna-sahne-dokun { position: absolute; left: 0; right: 0; top: 0; bottom: 36px; }
 .kisa .oyna-sahne-dokun { bottom: 24px; }
-.cekmece-tutamak { height: 44px; margin-top: -7px; margin-bottom: -7px; }
-.dolap-cekmece--kapali .cekmece-tutamak { margin-top: 0; margin-bottom: 0; }
+/* r741: eksi alt pay tutamağın dokunma alanını kategori sekmelerinin üstüne bindiriyordu. Tutamak 44 pt yer kaplar; çekmecenin üst
+   boşluğu 8 → 2 (vitrin 6 pt kısalır, figür kesilmez: vitrinin en az yüksekliği aynı). */
+.cekmece-tutamak { height: 44px; }
+.dolap-cekmece { margin-top: 2px; }
