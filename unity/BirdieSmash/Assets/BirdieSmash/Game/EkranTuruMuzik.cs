@@ -21,7 +21,11 @@ namespace BirdieSmash.Game
             PaketOku(yaz, c.length);
             bool mz0 = Ayar.muzik, az0 = Ayar.muzikAz, ses0 = Ayar.ses; Ayar.antrenman = true; root.ui.SekmeAc(Sekme.Oyna);
 
-            Ayar.ses = true; Ayar.muzik = true; Ayar.muzikAz = false; yield return Sure(6); int p0 = m.timeSamples; yield return Sure(1); int p1 = m.timeSamples;
+            // Açılış perdesi kapalıyken müzik çalmaz (tasarım böyle). Yazılım çiziminde perde 20-40 sn kapalı kalıyor: r603 ve r611'de ilk
+            // ölçümler perdenin altında kaldı, "Normal" ve "Az" boş yere HATA verdi.
+            Ayar.ses = true; Ayar.muzik = true; Ayar.muzikAz = false; float tp = Time.realtimeSinceStartup; bool perdedeSustu = true;
+            while (!root.sfx.menude() && Time.realtimeSinceStartup - tp < 90) { if (m.isPlaying) perdedeSustu = false; yield return null; }
+            yaz("açılış perdesi", root.sfx.menude() && perdedeSustu, "perde " + (Time.realtimeSinceStartup - tp).ToString("0.0") + " sn sonra kalktı, altında müzik " + (perdedeSustu ? "yok" : "çaldı")); yield return Sure(6); int p0 = m.timeSamples; yield return Sure(1); int p1 = m.timeSamples;
             yaz("Normal", m.isPlaying && Yakin(m.volume, .3f) && p1 != p0, "düzey " + m.volume.ToString("0.000") + ", 1 sn'de " + ((p1 - p0) / 44100f).ToString("0.00") + " sn ilerledi");
             Ayar.muzikAz = true; yield return Sure(5); yaz("Az", m.isPlaying && Yakin(m.volume, .135f), "düzey " + m.volume.ToString("0.000"));
             Ayar.muzik = false; yield return Sure(4); yaz("Kapalı", !m.isPlaying && m.volume < .003f, "düzey " + m.volume.ToString("0.000") + ", çalıyor " + m.isPlaying);
@@ -46,6 +50,11 @@ namespace BirdieSmash.Game
 
             var lt = Resources.Load<TextAsset>("lisanslar"); yaz("atıf metni", lt != null && lt.text.Contains("Touch of Funk") && lt.text.Contains("CC BY 4.0"), "Resources/lisanslar.txt");
             foreach (var dl in new[] { "tr", "en" }) { Ayar.dil = dl; root.ui.Kirlet(); root.ui.LisansAc(); yield return Bekle(30); yield return Cek("muzik_lisans_" + dl); root.ui.Geri(); root.ui.Geri(); yield return Bekle(10); }
+            // yasin 2026-12-23: "tüm boyutlardaki telefonlarda düzgün gözükmeli": Lisanslar en küçük iPhone'dan iPad'e
+            Ayar.dil = "tr"; root.ui.Kirlet();
+            foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(430, 932), new Vector2Int(768, 1024), new Vector2Int(1024, 1366) })
+            { yield return Boyut(b.x, b.y); root.ui.LisansAc(); yield return Bekle(20); yield return Cek("muzik_lisans_" + b.x + "x" + b.y); root.ui.Geri(); root.ui.Geri(); yield return Bekle(5); }
+            yield return Boyut(390, 845);
             Ayar.dil = "tr"; Ayar.muzik = mz0; Ayar.muzikAz = az0; Ayar.ses = ses0; rap.AppendLine("muzik toplam hata " + hata);
         }
         // Paketteki gerçek ses verisi: .resource dosyalarındaki FSB5 başlıkları (mod 15 = Vorbis). İçe aktarmanın kaliteyi düşürmediğinin kanıtı.
