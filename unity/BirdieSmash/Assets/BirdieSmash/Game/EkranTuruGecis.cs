@@ -3,7 +3,12 @@
 using System.Collections; using System.Collections.Generic; using System.IO; using UnityEngine; using BirdieSmash.Core;
 namespace BirdieSmash.Game
 {
-    public partial class PlayerView { public int SadeHal { get { return sadeTur; } } }
+    public partial class PlayerView
+    {
+        public int SadeHal { get { return sadeTur; } }
+        // Pozlu ağın dünyadaki gerçek köşe sınırı, parça başına (r.bounds ile karşılaştırılır).
+        public bool SitGercek(SkinnedMeshRenderer r, out Bounds g) { g = new Bounds(); var t = new Mesh(); r.BakeMesh(t, true); var vs = t.vertices; Destroy(t); if (vs.Length == 0) return false; var m = r.transform.localToWorldMatrix; g = new Bounds(m.MultiplyPoint3x4(vs[0]), Vector3.zero); foreach (var v in vs) g.Encapsulate(m.MultiplyPoint3x4(v)); return true; }
+    }
     public partial class EkranTuru
     {
         bool gcAc; string gcAd = ""; int gcNo;
@@ -39,9 +44,10 @@ namespace BirdieSmash.Game
         {
             string o = ""; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.hakem && pv.transform.parent == root.transform)
             {
-                Vector3 a, b; if (!pv.SitGercek(out a, out b)) continue; var g = new Bounds((a + b) / 2, b - a); bool var_ = false; var kb = new Bounds(); bool gor = false;
-                foreach (var r in pv.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.enabled && r.sharedMesh != null) { if (var_) kb.Encapsulate(r.bounds); else { kb = r.bounds; var_ = true; } gor |= r.isVisible; }
-                o += " | hakem gor=" + gor + " icinde=" + (kb.Contains(a) && kb.Contains(b)) + " ag=" + g.size.ToString("F2") + " kutu=" + kb.size.ToString("F2") + " pay=" + (a - kb.min).ToString("F2") + (kb.max - b).ToString("F2");
+                var pl = GeometryUtility.CalculateFrustumPlanes(root.cam); int top = 0, dis = 0, gor = 0, kad = 0; var g = new Bounds(); var kb = new Bounds(); bool ilk = true;
+                foreach (var r in pv.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.enabled && r.gameObject.activeInHierarchy && r.sharedMesh != null)
+                { Bounds x; if (!pv.SitGercek(r, out x)) continue; top++; var k = r.bounds; if (!(k.Contains(x.min) && k.Contains(x.max))) dis++; if (r.isVisible) gor++; if (GeometryUtility.TestPlanesAABB(pl, k)) kad++; if (ilk) { g = x; kb = k; ilk = false; } else { g.Encapsulate(x); kb.Encapsulate(k); } }
+                o += " | hakem parca=" + top + " tasan=" + dis + " cizilen=" + gor + " kadrajda=" + kad + " ag=" + g.size.ToString("F2") + " kutu=" + kb.size.ToString("F2") + " yer=" + g.center.ToString("F2");
             }
             return o;
         }

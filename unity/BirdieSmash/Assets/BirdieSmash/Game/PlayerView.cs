@@ -1630,6 +1630,23 @@ namespace BirdieSmash.Game
                 IK(ua, kKol[s * 3 + 1], kKol[s * 3 + 2], el, sag * yon * .5f - ileri);
             }
             shadow.position = new Vector3(transform.position.x, .003f, transform.position.z);
+            if (hakem && !sitKutu) SitKutu();
+        }
+        // Oturan hakemin çizim kutusu (2026-12-23, yasin "hiçbir geliştirme performansı etkilememeli"). Init'teki kutu ayakta, kollar açık pozun 1,4 katı:
+        // sayı tekrarında kamera servis hakeminin 1,4 m önünde, sırtı ona dönükken kutu kamerayı içine alıyor, hakem ne kendisi ne gölgesi görünürken 23 bin
+        // üçgenle çiziliyordu (r841, r889). Oturan ağın gerçek köşeleri bir kez ölçülür (maç perdenin arkasında kurulurken); hakem sonra yalnız bütün gövdesiyle
+        // döner ve başını eğer, .12 m pay bunu karşılar. Kutu kök kemiğin uzayında: gövdeyle birlikte döner. Kadraj ve gölge kararı yine motorun.
+        bool sitKutu;
+        void SitKutu()
+        {
+            sitKutu = true; var t = new Mesh();
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r.sharedMesh == null) continue; var kok = r.rootBone != null ? r.rootBone : r.transform; r.BakeMesh(t, true); var vs = t.vertices; if (vs.Length == 0) continue;
+                var m = kok.worldToLocalMatrix * r.transform.localToWorldMatrix; var kb = new Bounds(m.MultiplyPoint3x4(vs[0]), Vector3.zero); foreach (var v in vs) kb.Encapsulate(m.MultiplyPoint3x4(v));
+                kb.Expand(.24f / Mathf.Max(1e-4f, Mathf.Abs(kok.lossyScale.y))); r.localBounds = kb;
+            }
+            Destroy(t);
         }
         public void ShowStatic(Vector3 pos, float yawDeg, float tiltDeg)
         {
