@@ -1004,7 +1004,7 @@ namespace BirdieSmash.Game
             }
             c.Add(Yazi(L.T("Renkler ücretsiz."), 12, "soluk"));   // 2026-11-21 (fikir 12:06 #6): "yalnız görünüş" segment rozetinde zaten yazıyor
             c.Add(Grup(L.T("Takılı olanlar")));
-            KiyafetSatir(c, "forma", L.T(Ayar.model == "rocketbox" ? "Formanın deseni ve parlaklığı kumaşa göre değişir." : tc ? "Kumaşın işlevi maçta; Tüycük'ün tüyü forma renginde, karnı onun açığı." : "Kumaşın işlevi maçta; bu modelde forma düz renk."));
+            KiyafetSatir(c, "forma", L.T(Ayar.model == "rocketbox" ? "Formanın deseni ve parlaklığı kumaşa göre değişir." : tc ? "Kumaşın işlevi maçta; Tüycük'ün tüyü forma renginde, karnı onun açığı." : "Kumaşın işlevi maçta."));
             KiyafetSatir(c, "bant", L.T(tc ? "Perçemin altında görünür." : "Alında görünür."));
             KiyafetSatir(c, "bileklik", L.T("Raket kolunun bileğinde görünür."));
             c.Add(Yazi(L.T("Raketin görünüşü Raket kategorisinde."), 12, "soluk"));

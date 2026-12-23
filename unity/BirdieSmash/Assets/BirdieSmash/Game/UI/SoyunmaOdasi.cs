@@ -1117,6 +1117,13 @@ namespace BirdieSmash.Game
                 else { var oo = o; var dd = d; d.AddManipulator(new Clickable(() => KilitDokun(g, dd, oo, baslik))); }
                 s.Add(d);
             }
+            // 2026-12-23: forma karoları satırı doldurmak için büyür; son satırda tek kalan karo ötekilerden geniş duruyordu. Görünmez, yüksekliği
+            // sıfır dolgu öğeleri son satırı tamamlar (en çok dört sütun). Karolardan sonra eklenir: OrnekDokun sırayla (s[i] ↔ l[i]) eşler.
+            if (l.Count > 0 && l[l.Count - 1].doku != null) for (int i = 0; i < 3; i++)
+            {
+                var b = new VisualElement(); b.AddToClassList("renk"); b.AddToClassList("renk--forma"); b.pickingMode = PickingMode.Ignore; b.style.visibility = Visibility.Hidden;
+                b.style.height = 0; b.style.minHeight = 0; b.style.marginTop = 0; b.style.marginBottom = 0; b.style.borderTopWidth = 0; b.style.borderBottomWidth = 0; s.Add(b);
+            }
         }
         void OrnekIc(VisualElement d, Ornek o, bool on, string baslik)
         {
