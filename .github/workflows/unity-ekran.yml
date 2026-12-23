@@ -92,12 +92,18 @@ jobs:
           # 2026-12-17: kordaj turu 8 faz (takip üç kamerada + halka), 3300 sn sınırına dayanıyordu; sınır 4200 sn.
           case "$GITHUB_REF_NAME" in ekran/kisa-yuzurun-*) KIP="-bskip yuzurun";; esac   # 2026-12-22: bıyık, sakal, gözlük, boya (EkranTuruYuzUrun.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-kolbel-*) KIP="-bskip kolbel";; esac   # 2026-12-23: kol ve bel eşyaları (EkranTuruSirt.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-sapka-*) KIP="-bskip sapka";; esac   # 2026-12-23: şapkalar (EkranTuruSirt.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-msapka-*) KIP="-bskip msapka";; esac   # 2026-12-23: bütün şapkalar yedi maskotta (EkranTuruSirt.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-utablo-*) KIP="-bskip utablo";; esac   # 2026-12-23: sırt, kol ve bel ürünleri 11 bedende (EkranTuruSirt.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-kalan49-*) KIP="-bskip kalan49";; esac   # 2026-12-23: son 49 ürün yedi ekran boyunda ve maçta (EkranTuruSirt.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-urunboy-*) KIP="-bskip urunboy";; esac   # 2026-12-23: ürünler altı ekran boyunda, Oyna ve Dolap (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-ayk-*) KIP="-bskip ayk";; esac   # 2026-12-23: ayakkabılar (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-sirt-*) KIP="-bskip sirt";; esac   # 2026-12-22: pelerin, kanat, sırt eşyaları (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-anatomi-*) KIP="-bskip anatomi";; esac   # 2026-12-22: uçlar, boyunlar, ayakkabılar (EkranTuruAnatomi.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-hiz-*) KIP="-bskip hiz";; esac   # 2026-12-23: hız denetimi (EkranTuruHiz.cs, docs/performans.md)
+          case "$GITHUB_REF_NAME" in ekran/kisa-uzakurun-*) KIP="-bskip uzakurun";; esac   # 2026-12-23: ürünlerin sade eşleri (EkranTuruPerf.cs)
             case "$GITHUB_REF_NAME" in ekran/kisa-uzak-*) KIP="-bskip uzak";; esac   # 2026-12-22: uzak model tam/sade (EkranTuruPerf.cs)
-          XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-titreme-*|ekran/kisa-menu-*|ekran/kisa-muzik-*|ekran/kisa-desen-*) XS="1300x2700";; ekran/kisa-hiz-*|ekran/kisa-yuzurun-*) XS="1100x1400";; esac
+          XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-titreme-*|ekran/kisa-menu-*|ekran/kisa-muzik-*|ekran/kisa-desen-*|ekran/kisa-urunboy-*|ekran/kisa-kalan49-*) XS="1300x2700";; ekran/kisa-hiz-*|ekran/kisa-yuzurun-*) XS="1100x1400";; esac
           case "$GITHUB_REF_NAME" in ekran/kisa-desen-*) KIP="-bskip desen";; esac   # 2026-12-22: forma desenleri (EkranTuruDesen.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-rekabetboy-*|ekran/kisa-oynahal-*) XS="1300x2700";; esac   # iPad Pro ve telefon pikseli penceresi sığsın
           timeout 4200 xvfb-run -a -s "-screen 0 ${XS}x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \

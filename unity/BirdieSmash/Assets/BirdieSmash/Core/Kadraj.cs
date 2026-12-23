@@ -189,6 +189,54 @@ namespace BirdieSmash.Core
             }
         }
 
+        // ---- yana kayma (2026-12-23) ----
+        // Kök neden: kadrajın yanları tekler çizgisinin 15 cm dışına oturur ama oyuncu çizgide değil, topun 45 cm yanında durur; sol çizgideki
+        // topta gövdesi, sağ çizgideki yüksek topta raketi ekrandan taşıyordu. Kamera yalnız böyle anlarda, gerektiği kadar yana kayar
+        // (dönmez: çizgiler ve yön duygusu yerinde kalır), oyuncu ortaya dönünce geri gelir. Kortun içindeki oyunda hiç kıpırdamaz.
+        // Gereken yer şu andan ve oyuncunun topla buluşacağı noktadan çıkar; hareket yaylıdır (tau sn), hızı sınırlı. Sayılar: tool/unity_test/YanOlc.cs.
+        public const float GOVDE = .5f, KENAR = .1f;                 // gövdenin yarım eni (m), ekran kenarında kalan pay (genişliğin payı)
+        // Baş üstü vuruşun hazırlığında raketin ucu gövdenin yanından RAKET m, RAKET_Z yükseklikte geçer; payı smaç yakınlaşmasını (1,09) karşılar.
+        public const float RAKET = 1.15f, RAKET_Z = 1.5f, RAKET_KENAR = .045f;
+        public const float YAN_AZAMI = 1.4f, YAN_HIZ = 1.4f, YAN_TAU = .28f, YAN_ONGORU = 1.6f, YAN_TUT = .3f;
+        public const float SERVIS_TAU = .12f, SERVIS_HIZ = 4f;   // çizgide biten sayıdan sonra servis atılmadan yerine döner (sayı bitince oyuncular da servis yerine geçer)
+        // Noktanın kadrajda kalması için kameranın olması gereken x aralığı (dünya, m): x − pay … x + pay.
+        static void Aralik(Kamera c, float egim, float yakin, float x, float y, float z, float yari, float kenar, ref float az, ref float cok)
+        {
+            float lx, ly, lz; Yerel(c.h, c.Z, c.p - egim, 0, z, Court.NET - y, out lx, out ly, out lz); if (lz < .5f) return;
+            float pay = lz * c.tv * Genis(c, egim) * yakin * c.asp * (1 - 2 * kenar) - yari, wx = x - Court.MID; if (pay < 0) pay = 0;
+            az = Math.Max(az, wx - pay); cok = Math.Min(cok, wx + pay);
+        }
+        public class Yan
+        {
+            public float X, V; float saat = -1, tut, tutT = -9;   // tut: vuruş anındaki hedef; YAN_TUT sn korunur (vuruşun savruluşu bitmeden kamera geri dönmesin)
+            public void Sifirla() { X = V = 0; saat = -1; tut = 0; tutT = -9; }
+            // Oyuncunun gövdesi (şimdi) ve topla buluşacağı yer (gövde + raketin ucu).
+            public static float Hedef(Kamera c, float egim, Match M, float yakin = 1)
+            {
+                float az = -9, cok = 9; var o = M.me; Aralik(c, egim, yakin, o.x, o.y, 1.1f, GOVDE, KENAR, ref az, ref cok);
+                var I = M.icpt; if (M.s != null && I != null && I.who == "me" && I.t - M.s.t < YAN_ONGORU && I.t - M.s.t > -.3f)
+                {
+                    // buluşma anında top inmiştir, eğim kapanır, görüş daralır: hedef baştan düz kadrajla (sonradan büyüyüp yayı geride bırakmasın)
+                    float el = I.x - o.x, gx = Math.Abs(el) < .6f ? o.x : I.x - Math.Sign(el) * .45f;
+                    Aralik(c, 0, yakin, gx, I.y, 1.1f, GOVDE, KENAR, ref az, ref cok); Aralik(c, 0, yakin, I.x, I.y, I.z, .14f, KENAR, ref az, ref cok);
+                    if (I.overhead) { float yn = I.x >= gx ? RAKET : -RAKET; Aralik(c, 0, yakin, gx + yn, I.y, RAKET_Z, 0, RAKET_KENAR, ref az, ref cok); Aralik(c, egim, yakin, o.x + yn, o.y, RAKET_Z, 0, RAKET_KENAR, ref az, ref cok); }
+                }
+                float h = az > cok ? (az + cok) / 2 : az > 0 ? az : cok < 0 ? cok : 0; return Math.Max(-YAN_AZAMI, Math.Min(YAN_AZAMI, h));
+            }
+            public float Ilerle(Kamera c, float egim, Match M, bool kapali, float yakin = 1)   // yakin: uzun rallinin yakınlaşması (görüş çarpanı, ≤ 1)
+            {
+                float hedef = kapali || M == null ? 0 : Hedef(c, egim, M, yakin), t = M != null ? M.clock : 0, dt = saat < 0 ? 0 : Math.Max(0, Math.Min(.1f, t - saat)); saat = t;
+                if (kapali) { X = V = tut = 0; return 0; }
+                if (M != null) { if (M.icpt != null && M.icpt.who == "me") { tut = hedef; tutT = t; } else if (t >= tutT && t - tutT < YAN_TUT && tut * hedef >= 0 && Math.Abs(hedef) < Math.Abs(tut)) hedef = tut; }
+                bool servis = M != null && M.s == null; float tau = servis ? SERVIS_TAU : YAN_TAU, azami = servis ? SERVIS_HIZ : YAN_HIZ;
+                for (int i = 0; i < 4 && dt > 0; i++)
+                {   // kritik sönümlü yay: aşmaz, geri tepmez
+                    float d = dt / 4, w = 1 / tau; float a = w * w * (hedef - X) - 2 * w * V; V += a * d; V = Math.Max(-azami, Math.Min(azami, V)); X += V * d;
+                }
+                return X;
+            }
+        }
+
         // Ekran dışı işareti: top üst sınırın (skor kutusunun altı) üstündeyse ya da ekranın üstünden çıktıysa, işaretin x'i (kenara kıstırılır).
         // alfa = 0..1 (sınıra yaklaşırken belirir, kesik değil).
         public static bool Isaret(Kamera c, float egim, Shuttle s, out float sx, out float alfa)
