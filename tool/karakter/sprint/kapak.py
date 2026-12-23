@@ -112,11 +112,18 @@ def ag_ekle(V, F, U):
     for p in me.polygons: p.use_smooth = True
     me.transform(Matrix(MI.tolist())); return o
 KABUK = {}
+# Kabuk ızgarası (enlem NF × boylam satırı, kat başına): üst ten, üst kenar, alt ten, alt kenar. İnsanda 20 × 6 ve kenar 20 × 2
+# (2026-12-23 hız ölçümü: 28 × 10'luk dört ızgara Güçlü ve Uzun'a göz başına 2.240 üçgen ekliyordu, kapak açıkken boşa çiziliyordu;
+# kapalı, yarı kapalı ve yandan kareler aynı). Hamamböceğinde kabuk arkaya da uzandığı için 28 × 10 kalır.
+IZGARA = {'insan': (20, (6, 2, 6, 2)), 'hamam': (28, (10, 10, 10, 10))}
+def izgara(): return IZGARA.get(tur, IZGARA['hamam'])
+def kat_bas(kat):   # katın ilk köşesinin kabuk içindeki sırası
+    NF, NRK = izgara(); return sum((NF + 1) * (NRK[k] + 1) for k in range(kat))
 KR = 1.035   # kabuk yarıçapı (göz küresi r'si); 1,06'da kapalı kapak yüzden taşan şişkin küre gibi duruyordu
 if tur in ('hamam', 'insan'):
     ten = max(ADA, key=lambda b: b['n'] if np.linalg.norm(b['renk'] - col[BAS].mean(0)) < 30 else 0)
     uv_ten = uv[BAS][np.argmin(np.linalg.norm(col[BAS] - np.median(col[BAS], 0), axis=1))]; uv_koyu = uv[min(ADA, key=lambda b: b['renk'].mean())['m']].mean(0)
-    NF, NR_ = 28, 10
+    NF, NRK = izgara()
     for yan in ('sol', 'sag'):
         g = G[yan]; V, F, U = [], [], []
         # kapak teni: gözün çevresindeki (2,5 r) baş köşelerinden rengi başın ortanca tenine en yakın olanı (gölge, kaş ya da dudak boyası değil)
@@ -145,7 +152,7 @@ if tur in ('hamam', 'insan'):
             if best[1] is not None: uv_ten = best[1]
         R.setdefault('kapak_ten', {})[yan] = dict(uv=[round(float(a), 4) for a in uv_ten], uzak=float(best[0]))
         for kat, (rr, uvk) in enumerate(((KR, uv_ten), (KR + .014, uv_koyu), (KR, uv_ten), (KR + .014, uv_koyu))):   # üst kapak, üst kenar, alt kapak, alt kenar
-            o_ = len(V)
+            o_ = len(V); NR_ = NRK[kat]
             for i in range(NF + 1):
                 for j in range(NR_ + 1): V.append(g['merkez'] + np.array([0, 0, g['r'] * rr])); U.append(uvk)
             for i in range(NF):
@@ -201,18 +208,19 @@ def kapa(P, yan, c, cl=None):
     if tur in ('hamam', 'insan'):
         # Kabuk: göz küresiyle eş merkezli, yarıçap 1,06 r; üst kapak 95°'den (gizli, sıfır genişlik) kenara iner, alt kapak -95°'den
         # çıkar; ikisi -14°'de buluşur. Kenarda koyu kirpik şeridi. Küreden taşan iris ve parıltı kapak geçtikçe kürenin içine çekilir.
-        mer, r = g['merkez'], g['r']; idx = KABUK[yan]; NF, NR_ = 28, 10; per = (NF + 1) * (NR_ + 1)
+        mer, r = g['merkez'], g['r']; idx = KABUK[yan]; NF, NRK = izgara()
         bul = -14; ue = 95 + c * (bul - 95); le = -95 + cl * (bul + 95); kal = 7 * min(1, max(c, cl) * 4)
         # Hamamböceğinin göz küresi başın önünden taşar, akı arkaya kadar sarar (-180°…163°): yan ve 3/4 bakışta kapalı kapağın arkasında
         # (alt arka) beyaz üçgen kalıyordu (r720, 2026-12-23). Kapandıkça kabuğun gizli ucu da arkaya uzar; dinlenmede yine sıfır genişlik.
         ua0, la0 = (95 + 70 * min(1, c * 1.5), -95 - 85 * min(1, cl * 1.5)) if tur == 'hamam' else (95, -95)
         for kat, (rr, a0, a1) in enumerate(((KR, ua0, ue), (KR + .014, ue + kal, ue), (KR, la0, le), (KR + .014, le - kal * .6, le))):
+            NR_ = NRK[kat]; per0 = kat_bas(kat)
             for i in range(NF + 1):
                 fi = math.radians(-88 + 176 * i / NF)
                 for j in range(NR_ + 1):
                     th = math.radians(a0 + (a1 - a0) * j / NR_)
                     d = np.array([math.sin(fi), math.cos(fi) * math.cos(th), math.cos(fi) * math.sin(th)])
-                    P[idx[kat * per + i * (NR_ + 1) + j]] = mer + d * (r * rr + 1e-5 * j)   # +1e-5·j: dinlenmede üst üste binen köşeleri Unity kaynaştırmasın
+                    P[idx[per0 + i * (NR_ + 1) + j]] = mer + d * (r * rr + 1e-5 * j)   # +1e-5·j: dinlenmede üst üste binen köşeleri Unity kaynaştırmasın
         for b in g['icerik']:
             q = np.where(b['m'])[0]; q = q[q < n0]; v = P[q] - mer; th = np.degrees(np.arctan2(v[:, 2], v[:, 1])); L = np.linalg.norm(v, axis=1)
             gizle = (th > ue - 3) | (th < le + 3)
