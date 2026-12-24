@@ -282,7 +282,7 @@ namespace BirdieSmash.Game
             while (trailT.Count > 0 && izSaat - trailT[0] > izBoy) { trailPts.RemoveAt(0); trailT.RemoveAt(0); }
             if (trailPts.Count > 40) { trailPts.RemoveAt(0); trailT.RemoveAt(0); }   // güvenlik tavanı (240 Hz'de .16 sn ≈ 38 nokta)
             // 2026-11-30 (yasin: "antrenman kısmında istenirse topu takip eden çizgi kaldırılabilsin"): Antrenman'da iz tercihle kapanır.
-            trail.enabled = trailPts.Count > 1 && (GameRoot.antIz || M.OgrA() == null);
+            trail.enabled = trailPts.Count > 1 && AntIz.Cizilir(M);
             if (trail.enabled)
             {
                 // 2026-10-27 performans turu 2: her uçuş karesinde ToArray + yeni AnimationCurve + yeni Gradient (yönetilen ve
