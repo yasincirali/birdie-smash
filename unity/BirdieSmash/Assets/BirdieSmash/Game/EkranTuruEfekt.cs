@@ -86,7 +86,7 @@ namespace BirdieSmash.Game
                 switch (d.besle)
                 {
                     case "ust": EfUcur(M, "op", "clear", O + .3f, N - 5.2f, 2.3f, O + .35f, N + 5.2f, true, .95f); break;
-                    case "duz": EfUcur(M, "op", "drive", O, N - 3.8f, 1.75f, O + .4f, N + 5.6f, false, 38);   // 21 m/sn top havalanıp tepeden geliyordu (r1011: drive yerine smaç vuruldu) break;
+                    case "duz": EfUcur(M, "op", "drive", O, N - 3.8f, 1.75f, O + .4f, N + 5.6f, false, 38); break;   // 21 m/sn top havalanıp tepeden geliyordu (r1011: drive yerine smaç vuruldu)
                     case "file": EfUcur(M, "op", "drop", O + .2f, N - 1.3f, .95f, O + .45f, N + .85f, true, 1.15f); break;
                     case "yuksek_file": EfUcur(M, "op", "drop", O, N - 1.8f, .9f, O + .3f, N + 1.6f, true, 1.25f); break;
                     default: EfUcur(M, "op", "smash", O, N - 4.4f, 2.6f, O + .3f, N + 4.4f, false, 50); break;
