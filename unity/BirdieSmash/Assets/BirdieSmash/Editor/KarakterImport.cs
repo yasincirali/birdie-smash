@@ -46,7 +46,8 @@ namespace BirdieSmash.EditorTools
         // 37 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik), tek ağlı Güçlü ve Uzun'da çene ile boyun arası (GidiYumusat);
         // 31 (2026-12-23): tuycuk.fbx okunabilir (16–19 ve 30 aynı akşamın paketleri: bilek, forma sırtı, göz kapağı, ağız, forma deseni; 20–22 deneme
         // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
-        public override uint GetVersion() { return 39; }
+        // 40 (2026-12-24): kemik ağırlıkları sıkıştırmanın 1/31 adımına yuvarlanır (AgirlikYuvarla).
+        public override uint GetVersion() { return 40; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -318,6 +319,26 @@ namespace BirdieSmash.EditorTools
             for (int i = 0; i < v.Length; i++) { Vector3 o; if (yeni.TryGetValue(dugum[i], out o)) n[i] = o; }
             return yeni.Count;
         }
+        // Ağ sıkıştırması (meshCompression Low) kemik ağırlığını 1/31 adımla saklar: büyükten küçüğe aşağı yuvarlar, artanı (3/31'e kadar) en küçük
+        // ağırlığa verir. Binde birlik bir pay %10 olabiliyor, köşe omuzda 4 cm'ye kadar kayıyordu (2026-12-24, r974'te pişmiş ağla ölçüldü; dört kemik
+        // çizilen kalitede tişört omuzda kırışıyor, yakanın üstünde deri tırtıklı duruyordu). Burada ağırlıklar en yakın 1/31'e yuvarlanır, sıkıştırma
+        // onları olduğu gibi saklar. Köşe, üçgen ve dosya boyu değişmez.
+        const int AGIRLIK_ADIM = 31;
+        static void AgirlikYuvarla(Mesh m)
+        {
+            var bw = m.boneWeights; if (bw.Length == 0 || bw.Length != m.vertexCount) return; var w = new float[4]; var n = new int[4];
+            for (int i = 0; i < bw.Length; i++)
+            {
+                var b = bw[i]; w[0] = b.weight0; w[1] = b.weight1; w[2] = b.weight2; w[3] = b.weight3; if (w[1] <= 0) continue;
+                float top = 0; for (int k = 0; k < 4; k++) { if (w[k] < .001f) w[k] = 0; top += w[k]; } if (top <= 0) continue;
+                int kalan = AGIRLIK_ADIM; for (int k = 0; k < 4; k++) { w[k] = w[k] / top * AGIRLIK_ADIM; n[k] = Mathf.FloorToInt(w[k] + 1e-4f); w[k] -= n[k]; kalan -= n[k]; }
+                for (; kalan > 0; kalan--) { int e = 0; for (int k = 1; k < 4; k++) if (w[k] > w[e]) e = k; n[e]++; w[e] = -1; }
+                int son = 0; float t = 0; for (int k = 0; k < 4; k++) { if (n[k] > 0) son = k; w[k] = n[k] > 0 ? (n[k] + .02f) / AGIRLIK_ADIM : 0; }   // .02: kayan nokta yüzünden bir adım aşağı düşmesin
+                for (int k = 0; k < 4; k++) if (k != son) t += w[k]; w[son] = 1 - t;
+                b.weight0 = w[0]; b.weight1 = w[1]; b.weight2 = w[2]; b.weight3 = w[3]; bw[i] = b;
+            }
+            m.boneWeights = bw;
+        }
         void OnPostprocessModel(GameObject g)
         {
             if (!Karakter()) return;
@@ -347,7 +368,7 @@ namespace BirdieSmash.EditorTools
                 else if (olcu.var && r.name.StartsWith("oy_govde")) biye += BiyeUv(m, w, ileri, olcu);
                 else if (r.name.EndsWith("_forma__forma")) { if (!DesenHazir(m)) MaskotUv(r, ileri); forma++; }
             }
-            BoyunIsik(g); UzakUret(g);
+            BoyunIsik(g); foreach (var r in ag) if (r.sharedMesh != null) AgirlikYuvarla(r.sharedMesh); UzakUret(g);
             if (forma > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + forma + " forma ağı · sırt biyesi " + biye + " köşe · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ") " + ileri.ToString("F2") : "-Z"));
         }
     }
