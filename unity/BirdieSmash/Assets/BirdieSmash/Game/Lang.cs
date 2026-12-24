@@ -17,6 +17,9 @@ namespace BirdieSmash.Game
         // Sıralama anahtarı: sabit yazı uzunluğu × 100 − yer tutucu sayısı (büyük olan önce).
         static long KalipSira(string k) { int yt = Regex.Matches(k, @"\{\d+\}").Count; int sabit = Regex.Replace(k, @"\{\d+\}", "").Length; return sabit * 100L - yt; }
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-24 yeni isteğe bağlı reklam yerleri (Game/UI/ReklamYerleri.cs): Dükkân "Bedava Tüy", "Eksiği tamamla", seviye ve set katlama
+            {"Bedava Tüy","Free Feathers"},{"Kısa bir reklam izle, cüzdanına +{0} Tüy gelir. Günde {1} kez.","Watch a short ad and get +{0} Feathers. Up to {1} times a day."},{"İzle · +{0}","Watch · +{0}"},
+            {"Eksiği tamamla","Fill the gap"},{"Hedefe yaklaş","Get closer to your goal"},{"Reklam izle, +{0} Tüy","Watch an ad, +{0} Feathers"},{"Sv {0} ödülünü katla","Double your Lv {0} reward"},{"Ödülü katla","Double the reward"},
             // 2026-12-22 Konsept 03 bitiş: Antrenman vuruş seçimi (AntrenmanEkran.cs)
             {"Smaç","Smash"},{"Drop","Drop"},{"Slice","Slice"},{"Clear","Clear"},
             // 2026-12-24 maç içi yazılar (Match.cs, Ogr.cs): sözlükte yoktu, İngilizce oyunda Türkçe kalıyordu
