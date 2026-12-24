@@ -42,6 +42,7 @@ def ara(kp, x):   # (x, y) noktalarından yumuşak ara değer
 def sm(a, b, x): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 SAC = ('sac', (0x6b, 0x44, 0x28))   # oyuncunun saç rengi (dosyadaki renk yalnız önizleme)
 def tel(h): return ('tel', tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)))
+DOKU = ('doku', (255, 255, 255))   # saçın kendi pişmiş dokusu (tool/karakter/blender)
 def duz(h): return ('duz', tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)))
 YUV = ['koyu1', 'koyu2', 'orta', 'orta', 'acik']
 class Sac:
@@ -99,18 +100,18 @@ def normal(V, T):
     for j in range(3): np.add.at(N, T[:, j], f)
     return nrm(N)
 # BSA3: 'BSA3', tur u8, köşe u16, esnek köşe u16 (başta), alt ağ u8, kutu 6×f32, konum u16×3, normal i8×3, uv u16×2; alt ağ: tür u8 (0 oyuncunun
-# saç rengi × tel dokusu, 1 sabit renk × tel dokusu, 2 düz renk), rgb, üçgen u16, dizin u16×3. Sarım Unity'ninki (dışa bakan).
+# saç rengi × tel dokusu, 1 sabit renk × tel dokusu, 2 düz renk, 3 saçın kendi dokusu: sac_<id>.png + _n), rgb, üçgen u16, dizin u16×3. Sarım Unity'ninki (dışa bakan).
 def yaz(yol, s, tur=0):
-    mats = []; [mats.append(p[3]) for p in s.p if p[3] not in mats]; mats.sort(key=lambda m: ('sac', 'tel', 'duz').index(m[0])); V, N, U, I, k, ne = [], [], [], {m: [] for m in mats}, 0, 0
+    mats = []; [mats.append(p[3]) for p in s.p if p[3] not in mats]; mats.sort(key=lambda m: ('sac', 'tel', 'duz', 'doku').index(m[0])); V, N, U, I, k, ne = [], [], [], {m: [] for m in mats}, 0, 0
     for es in (True, False):
         for v, w, t, m, e in s.p:
             if e != es: continue
-            V.append(v); U.append(w); N.append(normal(v, t)); I[m].append(t + k); k += len(v)
+            V.append(v); U.append(w); N.append(s.n.get(id(v), None) if id(v) in getattr(s, 'n', {}) else normal(v, t)); I[m].append(t + k); k += len(v)
         if es: ne = k
     V, N, U = map(np.concatenate, (V, N, U)); a, b = V.min(0), V.max(0); assert k < 65535 and len(mats) < 12, (k, len(mats))
     with open(yol, 'wb') as f:
         f.write(b'BSA3' + struct.pack('<BHHB', tur, k, ne, len(mats)) + a.astype('<f4').tobytes() + b.astype('<f4').tobytes() + np.round((V - a) / np.maximum(b - a, 1e-9) * 65535).astype('<u2').tobytes() + np.round(N * 127).astype('i1').tobytes() + np.round(np.clip(U, 0, 1) * 65535).astype('<u2').tobytes())
-        for m in mats: t = np.concatenate(I[m]); f.write(struct.pack('<BBBBH', ('sac', 'tel', 'duz').index(m[0]), *m[1], len(t)) + t.astype('<u2').tobytes())
+        for m in mats: t = np.concatenate(I[m]); f.write(struct.pack('<BBBBH', ('sac', 'tel', 'duz', 'doku').index(m[0]), *m[1], len(t)) + t.astype('<u2').tobytes())
 def oku(yol):
     b = open(yol, 'rb').read(); assert b[:4] == b'BSA3'; tur, n, ne, m = struct.unpack_from('<BHHB', b, 4); o = 10; a = np.frombuffer(b, '<f4', 3, o); c = np.frombuffer(b, '<f4', 3, o + 12); o += 24
     V = a + np.frombuffer(b, '<u2', n * 3, o).reshape(-1, 3) / 65535 * (c - a); o += 6 * n; N = np.frombuffer(b, 'i1', n * 3, o).reshape(-1, 3) / 127.; o += 3 * n; U = np.frombuffer(b, '<u2', n * 2, o).reshape(-1, 2) / 65535.; o += 4 * n; L = []

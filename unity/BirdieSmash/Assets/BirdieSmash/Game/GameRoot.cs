@@ -198,6 +198,7 @@ namespace BirdieSmash.Game
 
         public void StartMatch(bool ogr, bool kisa, bool ilk)
         {
+            SirtAg.Bosalt();   // Dolap'ta bakılıp giyilmeyen ürünler; dokuyu perdedeki UnloadUnusedAssets siler (Hud bosalt)
             ustaDeneBu = ustaDeneSonraki && !ogr; ustaDeneSonraki = false;   // Zor daveti yalnız bu maç (Ayar.zorluk değişmez; rakip Zor kademesinde, oyuncunun hareket ayarı aynı)
             var o = Secenek(ogr); o.ilk = ilk; o.ogrKisa = kisa;
             IlkMac.Uygula(o);   // 2026-12-14 (B1): 5 sayılık ilk maç oyuncunun zorluk ayarından bağımsız yumuşak rakiple (Core/IlkMac)
@@ -1091,14 +1092,14 @@ namespace BirdieSmash.Game
         public static readonly float[] KAD_EGIM_AZAMI = Kadraj.EGIM_AZAMI; // eğim tavanı (derece)
         float camTv = .6f, camK;   // dikey yarım açının tanjantı ve eksen dışı kayma (NDC; + = görüntü yukarı; düz kamerada 0)
         public Kadraj.Kamera kam; public float kadrajEgim, kadrajGenis = 1;   // çözüm ve bu karenin takip eğimi (°) / görüş çarpanı
-        readonly Kadraj.Takip takip = new Kadraj.Takip();
+        readonly Kadraj.Takip takip = new Kadraj.Takip(); readonly Kadraj.Yan yan = new Kadraj.Yan();   // yan: çizgide oyuncuyu kadrajda tutan yana kayma (2026-12-23)
         void FitCamera()
         {
             var sa = Guvenli.Alan;   // 2026-10-27: menü ve HUD ile aynı kaynak (ekran turunun çentik taklidi kadrajı da kapsasın)
             if (Screen.width == lastW && Screen.height == lastH && sa == lastSafe) return; lastW = Screen.width; lastH = Screen.height; lastSafe = sa;
             int ki = System.Array.IndexOf(KAMERA_SIRA, Ayar.kamera); if (ki < 0) ki = 0;
             kam = Kadraj.Coz(Screen.width, Screen.height, sa.x, sa.y, sa.width, sa.height, ki);
-            camTv = kam.tv; camK = kam.k; takip.Egim(kam, null, 0, true);   // açı/ekran değişince takip sıfırdan
+            camTv = kam.tv; camK = kam.k; takip.Egim(kam, null, 0, true); yan.Sifirla();   // açı/ekran değişince takip sıfırdan
             camBase = new Vector3(0, kam.h, kam.Z); camRot = Quaternion.Euler(kam.p, 0, 0); cam.transform.SetPositionAndRotation(camBase, camRot);
             kadrajEgim = 0; kadrajGenis = 1; Projeksiyon(1);
             // Gölge mesafesi kadrajdan (2026-11-12, Kalite.KadrajGolge): en uzak kort köşesi (çevre payı .5 m) + 2,5 m.
@@ -1113,13 +1114,14 @@ namespace BirdieSmash.Game
             var M = match; bool kapali = Ayar.reduce || ekran == Ekran.Menu || M == null;
             kadrajEgim = takip.Egim(kam, kapali ? null : M.s, M != null ? M.clock : 0, kapali);
             kadrajGenis = Kadraj.Genis(kam, kadrajEgim); camRot = Quaternion.Euler(kam.p - kadrajEgim, 0, 0);
+            camBase.x = yan.Ilerle(kam, kadrajEgim, M, kapali || TekrarAktif, 1 - UZUN_YAKIN * uzunK);   // tekrar silmenin altında başlar ve biter: canlıya dönünce kamera yerinde
         }
         // Menüye dönüşte kadraj hemen düz (tur 2 inceleme): Oyna'nın bulanık salon fonu (UiKok.SalonCek) menünün ilk karesinde ana
         // kameradan çekiliyor; UiKok bu Update'ten önce koşarsa duraklatmada (top havadayken) ya da maç sonunda kalan eğim ve
         // görüş açısı fona giriyordu ve perde kalkmadan fon yeniden çekilmiyordu.
         void KadrajSifirla()
         {
-            zaferT = 0; zaferCekim = 0; takip.Egim(kam, null, 0, true); kadrajEgim = 0; kadrajGenis = 1; camRot = Quaternion.Euler(kam.p, 0, 0);
+            zaferT = 0; zaferCekim = 0; takip.Egim(kam, null, 0, true); yan.Sifirla(); camBase.x = 0; kadrajEgim = 0; kadrajGenis = 1; camRot = Quaternion.Euler(kam.p, 0, 0);
             if (cam != null) { cam.transform.SetPositionAndRotation(camBase, camRot); Projeksiyon(1); }
         }
         // Smaç "punch" yakınlaşması ekranın ortasına göre (eksen dışı kaymayla birlikte ölçeklenir). camK = 0'da bu matris Unity'nin

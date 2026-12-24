@@ -47,17 +47,20 @@ namespace BirdieSmash.Game
         }
         public static Texture Rakip(Style st)
         {
-            if (st == null) return null; var g = PlayerView.Rakip(st, Kit.Hex(st.renk));
-            return Al(RakipAnahtar(st, g), g, false);
+            if (st == null) return null; var g = PlayerView.RakipMenu(st); bool ikiz = PlayerView.RakipIkiz(g);   // 2026-12-24: Oyna sahnesindeki figürle aynı forma ve şapka
+            return Al(RakipAnahtar(st, g, ikiz), g, false, ikiz);
         }
+        // Maçın içindeki portre (VS kartı, maç sonu): korttaki figürle aynı, şapkası başında.
+        public static Texture RakipMac(Style st) { if (st == null) return null; var g = PlayerView.Rakip(st, PlayerView.RakipForma(st)); return Al(RakipAnahtar(st, g, false), g, false); }
+        public static Texture RakipMacHazir(Style st) { return st == null ? null : Hazir(RakipAnahtar(st, PlayerView.Rakip(st, PlayerView.RakipForma(st)), false)); }
         // Önbellekte varsa hemen döner, yoksa null ve çizmez (2026-11-21 inceleme, fikir 17:06 #1/#2): Kariyer "Sıradaki maç"
         // şeridi kurulurken eşzamanlı FBX çizimi dokunuş karesine düşmesin; ısıtma menü durgunken KariyerEkran'dan gelir.
         public static Texture RakipHazir(Style st)
         {
-            if (st == null) return null; RenderTexture t;
-            return rt.TryGetValue(RakipAnahtar(st, PlayerView.Rakip(st, Kit.Hex(st.renk))), out t) && t != null && t.IsCreated() ? t : null;
+            if (st == null) return null; var g = PlayerView.RakipMenu(st); return Hazir(RakipAnahtar(st, g, PlayerView.RakipIkiz(g)));
         }
-        static string RakipAnahtar(Style st, PlayerView.Gorunum g) { return "rk|" + PlayerView.ModelAd(g) + st.isim + st.ad + g.Anahtar(); }
+        static Texture Hazir(string a) { RenderTexture t; return rt.TryGetValue(a, out t) && t != null && t.IsCreated() ? t : null; }
+        static string RakipAnahtar(Style st, PlayerView.Gorunum g, bool ikiz) { return (ikiz ? "rki|" : "rk|") + PlayerView.ModelAd(g) + st.isim + st.ad + g.Anahtar(); }
 
         // Kozmetik.SAC / SAPKA / YUZ öğesi takılı bugünkü görünüş. Saç küçük resminde şapka çıkarılır (saç görünsün).
         static PlayerView.Gorunum DeneGorunum(string kat, string id)
@@ -100,15 +103,15 @@ namespace BirdieSmash.Game
             while (ksira.Count > KALAN) { var e = ksira[0]; ksira.RemoveAt(0); RenderTexture o; if (krt.TryGetValue(e, out o) && o != null) { o.Release(); Object.Destroy(o); } krt.Remove(e); }
         }
 
-        static Texture Al(string anahtar, PlayerView.Gorunum g, bool ben) { return Al(anahtar, g, ben, BOY, rt, sira, SINIR); }
-        static Texture Al(string anahtar, PlayerView.Gorunum g, bool ben, int boy, Dictionary<string, RenderTexture> on, List<string> sr, int sinir, bool arka = false, bool kol = false, bool ayak = false)
+        static Texture Al(string anahtar, PlayerView.Gorunum g, bool ben, bool ikiz = false) { return Al(anahtar, g, ben, BOY, rt, sira, SINIR, false, false, false, ikiz); }
+        static Texture Al(string anahtar, PlayerView.Gorunum g, bool ben, int boy, Dictionary<string, RenderTexture> on, List<string> sr, int sinir, bool arka = false, bool kol = false, bool ayak = false, bool ikiz = false)
         {
             RenderTexture t; if (on.TryGetValue(anahtar, out t) && t != null && t.IsCreated()) return t;
             // D6 (2026-10-31): RT içeriği kaybolmuşsa (arka plandan dönüş, bellek baskısı) eski nesne yok edilmeden yerine yenisi
             // konuyordu; bellek sızıntısı. Önce eskisi bırakılır.
             if (t != null) { t.Release(); Object.Destroy(t); on.Remove(anahtar); }
-            try { t = Ciz(g, ben, boy, arka, kol, ayak); } catch (System.Exception e) { Debug.LogWarning("Birdie Smash portre çizilemedi: " + e.Message); return null; }
-            if (t == null) return null;
+            try { t = Ciz(g, ben, boy, arka, kol, ayak, ikiz); } catch (System.Exception e) { Debug.LogWarning("Birdie Smash portre çizilemedi: " + e.Message); return null; }
+            if (t == null) return null; if (!ben) t.name = PlayerView.GorOzet(g, ikiz);   // ekran turu (kip "portre") resmin hangi görünüşle çizildiğini buradan okur
             on[anahtar] = t; sr.Remove(anahtar); sr.Add(anahtar);
             while (sr.Count > sinir) { int ei = sr[0] == benSon && sr.Count > 1 ? 1 : 0; var e = sr[ei]; sr.RemoveAt(ei); RenderTexture o; if (on.TryGetValue(e, out o) && o != null) { o.Release(); Object.Destroy(o); } on.Remove(e); }
             return t;
@@ -194,12 +197,13 @@ namespace BirdieSmash.Game
         // kol (2026-11-12, inceleme 17:05): kalkan üst kolda, baş kadrajının dışında kalıyordu; altı Kol kartı aynı baş portresini
         // gösteriyordu ("aynı resim, farklı ad" satın almayı durdurur). Kol kartında kadraj kalkanın kendi sınırlarına oturur,
         // kamera figürün dönüşünden bağımsız olarak kalkanın bulunduğu yandan, üç çeyrek önden bakar. Kalkan bulunamazsa baş kadrajı.
-        static RenderTexture Ciz(PlayerView.Gorunum g, bool ben, int boy, bool arka = false, bool kol = false, bool ayak = false)
+        static RenderTexture Ciz(PlayerView.Gorunum g, bool ben, int boy, bool arka = false, bool kol = false, bool ayak = false, bool ikiz = false)
         {
             Kur();
             var fig = PlayerView.Build(kok, PlayerView.ModelAd(g), ben, g.forma, false, g);
             try
             {
+                if (ikiz) fig.MaskotAyir(g.forma);
                 fig.ShowStatic(YER, arka ? 155 : ben ? 18 : -18, 0);   // üç çeyrek, kameraya dönük (yön 0 = kameraya)
                 // gölge ve raket portreye girmez (r94: rakip portresinde raket sapı yüzün önünden geçiyordu)
                 foreach (var r in fig.GetComponentsInChildren<Renderer>(true)) { if (r.gameObject.name == "golge" || r is TrailRenderer || RaketAlti(r.transform, fig.transform)) r.enabled = false; }

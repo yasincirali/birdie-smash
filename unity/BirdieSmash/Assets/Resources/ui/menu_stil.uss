@@ -2124,3 +2124,7 @@
    Alt iç pay UiKok.CubukAltIc'te (güvenli alanın %55'i). Sayfa dibindeki solma: UiOge.AltSolma. */
 .sekme-cubugu--tus .sekme--secili, .sekme-cubugu--tus .sekme--secili:active, .kisa .sekme-cubugu--tus .sekme--secili { margin-top: 0; padding: 7px 0 9px 0; }
 .sayfa-solma { height: 28px; }
+/* r947 (320 pt, ilerlemiş oyuncu, 40 bin Tüy): seviye bloğu 34 birime sıkışıyor, "Sv 27" sığmıyordu. Blok yazıdan dar olmaz,
+   XP şeridi bloğun genişliğine iner (geniş ekranda yine 84). */
+.ust-sv { min-width: 46px; }
+.ust-xp { max-width: 100%; }

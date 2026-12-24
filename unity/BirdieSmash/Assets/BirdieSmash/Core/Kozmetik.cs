@@ -25,6 +25,8 @@ namespace BirdieSmash.Core
     // sacli (2026-12-22, Court Pop): saçın tepesine oturan şapka (ördek, tüy tacı, kulaklık); saç kısa kesime dönmez. tepe: saçta o şapkaların
     // oturduğu nokta, birim baş çerçevesinde (x, y, z), tool/karakter/court_pop/cevir.py ölçer; yoksa kazıtılmış başın tepesi.
     // tepeTip: aynı saçın yüksekliği başka olan beden tipinde (tepe_kadin, tepe_uzun) o noktanın y'si.
+    // Dolap'tan kaldırılmış eşya (karakter.json "emekli"; Kozmetik.EmekliIade). sira: kaldırılmadan önceki kura sırası (Rakipler).
+    public class KozmetikEmekli { public string kat, id, yerine; public int fiyat, sira = -1; }
     public class KozmetikOge { public string id, ad, n, varlik, paket, nadir, renk, koleksiyon, aks; public int sv = 1, fiyat; public bool bant = true, garip, sacli; public float[] tepe; public Dictionary<string, float> tepeTip; }
 
     // Rakibin görünüşü (stil.json gorunum). Boş alan = varsayılan (ilk öğe / modelin rengi).
@@ -85,8 +87,32 @@ namespace BirdieSmash.Core
         }
         public static readonly string[] KAT = { TIP, SAC, SAPKA, YUZ, SEVINC, MAC_SONU, SIRT, SMAC, KOL, BEL, AYAK, BIYIK };
         static Dictionary<string, KozmetikOge[]> veri; static Dictionary<string, RakipGorunum> rakip;
-        static Dictionary<string, KozmetikOge[]> gosterim;
-        public static void Sifirla() { veri = null; rakip = null; gosterim = null; }
+        static Dictionary<string, KozmetikOge[]> gosterim; static KozmetikEmekli[] emekli;
+        public static void Sifirla() { veri = null; rakip = null; gosterim = null; emekli = null; }
+
+        // ---- Dolap'tan kaldırılan eşyalar (2026-12-23, yasin: "sil dediklerini sil") ----
+        // karakter.json "emekli": eşya listelerden çıktı; burada kimliği, fiyatı, benzeri ve eski sırası kalır.
+        //   · Sahibine fiyatı bir kez Tüy olarak geri verilir. "iade:<kat>:<id>" satırı Tüy'le aynı EkoYaz'da yazılır: ikinci açılış, iCloud'dan
+        //     gelen kopya ya da yarıda kapanma iki kez vermez. Sandıktan bedava çıkan aynı satırla durur, ayırt edilemez: o da iade alır (oyuncu lehine).
+        //   · "kat:id" satırı silinmez (eski sürüme dönen oyuncu eşyasını bulur, eski sürüm listeyi aynen geri yazar).
+        //   · Takılıysa Koru varsayılana düşürür, kayıtlı kombinde EmekliMi ile varsayılana çevrilir; eski sürümlü rakibin kartında OyuncuKarti.Var eler.
+        //   · Üretilmiş rakiplerin kurası eski sırayla sürer (Rakipler): öbür rakiplerin saçı ve şapkası değişmez, kaldırılanı takan benzerini takar.
+        public const string IADE_ONEK = "iade:";
+        public static KozmetikEmekli[] Emekliler { get { Yukle(); return emekli; } }
+        // Bıyık "yuz" kategorisindeyken yazılmış eski kayıt da tanınır.
+        public static bool EmekliMi(string kat, string id) { foreach (var e in Emekliler) if (e.id == id && (e.kat == kat || (e.kat == BIYIK && kat == YUZ))) return true; return false; }
+        // Dönüş: geri verilen toplam Tüy (0: verilecek yok); adet = kaç eşya için.
+        public static int EmekliIade(Gear g, out int adet)
+        {
+            adet = 0; int t = 0; if (g == null) return 0;
+            foreach (var e in Emekliler)
+            {
+                string s = e.kat + ":" + e.id; if (g.eko.acik.Contains(IADE_ONEK + s)) continue;
+                if (!g.eko.acik.Contains(s) && !(e.kat == BIYIK && g.eko.acik.Contains(YUZ + ":" + e.id))) continue;
+                g.eko.acik.Add(IADE_ONEK + s); g.eko.tuy += e.fiyat; t += e.fiyat; adet++;
+            }
+            if (adet > 0) g.EkoYaz(); return t;
+        }
 
         public static KozmetikOge[] Liste(string kat) { Yukle(); KozmetikOge[] a; return veri.TryGetValue(kat, out a) ? a : new KozmetikOge[0]; }
         // 2026-11-15 (inceleme turu: paketler dizinin sonuna eklendiği için Dolap rafında Sv 3 saçı Sv 15 kilidinden sonra
@@ -232,7 +258,15 @@ namespace BirdieSmash.Core
                     var d = Json.Obj(kv.Value); var gv = d != null && d.ContainsKey("gorunum") ? Json.Obj(d["gorunum"]) : null; if (gv == null) continue;
                     r[kv.Key] = new RakipGorunum { tip = Json.Str(gv, "tip", null), sac = Json.Str(gv, "sac", null), sacRenk = Json.Str(gv, "sacRenk", null), ten = Json.Str(gv, "ten", null), ayakkabi = Json.Str(gv, "ayakkabi", null), aykRenk = Json.Str(gv, "aykRenk", null) };
                 }
-            rakip = r; veri = v;
+            var em = new List<KozmetikEmekli>(); var ea = o.ContainsKey("emekli") ? o["emekli"] as List<object> : null;
+            if (ea != null) foreach (var x in ea)
+                {
+                    var d = Json.Obj(x); var e = new KozmetikEmekli { kat = Json.Str(d, "kat", ""), id = Json.Str(d, "id", ""), yerine = Json.Str(d, "yerine", null), fiyat = (int)Json.Num(d, "fiyat", 0), sira = (int)Json.Num(d, "sira", -1) };
+                    KozmetikOge[] l; if (!v.TryGetValue(e.kat, out l) || Array.Exists(l, q => q.id == e.id) || !Array.Exists(l, q => q.id == e.yerine)) throw new InvalidOperationException("Birdie Smash: karakter.json emekli satırı geçersiz: " + e.kat + ":" + e.id);
+                    em.Add(e);
+                }
+            em.Sort((a, b) => a.sira.CompareTo(b.sira));   // eski sıraya küçükten büyüğe konur (Rakipler)
+            emekli = em.ToArray(); rakip = r; veri = v;
         }
     }
 }

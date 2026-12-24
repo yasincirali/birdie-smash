@@ -11,14 +11,14 @@ namespace BirdieSmash.Game
 {
     public partial class EkranTuru
     {
-        static readonly string[] YU_BIYIK = { "biyik", "pos_biyik", "krema_biyik", "tuy_biyik" };
-        static readonly string[] YU_YUZ = { "kecisakal", "noel_sakal", "gunes", "yuvarlak", "kare_gozluk", "pilot", "yildiz_gozluk", "kalp_gozluk", "spor_gozluk", "monokl", "korsan", "vizor", "dalgic", "duduk", "kirmizi_burun", "vampir_dis", "sakiz", "boya", "pirilti", "nefes_bandi", "yara_bandi", "kalin_kas" };
+        static readonly string[] YU_BIYIK = { "biyik", "krema_biyik", "tuy_biyik" };
+        static readonly string[] YU_YUZ = { "kecisakal", "noel_sakal", "gunes", "yuvarlak", "kare_gozluk", "pilot", "kalp_gozluk", "spor_gozluk", "monokl", "korsan", "vizor", "dalgic", "duduk", "kirmizi_burun", "vampir_dis", "sakiz", "boya", "pirilti", "nefes_bandi", "yara_bandi", "kalin_kas" };
         // bıyık, yüz
-        static readonly string[][] YU_TAKIM = { new[] { "pos_biyik", "gunes" }, new[] { "krema_biyik", "yildiz_gozluk" }, new[] { "tuy_biyik", "korsan" }, new[] { "biyik", "pilot" }, new[] { "yok", "noel_sakal" }, new[] { "yok", "kecisakal" }, new[] { "yok", "dalgic" }, new[] { "yok", "kalin_kas" }, new[] { "yok", "boya" }, new[] { "yok", "vizor" }, new[] { "yok", "monokl" }, new[] { "yok", "duduk" } };
+        static readonly string[][] YU_TAKIM = { new[] { "krema_biyik", "gunes" }, new[] { "krema_biyik", "kalp_gozluk" }, new[] { "tuy_biyik", "korsan" }, new[] { "biyik", "pilot" }, new[] { "yok", "noel_sakal" }, new[] { "yok", "kecisakal" }, new[] { "yok", "dalgic" }, new[] { "yok", "kalin_kas" }, new[] { "yok", "boya" }, new[] { "yok", "vizor" }, new[] { "yok", "monokl" }, new[] { "yok", "duduk" } };
         static readonly Vector3[] YU_ACI = { new Vector3(0, .04f, .95f), new Vector3(-.64f, .05f, .7f), new Vector3(-.95f, .05f, .02f), new Vector3(.64f, .05f, .7f), new Vector3(0, -.58f, .75f) };
         static readonly string[][] YU_IFADE = { new string[0], new[] { "gulumse" }, new[] { "agiz_ac" }, new[] { "bagir", "kas_cat" }, new[] { "sasir", "kas_kalk_sol", "kas_kalk_sag" } };
         // kapak ve kaş anahtarlı öbür bedenler (sprint/kapak.py): model, tip, bıyık, yüz
-        static readonly string[][] YU_KAPAK = { new[] { "oyuncak", "guclu", "biyik", "duduk" }, new[] { "oyuncak", "uzun", "biyik", "duduk" }, new[] { "oyuncak", "guclu", "yok", "noel_sakal" }, new[] { "oyuncak", "uzun", "yok", "noel_sakal" }, new[] { "oyuncak", "guclu", "yok", "kecisakal" }, new[] { "oyuncak", "uzun", "pos_biyik", "vampir_dis" }, new[] { "oyuncak", "guclu", "krema_biyik", "kalin_kas" }, new[] { "oyuncak", "uzun", "krema_biyik", "kalin_kas" }, new[] { "oyuncak", "guclu", "yok", "dalgic" }, new[] { "oyuncak", "uzun", "yok", "korsan" }, new[] { "oyuncak", "atlet", "yok", "korsan" }, new[] { "oyuncak", "atlet", "yok", "kalin_kas" }, new[] { "kedi", "atlet", "yok", "kalin_kas" }, new[] { "tavsan", "atlet", "yok", "monokl" }, new[] { "panda", "atlet", "yok", "dalgic" }, new[] { "hamambocegi", "atlet", "yok", "korsan" }, new[] { "hamambocegi_erkek", "atlet", "yok", "yuvarlak" } };
+        static readonly string[][] YU_KAPAK = { new[] { "oyuncak", "guclu", "biyik", "duduk" }, new[] { "oyuncak", "uzun", "biyik", "duduk" }, new[] { "oyuncak", "guclu", "yok", "noel_sakal" }, new[] { "oyuncak", "uzun", "yok", "noel_sakal" }, new[] { "oyuncak", "guclu", "yok", "kecisakal" }, new[] { "oyuncak", "uzun", "krema_biyik", "vampir_dis" }, new[] { "oyuncak", "guclu", "krema_biyik", "kalin_kas" }, new[] { "oyuncak", "uzun", "krema_biyik", "kalin_kas" }, new[] { "oyuncak", "guclu", "yok", "dalgic" }, new[] { "oyuncak", "uzun", "yok", "korsan" }, new[] { "oyuncak", "atlet", "yok", "korsan" }, new[] { "oyuncak", "atlet", "yok", "kalin_kas" }, new[] { "kedi", "atlet", "yok", "kalin_kas" }, new[] { "tavsan", "atlet", "yok", "monokl" }, new[] { "panda", "atlet", "yok", "dalgic" }, new[] { "hamambocegi", "atlet", "yok", "korsan" }, new[] { "hamambocegi_erkek", "atlet", "yok", "yuvarlak" } };
         static readonly string[][] YU_KAPAK_IFADE = { new string[0], new[] { "kirp_sol", "kirp_sag" }, new[] { "kas_cat", "kisik", "gulumse" }, new[] { "kas_kalk_sol", "kas_kalk_sag", "agiz_ac" }, new[] { "kas_uzgun", "bagir" } };
         // her telefon boyu (yasin, 2026-12-23: "tüm boyutlardaki telefonlarda düzgün gözükmeli"): genişlik, yükseklik, güvenli üst, güvenli alt (pt)
         static readonly int[][] YU_BOY = { new[] { 320, 568, 0, 0 }, new[] { 375, 667, 0, 0 }, new[] { 375, 812, 44, 34 }, new[] { 390, 844, 47, 34 }, new[] { 393, 852, 59, 34 }, new[] { 402, 874, 62, 34 }, new[] { 420, 912, 68, 34 }, new[] { 430, 932, 59, 34 }, new[] { 440, 956, 62, 34 }, new[] { 744, 1133, 24, 20 }, new[] { 820, 1180, 24, 20 }, new[] { 1024, 1366, 24, 20 } };
@@ -81,7 +81,7 @@ namespace BirdieSmash.Game
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             // yüz oynarken: ürün yüzle birlikte hareket etmeli (soldan sağa YU_IFADE)
             foreach (var tip in new[] { "atlet", "kadin" })
-                foreach (var t in new[] { new[] { "biyik", "yok" }, new[] { "pos_biyik", "gunes" }, new[] { "krema_biyik", "kalin_kas" }, new[] { "tuy_biyik", "yuvarlak" }, new[] { "yok", "noel_sakal" }, new[] { "yok", "kecisakal" }, new[] { "yok", "duduk" }, new[] { "yok", "vampir_dis" }, new[] { "yok", "sakiz" }, new[] { "yok", "dalgic" }, new[] { "yok", "boya" }, new[] { "yok", "monokl" } })
+                foreach (var t in new[] { new[] { "biyik", "yok" }, new[] { "krema_biyik", "gunes" }, new[] { "krema_biyik", "kalin_kas" }, new[] { "tuy_biyik", "yuvarlak" }, new[] { "yok", "noel_sakal" }, new[] { "yok", "kecisakal" }, new[] { "yok", "duduk" }, new[] { "yok", "vampir_dis" }, new[] { "yok", "sakiz" }, new[] { "yok", "dalgic" }, new[] { "yok", "boya" }, new[] { "yok", "monokl" } })
                 {
                     var g = new GameObject("yu_mimik"); var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, YuGor(tip, tip == "kadin" ? "atkuyrugu" : "sprint", t[0], t[1], "yok")); yield return null; pv.ShowStatic(pos, 0, 0); yield return null;
                     foreach (int a in new[] { 0, 3 }) yield return YuSerit("yu_e_" + tip + "_" + t[0] + "_" + t[1] + (a == 0 ? "_on" : "_34"), pv, pos, new[] { YU_ACI[a], YU_ACI[a], YU_ACI[a], YU_ACI[a], YU_ACI[a] }, i => { pv.IfadeTemizle(); foreach (var k in YU_IFADE[i]) pv.Ifade(k, 1); });
@@ -94,7 +94,7 @@ namespace BirdieSmash.Game
                 Destroy(g); yield return null;
             }
             // saç, bıyık, yüz, şapka
-            foreach (var k in new[] { new[] { "sprint", "pos_biyik", "gunes", "kep" }, new[] { "kisa", "yok", "noel_sakal", "noel_sapka" }, new[] { "afro", "biyik", "korsan", "yok" }, new[] { "kel", "yok", "noel_sakal", "yok" }, new[] { "kisa", "tuy_biyik", "monokl", "top_sapka" }, new[] { "cp_disko", "yok", "spor_gozluk", "yok" }, new[] { "uzay", "yok", "dalgic", "yok" }, new[] { "sprint", "yok", "vizor", "bere" }, new[] { "perde", "yok", "pilot", "yok" }, new[] { "kisa", "krema_biyik", "kare_gozluk", "kapson" }, new[] { "kel", "yok", "korsan", "yok" }, new[] { "kisa", "yok", "kalin_kas", "kep" } })
+            foreach (var k in new[] { new[] { "sprint", "krema_biyik", "gunes", "kep" }, new[] { "kisa", "yok", "noel_sakal", "noel_sapka" }, new[] { "afro", "biyik", "korsan", "yok" }, new[] { "kel", "yok", "noel_sakal", "yok" }, new[] { "kisa", "tuy_biyik", "monokl", "dev_tuy" }, new[] { "cp_disko", "yok", "spor_gozluk", "yok" }, new[] { "uzay", "yok", "dalgic", "yok" }, new[] { "sprint", "yok", "vizor", "bere" }, new[] { "perde", "yok", "pilot", "yok" }, new[] { "kisa", "krema_biyik", "kare_gozluk", "kapson" }, new[] { "kel", "yok", "korsan", "yok" }, new[] { "kisa", "yok", "kalin_kas", "kep" } })
                 yield return YuBir("d_" + k[0] + "_" + k[1] + "_" + k[2] + "_" + k[3], "oyuncak", YuGor("atlet", k[0], k[1], k[2], k[3]), pos, uc);
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             YuIsik(false);
@@ -102,9 +102,9 @@ namespace BirdieSmash.Game
             {
                 root.AnaMenu(); yield return Bekle(10); var ui = root.ui; bool rd0 = Ayar.reduce, rs0 = Ayar.reduceSecim; Ayar.reduce = Ayar.reduceSecim = true; Ayar.dil = "tr"; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10); ui.KarakterAc(UiKok.KAR_TEN);
                 foreach (var y in new[] { "gunes", "noel_sakal", "dalgic", "kalin_kas" }) { ui.KarakterDene(Kozmetik.YUZ, y); yield return Bekle(60); root.vitrin.a = 25; yield return Bekle(6); yield return Cek("yu_dolap_" + y); }
-                ui.DolapSonaKaydir(); ui.KarakterDene(Kozmetik.YUZ, "yok"); ui.KarakterDene(Kozmetik.BIYIK, "pos_biyik"); yield return Bekle(60); yield return Cek("yu_dolap_pos_biyik"); Ayar.reduce = rd0; Ayar.reduceSecim = rs0; Ayar.dil = d0; ui.Kirlet();
+                ui.DolapSonaKaydir(); ui.KarakterDene(Kozmetik.YUZ, "yok"); ui.KarakterDene(Kozmetik.BIYIK, "krema_biyik"); yield return Bekle(60); yield return Cek("yu_dolap_pos_biyik"); Ayar.reduce = rd0; Ayar.reduceSecim = rs0; Ayar.dil = d0; ui.Kirlet();
             }
-            foreach (var k in new[] { new[] { "atlet", "sprint", "pos_biyik", "gunes" }, new[] { "kadin", "atkuyrugu", "yok", "noel_sakal" }, new[] { "atlet", "kisa", "krema_biyik", "kecisakal" } })
+            foreach (var k in new[] { new[] { "atlet", "sprint", "krema_biyik", "gunes" }, new[] { "kadin", "atkuyrugu", "yok", "noel_sakal" }, new[] { "atlet", "kisa", "krema_biyik", "kecisakal" } })
             {
                 Ayar.KOZ[Kozmetik.TIP] = k[0]; Ayar.KOZ[Kozmetik.SAC] = k[1]; Ayar.KOZ[Kozmetik.BIYIK] = k[2]; Ayar.KOZ[Kozmetik.YUZ] = k[3]; Ayar.KOZ[Kozmetik.SAPKA] = "yok";
                 root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return Cek("yu_mac_" + k[0] + "_" + k[3] + "_1"); yield return Bekle(90); yield return Cek("yu_mac_" + k[0] + "_" + k[3] + "_2"); botAcik = false; root.AnaMenu(); yield return Bekle(10);
@@ -119,7 +119,7 @@ namespace BirdieSmash.Game
                     ui.KarakterDene(Kozmetik.BIYIK, "yok"); ui.KarakterDene(Kozmetik.YUZ, "noel_sakal"); yield return DCek(ui, ek + "_noel_sakal", 40);
                     ui.KarakterDene(Kozmetik.YUZ, "dalgic"); ui.KarakterDene(Kozmetik.BIYIK, "krema_biyik"); ui.DolapSonaKaydir(); yield return DCek(ui, ek + "_dalgic", 40);
                     if (b[0] != 320 && b[0] != 440 && b[0] != 1024) continue;
-                    Ayar.KOZ[Kozmetik.TIP] = "atlet"; Ayar.KOZ[Kozmetik.SAC] = "kisa"; Ayar.KOZ[Kozmetik.BIYIK] = "pos_biyik"; Ayar.KOZ[Kozmetik.YUZ] = "gunes"; Ayar.KOZ[Kozmetik.SAPKA] = "yok";
+                    Ayar.KOZ[Kozmetik.TIP] = "atlet"; Ayar.KOZ[Kozmetik.SAC] = "kisa"; Ayar.KOZ[Kozmetik.BIYIK] = "krema_biyik"; Ayar.KOZ[Kozmetik.YUZ] = "gunes"; Ayar.KOZ[Kozmetik.SAPKA] = "yok";
                     root.StartMatch(false, false, false); botAcik = true; yield return Bekle(90); yield return Cek(ek + "_mac"); botAcik = false; root.AnaMenu(); yield return Bekle(10);
                 }
                 Guvenli.test = false; yield return Boyut(w0, h0); Ayar.reduce = rd0; Ayar.reduceSecim = rs0; Ayar.dil = d0; ui.Kirlet(); rap.AppendLine("yüz ürünü boyları · " + dKare + " kare · " + dSorun + " sorun"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
