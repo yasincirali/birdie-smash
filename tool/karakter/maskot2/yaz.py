@@ -1,7 +1,8 @@
 # Maskot FBX'inde gövde, forma ve kulak ağını değiştirir (bpy yok): iskelet, bağlama pozu, klipler, raket, ayakkabılar, bant ve bileklik
 # bayt bayt aynı kalır. Göz kapağı anahtarları (kirp_*) aynı adlarla yeni gözlere yazılır.
 #   python3 yaz.py [panda robot kedi tavsan]   → Resources/karakter/<ad>.fbx + <ad>_govde.png
-import os, sys, struct, zlib, numpy as np
+# Son adım kol_dikis.py: kolun kolluk içinde kalan ucu silinir (kol kalkınca tişörtü deliyordu).
+import os, sys, struct, subprocess, zlib, numpy as np
 import kur, boya
 class D:   # FBX düğümü: p [(tür, değer)], c çocuklar
     __slots__ = ('n', 'p', 'c')
@@ -82,3 +83,4 @@ def degistir(K, ad, P, S):
 if __name__ == '__main__':
     for ad in sys.argv[1:] or ONEK:
         yol = kur.KAR + ad + '.fbx'; b, K, son = oku(yol); P, S = kur.kur(ad, True); R = degistir(K, ad, P, S); im = boya.atlas(ad); im.save(kur.KAR + ad + '_govde.png', optimize=True); print(ad, R, os.path.getsize(yol), '→', yaz(yol, b, K, son), os.path.getsize(kur.KAR + ad + '_govde.png'))
+        kd = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../sprint/kol_dikis.py'); subprocess.run([sys.executable, '-I', kd, yol, yol, os.devnull], check=True)
