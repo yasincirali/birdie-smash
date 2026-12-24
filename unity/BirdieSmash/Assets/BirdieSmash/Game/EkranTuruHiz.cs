@@ -27,15 +27,17 @@ namespace BirdieSmash.Game
         // Kare ölçümü: çizim sayaçları, kare süresi, kare başı çöp.
         IEnumerator HzOlc(string ad, int kareN)
         {
-            var top = new double[PF_AD.Length]; var enCok = new long[PF_AD.Length]; var dt = new float[kareN]; long cop = 0; int copN = 0, t0 = System.GC.CollectionCount(0); yield return null; yield return null;
+            var top = new double[PF_AD.Length]; var enCok = new long[PF_AD.Length]; var dt = new float[kareN]; var copL = new List<long>(kareN); int sy0 = root.match != null ? root.match.sc[0] + root.match.sc[1] : 0; long cop = 0; int copN = 0, t0 = System.GC.CollectionCount(0); yield return null; yield return null;
             long m0 = Profiler.GetMonoUsedSizeLong(); int c0 = System.GC.CollectionCount(0);
             for (int i = 0; i < kareN; i++)
             {
                 yield return null; dt[i] = Time.unscaledDeltaTime * 1000; for (int k = 0; k < pfK.Length; k++) if (pfK[k].Valid) { long v = pfK[k].LastValue; top[k] += v; if (v > enCok[k]) enCok[k] = v; }
-                long m = Profiler.GetMonoUsedSizeLong(); int c = System.GC.CollectionCount(0); if (c == c0) { cop += System.Math.Max(0, m - m0); copN++; } m0 = m; c0 = c;
+                long m = Profiler.GetMonoUsedSizeLong(); int c = System.GC.CollectionCount(0); if (c == c0) { long cf = System.Math.Max(0, m - m0); cop += cf; copN++; copL.Add(cf); } m0 = m; c0 = c;
             }
             System.Array.Sort(dt); Hz(ad + ".ucgen", top[0] / kareN, "adet"); Hz(ad + ".ucgen_en", enCok[0], "adet"); Hz(ad + ".cizim", top[2] / kareN, "adet"); Hz(ad + ".setpass", top[3] / kareN, "adet");
-            Hz(ad + ".kare_p50", dt[kareN / 2], "ms"); Hz(ad + ".kare_p95", dt[Mathf.Min(kareN - 1, (int)(kareN * .95f))], "ms"); Hz(ad + ".kare_en", dt[kareN - 1], "ms"); Hz(ad + ".cop", copN > 0 ? cop / copN : 0, "B/kare"); Hz(ad + ".gc", System.GC.CollectionCount(0) - t0, "adet"); HzYaz();
+            Hz(ad + ".kare_p50", dt[kareN / 2], "ms"); Hz(ad + ".kare_p95", dt[Mathf.Min(kareN - 1, (int)(kareN * .95f))], "ms"); Hz(ad + ".kare_en", dt[kareN - 1], "ms"); Hz(ad + ".cop", copN > 0 ? cop / copN : 0, "B/kare"); Hz(ad + ".gc", System.GC.CollectionCount(0) - t0, "adet");
+            // Ortalama çöpü tek bir olay (sayı bitişi, perde) belirleyebilir: sürekli ayırma ortancadan, olay en büyük kareden okunur.
+            copL.Sort(); if (copL.Count > 0) rap.AppendLine("hiz_bilgi " + ad + " çöp ortanca " + copL[copL.Count / 2] + " · en büyük kare " + copL[copL.Count - 1] + " · o kare olmadan ort " + (copL.Count > 1 ? (cop - copL[copL.Count - 1]) / (copL.Count - 1) : 0) + " B · pencerede sayı " + ((root.match != null ? root.match.sc[0] + root.match.sc[1] : 0) - sy0)); HzYaz();
         }
         IEnumerator HzTekrar()
         {
