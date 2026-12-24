@@ -1,5 +1,6 @@
 # Efekt atlası 1024x1024 (hücre 128, 256'lık çizimler): R = ton, G = aşınma eşiği (0 önce silinir), B = 0, A = biçim.
-import numpy as np
+import numpy as np, os
+CIK=os.environ.get('EFEKT_CIK','/tmp/efekt')
 from PIL import Image
 from scipy import ndimage as ndi
 rng=np.random.default_rng(3); A=np.zeros((1024,1024,4),np.float32)
@@ -7,7 +8,7 @@ def koy(x,y,rgba): h,w=rgba.shape[:2]; A[y:y+h,x:x+w]=rgba
 def gur(n,s,seed): r=np.random.default_rng(seed).random((n,n)); g=ndi.gaussian_filter(r,s,mode='wrap'); g-=g.min(); return g/g.max()
 def kucult(a,n): f=a.shape[0]//n; return a.reshape(n,f,n,f,-1).mean((1,3))
 def blender(ad,x,y,kat=1,yum=0,ton=(0,1)):
-    im=np.asarray(Image.open(f'out/{ad}.png')).astype(np.float32)/255; a=im[...,3]; L=im[...,:3].mean(-1)
+    im=np.asarray(Image.open(f'{CIK}/{ad}.png')).astype(np.float32)/255; a=im[...,3]; L=im[...,:3].mean(-1)
     if yum: a=ndi.gaussian_filter(a,yum)*ndi.gaussian_filter(a,yum*.6)
     d,idx=ndi.distance_transform_edt(im[...,3]<.5,return_indices=True); L=L[idx[0],idx[1]]   # saydam kenarda koyu saçak olmasın
     L=ton[0]+(ton[1]-ton[0])*L; o=np.dstack([L,np.ones_like(L),np.zeros_like(L),np.clip(a*kat,0,1)]); o=kucult(o,128); o[:2]=o[-2:]=0; o[:,:2]=o[:,-2:]=0; koy(x,y,o)
@@ -42,5 +43,5 @@ for i in range(4):
     w=np.where(u<.86,(u/.86)**1.5,np.sqrt(np.clip(1-((u-.86)/.12)**2,0,1)))*.34; t1=ndi.gaussian_filter1d(r.random(H),4.0); t1=(t1-t1.min())/np.ptp(t1); tt=t1[np.clip(((v+1)/2*H).astype(int),0,H-1)]
     a=yum(np.abs(v)-w,.05)*np.clip(w*9,0,1)*np.clip((u*1.9+tt*1.3-.95)*2.5,0,1); a[:, :8]=0; a[:,-8:]=0
     o=np.dstack([np.ones((H,Wd)),.65*u+.35*tt,np.zeros((H,Wd)),a]).reshape(64,4,256,4,4).mean((1,3)); koy(256*i,896,o)
-np.save('out/atlas.npy',A); Image.fromarray((A*255+.5).clip(0,255).astype(np.uint8),'RGBA').save('out/efekt_atlas.png',optimize=True)
-bg=np.array([58,104,92],np.float32)/255; Image.fromarray(((A[...,:1]*A[...,3:]+bg*(1-A[...,3:]))*255).clip(0,255).astype(np.uint8)).save('out/atlas_bak.png')
+np.save(CIK+'/atlas.npy',A); Image.fromarray((A*255+.5).clip(0,255).astype(np.uint8),'RGBA').save(CIK+'/efekt_atlas.png',optimize=True)
+bg=np.array([58,104,92],np.float32)/255; Image.fromarray(((A[...,:1]*A[...,3:]+bg*(1-A[...,3:]))*255).clip(0,255).astype(np.uint8)).save(CIK+'/atlas_bak.png')

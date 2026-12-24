@@ -1,5 +1,5 @@
 # Raketten kopan kaz tüyü parçası: eğri sap (rachis), iki yanda tel tel kanat (barb), uçta yer yer ayrılmış; 8 dönüş karesi. v0: tüy ucu, v1: kısa ve kıvrık hav.
-import sys; sys.path.insert(0,'/home/claude/fx'); from ortak import *
+import sys; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from ortak import *
 v=int(sys.argv[sys.argv.index('--')+1]) if '--' in sys.argv else 0
 s=sahne(256,40,2.3); rnd=random.Random(5+v); beyaz=mat('t',(.93,.93,.90),.7,.25); sap=mat('s',(.86,.80,.66),.45)
 kok=bpy.data.objects.new('kok',None); s.collection.objects.link(kok)
@@ -29,4 +29,4 @@ for a in range(N):
     for b in range(6): fs.append((a*6+b,a*6+(b+1)%6,(a+1)*6+(b+1)%6,(a+1)*6+b))
 o=ag('sap',vs,fs,sap,s); o.parent=kok
 for k in range(8):
-    f=k/8*2*math.pi; kok.rotation_euler=Euler((.55*math.sin(f), .35*math.sin(f+.8)+(.25 if v else 0), f+.35),'XYZ'); ciz(s,f'/home/claude/fx/out/tuy{v}_{k}.png')
+    f=k/8*2*math.pi; kok.rotation_euler=Euler((.55*math.sin(f), .35*math.sin(f+.8)+(.25 if v else 0), f+.35),'XYZ'); ciz(s,f'{CIK}/tuy{v}_{k}.png')

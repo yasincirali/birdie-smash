@@ -1,4 +1,5 @@
-import bpy, math, sys, random
+import bpy, math, sys, random, os
+CIK=os.environ.get('EFEKT_CIK','/tmp/efekt'); os.makedirs(CIK,exist_ok=True)
 from mathutils import Vector, noise, Matrix, Euler
 def sahne(boy=256, spp=48, orto=2.2):
     bpy.ops.wm.read_factory_settings(use_empty=True)
