@@ -48,7 +48,8 @@ namespace BirdieSmash.EditorTools
         // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
         // 40 (2026-12-24, hamamböceği): pelerin takılıyken kanat kılıfını içeri alan şekil anahtarı (KabukIc).
         // 41 (2026-12-24): kemik ağırlıkları sıkıştırmanın 1/31 adımına yuvarlanır (AgirlikYuvarla).
-        public override uint GetVersion() { return 41; }
+        // 42 (2026-12-24): kedi.fbx yenilendi, yanak tutamları kısa ve kürk renginde.
+        public override uint GetVersion() { return 42; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
