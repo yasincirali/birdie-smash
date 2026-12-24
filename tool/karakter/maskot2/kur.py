@@ -144,7 +144,7 @@ def kiyafet(ag, sis=1.):   # gövde atlasındaki parçalar: boyun, yaka, kol ağ
     for z, q in ((.432, .95), (.405, .955), (.375, .965), (.352, .90), (.334, .62), (.326, .25)): rx, ry, cy = govde_halka(max(z, .385), 1.); X.append(np.stack([rx * q * np.sin(a) * (1 if z > .36 else .8), cy + ry * q * np.cos(a), np.full(20, z)], -1))
     ag.halka(np.array(X), lambda u, v: uv('sort', .5 + .5 * u, v), giysi, dis=lambda c: np.array([0, 0, .40]))
 def yanak(ag, Q, en, kal, K=6, n=5):   # yanak kürkü: yüzden arkaya ve aşağı akan yassı, kıvrık tutam (baş dokusunu sürdürür)
-    Q = np.array(Q, float); ag.boru(Q, np.interp(np.linspace(0, 1, n), [0, .25, .5, .75, 1], [en * .55, en, en * .80, en * .42, .001]), lambda u, v: uv('tel', .5 - .5 * np.cos(2 * np.pi * u), .47 * v), 'head', K, n, False, True, kal / en, ust=nr(Q[1] - BAS_C))
+    Q = np.array(Q, float); ag.boru(Q, np.interp(np.linspace(0, 1, n), [0, .25, .5, .75, 1], [en * .70, en, en * .84, en * .50, en * .10]), lambda u, v: uv('tel', .5 - .5 * np.cos(2 * np.pi * u), .05 + .22 * v), 'head', K, n, False, True, kal / en, ust=nr(Q[1] - BAS_C))
 KARE = (.25, .5, .75, 1.)
 def kirpma(ag, V):   # göz kapağı anahtarları (Aksesuar SekilBagla'nın adları): üst kenar alt kenara iner, kapanınca ince koyu yay kalır
     S = {}
@@ -168,7 +168,7 @@ def kur(ad, sekil=False):
         z, rx, rz, e = {'kedi': (.879, .0165, .0115, .0135), 'tavsan': (.873, .0135, .0095, .0100), 'panda': (.876, .0215, .0150, .0125)}[ad]; yama(g, 0, z, rx, rz, goz_uv('burun'), .0085, e, 10, 4)
     if ad == 'kedi':
         i0 = len(g.V)
-        for Q in (((.150, .110, .872), (.186, .070, .852), (.214, .030, .826), (.236, .004, .812)), ((.140, .110, .842), (.176, .072, .820), (.200, .036, .788), (.216, .014, .768)), ((.120, .110, .812), (.152, .076, .788), (.172, .046, .756), (.182, .030, .736))): yanak(g, Q, .023, .011, 6, 4)
+        for Q in (((.140, .112, .878), (.181, .078, .862), (.202, .044, .842), (.211, .018, .830)), ((.130, .112, .846), (.172, .080, .826), (.192, .048, .802), (.200, .024, .784)), ((.108, .112, .814), (.148, .084, .792), (.164, .056, .766), (.170, .036, .746))): yanak(g, Q, .034, .012, 6, 4)
         ayna(g, i0)
         g.boru([(0, -.100, .372), (0, -.178, .340), (0, -.250, .368), (0, -.292, .455), (0, -.286, .560), (0, -.240, .645)], [.026, .028, .030, .031, .032, .024], lambda u, v: uv('kuyruk', u, v), 'pelvis', 9, 9, ust=(1, 0, 0), sivri=.9)
         i0 = len(k.V); kulak(k, (.116, .004, 1.015), (.166, -.012, 1.190), .074, .030); ayna(k, i0)
