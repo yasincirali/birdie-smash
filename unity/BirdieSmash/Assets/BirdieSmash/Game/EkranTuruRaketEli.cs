@@ -1,8 +1,8 @@
 // Raket eli turu (2026-12-24, `ekran/kisa-raketeli-*` dalı, `-bskip raketeli`). yasin: "kullandığı raket elini seçebilmeli sağlak mı
 // solak mı"; "bu sporun doğasında ve anatomisinde olacak şekilde". Kareler:
 //  - e_<beden>_<poz>: sağlak (solda) ve solak (sağda) yan yana; Sprint bütün vuruşlarda, diğer bedenler dört pozda. Forma yazısı düz kalır.
-//  - s_<boy>_...: Dolap'taki seçim, 320×568'den iPad'e, TR/EN/Tayca, ×1 ve ×2 yazı; dokunuştan önce ve sonra; bir maskotta.
-//  - o_<boy>: Oyna sahnesi solak. v_####: solak oyuncuyla 24 sn'lik maç (30 kare/sn sabit adım, videoya dizilir). t_: anlık tekrar.
+//  - s_<boy>_...: Dolap'taki seçim, 320×568'den iPad'e on üç boy, TR/EN/Tayca, ×1 ve ×2 yazı; dokunuştan önce ve sonra; bir maskotta.
+//  - o_<boy>: Oyna sahnesi solak. v_####: solak oyuncuyla 12 sn'lik maç (30 kare/sn sabit adım, videoya dizilir). t_: anlık tekrar.
 //  - rapor.txt: iki elde maç boyunca en büyük bilek düzeltmesi, kare hatası.
 using System.Collections;
 using System.Collections.Generic;
@@ -56,17 +56,19 @@ namespace BirdieSmash.Game
             var ui = root != null ? root.ui : null; if (ui == null) { rap.AppendLine("raket eli: menü yok"); yield break; }
             string m0 = Ayar.model, d0 = Ayar.dil; bool s0 = Ayar.solak; Ayar.dil = "tr"; Ayar.antrenman = true; Ayar.model = "oyuncak";
             // 1) seçim: en küçük telefondan iPad'e
-            foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(440, 956), new Vector2Int(1024, 1366) })
+            foreach (var bo4 in RAKETELI_BOY)
             {
+                var b = new Vector2Int(bo4[0], bo4[1]); bool dort = b.x == 320 || b.y == 667 || b.x == 440 || b.x == 1024;   // İngilizce ve maskot kareleri dört boyda
                 yield return Cihaz(b.x, b.y); string bo = b.x + "x" + b.y;
                 foreach (var dil in new[] { "tr", "en", "th" })
                 {
-                    if (dil == "th" && b.x != 320) continue;
+                    if (dil == "th" && b.x != 320 || dil == "en" && !dort) continue;
                     Ayar.dil = dil; Ayar.solak = false; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); ui.SekmeAc(Sekme.Soyunma); ui.KarakterAc(UiKok.KAR_TIP); yield return Bekle(50); yield return Cek("s_" + bo + "_" + dil + "_1_sag");
                     if (dil != "tr") continue; ui.ElSecTur(true); yield return Bekle(50); yield return Cek("s_" + bo + "_tr_2_sol"); if (!Ayar.solak || root.vitrin.Fig == null || !root.vitrin.Fig.Solak) rap.AppendLine("HATA raket eli: dokunuş figürü solak yapmadı " + bo);
                 }
                 Ayar.dil = "tr"; Ayar.yaziTest = 2; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); ui.SekmeAc(Sekme.Soyunma); ui.KarakterAc(UiKok.KAR_TIP); yield return Bekle(50); yield return Cek("s_" + bo + "_x2"); Ayar.yaziTest = 0;
-                Ayar.solak = false; Ayar.model = "panda"; root.GorunumDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); ui.SekmeAc(Sekme.Soyunma); ui.KarakterAc(UiKok.KAR_TEN); yield return Bekle(50); yield return Cek("s_" + bo + "_panda_1"); ui.ElSecTur(true); yield return Bekle(50); yield return Cek("s_" + bo + "_panda_2_sol");
+                if (dort) { Ayar.solak = false; Ayar.model = "panda"; root.GorunumDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); ui.SekmeAc(Sekme.Soyunma); ui.KarakterAc(UiKok.KAR_TEN); yield return Bekle(50); yield return Cek("s_" + bo + "_panda_1"); ui.ElSecTur(true); yield return Bekle(50); yield return Cek("s_" + bo + "_panda_2_sol"); }
+                Ayar.solak = true;
                 Ayar.model = "oyuncak"; root.GorunumDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(60); yield return Cek("o_" + bo + "_solak");
             }
             Guvenli.test = false; yield return Boyut(585, 1267);
@@ -75,7 +77,7 @@ namespace BirdieSmash.Game
             {
                 Ayar.solak = e == 1; root.GorunumDegisti(); GameRoot.TekrarZorla = e == 1; root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(5); SabitDt = 1f / 30; float asim = 0; int no = 0, tekrar = 0;
                 PlayerView ben = null; foreach (var p in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!p.hakem && p.isMe && p.transform.parent == root.transform && p.Solak == (e == 1)) ben = p;
-                for (int i = 0; i < 30 * 24 && root.ekran == Ekran.Oyun; i++)
+                for (int i = 0; i < 30 * (e == 0 ? 8 : 12) && root.ekran == Ekran.Oyun; i++)
                 {
                     if (ben != null) asim = Mathf.Max(asim, ben.TaniBilekAsim);
                     if (e == 0) { yield return null; continue; }
@@ -84,7 +86,7 @@ namespace BirdieSmash.Game
                     File.WriteAllBytes(Path.Combine(dir, "v_" + (no++).ToString("D4") + ".jpg"), t.EncodeToJPG(85)); Destroy(t); yield return null;
                 }
                 if (e == 1)
-                {   // anlık tekrar: 24 sn'de açılmadıysa beklenir, beş kare (r1013'te video içinde hiç açılmadı)
+                {   // anlık tekrar: video içinde açılmadıysa beklenir, beş kare (r1013'te video içinde hiç açılmadı)
                     float t0 = Time.realtimeSinceStartup; var gor = new HashSet<string>(); while (!root.TekrarAktif && root.ekran == Ekran.Oyun && Time.realtimeSinceStartup - t0 < 300) { TekrarAvi(gor); yield return null; }
                     SabitDt = 0; foreach (var x in new[] { .08f, .25f, .42f, .6f, .8f }) { float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < x && Time.realtimeSinceStartup - t1 < 60) yield return null; if (!root.TekrarAktif) break; yield return Cek("t_" + (++tekrar)); }
                 }
@@ -102,6 +104,7 @@ namespace BirdieSmash.Game
             foreach (var x in gizli) if (x != null) x.SetActive(true); root.AnaMenu(); yield return Bekle(10);
             Ayar.model = m0; Ayar.dil = d0; Ayar.solak = s0; root.GorunumDegisti();
         }
+        static readonly int[][] RAKETELI_BOY = { new[] { 320, 568 }, new[] { 360, 800 }, new[] { 375, 667 }, new[] { 375, 812 }, new[] { 390, 844 }, new[] { 393, 852 }, new[] { 402, 874 }, new[] { 420, 912 }, new[] { 430, 932 }, new[] { 440, 956 }, new[] { 744, 1133 }, new[] { 820, 1180 }, new[] { 1024, 1366 } };
         static readonly string[] RAKETELI_AZ = { "dur:0:20", "smash:.55:20", "bh_arka_clear:.5:20", "lunge:.5:20" };
     }
 }
