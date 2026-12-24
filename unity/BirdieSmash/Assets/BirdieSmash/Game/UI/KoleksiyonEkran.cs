@@ -45,7 +45,10 @@ namespace BirdieSmash.Game
                 var sy = Yazi(sd.sahip + "/" + sd.toplam, 12, "soluk"); sy.style.flexShrink = 0; sy.style.marginLeft = 6; ust.Add(sy);
                 var sc = Cubuk(sd.toplam > 0 ? sd.sahip / (float)sd.toplam : 0, LIMON, 4); sc.style.marginTop = 4; sol.Add(sc);
                 string odulY = L.T("Ödül: {0} unvanı, kart çerçevesi, +{1} Tüy", L.T(SetUnvanAd(sd.id)), sd.tuy);
-                if (sd.alindi)
+                // 2026-12-24 set ödülünü katla (ReklamYerleri.cs, Core/ReklamKatla): ödülü alınmış sette reklamla bir kez daha; alınana kadar bekler.
+                VisualElement skd = sd.alindi ? SetKatlaDugme(sd.id, sd.tuy, () => SekmeYerindeKur(Sekme.Profil)) : null;
+                if (skd != null) { skd.style.flexShrink = 0; if (dikey) { skd.style.marginTop = 6; skd.style.alignSelf = Align.FlexStart; } sr.Add(skd); }
+                else if (sd.alindi)
                 {
                     var ok = IkonYazi(true, L.T("Ödül alındı"), 14, "durum-gecti", LIMON); ok.style.flexShrink = 0; if (dikey) { ok.style.marginTop = 6; ok.style.alignSelf = Align.FlexStart; } sr.Add(ok);
                     Erisim.Etiket(sr, L.T(sd.ad) + ", " + L.T("Set tamamlandı") + ", " + L.T("Ödül alındı"), "metin");
