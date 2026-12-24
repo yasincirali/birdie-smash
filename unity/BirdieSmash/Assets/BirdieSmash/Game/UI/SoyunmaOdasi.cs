@@ -808,10 +808,10 @@ namespace BirdieSmash.Game
                 var fark = Yazi("", 12, "kalin"); fark.pickingMode = PickingMode.Ignore; fark.style.marginTop = 6; kart.Add(fark); denemeFark[id] = fark;
                 DenemeFarkYaz(id);
             }
-            if (du == ModelDurum.Acik) kart.Add(Dugme(L.T("Seç"), () => ModelSec(Y, id), "model-dugme"));
+            if (du == ModelDurum.Acik) kart.Add(Y.m == "raket" || Y.m == "kordaj" ? Sesli(Dugme(L.T("Seç"), () => ModelSec(Y, id), "model-dugme"), SES_KENDI) : Dugme(L.T("Seç"), () => ModelSec(Y, id), "model-dugme"));   // raket/kordaj kendi vuruş sesini çalar
             else if (du == ModelDurum.Alinir)
             {
-                if (gr.AlOlur(Y.m, id)) kart.Add(Dugme(L.T("Al · {0}", m.fiyat + " " + L.T("Tüy")), () => { if (gr.Al(Y.m, id)) { root.sfx.Yukselt(); Yerel.Hap("flow"); ModelSec(Y, id, true); } }, "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16));
+                if (gr.AlOlur(Y.m, id)) kart.Add(Sesli(Dugme(L.T("Al · {0}", m.fiyat + " " + L.T("Tüy")), () => { if (gr.Al(Y.m, id)) { root.sfx.Yukselt(); Yerel.Hap("flow"); ModelSec(Y, id, true); } }, "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16), SES_AL));
                 else kart.Add(HedefDugme(Y.m, id, m.fiyat - gr.eko.tuy, L.T("{0} Tüy · {1} eksik", m.fiyat, m.fiyat - gr.eko.tuy), Degisti));   // 2026-11-02 hedef eşya
             }
             // 2026-11-30 inceleme (fikir 12:06 #4, §7.3): kilitli kartın dibindeki "Sv N gerekli" pasif kutusu kalktı; başlıktaki kilit +
@@ -898,7 +898,7 @@ namespace BirdieSmash.Game
                     Degisti(); if (gez.Ust != null) SoyunmaGovdeKur(true);
                     var sk = sekmeKok[(int)gez.sekme]; if (sk != null && sk.panel != null) sk.schedule.Execute(() => Ayar.Kaydet()).StartingIn(0); else Ayar.Kaydet();
                 }
-            }, "dugme--birincil");
+            }, "dugme--birincil"); if (!(tam || kilit || az)) dg.AddToClassList(SES_AL);
             dg.AddToClassList("yuva-dugme"); r.Add(dg); { var dy = dg.Q<Label>(null, "dugme-yazi"); if (dy != null) SozcukSigdir(dy); }   // 2026-12-22 (r506 büyük: "Upgrad/e · 50 Feathe/rs")
             Erisim.Etiket(kart, L.T(Y.ad) + ", " + sv + "/10", "metin");
             if (!tam) Onizle(kart, Y.k);
@@ -935,7 +935,7 @@ namespace BirdieSmash.Game
             var gr = Ayar.gear;
             telYazi = Grup(TelBaslik()); c.Add(telYazi);   // 2026-11-07 tek tip bölüm başlığı
             var r = Satir("tel-satir"); c.Add(r);
-            var eksi = Dugme("−", () => TelAdim(-1), "ikon-dugme"); Erisim.Etiket(eksi, L.T("Tel gerginliği") + " −1", "dugme"); r.Add(eksi);
+            var eksi = Dugme("−", () => TelAdim(-1), "ikon-dugme"); Erisim.Etiket(eksi, L.T("Tel gerginliği") + " −1", "dugme"); r.Add(eksi); if (Ayar.gear.tel > 18) eksi.AddToClassList(SES_KENDI);   // her adım deneme smacını çalar; sınırda düz tıklama
             var sl = new Slider(18, 32) { value = gr.tel }; sl.AddToClassList("tel-kaydirici"); r.Add(sl);
             Erisim.Etiket(sl, L.T("Tel gerginliği"), "kaydirici", false, false, Mathf.RoundToInt(gr.tel) + " lbs");
             sl.RegisterValueChangedCallback(e =>
@@ -945,7 +945,7 @@ namespace BirdieSmash.Game
             // bırakınca kaydet + deneme smacı (HTML: deneme smacı titreşimiyle); tutamak işaretçiyi yakaladığı için TrickleDown
             sl.RegisterCallback<PointerUpEvent>(e => TelBitti(), TrickleDown.TrickleDown);
             sl.RegisterCallback<PointerCaptureOutEvent>(e => TelBitti(), TrickleDown.TrickleDown);
-            var arti = Dugme("+", () => TelAdim(1), "ikon-dugme"); Erisim.Etiket(arti, L.T("Tel gerginliği") + " +1", "dugme"); r.Add(arti);
+            var arti = Dugme("+", () => TelAdim(1), "ikon-dugme"); Erisim.Etiket(arti, L.T("Tel gerginliği") + " +1", "dugme"); r.Add(arti); if (Ayar.gear.tel < 32) arti.AddToClassList(SES_KENDI);
             telNot = Yazi(TelNot(), 12, "soluk"); telNot.style.whiteSpace = WhiteSpace.Normal; c.Add(telNot);
         }
         // Raketin önerdiği aralık her zaman yazılır; dışına çıkınca oyun engellemez, ne olacağını söyler (gerçekte de üretici garantisi dışı).
@@ -1058,7 +1058,7 @@ namespace BirdieSmash.Game
             // 2026-11-22 inceleme (fikir 12:06 #3): oyunun gücünü değiştiren seçim yalnız ortak Tik'le sessiz geçiyordu. Raket seçimi
             // gibi üç kanal: deneme vuruşu sesi + başarı titreşimi + kartın ✓'si .18 sn 1,25→1 (yalnız scale; hareketi azaltta yok,
             // ses ve titreşim kalır). Takım çubukları değiştiği için sayfa yine kurulur (yer korunur).
-            if (oAcik) { var sd = Dugme(L.T("Bu tarzı seç"), () => { Ayar.ilerleme.Tarz = on.id; Ayar.GearHesap(); Ayar.KaydetSonra(); kirli[(int)Sekme.Profil] = true; root.sfx.Deneme(); Yerel.Hap("flow"); tarzPop = true; SoyunmaGovdeKur(true); }, "dugme--birincil"); sd.style.marginTop = 12; Erisim.Etiket(sd, L.T("Bu tarzı seç") + ": " + ad, "dugme"); kart.Add(sd); }
+            if (oAcik) { var sd = Dugme(L.T("Bu tarzı seç"), () => { Ayar.ilerleme.Tarz = on.id; Ayar.GearHesap(); Ayar.KaydetSonra(); kirli[(int)Sekme.Profil] = true; root.sfx.Deneme(); Yerel.Hap("flow"); tarzPop = true; SoyunmaGovdeKur(true); }, "dugme--birincil"); sd.style.marginTop = 12; sd.AddToClassList(SES_KENDI); Erisim.Etiket(sd, L.T("Bu tarzı seç") + ": " + ad, "dugme"); kart.Add(sd); }
             else { var pd = Pasif(KilitKalan(on.sv, sv)); pd.style.marginTop = 12; kart.Add(pd); }
         }
         // Etki çubuğu: ad (etiketin yüzdesiz kısmı değil, tam etiket: "Smaç hızı +%6") + iz. Yüzde etiketten okunur; okunamazsa

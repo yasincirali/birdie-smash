@@ -152,13 +152,13 @@ namespace BirdieSmash.Game
                 if (ben != null) ben.Sil();
                 ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben); yeniFig = true;
             }
-            var rg = rakipSt != null ? PlayerView.Rakip(rakipSt, rakipForma) : null; if (rg != null && (System.Array.IndexOf(YUZ_ORTEN, rg.sapka) >= 0 || PlayerView.ModelAd(rg) != "oyuncak")) rg.sapka = null;   // maskotta şapka insan başına göre duruyor: yuvarlak başlarda taç ve boynuz havada kalıyordu (r672)
-            bool ikiz = rg != null && PlayerView.ModelAd(rg) == Ayar.model; string rk = rakipSt == null ? "" : (ikiz ? "ikiz " : "") + PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null; TaniRakip = rakipSt != null ? rakipSt.isim : null;
+            // görünüş kart resmiyle (Portre) aynı yerden
+            var rg = rakipSt != null ? PlayerView.RakipMenu(rakipSt, rakipForma) : null; bool ikiz = PlayerView.RakipIkiz(rg); string rk = rakipSt == null ? "" : (ikiz ? "ikiz " : "") + PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null; TaniRakip = rakipSt != null ? rakipSt.isim : null;
             rek.benTuycuk = Ayar.model == "tuycuk"; rek.rakipTuycuk = rg != null && PlayerView.ModelAd(rg) == "tuycuk";
             if (rk != rakipAnah)
             {
                 if (rakip != null) { rakip.Sil(); rakip = null; }
-                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); if (ikiz) rakip.MaskotAyir(rakipForma); }
+                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); if (ikiz) rakip.MaskotAyir(rakipForma); } TaniGor = rg != null ? PlayerView.GorOzet(rg, ikiz) : null;
                 rakipAnah = rk; yeniFig = true;
             }
             if (top == null && rakip != null) top = AfisTop.Build(transform); if (top != null) top.gameObject.SetActive(rakip != null);
@@ -167,8 +167,6 @@ namespace BirdieSmash.Game
             rek.Tepin = Tepin; rek.Zipla = Zipla; donukCizildi = false; if (yeniFig) { uzakTaban = Mathf.Clamp(Mathf.Max(ben != null ? ben.RekabetTepe : 0, rakip != null ? rakip.RekabetTepe : 0) / 1.66f, 1, 1.3f); uzak = uzakTaban; Ciz(0, true); if (ben != null) ben.RekabetTepeOlc(); if (rakip != null) rakip.RekabetTepeOlc(); Ciz(0, true); }   // ilk karede ikisi de ötekinin gerçek baş yerine baksın
             Goster(0);
         }
-        // Bütün yüzü örten şapkalar: rakipte bu sahnede takılmaz, atışmada göz ve ağız okunmalı (maçta takar). Senin şapkana dokunulmaz.
-        static readonly string[] YUZ_ORTEN = { "balkabagi", "hayalet", "sovalye", "simit", "ufo", "isik_tac" };   // son üçü başın çok üstünde süzülür: burada havada unutulmuş gibi duruyordu (r672)
         void Basti() { sars = 1; }
         // Sıçrayan yetişemez: top o anda yukarı ve öteye kaçar.
         void Zipla(bool sen) { var p = sen ? ben : rakip; if (p != null) p.RekabetZipla(2.35f, Mathf.Max(.05f, uzak * 1.05f * tavA - tavUs * (p.RekabetTepeYer.z - YER.z) - (p.RekabetTepeYer.y - YER.y) - UST_PAY)); if (top != null) top.Durt(new Vector3(sen ? -.75f : .75f, .75f, -.2f)); }
@@ -291,7 +289,7 @@ namespace BirdieSmash.Game
         // Ekran turu: TaniDt ≥ 0 iken gerçek zaman yerine o adım; TaniAdim sahneyi sabit adımla ilerletir ve bir kare çizdirir.
         public static bool TaniKapali;   // yalnız ekran turu: sahnenin kendi çizim payı ölçülür (UiKok Dondur'u her karede geri açıyor)
         public static int TaniAA; public static float TaniOlcek = 1;   // yalnız ekran turu: doku boyunun akıcılığa etkisi ölçülür
-        public float TaniDt = -1; public string TaniRakip { get; private set; }
+        public float TaniDt = -1; public string TaniRakip { get; private set; } public string TaniGor { get; private set; }
         public void TaniAdim(float dt) { adimBirik = 0; Goster(dt); durgun = 0; sonPh = ph; kam.enabled = true; }
         void Update()
         {

@@ -132,7 +132,7 @@ namespace BirdieSmash.Game
         static string Secim(string kat) { string v; return Ayar.KOZ.TryGetValue(kat, out v) && v != null ? v : Kozmetik.Varsayilan(kat); }
         static string PozId(Poz p) { return p == Poz.Smac ? Secim(Kozmetik.SMAC) : p == Poz.Sevinc ? Secim(Kozmetik.MAC_SONU) : KAYIP; }
         static string BenAnahtar(Poz p) { string a = "kh|" + (int)p + "|" + PozId(p) + "|" + Ayar.model + PlayerView.Benim().Anahtar(); benSon[(int)p] = a; return a; }
-        static PlayerView.Gorunum RakipGor(Style st) { return PlayerView.Rakip(st, Kit.Hex(Match.OpRenk(st, Ayar.FORMA))); }
+        static PlayerView.Gorunum RakipGor(Style st) { return PlayerView.RakipMenu(st); }
         static string RakipAnahtar(Style st, PlayerView.Gorunum g) { return "khr|" + PlayerView.ModelAd(g) + st.id + st.isim + st.ad + g.Anahtar(); }
         // Rakip raket omuzda (Afiş'in Smaşçı hareketi). r478: "kavus" (Duvar) kollar kavuşukken raketin kafası yüzün önüne geliyordu;
         // kahraman karesinde yüz görünmeli, bütün rakipler omuz duruşunda.
