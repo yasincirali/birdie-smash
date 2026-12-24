@@ -1,3 +1,4 @@
+import os
 # Dolaptaki yüz ürünleri, yeniden modellendi (2026-12-22, yasin: "Varolan bıyık sakal yüz itemlerini forma pelerin gibi kaltesix olan
 # itemlerin de kalitelerini artırmalısın"). Kullanım: python3 urunler.py [ad ...]  → Resources/karakter/aks/<ad>.bytes (BSA4)
 import sys, math, numpy as np
@@ -91,22 +92,19 @@ def krema_biyik():   # Krem şanti bıyık: sıkma torbasından çıkmış gibi 
         s = 1 if i % 2 else -1; x = s * (.012 + .0085 * (i // 2)); y = .7490 - .0004 * (x * 1e3) * .12 + r.uniform(-.0035, .0045); c0 = yz(x, y, .0178 - .0012 * (i // 2)); an = r.uniform(0, 3.14); d = np.array([math.cos(an), math.sin(an), 0]) * .0027; u.capa = c0; u.boru([c0 - d, c0 - d * .5, c0 + d * .5, c0 + d], .0012, duz(c, .5), 4, 6); u.capa = None
     return u
 
-def tuy(u, Q, W, dis, HN=12, K=5, kivrim=.18, mat=None, r=None):   # gerçek kaz tüyü: V kesitli iki yüzlü yelek, sapı ve yer yer ayrılmış barbları
-    mat = mat or doku('#ffffff', .22); t = np.linspace(0, 1, HN); M = cr(Q, t); Tn = nrm(np.gradient(M, axis=0)); n0 = np.broadcast_to(np.asarray(dis, float), M.shape); N = nrm(n0 - Tn * (n0 * Tn).sum(1)[:, None]); Bn = np.cross(Tn, N); r = r or u.r
-    from urun_doku import duv
-    k = np.linspace(-1, 1, K); en = np.array([W * (float(sm(.10, .32, a)) * .94 + .06) * math.sqrt(max(.02, 1 - max(0, (a - .62) / .38) ** 2.2)) for a in t]); as_ = np.where(k[None, :] > 0, 1., .78) * (1 - .13 * (r.random((HN, K)) > .72) * (np.abs(k) > .9)); X = M[:, None] + Bn[:, None] * (k[None, :] * as_ * en[:, None])[..., None] - N[:, None] * (kivrim * en[:, None] * np.abs(k[None, :]) ** 1.5)[..., None] - Tn[:, None] * (.45 * en[:, None] * np.abs(k[None, :]))[..., None] * .5
-    U = np.array([[duv('tuy', .5 + .5 * j, a) for j in k] for a in t]); on, ar = X + N[:, None] * .0004, X - N[:, None] * .0004; u.ag(on, U, False, mat, ters=True); u.ag(ar, U, False, mat)
-    u.boru(M - N * .0001, lambda a: ((.0011 * (1 - .8 * a),) * 2), duz('#e8d9b4', .4), HN, 5, ham=True)
-
+def tuy_bl(u, Q, W, dis, tip, mat, kiv=0., seyrek=1):   # Blender tüyü (tool/karakter/blender/tuy.py) eğriye oturur; iki yüzü de görünür
+    z = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'blender', 'tuy.npz')); X, U = z['X%d' % tip].astype(float), z['U%d' % tip].astype(float); t = X[:, 2, 1]; M = cr(Q, np.clip(t, 0, 1)); Tn = nrm(np.gradient(M, axis=0)); n0 = np.broadcast_to(np.asarray(dis, float), M.shape); N = nrm(n0 - Tn * (n0 * Tn).sum(1)[:, None]); Bn = np.cross(Tn, N); k = W / .155
+    b = kiv * t; N, Bn = N * np.cos(b)[:, None] + Bn * np.sin(b)[:, None], Bn * np.cos(b)[:, None] - N * np.sin(b)[:, None]; Y = M[:, None] + Bn[:, None] * X[..., :1] * k + N[:, None] * (X[..., 2:] - X[:, 2:3, 2:]) * k * 1.5; u.ag(Y + N[:, None] * .0003, U, False, mat, ters=True); u.ag(Y - N[:, None] * .0003, U, False, mat)
 @urun
-def tuy_biyik():   # Tüy bıyık: tüy topunun gerçek kaz tüylerinden iki yana açılan bıyık, ortada mantarı ve yeşil şeridi
-    u = Urun(6); u.kat = 'ust'
+def tuy_biyik():   # Tüy bıyık (2026-12-23, Blender): iri kaz tüylerinden gür palabıyık; burnun altından iki yana dökülür, kat kat biner, uçları yukarı kıvrılır
+    u = Urun(6); u.kat = 'ust'; m = (5, (255, 255, 255), 1., .25, 0., 0.)
     for s in (1, -1):
-        for i, (x, y, h, W) in enumerate(((.050, .7405, .0060, .0068), (.062, .7510, .0085, .0076), (.055, .7680, .0062, .0068))):
-            o = yz(s * .003, .7530 + .0018 * (i - 1), .0050); b = yz(s * x * .45, .7530 + (y - .7530) * .30, h); c = yz(s * x * .8, .7530 + (y - .7530) * .72, h * 1.05); e = yz(s * x, y + .0025, h * 1.0 + .002); tuy(u, [o, b, c, e], W, nrm(nor(s * x * .6, .745) + [0, .15 * (i - 1), 0]))
-    o = yz(0, .7530, .0010); a = np.linspace(0, 1, 7); K = 18; ph = np.arange(K) * 2 * np.pi / K; u.capa = o; M = np.array([nrm(np.cross([0, 1, 0], nor(0, .753))), [0, 1, 0], nor(0, .753)]); OV = lambda g, q: o + np.stack([g * np.sin(ph), g * np.cos(ph), np.full(K, q)], -1) @ M
-    X = [OV(g, q) for g, q in ((.0080, -.004), (.0084, .0030), (.0082, .0056), (.0070, .0080), (.0046, .0096), (.0020, .0103))]; u.ag(X, None, True, duz('#f3ead6', .3), (o + nor(0, .753) * .0105, (0, 0)), ters=True)
-    X = [OV(g, q) for g, q in ((.0082, .0014), (.0090, .0020), (.0090, .0042), (.0082, .0048))]; u.ag(X, None, True, duz('#1f9d63', .4), ters=True); u.capa = None
+        for P, h, W, tip, e, kv in ((((-.001, .7570), (.020, .7585), (.040, .7640), (.0560, .7790)), (.0030, .0060, .0062, .0070), .0100, 0, .55, 0.),    # arkadan öne
+                                    (((-.002, .7560), (.022, .7520), (.047, .7530), (.0680, .7730)), (.0040, .0084, .0082, .0090), .0112, 1, .25, 0.),
+                                    (((-.002, .7560), (.020, .7450), (.046, .7410), (.0700, .7570)), (.0052, .0108, .0100, .0094), .0116, 0, -.05, 0.),
+                                    (((-.001, .7575), (.012, .7470), (.030, .7385), (.0500, .7400)), (.0064, .0134, .0130, .0112), .0108, 1, -.05, 0.),
+                                    (((-.001, .7580), (.006, .7490), (.016, .7400), (.0300, .7350)), (.0080, .0156, .0156, .0130), .0098, 0, 0., 0.)):
+            Q = [yz(s * x, y, q) for (x, y), q in zip(P, h)]; tuy_bl(u, Q, W, nrm(nor(s * P[2][0] * .75, P[2][1]) + np.array([0, e, 0])), tip, m, kv * s)
     return u
 
 # ---- gözlükler: çerçeve düzlemi yüzün önünde, yana doğru başın çevresini izler; saplar yüzeyi izleyip kulağın üstünden arkasına iner ----

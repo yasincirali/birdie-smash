@@ -38,6 +38,7 @@ class Tuval:
         C = Image.fromarray((np.clip(s.C, 0, 1) * 255 + .5).astype(np.uint8)).resize((s.S // s.ss,) * 2, Image.LANCZOS); C.save(yol, optimize=True)
         if n:
             gx = (np.roll(s.H, -1, 1) - np.roll(s.H, 1, 1)) * guc / 2; gy = (np.roll(s.H, -1, 0) - np.roll(s.H, 1, 0)) * guc / 2; N = np.stack([-gx, gy, np.ones_like(gx)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True)
+            if getattr(s, 'N', None) is not None: N = np.concatenate([s.N[..., :2] + N[..., :2], np.maximum(s.N[..., 2:], .05)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True)   # Blender'dan pişmiş normal
             q = nboy or s.S // s.ss; Image.fromarray(((N * .5 + .5) * 255 + .5).astype(np.uint8)).resize((q, q), Image.LANCZOS).save(n, optimize=True)
 # ---- şekiller (işaretli uzaklık; içi eksi) ----
 def yildiz(x, y, r, ic=.45, n=5, don=0.):
