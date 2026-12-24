@@ -116,6 +116,21 @@ namespace BirdieSmash.Game
             o = r.aykRenk != null ? Karakter.Oge("ayakkabi", r.aykRenk) : null; if (o != null) g.ayakkabi = Renk(o.renk);
             return g;
         }
+        // Menüdeki rakip (2026-12-24, r935): kart resmi rakibin kendi rengini ve şapkasını, Oyna sahnesi seninkiyle karışmayan formayı ve şapkasız
+        // maskotu gösteriyordu; yan yana iki ayrı oyuncu gibi duruyorlardı. Portre, Afiş ve defterdeki figür görünüşü yalnız buradan alır.
+        public static Color RakipForma(Style st) { return Kit.Hex(Match.OpRenk(st, Ayar.FORMA)); }
+        public static Gorunum RakipMenu(Style st) { return RakipMenu(st, RakipForma(st)); }
+        public static Gorunum RakipMenu(Style st, Color forma)
+        {
+            var g = Rakip(st, forma);
+            // Yüzü örten şapka çıkar. Maskotun şapkası da çıkıyordu (r672, havada kalıyordu); #343'ten beri şapkalar maskot başına oturuyor, kalır.
+            if (System.Array.IndexOf(YUZ_ORTEN, g.sapka) >= 0) g.sapka = null; return g;
+        }
+        // Bütün yüzü örten şapkalar: rakipte menüde takılmaz, atışmada göz ve ağız okunmalı (maçta takar). Senin şapkana dokunulmaz.
+        static readonly string[] YUZ_ORTEN = { "balkabagi", "hayalet", "sovalye", "simit", "ufo", "isik_tac" };   // son üçü başın çok üstünde süzülür: burada havada unutulmuş gibi duruyordu (r672)
+        // İki taraf aynı maskot: rakibin gövdesi koyulur (MaskotAyir), sahnede de portrede de.
+        public static string GorOzet(Gorunum g, bool ikiz) { return (ikiz ? "ikiz " : "") + ModelAd(g) + " " + ColorUtility.ToHtmlStringRGB(g.forma) + " şapka " + (g.sapka ?? "yok") + " " + g.Anahtar(); }   // ekran turu: portre = sahne sayımı
+        public static bool RakipIkiz(Gorunum g) { return g != null && ModelAd(g) == Ayar.model && Ayar.model != "oyuncak"; }
         // Online rakibin kartındaki görünüş (2026-11-30). Kart OyuncuKarti.Oku'da doğrulanmış gelir: bilinmeyen kategori/öğe yoktur,
         // eksik olan varsayılan kalır. Renkler Karakter öğesinden (Benim() ile aynı alanlar); "yok" kimliği takılı değil demektir (Aksesuar).
         static Gorunum Karttan(OyuncuKarti k, Gorunum g)

@@ -197,7 +197,7 @@ namespace BirdieSmash.Game
                 if (var_ && (gorMaske & bit) == 0) { gorYeni |= bit; if (gorVar) { yeniOldu = true; if (!Ayar.reduce) KupaIndir(hk); } }
             }
             if (gorYeni != gorMaske || !gorVar) PlayerPrefs.SetInt(KUPA_GOR, gorYeni);   // Save yok: bir sonraki Ayar.Kaydet yazar
-            if (yeniOldu) { root.sfx.Tik(1320); Yerel.Hap("tick"); }
+            if (yeniOldu) { root.sfx.MenuTik(1320); Yerel.Hap("tick"); }
             var rb = Satir("arali"); kupaK.Add(rb); rb.Add(Yazi(L.T("Kupalar"), 14, "kalin")); var ksy = Yazi(kz_ + " / " + top_ + "  ›", 12, "soluk"); rb.Add(ksy);
             // 2026-12-22 Konsept 03 faz 2: başlık satırı Kupa vitrinini açar (yuvalar kendi turunu açmaya devam eder).
             rb.AddToClassList("dokunulur"); rb.style.minHeight = 44; rb.AddManipulator(new Clickable(() => { Tik(); KupaVitrinAc(); })); Erisim.Etiket(rb, L.T("Kupa vitrini") + ", " + L.T("{0}/{1} kazanıldı", kz_, top_), "dugme");
