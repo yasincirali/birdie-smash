@@ -129,6 +129,10 @@ namespace BirdieSmash.Game
             yield return Boyut(320, 568);
             Ayar.dil = "tr"; ui.Kirlet(); yield return SekmeKare("mn_oyna_320", ui, Sekme.Oyna); yield return SekmeKare("mn_atolye_320", ui, Sekme.Atolye);
             Ayar.dil = "ja"; ui.Kirlet(); yield return SekmeKare("mn_atolye_320_ja", ui, Sekme.Atolye);
+            // 2026-12-24 Raket eli (#392): Dolap'ın ilk sayfasındaki "Raket eli" satırı ve açıklaması dokuz dilde en küçük iPhone'da.
+            int elSorun = 0;
+            foreach (var dl in new[] { "tr", "en", "da", "id", "ja", "ko", "ms", "th", "zh" }) { Ayar.dil = dl; ui.Kirlet(); yield return SekmeKare("mn_soyunma_320_el_" + dl, ui, Sekme.Soyunma); int n; rap.AppendLine(ui.TasmaDenetimi("mn_soyunma_320_el_" + dl, out n)); elSorun += n; }
+            rap.AppendLine("raket eli 320 özet · 9 dil · " + elSorun + " sorun");
             yield return Boyut(390, 845);
 
             // bekleme anları
@@ -142,6 +146,22 @@ namespace BirdieSmash.Game
             UgsAg.hal = UgsAg.Hal.Kuruyor; UgsAg.surum++; ui.OnlineSekmeAc(1); yield return Bekle(20); yield return Cek("mn_oda_kuruluyor");
             UgsAg.hal = UgsAg.Hal.Yok; UgsAg.surum++;
             ui.Geri(); yield return Bekle(10);
+
+            // Maç içi yazı çevirisi (2026-12-24, İngilizce oyunda "New ralli rekoru: 17"): Core'dan gelen bitmiş cümleler (Match.Say)
+            // L.Cumle ile her dilde; çıktı girdiyle aynıysa ya da Türkçe parça kaldıysa satır "TÜRKÇE KALDI" der.
+            string[] mcOrnek = { "Yeni ralli rekoru: 17", "Ralli 12", "Duvar uzanışı!", "Tamam: Smaç", "Doğru: Drop", "Yeni vuruş: Drop", "Görev bitti: 4/6", "Dünya sıralaman: 17" };
+            int mcKalan = 0;
+            foreach (var dl in new[] { "en", "da", "id", "ja", "ko", "ms", "th", "zh" })
+            {
+                Ayar.dil = dl;
+                foreach (var t in mcOrnek)
+                {
+                    string c = L.Cumle(t); bool kaldi = c == t || c.Contains("rekoru") || c.Contains("uzanış") || c.Contains("Tamam") || c.Contains("Doğru") || c.Contains("sıralaman");
+                    if (kaldi) mcKalan++; rap.AppendLine("maç yazısı " + dl + " · " + t + " → " + c + (kaldi ? " · TÜRKÇE KALDI" : ""));
+                }
+            }
+            rap.AppendLine("maç yazısı özet · " + mcKalan + " Türkçe kalan");
+            Ayar.dil = "tr";
 
             // geri yükle
             g.eko.acik.Clear(); foreach (var x in acik0) g.eko.acik.Add(x); g.eko.tuy = tuy0; g.eko.xp = xp0; Ayar.ilerleme = p0; Ayar.dil = d0;
