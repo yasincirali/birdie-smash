@@ -375,24 +375,32 @@ namespace BirdieSmash.Game
         // Perde arkası ısıtma (2026-11-12, yasin: "kasma efektini hiçbir yerde istemiyoruz"): maç perdesi kapalıyken bir kez.
         // (1) Maç sonu kartının stilleri ve kutu dokuları, kartın ilk açılışındaki ölçekle (sigK = 1) kurulur; kart zafer sevinci
         //     sırasında açıldığında yeniden çizim yok (Over'daki hesapla aynı formül).
-        // (2) Dinamik yazı tipi atlası, sayı yazısı ve kart başlığının boylarında Türkçe/İngilizce harflerle doldurulur: atlas büyümesi
-        //     ve yeniden kurulumu (Font.textureRebuilt, gizli FPS katmanındaki "font atlası n") perdenin arkasında olur, sayı anında değil.
+        // (2) Yazı tipi harfleri: Unity 6'da OnGUI yazısı TextCore ile çizilir. Bir yazı tipinde İLK KEZ geçen her harf, atlasa çizilmesinin
+        //     yanında harf aralığı (kerning) tablosunu da getirir. 2026-12-25 ölçümü (r1046, yasin: "Kasma, donma, crash. İstemiyoruz."):
+        //     maçın ilk "SMAÇ!", "AKIŞ" ve sayı yazılarında tek karede 0,75–2,4 MB ayrılıyordu. Eski ısıtma (RequestCharactersInTexture)
+        //     yalnız eski yazı motorunun atlasını dolduruyordu, bu yola değmiyordu. Harfler artık perdenin altında bir kez gerçekten yazılır;
+        //     TextCore harfi tek boyda tutar, her boy için ayrı ısıtma gerekmez.
         // GUI.skin yalnız OnGUI'de geçerli olduğu için perdeIs'ten değil, perde kapalıyken ilk Repaint'te çağrılır.
         bool isitBekle;
-        const string ISIT_HARF = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZQWXabcçdefgğhıijklmnoöprsştuüvyzqwx0123456789!?.,:·–-+×%/'’“”() ";
+        const string ISIT_HARF = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZQWXabcçdefgğhıijklmnoöprsştuüvyzqwx0123456789!?.,:·–-+×%/'’“”() ÆØÅæøåÉé";
+        // Maçta yüzen yazılar (Core Match.Say, GameRoot hud.Say): Asya dillerinde binlerce harf ısıtılmaz, yalnız bu sözlerde geçenler.
+        static readonly string[] ISIT_SOZ = { "SMAÇ!", "SIÇRAYARAK SMAÇ", "BACKHAND SMAÇ", "FİLE VURUŞU", "AKIŞ", "Akış bitti", "Tam orta", "Backhand, tam orta", "Aldattın!", "Okudun!", "Bekliyordum!", "Hızlanıyor",
+            "Kaçtı", "Dışarı", "Dışarı! Bıraktın, sayı senin", "Fileye takıldı", "File bandı!", "Bandı sıyırdı!", "Rakip fileye taktı", "Rakip servis hatası", "Servis hatası", "Flick servis!", "Drive düellosu!", "Uzandın!",
+            "Duvar uzanışı!", "Zor kurtardı", "Sıyırdın", "Rakip yoruldu!", "Kurtardın!", "Geri döndün!", "Yerindesin", "Koşu yardımı", "Smaç hazır!", "Yeni rekor!", "Çift sayı!", "Smaç", "Sen", "Rakip" };
+        static readonly HashSet<Font> isinan = new HashSet<Font>();   // yazı tipi başına oturumda bir kez (harfler TextCore'un yazı varlığında kalır)
+        void HarfIsit(Font f)
+        {
+            var sb = new System.Text.StringBuilder(ISIT_HARF); foreach (var s in ISIT_SOZ) sb.Append(L.T(s)); var gor = new HashSet<char>(); var tek = new System.Text.StringBuilder();
+            for (int i = 0; i < sb.Length; i++) if (gor.Add(sb[i])) tek.Append(sb[i]);
+            var st = new GUIStyle(GUI.skin.label) { font = f, fontSize = 20, wordWrap = true, richText = false, alignment = TextAnchor.UpperLeft };
+            var o = GUI.color; GUI.color = new Color(1, 1, 1, .01f); GUI.Label(new Rect(0, 0, W, H), tek.ToString(), st); GUI.color = o;   // perde bunun üstüne çizilir (OnGUI sonu)
+        }
         void PerdeIsit()
         {
             try
             {
                 float s = Mathf.Min(W / 390f, H / 844f), kt = W / H < .62f ? Mathf.Max(s, 11f / 12f * W / 375f) : s, k = kt * Ayar.YaziK; YayinStil(s, k);
-                if (fSiyah != null)
-                {
-                    float[] boy = { 1, 1.2f, 1.3f, 1.4f, 1.6f, 1.8f };   // Hud.Say çağrılarındaki size değerleri (GameRoot.OnEvent)
-                    foreach (var b in boy) fSiyah.RequestCharactersInTexture(ISIT_HARF, Mathf.RoundToInt(19 * fu * b));
-                    foreach (var b in new[] { 74f, 56f, 46f, 44f, 40f, 26f }) fSiyah.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
-                }
-                if (fKalin != null) foreach (var b in new[] { 16f, 15f, 13f, 12f }) fKalin.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
-                if (fYari != null) foreach (var b in new[] { 16f, 13f }) fYari.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
+                foreach (var f in new[] { fSiyah, fKalin, fYari, fBaslik }) if (f != null && isinan.Add(f)) HarfIsit(f);
             }
             catch (System.Exception e) { Debug.LogWarning("PerdeIsit: " + e.Message); }
         }
