@@ -6,6 +6,7 @@
 import sys, json, struct, zlib, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl
 GUC = .6         # çözüme doğru ne kadar gidilir (1: tam; tamı boğazı içeri çökertiyor)
 TUR = 4          # çözümden sonraki komşu ortalaması
+ALT, UST, OMURGA, BAS = 1.092, .66, 1.144, 1.12   # ön orta sırada (m): omurga payı ALT'ta UST'tan OMURGA'da 0'a iner, baş payı BAS'ta başlar, çene–boyun köşesinde tam
 BOY = 1.75       # model birimi → oyunda metre
 
 # --- FBX ikili ağacı: değişmeyen düğümün baytı olduğu gibi geri yazılır
@@ -70,12 +71,24 @@ def agirlik(V, T, A, B):
     f, h = np.nonzero(bol)[0], np.nonzero(~bol)[0]; y = a.copy(); y[f] = sl.spsolve(L[f][:, f].tocsc(), -(L[f][:, h] @ a[h]))
     t = np.clip(P[:, 1] / .05, 0, 1); t = t * t * (3 - 2 * t); y = a + (y - a) * t * GUC; r = np.abs(y - a) > .01; dg = np.maximum(np.asarray(K.sum(1)).ravel(), 1)   # kulak altına doğru eski ağırlığa döner
     for _ in range(TUR): o = (K @ y) / dg; y[r] = .5 * y[r] + .5 * o[r]
-    y = np.clip(y, 0, 1); e = ten[E].all(1); return y[wl], dict(kose=int(r.sum()), kose_cizgisi_z=round(float(z0), 3), en_az=round(float((y - a).min()), 2), en_cok=round(float((y - a).max()), 2), komsu_farki=[round(float(np.abs(w[E[e, 0]] - w[E[e, 1]]).max()), 2) for w in (a, y)])
+    y = np.clip(y, 0, 1); e = ten[E].all(1); return y[wl], ten[wl], dict(kose=int(r.sum()), kose_cizgisi_z=round(float(z0), 3), en_az=round(float((y - a).min()), 2), en_cok=round(float((y - a).max()), 2), komsu_farki=[round(float(np.abs(w[E[e, 0]] - w[E[e, 1]]).max()), 2) for w in (a, y)])
 
 def yumusak(V, T, b, pay=.03):
     """değişen bölgede 1, dışına doğru pay (m) içinde 0'a söner"""
     from scipy.spatial import cKDTree
     u = np.clip(1 - cKDTree(V[b]).query(V)[0] / pay, 0, 1); return u * u * (3 - 2 * u)
+
+def rampa(V, T, W, y, d, ten, z0, hb, bb):
+    """Yakadan çeneye: omurga payı boyun boyunca düz çizgiyle biter, baş payı ona az değerek başlar.
+    Eskisinde omurga payı yakanın üstünde iki sırada bitiyordu: deri orada basamak yapıyor, dört kemikte yakanın üstünde tırtık görünüyordu (r936, r951, r964).
+    Üç kemik birden ağır olsa düşük kalitede (Kalite.cs, TwoBones) sıradan sıraya farklı ikili seçilir, yine basamak çıkar."""
+    ob = [j for j in range(W.shape[1]) if j not in (hb, bb)]; o = W[:, ob].sum(1); top = W.sum(1)
+    k = np.nonzero(ten & (np.abs(V[:, 0]) < .006) & (V[:, 1] > .1) & (V[:, 2] > z0 - .08) & (V[:, 2] < z0 + .001))[0]   # ön orta sıra: eski omurga payı → yükseklik
+    zz, i = np.unique(np.round(V[k, 2], 3), return_inverse=True); oo = np.minimum.accumulate(np.bincount(i, o[k]) / np.bincount(i)); zh = np.interp(-o, -oo, zz)
+    s = UST * np.clip((OMURGA - zh) / (OMURGA - ALT), 0, 1); s = np.where(zh <= ALT, o, s); h = y * np.clip((zh - BAS) / (z0 - BAS), 0, 1)
+    f = np.clip(V[:, 1] / .05, 0, 1); f = f * f * (3 - 2 * f) * yumusak(V, T, d); f = np.where(ten, f, 0); f[W[:, bb] < 1e-6] = 0
+    U = W.copy(); U[:, ob] *= (s / np.maximum(o, 1e-9))[:, None]; U[:, hb] = h; U[:, bb] = np.maximum(top - s - h, 0); U *= (top / np.maximum(U.sum(1), 1e-9))[:, None]
+    return W + (U - W) * f[:, None], [[float(a), round(float(b), 2)] for a, b in zip(zz, oo)]
 
 def uc(V, T, W, ek=540):
     from scipy.spatial import cKDTree
@@ -102,11 +115,7 @@ if __name__ == '__main__':
     for j, c in enumerate(CL): W[dizi(bir(c, b'Indexes')), j] = dizi(bir(c, b'Weights'))
     AD = [kad(c) for c in CL]; hb, bb = AD.index('head'), AD.index('neck_01')
     X = V * BOY   # x yan, y ön, z yukarı
-    y, R = agirlik(X, np.array(T), W[:, hb], W[:, bb]); d = np.abs(y - W[:, hb]) > 1e-4; kal = W.sum(1) - W[:, hb]; k = np.where(d & (kal > 1e-6), (W.sum(1) - y) / np.maximum(kal, 1e-6), 1); W2 = W * k[:, None]; W2[:, hb] = np.where(d & (kal > 1e-6), y, W[:, hb])
-    # Düşük kalitede köşe başına iki kemik çizilir (Kalite.cs, TwoBones): boğazda omurga + boyun + baş üçü birden varsa sıradan sıraya farklı ikili seçilir,
-    # boyunda basamak çıkar (r936). Ortak pay boyna geçer: altta omurga + boyun, üstte boyun + baş kalır.
-    ob = [j for j in range(len(CL)) if j not in (hb, bb)]; dg = d & (kal > 1e-6); dg = yumusak(X, np.array(T), dg); o_ = W2[:, ob].sum(1); m = np.minimum(o_, W2[:, hb]) * dg
-    W2[:, bb] += 2 * m; W2[:, hb] -= m; W2[:, ob] *= ((o_ - m) / np.maximum(o_, 1e-9))[:, None]
+    y, ten, R = agirlik(X, np.array(T), W[:, hb], W[:, bb]); d = np.abs(y - W[:, hb]) > 1e-4; W2, sira = rampa(X, np.array(T), W, y, d, ten, R['kose_cizgisi_z'], hb, bb); R['sira'] = sira
     # Yakanın içe kıvrılan ucu derinin 4-8 mm altında; deriden ayrı döndüğü için dört kemikle pozda deriden dışarı çıkıyordu (r951). Uç, üstündeki derinin ağırlığını alır.
     W2, R['yaka_ucu'] = uc(X, np.array(T), W2)
     for j, c in enumerate(CL):
