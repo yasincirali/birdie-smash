@@ -129,6 +129,10 @@ namespace BirdieSmash.Game
             yield return Boyut(320, 568);
             Ayar.dil = "tr"; ui.Kirlet(); yield return SekmeKare("mn_oyna_320", ui, Sekme.Oyna); yield return SekmeKare("mn_atolye_320", ui, Sekme.Atolye);
             Ayar.dil = "ja"; ui.Kirlet(); yield return SekmeKare("mn_atolye_320_ja", ui, Sekme.Atolye);
+            // 2026-12-24 Raket eli (#392): Dolap'ın ilk sayfasındaki "Raket eli" satırı ve açıklaması dokuz dilde en küçük iPhone'da.
+            int elSorun = 0;
+            foreach (var dl in new[] { "tr", "en", "da", "id", "ja", "ko", "ms", "th", "zh" }) { Ayar.dil = dl; ui.Kirlet(); yield return SekmeKare("mn_soyunma_320_el_" + dl, ui, Sekme.Soyunma); int n; rap.AppendLine(ui.TasmaDenetimi("mn_soyunma_320_el_" + dl, out n)); elSorun += n; }
+            rap.AppendLine("raket eli 320 özet · 9 dil · " + elSorun + " sorun");
             yield return Boyut(390, 845);
 
             // bekleme anları
