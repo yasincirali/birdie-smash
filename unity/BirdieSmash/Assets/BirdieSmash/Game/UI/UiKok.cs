@@ -669,8 +669,9 @@ namespace BirdieSmash.Game
             bool katlaVar = false;
             if (svTuy > 0) { VisualElement skb = null; skb = SeviyeKatlaDugme(once, () => { if (skb != null) skb.RemoveFromHierarchy(); }, true); if (skb != null) { skb.AddToClassList("seviye-katla"); ic.Add(skb); katlaVar = true; } }
             // 2026-12-24 (tur r1027, en küçük iPhone): katla düğmesiyle açılanlar listesinin ilk satırı sarı düğmenin altında kesiliyordu.
-            // Kısa ekranda düğme varken grup başına bir satır ("ve N öğe daha") ve "Sıradaki" satırı yok; tamamı Seviye yolu'nda.
-            int grupTavan = Kisa && katlaVar ? 1 : 3;
+            // Kısa ekranda düğme varken liste ve "Sıradaki" satırı çizilmez (tur r1044: tek satıra inince de grup başlığı düğmenin
+            // altında kalıyordu); açılanlar Seviye yolu'nda ve "Dolap'ta dene" düğmesi ilkini açar.
+            int grupTavan = Kisa && katlaVar ? 0 : 3;
             // 2026-11-10 oyuncu gelişimi: her seviye bir puan; an yalnız söyler, dağıtım Gelişim sayfasında (Oyna'daki satır götürür).
             Label gy = null;
             if (sv > once && Ayar.GelisimBos > 0) { gy = Yazi(L.T("+{0} gelişim puanı", System.Math.Min(sv - once, Ayar.GelisimBos)), 14, "kalin"); gy.AddToClassList("seviye-gelisim"); ic.Add(gy); }
@@ -683,6 +684,7 @@ namespace BirdieSmash.Game
             for (int g = 0; g < 3; g++)
             {
                 var ol = gr.FindAll(x => x[0] == GRUP[g]); if (ol.Count == 0) continue;
+                if (grupTavan == 0) { if (g == 0 && ilkDene == null) { var dn0 = ol.Find(x => x.Length > 3 && x[3] != null); if (dn0 != null) ilkDene = dn0[3]; } if (ilkGrup == null && g < 2) { ilkGrup = GRUP[g]; ilkYuva = ol[0][2]; } continue; }
                 if (g == 0 && ilkDene == null) { var dn = ol.Find(x => x.Length > 3 && x[3] != null); if (dn != null) ilkDene = dn[3]; }
                 if (ilkGrup == null && g < 2) { ilkGrup = GRUP[g]; ilkYuva = ol[0][2]; }
                 var b = Yazi(L.T(BAS[g]), 12, "soluk"); b.AddToClassList("seviye-grup"); liste.Add(b);
