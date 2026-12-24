@@ -187,8 +187,23 @@ platform :ios do
     podfile = File.join(dir, "Podfile")
     workspace = File.join(dir, "Unity-iPhone.xcworkspace")
     if File.exist?(podfile)
-      UI.message("Podfile var: pod install (#{dir})")
-      Dir.chdir(dir) { sh("pod install --repo-update") }
+      # 2026-12-24 (yasin: "Evet, hızlandır"): çözücü Podfile'a paket listesinin iki kaynağını yazar. GitHub'daki liste her koşuda baştan sona
+      # klonlanıyordu (24–35 dk, yüklemenin yarısı); aynı liste cdn.cocoapods.org'da, yalnız gereken paketler okunur. Paketler ve sürüm
+      # koşulları değişmez. Bu kaynağa bir an ulaşılamazsa (koşu 414) bir kez daha denenir.
+      eski = File.read(podfile)
+      yeni = eski.gsub(%r{^[ \t]*source[ \t]+['"]https://github\.com/CocoaPods/Specs(\.git)?/?['"][ \t]*\r?\n}i, "")
+      yeni = "source 'https://cdn.cocoapods.org/'\n#{yeni}" unless yeni.include?("https://cdn.cocoapods.org")
+      File.write(podfile, yeni) if yeni != eski
+      UI.message("Podfile var: pod install (#{dir})#{yeni != eski ? ', yavaş paket kaynağı atlandı' : ''}")
+      Dir.chdir(dir) do
+        begin
+          sh("pod install --repo-update")
+        rescue => e
+          UI.important("pod install düştü, 30 sn sonra bir kez daha denenir: #{e.message.to_s.lines.last}")
+          sleep(30)
+          sh("pod install --repo-update")
+        end
+      end
     end
     derle_hedefi = File.directory?(workspace) ? { workspace: workspace } : { project: xcodeproj }
     UI.message("Derlenecek: #{derle_hedefi.values.first}")
