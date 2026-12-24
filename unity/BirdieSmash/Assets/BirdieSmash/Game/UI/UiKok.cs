@@ -1033,6 +1033,9 @@ namespace BirdieSmash.Game
         void UstKur()
         {
             ustKirli = false; ust.Clear(); var gr = Ayar.gear; int L_, kalan, gerek; gr.OyuncuSv(out L_, out kalan, out gerek);
+            // 2026-12-23 (r909 oh_402x874_x2, koordinatör): ×2 yazıda "Sv 27" ile Tüy sayısı üst üste biniyordu: sol blok içeriğinden
+            // dar sıkışıyor, yazı taşıyordu. Büyük yazıda üst şerit sarar: seviye bloğu sıkışmaz, Tüy hapı ve dişli sığmazsa alt satırda sağa yaslı.
+            ust.EnableInClassList("ust-serit--sar", K >= 1.35f);
             var sol = new VisualElement(); sol.AddToClassList("ust-sol"); ust.Add(sol);
             var hap = new VisualElement(); hap.AddToClassList("ust-hap"); hap.AddToClassList("profil-hap"); sol.Add(hap);   // 2026-12-22 Konsept 03: üst çubuk koyu lacivert, haplar yüzeysiz (yazı beyaz)   // 2026-11-29 seçim 3B: açık parlak hap
             var av = new VisualElement(); av.AddToClassList("ust-avatar"); av.pickingMode = PickingMode.Ignore; av.style.backgroundColor = Kit.Hex(Ayar.FORMA); hap.Add(av);
