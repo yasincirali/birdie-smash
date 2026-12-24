@@ -98,11 +98,11 @@ namespace BirdieSmash.Game
             sy.Add(yc); yaz();
             // 2026-11-30 (yasin: "antrenman kısmında istenirse topu takip eden çizgi kaldırılabilsin; halfcourtta sınır belirten çizgiler
             // kaldırılabilir olmalı"): aynı satırda iki aç/kapa çipi, varsayılan açık. Seçili = çiziliyor. Top izi bütün antrenmanlarda,
-            // saha sınırı Sonsuz ralli ve Serbest antrenmanın yarım saha bandında geçerli (GameRoot.antIz / antSinir).
+            // saha sınırı Sonsuz ralli ve Serbest antrenmanın yarım saha bandında geçerli (Core/AntIz, GameRoot.antSinir).
             // 2026-12-03 inceleme (fikir 02:05 #1–#2): üç çip de aç/kapa (AnahtarCip: sarı yok, beyaz ✓); sarı yalnız zorlukta kaldı.
             // Saha sınırı bandı yalnız yarım sahada çiziliyor (Dril.DrilAlan, Fx): tam sahada çip hiçbir şeyi değiştirmeden seçili
             // duruyordu. Yalnız Yarım saha açıkken görünür (§7 kademeli açma); tercih değeri korunur.
-            izc = AnahtarCip(Cip(L.T("Top izi"), GameRoot.antIz, () => { GameRoot.AntIzSec(!GameRoot.antIz); CipDurum(izc, GameRoot.antIz); }));
+            izc = AnahtarCip(Cip(L.T("Top izi"), AntIz.acik, () => { GameRoot.AntIzSec(!AntIz.acik); CipDurum(izc, AntIz.acik); }));
             snc = AnahtarCip(Cip(L.T("Saha sınırı"), GameRoot.antSinir, () => { GameRoot.AntSinirSec(!GameRoot.antSinir); CipDurum(snc, GameRoot.antSinir); }));
             snc.style.display = Sonsuz.yarim ? DisplayStyle.Flex : DisplayStyle.None;
             sy.Add(izc); sy.Add(snc);
