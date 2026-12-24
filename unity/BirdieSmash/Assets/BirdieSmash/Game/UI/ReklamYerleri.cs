@@ -73,7 +73,7 @@ namespace BirdieSmash.Game
             sol.Add(Yazi(bas, 14, "kalin")); sol.Add(Yazi(alt, 12, "soluk"));
             var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; r.Add(sag);
             sag.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); sag.Add(Yazi("+" + t, 16, "rakam"));
-            r.AddToClassList("basilir");
+            r.AddToClassList("basilir"); if (a == 0) r.AddToClassList(SES_ODUL);
             r.AddManipulator(new Clickable(() =>
             {
                 var d2 = GameRoot.RekDurum(); string g2 = GameRoot.RekGun();
