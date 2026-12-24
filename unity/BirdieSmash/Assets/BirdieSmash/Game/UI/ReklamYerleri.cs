@@ -196,15 +196,15 @@ namespace BirdieSmash.Game
             if (!YerUygun(OdulluReklam.Yer.Seviye, d, gun)) return null;
             int t = Gear.SvOdul(lv);
             VisualElement b = null;
-            // kisa: seviye anında tek satır (ödül satırı hemen üstünde, hangi ödül olduğu belli); Seviye yolu'nda seviyeyi söyler.
-            b = Dugme(kisa ? L.T("Reklam izle, +{0} Tüy", t) : L.T("Sv {0} ödülünü katla", lv), () => RekGoster(() =>
+            // kisa: seviye anı (ödül satırı hemen üstünde, başlık "Ödülü katla"); Seviye yolu'nda seviyeyi söyler.
+            // 2026-12-24: seviye anında da başlık "Ödülü katla" (öteki yerlerle aynı), alt satır reklamı söyler; Seviye yolu'nda seviyeyi söyler.
+            b = Dugme(kisa ? L.T("Ödülü katla") : L.T("Sv {0} ödülünü katla", lv), () => RekGoster(() =>
             {
                 string k2 = PlayerPrefs.GetString(ReklamKatla.SV_ANAHTAR, ""); if (ReklamKatla.SeviyeBekleyen(k2, Ayar.gear.Seviye()) != lv) return;
                 PlayerPrefs.SetString(ReklamKatla.SV_ANAHTAR, ReklamKatla.SeviyeKatlandi(k2, lv));
                 var d2 = GameRoot.RekDurum(); OdulluReklam.Izlendi(d2, GameRoot.RekGun(), OdulluReklam.Yer.Seviye); GameRoot.RekYaz(d2);
                 int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(t); RekTuyUcur(once, b);
-            }, sonra, OdulluReklam.Yer.Seviye), kisa ? "kucuk-dugme" : null, kisa ? null : L.T("Reklam izle, +{0} Tüy", t), 14);
-            if (kisa) Erisim.Etiket(b, L.T("Sv {0} ödülünü katla", lv) + ", " + L.T("Reklam izle, +{0} Tüy", t), "dugme");
+            }, sonra, OdulluReklam.Yer.Seviye), null, L.T("Reklam izle, +{0} Tüy", t), 14);
             return b;
         }
 
