@@ -6,7 +6,7 @@
 // aynı FBX, sahneden uzakta (−500 m; Vitrin +500 m), saydam zeminli RT, UI Toolkit Image gösterir. Arkada ana kameranın
 // salon görüntüsü kalır (zemin gradyanı karartır), bu yüzden afişte zemin yok.
 // Yalnız Oyna sekmesi görünürken çizer (UiKok.Uygula; Vitrin gibi bütçe §7.3). Oyuncular birbirini kızdırır (Rekabet.cs
-// yönetir, PlayerViewRekabet.cs çizer); hareketi azaltta durağan. Raket sağ elde, aynalama yok (CLAUDE.md): rakip ayna değil, kendi tarafına
+// yönetir, PlayerViewRekabet.cs çizer); hareketi azaltta durağan. Raket oyuncunun kendi elinde, sahne aynalanmaz (CLAUDE.md): rakip ayna değil, kendi tarafına
 // dönük kurulur. 
 using UnityEngine;
 using BirdieSmash.Core;
@@ -54,6 +54,7 @@ namespace BirdieSmash.Game
         // Tüy top (2026-12-23, VS'nin yerinde): iki figürün arasında, biraz arkalarında; boyu ve en yüksek yeri (metre, topun ortası).
         public static Vector3 TOP = new Vector3(0, 1.9f, -.42f); public static float TOP_BOY = .56f; AfisTop top;
 
+        const int BEN_KATMAN = 28;   // solak oyuncu figürü; 29 hakem (CourtView.HAKEM_KATMAN)
         public static Afis Build(Transform root)
         {
             var g = new GameObject("afis"); g.transform.SetParent(root, false); var a = g.AddComponent<Afis>();
@@ -69,7 +70,7 @@ namespace BirdieSmash.Game
             a.anahtar = Isik(g.transform, "afis_anahtar", YER + Ek(new Vector3(-2.2f, 2.6f, 3.2f)), ANAHTAR, ANAHTAR_GUC, 10);
             // 2026-10-27 yön C: rakip konturu orkide (UiKok.RAKIP; mercan birincil eylemin turuncu ailesine düşüyordu), sana limon
             // (UiKok.LIMON, C'nin kırılmış limonu). Güçler aynı: orkide mercandan biraz açık, kontur yine okunur.
-            a.konturRakip = Isik(g.transform, "afis_kontur_rakip", YER + Ek(RAKIP + new Vector3(1.25f, 1.45f, -.35f)), UiKok.RAKIP, KONTUR_RAKIP, 2.6f);
+            a.konturRakip = Isik(g.transform, "afis_kontur_rakip", YER + Ek(RAKIP + new Vector3(1.25f, 1.45f, -.35f)), UiKok.RAKIP, KONTUR_RAKIP, 2.6f); a.konturRakip.cullingMask = ~(1 << BEN_KATMAN);
             // 2026-10-31 (inceleme 31 Eki 12:10, r86 menu_13_oyna): yüzler zeminden koyu kalıyordu (anahtar sol üstte, yüzler
             // 3/4 sağa dönük). Önden, kameranın hafif altından zayıf beyaz dolgu; menzil afiş figürleriyle sınırlı, konturlar aynı.
             a.dolgu = Isik(g.transform, "afis_dolgu", YER + Ek(new Vector3(KAMERA.x, .75f, 3.2f)), DOLGU, DOLGU_GUC, 7);
@@ -151,6 +152,9 @@ namespace BirdieSmash.Game
             {
                 if (ben != null) ben.Sil();
                 ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben); yeniFig = true;
+                // 2026-12-24: solakta raket kolu ortaya bakar, eli rakibin kontur ışığına girince gövde bir kez daha çiziliyordu (r1035: Oyna üçgeni +%3,6).
+                // Kontur yalnız kendi figürünü boyar: solak figür rakibin ışığının dışında.
+                if (ben.Solak) foreach (var t in ben.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = BEN_KATMAN;
             }
             // görünüş kart resmiyle (Portre) aynı yerden
             var rg = rakipSt != null ? PlayerView.RakipMenu(rakipSt, rakipForma) : null; bool ikiz = PlayerView.RakipIkiz(rg); string rk = rakipSt == null ? "" : (ikiz ? "ikiz " : "") + PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null; TaniRakip = rakipSt != null ? rakipSt.isim : null;

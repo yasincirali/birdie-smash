@@ -27,15 +27,17 @@ namespace BirdieSmash.Game
         // Kare ölçümü: çizim sayaçları, kare süresi, kare başı çöp.
         IEnumerator HzOlc(string ad, int kareN)
         {
-            var top = new double[PF_AD.Length]; var enCok = new long[PF_AD.Length]; var dt = new float[kareN]; long cop = 0; int copN = 0, t0 = System.GC.CollectionCount(0); yield return null; yield return null;
+            var top = new double[PF_AD.Length]; var enCok = new long[PF_AD.Length]; var dt = new float[kareN]; var copL = new List<long>(kareN); int sy0 = root.match != null ? root.match.sc[0] + root.match.sc[1] : 0; long cop = 0; int copN = 0, t0 = System.GC.CollectionCount(0); yield return null; yield return null;
             long m0 = Profiler.GetMonoUsedSizeLong(); int c0 = System.GC.CollectionCount(0);
             for (int i = 0; i < kareN; i++)
             {
                 yield return null; dt[i] = Time.unscaledDeltaTime * 1000; for (int k = 0; k < pfK.Length; k++) if (pfK[k].Valid) { long v = pfK[k].LastValue; top[k] += v; if (v > enCok[k]) enCok[k] = v; }
-                long m = Profiler.GetMonoUsedSizeLong(); int c = System.GC.CollectionCount(0); if (c == c0) { cop += System.Math.Max(0, m - m0); copN++; } m0 = m; c0 = c;
+                long m = Profiler.GetMonoUsedSizeLong(); int c = System.GC.CollectionCount(0); if (c == c0) { long cf = System.Math.Max(0, m - m0); cop += cf; copN++; copL.Add(cf); } m0 = m; c0 = c;
             }
             System.Array.Sort(dt); Hz(ad + ".ucgen", top[0] / kareN, "adet"); Hz(ad + ".ucgen_en", enCok[0], "adet"); Hz(ad + ".cizim", top[2] / kareN, "adet"); Hz(ad + ".setpass", top[3] / kareN, "adet");
-            Hz(ad + ".kare_p50", dt[kareN / 2], "ms"); Hz(ad + ".kare_p95", dt[Mathf.Min(kareN - 1, (int)(kareN * .95f))], "ms"); Hz(ad + ".kare_en", dt[kareN - 1], "ms"); Hz(ad + ".cop", copN > 0 ? cop / copN : 0, "B/kare"); Hz(ad + ".gc", System.GC.CollectionCount(0) - t0, "adet"); HzYaz();
+            Hz(ad + ".kare_p50", dt[kareN / 2], "ms"); Hz(ad + ".kare_p95", dt[Mathf.Min(kareN - 1, (int)(kareN * .95f))], "ms"); Hz(ad + ".kare_en", dt[kareN - 1], "ms"); Hz(ad + ".cop", copN > 0 ? cop / copN : 0, "B/kare"); Hz(ad + ".gc", System.GC.CollectionCount(0) - t0, "adet");
+            // Ortalama çöpü tek bir olay (sayı bitişi, perde) belirleyebilir: sürekli ayırma ortancadan, olay en büyük kareden okunur.
+            copL.Sort(); if (copL.Count > 0) rap.AppendLine("hiz_bilgi " + ad + " çöp ortanca " + copL[copL.Count / 2] + " · en büyük kare " + copL[copL.Count - 1] + " · o kare olmadan ort " + (copL.Count > 1 ? (cop - copL[copL.Count - 1]) / (copL.Count - 1) : 0) + " B · pencerede sayı " + ((root.match != null ? root.match.sc[0] + root.match.sc[1] : 0) - sy0)); HzYaz();
         }
         IEnumerator HzTekrar()
         {
@@ -140,6 +142,8 @@ namespace BirdieSmash.Game
             Application.logMessageReceived += HzGunluk; var ui = root.ui; float t0 = Time.realtimeSinceStartup; pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
             rap.AppendLine("=== hız denetimi · " + Screen.width + "x" + Screen.height + " · " + Kalite.Tani); for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null; Hz("acilis", Time.realtimeSinceStartup, "sn");
             Ayar.antrenman = true; iz = null; temas = null; botAcik = false; int tg0 = Ayar.target;
+            // `ekran/kisa-hiz-solak-*` (2026-12-24): aynı tur solak oyuncuyla, iki kişilik en ağır anda rakip de solak (PlayerViewAyna'nın maliyeti).
+            bool sol = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-bssolak") >= 0; if (sol) { Ayar.solak = true; root.GorunumDegisti(); rap.AppendLine("hiz_bilgi oyuncu solak"); }
             double boy = 0; try { foreach (var f in Directory.GetFiles(Application.dataPath, "*", SearchOption.AllDirectories)) { double b = new FileInfo(f).Length / 1048576.0; boy += b; if (b > 4) rap.AppendLine("hiz_bilgi dosya " + Path.GetFileName(f) + " " + b.ToString("0.0") + " MB"); } } catch (System.Exception) { } Hz("boyut", boy, "MB");
             Hz("olcek.bas", HzOlcek(), "ms");
             // Rakip tohumu cihazda rastgele üretilir: r728'de insan, r729'da maskot geldi, ralli ve Oyna üçgenleri karşılaştırılamadı. Sabit: ilk insan rakip.
@@ -154,7 +158,7 @@ namespace BirdieSmash.Game
             adim = "agir"; string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ); Ayar.model = "oyuncak"; string ad = ""; foreach (var k in agir) { Ayar.KOZ[k.Key] = k.Value; ad += " " + k.Key + "=" + k.Value; } rap.AppendLine("hiz_bilgi en ağır takım" + ad); root.ModelDegisti();
             SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) Hz("agir.figur", HzFigur(pv), "adet"); yield return HzOlc("agir", 60); yield return Cek("hiz_agir"); yield return HzBellek("agir");
             // Online'da rakip de aynı en ağır takımla gelebilir (kartından okunur): iki oyuncu birlikte.
-            adim = "agir2"; { var st = root.match.stil; var kart = new OyuncuKarti { ad = "hz", model = "oyuncak" }; foreach (var k in agir) kart.gorunus[k.Key] = k.Value; var kart0 = st.kart; st.kart = kart; root.ModelDegisti(); st.kart = kart0; yield return Bekle(30); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && !pv.hakem && pv.transform.parent == root.transform) Hz("agir2.figur_rakip", HzFigur(pv), "adet"); yield return HzOlc("agir2", 60); yield return Cek("hiz_agir2"); }
+            adim = "agir2"; { var st = root.match.stil; var kart = new OyuncuKarti { ad = "hz", model = "oyuncak", solak = sol }; if (sol) root.match.op.el = -1; foreach (var k in agir) kart.gorunus[k.Key] = k.Value; var kart0 = st.kart; st.kart = kart; root.ModelDegisti(); st.kart = kart0; yield return Bekle(30); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && !pv.hakem && pv.transform.parent == root.transform) Hz("agir2.figur_rakip", HzFigur(pv), "adet"); yield return HzOlc("agir2", 60); yield return Cek("hiz_agir2"); }
             // Sayı tekrarı (en yakın kameralar, dolu yakın tribün)
             adim = "tekrar"; GameRoot.TekrarZorla = true; { float t1 = Time.realtimeSinceStartup; var gor = new HashSet<string>(); while (!root.TekrarAktif && Time.realtimeSinceStartup - t1 < 240) { TekrarAvi(gor); if (SabitDt == 0) SabitDt = 1f / 30; HzKor(); yield return null; } botVurus = .2f; }   // sayıyı beklerken sahne çizilmez: kareler hızlı geçer
             // Beklerken adım saate bağlıydı ve yalnız ilk anın 20 karesi okunuyordu: iki sürüm ayrı sayının ayrı kamerasını ölçebiliyordu. Adım sabit, tekrarın tamamı ortalanır.

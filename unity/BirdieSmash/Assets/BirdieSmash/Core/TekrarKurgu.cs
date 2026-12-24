@@ -60,6 +60,7 @@ namespace BirdieSmash.Core
             public float tVurus, tSayi, ilk, son;        // kayıt saatinde: son vuruşum, sayı, tamponun başı ve sonu
             public string vurus;                         // son vuruşumun adı (Shuttle.vurus / type)
             public Func<float, V> ben, rakip, top;       // kayıttan: ayak noktaları (zıplama y'de) ve topun merkezi
+            public int el = 1;                          // vuranın raket eli (1 sağ, −1 sol): kamera raket kolunun yanında
             public Func<float, V[]> rakipAyak;           // rakibin ayakları (sol bilek, sol burun, sağ bilek, sağ burun); null: kökten hazır duruş
             public float asp = .462f;                    // ekran eni / boyu
         }
@@ -90,7 +91,7 @@ namespace BirdieSmash.Core
         // öbür kameraya fazla yakın değilse bütün tekrar öbür yandan çekilir (iki çekim yine aynı yanda: 180° kuralı bozulmaz).
         public static Kurgu Kur(Girdi g)
         {
-            float x = g.ben(g.tVurus).x; int y = x > .35f ? -1 : 1; var k = KurYan(g, y); if (k.tur != Tur.FileOnu || k.puan < .1f || -y * x > 1.2f) return k;
+            float x = g.ben(g.tVurus).x; int y = x * g.el > .35f ? -g.el : g.el; var k = KurYan(g, y); if (k.tur != Tur.FileOnu || k.puan < .1f || -y * x > 1.2f) return k;
             var o = KurYan(g, -y); return o.puan < k.puan - .1f && Tam(o) ? o : k;
         }
         // Vuruş çekiminde ayaklar ve temas noktası kadrajın içinde mi (yakın kamerada taşabilir).
@@ -107,7 +108,7 @@ namespace BirdieSmash.Core
             while (k.donma < .25f && (g.top(g.tVurus + k.donma + 1 / 120f) - k.temas).Boy < .03f) k.donma += 1 / 120f;
             float tV = g.tVurus + k.donma;
             k.tDus = Math.Max(tV + .1f, Math.Min(g.tSayi, g.son)); k.dus = g.top(k.tDus);
-            // Yan: oyuncunun karşı yanı (kamera uzak kalır, sahne derinleşir); ortadayken raket kolunun yanı (+x: sağ elli, raket öne açık).
+            // Yan: oyuncunun karşı yanı (kamera uzak kalır, sahne derinleşir); ortadayken raket kolunun yanı (+x: sağ elli, −x: solak; raket öne açık).
             k.yan = yan;
             Func<float, V[]> fa = t => (g.rakipAyak != null ? g.rakipAyak(t) : null) ?? HazirAyak(k.rakip(t)); k.ayak = new[] { fa(k.tDus), fa(k.tDus + SONRA / 2), fa(k.tDus + SONRA) };
             float s = k.yan, once;
