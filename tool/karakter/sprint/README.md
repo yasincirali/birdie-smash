@@ -93,3 +93,13 @@ python3 -I tool/karakter/sprint/kol_dikis.py <MODEL.fbx> /tmp/sp/MODEL.fbx /tmp/
   kopyası gömlek ucuna iki yüzlü kumaş üçgenlerle bağlanır; kol aşağıdayken kolluğun içinde kalır, beden başına en çok 192 üçgen.
 - Dosya Blender'dan geçmez: klipler, kemikler, şekil anahtarları ve diğer ağlar bayt bayt aynı kalır. Gövde FBX'ini yazan başka bir iş (yüz, ağız, göz) bundan sonra
   girerse betik onun çıktısında yeniden çalışabilir; aynı dosyada iki kez çalıştırılmaz.
+
+## Güçlü ve Uzun yüz zinciri (2026-12-24)
+Sırayla, her adım öncekinin çıktısında: `kapak.py` → `agiz_insan.py` → `goz_insan.py` → `bogaz.py` (yalnız Güçlü) → `kol_dikis.py` → `sac_sakak.py` → `yanak_sis.py`.
+```bash
+python3 -I tool/karakter/sprint/sac_sakak.py <giriş.fbx> oy_govde__govde <çıktı.fbx> /tmp/sac.json     # saçların alt kenarı kafaya oturur
+python3 -I tool/karakter/sprint/yanak_sis.py <giriş.fbx> guclu|uzun <çıktı.fbx> /tmp/yanak.json          # yanak şişirme yuvarlak tümsek
+```
+- `goz_insan.py` kırpma ve kısık göz karelerini yeniden zamanlar: kapak kenarı bademin görünen üst/alt kenarından iner (%25'te açıklığın dörtte biri).
+- `goz_insan.py` Blender'dan geçtiği için sonraki adımlardan geçmiş dosyaya farkı `aktar.py <taban.fbx> <goz çıktısı> <öteki.fbx> <çıktı.fbx>` taşır (yalnız köşe ve şekil anahtarı).
+- `sac_sakak.py` ve `yanak_sis.py` Blender'dan geçmez: yalnız saç köşeleri ve `yanak_sis` anahtarının farkları yazılır.
