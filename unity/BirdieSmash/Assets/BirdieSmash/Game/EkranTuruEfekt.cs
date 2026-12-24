@@ -20,14 +20,14 @@ namespace BirdieSmash.Game
     {
         public static float HudDt;   // > 0 ise Hud'un saati de sabit adımla akar (flaş ve sayı yazısı gerçek süresinde görünsün)
         const int EF_FX = 30, EF_FIGUR = 29; const BindingFlags EF_OZEL = BindingFlags.Instance | BindingFlags.NonPublic;
-        class EfDeneme { public string ad, besle, op; public SwipeInput sw; public int kare = 46; public bool sayi, plaka, imza, sicra, yer, file, servis, tekrar; }
+        class EfDeneme { public string ad, besle, op; public SwipeInput sw; public int kare = 46; public bool sayi, plaka, imza, sicra, yer, file, servis, tekrar, online; }
         static SwipeInput EfSw(float dy, float hiz, float dist, float dx = 0, bool kavis = false) { return new SwipeInput { dx = dx, dy = dy, speed = hiz, dist = dist, R = 40, side = 1, curved = kavis, kavis = kavis ? 1 : 0 }; }
         static readonly EfDeneme[] EF_SALON = {
             new EfDeneme { ad = "servis", servis = true, kare = 40 },
             new EfDeneme { ad = "clear", besle = "ust", sw = EfSw(-150, 1.2f, 24), plaka = true },
             new EfDeneme { ad = "tamorta", besle = "ust", sw = EfSw(-150, 1.2f, 3) },
             new EfDeneme { ad = "drop", besle = "ust", sw = EfSw(-90, .5f, 24) },
-            new EfDeneme { ad = "drive", besle = "duz", sw = EfSw(-150, 1.5f, 24), plaka = true },
+            new EfDeneme { ad = "drive", besle = "duz", sw = EfSw(-150, 2.2f, 24), plaka = true },
             new EfDeneme { ad = "file", besle = "file", sw = EfSw(-90, .5f, 24) },
             new EfDeneme { ad = "kill", besle = "yuksek_file", sw = EfSw(-150, 2.2f, 24), sayi = true, kare = 60 },
             new EfDeneme { ad = "blok", besle = "smac", sw = EfSw(60, .8f, 24) },
@@ -37,7 +37,8 @@ namespace BirdieSmash.Game
             new EfDeneme { ad = "rakip_clear", op = "clear" },
             new EfDeneme { ad = "rakip_imza", op = "smash", imza = true },
             new EfDeneme { ad = "rakip_sayi", yer = true, plaka = true, kare = 60 },
-            new EfDeneme { ad = "fileye", file = true, kare = 40 } };
+            new EfDeneme { ad = "fileye", file = true, kare = 40 },
+            new EfDeneme { ad = "online_smac", besle = "ust", sw = EfSw(-200, 2.3f, 24), online = true }, new EfDeneme { ad = "online_rakip", op = "paket", online = true } };
         static readonly string[] EF_KISA = { "tamorta", "drive", "smac", "rakip_smac", "rakip_sayi" };
         readonly StringBuilder efMeta = new StringBuilder(); int efKare; EfDeneme efD; string efAd;
 
@@ -104,7 +105,8 @@ namespace BirdieSmash.Game
             M.s = null; M.icpt = null; M.between = false; M.matchDone = false; M.sc[0] = 3; M.sc[1] = 2; M.wait = 999; M.freeze = 0; root.fx.Temizle(); yield return Bekle(75);
             M.s = null; M.between = false; M.wait = 999; M.energy = d.sicra ? 1 : .2f; M.me.nefes = M.op.nefes = 1; M.me.stun = M.op.stun = 0; M.flow = false;
             M.me.x = O; M.me.y = N + 3.4f; M.op.x = O; M.op.y = N - 3.4f; M.me.tx = float.NaN; M.me.vx = M.me.vy = 0; M.events.Clear(); yield return Bekle(12);
-            var rk = Rakip(); int ben0 = M.me.tmN, op0 = M.op.tmN; bool vurdu = false; float basla = 0; Shuttle top = null;
+            if (d.online) M.uzak = new UzakBag { gecikme = .08f };   // online maç: rakibin vuruşu gerçek paketten (yaz, oku, aynala) gelir
+            var rk = Rakip(); bool paketGitti = false; int ben0 = M.me.tmN, op0 = M.op.tmN; bool vurdu = false; float basla = 0; Shuttle top = null;
             if (d.servis) { M.server = "me"; M.wait = 0; typeof(Match).GetMethod("SetupServe", EF_OZEL).Invoke(M, null); yield return Bekle(20); vurdu = M.SwipeServe(0, -60, .6f); basla = 0; if (!vurdu) rap.AppendLine(efAd + ": servis olmadı"); }
             else if (d.besle != null)
             {
@@ -118,6 +120,10 @@ namespace BirdieSmash.Game
                 }
                 ben0 = M.me.tmN; var I = M.icpt; if (I == null || I.who != "me") { rap.AppendLine(efAd + ": oyuncunun planı yok"); yield break; }
                 M.me.x = I.x - .45f; M.me.y = I.y + (I.overhead ? .15f : .35f); basla = I.t - .1f;
+            }
+            else if (d.op == "paket")
+            {
+                EfUcur(M, "me", "clear", O, N + 4.6f, 1.2f, O - .3f, N - 5.0f, true, .95f); op0 = M.op.tmN; M.op.x = O + .1f; M.op.y = N - 4.6f; basla = M.s.landPred != null ? M.s.landPred.t - .55f : .7f;
             }
             else if (d.op != null)
             {
@@ -136,6 +142,11 @@ namespace BirdieSmash.Game
                     vurdu = M.SwipeShot(d.sw); if (!vurdu) { Reach R; rap.AppendLine(efAd + ": vuruş kabul edilmedi · erişim " + M.ReachInfo(out R) + " z " + top.z.ToString("F2")); break; }
                     rap.AppendLine(efAd + ": " + M.sonTip + " · " + M.sonQ + " · z " + M.me.tmZ.ToString("F2") + " · klip " + M.me.clip);
                 }
+                if (d.op == "paket" && !paketGitti && M.s == top && top.y < N - 3.8f && top.z < 2.8f)
+                {
+                    float pvx, pvy, pvz; Shuttle.Aim(top.x, top.y, top.z, O + .3f, N + 4.4f, false, 50, out pvx, out pvy, out pvz); paketGitti = true;
+                    M.uzak.Al(new UzakPaket { tur = PaketTur.Vurus, sira = M.rally + 1, hx = Court.CW - top.x, hy = Court.L - top.y, hz = top.z, vx = -pvx, vy = -pvy, vz = pvz, tip = "smash", vurus = "smash", q = "good" }.Yaz());
+                }
                 if (d.op != null && M.op.tmN != op0 && !vurdu) { vurdu = true; if (rk != null) rk.TestImza = null; rap.AppendLine(efAd + ": " + (M.s != null ? M.s.type : "-") + " · z " + M.op.tmZ.ToString("F2") + " · klip " + M.op.clip); }
                 if (d.sayi && vurdu) { M.op.x = O + (M.s != null && M.s.landPred != null && M.s.landPred.x > O ? -2.2f : 2.2f); M.op.y = N - 5.4f; M.op.stun = 1; if (M.icpt != null && M.icpt.who == "op") M.icpt.leave = true; }
                 if (d.yer && !M.between) { M.me.x = O - 2.2f; M.me.y = N + 5.6f; M.me.tx = float.NaN; }
@@ -143,6 +154,7 @@ namespace BirdieSmash.Game
                 if (M.s != null && M.s == top && top.t < basla) continue;
                 n++; yield return EfektKare(M, plaka);
             }
+            M.uzak = null; if (d.op == "paket") rap.AppendLine(efAd + ": paket " + (paketGitti ? "gitti" : "GİTMEDİ") + " · vuruş " + (vurdu ? "uygulandı" : "UYGULANMADI"));
             if (rk != null) rk.TestImza = null; if (plaka) foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem) EfKatman(pv.transform, 0);
             rap.AppendLine(efAd + " · " + n + " kare · " + (Time.realtimeSinceStartup - t0).ToString("F0") + " sn");
             if (d.tekrar && tam)
