@@ -1087,7 +1087,7 @@ namespace BirdieSmash.Game
         readonly Vector3[] kuyP = new Vector3[12]; readonly float[] kuyT = new float[12]; int kuyN; Shuttle kuyTop;
         void Kuyruk(Match M)
         {
-            var s = M.s; if (s == null || s.from != "me" || M.Dril != null || s.dead) { kuyTop = null; return; }
+            var s = M.s; if (s == null || s.from != "me" || M.Dril != null || s.dead || !AntIz.Cizilir(M)) { kuyTop = null; return; }
             if (s != kuyTop) { kuyTop = s; kuyN = 0; }
             float now = Time.unscaledTime, a = now - gyT; if (a > .45f) return;
             if (Event.current.type == EventType.Repaint)
@@ -1187,7 +1187,7 @@ namespace BirdieSmash.Game
         readonly List<List<Vector3>> izler = new List<List<Vector3>>(); Shuttle izTop;
         void TopIzi(Match M)
         {
-            if (M.Dril == null) { izler.Clear(); izTop = null; return; }
+            if (M.Dril == null || !AntIz.acik) { izler.Clear(); izTop = null; return; }   // 2026-12-24 (yasin: "topun yeşil izi silinebilir olmalı"): kapalıyken yol tutulmaz da
             var s = M.s;
             if (Event.current.type == EventType.Repaint && s != null && s.from == "me" && s.z > 0)
             {
@@ -1636,6 +1636,9 @@ namespace BirdieSmash.Game
                 if (AnahtarDugme(new Rect(x + hw + hg, y, hw, bh), L.T("Müzik"), Ayar.muzik, s, (Ayar.ses ? 1 : .5f) * fa)) { Ayar.muzik = !Ayar.muzik; Ayar.KaydetSonra(); }
                 y += bh + gap;
             }
+            // 2026-12-24 (yasin: "Antrenman modunda, topun yeşil izi silinebilir olmalı"): yalnız antrenmanda, aynı anahtar, tam satır
+            // (skor olmadığı için blokta yeri var). Seçim Antrenman sayfasındaki "Top izi" ile ortak (Core/AntIz).
+            if (M.ogr != null) { if (AnahtarDugme(new Rect(x, y, w, bh), L.T("Top izi"), AntIz.acik, s, fa)) GameRoot.AntIzSec(!AntIz.acik); y += bh + gap; }
             // Kamera çipleri (2026-11-11 inceleme, fikir 21:05 #2): açı maçın hissini en çok değiştiren ayar, farkı görmek için
             // Ayarlar'a gidip maça dönmek gerekiyordu. Aynı üç seçenek ve anahtar (tuytop_kamera); seçili çip ✓ + turuncu çerçeve
             // (yalnız renk değil). Kadraj FitCamera'da duraklatmada da hemen yeniden çözülür; takip eğimi Devam'da kaldığı yerden.
@@ -1665,8 +1668,10 @@ namespace BirdieSmash.Game
                 else { bastanOnayT = Time.unscaledTime; Yerel.Hap("tick"); }
             }
             y += bh + gap;
-            if (ADugme(new Rect(x, y, w, bh), L.T("Ana menü"), fa)) root.AnaMenu();
+            PauseDip = y + bh; if (ADugme(new Rect(x, y, w, bh), L.T("Ana menü"), fa)) root.AnaMenu();
         }
+        public float PauseDip { get; private set; }   // ekran turu (EkranTuruAntIz): son düğmenin alt kenarı, piksel
+        public int TopIziNokta { get { return izler.Count > 0 ? izler[izler.Count - 1].Count : 0; } }
 
         // Duraklat önbelleği (2026-11-23 inceleme, fikir 17:06 #2, TAKILMA YOK): Pause her OnGUI olayında (Layout + Repaint +
         // dokunuş) bilgi satırını, büyük harfli düğme yazısını ve görev listesini (new List + ToArray) yeniden kuruyordu; duraklatta
@@ -1694,7 +1699,7 @@ namespace BirdieSmash.Game
             pzBhY = bst.CalcHeight(Ic(bas), w); pzSh = pzSkorA == null ? 0 : aSkor.CalcHeight(Ic(pzSkorA + pzSkorB), w); pzIh = aIpucu.CalcHeight(Ic(bilgi), w);
             pzImH = pzImza == null ? 0 : aIpucu.CalcHeight(Ic(pzImza), w);
             pzCt = UiKok.Buyuk(L.T("Maça devam et")); float cth = Sigdir(aCta, pzCt, w - 100 * s).CalcHeight(Ic(pzCt), w - 100 * s); pzCtaH = Mathf.Max(80 * s, cth + 22 * s);
-            float blok = pzBhY + 6 * s + pzSh + pzIh + 22 * s + pzCtaH + 12 * s + 4 * bh + 3 * gap, sig = H - top - bot - BH - 8 * s;
+            float blok = pzBhY + 6 * s + pzSh + pzIh + 22 * s + pzCtaH + 12 * s + 4 * bh + 3 * gap + (M.ogr != null ? bh + gap : 0), sig = H - top - bot - BH - 8 * s;
             // İmza satırı sığmazsa (büyük yazı, kısa ekran) düşer; görevler aşağıda kendi sığma döngüsüyle ondan önce düşer.
             if (pzImza != null) { if (blok + pzImH > sig) { pzImza = null; pzImH = 0; } else blok += pzImH; }
             // Bu maçın görevleri (2026-11-07 inceleme, fikir 20:09 #4): maç içinde yalnız 3 nokta görünüyor; duraklatan oyuncu
