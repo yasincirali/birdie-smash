@@ -33,6 +33,8 @@ namespace BirdieSmash.Game
         IEnumerator CeneTuru()
         {
             foreach (var x in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!x.hakem && x.transform.parent == root.transform) x.gameObject.SetActive(false);
+            yield return CeneDok(Kit.W(Court.MID, Court.NET + 3f, 0)); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
+#pragma warning disable 162
             Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0);
             foreach (var tip in new[] { "guclu", "atlet" }) for (int koyu = 0; koyu < (tip == "guclu" ? 4 : 1); koyu++)
             {
@@ -49,6 +51,36 @@ namespace BirdieSmash.Game
                 Destroy(g); yield return null;
             }
         }
+
+        IEnumerator CeneDok(Vector3 pos)
+        {
+            var o = new System.Text.StringBuilder(); var ci = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (int kn in new[] { 4, 2 })
+            {
+                QualitySettings.skinWeights = kn == 4 ? SkinWeights.FourBones : SkinWeights.TwoBones;
+                var g = new GameObject("cene_vitrin"); var pv = PlayerView.Build(g.transform, "oyuncak", true, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = "guclu" }); yield return null;
+                pv.ShowPoz(pos, 0, "smash", .55f); yield return null; yield return null; Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr)) { yp = pos + Vector3.up * 1.4f; yr = .12f; }
+                float k = Mathf.Clamp(yr / .12f, .8f, 2.2f); var yk = pv.YuzKok; Vector3 on = yk != null ? yk.forward : Vector3.forward; on.y = 0; on.Normalize(); Vector3 hd = yp + Vector3.down * .13f * k, of = (on * .75f + Vector3.down * .22f) * k;
+                o.AppendLine("KEMIK " + kn + " hedef " + hd.ToString("F5") + " ofset " + of.ToString("F5"));
+                var hep = g.GetComponentsInChildren<Renderer>(false); foreach (var r in hep) if (r.enabled) { var s = r as SkinnedMeshRenderer; var m = s != null ? s.sharedMesh : r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null; o.AppendLine("CIZ " + r.name + " | " + (m != null ? m.name + " " + m.vertexCount + " alt " + m.subMeshCount + " sekil " + m.blendShapeCount : "-") + " | " + r.bounds.center.ToString("F3") + r.bounds.size.ToString("F3") + " | " + string.Join(",", System.Array.ConvertAll(r.sharedMaterials, q => q != null ? q.name + ":" + q.renderQueue : "yok")) + " kal " + (s != null ? s.quality.ToString() : "")); }
+                foreach (var r in hep)
+                {
+                    var s = r as SkinnedMeshRenderer; if (s == null || s.sharedMesh == null || !(s.name.StartsWith("oy_govde") || s.name.StartsWith("sp_tisort"))) continue;
+                    o.AppendLine("AG " + s.name + " " + s.sharedMesh.vertexCount); foreach (var b in s.bones) { o.Append("B " + (b != null ? b.name : "-")); if (b != null) for (int i = 0; i < 12; i++) o.Append(' ').Append(b.localToWorldMatrix[i % 3 * 1 + i / 3 * 4].ToString("G7", ci)); o.AppendLine(); }
+                    for (int i = 0; i < s.sharedMesh.blendShapeCount; i++) if (s.GetBlendShapeWeight(i) != 0) o.AppendLine("SEKIL " + s.sharedMesh.GetBlendShapeName(i) + " " + s.GetBlendShapeWeight(i).ToString("F2", ci));
+                    var bm = new Mesh(); s.BakeMesh(bm, true); var W = Matrix4x4.TRS(s.transform.position, s.transform.rotation, Vector3.one); foreach (var v in bm.vertices) { var w = W.MultiplyPoint3x4(v); o.AppendLine("V " + w.x.ToString("G7", ci) + " " + w.y.ToString("G7", ci) + " " + w.z.ToString("G7", ci)); }
+                    foreach (var v in bm.normals) { var w = W.MultiplyVector(v); o.AppendLine("N " + w.x.ToString("F4", ci) + " " + w.y.ToString("F4", ci) + " " + w.z.ToString("F4", ci)); }
+                    var t = bm.triangles; o.AppendLine("U " + string.Join(" ", t)); Destroy(bm);
+                }
+                yield return YakinNokta("dok" + kn + "_hepsi", hd, of, 480, 480);
+                foreach (var r in hep) if (r.enabled && r.GetComponent<SkinnedMeshRenderer>() != null && r.bounds.Intersects(new Bounds(hd, Vector3.one * .5f)))
+                { var ac = new System.Collections.Generic.List<Renderer>(); foreach (var q in hep) if (q != r && q.enabled) { q.enabled = false; ac.Add(q); } yield return YakinNokta("dok" + kn + "_" + r.name, hd, of, 480, 480); foreach (var q in ac) q.enabled = true; }
+                var ko = GolgeKapat(true); yield return YakinNokta("dok" + kn + "_golgesiz", hd, of, 480, 480); GolgeKapat(ko);
+                Destroy(g); yield return null; yield return null;
+            }
+            File.WriteAllText(Path.Combine(dir, "dok.txt"), o.ToString());
+        }
+        static ShadowQuality eskiGolge; static bool GolgeKapat(bool kapat) { if (kapat) { eskiGolge = QualitySettings.shadows; QualitySettings.shadows = ShadowQuality.Disable; } else QualitySettings.shadows = eskiGolge; return false; }
 
         IEnumerator AnatomiFigur(string ad, string mdl, string tip, Color? ten, string ayak, bool tam)
         {
