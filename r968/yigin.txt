@@ -1,0 +1,583 @@
+[New LWP 14972]
+[New LWP 14971]
+[New LWP 14965]
+[New LWP 14963]
+[New LWP 14962]
+[New LWP 14945]
+[New LWP 14944]
+[New LWP 14943]
+[New LWP 14942]
+[New LWP 14940]
+[New LWP 14939]
+[New LWP 14938]
+[New LWP 14937]
+[New LWP 14936]
+[New LWP 14935]
+[New LWP 14934]
+[New LWP 14933]
+[New LWP 14932]
+[New LWP 14931]
+[New LWP 14930]
+[New LWP 14929]
+[New LWP 14928]
+[New LWP 14927]
+[New LWP 14926]
+[New LWP 14925]
+[New LWP 14924]
+[New LWP 14923]
+[New LWP 14922]
+[New LWP 14921]
+[New LWP 14920]
+[New LWP 14919]
+[New LWP 14918]
+[New LWP 14917]
+[New LWP 14916]
+[New LWP 14915]
+[New LWP 14914]
+[New LWP 14913]
+[New LWP 14912]
+[New LWP 14911]
+[New LWP 14910]
+[New LWP 14909]
+[New LWP 14908]
+[New LWP 14907]
+[New LWP 14906]
+[New LWP 14905]
+[New LWP 14903]
+[New LWP 14902]
+[New LWP 14901]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 49 (Thread 0x7fdb721ff6c0 (LWP 14901) "AssetGarbageCol"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb738ef9e0 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 48 (Thread 0x7fdb711fe6c0 (LWP 14902) "AssetGarbageCol"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb738ef9e0 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 47 (Thread 0x7fdadffff6c0 (LWP 14903) "AssetGarbageCol"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb738ef9e0 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 46 (Thread 0x7fdadeffe6c0 (LWP 14905) "SDLTimer"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722b4758 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb74a339f9 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007fdb74a33760 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#6  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#7  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 45 (Thread 0x7fdadcdff6c0 (LWP 14906) "Finalizer"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722b4758 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdadd63975c in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#5  0x00007fdadd602f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#6  0x00007fdadd602ded in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#7  0x00007fdadd67bfc0 in GC_inner_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007fdadd67bc51 in GC_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#9  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#10 0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 44 (Thread 0x7fdad7fff6c0 (LWP 14907) "Job.Worker 0"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 43 (Thread 0x7fdad6ffe6c0 (LWP 14908) "Job.Worker 1"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 42 (Thread 0x7fdad5ffd6c0 (LWP 14909) "Job.Worker 2"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 41 (Thread 0x7fdad4ffc6c0 (LWP 14910) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 40 (Thread 0x7fdad3ffb6c0 (LWP 14911) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 39 (Thread 0x7fdad2ffa6c0 (LWP 14912) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 38 (Thread 0x7fdad1ff96c0 (LWP 14913) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 37 (Thread 0x7fdad0ff86c0 (LWP 14914) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 36 (Thread 0x7fdacfff76c0 (LWP 14915) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 35 (Thread 0x7fdaceff66c0 (LWP 14916) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 34 (Thread 0x7fdacdff56c0 (LWP 14917) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 33 (Thread 0x7fdaccff46c0 (LWP 14918) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 32 (Thread 0x7fdacbff36c0 (LWP 14919) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 31 (Thread 0x7fdacaff26c0 (LWP 14920) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 30 (Thread 0x7fdac9ff16c0 (LWP 14921) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 29 (Thread 0x7fdac8ff06c0 (LWP 14922) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 28 (Thread 0x7fdac7fef6c0 (LWP 14923) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 27 (Thread 0x7fdac6fee6c0 (LWP 14924) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 26 (Thread 0x7fdac5fed6c0 (LWP 14925) "Background Job."):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73892f72 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73895978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 25 (Thread 0x7fdac4fec6c0 (LWP 14926) "BatchDeleteObje"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb739b23c7 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb738c7823 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 24 (Thread 0x7fdac3feb6c0 (LWP 14927) "Loading.AsyncRe"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb736cd130 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 23 (Thread 0x7fdab57ff6c0 (LWP 14928) "llvmpipe-0"):
+#0  0x00007fda8048ecd4 in ?? ()
+#1  0x0cc00cc00cc00cc0 in ?? ()
+#2  0x0cc00cc00cc00cc0 in ?? ()
+#3  0x3f8000003f800000 in ?? ()
+#4  0x3f8000003f800000 in ?? ()
+#5  0x00ff00ff00ff00ff in ?? ()
+#6  0x00ff00ff00ff00ff in ?? ()
+#7  0x3f8000003f800000 in ?? ()
+#8  0x3f8000003f800000 in ?? ()
+#9  0x0055005500550055 in ?? ()
+#10 0x0055005500550055 in ?? ()
+#11 0x0000000000000000 in ?? ()
+
+Thread 22 (Thread 0x7fdab47fe6c0 (LWP 14929) "llvmpipe-1"):
+#0  0x00007fda89aad0da in ?? ()
+#1  0x3f77f7f93f77f7f9 in ?? ()
+#2  0x3f77f7f93f5edee0 in ?? ()
+#3  0x3f8000003f800000 in ?? ()
+#4  0x3f8000003f800000 in ?? ()
+#5  0x3f8000003f800000 in ?? ()
+#6  0x3f8000003f800000 in ?? ()
+#7  0x0000000000000000 in ?? ()
+
+Thread 21 (Thread 0x7fdab37fd6c0 (LWP 14930) "llvmpipe-2"):
+#0  0x00007fda89aabe24 in ?? ()
+#1  0xbf7f6ef6bf7f6a15 in ?? ()
+#2  0x00007fd9cff9caf0 in ?? ()
+#3  0x00007fda89aa91a4 in ?? ()
+#4  0x0000000000000600 in ?? ()
+#5  0x000000003f800000 in ?? ()
+#6  0x0000000000000001 in ?? ()
+#7  0x00007fdab37fca90 in ?? ()
+#8  0x00007fda89aab2f8 in ?? ()
+#9  0xbf7f435cbf7f3d7c in ?? ()
+#10 0x3e3a2e8cbf7f3b73 in ?? ()
+#11 0x3f8000003e9e9e9f in ?? ()
+#12 0x000000003f38b8b9 in ?? ()
+#13 0x0000000000000000 in ?? ()
+
+Thread 20 (Thread 0x7fdab27fc6c0 (LWP 14931) "llvmpipe-3"):
+#0  0x00007fda89aaf6f0 in ?? ()
+#1  0x00007fda89aab2f8 in ?? ()
+#2  0xbf7f82aabf7f7f24 in ?? ()
+#3  0x00007fd9ca450948 in ?? ()
+#4  0x00007fda89aa91a4 in ?? ()
+#5  0x0000000000000600 in ?? ()
+#6  0x000000003f800000 in ?? ()
+#7  0x0000000000000001 in ?? ()
+#8  0x00007fdab27fba90 in ?? ()
+#9  0x00007fda89aab2f8 in ?? ()
+#10 0xbf7f8797bf7f87cc in ?? ()
+#11 0x3e3a2e8cbf7f8cb3 in ?? ()
+#12 0x3f8000003f800000 in ?? ()
+#13 0x000000003f800000 in ?? ()
+#14 0x40aa555b40aa4012 in ?? ()
+#15 0x40aa2de140aa18a2 in ?? ()
+#16 0x40aa7ffc40aa6aa9 in ?? ()
+#17 0x40aa586f40aa4325 in ?? ()
+#18 0x4320800043208000 in ?? ()
+#19 0x4321800043218000 in ?? ()
+#20 0x4320800043208000 in ?? ()
+#21 0x4321800043218000 in ?? ()
+#22 0x3e6237e200000000 in ?? ()
+#23 0x3e6237e23e6237e2 in ?? ()
+#24 0x3e6237e23e6237e2 in ?? ()
+
+Thread 19 (Thread 0x7fdab17fb6c0 (LWP 14932) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab207 in pthread_cond_wait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdac04f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#5  0x00007fdac0815dec in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#6  0x00007fdac04f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#7  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#8  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 18 (Thread 0x7fdaa3fff6c0 (LWP 14933) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab207 in pthread_cond_wait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdac04f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#5  0x00007fdac0815dec in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#6  0x00007fdac04f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#7  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#8  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 17 (Thread 0x7fdaa2ffe6c0 (LWP 14934) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab207 in pthread_cond_wait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdac04f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#5  0x00007fdac0815dec in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#6  0x00007fdac04f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#7  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#8  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 16 (Thread 0x7fdaa1ffd6c0 (LWP 14935) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab207 in pthread_cond_wait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdac04f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#5  0x00007fdac0815dec in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#6  0x00007fdac04f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#7  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#8  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 15 (Thread 0x7fda8bfff6c0 (LWP 14936) "BirdieS:disk$0"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab207 in pthread_cond_wait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdac04f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#5  0x00007fdac04ab39c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#6  0x00007fdac04f781c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#7  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#8  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 14 (Thread 0x7fda8affe6c0 (LWP 14937) "UnityGfxDeviceW"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab207 in pthread_cond_wait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdac04f78dd in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#5  0x00007fdac0816a8b in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#6  0x00007fdac07ee6b9 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#7  0x00007fdac0817051 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#8  0x00007fdac081712c in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#9  0x00007fdac083a6c6 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#10 0x00007fdac0f3068f in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#11 0x00007fdac0f31564 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#12 0x00007fdac083c889 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#13 0x00007fdac02fd698 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#14 0x00007fdac02fe085 in ?? () from /usr/lib/x86_64-linux-gnu/libgallium-26.2.4-1ubuntu1~26.04.1.so
+#15 0x00007fdb73caddb9 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#16 0x00007fdb73cbc752 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#17 0x00007fdb7468d490 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#18 0x00007fdb74689ecf in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#19 0x00007fdb746967e0 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#20 0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#21 0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#22 0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 13 (Thread 0x7fdadc3ba6c0 (LWP 14938) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722f7d42 in clock_nanosleep () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb72307a07 in nanosleep () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb7233f1ba in usleep () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb72e4dbdc in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#6  0x00007fdb72e1a7d8 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#7  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#8  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 12 (Thread 0x7fdadc2b96c0 (LWP 14939) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722f7d42 in clock_nanosleep () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb72307a07 in nanosleep () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb7233f1ba in usleep () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb72e4dbdc in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#6  0x00007fdb72e1a7d8 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#7  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#8  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 11 (Thread 0x7fdab6aff6c0 (LWP 14940) "Loading.Preload"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73907ae9 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb739b0f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 10 (Thread 0x7fda8232a6c0 (LWP 14942) "BirdieBekci"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab4c2 in pthread_cond_timedwait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdadd64d303 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#5  0x00007fdadd65648c in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#6  0x00007fdadd5fc78d in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#7  0x00007fdadd5ac8f8 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00000000404bcc46 in ?? ()
+#9  0x00007fdab005ad80 in ?? ()
+#10 0x0000000000000000 in ?? ()
+
+Thread 9 (Thread 0x7fda568796c0 (LWP 14943) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab4c2 in pthread_cond_timedwait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdadd64d303 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#5  0x00007fdadd65648c in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#6  0x00007fdadd5fc78d in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#7  0x00007fdadd5ac8f8 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00000000404bcc46 in ?? ()
+#9  0x00007fda574e9840 in ?? ()
+#10 0x00007fda575bd5a0 in ?? ()
+#11 0x00007fda575bd5a0 in ?? ()
+#12 0x00007fda575bd5a0 in ?? ()
+#13 0x0000000000002710 in ?? ()
+#14 0x00007fd9d8002140 in ?? ()
+#15 0x00007fda56878990 in ?? ()
+#16 0x00007fda56878840 in ?? ()
+#17 0x00007fda80801f90 in ?? ()
+#18 0x00000000404bcb2c in ?? ()
+#19 0x000000000000000e in ?? ()
+#20 0x000000004064cff4 in ?? ()
+#21 0x00007fda806559a0 in ?? ()
+#22 0x00000000406b2e1c in ?? ()
+#23 0x00007fda57472bd0 in ?? ()
+#24 0x00007fdadd63db89 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+
+Thread 8 (Thread 0x7fda83c626c0 (LWP 14944) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722b4758 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb72e4df8b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007fdb72e1a781 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#6  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#7  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 7 (Thread 0x7fdabfcee6c0 (LWP 14945) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722f7d42 in clock_nanosleep () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb72307a07 in nanosleep () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdb7233f1ba in usleep () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#5  0x00007fdb72e4dbdc in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#6  0x00007fdb72e1a7d8 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#7  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#8  0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 6 (Thread 0x7fda55fff6c0 (LWP 14962) "Timer-Scheduler"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab207 in pthread_cond_wait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdadd64d31f in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#5  0x00007fdadd60c0d4 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#6  0x00007fdadd60bf55 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#7  0x00007fdadd60c150 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007fdadd5fd738 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#9  0x00007fdadd5ad16f in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#10 0x0000000040a76c38 in ?? ()
+#11 0x00007fda80814180 in ?? ()
+#12 0x00007fda56655c60 in ?? ()
+#13 0x0000000000000000 in ?? ()
+
+Thread 5 (Thread 0x7fda55dfe6c0 (LWP 14963) "BirdieSmash"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722ab4c2 in pthread_cond_timedwait () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdadd64d303 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#5  0x00007fdadd65648c in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#6  0x00007fdadd5646e1 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#7  0x00007fdadd602f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007fdadd602ded in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#9  0x00007fdadd67bfc0 in GC_inner_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#10 0x00007fdadd67bc51 in GC_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#11 0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#12 0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 4 (Thread 0x7fda516c66c0 (LWP 14965) "Thread Pool Wor"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722b453b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdadd564deb in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#5  0x00007fdadd602f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#6  0x00007fdadd602ded in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#7  0x00007fdadd67bfc0 in GC_inner_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007fdadd67bc51 in GC_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#9  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#10 0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 3 (Thread 0x7fda50cc16c0 (LWP 14971) "Thread Pool Wor"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a83bc in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb722a8797 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdb722b453b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007fdadd564deb in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#5  0x00007fdadd602f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#6  0x00007fdadd602ded in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#7  0x00007fdadd67bfc0 in GC_inner_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007fdadd67bc51 in GC_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#9  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#10 0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 2 (Thread 0x7fda50ac06c0 (LWP 14972) "Thread Pool I/O"):
+#0  0x00007fdb722b4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb722a844c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007fdb7233027e in poll () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007fdadd606f54 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#4  0x00007fdadd606978 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#5  0x00007fdadd602f2b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#6  0x00007fdadd602ded in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#7  0x00007fdadd67bfc0 in GC_inner_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007fdadd67bc51 in GC_start_routine () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#9  0x00007fdb722abf2b in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#10 0x00007fdb7233f65c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 1 (Thread 0x7fdb74cca3c0 (LWP 14899) "BirdieSmash"):
+#0  0x00007fdb7233cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fdb73c4ba62 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#2  0x00007fdb73c3bd1f in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#3  0x00007fdb735f953f in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#4  0x00007fdb738fdfa7 in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#5  0x00007fdb738d694b in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#6  0x00007fdb738d698a in ?? () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#7  0x00007fdb73ba7af5 in PlayerMain(int, char**) () from /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/UnityPlayer.so
+#8  0x00007fdb7222a8c1 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#9  0x00007fdb7222a9d8 in __libc_start_main () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#10 0x0000000000201029 in _start ()
+[Inferior 1 (process 14899) detached]
