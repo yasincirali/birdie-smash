@@ -128,6 +128,8 @@ namespace BirdieSmash.Game
                 string hgk = hd.kat, hgi = hd.id;
                 hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
                 Erisim.Etiket(hs, hy0 + ", " + L.T("hedefe git"), "dugme");
+                // 2026-12-24 "Eksiği tamamla" (ReklamYerleri.cs): eksik EKSIK_ESIK'ten azsa hedef satırının altında.
+                var eb = EksikDugme(eksik, DukkanYenile); if (eb != null) { eb.style.marginTop = 8; ust.Add(eb); }
             }
             // 2026-12-01 inceleme (fikir 17:06 #1): Tüy hedefe yettiğinde dükkân hedeften hiç söz etmiyordu (alım notu yalnız eşiği o
             // alım geçtiyse); maçla biriktirip gelen oyuncu eşyayı kendisi arıyordu. Aynı satır ✓ ile "hazır", dokununca hedefin sayfası.
@@ -170,6 +172,7 @@ namespace BirdieSmash.Game
                 if (simdiAl) c.Add(Dugme(L.T("Şimdi al") + "  ›", () => { dukkanHedefHazir = false; dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(shk, shi); }, "dugme--birincil"));
             };
             if (notYer == "ust") notEkle();
+            DukkanReklamKart(c);   // 2026-12-24 "Bedava Tüy" (ReklamYerleri.cs): paketlerin üstünde, yalnız reklam yüklüyken
 
             var m = Magaza.O;
             bool yukleniyor = m.durum == Magaza.Durum.Yukleniyor || m.durum == Magaza.Durum.Kapali, hata = m.durum == Magaza.Durum.Hata;
