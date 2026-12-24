@@ -136,7 +136,7 @@ namespace BirdieSmash.Game
         // ---- kare başı: ayırma yok ----
         void Update()
         {
-            if (root == null) return; if (!kuruldu) { if (doc != null && doc.rootVisualElement != null) Iskelet(); return; }
+            CopIz.N("UiKok.Update"); if (root == null) return; if (!kuruldu) { if (doc != null && doc.rootVisualElement != null) Iskelet(); return; }
             DokunusIzle();
             bool gor = root.ekran == Ekran.Menu;
             if (gor != sonGorunur)

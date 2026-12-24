@@ -1428,14 +1428,14 @@ namespace BirdieSmash.Game
         // (BekleyenKayit → Ayar.Kaydet, aynı Save) devredilir; menüde ve dükkân alımında bugünkü gibi aynı karenin sonunda.
         void LateUpdate()
         {
-            Cokme.asama = 5;
+            CopIz.N("GameRoot.LateUpdate"); Cokme.asama = 5;
             if (!Ayar.DiskKirli) return;
             if ((ekran == Ekran.Oyun && !paused) || (ekran == Ekran.Bitti && Time.unscaledTime < kayitErteleT && !hud.PerdeKapali)) { kaydetBekle = true; return; }
             Ayar.DiskKirli = false; PlayerPrefs.Save();
         }
         void Update()
         {
-            FitCamera(); Cokme.Tik(this);
+            CopIz.N("GameRoot.Update"); FitCamera(); Cokme.Tik(this);
             float dt = EkranTuru.Acik && EkranTuru.SabitDt > 0 ? EkranTuru.SabitDt : Mathf.Min(.05f, Time.unscaledDeltaTime);
             // Uzun takılmadan sonra duraklat (2026-12-07, yasin'in kaydı: maçta bir kare 10 sn sürdü, sonra oyun kendiliğinden sürdü).
             // dt .05'e kırpıldığı için top sıçramaz ama oyuncunun parmağı ve dikkati o sırada gitmiş olur; 1 sn'yi aşan karede ralli
@@ -1454,7 +1454,7 @@ namespace BirdieSmash.Game
             if ((kaydetBekle || Basarim.Bekliyor) && !sevincte && (ekran != Ekran.Oyun || paused || match == null || match.between && !match.matchDone && match.betweenT < .15f)) BekleyenKayit();
             if (ekran == Ekran.Oyun && !paused)
             {
-                TekrarBaslatKontrol();   // 2026-12-20 anlık tekrar: sayı arasının sonunda başlar, sürerken maç saati durur
+                CopIz.N("bas"); TekrarBaslatKontrol(); CopIz.N("TekrarBaslat");   // 2026-12-20 anlık tekrar: sayı arasının sonunda başlar, sürerken maç saati durur
                 if (girisT > 0) girisT = Mathf.Max(0, girisT - dt);
                 if (rakipKartT > 0) rakipKartT = girisT > 0 ? Mathf.Max(1.2f, rakipKartT - dt) : rakipKartT - dt;   // girişte kart açık kalır
                 if (TekrarAktif) { if (YeniDokunus()) TekrarAtla(); }   // dokunuş tekrarı geçer (vuruş sayılmaz: TekrarBitir input.Reset)
@@ -1472,10 +1472,10 @@ namespace BirdieSmash.Game
                     if (mod != Mod.Online && geriT > 0 && geriT < GERI - .2f && YeniDokunus()) { geriT = 0; sfx.Tik(990); }
                     if (geriT <= 0) { geriT = 0; input.Reset(); }
                 }
-                else { DansTut(); ZaferAtla(); Cokme.asama = 7; ReadInput(); bool araIdi = match.between; Cokme.asama = 2; match.Update(dt); if (araIdi && !match.between) fx.IzSondur(); }   // servis kuruldu: düşüş izi servis yerinde asılı kalmasın (2026-11-13)
+                else { DansTut(); ZaferAtla(); Cokme.asama = 7; ReadInput(); bool araIdi = match.between; Cokme.asama = 2; CopIz.N("girdi"); match.Update(dt); CopIz.N("match.Update"); if (araIdi && !match.between) fx.IzSondur(); }   // servis kuruldu: düşüş izi servis yerinde asılı kalmasın (2026-11-13)
                 bool w = match.HitWindow(); if (w) pencereTop = match.s; if (w != pencere) { pencere = w; if (!Ayar.reduce) sfx.SuAlti(w); if (w) { sfx.Tik(); Yerel.Hap("tick"); } }   // vuruş penceresi: su altı
                 Gicirti(dt);
-                Cokme.asama = 3; foreach (var e in match.events) OnEvent(e); match.events.Clear();
+                Cokme.asama = 3; CopIz.N("pencere"); foreach (var e in match.events) { OnEvent(e); CopIz.N("olay " + e.kind + " " + e.who + " " + e.type + " k" + e.k, e.kind == Ev.Point); } match.events.Clear();
                 if (match.bestRally > Ayar.bestRally) { Ayar.bestRally = match.bestRally; kaydetBekle = true; }   // rekor ralli: tam kayıt sayı anında değil, ertelenen kayıtta (2026-11-12)
                 var o = match.ogr;
                 if (o != null && o.dril != null) { if (o.macaGec && !ogrKayit) { ogrKayit = true; DrilSonu(); } }   // görev: "Görev bitti" yazısından sonra sonuç ekranı, maça geçmez
@@ -1491,9 +1491,9 @@ namespace BirdieSmash.Game
             // Patron girişinde rakip sahaya yürürken op.Show yerine yürüyüş pozu (PatronYuru).
             if (!TekrarOynat(dt))
             {
-                me.Show(match.me, match, dt); if (PatronYuruyor) PatronYuru(dt); else op.Show(match.op, match, dt);
+                CopIz.N("mac sonu isi"); me.Show(match.me, match, dt); CopIz.N("me.Show"); if (PatronYuruyor) PatronYuru(dt); else op.Show(match.op, match, dt); CopIz.N("op.Show");
                 shuttle.Show(match, ekran == Ekran.Menu ? null : match.s, paused || geriT > 0 ? 0 : dt, previewOn && input.on && !input.hit, previewAt);
-                TekrarKaydet(dt);
+                CopIz.N("shuttle.Show"); TekrarKaydet(dt); CopIz.N("TekrarKaydet");
             }
             // Usta duruş işareti yazıyla da (P3): maçın ilk iki varışında "Yerindesin"; sonra yalnız ayak izinin dolması (sessiz HUD).
             if (ekran == Ekran.Oyun && !match.easy && match.ogr == null && yerN < 2 && match.s != null && match.s != yerTop && match.Yerinde()) { yerTop = match.s; yerN++; hud.Say(L.T("Yerindesin"), Kit.W(match.me.x, match.me.y, 1.6f), Kit.Hex("#d8ff5a")); }
@@ -1515,8 +1515,8 @@ namespace BirdieSmash.Game
                 }
                 enerjiDolu = dl;
             }
-            fx.Tick(match, paused || geriT > 0 ? 0 : dt, ekran == Ekran.Oyun);
-            SalonCanli(paused || geriT > 0 ? 0 : dt);
+            CopIz.N("yazilar"); fx.Tick(match, paused || geriT > 0 ? 0 : dt, ekran == Ekran.Oyun); CopIz.N("fx.Tick");
+            SalonCanli(paused || geriT > 0 ? 0 : dt); CopIz.N("Salon");
             if (akisR != null)
             {   // Akış sönüşü (2026-11-06 inceleme #4): bitiş de üç kanalda; çizgiler .3 sn'de söner, inen iki nota, tek tık. Kural Core'da aynı.
                 bool fl = match.flow; if (akisOnce && !fl && akisMac == match && ekran == Ekran.Oyun) { sfx.AkisSondu(); Yerel.Hap("tick"); akisSonT = Ayar.reduce ? 0 : AKIS_SON; }
@@ -1526,8 +1526,8 @@ namespace BirdieSmash.Game
                 else if (akisSonT > 0 && ekran == Ekran.Oyun) { if (!paused) akisSonT -= dt; akisR.enabled = true; akisR.material.color = new Color(1, .886f, .47f, .75f * Mathf.Clamp01(akisSonT / AKIS_SON)); }
                 else { akisSonT = 0; akisR.enabled = false; }
             }
-            KenarHareketi();
-            Hakemler();
+            CopIz.N("akis"); KenarHareketi(); CopIz.N("Kenar");
+            Hakemler(); CopIz.N("Hakemler");
             // Stüdyo incelemesi (2026-11-05, teknik sanat 1 ve 4): vuruş donması sürerken itme ve sarsıntı sönmez; eskiden 80 ms
             // donmada punch yarıya iniyor, temas anı "tok" okunmuyordu. Sarsıntı kare başı beyaz gürültü yerine zamana bağlı
             // Perlin (22 Hz) + küçük roll: 60 ve 120 Hz'de aynı görünür, titreşim değil darbe gibi okunur. Hareketi azaltta shake hiç kurulmaz.
@@ -1541,7 +1541,7 @@ namespace BirdieSmash.Game
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
             GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); float kkay = camK; bool cekimde = false;
             ZaferKamera(dt, ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde); UzakModel(cekimde);
-            cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay);
+            cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay); CopIz.N("GameRoot.Update sonu");
         }
 
         // ---- Canlı salon (2026-11-06 ek tur, yasin "10 yaratıcı fikir"; fikir 2, 3, 4) ----

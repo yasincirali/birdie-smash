@@ -181,7 +181,7 @@ namespace BirdieSmash.Game
         // açılışta tek karede ~30 tampon üretiliyor, tel gerginliği değişince ilk vuruşlar o karede sentezleniyordu.
         // Sıra boşalana kadar perde kapalı kalır (Hud: dönen tüy top + "Hazırlanıyor…").
         readonly Queue<System.Action> isitSira = new Queue<System.Action>(); public System.Func<bool> sakin;
-        public bool Hazir { get { return isitSira.Count == 0; } }
+        public int ArtKalan { get { return artSira.Count; } } public bool Hazir { get { return isitSira.Count == 0; } }
         public void Isit()
         {
             isitSira.Clear();   // tel/raket değişip yeniden istenirse sıra ikilenmesin
@@ -344,7 +344,7 @@ namespace BirdieSmash.Game
 
         AudioClip Bir(string k, System.Action<Synth> f, float sec)
         {
-            AudioClip c; if (cache.TryGetValue(k, out c)) return c; var s = new Synth(sec, seed++); f(s); c = s.Clip(k); cache[k] = c; return c;
+            AudioClip c; if (cache.TryGetValue(k, out c)) return c; CopIz.N("ses oncesi"); var s = new Synth(sec, seed++); f(s); c = s.Clip(k); cache[k] = c; CopIz.N("ses " + k + " " + sec, true); return c;
         }
         void Ton(float f, float d, string type, float v, float delay = 0) { src.PlayOneShot(TonKlip(f, d, type, v, delay)); }
         AudioClip TonKlip(float f, float d, string type, float v, float delay = 0) { return Bir("t" + f + d + type + v + delay, s => s.Tone(delay, f, d, type, v), d + delay + .05f); }
@@ -712,13 +712,13 @@ namespace BirdieSmash.Game
             AudioClip[] v; if (kayit.TryGetValue(ad, out v)) return v;
             var l = new List<AudioClip>(); var c = Resources.Load<AudioClip>("ses/" + ad); if (c != null) l.Add(c);
             for (int i = 1; i <= 8; i++) { var ci = Resources.Load<AudioClip>("ses/" + ad + "_" + i); if (ci == null) break; l.Add(ci); }
-            v = l.Count > 0 ? l.ToArray() : null; kayit[ad] = v; return v;
+            v = l.Count > 0 ? l.ToArray() : null; kayit[ad] = v; CopIz.N("kayit " + ad); return v;
         }
         bool Kayitli(string ad, float kaz = 1, AudioSource k = null) { var v = Kayit(ad); if (v == null) return false; (k ?? src).PlayOneShot(v[rnd.Next(v.Length)], Mathf.Min(1.5f, kaz)); return true; }
 
         void Update()
         {
-            IsitIsle();
+            CopIz.N("Sfx.Update"); IsitIsle(); CopIz.N("Sfx.IsitIsle");
             float dt = Time.unscaledDeltaTime; bool sessiz = !Ayar.ses;
             trb.volume = Ayar.SeyirciK;
             crowd.volume += ((sessiz ? 0 : crowdHedef * 3.5f * Ayar.SeyirciK) - crowd.volume) * (1 - Mathf.Exp(-dt / .4f));   // Web Audio setTargetAtTime(.4)

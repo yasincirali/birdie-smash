@@ -137,6 +137,13 @@ namespace BirdieSmash.Game
             yield return Resources.UnloadUnusedAssets(); System.GC.Collect(); yield return null; int doku = 0, agN = 0, mal = 0; foreach (var t in Resources.FindObjectsOfTypeAll<Texture>()) if (t != null) doku++; foreach (var t in Resources.FindObjectsOfTypeAll<Mesh>()) if (t != null) agN++; foreach (var t in Resources.FindObjectsOfTypeAll<Material>()) if (t != null) mal++;
             Hz("bellek." + ad + ".ayrilan", Profiler.GetTotalAllocatedMemoryLong() / 1048576.0, "MB"); Hz("bellek." + ad + ".islem", HzRss("VmRSS"), "MB"); Hz("bellek." + ad + ".mono", Profiler.GetMonoUsedSizeLong() / 1048576.0, "MB"); Hz("bellek." + ad + ".doku", doku, "adet"); Hz("bellek." + ad + ".ag", agN, "adet"); Hz("bellek." + ad + ".malzeme", mal, "adet"); HzYaz();
         }
+        // kor: sahne çizilmez (kareler hızlı geçer), oyun ve sesler aynı yürür. Toplam ve en büyük kare HzOlc ile aynı biçimde.
+        IEnumerator CopBekle(string ad, int n, bool kor)
+        {
+            CopIz.Pencere = "[" + ad + "]"; CopIz.Acik = true; CopIz.N("pencere basi"); int s0 = root.match != null ? root.match.sc[0] + root.match.sc[1] : 0; long en = 0; int enK = 0; long m0 = Profiler.GetMonoUsedSizeLong(); int c0 = System.GC.CollectionCount(0), gcN = c0;
+            for (int i = 0; i < n; i++) { if (kor) HzKor(); yield return null; CopIz.N("tur"); long m = Profiler.GetMonoUsedSizeLong(); int c = System.GC.CollectionCount(0); if (c == c0 && m - m0 > en) { en = m - m0; enK = Time.frameCount; } m0 = m; c0 = c; }
+            CopIz.Acik = false; rap.AppendLine("cop_bilgi " + ad + " en büyük kare " + en + " (kare " + enK + ") · sayı " + ((root.match != null ? root.match.sc[0] + root.match.sc[1] : 0) - s0) + " · GC " + (System.GC.CollectionCount(0) - gcN) + " · bekleyen ses " + root.sfx.ArtKalan); HzYaz();
+        }
         IEnumerator HizTuru()
         {
             Application.logMessageReceived += HzGunluk; var ui = root.ui; float t0 = Time.realtimeSinceStartup; pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
@@ -148,24 +155,16 @@ namespace BirdieSmash.Game
             Hz("olcek.bas", HzOlcek(), "ms");
             // Rakip tohumu cihazda rastgele üretilir: r728'de insan, r729'da maskot geldi, ralli ve Oyna üçgenleri karşılaştırılamadı. Sabit: ilk insan rakip.
             int rt0 = Rakipler.Tohum; for (int t = 1; t < 300; t++) { Rakipler.Tohum = t; var rk = PlayerView.Rakip(Match.KariyerRakip(Ayar.ilerleme.Siradaki()), Color.white); if (rk != null && rk.model == null) { rap.AppendLine("hiz_bilgi rakip tohumu " + t + " tip " + rk.tip + " saç " + rk.sacModel + " şapka " + rk.sapka + " sırt " + rk.sirt); break; } }
-            root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return PfSure(12); yield return HzBellek("menu");
-            adim = "sayfalar"; yield return HzSayfalar("ilk"); yield return PfSure(4); yield return HzSayfalar("ikinci"); yield return PfSure(6); adim = "oyna";
-            // Sahne dizisi rastgele ve saate bağlı: aynı kod koşudan koşuya 521 ile 534 bin arasında okunuyordu (r783, r792, r801). Tohum ve adım sabitlenir, 40 saniyelik sahne ortalanır.
-            root.ui.SekmeAc(Sekme.Soyunma); yield return Bekle(5); root.ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); { var af = root.afis; if (af != null) af.TaniDt = .2f; Random.InitState(4242); yield return HzOlc("oyna", 200); if (af != null) af.TaniDt = -1; } yield return HzYerlesim();
-            adim = "ralli"; Ayar.kariyerModu = true; GameRoot.TurTohum = 4242; Random.InitState(4242); SabitDt = .05f; Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return HzOlc("ralli", 90); Hz("olcek.ralli", HzOlcek(), "ms"); yield return Cek("hiz_ralli"); yield return HzBellek("ralli"); botAcik = false; root.AnaMenu(); SabitDt = 0; yield return Bekle(5);
-            var agir = new Dictionary<string, string>(); yield return HzUrunler(agir);
-            // En ağır takım: her bölümün en çok üçgenli ürünü birlikte, senin oyuncunda. Oyuncunun kurabileceği en kötü hâl.
-            adim = "agir"; string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ); Ayar.model = "oyuncak"; string ad = ""; foreach (var k in agir) { Ayar.KOZ[k.Key] = k.Value; ad += " " + k.Key + "=" + k.Value; } rap.AppendLine("hiz_bilgi en ağır takım" + ad); root.ModelDegisti();
-            SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (pv.isMe && pv.transform.parent == root.transform) Hz("agir.figur", HzFigur(pv), "adet"); yield return HzOlc("agir", 60); yield return Cek("hiz_agir"); yield return HzBellek("agir");
-            // Online'da rakip de aynı en ağır takımla gelebilir (kartından okunur): iki oyuncu birlikte.
-            adim = "agir2"; { var st = root.match.stil; var kart = new OyuncuKarti { ad = "hz", model = "oyuncak", solak = sol }; if (sol) root.match.op.el = -1; foreach (var k in agir) kart.gorunus[k.Key] = k.Value; var kart0 = st.kart; st.kart = kart; root.ModelDegisti(); st.kart = kart0; yield return Bekle(30); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.isMe && !pv.hakem && pv.transform.parent == root.transform) Hz("agir2.figur_rakip", HzFigur(pv), "adet"); yield return HzOlc("agir2", 60); yield return Cek("hiz_agir2"); }
-            // Sayı tekrarı (en yakın kameralar, dolu yakın tribün)
-            adim = "tekrar"; GameRoot.TekrarZorla = true; { float t1 = Time.realtimeSinceStartup; var gor = new HashSet<string>(); while (!root.TekrarAktif && Time.realtimeSinceStartup - t1 < 240) { TekrarAvi(gor); if (SabitDt == 0) SabitDt = 1f / 30; HzKor(); yield return null; } botVurus = .2f; }   // sayıyı beklerken sahne çizilmez: kareler hızlı geçer
-            // Beklerken adım saate bağlıydı ve yalnız ilk anın 20 karesi okunuyordu: iki sürüm ayrı sayının ayrı kamerasını ölçebiliyordu. Adım sabit, tekrarın tamamı ortalanır.
-            if (root.TekrarAktif) { SabitDt = .1f; yield return HzTekrar(); } else rap.AppendLine("hiz_bilgi tekrar 240 sn'de açılmadı"); GameRoot.TekrarZorla = false; SabitDt = .05f;
+            // GEÇİCİ TANI turu: aynı tohum ve sıra, sayfalar/ürün sayımı/çizim yok; her pencere uzun.
+            CopIz.Rap = rap; root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return PfSure(12); rap.AppendLine("cop_bilgi menü 12 sn sonra bekleyen ses " + root.sfx.ArtKalan); yield return CopBekle("oyna", 60, false);
+            rap.AppendLine("cop_bilgi maçtan önce bekleyen ses " + root.sfx.ArtKalan);
+            adim = "ralli"; Ayar.kariyerModu = true; GameRoot.TurTohum = 4242; Random.InitState(4242); SabitDt = .05f; Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return CopBekle("ralli", 700, true); botAcik = false; root.AnaMenu(); SabitDt = 0; yield return Bekle(5);
+            adim = "agir"; string m0 = Ayar.model; var koz0 = new Dictionary<string, string>(Ayar.KOZ); Ayar.model = "oyuncak"; foreach (var k in "tip=kadin sac_model=geriye sapka=noel_sapka yuz=noel_sakal biyik=krema_biyik sirt=ayi_pelerin kol=ag_kalkan bel=pullu_kusak ayak=paten".Split(' ')) { var q = k.Split('='); Ayar.KOZ[q[0]] = q[1]; } root.ModelDegisti(); var agir = new Dictionary<string, string>(Ayar.KOZ);
+            SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return CopBekle("agir isinma", 60, false); yield return CopBekle("agir", 60, false); yield return CopBekle("agir uzun", 500, true);
+            adim = "agir2"; { var st = root.match.stil; var kart = new OyuncuKarti { ad = "hz", model = "oyuncak", solak = sol }; foreach (var k in agir) kart.gorunus[k.Key] = k.Value; var kart0 = st.kart; st.kart = kart; root.ModelDegisti(); st.kart = kart0; yield return CopBekle("agir2 isinma", 30, false); yield return CopBekle("agir2", 60, false); yield return CopBekle("agir2 uzun", 500, true); }
+            // İkinci kez: ilk seferde kurulanlar önbellekte mi?
+            root.AnaMenu(); SabitDt = 0; yield return Bekle(5); SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return CopBekle("ikinci maç", 700, true);
             botAcik = false; Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value; Ayar.model = m0; root.ModelDegisti(); root.AnaMenu(); yield return Bekle(5);
-            // Sızıntı: maç aç, menüye dön. İkinci turdan son tura bellek ve nesne sayısı artmamalı (uzun oturumda çökmenin ilk nedeni bellek).
-            for (int d = 1; d <= 6; d++) { adim = "sizinti " + d; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(12); botAcik = false; root.AnaMenu(); yield return Bekle(6); if (d == 2 || d == 6) yield return HzBellek("tur" + d); }
             SabitDt = 0; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; Ayar.target = tg0; Hz("olcek.son", HzOlcek(), "ms"); Hz("bellek.tepe", HzRss("VmHWM"), "MB"); Hz("hata", hzHata, "adet"); Hz("tur_suresi", Time.realtimeSinceStartup - t0, "sn"); Application.logMessageReceived -= HzGunluk; foreach (var k in pfK) if (k.Valid) k.Dispose(); rap.AppendLine("hiz_bitti"); HzYaz();
         }
     }

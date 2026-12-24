@@ -2711,7 +2711,7 @@ namespace BirdieSmash.Game
         public Transform YuzKok { get { var y = mimik != null ? mimik.yuz : null; return y != null ? y.kok : null; } }   // ekran turu: kamera başın baktığı yöne göre döner
         public bool YuzZorla(float k, float ac, float yay) { var y = mimik != null ? mimik.yuz : null; if (y == null) return false; Aksesuar.YuzYenile(y); Aksesuar.YuzAyar(y, k, ac, yay); return true; }
 
-        void LateUpdate() { if (mimik != null && mimik.kok != null && Time.frameCount > mimKare + 1 && mimik.kok.gameObject.activeSelf) { mimik.kok.gameObject.SetActive(false); Aksesuar.MimikSifirla(mimik); } TopYigini(); EsyaKapat(); }
+        void LateUpdate() { CopIz.N("PlayerView.LateUpdate"); if (mimik != null && mimik.kok != null && Time.frameCount > mimKare + 1 && mimik.kok.gameObject.activeSelf) { mimik.kok.gameObject.SetActive(false); Aksesuar.MimikSifirla(mimik); } TopYigini(); EsyaKapat(); }
         // Şekil anahtarlı yüz (Sprint): sahne ve turlar için ifade. ad Aksesuar.KANAL'dan, w 0–1; yüz yoksa false.
         public bool Ifade(string ad, float w) { return Aksesuar.Ifade(mimik != null ? mimik.yuz : null, ad, w); }
         public void IfadeTemizle() { Aksesuar.IfadeTemizle(mimik != null ? mimik.yuz : null); }
