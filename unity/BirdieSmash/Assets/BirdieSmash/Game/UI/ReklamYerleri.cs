@@ -187,7 +187,7 @@ namespace BirdieSmash.Game
         }
         // Seviye anı (taban: anın önceki seviyesi) ve Seviye yolu (taban: bugünkü seviye) çağırır. Bekleyen yoksa ya da reklam
         // uygun değilse hiçbir şey eklemez. Bir izleme en eski bekleyen seviyenin ödülünü bir kez daha verir.
-        VisualElement SeviyeKatlaDugme(int taban, Action sonra)
+        VisualElement SeviyeKatlaDugme(int taban, Action sonra, bool kisa = false)
         {
             int sv = Ayar.gear.Seviye(); string k = SvKatlaKayit(taban); int lv = ReklamKatla.SeviyeBekleyen(k, sv);
             if (lv <= 0) return null;
@@ -195,13 +195,15 @@ namespace BirdieSmash.Game
             if (!YerUygun(OdulluReklam.Yer.Seviye, d, gun)) return null;
             int t = Gear.SvOdul(lv);
             VisualElement b = null;
-            b = Dugme(L.T("Sv {0} ödülünü katla", lv), () => RekGoster(() =>
+            // kisa: seviye anında tek satır (ödül satırı hemen üstünde, hangi ödül olduğu belli); Seviye yolu'nda seviyeyi söyler.
+            b = Dugme(kisa ? L.T("Reklam izle, +{0} Tüy", t) : L.T("Sv {0} ödülünü katla", lv), () => RekGoster(() =>
             {
                 string k2 = PlayerPrefs.GetString(ReklamKatla.SV_ANAHTAR, ""); if (ReklamKatla.SeviyeBekleyen(k2, Ayar.gear.Seviye()) != lv) return;
                 PlayerPrefs.SetString(ReklamKatla.SV_ANAHTAR, ReklamKatla.SeviyeKatlandi(k2, lv));
                 var d2 = GameRoot.RekDurum(); OdulluReklam.Izlendi(d2, GameRoot.RekGun(), OdulluReklam.Yer.Seviye); GameRoot.RekYaz(d2);
                 int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(t); RekTuyUcur(once, b);
-            }, sonra, OdulluReklam.Yer.Seviye), null, L.T("Reklam izle, +{0} Tüy", t), 14);
+            }, sonra, OdulluReklam.Yer.Seviye), kisa ? "kucuk-dugme" : null, kisa ? null : L.T("Reklam izle, +{0} Tüy", t), 14);
+            if (kisa) Erisim.Etiket(b, L.T("Sv {0} ödülünü katla", lv) + ", " + L.T("Reklam izle, +{0} Tüy", t), "dugme");
             return b;
         }
 

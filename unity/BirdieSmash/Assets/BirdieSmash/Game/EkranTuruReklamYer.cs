@@ -28,17 +28,17 @@ namespace BirdieSmash.Game
         {
             var k = ui.KokEleman; if (k == null) return; ScrollView son = null;
             k.Query<ScrollView>().ForEach(sv => { if (sv.resolvedStyle.display != DisplayStyle.None && sv.worldBound.height > 100) son = sv; });
-            if (son != null) son.scrollOffset = new Vector2(0, 99999);
+            if (son != null) son.scrollOffset = new Vector2(0, Mathf.Max(0, son.contentContainer.layout.height - son.contentViewport.layout.height));
         }
         IEnumerator ReklamYerTuru()
         {
             var ui = root != null ? root.ui : null; if (ui == null) { rap.AppendLine("reklam yerleri: menü yok"); yield break; }
             var g = Ayar.gear; var acik0 = new HashSet<string>(g.eko.acik); int tuy0 = g.eko.tuy, xp0 = g.eko.xp, w0 = Ayar.wins; var p0 = Ayar.ilerleme; string d0 = Ayar.dil;
             string rek0 = PlayerPrefs.GetString(OdulluReklam.ANAHTAR, ""), sv0 = PlayerPrefs.GetString(ReklamKatla.SV_ANAHTAR, ""), set0 = PlayerPrefs.GetString(ReklamKatla.SET_ANAHTAR, ""), hd0 = PlayerPrefs.GetString(Hedef.ANAHTAR, "");
-            int yw = Screen.width, yh = Screen.height; Ayar.antrenman = true; Ayar.wins = 10; PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR);
+            int yw = Screen.width, yh = Screen.height; Ayar.antrenman = true; Ayar.dil = "tr"; Ayar.wins = 10; PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR);
             // hedef: Sv 4'te açık, sahip olunmayan, fiyatı 300'den büyük ilk şapka; Tüy fiyattan 100 eksik (Eksiği tamamla görünür)
             string hk = Kozmetik.SAPKA, hi = null; int hf = 0;
-            foreach (var o in Kozmetik.Liste(hk)) if (o.sv <= 4 && o.fiyat >= 300 && !Kozmetik.Sahip(g, hk, o.id)) { hi = o.id; hf = o.fiyat; break; }
+            foreach (var kt in new[] { Kozmetik.SAPKA, Kozmetik.SAC, Kozmetik.YUZ, Kozmetik.SIRT, Kozmetik.SEVINC }) { foreach (var o in Kozmetik.Liste(kt)) if (o.sv <= 4 && o.fiyat >= 120 && !Kozmetik.Sahip(g, kt, o.id)) { hk = kt; hi = o.id; hf = o.fiyat; break; } if (hi != null) break; }
             rap.AppendLine("reklam yerleri · hedef " + hk + ":" + (hi ?? "yok") + " fiyat " + hf);
             // Koleksiyon: "kort" seti tamam ve ödülü alınmış (Ödülü katla görünür)
             foreach (var kat in Koleksiyon.SAYILAN) foreach (var o in Kozmetik.Liste(kat)) if (o.koleksiyon == "kort") g.eko.acik.Add(kat + ":" + o.id);
@@ -61,11 +61,11 @@ namespace BirdieSmash.Game
                     {
                         string on = "ry_" + durum + "_" + bw + "x" + bh + (yuklu ? "_" : "_yok_");
                         ReklamZorla = yuklu; PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SV_ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SET_ANAHTAR);
-                        if (hi != null) { Ayar.HedefYaz(hk, hi); g.eko.tuy = hf - 100; }
+                        if (hi != null) { Ayar.HedefYaz(hk, hi); g.eko.tuy = Mathf.Max(0, hf - 100); }
                         ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
-                        ui.DukkanAc(); yield return Bekle(40); yield return RyCek(ui, on + "dukkan"); ui.Geri(); yield return Bekle(10);
+                        ui.DukkanAc(); yield return Bekle(25); yield return RyCek(ui, on + "dukkan"); ui.Geri(); yield return Bekle(10);
                         if (hi != null) { ui.HedefeGit(hk, hi); yield return Bekle(30); yield return RyCek(ui, on + "dolap_hedef"); ui.SekmeAc(Sekme.Oyna); yield return Bekle(10); }
-                        ui.SeviyeAniTur(svH - 1, svH); yield return Bekle(40); yield return RyCek(ui, on + "seviye_ani"); ui.SeviyeAniKapat(); yield return Bekle(5);
+                        ui.SeviyeAniTur(svH - 1, svH); yield return Bekle(25); yield return RyCek(ui, on + "seviye_ani"); ui.SeviyeAniKapat(); yield return Bekle(5);
                         // seviye anında izlenmedi: Seviye yolu'nda bekler (kayıt seviye anının tabanıyla kuruldu)
                         ui.SeviyeYoluAc(); yield return Bekle(30); yield return RyCek(ui, on + "seviye_yolu"); ui.Geri(); yield return Bekle(10);
                         ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(14); yield return RyCek(ui, on + "koleksiyon");
@@ -80,11 +80,11 @@ namespace BirdieSmash.Game
             foreach (var hal in new[] { "ms", "x2" })
             {
                 Ayar.dil = hal == "ms" ? "ms" : "en"; Ayar.yaziTest = hal == "x2" ? 2 : 0; string on = "ry_" + hal + "_";
-                PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SV_ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SET_ANAHTAR); if (hi != null) { Ayar.HedefYaz(hk, hi); g.eko.tuy = hf - 100; }
+                PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SV_ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SET_ANAHTAR); if (hi != null) { Ayar.HedefYaz(hk, hi); g.eko.tuy = Mathf.Max(0, hf - 100); }
                 ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
-                ui.DukkanAc(); yield return Bekle(40); yield return RyCek(ui, on + "dukkan"); ui.Geri(); yield return Bekle(10);
+                ui.DukkanAc(); yield return Bekle(25); yield return RyCek(ui, on + "dukkan"); ui.Geri(); yield return Bekle(10);
                 if (hi != null) { ui.HedefeGit(hk, hi); yield return Bekle(30); yield return RyCek(ui, on + "dolap_hedef"); ui.SekmeAc(Sekme.Oyna); yield return Bekle(10); }
-                ui.SeviyeAniTur(26, 27); yield return Bekle(40); yield return RyCek(ui, on + "seviye_ani"); ui.SeviyeAniKapat(); yield return Bekle(5);
+                ui.SeviyeAniTur(26, 27); yield return Bekle(25); yield return RyCek(ui, on + "seviye_ani"); ui.SeviyeAniKapat(); yield return Bekle(5);
                 ui.SeviyeYoluAc(); yield return Bekle(30); yield return RyCek(ui, on + "seviye_yolu"); ui.Geri(); yield return Bekle(10);
                 ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(14); yield return RyCek(ui, on + "koleksiyon");
                 ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); Ayar.yaziTest = 0;
