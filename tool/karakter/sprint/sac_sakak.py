@@ -3,7 +3,8 @@
 # (kapak, ağız, göz işleri) ve saçın alt kenarı şakakta ve favoride kafadan 1-1,6 cm havada kaldı: 3/4 açıdan saç kafadan ayrık,
 # dolapta denenen saç yukarıda oturuyor görünüyordu. Burada her saçın açık kenarı derinin KENAR_PAY dışına çekilir; kenardan
 # HALKA halka içeriye kadar kayma harmonik olarak söner (saçın biçimi bozulmaz). Kafadan YAKIN'dan uzak kenar (at kuyruğu ucu,
-# örgü) ve deriye oturmayan ek parçalar (diken, dread, topuz) dokunulmaz. Dosya Blender'dan geçmez: yalnız saç ağlarının köşe konumları yazılır; üçgen, UV, ağırlık, klip aynı.
+# örgü) ve deriye oturmayan ek parçalar (diken, dread, topuz) dokunulmaz. Ayrıca saçın kapladığı yerde saç yüzeyinden çıkan deri
+# (başın arkasının ortası, tepe yanları; eski kusur) için çevredeki saç biraz dışarı alınır (cikinti). Dosya Blender'dan geçmez: yalnız saç ağlarının köşe konumları yazılır; üçgen, UV, ağırlık, klip aynı.
 import sys, os, json, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl, scipy.sparse.csgraph
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bogaz import oku, yaz, dizi, dizi_yaz, ozler, bir
@@ -68,7 +69,7 @@ def oturt(S, TS, G, TG):
         return (d_ * np.sign(((Q_ - q_) * n_).sum(1))).reshape(len(W_), -1).min(0)
     sq0 = ornek(S)   # zaten deriye yakın olan üçgen (eski hali) sayılmaz: yalnız kaymayla kötüleşen
     for tur in range(12):
-        sq = ornek(S - Nn * r[:, None]); kotu = Tm[(sq < KENAR_PAY * .5) & (sq < sq0 - 2e-4)]
+        sq = ornek(S - Nn * r[:, None]); kotu = Tm[(sq < KENAR_PAY * .5) & (sq < sq0 - 2e-5)]
         if not len(kotu): break
         r[np.unique(kotu)] *= .75
     d = -Nn * r[:, None]
@@ -76,6 +77,39 @@ def oturt(S, TS, G, TG):
     ic = (s2 < KENAR_PAY * .5) & (r > 0); Y[ic] = Q2[ic] + N2[ic] * KENAR_PAY * .5
     return Y, dict(sinir=int(len(sinir)), oynayan=int(len(oy)), ic_kalan=int(ic.sum()), once_mm=round(float(s[oy].max()) * 1000, 1), sonra_mm=round(float(s2[oy].max()) * 1000, 1),
                    en_cok_kayma_mm=round(float(np.linalg.norm(d, axis=1).max()) * 1000, 1), delik_turu=tur)
+
+def cikinti(S, TS, G, TG, ust_pay=float(os.environ.get('UST_PAY', '.002')), en_cok=.007, kenar_uzak=.025, tavan=.009, tur=6):
+    """saçın kapladığı yerde saç yüzeyinden çıkan deri köşeleri (başın arkasının ortası, tepe yanları; eski kusur): deriye en yakın
+    saç üçgeninin köşeleri saç normali yönünde, deri ust_pay altında kalacak kadar dışarı alınır, bir halka komşu yarı yarıya izler.
+    Yalnız saçın açık kenarından kenar_uzak ötede (kulak ve ense kenarındaki ten saçın altında değil, dışındadır); köşe başına en çok
+    tavan kadar (silüet değişmesin); yalnız kabuk (deriye yaslı parça); temiz olana kadar en çok `tur` kez."""
+    E = np.sort(np.r_[TS[:, [0, 1]], TS[:, [1, 2]], TS[:, [2, 0]]], 1); e, n = np.unique(E, axis=0, return_counts=True); n_ = len(S)
+    Ad = sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n_, n_)); Ad = ((Ad + Ad.T) > 0).astype(float).tocsr()
+    _, par = sp.csgraph.connected_components(Ad, directed=False)
+    # kabuk: saç çizgisi boyunca açık kenarı olan (en az 30 köşe) ve deriye yaslı köşesi en çok olan parça; örgü, dread, diken değil
+    yakin = cKDTree(G).query(S)[0] < .006; sinir = np.unique(e[n == 1]); ks = np.bincount(par[sinir], minlength=par.max() + 1)
+    puan = np.bincount(par[yakin], minlength=par.max() + 1) * (ks >= 30)
+    if not puan.any(): return S, 0
+    kabuk = par == puan.argmax(); sinir = sinir[kabuk[sinir]]; TK = TS[kabuk[TS[:, 0]]]
+    if not len(sinir): return S, 0
+    uzak = (cKDTree(S[sinir]).query(S)[0] > kenar_uzak) & kabuk
+    kut = (G[:, 2] > S[:, 2].min()) & np.all((G >= S.min(0) - .01) & (G <= S.max(0) + .01), 1); gi = np.nonzero(kut)[0]
+    Y = S.copy(); ilk = 0; top = np.zeros(n_)
+    for t in range(tur):
+        Fn = np.cross(Y[TS[:, 1]] - Y[TS[:, 0]], Y[TS[:, 2]] - Y[TS[:, 0]]); Nv = np.zeros_like(Y)
+        for k in range(3): np.add.at(Nv, TS[:, k], Fn)
+        Nv /= np.linalg.norm(Nv, axis=1)[:, None] + 1e-20
+        q, nn, d = en_yakin(G[gi], Y, TK); sg = d * np.sign(((G[gi] - q) * nn).sum(1))
+        tri = cKDTree((Y[TK[:, 0]] + Y[TK[:, 1]] + Y[TK[:, 2]]) / 3).query(q)[1]
+        kotu = (sg > -ust_pay) & (sg < en_cok) & (d < .015) & uzak[TK[tri]].all(1)
+        if t == 0: ilk = int(kotu.sum())
+        if not kotu.any(): break
+        amt = np.zeros(n_)
+        for tr_, a in zip(tri[kotu], sg[kotu] + ust_pay + .0005): amt[TK[tr_]] = np.maximum(amt[TK[tr_]], a)
+        amt = np.maximum(amt, .5 * (Ad @ amt) / np.maximum(np.asarray(Ad.sum(1)).ravel(), 1)); amt[~uzak] = 0
+        amt = np.minimum(amt, tavan - top); top += amt
+        Y = Y + Nv * amt[:, None]
+    return Y, ilk
 
 if __name__ == '__main__':
     src, ag, out, rap = sys.argv[1:5]; L, bas, son, H = oku(open(src, 'rb').read())
@@ -85,7 +119,8 @@ if __name__ == '__main__':
     R = {}
     for ad, d in sorted(GEO.items()):
         if not ad.startswith('sac_') or ad.startswith('sac_sprint'): continue
-        S = dizi(bir(d, b'Vertices')).reshape(-1, 3).astype(float); Y, R[ad] = oturt(S, ucgenler(dizi(bir(d, b'PolygonVertexIndex'))), G, TG)
-        if R[ad]['oynayan']: dizi_yaz(bir(d, b'Vertices'), Y.ravel())
+        S = dizi(bir(d, b'Vertices')).reshape(-1, 3).astype(float); TS = ucgenler(dizi(bir(d, b'PolygonVertexIndex'))); Y, R[ad] = oturt(S, TS, G, TG)
+        Y, R[ad]['cikan_deri'] = cikinti(Y, TS, G, TG)
+        if R[ad]['oynayan'] or R[ad]['cikan_deri']: dizi_yaz(bir(d, b'Vertices'), Y.ravel())
     if out != '-': open(out, 'wb').write(yaz(L, bas, son, H))
     json.dump(R, open(rap, 'w'), ensure_ascii=False, indent=1); [print(k, v) for k, v in R.items()]
