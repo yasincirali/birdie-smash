@@ -1,5 +1,6 @@
 // Ekran turu: antrenmanda topun izi açık ve kapalı (2026-12-24, yasin: "Antrenman modunda, topun yeşil izi silinebilir olmalı. Açığ
-// kapatılabilmeli"). `ekran/kisa-antiz-*` dalı → `-bskip antiz`. On üç boy (EkranTuruRekabet.RB_AD), gerçek çentik paylarıyla.
+// kapatılabilmeli"). `ekran/kisa-antiz-*` dalı → `-bskip antiz`. On üç boy (EkranTuruRekabet.RB_AD), gerçek çentik paylarıyla;
+// `ekran/kisa-antiz-iki-*` yalnız en küçük ve en büyük iPhone (320×568, 440×956), makineler doluyken.
 //   · Her boyda üç antrenman türü (Temel ders, görev, Sonsuz ralli): iz açık kare, hemen ardından kapalı kare (aynı ralli, bir kare sonra);
 //     320×568 ve 402×874'te Serbest antrenman da.
 //   · Duraklatma: açık, kapalı, büyük yazı, Temel derste büyük yazı (en uzun blok); 320'de bütün diller. Son düğme güvenli alanda mı.
@@ -21,6 +22,7 @@ namespace BirdieSmash.Game
             string d0 = Ayar.dil, yz0 = Ayar.yazi; bool ant0 = Ayar.antrenman; int yw = Screen.width, yh = Screen.height; Ayar.dil = "tr"; Ayar.antrenman = true; Guvenli.test = true; Guvenli.sol = Guvenli.sag = 0;
             for (int i = 0; i < RB_AD.Length; i++)
             {
+                if (kip == "antiziki" && i != 0 && RB_AD[i] != "440x956") continue;
                 var wh = RB_AD[i].Split('x'); int w = int.Parse(wh[0]), h = int.Parse(wh[1]); string on = "ai_" + RB_AD[i] + "_"; bool ana = i == 0 || i == 5;
                 Guvenli.ust = RB_UST[i]; Guvenli.alt = RB_ALT[i]; yield return Boyut(w, h); if (Screen.width != w || Screen.height != h) { rap.AppendLine(on + " pencere istenen boyda açılmadı, atlandı"); aiSorun++; continue; }
                 foreach (var tur in ana ? new[] { "sonsuz", "gorev", "ders", "serbest" } : new[] { "sonsuz", "gorev", "ders" })
