@@ -34,7 +34,7 @@ namespace BirdieSmash.Game
         //  - Parlama ve ışık patlaması yok (yasin 19 Ara kuralı): yalnız iki ince mürekkep şerit, köşede "TEKRAR" ve "Geçmek için dokun".
         const float TEKRAR_SONRA = .3f; public const float SILME = .17f;   // silmenin bir yarısı (örtme ya da açma), sn
         readonly AnlikTekrar tekrar = new AnlikTekrar();
-        bool tekrarBekle, tekrarTemas, tekrarDus, vurusYeni, sayiYeni; float tekrarVurusT = -1, tekrarSayiT = -1, tekrarT = -1, kayitT; int tekrarSay, tekrarSonSayi = -99, cekimNo; string tekrarVurusAd, tekrarAd;
+        int tekrarFx; bool tekrarBekle, tekrarTemas, tekrarDus, vurusYeni, sayiYeni; float tekrarVurusT = -1, tekrarSayiT = -1, tekrarT = -1, kayitT; int tekrarSay, tekrarSonSayi = -99, cekimNo; string tekrarVurusAd, tekrarAd;
         TekrarKurgu.Kurgu kurgu; float silmeT = -1;   // silmeT: 0–1 örter, 1–2 açar, < 0 yok
         readonly List<LineRenderer> tekrarCizgi = new List<LineRenderer>();
         public bool TekrarAktif { get { return tekrarT >= 0; } }
@@ -81,7 +81,7 @@ namespace BirdieSmash.Game
             if (silmeT < 0 && M.betweenT <= .12f + SILME) { silmeT = 0; sfx.TekrarGecis(); }   // örtme canlının üstünde başlar
             if (M.betweenT > .12f) return;
             tekrarBekle = false; if (!KurguKur()) { silmeT = 1; return; }
-            tekrarT = 0; SirtAg.Kesme++; cekimNo = 0; kayitT = kurgu.cekim[0].bas; tekrarTemas = tekrarDus = false; tekrarSay++; silmeT = 1; CourtView.YakinUc(true);
+            tekrarT = 0; SirtAg.Kesme++; cekimNo = 0; tekrarFx = 0; kayitT = kurgu.cekim[0].bas; tekrarTemas = tekrarDus = false; tekrarSay++; silmeT = 1; CourtView.YakinUc(true);
             IzleriSil(true); tekrarCizgi.Clear();
             foreach (var lr in shuttle.GetComponentsInChildren<LineRenderer>()) if (lr.enabled) { lr.enabled = false; tekrarCizgi.Add(lr); }
             fx.Temizle(); Yerel.Hap("tick");
@@ -132,7 +132,7 @@ namespace BirdieSmash.Game
         {
             SirtAg.Hiz = 1; SirtAg.Kesme++;
             if (!TekrarAktif) return; tekrarT = -1; if (silmeT < 1) silmeT = 1; CourtView.YakinUc(false);   // geçilince de sahne örtünün altında değişir
-            tekrar.SonCanli(); IzleriSil(false);
+            tekrar.SonCanli(); IzleriSil(false); fx.Temizle();
             foreach (var lr in tekrarCizgi) if (lr != null) lr.enabled = true; tekrarCizgi.Clear();
             input.Reset();
         }
@@ -149,6 +149,10 @@ namespace BirdieSmash.Game
                     var c = kurgu.cekim[cekimNo]; kayitT += dt / adim * TekrarKurgu.Hiz(kurgu, c, kayitT);
                     if (kayitT >= c.son) { if (cekimNo + 1 >= kurgu.cekim.Count) { TekrarBitir(); return false; } cekimNo++; kayitT = kurgu.cekim[cekimNo].bas; }
                 }
+                // Efektler tekrarda da doğru anda (2026-12-24): temas ve düşüş kaydın kendi zamanından, her çekimde yeniden; saat ağır çekimin (GameRoot → fx.Tick).
+                if (cekimNo != cek0) { fx.Temizle(); tekrarFx = kayitT > kurgu.tVurus + .02f ? 1 : 0; if (kayitT > kurgu.tDus + .02f) tekrarFx = 2; }
+                if (tekrarFx == 0 && kayitT >= kurgu.tVurus) { tekrarFx = 1; int tn = tekrar.KokNo(shuttle.Govde); var ta = tekrar.Konum(tn, kurgu.tVurus); fx.Vurus(ta, tekrar.Konum(tn, kurgu.tVurus + kurgu.donma + .04f) - ta, tekrarAd, tekrarAd == "jump", false, false, true, false); }
+                if (tekrarFx == 1 && kayitT >= kurgu.tDus && kurgu.dus.y < .3f) { tekrarFx = 2; int tn = tekrar.KokNo(shuttle.Govde); var ta = tekrar.Konum(tn, kurgu.tDus); fx.YereDus(ta, ta - tekrar.Konum(tn, kurgu.tDus - .04f), EfektKume.Sinif(tekrarAd, false, false) >= 3, true); }
                 if (cekimNo != cek0) SirtAg.Kesme++; SirtAg.Hiz = dt > 1e-5f && cekimNo == cek0 ? Mathf.Clamp01((kayitT - k0) / dt) : 1;   // pelerin ağır çekimde gövdeyle aynı zamanda akar
                 // sesler: temas yalnız ilk çekimde (ikinci çekim aynı anı yeniden gösterir), düşüş bir kez
                 if (!tekrarTemas && kayitT >= kurgu.tVurus) { tekrarTemas = true; sfx.TekrarVurus(tekrarAd); }

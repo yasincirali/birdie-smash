@@ -1510,12 +1510,12 @@ namespace BirdieSmash.Game
                 if (dl && !enerjiDolu)
                 {
                     sfx.SmacHazir(); Yerel.Hap("tick"); var ust = Kit.W(match.me.x, match.me.y, 1.4f);
-                    if (!Ayar.reduce) fx.Burst(ust, Kit.Hex("#d8ff5a"), 16, 240, "spark");
+                    fx.YerHalka(Kit.W(match.me.x, match.me.y, 0), .25f, .85f, .45f, EfektKume.LIMON);   // 2026-12-24: 16 yıldız gövdenin önünü kapatıyordu; ayağın altında halka
                     if (hazirN < 2) { hazirN++; hud.Say(L.T("Smaç hazır!"), Kit.W(match.me.x, match.me.y, 1.9f), Kit.Hex("#d8ff5a")); }
                 }
                 enerjiDolu = dl;
             }
-            fx.Tick(match, paused || geriT > 0 ? 0 : dt, ekran == Ekran.Oyun);
+            fx.Tick(match, paused || geriT > 0 ? 0 : TekrarAktif ? dt * SirtAg.Hiz : dt, ekran == Ekran.Oyun, me != null ? me.transform.position : Vector3.zero, op != null ? op.transform.position : Vector3.zero);   // tekrarda efekt de ağır çekimde akar
             SalonCanli(paused || geriT > 0 ? 0 : dt);
             if (akisR != null)
             {   // Akış sönüşü (2026-11-06 inceleme #4): bitiş de üç kanalda; çizgiler .3 sn'de söner, inen iki nota, tek tık. Kural Core'da aynı.
@@ -1684,10 +1684,10 @@ namespace BirdieSmash.Game
             if (an >= z && zaferAn0 >= 0 && zaferAn0 < z)
             {
                 var ayak = rakip ? Kit.W(match.op.x, match.op.y, .02f) : Kit.W(match.me.x, match.me.y, .02f);
-                fx.Dalga(ayak, Kit.Hex("#F9D272"), 110); fx.Burst(ayak + Vector3.up * 1.1f, Kit.Hex("#F9D272"), 26, 360, "spark");
+                fx.YerHalka(ayak, .3f, 1.25f, .5f, rakip ? EfektKume.LILA : EfektKume.ALTIN);
                 if (!rakip)
                 {   // ikinci kıvılcım ve iniş tıkı yalnız kendi zaferimde (rakibin dansı izlenir, kutlanmaz; 2026-12-01)
-                    fx.Burst(ayak + Vector3.up * 1.4f, Kit.Hex("#d8ff5a"), 18, 300, "spark");
+                    fx.Konfeti(ayak + new Vector3(-.75f, .1f, .5f), 11, true, 1.15f); fx.Konfeti(ayak + new Vector3(.75f, .1f, .5f), 11, true, 1.15f);   // iki yandan, gövdenin gerisinden
                     Yerel.Hap("hit");   // iniş tıkı (maç sonu "win" deseni ayrıca çalar)
                 }
                 if (PlayerView.Dans(pv.MacSonuId)) sfx.Dans(pv.MacSonuId);   // dans imzası zirvede bir kez (2026-11-12, Sfx.Dans)
@@ -1721,7 +1721,7 @@ namespace BirdieSmash.Game
         void Gicirti(float dt)
         {
             var o = match.me; float sp = Mathf.Sqrt(o.vx * o.vx + o.vy * o.vy), psp = Mathf.Sqrt(psvx * psvx + psvy * psvy);
-            toz -= dt; if (sp > 2.6f && toz <= 0) { toz = .07f; fx.Burst(Kit.W(o.x, o.y, .05f), new Color(.86f, .94f, .9f, .55f), 2, 40, "dot"); }
+            toz -= dt; if (sp > 2.6f && toz <= 0) { toz = .14f; fx.AyakToz(Kit.W(o.x, o.y, 0), new Vector3(o.vx, 0, -o.vy), 1, .2f); }
             if (psp > 2.4f && psvx * o.vx + psvy * o.vy < psp * sp * .2f && sqT <= 0) { sqT = .25f; sfx.Squeak(); }
             sqT = Mathf.Max(0, sqT - dt); psvx = o.vx; psvy = o.vy;
             // Kendi balıklaman (2026-11-13 inceleme, fikir #1): Core durumu değişmez (Match I.lunge → me.dive = 1), burada yükselen
@@ -1729,7 +1729,7 @@ namespace BirdieSmash.Game
             // "tick". Hareketi azaltta toz/dalga Fx'te, titreşim Yerel.Hap'te susar; ses kalır.
             if (o.dive > pDive + .5f)
             {
-                var ayak = Kit.W(o.x, o.y, .05f); fx.Burst(ayak, new Color(.86f, .94f, .9f, .6f), 6, 70, "dot"); fx.Dalga(ayak, Color.white, 40);
+                var ayak = Kit.W(o.x, o.y, .05f); fx.AyakToz(ayak, new Vector3(o.vx, 0, -o.vy), 3, .34f);
                 sqT = .25f; sfx.Uzan(); Yerel.Hap("tick");
             }
             pDive = o.dive;
@@ -1746,15 +1746,11 @@ namespace BirdieSmash.Game
                 case Ev.Hit:
                     TekrarVurus(e);
                     sfx.Hit(e.type, e.quality, e.slice, e.big, e.serve, mine, (int)e.k, M.flow, M.s != null ? M.s.Speed : 0);   // hız: vuruşun gücü sese biner (Sfx 2026-10-27)
-                    fx.Burst(at, Color.white, e.type == "smash" ? 10 : 5, e.type == "smash" ? 220 : 120, "feather");
-                    // 2026-11-26 renkli maç (Fx.VurusRenk): tüyler beyaz kalır (top tüyü), yanında vuruş türünün renginde birkaç yıldız.
-                    // r271: yıldızlar yayın kamerasında görünmüyordu (boy ×1,8, sayı 8/5) ve en görünür öğe olan dalga beyaz kalıyordu.
-                    if (!e.serve) fx.Burst(at, Fx.VurusRenk(e.type), e.type == "smash" ? 8 : 5, e.type == "smash" ? 260 : 170, "spark", 1.8f);
+                    // 2026-12-24 (yasin: "kalitemize yakışır olmalılar"): yıldız, elips tüy, ışık çizgisi ve çember yerine yönü ve gücü söyleyen tek küme (Core/EfektKume).
+                    fx.Vurus(at, M.s != null ? new Vector3(M.s.vx, M.s.vz, -M.s.vy) : Vector3.forward, e.type, e.big, e.arka, e.serve, mine, M.flow);
                     // Gövdenin gerisinden smaç (e.arka, 2026-11-14 inceleme fikir 22:05 #1): Core'da %15 yavaş ve düz; his de bunu söyler:
                     // dalga beyaz ve küçük, sarsıntı yarım, flaş yok. Tam smaç hissi yalnız topun altına girilen smaçta.
                     bool tamSmac = e.type == "smash" && !e.arka;
-                    // 2026-11-15 (inceleme turu): limon = benim iyi anım (HUD dili); rakibin tam smacının dalgası onun HUD lilasında.
-                    fx.Dalga(at, tamSmac ? (mine ? limon : Kit.Hex(Hud.RAKIP_HUD)) : e.serve ? Color.white : Fx.VurusRenk(e.type), tamSmac ? 90 : e.arka ? 60 : 46);   // 2026-11-26: smaç dışı vuruşun dalgası türünün renginde (servis beyaz)
                     // File önü kill (2026-10-29, "file önü smaç oyunu değiştirsin"): Core onu smaç diye uçurur, gerçek adı e.text'te.
                     // Kısa ve sert: sarsıntı smaçtan büyük, yakınlaşma küçük (file dibinde kadraj kaymasın), halo rengi altın.
                     bool kill = e.text == "kill";
@@ -1763,32 +1759,31 @@ namespace BirdieSmash.Game
                     // sarsıyor, yakınlaştırıyor ve flaşlıyordu, tam gelen topu okumam gereken anda. Rakibin smacında yalnız küçük sarsıntı
                     // (lila dalga ve tık kalır); sarsıntı, yakınlaşma ve flaş benim smacımın ödülü.
                     else if (e.type == "smash" && !mine) { if (!rm) shake = Mathf.Max(shake, e.big ? 4 : 3); }
-                    else if (e.type == "smash") { if (!rm) { shake = Mathf.Max(shake, e.big ? 12 : kill ? 9 : 6); punch = Mathf.Max(punch, e.big ? 1.09f : kill ? 1.03f : 1.05f); } hud.Flash(e.big ? .5f : .2f, e.big ? new Color(1, .55f, .24f) : kill ? Kit.Hex("#ffd27a") : limon); }
-                    if (mine) fx.Streak(at, M.flow ? Kit.Hex("#ffd23a") : Fx.VurusRenk(e.type), e.type == "smash" ? 16 : M.flow ? 12 : 6);
+                    else if (e.type == "smash") { if (!rm) { shake = Mathf.Max(shake, e.big ? 12 : kill ? 9 : 6); punch = Mathf.Max(punch, e.big ? 1.09f : kill ? 1.03f : 1.05f); } }   // 2026-12-24: tam ekran renk flaşı kalktı (yasin 19 Ara: vuruş ışıkla örtülmesin); gücü sarsıntı, yakınlaşma ve Fx.Vurus söyler
                     if (!mine && e.type == "smash") Yerel.Hap("tick");   // rakibin smacı: kısa tık (onun vuruşu titremez)
                     if (e.k >= 20 && M.ogr == null) Basarim.Ver(Basarim.RALLI20);
                     break;
                 // 2026-11-26: tam orta üç renk. 2026-12-14: 18 → 10 kıvılcım; vuruşun kendi 5 kıvılcımı, dalgası ve izi üstüne 18 tane
                 // topun çevresini kapatıyordu (tam ortada toplam ~34 parçacık). Üç renk ve ses aynı, an hâlâ ayrı okunuyor.
-                case Ev.Perfect: sfx.Perfect((int)e.k); fx.Burst(at, limon, 6, 280, "spark"); fx.Burst(at, Fx.GUNES, 2, 300, "spark"); fx.Burst(at, Fx.GOK, 2, 260, "spark"); break;
+                case Ev.Perfect: sfx.Perfect((int)e.k); fx.TamOrta(at); break;
                 case Ev.Flow: sfx.Akis(); Yerel.Hap("ralli"); if (M.ogr == null) Basarim.Ver(Basarim.AKIS); break;
                 case Ev.Aldat: sfx.Aldat(); Yerel.Hap("tick"); break;   // aldatma okunsun diye elde de hissedilir (hareketi azaltta yok)
-                case Ev.Split: sfx.Split(); fx.Dalga(Kit.W(e.x, e.y, .05f), Color.white, 18); break;   // görüntü kanalı (2026-11-13 inceleme #4): sesi kapalı oynayan split'in tuttuğunu görsün; titreşim yok (rakip smaç tıkıyla çakışır)
+                case Ev.Split: sfx.Split(); fx.YerHalka(Kit.W(e.x, e.y, 0), .18f, .5f, .28f, EfektKume.BEYAZ); break;   // görüntü kanalı (2026-11-13 inceleme #4): sesi kapalı oynayan split'in tuttuğunu görsün; titreşim yok (rakip smaç tıkıyla çakışır)
                 case Ev.Serve: if (mpYan >= 0) Yerel.Hap("kalp"); break;   // maç sayısında servis anında tek kalp atışı (hareketi azaltta Hap susar)
                 case Ev.Kurtaris: sfx.Kurtaris(); break;
                 case Ev.Karsila: sfx.Gasp(.07f); Yerel.Hap("tick"); break;   // smaç döndürüldü: tribün nefesi + tık (yazı Match.Say'den; hareketi azaltta Hap susar, ses kalır)
                 case Ev.Imza: sfx.Imza(e.type); Yerel.Hap("tick"); break;   // ışık ve poz PlayerView'de (Athlete.imzaT), yazı Match.Say'den
-                case Ev.Okudun: sfx.Okudun(); Yerel.Hap("ralli"); fx.Burst(at, Kit.Hex("#7ad7ff"), 14, 200, "spark"); break;
+                case Ev.Okudun: sfx.Okudun(); Yerel.Hap("ralli"); fx.TamOrta(at, true); break;
                 case Ev.Gorev:   // 2026-12-20: sandığı dolduran görevde yazı "· Sandık doldu" ile biter (tek yazı, üst üste binmez; Core/GorevSandik)
                     if (e.who == "ogr") { sfx.OgrTamam(); Yerel.Hap("ralli"); break; }
                     Ayar.gorev++; kaydetBekle = true; sfx.Gorev(); Yerel.Hap("ralli"); if (e.k >= 3 && M.ogr == null) Basarim.Ver(Basarim.GOREV3); hud.Say(GorevSandik.Doldu(Ayar.gear, Ayar.gorev - 1, Ayar.gorev) ? L.T("Görev tamam: {0} · Sandık doldu", L.Cumle(e.text)) : L.T("Görev tamam: {0}", L.Cumle(e.text)), Kit.W(Court.MID, Court.NET, 2.4f), Kit.Hex("#ffd23a"), 1.15f, true);
-                    fx.Burst(Kit.W(Court.MID, Court.NET - 1, 2.4f), Kit.Hex("#ffd23a"), 16, 220, "spark"); break;
-                case Ev.Net: net.sign = mine ? -1 : 1; sfx.Net(e.k, e.big); Yerel.Hap("net"); fx.Burst(at, Color.white, 4 + Mathf.RoundToInt(8 * e.k), 60 + 90 * e.k, "feather"); break;
+                    fx.Konfeti(Kit.W(Court.MID, Court.NET - 1, 1.7f), 12); break;
+                case Ev.Net: net.sign = mine ? -1 : 1; sfx.Net(e.k, e.big); Yerel.Hap("net"); fx.Tuy(at, 1 + Mathf.RoundToInt(2 * Mathf.Min(1, e.k)), 1.2f + 1.6f * e.k); break;
                 // Bant ve ip (2026-11-14 inceleme, fikir 17:05 #2): Net'te üç kanal vardı, kardeşlerinde yoktu; bandı sıyırıp geçen top
                 // maçın "ooh" anı. Kamera/ağır çekim yok (ralli ritmi bozulmasın); ses yalnız mevcut sentez.
-                case Ev.Cord: net.sign = mine ? -1 : 1; sfx.Net(.3f, true); sfx.Gasp(.06f); Yerel.Hap("net"); fx.Burst(at, Color.white, 6, 90, "feather"); break;
-                case Ev.Tape: net.sign = mine ? -1 : 1; sfx.Bant(); Yerel.Hap("tick"); fx.Burst(at, Color.white, 3, 50, "feather"); break;
-                case Ev.Floor: sfx.Floor(e.big); fx.Iz(e.x, e.y, e.big); if (e.big && !rm) shake = Mathf.Max(shake, 5); break;
+                case Ev.Cord: net.sign = mine ? -1 : 1; sfx.Net(.3f, true); sfx.Gasp(.06f); Yerel.Hap("net"); fx.Tuy(at, 2, 1.4f); break;
+                case Ev.Tape: net.sign = mine ? -1 : 1; sfx.Bant(); Yerel.Hap("tick"); fx.Tuy(at, 1, 1f); break;
+                case Ev.Floor: sfx.Floor(e.big); fx.YereDus(Kit.W(e.x, e.y, 0), M.s != null ? new Vector3(M.s.inVx, 0, -M.s.inVy) : Vector3.zero, e.big, mine); if (e.big && !rm) shake = Mathf.Max(shake, 5); break;
                 case Ev.Hawk: sfx.Hawk(e.type == "in"); Yerel.Hap("hawk"); hud.Hawk(e.x, e.y, e.type == "in", (int)e.k, M.s != null && M.s.serve); break;
                 case Ev.Point:
                     {
@@ -1803,12 +1798,10 @@ namespace BirdieSmash.Game
                         if (mine && mpYan == 1 && match.ogr == null) hud.Say(L.T("Kurtardın!"), Kit.W(Court.MID, Court.NET - 2.6f, 2f), Kit.Hex("#7ad7ff"), 1.3f, true, 2);
                         sfx.Point(mine, smac, (int)e.k); hud.Pop(mine ? 0 : 1); Yerel.Hap(mine ? "win" : "lose");
                         // düşüş yerinde toz ve kazananın renginde dalga; benim sayımda üst bantta üç renkli kıvılcım (HTML point)
-                        if (e.x != 0 || e.y != 0) { var yer = Kit.W(e.x, e.y, .05f); fx.Burst(yer, new Color(.9f, 1, .94f, .7f), 8, 140, "dot"); fx.Dalga(yer, mine ? limon : Kit.Hex(Hud.RAKIP_HUD), 70);
-                            // 2026-11-26 renkli maç: düşüş yerinde konfeti; benim sayımda beş renk, rakibinkinde onun lilası (az ve kısa: kutlama benim).
-                            fx.Konfeti(yer + Vector3.up * .15f, mine ? Fx.KONFETI : Fx.KONFETI_RAKIP, mine ? 20 : 9, mine ? 260 : 170, "spark"); }
+                        if (e.x != 0 || e.y != 0) fx.Konfeti(Kit.W(e.x, e.y, .1f), mine ? 16 : 5, mine);   // 2026-11-26 renkli maç: düşüş yerinde konfeti; halka ve toz Ev.Floor'da
                         if (mine) hud.SayiKivilcim();
                         if (mine && e.big && M.ogr == null) Basarim.Ver(Basarim.SICRAMA);   // sıçrayarak smaçla alınan sayı
-                        if (smac) { if (!rm) shake = Mathf.Max(shake, 10); hud.Flash(.35f, limon); }
+                        if (smac && !rm) shake = Mathf.Max(shake, 10);
                         if (mine && (e.k >= 8 || e.type == "smash")) hud.Kamera();
                         hud.Say(L.Cumle(e.text), Kit.W(Court.MID, mine ? Court.NET - 2 : Court.NET + 2, 1.5f), mine ? limon : Kit.Hex(Hud.RAKIP_HUD), mine ? 1.6f : 1.4f, true);
                         if (M.ogr != null && M.s != null && M.s.ogrHedef != null) { }

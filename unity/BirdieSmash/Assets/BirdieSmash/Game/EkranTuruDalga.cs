@@ -49,8 +49,7 @@ namespace BirdieSmash.Game
                         var s = Mm != null ? Mm.s : null; var top = s != null ? Kit.W(s.x, s.y, s.z) : Vector3.zero; var gov = Kit.W(a.x, a.y, 1.6f);
                         at = s != null && (top - gov).magnitude < 2.2f ? top : Kit.W(a.x, a.y, 2.3f);
                     }
-                    var renk = ayak ? Kit.Hex("#F9D272") : ben ? Kit.Hex("#d8ff5a") : Kit.Hex(Hud.RAKIP_HUD);
-                    root.fx.Dalga(at, renk, ayak ? 110 : 90);
+                    root.fx.Temizle(); root.fx.DalgaTest(at, ayak);
                     PlayerView vurucu = null; foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.isMe == ben) vurucu = pv;
                     foreach (float yas in DALGA_YAS)
                     {
