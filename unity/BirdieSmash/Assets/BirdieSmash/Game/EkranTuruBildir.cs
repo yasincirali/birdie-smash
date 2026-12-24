@@ -20,7 +20,7 @@ namespace BirdieSmash.Game
         static bool BiDokun(UiKok ui)
         {
             var k = ui.KokEleman; if (k == null) return false; string ad = L.T("Uygunsuz reklamı bildir"); bool ok = false;
-            k.Query<TextElement>().ForEach(te => { if (ok || te.text != ad) return; for (var e = te.parent; e != null; e = e.parent) { var a = e.Q<Label>(className: "dugme-alt"); if (a != null) { a.text = L.T("Adres kopyalandı: {0}", UiKok.DESTEK_POSTA); ok = true; return; } } });
+            k.Query<TextElement>().ForEach(te => { if (ok || te.text != ad) return; for (var e = te.parent; e != null; e = e.parent) { var a = e.Q<Label>(className: "dugme-alt"); if (a != null) { a.text = L.T("Adres kopyalandı: {0}", UiKok.DESTEK_POSTA_YAZI); ok = true; return; } } });
             return ok;
         }
         IEnumerator BildirTuru()
