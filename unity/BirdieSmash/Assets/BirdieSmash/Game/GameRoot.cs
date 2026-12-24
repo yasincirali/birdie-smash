@@ -956,7 +956,7 @@ namespace BirdieSmash.Game
         {
             if (rekYer == OdulluReklam.Yer.Online) return OdulluReklam.ONLINE_TUY;
             int t = odul != null ? odul.tuy : 0;
-            return rekYer == OdulluReklam.Yer.Final ? OdulluReklam.FinalEk(t) : OdulluReklam.Ek(t);
+            return rekYer == OdulluReklam.Yer.Final ? OdulluReklam.FinalEk(t) : OdulluReklam.NormalEk(t);   // 2026-12-24: 40 altı sabit teselli
         }
         // 2026-12-04 inceleme (fikir 07:06 #1): teklif yüzde değil Tüy miktarını söyler ("+12 Tüy"); oyuncu yüzde hesaplamaz.
         // Dizge yalnız ödül değişince kurulur (IMGUI her kare çizer, karede format/ayırma yok).

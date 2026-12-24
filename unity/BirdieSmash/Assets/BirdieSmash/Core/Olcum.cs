@@ -36,7 +36,8 @@ namespace BirdieSmash.Core
             REKLAM = "reklam", DUKKAN = "dukkan", TUY = "tuy", BILDIRIM = "bildirim", RIZA = "riza", OTURUM = "oturum", OYUN = "oyun";
 
         // ---- reklam yerleri ve aşamaları (Core/OdulluReklam.Yer + şerit) ----
-        public const string Y_MAC_SONU = "mac_sonu", Y_ONLINE = "online", Y_FINAL = "final", Y_HEDIYE = "hediye", Y_DENEME = "deneme", Y_SEZON = "sezon", Y_SERIT = "serit";
+        public const string Y_MAC_SONU = "mac_sonu", Y_ONLINE = "online", Y_FINAL = "final", Y_HEDIYE = "hediye", Y_DENEME = "deneme", Y_SEZON = "sezon", Y_SERIT = "serit",
+            Y_DUKKAN = "dukkan", Y_EKSIK = "eksik", Y_SEVIYE = "seviye_katla", Y_SET = "set_katla";   // 2026-12-24
         public const string R_TEKLIF_YOK = "teklif_yok", R_TEKLIF = "teklif_gosterildi", R_DOKUNULDU = "dokunuldu", R_ACILDI = "acildi",
             R_TAMAMLANDI = "tamamlandi", R_YARIDA = "yarida_kapandi", R_ACILAMADI = "acilamadi", R_GECILDI = "gecildi", R_SUSTU = "ret_susmasi",
             R_YUKLENDI = "yuklendi", R_YUKLENEMEDI = "yuklenemedi", R_GELIR = "gelir", R_TAVAN = "gunluk_tavan";
@@ -188,7 +189,7 @@ namespace BirdieSmash.Core
             {
                 case OdulluReklam.Yer.Normal:
                     if (baskaIkincil) return "baska_dugme";
-                    if (odulTuy < OdulluReklam.ODUL_ESIK) return "odul_kucuk";
+                    if (odulTuy <= 0) return "odul_yok";   // 2026-12-24: 40 altı artık teselli teklifi
                     if (d.sus > 0) return "ret_susmasi";
                     if (d.Bugun(gun) >= OdulluReklam.GUNLUK) return "gunluk_tavan";
                     break;
@@ -213,6 +214,10 @@ namespace BirdieSmash.Core
                 case OdulluReklam.Yer.Hediye: return Y_HEDIYE;
                 case OdulluReklam.Yer.Deneme: return Y_DENEME;
                 case OdulluReklam.Yer.Sezon: return Y_SEZON;
+                case OdulluReklam.Yer.Dukkan: return Y_DUKKAN;
+                case OdulluReklam.Yer.Eksik: return Y_EKSIK;
+                case OdulluReklam.Yer.Seviye: return Y_SEVIYE;
+                case OdulluReklam.Yer.Set: return Y_SET;
             }
             return Y_MAC_SONU;
         }

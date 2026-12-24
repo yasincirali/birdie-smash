@@ -439,7 +439,7 @@ namespace BirdieSmash.Core
         // Kartın ödül satırı aynı OdulSonuc'tan okunduğu için ekran değişmeden güncellenir.
         public int ReklamOdulu(OdulSonuc o)
         {
-            if (o == null) return 0; int ek = OdulluReklam.Ek(o.tuy); if (ek <= 0) return 0;
+            if (o == null) return 0; int ek = OdulluReklam.NormalEk(o.tuy); if (ek <= 0) return 0;   // 2026-12-24: 40 altı sabit teselli
             o.tuy += ek; eko.tuy += ek; o.ek.Add("reklam ödülü +" + ek); EkoYaz(); return ek;
         }
 
