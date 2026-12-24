@@ -69,7 +69,7 @@ namespace BirdieSmash.Game
             // üstünde yerinde değişir. Önce sayfanın ortasında ayrı "Adın" grubu (başlık + alan + gizlilik cümlesi) vardı, ad iki yerde
             // yazıyordu. Kalem 44 pt ayrı hedef (kartın Dolap dokunuşuna geçmez); alan aynı yerde açılır, gizlilik cümlesi yalnız düzenlerken.
             var adSatir = new VisualElement(); adSatir.AddToClassList("profil-ad-satir"); adSatir.pickingMode = PickingMode.Ignore; ad.Add(adSatir);
-            var adY = Yazi(p.Ad ?? L.T("Oyuncu"), 24, "kalin"); adY.style.flexShrink = 1; adSatir.Add(adY);
+            var adY = Yazi(p.Ad ?? L.T("Oyuncu"), 24, "kalin"); adY.style.flexShrink = 1; adSatir.Add(adY); SozcukSigdir(adY);   // 2026-12-23 (r741, 320 pt Profil kartı: "Yas/in" bölünüyordu)
             var tf = new TextField { value = p.Ad ?? "", maxLength = Ilerleme.AD_AZAMI, isDelayed = true }; tf.AddToClassList("ad-alan"); tf.AddToClassList("profil-ad-alan"); tf.style.fontSize = Mathf.Round(16 * K); tf.style.display = DisplayStyle.None; adSatir.Add(tf);
             var kalem = new VisualElement(); kalem.AddToClassList("profil-kalem"); kalem.Add(Ikon(Ikonlar.Kalem, 18, CTA_MUREKKEP)); adSatir.Add(kalem);
             var adGiz = Yazi(L.T("Adın cihazında ve kendi iCloud hesabında tutulur; bize ya da başkasına gönderilmez."), 12); adGiz.pickingMode = PickingMode.Ignore; adGiz.style.display = DisplayStyle.None; ad.Add(adGiz);
