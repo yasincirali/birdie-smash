@@ -34,7 +34,7 @@ def ciz(ad, yol):
     yanyana(R, 6).save(yol, quality=90)
 if __name__ == '__main__':
     if sys.argv[1] == 'ciz': ciz(sys.argv[2], sys.argv[3]); sys.exit()
-    sec = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] != 'hepsi' else None; adim = int(os.environ.get('N', '3')); dolu = {'1': True, '0': False}.get(os.environ.get('DOLU')); I = [(t, c, adim, dolu) for t in sys.argv[2].split(',') for c in beden.model(t).klip.meta['clips'] if sec is None or c['name'] in sec]
+    sec = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] != 'hepsi' else None; adim = int(os.environ.get('N', '3')); dolu = {'1': True, '0': False}.get(os.environ.get('DOLU'), True); I = [(t, c, adim, dolu) for t in sys.argv[2].split(',') for c in beden.model(t).klip.meta['clips'] if sec is None or c['name'] in sec]
     with Pool(4) as P: R = sum(P.map(bir, I, 1), [])
     for t in sys.argv[2].split(','):
         q = [r for r in R if r[3] == t]; v = np.array([r[0] for r in q]); k = collections.defaultdict(float)

@@ -137,7 +137,7 @@ def serit(ag, X, dis_, kal, UV, W):   # kenar biyesi: X [K, 3] kapalı çizgi, d
 def boyun(ag, rx, ry, cy, K=16):   # yakayı dolduran boyun: alt iki halka yakanın ağırlığıyla yürür (her duruşta yakaya değer), üst halka başla döner (çenenin altından çıkmaz)
     a = np.arange(K) * 2 * np.pi / K; q = np.stack([np.sin(a), np.cos(a)], -1); X = np.array([np.concatenate([q * (rx * o, ry * p) + (0, c), (z - e * np.cos(a))[:, None]], -1) for o, p, c, z, e in ((.97, .95, cy, .670, .010), (.985, .985, cy, .691, .010), (.90, .92, cy + .003, .706, .005), (.84, .88, .009, .728, .0), (.74, .78, .012, .752, .0))])
     G = giysi(X[:2].reshape(-1, 3)); n, h = tek('neck_01', K), tek('head', K); ag.halka(X, lambda u, v: uv('tel', u, .5 + .3 * v), np.concatenate([G, .5 * G[K:] + .5 * n, .5 * n + .5 * h, h]), dis=lambda c: c * [0, 0, 1])
-def kiyafet(ag, sis=1., dolu=False):   # gövde atlasındaki parçalar: boyun, yaka, kol ağzı, şort. dolu: boyun yakayı doldurur (kedi)
+def kiyafet(ag, sis=1., dolu=False):   # gövde atlasındaki parçalar: boyun, yaka, kol ağzı, şort. dolu: boyun yakayı doldurur (0: 24 Aralık öncesi ince boyun, yalnız ölçmek için)
     K = 20; a = np.arange(K) * 2 * np.pi / K; rx, ry, cy = govde_halka(.689); X = np.stack([rx * np.sin(a), cy + ry * np.cos(a), .690 - .010 * np.cos(a)], -1); D = nr(np.stack([np.sin(a) / rx, np.cos(a) / ry, 0 * a + 6], -1)); serit(ag, X, D, .0105, lambda u, v: uv('serit', (u * 4) % 1.0001, v), giysi); ag.yaka = ag.n - len(ag.V[-1]), ag.n
     if dolu: boyun(ag, rx, ry, cy)
     else: ag.boru([(0, .0, .660), (0, .006, .705), (0, .012, .760)], [.060, .064, .092], lambda u, v: uv('tel', u, .5 + .3 * v), lambda V: np.stack([tek('neck_01', 1)[0] * w + tek('spine_03', 1)[0] * (1 - w) for w in sm(.655, .70, V[:, 2])]), 12, None, False, False, ust=(0, 1, 0))
@@ -162,12 +162,12 @@ def kirpma(ag, V):   # göz kapağı anahtarları (Aksesuar SekilBagla'nın adla
             D[i:i + n] = y + nn * ez[:, None] - P; S['kirp_%s%s' % (sg, '' if t == 1 else '~%d' % round(t * 100))] = D
     return S
 def goz_uv(q): return lambda u, v: uv(q, u, v)
-def kur(ad, sekil=False, dolu=None):
+def kur(ad, sekil=False, dolu=True):
     g, f, k = Ag(), Ag(), Ag(); sis = {'panda': 1.10, 'kedi': 1.0, 'tavsan': .97, 'robot': 1.0}[ad]; bas(g, ad); R_ = ad == 'robot'
     i0 = len(g.V); kol(g, .047, .045, .039); bacak(g, .066, .055, .043); el(g, R_)
     if R_:   # zırh: dirsek ve diz küresi, ön kol ve baldır kabuğu
         g.top(H('lowerarm_r'), (.054,) * 3, lambda u, v: uv('sort', .55 + .4 * u, .1 + .15 * v), 'lowerarm_r', 10, 6); g.top(H('calf_r'), (.066, .066, .060), lambda u, v: uv('sort', .55 + .4 * u, .1 + .15 * v), 'calf_r', 10, 6)
-    ayna(g, i0); tisort(f, sis); kiyafet(g, sis, ad == 'kedi' if dolu is None else dolu)
+    ayna(g, i0); tisort(f, sis); kiyafet(g, sis, dolu)
     if not R_:
         i0 = len(g.V); yama(g, .076, .930, .0305 if ad != 'panda' else .0275, .0425 if ad != 'panda' else .0330, goz_uv('goz'), .0115, .0 if ad != 'panda' else .0015, 14, 6); gz = (g.n - len(g.V[-1]), len(g.V[-1])); ayna(g, i0); g.gozler = [gz, (gz[0] + gz[1], gz[1])]
         z, rx, rz, e = {'kedi': (.879, .0165, .0115, .0135), 'tavsan': (.873, .0135, .0095, .0100), 'panda': (.876, .0215, .0150, .0125)}[ad]; yama(g, 0, z, rx, rz, goz_uv('burun'), .0085, e, 10, 4)
