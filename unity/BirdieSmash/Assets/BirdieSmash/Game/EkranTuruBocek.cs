@@ -23,8 +23,8 @@ namespace BirdieSmash.Game
                 Guvenli.sol = Guvenli.sag = 0; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.test = true; yield return Boyut((int)b.x, (int)b.y); string bk = (int)b.x + "x" + (int)b.y;
                 foreach (var kisi in new[] { "hamambocegi|yildiz_pelerin", "gercekci|golge_pelerin", "panda|ruh_pelerin" }) foreach (var hal in new[] { "once", "sonra" })
                 {
-                    SirtAg.KabukKapali = hal == "once"; var q = kisi.Split('|'); Ayar.model = q[0]; Ayar.KOZ[Kozmetik.SAPKA] = "yok"; Ayar.KOZ[Kozmetik.YUZ] = "yok"; Ayar.KOZ[Kozmetik.SIRT] = q[1]; root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(15); ui.KarakterAc(UiKok.KAR_AYK); yield return Bekle(20);
-                    ui.KarakterAc(UiKok.KAR_SIRT); int k0 = 0; foreach (int k in new[] { 2, 6, 14, 30, 60 }) { yield return Bekle(k - k0); k0 = k; yield return Cek("h_" + bk + "_" + q[0] + "_" + hal + "_" + k.ToString("00")); }
+                    SirtAg.KabukKapali = hal == "once"; Ayar.model = "tavsan"; root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(3); ui.SekmeAc(Sekme.Oyna); yield return Bekle(2); var q = kisi.Split('|'); Ayar.model = q[0]; Ayar.KOZ[Kozmetik.SAPKA] = "yok"; Ayar.KOZ[Kozmetik.YUZ] = "yok"; Ayar.KOZ[Kozmetik.SIRT] = q[1]; root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(15); ui.KarakterAc(UiKok.KAR_AYK); yield return Bekle(20);
+                    ui.KarakterAc(UiKok.KAR_SIRT); int k0 = 0; foreach (int k in new[] { 1, 2, 4, 8, 14, 30 }) { yield return Bekle(k - k0); k0 = k; yield return Cek("h_" + bk + "_" + q[0] + "_" + hal + "_" + k.ToString("00")); }
                     ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
                 }
                 SirtAg.KabukKapali = false; sb.AppendLine(bk + " savrulma bitti"); yaz();
