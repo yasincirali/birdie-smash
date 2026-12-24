@@ -367,6 +367,7 @@ namespace BirdieSmash.Game
             // tam: ağız da şekil anahtarlı (Sprint'in yüz ağı; Güçlü/Uzun gövde ağı). Maskotlarda yalnız kapak, ağız ilkel.
             y.tam = TamYuz(sm);
             y.son = new float[me.blendShapeCount]; for (int i = 0; i < y.son.Length; i++) y.son[i] = -1;
+            int kabuk; if (y.bs.TryGetValue("kabuk_ic", out kabuk)) y.son[kabuk] = 0;   // yüzün değil: SirtAg yazar, yüz katmanı sıfırlamasın
             y.kirli = true; Uygula(y);
         }
         static YuzSet SekilYuz(Transform mimikKok, SkinnedMeshRenderer sm, string ad = null)

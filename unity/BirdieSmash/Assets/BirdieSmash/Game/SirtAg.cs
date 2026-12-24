@@ -83,8 +83,14 @@ namespace BirdieSmash.Game
             var g = new GameObject("sirt_ag"); g.transform.SetParent(model.parent != null ? model.parent : model, false); g.layer = model.gameObject.layer;
             var r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = u.ag; r.bones = kemik; r.rootBone = kok; r.sharedMaterial = Malzeme(id); r.quality = SkinQuality.Bone4; r.updateWhenOffscreen = false; r.skinnedMotionVectors = false;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; var lb = u.ag.bounds; if (k.satir > 0) { lb.Encapsulate(lb.min - new Vector3(.15f, .05f, .5f)); lb.Encapsulate(lb.max + new Vector3(.15f, 0, 0)); } else lb.Expand(.1f); r.localBounds = lb;
+            if (k.satir > 0 && b.Kilifli) KabukIc(model);
             if (yn > 0 && k.tur != 3) { var h = kok.gameObject.AddComponent<SirtHareket>(); h.Kur(k, b, u.dugum, kemik, bag, ad, model, w, r); }
             return kok;
+        }
+        // Hamamböceğinde pelerin: sert kanat kılıfı içeri alınır (KarakterImport.KabukIc). Geriye yaslanınca pelerinin arkasından çıkıyordu (2026-12-24, r953).
+        static void KabukIc(Transform model)
+        {
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { int i = r.sharedMesh != null ? r.sharedMesh.GetBlendShapeIndex("kabuk_ic") : -1; if (i >= 0) r.SetBlendShapeWeight(i, 100); }
         }
         // Ayakkabı (tür 4; tool/karakter/sirt/ayak*.py): çerçeveyi, bacağa uydurmayı ve konçu Aksesuar.Ayak kurar, burası ağı ve malzemeyi verir.
         // Ekipman ayakkabısında (ayk_*) ilk alt ağ saya: seçili ayakkabı rengiyle çarpılır, taban, topuk ve bağcık kendi renginde kalır.
@@ -211,7 +217,7 @@ namespace BirdieSmash.Game
             float dt = (EkranTuru.Acik && EkranTuru.SabitDt > 0 ? EkranTuru.SabitDt : Mathf.Min(.05f, Time.unscaledDeltaTime)) * SirtAg.Hiz;
             var y = gogus.position; var q = gogus.rotation; bool kesildi = ilk || kesme != SirtAg.Kesme; kesme = SirtAg.Kesme;
             float uz = 0; if (kumas != null) for (int i = 1; i < uc.Length; i += 2) { var p = uc[i].position; uz += p.x * (i + 1) + p.y * (i + 2) + p.z * (i + 3); }
-            if (kesildi || (y - sonYer).sqrMagnitude > 1e-9f || Quaternion.Angle(q, sonYon) > .05f || Mathf.Abs(uz - sonUzuv) > 1e-3f || Mathf.Abs(transform.lossyScale.x / w - 1) > .001f) durgun = 0; else durgun += Time.unscaledDeltaTime;
+            if (kesildi || (y - sonYer).sqrMagnitude > 1e-9f || Quaternion.Angle(q, sonYon) > .05f || Mathf.Abs(uz - sonUzuv) > 1e-3f || Mathf.Abs(transform.lossyScale.x / w - 1) > .001f) durgun = 0; else durgun += Mathf.Min(.05f, Time.unscaledDeltaTime);   // kumaşın saatiyle aynı: tek uzun karede (takılma, uygulamaya dönüş) havada donmasın
             var hiz = kesildi || dt <= 0 ? Vector3.zero : (y - sonYer) / dt; if (hiz.sqrMagnitude > 2500 * w * w) hiz = Vector3.zero; sonYer = y; sonYon = q; sonUzuv = uz; ilk = false;
             if (durgun >= UYKU && !kesildi) return;
             if (kumas == null) { Kanat(hiz, dt); return; }
