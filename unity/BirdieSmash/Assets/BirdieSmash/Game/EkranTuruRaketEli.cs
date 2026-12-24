@@ -1,0 +1,85 @@
+// Raket eli turu (2026-12-24, `ekran/kisa-raketeli-*` dalı, `-bskip raketeli`). yasin: "kullandığı raket elini seçebilmeli sağlak mı
+// solak mı"; "bu sporun doğasında ve anatomisinde olacak şekilde". Kareler:
+//  - e_<beden>_<poz>: sağlak (solda) ve solak (sağda) yan yana; Sprint bütün vuruşlarda, diğer bedenler dört pozda. Forma yazısı düz kalır.
+//  - s_<boy>_...: Dolap'taki seçim, 320×568'den iPad'e, TR/EN/Tayca, ×1 ve ×2 yazı; dokunuştan önce ve sonra; bir maskotta.
+//  - o_<boy>: Oyna sahnesi solak. v_####: solak oyuncuyla 24 sn'lik maç (30 kare/sn sabit adım, videoya dizilir). t_: anlık tekrar.
+//  - rapor.txt: iki elde maç boyunca en büyük bilek düzeltmesi, kare hatası.
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class EkranTuru
+    {
+        IEnumerator RaketEliCift(string ad, string mdl, string tip, string sirt, string kol, string[] pozlar)
+        {
+            Vector3 o = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("raketeli"); var pv = new PlayerView[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sirt = sirt, kol = kol, solak = i == 1 };
+                pv[i] = PlayerView.Build(g.transform, mdl, true, gor.forma, false, gor);
+            }
+            yield return null;
+            foreach (var p in pozlar)
+            {
+                var q = p.Split(':'); float f = q.Length > 1 ? float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture) : 0, yon = q.Length > 2 ? float.Parse(q[2], System.Globalization.CultureInfo.InvariantCulture) : 0;
+                for (int k = 0; k < 2; k++)
+                {
+                    for (int i = 0; i < 2; i++) { var yer = o + Vector3.right * (i == 0 ? -.85f : .85f); float y = i == 0 ? yon : -yon; if (q[0] == "dur") pv[i].ShowStatic(yer, y, 0); else pv[i].ShowPoz(yer, y, q[0], f); }
+                    yield return null;
+                }
+                yield return YakinNokta("e_" + ad + "_" + q[0] + (yon > 90 ? "_arka" : ""), o + Vector3.up * 1.05f, new Vector3(0, .25f, 4.3f), 720, 560);
+            }
+            Destroy(g); yield return null;
+        }
+        IEnumerator RaketEliTuru()
+        {
+            var ui = root != null ? root.ui : null; if (ui == null) { rap.AppendLine("raket eli: menü yok"); yield break; }
+            string m0 = Ayar.model, d0 = Ayar.dil; bool s0 = Ayar.solak; Ayar.dil = "tr"; Ayar.antrenman = true; Ayar.model = "oyuncak";
+            // 1) seçim: en küçük telefondan iPad'e
+            foreach (var b in new[] { new Vector2Int(320, 568), new Vector2Int(375, 667), new Vector2Int(440, 956), new Vector2Int(1024, 1366) })
+            {
+                yield return Cihaz(b.x, b.y); string bo = b.x + "x" + b.y;
+                foreach (var dil in new[] { "tr", "en", "th" })
+                {
+                    if (dil == "th" && b.x != 320) continue;
+                    Ayar.dil = dil; Ayar.solak = false; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); ui.SekmeAc(Sekme.Soyunma); ui.KarakterAc(UiKok.KAR_TIP); yield return Bekle(50); yield return Cek("s_" + bo + "_" + dil + "_1_sag");
+                    if (dil != "tr") continue; ui.ElSecTur(true); yield return Bekle(50); yield return Cek("s_" + bo + "_tr_2_sol"); if (!Ayar.solak || root.vitrin.Fig == null || !root.vitrin.Fig.Solak) rap.AppendLine("HATA raket eli: dokunuş figürü solak yapmadı " + bo);
+                }
+                Ayar.dil = "tr"; Ayar.yaziTest = 2; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); ui.SekmeAc(Sekme.Soyunma); ui.KarakterAc(UiKok.KAR_TIP); yield return Bekle(50); yield return Cek("s_" + bo + "_x2"); Ayar.yaziTest = 0;
+                Ayar.solak = false; Ayar.model = "panda"; root.GorunumDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); ui.SekmeAc(Sekme.Soyunma); ui.KarakterAc(UiKok.KAR_TEN); yield return Bekle(50); yield return Cek("s_" + bo + "_panda_1"); ui.ElSecTur(true); yield return Bekle(50); yield return Cek("s_" + bo + "_panda_2_sol");
+                Ayar.model = "oyuncak"; root.GorunumDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(60); yield return Cek("o_" + bo + "_solak");
+            }
+            Guvenli.test = false; yield return Boyut(585, 1267);
+            // 2) maç: iki elde bilek düzeltmesi, solakta video ve anlık tekrar
+            for (int e = 0; e < 2; e++)
+            {
+                Ayar.solak = e == 1; root.GorunumDegisti(); GameRoot.TekrarZorla = e == 1; root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); yield return Bekle(5); SabitDt = 1f / 30; float asim = 0; int no = 0, tekrar = 0;
+                PlayerView ben = null; foreach (var p in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!p.hakem && p.isMe && p.transform.parent == root.transform && p.Solak == (e == 1)) ben = p;
+                for (int i = 0; i < 30 * 24 && root.ekran == Ekran.Oyun; i++)
+                {
+                    if (ben != null) asim = Mathf.Max(asim, ben.TaniBilekAsim);
+                    if (e == 0) { yield return null; continue; }
+                    yield return new WaitForEndOfFrame(); if (root.TekrarAktif) tekrar++;
+                    var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
+                    File.WriteAllBytes(Path.Combine(dir, "v_" + (no++).ToString("D4") + ".jpg"), t.EncodeToJPG(85)); Destroy(t); yield return null;
+                }
+                rap.AppendLine("raket eli " + (e == 0 ? "sağlak" : "solak") + " maç · en büyük bilek düzeltmesi " + asim.ToString("F1") + "° · tekrar karesi " + tekrar + " · figür " + (ben != null));
+                SabitDt = 0; botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
+            }
+            // 3) bedenler yan yana (maç figürleri gizli)
+            Ayar.solak = false; root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = false; root.GirisAtla(); yield return Bekle(20);
+            var gizli = new List<GameObject>(); foreach (var p in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!p.hakem && p.transform.parent == root.transform) { gizli.Add(p.gameObject); p.gameObject.SetActive(false); }
+            yield return RaketEliCift("sprint", "oyuncak", null, null, null, new[] { "dur", "dur:0:180", "serve_bh:.4:20", "clear:.62:20", "smash:.55:20", "bh_arka_clear:.5:20", "lunge:.5:20", "bh_lunge:.5:20", "net:.5:20", "drive:.5:20", "rth:.5:20" });
+            foreach (var tip in new[] { "kadin", "uzun", "guclu" }) yield return RaketEliCift(tip, "oyuncak", tip, null, null, RAKETELI_AZ);
+            foreach (var m in ANATOMI_MASKOT) if (Ayar.ModelVar(m)) yield return RaketEliCift(m, m, null, null, null, RAKETELI_AZ);
+            yield return RaketEliCift("pelerin", "oyuncak", null, "sovalye_pelerin", "kalkan", new[] { "dur:0:20", "smash:.55:150", "clear:.62:150" }); yield return RaketEliCift("canta", "oyuncak", null, "raket_canta", "pizza", new[] { "dur:0:150", "smash:.55:150" }); yield return RaketEliCift("kanat", "oyuncak", "kadin", "yarasa_kanat", null, new[] { "dur:0:150", "clear:.62:150" });
+            foreach (var x in gizli) if (x != null) x.SetActive(true); root.AnaMenu(); yield return Bekle(10);
+            Ayar.model = m0; Ayar.dil = d0; Ayar.solak = s0; root.GorunumDegisti();
+        }
+        static readonly string[] RAKETELI_AZ = { "dur:0:20", "smash:.55:20", "bh_arka_clear:.5:20", "lunge:.5:20" };
+    }
+}
