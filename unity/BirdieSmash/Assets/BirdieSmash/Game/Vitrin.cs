@@ -576,7 +576,7 @@ namespace BirdieSmash.Game
             if (Mathf.Abs(Mathf.DeltaAngle(a, figSonA)) > 60) SirtAg.Kesme++; figSonA = a;
             float hit; if (poz != null && odak == TUTUS) fig.ShowPoz(YER, a, poz, Match.CLIP_HIT.TryGetValue(poz, out hit) ? hit : .5f);
             else if (sevinc != null) { sevincT += dt; if (smacId != null) fig.ShowSmac(YER, a, smacId, TestSmacT >= 0 ? TestSmacT : sevincT); else fig.ShowSevinc(YER, a, sevinc, TestSevincT >= 0 ? TestSevincT : sevincT); }   // Dolap › Sevinç önizlemesi (döngü)
-            else fig.ShowStatic(YER, a, 0);
+            else fig.ShowVitrin(YER, a);   // 2026-12-23: Dolap duruşu, raket yanda (boşta pozunda sap yüzün önündeydi)
             // geçiş: figür 0–60%'ta solar/kayar, raket 45–100%'te öne gelir
             float fK = Mathf.Clamp01(gec / .6f), rK = Mathf.Clamp01((gec - .45f) / .55f);
             fig.gameObject.SetActive(fK < .999f); raketPivot.gameObject.SetActive(rK > 0);

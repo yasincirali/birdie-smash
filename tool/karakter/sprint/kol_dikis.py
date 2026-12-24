@@ -4,6 +4,7 @@
 # 2) Sırttaki koyu biye (gövde ağında 16×7 köşe) kumaştaki yarığın üstünde duruyor. Kumaş biyeden ayrı ağırlık taşıdığı için biyenin üstüne taşıp kenarını
 #    tırtıklıyor, yarık açılınca arkası görünüyordu: kumaş biyenin altında biyenin ağırlığına geçer, biyenin yüzünün altına iner, yarık koyu üçgenlerle kapanır.
 # 3) Gövde ağında eski sırt dikişinden kalmış 43 köşelik iki kırıntı yeni biyenin yanından çıkıyordu: üçgenleri silinir (köşeler durur, şekil anahtarlarının sırası bozulmaz).
+# 4) Kol geriye ve yukarı gidince kolluğun ağzı ile gömlek ucu arasında açılan küçük delik iki yüzlü kumaş üçgenlerle kapanır (kama).
 # Dosya Blender'dan geçmez: sp_tisort, sp_kolluk ve sp_kol yazılır, oy_govde'de yalnız o kırıntıların yüzleri çıkar; yüz, şekil anahtarları, kemik ve klip baytı değişmez.
 import sys, os, json, struct, numpy as np, scipy.sparse as sp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -190,6 +191,43 @@ def maskot(f, R):
             if len(q) == 82 and -.02 < t.min() < 0 and e[t.argmin()] < .01: k[q[t < MASKOT_IC]] = True
     R['kol_ucu'] = dict(kose=int(k.sum()), yuz=yuz_sil(gv, k))
 
+def kama(ts, ko, R):
+    """Kolun altındaki kama: kol geriye ve yukarı gidince kolluğun ağzı gömlek ucundan ayrılıp koltuk altında delik açıyordu. Kolluk ağzının kopyası (aynı yer, aynı
+    ağırlık) gömlek ucuna kumaş üçgenlerle bağlanır; kol aşağıdayken kolluğun içinde kalır. En sonda çalışır: ağız köşesinin ağırlığı kollukla aynı kalmalı."""
+    def halka(g, sec):   # aynı yerdeki köşeler tek; sınır halkası sırayla
+        _, ilk, w = np.unique(np.round(g.V, 5), axis=0, return_index=True, return_inverse=True); w = w.ravel(); T = w[g.T]; T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]; E, c = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0, return_counts=True); E = E[c == 1]; E = E[sec(g.V[ilk])[E].all(1)]; ka = {}
+        for a, b in E: ka.setdefault(a, []).append(b); ka.setdefault(b, []).append(a)
+        L, gor = [], set()
+        for v in sorted(ka, key=lambda v: len(ka[v])):
+            if v in gor: continue
+            z = [v]; gor.add(v)
+            while True:
+                n = [u for u in ka[z[-1]] if u not in gor]
+                if not n: break
+                z.append(n[0]); gor.add(n[0])
+            L.append(ilk[z])
+        return L
+    ek = [[], [], [], [], []]; n0 = len(ts.V); R['kama'] = []
+    for y, i in (('r', 1), ('l', -1)):
+        U = ko.kemik('upperarm_' + y); d = birim(ko.kemik('lowerarm_' + y) - U); dik = Dikis(ko, U, d, i); sec = lambda P: (P[:, 0] * i > U[0] * i - .03) & (np.linalg.norm(P - U, axis=1) < .12)
+        a = max((z for z in halka(ko, sec) if len(z) > 9 and ((ko.V[z] - U) @ d).max() < .02), key=len); b = max(halka(ts, sec), key=len); alt = birim(dik.r(ko.V[a[dik(ko.V[a])[1] < .5]]).mean(0)); yan = np.cross(d, alt)
+        aci = lambda P: np.arctan2(dik.r(P) @ yan, dik.r(P) @ alt)
+        def parca(z, V, lim):   # koltuk altından iki yana lim açısına kadar
+            f = aci(V[z]); k = int(np.abs(f).argmin()); z, f = np.roll(z, len(z) // 2 - k), np.roll(f, len(z) // 2 - k); k = len(z) // 2; z, f = (z[::-1], f[::-1]) if f[min(k + 3, len(z) - 1)] < f[k - 3] else (z, f); l = r = k
+            while l > 0 and f[l] > lim[0] and f[l - 1] < f[k] + 1: l -= 1
+            while r < len(z) - 1 and f[r] < lim[1] and f[r + 1] > f[k] - 1: r += 1
+            return z[l:r + 1], np.maximum.accumulate(f[l:r + 1])
+        fa = aci(ko.V[a]); ic = dik(ko.V[a])[1] < .9; za, fa = parca(a, ko.V, (fa[ic].min() - .05, fa[ic].max() + .05)); zb, fb = parca(b, ts.V, (fa[0], fa[-1])); na = n0 + len(ek[0]); ek[0] += list(ko.V[za] - birim(dik.r(ko.V[za])) * .0004); ek[1] += list(ko.agirlik(ts.KEM)[za]); p = q = 0; T = []
+        ia = np.arange(na, na + len(za))
+        while p < len(za) - 1 or q < len(zb) - 1:
+            if q == len(zb) - 1 or (p < len(za) - 1 and fa[p + 1] <= fb[q + 1]): T.append((ia[p], ia[p + 1], zb[q])); p += 1
+            else: T.append((ia[p], zb[q + 1], zb[q])); q += 1
+        X = np.r_[ts.V, np.array(ek[0])]; T = np.array(T); uv = np.array([ts.UV[ts.T == v][0] if (ts.T == v).any() else (np.nan,) * 2 for v in range(n0)] + [(np.nan,) * 2] * len(ek[0])); uva = uv[zb[np.abs(fb[None] - fa[:, None]).argmin(1)]]; uv[ia] = uva; g = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); m = birim(dik.r(X[T].mean(1))); c = (g * m).sum() < 0; T = T[:, [0, 2, 1]] if c else T
+        ek[2] += list(T); ek[3] += list(birim(dik.r(X[T].reshape(-1, 3))).reshape(-1, 3, 3)); ek[4] += list(uv[T]); R['kama'].append([len(za), len(zb), 2 * len(T)])
+        # iki yüzlü: deliğin iki yanından da kumaş görünür. Arka yüz kendi köşeleriyle yazılır, aynı köşeli ters üçgeni içe aktarıcılar siliyor
+        k, w = np.unique(T, return_inverse=True); w = w.reshape(T.shape) + n0 + len(ek[0]); WA = np.r_[ts.W, np.array(ek[1])]; N = np.array(ek[3][-len(T):]); r = [0, 2, 1]; ek[0] += list(X[k]); ek[1] += list(WA[k]); ek[2] += list(w[:, r]); ek[3] += list(-N[:, r]); ek[4] += list(uv[T][:, r])
+    ts.V = np.r_[ts.V, ek[0]]; ts.W = np.r_[ts.W, ek[1]]; ts.T = np.r_[ts.T, ek[2]]; ts.N = np.r_[ts.N, ek[3]]; ts.UV = np.r_[ts.UV, ek[4]]
+
 def temizle(ts, R):
     """kırık normal: yüzün gerçek yönüne ters bakan köşe koyu leke yapıyordu (Güçlü, sırt)"""
     G = ts.geo_normal(); k = (ts.N * G[ts.T]).sum(2) < .35; ts.N[k] = G[ts.T][k]; R['normal'] = int(k.sum())
@@ -197,6 +235,6 @@ def temizle(ts, R):
 if __name__ == '__main__':
     f = Dosya(sys.argv[1]); R = {}
     if any(d.ad == b'Geometry' and isim(d).startswith('sp_tisort') for d in f.O):
-        ts, ko, kd, gv = f.ag('sp_tisort'), f.ag('sp_kolluk'), f.ag('sp_kol__'), f.ag('oy_govde'); kol_ici(ts, ko, kd, R); sirt(ts, gv, R); temizle(ts, R); kirinti(gv, R); ts.yaz(); kd.yaz(); ko.yaz()
+        ts, ko, kd, gv = f.ag('sp_tisort'), f.ag('sp_kolluk'), f.ag('sp_kol__'), f.ag('oy_govde'); kol_ici(ts, ko, kd, R); sirt(ts, gv, R); temizle(ts, R); kirinti(gv, R); kama(ts, ko, R); ts.yaz(); kd.yaz(); ko.yaz()
     else: maskot(f, R)
     f.kaydet(sys.argv[2]); json.dump(R, open(sys.argv[3], 'w'), ensure_ascii=False); print(R)

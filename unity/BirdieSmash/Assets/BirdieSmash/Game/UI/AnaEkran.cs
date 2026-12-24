@@ -51,9 +51,12 @@ namespace BirdieSmash.Game
             // 2026-11-06 canlı afiş: afişin sol yarısına (senin oyuncun) dokununca Dolap'ta seçili sevinç oynar. 2026-12-22 (yasin:
             // "karakterlere dokunulduğunda ayrıca tepkiler verebilirler"): sağ yarı rakibin tepkisi; süs dokunuşu, ekran okuyucuda
             // tek eylem "Sevinci oynat".
-            esnek.pickingMode = PickingMode.Position;
-            esnek.RegisterCallback<PointerUpEvent>(e => { if (root.afis != null && root.afis.Acik) { Yerel.Hap("tick"); root.afis.Dokun(e.localPosition.x < esnek.layout.width * .5f); } });
-            Erisim.Etiket(esnek, L.T("Sevinci oynat"), "dugme");
+            // 2026-12-23 (13 boylu tur: "Sevinci oynat" ile maç plakasının dokunma alanları her boyda çakışıyordu): plaka sahnenin
+            // altına biner (.plaka--sahne eksi üst boşluk), sahnenin dokunma alanı o şeridi de kaplıyordu. Dokunuş artık sahnenin
+            // plakanın üstünde kalan kısmında (.oyna-sahne-dokun, altta plaka kadar pay); plakanın üstünde tek dokunma alanı var.
+            var dokun = new VisualElement(); dokun.AddToClassList("oyna-sahne-dokun"); esnek.Add(dokun);
+            dokun.RegisterCallback<PointerUpEvent>(e => { if (root.afis != null && root.afis.Acik) { Yerel.Hap("tick"); root.afis.Dokun(e.localPosition.x < dokun.layout.width * .5f); } });
+            Erisim.Etiket(dokun, L.T("Sevinci oynat"), "dugme");
             // 2026-10-26 Usta yolu: sekiz tur bittiyse (ve Usta yolu açıksa) "Sıradaki" kartının yerini Usta kartı alır (kendi
             // Oyna düğmesiyle); finali yeniden oynamak Kariyer haritasından sürer.
             bool usta = Ayar.antrenman && UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.HepsiBitti;
