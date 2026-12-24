@@ -1,0 +1,39 @@
+name: ASC — sürüm yedeği (yalnız okur)
+
+# 2026-12-25: 1.0.2'ye 312 bağlanıp kareler yenilenmeden önce mağaza kareleri ve dil metinleri yedeklenir
+# (tool/asc/yedek.py). Hiçbir şey değiştirmez. Yedek asc-yedek-sonuc dalına <run> klasörüyle yazılır.
+on:
+  push:
+    branches: ['asc-yedek/**']
+
+permissions:
+  contents: write
+
+jobs:
+  yedek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests pillow
+      - name: Yedekle
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          ASC_APP_ID: "6824684283"
+          SURUM: "1.0.2"
+          YEDEK_KLASOR: ${{ runner.temp }}/yedek/r${{ github.run_number }}
+        run: python tool/asc/yedek.py
+      - name: asc-yedek-sonuc dalına yaz
+        run: |
+          git config user.name "birdie-yedek"; git config user.email "yedek@users.noreply.github.com"
+          W="$RUNNER_TEMP/yedek"; D="r${{ github.run_number }}"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/y.index"; rm -f "$GIT_INDEX_FILE"
+          if git fetch -q --depth=1 origin asc-yedek-sonuc 2>/dev/null; then P="-p FETCH_HEAD"; git read-tree FETCH_HEAD; else P=""; fi
+          git --work-tree="$W" add -f -A -- ":/$D"
+          C=$(git commit-tree "$(git write-tree)" $P -m "asc yedek $D")
+          git push -q origin "$C:refs/heads/asc-yedek-sonuc"; echo "asc-yedek-sonuc/$D yazıldı"
