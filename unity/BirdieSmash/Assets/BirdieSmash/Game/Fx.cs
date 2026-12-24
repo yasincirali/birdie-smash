@@ -52,9 +52,9 @@ namespace BirdieSmash.Game
         }
         // ---- Olaylar (GameRoot.OnEvent, GameRootTekrar, Hud) ----
         // Vuruş: at temas noktası, cikis topun hızı (dünya). tur uçuş türü ya da vuruşun adı; ben: rakibin smacı lila.
-        public void Vurus(Vector3 at, Vector3 cikis, string tur, bool buyuk, bool arka, bool servis, bool ben, bool akis)
+        public void Vurus(Vector3 at, Vector3 cikis, string tur, bool buyuk, bool arka, bool servis, bool ben, bool akis, float bekle = 0)
         {
-            Hazir(); int s = EfektKume.Sinif(tur, buyuk, arka); kume.Vurus(at.x, at.y, at.z, cikis.x, cikis.y, cikis.z, s, servis, akis && ben ? EfektKume.ALTIN : EfektKume.VurusRenk(s, ben));
+            Hazir(); int s = EfektKume.Sinif(tur, buyuk, arka); kume.Vurus(at.x, at.y, at.z, cikis.x, cikis.y, cikis.z, s, servis, akis && ben ? EfektKume.ALTIN : EfektKume.VurusRenk(s, ben), bekle);   // bekle: temas donması; hava çizgisi topla birlikte kalkar
         }
         public void TamOrta(Vector3 at, bool okudun = false) { Hazir(); kume.TamOrta(at.x, at.y, at.z, okudun ? EfektKume.GOK : EfektKume.LIMON); }
         public void YereDus(Vector3 yer, Vector3 gelis, bool sert, bool ben) { Hazir(); kume.YereDus(yer.x, yer.z, gelis.x, gelis.z, sert, ben ? EfektKume.LIMON : EfektKume.LILA); }

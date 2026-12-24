@@ -18,7 +18,7 @@ class EfektOnizle
             bool ben = me1 != me, rakip = op1 != op;
             if (ben || rakip)
             {
-                int o = ben ? 6 : 9, si = EfektKume.Sinif(tur, buyuk, false); E.Vurus(f[o], f[o + 1], f[o + 2], f[3], f[4], f[5], si, servis, EfektKume.VurusRenk(si, ben)); if (tam) E.TamOrta(f[o], f[o + 1], f[o + 2], EfektKume.LIMON); me = me1; op = op1;
+                int o = ben ? 6 : 9, si = EfektKume.Sinif(tur, buyuk, false); E.Vurus(f[o], f[o + 1], f[o + 2], f[3], f[4], f[5], si, servis, EfektKume.VurusRenk(si, ben), float.Parse(s[39], K)); if (tam) E.TamOrta(f[o], f[o + 1], f[o + 2], EfektKume.LIMON); me = me1; op = op1;
             }
             if (d1 == 1 && dead == 0)
             {

@@ -1747,7 +1747,7 @@ namespace BirdieSmash.Game
                     TekrarVurus(e);
                     sfx.Hit(e.type, e.quality, e.slice, e.big, e.serve, mine, (int)e.k, M.flow, M.s != null ? M.s.Speed : 0);   // hız: vuruşun gücü sese biner (Sfx 2026-10-27)
                     // 2026-12-24 (yasin: "kalitemize yakışır olmalılar"): yıldız, elips tüy, ışık çizgisi ve çember yerine yönü ve gücü söyleyen tek küme (Core/EfektKume).
-                    fx.Vurus(at, M.s != null ? new Vector3(M.s.vx, M.s.vz, -M.s.vy) : Vector3.forward, e.type, e.big, e.arka, e.serve, mine, M.flow);
+                    fx.Vurus(at, M.s != null ? new Vector3(M.s.vx, M.s.vz, -M.s.vy) : Vector3.forward, e.type, e.big, e.arka, e.serve, mine, M.flow, M.freeze);
                     // Gövdenin gerisinden smaç (e.arka, 2026-11-14 inceleme fikir 22:05 #1): Core'da %15 yavaş ve düz; his de bunu söyler:
                     // dalga beyaz ve küçük, sarsıntı yarım, flaş yok. Tam smaç hissi yalnız topun altına girilen smaçta.
                     // File önü kill (2026-10-29, "file önü smaç oyunu değiştirsin"): Core onu smaç diye uçurur, gerçek adı e.text'te.

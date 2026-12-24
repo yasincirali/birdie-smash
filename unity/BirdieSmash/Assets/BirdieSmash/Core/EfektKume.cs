@@ -55,9 +55,9 @@ namespace BirdieSmash.Core
         // sinif: 0 yumuşak (drop, file, blok), 1 orta (clear, lift), 2 düz sert (drive, push), 3 smaç ve file önü, 4 sıçrayarak smaç. d: topun çıkış yönü (birim).
         public static int Sinif(string tur, bool buyuk, bool arka) { switch (tur) { case "smash": case "jump": case "kill": return arka ? 2 : buyuk ? 4 : 3; case "drive": case "push": return 2; case "drop": case "block": return 0; default: return 1; } }
         public static Renk VurusRenk(int sinif, bool ben) { return sinif >= 3 ? (ben ? (sinif == 4 ? ALTIN : LIMON) : LILA) : sinif == 0 ? GOK : BEYAZ; }
-        static readonly float[] H0 = { .16f, .20f, .22f, .30f, .34f }, H1 = { .32f, .44f, .54f, .78f, .98f }, HT = { .20f, .22f, .20f, .26f, .30f };
+        static readonly float[] H0 = { .16f, .20f, .22f, .30f, .34f }, H1 = { .32f, .44f, .54f, .96f, 1.22f }, HT = { .20f, .22f, .20f, .26f, .30f };
         static readonly int[] TUYN = { 0, 1, 1, 4, 6 }, KESN = { 0, 0, 2, 3, 4 };
-        public void Vurus(float x, float y, float z, float dx, float dy, float dz, int sinif, bool servis, Renk c)
+        public void Vurus(float x, float y, float z, float dx, float dy, float dz, int sinif, bool servis, Renk c, float bekle = 0)
         {
             float l = (float)Math.Sqrt(dx * dx + dy * dy + dz * dz); if (l < 1e-4f) { dx = 0; dy = 0; dz = 1; l = 1; } dx /= l; dy /= l; dz /= l;
             if (azalt) return; float ax, ay, az, bx, by, bz; Dik(dx, dy, dz, out ax, out ay, out az, out bx, out by, out bz);
@@ -67,9 +67,9 @@ namespace BirdieSmash.Core
             int kn = kademe > 0 ? KESN[sinif] : 0; float a0 = R(0, 6.28f);
             for (int i = 0; i < kn; i++)
             {
-                float a = a0 + i * 6.283f / kn + R(-.35f, .35f), r = R(.10f, .24f) * (sinif >= 3 ? 1.35f : 1), ca = (float)Math.Cos(a) * r, sa = (float)Math.Sin(a) * r, geri = R(.05f, .5f);
+                float a = a0 + i * 6.283f / kn + R(-.35f, .35f), r = R(.10f, .24f) * (sinif >= 3 ? 1.35f : 1), ca = (float)Math.Cos(a) * r, sa = (float)Math.Sin(a) * r, geri = R(-.35f, 0);
                 int k = Yeni(Tur.Kesik, x + ax * ca + bx * sa + dx * geri, y + ay * ca + by * sa + dy * geri, z + az * ca + bz * sa + dz * geri, R(.13f, .18f) * (sinif >= 3 ? 1.25f : 1), sinif >= 3 ? 1.15f : .75f, sinif >= 3 ? 1.6f : 1.0f, c.Ac(.35f), .85f);
-                Eksen(k, dx, dy, dz); float v = sinif >= 3 ? 13 : 9; p[k].vx = dx * v; p[k].vy = dy * v; p[k].vz = dz * v; p[k].en = R(.06f, .10f); p[k].cesit = (int)(R() * 4) & 3; p[k].t = -.012f * i; p[k].arka = true;
+                Eksen(k, dx, dy, dz); float v = sinif >= 3 ? 19 : 11; p[k].vx = dx * v; p[k].vy = dy * v; p[k].vz = dz * v; p[k].en = R(.06f, .10f); p[k].cesit = (int)(R() * 4) & 3; p[k].t = -bekle - .012f * i; p[k].arka = true;
             }
             Tuyler(x, y, z, dx, dy, dz, Adet(TUYN[sinif]), sinif >= 3 ? 5.5f : 2.6f, true);
         }
@@ -80,8 +80,8 @@ namespace BirdieSmash.Core
             if (azalt) return;
             for (int i = 0; i < adet; i++)
             {
-                int k = Yeni(Tur.Tuy, x, y, z, R(.65f, 1.05f), R(.17f, .24f), 0, BEYAZ, 1); float u = v * R(.35f, 1);
-                p[k].vx = dx * u + R(-1, 1) * v * .42f; p[k].vy = dy * u + R(-.35f, 1) * v * .42f; p[k].vz = dz * u + R(-1, 1) * v * .42f; p[k].don = R(0, 6.283f); p[k].donH = R(-3.5f, 3.5f); p[k].kare = (int)(R() * 8); p[k].hiz = R(9, 15) * (R() < .5f ? -1 : 1); p[k].cesit = R() < .55f ? 0 : 1; p[k].faz = R(0, 6.283f); p[k].arka = arka;
+                int k = Yeni(Tur.Tuy, x, y, z, R(.65f, 1.05f), R(.20f, .29f), 0, BEYAZ, 1); float u = v * R(.35f, 1);
+                p[k].vx = dx * u + R(-1, 1) * v * .60f; p[k].vy = dy * u + R(-.35f, 1) * v * .42f; p[k].vz = dz * u + R(-1, 1) * v * .60f; p[k].don = R(0, 6.283f); p[k].donH = R(-3.5f, 3.5f); p[k].kare = (int)(R() * 8); p[k].hiz = R(9, 15) * (R() < .5f ? -1 : 1); p[k].cesit = R() < .55f ? 0 : 1; p[k].faz = R(0, 6.283f); p[k].arka = arka;
             }
         }
         // Tam orta: topun çevresine kapanan ince nişan çemberi (hedefin ortası), ışıksız.
@@ -92,12 +92,12 @@ namespace BirdieSmash.Core
             float l = (float)Math.Sqrt(gx * gx + gz * gz); if (l < 1e-3f) { gx = 0; gz = 1; } else { gx /= l; gz /= l; }
             if (sert || azalt) { int i = Yeni(Tur.YerIz, x + gx * .16f, .008f, z + gz * .16f, 2.2f, sert ? .95f : .5f, 0, TOZ, sert ? .5f : .35f); p[i].nx = gx; p[i].nz = gz; p[i].ny = 0; p[i].en = sert ? .55f : .4f; }
             if (azalt) return;
-            int h = Yeni(Tur.YerHalka, x, .010f, z, sert ? .34f : .26f, .10f, sert ? .62f : .34f, c, .85f); p[h].don = R(0, 6.283f);
+            int h = Yeni(Tur.YerHalka, x, .010f, z, sert ? .40f : .26f, .12f, sert ? .88f : .36f, c, .85f); p[h].don = R(0, 6.283f);
             int nt = Adet(sert ? 4 : 2);
             for (int i = 0; i < nt; i++)
             {
                 float a = (i - (nt - 1) * .5f) * .75f + R(-.15f, .15f), ca = (float)Math.Cos(a), sa = (float)Math.Sin(a), yx = gx * ca - gz * sa, yz = gx * sa + gz * ca, v = R(.8f, 1.5f) * (sert ? 1.5f : .7f);
-                TozKoy(x + yx * .08f, 0, z + yz * .08f, yx * v, .15f, yz * v, R(.36f, .5f) * (sert ? 1.15f : .7f), R(.34f, .46f), .8f, TOZ);
+                TozKoy(x + yx * .08f, 0, z + yz * .08f, yx * v, .15f, yz * v, R(.36f, .5f) * (sert ? 1.15f : .7f), R(.34f, .46f), .62f, TOZ);
             }
         }
         void TozKoy(float x, float y, float z, float vx, float vy, float vz, float boy, float omur, float a, Renk c)
@@ -158,7 +158,7 @@ namespace BirdieSmash.Core
                     case Tur.Tuy: case Tur.Konfeti:
                     {
                         bool t = p[i].tur == Tur.Tuy; int kare = ((int)Math.Floor(p[i].kare + p[i].hiz * p[i].t * (1 - .45f * u)) % 8 + 8) % 8; Hucre(kare, t ? p[i].cesit : 2, out u0, out v0, out u1, out v1);
-                        a *= u > .72f ? (1 - u) / .28f : 1; boy *= Math.Min(1, .55f + p[i].t * 9); Dondur(ref c, p[i].don, boy, boy, out ax, out ay, out az, out bx, out by, out bz); break;
+                        a *= u > .72f ? (1 - u) / .28f : 1; boy *= Math.Min(1, .55f + p[i].t * 9); Dondur(ref c, p[i].don, t ? boy * .80f : boy, t ? boy * 1.12f : boy, out ax, out ay, out az, out bx, out by, out bz); break;
                     }
                     case Tur.Toz:
                     {

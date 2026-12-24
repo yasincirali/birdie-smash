@@ -27,7 +27,7 @@ namespace BirdieSmash.Game
             new EfDeneme { ad = "clear", besle = "ust", sw = EfSw(-150, 1.2f, 24), plaka = true },
             new EfDeneme { ad = "tamorta", besle = "ust", sw = EfSw(-150, 1.2f, 3) },
             new EfDeneme { ad = "drop", besle = "ust", sw = EfSw(-90, .5f, 24) },
-            new EfDeneme { ad = "drive", besle = "duz", sw = EfSw(-150, 2.2f, 24), plaka = true },
+            new EfDeneme { ad = "drive", besle = "duz", sw = EfSw(-150, 1.5f, 24), plaka = true },
             new EfDeneme { ad = "file", besle = "file", sw = EfSw(-90, .5f, 24) },
             new EfDeneme { ad = "kill", besle = "yuksek_file", sw = EfSw(-150, 2.2f, 24), sayi = true, kare = 60 },
             new EfDeneme { ad = "blok", besle = "smac", sw = EfSw(60, .8f, 24) },
@@ -86,7 +86,7 @@ namespace BirdieSmash.Game
                 switch (d.besle)
                 {
                     case "ust": EfUcur(M, "op", "clear", O + .3f, N - 5.2f, 2.3f, O + .35f, N + 5.2f, true, .95f); break;
-                    case "duz": EfUcur(M, "op", "drive", O, N - 3.8f, 1.5f, O + .4f, N + 5.2f, false, 21); break;
+                    case "duz": EfUcur(M, "op", "drive", O, N - 3.8f, 1.75f, O + .4f, N + 5.6f, false, 38);   // 21 m/sn top havalanıp tepeden geliyordu (r1011: drive yerine smaç vuruldu) break;
                     case "file": EfUcur(M, "op", "drop", O + .2f, N - 1.3f, .95f, O + .45f, N + .85f, true, 1.15f); break;
                     case "yuksek_file": EfUcur(M, "op", "drop", O, N - 1.8f, .9f, O + .3f, N + 1.6f, true, 1.25f); break;
                     default: EfUcur(M, "op", "smash", O, N - 4.4f, 2.6f, O + .3f, N + 4.4f, false, 50); break;

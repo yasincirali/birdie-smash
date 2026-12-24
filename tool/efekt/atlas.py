@@ -7,13 +7,14 @@ rng=np.random.default_rng(3); A=np.zeros((1024,1024,4),np.float32)
 def koy(x,y,rgba): h,w=rgba.shape[:2]; A[y:y+h,x:x+w]=rgba
 def gur(n,s,seed): r=np.random.default_rng(seed).random((n,n)); g=ndi.gaussian_filter(r,s,mode='wrap'); g-=g.min(); return g/g.max()
 def kucult(a,n): f=a.shape[0]//n; return a.reshape(n,f,n,f,-1).mean((1,3))
-def blender(ad,x,y,kat=1,yum=0,ton=(0,1)):
+def blender(ad,x,y,kat=1,yum=0,ton=(0,1),ic=0):   # ic: kenardan içeri yumuşayan pay (toz pamuk gibi dolu durmasın)
     im=np.asarray(Image.open(f'{CIK}/{ad}.png')).astype(np.float32)/255; a=im[...,3]; L=im[...,:3].mean(-1)
     if yum: a=ndi.gaussian_filter(a,yum)*ndi.gaussian_filter(a,yum*.6)
+    if ic: b=ndi.distance_transform_edt(im[...,3]>.5)/(ic*a.shape[0]); a=np.minimum(a,1)*np.clip(b,0,1)**1.2*(.62+.38*gur(a.shape[0],a.shape[0]/26,x+7*y))
     d,idx=ndi.distance_transform_edt(im[...,3]<.5,return_indices=True); L=L[idx[0],idx[1]]   # saydam kenarda koyu saçak olmasın
     L=ton[0]+(ton[1]-ton[0])*L; o=np.dstack([L,np.ones_like(L),np.zeros_like(L),np.clip(a*kat,0,1)]); o=kucult(o,128); o[:2]=o[-2:]=0; o[:,:2]=o[:,-2:]=0; koy(x,y,o)
 for k in range(8):
-    blender(f'tuy0_{k}',k*128,0); blender(f'tuy1_{k}',k*128,128); blender(f'konfeti_{k}',k*128,256,ton=(.05,1.05)); blender(f'toz0_{k}',k*128,384,yum=2.2,ton=(.1,1)); blender(f'toz1_{k}',k*128,512,yum=2.2,ton=(.1,1))
+    blender(f'tuy0_{k}',k*128,0); blender(f'tuy1_{k}',k*128,128); blender(f'konfeti_{k}',k*128,256,ton=(.05,1.05)); blender(f'toz0_{k}',k*128,384,yum=2.2,ton=(.45,1),ic=.11); blender(f'toz1_{k}',k*128,512,yum=2.2,ton=(.45,1),ic=.11)
 S=1024; yy,xx=np.mgrid[0:S,0:S]; X=(xx+.5)/S*2-1; Y=1-(yy+.5)/S*2; R=np.hypot(X,Y); T=np.arctan2(Y,X)
 def yum(d,w): return np.clip(.5-d/w,0,1)
 def yay(o,w,r0,a0,a1,uc=1.0,kay=0):  # uçları incelen fırça yayı
