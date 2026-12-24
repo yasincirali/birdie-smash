@@ -61,17 +61,18 @@ namespace BirdieSmash.Game
             if (tur == "ders") root.StartMatch(true, false, false); else root.DrilBaslat(tur == "sonsuz" ? Sonsuz.ID : tur == "serbest" ? Sonsuz.SERBEST_ID : "drop");
             root.geriT = 0; yield return Bekle(5);
         }
-        // Benim vuruşum havadayken (ders: ilk .3 sn, kuyruk o sırada çizilir; diğerleri: yol görünecek kadar uzayınca). En çok 25 sn.
+        // Benim vuruşum havadayken (ders: ilk .3 sn, kuyruk o sırada çizilir; diğerleri: yol görünecek kadar uzayınca; r1012: bulutta kare
+        // hızı düşük, 8 nokta hiç dolmuyordu, görevde ilk vuruş 25 sn'yi geçiyordu). En çok 60 sn.
         IEnumerator AiBekle(string tur)
         {
             float t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 25)
+            while (Time.realtimeSinceStartup - t0 < 60)
             {
                 var s = root.match != null ? root.match.s : null;
-                if (s != null && s.from == "me" && !s.dead && (tur == "ders" ? s.t > .08f && s.t < .35f : s.t > .5f && root.HudKatman.TopIziNokta >= 8)) yield break;
+                if (s != null && s.from == "me" && !s.dead && (tur == "ders" ? s.t > .08f && s.t < .35f : s.t > .3f && root.HudKatman.TopIziNokta >= 4)) yield break;
                 yield return null;
             }
-            rap.AppendLine("antiz " + tur + ": 25 sn'de uygun top gelmedi");
+            rap.AppendLine("antiz " + tur + ": 60 sn'de uygun top gelmedi");
         }
         // Yeni bir top (benden) uçuşta .25 sn'yi geçene dek; en çok sn.
         IEnumerator AiVurus(float sn)
