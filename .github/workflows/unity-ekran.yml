@@ -100,6 +100,7 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-urunboy-*) KIP="-bskip urunboy";; esac   # 2026-12-23: ürünler altı ekran boyunda, Oyna ve Dolap (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-ayk-*) KIP="-bskip ayk";; esac   # 2026-12-23: ayakkabılar (EkranTuruSirt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-sirt-*) KIP="-bskip sirt";; esac   # 2026-12-22: pelerin, kanat, sırt eşyaları (EkranTuruSirt.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-raketelib-*) KIP="-bskip raketelib";; esac   # 2026-12-24: insan bedenleri ve çöp A/B (EkranTuruRaketEli.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-raketeli-*) KIP="-bskip raketeli";; esac   # 2026-12-24: sağlak / solak (EkranTuruRaketEli.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-anatomi-*) KIP="-bskip anatomi";; esac   # 2026-12-22: uçlar, boyunlar, ayakkabılar (EkranTuruAnatomi.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-tektik-*) KIP="-bskip tektik";; ekran/kisa-tektikb-*) KIP="-bskip tektikb";; ekran/kisa-tektikc-*) KIP="-bskip tektikc";; ekran/kisa-tektikm-*) KIP="-bskip tektikm";; esac   # 2026-12-23: bir dokunuş bir ses (EkranTuruTekTik.cs)

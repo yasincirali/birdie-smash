@@ -104,6 +104,29 @@ namespace BirdieSmash.Game
             foreach (var x in gizli) if (x != null) x.SetActive(true); root.AnaMenu(); yield return Bekle(10);
             Ayar.model = m0; Ayar.dil = d0; Ayar.solak = s0; root.GorunumDegisti();
         }
+        // Kısa tur (`ekran/kisa-raketelib-*`, `-bskip raketelib`): insan bedenleri birkaç vuruşta yan yana ve kare başı çöp A/B'si. Hız turunda (r1021) iki
+        // solağın çöpü main'den 8,6 KB/kare yüksek okundu; orada ralli de farklıydı. Burada aynı koşuda, aynı tohumla sağlak ve solak ikişer kez
+        // ölçülür; Unity'nin sayacı (yoksa mono farkı) kare kare okunur, ortanca olay sıçramalarından etkilenmez.
+        IEnumerator RaketEliKisa()
+        {
+            string m0 = Ayar.model; bool s0 = Ayar.solak; Ayar.antrenman = true; Ayar.dil = "tr"; var koz0 = new Dictionary<string, string>(Ayar.KOZ); Ayar.model = "oyuncak"; Ayar.solak = false; root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = false; root.GirisAtla(); yield return Bekle(20);
+            var gizli = new List<GameObject>(); foreach (var p in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!p.hakem && p.transform.parent == root.transform) { gizli.Add(p.gameObject); p.gameObject.SetActive(false); }
+            foreach (var tip in new[] { null, "kadin", "uzun", "guclu" }) yield return RaketEliCift(tip ?? "sprint", "oyuncak", tip, null, null, new[] { "dur:0:20", "dur:0:160", "clear:.62:20", "smash:.55:20", "smash:.55:160", "bh_arka_clear:.5:20", "rth:.62:20", "lunge:.5:20", "bh_lunge:.5:20" });
+            foreach (var x in gizli) if (x != null) x.SetActive(true); root.AnaMenu(); yield return Bekle(10);
+            var cp = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame"); rap.AppendLine("çöp sayacı " + cp.Valid);
+            foreach (var k in new[] { "tip=kadin", "sac_model=geriye", "sapka=noel_sapka", "sirt=ayi_pelerin", "kol=ag_kalkan", "bel=pullu_kusak", "ayak=paten" }) { var q = k.Split('='); Ayar.KOZ[q[0]] = q[1]; }
+            Ayar.kariyerModu = true; Ayar.target = 21;
+            for (int t = 0; t < 4; t++)
+            {
+                bool sol = t % 2 == 1; Ayar.solak = sol; root.ModelDegisti(); GameRoot.TurTohum = 4242; Random.InitState(4242); rng = new System.Random(4242); SabitDt = .05f; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(5);
+                var st = root.match.stil; var kart = new OyuncuKarti { ad = "hz", model = "oyuncak", solak = sol }; foreach (var k in Ayar.KOZ) kart.gorunus[k.Key] = k.Value; var kart0 = st.kart; st.kart = kart; root.match.op.el = sol ? -1 : 1; root.ModelDegisti(); st.kart = kart0; yield return Bekle(30);
+                var l = new List<long>(); double top = 0; int olay = root.match.sc[0] + root.match.sc[1]; bool sy = cp.Valid && cp.LastValue > 0; long mo = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(); int gc = System.GC.CollectionCount(0);
+                for (int i = 0; i < 480; i++) { yield return null; long m = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(); int c = System.GC.CollectionCount(0); long v = sy ? cp.LastValue : c == gc ? System.Math.Max(0, m - mo) : 0; mo = m; gc = c; l.Add(v); top += v; } l.Sort();
+                rap.AppendLine("çöp " + (sol ? "solak" : "sağlak") + " · ortanca " + l[240] + " · %90 " + l[432] + " · en çok " + l[479] + " · ortalama " + (top / 480).ToString("F0") + " B/kare · kaynak " + (sy ? "sayaç" : "mono farkı") + " · sayı " + (root.match.sc[0] + root.match.sc[1] - olay));
+                botAcik = false; root.AnaMenu(); SabitDt = 0; yield return Bekle(10);
+            }
+            cp.Dispose(); GameRoot.TurTohum = 0; Ayar.KOZ.Clear(); foreach (var k in koz0) Ayar.KOZ[k.Key] = k.Value; Ayar.model = m0; Ayar.solak = s0; root.ModelDegisti();
+        }
         static readonly int[][] RAKETELI_BOY = { new[] { 320, 568 }, new[] { 360, 800 }, new[] { 375, 667 }, new[] { 375, 812 }, new[] { 390, 844 }, new[] { 393, 852 }, new[] { 402, 874 }, new[] { 420, 912 }, new[] { 430, 932 }, new[] { 440, 956 }, new[] { 744, 1133 }, new[] { 820, 1180 }, new[] { 1024, 1366 } };
         static readonly string[] RAKETELI_AZ = { "dur:0:20", "smash:.55:20", "bh_arka_clear:.5:20", "lunge:.5:20" };
     }

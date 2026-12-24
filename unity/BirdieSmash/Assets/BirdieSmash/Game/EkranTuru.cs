@@ -35,7 +35,7 @@ namespace BirdieSmash.Game
     [DefaultExecutionOrder(-100)]
     public partial class EkranTuru : MonoBehaviour
     {
-        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); readonly System.Random rng = new System.Random(11);
+        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); System.Random rng = new System.Random(11);
         bool botAcik; string kip; static volatile int kare; static volatile string adim = "başlangıç";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -79,6 +79,7 @@ namespace BirdieSmash.Game
             if (kip == "urunboy") { yield return UrunBoyTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: ürünler altı ekran boyunda (Game/EkranTuruSirt.cs)
             if (kip == "ayk") { yield return AykTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: ayakkabılar (Game/EkranTuruSirt.cs)
             if (kip == "sirt") { yield return SirtTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: pelerin, kanat, sırt eşyaları (Game/EkranTuruSirt.cs)
+            if (kip == "raketelib") { yield return RaketEliKisa(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-24: insan bedenleri + çöp A/B (Game/EkranTuruRaketEli.cs)
             if (kip == "raketeli") { yield return RaketEliTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-24: sağlak / solak (Game/EkranTuruRaketEli.cs)
             if (kip == "anatomi") { yield return AnatomiTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: uçlar, boyunlar, ayakkabılar (Game/EkranTuruAnatomi.cs)
             if (kip == "desen") { yield return DesenTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: forma desenleri (Game/EkranTuruDesen.cs)
