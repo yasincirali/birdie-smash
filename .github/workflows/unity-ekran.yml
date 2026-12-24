@@ -104,6 +104,7 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-anatomi-*) KIP="-bskip anatomi";; esac   # 2026-12-22: uçlar, boyunlar, ayakkabılar (EkranTuruAnatomi.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-tektik-*) KIP="-bskip tektik";; ekran/kisa-tektikb-*) KIP="-bskip tektikb";; ekran/kisa-tektikc-*) KIP="-bskip tektikc";; ekran/kisa-tektikm-*) KIP="-bskip tektikm";; esac   # 2026-12-23: bir dokunuş bir ses (EkranTuruTekTik.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-hiz-*) KIP="-bskip hiz";; esac   # 2026-12-23: hız denetimi (EkranTuruHiz.cs, docs/performans.md)
+          case "$GITHUB_REF_NAME" in ekran/kisa-hiz-solak-*) KIP="$KIP -bssolak";; esac   # 2026-12-24: hız turu solak oyuncuyla
           case "$GITHUB_REF_NAME" in ekran/kisa-uzakurun-*) KIP="-bskip uzakurun";; esac   # 2026-12-23: ürünlerin sade eşleri (EkranTuruPerf.cs)
             case "$GITHUB_REF_NAME" in ekran/kisa-uzak-*) KIP="-bskip uzak";; esac   # 2026-12-22: uzak model tam/sade (EkranTuruPerf.cs)
           XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-titreme-*|ekran/kisa-menu-*|ekran/kisa-muzik-*|ekran/kisa-desen-*|ekran/kisa-urunboy-*|ekran/kisa-kalan49-*|ekran/kisa-raketeli-*) XS="1300x2700";; ekran/kisa-hiz-*|ekran/kisa-yuzurun-*) XS="1100x1400";; esac
