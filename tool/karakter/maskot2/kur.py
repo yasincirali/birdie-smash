@@ -131,7 +131,8 @@ def tisort(ag, sis=1., K=24):
         if i == 0: rx, ry = rx - .010, ry - .010
         X.append(np.stack([(rx + f) * q, cy + (ry + f) * np.cos(a), np.full(K, z) - (.010 * np.cos(a) - .004) * sm(.46, .40, z) + .016 * np.exp(-((a - np.pi) / .30) ** 2) * sm(.45, .40, z)], -1))
     X = np.array(X); ag.halka(X, lambda u, v: (u, v), govde_w, dis=lambda c: c * [0, 0, 1]); ag.U[-1] = desen_govde(X, ag.V[-1], ag.T[-1] - (ag.n - len(ag.V[-1])))
-    a, b = H('upperarm_r'), H('lowerarm_r'); d = nr(b - a); ag.boru([a - d * .050 - [0, 0, .006], a - d * .012 - [0, 0, .003], a + d * .034, a + d * .074, a + d * .076, a + d * .062], [.047, .0585, .0650, .0705, .0640, .0600], lambda u, v: (.012 + .46 * u, np.interp(v, [0, .6, .8, 1], [.018, .118, .124, .150])), lambda V: giysi(V, 'r'), 13, None, son=False, ust=(0, 1, 0)); i = len(ag.V) - 1; ayna(ag, i); ag.U[-1] = ag.U[-1] + [.5, 0]
+    # kolluk ve biyesi üst kolla tek parça döner, iç ucu omuz ekleminin çevresinde yuvarlak: kol gövdenin önüne geçince kumaş çökmez, biye kumaşı delmez
+    a, b = H('upperarm_r'), H('lowerarm_r'); d = nr(b - a); ag.boru([a - d * .041 - [0, 0, .002], a - d * .008 - [0, 0, .002], a + d * .034, a + d * .074, a + d * .076, a + d * .062], [.042, .0585, .0650, .0705, .0640, .0600], lambda u, v: (.012 + .46 * u, np.interp(v, [0, .6, .8, 1], [.018, .118, .124, .150])), 'upperarm_r', 13, None, son=False, ust=(0, 1, 0), sivri=.42); i = len(ag.V) - 1; ayna(ag, i); ag.U[-1] = ag.U[-1] + [.5, 0]
 def serit(ag, X, dis_, kal, UV, W):   # kenar biyesi: X [K, 3] kapalı çizgi, dis_ [K, 3] dışa, yukarı/aşağı eksen e
     e = nr(np.cross(np.roll(X, -1, 0) - np.roll(X, 1, 0), dis_)); P = np.array([X + e * a * kal + dis_ * b * kal for a, b in ((-1.15, -.4), (-.7, .75), (.7, .75), (1.15, -.4))]); ag.halka(P, UV, W, dis=lambda c: X[cKDTree(X).query(c)[1]] - dis_[cKDTree(X).query(c)[1]] * kal * 2)
 def boyun(ag, rx, ry, cy, K=16):   # yakayı dolduran boyun: alt iki halka yakanın ağırlığıyla yürür (her duruşta yakaya değer), üst halka başla döner (çenenin altından çıkmaz)
@@ -142,7 +143,7 @@ def kiyafet(ag, sis=1., dolu=False):   # gövde atlasındaki parçalar: boyun, y
     if dolu: boyun(ag, rx, ry, cy)
     else: ag.boru([(0, .0, .660), (0, .006, .705), (0, .012, .760)], [.060, .064, .092], lambda u, v: uv('tel', u, .5 + .3 * v), lambda V: np.stack([tek('neck_01', 1)[0] * w + tek('spine_03', 1)[0] * (1 - w) for w in sm(.655, .70, V[:, 2])]), 12, None, False, False, ust=(0, 1, 0))
     ag.boyun = ag.n - len(ag.V[-1]), ag.n, len(ag.V) - 1
-    i0 = len(ag.V); p, b = H('upperarm_r'), H('lowerarm_r'); d = nr(b - p); u = nr(np.cross(d, (0, 1, 0))); w = np.cross(d, u); a = np.arange(13) * 2 * np.pi / 13; D = np.cos(a)[:, None] * w + np.sin(a)[:, None] * u; serit(ag, p + d * .066 + D * .0700, D, .0060, lambda u, v: uv('serit', (u * 3) % 1.0001, v), lambda V: giysi(V, 'r'))
+    i0 = len(ag.V); p, b = H('upperarm_r'), H('lowerarm_r'); d = nr(b - p); u = nr(np.cross(d, (0, 1, 0))); w = np.cross(d, u); a = np.arange(13) * 2 * np.pi / 13; D = np.cos(a)[:, None] * w + np.sin(a)[:, None] * u; serit(ag, p + d * .066 + D * .0700, D, .0060, lambda u, v: uv('serit', (u * 3) % 1.0001, v), 'upperarm_r')
     # şort: paçalar + kalça
     a, b = H('thigh_r'), H('calf_r'); Q = [(.070, -.004, .428), (.074, -.003, .392), (.086, -.002, .350), (.0925, .000, .312), (.0935, .000, .306), (.092, .000, .318)]; ag.boru(Q, [.066, .0800, .0815, .0835, .0770, .0720], lambda u, v: uv('sort', .5 * u, v), lambda V: giysi(V, 'r'), 14, None, False, False, ust=(0, 1, 0)); X = ag.V[-1].reshape(6, 14, 3)[3]; m = X.mean(0); serit(ag, X + [0, 0, .003], nr(X - m), .0045, lambda u, v: uv('serit2', (u * 3) % 1.0001, v), lambda V: giysi(V, 'r')); ayna(ag, i0)
     a = np.arange(20) * 2 * np.pi / 20; X = []
