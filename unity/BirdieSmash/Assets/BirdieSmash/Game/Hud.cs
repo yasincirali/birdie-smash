@@ -381,7 +381,16 @@ namespace BirdieSmash.Game
         //     yalnız eski yazı motorunun atlasını dolduruyordu, bu yola değmiyordu. Harfler artık perdenin altında bir kez gerçekten yazılır;
         //     TextCore harfi tek boyda tutar, her boy için ayrı ısıtma gerekmez.
         // GUI.skin yalnız OnGUI'de geçerli olduğu için perdeIs'ten değil, perde kapalıyken ilk Repaint'te çağrılır.
-        bool isitBekle;
+        bool isitBekle; public static bool EskiIsit; public static System.Action<Hud> GuiIs;
+        // GEÇİCİ TANI: yazı tiplerinin hiç kullanılmamış kopyaları; TextCore onlara yeni yazı varlığı kurar, ilk kullanım yeniden ölçülür.
+        public void FontKopya() { FontYukle(); fSiyah = fEkstra = Instantiate(fSiyah); fKalin = Instantiate(fKalin); fYari = Instantiate(fYari); fBaslik = Instantiate(fBaslik); big = null; }
+        public void YaziDene(string font)
+        {
+            var asil = Resources.Load<Font>("fonts/" + font); GUIStyle st(Font x) { return new GUIStyle(GUI.skin.label) { font = x, fontSize = 40, wordWrap = false }; } var r = new Rect(0, 0, W, 80);
+            var a = st(Instantiate(asil)); CopIz.N("dene " + font); GUI.Label(r, "SMASH!", a); CopIz.N("soguk SMASH!", true); GUI.Label(r, "SMASH!", a); CopIz.N("ayni yazi yine", true); GUI.Label(r, "HAMS", a); CopIz.N("ayni harfler, yeni yazi", true); GUI.Label(r, "Great rally 187 km/h", a); CopIz.N("yeni harfler", true);
+            var b = st(Instantiate(asil)); b.font.RequestCharactersInTexture(ISIT_HARF, 40); CopIz.N("eski isitma 40 px", true); GUI.Label(r, "SMASH!", b); CopIz.N("eski isitmadan sonra SMASH!", true);
+            var c = st(Instantiate(asil)); CopIz.N("ara"); HarfIsit(c.font); CopIz.N("yeni isitma", true); GUI.Label(r, "SMASH!", c); CopIz.N("yeni isitmadan sonra SMASH!", true); GUI.Label(r, "Great rally 187 km/h", c); CopIz.N("yeni isitmadan sonra Great rally", true);
+        }
         const string ISIT_HARF = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZQWXabcçdefgğhıijklmnoöprsştuüvyzqwx0123456789!?.,:·–-+×%/'’“”() ÆØÅæøåÉé";
         // Maçta yüzen yazılar (Core Match.Say, GameRoot hud.Say): Asya dillerinde binlerce harf ısıtılmaz, yalnız bu sözlerde geçenler.
         static readonly string[] ISIT_SOZ = { "SMAÇ!", "SIÇRAYARAK SMAÇ", "BACKHAND SMAÇ", "FİLE VURUŞU", "AKIŞ", "Akış bitti", "Tam orta", "Backhand, tam orta", "Aldattın!", "Okudun!", "Bekliyordum!", "Hızlanıyor",
@@ -400,7 +409,17 @@ namespace BirdieSmash.Game
             try
             {
                 float s = Mathf.Min(W / 390f, H / 844f), kt = W / H < .62f ? Mathf.Max(s, 11f / 12f * W / 375f) : s, k = kt * Ayar.YaziK; YayinStil(s, k);
-                foreach (var f in new[] { fSiyah, fKalin, fYari, fBaslik }) if (f != null && isinan.Add(f)) HarfIsit(f);
+                CopIz.N("perde isit basi");
+                if (EskiIsit)
+                {
+                    float[] boy = { 1, 1.2f, 1.3f, 1.4f, 1.6f, 1.8f };
+                    foreach (var b in boy) fSiyah.RequestCharactersInTexture(ISIT_HARF, Mathf.RoundToInt(19 * fu * b));
+                    foreach (var b in new[] { 74f, 56f, 46f, 44f, 40f, 26f }) fSiyah.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
+                    foreach (var b in new[] { 16f, 15f, 13f, 12f }) fKalin.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
+                    foreach (var b in new[] { 16f, 13f }) fYari.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
+                    CopIz.N("eski isitma", true);
+                }
+                else foreach (var f in new[] { fSiyah, fKalin, fYari, fBaslik }) if (f != null && isinan.Add(f)) { HarfIsit(f); CopIz.N("yeni isitma " + f.name, true); }
             }
             catch (System.Exception e) { Debug.LogWarning("PerdeIsit: " + e.Message); }
         }
@@ -483,7 +502,7 @@ namespace BirdieSmash.Game
             if (!glifSt.TryGetValue(s, out g)) { g = new GUIStyle(s) { font = null, fontStyle = FontStyle.Bold }; glifSt[s] = g; } return g;
         }
         static readonly char[] GLIF = { '✓', '✗', '●', '○', '◆', '▸', '★', '▶' };
-        static void Etk(Rect r, string t, GUIStyle s) { s = Glif(s, t); GUI.Label(Sigdir(r, t, s), t, s); }   // sabit boylu etiket, aynı kural
+        static void Etk(Rect r, string t, GUIStyle s) { CopIz.N("etk oncesi"); s = Glif(s, t); GUI.Label(Sigdir(r, t, s), t, s); CopIz.N("etk " + t); }   // sabit boylu etiket, aynı kural
         // Simgeli yazı (2026-12-19, gelişim belgesi #1: "✓ ★ yazı glifleri"): ✓ ✗ ○ önekli satırlar Nunito'da olmayan glifi varsayılan
         // yazı tipinden çiziyordu (kalınlığı ve boyu yazıyla uyuşmuyordu). Önek, menüdeki gibi çizilmiş simgeye döner (Ikonlar.Tik,
         // Carpi, Halka: tek çizgi kalınlığı); simge yazının x-yüksekliğine ortalı, simge + yazı bir grup olarak hizalanır (§2.2).
@@ -519,10 +538,11 @@ namespace BirdieSmash.Game
         static readonly Vector2[] KONTUR = { new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1), new Vector2(0, -1), new Vector2(.7f, .7f), new Vector2(-.7f, .7f), new Vector2(.7f, -.7f), new Vector2(-.7f, -.7f) };
         static void Konturlu(Rect r, string t, GUIStyle s, Color c, float k)
         {
+            CopIz.N("konturlu oncesi");
             s = Glif(s, t); r = Sigdir(r, t, s);
             var o = GUI.color; GUI.color = new Color(.043f, .071f, .125f, c.a * .9f);
             foreach (var v in KONTUR) GUI.Label(new Rect(r.x + v.x * k, r.y + v.y * k + 1, r.width, r.height), t, s);
-            GUI.color = c; GUI.Label(r, t, s); GUI.color = o;
+            CopIz.N("kontur " + t); GUI.color = c; GUI.Label(r, t, s); GUI.color = o; CopIz.N("dolgu " + t);
         }
         // Skor sayısı: sabit boy stil, k ölçeği sayının merkezinde (k=1 iken matris dokunulmaz).
         static void SkorCiz(Rect r, string t, GUIStyle s, Color c, float k)
@@ -548,7 +568,7 @@ namespace BirdieSmash.Game
         {
             s = Glif(s, t); r = Sigdir(r, t, s);
             var o = GUI.color; GUI.color = new Color(0, 0, 0, c.a * .6f); GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), t, s);
-            GUI.color = c; GUI.Label(r, t, s); GUI.color = o;
+            GUI.color = c; GUI.Label(r, t, s); GUI.color = o; CopIz.N("golgeli " + t);
         }
         // 2026-12-19: maç içi düğmeler de menü gibi ses + titreşim verir (§11.5: birincil "bas", ikincil "pop", çip "sec"); önceden sessizdi.
         bool Button(Rect r, string t, bool primary = false) { blocks.Add(r); bool b = GUI.Button(r, L.T(t), primary ? btnP : btn); if (b) { DugmeSes(primary ? "bas" : "pop"); Olcum.Dugme(L.Kaynak(t), null); } return b; }
@@ -588,7 +608,7 @@ namespace BirdieSmash.Game
 
         void OnGUI()
         {
-            CopIz.N("OnGUI bas " + Event.current.type); Cokme.Cizildi();
+            CopIz.N("OnGUI bas " + Event.current.type); Cokme.Cizildi(); if (GuiIs != null && Event.current.type == EventType.Repaint) { var gi = GuiIs; GuiIs = null; gi(this); }
             var M = root.match; Styles(); Layout(); blocks.Clear();
             if (isitBekle && perdeEvre == 2 && Event.current.type == EventType.Repaint) { isitBekle = false; PerdeIsit(); }
             if (Guvenli.reklamUst > 0) ReklamSerit();
@@ -613,7 +633,7 @@ namespace BirdieSmash.Game
                 if (cikSor) { if (root.ekran == Ekran.Oyun && root.mod == Mod.Online && M.uzak != null && !M.over) CikCiz(); else cikSor = false; }
             }
             if (flash > 0) Fill(new Rect(0, 0, W, H), new Color(flashC.r, flashC.g, flashC.b, flash));
-            PerdeCiz(); FpsCiz();
+            CopIz.N("OnGUI maç"); PerdeCiz(); FpsCiz(); CopIz.N("OnGUI son");
         }
 
         // Geri sayım rakamı (GameRoot.geriT): Tüycükler dili, Baloo; her rakam büyüyüp oturur, hareketi azaltta yalnız görünür.

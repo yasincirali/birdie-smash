@@ -181,6 +181,7 @@ namespace BirdieSmash.Game
         // açılışta tek karede ~30 tampon üretiliyor, tel gerginliği değişince ilk vuruşlar o karede sentezleniyordu.
         // Sıra boşalana kadar perde kapalı kalır (Hud: dönen tüy top + "Hazırlanıyor…").
         readonly Queue<System.Action> isitSira = new Queue<System.Action>(); public System.Func<bool> sakin;
+        public void SesSil() { cache.Clear(); artSira.Clear(); artKuruldu = false; ArtKur(); } public void ArtBosalt() { artSira.Clear(); }
         public int ArtKalan { get { return artSira.Count; } } public bool Hazir { get { return isitSira.Count == 0; } }
         public void Isit()
         {
