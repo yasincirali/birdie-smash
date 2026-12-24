@@ -85,7 +85,7 @@ namespace BirdieSmash.Game
             // 2026-12-01 inceleme (fikir 12:06 #1): seçimden önce de "Bununla oyna" ile aynı sonucu veriyordu (görünüş hâlâ eskisi),
             // ilk maçtan sonraki ilk menü anında aynı işi yapan iki çıkış vardı. Düğme kalktı; tek çıkış "Bununla oyna". Tutamakla
             // kapatma aynı kalır. OyuncuSecAtla yalnız ekran turu için durur.
-            AltEylem(Dugme(L.T("Bununla oyna"), () => { root.sfx.Yukselt(); OyuncuSecKapat(); SecimAni(); }, "dugme--birincil", null, 19));
+            AltEylem(Sesli(Dugme(L.T("Bununla oyna"), () => { root.sfx.Yukselt(); OyuncuSecKapat(); SecimAni(); }, "dugme--birincil", null, 19), SES_AL));
         }
         // EkranTuru için: bir kartı seç / Atla.
         public void OyuncuSecHazir(int i) { HazirSecGoster(i); HazirUygula(HAZIR[i]); }   // oturma dönüşü yok: kare sabit açıda alınsın

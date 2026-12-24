@@ -544,7 +544,7 @@ namespace BirdieSmash.Game
         }
         // 2026-12-19: maç içi düğmeler de menü gibi ses + titreşim verir (§11.5: birincil "bas", ikincil "pop", çip "sec"); önceden sessizdi.
         bool Button(Rect r, string t, bool primary = false) { blocks.Add(r); bool b = GUI.Button(r, L.T(t), primary ? btnP : btn); if (b) { DugmeSes(primary ? "bas" : "pop"); Olcum.Dugme(L.Kaynak(t), null); } return b; }
-        void DugmeSes(string tur) { if (root != null && root.sfx != null) root.sfx.UiSes(tur); Yerel.Hap("tick"); }   // ölçüm: t zaten Türkçe anahtar (Kaynak yalnız sayıyı n yapar)
+        void DugmeSes(string tur) { if (root != null && root.sfx != null) { root.sfx.DokunusBasla(); root.sfx.UiSes(tur); root.sfx.DokunusBitti(); } Yerel.Hap("tick"); }   // ölçüm: t zaten Türkçe anahtar (Kaynak yalnız sayıyı n yapar)
         bool ButtonRaw(Rect r, string t, bool primary = false, bool kapali = false) { blocks.Add(r); if (kapali) { GUI.Label(r, t, btnD); return false; } bool b = GUI.Button(r, t, primary ? btnP : btn); if (b) DugmeSes(primary ? "bas" : "pop"); return b; }
         // seçili olan yalnız renkle değil işaretle de okunur: sarı dolgu + mürekkep yazı + çizilmiş ✓ simgesi (yazı glifi değil, 2026-12-19)
         bool Chip(Rect r, string t, bool on)
@@ -2405,10 +2405,11 @@ namespace BirdieSmash.Game
         }
         // 2026-11-23 inceleme (fikir 22:06 #3, §6.2 tek davranış): IMGUI düğmeleri de menü gibi ses + titreşim verir; çağıranlardaki
         // tekil Hap'ler kalktı (çift titreşim olmasın). Birincil düğme menüdeki gibi "bas" sesi.
+        public static System.Func<Rect, bool> DenBas;   // yalnız ekran turu (EkranTuruTekTik): çizilen düğmeye basılmış say
         bool IgTik(Rect r, string ses)
         {
             if (OverKilitli(r)) return false;
-            bool b = GUI.Button(r, GUIContent.none, GUIStyle.none); if (b) { root.sfx.UiSes(ses); Yerel.Hap("tick"); } return b;
+            bool b = GUI.Button(r, GUIContent.none, GUIStyle.none) || DenBas != null && Event.current.type == EventType.Repaint && DenBas(r); if (b) DugmeSes(ses); return b;
         }
         bool BuyukDugme(Rect r, string t, string alt, float s, float al)
         {
