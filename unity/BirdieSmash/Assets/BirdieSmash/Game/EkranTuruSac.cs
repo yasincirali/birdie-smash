@@ -15,6 +15,18 @@ namespace BirdieSmash.Game
             Ayar.model = "oyuncak"; Ayar.KOZ[Kozmetik.TIP] = "atlet"; Ayar.KOZ[Kozmetik.SAC] = "kisa"; Ayar.KOZ[Kozmetik.SAPKA] = "yok"; root.GorunumDegisti(); root.ModelDegisti();
             root.AnaMenu(); yield return Bekle(10); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20);
             VaryantTaban t = null; ui.KarakterAc(UiKok.KAR_SAC); yield return Bekle(30);
+            // DENEME (yalnız bu deneme dalı, PR'a girmez): Güçlü ve Uzun'da her saç beş açıdan (3/4 iki yan, yan, arka, yandan arka)
+            foreach (var tip in new[] { "guclu", "uzun" })
+            {
+                ui.KarakterDene(Kozmetik.TIP, tip); yield return Bekle(15);
+                foreach (var o in Kozmetik.Liste(Kozmetik.SAC))
+                {
+                    ui.KarakterDene(Kozmetik.SAC, o.id); yield return Bekle(12);
+                    yield return SacKare("ts_" + tip + "_" + o.id + "_34a", 40); yield return SacKare("ts_" + tip + "_" + o.id + "_34b", -40); yield return SacKare("ts_" + tip + "_" + o.id + "_yan", 90);
+                    yield return SacKare("ts_" + tip + "_" + o.id + "_arka", 180); yield return SacKare("ts_" + tip + "_" + o.id + "_yarka", 135);
+                }
+            }
+            ui.KarakterDene(Kozmetik.TIP, null); yield return Bekle(10);
             foreach (var o in Kozmetik.Liste(Kozmetik.SAC))
             {
                 ui.KarakterDene(Kozmetik.SAC, o.id); yield return Bekle(12);
