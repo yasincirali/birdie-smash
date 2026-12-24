@@ -91,6 +91,8 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-antiz-iki-*) KIP="-bskip antiziki";; ekran/kisa-antiz-*) KIP="-bskip antiz";; esac   # 2026-12-24: antrenmanda topun izi açık/kapalı, on üç boy (EkranTuruAntIz.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-kaydirma-*) KIP="-bskip kaydirma";; esac   # 2026-12-25: Oyna kaydırılırken sahne tek parça mı (EkranTuruKaydirma.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-portre-*) KIP="-bskip portre";; esac   # 2026-12-24: rakibin kart resmi sahnedeki figürle aynı mı (EkranTuruPortre.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-reklamyer-*) KIP="-bskip reklamyer";; esac
+          case "$GITHUB_REF_NAME" in ekran/kisa-reklamsonuc-*) KIP="-bskip reklamsonuc";; esac   # 2026-12-24: maç sonu teklifi on üç boyda (EkranTuruReklamYer.cs)   # 2026-12-24: yeni reklam yerleri on üç boyda (EkranTuruReklamYer.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-rekabetboy-*) KIP="-bskip rekabetboy";; esac   # 2026-12-23: Oyna sahnesi on üç boyda (EkranTuruRekabet.cs)
           # 2026-12-17: kordaj turu 8 faz (takip üç kamerada + halka), 3300 sn sınırına dayanıyordu; sınır 4200 sn.
           case "$GITHUB_REF_NAME" in ekran/kisa-yuzurun-*) KIP="-bskip yuzurun";; esac   # 2026-12-22: bıyık, sakal, gözlük, boya (EkranTuruYuzUrun.cs)
@@ -114,7 +116,7 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-efektsol-*) KIP="-bskip efektsol";; esac   # solak oyuncuda smaç, backhand ve sayı tekrarı
           XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-efekt-*|ekran/kisa-efektsol-*|ekran/kisa-titreme-*|ekran/kisa-menu-*|ekran/kisa-muzik-*|ekran/kisa-desen-*|ekran/kisa-urunboy-*|ekran/kisa-kalan49-*|ekran/kisa-raketeli-*) XS="1300x2700";; ekran/kisa-hiz-*|ekran/kisa-yuzurun-*) XS="1100x1400";; esac
           case "$GITHUB_REF_NAME" in ekran/kisa-desen-*) KIP="-bskip desen";; esac   # 2026-12-22: forma desenleri (EkranTuruDesen.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-rekabetboy-*|ekran/kisa-oynahal-*|ekran/kisa-antiz-*|ekran/kisa-kaydirma-*) XS="1300x2700";; esac   # iPad Pro ve telefon pikseli penceresi sığsın
+          case "$GITHUB_REF_NAME" in ekran/kisa-rekabetboy-*|ekran/kisa-oynahal-*|ekran/kisa-antiz-*|ekran/kisa-reklamyer-*|ekran/kisa-reklamsonuc-*|ekran/kisa-kaydirma-*) XS="1300x2700";; esac   # iPad Pro ve telefon pikseli penceresi sığsın
           timeout 4200 xvfb-run -a -s "-screen 0 ${XS}x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -bsekran "$RUNNER_TEMP/ekran" $KIP &
           # Takılma tanısı: 150 sn sonra hâlâ ilk karelerdeyse yığın dökümü (gdb, tüm iş parçacıkları).

@@ -624,6 +624,8 @@ namespace BirdieSmash.Game
         VisualElement AniIskelet(VisualElement o, System.Action kapat, out VisualElement eylem)
         {
             o.RegisterCallback<ClickEvent>(e => { if (e.target == o) kapat(); });
+            // 2026-12-24: kaplama tam ekran; içerik uzayınca (seviye ödülünü katla düğmesi) sütun çentiğin altına giriyordu. Güvenli alan payı.
+            o.style.paddingTop = 24 + guvPay.x; o.style.paddingBottom = 24 + altBosluk;
             var sut = new VisualElement(); sut.AddToClassList("seviye-sutun"); o.Add(sut);
             var kay = Kaydirma(sut); kay.AddToClassList("seviye-kaydir");
             var ic = new VisualElement(); ic.AddToClassList("seviye-ic"); kay.Add(ic);
@@ -663,6 +665,13 @@ namespace BirdieSmash.Game
             // 2026-11-10 seviye ödülü (Gear.SvOdul): sayının hemen altında, tüy simgesiyle; açılanlar listesinden önce (eline geçen şey).
             int svTuy = Gear.SvOdulAralik(once, sv);
             if (svTuy > 0) { var or_ = new VisualElement(); or_.AddToClassList("seviye-odul"); or_.Add(Ikon(Ikonlar.Tuy, 22, ALTIN)); or_.Add(Yazi(L.T("+{0} Tüy", Sayi(svTuy)), 24, "rakam")); or_.Add(Yazi(L.T("Seviye ödülü"), 14, "soluk")); ic.Add(or_); odulSatir = or_; }
+            // 2026-12-24 seviye ödülünü katla (ReklamYerleri.cs): ödül satırının altında; izlenmezse Seviye yolu'nda bekler, kaçmaz.
+            bool katlaVar = false;
+            if (svTuy > 0) { VisualElement skb = null; skb = SeviyeKatlaDugme(once, () => { if (skb != null) skb.RemoveFromHierarchy(); }, true); if (skb != null) { skb.AddToClassList("seviye-katla"); ic.Add(skb); katlaVar = true; } }
+            // 2026-12-24 (tur r1027, en küçük iPhone): katla düğmesiyle açılanlar listesinin ilk satırı sarı düğmenin altında kesiliyordu.
+            // Kısa ekranda düğme varken liste ve "Sıradaki" satırı çizilmez (tur r1044: tek satıra inince de grup başlığı düğmenin
+            // altında kalıyordu); açılanlar Seviye yolu'nda ve "Dolap'ta dene" düğmesi ilkini açar.
+            int grupTavan = Kisa && katlaVar ? 0 : 3;
             // 2026-11-10 oyuncu gelişimi: her seviye bir puan; an yalnız söyler, dağıtım Gelişim sayfasında (Oyna'daki satır götürür).
             Label gy = null;
             if (sv > once && Ayar.GelisimBos > 0) { gy = Yazi(L.T("+{0} gelişim puanı", System.Math.Min(sv - once, Ayar.GelisimBos)), 14, "kalin"); gy.AddToClassList("seviye-gelisim"); ic.Add(gy); }
@@ -675,6 +684,7 @@ namespace BirdieSmash.Game
             for (int g = 0; g < 3; g++)
             {
                 var ol = gr.FindAll(x => x[0] == GRUP[g]); if (ol.Count == 0) continue;
+                if (grupTavan == 0) { if (g == 0 && ilkDene == null) { var dn0 = ol.Find(x => x.Length > 3 && x[3] != null); if (dn0 != null) ilkDene = dn0[3]; } if (ilkGrup == null && g < 2) { ilkGrup = GRUP[g]; ilkYuva = ol[0][2]; } continue; }
                 if (g == 0 && ilkDene == null) { var dn = ol.Find(x => x.Length > 3 && x[3] != null); if (dn != null) ilkDene = dn[3]; }
                 if (ilkGrup == null && g < 2) { ilkGrup = GRUP[g]; ilkYuva = ol[0][2]; }
                 var b = Yazi(L.T(BAS[g]), 12, "soluk"); b.AddToClassList("seviye-grup"); liste.Add(b);
@@ -682,7 +692,7 @@ namespace BirdieSmash.Game
                 // heyecanlı anda en soluk). Dolapta grubunda ilk resmi hazır eşyanın satırında 48 px küçük resim; yalnız Dolap kartlarının
                 // önbelleği (Portre.DeneHazir), yoksa satır yazı kalır: ödül anına çizim/kuyruk işi girmez (TAKILMA YOK).
                 bool resimVar = g != 0;
-                for (int i = 0; i < ol.Count && i < 3; i++)
+                for (int i = 0; i < ol.Count && i < grupTavan; i++)
                 {
                     var y = Yazi(L.T(ol[i][1]), 16); y.AddToClassList("seviye-oge");
                     Texture rs = null; string dk = ol[i].Length > 3 ? ol[i][3] : null; int ay = dk != null ? dk.IndexOf('|') : -1;
@@ -691,12 +701,12 @@ namespace BirdieSmash.Game
                     resimVar = true; var sr = Satir("seviye-oge-satir"); sr.pickingMode = PickingMode.Ignore; liste.Add(sr);
                     var im = new Image { image = rs, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.AddToClassList("seviye-oge-resim"); sr.Add(im); sr.Add(y);
                 }
-                if (ol.Count > 3) liste.Add(Yazi(L.T("ve {0} öğe daha", ol.Count - 3), 14, "soluk"));
+                if (ol.Count > grupTavan) liste.Add(Yazi(L.T("ve {0} öğe daha", ol.Count - grupTavan), 14, "soluk"));
             }
             // 2026-11-27 inceleme (fikir 22:06 #5): an kapanınca "bir maç daha" için sebep görünmüyordu. Tek soluk satır sıradaki
             // seviyenin ödülünü söyler (Seviye yolu kartıyla aynı özet), 5'in katı "Büyük ödül" eki; dokunulmaz, son seviyede yok.
             int sSv = sv + 1; string sAc = SvAcilanOzet(sSv, 2);   // açılan yoksa (Sv 30 sonrası dahil) null: satır yok
-            if (sAc != null) { var sy = Yazi(L.T("Sıradaki: Sv {0}", sSv) + " · " + sAc + (sSv % 5 == 0 ? " · " + L.T("Büyük ödül") : ""), 12, "soluk"); sy.AddToClassList("seviye-siradaki"); liste.Add(sy); }
+            if (sAc != null && grupTavan == 3) { var sy = Yazi(L.T("Sıradaki: Sv {0}", sSv) + " · " + sAc + (sSv % 5 == 0 ? " · " + L.T("Büyük ödül") : ""), 12, "soluk"); sy.AddToClassList("seviye-siradaki"); liste.Add(sy); }
             // "Dolap'ta dene" yalnız sekmeyi açıyordu, oyuncu açılan eşyayı listede kendisi arıyordu (inceleme 10 Kas 19:49 #5): artık ilk
             // denenebilir eşyanın sayfası açılır ve vitrinde giydirilir (kayda yazılmaz; "Denemeyi bırak" zaten var). Sayfa bu modelde
             // yoksa (tip/saç yalnız varyant görünürken) eski davranış: yalnız sekme.
