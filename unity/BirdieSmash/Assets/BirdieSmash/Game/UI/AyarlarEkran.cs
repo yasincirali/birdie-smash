@@ -196,7 +196,8 @@ namespace BirdieSmash.Game
             }, null, DESTEK_POSTA_YAZI);
             c.Add(rb);
             // 2026-12-14 oyun içi ölçüm (Game/OlcumUnity): oyuncu istatistik paylaşımını kapatabilir; kapalıyken hiçbir olay tutulmaz.
-            c.Add(ListeGrup(AnahtarSatir(L.T("Oyun istatistiklerini paylaş"), OlcumUnity.AyarAcik, () => OlcumUnity.AyarDegistir(!OlcumUnity.AyarAcik), L.T("Anonim oyun verisi, oyunu iyileştirmeye yardım eder"))));
+            // 2026-12-24: kart üstteki düğme satırına neredeyse bitişikti (düğme alt payı 4, kartın üst payı 0); düğmeler arası 8 ile aynı.
+            { var lg = ListeGrup(AnahtarSatir(L.T("Oyun istatistiklerini paylaş"), OlcumUnity.AyarAcik, () => OlcumUnity.AyarDegistir(!OlcumUnity.AyarAcik), L.T("Anonim oyun verisi, oyunu iyileştirmeye yardım eder"))); lg.style.marginTop = 4; c.Add(lg); }
             // 2026-12-14 reklam paketi 5: AB/BK'de rıza veren oyuncu reklam kararını buradan değiştirir (UMP şartı); yalnız gerekliyse görünür.
             if (ReklamSdk.GizlilikGerekli) c.Add(Dugme(L.T("Reklam gizlilik seçenekleri") + "  ›", ReklamSdk.GizlilikAc, null, L.T("Reklam iznini değiştir")));
             // 2026-12-05 inceleme (fikir 07:09 #2): Dükkân "Ayarlar'da iCloud'u açarsan" diyordu, burada satır yoktu; iCloud zaten

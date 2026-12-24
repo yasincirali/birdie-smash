@@ -201,7 +201,8 @@ namespace BirdieSmash.Game
         {
             var d = new VisualElement(); d.AddToClassList("liste-satir"); d.AddToClassList("anahtar-satir"); if (a == null) d.AddToClassList("anahtar-satir--pasif");
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
-            yz.Add(Yazi(ad, 15, "dugme-yazi")); if (!string.IsNullOrEmpty(not)) yz.Add(Yazi(not, 12, "dugme-alt"));
+            // 2026-12-24 (tur r1024, 320 pt ×2): uzun tek sözcük ("istatistiklerini") harf ortasından bölünüyordu; sığmazsa yazı küçülür.
+            { var adY = Yazi(ad, 15, "dugme-yazi"); SozcukSigdir(adY); yz.Add(adY); } if (!string.IsNullOrEmpty(not)) yz.Add(Yazi(not, 12, "dugme-alt"));
             var ray = new VisualElement(); ray.AddToClassList("anahtar"); if (acik) ray.AddToClassList("anahtar--acik"); ray.pickingMode = PickingMode.Ignore; d.Add(ray);
             var top = new VisualElement(); top.AddToClassList("anahtar-top"); top.pickingMode = PickingMode.Ignore; ray.Add(top);
             var tik = Ikon(Ikonlar.Tik, 14, MUREKKEP); tik.pickingMode = PickingMode.Ignore; top.Add(tik); tik.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None;
