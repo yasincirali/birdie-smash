@@ -23,16 +23,16 @@ namespace BirdieSmash.Game
         //  - Maçı bitiren sayıda yok (zafer anı ve kamerası var), antrenman, görev, öğretici maç ve online'da yok, Hareketi azaltta yok
         //    (ağır çekim + kamera kesmesi hareket kuralına girer).
         //  - Zamanlama: sayı arasının sonunda (sevinç bitince, servis kurulmadan .12 sn önce) başlar; maç saati tekrar boyunca durur,
-        //    bitince kalan .12 sn akar ve servis kurulur. Süre uzar ama yalnız tekrarın kendisi kadar (≤ ~3,2 sn).
+        //    bitince kalan .12 sn akar ve servis kurulur. Süre uzar ama yalnız tekrarın kendisi kadar (≤ ~2,6 sn).
         //  - Kurgu (2026-12-22, yasin: "Sayı tekrar kesitleri de cool açı ve görselde olmalı gerçekçi açılarda olmalı", "profesyonel bir spor
         //    yayınları kurgucusu gibi"): tek yan kamera ve tek hız yerine vuruşa göre iki çekim, kesme ve hız eğrisi. Kamera yerleri,
         //    süreler ve hızlar Core/TekrarKurgu'da (saf C#, ölçümü tool/unity_test/TekrarOlc.cs); burada kayıt okunur, sonuç kameraya
-        //    yazılır. Toplam süre eski üst sınırın içinde (≤ 3,2 sn).
+        //    yazılır. Toplam süre ≤ 2,6 sn (TekrarKurgu.SURE_AZAMI).
         //  - Geçiş: canlıdan tekrara ve tekrardan canlıya marka renkli çapraz silme (yayınların "wipe"ı; BWF kılavuzunda zorunlu).
-        //    Örtme, sayı arasının son .17 sn'sinde canlı görüntünün üstünde akar: tekrarın süresine eklenmez. Çekimler arası düz kesme.
+        //    Örtme, sayı arasının son .14 sn'sinde canlı görüntünün üstünde akar: tekrarın süresine eklenmez. Çekimler arası düz kesme.
         //  - Ses: silmede kısa hışırtı, temasta vuruş sesi kalın ve yavaş, düşüşte yer sesi. Yalnız ses; titreşim eklenmez.
         //  - Parlama ve ışık patlaması yok (yasin 19 Ara kuralı): yalnız iki ince mürekkep şerit, köşede "TEKRAR" ve "Geçmek için dokun".
-        const float TEKRAR_SONRA = .3f; public const float SILME = .17f;   // silmenin bir yarısı (örtme ya da açma), sn
+        const float TEKRAR_SONRA = .3f; public const float SILME = .14f;   // silmenin bir yarısı (örtme ya da açma), sn
         readonly AnlikTekrar tekrar = new AnlikTekrar();
         int tekrarFx; bool tekrarBekle, tekrarTemas, tekrarDus, vurusYeni, sayiYeni; float tekrarVurusT = -1, tekrarSayiT = -1, tekrarT = -1, kayitT; int tekrarSay, tekrarSonSayi = -99, cekimNo; string tekrarVurusAd, tekrarAd;
         TekrarKurgu.Kurgu kurgu; float silmeT = -1;   // silmeT: 0–1 örter, 1–2 açar, < 0 yok
@@ -48,7 +48,7 @@ namespace BirdieSmash.Game
 
         void TekrarMacBasi()
         {
-            tekrarBekle = vurusYeni = sayiYeni = false; tekrarT = -1; silmeT = -1; kurgu = null; tekrarSay = 0; tekrarSonSayi = -99; tekrarVurusT = -1; tekrarSayiT = -1;
+            tekrarBekle = vurusYeni = sayiYeni = tekrarGec = false; tekrarT = -1; silmeT = -1; silmeHiz = 1; kurgu = null; tekrarSay = 0; tekrarSonSayi = -99; tekrarVurusT = -1; tekrarSayiT = -1;
             if (me != null && op != null && shuttle != null) tekrar.Kur(me.transform, op.transform, shuttle.transform);
             paylasRalli0 = Ayar.bestRally; paylasSmac0 = PlayerPrefs.GetInt("tuytop_smac_rekor", 0); PaylasAn = null;
         }
@@ -127,11 +127,17 @@ namespace BirdieSmash.Game
             }
             else { foreach (var k in tekrarIz) if (k.Key != null) { k.Key.Clear(); k.Key.emitting = k.Value; } tekrarIz.Clear(); }
         }
-        public void TekrarAtla() { if (TekrarAktif) TekrarBitir(); }
+        // Dokunuşla geçme (2026-12-25): örtü bir karede tam kapanıyordu (ekran yanıp söner gibi). Artık iki kat hızlı ama akarak kapanır.
+        bool tekrarGec; float silmeHiz = 1;
+        public void TekrarAtla()
+        {
+            if (!TekrarAktif || tekrarGec) return; tekrarGec = true; silmeHiz = 2;
+            if (silmeT < 0) { silmeT = 0; sfx.TekrarGecis(); } else if (silmeT > 1) silmeT = Mathf.Clamp01(2 - silmeT);
+        }
         void TekrarBitir()
         {
             SirtAg.Hiz = 1; SirtAg.Kesme++;
-            if (!TekrarAktif) return; tekrarT = -1; if (silmeT < 1) silmeT = 1; CourtView.YakinUc(false);   // geçilince de sahne örtünün altında değişir
+            if (!TekrarAktif) return; tekrarT = -1; tekrarGec = false; if (silmeT < 1) silmeT = 1; CourtView.YakinUc(false);   // geçilince de sahne örtünün altında değişir
             tekrar.SonCanli(); IzleriSil(false); fx.Temizle();
             foreach (var lr in tekrarCizgi) if (lr != null) lr.enabled = true; tekrarCizgi.Clear();
             input.Reset();
@@ -140,7 +146,7 @@ namespace BirdieSmash.Game
         bool TekrarOynat(float dt)
         {
             if (!TekrarAktif) return false;
-            if (ekran != Ekran.Oyun || match == null) { TekrarBitir(); return false; }
+            if (ekran != Ekran.Oyun || match == null || tekrarGec && silmeT >= 1) { TekrarBitir(); return false; }
             if (!paused)
             {   // ekran süresi → kayıt süresi: çekimin o andaki hızı (küçük adımlarla: vuruş donması ve temas eğrisi kare hızından bağımsız)
                 tekrarT += dt; int adim = Mathf.Clamp(Mathf.CeilToInt(dt / .004f), 1, 24); float k0 = kayitT; int cek0 = cekimNo;
@@ -167,7 +173,7 @@ namespace BirdieSmash.Game
         {
             if (silmeT < 0) return; if (ekran != Ekran.Oyun) { silmeT = -1; return; } if (paused) return;
             if (silmeT == 1 && (tekrarBekle || TekrarAktif && cekimNo > 0 && kurgu.sure - tekrarT <= SILME)) return;   // tam örtülü bekler: sahne birazdan değişecek
-            silmeT = silmeT < 1 ? Mathf.Min(1, silmeT + dt / SILME) : silmeT + dt / SILME; if (silmeT >= 2) silmeT = -1;
+            silmeT = silmeT < 1 ? Mathf.Min(1, silmeT + dt * silmeHiz / SILME) : silmeT + dt * silmeHiz / SILME; if (silmeT >= 2) { silmeT = -1; silmeHiz = 1; }
         }
         // Çekim ışığı (r510): güneş yakın dipten geldiği için kameraya (fileye) dönen yüzler karanlıkta kalıyordu. Yayındaki kamera üstü
         // yumuşak dolgu gibi: kameranın yönünden, 18° yukarıdan, gölgesiz, "önemsiz" ışık (küresel harmonikle, ek çizim geçişi yok).
@@ -177,7 +183,8 @@ namespace BirdieSmash.Game
         // (yüz, boyun, forma) açılır, zemin ve çizgiler neredeyse aynı kalır. Ek çizim geçişi, gölge ve parlama yok.
         public static float DOLGU = .45f; const float DOLGU_ACI = 10;
         Light cekimIsik;
-        void CekimIsigi(bool acik)
+        // yon: bu karenin kamera yönü (2026-12-25: ışık önceki karenin kamerasından geliyordu, her kesmenin ilk karesinde yüz kapkara çıkıyordu; r1061).
+        void CekimIsigi(bool acik, float yon)
         {
             bool dolgu = !acik && ekran == Ekran.Oyun && match != null && DOLGU > 0;
             if (!acik && !dolgu) { if (cekimIsik != null && cekimIsik.enabled) cekimIsik.enabled = false; return; }
@@ -186,13 +193,30 @@ namespace BirdieSmash.Game
                 var g = new GameObject("cekim_isik"); g.transform.SetParent(transform, false); cekimIsik = g.AddComponent<Light>(); cekimIsik.type = LightType.Directional;
                 cekimIsik.shadows = LightShadows.None; cekimIsik.renderMode = LightRenderMode.ForceVertex; cekimIsik.color = new Color(1, .97f, .92f);
             }
-            cekimIsik.enabled = true; cekimIsik.intensity = dolgu ? DOLGU : TekrarAktif ? .55f : .85f; cekimIsik.transform.rotation = Quaternion.Euler(dolgu ? DOLGU_ACI : 18, cam.transform.eulerAngles.y, 0);
+            cekimIsik.enabled = true; cekimIsik.intensity = dolgu ? DOLGU : TekrarAktif ? .55f : .85f; cekimIsik.transform.rotation = Quaternion.Euler(dolgu ? DOLGU_ACI : 18, yon, 0);
         }
         void TekrarKamera(ref Vector3 p, ref Quaternion q, ref float tv, ref float kay, ref bool cekimde)
         {
             if (!TekrarAktif || kurgu == null) return;
             TekrarKurgu.V kp, kb; TekrarKurgu.Kamera(kurgu, kurgu.cekim[cekimNo], kayitT, out kp, out kb, out tv);
             p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); kay = 0; cekimde = true;
+        }
+
+        // ---- Sahne (tekrar ve sevinç) akışı, 2026-12-25 (yasin: "kasmadan akıcı ve profesyonel gözükmeli arcade hız hissini de öldürmemeli") ----
+        // Sinema: tekrar, silme ve maç sonu sevinci (kart açıldıktan 8 sn sonrasına kadar). Bu sürede Kalite çözünürlük, kenar yumuşatma, gölge ve
+        // hedef kare hızını değiştirmez, kare süresi de saymaz: bunlar tam çekim değişirken görüntüyü durdurup sıçratıyordu.
+        public bool Sinema { get { var M = match; return TekrarAktif || tekrarBekle || silmeT >= 0 || M != null && M.ogr == null && M.matchDone && (ekran == Ekran.Oyun || ekran == Ekran.Bitti && bittiSure < 8); } }
+        // Perde altı ısıtma: yakın uç (tribün, 65 seyirci, duvarlar) ve yakın plan figür malzemeleri ilk kez tam maç sonu kesmesinde çiziliyordu;
+        // telefon ilk çizimde doku yükler ve çizim durumlarını kurar. Perde kapalıyken dört kare aynı kameralardan, gerçek boru hattıyla çizilir.
+        int isitN; public bool SahneIsiniyor { get { return isitN > 0; } }
+        public void SahneIsitBasla() { isitN = ekran == Ekran.Oyun && match != null ? 4 : 0; }
+        void SahneIsit(ref Vector3 p, ref Quaternion q, ref float tv, ref float kay, ref bool cekimde)
+        {
+            if (isitN <= 0) return; if (ekran != Ekran.Oyun || match == null || hud == null || !hud.PerdeKapali) { isitN = 0; CourtView.YakinUc(false); return; }
+            TekrarKurgu.V kp, kb; var ben = ZaferAyak(false); kay = 0; CourtView.YakinUc(true); cekimde = true;
+            if (isitN > 2) { ZaferKurgu.Kamera(ben, 1, isitN == 4 ? 1 : 2, 1, false, true, .14f, .88f, EkranOran, out kp, out kb, out tv, out kay); p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); }
+            else { p = isitN == 2 ? new Vector3(TekrarKurgu.DIP_X, TekrarKurgu.DIP_Y, TekrarKurgu.DIP_Z) : new Vector3(-TekrarKurgu.FILE_X, .95f, TekrarKurgu.FILE_Z); q = Quaternion.LookRotation(new Vector3(0, 1, isitN == 2 ? 3 : -3) - p, Vector3.up); tv = .5f; }
+            isitN--;   // sonraki kare ZaferCekimSec yakın ucu kapatır
         }
 
         // ================= 2. Patron giriş sahnesi =================
