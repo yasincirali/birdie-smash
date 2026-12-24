@@ -51,7 +51,7 @@ namespace BirdieSmash.Game
             }
         }
 
-        static readonly bool OMUZ_TEK = true;
+        static readonly bool OMUZ_TEK = false;
         IEnumerator OmuzTuru(Vector3 pos)
         {
             QualitySettings.skinWeights = SkinWeights.FourBones;
