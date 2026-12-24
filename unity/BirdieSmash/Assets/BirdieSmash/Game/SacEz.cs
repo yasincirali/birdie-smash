@@ -47,9 +47,10 @@ namespace BirdieSmash.Game
         // Poz bütün korumalardan sonra kesinleşince çağrılır. dt 0: tek kare poz (geri kabarma beklenmez).
         void SacEz(float dt)
         {
+            if (solak && aynaIc > 0) { ezIstek = true; ezDt = dt; return; }   // solakta görünen (aynalanmış) pozda, AynaKapat'ta
             if (!ezKuruldu || ezAksesuar != aksesuar) SacEzKur(); if (ezF == null || kKol == null || kKol[5] == null) return;
-            Transform k = ezF.transform, h = kKol[5]; Vector3 mer = kafa.TransformPoint(ezMer), el = h.position; ezSay = 0;
-            float uz = (k.InverseTransformPoint(mer) - SacAg.MERKEZ).magnitude, uzEl = (k.InverseTransformPoint(el) - SacAg.MERKEZ).magnitude, sol = kKol[2] != null ? (k.InverseTransformPoint(kKol[2].position) - SacAg.MERKEZ).magnitude : 9;
+            Transform k = ezF.transform, h = kKol[solak ? 2 : 5]; Vector3 mer = kafa.TransformPoint(ezMer), el = h.position; ezSay = 0;
+            float uz = (k.InverseTransformPoint(mer) - SacAg.MERKEZ).magnitude, uzEl = (k.InverseTransformPoint(el) - SacAg.MERKEZ).magnitude, sol = kKol[2] != null ? (k.InverseTransformPoint(kKol[solak ? 5 : 2].position) - SacAg.MERKEZ).magnitude : 9;
             if (uz < ezMax + 1.2f || uzEl < ezMax + .8f || sol < ezMax + .8f)
             {
                 Vector3 a = kafa.TransformVector(ezEn), b = kafa.TransformVector(ezBoy), sap = mer - el;

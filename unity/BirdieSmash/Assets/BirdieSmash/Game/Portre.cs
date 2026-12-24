@@ -65,7 +65,7 @@ namespace BirdieSmash.Game
         // Kozmetik.SAC / SAPKA / YUZ öğesi takılı bugünkü görünüş. Saç küçük resminde şapka çıkarılır (saç görünsün).
         static PlayerView.Gorunum DeneGorunum(string kat, string id)
         {
-            var g = PlayerView.Benim();
+            var g = PlayerView.Benim(); g.solak = false;   // kart resimlerinde raket yok: el değişince katalog yeniden çizilmez
             if (kat == Kozmetik.SAC) { g.sacModel = id; g.sapka = null; } else if (kat == Kozmetik.SAPKA) g.sapka = id; else if (kat == Kozmetik.YUZ) g.yuz = id; else if (kat == Kozmetik.BIYIK) g.biyik = id; else if (kat == Kozmetik.SIRT) g.sirt = id; else if (kat == Kozmetik.KOL) g.kol = id; else if (kat == Kozmetik.BEL) g.bel = id; else if (kat == Kozmetik.AYAK) g.ayak = id;
             return g;
         }
