@@ -111,6 +111,60 @@ for yan, sg in (('sol', -1), ('sag', 1)):
     R.setdefault('goz', {})[yan] = dict(r=round(r, 5), iris_aci=round(math.degrees(ac), 1), kabuk=[ADA[i]['n'] for i in kabuk], parilti=len(parilti), kirpik=kirpik is not None)
     assert len(ust_k) == 2 and len(alt_k) == 2, 'kapak kabukları bulunamadı (girdi kapak.py çıktısı olmalı)'
 
+# ---- kırpma ve kısık göz kareleri yeniden zamanlanır (2026-12-24) ----
+# kapak.py kabuğun kenar açısını doğrusal tarıyordu (üst 95° → -14°, alt -95° → -14°): bademin üst kenarı ~27-31°'de olduğu için kapak
+# %25'te hiç, %50'de çok az görünüyor, kısık gözde hiç inmiyordu. Burada kenar, bademin görünen üst (alt) kenarından buluşma açısına
+# doğrusal iner: %25'te açıklığın dörtte biri kapalı. Dinlenmede kabuk (sıfır genişlik) görünen kenarın 6° ötesinde, tenin arkasında
+# toplanır: Unity kareler arasında köşeleri düz çizgiyle taşıdığından 95°'den inen kenar göz küresinin içinden geçip %25'te birden
+# beliriyordu. Kabuk köşelerinin yeri kapak.py'deki formülle yeniden kurulur; eski karelerle eski eşlemeyi karşılaştırıp doğrular.
+KAB_NF, KAB_KR, KAB_BUL = 20, 1.035, -14.
+def kabuk_bilgi(g):
+    B = []
+    for kat, i in enumerate(sorted(g['ust_k'], key=lambda i: -ADA[i]['n']) + sorted(g['alt_k'], key=lambda i: -ADA[i]['n'])):   # üst ten, üst kenar, alt ten, alt kenar
+        q = np.where(ADA[i]['m'])[0]; NR = {147: 6, 63: 2}[ADA[i]['n']]; b0 = int(q.min())
+        B.append((kat, q, NR, (q - b0) // (NR + 1), (q - b0) % (NR + 1)))
+    return B
+def kabuk_yer(g, c, cl, ue, le, ua0, la0):
+    mer, r = g['mer'], g['r']; kal = 7 * min(1, max(c, cl) * 4); out = {}
+    for kat, q, NR, ii, jj in g['kab']:
+        rr, a0, a1 = ((KAB_KR, ua0, ue), (KAB_KR + .014, ue + kal, ue), (KAB_KR, la0, le), (KAB_KR + .014, le - kal * .6, le))[kat]
+        fi = np.radians(-88 + 176 * ii / KAB_NF); th = np.radians(a0 + (a1 - a0) * jj / NR)
+        d = np.c_[np.sin(fi), np.cos(fi) * np.cos(th), np.cos(fi) * np.sin(th)]
+        out[kat] = (q, mer + d * (r * rr + 1e-5 * jj)[:, None])
+    return out
+for yan, g in GZ.items():
+    g['kab'] = kabuk_bilgi(g); r = g['r']; o = AYAR['TI'] + (AYAR['TO'] - AYAR['TI']) * .5
+    g['ust_gor'] = math.degrees(math.asin(min(1., (AYAR['UH'] + o) / KAB_KR))) + 2; g['alt_gor'] = math.degrees(math.asin(max(-1., (o - AYAR['DH']) / KAB_KR))) - 2
+def kare_c(nm, yan):   # anahtar adı → (üst c, alt c) bu göz için; kabuğu oynatmayan anahtar None
+    if nm == 'kirp_' + yan: return 1., 1.
+    if nm.startswith('kirp_' + yan + '~'): c = int(nm.split('~')[1]) / 100; return c, c
+    if nm == 'kisik~50': return .21, .25
+    if nm == 'kisik': return .42, .5
+    return None
+R['kirpma'] = {}
+for yan, g in GZ.items():
+    ust0, alt0 = g['ust_gor'] + 6, g['alt_gor'] - 6
+    hata = 0.
+    for nm, Pk in ESKI:   # doğrulama: eski kareler kapak.py'nin eski eşlemesiyle birebir kurulmalı
+        cc = kare_c(nm, yan)
+        if cc is None: continue
+        c, cl = cc
+        for kat, (q, P_) in kabuk_yer(g, c, cl, 95 + c * (KAB_BUL - 95), -95 + cl * (KAB_BUL + 95), 95, -95).items(): hata = max(hata, float(np.abs(Pk[q] - P_).max()))
+    assert hata < 2e-5, f'kabuk eşlemesi eski karelerle tutmuyor ({hata})'
+    yeni_rest = kabuk_yer(g, 0, 0, ust0, alt0, ust0, alt0)
+    eski_rest = {k: co[q].copy() for k, (q, _) in yeni_rest.items()}
+    for kat, (q, P_) in yeni_rest.items(): co[q] = P_
+    for k_, (nm, Pk) in enumerate(ESKI):
+        cc = kare_c(nm, yan)
+        if cc is None:   # öbür anahtarlar: kabuğun (varsa) yer değişimi yeni dinlenme yerine taşınır (ağız anahtarlarınınki aşağıda sönümlenir)
+            for kat, (q, P_) in yeni_rest.items(): Pk[q] = P_ + (Pk[q] - eski_rest[kat])
+            continue
+        c, cl = cc; T, B = g['ust_gor'], g['alt_gor']
+        ue = T + c * (KAB_BUL - T); le = B + cl * (KAB_BUL - B)
+        for kat, (q, P_) in kabuk_yer(g, c, cl, ue, le, ust0, alt0).items(): Pk[q] = P_
+    R['kirpma'][yan] = dict(dogrulama_hata=hata, ust_gorunen=round(g['ust_gor'], 1), alt_gorunen=round(g['alt_gor'], 1))
+assert len(co) == len(ME.vertices); ME.vertices.foreach_set('co', yerel(co).ravel()); ME.update()
+
 def badem(g):
     mer, r, sg = g['mer'], g['r'], g['sg']; EW, UH, DH, TI, TO = AYAR['EW'] * r, AYAR['UH'] * r, AYAR['DH'] * r, AYAR['TI'], AYAR['TO']
     NU, ND = 14, 10; pts = []
