@@ -105,7 +105,7 @@ namespace BirdieSmash.Game
             M.s = null; M.icpt = null; M.between = false; M.matchDone = false; M.sc[0] = 3; M.sc[1] = 2; M.wait = 999; M.freeze = 0; root.fx.Temizle(); yield return Bekle(75);
             M.s = null; M.between = false; M.wait = 999; M.energy = d.sicra ? 1 : .2f; M.me.nefes = M.op.nefes = 1; M.me.stun = M.op.stun = 0; M.flow = false;
             M.me.x = O; M.me.y = N + 3.4f; M.op.x = O; M.op.y = N - 3.4f; M.me.tx = float.NaN; M.me.vx = M.me.vy = 0; M.events.Clear(); yield return Bekle(12);
-            if (d.online) M.uzak = new UzakBag { gecikme = .08f };   // online maç: rakibin vuruşu gerçek paketten (yaz, oku, aynala) gelir
+            M.uzak = d.online ? new UzakBag { gecikme = .08f } : null;   // online maç: rakibin vuruşu gerçek paketten (yaz, oku, aynala) gelir
             var rk = Rakip(); bool paketGitti = false; int ben0 = M.me.tmN, op0 = M.op.tmN; bool vurdu = false; float basla = 0; Shuttle top = null;
             if (d.servis) { M.server = "me"; M.wait = 0; typeof(Match).GetMethod("SetupServe", EF_OZEL).Invoke(M, null); yield return Bekle(20); vurdu = M.SwipeServe(0, -60, .6f); basla = 0; if (!vurdu) rap.AppendLine(efAd + ": servis olmadı"); }
             else if (d.besle != null)
