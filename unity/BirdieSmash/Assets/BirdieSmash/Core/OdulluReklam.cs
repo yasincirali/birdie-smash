@@ -28,6 +28,14 @@
 //    günde DENEME_GUNLUK), sezon ödülünü katlama (sezonda bir kez, Game/Derece.cs). Hepsi ilk 3 galibiyetten sonra (hediyenin
 //    bedava kısmı hariç) ve hepsi ortak günlük tavana (TOPLAM_GUNLUK = 10 izleme) girer. Kayıt geriye uyumlu: eski 4 alanlı
 //    "gun|bugun|ret|sus" okunur, yeni alanlar sona eklenir. Tüy miktarları ekonomi işiyle çakışabilir; ayar noktası burası.
+//  - 2026-12-24 (yasin: "Hepsini hazırla", "Maks reklam gösterimi ama oyuncuyu da rahatsız etmeyecek şekilde", "Araştır best
+//    practice'leri"; rapor https://claude.ai/artifact/SuP7YpdtdkZeqRhCQ5XnQH): darboğaz tavan değil teklifin az görünmesi. Yeni yerler,
+//    hepsi isteğe bağlı ve ortak günlük tavanın (10) içinde: Dükkân "Bedava Tüy" (DUKKAN_TUY, günde DUKKAN_GUNLUK), hedef eşyaya
+//    EKSIK_ESIK'ten az kalınca "Eksiği tamamla" (EKSIK_TUY, günde EKSIK_GUNLUK), seviye ödülünü ve set ödülünü katlama (her biri bir
+//    kez; alınana kadar bekler, kaçırılmaz: Game/ReklamKatla). Maç sonu teklifi ODUL_ESIK'in altındaki maçta artık kalkmıyor: sabit
+//    TESELLI_TUY (+8 gören oyuncu bir daha izlemiyordu; sabit +20 o sorunu çözer), yine günün GUNLUK hakkından. Dükkân, eksik ve
+//    katlamalar oyuncunun kendi açtığı yerler: ret saymaz, sus'a takılmaz. Tüy dengesi (tool/ekonomi_denge.py): Sv 30'da orta oyuncu
+//    kozmetiklerin ~%43'ü, günde 10 izleyen ~%63'ü (bugün %46).
 using System;
 
 namespace BirdieSmash.Core
@@ -41,10 +49,15 @@ namespace BirdieSmash.Core
         // sayımlı giriş). 2026-12-14 kaldırıldı (yukarıdaki not); yerine aşağıdaki isteğe bağlı teklifler.
         public const int ONLINE_TUY = 20, ONLINE_GUNLUK = 3, DENEME_GUNLUK = 2, TOPLAM_GUNLUK = 10;
         public const int HEDIYE_TUY = 30, HEDIYE_REKLAM_TUY = 40;
+        public const int DUKKAN_TUY = 25, DUKKAN_GUNLUK = 3, EKSIK_TUY = 40, EKSIK_GUNLUK = 2, EKSIK_ESIK = 150, TESELLI_TUY = 20;
         public static int Ek(int tuy) { return tuy <= 0 ? 0 : (int)Math.Floor(tuy * .5 + .5); }
+        // Maç sonu (normal) teklifinin Tüy'ü: taban ODUL_ESIK ve üstünde +%50, altında sabit TESELLI_TUY (2026-12-24).
+        public static int NormalEk(int tuy) { return tuy <= 0 ? 0 : tuy >= ODUL_ESIK ? Ek(tuy) : TESELLI_TUY; }
+        // "Eksiği tamamla" çıkar mı: hedef eşyanın eksik Tüy'ü 0'dan büyük ve EKSIK_ESIK'ten az.
+        public static bool EksikYakin(int eksik) { return eksik > 0 && eksik <= EKSIK_ESIK; }
         public static int FinalEk(int tuy) { return tuy <= 0 ? 0 : tuy; }   // finalde +%100
 
-        public enum Yer { Normal, Online, Final, Hediye, Deneme, Sezon }
+        public enum Yer { Normal, Online, Final, Hediye, Deneme, Sezon, Dukkan, Eksik, Seviye, Set }
 
         public class Durum
         {
@@ -52,6 +65,7 @@ namespace BirdieSmash.Core
             // 2026-12-14: online (bugünkü online izleme), toplam (bugün tüm yerler), deneme (kostüm denemesi),
             // hediye (bugün: 0 alınmadı, 1 bedava alındı, 2 reklamlı da alındı).
             public int online, toplam, deneme, hediye;
+            public int dukkan, eksik;   // 2026-12-24: bugünkü Dükkân "Bedava Tüy" ve "Eksiği tamamla" izlemeleri
             public static Durum Oku(string s)
             {
                 var d = new Durum(); if (string.IsNullOrEmpty(s)) return d;
@@ -61,17 +75,21 @@ namespace BirdieSmash.Core
                 if (p.Length > 5 && int.TryParse(p[5], out n)) d.toplam = n;
                 if (p.Length > 6 && int.TryParse(p[6], out n)) d.deneme = n;
                 if (p.Length > 7 && int.TryParse(p[7], out n)) d.hediye = n;
+                if (p.Length > 8 && int.TryParse(p[8], out n)) d.dukkan = n;
+                if (p.Length > 9 && int.TryParse(p[9], out n)) d.eksik = n;
                 // eski kayıt: toplam yazılmamışsa o günün normal izlemeleri sayılır
                 if (p.Length <= 5) d.toplam = d.bugun;
                 return d;
             }
-            public string Yaz() { return gun + "|" + bugun + "|" + ret + "|" + sus + "|" + online + "|" + toplam + "|" + deneme + "|" + hediye; }
+            public string Yaz() { return gun + "|" + bugun + "|" + ret + "|" + sus + "|" + online + "|" + toplam + "|" + deneme + "|" + hediye + "|" + dukkan + "|" + eksik; }
             public int Bugun(string g) { return gun == g ? bugun : 0; }
             public int Online(string g) { return gun == g ? online : 0; }
             public int Toplam(string g) { return gun == g ? toplam : 0; }
             public int Deneme(string g) { return gun == g ? deneme : 0; }
             public int Hediye(string g) { return gun == g ? hediye : 0; }
-            public void Gunle(string g) { if (gun == g) return; gun = g; bugun = online = toplam = deneme = hediye = 0; }
+            public int Dukkan(string g) { return gun == g ? dukkan : 0; }
+            public int Eksik(string g) { return gun == g ? eksik : 0; }
+            public void Gunle(string g) { if (gun == g) return; gun = g; bugun = online = toplam = deneme = hediye = dukkan = eksik = 0; }
         }
 
         public static string Gun(DateTime t) { return t.Year + "-" + t.Month + "-" + t.Day; }
@@ -84,7 +102,7 @@ namespace BirdieSmash.Core
         // Bu maçın kartında teklif çıkar mı? reklamHazir: SDK'da yüklenmiş, gösterilebilir reklam var.
         public static bool Uygun(Durum d, string gun, int galibiyet, int odulTuy, bool baskaIkincil, bool buMacKullanildi, bool reklamHazir)
         {
-            if (!reklamHazir || buMacKullanildi || baskaIkincil || odulTuy < ODUL_ESIK) return false;
+            if (!reklamHazir || buMacKullanildi || baskaIkincil || odulTuy <= 0) return false;   // 2026-12-24: ODUL_ESIK altı teselli (NormalEk)
             if (galibiyet < ILK_GALIBIYET || d.sus > 0) return false;
             return d.Bugun(gun) < GUNLUK && d.Toplam(gun) < TOPLAM_GUNLUK;
         }
@@ -107,7 +125,13 @@ namespace BirdieSmash.Core
                 case Yer.Deneme:
                     return Ortak(d, gun, galibiyet, reklamHazir) && d.Deneme(gun) < DENEME_GUNLUK;
                 case Yer.Sezon:
+                case Yer.Seviye:
+                case Yer.Set:
                     return Ortak(d, gun, galibiyet, reklamHazir);
+                case Yer.Dukkan:
+                    return Ortak(d, gun, galibiyet, reklamHazir) && d.Dukkan(gun) < DUKKAN_GUNLUK;
+                case Yer.Eksik:
+                    return Ortak(d, gun, galibiyet, reklamHazir) && d.Eksik(gun) < EKSIK_GUNLUK;
             }
             return false;
         }
@@ -131,6 +155,8 @@ namespace BirdieSmash.Core
                 case Yer.Online: d.online++; d.ret = 0; break;
                 case Yer.Hediye: d.hediye = 2; break;
                 case Yer.Deneme: d.deneme++; break;
+                case Yer.Dukkan: d.dukkan++; break;
+                case Yer.Eksik: d.eksik++; break;
             }
         }
 
