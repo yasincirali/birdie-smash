@@ -55,7 +55,7 @@ namespace BirdieSmash.Core
         // sinif: 0 yumuşak (drop, file, blok), 1 orta (clear, lift), 2 düz sert (drive, push), 3 smaç ve file önü, 4 sıçrayarak smaç. d: topun çıkış yönü (birim).
         public static int Sinif(string tur, bool buyuk, bool arka) { switch (tur) { case "smash": case "jump": case "kill": return arka ? 2 : buyuk ? 4 : 3; case "drive": case "push": return 2; case "drop": case "block": return 0; default: return 1; } }
         public static Renk VurusRenk(int sinif, bool ben) { return sinif >= 3 ? (ben ? (sinif == 4 ? ALTIN : LIMON) : LILA) : sinif == 0 ? GOK : BEYAZ; }
-        static readonly float[] H0 = { .16f, .20f, .22f, .30f, .34f }, H1 = { .34f, .48f, .58f, .95f, 1.15f }, HT = { .20f, .22f, .20f, .26f, .30f };
+        static readonly float[] H0 = { .16f, .20f, .22f, .30f, .34f }, H1 = { .32f, .44f, .54f, .78f, .98f }, HT = { .20f, .22f, .20f, .26f, .30f };
         static readonly int[] TUYN = { 0, 1, 1, 4, 6 }, KESN = { 0, 0, 2, 3, 4 };
         public void Vurus(float x, float y, float z, float dx, float dy, float dz, int sinif, bool servis, Renk c)
         {
@@ -179,7 +179,7 @@ namespace BirdieSmash.Core
                     default:
                     {   // kesik: topun yoluna uzar, eni kameraya döner; doğarken uzar, sonra kuyruğundan erir
                         float bo = (p[i].b0 + (p[i].b1 - p[i].b0) * e) * .5f, w = p[i].en * (1 - .5f * u); u0 = p[i].cesit * .25f; u1 = u0 + .25f; v1 = 1 - 896 / 1024f; v0 = 1 - 960 / 1024f; asin = u; float vx = c.px - x, vy = c.py - y, vz = c.pz - z;
-                        ax = p[i].nx * bo; ay = p[i].ny * bo; az = p[i].nz * bo; bx = vy * p[i].nz - vz * p[i].ny; by = vz * p[i].nx - vx * p[i].nz; bz = vx * p[i].ny - vy * p[i].nx; float l = (float)Math.Sqrt(bx * bx + by * by + bz * bz); if (l < 1e-4f) l = 1; bx *= w / l; by *= w / l; bz *= w / l; break;
+                        ax = p[i].nx * bo; ay = p[i].ny * bo; az = p[i].nz * bo; bx = vy * p[i].nz - vz * p[i].ny; by = vz * p[i].nx - vx * p[i].nz; bz = vx * p[i].ny - vy * p[i].nx; float l = (float)Math.Sqrt(bx * bx + by * by + bz * bz), vl = (float)Math.Sqrt(vx * vx + vy * vy + vz * vz); if (l < 1e-4f) l = 1; w *= Math.Min(1, l / vl * 2.4f); /* yol kameraya bakınca kısalan çizgi üçgene dönmesin */ bx *= w / l; by *= w / l; bz *= w / l; break;
                     }
                 }
                 // Gövdenin gerisi: köşeler kameradan aynı oranda uzaklaştırılır (benzeşim), ekrandaki yer ve boy değişmez.

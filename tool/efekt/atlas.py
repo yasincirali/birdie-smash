@@ -20,7 +20,7 @@ def yay(o,w,r0,a0,a1,uc=1.0,kay=0):  # uçları incelen fırça yayı
 # 0: temas halkası: üç kırık yay, dışta ince ikinci çizgi; fırça telleri yarıçap boyunca aşınır
 fir=ndi.gaussian_filter1d(np.random.default_rng(4).random((64,)),1.0); tel=np.interp((R*160)%64,np.arange(64),fir); tel=(tel-fir.min())/(np.ptp(fir))
 h=np.zeros((S,S)); 
-for a0,a1,w,r0,k in ((.25,2.45,.060,.80,.02),(2.62,4.35,.044,.81,-.02),(4.55,6.38,.066,.79,.03)): h=np.maximum(h,yay(0,w,r0,a0,a1,kay=k))
+for a0,a1,w,r0,k in ((.25,2.55,.036,.82,.03),(2.70,4.45,.026,.83,-.03),(4.62,6.42,.040,.81,.035)): h=np.maximum(h,yay(0,w,r0,a0,a1,kay=k))
 for a0,a1,w,r0,k in ((.9,1.9,.011,.93,.0),(3.0,4.1,.010,.935,0),(5.2,6.0,.012,.93,0)): h=np.maximum(h,yay(0,w,r0,a0,a1,kay=k)*.9)
 es=.55*tel+.45*gur(S,26,8); koy(0,640,kucult(np.dstack([np.ones((S,S)),es,np.zeros((S,S)),h]),256))
 # 1: tam orta nişanı: ince tam çember + dört iç çentik

@@ -1750,7 +1750,6 @@ namespace BirdieSmash.Game
                     fx.Vurus(at, M.s != null ? new Vector3(M.s.vx, M.s.vz, -M.s.vy) : Vector3.forward, e.type, e.big, e.arka, e.serve, mine, M.flow);
                     // Gövdenin gerisinden smaç (e.arka, 2026-11-14 inceleme fikir 22:05 #1): Core'da %15 yavaş ve düz; his de bunu söyler:
                     // dalga beyaz ve küçük, sarsıntı yarım, flaş yok. Tam smaç hissi yalnız topun altına girilen smaçta.
-                    bool tamSmac = e.type == "smash" && !e.arka;
                     // File önü kill (2026-10-29, "file önü smaç oyunu değiştirsin"): Core onu smaç diye uçurur, gerçek adı e.text'te.
                     // Kısa ve sert: sarsıntı smaçtan büyük, yakınlaşma küçük (file dibinde kadraj kaymasın), halo rengi altın.
                     bool kill = e.text == "kill";
@@ -1765,7 +1764,7 @@ namespace BirdieSmash.Game
                     break;
                 // 2026-11-26: tam orta üç renk. 2026-12-14: 18 → 10 kıvılcım; vuruşun kendi 5 kıvılcımı, dalgası ve izi üstüne 18 tane
                 // topun çevresini kapatıyordu (tam ortada toplam ~34 parçacık). Üç renk ve ses aynı, an hâlâ ayrı okunuyor.
-                case Ev.Perfect: sfx.Perfect((int)e.k); fx.TamOrta(at); break;
+                case Ev.Perfect: sfx.Perfect((int)e.k); if (e.type != "smash" && e.type != "jump" && e.type != "kill") fx.TamOrta(at); break;   // smaçta kendi halkası var: iç içe üç çember olmasın
                 case Ev.Flow: sfx.Akis(); Yerel.Hap("ralli"); if (M.ogr == null) Basarim.Ver(Basarim.AKIS); break;
                 case Ev.Aldat: sfx.Aldat(); Yerel.Hap("tick"); break;   // aldatma okunsun diye elde de hissedilir (hareketi azaltta yok)
                 case Ev.Split: sfx.Split(); fx.YerHalka(Kit.W(e.x, e.y, 0), .18f, .5f, .28f, EfektKume.BEYAZ); break;   // görüntü kanalı (2026-11-13 inceleme #4): sesi kapalı oynayan split'in tuttuğunu görsün; titreşim yok (rakip smaç tıkıyla çakışır)
