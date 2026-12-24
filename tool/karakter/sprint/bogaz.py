@@ -100,6 +100,17 @@ def uc(V, T, W, ek=540):
     d = np.median(((V[y][:, None] - m[j]) * n[j]).sum(2), 1); u = np.clip((-d - .001) / .002, 0, 1) * (ds[:, 0] < .02); u = u * u * (3 - 2 * u); d_, q = cKDTree(V[np.unique(t)]).query(V[y], 4); q = np.unique(t)[q]; w = 1 / np.maximum(d_, 1e-4) ** 2
     Y = (W[q] * (w / w.sum(1, keepdims=True))[..., None]).sum(1); Z = W[y] * (1 - u)[:, None] + Y * u[:, None]; o = np.argsort(-Z, 1)[:, 4:]; np.put_along_axis(Z, o, 0, 1); W = W.copy(); W[y] = Z / Z.sum(1, keepdims=True); return W, int((u > .01).sum())
 
+ADIM = 31        # Unity'nin ağ sıkıştırması (KarakterImport: meshCompression Low) kemik ağırlığını 31'e böler; büyükten küçüğe aşağı yuvarlar, kalanı en küçüğe verir
+def kuant(V, T, W, ek=540):
+    """Baş–boyun derisinin ve yakanın ağırlıklarını 1/31'in katına yuvarlar (en büyük kalan). Yoksa oyunda binde birlik baş ağırlığı yüzde ona çıkabiliyor,
+    köşe 2 cm'ye kadar kayıyordu: dört kemikte yakanın üstündeki tırtık buydu (r974'te oyunun pişmiş köşeleriyle ölçüldü)."""
+    _, wl = np.unique(np.round(V / BOY, 5), axis=0, return_inverse=True); wl = wl.ravel(); C = wl[T]
+    lab = sp.csgraph.connected_components(sp.coo_matrix((np.ones(2 * len(C)), (np.r_[C[:, 0], C[:, 0]], np.r_[C[:, 1], C[:, 2]])), shape=(wl.max() + 1,) * 2), directed=False)[1][wl]
+    bo = np.bincount(lab); y = np.nonzero((bo[lab] == ek) | (lab == bo.argmax()))[0]; w = W[y] / W[y].sum(1, keepdims=True) * ADIM; n = np.floor(w + 1e-6); a = w - n
+    for i in range(len(y)):
+        k = int(round(ADIM - n[i].sum())); n[i, np.argsort(-a[i], kind='stable')[:k]] += 1
+    Z = n + .02 * (n > 0); son = np.where(n > 0, n, 99).argmin(1); i = np.arange(len(y)); Z[i, son] -= Z.sum(1) - ADIM; o = W.copy(); o[y] = Z / ADIM; return o, int((np.abs(o[y] - W[y]).max(1) > 1e-3).sum())
+
 if __name__ == '__main__':
     src, ag, out, rap = sys.argv[1:5]; GUC = float(sys.argv[5]) if len(sys.argv) > 5 else GUC; ham = open(src, 'rb').read(); L, bas, son, H = oku(ham)
     O = next(d for d in L if d.ad == b'Objects').cocuk; BG = [ozler(c) for c in next(d for d in L if d.ad == b'Connections').cocuk]; ust = {}; [ust.setdefault(c[1], []).append(c[2]) for c in BG]
@@ -117,7 +128,7 @@ if __name__ == '__main__':
     X = V * BOY   # x yan, y ön, z yukarı
     y, ten, R = agirlik(X, np.array(T), W[:, hb], W[:, bb]); d = np.abs(y - W[:, hb]) > 1e-4; W2, sira = rampa(X, np.array(T), W, y, d, ten, R['kose_cizgisi_z'], hb, bb); R['sira'] = sira
     # Yakanın içe kıvrılan ucu derinin 4-8 mm altında; deriden ayrı döndüğü için dört kemikle pozda deriden dışarı çıkıyordu (r951). Uç, üstündeki derinin ağırlığını alır.
-    W2, R['yaka_ucu'] = uc(X, np.array(T), W2)
+    W2, R['yaka_ucu'] = uc(X, np.array(T), W2); W2, R['yuvarlanan'] = kuant(X, np.array(T), W2)
     for j, c in enumerate(CL):
         if np.array_equal(W2[:, j], W[:, j]): continue
         i = np.nonzero(W2[:, j] > 1e-6)[0]; dizi_yaz(bir(c, b'Indexes'), i); dizi_yaz(bir(c, b'Weights'), W2[i, j]); R.setdefault('kemik', []).append(AD[j])
