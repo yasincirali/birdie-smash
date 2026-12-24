@@ -54,9 +54,9 @@ jobs:
           SURUM: ${{ github.event_name == 'workflow_dispatch' && inputs.surum || '' }}
           KURU: ${{ (github.event_name == 'workflow_dispatch' && inputs.kuru) || startsWith(github.ref_name, 'asc-ss/kuru') }}
           DAL: ${{ github.ref_name }}
-          # 2026-12-18 (yasin: "9 dilde yükle"): 9 dilde yalnız 5. kare (05_imza, tur patronu yazısı)
+          # 2026-12-25 (yasin 2026-12-24 "Bağla ve gir"): 9 dilde 7 kare, 312in kodundan (4fa4fff2b) yeniden çekildi
           SADECE: tr,en-US,da,id,ja,ko,ms,th,zh-Hant
-          SADECE_KARE: "5"
+          SADECE_KARE: ""
         run: |
           if [ -z "$SURUM" ]; then SURUM="${DAL##*-}"; fi
           case "$SURUM" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "Sürüm dal adından okunamadı: $DAL"; exit 1;; esac
