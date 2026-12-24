@@ -15,11 +15,13 @@ namespace BirdieSmash.Core
     {
         public const int SURUM = 1;
         public string ad, model, unvan; public int seviye = 1, kupa = -1;   // kupa -1: yerleşmemiş (lig gösterilmez)
+        public bool solak;   // 2026-12-24 raket eli ("el=sol" girdisi; sağlakta yazılmaz). Yalnız görünüş: vuruşlar vuranın telefonunda hesaplanır
         public readonly Dictionary<string, string> gorunus = new Dictionary<string, string>();
 
         public static readonly string[] RAKET_KAT = { "raket", "ayakkabi_model" };   // Gear model yuvaları (görünüş)
         public static readonly string[] MODELLER = { "oyuncak", "rocketbox", "sade", "tuycuk", "hamambocegi", "hamambocegi_erkek", "kedi", "tavsan", "panda", "robot" };
 
+        public const string EL = "el";
         public static bool KatBilinir(string k)
         {
             return Array.IndexOf(Kozmetik.KAT, k) >= 0 || Array.IndexOf(Karakter.GORUNUM_KAT, k) >= 0 || Array.IndexOf(RAKET_KAT, k) >= 0;
@@ -32,6 +34,7 @@ namespace BirdieSmash.Core
               .Append('|').Append(Kimlik(model)).Append('|').Append(Kimlik(unvan)).Append('|');
             bool ilk = true;
             foreach (var kv in gorunus) { string v = Kimlik(kv.Value); if (!KatBilinir(kv.Key) || v == "") continue; if (!ilk) sb.Append(','); sb.Append(kv.Key).Append('=').Append(v); ilk = false; }
+            if (solak) { if (!ilk) sb.Append(','); sb.Append(EL).Append("=sol"); }   // eski sürüm bu girdiyi atlar, seni sağlak çizer
             return sb.ToString();
         }
 
@@ -49,6 +52,7 @@ namespace BirdieSmash.Core
                 {
                     int e = cift.IndexOf('='); if (e <= 0) continue;
                     string kat = cift.Substring(0, e), id = Kimlik(cift.Substring(e + 1));
+                    if (kat == EL) { k.solak = id == "sol"; continue; }   // bilinmeyen değer sağlak sayılır
                     if (kat == Kozmetik.YUZ && Kozmetik.Bul(kat, id) == null && Kozmetik.Bul(Kozmetik.BIYIK, id) != null) kat = Kozmetik.BIYIK;   // 2026-12-22 öncesi sürümde bıyık "yuz" alanındaydı
                     if (id != "" && KatBilinir(kat) && !k.gorunus.ContainsKey(kat) && Var(kat, id)) k.gorunus[kat] = id;
                 }

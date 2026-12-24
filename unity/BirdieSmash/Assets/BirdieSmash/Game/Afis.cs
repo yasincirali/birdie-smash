@@ -6,7 +6,7 @@
 // aynı FBX, sahneden uzakta (−500 m; Vitrin +500 m), saydam zeminli RT, UI Toolkit Image gösterir. Arkada ana kameranın
 // salon görüntüsü kalır (zemin gradyanı karartır), bu yüzden afişte zemin yok.
 // Yalnız Oyna sekmesi görünürken çizer (UiKok.Uygula; Vitrin gibi bütçe §7.3). Oyuncular birbirini kızdırır (Rekabet.cs
-// yönetir, PlayerViewRekabet.cs çizer); hareketi azaltta durağan. Raket sağ elde, aynalama yok (CLAUDE.md): rakip ayna değil, kendi tarafına
+// yönetir, PlayerViewRekabet.cs çizer); hareketi azaltta durağan. Raket oyuncunun kendi elinde, sahne aynalanmaz (CLAUDE.md): rakip ayna değil, kendi tarafına
 // dönük kurulur. 
 using UnityEngine;
 using BirdieSmash.Core;

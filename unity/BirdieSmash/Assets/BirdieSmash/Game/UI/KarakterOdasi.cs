@@ -411,6 +411,7 @@ namespace BirdieSmash.Game
             if (karAlt == KAR_RAKET) { RaketSayfa(c); return; }
             // 2026-11-19 (Dolap A, §7 öğe bütçesi): çekmecenin yarım durağında ilk görünen şey eşyalar olmalı. "Oyunu etkilemez"
             // rozeti ve koleksiyon satırı (Sıradaki) ızgaranın altına indi; kategori çipindeki "3/9" sayımı yerinde kalır.
+            if (karAlt == KarSayfalar()[0]) ElSecim(c);
             if (!Ayar.VaryantGorunur) TekBedenKart(c);
             if (!Ayar.AykModelGorunur && karAlt == KAR_AYK) ModelUyari(c);
             if (karAlt == KAR_TIP) TipSayfa(c); else if (karAlt == KAR_SAC) SacSayfa(c); else if (karAlt == KAR_AYK) AyakkabiSayfa(c); else if (karAlt == KAR_KIYAFET) KiyafetSayfa(c);
@@ -451,6 +452,29 @@ namespace BirdieSmash.Game
         // Oyuncu modeli (2026-11-10; önce Ayarlar › Oyuncu görünümü): Dolap › Beden'in başında ve tek bedenli modelin bilgi
         // kartında. Seçenek kuralı aynı (Ayar.ModelSecenek: Oyuncak 3B ve Tüycük; eski seçim kendi çipiyle kalır). Dokununca vitrin
         // ve arkadaki maç figürü değişir, kategori şeridi modele göre yeniden kurulur; denemeler modele özgü olduğundan bırakılır.
+        // Raket eli (2026-12-24, yasin: "kullandığı raket elini seçebilmeli sağlak mı solak mı ... uygun yere ekle"): Dolap'ın ilk
+        // sayfasının en üstünde (insanda Beden, maskotlarda Yüz), tek yer. Figür hemen yanda: dokununca raket öbür ele geçer. Sayfa
+        // kurulmaz, figür bir kare sonra kurulur (dokunuş karesinde ağır iş yok). Maskotta sayfa yüz kadrajıyla açılır; el orada
+        // görünmediği için kamera tüm boya döner. Core tarafı: Athlete.el (Core/Match), görünüş: PlayerViewAyna.
+        static readonly string[] EL_AD = { "Sağlak", "Solak" };
+        void ElSecim(VisualElement c)
+        {
+            c.Add(Grup(L.T("Raket eli"))); var r = Satir(); r.AddToClassList("secim"); r.name = "raket-eli"; c.Add(r);
+            for (int i = 0; i < 2; i++)
+            {
+                int ii = i; var ci = Cip(L.T(EL_AD[i]), Ayar.solak == (i == 1), () => ElSec(r, ii == 1));
+                Erisim.Etiket(ci, L.T("Raket eli") + ", " + L.T(EL_AD[i]), "dugme", Ayar.solak == (i == 1)); r.Add(ci);
+            }
+            c.Add(Yazi(L.T("Vuruşların ve adımların bu ele göre olur. İki elin gücü eşit."), 12, "soluk"));
+        }
+        void ElSec(VisualElement satir, bool sol)
+        {
+            if (Ayar.solak == sol) return; Ayar.solak = sol; Ayar.KaydetSonra(); Tik(); kirli[(int)Sekme.Profil] = true;
+            for (int i = 0; i < satir.childCount; i++) CipDurum(satir[i], (i == 1) == sol);
+            var vt = root.vitrin; if (vt == null) return;
+            satir.schedule.Execute(() => { if (vt.odak != Vitrin.TAM) { vt.Odak(Vitrin.TAM); VitrinYaziKur(); } vt.Yenile(); }).StartingIn(1);
+        }
+        public void ElSecTur(bool sol) { var r = soyunmaGovde == null ? null : soyunmaGovde.Q("raket-eli"); if (r != null) ElSec(r, sol); }   // EkranTuru: gerçek dokunuşun yolu
         string modelAday;   // vitrinde denenen, alınmamış model (Tüy yetiyorsa ikinci dokunuş alır)
         readonly Label[] modelAltL = new Label[Ayar.MODELLER.Length]; readonly VisualElement[] modelCi = new VisualElement[Ayar.MODELLER.Length];
         // Alt satır: sahip olunan modelde yok; kilitliyse seviye + fiyat, Tüy yetmiyorsa eksik, denenirken "yeniden dokun".

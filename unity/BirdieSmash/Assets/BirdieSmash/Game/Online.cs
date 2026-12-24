@@ -124,7 +124,7 @@ namespace BirdieSmash.Game
             try { ad = Social.localUser.userName; } catch (Exception) { }
             if (string.IsNullOrEmpty(ad) || ad == "Unauthenticated") ad = null;
 #endif
-            var k = new OyuncuKarti { ad = ad, seviye = Ayar.gear != null ? Ayar.gear.Seviye() : 1, kupa = Derece.Kupa, model = Ayar.model, unvan = Ayar.ilerleme != null ? Ayar.ilerleme.Unvan : null };
+            var k = new OyuncuKarti { ad = ad, seviye = Ayar.gear != null ? Ayar.gear.Seviye() : 1, kupa = Derece.Kupa, model = Ayar.model, solak = Ayar.solak, unvan = Ayar.ilerleme != null ? Ayar.ilerleme.Unvan : null };
             foreach (var kat in Kozmetik.KAT) { string id; if (Ayar.KOZ.TryGetValue(kat, out id)) k.gorunus[kat] = id; }
             foreach (var kat in Karakter.GORUNUM_KAT) { string id; if (kat != "desen" && Ayar.GORUNUM.TryGetValue(kat, out id) && Ayar.GorunumRenk(kat) != null) k.gorunus[kat] = id; }
             string ayk = Ayar.AykGorunum; if (ayk != null) k.gorunus["ayakkabi_model"] = ayk;

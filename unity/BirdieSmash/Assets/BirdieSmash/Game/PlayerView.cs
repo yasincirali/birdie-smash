@@ -76,12 +76,13 @@ namespace BirdieSmash.Game
             // 2026-11-14 Dolap › Ayakkabı görünümü: ekipman ayakkabısının yerine giyilen görünüş (Kozmetik.AYAK; Aksesuar.Ayak).
             public string ayak;
             public bool sacParla;   // 2026-11-01 mistik saç boyası: saç malzemesi hafifçe kendinden ışır
+            public bool solak;      // 2026-12-24 raket sol elde (Ayar.solak; online rakipte karttan). Figür anahtarında: değişince yeniden kurulur
             public bool isin;       // 2026-11-01 ışın kaplaması: çerçeve ve kordaj kendinden ışır, hale + renkli salınım izi (IsinKur)
             // 2026-10-30 Dolap › Raket: kafa şekli (RaketSekil; null/"oval" = FBX'in kendi kafası) ve şaft rengi (null = FBX rengi).
             public string kafa; public Color? saft;
             // Sahnedeki figürü yeniden kurmak gerekip gerekmediğinin özeti (GameRoot, Vitrin).
             public Gorunum Kopya() { return (Gorunum)MemberwiseClone(); }
-            public string Anahtar() { return "" + desen + "|" + forma + cerceve + bant + bilek + grip + tel + tel2 + ten + sac + ayakkabi + sort + gripCizgi + "|" + tip + "|" + sacModel + "|" + aykModel + "|" + kumas + "|" + sapka + "|" + yuz + "|" + biyik + "|" + sirt + "|" + kol + "|" + bel + "|" + ayak + "|" + kafa + saft + (sacParla ? "|p" : "") + (isin ? "|i" : "") + (model != null ? "|m" + model : ""); }
+            public string Anahtar() { return (solak ? "sol|" : "") + desen + "|" + forma + cerceve + bant + bilek + grip + tel + tel2 + ten + sac + ayakkabi + sort + gripCizgi + "|" + tip + "|" + sacModel + "|" + aykModel + "|" + kumas + "|" + sapka + "|" + yuz + "|" + biyik + "|" + sirt + "|" + kol + "|" + bel + "|" + ayak + "|" + kafa + saft + (sacParla ? "|p" : "") + (isin ? "|i" : "") + (model != null ? "|m" + model : ""); }
         }
         static Color? Renk(string h) { return h != null ? Kit.Hex(h) : (Color?)null; }
         public static Gorunum Benim()
@@ -90,7 +91,7 @@ namespace BirdieSmash.Game
             return new Gorunum { forma = Kit.Hex(gs.forma), cerceve = Kit.Hex(kp ?? gs.raketRenk), bant = gs.bant != null ? Kit.Hex(gs.bant) : (Color?)null, bilek = gs.bileklik != null ? Kit.Hex(gs.bileklik) : (Color?)null,
                 grip = Kit.Hex(Vitrin.RAK_RENK[r["grip"]]), tel = Kit.Hex(Vitrin.RAK_RENK[r["tel"]]), tel2 = Kit.Hex(Vitrin.RAK_RENK[r["desen"] == "iki" ? r["tel2"] : r["tel"]]),
                 ten = Renk(Ayar.GorunumRenk("ten")), sac = Renk(Ayar.GorunumRenk("sac")), ayakkabi = Renk(Ayar.GorunumRenk("ayakkabi")), gripCizgi = gs.gripDoku == "cizgi",
-                tip = Ayar.KOZ[Kozmetik.TIP], sacModel = Ayar.KOZ[Kozmetik.SAC], aykModel = Ayar.AykGorunum, sapka = Ayar.KOZ[Kozmetik.SAPKA], yuz = Ayar.KOZ[Kozmetik.YUZ], biyik = Ayar.KOZ[Kozmetik.BIYIK], sirt = Ayar.KOZ[Kozmetik.SIRT], kol = Ayar.KOZ[Kozmetik.KOL], bel = Ayar.KOZ[Kozmetik.BEL], ayak = Ayar.KOZ[Kozmetik.AYAK], sacParla = Ayar.SacParla, isin = Ayar.KaplamaIsin,
+                tip = Ayar.KOZ[Kozmetik.TIP], sacModel = Ayar.KOZ[Kozmetik.SAC], aykModel = Ayar.AykGorunum, sapka = Ayar.KOZ[Kozmetik.SAPKA], yuz = Ayar.KOZ[Kozmetik.YUZ], biyik = Ayar.KOZ[Kozmetik.BIYIK], sirt = Ayar.KOZ[Kozmetik.SIRT], kol = Ayar.KOZ[Kozmetik.KOL], bel = Ayar.KOZ[Kozmetik.BEL], ayak = Ayar.KOZ[Kozmetik.AYAK], sacParla = Ayar.SacParla, isin = Ayar.KaplamaIsin, solak = Ayar.solak,
                 sort = Renk(Ayar.GorunumRenk("sort")), kumas = Ayar.gear != null ? Ayar.gear.kumas : null, desen = Desen.Coz(Ayar.GORUNUM["desen"], Ayar.gear != null ? Ayar.gear.kumas : null),
                 kafa = r["kafa"], saft = r["saft"] != "model" && Vitrin.RAK_RENK.ContainsKey(r["saft"]) ? Kit.Hex(Vitrin.RAK_RENK[r["saft"]]) : (Color?)null };
         }
@@ -136,6 +137,7 @@ namespace BirdieSmash.Game
         static Gorunum Karttan(OyuncuKarti k, Gorunum g)
         {
             if (k.model != null && Ayar.ModelVar(k.model)) g.model = k.model;
+            g.solak = k.solak;
             var d = k.gorunus; string v;
             if (d.TryGetValue(Kozmetik.TIP, out v)) g.tip = v; if (d.TryGetValue(Kozmetik.SAC, out v)) g.sacModel = v;
             if (d.TryGetValue(Kozmetik.SAPKA, out v)) g.sapka = v; if (d.TryGetValue(Kozmetik.YUZ, out v)) g.yuz = v; if (d.TryGetValue(Kozmetik.BIYIK, out v)) g.biyik = v;
@@ -400,6 +402,8 @@ namespace BirdieSmash.Game
                 if (isinRenk.HasValue && kafa != null) IsinKur(isinRenk.Value);
                 if (anim != null && anim["idle"] != null) Sample("idle", 0, null, 0, 1);
                 var yon0 = model.localRotation; Calibrate(); AltKatmanKur(); if (!hakem) BasKur();
+                if (!hakem) BakisKur(modelAd);   // bakış ekseni hesap pozunda (solakta aynadan önce)
+                AynaKur(gor); if (solak) { AynaAc(); AynaKapat(true); }   // eşyalar figürün göründüğü duruşa takılır
                 // 2026-11-14: hazır ağlı saç (karakter.json sac_model[].aks) şapkasızken kafaya takılır; şapkayla Varyant kısa kesimi açar
                 // 2026-12-22: tel dokulu saçlar (s_*) SacAg ile; şapkanın altında kısalır ya da başa yatar. İnsan başına göre modellendi: maskotta takılmaz.
                 var sc = hakem || modelAd != "oyuncak" ? new SacAg.Secim() : SacAg.Sec(gor.sacModel, gor.sapka); System.Action<Transform> yeniSac = null;
@@ -415,16 +419,17 @@ namespace BirdieSmash.Game
                 if (!hakem) mimik = Aksesuar.MimikKur(model, kHead, Vector3.up, bantMeta, modelAd, PrefabAdi);
                 // Göz kapağı Oyuncak'ta oyuncunun tenini alır; hayvan kafası (hv) yüzü örttüğü için kapak/ağız kurulmaz.
                 if (mimik != null && mimik.yuz != null) { if (hv != null) { Destroy(mimik.yuz.kok.gameObject); mimik.yuz = null; } else if (modelAd == "oyuncak") Aksesuar.YuzTen(mimik.yuz, YuzTeni(PrefabAdi)); }
-                if (!hakem) BakisKur(modelAd); yuzRnd = new System.Random(GetInstanceID());
+                yuzRnd = new System.Random(GetInstanceID());
                 // 2026-12-23: sırt ve bel ürünleri FBX'in kendi dikliğinde modellendi (tool/karakter/sirt). Calibrate modeli ayak-baş doğrusuna göre ~10°
                 // geri yatırır; çerçeve dünya dikliğinden alınınca ürün gövdeye göre öne eğik kalıyor, askılar ve etekler önde formaya gömülüyordu.
-                var govdeDik = yaw.rotation * (model.localRotation * Quaternion.Inverse(yon0)) * Vector3.up;
+                var govdeDik = yaw.rotation * (model.localRotation * Quaternion.Inverse(yon0)) * Vector3.up; if (solak) govdeDik = Ters(govdeDik);
                 if (!hakem && Aksesuar.Var(gor.sirt)) { sirtKok = Aksesuar.Sirt(model, SirtAg.Var(gor.sirt) ? govdeDik : Vector3.up, gor.sirt, PrefabAdi); sirtHar = sirtKok != null ? sirtKok.GetComponent<SirtHareket>() : null; }
-                if (!hakem && Aksesuar.Var(gor.kol)) kolKok = Aksesuar.Kol(model, Vector3.up, gor.kol);
+                if (!hakem && Aksesuar.Var(gor.kol)) kolKok = Aksesuar.Kol(model, Vector3.up, gor.kol, solak);   // kalkan ve kol eşyası raketsiz kolda
                 if (!hakem && Aksesuar.Var(gor.bel)) Aksesuar.Bel(model, SirtAg.Var(gor.bel) ? govdeDik : Vector3.up, gor.bel, PrefabAdi);
                 else if (hv != null) { var ky = Aksesuar.Bel(model, Vector3.up, hv.aks + "_kuyruk"); if (ky != null) ky.gameObject.AddComponent<PelerinSalinim>().Kuyruk(); }   // kuyruk bel eşyasıyla aynı yerde: bel eşyası takılıyken yok; yay 2026-11-15
                 if (!hakem && Aksesuar.Var(gor.ayak)) ayakKok = Aksesuar.Ayak(model, Vector3.up, gor.ayak, modelAdi);
                 else if (!hakem && AcikAyk != null && SirtAg.Var("ayk_" + AcikAyk)) ayakKok = Aksesuar.Ayak(model, Vector3.up, "ayk_" + AcikAyk, modelAdi, gor.ayakkabi);   // 2026-12-23: dört ekipman ayakkabısı da dokulu ağdan (klasik FBX'te)
+                AynaAc();
                 if (!hakem && kThigh.Count > 0)
                 {   // ayak kilidi: boşta pozunda (taban y=0'da) bilek yüksekliği
                     ZincirKur(); bilek0 = new float[2];
@@ -436,7 +441,7 @@ namespace BirdieSmash.Game
             shadow = Kit.Prim(PrimitiveType.Quad, "golge", transform, new Vector3(0, .003f, 0), new Vector3(.9f, .9f, 1), Kit.Clear(new Color(0, 0, 0, .35f), Kit.RadialTex())).transform;
             shadow.localRotation = Quaternion.Euler(90, 0, 0);
             if (!hakem) { ringBg = Ring("nefes_zemin", .11f); ringFg = Ring("nefes", .08f); }
-            yaw.localRotation = Quaternion.Euler(0, isMe ? 0 : 180, 0) * calib;
+            yaw.localRotation = Quaternion.Euler(0, isMe ? 0 : 180, 0) * calib; if (solak) AynaKapat();
         }
 
         LineRenderer Ring(string n, float w)
@@ -884,7 +889,7 @@ namespace BirdieSmash.Game
             yanalHiz = 0; var p = kafa.position; var cam = Camera.main;
             if (!yayOncekiVar || dt <= 1e-4f || cam == null) { yayOnceki = p; yayOncekiVar = true; return 0; }
             var v = (p - yayOnceki) / dt; yayOnceki = p; float h = v.magnitude; if (h < 1e-3f) return 0;
-            var bak = (p - cam.transform.position).normalized; var yan = v - Vector3.Dot(v, bak) * bak; yanalHiz = yan.magnitude;
+            var bak = (p - (solak ? Ters(cam.transform.position) : cam.transform.position)).normalized; var yan = v - Vector3.Dot(v, bak) * bak; yanalHiz = yan.magnitude;
             return yanalHiz / h;
         }
         // Işın raketi (2026-11-01, yasin: "ışın kılıcıyla oynama falan da olabilecek, yaratıcılıkta sınır tanıma"). Yalnız görünüş.
@@ -1166,7 +1171,8 @@ namespace BirdieSmash.Game
         // Vitrin tutuş görünümü (Soyunma odası › Raket: Forehand · Backhand · File · Servis): klibin temas pozunda durur; yalnız
         // poz değişince örneklenir (karede ayırma ve örnekleme yok).
         string pozK; float pozP = -1;
-        public void ShowPoz(Vector3 pos, float yawDeg, string clip, float ph)
+        public void ShowPoz(Vector3 pos, float yawDeg, string clip, float ph) { AynaGir(ref pos, ref yawDeg); AynaAc(); ShowPozIc(pos, yawDeg, clip, ph); AynaKapat(); }
+        void ShowPozIc(Vector3 pos, float yawDeg, string clip, float ph)
         {
             transform.position = pos; yaw.localRotation = Quaternion.Euler(0, yawDeg, 0) * calib;
             if (shadow != null) shadow.position = new Vector3(pos.x, .003f, pos.z);
@@ -1282,7 +1288,7 @@ namespace BirdieSmash.Game
         // ayakY: ayakların bastığı yüzeyin dünya yüksekliği; ayakIleri: ayakların oturak merkezinden ilerideki mesafesi.
         Transform[] kBacak, kKol;   // [sol uyluk, sol baldır, sol ayak, sağ uyluk, sağ baldır, sağ ayak]; kol: üst, ön, el
         public Transform Ayak(bool sol) { return kBacak == null ? null : kBacak[sol ? 2 : 5]; }   // 2026-12-22: tekrar kurgusu ayakkabının yerini kayıttan bu kemiklerle okur
-        readonly Vector3[] ayakBurun = { Vector3.forward, Vector3.forward }; public Vector3 AyakBurun(bool sol) { return ayakBurun[sol ? 0 : 1]; }   // hazır pozda gövde önü, ayak kemiğinin yerelinde
+        readonly Vector3[] ayakBurun = { Vector3.forward, Vector3.forward }; public Vector3 AyakBurun(bool sol) { return solak ? Ters(ayakBurun[sol ? 1 : 0]) : ayakBurun[sol ? 0 : 1]; }   // hazır pozda gövde önü, ayak kemiğinin yerelinde
         static Transform Cocuk(Transform t, System.Func<string, bool> ok)
         {
             foreach (Transform c in t) { var n = c.name.ToLowerInvariant(); if (!n.Contains("__") && ok(n)) return c; }
@@ -1663,7 +1669,8 @@ namespace BirdieSmash.Game
             }
             Destroy(t);
         }
-        public void ShowStatic(Vector3 pos, float yawDeg, float tiltDeg)
+        public void ShowStatic(Vector3 pos, float yawDeg, float tiltDeg) { AynaGir(ref pos, ref yawDeg); AynaAc(); ShowStaticIc(pos, yawDeg, tiltDeg); AynaKapat(); }
+        void ShowStaticIc(Vector3 pos, float yawDeg, float tiltDeg)
         {
             transform.position = pos; yaw.localRotation = Quaternion.Euler(tiltDeg, yawDeg, 0) * calib;
             shadow.position = new Vector3(pos.x, .003f, pos.z);
@@ -1673,9 +1680,10 @@ namespace BirdieSmash.Game
         // kollar yanda, raket sağ elde aşağıda; sevinç katmanıyla aynı yol (IK, gövde/girme koruması, bilek sınırı, raket gövdeye
         // girmez). Kare başına yalnız açı ya da yer değişince yeniden kurulur: dönmeyen vitrinde maliyet sıfır.
         float vitA = float.NaN; Vector3 vitP;
-        public void ShowVitrin(Vector3 pos, float yawDeg)
+        public void ShowVitrin(Vector3 pos, float yawDeg) { AynaGir(ref pos, ref yawDeg); if (cur == "_vitrin" && vitA == yawDeg && vitP == pos) return; AynaAc(); ShowVitrinIc(pos, yawDeg); AynaKapat(); }
+        void ShowVitrinIc(Vector3 pos, float yawDeg)
         {
-            if (anim == null) { ShowStatic(pos, yawDeg, 0); return; }
+            if (anim == null) { ShowStaticIc(pos, yawDeg, 0); return; }
             if (cur == "_vitrin" && vitA == yawDeg && vitP == pos) return;
             transform.position = pos; yaw.localRotation = Quaternion.Euler(0, yawDeg, 0) * calib;
             shadow.position = new Vector3(pos.x, .003f, pos.z);
@@ -1686,7 +1694,8 @@ namespace BirdieSmash.Game
         float jGor;
         const float KAY_SURE = .30f; float kaySonX = float.NaN, kaySonY, kayX, kayY, kayT = KAY_SURE;
         float KayK() { float u = 1 - kayT / KAY_SURE; return u * u * u; }   // kalan ofset payı: 1 → 0, kübik ease-out
-        public void Show(Athlete o, Match M, float dt)
+        public void Show(Athlete o, Match M, float dt) { AynaAc(); ShowIc(o, M, dt); AynaKapat(); }
+        void ShowIc(Athlete o, Match M, float dt)
         {
             if (!isMe && !hakem && M != null && (M.Dril == Sonsuz.Tanim || M.Dril == Sonsuz.SerbestTanim)) yiginKare = Time.frameCount;   // antrenör top yığını (TopYigini); serbest antrenmanda da (2026-11-29)
             KordajGuncelle();   // yalnız maçtaki rakipte dolu (KordajSeyrek); diğer figürlerde hemen döner
@@ -1714,21 +1723,21 @@ namespace BirdieSmash.Game
             else kayT = KAY_SURE;
             kaySonX = cx; kaySonY = cy; kayT = Mathf.Min(KAY_SURE, kayT + dt);
             j += UstYukselt(o, M, clip, j, dt);   // üstten vuruşta sıçrayış topun yüksekliğine uyar
-            float kk = KayK(); transform.position = Kit.W(cx + kayX * kk, cy + kayY * kk, 0) + Vector3.up * j;
+            float kk = KayK(); transform.position = KW(cx + kayX * kk, cy + kayY * kk, 0) + Vector3.up * j;
             // Gövde dik (ce47f5c): hamlede yatma yok; yalnız kıl payı kurtarışta (yat) en çok 15°. Koşu eğimi ±0,08 rad (~4,6°;
             // Ar-Ge 23 Eki B3: render edilmiş figürü düz resim gibi yatırmak sahte görünür, ayaklar yerden kalkar).
             // 2026-10-27 (ekran/kosu): gövde gidişe döner (Match.AyakIsi, Athlete.donus; arka sahaya yan dönük, ön köşeye
             // köşeye bakarak). Eğim gövdenin kendi yanına göre: dönükken dünya x'inden eğilmek öne/arkaya yatırırdı.
-            float donR = o.donus * Mathf.Deg2Rad, yanK = isMe ? o.svx : -o.svx, ileriK = isMe ? -o.svy : o.svy;
+            float donR = o.donus * Mathf.Deg2Rad, yanK = (isMe ? o.svx : -o.svx) * Yan, ileriK = isMe ? -o.svy : o.svy;
             float lean = Mathf.Clamp((yanK * Mathf.Cos(donR) - ileriK * Mathf.Sin(donR)) * .02f, -.08f, .08f);
-            float dive = (o.yat ? o.dive : 0) * (o.x < Court.MID ? -1 : 1) * .26f * (isMe ? 1 : -1);
+            float dive = (o.yat ? o.dive : 0) * (o.x < Court.MID ? -1 : 1) * .26f * (isMe ? 1 : -1) * Yan;
             yaw.localRotation = Quaternion.Euler(0, (isMe ? 0 : 180) + o.donus, 0) * Quaternion.Euler(0, 0, -(dive + lean) * Mathf.Rad2Deg) * calib;
-            shadow.position = Kit.W(o.x, o.y, .003f); shadow.localScale = Vector3.one * (.9f - j * .8f);
+            shadow.position = KW(o.x, o.y, .003f); shadow.localScale = Vector3.one * (.9f - j * .8f);
             // Takım diski (stüdyo incelemesi 2026-11-05, sanat 1): yüksek kameradan oyuncak figürün büyük başı gövdeyi örtüyor,
             // kim nerede ilk bakışta okunmuyordu. Ayak altında yumuşak kenarlı disk: sen limon, rakip orkide (palet C, HUD ile aynı).
             // Gölgenin altında, düşük alfa: kortu boyamaz, yalnız konumu işaretler. Hakemde yok.
             if (!hakem) { if (takimDisk == null) takimDisk = Kit.Prim(PrimitiveType.Quad, "takim_disk", transform, Vector3.zero, Vector3.one, Kit.Clear(isMe ? new Color(.77f, .93f, .25f, .2f) : new Color(.91f, .61f, 1f, .2f), Kit.RadialTex())).transform;
-                takimDisk.rotation = shadow.rotation; takimDisk.position = Kit.W(o.x, o.y, .002f); takimDisk.localScale = Vector3.one * (1.1f - j * .5f); }
+                takimDisk.rotation = shadow.rotation; takimDisk.position = KW(o.x, o.y, .002f); takimDisk.localScale = Vector3.one * (1.1f - j * .5f); }
             ShowRing(o.nefes, dt, M.reduce); ImzaIsik(o, M.reduce, dt);
             if (yay != null)
             {
@@ -1810,7 +1819,7 @@ namespace BirdieSmash.Game
         // (iki kemik IK kollar, omurga eğimi, sıçrama ve dönüş), bu yüzden dört modelde de yeni FBX'siz çalışır. Ağırlık 0→1→0
         // yumuşak; ralli başlayınca (between bitti) .15 sn'de söner, servis pozuna karışmaz. Hareketi azaltta sıçrama, dönüş ve
         // salınım yok, kollar yalnız kalkar. Oyuncunun seçimi Ayar.KOZ (Dolap › Sevinç); rakip tarzının sevincini yapar (2026-11-07, stil.json; eskiden hep varsayılan).
-        // Raket her zaman sağ elde (kural): sağ kol raketi taşır, el sallama ve alkış sol elle.
+        // Hesapta raket her zaman sağ elde (kural): sağ kol raketi taşır, el sallama ve alkış sol elle; solakta poz sonda aynalanır (PlayerViewAyna).
         string sevId; float sevT = -1, sevW, sevSure = SEVINC_SURE; bool sevDongu; int sevTop = -1;
         public const float SEVINC_SURE = 1.0f;
         // 2026-11-12 Danslar (yasin: "sevinçlere danslar eklenebilir; sayı arasında uzun animasyon yapılmamalı ya da sadece sıçrayarak
@@ -1917,7 +1926,7 @@ namespace BirdieSmash.Game
             // dönüyor (%85: tam karşıdan değil, raketli kol kadrajda kalsın diye hafif üç çeyrek). Hareketi azaltta dönüş kesme.
             if (sevDongu && zaferBak.HasValue)   // 2026-12-01: online'da kaybedenin kamerası rakibe gider, rakip de kameraya döner (GameRoot.RakipZafer)
             {
-                Vector3 kb = zaferBak.Value - yaw.position; kb.y = 0; Vector3 fw0 = yaw.forward; fw0.y = 0;
+                Vector3 kb = (solak ? Ters(zaferBak.Value) : zaferBak.Value) - yaw.position; kb.y = 0; Vector3 fw0 = yaw.forward; fw0.y = 0;
                 if (kb.sqrMagnitude > .01f && fw0.sqrMagnitude > .01f)
                 {
                     float k = (M.reduce ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01(sevT / .45f))) * sevW;
@@ -1960,7 +1969,8 @@ namespace BirdieSmash.Game
         public static string SevincSecimi() { return Secim(Kozmetik.SEVINC); }
         static string Secim(string kat) { string v; return Ayar.KOZ.TryGetValue(kat, out v) && v != null ? v : Kozmetik.Varsayilan(kat); }
         // Vitrin önizlemesi (Dolap › Sevinç): boşta pozunun üstüne, döngüde.
-        public void ShowSevinc(Vector3 pos, float yawDeg, string id, float t)
+        public void ShowSevinc(Vector3 pos, float yawDeg, string id, float t) { AynaGir(ref pos, ref yawDeg); AynaAc(); ShowSevincIc(pos, yawDeg, id, t); AynaKapat(); }
+        void ShowSevincIc(Vector3 pos, float yawDeg, string id, float t)
         {
             transform.position = pos; yaw.localRotation = Quaternion.Euler(0, yawDeg, 0) * calib;
             shadow.position = new Vector3(pos.x, .003f, pos.z);
@@ -2007,7 +2017,8 @@ namespace BirdieSmash.Game
             }
         }
         // Vitrin önizlemesi (Dolap › Hareketler › Smaç hareketi): 1,7 sn'lik döngüde hazırlan, sıçra (maçtaki 0,53 sn), in, bekle.
-        public void ShowSmac(Vector3 pos, float yawDeg, string id, float t)
+        public void ShowSmac(Vector3 pos, float yawDeg, string id, float t) { AynaGir(ref pos, ref yawDeg); AynaAc(); ShowSmacIc(pos, yawDeg, id, t); AynaKapat(); }
+        void ShowSmacIc(Vector3 pos, float yawDeg, string id, float t)
         {
             const float BAS = .35f, SURE = 1f / Match.JUMP_HIZ, DONGU = 1.7f;
             float tt = t % DONGU, u = Ayar.reduce ? -1 : (tt - BAS) / SURE; bool hava = u > 0 && u < 1;
@@ -2116,7 +2127,8 @@ namespace BirdieSmash.Game
         // Canlı VS afişi (2026-11-06 ek tur fikir 1): afiş boşta pozunu (maç duruşu) örnekledikten hemen sonra çağrılır;
         // her zaman ayakta (bacak katmanı tam), id varsa kısa hareket (raket çevir, raket omuzda, kollar kavuşuk ya da Dolap'taki
         // sevinç). Yalnız yeni örneklenmiş poza uygulanır (Afis bunu sağlar): bacak katmanı leğeni yükseltir, iki kez üst üste binmez.
-        public void AfisPoz(string id, float t, float w)
+        public void AfisPoz(string id, float t, float w) { AynaAc(); AfisPozIc(id, t, w); AynaKapat(); }
+        void AfisPozIc(string id, float t, float w)
         {
             if (anim == null) return;
             SevincPoz("dur", 0, 1, Ayar.reduce);
@@ -2612,8 +2624,8 @@ namespace BirdieSmash.Game
         {
             TaniBakis = 0; if (hakem || bakEksen == null || kHead == null) return;
             Vector3 hedef; float istek;
-            if (M.s != null) { hedef = Kit.W(M.s.x, M.s.y, Mathf.Max(.1f, M.s.z)); istek = 1; }
-            else { hedef = Kit.W(Court.MID, Court.NET, 1.35f); istek = .5f; }
+            if (M.s != null) { hedef = KW(M.s.x, M.s.y, Mathf.Max(.1f, M.s.z)); istek = 1; }
+            else { hedef = KW(Court.MID, Court.NET, 1.35f); istek = .5f; }
             if (o.sw > 0) istek *= .45f; else if (o.prepA > .5f) istek *= .75f;
             bakW = Mathf.MoveTowards(bakW, istek, dt * 2.5f);
             BakisUygula(hedef, dt, M.reduce);
@@ -2622,7 +2634,8 @@ namespace BirdieSmash.Game
         public float TaniBakisOnce { get; private set; }   // düzeltmeden önce baş yönü ile hedef arası (°)
         public float TaniBakisYuz { get; private set; }    // düzeltmeden önce yüzün gövde önüne göre yana dönüşü (°, + sağa)
         public float TaniBakisHedef { get; private set; }  // istenen yana dönüş (°, sınırlı)
-        public bool BakisDene(Vector3 hedef)
+        public bool BakisDene(Vector3 hedef) { AynaAc(); bool k = BakisDeneIc(solak ? Ters(hedef) : hedef); AynaKapat(); return k; }
+        bool BakisDeneIc(Vector3 hedef)
         {
             if (bakEksen == null || kHead == null || anim == null) return false;
             cur = "idle"; Sample("idle", .25f, null, 0, 1); bakIlk = true; bakW = 1;
@@ -2909,7 +2922,7 @@ namespace BirdieSmash.Game
             if (o.sw > 0 && o.tmN > 0)
             {
                 if (servis) return;
-                float sig = (1 - o.sw) / Mathf.Max(.01f, o.swHiz); hedef = Kit.W(o.tmX, o.tmY, o.tmZ);
+                float sig = (1 - o.sw) / Mathf.Max(.01f, o.swHiz); hedef = KW(o.tmX, o.tmY, o.tmZ);
                 if (o.tmN != uzanN) { uzanN = o.tmN; uzanS0 = sig; uzanD = hedef - kafa.position; TaniUzanOnce = uzanD.magnitude; }
                 else if (sig - uzanS0 < 1e-4f) uzanD = hedef - kafa.position;   // vuruş donması: klip geçişi sürerken poz değişir, kayma her karede yeniden ölçülür (raket donmada toptan ~0,9 m kayıyordu)
                 if (UstVurus(cur)) { float x = Mathf.Clamp01((sig - uzanS0) / UST_CIK); x = (1 - x) * Mathf.Sqrt(1 - x); uzanGeri = 0; UstHedef(hedef, x, x); return; }
@@ -2918,7 +2931,7 @@ namespace BirdieSmash.Game
             }
             else if (hazirKafa.HasValue && UzanHazir(o, M))
             {
-                float tau = o.prepT; var I = M.icpt; hedef = Kit.W(I.x, I.y, I.z);
+                float tau = o.prepT; var I = M.icpt; hedef = KW(I.x, I.y, I.z);
                 if (UstVurus(cur))
                 {   // Savruluş: raket temastan önce başın arkasında (UST_KUR° geride). Rakibin temas anı bellidir, son UST_SAVUR sn'de hızlanarak gelir;
                     // oyuncunun kaydırma anı bilinmez, raket kaydırana dek geride bekler ve temasta savrulur (ağır çekim iki kaydın arasını tamamlar).
@@ -2926,7 +2939,7 @@ namespace BirdieSmash.Game
                 }
                 w = tau >= 0 ? Mathf.SmoothStep(0, 1, 1 - tau / UZAN_GIR) : 1 - Mathf.SmoothStep(0, 1, -tau / UZAN_CIK);
                 float t = Mathf.Max(0, tau);   // gövdenin temastaki tahmini yeri: yumuşatılmış hızla τ ileri
-                Vector3 kayma = Kit.W(o.x + o.svx * t, o.y + o.svy * t, 0) + Vector3.up * j - transform.position;
+                Vector3 kayma = KW(o.x + o.svx * t, o.y + o.svy * t, 0) + Vector3.up * j - transform.position;
                 D = hedef - (yaw.TransformPoint(hazirKafa.Value) + kayma);
             }
             else return;
@@ -2996,8 +3009,8 @@ namespace BirdieSmash.Game
         // Temastan önceki hedef: tahmin; oyuncu geç kaydırıyorsa düşen top izlenir, raket hemen arkasında bekler.
         Vector3 UstBekle(Athlete o, Match M)
         {
-            var I = M.icpt; if (o.prepT >= 0) return Kit.W(I.x, I.y, I.z);
-            return Kit.W(M.s.x, M.s.y, Mathf.Max(UST_EN_AZ, M.s.z)) - yaw.forward * (UST_ARKA * Mathf.Clamp01(-o.prepT / .06f));
+            var I = M.icpt; if (o.prepT >= 0) return KW(I.x, I.y, I.z);
+            return KW(M.s.x, M.s.y, Mathf.Max(UST_EN_AZ, M.s.z)) - yaw.forward * (UST_ARKA * Mathf.Clamp01(-o.prepT / .06f));
         }
         float UstOnAgirlik(Athlete o, Match M)
         {
@@ -3020,11 +3033,11 @@ namespace BirdieSmash.Game
             if (!hakem && kafa != null && UstVurus(clip) && (vurusOmuz.ContainsKey(clip) || KafaVurusta(clip).HasValue) && vurusOmuz.TryGetValue(clip, out v))
             {
                 float w = 0, t = 0; Vector3 T = Vector3.zero; bool servis = M.s != null && M.s.serve && M.s.from == Kim;
-                if (o.sw > 0 && o.tmN > 0 && !servis) { T = Kit.W(o.tmX, o.tmY, o.tmZ); t = (1 - o.sw) / Mathf.Max(.01f, o.swHiz); w = 1; }
+                if (o.sw > 0 && o.tmN > 0 && !servis) { T = KW(o.tmX, o.tmY, o.tmZ); t = (1 - o.sw) / Mathf.Max(.01f, o.swHiz); w = 1; }
                 else if (o.sw <= 0 && !float.IsNaN(o.prepT) && o.prepT < UST_GIR && o.prepT > -UST_GEC && M.icpt != null && M.icpt.who == Kim && M.s != null && !M.s.dead && M.s.from != Kim) { T = UstBekle(o, M); w = UstOnAgirlik(o, M); }
                 if (w > 0)
                 {
-                    Vector3 om = yaw.TransformPoint(new Vector3(v.x, v.y, v.z)) - transform.position, kok = Kit.W(o.x, o.y, 0); float yx = T.x - kok.x - om.x, yz = T.z - kok.z - om.z, r = v.w * (o.jump > 0 ? .9f : .955f), h = T.y - om.y - Mathf.Sqrt(Mathf.Max(.2f, r * r - yx * yx - yz * yz));
+                    Vector3 om = yaw.TransformPoint(new Vector3(v.x, v.y, v.z)) - transform.position, kok = KW(o.x, o.y, 0); float yx = T.x - kok.x - om.x, yz = T.z - kok.z - om.z, r = v.w * (o.jump > 0 ? .9f : .955f), h = T.y - om.y - Mathf.Sqrt(Mathf.Max(.2f, r * r - yx * yx - yz * yz));
                     h = Mathf.Clamp(h, 0, o.jump > 0 ? UST_TAVAN : UST_HOP) - 4.9f * t * t; istek = (Mathf.Max(0, h) - j) * w;
                 }
             }
@@ -3348,7 +3361,7 @@ namespace BirdieSmash.Game
             if (raketSap == null) foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("raket_sap")) { raketSap = t; break; }
             if (kBacak[2] == null || kBacak[5] == null) return false;
             sol = kBacak[2].position; sag = kBacak[5].position;
-            var h = kKol[5]; if (h != null) { el = h.position; if (raketSap != null) { var r = raketSap.GetComponent<Renderer>(); var c = r != null ? r.bounds.ClosestPoint(h.position) : raketSap.position; sapEl = (c - h.position).magnitude; } }
+            var h = kKol[solak ? 2 : 5]; if (h != null) { el = h.position; if (raketSap != null) { var r = raketSap.GetComponent<Renderer>(); var c = r != null ? r.bounds.ClosestPoint(h.position) : raketSap.position; sapEl = (c - h.position).magnitude; } }
             return true;
         }
 
