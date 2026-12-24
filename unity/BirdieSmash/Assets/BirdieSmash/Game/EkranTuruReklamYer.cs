@@ -114,5 +114,43 @@ namespace BirdieSmash.Game
             PlayerPrefs.SetString(OdulluReklam.ANAHTAR, rek0); PlayerPrefs.SetString(ReklamKatla.SV_ANAHTAR, sv0); PlayerPrefs.SetString(ReklamKatla.SET_ANAHTAR, set0); PlayerPrefs.SetString(Hedef.ANAHTAR, hd0);
             yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
         }
+
+        // Kısa tur (2026-12-24, yasin "Uygula, girsin"): yalnız maç sonu kartı. `ekran/kisa-reklamsonuc-*` → `-bskip reklamsonuc`.
+        // 13 boy × üç hâl (kazanılan maç, kayıp + antrenman önerisi, hedefi hazır eden maç: teklif kendi satırında, kayıpta resim yok);
+        // 390×845 ve 402×874'te Malayca ve İngilizce ×2, 320×568'de Türkçe ×2. Rapor satırında kartın tanısı (TAŞIYOR varsa).
+        IEnumerator ReklamSonucTuru()
+        {
+            var g = Ayar.gear; int tuy0 = g.eko.tuy, w0 = Ayar.wins; string d0 = Ayar.dil, hd0 = PlayerPrefs.GetString(Hedef.ANAHTAR, ""), rek0 = PlayerPrefs.GetString(OdulluReklam.ANAHTAR, "");
+            int yw = Screen.width, yh = Screen.height; Ayar.wins = 10; Ayar.kariyerModu = false; ReklamHazirTest = true; Guvenli.test = true; Guvenli.sol = Guvenli.sag = 0;
+            string hk = null, hi = null; int hf = 0;
+            foreach (var kt in new[] { Kozmetik.SAPKA, Kozmetik.SAC, Kozmetik.YUZ, Kozmetik.SIRT, Kozmetik.SEVINC }) { foreach (var o in Kozmetik.Liste(kt)) if (o.fiyat >= 120 && !Kozmetik.Sahip(g, kt, o.id)) { hk = kt; hi = o.id; hf = o.fiyat; break; } if (hi != null) break; }
+            var boylar = new[] {
+                new Vector4(320, 568, 20, 0), new Vector4(375, 667, 20, 0), new Vector4(375, 812, 50, 34), new Vector4(390, 844, 47, 34),
+                new Vector4(390, 845, 0, 0), new Vector4(393, 852, 59, 34), new Vector4(402, 874, 62, 34), new Vector4(430, 932, 59, 34),
+                new Vector4(440, 956, 62, 34), new Vector4(744, 1133, 24, 20), new Vector4(768, 1024, 20, 0), new Vector4(820, 1180, 24, 20),
+                new Vector4(1024, 1366, 24, 20) };
+            var isler = new List<string[]>();
+            foreach (var b in boylar) foreach (var hl in new[] { "kazandi", "kaybetti", "iki" }) isler.Add(new[] { b.x + "", b.y + "", b.z + "", b.w + "", hl, "tr", "0" });
+            foreach (var hl in new[] { "kaybetti", "iki" }) { isler.Add(new[] { "390", "845", "0", "0", hl, "ms", "0" }); isler.Add(new[] { "402", "874", "62", "34", hl, "ms", "0" }); isler.Add(new[] { "390", "845", "0", "0", hl, "en", "2" }); isler.Add(new[] { "320", "568", "20", "0", hl, "tr", "2" }); }
+            int tasan = 0, kare = 0, resimsiz = 0; var tasanlar = new System.Text.StringBuilder();
+            foreach (var j in isler)
+            {
+                int bw = int.Parse(j[0]), bh = int.Parse(j[1]); Guvenli.ust = float.Parse(j[2]); Guvenli.alt = float.Parse(j[3]);
+                if (Screen.width != bw || Screen.height != bh) { yield return Boyut(bw, bh); if (Screen.width != bw || Screen.height != bh) { rap.AppendLine("rs " + bw + "x" + bh + " pencere istenen boyda açılmadı"); continue; } }
+                string hl = j[4]; Ayar.dil = j[5]; Ayar.yaziTest = j[6] == "2" ? 2 : 0; bool kaz = hl != "kaybetti";
+                g.eko.tuy = 300; Ayar.HedefYaz(null, null); if (hl == "iki" && hi != null) { Ayar.HedefYaz(hk, hi); g.eko.tuy = Mathf.Max(0, hf - 10); }
+                PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); root.StartMatch(false, false, false); botAcik = false;
+                { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 3) yield return null; }
+                var mt = root.match; mt.sc[0] = kaz ? 5 : 2; mt.sc[1] = kaz ? 2 : 5; mt.matchDone = true; mt.between = true; mt.betweenT = 1.4f; float tz = Time.realtimeSinceStartup;
+                while (root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - tz < 8) yield return null;
+                yield return Bekle(40); string ad = "rs_" + hl + "_" + bw + "x" + bh + (j[5] == "tr" ? "" : "_" + j[5]) + (j[6] == "2" ? "_x2" : ""); yield return Cek(ad); kare++;
+                string tn = root.HudKatman != null ? root.HudKatman.SonucTani : "hud yok"; if (tn != null && tn.Contains("TAŞIYOR")) { tasan++; tasanlar.Append(" " + ad); }
+                rap.AppendLine(ad + " · teklif uygun " + root.ReklamUygun(false) + " · hedef hazır " + root.hedefHazir + " · " + root.ReklamEtiket() + " · " + tn);
+                root.AnaMenu(); yield return Bekle(8); Ayar.yaziTest = 0;
+            }
+            rap.AppendLine("reklam sonuç özet · " + kare + " kare · taşan " + tasan + (tasan > 0 ? " ·" + tasanlar : ""));
+            ReklamHazirTest = false; Guvenli.test = false; g.eko.tuy = tuy0; Ayar.wins = w0; Ayar.dil = d0; PlayerPrefs.SetString(Hedef.ANAHTAR, hd0); PlayerPrefs.SetString(OdulluReklam.ANAHTAR, rek0);
+            yield return Boyut(yw, yh); if (root.ui != null) root.ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
+        }
     }
 }
