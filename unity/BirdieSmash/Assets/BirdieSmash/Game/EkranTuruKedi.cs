@@ -1,0 +1,32 @@
+// Kedinin yanak tutamları (#382), önce ve sonra aynı tur (`ekran/kisa-kedi-*`, `-bskip kedi`). Yalnız deneme dalında.
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using BirdieSmash.Core;
+
+namespace BirdieSmash.Game
+{
+    public partial class EkranTuru
+    {
+        IEnumerator KediTuru()
+        {
+            var ui = root.ui; if (ui == null) yield break; var sb = new StringBuilder("=== kedi\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "kedi.txt"), sb.ToString()); yield return Cek("00_ilk_kare");
+            Ayar.dil = "tr"; Ayar.antrenman = true; Ayar.saha = "salon"; root.SahaDegisti(); yield return Bekle(20);
+            var gizli = new List<GameObject>(); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { pv.gameObject.SetActive(false); gizli.Add(pv.gameObject); }
+            Vector3 on = new Vector3(0, .12f, 1f), cap = new Vector3(-.8f, .15f, .8f), yan = new Vector3(1f, .12f, .05f), arka = new Vector3(-.3f, .15f, -1f); var l = new List<string> { "kedi", "kedi" }; var g = new List<PlayerView.Gorunum> { Y8Gor(), Y8Gor() };
+            YuIsik(true); yield return Y8Tablo("a_bas", l, g, new[] { on, cap, yan, arka }, 1.7f, 1.5f, null, 0, false, false, sb); yield return Y8Tablo("a_boy", l, g, new[] { on, cap, yan, arka }, 3.1f, .95f); yield return Y8Tablo("a_sade", l, g, new[] { on, cap, yan, arka }, 1.7f, 1.5f, null, 0, false, true);
+            foreach (var k in new[] { "smash|.45", "lunge|.5", "run|.3" }) { var q = k.Split('|'); yield return Y8Tablo("b_" + q[0], l, g, new[] { on, yan, arka }, 2.4f, 1.3f, q[0], float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture)); }
+            YuIsik(false); foreach (var o in gizli) if (o != null) o.SetActive(true); yaz();
+            foreach (var b in new[] { new Vector4(320, 568, 20, 0), new Vector4(402, 874, 62, 34), new Vector4(1024, 1366, 24, 20) })
+            {
+                Guvenli.sol = Guvenli.sag = 0; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.test = true; yield return Boyut((int)b.x, (int)b.y); string bk = (int)b.x + "x" + (int)b.y;
+                Y8Giy("kedi", null, null, null, "duz"); ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(35); yield return Cek("f_" + bk + "_dolap"); ui.SekmeAc(Sekme.Oyna); yield return Bekle(40); yield return Cek("f_" + bk + "_oyna");
+                GameRoot.TurTohum = 4242; Random.InitState(4242); SabitDt = 1f / 30; root.StartMatch(false, false, false); botAcik = true; root.GirisAtla(); for (int i = 0; i < 8; i++) { yield return Bekle(20); yield return Cek("g_" + bk + "_mac" + i); }
+                botAcik = false; SabitDt = 0; GameRoot.TurTohum = 0; root.AnaMenu(); yield return Bekle(5); sb.AppendLine(bk + " bitti"); yaz();
+            }
+            Guvenli.test = false; sb.AppendLine("bitti"); yaz();
+        }
+    }
+}
