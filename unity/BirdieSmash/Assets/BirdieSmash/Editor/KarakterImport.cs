@@ -49,7 +49,8 @@ namespace BirdieSmash.EditorTools
         // 40 (2026-12-24, hamamböceği): pelerin takılıyken kanat kılıfını içeri alan şekil anahtarı (KabukIc).
         // 41 (2026-12-24): kemik ağırlıkları sıkıştırmanın 1/31 adımına yuvarlanır (AgirlikYuvarla).
         // 43 (2026-12-24): insan bedenlerinin FBX'i kol_dikis.py'den geçti (koltuk altı ve sırt dikişi); 42 kedinin yanakları (#382).
-        public override uint GetVersion() { return 43; }
+        // 44 (2026-12-24): Güçlü ve Uzun yüzü: kırpma zamanı (goz_insan), saç kenarı (sac_sakak), yuvarlak yanak şişirme (yanak_sis).
+        public override uint GetVersion() { return 44; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
