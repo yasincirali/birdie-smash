@@ -2128,3 +2128,17 @@
    XP şeridi bloğun genişliğine iner (geniş ekranda yine 84). */
 .ust-sv { min-width: 46px; }
 .ust-xp { max-width: 100%; }
+/* 2026-12-24 yazı düzeltmeleri 2 */
+/* Dolap "Deneme" etiketi: yuvadan 10'ar birim geniş kap, hap ortada; denenen yuvada ✓ sağ alta (etiketin üstüne binmesin) */
+.dolap-yuva-deneme-kap { position: absolute; top: -4px; left: -10px; right: -10px; flex-direction: row; justify-content: center; }
+.dolap-yuva-deneme, .dolap-yuva-deneme-kap .dolap-yuva-deneme { position: relative; top: 0; left: 0; translate: 0 0; white-space: nowrap; flex-shrink: 0; }
+.dolap-yuva--deneniyor .dolap-yuva-tik { top: auto; bottom: -2px; }
+/* Dar telefon (320): alt çubuk tuşları arası daralır, ad 11 pt'de sığar */
+.dar .sekme-cubugu--tus, .dar.kisa .sekme-cubugu--tus { padding-left: 2px; padding-right: 2px; }
+.dar .sekme-cubugu--tus .sekme, .dar.kisa .sekme-cubugu--tus .sekme { margin-left: 1px; margin-right: 1px; }
+/* Büyük yazı: sandık içeriği satırı sarar, "Diğer modlar" ödül ipucunu alt satıra iter, tur numarası tek satır */
+.buyuk-yazi .sv-hedef-ac { white-space: normal; overflow: visible; }
+.buyuk-yazi .k3-diger { flex-wrap: wrap; }
+.buyuk-yazi .k3-diger-ad { min-width: 140px; }
+.k3-prg-no { white-space: nowrap; }
+.buyuk-yazi .k3-prg-no { width: auto; min-width: 30px; margin-right: 6px; }

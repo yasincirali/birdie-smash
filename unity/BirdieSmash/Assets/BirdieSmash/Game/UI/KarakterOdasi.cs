@@ -236,7 +236,10 @@ namespace BirdieSmash.Game
             var y = Yazi(L.T(KAR_AD[i]), 12, "dolap-yuva-yazi"); y.pickingMode = PickingMode.Ignore; d.Add(y); SozcukSigdir(y);   // 2026-12-23 (r661 430×932: "Ayakkab / ı"): sözcük sığmazsa 11 pt'ye kadar küçülür, bölünmez
             // 2026-11-26 inceleme (fikir 12:06 #5): denenen kategori 7 px sarı noktaydı, seçili ✓ ile aynı renk; yalnız renkle okunuyordu.
             // Artık sol üst köşede "Deneme" yazılı küçük etiket (✓ sağ üstte: şekil ve yazı ayrı).
-            var n = Yazi(L.T("Deneme"), 12, "dolap-yuva-deneme"); n.pickingMode = PickingMode.Ignore; d.Add(n);
+            // 2026-12-24 (mağaza 6.9" tr "Denem", th kırpık): etiket 64 birimlik yuvaya sığdırılıyor, sağ üstteki ✓ son harfin üstüne
+            // biniyordu. Etiket artık yuvadan geniş bir kabın ortasında (yanlara 10'ar birim taşabilir); denenen yuvada ✓ sağ alta iner.
+            var nk = new VisualElement(); nk.AddToClassList("dolap-yuva-deneme-kap"); nk.pickingMode = PickingMode.Ignore; d.Add(nk);
+            var n = Yazi(L.T("Deneme"), 12, "dolap-yuva-deneme"); n.pickingMode = PickingMode.Ignore; nk.Add(n);
             d.AddManipulator(new Clickable(() => KategoriSec(ii)));   // Tik KategoriSec'te
             Erisim.Etiket(d, L.T(KAR_AD[i]) + (sayim ? ", " + L.T("{0} eşyadan {1} tanesi senin", kt, ks) : "") + (dn ? ", " + L.T("deneniyor") : ""), "sekme", karAlt == i);
             yuvaEl[i] = d; YuvaDurum(d, karAlt == i); YuvaResim(i, d); return d;
@@ -652,7 +655,7 @@ namespace BirdieSmash.Game
                 var k = Kart("koz-kart"); k.AddToClassList("dugme"); if (du == ModelDurum.Secili) k.AddToClassList("secili"); if (du == ModelDurum.Kilitli) k.AddToClassList("kilitli"); if (dn == o.id) k.AddToClassList("denenen");
                 k.Add(Yazi(L.T(o.ad), 16, "kalin")); if (!string.IsNullOrEmpty(o.n)) k.Add(Yazi(L.T(o.n), 12, "ipucu"));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 13, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }   // r55: " · deneniyor" dar kartta alta sarar
-                dr.Add(Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"));
+                { var dyz = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dr.Add(dyz); }   // 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
                 if (dn == o.id && du != ModelDurum.Secili) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi"));
                 k.AddManipulator(new Clickable(() => KozDokun(Kozmetik.TIP, id)));
                 Erisim.Etiket(k, L.T("Beden tipi") + ", " + L.T(o.ad) + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);
@@ -936,7 +939,7 @@ namespace BirdieSmash.Game
                 { var ay = Yazi(L.T(o.ad), 14, "kalin"); SozcukSigdir(ay); k.Add(ay); } if (resim) KucukResim(k, kat, id, ks++, 72);   // 2026-12-22 (r506 th "ไม่ใส่เครื่องประดับ")
                 string nd = NadirAd(o.nadir); if (nd != null) k.Add(Yazi(nd, 12, "koz-nadir koz-nadir--" + o.nadir));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 13, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }
-                dr.Add(Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"));
+                { var dyz = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dr.Add(dyz); }   // 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
                 if (dn == o.id && du != ModelDurum.Secili) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi"));
                 k.AddManipulator(new Clickable(() => KozDokun(kat, id)));
                 Erisim.Etiket(k, L.T(baslik) + ", " + L.T(o.ad) + (nd != null ? ", " + nd : "") + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);

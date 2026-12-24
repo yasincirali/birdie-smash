@@ -469,8 +469,8 @@ namespace BirdieSmash.Game
             // limon = ilerleme rengi, §8). Sayı yazısı kalır: renk tek başına anlam taşımaz. Satır yüksekliği değişmez.
             if (!var_ && BasarimIlerleme(id, out n, out e))
             {
-                string ie = n + "/" + e; var ik = new VisualElement(); ik.pickingMode = PickingMode.Ignore; ik.style.alignItems = Align.FlexEnd;
-                ik.Add(Yazi(ie, 12, "soluk")); var cb = Cubuk(n / (float)e, LIMON, 3); cb.style.width = 36; cb.style.marginTop = 4; ik.Add(cb);
+                string ie = n + "/" + e; var ik = new VisualElement(); ik.pickingMode = PickingMode.Ignore; ik.style.alignItems = Align.FlexEnd; ik.style.flexShrink = 0;   // 2026-12-24 ×2: "27/30" sütun daralıp "27/ 30" bölünüyordu
+                { var iey = Yazi(ie, 12, "soluk"); iey.style.whiteSpace = WhiteSpace.NoWrap; ik.Add(iey); } var cb = Cubuk(n / (float)e, LIMON, 3); cb.style.width = 36; cb.style.marginTop = 4; ik.Add(cb);
                 r.Add(ik); d = L.T("Kilitli") + ", " + ie;
             }
             string ip = null; for (int i = 0; i < BASARIM_IPUCU.GetLength(0); i++) if (BASARIM_IPUCU[i, 0] == id) ip = L.T(BASARIM_IPUCU[i, 1]);
