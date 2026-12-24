@@ -46,7 +46,8 @@ namespace BirdieSmash.EditorTools
         // 37 (2026-12-23, çene altı): boynun normali başın normaline yumuşar (BoyunIsik), tek ağlı Güçlü ve Uzun'da çene ile boyun arası (GidiYumusat);
         // 31 (2026-12-23): tuycuk.fbx okunabilir (16–19 ve 30 aynı akşamın paketleri: bilek, forma sırtı, göz kapağı, ağız, forma deseni; 20–22 deneme
         // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
-        public override uint GetVersion() { return 39; }
+        // 40 (2026-12-24, hamamböceği): pelerin takılıyken kanat kılıfını içeri alan şekil anahtarı (KabukIc).
+        public override uint GetVersion() { return 40; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -318,6 +319,32 @@ namespace BirdieSmash.EditorTools
             for (int i = 0; i < v.Length; i++) { Vector3 o; if (yeni.TryGetValue(dugum[i], out o)) n[i] = o; }
             return yeni.Count;
         }
+        // Hamamböceğinin sırtındaki kanat kılıfı (iki sert levha, leğene bağlı) gövde geriye yaslanınca pelerinin içinden çıkıyordu. "kabuk_ic" anahtarı kılıfın
+        // köşelerini karnın eksenine toplar; karın kapalı bir ağ olduğu için arkada boşluk kalmaz. SirtAg.Kur pelerin takılınca açar. Renk paleti: karın 2., kılıf 4. göz.
+        // Önizleme ve ölçüm: tool/karakter/sirt/kabuk.py (aynı hesap).
+        static void KabukIc(SkinnedMeshRenderer r)
+        {
+            var m = r.sharedMesh; var v = m.vertices; var uv = m.uv; var bw = m.boneWeights; var bp = m.bindposes; var ke = r.bones; if (uv.Length != v.Length || bw.Length != v.Length || bp.Length != ke.Length) return;
+            var govde = new bool[ke.Length]; Vector3 bas = Vector3.zero, legen = Vector3.zero;
+            for (int i = 0; i < ke.Length; i++) { if (ke[i] == null) continue; string n = ke[i].name.ToLowerInvariant(); var y = bp[i].inverse.MultiplyPoint3x4(Vector3.zero); if (n == "head") bas = y; if (n == "pelvis") legen = y; govde[i] = n == "pelvis" || n.StartsWith("spine"); }
+            var up = (bas - legen).normalized; if (up.sqrMagnitude < .5f) { Debug.LogWarning("Birdie Smash: hamamböceğinde baş ya da leğen kemiği yok"); return; }
+            var karin = new System.Collections.Generic.List<int>(); var kilif = new System.Collections.Generic.List<int>(); float lo = 1e9f, hi = -1e9f;
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (!govde[bw[i].boneIndex0]) continue; if (Mathf.Abs(uv[i].x - .4375f) < .04f) kilif.Add(i); if (Mathf.Abs(uv[i].x - .1875f) >= .04f) continue;
+                karin.Add(i); float h = Vector3.Dot(v[i], up); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h);
+            }
+            float boy = hi - lo; if (karin.Count == 0 || kilif.Count == 0) { Debug.LogWarning("Birdie Smash: hamamböceğinde karın ya da kılıf bulunamadı"); return; }
+            var d = new Vector3[v.Length];
+            foreach (int i in kilif)
+            {
+                float h = Mathf.Clamp(Vector3.Dot(v[i], up), lo + .25f * boy, hi - .20f * boy); var o = Vector3.zero; int n = 0;
+                foreach (int j in karin) if (Mathf.Abs(Vector3.Dot(v[j], up) - h) < .12f * boy) { o += v[j]; n++; }
+                if (n == 0) return; o /= n; d[i] = o + up * (h - Vector3.Dot(o, up)) - v[i];
+            }
+            m.AddBlendShapeFrame("kabuk_ic", 100, d, null, null); Debug.Log("Birdie Smash: kabuk_ic · " + kilif.Count + " kılıf, " + karin.Count + " karın köşesi");
+        }
+
         void OnPostprocessModel(GameObject g)
         {
             if (!Karakter()) return;
@@ -346,6 +373,7 @@ namespace BirdieSmash.EditorTools
                 if (olcu.var && r.name.StartsWith("sp_") && r.name.EndsWith("__forma")) { SprintUv(m, w, ileri, olcu, r.name.StartsWith("sp_kolluk")); forma++; }
                 else if (olcu.var && r.name.StartsWith("oy_govde")) biye += BiyeUv(m, w, ileri, olcu);
                 else if (r.name.EndsWith("_forma__forma")) { if (!DesenHazir(m)) MaskotUv(r, ileri); forma++; }
+                else if (r.name.StartsWith("hb_govde")) KabukIc(r);
             }
             BoyunIsik(g); UzakUret(g);
             if (forma > 0) Debug.Log("Birdie Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + forma + " forma ağı · sırt biyesi " + biye + " köşe · ön " + (ayakN > 0 ? "parmak kemiğinden (" + ayakN + ") " + ileri.ToString("F2") : "-Z"));

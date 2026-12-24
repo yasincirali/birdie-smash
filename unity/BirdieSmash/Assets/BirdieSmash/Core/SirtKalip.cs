@@ -90,7 +90,7 @@ namespace BirdieSmash.Core
         public string ad; public float cx, cy, cz, ky; public float[] R, yaricap; bool yumurta;
         static int PO, AZ; static float PM; static float[] R0, C0; static Dictionary<string, SirtBeden> hepsi;
         internal bool Yumurta { get { return yumurta; } }
-        internal bool Kilifli { get { return ad.StartsWith("hamambocegi", StringComparison.Ordinal); } }
+        public bool Kilifli { get { return ad.StartsWith("hamambocegi", StringComparison.Ordinal); } }
         // c çapasına bağlı katı parçanın gövde yüzeyine en küçük uzaklığı (b null: Sprint kalıbı).
         internal static float Aciklik(SirtBeden b, float[] v, byte[] no, int c, float[] capa, float[] cp, float olcek)
         {
