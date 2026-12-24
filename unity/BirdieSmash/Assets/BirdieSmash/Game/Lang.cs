@@ -13,9 +13,14 @@ namespace BirdieSmash.Game
     public static class L
     {
         static Dictionary<string, string> d; static List<KeyValuePair<Regex, string>> kalip;
+        static readonly Dictionary<Regex, long> kalipSira = new Dictionary<Regex, long>();
+        // Sıralama anahtarı: sabit yazı uzunluğu × 100 − yer tutucu sayısı (büyük olan önce).
+        static long KalipSira(string k) { int yt = Regex.Matches(k, @"\{\d+\}").Count; int sabit = Regex.Replace(k, @"\{\d+\}", "").Length; return sabit * 100L - yt; }
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
             // 2026-12-22 Konsept 03 bitiş: Antrenman vuruş seçimi (AntrenmanEkran.cs)
             {"Smaç","Smash"},{"Drop","Drop"},{"Slice","Slice"},{"Clear","Clear"},
+            // 2026-12-24 maç içi yazılar (Match.cs, Ogr.cs): sözlükte yoktu, İngilizce oyunda Türkçe kalıyordu
+            {"Duvar uzanışı!","Wall lunge!"},{"Tamam: {0}","Done: {0}"},{"Doğru: {0}","Correct: {0}"},
             // 2026-12-22 Konsept 03 bitiş: Kariyer sekme şeridi (KariyerEkran.cs)
             {"Turlar","Tours"},
             // 2026-12-22 Court Pop saç, bıyık ve aksesuarları (karakter.json, UI/KarakterOdasi.cs)
@@ -284,9 +289,13 @@ namespace BirdieSmash.Game
                 if (kv.Key.Contains("{0}"))
                 {
                     string re = "^" + Regex.Replace(Regex.Escape(kv.Key), @"\\\{(\d+)}", m => "(?<p" + m.Groups[1].Value + ">.+?)") + "$";
-                    try { kalip.Add(new KeyValuePair<Regex, string>(new Regex(re), kv.Value)); } catch { }
+                    try { var rx = new Regex(re); kalip.Add(new KeyValuePair<Regex, string>(rx, kv.Value)); kalipSira[rx] = KalipSira(kv.Key); } catch { }
                 }
-            kalip.Sort((a, b) => b.Key.ToString().Length.CompareTo(a.Key.ToString().Length));   // uzun (daha belirli) kalıp önce
+            // Daha belirli kalıp önce (2026-12-24): eskiden düzenli ifadenin uzunluğuna göre sıralanıyordu; her {n} ifadede "(?<pn>.+?)" olup
+            // uzadığı için "{0} {1}: {2}" gibi genel kalıp "Yeni ralli rekoru: {0}"dan önce geliyor, İngilizcede "New ralli rekoru: 17" çıkıyordu.
+            // Şimdi kalıbın sabit yazısının uzunluğu (yer tutucular hariç) büyükten küçüğe, eşitse daha az yer tutuculu önce.
+            kalip.Sort((a, b) => { long x = kalipSira[a.Key], y = kalipSira[b.Key]; return y.CompareTo(x); });
+            kalipSira.Clear();
         }
         // HTML Tr(k, ...a): anahtar çevrilir, sonra {i} yer tutucuları doldurulur.
         // Ekran turu (2026-10-30 dil turu, yasin: "menülerde dillere göre butonları ve metinleri ... universal olmalı"): İngilizcede

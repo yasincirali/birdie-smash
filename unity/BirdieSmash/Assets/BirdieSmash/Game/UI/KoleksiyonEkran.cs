@@ -41,7 +41,7 @@ namespace BirdieSmash.Game
                 if (dikey) sr.style.flexDirection = FlexDirection.Column;
                 var sol = new VisualElement(); sol.AddToClassList("esnek-yatay"); sol.pickingMode = PickingMode.Ignore; sol.style.flexGrow = 1; sol.style.flexShrink = 1; sol.style.minWidth = 0; sol.style.marginRight = dikey ? 0 : 10; sr.Add(sol);
                 var ust = Satir("arali"); ust.pickingMode = PickingMode.Ignore; sol.Add(ust);
-                var ad = Yazi(L.T(sd.ad), 16); ad.style.flexShrink = 1; ad.style.whiteSpace = WhiteSpace.Normal; ust.Add(ad);
+                var ad = Yazi(L.T(sd.ad), 16); ad.style.flexShrink = 1; ad.style.whiteSpace = WhiteSpace.Normal; SozcukSigdir(ad); ust.Add(ad);   // 2026-12-24: 320 Malayca "Gelanggang" harf ortasından bölünüyordu
                 var sy = Yazi(sd.sahip + "/" + sd.toplam, 12, "soluk"); sy.style.flexShrink = 0; sy.style.marginLeft = 6; ust.Add(sy);
                 var sc = Cubuk(sd.toplam > 0 ? sd.sahip / (float)sd.toplam : 0, LIMON, 4); sc.style.marginTop = 4; sol.Add(sc);
                 string odulY = L.T("Ödül: {0} unvanı, kart çerçevesi, +{1} Tüy", L.T(SetUnvanAd(sd.id)), sd.tuy);

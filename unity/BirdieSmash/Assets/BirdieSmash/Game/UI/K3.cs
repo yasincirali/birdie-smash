@@ -65,7 +65,7 @@ namespace BirdieSmash.Game
                 if (etiketIkon != null) er.Add(Ikon(etiketIkon, 14, LIMON));
                 var el = Yazi(Buyuk(etiket), 12, "k3-etiket"); el.pickingMode = PickingMode.Ignore; er.Add(el);
             }
-            var bl = Yazi(buyukHarf ? Buyuk(baslik) : baslik, baslikPx, "k3-baslik"); bl.pickingMode = PickingMode.Ignore; if (buyukHarf) SatirSigdir(bl, .6f); yz.Add(bl);   // cümle düzenindeki başlık (Oyna kartları) iki satıra sarar
+            var bl = Yazi(buyukHarf ? Buyuk(baslik) : baslik, baslikPx, "k3-baslik"); bl.pickingMode = PickingMode.Ignore; SatirSigdir(bl, buyukHarf ? .6f : .7f); yz.Add(bl);   // cümle düzenindeki başlık (Oyna kartları) önce küçülür, %70'te de sığmazsa sözcük arasından sarar, sözcük bölünmez (2026-12-24, 320 Malayca "Perlawan-an pantas")
             if (!string.IsNullOrEmpty(satir)) { var sl = Yazi(satir, 14, "k3-satir"); sl.pickingMode = PickingMode.Ignore; yz.Add(sl); }
             return yz;
         }

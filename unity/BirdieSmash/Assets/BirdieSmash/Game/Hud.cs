@@ -702,7 +702,9 @@ namespace BirdieSmash.Game
                     if (rz.Length > 0) { GUI.color = new Color(.976f, .824f, .447f, .9f); Etk(new Rect(cx - 90 * u, sy + 36 * u, 180 * u, 18 * u), rz, Stil(mid, Mathf.RoundToInt(11 * fu), FontStyle.Bold)); GUI.color = Color.white; }
                 }
             }
-            else Shadowed(kr, L.T("Antrenman"), mid, Color.white);
+            // 2026-12-24 (antrenman_izi r1032): büyük yazıda 124 birimlik kutuda "Antrenman" sözcük ortasından sarıyordu ("Antrenma-n").
+            // Tek satıra sığana kadar küçülür (Sigdir, en çok %55'e).
+            else { string at = L.T("Antrenman"); Shadowed(kr, at, Sigdir(mid, at, kr.width - 12 * u), Color.white); }
             // tribün flaşları
             foreach (var c in cams) { if (c.z < 0) continue; float a = 1 - c.z / .5f; Tex(new Rect(c.x * W - 10 * RefK, H - (H - (top + c.y * RefK)) - 10 * RefK, 20 * RefK, 20 * RefK), glow, new Color(1, 1, 1, a)); }
             if (hawk != null) HawkCiz(M);
@@ -1698,7 +1700,7 @@ namespace BirdieSmash.Game
             pzImza = im != null && !string.IsNullOrEmpty(im.cevap) ? L.T(im.ad) + ": " + L.T(im.cevap) : null;
             pzBhY = bst.CalcHeight(Ic(bas), w); pzSh = pzSkorA == null ? 0 : aSkor.CalcHeight(Ic(pzSkorA + pzSkorB), w); pzIh = aIpucu.CalcHeight(Ic(bilgi), w);
             pzImH = pzImza == null ? 0 : aIpucu.CalcHeight(Ic(pzImza), w);
-            pzCt = UiKok.Buyuk(L.T("Maça devam et")); float cth = Sigdir(aCta, pzCt, w - 100 * s).CalcHeight(Ic(pzCt), w - 100 * s); pzCtaH = Mathf.Max(80 * s, cth + 22 * s);
+            pzCt = UiKok.Buyuk(L.T("Maça devam et")); float cth = SigdirSar(aCta, pzCt, w - CtaPay(s)).CalcHeight(Ic(pzCt), w - CtaPay(s)); pzCtaH = Mathf.Max(80 * s, cth + 22 * s);
             float blok = pzBhY + 6 * s + pzSh + pzIh + 22 * s + pzCtaH + 12 * s + 4 * bh + 3 * gap + (M.ogr != null ? bh + gap : 0), sig = H - top - bot - BH - 8 * s;
             // İmza satırı sığmazsa (büyük yazı, kısa ekran) düşer; görevler aşağıda kendi sığma döngüsüyle ondan önce düşer.
             if (pzImza != null) { if (blok + pzImH > sig) { pzImza = null; pzImH = 0; } else blok += pzImH; }
@@ -2034,7 +2036,7 @@ namespace BirdieSmash.Game
             bool rek = RekVar(R, od, nTum); if (rek) nTum++;   // normalde rek yalnız diğerleri yokken: 0 → 1 (eskisi gibi)
             int nIk = ayr ? nTum : Mathf.Min(1, nTum);
             float bh = Mathf.Max(BH, 50 * s), gap = 8 * s;
-            string ct = SonucCta(R); float cth = SigdirSar(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
+            string ct = SonucCta(R); float cth = SigdirSar(aCta, ct, w - CtaPay(s)).CalcHeight(Ic(ct), w - CtaPay(s)), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
             float ctaH = Mathf.Max(80 * s, cth + cah + 22 * s), blokH = ctaH + 12 * s + nIk * (bh + gap) + bh;
             // r16: kayıpta iki ikincil düğme (Ekipmanı yükselt + Antrenman: X) alt satırı ekran dışına itiyordu. Sığmazsa ikincil
             // düğmeler ikişer yan yana dizilir (sıra ve işlev aynı; yazı küçülerek sığar, hücre yine ≥ 44 pt).
@@ -2416,14 +2418,18 @@ namespace BirdieSmash.Game
             if (OverKilitli(r)) return false;
             bool b = GUI.Button(r, GUIContent.none, GUIStyle.none) || DenBas != null && Event.current.type == EventType.Repaint && DenBas(r); if (b) DugmeSes(ses); return b;
         }
+        // Büyük düğmede yazı dışı yatay pay: sol 24 + ok dairesi 52 + sağ 24, çapraz çizgi varsa +22.
+        static float CtaPay(float s) { return (100 + (Ikonlar.CtaCizgi != null ? 22 : 0)) * s; }
         bool BuyukDugme(Rect r, string t, string alt, float s, float al)
         {
             blocks.Add(r); bool bas = r.Contains(Event.current.mousePosition) && Input.GetMouseButton(0);
             var m = GUI.matrix; if (bas && !Ayar.reduce) GUIUtility.ScaleAroundPivot(new Vector2(.96f, .96f), r.center);
             KutuCiz(r, aCtaS, al);
-            float ci = 52 * s; var cst = SigdirSar(aCta, t, r.width - ci - 48 * s); float th = cst.CalcHeight(Ic(t), r.width - ci - 48 * s), ah = string.IsNullOrEmpty(alt) ? 0 : aCtaAlt.CalcHeight(Ic(alt), r.width), ty = r.y + (r.height - th - ah) / 2;
-            Yaz(new Rect(r.x + 24 * s, ty, r.width - ci - 48 * s, th), t, cst, A_CTA_MUREKKEP, al);
-            if (ah > 0) Yaz(new Rect(r.x + 24 * s, ty + th, r.width - ci - 48 * s, ah), alt, aCtaAlt, A_CTA_MUREKKEP, al);   // yön C: tam opak (Lc ≥ 60)
+            // 2026-12-24: yazı alanı ok dairesinde bitiyordu ama çapraz çizgiler dairenin 20 birim solundan başlıyor; 320'de büyük yazıda
+            // "MAÇA DEVAM ET"in son harfi çizginin altına giriyordu (§2 yazı üst üste binmez). Alan çizgilerin solunda biter (CtaPay).
+            float ci = 52 * s, yw = r.width - CtaPay(s); var cst = SigdirSar(aCta, t, yw); float th = cst.CalcHeight(Ic(t), yw), ah = string.IsNullOrEmpty(alt) ? 0 : aCtaAlt.CalcHeight(Ic(alt), r.width), ty = r.y + (r.height - th - ah) / 2;
+            Yaz(new Rect(r.x + 24 * s, ty, yw, th), t, cst, A_CTA_MUREKKEP, al);
+            if (ah > 0) Yaz(new Rect(r.x + 24 * s, ty + th, yw, ah), alt, aCtaAlt, A_CTA_MUREKKEP, al);   // yön C: tam opak (Lc ≥ 60)
             // 2026-12-22 Konsept 03 (menünün birincil düğmesiyle aynı): mürekkep disk + sarı ok yerine iki çapraz çizgi ve mürekkep ok.
             var cr = new Rect(r.xMax - 24 * s - ci, r.y + (r.height - ci) / 2, ci, ci);
             if (Ikonlar.CtaCizgi != null) Tex(new Rect(cr.x - 20 * s, r.y + (r.height - 44 * s) / 2, 22 * s, 44 * s), Ikonlar.CtaCizgi, new Color(.78f, .5f, .02f, .28f * al));
@@ -2445,7 +2451,7 @@ namespace BirdieSmash.Game
             int nTum = (yuk ? 1 : 0) + (hdz ? 1 : 0) + (R.bittiIlk ? 1 : 0) + (R.bittiDril != null && Dril.Bul(R.bittiDril) != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
             if (RekVar(R, od, DigerIkincil(R, od))) nTum++;   // normal teklif yalnız diğerleri yokken çıkar (nTum 0 → 1); finalde yuvaya eklenir
             int nIk = ayr ? nTum : Mathf.Min(1, nTum);
-            string ct = SonucCta(R); float cth = SigdirSar(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
+            string ct = SonucCta(R); float cth = SigdirSar(aCta, ct, w - CtaPay(s)).CalcHeight(Ic(ct), w - CtaPay(s)), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
             return Mathf.Max(80 * s, cth + cah + 22 * s) + 12 * s + nIk * (bh + gap) + bh + 6 * s;
         }
         // Ayrıntılar · Ana menü (2026-11-07 stüdyo AD6): hayalet düğme, saydam zemin + ince çerçeve + krem kalın yazı. Önceki
