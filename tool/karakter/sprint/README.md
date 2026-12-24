@@ -91,5 +91,6 @@ python3 -I tool/karakter/sprint/kol_dikis.py <MODEL.fbx> /tmp/sp/MODEL.fbx /tmp/
   silinir, kumaş biyenin altında biyenin ağırlığını alır, yarık koyu üçgenlerle kapanır.
 - **Koltuk altındaki kama:** kol geriye ve yukarı gidince (baş arkası vuruş) kolluğun ağzı gömlek ucundan ayrılıp küçük bir delik açıyordu (r993). Kolluk ağzının
   kopyası gömlek ucuna iki yüzlü kumaş üçgenlerle bağlanır; kol aşağıdayken kolluğun içinde kalır, beden başına en çok 192 üçgen.
+- **Kolluğun ucu:** kolluk ile turuncu şerit arasında 2–6 mm boşluk vardı (Uzun, Güçlü); silinen derinin yerinde saha görünüyordu (r1015). Uç sırası şeridin altına 1 mm girer.
 - Dosya Blender'dan geçmez: klipler, kemikler, şekil anahtarları ve diğer ağlar bayt bayt aynı kalır. Gövde FBX'ini yazan başka bir iş (yüz, ağız, göz) bundan sonra
   girerse betik onun çıktısında yeniden çalışabilir; aynı dosyada iki kez çalıştırılmaz.
