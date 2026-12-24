@@ -83,8 +83,15 @@ namespace BirdieSmash.Game
             var g = new GameObject("sirt_ag"); g.transform.SetParent(model.parent != null ? model.parent : model, false); g.layer = model.gameObject.layer;
             var r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = u.ag; r.bones = kemik; r.rootBone = kok; r.sharedMaterial = Malzeme(id); r.quality = SkinQuality.Bone4; r.updateWhenOffscreen = false; r.skinnedMotionVectors = false;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; var lb = u.ag.bounds; if (k.satir > 0) { lb.Encapsulate(lb.min - new Vector3(.15f, .05f, .5f)); lb.Encapsulate(lb.max + new Vector3(.15f, 0, 0)); } else lb.Expand(.1f); r.localBounds = lb;
+            if (k.satir > 0 && b.Kilifli && !KabukKapali) KabukIc(model);
             if (yn > 0 && k.tur != 3) { var h = kok.gameObject.AddComponent<SirtHareket>(); h.Kur(k, b, u.dugum, kemik, bag, ad, model, w, r); }
             return kok;
+        }
+        // Hamamböceğinde pelerin: sert kanat kılıfı içeri alınır (KarakterImport.KabukIc). Geriye yaslanınca pelerinin arkasından çıkıyordu (2026-12-24, r953).
+        public static bool KabukKapali;   // yalnız deneme turu
+        static void KabukIc(Transform model)
+        {
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { int i = r.sharedMesh != null ? r.sharedMesh.GetBlendShapeIndex("kabuk_ic") : -1; if (i >= 0) r.SetBlendShapeWeight(i, 100); }
         }
         // Ayakkabı (tür 4; tool/karakter/sirt/ayak*.py): çerçeveyi, bacağa uydurmayı ve konçu Aksesuar.Ayak kurar, burası ağı ve malzemeyi verir.
         // Ekipman ayakkabısında (ayk_*) ilk alt ağ saya: seçili ayakkabı rengiyle çarpılır, taban, topuk ve bağcık kendi renginde kalır.

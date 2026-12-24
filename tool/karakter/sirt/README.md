@@ -20,6 +20,7 @@
 - Klip değişince: `N=4 python3 olc.py oyuncak pelerin.sovalye esya.melek` (N: kaç klipte bir).
 - Boyut: ürün rengi ASTC 8×8, normali 6×6; ince desenliler `Editor/DokuAyar.cs` listelerinde eski blokta. Yeni ürün listeye girmeli mi: `astcenc -cs … 8x8` ile renk < 36 dB, normal (6×6) < 32 dB ise evet.
 - Tavşan ve pandada bel eşyası kedinin gövde tablosunu kullanır (`SirtKalip.Tablo`): kuyruk topu çeperi aşağı çekmez.
+- Hamamböceğinde pelerin takılıyken sert kanat kılıfı karnın içine alınır (`kabuk_ic` şekil anahtarı: `Editor/KarakterImport.KabukIc`, `Game/SirtAg.KabukIc`). Ölçüm: `python3 kabuk.py hamambocegi önce|sonra smash,jump`.
 - Kural: arkadan bakan maç kamerasında ayak işi, vuruş kolu ve raket açık kalır. Etek diz üstünde biter; kanat 40° geriye bakar. Işıma ve parlama yok.
 
 ## Şapkalar (2026-12-23)
