@@ -173,9 +173,10 @@ namespace BirdieSmash.Game
                 if (K <= 1.35f) { zc[i].style.flexGrow = 1f; zc[i].style.flexBasis = 0f; }
                 sz.Add(zc[i]);
             }
-            var sy = Satir(); sy.AddToClassList("cip-sarar"); c.Add(sy); VisualElement yc = null;
+            var sy = Satir(); sy.AddToClassList("cip-sarar"); c.Add(sy); VisualElement yc = null, izc = null;
             yc = AnahtarCip(Cip(L.T("Yarım saha"), Sonsuz.yarim, () => { GameRoot.SonsuzYarimSec(!Sonsuz.yarim); CipDurum(yc, Sonsuz.yarim); tazele(); }));
-            sy.Add(yc);
+            izc = AnahtarCip(Cip(L.T("Top izi"), AntIz.acik, () => { GameRoot.AntIzSec(!AntIz.acik); CipDurum(izc, AntIz.acik); }));   // 2026-12-24: Antrenman sayfasındaki aynı seçim
+            sy.Add(yc); sy.Add(izc);
             AltEylem(oy = Dugme(L.T("Oyna"), () => { gez.AltKapat(); Uygula(gez.sekme, false); root.SonsuzOyna(); }, "dugme--birincil", K > 1.35f ? null : ozet(), 19));
             tazele();
         }

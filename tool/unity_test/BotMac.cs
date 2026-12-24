@@ -1228,7 +1228,28 @@ static class BotMac
           if (yd > 0) Fail("yarım saha: antrenör koridor dışına oynadı"); }
         Sonsuz.yarim = false;
         SerbestAntrenman(Rs);
+        AntrenmanIzi();
         Console.WriteLine("antrenman görevleri: 8 görev 12 topta biter, yıldız en iyi sonuç, ödül yalnız yeni yıldız (+" + Gear.DRIL_TUY + " Tüy)");
+    }
+
+    // 2026-12-24 Topun izi (yasin: "Antrenman modunda, topun yeşil izi silinebilir olmalı. Açığ kapatılabilmeli"; Core/AntIz):
+    // varsayılan açık; kapalıyken antrenmanın her türünde (Temel ders, bütün görevler, Sonsuz ralli, Serbest) çizilmez, maçta hep
+    // çizilir; seçim kayıttan aynı döner, 30 Kasım'ın anahtarı ve biçimi değişmez.
+    static void AntrenmanIzi()
+    {
+        if (!AntIz.acik || AntIz.VARSAYILAN != 1 || AntIz.ANAHTAR != "tuytop_ant_iz") Fail("antrenman izi: varsayılan açık, anahtar aynı olmalı");
+        var tur = new List<Match> { new Match(90, new MatchOptions { easy = true, ogr = true, target = 5 }) };
+        foreach (var d in Dril.Liste) tur.Add(new Match(90, new MatchOptions { easy = true, ogr = true, dril = d, target = 5 }));
+        foreach (var d in new[] { Sonsuz.Tanim, Sonsuz.SerbestTanim }) tur.Add(new Match(90, new MatchOptions { easy = true, ogr = true, dril = d, target = 5 }));
+        var mac = new Match(90, new MatchOptions { easy = true, target = 5 });
+        foreach (bool a in new[] { false, true })
+        {
+            AntIz.acik = a; int k = AntIz.Kayit; AntIz.acik = !a; AntIz.Oku(k); if (AntIz.acik != a) Fail("antrenman izi: seçim kayıttan dönmedi (" + a + ")");
+            foreach (var M in tur) if (AntIz.Cizilir(M) != a) Fail("antrenman izi " + (a ? "açıkken çizilmiyor" : "kapalıyken çiziliyor") + ": " + (M.Dril != null ? M.Dril.id : "temel ders"));
+            if (!AntIz.Cizilir(mac)) Fail("maçta top izi antrenman seçimine bağlı olmamalı");
+        }
+        AntIz.Oku(AntIz.VARSAYILAN); if (!AntIz.acik) Fail("antrenman izi: kayıt yokken açık olmalı");
+        Console.WriteLine("antrenman izi: " + tur.Count + " antrenman türünde kapanıyor, maçta etkisiz, seçim kayıttan dönüyor");
     }
 
     // 2026-11-29 Serbest antrenman (yasin: "Sayı sayılmaz sadece vuruşlara odaklanılır. Bu sonsuz serbest antrenman halfcourt
