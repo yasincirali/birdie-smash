@@ -5,6 +5,7 @@
 #    tırtıklıyor, yarık açılınca arkası görünüyordu: kumaş biyenin altında biyenin ağırlığına geçer, biyenin yüzünün altına iner, yarık koyu üçgenlerle kapanır.
 # 3) Gövde ağında eski sırt dikişinden kalmış 43 köşelik iki kırıntı yeni biyenin yanından çıkıyordu: üçgenleri silinir (köşeler durur, şekil anahtarlarının sırası bozulmaz).
 # 4) Kol geriye ve yukarı gidince kolluğun ağzı ile gömlek ucu arasında açılan küçük delik iki yüzlü kumaş üçgenlerle kapanır (kama).
+# 5) Kolluğun uç sırası turuncu şeridin altına girer, aradaki boşluktan arkası görünmez (serit).
 # Dosya Blender'dan geçmez: sp_tisort, sp_kolluk ve sp_kol yazılır, oy_govde'de yalnız o kırıntıların yüzleri çıkar; yüz, şekil anahtarları, kemik ve klip baytı değişmez.
 import sys, os, json, struct, numpy as np, scipy.sparse as sp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,6 +13,7 @@ from bogaz import oku, yaz, dizi, dizi_yaz, ozler, bir
 from scipy.spatial import cKDTree
 KOLTUK = .055                   # koltuk altında yumuşatılan yarıçap (m, model)
 MASKOT_IC = .04                 # maskotun kol borusunda bu yerden içerisi silinir (kolluğun ağzı .059–.076)
+SERIT = .048                    # atlasta kolluğun turuncu şeridinin satırı (v)
 KOYU = (.7067, .0295)          # atlasta biyenin koyu hücresi (kolluktaki fitille aynı)
 YUMUSAK = 6
 SINIR = .016                    # gömlek ucu kolluğun ağzından en çok bu kadar içeride kalır (m, model): ötesi silinir
@@ -228,6 +230,14 @@ def kama(ts, ko, R):
         k, w = np.unique(T, return_inverse=True); w = w.reshape(T.shape) + n0 + len(ek[0]); WA = np.r_[ts.W, np.array(ek[1])]; N = np.array(ek[3][-len(T):]); r = [0, 2, 1]; ek[0] += list(X[k]); ek[1] += list(WA[k]); ek[2] += list(w[:, r]); ek[3] += list(-N[:, r]); ek[4] += list(uv[T][:, r])
     ts.V = np.r_[ts.V, ek[0]]; ts.W = np.r_[ts.W, ek[1]]; ts.T = np.r_[ts.T, ek[2]]; ts.N = np.r_[ts.N, ek[3]]; ts.UV = np.r_[ts.UV, ek[4]]
 
+def serit(ko, kd, R):
+    """Kolluğun uç sırası turuncu şeridin altına 1 mm girer: arada 2–6 mm boşluk vardı, oradan kol derisi görünüyordu; deri silinince boşluktan saha görünürdü (Uzun, Güçlü)."""
+    uv = np.zeros((len(kd.V), 2)); uv[kd.T.ravel()] = kd.UV.reshape(-1, 2); R['serit'] = []
+    for y, i in (('r', 1), ('l', -1)):
+        U = ko.kemik('upperarm_' + y); d = birim(ko.kemik('lowerarm_' + y) - U); t = lambda V: (V - U) @ d; r = lambda V: V - U - np.outer(t(V), d); ks = [np.sort(p) for p in ko.parcalar() if len(p) == 120 and ko.V[p, 0].mean() * i > 0][0]; z = np.intersect1d(np.unique(ko.sinir()), ks); z = z[t(ko.V[z]) > np.median(t(ko.V[ks]))]
+        s = np.nonzero((np.abs(uv[:, 1] - SERIT) < .012) & (kd.V[:, 0] * i > 0) & (np.abs(t(kd.V) - t(ko.V[z]).max()) < .012))[0]; s = s[t(kd.V[s]) < t(kd.V[s]).min() + .0005]; j = (birim(r(ko.V[z])) @ birim(r(kd.V[s])).T).argmax(1); H = kd.V[s][j] - birim(r(kd.V[s][j])) * .0008 + d * .001
+        R['serit'].append([len(z), len(s), round(float(np.linalg.norm(H - ko.V[z], axis=1).max()) * 1750, 1)]); ko.V[z] = H; assert R['serit'][-1][2] < 25
+
 def temizle(ts, R):
     """kırık normal: yüzün gerçek yönüne ters bakan köşe koyu leke yapıyordu (Güçlü, sırt)"""
     G = ts.geo_normal(); k = (ts.N * G[ts.T]).sum(2) < .35; ts.N[k] = G[ts.T][k]; R['normal'] = int(k.sum())
@@ -235,6 +245,6 @@ def temizle(ts, R):
 if __name__ == '__main__':
     f = Dosya(sys.argv[1]); R = {}
     if any(d.ad == b'Geometry' and isim(d).startswith('sp_tisort') for d in f.O):
-        ts, ko, kd, gv = f.ag('sp_tisort'), f.ag('sp_kolluk'), f.ag('sp_kol__'), f.ag('oy_govde'); kol_ici(ts, ko, kd, R); sirt(ts, gv, R); temizle(ts, R); kirinti(gv, R); kama(ts, ko, R); ts.yaz(); kd.yaz(); ko.yaz()
+        ts, ko, kd, gv = f.ag('sp_tisort'), f.ag('sp_kolluk'), f.ag('sp_kol__'), f.ag('oy_govde'); kol_ici(ts, ko, kd, R); sirt(ts, gv, R); temizle(ts, R); kirinti(gv, R); serit(ko, kd, R); kama(ts, ko, R); ts.yaz(); kd.yaz(); ko.yaz()
     else: maskot(f, R)
     f.kaydet(sys.argv[2]); json.dump(R, open(sys.argv[3], 'w'), ensure_ascii=False); print(R)
