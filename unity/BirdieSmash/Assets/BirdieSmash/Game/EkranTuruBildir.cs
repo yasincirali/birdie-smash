@@ -17,6 +17,15 @@ namespace BirdieSmash.Game
             k.Query<ScrollView>().ForEach(sv => { if (sv.resolvedStyle.display != DisplayStyle.None && sv.worldBound.height > 100) son = sv; });
             if (son != null) son.scrollOffset = new Vector2(0, Mathf.Max(0, son.contentContainer.layout.height - son.contentViewport.layout.height));
         }
+        // Satırın kendisi görünsün: kaydırma alanını satıra getirir (×2 yazıda dip kare satırı göstermiyordu).
+        static bool BiSatira(UiKok ui)
+        {
+            var k = ui.KokEleman; if (k == null) return false; string ad = L.T("Uygunsuz reklamı bildir"); VisualElement satir = null;
+            k.Query<TextElement>().ForEach(te => { if (satir == null && te.text == ad) satir = te; });
+            if (satir == null) return false; var sv = satir.GetFirstAncestorOfType<ScrollView>(); if (sv == null) return false;
+            for (var e = satir.parent; e != null && e != sv; e = e.parent) if (e.ClassListContains("dugme")) { satir = e; break; }
+            sv.ScrollTo(satir); return true;
+        }
         static bool BiDokun(UiKok ui)
         {
             var k = ui.KokEleman; if (k == null) return false; string ad = L.T("Uygunsuz reklamı bildir"); bool ok = false;
@@ -43,6 +52,7 @@ namespace BirdieSmash.Game
                 ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(10); ui.AyarlarAc(); yield return Bekle(20); BiDibe(ui); yield return Bekle(8);
                 yield return BiCek(ui, on);
                 rap.AppendLine(on + " · satır bulundu " + BiDokun(ui)); yield return Bekle(4); BiDibe(ui); yield return Bekle(6); yield return BiCek(ui, on + "_dokundu");
+                rap.AppendLine(on + " · satıra kaydırıldı " + BiSatira(ui)); yield return Bekle(8); yield return BiCek(ui, on + "_satir");
                 ui.Geri(); yield return Bekle(8); Ayar.yaziTest = 0;
             }
             rap.AppendLine("bildir özet · " + biKare + " kare · " + biSorun + " sorun" + (biSorun > 0 ? " ·" + biSorunlu : ""));
