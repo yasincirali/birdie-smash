@@ -11,6 +11,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
@@ -25,8 +26,8 @@ namespace BirdieSmash.Game
 
         static void RyDibe(UiKok ui)
         {
-            var k = ui.KokEleman; if (k == null) return; UnityEngine.UIElements.ScrollView son = null;
-            k.Query<UnityEngine.UIElements.ScrollView>().ForEach(sv => { if (sv.resolvedStyle.display != UnityEngine.UIElements.DisplayStyle.None && sv.worldBound.height > 100) son = sv; });
+            var k = ui.KokEleman; if (k == null) return; ScrollView son = null;
+            k.Query<ScrollView>().ForEach(sv => { if (sv.resolvedStyle.display != DisplayStyle.None && sv.worldBound.height > 100) son = sv; });
             if (son != null) son.scrollOffset = new Vector2(0, 99999);
         }
         IEnumerator ReklamYerTuru()
