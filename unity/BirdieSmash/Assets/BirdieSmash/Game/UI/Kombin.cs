@@ -246,7 +246,13 @@ namespace BirdieSmash.Game
         {
             // 2026-11-07 (GD6): "≈ N maç" son 5 maçın Tüy ortalamasıyla; 3 maçtan az veri varsa yazılmaz
             int mt = Hedef.MacTahmini(eksik, PlayerPrefs.GetString(Hedef.SON_ANAHTAR, "")); string ms = mt > 0 ? " · " + L.T("≈ {0} maç", mt) : "";
-            if (Ayar.HedefMi(kat, id)) return Pasif(L.T("Hedefin · {0} Tüy kaldı", eksik) + ms, L.T("Maç sonunda ne kadar yaklaştığını görürsün"));
+            if (Ayar.HedefMi(kat, id))
+            {
+                var hp = Pasif(L.T("Hedefin · {0} Tüy kaldı", eksik) + ms, L.T("Maç sonunda ne kadar yaklaştığını görürsün"));
+                // 2026-12-24 "Eksiği tamamla" (ReklamYerleri.cs): eksik EKSIK_ESIK'ten azsa hedef düğmesinin altında, reklamla +40 Tüy.
+                var eb = EksikDugme(eksik, yenile); if (eb == null) return hp;
+                var kh = new VisualElement(); kh.Add(hp); eb.style.marginTop = 6; kh.Add(eb); return kh;
+            }
             return Dugme(L.T("Hedef yap") + ms, () => { Ayar.HedefYaz(kat, id); if (yenile != null) yenile(); }, "dugme--hedef", alt, 15);
         }
         // Maç sonu "Hedefin hazır" (Hud): ekipman modeli kendi yuva sayfasında, kozmetik ve ayakkabı Dolap'ta deneniyor olarak
