@@ -546,6 +546,8 @@ namespace BirdieSmash.Game
         {
             var c = AltSayfaKur(L.T("Seviye yolu"));
             int L_, kalan, gerek; Ayar.gear.OyuncuSv(out L_, out kalan, out gerek);
+            // 2026-12-24 seviye ödülünü katla (ReklamYerleri.cs, Core/ReklamKatla): seviye anında katlanmayan ödül burada alınana kadar bekler.
+            { var skb = SeviyeKatlaDugme(L_, () => { if (gez.AcikAltSayfa == Gezinti.SEVIYE) SeviyeYoluKur(); }); if (skb != null) { skb.style.marginBottom = 8; c.Add(skb); } }
             int en, ek_; bool ef = Ayar.gear.EfsaneIlerleme(out en, out ek_);
             // 2026-12-05 (fikir 02:09 #3): Sv 30 altında başlık + çubuk kalktı, ilerleme sıradaki kartta (SvYolKart).
             if (gerek <= 0) c.Add(Yazi(en > 0 ? L.T("Sv 30 · Efsane {0}", en) : L.T("Sv 30 · en üst seviye"), 16, "kalin"));
