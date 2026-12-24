@@ -747,7 +747,7 @@ namespace BirdieSmash.Game
             // öldürme) bitti ve oyuncuda bıyık, kanat, ördek terlik vardı. Bot maç sayısına kadar oynar, sayı olayları gerçek yoldan gelir.
             {
                 string dil0 = Ayar.dil; var koz0 = new System.Collections.Generic.Dictionary<string, string>(Ayar.KOZ);
-                string[][] kombin = { new[] { "pos_biyik", "ejderha_kanat" }, new[] { "biyik", "kelebek_kanat" }, new[] { "pos_biyik", "melek_kanat" } };
+                string[][] kombin = { new[] { "krema_biyik", "ejderha_kanat" }, new[] { "biyik", "kelebek_kanat" }, new[] { "krema_biyik", "melek_kanat" } };
                 for (int gi = 0; gi < kombin.Length; gi++)
                 {
                     Ayar.dil = "en"; Ayar.KOZ[Kozmetik.MAC_SONU] = "ucak"; Ayar.KOZ[Kozmetik.BIYIK] = kombin[gi][0]; Ayar.KOZ[Kozmetik.SIRT] = kombin[gi][1]; Ayar.KOZ["ayak"] = "ordek_terlik";
@@ -1489,9 +1489,9 @@ namespace BirdieSmash.Game
             if (Kozmetik.Bul(Kozmetik.TIP, "kedi") != null)
             {
                 ui.KarakterDene(Kozmetik.TIP, "kedi"); ui.KarakterDene(Kozmetik.SAPKA, "kep"); ui.KarakterDene(Kozmetik.YUZ, "gunes"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_hayvan_kedi_kep_gunes");
-                ui.KarakterDene(Kozmetik.TIP, "panda"); ui.KarakterDene(Kozmetik.SAPKA, "noel_sapka"); ui.KarakterDene(Kozmetik.BIYIK, "pos_biyik"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_hayvan_panda_noel_biyik");
+                ui.KarakterDene(Kozmetik.TIP, "panda"); ui.KarakterDene(Kozmetik.SAPKA, "noel_sapka"); ui.KarakterDene(Kozmetik.BIYIK, "krema_biyik"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_hayvan_panda_noel_biyik");
                 ui.KarakterDene(Kozmetik.TIP, "tavsan"); ui.KarakterDene(Kozmetik.BIYIK, null); ui.KarakterDene(Kozmetik.SAPKA, "sombrero"); ui.KarakterDene(Kozmetik.YUZ, "yuvarlak"); ui.KarakterDene(Kozmetik.BEL, "tutu"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_hayvan_tavsan_sombrero_gozluk_tutu");
-                if (Kozmetik.Bul(Kozmetik.TIP, "robot") != null) { ui.KarakterDene(Kozmetik.BEL, null); ui.KarakterDene(Kozmetik.TIP, "robot"); ui.KarakterDene(Kozmetik.SAPKA, "kep"); ui.KarakterDene(Kozmetik.BIYIK, "pos_biyik"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_robot_kep_biyik"); }
+                if (Kozmetik.Bul(Kozmetik.TIP, "robot") != null) { ui.KarakterDene(Kozmetik.BEL, null); ui.KarakterDene(Kozmetik.TIP, "robot"); ui.KarakterDene(Kozmetik.SAPKA, "kep"); ui.KarakterDene(Kozmetik.BIYIK, "krema_biyik"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_robot_kep_biyik"); }
                 if (Kozmetik.Bul(Kozmetik.TIP, "bocek") != null) { ui.KarakterDene(Kozmetik.SAPKA, null); ui.KarakterDene(Kozmetik.YUZ, null); ui.KarakterDene(Kozmetik.TIP, "bocek"); yield return Bekle(25); root.vitrin.a = 30; root.vitrin.v = 0; yield return Bekle(6); yield return Cek("model_vitrin_bocek"); root.vitrin.a = 200; yield return Bekle(6); yield return Cek("model_vitrin_bocek_arka"); }
                 // 2026-11-15 inceleme #1: hayvan/robot tipindeyken Saç sayfası (başta neden + Beden'e dönüş, soluk kartlar) ve yazı denetimi
                 ui.KarakterDene(Kozmetik.SAPKA, null); ui.KategoriGec(UiKok.KAR_SAC); yield return Bekle(20); yield return Cek("model_sac_sayfa_hayvan"); { int hn; rap.AppendLine(ui.TasmaDenetimi("model_sac_sayfa_hayvan", out hn)); }
