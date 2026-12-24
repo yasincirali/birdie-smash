@@ -1142,9 +1142,10 @@ namespace BirdieSmash.Game
             var d = ac ? DisplayStyle.Flex : DisplayStyle.None; if (kar.style.display.value == d) return;
             kar.style.display = d; if (ac) karIs.Resume(); else karIs.Pause();
         }
+        public static float TaniKar = -1;   // yalnız ekran turu: karın saati (sn)
         void KarKay()
         {
-            float h = kar.layout.height, w = kar.layout.width; if (float.IsNaN(h) || h <= 0) return; float t = Time.realtimeSinceStartup;
+            float h = kar.layout.height, w = kar.layout.width; if (float.IsNaN(h) || h <= 0) return; float t = TaniKar >= 0 ? TaniKar : Time.realtimeSinceStartup;
             for (int i = 0; i < KAR_KAT; i++) karKat[i].style.translate = new Translate(.012f * w * Mathf.Sin(t * (.55f + .15f * i) + i * 2.1f), Mathf.Repeat(t * KAR_HIZ[i], 1) * h, 0);
         }
         // Katmanın deseni: üst yarı ile alt yarı aynı (bir boy kayınca başlangıç görüntüsü).
