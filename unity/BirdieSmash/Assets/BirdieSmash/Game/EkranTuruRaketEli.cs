@@ -79,9 +79,14 @@ namespace BirdieSmash.Game
                 {
                     if (ben != null) asim = Mathf.Max(asim, ben.TaniBilekAsim);
                     if (e == 0) { yield return null; continue; }
-                    yield return new WaitForEndOfFrame(); if (root.TekrarAktif) tekrar++;
+                    yield return new WaitForEndOfFrame();
                     var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
                     File.WriteAllBytes(Path.Combine(dir, "v_" + (no++).ToString("D4") + ".jpg"), t.EncodeToJPG(85)); Destroy(t); yield return null;
+                }
+                if (e == 1)
+                {   // anlık tekrar: 24 sn'de açılmadıysa beklenir, beş kare (r1013'te video içinde hiç açılmadı)
+                    float t0 = Time.realtimeSinceStartup; var gor = new HashSet<string>(); while (!root.TekrarAktif && root.ekran == Ekran.Oyun && Time.realtimeSinceStartup - t0 < 300) { TekrarAvi(gor); yield return null; }
+                    SabitDt = 0; foreach (var x in new[] { .08f, .25f, .42f, .6f, .8f }) { float t1 = Time.realtimeSinceStartup; while (root.TekrarAktif && root.TekrarIlerleme < x && Time.realtimeSinceStartup - t1 < 60) yield return null; if (!root.TekrarAktif) break; yield return Cek("t_" + (++tekrar)); }
                 }
                 rap.AppendLine("raket eli " + (e == 0 ? "sağlak" : "solak") + " maç · en büyük bilek düzeltmesi " + asim.ToString("F1") + "° · tekrar karesi " + tekrar + " · figür " + (ben != null));
                 SabitDt = 0; botAcik = false; GameRoot.TekrarZorla = false; root.AnaMenu(); yield return Bekle(10);
