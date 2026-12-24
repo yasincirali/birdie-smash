@@ -248,10 +248,10 @@ namespace BirdieSmash.Game
             int mt = Hedef.MacTahmini(eksik, PlayerPrefs.GetString(Hedef.SON_ANAHTAR, "")); string ms = mt > 0 ? " · " + L.T("≈ {0} maç", mt) : "";
             if (Ayar.HedefMi(kat, id))
             {
-                var hp = Pasif(L.T("Hedefin · {0} Tüy kaldı", eksik) + ms, L.T("Maç sonunda ne kadar yaklaştığını görürsün"));
-                // 2026-12-24 "Eksiği tamamla" (ReklamYerleri.cs): eksik EKSIK_ESIK'ten azsa hedef düğmesinin altında, reklamla +40 Tüy.
-                var eb = EksikDugme(eksik, yenile); if (eb == null) return hp;
-                var kh = new VisualElement(); kh.Add(hp); eb.style.marginTop = 6; kh.Add(eb); return kh;
+                // 2026-12-24 "Eksiği tamamla" (ReklamYerleri.cs): eksik EKSIK_ESIK'ten azsa pasif hedef kartının kendisi reklam düğmesi olur
+                // ("Hedefin · N Tüy kaldı" / "Reklam izle, +40 Tüy"). Ayrı satır deneme çubuğunu uzatıp sekme çubuğunun altına itiyordu (tur r1027).
+                var eb = EksikDugme(eksik, yenile, L.T("Hedefin · {0} Tüy kaldı", eksik) + ms); if (eb != null) return eb;
+                return Pasif(L.T("Hedefin · {0} Tüy kaldı", eksik) + ms, L.T("Maç sonunda ne kadar yaklaştığını görürsün"));
             }
             return Dugme(L.T("Hedef yap") + ms, () => { Ayar.HedefYaz(kat, id); if (yenile != null) yenile(); }, "dugme--hedef", alt, 15);
         }
