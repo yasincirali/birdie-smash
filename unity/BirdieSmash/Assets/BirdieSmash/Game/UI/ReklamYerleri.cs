@@ -162,14 +162,15 @@ namespace BirdieSmash.Game
 
         // ---- "Eksiği tamamla" (hedef eşyaya EKSIK_ESIK'ten az kalınca; Dükkân'ın hedef satırı ve Dolap'ın hedef düğmesi) ----
         // Eksik 40'tan azsa "Eksiği tamamla" (hedef hazır olur), değilse "Hedefe yaklaş": söz tutulsun. Satış dili ve geri sayım yok.
-        VisualElement EksikDugme(int eksik, Action yenile)
+        // ana verilirse düğme o yazıyla kurulur (Dolap: hedef kartının kendisi düğme olur, yükseklik değişmez).
+        VisualElement EksikDugme(int eksik, Action yenile, string ana = null)
         {
             if (!OdulluReklam.EksikYakin(eksik)) return null;
             var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun();
             if (!YerUygun(OdulluReklam.Yer.Eksik, d, gun)) return null;
             int t = OdulluReklam.EKSIK_TUY;
             VisualElement b = null;
-            b = Dugme(eksik <= t ? L.T("Eksiği tamamla") : L.T("Hedefe yaklaş"), () => RekGoster(() =>
+            b = Dugme(ana ?? (eksik <= t ? L.T("Eksiği tamamla") : L.T("Hedefe yaklaş")), () => RekGoster(() =>
             {
                 var d2 = GameRoot.RekDurum(); string g2 = GameRoot.RekGun(); if (d2.Eksik(g2) >= OdulluReklam.EKSIK_GUNLUK) return;
                 OdulluReklam.Izlendi(d2, g2, OdulluReklam.Yer.Eksik); GameRoot.RekYaz(d2);

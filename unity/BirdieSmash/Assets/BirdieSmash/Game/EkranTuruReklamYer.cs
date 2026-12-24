@@ -98,12 +98,14 @@ namespace BirdieSmash.Game
                 // üç hâl: kazanılan maç tek teklif, küçük ödüllü kayıp (teselli), Tüy'ü yükseltmeye yeten oyuncu (yükselt + teklif kendi satırında)
                 foreach (var hl in new[] { "kazandi", "kaybetti", "iki" })
                 {
-                    bool kaz = hl != "kaybetti"; g.eko.tuy = hl == "iki" ? 40071 : 300; PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); root.StartMatch(false, false, false); botAcik = false;
+                    bool kaz = hl != "kaybetti"; g.eko.tuy = 300; Ayar.HedefYaz(null, null);
+                    // "iki": hedef eşyaya 10 Tüy kala maç; maç ödülü hedefi hazır eder → "Hedefin hazır" düğmesi + teklif (kendi satırı)
+                    if (hl == "iki" && hi != null) { Ayar.HedefYaz(hk, hi); g.eko.tuy = Mathf.Max(0, hf - 10); } PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); root.StartMatch(false, false, false); botAcik = false;
                     { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 4) yield return null; }
                     var mt = root.match; mt.sc[0] = kaz ? 5 : 2; mt.sc[1] = kaz ? 2 : 5; mt.matchDone = true; mt.between = true; mt.betweenT = 1.4f; float tz = Time.realtimeSinceStartup;
                     while (root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - tz < 8) yield return null;
                     yield return Bekle(40); string ad = "ry_macsonu_" + hl + "_" + bw + "x" + bh; yield return Cek(ad); ryKare++;
-                    rap.AppendLine(ad + " · ekran " + root.ekran + " · teklif uygun " + root.ReklamUygun(false) + " · yükselt " + root.yukseltHazir + " · " + root.ReklamEtiket());
+                    rap.AppendLine(ad + " · ekran " + root.ekran + " · teklif uygun " + root.ReklamUygun(false) + " · yükselt " + root.yukseltHazir + " · hedef hazır " + root.hedefHazir + " · " + root.ReklamEtiket());
                     root.AnaMenu(); yield return Bekle(10);
                 }
             }
