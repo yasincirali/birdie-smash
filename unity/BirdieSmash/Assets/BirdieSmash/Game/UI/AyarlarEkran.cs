@@ -182,6 +182,19 @@ namespace BirdieSmash.Game
                 ? "https://murphysoft.app/birdie-smash/privacy/" : "https://murphysoft.app/birdie-smash/gizlilik/"); }));
             c.Add(Dugme(L.T("Destek") + "  ↗", () => { Application.OpenURL(en
                 ? "https://murphysoft.app/birdie-smash/support/" : "https://murphysoft.app/birdie-smash/destek/"); }));
+            // 2026-12-24 (Apple 2.5.18: "Apps that contain ads must also include the ability for users to report any inappropriate or
+            // age-inappropriate ads"; yasin "Hepsini hazırla", reklam yerleri raporu): uygunsuz reklamı bildirme yolu. Destek sayfası
+            // reklamdan söz etmiyordu. Dokununca destek adresine hazır doldurulmuş e-posta açılır (konu, ne/ne zaman/hangi ekran
+            // soruları, sürüm) ve adres panoya kopyalanır: posta uygulaması kurulu değilse oyuncu adresi yapıştırır, satırın alt yazısı
+            // "Adres kopyalandı" der. Google reklamlarının köşesindeki AdChoices simgesi de reklamı Google'a bildirir; bu satır onun yerine
+            // değil, ek yol (oyun içi, her dilde).
+            VisualElement rb = null; rb = Dugme(L.T("Uygunsuz reklamı bildir"), () =>
+            {
+                ReklamBildir();
+                var al = rb != null ? rb.Q<Label>(className: "dugme-alt") : null;
+                if (al != null) al.text = L.T("Adres kopyalandı: {0}", DESTEK_POSTA);
+            }, null, DESTEK_POSTA);
+            c.Add(rb);
             // 2026-12-14 oyun içi ölçüm (Game/OlcumUnity): oyuncu istatistik paylaşımını kapatabilir; kapalıyken hiçbir olay tutulmaz.
             c.Add(ListeGrup(AnahtarSatir(L.T("Oyun istatistiklerini paylaş"), OlcumUnity.AyarAcik, () => OlcumUnity.AyarDegistir(!OlcumUnity.AyarAcik), L.T("Anonim oyun verisi, oyunu iyileştirmeye yardım eder"))));
             // 2026-12-14 reklam paketi 5: AB/BK'de rıza veren oyuncu reklam kararını buradan değiştirir (UMP şartı); yalnız gerekliyse görünür.
@@ -223,6 +236,18 @@ namespace BirdieSmash.Game
             "Omzunun gerisinden: rakip ve file büyük, derinlik hissi güçlü",
             "Kuşbakışına yakın: topun ineceği yer ve çizgiler en net" };
 
+        public const string DESTEK_POSTA = "support@murphysoft.app";   // destek sayfasındaki adres (murphysoft.app/birdie-smash/destek)
+        public static string ReklamBildirMetni()
+        {
+            return L.T("Uygunsuz bir reklam gördüm.") + "\n\n" + L.T("Reklam ne gösteriyordu:") + "\n\n" + L.T("Ne zaman gördüm (yaklaşık saat):") + "\n\n"
+                + L.T("Hangi ekrandaydı:") + "\n\n" + "Birdie Smash " + Application.version + " · " + SystemInfo.deviceModel + " · " + Ayar.dil;
+        }
+        static void ReklamBildir()
+        {
+            GUIUtility.systemCopyBuffer = DESTEK_POSTA;
+            Application.OpenURL("mailto:" + DESTEK_POSTA + "?subject=" + System.Uri.EscapeDataString(L.T("Uygunsuz reklam bildirimi"))
+                + "&body=" + System.Uri.EscapeDataString(ReklamBildirMetni()));
+        }
         static readonly string[,] NASIL = {
             {"Koş","Kolay ve Orta'da oyuncu topa kendisi koşar, senin işin yalnız vuruş; kısa bir dokunuşla yerini değiştirebilirsin. Zor ve Usta'da koşmak sende: dokun = oraya koş, yavaş sürükle = parmağı izle. Zor'da geç kalırsan oyuncun topa kendisi koşar, dokunursan yine sen yönlendirirsin"},
             {"Forehand / backhand","Top raket tarafında gelirse forehand, öbür tarafta backhand. Backhand clear kısa kalır, drive yavaşlar, smaç yavaş ve kısa olur; topu forehand tarafına alacak şekilde dur"},
