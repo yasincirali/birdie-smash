@@ -47,7 +47,8 @@ namespace BirdieSmash.EditorTools
         // 31 (2026-12-23): tuycuk.fbx okunabilir (16–19 ve 30 aynı akşamın paketleri: bilek, forma sırtı, göz kapağı, ağız, forma deseni; 20–22 deneme
         // derlemelerinin bulut önbelleğinde kullanıldı, atlandı).
         // 40 (2026-12-24, hamamböceği): pelerin takılıyken kanat kılıfını içeri alan şekil anahtarı (KabukIc).
-        public override uint GetVersion() { return 40; }
+        // 41 (2026-12-24): kedi.fbx yenilendi, yanak tutamları kısa ve kürk renginde.
+        public override uint GetVersion() { return 41; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
