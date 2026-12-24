@@ -67,6 +67,13 @@ namespace BirdieSmash.Game
         // Basamak görevinin yıldız yazısı (2026-11-05, Ar-Ge 11:40 #1): bitmediyse bu maçtaki sayısı da yazılır ("3 smaçı karşıla ·
         // 2/3"). Eskiden yenilgide yalnız "✕ 3 smaçı karşıla" görünüyordu; sayaç (Gorev.say) hazırdı, oyuncu "bir tane kalmıştı"yı
         // göremiyordu. Bittiyse ad yalın (tik zaten söyler).
+        // Bu maça özgü sözler (Hud.HarfSirala): rakibin adı, görevler, basamağın turu ve yeri, sıradaki basamak. Asya dillerinde harfleri önceden ısıtılır.
+        public string IsitSoz()
+        {
+            var M = match; if (M == null || M.stil == null) return ""; var sb = new System.Text.StringBuilder(M.RakipAd(false)); foreach (var g in M.gorevler) sb.Append(L.Cumle(g.ad));
+            int k = M.stil.kariyer; if (KariyerVeri.Var(k)) { sb.Append(L.T(UiKok.TurAd(KariyerVeri.TurOf(k)))).Append(L.T(KariyerVeri.Al(k).yer)); if (KariyerVeri.Var(k + 1)) sb.Append(L.T(UiKok.TurAd(KariyerVeri.TurOf(k + 1)))).Append(L.T(KariyerVeri.Al(k + 1).yer)); }
+            return sb.ToString();
+        }
         static string GorevKosul(Gorev gv, Match M)
         {
             if (gv == null) return L.T("Basamak görevi");
