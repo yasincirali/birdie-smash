@@ -89,13 +89,56 @@ namespace BirdieSmash.Game
             {
                 Ayar.ilerleme = pIleri; g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = 40071; Ayar.yaziTest = 2; ui.Kirlet();
                 int xs = 0;
-                foreach (var b2 in new[] { new Vector4(402, 874, 62, 34), new Vector4(320, 568, 20, 0) })
+                int x2k = 0; var x2s = new System.Text.StringBuilder();
+                foreach (var b2 in boylar)   // 2026-12-24: on üç boy (önce 402 ve 320)
                 {
+                    int xs0 = xs;
                     Guvenli.test = true; Guvenli.ust = b2.z; Guvenli.alt = b2.w; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut((int)b2.x, (int)b2.y);
                     foreach (var s2 in sekmeler) { string ad = "mn_" + s2.ToString().ToLowerInvariant() + "_" + (int)b2.x + "x" + (int)b2.y + "_x2_ileri"; yield return SekmeKare(ad, ui, s2); int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); xs += n; }
+                    x2k += 5; if (xs > xs0) x2s.Append(" " + (int)b2.x + "x" + (int)b2.y + ":" + (xs - xs0));
                 }
-                ozet.AppendLine("menü boyları özet_x2_ileri · 10 kare · " + xs + " sorun");
+                ozet.AppendLine("menü boyları özet_x2_ileri · " + x2k + " kare · " + xs + " sorun" + (xs > 0 ? " ·" + x2s : ""));
                 Ayar.yaziTest = 0; Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; ui.Kirlet();
+            }
+            // 2026-12-24 dokuz dil: tr ve ms yukarıda karelerle; öteki yedi dil ilerlemiş oyuncuyla on üç boyda, beş sayfa, yalnız denetim
+            // (kare çekilmez, tur kısa kalsın). Özet "menü dilleri özet".
+            {
+                Ayar.ilerleme = pIleri; g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = 40071;
+                var dlOzet = new System.Text.StringBuilder(); int dlToplam = 0, dlSayfa = 0;
+                foreach (var dl in new[] { "en", "da", "id", "ja", "ko", "th", "zh" })
+                {
+                    Ayar.dil = dl; ui.Kirlet(); int dlS = 0; var dlB = new System.Text.StringBuilder();
+                    foreach (var b in boylar)
+                    {
+                        int bw = (int)b.x, bh = (int)b.y; Guvenli.test = true; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.sol = 0; Guvenli.sag = 0;
+                        yield return Boyut(bw, bh); if (Screen.width != bw || Screen.height != bh) continue; int bs = 0;
+                        foreach (var s4 in sekmeler)
+                        {
+                            if (s4 != Sekme.Oyna) ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(s4); yield return Bekle(24);
+                            { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < .45f) yield return null; }
+                            string ad = "dl_" + s4.ToString().ToLowerInvariant() + "_" + bw + "x" + bh + "_" + dl; int n; string r4 = ui.TasmaDenetimi(ad, out n); dlSayfa++;
+                            if (n > 0) { rap.AppendLine(r4); if (bw == 320 || bw == 440 || bw == 1024) yield return Cek(ad); }   // sorunlu karenin resmi
+                            bs += n;
+                        }
+                        if (bs > 0) dlB.Append(" " + bw + "x" + bh + ":" + bs); dlS += bs;
+                    }
+                    dlToplam += dlS; dlOzet.AppendLine("menü dilleri özet_" + dl + " · " + (boylar.Length * 5) + " sayfa · " + dlS + " sorun" + (dlS > 0 ? " ·" + dlB : ""));
+                }
+                ozet.Append(dlOzet.ToString()); ozet.AppendLine("menü dilleri özet · 7 dil · " + dlSayfa + " sayfa · " + dlToplam + " sorun");
+                // Dolap "Deneme" etiketi (mağaza 6.9" "Denem"): seçili kategoride bir eşya denenirken, en büyük telefon ve en küçük, tr ve th
+                foreach (var b5 in new[] { new Vector4(440, 956, 62, 34), new Vector4(320, 568, 20, 0) })
+                {
+                    Guvenli.test = true; Guvenli.ust = b5.z; Guvenli.alt = b5.w; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut((int)b5.x, (int)b5.y);
+                    foreach (var dl in new[] { "tr", "th", "en", "ja" })
+                    {
+                        Ayar.dil = dl; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10);
+                        ui.KarakterAc(UiKok.KAR_SAPKA); ui.KarakterDene(Kozmetik.SAPKA, "buyucu"); yield return Bekle(30);
+                        string ad = "mn_dolap_deneme_" + (int)b5.x + "x" + (int)b5.y + "_" + dl; yield return Cek(ad); int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n));
+                        var vt = root.vitrin; if (vt != null) { vt.deneTip = vt.deneSac = vt.deneAyk = vt.deneSapka = vt.deneYuz = vt.deneSevinc = vt.deneMacSonu = vt.deneSirt = null; }
+                        ui.KategoriGec(UiKok.KAR_TIP); ui.Kirlet(); yield return Bekle(5);
+                    }
+                }
+                Ayar.dil = "tr"; Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
             }
             // 2026-12-23 3× kare: iPhone 16 Pro'nun gerçek pikseli (1206 × 2622, güvenli alan 62/34 pt = 186/102 piksel). Turun öteki
             // kareleri 1 piksel/pt; ince kenarlar (tuş ışığı, çubuk dokusu) telefondaki gibi yalnız bu karede görünür. Denetim yok.
