@@ -160,7 +160,7 @@ namespace BirdieSmash.Game
             get { return odullu != null && odullu.CanShowAd(); }
 #else
             // 2026-12-24: CI'da AdMob yok; reklam yerleri turu (EkranTuruReklamYer.cs) "yüklü" hâlini ReklamZorla ile çizer. Cihazda bu dal yok.
-            get { return EkranTuru.Acik && EkranTuru.ReklamZorla; }
+            get { return EkranTuru.Acik && (EkranTuru.ReklamZorla || EkranTuru.ReklamHazirTest); }
 #endif
         }
 
