@@ -10,12 +10,26 @@ namespace BirdieSmash.Game
 {
     public partial class EkranTuru
     {
+        static bool Kisa2 = true;
         IEnumerator BocekTuru()
         {
             var ui = root.ui; if (ui == null) yield break; var sb = new StringBuilder("=== bocek\n"); System.Action yaz = () => File.WriteAllText(Path.Combine(dir, "bocek.txt"), sb.ToString()); yield return Cek("00_ilk_kare");
             Ayar.dil = "tr"; Ayar.antrenman = true; Ayar.saha = "salon"; root.SahaDegisti(); yield return Bekle(20);
             var gizli = new List<GameObject>(); foreach (var pv in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!pv.hakem && pv.transform.parent == root.transform) { pv.gameObject.SetActive(false); gizli.Add(pv.gameObject); }
             string[] P = { "gezgin_pelerin", "ayi_pelerin", "sovalye_pelerin", "yildiz_pelerin", "golge_pelerin", "ruh_pelerin" }; Vector3 on = new Vector3(.25f, .12f, 1f), yan = new Vector3(1f, .12f, .05f), arka = new Vector3(-.3f, .3f, -1f), arka2 = new Vector3(.7f, .3f, -1f);
+            foreach (var g in gizli) if (g != null) g.SetActive(true);
+            foreach (var b in new[] { new Vector4(320, 568, 20, 0), new Vector4(402, 874, 62, 34), new Vector4(1024, 1366, 24, 20) })
+            {
+                Guvenli.sol = Guvenli.sag = 0; Guvenli.ust = b.z; Guvenli.alt = b.w; Guvenli.test = true; yield return Boyut((int)b.x, (int)b.y); string bk = (int)b.x + "x" + (int)b.y;
+                foreach (var kisi in new[] { "hamambocegi|yildiz_pelerin", "gercekci|golge_pelerin", "panda|ruh_pelerin" }) foreach (var hal in new[] { "once", "sonra" })
+                {
+                    SirtAg.KabukKapali = hal == "once"; var q = kisi.Split('|'); Ayar.model = q[0]; Ayar.KOZ[Kozmetik.SAPKA] = "yok"; Ayar.KOZ[Kozmetik.YUZ] = "yok"; Ayar.KOZ[Kozmetik.SIRT] = q[1]; root.GorunumDegisti(); root.ModelDegisti(); ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(15); ui.KarakterAc(UiKok.KAR_AYK); yield return Bekle(20);
+                    ui.KarakterAc(UiKok.KAR_SIRT); int k0 = 0; foreach (int k in new[] { 2, 6, 14, 30, 60 }) { yield return Bekle(k - k0); k0 = k; yield return Cek("h_" + bk + "_" + q[0] + "_" + hal + "_" + k.ToString("00")); }
+                    ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+                }
+                SirtAg.KabukKapali = false; sb.AppendLine(bk + " savrulma bitti"); yaz();
+            }
+            Guvenli.test = false; sb.AppendLine("bitti"); yaz(); if (Kisa2) yield break;
             YuIsik(true);
             foreach (var b in new[] { "hamambocegi", "hamambocegi_erkek" })
             {
