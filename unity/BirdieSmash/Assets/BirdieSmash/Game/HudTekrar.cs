@@ -78,7 +78,7 @@ namespace BirdieSmash.Game
             // portreler: halka (rol rengi) + saydam zeminli portre RT
             var benR = new Rect(x + p, y + p, pr, pr); var rakR = new Rect(x + w - p - pr, y + p, pr, pr);
             Tex(benR, disk, new Color(A_NAVY3.r, A_NAVY3.g, A_NAVY3.b, gk)); Tex(rakR, disk, new Color(A_NAVY3.r, A_NAVY3.g, A_NAVY3.b, gk));
-            var bt = Portre.BenimHazir(); var rt = Portre.RakipHazir(st);
+            var bt = Portre.BenimHazir(); var rt = Portre.RakipMacHazir(st);
             if (bt != null) Tex(benR, bt, new Color(1, 1, 1, gk)); if (rt != null) Tex(rakR, rt, new Color(1, 1, 1, gk));
             Tex(benR, ring, new Color(A_LIMON.r, A_LIMON.g, A_LIMON.b, gk)); Tex(rakR, ring, new Color(A_MERCAN.r, A_MERCAN.g, A_MERCAN.b, gk));
             Yaz(new Rect(benR.xMax, y + p, rakR.x - benR.xMax, pr), "VS", vsSt, A_TURUNCU, gk);

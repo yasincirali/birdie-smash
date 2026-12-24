@@ -205,7 +205,7 @@ namespace BirdieSmash.Game
         void PatronKur(bool gordu)
         {
             var M = match; PatronFinal = true; var st = M.stil;
-            Portre.Benim(); Portre.Rakip(st);   // VS kartının portreleri: perde kapalıyken çizilir (Hud karede yalnız hazırını okur)
+            Portre.Benim(); Portre.RakipMac(st);   // VS kartının portreleri: perde kapalıyken çizilir (Hud karede yalnız hazırını okur)
             patronYuru = !gordu && !Ayar.reduce;
             if (!patronYuru) { girisSure = PATRON_KISA; return; }
             float yan = M.op.x >= Court.MID ? 1 : -1;
