@@ -2026,11 +2026,18 @@ namespace BirdieSmash.Game
             // 2026-11-07 ödüllü reklam (Core/OdulluReklam): yalnız tek ikincil yuva boşken; ana düğme yerinde kalır.
             // 2026-11-19: Maçın anı kaldırıldı (yasin); teklif yalnız diğer ikinciller yokken (antrenman, yükselt, paylaş… önceliklidir).
             // 2026-12-14: online kartında da teklif var (od yok, sabit Tüy); finalde teklif yuvayı diğer ikincillerden önce alır.
-            bool rek = RekVar(R, od, nTum); if (rek) nTum++;   // normalde rek yalnız diğerleri yokken: 0 → 1 (eskisi gibi)
-            int nIk = ayr ? nTum : Mathf.Min(1, nTum);
             float bh = Mathf.Max(BH, 50 * s), gap = 8 * s;
             string ct = SonucCta(R); float cth = SigdirSar(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
-            float ctaH = Mathf.Max(80 * s, cth + cah + 22 * s), blokH = ctaH + 12 * s + nIk * (bh + gap) + bh;
+            float ctaH = Mathf.Max(80 * s, cth + cah + 22 * s);
+            bool rek = RekVar(R, od, nTum);   // normalde rek yalnız diğerleri yokken: 0 → 1 (eskisi gibi)
+            // 2026-12-24 (yasin: "Maks reklam gösterimi ama oyuncuyu da rahatsız etmeyecek şekilde"; reklam yerleri raporu): başka bir
+            // ikincil düğme (Ekipmanı yükselt, antrenman önerisi…) yuvayı alınca teklif hiç çıkmıyordu. Kart iki satıra sığıyorsa teklif
+            // kendi satırında, ötekinin üstünde; sığmıyorsa (en küçük iPhone, büyük yazı) eski tek yuva kuralı. Kural Core'da aynı.
+            bool rekSatir = false;
+            if (!rek && !ayr && nTum > 0 && y + 6 * s + ctaH + 12 * s + 2 * (bh + gap) + bh <= H - bot && RekVar(R, od, 0)) { rek = true; rekSatir = true; }
+            if (rek) nTum++;
+            int nIk = ayr ? nTum : Mathf.Min(rekSatir ? 2 : 1, nTum);
+            float blokH = ctaH + 12 * s + nIk * (bh + gap) + bh;
             // r16: kayıpta iki ikincil düğme (Ekipmanı yükselt + Antrenman: X) alt satırı ekran dışına itiyordu. Sığmazsa ikincil
             // düğmeler ikişer yan yana dizilir (sıra ve işlev aynı; yazı küçülerek sığar, hücre yine ≥ 44 pt).
             bool cift = nIk > 1 && y + 6 * s + blokH > H - bot; if (cift) blokH -= (nIk / 2) * (bh + gap);
@@ -2438,8 +2445,10 @@ namespace BirdieSmash.Game
         {
             float bh = Mathf.Max(BH, 50 * s), gap = 8 * s; bool yuk = od != null && R.yukseltHazir, hdz = od != null && R.hedefHazir && R.hedef.gecerli;
             int nTum = (yuk ? 1 : 0) + (hdz ? 1 : 0) + (R.bittiIlk ? 1 : 0) + (R.bittiDril != null && Dril.Bul(R.bittiDril) != null ? 1 : 0) + (R.mod == Mod.Dril ? 1 : 0);
-            if (RekVar(R, od, DigerIkincil(R, od))) nTum++;   // normal teklif yalnız diğerleri yokken çıkar (nTum 0 → 1); finalde yuvaya eklenir
-            int nIk = ayr ? nTum : Mathf.Min(1, nTum);
+            int dig = DigerIkincil(R, od); bool rk = RekVar(R, od, dig), rk2 = false;   // normal teklif yalnız diğerleri yokken çıkar (nTum 0 → 1); finalde yuvaya eklenir
+            if (!rk && !ayr && nTum > 0 && RekVar(R, od, 0)) { rk = true; rk2 = true; }   // 2026-12-24: kendi satırı (Over'daki sığma koşulu orada; burada üst sınır)
+            if (rk) nTum++;
+            int nIk = ayr ? nTum : Mathf.Min(rk2 ? 2 : 1, nTum);
             string ct = SonucCta(R); float cth = SigdirSar(aCta, ct, w - 100 * s).CalcHeight(Ic(ct), w - 100 * s), cah = string.IsNullOrEmpty(R.bittiDugmeAlt) ? 0 : aCtaAlt.CalcHeight(Ic(R.bittiDugmeAlt), w);
             return Mathf.Max(80 * s, cth + cah + 22 * s) + 12 * s + nIk * (bh + gap) + bh + 6 * s;
         }
