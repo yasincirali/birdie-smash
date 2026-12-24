@@ -159,7 +159,8 @@ namespace BirdieSmash.Game
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
             get { return odullu != null && odullu.CanShowAd(); }
 #else
-            get { return false; }
+            // 2026-12-24: CI'da AdMob yok; reklam yerleri turu (EkranTuruReklamYer.cs) "yüklü" hâlini ReklamZorla ile çizer. Cihazda bu dal yok.
+            get { return EkranTuru.Acik && EkranTuru.ReklamZorla; }
 #endif
         }
 
