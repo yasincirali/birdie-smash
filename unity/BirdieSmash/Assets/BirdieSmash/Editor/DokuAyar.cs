@@ -31,7 +31,7 @@ namespace BirdieSmash.EditorTools
     public class DokuAyar : AssetPostprocessor
     {
         public override int GetPostprocessOrder() { return 100; }   // KarakterImport (0) tür/sRGB'yi yazdıktan sonra
-        public override uint GetVersion() { return 12; }            // değişince Unity dokuları yeniden içe aktarır (7 yüz ürünlerinde kullanıldı)
+        public override uint GetVersion() { return 13; }            // değişince Unity dokuları yeniden içe aktarır (7 yüz ürünlerinde kullanıldı)
 
         public struct Hedef { public string sinif; public TextureImporterFormat bicim; public int boy; public bool mip; public FilterMode suzme; public int aniso; public bool npotYok; public bool sikistirmasiz; }
 
@@ -68,6 +68,9 @@ namespace BirdieSmash.EditorTools
                 if (ad.StartsWith("forma_")) return new Hedef { sinif = "karakter", bicim = TextureImporterFormat.ASTC_6x6, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 2 };
                 return new Hedef { sinif = "karakter", bicim = TextureImporterFormat.ASTC_6x6, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
             }
+            // 2026-12-24 efekt atlası (tüy, konfeti, toz kareleri + fırça çizimleri; R ton, G aşınma eşiği): tek 1024 doku, ~0,9 MB. Figürler gibi
+            // uzakta küçüldüğü için mip açık; ince çizgi 6×6 blokta kırıldığı için 5×5.
+            if (p.Contains("Resources/efekt/")) return new Hedef { sinif = "efekt", bicim = TextureImporterFormat.ASTC_5x5, boy = 1024, mip = true, suzme = FilterMode.Trilinear, aniso = 1 };
             // açılış tüy topu (4×4 kare): perde topu küçük de çizildiği için mip açık (küçültmede pırıltı yok).
             // 2026-11-21 (boyut): şerit 1200×1196 idi; iOS build raporunda 7,3 MB = sıkıştırılmamış RGBA32 + mip (Denetle "ASTC_4x4
             // ~1,8 MB" diyordu, build'e ASTC girmedi; en olası neden 2'nin kuvveti olmayan, blok boyuna bölünmeyen boy, sonraki build raporu doğrular). Şerit 1024² (256² kare),
@@ -101,7 +104,7 @@ namespace BirdieSmash.EditorTools
             if (ti.anisoLevel != h.aniso && h.aniso > 0) { ti.anisoLevel = h.aniso; d = true; }
             if (ti.maxTextureSize > h.boy) { ti.maxTextureSize = h.boy; d = true; }
             if (h.npotYok && ti.npotScale != TextureImporterNPOTScale.None) { ti.npotScale = TextureImporterNPOTScale.None; d = true; }
-            if ((h.sinif == "arayuz" || h.sinif == "illustrasyon") && ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; d = true; }
+            if ((h.sinif == "arayuz" || h.sinif == "illustrasyon" || h.sinif == "efekt") && ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; d = true; }
             if (h.sikistirmasiz && ti.textureCompression != TextureImporterCompression.Uncompressed) { ti.textureCompression = TextureImporterCompression.Uncompressed; d = true; }
             foreach (var plat in new[] { "iPhone", "Android" })
             {
