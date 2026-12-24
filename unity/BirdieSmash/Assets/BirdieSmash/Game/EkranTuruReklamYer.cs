@@ -4,6 +4,7 @@
 //     yüklü değil. CI'da AdMob yok: "yüklü" hâli ReklamZorla ile çizilir (ReklamSdk.OdulluHazir yalnız editör/CI'da buna bakar).
 //   · Kareler: Dükkân (Bedava Tüy + hedef satırında Eksiği tamamla), Dolap'ta hedef düğmesi (Eksiği tamamla), seviye anı (Sv ödülünü
 //     katla), Seviye yolu (bekleyen katlama), Profil › Koleksiyon (Ödülü katla). Yüklü değilken aynı sayfalar düğmesiz olmalı.
+//   · Ayarlar sayfasının dibi (Uygunsuz reklamı bildir satırı, kendi PR'ında; deneme dalında birlikte çekilir).
 //   · Beş boyda maç sonu kartı: kazanılan maç ve küçük ödüllü kayıp (teklif kendi satırında mı, teselli +20 mi).
 //   · 390×845'te en uzun dil Malayca ve ×2 yazı. Her karede UiKok.TasmaDenetimi; sonda "reklam yerleri özet · N kare · M sorun".
 // Örnek durum kaydedilmez: ekonomi, hedef, reklam ve katlama kayıtları turun sonunda eski hâline döner.
@@ -22,6 +23,12 @@ namespace BirdieSmash.Game
             yield return Cek(ad); int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); ryKare++; if (n > 0) { rySorun++; rySorunlu.Append(" " + ad + ":" + n); }
         }
 
+        static void RyDibe(UiKok ui)
+        {
+            var k = ui.KokEleman; if (k == null) return; UnityEngine.UIElements.ScrollView son = null;
+            k.Query<UnityEngine.UIElements.ScrollView>().ForEach(sv => { if (sv.resolvedStyle.display != UnityEngine.UIElements.DisplayStyle.None && sv.worldBound.height > 100) son = sv; });
+            if (son != null) son.scrollOffset = new Vector2(0, 99999);
+        }
         IEnumerator ReklamYerTuru()
         {
             var ui = root != null ? root.ui : null; if (ui == null) { rap.AppendLine("reklam yerleri: menü yok"); yield break; }
@@ -62,6 +69,8 @@ namespace BirdieSmash.Game
                         ui.SeviyeYoluAc(); yield return Bekle(30); yield return RyCek(ui, on + "seviye_yolu"); ui.Geri(); yield return Bekle(10);
                         ui.SekmeAc(Sekme.Profil); yield return Bekle(10); ui.ProfilKaydir("koleksiyon-kart"); yield return Bekle(14); yield return RyCek(ui, on + "koleksiyon");
                         ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+                        // Ayarlar'ın dibi: "Uygunsuz reklamı bildir" satırı (Apple 2.5.18; ayrı PR, deneme dalında birlikte)
+                        if (yuklu) { ui.AyarlarAc(); yield return Bekle(20); RyDibe(ui); yield return Bekle(6); yield return RyCek(ui, on + "ayarlar_dip"); ui.Geri(); yield return Bekle(10); }
                     }
                 }
             }
