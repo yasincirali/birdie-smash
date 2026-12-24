@@ -192,8 +192,8 @@ namespace BirdieSmash.Game
             {
                 ReklamBildir();
                 var al = rb != null ? rb.Q<Label>(className: "dugme-alt") : null;
-                if (al != null) al.text = L.T("Adres kopyalandı: {0}", DESTEK_POSTA);
-            }, null, DESTEK_POSTA);
+                if (al != null) al.text = L.T("Adres kopyalandı: {0}", DESTEK_POSTA_YAZI);
+            }, null, DESTEK_POSTA_YAZI);
             c.Add(rb);
             // 2026-12-14 oyun içi ölçüm (Game/OlcumUnity): oyuncu istatistik paylaşımını kapatabilir; kapalıyken hiçbir olay tutulmaz.
             c.Add(ListeGrup(AnahtarSatir(L.T("Oyun istatistiklerini paylaş"), OlcumUnity.AyarAcik, () => OlcumUnity.AyarDegistir(!OlcumUnity.AyarAcik), L.T("Anonim oyun verisi, oyunu iyileştirmeye yardım eder"))));
@@ -237,6 +237,8 @@ namespace BirdieSmash.Game
             "Kuşbakışına yakın: topun ineceği yer ve çizgiler en net" };
 
         public const string DESTEK_POSTA = "support@murphysoft.app";   // destek sayfasındaki adres (murphysoft.app/birdie-smash/destek)
+        // Ekranda gösterilen hâli: @'tan sonra görünmez kırılma yeri (U+200B); 320 pt ve ×2 yazıda adres sözcük ortasından bölünmesin (tur r1019).
+        public const string DESTEK_POSTA_YAZI = "support@\u200Bmurphysoft.app";
         public static string ReklamBildirMetni()
         {
             return L.T("Uygunsuz bir reklam gördüm.") + "\n\n" + L.T("Reklam ne gösteriyordu:") + "\n\n" + L.T("Ne zaman gördüm (yaklaşık saat):") + "\n\n"
