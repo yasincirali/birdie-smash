@@ -19,6 +19,7 @@ namespace BirdieSmash.Game
         static readonly VertexAttributeDescriptor[] KOSE = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4) };
         const MeshUpdateFlags HIZLI = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
         public static string Durum = "?";   // ekran turu raporu: atlas ve gölgelendirici bulundu mu
+        public int Dortgen { get { return kume.Dortgen; } }   // ekran turu raporu: o an çizilen dörtgen sayısı
         LineRenderer kosu, erisim, hedefKenar; Transform kosuNokta, hedefBant; Material hedefM;
 
         public static Fx Build(Transform root, Camera cam)

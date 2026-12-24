@@ -61,7 +61,32 @@ namespace BirdieSmash.Game
                 }
                 root.AnaMenu(); yield return Bekle(10);
             }
+            Ayar.saha = saha0; yield return EfektBoylari(); yield return DalgaTuru();
             Ayar.saha = saha0; Ayar.GORUNUM["kaplama"] = kp0; Ayar.gear.eko.xp = xp0; GameRoot.TurTohum = 0;
+        }
+
+        // Bütün ekran boylarında üç an (benim smacım, rakibin smacı, topun yere düşüşü), sonra "Hareketi azalt" ve en düşük kalite basamağı.
+        // Yalnız iki kare yazılır (efSec): boy_<en>x<boy>_<ad>_kNN.jpg. Klip olmadığı için iş akışı bunları videoya çevirmez.
+        static readonly int[][] EF_BOY = { new[] { 320, 568 }, new[] { 375, 667 }, new[] { 375, 812 }, new[] { 390, 844 }, new[] { 393, 852 }, new[] { 402, 874 }, new[] { 430, 932 }, new[] { 440, 956 }, new[] { 744, 1133 }, new[] { 768, 1024 }, new[] { 820, 1180 }, new[] { 1024, 1366 }, new[] { 390, 845 } };
+        static readonly string[] EF_BOYAD = { "smac", "rakip_smac", "rakip_sayi" };
+        int[] efSec;
+        IEnumerator EfektBoylari()
+        {
+            Ayar.kariyerModu = false; Ayar.antrenman = true; root.SahaDegisti(); root.StartMatch(false, false, false); root.GirisAtla(); botAcik = false; yield return Bekle(60);
+            var bas = typeof(Kalite).GetProperty("Basamak").GetSetMethod(true); int b0 = Kalite.Basamak; bool r0 = Ayar.reduce;
+            for (int i = 0; i < EF_BOY.Length + 2; i++)
+            {
+                bool azalt = i == EF_BOY.Length, dusuk = i == EF_BOY.Length + 1; if (i < EF_BOY.Length) yield return Boyut(EF_BOY[i][0], EF_BOY[i][1]); else yield return Boyut(780, 1690);
+                Ayar.reduce = azalt; string on = azalt ? "azalt_" : dusuk ? "dusuk_" : "boy_" + EF_BOY[i][0] + "x" + EF_BOY[i][1] + "_";
+                foreach (var d in EF_SALON)
+                {
+                    if (System.Array.IndexOf(EF_BOYAD, d.ad) < 0) continue; if (dusuk) bas.Invoke(null, new object[] { 0 });
+                    bool yer = d.yer; efSec = yer ? new[] { 10, 24 } : d.op != null ? new[] { 10, 14 } : new[] { 17, 21 }; efD = new EfDeneme { ad = d.ad, besle = d.besle, op = d.op, sw = d.sw, yer = d.yer, kare = efSec[1] + 1 };
+                    efAd = on + d.ad; adim = efAd; efKare = 0; yield return EfektVurus(false); rap.AppendLine(efAd + " · dörtgen " + root.fx.Dortgen + " · basamak " + Kalite.Basamak);
+                }
+                efSec = null; Time.captureDeltaTime = 0; SabitDt = 0; HudDt = 0; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            }
+            bas.Invoke(null, new object[] { b0 }); Ayar.reduce = r0; root.AnaMenu(); yield return Boyut(390, 845); yield return Bekle(10);
         }
 
         static void EfUcur(Match M, string kim, string tur, float hx, float hy, float hz, float tx, float ty, bool aci, float v)
@@ -130,7 +155,8 @@ namespace BirdieSmash.Game
 
         IEnumerator EfektKare(Match M, bool plaka)
         {
-            yield return new WaitForEndOfFrame(); string no = "_" + efKare.ToString("000") + ".jpg"; var c = root.cam; int W = Screen.width, H = Screen.height;
+            if (efSec != null && System.Array.IndexOf(efSec, efKare) < 0) { efKare++; yield break; }
+            yield return new WaitForEndOfFrame(); string no = efSec != null ? "_k" + efKare.ToString("00") + ".jpg" : "_" + efKare.ToString("000") + ".jpg"; var c = root.cam; int W = Screen.width, H = Screen.height;
             var t = new Texture2D(W, H, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, W, H), 0, 0); t.Apply(); File.WriteAllBytes(Path.Combine(dir, "ef_" + efAd + no), t.EncodeToJPG(93));
             var m = c.projectionMatrix * c.worldToCameraMatrix; var K = CultureInfo.InvariantCulture; var sb = efMeta; sb.Append(efAd).Append(' ').Append(efKare);
             for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) sb.Append(' ').Append(m[i, j].ToString("G7", K));
