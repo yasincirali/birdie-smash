@@ -79,3 +79,15 @@ python3 -I tool/karakter/sprint/mimik.py <işlenmemiş oyuncak.fbx> oyuncak_govd
   yerinde kalır, nokta yalnız kaymayı taşır.
   Mimik çerçevesinin merkezi Unity'de bas__isaret kökeninde değil; Aksesuar'ın Unity karelerinden ayarlı GOZ/AGIZ değerlerinden çözüldü
   (Blender (0, -.021, .873)), ekran turu `mimik_*_nokta_*` karelerinde noktalarda kırmızı küre var.
+
+## Koltuk altı ve sırt dikişi (2026-12-24, yasin: "Altısını da hazırla")
+
+```bash
+python3 -I tool/karakter/sprint/kol_dikis.py <MODEL.fbx> /tmp/sp/MODEL.fbx /tmp/sp/kol_dikis.json   # Sprint, kadın, Uzun, Güçlü; en son adım
+```
+- **Turuncu parça:** kolluğun içindeki kol derisi, kol kalkınca kumaşı delip çıkıyordu. Görünmeyen deri ve gömlek ucu silinir; gömlek ve kolluğun ağzı omuz
+  fitilinin altında birleşir.
+- **Tırtık:** gövde ağında eski sırt dikişinden kalmış iki kırıntı yeni biyenin yanından çıkıyor, kumaş da biyeden ayrı ağırlık taşıyordu. Kırıntının yüzleri
+  silinir, kumaş biyenin altında biyenin ağırlığını alır, yarık koyu üçgenlerle kapanır.
+- Dosya Blender'dan geçmez: klipler, kemikler, şekil anahtarları ve diğer ağlar bayt bayt aynı kalır. Gövde FBX'ini yazan başka bir iş (yüz, ağız, göz) bundan sonra
+  girerse betik onun çıktısında yeniden çalışabilir; aynı dosyada iki kez çalıştırılmaz.
