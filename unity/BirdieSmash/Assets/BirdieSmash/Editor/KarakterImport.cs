@@ -51,7 +51,8 @@ namespace BirdieSmash.EditorTools
         // 42 (2026-12-24): kedi.fbx yenilendi, yanak tutamları kısa ve kürk renginde.
         // 45 (2026-12-24): kedi, panda, robot, tavsan.fbx: boyun yakayı doldurur (43 anatomi, 44 yüz).
         // 46 (2026-12-24): insan bedenlerinin FBX'i kol_dikis.py'den geçti (koltuk altı ve sırt dikişi).
-        public override uint GetVersion() { return 46; }
+        // 47 (2026-12-24): Güçlü ve Uzun yüzü: kırpma zamanı (goz_insan), saç kenarı (sac_sakak), yuvarlak yanak şişirme (yanak_sis).
+        public override uint GetVersion() { return 47; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
