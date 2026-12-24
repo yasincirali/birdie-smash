@@ -1,7 +1,7 @@
 // Ekran turu: yeni isteğe bağlı reklam yerleri (2026-12-24, yasin: "Hepsini hazırla", "Maks reklam gösterimi ama oyuncuyu da
 // rahatsız etmeyecek şekilde"; rapor https://claude.ai/artifact/SuP7YpdtdkZeqRhCQ5XnQH). `ekran/kisa-reklamyer-*` dalı → `-bskip reklamyer`.
 //   · On üç boy (EkranTuruMenu ile aynı tablo, güvenli alanlarıyla), iki oyuncu (yeni: Sv 4; ileri: Sv 27, Şampiyon yolu), reklam yüklü ve
-//     yüklü değil. CI'da AdMob yok: "yüklü" hâli ReklamZorla ile çizilir (ReklamSdk.OdulluHazir yalnız editör/CI'da buna bakar).
+//     yüklü değil. CI'da AdMob yok: "yüklü" hâli ReklamHazirTest ile taklit edilir (ReklamSdk.OdulluHazir yalnız editör/CI'da buna bakar); teklif kuralları gerçek.
 //   · Kareler: Dükkân (Bedava Tüy + hedef satırında Eksiği tamamla), Dolap'ta hedef düğmesi (Eksiği tamamla), seviye anı (Sv ödülünü
 //     katla), Seviye yolu (bekleyen katlama), Profil › Koleksiyon (Ödülü katla). Yüklü değilken aynı sayfalar düğmesiz olmalı.
 //   · Ayarlar sayfasının dibi (Uygunsuz reklamı bildir satırı, kendi PR'ında; deneme dalında birlikte çekilir).
@@ -60,7 +60,7 @@ namespace BirdieSmash.Game
                     foreach (bool yuklu in new[] { true, false })
                     {
                         string on = "ry_" + durum + "_" + bw + "x" + bh + (yuklu ? "_" : "_yok_");
-                        ReklamZorla = yuklu; PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SV_ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SET_ANAHTAR);
+                        ReklamHazirTest = yuklu; PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SV_ANAHTAR); PlayerPrefs.DeleteKey(ReklamKatla.SET_ANAHTAR);
                         if (hi != null) { Ayar.HedefYaz(hk, hi); g.eko.tuy = Mathf.Max(0, hf - 100); }
                         ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
                         ui.DukkanAc(); yield return Bekle(25); yield return RyCek(ui, on + "dukkan"); ui.Geri(); yield return Bekle(10);
@@ -76,7 +76,7 @@ namespace BirdieSmash.Game
                 }
             }
             // en uzun dil ve ×2 yazı, 390×845, ileri oyuncu, reklam yüklü
-            Guvenli.ust = 0; Guvenli.alt = 0; yield return Boyut(390, 845); ReklamZorla = true;
+            Guvenli.ust = 0; Guvenli.alt = 0; yield return Boyut(390, 845); ReklamHazirTest = true;
             foreach (var hal in new[] { "ms", "x2" })
             {
                 Ayar.dil = hal == "ms" ? "ms" : "en"; Ayar.yaziTest = hal == "x2" ? 2 : 0; string on = "ry_" + hal + "_";
@@ -90,24 +90,25 @@ namespace BirdieSmash.Game
                 ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); Ayar.yaziTest = 0;
             }
             Ayar.dil = "tr"; ui.Kirlet();
-            // maç sonu kartı: kazanılan maç ve kayıp, beş boy, reklam yüklü (teklif kendi satırında mı)
-            Ayar.kariyerModu = false; Guvenli.test = true;
+            // maç sonu kartı: beş boy, reklam yüklü taklidi, teklif kuralı gerçek (OdulluReklam.Uygun)
+            Ayar.kariyerModu = false; Guvenli.test = true; ReklamHazirTest = true;
             foreach (var b in new[] { new Vector4(320, 568, 20, 0), new Vector4(390, 844, 47, 34), new Vector4(402, 874, 62, 34), new Vector4(440, 956, 62, 34), new Vector4(1024, 1366, 24, 20) })
             {
                 int bw = (int)b.x, bh = (int)b.y; Guvenli.ust = b.z; Guvenli.alt = b.w; yield return Boyut(bw, bh); if (Screen.width != bw || Screen.height != bh) continue;
-                foreach (bool kaz in new[] { true, false })
+                // üç hâl: kazanılan maç tek teklif, küçük ödüllü kayıp (teselli), Tüy'ü yükseltmeye yeten oyuncu (yükselt + teklif kendi satırında)
+                foreach (var hl in new[] { "kazandi", "kaybetti", "iki" })
                 {
-                    PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); root.StartMatch(false, false, false); botAcik = false;
+                    bool kaz = hl != "kaybetti"; g.eko.tuy = hl == "iki" ? 40071 : 300; PlayerPrefs.DeleteKey(OdulluReklam.ANAHTAR); root.StartMatch(false, false, false); botAcik = false;
                     { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 4) yield return null; }
                     var mt = root.match; mt.sc[0] = kaz ? 5 : 2; mt.sc[1] = kaz ? 2 : 5; mt.matchDone = true; mt.between = true; mt.betweenT = 1.4f; float tz = Time.realtimeSinceStartup;
                     while (root.ekran != Ekran.Bitti && Time.realtimeSinceStartup - tz < 8) yield return null;
-                    yield return Bekle(40); string ad = "ry_macsonu_" + (kaz ? "kazandi_" : "kaybetti_") + bw + "x" + bh; yield return Cek(ad); ryKare++;
-                    rap.AppendLine(ad + " · ekran " + root.ekran + " · teklif " + root.ReklamEtiket());
+                    yield return Bekle(40); string ad = "ry_macsonu_" + hl + "_" + bw + "x" + bh; yield return Cek(ad); ryKare++;
+                    rap.AppendLine(ad + " · ekran " + root.ekran + " · teklif uygun " + root.ReklamUygun(false) + " · yükselt " + root.yukseltHazir + " · " + root.ReklamEtiket());
                     root.AnaMenu(); yield return Bekle(10);
                 }
             }
             rap.AppendLine("reklam yerleri özet · " + ryKare + " kare · " + rySorun + " sorun" + (rySorun > 0 ? " ·" + rySorunlu : ""));
-            ReklamZorla = false; Guvenli.test = false; g.eko.acik.Clear(); foreach (var a in acik0) g.eko.acik.Add(a); g.eko.tuy = tuy0; g.eko.xp = xp0; Ayar.wins = w0; Ayar.ilerleme = p0; Ayar.dil = d0;
+            ReklamHazirTest = false; Guvenli.test = false; g.eko.acik.Clear(); foreach (var a in acik0) g.eko.acik.Add(a); g.eko.tuy = tuy0; g.eko.xp = xp0; Ayar.wins = w0; Ayar.ilerleme = p0; Ayar.dil = d0;
             PlayerPrefs.SetString(OdulluReklam.ANAHTAR, rek0); PlayerPrefs.SetString(ReklamKatla.SV_ANAHTAR, sv0); PlayerPrefs.SetString(ReklamKatla.SET_ANAHTAR, set0); PlayerPrefs.SetString(Hedef.ANAHTAR, hd0);
             yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
         }
