@@ -59,6 +59,7 @@ namespace BirdieSmash.Game
             bool menuHareket = !oyunda && (Basili || Time.unscaledTime - hareketSon < HAREKET_SURE || Time.unscaledTime - canliSon < HAREKET_SURE);
             int hz = EkranHz(), hedef = 60;
             if ((oyunda || menuHareket && Time.unscaledTime - menuKapaliT > MENU_KAPALI) && !Kilitli && !yuksekKapali && !dusukGuc && Isil < 2 && Basamak == 2 && tavan == 2 && hz >= 90) hedef = Mathf.Min(120, hz);
+            if (root != null && root.Sinema && Application.targetFrameRate >= 60) hedef = Application.targetFrameRate;   // 2026-12-25: tekrar ve sevinçte hız değişmez (iOS kare temposunu yeniden kurar, çekim takılır)
             if (TestHedef > 0) hedef = TestHedef;   // ekran turu titreme ölçümü (EkranTuruTitreme)
             if (Application.targetFrameRate != hedef) { Cokme.Olay("hedef kare " + Application.targetFrameRate + " → " + hedef); Application.targetFrameRate = hedef; }
             // Duraklatmada çizim yarı hızda (2026-11-07 inceleme, fikir 00:03 #4 küçültülmüş): sahne donuk ama kort, tribün ve gölge
@@ -182,9 +183,12 @@ namespace BirdieSmash.Game
         // arasında, duraklatmada ya da menüde uygulanır. Bekleyen istek varken yenisi gelirse son istek geçerli.
         int bekleyenB = -1; bool bekleyenCoz;
         bool RalliSuruyor { get { var M = root != null ? root.match : null; return root != null && root.ekran == Ekran.Oyun && !root.paused && M != null && !M.between && M.s != null; } }
+        // 2026-12-25 (yasin: sevinçte "ana plana geçerken" takılma): ralli boyunca bekletilen basamak tam maçı bitiren sayıda, yani sevinç başlarken
+        // uygulanıyordu; yakın çekimin ağır kareleri de basamağı sevincin ortasında indirebiliyordu. Tekrar ve sevinç de ralli gibi bekletir.
+        bool Mesgul { get { return RalliSuruyor || root != null && root.Sinema; } }
         void Iste(int b, bool cozunurluk)
         {
-            if (!RalliSuruyor) { Uygula(b, cozunurluk); bekleyenB = -1; return; }
+            if (!Mesgul) { Uygula(b, cozunurluk); bekleyenB = -1; return; }
             bekleyenCoz = bekleyenB >= 0 ? bekleyenCoz || cozunurluk : cozunurluk; bekleyenB = b;
         }
 
@@ -192,7 +196,7 @@ namespace BirdieSmash.Game
         {
             KareHedefi(); SonIslem.Denetle();
             if (Kilitli) return;
-            if (bekleyenB >= 0 && !RalliSuruyor) { Uygula(bekleyenB, bekleyenCoz); bekleyenB = -1; }
+            if (bekleyenB >= 0 && !Mesgul) { Uygula(bekleyenB, bekleyenCoz); bekleyenB = -1; }
             float dt = Time.unscaledDeltaTime; if (dt <= 0 || dt > .5f) return;   // arka plandan dönüş gibi tek uzun kareleri sayma
             inisBekle -= dt;
             // Yüksek hız kareleri ayrı ortalanır: menü 120 ile 60 arasında gidip gelince karışık pencere (60'ın 16,7 ms'si)
@@ -202,7 +206,7 @@ namespace BirdieSmash.Game
             // uzun kareler "bu telefon tutamıyor" sayılmaz. Perde kapalıyken (maç kuruluyor) kareler hiç sayılmaz. Menünün 120'yi
             // tutamaması maçı da oturum boyu 60'a kilitliyordu: menü kararı yalnız menüyü, bir dakikalığına etkiler; maç kararı eskisi gibi oturumluk.
             float ort;
-            if (root != null && root.HudKatman != null && root.HudKatman.PerdeKapali) { tempo.Sifirla(); tempoY.Sifirla(); return; }
+            if (root != null && (root.Sinema || root.HudKatman != null && root.HudKatman.PerdeKapali)) { tempo.Sifirla(); tempoY.Sifirla(); return; }
             if (yuksek)
             {
                 if (!tempoY.Ekle(dt, out ort)) return;
