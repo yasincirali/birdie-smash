@@ -1489,6 +1489,7 @@ namespace BirdieSmash.Game
             // 2026-11-19 (yasin: "Maçın anını kaldır"): maç sonu tekrar izleme kaldırıldı; her karedeki görünüş kaydı da gitti.
             // 2026-12-20: anlık tekrar oynarken figürler ve top kayıttan (GameRootTekrar); canlı görünüm her karede kayda geçer.
             // Patron girişinde rakip sahaya yürürken op.Show yerine yürüyüş pozu (PatronYuru).
+            ZaferCekimSec(dt);   // çekim figürlerden ÖNCE seçilir: gövde kesmeyle aynı karede yeni kameraya döner (2026-12-25)
             if (!TekrarOynat(dt))
             {
                 me.Show(match.me, match, dt); if (PatronYuruyor) PatronYuru(dt); else op.Show(match.op, match, dt);
@@ -1540,7 +1541,7 @@ namespace BirdieSmash.Game
             if (shake > .01f) { float tt = Time.unscaledTime * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
             GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); float kkay = camK; bool cekimde = false;
-            ZaferKamera(dt, ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde); UzakModel(cekimde);
+            ZaferKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SahneIsit(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde, kq.eulerAngles.y); UzakModel(cekimde);
             cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay);
         }
 
@@ -1616,7 +1617,7 @@ namespace BirdieSmash.Game
         // yan açı yerine yayın kurgusu, Core/ZaferKurgu: ana kamera → KES → Kahraman (el kamerası, alçak, önden, yürür) → KES → Portre
         // (kartın üstündeki bant, çok yavaş salınır; tur şampiyonluğunda vinçle iner). Kamera artık uçmaz: eski yol yan tribünün içinden geçiyordu.
         public bool ZaferVar { get { var M = match; return M != null && M.ogr == null && M.matchDone && M.sc[0] > M.sc[1] && (ekran == Ekran.Oyun || ekran == Ekran.Bitti); } }
-        float zaferT, zaferT2; int zaferCekim, zaferKart;   // zaferT: son sayıdan beri (sn); zaferCekim 0 ana kamera, 1 Kahraman, 2 Portre; zaferT2: çekimin başından; zaferKart: kart açılalı kaç kare
+        float zaferT, zaferT2, bittiSure; int zaferCekim;   // zaferT: son sayıdan beri (sn); zaferCekim 0 ana kamera, 1 Kahraman, 2 Portre; zaferT2: çekimin başından; bittiSure: maç sonu kartı açılalı (sn)
         public int ZaferCekimNo { get { return zaferCekim; } }
         bool ZaferSampiyon { get { var M = match; return mod == Mod.Normal && M != null && M.stil != null && KariyerVeri.Var(M.stil.kariyer) && KariyerVeri.Final(M.stil.kariyer); } }
         // ---- Online maç sonu: iki taraf da kazananın dansını izler (2026-12-01, yasin: "tüm online maç sonunda kazanan tarafın
@@ -1653,20 +1654,29 @@ namespace BirdieSmash.Game
             float k = uzunK * uzunK * (3 - 2 * uzunK); tv *= 1 - UZUN_YAKIN * k;
         }
         const float UZUN_YAKIN = .05f;
-        void ZaferKamera(float dt, ref Vector3 p, ref Quaternion q, ref float tv, ref float kay, ref bool cekimde)
+        // Çekim seçimi (2026-12-25, yasin: sevinçte "ana plana geçerken" takılma): eskiden kamerayla birlikte, figürler çizildikten sonra seçiliyordu.
+        // Sonuç: her kesmeden sonraki ilk karede gövde hâlâ eski kameraya bakıyor, sonraki karede 40–75° sıçrıyordu; portre de karttan iki kare
+        // geç geliyor, kartın koyu zemini o iki karede eski çekimin üstünde duruyordu. Artık kart, kesme ve dönüş aynı karede: maç sonu
+        // hesabının uzun karesi de kesmenin altında kalır.
+        void ZaferCekimSec(float dt)
         {
+            if (!paused) bittiSure = ekran == Ekran.Bitti ? bittiSure + dt : 0;
             bool rakip = RakipZafer;
             if (!ZaferVar && !rakip)
             {
-                if (!TekrarAktif) CourtView.YakinUc(false);   // KadrajSifirla çekim numarasını önce sıfırlayabilir: numaraya bakılmaz (r510: menüde açık kalıyordu)
-                zaferT = zaferT2 = 0; zaferCekim = 0; zaferKart = 0; me.zaferBak = null; if (op != null) op.zaferBak = null; zaferAn0 = -1; return;
+                if (!TekrarAktif && isitN == 0) CourtView.YakinUc(false);   // KadrajSifirla çekim numarasını önce sıfırlayabilir: numaraya bakılmaz (r510: menüde açık kalıyordu)
+                zaferT = zaferT2 = 0; zaferCekim = 0; me.zaferBak = null; if (op != null) op.zaferBak = null; zaferAn0 = -1; return;
             }
-            if (!paused) { zaferT += dt; zaferT2 += dt; } zaferKart = ekran == Ekran.Bitti ? zaferKart + 1 : 0;
-            // Sıra: ana kamera (son top yerde) → Kahraman → Portre. Portre kendi zaferimde kartla birlikte gelir (kart ölçülsün diye iki kare
-            // sonra), rakibinkinde IKINCI sn sonra. Hareketi azaltta Kahraman atlanır.
-            int c = zaferKart == 1 || zaferKart == 2 || zaferT < ZaferKurgu.KES && zaferKart == 0 ? zaferCekim : zaferKart > 2 || Ayar.reduce || rakip && zaferT >= ZaferKurgu.KES + ZaferKurgu.IKINCI ? 2 : 1;
-            if (c > zaferCekim) { zaferCekim = c; zaferT2 = 0; CourtView.YakinUc(true); }
-            ZaferInis(rakip); if (zaferCekim == 0) return;
+            if (!paused) { zaferT += dt; zaferT2 += dt; } bool kart = ekran == Ekran.Bitti;
+            // Sıra: ana kamera (son top yerde) → Kahraman → Portre. Portre kendi zaferimde kartla aynı karede (bandı Hud son ölçümden bilir),
+            // rakibinkinde IKINCI sn sonra. Hareketi azaltta Kahraman atlanır.
+            int c = !kart && zaferT < ZaferKurgu.KES ? zaferCekim : kart || Ayar.reduce || rakip && zaferT >= ZaferKurgu.KES + ZaferKurgu.IKINCI ? 2 : 1;
+            if (c > zaferCekim) { zaferCekim = c; zaferT2 = 0; CourtView.YakinUc(true); SirtAg.Kesme++; }
+            ZaferInis(rakip);
+        }
+        void ZaferKamera(ref Vector3 p, ref Quaternion q, ref float tv, ref float kay, ref bool cekimde)
+        {
+            bool rakip = RakipZafer; if (zaferCekim == 0 || !ZaferVar && !rakip) return;
             // Kahraman ve rakibin iki çekimi tam kadraj; kendi portrem kartın üstündeki bantta (Hud ölçer).
             bool tam = zaferCekim == 1 || rakip; float ust = tam || hud == null ? .14f : hud.zaferUst, alt = tam ? .88f : (hud != null ? hud.zaferAlt : .4f) - .02f;   // kartın üstündeki zemin geçişi ayakkabının üstüne binmesin (r510)
             TekrarKurgu.V kp, kb; ZaferKurgu.Kamera(ZaferAyak(rakip), rakip ? -1 : 1, zaferCekim, zaferT2, !rakip && ZaferSampiyon, Ayar.reduce, ust, alt, EkranOran, out kp, out kb, out tv, out kay);
