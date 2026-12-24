@@ -769,7 +769,7 @@ namespace BirdieSmash.Game
         // ölçülür (Sirt ile aynı yöntem); kalkanın arka yüzü oraya oturur, kola gömülmez ve havada durmaz. Gövde iç tarafta kaldığı
         // için ölçüye girmez (yalnız dışa doğru bileşene bakılır).
         const float KOL_OLCEK = 1.7f, KOL_BOSLUK = .05f, KOL_BILEK = .12f;
-        public static Transform Kol(Transform model, Vector3 dikey, string id)
+        public static Transform Kol(Transform model, Vector3 dikey, string id, bool solak = false)
         {
             bool yeni = SirtAg.Var(id); var h = yeni ? null : Hazir(id); if (model == null || (!yeni && (h == null || h.tur != 2))) return null;   // yeni: dokulu ağ (2026-12-23, SirtAg.Duz)
             Transform bas = null, goz = null, ust = null, on = null, el = null;
@@ -778,7 +778,7 @@ namespace BirdieSmash.Game
                 string n = t.name.ToLowerInvariant();
                 if (t.name.StartsWith("bas__")) bas = t; else if (t.name.StartsWith("goz__")) goz = t;
                 if (n.Contains("__")) continue;
-                if (ust == null && n.Contains("upperarm") && Sol(n)) ust = t;
+                if (ust == null && n.Contains("upperarm") && (solak ? Sag(n) : Sol(n))) ust = t;   // raketsiz kol
             }
             if (ust == null) return null;
             foreach (var t in ust.GetComponentsInChildren<Transform>(true))
@@ -791,7 +791,7 @@ namespace BirdieSmash.Game
             Vector3 up = dikey.normalized, eks = el.position - on.position; float L = eks.magnitude; if (L < 1e-4f) return null; eks /= L;
             Vector3 ileri = bas != null && goz != null ? Vector3.ProjectOnPlane(goz.position - bas.position, up) : Vector3.zero;
             if (ileri.sqrMagnitude < 1e-8f) ileri = Vector3.ProjectOnPlane(model.forward, up);
-            ileri.Normalize(); var sag = Vector3.Cross(up, ileri);
+            ileri.Normalize(); var sag = Vector3.Cross(up, ileri); if (solak) sag = -sag;
             Vector3 dis = Vector3.ProjectOnPlane(-sag, eks);   // sol kolun dışı = figürün solu, ön kol eksenine dik
             if (dis.sqrMagnitude < .04f) dis = Vector3.ProjectOnPlane(-ileri, eks);   // kol tam yana açıksa: arka yüz
             dis.Normalize(); var yan = Vector3.Cross(eks, dis);

@@ -207,7 +207,7 @@ namespace BirdieSmash.Game
                 Ayar.reduce = false;
                 fig = PlayerView.Build(kok, PlayerView.ModelAd(g), ben, g.forma, false, g);
                 // üç çeyrek, kameraya dönük (yön 0 = kameraya); rakip ters yana; smaçta yan duruş
-                float yon = !float.IsNaN(TestYon) ? TestYon : !ben ? -26 : p == Poz.Smac ? SMAC_YON : 26;
+                float yon = !float.IsNaN(TestYon) ? TestYon : !ben ? -26 : p == Poz.Smac ? SMAC_YON * (g.solak ? -1 : 1) : 26;   // smaçta raketli kol öndedir (solakta ayna)
                 if (!ben) { fig.ShowPoz(YER, yon, "idle", .25f); fig.AfisPoz(id, .8f, 1); }
                 else if (p == Poz.Smac)
                 {

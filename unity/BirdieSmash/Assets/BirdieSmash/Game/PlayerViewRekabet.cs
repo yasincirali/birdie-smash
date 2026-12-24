@@ -7,7 +7,7 @@
 //  - Ayak: yere basan ayak dünyada sabittir (kayma yok). Hedef yeri değişince ayak kalkar, yay çizip basar; önce ağırlık öbür
 //    ayağa geçer, iki ayak birden kalkmaz. Tepinmede kalça iniş darbesiyle çöker.
 //  - Anatomi: kollar iki kemik IK, sonra oyunun kendi korumaları (GovdeKoru, GirmeKoru, BilekAnatomi, RaketKoru); bacak %98,5
-//    boydan fazla uzamaz (kalça alçalır), baş/boyun sınırlı. Raket hep sağ elde.
+//    boydan fazla uzamaz (kalça alçalır), baş/boyun sınırlı. Hesap sağ ellidir; solakta sahne ters verilir, poz sonda aynalanır (RekabetTers).
 // Ölçüler bedene göre: L = kol boyu, H = bacak boyu; aynı duruş dört beden tipinde ve maskotlarda çalışır. Karede ayırma yok.
 using UnityEngine;
 
@@ -84,7 +84,8 @@ namespace BirdieSmash.Game
             return t;
         }
         // Dokununca seçili sevinç: atışma duruşunun üstüne, sevinç katmanının kendisiyle (süre ve ağırlık Afis'te).
-        public void RekabetSevinc(string id, float t, float w) { if (id == null || w <= .001f) return; SevincPoz(id, t, w, Ayar.reduce); GovdeKoru(w); GirmeKoru(); BilekAnatomi(); RaketKoru(id, w); SevincEsya(id, t, w, Ayar.reduce); if (rk != null && mimik != null && Aksesuar.SekilVar(mimik.yuz) && !Bekleme(id)) YuzUygula(YuzIfade.Git(rk.yuz, SEVINC_YUZ, w)); }
+        public void RekabetSevinc(string id, float t, float w) { if (id == null || w <= .001f) return; AynaAc(); RekabetSevincIc(id, t, w); AynaKapat(); }
+        void RekabetSevincIc(string id, float t, float w) { SevincPoz(id, t, w, Ayar.reduce); GovdeKoru(w); GirmeKoru(); BilekAnatomi(); RaketKoru(id, w); SevincEsya(id, t, w, Ayar.reduce); if (rk != null && mimik != null && Aksesuar.SekilVar(mimik.yuz) && !Bekleme(id)) YuzUygula(YuzIfade.Git(rk.yuz, SEVINC_YUZ, w)); }
         static readonly YuzIfade SEVINC_YUZ = new YuzIfade { gulus = .85f, kisik = .3f, ac = .35f, kasSol = .5f, kasSag = .5f };
         public void RekabetSifirla() { rk = null; }
         // Darbe: tepinmede ya da irkilmede kalçaya verilen hız (H/sn, aşağı +). Ayak: 0 sol, 1 sağ.
@@ -118,7 +119,7 @@ namespace BirdieSmash.Game
             tepeN.Clear(); tepeT.Clear(); if (kHead == null) return; float alt = transform.position.y + RekabetTepe - .2f;
             foreach (var f in GetComponentsInChildren<MeshFilter>())
             {
-                Transform t = f.transform; if (f.sharedMesh == null || kKol != null && kKol[5] != null && t.IsChildOf(kKol[5])) continue; var r = f.GetComponent<Renderer>(); if (r == null || !r.enabled) continue;
+                Transform t = f.transform; if (f.sharedMesh == null || kKol != null && kKol[5] != null && t.IsChildOf(kKol[5])) continue; var r = f.GetComponent<Renderer>(); if (r == null || !r.enabled) continue;   // sağ elin altı: raket (solakta da hiyerarşide orada)
                 var q = f.sharedMesh.bounds; Vector3 yk = t.InverseTransformDirection(Vector3.up); int ek = Mathf.Abs(yk.x) > Mathf.Abs(yk.y) ? (Mathf.Abs(yk.x) > Mathf.Abs(yk.z) ? 0 : 2) : Mathf.Abs(yk.y) > Mathf.Abs(yk.z) ? 1 : 2, a = (ek + 1) % 3, b = (ek + 2) % 3;
                 // kutunun üst yüzünün ortası ve yarı yolda dört köşesi: kubbe ve sivri şapkada kutu köşesi boş kalır
                 for (int i = 0; i < 5; i++)
@@ -148,7 +149,7 @@ namespace BirdieSmash.Game
         {
             Vector3 en = kHead != null ? new Vector3(kHead.position.x, transform.position.y + RekabetTepe, kHead.position.z) : transform.position + Vector3.up * 1.7f; float e = en.y + us * en.z;
             for (int i = 0; i < tepeSay; i++) { if (tepeT[i] == null) continue; Vector3 p = tepeT[i].TransformPoint(tepeN[i]); float v = p.y + us * p.z; if (v > e) { e = v; en = p; } }
-            RekabetTepeYer = en; if (kafa != null && kKol != null && kKol[5] != null) { Vector3 h = kKol[5].position, p = h + (kafa.position - h) * 1.27f; RekabetUc = p; p.y = Mathf.Max(p.y - .01f, kafa.position.y + .13f); if (p.y + us * p.z > e) en = p; } else RekabetUc = en; return en;   // raketi RaketAlan da sınırda tutar: payı küçük; yatık rakette çember sapın ekseninden yukarıdadır (.13)
+            RekabetTepeYer = en; if (kafa != null && kKol != null && kKol[5] != null) { Vector3 h = kKol[solak ? 2 : 5].position, p = h + (kafa.position - h) * 1.27f; RekabetUc = p; p.y = Mathf.Max(p.y - .01f, kafa.position.y + .13f); if (p.y + us * p.z > e) en = p; } else RekabetUc = en; return en;   // raketi RaketAlan da sınırda tutar: payı küçük; yatık rakette çember sapın ekseninden yukarıdadır (.13)
         }
 
         // Ekranın yan kenarına en yakın nokta (m): |x| + yn·z; kanat, balon ve raketin ucu.
@@ -160,7 +161,13 @@ namespace BirdieSmash.Game
         // Karenin pozu. d: hedef duruş; ek: duruşun kendi ritmi (Rekabet.Ritim, yaydan sonra eklenir); bak: bakılan nokta; w: katman ağırlığı.
         public void RekabetPoz(Vector3 pos, float yawDeg, Durus d, float[] ek, Vector3 bak, float dt, float ph, bool donuk, YuzIfade? tepki = null)
         {
-            pozP = -1; ShowPoz(pos, yawDeg, "idle", .25f);   // kemikler her karede boşta pozundan başlar
+            AynaGir(ref pos, ref yawDeg); AynaAc(); if (solak) { bak = Ters(bak); RekabetTers(); }
+            RekabetPozIc(pos, yawDeg, d, ek, bak, dt, ph, donuk, tepki); if (solak) RekabetTers(); AynaKapat();
+        }
+        void RekabetTers() { RekabetYakin = Ters(RekabetYakin); TopYer = Ters(TopYer); TopDurak = Ters(TopDurak); TopEksen = Ters(TopEksen); alanK = Ters(alanK); }   // sahne girdileri hesap dünyasına ve geri (PlayerViewAyna)
+        void RekabetPozIc(Vector3 pos, float yawDeg, Durus d, float[] ek, Vector3 bak, float dt, float ph, bool donuk, YuzIfade? tepki)
+        {
+            pozP = -1; ShowPozIc(pos, yawDeg, "idle", .25f);   // kemikler her karede boşta pozundan başlar
             if (anim == null || d == null) return; var hy = tepki ?? d.yuz; if (kKol == null) ZincirKur(); if (kKol == null || kBacak == null || kHip == null) return;
             for (int i = 0; i < 6; i++) if (kKol[i] == null || kBacak[i] == null) return;
             if (rk == null) { rk = new RekabetDurum(); rk.nefes = ph * 7; rk.kirpSay = .8f + Random.value * 2.5f; }
@@ -302,7 +309,7 @@ namespace BirdieSmash.Game
         static float Uzak(Vector3 a, Vector3 b, Vector3 p) { Vector3 d = b - a; return (a + d * Mathf.Clamp01(Vector3.Dot(p - a, d) / Mathf.Max(d.sqrMagnitude, 1e-6f)) - p).magnitude; }
         float RaketAcik(Vector3 e, Vector3 uc)
         {
-            var o = RekabetOteki; float m = Uzak(e, uc, o.RekabetBas + Vector3.up * .16f) - .25f; Vector3 a = o.kHip.position, b = (o.kKol[0].position + o.kKol[3].position) * .5f;
+            var o = RekabetOteki; float m = Uzak(e, uc, (solak ? Ters(o.RekabetBas) : o.RekabetBas) + Vector3.up * .16f) - .25f; Vector3 a = o.kHip.position, b = (o.kKol[0].position + o.kKol[3].position) * .5f; if (solak) { a = Ters(a); b = Ters(b); }
             for (int i = 0; i <= 3; i++) m = Mathf.Min(m, Uzak(e, uc, Vector3.Lerp(a, b, i / 3f)) - .2f); return m;
         }
         void RaketKac(Vector3 up)
@@ -454,7 +461,7 @@ namespace BirdieSmash.Game
         static readonly float[] rkKanal = new float[21];   // Aksesuar.KANAL sırası
         void YuzUygula(YuzIfade f)
         {
-            if (mimik == null) return;
+            if (mimik == null) return; f = YuzTers(f);
             // İnsan (Sprint) yüzü şekil anahtarlı: kaş, göz, ağız ve bakış ifadeyle oynar (#333). Şekil anahtarı olmayan insan yüzünde
             // yalnız kırpma ve dil. Maskotta göz ayrı bir küre: kapak yarım inebilir ve kaş takılabilir, öfke ve alay oradan okunur.
             if (Aksesuar.SekilVar(mimik.yuz))

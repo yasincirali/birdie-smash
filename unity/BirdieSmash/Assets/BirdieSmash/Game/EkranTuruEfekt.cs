@@ -20,7 +20,7 @@ namespace BirdieSmash.Game
     {
         public static float HudDt;   // > 0 ise Hud'un saati de sabit adımla akar (flaş ve sayı yazısı gerçek süresinde görünsün)
         const int EF_FX = 30, EF_FIGUR = 29; const BindingFlags EF_OZEL = BindingFlags.Instance | BindingFlags.NonPublic;
-        class EfDeneme { public string ad, besle, op; public SwipeInput sw; public int kare = 46; public bool sayi, plaka, imza, sicra, yer, file, servis, tekrar, online; }
+        class EfDeneme { public string ad, besle, op; public SwipeInput sw; public int kare = 46; public bool sayi, plaka, imza, sicra, yer, file, servis, tekrar, online, geri; }
         static SwipeInput EfSw(float dy, float hiz, float dist, float dx = 0, bool kavis = false) { return new SwipeInput { dx = dx, dy = dy, speed = hiz, dist = dist, R = 40, side = 1, curved = kavis, kavis = kavis ? 1 : 0 }; }
         static readonly EfDeneme[] EF_SALON = {
             new EfDeneme { ad = "servis", servis = true, kare = 40 },
@@ -39,30 +39,36 @@ namespace BirdieSmash.Game
             new EfDeneme { ad = "rakip_sayi", yer = true, plaka = true, kare = 60 },
             new EfDeneme { ad = "fileye", file = true, kare = 40 },
             new EfDeneme { ad = "online_smac", besle = "ust", sw = EfSw(-200, 2.3f, 24), online = true }, new EfDeneme { ad = "online_rakip", op = "paket", online = true } };
+        // Solak tur (kisa-efektsol-*): efekt topun temas noktasında, raketin olduğu yanda mı.
+        static readonly EfDeneme[] EF_SOLAK = {
+            new EfDeneme { ad = "smac", besle = "ust", sw = EfSw(-200, 2.3f, 24), sayi = true, kare = 84 },
+            new EfDeneme { ad = "backhand", besle = "duz", sw = EfSw(-150, 2.2f, 24), geri = true },
+            new EfDeneme { ad = "sicrama", besle = "ust", sw = EfSw(-200, 2.3f, 3), sayi = true, sicra = true, kare = 84, tekrar = true } };
         static readonly string[] EF_KISA = { "tamorta", "drive", "smac", "rakip_smac", "rakip_sayi" };
         readonly StringBuilder efMeta = new StringBuilder(); int efKare; EfDeneme efD; string efAd;
 
-        IEnumerator EfektTuru()
+        IEnumerator EfektTuru(bool solakTur = false)
         {
             yield return Cek("00_ilk_kare"); yield return Boyut(780, 1690);
             Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; GameRoot.TurTohum = 4242; Ayar.target = 21;
             string saha0 = Ayar.saha, kp0 = Ayar.GORUNUM["kaplama"]; int xp0 = Ayar.gear.eko.xp;
-            foreach (var grup in new[] { "salon", "neon", "isin" })
+            bool solak0 = Ayar.solak; Ayar.solak = solakTur;
+            foreach (var grup in solakTur ? new[] { "solak" } : new[] { "salon", "neon", "isin" })
             {
                 bool isin = grup == "isin"; if (isin) { Ayar.gear.eko.xp = 1000000; Ayar.GORUNUM["kaplama"] = "isin_gok"; }
-                Ayar.saha = isin ? "salon" : grup; root.SahaDegisti(); root.StartMatch(false, false, false); root.GirisAtla(); botAcik = false;
+                Ayar.saha = isin || solakTur ? "salon" : grup; root.SahaDegisti(); root.GorunumDegisti(); root.StartMatch(false, false, false); root.GirisAtla(); botAcik = false;
                 QualitySettings.antiAliasing = 0; root.cam.allowMSAA = false;   // yazılım GL'de MSAA çözmesi karenin ~%85'i; pencere iki kat boyda, küçültünce kenar yumuşar
                 yield return Bekle(60);
-                foreach (var d in EF_SALON)
+                foreach (var d in solakTur ? EF_SOLAK : EF_SALON)
                 {
-                    if (isin ? d.ad != "smac" : grup != "salon" && System.Array.IndexOf(EF_KISA, d.ad) < 0) continue;
+                    if (solakTur) { } else if (isin ? d.ad != "smac" : grup != "salon" && System.Array.IndexOf(EF_KISA, d.ad) < 0) continue;
                     efD = d; efAd = grup + "_" + d.ad; adim = efAd; efKare = 0;
-                    yield return EfektVurus(grup == "salon");
+                    yield return EfektVurus(grup == "salon" || solakTur);
                     Time.captureDeltaTime = 0; SabitDt = 0; HudDt = 0; File.WriteAllText(Path.Combine(dir, "efekt_meta.txt"), efMeta.ToString()); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
                 }
                 root.AnaMenu(); yield return Bekle(10);
             }
-            Ayar.saha = saha0; yield return EfektBoylari(); yield return DalgaTuru();
+            Ayar.saha = saha0; if (!solakTur) { yield return EfektBoylari(); yield return DalgaTuru(); } Ayar.solak = solak0; root.GorunumDegisti();
             Ayar.saha = saha0; Ayar.GORUNUM["kaplama"] = kp0; Ayar.gear.eko.xp = xp0; GameRoot.TurTohum = 0;
         }
 
@@ -119,7 +125,7 @@ namespace BirdieSmash.Game
                     default: EfUcur(M, "op", "smash", O, N - 4.4f, 2.6f, O + .3f, N + 4.4f, false, 50); break;
                 }
                 ben0 = M.me.tmN; var I = M.icpt; if (I == null || I.who != "me") { rap.AppendLine(efAd + ": oyuncunun planı yok"); yield break; }
-                M.me.x = I.x - .45f; M.me.y = I.y + (I.overhead ? .15f : .35f); basla = I.t - .1f;
+                M.me.x = I.x - (d.geri ? -.62f : .45f) * M.me.el; M.me.y = I.y + (I.overhead ? .15f : .35f); basla = I.t - .1f;
             }
             else if (d.op == "paket")
             {
@@ -140,7 +146,7 @@ namespace BirdieSmash.Game
                 if (!vurdu && d.besle != null && M.s == top && M.icpt != null && top.t >= M.icpt.t - .004f)
                 {
                     vurdu = M.SwipeShot(d.sw); if (!vurdu) { Reach R; rap.AppendLine(efAd + ": vuruş kabul edilmedi · erişim " + M.ReachInfo(out R) + " z " + top.z.ToString("F2")); break; }
-                    rap.AppendLine(efAd + ": " + M.sonTip + " · " + M.sonQ + " · z " + M.me.tmZ.ToString("F2") + " · klip " + M.me.clip);
+                    rap.AppendLine(efAd + ": " + M.sonTip + " · " + M.sonQ + " · z " + M.me.tmZ.ToString("F2") + " · klip " + M.me.clip + " · el " + M.me.el);
                 }
                 if (d.op == "paket" && !paketGitti && M.s == top && top.y < N - 3.8f && top.z < 2.8f)
                 {

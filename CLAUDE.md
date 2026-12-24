@@ -34,7 +34,7 @@ onay beklemeden yap, sonunda Türkçe özetle; push saatleri kuralı (hafta içi
 - **ML-Agents (yasin 2026-12-13):** ayrı proje `unity/BirdieEgitim` (Core kopyası `tool/mlagents/hazirla.sh`); oyunun manifest'ine
   ML-Agents/Inference **eklenmez** (yayın build'i boyutu ve açılışı). Eğitim + denge raporu `ml-egitim.yml` (`ml/**` push), rapor
   `ml-rapor` dalında; Unity'siz deneme `tool/mlagents/rapor_deneme.sh`. Ayrıntı `unity/BirdieEgitim/README.md`.
-- Karakter: `tool/karakter/` (bpy, IK rig, klipler → Unity'ye FBX: `unity/BirdieSmash/Assets/Resources/karakter/`). Raket HEP sağ elde: backhand ayrı klip, aynalama yok. Ayak işi badminton: split step, chassé, öne adım, arkaya çapraz. Renderlar
+- Karakter: `tool/karakter/` (bpy, IK rig, klipler → Unity'ye FBX: `unity/BirdieSmash/Assets/Resources/karakter/`). Klipler ve bütün poz hesabı sağ ellidir (backhand ayrı klip); solak oyuncuda biten poz en sonda kemik kemik aynalanır (`Game/PlayerViewAyna.cs`, `Athlete.el`), klip ya da model aynalanmaz. Ayak işi badminton: split step, chassé, öne adım, arkaya çapraz. Renderlar
   `/mnt/project-files/birdie-smash/` altında.
 
 - **Arayüz tasarım dili (yasin 2026-11-14):** her menü/HUD değişikliği `docs/arayuz_tasarim_dili.md`'ye uyar:

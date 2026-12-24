@@ -97,7 +97,7 @@ namespace BirdieSmash.Game
         {
             gameObject.SetActive(true); kam.enabled = true; durgun = 0; acT = Ayar.reduce ? 1 : 0; figBos = 0; salYapildi = false;
             acSure = turGosterildi ? OTURMA_SURE : ACILIS_SURE; acTur = turGosterildi ? OTURMA_ACI : 360;
-            if (!Ayar.reduce) { a = KAHRAMAN_ACI - acTur; turGosterildi = true; }
+            if (!Ayar.reduce) { a = Kahraman0 - acTur; turGosterildi = true; }
             Yenile();
         }
         // Sevinç önizlemesi (2026-11-01): id verilince figür o hareketi döngüde yapar; null = boşta. Sevinç sayfasından çıkınca silinir.
@@ -122,7 +122,7 @@ namespace BirdieSmash.Game
         public void Odak(int o, string klip = null)
         {
             o = Mathf.Clamp(o, TAM, TUTUS); if (o != TAM) hedefGec = 0;
-            if (o == TUTUS && odak != TUTUS) { a = TUTUS_ACI; v = 0; }
+            if (o == TUTUS && odak != TUTUS) { a = TUTUS_ACI * El; v = 0; }
             if (o != odak) yakin = 1; odak = o; poz = o == TUTUS ? klip : null; RaketGoster();
         }
         // 2026-11-30 inceleme (fikir 02:06 #2): Yüz yakın planında durağan pozun raketi başın üstünde, kafası ve sapı
@@ -134,26 +134,28 @@ namespace BirdieSmash.Game
         float acSure = ACILIS_SURE, acTur = 360;
         const float KAHRAMAN_ACI = -20, ACILIS_SURE = 3f, BAKIN_BEKLE = 6f, BAKIN_GENLIK = 20f, BAKIN_SURE = 4f;   // tepe hız ≈ 180°/sn açılış, ≈31°/sn salınım
         float acT = 1, figBos, salMerkezF; bool salYapildi;
+        // Raketli kol hep kameraya yakın yanda: solakta duruş açıları yan aynası (2026-12-24).
+        static float El { get { return Ayar.solak ? -1 : 1; } } static float Kahraman0 { get { return KAHRAMAN_ACI * El; } } bool figSolak;
         // 2026-12-01 inceleme (fikir 12:06 #2): Oyuncunu seç'te hazır oyuncu (ya da Rastgele) seçilince figür tek karede başka
         // biri oluyordu, hata gibi okunuyordu. Aynı 0,45 sn "yerine oturma" (−50° → −20°) bu anda da oynar: değişim "yeni oyuncum"
         // diye gelir ve figür kurulum karesini örter. Yeni eğri/ayırma yok. Hareketi azaltta yok (açı hemen kahraman açısında).
         public void Oturt()
         {
             if (Ayar.reduce) return;
-            acSure = OTURMA_SURE; acTur = OTURMA_ACI; acT = 0; a = KAHRAMAN_ACI - acTur; v = 0; figBos = 0; salYapildi = false;
+            acSure = OTURMA_SURE; acTur = OTURMA_ACI; acT = 0; a = Kahraman0 - acTur; v = 0; figBos = 0; salYapildi = false;
         }
         // Ok düğmesi / Sırt sekmesi açıyı elle koyar: açılış turu biter, o açı kalır (salınım yine o açının çevresinde).
         public void AciKoy(float x) { a = x; v = 0; acT = 1; figBos = 0; salYapildi = false; }
         void FigurBos(float dt)
         {
-            if (acT < 1) { acT = Mathf.Min(1, acT + dt / acSure); float e = acSure < ACILIS_SURE ? 1 - (1 - acT) * (1 - acT) : Mathf.SmoothStep(0, 1, acT); a = KAHRAMAN_ACI - acTur * (1 - e); if (acT >= 1) a = KAHRAMAN_ACI; return; }
+            if (acT < 1) { acT = Mathf.Min(1, acT + dt / acSure); float e = acSure < ACILIS_SURE ? 1 - (1 - acT) * (1 - acT) : Mathf.SmoothStep(0, 1, acT); a = Kahraman0 - acTur * (1 - e); if (acT >= 1) a = Kahraman0; return; }
             if (salYapildi) return;
             if (figBos <= BAKIN_BEKLE) salMerkezF = a; figBos += dt; if (figBos <= BAKIN_BEKLE) return;
             float t = (figBos - BAKIN_BEKLE) / BAKIN_SURE;
             if (t >= 1) { a = salMerkezF; salYapildi = true; return; }
             a = salMerkezF + BAKIN_GENLIK * Mathf.Sin(t * 2 * Mathf.PI);
         }
-        const float TUTUS_ACI = -35, SEVINC_ACI = -20;   // sağ el (raket) kameraya dönük, gövde 3/4
+        const float TUTUS_ACI = -35, SEVINC_ACI = -20;   // sağ el (raket) kameraya dönük, gövde 3/4 (solakta × El)
         // Ekipman ya da raket görünümü değişince figürü yeniden boya (anahtar: görünümün özeti).
         public void Yenile()
         {
@@ -161,6 +163,7 @@ namespace BirdieSmash.Game
             if (deneTip != null) g.tip = deneTip; if (deneSac != null) g.sacModel = deneSac; if (deneAyk != null) g.aykModel = deneAyk; if (deneSapka != null) g.sapka = deneSapka; if (deneYuz != null) g.yuz = deneYuz; if (deneSirt != null) g.sirt = deneSirt; if (deneKol != null) g.kol = deneKol; if (deneBel != null) g.bel = deneBel; if (deneAyak != null) g.ayak = deneAyak; if (deneBiyik != null) g.biyik = deneBiyik;
             string mdl = deneModel ?? Ayar.model, k = mdl + g.Anahtar();
             if (k == anah && fig != null) return; anah = k;
+            if (figSolak != g.solak) { figSolak = g.solak; if (fig != null) { a = -a; v = 0; acT = 1; SirtAg.Kesme++; } }   // el değişti: raketli kol yine öndedir
             if (fig != null) fig.Sil(); if (raketPivot != null) Destroy(raketPivot.gameObject);
             fig = PlayerView.Build(transform, mdl, true, g.forma, false, g); fig.transform.position = YER;
             fig.ShowStatic(YER, 0, 0);
@@ -193,7 +196,7 @@ namespace BirdieSmash.Game
             RaketGoster();   // kopyalardan sonra: kapalı renderer kopyaya da kapalı geçerdi
             OdakKemikleri();
         }
-        // Yakın plan noktaları: baş, ayaklar, sağ el kemiği, raket sapı ve kafası (PlayerView.Calibrate ile aynı ad kuralları).
+        // Yakın plan noktaları: baş, ayaklar, raketi tutan elin kemiği, raket sapı ve kafası (PlayerView.Calibrate ile aynı ad kuralları).
         void OdakKemikleri()
         {
             bBas = null; bEl = null; bParmak = null; bAyak.Clear(); bGrip = null; bTel = null; bSac = null; bGovde = null; bYuz = null; if (fig == null || fig.Model == null) return;
@@ -204,8 +207,8 @@ namespace BirdieSmash.Game
                 if (bBas == null && (n == "head" || n.EndsWith(" head"))) bBas = t;
                 if (n.Contains("foot") && !n.Contains("step") && !n.Contains("ik") && !n.Contains("roll")) bAyak.Add(t);
                 bool sag = n.EndsWith(".r") || n.EndsWith("_r") || n.Contains(" r ") || n.Contains("right");
-                if (bEl == null && sag && n.Contains("hand") && !n.Contains("ik") && !n.Contains("slot")) bEl = t;
-                if (bParmak == null && n == "middle_01_r") bParmak = t;
+                if (bEl == null && (fig.Solak ? n.EndsWith("_l") : sag) && n.Contains("hand") && !n.Contains("ik") && !n.Contains("slot")) bEl = t;
+                if (bParmak == null && n == (fig.Solak ? "middle_01_l" : "middle_01_r")) bParmak = t;
             }
             foreach (var r in fig.Model.GetComponentsInChildren<Renderer>(true)) { if (bGovde == null && PlayerView.Etiket(r.gameObject.name) == "govde") bGovde = r; if (r.gameObject.name.StartsWith("sp_yuz")) bYuz = r; }
             foreach (var r in fig.kanal[1])
@@ -554,7 +557,7 @@ namespace BirdieSmash.Game
             else { acT = 1; figBos = 0; salYapildi = false; }
             // Sevinç önizlemesi (r104: dönen vitrin hareketi yandan gösteriyordu, kollar okunmuyordu): dönüş durur, figür 3/4 öne
             // döner; sürüklenirse oyuncunun açısı kalır.
-            if (sevinc != null && !suruk && Mathf.Abs(v) <= 2) { v = 0; float fk = Mathf.DeltaAngle(a, SEVINC_ACI); a = rm ? SEVINC_ACI : a + fk * (1 - Mathf.Exp(-dt * 6)); }
+            if (sevinc != null && !suruk && Mathf.Abs(v) <= 2) { v = 0; float sa = SEVINC_ACI * El, fk = Mathf.DeltaAngle(a, sa); a = rm ? sa : a + fk * (1 - Mathf.Exp(-dt * 6)); }
             float gd = hedefGec - gec; gec = rm || Mathf.Abs(gd) < .002f ? hedefGec : gec + Mathf.Sign(gd) * Mathf.Min(Mathf.Abs(gd), dt / .6f);
             if (hedefGec == 1 && !suruk)
             {

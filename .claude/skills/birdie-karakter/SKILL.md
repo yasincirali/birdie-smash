@@ -10,7 +10,7 @@ Oyun tek HTML dosyası (`assets/game/index.html`, canvas). Karakter üç boyutlu
 sprite sheet olarak render edilir, oyuna base64 gömülür ve piksel boyama
 (tint) ile forma/raket/bant renkleri oyun içinde değişir. Üç kalıcı karar:
 
-1. **Raket HEP sağ elde** (yasin 2026-10-19). Backhand = kendi klibi
+1. **Klipler HEP sağ elle yapılır** (yasin 2026-10-19; solak 2026-12-24: biten poz `PlayerViewAyna.cs`te aynalanır, ayrı klip yok). Backhand = kendi klibi
    (`bh_over`, `bh_drive`, `bh_kill`, `bh_low`, `bh_lunge`), aynalama YOK.
    Klip seçimi oyunda `clipHand(c, hand)` + `BH` haritası; el tarafını
    `hitSide()` pozisyondan seçer (forehand noktası yetişilemiyorsa backhand).

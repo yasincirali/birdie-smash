@@ -4,7 +4,7 @@
 //     ağır çekim; dokununca geçer. Online'da yok (oyun duraklamaz; maç sonu tekrarı da yok: yasin "Önerilerin gibi ilerle").
 //  2. Patron giriş sahnesi: tur finalinde rakip sahaya yürüyerek gelir, VS kartı ve imza vuruşunun adı (Hud.PatronVsKart);
 //     ikinci kez aynı finalde kısa sürüm (yürüyüş yok), dokununca geçer. Gerçek badminton duruşu: yürüyüş "run" klibiyle hafif
-//     koşu, varışta oyunun kendi hazır duruşu (Show), raket hep sağ elde (aynalama yok).
+//     koşu, varışta oyunun kendi hazır duruşu (Show), raket oyuncunun kendi elinde (sahne aynalanmaz).
 //  3. Görsel sonuç kartı (Game/SonucKarti): paylaşılacak an maç sonunda seçilir (PaylasAn); kartın Paylaş simgesi resmi üretir.
 using System.Collections.Generic;
 using UnityEngine;
@@ -92,7 +92,7 @@ namespace BirdieSmash.Game
         {
             kurgu = null; int a = tekrar.KokNo(me.transform), b = tekrar.KokNo(op.transform), c = tekrar.KokNo(shuttle.Govde); if (a < 0 || b < 0 || c < 0) return false;
             float son = Mathf.Min(tekrarSayiT + TEKRAR_SONRA, tekrar.Son); if (tekrarVurusT - .3f < tekrar.Ilk || son - tekrarVurusT < .2f) return false;
-            kurgu = TekrarKurgu.Kur(new TekrarKurgu.Girdi { tVurus = tekrarVurusT, tSayi = tekrarSayiT, ilk = tekrar.Ilk, son = son, vurus = tekrarVurusAd, asp = EkranOran,
+            kurgu = TekrarKurgu.Kur(new TekrarKurgu.Girdi { el = me != null && me.Solak ? -1 : 1, tVurus = tekrarVurusT, tSayi = tekrarSayiT, ilk = tekrar.Ilk, son = son, vurus = tekrarVurusAd, asp = EkranOran,
                 ben = t => K(tekrar.Konum(a, t)), rakip = t => K(tekrar.Konum(b, t)), top = t => K(tekrar.Konum(c, t)), rakipAyak = AyakOku(op) });
             tekrarAd = tekrarVurusAd; return kurgu.cekim.Count > 0 && kurgu.sure > .5f;
         }

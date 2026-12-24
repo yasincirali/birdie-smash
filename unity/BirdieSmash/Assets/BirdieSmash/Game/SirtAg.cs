@@ -69,7 +69,8 @@ namespace BirdieSmash.Game
             var ad = new Dictionary<string, Transform>(); foreach (var t in model.GetComponentsInChildren<Transform>(true)) { string s = t.name.ToLowerInvariant(); if (!s.Contains("__") && !ad.ContainsKey(s)) ad[s] = t; }
             var bag = new Matrix4x4[gn + yn]; Transform x;
             for (int i = 0; i < gn; i++) { kemik[i] = i > 0 && ad.TryGetValue(SirtKalip.KEMIK[i], out x) ? x : kok; bag[i] = i > 0 ? kemik[i].worldToLocalMatrix * M0 : Matrix4x4.identity; }
-            string an = id + "|" + b.ad; Uygun u; if (!uygun.TryGetValue(an, out u) || u.ag == null) { u = new Uygun(); u.ag = Ag(k, b, u); u.ag.name = an; uygun[an] = u; }
+            var pv = model.GetComponentInParent<PlayerView>(); bool sol = pv != null && pv.Solak, cevir = sol && k.satir == 0 && k.kanat == 0 && k.tur != 3; string an = id + "|" + b.ad + (cevir ? "|ters" : sol ? "|sol" : ""); Uygun u;   // solağın kurulum duruşu ayna: bağ matrisleri ayrı, ağ paylaşılmaz. Çapraz taşınan eşya (raket çantası, saz, süpürge) da ayna: üst ucu raket omzuna değil öbür omza gelir (dokularda yazı yok)
+            if (!uygun.TryGetValue(an, out u) || u.ag == null) { u = new Uygun(); u.ag = Ag(k, b, u, cevir); u.ag.name = an; uygun[an] = u; }
             for (int i = 0; i < yn; i++)
             {
                 if (k.tur == 3) { kemik[gn + i] = ad.TryGetValue(i == 0 ? "thigh_l" : "thigh_r", out x) ? x : kemik[gn - 1]; bag[gn + i] = kemik[gn + i].worldToLocalMatrix * M0; continue; }   // etek ucu uyluğu izler: koşu ve hamlede bacak eteğin içinden çıkmaz
@@ -133,15 +134,19 @@ namespace BirdieSmash.Game
             return Kit.MeshObj("aks", kok, m, Malzeme(id), true);
         }
         internal static Vector3 V(float[] a, int i) { return new Vector3(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]); }
-        static Mesh Ag(SirtKalip k, SirtBeden b, Uygun u)
+        // Ayna eş kemik (SirtKalip.KEMIK: 1-2 köprücük, 3-4 üst kol).
+        static int Es(int i) { return i == 1 || i == 3 ? i + 1 : i == 2 || i == 4 ? i - 1 : i; }
+        static int[] TersSarim(int[] t) { t = (int[])t.Clone(); for (int i = 0; i + 2 < t.Length; i += 3) { int q = t[i + 1]; t[i + 1] = t[i + 2]; t[i + 2] = q; } return t; }
+        static Mesh Ag(SirtKalip k, SirtBeden b, Uygun u, bool cevir)
         {
             var o = k.Uydur(b, out u.dugum, out u.mentese); int n = k.n; var v = new Vector3[n]; var nr = new Vector3[n]; var uv = new Vector2[n]; var bw = new BoneWeight[n];
             for (int i = 0; i < n; i++)
             {
                 v[i] = V(o, i); nr[i] = V(k.nr, i).normalized; uv[i] = new Vector2(k.uv[i * 2], k.uv[i * 2 + 1]); int j = i * 4;
                 bw[i] = new BoneWeight { boneIndex0 = k.kemik[j], boneIndex1 = k.kemik[j + 1], boneIndex2 = k.kemik[j + 2], boneIndex3 = k.kemik[j + 3], weight0 = k.agirlik[j], weight1 = k.agirlik[j + 1], weight2 = k.agirlik[j + 2], weight3 = k.agirlik[j + 3] };
+                if (cevir) { v[i].x = -v[i].x; nr[i].x = -nr[i].x; bw[i].boneIndex0 = Es(bw[i].boneIndex0); bw[i].boneIndex1 = Es(bw[i].boneIndex1); bw[i].boneIndex2 = Es(bw[i].boneIndex2); bw[i].boneIndex3 = Es(bw[i].boneIndex3); }
             }
-            var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = k.Ucgen(b); m.boneWeights = bw; m.RecalculateTangents(); m.RecalculateBounds(); return m;
+            var m = new Mesh(); m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = cevir ? TersSarim(k.Ucgen(b)) : k.Ucgen(b); m.boneWeights = bw; m.RecalculateTangents(); m.RecalculateBounds(); return m;
         }
         // Rallide çizilen seyrek eş (üçgenlerin ~%50'si, tool/karakter/sirt/sade_denetle.py; PlayerView.UrunSade ister). Yalnız kullanılan köşeler taşınır, deri ve bağlama aynı kalır.
         static readonly Dictionary<Mesh, Mesh> uzak = new Dictionary<Mesh, Mesh>();
@@ -153,6 +158,7 @@ namespace BirdieSmash.Game
             var acik = new bool[k.n]; for (int s = 0; s < m.subMeshCount; s++) { var g = m.GetTriangles(s); for (int i = 0; i + 2 < g.Length; i += 3) if (g[i] != g[i + 1]) { acik[g[i]] = acik[g[i + 1]] = acik[g[i + 2]] = true; } }
             var no = new int[k.n]; var sec = new List<int>(); var t = new int[k.uzak.Length]; for (int i = 0; i < t.Length; i++) { int v = k.uzak[i]; if (no[v] == 0) { sec.Add(v); no[v] = sec.Count; } t[i] = no[v] - 1; }
             for (int i = 0; i + 2 < t.Length; i += 3) if (!acik[k.uzak[i]] || !acik[k.uzak[i + 1]] || !acik[k.uzak[i + 2]]) t[i + 1] = t[i + 2] = t[i];
+            if (m.name.EndsWith("|ters")) t = TersSarim(t);
             var v0 = m.vertices; var n0 = m.normals; var u0 = m.uv; var t0 = m.tangents; var b0 = m.boneWeights; if (b0.Length == 0) b0 = new BoneWeight[v0.Length]; int n = sec.Count; var v1 = new Vector3[n]; var n1 = new Vector3[n]; var u1 = new Vector2[n]; var t1 = new Vector4[n]; var b1 = new BoneWeight[n];
             for (int i = 0; i < n; i++) { int j = sec[i]; v1[i] = v0[j]; n1[i] = n0[j]; u1[i] = u0[j]; t1[i] = t0[j]; b1[i] = b0[j]; }
             u = new Mesh { name = m.name + "|uzak" }; u.vertices = v1; u.normals = n1; u.uv = u1; u.tangents = t1; if (m.bindposes.Length > 0) { u.boneWeights = b1; u.bindposes = m.bindposes; } AltAg(u, t, m.subMeshCount > 1 ? k.uzakBoyali : 0); u.RecalculateBounds(); u.UploadMeshData(true) /* bellekteki ikinci kopya bırakılır, sade ağ bir daha okunmaz */; uzak[m] = u; return u;

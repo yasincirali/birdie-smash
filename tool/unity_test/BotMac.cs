@@ -51,22 +51,23 @@ static class BotMac
     static readonly Random rng = new Random(7);
 
     // insan benzeri bot: servis türünü rastgele seçer, pencere açıkken çoğu orta, bazen sert/yavaş kaydırır
-    static void Bot(Match M, float dt, double pHit = .12)
+    static void Bot(Match M, float dt, double pHit = .12, Random z = null)
     {
-        if (M.s == null && M.server == "me" && M.wait <= 0 && !M.between && M.svPending == null && rng.NextDouble() < .05)
+        z = z ?? rng;
+        if (M.s == null && M.server == "me" && M.wait <= 0 && !M.between && M.svPending == null && z.NextDouble() < .05)
         {
-            double u = rng.NextDouble();
-            if (u < .45) M.SwipeServe((float)(rng.NextDouble() * 80 - 40), -60, .6f);          // yavaş = kısa
-            else if (u < .7) M.SwipeServe((float)(rng.NextDouble() * 40 - 20), -70, 1.6f);     // kısa ve sert = flick
-            else M.SwipeServe((float)(rng.NextDouble() * 160 - 80), -200, 1.8f);               // uzun ve hızlı = yüksek
+            double u = z.NextDouble();
+            if (u < .45) M.SwipeServe((float)(z.NextDouble() * 80 - 40), -60, .6f);          // yavaş = kısa
+            else if (u < .7) M.SwipeServe((float)(z.NextDouble() * 40 - 20), -70, 1.6f);     // kısa ve sert = flick
+            else M.SwipeServe((float)(z.NextDouble() * 160 - 80), -200, 1.8f);               // uzun ve hızlı = yüksek
         }
         Reach R;
-        if (M.ReachInfo(out R) && rng.NextDouble() < pHit)
+        if (M.ReachInfo(out R) && z.NextDouble() < pHit)
         {
-            double k = rng.NextDouble(); float sp = k < .2 ? .5f : k < .65 ? 1.2f : 2.2f;
-            M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 200 - 100), dy = rng.NextDouble() < .08 ? 120 : -(float)(80 + rng.NextDouble() * 220), speed = sp, R = 40, dist = (float)(rng.NextDouble() * 60), side = rng.NextDouble() < .5 ? -1 : 1, curved = rng.NextDouble() < .1 });
+            double k = z.NextDouble(); float sp = k < .2 ? .5f : k < .65 ? 1.2f : 2.2f;
+            M.SwipeShot(new SwipeInput { dx = (float)(z.NextDouble() * 200 - 100), dy = z.NextDouble() < .08 ? 120 : -(float)(80 + z.NextDouble() * 220), speed = sp, R = 40, dist = (float)(z.NextDouble() * 60), side = z.NextDouble() < .5 ? -1 : 1, curved = z.NextDouble() < .1 });
         }
-        if (rng.NextDouble() < .02) M.OnTouchDown();
+        if (z.NextDouble() < .02) M.OnTouchDown();
     }
 
     // Kişiye göre kaydırma hızı (2026-12-13): çarpan yok (hizK 1) iken ShotPlan eskisiyle birebir; çarpan ham hızı böler,
@@ -318,6 +319,7 @@ static class BotMac
         if (Environment.GetEnvironmentVariable("BOT_EMEKLI") != null) { Emekliler(); Koleksiyonlar(); GorevSandiklari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails; }
         if (Environment.GetEnvironmentVariable("BOT_USTALIK") != null) { Ustaliklar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız vuruş ustalığı
         if (Environment.GetEnvironmentVariable("BOT_FILE") != null) { FileVuruslari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız file vuruşu ölçümü (hızlı deneme)
+        if (Environment.GetEnvironmentVariable("BOT_SOLAK") != null) { Solaklar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız raket eli
         var clipSeen = new Dictionary<string, int>(); var serveSeen = new Dictionary<string, int>();
         int sovN = 0, nets = 0, cords = 0, points = 0, meWins = 0, maxRally = 0, hits = 0, prepEarly = 0, prepFrames = 0, jumpN = 0, opJumpN = 0, tiltBad = 0;
         float minMe = 1, minOp = 1, jumpMin = 9, opJumpMin = 9; var gaps = new List<float>(); var gapsRekor = new List<float>();
@@ -421,6 +423,7 @@ static class BotMac
         ServisSaatleri();   // 2026-11-07 inceleme: online servis saati + çekilme (Core/Uzak)
         Oturumlar();   // 2026-11-20 online oturum: selamlaşma, servis kurası, gecikme ölçümü, kopma (Core/Oturum)
         DereceliDuzeltmeler();   // 2026-12-14 kopuş kimden, toparlanma, konum bırakma, dereceli ödülü, online seviye kapısı
+        Solaklar();   // 2026-12-24 raket eli (Athlete.el, OyuncuKarti.solak)
         Ligler(); Kartlar();   // 2026-11-07 online: lig puanı (Core/Lig), oyuncu kartı (Core/OyuncuKarti)
         Sezonlar();   // 2026-12-14 lig sezonu (Core/Sezon) ve ligin iCloud seçimi (BulutKayit.LigSec)
         Koleksiyonlar(); LigAnlari();
@@ -3369,6 +3372,87 @@ static class BotMac
         var a = new LigDurum { mac = 20, kupa = 1190, taban = 700, r = 1700, rd = 60 }; bool yer = a.Yerlesti; int once = a.kupa; int f = Lig.Sonuc(a, new LigDurum { r = 1800, rd = 60 }, true);
         var an = LigAni.Kur(yer, once, a, f); if (a.kupa < 1200 || an.tur != LigAniTur.Terfi || an.kupaSonra - an.kupaOnce != f) Fail("lig anı: Lig.Sonuc terfisi " + a.kupa + " " + an.tur);
         Console.WriteLine("lig anı: yerleşme, yerleşme bitti, kupa, kademe ±, terfi; çubuk lig tabanından sonraki lige");
+    }
+
+    // 2026-12-24 raket eli (yasin: "kullandığı raket elini seçebilmeli sağlak mı solak mı"; "bu sporun doğasında ... olacak şekilde").
+    // Kapılar: (1) solağın her yan kararı (el, gövdeyi yan yana koyma, round-the-head, file klibi) sağlağın sahada aynalanmış
+    // hâline eşit; (2) maçta forehand/backhand, klip çeşidi, ralli boyu ve sayı oranı iki elde aynı (güç farkı yok); (3) kart:
+    // sağlakta tek bayt değişmez, solak döner, bilinmeyen el ve eski kart sağlak okunur; (4) bulut taşır, kayıt yokken yazmaz;
+    // (5) online: karşı telefon eli bilmese de (eski sürüm) her vuruşun yeri, hızı ve her sayı bire bir aynı.
+    static void Solaklar()
+    {
+        var F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance; var mt = typeof(Match);
+        var hs = mt.GetMethod("HitSide", F); var rth = mt.GetMethod("RthMu", F); var fk = mt.GetMethod("FileKlip", F); var M = new Match(3, new MatchOptions()); var r = new Random(5);
+        M.s = new Shuttle(); int rthN = 0, bhN = 0; float enK = 0;
+        for (int i = 0; i < 4000; i++)
+            foreach (var who in new[] { "me", "op" })
+            {
+                float ox = (float)(r.NextDouble() * Court.CW), oy = (float)(r.NextDouble() * Court.L), sx = ox + (float)(r.NextDouble() * 3 - 1.5), sy = oy + (float)(r.NextDouble() * 2 - 1), sz = (float)(.2 + r.NextDouble() * 3);
+                var sag = new Athlete { x = ox, y = oy }; var sol = new Athlete { x = Court.CW - ox, y = oy, el = -1 };
+                string h = Match.HandOfPublic(sag, who, sx, sz); if (h != Match.HandOfPublic(sol, who, Court.CW - sx, sz)) { Fail("solak: el ayna değil"); return; }
+                if (h == "back") bhN++;
+                bool a = (bool)rth.Invoke(null, new object[] { sag, who, sx, sy, sz }), b = (bool)rth.Invoke(null, new object[] { sol, who, Court.CW - sx, sy, sz }); if (a != b) { Fail("solak: round-the-head ayna değil"); return; } if (a) rthN++;
+                bool kl = r.NextDouble() < .2, lg = r.NextDouble() < .2; float it = (float)(r.NextDouble() * 1.2); var I = new Intercept { who = who, x = sx, y = sy, z = sz, t = it, side = float.NaN, overhead = sz > 1.95f, kill = kl, lunge = lg }; float ka = (float)hs.Invoke(M, new object[] { sag, who, I }); I.x = Court.CW - sx; I.side = float.NaN; float kb = (float)hs.Invoke(M, new object[] { sol, who, I });
+                enK = Math.Max(enK, Math.Abs(ka + kb));
+            }
+        if (enK > 1e-4f || rthN == 0 || bhN == 0) Fail("solak: gövdenin topa göre yanı ayna değil (" + enK + ", rth " + rthN + ", bh " + bhN + ")");
+        // Maç: 2 × 30 maç, aynı botla (vuruş kalitesi elden bağımsız): sayı oranı, ralli, backhand payı, klip çeşidi
+        var oran = new float[2]; var ral = new float[2]; var bh = new float[2]; var klip = new[] { new HashSet<string>(), new HashSet<string>() };
+        for (int e = 0; e < 2; e++)
+        {
+            int ben = 0, top = 0, hit = 0, back = 0, rl = 0; var zar = new Random(77);
+            for (int m = 0; m < 30; m++)
+            {
+                var K = new Match(500 + m, new MatchOptions { target = 11, solak = e == 1 }); if (K.me.el != (e == 1 ? -1 : 1) || K.op.el != 1) { Fail("solak: seçilen el maça geçmedi"); return; }
+                for (int g = 0; g < 60 * 60 * 12 && !K.over; g++)
+                {
+                    Bot(K, 1f / 60, .3, zar); K.Update(1f / 60); { string c; float ph; K.PickClip(K.me, true, out c, out ph); klip[e].Add(c); }
+                    foreach (var v in K.events) { if (v.kind == Ev.Point) { top++; rl += (int)v.k; if (v.who == "me") ben++; } if (v.kind == Ev.Hit && v.who == "me") { hit++; if (K.me.hand == "back") back++; } }
+                    K.events.Clear();
+                }
+            }
+            oran[e] = (float)ben / top; ral[e] = (float)rl / top; bh[e] = (float)back / hit;
+        }
+        Console.WriteLine("raket eli (sağlak / solak): kazanılan sayı %" + (oran[0] * 100).ToString("0.0") + " / %" + (oran[1] * 100).ToString("0.0") + ", ralli " + ral[0].ToString("0.0") + " / " + ral[1].ToString("0.0") + ", backhand %" + (bh[0] * 100).ToString("0") + " / %" + (bh[1] * 100).ToString("0") + ", klip " + klip[0].Count + " / " + klip[1].Count);
+        if (Math.Abs(oran[0] - oran[1]) > .07f || Math.Abs(ral[0] - ral[1]) > 3f || Math.Abs(bh[0] - bh[1]) > .08f) Fail("solak: maç sonucu iki elde farklı");
+        foreach (var x in new[] { "chasse_r", "chasse_l", "clear", "bh_low", "low", "drive", "fwd", "smash" }) if (!klip[1].Contains(x)) Fail("solak: hiç görülmeyen klip " + x);
+        // Kart
+        var kr = new OyuncuKarti { ad = "Ada", seviye = 4, model = "oyuncak" }; string sagY = kr.Yaz(); kr.solak = true; string solY = kr.Yaz(); var oku = OyuncuKarti.Oku(solY);
+        if (sagY.Contains("el=") || oku == null || !oku.solak || oku.ad != "Ada" || oku.gorunus.ContainsKey("el") || OyuncuKarti.Oku(sagY).solak) Fail("solak: kart gidiş-dönüş");
+        foreach (var x in new[] { "el=sag", "el=", "el=iki", "el=SOL", "el" }) { var k = OyuncuKarti.Oku("1|Ali|5|1|oyuncak|yok|" + x + ",ten=dogal"); if (k == null || k.solak || !k.gorunus.ContainsKey("ten")) Fail("solak: bilinmeyen el sağlak okunmalı: " + x); }
+        var eskiK = OyuncuKarti.Oku("1|Ali|5|1|oyuncak|yok|ten=dogal"); if (eskiK == null || eskiK.solak) Fail("solak: eski kart sağlak okunmalı");
+        // Bulut: solak seçim yeni cihaza gelir; kaydı olmayan bulut yerel seçimi değiştirmez
+        Func<string, string> bg = el => BulutKayit.Goruntu(k => k == "tuytop_el" ? el : k == "tuytop_ekonomi" ? "{\"tuy\":5,\"xp\":100}" : null, k => null); var ac = new Dictionary<string, string>();
+        BulutKayit.Ac(bg("sol"), (k, v) => ac[k] = v, (k, v) => { }); if (!ac.ContainsKey("tuytop_el") || ac["tuytop_el"] != "sol") Fail("solak: seçim başka cihaza taşınmadı");
+        ac.Clear(); BulutKayit.Ac(bg(null), (k, v) => ac[k] = v, (k, v) => { }); if (ac.ContainsKey("tuytop_el")) Fail("solak: kayıt yokken el yazıldı");
+        // Online: A solak; B bir kez eli bilerek (yeni sürüm), bir kez bilmeyerek (eski sürüm)
+        var iz = new[] { new List<float>(), new List<float>() }; var skor = new string[2]; float sapma = 0; int vur = 0, elFark = 0;
+        for (int e = 0; e < 2; e++)
+        {
+            var zar = new Random(91);
+            for (int m = 0; m < 4; m++)
+            {
+                var A = new Match(1900 + m, new MatchOptions { easy = m % 2 == 0, target = 7, uzak = true, uzakServis = "me", solak = true }); var B = new Match(1950 + m, new MatchOptions { easy = m % 2 == 0, target = 7, uzak = true, uzakServis = "op" });
+                B.op.el = e == 0 ? -1 : 1; A.uzak.gecikme = B.uzak.gecikme = .08f; float t = 0; var ab = new List<KeyValuePair<float, byte[]>>(); var ba = new List<KeyValuePair<float, byte[]>>(); float[] sonA = null;
+                for (int g = 0; g < 60 * 60 * 20 && !(A.over && B.over); g++)
+                {
+                    Bot(A, 1f / 60, .12, zar); Bot(B, 1f / 60, .12, zar); A.Update(1f / 60); B.Update(1f / 60); t += 1f / 60;
+                    foreach (var b in A.uzak.giden) ab.Add(new KeyValuePair<float, byte[]>(t + .08f, b)); foreach (var b in B.uzak.giden) ba.Add(new KeyValuePair<float, byte[]>(t + .08f, b)); A.uzak.giden.Clear(); B.uzak.giden.Clear();
+                    while (ab.Count > 0 && ab[0].Key <= t) { B.uzak.Al(ab[0].Value); var pk = UzakPaket.Oku(ab[0].Value); if (pk.tur == PaketTur.Vurus) sonA = new[] { pk.hx, pk.hy, pk.hz }; ab.RemoveAt(0); }   // A'nın gönderdiği vuruş
+                    while (ba.Count > 0 && ba[0].Key <= t) { A.uzak.Al(ba[0].Value); ba.RemoveAt(0); }
+                    foreach (var v in B.events)
+                    {
+                        if (v.kind == Ev.Hit && B.s != null) { iz[e].AddRange(new[] { B.s.hx, B.s.hy, B.s.hz, B.s.vx, B.s.vy, B.s.vz }); if (v.who == "op" && sonA != null) { vur++; sapma = Math.Max(sapma, Math.Abs(B.s.hx - (Court.CW - sonA[0])) + Math.Abs(B.s.hy - (Court.L - sonA[1])) + Math.Abs(B.s.hz - sonA[2])); if (e == 1 && B.op.hand != A.me.hand) elFark++; } }
+                        if (v.kind == Ev.Point) iz[e].Add(v.who == "me" ? 1 : 2);
+                    }
+                    A.events.Clear(); B.events.Clear();
+                }
+                skor[e] += A.sc[0] + "-" + A.sc[1] + "/" + B.sc[1] + "-" + B.sc[0] + " "; if (A.sc[0] != B.sc[1] || A.sc[1] != B.sc[0]) Fail("solak online: skor ayrıştı " + skor[e]);
+            }
+        }
+        bool ayni = iz[0].Count == iz[1].Count && skor[0] == skor[1]; for (int i = 0; ayni && i < iz[0].Count; i++) if (iz[0][i] != iz[1][i]) ayni = false;
+        Console.WriteLine("raket eli online: " + vur + " solak vuruşu, iki telefonda vuruş noktası farkı en çok " + sapma.ToString("0.0000") + ", eli bilen ve bilmeyen telefon " + (ayni ? "bire bir aynı" : "FARKLI") + ", skor " + skor[0].Trim() + ", eski sürümde ters el görünen vuruş %" + (200f * elFark / Math.Max(1, vur)).ToString("0"));
+        if (!ayni) Fail("solak online: eski sürüm topu ya da sayıyı farklı gördü"); if (sapma > .001f) Fail("solak online: vuruş iki telefonda farklı (" + sapma + ")");
     }
 
     // Oyuncu kartı (Core/OyuncuKarti): gidiş-dönüş; bilinmeyen kategori/öğe, uzun ve ayırıcı içeren değerler, eski sürüm düşer.
