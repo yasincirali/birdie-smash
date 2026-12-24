@@ -624,6 +624,8 @@ namespace BirdieSmash.Game
         VisualElement AniIskelet(VisualElement o, System.Action kapat, out VisualElement eylem)
         {
             o.RegisterCallback<ClickEvent>(e => { if (e.target == o) kapat(); });
+            // 2026-12-24: kaplama tam ekran; içerik uzayınca (seviye ödülünü katla düğmesi) sütun çentiğin altına giriyordu. Güvenli alan payı.
+            o.style.paddingTop = 24 + guvPay.x; o.style.paddingBottom = 24 + altBosluk;
             var sut = new VisualElement(); sut.AddToClassList("seviye-sutun"); o.Add(sut);
             var kay = Kaydirma(sut); kay.AddToClassList("seviye-kaydir");
             var ic = new VisualElement(); ic.AddToClassList("seviye-ic"); kay.Add(ic);
@@ -664,7 +666,7 @@ namespace BirdieSmash.Game
             int svTuy = Gear.SvOdulAralik(once, sv);
             if (svTuy > 0) { var or_ = new VisualElement(); or_.AddToClassList("seviye-odul"); or_.Add(Ikon(Ikonlar.Tuy, 22, ALTIN)); or_.Add(Yazi(L.T("+{0} Tüy", Sayi(svTuy)), 24, "rakam")); or_.Add(Yazi(L.T("Seviye ödülü"), 14, "soluk")); ic.Add(or_); odulSatir = or_; }
             // 2026-12-24 seviye ödülünü katla (ReklamYerleri.cs): ödül satırının altında; izlenmezse Seviye yolu'nda bekler, kaçmaz.
-            if (svTuy > 0) { VisualElement skb = null; skb = SeviyeKatlaDugme(once, () => { if (skb != null) skb.RemoveFromHierarchy(); }); if (skb != null) { skb.AddToClassList("seviye-katla"); ic.Add(skb); } }
+            if (svTuy > 0) { VisualElement skb = null; skb = SeviyeKatlaDugme(once, () => { if (skb != null) skb.RemoveFromHierarchy(); }, true); if (skb != null) { skb.AddToClassList("seviye-katla"); ic.Add(skb); } }
             // 2026-11-10 oyuncu gelişimi: her seviye bir puan; an yalnız söyler, dağıtım Gelişim sayfasında (Oyna'daki satır götürür).
             Label gy = null;
             if (sv > once && Ayar.GelisimBos > 0) { gy = Yazi(L.T("+{0} gelişim puanı", System.Math.Min(sv - once, Ayar.GelisimBos)), 14, "kalin"); gy.AddToClassList("seviye-gelisim"); ic.Add(gy); }
