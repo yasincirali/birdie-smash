@@ -1962,7 +1962,9 @@ namespace BirdieSmash.Game
             // yakından izletme kuralı, GameRoot.ZaferVar); karakter kartın içinde, başlığın altında durağan bir resim: oyunun kendi
             // "nefes" klibi (eller dizde soluklanma), eklemler klibin kendi sınırında. Yalnız uzun ekranda ve normal yazıda (SE ya da
             // büyük yazıda kart zaten sığdırılıyor); doku hazır değilse çizilmez.
-            if (!hero && !ayr && kayipPoz != null && M != null && M.sc[0] < M.sc[1] && H / W >= 2f && Ayar.YaziK <= 1.15f)
+            // 2026-12-24 (yasin: "Uygula, girsin"): reklam teklifi kendi satırını istiyorsa (başka ikincil düğme var, teklif ancak kendi
+            // satırında çıkar) resim çizilmez; iPhone 16 Pro boyunda resim teklifin yerini alıyordu (tur r1027). Teklif yoksa resim kalır.
+            if (!hero && !ayr && kayipPoz != null && M != null && M.sc[0] < M.sc[1] && H / W >= 2f && Ayar.YaziK <= 1.15f && !RekSatirIster(R, R.odul))
             {
                 float fh = 150 * s, fw = fh * Kahraman.EN / (float)Kahraman.BOY; var fr = new Rect(W / 2 - fw / 2, y, fw, fh);
                 var gk = GUI.color; GUI.color = new Color(1, 1, 1, al); GUI.DrawTexture(fr, kayipPoz, ScaleMode.ScaleToFit, true); GUI.color = gk; y += fh + 6 * s;
@@ -2446,6 +2448,8 @@ namespace BirdieSmash.Game
         }
         // Ödüllü reklam düğmesi bu kartta var mı (tek yuva kuralı: başka ikincil varsa yok). baska: kartın diğer ikincilleri.
         bool RekVar(GameRoot R, OdulSonuc od, int baska) { return (od != null || R.mod == Mod.Online) && R.mod != Mod.Dril && R.ReklamUygun(baska > 0 && !R.ReklamOncelikli); }
+        // Teklif yalnız kendi satırında çıkabiliyor mu: başka ikincil düğme var, tek yuva kuralında teklif çıkmıyor, tek başına çıkardı.
+        bool RekSatirIster(GameRoot R, OdulSonuc od) { int dig = DigerIkincil(R, od); return dig > 0 && !RekVar(R, od, dig) && RekVar(R, od, 0); }
         int DigerIkincil(GameRoot R, OdulSonuc od)
         {
             return (R.ustaDavet ? 1 : 0) + (R.hareketOneri ? 1 : 0) + (od != null && R.yukseltHazir ? 1 : 0) + (od != null && R.hedefHazir && R.hedef.gecerli ? 1 : 0)
