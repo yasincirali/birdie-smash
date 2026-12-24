@@ -59,6 +59,11 @@ namespace BirdieSmash.Game
                     float t = k / 30f; UiKok.TaniKar = t; ui.TaniKaydir(KyYol(t)); af.TaniDt = 0; af.TaniAdim(1 / 30f); yield return null; yield return new WaitForEndOfFrame(); var d = ui.KaydirmaYer() - kyTaban; for (int q = 0; q < 3; q++) if (!float.IsNaN(d[q])) kyFark = Mathf.Max(kyFark, Mathf.Abs(d[q] - d.w));
                     var tx = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; tx.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); File.WriteAllBytes(Path.Combine(dir, "kv_" + k.ToString("000") + ".jpg"), tx.EncodeToJPG(92)); Destroy(tx);
                 }
+                // süre: aynı oyuncu, kar açık; dururken ve iki yöne kaydırırken kare süresi, ana iş parçacığı ve ayrılan bellek (dört tur, sırayla)
+                af.TaniDt = -1; UiKok.TaniKar = -1; var sr = new[] { new List<float>(), new List<float>() }; long[] gc = new long[2]; var gcK = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+                for (int tur = 0; tur < 8; tur++) { int w = tur % 2; ui.TaniKaydir(0); yield return Bekle(10); for (int k = 0; k < 90; k++) { if (w == 1) ui.TaniKaydir(KyYol(k / 90f * 5.8f)); yield return null; sr[w].Add(Time.unscaledDeltaTime * 1000); if (gcK.Valid) gc[w] += gcK.LastValue; } }
+                gcK.Dispose(); for (int w = 0; w < 2; w++) { sr[w].Sort(); int n = sr[w].Count; rap.AppendLine("kaydırma süre · " + (w == 0 ? "dururken" : "kaydırırken") + " · ortanca " + sr[w][n / 2].ToString("F2") + " ms · %95 " + sr[w][n * 95 / 100].ToString("F2") + " ms · en uzun " + sr[w][n - 1].ToString("F2") + " ms · bellek " + (gc[w] / n) + " bayt/kare"); }
+                ui.TaniKaydir(0);
                 rap.AppendLine("kaydırma video · 186 kare · sahne katmanları ile kart arasında en büyük kayma farkı " + kyFark.ToString("F2")); UiKok.TaniKar = -1; ui.KarDene(false);
             }
             else rap.AppendLine("kaydırma video: pencere açılmadı");
