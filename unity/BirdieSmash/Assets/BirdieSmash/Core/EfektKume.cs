@@ -32,7 +32,7 @@ namespace BirdieSmash.Core
         public int Dortgen { get; private set; }
         public int kademe = 2;       // Kalite.Basamak: 0'da sayı yarıya iner, ikinci halka ve kesik çizilmez
         public bool azalt;           // Hareketi azalt: savrulan ve büyüyen hiçbir şey yok; yalnız yer izi söner
-        public static readonly Renk BEYAZ = new Renk(1, 1, 1), LIMON = new Renk(.788f, .933f, .294f), GOK = new Renk(.49f, .745f, 1), ALTIN = new Renk(.976f, .824f, .447f),
+        public static readonly Renk BEYAZ = new Renk(1, 1, 1), LIMON = new Renk(.788f, .933f, .294f), GOK = new Renk(.49f, .745f, 1), ACIK_GOK = new Renk(.78f, .90f, 1), ALTIN = new Renk(.976f, .824f, .447f),
             TURUNCU = new Renk(1, .54f, .24f), LILA = new Renk(.914f, .608f, 1), TOZ = new Renk(.90f, .93f, .91f);
 
         float R() { tohum ^= tohum << 13; tohum ^= tohum >> 17; tohum ^= tohum << 5; return (tohum & 0xffffff) / 16777216f; }
@@ -54,7 +54,7 @@ namespace BirdieSmash.Core
 
         // sinif: 0 yumuşak (drop, file, blok), 1 orta (clear, lift), 2 düz sert (drive, push), 3 smaç ve file önü, 4 sıçrayarak smaç. d: topun çıkış yönü (birim).
         public static int Sinif(string tur, bool buyuk, bool arka) { switch (tur) { case "smash": case "jump": case "kill": return arka ? 2 : buyuk ? 4 : 3; case "drive": case "push": return 2; case "drop": case "block": return 0; default: return 1; } }
-        public static Renk VurusRenk(int sinif, bool ben) { return sinif >= 3 ? (ben ? (sinif == 4 ? ALTIN : LIMON) : LILA) : sinif == 0 ? GOK : BEYAZ; }
+        public static Renk VurusRenk(int sinif, bool ben) { return sinif >= 3 ? (ben ? (sinif == 4 ? ALTIN : LIMON) : LILA) : sinif == 0 ? ACIK_GOK : BEYAZ; }
         static readonly float[] H0 = { .16f, .20f, .22f, .30f, .34f }, H1 = { .32f, .44f, .54f, .96f, 1.22f }, HT = { .20f, .22f, .20f, .26f, .30f };
         static readonly int[] TUYN = { 0, 1, 1, 4, 6 }, KESN = { 0, 0, 2, 3, 4 };
         public void Vurus(float x, float y, float z, float dx, float dy, float dz, int sinif, bool servis, Renk c, float bekle = 0)
@@ -90,14 +90,14 @@ namespace BirdieSmash.Core
         public void YereDus(float x, float z, float gx, float gz, bool sert, Renk c)
         {
             float l = (float)Math.Sqrt(gx * gx + gz * gz); if (l < 1e-3f) { gx = 0; gz = 1; } else { gx /= l; gz /= l; }
-            if (sert || azalt) { int i = Yeni(Tur.YerIz, x + gx * .16f, .008f, z + gz * .16f, 2.2f, sert ? .95f : .5f, 0, TOZ, sert ? .5f : .35f); p[i].nx = gx; p[i].nz = gz; p[i].ny = 0; p[i].en = sert ? .55f : .4f; }
+            if (sert || azalt) { int i = Yeni(Tur.YerIz, x + gx * .16f, .008f, z + gz * .16f, 2.2f, sert ? .95f : .5f, 0, TOZ, azalt ? (sert ? .5f : .35f) : sert ? .28f : .2f); p[i].nx = gx; p[i].nz = gz; p[i].ny = 0; p[i].en = sert ? .55f : .4f; }
             if (azalt) return;
             int h = Yeni(Tur.YerHalka, x, .010f, z, sert ? .40f : .26f, .12f, sert ? .88f : .36f, c, .85f); p[h].don = R(0, 6.283f);
             int nt = Adet(sert ? 4 : 2);
             for (int i = 0; i < nt; i++)
             {
-                float a = (i - (nt - 1) * .5f) * .75f + R(-.15f, .15f), ca = (float)Math.Cos(a), sa = (float)Math.Sin(a), yx = gx * ca - gz * sa, yz = gx * sa + gz * ca, v = R(.8f, 1.5f) * (sert ? 1.5f : .7f);
-                TozKoy(x + yx * .08f, 0, z + yz * .08f, yx * v, .15f, yz * v, R(.36f, .5f) * (sert ? 1.15f : .7f), R(.34f, .46f), .62f, TOZ);
+                float a = (i - (nt - 1) * .5f) * .62f + R(-.38f, .38f), ca = (float)Math.Cos(a), sa = (float)Math.Sin(a), yx = gx * ca - gz * sa, yz = gx * sa + gz * ca, v = R(.45f, 1.6f) * (sert ? 1.5f : .7f);
+                TozKoy(x + yx * .08f, 0, z + yz * .08f, yx * v, .15f, yz * v, R(.28f, .52f) * (sert ? 1.15f : .7f), R(.34f, .46f), .62f, TOZ);
             }
         }
         void TozKoy(float x, float y, float z, float vx, float vy, float vz, float boy, float omur, float a, Renk c)
@@ -179,7 +179,7 @@ namespace BirdieSmash.Core
                     default:
                     {   // kesik: topun yoluna uzar, eni kameraya döner; doğarken uzar, sonra kuyruğundan erir
                         float bo = (p[i].b0 + (p[i].b1 - p[i].b0) * e) * .5f, w = p[i].en * (1 - .5f * u); u0 = p[i].cesit * .25f; u1 = u0 + .25f; v1 = 1 - 896 / 1024f; v0 = 1 - 960 / 1024f; asin = u; float vx = c.px - x, vy = c.py - y, vz = c.pz - z;
-                        ax = p[i].nx * bo; ay = p[i].ny * bo; az = p[i].nz * bo; bx = vy * p[i].nz - vz * p[i].ny; by = vz * p[i].nx - vx * p[i].nz; bz = vx * p[i].ny - vy * p[i].nx; float l = (float)Math.Sqrt(bx * bx + by * by + bz * bz), vl = (float)Math.Sqrt(vx * vx + vy * vy + vz * vz); if (l < 1e-4f) l = 1; w *= Math.Min(1, l / vl * 2.4f); /* yol kameraya bakınca kısalan çizgi üçgene dönmesin */ bx *= w / l; by *= w / l; bz *= w / l; break;
+                        ax = p[i].nx * bo; ay = p[i].ny * bo; az = p[i].nz * bo; bx = vy * p[i].nz - vz * p[i].ny; by = vz * p[i].nx - vx * p[i].nz; bz = vx * p[i].ny - vy * p[i].nx; float l = (float)Math.Sqrt(bx * bx + by * by + bz * bz), vl = (float)Math.Sqrt(vx * vx + vy * vy + vz * vz); if (l < 1e-4f) l = 1; w *= Math.Min(1, l / vl * 2.4f) * Math.Min(1, .3f + vl * .06f); /* yol kameraya bakınca kısalan çizgi üçgene dönmesin */ bx *= w / l; by *= w / l; bz *= w / l; break;
                     }
                 }
                 // Gövdenin gerisi: köşeler kameradan aynı oranda uzaklaştırılır (benzeşim), ekrandaki yer ve boy değişmez.

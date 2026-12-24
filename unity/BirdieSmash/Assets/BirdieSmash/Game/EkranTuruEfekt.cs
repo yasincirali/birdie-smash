@@ -81,7 +81,7 @@ namespace BirdieSmash.Game
                 foreach (var d in EF_SALON)
                 {
                     if (System.Array.IndexOf(EF_BOYAD, d.ad) < 0) continue; if (dusuk) bas.Invoke(null, new object[] { 0 });
-                    bool yer = d.yer; efSec = yer ? new[] { 10, 24 } : d.op != null ? new[] { 10, 14 } : new[] { 17, 21 }; efD = new EfDeneme { ad = d.ad, besle = d.besle, op = d.op, sw = d.sw, yer = d.yer, kare = efSec[1] + 1 };
+                    bool yer = d.yer; efSec = yer ? new[] { 13, 30 } : d.op != null ? new[] { 11, 14 } : new[] { 18, 21 }; efD = new EfDeneme { ad = d.ad, besle = d.besle, op = d.op, sw = d.sw, yer = d.yer, kare = efSec[1] + 1 };
                     efAd = on + d.ad; adim = efAd; efKare = 0; yield return EfektVurus(false); rap.AppendLine(efAd + " · dörtgen " + root.fx.Dortgen + " · basamak " + Kalite.Basamak);
                 }
                 efSec = null; Time.captureDeltaTime = 0; SabitDt = 0; HudDt = 0; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
@@ -155,8 +155,8 @@ namespace BirdieSmash.Game
 
         IEnumerator EfektKare(Match M, bool plaka)
         {
-            if (efSec != null && System.Array.IndexOf(efSec, efKare) < 0) { efKare++; yield break; }
-            yield return new WaitForEndOfFrame(); string no = efSec != null ? "_k" + efKare.ToString("00") + ".jpg" : "_" + efKare.ToString("000") + ".jpg"; var c = root.cam; int W = Screen.width, H = Screen.height;
+            yield return new WaitForEndOfFrame(); if (efSec != null && System.Array.IndexOf(efSec, efKare) < 0) { efKare++; yield break; }   // bekleme atlanınca adım iki kareye çıkıyordu (r1029)
+            string no = efSec != null ? "_k" + efKare.ToString("00") + ".jpg" : "_" + efKare.ToString("000") + ".jpg"; var c = root.cam; int W = Screen.width, H = Screen.height;
             var t = new Texture2D(W, H, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, W, H), 0, 0); t.Apply(); File.WriteAllBytes(Path.Combine(dir, "ef_" + efAd + no), t.EncodeToJPG(93));
             var m = c.projectionMatrix * c.worldToCameraMatrix; var K = CultureInfo.InvariantCulture; var sb = efMeta; sb.Append(efAd).Append(' ').Append(efKare);
             for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) sb.Append(' ').Append(m[i, j].ToString("G7", K));
