@@ -16,7 +16,7 @@ namespace BirdieSmash.Game
     {
         IEnumerator RaketEliCift(string ad, string mdl, string tip, string sirt, string kol, string[] pozlar)
         {
-            Vector3 o = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("raketeli"); var pv = new PlayerView[2];
+            Vector3 o = Kit.W(Court.MID, Court.NET + 5f, 0); var g = new GameObject("raketeli"); var pv = new PlayerView[2];
             for (int i = 0; i < 2; i++)
             {
                 var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = tip, sirt = sirt, kol = kol, solak = i == 1 };
@@ -34,6 +34,22 @@ namespace BirdieSmash.Game
                 yield return YakinNokta("e_" + ad + "_" + q[0] + (yon > 90 ? "_arka" : ""), o + Vector3.up * 1.05f, new Vector3(0, .25f, 4.3f), 720, 560);
             }
             Destroy(g); yield return null;
+        }
+        // Karşılaştırma videosu: her vuruş yarım hızda, sağlak solda, solak sağda; oyundaki gibi arkadan. Kareler c_####.jpg (30 kare/sn).
+        int ciftNo;
+        IEnumerator RaketEliFilm(string mdl, string[] klipler)
+        {
+            Vector3 o = Kit.W(Court.MID, Court.NET + 3f, 0); var g = new GameObject("raketeli_film"); var pv = new PlayerView[2]; int w = 960, h = 720;
+            for (int i = 0; i < 2; i++) { var gor = new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), solak = i == 1 }; pv[i] = PlayerView.Build(g.transform, mdl, true, gor.forma, false, gor); }
+            var kg = new GameObject("raketeli_kamera"); var c = kg.AddComponent<Camera>(); c.CopyFrom(root.cam); c.ResetProjectionMatrix(); c.fieldOfView = 36; c.nearClipPlane = .02f; if (c.cullingMask == 0) c.cullingMask = ~(1 << 5);
+            kg.transform.position = o + new Vector3(0, 1.75f, -4.6f); kg.transform.LookAt(o + Vector3.up * 1.05f); var rt = new RenderTexture(w, h, 24); c.targetTexture = rt; c.aspect = (float)w / h; yield return null;
+            foreach (var kl in klipler)
+                for (int n = 0; n < 36; n++)
+                {
+                    float f = Mathf.Clamp01(n / 30f); for (int i = 0; i < 2; i++) pv[i].ShowPoz(o + Vector3.right * (i == 0 ? -.95f : .95f), i == 0 ? 8 : -8, kl, Mathf.Min(f, .99f)); yield return new WaitForEndOfFrame();
+                    c.Render(); RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = null; File.WriteAllBytes(Path.Combine(dir, "c_" + (ciftNo++).ToString("D4") + ".jpg"), t.EncodeToJPG(90)); Destroy(t);
+                }
+            rap.AppendLine("raket eli film " + mdl + " · " + string.Join(" ", klipler) + " · son kare " + ciftNo); c.targetTexture = null; Destroy(kg); Destroy(g); rt.Release(); Destroy(rt); yield return null;
         }
         IEnumerator RaketEliTuru()
         {
@@ -73,6 +89,7 @@ namespace BirdieSmash.Game
             // 3) bedenler yan yana (maç figürleri gizli)
             Ayar.solak = false; root.GorunumDegisti(); root.StartMatch(false, false, false); botAcik = false; root.GirisAtla(); yield return Bekle(20);
             var gizli = new List<GameObject>(); foreach (var p in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!p.hakem && p.transform.parent == root.transform) { gizli.Add(p.gameObject); p.gameObject.SetActive(false); }
+            yield return RaketEliFilm("oyuncak", new[] { "serve_bh", "clear", "smash", "bh_arka_clear", "rth", "drive", "net", "lunge", "bh_lunge" }); yield return RaketEliFilm("panda", new[] { "smash", "bh_arka_clear", "lunge" });
             yield return RaketEliCift("sprint", "oyuncak", null, null, null, new[] { "dur", "dur:0:180", "serve_bh:.4:20", "clear:.62:20", "smash:.55:20", "bh_arka_clear:.5:20", "lunge:.5:20", "bh_lunge:.5:20", "net:.5:20", "drive:.5:20", "rth:.5:20" });
             foreach (var tip in new[] { "kadin", "uzun", "guclu" }) yield return RaketEliCift(tip, "oyuncak", tip, null, null, RAKETELI_AZ);
             foreach (var m in ANATOMI_MASKOT) if (Ayar.ModelVar(m)) yield return RaketEliCift(m, m, null, null, null, RAKETELI_AZ);
