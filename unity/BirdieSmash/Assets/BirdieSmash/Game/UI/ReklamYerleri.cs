@@ -7,6 +7,10 @@
 //  - Kostüm denemesi (Dolap'ın deneme kartı): alınabilir (Tüy ile satılan) bir kozmetiği bir sonraki maçta giy (Ayar.DenemeGiy).
 //    Ayakkabı (güç verir), tip (model değiştirir) ve özel eşyalar dışında. Günde DENEME_GUNLUK.
 //  - Sezon katlama (Çevrimiçi › lig kartı): sezon sonu Tüy ödülü bir kez daha (Derece.SezonKatlaTuy).
+//  - 2026-12-24 (yasin: "Hepsini hazırla", "Maks reklam gösterimi ama oyuncuyu da rahatsız etmeyecek şekilde"; rapor
+//    https://claude.ai/artifact/SuP7YpdtdkZeqRhCQ5XnQH): Dükkân'da "Bedava Tüy" kartı (DUKKAN_TUY, günde DUKKAN_GUNLUK), hedef eşyaya
+//    az kalınca "Eksiği tamamla" (Dükkân'ın hedef satırı ve Dolap'taki hedef düğmesi, EKSIK_TUY), seviye ödülünü katlama (seviye anı
+//    ve Seviye yolu) ve set ödülünü katlama (Profil › Koleksiyon). Katlamalar Core/ReklamKatla kaydında alınana kadar bekler.
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -127,6 +131,98 @@ namespace BirdieSmash.Game
                 Derece.SezonKatlandi(); int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(t2); RekTuyUcur(once, b);
             }, yenile, OdulluReklam.Yer.Sezon), null, L.T("Sezon ödülünü bir kez daha al"), 14);
             b.style.marginTop = 6; c.Add(b);
+        }
+
+        // ---- Dükkân "Bedava Tüy" (Tüy dükkânı, paketlerin üstünde) ----
+        // Reklamsız kartıyla aynı yerleşim (dukkan-rk: yazı solda, düğme sağda, dar ekranda düğme alta sarar); ucuz reklam kutusu
+        // gibi durmasın diye ayrı renk, rozet, sayaç ve "BEDAVA" büyük yazısı yok. İzlenince Tüy cüzdan kartındaki sayıya uçar
+        // (paket alımıyla aynı yol: dukkanUcusOnce), not satırı "Reklam ödülü: +25 Tüy" der.
+        void DukkanReklamKart(VisualElement c)
+        {
+            var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun();
+            if (!YerUygun(OdulluReklam.Yer.Dukkan, d, gun)) return;
+            int t = OdulluReklam.DUKKAN_TUY;
+            var k = Kart("dukkan-kart"); k.AddToClassList("dukkan-bedava"); c.Add(k);
+            var sat = new VisualElement(); sat.AddToClassList("dukkan-rk"); k.Add(sat);
+            var ry = new VisualElement(); ry.AddToClassList("dukkan-rk-yazi"); ry.pickingMode = PickingMode.Ignore; sat.Add(ry);
+            var bs = Satir(null); bs.pickingMode = PickingMode.Ignore; bs.style.alignItems = Align.Center; ry.Add(bs);
+            bs.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); { var by = Yazi(L.T("Bedava Tüy"), 16, "kalin"); by.style.marginLeft = 4; bs.Add(by); }
+            { var a = Yazi(L.T("Kısa bir reklam izle, cüzdanına +{0} Tüy gelir. Günde {1} kez.", t, OdulluReklam.DUKKAN_GUNLUK), 12, "soluk"); a.style.whiteSpace = WhiteSpace.Normal; ry.Add(a); }
+            VisualElement b = null;
+            b = Dugme(L.T("İzle · +{0}", t), () => RekGoster(() =>
+            {
+                var d2 = GameRoot.RekDurum(); string g2 = GameRoot.RekGun(); if (d2.Dukkan(g2) >= OdulluReklam.DUKKAN_GUNLUK) return;
+                OdulluReklam.Izlendi(d2, g2, OdulluReklam.Yer.Dukkan); GameRoot.RekYaz(d2);
+                int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(t);
+                dukkanNot = L.T("Reklam ödülü: +{0} Tüy", t); dukkanAlinan = null; if (!Ayar.reduce) dukkanUcusOnce = once; gosterilenTuy = Ayar.gear.eko.tuy; ustKirli = true;
+            }, DukkanYenile, OdulluReklam.Yer.Dukkan), null, null, 15);
+            sat.Add(b);
+            Erisim.Etiket(k, L.T("Bedava Tüy") + ", " + L.T("Kısa bir reklam izle, cüzdanına +{0} Tüy gelir. Günde {1} kez.", t, OdulluReklam.DUKKAN_GUNLUK), "dugme");
+        }
+
+        // ---- "Eksiği tamamla" (hedef eşyaya EKSIK_ESIK'ten az kalınca; Dükkân'ın hedef satırı ve Dolap'ın hedef düğmesi) ----
+        // Eksik 40'tan azsa "Eksiği tamamla" (hedef hazır olur), değilse "Hedefe yaklaş": söz tutulsun. Satış dili ve geri sayım yok.
+        // ana verilirse düğme o yazıyla kurulur (Dolap: hedef kartının kendisi düğme olur, yükseklik değişmez).
+        VisualElement EksikDugme(int eksik, Action yenile, string ana = null)
+        {
+            if (!OdulluReklam.EksikYakin(eksik)) return null;
+            var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun();
+            if (!YerUygun(OdulluReklam.Yer.Eksik, d, gun)) return null;
+            int t = OdulluReklam.EKSIK_TUY;
+            VisualElement b = null;
+            b = Dugme(ana ?? (eksik <= t ? L.T("Eksiği tamamla") : L.T("Hedefe yaklaş")), () => RekGoster(() =>
+            {
+                var d2 = GameRoot.RekDurum(); string g2 = GameRoot.RekGun(); if (d2.Eksik(g2) >= OdulluReklam.EKSIK_GUNLUK) return;
+                OdulluReklam.Izlendi(d2, g2, OdulluReklam.Yer.Eksik); GameRoot.RekYaz(d2);
+                int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(t); RekTuyUcur(once, b);
+            }, yenile, OdulluReklam.Yer.Eksik), null, L.T("Reklam izle, +{0} Tüy", t), 14);
+            return b;
+        }
+
+        // ---- seviye ödülünü katla ----
+        static string SvKatlaKayit(int taban)
+        {
+            string k = PlayerPrefs.GetString(ReklamKatla.SV_ANAHTAR, ""), y = ReklamKatla.SeviyeBaslat(k, taban);
+            if (y != k) PlayerPrefs.SetString(ReklamKatla.SV_ANAHTAR, y);
+            return y;
+        }
+        // Seviye anı (taban: anın önceki seviyesi) ve Seviye yolu (taban: bugünkü seviye) çağırır. Bekleyen yoksa ya da reklam
+        // uygun değilse hiçbir şey eklemez. Bir izleme en eski bekleyen seviyenin ödülünü bir kez daha verir.
+        VisualElement SeviyeKatlaDugme(int taban, Action sonra, bool kisa = false)
+        {
+            int sv = Ayar.gear.Seviye(); string k = SvKatlaKayit(taban); int lv = ReklamKatla.SeviyeBekleyen(k, sv);
+            if (lv <= 0) return null;
+            var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun();
+            if (!YerUygun(OdulluReklam.Yer.Seviye, d, gun)) return null;
+            int t = Gear.SvOdul(lv);
+            VisualElement b = null;
+            // kisa: seviye anı (ödül satırı hemen üstünde, başlık "Ödülü katla"); Seviye yolu'nda seviyeyi söyler.
+            // 2026-12-24: seviye anında da başlık "Ödülü katla" (öteki yerlerle aynı), alt satır reklamı söyler; Seviye yolu'nda seviyeyi söyler.
+            b = Dugme(kisa ? L.T("Ödülü katla") : L.T("Sv {0} ödülünü katla", lv), () => RekGoster(() =>
+            {
+                string k2 = PlayerPrefs.GetString(ReklamKatla.SV_ANAHTAR, ""); if (ReklamKatla.SeviyeBekleyen(k2, Ayar.gear.Seviye()) != lv) return;
+                PlayerPrefs.SetString(ReklamKatla.SV_ANAHTAR, ReklamKatla.SeviyeKatlandi(k2, lv));
+                var d2 = GameRoot.RekDurum(); OdulluReklam.Izlendi(d2, GameRoot.RekGun(), OdulluReklam.Yer.Seviye); GameRoot.RekYaz(d2);
+                int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(t); RekTuyUcur(once, b);
+            }, sonra, OdulluReklam.Yer.Seviye), null, L.T("Reklam izle, +{0} Tüy", t), 14);
+            return b;
+        }
+
+        // ---- set ödülünü katla (Profil › Koleksiyon, ödülü alınmış set) ----
+        VisualElement SetKatlaDugme(string set, int tuy, Action sonra)
+        {
+            if (tuy <= 0 || ReklamKatla.SetKatlandiMi(PlayerPrefs.GetString(ReklamKatla.SET_ANAHTAR, ""), set)) return null;
+            var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun();
+            if (!YerUygun(OdulluReklam.Yer.Set, d, gun)) return null;
+            VisualElement b = null;
+            b = Dugme(L.T("Ödülü katla"), () => RekGoster(() =>
+            {
+                string k2 = PlayerPrefs.GetString(ReklamKatla.SET_ANAHTAR, ""); if (ReklamKatla.SetKatlandiMi(k2, set)) return;
+                PlayerPrefs.SetString(ReklamKatla.SET_ANAHTAR, ReklamKatla.SetKatlandi(k2, set));
+                var d2 = GameRoot.RekDurum(); OdulluReklam.Izlendi(d2, GameRoot.RekGun(), OdulluReklam.Yer.Set); GameRoot.RekYaz(d2);
+                int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(tuy); RekTuyUcur(once, b);
+            }, sonra, OdulluReklam.Yer.Set), "kucuk-dugme", L.T("Reklam izle, +{0} Tüy", tuy), 14);
+            return b;
         }
     }
 }
