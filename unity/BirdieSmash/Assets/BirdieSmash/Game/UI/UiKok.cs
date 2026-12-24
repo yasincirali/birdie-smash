@@ -416,6 +416,9 @@ namespace BirdieSmash.Game
             else if (vitrinGerek && !root.vitrin.gameObject.activeSelf) { root.vitrin.Ac(); kirli[(int)Sekme.Soyunma] = true; }   // Kapat raket görünümünü sıfırladı: gövde ona göre
             // 2026-10-26 Yayın Gecesi: Oyna'nın VS afişi yalnız Oyna görünürken çizer (Vitrin ile aynı kural).
             AfisGuncelle(s == Sekme.Oyna && tam == null && root.ekran == Ekran.Menu);
+            // 2026-12-24: rakibin forması seninkine göre değişir (Match.OpRenk), aynı maskotta gövdesi koyulur; formanı ya da modelini değiştirince
+            // Oyna ve Kariyer'deki kart resmi eski renkte kalıp sahneyle ayrışmasın.
+            string ra = Ayar.model + Ayar.FORMA; if (rakipAnah != ra) { if (rakipAnah != null) OyunSecimKirlet(); rakipAnah = ra; }
             if (tam == null && kirli[(int)s]) { KurBasla(); SekmeKur(s); KurOlc(SEKME_KOD[(int)s]); }
             if (tam == null && s != once && anim) Giris(sekmeKok[(int)s], System.Array.IndexOf(SEKME_SIRA, s) < System.Array.IndexOf(SEKME_SIRA, once));
             // portre: Dolap'ta görünüm değişince üst çubuğun avatarı da yenilensin (sekme değişiminde yoklanır)
@@ -423,7 +426,7 @@ namespace BirdieSmash.Game
             if (ustKirli) UstKur();
             RaketPopOynat();   // yuva alt sayfası kapanınca yeni raket vitrinde oturur (SoyunmaOdasi, fikir 12:06 #3)
         }
-        string portreAnah;
+        string portreAnah, rakipAnah;
         // 2026-11-21 inceleme (fikir 22:06 #2): Dolap'tan çıkış karesinde üst çubuk, Oyna kartı, Kariyer ve Profil portreyi
         // (Portre.Benim) önbellekte bulamayınca FBX figürünü aynı karede çiziyordu; vitrin kapanışı ve sekme girişiyle üst üste.
         // Dolap açıkken görünüm her değiştiğinde portre menü durgunken (son dokunuştan sonra) bir kez çizilir; çıkışta hepsi
@@ -813,7 +816,7 @@ namespace BirdieSmash.Game
             {
                 int g = KariyerVeri.Global(t, b); var st = KariyerVeri.Rakip(g); bool yen = p.Kazanildi(g); if (yen) yenilenAd.Add(st.isim);
                 var h = new VisualElement(); h.AddToClassList("toren-rakip"); h.pickingMode = PickingMode.Ignore; if (!yen) h.AddToClassList("toren-rakip--yok"); rk.Add(h);
-                var n = new VisualElement(); n.AddToClassList("toren-nokta"); n.style.backgroundColor = Kit.Hex(st.renk); n.pickingMode = PickingMode.Ignore; h.Add(n);
+                var n = new VisualElement(); n.AddToClassList("toren-nokta"); n.style.backgroundColor = PlayerView.RakipForma(st); n.pickingMode = PickingMode.Ignore; h.Add(n);
                 if (yuzler)
                 {
                     n.AddToClassList("toren-nokta--yuz"); var yi = new Image { image = yuz[b], scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore }; yi.AddToClassList("toren-yuz"); n.Add(yi);

@@ -376,7 +376,7 @@ namespace BirdieSmash.Game
             // 2026-12-02 inceleme (fikir 17:07 #6, §7 tek birincil): yer adı 38/32 iken Oyna başlığıyla (40/34) göz için yarışıyordu; 32/28.
             var rk = new VisualElement(); rk.AddToClassList("plaka-meta"); rk.pickingMode = PickingMode.Ignore; kart.Add(rk);
             var sol = new VisualElement(); sol.AddToClassList("plaka-rakip"); sol.pickingMode = PickingMode.Ignore; rk.Add(sol);
-            var nok = new VisualElement(); nok.AddToClassList("renk-nokta"); nok.AddToClassList("plaka-nokta"); nok.style.backgroundColor = Kit.Hex(st.renk); sol.Add(nok);
+            var nok = new VisualElement(); nok.AddToClassList("renk-nokta"); nok.AddToClassList("plaka-nokta"); nok.style.backgroundColor = PlayerView.RakipForma(st); sol.Add(nok);
             sol.Add(Yazi(st.isim + " · " + L.T(st.ad), 14, "plaka-rakip-yazi"));
             rk.Add(UcYildiz(p.Maske(g), 18));
             var bc = Satir("basamak-cubugu"); bc.pickingMode = PickingMode.Ignore; kart.Add(bc);

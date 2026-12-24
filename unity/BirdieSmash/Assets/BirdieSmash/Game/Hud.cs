@@ -212,7 +212,7 @@ namespace BirdieSmash.Game
         public void MacBasi()
         {
             pop[0] = pop[1] = 0; cikSor = false; cams.Clear(); hawk = null; flash = 0; floats.Clear();
-            portreBen = Portre.Benim(); portreRk = root.match != null ? Portre.Rakip(root.match.stil) : null;
+            portreBen = Portre.Benim(); portreRk = root.match != null ? Portre.RakipMac(root.match.stil) : null;
         }
         public void Pop(int i) { if (!Ayar.reduce) pop[i] = 1; }   // 2026-11-11 inceleme: hareketi azaltta skor büyümez (ralli pop'u ve nabız zaten bakıyordu); renk ve sayı kalır
         [System.NonSerialized] public int macSayisiYan = -1;
@@ -1860,7 +1860,7 @@ namespace BirdieSmash.Game
                 // 2026-12-04 (fikir 02:05 #2, r98 sonuc_13 iki halkada kişi simgesi): maç başında alınan portre o anda çizilemediyse ya da
                 // sonradan yok edildiyse, önbellekte hazır olan alınır. Hazir sürümleri çizmez: kart açılış karesine FBX render düşmez.
                 if (portreBen == null) portreBen = Portre.BenimHazir();
-                if (portreRk == null && root.match != null) portreRk = Portre.RakipHazir(root.match.stil);
+                if (portreRk == null && root.match != null) portreRk = Portre.RakipMacHazir(root.match.stil);
                 kayipPoz = Kahraman.BenimHazir(Kahraman.Poz.Kayip);   // çizmez: kart açılış karesine FBX render düşmez
             }
             overAcik = b;
