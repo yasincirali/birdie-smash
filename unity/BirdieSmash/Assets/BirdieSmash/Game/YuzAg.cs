@@ -127,10 +127,17 @@ namespace BirdieSmash.Game
             return -1;
         }
 
+        // Tüy (Tüy bıyık): Blender'da yüksek modelden pişmiş kaz tüyü, renk + normal (tool/karakter/blender/tuy.py)
+        static Material Tuy(float parlak)
+        {
+            Material x; if (malzeme.TryGetValue("tuy", out x) && x != null) return x;
+            x = Kit.LitTex(Color.white, Resources.Load<Texture2D>("karakter/yuz_tuy"), parlak); Kit.Bump(x, Resources.Load<Texture2D>("karakter/yuz_tuy_n")); x.name = "yuz_urun"; Kit.Paylas(x); malzeme["tuy"] = x; return x;
+        }
         static Material Malzeme(Mal m, Color forma, Color? sac)
         {
             if (m.tur == 0) return SacAg.Malzeme(0, sac ?? m.renk, false);
             if (m.tur == 1) return SacAg.Malzeme(1, m.renk, false);
+            if (m.tur == 5) return Tuy(m.parlak);
             var c = m.tur == 4 ? forma : m.renk; bool saydam = m.a < .999f; string k = m.tur + ColorUtility.ToHtmlStringRGB(c) + "|" + m.a.ToString("0.00") + m.parlak.ToString("0.00") + m.metal.ToString("0.00") + m.isi.ToString("0.00"); Material x;
             if (malzeme.TryGetValue(k, out x) && x != null) return x;
             c.a = m.tur == 2 ? m.a : 1; x = m.tur == 2 ? Kit.Lit(c, m.parlak) : Kit.LitTex(c, Resources.Load<Texture2D>("karakter/yuz_urun"), m.parlak); x.name = "yuz_urun"; x.SetFloat("_Metallic", m.metal * METAL);
@@ -223,7 +230,7 @@ namespace BirdieSmash.Game
             }
             var m = new Mesh(); m.SetVertices(new List<Vector3>(v)); m.SetNormals(new List<Vector3>(d.n)); m.SetUVs(0, new List<Vector2>(d.uv)); m.subMeshCount = d.t.Length;
             for (int j = 0; j < d.t.Length; j++) m.SetTriangles(d.t[j], j);
-            m.RecalculateBounds(); foreach (var x in d.mal) if (x.tur < 2) { m.RecalculateTangents(); break; }
+            m.RecalculateBounds(); foreach (var x in d.mal) if (x.tur < 2 || x.tur == 5) { m.RecalculateTangents(); break; }
             float boy = MimikBoy(b.ad); if (mimik) foreach (var k in mimikler)
             {
                 Vector3[] f = null;
