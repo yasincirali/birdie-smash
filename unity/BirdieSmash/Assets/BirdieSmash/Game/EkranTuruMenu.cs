@@ -143,6 +143,22 @@ namespace BirdieSmash.Game
             UgsAg.hal = UgsAg.Hal.Yok; UgsAg.surum++;
             ui.Geri(); yield return Bekle(10);
 
+            // Maç içi yazı çevirisi (2026-12-24, İngilizce oyunda "New ralli rekoru: 17"): Core'dan gelen bitmiş cümleler (Match.Say)
+            // L.Cumle ile her dilde; çıktı girdiyle aynıysa ya da Türkçe parça kaldıysa satır "TÜRKÇE KALDI" der.
+            string[] mcOrnek = { "Yeni ralli rekoru: 17", "Ralli 12", "Duvar uzanışı!", "Tamam: Smaç", "Doğru: Drop", "Yeni vuruş: Drop", "Görev bitti: 4/6", "Dünya sıralaman: 17" };
+            int mcKalan = 0;
+            foreach (var dl in new[] { "en", "da", "id", "ja", "ko", "ms", "th", "zh" })
+            {
+                Ayar.dil = dl;
+                foreach (var t in mcOrnek)
+                {
+                    string c = L.Cumle(t); bool kaldi = c == t || c.Contains("rekoru") || c.Contains("uzanış") || c.Contains("Tamam") || c.Contains("Doğru") || c.Contains("sıralaman");
+                    if (kaldi) mcKalan++; rap.AppendLine("maç yazısı " + dl + " · " + t + " → " + c + (kaldi ? " · TÜRKÇE KALDI" : ""));
+                }
+            }
+            rap.AppendLine("maç yazısı özet · " + mcKalan + " Türkçe kalan");
+            Ayar.dil = "tr";
+
             // geri yükle
             g.eko.acik.Clear(); foreach (var x in acik0) g.eko.acik.Add(x); g.eko.tuy = tuy0; g.eko.xp = xp0; Ayar.ilerleme = p0; Ayar.dil = d0;
             if (gel0 != null && Ayar.gelisim != null) for (int i = 0; i < gel0.Length && i < Ayar.gelisim.Length; i++) Ayar.gelisim[i] = gel0[i];
