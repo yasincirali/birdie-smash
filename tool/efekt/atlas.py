@@ -24,10 +24,8 @@ h=np.zeros((S,S));
 for a0,a1,w,r0,k in ((.25,2.55,.036,.82,.03),(2.70,4.45,.026,.83,-.03),(4.62,6.42,.040,.81,.035)): h=np.maximum(h,yay(0,w,r0,a0,a1,kay=k))
 for a0,a1,w,r0,k in ((.9,1.9,.011,.93,.0),(3.0,4.1,.010,.935,0),(5.2,6.0,.012,.93,0)): h=np.maximum(h,yay(0,w,r0,a0,a1,kay=k)*.9)
 es=.55*tel+.45*gur(S,26,8); koy(0,640,kucult(np.dstack([np.ones((S,S)),es,np.zeros((S,S)),h]),256))
-# 1: tam orta nişanı: ince tam çember + dört iç çentik
-n=yum(np.abs(R-.80)-.020,.006)
-for q in range(4):
-    a=q*np.pi/2+np.pi/4; u=X*np.cos(a)+Y*np.sin(a); v=-X*np.sin(a)+Y*np.cos(a); n=np.maximum(n,np.where((u>.52)&(u<.70),yum(np.abs(v)-(.036*(u-.46)/.24).clip(0,.036),.006),0))
+# 1: tam orta çemberi
+n=yum(np.abs(R-.80-.012*np.cos(2*T+.6))-(.017+.011*np.cos(T-.9)),.006)   # fırçayla tek dönüşte çekilmiş çember: kalınlığı bir yanda artar
 koy(256,640,kucult(np.dstack([np.ones((S,S)),.35+.65*gur(S,30,9),np.zeros((S,S)),n]),256))
 # 2: yer izi: topun geliş yönünde (+X) çekilmiş fırça sürtmesi
 g1=gur(S,9,12); ser=ndi.gaussian_filter(np.random.default_rng(6).random((S,S)),(3,120)); ser=(ser-ser.min())/np.ptp(ser); xn=(X+.72)/1.5; zar=np.where((xn>0)&(xn<1),np.sin(np.pi*np.clip(xn,0,1)**.55)*.17*(1+.0*xn),0)
@@ -37,10 +35,10 @@ koy(512,640,kucult(np.dstack([np.ones((S,S)),1-np.clip(xn,0,1)*.6-.4*(1-ser),np.
 h=np.zeros((S,S))
 for a0,a1,w,r0,k in ((-.3,2.9,.030,.86,.03),(3.05,5.85,.024,.85,-.03)): h=np.maximum(h,yay(0,w,r0,a0,a1,kay=k))
 koy(768,640,kucult(np.dstack([np.ones((S,S)),.3*tel+.7*gur(S,40,15),np.zeros((S,S)),h]),256))
-# hava kesiği: 256x64, sağ uç kalın baş, sola doğru tel tel ayrılan kuyruk (dört çeşit)
+# hava kesiği: 256x64, iki ucu iğne gibi incelen, kuyruğu tel tel ayrılan fırça çizgisi (dört çeşit; yuvarlak baş damla gibi duruyordu)
 for i in range(4):
     H,Wd=256,1024; y,x=np.mgrid[0:H,0:Wd]; u=(x+.5)/Wd; v=(y+.5)/H*2-1; r=np.random.default_rng(30+i); eg=.10*r.uniform(-1,1); v=v-eg*np.sin(u*np.pi)
-    w=np.where(u<.86,(u/.86)**1.5,np.sqrt(np.clip(1-((u-.86)/.12)**2,0,1)))*.34; t1=ndi.gaussian_filter1d(r.random(H),4.0); t1=(t1-t1.min())/np.ptp(t1); tt=t1[np.clip(((v+1)/2*H).astype(int),0,H-1)]
+    w=np.clip(u/.98,0,1)**2.1*np.clip(1-u/.98,0,1)**.75*4.05*.20; t1=ndi.gaussian_filter1d(r.random(H),4.0); t1=(t1-t1.min())/np.ptp(t1); tt=t1[np.clip(((v+1)/2*H).astype(int),0,H-1)]
     a=yum(np.abs(v)-w,.05)*np.clip(w*9,0,1)*np.clip((u*1.9+tt*1.3-.95)*2.5,0,1); a[:, :8]=0; a[:,-8:]=0
     o=np.dstack([np.ones((H,Wd)),.65*u+.35*tt,np.zeros((H,Wd)),a]).reshape(64,4,256,4,4).mean((1,3)); koy(256*i,896,o)
 np.save(CIK+'/atlas.npy',A); Image.fromarray((A*255+.5).clip(0,255).astype(np.uint8),'RGBA').save(CIK+'/efekt_atlas.png',optimize=True)

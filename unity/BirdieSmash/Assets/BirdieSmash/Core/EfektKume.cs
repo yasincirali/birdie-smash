@@ -69,7 +69,7 @@ namespace BirdieSmash.Core
             {
                 float a = a0 + i * 6.283f / kn + R(-.35f, .35f), r = R(.10f, .24f) * (sinif >= 3 ? 1.35f : 1), ca = (float)Math.Cos(a) * r, sa = (float)Math.Sin(a) * r, geri = R(.05f, .5f);
                 int k = Yeni(Tur.Kesik, x + ax * ca + bx * sa + dx * geri, y + ay * ca + by * sa + dy * geri, z + az * ca + bz * sa + dz * geri, R(.13f, .18f) * (sinif >= 3 ? 1.25f : 1), sinif >= 3 ? 1.15f : .75f, sinif >= 3 ? 1.6f : 1.0f, c.Ac(.35f), .85f);
-                Eksen(k, dx, dy, dz); float v = sinif >= 3 ? 13 : 9; p[k].vx = dx * v; p[k].vy = dy * v; p[k].vz = dz * v; p[k].en = R(.085f, .13f); p[k].cesit = (int)(R() * 4) & 3; p[k].t = -.012f * i; p[k].arka = true;
+                Eksen(k, dx, dy, dz); float v = sinif >= 3 ? 13 : 9; p[k].vx = dx * v; p[k].vy = dy * v; p[k].vz = dz * v; p[k].en = R(.06f, .10f); p[k].cesit = (int)(R() * 4) & 3; p[k].t = -.012f * i; p[k].arka = true;
             }
             Tuyler(x, y, z, dx, dy, dz, Adet(TUYN[sinif]), sinif >= 3 ? 5.5f : 2.6f, true);
         }
