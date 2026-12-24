@@ -69,7 +69,7 @@ def olc(a):
     elif ad.startswith('eski:'): e = Eski(ad[5:], t); Tt = e.T
     else:
         u = urun(ad); ku = Kumas(u, t) if u.dugum is not None else None; o = np.cumsum([0] + [len(p['T']) for p in u.p]); sec = [0] if ku else [i for i, p in enumerate(u.p) if p['cap'] is not None] or list(range(len(u.p)))
-        if u.id == 'ruh_pelerin': sec = [0, 6]
+        if u.id == 'ruh_pelerin': sec = [0]
     out = []
     for c in kl:
         if ku: K = ku.kemikler(c['first'], K_(c['first'])); ku.basla(K); [ku.adim(K, 1 / 30) for _ in range(12)]

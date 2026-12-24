@@ -71,7 +71,7 @@ def figur(s, t, f, sac='sprint', sacrenk='#2b3a67', raket=True, ek=None, forma=F
         s.ekle(V, T, UV, d, n, r, p, N)
     if sac.startswith('s_') and t.startswith('oyuncak'):
         V, N, U, L = _sac(t, sac); M = kemik(m, 'head', f) @ bas_cerceve(t); M = (ek.get('head', np.eye(4)) if ek else np.eye(4)) @ M; X = V @ M[:3, :3].T + M[:3, 3]; q = N @ np.linalg.inv(M[:3, :3]); q /= np.linalg.norm(q, axis=1)[:, None]
-        for k, rgb, Tt in L: s.ekle(X, Tt, U, None if k == 2 else K('oyuncak_dolap_sac'), None if k == 2 else K('oyuncak_dolap_sac_n'), hx(sacrenk) if k == 0 else np.array(rgb) / 255., .4, q)
+        for k, rgb, Tt in L: s.ekle(X, Tt, U, None if k == 2 else K('sac_' + sac[2:]) if k == 3 else K('oyuncak_dolap_sac'), None if k == 2 else K('sac_' + sac[2:] + '_n') if k == 3 else K('oyuncak_dolap_sac_n'), hx(sacrenk) if k == 0 else np.array(rgb) / 255., .4, q)
 def kamera(t, aci, uz=9.2, y=-.55, el=8):   # aci: 0 ön, 180 arka; birim omuz genişliği (atlet)
     M, w = cerceve('oyuncak'); M0, _ = cerceve(t); a, e = np.radians(aci), np.radians(el); h = np.array([M0[0, 3], M0[1, 3], M0[2, 3]]) + np.array([0, y * w, 0]); return h + np.array([np.sin(a) * np.cos(e), np.sin(e), -np.cos(a) * np.cos(e)]) * uz * w, h
 def yanyana(I, n=None):

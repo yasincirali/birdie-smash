@@ -21,7 +21,7 @@ namespace BirdieSmash.Game
         // Saça dokunmayan şapkalar (kulak, boynuz, hale, taç, kulaklık), tepeye oturanlar (altındaki saç yatar) ve başın tamamını örtenler (uzun
         // saç da kısalır). Listede olmayan şapka örtücüdür (kep, bere, miğfer…). 2026-12-23: Dev tüy top ve Dondurma kafa artık başı sarıyor.
         static readonly HashSet<string> ACIK = new HashSet<string> { "kedi", "kulaklik", "tavsan", "seytan", "tac", "hale", "simit", "ufo", "geyik", "isik_tac", "cicek_tac", "tek_boynuz" };
-        static readonly HashSet<string> TEPE = new HashSet<string> { "kaktus", "ordek", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "kurbaga" };
+        static readonly HashSet<string> TEPE = new HashSet<string> { "kaktus", "hediye_sapka", "kardan_sapka", "cam_agaci", "orumcek", "kurbaga" };
         static readonly HashSet<string> TAM = new HashSet<string> { "sovalye", "demir", "ayi", "kapson", "hayalet", "balkabagi", "kirmizi_baslik" };
         public struct Secim { public string aks; public int sapka; public bool parcaGizle; }   // sapka: 0 yok, 1 örten, 2 tepeye oturan, 3 yenilenen örten (saç yalnız şapkanın içinde yatar, ensede dolgun kalır)
         // Görünüşteki saç ve şapkaya göre çizilecek ağ. aks null: saç FBX parçası (Sprint) ya da yok (kel).
@@ -50,7 +50,7 @@ namespace BirdieSmash.Game
         public static GameObject Kur(Transform kok, string id, string beden, bool bant, int sapka, Color renk, bool parla)
         {
             var d = Oku(id); if (d == null) return null; var ms = new Material[d.tur.Length];
-            for (int i = 0; i < ms.Length; i++) ms[i] = Malzeme(d.tur[i], d.tur[i] == 0 ? renk : (Color)d.renk[i], parla && d.tur[i] == 0);
+            for (int i = 0; i < ms.Length; i++) ms[i] = d.tur[i] == 3 ? Kendi(id) : Malzeme(d.tur[i], d.tur[i] == 0 ? renk : (Color)d.renk[i], parla && d.tur[i] == 0);
             string k = id + "|" + beden + (bant ? "|b" : "") + "|" + sapka; Mesh m;
             if (!ag.TryGetValue(k, out m) || m == null) { m = Yap(d, d.t, beden, bant, sapka); m.name = id; ag[k] = m; uzakKur[m] = () => { var ut = UzakDizin(id, d); return ut == null ? null : Yap(d, ut, beden, bant, sapka); }; }
             var g = Kit.MeshObj("sac", kok, m, ms[0], true); g.GetComponent<MeshRenderer>().sharedMaterials = ms; return g;
@@ -89,6 +89,12 @@ namespace BirdieSmash.Game
         // Sprint kadın ile eski kadın aynı FBX adını taşır; ayıran bant yarıçapı (.134 ve .1005).
         public static string Beden(string prefab, float bantR) { return prefab == "oyuncak_kadin" && bantR < .12f ? "eski_kadin" : prefab ?? "oyuncak"; }
 
+        // Alt ağ türü 3: saçın kendi pişmiş dokusu (tool/karakter/blender), yalnız o saç takılınca yüklenir. s_yildirim → karakter/sac_yildirim + _n
+        static Material Kendi(string id)
+        {
+            Material m; if (mal.TryGetValue(id, out m) && m != null) return m; string y = "karakter/sac_" + (id.StartsWith("s_") ? id.Substring(2) : id);
+            m = Kit.LitTex(Color.white, Resources.Load<Texture2D>(y), .4f); Kit.Bump(m, Resources.Load<Texture2D>(y + "_n")); m.name = "dolap_sac"; Kit.Paylas(m); mal[id] = m; return m;
+        }
         public static Material Malzeme(int tur, Color c, bool parla)   // yüz ürünleri de kullanır (YuzAg: bıyık, sakal, kaş)
         {
             string k = tur + ColorUtility.ToHtmlStringRGBA(c) + (parla ? "p" : ""); Material m; if (mal.TryGetValue(k, out m) && m != null) return m;

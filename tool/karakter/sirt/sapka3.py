@@ -155,11 +155,3 @@ def dev_tuy():
     k.bant(u, 'bnt', .46, .085, 48, .022, .012); t.boya('bnt', '#e2413f'); t.kumas('bnt', 200, .06, .8); U_, V_ = t.ag('bnt'); i0 = len(u.p); c = np.array([0, .60, -.02]); _tuyler(u, t, c, .50, 1.16, -.04, 1.20, 16, .285, 1.05, 'tuy'); _tuy_boya(t, 'tuy'); t.boya('ip', '#e2413f'); t.carp('ip', .8 + .3 * abs(np.sin(t.ag('ip')[1] * PI * 60)))
     for yy, rr in ((.28, .70), (.52, .86)): _ip(u, c, rr, yy, .022, 'ip', 56, .012)
     a = np.linspace(-PI, PI, 33); koy(u, np.array([c + np.stack([np.sin(a) * r, 0 * a + y_, np.cos(a) * r], -1) for r, y_ in ((.62, .10), (.35, .20), (0, .24))]), t.uv('ic', *np.meshgrid(a / (2 * PI) + .5, [0, .5, 1])), None, yon=np.tile([0, 1., 0], (3, 33, 1))); isle(u, i0, 0, np.array([0, .72, 0])); return bitirs(u, 0, .16)
-def top_sapka():
-    """Dev tüy top: kafaya ters inmiş dev tüy top; tüy eteği başı sarar, mantarı tepede"""
-    t = Tuval(tohum=101); t.bolge('tuy', 0, 0, 192, 384).bolge('man', 192, 0, 512, 192).bolge('bnt', 192, 192, 512, 240).bolge('ip', 192, 240, 512, 272); u = Urun('top_sapka', t); c = np.array([0, 0., -.02]); _tuyler(u, t, c, .30, 1.42, 1.34, .02, 16, .30, .92, 'tuy'); _tuy_boya(t, 'tuy'); a = np.linspace(-PI, PI, 33)
-    for p in u.p: V = p['V']; V[:, 1] += .13 * sm(.6, 1.3, V[:, 0]) * sm(.8, .2, V[:, 1]); V[:, 0] -= .12 * sm(.8, 1.4, V[:, 0])      # raket tarafı kalkık
-    X = np.array([c + np.stack([np.sin(a) * r, 0 * a + y, np.cos(a) * r], -1) for r, y in ((.30, 1.22), (.37, 1.26), (.385, 1.36), (.385, 1.52), (.36, 1.66), (.29, 1.78), (.16, 1.86), (0, 1.885))]); koy(u, X, t.uv('man', *np.meshgrid(a / (2 * PI) + .5, np.linspace(1, 0, 8))), [0, 1.5, 0]); U_, V_ = t.ag('man'); t.boya('man', gecis([(0, '#fffaf0'), (.7, '#f6ead2'), (1, '#d8c096')], V_)); de = t.gur('man', 60, 30, 3); t.carp('man', .92 + .14 * de); t.yuk('man', 2.5 * de)
-    b = np.linspace(-PI, PI, 41); kurdele(u, 'bnt', c + np.stack([np.sin(b) * .385, 0 * b + 1.40, np.cos(b) * .385], -1), np.stack([np.sin(b), 0 * b, np.cos(b)], -1), .070, .020); t.boya('bnt', '#e2413f'); t.kumas('bnt', 120, .06, .8); t.boya('ip', '#e2413f'); t.carp('ip', .8 + .3 * abs(np.sin(t.ag('ip')[1] * PI * 60)))
-    for yy, rr in ((.98, .685), (.74, .895)): _ip(u, c, rr, yy, .022, 'ip', 64, .012)
-    return bitirs(u, 0, .16)
