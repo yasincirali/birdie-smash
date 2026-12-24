@@ -30,13 +30,14 @@ def bas(ad, c):
     q = np.stack([x, z - .872], -1); g = lambda a: (np.gradient(x, axis=a), np.gradient(z, axis=a)); (xv, zv), (xu, zu) = g(0), g(1); dx, dy = q[..., 0] * xu + q[..., 1] * zu, q[..., 0] * xv + q[..., 1] * zv; bk = sm(.05, -.05, y); dx, dy = dx * (1 - bk), dy * (1 - bk) + bk * .02 * abs(zv).mean()
     S = lic(h, w, dx, dy, 15, 3); j = S * .0035; X, Z = ax + j * .6, z + j
     if ad == 'robot':
-        C = kar(C, hx(c['koyu']), .55 * sm(.86, .74, z)); C = kar(C, hx(c['acik']), .7 * sm(.97, 1.06, z)); L = np.zeros((h, w))
+        C = kar(C, hx(c['koyu']), .55 * sm(.86, .74, z)); yv, yr = np.hypot(x, y - .015) + 9 * (z > .82), .068; C = kar(C, hx(c['acik']), .7 * sm(.97, 1.06, z)); L = np.zeros((h, w))
         for a in (abs(z - .800) * (y < .11) + 9 * (y >= .11), abs(ax - .118) + 9 * (z < .985), abs(z - 1.012) + 9 * (ax < .118), abs(y + .020) + 9 * ((z > .985) | (z < .80))): L = np.maximum(L, sm(.0032, .0012, a))
         C = kar(C, hx(c['cizgi']), L * .85); V = sm(.0070, .0055, np.hypot(ax - .105, z - .806)) * (y > 0); C = kar(C, hx(c['koyu']) * .6, V); C *= (1 + .02 * gur(h, w, 6, 4))[..., None]
         for zz in (.955, .935, .915, .895): C = kar(C, hx('#26384c'), sm(.0052, .0036, abs(z - zz)) * (y < -.05) * sm(.062, .058, ax))   # ense ızgarası
         C = kar(C, hx(c['burun']), sm(.0085, .0065, abs(z - .845)) * (y < -.02) * (z < .87))
         M = (y > .08) & (z < .842); m = cizgi(np.stack([x, z], -1), [(-.040, .797), (.040, .797)], .0135) * M; C = kar(C, hx('#16222f'), m)
         for i in range(-3, 4): C = kar(C, hx('#7df0ff'), sm(.0040, .0026, np.maximum(abs(x - i * .0115), abs(z - .797) * .55)) * M)
+        C = kar(C, hx(c['koyu']) * .8, sm(yr + .009, yr + .006, yv)); C = kar(C, hx('#141d28'), sm(yr + .002, yr - .002, yv))   # boyun yuvası: baş geriye yatınca koyu boyun beyaz başta uç gibi durmaz, yuvasında kalır
         return np.clip(C, 0, 1)
     C = kar(C, hx(c['koyu']), .55 * sm(.93, 1.07, z + .02 * gur(h, w, 14, 5)) * (ad != 'panda')); C = kar(C, hx(c['koyu']), .30 * sm(.80, .73, z))
     if ad == 'tavsan': C = kar(C, hx('#b59a8c'), .92 * np.maximum(sm(.030, .018, y + j * 1.6 + .25 * (.895 - z)), sm(1.002, 1.010, Z + j - .10 * (ax - .09)) * sm(.026, .032, X + j * .8 + .25 * (1.05 - z) * 0)))
@@ -108,11 +109,12 @@ def burun(ad, c):
     u, v, h, w = izg('burun'); x, y = (u - .5) * 2, (v - .5) * 2; C = np.tile(hx(c['burun']), (h, w, 1)); C *= (1.08 - .30 * sm(-.2, 1., y))[..., None]
     if ad != 'robot': C = kar(C, C * .45, sm(1.1, .8, np.hypot((abs(x) - .42) / .16, (y - .38) / .20))); C = kar(C, np.ones(3), .55 * sm(1.1, .5, np.hypot((x + .15) / .42, (y + .52) / .16)))
     return np.clip(C, 0, 1)
+GOLGE = .42
 def atlas(ad):
     c = P[ad]; es = Image.open(kur.KAR + ad + '_govde.png').convert('RGB'); es = es if es.size[0] == 1024 else es.resize((1024, 1024), Image.NEAREST); I = np.array(es).astype(float) / 255.; I[:640] = hx(c['ana'])
     def koy(yer, C): x0, y0, x1, y1 = YER[yer]; I[y0:y1, x0:x1] = C
     koy('bas', bas(ad, c)); koy('kol', uzuv(ad, c, 'kol')); koy('bacak', uzuv(ad, c, 'bacak')); koy('el', el(ad, c)); koy('kuyruk', kuyruk(ad, c)); koy('kulak', kulak(ad, c)); koy('sort', sort(ad, c)); koy('goz', goz(ad, c)); koy('burun', burun(ad, c))
     for y_, (a, b) in (('serit', (c['biye'], c['sort'])), ('serit2', (c['biye2'], c['biye']))): u, v, h, w = izg(y_); koy(y_, np.clip(np.where((abs(v - .5) < .10)[..., None], hx(b), np.tile(hx(a), (h, w, 1))) * (1 - .10 * (np.sin(u * 200) > 0))[..., None], 0, 1))
-    u, v, h, w = izg('tel'); S = lic(h, w, 0 * u, np.ones_like(u), 14, 29); C = kar(np.tile(hx(c['ana']), (h, w, 1)), hx(c['acik']), sm(.12, .34, v + .02 * S) * (v < .48)); C = kurkle(C, S, .10) if ad != 'robot' else np.tile(hx('#26384c'), (h, w, 1)) * (1 - .3 * (np.sin(v * 150) > .2))[..., None]; koy('tel', np.clip(C * (1 - .16 * (v > .49))[..., None], 0, 1))
+    u, v, h, w = izg('tel'); S = lic(h, w, 0 * u, np.ones_like(u), 14, 29); C = kar(np.tile(hx(c['ana']), (h, w, 1)), hx(c['acik']), sm(.12, .34, v + .02 * S) * (v < .48)); C = kurkle(C, S, .10) if ad != 'robot' else np.tile(hx('#26384c'), (h, w, 1)) * (1 - .3 * (np.sin(v * 150) > .2))[..., None]; C = C * np.where(v > .49, .84 * (1 - GOLGE * sm(.61, .745, v)), 1.)[..., None]; koy('tel', np.clip(C, 0, 1))   # boyun: üst ucu çenenin gölgesinde, baş geriye yatınca parlak bir uç gibi durmaz
     u, v, h, w = izg('ek'); C = np.tile(hx(c['ana']), (h, w, 1)) if ad == 'robot' else np.tile(hx(c['koyu']), (h, w, 1)); C = kar(C, hx(c['koyu']), sm(.5, 1., v)); C = np.where((abs(v - .30) < .035)[..., None], hx(c['burun']), C); C = np.where(((abs(v - .68) < .010) | ((abs(u * 3 % 1 - .5) < .02) & (v > .38)))[..., None], hx(c['cizgi']), C); koy('ek', np.clip(C, 0, 1))
     return Image.fromarray((np.clip(I, 0, 1) * 255).round().astype(np.uint8))
