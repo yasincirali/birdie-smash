@@ -29,6 +29,31 @@ namespace BirdieSmash.Game
             return n > 0 ? t / n : yedek;
         }
 
+        // Yalnız ekran dalı: çenenin altı dört bedende, beş duruşta, üç açıdan (önden alçak, sağ ve sol yandan alçak); açık ve koyu ten.
+        IEnumerator CeneTuru()
+        {
+            foreach (var x in FindObjectsByType<PlayerView>(FindObjectsSortMode.None)) if (!x.hakem && x.transform.parent == root.transform) x.gameObject.SetActive(false);
+            Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0);
+            yield return OmuzTuru(pos); if (OMUZ_TEK) { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
+        }
+
+        static readonly bool OMUZ_TEK = false;
+        IEnumerator OmuzTuru(Vector3 pos)
+        {
+            for (int iki = 0; iki < 2; iki++) foreach (var ad in iki == 1 ? new[] { "atlet", "guclu" } : new[] { "atlet", "kadin", "uzun", "guclu", "kedi", "panda", "tavsan", "robot" })
+            {
+                bool insan = System.Array.IndexOf(new[] { "atlet", "kadin", "uzun", "guclu" }, ad) >= 0; var g = new GameObject("omuz_vitrin"); QualitySettings.skinWeights = iki == 1 ? SkinWeights.TwoBones : SkinWeights.FourBones;
+                var pv = PlayerView.Build(g.transform, insan ? "oyuncak" : ad, true, Kit.Hex("#3aa0ff"), false, new PlayerView.Gorunum { forma = Kit.Hex("#3aa0ff"), cerceve = Kit.Hex("#e9eef0"), tip = insan && ad != "atlet" ? ad : null }); yield return null;
+                foreach (var (kl, f) in new[] { ("idle", .3f), ("smash", .4f), ("smash", .55f), ("jump", .5f), ("rth", .6f), ("bh_arka_clear", .5f) })
+                {
+                    pv.ShowPoz(pos, 0, kl, f); yield return null; yield return null; Vector3 yp; float yr; if (!pv.YuzNokta(out yp, out yr)) { yp = pos + Vector3.up * 1.4f; yr = .12f; }
+                    Vector3 hd = new Vector3(yp.x * .5f + pos.x * .5f, pos.y + (yp.y - pos.y) * .78f, yp.z * .5f + pos.z * .5f); int ac = 0; string kn = kl + (f == .4f ? "4" : "") + (iki == 1 ? "_iki" : "");
+                    foreach (var of in new[] { new Vector3(.15f, .1f, 1.15f), new Vector3(-.9f, .15f, .7f), new Vector3(.1f, .25f, -1.15f), new Vector3(.7f, .3f, -.8f) }) { yield return YakinNokta("omuz_" + ad + "_" + kn + "_" + ac, hd, of, 760, 760); ac++; }
+                }
+                Destroy(g); yield return null;
+            }
+        }
+
         IEnumerator AnatomiFigur(string ad, string mdl, string tip, Color? ten, string ayak, bool tam)
         {
             Vector3 pos = Kit.W(Court.MID, Court.NET + 3f, 0);   // kort ortası: yan çizgi dışında reklam panoları ayakları örtüyordu (r511); maç figürleri AnatomiTuru'nda gizlenir

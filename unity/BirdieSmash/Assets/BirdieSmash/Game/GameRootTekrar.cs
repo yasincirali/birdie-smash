@@ -42,6 +42,7 @@ namespace BirdieSmash.Game
         public int TekrarRalli { get; private set; }
         public float TekrarIlerleme { get { return TekrarAktif && kurgu != null && kurgu.sure > 0 ? Mathf.Clamp01(tekrarT / kurgu.sure) : 0; } }
         public float Silme { get { return silmeT; } }
+        public PlayerView TaniBen { get { return me; } }
         public string TekrarTani { get { return !TekrarAktif || kurgu == null ? "" : kurgu.tur + " · çekim " + (cekimNo + 1) + " " + kurgu.cekim[cekimNo].yer + " · kayıt " + (kayitT - kurgu.tVurus).ToString("F2") + " · süre " + kurgu.sure.ToString("F2"); } }
         public static bool TekrarZorla;   // yalnız ekran turu: ilk kazandığın sayıda tetikle (EkranTuruTekrar)
         int paylasRalli0, paylasSmac0;     // maç başındaki rekorlar (görsel kart "Yeni rekor" anı)
