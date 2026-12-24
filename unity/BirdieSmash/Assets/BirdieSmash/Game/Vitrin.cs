@@ -26,7 +26,7 @@ namespace BirdieSmash.Game
             {"beyaz","Beyaz"},{"siyah","Siyah"},{"kirmizi","Kırmızı"},{"limon","Limon"},{"mavi","Mavi"},{"turuncu","Turuncu"},{"pembe","Pembe"},{"mor","Mor"}};
         static readonly Vector3 YER = new Vector3(500, 0, 0);
         public RenderTexture rt; Camera kam; PlayerView fig; Transform raketPivot; string anah;
-        public float a, v, ra, rv, gec, hedefGec; public bool suruk; float parlaT = -1; int parlaK; List<Material> parlaMat;
+        public float a, v, ra, rv, gec, hedefGec; public bool suruk; float figSonA; float parlaT = -1; int parlaK; List<Material> parlaMat;
         public const int TAM = 0, YUZ = 1, AYAK = 2, TUTUS = 3;
         public int odak { get; private set; }
         public string poz { get; private set; }
@@ -572,6 +572,8 @@ namespace BirdieSmash.Game
                 ra += rv * dt;
             }
             if (suruk) { raKay = false; bosT = 0; }
+            // Sırt sekmesi (155°) ve raket tutuşu figürü tek karede çevirir: pelerin o hızla başın üstüne savruluyordu. Işınlanma sayılır, yeni duruşa oturur (2026-12-24).
+            if (Mathf.Abs(Mathf.DeltaAngle(a, figSonA)) > 60) SirtAg.Kesme++; figSonA = a;
             float hit; if (poz != null && odak == TUTUS) fig.ShowPoz(YER, a, poz, Match.CLIP_HIT.TryGetValue(poz, out hit) ? hit : .5f);
             else if (sevinc != null) { sevincT += dt; if (smacId != null) fig.ShowSmac(YER, a, smacId, TestSmacT >= 0 ? TestSmacT : sevincT); else fig.ShowSevinc(YER, a, sevinc, TestSevincT >= 0 ? TestSevincT : sevincT); }   // Dolap › Sevinç önizlemesi (döngü)
             else fig.ShowStatic(YER, a, 0);
