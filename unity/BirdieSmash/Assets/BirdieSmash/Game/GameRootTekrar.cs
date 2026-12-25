@@ -209,9 +209,9 @@ namespace BirdieSmash.Game
         // Topun peşinden uçarken vuran ve hakemler kamera yanlarından geçer: orada hepsi sade; kadraja henüz girmemiş figür de sade (r1119: arkadaki
         // rakip tam ağla giriyordu, vuruş anındaki kareler canlı rallinin iki katıydı). Tekrar boyunca hakemlerin ve küçük parçaların (göz, ağız, düğme)
         // gölgesi kapalı, rakip ve hakemler köşe başına ışıkta (CourtView.TEKRAR_GOVDE). Hepsi silmenin altında başlar ve biter.
-        int sadeCek = -1, sadeMe, sadeOp, sadeH1, sadeH2; bool kadMe, kadOp, kadH1, kadH2, benSakli, benUcus;
-        struct SadeParca { public Renderer r; public UnityEngine.Rendering.ShadowCastingMode golge; public int katman; public bool ben, kucuk; }
-        readonly List<SadeParca> sadeKayit = new List<SadeParca>();
+        int sadeCek = -1, sadeMe, sadeOp, sadeH1, sadeH2; bool kadMe, kadOp, kadH1, kadH2, benSakli; int katMe, katOp;
+        struct SadeParca { public Renderer r; public UnityEngine.Rendering.ShadowCastingMode golge; public int katman; public PlayerView kim; }
+        readonly List<SadeParca> sadeKayit = new List<SadeParca>(); readonly List<Renderer> servisTopu = new List<Renderer>();
         void TekrarSade()
         {
             bool yeni = sadeCek != cekimNo, ucus = cekimNo > 0 && kurgu.cekim[cekimNo].devam; if (sadeCek < 0) SadeHazirla(true); sadeCek = cekimNo;
@@ -219,17 +219,19 @@ namespace BirdieSmash.Game
             sadeMe = cekimNo == 0 ? 0 : ucus ? 2 : SadeSec(me, sadeMe, ref kadMe, 1); sadeOp = SadeSec(op, sadeOp, ref kadOp, 0);
             sadeH1 = ucus ? 2 : SadeSec(hk1, sadeH1, ref kadH1, 1); sadeH2 = ucus ? 2 : SadeSec(hk2, sadeH2, ref kadH2, 1);
             if (me != null) me.Sade(sadeMe); if (op != null) op.Sade(sadeOp); if (hk1 != null) hk1.Sade(sadeH1); if (hk2 != null) hk2.Sade(sadeH2);
-            BenUcus(ucus); BenSakla(ucus && KadrajDisi(me));
+            Lamba(me, ref katMe, ucus); Lamba(op, ref katOp, true); BenSakla(ucus && KadrajDisi(me));
+            foreach (var r in servisTopu) if (r != null) r.forceRenderingOff = r.transform.lossyScale.sqrMagnitude < 1e-4f;   // servis topu servis dışında sıfır boyda bekler ama yine de çiziliyordu
         }
         int SadeSec(PlayerView v, int simdi, ref bool kadrajda, int enAz) { if (v == null) return 2; kadrajda |= !KadrajDisi(v, -.6f); return kadrajda ? Mathf.Min(simdi, Mathf.Max(enAz, EkranSade(v))) : 2; }
         void SadeHazirla(bool ac)
         {
-            if (!ac) { foreach (var k in sadeKayit) if (k.r != null) { k.r.shadowCastingMode = k.golge; k.r.forceRenderingOff = false; k.r.gameObject.layer = k.katman; } sadeKayit.Clear(); benSakli = benUcus = false; return; }
-            // kortun, lamba havuzunun dışında kalan küçük eşyası (saksı, tabela, koltuk): mekân dolgusunu köşe başına alır
+            if (!ac) { foreach (var k in sadeKayit) if (k.r != null) { k.r.shadowCastingMode = k.golge; k.r.forceRenderingOff = false; k.r.gameObject.layer = k.katman; } sadeKayit.Clear(); servisTopu.Clear(); benSakli = false; return; }
+            katMe = katOp = -1;
+            // kortun küçük eşyası (hakem sandalyesi, pano, koltuk): lamba konisi orada sönmüş oluyor (kenarı ~3,7 m), ek çizimi boşa gidiyordu
             if (court != null) foreach (var r in court.GetComponentsInChildren<MeshRenderer>(true))
             {
-                var b = r.bounds; if (b.size.sqrMagnitude > 6.25f) continue; float dz = Mathf.Max(0, Mathf.Abs(b.center.z) - 3.7f); if (b.center.x * b.center.x + dz * dz < 25) continue;
-                sadeKayit.Add(new SadeParca { r = r, golge = r.shadowCastingMode, katman = r.gameObject.layer }); r.gameObject.layer = CourtView.TEKRAR_HAKEM;
+                var b = r.bounds; float boy = b.size.magnitude, dz = Mathf.Max(0, Mathf.Abs(b.center.z) - CourtView.LAMBA_ARA); if (boy > 2.5f || b.center.x * b.center.x + dz * dz < 3.35f * 3.35f) continue;
+                sadeKayit.Add(new SadeParca { r = r, golge = r.shadowCastingMode, katman = r.gameObject.layer }); r.gameObject.layer = CourtView.TEKRAR_HAKEM; if (boy < .6f) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             foreach (var v in new[] { me, op, hk1, hk2 })
             {
@@ -237,22 +239,26 @@ namespace BirdieSmash.Game
                 foreach (var r in v.GetComponentsInChildren<Renderer>(true))
                 {
                     var sk = r as SkinnedMeshRenderer; var mf = sk == null ? r.GetComponent<MeshFilter>() : null; if (sk == null && (mf == null || mf.sharedMesh == null)) continue;
-                    float boy = (sk != null ? sk.bounds.size : Vector3.Scale(mf.sharedMesh.bounds.size, r.transform.lossyScale)).magnitude; bool kucuk = !hakem && boy < .4f;
-                    sadeKayit.Add(new SadeParca { r = r, golge = r.shadowCastingMode, katman = r.gameObject.layer, ben = v == me, kucuk = kucuk });
-                    if (v != me) r.gameObject.layer = hakem ? CourtView.TEKRAR_HAKEM : kucuk ? CourtView.TEKRAR_RAKIP_KUCUK : CourtView.TEKRAR_GOVDE;
+                    float boy = (sk != null ? sk.bounds.size : Vector3.Scale(mf.sharedMesh.bounds.size, r.transform.lossyScale)).magnitude;
+                    sadeKayit.Add(new SadeParca { r = r, golge = r.shadowCastingMode, katman = r.gameObject.layer, kim = v }); if (hakem) r.gameObject.layer = CourtView.TEKRAR_HAKEM;
+                    if (r.name.StartsWith("Cone__", System.StringComparison.Ordinal) || r.name.StartsWith("Sphere__mantar", System.StringComparison.Ordinal)) servisTopu.Add(r);
                     if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On && (hakem || boy < .26f)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
             }
         }
-        // Vuran ilk çekimde tam ışıkta; kamera topun peşine takılınca o da rakip gibi hafif ışığa geçer.
-        void BenUcus(bool ac) { if (benUcus == ac) return; benUcus = ac; foreach (var k in sadeKayit) if (k.ben && k.r != null) k.r.gameObject.layer = !ac ? k.katman : k.kucuk ? CourtView.TEKRAR_BEN_KUCUK : CourtView.TEKRAR_GOVDE; }
+        // Vuran ilk çekimde tam ışıkta; kamera topun peşine takılınca o da rakip gibi hafif ışığa geçer. Orta lambanın konisinden çıkan o lambasız çizilir.
+        void Lamba(PlayerView v, ref int simdi, bool hafif)
+        {
+            if (v == null) return; var p = v.transform.position; int k = !hafif ? 0 : p.x * p.x + p.z * p.z > 3.7f * 3.7f ? CourtView.TEKRAR_UZAK : CourtView.TEKRAR_GOVDE; if (k == simdi) return; simdi = k;
+            foreach (var q in sadeKayit) if (q.kim == v && q.r != null) q.r.gameObject.layer = k == 0 ? q.katman : k;
+        }
         // Uçuşta gövdesi kadrajdan çıkan vuran: kenarda yalnız bir kol parçası kalıyordu. Çizilmez, yerdeki gölgesi sürer.
         void BenSakla(bool sakla)
         {
             if (benSakli == sakla) return; benSakli = sakla;
             foreach (var k in sadeKayit)
             {
-                if (!k.ben || k.r == null) continue; bool golge = k.r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (k.kim != me || k.r == null) continue; bool golge = k.r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off;
                 if (golge) k.r.shadowCastingMode = sakla ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : k.golge; else k.r.forceRenderingOff = sakla;
             }
         }
