@@ -1,7 +1,7 @@
 // Oyna'daki rekabet sahnesinin zemini (2026-12-22): figürlerin arkasında iki renge ayrılan arena (solda senin limonun,
-// sağda rakibin orkidesi), tavandaki sahne kulesinden inen üç ışık ve ayaklarının altında ince halkalı platform. Işıma, patlama yok
-// (yasin 19 Ara: ayak ve hareket hep açık seçik görünmeli); hareket etmez, yalnız ölçü değişince bir kez çizilir. İki ağ: köşe
-// renkli zemin ve dokulu ışıklar (k3_isik).
+// sağda rakibin orkidesi), yukarıda saklanan UFO'dan inen üç ışık ve ayaklarının altında ince halkalı platform. Işıma, patlama yok
+// (yasin 19 Ara: ayak ve hareket hep açık seçik görünmeli); hareket etmez, yalnız ölçü değişince bir kez çizilir. Üç kat: köşe
+// renkli zemin, UFO resmi (k3_ufo, yalnız sayfa aşağı çekilince) ve dokulu ışıklar (k3_isik).
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -33,7 +33,7 @@ namespace BirdieSmash.Game
                 for (int j = 0; j < SIRA - 1; j++) for (int i = 0; i < KOL; i++) Dortgen(m, ilk + j * (KOL + 1) + i, ilk + j * (KOL + 1) + i + 1, ilk + (j + 1) * (KOL + 1) + i + 1, ilk + (j + 1) * (KOL + 1) + i, s == 0);
             }
             // Sahne ışıkları (2026-12-23, yasin: "Top böyle ışıklandırmayla odakta olabilir"; 2026-12-25: "daha güzel bir tasarım yapalım ışık
-            // hüzmesine"): çevre biraz kısılır, kuleden üç ışık iner; senin tarafın turkuaz, rakibinki pembe, tüy topun üstü beyaz. Eski
+            // hüzmesine"): çevre biraz kısılır, yukarıdan üç ışık iner (IsikCiz); senin tarafın turkuaz, rakibinki pembe, tüy topun üstü beyaz. Eski
             // çapraz ayrım çizgileri hüzmeleri kesiyordu, kalktı. Hepsi figürlerin arkasında ve durağan: patlama yok, yüzler okunur.
             float guc = TaniIsikKapali ? 0 : 1; ushort kis = n; for (int j = 0; j < SIRA; j++) { var c = new Color(.012f, .035f, .11f, .46f * guc * ya[j]); Kose(m, ref n, 0, ys[j], c); Kose(m, ref n, W, ys[j], c); }
             for (int j = 0; j < SIRA - 1; j++) Dortgen(m, kis + j * 2, kis + j * 2 + 1, kis + j * 2 + 3, kis + j * 2 + 2, false);
@@ -49,8 +49,7 @@ namespace BirdieSmash.Game
                 int k = hal + i * 2; Ucgen(m, orta, k, k + 2); Dortgen(m, k, k + 1, k + 3, k + 2, false);
             }
             // ışıkların platformda bıraktığı izler
-            float yan = Mathf.Min(.60f * h, W / 2 - .095f * h); Iz(m, ref n, cx - ISIK_AYAK * h, ey, .21f * h, ISIK_SOL, .30f * guc); Iz(m, ref n, cx + ISIK_AYAK * h, ey, .21f * h, ISIK_SAG, .30f * guc); Iz(m, ref n, cx, ey, .29f * h, ISIK_ORTA, .30f * guc);
-            if (guc > 0) Kule(ctx, W, h, cx, ey, yan);
+            Iz(m, ref n, cx - ISIK_AYAK * h, ey, .21f * h, ISIK_SOL, .30f * guc); Iz(m, ref n, cx + ISIK_AYAK * h, ey, .21f * h, ISIK_SAG, .30f * guc); Iz(m, ref n, cx, ey, .29f * h, ISIK_ORTA, .30f * guc);
         }
         const int IZ_DILIM = 28, HZ_SATIR = 12, HZ_KOLON = 6; const float RZ_TAVAN = 330, ISIK_AYAK = .27f; public const float TOP_CIZGI = .195f;   // topun ortası, ölçek kutusunun tepesinden (h)
         static readonly Color ISIK_SOL = new Color(.36f, .93f, 1), ISIK_SAG = new Color(1, .45f, .82f), ISIK_ORTA = new Color(.76f, .89f, 1), ISIK_SICAK = new Color(1, .91f, .70f);
@@ -61,23 +60,39 @@ namespace BirdieSmash.Game
             for (int i = 0; i <= IZ_DILIM; i++) { float q = i / (float)IZ_DILIM * Mathf.PI * 2, cs = Mathf.Cos(q), sn = Mathf.Sin(q); Kose(m, ref n, x + cs * rx * .55f, y + sn * ry * .55f, Alfa(c, a * .86f)); Kose(m, ref n, x + cs * rx, y + sn * ry, Alfa(c, 0)); }
             for (int i = 0; i < IZ_DILIM; i++) { int k = h1 + i * 2; Ucgen(m, o, k, k + 2); Dortgen(m, k, k + 1, k + 3, k + 2, false); }
         }
-        // Kule ve üç ışık: tek dokudan (k3_isik, tool/gorsel/isik_kulesi.py; yer sabitleri orada) dokulu ikinci ağ. Lambalar üst şeridin
-        // arkasında, sayfa aşağı çekilince görünür. Doku yoksa ışıksız çizilir.
-        void Kule(MeshGenerationContext ctx, float W, float h, float cx, float ey, float yan)
+        // Gizli UFO (2026-12-25, yasin: "Aşağı çektikçe gizli bir ufodan geldiği gözükse"): ışıklar onun üç yuvasından çıkar. Dururken üst
+        // şeridin arkasında ve kapalı; sayfa çekildikçe önce ışık yuvaları, sonra karanlıktan gövdesi ve kubbeden bakan uzaylı belirir.
+        // UFO_*: resimdeki yerler, gövde yarıçapı 1 (tool/gorsel/ufo_uret.py yazdırır). Yükseklik en uzun çekmede kubbe görünsün diye sınırlı.
+        const float UFO_YARI = 1.02f, UFO_BOY = .867f, UFO_TEPE = .53f, UFO_YAN = .658f, UFO_YAN_Y = .0487f, UFO_ORTA_Y = .2315f, UFO_YAN_R = .0908f, UFO_ORTA_R = .163f;
+        Image ufoImg; VisualElement isikKat; float ufR, ufY, ufPay, ufEn;   // yarıçap, gövde ortası, ışık yuvasının şeridin üstünde kalan payı
+        void UfoKur()
         {
-            var dk = K3Gorsel("k3_isik"); if (dk == null) return;
-            float yL = rzTepe - .31f * (ey - rzTepe), gv = .128f * h, olc = gv / 184f, th = 120 * olc * 1.02f, bol = 192 * olc * 1.02f, yk = yL - gv - th * .86f; int bolme = Mathf.CeilToInt((W / 2 + 4) / bol) * 2;
-            int hk = 3 * (HZ_SATIR + 1) * (HZ_KOLON + 1), hu = 3 * HZ_SATIR * HZ_KOLON * 6; var m = ctx.Allocate(hk + bolme * 4 + 3 * 8, hu + bolme * 6 + 3 * 12, dk); var uv = m.uvRegion; ushort n = 0;
-            Huzme(m, ref n, uv, cx - yan, cx - ISIK_AYAK * h, yL, ey, .020f * h, .20f * h, h, ISIK_SOL, ISIK_SOL, .74f); Huzme(m, ref n, uv, cx + yan, cx + ISIK_AYAK * h, yL, ey, .020f * h, .20f * h, h, ISIK_SAG, ISIK_SAG, .74f); Huzme(m, ref n, uv, cx, cx, yL, ey, .022f * h, .30f * h, h, ISIK_SICAK, ISIK_ORTA, .84f);
-            for (int i = 0; i < bolme; i++) { float x = cx + (i - bolme / 2) * bol; Parca(m, ref n, uv, x, yk, bol, 0, 0, th, 280, 0, 192, 120, Color.white); }
+            ufEn = 0; ufoImg = new Image { image = K3Gorsel("k3_ufo"), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; ufoImg.style.position = Position.Absolute; ufoImg.style.display = DisplayStyle.None; afisZemin.Add(ufoImg);
+            K3Gorsel("k3_isik"); isikKat = new VisualElement { pickingMode = PickingMode.Ignore }; isikKat.AddToClassList("tam"); isikKat.generateVisualContent += IsikCiz; afisZemin.Add(isikKat);
+        }
+        void UfoYerlestir(float W, float h)
+        {
+            float ey = rzUst + Afis.AYAK_CIZGI * h, R = Mathf.Min(210, Mathf.Min(.52f * h, W * .44f)), pay = Mathf.Min(70, .31f * (ey - rzTepe)), Y = rzTepe - pay - UFO_ORTA_Y * R;
+            if (Mathf.Abs(R - ufR) + Mathf.Abs(pay - ufPay) + Mathf.Abs(Y - ufY) + Mathf.Abs(W - ufEn) < .5f) return; ufR = R; ufPay = pay; ufY = Y; ufEn = W; if (ufoImg == null) return;
+            ufoImg.style.left = W / 2 - UFO_YARI * ufR; ufoImg.style.top = ufY - UFO_TEPE * ufR; ufoImg.style.width = 2 * UFO_YARI * ufR; ufoImg.style.height = UFO_BOY * ufR; isikKat.MarkDirtyRepaint(); UfoGoster(ayKay);
+        }
+        void UfoGoster(float y)
+        {
+            if (ufoImg == null) return; bool ac = y > ufPay * .5f && ufoImg.image != null; var d = ac ? DisplayStyle.Flex : DisplayStyle.None; if (ufoImg.style.display.value != d) ufoImg.style.display = d;
+            if (ac) ufoImg.style.opacity = .12f + .88f * Mathf.SmoothStep(0, 1, Mathf.Clamp01((y - ufPay * .8f) / (.62f * ufR + ufPay * .2f)));
+        }
+        void IsikCiz(MeshGenerationContext ctx)
+        {
+            float W = ctx.visualElement.contentRect.width, h = rzOlcek; var dk = K3Gorsel("k3_isik"); if (W <= 1 || h <= 1 || float.IsNaN(W) || dk == null || TaniIsikKapali) return;
+            float cx = W / 2, ey = rzUst + Afis.AYAK_CIZGI * h, yan = UFO_YAN * ufR, yy = ufY + UFO_YAN_Y * ufR, yo = ufY + UFO_ORTA_Y * ufR; var m = ctx.Allocate(3 * (HZ_SATIR + 1) * (HZ_KOLON + 1) + 12, 3 * HZ_SATIR * HZ_KOLON * 6 + 18, dk); var uv = m.uvRegion; ushort n = 0;
+            Huzme(m, ref n, uv, cx - yan, cx - ISIK_AYAK * h, yy, ey, UFO_YAN_R * ufR, .20f * h, h, ISIK_SOL, ISIK_SOL, .74f); Huzme(m, ref n, uv, cx + yan, cx + ISIK_AYAK * h, yy, ey, UFO_YAN_R * ufR, .20f * h, h, ISIK_SAG, ISIK_SAG, .74f); Huzme(m, ref n, uv, cx, cx, yo, ey, UFO_ORTA_R * ufR, .30f * h, h, ISIK_SICAK, ISIK_ORTA, .84f);
             for (int i = 0; i < 3; i++)
-            {
-                float sx = i == 0 ? cx - yan : i == 1 ? cx + yan : cx, fx = i == 0 ? cx - ISIK_AYAK * h : i == 1 ? cx + ISIK_AYAK * h : cx, dx = fx - sx, dy = ey - yL, u = Mathf.Sqrt(dx * dx + dy * dy); dx /= u; dy /= u;
-                float en = 180 * olc, by = 200 * olc, ox = sx - dx * 184 * olc - dy * en / 2, oy = yL - dy * 184 * olc + dx * en / 2; Parca(m, ref n, uv, ox, oy, dy * en, -dx * en, dx * by, dy * by, 500, 0, 180, 200, Color.white);
-                float ce = 160 * olc * .92f, cb = 80 * olc * .92f; Parca(m, ref n, uv, sx - dy * ce / 2 - dx * cb / 2, yL + dx * ce / 2 - dy * cb / 2, dy * ce, -dx * ce, dx * cb, dy * cb, 500, 220, 160, 80, Color.Lerp(i == 0 ? ISIK_SOL : i == 1 ? ISIK_SAG : ISIK_SICAK, Color.white, .45f));
+            {   // camlar: gövde henüz karanlıktayken de parlar
+                float r = (i == 2 ? UFO_ORTA_R : UFO_YAN_R) * ufR * 1.52f, x = i == 0 ? cx - yan : i == 1 ? cx + yan : cx, y = i == 2 ? yo : yy, ry = r * (i == 2 ? .30f : .36f), eg = i == 0 ? .16f : i == 1 ? -.16f : 0;
+                Parca(m, ref n, uv, x - r, y - ry - r * eg, 2 * r, 2 * r * eg, 0, 2 * ry, 260, 0, 160, 80, Color.Lerp(i == 0 ? ISIK_SOL : i == 1 ? ISIK_SAG : ISIK_SICAK, Color.white, .45f));
             }
         }
-        const float DOKU_W = 768, DOKU_H = 516;
+        const float DOKU_W = 420, DOKU_H = 516;
         static void KoseD(MeshWriteData m, ref ushort n, Rect uv, float x, float y, float px, float py, Color c) { m.SetNextVertex(new Vertex { position = new Vector3(x, y, Vertex.nearZ), tint = c, uv = new Vector2(uv.x + uv.width * px / DOKU_W, uv.y + uv.height * (1 - py / DOKU_H)) }); n++; }
         // Dokudan bir parça: sol üst köşe (x, y), en ve boy yönleri; genişlik (ex, ey), yükseklik (bx, by).
         static void Parca(MeshWriteData m, ref ushort n, Rect uv, float x, float y, float ex, float ey, float bx, float by, float px, float py, float pw, float ph, Color c)
