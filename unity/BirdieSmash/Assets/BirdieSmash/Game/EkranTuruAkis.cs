@@ -5,6 +5,7 @@
 //    çizilmez, süre yalnız koddur; "gor": sahne çizilir, ilk geçiş − ikinci geçiş ilk çizimin bedelidir. Geçiş 0 oturumun ilk oynayışıdır.
 //  - ak_<ad>_NNN.jpg: saniyede 60 adım; iş akışı gerçek hızda videoya çevirir. Saat sabittir (SabitDt, HudDt): yazılım GL'in yavaşlığı görüntüye girmez.
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
