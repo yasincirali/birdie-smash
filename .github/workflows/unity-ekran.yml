@@ -89,6 +89,7 @@ jobs:
           KIP=""; case "$GITHUB_REF_NAME" in ekran/kisa-yazi-*) KIP="-bskip yazi";; ekran/kisa-gorsel-*) KIP="-bskip gorsel";; ekran/kisa-saha-*) KIP="-bskip saha";; ekran/kisa-reklam-*) KIP="-bskip reklam";; ekran/kisa-sonsuz-*) KIP="-bskip sonsuz";; ekran/kisa-kordaj-*) KIP="-bskip kordaj";; ekran/kisa-koleksiyon-*) KIP="-bskip koleksiyon";; ekran/kisa-sandik-*) KIP="-bskip sandik";; ekran/kisa-ustalik-*) KIP="-bskip ustalik";; ekran/kisa-karne-*) KIP="-bskip karne";; ekran/kisa-sonislem-*) KIP="-bskip sonislem";; ekran/kisa-hud-*) KIP="-bskip hud";; ekran/kisa-dalga-*) KIP="-bskip dalga";; ekran/kisa-yuz-*) KIP="-bskip yuz";; ekran/kisa-spin-*) KIP="-bskip spin";; ekran/kisa-tekrar-*) KIP="-bskip tekrar";; ekran/kisa-menu-*) KIP="-bskip menu";; ekran/kisa-kahraman-*) KIP="-bskip kahraman";; ekran/kisa-perf-*) KIP="-bskip perf";; ekran/kisa-sac-*) KIP="-bskip sac";; ekran/kisa-courtpop-*) KIP="-bskip courtpop";; ekran/kisa-rekabet-*) KIP="-bskip rekabet";; ekran/kisa-rekabetvideo-*) KIP="-bskip rekabetvideo";; ekran/kisa-ten-*) KIP="-bskip ten";; ekran/kisa-kahu-*) KIP="-bskip kahu";; ekran/kisa-titreme-*) KIP="-bskip titreme";; ekran/kisa-muzik-*) KIP="-bskip muzik";; ekran/kisa-isik-*) KIP="-bskip isik";; ekran/kisa-*) KIP="-bskip dolap";; esac
           case "$GITHUB_REF_NAME" in ekran/kisa-oynahal-*) KIP="-bskip oynahal";; esac   # 2026-12-23: Oyna'nın bütün hâlleri on üç boyda (EkranTuruOynaHal.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-antiz-iki-*) KIP="-bskip antiziki";; ekran/kisa-antiz-*) KIP="-bskip antiz";; esac   # 2026-12-24: antrenmanda topun izi açık/kapalı, on üç boy (EkranTuruAntIz.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-kaydirma-*) KIP="-bskip kaydirma";; esac   # 2026-12-25: Oyna kaydırılırken sahne tek parça mı (EkranTuruKaydirma.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-portre-*) KIP="-bskip portre";; esac   # 2026-12-24: rakibin kart resmi sahnedeki figürle aynı mı (EkranTuruPortre.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-reklamyer-*) KIP="-bskip reklamyer";; esac
           case "$GITHUB_REF_NAME" in ekran/kisa-reklamsonuc-*) KIP="-bskip reklamsonuc";; esac   # 2026-12-24: maç sonu teklifi on üç boyda (EkranTuruReklamYer.cs)   # 2026-12-24: yeni reklam yerleri on üç boyda (EkranTuruReklamYer.cs)
@@ -116,7 +117,7 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-efektsol-*) KIP="-bskip efektsol";; esac   # solak oyuncuda smaç, backhand ve sayı tekrarı
           XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-akis-*|ekran/kisa-akisek-*|ekran/kisa-efekt-*|ekran/kisa-efektsol-*|ekran/kisa-titreme-*|ekran/kisa-menu-*|ekran/kisa-muzik-*|ekran/kisa-desen-*|ekran/kisa-urunboy-*|ekran/kisa-kalan49-*|ekran/kisa-raketeli-*) XS="1300x2700";; ekran/kisa-hiz-*|ekran/kisa-yuzurun-*) XS="1100x1400";; esac
           case "$GITHUB_REF_NAME" in ekran/kisa-desen-*) KIP="-bskip desen";; esac   # 2026-12-22: forma desenleri (EkranTuruDesen.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-rekabetboy-*|ekran/kisa-oynahal-*|ekran/kisa-antiz-*|ekran/kisa-reklamyer-*|ekran/kisa-reklamsonuc-*) XS="1300x2700";; esac   # iPad Pro ve telefon pikseli penceresi sığsın
+          case "$GITHUB_REF_NAME" in ekran/kisa-rekabetboy-*|ekran/kisa-oynahal-*|ekran/kisa-antiz-*|ekran/kisa-reklamyer-*|ekran/kisa-reklamsonuc-*|ekran/kisa-kaydirma-*) XS="1300x2700";; esac   # iPad Pro ve telefon pikseli penceresi sığsın
           timeout 4200 xvfb-run -a -s "-screen 0 ${XS}x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -bsekran "$RUNNER_TEMP/ekran" $KIP &
           # Takılma tanısı: 150 sn sonra hâlâ ilk karelerdeyse yığın dökümü (gdb, tüm iş parçacıkları).
@@ -144,6 +145,13 @@ jobs:
           cd "$RUNNER_TEMP/ekran"
           for f in ak_*_000.jpg; do a="${f%_000.jpg}"; ffmpeg -v error -y -framerate 60 -i "${a}_%03d.jpg" -c:v libx264 -crf 16 -pix_fmt yuv420p "$a.mp4" && rm -f "$a"_[0-9][0-9][0-9].jpg; done
           ls -la
+      # 2026-12-25: kaydırma turunun video kareleri (30 kare/sn, gerçek hız) dala tek dosya olarak yazılır.
+      - name: kaydırma karelerini videoya çevir
+        if: always() && startsWith(github.ref_name, 'ekran/kisa-kaydirma-')
+        run: |
+          command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
+          cd "$RUNNER_TEMP/ekran"
+          if [ -f kv_000.jpg ]; then ffmpeg -v error -y -framerate 30 -i kv_%03d.jpg -c:v libx264 -crf 14 -pix_fmt yuv420p kaydirma.mp4 && rm -f kv_[0-9][0-9][0-9].jpg; fi
 
       # Mağaza görselleri adım 1 (2026-10-29, Game/MagazaTuru.cs): ayrı oyuncu çalıştırması, 6,9" boyunda (1320×2868)
       # pencere; xvfb ekranı ondan büyük açılır. Kareler ekran/magaza/ altına; 6,5" ve başlık yazısı tool/magaza_gorsel.py.
