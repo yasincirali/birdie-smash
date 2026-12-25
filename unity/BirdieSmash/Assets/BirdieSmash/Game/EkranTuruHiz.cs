@@ -61,10 +61,10 @@ namespace BirdieSmash.Game
             while (root.TekrarAktif && n < 150)
             {
                 yield return null; if (!root.TekrarAktif) break; copEn = System.Math.Max(copEn, HzCop()); dt.Add(Time.unscaledDeltaTime * 1000); if (pfK[0].Valid) { long v = pfK[0].LastValue; uc += v; if (v > en) en = v; } if (pfK[2].Valid) ciz += pfK[2].LastValue; if (pfK[3].Valid) pas += pfK[3].LastValue; n++;
-                if (n % 5 == 1) kam.Add(root.cam.transform.position.ToString("F1")); if (pfK[0].Valid) say.Append(' ').Append(root.TekrarTani.Split('·')[1].Trim().Replace("çekim ", "")).Append(':').Append(pfK[0].LastValue / 1000);
+                if (n % 5 == 1) kam.Add(root.cam.transform.position.ToString("F1")); if (pfK[0].Valid) say.Append(' ').Append(root.TekrarTani.Split('·')[1].Trim().Replace("çekim ", "")).Append(':').Append(pfK[0].LastValue / 1000).Append('/').Append(pfK[2].Valid ? pfK[2].LastValue : 0);
             }
             if (n == 0) yield break; dt.Sort(); Hz("tekrar.ucgen", uc / n, "adet"); Hz("tekrar.ucgen_en", en, "adet"); Hz("tekrar.cizim", ciz / n, "adet"); Hz("tekrar.setpass", pas / n, "adet"); Hz("tekrar.kare_p50", dt[n / 2], "ms"); Hz("tekrar.kare_p95", dt[Mathf.Min(n - 1, (int)(n * .95f))], "ms"); Hz("tekrar.kare_en", dt[n - 1], "ms");
-            rap.AppendLine("hiz_bilgi tekrar çöp en büyük kare " + copEn); rap.AppendLine("hiz_bilgi tekrar kareleri (çekim yer:bin üçgen)" + say); rap.AppendLine("hiz_bilgi tekrar " + n + " kare, kameralar " + string.Join(" ", kam)); HzYaz();   // iki raporda aynı olmalı: aynı sayı, aynı kurgu
+            rap.AppendLine("hiz_bilgi tekrar çöp en büyük kare " + copEn); rap.AppendLine("hiz_bilgi tekrar kareleri (çekim yer:bin üçgen/çizim)" + say); rap.AppendLine("hiz_bilgi tekrar " + n + " kare, kameralar " + string.Join(" ", kam)); HzYaz();   // iki raporda aynı olmalı: aynı sayı, aynı kurgu
         }
         // Değişmeyen ölçü sahnesi: 64 küre, tek ışık, 512². Makinenin hızını verir; oyunun hiçbir parçası girmez.
         double HzOlcek()

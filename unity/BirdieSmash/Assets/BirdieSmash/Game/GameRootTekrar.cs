@@ -206,11 +206,12 @@ namespace BirdieSmash.Game
         // Tekrarda ayrıntı ekrandaki boya göre (2026-12-25, sinematik sahneler: "sonradan yaptığımız hiçbir geliştirme performansı etkilememeli"):
         // vuruşu yapan ilk çekimde tam ağ; sonra kim ekranda küçükse canlı ralliyle aynı sade ağ. Çekim içinde yalnız ayrıntı artar (yaklaşan
         // rakip), azalmaz: göz önünde gidip gelme yok.
-        int sadeCek = -1, sadeMe, sadeOp;
+        int sadeCek = -1, sadeMe, sadeOp, sadeH1, sadeH2;
         void TekrarSade()
         {
-            bool yeni = sadeCek != cekimNo; sadeCek = cekimNo; int m = cekimNo == 0 ? 0 : EkranSade(me), o = EkranSade(op);
+            bool yeni = sadeCek != cekimNo; sadeCek = cekimNo; int m = cekimNo == 0 ? 0 : Mathf.Max(1, EkranSade(me)), o = EkranSade(op), h1 = Mathf.Max(1, EkranSade(hk1)), h2 = Mathf.Max(1, EkranSade(hk2));
             sadeMe = yeni ? m : Mathf.Min(sadeMe, m); sadeOp = yeni ? o : Mathf.Min(sadeOp, o); if (me != null) me.Sade(sadeMe); if (op != null) op.Sade(sadeOp);
+            sadeH1 = yeni ? h1 : Mathf.Min(sadeH1, h1); sadeH2 = yeni ? h2 : Mathf.Min(sadeH2, h2); if (hk1 != null) hk1.Sade(sadeH1); if (hk2 != null) hk2.Sade(sadeH2);
         }
         int EkranSade(PlayerView v)   // figürün boyu / ekran boyu: canlı rallide sen ~.35 (1), rakip ~.15 (2)
         {
