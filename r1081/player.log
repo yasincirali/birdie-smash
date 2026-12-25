@@ -1,0 +1,1701 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/Managed'
+Mono config path = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 1300x2700 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 1300 x 2700 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 733776560
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.059 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+UnloadTime: 0.438508 ms
+Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=-424379466 rules=1422 complexSelectors=1651 m_Rules=1422 m_ComplexSelectors=1651 imports=0
+EkranTuru başladı: /home/runner/work/_temp/ekran
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+menü müziği hazır: 142.2 sn, 44100 Hz, 2 kanal, Streaming
+EkranTuru GameRoot True
+EkranTuru kare 2 t=10.4 → 00_ilk_kare
+EkranTuru bekçi: kare 4 adım 00_ilk_kare
+EkranTuru bekçi: kare 13 adım 00_ilk_kare
+requesting resize 320 x 568
+EkranTuru bekçi: kare 22 adım 00_ilk_kare
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 31 adım 00_ilk_kare
+Assertion failed
+EkranTuru bekçi: kare 42 adım 00_ilk_kare
+EkranTuru kare 59 t=60.5 → mn_oyna_320x568
+EkranTuru bekçi: kare 61 adım mn_oyna_320x568
+EkranTuru kare 111 t=64.9 → mn_kariyer_320x568
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 138 t=71.2 → mn_soyunma_320x568
+EkranTuru kare 189 t=73.0 → mn_atolye_320x568
+EkranTuru bekçi: kare 191 adım mn_atolye_320x568
+EkranTuru kare 241 t=74.8 → mn_profil_320x568
+EkranTuru kare 271 t=81.7 → mn_dolap_yuz_320x568
+EkranTuru kare 298 t=83.0 → mn_profil_kol_320x568
+EkranTuru bekçi: kare 300 adım mn_profil_kol_320x568
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 325 adım mn_profil_kol_320x568
+EkranTuru kare 345 t=100.7 → mn_oyna_375x667
+EkranTuru kare 396 t=102.2 → mn_kariyer_375x667
+EkranTuru bekçi: kare 404 adım mn_kariyer_375x667
+EkranTuru kare 448 t=106.1 → mn_soyunma_375x667
+EkranTuru kare 499 t=106.9 → mn_atolye_375x667
+EkranTuru kare 551 t=107.8 → mn_profil_375x667
+EkranTuru kare 581 t=111.6 → mn_dolap_yuz_375x667
+EkranTuru kare 608 t=112.7 → mn_profil_kol_375x667
+EkranTuru bekçi: kare 613 adım mn_profil_kol_375x667
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 639 adım mn_profil_kol_375x667
+EkranTuru kare 655 t=129.8 → mn_oyna_375x812
+EkranTuru kare 706 t=131.6 → mn_kariyer_375x812
+EkranTuru bekçi: kare 718 adım mn_kariyer_375x812
+EkranTuru kare 758 t=135.1 → mn_soyunma_375x812
+EkranTuru kare 810 t=136.0 → mn_atolye_375x812
+EkranTuru kare 861 t=136.9 → mn_profil_375x812
+EkranTuru kare 891 t=142.3 → mn_dolap_yuz_375x812
+EkranTuru bekçi: kare 915 adım mn_dolap_yuz_375x812
+EkranTuru kare 918 t=143.9 → mn_profil_kol_375x812
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 943 adım mn_profil_kol_375x812
+EkranTuru kare 965 t=162.2 → mn_oyna_390x844
+EkranTuru bekçi: kare 995 adım mn_oyna_390x844
+EkranTuru kare 1016 t=164.2 → mn_kariyer_390x844
+EkranTuru kare 1067 t=166.8 → mn_soyunma_390x844
+EkranTuru kare 1118 t=167.6 → mn_atolye_390x844
+EkranTuru kare 1169 t=168.9 → mn_profil_390x844
+EkranTuru kare 1199 t=172.9 → mn_dolap_yuz_390x844
+EkranTuru bekçi: kare 1205 adım mn_dolap_yuz_390x844
+EkranTuru kare 1226 t=174.3 → mn_profil_kol_390x844
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1251 adım mn_profil_kol_390x844
+EkranTuru kare 1273 t=191.6 → mn_oyna_390x845
+EkranTuru kare 1324 t=193.2 → mn_kariyer_390x845
+EkranTuru bekçi: kare 1329 adım mn_kariyer_390x845
+EkranTuru kare 1375 t=196.0 → mn_soyunma_390x845
+EkranTuru kare 1426 t=196.9 → mn_atolye_390x845
+EkranTuru kare 1478 t=197.9 → mn_profil_390x845
+EkranTuru kare 1508 t=202.2 → mn_dolap_yuz_390x845
+EkranTuru kare 1535 t=203.4 → mn_profil_kol_390x845
+EkranTuru bekçi: kare 1538 adım mn_profil_kol_390x845
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1565 adım mn_profil_kol_390x845
+EkranTuru kare 1582 t=220.1 → mn_oyna_393x852
+EkranTuru kare 1633 t=221.8 → mn_kariyer_393x852
+EkranTuru bekçi: kare 1646 adım mn_kariyer_393x852
+EkranTuru kare 1685 t=224.6 → mn_soyunma_393x852
+EkranTuru kare 1736 t=225.5 → mn_atolye_393x852
+EkranTuru kare 1788 t=226.4 → mn_profil_393x852
+EkranTuru kare 1818 t=230.5 → mn_dolap_yuz_393x852
+EkranTuru kare 1845 t=231.7 → mn_profil_kol_393x852
+EkranTuru bekçi: kare 1852 adım mn_profil_kol_393x852
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1878 adım mn_profil_kol_393x852
+EkranTuru kare 1892 t=249.2 → mn_oyna_402x874
+EkranTuru kare 1944 t=250.8 → mn_kariyer_402x874
+EkranTuru kare 1995 t=253.5 → mn_soyunma_402x874
+EkranTuru bekçi: kare 2017 adım mn_soyunma_402x874
+EkranTuru kare 2047 t=254.3 → mn_atolye_402x874
+EkranTuru kare 2099 t=255.2 → mn_profil_402x874
+EkranTuru kare 2129 t=259.3 → mn_dolap_yuz_402x874
+EkranTuru kare 2156 t=260.5 → mn_profil_kol_402x874
+EkranTuru bekçi: kare 2166 adım mn_profil_kol_402x874
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2193 adım mn_profil_kol_402x874
+EkranTuru kare 2203 t=277.1 → mn_oyna_430x932
+EkranTuru kare 2255 t=278.7 → mn_kariyer_430x932
+EkranTuru kare 2306 t=281.4 → mn_soyunma_430x932
+EkranTuru kare 2357 t=282.3 → mn_atolye_430x932
+EkranTuru kare 2408 t=283.2 → mn_profil_430x932
+EkranTuru bekçi: kare 2413 adım mn_profil_430x932
+EkranTuru kare 2438 t=287.4 → mn_dolap_yuz_430x932
+EkranTuru kare 2465 t=288.6 → mn_profil_kol_430x932
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2481 adım mn_profil_kol_430x932
+EkranTuru bekçi: kare 2508 adım mn_profil_kol_430x932
+EkranTuru kare 2512 t=305.0 → mn_oyna_440x956
+EkranTuru kare 2563 t=306.6 → mn_kariyer_440x956
+EkranTuru kare 2614 t=309.3 → mn_soyunma_440x956
+EkranTuru kare 2666 t=310.2 → mn_atolye_440x956
+EkranTuru kare 2717 t=311.0 → mn_profil_440x956
+EkranTuru bekçi: kare 2735 adım mn_profil_440x956
+EkranTuru kare 2747 t=315.4 → mn_dolap_yuz_440x956
+EkranTuru kare 2774 t=316.6 → mn_profil_kol_440x956
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2795 adım mn_profil_kol_440x956
+EkranTuru kare 2821 t=333.7 → mn_oyna_744x1133
+EkranTuru bekçi: kare 2821 adım mn_oyna_744x1133
+EkranTuru kare 2870 t=335.4 → mn_kariyer_744x1133
+EkranTuru kare 2914 t=340.3 → mn_soyunma_744x1133
+EkranTuru kare 2962 t=341.3 → mn_atolye_744x1133
+EkranTuru kare 3012 t=342.2 → mn_profil_744x1133
+EkranTuru bekçi: kare 3021 adım mn_profil_744x1133
+EkranTuru kare 3042 t=348.8 → mn_dolap_yuz_744x1133
+EkranTuru kare 3069 t=350.5 → mn_profil_kol_744x1133
+EkranTuru bekçi: kare 3079 adım mn_profil_kol_744x1133
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3105 adım mn_profil_kol_744x1133
+EkranTuru kare 3116 t=367.9 → mn_oyna_768x1024
+EkranTuru kare 3166 t=369.5 → mn_kariyer_768x1024
+EkranTuru kare 3212 t=373.2 → mn_soyunma_768x1024
+EkranTuru bekçi: kare 3246 adım mn_soyunma_768x1024
+EkranTuru kare 3262 t=374.1 → mn_atolye_768x1024
+EkranTuru kare 3313 t=375.0 → mn_profil_768x1024
+EkranTuru kare 3343 t=380.7 → mn_dolap_yuz_768x1024
+EkranTuru kare 3370 t=382.2 → mn_profil_kol_768x1024
+EkranTuru bekçi: kare 3376 adım mn_profil_kol_768x1024
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3401 adım mn_profil_kol_768x1024
+EkranTuru kare 3417 t=400.2 → mn_oyna_820x1180
+EkranTuru kare 3463 t=402.0 → mn_kariyer_820x1180
+EkranTuru bekçi: kare 3473 adım mn_kariyer_820x1180
+EkranTuru kare 3505 t=405.8 → mn_soyunma_820x1180
+EkranTuru kare 3550 t=406.9 → mn_atolye_820x1180
+EkranTuru kare 3595 t=408.0 → mn_profil_820x1180
+EkranTuru bekçi: kare 3623 adım mn_profil_820x1180
+EkranTuru kare 3625 t=414.3 → mn_dolap_yuz_820x1180
+EkranTuru kare 3652 t=415.9 → mn_profil_kol_820x1180
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3671 adım mn_profil_kol_820x1180
+EkranTuru bekçi: kare 3695 adım mn_profil_kol_820x1180
+EkranTuru kare 3699 t=435.4 → mn_oyna_1024x1366
+EkranTuru kare 3742 t=437.4 → mn_kariyer_1024x1366
+EkranTuru kare 3780 t=440.9 → mn_soyunma_1024x1366
+EkranTuru kare 3821 t=442.1 → mn_atolye_1024x1366
+EkranTuru kare 3863 t=443.2 → mn_profil_1024x1366
+EkranTuru bekçi: kare 3867 adım mn_profil_1024x1366
+EkranTuru kare 3893 t=450.3 → mn_dolap_yuz_1024x1366
+EkranTuru kare 3920 t=452.2 → mn_profil_kol_1024x1366
+EkranTuru bekçi: kare 3925 adım mn_profil_kol_1024x1366
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3950 adım mn_profil_kol_1024x1366
+EkranTuru kare 3967 t=470.3 → mn_oyna_320x568_ms
+EkranTuru kare 4019 t=471.9 → mn_kariyer_320x568_ms
+EkranTuru bekçi: kare 4030 adım mn_kariyer_320x568_ms
+EkranTuru kare 4071 t=476.0 → mn_soyunma_320x568_ms
+EkranTuru kare 4122 t=477.0 → mn_atolye_320x568_ms
+EkranTuru kare 4173 t=477.8 → mn_profil_320x568_ms
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4191 adım mn_profil_320x568_ms
+EkranTuru bekçi: kare 4219 adım mn_profil_320x568_ms
+EkranTuru kare 4220 t=493.9 → mn_oyna_375x667_ms
+EkranTuru kare 4271 t=495.5 → mn_kariyer_375x667_ms
+EkranTuru kare 4322 t=498.8 → mn_soyunma_375x667_ms
+EkranTuru kare 4373 t=499.7 → mn_atolye_375x667_ms
+EkranTuru kare 4425 t=500.5 → mn_profil_375x667_ms
+EkranTuru bekçi: kare 4435 adım mn_profil_375x667_ms
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4461 adım mn_profil_375x667_ms
+EkranTuru kare 4472 t=518.4 → mn_oyna_375x812_ms
+EkranTuru kare 4524 t=520.2 → mn_kariyer_375x812_ms
+EkranTuru kare 4575 t=523.3 → mn_soyunma_375x812_ms
+EkranTuru bekçi: kare 4609 adım mn_soyunma_375x812_ms
+EkranTuru kare 4626 t=524.1 → mn_atolye_375x812_ms
+EkranTuru kare 4678 t=525.0 → mn_profil_375x812_ms
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4700 adım mn_profil_375x812_ms
+EkranTuru bekçi: kare 4724 adım mn_profil_375x812_ms
+EkranTuru kare 4725 t=543.9 → mn_oyna_390x844_ms
+EkranTuru kare 4776 t=545.5 → mn_kariyer_390x844_ms
+EkranTuru kare 4828 t=548.1 → mn_soyunma_390x844_ms
+EkranTuru kare 4879 t=549.0 → mn_atolye_390x844_ms
+EkranTuru kare 4930 t=549.9 → mn_profil_390x844_ms
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4942 adım mn_profil_390x844_ms
+EkranTuru bekçi: kare 4969 adım mn_profil_390x844_ms
+EkranTuru kare 4977 t=566.4 → mn_oyna_390x845_ms
+EkranTuru kare 5029 t=568.0 → mn_kariyer_390x845_ms
+EkranTuru kare 5080 t=570.9 → mn_soyunma_390x845_ms
+EkranTuru kare 5131 t=571.8 → mn_atolye_390x845_ms
+EkranTuru kare 5183 t=572.7 → mn_profil_390x845_ms
+EkranTuru bekçi: kare 5188 adım mn_profil_390x845_ms
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5215 adım mn_profil_390x845_ms
+EkranTuru kare 5230 t=589.3 → mn_oyna_393x852_ms
+EkranTuru kare 5281 t=590.9 → mn_kariyer_393x852_ms
+EkranTuru kare 5332 t=593.7 → mn_soyunma_393x852_ms
+EkranTuru bekçi: kare 5337 adım mn_soyunma_393x852_ms
+EkranTuru kare 5383 t=594.6 → mn_atolye_393x852_ms
+EkranTuru kare 5434 t=595.5 → mn_profil_393x852_ms
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5458 adım mn_profil_393x852_ms
+EkranTuru kare 5481 t=612.2 → mn_oyna_402x874_ms
+EkranTuru kare 5533 t=613.8 → mn_kariyer_402x874_ms
+EkranTuru bekçi: kare 5533 adım mn_kariyer_402x874_ms
+EkranTuru kare 5585 t=616.5 → mn_soyunma_402x874_ms
+EkranTuru kare 5636 t=617.4 → mn_atolye_402x874_ms
+EkranTuru kare 5687 t=618.3 → mn_profil_402x874_ms
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5704 adım mn_profil_402x874_ms
+EkranTuru bekçi: kare 5731 adım mn_profil_402x874_ms
+EkranTuru kare 5734 t=634.9 → mn_oyna_430x932_ms
+EkranTuru kare 5785 t=636.5 → mn_kariyer_430x932_ms
+EkranTuru kare 5836 t=639.2 → mn_soyunma_430x932_ms
+EkranTuru kare 5887 t=640.1 → mn_atolye_430x932_ms
+EkranTuru kare 5938 t=640.9 → mn_profil_430x932_ms
+EkranTuru bekçi: kare 5947 adım mn_profil_430x932_ms
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5973 adım mn_profil_430x932_ms
+EkranTuru kare 5985 t=658.0 → mn_oyna_440x956_ms
+EkranTuru kare 6036 t=659.6 → mn_kariyer_440x956_ms
+EkranTuru kare 6087 t=662.3 → mn_soyunma_440x956_ms
+EkranTuru kare 6139 t=663.2 → mn_atolye_440x956_ms
+EkranTuru bekçi: kare 6177 adım mn_atolye_440x956_ms
+EkranTuru kare 6191 t=664.1 → mn_profil_440x956_ms
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6218 adım mn_profil_440x956_ms
+EkranTuru kare 6238 t=681.7 → mn_oyna_744x1133_ms
+EkranTuru kare 6287 t=683.4 → mn_kariyer_744x1133_ms
+EkranTuru bekçi: kare 6290 adım mn_kariyer_744x1133_ms
+EkranTuru kare 6331 t=688.2 → mn_soyunma_744x1133_ms
+EkranTuru kare 6378 t=689.2 → mn_atolye_744x1133_ms
+EkranTuru kare 6427 t=690.2 → mn_profil_744x1133_ms
+EkranTuru bekçi: kare 6437 adım mn_profil_744x1133_ms
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6462 adım mn_profil_744x1133_ms
+EkranTuru kare 6474 t=708.5 → mn_oyna_768x1024_ms
+EkranTuru kare 6525 t=710.3 → mn_kariyer_768x1024_ms
+EkranTuru kare 6570 t=713.9 → mn_soyunma_768x1024_ms
+EkranTuru bekçi: kare 6570 adım mn_soyunma_768x1024_ms
+EkranTuru kare 6619 t=714.8 → mn_atolye_768x1024_ms
+EkranTuru kare 6670 t=715.7 → mn_profil_768x1024_ms
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6692 adım mn_profil_768x1024_ms
+EkranTuru kare 6717 t=733.8 → mn_oyna_820x1180_ms
+EkranTuru bekçi: kare 6717 adım mn_oyna_820x1180_ms
+EkranTuru kare 6765 t=735.5 → mn_kariyer_820x1180_ms
+EkranTuru kare 6808 t=739.4 → mn_soyunma_820x1180_ms
+EkranTuru kare 6854 t=740.4 → mn_atolye_820x1180_ms
+EkranTuru kare 6902 t=741.4 → mn_profil_820x1180_ms
+EkranTuru bekçi: kare 6909 adım mn_profil_820x1180_ms
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6929 adım mn_profil_820x1180_ms
+EkranTuru kare 6948 t=762.6 → mn_oyna_1024x1366_ms
+EkranTuru bekçi: kare 6960 adım mn_oyna_1024x1366_ms
+EkranTuru kare 6990 t=764.6 → mn_kariyer_1024x1366_ms
+EkranTuru kare 7028 t=768.1 → mn_soyunma_1024x1366_ms
+EkranTuru kare 7069 t=769.3 → mn_atolye_1024x1366_ms
+EkranTuru kare 7112 t=770.4 → mn_profil_1024x1366_ms
+EkranTuru bekçi: kare 7120 adım mn_profil_1024x1366_ms
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7144 adım mn_profil_1024x1366_ms
+EkranTuru kare 7159 t=789.7 → mn_oyna_320x568_ileri
+EkranTuru kare 7211 t=791.5 → mn_kariyer_320x568_ileri
+EkranTuru bekçi: kare 7226 adım mn_kariyer_320x568_ileri
+EkranTuru kare 7263 t=795.2 → mn_soyunma_320x568_ileri
+EkranTuru kare 7315 t=796.1 → mn_atolye_320x568_ileri
+EkranTuru kare 7366 t=797.0 → mn_profil_320x568_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7386 adım mn_profil_320x568_ileri
+EkranTuru kare 7413 t=813.0 → mn_oyna_375x667_ileri
+EkranTuru bekçi: kare 7424 adım mn_oyna_375x667_ileri
+EkranTuru kare 7465 t=814.5 → mn_kariyer_375x667_ileri
+EkranTuru kare 7517 t=817.8 → mn_soyunma_375x667_ileri
+EkranTuru kare 7568 t=818.7 → mn_atolye_375x667_ileri
+EkranTuru kare 7619 t=819.5 → mn_profil_375x667_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7632 adım mn_profil_375x667_ileri
+EkranTuru bekçi: kare 7661 adım mn_profil_375x667_ileri
+EkranTuru kare 7666 t=835.6 → mn_oyna_375x812_ileri
+EkranTuru kare 7718 t=837.3 → mn_kariyer_375x812_ileri
+EkranTuru kare 7770 t=840.3 → mn_soyunma_375x812_ileri
+EkranTuru kare 7821 t=841.2 → mn_atolye_375x812_ileri
+EkranTuru kare 7872 t=842.1 → mn_profil_375x812_ileri
+EkranTuru bekçi: kare 7879 adım mn_profil_375x812_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7905 adım mn_profil_375x812_ileri
+EkranTuru kare 7919 t=859.0 → mn_oyna_390x844_ileri
+EkranTuru kare 7970 t=860.6 → mn_kariyer_390x844_ileri
+EkranTuru kare 8021 t=863.1 → mn_soyunma_390x844_ileri
+EkranTuru bekçi: kare 8066 adım mn_soyunma_390x844_ileri
+EkranTuru kare 8072 t=864.0 → mn_atolye_390x844_ileri
+EkranTuru kare 8123 t=864.8 → mn_profil_390x844_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8148 adım mn_profil_390x844_ileri
+EkranTuru kare 8170 t=882.4 → mn_oyna_390x845_ileri
+EkranTuru bekçi: kare 8214 adım mn_oyna_390x845_ileri
+EkranTuru kare 8221 t=884.0 → mn_kariyer_390x845_ileri
+EkranTuru kare 8272 t=886.7 → mn_soyunma_390x845_ileri
+EkranTuru kare 8324 t=887.6 → mn_atolye_390x845_ileri
+EkranTuru kare 8375 t=888.5 → mn_profil_390x845_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8391 adım mn_profil_390x845_ileri
+EkranTuru bekçi: kare 8417 adım mn_profil_390x845_ileri
+EkranTuru kare 8422 t=905.4 → mn_oyna_393x852_ileri
+EkranTuru kare 8473 t=907.0 → mn_kariyer_393x852_ileri
+EkranTuru kare 8524 t=909.7 → mn_soyunma_393x852_ileri
+EkranTuru kare 8575 t=910.5 → mn_atolye_393x852_ileri
+EkranTuru kare 8627 t=911.4 → mn_profil_393x852_ileri
+EkranTuru bekçi: kare 8635 adım mn_profil_393x852_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8661 adım mn_profil_393x852_ileri
+EkranTuru kare 8674 t=929.1 → mn_oyna_402x874_ileri
+EkranTuru kare 8725 t=930.8 → mn_kariyer_402x874_ileri
+EkranTuru kare 8777 t=933.4 → mn_soyunma_402x874_ileri
+EkranTuru bekçi: kare 8806 adım mn_soyunma_402x874_ileri
+EkranTuru kare 8829 t=934.2 → mn_atolye_402x874_ileri
+EkranTuru kare 8880 t=935.1 → mn_profil_402x874_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8904 adım mn_profil_402x874_ileri
+EkranTuru kare 8927 t=951.9 → mn_oyna_430x932_ileri
+EkranTuru kare 8978 t=953.5 → mn_kariyer_430x932_ileri
+EkranTuru bekçi: kare 8982 adım mn_kariyer_430x932_ileri
+EkranTuru kare 9029 t=956.1 → mn_soyunma_430x932_ileri
+EkranTuru kare 9081 t=957.0 → mn_atolye_430x932_ileri
+EkranTuru kare 9132 t=957.9 → mn_profil_430x932_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9150 adım mn_profil_430x932_ileri
+EkranTuru bekçi: kare 9178 adım mn_profil_430x932_ileri
+EkranTuru kare 9179 t=974.1 → mn_oyna_440x956_ileri
+EkranTuru kare 9230 t=975.7 → mn_kariyer_440x956_ileri
+EkranTuru kare 9281 t=978.3 → mn_soyunma_440x956_ileri
+EkranTuru kare 9332 t=979.2 → mn_atolye_440x956_ileri
+EkranTuru kare 9383 t=980.1 → mn_profil_440x956_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9395 adım mn_profil_440x956_ileri
+EkranTuru bekçi: kare 9420 adım mn_profil_440x956_ileri
+EkranTuru kare 9430 t=997.5 → mn_oyna_744x1133_ileri
+EkranTuru kare 9481 t=999.2 → mn_kariyer_744x1133_ileri
+EkranTuru kare 9526 t=1003.8 → mn_soyunma_744x1133_ileri
+EkranTuru bekçi: kare 9529 adım mn_soyunma_744x1133_ileri
+EkranTuru kare 9575 t=1004.7 → mn_atolye_744x1133_ileri
+EkranTuru kare 9626 t=1005.6 → mn_profil_744x1133_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9648 adım mn_profil_744x1133_ileri
+EkranTuru kare 9673 t=1023.6 → mn_oyna_768x1024_ileri
+EkranTuru bekçi: kare 9673 adım mn_oyna_768x1024_ileri
+EkranTuru kare 9725 t=1025.2 → mn_kariyer_768x1024_ileri
+EkranTuru kare 9773 t=1028.7 → mn_soyunma_768x1024_ileri
+EkranTuru kare 9824 t=1029.6 → mn_atolye_768x1024_ileri
+EkranTuru kare 9876 t=1030.5 → mn_profil_768x1024_ileri
+EkranTuru bekçi: kare 9886 adım mn_profil_768x1024_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9910 adım mn_profil_768x1024_ileri
+EkranTuru kare 9923 t=1049.1 → mn_oyna_820x1180_ileri
+EkranTuru kare 9970 t=1051.0 → mn_kariyer_820x1180_ileri
+EkranTuru bekçi: kare 9985 adım mn_kariyer_820x1180_ileri
+EkranTuru kare 10011 t=1054.9 → mn_soyunma_820x1180_ileri
+EkranTuru kare 10055 t=1056.0 → mn_atolye_820x1180_ileri
+EkranTuru kare 10102 t=1057.0 → mn_profil_820x1180_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10118 adım mn_profil_820x1180_ileri
+EkranTuru bekçi: kare 10136 adım mn_profil_820x1180_ileri
+EkranTuru kare 10148 t=1079.9 → mn_oyna_1024x1366_ileri
+EkranTuru kare 10189 t=1082.1 → mn_kariyer_1024x1366_ileri
+EkranTuru bekçi: kare 10197 adım mn_kariyer_1024x1366_ileri
+EkranTuru kare 10227 t=1085.7 → mn_soyunma_1024x1366_ileri
+EkranTuru kare 10268 t=1086.9 → mn_atolye_1024x1366_ileri
+EkranTuru kare 10312 t=1088.0 → mn_profil_1024x1366_ileri
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10326 adım mn_profil_1024x1366_ileri
+EkranTuru bekçi: kare 10351 adım mn_profil_1024x1366_ileri
+EkranTuru kare 10359 t=1107.0 → mn_oyna_320x568_ileri_ms
+EkranTuru kare 10411 t=1108.7 → mn_kariyer_320x568_ileri_ms
+EkranTuru kare 10463 t=1112.4 → mn_soyunma_320x568_ileri_ms
+EkranTuru kare 10514 t=1113.3 → mn_atolye_320x568_ileri_ms
+EkranTuru bekçi: kare 10548 adım mn_atolye_320x568_ileri_ms
+EkranTuru kare 10565 t=1114.2 → mn_profil_320x568_ileri_ms
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10592 adım mn_profil_320x568_ileri_ms
+EkranTuru kare 10612 t=1130.4 → mn_oyna_375x667_ileri_ms
+EkranTuru kare 10664 t=1131.9 → mn_kariyer_375x667_ileri_ms
+EkranTuru bekçi: kare 10678 adım mn_kariyer_375x667_ileri_ms
+EkranTuru kare 10715 t=1135.1 → mn_soyunma_375x667_ileri_ms
+EkranTuru kare 10767 t=1136.0 → mn_atolye_375x667_ileri_ms
+EkranTuru kare 10819 t=1136.8 → mn_profil_375x667_ileri_ms
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10841 adım mn_profil_375x667_ileri_ms
+EkranTuru kare 10866 t=1152.3 → mn_oyna_375x812_ileri_ms
+EkranTuru kare 10918 t=1153.8 → mn_kariyer_375x812_ileri_ms
+EkranTuru bekçi: kare 10919 adım mn_kariyer_375x812_ileri_ms
+EkranTuru kare 10969 t=1156.8 → mn_soyunma_375x812_ileri_ms
+EkranTuru kare 11020 t=1157.7 → mn_atolye_375x812_ileri_ms
+EkranTuru kare 11072 t=1158.6 → mn_profil_375x812_ileri_ms
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11089 adım mn_profil_375x812_ileri_ms
+EkranTuru bekçi: kare 11115 adım mn_profil_375x812_ileri_ms
+EkranTuru kare 11119 t=1175.2 → mn_oyna_390x844_ileri_ms
+EkranTuru kare 11171 t=1176.8 → mn_kariyer_390x844_ileri_ms
+EkranTuru kare 11222 t=1179.3 → mn_soyunma_390x844_ileri_ms
+EkranTuru kare 11274 t=1180.2 → mn_atolye_390x844_ileri_ms
+EkranTuru kare 11326 t=1181.0 → mn_profil_390x844_ileri_ms
+EkranTuru bekçi: kare 11335 adım mn_profil_390x844_ileri_ms
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11361 adım mn_profil_390x844_ileri_ms
+EkranTuru kare 11373 t=1198.8 → mn_oyna_390x845_ileri_ms
+EkranTuru kare 11425 t=1200.4 → mn_kariyer_390x845_ileri_ms
+EkranTuru kare 11477 t=1203.2 → mn_soyunma_390x845_ileri_ms
+EkranTuru bekçi: kare 11517 adım mn_soyunma_390x845_ileri_ms
+EkranTuru kare 11529 t=1204.1 → mn_atolye_390x845_ileri_ms
+EkranTuru kare 11580 t=1204.9 → mn_profil_390x845_ileri_ms
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11604 adım mn_profil_390x845_ileri_ms
+EkranTuru kare 11627 t=1222.4 → mn_oyna_393x852_ileri_ms
+EkranTuru bekçi: kare 11668 adım mn_oyna_393x852_ileri_ms
+EkranTuru kare 11678 t=1224.0 → mn_kariyer_393x852_ileri_ms
+EkranTuru kare 11730 t=1226.7 → mn_soyunma_393x852_ileri_ms
+EkranTuru kare 11782 t=1227.6 → mn_atolye_393x852_ileri_ms
+EkranTuru kare 11834 t=1228.5 → mn_profil_393x852_ileri_ms
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11849 adım mn_profil_393x852_ileri_ms
+EkranTuru bekçi: kare 11875 adım mn_profil_393x852_ileri_ms
+EkranTuru kare 11881 t=1246.0 → mn_oyna_402x874_ileri_ms
+EkranTuru kare 11933 t=1247.6 → mn_kariyer_402x874_ileri_ms
+EkranTuru kare 11984 t=1250.1 → mn_soyunma_402x874_ileri_ms
+EkranTuru kare 12036 t=1251.0 → mn_atolye_402x874_ileri_ms
+EkranTuru kare 12087 t=1251.8 → mn_profil_402x874_ileri_ms
+EkranTuru bekçi: kare 12094 adım mn_profil_402x874_ileri_ms
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12121 adım mn_profil_402x874_ileri_ms
+EkranTuru kare 12134 t=1268.2 → mn_oyna_430x932_ileri_ms
+EkranTuru kare 12185 t=1269.7 → mn_kariyer_430x932_ileri_ms
+EkranTuru kare 12236 t=1272.4 → mn_soyunma_430x932_ileri_ms
+EkranTuru kare 12288 t=1273.3 → mn_atolye_430x932_ileri_ms
+EkranTuru bekçi: kare 12324 adım mn_atolye_430x932_ileri_ms
+EkranTuru kare 12340 t=1274.1 → mn_profil_430x932_ileri_ms
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12369 adım mn_profil_430x932_ileri_ms
+EkranTuru kare 12387 t=1290.1 → mn_oyna_440x956_ileri_ms
+EkranTuru kare 12438 t=1291.7 → mn_kariyer_440x956_ileri_ms
+EkranTuru bekçi: kare 12462 adım mn_kariyer_440x956_ileri_ms
+EkranTuru kare 12490 t=1294.4 → mn_soyunma_440x956_ileri_ms
+EkranTuru kare 12542 t=1295.2 → mn_atolye_440x956_ileri_ms
+EkranTuru kare 12593 t=1296.1 → mn_profil_440x956_ileri_ms
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12615 adım mn_profil_440x956_ileri_ms
+EkranTuru bekçi: kare 12639 adım mn_profil_440x956_ileri_ms
+EkranTuru kare 12640 t=1314.1 → mn_oyna_744x1133_ileri_ms
+EkranTuru kare 12690 t=1315.7 → mn_kariyer_744x1133_ileri_ms
+EkranTuru kare 12735 t=1320.3 → mn_soyunma_744x1133_ileri_ms
+EkranTuru kare 12784 t=1321.3 → mn_atolye_744x1133_ileri_ms
+EkranTuru kare 12835 t=1322.2 → mn_profil_744x1133_ileri_ms
+EkranTuru bekçi: kare 12841 adım mn_profil_744x1133_ileri_ms
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12866 adım mn_profil_744x1133_ileri_ms
+EkranTuru kare 12881 t=1339.9 → mn_oyna_768x1024_ileri_ms
+EkranTuru kare 12932 t=1341.5 → mn_kariyer_768x1024_ileri_ms
+EkranTuru bekçi: kare 12946 adım mn_kariyer_768x1024_ileri_ms
+EkranTuru kare 12979 t=1345.0 → mn_soyunma_768x1024_ileri_ms
+EkranTuru kare 13030 t=1345.9 → mn_atolye_768x1024_ileri_ms
+EkranTuru kare 13081 t=1346.8 → mn_profil_768x1024_ileri_ms
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13100 adım mn_profil_768x1024_ileri_ms
+EkranTuru bekçi: kare 13124 adım mn_profil_768x1024_ileri_ms
+EkranTuru kare 13128 t=1365.1 → mn_oyna_820x1180_ileri_ms
+EkranTuru kare 13175 t=1366.9 → mn_kariyer_820x1180_ileri_ms
+EkranTuru kare 13217 t=1370.6 → mn_soyunma_820x1180_ileri_ms
+EkranTuru kare 13263 t=1371.6 → mn_atolye_820x1180_ileri_ms
+EkranTuru kare 13307 t=1372.6 → mn_profil_820x1180_ileri_ms
+EkranTuru bekçi: kare 13311 adım mn_profil_820x1180_ileri_ms
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13336 adım mn_profil_820x1180_ileri_ms
+EkranTuru kare 13354 t=1391.3 → mn_oyna_1024x1366_ileri_ms
+EkranTuru kare 13397 t=1393.2 → mn_kariyer_1024x1366_ileri_ms
+EkranTuru bekçi: kare 13401 adım mn_kariyer_1024x1366_ileri_ms
+EkranTuru kare 13436 t=1396.5 → mn_soyunma_1024x1366_ileri_ms
+EkranTuru kare 13476 t=1397.6 → mn_atolye_1024x1366_ileri_ms
+EkranTuru kare 13520 t=1398.7 → mn_profil_1024x1366_ileri_ms
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13532 adım mn_profil_1024x1366_ileri_ms
+EkranTuru kare 13593 t=1406.1 → mn_oyna_320x568_x2_ileri
+EkranTuru kare 13645 t=1407.1 → mn_kariyer_320x568_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:320.00, height:568.00) world rect: (x:0.00, y:0.00, width:320.00, height:568.00)
+EkranTuru kare 13697 t=1411.2 → mn_soyunma_320x568_x2_ileri
+EkranTuru kare 13749 t=1412.0 → mn_atolye_320x568_x2_ileri
+EkranTuru kare 13800 t=1413.1 → mn_profil_320x568_x2_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13813 adım mn_profil_320x568_x2_ileri
+EkranTuru kare 13862 t=1414.9 → mn_oyna_375x667_x2_ileri
+EkranTuru kare 13914 t=1415.7 → mn_kariyer_375x667_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:667.00) world rect: (x:0.00, y:0.00, width:375.00, height:667.00)
+EkranTuru kare 13966 t=1418.8 → mn_soyunma_375x667_x2_ileri
+EkranTuru kare 14018 t=1419.7 → mn_atolye_375x667_x2_ileri
+EkranTuru kare 14069 t=1420.5 → mn_profil_375x667_x2_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 14131 t=1422.3 → mn_oyna_375x812_x2_ileri
+EkranTuru kare 14183 t=1423.2 → mn_kariyer_375x812_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.00) world rect: (x:0.00, y:0.00, width:375.00, height:812.00)
+EkranTuru bekçi: kare 14188 adım mn_kariyer_375x812_x2_ileri
+EkranTuru kare 14235 t=1427.1 → mn_soyunma_375x812_x2_ileri
+EkranTuru kare 14287 t=1428.0 → mn_atolye_375x812_x2_ileri
+EkranTuru kare 14338 t=1428.8 → mn_profil_375x812_x2_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 14401 t=1430.6 → mn_oyna_390x844_x2_ileri
+EkranTuru kare 14453 t=1431.5 → mn_kariyer_390x844_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+EkranTuru bekçi: kare 14468 adım mn_kariyer_390x844_x2_ileri
+EkranTuru kare 14505 t=1434.5 → mn_soyunma_390x844_x2_ileri
+EkranTuru kare 14557 t=1435.4 → mn_atolye_390x844_x2_ileri
+EkranTuru kare 14609 t=1436.3 → mn_profil_390x844_x2_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 14672 t=1438.0 → mn_oyna_390x845_x2_ileri
+EkranTuru kare 14723 t=1438.9 → mn_kariyer_390x845_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 14775 t=1442.1 → mn_soyunma_390x845_x2_ileri
+EkranTuru kare 14826 t=1443.0 → mn_atolye_390x845_x2_ileri
+EkranTuru kare 14878 t=1443.9 → mn_profil_390x845_x2_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14879 adım mn_profil_390x845_x2_ileri
+EkranTuru kare 14941 t=1445.7 → mn_oyna_393x852_x2_ileri
+EkranTuru kare 14993 t=1446.6 → mn_kariyer_393x852_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+EkranTuru kare 15045 t=1450.0 → mn_soyunma_393x852_x2_ileri
+EkranTuru kare 15097 t=1450.9 → mn_atolye_393x852_x2_ileri
+EkranTuru kare 15148 t=1451.8 → mn_profil_393x852_x2_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 15210 t=1453.6 → mn_oyna_402x874_x2_ileri
+EkranTuru bekçi: kare 15229 adım mn_oyna_402x874_x2_ileri
+EkranTuru kare 15262 t=1454.4 → mn_kariyer_402x874_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+EkranTuru kare 15314 t=1457.1 → mn_soyunma_402x874_x2_ileri
+EkranTuru kare 15366 t=1458.0 → mn_atolye_402x874_x2_ileri
+EkranTuru kare 15417 t=1458.9 → mn_profil_402x874_x2_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 15479 t=1460.7 → mn_oyna_430x932_x2_ileri
+EkranTuru kare 15531 t=1461.5 → mn_kariyer_430x932_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.79) world rect: (x:0.00, y:0.00, width:375.00, height:812.79)
+EkranTuru bekçi: kare 15547 adım mn_kariyer_430x932_x2_ileri
+EkranTuru kare 15583 t=1464.7 → mn_soyunma_430x932_x2_ileri
+EkranTuru kare 15635 t=1465.6 → mn_atolye_430x932_x2_ileri
+EkranTuru kare 15686 t=1466.4 → mn_profil_430x932_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 15749 t=1468.2 → mn_oyna_440x956_x2_ileri
+EkranTuru kare 15801 t=1469.1 → mn_kariyer_440x956_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+EkranTuru kare 15853 t=1471.6 → mn_soyunma_440x956_x2_ileri
+EkranTuru kare 15904 t=1472.4 → mn_atolye_440x956_x2_ileri
+EkranTuru kare 15956 t=1473.3 → mn_profil_440x956_x2_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15968 adım mn_profil_440x956_x2_ileri
+EkranTuru kare 15993 t=1482.6 → mn_oyna_744x1133_x2_ileri
+EkranTuru bekçi: kare 16024 adım mn_oyna_744x1133_x2_ileri
+EkranTuru kare 16042 t=1484.2 → mn_kariyer_744x1133_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+EkranTuru kare 16088 t=1488.8 → mn_soyunma_744x1133_x2_ileri
+EkranTuru kare 16135 t=1489.8 → mn_atolye_744x1133_x2_ileri
+EkranTuru kare 16186 t=1490.7 → mn_profil_744x1133_x2_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16203 adım mn_profil_744x1133_x2_ileri
+EkranTuru kare 16223 t=1500.7 → mn_oyna_768x1024_x2_ileri
+EkranTuru kare 16273 t=1502.3 → mn_kariyer_768x1024_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:609.00, height:812.00) world rect: (x:0.00, y:0.00, width:609.00, height:812.00)
+EkranTuru bekçi: kare 16283 adım mn_kariyer_768x1024_x2_ileri
+EkranTuru kare 16320 t=1505.7 → mn_soyunma_768x1024_x2_ileri
+EkranTuru kare 16369 t=1506.7 → mn_atolye_768x1024_x2_ileri
+EkranTuru kare 16420 t=1507.6 → mn_profil_768x1024_x2_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16448 adım mn_profil_768x1024_x2_ileri
+EkranTuru kare 16457 t=1517.6 → mn_oyna_820x1180_x2_ileri
+EkranTuru kare 16503 t=1519.5 → mn_kariyer_820x1180_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:564.27, height:812.00) world rect: (x:0.00, y:0.00, width:564.27, height:812.00)
+EkranTuru kare 16546 t=1523.1 → mn_soyunma_820x1180_x2_ileri
+EkranTuru bekçi: kare 16579 adım mn_soyunma_820x1180_x2_ileri
+EkranTuru kare 16590 t=1524.1 → mn_atolye_820x1180_x2_ileri
+EkranTuru kare 16639 t=1525.1 → mn_profil_820x1180_x2_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16671 adım mn_profil_820x1180_x2_ileri
+EkranTuru kare 16676 t=1535.6 → mn_oyna_1024x1366_x2_ileri
+EkranTuru kare 16717 t=1537.5 → mn_kariyer_1024x1366_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:608.70, height:812.00) world rect: (x:0.00, y:0.00, width:608.70, height:812.00)
+EkranTuru kare 16756 t=1540.8 → mn_soyunma_1024x1366_x2_ileri
+EkranTuru kare 16796 t=1542.0 → mn_atolye_1024x1366_x2_ileri
+EkranTuru kare 16840 t=1543.1 → mn_profil_1024x1366_x2_ileri
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16853 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 16885 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17106 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 17219 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17360 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17589 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 17668 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17843 adım mn_profil_1024x1366_x2_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18072 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 18142 adım mn_profil_1024x1366_x2_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18327 adım mn_profil_1024x1366_x2_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18551 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 18624 adım mn_profil_1024x1366_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18817 adım mn_profil_1024x1366_x2_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19045 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 19106 adım mn_profil_1024x1366_x2_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19288 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 19422 adım mn_profil_1024x1366_x2_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19530 adım mn_profil_1024x1366_x2_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19735 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 19795 adım mn_profil_1024x1366_x2_ileri
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19947 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 20069 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20203 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20434 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 20622 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20692 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20922 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 21070 adım mn_profil_1024x1366_x2_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 21178 adım mn_profil_1024x1366_x2_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 21408 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 21488 adım mn_profil_1024x1366_x2_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 21667 adım mn_profil_1024x1366_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 21898 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 22016 adım mn_profil_1024x1366_x2_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 22153 adım mn_profil_1024x1366_x2_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 22371 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 22447 adım mn_profil_1024x1366_x2_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 22614 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 22732 adım mn_profil_1024x1366_x2_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 22829 adım mn_profil_1024x1366_x2_ileri
+requesting resize 320 x 568
+EkranTuru bekçi: kare 23000 adım mn_profil_1024x1366_x2_ileri
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 23035 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 23265 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 23391 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 23522 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 23752 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 23829 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24005 adım mn_profil_1024x1366_x2_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24235 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 24272 adım mn_profil_1024x1366_x2_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24488 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 24690 adım mn_profil_1024x1366_x2_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24784 adım mn_profil_1024x1366_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24979 adım mn_profil_1024x1366_x2_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 25210 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 25284 adım mn_profil_1024x1366_x2_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 25451 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 25622 adım mn_profil_1024x1366_x2_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 25694 adım mn_profil_1024x1366_x2_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 25896 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 25960 adım mn_profil_1024x1366_x2_ileri
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 26103 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 26176 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 26356 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 26586 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 26666 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 26847 adım mn_profil_1024x1366_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 27078 adım mn_profil_1024x1366_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 27155 adım mn_profil_1024x1366_x2_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 27335 adım mn_profil_1024x1366_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 27565 adım mn_profil_1024x1366_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+EkranTuru bekçi: kare 27641 adım mn_profil_1024x1366_x2_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 27822 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 28038 adım mn_profil_1024x1366_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 28076 adım mn_profil_1024x1366_x2_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 28305 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 28383 adım mn_profil_1024x1366_x2_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 28542 adım mn_profil_1024x1366_x2_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 28762 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 28787 adım mn_profil_1024x1366_x2_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 28988 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 29054 adım mn_profil_1024x1366_x2_ileri
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 29193 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 29271 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 29447 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 29676 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 29754 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 29932 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 30163 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 30230 adım mn_profil_1024x1366_x2_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 30418 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 30625 adım mn_profil_1024x1366_x2_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 30672 adım mn_profil_1024x1366_x2_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 30904 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 31074 adım mn_profil_1024x1366_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 31163 adım mn_profil_1024x1366_x2_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 31392 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 31515 adım mn_profil_1024x1366_x2_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 31636 adım mn_profil_1024x1366_x2_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 31860 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 31931 adım mn_profil_1024x1366_x2_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 32083 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 32151 adım mn_profil_1024x1366_x2_ileri
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 32290 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 32447 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 32541 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 32771 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 32881 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 33025 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 33253 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 33334 adım mn_profil_1024x1366_x2_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 33510 adım mn_profil_1024x1366_x2_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 33741 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 33816 adım mn_profil_1024x1366_x2_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 33997 adım mn_profil_1024x1366_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 34229 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 34311 adım mn_profil_1024x1366_x2_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 34486 adım mn_profil_1024x1366_x2_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 34704 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 34728 adım mn_profil_1024x1366_x2_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 34949 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 35019 adım mn_profil_1024x1366_x2_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 35171 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 35245 adım mn_profil_1024x1366_x2_ileri
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 35375 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 35450 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 35626 adım mn_profil_1024x1366_x2_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 35854 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 35921 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 36108 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 36287 adım mn_profil_1024x1366_x2_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 36365 adım mn_profil_1024x1366_x2_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 36594 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 36671 adım mn_profil_1024x1366_x2_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 36846 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 37056 adım mn_profil_1024x1366_x2_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 37101 adım mn_profil_1024x1366_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 37328 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 37516 adım mn_profil_1024x1366_x2_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 37586 adım mn_profil_1024x1366_x2_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 37802 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 37892 adım mn_profil_1024x1366_x2_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 38049 adım mn_profil_1024x1366_x2_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 38251 adım mn_profil_1024x1366_x2_ileri
+EkranTuru bekçi: kare 38275 adım mn_profil_1024x1366_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 38467 adım mn_profil_1024x1366_x2_ileri
+EkranTuru kare 38495 t=3008.2 → mn_dolap_deneme_440x956_tr
+EkranTuru kare 38540 t=3014.3 → mn_dolap_deneme_440x956_th
+EkranTuru kare 38585 t=3020.1 → mn_dolap_deneme_440x956_en
+EkranTuru kare 38630 t=3028.0 → mn_dolap_deneme_440x956_ja
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 38686 t=3038.1 → mn_dolap_deneme_320x568_tr
+EkranTuru kare 38731 t=3044.2 → mn_dolap_deneme_320x568_th
+EkranTuru kare 38776 t=3050.0 → mn_dolap_deneme_320x568_en
+EkranTuru kare 38821 t=3056.2 → mn_dolap_deneme_320x568_ja
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+requesting resize 1206 x 2622
+resizing window to 1206 x 2622
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 38872 t=3079.2 → mn_oyna_402x874_3x
+EkranTuru kare 38904 t=3082.2 → mn_kariyer_402x874_3x
+EkranTuru kare 38929 t=3094.7 → mn_oyna_402x874_3x_ileri
+EkranTuru kare 38961 t=3097.7 → mn_kariyer_402x874_3x_ileri
+EkranTuru kare 38991 t=3104.7 → mn_soyunma_402x874_3x_ileri
+EkranTuru kare 39022 t=3106.9 → mn_atolye_402x874_3x_ileri
+EkranTuru kare 39054 t=3108.9 → mn_profil_402x874_3x_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 39105 t=3114.2 → mn_saritus_ayar_en
+EkranTuru kare 39120 t=3114.5 → mn_saritus_kariyer_en
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 39207 t=3134.1 → mn_oyna_en
+EkranTuru kare 39259 t=3135.7 → mn_atolye_en
+EkranTuru kare 39311 t=3138.6 → mn_soyunma_en
+EkranTuru kare 39337 t=3148.2 → mn_oyna_ja
+EkranTuru kare 39389 t=3149.9 → mn_atolye_ja
+EkranTuru kare 39440 t=3152.8 → mn_soyunma_ja
+EkranTuru kare 39466 t=3162.5 → mn_oyna_th
+EkranTuru kare 39518 t=3164.3 → mn_atolye_th
+EkranTuru kare 39569 t=3167.2 → mn_soyunma_th
+EkranTuru kare 39595 t=3176.9 → mn_oyna_da
+EkranTuru kare 39646 t=3178.5 → mn_atolye_da
+EkranTuru kare 39697 t=3181.1 → mn_soyunma_da
+EkranTuru kare 39722 t=3191.6 → mn_oyna_x2_en
+EkranTuru kare 39774 t=3193.4 → mn_profil_x2_en
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 39811 t=3203.7 → mn_oyna_320
+EkranTuru kare 39862 t=3205.3 → mn_atolye_320
+EkranTuru kare 39914 t=3206.3 → mn_atolye_320_ja
+EkranTuru kare 39966 t=3209.6 → mn_soyunma_320_el_tr
+EkranTuru kare 40018 t=3212.1 → mn_soyunma_320_el_en
+EkranTuru kare 40069 t=3214.6 → mn_soyunma_320_el_da
+EkranTuru kare 40121 t=3217.1 → mn_soyunma_320_el_id
+EkranTuru kare 40173 t=3219.7 → mn_soyunma_320_el_ja
+EkranTuru kare 40224 t=3222.2 → mn_soyunma_320_el_ko
+EkranTuru kare 40275 t=3224.7 → mn_soyunma_320_el_ms
+EkranTuru kare 40327 t=3227.6 → mn_soyunma_320_el_th
+EkranTuru kare 40379 t=3230.4 → mn_soyunma_320_el_zh
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru kare 40430 t=3239.2 → mn_eslesme_0
+EkranTuru kare 40445 t=3239.5 → mn_eslesme_1
+EkranTuru kare 40460 t=3239.8 → mn_eslesme_2
+EkranTuru kare 40495 t=3241.5 → mn_eslesme_azalt
+EkranTuru kare 40515 t=3242.7 → mn_eslesme_en
+EkranTuru kare 40535 t=3244.1 → mn_oda_kuruluyor
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
