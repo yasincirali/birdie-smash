@@ -2161,7 +2161,7 @@
 .buyuk-yazi .koz-kart > .unity-label, .buyuk-yazi .koz-kart > .rakip-satir { flex-shrink: 0; }
 /* Dolap deneme şeridi kısa ekranda (r1072 320×568: çekmece içeriği 0, Bırak görünmüyordu): vitrin küçülür, şeridin alt satırı
    ("Deneniyor: …", zaten Al düğmesinin adında) gizlenir, dar şerit de Al ve Bırak'ı yan yana koyar; çekmece içeriği görünür kalır. */
-.kisa .dolap.dolap--deneme .vitrin-alan { height: 38%; min-height: 150px; }
+.kisa .dolap.dolap--deneme .vitrin-alan { height: 30%; min-height: 128px; }
 .kisa .deneme-cubuk .dugme-alt { display: none; }
 .kisa .deneme-cubuk { margin-bottom: 4px; padding: 4px 6px; }
 .kisa .deneme-cubuk--dar .satir.arali.deneme-cubuk-dugmeler { flex-direction: row; align-items: center; }
@@ -2169,3 +2169,17 @@
 .kisa .deneme-cubuk--dar .deneme-birak { min-width: 72px; flex-shrink: 0; }
 /* uzun ekranda da (440 th/ja) şerit çekmecenin içinde kalsın: çekmece içi taşarsa şerit değil kaydırma alanı küçülür */
 .dolap .cekmece-ic { overflow: hidden; }
+
+/* r1089 deneme hâli, on üç boy ve ×2: telefonda liste kaydırması 96 birimlik alt sınırla şeridi alt çubuğun altına itiyordu
+   (×2 390–440'ta Bırak çubuğa biniyordu, 320 ×2'de liste sıfırdı). Deneme açıkken liste sınırsız küçülür, vitrin büyük yazıda
+   daha da küçülür, büyük yazıda Al ve Bırak yan yana (Al kısa yazıyla, Kombin.cs). iPad yan panelinde eski düzen. */
+.dolap.dolap--deneme .soyunma-kaydir { min-height: 0; }
+.buyuk-yazi .dolap.dolap--deneme .vitrin-alan, .kisa.buyuk-yazi .dolap.dolap--deneme .vitrin-alan { height: 22%; min-height: 110px; }
+.genis .dolap.dolap--deneme .vitrin-alan, .genis.buyuk-yazi .dolap.dolap--deneme .vitrin-alan { height: auto; min-height: 0; }
+.buyuk-yazi .dolap--deneme .satir.arali.deneme-cubuk-dugmeler { flex-direction: row; align-items: center; }
+.buyuk-yazi .dolap--deneme .deneme-cubuk-al { margin-right: 6px; margin-bottom: 0; flex-grow: 1; flex-shrink: 1; }
+.buyuk-yazi .dolap--deneme .deneme-birak { flex-shrink: 0; min-width: 0; }
+.genis.buyuk-yazi .dolap--deneme .satir.arali.deneme-cubuk-dugmeler { flex-direction: column; align-items: stretch; }
+.genis.buyuk-yazi .dolap--deneme .deneme-cubuk-al { margin-right: 0; margin-bottom: 6px; flex-grow: 0; flex-shrink: 0; }
+/* r1089 iPad ×2: Şapka listesinin sonundaki açıklama 164>131 kırpılıyordu (kaydırma içeriğinde küçülüyordu) */
+.buyuk-yazi .sekme-icerik > .soluk { flex-shrink: 0; }

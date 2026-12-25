@@ -655,7 +655,7 @@ namespace BirdieSmash.Game
                 var k = Kart("koz-kart"); k.AddToClassList("dugme"); if (du == ModelDurum.Secili) k.AddToClassList("secili"); if (du == ModelDurum.Kilitli) k.AddToClassList("kilitli"); if (dn == o.id) k.AddToClassList("denenen");
                 k.Add(Yazi(L.T(o.ad), 16, "kalin")); if (!string.IsNullOrEmpty(o.n)) k.Add(Yazi(L.T(o.n), 12, "ipucu"));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 13, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }   // r55: " · deneniyor" dar kartta alta sarar
-                { var dyz = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dr.Add(dyz); }   // 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
+                { var dyz = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dyz.style.whiteSpace = WhiteSpace.Normal; dyz.style.flexShrink = 1f; SozcukSigdir(dyz); dr.Add(dyz); }   // 2026-12-25 (r1089 iPad kilitli: "Sv 8 gerekli" karttan taşıyordu) sözcük arasından sarar; 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
                 if (dn == o.id && du != ModelDurum.Secili) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi"));
                 k.AddManipulator(new Clickable(() => KozDokun(Kozmetik.TIP, id)));
                 Erisim.Etiket(k, L.T("Beden tipi") + ", " + L.T(o.ad) + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);
@@ -939,7 +939,7 @@ namespace BirdieSmash.Game
                 { var ay = Yazi(L.T(o.ad), 14, "kalin"); SozcukSigdir(ay); k.Add(ay); } if (resim) KucukResim(k, kat, id, ks++, 72);   // 2026-12-22 (r506 th "ไม่ใส่เครื่องประดับ")
                 string nd = NadirAd(o.nadir); if (nd != null) k.Add(Yazi(nd, 12, "koz-nadir koz-nadir--" + o.nadir));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 13, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }
-                { var dyz = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dr.Add(dyz); }   // 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
+                { var dyz = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dyz.style.whiteSpace = WhiteSpace.Normal; dyz.style.flexShrink = 1f; SozcukSigdir(dyz); dr.Add(dyz); }   // 2026-12-25 (r1089 iPad kilitli: "Sv 8 gerekli" karttan taşıyordu) sözcük arasından sarar; 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
                 if (dn == o.id && du != ModelDurum.Secili) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi"));
                 k.AddManipulator(new Clickable(() => KozDokun(kat, id)));
                 Erisim.Etiket(k, L.T(baslik) + ", " + L.T(o.ad) + (nd != null ? ", " + nd : "") + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);

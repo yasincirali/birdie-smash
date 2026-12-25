@@ -211,6 +211,7 @@ namespace BirdieSmash.Game
             if (id == null) return; var o = Kozmetik.Oge(kat, id); var du = Kozmetik.Durum(Ayar.gear, kat, id, Ayar.KOZ[kat]);
             if (du == ModelDurum.Secili || du == ModelDurum.Acik) return; l.Add(new Denenen { kat = kat, id = id, ad = o.ad, fiyat = o.fiyat, sv = o.sv, du = du });
         }
+        static bool UstSinif(VisualElement e, string c) { for (var p = e; p != null; p = p.parent) if (p.ClassListContains(c)) return true; return false; }
         // Sabit alt çubuk (K4): kaydırma alanının altında, gövde kayarken yerinde durur. Deneme yoksa gizli.
         void DenemeCubukKur()
         {
@@ -229,7 +230,10 @@ namespace BirdieSmash.Game
             // birincil düğmenin alt satırında (ekran okuyucu etiketi ikisini birlikte okur).
             var s = Satir("arali"); s.AddToClassList("deneme-cubuk-dugmeler"); denemeCubuk.Add(s);
             string ne = L.T("Deneniyor: {0}", string.Join(", ", adlar));
-            string cta = alinir == 1 && l.Count == 1 ? L.T("{0} · {1} Tüy ile al", L.T(l[0].ad), top) : L.T("Hepsini al · {0} Tüy", top);
+            // 2026-12-25 (r1089): kısa ekranda ve büyük yazıda "Büyücü şapkası · 550 Tüy ile al" üç satıra sarıp şeridi alt çubuğun
+            // altına itiyordu. Orada ad düğmeden düşer (ad listenin başlığında ve vitrinde; ekran okuyucu alt satırla okur).
+            bool sikis = UstSinif(denemeCubuk, "kisa") || UstSinif(denemeCubuk, "buyuk-yazi");
+            string cta = alinir == 1 && l.Count == 1 ? (sikis ? L.T("Al · {0} Tüy", top) : L.T("{0} · {1} Tüy ile al", L.T(l[0].ad), top)) : L.T("Hepsini al · {0} Tüy", top);
             int eksik = top - Ayar.gear.eko.tuy; Denenen tek = default(Denenen); foreach (var d in l) if (d.du != ModelDurum.Kilitli) tek = d;
             // r100: hepsi kilitliyken "Hepsini al · 0 Tüy" yazıyordu; artık ne zaman açılacağını söyler.
             // 2026-11-02 hedef eşya: Tüy yetmeyen tek eşya denenirken pasif düğme yerine "Hedef yap" (birden çok eşyada pasif kalır:
