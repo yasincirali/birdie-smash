@@ -96,7 +96,7 @@ static class TekrarOlc
             sb.Append(ilk ? "" : ",").Append("\n{\"c\":" + ci + ",\"t\":" + F(t - a.tV) + ",\"h\":" + F(TekrarKurgu.Hiz(k, c, t)) + ",\"yer\":\"" + c.yer + "\",\"p\":" + J(p) + ",\"b\":" + J(b) + ",\"tv\":" + F(tv)
                 + ",\"me\":" + J(Al(a.f, t, z => z.me)) + ",\"op\":" + J(Al(a.f, t, z => z.op)) + ",\"top\":" + J(Al(a.f, t, z => z.top)) + ",\"v\":[" + string.Join(",", q.v.Select(F)) + "],\"mc\":\"" + q.mc + "\",\"mp\":" + F(q.mp) + ",\"oc\":\"" + q.oc + "\",\"opf\":" + F(q.opf)
                 + ",\"mt\":" + F(q.mt) + ",\"ot\":" + F(q.ot) + ",\"md\":" + F(q.md) + ",\"od\":" + F(q.od) + "}"); ilk = false;
-            for (int i = 0; i < 8; i++) { t += TekrarKurgu.Hiz(k, k.cekim[ci], t) * dt / 8; if (t >= k.cekim[ci].son) { ci++; if (ci >= k.cekim.Count) break; t = k.cekim[ci].bas; } }
+            for (int i = 0; i < 8; i++) { t = TekrarKurgu.Ilerle(k, k.cekim[ci], t, dt / 8); if (t >= k.cekim[ci].son) { ci++; if (ci >= k.cekim.Count) break; t = k.cekim[ci].bas; } }
             if (ci >= k.cekim.Count) break;
         }
         // sonraki 1 sn canlı kayıt gerekmez; olay zamanları önizleme sesi ve geçişi için
@@ -139,7 +139,7 @@ static class TekrarOlc
                 foreach (var c in k.cekim)
                 {
                     V oncekiY = new V(); float oncekiTv = 0; bool var = false; const float dt = 1 / 60f;
-                    for (float t = c.bas; t < c.son; t += TekrarKurgu.Hiz(k, c, t) * dt)
+                    for (float t = c.bas; t < c.son; t = TekrarKurgu.Ilerle(k, c, t, dt))
                     {
                         V p, b, y; float tv, sx, sy; TekrarKurgu.Kamera(k, c, t, out p, out b, out tv); y = (b - p).Birim; kare++;
                         foreach (var e in E) { float u = e.Uzak(p), o; string ad = c.yer + " · " + e.ad; if (!enY.TryGetValue(ad, out o) || u < o) enY[ad] = u; }
@@ -171,7 +171,7 @@ static class TekrarOlc
             foreach (var a in g)
             {
                 var k = Kur(a, asp); var c = k.cekim[1]; const float dt = 1 / 120f; float y = 0, tam = 0, yok = 0, s = 0, kos = 0, enk = 0;
-                for (float t = c.bas; t < c.son; t += TekrarKurgu.Hiz(k, c, t) * dt)
+                for (float t = c.bas; t < c.son; t = TekrarKurgu.Ilerle(k, c, t, dt))
                 {
                     V p, b; float tv, sx, sy; TekrarKurgu.Kamera(k, c, t, out p, out b, out tv); V me = Al(a.f, t, q => q.me);
                     float z = TekrarKurgu.Izdus(p, b, tv, asp, me + new V(0, 1.1f, 0), out sx, out sy), h = .45f / Math.Max(.1f, z) / (tv * asp); s += dt;
@@ -256,13 +256,13 @@ static class TekrarOlc
             var ned = new Dictionary<string, int>(); int n = 0, yeni = 0, kare = 0, ic = 0, oy = 0, oyN = 0; float don = 0, hiz = 0, ivme = 0, sure = 0, enSure = 0, fark = 0, yakin = 9;
             foreach (var a in g)
             {
-                var k = Kur(a, asp); n++; if (k.cekim[1].sahne == TekrarKurgu.Sahne.Yok) { int o; ned.TryGetValue(TekrarKurgu.Neden, out o); ned[TekrarKurgu.Neden] = o + 1; continue; } yeni++; sure += k.sure; enSure = Math.Max(enSure, k.sure); V op = new V(), oy0 = new V(); bool var = false; float ov = -1; const float dt = 1 / 60f;
+                var k = Kur(a, asp); n++; if (k.cekim[1].sahne == TekrarKurgu.Sahne.Yok) { int o; ned.TryGetValue(TekrarKurgu.Neden, out o); ned[TekrarKurgu.Neden] = o + 1; continue; } yeni++; sure += k.sure; enSure = Math.Max(enSure, k.sure); V op = new V(), oy0 = new V(); bool var = false; float ov = -1, tSon = 0; const float dt = 1 / 60f;
                 for (int ci = 0; ci < 2; ci++)
                 {
                     var c = k.cekim[ci]; if (!c.devam) var = false;
-                    for (float t = c.bas; t < c.son; t += TekrarKurgu.Hiz(k, c, t) * dt)
+                    float tb = c.devam ? tSon : c.bas; for (float t = tb; t < c.son; tSon = t = TekrarKurgu.Ilerle(k, c, t, dt))
                     {
-                        V p, b; float tv, sx, sy; TekrarKurgu.Kamera(k, c, t, out p, out b, out tv); V y = (b - p).Birim, tp = Al(a.f, t, q => q.top), me = Al(a.f, t, q => q.me); if (var) { float w = (float)(Math.Acos(Math.Min(1, V.Ic(y, oy0))) * 180 / Math.PI) / dt, v = (p - op).Boy / dt; don = Math.Max(don, w); hiz = Math.Max(hiz, v); if (ov >= 0) ivme = Math.Max(ivme, Math.Abs(v - ov)); if (t - c.bas < .004f && c.devam) fark = Math.Max(fark, (p - op).Boy); ov = v; } else ov = -1; op = p; oy0 = y; var = true;
+                        V p, b; float tv, sx, sy; TekrarKurgu.Kamera(k, c, t, out p, out b, out tv); V y = (b - p).Birim, tp = Al(a.f, t, q => q.top), me = Al(a.f, t, q => q.me); if (var) { float w = (float)(Math.Acos(Math.Min(1, V.Ic(y, oy0))) * 180 / Math.PI) / dt, v = (p - op).Boy / dt; don = Math.Max(don, w); hiz = Math.Max(hiz, v); if (ov >= 0) ivme = Math.Max(ivme, Math.Abs(v - ov)); if (t == tb && c.devam) fark = Math.Max(fark, Math.Abs((p - op).Boy - Math.Max(0, ov) * dt)); ov = v; } else ov = -1; op = p; oy0 = y; var = true;
                         { V o1 = Al(a.f, t, q => q.op); yakin = Math.Min(yakin, Math.Min((new V(me.x, me.y + 1, me.z) - p).Boy, (new V(o1.x, o1.y + 1, o1.z) - p).Boy)); }
                         if (t > k.tVurus - .05f && (ci == 1 || c.don > 0)) { kare++; if (TekrarKurgu.Izdus(p, b, tv, asp, tp, out sx, out sy) > 0 && Math.Abs(sx) < 1 && Math.Abs(sy) < .84f) ic++; }
                         if (ci == 0) { oyN++; float ax, ay, bx, by; TekrarKurgu.Izdus(p, b, tv, asp, me, out ax, out ay); TekrarKurgu.Izdus(p, b, tv, asp, me + new V(0, 1.9f, 0), out bx, out by); if (Math.Abs(ax) < .97f && ay > -.86f && Math.Abs(bx) < .97f && by < .86f) oy++; }

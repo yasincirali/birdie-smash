@@ -152,8 +152,8 @@ namespace BirdieSmash.Game
                 tekrarT += dt; int adim = Mathf.Clamp(Mathf.CeilToInt(dt / .004f), 1, 24); float k0 = kayitT; int cek0 = cekimNo;
                 for (int i = 0; i < adim; i++)
                 {
-                    var c = kurgu.cekim[cekimNo]; kayitT += dt / adim * TekrarKurgu.Hiz(kurgu, c, kayitT);
-                    if (kayitT >= c.son) { if (cekimNo + 1 >= kurgu.cekim.Count) { TekrarBitir(); return false; } cekimNo++; kayitT = kurgu.cekim[cekimNo].bas; }
+                    var c = kurgu.cekim[cekimNo]; kayitT = TekrarKurgu.Ilerle(kurgu, c, kayitT, dt / adim);
+                    if (kayitT >= c.son) { if (cekimNo + 1 >= kurgu.cekim.Count) { TekrarBitir(); return false; } cekimNo++; if (!kurgu.cekim[cekimNo].devam) kayitT = kurgu.cekim[cekimNo].bas; }   // süren planda artan süre yanmaz: kamera ek yerinde sekmez
                 }
                 // Efektler tekrarda da doğru anda (2026-12-24): temas ve düşüş kaydın kendi zamanından, her çekimde yeniden; saat ağır çekimin (GameRoot → fx.Tick).
                 bool kesme = cekimNo != cek0 && !kurgu.cekim[cekimNo].devam;   // tek planlı sahnede çekim değişir ama görüntü kesilmez: efektler sürer
