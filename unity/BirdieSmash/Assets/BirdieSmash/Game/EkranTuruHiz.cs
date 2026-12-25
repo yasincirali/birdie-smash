@@ -57,7 +57,7 @@ namespace BirdieSmash.Game
         long HzCop() { long m = Profiler.GetMonoUsedSizeLong(); int c = System.GC.CollectionCount(0); long v = c == copC ? System.Math.Max(0, m - copM) : 0; copM = m; copC = c; return v; }
         IEnumerator HzTekrar()
         {
-            double uc = 0, ciz = 0, pas = 0; long en = 0; int n = 0; var dt = new List<float>(); var kam = new HashSet<string>(); var say = new StringBuilder(); long copEn = 0; yield return null; yield return null; copEn = HzCop(); rap.AppendLine("hiz_bilgi tekrar skor " + root.match.sc[0] + "-" + root.match.sc[1]);
+            double uc = 0, ciz = 0, pas = 0; long en = 0; int n = 0; var dt = new List<float>(); var kam = new HashSet<string>(); var say = new System.Text.StringBuilder(); long copEn = 0; yield return null; yield return null; copEn = HzCop(); rap.AppendLine("hiz_bilgi tekrar skor " + root.match.sc[0] + "-" + root.match.sc[1]);
             while (root.TekrarAktif && n < 150)
             {
                 yield return null; if (!root.TekrarAktif) break; copEn = System.Math.Max(copEn, HzCop()); dt.Add(Time.unscaledDeltaTime * 1000); if (pfK[0].Valid) { long v = pfK[0].LastValue; uc += v; if (v > en) en = v; } if (pfK[2].Valid) ciz += pfK[2].LastValue; if (pfK[3].Valid) pas += pfK[3].LastValue; n++;
