@@ -621,8 +621,9 @@ namespace BirdieSmash.Game
             if (id == null || du == ModelDurum.Secili || du == ModelDurum.Acik) return;
             var kart = Kart("deneme-kart"); c.Add(kart);
             var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; kart.Add(bas);
-            bas.Add(Yazi(L.T("Deneniyor: {0}", L.T(ad)), 16, "kalin"));
-            var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; bas.Add(dr);
+            // 2026-12-25 (r1093/r1106 iPad kilitli: "Sv 8 gerekli" dar yan panelde karttan taşıyordu): ad sarar ve küçülür, durum sağda bütün kalır.
+            { var ba = Yazi(L.T("Deneniyor: {0}", L.T(ad)), 16, "kalin"); ba.style.whiteSpace = WhiteSpace.Normal; ba.style.flexShrink = 1f; ba.style.minWidth = 0; SozcukSigdir(ba); bas.Add(ba); }
+            var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexShrink = 0f; dr.style.marginLeft = 6; bas.Add(dr);
             if (du == ModelDurum.Kilitli) { dr.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); }
             var dy = Yazi(du == ModelDurum.Kilitli ? L.T("Sv {0} gerekli", sv) : fiyat + " " + L.T("Tüy"), 12, "durum-kilit"); dy.style.marginLeft = 4; dr.Add(dy);
             Erisim.Etiket(kart, L.T("Deneniyor: {0}", L.T(ad)) + ", " + (du == ModelDurum.Kilitli ? L.T("Sv {0} gerekli", sv) : fiyat + " " + L.T("Tüy")), "metin");
