@@ -15,7 +15,7 @@ namespace BirdieSmash.Core
     public static partial class TekrarKurgu
     {
         public enum Sahne { Yok, Kol, Kovala, Karsi }   // Kol: oyuncunun çevresinde dönen/kayan kamera; Kovala: topun peşinden uçan; Karsi: karşı sahada yerde duran
-        public static bool Yeni = true;                 // false: 22 Aralık kurgusu (yan yana video ve ölçüm için)
+        public static bool Yeni = false;                // false: 22 Aralık kurgusu (yan yana video ve ölçüm için)
         const float DON = .5f, ADIM = 1 / 240f, OZ = 1.15f;     // DON: temasta donan an (ekran sn)
         const int ORNEK = 13; public static string Neden = "";   // Neden: sinematik sahne niçin kurulmadı (ölçüm için)
 
