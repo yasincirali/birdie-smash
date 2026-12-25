@@ -825,6 +825,8 @@
 .dukkan-rk > .dugme { flex-grow: 0; flex-shrink: 0; min-height: 48px; padding-left: 16px; padding-right: 16px; margin-top: 6px; }
 .buyuk-yazi .dukkan-rk-yazi { flex-basis: 100%; margin-right: 0; }
 .buyuk-yazi .dukkan-rk > .dugme { flex-grow: 1; }
+/* 2026-12-24 Dükkân "Bedava Tüy" kartı (ReklamYerleri.cs): Reklamsız kartının yerleşimi, ayrı renk ya da rozet yok. */
+.dukkan-bedava { margin-bottom: 10px; }
 /* Çevrimiçi cilası (aynı öneri sayfası): lig kartında kupa karosu + yerleşme basamakları; oda kodunda altı kutu. */
 .lig-ust { flex-direction: row; align-items: center; }
 .lig-kupa { width: 56px; height: 56px; border-radius: 14px; background-color: var(--navy3); align-items: center; justify-content: center; flex-shrink: 0; margin-right: 12px; }
@@ -969,6 +971,8 @@
 .seviye-odul { flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 4px; margin-bottom: 8px; }
 .seviye-odul .ikon { margin-right: 6px; }
 .seviye-odul .soluk { margin-left: 8px; }
+/* 2026-12-24 seviye ödülünü katla (ReklamYerleri.cs): ödül satırının altında, ortada, ikincil düğme boyunda. */
+.seviye-katla { align-self: center; min-height: 48px; margin-bottom: 10px; padding-left: 16px; padding-right: 16px; }
 
 /* Dolap koleksiyon satırı (2026-11-10): Oyna'daki seviye satırıyla aynı kalıp; Dolap'ta üstte boşluk yok, altta var. */
 .dolap-siradaki { margin-top: 0; margin-bottom: 8px; }
