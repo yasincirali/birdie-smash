@@ -2066,6 +2066,10 @@
    boşluk 10 → 4; tek sözcük sığar, harf ortasından bölünmez (seçili "Oyuncak 3B" ✓ ile de). */
 .cip.cip--sar { padding-left: 4px; padding-right: 4px; }
 .cip--sar .dugme-yazi { flex-shrink: 1; }
+/* r1088 (iPad ×2, "Erkek Hamamböceği" 77>74): yazı kabı içeriğine göre ölçülüp sonra daralınca yazının boyu eski (geniş) satır
+   kırılımına göre kalıyordu. Sarılan çipte kap baştan kalan genişliği alır, yazı o genişlikte ölçülür. */
+.cip--sar .cip-yazilar { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.cip--sar .dugme-yazi, .cip--sar .dugme-alt { align-self: stretch; }
 .cip--sar .cip-tik { margin-right: 3px; }
 /* 2026-12-23 Dolap deneme şeridi dar çekmecede (iPad yan paneli, 320 pt): satın alma düğmesi tam genişlik, Bırak altında tam genişlik.
    ".satir.arali.deneme-cubuk-dugmeler" üç sınıflı kurallar (büyük yazı) gibi yazıldı, yoksa ".satir.arali" yön kuralı ezer. */
