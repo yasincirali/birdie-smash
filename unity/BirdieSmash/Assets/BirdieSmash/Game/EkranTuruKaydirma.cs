@@ -42,6 +42,9 @@ namespace BirdieSmash.Game
                 Ayar.reduce = true; Ayar.ilerleme = usta; yield return OhKur(ui, 12); yield return KyDizi(ui, af, on + "azalt_", new[] { 0f, -150 }); Ayar.reduce = false;
                 Ayar.antrenman = false; Ayar.wins = 0; Ayar.ilerleme = new Ilerleme(); yield return OhKur(ui, 12); yield return KyDizi(ui, af, on + "yeni_", new[] { 0f, -150, 60 }); Ayar.antrenman = true; Ayar.wins = w0;
                 if (!tam) continue;
+                // En açık ve en koyu ten: ışığın topa bakan yüzü patlatmadığı, koyu tende kenarın okunduğu burada görülür.
+                string tn0 = Ayar.GORUNUM["ten"]; foreach (var tn in new[] { "t1", "t6" }) { Ayar.GORUNUM["ten"] = tn; root.GorunumDegisti(); Ayar.ilerleme = usta; yield return OhKur(ui, 12); yield return KyDizi(ui, af, on + "ten_" + tn + "_", new[] { 0f, -150 }); }
+                Ayar.GORUNUM["ten"] = tn0; root.GorunumDegisti();
                 Ayar.ilerleme = usta; yield return OhKur(ui, 8);
                 foreach (var sk in new[] { Sekme.Kariyer, Sekme.Profil, Sekme.Soyunma, Sekme.Atolye })
                 {
