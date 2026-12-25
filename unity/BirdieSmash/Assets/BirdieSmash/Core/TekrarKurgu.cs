@@ -73,7 +73,7 @@ namespace BirdieSmash.Core
         // ---- kamera yerleri (m). File kamerası: yan pano sırasının filedeki boşluğunda (|z| < 1,9), pano çizgisinin hizasında.
         // Dip: arka panonun arkasındaki kamera koridorunda, kortun köşesine yakın. Vinç: aynı koridorda, kolu 2,7–3,5 m.
         public const float FILE_X = 4.12f, FILE_Z = 1.3f, DIP_X = 2.5f, DIP_Y = 1.25f, DIP_Z = -8.85f, KORIDOR = 1.4f;
-        public const float SURE_AZAMI = 3.2f;   // eski tekrarın en uzun hâli (1,75 sn kayıt / 0,55×): uzamaz
+        public const float SURE_AZAMI = 2.6f;   // 2026-12-25: 3,2 → 2,6 (yasin: "arcade hız hissini de öldürmemeli"); kısalan koşu ve uçuş, temas ve düşüş aynı ağırlıkta
         public const float KESME = .13f, BINDIRME = .05f, SONRA = .28f;   // temastan sonra kesme; ikinci çekim temastan önce başlar; düşüşten sonra bekleme
         const float SERIT = .8f, YANPAY = .86f; // kadrajın kullanılabilir payı: üst/alt "TEKRAR" şeritleri %8 + nefes; yanlarda %14
         const float TV_AZ = .1f, TV_COK = .52f; // objektif sınırı: dikey yarım açı 6°–27,5° (gerçek yayın kamerasının orta-uzun ucu)
@@ -269,18 +269,19 @@ namespace BirdieSmash.Core
         }
         static float Yum(float u) { u = Math.Max(0, Math.Min(1, u)); return u * u * (3 - 2 * u); }
         static float Ara(float a, float b, float u) { return a + (b - a) * u; }
-        static float Ucus(Kurgu k) { return k.tur == Tur.Ralli ? .95f : k.tur == Tur.FileOnu ? .62f : .6f; }
-        // Oynatma hızı (kayıt sn / ekran sn). İlk çekim: koşu .9×, temasın çevresinde süper ağır .3×, savuruşta .5×.
-        // İkinci çekim: uçuş .6× (ralli .95×: uzun uçuş), düşüşten hemen önce .36×, sonra .75×. Oyunun vuruş donması hızlı geçilir.
+        static float Ucus(Kurgu k) { return k.tur == Tur.Ralli ? 1.05f : k.tur == Tur.FileOnu ? .75f : .8f; }
+        // Oynatma hızı (kayıt sn / ekran sn). İlk çekim: koşu 1,15×, temasın çevresinde süper ağır .3×, savuruşta .8×.
+        // İkinci çekim: uçuş .8× (ralli 1,05×: uzun uçuş), düşüşten hemen önce .36×, sonra 1×. Oyunun vuruş donması hızlı geçilir.
+        // 2026-12-25 hız rampası: ağır çekim yalnız temasta ve düşüşte; girişi ve çıkışı hızlı, arası oyunun kendi hızında.
         public static float Hiz(Kurgu k, Cekim c, float t)
         {
             float d = t - k.tVurus; if (d >= 0 && d < k.donma - 1 / 120f) return 2.4f; if (d > 0) d -= k.donma;
             if (!c.topuIzle)
             {
                 float yavas = k.tur == Tur.Ralli ? .42f : k.tur == Tur.FileOnu ? .36f : .3f;
-                return d < 0 ? Ara(.9f, yavas, Yum((d + .24f) / .16f)) : Ara(yavas, .5f, Yum((d - .04f) / .09f));
+                return d < 0 ? Ara(1.15f, yavas, Yum((d + .2f) / .14f)) : Ara(yavas, .8f, Yum((d - .04f) / .08f));
             }
-            float e = t - k.tDus, u = Ucus(k); return e < 0 ? Ara(u * c.hizCarp, .36f, Yum((e + .15f) / .12f)) : Ara(.36f, .75f, Yum((e - .02f) / .12f));
+            float e = t - k.tDus, u = Ucus(k); return e < 0 ? Ara(u * c.hizCarp, .36f, Yum((e + .13f) / .1f)) : Ara(.36f, 1f, Yum((e - .02f) / .1f));
         }
         static float Sure(Kurgu k, Cekim c) { float s = 0; const float D = 1f / 480f; for (float t = c.bas; t < c.son; t += D) s += D / Hiz(k, c, t); return s; }
 
