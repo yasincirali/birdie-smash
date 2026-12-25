@@ -135,7 +135,7 @@ namespace BirdieSmash.Core
             }
             e1 = secilen; Yolla(c, h, e1);
             V ds = new V(k.dus.x, .1f, k.dus.z), r = rD; var l = new List<V> { ds + new V(.35f, 0, 0), ds - new V(.35f, 0, 0), ds + new V(0, .8f, 0), ds - new V(0, .3f, 0) }; float az = (c.tepe > 1 ? .3f : .36f) * az0 / geri, tt; V yy; Sigdir(e1, l, k.asp, az, out c.yon1, out c.tv1);
-            var l2 = new List<V>(l); Govde(l2, r, e1, 1.75f, .55f); Sigdir(e1, l2, k.asp, az, out yy, out tt); if (tt < (dip ? .64f : .5f)) { c.yon1 = yy; c.tv1 = tt; return; }   // rakip rahat sığıyorsa çaresizliği de görünür
+            var l2 = new List<V>(l); Govde(l2, r, e1, 1.75f, .55f); Sigdir(e1, l2, k.asp, az, out yy, out tt); if (tt < (dip ? .62f : .5f)) { c.yon1 = yy; c.tv1 = dip ? tt * 1.1f : tt; return; }   // rakip rahat sığıyorsa çaresizliği de görünür
             if (dip) { V u = yerD - new V(e1.x, 0, e1.z); l.Add(yerD + u.Birim * Math.Max(1f, 6.6f - yerD.z) + new V(0, .9f, 0)); Sigdir(e1, l, k.asp, az, out yy, out tt); if (tt < .64f) { c.yon1 = yy; c.tv1 = tt; } }   // sığmıyorsa düz zemin yerine çizgiler ve tribün
         }
         static float DuzAci(V a, V b) { return (float)Math.Acos(Math.Max(-1, Math.Min(1, (a.x * b.x + a.z * b.z) / Math.Max(.01f, new V(a.x, 0, a.z).Boy * new V(b.x, 0, b.z).Boy)))); }
@@ -155,7 +155,7 @@ namespace BirdieSmash.Core
             V hed = Ortalama(k.top, t, c), y = (hed - p).Birim; float g = Yum(s / (c.tepe > 1 ? .34f : .24f)), h = Yum((u - .55f) / .45f); yon = V.Ara(V.Ara(c.yon0, y, g).Birim, c.yon1, h).Birim;
             tv = Ara(Ara(c.tv0, .56f, Yum(u / .4f)), c.tv1, h);   // uçarken geniş açı (hız hissi), inerken toplar
             // top kadrajdan çıkmaz
-            V d = yon, r = V.Capraz(new V(0, 1, 0), d).Birim, up = V.Capraz(d, r); V tp = k.top(t) - p; float z = V.Ic(tp, d); if (z > .3f) { float xs = .78f * tv * k.asp, ys = .7f * tv, x = V.Ic(tp, r) / z, yv = V.Ic(tp, up) / z, ex = x > xs ? x - xs : x < -xs ? x + xs : 0, ey = yv > ys ? yv - ys : yv < -ys ? yv + ys : 0; yon = (d + r * (ex * g) + up * (ey * g)).Birim; }
+            V d = yon, r = V.Capraz(new V(0, 1, 0), d).Birim, up = V.Capraz(d, r); V tp = k.top(t) - p; float z = V.Ic(tp, d); if (z > .3f) { float xs = .78f * tv * k.asp, ys = Ara(.7f, .82f, h) * tv, x = V.Ic(tp, r) / z, yv = V.Ic(tp, up) / z, ex = x > xs ? x - xs : x < -xs ? x + xs : 0, ey = yv > ys ? yv - ys : yv < -ys ? yv + ys : 0; yon = (d + r * (ex * g) + up * (ey * g)).Birim; }
         }
 
         // ---- Karsi: karşı sahada, düşüşün ardında yere yakın; topu ve vuranı aynı kadrajda karşılar ----
