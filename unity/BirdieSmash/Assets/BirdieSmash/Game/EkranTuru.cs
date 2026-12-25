@@ -50,7 +50,7 @@ namespace BirdieSmash.Game
 
         // 2026-11-23 inceleme (fikir 22:06 #1): Hud.SonucTani yalnız tur açıkken kurulur; oyuncuda maç sonu kartı tanı dizesi ayırmaz.
         public static float SabitDt;   // yalnız ekran turu: > 0 ise maç adımı (EkranTuruTekrar vuruş çevresini 60 Hz kaydeder; yazılım GL karesi 50 ms'ye kırpılıyordu)
-        public static bool Acik, ReklamZorla;
+        public static bool Acik, ReklamZorla, ReklamHazirTest;   // ReklamHazirTest (2026-12-24, EkranTuruReklamYer): yalnız "yüklü" taklidi, kurallar gerçek
         static string[] YeniDiller()
         {
             var a = System.Environment.GetCommandLineArgs();
@@ -238,6 +238,8 @@ namespace BirdieSmash.Game
             // karşılaştırması için tur kodu iki dalda aynıdır; yeni HUD API'si yansımayla çağrılır (yoksa atlanır).
             if (kip == "ustalik") { yield return Cek("00_ilk_kare"); yield return UstalikTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 vuruş ustalığı + son maçlar formu (EkranTuruUstalik.cs)
             if (kip == "dalga") { yield return DalgaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-19 vuruş dalgası gövde örtüşmesi (EkranTuruDalga.cs)
+            if (kip == "reklamsonuc") { yield return Cek("00_ilk_kare"); yield return ReklamSonucTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-24 maç sonu teklifi, on üç boy (EkranTuruReklamYer.cs)
+            if (kip == "reklamyer") { yield return Cek("00_ilk_kare"); yield return ReklamYerTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-24 yeni reklam yerleri, on üç boy (EkranTuruReklamYer.cs)
             if (kip == "menu") { yield return Cek("00_ilk_kare"); yield return MenuNoktaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 hazır noktaları, yüzen sekme çubuğu, bekleme anları (EkranTuruMenu.cs)
             if (kip == "karne") { yield return Cek("00_ilk_kare"); yield return KarneTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20 rakip karnesi, yakın kayıp, arkadaş karnesi (EkranTuruKarne.cs)
             if (kip == "hud") { yield return HudTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }

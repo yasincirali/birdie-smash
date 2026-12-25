@@ -1167,7 +1167,7 @@ static class BotMac
             if (a.svTuy != 0 || gs.eko.tuy != t0 + a.tuy) Fail("seviye atlamayan maç seviye ödülü vermemeli");
             var b2 = gs.Odul(true, false, 21, true, 3, 10, DateTime.Now);   // 240 XP: Sv 1 → 3
             if (b2.once != 1 || b2.sonra != 3 || b2.svTuy != 80 || gs.eko.tuy != t0 + a.tuy + b2.tuy + 80) Fail("seviye ödülü Sv 1→3: " + b2.sonra + " / " + b2.svTuy);
-            int once = b2.tuy, ek = gs.ReklamOdulu(b2); if (ek != OdulluReklam.Ek(once)) Fail("reklam ödülü seviye ödülünü büyütmemeli");
+            int once = b2.tuy, ek = gs.ReklamOdulu(b2); if (ek != OdulluReklam.NormalEk(once)) Fail("reklam ödülü seviye ödülünü büyütmemeli");
         }
         // kayıpta öneri: dışarı giden vuruşlar → derin clear; üç yıldızlıysa önerilmez
         var K = new Match(33, new MatchOptions { easy = true, target = 5 }); K.outsBen = 3; if (Dril.Oner(K, false, new Ilerleme()) != "derin") Fail("kayıpta derin clear önerilmeli");
@@ -1701,9 +1701,35 @@ static class BotMac
                 Fail("ödüllü reklam: başka ikincil, sıfır Tüy, bu maç kullanılmış ya da reklam yokken çıkmamalı");
             var ga = SvGear(5, 100); var o1 = ga.Odul(true, false, 11, true, 1, 3, new DateTime(2026, 11, 7)); int t0 = o1.tuy, xp0 = ga.eko.xp, sv0 = ga.Seviye(), tc0 = ga.eko.tuy;
             int rek = ga.ReklamOdulu(o1);
-            if (rek != OdulluReklam.Ek(t0) || o1.tuy != t0 + rek || ga.eko.tuy != tc0 + rek || ga.eko.xp != xp0 || ga.Seviye() != sv0) Fail("ödüllü reklam: +%50 yalnız Tüy olmalı, XP ve seviye sabit (" + t0 + " → +" + rek + ")");
+            if (rek != OdulluReklam.NormalEk(t0) || o1.tuy != t0 + rek || ga.eko.tuy != tc0 + rek || ga.eko.xp != xp0 || ga.Seviye() != sv0) Fail("ödüllü reklam: +%50 yalnız Tüy olmalı, XP ve seviye sabit (" + t0 + " → +" + rek + ")");
             if (OdulluReklam.Ek(81) != 41 || OdulluReklam.Ek(0) != 0) Fail("ödüllü reklam: +%50 yuvarlama");
-            if (OdulluReklam.Uygun(new OdulluReklam.Durum(), gn, 9, 15, false, false, true) || !OdulluReklam.Uygun(new OdulluReklam.Durum(), gn, 9, OdulluReklam.ODUL_ESIK, false, false, true)) Fail("ödüllü reklam: küçük ödülde (15 Tüy) çıkmamalı, en kısa galibiyet tabanında (40) çıkmalı");
+            // 2026-12-24: 40 altı maçta teklif artık sabit teselli (+20); ödülsüz maçta yok
+            if (!OdulluReklam.Uygun(new OdulluReklam.Durum(), gn, 9, 15, false, false, true) || OdulluReklam.Uygun(new OdulluReklam.Durum(), gn, 9, 0, false, false, true)) Fail("ödüllü reklam: küçük ödülde teselli çıkmalı, ödülsüz maçta çıkmamalı");
+            if (OdulluReklam.NormalEk(15) != OdulluReklam.TESELLI_TUY || OdulluReklam.NormalEk(OdulluReklam.ODUL_ESIK) != OdulluReklam.Ek(OdulluReklam.ODUL_ESIK) || OdulluReklam.NormalEk(0) != 0) Fail("ödüllü reklam: 40 altı sabit teselli, 40 ve üstü +%50");
+            {
+                var g4 = OdulluReklam.Gun(new DateTime(2026, 12, 24, 10, 0, 0)); var dd = new OdulluReklam.Durum();
+                for (int i = 0; i < OdulluReklam.DUKKAN_GUNLUK; i++) { if (!OdulluReklam.Uygun(OdulluReklam.Yer.Dukkan, dd, g4, 9, 0, false, false, true)) Fail("dükkân reklamı: günlük hak " + i); OdulluReklam.Izlendi(dd, g4, OdulluReklam.Yer.Dukkan); }
+                if (OdulluReklam.Uygun(OdulluReklam.Yer.Dukkan, dd, g4, 9, 0, false, false, true)) Fail("dükkân reklamı: günde en çok " + OdulluReklam.DUKKAN_GUNLUK);
+                if (!OdulluReklam.Uygun(OdulluReklam.Yer.Eksik, dd, g4, 9, 0, false, false, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Eksik, dd, g4, 2, 0, false, false, true)) Fail("eksiği tamamla: dükkân sayacından ayrı, ilk 3 galibiyette yok");
+                for (int i = 0; i < OdulluReklam.EKSIK_GUNLUK; i++) OdulluReklam.Izlendi(dd, g4, OdulluReklam.Yer.Eksik);
+                if (OdulluReklam.Uygun(OdulluReklam.Yer.Eksik, dd, g4, 9, 0, false, false, true)) Fail("eksiği tamamla: günde en çok " + OdulluReklam.EKSIK_GUNLUK);
+                if (!OdulluReklam.EksikYakin(1) || !OdulluReklam.EksikYakin(OdulluReklam.EKSIK_ESIK) || OdulluReklam.EksikYakin(OdulluReklam.EKSIK_ESIK + 1) || OdulluReklam.EksikYakin(0)) Fail("eksiği tamamla: eşik");
+                var ds = new OdulluReklam.Durum { sus = 3 };
+                if (!OdulluReklam.Uygun(OdulluReklam.Yer.Dukkan, ds, g4, 9, 0, false, false, true) || !OdulluReklam.Uygun(OdulluReklam.Yer.Seviye, ds, g4, 9, 0, false, false, true) || !OdulluReklam.Uygun(OdulluReklam.Yer.Set, ds, g4, 9, 0, false, false, true)) Fail("oyuncunun açtığı yerler ret susmasına takılmamalı");
+                var dk = OdulluReklam.Durum.Oku(dd.Yaz()); if (dk.Yaz() != dd.Yaz() || dk.Dukkan(g4) != OdulluReklam.DUKKAN_GUNLUK || dk.Eksik(g4) != OdulluReklam.EKSIK_GUNLUK) Fail("reklam kaydı dükkân/eksik gidiş-dönüş");
+                var dt = new OdulluReklam.Durum(); for (int i = 0; i < OdulluReklam.TOPLAM_GUNLUK; i++) OdulluReklam.Izlendi(dt, g4, OdulluReklam.Yer.Seviye);
+                if (OdulluReklam.Uygun(OdulluReklam.Yer.Dukkan, dt, g4, 9, 0, false, false, true) || OdulluReklam.Uygun(OdulluReklam.Yer.Set, dt, g4, 9, 0, false, false, true)) Fail("yeni yerler ortak tavana girmeli");
+            }
+            {
+                // 2026-12-24 seviye ve set katlama kaydı (Core/ReklamKatla): taban öncesi bekleyen yok, en eskisi önce, katlanan bir daha yok
+                string k = ReklamKatla.SeviyeBaslat("", 4);
+                if (ReklamKatla.SeviyeBekleyen(k, 4) != 0 || ReklamKatla.SeviyeBekleyen(k, 6) != 5 || ReklamKatla.SeviyeSayi(k, 6) != 2) Fail("seviye katlama: bekleyen " + ReklamKatla.SeviyeBekleyen(k, 6));
+                k = ReklamKatla.SeviyeKatlandi(k, 5); if (ReklamKatla.SeviyeBekleyen(k, 6) != 6 || ReklamKatla.SeviyeKatlandi(k, 5) != k) Fail("seviye katlama: katlanan tekrar bekleyen olmamalı");
+                k = ReklamKatla.SeviyeKatlandi(k, 6); if (ReklamKatla.SeviyeBekleyen(k, 6) != 0 || ReklamKatla.SeviyeBaslat(k, 9) != k) Fail("seviye katlama: hepsi katlandı / taban değişmemeli");
+                if (ReklamKatla.SeviyeBekleyen(ReklamKatla.SeviyeBaslat("", 29), 40) != 30 || ReklamKatla.SeviyeBekleyen("", 10) != 0) Fail("seviye katlama: Sv 30 üstü yok, kayıtsız bekleyen yok");
+                string sk = ReklamKatla.SetKatlandi("", "kort"); sk = ReklamKatla.SetKatlandi(sk, "yilbasi");
+                if (!ReklamKatla.SetKatlandiMi(sk, "kort") || !ReklamKatla.SetKatlandiMi(sk, "yilbasi") || ReklamKatla.SetKatlandiMi(sk, "kor") || ReklamKatla.SetKatlandi(sk, "kort") != sk) Fail("set katlama kaydı");
+            }
             OdulluReklam.Izlendi(od, gn); OdulluReklam.KartKapandi(od, true, true);
             if (OdulluReklam.GUNLUK > 1 && !OdulluReklam.Uygun(od, gn, 9, 80, false, false, true)) Fail("ödüllü reklam: ilk izlemeden sonra aynı gün yine çıkmalı (günde " + OdulluReklam.GUNLUK + ")");
             for (int i = 1; i < OdulluReklam.GUNLUK; i++) { OdulluReklam.Izlendi(od, gn); OdulluReklam.KartKapandi(od, true, true); }
