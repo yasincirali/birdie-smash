@@ -51,7 +51,7 @@ namespace BirdieSmash.Game
         {
             var hep = new[] { AK_SMAC, AK_SICRA, AK_FILE, AK_SAVUN, AK_RALLI }; akYerli = true;
             pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
-            yield return Boyut(390, 845); akYuk = true; foreach (var o in new[] { AK_SICRA, AK_SMAC }) { ykG.Clear(); yield return AkisOlay(Es(o, "yuk_"), "yuk_" + o.ad + " 9 yuk", false); } akYuk = false; akYerli = false; yield break;
+            yield return Boyut(390, 845); akYuk = true; foreach (var o in new[] { AK_SICRA }) { ykG.Clear(); yield return AkisOlay(Es(o, "yuk_"), "yuk_" + o.ad + " 9 yuk", false); } akYuk = false; akYerli = false; yield break;
             if (!ek) foreach (bool yeni in new[] { true, false }) { Core.TekrarKurgu.Yeni = yeni; string on = yeni ? "yeni_" : "eski_"; foreach (var o in hep) { adim = "sahne " + on + o.ad; yield return AkisOlay(Es(o, on), on + o.ad + " 9 video", true); } }
             else
             {
@@ -78,6 +78,11 @@ namespace BirdieSmash.Game
             { float d0 = QualitySettings.shadowDistance; QualitySettings.shadowDistance = 14; yield return YukOlc("gölge menzili " + d0.ToString("F1") + " → 14"); QualitySettings.shadowDistance = d0; }
             var gr = new Dictionary<string, List<Renderer>>(); foreach (var r in Object.FindObjectsOfType<Renderer>()) { if (!r.enabled || r.forceRenderingOff) continue; var pv = r.GetComponentInParent<PlayerView>(); string k = pv != null ? "kişi" + pv.transform.GetSiblingIndex() : Ust(r.transform); List<Renderer> l; if (!gr.TryGetValue(k, out l)) gr[k] = l = new List<Renderer>(); l.Add(r); }
             foreach (var k in gr) { foreach (var r in k.Value) r.forceRenderingOff = true; yield return YukOlc(k.Key + " gizli (" + k.Value.Count + "p)"); foreach (var r in k.Value) r.forceRenderingOff = false; }
+            if (ad.Contains("tekrar3") || ad.Contains("tekrar4"))
+            {
+                yield return YukOlc("parça taban"); long u0 = pfK[0].LastValue, c1 = pfK[2].LastValue; var P = new List<Renderer>(); foreach (var r in Object.FindObjectsOfType<Renderer>()) if (r.enabled && r.isVisible && !r.forceRenderingOff) P.Add(r);
+                foreach (var r in P) { if (r == null) continue; r.forceRenderingOff = true; for (int i = 0; i < 3; i++) yield return null; long u = u0 - pfK[0].LastValue, c = c1 - pfK[2].LastValue; r.forceRenderingOff = false; var pv = r.GetComponentInParent<PlayerView>(); rap.AppendLine("parca " + (pv != null ? "kişi" + pv.transform.GetSiblingIndex() : Ust(r.transform)) + "/" + r.name + " · çizim " + c + " · üçgen " + u + " · boy " + r.bounds.size.magnitude.ToString("F2") + " · yer " + r.bounds.center.ToString("F1") + " · katman " + r.gameObject.layer + " · alt " + r.sharedMaterials.Length + " · golge " + r.shadowCastingMode); }
+            }
             SabitDt = s0; HudDt = h0; Time.captureDeltaTime = c0; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
         }
         static AkOlay Es(AkOlay o, string on) { return new AkOlay { ad = on + o.ad, besle = o.besle, sw = o.sw, sicra = o.sicra, son = o.son, samp = o.samp, kayip = o.kayip }; }
