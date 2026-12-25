@@ -112,8 +112,9 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-uzakurun-*) KIP="-bskip uzakurun";; esac   # 2026-12-23: ürünlerin sade eşleri (EkranTuruPerf.cs)
             case "$GITHUB_REF_NAME" in ekran/kisa-uzak-*) KIP="-bskip uzak";; esac   # 2026-12-22: uzak model tam/sade (EkranTuruPerf.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-efekt-*) KIP="-bskip efekt";; esac   # 2026-12-24: vuruş efektleri ağır çekim (EkranTuruEfekt.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-akis-*) KIP="-bskip akis";; ekran/kisa-akisek-*) KIP="-bskip akisek";; esac   # 2026-12-25: sevinç ve tekrar akışı (EkranTuruAkis.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-efektsol-*) KIP="-bskip efektsol";; esac   # solak oyuncuda smaç, backhand ve sayı tekrarı
-          XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-efekt-*|ekran/kisa-efektsol-*|ekran/kisa-titreme-*|ekran/kisa-menu-*|ekran/kisa-muzik-*|ekran/kisa-desen-*|ekran/kisa-urunboy-*|ekran/kisa-kalan49-*|ekran/kisa-raketeli-*) XS="1300x2700";; ekran/kisa-hiz-*|ekran/kisa-yuzurun-*) XS="1100x1400";; esac
+          XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-akis-*|ekran/kisa-akisek-*|ekran/kisa-efekt-*|ekran/kisa-efektsol-*|ekran/kisa-titreme-*|ekran/kisa-menu-*|ekran/kisa-muzik-*|ekran/kisa-desen-*|ekran/kisa-urunboy-*|ekran/kisa-kalan49-*|ekran/kisa-raketeli-*) XS="1300x2700";; ekran/kisa-hiz-*|ekran/kisa-yuzurun-*) XS="1100x1400";; esac
           case "$GITHUB_REF_NAME" in ekran/kisa-desen-*) KIP="-bskip desen";; esac   # 2026-12-22: forma desenleri (EkranTuruDesen.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-rekabetboy-*|ekran/kisa-oynahal-*|ekran/kisa-antiz-*|ekran/kisa-reklamyer-*|ekran/kisa-reklamsonuc-*) XS="1300x2700";; esac   # iPad Pro ve telefon pikseli penceresi sığsın
           timeout 4200 xvfb-run -a -s "-screen 0 ${XS}x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
@@ -133,6 +134,15 @@ jobs:
           command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
           cd "$RUNNER_TEMP/ekran"
           for f in *_000.jpg; do a="${f%_000.jpg}"; ffmpeg -v error -y -framerate 15 -i "${a}_%03d.jpg" -c:v libx264 -crf 13 -pix_fmt yuv420p "$a.mp4" && rm -f "$a"_[0-9][0-9][0-9].jpg; done
+          ls -la
+
+      # 2026-12-25: akış turunun kareleri gerçek hızda (saniyede 60) videoya çevrilir.
+      - name: akış karelerini videoya çevir
+        if: always() && startsWith(github.ref_name, 'ekran/kisa-akis')
+        run: |
+          command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
+          cd "$RUNNER_TEMP/ekran"
+          for f in ak_*_000.jpg; do a="${f%_000.jpg}"; ffmpeg -v error -y -framerate 60 -i "${a}_%03d.jpg" -c:v libx264 -crf 16 -pix_fmt yuv420p "$a.mp4" && rm -f "$a"_[0-9][0-9][0-9].jpg; done
           ls -la
 
       # Mağaza görselleri adım 1 (2026-10-29, Game/MagazaTuru.cs): ayrı oyuncu çalıştırması, 6,9" boyunda (1320×2868)
