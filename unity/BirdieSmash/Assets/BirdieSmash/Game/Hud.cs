@@ -356,7 +356,7 @@ namespace BirdieSmash.Game
                 // sonra (Destroy kare sonunda işlenir) kullanılmayanlar boşaltılır; olası takılma perdenin arkasında kalır.
                 if (bosalt) { bosalt = false; Resources.UnloadUnusedAssets(); }
                 // HTML perde 'kapali': sesler hazır değilse bekler (8 sn sonra yine açılır); .6 sn'den uzun beklemede dönen top
-                bool hazir = root.Hazir() || perdeT > 8;
+                bool hazir = root.Hazir() && !isitBekle && harfSira.Count == 0 || perdeT > 8;
                 perdeBek = !hazir && perdeT > .6f;
                 float min = Ayar.reduce && perdeMin < .5f ? .05f : perdeMin;
                 // Akıcılık kapısı: perde ancak son AKICI_KARE kare 25 ms'nin altındaysa açılır (maç kurulumu, ilk gölgelendirici
@@ -375,24 +375,56 @@ namespace BirdieSmash.Game
         // Perde arkası ısıtma (2026-11-12, yasin: "kasma efektini hiçbir yerde istemiyoruz"): maç perdesi kapalıyken bir kez.
         // (1) Maç sonu kartının stilleri ve kutu dokuları, kartın ilk açılışındaki ölçekle (sigK = 1) kurulur; kart zafer sevinci
         //     sırasında açıldığında yeniden çizim yok (Over'daki hesapla aynı formül).
-        // (2) Dinamik yazı tipi atlası, sayı yazısı ve kart başlığının boylarında Türkçe/İngilizce harflerle doldurulur: atlas büyümesi
-        //     ve yeniden kurulumu (Font.textureRebuilt, gizli FPS katmanındaki "font atlası n") perdenin arkasında olur, sayı anında değil.
+        // (2) Yazı tipi harfleri. Unity 6'da OnGUI yazısı TextCore ile çizilir: bir yazı tipinde ilk kez geçen harf atlasa çizilir, harf aralığı
+        //     (kerning) tablosu da o karede getirilir. 2026-12-25 ölçümü (r1051, aynı maç iki kez; yasin: "Kasma, donma, crash. İstemiyoruz."):
+        //     ilk "SMASH!", "243 km/h", "OUT · 13 cm" yazılarının karesinde 1–3,3 MB ayrılıyor, çöp toplama sıklaşıyordu. Eski ısıtma
+        //     (Font.RequestCharactersInTexture) yalnız eski yazı motorunun atlasını dolduruyordu, işe yaramıyordu. Harfler artık önceden
+        //     aynı yoldan bir kez üretilir (HarfIsit); boy fark etmez, TextCore harfi tek boyda tutar.
         // GUI.skin yalnız OnGUI'de geçerli olduğu için perdeIs'ten değil, perde kapalıyken ilk Repaint'te çağrılır.
         bool isitBekle;
-        const string ISIT_HARF = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZQWXabcçdefgğhıijklmnoöprsştuüvyzqwx0123456789!?.,:·–-+×%/'’“”() ";
+        const string ISIT_HARF = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZQWXabcçdefgğhıijklmnoöprsştuüvyzqwx0123456789!?.,:·–-+×%/'’“”() ÆØÅæøåÉé";
+        // Maçta yüzen yazılar (Core Match.Say, GameRoot hud.Say), tekrar şeridi ve maç sonu kartı: Asya dillerinde binlerce harf ısıtılmaz,
+        // yalnız bu sözlerde ve bu maçın adlarında (GameRoot.IsitSoz) geçenler. Latin dillerinde harfler ISIT_HARF'te zaten var.
+        static readonly string[] ISIT_SOZ = { "SMAÇ!", "SIÇRAYARAK SMAÇ", "BACKHAND SMAÇ", "FİLE VURUŞU", "AKIŞ", "Akış bitti", "Tam orta", "Backhand, tam orta", "Aldattın!", "Okudun!", "Bekliyordum!", "Hızlanıyor",
+            "Kaçtı", "Dışarı", "Dışarı! Bıraktın, sayı senin", "Fileye takıldı", "File bandı!", "Bandı sıyırdı!", "Rakip fileye taktı", "Rakip servis hatası", "Servis hatası", "Flick servis!", "Drive düellosu!", "Uzandın!",
+            "Duvar uzanışı!", "Zor kurtardı", "Sıyırdın", "Rakip yoruldu!", "Kurtardın!", "Geri döndün!", "Yerindesin", "Koşu yardımı", "Smaç hazır!", "Yeni rekor!", "Çift sayı!", "Smaç", "Sen", "Rakip",
+            "TEKRAR", "{0} vuruşluk ralli", "Geçmek için dokun", "@Galibiyet", "Geri dönüş", "Kıl payı", "Bu sefer rakip aldı", "Çok yakındı", "Fark yalnız 1 sayı.", "Fark yalnız 2 sayı.", "Kazan", "Rakip ≤ {0}",
+            "Seviye atladın", "Sv {0}", "Ayrıntılar", "Ana menü", "Sıradaki", "Tekrar dene", "Rövanş", "Bir maç daha", "Hızlı maç", "Günün maçı", "Tüy", "Toplam {0}", "Reklam ödülü", "Seviye ödülü +{0} Tüy", "Açıldı: {0}", "Başarım: {0}",
+            "En uzun ralli", "Mükemmel", "Rakip yetişemedi", "Aldatma", "File vuruşu", "Uzanma", "Tepeden", "Split step" };
+        // Isınan harfler yazı tipi başına tutulur: ikinci maçta yalnız yeni harf (rakibin adı gibi) kalır. Sıra menü durağanken karede bir parça
+        // işlenir; kalan varsa perdenin altında, karede ISIT_MS kadar. Perde sıra bitince açılır. CalcSize çizmez ama metni üretir: harf
+        // atlasa ve harf aralığı tablosuna o anda girer, ekranda hiçbir şey görünmez.
+        static readonly Dictionary<Font, HashSet<char>> isinan = new Dictionary<Font, HashSet<char>>(); readonly Queue<KeyValuePair<Font, string>> harfSira = new Queue<KeyValuePair<Font, string>>();
+        const int HARF_PARCA = 8; const float ISIT_MS = 10; string harfDil; GUIStyle harfSt; readonly System.Diagnostics.Stopwatch harfSure = new System.Diagnostics.Stopwatch(); public string HarfTani = "";
+        int harfN, harfKare; float harfTop, harfEn;
+        void HarfSirala()
+        {
+            harfDil = Ayar.dil; var sb = new System.Text.StringBuilder(ISIT_HARF); foreach (var s in ISIT_SOZ) sb.Append(L.T(s)); sb.Append(root.IsitSoz()); var t = new System.Text.StringBuilder();
+            foreach (var f in new[] { fSiyah, fKalin, fYari, fBaslik })
+            {
+                if (f == null) continue; HashSet<char> var_; if (!isinan.TryGetValue(f, out var_)) isinan[f] = var_ = new HashSet<char>(); t.Length = 0;
+                for (int i = 0; i < sb.Length; i++) if (var_.Add(sb[i])) t.Append(sb[i]);
+                for (int i = 0; i < t.Length; i += HARF_PARCA) harfSira.Enqueue(new KeyValuePair<Font, string>(f, t.ToString(i, Mathf.Min(HARF_PARCA, t.Length - i))));
+            }
+        }
+        void HarfIsit(float ms)
+        {
+            harfSure.Restart(); float t0 = 0; harfKare++;
+            do
+            {
+                var h = harfSira.Dequeue(); if (h.Key == null) continue;
+                if (harfSt == null) harfSt = new GUIStyle(GUI.skin.label) { fontSize = 20, wordWrap = false, richText = false }; harfSt.font = h.Key; harfSt.CalcSize(Ic(h.Value));
+                float t1 = (float)harfSure.Elapsed.TotalMilliseconds; harfN++; harfTop += t1 - t0; harfEn = Mathf.Max(harfEn, t1 - t0); t0 = t1;
+            } while (harfSira.Count > 0 && t0 < ms);
+            if (harfSira.Count == 0) HarfTani = harfN + " parça · " + harfKare + " kare · toplam " + harfTop.ToString("F0") + " ms · en uzun parça " + harfEn.ToString("F1") + " ms";
+        }
+        public int HarfKalan { get { return harfSira.Count; } }
         void PerdeIsit()
         {
             try
             {
                 float s = Mathf.Min(W / 390f, H / 844f), kt = W / H < .62f ? Mathf.Max(s, 11f / 12f * W / 375f) : s, k = kt * Ayar.YaziK; YayinStil(s, k);
-                if (fSiyah != null)
-                {
-                    float[] boy = { 1, 1.2f, 1.3f, 1.4f, 1.6f, 1.8f };   // Hud.Say çağrılarındaki size değerleri (GameRoot.OnEvent)
-                    foreach (var b in boy) fSiyah.RequestCharactersInTexture(ISIT_HARF, Mathf.RoundToInt(19 * fu * b));
-                    foreach (var b in new[] { 74f, 56f, 46f, 44f, 40f, 26f }) fSiyah.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
-                }
-                if (fKalin != null) foreach (var b in new[] { 16f, 15f, 13f, 12f }) fKalin.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
-                if (fYari != null) foreach (var b in new[] { 16f, 13f }) fYari.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
+                HarfSirala();
             }
             catch (System.Exception e) { Debug.LogWarning("PerdeIsit: " + e.Message); }
         }
@@ -583,6 +615,11 @@ namespace BirdieSmash.Game
             Cokme.Cizildi();
             var M = root.match; Styles(); Layout(); blocks.Clear();
             if (isitBekle && perdeEvre == 2 && Event.current.type == EventType.Repaint) { isitBekle = false; PerdeIsit(); }
+            else if (Event.current.type == EventType.Repaint && harfSira.Count > 0 && perdeEvre == 2) HarfIsit(ISIT_MS);
+            else if (Event.current.type == EventType.Repaint && perdeEvre == 0 && root.ekran == Ekran.Menu && Kalite.MenuDurgun)
+            {   // oyuncu menüde dururken: ilk maçın perdesine iş kalmasın (ek ses sırasıyla aynı kural, Sfx.derinSakin)
+                if (harfDil != Ayar.dil) HarfSirala(); if (harfSira.Count > 0) HarfIsit(0);
+            }
             if (Guvenli.reklamUst > 0) ReklamSerit();
             if (perdeEvre > 0 && Event.current.isMouse)
             {   // perde altındaki düğmeler dokunuşu almaz (açılış perdesi saniyelerce kapalı kalabilir); kapalıyken dokunuş beklemeyi kısaltır
