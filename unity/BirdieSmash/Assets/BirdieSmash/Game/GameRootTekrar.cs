@@ -49,9 +49,10 @@ namespace BirdieSmash.Game
         void TekrarMacBasi()
         {
             tekrarBekle = vurusYeni = sayiYeni = tekrarGec = false; tekrarT = -1; silmeT = -1; silmeHiz = 1; kurgu = null; tekrarSay = 0; tekrarSonSayi = -99; tekrarVurusT = -1; tekrarSayiT = -1;
-            if (me != null && op != null && shuttle != null) tekrar.Kur(me.transform, op.transform, shuttle.transform);
+            if (me != null && op != null && shuttle != null) tekrar.Kur(me.transform, op.transform, shuttle.transform); KatmanYaz(me, CourtView.BEN_KATMAN); KatmanYaz(op, CourtView.RAKIP_KATMAN);
             paylasRalli0 = Ayar.bestRally; paylasSmac0 = PlayerPrefs.GetInt("tuytop_smac_rekor", 0); PaylasAn = null;
         }
+        static void KatmanYaz(PlayerView v, int katman) { if (v != null) foreach (var t in v.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = katman; }
         bool TekrarKayitta { get { var M = match; return ekran == Ekran.Oyun && !paused && geriT <= 0 && girisT <= 0 && M != null && M.ogr == null && mod != Mod.Online && mod != Mod.Dril && !M.ilk && !Ayar.reduce && !TekrarAktif; } }
         void TekrarKaydet(float dt)
         {
@@ -212,7 +213,7 @@ namespace BirdieSmash.Game
         void TekrarSade()
         {
             bool yeni = sadeCek != cekimNo, ucus = cekimNo > 0 && kurgu.cekim[cekimNo].devam; if (sadeCek < 0) HakemGolge(false); sadeCek = cekimNo;
-            int m = cekimNo == 0 ? 0 : ucus && tekrarT > kurgu.cekim[0].sure + .1f ? 2 : Mathf.Max(1, EkranSade(me)), o = EkranSade(op), h1 = ucus ? 2 : EkranBoy(hk1) < .3f ? 2 : 1, h2 = ucus ? 2 : EkranBoy(hk2) < .3f ? 2 : 1;
+            int m = cekimNo == 0 ? 0 : ucus ? 2 : Mathf.Max(1, EkranSade(me)), o = EkranSade(op), h1 = ucus ? 2 : EkranBoy(hk1) < .3f ? 2 : 1, h2 = ucus ? 2 : EkranBoy(hk2) < .3f ? 2 : 1;
             sadeMe = yeni || ucus ? m : Mathf.Min(sadeMe, m); sadeOp = yeni ? o : Mathf.Min(sadeOp, o); sadeH1 = yeni ? h1 : Mathf.Min(sadeH1, h1); sadeH2 = yeni ? h2 : Mathf.Min(sadeH2, h2);
             if (me != null) me.Sade(sadeMe); if (op != null) op.Sade(sadeOp); if (hk1 != null) hk1.Sade(sadeH1); if (hk2 != null) hk2.Sade(sadeH2);
         }
@@ -222,7 +223,7 @@ namespace BirdieSmash.Game
             foreach (var h in new[] { hk1, hk2 }) if (h != null) foreach (var r in h.GetComponentsInChildren<Renderer>(true)) if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; hakemGolge.Add(r); }
         }
         // figürün boyu / ekran boyu: canlı rallide sen ~.35 (1), rakip ~.15 (2)
-        int EkranSade(PlayerView v) { float b = EkranBoy(v); return b < .24f ? 2 : b < .62f ? 1 : 0; }
+        int EkranSade(PlayerView v) { float b = EkranBoy(v); return b < .3f ? 2 : b < .62f ? 1 : 0; }
         float EkranBoy(PlayerView v)
         {
             if (v == null) return 0; Vector3 d = v.transform.position + Vector3.up - cam.transform.position; float z = Vector3.Dot(d, cam.transform.forward); return z < .5f ? d.magnitude < 3 ? 1 : 0 : 1.8f * .5f * cam.projectionMatrix.m11 / z;

@@ -910,6 +910,9 @@ namespace BirdieSmash.Game
         // seçilen her piksel ışığı onu bir kez daha çizer (neon kortta ölçülen kazanç 836 → 775 bin, r524; kareler gözle aynı); oysa hakemler 50°'lik ışık havuzunun dışında oturur (oturuş boyunda yarıçap ~3,5 m, hakem
         // ~3,9 m). Hakemler ayrı katmanda, tavan lambaları o katmanı atlar: güneş, gölge, yan ve mekân ışığı aynen sürer.
         public const int HAKEM_KATMAN = 29;
+        // 2026-12-25 (r1115 dökümü): Unity 16 m menzilli lambayı ışık konisi hiç değmese de her oyuncuya ayrı bir çizimle işler. Uzak kortun lambası
+        // senin yarına (koni fileye 0,5 m kala biter), yakın kortunki rakibe ulaşmaz: iki oyuncu ayrı katmanda, her biri yalnız kendine değen iki lambayla çizilir.
+        public const int BEN_KATMAN = 26, RAKIP_KATMAN = 27;
         // Yayın ışığı: tavanda kortun boyunca üç lamba (HTML lamba havuzları NET×.45, NET, NET×1.55), sıcak beyaz.
         static void Isik(Transform k, bool neon = false)
         {
@@ -937,7 +940,7 @@ namespace BirdieSmash.Game
                 var g = new GameObject("lamba"); g.transform.SetParent(k, false); var l = g.AddComponent<Light>(); l.type = LightType.Spot;
                 g.transform.position = Kit.W(Court.MID, y, 9); g.transform.rotation = Quaternion.Euler(90, 0, 0);
                 // Stüdyo incelemesi (2026-11-05, sanat 3): 62° → 50°, ışık havuzu kortu toplar, kenarlar hafif kararır (doğal vinyet).
-                l.spotAngle = neon ? 44 : 50; l.range = 16; l.cullingMask = ~(1 << HAKEM_KATMAN); l.intensity = neon ? 1.05f : 1.6f; l.color = neon ? new Color(.9f, .95f, 1f) : new Color(1, .965f, .88f); l.shadows = LightShadows.None;
+                l.spotAngle = neon ? 44 : 50; l.range = 16; l.cullingMask = ~(1 << HAKEM_KATMAN | (y < Court.NET * .9f ? 1 << BEN_KATMAN : y > Court.NET * 1.1f ? 1 << RAKIP_KATMAN : 0)); l.intensity = neon ? 1.05f : 1.6f; l.color = neon ? new Color(.9f, .95f, 1f) : new Color(1, .965f, .88f); l.shadows = LightShadows.None;
                 if (mekanIsik != null) l.color = Color.Lerp(l.color, Kit.Hex(mekanIsik), .45f);
             }
         }
