@@ -95,6 +95,7 @@ namespace BirdieSmash.Game
         // oda: başın üstünde kalan yer (m); sıçrama onu aşmaz, şapka üst şeridin arkasına girmez.
         public void RekabetZipla(float v, float oda = 9) { if (rk == null || rk.zip > 0 || rk.zipV > 0) return; rk.zipV = Mathf.Min(v * Mathf.Sqrt(Mathf.Max(.5f, RekabetTepe / 1.66f)), Mathf.Sqrt(2 * 9.81f * oda)); rk.zip = 1e-4f; }
         public Vector3 RaketBas { get { return kafa != null ? kafa.position : Vector3.zero; } }
+        public Vector3 RekabetGolge;   // disk gölgesinin kayması: ışık ortada ve tepede, gölge dışa düşer (Afis)
         public Vector3 RekabetYakin;   // yakın duruşlarda ortaya atılan adım (dünya; Afis aralığı açtığı kadar)
         // Şapkanın başın ekseninden en uzak yanı ve başın üstüne çıkan boyu (m): geniş siperli ya da çok yüksek şapkada yakın duruşta ortaya
         // adım atılmaz, şapka tüy topa ve ötekinin yüzüne girer. 1 = tam adım, 0 = adım yok, eksi = geri.
@@ -164,7 +165,7 @@ namespace BirdieSmash.Game
             AynaGir(ref pos, ref yawDeg); AynaAc(); if (solak) { bak = Ters(bak); RekabetTers(); }
             RekabetPozIc(pos, yawDeg, d, ek, bak, dt, ph, donuk, tepki); if (solak) RekabetTers(); AynaKapat();
         }
-        void RekabetTers() { RekabetYakin = Ters(RekabetYakin); TopYer = Ters(TopYer); TopDurak = Ters(TopDurak); TopEksen = Ters(TopEksen); alanK = Ters(alanK); }   // sahne girdileri hesap dünyasına ve geri (PlayerViewAyna)
+        void RekabetTers() { RekabetYakin = Ters(RekabetYakin); TopYer = Ters(TopYer); TopDurak = Ters(TopDurak); TopEksen = Ters(TopEksen); alanK = Ters(alanK); RekabetGolge = Ters(RekabetGolge); }   // sahne girdileri hesap dünyasına ve geri (PlayerViewAyna)
         void RekabetPozIc(Vector3 pos, float yawDeg, Durus d, float[] ek, Vector3 bak, float dt, float ph, bool donuk, YuzIfade? tepki)
         {
             pozP = -1; ShowPozIc(pos, yawDeg, "idle", .25f);   // kemikler her karede boşta pozundan başlar
@@ -286,7 +287,7 @@ namespace BirdieSmash.Game
             RaketDik(kKol[5], rkYon);
             if (rk.topW > .01f) RaketCevir(donuk ? -1 : dt);
             RaketAlan(up); TopKac(d, donuk ? -1 : dt); GovdeKoru(1); GirmeKoru(); BilekAnatomi(); RaketKoru("", 1); RaketKac(up); RaketAlan(up); ParmakUygula(x[Durus.PAR], x[Durus.ISR], x[Durus.ORT]);
-            if (shadow != null) { Vector3 y = kHip.position; y.y = transform.position.y + .003f; shadow.position = y; }
+            if (shadow != null) { Vector3 y = kHip.position; y.y = transform.position.y + .003f; shadow.position = y + RekabetGolge; }
             RekabetYuz(dt, donuk); rk.ilk = false;
         }
         // Raket ucu görünür alanda kalır: yerin 3 cm üstü, üst şeridin altı, ekranın yan kenarları. Taşan uç sınıra çekilir, boy
