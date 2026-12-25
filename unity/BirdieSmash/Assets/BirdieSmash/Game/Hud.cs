@@ -347,7 +347,7 @@ namespace BirdieSmash.Game
             {
                 perdeEvre = 2; perdeT = 0; acilisIyi = 0; hazirT = -1;
                 Yerel.PerdeGoster(perdeAci, .6f, L.T("Hazırlanıyor…"), Ayar.YaziK);
-                if (perdeIs != null) { perdeIs(); perdeIs = null; bosalt = true; isitBekle = true; if (root.fx != null) root.fx.Isit(); }
+                if (perdeIs != null) { perdeIs(); perdeIs = null; bosalt = true; isitBekle = true; if (root.fx != null) root.fx.Isit(); root.SahneIsitBasla(); }
             }
             else if (perdeEvre == 2)
             {
@@ -356,7 +356,7 @@ namespace BirdieSmash.Game
                 // sonra (Destroy kare sonunda işlenir) kullanılmayanlar boşaltılır; olası takılma perdenin arkasında kalır.
                 if (bosalt) { bosalt = false; Resources.UnloadUnusedAssets(); }
                 // HTML perde 'kapali': sesler hazır değilse bekler (8 sn sonra yine açılır); .6 sn'den uzun beklemede dönen top
-                bool hazir = root.Hazir() || perdeT > 8;
+                bool hazir = (root.Hazir() && !isitBekle && harfSira.Count == 0 || perdeT > 8) && !root.SahneIsiniyor;   // 2026-12-25: tekrar ve sevinç sahnesinin dört karelik ısıtması da perdenin altında biter
                 perdeBek = !hazir && perdeT > .6f;
                 float min = Ayar.reduce && perdeMin < .5f ? .05f : perdeMin;
                 // Akıcılık kapısı: perde ancak son AKICI_KARE kare 25 ms'nin altındaysa açılır (maç kurulumu, ilk gölgelendirici
@@ -375,24 +375,56 @@ namespace BirdieSmash.Game
         // Perde arkası ısıtma (2026-11-12, yasin: "kasma efektini hiçbir yerde istemiyoruz"): maç perdesi kapalıyken bir kez.
         // (1) Maç sonu kartının stilleri ve kutu dokuları, kartın ilk açılışındaki ölçekle (sigK = 1) kurulur; kart zafer sevinci
         //     sırasında açıldığında yeniden çizim yok (Over'daki hesapla aynı formül).
-        // (2) Dinamik yazı tipi atlası, sayı yazısı ve kart başlığının boylarında Türkçe/İngilizce harflerle doldurulur: atlas büyümesi
-        //     ve yeniden kurulumu (Font.textureRebuilt, gizli FPS katmanındaki "font atlası n") perdenin arkasında olur, sayı anında değil.
+        // (2) Yazı tipi harfleri. Unity 6'da OnGUI yazısı TextCore ile çizilir: bir yazı tipinde ilk kez geçen harf atlasa çizilir, harf aralığı
+        //     (kerning) tablosu da o karede getirilir. 2026-12-25 ölçümü (r1051, aynı maç iki kez; yasin: "Kasma, donma, crash. İstemiyoruz."):
+        //     ilk "SMASH!", "243 km/h", "OUT · 13 cm" yazılarının karesinde 1–3,3 MB ayrılıyor, çöp toplama sıklaşıyordu. Eski ısıtma
+        //     (Font.RequestCharactersInTexture) yalnız eski yazı motorunun atlasını dolduruyordu, işe yaramıyordu. Harfler artık önceden
+        //     aynı yoldan bir kez üretilir (HarfIsit); boy fark etmez, TextCore harfi tek boyda tutar.
         // GUI.skin yalnız OnGUI'de geçerli olduğu için perdeIs'ten değil, perde kapalıyken ilk Repaint'te çağrılır.
         bool isitBekle;
-        const string ISIT_HARF = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZQWXabcçdefgğhıijklmnoöprsştuüvyzqwx0123456789!?.,:·–-+×%/'’“”() ";
+        const string ISIT_HARF = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZQWXabcçdefgğhıijklmnoöprsştuüvyzqwx0123456789!?.,:·–-+×%/'’“”() ÆØÅæøåÉé";
+        // Maçta yüzen yazılar (Core Match.Say, GameRoot hud.Say), tekrar şeridi ve maç sonu kartı: Asya dillerinde binlerce harf ısıtılmaz,
+        // yalnız bu sözlerde ve bu maçın adlarında (GameRoot.IsitSoz) geçenler. Latin dillerinde harfler ISIT_HARF'te zaten var.
+        static readonly string[] ISIT_SOZ = { "SMAÇ!", "SIÇRAYARAK SMAÇ", "BACKHAND SMAÇ", "FİLE VURUŞU", "AKIŞ", "Akış bitti", "Tam orta", "Backhand, tam orta", "Aldattın!", "Okudun!", "Bekliyordum!", "Hızlanıyor",
+            "Kaçtı", "Dışarı", "Dışarı! Bıraktın, sayı senin", "Fileye takıldı", "File bandı!", "Bandı sıyırdı!", "Rakip fileye taktı", "Rakip servis hatası", "Servis hatası", "Flick servis!", "Drive düellosu!", "Uzandın!",
+            "Duvar uzanışı!", "Zor kurtardı", "Sıyırdın", "Rakip yoruldu!", "Kurtardın!", "Geri döndün!", "Yerindesin", "Koşu yardımı", "Smaç hazır!", "Yeni rekor!", "Çift sayı!", "Smaç", "Sen", "Rakip",
+            "TEKRAR", "{0} vuruşluk ralli", "Geçmek için dokun", "@Galibiyet", "Geri dönüş", "Kıl payı", "Bu sefer rakip aldı", "Çok yakındı", "Fark yalnız 1 sayı.", "Fark yalnız 2 sayı.", "Kazan", "Rakip ≤ {0}",
+            "Seviye atladın", "Sv {0}", "Ayrıntılar", "Ana menü", "Sıradaki", "Tekrar dene", "Rövanş", "Bir maç daha", "Hızlı maç", "Günün maçı", "Tüy", "Toplam {0}", "Reklam ödülü", "Seviye ödülü +{0} Tüy", "Açıldı: {0}", "Başarım: {0}",
+            "En uzun ralli", "Mükemmel", "Rakip yetişemedi", "Aldatma", "File vuruşu", "Uzanma", "Tepeden", "Split step" };
+        // Isınan harfler yazı tipi başına tutulur: ikinci maçta yalnız yeni harf (rakibin adı gibi) kalır. Sıra menü durağanken karede bir parça
+        // işlenir; kalan varsa perdenin altında, karede ISIT_MS kadar. Perde sıra bitince açılır. CalcSize çizmez ama metni üretir: harf
+        // atlasa ve harf aralığı tablosuna o anda girer, ekranda hiçbir şey görünmez.
+        static readonly Dictionary<Font, HashSet<char>> isinan = new Dictionary<Font, HashSet<char>>(); readonly Queue<KeyValuePair<Font, string>> harfSira = new Queue<KeyValuePair<Font, string>>();
+        const int HARF_PARCA = 8; const float ISIT_MS = 10; string harfDil; GUIStyle harfSt; readonly System.Diagnostics.Stopwatch harfSure = new System.Diagnostics.Stopwatch(); public string HarfTani = "";
+        int harfN, harfKare; float harfTop, harfEn;
+        void HarfSirala()
+        {
+            harfDil = Ayar.dil; var sb = new System.Text.StringBuilder(ISIT_HARF); foreach (var s in ISIT_SOZ) sb.Append(L.T(s)); sb.Append(root.IsitSoz()); var t = new System.Text.StringBuilder();
+            foreach (var f in new[] { fSiyah, fKalin, fYari, fBaslik })
+            {
+                if (f == null) continue; HashSet<char> var_; if (!isinan.TryGetValue(f, out var_)) isinan[f] = var_ = new HashSet<char>(); t.Length = 0;
+                for (int i = 0; i < sb.Length; i++) if (var_.Add(sb[i])) t.Append(sb[i]);
+                for (int i = 0; i < t.Length; i += HARF_PARCA) harfSira.Enqueue(new KeyValuePair<Font, string>(f, t.ToString(i, Mathf.Min(HARF_PARCA, t.Length - i))));
+            }
+        }
+        void HarfIsit(float ms)
+        {
+            harfSure.Restart(); float t0 = 0; harfKare++;
+            do
+            {
+                var h = harfSira.Dequeue(); if (h.Key == null) continue;
+                if (harfSt == null) harfSt = new GUIStyle(GUI.skin.label) { fontSize = 20, wordWrap = false, richText = false }; harfSt.font = h.Key; harfSt.CalcSize(Ic(h.Value));
+                float t1 = (float)harfSure.Elapsed.TotalMilliseconds; harfN++; harfTop += t1 - t0; harfEn = Mathf.Max(harfEn, t1 - t0); t0 = t1;
+            } while (harfSira.Count > 0 && t0 < ms);
+            if (harfSira.Count == 0) HarfTani = harfN + " parça · " + harfKare + " kare · toplam " + harfTop.ToString("F0") + " ms · en uzun parça " + harfEn.ToString("F1") + " ms";
+        }
+        public int HarfKalan { get { return harfSira.Count; } }
         void PerdeIsit()
         {
             try
             {
                 float s = Mathf.Min(W / 390f, H / 844f), kt = W / H < .62f ? Mathf.Max(s, 11f / 12f * W / 375f) : s, k = kt * Ayar.YaziK; YayinStil(s, k);
-                if (fSiyah != null)
-                {
-                    float[] boy = { 1, 1.2f, 1.3f, 1.4f, 1.6f, 1.8f };   // Hud.Say çağrılarındaki size değerleri (GameRoot.OnEvent)
-                    foreach (var b in boy) fSiyah.RequestCharactersInTexture(ISIT_HARF, Mathf.RoundToInt(19 * fu * b));
-                    foreach (var b in new[] { 74f, 56f, 46f, 44f, 40f, 26f }) fSiyah.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
-                }
-                if (fKalin != null) foreach (var b in new[] { 16f, 15f, 13f, 12f }) fKalin.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
-                if (fYari != null) foreach (var b in new[] { 16f, 13f }) fYari.RequestCharactersInTexture(ISIT_HARF, Mathf.Max(8, Mathf.RoundToInt(b * k)));
+                HarfSirala();
             }
             catch (System.Exception e) { Debug.LogWarning("PerdeIsit: " + e.Message); }
         }
@@ -583,6 +615,11 @@ namespace BirdieSmash.Game
             Cokme.Cizildi();
             var M = root.match; Styles(); Layout(); blocks.Clear();
             if (isitBekle && perdeEvre == 2 && Event.current.type == EventType.Repaint) { isitBekle = false; PerdeIsit(); }
+            else if (Event.current.type == EventType.Repaint && harfSira.Count > 0 && perdeEvre == 2) HarfIsit(ISIT_MS);
+            else if (Event.current.type == EventType.Repaint && perdeEvre == 0 && root.ekran == Ekran.Menu && Kalite.MenuDurgun)
+            {   // oyuncu menüde dururken: ilk maçın perdesine iş kalmasın (ek ses sırasıyla aynı kural, Sfx.derinSakin)
+                if (harfDil != Ayar.dil) HarfSirala(); if (harfSira.Count > 0) HarfIsit(0);
+            }
             if (Guvenli.reklamUst > 0) ReklamSerit();
             if (perdeEvre > 0 && Event.current.isMouse)
             {   // perde altındaki düğmeler dokunuşu almaz (açılış perdesi saniyelerce kapalı kalabilir); kapalıyken dokunuş beklemeyi kısaltır
@@ -594,7 +631,8 @@ namespace BirdieSmash.Game
             {
                 // Zafer anında maç göstergesi (skor kutusu, duraklat) çizilmez: r110'da afiş başlığının arkasından okunuyordu; skor kartta.
                 // Kayıp kartında da (r110: "Your serve · left court" kartın altından okunuyordu): sonuç ekranında hiç çizilmez.
-                if (root.ekran != Ekran.Bitti && !root.TekrarAktif) Play(M);
+                // 2026-12-25: kendi zaferimin yakın çekiminde de çizilmez ("SMAÇ" yazısı ve çubuklar yüzün ve ayakların üstüne geliyordu, r1061).
+                if (root.ekran != Ekran.Bitti && !root.TekrarAktif && !(root.ZaferVar && root.ZaferCekimNo > 0 && !root.paused)) Play(M);
                 if (root.TekrarAktif) TekrarCiz();   // 2026-12-20 anlık tekrar: maç göstergesi yerine iki şerit + TEKRAR (HudTekrar.cs)
                 if (root.Silme >= 0) SilmeCiz(root.Silme);   // 2026-12-22 canlı ↔ tekrar geçişi (HudTekrar.cs)
                 if (root.geriT > 0 && !root.paused && root.ekran == Ekran.Oyun) GeriCiz();
@@ -1863,7 +1901,7 @@ namespace BirdieSmash.Game
             bool b = root.ekran == Ekran.Bitti;
             if (b && !overAcik)
             {
-                overT0 = Time.unscaledTime; yildizHap = 0; sigK = 1; yolTik = false; ayrintiT = -1; svCaldi = false;
+                overT0 = Time.unscaledTime; yildizHap = 0; sigK = 1; overHazir = false; overKare = 0; yolTik = false; ayrintiT = -1; svCaldi = false;
                 // 2026-12-04 (fikir 02:05 #2, r98 sonuc_13 iki halkada kişi simgesi): maç başında alınan portre o anda çizilemediyse ya da
                 // sonradan yok edildiyse, önbellekte hazır olan alınır. Hazir sürümleri çizmez: kart açılış karesine FBX render düşmez.
                 if (portreBen == null) portreBen = Portre.BenimHazir();
@@ -1871,11 +1909,13 @@ namespace BirdieSmash.Game
                 kayipPoz = Kahraman.BenimHazir(Kahraman.Poz.Kayip);   // çizmez: kart açılış karesine FBX render düşmez
             }
             overAcik = b;
-            // Zafer kamerasının bandı (GameRoot.ZaferCekim): kart gelmeden tahmin, gelince ölçülen yer; kamera zıplamasın diye yumuşak.
-            float hu = b && heroUst > 0 ? heroUst : ZAFER_UST0, ha = b && heroAlt > 0 ? heroAlt : ZAFER_ALT0, dz = Time.unscaledDeltaTime * .6f;
+            // Zafer kamerasının bandı (GameRoot.ZaferCekim): kart gelmeden bu oturumun son ölçümü (yoksa tahmin), kart ölçülünce gerçek yeri; aradaki
+            // fark kartın kayışıyla birlikte erir (2026-12-25: portre artık kartla aynı karede başlar, eskiden kart iki kare ölçülüp sonra kesiliyordu).
+            bool ol = b && overHazir && heroUst > 0 && heroAlt > 0; if (ol) { sonUst = heroUst; sonAlt = heroAlt; }
+            float hu = sonUst > 0 ? sonUst : ZAFER_UST0, ha = sonAlt > 0 ? sonAlt : ZAFER_ALT0, dz = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 12);
             if (!root.ZaferVar) { zaferUst = hu; zaferAlt = ha; heroUst = heroAlt = heroH = -1; }
             else if (Ayar.reduce || root.ZaferCekimNo < 2) { zaferUst = hu; zaferAlt = ha; }   // 2026-12-22: Portre çekimi başlamadan bant yerine oturur, kesmeden sonra kadraj kaymaz
-            else { zaferUst = Mathf.MoveTowards(zaferUst, hu, dz); zaferAlt = Mathf.MoveTowards(zaferAlt, ha, dz); }
+            else { zaferUst = Mathf.Lerp(zaferUst, hu, dz); zaferAlt = Mathf.Lerp(zaferAlt, ha, dz); }
             if (!b) return;
             float t = Time.unscaledTime - overT0;
             // Seviye şeridi gelince menünün "odul" sesi (tasarım dili §11.5: seviye = odul) + "ralli" titreşimi; hareketi azaltta da
@@ -1903,7 +1943,17 @@ namespace BirdieSmash.Game
         // aradaki boşlukta kamera karakteri gösterir. Kartın yüksekliği bir önceki karede ölçülür (IMGUI önce çizer), kart altta
         // biter, karakter kalan bandın tamamını alır. zaferUst/zaferAlt: bandın ekranın üstünden oranı (kamera okur).
         public float zaferUst = ZAFER_UST0, zaferAlt = ZAFER_ALT0; float heroUst = -1, heroAlt = -1, heroH = -1;
-        const float ZAFER_UST0 = .12f, ZAFER_ALT0 = .40f;
+        const float ZAFER_UST0 = .12f, ZAFER_ALT0 = .40f; static float sonUst = -1, sonAlt = -1;
+        // Kartın gelişi (2026-12-25, yasin: sevinçte "ana plana geçerken" takılma). Önce kart açılış karesinde bütün boyuyla beliriyor, sonraki
+        // karelerde sığdırma çarpanı küçüldükçe boy değiştiriyordu. Artık ilk iki-üç karede ekran dışında ölçülür (KART_OLC), yerleşince alttan
+        // KART_KAY sn'de kayarak girer; kayıp kartı (kahramansız) KART_SOL sn'de belirir. Sıralı anların (yıldız, Tüy, XP) saati kart görününce başlar.
+        bool overHazir; int overKare; const int KART_OLC = 6; const float KART_KAY = .28f, KART_SOL = .15f;
+        void Over(Match M)
+        {
+            var gm = GUI.matrix; bool olc = !overHazir && !Ayar.reduce; float k0 = sigK, h0 = heroH; if (olc) GUI.matrix = Matrix4x4.Translate(new Vector3(0, H * 3, 0)) * gm;
+            OverCiz(M); GUI.matrix = gm; if (overHazir || Event.current.type != EventType.Repaint) return;
+            if (++overKare >= 2 && sigK == k0 && Mathf.Abs(heroH - h0) < 1 || overKare >= KART_OLC) { overHazir = true; if (olc) overT0 = Time.unscaledTime; }
+        }
         Texture2D zeminGecis;
         Texture2D ZeminGecis()
         {   // üstte saydam, altta tam: kartın üst kenarındaki geçiş (karakterin ayakları yumuşakça kartın altına girer)
@@ -1911,7 +1961,7 @@ namespace BirdieSmash.Game
             var px = new Color[32]; for (int i = 0; i < 32; i++) { float u = 1 - i / 31f; px[i] = new Color(1, 1, 1, Mathf.SmoothStep(0, 1, u)); }
             zeminGecis.SetPixels(px); zeminGecis.Apply(); return zeminGecis;
         }
-        void Over(Match M)
+        void OverCiz(Match M)
         {
             // 2026-10-27 (duyarlı yerleşim): yerleşim ölçüsü s en-boyun küçüğüyle (390 × 844 tasarım karesi) kalır, ama YAZI telefonda
             // (en/boy < 0,62) 11 pt'nin altına inmez: SE'de (375 × 667) s = 0,79 idi, 12'lik satırlar (üst satır, SEN/rakip adı,
@@ -1925,19 +1975,21 @@ namespace BirdieSmash.Game
             bool ayr = ayrinti && !string.IsNullOrEmpty(R.bittiBilgi), hero = R.ZaferVar && !ayr && !(sigK <= .7f && heroUst > 0 && heroAlt - heroUst < .18f);   // Ayrıntılar açıkken tam kart (yer gerekir);
             // r110 sonuc_se_buyuk: büyük yazıda SE'de bant %2'ye iniyordu, karakter görünmüyordu. Bant %18'den darsa tam kart (kamera yine kazananda).
             // r114: ilk karede (sigK = 1, kart henüz küçülmemişken) bant dar ölçülüp her ekranda tam karta düşüyordu; önce küçülme denenir.
-            float w = Mathf.Min(rx - lx, 420 * s), x = (W - w) / 2, y = top + 14 * s, al = rm ? Mathf.Clamp01(t / .25f) : 1;
+            float w = Mathf.Min(rx - lx, 420 * s), x = (W - w) / 2, y = top + 14 * s, al = rm ? Mathf.Clamp01(t / .25f) : hero ? 1 : Mathf.Clamp01(t / KART_SOL);
             float yKart = hero ? H - bot - (heroH > 0 ? heroH : (1 - ZAFER_ALT0) * H - bot) : 0;
+            float kay = 0;   // kartın kayışı (KART_KAY): zemin ve içerik birlikte, başlık yerinde
             if (hero)
             {   // üstte başlık için hafif koyuluk (ters geçiş), kartın üstünde 70 px'lik geçiş, kart bölgesi tam mürekkep
-                var o1 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .55f); GUI.DrawTextureWithTexCoords(new Rect(-W, -H * .02f, W * 3, H * .24f), ZeminGecis(), new Rect(0, 1, 1, -1));
-                float gz = 70 * s, yz = yKart - 18 * s; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .94f); GUI.DrawTexture(new Rect(-W, yz - gz, W * 3, gz), ZeminGecis(), ScaleMode.StretchToFill);
+                kay = rm ? 0 : (H - yKart + 90 * s) * Mathf.Pow(1 - Mathf.Clamp01(t / KART_KAY), 3);
+                var o1 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .55f * (rm ? 1 : Mathf.Clamp01(t / .2f))); GUI.DrawTextureWithTexCoords(new Rect(-W, -H * .02f, W * 3, H * .24f), ZeminGecis(), new Rect(0, 1, 1, -1));
+                float gz = 70 * s, yz = yKart - 18 * s + kay; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .94f); GUI.DrawTexture(new Rect(-W, yz - gz, W * 3, gz), ZeminGecis(), ScaleMode.StretchToFill);
                 GUI.DrawTexture(new Rect(-W, yz, W * 3, H - yz + 2), Texture2D.whiteTexture); GUI.color = o1;
             }
             else
             {
-                var o0 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .82f); GUI.DrawTexture(new Rect(-W, 0, W * 3, H), Texture2D.whiteTexture); GUI.color = o0;
+                var o0 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .82f * al); GUI.DrawTexture(new Rect(-W, 0, W * 3, H), Texture2D.whiteTexture); GUI.color = o0;
                 // r16: .82'de maç başı rakip kartı ve skor tabelası arkadan okunuyordu; yayın grafiği gibi tam kapalı zemin.
-                o0 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .5f); GUI.DrawTexture(new Rect(-W, 0, W * 3, H), Texture2D.whiteTexture); GUI.color = o0;
+                o0 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .5f * al); GUI.DrawTexture(new Rect(-W, 0, W * 3, H), Texture2D.whiteTexture); GUI.color = o0;
             }
             // ışınlar (a-rays): yalnız galibiyette, hareketi azaltta yok; kahraman yerleşiminde yok (karakterin üstüne binerdi)
             // 2026-12-13 (maç sonu sahnesi, tasarım dili §4 "döndürme süs hareketi yok", §8.2.6 "sarı yalnız eylem/seçili"): ışınlar
@@ -1975,7 +2027,7 @@ namespace BirdieSmash.Game
                 // kenarından (başlık en çok kafanın tepesine değer) kartın üstüne.
                 if (yKart < y + 10 * s) yKart = y + 10 * s;
                 if (Event.current.type == EventType.Repaint) { heroUst = (y - 6 * s) / H; heroAlt = (yKart - 20 * s) / H; }
-                y = yKart;
+                y = yKart; if (kay > 0) GUI.matrix = Matrix4x4.Translate(new Vector3(0, kay, 0)) * GUI.matrix;
             }
             float yIcerik = y;
             // skor: halka + sayı – sayı + halka; adlar halkaların altında

@@ -158,16 +158,20 @@ namespace BirdieSmash.Game
         }
         void AfisIzle()
         {
+            AfisKay();   // yeni oyuncuda afiş yok ama tribün yine sayfayla kayar
             var s = oynaSahne; if (s == null || s.panel == null || afisImg == null || zemin == null || root.afis == null || !root.afis.Acik) return;
             float a, b; if (!AfisSinir(s, out a, out b)) return; var sv = s.GetFirstAncestorOfType<ScrollView>(); float V = sv != null ? sv.contentViewport.layout.height : 0, en = zemin.layout.width;
             if (s != aySahne || !(Mathf.Abs(a - ayUst) < .6f) || Mathf.Abs(b - ayAlt) >= .6f || Mathf.Abs(V - ayV) >= .6f || Mathf.Abs(en - ayEn) >= .6f) AfisYerlestir();
             AfisKay(); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;   // doku boyu sonradan yenilenmiş olabilir (Afis.Cozunurluk)
         }
+        // 2026-12-25 (yasin): yalnız figürler ve ışık kayıyordu, tribün ve kar yerinde kalıyordu; aşağı çekince araya dikiş ve boş alan giriyordu.
+        // Tribün, kar, ışık ve figürler aynı kaymayı alır; yalnız dönüşüm yazılır (yerleşim ve çizim yok).
         void AfisKay()
         {
-            var sv = oynaSahne != null ? oynaSahne.GetFirstAncestorOfType<ScrollView>() : null; if (sv == null || afisImg == null) return;
+            var sv = oynaSahne != null ? oynaSahne.GetFirstAncestorOfType<ScrollView>() : null; if (sv == null || sv.panel == null || afisImg == null) return;
             float y = sv.contentContainer.transform.position.y; var vt = sv.contentViewport.style.translate; if (vt.keyword == StyleKeyword.Undefined) y += vt.value.y.value;
-            if (Mathf.Abs(y - ayKay) < .001f) return; ayKay = y; afisImg.style.translate = new Translate(0, y, 0); if (afisZemin != null) afisZemin.style.translate = new Translate(0, y, 0);
+            if (Mathf.Abs(y - ayKay) < .001f) return; ayKay = y; var tr = new Translate(0, y, 0); afisImg.style.translate = tr; if (afisZemin != null) { afisZemin.style.translate = tr; UfoGoster(y); } if (salonGorsel != null) salonGorsel.style.translate = tr;
+            if (kar != null && kar.style.display.value == DisplayStyle.Flex) KarKay();
         }
         // Sayfa sahne görünmeyecek kadar kaydıysa figürler durur (çizim ve poz yükü yok).
         bool AfisDisarida { get { return afisYok || afisImg != null && !float.IsNaN(ayUst) && ayAlt + ayKay < ayUst; } }
@@ -195,6 +199,7 @@ namespace BirdieSmash.Game
             {
                 afisZemin.style.left = 0f; afisZemin.style.top = ust_; afisZemin.style.width = en; afisZemin.style.height = H;
                 if (Mathf.Abs(rzUst - ek) > .5f || Mathf.Abs(rzOlcek - h) > .5f || Mathf.Abs(rzTepe - (ustAlt - ust_)) > .5f) { rzUst = ek; rzOlcek = h; rzTepe = ustAlt - ust_; afisZemin.MarkDirtyRepaint(); }
+                UfoYerlestir(en, h);
             }
         }
 

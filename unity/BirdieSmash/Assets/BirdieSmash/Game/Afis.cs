@@ -50,11 +50,10 @@ namespace BirdieSmash.Game
         // konumuna Ek() ile çevrilir (x ve yön işareti döner). r16–r17'de sen sağda, rakip solda çıkıyordu.
         static Vector3 Ek(Vector3 v) { return new Vector3(-v.x, v.y, v.z); }
         public RenderTexture rt; Camera kam; PlayerView ben, rakip; string benAnah, rakipAnah; float ph;
-        Light konturRakip, konturBen; public Light anahtar, dolgu;
+        Light huzme; public Light anahtar, dolgu;
         // Tüy top (2026-12-23, VS'nin yerinde): iki figürün arasında, biraz arkalarında; boyu ve en yüksek yeri (metre, topun ortası).
         public static Vector3 TOP = new Vector3(0, 1.9f, -.42f); public static float TOP_BOY = .56f; AfisTop top;
 
-        const int BEN_KATMAN = 28;   // solak oyuncu figürü; 29 hakem (CourtView.HAKEM_KATMAN)
         public static Afis Build(Transform root)
         {
             var g = new GameObject("afis"); g.transform.SetParent(root, false); var a = g.AddComponent<Afis>();
@@ -63,18 +62,15 @@ namespace BirdieSmash.Game
             a.kam.targetTexture = a.rt; a.kam.clearFlags = CameraClearFlags.SolidColor; a.kam.backgroundColor = new Color(0, 0, 0, 0);
             a.kam.fieldOfView = ACI; a.kam.nearClipPlane = 2; a.kam.farClipPlane = 14; a.kam.enabled = false; a.kam.allowHDR = false;
             cg.transform.position = YER + Ek(KAMERA); cg.transform.rotation = Quaternion.LookRotation(Ek(BAKIS) - Ek(KAMERA));
-            // Işıklar: önden sol yumuşak anahtar (salon tavan lambaları buraya ulaşmaz), arkadan kontur: rakibe mercan (rakip
-            // rengi, a-rival drop-shadow), sana hafif limon (senin taraf). Menzil kısa: yalnız kendi figürünü boyar.
-            // r16: tam arkadan kontur Standard gölgelendiricide görünmüyordu (Fresnel kenar ışığı yok, yalnız sırtı boyar);
-            // dış yana ve hafif geriye alındı, güç arttı: kameraya bakan kenar mercan/limon parlar.
+            // Işıklar: önden sol yumuşak anahtar (salon tavan lambaları buraya ulaşmaz) ve sahnenin kendi ışığı. 2026-12-25 (yasin: "Işık yapay oldu,
+            // sahnenin hissine uygun olmalı"): iki yandaki renkli kontur ışıkları (sana limon, rakibe orkide) yerine tek ışık, arkadaki hüzmenin
+            // geldiği yerden: iki oyuncunun arasında, tepede ve biraz arkada. Saç, omuz, kol ve raketin topa bakan kenarı aydınlanır; anahtar ve
+            // dolgu onda bir kısıldı. Figür başına ışık sayısı aynı (üç).
             a.anahtar = Isik(g.transform, "afis_anahtar", YER + Ek(new Vector3(-2.2f, 2.6f, 3.2f)), ANAHTAR, ANAHTAR_GUC, 10);
-            // 2026-10-27 yön C: rakip konturu orkide (UiKok.RAKIP; mercan birincil eylemin turuncu ailesine düşüyordu), sana limon
-            // (UiKok.LIMON, C'nin kırılmış limonu). Güçler aynı: orkide mercandan biraz açık, kontur yine okunur.
-            a.konturRakip = Isik(g.transform, "afis_kontur_rakip", YER + Ek(RAKIP + new Vector3(1.25f, 1.45f, -.35f)), UiKok.RAKIP, KONTUR_RAKIP, 2.6f); a.konturRakip.cullingMask = ~(1 << BEN_KATMAN);
             // 2026-10-31 (inceleme 31 Eki 12:10, r86 menu_13_oyna): yüzler zeminden koyu kalıyordu (anahtar sol üstte, yüzler
             // 3/4 sağa dönük). Önden, kameranın hafif altından zayıf beyaz dolgu; menzil afiş figürleriyle sınırlı, konturlar aynı.
             a.dolgu = Isik(g.transform, "afis_dolgu", YER + Ek(new Vector3(KAMERA.x, .75f, 3.2f)), DOLGU, DOLGU_GUC, 7);
-            a.konturBen = Isik(g.transform, "afis_kontur_ben", YER + Ek(BEN + new Vector3(-1.2f, 1.5f, -.35f)), UiKok.LIMON, KONTUR_BEN, 2.4f);
+            a.huzme = Isik(g.transform, "afis_huzme", YER + Ek(HUZME_YER), HUZME_RENK, HUZME_GUC, 3.6f);
             g.SetActive(false); return a;
         }
         static RenderTexture YeniRt(int w, int h)
@@ -151,10 +147,7 @@ namespace BirdieSmash.Game
             if (ben == null || k != benAnah)
             {
                 if (ben != null) ben.Sil();
-                ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben); yeniFig = true;
-                // 2026-12-24: solakta raket kolu ortaya bakar, eli rakibin kontur ışığına girince gövde bir kez daha çiziliyordu (r1035: Oyna üçgeni +%3,6).
-                // Kontur yalnız kendi figürünü boyar: solak figür rakibin ışığının dışında.
-                if (ben.Solak) foreach (var t in ben.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = BEN_KATMAN;
+                ben = PlayerView.Build(transform, Ayar.model, true, gor.forma, false, gor); benAnah = k; GolgeKapat(ben); ben.RekabetGolge = Ek(new Vector3(-GOLGE_KAY.x, 0, GOLGE_KAY.z)); yeniFig = true;
             }
             // görünüş kart resmiyle (Portre) aynı yerden
             var rg = rakipSt != null ? PlayerView.RakipMenu(rakipSt, rakipForma) : null; bool ikiz = PlayerView.RakipIkiz(rg); string rk = rakipSt == null ? "" : (ikiz ? "ikiz " : "") + PlayerView.ModelAd(rg) + rakipSt.isim + rakipSt.ad + rakipForma + rg.Anahtar(); rakipId = rakipSt != null ? rakipSt.id : null; TaniRakip = rakipSt != null ? rakipSt.isim : null;
@@ -162,11 +155,11 @@ namespace BirdieSmash.Game
             if (rk != rakipAnah)
             {
                 if (rakip != null) { rakip.Sil(); rakip = null; }
-                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); if (ikiz) rakip.MaskotAyir(rakipForma); } TaniGor = rg != null ? PlayerView.GorOzet(rg, ikiz) : null;
+                if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); rakip.RekabetGolge = Ek(GOLGE_KAY); if (ikiz) rakip.MaskotAyir(rakipForma); } TaniGor = rg != null ? PlayerView.GorOzet(rg, ikiz) : null;
                 rakipAnah = rk; yeniFig = true;
             }
             if (top == null && rakip != null) top = AfisTop.Build(transform); if (top != null) top.gameObject.SetActive(rakip != null);
-            konturRakip.enabled = rakip != null; durgun = 0;   // figür değişmiş olabilir: yeniden çiz
+            durgun = 0;   // figür değişmiş olabilir: yeniden çiz
             if (yeniFig) { adimBen = ben != null ? ben.RekabetAdimPay() : 1; adimRak = rakip != null ? rakip.RekabetAdimPay() : 1; if (ben != null) ben.RekabetOteki = rakip; if (rakip != null) rakip.RekabetOteki = ben; rek.Basla(rakipId); if (rakip != null) rakip.RekabetBasti = Basti; if (ben != null) ben.RekabetBasti = Basti; }
             rek.Tepin = Tepin; rek.Zipla = Zipla; donukCizildi = false; if (yeniFig) { uzakTaban = Mathf.Clamp(Mathf.Max(ben != null ? ben.RekabetTepe : 0, rakip != null ? rakip.RekabetTepe : 0) / 1.66f, 1, 1.3f); uzak = uzakTaban; Ciz(0, true); if (ben != null) ben.RekabetTepeOlc(); if (rakip != null) rakip.RekabetTepeOlc(); Ciz(0, true); }   // ilk karede ikisi de ötekinin gerçek baş yerine baksın
             Goster(0);
@@ -239,8 +232,7 @@ namespace BirdieSmash.Game
             // Görünür alan (üst şeridin altı, yan kenarlar): raket ucu bunun içinde tutulur (PlayerView.RaketAlan).
             Vector3 bd = Ek(BAKIS) - Ek(KAMERA), kd = YER + (Ek(BAKIS) - bd * Mathf.Lerp(1, .92f, yakin)) * uzak; float t0 = Mathf.Tan(ACI * .5f * Mathf.Deg2Rad), us = Mathf.Tan(Mathf.Atan2(bd.y, -bd.z) + Mathf.Atan(t0 * ((1 + ekUst) * UstSinir * 2 - 1))), yn = rt != null && rt.height > 0 ? t0 * (1 + ekUst) * kutuAsp : 1;
             if (ben != null) ben.RekabetAlan(kd, us, yn); if (rakip != null) rakip.RekabetAlan(kd, us, yn);
-            float ac0 = ac; ac = rakip == null ? 0 : Mathf.Clamp(yn * (KAMERA.z - BAKIS.z) - YAN_PAY, RAKIP.x, ARALIK_EN) - RAKIP.x; Vector3 acB = Ek(new Vector3(-ac, 0, 0)), acR = Ek(new Vector3(ac, 0, 0));
-            if (ac != ac0) { konturBen.transform.position = YER + Ek(BEN + new Vector3(-1.2f, 1.5f, -.35f)) + acB; konturRakip.transform.position = YER + Ek(RAKIP + new Vector3(1.25f, 1.45f, -.35f)) + acR; }
+            ac = rakip == null ? 0 : Mathf.Clamp(yn * (KAMERA.z - BAKIS.z) - YAN_PAY, RAKIP.x, ARALIK_EN) - RAKIP.x; Vector3 acB = Ek(new Vector3(-ac, 0, 0)), acR = Ek(new Vector3(ac, 0, 0));
             if (ben != null) ben.RekabetYakin = -acB * adimBen; if (rakip != null) rakip.RekabetYakin = -acR * adimRak;
             if (top != null && rakip != null)
             {   // üst şeride değmesin: topun tepesi görünür alanın üst kenarının altında (küçük ekranda biraz iner)
@@ -274,13 +266,13 @@ namespace BirdieSmash.Game
             {
                 kamT += h; float hedef = rek.Gergin; yakinV += (9 * (hedef - yakin) - 5.4f * yakinV) * h; yakin += yakinV * h; sars = Mathf.Max(0, sars - h * 3.4f);
                 k = Vector3.Lerp(k, b + (k - b) * .92f, yakin); k += new Vector3(.035f * Mathf.Sin(kamT * .7f), .012f * Mathf.Sin(kamT * 1.1f) + .03f * sars * sars * Mathf.Sin(kamT * 62), 0); b += new Vector3(0, .02f * sars * sars * Mathf.Sin(kamT * 55), 0);
-                if (konturBen != null) { konturBen.intensity = KONTUR_BEN * (1 + .35f * yakin); konturRakip.intensity = KONTUR_RAKIP * (1 + .35f * yakin); }
+                if (huzme != null) huzme.intensity = HUZME_GUC * (1 + .5f * ac) * (1 + .15f * yakin);
             }
             kam.transform.position = YER + k; kam.transform.rotation = Quaternion.LookRotation(b - k);
         }
-        const float KONTUR_BEN = 4.2f, KONTUR_RAKIP = 6.5f;
+        static readonly Vector3 HUZME_YER = new Vector3(0, 2.6f, -.85f), GOLGE_KAY = new Vector3(.13f, 0, .09f); static readonly Color HUZME_RENK = new Color(.80f, .90f, 1f); const float HUZME_GUC = 13;
         // 2026-12-23: figürler menüdeki kahramana göre karanlıktı (yanak 106, kahraman anahtarı 2.1 ve sıcak beyaz). Aynı sıcak ton, aynı yön.
-        public static Color ANAHTAR = new Color(1f, .93f, .84f), DOLGU = new Color(1f, .96f, .9f); public static float ANAHTAR_GUC = 2.1f, DOLGU_GUC = 1.3f;
+        public static Color ANAHTAR = new Color(1f, .93f, .84f), DOLGU = new Color(1f, .96f, .9f); public static float ANAHTAR_GUC = 1.9f, DOLGU_GUC = 1.17f;
         static float Agirlik(float t, float d) { return t < 0 ? 0 : Mathf.Clamp01(Mathf.Min(t / .2f, (d - t) / .3f)); }
         // Durağan afiş çizilmez (2026-10-27 performans turu 2): hareketi azaltta figürler durur (ph ilerlemez, ShowPoz örneklemez)
         // ama kamera her karede iki derili figürü üç piksel ışıkla 640×748 MSAA RT'ye yeniden çiziyordu. Poz ya da figür

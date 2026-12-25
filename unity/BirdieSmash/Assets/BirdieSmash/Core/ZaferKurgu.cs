@@ -22,6 +22,7 @@ namespace BirdieSmash.Core
     {
         public const float KES = .35f, IKINCI = 1.25f, VINC = 1.6f;
         public const float ACI1 = 28, ACI2 = -14, SALINIM = 7, SALINIM_T = 9;   // derece, derece, derece, sn (tam gidiş dönüş)
+        public const float OTUR = .16f, OTUR_T = .09f;
         const float UZAK1 = 3.9f, UZAK2 = 4.4f, YUK1 = .45f, YUK2 = .95f, ITME = .3f, BOY = 1.95f, BOY1 = 2.3f, EN1 = 1.75f, EN2 = 1.9f;
         // Kameraman korttaki boşlukta kalır: fileye .75 m, yan panoya .45 m, dip panoya .5 m.
         const float FILE_PAY = .75f, X_COK = 3.85f, Z_COK = Court.L / 2 + .75f;
@@ -66,6 +67,8 @@ namespace BirdieSmash.Core
             }
             m = ayak + new V(0, boy / 2, 0); float nt = 1 - 2 * ust, nb = 1 - 2 * alt, bant = Math.Max(.25f, nt - nb), orta = (nt + nb) / 2, uz = (new V(p.x, 0, p.z) - ayak).Boy;
             tv = Math.Max(boy / (uz * bant * dol), en / (2 * uz * asp * .92f));
+            // Kesmeden sonra kadraj oturur (2026-12-25, "arcade hız hissi"): %OTUR geniş başlar, ~.3 sn'de yerine kapanır. Yalnız genişler, özne taşmaz.
+            if (!azalt && !(cekim == 2 && sampiyon)) tv *= 1 + OTUR * (float)Math.Exp(-Math.Max(0, t) / OTUR_T);
             bak = new V(ayak.x, p.y, ayak.z); kay = orta - (m.y - p.y) / (uz * tv);
         }
     }
