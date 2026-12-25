@@ -2183,3 +2183,9 @@
 .genis.buyuk-yazi .dolap--deneme .deneme-cubuk-al { margin-right: 0; margin-bottom: 6px; flex-grow: 0; flex-shrink: 0; }
 /* r1089 iPad ×2: Şapka listesinin sonundaki açıklama 164>131 kırpılıyordu (kaydırma içeriğinde küçülüyordu) */
 .buyuk-yazi .sekme-icerik > .soluk { flex-shrink: 0; }
+/* 2026-12-25 (koordinatör, levha r1093): deneme açıkken kısa ekranda ve büyük yazıda vitrin küçülünce ortadaki odak düğmeleri
+   (yüz/tutuş/ayak) karakterin yüzünün altını kapatıyordu. Şerit açıkken gizlenir; yer korunur (visibility), oklar köşede kalır.
+   Kısa ekranda listenin "Şapka · Büyücü şapkası" başlığı da gizlenir (ad Al düğmesinin erişim etiketinde ve vitrinde): bir kart sırası açılır. */
+.kisa .dolap.dolap--deneme .vitrin-odak, .buyuk-yazi .dolap.dolap--deneme .vitrin-odak { visibility: hidden; }
+.genis .dolap.dolap--deneme .vitrin-odak, .genis.buyuk-yazi .dolap.dolap--deneme .vitrin-odak { visibility: visible; }
+.kisa .dolap.dolap--deneme .koz-baslik { display: none; }
