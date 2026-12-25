@@ -412,7 +412,7 @@ namespace BirdieSmash.Game
             if (odul.sonra > odul.once) Yerel.Hap("flow");
             if (odul.sonra >= 30) Basarim.Ver(Basarim.EFSANE);
             yukseltHazir = !hazirOnce && YukseltAlinir(odul.sonra);
-            HedefHesapla(); kaydetBekle = true; kayitErteleT = Time.unscaledTime + KAYIT_ERTELE;
+            HedefHesapla(); kaydetBekle = true; kayitErteleT = Saat.T + KAYIT_ERTELE;
         }
         // Arkadaş maçının sonu: yalnız sonuç. Tüy/XP, karne, kariyer, başarım ve mağaza puanı isteği yok (iki telefonla ödül
         // kasılmasın). 2026-12-14: dereceli maç küçük Tüy/XP verir (Gear.DereceliOdul; rastgele eşleşmede iki telefonu
@@ -554,7 +554,7 @@ namespace BirdieSmash.Game
         {
             ekran = Ekran.Bitti; Uyanik(false); sfx.Ugultu(false, 0); sfx.CrowdSus(); bittiIlk = false; odul = null;
             int eski = SonsuzRekor; bool rekor = skor > eski, esik = false;
-            if (rekor) { PlayerPrefs.SetInt(Sonsuz.Anahtar, skor); kaydetBekle = true; kayitErteleT = Time.unscaledTime + KAYIT_ERTELE; Yerel.Hap("flow"); }   // Save sayı/rekor karesinde değil, ertelenen kayıtta (İnceleme 2026-11-16 12:05 #5)
+            if (rekor) { PlayerPrefs.SetInt(Sonsuz.Anahtar, skor); kaydetBekle = true; kayitErteleT = Saat.T + KAYIT_ERTELE; Yerel.Hap("flow"); }   // Save sayı/rekor karesinde değil, ertelenen kayıtta (İnceleme 2026-11-16 12:05 #5)
             int yeniEsik = Sonsuz.YeniEsik(skor, eski); esik = yeniEsik > 0;
             yukseltHazir = false; HedefHesapla();
             BittiSifirla(); bittiKazandi = rekor; bittiBas = L.T(rekor && eski > 0 ? "Yeni rekor" : "Sonsuz ralli"); bittiUst = L.T("Antrenman") + " · " + L.T("Sonsuz ralli") + " · " + L.T(Ayar.ZORLUK_AD[Sonsuz.zorluk]) + (Sonsuz.yarim ? " · " + L.T("Yarım saha") : "");
@@ -808,7 +808,7 @@ namespace BirdieSmash.Game
             // ilk kez alınabilir yaptıysa. Önce her maçta (Tüy biriktiren oyuncuda hep) çıkıyordu; oyuncu düğmeyi görmez oluyordu.
             // Atölye sekmesindeki "yükseltme ya da yeni model hazır" satırı değişmedi.
             yukseltHazir = !hazirOnce && YukseltAlinir(odul.sonra);
-            HedefHesapla(); kaydetBekle = true; kayitErteleT = Time.unscaledTime + KAYIT_ERTELE;   // yazım sevinçten sonra (Update notu, 2026-11-12)
+            HedefHesapla(); kaydetBekle = true; kayitErteleT = Saat.T + KAYIT_ERTELE;   // yazım sevinçten sonra (Update notu, 2026-11-12)
             bittiBaslik = L.T(won ? "Kazandın" : "Bu sefer rakip aldı") + (kNot != "" ? " · " + L.Cumle(kNot) : "");
             // "Galibiyet" anahtarı tr_en.json'da istatistik etiketi ("Wins"); başlıkta "Victory" olmalı (r16), sözlük HTML'in
             // birebir kopyası olduğu için orada değiştirilmez.
@@ -1005,11 +1005,11 @@ namespace BirdieSmash.Game
                 var d = RekDurum(); OdulluReklam.Izlendi(d, RekGun(), yer);
                 PlayerPrefs.SetString(OdulluReklam.ANAHTAR, d.Yaz());
                 // 2026-12-17: ödül ipucu satırı yerine kartta ayrı "Reklam ödülü" satırı ve tüylerin uçuşu (titreşim tüyler konunca, Hud).
-                if (ek > 0) { rekKazanc = ek; rekKazancT = Time.unscaledTime; rekOdulIcinde = yer != OdulluReklam.Yer.Online; }
+                if (ek > 0) { rekKazanc = ek; rekKazancT = Saat.T; rekOdulIcinde = yer != OdulluReklam.Yer.Online; }
                 rekIzlendi = true; ReklamKaydiErtele();
             }, Olcum.YerAdi(yer));
         }
-        public void ReklamKaydiErtele() { kaydetBekle = true; bulutBekle = true; kayitErteleT = Time.unscaledTime + KAYIT_ERTELE; }
+        public void ReklamKaydiErtele() { kaydetBekle = true; bulutBekle = true; kayitErteleT = Saat.T + KAYIT_ERTELE; }
 
         void ReklamKartKapat()
         {
@@ -1313,7 +1313,7 @@ namespace BirdieSmash.Game
                 else { pos = Input.GetTouch(0).position; down = false; up = false; held = false; }
             }
             else { pos = Input.mousePosition; down = Input.GetMouseButtonDown(0); up = Input.GetMouseButtonUp(0); held = Input.GetMouseButton(0) && !down; }
-            float now = Time.unscaledTime * 1000; var q = RefPos(pos); var M = match;
+            float now = Saat.T * 1000; var q = RefPos(pos); var M = match;
             if (erkenT > 0)
             {
                 if (now - erkenT > (M.easy ? ERKEN_MS_KOLAY : ERKEN_MS_USTA) || M.s != erkenTop || M.s == null || M.s.dead || input.hit) erkenT = 0;
@@ -1334,7 +1334,7 @@ namespace BirdieSmash.Game
             }
             else if (held && input.on)
             {
-                if (Time.unscaledDeltaTime > .034f) KaydirmaOlc.uzunKare = true;
+                if (Saat.D > .034f) KaydirmaOlc.uzunKare = true;
                 var prev = input.tr[input.tr.Count - 1]; input.tr.Add(new Vector3(q.x, q.y, now));
                 while (input.tr.Count > 2 && now - input.tr[0].z > 300) input.tr.RemoveAt(0);
                 input.tam.Add(new Vector3(q.x, q.y, now)); while (input.tam.Count > 2 && now - input.tam[0].z > 1200) input.tam.RemoveAt(0);
@@ -1437,27 +1437,27 @@ namespace BirdieSmash.Game
         {
             Cokme.asama = 5;
             if (!Ayar.DiskKirli) return;
-            if ((ekran == Ekran.Oyun && !paused) || (ekran == Ekran.Bitti && Time.unscaledTime < kayitErteleT && !hud.PerdeKapali)) { kaydetBekle = true; return; }
+            if ((ekran == Ekran.Oyun && !paused) || (ekran == Ekran.Bitti && Saat.T < kayitErteleT && !hud.PerdeKapali)) { kaydetBekle = true; return; }
             Ayar.DiskKirli = false; PlayerPrefs.Save();
         }
         void Update()
         {
             FitCamera(); Cokme.Tik(this);
-            float dt = EkranTuru.Acik && EkranTuru.SabitDt > 0 ? EkranTuru.SabitDt : Mathf.Min(.05f, Time.unscaledDeltaTime);
+            float dt = EkranTuru.Acik && EkranTuru.SabitDt > 0 ? EkranTuru.SabitDt : Mathf.Min(.05f, Saat.D);
             // Uzun takılmadan sonra duraklat (2026-12-07, yasin'in kaydı: maçta bir kare 10 sn sürdü, sonra oyun kendiliğinden sürdü).
             // dt .05'e kırpıldığı için top sıçramaz ama oyuncunun parmağı ve dikkati o sırada gitmiş olur; 1 sn'yi aşan karede ralli
             // duraklat menüsüyle bekler, oyuncu Devam ile kendisi başlatır. Arka plandan dönüş zaten duraklatır; online maç durmaz (Duraklat).
-            if (Time.unscaledDeltaTime > 1f && Time.frameCount > 120 && ekran == Ekran.Oyun && !paused && Application.isMobilePlatform) { Cokme.Olay("uzun takılma sonrası duraklatıldı"); Duraklat(); }
+            if (Saat.D > 1f && Time.frameCount > 120 && ekran == Ekran.Oyun && !paused && Application.isMobilePlatform) { Cokme.Olay("uzun takılma sonrası duraklatıldı"); Duraklat(); }
             Cokme.asama = 8; OnlineTik(dt); Cokme.asama = 1;
-            if (sesAcT >= 0) { sesAcT += Time.unscaledDeltaTime; float sesK = Mathf.Min(1, sesAcT / .25f); AudioListener.volume = Ayar.ses ? sesK : 0; if (sesK >= 1 || paused) { if (paused) AudioListener.volume = Ayar.ses ? 1 : 0; sesAcT = -1; } }
+            if (sesAcT >= 0) { sesAcT += Saat.D; float sesK = Mathf.Min(1, sesAcT / .25f); AudioListener.volume = Ayar.ses ? sesK : 0; if (sesK >= 1 || paused) { if (paused) AudioListener.volume = Ayar.ses ? 1 : 0; sesAcT = -1; } }
             // 2026-11-12 (yasin: "sayı sonrası animasyonda kasma, maç sonu sevinçte donma"): kayıt (JSON + senkron PlayerPrefs.Save +
             // Game Center) sayı arasının İLK karesinde, yani sayı sevinci ve yazısı başlarken yapılıyordu; maç sonunda da EndMatch
             // aynı karede yazıyordu, zafer sevinci oynarken. Sayı arasında yalnız son .15 sn'de (sevinç bitmiş, servis kurulmadan;
             // maç sayısında hiç: EndMatch yazar), maç sonunda sevinç bitince (KAYIT_ERTELE) ya da perde kapanınca. Duraklatma, menü
             // ve arka plana geçiş (OnApplicationPause) eskisi gibi hemen yazar: kayıp penceresi en çok birkaç saniye.
             // Menüde ertelenen kayıt (Ayar.KaydetSonra, 2026-11-15): menüde son dokunuştan KAYIT_GECIK sonra; maçta sayı arası kuralına katılır.
-            if (Ayar.KayitKirli) { if (ekran == Ekran.Oyun || ekran == Ekran.Bitti) kaydetBekle = true; else if (Time.unscaledTime >= Ayar.KayitT) Ayar.Kaydet(); }
-            bool sevincte = ekran == Ekran.Bitti && Time.unscaledTime < kayitErteleT && !hud.PerdeKapali;
+            if (Ayar.KayitKirli) { if (ekran == Ekran.Oyun || ekran == Ekran.Bitti) kaydetBekle = true; else if (Saat.T >= Ayar.KayitT) Ayar.Kaydet(); }
+            bool sevincte = ekran == Ekran.Bitti && Saat.T < kayitErteleT && !hud.PerdeKapali;
             if ((kaydetBekle || Basarim.Bekliyor) && !sevincte && (ekran != Ekran.Oyun || paused || match == null || match.between && !match.matchDone && match.betweenT < .15f)) BekleyenKayit();
             if (ekran == Ekran.Oyun && !paused)
             {
@@ -1530,7 +1530,7 @@ namespace BirdieSmash.Game
                 bool fl = match.flow; if (akisOnce && !fl && akisMac == match && ekran == Ekran.Oyun) { sfx.AkisSondu(); Yerel.Hap("tick"); akisSonT = Ayar.reduce ? 0 : AKIS_SON; }
                 SonsuzAnlari();
                 akisOnce = fl; akisMac = match; bool on = ekran == Ekran.Oyun && fl;
-                if (on) { akisSonT = 0; akisR.enabled = true; akisR.material.color = new Color(1, .886f, .47f, Ayar.reduce ? .9f : .75f + .25f * Mathf.Sin(Time.unscaledTime * 1000 / 180f)); }
+                if (on) { akisSonT = 0; akisR.enabled = true; akisR.material.color = new Color(1, .886f, .47f, Ayar.reduce ? .9f : .75f + .25f * Mathf.Sin(Saat.T * 1000 / 180f)); }
                 else if (akisSonT > 0 && ekran == Ekran.Oyun) { if (!paused) akisSonT -= dt; akisR.enabled = true; akisR.material.color = new Color(1, .886f, .47f, .75f * Mathf.Clamp01(akisSonT / AKIS_SON)); }
                 else { akisSonT = 0; akisR.enabled = false; }
             }
@@ -1545,7 +1545,7 @@ namespace BirdieSmash.Game
             float sd = match != null && match.freeze > 0 && ekran == Ekran.Oyun && !paused ? 0 : dt;
             shake *= Mathf.Pow(.002f, sd); punch = 1 + (punch - 1) * Mathf.Pow(.0005f, sd); if (punch < 1) punch = 1;
             Vector3 j = Vector3.zero; float roll = 0;
-            if (shake > .01f) { float tt = Time.unscaledTime * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
+            if (shake > .01f) { float tt = Saat.T * 22f; j = new Vector3(Mathf.PerlinNoise(tt, 1.7f) * 2 - 1, Mathf.PerlinNoise(4.3f, tt) * 2 - 1, 0) * shake * .012f; roll = (Mathf.PerlinNoise(tt, 9.1f) * 2 - 1) * Mathf.Min(.6f, shake * .05f); }
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
             GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); float kkay = camK; bool cekimde = false;
             ZaferKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SahneIsit(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde, kq.eulerAngles.y);
@@ -1643,13 +1643,13 @@ namespace BirdieSmash.Game
         bool DansModu { get { return mod == Mod.Online || dansDeneme; } }
         public bool RakipZafer { get { var M = match; return DansModu && M != null && M.ogr == null && M.matchDone && !M.hukmen && M.sc[1] > M.sc[0] && (ekran == Ekran.Oyun || ekran == Ekran.Bitti); } }
         // Kaybedenin "Geçmek için dokun" yazısı: bekleme sürerken ve geçme açıldıktan sonra.
-        public bool DansGecAcik { get { return dansT0 >= 0 && !dansGecildi && ekran == Ekran.Oyun && !paused && RakipZafer && Time.unscaledTime - dansT0 >= DANS_GEC; } }
+        public bool DansGecAcik { get { return dansT0 >= 0 && !dansGecildi && ekran == Ekran.Oyun && !paused && RakipZafer && Saat.T - dansT0 >= DANS_GEC; } }
         void DansTut()
         {
             var M = match;
             if (!DansModu || M == null || !M.matchDone || M.hukmen || !M.between) { if (M == null || !M.matchDone) { dansT0 = -1; dansGecildi = false; } return; }
-            if (dansT0 < 0) dansT0 = Time.unscaledTime;
-            if (!dansGecildi && Time.unscaledTime - dansT0 < (dansDeneme ? 60 : DANS_IZLE) && M.betweenT < .1f) M.betweenT = .1f;   // ekran turunda kare yavaş: bekleme kareler çekilene dek sürer
+            if (dansT0 < 0) dansT0 = Saat.T;
+            if (!dansGecildi && Saat.T - dansT0 < (dansDeneme ? 60 : DANS_IZLE) && M.betweenT < .1f) M.betweenT = .1f;   // ekran turunda kare yavaş: bekleme kareler çekilene dek sürer
         }
         // 2026-12-17 (yasin: "tüm önerilerini uygula", uzun ralli): ralli 10 vuruşu geçince kamera ~%5 yaklaşır (0,8 sn'de
         // yumuşakça), sayı bitince geri açılır. Yalnız görüş açısı; kadraj takibi aynı. Hareketi azaltta yok; online'da da (görünüm).
@@ -1715,7 +1715,7 @@ namespace BirdieSmash.Game
         void ZaferAtla()
         {
             var M = match; if (ekran != Ekran.Oyun || paused || M == null || !M.matchDone || !M.between) return;
-            if (dansT0 >= 0) { if (dansGecildi || Time.unscaledTime - dansT0 < DANS_GEC) return; }   // online: dans en az DANS_GEC izlenir
+            if (dansT0 >= 0) { if (dansGecildi || Saat.T - dansT0 < DANS_GEC) return; }   // online: dans en az DANS_GEC izlenir
             else if (M.betweenT > 1.15f) return;
             bool down = YeniDokunus();
             if (!down) return; M.betweenT = 0; dansGecildi = true;   // kart gelince kamera Portre çekimine keser (ZaferKamera)
