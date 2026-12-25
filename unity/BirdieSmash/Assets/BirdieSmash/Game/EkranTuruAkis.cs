@@ -23,7 +23,7 @@ namespace BirdieSmash.Game
         static readonly AkOlay AK_SEVINC = new AkOlay { ad = "sevinc", besle = "ust", sw = EfSw(-200, 2.3f, 24), son = true }, AK_SAMP = new AkOlay { ad = "sampiyon", besle = "ust", sw = EfSw(-200, 2.3f, 24), son = true, samp = true },
             AK_KAYIP = new AkOlay { ad = "kayip", son = true, kayip = true },   // maçı rakip bitirir: kayıp kartı
             AK_SMAC = new AkOlay { ad = "tekrar_smac", besle = "ust", sw = EfSw(-200, 2.3f, 24) }, AK_SICRA = new AkOlay { ad = "tekrar_sicrama", besle = "ust", sw = EfSw(-200, 2.3f, 3), sicra = true },
-            AK_FILE = new AkOlay { ad = "tekrar_file", besle = "yuksek_file", sw = EfSw(-150, 2.2f, 24) }, AK_RALLI = new AkOlay { ad = "tekrar_ralli", besle = "ust", sw = EfSw(-90, .5f, 24) }, AK_SAVUN = new AkOlay { ad = "tekrar_savunma", besle = "smac", sw = EfSw(-150, 1.2f, 24) };
+            AK_FILE = new AkOlay { ad = "tekrar_file", besle = "yuksek_file", sw = EfSw(-150, 2.2f, 24) }, AK_RALLI = new AkOlay { ad = "tekrar_ralli", besle = "ust", sw = EfSw(-90, .5f, 24) }, AK_SAVUN = new AkOlay { ad = "tekrar_savunma", besle = "smac", sw = EfSw(60, .8f, 24) };
 
         IEnumerator AkisTuru()
         {

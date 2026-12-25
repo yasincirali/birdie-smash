@@ -115,9 +115,9 @@ namespace BirdieSmash.Core
             V yon, e0; float tv; KolKamera(k, c1, c1.son, out e0, out yon, out tv); V b = k.ben(c1.son), h = new V(k.dus.x - b.x, 0, k.dus.z - b.z).Birim; float az0 = c.tepe > 1 ? 3f : 2.4f, geri = Math.Max(az0, Math.Min(5f, (new V(k.dus.x - e0.x, 0, k.dus.z - e0.z)).Boy - 8f));
             // İniş yeri: rakibin içinden geçmez, rakip objektifi doldurmaz, topla kameranın arasında durmaz. Gerekirse yana, geriye, yukarı kayar.
             V sag = new V(h.z, 0, -h.x), yerD = new V(k.dus.x, 0, k.dus.z), e1 = yerD - h * geri; float iyi = 99; var secilen = e1;
-            foreach (float m in new[] { 1f, 1.3f, 1.6f }) foreach (float yk in new[] { 0f, .6f }) foreach (float q in KOVALA_YAN)
+            foreach (float m in new[] { 1f, 1.3f, 1.6f, .7f }) foreach (float yk in new[] { 0f, .6f }) foreach (float q in KOVALA_YAN)
             {
-                V a = yerD - h * (geri * m) + sag * q; if (Math.Abs(a.x) > 2.95f) continue; a.y = InisY(c, a.z) + yk; float bed = Math.Abs(q) * .07f + (m - 1) * .5f + yk * .15f;
+                V a = yerD - h * (geri * m) + sag * q; if (Math.Abs(a.x) > 2.95f) continue; a.y = InisY(c, a.z) + yk; float bed = Math.Abs(q) * .07f + (m < 1 ? .12f : (m - 1) * .5f) + yk * .15f; if (a.z < -.05f && a.y + (.1f - a.y) * -a.z / (k.dus.z - a.z) < 1.68f) bed += .6f;   // yerdeki top ağın içinden değil, bandın üstünden görünür
                 for (float dt = -.24f; dt < .33f; dt += .08f)
                 {
                     V rk = k.rakip(k.tDus + dt), g = new V(rk.x, 1f, rk.z) - a, f = k.top(k.tDus + dt) - a; float yak = new V(g.x, 0, g.z).Boy; bed += .12f * Math.Max(0, 2f - yak); if (yak < 1.1f) bed += .3f;
