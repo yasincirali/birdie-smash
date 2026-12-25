@@ -1,7 +1,7 @@
 // Akış turu (2026-12-25, yasin: "maç sonu sevinci ve maç içi güzel hareketlerdeki playback sahneleri kasmadan akıcı ve profesyonel gözükmeli
 // arcade hız hissini de öldürmemeli"). `ekran/kisa-akis-*` dalı → `-bskip akis`. Maçı bitiren sayı ve tekrar gösterilen sayılar gerçek yoldan
 // oynanır (perde → maç → smaç → sevinç → kart; smaç → silme → tekrar → servis) ve her kare yazılır:
-//  - akis.txt: kare başına toplam ms, kod ms, ayrılan bellek, ekran, çekim, kameranın yeri/yönü/merceği, gövdenin kameraya açısı. "kor": sahne
+//  - akis.txt: kare başına toplam ms, kod ms, çöp toplama sayısı, ekran, çekim, kameranın yeri/yönü/merceği, gövdenin kameraya açısı. "kor": sahne
 //    çizilmez, süre yalnız koddur; "gor": sahne çizilir, ilk geçiş − ikinci geçiş ilk çizimin bedelidir. Geçiş 0 oturumun ilk oynayışıdır.
 //  - ak_<ad>_NNN.jpg: saniyede 60 adım; iş akışı gerçek hızda videoya çevirir. Saat sabittir (SabitDt, HudDt): yazılım GL'in yavaşlığı görüntüye girmez.
 using System.Collections;
@@ -18,7 +18,7 @@ namespace BirdieSmash.Game
     [DefaultExecutionOrder(1000)] class AkisSon : MonoBehaviour { public static double ms; void LateUpdate() { ms = (Time.realtimeSinceStartupAsDouble - AkisBas.t) * 1000; } }
     public partial class EkranTuru
     {
-        readonly StringBuilder ak = new StringBuilder(); bool akKor; int akNo; double akT; Unity.Profiling.ProfilerRecorder akGc; static readonly FieldInfo AK_YAW = typeof(PlayerView).GetField("yaw", EF_OZEL);
+        readonly StringBuilder ak = new StringBuilder(); bool akKor; int akNo; double akT; static readonly FieldInfo AK_YAW = typeof(PlayerView).GetField("yaw", EF_OZEL);
         class AkOlay { public string ad, besle; public SwipeInput sw; public bool sicra, son, samp, kayip; }
         static readonly AkOlay AK_SEVINC = new AkOlay { ad = "sevinc", besle = "ust", sw = EfSw(-200, 2.3f, 24), son = true }, AK_SAMP = new AkOlay { ad = "sampiyon", besle = "ust", sw = EfSw(-200, 2.3f, 24), son = true, samp = true },
             AK_KAYIP = new AkOlay { ad = "kayip", son = true, kayip = true },   // maçı rakip bitirir: kayıp kartı
@@ -27,10 +27,12 @@ namespace BirdieSmash.Game
 
         IEnumerator AkisTuru()
         {
-            yield return Cek("00_ilk_kare"); gameObject.AddComponent<AkisBas>(); gameObject.AddComponent<AkisSon>(); try { akGc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame"); } catch (System.Exception) { }
+            yield return Cek("00_ilk_kare"); gameObject.AddComponent<AkisBas>(); gameObject.AddComponent<AkisSon>();
             Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; GameRoot.TurTohum = 4242; Ayar.target = 11; Ayar.saha = "salon"; Ayar.dil = "tr"; int rt0 = Rakipler.Tohum; Rakipler.Tohum = 4242; Olcum = true; QualitySettings.antiAliasing = 0; root.cam.allowMSAA = false;
             ak.AppendLine("ad gecis kip no ms kod gc ekran cekim tekrar silme kx ky kz yaw pitch tv kay govde ust alt sevT");
             if (kip == "akisek") { Olcum = false; yield return Boyut(780, 1690); var kos = AkisEk(); while (kos.MoveNext()) yield return kos.Current; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; yield break; }
+            // Oyuncu ilk maçtan önce menüde birkaç saniye durur: ek ses (ve varsa harf) sıraları orada boşalır. Beklenmezse ilk maçın sesi son sayıda üretiliyor görünür (r1074).
+            { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 120 && (Time.realtimeSinceStartup - t < 3 || AkSira("sfx", "artSira") + AkSira("hud", "harfSira") > 0)) { HzKor(); yield return null; } rap.AppendLine("menüde bekleme " + (Time.realtimeSinceStartup - t).ToString("F1") + " sn · kalan ses " + AkSira("sfx", "artSira") + " · kalan harf " + AkSira("hud", "harfSira")); }
             foreach (var kor in new[] { true, false }) for (int g = 0; g < 2; g++)
                 {
                     akKor = kor; string kip = kor ? "kor" : "gor"; foreach (var o in new[] { AK_SEVINC, AK_SMAC }) { adim = "akis " + kip + g + " " + o.ad; yield return AkisOlay(o, o.ad + " " + g + " " + kip, false); }
@@ -52,6 +54,11 @@ namespace BirdieSmash.Game
                 yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in new[] { AK_SEVINC, AK_SMAC, AK_RALLI, AK_KAYIP }) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); }
             }
             akBoy = null; Ayar.reduce = true; yield return Boyut(390, 845); akBoy = "azalt_"; akAn.Clear(); yield return AkisOlay(AK_SEVINC, "azalt_sevinc 9 boy", false); akBoy = null; Ayar.reduce = false;
+        }
+        int AkSira(string alan, string sira)
+        {
+            const BindingFlags B = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public; var f = typeof(GameRoot).GetField(alan, B); var o = f != null ? f.GetValue(root) : null; if (o == null) return 0;
+            var g = o.GetType().GetField(sira, B); var c = g != null ? g.GetValue(o) as System.Collections.ICollection : null; return c != null ? c.Count : 0;
         }
         string akBoy; readonly System.Collections.Generic.HashSet<string> akAn = new System.Collections.Generic.HashSet<string>(); int akC, akCn;
         // Bu karede çekilecek anın adı (her an bir kez); null: çekme.
@@ -93,7 +100,7 @@ namespace BirdieSmash.Game
         {
             double s = Time.realtimeSinceStartupAsDouble; var K = CultureInfo.InvariantCulture; var c = root.cam; var p = c.transform.position; var e = c.transform.eulerAngles; var m = c.projectionMatrix; float govde = 0;
             var me = AK_ME.GetValue(root) as PlayerView; var y = me != null && AK_YAW != null ? AK_YAW.GetValue(me) as Transform : null; if (y != null) { var d = p - y.position; d.y = 0; var f = y.forward; f.y = 0; if (d.sqrMagnitude > .01f && f.sqrMagnitude > .01f) govde = Vector3.SignedAngle(f, d, Vector3.up); }
-            var h = root.HudKatman; ak.Append(on).Append(' ').Append(akNo++).Append(' ').Append(((s - akT) * 1000).ToString("F1", K)).Append(' ').Append(AkisSon.ms.ToString("F1", K)).Append(' ').Append(akGc.Valid ? akGc.LastValue : -1).Append(' ').Append(root.ekran).Append(' ').Append(root.ZaferCekimNo).Append(' ')
+            var h = root.HudKatman; ak.Append(on).Append(' ').Append(akNo++).Append(' ').Append(((s - akT) * 1000).ToString("F1", K)).Append(' ').Append(AkisSon.ms.ToString("F1", K)).Append(' ').Append(System.GC.CollectionCount(0)).Append(' ').Append(root.ekran).Append(' ').Append(root.ZaferCekimNo).Append(' ')
                 .Append(root.TekrarAktif ? root.TekrarTani.Replace(" ", "") : "-").Append(' ').Append(root.Silme.ToString("F2", K));
             foreach (var v in new[] { p.x, p.y, p.z, e.y, e.x, 1 / m[1, 1], m[1, 2], govde, h != null ? h.zaferUst : 0, h != null ? h.zaferAlt : 0, me != null ? me.MacSonuAn : 0 }) ak.Append(' ').Append(v.ToString("F4", K));
             ak.Append('\n'); akT = s;
