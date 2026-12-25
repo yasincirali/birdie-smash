@@ -115,23 +115,35 @@ namespace BirdieSmash.Core
         {
             V yon, e0; float tv; KolKamera(k, c1, c1.son, out e0, out yon, out tv); V b = k.ben(c1.son), h = new V(k.dus.x - b.x, 0, k.dus.z - b.z).Birim; float az0 = c.tepe > 1 ? 3f : 2.4f, geri = Math.Max(az0, Math.Min(5f, (new V(k.dus.x - e0.x, 0, k.dus.z - e0.z)).Boy - 8f));
             // İniş yeri: rakibin içinden geçmez, rakip objektifi doldurmaz, topla kameranın arasında durmaz. Gerekirse yana, geriye, yukarı kayar.
-            V sag = new V(h.z, 0, -h.x), yerD = new V(k.dus.x, 0, k.dus.z), e1 = yerD - h * geri; float iyi = 99; var secilen = e1;
-            foreach (float m in new[] { 1f, 1.3f, 1.6f, .7f, .5f, .35f }) foreach (float yk in new[] { 0f, .6f, 1.1f }) foreach (float q in KOVALA_YAN)
+            V sag = new V(h.z, 0, -h.x), yerD = new V(k.dus.x, 0, k.dus.z), e1 = yerD - h * geri; float iyi = 99; var secilen = e1; c.k0 = e0; c.yon0 = yon; c.tv0 = tv; c.inis = Ekran(c, k.tDus);
+            V rD = k.rakip(k.tDus); bool dip = k.dus.z < 2.6f; if (dip) { V d = yerD - new V(rD.x, 0, rD.z); d = d.Boy > .5f && d.z < -.2f * d.Boy ? d.Birim : new V(0, 0, -1); h = (d * -1 + h).Birim; sag = new V(h.z, 0, -h.x); }   // file dibine düşen top: rakip topun ardında, kareye girer
+            foreach (float m in new[] { 1f, 1.3f, 1.6f, .8f, .65f, .5f, .35f }) foreach (float yk in new[] { 0f, .6f, 1.1f }) foreach (float q in KOVALA_YAN)
             {
-                V a = yerD - h * (geri * m) + sag * q; if (Math.Abs(a.x) > 2.95f) continue; a.y = InisY(c, a.z) + yk; float bed = Math.Abs(q) * .07f + (m < 1 ? .5f * (1 - m) : (m - 1) * .5f) + yk * .15f; if (a.z < -.05f && a.y + (.1f - a.y) * -a.z / (k.dus.z - a.z) < 1.68f) bed += .6f;   // yerdeki top ağın içinden değil, bandın üstünden görünür
+                V a = yerD - h * (geri * m) + sag * q; if (Math.Abs(a.x) > 2.95f || Math.Abs(a.z) < .4f) continue; a.y = InisY(c, a.z) + yk; float bed = Math.Abs(q) * .07f + (m < 1 ? dip ? 0 : .5f * (1 - m) : (m - 1) * .5f) + yk * (dip ? .5f : .15f);
+                if (a.z < -.05f && a.y + (.1f - a.y) * -a.z / (k.dus.z - a.z) < 1.68f) bed += .6f;   // yerdeki top ağın içinden değil, bandın üstünden görünür
                 for (float dt = -.24f; dt < .33f; dt += .08f)
                 {
                     V rk = k.rakip(k.tDus + dt), g = new V(rk.x, 1f, rk.z) - a, f = k.top(k.tDus + dt) - a; float yak = new V(g.x, 0, g.z).Boy; bed += .12f * Math.Max(0, 2f - yak); if (yak < 1.1f) bed += .3f;
-                    if (yak < new V(f.x, 0, f.z).Boy + .1f) { float ac = (float)Math.Acos(Math.Max(-1, Math.Min(1, (g.x * f.x + g.z * f.z) / Math.Max(.01f, yak * new V(f.x, 0, f.z).Boy)))); bed += .16f * Math.Max(0, 1 - ac / (Math.Max(.5f, 1.05f - .12f * yak) / Math.Max(.5f, yak) + .06f)); }
+                    float ac = Math.Abs(DuzAci(g, f)); if (yak < new V(f.x, 0, f.z).Boy + .1f) bed += .16f * Math.Max(0, 1 - ac / (Math.Max(.5f, 1.05f - .12f * yak) / Math.Max(.5f, yak) + .06f)); else if (dip) bed += .5f * Math.Max(0, ac - .3f);
+                }
+                if (bed > iyi) continue; Yolla(c, h, a);
+                for (float t = k.tDus - .8f; t < k.tDus; t += .05f)
+                {   // uçarken top rakibin yüzünü örtmez
+                    if (t < c.bas) continue; V o = Yol(c.k0, c.k1, c.k2, c.k3, Yamuk(Math.Min(1, Ekran(c, t) / Math.Max(.1f, c.inis)))), rk = k.rakip(t), y1 = rk + new V(0, 1.5f, 0) - o, y2 = k.top(t) - o; if (y1.Boy > y2.Boy && V.Ic(y1.Birim, y2.Birim) > Math.Cos(.36f / y1.Boy + .08f / y2.Boy)) bed += .4f;
                 }
                 if (bed < iyi) { iyi = bed; secilen = a; }
             }
-            e1 = secilen;
-            float L = (e1 - e0).Boy; V p1 = e0 + h * (L * .3f), p2 = e1 - h * (L * .3f); p1.y = e0.y + c.tepe; p2.y = e1.y + c.tepe;
+            e1 = secilen; Yolla(c, h, e1);
+            V ds = new V(k.dus.x, .1f, k.dus.z), r = rD; var l = new List<V> { ds + new V(.35f, 0, 0), ds - new V(.35f, 0, 0), ds + new V(0, .8f, 0), ds - new V(0, .3f, 0) }; float az = (c.tepe > 1 ? .3f : .36f) * az0 / geri, tt; V yy; Sigdir(e1, l, k.asp, az, out c.yon1, out c.tv1);
+            var l2 = new List<V>(l); Govde(l2, r, e1, 1.75f, .55f); Sigdir(e1, l2, k.asp, az, out yy, out tt); if (tt < (dip ? .64f : .5f)) { c.yon1 = yy; c.tv1 = tt; return; }   // rakip rahat sığıyorsa çaresizliği de görünür
+            if (dip) { V u = yerD - new V(e1.x, 0, e1.z); l.Add(yerD + u.Birim * Math.Max(1f, 6.6f - yerD.z) + new V(0, .9f, 0)); Sigdir(e1, l, k.asp, az, out yy, out tt); if (tt < .64f) { c.yon1 = yy; c.tv1 = tt; } }   // sığmıyorsa düz zemin yerine çizgiler ve tribün
+        }
+        static float DuzAci(V a, V b) { return (float)Math.Acos(Math.Max(-1, Math.Min(1, (a.x * b.x + a.z * b.z) / Math.Max(.01f, new V(a.x, 0, a.z).Boy * new V(b.x, 0, b.z).Boy)))); }
+        static void Yolla(Cekim c, V h, V e1)
+        {
+            V e0 = c.k0, y0 = new V(e1.x - e0.x, 0, e1.z - e0.z).Birim; float L = (e1 - e0).Boy; V p1 = e0 + y0 * (L * .3f), p2 = e1 - (y0 + h).Birim * (L * .3f); p1.y = e0.y + c.tepe; p2.y = e1.y + c.tepe;
             for (int i = 0; i < 8; i++) { float en = 9; for (float u = 0; u <= 1; u += .05f) { V q = Yol(e0, p1, p2, e1, u); if (Math.Abs(q.z) < .5f) en = Math.Min(en, q.y); } if (en > 1.95f) break; p1.y += .25f; p2.y += .25f; }
-            c.k0 = e0; c.k1 = p1; c.k2 = p2; c.k3 = e1; c.yon0 = yon; c.tv0 = tv; c.inis = Ekran(c, k.tDus);
-            V ds = new V(k.dus.x, .1f, k.dus.z), r = k.rakip(k.tDus); var l = new List<V> { ds + new V(.35f, 0, 0), ds - new V(.35f, 0, 0), ds + new V(0, .8f, 0), ds - new V(0, .3f, 0) }; float az = (c.tepe > 1 ? .3f : .36f) * az0 / geri, tt; V yy; Sigdir(e1, l, k.asp, az, out c.yon1, out c.tv1);
-            Govde(l, r, e1, 1.75f, .55f); Sigdir(e1, l, k.asp, az, out yy, out tt); if (tt < .5f) { c.yon1 = yy; c.tv1 = tt; }   // rakip rahat sığıyorsa çaresizliği de görünür
+            c.k1 = p1; c.k2 = p2; c.k3 = e1;
         }
         static float InisY(Cekim c, float z) { return Ara(2.35f, c.tepe > 1 ? 1.7f : 1.15f, Yum((z - .1f) / 1.2f)); }   // filenin berisinde kalıyorsa bandın üstünden bakar
         static V Yol(V a, V b, V c, V d, float u) { float v = 1 - u; return a * (v * v * v) + b * (3 * v * v * u) + c * (3 * v * u * u) + d * (u * u * u); }

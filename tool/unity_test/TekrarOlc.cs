@@ -289,6 +289,7 @@ static class TekrarOlc
         var L = Topla(args.Length > 1 ? int.Parse(args[1]) : 12);
         Console.WriteLine("aday sayı: " + L.Count);
         TekrarKurgu.Yeni = Environment.GetEnvironmentVariable("ESKI") != "1";   // ESKI=1: 22 Aralık kurgusu
+        if (Environment.GetEnvironmentVariable("DURAN") == "1") foreach (var a in L) for (int i = 0; i < a.f.Count; i++) { var q = a.f[i]; q.op = new V(-1.7f, 0, 3.8f); a.f[i] = q; }   // ekran turundaki gibi yetişemeyen, yerinde duran rakip
         if (TekrarKurgu.Yeni) SahneSay(L);
         foreach (var g in L.GroupBy(a => Kur(a, .462f).tur).OrderBy(g => g.Key)) { var d = g.Select(a => Kur(a, .462f).sure).ToList(); Console.WriteLine(g.Key + ": " + g.Count() + " · süre ort " + F(d.Average()) + " en çok " + F(d.Max()) + " · vuruş " + string.Join(" ", g.GroupBy(a => a.vurus).Select(q => q.Key + ":" + q.Count()))); }
         if (args.Length < 3) { if (L.Count > 0) { Denetle(L); Yarim(L); } Zafer(); }   // üçüncü bağımsız değişken: yalnız önizleme kaydı
