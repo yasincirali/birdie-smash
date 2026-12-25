@@ -1,0 +1,952 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/Managed'
+Mono config path = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 1300x2700 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 1300 x 2700 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 135947104
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.074 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+UnloadTime: 0.560233 ms
+Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=-1625760142 rules=1445 complexSelectors=1677 m_Rules=1445 m_ComplexSelectors=1677 imports=0
+EkranTuru başladı: /home/runner/work/_temp/ekran
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+menü müziği hazır: 142.2 sn, 44100 Hz, 2 kanal, Streaming
+EkranTuru GameRoot True
+EkranTuru bekçi: kare 3 adım başlangıç
+EkranTuru bekçi: kare 7 adım başlangıç
+EkranTuru bekçi: kare 14 adım başlangıç
+EkranTuru bekçi: kare 21 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 26 adım başlangıç
+EkranTuru bekçi: kare 32 adım başlangıç
+Assertion failed
+EkranTuru bekçi: kare 37 adım başlangıç
+EkranTuru bekçi: kare 54 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 117 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 240 adım başlangıç
+EkranTuru bekçi: kare 266 adım başlangıç
+EkranTuru bekçi: kare 388 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 505 adım başlangıç
+EkranTuru bekçi: kare 572 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 742 adım başlangıç
+EkranTuru bekçi: kare 799 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 984 adım başlangıç
+EkranTuru bekçi: kare 1054 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1226 adım başlangıç
+EkranTuru bekçi: kare 1298 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1469 adım başlangıç
+EkranTuru bekçi: kare 1544 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1712 adım başlangıç
+EkranTuru bekçi: kare 1789 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1954 adım başlangıç
+EkranTuru bekçi: kare 2055 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2194 adım başlangıç
+EkranTuru bekçi: kare 2257 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2399 adım başlangıç
+EkranTuru bekçi: kare 2430 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2609 adım başlangıç
+EkranTuru bekçi: kare 2626 adım başlangıç
+EkranTuru bekçi: kare 2754 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2818 adım başlangıç
+EkranTuru bekçi: kare 2869 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2990 adım başlangıç
+EkranTuru bekçi: kare 3009 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3232 adım başlangıç
+EkranTuru bekçi: kare 3253 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3475 adım başlangıç
+EkranTuru bekçi: kare 3539 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3719 adım başlangıç
+EkranTuru bekçi: kare 3792 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3963 adım başlangıç
+EkranTuru bekçi: kare 4037 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4206 adım başlangıç
+EkranTuru bekçi: kare 4314 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4450 adım başlangıç
+EkranTuru bekçi: kare 4571 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4692 adım başlangıç
+EkranTuru bekçi: kare 4823 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4932 adım başlangıç
+EkranTuru bekçi: kare 5072 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5171 adım başlangıç
+EkranTuru bekçi: kare 5233 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5375 adım başlangıç
+EkranTuru bekçi: kare 5438 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5586 adım başlangıç
+EkranTuru bekçi: kare 5603 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5780 adım başlangıç
+EkranTuru bekçi: kare 5796 adım başlangıç
+EkranTuru bekçi: kare 5849 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5964 adım başlangıç
+EkranTuru bekçi: kare 5987 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6203 adım başlangıç
+EkranTuru bekçi: kare 6221 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6443 adım başlangıç
+EkranTuru bekçi: kare 6460 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6681 adım başlangıç
+EkranTuru bekçi: kare 6697 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6919 adım başlangıç
+EkranTuru bekçi: kare 6938 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7160 adım başlangıç
+EkranTuru bekçi: kare 7180 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7403 adım başlangıç
+EkranTuru bekçi: kare 7423 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7644 adım başlangıç
+EkranTuru bekçi: kare 7663 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7885 adım başlangıç
+EkranTuru bekçi: kare 7904 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8124 adım başlangıç
+EkranTuru bekçi: kare 8141 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8326 adım başlangıç
+EkranTuru bekçi: kare 8343 adım başlangıç
+EkranTuru bekçi: kare 8462 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8551 adım başlangıç
+EkranTuru bekçi: kare 8608 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8741 adım başlangıç
+EkranTuru bekçi: kare 8756 adım başlangıç
+EkranTuru bekçi: kare 8836 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8924 adım başlangıç
+EkranTuru bekçi: kare 8992 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9163 adım başlangıç
+EkranTuru bekçi: kare 9225 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9402 adım başlangıç
+EkranTuru bekçi: kare 9422 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9638 adım başlangıç
+EkranTuru bekçi: kare 9654 adım başlangıç
+EkranTuru bekçi: kare 9765 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9890 adım başlangıç
+EkranTuru bekçi: kare 9955 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10127 adım başlangıç
+EkranTuru bekçi: kare 10191 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10365 adım başlangıç
+EkranTuru bekçi: kare 10383 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10607 adım başlangıç
+EkranTuru bekçi: kare 10626 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10847 adım başlangıç
+EkranTuru bekçi: kare 10865 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11086 adım başlangıç
+EkranTuru bekçi: kare 11104 adım başlangıç
+EkranTuru bekçi: kare 11216 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11307 adım başlangıç
+EkranTuru bekçi: kare 11370 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11514 adım başlangıç
+EkranTuru bekçi: kare 11544 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11708 adım başlangıç
+EkranTuru bekçi: kare 11724 adım başlangıç
+EkranTuru bekçi: kare 11796 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11892 adım başlangıç
+EkranTuru bekçi: kare 11909 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12127 adım başlangıç
+EkranTuru bekçi: kare 12146 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12370 adım başlangıç
+EkranTuru bekçi: kare 12389 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12612 adım başlangıç
+EkranTuru bekçi: kare 12631 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12855 adım başlangıç
+EkranTuru bekçi: kare 12874 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13097 adım başlangıç
+EkranTuru bekçi: kare 13116 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13339 adım başlangıç
+EkranTuru bekçi: kare 13358 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13581 adım başlangıç
+EkranTuru bekçi: kare 13600 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13821 adım başlangıç
+EkranTuru bekçi: kare 13839 adım başlangıç
+EkranTuru bekçi: kare 14026 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14077 adım başlangıç
+EkranTuru bekçi: kare 14139 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14276 adım başlangıç
+EkranTuru bekçi: kare 14293 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14482 adım başlangıç
+EkranTuru bekçi: kare 14499 adım başlangıç
+EkranTuru bekçi: kare 14625 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14689 adım başlangıç
+EkranTuru bekçi: kare 14742 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14858 adım başlangıç
+EkranTuru bekçi: kare 14876 adım başlangıç
+EkranTuru bekçi: kare 14962 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15109 adım başlangıç
+EkranTuru bekçi: kare 15182 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15348 adım başlangıç
+EkranTuru bekçi: kare 15418 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15590 adım başlangıç
+EkranTuru bekçi: kare 15660 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15834 adım başlangıç
+EkranTuru bekçi: kare 15903 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16075 adım başlangıç
+EkranTuru bekçi: kare 16100 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16314 adım başlangıç
+EkranTuru bekçi: kare 16330 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16551 adım başlangıç
+EkranTuru bekçi: kare 16567 adım başlangıç
+EkranTuru bekçi: kare 16714 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16804 adım başlangıç
+EkranTuru bekçi: kare 16915 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17045 adım başlangıç
+EkranTuru bekçi: kare 17107 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17249 adım başlangıç
+EkranTuru bekçi: kare 17311 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17461 adım başlangıç
+EkranTuru bekçi: kare 17478 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17654 adım başlangıç
+EkranTuru bekçi: kare 17670 adım başlangıç
+EkranTuru bekçi: kare 17726 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17834 adım başlangıç
+EkranTuru bekçi: kare 17851 adım başlangıç
+EkranTuru bekçi: kare 17913 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18078 adım başlangıç
+EkranTuru bekçi: kare 18098 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18317 adım başlangıç
+EkranTuru bekçi: kare 18334 adım başlangıç
+EkranTuru bekçi: kare 18489 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18571 adım başlangıç
+EkranTuru bekçi: kare 18653 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18814 adım başlangıç
+EkranTuru bekçi: kare 18887 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19055 adım başlangıç
+EkranTuru bekçi: kare 19134 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19299 adım başlangıç
+EkranTuru bekçi: kare 19406 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19541 adım başlangıç
+EkranTuru bekçi: kare 19647 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19782 adım başlangıç
+EkranTuru bekçi: kare 19886 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20020 adım başlangıç
+EkranTuru bekçi: kare 20079 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20215 adım başlangıç
+EkranTuru bekçi: kare 20230 adım başlangıç
+EkranTuru bekçi: kare 20389 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20429 adım başlangıç
+EkranTuru bekçi: kare 20484 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20611 adım başlangıç
+EkranTuru bekçi: kare 20625 adım başlangıç
+EkranTuru bekçi: kare 20679 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 20799 adım başlangıç
+EkranTuru kare 20817 t=2077.8 → mn_dolap_deneme_acik_320x568_tr
+EkranTuru bekçi: kare 20840 adım mn_dolap_deneme_acik_320x568_tr
+EkranTuru kare 20855 t=2087.9 → mn_dolap_deneme_yeten_320x568_tr
+EkranTuru bekçi: kare 20878 adım mn_dolap_deneme_yeten_320x568_tr
+EkranTuru kare 20893 t=2098.0 → mn_dolap_deneme_yetmeyen_320x568_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 20915 adım mn_dolap_deneme_yetmeyen_320x568_tr
+EkranTuru kare 20931 t=2108.6 → mn_dolap_deneme_kilitli_320x568_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 20952 adım mn_dolap_deneme_kilitli_320x568_tr
+EkranTuru kare 20969 t=2120.1 → mn_dolap_deneme_yetmeyen_320x568_en
+EkranTuru bekçi: kare 20982 adım mn_dolap_deneme_yetmeyen_320x568_en
+EkranTuru kare 21007 t=2132.8 → mn_dolap_deneme_yetmeyen_320x568_da
+EkranTuru bekçi: kare 21012 adım mn_dolap_deneme_yetmeyen_320x568_da
+EkranTuru kare 21045 t=2143.5 → mn_dolap_deneme_yetmeyen_320x568_id
+EkranTuru bekçi: kare 21049 adım mn_dolap_deneme_yetmeyen_320x568_id
+EkranTuru bekçi: kare 21078 adım mn_dolap_deneme_yetmeyen_320x568_id
+EkranTuru kare 21083 t=2154.8 → mn_dolap_deneme_yetmeyen_320x568_ja
+EkranTuru bekçi: kare 21113 adım mn_dolap_deneme_yetmeyen_320x568_ja
+EkranTuru kare 21121 t=2165.8 → mn_dolap_deneme_yetmeyen_320x568_ko
+EkranTuru bekçi: kare 21149 adım mn_dolap_deneme_yetmeyen_320x568_ko
+EkranTuru kare 21159 t=2176.3 → mn_dolap_deneme_yetmeyen_320x568_ms
+EkranTuru bekçi: kare 21186 adım mn_dolap_deneme_yetmeyen_320x568_ms
+EkranTuru kare 21197 t=2186.6 → mn_dolap_deneme_yetmeyen_320x568_th
+EkranTuru bekçi: kare 21223 adım mn_dolap_deneme_yetmeyen_320x568_th
+EkranTuru kare 21235 t=2197.0 → mn_dolap_deneme_yetmeyen_320x568_zh
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:320.00, height:568.00) world rect: (x:0.00, y:0.00, width:320.00, height:568.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:320.00, height:568.00) world rect: (x:0.00, y:0.00, width:320.00, height:568.00)
+EkranTuru bekçi: kare 21258 adım mn_dolap_deneme_yetmeyen_320x568_zh
+EkranTuru kare 21273 t=2208.0 → mn_dolap_deneme_x2_320x568
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 21301 adım mn_dolap_deneme_x2_320x568
+EkranTuru kare 21322 t=2218.6 → mn_dolap_deneme_acik_375x667_tr
+EkranTuru bekçi: kare 21343 adım mn_dolap_deneme_acik_375x667_tr
+EkranTuru kare 21360 t=2227.5 → mn_dolap_deneme_yeten_375x667_tr
+EkranTuru bekçi: kare 21388 adım mn_dolap_deneme_yeten_375x667_tr
+EkranTuru kare 21398 t=2235.5 → mn_dolap_deneme_yetmeyen_375x667_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 21436 t=2242.9 → mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 21444 adım mn_dolap_deneme_kilitli_375x667_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 21489 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 21535 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 21580 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 21632 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 21678 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 21722 adım mn_dolap_deneme_kilitli_375x667_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:667.00) world rect: (x:0.00, y:0.00, width:375.00, height:667.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:667.00) world rect: (x:0.00, y:0.00, width:375.00, height:667.00)
+EkranTuru bekçi: kare 21763 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru kare 21778 t=2317.7 → mn_dolap_deneme_x2_375x667
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 21806 adım mn_dolap_deneme_x2_375x667
+EkranTuru kare 21827 t=2328.9 → mn_dolap_deneme_acik_375x812_tr
+EkranTuru bekçi: kare 21848 adım mn_dolap_deneme_acik_375x812_tr
+EkranTuru kare 21865 t=2337.2 → mn_dolap_deneme_yeten_375x812_tr
+EkranTuru bekçi: kare 21895 adım mn_dolap_deneme_yeten_375x812_tr
+EkranTuru kare 21903 t=2345.2 → mn_dolap_deneme_yetmeyen_375x812_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 21941 t=2352.8 → mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru bekçi: kare 21949 adım mn_dolap_deneme_kilitli_375x812_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 21995 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru bekçi: kare 22043 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru bekçi: kare 22087 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru bekçi: kare 22138 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru bekçi: kare 22183 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru bekçi: kare 22225 adım mn_dolap_deneme_kilitli_375x812_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.00) world rect: (x:0.00, y:0.00, width:375.00, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.00) world rect: (x:0.00, y:0.00, width:375.00, height:812.00)
+EkranTuru bekçi: kare 22269 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru kare 22283 t=2427.2 → mn_dolap_deneme_x2_375x812
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 22315 adım mn_dolap_deneme_x2_375x812
+EkranTuru kare 22332 t=2437.5 → mn_dolap_deneme_acik_390x844_tr
+EkranTuru bekçi: kare 22360 adım mn_dolap_deneme_acik_390x844_tr
+EkranTuru kare 22370 t=2445.8 → mn_dolap_deneme_yeten_390x844_tr
+EkranTuru kare 22408 t=2453.8 → mn_dolap_deneme_yetmeyen_390x844_tr
+EkranTuru bekçi: kare 22412 adım mn_dolap_deneme_yetmeyen_390x844_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 22446 t=2461.6 → mn_dolap_deneme_kilitli_390x844_tr
+EkranTuru bekçi: kare 22459 adım mn_dolap_deneme_kilitli_390x844_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 22505 adım mn_dolap_deneme_kilitli_390x844_tr
+EkranTuru bekçi: kare 22553 adım mn_dolap_deneme_kilitli_390x844_tr
+EkranTuru bekçi: kare 22605 adım mn_dolap_deneme_kilitli_390x844_tr
+EkranTuru bekçi: kare 22650 adım mn_dolap_deneme_kilitli_390x844_tr
+EkranTuru bekçi: kare 22697 adım mn_dolap_deneme_kilitli_390x844_tr
+EkranTuru bekçi: kare 22745 adım mn_dolap_deneme_kilitli_390x844_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+EkranTuru kare 22788 t=2532.9 → mn_dolap_deneme_x2_390x844
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 22795 adım mn_dolap_deneme_x2_390x844
+EkranTuru kare 22837 t=2543.3 → mn_dolap_deneme_acik_390x845_tr
+EkranTuru bekçi: kare 22843 adım mn_dolap_deneme_acik_390x845_tr
+EkranTuru kare 22875 t=2551.4 → mn_dolap_deneme_yeten_390x845_tr
+EkranTuru bekçi: kare 22887 adım mn_dolap_deneme_yeten_390x845_tr
+EkranTuru kare 22913 t=2559.6 → mn_dolap_deneme_yetmeyen_390x845_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 22933 adım mn_dolap_deneme_yetmeyen_390x845_tr
+EkranTuru kare 22951 t=2567.3 → mn_dolap_deneme_kilitli_390x845_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 22981 adım mn_dolap_deneme_kilitli_390x845_tr
+EkranTuru bekçi: kare 23032 adım mn_dolap_deneme_kilitli_390x845_tr
+EkranTuru bekçi: kare 23077 adım mn_dolap_deneme_kilitli_390x845_tr
+EkranTuru bekçi: kare 23122 adım mn_dolap_deneme_kilitli_390x845_tr
+EkranTuru bekçi: kare 23167 adım mn_dolap_deneme_kilitli_390x845_tr
+EkranTuru bekçi: kare 23217 adım mn_dolap_deneme_kilitli_390x845_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 23263 adım mn_dolap_deneme_kilitli_390x845_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 23293 t=2640.8 → mn_dolap_deneme_x2_390x845
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 23308 adım mn_dolap_deneme_x2_390x845
+EkranTuru kare 23342 t=2651.0 → mn_dolap_deneme_acik_393x852_tr
+EkranTuru bekçi: kare 23356 adım mn_dolap_deneme_acik_393x852_tr
+EkranTuru kare 23380 t=2659.1 → mn_dolap_deneme_yeten_393x852_tr
+EkranTuru bekçi: kare 23402 adım mn_dolap_deneme_yeten_393x852_tr
+EkranTuru kare 23418 t=2667.1 → mn_dolap_deneme_yetmeyen_393x852_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23452 adım mn_dolap_deneme_yetmeyen_393x852_tr
+EkranTuru kare 23456 t=2674.7 → mn_dolap_deneme_kilitli_393x852_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23503 adım mn_dolap_deneme_kilitli_393x852_tr
+EkranTuru bekçi: kare 23548 adım mn_dolap_deneme_kilitli_393x852_tr
+EkranTuru bekçi: kare 23595 adım mn_dolap_deneme_kilitli_393x852_tr
+EkranTuru bekçi: kare 23648 adım mn_dolap_deneme_kilitli_393x852_tr
+EkranTuru bekçi: kare 23694 adım mn_dolap_deneme_kilitli_393x852_tr
+EkranTuru bekçi: kare 23739 adım mn_dolap_deneme_kilitli_393x852_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+EkranTuru bekçi: kare 23786 adım mn_dolap_deneme_kilitli_393x852_tr
+EkranTuru kare 23798 t=2746.1 → mn_dolap_deneme_x2_393x852
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 23836 adım mn_dolap_deneme_x2_393x852
+EkranTuru kare 23847 t=2756.3 → mn_dolap_deneme_acik_402x874_tr
+EkranTuru kare 23885 t=2764.2 → mn_dolap_deneme_yeten_402x874_tr
+EkranTuru bekçi: kare 23887 adım mn_dolap_deneme_yeten_402x874_tr
+EkranTuru kare 23923 t=2772.0 → mn_dolap_deneme_yetmeyen_402x874_tr
+EkranTuru bekçi: kare 23934 adım mn_dolap_deneme_yetmeyen_402x874_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 23961 t=2779.3 → mn_dolap_deneme_kilitli_402x874_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23984 adım mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru bekçi: kare 24032 adım mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru bekçi: kare 24084 adım mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru bekçi: kare 24130 adım mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru bekçi: kare 24178 adım mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru bekçi: kare 24231 adım mn_dolap_deneme_kilitli_402x874_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+EkranTuru bekçi: kare 24279 adım mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru kare 24303 t=2848.9 → mn_dolap_deneme_x2_402x874
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24325 adım mn_dolap_deneme_x2_402x874
+EkranTuru kare 24352 t=2859.4 → mn_dolap_deneme_acik_430x932_tr
+EkranTuru bekçi: kare 24372 adım mn_dolap_deneme_acik_430x932_tr
+EkranTuru kare 24390 t=2867.8 → mn_dolap_deneme_yeten_430x932_tr
+EkranTuru bekçi: kare 24417 adım mn_dolap_deneme_yeten_430x932_tr
+EkranTuru kare 24428 t=2876.2 → mn_dolap_deneme_yetmeyen_430x932_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 24466 t=2884.0 → mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 24469 adım mn_dolap_deneme_kilitli_430x932_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 24513 adım mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 24557 adım mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 24601 adım mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 24645 adım mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 24694 adım mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 24739 adım mn_dolap_deneme_kilitli_430x932_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.79) world rect: (x:0.00, y:0.00, width:375.00, height:812.79)
+EkranTuru bekçi: kare 24783 adım mn_dolap_deneme_kilitli_430x932_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.79) world rect: (x:0.00, y:0.00, width:375.00, height:812.79)
+EkranTuru kare 24808 t=2960.2 → mn_dolap_deneme_x2_430x932
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24825 adım mn_dolap_deneme_x2_430x932
+EkranTuru kare 24857 t=2970.9 → mn_dolap_deneme_acik_440x956_tr
+EkranTuru bekçi: kare 24871 adım mn_dolap_deneme_acik_440x956_tr
+EkranTuru kare 24895 t=2979.4 → mn_dolap_deneme_yeten_440x956_tr
+EkranTuru bekçi: kare 24915 adım mn_dolap_deneme_yeten_440x956_tr
+EkranTuru kare 24933 t=2987.9 → mn_dolap_deneme_yetmeyen_440x956_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 24961 adım mn_dolap_deneme_yetmeyen_440x956_tr
+EkranTuru kare 24971 t=2995.8 → mn_dolap_deneme_kilitli_440x956_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 25009 t=3004.1 → mn_dolap_deneme_yetmeyen_440x956_en
+EkranTuru bekçi: kare 25012 adım mn_dolap_deneme_yetmeyen_440x956_en
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+EkranTuru kare 25047 t=3012.7 → mn_dolap_deneme_yetmeyen_440x956_da
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+EkranTuru kare 25085 t=3021.2 → mn_dolap_deneme_yetmeyen_440x956_id
+EkranTuru kare 25123 t=3029.7 → mn_dolap_deneme_yetmeyen_440x956_ja
+EkranTuru kare 25161 t=3038.2 → mn_dolap_deneme_yetmeyen_440x956_ko
+EkranTuru kare 25199 t=3046.8 → mn_dolap_deneme_yetmeyen_440x956_ms
+EkranTuru kare 25237 t=3055.2 → mn_dolap_deneme_yetmeyen_440x956_th
+EkranTuru kare 25275 t=3063.7 → mn_dolap_deneme_yetmeyen_440x956_zh
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+EkranTuru kare 25313 t=3073.4 → mn_dolap_deneme_x2_440x956
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 25362 t=3088.7 → mn_dolap_deneme_acik_744x1133_tr
+EkranTuru kare 25400 t=3100.3 → mn_dolap_deneme_yeten_744x1133_tr
+EkranTuru kare 25438 t=3111.9 → mn_dolap_deneme_yetmeyen_744x1133_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 25476 t=3123.1 → mn_dolap_deneme_kilitli_744x1133_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+EkranTuru kare 25818 t=3227.2 → mn_dolap_deneme_x2_744x1133
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 25867 t=3240.5 → mn_dolap_deneme_acik_768x1024_tr
+EkranTuru kare 25905 t=3251.6 → mn_dolap_deneme_yeten_768x1024_tr
+EkranTuru kare 25943 t=3262.7 → mn_dolap_deneme_yetmeyen_768x1024_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 25981 t=3273.2 → mn_dolap_deneme_kilitli_768x1024_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:609.00, height:812.00) world rect: (x:0.00, y:0.00, width:609.00, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:609.00, height:812.00) world rect: (x:0.00, y:0.00, width:609.00, height:812.00)
+EkranTuru kare 26323 t=3372.1 → mn_dolap_deneme_x2_768x1024
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:564.27, height:812.00) world rect: (x:0.00, y:0.00, width:564.27, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:564.27, height:812.00) world rect: (x:0.00, y:0.00, width:564.27, height:812.00)
+EkranTuru kare 26372 t=3386.6 → mn_dolap_deneme_acik_820x1180_tr
+EkranTuru kare 26410 t=3398.5 → mn_dolap_deneme_yeten_820x1180_tr
+EkranTuru kare 26448 t=3410.5 → mn_dolap_deneme_yetmeyen_820x1180_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 26486 t=3422.0 → mn_dolap_deneme_kilitli_820x1180_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:564.27, height:812.00) world rect: (x:0.00, y:0.00, width:564.27, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:564.27, height:812.00) world rect: (x:0.00, y:0.00, width:564.27, height:812.00)
+EkranTuru kare 26828 t=3528.0 → mn_dolap_deneme_x2_820x1180
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 26877 t=3542.8 → mn_dolap_deneme_acik_1024x1366_tr
+EkranTuru kare 26915 t=3555.8 → mn_dolap_deneme_yeten_1024x1366_tr
+EkranTuru kare 26953 t=3568.9 → mn_dolap_deneme_yetmeyen_1024x1366_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 26991 t=3581.4 → mn_dolap_deneme_kilitli_1024x1366_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:608.70, height:812.00) world rect: (x:0.00, y:0.00, width:608.70, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:608.70, height:812.00) world rect: (x:0.00, y:0.00, width:608.70, height:812.00)
+EkranTuru kare 27333 t=3697.5 → mn_dolap_deneme_x2_1024x1366
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
