@@ -1,7 +1,7 @@
 // Oyna'daki rekabet sahnesinin zemini (2026-12-22): figürlerin arkasında iki renge ayrılan arena (solda senin limonun,
-// sağda rakibin orkidesi), ortada çapraz ayrım çizgileri, ayaklarının altında ince halkalı platform. Işıma, patlama yok
-// (yasin 19 Ara: ayak ve hareket hep açık seçik görünmeli); hareket etmez, yalnız ölçü değişince bir kez çizilir. Tek ağ, dokusuz
-// (köşe rengi): Oyna'ya bir çizim çağrısı ekler.
+// sağda rakibin orkidesi), tavandaki sahne kulesinden inen üç ışık ve ayaklarının altında ince halkalı platform. Işıma, patlama yok
+// (yasin 19 Ara: ayak ve hareket hep açık seçik görünmeli); hareket etmez, yalnız ölçü değişince bir kez çizilir. İki ağ: köşe
+// renkli zemin ve dokulu ışıklar (k3_isik).
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -20,8 +20,7 @@ namespace BirdieSmash.Game
             // şeridin arkasında yukarı doğru sürer ve tavanda söner (RZ_TAVAN); dururken görünen kısım aynı.
             float ek = rzTepe + RZ_TAVAN, yT = rzTepe - ek; float[] ys = { yT, yT + ek * .4f, yT + ek * .75f, rzTepe + 26, yAlt - 40, yAlt }; float[] ya = { 0, .35f, .8f, 1, 1, 0 }; int SIRA = ys.Length, KOL = RZ_KOL + 1;
             // iki renkli paneller: ayrıma doğru söner
-            int kose = 2 * SIRA * (KOL + 1), ucgen = 2 * (SIRA - 1) * KOL * 6; const int CIZGI = 5; kose += CIZGI * 2 * SIRA; ucgen += CIZGI * (SIRA - 1) * 6; kose += 2 + (RZ_DILIM + 1) * 3; ucgen += RZ_DILIM * 6 + RZ_DILIM * 6;
-            kose += 2 * (IS_X + 1) * (IS_Y + IS_EK + 1); ucgen += 2 * IS_X * (IS_Y + IS_EK) * 6; kose += LAMBA_KOSE; ucgen += LAMBA_UCGEN;
+            int kose = 2 * SIRA * (KOL + 1), ucgen = 2 * (SIRA - 1) * KOL * 6; kose += 2 * SIRA; ucgen += (SIRA - 1) * 6; kose += 1 + (RZ_DILIM + 1) * 2; ucgen += RZ_DILIM * 9; kose += 3 * (1 + 2 * (IZ_DILIM + 1)); ucgen += 3 * IZ_DILIM * 9;
             var m = ctx.Allocate(kose, ucgen); ushort n = 0;
             for (int s = 0; s < 2; s++)
             {
@@ -33,12 +32,11 @@ namespace BirdieSmash.Game
                 }
                 for (int j = 0; j < SIRA - 1; j++) for (int i = 0; i < KOL; i++) Dortgen(m, ilk + j * (KOL + 1) + i, ilk + j * (KOL + 1) + i + 1, ilk + (j + 1) * (KOL + 1) + i + 1, ilk + (j + 1) * (KOL + 1) + i, s == 0);
             }
-            // çapraz ayrım: ortada beyaz, yanlarında iki rengin çizgisi
-            Cizgi(m, ref n, cx, cy, 0, .9f, new Color(1, 1, 1, .5f), ys, ya); Cizgi(m, ref n, cx, cy, -26, 1.3f, Alfa(RZ_LIMON, .36f), ys, ya); Cizgi(m, ref n, cx, cy, -34, 1.3f, Alfa(RZ_LIMON, .2f), ys, ya);
-            Cizgi(m, ref n, cx, cy, 26, 1.3f, Alfa(RZ_ORKIDE, .36f), ys, ya); Cizgi(m, ref n, cx, cy, 34, 1.3f, Alfa(RZ_ORKIDE, .2f), ys, ya);
-            // Sahne ışığı (2026-12-23, yasin: "Top böyle ışıklandırmayla odakta olabilir"): çevre biraz kısılır, tepeden tüy topa inen yumuşak huzme
-            // ve platformda bıraktığı oval. Hepsi figürlerin arkasında, köşe renginde ve durağan: patlama yok, yüzler olduğu gibi okunur.
-            Isikla(m, ref n, W, h, TaniIsikKapali ? 0 : 1, yAlt, yT);
+            // Sahne ışıkları (2026-12-23, yasin: "Top böyle ışıklandırmayla odakta olabilir"; 2026-12-25: "daha güzel bir tasarım yapalım ışık
+            // hüzmesine"): çevre biraz kısılır, kuleden üç ışık iner; senin tarafın turkuaz, rakibinki pembe, tüy topun üstü beyaz. Eski
+            // çapraz ayrım çizgileri hüzmeleri kesiyordu, kalktı. Hepsi figürlerin arkasında ve durağan: patlama yok, yüzler okunur.
+            float guc = TaniIsikKapali ? 0 : 1; ushort kis = n; for (int j = 0; j < SIRA; j++) { var c = new Color(.012f, .035f, .11f, .46f * guc * ya[j]); Kose(m, ref n, 0, ys[j], c); Kose(m, ref n, W, ys[j], c); }
+            for (int j = 0; j < SIRA - 1; j++) Dortgen(m, kis + j * 2, kis + j * 2 + 1, kis + j * 2 + 3, kis + j * 2 + 2, false);
             // platform: koyu elips ve iki renkli ince halka
             float ey = rzUst + Afis.AYAK_CIZGI * h, ex = Mathf.Min(W * .47f, h * .62f), eb = h * .05f; ushort orta = n; Kose(m, ref n, cx, ey, RZ_PLATFORM); ushort hal = n;
             for (int i = 0; i <= RZ_DILIM; i++)
@@ -46,62 +44,62 @@ namespace BirdieSmash.Game
                 float a = i / (float)RZ_DILIM * Mathf.PI * 2, c = Mathf.Cos(a), s = Mathf.Sin(a); var renk = Color.Lerp(RZ_LIMON, RZ_ORKIDE, Mathf.SmoothStep(0, 1, Mathf.Clamp01(c * 3 + .5f)));
                 Kose(m, ref n, cx + c * ex, ey + s * eb, RZ_PLATFORM); Kose(m, ref n, cx + c * (ex + 1.6f), ey + s * (eb + 1.6f), Alfa(renk, Mathf.Lerp(.8f, .4f, s)));
             }
-            // ışığın platforma düştüğü oval
-            ushort isO = n; Kose(m, ref n, cx, ey, new Color(1, .97f, .88f, TaniIsikKapali ? 0 : .2f)); ushort isH = n; for (int i = 0; i <= RZ_DILIM; i++) { float a = i / (float)RZ_DILIM * Mathf.PI * 2; Kose(m, ref n, cx + Mathf.Cos(a) * h * .34f, ey + Mathf.Sin(a) * eb * .82f, new Color(1, .97f, .88f, 0)); }
-            for (int i = 0; i < RZ_DILIM; i++) Ucgen(m, isO, isH + i, isH + i + 1);
             for (int i = 0; i < RZ_DILIM; i++)
             {
                 int k = hal + i * 2; Ucgen(m, orta, k, k + 2); Dortgen(m, k, k + 1, k + 3, k + 2, false);
             }
+            // ışıkların platformda bıraktığı izler
+            float yan = Mathf.Min(.60f * h, W / 2 - .095f * h); Iz(m, ref n, cx - ISIK_AYAK * h, ey, .21f * h, ISIK_SOL, .30f * guc); Iz(m, ref n, cx + ISIK_AYAK * h, ey, .21f * h, ISIK_SAG, .30f * guc); Iz(m, ref n, cx, ey, .29f * h, ISIK_ORTA, .30f * guc);
+            if (guc > 0) Kule(ctx, W, h, cx, ey, yan);
         }
-        const int IS_X = 28, IS_Y = 16, IS_EK = 6, LAMBA_KOSE = 4 + 4 + 2 * 13, LAMBA_UCGEN = 6 + 6 + 12 * 3 + 12 * 3; const float RZ_TAVAN = 330; public const float TOP_CIZGI = .195f;   // topun ortası, ölçek kutusunun tepesinden (h)
+        const int IZ_DILIM = 28, HZ_SATIR = 12, HZ_KOLON = 6; const float RZ_TAVAN = 330, ISIK_AYAK = .27f; public const float TOP_CIZGI = .195f;   // topun ortası, ölçek kutusunun tepesinden (h)
+        static readonly Color ISIK_SOL = new Color(.36f, .93f, 1), ISIK_SAG = new Color(1, .45f, .82f), ISIK_ORTA = new Color(.76f, .89f, 1), ISIK_SICAK = new Color(1, .91f, .70f);
+        // Platformdaki ışık izi: ortası düz, kenarı yumuşak oval.
+        static void Iz(MeshWriteData m, ref ushort n, float x, float y, float rx, Color c, float a)
+        {
+            float ry = rx * .142f; ushort o = n; Kose(m, ref n, x, y, Alfa(c, a)); ushort h1 = n;
+            for (int i = 0; i <= IZ_DILIM; i++) { float q = i / (float)IZ_DILIM * Mathf.PI * 2, cs = Mathf.Cos(q), sn = Mathf.Sin(q); Kose(m, ref n, x + cs * rx * .55f, y + sn * ry * .55f, Alfa(c, a * .86f)); Kose(m, ref n, x + cs * rx, y + sn * ry, Alfa(c, 0)); }
+            for (int i = 0; i < IZ_DILIM; i++) { int k = h1 + i * 2; Ucgen(m, o, k, k + 2); Dortgen(m, k, k + 1, k + 3, k + 2, false); }
+        }
+        // Kule ve üç ışık: tek dokudan (k3_isik, tool/gorsel/isik_kulesi.py; yer sabitleri orada) dokulu ikinci ağ. Lambalar üst şeridin
+        // arkasında, sayfa aşağı çekilince görünür. Doku yoksa ışıksız çizilir.
+        void Kule(MeshGenerationContext ctx, float W, float h, float cx, float ey, float yan)
+        {
+            var dk = K3Gorsel("k3_isik"); if (dk == null) return;
+            float yL = rzTepe - .31f * (ey - rzTepe), gv = .128f * h, olc = gv / 184f, th = 120 * olc * 1.02f, bol = 192 * olc * 1.02f, yk = yL - gv - th * .86f; int bolme = Mathf.CeilToInt((W / 2 + 4) / bol) * 2;
+            int hk = 3 * (HZ_SATIR + 1) * (HZ_KOLON + 1), hu = 3 * HZ_SATIR * HZ_KOLON * 6; var m = ctx.Allocate(hk + bolme * 4 + 3 * 8, hu + bolme * 6 + 3 * 12, dk); var uv = m.uvRegion; ushort n = 0;
+            Huzme(m, ref n, uv, cx - yan, cx - ISIK_AYAK * h, yL, ey, .020f * h, .20f * h, h, ISIK_SOL, ISIK_SOL, .74f); Huzme(m, ref n, uv, cx + yan, cx + ISIK_AYAK * h, yL, ey, .020f * h, .20f * h, h, ISIK_SAG, ISIK_SAG, .74f); Huzme(m, ref n, uv, cx, cx, yL, ey, .022f * h, .30f * h, h, ISIK_SICAK, ISIK_ORTA, .84f);
+            for (int i = 0; i < bolme; i++) { float x = cx + (i - bolme / 2) * bol; Parca(m, ref n, uv, x, yk, bol, 0, 0, th, 280, 0, 192, 120, Color.white); }
+            for (int i = 0; i < 3; i++)
+            {
+                float sx = i == 0 ? cx - yan : i == 1 ? cx + yan : cx, fx = i == 0 ? cx - ISIK_AYAK * h : i == 1 ? cx + ISIK_AYAK * h : cx, dx = fx - sx, dy = ey - yL, u = Mathf.Sqrt(dx * dx + dy * dy); dx /= u; dy /= u;
+                float en = 180 * olc, by = 200 * olc, ox = sx - dx * 184 * olc - dy * en / 2, oy = yL - dy * 184 * olc + dx * en / 2; Parca(m, ref n, uv, ox, oy, dy * en, -dx * en, dx * by, dy * by, 500, 0, 180, 200, Color.white);
+                float ce = 160 * olc * .92f, cb = 80 * olc * .92f; Parca(m, ref n, uv, sx - dy * ce / 2 - dx * cb / 2, yL + dx * ce / 2 - dy * cb / 2, dy * ce, -dx * ce, dx * cb, dy * cb, 500, 220, 160, 80, Color.Lerp(i == 0 ? ISIK_SOL : i == 1 ? ISIK_SAG : ISIK_SICAK, Color.white, .45f));
+            }
+        }
+        const float DOKU_W = 768, DOKU_H = 516;
+        static void KoseD(MeshWriteData m, ref ushort n, Rect uv, float x, float y, float px, float py, Color c) { m.SetNextVertex(new Vertex { position = new Vector3(x, y, Vertex.nearZ), tint = c, uv = new Vector2(uv.x + uv.width * px / DOKU_W, uv.y + uv.height * (1 - py / DOKU_H)) }); n++; }
+        // Dokudan bir parça: sol üst köşe (x, y), en ve boy yönleri; genişlik (ex, ey), yükseklik (bx, by).
+        static void Parca(MeshWriteData m, ref ushort n, Rect uv, float x, float y, float ex, float ey, float bx, float by, float px, float py, float pw, float ph, Color c)
+        {
+            int k = n; KoseD(m, ref n, uv, x, y, px, py, c); KoseD(m, ref n, uv, x + ex, y + ey, px + pw, py, c); KoseD(m, ref n, uv, x + ex + bx, y + ey + by, px + pw, py + ph, c); KoseD(m, ref n, uv, x + bx, y + by, px, py + ph, c); Dortgen(m, k, k + 1, k + 2, k + 3, false);
+        }
+        // Hüzme: kaynaktan (sx, yL) zemindeki ize (fx, ey) açılan yamuk; alt kenarı izin ovaline uyar.
+        static void Huzme(MeshWriteData m, ref ushort n, Rect uv, float sx, float fx, float yL, float ey, float w0, float w1, float h, Color ust, Color alt, float a)
+        {
+            int k = n;
+            for (int j = 0; j <= HZ_SATIR; j++) for (int i = 0; i <= HZ_KOLON; i++)
+            {
+                float v = j / (float)HZ_SATIR, u = i / (float)HZ_KOLON * 2 - 1, kv = v * (1 + .045f * h * Mathf.Sqrt(Mathf.Max(0, 1 - u * u)) / Mathf.Max(1, ey - yL));
+                KoseD(m, ref n, uv, Mathf.LerpUnclamped(sx, fx, kv) + u * Mathf.LerpUnclamped(w0, w1, kv), Mathf.LerpUnclamped(yL, ey, kv), 1 + (u + 1) * 127, 1 + v * (DOKU_H - 2), Alfa(Color.Lerp(ust, alt, Mathf.SmoothStep(0, 1, v / .3f)), a));
+            }
+            int g = HZ_KOLON + 1; for (int j = 0; j < HZ_SATIR; j++) for (int i = 0; i < HZ_KOLON; i++) Dortgen(m, k + j * g + i, k + j * g + i + 1, k + (j + 1) * g + i + 1, k + (j + 1) * g + i, false);
+        }
         public static bool TaniIsikKapali;   // ekran turu: ışığın payı için kapatılır
-        void Isikla(MeshWriteData m, ref ushort n, float W, float h, float guc, float yAlt, float yT)
-        {
-            float cx = W / 2, ty = rzUst + TOP_CIZGI * h, ey = rzUst + Afis.AYAK_CIZGI * h, y0 = rzTepe, y1 = yAlt;
-            // Huzmenin iki kenarı yukarı doğru uzatılınca tavanda bir noktada buluşur: lamba orada asılı. Üst şeridin arkasında, sayfa çekilince görünür.
-            float yL = y0 - .085f / .275f * (ey - y0); float[] yk = { yT, Mathf.Lerp(yT, yL, .5f), yL - 1, yL, Mathf.Lerp(yL, y0, .33f), Mathf.Lerp(yL, y0, .66f) };
-            for (int kat = 0; kat < 2; kat++)
-            {
-                ushort ilk = n;
-                for (int j = 0; j <= IS_Y + IS_EK; j++) for (int i = 0; i <= IS_X; i++)
-                {
-                    float y = j < IS_EK ? yk[j] : Mathf.Lerp(y0, y1, (j - IS_EK) / (float)IS_Y);
-                    // huzme: tepede dar, aşağı doğru açılır ve söner
-                    float tu = Mathf.Min(1, (y - y0) / Mathf.Max(1, ey - y0)), t = Mathf.Max(0, tu), en = h * Mathf.Max(.012f, Mathf.LerpUnclamped(.085f, .36f, tu));
-                    // Kolonlar huzmeyle birlikte açılır: ortadaki dokuzar kolon huzmenin içinde, gerisi kenara kadar. Işığın kenarı tepede de düz kalır.
-                    int k = i - IS_X / 2, ka = k < 0 ? -k : k; float ic = Mathf.Min(en, W * .46f), x = cx + (k < 0 ? -1 : 1) * (ka <= 9 ? ic * ka / 9f : Mathf.Lerp(ic, W / 2, Mathf.Pow((ka - 9) / (IS_X / 2 - 9f), 1.3f)));
-                    float d = Mathf.Abs(x - cx) / en, huz = y < yL - .5f ? 0 : 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((d - .42f) / .58f));
-                    float r2 = ((x - cx) * (x - cx) + (y - ty) * (y - ty)) / (h * h), top = Mathf.Exp(-r2 / (.115f * .115f)), sonu = 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((y - y1 + 34) / 34)), bas = kat == 1 ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((y - yT) / Mathf.Max(1, (y0 - yT) * .9f)));
-                    if (kat == 0) Kose(m, ref n, x, y, new Color(.015f, .045f, .14f, .52f * guc * (1 - Mathf.Clamp01(huz * Mathf.Lerp(1, .7f, t) + top)) * sonu * bas));
-                    else Kose(m, ref n, x, y, new Color(1, .97f, .88f, guc * (.27f * huz * Mathf.Lerp(1, .34f, Mathf.Pow(t, .7f)) + .04f * top) * sonu * bas));
-                }
-                for (int j = 0; j < IS_Y + IS_EK; j++) for (int i = 0; i < IS_X; i++) Dortgen(m, ilk + j * (IS_X + 1) + i, ilk + j * (IS_X + 1) + i + 1, ilk + (j + 1) * (IS_X + 1) + i + 1, ilk + (j + 1) * (IS_X + 1) + i, false);
-            }
-            Lamba(m, ref n, cx, yL, h / 300f, guc);
-        }
-        // Tavandan sarkan küçük sahne lambası: askı, gövde, altında ışıklı cam.
-        static void Lamba(MeshWriteData m, ref ushort n, float cx, float y, float s, float guc)
-        {
-            Color govde = new Color(.035f, .075f, .17f, 1), kenar = new Color(.09f, .17f, .34f, 1), cam = new Color(1, .97f, .88f, .95f * guc);
-            ushort a = n; Kose(m, ref n, cx - .9f * s, y - 64 * s, Alfa(kenar, 0)); Kose(m, ref n, cx + .9f * s, y - 64 * s, Alfa(kenar, 0)); Kose(m, ref n, cx + .9f * s, y - 11 * s, kenar); Kose(m, ref n, cx - .9f * s, y - 11 * s, kenar); Dortgen(m, a, a + 1, a + 2, a + 3, false);
-            ushort g = n; Kose(m, ref n, cx - 5 * s, y - 13 * s, kenar); Kose(m, ref n, cx + 5 * s, y - 13 * s, kenar); Kose(m, ref n, cx + 9 * s, y, govde); Kose(m, ref n, cx - 9 * s, y, govde); Dortgen(m, g, g + 1, g + 2, g + 3, false);
-            for (int k = 0; k < 2; k++)   // camın yumuşak çevresi, sonra cam
-            {
-                float ex = (k == 0 ? 15 : 8) * s, eb = (k == 0 ? 7 : 2.4f) * s; Color c = k == 0 ? Alfa(cam, .3f * guc) : cam; ushort o = n; Kose(m, ref n, cx, y, c); ushort hk = n;
-                for (int i = 0; i < 12; i++) { float q = i / 12f * Mathf.PI * 2; Kose(m, ref n, cx + Mathf.Cos(q) * ex, y + Mathf.Sin(q) * eb, k == 0 ? Alfa(c, 0) : c); }
-                for (int i = 0; i < 12; i++) Ucgen(m, o, hk + i, hk + (i + 1) % 12);
-            }
-        }
         float rzTepe;   // üst şeridin alt kenarı: paneller oradan başlar
         static Color Alfa(Color c, float a) { c.a = a; return c; }
         static void Kose(MeshWriteData m, ref ushort n, float x, float y, Color c) { m.SetNextVertex(new Vertex { position = new Vector3(x, y, Vertex.nearZ), tint = c }); n++; }
         static void Ucgen(MeshWriteData m, int a, int b, int c) { m.SetNextIndex((ushort)a); m.SetNextIndex((ushort)b); m.SetNextIndex((ushort)c); }
         static void Dortgen(MeshWriteData m, int a, int b, int c, int d, bool ters) { if (ters) { Ucgen(m, a, c, b); Ucgen(m, a, d, c); } else { Ucgen(m, a, b, c); Ucgen(m, a, c, d); } }
-        static void Cizgi(MeshWriteData m, ref ushort n, float cx, float cy, float kay, float yari, Color c, float[] ys, float[] ya)
-        {
-            ushort ilk = n; for (int j = 0; j < ys.Length; j++) { float x = cx + kay - (ys[j] - cy) * RZ_EGIM; var r = Alfa(c, c.a * ya[j]); Kose(m, ref n, x - yari, ys[j], r); Kose(m, ref n, x + yari, ys[j], r); }
-            for (int j = 0; j < ys.Length - 1; j++) Dortgen(m, ilk + j * 2, ilk + j * 2 + 1, ilk + j * 2 + 3, ilk + j * 2 + 2, false);
-        }
     }
 }

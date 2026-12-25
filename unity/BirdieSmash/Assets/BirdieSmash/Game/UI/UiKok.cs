@@ -1122,6 +1122,7 @@ namespace BirdieSmash.Game
             KarKur();   // yılbaşı dönemi: salonun önünde, afişin (figürlerin) arkasında hafif kar
             // 2026-12-22 rekabet sahnesi: arkadan öne iki renkli zemin (senin limonun, rakibin orkidesi), figürler.
             // 2026-12-23 (yasin): VS yazısının yerinde ağır dönen 3B tüy top; figürlerle aynı dokuda çizilir (Game/AfisTop.cs).
+            K3Gorsel("k3_isik");   // sahne ışıklarının dokusu: ağ çizilirken değil, zemin kurulurken yüklensin (RekabetZemin.Kule)
             afisZemin = new VisualElement(); afisZemin.AddToClassList("afis-zemin"); afisZemin.pickingMode = PickingMode.Ignore; afisZemin.generateVisualContent += RekabetZeminCiz; zemin.Add(afisZemin);
             afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.StretchToFill, usageHints = UsageHints.DynamicTransform }; afisImg.AddToClassList("afis"); afisZemin.usageHints = UsageHints.DynamicTransform; ayUst = float.NaN; ayKay = 0; afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
             // 2026-11-07 stüdyo incelemesi (AD3): koyu sekmelerde (Kariyer, Dolap, Atölye, Profil, tam sayfalar) dünya hiç yoktu,
