@@ -158,9 +158,9 @@ namespace BirdieSmash.Game
             // 2026-11-15 inceleme #5 (r180: "Unlocks at Lv" / "3" ikiye bölündü, seviye sağ rozette de yazıyordu): kilitliyken alt
             // satır yalnız sayım; seviye rozette bir kez. Erişim etiketi kilit cümlesini okumaya devam eder.
             string alt = kilit ? kol : kol + " · " + (eksik > 0 ? L.T("{0} Tüy kaldı", eksik) : L.T("Alabilirsin"));
-            sol.Add(Yazi(bas, 14, "kalin"));
+            { var bsl = Yazi(bas, 14, "kalin"); SozcukSigdir(bsl); sol.Add(bsl); }   // 2026-12-24 ×2 iPad: "Sıradaki:" 116>102
             if (!kilit) { var cb = Cubuk(o.fiyat > 0 ? Mathf.Clamp01(gr.eko.tuy / (float)o.fiyat) : 1, ALTIN, 5); cb.AddToClassList("sv-hedef-cubuk"); sol.Add(cb); }
-            sol.Add(Yazi(alt, 12, "soluk"));
+            { var asl = Yazi(alt, 12, "soluk"); SozcukSigdir(asl); sol.Add(asl); }
             var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; d.Add(sag);
             sag.Add(Ikon(kilit ? Ikonlar.Kilit : Ikonlar.Tuy, 16, kilit ? SOLUK : ALTIN)); sag.Add(Yazi(kilit ? L.T("Sv {0}", o.sv) : Sayi(o.fiyat), 16, "rakam"));
             string sk = kat, sid = o.id;

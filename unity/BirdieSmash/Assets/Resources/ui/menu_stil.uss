@@ -2145,6 +2145,8 @@
 /* r1072: seviye bloğu yazısından dar olmaz (Danca "Niv. 27" 54>46); büyük yazıda Profil'in üç sayısı sığmazsa alt satıra iner;
    Dolap kartlarında yazılar dikeyde ezilmez, kart uzar */
 .ust-sv { flex-shrink: 0; }
-.buyuk-yazi .uc-sayi { flex-wrap: wrap; }
-.buyuk-yazi .uc-sayi-oge { flex-basis: auto; min-width: 30%; margin-bottom: 6px; }
+.buyuk-yazi .uc-sayi { flex-direction: column; flex-wrap: nowrap; }
+.buyuk-yazi .uc-sayi-oge { margin: 3px 0; flex-basis: auto; flex-grow: 0; flex-shrink: 0; min-width: 0; }
+.buyuk-yazi .cip--sar { height: auto; }
+.buyuk-yazi .cip--sar .dugme-yazi { flex-shrink: 0; }
 .buyuk-yazi .koz-kart > .unity-label, .buyuk-yazi .koz-kart > .rakip-satir { flex-shrink: 0; }
