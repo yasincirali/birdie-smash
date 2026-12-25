@@ -160,7 +160,7 @@ namespace BirdieSmash.Core
                 {   // rakip objektifi doldurmasın, topun ve vuranın önünde durmasın
                     float t = Ara(c.bas, c.son, i / (ORN_K - 1f)), tv, sx, sy, ox, oy; V bak; var o = c.ornek[Math.Min(c.ornek.Count - 1, En(c.ornek, t))]; Izle(k, c, t, p, o.top, out bak, out tv); float yak = (new V(rk[i].x, p.y, rk[i].z) - p).Boy; bed += .5f * Math.Max(0, 1.3f - yak);
                     float z = Izdus(p, bak, tv, k.asp, rk[i] + new V(0, 1, 0), out sx, out sy); if (z < .3f) continue; float w = .55f / z / (tv * k.asp), pay = Math.Max(0, Math.Min(1, sx + w) - Math.Max(-1, sx - w)) / 2; bed += .35f * Math.Max(0, pay - .28f);
-                    bool erken = t < k.tVurus + k.donma + .1f; float zo = Izdus(p, bak, tv, k.asp, erken ? o.ben + new V(0, 1.2f, 0) : k.top(t), out ox, out oy); if (zo > z && Math.Abs(ox - sx) < w + .06f) bed += .22f;
+                    bool erken = t < k.tVurus + k.donma + .1f; float zo = Izdus(p, bak, tv, k.asp, erken ? o.ben + new V(0, 1.2f, 0) : k.top(t), out ox, out oy); if (zo > z && Math.Abs(ox - sx) < w + .06f) bed += t > k.tDus - .08f ? .4f : .22f;   // topun yere değdiği an en önemlisi
                 }
                 if (bed < en) { en = bed; iyi = p; }
             }
