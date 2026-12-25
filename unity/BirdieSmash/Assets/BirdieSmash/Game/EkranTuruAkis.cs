@@ -10,6 +10,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using UnityEngine;
+using Unity.Profiling;
 using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
@@ -48,6 +49,8 @@ namespace BirdieSmash.Game
         IEnumerator SahneTuru(bool ek)
         {
             var hep = new[] { AK_SMAC, AK_SICRA, AK_FILE, AK_SAVUN, AK_RALLI }; akYerli = true;
+            pfK = new ProfilerRecorder[PF_AD.Length]; for (int i = 0; i < pfK.Length; i++) try { pfK[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, PF_AD[i]); } catch (System.Exception) { }
+            yield return Boyut(390, 845); akYuk = true; foreach (var o in new[] { AK_SICRA, AK_SMAC }) { ykG.Clear(); yield return AkisOlay(Es(o, "yuk_"), "yuk_" + o.ad + " 9 yuk", false); } akYuk = false; akYerli = false; yield break;
             if (!ek) foreach (bool yeni in new[] { true, false }) { Core.TekrarKurgu.Yeni = yeni; string on = yeni ? "yeni_" : "eski_"; foreach (var o in hep) { adim = "sahne " + on + o.ad; yield return AkisOlay(Es(o, on), on + o.ad + " 9 video", true); } }
             else
             {
@@ -58,6 +61,23 @@ namespace BirdieSmash.Game
                 foreach (var b in EF_BOY) { yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in hep) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); } } akBoy = null;
             }
             akYerli = false; Core.TekrarKurgu.Yeni = true;
+        }
+        bool akYuk; readonly HashSet<string> ykG = new HashSet<string>();
+        IEnumerator YukOlc(string ad) { for (int i = 0; i < 4; i++) yield return null; rap.AppendLine("yuk " + ad + " · üçgen " + pfK[0].LastValue / 1000 + "k · çizim " + pfK[2].LastValue + " · setpass " + pfK[3].LastValue); }
+        IEnumerator YukDene(string ad)
+        {
+            float s0 = SabitDt, h0 = HudDt, c0 = Time.captureDeltaTime; SabitDt = HudDt = Time.captureDeltaTime = 1e-5f; rap.AppendLine("== " + ad + " kamera " + root.cam.transform.position.ToString("F1")); yield return YukOlc("olduğu gibi");
+            var L = new List<Light>(); foreach (var l in Object.FindObjectsOfType<Light>()) if (l.enabled) L.Add(l); foreach (var l in L) rap.AppendLine("   ışık " + l.name + " " + l.type + " z " + l.transform.position.z.ToString("F1") + " güç " + l.intensity + " kip " + l.renderMode + " maske " + System.Convert.ToString(l.cullingMask, 16));
+            foreach (var l in L) if (l.name == "lamba") { l.enabled = false; yield return YukOlc("lamba z " + l.transform.position.z.ToString("F1") + " kapalı"); l.enabled = true; }
+            foreach (var l in L) if (l.name == "lamba") l.enabled = false; yield return YukOlc("üç lamba kapalı"); foreach (var l in L) l.enabled = true;
+            foreach (var l in L) if (l.name != "lamba") { l.enabled = false; yield return YukOlc(l.name + " kapalı"); l.enabled = true; }
+            { var m0 = new List<int>(); foreach (var l in L) { m0.Add(l.cullingMask); if (l.name == "lamba") l.cullingMask = ~(1 << 29); } yield return YukOlc("katmansız (eski maske)"); for (int i = 0; i < L.Count; i++) L[i].cullingMask = m0[i]; }
+            { var g0 = QualitySettings.shadows; QualitySettings.shadows = ShadowQuality.Disable; yield return YukOlc("gölge kapalı"); QualitySettings.shadows = g0; }
+            { int g0 = QualitySettings.shadowCascades; QualitySettings.shadowCascades = 1; yield return YukOlc("kaskat " + g0 + " → 1"); QualitySettings.shadowCascades = 2; yield return YukOlc("kaskat 2"); QualitySettings.shadowCascades = g0; }
+            { float d0 = QualitySettings.shadowDistance; QualitySettings.shadowDistance = 14; yield return YukOlc("gölge menzili " + d0.ToString("F1") + " → 14"); QualitySettings.shadowDistance = d0; }
+            var gr = new Dictionary<string, List<Renderer>>(); foreach (var r in Object.FindObjectsOfType<Renderer>()) { if (!r.enabled || r.forceRenderingOff) continue; var pv = r.GetComponentInParent<PlayerView>(); string k = pv != null ? "kişi" + pv.transform.GetSiblingIndex() : Ust(r.transform); List<Renderer> l; if (!gr.TryGetValue(k, out l)) gr[k] = l = new List<Renderer>(); l.Add(r); }
+            foreach (var k in gr) { foreach (var r in k.Value) r.forceRenderingOff = true; yield return YukOlc(k.Key + " gizli (" + k.Value.Count + "p)"); foreach (var r in k.Value) r.forceRenderingOff = false; }
+            SabitDt = s0; HudDt = h0; Time.captureDeltaTime = c0; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
         }
         static AkOlay Es(AkOlay o, string on) { return new AkOlay { ad = on + o.ad, besle = o.besle, sw = o.sw, sicra = o.sicra, son = o.son, samp = o.samp, kayip = o.kayip }; }
         // Solak, maskot ve çok boy: ayrı dallar (kisa-akisek-*).
@@ -109,7 +129,7 @@ namespace BirdieSmash.Game
                 if (o.kayip && !M.between) { M.me.x = O - 2.2f; M.me.y = N + 5.6f; M.me.tx = float.NaN; }
                 if (!o.kayip && !vurdu && M.s == top && M.icpt != null && top.t >= M.icpt.t - .004f) { vurdu = M.SwipeShot(o.sw); if (!vurdu) { rap.AppendLine(on + ": vuruş kabul edilmedi"); break; } vad = M.sonTip; }
                 if (vurdu && !M.between && !M.matchDone) { if (akYerli) { M.op.x = O - 1.7f; M.op.y = N - 3.8f; } else M.op.x = O + (M.s != null && M.s.landPred != null && M.s.landPred.x > O ? -2.2f : 2.2f); if (!akYerli) M.op.y = N - 5.4f; M.op.stun = 1; if (M.icpt != null && M.icpt.who == "op") M.icpt.leave = true; }
-                yield return null; if (akKor) HzKor(); if (akBoy != null) { string an = vurdu || o.kayip ? AkisAn() : null; if (an == null) HzKor(); else yield return Cek(akBoy + o.ad + "_" + an); } if (!o.kayip && !vurdu && top.t < I.t - .6f) { akT = Time.realtimeSinceStartupAsDouble; continue; }
+                yield return null; if (akYuk) { string yk = root.TekrarAktif ? "tekrar" + (int)(root.TekrarIlerleme * 8) : vurdu ? null : "canli"; if (yk != null && ykG.Add(yk)) yield return YukDene(o.ad + " " + yk + " " + root.TekrarTani); } if (akKor) HzKor(); if (akBoy != null) { string an = vurdu || o.kayip ? AkisAn() : null; if (an == null) HzKor(); else yield return Cek(akBoy + o.ad + "_" + an); } if (!o.kayip && !vurdu && top.t < I.t - .6f) { akT = Time.realtimeSinceStartupAsDouble; continue; }
                 if (video) yield return AkisKare(o.ad); AkisSatir(on, M);
                 if (o.son) { if (root.ekran == Ekran.Bitti && ++kart > 200) break; }
                 else { if (root.TekrarAktif) basladi = true; else if (basladi && ++sonra > 50) break; if (!basladi && M.s != null && M.s != top && n > 500) break; }
