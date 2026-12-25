@@ -20,6 +20,9 @@ namespace BirdieSmash.Game
             // 2026-12-24 yeni isteğe bağlı reklam yerleri (Game/UI/ReklamYerleri.cs): Dükkân "Bedava Tüy", "Eksiği tamamla", seviye ve set katlama
             {"Bedava Tüy","Free Feathers"},{"Kısa bir reklam izle, cüzdanına +{0} Tüy gelir. Günde {1} kez.","Watch a short ad and get +{0} Feathers. Up to {1} times a day."},{"İzle · +{0}","Watch · +{0}"},
             {"Eksiği tamamla","Fill the gap"},{"Hedefe yaklaş","Get closer to your goal"},{"Reklam izle, +{0} Tüy","Watch an ad, +{0} Feathers"},{"Sv {0} ödülünü katla","Double your Lv {0} reward"},{"Ödülü katla","Double the reward"},
+            // 2026-12-24 uygunsuz reklamı bildirme (Apple 2.5.18; Game/UI/AyarlarEkran.cs ReklamBildir): satır, kopyalama notu ve hazır e-posta
+            {"Uygunsuz reklamı bildir","Report an inappropriate ad"},{"Adres kopyalandı: {0}","Address copied: {0}"},{"Uygunsuz reklam bildirimi","Inappropriate ad report"},
+            {"Uygunsuz bir reklam gördüm.","I saw an inappropriate ad."},{"Reklam ne gösteriyordu:","What the ad showed:"},{"Ne zaman gördüm (yaklaşık saat):","When I saw it (approximate time):"},{"Hangi ekrandaydı:","Which screen it was on:"},
             // 2026-12-22 Konsept 03 bitiş: Antrenman vuruş seçimi (AntrenmanEkran.cs)
             {"Smaç","Smash"},{"Drop","Drop"},{"Slice","Slice"},{"Clear","Clear"},
             // 2026-12-24 maç içi yazılar (Match.cs, Ogr.cs): sözlükte yoktu, İngilizce oyunda Türkçe kalıyordu
