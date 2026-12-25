@@ -54,7 +54,7 @@ namespace BirdieSmash.Game
                 bool solak0 = Ayar.solak; string m0 = Ayar.model, s0 = Ayar.saha; Ayar.solak = true; root.GorunumDegisti(); foreach (var o in hep) yield return AkisOlay(Es(o, "solak_"), "solak_" + o.ad + " 9 video", true); Ayar.solak = solak0;
                 foreach (var m in new[] { "kedi", "hamambocegi" }) if (Ayar.ModelVar(m)) { Ayar.model = m; root.ModelDegisti(); foreach (var o in new[] { AK_SICRA, AK_SMAC }) yield return AkisOlay(Es(o, m + "_"), m + "_" + o.ad + " 9 video", true); }
                 Ayar.model = m0; root.ModelDegisti(); root.GorunumDegisti();
-                foreach (var sh in new[] { "sokak", "neon" }) { Ayar.saha = sh; root.SahaDegisti(); foreach (var o in new[] { AK_SICRA, AK_SMAC }) yield return AkisOlay(Es(o, sh + "_"), sh + "_" + o.ad + " 9 video", true); } Ayar.saha = s0; root.SahaDegisti();
+                foreach (var sh in new[] { "sokak", "kulup" }) { Ayar.saha = sh; root.SahaDegisti(); foreach (var o in new[] { AK_SICRA, AK_SMAC }) yield return AkisOlay(Es(o, sh + "_"), sh + "_" + o.ad + " 9 video", true); } Ayar.saha = s0; root.SahaDegisti();
                 foreach (var b in EF_BOY) { yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in hep) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); } } akBoy = null;
             }
             akYerli = false; Core.TekrarKurgu.Yeni = true;

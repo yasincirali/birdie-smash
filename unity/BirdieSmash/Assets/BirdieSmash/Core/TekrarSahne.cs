@@ -40,7 +40,7 @@ namespace BirdieSmash.Core
                 case Tur.Smac: Kol(c1, 28 + aci, 42 + aci, 4f, 3.6f, .4f, .65f); c1.yavas = .28f; c2.sahne = Sahne.Karsi; c2.ucus = .62f; break;
                 case Tur.FileOnu: float on = k.yan == g.el ? 0 : 24;   // raketin öbür yanındaysa biraz önden: vuruş gövdenin arkasında kalmasın
                     Kol(c1, 84 - on + aci, 72 - on + aci, 3.5f, 3.2f, .35f, .6f); c1.yavas = .34f; c2.sahne = Sahne.Karsi; c2.ucus = .62f; break;
-                default: Kol(c1, savunma ? 128 : 118, 152, 3.4f, 3.3f, savunma ? .4f : .9f, 1.35f); c1.yavas = .42f; c2.sahne = Sahne.Kovala; c2.ucus = 1.05f; c2.tepe = 1.5f; once = savunma ? .5f : .4f; break;
+                default: Kol(c1, 84, 148, 3.4f, 3.3f, savunma ? .4f : .9f, 1.35f); c1.yavas = .42f; c2.sahne = Sahne.Kovala; c2.ucus = 1.05f; c2.tepe = 1.5f; once = savunma ? .5f : .4f; break;
             }
             bool tek = c2.sahne == Sahne.Kovala; c2.devam = tek; c1.bas = Math.Max(g.ilk, tV - once); c1.son = tek ? tC : tC + .16f; if (c1.don > 0) { c1.son = tV + Math.Max(k.donma, .02f); }
             c2.bas = tek ? c1.son : tV - BINDIRME; c2.son = Math.Max(Math.Min(k.tDus + SONRA + .04f, g.son), k.tDus + .1f);
