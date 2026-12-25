@@ -54,7 +54,7 @@ namespace BirdieSmash.Core
             public V kay; public V yon0, yon1; public float tv0, tv1;   // çözülen kadraj (Coz)
             public float cevir = .85f; public bool bensiz; public List<Ornek> ornek;   // çevirmenin uçuşa oranı; vinçte düşüş kadrajı bensiz (Yarim: vuran kenarda yarım kalmasın)
             // sinematik sahneler (TekrarSahne.cs)
-            public Sahne sahne; public bool devam; public float a0, a1, r0, r1, y0, y1, don, yavas = .3f, ucus = .8f, tepe, inis; public float[] saat, tvT; public V[] yonT; public V k2, k3;   // devam: önceki çekimden kesmesiz sürer
+            public Sahne sahne; public bool devam, dip; public float a0, a1, r0, r1, y0, y1, don, yavas = .3f, ucus = .8f, tepe, inis; public float[] saat, tvT; public V[] yonT; public V k2, k3;   // devam: önceki çekimden kesmesiz sürer
             public float sure, hizCarp = 1;              // ekrandaki süre (sn, hızlar uygulanmış); süre tavanı için çarpan
         }
         public class Girdi

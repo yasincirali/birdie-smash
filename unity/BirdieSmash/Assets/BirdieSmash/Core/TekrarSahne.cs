@@ -116,7 +116,7 @@ namespace BirdieSmash.Core
             V yon, e0; float tv; KolKamera(k, c1, c1.son, out e0, out yon, out tv); V b = k.ben(c1.son), h = new V(k.dus.x - b.x, 0, k.dus.z - b.z).Birim; float az0 = c.tepe > 1 ? 3f : 2.4f, geri = Math.Max(az0, Math.Min(5f, (new V(k.dus.x - e0.x, 0, k.dus.z - e0.z)).Boy - 8f));
             // İniş yeri: rakibin içinden geçmez, rakip objektifi doldurmaz, topla kameranın arasında durmaz. Gerekirse yana, geriye, yukarı kayar.
             V sag = new V(h.z, 0, -h.x), yerD = new V(k.dus.x, 0, k.dus.z), e1 = yerD - h * geri; float iyi = 99; var secilen = e1; c.k0 = e0; c.yon0 = yon; c.tv0 = tv; c.inis = Ekran(c, k.tDus);
-            V rD = k.rakip(k.tDus); bool dip = k.dus.z < 2.6f; if (dip) { V d = yerD - new V(rD.x, 0, rD.z); d = d.Boy > .5f && d.z < -.2f * d.Boy ? d.Birim : new V(0, 0, -1); h = (d * -1 + h).Birim; sag = new V(h.z, 0, -h.x); }   // file dibine düşen top: rakip topun ardında, kareye girer
+            V rD = k.rakip(k.tDus); bool dip = c.dip = k.dus.z < 2.6f; if (dip) { V d = yerD - new V(rD.x, 0, rD.z); d = d.Boy > .5f && d.z < -.2f * d.Boy ? d.Birim : new V(0, 0, -1); h = (d * -1 + h).Birim; sag = new V(h.z, 0, -h.x); }   // file dibine düşen top: rakip topun ardında, kareye girer
             foreach (float m in new[] { 1f, 1.3f, 1.6f, .8f, .65f, .5f, .35f }) foreach (float yk in new[] { 0f, .6f, 1.1f }) foreach (float q in KOVALA_YAN)
             {
                 V a = yerD - h * (geri * m) + sag * q; if (Math.Abs(a.x) > 2.95f || Math.Abs(a.z) < .4f) continue; a.y = InisY(c, a.z) + yk; float bed = Math.Abs(q) * .07f + (m < 1 ? dip ? 0 : .5f * (1 - m) : (m - 1) * .5f) + yk * (dip ? .5f : .15f);
@@ -152,7 +152,7 @@ namespace BirdieSmash.Core
         static void KovalaKamera(Kurgu k, Cekim c, float t, out V p, out V yon, out float tv)
         {
             float s = Ekran(c, t), u = Math.Min(1, s / Math.Max(.1f, c.inis)), w = Yamuk(u); p = Yol(c.k0, c.k1, c.k2, c.k3, w) + (c.k3 - c.k2).Birim * (.12f * Math.Max(0, s - c.inis));
-            V hed = Ortalama(k.top, t, c), y = (hed - p).Birim; float g = Yum(s / (c.tepe > 1 ? .34f : .24f)), h = Yum((u - .55f) / .45f); yon = V.Ara(V.Ara(c.yon0, y, g).Birim, c.yon1, h).Birim;
+            V hed = Ortalama(k.top, t, c), y = (hed - p).Birim; float g = Yum(s / (c.tepe > 1 ? .34f : .24f)), h = c.dip ? Yum((u - .4f) / .45f) : Yum((u - .55f) / .45f); yon = V.Ara(V.Ara(c.yon0, y, g).Birim, c.yon1, h).Birim;
             tv = Ara(Ara(c.tv0, .56f, Yum(u / .4f)), c.tv1, h);   // uçarken geniş açı (hız hissi), inerken toplar
             // top kadrajdan çıkmaz
             V d = yon, r = V.Capraz(new V(0, 1, 0), d).Birim, up = V.Capraz(d, r); V tp = k.top(t) - p; float z = V.Ic(tp, d); if (z > .3f) { float xs = .78f * tv * k.asp, ys = Ara(.7f, .82f, h) * tv, x = V.Ic(tp, r) / z, yv = V.Ic(tp, up) / z, ex = x > xs ? x - xs : x < -xs ? x + xs : 0, ey = yv > ys ? yv - ys : yv < -ys ? yv + ys : 0; yon = (d + r * (ex * g) + up * (ey * g)).Birim; }
