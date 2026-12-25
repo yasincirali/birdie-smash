@@ -95,6 +95,18 @@ namespace BirdieSmash.Game
             }
             Destroy(kok); Hz("urun_sayisi", n, "adet"); Hz("urun_kurulum_ort", kurTop / System.Math.Max(1, n), "ms"); Hz("urun_kurulum_en", kurEn, "ms"); kur2.Sort(); Hz("urun_yukleme_ort", yukTop / System.Math.Max(1, n), "ms"); Hz("urun_kurulum_ikinci", kur2.Count > 0 ? kur2[kur2.Count / 2] : 0, "ms"); kurL.Sort((a, b) => b.Key.CompareTo(a.Key)); string yv = ""; for (int i = 0; i < 8 && i < kurL.Count; i++) yv += " " + kurL[i].Value + "=" + kurL[i].Key.ToString("0"); rap.AppendLine("hiz_bilgi en yavaş kurulan ürünler (ms, ilk kez)" + yv); yield return Resources.UnloadUnusedAssets();
         }
+        // GEÇİCİ ÖLÇÜM (ana sürüme girmez): kupa vitrini Kariyer'den sekiz kez art arda açılır; en uzun kare ve kaçıncı kare olduğu.
+        IEnumerator HzKupa()
+        {
+            var ui = root.ui;
+            for (int t = 0; t < 8; t++)
+            {
+                ui.SekmeAc(Sekme.Kariyer); yield return Bekle(15); float son = Time.realtimeSinceStartup, en = 0, top = 0; int nK = 0; int g = System.GC.CollectionCount(0); ui.KupaVitrinAc();
+                for (int i = 0; i < 25; i++) { yield return null; float a = Time.realtimeSinceStartup, d = (a - son) * 1000; if (d > en) { en = d; nK = i; } top += d; son = a; }
+                rap.AppendLine("hiz_bilgi kupa " + t + " en uzun " + en.ToString("F0") + " ms (kare " + nK + ") · ortalama " + (top / 25).ToString("F0") + " ms · GC " + (System.GC.CollectionCount(0) - g) + ""); ui.Geri(); yield return Bekle(5);
+            }
+            HzYaz();
+        }
         IEnumerator HzSayfalar(string on)
         {
             var ui = root.ui; var l = new List<KeyValuePair<string, System.Action>> {
@@ -149,7 +161,7 @@ namespace BirdieSmash.Game
             // Rakip tohumu cihazda rastgele üretilir: r728'de insan, r729'da maskot geldi, ralli ve Oyna üçgenleri karşılaştırılamadı. Sabit: ilk insan rakip.
             int rt0 = Rakipler.Tohum; for (int t = 1; t < 300; t++) { Rakipler.Tohum = t; var rk = PlayerView.Rakip(Match.KariyerRakip(Ayar.ilerleme.Siradaki()), Color.white); if (rk != null && rk.model == null) { rap.AppendLine("hiz_bilgi rakip tohumu " + t + " tip " + rk.tip + " saç " + rk.sacModel + " şapka " + rk.sapka + " sırt " + rk.sirt); break; } }
             root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return PfSure(12); yield return HzBellek("menu");
-            adim = "sayfalar"; yield return HzSayfalar("ilk"); yield return PfSure(4); yield return HzSayfalar("ikinci"); yield return PfSure(6); adim = "oyna";
+            adim = "sayfalar"; yield return HzSayfalar("ilk"); yield return PfSure(4); yield return HzSayfalar("ikinci"); yield return PfSure(6); yield return HzKupa(); adim = "oyna";
             // Sahne dizisi rastgele ve saate bağlı: aynı kod koşudan koşuya 521 ile 534 bin arasında okunuyordu (r783, r792, r801). Tohum ve adım sabitlenir, 40 saniyelik sahne ortalanır.
             root.ui.SekmeAc(Sekme.Soyunma); yield return Bekle(5); root.ui.SekmeAc(Sekme.Oyna); yield return Bekle(5); { var af = root.afis; if (af != null) af.TaniDt = .2f; Random.InitState(4242); yield return HzOlc("oyna", 200); if (af != null) af.TaniDt = -1; } yield return HzYerlesim();
             adim = "ralli"; Ayar.kariyerModu = true; GameRoot.TurTohum = 4242; Random.InitState(4242); SabitDt = .05f; Ayar.target = 21; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(60); yield return HzOlc("ralli", 90); Hz("olcek.ralli", HzOlcek(), "ms"); yield return Cek("hiz_ralli"); yield return HzBellek("ralli"); botAcik = false; root.AnaMenu(); SabitDt = 0; yield return Bekle(5);
