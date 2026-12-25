@@ -1,60 +1,73 @@
-# Oyna'nın gizli UFO'su (2026-12-25, yasin: "Aşağı çektikçe gizli bir ufodan geldiği gözükse"): Resources/ui/k3_ufo.png, 960×408.
-# Küçük bir ışın yürütücü: dönel gövde (disk, göbek, kenar halkası), cam kubbe ve içinde bakan küçük uzaylı; hafif aşağıdan bakılır.
-# Işık yuvalarının yeri RekabetZemin.cs'deki UFO_* sabitleriyle aynı olmalı.   python3 tool/gorsel/ufo_uret.py [çıktı]
+# Oyna'nın gizli UFO'su: Resources/ui/k3_ufo.png, 960×432 (2026-12-25, yasin: "Aşağı çektikçe gizli bir ufodan geldiği gözükse";
+# ikinci tasarım: "ufo tasarımı daha profesyonel ve göz alıcı olmalı, odak topta olmalı").
+# Küçük bir ışın yürütücü: dönel gövde (yarıçapa göre alt ve üst kesit), koyu metal ve stüdyo yansıması. Alt yüz ortadaki büyük ışığa
+# toplanır: ışık camı, çevresinde ışınsal kanatlar, iki ince neon halka, kenarda ışık şeridi. Füme kubbede bakan küçük bir silüet.
+# Işık yuvalarının yeri RekabetZemin.cs'deki UFO_* sabitleriyle aynı olmalı.   python3 tool/gorsel/ufo_uret.py [çıktı] [örnek 1-4]
 import os,sys,numpy as np
 from PIL import Image
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../unity/BirdieSmash/Assets/Resources/ui/')
-W,H,SS=960,408,2
-w,h=W*SS,H*SS; EN=1.02; px=2*EN/w                      # görüş yarı eni (birim: gövde yarıçapı 1)
-X,Y=np.meshgrid((np.arange(w)+.5)*px-EN,-(np.arange(h)+.5)*px); Y=Y+.53
-PITCH=np.radians(17); c,s=np.cos(PITCH),np.sin(PITCH)
-# kamera aşağıdan yukarı bakar (dik izdüşüm): yön d, sağ r, yukarı u
-d=np.array([0,s,c],np.float32); up=np.array([0,c,-s],np.float32)
-O=(X[...,None]*np.array([1,0,0],np.float32)+Y[...,None]*up-3*d).astype(np.float32)
-ln=lambda *a:np.sqrt(sum(q*q for q in a))
-def elip(r,y,a,b,y0): k0=ln(r/a,(y-y0)/b); k1=ln(r/a**2,(y-y0)/b**2); return k0*(k0-1)/np.maximum(k1,1e-6)
-def smin(a,b,k): q=np.clip(.5+.5*(b-a)/k,0,1); return b*(1-q)+a*q-k*q*(1-q)
-def govde(p):
-    r=ln(p[...,0],p[...,2]); y=p[...,1]
-    disk=elip(r,y,1.0,.135,0); gob=elip(r,y,.60,.215,-.035); ust=elip(r,y,.52,.20,.05); f=smin(smin(disk,gob,.07),ust,.06)
-    halka=ln(r-.965,y)-.040; oluk=ln(r-.865,y+.062)-.012; f=np.maximum(f,-oluk); yuva=ln(r-.375,y+.235)-.02; f=np.maximum(f,-yuva); return np.minimum(f,halka)
-def kubbe(p): return ln(p[...,0],(p[...,1]-.17)*.98,p[...,2])-.335
+W,H=960,432; SS=int(sys.argv[2]) if len(sys.argv)>2 else 3; EN=1.02; TEPE=.522; PITCH=np.radians(18)
+f32=np.float32; C=lambda *v:np.array(v,f32); nm=lambda v:np.array(v,f32)/np.linalg.norm(v); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); ln=lambda *a:np.sqrt(sum(q*q for q in a))
+c,s=np.cos(PITCH),np.sin(PITCH); d=C(0,s,c); up=C(0,c,-s)
+TUR,PEM,SIC=C(.30,.90,1),C(1,.40,.80),C(1,.95,.84)
+AR=[0,.185,.195,.225,.235,.455,.47,.525,.54,.79,.80,.835,.845,.955,.985,1.0,1.2]; AY=[-.232,-.232,-.246,-.246,-.222,-.186,-.206,-.200,-.176,-.108,-.096,-.092,-.100,-.048,-.030,-.004,.05]
+UR=[0,.40,.415,.455,.47,.60,.61,.82,.83,.955,.985,1.0,1.2]; UY=[.150,.150,.165,.165,.130,.108,.096,.062,.050,.028,.018,.004,-.05]
+g_=np.linspace(0,1.2,2401); yum=lambda x,y:np.convolve(np.pad(np.interp(g_,x,y),6,'edge'),np.ones(13)/13,'valid').astype(f32); AT,UT=yum(AR,AY),yum(UR,UY)
+def oku(T,r): q=np.clip(r*2000,0,2399.5); i=q.astype(np.int32); f=q-i; return T[i]*(1-f)+T[i+1]*f
+def govde(p): r=ln(p[...,0],p[...,2]); y=p[...,1]; return np.maximum(np.maximum(y-oku(UT,r),oku(AT,r)-y),r-1.0)
+def kubbe(p): return (ln(p[...,0]/.375,(p[...,1]-.150)/.370,p[...,2]/.375)-1)*.36
 def uzay(p):
-    x,y,z=p[...,0],p[...,1],p[...,2]; bas=(ln(x/.150,(y-.355)/.118,z/.125)-1)*.118; cene=(ln(x/.085,(y-.282)/.085,z/.085)-1)*.085; f=smin(bas,cene,.05)
-    for t in(-1,1): a=np.clip((y-.44)/.055,0,1); f=np.minimum(f,ln(x-t*(.06+.035*a),y-.44-.055*a,z)-.009); f=np.minimum(f,ln(x-t*.095,y-.497,z)-.021)
-    return f
-def yur(f,o,n=70,m=6.0):
-    t=np.zeros(o.shape[:-1],np.float32); ac=np.ones(t.shape,bool)
-    for _ in range(n): v=f(o+t[...,None]*d); t=np.where(ac,t+v*.9,t); ac&=(np.abs(v)>4e-4)&(t<m)
-    return t,(t<m)&(np.abs(f(o+t[...,None]*d))<4e-3)
-def nor(f,p,e=1.5e-3):
-    g=np.stack([f(p+np.array(v,np.float32)*e)-f(p-np.array(v,np.float32)*e) for v in((1,0,0),(0,1,0),(0,0,1))],-1); return g/np.maximum(np.linalg.norm(g,axis=-1,keepdims=True),1e-6)
-sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); nm=lambda v:np.array(v,np.float32)/np.linalg.norm(v)
-C=lambda *v:np.array(v,np.float32)
-TUR,PEM,SIC=C(.36,.93,1),C(1,.45,.82),C(1,.91,.70)
-t,var=yur(govde,O); p=O+t[...,None]*d; N=nor(govde,p); r=ln(p[...,0],p[...,2]); a=np.arctan2(p[...,2],p[...,0]); y=p[...,1]
-taban=np.where((y<-.01)[...,None],C(.075,.115,.25),C(.13,.20,.40)); hal=(np.abs(r-.965)<.055)&(np.abs(y)<.045); taban=np.where(hal[...,None],C(.20,.30,.56),taban)
-cizgi=(1-sm(.004,.011,np.abs(np.sin(a*8))*r/8))*(r>.63)*(r<.92); taban=taban*(1-.55*cizgi[...,None]); taban=taban*(1-.5*((np.abs(r-.865)<.016)&(y<0))[...,None])
-kup=nm((-.35,.85,-.45)); dol=np.clip(N@kup,0,1); alt=np.clip(-N[...,1],0,1); V=-d; H_=nm(kup+V); par=np.clip(N@H_,0,1)**60; ken=(1-np.clip(N@V,0,1))**3
-sol=np.clip(N@nm((-1,-.2,-.25)),0,1); sag=np.clip(N@nm((1,-.2,-.25)),0,1)
-renk=taban*(.34+.95*dol[...,None])+par[...,None]*.40+ken[...,None]*C(.16,.30,.62)*.75+taban*alt[...,None]*.35+sol[...,None]*TUR*.13+sag[...,None]*PEM*.13
-# kenardaki küçük ışıklar: iki rengin arasında geçer
-K=20; k=np.round(a/(2*np.pi/K)); ak=k*2*np.pi/K; uz=ln((a-ak)*.98,(y)*1.0); am=(r>.95)
-bx=np.cos(ak)[...,None]; br=TUR*(1-sm(-.7,.7,bx))+PEM*sm(-.7,.7,bx); bl=(1-sm(.017,.025,uz))*am; ha=np.exp(-(uz/.05)**2)*am*.40; renk=renk*(1-bl[...,None])+(br*.75+.30)*bl[...,None]+br*ha[...,None]
-A=var.astype(np.float32); renk=renk*var[...,None]
-# ana ışık yuvaları: göbekte beyaz, iki yanda renkli
-for x0,rr,cc,y0 in((0,.17,SIC,None),(-.66,.095,TUR,None),(.66,.095,PEM,None)):
-    q=ln(p[...,0]-x0,p[...,2]+(.0 if x0==0 else .16)); al=(y<-.02)&var; cer=(1-sm(rr*1.22,rr*1.30,q))*al; ic=(1-sm(rr*.93,rr,q))*al; par2=np.exp(-(q/(rr*1.9))**2)*al*.45
-    renk=renk+cc*par2[...,None]; renk=renk*(1-cer[...,None])+C(.05,.08,.18)*cer[...,None]; renk=renk*(1-ic[...,None])+(cc*.45+.55)*ic[...,None]
-    if al.any(): m=ic>.5; print('yuva',x0,'yer',X[m].mean(),round(.53-(np.where(m)[0].mean()+.5)/SS*2*EN/W,4),'yarı en',round(np.ptp(np.where(m)[1])/SS*EN/W,4),'boy',np.ptp(np.where(m)[0])/SS)
-# kubbe ve uzaylı (gövdenin arkasında kalan kısmı görünmez)
-tk,vk=yur(kubbe,O); vk&=(tk<t)|~var; tu,vu=yur(uzay,O); pu=O+tu[...,None]*d; Nu=nor(uzay,pu); vu&=(tu<np.where(var,t,9)); Nk=nor(kubbe,O+tk[...,None]*d)
-ye=C(.42,.86,.46)*(.38+.80*np.clip(Nu@nm((-.4,.7,-.6)),0,1))[...,None]+C(.4,.9,1)*((1-np.clip(Nu@V,0,1))**3)[...,None]*.5
-for g in(-1,1):
-    ex,ey=(pu[...,0]-g*.066),(pu[...,1]-.338); ro=g*.42; e1=ex*np.cos(ro)+ey*np.sin(ro); e2=-ex*np.sin(ro)+ey*np.cos(ro); q=ln(e1/.050,e2/.036); goz=(1-sm(.92,1.02,q))*(pu[...,2]<0); ye=ye*(1-goz[...,None])+C(.02,.03,.08)*goz[...,None]
-    pr=(1-sm(.010,.014,ln(ex+.014,ey-.012)))*(pu[...,2]<0); ye=ye*(1-pr[...,None])+pr[...,None]
-gx,gy=pu[...,0],pu[...,1]-.282; gul=(1-sm(.004,.008,np.abs(gy-6*gx**2+.004)))*(np.abs(gx)<.034)*(pu[...,2]<0); ye=ye*(1-.8*gul[...,None])+C(.05,.2,.12)*.8*gul[...,None]
-ic=np.where(vu[...,None],ye,C(.10,.22,.36)*(.7+.9*np.clip((O[...,1]+3*s)*0+Y,0,1))[...,None]); ka=(1-np.clip(Nk@V,0,1))**2.2; ks=np.clip(Nk@nm(nm((-.5,.75,-.5))+V),0,1)**90
-cam=ic*.92+C(.45,.80,1)*(ka*.75)[...,None]+ks[...,None]*.9; ca=np.where(vu,1,np.clip(.55+.45*ka+ks,0,1)); kk=vk[...,None]; renk=np.where(kk,cam,renk); A=np.where(vk,ca,A)
-renk=np.clip(renk,0,1); im=np.dstack([renk*A[...,None],A]).reshape(H,SS,W,SS,4).mean((1,3)); al=im[...,3:]; rgb=np.where(al>.002,im[...,:3]/np.maximum(al,.002),np.array([.10,.16,.34]))
-Image.fromarray(np.uint8(np.clip(np.dstack([rgb,al]),0,1)*255+.5)).save(sys.argv[1] if len(sys.argv)>1 else R+'k3_ufo.png',optimize=True)
+    x,y,z=p[...,0],p[...,1],p[...,2]; k=.55+.45*np.clip((y-.30)/.11,0,1); return (ln(x/(.128*k+.006),(y-.375)/.108,z/.11)-1)*.08
+def yur(f,o,kat,n): 
+    t=np.full(o.shape[:-1],1.6,f32); ac=np.ones(t.shape,bool)
+    for _ in range(n): v=f(o+t[...,None]*d); t=np.where(ac,t+v*kat,t); ac&=(np.abs(v)>2e-4)&(t<4.6)
+    return t,(t<4.6)&(np.abs(f(o+t[...,None]*d))<3e-3)
+def nor(f,p,e=1.2e-3): g=np.stack([f(p+C(*v)*e)-f(p-C(*v)*e) for v in((1,0,0),(0,1,0),(0,0,1))],-1); return g/np.maximum(np.linalg.norm(g,axis=-1,keepdims=True),1e-6)
+def ortam(v,yum=1.):
+    x,y,z=v[...,0],v[...,1],v[...,2]; a=np.arctan2(x,-z); e=np.arcsin(np.clip(y,-1,1)); k=C(.020,.038,.095)+(C(.05,.10,.24)*np.exp(-(e/.30)**2)[...,None])
+    kut=lambda a0,e0,ga,ge,yu:(1-sm(ga,ga+yu*yum,np.abs(a-a0)))*(1-sm(ge,ge+yu*yum,np.abs(e-e0)))
+    k=k+C(.95,1.05,1.25)*kut(-.75,.62,.50,.13,.10)[...,None]+C(.55,.62,.85)*kut(.95,.50,.35,.08,.10)[...,None]          # üstte iki uzun stüdyo ışığı
+    k=k+C(.10,.55,.75)*kut(-1.55,-.10,.35,.35,.35)[...,None]*.9+C(.75,.16,.50)*kut(1.55,-.10,.35,.35,.35)[...,None]*.9   # yanlarda sahnenin iki rengi
+    return k+C(.40,.52,.78)*(sm(-.55,-1.35,e)*.55)[...,None]+C(.20,.30,.55)*np.exp(-((e+.62)/.10)**2)[...,None]*1.5          # alttan sahnenin aydınlığı
+def serit(j0,j1):
+    w=W*SS; px=2*EN/w; X,Y=np.meshgrid((np.arange(w)+.5)*px-EN,TEPE-(np.arange(j0,j1)+.5)*px); O=(X[...,None]*C(1,0,0)+Y[...,None]*up-3*d).astype(f32); V=-d
+    t,var=yur(govde,O,.62,120); p=O+t[...,None]*d; N=nor(govde,p); r=ln(p[...,0],p[...,2]); a=np.arctan2(p[...,0],-p[...,2]); y=p[...,1]; alt=y<oku((AT+UT)/2,r); aci=(a+np.pi)/(2*np.pi)
+    dal=lambda n,g:(lambda q:(1-sm(g,g*1.9,q)))(np.abs((aci*n)%1-.5)/n*2*np.pi*np.maximum(r,.05))
+    # kanatlar: ışık camının çevresinde 36 ışınsal bıçak, yönü eğik
+    kan=alt&(r>.240)&(r<.452); fz=(aci*36+r*1.6)%1; eg=(fz-.5)*1.5; tg=np.stack([np.cos(a),0*a,np.sin(a)],-1); N=np.where(kan[...,None],N+tg*eg[...,None],N); N/=np.linalg.norm(N,axis=-1,keepdims=True)
+    F0=np.where(kan[...,None],C(.62,.70,.86),C(.52,.60,.78)); pan=alt&(r>.545)&(r<.785); ton=.82+.22*((np.floor(aci*12)%2)*pan+(~pan)*.5); F0=F0*ton[...,None]
+    nv=np.clip(N@V,0,1); Rf=d-2*(N@d)[...,None]*N; fr=(1-nv)**5; renk=ortam(Rf)*(F0+(1-F0)*fr[...,None]); renk=renk+C(.050,.075,.150)*(.45+.55*np.clip(N[...,1]*.5+.5,0,1))[...,None]
+    ort=np.zeros_like(r)
+    for n_,g,m in((12,.0032,pan),(24,.0026,alt&(r>.85)&(r<.95)),(8,.003,(~alt)&(r>.62)&(r<.81))): ort=np.maximum(ort,dal(n_,g)*m)
+    for r0,g in((.79,.004),(.843,.004),(.462,.005),(.533,.004)): ort=np.maximum(ort,(1-sm(g,g*2,np.abs(r-r0)))*alt)
+    renk=renk*(1-.80*ort[...,None]); renk=renk*(1-.55*(kan*(1-sm(.0,.16,fz)))[...,None])
+    # ortadan yayılan ışık: kanatların iç kenarı aydınlanır
+    if True: q=np.clip((r-.20)/.26,0,1); renk=renk+SIC*((1-q)**2.2*alt*(r>.19)*(.35+.75*np.where(kan,fz,.6)))[...,None]*1.5
+    ri=sm(-.85,.85,p[...,0]/np.maximum(r,.01))[...,None]; iki=TUR*(1-ri)+PEM*ri
+    def neon(r0,g,k,m): 
+        global_=np.exp(-((r-r0)/(g*5.5))**2)*m*.30*k; return (1-sm(g,g*1.7,np.abs(r-r0)))*m*k,global_
+    for r0,g,k,m in((.497,.0065,1.,alt),(.898,.0050,.85,alt)):
+        ce,hl=neon(r0,g,k,m); renk=renk*(1-ce[...,None])+(iki*1.7+.30)*ce[...,None]+iki*hl[...,None]*1.7
+    # kenardaki ışık şeridi: ince, kesik
+    ke=(r>.972); dz=(aci*72)%1; led=(1-sm(.30,.36,np.abs(dz-.5)))*ke*(1-sm(.008,.012,np.abs(y+.004))); renk=renk*(1-led[...,None])+(iki*1.7+.45)*led[...,None]+iki*(ke*np.exp(-((y+.004)/.03)**2)*.22)[...,None]
+    # ışık yuvaları: ortada büyük cam, iki yanda küçük
+    ic=(1-sm(.176,.183,r))*alt; par=1-.30*sm(.10,.176,r)-.05*(np.abs(r-.125)<.004); renk=renk*(1-ic[...,None])+(SIC*3.6)*par[...,None]*ic[...,None]; ce=(1-sm(.004,.007,np.abs(r-.210)))*alt; renk=renk*(1-ce[...,None])+C(2.4,2.3,2.1)*ce[...,None]
+    for x0,cc in((-.655,TUR),(.655,PEM)):
+        q=ln(p[...,0]-x0,p[...,2]+.12); m=alt; ce=(1-sm(.068,.073,q))*m; renk=renk*(1-ce[...,None])+C(.03,.05,.12)*ce[...,None]; hk=(1-sm(.0035,.006,np.abs(q-.066)))*m; renk=renk*(1-hk[...,None])+C(.42,.52,.75)*hk[...,None]
+        i2=(1-sm(.044,.049,q))*m; renk=renk*(1-i2[...,None])+(cc*1.8+.55)*i2[...,None]+cc*(np.exp(-(q/.10)**2)*m*.16)[...,None]
+    A=var.astype(f32)
+    # füme kubbe ve silüet
+    tk,vk=yur(kubbe,O,.9,60); pk=O+tk[...,None]*d; Nk=nor(kubbe,pk); vk&=(tk<t)|~var; tu,vu=yur(uzay,O,.8,60); pu=O+tu[...,None]*d; vu&=tu<np.where(var,t,9); Nu=nor(uzay,pu)
+    icr=C(.045,.095,.20)+C(.20,.42,.70)*(np.exp(-((pk[...,1]-.30)/.09)**2)*.55)[...,None]; ye=C(.018,.050,.075)+C(.30,.95,.85)*((1-np.clip(Nu@V,0,1))**2.6*1.1)[...,None]+C(.25,.62,.55)*(np.clip(Nu@nm((-.55,.6,-.55)),0,1)**2*.20)[...,None]
+    for g in(-1,1):
+        ex,ey=pu[...,0]-g*.052,pu[...,1]-.372; ro=g*.62; e1=ex*np.cos(ro)+ey*np.sin(ro); e2=-ex*np.sin(ro)+ey*np.cos(ro); q=ln(e1/.036,e2/.0185); go=(1-sm(.90,1.05,q))*(pu[...,2]<0); ye=ye*(1-go[...,None])+C(.75,2.4,2.2)*go[...,None]+C(.3,1,.85)*(np.exp(-(q/2.0)**2)*.22)[...,None]
+    icr=np.where(vu[...,None],ye,icr); kn=np.clip(Nk@V,0,1); fk=.05+.95*(1-kn)**4; cam=icr*.88+ortam(d-2*(Nk@d)[...,None]*Nk,.6)*(fk*.95+.05)[...,None]+C(.35,.65,1)*((1-kn)**4*1.3)[...,None]+C(1,1.1,1.3)*(np.exp(-((np.arctan2(Nk[...,0],-Nk[...,2])+.62)/.30)**2)*np.exp(-((Nk[...,1]-.62)/.13)**2)*.75)[...,None]; ca=np.where(vu,1,np.clip(.80+.2*fk,0,1))
+    renk=np.where(var[...,None],renk,0); renk=np.where(vk[...,None],cam,renk); A=np.where(vk,ca,A)
+    renk=1-np.exp(-np.clip(renk,0,None)*1.25); renk=np.clip(renk*1.06,0,1); im=np.dstack([renk*A[...,None],A]); return im.reshape((j1-j0)//SS,SS,W,SS,4).mean((1,3)).astype(f32)
+if __name__=='__main__':
+    from multiprocessing import Pool
+    par=[(j*SS,min(H,j+24)*SS) for j in range(0,H,24)]
+    with Pool(4) as P: im=np.concatenate(P.starmap(serit,par))
+    al=im[...,3:]; rgb=np.where(al>.002,im[...,:3]/np.maximum(al,.002),C(.10,.16,.34)); Image.fromarray(np.uint8(np.clip(np.dstack([rgb,al]),0,1)*255+.5)).save(sys.argv[1] if len(sys.argv)>1 else R+'k3_ufo.png',optimize=True)
+    pr=lambda x,z,r: (oku(AT,np.array([r]))[0]*c-z*s)
+    print('orta y',pr(0,0,0),'yarı en',.18,'· yan y',pr(0,-.12,float(ln(.655,.12))),'x .655 yarı en .046')
