@@ -57,14 +57,14 @@ namespace BirdieSmash.Game
         long HzCop() { long m = Profiler.GetMonoUsedSizeLong(); int c = System.GC.CollectionCount(0); long v = c == copC ? System.Math.Max(0, m - copM) : 0; copM = m; copC = c; return v; }
         IEnumerator HzTekrar()
         {
-            double uc = 0, ciz = 0, pas = 0; long en = 0; int n = 0; var dt = new List<float>(); var kam = new HashSet<string>(); long copEn = 0; yield return null; yield return null; copEn = HzCop(); rap.AppendLine("hiz_bilgi tekrar skor " + root.match.sc[0] + "-" + root.match.sc[1]);
+            double uc = 0, ciz = 0, pas = 0; long en = 0; int n = 0; var dt = new List<float>(); var kam = new HashSet<string>(); var say = new System.Text.StringBuilder(); long copEn = 0; yield return null; yield return null; copEn = HzCop(); rap.AppendLine("hiz_bilgi tekrar skor " + root.match.sc[0] + "-" + root.match.sc[1]);
             while (root.TekrarAktif && n < 150)
             {
                 yield return null; if (!root.TekrarAktif) break; copEn = System.Math.Max(copEn, HzCop()); dt.Add(Time.unscaledDeltaTime * 1000); if (pfK[0].Valid) { long v = pfK[0].LastValue; uc += v; if (v > en) en = v; } if (pfK[2].Valid) ciz += pfK[2].LastValue; if (pfK[3].Valid) pas += pfK[3].LastValue; n++;
-                if (n % 5 == 1) kam.Add(root.cam.transform.position.ToString("F1"));
+                if (n % 5 == 1) kam.Add(root.cam.transform.position.ToString("F1")); if (pfK[0].Valid) say.Append(' ').Append(root.TekrarTani.Split('·')[1].Trim().Replace("çekim ", "")).Append(':').Append(pfK[0].LastValue / 1000).Append('/').Append(pfK[2].Valid ? pfK[2].LastValue : 0);
             }
             if (n == 0) yield break; dt.Sort(); Hz("tekrar.ucgen", uc / n, "adet"); Hz("tekrar.ucgen_en", en, "adet"); Hz("tekrar.cizim", ciz / n, "adet"); Hz("tekrar.setpass", pas / n, "adet"); Hz("tekrar.kare_p50", dt[n / 2], "ms"); Hz("tekrar.kare_p95", dt[Mathf.Min(n - 1, (int)(n * .95f))], "ms"); Hz("tekrar.kare_en", dt[n - 1], "ms");
-            rap.AppendLine("hiz_bilgi tekrar çöp en büyük kare " + copEn); rap.AppendLine("hiz_bilgi tekrar " + n + " kare, kameralar " + string.Join(" ", kam)); HzYaz();   // iki raporda aynı olmalı: aynı sayı, aynı kurgu
+            rap.AppendLine("hiz_bilgi tekrar çöp en büyük kare " + copEn); rap.AppendLine("hiz_bilgi tekrar kareleri (çekim yer:bin üçgen/çizim)" + say); rap.AppendLine("hiz_bilgi tekrar " + n + " kare, kameralar " + string.Join(" ", kam)); HzYaz();   // iki raporda aynı olmalı: aynı sayı, aynı kurgu
         }
         // Değişmeyen ölçü sahnesi: 64 küre, tek ışık, 512². Makinenin hızını verir; oyunun hiçbir parçası girmez.
         double HzOlcek()
