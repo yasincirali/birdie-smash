@@ -152,14 +152,15 @@ namespace BirdieSmash.Game
                 tekrarT += dt; int adim = Mathf.Clamp(Mathf.CeilToInt(dt / .004f), 1, 24); float k0 = kayitT; int cek0 = cekimNo;
                 for (int i = 0; i < adim; i++)
                 {
-                    var c = kurgu.cekim[cekimNo]; kayitT += dt / adim * TekrarKurgu.Hiz(kurgu, c, kayitT);
-                    if (kayitT >= c.son) { if (cekimNo + 1 >= kurgu.cekim.Count) { TekrarBitir(); return false; } cekimNo++; kayitT = kurgu.cekim[cekimNo].bas; }
+                    var c = kurgu.cekim[cekimNo]; kayitT = TekrarKurgu.Ilerle(kurgu, c, kayitT, dt / adim);
+                    if (kayitT >= c.son) { if (cekimNo + 1 >= kurgu.cekim.Count) { TekrarBitir(); return false; } cekimNo++; if (!kurgu.cekim[cekimNo].devam) kayitT = kurgu.cekim[cekimNo].bas; }   // süren planda artan süre yanmaz: kamera ek yerinde sekmez
                 }
                 // Efektler tekrarda da doğru anda (2026-12-24): temas ve düşüş kaydın kendi zamanından, her çekimde yeniden; saat ağır çekimin (GameRoot → fx.Tick).
-                if (cekimNo != cek0) { fx.Temizle(); tekrarFx = kayitT > kurgu.tVurus + .02f ? 1 : 0; if (kayitT > kurgu.tDus + .02f) tekrarFx = 2; }
+                bool kesme = cekimNo != cek0 && !kurgu.cekim[cekimNo].devam;   // tek planlı sahnede çekim değişir ama görüntü kesilmez: efektler sürer
+                if (kesme) { fx.Temizle(); tekrarFx = kayitT > kurgu.tVurus + .02f ? 1 : 0; if (kayitT > kurgu.tDus + .02f) tekrarFx = 2; }
                 if (tekrarFx == 0 && kayitT >= kurgu.tVurus) { tekrarFx = 1; int tn = tekrar.KokNo(shuttle.Govde); var ta = tekrar.Konum(tn, kurgu.tVurus); fx.Vurus(ta, tekrar.Konum(tn, kurgu.tVurus + kurgu.donma + .04f) - ta, tekrarAd, tekrarAd == "jump", false, false, true, false, kurgu.donma); }
                 if (tekrarFx == 1 && kayitT >= kurgu.tDus && kurgu.dus.y < .3f) { tekrarFx = 2; int tn = tekrar.KokNo(shuttle.Govde); var ta = tekrar.Konum(tn, kurgu.tDus); fx.YereDus(ta, ta - tekrar.Konum(tn, kurgu.tDus - .04f), EfektKume.Sinif(tekrarAd, false, false) >= 3, true); }
-                if (cekimNo != cek0) SirtAg.Kesme++; SirtAg.Hiz = dt > 1e-5f && cekimNo == cek0 ? Mathf.Clamp01((kayitT - k0) / dt) : 1;   // pelerin ağır çekimde gövdeyle aynı zamanda akar
+                if (kesme) SirtAg.Kesme++; SirtAg.Hiz = dt > 1e-5f && !kesme ? Mathf.Clamp01((kayitT - k0) / dt) : 1;   // pelerin ağır çekimde gövdeyle aynı zamanda akar
                 // sesler: temas yalnız ilk çekimde (ikinci çekim aynı anı yeniden gösterir), düşüş bir kez
                 if (!tekrarTemas && kayitT >= kurgu.tVurus) { tekrarTemas = true; sfx.TekrarVurus(tekrarAd); }
                 if (!tekrarDus && cekimNo > 0 && kayitT >= kurgu.tDus) { tekrarDus = true; if (kurgu.dus.y < .3f) sfx.Floor(false); }
