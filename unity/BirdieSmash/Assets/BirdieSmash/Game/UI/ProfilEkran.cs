@@ -463,7 +463,7 @@ namespace BirdieSmash.Game
             // 2026-11-23 inceleme (fikir 07:06 #1, #2): satır sonundaki 12 pt "Kazanıldı/Henüz değil" kalktı (Kariyer yıldızları 21 Kas
             // kalıbı; durum ikon şekliyle + kilitli soluklaşmayla okunuyor). Yerine kilitli ve sayılabilir başarımda "14/20": "ne kadar
             // kaldı" bir maç daha oynatır. Sayılamayanda sağ sütun boş. Erişim etiketi durumu söylemeye devam eder.
-            r.Add(Yazi(ad, 16, "esnek-yatay")); string d = L.T(var_ ? "Kazanıldı" : "Henüz değil");
+            { var adl = Yazi(ad, 16, "esnek-yatay"); SozcukSigdir(adl); r.Add(adl); } string d = L.T(var_ ? "Kazanıldı" : "Henüz değil");   // 2026-12-24 ×2 320: "Antrenmanın" 191>187
             int n, e;
             // 2026-11-28 inceleme (fikir 22:06 #1): sayının altında 3 pt limon çubuk (Clash Royale/Brawl Stars görev satırı kalıbı;
             // limon = ilerleme rengi, §8). Sayı yazısı kalır: renk tek başına anlam taşımaz. Satır yüksekliği değişmez.

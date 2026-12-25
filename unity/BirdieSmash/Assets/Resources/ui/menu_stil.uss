@@ -2142,3 +2142,9 @@
 .buyuk-yazi .k3-diger-ad { min-width: 140px; }
 .k3-prg-no { white-space: nowrap; }
 .buyuk-yazi .k3-prg-no { width: auto; min-width: 30px; margin-right: 6px; }
+/* r1072: seviye bloğu yazısından dar olmaz (Danca "Niv. 27" 54>46); büyük yazıda Profil'in üç sayısı sığmazsa alt satıra iner;
+   Dolap kartlarında yazılar dikeyde ezilmez, kart uzar */
+.ust-sv { flex-shrink: 0; }
+.buyuk-yazi .uc-sayi { flex-wrap: wrap; }
+.buyuk-yazi .uc-sayi-oge { flex-basis: auto; min-width: 30%; margin-bottom: 6px; }
+.buyuk-yazi .koz-kart > .unity-label, .buyuk-yazi .koz-kart > .rakip-satir { flex-shrink: 0; }
