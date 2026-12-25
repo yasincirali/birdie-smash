@@ -14,6 +14,10 @@ namespace BirdieSmash.Game
 {
     public partial class EkranTuru
     {
+        // 2026-12-25 (r1086 70 dk iş sınırında kesildi): menü turu ikiye bölündü. kip "menu": tr ve ms on üç boy, ×2, 3× kare, sarı tuş,
+        // eski kareler, Raket eli, bekleme anları, maç yazısı. kip "menudil" (ekran/kisa-menudil-*): öteki yedi dil on üç boyda denetim
+        // ve Dolap deneme hâlleri. dilP bu ikinci parçadır.
+        bool dilP;
         IEnumerator MenuNoktaTuru()
         {
             var ui = root != null ? root.ui : null; if (ui == null) { rap.AppendLine("menu: menü yok"); yield break; }
@@ -46,7 +50,7 @@ namespace BirdieSmash.Game
             // (dil dosyalarında toplam yazı en uzun). Kare adı: yeni oyuncu + tr eski adla (karşılaştırma), öteki hâller _ileri / _ms eki.
             int mbKare = 0, mbSorun = 0, mbBoy = 0; var mbSorunlu = new System.Text.StringBuilder(); var ozet = new System.Text.StringBuilder();
             var pYeni = p; var pIleri = IleriOyuncu();
-            foreach (var durum in new[] { "", "_ileri" })
+            if (!dilP) foreach (var durum in new[] { "", "_ileri" })
             {
                 if (durum == "") { Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; }
                 else { Ayar.ilerleme = pIleri; g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = 40071; }
@@ -86,7 +90,7 @@ namespace BirdieSmash.Game
             Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; Ayar.dil = "tr"; ui.Kirlet();
             // 2026-12-23 (r909 oh_402x874_x2): ×2 yazıda üst şeritte "Sv 27" ile Tüy sayısı üst üste biniyordu. İlerlemiş oyuncu, 16 Pro ve
             // en küçük telefon, beş sayfa, denetimli.
-            {
+            if (!dilP) {
                 Ayar.ilerleme = pIleri; g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = 40071; Ayar.yaziTest = 2; ui.Kirlet();
                 int xs = 0;
                 int x2k = 0; var x2s = new System.Text.StringBuilder();
@@ -102,7 +106,7 @@ namespace BirdieSmash.Game
             }
             // 2026-12-24 dokuz dil: tr ve ms yukarıda karelerle; öteki yedi dil ilerlemiş oyuncuyla on üç boyda, beş sayfa, yalnız denetim
             // (kare çekilmez, tur kısa kalsın). Özet "menü dilleri özet".
-            {
+            if (dilP) {
                 Ayar.ilerleme = pIleri; g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = 40071;
                 var dlOzet = new System.Text.StringBuilder(); int dlToplam = 0, dlSayfa = 0;
                 foreach (var dl in new[] { "en", "da", "id", "ja", "ko", "th", "zh" })
@@ -159,6 +163,7 @@ namespace BirdieSmash.Game
             }
             // 2026-12-23 3× kare: iPhone 16 Pro'nun gerçek pikseli (1206 × 2622, güvenli alan 62/34 pt = 186/102 piksel). Turun öteki
             // kareleri 1 piksel/pt; ince kenarlar (tuş ışığı, çubuk dokusu) telefondaki gibi yalnız bu karede görünür. Denetim yok.
+            if (!dilP) {
             Guvenli.test = true; Guvenli.ust = 186; Guvenli.alt = 102; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut(1206, 2622);
             if (Screen.width == 1206 && Screen.height == 2622) foreach (var s3 in new[] { Sekme.Oyna, Sekme.Kariyer }) yield return SekmeKare("mn_" + s3.ToString().ToLowerInvariant() + "_402x874_3x", ui, s3);
             if (Screen.width == 1206 && Screen.height == 2622)
@@ -222,6 +227,8 @@ namespace BirdieSmash.Game
             }
             rap.AppendLine("maç yazısı özet · " + mcKalan + " Türkçe kalan");
             Ayar.dil = "tr";
+            }
+            if (dilP) { Guvenli.test = false; rap.Append(ozet.ToString()); }
 
             // geri yükle
             g.eko.acik.Clear(); foreach (var x in acik0) g.eko.acik.Add(x); g.eko.tuy = tuy0; g.eko.xp = xp0; Ayar.ilerleme = p0; Ayar.dil = d0;
