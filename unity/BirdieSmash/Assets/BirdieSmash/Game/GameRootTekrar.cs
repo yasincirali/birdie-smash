@@ -203,6 +203,21 @@ namespace BirdieSmash.Game
             p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); kay = 0; cekimde = true;
         }
 
+        // Tekrarda ayrıntı ekrandaki boya göre (2026-12-25, sinematik sahneler: "sonradan yaptığımız hiçbir geliştirme performansı etkilememeli"):
+        // vuruşu yapan ilk çekimde tam ağ; sonra kim ekranda küçükse canlı ralliyle aynı sade ağ. Çekim içinde yalnız ayrıntı artar (yaklaşan
+        // rakip), azalmaz: göz önünde gidip gelme yok.
+        int sadeCek = -1, sadeMe, sadeOp;
+        void TekrarSade()
+        {
+            bool yeni = sadeCek != cekimNo; sadeCek = cekimNo; int m = cekimNo == 0 ? 0 : EkranSade(me), o = EkranSade(op);
+            sadeMe = yeni ? m : Mathf.Min(sadeMe, m); sadeOp = yeni ? o : Mathf.Min(sadeOp, o); if (me != null) me.Sade(sadeMe); if (op != null) op.Sade(sadeOp);
+        }
+        int EkranSade(PlayerView v)   // figürün boyu / ekran boyu: canlı rallide sen ~.35 (1), rakip ~.15 (2)
+        {
+            if (v == null) return 0; Vector3 d = v.transform.position + Vector3.up - cam.transform.position; float z = Vector3.Dot(d, cam.transform.forward), b = z < .5f ? d.magnitude < 3 ? 1 : 0 : 1.8f * .5f * cam.projectionMatrix.m11 / z;
+            return b < .24f ? 2 : b < .62f ? 1 : 0;
+        }
+
         // ---- Sahne (tekrar ve sevinç) akışı, 2026-12-25 (yasin: "kasmadan akıcı ve profesyonel gözükmeli arcade hız hissini de öldürmemeli") ----
         // Sinema: tekrar, silme ve maç sonu sevinci (kart açıldıktan 8 sn sonrasına kadar). Bu sürede Kalite çözünürlük, kenar yumuşatma, gölge ve
         // hedef kare hızını değiştirmez, kare süresi de saymaz: bunlar tam çekim değişirken görüntüyü durdurup sıçratıyordu.
