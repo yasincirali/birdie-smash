@@ -206,17 +206,26 @@ namespace BirdieSmash.Game
         // Tekrarda ayrıntı ekrandaki boya göre (2026-12-25, sinematik sahneler: "sonradan yaptığımız hiçbir geliştirme performansı etkilememeli"):
         // vuruşu yapan ilk çekimde tam ağ; sonra kim ekranda küçükse canlı ralliyle aynı sade ağ. Çekim içinde yalnız ayrıntı artar (yaklaşan
         // rakip), azalmaz: göz önünde gidip gelme yok.
-        int sadeCek = -1, sadeMe, sadeOp, sadeH1, sadeH2;
+        // Topun peşinden uçarken vuran ve hakemler kamera yanlarından geçer: orada hepsi sade. Hakemlerin gölgesi tekrar boyunca kapalı (silmenin
+        // altında kapanır ve açılır); hakem başına ~100 çizim, yerdeki küçük gölge kadrajda zaten okunmuyor.
+        int sadeCek = -1, sadeMe, sadeOp, sadeH1, sadeH2; readonly List<Renderer> hakemGolge = new List<Renderer>();
         void TekrarSade()
         {
-            bool yeni = sadeCek != cekimNo; sadeCek = cekimNo; int m = cekimNo == 0 ? 0 : Mathf.Max(1, EkranSade(me)), o = EkranSade(op), h1 = Mathf.Max(1, EkranSade(hk1)), h2 = Mathf.Max(1, EkranSade(hk2));
-            sadeMe = yeni ? m : Mathf.Min(sadeMe, m); sadeOp = yeni ? o : Mathf.Min(sadeOp, o); if (me != null) me.Sade(sadeMe); if (op != null) op.Sade(sadeOp);
-            sadeH1 = yeni ? h1 : Mathf.Min(sadeH1, h1); sadeH2 = yeni ? h2 : Mathf.Min(sadeH2, h2); if (hk1 != null) hk1.Sade(sadeH1); if (hk2 != null) hk2.Sade(sadeH2);
+            bool yeni = sadeCek != cekimNo, ucus = cekimNo > 0 && kurgu.cekim[cekimNo].devam; if (sadeCek < 0) HakemGolge(false); sadeCek = cekimNo;
+            int m = cekimNo == 0 ? 0 : ucus && tekrarT > kurgu.cekim[0].sure + .1f ? 2 : Mathf.Max(1, EkranSade(me)), o = EkranSade(op), h1 = ucus ? 2 : EkranBoy(hk1) < .3f ? 2 : 1, h2 = ucus ? 2 : EkranBoy(hk2) < .3f ? 2 : 1;
+            sadeMe = yeni || ucus ? m : Mathf.Min(sadeMe, m); sadeOp = yeni ? o : Mathf.Min(sadeOp, o); sadeH1 = yeni ? h1 : Mathf.Min(sadeH1, h1); sadeH2 = yeni ? h2 : Mathf.Min(sadeH2, h2);
+            if (me != null) me.Sade(sadeMe); if (op != null) op.Sade(sadeOp); if (hk1 != null) hk1.Sade(sadeH1); if (hk2 != null) hk2.Sade(sadeH2);
         }
-        int EkranSade(PlayerView v)   // figürün boyu / ekran boyu: canlı rallide sen ~.35 (1), rakip ~.15 (2)
+        void HakemGolge(bool ac)
         {
-            if (v == null) return 0; Vector3 d = v.transform.position + Vector3.up - cam.transform.position; float z = Vector3.Dot(d, cam.transform.forward), b = z < .5f ? d.magnitude < 3 ? 1 : 0 : 1.8f * .5f * cam.projectionMatrix.m11 / z;
-            return b < .24f ? 2 : b < .62f ? 1 : 0;
+            if (ac) { foreach (var r in hakemGolge) if (r != null) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; hakemGolge.Clear(); return; }
+            foreach (var h in new[] { hk1, hk2 }) if (h != null) foreach (var r in h.GetComponentsInChildren<Renderer>(true)) if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; hakemGolge.Add(r); }
+        }
+        // figürün boyu / ekran boyu: canlı rallide sen ~.35 (1), rakip ~.15 (2)
+        int EkranSade(PlayerView v) { float b = EkranBoy(v); return b < .24f ? 2 : b < .62f ? 1 : 0; }
+        float EkranBoy(PlayerView v)
+        {
+            if (v == null) return 0; Vector3 d = v.transform.position + Vector3.up - cam.transform.position; float z = Vector3.Dot(d, cam.transform.forward); return z < .5f ? d.magnitude < 3 ? 1 : 0 : 1.8f * .5f * cam.projectionMatrix.m11 / z;
         }
 
         // ---- Sahne (tekrar ve sevinç) akışı, 2026-12-25 (yasin: "kasmadan akıcı ve profesyonel gözükmeli arcade hız hissini de öldürmemeli") ----
