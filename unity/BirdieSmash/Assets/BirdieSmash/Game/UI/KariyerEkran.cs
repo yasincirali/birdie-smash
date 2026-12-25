@@ -55,7 +55,7 @@ namespace BirdieSmash.Game
                 string[] AD = { L.T("Turlar"), L.T(Ayar.YolAd) };
                 for (int i = 0; i < 2; i++)
                 {
-                    bool u = i == 1; var cp = Cip(AD[i], kariyerUsta == u, () => { if (kariyerUsta == u) return; kariyerUsta = u; Tik(); KariyerKur(k); });
+                    bool u = i == 1; var cp = Cip(AD[i], kariyerUsta == u, () => { if (kariyerUsta == u) return; kariyerUsta = u; Tik(); KariyerKur(k); }, null, true);   // 2026-12-24 ×2: "Şampiyon y…" kesiliyordu; sözcük arasından iki satıra iner
                     cp.AddToClassList("segment-cip"); var eb = cp.userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; seg.Add(cp);
                 }
             }

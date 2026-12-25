@@ -463,14 +463,14 @@ namespace BirdieSmash.Game
             // 2026-11-23 inceleme (fikir 07:06 #1, #2): satır sonundaki 12 pt "Kazanıldı/Henüz değil" kalktı (Kariyer yıldızları 21 Kas
             // kalıbı; durum ikon şekliyle + kilitli soluklaşmayla okunuyor). Yerine kilitli ve sayılabilir başarımda "14/20": "ne kadar
             // kaldı" bir maç daha oynatır. Sayılamayanda sağ sütun boş. Erişim etiketi durumu söylemeye devam eder.
-            r.Add(Yazi(ad, 16, "esnek-yatay")); string d = L.T(var_ ? "Kazanıldı" : "Henüz değil");
+            { var adl = Yazi(ad, 16, "esnek-yatay"); SozcukSigdir(adl); r.Add(adl); } string d = L.T(var_ ? "Kazanıldı" : "Henüz değil");   // 2026-12-24 ×2 320: "Antrenmanın" 191>187
             int n, e;
             // 2026-11-28 inceleme (fikir 22:06 #1): sayının altında 3 pt limon çubuk (Clash Royale/Brawl Stars görev satırı kalıbı;
             // limon = ilerleme rengi, §8). Sayı yazısı kalır: renk tek başına anlam taşımaz. Satır yüksekliği değişmez.
             if (!var_ && BasarimIlerleme(id, out n, out e))
             {
-                string ie = n + "/" + e; var ik = new VisualElement(); ik.pickingMode = PickingMode.Ignore; ik.style.alignItems = Align.FlexEnd;
-                ik.Add(Yazi(ie, 12, "soluk")); var cb = Cubuk(n / (float)e, LIMON, 3); cb.style.width = 36; cb.style.marginTop = 4; ik.Add(cb);
+                string ie = n + "/" + e; var ik = new VisualElement(); ik.pickingMode = PickingMode.Ignore; ik.style.alignItems = Align.FlexEnd; ik.style.flexShrink = 0;   // 2026-12-24 ×2: "27/30" sütun daralıp "27/ 30" bölünüyordu
+                { var iey = Yazi(ie, 12, "soluk"); iey.style.whiteSpace = WhiteSpace.NoWrap; ik.Add(iey); } var cb = Cubuk(n / (float)e, LIMON, 3); cb.style.width = 36; cb.style.marginTop = 4; ik.Add(cb);
                 r.Add(ik); d = L.T("Kilitli") + ", " + ie;
             }
             string ip = null; for (int i = 0; i < BASARIM_IPUCU.GetLength(0); i++) if (BASARIM_IPUCU[i, 0] == id) ip = L.T(BASARIM_IPUCU[i, 1]);

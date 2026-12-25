@@ -2065,6 +2065,11 @@
 /* 2026-12-23 (r739, iPad 744/820/1024 Dolap: "Hamamböceği" 11 pt'de de 72 birim, sarılan çipin içi 64–71): sarılan çipte yan iç
    boşluk 10 → 4; tek sözcük sığar, harf ortasından bölünmez (seçili "Oyuncak 3B" ✓ ile de). */
 .cip.cip--sar { padding-left: 4px; padding-right: 4px; }
+.cip--sar .dugme-yazi { flex-shrink: 1; }
+/* r1088 (iPad ×2, "Erkek Hamamböceği" 77>74): yazı kabı içeriğine göre ölçülüp sonra daralınca yazının boyu eski (geniş) satır
+   kırılımına göre kalıyordu. Sarılan çipte kap baştan kalan genişliği alır, yazı o genişlikte ölçülür. */
+.buyuk-yazi .cip--sar .cip-yazilar { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.buyuk-yazi .cip--sar .dugme-yazi, .buyuk-yazi .cip--sar .dugme-alt { align-self: stretch; }
 .cip--sar .cip-tik { margin-right: 3px; }
 /* 2026-12-23 Dolap deneme şeridi dar çekmecede (iPad yan paneli, 320 pt): satın alma düğmesi tam genişlik, Bırak altında tam genişlik.
    ".satir.arali.deneme-cubuk-dugmeler" üç sınıflı kurallar (büyük yazı) gibi yazıldı, yoksa ".satir.arali" yön kuralı ezer. */
@@ -2132,3 +2137,55 @@
    XP şeridi bloğun genişliğine iner (geniş ekranda yine 84). */
 .ust-sv { min-width: 46px; }
 .ust-xp { max-width: 100%; }
+/* 2026-12-24 yazı düzeltmeleri 2 */
+/* Dolap "Deneme" etiketi: yuvadan 10'ar birim geniş kap, hap ortada; denenen yuvada ✓ sağ alta (etiketin üstüne binmesin) */
+.dolap-yuva-deneme-kap { position: absolute; top: -4px; left: -10px; right: -10px; flex-direction: row; justify-content: center; }
+.dolap-yuva-deneme, .dolap-yuva-deneme-kap .dolap-yuva-deneme { position: relative; top: 0; left: 0; translate: 0 0; white-space: nowrap; flex-shrink: 0; }
+.dolap-yuva--deneniyor .dolap-yuva-tik { top: auto; bottom: -2px; }
+/* Dar telefon (320): alt çubuk tuşları arası daralır, ad 11 pt'de sığar */
+.dar .sekme-cubugu--tus, .dar.kisa .sekme-cubugu--tus { padding-left: 2px; padding-right: 2px; }
+.dar .sekme-cubugu--tus .sekme, .dar.kisa .sekme-cubugu--tus .sekme { margin-left: 1px; margin-right: 1px; }
+/* Büyük yazı: sandık içeriği satırı sarar, "Diğer modlar" ödül ipucunu alt satıra iter, tur numarası tek satır */
+.buyuk-yazi .sv-hedef-ac { white-space: normal; overflow: visible; }
+.buyuk-yazi .k3-diger { flex-wrap: wrap; }
+.buyuk-yazi .k3-diger-ad { min-width: 140px; }
+.k3-prg-no { white-space: nowrap; }
+.buyuk-yazi .k3-prg-no { width: auto; min-width: 30px; margin-right: 6px; }
+/* r1072: seviye bloğu yazısından dar olmaz (Danca "Niv. 27" 54>46); büyük yazıda Profil'in üç sayısı sığmazsa alt satıra iner;
+   Dolap kartlarında yazılar dikeyde ezilmez, kart uzar */
+.ust-sv { flex-shrink: 0; }
+.buyuk-yazi .uc-sayi { flex-direction: column; flex-wrap: nowrap; }
+.buyuk-yazi .uc-sayi-oge { margin: 3px 0; flex-basis: auto; flex-grow: 0; flex-shrink: 0; min-width: 0; }
+.buyuk-yazi .cip--sar { height: auto; }
+.buyuk-yazi .cip--sar .dugme-yazi { flex-shrink: 0; }
+.buyuk-yazi .koz-kart > .unity-label, .buyuk-yazi .koz-kart > .rakip-satir { flex-shrink: 0; }
+/* Dolap deneme şeridi kısa ekranda (r1072 320×568: çekmece içeriği 0, Bırak görünmüyordu): vitrin küçülür, şeridin alt satırı
+   ("Deneniyor: …", zaten Al düğmesinin adında) gizlenir, dar şerit de Al ve Bırak'ı yan yana koyar; çekmece içeriği görünür kalır. */
+.kisa .dolap.dolap--deneme .vitrin-alan { height: 30%; min-height: 128px; }
+.kisa .deneme-cubuk .dugme-alt { display: none; }
+.kisa .deneme-cubuk { margin-bottom: 4px; padding: 4px 6px; }
+.kisa .deneme-cubuk--dar .satir.arali.deneme-cubuk-dugmeler { flex-direction: row; align-items: center; }
+.kisa .deneme-cubuk--dar .deneme-cubuk-al { margin-right: 6px; margin-bottom: 0; flex-grow: 1; flex-shrink: 1; }
+.kisa .deneme-cubuk--dar .deneme-birak { min-width: 72px; flex-shrink: 0; }
+/* uzun ekranda da (440 th/ja) şerit çekmecenin içinde kalsın: çekmece içi taşarsa şerit değil kaydırma alanı küçülür */
+.dolap .cekmece-ic { overflow: hidden; }
+
+/* r1089 deneme hâli, on üç boy ve ×2: telefonda liste kaydırması 96 birimlik alt sınırla şeridi alt çubuğun altına itiyordu
+   (×2 390–440'ta Bırak çubuğa biniyordu, 320 ×2'de liste sıfırdı). Deneme açıkken liste sınırsız küçülür, vitrin büyük yazıda
+   daha da küçülür, büyük yazıda Al ve Bırak yan yana (Al kısa yazıyla, Kombin.cs). iPad yan panelinde eski düzen. */
+.dolap.dolap--deneme .soyunma-kaydir { min-height: 0; }
+.buyuk-yazi .dolap.dolap--deneme .vitrin-alan, .kisa.buyuk-yazi .dolap.dolap--deneme .vitrin-alan { height: 22%; min-height: 110px; }
+.genis .dolap.dolap--deneme .vitrin-alan, .genis.buyuk-yazi .dolap.dolap--deneme .vitrin-alan { height: auto; min-height: 0; }
+.buyuk-yazi .dolap--deneme .satir.arali.deneme-cubuk-dugmeler { flex-direction: row; align-items: center; }
+.buyuk-yazi .dolap--deneme .deneme-cubuk-al { margin-right: 6px; margin-bottom: 0; flex-grow: 1; flex-shrink: 1; }
+.buyuk-yazi .dolap--deneme .deneme-birak { flex-shrink: 0; min-width: 0; }
+.genis.buyuk-yazi .dolap--deneme .satir.arali.deneme-cubuk-dugmeler { flex-direction: column; align-items: stretch; }
+.genis.buyuk-yazi .dolap--deneme .deneme-cubuk-al { margin-right: 0; margin-bottom: 6px; flex-grow: 0; flex-shrink: 0; }
+/* r1089 iPad ×2: Şapka listesinin sonundaki açıklama 164>131 kırpılıyordu (kaydırma içeriğinde küçülüyordu) */
+.buyuk-yazi .sekme-icerik > .soluk { flex-shrink: 0; }
+/* 2026-12-25 (koordinatör, levha r1093): deneme açıkken kısa ekranda ve büyük yazıda vitrin küçülünce ortadaki odak düğmeleri
+   (yüz/tutuş/ayak) karakterin yüzünün altını kapatıyordu. Şerit açıkken gizlenir; yer korunur (visibility), oklar köşede kalır.
+   Kısa ekranda listenin "Şapka · Büyücü şapkası" başlığı da gizlenir (ad Al düğmesinin erişim etiketinde ve vitrinde): bir kart sırası açılır. */
+.kisa .dolap.dolap--deneme .vitrin-odak, .buyuk-yazi .dolap.dolap--deneme .vitrin-odak { visibility: hidden; }
+.genis .dolap.dolap--deneme .vitrin-odak, .genis.buyuk-yazi .dolap.dolap--deneme .vitrin-odak { visibility: visible; }
+.kisa .dolap.dolap--deneme .koz-baslik { display: none; }

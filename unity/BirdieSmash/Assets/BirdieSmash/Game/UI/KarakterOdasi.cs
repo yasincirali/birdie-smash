@@ -158,9 +158,9 @@ namespace BirdieSmash.Game
             // 2026-11-15 inceleme #5 (r180: "Unlocks at Lv" / "3" ikiye bölündü, seviye sağ rozette de yazıyordu): kilitliyken alt
             // satır yalnız sayım; seviye rozette bir kez. Erişim etiketi kilit cümlesini okumaya devam eder.
             string alt = kilit ? kol : kol + " · " + (eksik > 0 ? L.T("{0} Tüy kaldı", eksik) : L.T("Alabilirsin"));
-            sol.Add(Yazi(bas, 14, "kalin"));
+            { var bsl = Yazi(bas, 14, "kalin"); SozcukSigdir(bsl); sol.Add(bsl); }   // 2026-12-24 ×2 iPad: "Sıradaki:" 116>102
             if (!kilit) { var cb = Cubuk(o.fiyat > 0 ? Mathf.Clamp01(gr.eko.tuy / (float)o.fiyat) : 1, ALTIN, 5); cb.AddToClassList("sv-hedef-cubuk"); sol.Add(cb); }
-            sol.Add(Yazi(alt, 12, "soluk"));
+            { var asl = Yazi(alt, 12, "soluk"); SozcukSigdir(asl); sol.Add(asl); }
             var sag = new VisualElement(); sag.AddToClassList("sv-hedef-sag"); sag.pickingMode = PickingMode.Ignore; d.Add(sag);
             sag.Add(Ikon(kilit ? Ikonlar.Kilit : Ikonlar.Tuy, 16, kilit ? SOLUK : ALTIN)); sag.Add(Yazi(kilit ? L.T("Sv {0}", o.sv) : Sayi(o.fiyat), 16, "rakam"));
             string sk = kat, sid = o.id;
@@ -236,7 +236,10 @@ namespace BirdieSmash.Game
             var y = Yazi(L.T(KAR_AD[i]), 12, "dolap-yuva-yazi"); y.pickingMode = PickingMode.Ignore; d.Add(y); SozcukSigdir(y);   // 2026-12-23 (r661 430×932: "Ayakkab / ı"): sözcük sığmazsa 11 pt'ye kadar küçülür, bölünmez
             // 2026-11-26 inceleme (fikir 12:06 #5): denenen kategori 7 px sarı noktaydı, seçili ✓ ile aynı renk; yalnız renkle okunuyordu.
             // Artık sol üst köşede "Deneme" yazılı küçük etiket (✓ sağ üstte: şekil ve yazı ayrı).
-            var n = Yazi(L.T("Deneme"), 12, "dolap-yuva-deneme"); n.pickingMode = PickingMode.Ignore; d.Add(n);
+            // 2026-12-24 (mağaza 6.9" tr "Denem", th kırpık): etiket 64 birimlik yuvaya sığdırılıyor, sağ üstteki ✓ son harfin üstüne
+            // biniyordu. Etiket artık yuvadan geniş bir kabın ortasında (yanlara 10'ar birim taşabilir); denenen yuvada ✓ sağ alta iner.
+            var nk = new VisualElement(); nk.AddToClassList("dolap-yuva-deneme-kap"); nk.pickingMode = PickingMode.Ignore; d.Add(nk);
+            var n = Yazi(L.T("Deneme"), 12, "dolap-yuva-deneme"); n.pickingMode = PickingMode.Ignore; nk.Add(n);
             d.AddManipulator(new Clickable(() => KategoriSec(ii)));   // Tik KategoriSec'te
             Erisim.Etiket(d, L.T(KAR_AD[i]) + (sayim ? ", " + L.T("{0} eşyadan {1} tanesi senin", kt, ks) : "") + (dn ? ", " + L.T("deneniyor") : ""), "sekme", karAlt == i);
             yuvaEl[i] = d; YuvaDurum(d, karAlt == i); YuvaResim(i, d); return d;
@@ -618,8 +621,9 @@ namespace BirdieSmash.Game
             if (id == null || du == ModelDurum.Secili || du == ModelDurum.Acik) return;
             var kart = Kart("deneme-kart"); c.Add(kart);
             var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; kart.Add(bas);
-            bas.Add(Yazi(L.T("Deneniyor: {0}", L.T(ad)), 16, "kalin"));
-            var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; bas.Add(dr);
+            // 2026-12-25 (r1093/r1106 iPad kilitli: "Sv 8 gerekli" dar yan panelde karttan taşıyordu): ad sarar ve küçülür, durum sağda bütün kalır.
+            { var ba = Yazi(L.T("Deneniyor: {0}", L.T(ad)), 16, "kalin"); ba.style.whiteSpace = WhiteSpace.Normal; ba.style.flexShrink = 1f; ba.style.minWidth = 0; SozcukSigdir(ba); bas.Add(ba); }
+            var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexShrink = 0f; dr.style.marginLeft = 6; bas.Add(dr);
             if (du == ModelDurum.Kilitli) { dr.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); }
             var dy = Yazi(du == ModelDurum.Kilitli ? L.T("Sv {0} gerekli", sv) : fiyat + " " + L.T("Tüy"), 12, "durum-kilit"); dy.style.marginLeft = 4; dr.Add(dy);
             Erisim.Etiket(kart, L.T("Deneniyor: {0}", L.T(ad)) + ", " + (du == ModelDurum.Kilitli ? L.T("Sv {0} gerekli", sv) : fiyat + " " + L.T("Tüy")), "metin");
@@ -652,7 +656,7 @@ namespace BirdieSmash.Game
                 var k = Kart("koz-kart"); k.AddToClassList("dugme"); if (du == ModelDurum.Secili) k.AddToClassList("secili"); if (du == ModelDurum.Kilitli) k.AddToClassList("kilitli"); if (dn == o.id) k.AddToClassList("denenen");
                 k.Add(Yazi(L.T(o.ad), 16, "kalin")); if (!string.IsNullOrEmpty(o.n)) k.Add(Yazi(L.T(o.n), 12, "ipucu"));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 13, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }   // r55: " · deneniyor" dar kartta alta sarar
-                dr.Add(Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"));
+                { var dyz = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dyz.style.whiteSpace = WhiteSpace.Normal; dyz.style.flexShrink = 1f; dyz.style.maxWidth = Length.Percent(100); SozcukSigdir(dyz); dr.Add(dyz); }   // 2026-12-25 (r1089 iPad kilitli: "Sv 8 gerekli" karttan taşıyordu) sözcük arasından sarar; 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
                 if (dn == o.id && du != ModelDurum.Secili) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi"));
                 k.AddManipulator(new Clickable(() => KozDokun(Kozmetik.TIP, id)));
                 Erisim.Etiket(k, L.T("Beden tipi") + ", " + L.T(o.ad) + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);
@@ -936,7 +940,7 @@ namespace BirdieSmash.Game
                 { var ay = Yazi(L.T(o.ad), 14, "kalin"); SozcukSigdir(ay); k.Add(ay); } if (resim) KucukResim(k, kat, id, ks++, 72);   // 2026-12-22 (r506 th "ไม่ใส่เครื่องประดับ")
                 string nd = NadirAd(o.nadir); if (nd != null) k.Add(Yazi(nd, 12, "koz-nadir koz-nadir--" + o.nadir));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 13, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }
-                dr.Add(Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"));
+                { var dyz = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dyz.style.whiteSpace = WhiteSpace.Normal; dyz.style.flexShrink = 1f; dyz.style.maxWidth = Length.Percent(100); SozcukSigdir(dyz); dr.Add(dyz); }   // 2026-12-25 (r1089 iPad kilitli: "Sv 8 gerekli" karttan taşıyordu) sözcük arasından sarar; 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
                 if (dn == o.id && du != ModelDurum.Secili) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi"));
                 k.AddManipulator(new Clickable(() => KozDokun(kat, id)));
                 Erisim.Etiket(k, L.T(baslik) + ", " + L.T(o.ad) + (nd != null ? ", " + nd : "") + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);
@@ -946,7 +950,7 @@ namespace BirdieSmash.Game
         void KozIzgara(VisualElement c, string kat, string baslik, string dn, bool resim = true)
         {
             var gr = Ayar.gear; string sec = Ayar.KOZ[kat];
-            c.Add(Grup(L.T(baslik) + " · " + L.T(Kozmetik.Oge(kat, dn ?? sec).ad)));
+            { var gb = Grup(L.T(baslik) + " · " + L.T(Kozmetik.Oge(kat, dn ?? sec).ad)); gb.AddToClassList("koz-baslik"); c.Add(gb); }   // 2026-12-25: kısa ekranda deneme şeridi açıkken gizlenir (USS), ad şeritte ve vitrinde
             // 2026-11-12 Koleksiyon süzgeci (yasin: "konsept konsept ilerle"): Yılbaşı, Cadılar Bayramı, Masallar, Geleneksel setleriyle ızgara
             // uzadı (şapka 40+); çipler yalnız o bölümde parçası olan koleksiyonları gösterir. Süzgeç yalnız listeyi daraltır: "boş" kartı,
             // takılı olan ve denenen eşya hep görünür ki seçim kaybolmuş okunmasın. Seçim kaydedilmez (Dolap her açılışta "Hepsi").
@@ -963,7 +967,7 @@ namespace BirdieSmash.Game
             var so = Kozmetik.Oge(Kozmetik.SAPKA, root.vitrin.deneSapka ?? Ayar.KOZ[Kozmetik.SAPKA]);
             if (so != null && so.sacli) c.Add(Yazi(L.T("{0} saçını değiştirmez, üstüne oturur.", L.T(so.ad)), 12, "soluk"));
             else if (Ayar.VaryantGorunur && SacAg.Kisalir(sm, root.vitrin.deneSapka ?? Ayar.KOZ[Kozmetik.SAPKA])) c.Add(Yazi(L.T("{0} saç şapkanın altında kısa kesime döner; şapkayı çıkarınca geri gelir.", L.T(Kozmetik.Oge(Kozmetik.SAC, sm).ad)), 12, "soluk"));
-            c.Add(Yazi(L.T("Şapkalar her oyuncu görünümünde takılır, Tüy ile bir kez alınır."), 12, "soluk"));
+            { var sn = Yazi(L.T("Şapkalar her oyuncu görünümünde takılır, Tüy ile bir kez alınır."), 12, "soluk"); sn.style.flexShrink = 0f; c.Add(sn); }   // r1093 iPad ×2: 164>131 kırpılıyordu
         }
 
         // ---- Sırt (2026-11-01): pelerin ve omuzluk; küçük resim arkadan (Portre arka), vitrin arkasını döner ----

@@ -57,6 +57,11 @@ namespace BirdieSmash.Game
             var dokun = new VisualElement(); dokun.AddToClassList("oyna-sahne-dokun"); esnek.Add(dokun);
             dokun.RegisterCallback<PointerUpEvent>(e => { if (root.afis != null && root.afis.Acik) { Yerel.Hap("tick"); root.afis.Dokun(e.localPosition.x < dokun.layout.width * .5f); } });
             Erisim.Etiket(dokun, L.T("Sevinci oynat"), "dugme");
+            // 2026-12-24 (×2 yazı, r1048: "Sevinci oynat" 368×9): büyük yazıda sahne birkaç birime iner; 44 birimden alçak dokunma
+            // alanı gizlenir (ekran okuyucu da onu duyurmaz), sahne büyüyünce geri gelir.
+            // Görünürken kendi boyuna, gizliyken sahnenin boyundan plaka payını (USS: 36, kısa ekranda 24) düşerek bakar.
+            System.Action dokunBak = () => { float h = dokun.resolvedStyle.display == DisplayStyle.Flex && dokun.layout.height > 0 ? dokun.layout.height : esnek.layout.height - (esnek.panel != null && esnek.panel.visualTree.Q(null, "kisa") != null ? 24 : 36); var dsp = h >= 44 ? DisplayStyle.Flex : DisplayStyle.None; if (dokun.style.display != dsp) dokun.style.display = dsp; };
+            esnek.RegisterCallback<GeometryChangedEvent>(e => dokunBak()); dokun.RegisterCallback<GeometryChangedEvent>(e => dokunBak());
             // 2026-10-26 Usta yolu: sekiz tur bittiyse (ve Usta yolu açıksa) "Sıradaki" kartının yerini Usta kartı alır (kendi
             // Oyna düğmesiyle); finali yeniden oynamak Kariyer haritasından sürer.
             bool usta = Ayar.antrenman && UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.HepsiBitti;

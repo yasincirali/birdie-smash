@@ -1434,7 +1434,7 @@ namespace BirdieSmash.Game
             float taban = l.style.fontSize.value.value;
             sutun.RegisterCallback<GeometryChangedEvent>(e =>
             {
-                float w = sutun.contentRect.width - 4; if (float.IsNaN(w) || w <= 8 || taban <= 0 || string.IsNullOrEmpty(l.text)) return;
+                float w = sutun.contentRect.width - 2; if (float.IsNaN(w) || w <= 8 || taban <= 0 || string.IsNullOrEmpty(l.text)) return;
                 float simdi = l.resolvedStyle.fontSize; if (float.IsNaN(simdi) || simdi <= 0) return;
                 var o = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
                 float gen = o.x * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
