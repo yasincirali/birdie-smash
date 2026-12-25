@@ -17,7 +17,7 @@ using System.Collections.Generic;
 
 namespace BirdieSmash.Core
 {
-    public static class TekrarKurgu
+    public static partial class TekrarKurgu
     {
         // Hangi sayıdan sonra tekrar gelir (2026-12-23, yasin: "Bu pozisyon tekrarlarını da biraz azaltabiliriz"). Önce maçta 3 tekrar ve en az 3 sayı
         // ara vardı, uzun ralli araya uymuyordu; kısa maçta arka arkaya sayılarda tekrar çıkabiliyordu. Maç başına sayım: TekrarOlc.cs `say`.
@@ -43,7 +43,7 @@ namespace BirdieSmash.Core
         // Tekrar türü: seçim vuruşun adından (Shuttle.vurus / type) ve vuruş yerinden.
         public enum Tur { Smac, Sicrama, FileOnu, Ralli }
         // Kamera yerleri (BWF planındaki karşılığı).
-        public enum Yer { File, FileKarsi, Dip, Vinc }
+        public enum Yer { File, FileKarsi, Dip, Vinc, Karsi }
 
         public class Cekim
         {
@@ -53,6 +53,8 @@ namespace BirdieSmash.Core
             public float enAz0, enAz1;                   // çekim ölçeği: öznenin uzaklığında kadrajın en küçük dikey boyu (m)
             public V kay; public V yon0, yon1; public float tv0, tv1;   // çözülen kadraj (Coz)
             public float cevir = .85f; public bool bensiz; public List<Ornek> ornek;   // çevirmenin uçuşa oranı; vinçte düşüş kadrajı bensiz (Yarim: vuran kenarda yarım kalmasın)
+            // sinematik sahneler (TekrarSahne.cs)
+            public Sahne sahne; public bool devam; public float a0, a1, r0, r1, y0, y1, don, yavas = .3f, ucus = .8f, tepe, inis; public float[] saat, tvT; public V[] yonT; public V k2, k3;   // devam: önceki çekimden kesmesiz sürer
             public float sure, hizCarp = 1;              // ekrandaki süre (sn, hızlar uygulanmış); süre tavanı için çarpan
         }
         public class Girdi
@@ -91,6 +93,7 @@ namespace BirdieSmash.Core
         // öbür kameraya fazla yakın değilse bütün tekrar öbür yandan çekilir (iki çekim yine aynı yanda: 180° kuralı bozulmaz).
         public static Kurgu Kur(Girdi g)
         {
+            if (Yeni) { var sk = SahneKur(g); if (sk != null) return sk; }
             float x = g.ben(g.tVurus).x; int y = x * g.el > .35f ? -g.el : g.el; var k = KurYan(g, y); if (k.tur != Tur.FileOnu || k.puan < .1f || -y * x > 1.2f) return k;
             var o = KurYan(g, -y); return o.puan < k.puan - .1f && Tam(o) ? o : k;
         }
@@ -99,7 +102,7 @@ namespace BirdieSmash.Core
         {
             V p, b; float tv, x, y; Kamera(k, k.cekim[0], k.tVurus, out p, out b, out tv); foreach (V w in new[] { k.temas, k.ben(k.tVurus) }) { Izdus(p, b, tv, k.asp, w, out x, out y); if (Math.Abs(x) > .92f || Math.Abs(y) > .84f) return false; } return true;
         }
-        static Kurgu KurYan(Girdi g, int yan)
+        static Kurgu Temel(Girdi g, int yan)
         {
             var k = new Kurgu { ben = g.ben, rakip = g.rakip ?? (t => new V(0, 0, 50)), top = g.top, asp = g.asp, tVurus = g.tVurus };
             V b = g.ben(g.tVurus); k.tur = TurSec(g.vurus, b); k.temas = g.top(g.tVurus);
@@ -111,6 +114,11 @@ namespace BirdieSmash.Core
             // Yan: oyuncunun karşı yanı (kamera uzak kalır, sahne derinleşir); ortadayken raket kolunun yanı (+x: sağ elli, −x: solak; raket öne açık).
             k.yan = yan;
             Func<float, V[]> fa = t => (g.rakipAyak != null ? g.rakipAyak(t) : null) ?? HazirAyak(k.rakip(t)); k.ayak = new[] { fa(k.tDus), fa(k.tDus + SONRA / 2), fa(k.tDus + SONRA) };
+            return k;
+        }
+        static Kurgu KurYan(Girdi g, int yan)
+        {
+            var k = Temel(g, yan); float tV = g.tVurus + k.donma;
             float s = k.yan, once;
             var c1 = new Cekim(); var c2 = new Cekim { topuIzle = true };
             switch (k.tur)
@@ -223,7 +231,7 @@ namespace BirdieSmash.Core
             V r = V.Capraz(new V(0, 1, 0), (ayak - p).Birim).Birim * yarim; l.Add(new V(ayak.x, ayak.y - .05f, ayak.z) + r * .6f); l.Add(new V(ayak.x, ayak.y - .05f, ayak.z) - r * .6f);
             l.Add(new V(ayak.x, ayak.y + boy, ayak.z)); l.Add(new V(ayak.x, ayak.y + boy * .7f, ayak.z) + r); l.Add(new V(ayak.x, ayak.y + boy * .7f, ayak.z) - r);
         }
-        static void Sigdir(V p, List<V> l, float asp, float enAzTv, out V yon, out float tv)
+        static void Sigdir(V p, List<V> l, float asp, float enAzTv, out V yon, out float tv, float enCok = TV_COK)
         {
             V m = new V(); foreach (var q in l) m = m + q; yon = (m * (1f / l.Count) - p).Birim; tv = enAzTv;
             for (int it = 0; it < 6; it++)
@@ -232,7 +240,7 @@ namespace BirdieSmash.Core
                 foreach (var q in l) { V d = q - p; float z = Math.Max(.05f, V.Ic(d, yon)), x = V.Ic(d, r) / z, y = V.Ic(d, u) / z; x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
                 yon = (yon + r * ((x0 + x1) / 2) + u * ((y0 + y1) / 2)).Birim; tv = Math.Max(enAzTv, Math.Max((y1 - y0) / 2 / SERIT, (x1 - x0) / 2 / (asp * YANPAY)));
             }
-            tv = Math.Max(TV_AZ, Math.Min(TV_COK, tv));
+            tv = Math.Max(TV_AZ, Math.Min(enCok, tv));
         }
         static void Coz(Kurgu k, Cekim c)
         {
@@ -275,6 +283,7 @@ namespace BirdieSmash.Core
         // 2026-12-25 hız rampası: ağır çekim yalnız temasta ve düşüşte; girişi ve çıkışı hızlı, arası oyunun kendi hızında.
         public static float Hiz(Kurgu k, Cekim c, float t)
         {
+            if (c.sahne != Sahne.Yok) return SahneHiz(k, c, t);
             float d = t - k.tVurus; if (d >= 0 && d < k.donma - 1 / 120f) return 2.4f; if (d > 0) d -= k.donma;
             if (!c.topuIzle)
             {
@@ -290,6 +299,7 @@ namespace BirdieSmash.Core
         const float PENCERE = .2f;
         public static void Kamera(Kurgu k, Cekim c, float t, out V p, out V bak, out float tv)
         {
+            if (c.sahne != Sahne.Yok) { SahneKamera(k, c, t, out p, out bak, out tv); return; }
             float u = c.son > c.bas ? Yum((t - c.bas) / (c.son - c.bas)) : 0; p = V.Ara(c.k0, c.k1, u);
             if (!c.topuIzle)
             {   // oyuncuyu izler; dikey takip yarım (sıçrama kadrajın içinde yükselsin, zemin de kaysın)
