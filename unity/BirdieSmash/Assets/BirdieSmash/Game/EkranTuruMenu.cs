@@ -125,19 +125,36 @@ namespace BirdieSmash.Game
                     dlToplam += dlS; dlOzet.AppendLine("menü dilleri özet_" + dl + " · " + (boylar.Length * 5) + " sayfa · " + dlS + " sorun" + (dlS > 0 ? " ·" + dlB : ""));
                 }
                 ozet.Append(dlOzet.ToString()); ozet.AppendLine("menü dilleri özet · 7 dil · " + dlSayfa + " sayfa · " + dlToplam + " sorun");
-                // Dolap "Deneme" etiketi (mağaza 6.9" "Denem"): seçili kategoride bir eşya denenirken, en büyük telefon ve en küçük, tr ve th
-                foreach (var b5 in new[] { new Vector4(440, 956, 62, 34), new Vector4(320, 568, 20, 0) })
+                // Dolap deneme hâli (Deneme etiketi + satın alma şeridi; r1072 320'de çekmece sıfırlanıyordu): dört hâl. açık = sahip olunan,
+                // yeten = alınabilir ve Tüy yeter, yetmeyen = Tüy yetmez, kilitli = seviyesi yetmeyen (yeni oyuncu). Kareler: tr on üç boy dört
+                // hâl, dokuz dil 320 ve 440 yetmeyen hâl, ×2 on üç boy yeten hâl; denetim ayrıca dokuz dil on üç boy yetmeyen hâlde.
+                string kilitliId = null; foreach (var o in Kozmetik.Liste(Kozmetik.SAPKA)) if (o.sv > 7 && o.fiyat > 0) { kilitliId = o.id; break; }
+                int denS = 0; var denB = new System.Text.StringBuilder();
+                foreach (var b5 in boylar)
                 {
                     Guvenli.test = true; Guvenli.ust = b5.z; Guvenli.alt = b5.w; Guvenli.sol = 0; Guvenli.sag = 0; yield return Boyut((int)b5.x, (int)b5.y);
-                    foreach (var dl in new[] { "tr", "th", "en", "ja" })
+                    string bk5 = (int)b5.x + "x" + (int)b5.y; bool kareBoy = b5.x == 320 || b5.x == 440;
+                    foreach (var dl in new[] { "tr", "en", "da", "id", "ja", "ko", "ms", "th", "zh" })
                     {
-                        Ayar.dil = dl; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10);
-                        ui.KarakterAc(UiKok.KAR_SAPKA); ui.KarakterDene(Kozmetik.SAPKA, "buyucu"); yield return Bekle(30);
-                        string ad = "mn_dolap_deneme_" + (int)b5.x + "x" + (int)b5.y + "_" + dl; yield return Cek(ad); int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n));
-                        var vt = root.vitrin; if (vt != null) { vt.deneTip = vt.deneSac = vt.deneAyk = vt.deneSapka = vt.deneYuz = vt.deneSevinc = vt.deneMacSonu = vt.deneSirt = null; }
-                        ui.KategoriGec(UiKok.KAR_TIP); ui.Kirlet(); yield return Bekle(5);
+                        foreach (var hal in dl == "tr" ? new[] { "acik", "yeten", "yetmeyen", "kilitli" } : new[] { "yetmeyen" })
+                        {
+                            DenemeHalKur(g, hal, pIleri, pYeni); Ayar.dil = dl; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10);
+                            ui.KarakterAc(UiKok.KAR_SAPKA); ui.KarakterDene(Kozmetik.SAPKA, hal == "kilitli" && kilitliId != null ? kilitliId : "buyucu"); yield return Bekle(24);
+                            string ad = "mn_dolap_deneme_" + hal + "_" + bk5 + "_" + dl; if (dl == "tr" || kareBoy) yield return Cek(ad);
+                            int n; string r5 = ui.TasmaDenetimi(ad, out n); rap.AppendLine(r5); if (n > 0) denB.Append(" " + bk5 + "_" + dl + "_" + hal + ":" + n); denS += n;
+                            var vt = root.vitrin; if (vt != null) { vt.deneTip = vt.deneSac = vt.deneAyk = vt.deneSapka = vt.deneYuz = vt.deneSevinc = vt.deneMacSonu = vt.deneSirt = null; }
+                            ui.KategoriGec(UiKok.KAR_TIP); yield return Bekle(4);
+                        }
                     }
+                    // ×2 yazı, yeten hâl
+                    DenemeHalKur(g, "yeten", pIleri, pYeni); Ayar.dil = "tr"; Ayar.yaziTest = 2; ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(10);
+                    ui.KarakterAc(UiKok.KAR_SAPKA); ui.KarakterDene(Kozmetik.SAPKA, "buyucu"); yield return Bekle(24);
+                    { string ad = "mn_dolap_deneme_x2_" + bk5; yield return Cek(ad); int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n)); if (n > 0) denB.Append(" " + bk5 + "_x2:" + n); denS += n; }
+                    { var vt = root.vitrin; if (vt != null) { vt.deneTip = vt.deneSac = vt.deneAyk = vt.deneSapka = vt.deneYuz = vt.deneSevinc = vt.deneMacSonu = vt.deneSirt = null; } }
+                    Ayar.yaziTest = 0; ui.KategoriGec(UiKok.KAR_TIP); ui.Kirlet(); yield return Bekle(4);
                 }
+                g.eko.acik.Remove(Kozmetik.SAPKA + ":buyucu");
+                ozet.AppendLine("dolap deneme özet · 13 boy · 4 hâl tr + 8 dil + ×2 · " + denS + " sorun" + (denS > 0 ? " ·" + denB : ""));
                 Ayar.dil = "tr"; Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
             }
             // 2026-12-23 3× kare: iPhone 16 Pro'nun gerçek pikseli (1206 × 2622, güvenli alan 62/34 pt = 186/102 piksel). Turun öteki
@@ -219,6 +236,14 @@ namespace BirdieSmash.Game
             var pi = new Ilerleme(); pi.Ad = "Yasin"; for (int i = 0; i < 60; i++) pi.MacSay(3);
             for (int t = 0; t < KariyerVeri.Turlar.Length && t < pi.tur.Length; t++) if (KariyerVeri.Turlar[t].Var) for (int b = 0; b < KariyerVeri.BASAMAK; b++) pi.tur[t][b] = Ilerleme.KAZAN | Ilerleme.GOREV | Ilerleme.FARK;
             for (int i = 0; i < 159; i++) pi.UstaIlerle(); return pi;
+        }
+        // Dolap deneme turu: oyuncu ve Tüy'ü hâle göre kurar (sahiplik geçici, turun sonunda geri alınır).
+        void DenemeHalKur(Gear g, string hal, Ilerleme pIleri, Ilerleme pYeni)
+        {
+            string anah = Kozmetik.SAPKA + ":buyucu"; g.eko.acik.Remove(anah);
+            if (hal == "kilitli") { Ayar.ilerleme = pYeni; g.eko.xp = 2600; g.eko.tuy = 4000; return; }
+            Ayar.ilerleme = pIleri; g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L);
+            g.eko.tuy = hal == "yetmeyen" ? 100 : 40071; if (hal == "acik") g.eko.acik.Add(anah);
         }
         IEnumerator SekmeKare(string ad, UiKok ui, Sekme s)
         {

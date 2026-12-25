@@ -2154,3 +2154,13 @@
 .buyuk-yazi .cip--sar { height: auto; }
 .buyuk-yazi .cip--sar .dugme-yazi { flex-shrink: 0; }
 .buyuk-yazi .koz-kart > .unity-label, .buyuk-yazi .koz-kart > .rakip-satir { flex-shrink: 0; }
+/* Dolap deneme şeridi kısa ekranda (r1072 320×568: çekmece içeriği 0, Bırak görünmüyordu): vitrin küçülür, şeridin alt satırı
+   ("Deneniyor: …", zaten Al düğmesinin adında) gizlenir, dar şerit de Al ve Bırak'ı yan yana koyar; çekmece içeriği görünür kalır. */
+.kisa .dolap.dolap--deneme .vitrin-alan { height: 38%; min-height: 150px; }
+.kisa .deneme-cubuk .dugme-alt { display: none; }
+.kisa .deneme-cubuk { margin-bottom: 4px; padding: 4px 6px; }
+.kisa .deneme-cubuk--dar .satir.arali.deneme-cubuk-dugmeler { flex-direction: row; align-items: center; }
+.kisa .deneme-cubuk--dar .deneme-cubuk-al { margin-right: 6px; margin-bottom: 0; flex-grow: 1; flex-shrink: 1; }
+.kisa .deneme-cubuk--dar .deneme-birak { min-width: 72px; flex-shrink: 0; }
+/* uzun ekranda da (440 th/ja) şerit çekmecenin içinde kalsın: çekmece içi taşarsa şerit değil kaydırma alanı küçülür */
+.dolap .cekmece-ic { overflow: hidden; }
