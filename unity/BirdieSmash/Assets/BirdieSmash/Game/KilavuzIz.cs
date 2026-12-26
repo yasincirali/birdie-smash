@@ -115,7 +115,7 @@ namespace BirdieSmash.Game
             if (ms > t0 && iz > .01f) { const int N = 24; float t1 = Mathf.Min(ms, son); for (int i = 0; i <= N; i++) { float o = i / (float)N; Ekle(An(z, Mathf.Lerp(t0, t1, o), cs, sn_), Mathf.Lerp(2.4f, 4.6f, o), Al(LIMON, alfa * iz * Mathf.Lerp(.25f, .95f, o))); } Serit(); }
             // ışığın başı: son 110 ms'nin yolu, hız arttıkça uzar
             float kuy = Mathf.Clamp01(1 - (ms - son) / 160);
-            if (ms > t0 && kuy > .01f) { const int N = 14; for (int i = 0; i <= N; i++) { float o = i / (float)N, t = Mathf.Max(t0, ms - 110 * (1 - o)); if (t > son && i < N) continue; Ekle(An(z, t, cs, sn_), 1 + 6.5f * o * kuy, Al(LIMON, alfa * kuy * o)); } Serit(); }
+            if (ms > t0 && kuy > .01f) { const int N = 14; float a = Mathf.Clamp(ms - 110, t0, son), b = Mathf.Min(ms, son); if (b - a > 4) { for (int i = 0; i <= N; i++) { float o = i / (float)N; Ekle(An(z, Mathf.Lerp(a, b, o), cs, sn_), 1 + 6.5f * o * kuy, Al(LIMON, alfa * kuy * o)); } Serit(); } }
         }
         // Parmağın değdiği nokta: basınca oturur, beklemede çevresinde halka dolar, kalkınca söner.
         public void Parmak(Rehber.Iz z, float egim, float ms, float alfa)
