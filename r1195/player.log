@@ -1,0 +1,898 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/Managed'
+Mono config path = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 1300x2700 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 1300 x 2700 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 916537696
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.068 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+UnloadTime: 0.447137 ms
+Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=-2116404603 rules=1287 complexSelectors=1500 m_Rules=1287 m_ComplexSelectors=1500 imports=0
+EkranTuru başladı: /home/runner/work/_temp/ekran
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+menü müziği hazır: 142.2 sn, 44100 Hz, 2 kanal, Streaming
+EkranTuru GameRoot True
+EkranTuru kare 2 t=12.5 → 00_ilk_kare
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4 adım 00_ilk_kare
+EkranTuru bekçi: kare 8 adım 00_ilk_kare
+EkranTuru bekçi: kare 14 adım 00_ilk_kare
+EkranTuru bekçi: kare 20 adım 00_ilk_kare
+Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+- Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+- If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+EkranTuru bekçi: kare 28 adım 00_ilk_kare
+EkranTuru kare 48 t=59.4 → ry_yeni_320x568_dukkan
+Assertion failed
+EkranTuru bekçi: kare 54 adım ry_yeni_320x568_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 65 adım ry_yeni_320x568_dukkan
+EkranTuru kare 88 t=81.1 → ry_yeni_320x568_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 94 adım ry_yeni_320x568_dolap_hedef
+EkranTuru bekçi: kare 114 adım ry_yeni_320x568_dolap_hedef
+EkranTuru kare 123 t=98.4 → ry_yeni_320x568_seviye_ani
+EkranTuru bekçi: kare 130 adım ry_yeni_320x568_seviye_ani
+EkranTuru kare 158 t=105.8 → ry_yeni_320x568_seviye_yolu
+EkranTuru kare 192 t=112.7 → ry_yeni_320x568_koleksiyon
+EkranTuru bekçi: kare 195 adım ry_yeni_320x568_koleksiyon
+EkranTuru kare 223 t=116.2 → ry_yeni_320x568_ayarlar_dip
+EkranTuru bekçi: kare 239 adım ry_yeni_320x568_ayarlar_dip
+EkranTuru kare 268 t=127.2 → ry_yeni_320x568_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 285 adım ry_yeni_320x568_yok_dukkan
+EkranTuru kare 308 t=135.7 → ry_yeni_320x568_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 326 adım ry_yeni_320x568_yok_dolap_hedef
+EkranTuru kare 343 t=153.0 → ry_yeni_320x568_yok_seviye_ani
+EkranTuru bekçi: kare 344 adım ry_yeni_320x568_yok_seviye_ani
+EkranTuru kare 378 t=158.3 → ry_yeni_320x568_yok_seviye_yolu
+EkranTuru kare 412 t=163.5 → ry_yeni_320x568_yok_koleksiyon
+EkranTuru bekçi: kare 415 adım ry_yeni_320x568_yok_koleksiyon
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 435 adım ry_yeni_320x568_yok_koleksiyon
+EkranTuru kare 463 t=176.1 → ry_yeni_375x667_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 503 t=183.6 → ry_yeni_375x667_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 505 adım ry_yeni_375x667_dolap_hedef
+EkranTuru bekçi: kare 528 adım ry_yeni_375x667_dolap_hedef
+EkranTuru kare 538 t=198.2 → ry_yeni_375x667_seviye_ani
+EkranTuru kare 573 t=202.6 → ry_yeni_375x667_seviye_yolu
+EkranTuru bekçi: kare 578 adım ry_yeni_375x667_seviye_yolu
+EkranTuru kare 607 t=207.3 → ry_yeni_375x667_koleksiyon
+EkranTuru kare 638 t=209.7 → ry_yeni_375x667_ayarlar_dip
+EkranTuru bekçi: kare 649 adım ry_yeni_375x667_ayarlar_dip
+EkranTuru kare 683 t=218.5 → ry_yeni_375x667_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 699 adım ry_yeni_375x667_yok_dukkan
+EkranTuru kare 723 t=226.0 → ry_yeni_375x667_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 742 adım ry_yeni_375x667_yok_dolap_hedef
+EkranTuru kare 758 t=241.2 → ry_yeni_375x667_yok_seviye_ani
+EkranTuru bekçi: kare 764 adım ry_yeni_375x667_yok_seviye_ani
+EkranTuru kare 793 t=245.8 → ry_yeni_375x667_yok_seviye_yolu
+EkranTuru kare 827 t=250.5 → ry_yeni_375x667_yok_koleksiyon
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 836 adım ry_yeni_375x667_yok_koleksiyon
+EkranTuru kare 878 t=262.5 → ry_yeni_375x812_dukkan
+EkranTuru bekçi: kare 883 adım ry_yeni_375x812_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 918 t=272.3 → ry_yeni_375x812_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 923 adım ry_yeni_375x812_dolap_hedef
+EkranTuru bekçi: kare 945 adım ry_yeni_375x812_dolap_hedef
+EkranTuru kare 953 t=287.3 → ry_yeni_375x812_seviye_ani
+EkranTuru kare 988 t=291.8 → ry_yeni_375x812_seviye_yolu
+EkranTuru bekçi: kare 994 adım ry_yeni_375x812_seviye_yolu
+EkranTuru kare 1022 t=296.2 → ry_yeni_375x812_koleksiyon
+EkranTuru kare 1053 t=299.7 → ry_yeni_375x812_ayarlar_dip
+EkranTuru bekçi: kare 1064 adım ry_yeni_375x812_ayarlar_dip
+EkranTuru kare 1098 t=308.7 → ry_yeni_375x812_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 1114 adım ry_yeni_375x812_yok_dukkan
+EkranTuru kare 1138 t=315.5 → ry_yeni_375x812_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 1159 adım ry_yeni_375x812_yok_dolap_hedef
+EkranTuru kare 1173 t=330.3 → ry_yeni_375x812_yok_seviye_ani
+EkranTuru bekçi: kare 1181 adım ry_yeni_375x812_yok_seviye_ani
+EkranTuru kare 1208 t=334.7 → ry_yeni_375x812_yok_seviye_yolu
+EkranTuru kare 1242 t=339.1 → ry_yeni_375x812_yok_koleksiyon
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1254 adım ry_yeni_375x812_yok_koleksiyon
+EkranTuru kare 1293 t=352.6 → ry_yeni_390x844_dukkan
+EkranTuru bekçi: kare 1298 adım ry_yeni_390x844_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 1333 t=361.0 → ry_yeni_390x844_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 1341 adım ry_yeni_390x844_dolap_hedef
+EkranTuru bekçi: kare 1363 adım ry_yeni_390x844_dolap_hedef
+EkranTuru kare 1368 t=376.3 → ry_yeni_390x844_seviye_ani
+EkranTuru kare 1403 t=380.9 → ry_yeni_390x844_seviye_yolu
+EkranTuru bekçi: kare 1411 adım ry_yeni_390x844_seviye_yolu
+EkranTuru kare 1437 t=385.7 → ry_yeni_390x844_koleksiyon
+EkranTuru kare 1468 t=388.5 → ry_yeni_390x844_ayarlar_dip
+EkranTuru bekçi: kare 1482 adım ry_yeni_390x844_ayarlar_dip
+EkranTuru kare 1513 t=397.9 → ry_yeni_390x844_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 1532 adım ry_yeni_390x844_yok_dukkan
+EkranTuru kare 1553 t=404.8 → ry_yeni_390x844_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 1575 adım ry_yeni_390x844_yok_dolap_hedef
+EkranTuru kare 1588 t=419.7 → ry_yeni_390x844_yok_seviye_ani
+EkranTuru bekçi: kare 1616 adım ry_yeni_390x844_yok_seviye_ani
+EkranTuru kare 1623 t=424.2 → ry_yeni_390x844_yok_seviye_yolu
+EkranTuru kare 1657 t=428.6 → ry_yeni_390x844_yok_koleksiyon
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1670 adım ry_yeni_390x844_yok_koleksiyon
+EkranTuru kare 1708 t=440.5 → ry_yeni_390x845_dukkan
+EkranTuru bekçi: kare 1717 adım ry_yeni_390x845_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 1748 t=447.4 → ry_yeni_390x845_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 1764 adım ry_yeni_390x845_dolap_hedef
+EkranTuru kare 1783 t=462.9 → ry_yeni_390x845_seviye_ani
+EkranTuru bekçi: kare 1785 adım ry_yeni_390x845_seviye_ani
+EkranTuru kare 1818 t=467.4 → ry_yeni_390x845_seviye_yolu
+EkranTuru kare 1852 t=472.1 → ry_yeni_390x845_koleksiyon
+EkranTuru bekçi: kare 1860 adım ry_yeni_390x845_koleksiyon
+EkranTuru kare 1883 t=474.4 → ry_yeni_390x845_ayarlar_dip
+EkranTuru kare 1928 t=483.5 → ry_yeni_390x845_yok_dukkan
+EkranTuru bekçi: kare 1931 adım ry_yeni_390x845_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 1968 t=490.5 → ry_yeni_390x845_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 1977 adım ry_yeni_390x845_yok_dolap_hedef
+EkranTuru bekçi: kare 1999 adım ry_yeni_390x845_yok_dolap_hedef
+EkranTuru kare 2003 t=505.6 → ry_yeni_390x845_yok_seviye_ani
+EkranTuru kare 2038 t=510.2 → ry_yeni_390x845_yok_seviye_yolu
+EkranTuru bekçi: kare 2048 adım ry_yeni_390x845_yok_seviye_yolu
+EkranTuru kare 2072 t=515.8 → ry_yeni_390x845_yok_koleksiyon
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2091 adım ry_yeni_390x845_yok_koleksiyon
+EkranTuru kare 2123 t=527.7 → ry_yeni_393x852_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2143 adım ry_yeni_393x852_dukkan
+EkranTuru kare 2163 t=534.8 → ry_yeni_393x852_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2185 adım ry_yeni_393x852_dolap_hedef
+EkranTuru kare 2198 t=550.1 → ry_yeni_393x852_seviye_ani
+EkranTuru bekçi: kare 2206 adım ry_yeni_393x852_seviye_ani
+EkranTuru kare 2233 t=554.7 → ry_yeni_393x852_seviye_yolu
+EkranTuru kare 2267 t=559.1 → ry_yeni_393x852_koleksiyon
+EkranTuru kare 2298 t=561.6 → ry_yeni_393x852_ayarlar_dip
+EkranTuru bekçi: kare 2305 adım ry_yeni_393x852_ayarlar_dip
+EkranTuru kare 2343 t=570.5 → ry_yeni_393x852_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2353 adım ry_yeni_393x852_yok_dukkan
+EkranTuru kare 2383 t=577.3 → ry_yeni_393x852_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2400 adım ry_yeni_393x852_yok_dolap_hedef
+EkranTuru kare 2418 t=591.9 → ry_yeni_393x852_yok_seviye_ani
+EkranTuru bekçi: kare 2422 adım ry_yeni_393x852_yok_seviye_ani
+EkranTuru kare 2453 t=596.6 → ry_yeni_393x852_yok_seviye_yolu
+EkranTuru kare 2487 t=601.3 → ry_yeni_393x852_yok_koleksiyon
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2494 adım ry_yeni_393x852_yok_koleksiyon
+EkranTuru kare 2538 t=613.4 → ry_yeni_402x874_dukkan
+EkranTuru bekçi: kare 2541 adım ry_yeni_402x874_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2578 t=620.5 → ry_yeni_402x874_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2587 adım ry_yeni_402x874_dolap_hedef
+EkranTuru bekçi: kare 2608 adım ry_yeni_402x874_dolap_hedef
+EkranTuru kare 2613 t=636.0 → ry_yeni_402x874_seviye_ani
+EkranTuru kare 2648 t=640.7 → ry_yeni_402x874_seviye_yolu
+EkranTuru bekçi: kare 2657 adım ry_yeni_402x874_seviye_yolu
+EkranTuru kare 2682 t=645.4 → ry_yeni_402x874_koleksiyon
+EkranTuru kare 2713 t=647.7 → ry_yeni_402x874_ayarlar_dip
+EkranTuru bekçi: kare 2728 adım ry_yeni_402x874_ayarlar_dip
+EkranTuru kare 2758 t=657.1 → ry_yeni_402x874_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2779 adım ry_yeni_402x874_yok_dukkan
+EkranTuru kare 2798 t=664.4 → ry_yeni_402x874_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2820 adım ry_yeni_402x874_yok_dolap_hedef
+EkranTuru kare 2833 t=680.0 → ry_yeni_402x874_yok_seviye_ani
+EkranTuru bekçi: kare 2841 adım ry_yeni_402x874_yok_seviye_ani
+EkranTuru kare 2868 t=684.6 → ry_yeni_402x874_yok_seviye_yolu
+EkranTuru kare 2902 t=689.0 → ry_yeni_402x874_yok_koleksiyon
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2915 adım ry_yeni_402x874_yok_koleksiyon
+EkranTuru kare 2953 t=700.7 → ry_yeni_430x932_dukkan
+EkranTuru bekçi: kare 2962 adım ry_yeni_430x932_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 2993 t=707.7 → ry_yeni_430x932_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 3008 adım ry_yeni_430x932_dolap_hedef
+EkranTuru kare 3028 t=723.6 → ry_yeni_430x932_seviye_ani
+EkranTuru bekçi: kare 3028 adım ry_yeni_430x932_seviye_ani
+EkranTuru kare 3063 t=728.4 → ry_yeni_430x932_seviye_yolu
+EkranTuru kare 3097 t=733.3 → ry_yeni_430x932_koleksiyon
+EkranTuru bekçi: kare 3100 adım ry_yeni_430x932_koleksiyon
+EkranTuru kare 3128 t=735.7 → ry_yeni_430x932_ayarlar_dip
+EkranTuru bekçi: kare 3147 adım ry_yeni_430x932_ayarlar_dip
+EkranTuru kare 3173 t=745.2 → ry_yeni_430x932_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 3213 t=752.4 → ry_yeni_430x932_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 3218 adım ry_yeni_430x932_yok_dolap_hedef
+EkranTuru bekçi: kare 3239 adım ry_yeni_430x932_yok_dolap_hedef
+EkranTuru kare 3248 t=768.1 → ry_yeni_430x932_yok_seviye_ani
+EkranTuru kare 3283 t=773.0 → ry_yeni_430x932_yok_seviye_yolu
+EkranTuru bekçi: kare 3287 adım ry_yeni_430x932_yok_seviye_yolu
+EkranTuru kare 3317 t=778.1 → ry_yeni_430x932_yok_koleksiyon
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3331 adım ry_yeni_430x932_yok_koleksiyon
+EkranTuru kare 3368 t=790.6 → ry_yeni_440x956_dukkan
+EkranTuru bekçi: kare 3377 adım ry_yeni_440x956_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 3408 t=797.9 → ry_yeni_440x956_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 3422 adım ry_yeni_440x956_dolap_hedef
+EkranTuru kare 3443 t=814.0 → ry_yeni_440x956_seviye_ani
+EkranTuru bekçi: kare 3443 adım ry_yeni_440x956_seviye_ani
+EkranTuru kare 3478 t=818.8 → ry_yeni_440x956_seviye_yolu
+EkranTuru kare 3512 t=823.4 → ry_yeni_440x956_koleksiyon
+EkranTuru bekçi: kare 3515 adım ry_yeni_440x956_koleksiyon
+EkranTuru kare 3543 t=825.8 → ry_yeni_440x956_ayarlar_dip
+EkranTuru bekçi: kare 3562 adım ry_yeni_440x956_ayarlar_dip
+EkranTuru kare 3588 t=835.1 → ry_yeni_440x956_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 3628 t=842.2 → ry_yeni_440x956_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 3633 adım ry_yeni_440x956_yok_dolap_hedef
+EkranTuru bekçi: kare 3654 adım ry_yeni_440x956_yok_dolap_hedef
+EkranTuru kare 3663 t=858.2 → ry_yeni_440x956_yok_seviye_ani
+EkranTuru kare 3698 t=863.3 → ry_yeni_440x956_yok_seviye_yolu
+EkranTuru bekçi: kare 3701 adım ry_yeni_440x956_yok_seviye_yolu
+EkranTuru kare 3732 t=868.2 → ry_yeni_440x956_yok_koleksiyon
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3743 adım ry_yeni_440x956_yok_koleksiyon
+EkranTuru kare 3783 t=882.1 → ry_yeni_744x1133_dukkan
+EkranTuru bekçi: kare 3788 adım ry_yeni_744x1133_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 3823 t=890.2 → ry_yeni_744x1133_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 3832 adım ry_yeni_744x1133_dolap_hedef
+EkranTuru bekçi: kare 3853 adım ry_yeni_744x1133_dolap_hedef
+EkranTuru kare 3858 t=906.4 → ry_yeni_744x1133_seviye_ani
+EkranTuru kare 3893 t=911.9 → ry_yeni_744x1133_seviye_yolu
+EkranTuru bekçi: kare 3899 adım ry_yeni_744x1133_seviye_yolu
+EkranTuru kare 3927 t=916.9 → ry_yeni_744x1133_koleksiyon
+EkranTuru kare 3958 t=919.5 → ry_yeni_744x1133_ayarlar_dip
+EkranTuru bekçi: kare 3969 adım ry_yeni_744x1133_ayarlar_dip
+EkranTuru kare 4003 t=929.4 → ry_yeni_744x1133_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4015 adım ry_yeni_744x1133_yok_dukkan
+EkranTuru kare 4043 t=937.4 → ry_yeni_744x1133_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4058 adım ry_yeni_744x1133_yok_dolap_hedef
+EkranTuru kare 4078 t=953.8 → ry_yeni_744x1133_yok_seviye_ani
+EkranTuru bekçi: kare 4078 adım ry_yeni_744x1133_yok_seviye_ani
+EkranTuru kare 4113 t=959.1 → ry_yeni_744x1133_yok_seviye_yolu
+EkranTuru kare 4147 t=964.1 → ry_yeni_744x1133_yok_koleksiyon
+EkranTuru bekçi: kare 4147 adım ry_yeni_744x1133_yok_koleksiyon
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4169 adım ry_yeni_744x1133_yok_koleksiyon
+EkranTuru kare 4198 t=977.1 → ry_yeni_768x1024_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4218 adım ry_yeni_768x1024_dukkan
+EkranTuru kare 4238 t=985.0 → ry_yeni_768x1024_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4258 adım ry_yeni_768x1024_dolap_hedef
+EkranTuru kare 4273 t=1001.2 → ry_yeni_768x1024_seviye_ani
+EkranTuru bekçi: kare 4278 adım ry_yeni_768x1024_seviye_ani
+EkranTuru kare 4308 t=1006.5 → ry_yeni_768x1024_seviye_yolu
+EkranTuru kare 4342 t=1011.3 → ry_yeni_768x1024_koleksiyon
+EkranTuru kare 4373 t=1013.8 → ry_yeni_768x1024_ayarlar_dip
+EkranTuru bekçi: kare 4375 adım ry_yeni_768x1024_ayarlar_dip
+EkranTuru kare 4418 t=1023.5 → ry_yeni_768x1024_yok_dukkan
+EkranTuru bekçi: kare 4421 adım ry_yeni_768x1024_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 4458 t=1031.2 → ry_yeni_768x1024_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4465 adım ry_yeni_768x1024_yok_dolap_hedef
+EkranTuru bekçi: kare 4485 adım ry_yeni_768x1024_yok_dolap_hedef
+EkranTuru kare 4493 t=1047.6 → ry_yeni_768x1024_yok_seviye_ani
+EkranTuru kare 4528 t=1053.1 → ry_yeni_768x1024_yok_seviye_yolu
+EkranTuru bekçi: kare 4531 adım ry_yeni_768x1024_yok_seviye_yolu
+EkranTuru kare 4562 t=1058.1 → ry_yeni_768x1024_yok_koleksiyon
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4575 adım ry_yeni_768x1024_yok_koleksiyon
+EkranTuru kare 4613 t=1071.0 → ry_yeni_820x1180_dukkan
+EkranTuru bekçi: kare 4621 adım ry_yeni_820x1180_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 4653 t=1079.1 → ry_yeni_820x1180_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4665 adım ry_yeni_820x1180_dolap_hedef
+EkranTuru bekçi: kare 4686 adım ry_yeni_820x1180_dolap_hedef
+EkranTuru kare 4688 t=1094.9 → ry_yeni_820x1180_seviye_ani
+EkranTuru kare 4723 t=1100.4 → ry_yeni_820x1180_seviye_yolu
+EkranTuru bekçi: kare 4732 adım ry_yeni_820x1180_seviye_yolu
+EkranTuru kare 4757 t=1105.3 → ry_yeni_820x1180_koleksiyon
+EkranTuru kare 4788 t=1107.9 → ry_yeni_820x1180_ayarlar_dip
+EkranTuru bekçi: kare 4802 adım ry_yeni_820x1180_ayarlar_dip
+EkranTuru kare 4833 t=1117.7 → ry_yeni_820x1180_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4850 adım ry_yeni_820x1180_yok_dukkan
+EkranTuru kare 4873 t=1125.9 → ry_yeni_820x1180_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4891 adım ry_yeni_820x1180_yok_dolap_hedef
+EkranTuru kare 4908 t=1141.8 → ry_yeni_820x1180_yok_seviye_ani
+EkranTuru bekçi: kare 4912 adım ry_yeni_820x1180_yok_seviye_ani
+EkranTuru kare 4943 t=1147.3 → ry_yeni_820x1180_yok_seviye_yolu
+EkranTuru kare 4977 t=1152.3 → ry_yeni_820x1180_yok_koleksiyon
+EkranTuru bekçi: kare 4982 adım ry_yeni_820x1180_yok_koleksiyon
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5002 adım ry_yeni_820x1180_yok_koleksiyon
+EkranTuru kare 5028 t=1166.0 → ry_yeni_1024x1366_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5049 adım ry_yeni_1024x1366_dukkan
+EkranTuru kare 5068 t=1175.1 → ry_yeni_1024x1366_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5086 adım ry_yeni_1024x1366_dolap_hedef
+EkranTuru kare 5103 t=1192.6 → ry_yeni_1024x1366_seviye_ani
+EkranTuru bekçi: kare 5105 adım ry_yeni_1024x1366_seviye_ani
+EkranTuru kare 5138 t=1198.9 → ry_yeni_1024x1366_seviye_yolu
+EkranTuru bekçi: kare 5160 adım ry_yeni_1024x1366_seviye_yolu
+EkranTuru kare 5172 t=1204.5 → ry_yeni_1024x1366_koleksiyon
+EkranTuru kare 5203 t=1207.6 → ry_yeni_1024x1366_ayarlar_dip
+EkranTuru bekçi: kare 5217 adım ry_yeni_1024x1366_ayarlar_dip
+EkranTuru kare 5248 t=1218.4 → ry_yeni_1024x1366_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5261 adım ry_yeni_1024x1366_yok_dukkan
+EkranTuru kare 5288 t=1227.4 → ry_yeni_1024x1366_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5302 adım ry_yeni_1024x1366_yok_dolap_hedef
+EkranTuru bekçi: kare 5321 adım ry_yeni_1024x1366_yok_dolap_hedef
+EkranTuru kare 5323 t=1244.7 → ry_yeni_1024x1366_yok_seviye_ani
+EkranTuru kare 5358 t=1250.9 → ry_yeni_1024x1366_yok_seviye_yolu
+EkranTuru bekçi: kare 5365 adım ry_yeni_1024x1366_yok_seviye_yolu
+EkranTuru kare 5392 t=1256.5 → ry_yeni_1024x1366_yok_koleksiyon
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5407 adım ry_yeni_1024x1366_yok_koleksiyon
+EkranTuru kare 5443 t=1270.0 → ry_ileri_320x568_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5453 adım ry_ileri_320x568_dukkan
+EkranTuru kare 5483 t=1278.5 → ry_ileri_320x568_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5496 adım ry_ileri_320x568_dolap_hedef
+EkranTuru bekçi: kare 5517 adım ry_ileri_320x568_dolap_hedef
+EkranTuru kare 5518 t=1294.4 → ry_ileri_320x568_seviye_ani
+EkranTuru kare 5553 t=1299.0 → ry_ileri_320x568_seviye_yolu
+EkranTuru kare 5587 t=1303.3 → ry_ileri_320x568_koleksiyon
+EkranTuru bekçi: kare 5590 adım ry_ileri_320x568_koleksiyon
+EkranTuru kare 5618 t=1305.4 → ry_ileri_320x568_ayarlar_dip
+EkranTuru kare 5663 t=1314.0 → ry_ileri_320x568_yok_dukkan
+EkranTuru bekçi: kare 5665 adım ry_ileri_320x568_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 5703 t=1321.5 → ry_ileri_320x568_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5710 adım ry_ileri_320x568_yok_dolap_hedef
+EkranTuru bekçi: kare 5730 adım ry_ileri_320x568_yok_dolap_hedef
+EkranTuru kare 5738 t=1337.7 → ry_ileri_320x568_yok_seviye_ani
+EkranTuru kare 5773 t=1342.7 → ry_ileri_320x568_yok_seviye_yolu
+EkranTuru bekçi: kare 5778 adım ry_ileri_320x568_yok_seviye_yolu
+EkranTuru kare 5807 t=1347.2 → ry_ileri_320x568_yok_koleksiyon
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5824 adım ry_ileri_320x568_yok_koleksiyon
+EkranTuru kare 5858 t=1358.6 → ry_ileri_375x667_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5874 adım ry_ileri_375x667_dukkan
+EkranTuru kare 5898 t=1365.9 → ry_ileri_375x667_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 5919 adım ry_ileri_375x667_dolap_hedef
+EkranTuru kare 5933 t=1380.1 → ry_ileri_375x667_seviye_ani
+EkranTuru bekçi: kare 5951 adım ry_ileri_375x667_seviye_ani
+EkranTuru kare 5968 t=1384.4 → ry_ileri_375x667_seviye_yolu
+EkranTuru kare 6002 t=1388.6 → ry_ileri_375x667_koleksiyon
+EkranTuru kare 6033 t=1390.8 → ry_ileri_375x667_ayarlar_dip
+EkranTuru bekçi: kare 6042 adım ry_ileri_375x667_ayarlar_dip
+EkranTuru kare 6078 t=1399.4 → ry_ileri_375x667_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 6091 adım ry_ileri_375x667_yok_dukkan
+EkranTuru kare 6118 t=1406.8 → ry_ileri_375x667_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 6137 adım ry_ileri_375x667_yok_dolap_hedef
+EkranTuru kare 6153 t=1420.8 → ry_ileri_375x667_yok_seviye_ani
+EkranTuru bekçi: kare 6160 adım ry_ileri_375x667_yok_seviye_ani
+EkranTuru kare 6188 t=1425.2 → ry_ileri_375x667_yok_seviye_yolu
+EkranTuru kare 6222 t=1429.5 → ry_ileri_375x667_yok_koleksiyon
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6233 adım ry_ileri_375x667_yok_koleksiyon
+EkranTuru kare 6273 t=1441.3 → ry_ileri_375x812_dukkan
+EkranTuru bekçi: kare 6281 adım ry_ileri_375x812_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 6313 t=1448.4 → ry_ileri_375x812_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 6326 adım ry_ileri_375x812_dolap_hedef
+EkranTuru bekçi: kare 6347 adım ry_ileri_375x812_dolap_hedef
+EkranTuru kare 6348 t=1464.4 → ry_ileri_375x812_seviye_ani
+EkranTuru kare 6383 t=1469.5 → ry_ileri_375x812_seviye_yolu
+EkranTuru bekçi: kare 6409 adım ry_ileri_375x812_seviye_yolu
+EkranTuru kare 6417 t=1474.2 → ry_ileri_375x812_koleksiyon
+EkranTuru kare 6448 t=1476.6 → ry_ileri_375x812_ayarlar_dip
+EkranTuru bekçi: kare 6465 adım ry_ileri_375x812_ayarlar_dip
+EkranTuru kare 6493 t=1486.2 → ry_ileri_375x812_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 6533 t=1493.1 → ry_ileri_375x812_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 6537 adım ry_ileri_375x812_yok_dolap_hedef
+EkranTuru bekçi: kare 6559 adım ry_ileri_375x812_yok_dolap_hedef
+EkranTuru kare 6568 t=1508.0 → ry_ileri_375x812_yok_seviye_ani
+EkranTuru kare 6603 t=1512.5 → ry_ileri_375x812_yok_seviye_yolu
+EkranTuru bekçi: kare 6608 adım ry_ileri_375x812_yok_seviye_yolu
+EkranTuru kare 6637 t=1517.0 → ry_ileri_375x812_yok_koleksiyon
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6654 adım ry_ileri_375x812_yok_koleksiyon
+EkranTuru kare 6688 t=1528.8 → ry_ileri_390x844_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 6704 adım ry_ileri_390x844_dukkan
+EkranTuru kare 6728 t=1535.8 → ry_ileri_390x844_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 6748 adım ry_ileri_390x844_dolap_hedef
+EkranTuru kare 6763 t=1551.0 → ry_ileri_390x844_seviye_ani
+EkranTuru bekçi: kare 6769 adım ry_ileri_390x844_seviye_ani
+EkranTuru kare 6798 t=1555.5 → ry_ileri_390x844_seviye_yolu
+EkranTuru kare 6832 t=1560.1 → ry_ileri_390x844_koleksiyon
+EkranTuru kare 6863 t=1562.4 → ry_ileri_390x844_ayarlar_dip
+EkranTuru bekçi: kare 6868 adım ry_ileri_390x844_ayarlar_dip
+EkranTuru kare 6908 t=1571.7 → ry_ileri_390x844_yok_dukkan
+EkranTuru bekçi: kare 6915 adım ry_ileri_390x844_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 6948 t=1578.7 → ry_ileri_390x844_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 6961 adım ry_ileri_390x844_yok_dolap_hedef
+EkranTuru kare 6983 t=1593.2 → ry_ileri_390x844_yok_seviye_ani
+EkranTuru bekçi: kare 6983 adım ry_ileri_390x844_yok_seviye_ani
+EkranTuru kare 7018 t=1597.6 → ry_ileri_390x844_yok_seviye_yolu
+EkranTuru kare 7052 t=1602.0 → ry_ileri_390x844_yok_koleksiyon
+requesting resize 390 x 845
+EkranTuru bekçi: kare 7057 adım ry_ileri_390x844_yok_koleksiyon
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 7103 t=1613.8 → ry_ileri_390x845_dukkan
+EkranTuru bekçi: kare 7105 adım ry_ileri_390x845_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 7143 t=1620.8 → ry_ileri_390x845_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 7152 adım ry_ileri_390x845_dolap_hedef
+EkranTuru bekçi: kare 7173 adım ry_ileri_390x845_dolap_hedef
+EkranTuru kare 7178 t=1636.1 → ry_ileri_390x845_seviye_ani
+EkranTuru kare 7213 t=1640.7 → ry_ileri_390x845_seviye_yolu
+EkranTuru bekçi: kare 7222 adım ry_ileri_390x845_seviye_yolu
+EkranTuru kare 7247 t=1645.3 → ry_ileri_390x845_koleksiyon
+EkranTuru kare 7278 t=1647.6 → ry_ileri_390x845_ayarlar_dip
+EkranTuru bekçi: kare 7293 adım ry_ileri_390x845_ayarlar_dip
+EkranTuru kare 7323 t=1657.0 → ry_ileri_390x845_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 7363 t=1664.1 → ry_ileri_390x845_yok_dolap_hedef
+EkranTuru bekçi: kare 7363 adım ry_ileri_390x845_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 7386 adım ry_ileri_390x845_yok_dolap_hedef
+EkranTuru kare 7398 t=1679.7 → ry_ileri_390x845_yok_seviye_ani
+EkranTuru bekçi: kare 7420 adım ry_ileri_390x845_yok_seviye_ani
+EkranTuru kare 7433 t=1684.3 → ry_ileri_390x845_yok_seviye_yolu
+EkranTuru kare 7467 t=1688.8 → ry_ileri_390x845_yok_koleksiyon
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7480 adım ry_ileri_390x845_yok_koleksiyon
+EkranTuru kare 7518 t=1700.6 → ry_ileri_393x852_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 7528 adım ry_ileri_393x852_dukkan
+EkranTuru kare 7558 t=1707.3 → ry_ileri_393x852_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 7574 adım ry_ileri_393x852_dolap_hedef
+EkranTuru kare 7593 t=1722.3 → ry_ileri_393x852_seviye_ani
+EkranTuru bekçi: kare 7596 adım ry_ileri_393x852_seviye_ani
+EkranTuru kare 7628 t=1726.9 → ry_ileri_393x852_seviye_yolu
+EkranTuru kare 7662 t=1731.3 → ry_ileri_393x852_koleksiyon
+EkranTuru kare 7693 t=1733.6 → ry_ileri_393x852_ayarlar_dip
+EkranTuru bekçi: kare 7696 adım ry_ileri_393x852_ayarlar_dip
+EkranTuru kare 7738 t=1742.6 → ry_ileri_393x852_yok_dukkan
+EkranTuru bekçi: kare 7743 adım ry_ileri_393x852_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 7778 t=1749.5 → ry_ileri_393x852_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 7790 adım ry_ileri_393x852_yok_dolap_hedef
+EkranTuru bekçi: kare 7812 adım ry_ileri_393x852_yok_dolap_hedef
+EkranTuru kare 7813 t=1764.5 → ry_ileri_393x852_yok_seviye_ani
+EkranTuru kare 7848 t=1769.0 → ry_ileri_393x852_yok_seviye_yolu
+EkranTuru kare 7882 t=1773.5 → ry_ileri_393x852_yok_koleksiyon
+EkranTuru bekçi: kare 7885 adım ry_ileri_393x852_yok_koleksiyon
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7907 adım ry_ileri_393x852_yok_koleksiyon
+EkranTuru kare 7933 t=1785.3 → ry_ileri_402x874_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 7973 t=1792.3 → ry_ileri_402x874_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 7978 adım ry_ileri_402x874_dolap_hedef
+EkranTuru bekçi: kare 8001 adım ry_ileri_402x874_dolap_hedef
+EkranTuru kare 8008 t=1807.1 → ry_ileri_402x874_seviye_ani
+EkranTuru kare 8043 t=1811.7 → ry_ileri_402x874_seviye_yolu
+EkranTuru bekçi: kare 8050 adım ry_ileri_402x874_seviye_yolu
+EkranTuru kare 8077 t=1816.4 → ry_ileri_402x874_koleksiyon
+EkranTuru kare 8108 t=1818.6 → ry_ileri_402x874_ayarlar_dip
+EkranTuru bekçi: kare 8122 adım ry_ileri_402x874_ayarlar_dip
+EkranTuru kare 8153 t=1827.6 → ry_ileri_402x874_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 8174 adım ry_ileri_402x874_yok_dukkan
+EkranTuru kare 8193 t=1834.6 → ry_ileri_402x874_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 8215 adım ry_ileri_402x874_yok_dolap_hedef
+EkranTuru kare 8228 t=1849.6 → ry_ileri_402x874_yok_seviye_ani
+EkranTuru bekçi: kare 8260 adım ry_ileri_402x874_yok_seviye_ani
+EkranTuru kare 8263 t=1854.2 → ry_ileri_402x874_yok_seviye_yolu
+EkranTuru kare 8297 t=1858.7 → ry_ileri_402x874_yok_koleksiyon
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8311 adım ry_ileri_402x874_yok_koleksiyon
+EkranTuru kare 8348 t=1870.0 → ry_ileri_430x932_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 8360 adım ry_ileri_430x932_dukkan
+EkranTuru kare 8388 t=1876.7 → ry_ileri_430x932_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 8407 adım ry_ileri_430x932_dolap_hedef
+EkranTuru kare 8423 t=1890.9 → ry_ileri_430x932_seviye_ani
+EkranTuru bekçi: kare 8430 adım ry_ileri_430x932_seviye_ani
+EkranTuru kare 8458 t=1895.3 → ry_ileri_430x932_seviye_yolu
+EkranTuru kare 8492 t=1899.7 → ry_ileri_430x932_koleksiyon
+EkranTuru kare 8523 t=1901.8 → ry_ileri_430x932_ayarlar_dip
+EkranTuru bekçi: kare 8530 adım ry_ileri_430x932_ayarlar_dip
+EkranTuru kare 8568 t=1910.3 → ry_ileri_430x932_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 8578 adım ry_ileri_430x932_yok_dukkan
+EkranTuru kare 8608 t=1917.1 → ry_ileri_430x932_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 8625 adım ry_ileri_430x932_yok_dolap_hedef
+EkranTuru kare 8643 t=1932.2 → ry_ileri_430x932_yok_seviye_ani
+EkranTuru bekçi: kare 8647 adım ry_ileri_430x932_yok_seviye_ani
+EkranTuru kare 8678 t=1936.8 → ry_ileri_430x932_yok_seviye_yolu
+EkranTuru kare 8712 t=1941.4 → ry_ileri_430x932_yok_koleksiyon
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8720 adım ry_ileri_430x932_yok_koleksiyon
+EkranTuru kare 8763 t=1952.9 → ry_ileri_440x956_dukkan
+EkranTuru bekçi: kare 8767 adım ry_ileri_440x956_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 8803 t=1959.8 → ry_ileri_440x956_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 8814 adım ry_ileri_440x956_dolap_hedef
+EkranTuru bekçi: kare 8836 adım ry_ileri_440x956_dolap_hedef
+EkranTuru kare 8838 t=1974.7 → ry_ileri_440x956_seviye_ani
+EkranTuru kare 8873 t=1979.3 → ry_ileri_440x956_seviye_yolu
+EkranTuru kare 8907 t=1983.8 → ry_ileri_440x956_koleksiyon
+EkranTuru bekçi: kare 8909 adım ry_ileri_440x956_koleksiyon
+EkranTuru kare 8938 t=1986.1 → ry_ileri_440x956_ayarlar_dip
+EkranTuru bekçi: kare 8957 adım ry_ileri_440x956_ayarlar_dip
+EkranTuru kare 8983 t=1995.0 → ry_ileri_440x956_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 9023 t=2001.9 → ry_ileri_440x956_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 9029 adım ry_ileri_440x956_yok_dolap_hedef
+EkranTuru bekçi: kare 9052 adım ry_ileri_440x956_yok_dolap_hedef
+EkranTuru kare 9058 t=2016.5 → ry_ileri_440x956_yok_seviye_ani
+EkranTuru kare 9093 t=2020.9 → ry_ileri_440x956_yok_seviye_yolu
+EkranTuru bekçi: kare 9102 adım ry_ileri_440x956_yok_seviye_yolu
+EkranTuru kare 9127 t=2025.1 → ry_ileri_440x956_yok_koleksiyon
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9148 adım ry_ileri_440x956_yok_koleksiyon
+EkranTuru kare 9178 t=2037.4 → ry_ileri_744x1133_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 9197 adım ry_ileri_744x1133_dukkan
+EkranTuru kare 9218 t=2045.5 → ry_ileri_744x1133_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 9237 adım ry_ileri_744x1133_dolap_hedef
+EkranTuru kare 9253 t=2061.5 → ry_ileri_744x1133_seviye_ani
+EkranTuru bekçi: kare 9258 adım ry_ileri_744x1133_seviye_ani
+EkranTuru kare 9288 t=2066.8 → ry_ileri_744x1133_seviye_yolu
+EkranTuru kare 9322 t=2071.8 → ry_ileri_744x1133_koleksiyon
+EkranTuru bekçi: kare 9343 adım ry_ileri_744x1133_koleksiyon
+EkranTuru kare 9353 t=2074.4 → ry_ileri_744x1133_ayarlar_dip
+EkranTuru kare 9398 t=2084.1 → ry_ileri_744x1133_yok_dukkan
+EkranTuru bekçi: kare 9398 adım ry_ileri_744x1133_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 9438 t=2092.1 → ry_ileri_744x1133_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 9443 adım ry_ileri_744x1133_yok_dolap_hedef
+EkranTuru bekçi: kare 9464 adım ry_ileri_744x1133_yok_dolap_hedef
+EkranTuru kare 9473 t=2108.2 → ry_ileri_744x1133_yok_seviye_ani
+EkranTuru kare 9508 t=2113.7 → ry_ileri_744x1133_yok_seviye_yolu
+EkranTuru bekçi: kare 9510 adım ry_ileri_744x1133_yok_seviye_yolu
+EkranTuru kare 9542 t=2118.6 → ry_ileri_744x1133_yok_koleksiyon
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9554 adım ry_ileri_744x1133_yok_koleksiyon
+EkranTuru kare 9593 t=2132.1 → ry_ileri_768x1024_dukkan
+EkranTuru bekçi: kare 9598 adım ry_ileri_768x1024_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 9633 t=2140.2 → ry_ileri_768x1024_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 9642 adım ry_ileri_768x1024_dolap_hedef
+EkranTuru bekçi: kare 9661 adım ry_ileri_768x1024_dolap_hedef
+EkranTuru kare 9668 t=2157.3 → ry_ileri_768x1024_seviye_ani
+EkranTuru kare 9703 t=2162.8 → ry_ileri_768x1024_seviye_yolu
+EkranTuru bekçi: kare 9707 adım ry_ileri_768x1024_seviye_yolu
+EkranTuru kare 9737 t=2168.0 → ry_ileri_768x1024_koleksiyon
+EkranTuru kare 9768 t=2170.7 → ry_ileri_768x1024_ayarlar_dip
+EkranTuru bekçi: kare 9776 adım ry_ileri_768x1024_ayarlar_dip
+EkranTuru kare 9813 t=2181.0 → ry_ileri_768x1024_yok_dukkan
+EkranTuru bekçi: kare 9820 adım ry_ileri_768x1024_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 9853 t=2189.0 → ry_ileri_768x1024_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 9864 adım ry_ileri_768x1024_yok_dolap_hedef
+EkranTuru bekçi: kare 9883 adım ry_ileri_768x1024_yok_dolap_hedef
+EkranTuru kare 9888 t=2206.2 → ry_ileri_768x1024_yok_seviye_ani
+EkranTuru kare 9923 t=2211.8 → ry_ileri_768x1024_yok_seviye_yolu
+EkranTuru bekçi: kare 9929 adım ry_ileri_768x1024_yok_seviye_yolu
+EkranTuru kare 9957 t=2217.0 → ry_ileri_768x1024_yok_koleksiyon
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9972 adım ry_ileri_768x1024_yok_koleksiyon
+EkranTuru kare 10008 t=2230.5 → ry_ileri_820x1180_dukkan
+EkranTuru bekçi: kare 10016 adım ry_ileri_820x1180_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 10048 t=2238.9 → ry_ileri_820x1180_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 10060 adım ry_ileri_820x1180_dolap_hedef
+EkranTuru bekçi: kare 10079 adım ry_ileri_820x1180_dolap_hedef
+EkranTuru kare 10083 t=2255.7 → ry_ileri_820x1180_seviye_ani
+EkranTuru kare 10118 t=2261.3 → ry_ileri_820x1180_seviye_yolu
+EkranTuru bekçi: kare 10125 adım ry_ileri_820x1180_seviye_yolu
+EkranTuru kare 10152 t=2266.5 → ry_ileri_820x1180_koleksiyon
+EkranTuru kare 10183 t=2269.3 → ry_ileri_820x1180_ayarlar_dip
+EkranTuru bekçi: kare 10194 adım ry_ileri_820x1180_ayarlar_dip
+EkranTuru kare 10228 t=2279.7 → ry_ileri_820x1180_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 10238 adım ry_ileri_820x1180_yok_dukkan
+EkranTuru kare 10268 t=2288.1 → ry_ileri_820x1180_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 10281 adım ry_ileri_820x1180_yok_dolap_hedef
+EkranTuru bekçi: kare 10301 adım ry_ileri_820x1180_yok_dolap_hedef
+EkranTuru kare 10303 t=2305.0 → ry_ileri_820x1180_yok_seviye_ani
+EkranTuru kare 10338 t=2310.7 → ry_ileri_820x1180_yok_seviye_yolu
+EkranTuru bekçi: kare 10346 adım ry_ileri_820x1180_yok_seviye_yolu
+EkranTuru kare 10372 t=2315.9 → ry_ileri_820x1180_yok_koleksiyon
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10389 adım ry_ileri_820x1180_yok_koleksiyon
+EkranTuru kare 10423 t=2330.0 → ry_ileri_1024x1366_dukkan
+EkranTuru bekçi: kare 10432 adım ry_ileri_1024x1366_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 10463 t=2339.0 → ry_ileri_1024x1366_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 10474 adım ry_ileri_1024x1366_dolap_hedef
+EkranTuru bekçi: kare 10493 adım ry_ileri_1024x1366_dolap_hedef
+EkranTuru kare 10498 t=2356.8 → ry_ileri_1024x1366_seviye_ani
+EkranTuru kare 10533 t=2363.1 → ry_ileri_1024x1366_seviye_yolu
+EkranTuru bekçi: kare 10536 adım ry_ileri_1024x1366_seviye_yolu
+EkranTuru kare 10567 t=2368.8 → ry_ileri_1024x1366_koleksiyon
+EkranTuru kare 10598 t=2371.9 → ry_ileri_1024x1366_ayarlar_dip
+EkranTuru bekçi: kare 10604 adım ry_ileri_1024x1366_ayarlar_dip
+EkranTuru kare 10643 t=2383.0 → ry_ileri_1024x1366_yok_dukkan
+EkranTuru bekçi: kare 10647 adım ry_ileri_1024x1366_yok_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 10683 t=2392.0 → ry_ileri_1024x1366_yok_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 10688 adım ry_ileri_1024x1366_yok_dolap_hedef
+EkranTuru bekçi: kare 10707 adım ry_ileri_1024x1366_yok_dolap_hedef
+EkranTuru kare 10718 t=2409.9 → ry_ileri_1024x1366_yok_seviye_ani
+EkranTuru bekçi: kare 10725 adım ry_ileri_1024x1366_yok_seviye_ani
+EkranTuru kare 10753 t=2416.3 → ry_ileri_1024x1366_yok_seviye_yolu
+EkranTuru kare 10787 t=2422.1 → ry_ileri_1024x1366_yok_koleksiyon
+EkranTuru bekçi: kare 10792 adım ry_ileri_1024x1366_yok_koleksiyon
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10812 adım ry_ileri_1024x1366_yok_koleksiyon
+EkranTuru kare 10838 t=2435.1 → ry_ms_dukkan
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 10878 t=2442.4 → ry_ms_dolap_hedef
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
