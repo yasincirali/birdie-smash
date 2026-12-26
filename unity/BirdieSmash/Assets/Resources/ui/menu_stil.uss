@@ -2195,6 +2195,10 @@
 .genis .rehber-sahne { max-width: 568px; width: 100%; align-self: center; margin-left: 0; margin-right: 0; }
 .rehber-el { position: absolute; left: 0; top: 0; width: 72px; height: 72px; transform-origin: 0 0; }
 .koz-set-kaydir.rehber-bolum { margin: 4px 16px 0 16px; }
+.rehber-bolum .cip-ic, .rehber-bolum .cip-yazilar, .rehber-bolum .dugme-yazi { flex-shrink: 0; }
+.rehber-bolum .dugme-yazi { white-space: nowrap; text-overflow: clip; overflow: visible; }
+.rehber-kart .dugme--k3ok .dugme-ic { flex-grow: 1; flex-shrink: 1; }
+.rehber-kart .dugme--k3ok .dugme-alt { align-self: stretch; }
 .genis .koz-set-kaydir.rehber-bolum { max-width: 568px; width: 100%; align-self: center; margin-left: 0; margin-right: 0; }
 .rehber-ok.ikon-dugme { position: absolute; bottom: 8px; }
 .rehber-ok--sol { left: 8px; }
@@ -2207,11 +2211,11 @@
 .rehber-hiz-dilim--hedef { min-height: 28px; background-color: var(--lime); }
 .rehber-hiz-dilim > .yazi { color: var(--mu); -unity-text-align: middle-center; }
 .rehber-hiz-dilim--hedef > .yazi { color: var(--cta-ink); }
-.rehber-ucus { margin-top: 12px; margin-bottom: 8px; }
+.rehber-ucus { margin-top: 10px; margin-bottom: 6px; }
 .rehber-ucus-ad { position: absolute; top: 3px; color: var(--mu); }
 .rehber-ucus-ad--sen { left: 8px; }
 .rehber-ucus-ad--rakip { right: 8px; }
-.rehber-ucus-ciz { height: 68px; border-radius: 10px; background-color: rgba(9, 31, 74, 0.45); overflow: hidden; }
+.rehber-ucus-ciz { height: 60px; border-radius: 10px; background-color: rgba(9, 31, 74, 0.45); overflow: hidden; }
 .rehber-yazi { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 12px; }
 .rehber-yazi > .yazi { white-space: normal; }
 .jest-simge { margin-right: 12px; }

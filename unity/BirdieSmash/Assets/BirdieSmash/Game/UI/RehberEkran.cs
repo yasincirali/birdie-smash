@@ -84,7 +84,7 @@ namespace BirdieSmash.Game
                 if (sira != null) { string sid = sira.id; bk.Add(Dugme(L.T("Sıradaki ders"), () => root.DersOyna(sid), "dugme--birincil", L.T(sira.ad))); birincil = false; }
                 else bk.Add(Yazi(L.T("Bütün vuruşları öğrendin."), 14));
             }
-            var k = Kart(); c.Add(k);
+            var k = Kart(); k.AddToClassList("rehber-kart"); c.Add(k);
             var ust = Satir("rehber-ust"); k.Add(ust); var bas = Yazi(ad, 24, "kalin"); bas.AddToClassList("rehber-baslik"); SozcukSigdir(bas); Erisim.Etiket(bas, ad, "baslik"); ust.Add(bas);
             if (ogrendi) { var t = IkonYazi(true, L.T("Öğrendin"), 12, "durum-gecti", LIMON); t.style.flexShrink = 0; ust.Add(t); Erisim.Etiket(t, L.T("Öğrendin"), "metin"); }
             var ny = Yazi(nasil, 16); ny.style.whiteSpace = WhiteSpace.Normal; Erisim.Etiket(ny, nasil, "metin"); k.Add(ny);
@@ -92,11 +92,12 @@ namespace BirdieSmash.Game
             // Uçuş yolu ve "ne zaman": düğmenin üstünde; kısa ekranda ve büyük yazıda altında, birincil düğme kaydırmadan görünsün.
             var ay = new VisualElement(); ay.pickingMode = PickingMode.Ignore; ay.Add(RehberUcus(v)); bool dar = doc.rootVisualElement.layout.height < 740 || K > 1.2f; if (!dar) k.Add(ay);
             var zy = Yazi(zaman, 14, "ipucu"); zy.style.whiteSpace = WhiteSpace.Normal; Erisim.Etiket(zy, zaman, "metin"); ay.Add(zy);
-            int sv = VurusSeviye(v); if (sv > 0) { var ks = Satir("rakip-satir"); ks.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); string kt = L.T("Maçta Sv {0} ile açılır, derste şimdi deneyebilirsin.", sv); var ky = Yazi(kt, 12, "soluk"); ky.style.marginLeft = 4; ky.style.whiteSpace = WhiteSpace.Normal; ky.style.flexShrink = 1; ks.Add(ky); Erisim.Etiket(ks, kt, "metin"); ay.Add(ks); }
             string id = v.id; var sonra = ogrendi ? RehberSiradaki(v) : null;
             // Tek birincil: öğrenilmemişse denemek, öğrenildiyse sıradaki vuruş.
             if (sonra != null) { string nid = sonra.id; k.Add(Dugme(L.T("Sıradaki vuruş"), () => RehberSec(nid, true), birincil ? "dugme--birincil" : null, L.T(sonra.ad))); k.Add(Dugme(L.T("Yeniden dene"), () => root.DersVurus(id))); }
             else k.Add(Dugme(L.T(ogrendi ? "Yeniden dene" : "Şimdi dene"), () => root.DersVurus(id), birincil ? "dugme--birincil" : null));
+            // Kilit bilgisi düğmenin altında: derste engel değil, düğme sekme çubuğunun üstünde bütün kalsın.
+            int sv = VurusSeviye(v); if (sv > 0) { var ks = Satir("rakip-satir"); ks.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); string kt = L.T("Maçta Sv {0} ile açılır, derste şimdi deneyebilirsin.", sv); var ky = Yazi(kt, 12, "soluk"); ky.style.marginLeft = 4; ky.style.whiteSpace = WhiteSpace.Normal; ky.style.flexShrink = 1; ks.Add(ky); Erisim.Etiket(ks, kt, "metin"); k.Add(ks); }
             if (v.gorev != null && Dril.Bul(v.gorev) != null)
             {
                 string gid = v.gorev; var dene = Yazi(L.T("Görevde dene ›"), 14, "kalin"); dene.AddToClassList("nasil-dene"); dene.AddToClassList("dokunulur"); dene.pickingMode = PickingMode.Position; Erisim.Etiket(dene, L.T("Görevde dene"), "dugme");
