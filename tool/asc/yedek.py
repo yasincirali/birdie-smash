@@ -3,7 +3,8 @@
 
 2026-12-25 (1.0.2'ye 312 bağlanmadan ve kareler yenilenmeden önce). Çıktı YEDEK_KLASOR/<dil>/<tip>/NN_<ad>.<uzantı>
 ve <dil>/metin.json (whatsNew, promotionalText, description, keywords, supportUrl, marketingUrl) + ozet.txt.
-Önizlemelerin listesi yazılır (videolar indirilmez). İnceleme notu YEDEKLENMEZ ve yazdırılmaz (depo herkese açık).
+Önizlemelerin listesi yazılır (videolar indirilmez). İnceleme notu yazdırılmaz (depo herkese açık); yalnız
+tool/asc/yedek_acik.pem açık anahtarıyla şifrelenmiş olarak inceleme.sifreli dosyasına yazılır (özel anahtar depoda yok).
 Ortam: ASC_*, SURUM, YEDEK_KLASOR.
 """
 import json
@@ -31,6 +32,20 @@ def main():
         oz.append(f"bağlı derleme: {b['attributes']['version'] if b else 'yok'}")
     except SystemExit as e:
         oz.append(f"bağlı derleme okunamadı: {str(e)[:80]}")
+    try:
+        rd = asc.istek("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail", izin=(200, 404))
+        rd = (rd or {}).get("data")
+        not_ = (rd["attributes"].get("notes") or "") if rd else ""
+        oz.append(f"inceleme notu: {len(not_)} harf (şifreli)")
+        from cryptography.hazmat.primitives import serialization, hashes
+        from cryptography.hazmat.primitives.asymmetric import padding
+        from cryptography.fernet import Fernet
+        pub = serialization.load_pem_public_key((Path(__file__).resolve().parent / "yedek_acik.pem").read_bytes())
+        k = Fernet.generate_key()
+        ek = pub.encrypt(k, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+        (kok / "inceleme.sifreli").write_bytes(ek.hex().encode() + b"\n" + Fernet(k).encrypt(not_.encode()))
+    except Exception as e:  # yedeğin geri kalanı yine yazılsın
+        oz.append(f"inceleme notu yedeklenemedi: {type(e).__name__}")
     for lok in asc.hepsi(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50"):
         loc = lok["attributes"]["locale"]; d = kok / loc; d.mkdir(exist_ok=True)
         (d / "metin.json").write_text(json.dumps({k: lok["attributes"].get(k) for k in ALAN}, ensure_ascii=False, indent=1))
