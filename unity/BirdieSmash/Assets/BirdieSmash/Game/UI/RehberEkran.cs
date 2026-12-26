@@ -35,7 +35,7 @@ namespace BirdieSmash.Game
             for (int i = 0; i < rehberCip.Length; i++)
             {
                 string gid = Rehber.GRUP[i].id; var cp = Cip(L.T(Rehber.GRUP[i].ad), false, () => { var l = Rehber.Gruptan(gid); Vurus ilk = l[0]; foreach (var x in l) if (!GameRoot.Ogrenilen.Contains(x.id)) { ilk = x; break; } RehberSec(ilk.id, true); });
-                var eb = cp.userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; br.Add(cp); rehberCip[i] = cp;
+                cp.AddToClassList("cip--serbest"); var eb = cp.userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; br.Add(cp); rehberCip[i] = cp;
             }
             var sh = new VisualElement(); sh.AddToClassList("rehber-sahne"); p.Add(sh); rehberSahne = sh; rehberMac = null; rehberCiz = false;
             // Boy ekranın payı: kısa telefonda da kartın adı ve düğmesi sahnenin altında görünür kalsın; büyük yazıda sahne küçülür.
