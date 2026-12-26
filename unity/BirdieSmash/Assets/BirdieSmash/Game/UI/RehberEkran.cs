@@ -110,7 +110,7 @@ namespace BirdieSmash.Game
             {
                 string gid = g.id; bool acik = rehberGrup == gid; int n = GameRoot.OgrenilenSay(gid); var l = Rehber.Gruptan(gid); var gs = new VisualElement(); gs.AddToClassList("liste-satir"); gs.AddToClassList("rehber-grup"); gs.AddToClassList("basilir");
                 var yz = new VisualElement(); yz.AddToClassList("rehber-yazi"); yz.pickingMode = PickingMode.Ignore; yz.Add(Yazi(L.T(g.ad), 16, "kalin")); yz.Add(Yazi(L.T(g.alt), 12, "soluk")); gs.Add(yz);
-                gs.Add(Sayac(n, l.Count)); var ok = Yazi("›", 18, "nasil-ok"); ok.EnableInClassList("nasil-ok--acik", acik); gs.Add(ok);
+                gs.Add(Sayac(n, l.Count)); var ok = Yazi("›", 18, "nasil-ok"); ok.EnableInClassList("nasil-ok--acik", acik); ok.style.flexShrink = 0; gs.Add(ok);
                 gs.AddManipulator(new Clickable(() => { Tik(); rehberGrup = rehberGrup == gid ? null : gid; float y = rehberSv.scrollOffset.y; RehberYaz(); rehberSv.scrollOffset = new Vector2(0, y); }));
                 Erisim.Etiket(gs, L.T(g.ad) + ", " + L.T(g.alt) + ", " + n + "/" + l.Count, "dugme", false, false, L.T(acik ? "açık" : "kapalı")); satirlar.Add(gs);
                 if (acik) foreach (var x in l) satirlar.Add(RehberSatir(x, x == v, bilinen.Contains(x.id)));

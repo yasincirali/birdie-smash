@@ -44,6 +44,7 @@ namespace BirdieSmash.Game
             var kart = new VisualElement(); kart.AddToClassList("liste-satir"); kart.AddToClassList("aldatma-satir"); if (!svOk) kart.style.opacity = .85f;
             var r = Satir("basamak-satir"); r.pickingMode = PickingMode.Ignore; kart.Add(r);
             var orta = new VisualElement(); orta.AddToClassList("basamak-orta"); orta.pickingMode = PickingMode.Ignore; r.Add(orta);
+            if (K > 1.35f) { r.style.flexWrap = Wrap.Wrap; orta.style.flexBasis = Length.Percent(100); orta.style.marginRight = 0; }   // büyük yazıda durum alta iner, metin sütunu 66 noktaya düşmesin
             var ay = Yazi(L.T(t.ad), 16, "kalin"); SozcukSigdir(ay); orta.Add(ay);
             orta.Add(Yazi(L.T(t.kisa), 14, "soluk"));   // 13 → 14 (§10.3, fikir 22:06 #4)
             string durum = acik ? L.T("Açık") : !svOk ? (sirada ? (t.sv - sv == 1 ? L.T("1 seviye kaldı") : L.T("{0} seviye kaldı", t.sv - sv)) : L.T("Sv {0}", t.sv)) : L.T("Ekipman gerekli");
