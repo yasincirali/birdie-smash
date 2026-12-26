@@ -794,7 +794,7 @@
 .oda-yada-cizgi { flex-grow: 1; height: 1px; background-color: var(--ln); }
 .oda-yada .yazi { margin: 0 8px; }
 .dukkan-demet { margin-right: 8px; flex-shrink: 0; }
-.dukkan-hedef { margin: 8px 0 0 0; align-items: center; min-height: 44px; }   /* 2026-11-29: satır dokunulur (hedefe git), HIG 44 pt */   /* .satir eksi kenarı sıfırlanır, simge metin kolonunda */
+.dukkan-hedef { margin: 8px 0 0 0; align-items: center; min-height: 44px; flex-wrap: nowrap; }   /* 2026-11-29: satır dokunulur (hedefe git), HIG 44 pt */   /* .satir eksi kenarı sıfırlanır, simge metin kolonunda */
 .dukkan-hedef .yazi { color: var(--gold); margin-left: 4px; }   /* 2026-11-26: satır + Tüy simgesi (DukkanEkran) */
 .dukkan-hedef--bos .yazi { color: var(--tx); margin-left: 0; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }   /* 2026-12-11: hedefsiz satır bağlantıdır, ödül değil (§8 altın = ödül + tüy) */
 .dukkan-yeter { align-items: center; margin-top: 4px; }
@@ -1945,7 +1945,7 @@
    Yan dolgu 4 → 2 ve etiket yuva genişliğinde (SozcukSigdir ölçüsü kabın genişliğinden alınsın; yazı ortalı kalır). */
 .dolap-yuva { padding-left: 4px; padding-right: 4px; }
 .dolap-yuva--hareket { padding-left: 12px; padding-right: 12px; }
-.dolap-yuva-yazi { align-self: stretch; }
+.dolap-yuva-yazi { align-self: stretch; flex-shrink: 0; }
 /* 2026-12-23: üst çubuktaki seviye şeridinin izi mürekkep (#1B2340) lacivert şerit (#092761) üstünde ≈1,1:1 kalıyordu, boş kısım
    görünmüyordu. İz açık lacivert: şeride karşı ≈2,7:1, limon dolgu ize karşı ≈3,9:1. */
 .ust-serit .ust-xp { background-color: #4F6BAE; }
