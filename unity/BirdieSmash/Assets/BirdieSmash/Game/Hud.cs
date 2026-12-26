@@ -742,6 +742,7 @@ namespace BirdieSmash.Game
             }
             // 2026-12-24 (antrenman_izi r1032): büyük yazıda 124 birimlik kutuda "Antrenman" sözcük ortasından sarıyordu ("Antrenma-n").
             // Tek satıra sığana kadar küçülür (Sigdir, en çok %55'e).
+            else if (M.Dril == null) DersBaslik(M, kr);
             else { string at = L.T("Antrenman"); Shadowed(kr, at, Sigdir(mid, at, kr.width - 12 * u), Color.white); }
             // tribün flaşları
             foreach (var c in cams) { if (c.z < 0) continue; float a = 1 - c.z / .5f; Tex(new Rect(c.x * W - 10 * RefK, H - (H - (top + c.y * RefK)) - 10 * RefK, 20 * RefK, 20 * RefK), glow, new Color(1, 1, 1, a)); }
@@ -755,7 +756,7 @@ namespace BirdieSmash.Game
             if (ogr && root.ekran == Ekran.Oyun) y = OgrKart(M, y);
             if (!ogr && root.ekran == Ekran.Oyun) y = UstaKart(M, y);   // görev sonuç ekranında kart kalkar (Over üstüne binmesin)
             if (!ogr && root.ekran == Ekran.Oyun && M.mola) y = MolaKart(M, y);   // 2026-12-17 maç ortası mola (Core/Mola)
-            if (!ogr && root.ekran == Ekran.Oyun) KritikSerit(M);
+            if (!ogr && root.ekran == Ekran.Oyun) { KritikSerit(M); if (!root.paused) KocCiz(M); }   // koç: yeni oyuncunun ilk maçları (HudDers.cs)
             shzRect = Rect.zero; if (root.ekran == Ekran.Oyun && !(M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim)) SmacHizi(M, y);   // ölçüm kartlı antrenmanda hız kartta yazıyor
             // smaç gücü çubuğu
             {
@@ -1284,7 +1285,8 @@ namespace BirdieSmash.Game
         // Antrenman: canlı parmak izi (kesikli yol + onu izleyen nokta), bilgi adımı çerçevesi, antrenör çağrısı.
         void OgrIz(Match M)
         {
-            var o = M.ogr; var a = M.OgrA(); if (a == null || root.paused) return; float now = Time.unscaledTime, nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(now * 6), K = RefK;
+            var o = M.ogr; var a = M.OgrA(); if (a == null || root.paused) return; if (a.v != null) { DersIz(M); return; }   // 2026-12-26 dersler: HudDers.cs
+            float now = Time.unscaledTime, nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(now * 6), K = RefK;
             if (a.bilgi != null)
             {
                 // nefes adımı alttaki nefes çubuğunu gösterir (çerçeve smaç gücü bloğunda), ok çubuğun üstüne iner
@@ -1302,7 +1304,6 @@ namespace BirdieSmash.Game
             }
             // görev: hareket yalnız ilk topta bir kez gösterilir (Core OgrDurdur gösterim topu; serviste ilk servis), sonra oyuncu dener
             if (a.dril != null) { if (a.iz == null || (a.servis != null ? o.dene > 0 : !o.dur)) return; }
-            else if (o.n >= 1 && o.miss < 2) return;   // ustalık: ikinci deneme izsiz
             Vector2 o0;
             if (a.servis != null) { if (M.s != null || M.svPending != null) return; var p = root.cam.WorldToScreenPoint(Kit.W(M.me.x, M.me.y, .9f)); o0 = new Vector2(p.x, H - p.y + 30 * K); }
             else { if (!o.dur || M.s == null) return; var p = root.cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, M.s.z)); o0 = new Vector2(p.x, H - p.y + (a.iz == "asagi" ? -50 : 45) * K); }
@@ -1479,7 +1480,7 @@ namespace BirdieSmash.Game
         }
         float OgrKart(Match M, float y)
         {
-            var o = M.ogr; var a = M.OgrA(); if (a == null) return y;
+            var o = M.ogr; var a = M.OgrA(); if (a == null) return y; if (a.v != null) return DersKart(M, y);   // 2026-12-26 dersler: HudDers.cs
             float w = ColW, x = ColX, iw = w - 24 * u;
             // Gizlenen kart (yasin 13 Kas: "antrenman modunda yazı büyük alan kaplıyor; i butonuyla hide edilebilir, kenarda yer
             // kaplamayan şekilde durabilir"): kartın "i" düğmesi kartı sağ kenarda tek bir 44 pt yuvarlak "i" düğmesine indirir,

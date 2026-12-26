@@ -38,7 +38,7 @@ namespace BirdieSmash.Core
             new RehberGrup{id="savunma",ad="Savunma ve hız",alt="Smaç ve düz toplar",sira=new[]{"blok","smac_lift","drive","guvenli","split"}},
             new RehberGrup{id="backhand",ad="Backhand",alt="Raketin öbür yanına gelen top",sira=new[]{"bh_clear","bh_drop","bh_smac","bh_drive","bh_file","rth"}},
             new RehberGrup{id="aldatma",ad="Aldatma",alt="Rakibi ters yöne gönder",sira=new[]{"h_cevirme","h_tutflick","h_tersslice","h_sahtesmac","h_ciftaksiyon","h_arkadan"}}};
-        public static readonly string[] ILK = { "kisa", "clear", "smac" };   // ilk açılış
+        public static readonly string[] ILK = { "kisa", "clear", "smac" }, TEMEL = { "kisa", "clear", "drop", "smac" };   // ilk açılış; menüdeki Temel ders (hız ölçümü yavaş + hızlı vuruş ister)
 
         public static readonly Vurus[] LISTE = {
             // servis
@@ -132,8 +132,8 @@ namespace BirdieSmash.Core
                 default: return 2;
             }
         }
-        // yon: hareketin ekrandaki eğimi (derece, + sağa): çapraz vuruşta Hud kortun yönünden hesaplar.
-        public static Iz Yol(string jest, float k = 1, float yon = 0)
+        // ayna: solak oyuncuda yay, V ve yatay hareket aynalanır. Ters slice'ın yayı aynalanmaz: oyun orada "sola bükülen" yayı arar.
+        public static Iz Yol(string jest, float k = 1, bool ayna = false)
         {
             var nokta = new List<float[]>(); float hiz = ORTA, boy = 170, bekle = 0; nokta.Add(new float[] { 0, 0 });
             Action<float, float, float> yay = (bas, son, uz) => { const int N = 24; float x = 0, y = 0; for (int i = 0; i < N; i++) { double a = (bas + (son - bas) * (i + .5) / N) * Math.PI / 180; x += (float)Math.Sin(a) * uz / N; y -= (float)Math.Cos(a) * uz / N; nokta.Add(new[] { x, y }); } };
@@ -155,7 +155,7 @@ namespace BirdieSmash.Core
                 case "dokun": boy = 0; break;
                 default: yay(0, 0, boy); break;
             }
-            hiz *= k; double r = yon * Math.PI / 180; float cs = (float)Math.Cos(r), sn = (float)Math.Sin(r);
+            hiz *= k; float yan = ayna && jest != "tersyay" ? -1 : 1;
             // sabit hızla 8 ms'de bir örnek (120 Hz parmak); başta bekle kadar yerinde
             var px = new List<float>(); var py = new List<float>(); var pt = new List<float>(); float tt = 0;
             for (; tt < bekle; tt += 8) { px.Add(0); py.Add(0); pt.Add(tt); }
@@ -172,13 +172,27 @@ namespace BirdieSmash.Core
                     if (yol >= top) break; yol += hiz * 8;
                 }
             }
-            // topu kesen nokta (yolun ortası; V'de dönüş noktası, beklemede başlangıç değil ortası) sıfıra taşınır, sonra eğim
+            // topu kesen nokta (yolun ortası; V'de dönüş noktası, beklemede başlangıç değil ortası) sıfıra taşınır
             int m = 0; float yari = 0; { float top = 0; for (int i = 1; i < px.Count; i++) top += Hyp(px[i] - px[i - 1], py[i] - py[i - 1]); for (int i = 1; i < px.Count; i++) { yari += Hyp(px[i] - px[i - 1], py[i] - py[i - 1]); if (yari >= top * .5f) { m = i; break; } } }
             float ox = px.Count > 0 ? px[m] : 0, oy = py.Count > 0 ? py[m] : 0; var o = new Iz { n = px.Count, x = new float[px.Count], y = new float[px.Count], t = pt.ToArray(), bekle = bekle };
-            for (int i = 0; i < o.n; i++) { float x = px[i] - ox, y = py[i] - oy; o.x[i] = x * cs - y * sn; o.y[i] = x * sn + y * cs; }
+            for (int i = 0; i < o.n; i++) { o.x[i] = (px[i] - ox) * yan; o.y[i] = py[i] - oy; }
             return o;
         }
         static float Hyp(float a, float b) { return (float)Math.Sqrt(a * a + b * b); }
+        // Hız göstergesinin hedefi (px/ms, kişiye göre çarpandan arınmış): parmak bu aralıkta kalırsa vuruş çıkar. null = hız önemsiz.
+        public static float[] HizAralik(Vurus v)
+        {
+            if (v.servis != null) return v.servis == "kisa" ? new[] { 0, 1f } : new[] { 1f, Match.OGR_MAX };
+            if (v.atak) return new[] { Match.ATAK_CLEAR_SP, 1.7f }; if (v.id == "kill") return new[] { 1.5f, Match.OGR_MAX };
+            switch (v.jest)
+            {
+                case "yavas": case "bekle_yavas": case "yavasyay": case "tersyay": return new[] { 0, .75f }; case "v": return new[] { 0, 1.2f };
+                case "orta": return new[] { .75f, v.savunma ? Match.ATAK_CLEAR_SP : 1.7f }; case "yay": return new[] { .75f, 1.7f }; case "bekle_hizli": return new[] { .9f, Match.OGR_MAX };
+                case "hizli": return new[] { 1.7f, Match.OGR_MAX }; case "yatay": return new[] { 1f, Match.OGR_MAX };
+            }
+            return null;
+        }
+        public static float[] HizSinir(Vurus v) { return v.servis != null ? new[] { 1f } : new[] { .75f, 1.7f }; }
 
         // Yolun oyundaki okunuşu: parmak kalkınca GameRoot'un yaptığı hesap (son 90 ms'in hızı ve yönü, 300 ms'lik iz, kavis, bekleme, V).
         // kortR: vuruşun kort yönü (çaprazda Match.DersYon); GameRoot.Yonlu'nun karşılığı.

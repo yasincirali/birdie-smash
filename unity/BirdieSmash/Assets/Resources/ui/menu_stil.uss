@@ -2189,3 +2189,28 @@
 .kisa .dolap.dolap--deneme .vitrin-odak, .buyuk-yazi .dolap.dolap--deneme .vitrin-odak { visibility: hidden; }
 .genis .dolap.dolap--deneme .vitrin-odak, .genis.buyuk-yazi .dolap.dolap--deneme .vitrin-odak { visibility: visible; }
 .kisa .dolap.dolap--deneme .koz-baslik { display: none; }
+
+/* Nasıl oynanır (2026-12-26, RehberEkran.cs): üstte sabit canlı sahne, altında kaydırılan kart ve vuruş listesi. */
+.rehber-sahne { margin: 4px 16px 0 16px; border-radius: 16px; overflow: hidden; background-color: var(--ust); border-width: 1px; border-color: var(--cam-kenar); flex-shrink: 0; align-self: stretch; }
+.genis .rehber-sahne { max-width: 568px; width: 100%; align-self: center; margin-left: 0; margin-right: 0; }
+.rehber-el { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; }
+.rehber-ad { position: absolute; left: 8px; top: 8px; max-width: 80%; padding: 4px 10px; border-radius: 10px; background-color: rgba(9, 31, 74, 0.82); color: var(--tx); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); white-space: normal; }
+.rehber-ok.ikon-dugme { position: absolute; bottom: 8px; }
+.rehber-ok--sol { left: 8px; }
+.rehber-ok--sag { right: 8px; }
+.rehber-ust { justify-content: space-between; align-items: center; flex-wrap: nowrap; margin: 0; }
+.buyuk-yazi .rehber-ust { flex-wrap: wrap; }
+.rehber-baslik { flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: normal; }
+.rehber-hiz { flex-direction: row; flex-wrap: nowrap; align-items: flex-end; margin: 10px 0 0 0; }
+.rehber-hiz-dilim { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 20px; margin-right: 3px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.14); align-items: center; justify-content: center; }
+.rehber-hiz-dilim--hedef { min-height: 28px; background-color: var(--lime); }
+.rehber-hiz-dilim > .yazi { color: var(--mu); -unity-text-align: middle-center; }
+.rehber-hiz-dilim--hedef > .yazi { color: var(--cta-ink); }
+.rehber-ucus { margin-top: 12px; margin-bottom: 8px; }
+.rehber-ucus-ciz { height: 72px; border-radius: 10px; background-color: rgba(9, 31, 74, 0.45); overflow: hidden; }
+.rehber-yazi { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 12px; }
+.rehber-yazi > .yazi { white-space: normal; }
+.jest-simge { margin-right: 12px; }
+.liste-grup > .rehber-satir { padding-left: 20px; background-color: rgba(9, 31, 74, 0.28); }
+.liste-grup > .rehber-satir--secili { background-color: rgba(201, 238, 75, 0.14); }
+.liste-grup > .rehber-grup > .ikon { margin-left: 10px; }

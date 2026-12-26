@@ -636,7 +636,7 @@ static class BotMac
             var v = M.DersV;
             if (v != null && M.ogr.asama > 0)
             {
-                var z = Rehber.Yol(v.split ? "orta" : v.jest, M.hizK); var g = Rehber.Girdi(z, 40, M.DersYon());
+                var z = Rehber.Yol(v.split ? "orta" : v.jest, M.hizK, M.me.el < 0); var g = Rehber.Girdi(z, 40, M.DersYon());
                 if (v.servis != null) { if (M.s == null && M.server == "me" && M.wait <= 0 && !M.between && M.svPending == null) { bek += dt; if (bek > .5f) { bek = 0; M.SwipeServe(z.x[z.n - 1] - z.x[0], z.y[z.n - 1] - z.y[0], g.speed); } } }
                 else if (v.split && !M.split && M.s != null && M.s.from == "op" && (M.ogr.dur || M.clock - M.opHitAt > .1f && M.clock - M.opHitAt < .25f)) { M.OnTouchDown(); M.DersSplitDokun(); }
                 else if (M.ogr.dur || M.s != null && M.s.from == "op" && M.HitWindow() && M.icpt != null && M.s.t >= M.icpt.t - .02f && (v.hile == null || M.HileDenetle(v.hile).ok)) M.SwipeShot(g);
@@ -682,6 +682,10 @@ static class BotMac
         { var M = new Match(5, new MatchOptions { ogr = true, ders = new[] { "smac" } }); int guard = 0; while (!(M.ogr.asama == 1 && M.ogr.dur) && guard++ < 3000) { M.Update(1f / 60f); M.events.Clear(); } M.SwipeShot(new SwipeInput { dy = -100, speed = .4f, R = 40 }); if (M.dersTuttu || M.dersIpucu != "Yavaş kaldın: daha hızlı kaydır" || Rehber.Cikan(M.dersSonuc) != "Drop") Fail("ders ipucu: " + M.dersIpucu + " / " + Rehber.Cikan(M.dersSonuc)); }
         // bütün bölümler baştan sona
         foreach (var g in Rehber.GRUP) { var M = new Match(31, new MatchOptions { ogr = true, ders = Rehber.Adimlar(g.id, null).ToArray(), dersBolum = g.id }); string iz = DersOyna(M); if (!M.ogr.macaGec || M.ogr.ogrenilen.Count != Rehber.Gruptan(g.id).Count) Fail("bölüm bitmedi: " + g.id + " adım " + M.ogr.i + " öğrenilen " + M.ogr.ogrenilen.Count + iz.Substring(Math.Max(0, iz.Length - 300))); else Console.WriteLine("  bölüm " + g.ad + ": " + M.ogr.ogrenilen.Count + " vuruş, taklit eden oyuncuda " + M.realClock.ToString("0") + " s"); }
+        // hız göstergesinin hedefi gösterimin kendi hızını içerir
+        foreach (var v in L) { var ar = Rehber.HizAralik(v); if (ar == null) continue; float sp = Rehber.Girdi(Rehber.Yol(v.jest), 40).speed; if (sp < ar[0] || sp > ar[1]) Fail("hız hedefi gösterimle uyuşmuyor: " + v.id + " " + sp); }
+        // koç: ilk maçta yeni vuruşları kendi topunda önerir, bilinenleri önermez
+        { var M = new Match(12, new MatchOptions { easy = true, stil = Match.KariyerRakip(1), target = 5 }); var gor = new HashSet<string>(); int guard = 0; while (!M.over && guard++ < 60 * 60 * 10) { var kv = M.KocOner(id => id == "smac"); if (kv != null) { gor.Add(kv.id); if (kv.id == "smac") Fail("koç bilinen vuruşu önerdi"); } Bot(M, 1f / 60f, .1); M.Update(1f / 60f); M.events.Clear(); } if (gor.Count < 3) Fail("koç az öneri: " + string.Join(",", gor)); }
         // Nasıl oynanır sahnesi: aynı vuruşu durmadan gösterir
         { var M = new Match(3, new MatchOptions { ogr = true, dersDongu = true, ders = new[] { "clear" } }); int n = 0, no = 0; for (int i = 0; i < 60 * 60; i++) { M.Update(1f / 60f); M.events.Clear(); if (M.dersNo != no) { no = M.dersNo; if (M.dersTuttu) n++; } } if (n < 8 || M.ogr.i != 0) Fail("sahne döngüsü: 60 sn'de " + n + " gösterim"); }
         Console.WriteLine("rehber: " + L.Length + " vuruş, " + oyn + " ders, tutmayan " + basarisiz + "; en uzun vuruş dersi " + enUzun.ToString("0") + " s");

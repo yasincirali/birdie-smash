@@ -16,7 +16,7 @@ namespace BirdieSmash.Core
     {
         public Rehber.Iz iz; public string jest; public float T = -1, once = .45f; public bool vurdu;
         public bool Acik { get { return iz != null && T >= 0; } }
-        public void Basla(string j, float k, float once_) { jest = j; iz = Rehber.Yol(j, k); T = 0; once = once_; vurdu = false; }
+        public void Basla(string j, float k, float once_, bool ayna) { jest = j; iz = Rehber.Yol(j, k, ayna); T = 0; once = once_; vurdu = false; }
         public void Kapat() { T = -1; iz = null; vurdu = false; }
         // Yolun hangi örneğindeyiz (−1: parmak henüz yaklaşıyor; n: kalktı).
         public int Yer { get { if (!Acik) return -1; float ms = (T - once) * 1000; if (ms < 0) return -1; for (int i = 0; i < iz.n; i++) if (iz.t[i] > ms) return Math.Max(0, i - 1); return iz.n; } }
@@ -108,7 +108,7 @@ namespace BirdieSmash.Core
             }
             if (a.servis != null)
             {
-                if (izle && s == null && server == "me" && wait <= 0 && !between && svPending == null) { if (!gosteri.Acik && !dersGosterdi) gosteri.Basla(v.jest, hizK, .9f); GosteriYurut(dt); }
+                if (izle && s == null && server == "me" && wait <= 0 && !between && svPending == null) { if (!gosteri.Acik && !dersGosterdi) gosteri.Basla(v.jest, hizK, .9f, me.el < 0); GosteriYurut(dt); }
                 return false;
             }
             if (izle && gosteri.Acik) { GosteriYurut(dt); return false; }   // parmak kalkarken (vuruştan sonra) söner
@@ -116,12 +116,12 @@ namespace BirdieSmash.Core
             if (v.split && !split && ogr.top != s)
             {   // rakip vurduğu an: dokunuşun zamanı gösterilir
                 if (clock - opHitAt < .06f || clock - opHitAt > .28f) return false;
-                ogr.top = s; ogr.dur = true; if (izle) gosteri.Basla("dokun", 1, .35f); return true;
+                ogr.top = s; ogr.dur = true; if (izle) gosteri.Basla("dokun", 1, .35f, false); return true;
             }
             if (v.split && !split || !v.split && ogr.top == s || dersVurdu) return false;
             Reach I; if (!ReachInfo(out I) || !DersAn(v, I)) return false;
             if (v.split && !izle) return false;   // split'ten sonraki vuruş oyuncunun, oyun durmaz
-            ogr.top = s; ogr.dur = true; if (izle) gosteri.Basla(v.split ? "orta" : v.jest, hizK, .55f); return true;
+            ogr.top = s; ogr.dur = true; if (izle) gosteri.Basla(v.split ? "orta" : v.jest, hizK, .55f, me.el < 0); return true;
         }
         // Gösterinin saati: parmak yolu biter bitmez aynı kaydırma oyuna verilir (SwipeShot / SwipeServe / OnTouchDown).
         void GosteriYurut(float dt)
@@ -179,5 +179,17 @@ namespace BirdieSmash.Core
             if (ogr.miss >= 2) { ogr.miss = 0; ogr.asama--; if (ogr.asama == 0) return "Bir daha göstereyim"; return "Bir de duran topta dene"; }
             return "";
         }
+    
+        // ---- Maç içi koç (yeni oyuncunun ilk maçları) ----
+        // Dersler üç vuruşla başlar; gerisi maçta, tam işe yaradığı topta tek satırla tanıtılır. Oyun durmaz, yazı topu örtmez (Hud).
+        // Bu top için önerilecek vuruş: topun yeri ve türünden, öğrenilmiş olanlar atlanır; uygun yenisi yoksa null.
+        public Vurus KocOner(Func<string, bool> bilinen)
+        {
+            var I = icpt; if (ogr != null || uzak != null || s == null || s.dead || s.from != "op" || s.serve || I == null || I.who != "me" || I.lunge) return null;
+            string[] aday = I.kill ? KOC_KILL : s.type == "smash" ? KOC_SMAC : I.overhead ? (energy >= 1 ? KOC_GUC : KOC_UST) : Math.Abs(I.y - Court.NET) < FILE_BOLGE ? KOC_FILE : s.vurus == "drive" ? KOC_DRIVE : null;
+            if (aday != null) foreach (var id in aday) if (!bilinen(id)) return Rehber.Bul(id);
+            return null;
+        }
+        static readonly string[] KOC_KILL = { "kill" }, KOC_SMAC = { "blok", "smac_lift" }, KOC_GUC = { "sicra" }, KOC_UST = { "smac", "drop", "capraz_smac", "atak_clear", "slice" }, KOC_FILE = { "file_dibi", "lift", "capraz_file", "spin_file" }, KOC_DRIVE = { "drive" };
     }
 }
