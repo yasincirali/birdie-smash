@@ -1979,10 +1979,10 @@ namespace BirdieSmash.Game
             float yKart = hero ? H - bot - (heroH > 0 ? heroH : (1 - ZAFER_ALT0) * H - bot) : 0;
             float kay = 0;   // kartın kayışı (ZaferKurgu.Gecis): zemin ve içerik birlikte, başlık yerinde
             if (hero)
-            {   // üstte başlık için hafif koyuluk (ters geçiş), kartın üstünde 70 px'lik geçiş, kart bölgesi tam mürekkep
+            {   // üstte başlık için hafif koyuluk (ters geçiş), kartın üstünde 70 px'lik geçiş (bant darsa bandın %40'ı: yüzü örtmesin), kart bölgesi tam mürekkep
                 kay = rm ? 0 : (H - yKart + 90 * s) * (1 - ZaferKurgu.Gecis(t));
                 var o1 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .55f * (rm ? 1 : Mathf.Clamp01(t / .2f))); GUI.DrawTextureWithTexCoords(new Rect(-W, -H * .02f, W * 3, H * .24f), ZeminGecis(), new Rect(0, 1, 1, -1));
-                float gz = 70 * s, yz = Mathf.Round(yKart - 18 * s + kay);   // tam pikselde: kesirli yerde geçişle zemin arasında bir satır kort kalıyordu (375×667'de yeşil çizgi)
+                float gz = heroUst > 0 ? Mathf.Min(70 * s, Mathf.Max(8 * s, (heroAlt - heroUst) * H * .4f)) : 70 * s, yz = Mathf.Round(yKart - 18 * s + kay);   // tam pikselde: kesirli yerde geçişle zemin arasında bir satır kort kalıyordu (375×667'de yeşil çizgi)
                 // .94'te dar bantta kartın arkasında kalan ayakkabılar hayalet gibi görünüyordu (şampiyonluk kartı)
                 GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .985f); GUI.DrawTexture(new Rect(-W, yz - gz, W * 3, gz), ZeminGecis(), ScaleMode.StretchToFill);
                 GUI.DrawTexture(new Rect(-W, yz - 1, W * 3, H - yz + 3), Texture2D.whiteTexture); GUI.color = o1;

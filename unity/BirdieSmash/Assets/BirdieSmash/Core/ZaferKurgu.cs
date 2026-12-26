@@ -25,7 +25,7 @@ namespace BirdieSmash.Core
         public const float ACI1 = 28, SALINIM = 7, SALINIM_T = 9;   // derece, derece, sn (tam gidiş dönüş)
         public const float OTUR = .16f, OTUR_T = .09f;
         const float RAD = (float)Math.PI / 180, DON = 5, DON_T = 2.6f;   // yakın çekimin dönüşü: derece/sn (salınımın başlangıç hızıyla aynı), sonra durulur
-        const float UZAK1 = 3.9f, UZAK2 = 4.4f, YUK1 = .45f, YUK2 = .95f, ITME = .6f, BOY = 1.95f, BOY1 = 2.3f, BOY1_SON = 2.02f, EN1 = 1.75f, EN1_SON = 1.52f, EN2 = 1.9f, BEL = .72f;
+        const float UZAK1 = 3.9f, UZAK2 = 4.4f, YUK1 = .45f, YUK2 = .95f, ITME = .6f, BOY = 1.95f, BOY1 = 2.3f, BOY1_SON = 2.02f, EN1 = 1.75f, EN1_SON = 1.52f, EN2 = 1.9f, BEL = .72f, BAS = 1.72f;
         // Kameraman korttaki boşlukta kalır: fileye .75 m, yan panoya .45 m, dip panoya .5 m.
         const float FILE_PAY = .75f, X_COK = 3.85f, Z_COK = Court.L / 2 + .75f;
 
@@ -70,15 +70,16 @@ namespace BirdieSmash.Core
             // yakın çekimin o anki hâli (kart gelirken de sürer) ile bant çekimi arasında tek, kesmesiz yol
             float d = y.d - ITME * (1 - (float)Math.Exp(-t1 / 1.3f)), yuk = YUK1, yak = Yumus((t1 - .5f) / 1.7f), boy = Ara(BOY1, BOY1_SON, yak);   // sıçrayış geniş, inişten sonra oyuncu büyür
             if (sampiyon && !azalt && t1 < VINC) { float u = 1 - t1 / VINC; yuk += 2.3f * u * u * u; }
-            // Kart uzunsa (şampiyonluk, yıldızlı görev) bant ekranın %17'sine dek inerdi, oyuncu minicik kalırdı: o zaman belden yukarısı, bacaklar kartın arkasında.
-            float tab = g * BEL * Yumus((.205f - (alt - ust)) / .03f);
-            d = Ara(d, y.d2, g); yuk = Ara(yuk, YUK2, g); boy = Ara(boy, BOY, g); float en = Ara(Ara(EN1, EN1_SON, yak), EN2, g), dol = Ara(.92f, .85f, g); ust = Ara(UST1, ust, g); alt = Ara(ALT1, alt, g);
+            // Kart uzunsa (şampiyonluk, yıldızlı görev) bant ekranın %17'sine dek inerdi, oyuncu minicik kalırdı: o zaman belden yukarısı,
+            // saçı başlığın hemen altında, bacakları kartın arkasında.
+            float dar = g * Yumus((.205f - (alt - ust)) / .03f), tab = dar * BEL;
+            d = Ara(d, y.d2, g); yuk = Ara(yuk, YUK2, g); boy = Ara(boy, Ara(BOY, BAS, dar), g); float en = Ara(Ara(EN1, EN1_SON, yak), EN2, g), dol = Ara(.92f, .85f, g); ust = Ara(UST1, ust, g); alt = Ara(ALT1, alt, g);
             p = Sikistir(Nokta(ayak, y.aci + y.yon * don * RAD, d, yuk), on);
             float nt = 1 - 2 * ust, nb = 1 - 2 * alt, bant = Math.Max(.25f, nt - nb), orta = (nt + nb) / 2, uz = (new V(p.x, 0, p.z) - ayak).Boy;
             tv = Math.Max((boy - tab) / (uz * bant * dol), en / (2 * uz * asp * .92f));
             // Kesmeden sonra kadraj oturur (2026-12-25, "arcade hız hissi"): %OTUR geniş başlar, ~.3 sn'de yerine kapanır. Yalnız genişler, özne taşmaz.
             if (!azalt && !(sampiyon && (cekim == 1 || yakin >= 0))) tv *= 1 + OTUR * (float)Math.Exp(-t1 / OTUR_T);
-            bak = new V(ayak.x, p.y, ayak.z); kay = orta - ((boy + tab) / 2 - p.y) / (uz * tv);
+            bak = new V(ayak.x, p.y, ayak.z); kay = Ara(orta - ((boy + tab) / 2 - p.y) / (uz * tv), nt - (boy - p.y) / (uz * tv), dar);
         }
     }
 }
