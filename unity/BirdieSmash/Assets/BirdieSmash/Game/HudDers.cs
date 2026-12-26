@@ -39,6 +39,10 @@ namespace BirdieSmash.Game
             elDoku = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "ders_el", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontSave }; elDoku.SetPixels32(px); elDoku.Apply(true, true); return elDoku;
         }
 
+        // Ders göstergesinin saati: kare başına bir kez ilerler; ekran turunda sabit adım (HudDt), videoda gerçek hız görünsün.
+        float dersSaat; int dersSaatKare = -1;
+        float DersSaat { get { if (dersSaatKare != Time.frameCount) { dersSaatKare = Time.frameCount; dersSaat += EkranTuru.HudDt > 0 ? EkranTuru.HudDt : Mathf.Min(.1f, Time.unscaledDeltaTime); } return dersSaat; } }
+
         // ---- parmağın yolu ----
         Rehber.Iz dersYol; string dersYolJ; float dersYolK; bool dersYolA; float dersYolT; int dersYolAsama = -1; Match dersYolM; int dersYolI = -1;
         Rehber.Iz DersYol(Match M, string jest)
@@ -87,7 +91,7 @@ namespace BirdieSmash.Game
 
         void DersIz(Match M)
         {
-            if (Event.current.type != EventType.Repaint) return; var o = M.ogr; var v = M.DersV; float simdi = Time.unscaledTime; Vector2 m;
+            if (Event.current.type != EventType.Repaint) return; var o = M.ogr; var v = M.DersV; float simdi = DersSaat; Vector2 m;
             if (dersYolM != M || dersYolI != o.i || dersYolAsama != o.asama) { dersYolM = M; dersYolI = o.i; dersYolAsama = o.asama; dersYolT = simdi; }
             var G = M.gosteri;
             if (G.Acik && o.asama == 0)
@@ -133,7 +137,7 @@ namespace BirdieSmash.Game
         string dkAd, dkNasil, dkDil, dkBolum, dkSon, dkIpucu; Vurus dkV; int dkNo = -1, dkI = -1; float dkT = -9; bool dkOk; float dkSp = -1;
         float DersKart(Match M, float y)
         {
-            var o = M.ogr; var v = M.DersV; float w = ColW, x = ColX, iw = w - 24 * u, simdi = Time.unscaledTime;
+            var o = M.ogr; var v = M.DersV; float w = ColW, x = ColX, iw = w - 24 * u, simdi = DersSaat;
             if (dkV != v || dkDil != L.Dil || dkI != o.i) { dkV = v; dkDil = L.Dil; dkI = o.i; dkAd = L.T(v.ad); dkNasil = L.T(v.nasil); int n = 0, k = 0; for (int i = 0; i < o.liste.Count; i++) if (o.liste[i].v != null) { n++; if (i <= o.i) k++; } dkBolum = n > 1 ? k + "/" + n : null; }
             if (dkNo != M.dersNo) { dkNo = M.dersNo; if (M.dersSonuc != null && o.asama > 0) { dkT = simdi; dkOk = M.dersTuttu; dkSp = M.dersSonuc.tap || M.dersSonuc.tip == "block" ? -1 : M.dersSonuc.sp; dkSon = L.T(dkOk ? v.ad : Rehber.Cikan(M.dersSonuc)); dkIpucu = M.dersIpucu != null ? L.T(M.dersIpucu) : null; } }
             bool sonuc = o.asama > 0 && simdi - dkT < 2.6f;
