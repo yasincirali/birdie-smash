@@ -31,6 +31,7 @@ Kural ihlali bir tasarım tercihi değil, hatadır. Bir kuraldan bilerek sapıl�
 - **Boşluk ölçeği** (26 Aralık 2026, tasarım şartnamesi: "farklı aralık ölçeklerini bir arada kullanmayın"): 4, 8, 12, 16, 24, 32, 48 pt. İç ve dış boşluğun tamamı bu yedi değerden biridir. Ölçeğin dışında kalanlar: 1 ve 2 pt'lik çizgi payları (`-orta` işaretleri, `.gel-basamak`, `.ustalik-nokta`, anahtar ve kapsülün iç payı), alttaki tuş çubuğunun dokusuna bağlı payları, dar telefonda (`.dar`) tuş payı ve bir öğeye yer ayıran 40 pt üstü değerler.
 - **Yazı rolleri**: 34 / 28 / 22 (başlıklar), 17 (gövde, düğme), 15 (açıklama cümlesi), 13 (dipnot, etiket, sayaç), 11 (yalnız sekme adı ve rozet). Boylar `Yazi(...)` içinde role oturur (`UiOge.Rol`); 36'nın üstündeki skor ve seviye sayıları ayrıdır. Bir sayfanın ya da kartın ne yaptığını anlatan cümle 15, bir listenin ya da denetimin altındaki kısa not 13'tür.
 - **Palet**: "Gün Batımı" sabit (`menu_stil.uss` `:root`). Turuncu `--sun` = seçili/birincil eylem, limon `--lime` = sen, orkide `--coral` = rakip. Yeni ham renk yazılmaz.
+- **Ekran okuyucu**: her düğme, çip, sekme ve kaydırıcı `Erisim.Etiket` ile adını, rolünü ve seçili durumunu taşır; `ErisimKopru.cs` bunu VoiceOver'a verir. Yalnız simgeden oluşan düğme etiketsiz bırakılmaz. Denetim: `ekran/kisa-erisim-*` (adsız düğme 0).
 - **Anlam yalnız renkle verilmez**: seçili durumda ✓ ya da çerçeve; kilitte kilit simgesi ve "Sv 10 ile açılır" yazısı.
 - **Kontrast**: gövde yazısı zemine karşı ≥ 4,5:1, büyük kalın yazı ≥ 3:1.
 

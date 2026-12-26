@@ -12,8 +12,8 @@ olmadığımız hiçbir şeyi işaretlemiyoruz. Durum 2026-10-30 (Unity sürüm�
 | Koyu Arayüz (Dark Interface) | Hayır (şimdilik) | Menüler ve maç sonu koyu ("Gün Batımı" mürekkep zemini), ama oyun alanı (saha, tribün) aydınlık ve açık bir koyu mod yok. Apple ölçütü ortak görevlerin koyu arayüzle yapılmasını istiyor; maç ekranı bunu karşılamıyor. Koyu saha seçeneği gelirse yeniden bakılır. | `Resources/ui/menu_stil.uss` kök renkleri; `oyun_*` kareleri. |
 | Yeterli Kontrast (Sufficient Contrast) | Hayır (şimdilik) | Menü ve sonuç ekranı metinleri APCA'ya göre seçildi, ama saha üstündeki yüzen yazılar (sayı yazısı, ipuçları) değişken zemin üstünde; tamamı ölçülmedi. | `Hud.cs` yön C yorumları (Lc ≥ 60 notları). |
 | Daha Büyük Yazı (Larger Text) | Hayır | Menü sistem yazı boyunu ×2'ye kadar izler, ama maç içi HUD bilerek ×1,3'te durur (oyun alanını kapatmasın). Apple en az %200 istiyor. | `Ayar.cs` `YaziK` / `MenuYaziK`. |
-| VoiceOver | Hayır | Etiketler (`Erisim.Etiket`) kayıtlı ama Unity 6 erişilebilirlik ağacına köprü henüz yazılmadı; VoiceOver öğeleri okumuyor. Oyunun kendisi kaydırma ve zamanlama istiyor. | `Game/UI/Erisilebilirlik.cs` başındaki TODO. |
-| Sesli Kontrol (Voice Control) | Hayır | VoiceOver ile aynı köprüye bağlı (öğe adları sisteme verilmiyor). | Aynı. |
+| VoiceOver | Hayır (şimdilik) | 2026-12-26'dan beri menü öğeleri sisteme veriliyor (adı, rolü, seçili durumu, çift dokunuşla basma, geri hareketi). Gerçek telefonda VoiceOver ile denenmeden ve maç ekranı okunmadan işaretlenmez: maç, duraklatma ve sonuç kartı okunmuyor, oyunun kendisi kaydırma ve zamanlama istiyor. | `Game/UI/ErisimKopru.cs`; `ekran/kisa-erisim-*` turu. |
+| Sesli Kontrol (Voice Control) | Hayır (şimdilik) | VoiceOver ile aynı köprüye bağlı; öğe adları artık veriliyor, telefonda denenmedi. | Aynı. |
 | Altyazı (Captions) | Uygulanmaz | Konuşma ya da video yok; sesler efekt ve müzik. Boş bırakılır. | — |
 | Sesli Betimleme (Audio Descriptions) | Uygulanmaz | Video içerik yok. Boş bırakılır. | — |
 
