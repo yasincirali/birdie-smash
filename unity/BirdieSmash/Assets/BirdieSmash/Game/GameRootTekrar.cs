@@ -292,7 +292,7 @@ namespace BirdieSmash.Game
         {
             if (isitN <= 0) return; if (ekran != Ekran.Oyun || match == null || hud == null || !hud.PerdeKapali) { isitN = 0; CourtView.YakinUc(false); return; }
             TekrarKurgu.V kp, kb; var ben = ZaferAyak(false); kay = 0; CourtView.YakinUc(true); cekimde = true;
-            if (isitN > 2) { ZaferKurgu.Kamera(ben, 1, isitN == 4 ? 1 : 2, 1, false, true, .14f, .88f, EkranOran, out kp, out kb, out tv, out kay); p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); }
+            if (isitN > 2) { ZaferKurgu.Kamera(ben, 1, isitN == 4 ? 1 : 2, 1, -1, false, true, .14f, .88f, EkranOran, out kp, out kb, out tv, out kay); p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); }
             else { p = isitN == 2 ? new Vector3(TekrarKurgu.DIP_X, TekrarKurgu.DIP_Y, TekrarKurgu.DIP_Z) : new Vector3(-TekrarKurgu.FILE_X, .95f, TekrarKurgu.FILE_Z); q = Quaternion.LookRotation(new Vector3(0, 1, isitN == 2 ? 3 : -3) - p, Vector3.up); tv = .5f; }
             isitN--;   // sonraki kare ZaferCekimSec yakın ucu kapatır
         }
