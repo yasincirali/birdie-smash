@@ -112,11 +112,11 @@ namespace BirdieSmash.Game
             if (gelRadar == null || gelRadar.panel == null) return;
             for (int i = 0; i < RN; i++) { gelRBas[i] = gelRGor[i]; gelRHedef[i] = Ayar.gelisim[Gelisim.GORUNEN[i]] / (float)Gelisim.TAVAN; }
             if (Ayar.reduce) { for (int i = 0; i < RN; i++) gelRGor[i] = gelRHedef[i]; gelRadar.MarkDirtyRepaint(); return; }
-            gelRAniT = Time.unscaledTime;
+            gelRAniT = Saat.T;
             if (gelRAni != null) return;
             gelRAni = gelRadar.schedule.Execute(() =>
             {
-                float k = Mathf.Clamp01((Time.unscaledTime - gelRAniT) / .28f), e = 1 + 2.2f * Mathf.Pow(k - 1, 3) + 1.2f * Mathf.Pow(k - 1, 2);   // ease-out-back
+                float k = Mathf.Clamp01((Saat.T - gelRAniT) / .28f), e = 1 + 2.2f * Mathf.Pow(k - 1, 3) + 1.2f * Mathf.Pow(k - 1, 2);   // ease-out-back
                 // 2026-12-05 inceleme (fikir 22:10 #1): yay ara değerlerde kalır, tavanda (dış halka = 10) halkayı aşmaz; halka anlam taşır.
                 for (int i = 0; i < RN; i++) gelRGor[i] = Mathf.Min(1f, Mathf.LerpUnclamped(gelRBas[i], gelRHedef[i], e));
                 gelRadar.MarkDirtyRepaint(); Kalite.Hareket();
@@ -303,19 +303,19 @@ namespace BirdieSmash.Game
             d.RegisterCallback<PointerDownEvent>(e =>
             {
                 if (d.ClassListContains("gel-dugme--pasif")) return;
-                GelTekrarDur(); gelAdim = 0; gelBasT = Time.unscaledTime; gelBasP = e.position; gelBekle = true; gelSahip = d; int pid = e.pointerId;
+                GelTekrarDur(); gelAdim = 0; gelBasT = Saat.T; gelBasP = e.position; gelBekle = true; gelSahip = d; int pid = e.pointerId;
                 gelTekrar = d.schedule.Execute(() =>
                 {
                     if (gelBekle)
                     {
                         var tutan = d.panel != null ? d.panel.GetCapturingElement(pid) : null;
                         if (tutan != null && tutan != d) { GelTekrarDur(); return; }   // kaydırma başladı
-                        if (Time.unscaledTime - gelBasT < .4f) return;
+                        if (Saat.T - gelBasT < .4f) return;
                         gelBekle = false; d.CapturePointer(pid); Ayar.gelisimTutuluyor = true;   // yazım bırakınca (Ayar.GelisimTutmaBitti)
                         if (!GelisimAdim(dal, arti)) GelTekrarDur();
                         return;
                     }
-                    float t = Time.unscaledTime - gelBasT;
+                    float t = Saat.T - gelBasT;
                     if (t < 1.5f && (gelTekrarSay++ & 1) == 1) return;   // 70 ms tik: 1,5 sn'ye dek her ikinci (~7/sn), sonra her biri (~14/sn)
                     if (!GelisimAdim(dal, arti)) GelTekrarDur();   // tavan/sıfır: durur (son adımın sesi + hap GelisimAdim'de)
                 }).Every(70);

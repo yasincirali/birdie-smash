@@ -290,7 +290,7 @@ namespace BirdieSmash.Game
         void Update()
         {
             if (TaniKapali) { kam.enabled = false; return; } if (istH > 0) RtTazele();
-            if (!Dondur) Goster(TaniDt >= 0 ? TaniDt : Mathf.Min(.05f, Time.unscaledDeltaTime));
+            if (!Dondur) Goster(TaniDt >= 0 ? TaniDt : Mathf.Min(.05f, Saat.Dt));
             if (ph != sonPh) { sonPh = ph; durgun = durgun > 0 ? 1 : 0; } else durgun++;   // nefes adımı tek kare; figür kurulumu (Yenile/Ac durgun=0) iki kare
             bool ciz = durgun < 2; if (kam.enabled != ciz) kam.enabled = ciz;
         }
