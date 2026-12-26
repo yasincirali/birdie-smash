@@ -138,7 +138,7 @@ namespace BirdieSmash.Game
         {
             if (root == null) return; if (!kuruldu) { if (doc != null && doc.rootVisualElement != null) Iskelet(); return; }
             DokunusIzle();
-            bool gor = root.ekran == Ekran.Menu;
+            bool gor = root.ekran == Ekran.Menu; ErisimAdim(gor && sonGorunur);
             if (gor != sonGorunur)
             {
                 sonGorunur = gor; kok.style.display = gor ? DisplayStyle.Flex : DisplayStyle.None;
@@ -1693,8 +1693,5 @@ namespace BirdieSmash.Game
         }
         // Ekran turu: Oyna sekmesindeki büyük düğmeyi kaynak yap (yoksa Hud alt ortayı kullanır).
         public void PerdeKaynakCta() { if (sekmeKok[0] != null) PerdeKaynakYaz(sekmeKok[0].Q<VisualElement>(null, "cta")); }
-
-        // Ekran okuyucu köprüsü için (Erisilebilirlik.cs TODO): görünür etiketli öğeler.
-        public void ErisimAgaci(List<Erisim.Dugum> liste) { liste.Clear(); Erisim.Topla(kok, liste); }
     }
 }
