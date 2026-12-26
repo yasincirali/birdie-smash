@@ -52,7 +52,7 @@ namespace BirdieSmash.Game
             { var d = u.ErisimListe().Find(x => x.rol == "kaydirici"); float once = Ayar.gear.tel; if (d.oge != null) { u.ErisimKaydirici(d.oge, 1); yield return Bekle(5); bool dogru = (d.oge as Slider).value > once; if (!dogru) basHata++; rap.AppendLine("erisim_bas kaydırıcı · " + once + " → " + (d.oge as Slider).value + (dogru ? " · geçti" : " · OLMADI")); } else rap.AppendLine("erisim_bas kaydırıcı · bu sayfada yok"); }
             root.StartMatch(false, false, false); float t0 = Time.realtimeSinceStartup; while (u.ErisimDugumSay != 1 && Time.realtimeSinceStartup - t0 < 25) yield return null; int mac = u.ErisimDugumSay; string ekr = root.ekran.ToString();
             root.AnaMenu(); t0 = Time.realtimeSinceStartup; while (u.ErisimDugumSay < 5 && Time.realtimeSinceStartup - t0 < 25) yield return null; int don = u.ErisimDugumSay;
-            if (mac != 1 || don < 5) basHata++; rap.AppendLine("erisim maç · " + ekr + " · düğüm " + mac + " · menüye dönüşte " + don);
+            if (mac != 1 || don < 5) basHata++; rap.AppendLine("erisim maç · " + ekr + " · düğüm " + mac + " · menüye dönüşte " + don + (UiKok.ErisimHata != null ? " · HATA " + UiKok.ErisimHata : ""));
             UiKok.ErisimZorla = false; yield return new WaitForSecondsRealtime(.8f); if (u.ErisimDugumSay != 0) basHata++; rap.AppendLine("erisim okuyucu kapalı · düğüm " + u.ErisimDugumSay);
             rap.AppendLine("erisim_sonuc " + (adsiz + eksik + bos + basHata == 0 ? "GEÇTİ" : "GEÇMEDİ") + " · adsız " + adsiz + " · ağaçta yok " + eksik + " · düğümü eksik sayfa " + bos + " · basma hatası " + basHata);
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());

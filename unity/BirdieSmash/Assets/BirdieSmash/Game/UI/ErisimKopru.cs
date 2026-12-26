@@ -24,7 +24,7 @@ namespace BirdieSmash.Game
         readonly List<Erisim.Dugum> erListe = new List<Erisim.Dugum>(64);
         float erSon; int erBasKare; VisualElement erBasilacak, erOdak; bool erOdakYeni, erGeri; string erOdakAd;
         // Ekran turu okuyucu olmadan da ağacı kurdurur.
-        public static bool ErisimZorla;
+        public static bool ErisimZorla; public static string ErisimHata;
 
         // Şu an okunacak öğeler, üstteki katmandan, okuma sırasıyla.
         public List<Erisim.Dugum> ErisimListe()
@@ -48,7 +48,7 @@ namespace BirdieSmash.Game
                 ad = ad == null ? "" : ad.Replace("\u200B", "").TrimEnd(' ', '›').Trim();
                 // Üst öğe zaten okunduysa içindeki düz yazı ikinci kez okunmaz; içteki düğme (ör. ana düğmedeki Zorluk) ayrı kalır, adı üstünkinde
                 // geçiyorsa (paket kartındaki fiyat düğmesi) kalmaz.
-                if ((okunan == null || bas && (dolu || ad.Length == 0 || !okunan.Contains(ad))) && (ad.Length > 0 || bas) && e.worldBound.width > 1 && e.worldBound.height > 1)
+                if ((okunan == null || bas && (ad.Length == 0 || !okunan.Contains(ad))) && (ad.Length > 0 || bas) && e.worldBound.width > 1 && e.worldBound.height > 1)
                     erListe.Add(new Erisim.Dugum { etiket = ad, rol = rol ?? (bas ? "dugme" : "metin"), deger = dolu ? b.deger : null, secili = dolu && b.secili, pasif = dolu && b.pasif, alan = e.worldBound, oge = e });
                 okunan = ad;
             }
@@ -111,7 +111,7 @@ namespace BirdieSmash.Game
             if (erGeri) { erGeri = false; if (menu) Geri(); erSon = 0; }
             if (Time.unscaledTime < erSon) return; erSon = Time.unscaledTime + .4f;
             if (!ErisimZorla && !AssistiveSupport.isScreenReaderEnabled) { if (erAgac != null) ErisimSil(); return; }
-            if (!menu) { if (!erMac) ErisimMac(); return; }
+            if (!menu) { if (!erMac) { try { ErisimMac(); } catch (System.Exception x) { ErisimHata = x.Message; erMac = true; Debug.LogException(x); } } return; }
             if (erOdakYeni) { erOdakYeni = false; ErisimGoster(erOdak); }
             var l = ErisimListe(); int im = 17, yer = 17;
             foreach (var d in l) unchecked
@@ -154,7 +154,11 @@ namespace BirdieSmash.Game
         void ErisimMac()
         {
             var h = new AccessibilityHierarchy(); erDugum.Clear(); erOdak = null; erSayfa = null;
-            var n = h.AddNode("Birdie Smash"); n.allowsDirectInteraction = true; n.frameGetter = () => new Rect(0, 0, Screen.width, Screen.height);
+            var n = h.AddNode("Birdie Smash");
+#if UNITY_IOS && !UNITY_EDITOR
+            n.allowsDirectInteraction = true;   // belgede yalnız iOS; başka platformda yazılmaz (r1183: ekran turunda maç düğümü kurulmadı)
+#endif
+            n.frameGetter = () => new Rect(0, 0, Screen.width, Screen.height);
             erAgac = h; erMac = true; h.RefreshNodeFrames(); AssistiveSupport.activeHierarchy = h; AssistiveSupport.notificationDispatcher.SendScreenChanged(n);
         }
         void ErisimSil() { if (AssistiveSupport.activeHierarchy == erAgac) AssistiveSupport.activeHierarchy = null; erAgac = null; erImza = 0; erMac = false; erDugum.Clear(); erOdak = null; erSayfa = null; }
