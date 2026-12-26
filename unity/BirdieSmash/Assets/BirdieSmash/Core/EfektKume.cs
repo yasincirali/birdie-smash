@@ -25,20 +25,20 @@ namespace BirdieSmash.Core
         }
         // Kamera ve gövdelerin gerisi: kamera sistemi (dünya), iki oyuncunun kamera derinliği (Fx.Tick yazar).
         public struct Bakis { public float px, py, pz, rx, ry, rz, ux, uy, uz, fx, fy, fz; }
-        public const int EN_COK = 128, KOSE = 11;   // köşe: konum 3, renk 4, doku 2, aşınma 1, gövdenin gerisinde mi 1 (yalnız önizleme okur)
+        public const int EN_COK = 128, EN_DORTGEN = 960, KOSE = 11;   // köşe: konum 3, renk 4, doku 2, aşınma 1, gövdenin gerisinde mi 1 (yalnız önizleme okur)
         readonly P[] p = new P[EN_COK]; int n; uint tohum = 2463534242;
-        public readonly float[] kose = new float[EN_COK * 4 * KOSE];
+        public readonly float[] kose = new float[EN_DORTGEN * 4 * KOSE];
         public int Say { get { return n; } }
         public int Dortgen { get; private set; }
         public int kademe = 2;       // Kalite.Basamak: 0'da sayı yarıya iner, ikinci halka ve kesik çizilmez
         public bool azalt;           // Hareketi azalt: savrulan ve büyüyen hiçbir şey yok; yalnız yer izi söner
-        public static readonly Renk BEYAZ = new Renk(1, 1, 1), LIMON = new Renk(.788f, .933f, .294f), GOK = new Renk(.49f, .745f, 1), ACIK_GOK = new Renk(.78f, .90f, 1), ALTIN = new Renk(.976f, .824f, .447f),
+        public static readonly Renk BEYAZ = new Renk(1, 1, 1), LIMON = new Renk(.788f, .933f, .294f), GOK = new Renk(.49f, .745f, 1), ACIK_GOK = new Renk(.86f, .95f, 1), ALTIN = new Renk(.976f, .824f, .447f),
             TURUNCU = new Renk(1, .54f, .24f), LILA = new Renk(.914f, .608f, 1), TOZ = new Renk(.90f, .93f, .91f);
 
         float R() { tohum ^= tohum << 13; tohum ^= tohum >> 17; tohum ^= tohum << 5; return (tohum & 0xffffff) / 16777216f; }
         float R(float a, float b) { return a + (b - a) * R(); }
         public void Tohum(uint t) { tohum = t == 0 ? 1 : t; }
-        public void Temizle() { n = 0; Dortgen = 0; }
+        public void Temizle() { n = 0; Dortgen = 0; pen = new Pen(); }
         int Adet(int k) { return kademe > 0 ? k : (k + 1) / 2; }
         int Yeni(Tur tur, float x, float y, float z, float omur, float b0, float b1, Renk c, float a)
         {
@@ -55,15 +55,19 @@ namespace BirdieSmash.Core
         // sinif: 0 yumuşak (drop, file, blok), 1 orta (clear, lift), 2 düz sert (drive, push), 3 smaç ve file önü, 4 sıçrayarak smaç. d: topun çıkış yönü (birim).
         public static int Sinif(string tur, bool buyuk, bool arka) { switch (tur) { case "smash": case "jump": case "kill": return arka ? 2 : buyuk ? 4 : 3; case "drive": case "push": return 2; case "drop": case "block": return 0; default: return 1; } }
         public static Renk VurusRenk(int sinif, bool ben) { return sinif >= 3 ? (ben ? (sinif == 4 ? ALTIN : LIMON) : LILA) : sinif == 0 ? ACIK_GOK : BEYAZ; }
-        static readonly float[] H0 = { .16f, .20f, .22f, .30f, .34f }, H1 = { .32f, .44f, .54f, .96f, 1.22f }, HT = { .20f, .22f, .20f, .26f, .30f };
+        // Halka (2026-12-26, yasin: "vuruş animasyonunu bozmamalı hem de vuruş için bir etki yarattığı belli olacak şekilde çıkmalı"; 27 Ara, "göze hitap
+        // edici şekilde revize", üç görünümden seçtiği "1 Hava dalgası"): temas noktasından yayılan basınç dalgası. Önü keskin ve açık renk, arkası içe doğru
+        // söner, peşinden küçük ikinci dalga gelir. Saydamdır ama ışık değildir (eklemeli karışmaz). Hep oyuncunun ve raketin gerisinde.
+        // H1: son yarıçap (m), HK: ön çizginin ilk kalınlığı (yarı, m), HT: ömür.
+        static readonly float[] H1 = { .46f, .50f, .56f, .82f, .96f }, HK = { .018f, .018f, .021f, .026f, .029f }, HT = { .32f, .32f, .30f, .36f, .40f };
         static readonly int[] TUYN = { 0, 1, 1, 4, 6 }, KESN = { 0, 0, 2, 3, 4 };
         public void Vurus(float x, float y, float z, float dx, float dy, float dz, int sinif, bool servis, Renk c, float bekle = 0)
         {
             float l = (float)Math.Sqrt(dx * dx + dy * dy + dz * dz); if (l < 1e-4f) { dx = 0; dy = 0; dz = 1; l = 1; } dx /= l; dy /= l; dz /= l;
             if (azalt) return; float ax, ay, az, bx, by, bz; Dik(dx, dy, dz, out ax, out ay, out az, out bx, out by, out bz);
-            if (servis) { int s = Yeni(Tur.Halka, x, y, z, .18f, .12f, .28f, BEYAZ, .7f); Eksen(s, dx, dy, dz); return; }
-            int h = Yeni(Tur.Halka, x, y, z, HT[sinif], H0[sinif], H1[sinif], c, sinif >= 2 ? .95f : .8f); Eksen(h, dx, dy, dz);
-            if (sinif == 4 && kademe > 0) { int h2 = Yeni(Tur.Halka, x + dx * .9f, y + dy * .9f, z + dz * .9f, .26f, .22f, .72f, c.Ac(.45f), .8f); Eksen(h2, dx, dy, dz); p[h2].t = -.05f; }
+            if (servis) { int s = Yeni(Tur.Halka, x, y, z, .26f, .08f, .32f, BEYAZ, .85f); p[s].en = .013f; p[s].cesit = -1; Eksen(s, dx, dy, dz); return; }
+            int h = Yeni(Tur.Halka, x, y, z, HT[sinif], .13f, H1[sinif], c, 1); p[h].en = HK[sinif]; p[h].cesit = sinif; Eksen(h, dx, dy, dz);
+            if (sinif == 4 && kademe > 0) { int h2 = Yeni(Tur.Halka, x + dx * 1.7f, y + dy * 1.7f, z + dz * 1.7f, .30f, .10f, .46f, c, .9f); p[h2].en = .018f; p[h2].cesit = -1; Eksen(h2, dx, dy, dz); p[h2].t = -bekle - .05f; }
             int kn = kademe > 0 ? KESN[sinif] : 0; float a0 = R(0, 6.28f);
             for (int i = 0; i < kn; i++)
             {
@@ -85,7 +89,7 @@ namespace BirdieSmash.Core
             }
         }
         // Tam orta: topun çevresine kapanan ince nişan çemberi (hedefin ortası), ışıksız.
-        public void TamOrta(float x, float y, float z, Renk c) { if (azalt) return; int k = Yeni(Tur.Nisan, x, y, z, .30f, 1.25f, .74f, c, 1); p[k].arka = true; }
+        public void TamOrta(float x, float y, float z, Renk c) { if (azalt) return; int k = Yeni(Tur.Nisan, x, y, z, .36f, 1.0f, .60f, c, 1); p[k].arka = true; }
         // Yere düşüş: g topun geliş hızı (yatay yönü toz ve izi belirler).
         public void YereDus(float x, float z, float gx, float gz, bool sert, Renk c)
         {
@@ -128,7 +132,7 @@ namespace BirdieSmash.Core
 
         public void Adim(float dt)
         {
-            if (dt <= 0) return;
+            if (dt <= 0) return; PenAdim(dt);
             for (int i = n - 1; i >= 0; i--)
             {
                 p[i].t += dt; if (p[i].t >= p[i].omur) { p[i] = p[--n]; continue; } if (p[i].t <= 0) continue;
@@ -148,10 +152,10 @@ namespace BirdieSmash.Core
         const float ERIS = 1.9f, RAKET_ARKA = .30f;
         public int Ciz(ref Bakis c, ref Govde g1, ref Govde g2)
         {
-            int q = 0;
+            int q = 0; PenCiz(ref q, ref c, ref g1, ref g2);
             for (int i = 0; i < n; i++)
             {
-                if (p[i].t < 0) continue; float u = p[i].t / p[i].omur, a = p[i].a, boy = p[i].b0, asin = 0, e = 1 - (1 - u) * (1 - u) * (1 - u); float u0, v0, u1, v1;
+                if (p[i].t < 0) continue; if (q + 4 > EN_DORTGEN * 4) break; float u = p[i].t / p[i].omur, a = p[i].a, boy = p[i].b0, asin = 0, e = 1 - (1 - u) * (1 - u) * (1 - u); float u0, v0, u1, v1;
                 float ax, ay, az, bx, by, bz, x = p[i].x, y = p[i].y, z = p[i].z; Renk r = p[i].c;
                 switch (p[i].tur)
                 {
@@ -167,15 +171,31 @@ namespace BirdieSmash.Core
                     }
                     case Tur.Halka:
                     {
-                        Buyuk(0, out u0, out v0, out u1, out v1); boy = p[i].b0 + (p[i].b1 - p[i].b0) * e; asin = Math.Max(0, (u - .25f) / .75f); float ex, ey, ez, gx, gy, gz; Dik(p[i].nx, p[i].ny, p[i].nz, out ex, out ey, out ez, out gx, out gy, out gz);
-                        // Halka kameraya çok yatık kalırsa (yandan bakış) çizgiye inmesin: normali en çok ~55° yatık görünsün diye kameraya çevrilir.
+                        float ex, ey, ez, gx, gy, gz; Dik(p[i].nx, p[i].ny, p[i].nz, out ex, out ey, out ez, out gx, out gy, out gz);
+                        // Halka kameraya çok yatık kalırsa (yandan bakış) çizgiye inmesin: normali en çok ~50° yatık görünsün diye kameraya çevrilir.
                         float vx = c.px - x, vy = c.py - y, vz = c.pz - z, vl = (float)Math.Sqrt(vx * vx + vy * vy + vz * vz); vx /= vl; vy /= vl; vz /= vl; float nd = p[i].nx * vx + p[i].ny * vy + p[i].nz * vz;
-                        if (Math.Abs(nd) < .57f) { float s = nd < 0 ? -1 : 1, k = .57f - Math.Abs(nd), mx = p[i].nx * s + vx * k * 1.5f, my = p[i].ny * s + vy * k * 1.5f, mz = p[i].nz * s + vz * k * 1.5f, ml = (float)Math.Sqrt(mx * mx + my * my + mz * mz); Dik(mx / ml, my / ml, mz / ml, out ex, out ey, out ez, out gx, out gy, out gz); }
-                        float cs = (float)Math.Cos(p[i].don + u * .5f) * boy, sn = (float)Math.Sin(p[i].don + u * .5f) * boy; ax = ex * cs + gx * sn; ay = ey * cs + gy * sn; az = ez * cs + gz * sn; bx = gx * cs - ex * sn; by = gy * cs - ey * sn; bz = gz * cs - ez * sn; break;
+                        if (Math.Abs(nd) < .64f) { float s = nd < 0 ? -1 : 1, k = .64f - Math.Abs(nd), mx = p[i].nx * s + vx * k * 1.5f, my = p[i].ny * s + vy * k * 1.5f, mz = p[i].nz * s + vz * k * 1.5f, ml = (float)Math.Sqrt(mx * mx + my * my + mz * mz); Dik(mx / ml, my / ml, mz / ml, out ex, out ey, out ez, out gx, out gy, out gz); }
+                        sx = x; sy = y; sz = z; sex = ex; sey = ey; sez = ez; sgx = gx; sgy = gy; sgz = gz; sIt = Itme(ref c, ref g1, ref g2, x, y, z, 3.4f); sYer = false;
+                        // Tekrarın yakın kamerasında (4-5 m) çizgi kalınlaşmasın, kamera halkanın içinden geçerken halka sönsün; oyun kamerası 12 m'den uzakta, etkilenmez.
+                        a *= Math.Max(0, Math.Min(1, (vl - 1.6f) / 1.6f)); if (a <= .01f) continue; float yakin = Math.Min(1, .34f + .055f * vl);
+                        float ac = Cik(u * 1.15f), yr = p[i].b0 + (p[i].b1 - p[i].b0) * ac, ince = p[i].en * yakin * (1 - .6f * u);
+                        Dalga(ref q, ref c, yr, Math.Min(yr - .02f, p[i].b1 * (.44f - .24f * u)), r, a * (1 - u * u), ince, kademe > 0 ? 40 : 26);
+                        float u2 = (u - .20f) / .80f; if (p[i].cesit >= 0 && kademe > 0 && u2 > 0) { float r2 = .10f + (p[i].b1 * .60f - .10f) * Cik(u2); Dalga(ref q, ref c, r2, Math.Min(r2 - .02f, p[i].b1 * .24f), r.Ac(.4f), a * .7f * (1 - u2 * u2), ince * .62f, 28); }
+                        continue;
                     }
-                    case Tur.Nisan: { Buyuk(1, out u0, out v0, out u1, out v1); float k = Math.Min(1, u / .45f); k = 1 - (1 - k) * (1 - k) * (1 - k); boy = p[i].b0 + (p[i].b1 - p[i].b0) * k; a *= Math.Min(1, u * 9); asin = Math.Max(0, (u - .5f) / .5f); Dondur(ref c, .35f * (1 - k), boy, boy, out ax, out ay, out az, out bx, out by, out bz); break; }
+                    case Tur.Nisan:
+                    {   // tam orta: hedefteki altın halkanın renginde ikinci bir dalga topa doğru kapanır, vuruş dalgasının dışında durur
+                        float yr = p[i].b0 + (p[i].b1 - p[i].b0) * Cik(u * 1.6f); a *= Math.Min(1, u * 9) * Math.Min(1, (1 - u) / .4f);
+                        sx = x; sy = y; sz = z; sex = c.rx; sey = c.ry; sez = c.rz; sgx = c.ux; sgy = c.uy; sgz = c.uz; sIt = Itme(ref c, ref g1, ref g2, x, y, z, 3.4f); sYer = false; Dalga(ref q, ref c, yr, .15f, r, a, .017f, kademe > 0 ? 44 : 28);
+                        continue;
+                    }
                     case Tur.YerIz: { Buyuk(2, out u0, out v0, out u1, out v1); ax = p[i].nx * boy * .5f; ay = 0; az = p[i].nz * boy * .5f; bx = -p[i].nz * boy * p[i].en; by = 0; bz = p[i].nx * boy * p[i].en; asin = u > .35f ? (u - .35f) / .65f : 0; break; }
-                    case Tur.YerHalka: { Buyuk(3, out u0, out v0, out u1, out v1); boy = p[i].b0 + (p[i].b1 - p[i].b0) * e; asin = Math.Max(0, (u - .3f) / .7f); float cs = (float)Math.Cos(p[i].don) * boy, sn = (float)Math.Sin(p[i].don) * boy; ax = cs; ay = 0; az = sn; bx = -sn; by = 0; bz = cs; break; }
+                    case Tur.YerHalka:
+                    {   // yere yatık dalga
+                        sx = x; sy = y; sz = z; sex = 1; sey = 0; sez = 0; sgx = 0; sgy = 0; sgz = 1; sIt = 1; sYer = true; float yr = (p[i].b0 + (p[i].b1 - p[i].b0) * e) * .9f;
+                        Dalga(ref q, ref c, yr, Math.Min(yr - .02f, p[i].b1 * (.34f - .18f * u)), r, a * (1 - u * u), (.010f + .012f * p[i].b1) * (1 - .5f * u), kademe > 0 ? 36 : 24);
+                        continue;
+                    }
                     default:
                     {   // kesik: topun yoluna uzar, eni kameraya döner; doğarken uzar, sonra kuyruğundan erir
                         float bo = (p[i].b0 + (p[i].b1 - p[i].b0) * e) * .5f, w = p[i].en * (1 - .5f * u); u0 = p[i].cesit * .25f; u1 = u0 + .25f; v1 = 1 - 896 / 1024f; v0 = 1 - 960 / 1024f; asin = u; float vx = c.px - x, vy = c.py - y, vz = c.pz - z;
@@ -183,7 +203,7 @@ namespace BirdieSmash.Core
                     }
                 }
                 // Gövdenin gerisi: köşeler kameradan aynı oranda uzaklaştırılır (benzeşim), ekrandaki yer ve boy değişmez.
-                float it = 1; if (p[i].arka) { float d = (x - c.px) * c.fx + (y - c.py) * c.fy + (z - c.pz) * c.fz; if (d > .1f) { float h = Geri(ref g1, x, z, d, Geri(ref g2, x, z, d, d)); it = h / d; } }
+                float it = p[i].arka ? Itme(ref c, ref g1, ref g2, x, y, z) : 1;
                 for (int k = 0; k < 4; k++)
                 {
                     float su = k == 0 || k == 3 ? -1 : 1, sv = k < 2 ? -1 : 1; int o = q * KOSE;
@@ -193,12 +213,82 @@ namespace BirdieSmash.Core
             }
             Dortgen = q / 4; return Dortgen;
         }
-        static float Geri(ref Govde g, float x, float z, float d, float en) { if (g.derin <= 0) return en; float dx = g.x - x, dz = g.z - z; if (dx * dx + dz * dz > ERIS * ERIS) return en; return Math.Max(en, Math.Max(g.derin, d + RAKET_ARKA)); }
+        static float Itme(ref Bakis c, ref Govde g1, ref Govde g2, float x, float y, float z, float eris = ERIS) { float d = (x - c.px) * c.fx + (y - c.py) * c.fy + (z - c.pz) * c.fz; return d > .1f ? Geri(ref g1, x, z, d, Geri(ref g2, x, z, d, d, eris), eris) / d : 1; }
+
+        // Şerit: yarıçapı r olan yay (a0'dan uz kadar, seg dörtgen), içe kIc, dışa kDis kalınlıkta; saydamlık içten dışa aIc → aDis. Halkalar resim büyütülerek
+        // değil şeritle çizilir: kalınlık ve kenar her ekranda aynı. cizgi: iki kenarı yumuşak ince çizgi (atlas y 960, tool/efekt/serit.py), değilse düz dolgu.
+        // Merkez, eksenler ve gerileme önce s* alanlarına yazılır. Yerin altına inen köşe kendi bakış ışını üstünde yere çekilir (alçak topta halka korta gömülmesin).
+        const float TAM = 6.2832f; float sx, sy, sz, sex, sey, sez, sgx, sgy, sgz, sIt; bool sYer;
+        void Serit(ref int q, ref Bakis c, float r, float kIc, float kDis, float a0, float uz, int seg, Renk rk, float aIc, float aDis, bool cizgi = false)
+        {
+            if (q + seg * 4 > EN_DORTGEN * 4) return; float da = uz / seg, cd = (float)Math.Cos(da), sd = (float)Math.Sin(da), cs = (float)Math.Cos(a0), sn = (float)Math.Sin(a0), ust = 1 - (cizgi ? 961 : 976) / 1024f, alt = 1 - (cizgi ? 991 : 976) / 1024f;
+            for (int i = 0; i < seg; i++)
+            {
+                float cs2 = cs * cd - sn * sd, sn2 = sn * cd + cs * sd;
+                Kose(ref q, ref c, cs, sn, r - kIc, rk, aIc, alt); Kose(ref q, ref c, cs2, sn2, r - kIc, rk, aIc, alt); Kose(ref q, ref c, cs2, sn2, r + kDis, rk, aDis, ust); Kose(ref q, ref c, cs, sn, r + kDis, rk, aDis, ust);
+                cs = cs2; sn = sn2;
+            }
+        }
+        void Kose(ref int q, ref Bakis c, float cs, float sn, float r, Renk rk, float a, float v)
+        {
+            float x = sx + (sex * cs + sgx * sn) * r - c.px, y = sy + (sey * cs + sgy * sn) * r - c.py, z = sz + (sez * cs + sgz * sn) * r - c.pz, t = sIt; if (!sYer && y < 0 && c.py + y * t < .014f) t = (c.py - .014f) / -y; int o = q * KOSE;
+            kose[o] = c.px + x * t; kose[o + 1] = c.py + y * t; kose[o + 2] = c.pz + z * t; kose[o + 3] = rk.r; kose[o + 4] = rk.g; kose[o + 5] = rk.b; kose[o + 6] = a; kose[o + 7] = .5f; kose[o + 8] = v; kose[o + 9] = 0; kose[o + 10] = sYer ? 0 : 1; q++;
+        }
+
+        static float Cik(float u) { u = Math.Max(0, Math.Min(1, u)); return 1 - (1 - u) * (1 - u) * (1 - u); }
+        // Hava dalgası: r ön çizginin yarıçapı, der arkasındaki sönen gövde, ince ön çizginin yarı kalınlığı. Dışındaki koyu gölge açık zeminde (park, okul)
+        // ve beyaz saha çizgisinin üstünde de seçilmesini sağlar.
+        static readonly Renk MUREKKEP = new Renk(.106f, .137f, .25f);
+        void Dalga(ref int q, ref Bakis c, float r, float der, Renk rk, float a, float ince, int seg)
+        {
+            if (der < 0) der = 0;
+            Serit(ref q, ref c, r, 0, ince * 3.6f, 0, TAM, seg, MUREKKEP, .42f * a, 0);
+            if (kademe > 0) Serit(ref q, ref c, r, der, 0, 0, TAM, seg, rk, 0, .34f * a);
+            Serit(ref q, ref c, r, der * .5f, 0, 0, TAM, seg, rk.Ac(.15f), 0, .62f * a);
+            Serit(ref q, ref c, r, ince * 1.35f, ince * 1.35f, 0, TAM, seg, rk.Ac(.62f), a, a, true);
+        }
+
+        // ---- Vuruş penceresi: top vurulabilir olduğu sürece çevresindeki halka ----
+        // Eskiden Hud.Halo'ydu: 128 piksellik doku ekranın üçte birine büyütülüyor (bulanık, kalın), üstüne yeşil bir perde seriliyor ve hepsi oyuncunun ÖNÜNE
+        // çiziliyordu. Anlam aynı: dış halka parmağın geçmesi gereken alan (düz: vur, kesik: uzan, çift: file üstü), iç altın halka tam orta. Şimdi oyuncunun ve
+        // raketin gerisinde, ince, mürekkep kenarlı. Vurunca iç halkaya doğru kapanıp vuruş halkasına yerini bırakır; pencere vurulmadan biterse yalnız söner.
+        struct Pen { public bool on, vur; public float x, y, z, r, t, son, nabiz; public int bicim; }
+        Pen pen; const float PEN_AC = .12f, PEN_VUR = .055f, PEN_SON = .12f; static readonly Renk UZAN = new Renk(.663f, .839f, 1);
+        public bool PenVar { get { return pen.on || pen.son > 0; } }
+        // bicim 0 düz, 1 kesik (uzan), 2 çift (file üstü). r: yarıçap (m); nabiz -1..1.
+        public void Pencere(bool on, float x, float y, float z, float r, int bicim, float nabiz)
+        {
+            if (on) { if (!pen.on) { pen = new Pen { on = true }; } pen.x = x; pen.y = y; pen.z = z; pen.r = r; pen.bicim = bicim; pen.nabiz = nabiz; }
+            else if (pen.on) { pen.on = false; pen.son = pen.vur ? PEN_VUR : PEN_SON; }
+        }
+        public void PencereVur() { if (pen.on) pen.vur = true; }
+        void PenAdim(float dt) { if (pen.on) pen.t += dt; else if (pen.son > 0) pen.son -= dt; }
+        void PenCiz(ref int q, ref Bakis c, ref Govde g1, ref Govde g2)
+        {
+            if (!PenVar) return; float ac = pen.on ? Math.Min(1, .35f + .65f * pen.t / PEN_AC) : 1, k = 1 - Math.Min(1, pen.t / PEN_AC), r = pen.r, ri = pen.r * .33f, a = ac, ai = ac;
+            if (!azalt) r *= 1 + .14f * k * k * k + .025f * pen.nabiz;
+            if (!pen.on) { float s = 1 - pen.son / (pen.vur ? PEN_VUR : PEN_SON); a = 1 - s * s; if (pen.vur) { if (!azalt) ri *= 1 - .55f * s * (2 - s); a = Math.Max(0, 1 - s * 2.5f); ai = 1 - s * s * s; } else ai = a; }   // vuruşta dış halka hemen çekilir, altın halka topun üstüne kapanır
+            float d = (pen.x - c.px) * c.fx + (pen.y - c.py) * c.fy + (pen.z - c.pz) * c.fz; if (d < .1f) return; float h = d + RAKET_ARKA; h = Math.Max(h, Math.Max(g1.derin, g2.derin));   // halka geniş: iki oyuncunun da gerisinde, yere inen yerde kortun hemen üstünde
+            sx = pen.x; sy = pen.y; sz = pen.z; sex = c.rx; sey = c.ry; sez = c.rz; sgx = c.ux; sgy = c.uy; sgz = c.uz; sIt = h / d; sYer = false; int sg = kademe > 0 ? 64 : 52; Renk rk = pen.bicim == 2 ? ALTIN : pen.bicim == 1 ? UZAN : LIMON; float w = pen.r * .034f;
+            if (a > 0)
+            {   // aynı dil: ön çizgi, arkasında dar sönen bant. Ortası boş: oyuncunun ve topun üstüne renk serilmez.
+                int par = pen.bicim == 1 ? 12 : 1; float uz = pen.bicim == 1 ? .33f : 6.2832f; int bs = pen.bicim == 1 ? 5 : sg;
+                for (int i = 0; i < par; i++)
+                {
+                    float a0 = i * .5236f; Serit(ref q, ref c, r, 0, w * 1.0f, a0, uz, bs, MUREKKEP, .42f * a, 0);
+                    Serit(ref q, ref c, r, pen.r * .10f, 0, a0, uz, bs, rk, 0, .62f * a); Serit(ref q, ref c, r, w * .46f, w * .46f, a0, uz, bs, rk.Ac(.35f), a, a, true);
+                }
+                if (pen.bicim == 2) { Serit(ref q, ref c, r * .8f, 0, w * .8f, 0, TAM, sg, MUREKKEP, .36f * a, 0); Serit(ref q, ref c, r * .8f, w * .40f, w * .40f, 0, TAM, sg, rk.Ac(.35f), a, a, true); }
+            }
+            Serit(ref q, ref c, ri, 0, w * .8f, 0, TAM, sg / 2, MUREKKEP, .42f * ai, 0); Serit(ref q, ref c, ri, ri * .22f, 0, 0, TAM, sg / 2, ALTIN, 0, .62f * ai);
+            Serit(ref q, ref c, ri, w * .42f, w * .42f, 0, TAM, sg / 2, ALTIN.Ac(.25f), ai, ai, true);
+        }
+        static float Geri(ref Govde g, float x, float z, float d, float en, float eris) { if (g.derin <= 0) return en; float dx = g.x - x, dz = g.z - z; if (dx * dx + dz * dz > eris * eris) return en; return Math.Max(en, Math.Max(g.derin, d + RAKET_ARKA)); }
         static void Dondur(ref Bakis c, float a, float bx_, float by_, out float ax, out float ay, out float az, out float bx, out float by, out float bz)
         {
             float cs = (float)Math.Cos(a) * .5f, sn = (float)Math.Sin(a) * .5f; ax = (c.rx * cs + c.ux * sn) * bx_; ay = (c.ry * cs + c.uy * sn) * bx_; az = (c.rz * cs + c.uz * sn) * bx_; bx = (c.ux * cs - c.rx * sn) * by_; by = (c.uy * cs - c.ry * sn) * by_; bz = (c.uz * cs - c.rz * sn) * by_;
         }
-        // Atlas (Resources/efekt/efekt_atlas.png, 1024; tool/efekt/): 128'lik hücre satırları 0 tüy ucu, 1 hav, 2 konfeti, 3-4 toz; y 640'ta dört 256'lık çizim; y 896'da dört 256×64 kesik.
+        // Atlas (Resources/efekt/efekt_atlas.png, 1024; tool/efekt/): 128'lik hücre satırları 0 tüy ucu, 1 hav, 2 konfeti, 3-4 toz; y 640'ta 256'lık yer izi (üçüncü göz); y 896'da dört 256×64 kesik; y 960'ta halkaların ön çizgisi (1024×32, tool/efekt/serit.py).
         static void Hucre(int k, int s, out float u0, out float v0, out float u1, out float v1) { u0 = k * .125f + .001f; u1 = u0 + .123f; v1 = 1 - s * .125f - .001f; v0 = v1 - .123f; }
         static void Buyuk(int k, out float u0, out float v0, out float u1, out float v1) { u0 = k * .25f; u1 = u0 + .25f; v1 = 1 - 640 / 1024f; v0 = v1 - .25f; }
     }
