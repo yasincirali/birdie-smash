@@ -104,7 +104,7 @@ namespace BirdieSmash.Game
                 float gen = o.x * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
                 float hedef = Mathf.Min(taban, Mathf.Floor(taban * (w - 2) / gen * 2) / 2);
                 if (hedef < taban * minOran) { KelimeOlc(l, taban, .6f); return; }
-                if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
+                if (BoyDegis(hedef, simdi)) l.style.fontSize = hedef;
             });
         }
         static void KelimeOlc(Label l, float taban, float minOran)
@@ -114,8 +114,11 @@ namespace BirdieSmash.Game
             float en = 0; foreach (var k in SozcukParca(l.text)) { var o = l.MeasureTextSize(k, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); if (o.x > en) en = o.x; }
             float gen = en * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
             float hedef = Mathf.Clamp(Mathf.Floor(taban * Mathf.Min(1, (w - 2) / gen) * 2) / 2, Mathf.Min(taban, Mathf.Max(YAZI_MIN, Mathf.Round(taban * minOran))), taban);   // 2026-10-27: küçülme de 11'in altına inmez
-            if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
+            if (BoyDegis(hedef, simdi)) l.style.fontSize = hedef;
         }
+        // Yazı ölçüsü boyla tam orantılı değil: 15'te "14,5" çıkan hedef 14,5'te "15" çıkabiliyor ve sayfa her karede yeniden yerleşiyordu
+        // (2026-12-26, r1185). Yarım puntoluk büyüme yapılmaz; küçülme ve gerçek büyüme (kap genişleyince) eskisi gibi.
+        static bool BoyDegis(float hedef, float simdi) { return hedef < simdi - .25f || hedef > simdi + .75f; }
         // Dokulu öğe (eğik plaka, gradyan): arka plan dokusu koddan, dilim değerleri USS'te (sınıf).
         static void Doku(VisualElement v, Texture2D t) { if (t != null) v.style.backgroundImage = new StyleBackground(t); }
         // Ana düğme biçimi: üst satır kalın, isteğe bağlı alt satır küçük.
@@ -320,12 +323,12 @@ namespace BirdieSmash.Game
             // büyümesi, zorluk satırı açılınca) metni Split ile bölüp ölçüyordu (her seferinde dizi + dizgiler). Genişlik, metin ve
             // çözülmüş boyut aynıysa sonuç da aynı: atla. En uzun sözcük metin değişince bir kez bulunur. Boyut değişince bir tur
             // daha koşar (eski davranıştaki doğrulama turu).
-            float sonW = -1, sonBoy = -1; string sonMetin = null, uzun = "";
+            float sonW = -1, sonBoy = -1; string sonMetin = null, uzun = ""; int degisim = 0;
             l.RegisterCallback<GeometryChangedEvent>(e =>
             {
                 float w = l.contentRect.width, simdi = l.resolvedStyle.fontSize; if (float.IsNaN(w) || w <= 1 || float.IsNaN(simdi) || simdi <= 0) return;
                 if (Mathf.Abs(w - sonW) < .5f && simdi == sonBoy && ReferenceEquals(l.text, sonMetin)) return;
-                if (!ReferenceEquals(l.text, sonMetin)) { uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz; }
+                if (!ReferenceEquals(l.text, sonMetin)) { degisim = 0; uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz; }
                 sonW = w; sonBoy = simdi; sonMetin = l.text; if (uzun.Length < 2) return;
                 float gen = l.MeasureTextSize(uzun, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x * taban / simdi; if (gen <= 0) return;
                 float hedef = Mathf.Clamp(Mathf.Floor(taban * Mathf.Min(1, (w - 2) / gen) * 2) / 2, Mathf.Min(taban, YAZI_MIN), taban);
@@ -336,7 +339,9 @@ namespace BirdieSmash.Game
                 // 2026-12-26 (r1147 Koleksiyon "Kort", Dolap "Panda" kardeşlerinden küçüktü): etiketin genişliği yazının kendisiyken piksele
                 // yuvarlama yarım birim eksik bırakıyor, her turda yarım punto iniyordu. Eksik bir birimden azsa yazı küçülmez, kutu bir birim genişler.
                 float eksik = gen * simdi / taban - w; if (hedef < simdi && eksik < 1f) { l.style.minWidth = Mathf.Ceil(gen * simdi / taban) + 1; return; }
-                if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
+                // Büyüyüp küçülme döngüsü (2026-12-26, r1185 Malayca Profil: duran sayfa her karede yeniden yerleşiyordu): genişliği yazıya bağlı
+                // satırda yazı büyüyünce yeri daralıyor, küçülünce açılıyor. Dört değişimden sonra yalnız küçülür, böylece durur.
+                if (Mathf.Abs(hedef - simdi) > .25f && (hedef < simdi || degisim < 4)) { degisim++; l.style.fontSize = hedef; }
             });
         }
         static void SigdirOlc(VisualElement d, Label l, float taban, float minOran)
