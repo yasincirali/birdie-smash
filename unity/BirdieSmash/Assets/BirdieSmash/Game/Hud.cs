@@ -1303,30 +1303,19 @@ namespace BirdieSmash.Game
                 SkorCiz(new Rect(lx, yy - 24 * K, rx - lx, 40 * K), UiKok.Buyuk(L.T(Match.OGR_AD[o.cagri])) + "!", Stil(big, Mathf.RoundToInt(30 * fu)), Kit.Hex("#C9EE4B"), b);   // büyüme ölçekle, boyla değil (2026-11-12, atlas)
                 return;
             }
-            // görev: hareket yalnız ilk topta bir kez gösterilir (Core OgrDurdur gösterim topu; serviste ilk servis), sonra oyuncu dener
-            if (a.dril != null) { if (a.iz == null || (a.servis != null ? o.dene > 0 : !o.dur)) return; }
-            Vector2 o0;
-            if (a.servis != null) { if (M.s != null || M.svPending != null) return; var p = root.cam.WorldToScreenPoint(Kit.W(M.me.x, M.me.y, .9f)); o0 = new Vector2(p.x, H - p.y + 30 * K); }
-            else { if (!o.dur || M.s == null) return; var p = root.cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, M.s.z)); o0 = new Vector2(p.x, H - p.y + (a.iz == "asagi" ? -50 : 45) * K); }
-            var BOY = new Dictionary<string, float> { { "yavas", 90 }, { "fiske", 60 }, { "uzun", 170 }, { "hizli", 150 }, { "yay", 150 }, { "asagi", 100 } };
-            var HIZ = new Dictionary<string, float> { { "yavas", 1.7f }, { "fiske", .45f }, { "uzun", .9f }, { "hizli", .42f }, { "yay", .9f }, { "asagi", .5f } };
-            float boy = BOY[a.iz ?? "uzun"] * K, hiz = HIZ[a.iz ?? "uzun"], yon = a.iz == "asagi" ? 1 : -1;
-            Vector2 e = new Vector2(o0.x, o0.y + yon * boy), c = new Vector2(o0.x + (a.iz == "yay" ? boy * .55f : 0), (o0.y + e.y) / 2);
-            System.Func<float, Vector2> nk = t => { float uu = 1 - t; return uu * uu * o0 + 2 * uu * t * c + t * t * e; };
-            for (int i = 0; i < 24; i += 2) Cizgi(nk(i / 24f), nk((i + 1) / 24f), 3 * K, new Color(1, 1, 1, .75f));
-            Ok(nk(.97f), e, Color.white, true);
+            // görev: yolun kendisi sahnenin içinde, derslerle aynı iz (HudDers.DrilIz, 2026-12-27); burada yalnız yanındaki cümle ve el
+            if (!drilVar) return;
             if (a.dril != null)
             {
                 // 2026-12-19 kalite turu: plakalı yazı kaydırma çizgisinin üstüne kaymasın (önce sağa 200 birim sığmayınca sola itiliyor,
                 // gösterim çizgisini örtüyordu). Çizginin hangi yanında yer çoksa oraya, gerekirse iki satıra sararak yazılır.
-                float cx0 = Mathf.Min(o0.x, Mathf.Min(e.x, c.x)), cx1 = Mathf.Max(o0.x, Mathf.Max(e.x, c.x)), solW = cx0 - 24 * K - lx, sagW = rx - (cx1 + 24 * K);
+                float cx0 = drilKutu.xMin, cx1 = drilKutu.xMax, solW = cx0 - 24 * K - lx, sagW = rx - (cx1 + 24 * K);
                 bool sagda = sagW >= solW; float bw2 = Mathf.Clamp(sagda ? sagW : solW, 90 * K, 200 * K);
                 var bs = Stil(small, Mathf.RoundToInt(13 * fu), FontStyle.Bold); bs = SarStil(bs, sagda ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
                 string bt = L.T("Böyle kaydır, sonra sen dene");
-                Plakali(new Rect(sagda ? cx1 + 24 * K : cx0 - 24 * K - bw2, (o0.y + e.y) / 2 - 20 * K, bw2, 40 * K), bt, bs, Kit.Hex("#C9EE4B"));
+                Plakali(new Rect(sagda ? cx1 + 24 * K : cx0 - 24 * K - bw2, drilKutu.center.y - 20 * K, bw2, 40 * K), bt, bs, Kit.Hex("#C9EE4B"));
             }
-            float dur = hiz + .7f, tt = Ayar.reduce ? 1 : Mathf.Min(1, (now % dur) / hiz); var q = nk(tt); float r = 11 * K;
-            Tex(new Rect(q.x - r - 2, q.y - r - 2, 2 * r + 4, 2 * r + 4), disk, new Color(27 / 255f, 35 / 255f, 64 / 255f, .8f)); Tex(new Rect(q.x - r, q.y - r, 2 * r, 2 * r), disk, new Color(.788f, .933f, .294f, .95f));
+            DersElCiz();
         }
         void Ok(Vector2 a, Vector2 b, Color c, bool kisa)
         {

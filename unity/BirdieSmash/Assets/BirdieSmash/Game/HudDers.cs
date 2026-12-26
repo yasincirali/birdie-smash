@@ -68,18 +68,18 @@ namespace BirdieSmash.Game
             return Mathf.Clamp(Mathf.Atan2(b.x - a.x, Mathf.Max(1, b.y - a.y)) * Mathf.Rad2Deg, -62, 62);
         }
         // Her karede kamera yerleştikten sonra (GameRoot.Update sonu): yol sahnenin içindedir, el simgesi ise göstergede (DersElCiz).
-        KilavuzIz kilavuz; Rehber.Iz elZ; Vector2 elM; float elEgim, elMs; bool elVar;
+        Rehber.Iz elZ; Vector2 elM; float elEgim, elMs; bool elVar;
         public void DersIzKur(KilavuzIz k)
         {
-            elVar = false; kilavuz = k; var M = root.match; if (root.ekran != Ekran.Oyun || root.paused || root.TekrarAktif || M == null || M.ogr == null || M.DersV == null || M.me == null) { k.Temizle(); return; }
-            H = Screen.height; DersIz(M, k); k.Bitir();
+            elVar = drilVar = false; var M = root.match; if (root.ekran != Ekran.Oyun || root.paused || root.TekrarAktif || M == null || M.ogr == null || M.me == null) { k.Temizle(); return; }
+            H = Screen.height; k.Basla(root.cam, Kit.W(M.me.x, M.me.y, 1), root.OyuncuYeri, 1 / 640f); if (M.DersV != null) DersIz(M, k); else DrilIz(M, k); k.Bitir();
         }
         bool DersBasla(KilavuzIz k, Vector3 w, bool rakip = false) { var sp = root.cam.WorldToScreenPoint(w); k.Basla(root.cam, w, rakip ? Kit.W(root.match.op.x, root.match.op.y, 1) : root.OyuncuYeri, 1 / 640f); elM = new Vector2(sp.x, H - sp.y); return sp.z > 0; }
         void DersGoster(KilavuzIz k, Rehber.Iz z, float egim, float ms) { k.Yol(z, egim, ms, 1); if (ms < -9000) return; k.Parmak(z, egim, ms, 1); elZ = z; elEgim = egim; elMs = ms; elVar = true; }
 
         void DersIz(Match M, KilavuzIz k)
         {
-            var o = M.ogr; var v = M.DersV; float simdi = DersSaat; Vector3 w; k.Basla(root.cam, Kit.W(M.me.x, M.me.y, 1), root.OyuncuYeri, 1 / 640f);
+            var o = M.ogr; var v = M.DersV; float simdi = DersSaat; Vector3 w;
             if (dersYolM != M || dersYolI != o.i || dersYolAsama != o.asama) { dersYolM = M; dersYolI = o.i; dersYolAsama = o.asama; dersYolT = simdi; }
             var G = M.gosteri;
             if (G.Acik && o.asama == 0)
@@ -104,6 +104,17 @@ namespace BirdieSmash.Game
             {
                 k.Yalniz(DersYol(M, v.jest), 0, .55f); k.Kendi(M.dersParmak);
             }
+        }
+        // Antrenman görevi: hareket yalnız ilk topta bir kez gösterilir (Core OgrDurdur gösterim topu; serviste ilk servis), sonra oyuncu dener.
+        bool drilVar; Rect drilKutu;
+        void DrilIz(Match M, KilavuzIz k)
+        {
+            var o = M.ogr; var a = M.OgrA(); if (a == null || a.bilgi != null || a.drill || a.iz == null || a.dril != null && a.servis != null && o.dene > 0) return;
+            if (a.servis != null ? M.s != null || M.svPending != null : !o.dur || M.s == null) { dersBekler = false; return; }
+            if (!DersBasla(k, a.servis != null ? Kit.W(M.me.x + M.me.el * .95f, M.me.y, 1.25f) : Kit.W(M.s.x, M.s.y, M.s.z))) return;
+            float simdi = DersSaat; if (!dersBekler) { dersBekler = true; dersYolT = simdi; } var z = DersYol(M, a.iz); DersGoster(k, z, 0, Ayar.reduce ? -9999 : (simdi - dersYolT) * 1000 % (z.Sure + 1500) - 420);
+            float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int i = 0; i < z.n; i++) { x0 = Mathf.Min(x0, z.x[i]); x1 = Mathf.Max(x1, z.x[i]); y0 = Mathf.Min(y0, z.y[i]); y1 = Mathf.Max(y1, z.y[i]); }
+            drilKutu = Rect.MinMaxRect(elM.x + x0 * RefK, elM.y + y0 * RefK, elM.x + x1 * RefK, elM.y + y1 * RefK); drilVar = true;
         }
         void DersDokun(KilavuzIz k, float ms) { var z = dokunIz ?? (dokunIz = Rehber.Yol("dokun")); k.Dokun(ms, 1); k.Parmak(z, 0, ms, 1); elZ = z; elEgim = 0; elMs = ms; elVar = true; }
         Rehber.Iz dokunIz;

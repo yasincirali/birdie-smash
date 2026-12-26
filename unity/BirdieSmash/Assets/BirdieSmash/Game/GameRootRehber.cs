@@ -122,7 +122,7 @@ namespace BirdieSmash.Game
         KilavuzIz kilavuz; public Vector3 OyuncuYeri { get { return me != null ? me.transform.position : Vector3.zero; } }
         void KilavuzCiz()
         {
-            bool sahne = ekran == Ekran.Menu && Sahne != null, ders = ekran == Ekran.Oyun && match != null && match.DersV != null;
+            bool sahne = ekran == Ekran.Menu && Sahne != null, ders = ekran == Ekran.Oyun && match != null && match.ogr != null;
             if (kilavuz == null) { if (!sahne && !ders) return; kilavuz = new KilavuzIz(transform); }
             if (sahne && ui != null) ui.RehberIzKur(kilavuz); else if (ders && hud != null) hud.DersIzKur(kilavuz); else kilavuz.Temizle();
         }
