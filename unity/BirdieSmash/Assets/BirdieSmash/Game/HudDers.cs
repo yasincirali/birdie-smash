@@ -178,6 +178,7 @@ namespace BirdieSmash.Game
         float DersKart(Match M, float y)
         {
             DersYuzey(); y = top + BH + 6 * u; var o = M.ogr; var v = M.DersV; float w = ColW, x = ColX, pay = 16 * u, iw = w - 2 * pay, simdi = DersSaat;
+            if (dkM != M) { dkM = M; dkV = null; dkOk = false; dkT = dkBitT = dkMesajT = -9; }   // yeni ders: eski dersin sonucu ve sözü kalmasın
             if (dkV != v || dkDil != L.Dil || dkI != o.i)
             {
                 if (dkV != null && dkV != v && dkOk && simdi - dkT < 6 && o.asama == 0) { dkBit = "✓ " + L.T(dkV.ad); dkBitT = simdi; }   // vuruş öğrenildi: yeni vuruş gelmeden kısa bir an adı ve "Öğrendin"
@@ -204,7 +205,7 @@ namespace BirdieSmash.Game
         }
         static readonly string[] HIZ_AD = { "Yavaş", "Orta", "Hızlı" }; string hizDil; float hizFu, hizW;
         // Sayının sözü ("Güzel! Şimdi maçtaki gibi", "Bir de duran topta dene") kartın ikinci satırında.
-        string dkMesaj; float dkMesajT = -9; public void DersMesaj(string t) { if (string.IsNullOrEmpty(t)) return; dkMesaj = L.Cumle(t); dkMesajT = DersSaat; }
+        Match dkM; string dkMesaj; float dkMesajT = -9; public void DersMesaj(string t) { if (string.IsNullOrEmpty(t)) return; dkMesaj = L.Cumle(t); dkMesajT = DersSaat; }
         string dkSayi, dkBit; float topuz = -1, dkBitT = -9;
         // Hız göstergesi: ince ray, vuruşun hedef bölgesi limon; topuz parmağın (gösterirken öğretmenin, kaydırırken senin) hızı.
         void DersHiz(Match M, Vurus v, float bx, float y, float bw, float sh, bool sonuc)
