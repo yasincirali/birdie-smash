@@ -352,6 +352,7 @@
 .stat-deger { min-width: 30px; white-space: nowrap; -unity-text-align: middle-right; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); flex-shrink: 0; }   /* r13: ×2'de "5" / "0" diye kırılıyordu */
 /* 2026-11-23 Atölye A (yasin seçimi): raket vitrini, ölçü çipleri, Sahada kutusu, tarz satırı. Yalnız atl-* sınıfları. */
 .atl-vitrin { align-items: stretch; }
+.satir.arali.atl-bas { margin-bottom: 12px; }   /* 2026-12-26: 44 pt portre kabı bandın üstüne değiyordu */
 .atl-raket { align-self: center; margin: 2px 0 6px 0; }   /* 2026-11-26: doku kendisi 40° eğik (kafa sol üstte); USS rotate kare dokunun köşelerini kırpıyordu */
 .atl-raket { transition-property: scale; transition-duration: 0.18s; transition-timing-function: ease-out; }
 .raket-pop { scale: 1.08 1.08; }   /* 2026-11-28 fikir 12:06 #3: yeni seçilen raket vitrinde 1,08 → 1 oturur (yalnız scale) */
@@ -1892,19 +1893,18 @@
 .kar-tur--k3 .tur-alt { margin: 0 0 6px 0; }
 .k3-program { margin-top: 2px; }
 .k3-program-bas { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); margin: 4px 0 6px 0; }
-.k3-prg-satir { flex-direction: row; align-items: center; min-height: 46px; padding: 6px 10px 6px 12px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.08);
+.k3-prg-satir { flex-direction: row; align-items: center; min-height: 56px; padding: 8px 12px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.08);
     border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); }
 .k3-prg-satir--simdi { background-color: var(--derin); border-left-color: var(--lime); border-radius: 8px; border-bottom-color: rgba(0, 0, 0, 0); }
 .k3-prg-no { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); color: var(--mu); width: 30px; flex-shrink: 0; }
-.k3-prg-asama { -unity-font-definition: resource("fonts/Nunito-SemiBold"); color: var(--mu); width: 34%; flex-shrink: 1; white-space: normal; }
-.k3-prg-rakip { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); flex-grow: 1; flex-basis: 0; flex-shrink: 1; min-width: 0; white-space: normal; }
-.k3-prg-satir--kilit .k3-prg-rakip { color: var(--mu); }
-.k3-prg-durum { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 6px; }
+.k3-prg-not { margin-bottom: 8px; }
+.k3-prg-yazilar { flex-grow: 1; flex-basis: 0; flex-shrink: 1; min-width: 0; }
+.k3-prg-yer { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--tx); white-space: normal; }
+.k3-prg-satir--kilit .k3-prg-yer { color: var(--mu); }
+.k3-prg-rakip { color: var(--mu); white-space: normal; }
+.k3-prg-durum { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 8px; }
 .k3-prg-simdi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); color: var(--lime); margin-left: 4px; }
 .k3-prg-satir.dokunulur:active { background-color: rgba(255, 255, 255, 0.06); }
-.buyuk-yazi .k3-prg-satir { flex-wrap: wrap; }
-.buyuk-yazi .k3-prg-asama { width: auto; flex-grow: 1; }
-.buyuk-yazi .k3-prg-rakip { flex-basis: 100%; margin-left: 30px; }
 
 /* sıradaki maç kartı (sahnesiz) ve tur kutuları: koyu kartlar */
 .kar-hero--k3 .kar-hero-sahne { display: none; }
@@ -2112,10 +2112,22 @@
    tutamağı 30 → 44 pt dokunma alanı (görünen çizgi aynı yerde, üst ve altta 7 pt eksi pay). */
 .oyna-sahne-dokun { position: absolute; left: 0; right: 0; top: 0; bottom: 36px; }
 .kisa .oyna-sahne-dokun { bottom: 24px; }
-/* r741: eksi alt pay tutamağın dokunma alanını kategori sekmelerinin üstüne bindiriyordu. Tutamak 44 pt yer kaplar; çekmecenin üst
-   boşluğu 8 → 2 (vitrin 6 pt kısalır, figür kesilmez: vitrinin en az yüksekliği aynı). */
-.cekmece-tutamak { height: 44px; }
-.dolap-cekmece { margin-top: 2px; }
+/* r741: eksi alt pay tutamağın dokunma alanını kategori sekmelerinin üstüne bindiriyordu. Dokunma alanı 44 pt kalır; 2026-12-26'dan beri
+   12 pt'si çekmecenin üst kenarından yukarı, vitrinin düğmesiz dip payına uzanır (çizgi yerinde, altta 32 pt yer kaplar). Neden: tutamak
+   44 + sayfa payı 8 + ilk başlığın bölüm boşluğu 16, ilk içerikten önce ~75 pt boş bant bırakıyordu; ilk sıra alt çubukta kesiliyordu. */
+.cekmece-tutamak { height: 44px; margin-top: -12px; }
+.dolap-cekmece { margin-top: 4px; }
+.dolap-cekmece--kapali .cekmece-tutamak { margin-top: 0; }
+.dolap .soyunma-kaydir .sekme-icerik { padding-top: 0; }
+.grup.grup--ilk, .grup-satir.grup--ilk { margin-top: 0; }
+.genis .dolap .dolap-cekmece { padding-top: 16px; }
+/* Kısa ekranda (320×568, 375×667) sekiz kategorili oyuncuda yuvalar gizli, vitrin daha alçak durabilir: kategori şeridi ve süzgecin
+   altında bir eşya sırası kaydırmadan görünsün. Bölüm adı şeritte zaten seçili duruyor ("Yüz 2/36"). Yuvalı oyuncuda (maskot) %54 kalır. */
+.kisa .dolap.dolap--yuva8 .vitrin-alan { height: 44%; }
+.kisa .dolap.dolap--yuva8.dolap--tam .vitrin-alan { height: 28%; }
+.kisa.buyuk-yazi .dolap.dolap--yuva8 .vitrin-alan { height: 26%; }
+.kisa .dolap.dolap--yuva8 .vitrin-alan.vitrin-alan--genis { height: auto; }
+.kisa .dolap.dolap--yuva8 .koz-baslik.grup--ilk { display: none; }
 /* 2026-12-23 iPad Dolap (koordinatör notu, kalite/yuz_urunleri/10_dolap_12_ekran_boyu.jpg): yan panel ~%42'ydi, çip adları ve
    "Sıradaki" kartı üç dört satıra iniyordu. Vitrin ile panel eşit (1,4 → 1); figür yine tam boy görünür.
    Yan karolardaki "Deneme" etiketi karonun soluna dayanıp kenardan taşıyordu: üstte ortalı. */
