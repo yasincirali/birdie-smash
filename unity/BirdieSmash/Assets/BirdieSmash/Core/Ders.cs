@@ -55,7 +55,7 @@ namespace BirdieSmash.Core
             else if (b == "yarim") op.y = Court.NET - 3.0f; else if (b == "orta") op.y = Court.NET - 2.0f; else op.y = Court.NET - Court.SSL - 1.4f;
             if (b == "file" || b == "gevsek") me.y = Court.NET + 2.2f; else if (b == "yarim") me.y = Court.NET + 3.0f;
             else if (b == "bh_ust") { dersEl = "back"; me.y = Court.NET + 2.6f; } else if (b == "rth") { dersEl = "back"; me.x = Court.MID - me.el * .6f; me.y = Court.NET + 4.6f; }
-            else if (b == "bh_drive") dersEl = "back"; else if (b == "bh_yan") { dersEl = "back"; me.y = Court.NET + 3.2f; } else if (b == "bh_file") { dersEl = "back"; me.y = Court.NET + 2.2f; }
+            else if (b == "drive") me.y = Court.NET + 4.4f; else if (b == "bh_drive") { dersEl = "back"; me.y = Court.NET + 4.4f; } else if (b == "bh_yan") { dersEl = "back"; me.y = Court.NET + 3.2f; } else if (b == "bh_file") { dersEl = "back"; me.y = Court.NET + 2.2f; }
             wait = ogr.asama == 0 ? .75f : .6f;
         }
         // Antrenörün beslemesi: görevlerdeki türler (Dril.Besle), derste sapmasız ve backhand yanına gelenlerle birlikte.
@@ -64,9 +64,12 @@ namespace BirdieSmash.Core
             var v = DersV; float hx = op.x, hy = op.y, hz, vx, vy, vz, ters = -me.el; Emit(Ev.Hit, "op", "drop", hx, hy, 1);
             switch (v.besle)
             {
+                // Bandı sıyırıp düşen top (bant üstü 5–15 cm): oyuncu maçtaki gibi bandın altında, raketi önde karşılar. Yüksek gelirse plan onu
+                // "öldürülecek top" sayar ve lift ile file dibi öldürme klibiyle gösterilirdi. Push ve aldatmalar bant hizasındaki topu ister.
+                case "file" when v.hile == null && v.id != "push": hz = 1.1f; hy += .6f; Shuttle.Aim(hx, hy, hz, Court.MID + .35f * me.el, Court.NET + 1.15f, true, .6f, out vx, out vy, out vz); StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drop", false, "good"); break;
                 case "file": hz = .5f; Shuttle.Aim(hx, hy, hz, Court.MID + .35f * me.el, Court.NET + (v.hile != null ? 1.1f : .8f), true, v.hile != null ? 1.12f : 1.2f, out vx, out vy, out vz); StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drop", false, "good"); break;
-                case "bh_file": hz = .5f; Shuttle.Aim(hx, hy, hz, Court.MID + 1.25f * ters, Court.NET + .8f, true, 1.15f, out vx, out vy, out vz); StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drop", false, "good"); break;
-                case "gevsek": hz = 1; Shuttle.Aim(hx, hy, hz, Court.MID + .3f * me.el, Court.NET + 1.0f, true, 1.15f, out vx, out vy, out vz); StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drop", false, "good"); break;
+                case "bh_file": hz = 1.1f; hy += .6f; Shuttle.Aim(hx, hy, hz, Court.MID + 1.25f * ters, Court.NET + 1.15f, true, .6f, out vx, out vy, out vz); StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drop", false, "good"); break;
+                case "gevsek": hz = 1.2f; hy += 1.1f; Shuttle.Aim(hx, hy, hz, Court.MID + .3f * me.el, Court.NET + 1.2f, true, 1.02f, out vx, out vy, out vz); StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drop", false, "good"); break;
                 case "yarim": hz = 1.1f; Shuttle.Aim(hx, hy, hz, Court.MID + .4f * me.el, Court.NET + 2.8f, true, .12f, out vx, out vy, out vz); StartFlight("op", vx, vy, vz, hx, hy, hz, false, "drive", false, "good"); break;
                 case "orta": hz = .9f; Shuttle.Aim(hx, hy, hz, Court.MID + .3f * me.el, Court.NET + 4.2f, true, LIFT_A, out vx, out vy, out vz); StartFlight("op", vx, vy, vz, hx, hy, hz, false, "clear", false, "good"); break;
                 case "smash":
