@@ -1916,7 +1916,7 @@ namespace BirdieSmash.Game
             bool ol = b && overHazir && heroUst > 0 && heroAlt > 0; if (ol) { sonUst = heroUst; sonAlt = heroAlt; }
             float hu = sonUst > 0 ? sonUst : ZAFER_UST0, ha = sonAlt > 0 ? sonAlt : ZAFER_ALT0, dz = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 12);
             if (!root.ZaferVar) { zaferUst = hu; zaferAlt = ha; heroUst = heroAlt = heroH = -1; }
-            else if (Ayar.reduce || root.ZaferCekimNo < 2) { zaferUst = hu; zaferAlt = ha; }   // 2026-12-22: Portre çekimi başlamadan bant yerine oturur, kesmeden sonra kadraj kaymaz
+            else if (Ayar.reduce || root.ZaferCekimNo < 2) { zaferUst = hu; zaferAlt = ha; }   // 2026-12-22: bant çekimi başlamadan bant yerine oturur, kart gelirken kadraj kaymaz
             else { zaferUst = Mathf.Lerp(zaferUst, hu, dz); zaferAlt = Mathf.Lerp(zaferAlt, ha, dz); }
             if (!b) return;
             float t = Time.unscaledTime - overT0;
@@ -1948,8 +1948,8 @@ namespace BirdieSmash.Game
         const float ZAFER_UST0 = .12f, ZAFER_ALT0 = .40f; static float sonUst = -1, sonAlt = -1;
         // Kartın gelişi (2026-12-25, yasin: sevinçte "ana plana geçerken" takılma). Önce kart açılış karesinde bütün boyuyla beliriyor, sonraki
         // karelerde sığdırma çarpanı küçüldükçe boy değiştiriyordu. Artık ilk iki-üç karede ekran dışında ölçülür (KART_OLC), yerleşince alttan
-        // KART_KAY sn'de kayarak girer; kayıp kartı (kahramansız) KART_SOL sn'de belirir. Sıralı anların (yıldız, Tüy, XP) saati kart görününce başlar.
-        bool overHazir; int overKare; const int KART_OLC = 6; const float KART_KAY = .28f, KART_SOL = .15f;
+        // sevinç kamerasının banda geçişiyle aynı eğride kayarak girer (ZaferKurgu.Gecis); kayıp kartı (kahramansız) KART_SOL sn'de belirir. Sıralı anların (yıldız, Tüy, XP) saati kart görününce başlar.
+        bool overHazir; int overKare; const int KART_OLC = 6; const float KART_SOL = .15f;
         void Over(Match M)
         {
             var gm = GUI.matrix; bool olc = !overHazir && !Ayar.reduce; float k0 = sigK, h0 = heroH; if (olc) GUI.matrix = Matrix4x4.Translate(new Vector3(0, H * 3, 0)) * gm;
@@ -1979,13 +1979,15 @@ namespace BirdieSmash.Game
             // r114: ilk karede (sigK = 1, kart henüz küçülmemişken) bant dar ölçülüp her ekranda tam karta düşüyordu; önce küçülme denenir.
             float w = Mathf.Min(rx - lx, 420 * s), x = (W - w) / 2, y = top + 14 * s, al = rm ? Mathf.Clamp01(t / .25f) : hero ? 1 : Mathf.Clamp01(t / KART_SOL);
             float yKart = hero ? H - bot - (heroH > 0 ? heroH : (1 - ZAFER_ALT0) * H - bot) : 0;
-            float kay = 0;   // kartın kayışı (KART_KAY): zemin ve içerik birlikte, başlık yerinde
+            float kay = 0;   // kartın kayışı (ZaferKurgu.Gecis): zemin ve içerik birlikte, başlık yerinde
             if (hero)
-            {   // üstte başlık için hafif koyuluk (ters geçiş), kartın üstünde 70 px'lik geçiş, kart bölgesi tam mürekkep
-                kay = rm ? 0 : (H - yKart + 90 * s) * Mathf.Pow(1 - Mathf.Clamp01(t / KART_KAY), 3);
+            {   // üstte başlık için hafif koyuluk (ters geçiş), kartın üstünde 70 px'lik geçiş (bant darsa bandın %40'ı: yüzü örtmesin), kart bölgesi tam mürekkep
+                kay = rm ? 0 : (H - yKart + 90 * s) * (1 - ZaferKurgu.Gecis(t));
                 var o1 = GUI.color; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .55f * (rm ? 1 : Mathf.Clamp01(t / .2f))); GUI.DrawTextureWithTexCoords(new Rect(-W, -H * .02f, W * 3, H * .24f), ZeminGecis(), new Rect(0, 1, 1, -1));
-                float gz = 70 * s, yz = yKart - 18 * s + kay; GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .94f); GUI.DrawTexture(new Rect(-W, yz - gz, W * 3, gz), ZeminGecis(), ScaleMode.StretchToFill);
-                GUI.DrawTexture(new Rect(-W, yz, W * 3, H - yz + 2), Texture2D.whiteTexture); GUI.color = o1;
+                float gz = heroUst > 0 ? Mathf.Min(70 * s, Mathf.Max(8 * s, (heroAlt - heroUst) * H * .4f)) : 70 * s, yz = Mathf.Round(yKart - 18 * s + kay);   // tam pikselde: kesirli yerde geçişle zemin arasında bir satır kort kalıyordu (375×667'de yeşil çizgi)
+                // .94'te dar bantta kartın arkasında kalan ayakkabılar hayalet gibi görünüyordu (şampiyonluk kartı)
+                GUI.color = new Color(A_INK.r, A_INK.g, A_INK.b, .985f); GUI.DrawTexture(new Rect(-W, yz - gz, W * 3, gz), ZeminGecis(), ScaleMode.StretchToFill);
+                GUI.DrawTexture(new Rect(-W, yz - 1, W * 3, H - yz + 3), Texture2D.whiteTexture); GUI.color = o1;
             }
             else
             {
