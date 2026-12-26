@@ -55,16 +55,28 @@ namespace BirdieSmash.Game
         }
         long copM; int copC;   // son çağrıdan beri ayrılan bellek; arada çöp toplandıysa 0 (2026-12-25: sayı, sevinç ve tekrar girişi de ölçülsün)
         long HzCop() { long m = Profiler.GetMonoUsedSizeLong(); int c = System.GC.CollectionCount(0); long v = c == copC ? System.Math.Max(0, m - copM) : 0; copM = m; copC = c; return v; }
+        // Tekrar karesinde görünen ağların dökümü (kim, kaç bin üçgen, kaç parça): hangi çekimi ne ağırlaştırıyor.
+        void HzDokum(int n)
+        {
+            var g = new Dictionary<string, long[]>(); foreach (var r in Object.FindObjectsOfType<Renderer>())
+            {
+                if (!r.isVisible) continue; var sk = r as SkinnedMeshRenderer; var mf = sk == null ? r.GetComponent<MeshFilter>() : null; var m = sk != null ? sk.sharedMesh : mf != null ? mf.sharedMesh : null; if (m == null) continue;
+                long u = 0; for (int i = 0; i < m.subMeshCount; i++) u += m.GetIndexCount(i) / 3; var pv = r.GetComponentInParent<PlayerView>(); string ad = pv != null ? "kişi" + pv.transform.GetSiblingIndex() + (pv.Uzakta ? "u" : "") : r.transform.root == r.transform ? r.name : Ust(r.transform);
+                long[] v; if (!g.TryGetValue(ad, out v)) g[ad] = v = new long[3]; v[0] += u; v[1]++; if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) v[2] += u;
+            }
+            var l = new List<KeyValuePair<string, long[]>>(g); l.Sort((x, y) => y.Value[0].CompareTo(x.Value[0])); var sb = new System.Text.StringBuilder("hiz_dokum " + n); for (int i = 0; i < l.Count && i < 12; i++) sb.Append(" · ").Append(l[i].Key).Append(' ').Append(l[i].Value[0] / 1000f).Append("k/").Append(l[i].Value[1]).Append("p gölge ").Append(l[i].Value[2] / 1000); rap.AppendLine(sb.ToString());
+        }
+        static string Ust(Transform t) { string s = t.name; while (t.parent != null && t.parent.parent != null) { t = t.parent; s = t.name; } return s; }
         IEnumerator HzTekrar()
         {
-            double uc = 0, ciz = 0, pas = 0; long en = 0; int n = 0; var dt = new List<float>(); var kam = new HashSet<string>(); long copEn = 0; yield return null; yield return null; copEn = HzCop(); rap.AppendLine("hiz_bilgi tekrar skor " + root.match.sc[0] + "-" + root.match.sc[1]);
+            double uc = 0, ciz = 0, pas = 0; long en = 0; int n = 0; var dt = new List<float>(); var kam = new HashSet<string>(); var say = new System.Text.StringBuilder(); long copEn = 0; yield return null; yield return null; copEn = HzCop(); rap.AppendLine("hiz_bilgi tekrar skor " + root.match.sc[0] + "-" + root.match.sc[1]);
             while (root.TekrarAktif && n < 150)
             {
                 yield return null; if (!root.TekrarAktif) break; copEn = System.Math.Max(copEn, HzCop()); dt.Add(Time.unscaledDeltaTime * 1000); if (pfK[0].Valid) { long v = pfK[0].LastValue; uc += v; if (v > en) en = v; } if (pfK[2].Valid) ciz += pfK[2].LastValue; if (pfK[3].Valid) pas += pfK[3].LastValue; n++;
-                if (n % 5 == 1) kam.Add(root.cam.transform.position.ToString("F1"));
+                if (n % 5 == 1) kam.Add(root.cam.transform.position.ToString("F1")); HzDokum(n); if (pfK[0].Valid) say.Append(' ').Append(root.TekrarTani.Split('·')[1].Trim().Replace("çekim ", "")).Append(':').Append(pfK[0].LastValue / 1000).Append('/').Append(pfK[2].Valid ? pfK[2].LastValue : 0);
             }
             if (n == 0) yield break; dt.Sort(); Hz("tekrar.ucgen", uc / n, "adet"); Hz("tekrar.ucgen_en", en, "adet"); Hz("tekrar.cizim", ciz / n, "adet"); Hz("tekrar.setpass", pas / n, "adet"); Hz("tekrar.kare_p50", dt[n / 2], "ms"); Hz("tekrar.kare_p95", dt[Mathf.Min(n - 1, (int)(n * .95f))], "ms"); Hz("tekrar.kare_en", dt[n - 1], "ms");
-            rap.AppendLine("hiz_bilgi tekrar çöp en büyük kare " + copEn); rap.AppendLine("hiz_bilgi tekrar " + n + " kare, kameralar " + string.Join(" ", kam)); HzYaz();   // iki raporda aynı olmalı: aynı sayı, aynı kurgu
+            rap.AppendLine("hiz_bilgi tekrar çöp en büyük kare " + copEn); rap.AppendLine("hiz_bilgi tekrar kareleri (çekim yer:bin üçgen/çizim)" + say); rap.AppendLine("hiz_bilgi tekrar " + n + " kare, kameralar " + string.Join(" ", kam)); HzYaz();   // iki raporda aynı olmalı: aynı sayı, aynı kurgu
         }
         // Değişmeyen ölçü sahnesi: 64 küre, tek ışık, 512². Makinenin hızını verir; oyunun hiçbir parçası girmez.
         double HzOlcek()

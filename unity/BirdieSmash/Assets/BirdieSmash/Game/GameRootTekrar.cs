@@ -152,14 +152,15 @@ namespace BirdieSmash.Game
                 tekrarT += dt; int adim = Mathf.Clamp(Mathf.CeilToInt(dt / .004f), 1, 24); float k0 = kayitT; int cek0 = cekimNo;
                 for (int i = 0; i < adim; i++)
                 {
-                    var c = kurgu.cekim[cekimNo]; kayitT += dt / adim * TekrarKurgu.Hiz(kurgu, c, kayitT);
-                    if (kayitT >= c.son) { if (cekimNo + 1 >= kurgu.cekim.Count) { TekrarBitir(); return false; } cekimNo++; kayitT = kurgu.cekim[cekimNo].bas; }
+                    var c = kurgu.cekim[cekimNo]; kayitT = TekrarKurgu.Ilerle(kurgu, c, kayitT, dt / adim);
+                    if (kayitT >= c.son) { if (cekimNo + 1 >= kurgu.cekim.Count) { TekrarBitir(); return false; } cekimNo++; if (!kurgu.cekim[cekimNo].devam) kayitT = kurgu.cekim[cekimNo].bas; }   // süren planda artan süre yanmaz: kamera ek yerinde sekmez
                 }
                 // Efektler tekrarda da doğru anda (2026-12-24): temas ve düşüş kaydın kendi zamanından, her çekimde yeniden; saat ağır çekimin (GameRoot → fx.Tick).
-                if (cekimNo != cek0) { fx.Temizle(); tekrarFx = kayitT > kurgu.tVurus + .02f ? 1 : 0; if (kayitT > kurgu.tDus + .02f) tekrarFx = 2; }
+                bool kesme = cekimNo != cek0 && !kurgu.cekim[cekimNo].devam;   // tek planlı sahnede çekim değişir ama görüntü kesilmez: efektler sürer
+                if (kesme) { fx.Temizle(); tekrarFx = kayitT > kurgu.tVurus + .02f ? 1 : 0; if (kayitT > kurgu.tDus + .02f) tekrarFx = 2; }
                 if (tekrarFx == 0 && kayitT >= kurgu.tVurus) { tekrarFx = 1; int tn = tekrar.KokNo(shuttle.Govde); var ta = tekrar.Konum(tn, kurgu.tVurus); fx.Vurus(ta, tekrar.Konum(tn, kurgu.tVurus + kurgu.donma + .04f) - ta, tekrarAd, tekrarAd == "jump", false, false, true, false, kurgu.donma); }
                 if (tekrarFx == 1 && kayitT >= kurgu.tDus && kurgu.dus.y < .3f) { tekrarFx = 2; int tn = tekrar.KokNo(shuttle.Govde); var ta = tekrar.Konum(tn, kurgu.tDus); fx.YereDus(ta, ta - tekrar.Konum(tn, kurgu.tDus - .04f), EfektKume.Sinif(tekrarAd, false, false) >= 3, true); }
-                if (cekimNo != cek0) SirtAg.Kesme++; SirtAg.Hiz = dt > 1e-5f && cekimNo == cek0 ? Mathf.Clamp01((kayitT - k0) / dt) : 1;   // pelerin ağır çekimde gövdeyle aynı zamanda akar
+                if (kesme) SirtAg.Kesme++; SirtAg.Hiz = dt > 1e-5f && !kesme ? Mathf.Clamp01((kayitT - k0) / dt) : 1;   // pelerin ağır çekimde gövdeyle aynı zamanda akar
                 // sesler: temas yalnız ilk çekimde (ikinci çekim aynı anı yeniden gösterir), düşüş bir kez
                 if (!tekrarTemas && kayitT >= kurgu.tVurus) { tekrarTemas = true; sfx.TekrarVurus(tekrarAd); }
                 if (!tekrarDus && cekimNo > 0 && kayitT >= kurgu.tDus) { tekrarDus = true; if (kurgu.dus.y < .3f) sfx.Floor(false); }
@@ -200,6 +201,83 @@ namespace BirdieSmash.Game
             if (!TekrarAktif || kurgu == null) return;
             TekrarKurgu.V kp, kb; TekrarKurgu.Kamera(kurgu, kurgu.cekim[cekimNo], kayitT, out kp, out kb, out tv);
             p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); kay = 0; cekimde = true;
+        }
+
+        // Tekrarda ayrıntı ekrandaki boya göre (2026-12-25, sinematik sahneler: "sonradan yaptığımız hiçbir geliştirme performansı etkilememeli"):
+        // vuruşu yapan ilk çekimde tam ağ; sonra kim ekranda küçükse canlı ralliyle aynı sade ağ. Çekim içinde yalnız ayrıntı artar (yaklaşan
+        // rakip), azalmaz: göz önünde gidip gelme yok.
+        // Topun peşinden uçarken vuran ve hakemler kamera yanlarından geçer: orada hepsi sade; kadraja henüz girmemiş figür de sade (r1119: arkadaki
+        // rakip tam ağla giriyordu, vuruş anındaki kareler canlı rallinin iki katıydı). Tekrar boyunca hakemlerin ve küçük parçaların (göz, ağız, düğme)
+        // gölgesi kapalı, rakip ve hakemler köşe başına ışıkta (CourtView.TEKRAR_GOVDE). Hepsi silmenin altında başlar ve biter.
+        int sadeCek = -1, sadeMe, sadeOp, sadeH1, sadeH2; bool kadMe, kadOp, kadH1, kadH2, benSakli; int katMe, katOp;
+        struct SadeParca { public Renderer r; public UnityEngine.Rendering.ShadowCastingMode golge; public int katman; public PlayerView kim; }
+        readonly List<SadeParca> sadeKayit = new List<SadeParca>(); readonly List<Renderer> servisTopu = new List<Renderer>();
+        void TekrarSade()
+        {
+            bool yeni = sadeCek != cekimNo, ucus = cekimNo > 0 && kurgu.cekim[cekimNo].devam; if (sadeCek < 0) SadeHazirla(true); sadeCek = cekimNo;
+            if (yeni) { sadeMe = sadeOp = sadeH1 = sadeH2 = 2; kadMe = kadOp = kadH1 = kadH2 = false; }
+            sadeMe = cekimNo == 0 ? 0 : ucus ? 2 : SadeSec(me, sadeMe, ref kadMe, 1); sadeOp = SadeSec(op, sadeOp, ref kadOp, 0);
+            sadeH1 = ucus ? 2 : SadeSec(hk1, sadeH1, ref kadH1, 1); sadeH2 = ucus ? 2 : SadeSec(hk2, sadeH2, ref kadH2, 1);
+            if (me != null) me.Sade(sadeMe); if (op != null) op.Sade(sadeOp); if (hk1 != null) hk1.Sade(sadeH1); if (hk2 != null) hk2.Sade(sadeH2);
+            Lamba(me, ref katMe, ucus); Lamba(op, ref katOp, true); BenSakla(ucus && KadrajDisi(me));
+            foreach (var r in servisTopu) if (r != null) r.forceRenderingOff = r.transform.lossyScale.sqrMagnitude < 1e-4f;   // servis topu servis dışında sıfır boyda bekler ama yine de çiziliyordu
+        }
+        int SadeSec(PlayerView v, int simdi, ref bool kadrajda, int enAz) { if (v == null) return 2; kadrajda |= !KadrajDisi(v, -.6f); return kadrajda ? Mathf.Min(simdi, Mathf.Max(enAz, EkranSade(v))) : 2; }
+        void SadeHazirla(bool ac)
+        {
+            if (!ac) { foreach (var k in sadeKayit) if (k.r != null) { k.r.shadowCastingMode = k.golge; k.r.forceRenderingOff = false; k.r.gameObject.layer = k.katman; } sadeKayit.Clear(); servisTopu.Clear(); benSakli = false; return; }
+            katMe = katOp = -1;
+            // kortun küçük eşyası (hakem sandalyesi, pano, koltuk): lamba konisi orada sönmüş oluyor (kenarı ~3,7 m), ek çizimi boşa gidiyordu
+            if (court != null) foreach (var r in court.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var b = r.bounds; float boy = b.size.magnitude, dz = Mathf.Max(0, Mathf.Abs(b.center.z) - CourtView.LAMBA_ARA); if (boy > 2.5f || b.center.x * b.center.x + dz * dz < 3.35f * 3.35f) continue;
+                sadeKayit.Add(new SadeParca { r = r, golge = r.shadowCastingMode, katman = r.gameObject.layer }); r.gameObject.layer = CourtView.TEKRAR_HAKEM; if (boy < .6f) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            foreach (var v in new[] { me, op, hk1, hk2 })
+            {
+                if (v == null) continue; bool hakem = v == hk1 || v == hk2;
+                foreach (var r in v.GetComponentsInChildren<Renderer>(true))
+                {
+                    var sk = r as SkinnedMeshRenderer; var mf = sk == null ? r.GetComponent<MeshFilter>() : null; if (sk == null && (mf == null || mf.sharedMesh == null)) continue;
+                    float boy = (sk != null ? sk.bounds.size : Vector3.Scale(mf.sharedMesh.bounds.size, r.transform.lossyScale)).magnitude;
+                    sadeKayit.Add(new SadeParca { r = r, golge = r.shadowCastingMode, katman = r.gameObject.layer, kim = v }); if (hakem) r.gameObject.layer = CourtView.TEKRAR_HAKEM;
+                    if (r.name.StartsWith("Cone__", System.StringComparison.Ordinal) || r.name.StartsWith("Sphere__mantar", System.StringComparison.Ordinal)) servisTopu.Add(r);
+                    if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On && (hakem || boy < .26f)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+            }
+        }
+        // Vuran ilk çekimde tam ışıkta; kamera topun peşine takılınca o da rakip gibi hafif ışığa geçer. Orta lambanın konisinden çıkan o lambasız çizilir.
+        void Lamba(PlayerView v, ref int simdi, bool hafif)
+        {
+            if (v == null) return; var p = v.transform.position; int k = !hafif ? 0 : p.x * p.x + p.z * p.z > 3.7f * 3.7f ? CourtView.TEKRAR_UZAK : CourtView.TEKRAR_GOVDE; if (k == simdi) return; simdi = k;
+            foreach (var q in sadeKayit) if (q.kim == v && q.r != null) q.r.gameObject.layer = k == 0 ? q.katman : k;
+        }
+        // Uçuşta gövdesi kadrajdan çıkan vuran: kenarda yalnız bir kol parçası kalıyordu. Çizilmez, yerdeki gölgesi sürer.
+        void BenSakla(bool sakla)
+        {
+            if (benSakli == sakla) return; benSakli = sakla;
+            foreach (var k in sadeKayit)
+            {
+                if (k.kim != me || k.r == null) continue; bool golge = k.r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (golge) k.r.shadowCastingMode = sakla ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : k.golge; else k.r.forceRenderingOff = sakla;
+            }
+        }
+        // Figürün orta çizgisi (kalça ve baş) kadrajın yanından, üstünden ya da altından pay metre dışarıda mı; eksi pay kadraja yaklaşanı da içeride sayar.
+        bool KadrajDisi(PlayerView v, float pay = .3f)
+        {
+            if (v == null) return true; var p = v.transform.position; int d = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                var y = cam.transform.InverseTransformPoint(p + Vector3.up * (.2f + i * .75f)); float ty = 1 / cam.projectionMatrix.m11, tx = 1 / cam.projectionMatrix.m00;
+                if (pay < 0 ? y.z < pay || Mathf.Abs(y.x) > Mathf.Max(0, y.z) * tx - pay || Mathf.Abs(y.y) > Mathf.Max(0, y.z) * ty - pay : y.z < .1f || Mathf.Abs(y.x) > y.z * tx + pay) d++;
+            }
+            return d == 3;
+        }
+        // figürün boyu / ekran boyu: canlı rallide sen ~.35 (1), rakip ~.15 (2)
+        int EkranSade(PlayerView v) { float b = EkranBoy(v); return b < .3f ? 2 : b < .62f ? 1 : 0; }
+        float EkranBoy(PlayerView v)
+        {
+            if (v == null) return 0; Vector3 d = v.transform.position + Vector3.up - cam.transform.position; float z = Vector3.Dot(d, cam.transform.forward); return z < .5f ? d.magnitude < 3 ? 1 : 0 : 1.8f * .5f * cam.projectionMatrix.m11 / z;
         }
 
         // ---- Sahne (tekrar ve sevinç) akışı, 2026-12-25 (yasin: "kasmadan akıcı ve profesyonel gözükmeli arcade hız hissini de öldürmemeli") ----

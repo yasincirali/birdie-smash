@@ -910,6 +910,16 @@ namespace BirdieSmash.Game
         // seçilen her piksel ışığı onu bir kez daha çizer (neon kortta ölçülen kazanç 836 → 775 bin, r524; kareler gözle aynı); oysa hakemler 50°'lik ışık havuzunun dışında oturur (oturuş boyunda yarıçap ~3,5 m, hakem
         // ~3,9 m). Hakemler ayrı katmanda, tavan lambaları o katmanı atlar: güneş, gölge, yan ve mekân ışığı aynen sürer.
         public const int HAKEM_KATMAN = 29;
+        // Tekrarda figürler (2026-12-26, r1127 parça parça dökümü): her piksel ışığı her parçayı bir kez daha çizdirir. Tekrar boyunca figürler ve kortun lamba
+        // havuzunun kenarında ya da dışında kalan eşyası bu katmanlara geçer: mekân dolgusunun köşe başına hesaplanan eşi boyar (ek çizimi yok). Orta lambanın
+        // ışık konisinden çıkan figür (TEKRAR_UZAK) o lambayla hiç çizilmez. Kortun kendisi ve canlı ralli aynen kalır.
+        public const int TEKRAR_UZAK = 25, TEKRAR_HAKEM = 26, TEKRAR_GOVDE = 27, TEKRAR_MASKE = 1 << TEKRAR_UZAK | 1 << TEKRAR_HAKEM | 1 << TEKRAR_GOVDE;
+        public const float LAMBA_ARA = Court.L * .275f;   // kenar lambaların file hizasına uzaklığı
+        static void KoseIsigi(Light l, int maske)
+        {
+            var g = new GameObject(l.name + "_es"); g.transform.SetParent(l.transform, false); var e = g.AddComponent<Light>(); e.type = LightType.Point; e.range = l.range; e.intensity = l.intensity; e.color = l.color;
+            e.shadows = LightShadows.None; e.renderMode = LightRenderMode.ForceVertex; e.cullingMask = maske;
+        }
         // Yayın ışığı: tavanda kortun boyunca üç lamba (HTML lamba havuzları NET×.45, NET, NET×1.55), sıcak beyaz.
         static void Isik(Transform k, bool neon = false)
         {
@@ -930,14 +940,14 @@ namespace BirdieSmash.Game
                 // çizgiler okunur). Gölge yok, kortla birlikte kurulup yıkılır. Sahne ışığı (güneş, ortam) bilerek aynı: onlar
                 // menü portrelerini de aydınlatır, tura göre değişseydi portre önbelleği renk alırdı.
                 var g = new GameObject("mekan_dolgu"); g.transform.SetParent(k, false); var l = g.AddComponent<Light>(); l.type = LightType.Point;
-                g.transform.position = Kit.W(Court.MID, -2.2f, 3.2f); l.range = 13; l.intensity = 2.4f; l.color = Kit.Hex(mekanDolgu); l.shadows = LightShadows.None;
+                g.transform.position = Kit.W(Court.MID, -2.2f, 3.2f); l.range = 13; l.intensity = 2.4f; l.color = Kit.Hex(mekanDolgu); l.shadows = LightShadows.None; l.cullingMask = ~TEKRAR_MASKE; KoseIsigi(l, TEKRAR_MASKE);
             }
             foreach (float y in new[] { Court.NET * .45f, Court.NET, Court.NET * 1.55f })
             {
                 var g = new GameObject("lamba"); g.transform.SetParent(k, false); var l = g.AddComponent<Light>(); l.type = LightType.Spot;
                 g.transform.position = Kit.W(Court.MID, y, 9); g.transform.rotation = Quaternion.Euler(90, 0, 0);
                 // Stüdyo incelemesi (2026-11-05, sanat 3): 62° → 50°, ışık havuzu kortu toplar, kenarlar hafif kararır (doğal vinyet).
-                l.spotAngle = neon ? 44 : 50; l.range = 16; l.cullingMask = ~(1 << HAKEM_KATMAN); l.intensity = neon ? 1.05f : 1.6f; l.color = neon ? new Color(.9f, .95f, 1f) : new Color(1, .965f, .88f); l.shadows = LightShadows.None;
+                l.spotAngle = neon ? 44 : 50; l.range = 16; l.cullingMask = ~(1 << HAKEM_KATMAN | 1 << TEKRAR_HAKEM | (y == Court.NET ? 1 << TEKRAR_UZAK : 0)); l.intensity = neon ? 1.05f : 1.6f; l.color = neon ? new Color(.9f, .95f, 1f) : new Color(1, .965f, .88f); l.shadows = LightShadows.None;
                 if (mekanIsik != null) l.color = Color.Lerp(l.color, Kit.Hex(mekanIsik), .45f);
             }
         }
