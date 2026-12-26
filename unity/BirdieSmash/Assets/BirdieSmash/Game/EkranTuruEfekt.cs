@@ -45,7 +45,7 @@ namespace BirdieSmash.Game
             new EfDeneme { ad = "smac", besle = "ust", sw = EfSw(-200, 2.3f, 24), sayi = true, kare = 84 },
             new EfDeneme { ad = "backhand", besle = "duz", sw = EfSw(-150, 2.2f, 24), geri = true },
             new EfDeneme { ad = "sicrama", besle = "ust", sw = EfSw(-200, 2.3f, 3), sayi = true, sicra = true, kare = 84, tekrar = true } };
-        static readonly string[] EF_KISA = { "tamorta", "drive", "smac", "rakip_smac", "rakip_sayi" };
+        static readonly string[] EF_KISA = { "tamorta", "drop", "smac", "rakip_smac", "rakip_sayi" };
         readonly StringBuilder efMeta = new StringBuilder(); int efKare; EfDeneme efD; string efAd;
 
         IEnumerator EfektTuru(bool solakTur = false)
@@ -54,7 +54,7 @@ namespace BirdieSmash.Game
             Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; GameRoot.TurTohum = 4242; Ayar.target = 21;
             string saha0 = Ayar.saha, kp0 = Ayar.GORUNUM["kaplama"]; int xp0 = Ayar.gear.eko.xp;
             bool solak0 = Ayar.solak; Ayar.solak = solakTur;
-            foreach (var grup in solakTur ? new[] { "solak" } : new[] { "salon", "neon", "isin" })
+            foreach (var grup in solakTur ? new[] { "solak" } : new[] { "salon", "okul" })
             {
                 bool isin = grup == "isin"; if (isin) { Ayar.gear.eko.xp = 1000000; Ayar.GORUNUM["kaplama"] = "isin_gok"; }
                 Ayar.saha = isin || solakTur ? "salon" : grup; root.SahaDegisti(); root.GorunumDegisti(); root.StartMatch(false, false, false); root.GirisAtla(); botAcik = false;
@@ -69,7 +69,7 @@ namespace BirdieSmash.Game
                 }
                 root.AnaMenu(); yield return Bekle(10);
             }
-            Ayar.saha = saha0; if (!solakTur) { yield return EfektBoylari(); yield return DalgaTuru(); } Ayar.solak = solak0; root.GorunumDegisti();
+            Ayar.saha = saha0; Ayar.solak = solak0; root.GorunumDegisti();
             Ayar.saha = saha0; Ayar.GORUNUM["kaplama"] = kp0; Ayar.gear.eko.xp = xp0; GameRoot.TurTohum = 0;
         }
 
