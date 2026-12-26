@@ -71,7 +71,7 @@ namespace BirdieSmash.Game
             // Her ekran boyunda sevincin ve tekrarın anahtar kareleri (aradaki karelerde sahne çizilmez): boy_<en>x<boy>_<ad>_<an>.png
             foreach (var b in EF_BOY)
             {
-                yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in new[] { AK_SEVINC, AK_SMAC, AK_RALLI, AK_KAYIP }) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); }
+                yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in new[] { AK_SEVINC, AK_SMAC, AK_RALLI, AK_KAYIP, AK_SAMP }) { if (o == AK_SAMP && b[0] != 320 && b[0] != 393 && b[0] != 1024) continue; adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); }
             }
             akBoy = null; Ayar.reduce = true; yield return Boyut(390, 845); akBoy = "azalt_"; akAn.Clear(); yield return AkisOlay(AK_SEVINC, "azalt_sevinc 9 boy", false); akBoy = null; Ayar.reduce = false;
         }

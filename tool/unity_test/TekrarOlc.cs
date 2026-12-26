@@ -200,7 +200,7 @@ static class TekrarOlc
             Console.WriteLine("bitiş " + F(asp) + " " + g.Key + " n" + n + " · rakip tam %" + F(100f * tam / n) + " · yok %" + F(100f * yok / n) + " · yandan yarım %" + F(100f * yan / n) + " · başı kesik %" + F(100f * bas / n) + " · tv " + F(tvT / n) + " · düşüş dışarıda " + dis);
         }
     }
-    // Maç sonu: kazananın durabileceği her yer (40 cm ızgara), iki yarı, üç ekran, kart zamanında ya da dokunuşla erken. Kamera engele .12 m'den
+    // Maç sonu: kazananın durabileceği her yer (40 cm ızgara), iki yarı, üç ekran, kart zamanında ya da dokunuşla erken (şampiyonlukta dar bant: belden yukarısı). Kamera engele .12 m'den
     // yakın olmamalı, baş ve ayak kadrajda kalmalı; yakın çekimden banda geçişte kare kare sıçrama olmamalı (60 kare/sn).
     static void Zafer()
     {
@@ -211,11 +211,11 @@ static class TekrarOlc
                 var a = new V(x, 0, -on * z); var mr = ZaferKurgu.Merkez(a, on) - a; float oy = 0, ob = 0; V op = new V(), oc = new V(); int k0 = yakin < 0 ? 0 : (int)Math.Round(yakin * 60), son = k0 + 60 * 5;
                 for (int i = 0; i < son; i++)
                 {
-                    int c = i < k0 ? 1 : 2; float t = (c == 1 ? i : i - k0) / 60f; V p, b; float tv, k; ZaferKurgu.Kamera(a, on, c, t, yakin < 0 ? -1 : k0 / 60f, sam, false, .12f, .40f, asp, out p, out b, out tv, out k);
+                    int c = i < k0 ? 1 : 2; float t = (c == 1 ? i : i - k0) / 60f; V p, b; float tv, k; ZaferKurgu.Kamera(a, on, c, t, yakin < 0 ? -1 : k0 / 60f, sam, false, .12f, sam ? .27f : .40f, asp, out p, out b, out tv, out k);
                     float d = (new V(p.x, 0, p.z) - a).Boy, by = c == 1 ? 1.75f : 1.75f, ny = (by - p.y) / (d * tv) + k, na = (0 - p.y) / (d * tv) + k; V q = (new V(p.x, 0, p.z) - a).Birim;
-                    if (i > 0) { float dy = Math.Max(Math.Abs(ny - oy), Math.Abs(na - ob)), da = (float)(Math.Acos(Math.Min(1, V.Ic(q, oc))) * 180 / Math.PI), dp = (p - op).Boy; if (dy > sicY) { sicY = dy; sicYer = J(a) + " kare " + (i - k0); } sicA = Math.Max(sicA, da); sicP = Math.Max(sicP, dp); }
+                    if (i > 0) { float dy = Math.Max(Math.Abs(ny - oy), c == 2 && sam ? 0 : Math.Abs(na - ob)), da = (float)(Math.Acos(Math.Min(1, V.Ic(q, oc))) * 180 / Math.PI), dp = (p - op).Boy; if (dy > sicY) { sicY = dy; sicYer = J(a) + " kare " + (i - k0) + (sam ? " şampiyon" : ""); } sicA = Math.Max(sicA, da); sicP = Math.Max(sicP, dp); }
                     oy = ny; ob = na; oc = q; op = p; if (i % 9 != 0) continue; n++; yaTv = Math.Max(yaTv, tv); if (c == 1) { boyK = Math.Min(boyK, (ny - na) / 2); boyB = Math.Max(boyB, (ny - na) / 2); }
-                    gov = Math.Max(gov, (float)(Math.Acos(Math.Max(-1, Math.Min(1, V.Ic(q, mr.Birim)))) * 180 / Math.PI)); if (ny > .9f || na < -.88f) dis++;
+                    gov = Math.Max(gov, (float)(Math.Acos(Math.Max(-1, Math.Min(1, V.Ic(q, mr.Birim)))) * 180 / Math.PI)); if (ny > .9f || na < (sam && c == 2 ? -9 : -.88f)) dis++;
                     foreach (var e in E) { float u = e.Uzak(p); if (u < en) { en = u; ad = c + ". çekim · " + e.ad; } if (u < .12f) kot++; if (e.Keser(p, a + new V(0, 1, 0))) kes++; }
                 }
             } }
