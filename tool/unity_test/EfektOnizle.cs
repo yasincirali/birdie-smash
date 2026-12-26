@@ -10,12 +10,12 @@ class EfektOnizle
     static void Main(string[] ar)
     {
         var K = CultureInfo.InvariantCulture; string ad = ar[1], tur = ar[2]; bool buyuk = tur == "jump", tam = ar.Length > 3 && ar[3].Contains("tam"), sayi = ar.Length > 3 && ar[3].Contains("sayi"), servis = tur == "serve";
-        var E = new EfektKume(); E.Tohum(77); var cik = new StreamWriter(Console.OpenStandardOutput()); int me = -1, op = -1, dead = 0; float hx = 0, hy = 0, hz = 0;
+        var E = new EfektKume(); E.Tohum(77); var cik = new StreamWriter(Console.OpenStandardOutput()); int me = -1, op = -1, dead = 0; bool ilk = true; float hx = 0, hy = 0, hz = 0;
         foreach (var l in File.ReadLines(ar[0]))
         {
             var s = l.Split(' '); if (s[0] != ad) continue; var m = new float[4, 4]; for (int i = 0; i < 16; i++) m[i / 4, i % 4] = float.Parse(s[2 + i], K); var f = new float[18]; for (int i = 0; i < 18; i++) f[i] = float.Parse(s[18 + i], K);
             int me1 = int.Parse(s[36]), op1 = int.Parse(s[37]), d1 = int.Parse(s[38]); if (me < 0) { me = me1; op = op1; dead = d1; if (servis) me--; }
-            bool ben = me1 != me, rakip = op1 != op;
+            bool ben = me1 != me, rakip = op1 != op; if (!servis && !ad.Contains("rakip")) { if (ben) E.PencereVur(); bool pn = me1 == 0 || me1 == me && ilk && !ben; if (ben) { pn = false; ilk = false; } E.Pencere(pn, f[0], f[1], f[2], 1.857f, tur == "kill" ? 2 : tur == "block" ? 1 : 0, (float)Math.Sin(int.Parse(s[1]) / 60f * 16.67f)); }   // vuruş penceresi: ilk temasa kadar açık
             if (ben || rakip)
             {
                 int o = ben ? 6 : 9, si = EfektKume.Sinif(tur, buyuk, false); E.Vurus(f[o], f[o + 1], f[o + 2], f[3], f[4], f[5], si, servis, EfektKume.VurusRenk(si, ben), float.Parse(s[39], K)); if (tam) E.TamOrta(f[o], f[o + 1], f[o + 2], EfektKume.LIMON); me = me1; op = op1;
