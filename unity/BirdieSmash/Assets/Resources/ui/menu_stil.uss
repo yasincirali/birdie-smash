@@ -115,7 +115,7 @@
 
 /* seçim çipi: seçili = açık zemin (tx) + koyu yazı + ✓ simgesi (2026-10-26 Yayın Gecesi: camgöbeğinden; limon birincil
    düğmenin ve "senin" tarafın rengi, seçili çip ondan ayrı okunsun) */
-.cip { flex-grow: 1; flex-basis: 0; margin: 4px; padding: 8px 12px; min-height: 44px; }
+.cip { flex-grow: 1; flex-basis: 0; margin: 4px; padding: 8px; min-height: 44px; }
 .cip-ic { flex-direction: row; align-items: center; justify-content: center; }
 .cip-ic .ikon { margin-right: 8px; }
 .cip-yazilar { flex-shrink: 1; align-items: center; }
@@ -198,7 +198,8 @@
 
 .basamak-satir { flex-direction: row; align-items: center; margin: 0; flex-wrap: nowrap; }
 
-.basamak-orta { flex-grow: 1; flex-shrink: 1; margin-left: 8px; margin-right: 8px; }
+.basamak-orta { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-left: 8px; margin-right: 8px; }   /* basis 0: sarma genişliği baştan belli; yoksa boy geniş ölçülüp son satır alttakinin üstüne biniyordu (r1148 da) */
+.buyuk-yazi .basamak-orta { flex-basis: auto; }
 .durum-gecti { color: var(--mu); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); flex-shrink: 0; }
 .durum-simdi { color: var(--sun); flex-shrink: 0; }
 .durum-kilit { color: var(--mu); flex-shrink: 0; }
@@ -355,7 +356,7 @@
 .model-dugme { margin-top: 8px; }
 .esnek-yatay-sifir { flex-grow: 1; flex-shrink: 1; }
 /* 2026-11-23 inceleme (fikir 02:06 #2): kilitli karo tam renk; kilit + koşul alt kenarda koyu hapta (soluklaştırma yok) */
-.renk-kilit-hap { position: absolute; bottom: 2px; left: 2px; right: 2px; overflow: hidden; flex-direction: row; align-items: center; justify-content: center; padding: 0 4px; border-radius: 7px; background-color: rgba(27, 35, 64, 0.9); border-width: 1px; border-color: rgba(255, 255, 255, 0.6); }
+.renk-kilit-hap { position: absolute; bottom: 2px; left: 2px; right: 2px; overflow: hidden; flex-direction: row; align-items: center; justify-content: center; padding: 0; border-radius: 7px; background-color: rgba(27, 35, 64, 0.9); border-width: 1px; border-color: rgba(255, 255, 255, 0.6); }
 .renk-kilit-yazi { -unity-text-align: middle-center; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); margin-left: 4px; }
 .renk--isin { border-width: 2px; border-color: rgba(255, 255, 255, 0.85); }
 .renk--isin.renk--secili { border-width: 3px; border-color: var(--sun); }
@@ -900,7 +901,8 @@
 /* 2026-12-05 (fikir 02:09 #3): .sv-yol--buyuk altın kenarı kalktı; sayfada tek altın çerçeve sıradaki kart (numara + etiket büyüğü taşır). */
 .sv-yol--siradaki { border-color: rgba(255, 201, 60, 0.70); }
 .sv-yol-no { min-width: 64px; margin-right: 8px; flex-shrink: 0; }
-.sv-yol-orta { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.sv-yol-orta { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.buyuk-yazi .sv-yol-orta { flex-basis: auto; }
 .sv-yol-tuy { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .sv-yol-tuy .ikon { margin-right: 4px; }
 .sv-yol-etiket { margin-left: 8px; padding: 0 8px; border-radius: 8px; border-width: 1px; border-color: rgba(249, 210, 114, 0.45); color: var(--gold); }
@@ -2037,7 +2039,8 @@
 .ust-xp { max-width: 100%; }
 /* 2026-12-24 yazı düzeltmeleri 2 */
 /* Dolap "Deneme" etiketi: yuvadan 10'ar birim geniş kap, hap ortada; denenen yuvada ✓ sağ alta (etiketin üstüne binmesin) */
-.dolap-yuva-deneme-kap { position: absolute; top: -4px; left: -10px; right: -10px; flex-direction: row; justify-content: center; }
+.dolap-yuva--deneniyor { padding-top: 8px; }
+.dolap-yuva-deneme-kap { position: absolute; top: -8px; left: -10px; right: -10px; flex-direction: row; justify-content: center; }
 .dolap-yuva-deneme, .dolap-yuva-deneme-kap .dolap-yuva-deneme { position: relative; top: 0; left: 0; translate: 0 0; white-space: nowrap; flex-shrink: 0; }
 .dolap-yuva--deneniyor .dolap-yuva-tik { top: auto; bottom: -2px; }
 /* Dar telefon (320): alt çubuk tuşları arası daralır, ad 11 pt'de sığar */
