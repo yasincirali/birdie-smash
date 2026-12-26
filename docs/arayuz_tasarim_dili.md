@@ -279,5 +279,9 @@ Kaynak: yasin'in beş "Konsept 03" menü görseli (`/mnt/project-files/birdie/ko
 - Bir vuruşun adı, hareketi ve ne zaman işe yaradığı yalnız `Core/Rehber.cs`'te yazılır; Nasıl oynanır, dersler, ilk oynanış ve maç içi koç satırı oradan okur. Yeni vuruş türü rehbere girmezse `BotMac` düşer.
 - Gösterim dürüst: parmak, oyunun o vuruşu gerçekten okuduğu hız ve yolla kayar (`Rehber.Yol`). Figür oyuncunun kendi karakteri, solakta ayna.
 - Üç basamak: İzle (gök) · Şimdi sen (limon) · Maçtaki gibi (beyaz). Yanlış vuruşta iki satır: ne çıktı, tek düzeltme (altın + ✗). Doğruda limon + ✓.
-- Ders kartı tribün bandında durur; oyuncuların ayakları, raket ve topun düştüğü yer örtülmez.
-- Hız bandı: hedef dilim limon ve öbürlerinden yüksek (renk körlüğü), ibre beyaz.
+- Tek yüzey (27 Aralık, yasin: "kılavuz çizgileri, info alanı ... modern tasarıma kavuşturalım"): ray, kart, duraklat ve Göster/Geç dolu lacivert (#1B2340 %95), %12 beyaz ince kenar; kart köşesi 16, öbürleri tam yuvarlak. Arkadan kort çizgisi ve tribün okunmaz.
+- Üç basamak en üstte, duraklatla aynı boyda ray: şimdiki dolu hap ve mürekkep yazı, öbürleri %68 beyaz. Oyuncunun ne yapacağı ilk okunan şey; kartta tekrar yazılmaz.
+- Ders kartı tribün bandında durur; oyuncuların ayakları, raket ve topun düştüğü yer örtülmez. Sıra: ad 19 kalın (sağda bölüm · sıra), nasıl 14, hız rayı.
+- Parmağın yolu (`Game/KilavuzIz.cs`) tek parça yumuşak şerit, sahnenin içinde ve oyuncunun gerisinde: gövde, raket ve ayak hep önde. Durağan yol ince beyaz, ucu aynı şeritten; üstünden limon ışık akar, boyu parmağın hızı. Oyuncunun yanlış yolu altın. El yalnız basmadan önce görünür.
+- Hız rayı: 8 kalınlıkta ince ray, hedef bölge dolu limon (öbürü %18 beyaz: parlaklıkla da ayrılır), beyaz topuz ölçülen hız; adlar rayın altında, hedefin adı limon.
+- Derste "Tam orta" yazısı ve AKIŞ'ın altın kort çizgileri yok: sonucu yalnız kart söyler. Vuruş halkası yalnız "Maçtaki gibi" basamağında ve maçtakinin aynısı.

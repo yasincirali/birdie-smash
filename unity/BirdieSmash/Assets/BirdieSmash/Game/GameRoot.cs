@@ -1555,6 +1555,7 @@ namespace BirdieSmash.Game
             GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); float kkay = camK; bool cekimde = false;
             ZaferKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SahneIsit(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde, kq.eulerAngles.y);
             cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay); UzakModel(cekimde);   // karenin kendi kamerasıyla
+            KilavuzCiz();   // parmağın yolu: kamera yerleştikten sonra (GameRootRehber)
         }
 
         // ---- Canlı salon (2026-11-06 ek tur, yasin "10 yaratıcı fikir"; fikir 2, 3, 4) ----
@@ -1836,6 +1837,7 @@ namespace BirdieSmash.Game
                     }
                 case Ev.Text:
                     {
+                        if (M.DersV != null && e.type != "ogr") break;   // derste sonucu kart söyler: "Tam orta ×3" gibi yazılar oyuncunun üstünde vuruşu örtmesin (2026-12-27)
                         Color c = e.type == "jump" ? Kit.Hex("#ff8a3c") : e.who == "me" && (e.type == "smash" || e.type == "kill" || e.onem >= 2) ? limon : e.type == "flow" ? Kit.Hex("#ffd23a") : e.type == "split" ? Kit.Hex("#7ad7ff") : e.who == "op" || e.who == null && e.onem >= 2 ? Kit.Hex("#ffd27a") : Color.white;
                         if (e.text == "Aldattın!") c = Kit.Hex("#7ad7ff");
                         if (e.text != null && e.text.StartsWith("Hedefte")) sfx.Hedefte();

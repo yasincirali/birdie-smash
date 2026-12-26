@@ -118,6 +118,14 @@ namespace BirdieSmash.Game
             S.p = Vector3.Lerp(S.p, hp, k); S.b = Vector3.Lerp(S.b, hb, k);
             S.kam.transform.SetPositionAndRotation(S.p, Quaternion.LookRotation(S.b - S.p, Vector3.up)); S.kam.fieldOfView = oran > 1.6f ? 38 : oran < 1.1f ? 52 : 46;
         }
+        // ---- parmağın yolu ---- derste gösterge (HudDers), sayfada sahne (RehberEkran) sürer; ağ ilk gerektiğinde kurulur, menüde ve maçta yok.
+        KilavuzIz kilavuz; public Vector3 OyuncuYeri { get { return me != null ? me.transform.position : Vector3.zero; } }
+        void KilavuzCiz()
+        {
+            bool sahne = ekran == Ekran.Menu && Sahne != null, ders = ekran == Ekran.Oyun && match != null && match.DersV != null;
+            if (kilavuz == null) { if (!sahne && !ders) return; kilavuz = new KilavuzIz(transform); }
+            if (sahne && ui != null) ui.RehberIzKur(kilavuz); else if (ders && hud != null) hud.DersIzKur(kilavuz); else kilavuz.Temizle();
+        }
         public Match GorunenMac { get { return Sahne != null && ekran == Ekran.Menu ? Sahne.M : match; } }
     }
 }

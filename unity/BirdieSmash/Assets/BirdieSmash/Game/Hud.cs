@@ -130,11 +130,11 @@ namespace BirdieSmash.Game
         }
         void Boya(Rect r, GUIStyle st, Color c) { if (Event.current.type != EventType.Repaint) return; var g = GUI.color; GUI.color = c; st.Draw(r, false, false, false, false); GUI.color = g; }
         // Yuvarlak duraklat düğmesi (kare "II" yazılı düğme yerine): koyu disk + ince halka + iki çubuk; ≥ 44 pt (BH).
-        bool DuraklatDugme(Rect r)
+        bool DuraklatDugme(Rect r, bool dolu = false)   // dolu: derste ray ve kartla aynı yüzey
         {
             blocks.Add(r); bool bas = r.Contains(Event.current.mousePosition) && Input.GetMouseButton(0);
             // 2026-11-07 (AD5): saf siyah disk yerine menü haplarının mor-kahvesi (#1A1221 %78) + ince halka (üst hap diliyle aynı)
-            Tex(r, disk, new Color(27 / 255f, 35 / 255f, 64 / 255f, bas ? .92f : .78f));   // 2026-11-22 Stadyum Pop: mürekkep #1B2340 Tex(r, ringK, new Color(1, 1, 1, .22f));
+            Tex(r, disk, new Color(27 / 255f, 35 / 255f, 64 / 255f, dolu ? .95f : bas ? .92f : .78f)); if (dolu) Tex(r, ringK, DERS_KENAR);   // 2026-11-22 Stadyum Pop: mürekkep #1B2340 Tex(r, ringK, new Color(1, 1, 1, .22f));
             float cw = r.width * .11f, chh = r.height * .36f, cx = r.center.x, cy = r.center.y - chh / 2;
             Fill(new Rect(cx - cw * 1.6f, cy, cw, chh), Color.white); Fill(new Rect(cx + cw * .6f, cy, cw, chh), Color.white);
             bool b = GUI.Button(r, GUIContent.none, GUIStyle.none); if (b) Olcum.Dugme("duraklat", null); return b;
@@ -681,7 +681,7 @@ namespace BirdieSmash.Game
             GucYayi(M); Kuyruk(M); Iz(M); TopIzi(M); if (ogr) OgrIz(M); HedefYazi(M);
             if (M.uzak != null) OnlineBekleme(M);
             // skor kutusu: sayı alınca büyür (HTML pop: 24·(1+.5·sin(pop·π)))
-            float cx = W / 2, sy = top; var kr = new Rect(cx - 62 * u, sy, 124 * u, 34 * u); Boya(kr, hudKutu, Color.white);
+            float cx = W / 2, sy = top; var kr = new Rect(cx - 62 * u, sy, 124 * u, 34 * u); bool ders = M.DersV != null; if (!ders) Boya(kr, hudKutu, Color.white);
             if (!ogr)
             {
                 // Maç sayısı nabzı (2026-11-06 ek tur fikir 4): maç sayısındaki tarafın sayısı 1,1 Hz yavaş nabız (±7 %); hareketi azaltta yok.
@@ -743,12 +743,12 @@ namespace BirdieSmash.Game
             }
             // 2026-12-24 (antrenman_izi r1032): büyük yazıda 124 birimlik kutuda "Antrenman" sözcük ortasından sarıyordu ("Antrenma-n").
             // Tek satıra sığana kadar küçülür (Sigdir, en çok %55'e).
-            else if (M.Dril == null) DersBaslik(M, kr);
+            else if (ders) DersRay(M);
             else { string at = L.T("Antrenman"); Shadowed(kr, at, Sigdir(mid, at, kr.width - 12 * u), Color.white); }
             // tribün flaşları
             foreach (var c in cams) { if (c.z < 0) continue; float a = 1 - c.z / .5f; Tex(new Rect(c.x * W - 10 * RefK, H - (H - (top + c.y * RefK)) - 10 * RefK, 20 * RefK, 20 * RefK), glow, new Color(1, 1, 1, a)); }
             if (hawk != null) HawkCiz(M);
-            if (root.ekran == Ekran.Oyun && !root.paused && root.mod != Mod.Online && DuraklatDugme(new Rect(rx - BH, top, BH, BH))) root.Duraklat();   // Duraklat
+            if (root.ekran == Ekran.Oyun && !root.paused && root.mod != Mod.Online && DuraklatDugme(new Rect(rx - BH, top, BH, BH), ders)) root.Duraklat();   // Duraklat
             // Online'da duraklat yerine "Maçtan çık" (2026-12-14, profil değerlendirmesi C5): eskiden çıkışın tek yolu uygulamayı
             // kapatmaktı. Onay kartı sonucu söyler (yenilgi); maç durmaz, kart açıkken de sürer (iki telefonun saati birlikte akar).
             if (root.ekran == Ekran.Oyun && root.mod == Mod.Online && M.uzak != null && !M.over && !cikSor && CikDugme(new Rect(rx - BH, top, BH, BH))) cikSor = true;
@@ -1286,7 +1286,7 @@ namespace BirdieSmash.Game
         // Antrenman: canlı parmak izi (kesikli yol + onu izleyen nokta), bilgi adımı çerçevesi, antrenör çağrısı.
         void OgrIz(Match M)
         {
-            var o = M.ogr; var a = M.OgrA(); if (a == null || root.paused) return; if (a.v != null) { DersIz(M); return; }   // 2026-12-26 dersler: HudDers.cs
+            var o = M.ogr; var a = M.OgrA(); if (a == null || root.paused) return; if (a.v != null) { DersElCiz(); return; }   // 2026-12-26 dersler: HudDers.cs
             float now = Time.unscaledTime, nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(now * 6), K = RefK;
             if (a.bilgi != null)
             {

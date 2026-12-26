@@ -2208,11 +2208,12 @@
 .rehber-ust { justify-content: space-between; align-items: center; flex-wrap: nowrap; margin: 0; }
 .buyuk-yazi .rehber-ust { flex-wrap: wrap; }
 .rehber-baslik { flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: normal; }
-.rehber-hiz { flex-direction: row; flex-wrap: nowrap; align-items: flex-end; margin: 10px 0 0 0; }
-.rehber-hiz-dilim { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 20px; margin-right: 3px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.14); align-items: center; justify-content: center; }
-.rehber-hiz-dilim--hedef { min-height: 28px; background-color: var(--lime); }
-.rehber-hiz-dilim > .yazi { color: var(--mu); -unity-text-align: middle-center; }
-.rehber-hiz-dilim--hedef > .yazi { color: var(--cta-ink); }
+.rehber-hiz { margin: 14px 0 2px 0; align-self: stretch; }
+.rehber-hiz-ray { height: 8px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.18); }
+.rehber-hiz-hedef { position: absolute; top: 0; bottom: 0; border-radius: 4px; background-color: var(--lime); }
+.rehber-hiz-adlar { flex-direction: row; flex-wrap: nowrap; margin-top: 4px; }
+.rehber-hiz-ad { color: var(--mu); -unity-text-align: middle-center; white-space: nowrap; }
+.rehber-hiz-ad--hedef { color: var(--lime); }
 .rehber-ucus { margin-top: 10px; margin-bottom: 6px; }
 .rehber-ucus-ad { position: absolute; top: 3px; color: var(--mu); }
 .rehber-ucus-ad--sen { left: 8px; }
