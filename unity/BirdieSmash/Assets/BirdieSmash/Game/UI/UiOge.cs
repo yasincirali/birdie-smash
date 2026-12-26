@@ -41,12 +41,20 @@ namespace BirdieSmash.Game
             if (portre == null) { av.Add(Ikon(Ikonlar.Kisi, ikonPx, KOYU)); return; }
             av.AddToClassList("avatar--portre"); var im = new Image { image = portre, scaleMode = ScaleMode.ScaleAndCrop }; im.AddToClassList("avatar-resim"); im.pickingMode = PickingMode.Ignore; av.Add(im);
         }
+        // Yazı rolleri (2026-12-26, tasarım şartnamesi): menüde yalnız 11 · 13 · 15 · 17 · 22 · 28 · 34 boyları vardır (sekme, dipnot, açıklama,
+        // gövde/düğme, başlık 2, başlık 1, büyük başlık). Çağrı yerindeki ara boylar burada en yakın üst role oturur; tek kapı burasıdır.
+        // 11'in altı (ölçeğe ters bölünmüş vitrin yazısı) ve 36'nın üstü (skor, seviye sayısı gibi gösteri sayıları) olduğu gibi kalır.
+        static float Rol(float px)
+        {
+            if (px <= 11f || px > 36f) return px;
+            return px < 14f ? 13f : px < 16f ? 15f : px < 20f ? 17f : px < 26f ? 22f : px < 31f ? 28f : 34f;
+        }
         Label Yazi(string t, float px, string cls = null)
         {
             var l = new Label(t); l.AddToClassList("yazi"); if (cls != null) l.AddToClassList(cls);
             // 2026-10-27 (duyarlı yerleşim): taban ne olursa olsun en az 11 birim (panel birimi telefonda ≥ 1 pt; Apple HIG en küçük
             // okunur boy 11 pt). Eskiden kilit rozetleri 10, "Sistem" ×0,9'da 11'lik etiketler 10 çıkıyordu.
-            l.style.fontSize = Mathf.Max(YAZI_MIN, Mathf.Round(px * K)); l.pickingMode = PickingMode.Ignore;
+            l.style.fontSize = Mathf.Max(YAZI_MIN, Mathf.Round(Rol(px) * K)); l.pickingMode = PickingMode.Ignore;
             if (SembolVar(t)) { l.AddToClassList("sembol"); if (temaFontVar) l.style.unityFontDefinition = temaFont; }
             return l;
         }

@@ -801,7 +801,7 @@ namespace BirdieSmash.Game
             // r147 büyük yazı: mühür yıldızı 56 → 40 (metne yer), satır tam genişlik (USS), metin sütunu kalan yeri alır ve sarar.
             var mi = Ikon(m1 >= 2 ? Ikonlar.YildizDolu : m1 == 1 ? Ikonlar.YildizBos : Ikonlar.YildizBos, K >= 1.35f ? 40 : 56, m1 >= 2 ? ALTIN : m1 == 1 ? BRONZ : SOLUK); mi.style.flexShrink = 0; mr.Add(mi);
             if (yeniMuhur) MuhurDamga(mi);
-            var my = new VisualElement(); my.pickingMode = PickingMode.Ignore; my.style.marginLeft = 10; my.style.flexShrink = 1; my.style.minWidth = 0f; mr.Add(my);   // r137 büyük yazı: alt satır kartın sağından taşıyordu
+            var my = new VisualElement(); my.pickingMode = PickingMode.Ignore; my.style.marginLeft = 8; my.style.flexShrink = 1; my.style.minWidth = 0f; mr.Add(my);   // r137 büyük yazı: alt satır kartın sağından taşıyordu
             if (K >= 1.35f) { my.style.flexGrow = 1; my.style.flexBasis = 0; }
             my.Add(Yazi(L.T("{0}/{1} yıldız", ys, 18), 20, "rakam"));
             string alt = m1 >= 2 ? muhurAd : m1 == 1 ? muhurAd + " · " + L.T("altın için {0} yıldız", Ilerleme.MUHUR_ALTIN - ys) : L.T("bronz mühür için {0} yıldız", Ilerleme.MUHUR_BRONZ - ys);
@@ -1113,7 +1113,7 @@ namespace BirdieSmash.Game
                 salonGorsel.usageHints = UsageHints.DynamicTransform; var gu = gs.name == "k3_arena" ? K3Gorsel("k3_arena_ust") : null;
                 if (gu != null)
                 {
-                    var tv = new Image { image = gu, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; tv.style.position = Position.Absolute; tv.style.left = 0; tv.style.right = 0; tv.style.bottom = Length.Percent(100); float bo = 100f * gu.height * gs.width / (gu.width * (float)gs.height); tv.style.height = Length.Percent(bo); tv.style.marginBottom = -1; salonGorsel.Add(tv);
+                    var tv = new Image { image = gu, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; tv.style.position = Position.Absolute; tv.style.left = 0; tv.style.right = 0; tv.style.bottom = Length.Percent(100); float bo = 100f * gu.height * gs.width / (gu.width * (float)gs.height); tv.style.height = Length.Percent(bo); tv.style.marginBottom = 0; salonGorsel.Add(tv);
                     var kr = new VisualElement { pickingMode = PickingMode.Ignore }; kr.style.position = Position.Absolute; kr.style.left = 0; kr.style.right = 0; kr.style.bottom = Length.Percent(99 + bo); kr.style.height = Length.Percent(200); kr.style.backgroundColor = new Color(2 / 255f, 10 / 255f, 32 / 255f); salonGorsel.Insert(0, kr);
                 } }
             if (salonGorsel == null) { kortZemin = new VisualElement(); kortZemin.AddToClassList("kort-zemin"); kortZemin.pickingMode = PickingMode.Ignore; kortZemin.generateVisualContent += KortCiz; zemin.Add(kortZemin); }

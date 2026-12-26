@@ -427,8 +427,8 @@ namespace BirdieSmash.Game
         // "Oyunu etkilemez" rozeti: Görünüm'deki hiçbir seçim maçta bir sayıyı değiştirmez (yazıyla; renk yalnız süs).
         void GorunumRozet(VisualElement c)
         {
-            var r = Satir("rakip-satir"); r.pickingMode = PickingMode.Ignore; r.style.marginBottom = 6; c.Add(r);
-            var i = Ikon(Ikonlar.Tik, 13, CAMGOBEGI); i.style.marginRight = 6; r.Add(i);
+            var r = Satir("rakip-satir"); r.pickingMode = PickingMode.Ignore; r.style.marginBottom = 8; c.Add(r);
+            var i = Ikon(Ikonlar.Tik, 13, CAMGOBEGI); i.style.marginRight = 8; r.Add(i);
             var y = Yazi(L.T("Oyunu etkilemez · yalnız görünüş"), 14, "etiket"); r.Add(y); Erisim.Etiket(r, y.text, "metin");   // 2026-12-02 inceleme (fikir 12:06 #4, §10.3): Dolap ailesi 13/15/17 → 14/16 basamağı (Kariyer, Atölye, Dükkân ile aynı)
         }
 
@@ -468,7 +468,7 @@ namespace BirdieSmash.Game
                 int ii = i; var ci = Cip(L.T(EL_AD[i]), Ayar.solak == (i == 1), () => ElSec(r, ii == 1));
                 Erisim.Etiket(ci, L.T("Raket eli") + ", " + L.T(EL_AD[i]), "dugme", Ayar.solak == (i == 1)); r.Add(ci);
             }
-            c.Add(Yazi(L.T("Vuruşların ve adımların bu ele göre olur. İki elin gücü eşit."), 12, "soluk"));
+            c.Add(Yazi(L.T("Vuruşların ve adımların bu ele göre olur. İki elin gücü eşit."), 15, "soluk"));
         }
         void ElSec(VisualElement satir, bool sol)
         {
@@ -623,7 +623,7 @@ namespace BirdieSmash.Game
             var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; kart.Add(bas);
             // 2026-12-25 (r1093/r1106 iPad kilitli: "Sv 8 gerekli" dar yan panelde karttan taşıyordu): ad sarar ve küçülür, durum sağda bütün kalır.
             { var ba = Yazi(L.T("Deneniyor: {0}", L.T(ad)), 16, "kalin"); ba.style.whiteSpace = WhiteSpace.Normal; ba.style.flexShrink = 1f; ba.style.minWidth = 0; SozcukSigdir(ba); bas.Add(ba); }
-            var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexShrink = 0f; dr.style.marginLeft = 6; bas.Add(dr);
+            var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexShrink = 0f; dr.style.marginLeft = 8; bas.Add(dr);
             if (du == ModelDurum.Kilitli) { dr.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); }
             var dy = Yazi(du == ModelDurum.Kilitli ? L.T("Sv {0} gerekli", sv) : fiyat + " " + L.T("Tüy"), 12, "durum-kilit"); dy.style.marginLeft = 4; dr.Add(dy);
             Erisim.Etiket(kart, L.T("Deneniyor: {0}", L.T(ad)) + ", " + (du == ModelDurum.Kilitli ? L.T("Sv {0} gerekli", sv) : fiyat + " " + L.T("Tüy")), "metin");
@@ -684,7 +684,7 @@ namespace BirdieSmash.Game
                 var k = Kart("sac-kare"); k.AddToClassList("dugme"); if (du == ModelDurum.Secili) k.AddToClassList("secili"); if (du == ModelDurum.Kilitli) k.AddToClassList("kilitli"); if (dn == o.id) k.AddToClassList("denenen");
                 if (sacGizli) k.style.opacity = .6f;
                 { var ay = Yazi(L.T(o.ad), 12, "kalin"); SozcukSigdir(ay); k.Add(ay); } KucukResim(k, Kozmetik.SAC, id, ks++, 72);   // 2026-12-22 (r506): üçlü ızgara, uzun ad küçülür, harf ortasından bölünmez
-                var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 11, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 2; dr.Add(i); }   // r55: " · deneniyor" dar kartta alta sarar
+                var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 11, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }   // r55: " · deneniyor" dar kartta alta sarar
                 dr.Add(Yazi(du == ModelDurum.Kilitli ? L.T("Sv {0}", o.sv) : durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"));
                 k.AddManipulator(new Clickable(() => KozDokun(Kozmetik.SAC, id)));
                 Erisim.Etiket(k, L.T("Saç modeli") + ", " + L.T(o.ad) + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);
@@ -718,7 +718,7 @@ namespace BirdieSmash.Game
             CubukKart(kart, Gear.AyakkabiCubuklar(m), notr, false, Gear.AYK_CUBUK_AD);
             Erisim.Etiket(kart, L.T("Ayakkabı") + ", " + L.T(m.ad) + ", " + L.T(m.n) + ", " + (du0 == ModelDurum.Secili ? L.T("Seçili") : L.T("deneniyor")), "metin", du0 == ModelDurum.Secili);
             if (dn != null) DenemeKart(c, "ayakkabi", dn, m.ad, m.fiyat, m.sv, du0, gr.AlOlur("ayakkabi", dn));
-            c.Add(Yazi(L.T("Çubuklar ayakkabıyı anlatır, 50 nötr. En iyi ayakkabı yok: her birinin artısı ve eksisi var. Takımın Çabukluk ve Dayanıklılık çubuğuna da girer."), 12, "soluk"));
+            c.Add(Yazi(L.T("Çubuklar ayakkabıyı anlatır, 50 nötr. En iyi ayakkabı yok: her birinin artısı ve eksisi var. Takımın Çabukluk ve Dayanıklılık çubuğuna da girer."), 15, "soluk"));
             c.Add(Grup(L.T("Modeller")));
             foreach (var a in Gear.GEAR["ayakkabi"].Values)
             {
@@ -863,11 +863,11 @@ namespace BirdieSmash.Game
         void SevincSayfa(VisualElement c)
         {
             KozIzgara(c, Kozmetik.SEVINC, "Sayı sevinci", root.vitrin.deneSevinc, false);
-            c.Add(Yazi(L.T("Sayıyı kazanınca, sayılar arasında bir an."), 12, "soluk"));
+            c.Add(Yazi(L.T("Sayıyı kazanınca, sayılar arasında bir an."), 15, "soluk"));
             KozIzgara(c, Kozmetik.MAC_SONU, "Maç sonu", root.vitrin.deneMacSonu, false);
-            c.Add(Yazi(L.T("Maçı kazanınca. Kaybedince oyuncun raketini rakibe kaldırıp \"iyi oyundu\" der."), 12, "soluk"));
+            c.Add(Yazi(L.T("Maçı kazanınca. Kaybedince oyuncun raketini rakibe kaldırıp \"iyi oyundu\" der."), 15, "soluk"));
             // 2026-11-20 inceleme (fikir 02:06 #7): "yalnız görünüştür, oyunu etkilemez" kategori rozeti (KozIzgara) zaten söylüyor; tekrar kalktı.
-            c.Add(Yazi(L.T("Rakip de sayı alınca kendi sevincini yapar."), 12, "soluk"));
+            c.Add(Yazi(L.T("Rakip de sayı alınca kendi sevincini yapar."), 15, "soluk"));
             // 2026-11-10 smaç hareketi (Kozmetik.SMAC): Tüy ile satılmaz, seviyeyle açılır; kartta fiyat yerine yalnız seviye yazar (KozDurum).
             KozIzgara(c, Kozmetik.SMAC, "Smaç hareketi", root.vitrin.deneSmac, false);
             c.Add(Yazi(L.T("Sıçrayarak smaçta havadaki duruşun. Seviyeyle açılır, Tüy ile alınmaz; vuruşun gücünü değiştirmez."), 12, "soluk"));

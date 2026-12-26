@@ -159,7 +159,7 @@ namespace BirdieSmash.Game
                 hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(Sekme.Soyunma); }));
                 Erisim.Etiket(hs, hy0, "dugme");
             }
-            else ust.Add(Yazi(L.T("Tüy'le Dolap'ta görünüm, Atölye'de ekipman alırsın. Maç oynayarak da kazanırsın."), 12, "soluk"));
+            else ust.Add(Yazi(L.T("Tüy'le Dolap'ta görünüm, Atölye'de ekipman alırsın. Maç oynayarak da kazanırsın."), 15, "soluk"));
             // 2026-11-29 inceleme (fikir 22:06 #1): sonuç notu hep sayfanın tepesindeydi; alttaki pakete ya da Reklamsız'a dokunan oyuncu
             // kaydırma geri geldiği için onu (ve "Şimdi al"ı) görmüyordu, hata hâlinde alım sessiz görünüyordu. Not artık işlemin
             // yapıldığı bloğun hemen altında: paket ızgarası, Reklamsız kartı ya da geri yükleme düğmesi. Kaynağı belli değilse
@@ -182,7 +182,7 @@ namespace BirdieSmash.Game
             {
                 var hk = Kart("dukkan-durum"); c.Add(hk);
                 hk.Add(Yazi(L.T("Mağazaya bağlanılamadı"), 16, "kalin"));
-                hk.Add(Yazi(L.T("İnternet bağlantını kontrol edip yeniden dene."), 12, "soluk"));
+                hk.Add(Yazi(L.T("İnternet bağlantını kontrol edip yeniden dene."), 15, "soluk"));
                 hk.Add(Dugme(L.T("Yeniden dene"), () => { Magaza.O.Baslat(); }, "dugme--hayalet"));
             }
 
@@ -288,7 +288,7 @@ namespace BirdieSmash.Game
             if (notYer == "geri") notEkle();
             c.Add(Yazi(Bulut.Acik ? L.T("İlerlemen ve aldığın Tüy iCloud'a yedekleniyor; uygulamayı silsen de geri gelir.")
                                   : L.T("iCloud kapalı: iPhone Ayarları › adın › iCloud'da Birdie Smash'i açarsan ilerlemen yedeklenir."), 12, "soluk"));   // 2026-12-05 (fikir 07:09 #2): "oyunun Ayarlar'ı" sanılıyordu
-            c.Add(Yazi(L.T("Tüy tüketilen bir üründür: harcayınca biter, süresi dolmaz. Rastgele ödül satılmaz."), 12, "soluk"));
+            c.Add(Yazi(L.T("Tüy tüketilen bir üründür: harcayınca biter, süresi dolmaz. Rastgele ödül satılmaz."), 15, "soluk"));
             c.Add(Bosluk(24));
         }
     }
