@@ -193,13 +193,13 @@ namespace BirdieSmash.Game
         }
 
         // ---- maç içi koç satırı ----
-        string kocYazi, kocDil; Vurus kocV; readonly Dictionary<string, Rehber.Iz> kocIz = new Dictionary<string, Rehber.Iz>();
+        string kocYazi, kocDil; Vurus kocV; string kocAnah; Rehber.Iz kocZ;
         void KocCiz(Match M)
         {
             var v = root.Koc; if (v == null || M.ogr != null) return; if (kocV != v || kocDil != L.Dil) { kocV = v; kocDil = L.Dil; kocYazi = L.T(v.ad) + ": " + L.T(v.nasil); }
             float a = Mathf.Clamp01(Mathf.Min((3.2f - root.KocT) / .15f, root.KocT / .3f)), ik = 34 * u, w = rx - lx, tw = w - ik - 30 * u; var st = SarStil(Stil(left, Mathf.RoundToInt(13 * fu), FontStyle.Bold), TextAnchor.MiddleLeft); float th = st.CalcHeight(Ic(kocYazi), tw), h = Mathf.Max(ik + 8 * u, th + 12 * u);
             var r = new Rect(lx, H - bot - 34 * u - 14 * u * nefesA - h, w, h); if (hudKutu == null) HudKutular(); Boya(r, hudKutu, new Color(1, 1, 1, .95f * a));
-            Rehber.Iz z; if (!kocIz.TryGetValue(v.jest, out z)) kocIz[v.jest] = z = Rehber.Yol(v.jest); JestCiz(z, new Rect(r.x + 8 * u, r.center.y - ik / 2, ik, ik), new Color(DERS_LIMON.r, DERS_LIMON.g, DERS_LIMON.b, a), 3 * u);
+            Rehber.Iz z; bool ay = M.me.el < 0; string kan = v.jest + (v.capraz ? "/" : "") + (ay ? "!" : ""); if (kocAnah != kan) { kocAnah = kan; kocZ = Rehber.Yol(v.jest, 1, ay); if (v.capraz) Rehber.Egik(kocZ, ay ? 35 : -35); } z = kocZ; JestCiz(z, new Rect(r.x + 8 * u, r.center.y - ik / 2, ik, ik), new Color(DERS_LIMON.r, DERS_LIMON.g, DERS_LIMON.b, a), 3 * u);
             GUI.color = new Color(1, 1, 1, a); GUI.Label(new Rect(r.x + ik + 18 * u, r.y, tw, h), kocYazi, st); GUI.color = Color.white;
         }
         // Hareketin küçük simgesi (koç satırı): yol kutuya sığdırılır, ucunda ok; dokunuşta dolu nokta.

@@ -178,6 +178,8 @@ namespace BirdieSmash.Core
             for (int i = 0; i < o.n; i++) { o.x[i] = (px[i] - ox) * yan; o.y[i] = py[i] - oy; }
             return o;
         }
+        // Çapraz vuruşun simgesi: yol derece kadar eğilir (artı = sağa).
+        public static void Egik(Iz z, float derece) { double a = derece * Math.PI / 180; float cs = (float)Math.Cos(a), sn = (float)Math.Sin(a); for (int i = 0; i < z.n; i++) { float x = z.x[i], y = z.y[i]; z.x[i] = x * cs - y * sn; z.y[i] = x * sn + y * cs; } }
         static float Hyp(float a, float b) { return (float)Math.Sqrt(a * a + b * b); }
         // Hız göstergesinin hedefi (px/ms, kişiye göre çarpandan arınmış): parmak bu aralıkta kalırsa vuruş çıkar. null = hız önemsiz.
         public static float[] HizAralik(Vurus v)

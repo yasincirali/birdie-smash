@@ -121,7 +121,7 @@ namespace BirdieSmash.Game
         VisualElement RehberSatir(Vurus v, bool secili, bool ogrendi)
         {
             var s = new VisualElement(); s.AddToClassList("liste-satir"); s.AddToClassList("rehber-satir"); s.AddToClassList("basilir"); s.EnableInClassList("rehber-satir--secili", secili);
-            s.Add(JestSimge(v.jest, 32, secili ? LIMON : YAZI)); var yz = new VisualElement(); yz.AddToClassList("rehber-yazi"); yz.pickingMode = PickingMode.Ignore; s.Add(yz);
+            s.Add(JestSimge(v.jest, v.capraz, 32, secili ? LIMON : YAZI)); var yz = new VisualElement(); yz.AddToClassList("rehber-yazi"); yz.pickingMode = PickingMode.Ignore; s.Add(yz);
             yz.Add(Yazi(L.T(v.ad), 16)); var n = Yazi(L.T(v.nasil), 12, "soluk"); n.style.whiteSpace = WhiteSpace.Normal; yz.Add(n);
             int sv = VurusSeviye(v);
             if (ogrendi) s.Add(Ikon(Ikonlar.Tik, 18, LIMON)); else if (sv > 0) { var kl = Satir("rakip-satir"); kl.pickingMode = PickingMode.Ignore; kl.style.flexShrink = 0; kl.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); var ky = Yazi(L.T("Sv {0}", sv), 12, "durum-kilit"); ky.style.marginLeft = 4; kl.Add(ky); s.Add(kl); }
@@ -134,9 +134,9 @@ namespace BirdieSmash.Game
         // ---- küçük çizimler ----
         static readonly Dictionary<string, Rehber.Iz> jestIz = new Dictionary<string, Rehber.Iz>();
         // Hareketin simgesi: parmağın gerçek yolu, ucunda ok; dokunuşta nokta ve halka, beklemede başta halka. Yavaş hareket ince, hızlı kalın.
-        static VisualElement JestSimge(string jest, float pt, Color renk)
+        static VisualElement JestSimge(string jest, bool capraz, float pt, Color renk)
         {
-            bool ayna = Ayar.solak; string an = jest + (ayna ? "!" : ""); Rehber.Iz z; if (!jestIz.TryGetValue(an, out z)) jestIz[an] = z = Rehber.Yol(jest, 1, ayna);
+            bool ayna = Ayar.solak; string an = jest + (ayna ? "!" : "") + (capraz ? "/" : ""); Rehber.Iz z; if (!jestIz.TryGetValue(an, out z)) { z = Rehber.Yol(jest, 1, ayna); if (capraz) Rehber.Egik(z, ayna ? 35 : -35); jestIz[an] = z; }
             var e = new VisualElement { pickingMode = PickingMode.Ignore }; e.style.width = pt; e.style.height = pt; e.style.flexShrink = 0; e.AddToClassList("jest-simge");
             e.generateVisualContent += mgc =>
             {
