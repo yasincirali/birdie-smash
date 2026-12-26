@@ -1,6 +1,6 @@
 name: ASC — sürüme derleme bağla ve notları gir
 
-# 2026-12-24 yasin "Bağla ve gir" (312, 4fa4fff2b; önce 2026-12-18 ve 12-19: 279) bağlanır, 9 dilde
+# 2026-12-26 yasin "Bağla ve gir" (321, a19f6c17c; önce 12-24: 312, 12-18/19: 279) bağlanır, 9 dilde
 # "Bu sürümde neler var" girilir, inceleme notundaki reklam cümlesi güncellenir (tool/asc/surum_bagla.py).
 # asc-surum/kuru-<sürüm> yalnız okur, asc-surum/uygula-<sürüm> yazar. İncelemeye gönderilmez.
 on:
@@ -28,7 +28,7 @@ jobs:
           ASC_APP_ID: "6824684283"
           DAL: ${{ github.ref_name }}
           KURU: ${{ startsWith(github.ref_name, 'asc-surum/kuru') }}
-          DERLEME: "312"
+          DERLEME: "321"
           SADECE: tr,en-US,da,id,ja,ko,ms,th,zh-Hant
         run: |
           SURUM="${DAL##*-}"; export SURUM
