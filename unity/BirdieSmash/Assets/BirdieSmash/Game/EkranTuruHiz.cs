@@ -141,24 +141,27 @@ namespace BirdieSmash.Game
         // hâlde her karede yeniden yerleşir: kasma ve pil. Her boyda her sayfa açılır, uyarı sayılır; döngüdeki öğeler adıyla yazılır. Sınır 0.
         // (2026-12-23: akşam provasında Oyna'da karede iki kez, r729; ana sürümde yok, r728.)
         static readonly int[][] HZ_BOY = { new[] { 320, 568 }, new[] { 375, 667 }, new[] { 390, 845 }, new[] { 402, 874 }, new[] { 430, 932 }, new[] { 744, 1133 }, new[] { 820, 1180 }, new[] { 1024, 1366 } };
+        static readonly int[][] HZ_BOY_MS = { new[] { 320, 568 }, new[] { 390, 845 }, new[] { 393, 852 }, new[] { 440, 956 } };
         IEnumerator HzYerlesim()
         {
             var ui = root.ui; int w0 = Screen.width, h0 = Screen.height; var say = new Dictionary<VisualElement, int>(); EventCallback<GeometryChangedEvent> cb = e => { var v = e.currentTarget as VisualElement; int c; say.TryGetValue(v, out c); say[v] = c + 1; };
             var l = new List<KeyValuePair<string, System.Action>> {
                 new KeyValuePair<string, System.Action>("oyna", () => ui.SekmeAc(Sekme.Oyna)), new KeyValuePair<string, System.Action>("kariyer", () => ui.SekmeAc(Sekme.Kariyer)), new KeyValuePair<string, System.Action>("soyunma", () => ui.SekmeAc(Sekme.Soyunma)), new KeyValuePair<string, System.Action>("profil", () => ui.SekmeAc(Sekme.Profil)),
                 new KeyValuePair<string, System.Action>("diger_modlar", ui.DigerModlarAc), new KeyValuePair<string, System.Action>("gunun_maci", ui.GunlukAc), new KeyValuePair<string, System.Action>("arkadas", ui.ArkadasAc), new KeyValuePair<string, System.Action>("kupa_vitrini", ui.KupaVitrinAc) };
-            int hep = hzDongu; foreach (var b in HZ_BOY)
+            // Malayca da (2026-12-26): uzun adlar Türkçede dönmeyen döngüyü çıkardı (r1185 Profil 390 ve 393).
+            int hep = hzDongu; string dil0 = Ayar.dil; foreach (var dl in new[] { dil0, "ms" }) foreach (var b in dl == dil0 ? HZ_BOY : HZ_BOY_MS)
             {
+                Ayar.dil = dl; string ek = dl == dil0 ? "" : "." + dl;
                 yield return Boyut(b[0], b[1]); ui.Kirlet(); foreach (var s in l)
                 {
                     adim = "yerleşim " + b[0] + " " + s.Key; s.Value(); yield return Bekle(12); var og = new List<VisualElement>(); var kok = ui.KokEleman; if (kok != null) kok.Query<VisualElement>().ForEach(v => og.Add(v)); say.Clear(); foreach (var v in og) v.RegisterCallback(cb);
-                    int u0 = hzDongu; yield return Bekle(8); int d = hzDongu - u0; foreach (var v in og) v.UnregisterCallback(cb); Hz("yerlesim." + b[0] + "x" + b[1] + "." + s.Key, d, "adet");
+                    int u0 = hzDongu; yield return Bekle(8); int d = hzDongu - u0; foreach (var v in og) v.UnregisterCallback(cb); Hz("yerlesim." + b[0] + "x" + b[1] + "." + s.Key + ek, d, "adet");
                     if (d > 0) { var sl = new List<KeyValuePair<VisualElement, int>>(say); sl.Sort((x, y) => y.Value.CompareTo(x.Value)); for (int i = 0; i < 6 && i < sl.Count; i++) { var v = sl[i].Key; rap.AppendLine("hiz_bilgi döngü " + b[0] + "x" + b[1] + " " + s.Key + " · " + sl[i].Value + " kez · " + v.GetType().Name + " " + v.name + " ." + string.Join(".", v.GetClasses()) + " · " + v.layout + (v is TextElement ? " \"" + ((TextElement)v).text + "\" " + v.resolvedStyle.fontSize : "")); } }
                     if (s.Key == "diger_modlar" || s.Key == "gunun_maci" || s.Key == "arkadas" || s.Key == "kupa_vitrini") ui.Geri();
                 }
                 HzYaz();
             }
-            Hz("yerlesim_dongu", hzDongu - hep, "adet"); yield return Boyut(w0, h0); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(6);
+            Ayar.dil = dil0; Hz("yerlesim_dongu", hzDongu - hep, "adet"); yield return Boyut(w0, h0); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(6);
         }
         IEnumerator HzBellek(string ad)
         {
