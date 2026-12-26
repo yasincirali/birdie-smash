@@ -175,7 +175,9 @@ namespace BirdieSmash.Core
                         float vx = c.px - x, vy = c.py - y, vz = c.pz - z, vl = (float)Math.Sqrt(vx * vx + vy * vy + vz * vz); vx /= vl; vy /= vl; vz /= vl; float nd = p[i].nx * vx + p[i].ny * vy + p[i].nz * vz;
                         if (Math.Abs(nd) < .64f) { float s = nd < 0 ? -1 : 1, k = .64f - Math.Abs(nd), mx = p[i].nx * s + vx * k * 1.5f, my = p[i].ny * s + vy * k * 1.5f, mz = p[i].nz * s + vz * k * 1.5f, ml = (float)Math.Sqrt(mx * mx + my * my + mz * mz); Dik(mx / ml, my / ml, mz / ml, out ex, out ey, out ez, out gx, out gy, out gz); }
                         sx = x; sy = y; sz = z; sex = ex; sey = ey; sez = ez; sgx = gx; sgy = gy; sgz = gz; sIt = Itme(ref c, ref g1, ref g2, x, y, z); sYer = false;
-                        int sn = p[i].cesit, yn = sn >= 3 ? 3 : 2; float yr = p[i].b0 + (p[i].b1 - p[i].b0) * e, yk = p[i].en * (.30f + .70f * (1 - u) * (1 - u)), cek = Math.Max(0, (u - .35f) / .65f), don = p[i].don + u * .6f, er = Math.Max(0, (u - .45f) / .55f) * .75f;
+                        // Tekrarın yakın kamerasında (4-5 m) çizgi muz gibi kalınlaşmasın, kamera halkanın içinden geçerken halka sönsün; oyun kamerası 12 m'den uzakta, etkilenmez.
+                        a *= Math.Max(0, Math.Min(1, (vl - 1.6f) / 1.6f)); if (a <= .01f) continue; float yakin = Math.Min(1, .34f + .055f * vl);
+                        int sn = p[i].cesit, yn = sn >= 3 ? 3 : 2; float yr = p[i].b0 + (p[i].b1 - p[i].b0) * e, yk = p[i].en * yakin * (.30f + .70f * (1 - u) * (1 - u)), cek = Math.Max(0, (u - .35f) / .65f), don = p[i].don + u * .6f, er = Math.Max(0, (u - .45f) / .55f) * .75f;
                         float hed = 6.2832f / yn, uz = hed * (.90f - .62f * cek * cek);
                         for (int k = 0; k < yn; k++) Serit(ref q, ref c, yr, yk, yk, don + hed * k + cek * .5f, uz, kademe > 0 ? 18 : 10, 1, r, a, a, er, 1);
                         if (sn >= 3 && kademe > 0 && u > .12f) for (int k = 0; k < 3; k++) Serit(ref q, ref c, yr * 1.17f, yk * .34f, yk * .34f, don + hed * k + .55f + cek * .4f, uz * .46f, 9, 1, r, a, a, er, 1);
