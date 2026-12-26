@@ -57,7 +57,7 @@ namespace BirdieSmash.Game
         {
             Hazir(); if (ben) kume.PencereVur(); int s = EfektKume.Sinif(tur, buyuk, arka); kume.Vurus(at.x, at.y, at.z, cikis.x, cikis.y, cikis.z, s, servis, akis && ben ? EfektKume.ALTIN : EfektKume.VurusRenk(s, ben), bekle);   // bekle: temas donması; hava çizgisi topla birlikte kalkar
         }
-        public void TamOrta(Vector3 at, bool okudun = false) { Hazir(); kume.TamOrta(at.x, at.y, at.z, okudun ? EfektKume.GOK : EfektKume.LIMON); }
+        public void TamOrta(Vector3 at, bool okudun = false) { Hazir(); kume.TamOrta(at.x, at.y, at.z, okudun ? EfektKume.GOK : EfektKume.ALTIN); }   // altın: hedefteki iç halka = tam orta
         public void YereDus(Vector3 yer, Vector3 gelis, bool sert, bool ben) { Hazir(); kume.YereDus(yer.x, yer.z, gelis.x, gelis.z, sert, ben ? EfektKume.LIMON : EfektKume.LILA); }
         public void Tuy(Vector3 at, int adet, float hiz) { Hazir(); kume.Tuyler(at.x, at.y, at.z, 0, .2f, 0, adet, hiz, false); }
         public void AyakToz(Vector3 yer, Vector3 gidis, int adet, float boy) { Hazir(); kume.AyakToz(yer.x, yer.z, gidis.x, gidis.z, adet, boy); }

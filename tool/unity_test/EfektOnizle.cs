@@ -18,7 +18,7 @@ class EfektOnizle
             bool ben = me1 != me, rakip = op1 != op; if (!servis && !ad.Contains("rakip")) { if (ben) E.PencereVur(); bool pn = me1 == 0 || me1 == me && ilk && !ben; if (ben) { pn = false; ilk = false; } E.Pencere(pn, f[0], f[1], f[2], 1.857f, tur == "kill" ? 2 : tur == "block" ? 1 : 0, (float)Math.Sin(int.Parse(s[1]) / 60f * 16.67f)); }   // vuruş penceresi: ilk temasa kadar açık
             if (ben || rakip)
             {
-                int o = ben ? 6 : 9, si = EfektKume.Sinif(tur, buyuk, false); E.Vurus(f[o], f[o + 1], f[o + 2], f[3], f[4], f[5], si, servis, EfektKume.VurusRenk(si, ben), float.Parse(s[39], K)); if (tam) E.TamOrta(f[o], f[o + 1], f[o + 2], EfektKume.LIMON); me = me1; op = op1;
+                int o = ben ? 6 : 9, si = EfektKume.Sinif(tur, buyuk, false); E.Vurus(f[o], f[o + 1], f[o + 2], f[3], f[4], f[5], si, servis, EfektKume.VurusRenk(si, ben), float.Parse(s[39], K)); if (tam) E.TamOrta(f[o], f[o + 1], f[o + 2], EfektKume.ALTIN); me = me1; op = op1;
             }
             if (d1 == 1 && dead == 0)
             {
