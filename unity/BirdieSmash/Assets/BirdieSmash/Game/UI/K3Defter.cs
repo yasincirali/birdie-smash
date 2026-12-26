@@ -55,7 +55,8 @@ namespace BirdieSmash.Game
                 fg.schedule.Execute(() => { if (bitti || !IsitmaSirasi()) return; bitti = true; var t = Kahraman.Rakip(st); if (t == null) return; fg.image = t; fg.AddToClassList("k3-kahraman--belir"); fg.style.opacity = 1; }).Every(300).Until(() => bitti || fg.panel == null); } }
             var yz = new VisualElement(); yz.AddToClassList("k3-defter-yazilar"); ust.Add(yz);
             var et = Yazi(Buyuk(L.T(st.ad)), 12, "k3-etiket"); yz.Add(et);
-            var ad = Yazi(Buyuk(st.isim), 28, "k3-baslik"); SatirSigdir(ad, .6f); yz.Add(ad);
+            var ad = Yazi(st.isim, 28, "k3-baslik");   // 2026-12-26: kişi adı büyük harfe çevrilmez ("Mika" → "MİKA" yanlış okunuyordu)
+            SatirSigdir(ad, .6f); yz.Add(ad);
             string ip = string.IsNullOrEmpty(st.ipucu) ? null : L.T(st.ipucu);
             if (ip != null) { var il = Yazi(ip, 14, "k3-defter-ipucu"); il.style.whiteSpace = WhiteSpace.Normal; k.Add(il); }
             // Karşılığın drili (plan: "Düğme o karşılığın drilini açar"): ipucunun söylediği vuruşun görev kartı; kilitliyse kart söyler.
