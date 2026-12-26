@@ -115,7 +115,7 @@ jobs:
             case "$GITHUB_REF_NAME" in ekran/kisa-uzak-*) KIP="-bskip uzak";; esac   # 2026-12-22: uzak model tam/sade (EkranTuruPerf.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-efekt-*) KIP="-bskip efekt";; esac   # 2026-12-24: vuruş efektleri ağır çekim (EkranTuruEfekt.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-akis-*) KIP="-bskip akis";; ekran/kisa-akisek-*) KIP="-bskip akisek";; ekran/kisa-sahne-*) KIP="-bskip sahne";; ekran/kisa-sahneek-*) KIP="-bskip sahneek";; esac   # 2026-12-25: sevinç ve tekrar akışı (EkranTuruAkis.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-vurus-*) KIP="-bskip vurus";; ekran/kisa-vurussol-*) KIP="-bskip vurussol";; esac   # 2026-12-26: vuruş seçimi ve servis duruşu (EkranTuruVurus.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-vurus-*) KIP="-bskip vurus";; ekran/kisa-vurussol-*) KIP="-bskip vurussol";; ekran/kisa-vurusservis-*) KIP="-bskip vurusservis";; esac   # 2026-12-26: vuruş seçimi ve servis duruşu (EkranTuruVurus.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-efektsol-*) KIP="-bskip efektsol";; esac   # solak oyuncuda smaç, backhand ve sayı tekrarı
           XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-akis-*|ekran/kisa-akisek-*|ekran/kisa-sahne-*|ekran/kisa-sahneek-*|ekran/kisa-efekt-*|ekran/kisa-efektsol-*|ekran/kisa-titreme-*|ekran/kisa-menu-*|ekran/kisa-menudil-*|ekran/kisa-muzik-*|ekran/kisa-desen-*|ekran/kisa-urunboy-*|ekran/kisa-kalan49-*|ekran/kisa-raketeli-*) XS="1300x2700";; ekran/kisa-hiz-*|ekran/kisa-yuzurun-*) XS="1100x1400";; esac
           case "$GITHUB_REF_NAME" in ekran/kisa-desen-*) KIP="-bskip desen";; esac   # 2026-12-22: forma desenleri (EkranTuruDesen.cs)
