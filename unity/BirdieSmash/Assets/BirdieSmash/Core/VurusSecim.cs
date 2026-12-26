@@ -68,5 +68,15 @@ namespace BirdieSmash.Core
             float yol = (who == "me" ? 5.2f * GS.kosu : OpSpd()) * Math.Max(0, I.t - s.t), k = d <= yol || d < 1e-3f ? 1 : yol / d;
             x = o.x + dx * k; y = o.y + dy * k;
         }
+
+        // Servis duruşu (yasin: "hangi sahaya atması gerekiyorsa ona uygun bir duruşta durmalı"): servis çaprazdaki kutuya atılır; servisçi
+        // ayakları, kalçası ve omuzlarıyla o kutunun ortasına, karşılayan da servisçiye döner. Eskiden iki kutuda da dümdüz fileye
+        // bakıyorlardı. Açı geometriden (tek kutudan öbürüne ~20–25°); yalnız görünüm, servis yeri ve topun çıkışı aynı.
+        void ServisDonusu(string sv, float[] rb, float[] sb)
+        {
+            var a = sv == "me" ? me : op; var k = sv == "me" ? op : me; float ry = sv == "me" ? Court.NET - 4.3f : Court.NET + 4.3f;   // kutunun ortası (servis çizgisi ile dip arası)
+            a.servisDon = Aci(a, sv, (rb[0] + rb[1]) / 2, ry); k.servisDon = Aci(k, sv == "me" ? "op" : "me", a.x, a.y);
+        }
+        static float Aci(Athlete o, string who, float x, float y) { return (float)(Math.Atan2((x - o.x) * YanK(o, who), Math.Abs(y - o.y)) * 180 / Math.PI); }
     }
 }

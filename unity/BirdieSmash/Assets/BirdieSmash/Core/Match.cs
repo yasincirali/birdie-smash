@@ -31,7 +31,7 @@ namespace BirdieSmash.Core
         // geriye). Match.AyakIsi yazar, PlayerView uygular; kural okumaz. donSektor: 0 öne, 1 sağ/geri-sağ, −1 sol/geri-sol.
         // donusAyak: leğen ve bacakların yaw'ı (ayak işi klibi bu çerçevede seçilir); hazırlıkta gövde fileye dönerken bacaklar
         // gidişte kalır, fark (en çok DON_KALCA) PlayerView'da leğene verilip omurgada geri alınır.
-        public float donus, donusAyak; public int donSektor;
+        public float donus, donusAyak, servisDon; public int donSektor;   // servisDon: servis duruşunda çapraz kutuya dönük açı (°, + = raket tarafı; Match.ServisDonusu)
         // Raket eli (2026-12-24, yasin: "raket elini seçebilmeli sağlak mı solak mı"): 1 sağlak, −1 solak. Yan hesaplar (forehand/
         // backhand tarafı, round-the-head, gövde dönüşü, yan adım) raket tarafına göredir: Match.YanK. Klip adları raket tarafından
         // okunur (chasse_r = raket tarafına), PlayerView solakta pozu aynalar. Erişim, hız, süre ve isabet iki elde aynıdır.
@@ -358,6 +358,7 @@ namespace BirdieSmash.Core
             // Karşılıklı Sonsuz ralli: oyuncu ve antrenör ışınlanmaz; antrenör balıklamadan kalkar (.6 sn, dive .67 sn'de söner,
             // sayı arası .2 ile toplam ~.8) ve elindeki toplardan yenisini bulunduğu yerden besler.
             if (koru) { me.x = kmx; me.y = kmy; op.x = kox; op.y = Math.Min(koy, Court.NET - .9f); if (sv == "op") wait = .6f; }   // sonsuz ralli: antrenör durmadan besler (13:40 inceleme: .45 → .25)   // görev: antrenör yerini alır, top elle gelir
+            ServisDonusu(sv, rb, sb);
             Emit(Ev.Serve, sv);
         }
 
@@ -1379,8 +1380,8 @@ namespace BirdieSmash.Core
                 }
                 else if (!q.yuru) q.donSektor = 0;
                 float e = 1 - (float)Math.Exp(-dt * DON_HIZ), dm = DON_AZAMI * dt;
-                q.donus += Math.Max(-dm, Math.Min(dm, (hedef * k - q.donus) * e));
-                q.donusAyak += Math.Max(-dm, Math.Min(dm, (hedef - q.donusAyak) * e));
+                q.donus += Math.Max(-dm, Math.Min(dm, (hedef * k + q.servisDon - q.donus) * e));
+                q.donusAyak += Math.Max(-dm, Math.Min(dm, (hedef + (q.yuru ? 0 : q.servisDon) - q.donusAyak) * e));
                 q.donusAyak = Math.Max(q.donus - DON_KALCA, Math.Min(q.donus + DON_KALCA, q.donusAyak));
                 donuyor = Math.Abs(hedef - q.donusAyak) > 10;
             }
@@ -1604,6 +1605,7 @@ namespace BirdieSmash.Core
             for (int oi = 0; oi < 2; oi++) { var o = oi == 0 ? me : op; if (o.svAnim != null) { o.svAnim.t += d; if (o.svAnim.t >= o.svAnim.d) { o.svAnim = null; var f = svPending; svPending = null; if (f != null) f(); } } }   // ayırmasız (yukarıdaki not)
             if (wait > 0) { wait -= d; if (wait <= 0 && server == "op" && s == null && !between && svPending == null) { wait = 0; if (uzak == null) OpServe(); } }
             if (uzak != null) { UzakTick(d); if (UzakServisSaati(dt)) return; }
+            if (s != null) { if (me.sw <= 0) me.servisDon = 0; if (op.sw <= 0) op.servisDon = 0; }   // servis çıktı: gövde fileye döner
             RunMe(d); Prep(me, "me", dt); Prep(op, "op", dt);
             if (s == null) return;
             if (s.dead) { s.yerT += d; return; }   // yerdeki top: sekme + devrilme süresi (Shuttle.YerPoz)
