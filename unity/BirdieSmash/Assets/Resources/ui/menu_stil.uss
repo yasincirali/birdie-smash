@@ -2196,6 +2196,8 @@
 .rehber-el { position: absolute; left: 0; top: 0; width: 72px; height: 72px; transform-origin: 0 0; }
 .koz-set-kaydir.rehber-bolum { margin: 4px 16px 0 16px; }
 .rehber-bolum .cip-ic, .rehber-bolum .cip-yazilar, .rehber-bolum .dugme-yazi { flex-shrink: 0; }
+/* Bu sayfada ✓ "öğrendin" demek: seçili bölüm sekme gibi yalnız sarı yüzeyle okunur (segment sekmeleriyle aynı). */
+.rehber-bolum .cip-tik { display: none; }
 .rehber-bolum .dugme-yazi { white-space: nowrap; text-overflow: clip; overflow: visible; }
 .rehber-kart .dugme--k3ok .dugme-ic { flex-grow: 1; flex-shrink: 1; }
 .rehber-kart .dugme--k3ok .dugme-alt { align-self: stretch; }
