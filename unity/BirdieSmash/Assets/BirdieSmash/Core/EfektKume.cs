@@ -242,7 +242,7 @@ namespace BirdieSmash.Core
         void Dalga(ref int q, ref Bakis c, float r, float der, Renk rk, float a, float ince, int seg)
         {
             if (der < 0) der = 0;
-            Serit(ref q, ref c, r, 0, ince * 3.6f, 0, TAM, seg, MUREKKEP, .42f * a, 0);
+            Serit(ref q, ref c, r, 0, ince * 3.8f, 0, TAM, seg, MUREKKEP, .58f * a, 0);
             if (kademe > 0) Serit(ref q, ref c, r, der, 0, 0, TAM, seg, rk, 0, .34f * a);
             Serit(ref q, ref c, r, der * .5f, 0, 0, TAM, seg, rk.Ac(.15f), 0, .62f * a);
             Serit(ref q, ref c, r, ince * 1.35f, ince * 1.35f, 0, TAM, seg, rk.Ac(.62f), a, a, true);
@@ -275,13 +275,13 @@ namespace BirdieSmash.Core
                 int par = pen.bicim == 1 ? 12 : 1; float uz = pen.bicim == 1 ? .33f : 6.2832f; int bs = pen.bicim == 1 ? 5 : sg;
                 for (int i = 0; i < par; i++)
                 {
-                    float a0 = i * .5236f; Serit(ref q, ref c, r, 0, w * 1.0f, a0, uz, bs, MUREKKEP, .42f * a, 0);
+                    float a0 = i * .5236f; Serit(ref q, ref c, r, 0, w * 1.1f, a0, uz, bs, MUREKKEP, .55f * a, 0);
                     Serit(ref q, ref c, r, pen.r * .10f, 0, a0, uz, bs, rk, 0, .62f * a); Serit(ref q, ref c, r, w * .46f, w * .46f, a0, uz, bs, rk.Ac(.35f), a, a, true);
                 }
                 if (pen.bicim == 2) { Serit(ref q, ref c, r * .8f, 0, w * .8f, 0, TAM, sg, MUREKKEP, .36f * a, 0); Serit(ref q, ref c, r * .8f, w * .40f, w * .40f, 0, TAM, sg, rk.Ac(.35f), a, a, true); }
             }
-            Serit(ref q, ref c, ri, 0, w * .8f, 0, TAM, sg / 2, MUREKKEP, .42f * ai, 0); Serit(ref q, ref c, ri, ri * .22f, 0, 0, TAM, sg / 2, ALTIN, 0, .62f * ai);
-            Serit(ref q, ref c, ri, w * .42f, w * .42f, 0, TAM, sg / 2, ALTIN.Ac(.25f), ai, ai, true);
+            Serit(ref q, ref c, ri, 0, w * 1.2f, 0, TAM, sg / 2, MUREKKEP, .70f * ai, 0); Serit(ref q, ref c, ri, w * 1.2f, 0, 0, TAM, sg / 2, MUREKKEP, 0, .50f * ai); Serit(ref q, ref c, ri, ri * .20f, 0, 0, TAM, sg / 2, ALTIN, 0, .50f * ai);   // hedef halkası: iki yanı gölgeli, ahşap zeminde altın kaybolmasın
+            Serit(ref q, ref c, ri, w * .50f, w * .50f, 0, TAM, sg / 2, ALTIN.Ac(.15f), ai, ai, true);
         }
         static float Geri(ref Govde g, float x, float z, float d, float en, float eris) { if (g.derin <= 0) return en; float dx = g.x - x, dz = g.z - z; if (dx * dx + dz * dz > eris * eris) return en; return Math.Max(en, Math.Max(g.derin, d + RAKET_ARKA)); }
         static void Dondur(ref Bakis c, float a, float bx_, float by_, out float ax, out float ay, out float az, out float bx, out float by, out float bz)
