@@ -25,7 +25,7 @@ namespace BirdieSmash.Game
     {
         int VW = 1080, VH = 1920;   // -bsvboy 886x1920 (App Store önizleme boyu) ya da 1080x1920 (sosyal; fragman bundan sığdırılır)
         int vFps = 30; string vDir, vDil = "tr"; Texture2D vTex; readonly StringBuilder vOlay = new StringBuilder();
-        float vDuvar = 3000;   // klip başına gerçek zaman sınırı (sn): yazılım GL'de çok yavaşsa iş sınırını aşmasın
+        float vDuvar = 1800;   // klip başına gerçek zaman sınırı (sn): yazılım GL'de çok yavaşsa iş sınırını aşmasın
         float vSmacT = -1; bool vSmac, vSesVar; float vServisBekle, vErisim; int vTemasOnce = -1; List<float> vSes; int vKanal = 2;
 
         IEnumerator VideoTuru()
@@ -255,7 +255,7 @@ namespace BirdieSmash.Game
         {
             root.AnaMenu(); yield return Bekle(10); GameRoot.TurTohum = tohum; MacKur("turnuva"); var M = root.match; M.sc[0] = ben; M.sc[1] = rakip; vSira = 0; yield return Bekle(20); vNo = M.vurusNo;
             foreach (var a in Sfx.KAYIT_ADLARI) for (int i = 0; i <= 8; i++) { var c = Resources.Load<AudioClip>("ses/" + a + (i == 0 ? "" : "_" + i)); if (c != null) rap.AppendLine("klip " + c.name + " " + (c.length * 1000).ToString("0") + " ms " + c.frequency + " Hz " + c.channels + "k " + c.loadType + " " + c.loadState); }
-            yield return Kaydet(ad, 48, null, t =>
+            yield return Kaydet(ad, 32, null, t =>
             {
                 VSesBot(); if (M.vurusNo != vNo) { vNo = M.vurusNo; vOlay.AppendLine(ad + " " + t.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + " VURUS " + M.sonTip + " " + M.sonQ + (M.sonSlice ? " kesik" : "")); }
             });
