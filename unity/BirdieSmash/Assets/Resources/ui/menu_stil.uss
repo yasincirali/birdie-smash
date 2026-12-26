@@ -2207,7 +2207,10 @@
 .rehber-hiz-dilim > .yazi { color: var(--mu); -unity-text-align: middle-center; }
 .rehber-hiz-dilim--hedef > .yazi { color: var(--cta-ink); }
 .rehber-ucus { margin-top: 12px; margin-bottom: 8px; }
-.rehber-ucus-ciz { height: 72px; border-radius: 10px; background-color: rgba(9, 31, 74, 0.45); overflow: hidden; }
+.rehber-ucus-ad { position: absolute; top: 3px; color: var(--mu); }
+.rehber-ucus-ad--sen { left: 8px; }
+.rehber-ucus-ad--rakip { right: 8px; }
+.rehber-ucus-ciz { height: 68px; border-radius: 10px; background-color: rgba(9, 31, 74, 0.45); overflow: hidden; }
 .rehber-yazi { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 12px; }
 .rehber-yazi > .yazi { white-space: normal; }
 .jest-simge { margin-right: 12px; }
