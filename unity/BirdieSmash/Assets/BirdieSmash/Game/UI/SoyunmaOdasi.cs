@@ -587,7 +587,7 @@ namespace BirdieSmash.Game
             // tarz + ›; bütün satır dokunma alanı (≥ 56 pt), açılınca sağdaki yazı "Kapat" olur. Yerinde açılan seçici aynı.
             var d = new VisualElement(); d.AddToClassList("liste-satir"); d.AddToClassList("anahtar-satir"); d.AddToClassList("atl-tarz");
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
-            yz.Add(Yazi(L.T("Tarz"), 16, "dugme-yazi"));
+            var ta = Yazi(L.T("Tarz"), 16, "dugme-yazi"); ta.style.whiteSpace = WhiteSpace.NoWrap; yz.Add(ta);
             var dg = Yazi((atlTarzAcik ? L.T("Kapat") : ad) + "  ›", 16, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
             d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() =>
             {

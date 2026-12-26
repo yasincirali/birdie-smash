@@ -468,7 +468,7 @@ namespace BirdieSmash.Game
                 int ii = i; var ci = Cip(L.T(EL_AD[i]), Ayar.solak == (i == 1), () => ElSec(r, ii == 1));
                 Erisim.Etiket(ci, L.T("Raket eli") + ", " + L.T(EL_AD[i]), "dugme", Ayar.solak == (i == 1)); r.Add(ci);
             }
-            c.Add(Yazi(L.T("Vuruşların ve adımların bu ele göre olur. İki elin gücü eşit."), 15, "soluk"));
+            c.Add(Yazi(L.T("Vuruşların ve adımların bu ele göre olur. İki elin gücü eşit."), 13, "soluk"));
         }
         void ElSec(VisualElement satir, bool sol)
         {

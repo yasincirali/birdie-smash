@@ -333,6 +333,9 @@ namespace BirdieSmash.Game
                 // oran hep 1'in az altında kalıp her GeometryChanged'de yarım punto indiriyordu (19 → 11, 16 yerleşim turu). Sözcük
                 // şimdiki boyutta zaten sığıyorsa küçültme yok; büyüme (kap genişleyince) serbest.
                 if (hedef < simdi && gen * simdi / taban <= w) return;
+                // 2026-12-26 (r1147 Koleksiyon "Kort", Dolap "Panda" kardeşlerinden küçüktü): etiketin genişliği yazının kendisiyken piksele
+                // yuvarlama yarım birim eksik bırakıyor, her turda yarım punto iniyordu. Eksik bir birimden azsa yazı küçülmez, kutu bir birim genişler.
+                float eksik = gen * simdi / taban - w; if (hedef < simdi && eksik < 1f) { l.style.minWidth = Mathf.Ceil(gen * simdi / taban) + 1; return; }
                 if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
             });
         }

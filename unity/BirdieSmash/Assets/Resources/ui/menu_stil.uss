@@ -1145,7 +1145,7 @@
 .kar-adim-etiket Label { margin: 0 4px; }
 .kar-turlar { margin-top: 12px; }
 .kar-tur-izgara { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 8px; }
-.kar-tur-kutu { width: 23.5%; min-height: 76px; margin-bottom: 8px; padding: 8px 4px; border-radius: 12px; align-items: center; border-width: 2px; }
+.kar-tur-kutu { width: 23.5%; min-height: 76px; margin-bottom: 8px; padding: 8px 0; border-radius: 12px; align-items: center; border-width: 2px; }
 .buyuk-yazi .kar-tur-kutu { width: 48.5%; }
 
 .kar-tur-kutu--kilit .kar-tur-ad { color: var(--mu); }
@@ -1727,7 +1727,7 @@
 .k3-mod-satir { flex-direction: row; margin: 0 -4px 4px -4px; }
 .k3-mod-satir .k3-kart { flex-grow: 1; flex-basis: 0; height: 104px; margin: 0 4px 8px 4px; }
 .kisa .k3-mod-satir .k3-kart { height: 88px; }
-.buyuk-yazi .k3-mod-satir { flex-direction: column; }
+.buyuk-yazi .k3-mod-satir { flex-direction: column; flex-wrap: nowrap; }   /* .satir'ın sarması sütunda ikinci kartı ekran dışına atıyordu (r1147) */
 .k3-mod-satir .k3-kart .k3-baslik { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); letter-spacing: 0; }
 .k3-mod-satir .k3-kart .k3-yazilar { padding: 0 32px 8px 12px; }
 .k3-mod-satir .k3-kart-ok { right: 10px; bottom: 10px; }
