@@ -33,12 +33,18 @@ namespace BirdieSmash.Game
         static readonly string[] VS_SOL = { "govdeye_drive", "sola_drive", "sol_arka", "servis_sag_kisa", "servis_sol_yuksek", "rakip_govdeye" }, VS_BOY = { "govdeye_drive", "servis_sag_kisa", "servis_sol_kisa", "rakip_servis_sag" };
         bool vsBoy; string vsOn = "";
 
-        IEnumerator VurusTuru(bool sol)
+        IEnumerator VurusTuru(bool sol, bool yalnizServis)   // yalnizServis (2026-12-27): altı servis sahnesi, sonra solakta dördü
         {
             yield return Cek("00_ilk_kare"); bool s0 = Ayar.solak; Ayar.solak = sol; Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; Ayar.target = 21; GameRoot.TurTohum = 4242; Rakipler.Tohum = 77; Ayar.saha = "salon"; root.SahaDegisti(); root.GorunumDegisti();
             yield return Boyut(780, 1690); yield return VsMac();
-            foreach (var d in VS) { if (sol && System.Array.IndexOf(VS_SOL, d.ad) < 0) continue; yield return VsVurus(d); VsYaz(); }
-            yield return VsRalli(sol ? 420 : 1080); VsYaz();
+            foreach (var d in VS) { if (sol && System.Array.IndexOf(VS_SOL, d.ad) < 0 || yalnizServis && d.servis == null) continue; yield return VsVurus(d); VsYaz(); }
+            if (yalnizServis)
+            {
+                Ayar.solak = true; root.AnaMenu(); yield return Bekle(5); root.GorunumDegisti(); yield return VsMac(); vsOn = "solak_";
+                foreach (var d in VS) if (d.servis != null && d.kim != "op") { yield return VsVurus(d); VsYaz(); }
+                vsOn = ""; Ayar.solak = sol; root.AnaMenu(); yield return Bekle(5); root.GorunumDegisti();
+            }
+            else { yield return VsRalli(sol ? 420 : 1080); VsYaz(); }
             root.AnaMenu(); yield return Bekle(5); vsBoy = true; Guvenli.test = true; Guvenli.sol = Guvenli.sag = 0;
             for (int i = 0; i < RB_AD.Length && !sol; i++)
             {
@@ -97,7 +103,7 @@ namespace BirdieSmash.Game
                 yield return null; if (top != null && M.s == top && top.t < basla) continue;
                 yield return new WaitForEndOfFrame();
                 if (vsBoy) { if (d.servis != null ? n == 20 : sonra == 1) { VsKare(vsOn + d.ad + ".jpg", null); break; } n++; continue; }
-                string no = "_" + n.ToString("000") + ".jpg"; VsKare("ak_" + d.ad + no, null); VsKare("ak_" + d.ad + "_yakin" + no, o); n++;
+                string no = "_" + n.ToString("000") + ".jpg"; VsKare("ak_" + vsOn + d.ad + no, null); VsKare("ak_" + vsOn + d.ad + "_yakin" + no, o); n++;
             }
             rap.AppendLine(vsOn + d.ad + " · " + n + " kare · " + (Time.realtimeSinceStartup - t0).ToString("F0") + " sn");
             if (vsBoy) Time.captureDeltaTime = 0;
