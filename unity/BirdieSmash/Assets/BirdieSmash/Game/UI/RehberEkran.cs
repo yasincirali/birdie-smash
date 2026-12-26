@@ -79,7 +79,7 @@ namespace BirdieSmash.Game
             if (rehberBiten != null && Rehber.Grup(rehberBiten) != null)
             {
                 var g = Rehber.Grup(rehberBiten); int n = GameRoot.OgrenilenSay(g.id), m = Rehber.Gruptan(g.id).Count; var bk = Kart(); c.Add(bk);
-                bk.Add(IkonYazi(true, L.T(g.ad) + " " + n + "/" + m, 16, "kalin", LIMON)); var ck = Cubuk(n / (float)m, LIMON, 8); ck.style.marginTop = 8; ck.style.marginBottom = 8; bk.Add(ck);
+                bk.Add(n >= m ? IkonYazi(true, L.T(g.ad) + " " + n + "/" + m, 16, "kalin", LIMON) : Yazi(L.T(g.ad) + " " + n + "/" + m, 16, "kalin")); var ck = Cubuk(n / (float)m, LIMON, 8); ck.style.marginTop = 8; ck.style.marginBottom = 8; bk.Add(ck);
                 RehberGrup sira = n < m ? g : null; if (sira == null) foreach (var x in Rehber.GRUP) if (GameRoot.OgrenilenSay(x.id) < Rehber.Gruptan(x.id).Count) { sira = x; break; }
                 if (sira != null) { string sid = sira.id; bk.Add(Dugme(L.T("Sıradaki ders"), () => root.DersOyna(sid), "dugme--birincil", L.T(sira.ad))); birincil = false; }
                 else bk.Add(Yazi(L.T("Bütün vuruşları öğrendin."), 14));
@@ -89,9 +89,10 @@ namespace BirdieSmash.Game
             if (ogrendi) { var t = IkonYazi(true, L.T("Öğrendin"), 12, "durum-gecti", LIMON); t.style.flexShrink = 0; ust.Add(t); Erisim.Etiket(t, L.T("Öğrendin"), "metin"); }
             var ny = Yazi(nasil, 16); ny.style.whiteSpace = WhiteSpace.Normal; Erisim.Etiket(ny, nasil, "metin"); k.Add(ny);
             if (Rehber.HizAralik(v) != null) k.Add(RehberHiz(v));
-            k.Add(RehberUcus(v));
-            var zy = Yazi(zaman, 14, "ipucu"); zy.style.whiteSpace = WhiteSpace.Normal; Erisim.Etiket(zy, zaman, "metin"); k.Add(zy);
-            int sv = VurusSeviye(v); if (sv > 0) { var ks = Satir("rakip-satir"); ks.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); string kt = L.T("Maçta Sv {0} ile açılır, derste şimdi deneyebilirsin.", sv); var ky = Yazi(kt, 12, "soluk"); ky.style.marginLeft = 4; ky.style.whiteSpace = WhiteSpace.Normal; ky.style.flexShrink = 1; ks.Add(ky); Erisim.Etiket(ks, kt, "metin"); k.Add(ks); }
+            // Uçuş yolu ve "ne zaman": düğmenin üstünde; kısa ekranda ve büyük yazıda altında, birincil düğme kaydırmadan görünsün.
+            var ay = new VisualElement(); ay.pickingMode = PickingMode.Ignore; ay.Add(RehberUcus(v)); bool dar = doc.rootVisualElement.layout.height < 740 || K > 1.2f; if (!dar) k.Add(ay);
+            var zy = Yazi(zaman, 14, "ipucu"); zy.style.whiteSpace = WhiteSpace.Normal; Erisim.Etiket(zy, zaman, "metin"); ay.Add(zy);
+            int sv = VurusSeviye(v); if (sv > 0) { var ks = Satir("rakip-satir"); ks.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); string kt = L.T("Maçta Sv {0} ile açılır, derste şimdi deneyebilirsin.", sv); var ky = Yazi(kt, 12, "soluk"); ky.style.marginLeft = 4; ky.style.whiteSpace = WhiteSpace.Normal; ky.style.flexShrink = 1; ks.Add(ky); Erisim.Etiket(ks, kt, "metin"); ay.Add(ks); }
             string id = v.id; var sonra = ogrendi ? RehberSiradaki(v) : null;
             // Tek birincil: öğrenilmemişse denemek, öğrenildiyse sıradaki vuruş.
             if (sonra != null) { string nid = sonra.id; k.Add(Dugme(L.T("Sıradaki vuruş"), () => RehberSec(nid, true), birincil ? "dugme--birincil" : null, L.T(sonra.ad))); k.Add(Dugme(L.T("Yeniden dene"), () => root.DersVurus(id))); }
@@ -101,13 +102,14 @@ namespace BirdieSmash.Game
                 string gid = v.gorev; var dene = Yazi(L.T("Görevde dene ›"), 14, "kalin"); dene.AddToClassList("nasil-dene"); dene.AddToClassList("dokunulur"); dene.pickingMode = PickingMode.Position; Erisim.Etiket(dene, L.T("Görevde dene"), "dugme");
                 dene.AddManipulator(new Clickable(() => { Tik(); DrilKartAc(gid); })); k.Add(dene);
             }
+            if (dar) k.Add(ay);
             c.Add(GrupSatir(L.T("Bütün vuruşlar"), Yazi(GameRoot.OgrenilenSay(null) + "/" + Rehber.LISTE.Length, 14, "soluk")));
             var satirlar = new List<VisualElement>();
             foreach (var g in Rehber.GRUP)
             {
                 string gid = g.id; bool acik = rehberGrup == gid; int n = GameRoot.OgrenilenSay(gid); var l = Rehber.Gruptan(gid); var gs = new VisualElement(); gs.AddToClassList("liste-satir"); gs.AddToClassList("rehber-grup"); gs.AddToClassList("basilir");
                 var yz = new VisualElement(); yz.AddToClassList("rehber-yazi"); yz.pickingMode = PickingMode.Ignore; yz.Add(Yazi(L.T(g.ad), 16, "kalin")); yz.Add(Yazi(L.T(g.alt), 12, "soluk")); gs.Add(yz);
-                gs.Add(Yazi(n + "/" + l.Count, 14, n >= l.Count ? "durum-gecti" : "soluk")); var ok = Yazi("›", 18, "nasil-ok"); ok.EnableInClassList("nasil-ok--acik", acik); gs.Add(ok);
+                gs.Add(Sayac(n, l.Count)); var ok = Yazi("›", 18, "nasil-ok"); ok.EnableInClassList("nasil-ok--acik", acik); gs.Add(ok);
                 gs.AddManipulator(new Clickable(() => { Tik(); rehberGrup = rehberGrup == gid ? null : gid; float y = rehberSv.scrollOffset.y; RehberYaz(); rehberSv.scrollOffset = new Vector2(0, y); }));
                 Erisim.Etiket(gs, L.T(g.ad) + ", " + L.T(g.alt) + ", " + n + "/" + l.Count, "dugme", false, false, L.T(acik ? "açık" : "kapalı")); satirlar.Add(gs);
                 if (acik) foreach (var x in l) satirlar.Add(RehberSatir(x, x == v, bilinen.Contains(x.id)));
@@ -126,6 +128,8 @@ namespace BirdieSmash.Game
             string id = v.id; s.AddManipulator(new Clickable(() => { Tik(); RehberSec(id, true); }));
             Erisim.Etiket(s, L.T(v.ad) + ", " + L.T(v.nasil) + (ogrendi ? ", " + L.T("Öğrendin") : sv > 0 ? ", " + L.T("Sv {0} gerekli", sv) : ""), "dugme", secili); return s;
         }
+
+        Label Sayac(int n, int m) { var l = Yazi(n + "/" + m, 14, n >= m ? "durum-gecti" : "soluk"); l.style.flexShrink = 0; l.style.whiteSpace = WhiteSpace.NoWrap; return l; }
 
         // ---- küçük çizimler ----
         static readonly Dictionary<string, Rehber.Iz> jestIz = new Dictionary<string, Rehber.Iz>();
@@ -262,10 +266,10 @@ namespace BirdieSmash.Game
                 string gid = g.id; int n = GameRoot.OgrenilenSay(gid), m = Rehber.Gruptan(gid).Count; bool bitti = n >= m, sira = !bitti && !siraVar; siraVar |= sira;
                 var s = new VisualElement(); s.AddToClassList("liste-satir"); s.AddToClassList("rehber-grup"); s.AddToClassList("basilir"); s.EnableInClassList("rehber-satir--secili", sira); var yz = new VisualElement(); yz.AddToClassList("rehber-yazi"); yz.pickingMode = PickingMode.Ignore; s.Add(yz);
                 yz.Add(Yazi(L.T(g.ad), 16, "kalin")); yz.Add(Yazi((sira ? L.T("Sıradaki") + " · " : "") + L.T(g.alt), 12, "soluk")); var ck = Cubuk(n / (float)m, LIMON, 4); ck.style.marginTop = 6; yz.Add(ck);
-                if (bitti) s.Add(Ikon(Ikonlar.Tik, 18, LIMON)); else s.Add(Yazi(n + "/" + m, 14, "soluk")); s.Add(Ikon(Ikonlar.Oyna, 16, YAZI));
+                if (bitti) s.Add(Ikon(Ikonlar.Tik, 18, LIMON)); else s.Add(Sayac(n, m)); s.Add(Ikon(Ikonlar.Oyna, 16, YAZI));
                 s.AddManipulator(new Clickable(() => { Tik(); root.DersOyna(gid); })); Erisim.Etiket(s, (sira ? L.T("Sıradaki") + ", " : "") + L.T("Ders") + ", " + L.T(g.ad) + ", " + L.T(g.alt) + ", " + n + "/" + m, "dugme"); l.Add(s);
             }
-            c.Add(ListeGrup(l.ToArray())); var gs = GitSatir(L.T("Nasıl oynanır"), L.T("Bütün vuruşlar"), () => SayfaAc(Gezinti.NASIL)); gs.style.marginTop = 8; gs.style.marginBottom = 8; c.Add(gs);
+            c.Add(ListeGrup(l.ToArray())); var gs = GitSatir(L.T("Nasıl oynanır"), K > 1.35f ? null : L.T("Bütün vuruşlar"), () => SayfaAc(Gezinti.NASIL)); gs.style.marginTop = 8; gs.style.marginBottom = 8; c.Add(gs);
         }
     }
 }

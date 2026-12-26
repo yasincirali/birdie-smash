@@ -144,7 +144,7 @@ namespace BirdieSmash.Game
             bool sonuc = o.asama > 0 && simdi - dkT < 2.6f;
             var bs = Stil(leftB, Mathf.RoundToInt(16 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(14 * fu)), TextAnchor.UpperLeft); var cs = Stil(leftB, Mathf.RoundToInt(12 * fu));
             string asama = L.T(ASAMA_AD[o.asama]); float aw = cs.CalcSize(Ic(asama)).x + 20 * u, bw = dkBolum != null ? cs.CalcSize(Ic(dkBolum)).x + 8 * u : 0;
-            string ikinci = sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; float h1 = 24 * u, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 30 * u : 0, h = 8 * u + h1 + h2 + hb + 10 * u;
+            string ikinci = sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; float b = Mathf.Max(1, fu / u), h1 = 24 * u * b, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 16 * u + 14 * u * b : 0, h = 8 * u + h1 + h2 + hb + 10 * u;
             var r = new Rect(x, y, w, h); if (hudKutu == null) HudKutular(); Boya(r, hudKutu, new Color(1, 1, 1, .95f)); blocks.Add(r);
             if (sonuc) Fill(new Rect(x, y + 8 * u, 4 * u, h - 16 * u), dkOk ? DERS_LIMON : DERS_ALTIN);
             float yy = y + 8 * u;
@@ -164,7 +164,7 @@ namespace BirdieSmash.Game
         // Hız göstergesi: üç bölge, vuruşun hedefi limon; ibre parmağın (gösterirken öğretmenin, kaydırırken senin) hızı.
         void DersHiz(Match M, Vurus v, float bx, float y, float bw, bool sonuc)
         {
-            var sinir = Rehber.HizSinir(v); var ar = Rehber.HizAralik(v); float h = 14 * u, mx = Match.OGR_MAX, b0 = 0; var st = Stil(tiny, Mathf.RoundToInt(11 * fu), FontStyle.Bold);
+            var sinir = Rehber.HizSinir(v); var ar = Rehber.HizAralik(v); float h = 14 * u * Mathf.Max(1, fu / u), mx = Match.OGR_MAX, b0 = 0; var st = Stil(tiny, Mathf.RoundToInt(11 * fu), FontStyle.Bold);
             for (int i = 0; i <= sinir.Length; i++) { float b1 = i < sinir.Length ? sinir[i] : mx; Fill(new Rect(bx + bw * b0 / mx, y, bw * (b1 - b0) / mx - 2 * u, h), new Color(1, 1, 1, .14f)); b0 = b1; }
             Fill(new Rect(bx + bw * ar[0] / mx, y, bw * (ar[1] - ar[0]) / mx - 2 * u, h), new Color(DERS_LIMON.r, DERS_LIMON.g, DERS_LIMON.b, .95f));
             b0 = 0; for (int i = 0; i <= sinir.Length; i++)
@@ -187,7 +187,7 @@ namespace BirdieSmash.Game
         // Skor kutusunun yerinde ders ilerlemesi: bölümün adı ve vuruş başına bir parça (öğrenilen limon, şimdiki beyaz, kalan soluk).
         void DersBaslik(Match M, Rect kr)
         {
-            var o = M.ogr; int n1 = o.liste.Count; var g = Rehber.Grup(o.bolum); string ad = L.T(g != null ? g.ad : o.bolum == null && n1 > 1 ? "Temel ders" : "Antrenman"); Shadowed(new Rect(kr.x, kr.y, kr.width, kr.height - 10 * u), ad, Sigdir(Stil(mid, Mathf.RoundToInt(18 * fu)), ad, kr.width - 12 * u), Color.white);
+            var o = M.ogr; int n1 = o.liste.Count; var g = Rehber.Grup(o.bolum); string ad = L.T(g != null ? g.ad : o.bolum == null && n1 > 1 ? "Temel ders" : "Antrenman"); Shadowed(new Rect(kr.x, kr.y, kr.width, kr.height - 10 * u), ad, Sigdir(Stil(mid, Mathf.RoundToInt(Mathf.Min(18 * fu, (kr.height - 10 * u) * .72f))), ad, kr.width - 12 * u), Color.white);
             int n = o.liste.Count; if (n < 2) return; float bw = kr.width - 24 * u, ara = 3 * u, pw = (bw - ara * (n - 1)) / n;
             for (int i = 0; i < n; i++) Fill(new Rect(kr.x + 12 * u + i * (pw + ara), kr.yMax - 12 * u, pw, 4 * u), i < o.i ? DERS_LIMON : i == o.i ? Color.white : new Color(1, 1, 1, .28f));
         }

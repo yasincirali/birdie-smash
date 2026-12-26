@@ -812,7 +812,7 @@ namespace BirdieSmash.Game
             float nefesK = 14 * u * nefesA;   // nefes çubuğu görünürken üstündeki ipucu ve ölçüm kartı onunla birlikte yukarı kayar
             if (M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim && root.ekran == Ekran.Oyun) VurusKart(M, H - bot - 30 * u - nefesK);   // sonsuz rallide ve serbest antrenmanda ölçüm kartı yok: tempo
             float hy = H - bot - 34 * u - nefesK;
-            if (M.sc[0] + M.sc[1] < 2 && M.s != null && !ogr && (Ogretici || KosIpucu(M)))
+            if (M.sc[0] + M.sc[1] < 2 && M.s != null && !ogr && root.Koc == null && (Ogretici || KosIpucu(M)))
             {
                 // 2026-10-26 r11: İngilizce ve büyük yazıda ipucu iki satıra iner; sabit 20 px kutu üst satırı kesiyordu.
                 // Yükseklik metinden ölçülür, alt kenar smaç çubuğu etiketinin hemen üstünde sabit kalır.
