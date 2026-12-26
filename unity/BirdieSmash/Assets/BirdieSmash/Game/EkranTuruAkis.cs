@@ -19,9 +19,10 @@ namespace BirdieSmash.Game
     public partial class EkranTuru
     {
         readonly StringBuilder ak = new StringBuilder(); bool akKor; int akNo; double akT; static readonly FieldInfo AK_YAW = typeof(PlayerView).GetField("yaw", EF_OZEL);
-        class AkOlay { public string ad, besle; public SwipeInput sw; public bool sicra, son, samp, kayip; }
+        class AkOlay { public string ad, besle; public SwipeInput sw; public bool sicra, son, samp, kayip, online; }
         static readonly AkOlay AK_SEVINC = new AkOlay { ad = "sevinc", besle = "ust", sw = EfSw(-200, 2.3f, 24), son = true }, AK_SAMP = new AkOlay { ad = "sampiyon", besle = "ust", sw = EfSw(-200, 2.3f, 24), son = true, samp = true },
             AK_KAYIP = new AkOlay { ad = "kayip", son = true, kayip = true },   // maçı rakip bitirir: kayıp kartı
+            AK_RAKIP = new AkOlay { ad = "online_rakip", son = true, kayip = true, online = true },   // online kaybeden kazananın dansını izler (GameRoot.RakipZafer)
             AK_SMAC = new AkOlay { ad = "tekrar_smac", besle = "ust", sw = EfSw(-200, 2.3f, 24) }, AK_SICRA = new AkOlay { ad = "tekrar_sicrama", besle = "ust", sw = EfSw(-200, 2.3f, 3), sicra = true },
             AK_FILE = new AkOlay { ad = "tekrar_file", besle = "yuksek_file", sw = EfSw(-150, 2.2f, 24) }, AK_RALLI = new AkOlay { ad = "tekrar_ralli", besle = "ust", sw = EfSw(-90, .5f, 24) }, AK_SAVUN = new AkOlay { ad = "tekrar_savunma", besle = "smac", sw = EfSw(60, .8f, 24) };
 
@@ -64,7 +65,7 @@ namespace BirdieSmash.Game
         IEnumerator AkisEk()
         {
             bool solak0 = Ayar.solak; string m0 = Ayar.model;
-            yield return AkisOlay(AK_KAYIP, "kayip 9 video", true); Ayar.solak = true; root.GorunumDegisti(); foreach (var o in new[] { AK_SEVINC, AK_SMAC }) yield return AkisOlay(new AkOlay { ad = "solak_" + o.ad, besle = o.besle, sw = o.sw, son = o.son }, "solak_" + o.ad + " 9 video", true); Ayar.solak = solak0;
+            foreach (var o in new[] { AK_KAYIP, AK_RAKIP }) yield return AkisOlay(o, o.ad + " 9 video", true); Ayar.solak = true; root.GorunumDegisti(); foreach (var o in new[] { AK_SEVINC, AK_SMAC }) yield return AkisOlay(new AkOlay { ad = "solak_" + o.ad, besle = o.besle, sw = o.sw, son = o.son }, "solak_" + o.ad + " 9 video", true); Ayar.solak = solak0;
             foreach (var m in new[] { "kedi", "hamambocegi" }) if (Ayar.ModelVar(m)) { Ayar.model = m; root.ModelDegisti(); foreach (var o in new[] { AK_SEVINC, AK_SMAC }) yield return AkisOlay(new AkOlay { ad = m + "_" + o.ad, besle = o.besle, sw = o.sw, son = o.son }, m + "_" + o.ad + " 9 video", true); }
             Ayar.model = m0; root.ModelDegisti(); Ayar.solak = solak0; root.GorunumDegisti();
             // Her ekran boyunda sevincin ve tekrarın anahtar kareleri (aradaki karelerde sahne çizilmez): boy_<en>x<boy>_<ad>_<an>.png
@@ -85,7 +86,7 @@ namespace BirdieSmash.Game
         {
             int c = root.TekrarAktif ? 10 : root.ekran == Ekran.Bitti ? 3 : root.ZaferCekimNo; if (c != akC) { akC = c; akCn = 0; } else akCn++; string a = null;
             if (c == 10 && akYerli) { int i = (int)(root.TekrarIlerleme * 7); a = i >= 1 ? "s" + i : null; }
-            else if (c == 10) { float u = root.TekrarIlerleme; a = u > .92f ? "t4" : u > .72f ? "t3" : u > .5f ? "t2" : u > .3f ? "t1" : null; } else if (c == 1) a = akCn == 12 ? "c1" : null; else if (c == 3) a = akCn == 4 ? "k1" : akCn == 9 ? "k2" : akCn == 30 ? "k3" : akCn == 180 ? "k4" : null;
+            else if (c == 10) { float u = root.TekrarIlerleme; a = u > .92f ? "t4" : u > .72f ? "t3" : u > .5f ? "t2" : u > .3f ? "t1" : null; } else if (c == 1) a = akCn == 12 ? "c1" : akCn == 60 ? "c2" : akCn == 120 ? "c3" : null; else if (c == 3) a = akCn == 6 ? "k1" : akCn == 14 ? "k2" : akCn == 36 ? "k3" : akCn == 180 ? "k4" : null;
             return a != null && akAn.Add(a) ? a : null;
         }
 
@@ -104,8 +105,10 @@ namespace BirdieSmash.Game
             if (akYerli) { M.op.x = O - 1.7f; M.op.y = N - 3.8f; M.op.tx = float.NaN; M.op.vx = M.op.vy = 0; }
             var I = M.icpt; if (!o.kayip) { if (I == null || I.who != "me") { rap.AppendLine(on + ": oyuncunun planı yok"); yield break; } M.me.x = I.x + .45f * M.me.el; M.me.y = I.y + (I.overhead ? .15f : .35f); }
             var top = M.s; bool vurdu = false, basladi = false; int kart = 0, sonra = 0, n = 0; akNo = 0; akT = Time.realtimeSinceStartupAsDouble; float t0 = Time.realtimeSinceStartup; string vad = "?";
+            if (o.online) root.EkranOnlineDans(true); int dans = 0;
             while (n++ < 900 && Time.realtimeSinceStartup - t0 < 900)
             {
+                if (o.online && root.ZaferCekimNo == 1 && ++dans == 147) AK_GEC.SetValue(root, true);   // oyundaki DANS_IZLE süresi (2,8 sn): turun saati gerçek saat değil
                 if (o.kayip && !M.between) { M.me.x = O - 2.2f; M.me.y = N + 5.6f; M.me.tx = float.NaN; }
                 if (!o.kayip && !vurdu && M.s == top && M.icpt != null && top.t >= M.icpt.t - .004f) { vurdu = M.SwipeShot(o.sw); if (!vurdu) { rap.AppendLine(on + ": vuruş kabul edilmedi"); break; } vad = M.sonTip; }
                 if (vurdu && !M.between && !M.matchDone) { if (akYerli) { M.op.x = O - 1.7f; M.op.y = N - 3.8f; } else M.op.x = O + (M.s != null && M.s.landPred != null && M.s.landPred.x > O ? -2.2f : 2.2f); if (!akYerli) M.op.y = N - 5.4f; M.op.stun = 1; if (M.icpt != null && M.icpt.who == "op") M.icpt.leave = true; }
@@ -115,7 +118,7 @@ namespace BirdieSmash.Game
                 else { if (root.TekrarAktif) basladi = true; else if (basladi && ++sonra > 50) break; if (!basladi && M.s != null && M.s != top && n > 500) break; }
             }
             rap.AppendLine(on + " · " + akNo + " kare · vuruş " + vad + " · tekrar " + basladi + " · skor " + M.sc[0] + "–" + M.sc[1] + " · " + (Time.realtimeSinceStartup - t0).ToString("F0") + " sn");
-            GameRoot.TekrarZorla = false; SabitDt = HudDt = 0; Time.captureDeltaTime = 0; root.AnaMenu(); Ayar.ilerleme = eski; Ayar.kariyerModu = false; Ayar.kariyerSecim = -1; yield return Bekle(12);
+            root.EkranOnlineDans(false); GameRoot.TekrarZorla = false; SabitDt = HudDt = 0; Time.captureDeltaTime = 0; root.AnaMenu(); Ayar.ilerleme = eski; Ayar.kariyerModu = false; Ayar.kariyerSecim = -1; yield return Bekle(12);
             File.WriteAllText(Path.Combine(dir, "akis.txt"), ak.ToString()); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
         }
         void AkisSatir(string on, Match M)
@@ -127,7 +130,7 @@ namespace BirdieSmash.Game
             foreach (var v in new[] { p.x, p.y, p.z, e.y, e.x, 1 / m[1, 1], m[1, 2], govde, h != null ? h.zaferUst : 0, h != null ? h.zaferAlt : 0, me != null ? me.MacSonuAn : 0 }) ak.Append(' ').Append(v.ToString("F4", K));
             ak.Append('\n'); akT = s;
         }
-        static readonly FieldInfo AK_ME = typeof(GameRoot).GetField("me", EF_OZEL);
+        static readonly FieldInfo AK_GEC = typeof(GameRoot).GetField("dansGecildi", EF_OZEL), AK_ME = typeof(GameRoot).GetField("me", EF_OZEL);
         IEnumerator AkisKare(string ad)
         {
             yield return new WaitForEndOfFrame(); int W = Screen.width, H = Screen.height; var t = new Texture2D(W, H, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, W, H), 0, 0); t.Apply();

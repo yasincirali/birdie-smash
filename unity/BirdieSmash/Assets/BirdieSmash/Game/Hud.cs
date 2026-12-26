@@ -1914,7 +1914,7 @@ namespace BirdieSmash.Game
             bool ol = b && overHazir && heroUst > 0 && heroAlt > 0; if (ol) { sonUst = heroUst; sonAlt = heroAlt; }
             float hu = sonUst > 0 ? sonUst : ZAFER_UST0, ha = sonAlt > 0 ? sonAlt : ZAFER_ALT0, dz = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 12);
             if (!root.ZaferVar) { zaferUst = hu; zaferAlt = ha; heroUst = heroAlt = heroH = -1; }
-            else if (Ayar.reduce || root.ZaferCekimNo < 2) { zaferUst = hu; zaferAlt = ha; }   // 2026-12-22: Portre çekimi başlamadan bant yerine oturur, kesmeden sonra kadraj kaymaz
+            else if (Ayar.reduce || root.ZaferCekimNo < 2) { zaferUst = hu; zaferAlt = ha; }   // 2026-12-22: bant çekimi başlamadan bant yerine oturur, kart gelirken kadraj kaymaz
             else { zaferUst = Mathf.Lerp(zaferUst, hu, dz); zaferAlt = Mathf.Lerp(zaferAlt, ha, dz); }
             if (!b) return;
             float t = Time.unscaledTime - overT0;
@@ -1947,7 +1947,7 @@ namespace BirdieSmash.Game
         // Kartın gelişi (2026-12-25, yasin: sevinçte "ana plana geçerken" takılma). Önce kart açılış karesinde bütün boyuyla beliriyor, sonraki
         // karelerde sığdırma çarpanı küçüldükçe boy değiştiriyordu. Artık ilk iki-üç karede ekran dışında ölçülür (KART_OLC), yerleşince alttan
         // KART_KAY sn'de kayarak girer; kayıp kartı (kahramansız) KART_SOL sn'de belirir. Sıralı anların (yıldız, Tüy, XP) saati kart görününce başlar.
-        bool overHazir; int overKare; const int KART_OLC = 6; const float KART_KAY = .28f, KART_SOL = .15f;
+        bool overHazir; int overKare; const int KART_OLC = 6; const float KART_KAY = .42f, KART_SOL = .15f;   // KART_KAY: sevinç kamerasının banda geçişiyle birlikte (ZaferKurgu.GEC)
         void Over(Match M)
         {
             var gm = GUI.matrix; bool olc = !overHazir && !Ayar.reduce; float k0 = sigK, h0 = heroH; if (olc) GUI.matrix = Matrix4x4.Translate(new Vector3(0, H * 3, 0)) * gm;
