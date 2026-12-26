@@ -47,6 +47,7 @@ namespace BirdieSmash.Game
     {
         public const float KISA_ESIK = 700, GENIS_ESIK = 500, SUTUN_EN = 560, AFIS_ALT_PAY = .26f, AFIS_AYAK_KALDIR = .11f;
         public bool Kisa { get; private set; }
+        public bool Dar { get; private set; }
         public bool Genis { get; private set; }
         int dSonW = -1, dSonH = -1; Rect dSonSafe;
         // Kısa ekranda küçülen taban boyut (yazı ve süs): normal / kısa.
@@ -83,7 +84,9 @@ namespace BirdieSmash.Game
             float pw, ph; PanelBoyu(out pw, out ph); float s = pw / Mathf.Max(1, Screen.width);
             float kullan = ph - Mathf.Max(0, Screen.height - sa.yMax) * s - Mathf.Max(0, sa.yMin) * s;
             bool k = kullan < KISA_ESIK, g = pw >= GENIS_ESIK, d = k != Kisa || g != Genis; Kisa = k; Genis = g;
-            if (kok != null) { kok.EnableInClassList("kisa", k); kok.EnableInClassList("genis", g); }
+            // 2026-12-24 dar: 350 birimden dar telefon (SE 1. nesil, 320); alt çubuk tuşlarının yan payı daralır ki ad 11 pt'de sığsın.
+            bool dar = pw < 350; d |= dar != Dar; Dar = dar;
+            if (kok != null) { kok.EnableInClassList("kisa", k); kok.EnableInClassList("genis", g); kok.EnableInClassList("dar", dar); }
             return d;
         }
 
@@ -155,16 +158,20 @@ namespace BirdieSmash.Game
         }
         void AfisIzle()
         {
+            AfisKay();   // yeni oyuncuda afiş yok ama tribün yine sayfayla kayar
             var s = oynaSahne; if (s == null || s.panel == null || afisImg == null || zemin == null || root.afis == null || !root.afis.Acik) return;
             float a, b; if (!AfisSinir(s, out a, out b)) return; var sv = s.GetFirstAncestorOfType<ScrollView>(); float V = sv != null ? sv.contentViewport.layout.height : 0, en = zemin.layout.width;
             if (s != aySahne || !(Mathf.Abs(a - ayUst) < .6f) || Mathf.Abs(b - ayAlt) >= .6f || Mathf.Abs(V - ayV) >= .6f || Mathf.Abs(en - ayEn) >= .6f) AfisYerlestir();
             AfisKay(); if (afisImg.image != root.afis.rt) afisImg.image = root.afis.rt;   // doku boyu sonradan yenilenmiş olabilir (Afis.Cozunurluk)
         }
+        // 2026-12-25 (yasin): yalnız figürler ve ışık kayıyordu, tribün ve kar yerinde kalıyordu; aşağı çekince araya dikiş ve boş alan giriyordu.
+        // Tribün, kar, ışık ve figürler aynı kaymayı alır; yalnız dönüşüm yazılır (yerleşim ve çizim yok).
         void AfisKay()
         {
-            var sv = oynaSahne != null ? oynaSahne.GetFirstAncestorOfType<ScrollView>() : null; if (sv == null || afisImg == null) return;
+            var sv = oynaSahne != null ? oynaSahne.GetFirstAncestorOfType<ScrollView>() : null; if (sv == null || sv.panel == null || afisImg == null) return;
             float y = sv.contentContainer.transform.position.y; var vt = sv.contentViewport.style.translate; if (vt.keyword == StyleKeyword.Undefined) y += vt.value.y.value;
-            if (Mathf.Abs(y - ayKay) < .001f) return; ayKay = y; afisImg.style.translate = new Translate(0, y, 0); if (afisZemin != null) afisZemin.style.translate = new Translate(0, y, 0);
+            if (Mathf.Abs(y - ayKay) < .001f) return; ayKay = y; var tr = new Translate(0, y, 0); afisImg.style.translate = tr; if (afisZemin != null) { afisZemin.style.translate = tr; UfoGoster(y); } if (salonGorsel != null) salonGorsel.style.translate = tr;
+            if (kar != null && kar.style.display.value == DisplayStyle.Flex) KarKay();
         }
         // Sayfa sahne görünmeyecek kadar kaydıysa figürler durur (çizim ve poz yükü yok).
         bool AfisDisarida { get { return afisYok || afisImg != null && !float.IsNaN(ayUst) && ayAlt + ayKay < ayUst; } }
@@ -192,6 +199,7 @@ namespace BirdieSmash.Game
             {
                 afisZemin.style.left = 0f; afisZemin.style.top = ust_; afisZemin.style.width = en; afisZemin.style.height = H;
                 if (Mathf.Abs(rzUst - ek) > .5f || Mathf.Abs(rzOlcek - h) > .5f || Mathf.Abs(rzTepe - (ustAlt - ust_)) > .5f) { rzUst = ek; rzOlcek = h; rzTepe = ustAlt - ust_; afisZemin.MarkDirtyRepaint(); }
+                UfoYerlestir(en, h);
             }
         }
 
@@ -245,7 +253,10 @@ namespace BirdieSmash.Game
                         else { var m = l.MeasureTextSize(l.text, cw, VisualElement.MeasureMode.AtMost, 0, VisualElement.MeasureMode.Undefined); if (m.y > chh + 2) Sorun(sb, ref sorun, "yazı kesik " + m.y.ToString("F0") + ">" + chh.ToString("F0"), Ad(v), r); }
                         // 2026-10-31 (yasin IMG_1517, Profil unvanları "Mahal/le/oyunc/usu"): en uzun sözcük kaba sığmıyorsa sarma onu
                         // harf harf böler; yükseklik sığdığı için "kesik" yakalamıyordu.
-                        if (l.resolvedStyle.whiteSpace != WhiteSpace.NoWrap)
+                        // 2026-12-24: Japonca, Çince (ve Korece hecesiz yazım) boşluksuz yazılır; satır karakter arasında kırılır, bu
+                        // bölünme değildir (r1048 ja/zh 320'de cümleler "sözcük bölünüyor" diye sayılıyordu). Harf harf dizilme yine sayılır.
+                        bool cjk = CjkMi(l.text);
+                        if (l.resolvedStyle.whiteSpace != WhiteSpace.NoWrap && !cjk)
                         {
                             string uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz;   // 2026-12-23: Tayca U+200B ve tire de sözcük sınırı (SozcukSigdir ile aynı)
                             // 2026-12-23 (r777, iPad Dolap deneme şeridi): kap bir iki harf enine inince yazı harf harf alt alta dizilir; ayrı
@@ -339,5 +350,12 @@ namespace BirdieSmash.Game
             var sb = new StringBuilder(v.GetType().Name); foreach (var c in v.GetClasses()) sb.Append("." + c); return sb.ToString();
         }
         static string Kisalt(string t) { t = t.Replace("\n", " "); return t.Length > 40 ? t.Substring(0, 40) + "…" : t; }
+        // Metin Japonca kana/kanji ya da Çince karakter taşıyor mu (U+3040–30FF kana, U+3400–9FFF ve U+F900–FAFF CJK ideogram).
+        static bool CjkMi(string t)
+        {
+            if (string.IsNullOrEmpty(t)) return false;
+            foreach (char c in t) if ((c >= '\u3040' && c <= '\u30FF') || (c >= '\u3400' && c <= '\u9FFF') || (c >= '\uF900' && c <= '\uFAFF')) return true;
+            return false;
+        }
     }
 }

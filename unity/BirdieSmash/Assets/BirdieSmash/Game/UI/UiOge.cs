@@ -164,7 +164,9 @@ namespace BirdieSmash.Game
             var ty = Yazi(t, 14, "dugme-yazi"); yz.Add(ty); if (!string.IsNullOrEmpty(alt)) yz.Add(Yazi(alt, 12, "dugme-alt"));
             // 2026-12-23 (r709/r716 iPad Dolap: "Erkek Hamamböceği" 103>72, "Bu görünüşü kaydet" 100>72): dar sütunda iki sözcüklü ad
             // tek satıra 11 pt'de de sığmıyordu. sar: ad sözcük arasından iki satıra iner, sözcük bölünmez (gerekirse SozcukSigdir küçültür).
-            if (sar) { d.AddToClassList("cip--sar"); ty.style.whiteSpace = WhiteSpace.Normal; ty.style.flexShrink = 1f; ty.style.unityTextAlign = TextAnchor.MiddleCenter; SozcukSigdir(ty); }   // 2026-11-29 (fikir 22:06 #4): 11,5 basamak dışı ve HIG 11 alt sınırına yapışıktı → 12
+            // 2026-12-25 (r1085 iPad ×2: "Erkek Hamamböceği" 77>74): flex-shrink artık satır içi değil USS'te (.cip--sar .dugme-yazi);
+            // satır içi değer büyük yazının "küçülme" kuralını eziyor, iki satırlık ad 3 pt kırpılıyordu.
+            if (sar) { d.AddToClassList("cip--sar"); ty.style.whiteSpace = WhiteSpace.Normal; ty.style.unityTextAlign = TextAnchor.MiddleCenter; SozcukSigdir(ty); }   // 2026-11-29 (fikir 22:06 #4): 11,5 basamak dışı ve HIG 11 alt sınırına yapışıktı → 12
             if (a != null) d.AddManipulator(new Clickable(() => { Tik(d); Olcum.Dugme("cip_" + L.Kaynak(t), null); a(); }));
             Erisim.Etiket(d, string.IsNullOrEmpty(alt) ? t : t + ", " + alt, "dugme", secili, a == null);
             Sigdir(d, .7f, sar ? new[] { "dugme-alt" } : null); return d;
@@ -201,7 +203,8 @@ namespace BirdieSmash.Game
         {
             var d = new VisualElement(); d.AddToClassList("liste-satir"); d.AddToClassList("anahtar-satir"); if (a == null) d.AddToClassList("anahtar-satir--pasif");
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
-            yz.Add(Yazi(ad, 15, "dugme-yazi")); if (!string.IsNullOrEmpty(not)) yz.Add(Yazi(not, 12, "dugme-alt"));
+            // 2026-12-24 (tur r1024, 320 pt ×2): uzun tek sözcük ("istatistiklerini") harf ortasından bölünüyordu; sığmazsa yazı küçülür.
+            { var adY = Yazi(ad, 15, "dugme-yazi"); SozcukSigdir(adY); yz.Add(adY); } if (!string.IsNullOrEmpty(not)) yz.Add(Yazi(not, 12, "dugme-alt"));
             var ray = new VisualElement(); ray.AddToClassList("anahtar"); if (acik) ray.AddToClassList("anahtar--acik"); ray.pickingMode = PickingMode.Ignore; d.Add(ray);
             var top = new VisualElement(); top.AddToClassList("anahtar-top"); top.pickingMode = PickingMode.Ignore; ray.Add(top);
             var tik = Ikon(Ikonlar.Tik, 14, MUREKKEP); tik.pickingMode = PickingMode.Ignore; top.Add(tik); tik.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None;

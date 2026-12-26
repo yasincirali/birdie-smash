@@ -1106,14 +1106,23 @@ namespace BirdieSmash.Game
             // boyutlanıyordu (yarım ekran boş overdraw). Görsel varken ikisi kurulmaz; ZeminYerlestir null'a bakıyor.
             if (gs == null) { salonIsik = new Image { image = Ikonlar.Isik, scaleMode = ScaleMode.StretchToFill, tintColor = new Color(1, 1, 1, .22f) }; salonIsik.AddToClassList("salon-isik"); salonIsik.pickingMode = PickingMode.Ignore; zemin.Add(salonIsik); }
             if (gs != null) { salonGorsel = new Image { image = gs, scaleMode = ScaleMode.ScaleAndCrop }; salonGorsel.AddToClassList("kort-zemin"); salonGorsel.pickingMode = PickingMode.Ignore; zemin.Add(salonGorsel);
-                var son = new Image { image = Ikonlar.ZeminSon, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; son.style.position = Position.Absolute; son.style.left = 0; son.style.right = 0; son.style.bottom = -1; son.style.height = Length.Percent(34); salonGorsel.Add(son); }
+                var son = new Image { image = Ikonlar.ZeminSon, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; son.style.position = Position.Absolute; son.style.left = 0; son.style.right = 0; son.style.bottom = -1; son.style.height = Length.Percent(34); salonGorsel.Add(son);
+                // 2026-12-25 (yasin: "aşağı kaydırıldığında sahne de kayıyor, sahne bütünlüğü devam etmeli"): tribün artık figürlerle birlikte kayar
+                // (AfisKay). Aşağı çekince üst şeridin altından salonun tavanı çıkar; resmin üstü biterse çatı aynı çizgilerle sürer
+                // (k3_arena_ust, tool/gorsel/arena_tavan.py), onun üstü de resmin kendi karanlığı. Dururken hepsi şeridin arkasında.
+                salonGorsel.usageHints = UsageHints.DynamicTransform; var gu = gs.name == "k3_arena" ? K3Gorsel("k3_arena_ust") : null;
+                if (gu != null)
+                {
+                    var tv = new Image { image = gu, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; tv.style.position = Position.Absolute; tv.style.left = 0; tv.style.right = 0; tv.style.bottom = Length.Percent(100); float bo = 100f * gu.height * gs.width / (gu.width * (float)gs.height); tv.style.height = Length.Percent(bo); tv.style.marginBottom = -1; salonGorsel.Add(tv);
+                    var kr = new VisualElement { pickingMode = PickingMode.Ignore }; kr.style.position = Position.Absolute; kr.style.left = 0; kr.style.right = 0; kr.style.bottom = Length.Percent(99 + bo); kr.style.height = Length.Percent(200); kr.style.backgroundColor = new Color(2 / 255f, 10 / 255f, 32 / 255f); salonGorsel.Insert(0, kr);
+                } }
             if (salonGorsel == null) { kortZemin = new VisualElement(); kortZemin.AddToClassList("kort-zemin"); kortZemin.pickingMode = PickingMode.Ignore; kortZemin.generateVisualContent += KortCiz; zemin.Add(kortZemin); }
             zemin.RegisterCallback<GeometryChangedEvent>(e => ZeminYerlestir());
             var zi = new Image { image = Ikonlar.Gradyan, scaleMode = ScaleMode.StretchToFill }; zi.pickingMode = PickingMode.Ignore; zi.AddToClassList("tam"); zemin.Add(zi);
             KarKur();   // yılbaşı dönemi: salonun önünde, afişin (figürlerin) arkasında hafif kar
             // 2026-12-22 rekabet sahnesi: arkadan öne iki renkli zemin (senin limonun, rakibin orkidesi), figürler.
             // 2026-12-23 (yasin): VS yazısının yerinde ağır dönen 3B tüy top; figürlerle aynı dokuda çizilir (Game/AfisTop.cs).
-            afisZemin = new VisualElement(); afisZemin.AddToClassList("afis-zemin"); afisZemin.pickingMode = PickingMode.Ignore; afisZemin.generateVisualContent += RekabetZeminCiz; zemin.Add(afisZemin);
+            afisZemin = new VisualElement(); afisZemin.AddToClassList("afis-zemin"); afisZemin.pickingMode = PickingMode.Ignore; afisZemin.generateVisualContent += RekabetZeminCiz; zemin.Add(afisZemin); UfoKur();
             afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.StretchToFill, usageHints = UsageHints.DynamicTransform }; afisImg.AddToClassList("afis"); afisZemin.usageHints = UsageHints.DynamicTransform; ayUst = float.NaN; ayKay = 0; afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
             // 2026-11-07 stüdyo incelemesi (AD3): koyu sekmelerde (Kariyer, Dolap, Atölye, Profil, tam sayfalar) dünya hiç yoktu,
             // şablon hissinin ana kaynağıydı. Oyna'nın güneşinin soluk bir kesiti üst şeridin arkasından batar: aynı doku, sabit
@@ -1152,10 +1161,11 @@ namespace BirdieSmash.Game
             var d = ac ? DisplayStyle.Flex : DisplayStyle.None; if (kar.style.display.value == d) return;
             kar.style.display = d; if (ac) karIs.Resume(); else karIs.Pause();
         }
+        public static float TaniKar = -1;   // yalnız ekran turu: karın saati (sn)
         void KarKay()
         {
-            float h = kar.layout.height, w = kar.layout.width; if (float.IsNaN(h) || h <= 0) return; float t = Time.realtimeSinceStartup;
-            for (int i = 0; i < KAR_KAT; i++) karKat[i].style.translate = new Translate(.012f * w * Mathf.Sin(t * (.55f + .15f * i) + i * 2.1f), Mathf.Repeat(t * KAR_HIZ[i], 1) * h, 0);
+            float h = kar.layout.height, w = kar.layout.width; if (float.IsNaN(h) || h <= 0) return; float t = TaniKar >= 0 ? TaniKar : Time.realtimeSinceStartup;
+            for (int i = 0; i < KAR_KAT; i++) karKat[i].style.translate = new Translate(.012f * w * Mathf.Sin(t * (.55f + .15f * i) + i * 2.1f), Mathf.Repeat(Mathf.Repeat(t * KAR_HIZ[i], 1) * h + ayKay, h), 0);   // ayKay: kar da sahneyle birlikte kayar, desen kendini tekrarladığı için boşluk açılmaz
         }
         // Katmanın deseni: üst yarı ile alt yarı aynı (bir boy kayınca başlangıç görüntüsü).
         static void KarCiz(MeshGenerationContext ctx, int kat)
@@ -1424,7 +1434,7 @@ namespace BirdieSmash.Game
             float taban = l.style.fontSize.value.value;
             sutun.RegisterCallback<GeometryChangedEvent>(e =>
             {
-                float w = sutun.contentRect.width - 4; if (float.IsNaN(w) || w <= 8 || taban <= 0 || string.IsNullOrEmpty(l.text)) return;
+                float w = sutun.contentRect.width - 2; if (float.IsNaN(w) || w <= 8 || taban <= 0 || string.IsNullOrEmpty(l.text)) return;
                 float simdi = l.resolvedStyle.fontSize; if (float.IsNaN(simdi) || simdi <= 0) return;
                 var o = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
                 float gen = o.x * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
