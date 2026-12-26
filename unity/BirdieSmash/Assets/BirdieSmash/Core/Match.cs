@@ -126,6 +126,8 @@ namespace BirdieSmash.Core
         public GearStats gs;   // ekipman çarpanları (Gear.Hesap); null = nötr (bot testleri, eski imza)
         // 2026-10-26: Günün maçı değiştiricisi (Core/Gunluk; null = yok) ve antrenman görevi (Core/Dril; ogr ile birlikte).
         public string degistirici; public DrilTanim dril;
+        // 2026-12-26 ders (Core/Rehber, Core/Ders): oynanacak adımlar (null = ilk açılış), bölüm kimliği, dongu = Nasıl oynanır sahnesi (hep gösterir).
+        public string[] ders; public string dersBolum; public bool dersDongu;
         // 2026-11-07 online (Core/Uzak.cs): uzak = rakip karşı telefondan gelir; uzakServis = ilk servis kimde ("me"/"op").
         public bool uzak; public string uzakServis;
         public int yardim;   // 2026-10-29: Ilerleme.Yardim kademesi (0 = yok); Usta yolu ve antrenmanda uygulanmaz
@@ -250,7 +252,7 @@ namespace BirdieSmash.Core
             yarimAcik = o.ogr && o.dril != null && o.dril.olcu == Sonsuz.ID && Sonsuz.yarim;   // Sonsuz ralli yarım saha (maç başında sabitlenir)
             if (!o.ogr) gorevler = GorevSec();
             me.x = Court.MID; me.y = Court.L - 2.2f; op.x = Court.MID; op.y = 2.2f;
-            if (o.ogr) OgrKur(o.ogrKisa);
+            dersListe = o.ders; dersBolum = o.dersBolum; dersDongu = o.dersDongu; if (o.ogr) OgrKur(o.ogrKisa);
             if (!o.ogr) DegistiriciKur(o.degistirici);
             UstaGucu(); YardimUygula(o.yardim); ZorlukRakip(o.rakipK);
             // Online'da eşit güç (yasin kararı 2026-11-07, karar kartı "Dereceli online maçta ekipman gücü sayılsın mı?" →
@@ -354,6 +356,7 @@ namespace BirdieSmash.Core
             if (ogr != null) op.svTur = "yuksek";
             op.svClip = SERVIS[op.svTur].klip; me.svClip = "serve_bh";
             if (IlkSayi && ogr == null) serveMsg = "Rakip: " + RakipAd(true);
+            if (DersV != null) DersTopBasi();
             if (Dril != null) { DrilTopBasi(); if (sv == "op") wait = Dril.olcu == Sonsuz.ID ? .25f : .9f; }
             // Karşılıklı Sonsuz ralli: oyuncu ve antrenör ışınlanmaz; antrenör balıklamadan kalkar (.6 sn, dive .67 sn'de söner,
             // sayı arası .2 ile toplam ~.8) ve elindeki toplardan yenisini bulunduğu yerden besler.
@@ -525,7 +528,7 @@ namespace BirdieSmash.Core
             bool solOn = !I.overhead && topOn < BH_ON_Y && sol, asiri = I.overhead && oyOn < BH_ONDE && topOn - oyOn > BH_ASIRI && sol;
             I.side = I.el != null ? (I.el == "back" ? bh : fh) : ((solOn || asiri) && dB <= dF + BH_PAY && dB <= spd * tt) || (dF > spd * tt && dB < dF - .3f) ? bh : fh;
             // Baş üstünde backhand tarafı: topun arkasına geçecek vakit yoksa (RTH_GERI daha koşu) geç kalınmıştır, sırt fileye backhand.
-            I.gec = I.overhead && I.side == bh && !(I.z > RTH_Z && HasClip("rth") && dB + RTH_GERI <= spd * tt);
+            I.gec = I.overhead && I.side == bh && dersEl != null && who == "me" ? DersV != null && DersV.bh : I.overhead && I.side == bh && !(I.z > RTH_Z && HasClip("rth") && dB + RTH_GERI <= spd * tt);
             return I.side;
         }
 
@@ -658,7 +661,7 @@ namespace BirdieSmash.Core
             // Aynı topa yeniden plan (split step): el kararı korunur. Bölge kuralı oyuncunun yerine bakar; split'ten sonra yeniden
             // karar verince hazırlık backhand'de başlayıp temasta forehand'e (ya da tersi) sıçrıyordu (2026-12-14, BotMac temasEl).
             string oncekiEl = icpt != null && icpt.who == recv && !float.IsNaN(icpt.side) ? (icpt.side * YanK(recv == "me" ? me : op, recv) < 0 ? "back" : "fore") : null;
-            icpt = pick == null ? null : new Intercept { t = pick.t, x = pick.x, y = pick.y, z = pick.z, who = recv, overhead = overhead, kill = kill, lunge = lunge, el = oncekiEl };
+            icpt = pick == null ? null : new Intercept { t = pick.t, x = pick.x, y = pick.y, z = pick.z, who = recv, overhead = overhead, kill = kill, lunge = lunge, el = oncekiEl ?? (recv == "me" ? dersEl : null) };   // dersEl: backhand dersinde antrenör topu öbür yana atar (Core/Ders)
             // Baskı payı = topun yolundaki EN rahat noktanın payı (vuruş anı − gereken an). Seçilen nokta çoğu kez "yetişilen ilk
             // nokta"dır, payı tanımı gereği ~0; rahatlığı o değil yolun en iyi noktası söyler.
             float enRahat = -9; foreach (var p in cands) enRahat = Math.Max(enRahat, p.t - need(p, lunge ? 2.1f * GS.uzanma * GS.erisim : 1.15f));
@@ -677,7 +680,7 @@ namespace BirdieSmash.Core
                 if (blokla && !icpt.leave) { icpt.imza = "duvarblok"; icpt.imzaBasladi = true; icpt.opType = "drop"; }
                 else ImzaPlanla(t0, cands, need);
                 if (!blokla) RakipHilePlanla(t0);   // Tur 3+ rakibin aldatıcı vuruşu (Core/Aldatma; imzalı topta denemez)
-                if (Dril != null && !SonsuzKarsi) icpt.leave = true;   // görev: antrenör geri oynamaz, her top tek vuruş (Sonsuz ralli hariç: karşılıklı, Core/Dril)
+                if ((Dril != null || DersV != null) && !SonsuzKarsi) icpt.leave = true;   // görev: antrenör geri oynamaz, her top tek vuruş (Sonsuz ralli hariç: karşılıklı, Core/Dril)
             }
         }
 
@@ -896,6 +899,7 @@ namespace BirdieSmash.Core
             if (HD != null) HileSonra(HD);
             if (!sw.tap && OgrA() != null && OgrA().servis == null) OgrHiz(OgrIstenen(OgrA()), sw.speed);   // ham hız: kişiye göre eşik ölçümü (HizOlcek)
             if (!sw.tap && ogr == null && hamHiz != null && hamHiz.Count < HizOlcek.PASIF_TAVAN) hamHiz.Add(sw.speed);   // 2026-12-14 (B4): ders atlandıysa ya da ölçüm sonuç vermediyse maç içi ham hız (HizOlcek.Pasif)
+            if (DersV != null) DersOlay(type, null, slice, PL.over, swN.speed, bh, PL.rth, sw.tap, sw.bekle);
             OgrOlay(type, null, slice, PL.over, swN.speed);
             return true;
         }
@@ -944,7 +948,7 @@ namespace BirdieSmash.Core
             float cx = (serveBox.x0 + serveBox.x1) / 2, r = Clamp(dx / Math.Max(50, Math.Abs(dy)), -1.3f, 1.3f);
             float sn = speed / hizK; string tur = ServisTuru(dx, dy, sn); float d = tur == "kisa" ? Court.SSL + .45f : tur == "flick" ? 6.0f : 6.2f;
             OgrHiz(OgrA() != null ? OgrA().servis : null, speed);
-            ServisAt("me", tur, cx + r * 1.5f, Court.NET - d); OgrOlay(null, tur, false, false, sn); otoServis = 0; return true;
+            ServisAt("me", tur, cx + r * 1.5f, Court.NET - d); if (DersV != null) DersOlay(null, tur, false, false, sn, false, false, false, 0); OgrOlay(null, tur, false, false, sn); otoServis = 0; return true;
         }
 
         // Usta modu: dokunulan kort noktasına koş.
@@ -1094,6 +1098,7 @@ namespace BirdieSmash.Core
 
         void OpServe()
         {
+            if (DersV != null) { DersBesle(); return; }
             if (Dril != null) { DrilBesle(); return; }   // görev: antrenör topu elle besler (Core/Dril)
             var b = serveBox; string tur = op.svTur ?? "kisa";
             float tx = b.x0 + .3f + R01() * (b.x1 - b.x0 - .6f), ty = tur == "kisa" ? b.y0 + .5f : b.y1 - .6f; ServisAt("op", tur, tx, ty);
@@ -1106,6 +1111,7 @@ namespace BirdieSmash.Core
             int mpOnce = MacSayisiDurum();   // kritik sayı: sayıdan önce kimin maç sayısıydı (Core/Mola)
             if (winner == "me" && tarzHile && ogr == null) TarzAn(); tarzHile = false;   // Aldatıcı: aldatılan rakip topu döndüremedi
             if (uzak != null) UzakSayiGonder(winner, why);   // online: hakemi bensem karşıya bildir (uygulanan karar geri gönderilmez)
+            if (DersV != null) why = DersTopBitti(winner, why);   // ders: basamak ilerler (Core/Ders)
             if (Dril != null) why = DrilTop(winner, why);   // görev: top sayılır, yazı topun sonucu
             if (ogr != null && ogr.cagri != null && winner == "op" && s != null && s.from == "op" && OgrA() != null && OgrA().drill) { ogr.cagri = null; ogr.dene++; OgrCagriBitti(); }   // son adım: çağrılan topu kaçırmak da bir deneme
             hakemT = hakemT0 = 1.4f; hakemYon = winner; hakemSO = ogr == null && winner != server;   // servis el değişti mi: baş hakem o zaman yeni servisçinin tarafını gösterir
@@ -1150,7 +1156,7 @@ namespace BirdieSmash.Core
                 // sayısıdır; rekor rallisi gibi uzun beklemeyi (1,3 sn) alır, kazanan sevincini/dansını tam yapar (PlayerView.SEVINC_UZUN).
                 sovSayi = ogr == null && Dril == null && s != null && s.from == winner && s.type == "jump";
                 bool kisa = ogr == null && !rekor && !sovSayi; kisaBekle = kisa; if (kisa) hakemT = hakemT0 = 1.0f;
-                betweenT = kisa ? .7f : Dril != null ? (Dril.olcu == Sonsuz.ID ? .2f : .9f) : 1.3f;
+                betweenT = kisa ? .7f : Dril != null ? (Dril.olcu == Sonsuz.ID ? .2f : .9f) : DersV != null ? (dersVurdu && !dersOk ? 1.3f : .8f) : 1.3f;   // derste tutmayan vuruşun düzeltmesi okunsun
                 CesitliSayi(winner, mpOnce);   // 2026-12-17 mola, taktik, kritik sayı (Core/Mola)
             }
         }
@@ -1183,7 +1189,7 @@ namespace BirdieSmash.Core
             if (outp && hitter == "me" && !s.serve) KacanSay(s);
             if (ogr != null && s.ogrHedef != null && hitter == "me" && !outp && s.y >= s.ogrHedef[0] && s.y <= s.ogrHedef[1]) { ogr.yildiz++; Say("me", null, s.x, s.y, 0, "Hedefte! ★", 2); }
             if (outp) { if (other == "me") outsLeft++; else if (!s.serve) outsBen++; Point(other, s.serve ? (hitter == "me" ? "Servis hatası" : "Rakip servis hatası") : (hitter == "me" ? "Dışarı" : "Dışarı! Bıraktın, sayı senin"), s.x, s.y); }
-            else { if (s.type == "smash" && hitter == "me" && Dril == null) { op.dive = 1; op.yat = true; } if (hitter == "me" && s.yetisemedi) yetisSayi++; Point(hitter, hitter == "me" ? SayiYazisi() : "Kaçtı", s.x, s.y); }
+            else { if (s.type == "smash" && hitter == "me" && Dril == null && DersV == null) { op.dive = 1; op.yat = true; } if (hitter == "me" && s.yetisemedi) yetisSayi++; Point(hitter, hitter == "me" ? SayiYazisi() : "Kaçtı", s.x, s.y); }
         }
 
         void KacanSay(Shuttle t) { string k = Ozet.KacanTur(t); if (k == null) return; int v; kacan.TryGetValue(k, out v); kacan[k] = v + 1; }
@@ -1571,7 +1577,7 @@ namespace BirdieSmash.Core
             float pk = PencereAdim(dt, PencereYakin());
             if (uzak != null) { pk = 1; freeze = 0; if (!matchDone) { slow = 1; slowT = 0; } }   // online: yerel saat bükülmez (Core/Uzak başı); maç bittiyse kazananın ağır çekimi kalır
             if (freeze > 0) { freeze -= dt; return; }
-            if (ogr != null && OgrDurdur()) return;   // antrenman: top vuruş yerine gelince oyun durur, parmak hareketi gösterilir
+            if (ogr != null && OgrDurdur(dt)) return;   // antrenman: top vuruş yerine gelince oyun durur, parmak hareketi gösterilir
             if (slowT > 0) { slowT -= dt; if (slowT <= 0) slow = 1; }
             float d = dt * slow * pk;
             if (hakemT > 0) hakemT -= dt;
@@ -1674,7 +1680,7 @@ namespace BirdieSmash.Core
                         OpHit(); return;
                     }
                 }
-                else if (Dril != null) { if (op.fakeUntil > clock) MoveAcc(op, op.fakeX, op.y, 1.6f, d); }   // görev: antrenör topu oynamaz, aldatılınca ters adım
+                else if (Dril != null || DersV != null) { if (op.fakeUntil > clock) MoveAcc(op, op.fakeX, op.y, 1.6f, d); }   // görev: antrenör topu oynamaz, aldatılınca ters adım
                 else
                 {
                     MoveAcc(op, s.landPred.x, s.landPred.y - .4f, 2.2f, d);
