@@ -2,8 +2,8 @@
 // konsept 01 "Kariyer · Turlar"). Seçili turun bloğu artık üç parça:
 //   1) görsel bant: tur şehri (k3_tur_N), "TUR 02 / 08" etiketi, dar italik tur adı, "3/6 maç kazanıldı", sağda turun kupası
 //      (kazanılmadıysa koyu siluet; dokununca Kupa vitrini);
-//   2) maç programı: altı satır (01 Grup Blaze ✓ … 04 Çeyrek final Nova "Şimdi" … 06 Final 🏆). Geçilen ve şimdiki satırda rakibin
-//      adı, gelecekte "—" (konsept); şimdiki satır koyu zemin + solda limon çizgi + "Şimdi" yazısı (yalnız renk değil). Açık
+//   2) maç programı: altı satır, her birinde maçın yeri ve altında rakip · tarz (2026-12-26 tasarım şartnamesi: "Durak", "—" ve kilit
+//      sırada ne olduğunu söylemiyordu; konseptteki "—" kalktı). Kilidin nasıl açıldığı başlığın altında bir kez yazar. Şimdiki satır koyu zemin + solda limon çizgi + "Şimdi" yazısı (yalnız renk değil). Açık
 //      satıra dokununca o durağın maç kartı (eski düğüm çizgisinin işi);
 //   3) sıradaki maç kartı (KariyerSiradaki, sen–VS–rakip + Oyna) bunların altında, tur kutuları en altta.
 // Kupa vitrini (Gezinti.KUPA): sekiz turun kupası yasin'in GPT çizimleriyle (Resources/ui/k3_kupa_N.png, arka planı kesildi).
@@ -45,38 +45,30 @@ namespace BirdieSmash.Game
             return b;
         }
 
-        static string AsamaAd(bool grup, int b)
-        {
-            if (b == KariyerVeri.BASAMAK - 1) return "Final";
-            if (b == KariyerVeri.BASAMAK - 2) return "Yarı final";
-            if (grup) return b == 3 ? "Çeyrek final" : "Grup";
-            return "Durak";
-        }
-
         VisualElement K3Program(int t, int sira)
         {
             var p = Ayar.ilerleme; var kap = new VisualElement(); kap.AddToClassList("k3-program");
             var bas = Yazi(L.T("Maç programı"), 16, "k3-program-bas"); Erisim.Etiket(bas, L.T("Maç programı"), "baslik"); kap.Add(bas);
-            bool grup = GrupTuru(t);
+            if (p.TurAcik(t) && !p.Acik(KariyerVeri.Global(t, KariyerVeri.BASAMAK - 1))) { var nl = Yazi(L.T("Bir maçı kazanınca sıradaki açılır."), 13, "soluk"); nl.AddToClassList("k3-prg-not"); kap.Add(nl); }
             for (int b = 0; b < KariyerVeri.BASAMAK; b++)
             {
                 int g = KariyerVeri.Global(t, b); bool kaz = p.Kazanildi(g), acik = p.Acik(g), simdi = g == sira && acik && !kaz, final = b == KariyerVeri.BASAMAK - 1;
                 var r = new VisualElement(); r.AddToClassList("k3-prg-satir");
                 if (simdi) r.AddToClassList("k3-prg-satir--simdi"); if (!acik) r.AddToClassList("k3-prg-satir--kilit");
                 var no = Yazi((b + 1).ToString("00"), 16, "k3-prg-no"); no.pickingMode = PickingMode.Ignore; r.Add(no);
-                string asama = L.T(AsamaAd(grup, b));
-                var al = Yazi(asama, 14, "k3-prg-asama"); al.pickingMode = PickingMode.Ignore; SozcukSigdir(al); r.Add(al);
-                var st = KariyerVeri.Rakip(g); string rad = kaz || simdi ? st.isim : "—";
-                var rl = Yazi(rad, 16, "k3-prg-rakip"); rl.pickingMode = PickingMode.Ignore; SozcukSigdir(rl); r.Add(rl);
+                var st = KariyerVeri.Rakip(g); string yer = L.T(KariyerVeri.Al(g).yer), rakip = st.isim + " · " + L.T(st.ad);
+                var yz = new VisualElement(); yz.AddToClassList("k3-prg-yazilar"); yz.pickingMode = PickingMode.Ignore; r.Add(yz);
+                var yl = Yazi(yer, 16, "k3-prg-yer"); yl.pickingMode = PickingMode.Ignore; SozcukSigdir(yl); yz.Add(yl);
+                var rl = Yazi(rakip, 13, "k3-prg-rakip"); rl.pickingMode = PickingMode.Ignore; SozcukSigdir(rl); yz.Add(rl);
                 var sag = new VisualElement(); sag.AddToClassList("k3-prg-durum"); sag.pickingMode = PickingMode.Ignore; r.Add(sag);
                 string durum;
                 if (kaz) { var tk = Ikon(Ikonlar.Tik, 18, LIMON); sag.Add(tk); durum = L.T("Kazanıldı"); if (g == basAniDen && basAniA > basAniDen && !Ayar.reduce) BasamakBuyut(tk, .6f, 200); }   // az önce kazanılan durak: ✓ bir kez büyür
-                else if (simdi) { sag.Add(Ikon(Ikonlar.Ileri, 12, LIMON)); sag.Add(Yazi(L.T("Şimdi"), 12, "k3-prg-simdi")); durum = L.T("Şimdi"); }
+                else if (simdi) { sag.Add(Ikon(Ikonlar.Ileri, 12, LIMON)); sag.Add(Yazi(L.T("Şimdi"), 13, "k3-prg-simdi")); durum = L.T("Şimdi"); }
                 else if (final) { sag.Add(Ikon(Ikonlar.Kupa, 18, acik ? ALTIN : SOLUK)); durum = L.T(acik ? "Açık" : "Kilitli"); }
                 else if (!acik) { sag.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); durum = L.T("Kilitli"); }
                 else { sag.Add(Ikon(Ikonlar.Ileri, 12, SOLUK)); durum = L.T("Açık"); }
                 if (acik) { r.AddToClassList("dokunulur"); int gg = g; r.AddManipulator(new Clickable(() => { Tik(r); MacKartAc(gg); })); }
-                Erisim.Etiket(r, (b + 1) + ", " + asama + (kaz || simdi ? ", " + st.isim : "") + ", " + durum, acik ? "dugme" : "metin");
+                Erisim.Etiket(r, (b + 1) + ", " + yer + ", " + st.isim + ", " + L.T(st.ad) + ", " + durum, acik ? "dugme" : "metin");
                 kap.Add(r);
             }
             return kap;
