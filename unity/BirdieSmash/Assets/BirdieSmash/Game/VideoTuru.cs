@@ -254,6 +254,7 @@ namespace BirdieSmash.Game
         IEnumerator VSes(string ad, int ben, int rakip, int tohum)
         {
             root.AnaMenu(); yield return Bekle(10); GameRoot.TurTohum = tohum; MacKur("turnuva"); var M = root.match; M.sc[0] = ben; M.sc[1] = rakip; vSira = 0; yield return Bekle(20); vNo = M.vurusNo;
+            foreach (var a in Sfx.KAYIT_ADLARI) for (int i = 0; i <= 8; i++) { var c = Resources.Load<AudioClip>("ses/" + a + (i == 0 ? "" : "_" + i)); if (c != null) rap.AppendLine("klip " + c.name + " " + (c.length * 1000).ToString("0") + " ms " + c.frequency + " Hz " + c.channels + "k " + c.loadType + " " + c.loadState); }
             yield return Kaydet(ad, 48, null, t =>
             {
                 VSesBot(); if (M.vurusNo != vNo) { vNo = M.vurusNo; vOlay.AppendLine(ad + " " + t.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + " VURUS " + M.sonTip + " " + M.sonQ + (M.sonSlice ? " kesik" : "")); }

@@ -514,7 +514,7 @@ namespace BirdieSmash.Game
             if (Kayit("ic_cekis") != null) { if (delay > 0) StartCoroutine(NefesSonra(v, delay)); else Kayitli("ic_cekis", v / .09f, trb); return; }
             trb.PlayOneShot(GaspKlip(v, delay));
         }
-        System.Collections.IEnumerator NefesSonra(float v, float sn) { float t = Time.unscaledTime + sn; while (Time.unscaledTime < t) yield return null; Kayitli("ic_cekis", v / .09f, trb); }
+        System.Collections.IEnumerator NefesSonra(float v, float sn) { float t = Saat.T + sn; while (Saat.T < t) yield return null; Kayitli("ic_cekis", v / .09f, trb); }
         AudioClip GaspKlip(float v, float delay) { return Bir("ic" + v + delay, s => s.NoiseSweep(delay, .8f, 380, 900, 2, v, false, u => u < .1875f ? u / .1875f : Mathf.Pow(.0001f, (u - .1875f) / .8125f)), delay + .85f); }
         public void Cheer(float v)
         {
@@ -743,8 +743,8 @@ namespace BirdieSmash.Game
         public void Ugultu(bool on, float sp)
         {
             var k = Kayit("savurma"); if (k == null) { swo.Ayarla(on, sp); return; }
-            if (!on || sp < SAVURMA_HIZ || !Ayar.ses || Time.unscaledTime < savT) return;
-            savT = Time.unscaledTime + .45f; src.PlayOneShot(Sec(k), Mathf.Min(1.3f, .7f + .2f * (sp - SAVURMA_HIZ)));
+            if (!on || sp < SAVURMA_HIZ || !Ayar.ses || Saat.T < savT) return;
+            savT = Saat.T + .45f; src.PlayOneShot(Sec(k), Mathf.Min(1.3f, .7f + .2f * (sp - SAVURMA_HIZ)));
         }
         const float SAVURMA_HIZ = 1.1f;
 
