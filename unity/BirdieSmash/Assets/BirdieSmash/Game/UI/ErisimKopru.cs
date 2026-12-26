@@ -31,28 +31,29 @@ namespace BirdieSmash.Game
         {
             erListe.Clear(); if (kok == null) return erListe;
             VisualElement toren = null; foreach (var v in kok.Children()) if (v.ClassListContains("seviye-ani")) toren = v;
-            if (toren != null) { ErisimTopla(toren, false); return erListe; }
-            if (gez.AcikAltSayfa != null && altKatman != null) { ErisimTopla(altKatman, false); return erListe; }
+            if (toren != null) { ErisimTopla(toren, null); return erListe; }
+            if (gez.AcikAltSayfa != null && altKatman != null) { ErisimTopla(altKatman, null); return erListe; }
             bool tam = sayfa != null && sayfa.style.display == DisplayStyle.Flex;
-            if (tam) ErisimTopla(sayfa, false); else { ErisimTopla(ust, false); ErisimTopla(icerik, false); }
-            ErisimTopla(sekmeCubugu, false); return erListe;
+            if (tam) ErisimTopla(sayfa, null); else { ErisimTopla(ust, null); ErisimTopla(icerik, null); }
+            ErisimTopla(sekmeCubugu, null); return erListe;
         }
-        void ErisimTopla(VisualElement e, bool okundu)
+        void ErisimTopla(VisualElement e, string okunan)
         {
             if (e == null || e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden || e.resolvedStyle.opacity < .05f) return;
             var b = e.userData as ErisimBilgi; bool dolu = b != null && !string.IsNullOrEmpty(b.etiket); string rol = dolu ? b.rol : null;
             bool bas = rol == "dugme" || rol == "sekme" || rol == "kaydirici" || !dolu && Basilir(e) == e;
-            if (dolu || bas || !okundu && e is Label)
+            if (dolu || bas || okunan == null && e is Label)
             {
                 string ad = dolu ? b.etiket : bas ? ErisimYazi(e) : ((Label)e).text;
-                ad = ad == null ? "" : ad.Replace("\u200B", "").Replace("›", "").Trim();
-                // Üst öğe zaten okunduysa içindeki düz yazı ikinci kez okunmaz; içteki düğme (ör. ana düğmedeki Zorluk) ayrı kalır.
-                if ((bas || !okundu) && (ad.Length > 0 || bas) && e.worldBound.width > 1 && e.worldBound.height > 1)
+                ad = ad == null ? "" : ad.Replace("\u200B", "").TrimEnd(' ', '›').Trim();
+                // Üst öğe zaten okunduysa içindeki düz yazı ikinci kez okunmaz; içteki düğme (ör. ana düğmedeki Zorluk) ayrı kalır, adı üstünkinde
+                // geçiyorsa (paket kartındaki fiyat düğmesi) kalmaz.
+                if ((okunan == null || bas && (dolu || ad.Length == 0 || !okunan.Contains(ad))) && (ad.Length > 0 || bas) && e.worldBound.width > 1 && e.worldBound.height > 1)
                     erListe.Add(new Erisim.Dugum { etiket = ad, rol = rol ?? (bas ? "dugme" : "metin"), deger = dolu ? b.deger : null, secili = dolu && b.secili, pasif = dolu && b.pasif, alan = e.worldBound, oge = e });
-                okundu = true;
+                okunan = ad;
             }
             if (rol == "kaydirici" || e is TextField) return;
-            for (int i = 0; i < e.childCount; i++) ErisimTopla(e[i], okundu);
+            for (int i = 0; i < e.childCount; i++) ErisimTopla(e[i], okunan);
         }
         static string ErisimYazi(VisualElement e)
         {
