@@ -30,6 +30,7 @@ Kural ihlali bir tasarım tercihi değil, hatadır. Bir kuraldan bilerek sapıl�
 - **Dokunma alanı** ≥ 44 × 44 pt (HUD `BH`, menü `.dugme` en az 44). Komşu dokunma alanları arasında ≥ 6 pt boşluk.
 - **Boşluk ölçeği**: 4, 6, 8, 12, 16, 24 pt. Ara değer yalnız gerekçeli (karar yorumu).
 - **Palet**: "Gün Batımı" sabit (`menu_stil.uss` `:root`). Turuncu `--sun` = seçili/birincil eylem, limon `--lime` = sen, orkide `--coral` = rakip. Yeni ham renk yazılmaz.
+- **Ekran okuyucu**: her düğme, çip, sekme ve kaydırıcı `Erisim.Etiket` ile adını, rolünü ve seçili durumunu taşır; `ErisimKopru.cs` bunu VoiceOver'a verir. Yalnız simgeden oluşan düğme etiketsiz bırakılmaz. Denetim: `ekran/kisa-erisim-*` (adsız düğme 0).
 - **Anlam yalnız renkle verilmez**: seçili durumda ✓ ya da çerçeve; kilitte kilit simgesi ve "Sv 10 ile açılır" yazısı.
 - **Kontrast**: gövde yazısı zemine karşı ≥ 4,5:1, büyük kalın yazı ≥ 3:1.
 
