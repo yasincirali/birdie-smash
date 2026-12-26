@@ -134,10 +134,10 @@ namespace BirdieSmash.Game
         void AkisMaske(string ad, int W, int H)
         {
             if (akKam == null) { akKam = new GameObject("ak_kam").AddComponent<Camera>(); akKam.enabled = false; akRt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32); akT1 = new Texture2D(W, H, TextureFormat.RGB24, false); akT2 = new Texture2D(W, H, TextureFormat.RGB24, false); }
-            var me = AK_ME.GetValue(root) as PlayerView; var c = root.cam; var y = AK_YAW.GetValue(me) as Transform; var rs = y.root.GetComponentsInChildren<Renderer>(); akKat.Clear(); foreach (var r in rs) { akKat.Add(r.gameObject.layer); r.gameObject.layer = 31; }
+            var me = AK_ME.GetValue(root) as PlayerView; var c = root.cam; var y = AK_YAW.GetValue(me) as Transform; var rs = me.transform.GetComponentsInChildren<Renderer>(); akKat.Clear(); foreach (var r in rs) { akKat.Add(r.gameObject.layer); r.gameObject.layer = 31; }
             akKam.CopyFrom(c); akKam.transform.SetPositionAndRotation(c.transform.position, c.transform.rotation); akKam.projectionMatrix = c.projectionMatrix; akKam.cullingMask = 1 << 31; akKam.clearFlags = CameraClearFlags.SolidColor; akKam.targetTexture = akRt; akKam.allowHDR = false; akKam.allowMSAA = false; var es = RenderTexture.active; bool sis = RenderSettings.fog; RenderSettings.fog = false;
             for (int k = 0; k < 2; k++) { akKam.backgroundColor = k == 0 ? Color.black : Color.white; akKam.Render(); RenderTexture.active = akRt; (k == 0 ? akT1 : akT2).ReadPixels(new Rect(0, 0, W, H), 0, 0); }
-            RenderTexture.active = es; RenderSettings.fog = sis; for (int i = 0; i < rs.Length; i++) rs[i].gameObject.layer = akKat[i]; if (akNo == 150) rap.AppendLine(ad + " maske kökü " + y.root.name + " · çizici " + rs.Length);
+            RenderTexture.active = es; RenderSettings.fog = sis; for (int i = 0; i < rs.Length; i++) rs[i].gameObject.layer = akKat[i]; if (akNo == 150) rap.AppendLine(ad + " maske kökü " + me.name + " · çizici " + rs.Length);
             var p = akT1.GetRawTextureData<byte>(); var q = akT2.GetRawTextureData<byte>(); for (int i = 0; i + 2 < p.Length; i += 3) { int f = 255 - Mathf.Clamp(q[i + 1] - p[i + 1], 0, 255); p[i] = p[i + 1] = p[i + 2] = (byte)f; }
             File.WriteAllBytes(Path.Combine(dir, "ak_" + ad + "_m_" + akNo.ToString("000") + ".jpg"), akT1.EncodeToJPG(95));
         }
