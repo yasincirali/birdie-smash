@@ -560,6 +560,8 @@ namespace BirdieSmash.Core
             string vk = s.vurus == "block" || from == "op" && type == "drop" && SmacaKarsi(onceki) ? "block" : type;
             string c = isServe ? (h.svClip ?? "serve") : h.shot == "lunge" ? "lunge" : h.shot == "over" ? (type == "jump" || h.jump > 0 ? "jump" : type == "smash" ? "smash" : type == "drop" && HasClip("drop") ? "drop" : "clear") : h.shot == "drive" ? "drive" : h.shot == "kill" ? "kill" : vk == "block" ? "block" : type == "drop" && HasClip("net") ? "net" : "low";
             h.clip = RthKlip(ClipHand(c, h.hand, h, h.prepClip), h, from, hx, hy, hz);
+            // 2026-12-26: gösterilen vuruş topun gövdeye göre yerinden (Core/VurusSecim); hız ve etiket h.hand'de, değişmez.
+            if (!isServe) h.clip = GosterKlip(c, h.clip, h.shot, h, (hx - h.x) * YanK(h, from), Arkada(h, from, hy), hz, SertGelen(onceki), h.prepA > .5f ? h.prepClip : null);
             // 2026-11-20 teknik vuruş klipleri (yalnız görünüş; uçuş ve sayı aynı): gövdeye gelen smacın bloğu gövdenin önünde.
             // 2026-12-20 (Core/FileVurus): file vuruşunun klibi artık vuruşun kendisinden (düz / spin / çapraz). Eskiden fileye 1 m'den
             // yakın her forehand net vuruşu spin klibiyle oynuyordu, spinsiz düz file hiç görünmüyordu.
@@ -1445,7 +1447,9 @@ namespace BirdieSmash.Core
             {
                 tg = 1; o.prepT = I.t - s.t; o.prepShot = I.lunge ? "lunge" : ShotClass(who == "op" ? (I.opType ?? "") : "", I.z, I.y);
                 o.prepHand = PrepEl(o, who, I.x, I.z, I);
-                o.prepClip = PlanRthKlip(ClipHand(o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot, o.prepHand, o, eskiKlip), o, who, I, PlanVar(o, who, I));
+                string pk = o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot;
+                bool plan = PlanVar(o, who, I); float vx = o.x, vy = o.y; if (plan) TemasYeri(o, who, I, out vx, out vy);
+                o.prepClip = GosterKlip(pk, PlanRthKlip(ClipHand(pk, o.prepHand, o, eskiKlip), o, who, I, plan), o.prepShot, o, (I.x - vx) * YanK(o, who), (I.y - vy) * (who == "me" ? 1 : -1), I.z, SertGelen(s), eskiKlip);
             }
             else if (s == null && server == who && !matchDone) { tg = .6f; o.prepShot = "low"; o.prepClip = "serve"; }   // servisçi topu elinde tutar (maç bittiyse servis yok: sevinç servis duruşunun üstünde oynuyordu, r559)
             if (who == "me" && s != null && !s.dead && s.from == "op")
@@ -1456,7 +1460,12 @@ namespace BirdieSmash.Core
                     tg = 1; o.prepShot = has && ri.lunge ? "lunge" : ShotClass(s.type == "smash" && s.z <= .8f ? "block" : "", s.z, s.y);
                     if (o.prepShot == "low" && s.type == "smash") o.prepShot = "block";
                     o.prepHand = PrepEl(o, "me", s.x, s.z, I);
-                    { string pc = ClipHand(o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, o.prepHand, o, eskiKlip); o.prepClip = PlanVar(o, "me", I) ? PlanRthKlip(pc, o, "me", I, true) : RthKlip(pc, o, "me", s.x, s.y, s.z); }   // 2026-12-14: RTH hazırlığı da (eskiden temasta rth'ye sıçrıyordu)
+                    {   // 2026-12-14: RTH hazırlığı da (eskiden temasta rth'ye sıçrıyordu). 2026-12-26: top erişimdeyse gerçek yeri, değilse HAZIR_ONCE sn sonrası.
+                        string pk = o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, pc = ClipHand(pk, o.prepHand, o, eskiKlip);
+                        bool plan = PlanVar(o, "me", I); pc = plan ? PlanRthKlip(pc, o, "me", I, true) : RthKlip(pc, o, "me", s.x, s.y, s.z);
+                        float once = has ? 0 : HAZIR_ONCE, vx = o.x + o.svx * once, vy = o.y + o.svy * once, tx = s.x + s.vx * once, ty = s.y + s.vy * once;   // top yakında: birazdan vurulacağı yer
+                        o.prepClip = GosterKlip(pk, pc, o.prepShot, o, (tx - vx) * YanK(o, "me"), ty - vy, s.z, SertGelen(s), eskiKlip);
+                    }
                 }
             }
             // Online rakibin hazırlığı (2026-12-10, yasin: "online oynarken animasyonlar offline oynandığından farklı akışkanlıkta"):
@@ -1466,7 +1475,8 @@ namespace BirdieSmash.Core
             if (uzak != null && who == "op" && s != null && !s.dead && s.from == "me" && s.y < Court.NET && Hyp(s.x - o.x, s.y - o.y) < 2.6f)
             {
                 tg = 1; o.prepShot = ShotClass("", s.z, s.y); o.prepHand = HandOf(o, "op", s.x, s.z);
-                o.prepClip = RthKlip(ClipHand(o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot, o.prepHand, o, eskiKlip), o, who, s.x, s.y, s.z);
+                string pk = o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot;
+                o.prepClip = GosterKlip(pk, RthKlip(ClipHand(pk, o.prepHand, o, eskiKlip), o, who, s.x, s.y, s.z), o.prepShot, o, (s.x - o.x) * YanK(o, who), Arkada(o, who, s.y), s.z, SertGelen(s), eskiKlip);
             }
             // İmza hazırlığı (Core/Imza): rakip imza pozunu tutar (yıldırımda sıçrama, tülde file bileği, mermide eğik drive,
             // gölge flick'te drop duruşu: aldatma budur); duvar blokta top karşıdayken blok duruşu.

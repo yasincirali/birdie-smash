@@ -1723,7 +1723,7 @@ namespace BirdieSmash.Game
             else kayT = KAY_SURE;
             kaySonX = cx; kaySonY = cy; kayT = Mathf.Min(KAY_SURE, kayT + dt);
             j += UstYukselt(o, M, clip, j, dt);   // üstten vuruşta sıçrayış topun yüksekliğine uyar
-            float kk = KayK(); transform.position = KW(cx + kayX * kk, cy + kayY * kk, 0) + Vector3.up * j;
+            float kk = KayK(); transform.position = KW(cx + kayX * kk, cy + kayY * kk + YerAc(o, M, dt), 0) + Vector3.up * j;
             // Gövde dik (ce47f5c): hamlede yatma yok; yalnız kıl payı kurtarışta (yat) en çok 15°. Koşu eğimi ±0,08 rad (~4,6°;
             // Ar-Ge 23 Eki B3: render edilmiş figürü düz resim gibi yatırmak sahte görünür, ayaklar yerden kalkar).
             // 2026-10-27 (ekran/kosu): gövde gidişe döner (Match.AyakIsi, Athlete.donus; arka sahaya yan dönük, ön köşeye
@@ -2947,8 +2947,7 @@ namespace BirdieSmash.Game
             uzanVar = true; uzanW = w; uzanHedef = hedef; uzanKafaHedef = kafa.position + D * w;
             if (kHip != null)
             {
-                Vector3 y = new Vector3(D.x, 0, D.z) * (w * UZAN_KALCA); if (y.magnitude > UZAN_KALCA_MAX) y = y.normalized * UZAN_KALCA_MAX;
-                kalcaKay = y + Vector3.up * Mathf.Max(-UZAN_KALCA_MAX, Mathf.Min(0, D.y * w * UZAN_KALCA));
+                kalcaKay = AltKalca(hedef, w);
                 kHip.position += kalcaKay;
             }
         }
@@ -2956,46 +2955,7 @@ namespace BirdieSmash.Game
         // aralık için bilek: raket kafası el çevresinde hedefe döner (en çok UZAN_BILEK°; vuruşta bilek kırılması budur).
         void UzanKol()
         {
-            if (!uzanVar || !uzanUst) ustVar = false; if (!uzanVar) return; if (uzanUst) { UstTemas(); return; }
-            Transform S = kKol[3], E = kKol[4], H = kKol[5]; float w = uzanW; Vector3 kHedef = uzanKafaHedef;
-            if (kOmurga.Count > 0)
-            {
-                Vector3 g = kOmurga[0].position, a = S.position - g, b = a + (kHedef - kafa.position); Vector3 ek = Vector3.Cross(a, b);
-                float th = Mathf.Min(Vector3.Angle(a, b) * UZAN_EGIM_PAY, UZAN_EGIM);
-                if (ek.sqrMagnitude > 1e-8f && th > .01f) { int n = Mathf.Min(2, kOmurga.Count); for (int i = 0; i < n; i++) kOmurga[i].rotation = Quaternion.AngleAxis(th / n, ek.normalized) * kOmurga[i].rotation; }
-            }
-            Vector3 H1 = H.position, Hd = H1 + (kHedef - kafa.position);
-            float la = (E.position - S.position).magnitude, lb = (H.position - E.position).magnitude, pay = (Hd - S.position).magnitude - (la + lb);
-            TaniUzanPay = pay;
-            float f = 1;
-            if (pay > UZAN_PAY0)   // yetişilmez: kol yetiştiği kadar uzanır (2026-12-23; eskiden ağırlık sıfıra iniyor, raket toptan 1,5 m uzakta klibin kendi yolunda kalıyordu)
-            {
-                Vector3 a = H1 - S.position, b = Hd - H1; float R = la + lb + UZAN_PAY0, A = b.sqrMagnitude, B = Vector3.Dot(a, b), C = a.sqrMagnitude - R * R;
-                f = A > 1e-8f && C < 0 ? Mathf.Clamp01((-B + Mathf.Sqrt(B * B - A * C)) / A) : 0;
-            }
-            Hd = H1 + (Hd - H1) * f; kHedef = kafa.position + (kHedef - kafa.position) * f;
-            Vector3 orta = (S.position + H1) * .5f, kutup = E.position - orta, ekO = (H1 - S.position).normalized;
-            var rot = H.rotation; var elKlip = H.localRotation;
-            IK(S, E, H, Hd, kutup.sqrMagnitude > 1e-6f ? kutup : -yaw.up);
-            H.rotation = rot;
-            {   // bilek
-                Vector3 v = kafa.position - H.position, v2 = kHedef - H.position; Vector3 ek = Vector3.Cross(v, v2);
-                float aci = Mathf.Min(Vector3.Angle(v, v2), UZAN_BILEK);
-                if (ek.sqrMagnitude > 1e-8f && aci > .01f) H.rotation = Quaternion.AngleAxis(aci, ek.normalized) * H.rotation;
-            }
-            // Bilek sınırı (yasin 13 Kas: "raket sallama gerçekçi durmuyor, anatomik olarak"): el dünya dönüşünü koruyup kol
-            // IK ile yer değiştirince el ön kola göre klipteki tutuştan sapıyordu; üstüne 40° bilek düzeltmesi binince bilek
-            // kırık, raket ön kolun yanından "takılı" görünüyordu (gerçek bilek: bükülme ~70°, yana yalnız 20–30°). Elin ön kola
-            // göre sapması klibin tutuşundan en çok BILEK_SINIR° olur; fazlası ön kolla birlikte döner. Kafa temasa birkaç cm daha
-            // uzak kalabilir (raket yayı ve temas kuralı Core'da, değişmez); kırık bilekten iyidir.
-            {
-                float sap = Quaternion.Angle(elKlip, H.localRotation); TaniBilek = sap;
-                if (sap > BILEK_SINIR) H.localRotation = Quaternion.Slerp(elKlip, H.localRotation, BILEK_SINIR / sap);
-            }
-            // Dirsek dönmesi: kutup yönünün IK öncesi ve sonrası (omuz–el eksenine dik düzlemde) açısı; 90°'den büyükse ters büküm.
-            Vector3 ekS = (H.position - S.position).normalized, k1 = Vector3.ProjectOnPlane(E.position - (S.position + H.position) * .5f, ekS), k0p = Vector3.ProjectOnPlane(kutup, ekO);
-            TaniDirsek = k1.sqrMagnitude > 1e-8f && k0p.sqrMagnitude > 1e-8f ? Vector3.Angle(k0p, k1) : 0;
-            TaniUzanW = w * f; TaniUzanSonra = (uzanHedef - kafa.position).magnitude;
+            if (!uzanVar || !uzanUst) ustVar = false; if (!uzanVar || uzanUst) altVar2 = false; if (!uzanVar) return; if (uzanUst) UstTemas(); else AltTemas();
         }
 
         // Üstten vuruşta temas (2026-12-23, koordinatör: sıçrayarak smaçta top tellere değmiyor, el kulağa iniyor). Core oyuncuyu topun
