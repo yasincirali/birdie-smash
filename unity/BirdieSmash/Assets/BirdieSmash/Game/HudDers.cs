@@ -139,7 +139,7 @@ namespace BirdieSmash.Game
         void DersRay(Match M)
         {
             DersYuzey(); var o = M.ogr; float cw = ColW, x = lx, w = rx - BH - 8 * u - lx; if (ColX + cw <= rx - BH - 8 * u) { x = ColX; w = cw; }   // geniş ekranda kartla aynı sütun
-            var r = new Rect(x, top, w, BH); Boya(r, dersRay, Color.white); blocks.Add(r); float p = 4 * u, iw = w - 2 * p; var st = Stil(mid, Mathf.RoundToInt(13 * fu)); st = RayStil(st);
+            var r = new Rect(x, top, w, BH); Boya(r, dersRay, Color.white); blocks.Add(r); float p = 4 * u, iw = w - 2 * p; var st = TekSatir(Stil(mid, Mathf.RoundToInt(13 * fu)), ref rayStil, ref rayTaban);
             if (rayDil != L.Dil || rayU != fu || rayEn != iw)
             {   // genişlik sözcüğe göre; sığmazsa oranla daralır, yazı kutusuna kadar küçülür (Sigdir)
                 rayDil = L.Dil; rayU = fu; rayEn = iw; float top_ = 0; for (int i = 0; i < 3; i++) top_ += rayW[i] = st.CalcSize(Ic(L.T(ASAMA_AD[i]))).x + 12 * u; float bos = (iw - top_) / 3, xx = 0;
@@ -157,7 +157,9 @@ namespace BirdieSmash.Game
             }
             GUI.color = Color.white;
         }
-        GUIStyle rayStil, rayTaban; GUIStyle RayStil(GUIStyle t) { if (rayStil == null || rayTaban != t) { rayTaban = t; rayStil = new GUIStyle(t) { font = fKalin, wordWrap = false, alignment = TextAnchor.MiddleCenter }; } return rayStil; }
+        // Ray ve düğme yazısı: kalın, ortalı, tek satır, beyaz (renk GUI.color'dan). Yazı boyu değişince yeniden kurulur.
+        GUIStyle rayStil, rayTaban, tusStil, tusTaban;
+        GUIStyle TekSatir(GUIStyle t, ref GUIStyle s, ref GUIStyle taban) { if (s == null || taban != t) { taban = t; s = new GUIStyle(t) { font = fKalin, wordWrap = false, alignment = TextAnchor.MiddleCenter }; s.normal.textColor = Color.white; } return s; }
         float dersKareT, dersKare; int dersKareNo = -1; float DersKare { get { float s = DersSaat; if (dersKareNo != Time.frameCount) { dersKareNo = Time.frameCount; dersKare = Mathf.Clamp(s - dersKareT, 0, .1f); dersKareT = s; } return dersKare; } }
 
         // ---- vuruş kartı ----
@@ -215,11 +217,10 @@ namespace BirdieSmash.Game
         // Hap düğme: ray ve duraklatla aynı yüzey. x: soldakinde sol kenar, sağdakinde sağ kenar.
         bool DersTus(float x, float y, string t, bool sagda)
         {
-            var st = RayStil2(Stil(mid, Mathf.RoundToInt(15 * fu))); string m = L.T(t); float w = Mathf.Min((rx - lx) * .48f, Mathf.Max(BH * 1.5f, st.CalcSize(Ic(m)).x + 40 * u)); var r = new Rect(sagda ? x - w : x, y, w, BH); blocks.Add(r);
+            var st = TekSatir(Stil(mid, Mathf.RoundToInt(15 * fu)), ref tusStil, ref tusTaban); string m = L.T(t); float w = Mathf.Min((rx - lx) * .48f, Mathf.Max(BH * 1.5f, st.CalcSize(Ic(m)).x + 40 * u)); var r = new Rect(sagda ? x - w : x, y, w, BH); blocks.Add(r);
             bool bas = Event.current.type == EventType.Repaint && Input.GetMouseButton(0) && r.Contains(Event.current.mousePosition); Boya(r, dersRay, Color.white); if (bas) Boya(new Rect(r.x + 4 * u, r.y + 4 * u, r.width - 8 * u, r.height - 8 * u), dersHap, new Color(1, 1, 1, .16f));
             Etk(new Rect(r.x + 8 * u, r.y, r.width - 16 * u, r.height), m, Sigdir(st, m, r.width - 16 * u)); bool b = GUI.Button(r, GUIContent.none, GUIStyle.none); if (b) { DugmeSes("pop"); Olcum.Dugme(L.Kaynak(t), null); } return b;
         }
-        GUIStyle tusStil, tusTaban; GUIStyle RayStil2(GUIStyle t) { if (tusStil == null || tusTaban != t) { tusTaban = t; tusStil = new GUIStyle(t) { font = fKalin, wordWrap = false, alignment = TextAnchor.MiddleCenter }; tusStil.normal.textColor = Color.white; } return tusStil; }
 
         // ---- maç içi koç satırı ----
         string kocYazi, kocDil; Vurus kocV; Rehber.Iz kocZ;
