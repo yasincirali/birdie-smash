@@ -1831,13 +1831,14 @@ namespace BirdieSmash.Game
                         if (mine && e.big && M.ogr == null) Basarim.Ver(Basarim.SICRAMA);   // sıçrayarak smaçla alınan sayı
                         if (smac && !rm) shake = Mathf.Max(shake, 10);
                         if (mine && (e.k >= 8 || e.type == "smash")) hud.Kamera();
+                        if (M.DersV != null) { hud.DersMesaj(e.text); break; }   // derste söz kartta: kortun üstünde büyük yazı yok (2026-12-27)
                         hud.Say(L.Cumle(e.text), Kit.W(Court.MID, mine ? Court.NET - 2 : Court.NET + 2, 1.5f), mine ? limon : Kit.Hex(Hud.RAKIP_HUD), mine ? 1.6f : 1.4f, true);
                         if (M.ogr != null && M.s != null && M.s.ogrHedef != null) { }
                         break;
                     }
                 case Ev.Text:
                     {
-                        if (M.DersV != null && e.type != "ogr") break;   // derste sonucu kart söyler: "Tam orta ×3" gibi yazılar oyuncunun üstünde vuruşu örtmesin (2026-12-27)
+                        if (M.DersV != null || M.ogr != null && M.ogr.dril == null && e.text != null && e.text.StartsWith("Tamam:")) break;   // derste sonucu kart söyler: "Tam orta ×3" gibi yazılar oyuncunun üstünde vuruşu örtmesin (2026-12-27)
                         Color c = e.type == "jump" ? Kit.Hex("#ff8a3c") : e.who == "me" && (e.type == "smash" || e.type == "kill" || e.onem >= 2) ? limon : e.type == "flow" ? Kit.Hex("#ffd23a") : e.type == "split" ? Kit.Hex("#7ad7ff") : e.who == "op" || e.who == null && e.onem >= 2 ? Kit.Hex("#ffd27a") : Color.white;
                         if (e.text == "Aldattın!") c = Kit.Hex("#7ad7ff");
                         if (e.text != null && e.text.StartsWith("Hedefte")) sfx.Hedefte();

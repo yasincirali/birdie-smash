@@ -177,40 +177,43 @@ namespace BirdieSmash.Game
         string dkAd, dkNasil, dkDil, dkBolum, dkSon, dkIpucu; Vurus dkV; int dkNo = -1, dkI = -1; float dkT = -9; bool dkOk; float dkSp = -1, dkIzHiz; Rehber.Iz dkIz;
         float DersKart(Match M, float y)
         {
-            DersYuzey(); y = top + BH + 8 * u; var o = M.ogr; var v = M.DersV; float w = ColW, x = ColX, pay = 16 * u, iw = w - 2 * pay, simdi = DersSaat;
+            DersYuzey(); y = top + BH + 6 * u; var o = M.ogr; var v = M.DersV; float w = ColW, x = ColX, pay = 16 * u, iw = w - 2 * pay, simdi = DersSaat;
             if (dkV != v || dkDil != L.Dil || dkI != o.i)
             {
+                if (dkV != null && dkV != v && dkOk && simdi - dkT < 6 && o.asama == 0) { dkBit = "✓ " + L.T(dkV.ad); dkBitT = simdi; }   // vuruş öğrenildi: yeni vuruş gelmeden kısa bir an adı ve "Öğrendin"
                 dkV = v; dkDil = L.Dil; dkI = o.i; dkAd = L.T(v.ad); dkNasil = L.T(v.nasil); int n = 0, k = 0; for (int i = 0; i < o.liste.Count; i++) if (o.liste[i].v != null) { n++; if (i <= o.i) k++; }
                 var g = Rehber.Grup(o.bolum); string ba = g != null ? L.T(g.ad) : o.bolum == null && n > 1 ? L.T("Temel ders") : null; dkBolum = n > 1 ? (ba != null ? ba + " · " : "") + k + "/" + n : null; dkSayi = n > 1 ? k + "/" + n : null;
             }
             if (dkNo != M.dersNo) { dkNo = M.dersNo; if (M.dersSonuc != null && o.asama > 0) { dkT = simdi; dkOk = M.dersTuttu; dkSp = M.dersSonuc.tap || M.dersSonuc.tip == "block" ? -1 : M.dersSonuc.sp; dkSon = (dkOk ? "✓ " : "✗ ") + L.T(dkOk ? v.ad : Rehber.Cikan(M.dersSonuc)); dkIpucu = M.dersIpucu != null ? L.T(M.dersIpucu) : null; } }
-            bool sonuc = o.asama > 0 && simdi - dkT < 2.6f;
+            bool sonuc = o.asama > 0 && simdi - dkT < 2.6f, bit = !sonuc && o.asama == 0 && simdi - dkBitT < 1.5f;
             var bs = Stil(leftB, Mathf.RoundToInt(19 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(14 * fu)), TextAnchor.UpperLeft); var cs = Stil(left, Mathf.RoundToInt(12 * fu));
-            string ikinci = sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; float b = Mathf.Max(1, fu / u), h1 = 26 * u * b, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 30 * u + (b - 1) * 14 * u : 0, h = 10 * u + h1 + h2 + hb + 10 * u;
+            string ikinci = bit ? L.T("Öğrendin") : simdi - dkMesajT < 2.4f ? dkMesaj : sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; float b = Mathf.Max(1, fu / u), h1 = 26 * u * b, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 22 * u * b : 0, h = 8 * u + h1 + h2 + hb + 9 * u;
             var r = new Rect(x, y, w, h); Boya(r, dersKutu, Color.white); blocks.Add(r);
-            float yy = y + 10 * u; string sag = dkBolum; float sw = sag != null ? cs.CalcSize(Ic(sag)).x + 2 : 0; if (sag != null && sw > iw * .5f - 8 * u || sag != null && bs.CalcSize(Ic(dkAd)).x > iw - sw - 10 * u) { sag = dkSayi; sw = cs.CalcSize(Ic(sag)).x + 2; }
-            if (sonuc) SimgeliYaz(new Rect(x + pay, yy, iw, h1), dkSon, Sigdir(bs, dkSon, iw - 26 * u), dkOk ? DERS_LIMON : DERS_ALTIN);
+            float yy = y + 8 * u; string sag = dkBolum; float sw = sag != null ? cs.CalcSize(Ic(sag)).x + 2 : 0; if (sag != null && sw > iw * .5f - 8 * u || sag != null && bs.CalcSize(Ic(dkAd)).x > iw - sw - 10 * u) { sag = dkSayi; sw = cs.CalcSize(Ic(sag)).x + 2; }
+            if (bit) SimgeliYaz(new Rect(x + pay, yy, iw, h1), dkBit, Sigdir(bs, dkBit, iw - 26 * u), DERS_LIMON);
+            else if (sonuc) SimgeliYaz(new Rect(x + pay, yy, iw, h1), dkSon, Sigdir(bs, dkSon, iw - 26 * u), dkOk ? DERS_LIMON : DERS_ALTIN);
             else
             {
                 Etk(new Rect(x + pay, yy, iw - sw - 8 * u, h1), dkAd, Sigdir(bs, dkAd, iw - sw - 10 * u));
                 if (sag != null) { GUI.color = DERS_SOLUK; Etk(new Rect(x + w - pay - sw, yy + 6 * u * b, sw, h1), sag, cs); GUI.color = Color.white; }
             }
             yy += h1; GUI.Label(new Rect(x + pay, yy, iw, h2), ikinci, ys); yy += h2;
-            if (hb > 0) DersHiz(M, v, x + pay, yy + 7 * u, iw, sonuc);
+            if (hb > 0) DersHiz(M, v, x + pay, yy + 4 * u, iw, hb - 4 * u, sonuc);
             DersDugme(M);
             return y + h + 8 * u;
         }
-        string dkSayi; float topuz = -1;
+        static readonly string[] HIZ_AD = { "Yavaş", "Orta", "Hızlı" }; string hizDil; float hizFu, hizW;
+        // Sayının sözü ("Güzel! Şimdi maçtaki gibi", "Bir de duran topta dene") kartın ikinci satırında.
+        string dkMesaj; float dkMesajT = -9; public void DersMesaj(string t) { if (string.IsNullOrEmpty(t)) return; dkMesaj = L.Cumle(t); dkMesajT = DersSaat; }
+        string dkSayi, dkBit; float topuz = -1, dkBitT = -9;
         // Hız göstergesi: ince ray, vuruşun hedef bölgesi limon; topuz parmağın (gösterirken öğretmenin, kaydırırken senin) hızı.
-        void DersHiz(Match M, Vurus v, float bx, float y, float bw, bool sonuc)
+        void DersHiz(Match M, Vurus v, float bx, float y, float bw, float sh, bool sonuc)
         {
-            var sinir = Rehber.HizSinir(v); var ar = Rehber.HizAralik(v); float h = 8 * u, mx = Match.OGR_MAX, b0 = 0, b = Mathf.Max(1, fu / u); var st = Stil(tiny, Mathf.RoundToInt(12 * fu), FontStyle.Bold);
+            // Hedefin adı rayın sağında: üç ad ayrı satır tutmasın, kart kısa kalsın ve rakibin başı görünsün. Yer en uzun ada göre, ders içinde kıpırdamaz.
+            var ar = Rehber.HizAralik(v); float h = 8 * u, mx = Match.OGR_MAX; var st = Stil(leftB, Mathf.RoundToInt(12 * fu)); if (hizDil != L.Dil || hizFu != fu) { hizDil = L.Dil; hizFu = fu; hizW = 0; foreach (var s in HIZ_AD) hizW = Mathf.Max(hizW, st.CalcSize(Ic(L.T(s))).x + 2); }
+            float lw = Mathf.Min(hizW, bw * .4f), tam = bw; bw -= lw + 12 * u; float hd = (ar[0] + Mathf.Min(ar[1], mx)) / 2; int no = 0; var sinir = Rehber.HizSinir(v); while (no < sinir.Length && hd > sinir[no]) no++; string ad = L.T(HIZ_AD[sinir.Length == 1 && no == 1 ? 2 : no]);
+            float ly = st.CalcSize(Ic(ad)).y; GUI.color = DERS_LIMON; Etk(new Rect(bx + tam - lw, y + (sh - ly) / 2, lw, ly), ad, Sigdir(st, ad, lw)); GUI.color = Color.white; y += (sh - h) / 2;
             Boya(new Rect(bx, y, bw, h), dersBant, new Color(1, 1, 1, .18f)); float a0 = bx + bw * ar[0] / mx, a1 = bx + bw * Mathf.Min(ar[1], mx) / mx; Boya(new Rect(a0, y, a1 - a0, h), dersBant, DERS_LIMON);
-            for (int i = 0; i <= sinir.Length; i++)
-            {
-                float b1 = i < sinir.Length ? sinir[i] : mx, orta = (b0 + b1) / 2; string ad = L.T(sinir.Length == 1 ? (i == 0 ? "Yavaş" : "Hızlı") : i == 0 ? "Yavaş" : i == 1 ? "Orta" : "Hızlı"); var zr = new Rect(bx + bw * b0 / mx, y + h + 1 * u, bw * (b1 - b0) / mx, 16 * u * b);
-                float hd = (ar[0] + Mathf.Min(ar[1], mx)) / 2; GUI.color = orta > ar[0] && orta < ar[1] || hd > b0 && hd < b1 ? DERS_LIMON : DERS_SOLUK; GUI.Label(zr, ad, Sigdir(st, ad, zr.width - 2)); GUI.color = Color.white; b0 = b1;
-            }
             float igne = -1; string tip; float sp;
             if (M.ogr.asama == 0) { var G = M.gosteri; if (G.Acik && !v.split && G.iz.Sure > 100) { float ms = (G.T - G.once) * 1000; if (ms > G.iz.bekle && ms < G.iz.Sure + 700) { if (dkIz != G.iz) { dkIz = G.iz; dkIzHiz = Rehber.Girdi(G.iz, 40).speed / M.hizK; } igne = dkIzHiz; } } }
             else if (root.Parmak) { root.CanliOkuma(out tip, out sp); if (sp > .05f) igne = sp; } else if (sonuc) igne = dkSp;
