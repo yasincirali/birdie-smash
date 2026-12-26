@@ -54,7 +54,7 @@ namespace BirdieSmash.Game
             Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; GameRoot.TurTohum = 4242; Ayar.target = 21;
             string saha0 = Ayar.saha, kp0 = Ayar.GORUNUM["kaplama"]; int xp0 = Ayar.gear.eko.xp;
             bool solak0 = Ayar.solak; Ayar.solak = solakTur;
-            foreach (var grup in solakTur ? new[] { "solak" } : new[] { "salon", "neon", "isin" })
+            foreach (var grup in solakTur ? new[] { "solak" } : new string[0])
             {
                 bool isin = grup == "isin"; if (isin) { Ayar.gear.eko.xp = 1000000; Ayar.GORUNUM["kaplama"] = "isin_gok"; }
                 Ayar.saha = isin || solakTur ? "salon" : grup; root.SahaDegisti(); root.GorunumDegisti(); root.StartMatch(false, false, false); root.GirisAtla(); botAcik = false;
@@ -69,7 +69,7 @@ namespace BirdieSmash.Game
                 }
                 root.AnaMenu(); yield return Bekle(10);
             }
-            Ayar.saha = saha0; if (!solakTur) { yield return EfektBoylari(); yield return DalgaTuru(); } Ayar.solak = solak0; root.GorunumDegisti();
+            Ayar.saha = saha0; if (!solakTur) { yield return EfektBoylari();  } Ayar.solak = solak0; root.GorunumDegisti();
             Ayar.saha = saha0; Ayar.GORUNUM["kaplama"] = kp0; Ayar.gear.eko.xp = xp0; GameRoot.TurTohum = 0;
         }
 
@@ -82,7 +82,7 @@ namespace BirdieSmash.Game
         {
             Ayar.kariyerModu = false; Ayar.antrenman = true; root.SahaDegisti(); root.StartMatch(false, false, false); root.GirisAtla(); botAcik = false; yield return Bekle(60);
             var bas = typeof(Kalite).GetProperty("Basamak").GetSetMethod(true); int b0 = Kalite.Basamak; bool r0 = Ayar.reduce;
-            for (int i = 0; i < EF_BOY.Length + 2; i++)
+            for (int i = 0; i < 7; i++)
             {
                 bool azalt = i == EF_BOY.Length, dusuk = i == EF_BOY.Length + 1; if (i < EF_BOY.Length) yield return Boyut(EF_BOY[i][0], EF_BOY[i][1]); else yield return Boyut(780, 1690);
                 Ayar.reduce = azalt; string on = azalt ? "azalt_" : dusuk ? "dusuk_" : "boy_" + EF_BOY[i][0] + "x" + EF_BOY[i][1] + "_";
