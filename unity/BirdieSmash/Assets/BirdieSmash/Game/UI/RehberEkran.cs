@@ -42,7 +42,7 @@ namespace BirdieSmash.Game
             float ph = doc.rootVisualElement.layout.height; if (float.IsNaN(ph) || ph < 100) ph = 700; sh.style.height = Mathf.Clamp(Mathf.Round(ph * (K > 1.35f ? .22f : .275f)), 140, 400);
             rehberResim = new Image { scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; rehberResim.AddToClassList("tam"); sh.Add(rehberResim);
             rehberParmak = new VisualElement { pickingMode = PickingMode.Ignore }; rehberParmak.AddToClassList("tam"); rehberParmak.generateVisualContent += RehberParmakCiz; sh.Add(rehberParmak);
-            rehberEl = new Image { image = Hud.ElDoku(), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; rehberEl.AddToClassList("rehber-el"); rehberEl.style.display = DisplayStyle.None; sh.Add(rehberEl);
+            rehberEl = new Image { image = Hud.ElDoku(), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; rehberEl.AddToClassList("rehber-el"); rehberEl.style.opacity = 0; rehberElOp = 0; sh.Add(rehberEl);
             sh.Add(RehberOk(-1)); sh.Add(RehberOk(1));
             rehberSv = Kaydirma(p); rehberSv.AddToClassList("govde-kaydir"); rehberIc = rehberSv.contentContainer; rehberIc.AddToClassList("sekme-icerik");
             RehberYaz();
@@ -226,11 +226,13 @@ namespace BirdieSmash.Game
         {
             // El yalnız yaklaşırken ve basılı tutarken görünür, hareket başlayınca .12 sn'de solar: vuruşun kendisini (top, raket, baş) örtmesin;
             // hareketi noktanın ve kuyruğun kendisi gösterir.
-            float op = ciz ? Mathf.Clamp01((rehberMs + 420) / 200) * (1 - Mathf.Clamp01((rehberMs - rehberIz.bekle - 20) / 120)) : 0; var d = op > .01f ? DisplayStyle.Flex : DisplayStyle.None;
-            if (rehberEl.style.display != d) rehberEl.style.display = d; if (op <= .01f) return;
-            float bas = Mathf.Clamp01((rehberMs + 160) / 160), e = Mathf.Clamp(h * .22f, 40, 72) * Mathf.Lerp(1.12f, 1, bas); var t = RehberNokta(RehberYer(), RehberOlcek(h)); bool sol = root.Sahne != null && root.Sahne.M.me.el < 0;
-            rehberEl.style.opacity = op; rehberEl.style.width = e; rehberEl.style.height = e; rehberEl.style.scale = new Scale(new Vector3(sol ? -1 : 1, 1, 1)); rehberEl.style.translate = new Translate(t.x - e * (sol ? .64f : .36f), t.y - e * .10f + (1 - bas) * 8, 0);
+            // Yalnız dönüşüm ve saydamlık yazılır: genişlik/display her karede sayfayı yeniden yerleştirirdi (docs/performans.md, duran sayfa).
+            float op = ciz ? Mathf.Clamp01((rehberMs + 420) / 200) * (1 - Mathf.Clamp01((rehberMs - rehberIz.bekle - 20) / 120)) : 0;
+            if (op <= .01f) { if (rehberElOp > 0) { rehberElOp = 0; rehberEl.style.opacity = 0; } return; }
+            float bas = Mathf.Clamp01((rehberMs + 160) / 160), b = Mathf.Clamp(h * .22f, 40, 72) / REHBER_EL, e = REHBER_EL * b * Mathf.Lerp(1.12f, 1, bas); var t = RehberNokta(RehberYer(), RehberOlcek(h)); bool sol = root.Sahne != null && root.Sahne.M.me.el < 0;
+            rehberElOp = op; rehberEl.style.opacity = op; float s = e / REHBER_EL; rehberEl.style.scale = new Scale(new Vector3(sol ? -s : s, s, 1)); rehberEl.style.translate = new Translate(t.x + e * (sol ? .36f : -.36f), t.y - e * .10f + (1 - bas) * 8, 0);
         }
+        const float REHBER_EL = 72; float rehberElOp;
         void RehberParmakCiz(MeshGenerationContext mgc)
         {
             if (!rehberCiz || rehberIz == null || rehberIz.n < 2) return; float h = rehberParmak.contentRect.height, k = RehberOlcek(h); var p = mgc.painter2D; p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round; var z = rehberIz; int n = z.n, i0 = 0; while (i0 < n - 1 && z.t[i0 + 1] <= z.bekle) i0++;
