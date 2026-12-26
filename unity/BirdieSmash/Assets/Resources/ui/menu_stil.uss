@@ -2194,7 +2194,8 @@
 .rehber-sahne { margin: 4px 16px 0 16px; border-radius: 16px; overflow: hidden; background-color: var(--ust); border-width: 1px; border-color: var(--cam-kenar); flex-shrink: 0; align-self: stretch; }
 .genis .rehber-sahne { max-width: 568px; width: 100%; align-self: center; margin-left: 0; margin-right: 0; }
 .rehber-el { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; }
-.rehber-ad { position: absolute; left: 8px; top: 8px; max-width: 80%; padding: 4px 10px; border-radius: 10px; background-color: rgba(9, 31, 74, 0.82); color: var(--tx); -unity-font-definition: resource("fonts/Nunito-ExtraBold"); white-space: normal; }
+.koz-set-kaydir.rehber-bolum { margin: 4px 16px 0 16px; }
+.genis .koz-set-kaydir.rehber-bolum { max-width: 568px; width: 100%; align-self: center; margin-left: 0; margin-right: 0; }
 .rehber-ok.ikon-dugme { position: absolute; bottom: 8px; }
 .rehber-ok--sol { left: 8px; }
 .rehber-ok--sag { right: 8px; }

@@ -13,8 +13,8 @@ namespace BirdieSmash.Game
 {
     public partial class UiKok
     {
-        string rehberSec, rehberGrup, rehberBiten; VisualElement rehberSahne, rehberParmak, rehberIc, rehberKart; Image rehberResim, rehberEl; Label rehberAd; ScrollView rehberSv;
-        Rehber.Iz rehberIz; float rehberMs; Vector2 rehberM; float rehberEgim; bool rehberCiz, rehberTemiz = true; Match rehberMac; bool rehberTut;
+        string rehberSec, rehberGrup, rehberBiten; VisualElement rehberSahne, rehberParmak, rehberIc; Image rehberResim, rehberEl; ScrollView rehberSv, rehberBolumSv; readonly VisualElement[] rehberCip = new VisualElement[Rehber.GRUP.Length];
+        Rehber.Iz rehberIz; float rehberMs; Vector2 rehberM; float rehberEgim; bool rehberCiz, rehberBosluk, rehberTemiz = true; Match rehberMac; bool rehberTut;
 
         public string RehberSecili { get { return rehberSec; } }
         public void RehberSecTur(string id) { RehberSec(id, false); }   // ekran turu
@@ -29,13 +29,20 @@ namespace BirdieSmash.Game
         {
             SayfaBasi(p, "Nasıl oynanır");
             if (Rehber.Bul(rehberSec) == null) { var ilk = RehberSiradaki(null); rehberSec = ilk != null ? ilk.id : Rehber.LISTE[0].id; rehberGrup = Rehber.Bul(rehberSec).grup; }
+            // Bölüm şeridi: altı bölüm tek dokunuş; seçili bölüm sahnedeki vuruşunki. Dokununca o bölümün ilk öğrenilmemiş vuruşu.
+            var bs = new ScrollView(ScrollViewMode.Horizontal); bs.AddToClassList("koz-set-kaydir"); bs.AddToClassList("rehber-bolum"); bs.horizontalScrollerVisibility = ScrollerVisibility.Hidden; bs.verticalScrollerVisibility = ScrollerVisibility.Hidden; p.Add(bs); rehberBolumSv = bs;
+            var br = Satir("koz-set"); bs.Add(br);
+            for (int i = 0; i < rehberCip.Length; i++)
+            {
+                string gid = Rehber.GRUP[i].id; var cp = Cip(L.T(Rehber.GRUP[i].ad), false, () => { var l = Rehber.Gruptan(gid); Vurus ilk = l[0]; foreach (var x in l) if (!GameRoot.Ogrenilen.Contains(x.id)) { ilk = x; break; } RehberSec(ilk.id, true); });
+                var eb = cp.userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; br.Add(cp); rehberCip[i] = cp;
+            }
             var sh = new VisualElement(); sh.AddToClassList("rehber-sahne"); p.Add(sh); rehberSahne = sh; rehberMac = null; rehberCiz = false;
             // Boy ekranın payı: kısa telefonda da kartın adı ve düğmesi sahnenin altında görünür kalsın; büyük yazıda sahne küçülür.
-            float ph = doc.rootVisualElement.layout.height; if (float.IsNaN(ph) || ph < 100) ph = 700; sh.style.height = Mathf.Clamp(Mathf.Round(ph * (K > 1.35f ? .24f : .30f)), 150, 400);
+            float ph = doc.rootVisualElement.layout.height; if (float.IsNaN(ph) || ph < 100) ph = 700; sh.style.height = Mathf.Clamp(Mathf.Round(ph * (K > 1.35f ? .22f : .275f)), 140, 400);
             rehberResim = new Image { scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; rehberResim.AddToClassList("tam"); sh.Add(rehberResim);
             rehberParmak = new VisualElement { pickingMode = PickingMode.Ignore }; rehberParmak.AddToClassList("tam"); rehberParmak.generateVisualContent += RehberParmakCiz; sh.Add(rehberParmak);
             rehberEl = new Image { image = Hud.ElDoku(), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; rehberEl.AddToClassList("rehber-el"); rehberEl.style.display = DisplayStyle.None; sh.Add(rehberEl);
-            rehberAd = Yazi("", 16, "rehber-ad"); sh.Add(rehberAd);
             sh.Add(RehberOk(-1)); sh.Add(RehberOk(1));
             rehberSv = Kaydirma(p); rehberSv.AddToClassList("govde-kaydir"); rehberIc = rehberSv.contentContainer; rehberIc.AddToClassList("sekme-icerik");
             RehberYaz();
@@ -65,7 +72,8 @@ namespace BirdieSmash.Game
         void RehberYaz()
         {
             var c = rehberIc; c.Clear(); var v = Rehber.Bul(rehberSec); var bilinen = GameRoot.Ogrenilen; bool ogrendi = bilinen.Contains(v.id); string ad = L.T(v.ad), nasil = L.T(v.nasil), zaman = L.T(v.zaman);
-            rehberAd.text = ad; Erisim.Etiket(rehberSahne, L.T("Canlı gösterim") + ": " + ad + ". " + nasil, "metin");
+            for (int i = 0; i < rehberCip.Length; i++) { bool on = Rehber.GRUP[i].id == v.grup; CipDurum(rehberCip[i], on); if (on) { var cs = rehberCip[i]; rehberBolumSv.schedule.Execute(() => { if (cs.panel != null) rehberBolumSv.ScrollTo(cs); }).StartingIn(30); } }
+            Erisim.Etiket(rehberSahne, L.T("Canlı gösterim") + ": " + ad + ". " + nasil, "metin");
             bool birincil = true;
             // Bölüm bitti: tek satır sonuç ve sıradaki bölüm (ekranın tek sarısı bu olur).
             if (rehberBiten != null && Rehber.Grup(rehberBiten) != null)
@@ -76,7 +84,7 @@ namespace BirdieSmash.Game
                 if (sira != null) { string sid = sira.id; bk.Add(Dugme(L.T("Sıradaki ders"), () => root.DersOyna(sid), "dugme--birincil", L.T(sira.ad))); birincil = false; }
                 else bk.Add(Yazi(L.T("Bütün vuruşları öğrendin."), 14));
             }
-            var k = Kart(); c.Add(k); rehberKart = k;
+            var k = Kart(); c.Add(k);
             var ust = Satir("rehber-ust"); k.Add(ust); var bas = Yazi(ad, 24, "kalin"); bas.AddToClassList("rehber-baslik"); SozcukSigdir(bas); Erisim.Etiket(bas, ad, "baslik"); ust.Add(bas);
             if (ogrendi) { var t = IkonYazi(true, L.T("Öğrendin"), 12, "durum-gecti", LIMON); t.style.flexShrink = 0; ust.Add(t); Erisim.Etiket(t, L.T("Öğrendin"), "metin"); }
             var ny = Yazi(nasil, 16); ny.style.whiteSpace = WhiteSpace.Normal; Erisim.Etiket(ny, nasil, "metin"); k.Add(ny);
@@ -201,11 +209,11 @@ namespace BirdieSmash.Game
             {
                 bool dok = v.split && G.jest == "dokun"; if (!G.vurdu || !rehberTut)
                 {
-                    Vector3 d = dok ? Kit.W(M.op.x, M.op.y, 1.1f) : v.servis != null ? Kit.W(M.me.x, M.me.y - .6f, .9f) : M.s != null ? Kit.W(M.s.x, M.s.y, M.s.z) : Kit.W(M.me.x, M.me.y, 1.5f);
+                    Vector3 d = dok ? Kit.W(M.op.x, M.op.y, 1.1f) : v.servis != null ? Kit.W(M.me.x + M.me.el * .95f, M.me.y, 1.25f) : M.s != null ? Kit.W(M.s.x, M.s.y, M.s.z) : Kit.W(M.me.x, M.me.y, 1.5f);
                     var vp = S.kam.WorldToViewportPoint(d); rehberTut = vp.z > 0; rehberM = new Vector2(vp.x * w, (1 - vp.y) * h); rehberEgim = 0;
                     if (v.capraz && M.s != null) { float k = M.DersYon(); var a = root.cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, 0)); var b = root.cam.WorldToScreenPoint(Kit.W(M.s.x + k * .6f, M.s.y - .6f, 0));   /* eğim maç kamerasından: maçta parmağın eğileceği kadar */ if (a.z > 0 && b.z > 0) rehberEgim = Mathf.Clamp(Mathf.Atan2(b.x - a.x, Mathf.Max(1, b.y - a.y)) * Mathf.Rad2Deg, -62, 62); }
                 }
-                rehberIz = G.iz; rehberMs = (G.T - G.once) * 1000; ciz = rehberTut;
+                rehberIz = G.iz; rehberBosluk = v.servis == null; rehberMs = (G.T - G.once) * 1000; ciz = rehberTut;
             }
             else rehberTut = false;
             rehberCiz = ciz; if (ciz || !rehberTemiz) { rehberParmak.MarkDirtyRepaint(); rehberTemiz = !ciz; }
@@ -216,9 +224,11 @@ namespace BirdieSmash.Game
         int RehberYer() { int p = 0; for (int i = 0; i < rehberIz.n; i++) if (rehberIz.t[i] <= rehberMs) p = i; return p; }
         void RehberElYaz(bool ciz, float h)
         {
-            float kalk = ciz ? Mathf.Clamp01((rehberMs - rehberIz.Sure) / 220) : 1, op = ciz ? Mathf.Clamp01((rehberMs + 420) / 200) * (1 - kalk) : 0; var d = op > .01f ? DisplayStyle.Flex : DisplayStyle.None;
+            // El yalnız yaklaşırken ve basılı tutarken görünür, hareket başlayınca .12 sn'de solar: vuruşun kendisini (top, raket, baş) örtmesin;
+            // hareketi noktanın ve kuyruğun kendisi gösterir.
+            float op = ciz ? Mathf.Clamp01((rehberMs + 420) / 200) * (1 - Mathf.Clamp01((rehberMs - rehberIz.bekle - 20) / 120)) : 0; var d = op > .01f ? DisplayStyle.Flex : DisplayStyle.None;
             if (rehberEl.style.display != d) rehberEl.style.display = d; if (op <= .01f) return;
-            float bas = Mathf.Clamp01((rehberMs + 160) / 160), e = Mathf.Clamp(h * .24f, 44, 84) * Mathf.Lerp(1.12f, 1, bas); var t = RehberNokta(RehberYer(), RehberOlcek(h)); bool sol = root.Sahne != null && root.Sahne.M.me.el < 0;
+            float bas = Mathf.Clamp01((rehberMs + 160) / 160), e = Mathf.Clamp(h * .22f, 40, 72) * Mathf.Lerp(1.12f, 1, bas); var t = RehberNokta(RehberYer(), RehberOlcek(h)); bool sol = root.Sahne != null && root.Sahne.M.me.el < 0;
             rehberEl.style.opacity = op; rehberEl.style.width = e; rehberEl.style.height = e; rehberEl.style.scale = new Scale(new Vector3(sol ? -1 : 1, 1, 1)); rehberEl.style.translate = new Translate(t.x - e * (sol ? .64f : .36f), t.y - e * .10f + (1 - bas) * 8, 0);
         }
         void RehberParmakCiz(MeshGenerationContext mgc)
@@ -229,7 +239,7 @@ namespace BirdieSmash.Game
             {
                 for (int g = 0; g < 2; g++)
                 {
-                    p.strokeColor = g == 0 ? new Color(.05f, .08f, .16f, .4f * al) : new Color(1, 1, 1, .8f * al); p.lineWidth = g == 0 ? 7 : 4; p.BeginPath(); p.MoveTo(RehberNokta(i0, k)); for (int i = i0 + 1; i < n; i++) p.LineTo(RehberNokta(i, k)); p.Stroke();
+                    p.strokeColor = g == 0 ? new Color(.05f, .08f, .16f, .4f * al) : new Color(1, 1, 1, .8f * al); p.lineWidth = g == 0 ? 7 : 4; p.BeginPath(); bool cizik = false; for (int i = i0; i < n; i++) { if (rehberBosluk && z.x[i] * z.x[i] + z.y[i] * z.y[i] < 324) { cizik = false; continue; } var np = RehberNokta(i, k); if (cizik) p.LineTo(np); else { p.MoveTo(np); cizik = true; } } p.Stroke();   // topun çevresi açık kalır
                     var q = RehberNokta(n - 1, k); var d = (q - RehberNokta(Mathf.Max(i0, n - 4), k)).normalized; float a = Mathf.Atan2(d.y, d.x), b = 13; p.BeginPath(); p.MoveTo(q - new Vector2(Mathf.Cos(a - .65f), Mathf.Sin(a - .65f)) * b); p.LineTo(q); p.LineTo(q - new Vector2(Mathf.Cos(a + .65f), Mathf.Sin(a + .65f)) * b); p.Stroke();
                 }
             }
@@ -237,7 +247,7 @@ namespace BirdieSmash.Game
             if (rehberMs < -160 || rehberMs > z.Sure + 420) return; var t = RehberNokta(yer, k);
             if (z.bekle > 0 && rehberMs > 0 && rehberMs < z.bekle + 30) { p.strokeColor = Color.white; p.lineWidth = 3; p.BeginPath(); p.Arc(t, 18, -90, -90 + 360 * Mathf.Clamp01(rehberMs / z.bekle)); p.Stroke(); }
             if (z.Sure < 100 && rehberMs > 0) { float o = Mathf.Clamp01(rehberMs / 420); p.strokeColor = new Color(LIMON.r, LIMON.g, LIMON.b, 1 - o); p.lineWidth = 3; p.BeginPath(); p.Arc(t, 10 + 26 * o, 0, 360); p.Stroke(); }
-            if (rehberMs <= z.Sure) { p.fillColor = new Color(LIMON.r, LIMON.g, LIMON.b, .7f); p.BeginPath(); p.Arc(t, 9, 0, 360); p.Fill(); }
+            if (rehberMs <= z.Sure) { p.fillColor = new Color(LIMON.r, LIMON.g, LIMON.b, .7f); p.BeginPath(); p.Arc(t, 7, 0, 360); p.Fill(); }
         }
 
         // ---- Antrenman'daki bölümler ----

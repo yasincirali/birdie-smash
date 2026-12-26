@@ -53,7 +53,7 @@ namespace BirdieSmash.Game
         // Yolun merkezi (parmağın topu kestiği yer): top, serviste oyuncunun önü, split'te rakip.
         bool DersMerkez(Match M, Vurus v, bool split, out Vector2 m)
         {
-            Vector3 w = split ? Kit.W(M.op.x, M.op.y, 1.1f) : v.servis != null ? Kit.W(M.me.x, M.me.y - .6f, .9f) : M.s != null ? Kit.W(M.s.x, M.s.y, M.s.z) : Vector3.zero;
+            Vector3 w = split ? Kit.W(M.op.x, M.op.y, 1.1f) : v.servis != null ? Kit.W(M.me.x + M.me.el * .95f, M.me.y, 1.25f) : M.s != null ? Kit.W(M.s.x, M.s.y, M.s.z) : Vector3.zero;
             var sp = root.cam.WorldToScreenPoint(w); m = new Vector2(sp.x, H - sp.y); return sp.z > 0;
         }
         // Çapraz vuruşta izin ekrandaki eğimi: vuruşun kort yönü zeminden ekrana (GameRoot.Yonlu'nun tersi), yani çizilen yön aynen
@@ -73,7 +73,7 @@ namespace BirdieSmash.Game
             if (yolVar && n - i0 > 2)
             {
                 var k0 = new Color(.05f, .08f, .16f, .38f * alfa); var c0 = new Color(1, 1, 1, .62f * alfa); int ad = Mathf.Max(1, (n - i0) / 12);
-                for (int g = 0; g < 2; g++) { var on = m + Don(z.x[i0], z.y[i0], cs, sn) * K; for (int i = i0 + ad; ; i += ad) { int j = Mathf.Min(i, n - 1); var q = m + Don(z.x[j], z.y[j], cs, sn) * K; Cizgi(on, q, (g == 0 ? 10 : 6) * K, g == 0 ? k0 : c0); float r = (g == 0 ? 5 : 3) * K; Tex(new Rect(q.x - r, q.y - r, 2 * r, 2 * r), disk, g == 0 ? k0 : c0); on = q; if (j == n - 1) break; } }
+                for (int g = 0; g < 2; g++) { var on = m + Don(z.x[i0], z.y[i0], cs, sn) * K; for (int i = i0 + ad; ; i += ad) { int j = Mathf.Min(i, n - 1); var q = m + Don(z.x[j], z.y[j], cs, sn) * K; if (z.x[j] * z.x[j] + z.y[j] * z.y[j] < 256 && j < n - 1) { on = q; continue; } if ((on - m).sqrMagnitude < 256 * K * K) on = m + (q - m).normalized * 16 * K; Cizgi(on, q, (g == 0 ? 10 : 6) * K, g == 0 ? k0 : c0); float r = (g == 0 ? 5 : 3) * K; Tex(new Rect(q.x - r, q.y - r, 2 * r, 2 * r), disk, g == 0 ? k0 : c0); on = q; if (j == n - 1) break; } }
                 var u0 = m + Don(z.x[n - 3], z.y[n - 3], cs, sn) * K; var u1 = m + Don(z.x[n - 1], z.y[n - 1], cs, sn) * K; var dir = (u1 - u0).normalized; if (dir.sqrMagnitude > .1f) Ok(u1, u1 + dir * 9 * K, new Color(1, 1, 1, .9f * alfa), true);
             }
             if (ms < -9000) return;
@@ -82,10 +82,11 @@ namespace BirdieSmash.Game
             for (int i = Mathf.Max(1, i0); i <= p; i++) { float yas = (ms - z.t[i]) / 400f; if (yas >= 1) continue; var a = m + Don(z.x[i - 1], z.y[i - 1], cs, sn) * K; var b = m + Don(z.x[i], z.y[i], cs, sn) * K; Cizgi(a, b, (3 + 11 * (1 - yas)) * K, new Color(DERS_LIMON.r, DERS_LIMON.g, DERS_LIMON.b, (1 - yas) * .85f * alfa)); }
             // parmak: yaklaşırken büyük ve soluk, basınca küçülür ve halka verir, kalkınca söner
             float bas = Mathf.Clamp01((ms + 160) / 160), kalk = Mathf.Clamp01((ms - son) / 220); float ga = alfa * Mathf.Clamp01((ms + 420) / 200) * (1 - kalk); if (ga <= .01f) return;
-            var t = m + Don(z.x[p], z.y[p], cs, sn) * K; float hr = 15 * K * Mathf.Lerp(1.5f, 1, bas);
+            var t = m + Don(z.x[p], z.y[p], cs, sn) * K; float hr = 11 * K * Mathf.Lerp(1.8f, 1, bas);
             if (z.bekle > 0 && ms > 0 && ms < z.bekle + 30) { float w = Mathf.Clamp01(ms / z.bekle), R = 26 * K; Tex(new Rect(t.x - R, t.y - R, 2 * R, 2 * R), ringK, new Color(1, 1, 1, .5f * ga)); float R2 = R * w; Tex(new Rect(t.x - R2, t.y - R2, 2 * R2, 2 * R2), disk, new Color(DERS_GOK.r, DERS_GOK.g, DERS_GOK.b, .45f * ga)); }
             Tex(new Rect(t.x - hr, t.y - hr, 2 * hr, 2 * hr), disk, new Color(DERS_LIMON.r, DERS_LIMON.g, DERS_LIMON.b, .55f * ga)); Tex(new Rect(t.x - hr, t.y - hr, 2 * hr, 2 * hr), ringK, new Color(1, 1, 1, .95f * ga));
-            float e = 74 * K * Mathf.Lerp(1.12f, 1, bas), sol = root.match != null && root.match.me.el < 0 ? -1 : 1;   // solak oyuncuda el de aynalı
+            ga *= 1 - Mathf.Clamp01((ms - z.bekle - 20) / 120); if (ga <= .01f) return;   // el hareket başlayınca solar: topu ve vuruşu örtmesin, hareketi nokta ve kuyruk gösterir
+            float e = 66 * K * Mathf.Lerp(1.12f, 1, bas), sol = root.match != null && root.match.me.el < 0 ? -1 : 1;   // solak oyuncuda el de aynalı
             var er = new Rect(t.x - e * (sol > 0 ? .36f : .64f), t.y - e * .10f + (1 - bas) * 10 * K, e, e); var gc = GUI.color; GUI.color = new Color(1, 1, 1, ga); GUI.DrawTextureWithTexCoords(er, ElDoku(), sol > 0 ? new Rect(0, 0, 1, 1) : new Rect(1, 0, -1, 1)); GUI.color = gc;
         }
 
