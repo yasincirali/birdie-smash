@@ -66,7 +66,7 @@ namespace BirdieSmash.Game
         }
         IEnumerator OgHep(UiKok ui)
         {
-            yield return OgBoy(5); foreach (var v in Rehber.LISTE) { root.ui.RehberAc(v.id, null); yield return OgParmak(); yield return OgSayfa(ui, "oh_" + v.grup + "_" + v.id); }
+            yield return OgBoy(5); foreach (var v in Rehber.LISTE) { root.ui.RehberAc(v.id, null); yield return OgParmak(); yield return OgSayfa(ui, "oh_" + v.grup + "_" + v.id); if (v.id == "h_arkadan" || v.id == "rth" || v.id == "bh_smac") for (int f = 0; f < 10; f++) { yield return Bekle(2); yield return Cek("oh_ag_" + v.id + "_" + f); } }
             Ayar.solak = true; root.GorunumDegisti(); root.AnaMenu(); foreach (var id in new[] { "slice", "capraz_drop", "smac", "bh_clear", "h_cevirme", "h_arkadan" }) { ui.RehberAc(id, null); root.SahneKapat(); yield return OgParmak(); yield return OgSayfa(ui, "oh_solak_" + id); } Ayar.solak = false; root.GorunumDegisti();
         }
         IEnumerator OgKare(string ad)

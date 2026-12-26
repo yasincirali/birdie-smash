@@ -183,7 +183,7 @@ namespace BirdieSmash.Core
         void OgrIlerle(OgrAdim a, bool tamam = true)
         {
             ogr.dur = false; ogr.i++; ogr.n = 0; ogr.miss = 0; ogr.asama = 0; ogr.son = null; ogr.sonSp = -1; if (a.bilgi == "nefes") me.nefes = 1;
-            if (tamam) { Say(null, "ogr", Court.MID, Court.NET + 2, 1, "Tamam: " + a.bas, 3); Emit(Ev.Gorev, "ogr", "tamam"); }
+            if (tamam) { Say(null, "ogr", Court.MID, Court.NET + (a.v != null ? -.2f : 2), 1, "Tamam: " + a.bas, 3); Emit(Ev.Gorev, "ogr", "tamam"); }
             if (tamam && a.v != null) ogr.ogrenilen.Add(a.v.id);
             var b = OgrA();
             if (b == null) ogr.bitisT = 1.4f;

@@ -73,7 +73,7 @@ namespace BirdieSmash.Game
             if (yolVar && n - i0 > 2)
             {
                 var k0 = new Color(.05f, .08f, .16f, .38f * alfa); var c0 = new Color(1, 1, 1, .62f * alfa); int ad = Mathf.Max(1, (n - i0) / 12);
-                for (int g = 0; g < 2; g++) { var on = m + Don(z.x[i0], z.y[i0], cs, sn) * K; for (int i = i0 + ad; ; i += ad) { int j = Mathf.Min(i, n - 1); var q = m + Don(z.x[j], z.y[j], cs, sn) * K; if (z.x[j] * z.x[j] + z.y[j] * z.y[j] < 256 && j < n - 1) { on = q; continue; } if ((on - m).sqrMagnitude < 256 * K * K) on = m + (q - m).normalized * 16 * K; Cizgi(on, q, (g == 0 ? 10 : 6) * K, g == 0 ? k0 : c0); float r = (g == 0 ? 5 : 3) * K; Tex(new Rect(q.x - r, q.y - r, 2 * r, 2 * r), disk, g == 0 ? k0 : c0); on = q; if (j == n - 1) break; } }
+                for (int g = 0; g < 2; g++) { var on = m + Don(z.x[i0], z.y[i0], cs, sn) * K; for (int i = i0 + ad; ; i += ad) { int j = Mathf.Min(i, n - 1); var q = m + Don(z.x[j], z.y[j], cs, sn) * K; if (z.x[j] * z.x[j] + z.y[j] * z.y[j] < 256 && j < n - 1) { on = q; continue; } if ((on - m).sqrMagnitude < 256 * K * K) on = m + (q - m).normalized * 16 * K; Cizgi(on, q, (g == 0 ? 10 : 6) * K, g == 0 ? k0 : c0); on = q; if (j == n - 1) break; } }
                 var u0 = m + Don(z.x[n - 3], z.y[n - 3], cs, sn) * K; var u1 = m + Don(z.x[n - 1], z.y[n - 1], cs, sn) * K; var dir = (u1 - u0).normalized; if (dir.sqrMagnitude > .1f) Ok(u1, u1 + dir * 9 * K, new Color(1, 1, 1, .9f * alfa), true);
             }
             if (ms < -9000) return;
@@ -144,7 +144,7 @@ namespace BirdieSmash.Game
             bool sonuc = o.asama > 0 && simdi - dkT < 2.6f;
             var bs = Stil(leftB, Mathf.RoundToInt(16 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(14 * fu)), TextAnchor.UpperLeft); var cs = Stil(leftB, Mathf.RoundToInt(12 * fu));
             string asama = L.T(ASAMA_AD[o.asama]); float aw = cs.CalcSize(Ic(asama)).x + 20 * u, bw = dkBolum != null ? cs.CalcSize(Ic(dkBolum)).x + 8 * u : 0;
-            string ikinci = sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; float h1 = 24 * u, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 24 * u : 0, h = 8 * u + h1 + h2 + hb + 10 * u;
+            string ikinci = sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; float h1 = 24 * u, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 30 * u : 0, h = 8 * u + h1 + h2 + hb + 10 * u;
             var r = new Rect(x, y, w, h); if (hudKutu == null) HudKutular(); Boya(r, hudKutu, new Color(1, 1, 1, .95f)); blocks.Add(r);
             if (sonuc) Fill(new Rect(x, y + 8 * u, 4 * u, h - 16 * u), dkOk ? DERS_LIMON : DERS_ALTIN);
             float yy = y + 8 * u;
@@ -175,7 +175,7 @@ namespace BirdieSmash.Game
             float igne = -1; string tip; float sp;
             if (M.ogr.asama == 0) { var G = M.gosteri; if (G.Acik && !v.split && G.iz.Sure > 100) { float ms = (G.T - G.once) * 1000; if (ms > G.iz.bekle && ms < G.iz.Sure + 450) { if (dkIz != G.iz) { dkIz = G.iz; dkIzHiz = Rehber.Girdi(G.iz, 40).speed / M.hizK; } igne = dkIzHiz; } } }
             else if (root.Parmak) { root.CanliOkuma(out tip, out sp); if (sp > .05f) igne = sp; } else if (sonuc) igne = dkSp;
-            if (igne >= 0) { float ix = bx + bw * Mathf.Min(igne, mx) / mx; Fill(new Rect(ix - 2.5f * u, y - 4 * u, 5 * u, h + 8 * u), A_CTA_MUREKKEP); Fill(new Rect(ix - 1.5f * u, y - 3 * u, 3 * u, h + 6 * u), Color.white); }
+            if (igne >= 0) { float ix = bx + bw * Mathf.Min(igne, mx) / mx; for (int i = 0; i < 6; i++) Fill(new Rect(ix - (i + .5f) * u, y + h + (1 + i) * u, (2 * i + 1) * u, 1 * u + .5f), Color.white); Fill(new Rect(ix - 1 * u, y + h - 3 * u, 2 * u, 4 * u), Color.white); }
         }
         // İlk açılışta sağdaki düğme bütün dersi geçer ("Maça geç"); menüdeki derste yalnız bu vuruşu, son vuruşta dersi bitirir.
         void DersDugme(Match M)
