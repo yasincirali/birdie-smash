@@ -134,12 +134,12 @@ namespace BirdieSmash.Game
         Rehber.Iz dokunIz;
 
         // ---- vuruş kartı ----
-        string dkAd, dkNasil, dkDil, dkBolum, dkSon, dkIpucu; Vurus dkV; int dkNo = -1, dkI = -1; float dkT = -9; bool dkOk; float dkSp = -1;
+        string dkAd, dkNasil, dkDil, dkBolum, dkSon, dkIpucu; Vurus dkV; int dkNo = -1, dkI = -1; float dkT = -9; bool dkOk; float dkSp = -1, dkIzHiz; Rehber.Iz dkIz;
         float DersKart(Match M, float y)
         {
             var o = M.ogr; var v = M.DersV; float w = ColW, x = ColX, iw = w - 24 * u, simdi = DersSaat;
             if (dkV != v || dkDil != L.Dil || dkI != o.i) { dkV = v; dkDil = L.Dil; dkI = o.i; dkAd = L.T(v.ad); dkNasil = L.T(v.nasil); int n = 0, k = 0; for (int i = 0; i < o.liste.Count; i++) if (o.liste[i].v != null) { n++; if (i <= o.i) k++; } dkBolum = n > 1 ? k + "/" + n : null; }
-            if (dkNo != M.dersNo) { dkNo = M.dersNo; if (M.dersSonuc != null && o.asama > 0) { dkT = simdi; dkOk = M.dersTuttu; dkSp = M.dersSonuc.tap || M.dersSonuc.tip == "block" ? -1 : M.dersSonuc.sp; dkSon = L.T(dkOk ? v.ad : Rehber.Cikan(M.dersSonuc)); dkIpucu = M.dersIpucu != null ? L.T(M.dersIpucu) : null; } }
+            if (dkNo != M.dersNo) { dkNo = M.dersNo; if (M.dersSonuc != null && o.asama > 0) { dkT = simdi; dkOk = M.dersTuttu; dkSp = M.dersSonuc.tap || M.dersSonuc.tip == "block" ? -1 : M.dersSonuc.sp; dkSon = (dkOk ? "✓ " : "✗ ") + L.T(dkOk ? v.ad : Rehber.Cikan(M.dersSonuc)); dkIpucu = M.dersIpucu != null ? L.T(M.dersIpucu) : null; } }
             bool sonuc = o.asama > 0 && simdi - dkT < 2.6f;
             var bs = Stil(leftB, Mathf.RoundToInt(16 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(14 * fu)), TextAnchor.UpperLeft); var cs = Stil(leftB, Mathf.RoundToInt(12 * fu));
             string asama = L.T(ASAMA_AD[o.asama]); float aw = cs.CalcSize(Ic(asama)).x + 20 * u, bw = dkBolum != null ? cs.CalcSize(Ic(dkBolum)).x + 8 * u : 0;
@@ -147,7 +147,7 @@ namespace BirdieSmash.Game
             var r = new Rect(x, y, w, h); if (hudKutu == null) HudKutular(); Boya(r, hudKutu, new Color(1, 1, 1, .95f)); blocks.Add(r);
             if (sonuc) Fill(new Rect(x, y + 8 * u, 4 * u, h - 16 * u), dkOk ? DERS_LIMON : DERS_ALTIN);
             float yy = y + 8 * u;
-            if (sonuc) SimgeliYaz(new Rect(x + 12 * u, yy, iw, h1), (dkOk ? "✓ " : "✗ ") + dkSon, Sigdir(bs, dkSon, iw - 26 * u), dkOk ? DERS_LIMON : DERS_ALTIN);
+            if (sonuc) SimgeliYaz(new Rect(x + 12 * u, yy, iw, h1), dkSon, Sigdir(bs, dkSon, iw - 26 * u), dkOk ? DERS_LIMON : DERS_ALTIN);
             else
             {
                 Etk(new Rect(x + 12 * u, yy, iw - aw - bw, h1), dkAd, Sigdir(bs, dkAd, iw - aw - bw - 6 * u));
@@ -172,7 +172,7 @@ namespace BirdieSmash.Game
                 GUI.color = orta > ar[0] && orta < ar[1] ? A_CTA_MUREKKEP : new Color(.84f, .89f, 1); GUI.Label(zr, ad, Sigdir(st, ad, zr.width - 2)); GUI.color = Color.white; b0 = b1;
             }
             float igne = -1; string tip; float sp;
-            if (M.ogr.asama == 0) { var G = M.gosteri; if (G.Acik && !v.split && G.iz.Sure > 100) { float ms = (G.T - G.once) * 1000; if (ms > G.iz.bekle && ms < G.iz.Sure + 450) igne = Rehber.Girdi(G.iz, 40).speed / M.hizK; } }
+            if (M.ogr.asama == 0) { var G = M.gosteri; if (G.Acik && !v.split && G.iz.Sure > 100) { float ms = (G.T - G.once) * 1000; if (ms > G.iz.bekle && ms < G.iz.Sure + 450) { if (dkIz != G.iz) { dkIz = G.iz; dkIzHiz = Rehber.Girdi(G.iz, 40).speed / M.hizK; } igne = dkIzHiz; } } }
             else if (root.Parmak) { root.CanliOkuma(out tip, out sp); if (sp > .05f) igne = sp; } else if (sonuc) igne = dkSp;
             if (igne >= 0) { float ix = bx + bw * Mathf.Min(igne, mx) / mx; Fill(new Rect(ix - 2.5f * u, y - 4 * u, 5 * u, h + 8 * u), A_CTA_MUREKKEP); Fill(new Rect(ix - 1.5f * u, y - 3 * u, 3 * u, h + 6 * u), Color.white); }
         }
