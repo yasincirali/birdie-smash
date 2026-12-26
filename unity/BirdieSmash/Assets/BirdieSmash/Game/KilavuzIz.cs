@@ -21,7 +21,7 @@ namespace BirdieSmash.Game
         readonly Mesh ag; readonly MeshRenderer ciz; static Texture2D doku;
         // şerit tamponu: nokta (referans pikseli, y aşağı), yarı en, renk
         readonly Vector2[] sp = new Vector2[96]; readonly float[] sw = new float[96]; readonly Color32[] sc = new Color32[96]; int sn;
-        Vector3 cp, r, u, ana; float D, s; bool sonBos = true;
+        Vector3 cp, r, u, ana; float D, s, kal = 1; bool sonBos = true;
 
         public KilavuzIz(Transform kok)
         {
@@ -42,9 +42,10 @@ namespace BirdieSmash.Game
         }
 
         // Kare başı: Bitir'e kadar eklenenler çizilir. merkez: yolun sıfır noktası (top); govde: oyuncunun yeri; olcek: referans pikselinin ekran
-        // yüksekliğine oranı (maçta 1/640).
-        public void Basla(Camera cam, Vector3 merkez, Vector3 govde, float olcek)
+        // yüksekliğine oranı (maçta 1/640); kalinlik: küçük sahnede çizgi okunur kalsın diye en çarpanı.
+        public void Basla(Camera cam, Vector3 merkez, Vector3 govde, float olcek, float kalinlik = 1)
         {
+            kal = kalinlik;
             var t = cam.transform; cp = t.position; r = t.right; u = t.up; var f = t.forward; float d = Mathf.Max(.1f, Vector3.Dot(merkez - cp, f)); govde.y = 1;
             ana = (merkez - cp) / d; D = Mathf.Max(d, Vector3.Dot(govde - cp, f) + GOVDE_ARKA); s = 2 * olcek / Mathf.Max(.01f, cam.projectionMatrix.m11); nv = ni = 0;
         }
@@ -60,7 +61,7 @@ namespace BirdieSmash.Game
             var d = ana + r * (x * s) - u * (y * s); var p = cp + d * D; if (p.y < ZEMIN && d.y < -.001f) p = cp + d * Mathf.Min(D, (ZEMIN - cp.y) / d.y); return p;
         }
         static Color32 Al(Color32 k, float a) { k.a = (byte)(Mathf.Clamp01(a) * 255); return k; }
-        void Ekle(Vector2 p, float w, Color32 k) { if (sn < sp.Length) { sp[sn] = p; sw[sn] = w; sc[sn++] = k; } }
+        void Ekle(Vector2 p, float w, Color32 k) { if (sn < sp.Length) { sp[sn] = p; sw[sn] = w * kal; sc[sn++] = k; } }
         void Serit()
         {
             if (sn > 1 && nv + sn * 2 <= EN_COK && ni + sn * 6 <= ix.Length)
@@ -77,13 +78,13 @@ namespace BirdieSmash.Game
         }
         void Disk(Vector2 p, float R, Color32 k)
         {
-            if (nv + 4 > EN_COK || ni + 6 > ix.Length) return; int b = nv;
+            if (nv + 4 > EN_COK || ni + 6 > ix.Length) return; int b = nv; R *= kal;
             for (int i = 0; i < 4; i++) { float x = i == 1 || i == 2 ? 1 : -1, y = i > 1 ? 1 : -1; v[nv] = P(p.x + x * R, p.y + y * R); uv[nv] = new Vector2(.75f + .24f * x, .5f + .48f * y); c[nv++] = k; }
             ix[ni++] = (ushort)b; ix[ni++] = (ushort)(b + 1); ix[ni++] = (ushort)(b + 2); ix[ni++] = (ushort)b; ix[ni++] = (ushort)(b + 2); ix[ni++] = (ushort)(b + 3);
         }
         void Halka(Vector2 p, float R, float w, float oran, Color32 k)
         {
-            const int N = 32; int n = Mathf.Max(2, Mathf.CeilToInt(N * oran)); for (int i = 0; i <= n; i++) { float a = -Mathf.PI / 2 + 2 * Mathf.PI * oran * i / n; Ekle(p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * R, w, k); } Serit();
+            const int N = 32; int n = Mathf.Max(2, Mathf.CeilToInt(N * oran)); for (int i = 0; i <= n; i++) { float a = -Mathf.PI / 2 + 2 * Mathf.PI * oran * i / n; Ekle(p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (R * kal), w, k); } Serit();
         }
 
         static Vector2 Don(float x, float y, float cs, float sn) { return new Vector2(x * cs - y * sn, x * sn + y * cs); }
@@ -101,7 +102,7 @@ namespace BirdieSmash.Game
         {
             const int N = 30; float son = z.Sure; Vector2 q = Vector2.zero, once = Vector2.zero;
             for (int i = 0; i <= N; i++) { float o = i / (float)N; once = i < N - 1 ? q : once; q = An(z, Mathf.Lerp(t0, son, o), cs, sn_); Ekle(q, kalin * Mathf.Lerp(.55f, 1, o), Al(k, alfa * Mathf.Lerp(.30f, 1, Mathf.Clamp01(o * 1.6f)))); }
-            var d = (q - once).normalized; if (d.sqrMagnitude > .1f) { var u8 = Al(k, alfa); Ekle(q + d * .4f, kalin * 1.02f, u8); Ekle(q + d * .5f, kalin * 3.1f, u8); Ekle(q + d * (.5f + kalin * 4.6f), .1f, u8); }
+            var d = (q - once).normalized; if (d.sqrMagnitude > .1f) { var u8 = Al(k, alfa); Ekle(q + d * .4f, kalin * 1.02f, u8); Ekle(q + d * .5f, kalin * 3.1f, u8); Ekle(q + d * (.5f + kalin * kal * 4.6f), .1f, u8); }
             Serit();
         }
         // Gösterim: ms parmağın saati (< −9000: yalnız durağan yol, "Hareketi azalt").

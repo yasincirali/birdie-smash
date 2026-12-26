@@ -211,7 +211,7 @@ namespace BirdieSmash.Game
         }
         // Parmağın yolu (KilavuzIz): sahnenin içinde, oyuncunun gerisinde. GameRoot sahne kamerası yerleştikten sonra çağırır. Gösteri boyunca
         // topun üstünde; vuruştan sonra yerinde söner. El simgesi sayfada kalır, yalnız dönüşümü ve saydamlığı yazılır.
-        const float REHBER_OLCEK = 1 / 430f;   // yolun en uzunu (210) sahnenin yarısı: top baş üstündeyken de ok ve el sahnenin içinde
+        const float REHBER_OLCEK = 1 / 350f, REHBER_KALIN = 1.5f;   // yolun en uzunu (210) sahnenin yarısından biraz uzun; çizgi küçük sahnede de okunur kalınlıkta
         public void RehberIzKur(KilavuzIz k)
         {
             var S = root.Sahne; var e = rehberSahne; if (S == null || e == null || e.panel == null || S.M == null) { k.Temizle(); return; }
@@ -225,8 +225,16 @@ namespace BirdieSmash.Game
                 if (v.capraz && M.s != null) { float q = M.DersYon(); var a = root.cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, 0)); var b = root.cam.WorldToScreenPoint(Kit.W(M.s.x + q * .6f, M.s.y - .6f, 0));   /* eğim maç kamerasından: maçta parmağın eğileceği kadar */ if (a.z > 0 && b.z > 0) rehberEgim = Mathf.Clamp(Mathf.Atan2(b.x - a.x, Mathf.Max(1, b.y - a.y)) * Mathf.Rad2Deg, -62, 62); }
             }
             if (!rehberTut) { k.Temizle(); RehberElYaz(false, w, h, 0); return; }
-            rehberIz = G.iz; float ms = (G.T - G.once) * 1000; k.Basla(S.kam, rehberM, dok ? Kit.W(M.op.x, M.op.y, 1) : root.OyuncuYeri, REHBER_OLCEK);
+            rehberIz = G.iz; float ms = (G.T - G.once) * 1000; rehberCizM = RehberSigdir(S.kam, w / h); k.Basla(S.kam, rehberCizM, dok ? Kit.W(M.op.x, M.op.y, 1) : root.OyuncuYeri, REHBER_OLCEK, REHBER_KALIN);
             if (rehberIz.Sure > 100) k.Yol(rehberIz, rehberEgim, ms, 1); else k.Dokun(ms, 1); k.Parmak(rehberIz, rehberEgim, ms, 1); k.Bitir(); RehberElYaz(true, w, h, ms);
+        }
+        // Baş üstü vuruşta top sahnenin üst kenarına yakın: yol dışarı taşmasın, tamamı ve ucu görünecek kadar içeri kayar.
+        Vector3 rehberCizM;
+        Vector3 RehberSigdir(Camera kam, float oran)
+        {
+            var vp = kam.WorldToViewportPoint(rehberM); float x0 = 0, x1 = 0, y0 = 0, y1 = 0, pay = 16 * REHBER_KALIN; for (int i = 0; i < rehberIz.n; i += 2) { var q = KilavuzIz.Nokta(rehberIz, rehberIz.t[i], rehberEgim); x0 = Mathf.Min(x0, q.x); x1 = Mathf.Max(x1, q.x); y0 = Mathf.Min(y0, q.y); y1 = Mathf.Max(y1, q.y); }
+            float kx = REHBER_OLCEK / Mathf.Max(.2f, oran), a = vp.x + (x0 - pay) * kx, b = vp.x + (x1 + pay) * kx, ust = vp.y - (y0 - pay) * REHBER_OLCEK, alt = vp.y - (y1 + pay) * REHBER_OLCEK;
+            vp.x += a < 0 ? -a : b > 1 ? 1 - b : 0; vp.y += ust > 1 ? 1 - ust : alt < 0 ? -alt : 0; return kam.ViewportToWorldPoint(vp);
         }
         void RehberElYaz(bool ciz, float w, float h, float ms)
         {
@@ -234,7 +242,7 @@ namespace BirdieSmash.Game
             // Yalnız dönüşüm ve saydamlık yazılır: genişlik/display her karede sayfayı yeniden yerleştirirdi (docs/performans.md, duran sayfa).
             if (rehberEl == null) return; float op = ciz ? Mathf.Clamp01((ms + 420) / 200) * (1 - Mathf.Clamp01((ms - rehberIz.bekle - 20) / 120)) : 0;
             if (op <= .01f || float.IsNaN(w) || float.IsNaN(h)) { if (rehberElOp > 0) { rehberElOp = 0; rehberEl.style.opacity = 0; } return; }
-            var vp = root.Sahne.kam.WorldToViewportPoint(rehberM); var t = new Vector2(vp.x * w, (1 - vp.y) * h) + KilavuzIz.Nokta(rehberIz, ms, rehberEgim) * (h * REHBER_OLCEK);
+            var vp = root.Sahne.kam.WorldToViewportPoint(rehberCizM); var t = new Vector2(vp.x * w, (1 - vp.y) * h) + KilavuzIz.Nokta(rehberIz, ms, rehberEgim) * (h * REHBER_OLCEK);
             float bas = Mathf.Clamp01((ms + 160) / 160), s = Mathf.Clamp(h * .17f, 34, 54) / REHBER_EL * Mathf.Lerp(1.12f, 1, bas), e = REHBER_EL * s; bool sol = root.Sahne.M.me.el < 0;
             rehberElOp = op; rehberEl.style.opacity = op; rehberEl.style.scale = new Scale(new Vector3(sol ? -s : s, s, 1)); rehberEl.style.translate = new Translate(t.x + e * (sol ? .36f : -.36f), t.y - e * .10f + (1 - bas) * 8, 0);
         }
