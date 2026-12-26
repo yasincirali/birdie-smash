@@ -212,7 +212,6 @@ namespace BirdieSmash.Core
         public static readonly Dictionary<string, float> SALINIM = new Dictionary<string, float> {
             {"jump",.28f},{"smash",.16f},{"rth",.16f},{"clear",.16f},{"drop",.16f},{"bh_over",.13f},{"bh_drop",.13f},{"bh_arka_clear",.15f},{"bh_arka_smash",.14f},{"bh_arka_drop",.16f}};
         public const float SALINIM_JUMP = .28f, SALINIM_V = .1f;
-        const float GOVDE_X = .25f;   // m: temas noktasının oyuncu ekseninden yatay uzaklığı (gövde bloğu)
         public static bool HasClip(string c) { return CLIP_N.ContainsKey(c); }
         public const float JUMP_HIZ = 1f / .53f;   // sıçrama 0,53 sn: kalkıştan 0,28 sn sonra tepe
         // Ayak işi adım boyu (fb1b245): m / döngü; chassé ~0,7 m taşır, eskiden hepsi 1,5 m'de bir dönüp ayak kayıyordu.
@@ -562,12 +561,10 @@ namespace BirdieSmash.Core
             string c = isServe ? (h.svClip ?? "serve") : h.shot == "lunge" ? "lunge" : h.shot == "over" ? (type == "jump" || h.jump > 0 ? "jump" : type == "smash" ? "smash" : type == "drop" && HasClip("drop") ? "drop" : "clear") : h.shot == "drive" ? "drive" : h.shot == "kill" ? "kill" : vk == "block" ? "block" : type == "drop" && HasClip("net") ? "net" : "low";
             h.clip = RthKlip(ClipHand(c, h.hand, h, h.prepClip), h, from, hx, hy, hz);
             // 2026-12-26: gösterilen vuruş topun gövdeye göre yerinden (Core/VurusSecim); hız ve etiket h.hand'de, değişmez.
-            if (!isServe) h.clip = GosterKlip(c, h.clip, h.shot, h, (hx - h.x) * YanK(h, from), Arkada(h, from, hy), hz, SertGelen(onceki), h.prepA > .5f ? h.prepClip : null);
-            // 2026-11-20 teknik vuruş klipleri (yalnız görünüş; uçuş ve sayı aynı): gövdeye gelen smacın bloğu gövdenin önünde.
+            if (!isServe) h.clip = GosterKlip(c, h.clip, h.shot, h, (hx - h.x) * YanK(h, from), Arkada(h, from, hy), hz, onceki, h.prepA > .5f ? h.prepClip : null);
             // 2026-12-20 (Core/FileVurus): file vuruşunun klibi artık vuruşun kendisinden (düz / spin / çapraz). Eskiden fileye 1 m'den
             // yakın her forehand net vuruşu spin klibiyle oynuyordu, spinsiz düz file hiç görünmüyordu.
             if (s.fileTur != null) h.clip = FileKlip(h.clip, s.fileTur, s.spinYon * h.el);   // spinYon dünyada; klip raket tarafına göre
-            else if (h.clip == "block" && Math.Abs(hx - h.x) < GOVDE_X) h.clip = "block_govde";
             // Takip vuruşa göre (fb1b245, denetim #5/#16): smaç/clear 300 ms, drop 200, drive 180, file öldürme 150,
             // net vuruşu 120, blok 100, lift 250; hamle toparlanması 300 ms. Eskiden hepsi 250 ms'ydi.
             h.swHiz = 1 / (isServe ? .25f : h.shot == "lunge" ? .3f : vk == "block" ? .1f : h.shot == "over" ? (type == "drop" ? .2f : .3f) : h.shot == "drive" ? .18f : h.shot == "kill" ? .15f : type == "drop" ? .12f : .25f);
@@ -1450,7 +1447,7 @@ namespace BirdieSmash.Core
                 o.prepHand = PrepEl(o, who, I.x, I.z, I);
                 string pk = o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot;
                 bool plan = PlanVar(o, who, I); float vx = o.x, vy = o.y; if (plan) TemasYeri(o, who, I, out vx, out vy);
-                o.prepClip = GosterKlip(pk, PlanRthKlip(ClipHand(pk, o.prepHand, o, eskiKlip), o, who, I, plan), o.prepShot, o, (I.x - vx) * YanK(o, who), (I.y - vy) * (who == "me" ? 1 : -1), I.z, SertGelen(s), eskiKlip);
+                o.prepClip = GosterKlip(pk, PlanRthKlip(ClipHand(pk, o.prepHand, o, eskiKlip), o, who, I, plan), o.prepShot, o, (I.x - vx) * YanK(o, who), (I.y - vy) * (who == "me" ? 1 : -1), I.z, s, eskiKlip);
             }
             else if (s == null && server == who && !matchDone) { tg = .6f; o.prepShot = "low"; o.prepClip = "serve"; }   // servisçi topu elinde tutar (maç bittiyse servis yok: sevinç servis duruşunun üstünde oynuyordu, r559)
             if (who == "me" && s != null && !s.dead && s.from == "op")
@@ -1465,7 +1462,8 @@ namespace BirdieSmash.Core
                         string pk = o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, pc = ClipHand(pk, o.prepHand, o, eskiKlip);
                         bool plan = PlanVar(o, "me", I); pc = plan ? PlanRthKlip(pc, o, "me", I, true) : RthKlip(pc, o, "me", s.x, s.y, s.z);
                         float once = has ? 0 : HAZIR_ONCE, vx = o.x + o.svx * once, vy = o.y + o.svy * once, tx = s.x + s.vx * once, ty = s.y + s.vy * once;   // top yakında: birazdan vurulacağı yer
-                        o.prepClip = GosterKlip(pk, pc, o.prepShot, o, (tx - vx) * YanK(o, "me"), ty - vy, s.z, SertGelen(s), eskiKlip);
+                        if (plan && !has && o.prepShot == "over") { TemasYeri(o, "me", I, out vx, out vy); tx = I.x; ty = I.y; }   // baş üstü topta koşu daha sürüyor: planın varacağı yer (baş arkası ↔ clear gidip gelmesin)
+                        o.prepClip = GosterKlip(pk, pc, o.prepShot, o, (tx - vx) * YanK(o, "me"), ty - vy, s.z, s, eskiKlip);
                     }
                 }
             }
@@ -1477,7 +1475,7 @@ namespace BirdieSmash.Core
             {
                 tg = 1; o.prepShot = ShotClass("", s.z, s.y); o.prepHand = HandOf(o, "op", s.x, s.z);
                 string pk = o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot;
-                o.prepClip = GosterKlip(pk, RthKlip(ClipHand(pk, o.prepHand, o, eskiKlip), o, who, s.x, s.y, s.z), o.prepShot, o, (s.x - o.x) * YanK(o, who), Arkada(o, who, s.y), s.z, SertGelen(s), eskiKlip);
+                o.prepClip = GosterKlip(pk, RthKlip(ClipHand(pk, o.prepHand, o, eskiKlip), o, who, s.x, s.y, s.z), o.prepShot, o, (s.x - o.x) * YanK(o, who), Arkada(o, who, s.y), s.z, s, eskiKlip);
             }
             // İmza hazırlığı (Core/Imza): rakip imza pozunu tutar (yıldırımda sıçrama, tülde file bileği, mermide eğik drive,
             // gölge flick'te drop duruşu: aldatma budur); duvar blokta top karşıdayken blok duruşu.

@@ -47,14 +47,14 @@ namespace BirdieSmash.Core
     public partial class Match
     {
         // k: vuruşun forehand klibi; kural: eski kuralın seçtiği klip (baş üstü kararı buradan). Dönen: gösterilecek klip.
-        static string GosterKlip(string k, string kural, string sinif, Athlete o, float yan, float geride, float z, bool sert, string once)
+        static string GosterKlip(string k, string kural, string sinif, Athlete o, float yan, float geride, float z, Shuttle gelen, string once)
         {
-            string a = VurusSecim.Sec(sinif, yan, geride, z, sert, k == "jump", BhUst(kural) ? "back" : kural == "rth" ? "rth" : "fore", VurusSecim.Aile(once));
+            bool sert = SertGelen(gelen); string a = VurusSecim.Sec(sinif, yan, geride, z, sert, k == "jump", BhUst(kural) ? "back" : kural == "rth" ? "rth" : "fore", VurusSecim.Aile(once));
             if (sinif == "over") return a == "fore" ? k : a == "rth" && HasClip("rth") ? "rth" : kural;
-            if (a == "govde") return z > GOVDE_BLOK_Z ? "block" : HasClip("block_govde") ? "block_govde" : "block";
+            if (a == "govde") return z > GOVDE_BLOK_Z + (once == "block" ? -.25f : once == "block_govde" ? .25f : 0) ? "block" : HasClip("block_govde") ? "block_govde" : "block";
             if (k == "block" && z < ALCAK_BLOK_Z) k = "low";   // ayak bileğine düşen top göğüs hizasındaki blok klibiyle karşılanmaz
             string c = ClipHand(k, a, o, once);
-            return sert && c == "bh_arka_drive" ? "bh_drive" : c;   // savunmada sırt fileye dönülmez: smaç karşılayan yüzü fileye kalır
+            return c == "bh_arka_drive" && SmacaKarsi(gelen) ? "bh_drive" : c;   // savunmada sırt fileye dönülmez: smaç karşılayan yüzü fileye kalır
         }
         const float HAZIR_ONCE = .1f;   // sn
         const float ALCAK_BLOK_Z = .75f, GOVDE_BLOK_Z = 1.05f;   // m: göğüs (block, temas 1,60) ile karın (block_govde, .80) klibinin arası
