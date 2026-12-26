@@ -13,16 +13,14 @@ namespace BirdieSmash.Game
 {
     public partial class EkranTuru
     {
-        // kim: vuran. besle: topu gönderen vuruş; bx, by: vuranın durduğu yer (orta çizgiden raket yanına ve fileden m); tx, ty: topun hedefi (aynı çerçevede). gec: plandan bu kadar sn sonra vur.
-        class VsDeneme { public string ad, kim = "me", besle, servis; public float bx, by = 3.4f, tx, ty, v = 1, gec; public int cift, kare = 64; public SwipeInput sw; }
+        // kim: vuran. besle: topu gönderen vuruş; bx, by: vuranın durduğu yer (orta çizgiden raket yanına ve fileden m); tx, ty: topun hedefi (aynı çerçevede). gec: plandan bu kadar sn sonra vur. kal: kendiliğinden koşu kapalı (top bedene gelir).
+        class VsDeneme { public string ad, kim = "me", besle, servis; public bool kal; public float bx, by = 3.4f, tx, ty, v = 1, gec; public int cift, kare = 64; public SwipeInput sw; }
         static readonly VsDeneme[] VS = {
-            new VsDeneme { ad = "govdeye_drive", besle = "drive", tx = 0, ty = 5.4f, v = 32, sw = EfSw(-150, 2.2f, 24) },
-            new VsDeneme { ad = "govdeye_smac", besle = "smash", tx = .05f, ty = 4.2f, v = 44, sw = EfSw(60, .8f, 24) },
-            new VsDeneme { ad = "sola_drive", besle = "drive", tx = -1.1f, ty = 5.4f, v = 32, sw = EfSw(-150, 2.2f, 24) },
-            new VsDeneme { ad = "saga_drive", besle = "drive", tx = 1.1f, ty = 5.4f, v = 32, sw = EfSw(-150, 2.2f, 24) },
-            new VsDeneme { ad = "file_sol", besle = "drop", tx = -1.3f, ty = 1.0f, v = 1.1f, gec = .12f, sw = EfSw(-90, .5f, 24) },
-            new VsDeneme { ad = "file_sag", besle = "drop", tx = 1.3f, ty = 1.0f, v = 1.1f, gec = .12f, sw = EfSw(-90, .5f, 24) },
-            new VsDeneme { ad = "alcak_sag", besle = "drop", tx = .9f, ty = 2.6f, v = 1.0f, gec = .2f, sw = EfSw(-150, 1.2f, 24) },
+            new VsDeneme { ad = "govdeye_drive", besle = "drive", tx = 0, ty = 5.2f, v = 30, gec = .05f, kal = true, sw = EfSw(-150, 2.2f, 24) },
+            new VsDeneme { ad = "sola_drive", besle = "drive", tx = -.7f, ty = 5.2f, v = 30, gec = .05f, kal = true, sw = EfSw(-150, 2.2f, 24) },
+            new VsDeneme { ad = "saga_drive", besle = "drive", tx = .8f, ty = 5.2f, v = 30, gec = .05f, kal = true, sw = EfSw(-150, 2.2f, 24) },
+            new VsDeneme { ad = "govdeye_smac", besle = "smash", by = 3.6f, tx = 0, ty = 4.9f, v = 46, gec = -.12f, kal = true, sw = EfSw(60, .8f, 24) },
+            new VsDeneme { ad = "sola_smac", besle = "smash", by = 3.6f, tx = -.7f, ty = 4.9f, v = 46, gec = -.12f, kal = true, sw = EfSw(60, .8f, 24) },
             new VsDeneme { ad = "bas_ustu", besle = "clear", tx = .3f, ty = 5.2f, v = .95f, sw = EfSw(-150, 1.2f, 24) },
             new VsDeneme { ad = "sol_arka", besle = "clear", by = 2.6f, tx = -1.9f, ty = 6.1f, v = .8f, sw = EfSw(-150, 1.2f, 24) },
             new VsDeneme { ad = "rakip_govdeye", kim = "op", besle = "drive", tx = 0, ty = 5.4f, v = 32 },
@@ -32,14 +30,15 @@ namespace BirdieSmash.Game
             new VsDeneme { ad = "servis_sag_kisa", servis = "kisa", cift = 0, kare = 76 }, new VsDeneme { ad = "servis_sol_kisa", servis = "kisa", cift = 1, kare = 76 },
             new VsDeneme { ad = "servis_sag_yuksek", servis = "yuksek", cift = 0, kare = 84 }, new VsDeneme { ad = "servis_sol_yuksek", servis = "yuksek", cift = 1, kare = 84 },
             new VsDeneme { ad = "rakip_servis_sag", kim = "op", servis = "kisa", cift = 0, kare = 96 }, new VsDeneme { ad = "rakip_servis_sol", kim = "op", servis = "yuksek", cift = 1, kare = 110 } };
-        static readonly string[] VS_SOL = { "govdeye_drive", "sola_drive", "file_sol", "alcak_sag", "sol_arka", "servis_sag_kisa", "servis_sol_yuksek", "rakip_govdeye" }, VS_BOY = { "govdeye_drive", "alcak_sag", "servis_sag_kisa", "servis_sol_kisa", "rakip_servis_sag" };
+        static readonly string[] VS_SOL = { "govdeye_drive", "sola_drive", "sol_arka", "servis_sag_kisa", "servis_sol_yuksek", "rakip_govdeye" }, VS_BOY = { "govdeye_drive", "servis_sag_kisa", "servis_sol_kisa", "rakip_servis_sag" };
         bool vsBoy; string vsOn = "";
 
         IEnumerator VurusTuru(bool sol)
         {
-            yield return Cek("00_ilk_kare"); bool s0 = Ayar.solak; Ayar.solak = sol; Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; Ayar.target = 21; GameRoot.TurTohum = 4242; Ayar.saha = "salon"; root.SahaDegisti(); root.GorunumDegisti();
+            yield return Cek("00_ilk_kare"); bool s0 = Ayar.solak; Ayar.solak = sol; Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; Ayar.target = 21; GameRoot.TurTohum = 4242; Rakipler.Tohum = 77; Ayar.saha = "salon"; root.SahaDegisti(); root.GorunumDegisti();
             yield return Boyut(780, 1690); yield return VsMac();
             foreach (var d in VS) { if (sol && System.Array.IndexOf(VS_SOL, d.ad) < 0) continue; yield return VsVurus(d); VsYaz(); }
+            yield return VsRalli(sol ? 420 : 1080); VsYaz();
             root.AnaMenu(); yield return Bekle(5); vsBoy = true; Guvenli.test = true; Guvenli.sol = Guvenli.sag = 0;
             for (int i = 0; i < RB_AD.Length && !sol; i++)
             {
@@ -51,6 +50,19 @@ namespace BirdieSmash.Game
         }
         void VsYaz() { Time.captureDeltaTime = 0; SabitDt = HudDt = 0; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
         IEnumerator VsMac() { root.StartMatch(false, false, false); root.GirisAtla(); botAcik = false; QualitySettings.antiAliasing = 0; root.cam.allowMSAA = false; yield return Bekle(40); }
+
+        // Gerçek ralli: bot sabit tohumla oynar, iki sürümde top ve vuruşlar aynıdır; ben ve rakip birlikte yandan da çekilir.
+        IEnumerator VsRalli(int kareN)
+        {
+            adim = "ralli"; root.AnaMenu(); yield return Bekle(5); yield return VsMac(); Random.InitState(7); rng = new System.Random(11); SabitDt = HudDt = Time.captureDeltaTime = 1f / 60; botAcik = true; var M = root.match; int a = M.me.tmN, b = M.op.tmN, n = 0, bekle = 0;
+            while (n < kareN && ++bekle < kareN * 4)
+            {
+                yield return null; yield return new WaitForEndOfFrame(); if (M.s == null && M.between) continue;
+                foreach (var o in new[] { M.me, M.op }) { int e = o == M.me ? a : b; if (o.tmN == e) continue; float y = (o == M.me ? 1 : -1) * o.el; rap.AppendLine("ralli " + n + " " + (o == M.me ? "ben" : "rakip") + " · klip " + o.clip + " · yan " + ((o.tmX - o.x) * y).ToString("F2") + " · z " + o.tmZ.ToString("F2")); }
+                a = M.me.tmN; b = M.op.tmN; string no = "_" + n.ToString("0000") + ".jpg"; VsKare("ak_ralli" + no, null); VsKare("ak_ralli_ben" + no, M.me); VsKare("ak_ralli_rakip" + no, M.op); n++;
+            }
+            botAcik = false; rap.AppendLine("ralli · " + n + " kare");
+        }
 
         IEnumerator VsVurus(VsDeneme d)
         {
@@ -67,7 +79,7 @@ namespace BirdieSmash.Game
             else
             {
                 o.x = O + d.bx * yan; o.y = N + d.by * yon; k.x = O; k.y = N - 3.4f * yon; M.me.tx = float.NaN; M.me.vx = M.me.vy = 0; yield return Bekle(20);
-                float hz = d.besle == "smash" ? 2.5f : d.besle == "clear" ? 2.3f : d.besle == "drop" ? .95f : 1.7f, hy = N - (d.besle == "drop" ? 1.3f : d.besle == "clear" ? 5.2f : 3.8f) * yon;
+                float hz = d.besle == "smash" ? 2.5f : d.besle == "clear" ? 2.3f : d.besle == "drop" ? .95f : 1.5f, hy = N - (d.besle == "drop" ? 1.3f : d.besle == "clear" ? 5.2f : d.besle == "smash" ? 3.8f : 3f) * yon;
                 EfUcur(M, ben ? "op" : "me", d.besle, O, hy, hz, O + d.tx * yan, N + d.ty * yon, d.besle == "drop" || d.besle == "clear", d.v); top = M.s; tm0 = o.tmN;
                 var I = M.icpt; if (I == null || I.who != d.kim) { rap.AppendLine(vsOn + d.ad + ": plan yok"); yield break; }
                 if (!ben) { I.leave = false; I.imza = null; } basla = I.t - .45f;
@@ -75,6 +87,7 @@ namespace BirdieSmash.Game
             float t0 = Time.realtimeSinceStartup;
             while (n < d.kare && ++bekle < 500 && Time.realtimeSinceStartup - t0 < 300)
             {
+                if (d.kal && !vurdu) M.me.manualT = 1;
                 if (ben && !vurdu)
                 {
                     if (d.servis != null) { if (n >= 24) vurdu = M.SwipeServe(0, d.servis == "kisa" ? -60 : -200, d.servis == "kisa" ? .6f : 1.8f); }
