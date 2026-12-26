@@ -30,9 +30,9 @@ def ciz(im,mask,Q,M):
         except np.linalg.LinAlgError: continue
         x0,x1=int(max(0,sx.min())),int(min(W,sx.max()+2)); y0,y1=int(max(0,sy.min())),int(min(H,sy.max()+2))
         if x0>=x1 or y0>=y1: continue
-        X,Y=np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0,y1)+.5); d=Hi[2,0]*X+Hi[2,1]*Y+Hi[2,2]; a=(Hi[0,0]*X+Hi[0,1]*Y+Hi[0,2])/d; b=(Hi[1,0]*X+Hi[1,1]*Y+Hi[1,2])/d; ic=(a>=0)&(a<=1)&(b>=0)&(b<=1)
-        u=q[0,7]+(q[1,7]-q[0,7])*a; v=q[0,8]+(q[3,8]-q[0,8])*b; px=max(np.hypot(sx[1]-sx[0],sy[1]-sy[0]),1); py=max(np.hypot(sx[3]-sx[0],sy[3]-sy[0]),1); lod=np.log2(max(1,min(abs(q[1,7]-q[0,7])*1024/px,abs(q[3,8]-q[0,8])*1024/py)))
-        t=ornek(M,u,v,lod); al=t[...,3]*q[0,6]*ic
+        X,Y=np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0,y1)+.5); d=Hi[2,0]*X+Hi[2,1]*Y+Hi[2,2]; a=(Hi[0,0]*X+Hi[0,1]*Y+Hi[0,2])/d; b=(Hi[1,0]*X+Hi[1,1]*Y+Hi[1,2])/d; ic=(a>=0)&(a<1)&(b>=0)&(b<1)
+        u=q[0,7]+(q[1,7]-q[0,7])*a; v=q[0,8]+(q[3,8]-q[0,8])*b; px=max(np.hypot(sx[1]-sx[0],sy[1]-sy[0]),1); py=max(np.hypot(sx[3]-sx[0],sy[3]-sy[0]),1); lod=np.log2(max(1,max(abs(q[1,7]-q[0,7])*1024/px,abs(q[3,8]-q[0,8])*1024/py)))
+        t=ornek(M,u,v,lod); al=t[...,3]*(q[0,6]*(1-b)+q[3,6]*b)*ic
         if q[0,9]>0: al=al*np.clip((t[...,1]-q[0,9]*1.15+.15)/.15,0,1)
         if q[0,10]>0: al=al*(1-mask[y0:y1,x0:x1])
         bol=im[y0:y1,x0:x1]; im[y0:y1,x0:x1]=bol*(1-al[...,None])+t[...,:1]*q[0,3:6]*al[...,None]
