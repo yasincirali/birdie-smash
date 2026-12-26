@@ -64,14 +64,10 @@ namespace BirdieSmash.Game
         // Solak, maskot ve çok boy: ayrı dallar (kisa-akisek-*).
         IEnumerator AkisEk()
         {
-            bool solak0 = Ayar.solak; string m0 = Ayar.model;
-            foreach (var o in new[] { AK_KAYIP, AK_RAKIP }) yield return AkisOlay(o, o.ad + " 9 video", true); Ayar.solak = true; root.GorunumDegisti(); foreach (var o in new[] { AK_SEVINC, AK_SMAC }) yield return AkisOlay(new AkOlay { ad = "solak_" + o.ad, besle = o.besle, sw = o.sw, son = o.son }, "solak_" + o.ad + " 9 video", true); Ayar.solak = solak0;
-            foreach (var m in new[] { "kedi", "hamambocegi" }) if (Ayar.ModelVar(m)) { Ayar.model = m; root.ModelDegisti(); foreach (var o in new[] { AK_SEVINC, AK_SMAC }) yield return AkisOlay(new AkOlay { ad = m + "_" + o.ad, besle = o.besle, sw = o.sw, son = o.son }, m + "_" + o.ad + " 9 video", true); }
-            Ayar.model = m0; root.ModelDegisti(); Ayar.solak = solak0; root.GorunumDegisti();
             // Her ekran boyunda sevincin ve tekrarın anahtar kareleri (aradaki karelerde sahne çizilmez): boy_<en>x<boy>_<ad>_<an>.png
             foreach (var b in EF_BOY)
             {
-                yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in new[] { AK_SEVINC, AK_SMAC, AK_RALLI, AK_KAYIP, AK_SAMP }) { if (o == AK_SAMP && b[0] != 320 && b[0] != 393 && b[0] != 1024) continue; adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); }
+                if (b[0] != 375 && b[0] != 320 && b[0] != 744) continue; yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in new[] { AK_SEVINC, AK_SAMP }) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); }
             }
             akBoy = null; Ayar.reduce = true; yield return Boyut(390, 845); akBoy = "azalt_"; akAn.Clear(); yield return AkisOlay(AK_SEVINC, "azalt_sevinc 9 boy", false); akBoy = null; Ayar.reduce = false;
         }
