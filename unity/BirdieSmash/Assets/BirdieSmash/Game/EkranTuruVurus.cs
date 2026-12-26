@@ -54,7 +54,7 @@ namespace BirdieSmash.Game
         // Gerçek ralli: bot sabit tohumla oynar, iki sürümde top ve vuruşlar aynıdır; ben ve rakip birlikte yandan da çekilir.
         IEnumerator VsRalli(int kareN)
         {
-            adim = "ralli"; root.AnaMenu(); yield return Bekle(5); yield return VsMac(); Random.InitState(7); rng = new System.Random(11); SabitDt = HudDt = Time.captureDeltaTime = 1f / 60; botAcik = true; var M = root.match; int a = M.me.tmN, b = M.op.tmN, n = 0, bekle = 0;
+            adim = "ralli"; root.AnaMenu(); yield return Bekle(5); Random.InitState(7); rng = new System.Random(11); SabitDt = HudDt = Time.captureDeltaTime = 1f / 60; yield return VsMac(); botAcik = true; var M = root.match; int a = M.me.tmN, b = M.op.tmN, n = 0, bekle = 0;
             while (n < kareN && ++bekle < kareN * 4)
             {
                 yield return null; yield return new WaitForEndOfFrame(); if (M.s == null && M.between) continue;
