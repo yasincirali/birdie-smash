@@ -124,7 +124,7 @@ namespace BirdieSmash.Game
                 hs.Add(Ikon(Ikonlar.Tuy, 14, ALTIN));
                 string hy0 = L.T("Hedef: {0}", L.T(hd.ad)) + " · " + L.T("{0} Tüy eksik", UiKok.Sayi(eksik)) + (mt > 0 ? " · " + L.T("≈ {0} maç", mt) : "");
                 // 2026-12-01 inceleme (fikir 17:06 #6): 44 pt dokunulur eylem açıklama boyunda (12) kalmıştı; not/eylem basamağı 14.
-                var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
+                var hy = Yazi(hy0 + "\u00A0\u00A0›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
                 string hgk = hd.kat, hgi = hd.id;
                 hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
                 Erisim.Etiket(hs, hy0 + ", " + L.T("hedefe git"), "dugme");
@@ -139,7 +139,7 @@ namespace BirdieSmash.Game
                 var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); ust.Add(hs);
                 hs.Add(Ikon(Ikonlar.Tik, 14, ALTIN));
                 string hy0 = L.T("Hedef: {0}", L.T(hd.ad)) + " · " + L.T("hazır");
-                var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
+                var hy = Yazi(hy0 + "\u00A0\u00A0›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
                 string hgk = hd.kat, hgi = hd.id;
                 hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(gez.sekme); HedefeGit(hgk, hgi); }));
                 Erisim.Etiket(hs, hy0 + ", " + L.T("hedefe git"), "dugme");
@@ -155,7 +155,7 @@ namespace BirdieSmash.Game
                 // hep tüy simgesiyle. Satır ödül değil Dolap'a bağlantı: beyaz bağlantı yazısı (.dukkan-hedef--bos), diğer iki dal aynı.
                 var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); hs.AddToClassList("dukkan-hedef--bos"); ust.Add(hs);
                 string hy0 = L.T("Bir hedef seç: Dolap'ta bir eşya");
-                var hy = Yazi(hy0 + "  ›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
+                var hy = Yazi(hy0 + "\u00A0\u00A0›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
                 hs.AddToClassList("basilir"); hs.AddManipulator(new Clickable(() => { Tik(hs); dukkanNot = null; SekmeAc(Sekme.Soyunma); }));
                 Erisim.Etiket(hs, hy0, "dugme");
             }
