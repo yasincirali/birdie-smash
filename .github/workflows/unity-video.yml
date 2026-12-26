@@ -102,7 +102,7 @@ jobs:
           pactl load-module module-null-sink sink_name=bos || true
           export LIBGL_ALWAYS_SOFTWARE=1
           W=${{ matrix.boy }}; WW=${W%x*}; WH=${W#*x}
-          timeout 19000 xvfb-run -a -s "-screen 0 $((WW + 100))x$((WH + 100))x24" "$EXE" -screen-width $WW -screen-height $WH -screen-fullscreen 0 \
+          timeout 3000 xvfb-run -a -s "-screen 0 $((WW + 100))x$((WH + 100))x24" "$EXE" -screen-width $WW -screen-height $WH -screen-fullscreen 0 \
             -force-glcore -logFile "$O/player.log" -bsekran "$O" -bskip video -bsvdil ${{ matrix.dil }} -bsvboy ${{ matrix.boy }} -bsvfps 30 \
             -bsvsadece "${{ matrix.klip }}" || echo "oyuncu çıkış kodu $?"
           cat "$O/rapor.txt" || true
