@@ -2482,6 +2482,27 @@ static class BotMac
     //  - temasta taraf: forehand klibi top belirgin solda (alçakta > 0,25 m, üstte > 0,6 m) / backhand top sağda;
     //  - rakibin alçak vuruşlarında forehand payı (önce %11: HitSide işaret hatası, Match rakip koşusu);
     //  - her vuruş × taraf klibi en az bir kez görülür (ekran turu şeritleri bunları gösterir).
+    // Servis duruşu (2026-12-26): servisçi çapraz kutuya, karşılayan servisçiye dönük; iki kutu ayna, solakta raket yanına göre ters; top çıkınca fileye.
+    static void ServisDonusuDene()
+    {
+        foreach (var solak in new[] { false, true }) foreach (var kim in new[] { "me", "op" })
+        {
+            var a = new float[2];
+            for (int cift = 0; cift < 2; cift++)
+            {
+                var M = new Match(5 + cift, new MatchOptions { easy = true, target = 11, solak = solak }); M.server = kim; M.sc[kim == "me" ? 0 : 1] = cift;
+                typeof(Match).GetMethod("SetupServe", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(M, null);
+                var o = kim == "me" ? M.me : M.op; var r = kim == "me" ? M.op : M.me; a[cift] = o.servisDon;
+                float dunya = o.servisDon * (kim == "me" ? o.el : -o.el), hedef = (M.serveBox.x0 + M.serveBox.x1) / 2 - o.x;
+                if (dunya * hedef <= 0 || Math.Abs(o.servisDon) < 12 || Math.Abs(o.servisDon) > 35) Fail("servis: " + kim + " çapraz kutuya dönük değil " + o.servisDon);
+                if (Math.Abs(r.servisDon) < 12 || Math.Abs(r.servisDon) > 45) Fail("servis: karşılayan servisçiye dönük değil " + r.servisDon);
+                for (int i = 0; i < 40; i++) M.Update(1 / 60f);
+                if (M.s == null && Math.Abs(o.donus - o.servisDon) > 3) Fail("servis: gövde dönmedi " + o.donus + "/" + o.servisDon);
+            }
+            if (Math.Abs(a[0] + a[1]) > .5f) Fail("servis: iki kutu ayna değil " + a[0] + "/" + a[1]);
+        }
+    }
+
     static void VurusTutarliligi()
     {
         const float dt = 1f / 60; var R = new Random(7); var gor = new HashSet<string>();
@@ -2490,7 +2511,7 @@ static class BotMac
         // pencere (baş üstü, sol omuz -0,6..-RTH_ERIS): eski çekirdekte de 8 maçta yalnız 1 kez görülüyordu, file önü lobu
         // (ML raporu düzeltmesi) dağılımı kaydırınca 8 maçta 0'a düştü, 24 maçta 2. Ölçüt gevşemedi, örneklem büyüdü.
         var gerek = new[] { "smash", "clear", "drop", "jump", "bh_arka_clear", "bh_arka_smash", "rth", "drive", "bh_drive", "bh_arka_drive", "kill", "bh_kill", "low", "bh_low", "net", "lunge", "bh_lunge", "bh_arka_drop", "bh_net", "net_spin", "block_govde" };   // 2026-12-18: arka saha backhand klipleri (bh_over/bh_drop yalnız klipsiz modelde)
-        int[] olcum = null;
+        int[] olcum = null; int govdeDrive = 0;
         for (int m = 0; m < 24; m++)
         {
             if (m == 8) { olcum = new[] { temas[0], temas[1], elDeg[0], elDeg[1], temasEl[0], temasEl[1], hamleDus[0], hamleDus[1], tarafYanlis[0], tarafYanlis[1], opAlt, opAltFh }; }
@@ -2514,7 +2535,9 @@ static class BotMac
                     if (a.hamleGor && Match.HAMLE.ContainsKey(c)) gor.Add(Match.HAMLE[c]);
                     bool bh = c.StartsWith("bh_"); float yan = (a.tmX - a.x) * (i == 0 ? 1 : -1);
                     // rth (round-the-head, 2026-11-05): baş üstünde sol omuz tarafı bilerek forehand dışı; RTH_ERIS (+.25 tolerans) içinde doğru taraf.
-                    if (c == "rth" ? (yan > .1f || yan < -Match.RTH_ERIS - .25f) : (!bh && yan < -(a.tmZ > 1.95f ? .6f : .25f) || bh && yan > .1f)) tarafYanlis[i]++;
+                    // block/block_govde (2026-12-26, Core/VurusSecim): gövdeye gelen top göğüs önünde, iki yana GOVDE_SERT + HIS kadar; drive gövdeye gelen topta oynamaz.
+                    if (c == "drive" && yan < VurusSecim.GOVDE - VurusSecim.HIS - .01f) govdeDrive++;
+                    if (c == "block" || c == "block_govde" ? yan < -(VurusSecim.GOVDE_SERT + VurusSecim.HIS + .01f) : c == "rth" ? (yan > .1f || yan < -Match.RTH_ERIS - .25f) : (!bh && yan < -(a.tmZ > 1.95f ? .6f : .25f) || bh && yan > .1f)) tarafYanlis[i]++;
                     if (sonPrep[i] != null && sonPrep[i].StartsWith("bh_") != bh) temasEl[i]++; sonPrep[i] = null;
                     if (i == 1 && (c == "low" || c == "bh_low" || c == "net" || c == "bh_net" || c == "net_spin" || c == "net_spin_sag" || c == "bh_net_spin" || c == "bh_net_spin_sol" || c == "net_capraz" || c == "bh_net_capraz" || c == "bh_drive" || c == "drive")) { opAlt++; if (!bh) opAltFh++; }
                 }
@@ -2523,6 +2546,8 @@ static class BotMac
         }
         Console.WriteLine("vuruş tutarlılığı: temas ben/rakip " + temas[0] + "/" + temas[1] + ", hazırlıkta el değişimi " + elDeg[0] + "/" + elDeg[1] + ", hazırlık→temas el değişimi " + temasEl[0] + "/" + temasEl[1]
             + ", hamleden ayakta vuruşa dönüş " + hamleDus[0] + "/" + hamleDus[1] + ", temasta yanlış taraf " + tarafYanlis[0] + "/" + tarafYanlis[1] + ", rakip alçak vuruşta forehand %" + (100f * opAltFh / Math.Max(1, opAlt)).ToString("0"));
+        if (govdeDrive > 0) Fail("vuruş: gövdeye gelen topta forehand drive " + govdeDrive);
+        ServisDonusuDene();
         for (int i = 0; i < 2; i++)
         {
             if (elDeg[i] > temas[i] / 12) Fail("vuruş: hazırlıkta forehand↔backhand atlıyor " + elDeg[i] + "/" + temas[i]);
