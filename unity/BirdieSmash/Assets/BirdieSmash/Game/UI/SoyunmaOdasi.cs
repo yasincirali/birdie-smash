@@ -238,7 +238,7 @@ namespace BirdieSmash.Game
             // 2026-11-22 inceleme (fikir 12:06 #2, OYUNCUYU GÖSTER): sayfanın konusu oyuncunun gücü ama oyuncu yoktu. Gelişim'deki
             // 36 pt portre başlığın solunda (vitrin değil; "Vitrin yok" kararı sürer), sağda takılı raketin adı. Portre yalnız
             // önbellekten (Portre.BenimHazir); yoksa insan simgesi ve menü durgunken tek ısıtma (Kariyer RakipAvatarIc kalıbı).
-            var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; c.Add(bas);
+            var bas = Satir("arali"); bas.pickingMode = PickingMode.Ignore; bas.AddToClassList("atl-bas"); c.Add(bas);
             var bsol = Satir("rakip-satir"); bsol.pickingMode = PickingMode.Ignore; bsol.style.marginTop = 0f; bsol.style.flexShrink = 0f; bas.Add(bsol);
             var av = new VisualElement(); av.AddToClassList("avatar"); av.pickingMode = PickingMode.Ignore; av.style.width = 36; av.style.height = 36;
             av.style.borderTopLeftRadius = av.style.borderTopRightRadius = av.style.borderBottomLeftRadius = av.style.borderBottomRightRadius = 18;
@@ -356,7 +356,7 @@ namespace BirdieSmash.Game
             VitrinYaziKur(); YuvalarTazele();
             var c = soyunmaGovde; c.Clear();
             if (sol && !Ayar.reduce) { var ic = new VisualElement(); ic.AddToClassList("ant-liste"); ic.AddToClassList("koz-solgun"); ic.schedule.Execute(() => ic.RemoveFromClassList("koz-solgun")).StartingIn(16); c.Add(ic); c = ic; }
-            KarakterGovde(c); c.Add(Bosluk(20));
+            KarakterGovde(c); IlkBaslik(c); c.Add(Bosluk(20));
             DenemeCubukKur();
             if (of.y > 0) { soyunmaKaydir.scrollOffset = of; var sk = soyunmaKaydir; sk.schedule.Execute(() => sk.scrollOffset = of).StartingIn(33); }
             // 2026-11-08 (yasin TF: Sırt, Ayakkabı, Forma, Sevinç çipine dokununca boş sayfa): yer korunmayan yenilemede (kategori,
@@ -364,6 +364,9 @@ namespace BirdieSmash.Game
             // içerik görünen alanın üstünde kalıp sayfa boş görünüyordu. Yeni sayfa hep baştan açılır.
             else if (!yerKoru && KategoriUsteKaydir && soyunmaKaydir != null) { soyunmaKaydir.scrollOffset = Vector2.zero; var sk = soyunmaKaydir; sk.schedule.Execute(() => sk.scrollOffset = Vector2.zero).StartingIn(1); }
         }
+        // Sayfanın ilk bölüm başlığı üstüne bölüm boşluğu almaz (2026-12-26): çekmecenin tutamağı ile ilk içerik arasında ~75 pt boş bant
+        // vardı, ilk açılışta eşyaların ilk sırası alt çubuğun altında kesiliyordu.
+        static void IlkBaslik(VisualElement c) { if (c.childCount > 0 && (c[0].ClassListContains("grup") || c[0].ClassListContains("grup-satir"))) c[0].AddToClassList("grup--ilk"); }
         // 2026-11-22 inceleme (fikir 02:06 #2): yakın plan düğmesi yalnız kadrajı ve bu iki öğeyi değiştirir; sayfa gövdesi odağı okumaz.
         // Eskiden her odak dokunuşu SoyunmaGovdeKur ile bütün ızgarayı baştan kuruyordu (basılma geri bildirimi yeniden kurulumla kesiliyordu).
         void VitrinYaziKur()
@@ -493,7 +496,7 @@ namespace BirdieSmash.Game
             // 2×2 ızgara: §2.4 eşit öğe dizisi (çip flex-basis 0, iki satır aynı genişlik). Değer üstte (asıl bilgi), ad altında.
             for (int sat = 0; sat < 2; sat++)
             {
-                var s = Satir("secim"); s.AddToClassList("atl-olcu"); k.Add(s); if (sat == 0) s.style.marginTop = 10;
+                var s = Satir("secim"); s.AddToClassList("atl-olcu"); k.Add(s); if (sat == 0) s.style.marginTop = -4;   // 2026-12-26: raket adı 22 Ara'da banda çıkınca üstte ~30 boşluk kalmıştı; çipin kendi 4'ü düşülür, kart içi eşit
                 for (int j = 0; j < 2; j++)
                 {
                     int i = sat * 2 + j; string adi = ADLAR[i];
