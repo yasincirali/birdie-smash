@@ -26,6 +26,7 @@ namespace BirdieSmash.Game
             AK_SMAC = new AkOlay { ad = "tekrar_smac", besle = "ust", sw = EfSw(-200, 2.3f, 24) }, AK_SICRA = new AkOlay { ad = "tekrar_sicrama", besle = "ust", sw = EfSw(-200, 2.3f, 3), sicra = true },
             AK_FILE = new AkOlay { ad = "tekrar_file", besle = "yuksek_file", sw = EfSw(-150, 2.2f, 24) }, AK_RALLI = new AkOlay { ad = "tekrar_ralli", besle = "ust", sw = EfSw(-90, .5f, 24) }, AK_SAVUN = new AkOlay { ad = "tekrar_savunma", besle = "smac", sw = EfSw(60, .8f, 24) };
 
+        public static bool KartGizli; public static float BantUst, BantAlt, YakinEk; bool akPlaka; Camera akKam; RenderTexture akRt; Texture2D akT1, akT2; readonly System.Collections.Generic.List<int> akKat = new System.Collections.Generic.List<int>();
         IEnumerator AkisTuru()
         {
             yield return Cek("00_ilk_kare"); gameObject.AddComponent<AkisBas>(); gameObject.AddComponent<AkisSon>();
@@ -64,16 +65,14 @@ namespace BirdieSmash.Game
         // Solak, maskot ve çok boy: ayrı dallar (kisa-akisek-*).
         IEnumerator AkisEk()
         {
-            bool solak0 = Ayar.solak; string m0 = Ayar.model;
-            foreach (var o in new[] { AK_KAYIP, AK_RAKIP }) yield return AkisOlay(o, o.ad + " 9 video", true); Ayar.solak = true; root.GorunumDegisti(); foreach (var o in new[] { AK_SEVINC, AK_SMAC }) yield return AkisOlay(new AkOlay { ad = "solak_" + o.ad, besle = o.besle, sw = o.sw, son = o.son }, "solak_" + o.ad + " 9 video", true); Ayar.solak = solak0;
-            foreach (var m in new[] { "kedi", "hamambocegi" }) if (Ayar.ModelVar(m)) { Ayar.model = m; root.ModelDegisti(); foreach (var o in new[] { AK_SEVINC, AK_SMAC }) yield return AkisOlay(new AkOlay { ad = m + "_" + o.ad, besle = o.besle, sw = o.sw, son = o.son }, m + "_" + o.ad + " 9 video", true); }
-            Ayar.model = m0; root.ModelDegisti(); Ayar.solak = solak0; root.GorunumDegisti();
-            // Her ekran boyunda sevincin ve tekrarın anahtar kareleri (aradaki karelerde sahne çizilmez): boy_<en>x<boy>_<ad>_<an>.png
-            foreach (var b in EF_BOY)
+            // Plaka turu (2026-12-27, geçiş tasarımı; yalnız test): kart gizli, sahne ve oyuncunun maskesi ayrı
+            KartGizli = true; akPlaka = true;
+            foreach (var o in new[] { AK_SEVINC, AK_SAMP, AK_KAYIP })
             {
-                yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in new[] { AK_SEVINC, AK_SMAC, AK_RALLI, AK_KAYIP, AK_SAMP }) { if (o == AK_SAMP && b[0] != 320 && b[0] != 393 && b[0] != 1024) continue; adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); }
+                if (o == AK_SAMP) { BantUst = .125f; BantAlt = .43f; } adim = "plaka " + o.ad; yield return AkisOlay(new AkOlay { ad = o.ad, besle = o.besle, sw = o.sw, son = true, samp = o.samp, kayip = o.kayip }, o.ad + " 9 video", true); BantAlt = 0;
+                if (o.kayip) continue; YakinEk = 6; yield return AkisOlay(new AkOlay { ad = o.ad + "_uzun", besle = o.besle, sw = o.sw, son = true, samp = o.samp }, o.ad + "_uzun 9 video", true); YakinEk = 0;
             }
-            akBoy = null; Ayar.reduce = true; yield return Boyut(390, 845); akBoy = "azalt_"; akAn.Clear(); yield return AkisOlay(AK_SEVINC, "azalt_sevinc 9 boy", false); akBoy = null; Ayar.reduce = false;
+            KartGizli = false; akPlaka = false;
         }
         int AkSira(string alan, string sira)
         {
@@ -114,7 +113,7 @@ namespace BirdieSmash.Game
                 if (vurdu && !M.between && !M.matchDone) { if (akYerli) { M.op.x = O - 1.7f; M.op.y = N - 3.8f; } else M.op.x = O + (M.s != null && M.s.landPred != null && M.s.landPred.x > O ? -2.2f : 2.2f); if (!akYerli) M.op.y = N - 5.4f; M.op.stun = 1; if (M.icpt != null && M.icpt.who == "op") M.icpt.leave = true; }
                 yield return null; if (akKor) HzKor(); if (akBoy != null) { string an = vurdu || o.kayip ? AkisAn() : null; if (an == null) HzKor(); else yield return Cek(akBoy + o.ad + "_" + an); } if (!o.kayip && !vurdu && top.t < I.t - .6f) { akT = Time.realtimeSinceStartupAsDouble; continue; }
                 if (video) yield return AkisKare(o.ad); AkisSatir(on, M);
-                if (o.son) { if (root.ekran == Ekran.Bitti && ++kart > 200) break; }
+                if (o.son) { if (root.ekran == Ekran.Bitti && ++kart > (akPlaka ? 330 : 200) || akPlaka && n > 620) break; }
                 else { if (root.TekrarAktif) basladi = true; else if (basladi && ++sonra > 50) break; if (!basladi && M.s != null && M.s != top && n > 500) break; }
             }
             rap.AppendLine(on + " · " + akNo + " kare · vuruş " + vad + " · tekrar " + basladi + " · skor " + M.sc[0] + "–" + M.sc[1] + " · " + (Time.realtimeSinceStartup - t0).ToString("F0") + " sn");
@@ -131,9 +130,20 @@ namespace BirdieSmash.Game
             ak.Append('\n'); akT = s;
         }
         static readonly FieldInfo AK_GEC = typeof(GameRoot).GetField("dansGecildi", EF_OZEL), AK_ME = typeof(GameRoot).GetField("me", EF_OZEL);
+        // Oyuncunun maskesi: aynı kamera, yalnız oyuncu, siyah ve beyaz zeminde iki kez çizilir; fark saydamlıktır.
+        void AkisMaske(string ad, int W, int H)
+        {
+            if (akKam == null) { akKam = new GameObject("ak_kam").AddComponent<Camera>(); akKam.enabled = false; akRt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32); akT1 = new Texture2D(W, H, TextureFormat.RGB24, false); akT2 = new Texture2D(W, H, TextureFormat.RGB24, false); }
+            var me = AK_ME.GetValue(root) as PlayerView; var c = root.cam; var y = AK_YAW.GetValue(me) as Transform; var rs = y.root.GetComponentsInChildren<Renderer>(); akKat.Clear(); foreach (var r in rs) { akKat.Add(r.gameObject.layer); r.gameObject.layer = 31; }
+            akKam.CopyFrom(c); akKam.transform.SetPositionAndRotation(c.transform.position, c.transform.rotation); akKam.projectionMatrix = c.projectionMatrix; akKam.cullingMask = 1 << 31; akKam.clearFlags = CameraClearFlags.SolidColor; akKam.targetTexture = akRt; akKam.allowHDR = false; akKam.allowMSAA = false; var es = RenderTexture.active; bool sis = RenderSettings.fog; RenderSettings.fog = false;
+            for (int k = 0; k < 2; k++) { akKam.backgroundColor = k == 0 ? Color.black : Color.white; akKam.Render(); RenderTexture.active = akRt; (k == 0 ? akT1 : akT2).ReadPixels(new Rect(0, 0, W, H), 0, 0); }
+            RenderTexture.active = es; RenderSettings.fog = sis; for (int i = 0; i < rs.Length; i++) rs[i].gameObject.layer = akKat[i]; if (akNo == 150) rap.AppendLine(ad + " maske kökü " + y.root.name + " · çizici " + rs.Length);
+            var p = akT1.GetRawTextureData<byte>(); var q = akT2.GetRawTextureData<byte>(); for (int i = 0; i + 2 < p.Length; i += 3) { int f = 255 - Mathf.Clamp(q[i + 1] - p[i + 1], 0, 255); p[i] = p[i + 1] = p[i + 2] = (byte)f; }
+            File.WriteAllBytes(Path.Combine(dir, "ak_" + ad + "_m_" + akNo.ToString("000") + ".jpg"), akT1.EncodeToJPG(95));
+        }
         IEnumerator AkisKare(string ad)
         {
-            yield return new WaitForEndOfFrame(); int W = Screen.width, H = Screen.height; var t = new Texture2D(W, H, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, W, H), 0, 0); t.Apply();
+            yield return new WaitForEndOfFrame(); int W = Screen.width, H = Screen.height; if (akPlaka) AkisMaske(ad, W, H); var t = new Texture2D(W, H, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, W, H), 0, 0); t.Apply();
             File.WriteAllBytes(Path.Combine(dir, "ak_" + ad + "_" + akNo.ToString("000") + ".jpg"), t.EncodeToJPG(92)); Destroy(t);
         }
     }
