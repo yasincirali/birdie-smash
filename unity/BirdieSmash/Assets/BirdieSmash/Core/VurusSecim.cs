@@ -77,6 +77,7 @@ namespace BirdieSmash.Core
             var a = sv == "me" ? me : op; var k = sv == "me" ? op : me; float ry = sv == "me" ? Court.NET - 4.3f : Court.NET + 4.3f;   // kutunun ortası (servis çizgisi ile dip arası)
             a.servisDon = Aci(a, sv, (rb[0] + rb[1]) / 2, ry); k.servisDon = Aci(k, sv == "me" ? "op" : "me", a.x, a.y);
         }
-        static float Aci(Athlete o, string who, float x, float y) { return (float)(Math.Atan2((x - o.x) * YanK(o, who), Math.Abs(y - o.y)) * 180 / Math.PI); }
+        const float SERVIS_DON_MAX = 32f;   // sonsuz rallide oyuncular yerinde kalır, açı yana kaçabilir
+        static float Aci(Athlete o, string who, float x, float y) { return Clamp((float)(Math.Atan2((x - o.x) * YanK(o, who), Math.Abs(y - o.y)) * 180 / Math.PI), -SERVIS_DON_MAX, SERVIS_DON_MAX); }
     }
 }
