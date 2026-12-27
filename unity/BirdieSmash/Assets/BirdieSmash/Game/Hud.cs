@@ -130,11 +130,11 @@ namespace BirdieSmash.Game
         }
         void Boya(Rect r, GUIStyle st, Color c) { if (Event.current.type != EventType.Repaint) return; var g = GUI.color; GUI.color = c; st.Draw(r, false, false, false, false); GUI.color = g; }
         // Yuvarlak duraklat düğmesi (kare "II" yazılı düğme yerine): koyu disk + ince halka + iki çubuk; ≥ 44 pt (BH).
-        bool DuraklatDugme(Rect r)
+        bool DuraklatDugme(Rect r, bool dolu = false)   // dolu: derste ray ve kartla aynı yüzey
         {
             blocks.Add(r); bool bas = r.Contains(Event.current.mousePosition) && Input.GetMouseButton(0);
             // 2026-11-07 (AD5): saf siyah disk yerine menü haplarının mor-kahvesi (#1A1221 %78) + ince halka (üst hap diliyle aynı)
-            Tex(r, disk, new Color(27 / 255f, 35 / 255f, 64 / 255f, bas ? .92f : .78f));   // 2026-11-22 Stadyum Pop: mürekkep #1B2340 Tex(r, ringK, new Color(1, 1, 1, .22f));
+            Tex(r, disk, new Color(27 / 255f, 35 / 255f, 64 / 255f, dolu ? .95f : bas ? .92f : .78f)); if (dolu) Tex(r, ringK, DERS_KENAR);   // 2026-11-22 Stadyum Pop: mürekkep #1B2340 Tex(r, ringK, new Color(1, 1, 1, .22f));
             float cw = r.width * .11f, chh = r.height * .36f, cx = r.center.x, cy = r.center.y - chh / 2;
             Fill(new Rect(cx - cw * 1.6f, cy, cw, chh), Color.white); Fill(new Rect(cx + cw * .6f, cy, cw, chh), Color.white);
             bool b = GUI.Button(r, GUIContent.none, GUIStyle.none); if (b) Olcum.Dugme("duraklat", null); return b;
@@ -677,10 +677,11 @@ namespace BirdieSmash.Game
         void Play(Match M)
         {
             var gs = Ayar.GS; bool ogr = M.ogr != null;
-            Halo(M); GucYayi(M); Kuyruk(M); Iz(M); TopIzi(M); if (ogr) OgrIz(M); HedefYazi(M);
+            if (M.DersV == null || M.ogr.asama == 2) Halo(M);   // derste izlerken ve duran topta büyük vuruş halkası yok: el, top ve raket açık görünsün
+            GucYayi(M); Kuyruk(M); Iz(M); TopIzi(M); if (ogr) OgrIz(M); HedefYazi(M);
             if (M.uzak != null) OnlineBekleme(M);
             // skor kutusu: sayı alınca büyür (HTML pop: 24·(1+.5·sin(pop·π)))
-            float cx = W / 2, sy = top; var kr = new Rect(cx - 62 * u, sy, 124 * u, 34 * u); Boya(kr, hudKutu, Color.white);
+            float cx = W / 2, sy = top; var kr = new Rect(cx - 62 * u, sy, 124 * u, 34 * u); bool ders = M.DersV != null; if (!ders) Boya(kr, hudKutu, Color.white);
             if (!ogr)
             {
                 // Maç sayısı nabzı (2026-11-06 ek tur fikir 4): maç sayısındaki tarafın sayısı 1,1 Hz yavaş nabız (±7 %); hareketi azaltta yok.
@@ -742,11 +743,12 @@ namespace BirdieSmash.Game
             }
             // 2026-12-24 (antrenman_izi r1032): büyük yazıda 124 birimlik kutuda "Antrenman" sözcük ortasından sarıyordu ("Antrenma-n").
             // Tek satıra sığana kadar küçülür (Sigdir, en çok %55'e).
+            else if (ders) DersRay(M);
             else { string at = L.T("Antrenman"); Shadowed(kr, at, Sigdir(mid, at, kr.width - 12 * u), Color.white); }
             // tribün flaşları
             foreach (var c in cams) { if (c.z < 0) continue; float a = 1 - c.z / .5f; Tex(new Rect(c.x * W - 10 * RefK, H - (H - (top + c.y * RefK)) - 10 * RefK, 20 * RefK, 20 * RefK), glow, new Color(1, 1, 1, a)); }
             if (hawk != null) HawkCiz(M);
-            if (root.ekran == Ekran.Oyun && !root.paused && root.mod != Mod.Online && DuraklatDugme(new Rect(rx - BH, top, BH, BH))) root.Duraklat();   // Duraklat
+            if (root.ekran == Ekran.Oyun && !root.paused && root.mod != Mod.Online && DuraklatDugme(new Rect(rx - BH, top, BH, BH), ders)) root.Duraklat();   // Duraklat
             // Online'da duraklat yerine "Maçtan çık" (2026-12-14, profil değerlendirmesi C5): eskiden çıkışın tek yolu uygulamayı
             // kapatmaktı. Onay kartı sonucu söyler (yenilgi); maç durmaz, kart açıkken de sürer (iki telefonun saati birlikte akar).
             if (root.ekran == Ekran.Oyun && root.mod == Mod.Online && M.uzak != null && !M.over && !cikSor && CikDugme(new Rect(rx - BH, top, BH, BH))) cikSor = true;
@@ -755,8 +757,8 @@ namespace BirdieSmash.Game
             if (ogr && root.ekran == Ekran.Oyun) y = OgrKart(M, y);
             if (!ogr && root.ekran == Ekran.Oyun) y = UstaKart(M, y);   // görev sonuç ekranında kart kalkar (Over üstüne binmesin)
             if (!ogr && root.ekran == Ekran.Oyun && M.mola) y = MolaKart(M, y);   // 2026-12-17 maç ortası mola (Core/Mola)
-            if (!ogr && root.ekran == Ekran.Oyun) KritikSerit(M);
-            shzRect = Rect.zero; if (root.ekran == Ekran.Oyun && !(M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim)) SmacHizi(M, y);   // ölçüm kartlı antrenmanda hız kartta yazıyor
+            if (!ogr && root.ekran == Ekran.Oyun) { KritikSerit(M); if (!root.paused) KocCiz(M); }   // koç: yeni oyuncunun ilk maçları (HudDers.cs)
+            shzRect = Rect.zero; if (root.ekran == Ekran.Oyun && !ders && !(M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim)) SmacHizi(M, y);   // ölçüm kartlı antrenmanda hız kartta yazıyor; derste kart ve hız rayı söyler (2026-12-27)
             // smaç gücü çubuğu
             {
                 bool dol = M.energy >= 1; string lab = L.T(dol ? "Smaç hazır" : "Smaç gücü"); var ls = Stil(leftB, Mathf.RoundToInt(14 * fu));   // 2026-11-07 (AD5): 12 → 14; oyunun ana arcade göstergesi en sönük öğeydi
@@ -810,7 +812,7 @@ namespace BirdieSmash.Game
             float nefesK = 14 * u * nefesA;   // nefes çubuğu görünürken üstündeki ipucu ve ölçüm kartı onunla birlikte yukarı kayar
             if (M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim && root.ekran == Ekran.Oyun) VurusKart(M, H - bot - 30 * u - nefesK);   // sonsuz rallide ve serbest antrenmanda ölçüm kartı yok: tempo
             float hy = H - bot - 34 * u - nefesK;
-            if (M.sc[0] + M.sc[1] < 2 && M.s != null && !ogr && (Ogretici || KosIpucu(M)))
+            if (M.sc[0] + M.sc[1] < 2 && M.s != null && !ogr && root.Koc == null && (Ogretici || KosIpucu(M)))
             {
                 // 2026-10-26 r11: İngilizce ve büyük yazıda ipucu iki satıra iner; sabit 20 px kutu üst satırı kesiyordu.
                 // Yükseklik metinden ölçülür, alt kenar smaç çubuğu etiketinin hemen üstünde sabit kalır.
@@ -1074,7 +1076,7 @@ namespace BirdieSmash.Game
                 var sp = root.cam.WorldToScreenPoint(Kit.W(root.previewAt.x, root.previewAt.y, .3f)); if (sp.z < 0) return; string t; PREV_TR.TryGetValue(root.previewTip ?? "", out t);
                 Shadowed(new Rect(sp.x - 80 * u, H - sp.y - 20 * u, 160 * u, 18 * u), L.T(t ?? root.previewTip), Stil(small, Mathf.RoundToInt(11 * fu), FontStyle.Bold), IzRenkA(root.previewTip, .9f));
             }
-            if (M.ogr != null) { var c = root.fx.HedefMerkez(M); if (c.HasValue) { var sp = root.cam.WorldToScreenPoint(c.Value); if (sp.z > 0) Plakali(new Rect(sp.x - 60 * u, H - sp.y - 9 * u, 120 * u, 18 * u), L.T("Hedef"), Stil(small, Mathf.RoundToInt(12 * fu), FontStyle.Bold), new Color(.788f, .933f, .294f, 1)); } }
+            if (M.ogr != null && M.DersV == null) { var c = root.fx.HedefMerkez(M); if (c.HasValue) { var sp = root.cam.WorldToScreenPoint(c.Value); if (sp.z > 0) Plakali(new Rect(sp.x - 60 * u, H - sp.y - 9 * u, 120 * u, 18 * u), L.T("Hedef"), Stil(small, Mathf.RoundToInt(12 * fu), FontStyle.Bold), new Color(.788f, .933f, .294f, 1)); } }
         }
         // Güç yayı (2026-11-22, yasin: "oyuncu karakterinin altında... full halka değil yay, gözü yormayan"; tasarım sayfasında E2 seçildi):
         // vuruşun şiddeti oyuncunun ayağının önünde, zemine yatık üç dilimli yayla. Yanan dilim = oyunun kendi hız bandı
@@ -1279,7 +1281,8 @@ namespace BirdieSmash.Game
         // Antrenman: canlı parmak izi (kesikli yol + onu izleyen nokta), bilgi adımı çerçevesi, antrenör çağrısı.
         void OgrIz(Match M)
         {
-            var o = M.ogr; var a = M.OgrA(); if (a == null || root.paused) return; float now = Time.unscaledTime, nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(now * 6), K = RefK;
+            var o = M.ogr; var a = M.OgrA(); if (a == null || root.paused) return; if (a.v != null) { DersElCiz(); return; }   // 2026-12-26 dersler: HudDers.cs
+            float now = Time.unscaledTime, nab = Ayar.reduce ? 1 : .6f + .4f * Mathf.Sin(now * 6), K = RefK;
             if (a.bilgi != null)
             {
                 // nefes adımı alttaki nefes çubuğunu gösterir (çerçeve smaç gücü bloğunda), ok çubuğun üstüne iner
@@ -1295,31 +1298,19 @@ namespace BirdieSmash.Game
                 SkorCiz(new Rect(lx, yy - 24 * K, rx - lx, 40 * K), UiKok.Buyuk(L.T(Match.OGR_AD[o.cagri])) + "!", Stil(big, Mathf.RoundToInt(30 * fu)), Kit.Hex("#C9EE4B"), b);   // büyüme ölçekle, boyla değil (2026-11-12, atlas)
                 return;
             }
-            // görev: hareket yalnız ilk topta bir kez gösterilir (Core OgrDurdur gösterim topu; serviste ilk servis), sonra oyuncu dener
-            if (a.dril != null) { if (a.iz == null || (a.servis != null ? o.dene > 0 : !o.dur)) return; }
-            else if (o.n >= 1 && o.miss < 2) return;   // ustalık: ikinci deneme izsiz
-            Vector2 o0;
-            if (a.servis != null) { if (M.s != null || M.svPending != null) return; var p = root.cam.WorldToScreenPoint(Kit.W(M.me.x, M.me.y, .9f)); o0 = new Vector2(p.x, H - p.y + 30 * K); }
-            else { if (!o.dur || M.s == null) return; var p = root.cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, M.s.z)); o0 = new Vector2(p.x, H - p.y + (a.iz == "asagi" ? -50 : 45) * K); }
-            var BOY = new Dictionary<string, float> { { "yavas", 90 }, { "fiske", 60 }, { "uzun", 170 }, { "hizli", 150 }, { "yay", 150 }, { "asagi", 100 } };
-            var HIZ = new Dictionary<string, float> { { "yavas", 1.7f }, { "fiske", .45f }, { "uzun", .9f }, { "hizli", .42f }, { "yay", .9f }, { "asagi", .5f } };
-            float boy = BOY[a.iz ?? "uzun"] * K, hiz = HIZ[a.iz ?? "uzun"], yon = a.iz == "asagi" ? 1 : -1;
-            Vector2 e = new Vector2(o0.x, o0.y + yon * boy), c = new Vector2(o0.x + (a.iz == "yay" ? boy * .55f : 0), (o0.y + e.y) / 2);
-            System.Func<float, Vector2> nk = t => { float uu = 1 - t; return uu * uu * o0 + 2 * uu * t * c + t * t * e; };
-            for (int i = 0; i < 24; i += 2) Cizgi(nk(i / 24f), nk((i + 1) / 24f), 3 * K, new Color(1, 1, 1, .75f));
-            Ok(nk(.97f), e, Color.white, true);
+            // görev: yolun kendisi sahnenin içinde, derslerle aynı iz (HudDers.DrilIz, 2026-12-27); burada yalnız yanındaki cümle ve el
+            if (!drilVar) return;
             if (a.dril != null)
             {
                 // 2026-12-19 kalite turu: plakalı yazı kaydırma çizgisinin üstüne kaymasın (önce sağa 200 birim sığmayınca sola itiliyor,
                 // gösterim çizgisini örtüyordu). Çizginin hangi yanında yer çoksa oraya, gerekirse iki satıra sararak yazılır.
-                float cx0 = Mathf.Min(o0.x, Mathf.Min(e.x, c.x)), cx1 = Mathf.Max(o0.x, Mathf.Max(e.x, c.x)), solW = cx0 - 24 * K - lx, sagW = rx - (cx1 + 24 * K);
+                float cx0 = drilKutu.xMin, cx1 = drilKutu.xMax, solW = cx0 - 24 * K - lx, sagW = rx - (cx1 + 24 * K);
                 bool sagda = sagW >= solW; float bw2 = Mathf.Clamp(sagda ? sagW : solW, 90 * K, 200 * K);
                 var bs = Stil(small, Mathf.RoundToInt(13 * fu), FontStyle.Bold); bs = SarStil(bs, sagda ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
                 string bt = L.T("Böyle kaydır, sonra sen dene");
-                Plakali(new Rect(sagda ? cx1 + 24 * K : cx0 - 24 * K - bw2, (o0.y + e.y) / 2 - 20 * K, bw2, 40 * K), bt, bs, Kit.Hex("#C9EE4B"));
+                Plakali(new Rect(sagda ? cx1 + 24 * K : cx0 - 24 * K - bw2, drilKutu.center.y - 20 * K, bw2, 40 * K), bt, bs, Kit.Hex("#C9EE4B"));
             }
-            float dur = hiz + .7f, tt = Ayar.reduce ? 1 : Mathf.Min(1, (now % dur) / hiz); var q = nk(tt); float r = 11 * K;
-            Tex(new Rect(q.x - r - 2, q.y - r - 2, 2 * r + 4, 2 * r + 4), disk, new Color(27 / 255f, 35 / 255f, 64 / 255f, .8f)); Tex(new Rect(q.x - r, q.y - r, 2 * r, 2 * r), disk, new Color(.788f, .933f, .294f, .95f));
+            DersElCiz();
         }
         void Ok(Vector2 a, Vector2 b, Color c, bool kisa)
         {
@@ -1474,7 +1465,7 @@ namespace BirdieSmash.Game
         }
         float OgrKart(Match M, float y)
         {
-            var o = M.ogr; var a = M.OgrA(); if (a == null) return y;
+            var o = M.ogr; var a = M.OgrA(); if (a == null) return y; if (a.v != null) return DersKart(M, y);   // 2026-12-26 dersler: HudDers.cs
             float w = ColW, x = ColX, iw = w - 24 * u;
             // Gizlenen kart (yasin 13 Kas: "antrenman modunda yazı büyük alan kaplıyor; i butonuyla hide edilebilir, kenarda yer
             // kaplamayan şekilde durabilir"): kartın "i" düğmesi kartı sağ kenarda tek bir 44 pt yuvarlak "i" düğmesine indirir,
