@@ -3,6 +3,8 @@
 //   ekran/kisa-ogretici-boy1-*, boy2 : on üç boy ikiye bölünür; sayfa (üst, liste, dip), Antrenman, dersin dört anı, maç içi koç; 320 ve 402'de ×2 yazı.
 //   ekran/kisa-ogretici-dil-*   : dokuz dil, 320×568 ve 402×874.
 //   ekran/kisa-ogretici-hep-*   : 35 vuruşun her biri sayfada, parmak topun üstündeyken; sonra solak oyuncuyla altısı.
+//   ekran/kisa-ogretici-gorev1-*, gorev2 : antrenman görevinin kartı ve duraklat (ders, görev), on üç boy ikiye bölünür; 320 ve 402'de ×2 yazı ve solak.
+//   ekran/kisa-ogretici-gorevdil-* : aynısı dokuz dilde, 320×568 ve 402×874.
 //   ekran/kisa-ogretici-dugme-* : gösterim donukken düğmeler: görevde Bitir, derste duraklat, Göster, Geç ve Bitir (402×874; birkaç kare).
 // Menü karelerinde TasmaDenetimi satırı rapora yazılır; sonda "ogretici özet · N kare · M sorun".
 using System.Collections;
@@ -24,6 +26,13 @@ namespace BirdieSmash.Game
             if (kip == "ogretici-video") yield return OgVideo(ui);
             else if (kip == "ogretici-hep") yield return OgHep(ui);
             else if (kip == "ogretici-dugme") yield return OgDugme();
+            else if (kip == "ogretici-gorevdil") { foreach (int i in new[] { 0, 5 }) { yield return OgBoy(i); foreach (var d in L.DILLER) { Ayar.dil = d; ui.Kirlet(); yield return Bekle(4); yield return OgGorev("ogd_" + RB_AD[i] + "_" + d + "_", false); } } Ayar.dil = "tr"; }
+            else if (kip == "ogretici-gorev1" || kip == "ogretici-gorev2") for (int i = 0; i < RB_AD.Length; i++)
+                {
+                    if (i % 2 == (kip == "ogretici-gorev2" ? 0 : 1)) continue; string on = "og_" + RB_AD[i] + "_"; yield return OgBoy(i); yield return OgGorev(on, true); if (i != 0 && i != 5) continue;
+                    Ayar.yaziTest = 2; Ayar.yazi = "buyuk"; ui.Kirlet(); yield return Bekle(4); yield return OgGorev(on + "x2_", true); Ayar.yaziTest = 0; Ayar.yazi = "normal"; ui.Kirlet();
+                    Ayar.solak = true; root.GorunumDegisti(); yield return OgGorev(on + "solak_", false); Ayar.solak = false; root.GorunumDegisti();
+                }
             else if (kip == "ogretici-dil") { foreach (int i in new[] { 0, 5 }) { yield return OgBoy(i); foreach (var d in L.DILLER) { Ayar.dil = d; ui.Kirlet(); yield return Bekle(4); yield return OgSet(ui, "od_" + RB_AD[i] + "_" + d + "_", false, false); } } Ayar.dil = "tr"; }
             else for (int i = 0; i < RB_AD.Length; i++)
                 {
@@ -70,6 +79,19 @@ namespace BirdieSmash.Game
         {
             yield return OgBoy(5); foreach (var v in Rehber.LISTE) { root.ui.RehberAc(v.id, null); yield return OgParmak(); yield return OgSayfa(ui, "oh_" + v.grup + "_" + v.id); if (v.id == "h_arkadan" || v.id == "rth" || v.id == "bh_smac") for (int f = 0; f < 10; f++) { yield return Bekle(2); yield return Cek("oh_ag_" + v.id + "_" + f); } }
             Ayar.solak = true; root.GorunumDegisti(); root.AnaMenu(); foreach (var id in new[] { "slice", "capraz_drop", "smac", "bh_clear", "h_cevirme", "h_arkadan" }) { ui.RehberAc(id, null); root.SahneKapat(); yield return OgParmak(); yield return OgSayfa(ui, "oh_solak_" + id); } Ayar.solak = false; root.GorunumDegisti();
+        }
+        IEnumerator OgCek(string ad) { yield return Cek(ad); ogKare++; }
+        // Görev kartının hâlleri: gösterim donuk, "?" açık, yanlış vuruşun okuması, sonuç kartı, duraklat; ders duraklatılmış; istenirse kapalı kart, Sonsuz ve Serbest.
+        IEnumerator OgGorev(string on, bool hepsi)
+        {
+            root.AnaMenu(); yield return Bekle(3); root.DrilBaslat("capraz_file"); root.geriT = 0; var M = root.match; var hud = root.HudKatman; hud.OgrKartTur(false, false); yield return OgBekle(600, () => M.ogr.dur); yield return Bekle(12); if (!M.ogr.dur) { rap.AppendLine(on + "gorev: gösterim gelmedi SORUN"); ogSorun++; }
+            yield return OgCek(on + "donuk"); hud.OgrKartTur(true, false); yield return Bekle(3); yield return OgCek(on + "acik"); hud.OgrKartTur(false, false);
+            int no = M.drOlcumNo; M.SwipeShot(Rehber.Girdi(Rehber.Yol("hizli", M.hizK, M.me.el < 0), 40, 0)); yield return Bekle(8); yield return OgCek(on + "vurus"); yield return OgBekle(300, () => M.drOlcumNo != no); yield return Bekle(12); yield return OgCek(on + "sonuc");
+            root.Duraklat(); yield return Bekle(12); yield return OgCek(on + "durak"); root.Devam(); root.AnaMenu(); yield return Bekle(3);
+            root.DersBaslat(new[] { "capraz_smac", "drop", "clear" }, "arka"); root.geriT = 0; yield return Bekle(20); root.Duraklat(); yield return Bekle(12); yield return OgCek(on + "ders_durak"); root.Devam(); root.AnaMenu(); yield return Bekle(3);
+            if (!hepsi) yield break;
+            root.DrilBaslat("capraz_file"); root.geriT = 0; hud.OgrKartTur(false, true); yield return Bekle(25); yield return OgCek(on + "kapali"); hud.OgrKartTur(false, false); root.AnaMenu(); yield return Bekle(3);
+            root.DrilBaslat(Sonsuz.ID); root.geriT = 0; yield return Bekle(40); yield return OgCek(on + "sonsuz"); root.AnaMenu(); yield return Bekle(3); root.DrilBaslat(Sonsuz.SERBEST_ID); root.geriT = 0; yield return Bekle(40); yield return OgCek(on + "serbest"); root.AnaMenu(); yield return Bekle(3);
         }
         void OgBak(string ad, bool iyi) { rap.AppendLine("düğme " + ad + (iyi ? " · çalıştı" : " · çalışmadı SORUN")); if (!iyi) ogSorun++; }
         IEnumerator OgBekle(int kare, System.Func<bool> oldu) { for (int i = 0; i < kare && !oldu(); i++) yield return null; }
