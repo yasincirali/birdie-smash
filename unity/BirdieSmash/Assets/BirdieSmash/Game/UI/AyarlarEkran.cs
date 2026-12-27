@@ -92,6 +92,13 @@ namespace BirdieSmash.Game
                 sf = Dugme(L.T("Hız ayarını sıfırla"), () => { Ayar.hizOlcek = 0; Ayar.hizDurum = 0; Ayar.hizPasif.Clear(); Ayar.KaydetSonra(); hzA.text = L.T(HIZ_ACIK[0]); sf.style.display = DisplayStyle.None; }, "dugme--hayalet");
                 c.Add(sf);
             }
+            // Kişiye göre nişan (2026-12-27, Core/Nisan): hız ölçüsünün eşi. Deneme anahtarı kapalıyken görünmez.
+            if (Ayar.denemeNisan)
+            {
+                bool nv = Ayar.NisanK.var; var nsA = Yazi(L.T(nv ? "Kaydırmanın yönü senin nişanına göre okunuyor" : "Altı topla nişanını ölç: top, elinle gösterdiğin yere daha iyi gitsin"), 12, "soluk"); nsA.style.marginTop = 10; c.Add(nsA);
+                c.Add(Dugme(L.T(nv ? "Nişanımı yeniden ölç" : "Nişanımı ölç"), () => { gez.Kok(); Uygula(gez.sekme, false); root.NisanOlc(); }, "dugme--hayalet"));
+                if (nv) { VisualElement ns = null; ns = Dugme(L.T("Nişan ayarını sıfırla"), () => { Ayar.NisanYaz(new NisanOlcu()); nsA.text = L.T("Altı topla nişanını ölç: top, elinle gösterdiğin yere daha iyi gitsin"); ns.style.display = DisplayStyle.None; }, "dugme--hayalet"); c.Add(ns); }
+            }
             c.Add(GrupK3(L.T("Kamera"))); var km = Satir(); c.Add(km);
             Label kmA = null;
             for (int i = 0; i < GameRoot.KAMERA_SIRA.Length; i++)
@@ -218,10 +225,11 @@ namespace BirdieSmash.Game
             }
             // Kontrol denemesi (2026-12-27, Ayar.denemeGec notu): yalnız deneyen görür, çeviriye girmez. Bir okuma açıksa kare sayacı
             // kapatılsa da görünür ki açık kaldığı unutulmasın. Değişince sıradaki kaydırmadan itibaren geçerli.
-            if (Ayar.fps || Ayar.denemeGec)
+            if (Ayar.fps || Ayar.denemeGec || Ayar.denemeNisan)
             {
                 c.Add(GrupK3("Kontrol denemesi"));
-                c.Add(ListeGrup(AnahtarSatir("Geç okuma", Ayar.denemeGec, () => { Ayar.denemeGec = !Ayar.denemeGec; Ayar.DenemeYaz(); }, "Vuruş, parmağın hareketi biraz daha görülünce olur")));
+                c.Add(ListeGrup(AnahtarSatir("Geç okuma", Ayar.denemeGec, () => { Ayar.denemeGec = !Ayar.denemeGec; Ayar.DenemeYaz(); }, "Vuruş, parmağın hareketi biraz daha görülünce olur"),
+                    AnahtarSatir("Kişisel nişan", Ayar.denemeNisan, () => { Ayar.denemeNisan = !Ayar.denemeNisan; Ayar.DenemeYaz(); DegistiSonra(); }, "Yön, altı topla ölçülen kendi nişanına göre okunur")));
             }
             if (Ayar.fps && Cokme.Son != null)
             {

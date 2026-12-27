@@ -19,7 +19,7 @@ namespace BirdieSmash.Core
     {
         public string id, grup, ad, nasil, zaman, jest, besle, gorev;   // jest: Rehber.Yol kodu; besle: antrenörün topu; gorev: antrenman.json görevi
         // Beklenen sonuç (null / false = koşul yok). ust: +1 baş üstü, −1 baş altı.
-        public string servis, hile; public string[] tip; public int ust; public bool bh, rth, capraz, slice, spin, duz, atak, savunma, guc, dokun, split, yakin;
+        public string servis, hile; public string[] tip; public int ust; public bool bh, rth, capraz, slice, spin, duz, atak, savunma, guc, dokun, split, yakin, nisan;
         public bool Kaydirma { get { return !dokun && !split; } }
         public int Hiz { get { return Rehber.HizSinif(jest); } }   // −1 yavaş, 0 orta, 1 hızlı, 2 = hız önemsiz (dokunuş, aşağı çekiş)
     }
@@ -83,6 +83,8 @@ namespace BirdieSmash.Core
             new Vurus{id="h_ciftaksiyon",grup="aldatma",hile="ciftaksiyon",jest="v",besle="file",ust=-1},
             new Vurus{id="h_arkadan",grup="aldatma",hile="arkadan",jest="yatay",besle="bh_yan"}};
 
+        // Nişan ölçümü (2026-12-27, Core/Nisan): vuruş değil, derste bir adım. Listede ve bölümlerde yok, "öğrenildi" sayılmaz.
+        public static readonly Vurus NISAN = new Vurus { id = "nisan", grup = "arka", ad = "Nişan", jest = "orta", besle = "clear", ust = 1, nisan = true, nasil = "Topu parlayan alana gönder, elin nasıl gidiyorsa öyle kaydır.", zaman = "" };
         static Dictionary<string, Vurus> dizin;
         // Antrenman görevinin tek satırlık tarifi: aynı vuruşun rehberdeki "nasıl"ı (kart kısa kalsın). İki vuruşu birden isteyen görevlerde null.
         public static string GorevNasil(string gorev) { if (gorev != "savunma") foreach (var v in LISTE) if (v.gorev == gorev) return v.nasil; return null; }
@@ -96,7 +98,7 @@ namespace BirdieSmash.Core
                     if (v.hile != null) { var t = Aldatma.Bul(v.hile); if (t == null) throw new InvalidOperationException("Birdie Smash: rehber aldatması " + v.hile); v.ad = t.ad; v.nasil = t.jest; v.zaman = t.kisa; }
                     d[v.id] = v;
                 }
-                dizin = d;
+                d[NISAN.id] = NISAN; dizin = d;
             }
             Vurus r; return id != null && dizin.TryGetValue(id, out r) ? r : null;
         }
@@ -188,7 +190,7 @@ namespace BirdieSmash.Core
         // Hız göstergesinin hedefi (px/ms, kişiye göre çarpandan arınmış): parmak bu aralıkta kalırsa vuruş çıkar. null = hız önemsiz.
         public static float[] HizAralik(Vurus v)
         {
-            if (v.servis != null) return v.servis == "kisa" ? new[] { 0, 1f } : new[] { 1f, Match.OGR_MAX };
+            if (v.nisan) return null; if (v.servis != null) return v.servis == "kisa" ? new[] { 0, 1f } : new[] { 1f, Match.OGR_MAX };
             if (v.atak) return new[] { Match.ATAK_CLEAR_SP, 1.7f }; if (v.id == "kill") return new[] { 1.5f, Match.OGR_MAX };
             switch (v.jest)
             {
@@ -225,6 +227,7 @@ namespace BirdieSmash.Core
         public static bool Uyar(Vurus v, DersSonuc r)
         {
             if (v == null || r == null) return false;
+            if (v.nisan) return r.tip != null && !r.tap && r.tip != "block";
             if (v.servis != null) return r.servis == v.servis;
             if (v.hile != null) return r.hile == v.hile;
             if (v.split) return r.split && r.tip != null;
@@ -277,6 +280,7 @@ namespace BirdieSmash.Core
                     case "tersyay": return "Yayı sola doğru ve yavaş çiz";
                     default: return "Kavis okunmadı: kaydırırken bir yay çiz";
                 }
+            if (v.nisan) return v.nasil;
             int ist = v.Hiz, cik = r.sp < .75f ? -1 : r.sp > (r.tip == "kill" ? 1.5f : 1.7f) ? 1 : 0;
             if (ist > cik) return "Yavaş kaldın: daha hızlı kaydır"; if (ist < cik) return "Hızlıydın: daha yavaş kaydır";
             if ((v.slice || v.spin) && !r.slice && r.fileTur != "spin") return "Kavis okunmadı: kaydırırken bir yay çiz";
