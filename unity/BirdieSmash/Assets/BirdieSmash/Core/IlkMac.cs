@@ -14,7 +14,7 @@ namespace BirdieSmash.Core
         public static void Uygula(MatchOptions o)
         {
             if (o == null || !o.ilk) return;
-            o.rakipK = RAKIP_K; o.lastik = 1f; o.sert = false; o.yardim = YARDIM;
+            o.rakipK = RAKIP_K; o.lastik = 1f; o.sert = false; o.yardim = YARDIM; o.kontrol = false;   // geç okumanın rakip payı da yok (Match.KontrolRakip)
         }
     }
 }

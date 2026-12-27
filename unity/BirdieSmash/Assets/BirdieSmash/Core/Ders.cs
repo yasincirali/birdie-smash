@@ -40,8 +40,13 @@ namespace BirdieSmash.Core
         }
         void DersKur(string[] ids, bool dongu)
         {
-            ogr.liste = new List<OgrAdim>(); foreach (var id in ids) ogr.liste.Add(DersAdim(id)); dersDongu = dongu; ogr.asama = 0;
+            ogr.liste = new List<OgrAdim>(); foreach (var id in ids) ogr.liste.Add(DersAdim(id)); dersDongu = dongu; ogr.asama = NisanAdim ? 1 : 0;
         }
+        // Nişan ölçümü (2026-12-27, Core/Nisan): üç top durarak, üç top maç hızında; her topta bir hedef parlar. Parmağın yolu gösterilmez,
+        // yoksa oyuncunun kendi nişanı değil gösterilen ölçülür. Topun nereye düştüğü sayılmaz: yukarı her kaydırma örnektir.
+        public const int NISAN_TOP = 6; static readonly int[] NISAN_SIRA = { -1, 0, 1, 1, -1, 0 };
+        bool NisanAdim { get { var a = OgrA(); return a != null && a.v != null && a.v.nisan; } }
+        public float[] NisanAlan() { if (!NisanAdim || ogr.n >= NISAN_TOP) return null; float x = Court.MID + NISAN_SIRA[ogr.n] * 1.8f; return Alan4(x - .75f, x + .75f, 2.7f, 4.7f); }   // arka çizgide değil: küçük telefonda ve iPad'de ders kartının altında kalıyordu
 
         // Top başı: antrenörün yeri, oyuncunun tabanı ve topun oyuncunun hangi yanına geleceği.
         void DersTopBasi()
@@ -51,7 +56,7 @@ namespace BirdieSmash.Core
             if (v.servis != null) return;
             drBesleSu = v.besle; op.x = Court.MID; me.x = Court.MID; me.y = Court.NET + 3.4f; me.vx = me.vy = 0;
             string b = v.besle; float ters = Court.MID - me.el * 1.55f;   // oyuncunun backhand yanı
-            if (b == "smash") op.y = 3.0f; else if (b == "gevsek") op.y = Court.NET - 1.6f; else if (b == "file" || b == "bh_file") op.y = Court.NET - 1.0f;
+            if (v.nisan) op.y = 1.6f; else if (b == "smash") op.y = 3.0f; else if (b == "gevsek") op.y = Court.NET - 1.6f; else if (b == "file" || b == "bh_file") op.y = Court.NET - 1.0f;
             else if (b == "yarim") op.y = Court.NET - 3.0f; else if (b == "orta") op.y = Court.NET - 2.0f; else op.y = Court.NET - Court.SSL - 1.4f;
             if (b == "file" || b == "gevsek") me.y = Court.NET + 2.2f; else if (b == "yarim") me.y = Court.NET + 3.0f;
             else if (b == "bh_ust") { dersEl = "back"; me.y = Court.NET + 2.6f; } else if (b == "rth") { dersEl = "back"; me.x = Court.MID - me.el * .6f; me.y = Court.NET + 4.6f; }
@@ -171,6 +176,12 @@ namespace BirdieSmash.Core
         {
             var a = OgrA(); var v = a.v; bool icerde = winner == "me" && dersVurdu;
             if (dersDongu) return "";
+            if (v.nisan)
+            {
+                if (!dersOk) { if (!dersVurdu) dersIpucu = "Top kaçtı: sana gelince kaydır"; return ""; }
+                ogr.miss = 0; if (++ogr.n == NISAN_TOP / 2) { ogr.asama = 2; return "Güzel! Şimdi maçtaki gibi"; } if (ogr.n < NISAN_TOP) return "";
+                ogr.nisanSonuc = NisanOlcu.Hesapla(ogr.nisan); ogr.nisanBitti = true; bool olcu = ogr.nisanSonuc.var; OgrIlerle(a, true); return olcu ? "Nişanın sana göre ayarlandı" : "Nişanın ölçülemedi, eski ayar sürüyor";
+            }
             if (ogr.asama == 0) { if (dersOk || ++dersBos >= 3) { ogr.asama = 1; dersBos = 0; ogr.miss = 0; } return ""; }
             if (dersOk && (icerde || ogr.asama == 1))   // duran topta vuruşun türü yeter; dışarı kaçması ancak maçtaki gibi vururken sayılmaz
             {
