@@ -1392,6 +1392,9 @@ namespace BirdieSmash.Game
             string kk = root.kartKarne; var kkSt = kk != null ? Stil(leftWrap, Mathf.RoundToInt(12 * fu)) : null;
             float kkH = kk != null ? Mathf.Max(18 * u, kkSt.CalcHeight(Ic(kk), w - 24 * u)) + 2 * u : 0; h += kkH;
             // İpucu/imza satırı büyük yazıda iki satırı aşınca kartın altından taşıyordu (36 birimlik kutu); kart onun boyuna da uzar.
+            bool insan = root.mod == Mod.Online && M.uzak != null;   // 2026-12-27: online rakip insan, tarz ve taktik satırı yok (GameRoot.OnlineKartAlt)
+            if (insan && (kartSt != st || kartEn != L.Dil)) { kartSt = st; kartLaf = false; kartEn = L.Dil; kartLafMetin = null; kartSatir = null; kartYer = root.OnlineKartAlt(); }
+            if (insan) h = (kartYer != null ? 60 : 42) * u + kkH;
             float satH = 36 * u; if (kartSatir != null && kartSt == st) { var ss = Stil(root.girisT > 0 && root.girisLaf != null ? (leftBWrap ?? leftWrap) : leftWrap, Mathf.RoundToInt((root.girisT > 0 && root.girisLaf != null ? 14 : 12) * fu)); satH = Mathf.Max(satH, ss.CalcHeight(Ic(kartSatir), w - 24 * u)); h += satH - 36 * u; }
             var r = new Rect(x, y, w, h); blocks.Add(r); GUI.Box(r, GUIContent.none, card);
             var oc = Kit.Hex(Match.OpRenk(st, Ayar.FORMA)); oc.a = gk; GUI.color = oc; GUI.DrawTexture(new Rect(x, y, 6 * u, h), Texture2D.whiteTexture); GUI.color = Color.white;
@@ -1404,22 +1407,23 @@ namespace BirdieSmash.Game
                 if (gucSt == null || gucSt.fontSize != Mathf.RoundToInt(15 * fu)) gucSt = new GUIStyle(leftB) { alignment = TextAnchor.UpperRight, fontSize = Mathf.RoundToInt(15 * fu) };
                 gw = gucSt.CalcSize(Ic(gucYazi)).x; Etk(new Rect(x + w - 16 * u - gw, y + 12 * u, gw, 22 * u), gucYazi, gucSt); gw += 8 * u;
             }
-            Etk(new Rect(x + 16 * u, y + 8 * u, w - 24 * u - gw, 26 * u), st.isim, Stil(leftB, Mathf.RoundToInt(20 * fu)));
+            var adSt = Stil(leftB, Mathf.RoundToInt(20 * fu)); if (insan) adSt = Sigdir(adSt, st.isim, w - 24 * u);   // oyuncunun kendi adı uzun olabilir
+            Etk(new Rect(x + 16 * u, y + 8 * u, w - 24 * u - gw, 26 * u), st.isim, adSt);
             var kb = KariyerVeri.Al(st.kariyer); var im = st.patron ? KariyerVeri.Imza(st.imza) : null;   // serbest maçta taban tarz imzayı taşır ama atmaz
             bool laf = root.girisT > 0 && root.girisLaf != null;
-            if (kartSt != st || kartLaf != laf || kartEn != L.Dil || (laf && kartLafMetin != root.girisLaf))
+            if (!insan && (kartSt != st || kartLaf != laf || kartEn != L.Dil || (laf && kartLafMetin != root.girisLaf)))
             {
                 kartSt = st; kartLaf = laf; kartEn = L.Dil; kartLafMetin = root.girisLaf;
                 kartYer = kb != null ? L.T(st.ad) + " · " + L.T(kb.yer) : L.T(st.ad);
                 kartSatir = laf ? "“" + L.T(root.girisLaf) + "”" : im != null ? L.T(im.ad) + ": " + L.T(im.cevap) : L.T(st.ipucu);
             }
-            Etk(new Rect(x + 16 * u, y + 34 * u, w - 24 * u, 18 * u), kartYer, left);
-            if (kk != null) Etk(new Rect(x + 16 * u, y + 52 * u, w - 24 * u, kkH - 2 * u), kk, kkSt);
+            if (kartYer != null) Etk(new Rect(x + 16 * u, y + 34 * u, w - 24 * u, 18 * u), kartYer, insan ? Sigdir(left, kartYer, w - 24 * u) : left);
+            if (kk != null) Etk(new Rect(x + 16 * u, y + (kartYer != null ? 52 : 34) * u, w - 24 * u, kkH - 2 * u), kk, kkSt);
             // Patron (final): ipucu yerine imza vuruşu ve cevabı (tasarım §3.3: kart rakibin tek fikrini söyler; finalde o fikir imzadır)
             // Rakip girişi (ilk kez, GameRoot.GirisKur): giriş süresince tarzın lafı tırnakla, sonra imza/ipucu satırı.
             if (leftWrap == null || leftWrapTaban != left) { leftWrap = new GUIStyle(left) { wordWrap = true }; leftWrapTaban = left; }
             if (leftBWrap == null || leftBWrapTaban != leftB) { leftBWrap = new GUIStyle(leftB) { wordWrap = true }; leftBWrapTaban = leftB; }
-            Etk(new Rect(x + 16 * u, y + 54 * u + kkH, w - 24 * u, satH), kartSatir, Stil(laf ? leftBWrap : leftWrap, Mathf.RoundToInt((laf ? 14 : 12) * fu)));
+            if (kartSatir != null) Etk(new Rect(x + 16 * u, y + 54 * u + kkH, w - 24 * u, satH), kartSatir, Stil(laf ? leftBWrap : leftWrap, Mathf.RoundToInt((laf ? 14 : 12) * fu)));
             GUI.contentColor = GUI.backgroundColor = Color.white;
             if (Event.current.type == EventType.MouseDown && r.Contains(Event.current.mousePosition) ) { if (root.girisT > 0) root.GirisAtla(); else root.rakipKartT = 0; }   // dokununca hemen kapanır
             return y0 + h + 8 * u;
