@@ -61,8 +61,9 @@ namespace BirdieSmash.Core
         // cekim 1 yakın, 2 kart; t: çekimin başından (sn); yakin: kart gelene dek yakın çekimin sürdüğü süre (sn; < 0: yakın çekim olmadı, karta kesildi).
         // ust/alt: karakterin karttaki bandı, ust1/alt1: yakın çekiminki (ekranın üstünden oran). kay: eksen dışı kayma (NDC, + yukarı).
         // Kamera düz bakar, karakter bandına mercek kaydırmayla oturur (mimari çekimdeki gibi): dikeyler dik kalır, karakter basılmaz.
+        // alt1: yakın çekimde ayakların en alt yeri; yayın bandı varken onun üstü (2026-12-27).
         public const float UST1 = .14f, ALT1 = .88f;
-        public static void Kamera(V ayak, int on, int cekim, float t, float yakin, bool sampiyon, bool azalt, float ust, float alt, float asp, out V p, out V bak, out float tv, out float kay)
+        public static void Kamera(V ayak, int on, int cekim, float t, float yakin, bool sampiyon, bool azalt, float ust, float alt, float asp, out V p, out V bak, out float tv, out float kay, float alt1 = ALT1)
         {
             ayak.y = 0; var y = Plan(ayak, on); t = Math.Max(0, t); float g = cekim == 1 ? 0 : yakin < 0 || azalt ? 1 : Gecis(t);
             float t1 = cekim == 1 ? t : Math.Max(0, yakin) + t, don = Donus(cekim == 1 ? t : yakin);
@@ -73,7 +74,7 @@ namespace BirdieSmash.Core
             // Kart uzunsa (şampiyonluk, yıldızlı görev) bant ekranın %17'sine dek inerdi, oyuncu minicik kalırdı: o zaman belden yukarısı,
             // saçı başlığın hemen altında, bacakları kartın arkasında.
             float dar = g * Yumus((.205f - (alt - ust)) / .03f), tab = dar * BEL;
-            d = Ara(d, y.d2, g); yuk = Ara(yuk, YUK2, g); boy = Ara(boy, Ara(BOY, BAS, dar), g); float en = Ara(Ara(EN1, EN1_SON, yak), EN2, g), dol = Ara(.92f, .85f, g); ust = Ara(UST1, ust, g); alt = Ara(ALT1, alt, g);
+            d = Ara(d, y.d2, g); yuk = Ara(yuk, YUK2, g); boy = Ara(boy, Ara(BOY, BAS, dar), g); float en = Ara(Ara(EN1, EN1_SON, yak), EN2, g), dol = Ara(.92f, .85f, g); ust = Ara(UST1, ust, g); alt = Ara(alt1, alt, g);
             p = Sikistir(Nokta(ayak, y.aci + y.yon * don * RAD, d, yuk), on);
             float nt = 1 - 2 * ust, nb = 1 - 2 * alt, bant = Math.Max(.25f, nt - nb), orta = (nt + nb) / 2, uz = (new V(p.x, 0, p.z) - ayak).Boy;
             tv = Math.Max((boy - tab) / (uz * bant * dol), en / (2 * uz * asp * .92f));

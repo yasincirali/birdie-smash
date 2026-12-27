@@ -5,7 +5,8 @@
 //   · Üstteki katman okunur: tören > alt sayfa > tam sayfa > sekme. Örtülen öğe ağaca girmez.
 //   · Etiketsiz basılabilir öğe içindeki yazıyla, etiketsiz yazı kendisiyle okunur (açıklama cümleleri). Düğmenin içindeki yazı ikinci kez okunmaz.
 //   · Kaydırılan listede görünmeyen öğe de ağaçtadır; odak gelince liste ona kayar.
-//   · Maçta ve maç sonunda (IMGUI, Hud.cs) öğe yok: ekranın tamamı doğrudan dokunuşa açık tek düğüm (yalnız iOS), oyun bugünkü gibi oynanır.
+//   · Sonuç kartı (IMGUI): Hud.SonucOku listesinden okunur ve basılır (ErisimSonuc, 2026-12-27).
+//   · Maçta (IMGUI, Hud.cs) öğe yok: ekranın tamamı doğrudan dokunuşa açık tek düğüm (yalnız iOS), oyun bugünkü gibi oynanır.
 // API 6000.0 belgesinden: AddNode, selected (6000.3'te adı invoked), dismissed, focusChanged, frameGetter, SendLayoutChanged/SendScreenChanged.
 // Derleme kapısı Unity 2021 başvurusuyla koştuğu için Unity 6 kısmı #if içindedir; onu ekran turunun derlemesi denetler.
 // Denetim: `ekran/kisa-erisim-*` (EkranTuruErisim.cs) her sayfanın okunacak listesini yazar, adsız düğme sayar, düğümden basar.
@@ -110,7 +111,10 @@ namespace BirdieSmash.Game
             if (erBasilacak != null && --erBasKare <= 0) { var h = erBasilacak; erBasilacak = null; ErisimBas(h); erSon = Time.unscaledTime + .15f; }
             if (erGeri) { erGeri = false; if (menu) Geri(); erSon = 0; }
             if (Time.unscaledTime < erSon) return; erSon = Time.unscaledTime + .4f;
-            if (!ErisimZorla && !AssistiveSupport.isScreenReaderEnabled) { if (erAgac != null) ErisimSil(); return; }
+            if (!ErisimZorla && !AssistiveSupport.isScreenReaderEnabled) { if (erAgac != null) ErisimSil(); if (root.HudKatman != null) root.HudKatman.OkuAcik = false; return; }
+            var hd = root.HudKatman; bool sonuc = !menu && hd != null && root.ekran == Ekran.Bitti; if (hd != null) hd.OkuAcik = sonuc;
+            if (sonuc && hd.SonucOku.Count > 0) { try { ErisimSonuc(hd); } catch (System.Exception x) { ErisimHata = x.Message; Debug.LogException(x); } return; }
+            if (!menu && erSonIm != 0) { erSonIm = 0; erMac = false; }
             if (!menu) { if (!erMac) { try { ErisimMac(); } catch (System.Exception x) { ErisimHata = x.Message; erMac = true; Debug.LogException(x); } } return; }
             if (erOdakYeni) { erOdakYeni = false; ErisimGoster(erOdak); }
             var l = ErisimListe(); int im = 17, yer = 17;
@@ -149,7 +153,20 @@ namespace BirdieSmash.Game
             erAgac = h; erMac = false; h.RefreshNodeFrames(); AssistiveSupport.activeHierarchy = h;
             if (yeniSayfa) AssistiveSupport.notificationDispatcher.SendScreenChanged(ilk); else AssistiveSupport.notificationDispatcher.SendLayoutChanged(odak);
         }
-        // Maç, duraklatma ve sonuç kartı IMGUI: öğe adı yok. Ekranın tamamı dokunuşu oyuna geçirir (allowsDirectInteraction, yalnız iOS);
+        // Sonuç kartı (2026-12-27): IMGUI kartın yazıları ve düğmeleri (Hud.SonucOku). İlk açılışta odak sonuçta; düğmeler değişince (Ayrıntılar) ağaç yenilenir.
+        int erSonIm;
+        void ErisimSonuc(Hud hd)
+        {
+            var l = hd.SonucOku; int im = 23; foreach (var o in l) unchecked { im = im * 31 + o.ad.GetHashCode() + (o.dugme ? 7 : 0); im = im * 31 + Mathf.RoundToInt(o.yer.y / 4); } if (im == 0) im = 1; if (erAgac != null && im == erSonIm && AssistiveSupport.activeHierarchy == erAgac) return;
+            bool ilk = erSonIm == 0; erSonIm = im; var h = new AccessibilityHierarchy(); erDugum.Clear(); erOdak = null; erSayfa = null; AccessibilityNode bas = null;
+            foreach (var o in l)
+            {
+                var n = h.AddNode(o.ad); if (bas == null) bas = n; var yer = o.yer; string an = o.anahtar; n.role = o.dugme ? AccessibilityRole.Button : bas == n ? AccessibilityRole.Header : AccessibilityRole.StaticText;
+                n.frameGetter = () => yer; if (o.dugme) n.selected += () => { hd.OkuBas(an); return true; };
+            }
+            erAgac = h; erMac = true; h.RefreshNodeFrames(); AssistiveSupport.activeHierarchy = h; if (ilk) AssistiveSupport.notificationDispatcher.SendScreenChanged(bas); else AssistiveSupport.notificationDispatcher.SendLayoutChanged(null);
+        }
+        // Maç ve duraklatma IMGUI: öğe adı yok. Ekranın tamamı dokunuşu oyuna geçirir (allowsDirectInteraction, yalnız iOS);
         // yoksa okuyucu açıkken kaydırma ve dokunma oyuna ulaşmaz, oyuncu maçtan çıkamaz.
         void ErisimMac()
         {
@@ -161,7 +178,7 @@ namespace BirdieSmash.Game
             n.frameGetter = () => new Rect(0, 0, Screen.width, Screen.height);
             erAgac = h; erMac = true; h.RefreshNodeFrames(); AssistiveSupport.activeHierarchy = h; AssistiveSupport.notificationDispatcher.SendScreenChanged(n);
         }
-        void ErisimSil() { if (AssistiveSupport.activeHierarchy == erAgac) AssistiveSupport.activeHierarchy = null; erAgac = null; erImza = 0; erMac = false; erDugum.Clear(); erOdak = null; erSayfa = null; }
+        void ErisimSil() { erSonIm = 0; if (AssistiveSupport.activeHierarchy == erAgac) AssistiveSupport.activeHierarchy = null; erAgac = null; erImza = 0; erMac = false; erDugum.Clear(); erOdak = null; erSayfa = null; }
 #else
         public int ErisimDugumSay { get { return 0; } }
         void ErisimAdim(bool menu) { }
