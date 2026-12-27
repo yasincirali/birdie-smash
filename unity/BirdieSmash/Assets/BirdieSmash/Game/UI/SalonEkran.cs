@@ -113,13 +113,18 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             float yan = slSahne.parent != null && Genis ? slSahne.worldBound.xMin : 0, ustPay = guvPay.x; if (float.IsNaN(yan)) yan = 0;
             float bas = 44, ayak = H - SL_PLAKA - 2, h = Mathf.Min(W / .92f, (ayak - bas * .45f) / .60f); slOlcek = h = Mathf.Max(h, 120);
             if (Mathf.Abs(W - slOnceW) + Mathf.Abs(H - slOnceH) + Mathf.Abs(slKat.style.top.value.value + ustPay) < .5f && slFigur.image == (root.afis != null ? root.afis.rt : null)) return; slOnceW = W; slOnceH = H;
+            if (Genis)   // iPad: isim bantları ve alt panel sahne gibi ekranın kenarına kadar; içindekiler sütunda kalır
+            {
+                var alt = slEylem.parent; while (alt != null && !alt.ClassListContains("salon-alt")) alt = alt.parent; if (alt != null) { alt.style.marginLeft = alt.style.marginRight = -yan; alt.style.paddingLeft = alt.style.paddingRight = 16 + yan; }
+                slPlakaBen.style.left = -yan; slPlakaBen.style.paddingLeft = 16 + yan; slPlakaRak.style.right = -yan; slPlakaRak.style.paddingRight = 16 + yan; slPlakaBen.style.width = slPlakaRak.style.width = W * .49f + yan;
+            }
             slKat.style.top = -ustPay; slKat.style.left = -yan; slKat.style.right = -yan; float katW = W + 2 * yan, cx = katW / 2, y0 = ustPay + ayak - Afis.AYAK_CIZGI * h;
             // resim: figürlerin ölçeği h; ekran daha genişse (iPad) ya da daha uzunsa resim ayak çizgisinden büyütülür, boş yer kalmaz
             float rw = h * SL_EN, buy = Mathf.Max(1, Mathf.Max((katW + 2) / rw, (ustPay + ayak) / ((Afis.AYAK_CIZGI + SL_UST) * h)));
             float pb = h * buy, py = ustPay + ayak - Afis.AYAK_CIZGI * pb; Yer(slKoyu, cx - rw * buy / 2, py - SL_UST * pb, rw * buy, (1 + SL_UST) * pb);
             Yer(slAcik, cx + SL_RAKIP.x * pb, py + SL_RAKIP.y * pb, SL_RAKIP.width * pb, SL_RAKIP.height * pb); Yer(slGolge, cx + SL_GOLGE.x * h, y0 + SL_GOLGE.y * h, SL_GOLGE.width * h, SL_GOLGE.height * h);
             slPano.style.visibility = py + SL_PANO.y * pb < ustPay + bas - 6 ? Visibility.Hidden : Visibility.Visible;   // kısa sahnede büyük ekran başlığın arkasında kalır: yazısı başlıkla çakışmasın
-            Yer(slPano, cx + SL_PANO.x * pb, py + SL_PANO.y * pb, SL_PANO.width * pb, SL_PANO.height * pb); slPanoYazi.style.fontSize = Mathf.Round(SL_PANO.height * pb * .74f); Yer(slVs, cx - .25f * pb, py + SL_PANO.y * pb, .5f * pb, SL_PANO.height * pb); slVs.style.fontSize = Mathf.Round(SL_PANO.height * pb * .92f);
+            Yer(slPano, cx + SL_PANO.x * pb, py + SL_PANO.y * pb, SL_PANO.width * pb, SL_PANO.height * pb); slPanoYazi.style.fontSize = Mathf.Round(SL_PANO.height * pb * .74f); Yer(slVs, cx - .25f * pb, py + (SL_PANO.y - SL_PANO.height * .25f) * pb, .5f * pb, SL_PANO.height * 1.5f * pb); slVs.style.fontSize = Mathf.Round(SL_PANO.height * pb * .92f);
             for (int i = 0; i < slIsik.childCount; i++) Yer(slIsik[i], cx + (i - 1.5f) * .24f * pb - .11f * pb, py - .06f * pb, .22f * pb, .95f * pb);
             if (root.afis != null)
             {
