@@ -77,7 +77,7 @@ namespace BirdieSmash.Game
             // Bölüm bitti: tek satır sonuç ve sıradaki bölüm (ekranın tek sarısı bu olur).
             if (rehberBiten != null && Rehber.Grup(rehberBiten) != null)
             {
-                var g = Rehber.Grup(rehberBiten); int n = GameRoot.OgrenilenSay(g.id), m = Rehber.Gruptan(g.id).Count; var bk = Kart(); c.Add(bk);
+                var g = Rehber.Grup(rehberBiten); int n = GameRoot.OgrenilenSay(g.id), m = Rehber.Gruptan(g.id).Count; var bk = Kart(); bk.AddToClassList("rehber-kart"); c.Add(bk);   // aynı düğme kuralı: yazı sütunu esner, "Next lesson" 320'de kırılmaz
                 bk.Add(n >= m ? IkonYazi(true, L.T(g.ad) + " " + n + "/" + m, 16, "kalin", LIMON) : Yazi(L.T(g.ad) + " " + n + "/" + m, 16, "kalin")); var ck = Cubuk(n / (float)m, LIMON, 8); ck.style.marginTop = 8; ck.style.marginBottom = 8; bk.Add(ck);
                 RehberGrup sira = n < m ? g : null; if (sira == null) foreach (var x in Rehber.GRUP) if (GameRoot.OgrenilenSay(x.id) < Rehber.Gruptan(x.id).Count) { sira = x; break; }
                 if (sira != null) { string sid = sira.id; bk.Add(Dugme(L.T("Sıradaki ders"), () => root.DersOyna(sid), "dugme--birincil", L.T(sira.ad))); birincil = false; }
