@@ -20,7 +20,7 @@ namespace BirdieSmash.Game
         const MeshUpdateFlags HIZLI = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
         public static string Durum = "?";   // ekran turu raporu: atlas ve gölgelendirici bulundu mu
         public int Dortgen { get { return kume.Dortgen; } }   // ekran turu raporu: o an çizilen dörtgen sayısı
-        LineRenderer kosu, erisim, hedefKenar; Transform kosuNokta, hedefBant; Material hedefM;
+        LineRenderer kosu, erisim, hedefKenar; Transform kosuNokta, hedefBant; Material hedefM; bool hedefNisan;
 
         public static Fx Build(Transform root, Camera cam)
         {
@@ -123,6 +123,7 @@ namespace BirdieSmash.Game
             hedefBant.gameObject.SetActive(h != null); hedefKenar.enabled = h != null;
             if (h != null)
             {
+                var hv = M.OgrA() != null ? M.OgrA().v : null; bool ni = hv != null && hv.nisan; if (ni != hedefNisan) { hedefNisan = ni; hedefM.color = new Color(.847f, 1, .353f, ni ? .42f : .10f); hedefKenar.widthMultiplier = ni ? .09f : .04f; }   // nişan ölçümünde hedef tek işarettir, daha belirgin
                 float x0 = h[0], x1 = h[1], y0 = h[2], y1 = h[3]; hedefBant.position = Kit.W((x0 + x1) / 2, (y0 + y1) / 2, .006f); hedefBant.localScale = new Vector3(x1 - x0, y1 - y0, 1);
                 hedefKenar.positionCount = 4; hedefKenar.SetPosition(0, Kit.W(x0, y0, .008f)); hedefKenar.SetPosition(1, Kit.W(x1, y0, .008f)); hedefKenar.SetPosition(2, Kit.W(x1, y1, .008f)); hedefKenar.SetPosition(3, Kit.W(x0, y1, .008f));
             }
@@ -137,6 +138,7 @@ namespace BirdieSmash.Game
             // yalnız yarım sahanın sınırını gösterir; tercih kapalıysa çizilmez (kural aynı). Yıldızlı görevlerin hedef bandı kalır:
             // orada bant görevin kendisi.
             if (oa.dril != null) { if (!GameRoot.antSinir && (oa.dril.id == Sonsuz.ID || oa.dril.id == Sonsuz.SerbestTanim.id)) return null; return M.DrilAlan(); }
+            if (oa.v != null && oa.v.nisan) return M.NisanAlan();   // nişan ölçümü: sıradaki hedef (Core/Ders)
             if (oa.servis != null) return null; string k = M.OgrIstenen(oa); float[] h;
             if (k == null || !Match.OGR_HEDEF.TryGetValue(k, out h)) return null; hBuf[0] = Court.SL; hBuf[1] = Court.SR; hBuf[2] = h[0]; hBuf[3] = h[1]; return hBuf;
         }

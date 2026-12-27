@@ -203,6 +203,7 @@ namespace BirdieSmash.Game
         public bool Hazir() { return sfx.Hazir; }   // perde ancak vuruş sesleri hazırlanınca açılır (HTML perde o.hazir)
         // Menüdeki "Temel ders" (ve Ayarlar'daki "Hızımı ölç"): ilk açılışın vuruşları + drop, çünkü hız ölçümü yavaş ve hızlı kaydırmayı
         // birlikte ister (Core/HizOlcek). Bitince ilk maç yerine sayfaya dönülür (GameRootRehber).
+        public void NisanOlc() { hud.Perde(() => DersBaslat(new[] { Rehber.NISAN.id }, null)); }
         public void Antrenman() { hud.Perde(() => DersBaslat(Rehber.TEMEL, null)); }
         bool dersBitti;
 
@@ -259,7 +260,7 @@ namespace BirdieSmash.Game
             // Usta daveti bayrağı burada TÜKETİLİR: Günün maçı/Usta yolu/görev StartMatch'e uğramadan Secenek çağırır, bayrak sızmasın.
             bool ud = ustaDeneBu && !ogr; ustaDeneBu = false; ustaDeneMac = ud;
             // 2026-11-14: Zor daveti de yalnız rakibi Zor'a alır; oyuncunun hareket ayarı (Ayar.hareket) olduğu gibi kalır.
-            return new MatchOptions { easy = Ayar.easy, solak = Ayar.solak, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, hizK = Ayar.HizK, yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
+            return new MatchOptions { easy = Ayar.easy, solak = Ayar.solak, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, hizK = Ayar.HizK, nisanDers = true, kontrol = true, yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
         }
         // Maç kurulumunun ortak kuyruğu (2026-10-26: dört mod aynı yoldan; davranış eski StartMatch'le birebir).
         [System.NonSerialized] public int ekranMekan = -1;
@@ -1159,7 +1160,8 @@ namespace BirdieSmash.Game
         class Swipe { public bool on, hit, moved, guclu; public float minD = 1e9f; public List<Vector3> tr = new List<Vector3>(); public Vector2 p0; public float t0;
             // tam: kırpılmamış iz (yay testi için; tr 300 ms'de kırpılır). file*: file önü bekleme (FileBekle), fileT < 0 = beklemiyor.
             public List<Vector3> tam = new List<Vector3>(); public float fileT = -1, fileD, fileSide; public Vector2 fileP;
-            public void Reset() { on = hit = moved = guclu = false; minD = 1e9f; tr.Clear(); tam.Clear(); fileT = -1; } }
+            public void Reset() { on = hit = moved = guclu = false; minD = 1e9f; tr.Clear(); tam.Clear(); fileT = -1; gec.Sifirla(); }
+            public readonly GecOku gec = new GecOku(); }   // geç okuma (2026-12-27, Core/Okuma)
         // Iska nedeni (2026-11-11 inceleme #2): eski 3. ve 4. neden ("Kıl payı: topun üstünden geç", "Topun uzağından geçtin")
         // neredeyse hiç düşmüyordu (pencere açıkken 70 px + .45 hız zaten vuruş); geç bırakılan kaydırmaya "Erken", erken
         // kaydırıp bekleyene "Yavaş" yazılıyordu. Yeni oyuncunun tek öğretmeni bu kelime; zamanlama erken/geç diye ayrılır.
@@ -1207,7 +1209,7 @@ namespace BirdieSmash.Game
             if (jx.Length < n) { int m = Mathf.NextPowerOfTwo(n); jx = new float[m]; jy = new float[m]; jt = new float[m]; }
             float[] xs = jx, ys = jy, ts = jt;
             for (int i = 0; i < n; i++) { xs[i] = tr[i].x; ys[i] = tr[i].y; ts[i] = tr[i].z; }
-            Aldatma.JestOku(xs, ys, ts, n, input.p0.x, input.p0.y, input.t0, ref si); return Yonlu(si);
+            Aldatma.JestOku(xs, ys, ts, n, input.p0.x, input.p0.y, input.t0, ref si); if (GecOku.Acik) { int m = IzDizi(input.tam); if (input.tam[0].z <= input.t0 + 1) GecOku.Jest(ox, oy, ot, m, ref si); } NisanOrnekle(si); return Yonlu(si);
         }
         // Kort yönü (2026-11-22, yasin: "nereye yapıldıysa vuruş o directiona"): kaydırma ekranda, hedef kortta. Topun zemindeki
         // izdüşümünden parmak yönünde 8% ekran boyu ilerideki noktanın kort karşılığı alınır; perspektif bu yüzden hesaba girer
@@ -1217,12 +1219,14 @@ namespace BirdieSmash.Game
             var M = match; float l = Mathf.Sqrt(si.dx * si.dx + si.dy * si.dy); if (M.s == null || si.dy > -1 || l < 1) return si;
             var g = cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, 0)); if (g.z <= 0) return si;
             float k = Screen.height * .08f / l; Vector2 c;   // ref y aşağı artar, ekran y yukarı: dy işaret değiştirir
-            if (!CourtPoint(new Vector2(g.x + si.dx * k, g.y - si.dy * k), out c)) return si;
+            float dx = si.dx, dy = si.dy; var no = NisanBu; if (no.var) NisanDondur(ref dx, ref dy, -no.b);
+            if (!CourtPoint(new Vector2(g.x + dx * k, g.y - dy * k), out c)) return si;
             float ileri = M.s.y - c.y; if (ileri < .05f) return si;
-            si.kortR = (c.x - M.s.x) / ileri; si.kortVar = true; return si;
+            si.kortR = (c.x - M.s.x) / ileri; si.kortVar = true; if (no.var && no.w > 0) NisanToptan(ref si, dx, dy, no.w); return si;
         }
         bool Curved()
         {
+            if (GecOku.Acik) { int yon; return GecOku.Kavisli(ox, oy, ot, IzDizi(input.tam), out yon); }
             var tr = input.tr; if (tr.Count < 4) return false; int n = tr.Count, m = n / 2; Vector3 a = tr[0], b = tr[m], c = tr[n - 1];
             float a1 = Mathf.Atan2(b.y - a.y, b.x - a.x), a2 = Mathf.Atan2(c.y - b.y, c.x - b.x), da = Mathf.Abs(a2 - a1); if (da > Mathf.PI) da = 2 * Mathf.PI - da;
             return da > .8f && Vector2.Distance(c, b) > 25 || KavisTam() != 0;
@@ -1248,7 +1252,7 @@ namespace BirdieSmash.Game
         bool FileOnuYavas(float speed) { var s = match.s; return s != null && Mathf.Abs(s.y - Court.NET) < Match.FILE_BOLGE && s.z < FILE_BEKLE_Z && speed / match.hizK < .75f; }
         void FileVur()
         {
-            var M = match; float dx, dy, sp; SwipeVec(out dx, out dy, out sp); bool kv = Curved(); int yon = kv ? KavisTam() : 0;
+            var M = match; float dx, dy, sp; OkuVec(out dx, out dy, out sp); bool kv = Curved(); int yon = kv ? KavisTam() : 0;
             if (kv && input.tam.Count > 1)
             {
                 var a = input.tam[0]; foreach (var p in input.tam) if (Vector2.Distance(new Vector2(p.x, p.y), input.p0) > 18) { a = p; break; }
@@ -1282,7 +1286,7 @@ namespace BirdieSmash.Game
         public bool Parmak { get { return input.on; } }
         public void CanliOkuma(out string tip, out float sp)
         {
-            tip = null; sp = 0; var M = match; if (!input.on || input.tr.Count < 2) return; float dx, dy, ham; SwipeVec(out dx, out dy, out ham);
+            tip = null; sp = 0; var M = match; if (!input.on || input.tr.Count < 2) return; float dx, dy, ham; OkuVec(out dx, out dy, out ham);
             sp = ham / M.hizK;   // kişiye göre hız: iğne ve servis türü eşiklere göre (ShotPlan ham hızı kendi böler)
             var a = M.OgrA(); if (a == null) return;
             if (a.servis != null) { if (M.s != null || M.svPending != null) return; var q = input.tr[input.tr.Count - 1]; float ddx = q.x - input.p0.x, ddy = q.y - input.p0.y; if (-ddy > 30) tip = Match.ServisTuru(ddx, ddy, sp); return; }
@@ -1319,17 +1323,19 @@ namespace BirdieSmash.Game
         void ReadInput()
         {
             bool down, held, up; Vector2 pos;
-            if (Input.touchCount > 0)
+            if (taniParmak != null) { pos = taniParmak.yer; down = taniParmak.basti; up = taniParmak.kalkti; held = taniParmak.basili && !down && !up; }   // yalnız ekran turu (EkranTuruOkuma)
+            else if (Input.touchCount > 0)
             {
                 Touch t;
                 if (AktifDokunus(out t)) { pos = t.position; down = t.phase == TouchPhase.Began; up = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled; held = !down && !up; }
                 else { pos = Input.GetTouch(0).position; down = false; up = false; held = false; }
             }
             else { pos = Input.mousePosition; down = Input.GetMouseButtonDown(0); up = Input.GetMouseButtonUp(0); held = Input.GetMouseButton(0) && !down; }
-            float now = Time.unscaledTime * 1000; var q = RefPos(pos); var M = match;
+            float now = DokunMs; var q = RefPos(pos); var M = match;
             if (erkenT > 0)
             {
                 if (now - erkenT > (M.easy ? ERKEN_MS_KOLAY : ERKEN_MS_USTA) || M.s != erkenTop || M.s == null || M.s.dead || input.hit) erkenT = 0;
+                else if (M.HitWindow() && GecOku.Acik && held && input.on) { erkenT = 0; if (!input.gec.bekliyor) input.gec.Basla(now, HitR() * .9f, HitR(), 0); }   // geç okuma: parmak hâlâ kayıyor, hareketin gerisi de okunur
                 else if (M.HitWindow()) { erkenT = 0; if (M.SwipeShot(erkenSw)) { input.hit = true; Yerel.Vurus(M.sonTip, M.sonQ, M.sonSlice); } }
             }
             if (down)
@@ -1351,7 +1357,7 @@ namespace BirdieSmash.Game
                 var prev = input.tr[input.tr.Count - 1]; input.tr.Add(new Vector3(q.x, q.y, now));
                 while (input.tr.Count > 2 && now - input.tr[0].z > 300) input.tr.RemoveAt(0);
                 input.tam.Add(new Vector3(q.x, q.y, now)); while (input.tam.Count > 2 && now - input.tam[0].z > 1200) input.tam.RemoveAt(0);
-                if (input.fileT >= 0 && !input.hit && (M.s == null || M.s.dead || !M.HitWindow())) input.fileT = -1;   // pencere kapandı: bekleyen vuruş yok
+                if ((input.fileT >= 0 || input.gec.bekliyor) && !input.hit && (M.s == null || M.s.dead || !M.HitWindow())) { input.fileT = -1; input.gec.Sifirla(); }   // pencere kapandı: bekleyen vuruş yok
                 if (Vector2.Distance(q, input.p0) > 18) input.moved = true;
                 float segSpeed = Vector2.Distance(q, prev) / Mathf.Max(8, now - prev.z);
                 // Raket uğultusu yalnız vuruş hızında ya da pencere açıkken (2026-11-11 inceleme #4a): Usta'nın yavaş sürükleme
@@ -1364,7 +1370,7 @@ namespace BirdieSmash.Game
                 // Usta'da süre kısa.
                 if (!input.hit && M.s != null && !M.s.dead && M.s.from == "op" && !(M.ogr != null && M.ogr.dur) && !M.HitWindow() && Vector2.Distance(q, input.p0) > 70 * Ayar.KaydirmaK)
                 {
-                    float edx, edy, esp; SwipeVec(out edx, out edy, out esp);
+                    float edx, edy, esp; OkuVec(out edx, out edy, out esp);
                     if (esp > .45f * Ayar.KaydirmaK) { input.guclu = true; erkenSw = Jest(new SwipeInput { dx = edx, dy = edy, speed = esp, dist = HitR() * .9f, R = HitR(), curved = Curved() }); erkenT = now; erkenTop = M.s; }
                 }
                 if (!input.hit && M.s != null && !M.s.dead && M.s.from == "op" && M.HitWindow())
@@ -1372,13 +1378,19 @@ namespace BirdieSmash.Game
                     var sr = BallRef(); float side;
                     float d = SegDist(sr, new Vector2(prev.x, prev.y), q, out side), far = Vector2.Distance(q, input.p0), R = HitR();
                     input.minD = Mathf.Min(input.minD, d / R);
-                    float dx, dy, speed; SwipeVec(out dx, out dy, out speed);
+                    float dx, dy, speed; SwipeVec(out dx, out dy, out speed); float okx = dx, oky = dy, okh = speed; if (GecOku.Acik) OkuVec(out okx, out oky, out okh);   // tetik eski ölçüyle, vuruş ve önizleme geç okumayla
                     // Hedef önizleme: parmak ekrandayken "şu an bıraksan top nereye düşer" (HTML M.preview)
-                    if (far > 14 && speed > .1f) { Reach I; if (M.ReachInfo(out I)) { var pl = M.ShotPlan(Yonlu(new SwipeInput { dx = dx, dy = dy, speed = speed, curved = Curved() }), I, true); previewOn = true; previewAt = new Vector2(Mathf.Clamp(pl.tx, Court.SL, Court.SR), Court.NET - pl.d); previewTip = pl.type; } }
+                    if (far > 14 && speed > .1f) { Reach I; if (M.ReachInfo(out I)) { var pl = M.ShotPlan(Yonlu(new SwipeInput { dx = okx, dy = oky, speed = okh, curved = Curved() }), I, true); previewOn = true; previewAt = new Vector2(Mathf.Clamp(pl.tx, Court.SL, Court.SR), Court.NET - pl.d); previewTip = pl.type; } }
                     // Topun üstünden geçmek şart değil: pencere açıkken belirgin kaydırma (70 px, kavis için yer) vuruştur; topu kesmek mükemmeli verir.
                     bool durdu = M.ogr != null && M.ogr.dur;
-                    if (!durdu && input.fileT < 0 && d <= R && FileOnuYavas(speed)) { input.fileT = now; input.fileD = d; input.fileSide = side; input.fileP = q; }
+                    if (!durdu && GecOku.Acik && input.fileT < 0 && far >= GecOku.KIPIRTI && (input.gec.bekliyor ? !input.gec.kaydi : d <= R) && FileOnuYavas(speed))
+                    {   // geç okuma: topun üstüne basıp bekleyen parmak file önünde yavaş kaymaya başladı
+                        bool g = input.gec.bekliyor; input.fileT = g ? Mathf.Max(input.gec.ilk, now - 40) : now; input.fileD = g ? input.gec.d : d; input.fileSide = g ? input.gec.yan : side; input.fileP = q; input.gec.Sifirla();
+                    }
+                    else if (!durdu && !GecOku.Acik && input.fileT < 0 && d <= R && FileOnuYavas(speed)) { input.fileT = now; input.fileD = d; input.fileSide = side; input.fileP = q; }
+                    else if (input.fileT >= 0 && GecOku.Acik && speed / M.hizK >= .75f) { input.gec.Basla(input.fileT, input.fileD, R, input.fileSide); input.fileT = -1; GecTik(now, d, R, side, far, true); }   // file önünde hızlandı: normal beklemeye geçer
                     else if (input.fileT >= 0) { if (now - input.fileT >= FILE_BEKLE_MS || Vector2.Distance(q, input.fileP) >= FILE_BEKLE_PX || speed / M.hizK >= .75f || M.s.z < .35f) FileVur(); }
+                    else if (!durdu && GecOku.Acik) GecTik(now, d, R, side, far, far > 70 * Ayar.KaydirmaK && speed > .45f * Ayar.KaydirmaK);
                     else if (!durdu && (d <= R || (far > 70 * Ayar.KaydirmaK && speed > .45f * Ayar.KaydirmaK)))
                         if (M.SwipeShot(Jest(new SwipeInput { dx = dx, dy = dy, speed = speed, dist = d <= R ? d : R * 1.5f, R = R, side = side, curved = Curved() }))) { input.hit = true; KaydirmaOlc.Bitti(true); Yerel.Vurus(M.sonTip, M.sonQ, M.sonSlice); }
                 }
@@ -1387,6 +1399,7 @@ namespace BirdieSmash.Game
             {
                 input.on = false; input.tr.Add(new Vector3(q.x, q.y, now)); input.tam.Add(new Vector3(q.x, q.y, now)); previewOn = false; sfx.Ugultu(false, 0); trSon = now;
                 if (input.fileT >= 0 && !input.hit && M.HitWindow()) { FileVur(); return; }   // file önü bekleme: parmak kalktı, şimdi vur
+                if (input.gec.bekliyor && !input.hit && M.HitWindow() && Vector2.Distance(q, input.p0) >= 24) { GecVur(1e3f); return; }   // geç okuma: parmak kalktı, şimdi vur
                 if (M.s == null) { float dy0 = q.y - input.p0.y, dx0 = q.x - input.p0.x; if (-dy0 > 30) { float dx, dy, speed; SwipeVec(out dx, out dy, out speed); M.SwipeServe(dx0, dy0, speed); } return; }
                 float far = Vector2.Distance(q, input.p0);
                 if (!input.hit && M.HitWindow())
@@ -1398,7 +1411,7 @@ namespace BirdieSmash.Game
                     if (far < 24) { if (!kosuDokunus && M.SwipeShot(new SwipeInput { dx = 0, dy = -1, speed = 1, dist = HitR() * 1.5f, R = HitR(), tap = true })) Yerel.Vurus(M.sonTip, M.sonQ, M.sonSlice); }   // dokunma = güvenli clear
                     else if (M.ogr != null && M.ogr.dur)
                     {   // antrenmanda top durur: vuruş parmak kalkınca, bütün hareketin hızıyla okunur
-                        float dx, dy, speed; SwipeVec(out dx, out dy, out speed);
+                        float dx, dy, speed; OkuVec(out dx, out dy, out speed);
                         if (M.SwipeShot(Jest(new SwipeInput { dx = dx, dy = dy, speed = speed, dist = Mathf.Min(input.minD, 1.5f) * HitR(), R = HitR(), curved = Curved() }))) Yerel.Vurus(M.sonTip, M.sonQ, M.sonSlice);
                     }
                     else
