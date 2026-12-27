@@ -28,7 +28,7 @@ jobs:
           ASC_APP_ID: "6824684283"
           DAL: ${{ github.ref_name }}
           KURU: ${{ startsWith(github.ref_name, 'asc-surum/kuru') }}
-          DERLEME: "330"
+          DERLEME: "334"
           SADECE: tr,en-US,da,id,ja,ko,ms,th,zh-Hant
         run: |
           SURUM="${DAL##*-}"; export SURUM
