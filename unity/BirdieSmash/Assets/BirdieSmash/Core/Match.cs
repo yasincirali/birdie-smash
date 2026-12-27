@@ -313,8 +313,9 @@ namespace BirdieSmash.Core
         // Yazı bütçesi (yasin 2026-10-20): önem 3 her zaman; 2 en az 0,8 s arayla; 1 son yazıdan 1,8 s sonra.
         // Süre gerçek zamanla (realClock) ölçülür, yavaşlatmadan etkilenmez.
         public float realClock; float txtSon = -9, txtBuyukSon = -9;
-        public void Say(string who, string type, float x, float y, float z, string text, int onem = 1)
+        public static bool TanitimSade; public void Say(string who, string type, float x, float y, float z, string text, int onem = 1)
         {
+            if (TanitimSade && (type == "taktik" || type == "aldatma" || type == "gorev")) return;
             if (onem < 3) { if (onem == 2 && realClock - txtBuyukSon < .8f) return; if (onem == 1 && realClock - txtSon < 1.8f) return; }
             txtSon = realClock; if (onem >= 2) txtBuyukSon = realClock;
             events.Add(new GameEvent { kind = Ev.Text, who = who, type = type, x = x, y = y, z = z, k = onem, text = text, onem = onem });

@@ -40,7 +40,7 @@ namespace BirdieSmash.Game
             yield return Cek("00_ilk_kare"); if (yol == null || !File.Exists(yol)) { rap.AppendLine("satır dosyası yok"); yield break; }
             Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; Ayar.target = 21; Ayar.fps = false; Ayar.wins = Mathf.Max(5, Ayar.wins); Ayar.kosIpucu = true; Ayar.gear.eko.xp = 1000000; Ayar.easy = true;
             { var q = new Ilerleme(); for (int t = 0; t < 8; t++) for (int b = 0; b < 6; b++) q.tur[t][b] = 7; Ayar.ilerleme = q; }
-            QualitySettings.antiAliasing = 0; root.cam.allowMSAA = false; tnKam = gameObject.AddComponent<TanitimKam>(); tnKam.root = root;
+            QualitySettings.antiAliasing = 0; root.cam.allowMSAA = false; tnKam = gameObject.AddComponent<TanitimKam>(); tnKam.root = root; Match.TanitimSade = true;
             { float t = Time.realtimeSinceStartup; while (root.HudKatman.PerdeVar && Time.realtimeSinceStartup - t < 60) yield return null; }
             foreach (var ham in File.ReadAllLines(yol))
             {
@@ -182,7 +182,7 @@ namespace BirdieSmash.Game
         {
             for (int dene = 0; dene < 5; dene++)
             {
-                d["bot"] = ((int)TnF(TnAl(d, "bot0"), 11) + dene).ToString(); d["tohum"] = ((int)TnF(TnAl(d, "tohum0"), 4242) + dene * 31).ToString(); yield return TnMacKur(d); var M = root.match; var sb = new StringBuilder(); int smR = (int)TnF(TnAl(d, "smacralli"), 5); float enCok = TnF(TnAl(d, "sure"), 12);
+                d["bot"] = ((int)TnF(TnAl(d, "bot0"), 11) + dene).ToString(); d["tohum"] = ((int)TnF(TnAl(d, "tohum0"), 4242) + dene * 31).ToString(); yield return TnMacKur(d); var M = root.match; M.gorevler.Clear(); var sb = new StringBuilder(); int smR = (int)TnF(TnAl(d, "smacralli"), 5); float enCok = TnF(TnAl(d, "sure"), 12);
                 M.sc[0] = (int)TnF(TnAl(d, "ben"), 9); M.sc[1] = (int)TnF(TnAl(d, "rakip"), 7); bool son = TnAl(d, "son", "0") == "1"; if (son) { M.sc[0] = M.target - 1; M.sc[1] = M.target - 3; }
                 M.server = "me"; M.wait = 0; typeof(Match).GetMethod("SetupServe", EF_OZEL).Invoke(M, null); SabitDt = HudDt = Time.captureDeltaTime = 1f / 60; tnSmac = false; tnEr = tnSv = 0; for (int i = 0; i < 30; i++) { HzKor(); yield return null; }
                 tnF = Kit.W(M.me.x, M.me.y, 0); if (d.ContainsKey("kam")) { var kam = TnKamera(d["kam"]); bool sade = TnAl(d, "sade", "1") == "1"; tnKam.her = c => { TnKamKoy(c, kam); if (sade) TnSade(false); }; root.HudKatman.enabled = false; }
