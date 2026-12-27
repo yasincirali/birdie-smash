@@ -56,6 +56,17 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             slKoyu.image = ver ? SlDoku("k3_salon") : null; slAcik.image = ver ? SlDoku("k3_salon_rakip") : null; slGolge.image = ver ? SlDoku("k3_salon_golge") : null; foreach (var v in slIsik.Children()) ((Image)v).image = ver ? SlDoku("k3_salon_isik") : null;
             if (!ver) { foreach (var t in slDoku.Values) if (t != null) Resources.UnloadAsset(t); slDoku.Clear(); }
         }
+        // Menü dururken arka planda, tikte en çok bir istek (UiKok.PortreIsit, 300 ms): sayfaya ilk dokunuşta dört doku birden okunmasın.
+        static readonly string[] SL_DOKU = { "k3_salon", "k3_salon_golge", "k3_salon_rakip", "k3_salon_isik" }; static ResourceRequest slIstek;
+        void SalonIsit()
+        {
+            if (slIstek != null || k3Istek != null || Kalite.Basamak == 0 || root == null || root.ekran != Ekran.Menu) return;
+            foreach (var ad in SL_DOKU)
+            {
+                Texture2D t; if (slDoku.TryGetValue(ad, out t) && t != null) continue;
+                slIstek = Resources.LoadAsync<Texture2D>("ui/" + ad); slIstek.completed += _ => { var d = slIstek.asset as Texture2D; if (root != null && root.ekran == Ekran.Menu) slDoku[ad] = d; slIstek = null; }; return;
+            }
+        }
         Image SlResim(string ad, string cls) { var im = new Image { image = ad != null ? SlDoku(ad) : null, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; im.AddToClassList("salon-resim"); if (cls != null) im.AddToClassList(cls); return im; }
         void SalonSahneKur(VisualElement s)
         {
@@ -139,10 +150,19 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             for (int i = 0; i < 3; i++)
             {
                 int ii = i; var d = new VisualElement(); d.AddToClassList("salon-seg-oge"); seg.Add(d);
-                d.Add(Ikon(i == 0 ? Ikonlar.Kupa : i == 1 ? Ikonlar.Kilit : Ikonlar.Arkadas, 16, Color.white)); var y = Yazi(L.T(SL_SEKME[i]), 14, "kalin"); y.style.whiteSpace = WhiteSpace.NoWrap; SatirSigdir(y, .6f); d.Add(y);
+                d.Add(Ikon(i == 0 ? Ikonlar.Kupa : i == 1 ? Ikonlar.Kilit : Ikonlar.Arkadas, 16, Color.white)); var y = Yazi(L.T(SL_SEKME[i]), 14, "kalin"); y.style.whiteSpace = WhiteSpace.NoWrap; d.Add(y);
                 d.AddManipulator(new Clickable(() => { if (onlineSekme == ii) return; Tik(d); SalonSekme(ii); })); Erisim.Etiket(d, L.T(SL_SEKME[i]), "sekme", onlineSekme == i);
             }
-            SalonSekmeBoya();
+            float taban = seg.Q<Label>().style.fontSize.value.value; seg.RegisterCallback<GeometryChangedEvent>(e => SalonSekmeBoy(taban)); SalonSekmeBoya();
+        }
+        // Üç ad aynı boyda: en uzun ad kendi üçte birine sığana kadar üçü birlikte küçülür. Ölçü şeridin eninden (adların değil): duran sayfa yeniden
+        // yerleşmez. (SatirSigdir burada döngü kurar: simgeyle ortalanan adın eni kendi yazısından gelir, r1319.)
+        void SalonSekmeBoy(float taban)
+        {
+            float w = slSeg != null ? slSeg.contentRect.width / 3 : 0, en = 0; if (!(w > 20)) return; var l = new List<Label>(); foreach (var d in slSeg.Children()) { var y = d.Q<Label>(); if (y != null) l.Add(y); }
+            bool simge = slSeg[1].Q<Image>() != null && slSeg[1].Q<Image>().resolvedStyle.display != DisplayStyle.None;
+            foreach (var y in l) { float f = y.resolvedStyle.fontSize; if (!(f > 0)) return; en = Mathf.Max(en, y.MeasureTextSize(y.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x * taban / f); }
+            if (en <= 0) return; float boy = Mathf.Clamp(Mathf.Floor(taban * (w - 14 - (simge ? 22 : 0)) / en * 2) / 2, YAZI_MIN, taban); foreach (var y in l) if (Mathf.Abs(y.resolvedStyle.fontSize - boy) > .3f) y.style.fontSize = boy;
         }
         void SalonSekme(int i)
         {

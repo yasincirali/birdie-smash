@@ -456,6 +456,7 @@ namespace BirdieSmash.Game
         void PortreIsit()
         {
             K3Isit();   // 2026-12-22: arka planda, menü durgunluğu beklemez (ana iş parçacığına yalnız istek düşer)
+            if (k3SiraBitti) SalonIsit();   // 2026-12-27 Çevrimiçi "Salon" sahnesi
             // Canlı dokuda eleman başına iki null/IsCreated okuması (ayırma yok). Çizim başarısızsa en çok 3 deneme; aynı tikte tek ağır iş.
             bool eksik = false;
             for (int i = benAvlar.Count - 1; i >= 0; i--)
