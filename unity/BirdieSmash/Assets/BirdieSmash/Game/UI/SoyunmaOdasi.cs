@@ -1117,7 +1117,7 @@ namespace BirdieSmash.Game
             var g = Grup(baslik + " · " + sad); c.Add(g); var s = Satir("renkler"); c.Add(s);
             foreach (var o in l)
             {
-                var d = new VisualElement(); d.AddToClassList("renk"); d.AddToClassList(yuvarlak ? "renk--yuvarlak" : o.doku == null ? "renk--genis" : "renk--forma"); if (!o.acik) d.AddToClassList("renk--kilit");
+                var d = new VisualElement(); d.AddToClassList("renk"); if (yuvarlak) d.AddToClassList("renk--yuvarlak"); if (!o.acik) d.AddToClassList("renk--kilit");
                 d.style.backgroundColor = o.renk != null ? Kit.Hex(o.renk) : Kit.Hex("#22343a");
                 if (o.doku != null) { d.style.backgroundImage = new StyleBackground(o.doku); d.style.backgroundColor = Kit.Hex("#22343a"); d.AddToClassList("renk--forma"); }   // 2026-12-22: karo formanın önden resmi, koyu zeminde, oranı bozulmadan
                 OrnekIc(d, o, o.id == secili, baslik);
