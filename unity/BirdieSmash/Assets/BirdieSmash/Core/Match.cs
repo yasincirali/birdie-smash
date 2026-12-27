@@ -285,7 +285,7 @@ namespace BirdieSmash.Core
         // maçlar kolaylaşıyordu. Rakip %25 hızlı koşar (tavan KOSU_TAVAN, oyuncunun hızı), topa %25 erken çıkar (en az TEPKI_TABAN sn) ve
         // %20 daha çok hücum eder. Hatası değişmez: ölçümde etkisi yok, yalnız daha donuk oynuyordu. Hedef her zorlukta eski kazanma
         // oranı. Benzetim (gerçek girdi yolu, orta beceride başparmak, 11 sayı, oyuncunun sayı payı; önce → yalnız geç okuma → bu ayar):
-        // Kolay %42 → 53 → 42, Orta %38 → 48 → 37, Zor %39 → 50 → 39, Usta %35 → 47 → 32. Eli çok isabetli oyuncu 7-10 puan önde kalır.
+        // Kolay %43 → 53 → 42, Orta %39 → 47 → 38, Zor %39 → 50 → 39, Usta %35 → 45 → 34. Eli çok isabetli oyuncu 7-10 puan önde kalır.
         // Usta yolunda da geçerli (orada da aynı parmak); antrenör, ilk maç ve online rakip değişmez.
         public const float RAKIP_HIZ = 1.25f, RAKIP_TEPKI = .75f, RAKIP_HUCUM = 1.2f, TEPKI_TABAN = .12f;
         // Kendi koşan oyuncuda (Yarı yardımlı, Pro) sayıyı koşu belirliyor, geç okumanın payı küçük: rakip de o kadar az güçlenir (.45).

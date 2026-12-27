@@ -267,7 +267,7 @@ namespace BirdieSmash.Game
         public static int TurTohum;   // yalnız ekran turu (EkranTuruHiz): 0 değilse her maç aynı tohumla kurulur, iki koşu aynı ralliyi çizer
         void MacKur(int tohum, MatchOptions o)
         {
-            if (EkranTuru.Acik && TurTohum != 0) tohum = TurTohum;
+            if (EkranTuru.Acik && TurTohum != 0) { tohum = TurTohum; o.kontrol = false; }   // hız turu: rakip payı da kapalı, yoksa iki sürüm ayrı ralliyi ve ayrı sayının tekrarını ölçer (docs/performans.md)
             // Kariyer ve online ortamını kendi yazar (CevreTur ≥ 0); kalan her maç (hızlı maç, Günün maçı, Usta yolu) sahasının
             // ortamında, antrenman ve driller antrenman ortamlarından birinde oynanır (2026-12-01, CourtView.MEKAN_HIZLI).
             if (EkranTuru.Acik && ekranMekan >= 0) { CourtView.Cevre = null; CourtView.CevreTur = ekranMekan; }   // yalnız ekran turu: ortam_<n> kareleri
