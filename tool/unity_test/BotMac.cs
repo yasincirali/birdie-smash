@@ -34,6 +34,7 @@
 // 2026-10-27 yüksek top kadrajı (Kadrajlar(), Core/Kadraj): bot uçuşları 7 ekran × 3 açıda izdüşülür; takip topu skor
 // kutusunun üstünde/ekran dışında bırakan kareleri azaltmalı, eğim ≤ tavan, açısal hız ≤ 30°/s, hareketi azaltta eğim 0,
 // eğim geçmişe bağlı değil (aynı uçuş iki takipte aynı), tepesi görünmeyen yüksek uçuşta ekran dışı işareti çıkar.
+// 2026-12-27 geç okuma (GecOkumalar(), Core/Okuma): kapalıyken birebir eski okuma, açıkken rehberin her gösterimi tutar, bekleme kuralları.
 // Çalıştırma: depo kökünden (KariyerVeri tool/veri'yi çalışma klasöründen yukarı arar).
 using System;
 using System.Collections.Generic;
@@ -317,6 +318,7 @@ static class BotMac
     static int Main()
     {
         if (Environment.GetEnvironmentVariable("BOT_EMEKLI") != null) { Emekliler(); Koleksiyonlar(); GorevSandiklari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails; }
+        if (Environment.GetEnvironmentVariable("BOT_OKUMA") != null) { GecOkumalar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız parmak okuması
         if (Environment.GetEnvironmentVariable("BOT_REHBER") != null) { Rehberim(); Antrenman(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız vuruş rehberi
         if (Environment.GetEnvironmentVariable("BOT_USTALIK") != null) { Ustaliklar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız vuruş ustalığı
         if (Environment.GetEnvironmentVariable("BOT_FILE") != null) { FileVuruslari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız file vuruşu ölçümü (hızlı deneme)
@@ -406,7 +408,7 @@ static class BotMac
         Baskilar();   // 2026-10-29 baskı, drive düellosu, file önü kill (ayrı satır)
         Yardimlar();   // 2026-10-29 kayıpta rakip yumuşar (ayrı satır)
         Console.WriteLine("görev tamamlandı: " + gorevN + " kez");
-        Antrenman(); Rehberim(); Kariyer(); Ekipman(); Devirler(); Ozetler(); RakipKarneleri(); YenilgiIpuclari(); Gezintiler(); Veri(); Ilerlemeler(); Imzalar(); EkipmanV2(); Tarzlar();
+        Antrenman(); Rehberim(); GecOkumalar(); Kariyer(); Ekipman(); Devirler(); Ozetler(); RakipKarneleri(); YenilgiIpuclari(); Gezintiler(); Veri(); Ilerlemeler(); Imzalar(); EkipmanV2(); Tarzlar();
         Turlar34(); Drillar(); MacSayisilari(); MacHikayeleri(); Gunlukler(); UstaYollari(); Karakterler(); HedefEsya(); DolapSayim(); Gelisimler(); Efsaneler(); SmacHareketleri(); KozmetikGosterim(); Aldatmalar(); Pencereler(); FizikOlcumleri(); AyakIsleri();
         KosuYonleri();   // 2026-10-27 ekran/kosu (ayrı satır)
         VurusTutarliligi();   // 2026-10-27 ekran/kosu
@@ -718,6 +720,33 @@ static class BotMac
         // Nasıl oynanır sahnesi: aynı vuruşu durmadan gösterir
         { var M = new Match(3, new MatchOptions { ogr = true, dersDongu = true, ders = new[] { "clear" } }); int n = 0, no = 0; for (int i = 0; i < 60 * 60; i++) { M.Update(1f / 60f); M.events.Clear(); if (M.dersNo != no) { no = M.dersNo; if (M.dersTuttu) n++; } } if (n < 8 || M.ogr.i != 0) Fail("sahne döngüsü: 60 sn'de " + n + " gösterim"); }
         Console.WriteLine("rehber: " + L.Length + " vuruş, " + oyn + " ders, tutmayan " + basarisiz + "; en uzun vuruş dersi " + enUzun.ToString("0") + " s");
+    }
+
+    // Geç okuma (2026-12-27, Core/Okuma): (1) kapalıyken okuma birebir eski; (2) açıkken rehberdeki her gösterim yine istenen vuruşu
+    // çıkarır; (3) bekleme kuralları: düz kaydırma MS'de, kalkışta ve pencere kapanırken hemen, topun üstünde duran parmak beklenir, yay
+    // ve V hareket bitene dek; (4) hız: parmağın durduğu kareler ve topa koşturan sürükleme hızı düşürmez; (5) 30, 60 ve 120 kare aynı tür.
+    static void GecOkumalar()
+    {
+        bool once = GecOku.Acik; GecOku.Acik = false; var eski = Rehber.LISTE.Select(v => Rehber.Girdi(Rehber.Yol(v.jest), 40)).ToArray();
+        GecOku.Acik = true; int f0 = fails; Rehberim(); if (fails > f0) Fail("geç okuma açıkken rehber gösterimleri tutmuyor");
+        for (int i = 0; i < eski.Length; i++) { var y = Rehber.Girdi(Rehber.Yol(Rehber.LISTE[i].jest), 40); if (Rehber.LISTE[i].jest != "v" && !eski[i].tap && Math.Abs(y.speed - eski[i].speed) > .12f * Math.Max(.4f, eski[i].speed)) Fail("geç okuma sabit hızlı kaydırmanın hızını değiştirdi: " + Rehber.LISTE[i].id + " " + eski[i].speed + " → " + y.speed); }
+        GecOku.Acik = false; for (int i = 0; i < eski.Length; i++) { var y = Rehber.Girdi(Rehber.Yol(Rehber.LISTE[i].jest), 40); if (y.speed != eski[i].speed || y.dx != eski[i].dx || y.dy != eski[i].dy || y.curved != eski[i].curved || y.kirik != eski[i].kirik) Fail("kapalıyken okuma değişti: " + Rehber.LISTE[i].id); }
+        var g = new GecOku(); Func<float, float, bool> bas = (d, R) => { g.Basla(1000, d, R, 1); return true; };
+        if (g.Vur(1000, 200, 0, false, true, true)) Fail("beklemeyen okuma vurdu");
+        bas(10, 40); if (g.Vur(1030, 100, 0, false, false, false) || !g.Vur(1060, 100, 0, false, false, false)) Fail("düz kaydırma 60 ms'de vurmalı");
+        bas(10, 40); if (!g.Vur(1033, 160, 0, false, false, false)) Fail("uzun ve hızlı kaydırma beklememeli");
+        bas(10, 40); if (!g.Vur(1005, 30, 0, false, true, false) || !g.Vur(1005, 5, 0, true, false, true)) Fail("parmak kalkınca ya da pencere kapanırken hemen vurmalı");
+        bas(10, 40); if (g.Vur(1400, 6, 400, false, false, false) || g.kaydi) Fail("topun üstünde duran parmak vuruş değil"); if (g.Vur(1430, 60, 0, false, false, false) || !g.Vur(1470, 90, 0, false, false, false) || !g.kaydi) Fail("tut-kaydırda süre kaymayla başlamalı");
+        bas(10, 40); if (g.Vur(1100, 140, 0, true, false, false) || !g.Vur(1171, 200, 0, true, false, false)) Fail("yay beklenmeli, en çok " + GecOku.MS_DONUS + " ms");
+        bas(10, 40); if (!g.Vur(1024, 90, 30, false, false, false)) Fail("hareket bittiyse beklenmemeli"); if (g.d != 10 || g.R != 40) Fail("isabet ilk temastan okunmalı");
+        Func<float, float[], float> hiz = (kare, sinir) => { var X = new List<float>(); var Y = new List<float>(); var T = new List<float>(); for (float t = 0; t <= sinir[0] + sinir[1] + sinir[2]; t += 1000 / kare) { float s = Math.Min(t, sinir[0]), v = Math.Max(0, Math.Min(t - sinir[0], sinir[1])); X.Add(100 + s * .35f); Y.Add(400 - v * 2.4f); T.Add(t); } float dx, dy, sp; GecOku.Kiris(X.ToArray(), Y.ToArray(), T.ToArray(), X.Count, out dx, out dy, out sp); return sp; };
+        foreach (var kare in new[] { 30f, 60f, 120f }) { float a = hiz(kare, new[] { 0f, 85f, 0f }), b = hiz(kare, new[] { 0f, 85f, 50f }), c = hiz(kare, new[] { 280f, 85f, 0f }); if (a < 1.9f || b < 1.7f || c < 1.7f) Fail("geç okuma hızı " + kare + " karede düşük: düz " + a + " durunca " + b + " sürükleyince " + c); }
+        foreach (var v in Rehber.LISTE) { var z = Rehber.Yol(v.jest); bool d = GecOku.Donuyor(z.x, z.y, z.n), bek = v.jest == "yay" || v.jest == "yavasyay" || v.jest == "tersyay" || v.jest == "v"; if (d != bek) Fail("dönüş sezgisi " + v.jest + " " + d); }
+        // pencere kapanmadan vurulur: her karede sorulunca bekleme hiçbir topta erişimi aşmaz
+        { int kac = 0, top = 0; for (int th = 1; th <= 6; th++) foreach (bool kolay in new[] { true, false }) { var M = new Match(th * 31, new MatchOptions { easy = kolay, target = 5 }); Shuttle son = null, vur = null; int guard = 0; while (!M.over && guard++ < 60 * 400) { M.Update(1f / 60f); M.events.Clear(); if (M.s == null || M.s.from != "op") { if (M.s == null && M.server == "me" && M.wait <= 0 && !M.between && M.svPending == null) M.SwipeServe(0, -200, 1.8f); continue; }
+            if (M.HitWindow()) { if (son != M.s) { son = M.s; top++; } if (vur != M.s && M.BeklemeBiter(1f / 60f * 1.5f * M.pencereK, false)) { vur = M.s; if (guard % 3 == 0) M.SwipeShot(new SwipeInput { dy = -150, speed = 1.2f, R = 40, dist = 10 }); } } else if (son == M.s && vur != M.s) { kac++; vur = M.s; } } }
+          if (kac * 50 > top) Fail("bekleyen vuruş pencereyi kaçırdı: " + kac + "/" + top); Console.WriteLine("geç okuma: " + Rehber.LISTE.Length + " gösterim, son ana kadar beklenen " + top + " topun kaçanı " + kac); }
+        GecOku.Acik = once;
     }
 
     // Kariyer: kazanınca "Sıradaki: {yer}", kaybedince "Tekrar dene", serbest maçta "Bir maç daha".
