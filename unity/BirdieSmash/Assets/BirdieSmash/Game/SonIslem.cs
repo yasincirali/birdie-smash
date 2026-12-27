@@ -87,7 +87,7 @@ namespace BirdieSmash.Game
         // ---- oyuncu/tüy elipsleri ----
         void FigurleriTazele()
         {
-            figurBak = Time.unscaledTime + .5f; figurler.Clear();
+            figurBak = Saat.T + .5f; figurler.Clear();
             if (root == null) return;
             pvListe.Clear(); root.SahneOyunculari(pvListe);   // 2026-12-22 akıcılık: yarım saniyede bir bütün sahne ağacı (kort, tribün, kemikler) taranıyordu
             foreach (var pv in pvListe)
@@ -128,7 +128,7 @@ namespace BirdieSmash.Game
         }
         void MaskeKur()
         {
-            if (Time.unscaledTime > figurBak) FigurleriTazele();
+            if (Saat.T > figurBak) FigurleriTazele();
             int n = 0;
             for (int i = 0; i < figurler.Count && n < maske.Length; i++)
             {

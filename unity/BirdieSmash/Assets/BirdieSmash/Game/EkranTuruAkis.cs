@@ -33,14 +33,7 @@ namespace BirdieSmash.Game
             ak.AppendLine("ad gecis kip no ms kod gc ekran cekim tekrar silme kx ky kz yaw pitch tv kay govde ust alt sevT");
             if (kip == "sahne" || kip == "sahneek") { Olcum = false; yield return Boyut(780, 1690); var kos = SahneTuru(kip == "sahneek"); while (kos.MoveNext()) yield return kos.Current; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; yield break; }
             if (kip == "akisek") { Olcum = false; yield return Boyut(780, 1690); var kos = AkisEk(); while (kos.MoveNext()) yield return kos.Current; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; yield break; }
-            // Oyuncu ilk maçtan önce menüde birkaç saniye durur: ek ses (ve varsa harf) sıraları orada boşalır. Beklenmezse ilk maçın sesi son sayıda üretiliyor görünür (r1074).
-            { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 120 && (Time.realtimeSinceStartup - t < 3 || AkSira("sfx", "artSira") + AkSira("hud", "harfSira") > 0)) { HzKor(); yield return null; } rap.AppendLine("menüde bekleme " + (Time.realtimeSinceStartup - t).ToString("F1") + " sn · kalan ses " + AkSira("sfx", "artSira") + " · kalan harf " + AkSira("hud", "harfSira")); }
-            foreach (var kor in new[] { true, false }) for (int g = 0; g < 2; g++)
-                {
-                    akKor = kor; string kip = kor ? "kor" : "gor"; foreach (var o in new[] { AK_SEVINC, AK_SMAC }) { adim = "akis " + kip + g + " " + o.ad; yield return AkisOlay(o, o.ad + " " + g + " " + kip, false); }
-                }
-            akKor = false; Olcum = false; yield return Boyut(780, 1690);
-            foreach (var o in new[] { AK_SEVINC, AK_SMAC, AK_RALLI, AK_FILE, AK_SAMP, AK_SICRA }) { adim = "akis video " + o.ad; yield return AkisOlay(o, o.ad + " 9 video", true); }
+            Olcum = false; foreach (var b in new[] { new[] { 320, 568 }, new[] { 390, 844 }, new[] { 440, 956 }, new[] { 768, 1024 } }) { yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in new[] { AK_SEVINC, AK_KAYIP, AK_SAMP }) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); } } akBoy = null;
             GameRoot.TurTohum = 0; Rakipler.Tohum = rt0;
         }
         // Sinematik tekrar sahneleri (2026-12-25, Core/TekrarSahne): `ekran/kisa-sahne-*` aynı sayıyı eski kurguyla ve yeni sahneyle çeker (yan yana video);
@@ -56,7 +49,7 @@ namespace BirdieSmash.Game
                 foreach (var m in new[] { "kedi", "hamambocegi" }) if (Ayar.ModelVar(m)) { Ayar.model = m; root.ModelDegisti(); foreach (var o in new[] { AK_SICRA, AK_SMAC }) yield return AkisOlay(Es(o, m + "_"), m + "_" + o.ad + " 9 video", true); }
                 Ayar.model = m0; root.ModelDegisti(); root.GorunumDegisti();
                 foreach (var sh in new[] { "sokak", "kulup" }) { Ayar.saha = sh; root.SahaDegisti(); foreach (var o in new[] { AK_SICRA, AK_SMAC }) yield return AkisOlay(Es(o, sh + "_"), sh + "_" + o.ad + " 9 video", true); } Ayar.saha = s0; root.SahaDegisti();
-                foreach (var b in EF_BOY) { yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in hep) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); } } akBoy = null;
+                foreach (var b in new[] { new[] { 320, 568 }, new[] { 390, 844 }, new[] { 440, 956 }, new[] { 768, 1024 } }) { yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in hep) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); } } akBoy = null;
             }
             akYerli = false; Core.TekrarKurgu.Yeni = true;
         }
