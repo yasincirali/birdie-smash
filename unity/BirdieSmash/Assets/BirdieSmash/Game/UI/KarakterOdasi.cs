@@ -944,10 +944,11 @@ namespace BirdieSmash.Game
                 string nd = NadirAd(o.nadir); if (nd != null) k.Add(Yazi(nd, 12, "koz-nadir koz-nadir--" + o.nadir));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 13, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }
                 // 2026-12-27 (Malayca "Lv 5 · 250 Bulu" iki satıra kırılıp ikincisi kesiliyordu, 36>18): kilitli ve fiyatlı üründe seviye kilidin yanında,
-                // fiyat kendi satırında. Kilit zaten tek başına bir satır tutuyordu, kart uzamaz. Erişim etiketi tam cümle kalır.
+                // fiyat kendi satırında. Kilit zaten tek başına bir satır tutuyordu, kart uzamaz. Erişim etiketi tam cümle kalır. Fiyat satırı bütün genişliği
+                // alır: kendi genişliğinde kalınca yuvarlama yarım birim eksik bırakıp "750 Feathers"ı kesiyordu (320×568).
                 bool ikili = du == ModelDurum.Kilitli && o.fiyat > 0;
                 if (ikili) { var sy = Yazi(L.T("Sv {0}", o.sv), 12, "durum-kilit"); sy.style.whiteSpace = WhiteSpace.NoWrap; dr.Add(sy); dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; dr.style.marginTop = 0; k.Add(dr); }
-                { var dyz = Yazi(ikili ? o.fiyat + " " + L.T("Tüy") : durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dyz.style.whiteSpace = WhiteSpace.Normal; dyz.style.flexShrink = 1f; dyz.style.maxWidth = Length.Percent(100); SozcukSigdir(dyz); dr.Add(dyz); }   // 2026-12-25 (r1089 iPad kilitli: "Sv 8 gerekli" karttan taşıyordu) sözcük arasından sarar; 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
+                { var dyz = Yazi(ikili ? o.fiyat + " " + L.T("Tüy") : durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dyz.style.whiteSpace = WhiteSpace.Normal; dyz.style.flexShrink = 1f; dyz.style.maxWidth = Length.Percent(100); if (ikili) dyz.style.flexGrow = 1; SozcukSigdir(dyz); dr.Add(dyz); }   // 2026-12-25 (r1089 iPad kilitli: "Sv 8 gerekli" karttan taşıyordu) sözcük arasından sarar; 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
                 if (dn == o.id && du != ModelDurum.Secili) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi"));
                 k.AddManipulator(new Clickable(() => KozDokun(kat, id)));
                 Erisim.Etiket(k, L.T(baslik) + ", " + L.T(o.ad) + (nd != null ? ", " + nd : "") + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);
