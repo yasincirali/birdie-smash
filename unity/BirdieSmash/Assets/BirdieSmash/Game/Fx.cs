@@ -31,8 +31,8 @@ namespace BirdieSmash.Game
             var sh = Resources.Load<Shader>("shader/BirdieEfekt"); if (sh == null || !sh.isSupported) sh = Shader.Find("Sprites/Default"); var tx = Resources.Load<Texture2D>("efekt/efekt_atlas");
             Durum = (sh != null ? sh.name : "gölgelendirici yok") + " · atlas " + (tx != null ? tx.width + " " + tx.format : "yok");
             agM = new Material(sh); if (tx != null) agM.mainTexture = tx;
-            ag = new Mesh { name = "efekt_ag" }; ag.MarkDynamic(); ag.SetVertexBufferParams(EfektKume.EN_COK * 4, KOSE);
-            var ix = new ushort[EfektKume.EN_COK * 6]; for (int i = 0; i < EfektKume.EN_COK; i++) { int v = i * 4, o = i * 6; ix[o] = (ushort)v; ix[o + 1] = (ushort)(v + 2); ix[o + 2] = (ushort)(v + 1); ix[o + 3] = (ushort)v; ix[o + 4] = (ushort)(v + 3); ix[o + 5] = (ushort)(v + 2); }
+            ag = new Mesh { name = "efekt_ag" }; ag.MarkDynamic(); ag.SetVertexBufferParams(EfektKume.EN_DORTGEN * 4, KOSE);
+            var ix = new ushort[EfektKume.EN_DORTGEN * 6]; for (int i = 0; i < EfektKume.EN_DORTGEN; i++) { int v = i * 4, o = i * 6; ix[o] = (ushort)v; ix[o + 1] = (ushort)(v + 2); ix[o + 2] = (ushort)(v + 1); ix[o + 3] = (ushort)v; ix[o + 4] = (ushort)(v + 3); ix[o + 5] = (ushort)(v + 2); }
             ag.SetIndexBufferParams(ix.Length, IndexFormat.UInt16); ag.SetIndexBufferData(ix, 0, 0, ix.Length); ag.subMeshCount = 1; ag.SetSubMesh(0, new SubMeshDescriptor(0, 0), HIZLI); ag.bounds = new Bounds(Vector3.zero, Vector3.one * 60);
             var g = Kit.MeshObj("efekt_ag", transform, ag, agM); agR = g.GetComponent<MeshRenderer>(); agR.receiveShadows = false; agR.enabled = tx != null;
             kume.Tohum((uint)Random.Range(1, int.MaxValue));
@@ -55,9 +55,9 @@ namespace BirdieSmash.Game
         // Vuruş: at temas noktası, cikis topun hızı (dünya). tur uçuş türü ya da vuruşun adı; ben: rakibin smacı lila.
         public void Vurus(Vector3 at, Vector3 cikis, string tur, bool buyuk, bool arka, bool servis, bool ben, bool akis, float bekle = 0)
         {
-            Hazir(); int s = EfektKume.Sinif(tur, buyuk, arka); kume.Vurus(at.x, at.y, at.z, cikis.x, cikis.y, cikis.z, s, servis, akis && ben ? EfektKume.ALTIN : EfektKume.VurusRenk(s, ben), bekle);   // bekle: temas donması; hava çizgisi topla birlikte kalkar
+            Hazir(); if (ben) kume.PencereVur(); int s = EfektKume.Sinif(tur, buyuk, arka); kume.Vurus(at.x, at.y, at.z, cikis.x, cikis.y, cikis.z, s, servis, akis && ben ? EfektKume.ALTIN : EfektKume.VurusRenk(s, ben), bekle);   // bekle: temas donması; hava çizgisi topla birlikte kalkar
         }
-        public void TamOrta(Vector3 at, bool okudun = false) { Hazir(); kume.TamOrta(at.x, at.y, at.z, okudun ? EfektKume.GOK : EfektKume.LIMON); }
+        public void TamOrta(Vector3 at, bool okudun = false) { Hazir(); kume.TamOrta(at.x, at.y, at.z, okudun ? EfektKume.GOK : EfektKume.ALTIN); }   // altın: hedefteki iç halka = tam orta
         public void YereDus(Vector3 yer, Vector3 gelis, bool sert, bool ben) { Hazir(); kume.YereDus(yer.x, yer.z, gelis.x, gelis.z, sert, ben ? EfektKume.LIMON : EfektKume.LILA); }
         public void Tuy(Vector3 at, int adet, float hiz) { Hazir(); kume.Tuyler(at.x, at.y, at.z, 0, .2f, 0, adet, hiz, false); }
         public void AyakToz(Vector3 yer, Vector3 gidis, int adet, float boy) { Hazir(); kume.AyakToz(yer.x, yer.z, gidis.x, gidis.z, adet, boy); }
@@ -94,16 +94,22 @@ namespace BirdieSmash.Game
         // kameraya göre dörtgenler: kamera bu karede henüz yerleşmemiş olabilir (GameRoot.Update sonu), bir kare gecikme gözle seçilmez.
         void Dortgenler(Vector3 ben, Vector3 rakip)
         {
-            if (cam == null) return; if (kume.Say == 0 && isit <= 0) { AgYaz(0); return; }
+            if (cam == null) return; if (kume.Say == 0 && !kume.PenVar && isit <= 0) { AgYaz(0); return; }
             var t = cam.transform; var cp = t.position; var r = t.right; var u = t.up; var f = t.forward;
             if (isit > 0) { isit--; var k = kume.kose; var o = cp + f * 3; for (int i = 0; i < 4; i++) { int j = i * EfektKume.KOSE; var v = o + r * ((i == 1 || i == 2) ? .05f : -.05f) + u * (i > 1 ? .05f : -.05f); k[j] = v.x; k[j + 1] = v.y; k[j + 2] = v.z; k[j + 3] = k[j + 4] = k[j + 5] = 1; k[j + 6] = 0; k[j + 7] = k[j + 8] = .01f; k[j + 9] = k[j + 10] = 0; } AgYaz(1); return; }
             var b = new EfektKume.Bakis { px = cp.x, py = cp.y, pz = cp.z, rx = r.x, ry = r.y, rz = r.z, ux = u.x, uy = u.y, uz = u.z, fx = f.x, fy = f.y, fz = f.z };
             var g1 = Govde(ben, cp, f); var g2 = Govde(rakip, cp, f); AgYaz(kume.Ciz(ref b, ref g1, ref g2));
         }
 
-        public void Tick(Match M, float dt, bool oyun, Vector3 ben, Vector3 rakip)
+        // Vuruş penceresi (Hud.Halo'dan taşındı, 2026-12-26; kural ve boy aynı: Match.ReachInfo, GameRoot.HitR). hitR: vuruş yarıçapı, metre.
+        void Pencere(Match M, bool oyun, float hitR)
         {
-            kume.Adim(dt); Dortgenler(ben, rakip);
+            Reach I = default(Reach); bool on = oyun && hitR > 0 && M != null && M.s != null && (M.DersV == null || M.ogr.asama == 2) && /* derste yalnız "Maçtaki gibi" basamağında */ M.ReachInfo(out I); if (!on) { kume.Pencere(false, 0, 0, 0, 0, 0, 0); return; }
+            Hazir(); var w = Kit.W(M.s.x, M.s.y, M.s.z); kume.Pencere(true, w.x, w.y, w.z, hitR, I.kill ? 2 : I.lunge || I.uzan ? 1 : 0, Mathf.Sin(Time.unscaledTime * 1000 / 60));
+        }
+        public void Tick(Match M, float dt, bool oyun, Vector3 ben, Vector3 rakip, float hitR = 0)
+        {
+            Pencere(M, oyun, hitR); kume.Adim(dt); Dortgenler(ben, rakip);
             // Usta: koşu çizgisi ve erişim halkası
             bool usta = oyun && M != null && !M.easy && M.s != null;
             kosu.enabled = false; kosuNokta.gameObject.SetActive(false); erisim.enabled = usta;

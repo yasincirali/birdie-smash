@@ -346,6 +346,8 @@ namespace BirdieSmash.Game
         }
         static void SigdirOlc(VisualElement d, Label l, float taban, float minOran)
         {
+            // Yatay kayan şeritte çip yazısı kadar geniştir (cip--serbest): kap yazıya göre, küçültme ve "…" yok (2026-12-26, "File ö…").
+            if (d.ClassListContains("cip--serbest")) return;
             float w = d.contentRect.width; if (float.IsNaN(w) || w <= 1 || taban <= 0) return;
             var ik = d.Q<Image>(null, "ikon");
             float ikPay = 0;
