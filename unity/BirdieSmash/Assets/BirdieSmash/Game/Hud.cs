@@ -1242,13 +1242,13 @@ namespace BirdieSmash.Game
         }
         // Vuruş sonuç kartı: her topun ardından 3,5 sn; ilk satır ✓/✗ ve vuruşun adı, ikinci satır ölçüler (file payı, çizgiye
         // uzaklık, hız). Durum yalnız renkle değil işaretle de okunur; satırlar Sigdir ile sığar (Dynamic Type).
-        int vkNo = -1; float vkT; string vk1, vk2;
+        int vkNo = -1; Match vkM; float vkT; string vk1, vk2;
         void VurusKart(Match M, float alt)
         {
             var o = M.drOlcum; if (o == null) return;
-            if (M.drOlcumNo != vkNo)
+            if (M.drOlcumNo != vkNo || vkM != M)
             {
-                vkNo = M.drOlcumNo; vkT = Time.unscaledTime;
+                vkM = M; vkNo = M.drOlcumNo; vkT = DersSaat;
                 vk1 = (o.hedef ? "✓ " : "✗ ") + L.T(o.ad) + " · " + (o.hedef ? L.T("hedefte") : L.T(o.neden ?? "Alana düşmedi"));
                 var p = new List<string>();
                 if (!o.file && !float.IsNaN(o.gec)) p.Add(L.T("Fileyi {0} cm geçti", Mathf.Max(0, Mathf.RoundToInt(o.gec * 100))));
@@ -1256,7 +1256,7 @@ namespace BirdieSmash.Game
                 p.Add(L.T("{0} km/s", Mathf.RoundToInt(o.hiz)));
                 vk2 = string.Join(" · ", p.ToArray());
             }
-            float t = Time.unscaledTime - vkT; if (t > 3.5f) return;
+            float t = DersSaat - vkT; if (t > 3.5f) return;
             float a = Ayar.reduce ? 1 : Mathf.Clamp01(Mathf.Min(t / .15f, (3.5f - t) / .4f));
             float w = rx - lx, iw = w - 32 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var s2 = Sigdir(Stil(left, Mathf.RoundToInt(12 * fu)), vk2, iw);
             float h1 = s1.CalcSize(Ic(vk1)).y, h2 = s2.CalcSize(Ic(vk2)).y, h = h1 + h2 + 16 * u; var r = new Rect(lx, alt - h, w, h);
@@ -1442,7 +1442,7 @@ namespace BirdieSmash.Game
         // top akışının olduğu Sonsuz rallide GC kaynaklı uzun kare tam topun geldiği ana denk gelebiliyordu. Ralli yazısıyla aynı
         // kalıp: yazılar yalnız adım/sayaç/rekor/dil değişince bir kez kurulur, OnGUI okur. Sonsuz için iki biçim (Duraklat'ta
         // Hız'lı, kartta kısa) bilerek ayrı kalır (6 Kas kararı: rallide tek soru "kaçtayım").
-        string ogrSay, ogrSayac, ogrMet; Training ogrYO; OgrAdim ogrYA; int ogrYI = -1, ogrYN, ogrYDene, ogrYIsabet, ogrYRekor; string ogrYEn; bool ogrYIz, ogrYDur;
+        string ogrSay, ogrSayac, ogrMet, ogrTek; Training ogrYO; OgrAdim ogrYA; int ogrYI = -1, ogrYN, ogrYDene, ogrYIsabet, ogrYRekor; string ogrYEn; bool ogrYIz, ogrYDur;
         bool OgrYaziGuncel(Training o, OgrAdim a)
         {
             int rk = GameRoot.SonsuzRekor; string en = L.Dil; bool iz = o.izsiz;
@@ -1459,6 +1459,7 @@ namespace BirdieSmash.Game
             else if (a.dril == Sonsuz.SerbestTanim) ogrSay = L.T("Sayı yok, top hiç bitmez");   // serbest antrenman: sayaç yok
             else if (a.dril != null) ogrSay = L.T("Görev · Top {0}/{1} · Hedefte {2} · Yıldız eşikleri {3}", Mathf.Min(o.dene, a.dril.top), a.dril.top, o.isabet, string.Join("/", System.Array.ConvertAll(a.dril.esik, e => e.ToString())));
             ogrSayac = a.dril == Sonsuz.Tanim ? SonsuzSayacKisa(o) : a.dril == Sonsuz.SerbestTanim ? ogrSay : a.dril != null ? L.T("Top {0}/{1} · Hedefte {2}", Mathf.Min(o.dene, a.dril.top), a.dril.top, o.isabet) : a.drill ? L.T("Top {0}/{1} · Doğru {2}", o.dene, Match.OGR_CAGRI, o.isabet) : o.n + "/" + Match.OGR_TEKRAR;
+            string tek = a.dril != null ? Rehber.GorevNasil(a.dril.id) : null; ogrTek = tek != null ? L.T(tek) : null;
             ogrMet = (o.izsiz ? L.T("Bir daha, bu sefer iz yok. ") : "") + (a.servis == null && a.bilgi == null && !a.drill && a.dril == null && !o.dur ? L.T("Top sana gelince oyun duracak. ") : "") + L.T(a.met);
         }
         // Antrenman görevi kartı (2026-12-27, yasin: "burada öğretici kılavuz çizgileri info alanı kısımlarını da modern tasarıma
@@ -1489,7 +1490,7 @@ namespace BirdieSmash.Game
             // Dar kartta satırın boyu canlı okumaya göre değişmez: parmak değince kart kıpırdamasın.
             float b = Mathf.Max(1, fu / u), h1 = Mathf.Max(26 * u * b, 32 * u), hr = hb.HasValue ? 22 * u * b : 0, dug = a.bilgi != null ? 0 : tam ? 40 * u : 40 * u + BH;
             var bs = Stil(leftB, Mathf.RoundToInt(19 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(14 * fu)), TextAnchor.UpperLeft); var cs = SarStil(Stil(left, Mathf.RoundToInt(12 * fu)), TextAnchor.UpperLeft);
-            string ad = L.T(a.bas), kisa = L.T(a.neden), met = tam || ilkTop ? ogrMet : kisa; float h2 = ys.CalcHeight(Ic(met), iw), sh = ys.lineHeight;
+            string ad = L.T(a.bas), kisa = L.T(a.neden), met = tam ? ogrMet : ogrTek ?? (ilkTop ? ogrMet : kisa); float h2 = ys.CalcHeight(Ic(met), iw), sh = ys.lineHeight;
             float hs = tam && a.bilgi == null ? cs.CalcHeight(Ic(ogrSay), iw) + 4 * u : 0, hk = tam ? cs.CalcHeight(Ic(kisa), iw) + 4 * u : 0, hc = tam && canli != null ? sh + 4 * u : 0, hd = a.bilgi != null ? BH + 10 * u : 0;
             float h = 8 * u + h1 + 2 * u + h2 + hs + hk + hc + hr + hd + 9 * u; var r = new Rect(x, y, w, h); Boya(r, dersKutu, Color.white); blocks.Add(r); float yy = y + 8 * u;
             Etk(new Rect(x + pay, yy, iw - dug, h1), ad, OrtaSol(Sigdir(bs, ad, iw - dug)));

@@ -648,6 +648,8 @@ static class BotMac
                 M = kur(asama); M.DersIzle(); ilerle(M, 1); if (M.ogr.i != 0 || M.ogr.asama != 0 || M.ogr.dur) Fail(v.id + ": donukken Göster baştan göstermedi (basamak " + asama + ")");
             }
         }
+        foreach (var v in Rehber.LISTE) if (v.gorev != null && Dril.Bul(v.gorev) == null) Fail("rehber " + v.id + ": görev yok " + v.gorev);
+        foreach (var d in Dril.Liste) if (Rehber.GorevNasil(d.id) == null && d.id != "kose" && d.id != "savunma" && d.id != "cesit") Fail(d.id + ": görev kartının tek satırı rehberde yok");
         if (gorev < 5 || ders < 40) Fail("donuk düğme denetimi az örnek gördü: " + gorev + " görev, " + ders + " ders");
         Console.WriteLine("Donukken düğmeler: " + gorev + " görevde Bitir, " + ders + " ders anında Geç ve Göster çalışıyor");
     }
