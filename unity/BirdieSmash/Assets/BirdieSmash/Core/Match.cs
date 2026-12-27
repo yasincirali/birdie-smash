@@ -129,6 +129,7 @@ namespace BirdieSmash.Core
         public string degistirici; public DrilTanim dril;
         // 2026-12-26 ders (Core/Rehber, Core/Ders): oynanacak adımlar (null = ilk açılış), bölüm kimliği, dongu = Nasıl oynanır sahnesi (hep gösterir).
         public string[] ders; public string dersBolum; public bool dersDongu;
+        public bool nisanDers;   // 2026-12-27 ilk açılış dersinin sonunda nişan ölçülür (Core/Nisan)
         // 2026-11-07 online (Core/Uzak.cs): uzak = rakip karşı telefondan gelir; uzakServis = ilk servis kimde ("me"/"op").
         public bool uzak; public string uzakServis;
         public int yardim;   // 2026-10-29: Ilerleme.Yardim kademesi (0 = yok); Usta yolu ve antrenmanda uygulanmaz
@@ -252,7 +253,7 @@ namespace BirdieSmash.Core
             yarimAcik = o.ogr && o.dril != null && o.dril.olcu == Sonsuz.ID && Sonsuz.yarim;   // Sonsuz ralli yarım saha (maç başında sabitlenir)
             if (!o.ogr) gorevler = GorevSec();
             me.x = Court.MID; me.y = Court.L - 2.2f; op.x = Court.MID; op.y = 2.2f;
-            dersListe = o.ders; dersBolum = o.dersBolum; dersDongu = o.dersDongu; if (o.ogr) OgrKur(o.ogrKisa);
+            dersListe = o.ders; dersBolum = o.dersBolum; dersDongu = o.dersDongu; if (o.ogr) { if (o.ogrKisa && o.nisanDers && dersListe == null) { dersListe = new string[Rehber.ILK.Length + 1]; Rehber.ILK.CopyTo(dersListe, 0); dersListe[Rehber.ILK.Length] = Rehber.NISAN.id; } OgrKur(o.ogrKisa); }
             if (!o.ogr) DegistiriciKur(o.degistirici);
             UstaGucu(); YardimUygula(o.yardim); ZorlukRakip(o.rakipK);
             // Online'da eşit güç (yasin kararı 2026-11-07, karar kartı "Dereceli online maçta ekipman gücü sayılsın mı?" →

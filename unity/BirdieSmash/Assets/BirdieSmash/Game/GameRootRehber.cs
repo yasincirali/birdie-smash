@@ -45,6 +45,7 @@ namespace BirdieSmash.Game
         public bool DersMi { get { var o = match != null ? match.ogr : null; return o != null && o.dril == null && !o.kisa; } }
         void DersBit(bool tamam)
         {
+            if (dersIds != null && dersIds.Length == 1 && dersIds[0] == Rehber.NISAN.id) { hud.Perde(() => { AnaMenu(); if (ui != null) ui.AyarlarAc(); }); return; }   // nişan ölçümü Ayarlar'dan açılır, oraya döner
             var o = match.ogr; string son = o.ogrenilen.Count > 0 ? o.ogrenilen[o.ogrenilen.Count - 1] : dersIds != null ? dersIds[0] : null, grup = dersBolum;
             if (tamam) { OlcumUnity.MacBitti(this, true); if (grup != null && OgrenilenSay(grup) >= Rehber.Gruptan(grup).Count) Basarim.Ver(Basarim.ANTRENMAN); }   // "Antrenmanı atlamadan bitir": bir bölümün bütün vuruşları
             hud.Perde(() => { if (tamam) ekran = Ekran.Bitti; AnaMenu(); if (ui != null) ui.RehberAc(son, tamam ? grup : null); });
@@ -55,6 +56,8 @@ namespace BirdieSmash.Game
             var M = match; var o = M != null ? M.ogr : null; if (o == null) { dersO = null; return; }
             if (o != dersO) { dersO = o; dersKayit = 0; dersIzNo = M.dersNo; }
             while (dersKayit < o.ogrenilen.Count) Ogrendi(o.ogrenilen[dersKayit++]);
+            if (M.dersNo != dersIzNo && M.dersTuttu && M.DersV != null && M.DersV.nisan && nisanVar) o.nisan.Add(nisanSon);
+            if (o.nisanBitti) { o.nisanBitti = false; if (o.nisanSonuc.var) Ayar.NisanYaz(o.nisanSonuc); }
             if (M.dersNo == dersIzNo) return; dersIzNo = M.dersNo; M.dersParmak = null;
             if (o.asama == 0 || input.tam.Count < 2) return;
             Vector2 m = input.p0; if (M.s != null && M.s.from == "me" && !M.s.serve) m = RefPos(cam.WorldToScreenPoint(Kit.W(M.s.hx, M.s.hy, M.s.hz)));

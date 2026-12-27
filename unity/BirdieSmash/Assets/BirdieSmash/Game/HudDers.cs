@@ -65,7 +65,7 @@ namespace BirdieSmash.Game
         {
             if (v.servis != null || M.s == null || v.jest == "asagi" || v.jest == "yatay" || v.jest == "v") return 0;
             float k = M.DersYon(); var a = root.cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, 0)); var b = root.cam.WorldToScreenPoint(Kit.W(M.s.x + k * .6f, M.s.y - .6f, 0)); if (a.z <= 0 || b.z <= 0) return 0;
-            return Mathf.Clamp(Mathf.Atan2(b.x - a.x, Mathf.Max(1, b.y - a.y)) * Mathf.Rad2Deg, -62, 62);
+            return Mathf.Clamp(root.NisanEgim(k, Mathf.Atan2(b.x - a.x, Mathf.Max(1, b.y - a.y)) * Mathf.Rad2Deg), -62, 62);
         }
         // Her karede kamera yerleştikten sonra (GameRoot.Update sonu): yol sahnenin içindedir, el simgesi ise göstergede (DersElCiz).
         Rehber.Iz elZ; Vector2 elM; float elEgim, elMs; bool elVar;
@@ -79,7 +79,7 @@ namespace BirdieSmash.Game
 
         void DersIz(Match M, KilavuzIz k)
         {
-            var o = M.ogr; var v = M.DersV; float simdi = DersSaat; Vector3 w;
+            var o = M.ogr; var v = M.DersV; float simdi = DersSaat; Vector3 w; if (v.nisan) return;   // nişan ölçümü: yol gösterilmez, yalnız hedef parlar
             if (dersYolM != M || dersYolI != o.i || dersYolAsama != o.asama) { dersYolM = M; dersYolI = o.i; dersYolAsama = o.asama; dersYolT = simdi; }
             var G = M.gosteri;
             if (G.Acik && o.asama == 0)
@@ -235,10 +235,11 @@ namespace BirdieSmash.Game
             if (dkV != v || dkDil != L.Dil || dkI != o.i)
             {
                 if (dkV != null && dkV != v && dkOk && simdi - dkT < 6 && o.asama == 0) { dkBit = "✓ " + L.T(dkV.ad); dkBitT = simdi; }   // vuruş öğrenildi: yeni vuruş gelmeden kısa bir an adı ve "Öğrendin"
-                dkV = v; dkDil = L.Dil; dkI = o.i; dkAd = L.T(v.ad); dkNasil = L.T(v.nasil); dkBolum = DersBolum(o, out dkSayi);
+                dkV = v; dkDil = L.Dil; dkI = o.i; dkAd = L.T(v.ad); dkNasil = L.T(v.nasil); dkBolum = DersBolum(o, out dkSayi); dkTop = -1;
             }
+            if (v.nisan && dkTop != o.n) { dkTop = o.n; dkSayi = dkBolum = Mathf.Min(o.n + 1, Match.NISAN_TOP) + "/" + Match.NISAN_TOP; }
             if (dkNo != M.dersNo) { dkNo = M.dersNo; if (M.dersSonuc != null && o.asama > 0) { dkT = simdi; dkOk = M.dersTuttu; dkSp = M.dersSonuc.tap || M.dersSonuc.tip == "block" ? -1 : M.dersSonuc.sp; dkSon = (dkOk ? "✓ " : "✗ ") + L.T(dkOk ? v.ad : Rehber.Cikan(M.dersSonuc)); dkIpucu = M.dersIpucu != null ? L.T(M.dersIpucu) : null; } }
-            bool sonuc = o.asama > 0 && simdi - dkT < 2.6f, bit = !sonuc && o.asama == 0 && simdi - dkBitT < 1.5f;
+            bool sonuc = o.asama > 0 && simdi - dkT < 2.6f && !(v.nisan && dkOk), bit = !sonuc && o.asama == 0 && simdi - dkBitT < 1.5f;
             var bs = Stil(leftB, Mathf.RoundToInt(17 * fu)); var cs = Stil(left, Mathf.RoundToInt(13 * fu));
             string ikinci = bit ? L.T("Öğrendin") : simdi - dkMesajT < 2.4f ? dkMesaj : sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; var ys = KartYazi(ikinci, iw); float b = Mathf.Max(1, fu / u), h1 = 26 * u * b, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 22 * u * b : 0, h = 8 * u + h1 + h2 + hb + 8 * u;
             var r = new Rect(x, y, w, h); Boya(r, dersKutu, Color.white); blocks.Add(r);
@@ -258,7 +259,7 @@ namespace BirdieSmash.Game
         static readonly string[] HIZ_AD = { "Yavaş", "Orta", "Hızlı" }; string hizDil; float hizFu, hizW;
         // Sayının sözü ("Güzel! Şimdi maçtaki gibi", "Bir de duran topta dene") kartın ikinci satırında.
         Match dkM; string dkMesaj; float dkMesajT = -9; public void DersMesaj(string t) { if (string.IsNullOrEmpty(t)) return; dkMesaj = L.Cumle(t); dkMesajT = DersSaat; }
-        string dkSayi, dkBit; float topuz = -1, dkBitT = -9;
+        int dkTop = -1; string dkSayi, dkBit; float topuz = -1, dkBitT = -9;
         // Hız göstergesi: ince ray, vuruşun hedef bölgesi limon; topuz parmağın (gösterirken öğretmenin, kaydırırken senin) hızı.
         void DersHiz(Match M, Vurus v, float bx, float y, float bw, float sh, bool sonuc)
         {
@@ -283,7 +284,7 @@ namespace BirdieSmash.Game
         void DersDugme(Match M)
         {
             var o = M.ogr; if (o.bitisT > 0 || o.bitti) return; float y = H - bot - 34 * u - BH - 14 * u * nefesA; bool son = o.i == o.liste.Count - 1; string gk = o.kisa ? "Maça geç" : son ? "Bitir" : "Geç";
-            if (o.asama > 0 && DersTus(lx, y, "Göster", false)) M.DersIzle();
+            if (o.asama > 0 && !M.DersV.nisan && DersTus(lx, y, "Göster", false)) M.DersIzle();
             if (DersTus(rx, y, gk, true)) { if (o.kisa || son) root.OgrGec(); else M.DersGec(); }
         }
         // Hap düğme: ray ve duraklatla aynı yüzey. x: soldakinde sol kenar, sağdakinde sağ kenar.

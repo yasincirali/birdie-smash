@@ -40,8 +40,13 @@ namespace BirdieSmash.Core
         }
         void DersKur(string[] ids, bool dongu)
         {
-            ogr.liste = new List<OgrAdim>(); foreach (var id in ids) ogr.liste.Add(DersAdim(id)); dersDongu = dongu; ogr.asama = 0;
+            ogr.liste = new List<OgrAdim>(); foreach (var id in ids) ogr.liste.Add(DersAdim(id)); dersDongu = dongu; ogr.asama = NisanAdim ? 1 : 0;
         }
+        // Nişan ölçümü (2026-12-27, Core/Nisan): üç top durarak, üç top maç hızında; her topta bir hedef parlar. Parmağın yolu gösterilmez,
+        // yoksa oyuncunun kendi nişanı değil gösterilen ölçülür. Topun nereye düştüğü sayılmaz: yukarı her kaydırma örnektir.
+        public const int NISAN_TOP = 6; static readonly int[] NISAN_SIRA = { -1, 0, 1, 1, -1, 0 };
+        bool NisanAdim { get { var a = OgrA(); return a != null && a.v != null && a.v.nisan; } }
+        public float[] NisanAlan() { if (!NisanAdim || ogr.n >= NISAN_TOP) return null; float x = Court.MID + NISAN_SIRA[ogr.n] * 1.8f; return Alan4(x - .7f, x + .7f, .5f, 2.1f); }
 
         // Top başı: antrenörün yeri, oyuncunun tabanı ve topun oyuncunun hangi yanına geleceği.
         void DersTopBasi()
@@ -171,6 +176,12 @@ namespace BirdieSmash.Core
         {
             var a = OgrA(); var v = a.v; bool icerde = winner == "me" && dersVurdu;
             if (dersDongu) return "";
+            if (v.nisan)
+            {
+                if (!dersOk) { if (!dersVurdu) dersIpucu = "Top kaçtı: sana gelince kaydır"; return ""; }
+                ogr.miss = 0; if (++ogr.n == NISAN_TOP / 2) { ogr.asama = 2; return "Güzel! Şimdi maçtaki gibi"; } if (ogr.n < NISAN_TOP) return "";
+                ogr.nisanSonuc = NisanOlcu.Hesapla(ogr.nisan); ogr.nisanBitti = true; bool olcu = ogr.nisanSonuc.var; OgrIlerle(a, true); return olcu ? "Nişanın sana göre ayarlandı" : "Nişanın ölçülemedi, eski ayar sürüyor";
+            }
             if (ogr.asama == 0) { if (dersOk || ++dersBos >= 3) { ogr.asama = 1; dersBos = 0; ogr.miss = 0; } return ""; }
             if (dersOk && (icerde || ogr.asama == 1))   // duran topta vuruşun türü yeter; dışarı kaçması ancak maçtaki gibi vururken sayılmaz
             {

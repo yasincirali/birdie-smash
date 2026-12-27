@@ -318,7 +318,7 @@ static class BotMac
     static int Main()
     {
         if (Environment.GetEnvironmentVariable("BOT_EMEKLI") != null) { Emekliler(); Koleksiyonlar(); GorevSandiklari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails; }
-        if (Environment.GetEnvironmentVariable("BOT_OKUMA") != null) { GecOkumalar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız parmak okuması
+        if (Environment.GetEnvironmentVariable("BOT_OKUMA") != null) { GecOkumalar(); Nisanlar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız parmak okuması
         if (Environment.GetEnvironmentVariable("BOT_REHBER") != null) { Rehberim(); Antrenman(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız vuruş rehberi
         if (Environment.GetEnvironmentVariable("BOT_USTALIK") != null) { Ustaliklar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız vuruş ustalığı
         if (Environment.GetEnvironmentVariable("BOT_FILE") != null) { FileVuruslari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız file vuruşu ölçümü (hızlı deneme)
@@ -408,7 +408,7 @@ static class BotMac
         Baskilar();   // 2026-10-29 baskı, drive düellosu, file önü kill (ayrı satır)
         Yardimlar();   // 2026-10-29 kayıpta rakip yumuşar (ayrı satır)
         Console.WriteLine("görev tamamlandı: " + gorevN + " kez");
-        Antrenman(); Rehberim(); GecOkumalar(); Kariyer(); Ekipman(); Devirler(); Ozetler(); RakipKarneleri(); YenilgiIpuclari(); Gezintiler(); Veri(); Ilerlemeler(); Imzalar(); EkipmanV2(); Tarzlar();
+        Antrenman(); Rehberim(); GecOkumalar(); Nisanlar(); Kariyer(); Ekipman(); Devirler(); Ozetler(); RakipKarneleri(); YenilgiIpuclari(); Gezintiler(); Veri(); Ilerlemeler(); Imzalar(); EkipmanV2(); Tarzlar();
         Turlar34(); Drillar(); MacSayisilari(); MacHikayeleri(); Gunlukler(); UstaYollari(); Karakterler(); HedefEsya(); DolapSayim(); Gelisimler(); Efsaneler(); SmacHareketleri(); KozmetikGosterim(); Aldatmalar(); Pencereler(); FizikOlcumleri(); AyakIsleri();
         KosuYonleri();   // 2026-10-27 ekran/kosu (ayrı satır)
         VurusTutarliligi();   // 2026-10-27 ekran/kosu
@@ -747,6 +747,32 @@ static class BotMac
             if (M.HitWindow()) { if (son != M.s) { son = M.s; top++; } if (vur != M.s && M.BeklemeBiter(1f / 60f * 1.5f * M.pencereK, false)) { vur = M.s; if (guard % 3 == 0) M.SwipeShot(new SwipeInput { dy = -150, speed = 1.2f, R = 40, dist = 10 }); } } else if (son == M.s && vur != M.s) { kac++; vur = M.s; } } }
           if (kac * 50 > top) Fail("bekleyen vuruş pencereyi kaçırdı: " + kac + "/" + top); Console.WriteLine("geç okuma: " + Rehber.LISTE.Length + " gösterim, son ana kadar beklenen " + top + " topun kaçanı " + kac); }
         GecOku.Acik = once;
+    }
+
+    // Kişiye göre nişan (2026-12-27, Core/Nisan): (1) hesap iki tarzı ayırır, küçük sapmada ve az ya da dağınık örnekte nişanı değiştirmez;
+    // (2) kayıt el değişince geçersiz; (3) derste adım: altı top (üçü durarak), hedef sol/orta/sağ, tutmayan kaydırma sayılmaz, öğrenilen
+    // vuruşa yazılmaz; (4) ilk açılış dersi yalnız istenince uzar.
+    static void Nisanlar()
+    {
+        Func<float, float, float, int, int, NisanOlcu> olc = (w, b, sd, n, th) => { var z = new Random(th); var l = new List<NisanOrnek>(); for (int i = 0; i < n; i++) { float yer = new[] { -17f, -5f, 8f }[i % 3], top = new[] { -24f, -7.6f, 10.4f }[i % 3]; l.Add(new NisanOrnek { yer = yer, top = top, parmak = yer + w * (top - yer) + b + (float)((z.NextDouble() + z.NextDouble() + z.NextDouble() - 1.5) * 2 * sd) }); } return NisanOlcu.Hesapla(l); };
+        double wy = 0, wt = 0, by = 0; for (int i = 0; i < 200; i++) { wy += olc(0, 0, 4, 6, i).w; wt += olc(1, 0, 4, 6, i).w; by += olc(0, 5, 4, 6, i).b; } wy /= 200; wt /= 200; by /= 200;
+        if (wy > .2 || wt < .55 || by < 3 || by > 5.5) Fail("nişan hesabı: yerden " + wy + " toptan " + wt + " kayma " + by);
+        if (olc(1, 0, 0, 4, 1).var || olc(0, 0, 40, 6, 3).var && olc(0, 0, 40, 6, 4).var && olc(0, 0, 40, 6, 5).var) Fail("az ya da dağınık örnek ölçü vermemeli");
+        var o = olc(1, 4, 1, 6, 9); var k = NisanOlcu.Oku(o.Yaz(false), false); if (!k.var || Math.Abs(k.w - o.w) > .01f || Math.Abs(k.b - o.b) > .01f || NisanOlcu.Oku(o.Yaz(false), true).var || NisanOlcu.Oku("", false).var || NisanOlcu.Oku("5;x;sag", false).var) Fail("nişan kaydı");
+        foreach (bool sol in new[] { false, true })
+        {
+            var M = new Match(11, new MatchOptions { ogr = true, ders = new[] { "nisan" }, solak = sol }); var hedef = new List<float>(); int no = 0, guard = 0; bool yanlis = false; Shuttle son = null;
+            while (!M.ogr.macaGec && guard++ < 60 * 120)
+            {
+                M.Update(1f / 60f); M.events.Clear(); if (M.DersGosterim) Fail("nişan ölçümünde gösterim olmamalı");
+                bool vur = M.ogr.dur || M.ogr.asama == 2 && M.HitWindow() && M.icpt != null && M.s.t >= M.icpt.t - .02f; if (!vur || M.s == son || M.DersV == null) continue; son = M.s; var h = M.NisanAlan(); if (h == null) { Fail("nişan hedefi yok"); break; }
+                bool y = !yanlis; yanlis = true; if (!y) hedef.Add((h[0] + h[1]) / 2 - Court.MID); if (h[0] < Court.SL || h[1] > Court.SR) Fail("nişan hedefi çizginin dışında");
+                M.SwipeShot(new SwipeInput { dx = 10, dy = y ? 120 : -150, speed = 1.1f, R = 40 }); if (M.dersNo != no) { no = M.dersNo; if (M.dersTuttu) M.ogr.nisan.Add(new NisanOrnek { yer = 5 * no, top = 8 * no, parmak = 8 * no }); }
+            }
+            if (!M.ogr.macaGec || hedef.Count != Match.NISAN_TOP || hedef.Count(x => x < -1) != 2 || hedef.Count(x => x > 1) != 2 || !M.ogr.nisanBitti || M.ogr.nisan.Count != 6 || M.ogr.ogrenilen.Count != 0) Fail("nişan adımı: bitti " + M.ogr.macaGec + " hedef " + string.Join(" ", hedef.Select(x => x.ToString("0.0"))) + " örnek " + M.ogr.nisan.Count);
+        }
+        { var a = new Match(3, new MatchOptions { ogr = true, ogrKisa = true }); var b = new Match(3, new MatchOptions { ogr = true, ogrKisa = true, nisanDers = true }); if (a.ogr.liste.Count != Rehber.ILK.Length || b.ogr.liste.Count != Rehber.ILK.Length + 1 || !b.ogr.liste[b.ogr.liste.Count - 1].v.nisan) Fail("ilk açılış dersinde nişan adımı"); }
+        Console.WriteLine("nişan: yerden nişanlayanda pay " + wy.ToString("0.00") + ", topu görüntüsünden nişanlayanda " + wt.ToString("0.00") + ", 5° kaymada " + by.ToString("0.0") + "°");
     }
 
     // Kariyer: kazanınca "Sıradaki: {yer}", kaybedince "Tekrar dene", serbest maçta "Bir maç daha".
