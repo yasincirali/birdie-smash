@@ -314,6 +314,8 @@ namespace BirdieSmash.Game
             {
                 // Maç yalnız menüden ya da online sonuç ekranından başlar: süren maçın ortasında kabul edilen davet o maçı
                 // (kaydını, ödülünü) yarıda kesmesin. Öyle bir davette bağlantı kapanır, çağıran "rakip ayrıldı" görür.
+                // 2026-12-27: menüdeyken önce "Rakip bulundu" anı (UI/SalonEkran.cs), sonunda aynı perde.
+                if (ekran == Ekran.Menu && ui != null && ui.SalonBulundu(Online.oturum, () => hud.Perde(OnlineMacKur))) return;
                 if (ekran == Ekran.Menu || mod == Mod.Online && ekran == Ekran.Bitti) hud.Perde(OnlineMacKur); else Online.Kapat();
                 return;
             }
@@ -322,6 +324,7 @@ namespace BirdieSmash.Game
         }
         void OnlineMacKur()
         {
+            if (ui != null) ui.SalonMacBasladi();
             var ot = Online.oturum; if (ot == null || ot.durum != Oturum.Durum.Hazir) return;
             var o = Secenek(false);
             // İki telefonda aynı kural (oyuncunun zorluk ayarı sayılmaz): 11 sayı. Ekipman gücünü Match nötrler (eşit güç, yasin

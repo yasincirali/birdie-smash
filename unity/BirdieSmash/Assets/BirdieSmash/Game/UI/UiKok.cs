@@ -148,8 +148,8 @@ namespace BirdieSmash.Game
             if (!temaFontVar) TemaFontOku();
             float k = Ayar.MenuYaziK; if (Mathf.Abs(k - K) > .001f || sonDil != Ayar.dil) { K = k; sonDil = Ayar.dil; L.YedekKur(doc.panelSettings); HepsiniKur(); KurSol(); }
             if (Ayar.reduce != sonReduce) { sonReduce = Ayar.reduce; kok.EnableInClassList("az-hareket", sonReduce); }
-            GuvenliAlan(); if (gez.sekme == Sekme.Oyna) AfisIzle();
-            if (root.afis != null) root.afis.Dondur = gez.AcikAltSayfa != null || AfisDisarida;   // alt sayfa afişi örter: dans/nefes durur (Afis.Dondur)
+            GuvenliAlan(); if (gez.sekme == Sekme.Oyna && !SalonAcik) AfisIzle();
+            if (root.afis != null) root.afis.Dondur = gez.AcikAltSayfa != null || !SalonAcik && AfisDisarida;   // alt sayfa afişi örter: dans/nefes durur (Afis.Dondur)
             var hud = root.HudKatman; float o = hud != null ? hud.PerdeOrtu : 0; bool pv = hud != null && hud.PerdeVar;
             if (Mathf.Abs(o - sonOrtu) > .01f || (o == 0 && sonOrtu != 0)) { sonOrtu = o; kok.style.opacity = 1 - o; }
             PerdeKaymaUygula(hud);   // 2026-10-27 perde v2: içerik solarken 12 pt aşağı (yalnız translate)
@@ -278,7 +278,7 @@ namespace BirdieSmash.Game
         public void KariyerUstaSekme(bool u) { kariyerUsta = u; kirli[(int)Sekme.Kariyer] = true; if (gez.sekme == Sekme.Kariyer && gez.Ust == null) SekmeKur(Sekme.Kariyer); }   // 2026-12-22 Konsept 03 bitiş (ekran turu)
         public void KariyerTurSec(int t) { kariyerTur = t; kariyerUsta = false; kirli[(int)Sekme.Kariyer] = true; if (gez.sekme == Sekme.Kariyer && gez.Ust == null) SekmeKur(Sekme.Kariyer); }
         void SayfaAc(string s) { var once = gez.sekme; gez.Ac(s); Uygula(once, true); }
-        public void Geri() { var once = gez.sekme; if (gez.Geri()) { if (!BasisCaldi()) { root.sfx.UiSes("geri"); Yerel.Hap("tick"); } Uygula(once, true); } }
+        public void Geri() { if (slBulundu) return; var once = gez.sekme; if (gez.Geri()) { if (!BasisCaldi()) { root.sfx.UiSes("geri"); Yerel.Hap("tick"); } Uygula(once, true); } }
         void AltKapat() { var once = gez.sekme; gez.AltKapat(); Uygula(once, false); }
         // 2026-11-11 inceleme (fikir 20:05 #3, HIG standart gezinme): tam sayfada sol kenardan geri kaydırma 70 pt'de sayfayı bir
         // anda kaldırıyordu; parmak sayfayı taşımıyordu. Artık sayfa parmakla sağa kayar; altta dönülecek sekme (yığında tek sayfa
@@ -375,7 +375,7 @@ namespace BirdieSmash.Game
             SekmeBekleBitir();   // 2026-12-14 (B3): ilk "Oyuncunu seç" kapandıysa sekme çubuğu belirir
             var s = gez.sekme; string ustS = gez.Ust; bool tamSayfa = ustS != null && !Gezinti.AltSayfa(ustS);
             // Yığındaki son tam sayfa (alt sayfa açıkken altında duran)
-            string tam = null; if (tamSayfa) tam = ustS; else if (gez.Derinlik > 1) tam = gez.Acik(Gezinti.LISANS) ? Gezinti.LISANS : gez.Acik(Gezinti.NASIL) ? Gezinti.NASIL : gez.Acik(Gezinti.AYAR) ? Gezinti.AYAR : gez.Acik(Gezinti.ANTRENMAN) ? Gezinti.ANTRENMAN : gez.Acik(Gezinti.DIGER) ? Gezinti.DIGER : gez.Acik(Gezinti.KUPA) ? Gezinti.KUPA : gez.Acik(Gezinti.DEFTER) ? Gezinti.DEFTER : null;
+            string tam = null; if (tamSayfa) tam = ustS; else if (gez.Derinlik > 1) tam = gez.Acik(Gezinti.LISANS) ? Gezinti.LISANS : gez.Acik(Gezinti.NASIL) ? Gezinti.NASIL : gez.Acik(Gezinti.AYAR) ? Gezinti.AYAR : gez.Acik(Gezinti.ANTRENMAN) ? Gezinti.ANTRENMAN : gez.Acik(Gezinti.DIGER) ? Gezinti.DIGER : gez.Acik(Gezinti.KUPA) ? Gezinti.KUPA : gez.Acik(Gezinti.DEFTER) ? Gezinti.DEFTER : gez.Acik(Gezinti.ARKADAS) ? Gezinti.ARKADAS : null;
             // 2026-12-04 (yasin, menü son taraması: "Tüy dükkanına gidince altta seçili sekmeyi kaldır, geri gelince previous state
             // gelmeli"): üst çubuktan açılan Tüy dükkânı ve Ayarlar hiçbir sekmenin sayfası değil; altta sekme seçili görünmesi
             // (ör. Atölye) dükkânı o sekmenin altında sanıyordu. Bu sayfalarda çubukta seçim ve kapsül yok; gez.sekme değişmez,
@@ -416,7 +416,8 @@ namespace BirdieSmash.Game
             if (!vitrinGerek && root.vitrin.gameObject.activeSelf) { root.vitrin.Kapat(); if (root.ekran == Ekran.Menu) root.GorunumDegisti(); }
             else if (vitrinGerek && !root.vitrin.gameObject.activeSelf) { root.vitrin.Ac(); kirli[(int)Sekme.Soyunma] = true; }   // Kapat raket görünümünü sıfırladı: gövde ona göre
             // 2026-10-26 Yayın Gecesi: Oyna'nın VS afişi yalnız Oyna görünürken çizer (Vitrin ile aynı kural).
-            AfisGuncelle(s == Sekme.Oyna && tam == null && root.ekran == Ekran.Menu);
+            // 2026-12-27 Salon: Çevrimiçi sayfası aynı figürleri ve kamerayı kullanır (SalonEkran.cs); ikisi birlikte görünmez.
+            if (tam == Gezinti.ARKADAS && root.ekran == Ekran.Menu) SalonAfis(); else { if (root.afis != null && root.afis.Salon) { root.afis.Salon = false; ayUst = float.NaN; } AfisGuncelle(s == Sekme.Oyna && tam == null && root.ekran == Ekran.Menu); }
             // 2026-12-24: rakibin forması seninkine göre değişir (Match.OpRenk), aynı maskotta gövdesi koyulur; formanı ya da modelini değiştirince
             // Oyna ve Kariyer'deki kart resmi eski renkte kalıp sahneyle ayrışmasın.
             string ra = Ayar.model + Ayar.FORMA; if (rakipAnah != ra) { if (rakipAnah != null) OyunSecimKirlet(); rakipAnah = ra; }
@@ -1467,7 +1468,7 @@ namespace BirdieSmash.Game
         void SayfaKur(string s)
         {
             sayfa.Clear();
-            if (s == Gezinti.AYAR) AyarlarKur(sayfa); else if (s == Gezinti.NASIL) NasilKur(sayfa); else if (s == Gezinti.LISANS) LisansKur(sayfa); else if (s == Gezinti.ANTRENMAN) AntrenmanKur(sayfa); else if (s == Gezinti.DUKKAN) DukkanKur(sayfa); else if (s == Gezinti.DIGER) DigerKur(sayfa); else if (s == Gezinti.KUPA) KupaVitrinKur(sayfa); else if (s == Gezinti.DEFTER) DefterKur(sayfa);
+            if (s == Gezinti.AYAR) AyarlarKur(sayfa); else if (s == Gezinti.NASIL) NasilKur(sayfa); else if (s == Gezinti.LISANS) LisansKur(sayfa); else if (s == Gezinti.ANTRENMAN) AntrenmanKur(sayfa); else if (s == Gezinti.DUKKAN) DukkanKur(sayfa); else if (s == Gezinti.DIGER) DigerKur(sayfa); else if (s == Gezinti.KUPA) KupaVitrinKur(sayfa); else if (s == Gezinti.DEFTER) DefterKur(sayfa); else if (s == Gezinti.ARKADAS) SalonKur(sayfa);
         }
 
         // 2026-11-19 inceleme (fikir 17:07 #3, yasin "düğme tıklamaları standart"): dokunuş geri bildirimi bileşende (Dugme/Cip/ham
