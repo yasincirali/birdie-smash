@@ -108,7 +108,7 @@ namespace BirdieSmash.Game
         // Gösterim: ms parmağın saati (< −9000: yalnız durağan yol, "Hareketi azalt").
         public void Yol(Rehber.Iz z, float egim, float ms, float alfa)
         {
-            float e = egim * Mathf.Deg2Rad, cs = Mathf.Cos(e), sn_ = Mathf.Sin(e), t0 = z.bekle, son = z.Sure; bool var_ = son - t0 > 60 && z.n > 3;
+            float e = egim * Mathf.Deg2Rad, cs = Mathf.Cos(e), sn_ = Mathf.Sin(e), t0 = z.bekle, son = z.Sure; bool var_ = !z.Dokunus;
             if (var_) Cizgi(z, t0, cs, sn_, BEYAZ, .80f * alfa, 2.7f);
             if (ms < -9000 || !var_) return;
             // geçilen yol limon kalır ve parmak kalktıktan sonra .5 sn'de söner: çok hızlı vuruşta da göz yönü yakalar

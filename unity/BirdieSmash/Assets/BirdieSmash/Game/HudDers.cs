@@ -95,7 +95,7 @@ namespace BirdieSmash.Game
                 if ((M.s != null && o.dur || servis) && (!v.split || split) && !root.Parmak && DersMerkez(M, v, split, out w) && DersBasla(k, w, split))
                 {
                     if (!dersBekler) { dersBekler = true; dersYolT = simdi; } var z = DersYol(M, v.split ? "dokun" : v.jest); float tur = z.Sure + 1500, ms = Ayar.reduce ? -9999 : (simdi - dersYolT) * 1000 % tur - 420;
-                    if (z.n > 0 && z.Sure > 100) DersGoster(k, z, DersEgim(M, v), ms); else DersDokun(k, Ayar.reduce ? 40 : ms);
+                    if (!z.Dokunus) DersGoster(k, z, DersEgim(M, v), ms); else DersDokun(k, Ayar.reduce ? 40 : ms);
                 }
                 else dersBekler = false;
             }
@@ -216,7 +216,7 @@ namespace BirdieSmash.Game
             float ly = st.CalcSize(Ic(ad)).y; GUI.color = DERS_LIMON; Etk(new Rect(bx + tam - lw, y + (sh - ly) / 2, lw, ly), ad, Sigdir(st, ad, lw)); GUI.color = Color.white; y += (sh - h) / 2;
             Boya(new Rect(bx, y, bw, h), dersBant, new Color(1, 1, 1, .18f)); float a0 = bx + bw * ar[0] / mx, a1 = bx + bw * Mathf.Min(ar[1], mx) / mx; Boya(new Rect(a0, y, a1 - a0, h), dersBant, DERS_LIMON);
             float igne = -1; string tip; float sp;
-            if (M.ogr.asama == 0) { var G = M.gosteri; if (G.Acik && !v.split && G.iz.Sure > 100) { float ms = (G.T - G.once) * 1000; if (ms > G.iz.bekle && ms < G.iz.Sure + 700) { if (dkIz != G.iz) { dkIz = G.iz; dkIzHiz = Rehber.Girdi(G.iz, 40).speed / M.hizK; } igne = dkIzHiz; } } }
+            if (M.ogr.asama == 0) { var G = M.gosteri; if (G.Acik && !v.split && !G.iz.Dokunus) { float ms = (G.T - G.once) * 1000; if (ms > G.iz.bekle && ms < G.iz.Sure + 700) { if (dkIz != G.iz) { dkIz = G.iz; dkIzHiz = Rehber.Girdi(G.iz, 40).speed / M.hizK; } igne = dkIzHiz; } } }
             else if (root.Parmak) { root.CanliOkuma(out tip, out sp); if (sp > .05f) igne = sp; } else if (sonuc) igne = dkSp;
             if (Event.current.type != EventType.Repaint) return; if (igne < 0) { topuz = -1; return; }
             topuz = topuz < 0 ? (Ayar.reduce ? igne : 0) : topuz; topuz = Ayar.reduce ? igne : Mathf.Lerp(topuz, igne, 1 - Mathf.Exp(-DersKare * 22));
@@ -256,7 +256,7 @@ namespace BirdieSmash.Game
         }
         static Texture2D JestDoku(Rehber.Iz z)
         {
-            const int N = 96; const float K = 4.6f; var px = new Color32[N * N]; var p = new List<Vector2>(); bool nokta = z.Sure < 100; Vector2 o1 = Vector2.zero, o2 = Vector2.zero, uc = Vector2.zero, orta = new Vector2(N / 2f, N / 2f);
+            const int N = 96; const float K = 4.6f; var px = new Color32[N * N]; var p = new List<Vector2>(); bool nokta = z.Dokunus; Vector2 o1 = Vector2.zero, o2 = Vector2.zero, uc = Vector2.zero, orta = new Vector2(N / 2f, N / 2f);
             if (!nokta)
             {
                 float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int i = 0; i < z.n; i++) { x0 = Mathf.Min(x0, z.x[i]); x1 = Mathf.Max(x1, z.x[i]); y0 = Mathf.Min(y0, z.y[i]); y1 = Mathf.Max(y1, z.y[i]); }

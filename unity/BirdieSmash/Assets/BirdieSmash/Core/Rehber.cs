@@ -120,7 +120,9 @@ namespace BirdieSmash.Core
         // Referans px (640 yükseklik), y aşağı; (0, 0) = topun yeri. t ms. Yol topu tam ortasında keser. Hızlar oyunun eşiklerinin
         // ortasına oturur (drop < 0,75 · clear 0,75–1,7 · atak clear 1,45–1,7 · smaç > 1,7 px/ms; servis 1,0 ve 95 px).
         // k: kişiye göre hız çarpanı (Match.hizK): ölçülmüş oyuncuya kendi eşiğine göre gösterilir.
-        public class Iz { public float[] x, y, t; public int n; public float bekle; public float Sure { get { return n > 0 ? t[n - 1] : 0; } } }
+        public class Iz { public float[] x, y, t; public int n; public float bekle; public float Sure { get { return n > 0 ? t[n - 1] : 0; } }
+            // Tek dokunuş mu (yol yok): süreyle ayrılmaz, smaç kaydırması 80 ms sürer ve dokunuştan kısadır.
+            public bool Dokunus { get { for (int i = 0; i < n; i++) if (Math.Abs(x[i]) > 2 || Math.Abs(y[i]) > 2) return false; return true; } } }
         public const float YAVAS = .38f, ORTA = 1.12f, ATAK = 1.52f, HIZLI = 2.5f, BEKLE_MS = 420;
         public static int HizSinif(string jest)
         {

@@ -141,7 +141,7 @@ namespace BirdieSmash.Game
             e.generateVisualContent += mgc =>
             {
                 var p = mgc.painter2D; var m = new Vector2(pt / 2, pt / 2); p.strokeColor = renk; p.fillColor = renk; p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round;
-                if (z.Sure < 100) { p.BeginPath(); p.Arc(m, pt * .16f, 0, 360); p.Fill(); p.lineWidth = 2; p.BeginPath(); p.Arc(m, pt * .36f, 0, 360); p.Stroke(); return; }
+                if (z.Dokunus) { p.BeginPath(); p.Arc(m, pt * .16f, 0, 360); p.Fill(); p.lineWidth = 2; p.BeginPath(); p.Arc(m, pt * .36f, 0, 360); p.Stroke(); return; }
                 float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int i = 0; i < z.n; i++) { x0 = Mathf.Min(x0, z.x[i]); x1 = Mathf.Max(x1, z.x[i]); y0 = Mathf.Min(y0, z.y[i]); y1 = Mathf.Max(y1, z.y[i]); }
                 float s = (pt - 8) / Mathf.Max(110, Mathf.Max(x1 - x0, y1 - y0)); var o = m - new Vector2((x0 + x1) / 2, (y0 + y1) / 2) * s; int hz = Rehber.HizSinif(jest); p.lineWidth = hz > 0 ? 4 : hz < 0 ? 2 : 3;
                 p.BeginPath(); p.MoveTo(o + new Vector2(z.x[0], z.y[0]) * s); for (int i = 1; i < z.n; i++) p.LineTo(o + new Vector2(z.x[i], z.y[i]) * s); p.Stroke();
@@ -226,7 +226,7 @@ namespace BirdieSmash.Game
             }
             if (!rehberTut) { k.Temizle(); RehberElYaz(false, w, h, 0); return; }
             rehberIz = G.iz; float ms = (G.T - G.once) * 1000; rehberCizM = RehberSigdir(S.kam, w / h); k.Basla(S.kam, rehberCizM, dok ? Kit.W(M.op.x, M.op.y, 1) : root.OyuncuYeri, REHBER_OLCEK, REHBER_KALIN);
-            if (rehberIz.Sure > 100) k.Yol(rehberIz, rehberEgim, ms, 1); else k.Dokun(ms, 1); k.Parmak(rehberIz, rehberEgim, ms, 1); k.Bitir(); RehberElYaz(true, w, h, ms);
+            if (!rehberIz.Dokunus) k.Yol(rehberIz, rehberEgim, ms, 1); else k.Dokun(ms, 1); k.Parmak(rehberIz, rehberEgim, ms, 1); k.Bitir(); RehberElYaz(true, w, h, ms);
         }
         // Baş üstü vuruşta top sahnenin üst kenarına yakın: yol dışarı taşmasın, tamamı ve ucu görünecek kadar içeri kayar.
         Vector3 rehberCizM;
