@@ -1,6 +1,6 @@
 name: ASC — sürüme derleme bağla ve notları gir
 
-# 2026-12-27 yasin "bunları tf e gönderdikten sonra appstore connect review sayfasını da güncel bilgilerle doldur": #408+#409+#410 derlemesi bağlanır, 9 dilde
+# 2026-12-27 yasin "bunları tf e gönderdikten sonra appstore connect review sayfasını da güncel bilgilerle doldur": 1.0.2 (330, TF #445, 7ce163f) bağlanır, 9 dilde
 # "Bu sürümde neler var" girilir, inceleme notundaki reklam cümlesi güncellenir (tool/asc/surum_bagla.py).
 # asc-surum/kuru-<sürüm> yalnız okur, asc-surum/uygula-<sürüm> yazar. İncelemeye gönderilmez.
 on:
@@ -28,7 +28,7 @@ jobs:
           ASC_APP_ID: "6824684283"
           DAL: ${{ github.ref_name }}
           KURU: ${{ startsWith(github.ref_name, 'asc-surum/kuru') }}
-          DERLEME: "BEKLE"
+          DERLEME: "330"
           SADECE: tr,en-US,da,id,ja,ko,ms,th,zh-Hant
         run: |
           SURUM="${DAL##*-}"; export SURUM
