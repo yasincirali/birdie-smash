@@ -62,8 +62,17 @@ class Figur:
     def dugum(s,ad): return [i for i,n in enumerate(s.J['dugum']) if n==ad or n.startswith(ad)]
     def mat(s,f,i=None):   # ara değerli dünya matrisleri
         f=min(max(f,0),s.K-1.0001) if s.K>1 else 0; a=int(f); u=f-a; W=s.W[a] if u<1e-4 or s.K<2 else s.W[a]*(1-u)+s.W[a+1]*u; return W if i is None else W[i]
+    bas=None   # (düğüm adları, derece fn): baş öne eğme (tekerlek ekseni figürün x'i), boyun ekleminden
+    def basegim(s,W,der):
+        i=s.dugum('head')[0]; H=W[i].copy(); o=H[:,3].copy(); a=math.radians(der); ax=np.array(s.bas_eks,float); ax/=np.linalg.norm(ax); K_=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); R=np.eye(3)+math.sin(a)*K_+(1-math.cos(a))*K_@K_
+        yak=[j for j,n in enumerate(s.J['dugum']) if n=='head' or n in('sac',) or (n=='aks' and np.linalg.norm(W[j][:,3]-o)<.75 and W[j][1,3]>o[1]-.05)]
+        for j in yak: W[j][:,:3]=R@W[j][:,:3]; W[j][:,3]=o+R@(W[j][:,3]-o)
+    bas_eks=(1,0,0); egim=0
     def koy(s,f):
-        W=s.mat(f).astype(np.float64); a=int(min(max(round(f),0),s.K-1))
+        W=s.mat(f).astype(np.float64).copy()
+        if s.egim: s.basegim(W,s.egim)
+        if True:pass
+        a=int(min(max(round(f),0),s.K-1))
         for d in s.p:
             on=bool(s.acik[a,d['i']]); d['o'].hide_render=not on
             if not on: continue

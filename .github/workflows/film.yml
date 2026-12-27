@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 9
       matrix:
         p: ${{ fromJson(needs.plan.outputs.p) }}
     steps:
@@ -53,8 +53,8 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 ffmpeg > /dev/null
           pip install -q bpy==5.2.2 && pip install -q numpy pillow
           mkdir -p /tmp/w/dk /tmp/w/kf /tmp/w/out /tmp/w/v; ln -s "$PWD/tool/tanitim/bl" /tmp/w/bl; sudo mkdir -p /home/claude && sudo ln -s "$PWD" /home/claude/birdie-smash
-          D=$(tr -d ' \n' < tool/tanitim/dokum.txt)
-          if [ -n "$D" ]; then git fetch -q --depth=1 --filter=blob:none origin tanitim-sonuc; for f in $(git ls-tree --name-only FETCH_HEAD "$D/"); do case "$f" in */dk*) git show "FETCH_HEAD:$f" > "/tmp/w/dk/$(basename "$f")";; esac; done; ls /tmp/w/dk | wc -l; fi
+          git fetch -q --depth=1 --filter=blob:none origin tanitim-sonuc
+          while read -r D; do [ -z "$D" ] && continue; for f in $(git ls-tree --name-only FETCH_HEAD "$D/"); do case "$f" in */dk*) git show "FETCH_HEAD:$f" > "/tmp/w/dk/$(basename "$f")";; esac; done; done < tool/tanitim/dokum.txt; ls /tmp/w/dk | wc -l
           read -r S A B <<< "${{ matrix.p }}"; export SPP=$(cat tool/tanitim/spp.txt 2>/dev/null || echo 24)
           python3 /tmp/w/bl/film.py "$S" "$A-$B" ikisi 2>&1 | grep -E "KARE|rror|File" 
           cd /tmp/w; python3 bl/birles.py "kf/$S"; N=$(printf %s_%04d "$S" "$A")
