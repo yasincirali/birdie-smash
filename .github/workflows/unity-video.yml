@@ -122,12 +122,21 @@ jobs:
       - name: ekran-sonuc dalına yaz
         if: always()
         run: |
+          # 2026-12-27: dalın bütün geçmişini çekmek ve worktree açmak artık 14 dk sürüp kırılıyordu (run 16). unity-ekran.yml'deki yol:
+          # yalnız son commit'in klasör listesi (sığ, blob'suz), kendi klasörü ayrı index'te eklenip üstüne commit edilir; zorla itme yok.
           git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"
-          git fetch origin ekran-sonuc
-          W="$RUNNER_TEMP/sonuc"; git worktree add -B ekran-sonuc "$W" origin/ekran-sonuc
-          D="r${{ github.run_number }}-video/${{ matrix.ad }}"; mkdir -p "$W/$D"
+          W="$RUNNER_TEMP/sonuc"; D="r${{ github.run_number }}-video/${{ matrix.ad }}"; mkdir -p "$W/$D"
           cp -r "$RUNNER_TEMP/v/." "$W/$D/" || true; rm -f "$W/$D/player.log"
           tail -c 200000 "$RUNNER_TEMP/v/player.log" > "$W/$D/player_son.log" 2>/dev/null || true
           echo "${{ github.sha }}" > "$W/$D/sha.txt"
-          cd "$W" && git add "$D" && git commit -qm "video $D (${{ github.sha }})"
-          for i in 1 2 3 4 5 6 7 8; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc; done
+          export GIT_INDEX_FILE="$RUNNER_TEMP/sonuc.index"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git fetch -q --no-tags --depth=1 --filter=blob:none origin ekran-sonuc; then
+              UC=$(git rev-parse FETCH_HEAD); rm -f "$GIT_INDEX_FILE"; git read-tree "$UC"
+              git --work-tree="$W" add -f -A -- ":/$D"
+              C=$(git commit-tree "$(git write-tree --missing-ok)" -p "$UC" -m "video $D (${{ github.sha }})")
+              if git push -q origin "$C:refs/heads/ekran-sonuc"; then echo "ekran-sonuc/$D yazıldı (deneme $i)"; exit 0; fi
+            fi
+            sleep $((i * 3 + RANDOM % 5))
+          done
+          echo "::error::ekran-sonuc/$D yazılamadı"; exit 1
