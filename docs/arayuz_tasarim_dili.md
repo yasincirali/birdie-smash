@@ -284,10 +284,12 @@ Kaynak: yasin'in beş "Konsept 03" menü görseli (`/mnt/project-files/birdie/ko
 - Üç basamak: İzle (gök) · Şimdi sen (limon) · Maçtaki gibi (beyaz). Yanlış vuruşta iki satır: ne çıktı, tek düzeltme (altın + ✗). Doğruda limon + ✓.
 - Tek yüzey (27 Aralık, yasin: "kılavuz çizgileri, info alanı ... modern tasarıma kavuşturalım"): ray, kart, duraklat ve Göster/Geç dolu lacivert (#1B2340 %95), %12 beyaz ince kenar; kart köşesi 16, öbürleri tam yuvarlak. Arkadan kort çizgisi ve tribün okunmaz.
 - Üç basamak en üstte, duraklatla aynı boyda ray: şimdiki dolu hap ve mürekkep yazı, öbürleri %68 beyaz. Oyuncunun ne yapacağı ilk okunan şey; kartta tekrar yazılmaz.
-- Ders kartı tribün bandında durur; oyuncuların ayakları, raket ve topun düştüğü yer örtülmez. Sıra: ad 19 kalın (sağda bölüm · sıra), nasıl 14, hız rayı (hedefin adı rayın sağında). Sayının sözü kartın ikinci satırında; kortun üstünde büyük yazı yok.
+- Ders kartı tribün bandında durur; oyuncuların ayakları, raket ve topun düştüğü yer örtülmez. Yazı rolleri menüyle aynı (§3): ad 17 kalın (sağda bölüm · sıra, 13), nasıl 15 (yalnız bir punto küçülünce tek satıra sığıyorsa 14), hız rayı (hedefin adı rayın sağında). Sayının sözü kartın ikinci satırında; kortun üstünde büyük yazı yok.
 - Parmağın yolu (`Game/KilavuzIz.cs`) tek parça yumuşak şerit, sahnenin içinde ve oyuncunun gerisinde: gövde, raket ve ayak hep önde. Durağan yol ince beyaz, ucu aynı şeritten; üstünden limon ışık akar, boyu parmağın hızı. Oyuncunun yanlış yolu altın. El yalnız basmadan önce görünür.
 - Hız rayı: 8 kalınlıkta ince ray, hedef bölge dolu limon (öbürü %18 beyaz: parlaklıkla da ayrılır), beyaz topuz ölçülen hız; adlar rayın altında, hedefin adı limon.
-- Derste "Tam orta" yazısı ve AKIŞ'ın altın kort çizgileri yok: sonucu yalnız kart söyler. Vuruş halkası yalnız "Maçtaki gibi" basamağında ve maçtakinin aynısı.
+- Antrenman görevleri aynı dilde (27 Aralık): üstte sayaç ve Bitir'i taşıyan ray, altında kısa kart (ad, `?`, `i`, tek satır, hız rayı). Tek satır ilk topta talimat, sonra kısa ipucu, parmak değince canlı okuma; kart boyu parmakla değişmez. Bitir altta durmaz: kaydıran başparmağın yolunda yanlışlıkla basılır. Sonsuz ve Serbest'te kart baştan kapalı, yalnız kenarda `i`.
+- Antrenmanda duraklat maç gibi konuşmaz: skor ve rakip yerine ders ya da görev, "Devam et" ve "Baştan başlat".
+- Derste "Tam orta" yazısı ve AKIŞ'ın altın kort çizgileri yok: sonucu yalnız kart söyler. Vuruş halkası yalnız "Maçtaki gibi" basamağında (görevde gösterim bitince) ve maçtakinin aynısı.
 
 ## 14. Çevrimiçi "Salon" (yasin, 27 Aralık 2026: "atmosferi daha profesyonel ve rekabetçi hale getirmeliyiz göz alıcı da olmalı"; ışık seçimi "Mavi final")
 - Çevrimiçi tam sayfadır (`Game/UI/SalonEkran.cs`): üstte sahne, altta üç iş (Dereceli · Oda · Arkadaşlar) ve tek sarı eylem. Faz 4'ün görsel bandı ve arama kartı kalktı.

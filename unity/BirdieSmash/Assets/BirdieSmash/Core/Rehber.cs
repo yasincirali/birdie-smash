@@ -84,6 +84,8 @@ namespace BirdieSmash.Core
             new Vurus{id="h_arkadan",grup="aldatma",hile="arkadan",jest="yatay",besle="bh_yan"}};
 
         static Dictionary<string, Vurus> dizin;
+        // Antrenman görevinin tek satırlık tarifi: aynı vuruşun rehberdeki "nasıl"ı (kart kısa kalsın). İki vuruşu birden isteyen görevlerde null.
+        public static string GorevNasil(string gorev) { if (gorev != "savunma") foreach (var v in LISTE) if (v.gorev == gorev) return v.nasil; return null; }
         public static Vurus Bul(string id)
         {
             if (dizin == null)

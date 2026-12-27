@@ -1848,6 +1848,7 @@ namespace BirdieSmash.Game
                         if (smac && !rm) shake = Mathf.Max(shake, 10);
                         if (mine && (e.k >= 8 || e.type == "smash")) hud.Kamera();
                         if (M.DersV != null) { hud.DersMesaj(e.text); break; }   // derste söz kartta: kortun üstünde büyük yazı yok (2026-12-27)
+                        if (M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim && M.drOlcum != null && !M.drOlcum.hedef && M.drOlcum.neden == e.text) break;   // görev: ıskanın nedeni alttaki sonuç kartında
                         hud.Say(L.Cumle(e.text), Kit.W(Court.MID, mine ? Court.NET - 2 : Court.NET + 2, 1.5f), mine ? limon : Kit.Hex(Hud.RAKIP_HUD), mine ? 1.6f : 1.4f, true);
                         if (M.ogr != null && M.s != null && M.s.ogrHedef != null) { }
                         break;
@@ -1855,6 +1856,7 @@ namespace BirdieSmash.Game
                 case Ev.Text:
                     {
                         if (M.DersV != null || M.ogr != null && M.ogr.dril == null && e.text != null && e.text.StartsWith("Tamam:")) break;   // derste sonucu kart söyler: "Tam orta ×3" gibi yazılar oyuncunun üstünde vuruşu örtmesin (2026-12-27)
+                        if (M.Dril != null && e.who == "me" && e.text != null && e.text.IndexOf("am orta", System.StringComparison.Ordinal) >= 0) break;   // görevde de: vuruşun sonucu kartta
                         Color c = e.type == "jump" ? Kit.Hex("#ff8a3c") : e.who == "me" && (e.type == "smash" || e.type == "kill" || e.onem >= 2) ? limon : e.type == "flow" ? Kit.Hex("#ffd23a") : e.type == "split" ? Kit.Hex("#7ad7ff") : e.who == "op" || e.who == null && e.onem >= 2 ? Kit.Hex("#ffd27a") : Color.white;
                         if (e.text == "Aldattın!") c = Kit.Hex("#7ad7ff");
                         if (e.text != null && e.text.StartsWith("Hedefte")) sfx.Hedefte();
