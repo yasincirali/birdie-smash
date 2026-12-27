@@ -137,6 +137,7 @@ namespace BirdieSmash.Game
             // yalnız yarım sahanın sınırını gösterir; tercih kapalıysa çizilmez (kural aynı). Yıldızlı görevlerin hedef bandı kalır:
             // orada bant görevin kendisi.
             if (oa.dril != null) { if (!GameRoot.antSinir && (oa.dril.id == Sonsuz.ID || oa.dril.id == Sonsuz.SerbestTanim.id)) return null; return M.DrilAlan(); }
+            if (oa.v != null && oa.v.nisan) return M.NisanAlan();   // nişan ölçümü: sıradaki hedef (Core/Ders)
             if (oa.servis != null) return null; string k = M.OgrIstenen(oa); float[] h;
             if (k == null || !Match.OGR_HEDEF.TryGetValue(k, out h)) return null; hBuf[0] = Court.SL; hBuf[1] = Court.SR; hBuf[2] = h[0]; hBuf[3] = h[1]; return hBuf;
         }
