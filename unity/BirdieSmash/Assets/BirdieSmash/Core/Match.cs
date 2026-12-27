@@ -129,6 +129,8 @@ namespace BirdieSmash.Core
         public string degistirici; public DrilTanim dril;
         // 2026-12-26 ders (Core/Rehber, Core/Ders): oynanacak adımlar (null = ilk açılış), bölüm kimliği, dongu = Nasıl oynanır sahnesi (hep gösterir).
         public string[] ders; public string dersBolum; public bool dersDongu;
+        // 2026-12-27 yan çizgiye yumuşak pay (Match.CizgiPay). Online'da her zaman kapalı: eski sürümdeki rakipte yok, iki oyuncunun kuralı aynı kalsın.
+        public bool cizgiPay;
         public bool nisanDers;   // 2026-12-27 ilk açılış dersinin sonunda nişan ölçülür (Core/Nisan)
         // 2026-11-07 online (Core/Uzak.cs): uzak = rakip karşı telefondan gelir; uzakServis = ilk servis kimde ("me"/"op").
         public bool uzak; public string uzakServis;
@@ -260,7 +262,7 @@ namespace BirdieSmash.Core
             // "Eşit güç, ekipman yalnız görünüş"): ekipman ve tarz çarpanları nötr; raket/ayakkabı oyuncu kartında görünüşle gider.
             // Neden online'ın tamamı (yalnız dereceli değil): arkadaş maçı da iki insanın kıyası; güç farkı orada da "parayla
             // kazandı" hissi verir. Ekipman gücü kariyer, Günün maçı ve Hızlı maçta (yapay zekâya karşı) sürer.
-            hizK = o.hizK > 0 ? o.hizK : 1;
+            hizK = o.hizK > 0 ? o.hizK : 1; cizgiPay = o.cizgiPay && !o.uzak;
             if (o.uzak && !o.ogr) { uzak = new UzakBag(); server = o.uzakServis == "op" ? "op" : "me"; GS = GearStats.Notr; }
             SetupServe();
         }
@@ -795,8 +797,17 @@ namespace BirdieSmash.Core
             // topu çapraz ortaya yolluyordu. Kort yönü varsa top vuruş noktasından parmağın yönünde gider; uç sapma eskiyle aynı
             // (MID ± 1,3·2,4) kalır ki en sert açı ve dışarı riski değişmesin. Blok aşağı çekiştir, yönü eskisi gibi (hx + r·1,2).
             if (sw.kortVar && type != "block") tx = Clamp(P.hx + sw.kortR * (P.hy - (Court.NET - d)), Court.MID - 3.12f, Court.MID + 3.12f);
+            if (cizgiPay && type != "block") tx = CizgiPay(tx);
             P.type = type; P.tx = tx; P.d = d; P.val = val; P.byAngle = byAngle; return P;
         }
+
+        // Yan çizgiye yumuşak pay (2026-12-27, yasin "İlk üçünü hazırla"): kenardan dümdüz yukarı kaydırma perspektif yüzünden çizginin
+        // dışına nişanlıyordu (benzetim: kenardaki smaç ve clear'lerin yarısı). Ortadan PAY_BAS m'ye kadar hedef aynen; ötesi giderek sıkışır,
+        // en uçtaki kaydırma çizginin (±2,59 m) 10 cm dışına düşer. Ayar bilerek yumuşak: 1,9 ve 1,0 dışarı nişanı %11'e indiriyor ama
+        // sayı payını 15 puan kaydırıyordu; 2,1 ve 0,9 dışarı nişanı yarıya indirir, kayma 9 puan. Çizgiye oynamak yine riskli: vuruşun kendi sapması ve sıyırma payı değişmedi, top hâlâ dışarı kaçar.
+        // Yapıştırma (şeride çekme) yok: sıra korunur, daha dışa kaydıran daha dışa atar.
+        public const float PAY_BAS = 2.1f, PAY = .9f; public bool cizgiPay;
+        public static float CizgiPay(float tx) { float u = tx - Court.MID, a = Math.Abs(u); return a <= PAY_BAS ? tx : Court.MID + Math.Sign(u) * (PAY_BAS + PAY * (1 - (float)Math.Exp(-(a - PAY_BAS) / PAY))); }
 
         // Kesişten vuruş: yön = parmağın yönü, hız = güç ve tür, topun merkezine uzaklık = isabet.
         string vurusAdi;   // StartFlight'a giden vuruş adı (Shuttle.vurus); bir kez kullanılır
