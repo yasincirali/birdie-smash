@@ -110,7 +110,7 @@ namespace BirdieSmash.Game
             var r = new Rect(cx + ax, cy + ay, bw, bh); float dx = Mathf.Max(Mathf.Abs(r.center.x - cx) - r.width / 2, 0), dy = Mathf.Max(Mathf.Abs(r.center.y - cy) - r.height / 2, 0);
             if (dx * dx + dy * dy > R * R) return; var rr = Rect.MinMaxRect(Mathf.Max(r.xMin, cx - R * .92f), Mathf.Max(r.yMin, cy - R * .92f), Mathf.Min(r.xMax, cx + R * .92f), Mathf.Min(r.yMax, cy + R * .92f)); if (rr.width > 0 && rr.height > 0) Fill(rr, new Color(1, 1, 1, fade));
         }
-        Texture2D ring, ringK, ringKesik, glow, disk, bar; Texture2D[] perdeTex;
+        Texture2D ring, ringK, glow, disk, bar; Texture2D[] perdeTex;
         // Maç göstergesi Tüycükler diline (2026-10-31 Ar-Ge UI/UX #1, yasin "yap"; defter Pnfx5sknsw9PuWQ2MB9fGY): skor kutusu,
         // sol üst ralli/görev kutusu ve smaç rayı keskin köşeli düz dikdörtgendi, menüler ve duraklat yuvarlak kartlarla
         // konuşurken maç başka oyun gibi duruyordu. Renkler ve anlam aynı kaldı: senin sayın forma rengin (Dolap seçimi, bilerek
@@ -481,7 +481,7 @@ namespace BirdieSmash.Game
             PopDurum(chipOn, popT[2], popT[3], A_CTA_MUREKKEP);
             card = new GUIStyle(GUI.skin.box) { border = new RectOffset(popKartR + 2, popKartR + 2, popKartR + 2, popKartR + 2) }; card.normal.background = popT[5];
             HudKutular();
-            if (ring == null) { ring = Kit.RingTex(128, 5); ringK = Kit.RingTex(128, 3); ringKesik = Kit.RingKesikTex(128, 6, 12); glow = Kit.RadialTex(64); disk = Kit.RingTex(128, 128); bar = Solid(Color.white); }
+            if (ring == null) { ring = Kit.RingTex(128, 5); ringK = Kit.RingTex(128, 3); glow = Kit.RadialTex(64); disk = Kit.RingTex(128, 128); bar = Solid(Color.white); }
         }
 
         // 2026-10-30 (yasin: "maç içi sayılardan sonra çıkan yazı alttan üstten kesik gözüküyor ... başka boyuttaki ekranlarda da
@@ -1002,21 +1002,16 @@ namespace BirdieSmash.Game
             for (int i = 0; i < sMetin.Count; i++) { GUI.color = sRenk[i]; GUI.Label(new Rect(kutu.x + 12 * u, yy, sWW - 24 * u, sBoy[i]), sMetin[i], sStil[i]); yy += sBoy[i]; }
             GUI.color = Color.white;
         }
-        // Vuruş halesi (HTML shuttle(): reachInfo varken): R·1,3 ışıma, nabız atan halka (uzanmada turuncu), iç altın halka R·.33,
-        // etiket (antrenmanda susar: kart başka vuruş istiyorken "smaç" yazıp çelişmesin).
+        // Vuruş penceresinin yazısı. Halkanın kendisi 2026-12-26'dan beri Fx'te (Core/EfektKume.Pencere): oyuncunun gerisinde, her ekranda keskin.
+        // Etiket (antrenmanda susar: kart başka vuruş istiyorken "smaç" yazıp çelişmesin).
         void Halo(Match M)
         {
             Reach I; if (M.s == null || !M.ReachInfo(out I)) return;
             var sp = root.cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, M.s.z)); if (sp.z < 0) return; float px = sp.x, py = H - sp.y, R = root.HitR() * RefK;
-            float pul = Ayar.reduce ? 1 : 1 + Mathf.Sin(Time.unscaledTime * 1000 / 60) * .06f;
-            Tex(new Rect(px - R * 1.3f, py - R * 1.3f, R * 2.6f, R * 2.6f), glow, new Color(.788f, .933f, .294f, .35f));
             // Biçim de anlam taşır (2026-10-29, renk körü; etiket 3 galibiyetten sonra söndüğü için tek ipucu halka):
             // düz halka = normal vuruş, kesik halka = uzan (uzak top), çift halka = file üstü (öldürücü vuruş).
-            // Hareketi azalt açıkken nabız durur, biçim kalır.
+            // Hareketi azalt açıkken nabız durur, biçim kalır. Yazının rengi halkayla aynı.
             Color hc = I.kill ? Kit.Hex("#F9D272") : I.lunge || I.uzan ? Kit.Hex("#A9D6FF") : Kit.Hex("#C9EE4B");
-            Tex(new Rect(px - R * pul, py - R * pul, 2 * R * pul, 2 * R * pul), I.lunge || I.uzan ? ringKesik : ring, hc);
-            if (I.kill) { float r2 = R * .8f * pul; Tex(new Rect(px - r2, py - r2, 2 * r2, 2 * r2), ringK, hc); }
-            Tex(new Rect(px - R * .33f, py - R * .33f, R * .66f, R * .66f), ringK, new Color(.976f, .824f, .447f, .9f));
             if (M.ogr != null) return;
             if (Ogretici)
             {

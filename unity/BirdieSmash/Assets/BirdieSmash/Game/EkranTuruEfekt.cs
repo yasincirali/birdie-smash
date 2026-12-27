@@ -20,7 +20,7 @@ namespace BirdieSmash.Game
     {
         public static float HudDt;   // > 0 ise Hud'un saati de sabit adımla akar (flaş ve sayı yazısı gerçek süresinde görünsün)
         const int EF_FX = 30, EF_FIGUR = 29; const BindingFlags EF_OZEL = BindingFlags.Instance | BindingFlags.NonPublic;
-        class EfDeneme { public string ad, besle, op; public SwipeInput sw; public int kare = 46; public bool sayi, plaka, imza, sicra, yer, file, servis, tekrar, online, geri; }
+        class EfDeneme { public string ad, besle, op; public SwipeInput sw; public int kare = 46; public float yan; public bool sayi, plaka, imza, sicra, yer, file, servis, tekrar, online, geri; }
         static SwipeInput EfSw(float dy, float hiz, float dist, float dx = 0, bool kavis = false) { return new SwipeInput { dx = dx, dy = dy, speed = hiz, dist = dist, R = 40, side = 1, curved = kavis, kavis = kavis ? 1 : 0 }; }
         static readonly EfDeneme[] EF_SALON = {
             new EfDeneme { ad = "servis", servis = true, kare = 40 },
@@ -31,6 +31,7 @@ namespace BirdieSmash.Game
             new EfDeneme { ad = "file", besle = "file", sw = EfSw(-90, .5f, 24) },
             new EfDeneme { ad = "kill", besle = "yuksek_file", sw = EfSw(-150, 2.2f, 24), sayi = true, kare = 60 },
             new EfDeneme { ad = "blok", besle = "smac", sw = EfSw(60, .8f, 24) },
+            new EfDeneme { ad = "uzan", besle = "smac", sw = EfSw(-120, 1.0f, 24), yan = 1.75f },   // kesik halka: top yan tarafta, uzanarak
             new EfDeneme { ad = "smac", besle = "ust", sw = EfSw(-200, 2.3f, 24), sayi = true, plaka = true, kare = 84 },
             new EfDeneme { ad = "sicrama", besle = "ust", sw = EfSw(-200, 2.3f, 3), sayi = true, sicra = true, kare = 84, tekrar = true },
             new EfDeneme { ad = "rakip_smac", op = "smash", plaka = true },
@@ -73,9 +74,9 @@ namespace BirdieSmash.Game
         }
 
         // Bütün ekran boylarında üç an (benim smacım, rakibin smacı, topun yere düşüşü), sonra "Hareketi azalt" ve en düşük kalite basamağı.
-        // Yalnız iki kare yazılır (efSec): boy_<en>x<boy>_<ad>_kNN.jpg. Klip olmadığı için iş akışı bunları videoya çevirmez.
+        // Yalnız seçilen kareler yazılır (efSec; benim vuruşumda ilki vuruş penceresinin halkası): boy_<en>x<boy>_<ad>_kNN.jpg. Klip olmadığı için iş akışı bunları videoya çevirmez.
         static readonly int[][] EF_BOY = { new[] { 320, 568 }, new[] { 375, 667 }, new[] { 375, 812 }, new[] { 390, 844 }, new[] { 393, 852 }, new[] { 402, 874 }, new[] { 430, 932 }, new[] { 440, 956 }, new[] { 744, 1133 }, new[] { 768, 1024 }, new[] { 820, 1180 }, new[] { 1024, 1366 }, new[] { 390, 845 } };
-        static readonly string[] EF_BOYAD = { "smac", "rakip_smac", "rakip_sayi" };
+        static readonly string[] EF_BOYAD = { "smac", "uzan", "rakip_smac", "rakip_sayi" };
         int[] efSec;
         IEnumerator EfektBoylari()
         {
@@ -88,7 +89,7 @@ namespace BirdieSmash.Game
                 foreach (var d in EF_SALON)
                 {
                     if (System.Array.IndexOf(EF_BOYAD, d.ad) < 0) continue; if (dusuk) bas.Invoke(null, new object[] { 0 });
-                    bool yer = d.yer; efSec = yer ? new[] { 13, 30 } : d.op != null ? new[] { 11, 14 } : new[] { 18, 21 }; efD = new EfDeneme { ad = d.ad, besle = d.besle, op = d.op, sw = d.sw, yer = d.yer, kare = efSec[1] + 1 };
+                    bool yer = d.yer; efSec = yer ? new[] { 13, 30 } : d.op != null ? new[] { 11, 14 } : new[] { 4, 14, 18, 21 }; efD = new EfDeneme { yan = d.yan, ad = d.ad, besle = d.besle, op = d.op, sw = d.sw, yer = d.yer, kare = efSec[efSec.Length - 1] + 1 };
                     efAd = on + d.ad; adim = efAd; efKare = 0; yield return EfektVurus(false); rap.AppendLine(efAd + " · dörtgen " + root.fx.Dortgen + " · basamak " + Kalite.Basamak);
                 }
                 efSec = null; Time.captureDeltaTime = 0; SabitDt = 0; HudDt = 0; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
@@ -125,7 +126,7 @@ namespace BirdieSmash.Game
                     default: EfUcur(M, "op", "smash", O, N - 4.4f, 2.6f, O + .3f, N + 4.4f, false, 50); break;
                 }
                 ben0 = M.me.tmN; var I = M.icpt; if (I == null || I.who != "me") { rap.AppendLine(efAd + ": oyuncunun planı yok"); yield break; }
-                M.me.x = I.x - (d.geri ? -.62f : .45f) * M.me.el; M.me.y = I.y + (I.overhead ? .15f : .35f); basla = I.t - .1f;
+                M.me.x = I.x - (d.geri ? -.62f : .45f) * M.me.el; M.me.y = I.y + (I.overhead ? .15f : .35f); basla = I.t - .1f; if (d.yan > 0) { M.me.x = I.x - d.yan * M.me.el; M.me.y = I.y; }
             }
             else if (d.op == "paket")
             {
@@ -156,6 +157,7 @@ namespace BirdieSmash.Game
                 if (d.op != null && M.op.tmN != op0 && !vurdu) { vurdu = true; if (rk != null) rk.TestImza = null; rap.AppendLine(efAd + ": " + (M.s != null ? M.s.type : "-") + " · z " + M.op.tmZ.ToString("F2") + " · klip " + M.op.clip); }
                 if (d.sayi && vurdu) { M.op.x = O + (M.s != null && M.s.landPred != null && M.s.landPred.x > O ? -2.2f : 2.2f); M.op.y = N - 5.4f; M.op.stun = 1; if (M.icpt != null && M.icpt.who == "op") M.icpt.leave = true; }
                 if (d.yer && !M.between) { M.me.x = O - 2.2f; M.me.y = N + 5.6f; M.me.tx = float.NaN; }
+                if (d.yan > 0 && !vurdu && M.icpt != null) { M.me.x = M.icpt.x - d.yan * M.me.el; M.me.y = M.icpt.y; M.me.tx = float.NaN; }
                 yield return null;
                 if (M.s != null && M.s == top && top.t < basla) continue;
                 n++; yield return EfektKare(M, plaka);
