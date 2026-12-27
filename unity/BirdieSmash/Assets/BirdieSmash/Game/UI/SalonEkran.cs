@@ -304,11 +304,18 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             var b = Yazi(L.T("Puanına yakın bir rakip aranıyor"), 18, "kalin"); b.AddToClassList("salon-orta"); slPanel.Add(b); var u = Yazi(L.T("Uygulamayı açık tut."), 14, "soluk"); u.AddToClassList("salon-orta"); slPanel.Add(u);
             if (UgsEsles.saniye >= BOT_SN) SalonBot(); SalonIkinci(L.T("Aramayı iptal et"), () => { Online.Kapat(); SalonYenile(); });
         }
+        // Halka: iz ve üstünde geçen süre. Kenarı 0,8 birimlik saydam geçişle yumuşar (UI Toolkit ağında kenar yumuşatma yok); uçları yuvarlak.
         static void SalonHalkaCiz(MeshGenerationContext ctx)
         {
-            var r = ctx.visualElement.contentRect; float R = Mathf.Min(r.width, r.height) / 2 - 3; if (!(R > 4)) return; var p = ctx.painter2D; var o = r.center; p.lineWidth = 6; p.lineCap = LineCap.Round;
-            p.strokeColor = new Color(.17f, .35f, .68f); p.BeginPath(); p.Arc(o, R, new Angle(0), new Angle(360)); p.Stroke();
-            float k = Mathf.Clamp01(UgsEsles.saniye / (float)UgsEsles.SURE); if (k <= 0) return; p.strokeColor = LIMON; p.BeginPath(); p.Arc(o, R, new Angle(-90), new Angle(-90 + 359.9f * k)); p.Stroke();
+            var r = ctx.visualElement.contentRect; float R = Mathf.Min(r.width, r.height) / 2 - 4; if (!(R > 6)) return; var o = r.center;
+            Yay(ctx, o, R, 6, 0, 1, new Color(.17f, .35f, .68f)); float k = Mathf.Clamp01(UgsEsles.saniye / (float)UgsEsles.SURE); if (k <= 0) return;
+            Yay(ctx, o, R, 6, 0, k, LIMON); Yay(ctx, new Vector2(o.x, o.y - R), 1.5f, 3, 0, 1, LIMON); float u = k * 2 * Mathf.PI; Yay(ctx, new Vector2(o.x + Mathf.Sin(u) * R, o.y - Mathf.Cos(u) * R), 1.5f, 3, 0, 1, LIMON);
+        }
+        static void Yay(MeshGenerationContext ctx, Vector2 o, float R, float en, float bas, float son, Color c)
+        {
+            int n = Mathf.Max(8, Mathf.CeilToInt(96 * (son - bas) * Mathf.Min(1, R / 20 + .25f))); var m = ctx.Allocate((n + 1) * 4, n * 18); Color s = c; s.a = 0; float[] y = { R - en / 2 - .8f, R - en / 2, R + en / 2, R + en / 2 + .8f };
+            for (int i = 0; i <= n; i++) { float a = (bas + (son - bas) * i / n) * 2 * Mathf.PI, sx = Mathf.Sin(a), cy = -Mathf.Cos(a); for (int j = 0; j < 4; j++) m.SetNextVertex(new Vertex { position = new Vector3(o.x + sx * Mathf.Max(0, y[j]), o.y + cy * Mathf.Max(0, y[j]), Vertex.nearZ), tint = j == 0 || j == 3 ? s : c }); }
+            for (int i = 0; i < n; i++) for (int j = 0; j < 3; j++) { ushort a = (ushort)(i * 4 + j), b = (ushort)(a + 1), d = (ushort)(a + 4), e = (ushort)(a + 5); m.SetNextIndex(a); m.SetNextIndex(b); m.SetNextIndex(e); m.SetNextIndex(a); m.SetNextIndex(e); m.SetNextIndex(d); }
         }
 
         void SalonAgYok()
