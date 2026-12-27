@@ -40,8 +40,13 @@ class Final(Sahne):   # kapanış: takım, önde atlet zafer
 TC=4*60/130   # temas filmin 4. vuruşunda
 def tau(T): return -(.10*(TC-T)+.435*(1-T/TC)**2) if T<TC else .10*(T-TC)+.40*(T-TC)**2
 class Smac(Sahne):   # kanca: aynı smaç, vuruş başına başka karakter; zaman ve kamera filmin saatinde (T) kesintisiz
-    def __init__(s,dok,b0,renk,kd=1.0,km='2'): s.__dict__.update(locals())
+    def __init__(s,dok,b0,renk,kd=1.0,km='2',don=0): s.__dict__.update(locals())
     def kur(s):
+        if s.don:   # salon, kameranın baktığı yana döner: tribünün ucu kadraja girmez
+            e=bpy.data.objects.new('salon_don',None); bpy.context.scene.collection.objects.link(e); bpy.context.view_layer.update()
+            for o in list(bpy.data.objects):
+                if o.parent is None and o is not e: o.parent=e
+            e.rotation_euler=(0,0,math.radians(s.don)); bpy.context.view_layer.update()
         s.f=Figur(s.dok); s.figs=[p['o'] for p in s.f.p]; s.f.kok.scale=(s.kd,)*3; s.f.kok.rotation_euler=(0,0,math.pi)
         s.tc=.585; s.f.koy(s.tc*s.f.hz); g=[p['o'] for p in s.f.p if 'raket_tel__' in p['o'].name][0]; v=np.empty(len(g.data.vertices)*3,np.float32); g.data.vertices.foreach_get('co',v); v=v.reshape(-1,3); m=(v.min(0)+v.max(0))/2; s.C=V((-m[0],-m[1],m[2]))*s.kd; print('TEMAS',s.C,flush=True)
         once=set(bpy.data.objects); s.top=tuytop((0,0,0),1); s.top.scale=(.105,)*3; s.figs+=[o for o in bpy.data.objects if o not in once and o.type=='MESH']
@@ -63,7 +68,7 @@ def tanim():
     B=60/130
     for i,(d,c) in enumerate((('robot_robot',(ORK,LIMON)),('hamam_gitar',('#FFC53A','#5FA8FF')),('panda_twist',('#FF5A6E',LIMON)),('tavsan_tavuk',('#FF8FD0','#6FC8FF')),('kedi_disko',(LIMON,ORK)),('kadin_helikopter',('#5FA8FF','#FF5A6E')))): S['dans_'+d.split('_')[0]]=Dans(d,a0=(-16,14)[i%2],a1=(10,-12)[i%2],renk=c,**T0.get(d,{}))
     for i,(d,c) in enumerate((('viking_yildiz',('#FF8A3C','#5FA8FF')),('cicek_dalga',('#FF8FD0',LIMON)),('sombrero_ucak',(LIMON,'#FFC53A')),('ordek_fiskiye',('#FFC53A','#6FC8FF')))): S['kos_'+d.split('_')[0]]=Dans(d,a0=(12,-12)[i%2],a1=(-8,8)[i%2],renk=c,**T0.get(d,{}))
-    for b,(d,c) in enumerate((('hamam_smac',('#FFC53A','#5FA8FF')),('kedi_smac',(LIMON,ORK)),('robot_smac',(ORK,LIMON)),('panda_smac',('#FF5A6E',LIMON)),('atlet_smac',(LIMON,ORK)))): S['kanca%d'%b]=Smac(d,b,c)
+    for b,(d,c) in enumerate((('hamam_smac',('#FFC53A','#5FA8FF')),('kedi_smac',(LIMON,ORK)),('robot_smac',(ORK,LIMON)),('panda_smac',('#FF5A6E',LIMON)),('atlet_smac',(LIMON,ORK)))): S['kanca%d'%b]=Smac(d,b,c,don=(-36,-27,-14,0,0)[b])
     S['mac']=Smac('kadin_smac',2,('#5FA8FF','#FF5A6E'),km='3')
     S['vs']=Vs(); S['final']=Final()
 if __name__=='__main__':
@@ -79,6 +84,9 @@ if __name__=='__main__':
             for o in list(bpy.data.objects):
                 if o.type=='MESH' and o not in s.figs and ad!='vs': o.hide_render=True
         for o in s.figs: o.visible_camera=on
+        if not on:
+            for o in bpy.data.objects:
+                if o.type=='LIGHT' and o.name in ('anaS','anaR','kenS','kenR','dol','tepe','icS','icR','alt'): o.visible_glossy=False   # zemine ışık kutusu yansımasın
         for k in KR:
             y=OUT+ad+'/%04d_%s.png'%(k,'o' if on else 'a')
             if os.path.exists(y): continue
