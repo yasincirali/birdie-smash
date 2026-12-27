@@ -40,8 +40,8 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             SayfaBasi(s, "Çevrimiçi"); { var b = s.Q(null, "sayfa-basi"); slBasi = b; if (b != null) b.AddToClassList("salon-basi"); }
             var alt = new VisualElement(); alt.AddToClassList("salon-alt"); s.Add(alt); alt.style.paddingBottom = altBosluk + (Kisa ? 8 : 16);
             slSeg = null; if (Ugs.Bayrak) SalonSekmeKur(alt);
-            var sv = Kaydirma(alt); sv.AddToClassList("salon-kaydir"); slPanel = sv.contentContainer; slPanel.AddToClassList("salon-panel");
-            slEylem = new VisualElement(); slEylem.AddToClassList("salon-eylem"); alt.Add(slEylem);
+            var sv = Kaydirma(alt); sv.AddToClassList("salon-kaydir"); slPanel = new VisualElement(); slPanel.AddToClassList("salon-panel"); sv.Add(slPanel);
+            slEylem = new VisualElement(); slEylem.AddToClassList("salon-eylem"); if (K > 1.35f && Kisa) sv.Add(slEylem); else alt.Add(slEylem);   // kısa ekranda çok büyük yazı: sabit düğme bilgiye yer bırakmıyordu (r1329), hepsi birlikte kayar
             slAgYok = AgYok(); SalonYenile(); SalonIzle(s);
         }
         static bool AgYok() { return !EkranTuru.Acik ? Application.internetReachability == NetworkReachability.NotReachable : TaniAgYok; }
@@ -164,7 +164,8 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             float w = slSeg != null ? slSeg.contentRect.width / 3 : 0, en = 0; if (!(w > 20)) return; var l = new List<Label>(); foreach (var d in slSeg.Children()) { var y = d.Q<Label>(); if (y != null) l.Add(y); }
             bool simge = slSeg[1].Q<Image>() != null && slSeg[1].Q<Image>().resolvedStyle.display != DisplayStyle.None;
             foreach (var y in l) { float f = y.resolvedStyle.fontSize; if (!(f > 0)) return; en = Mathf.Max(en, y.MeasureTextSize(y.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x * taban / f); }
-            if (en <= 0) return; float boy = Mathf.Clamp(Mathf.Floor(taban * (w - 14 - (simge ? 22 : 0)) / en * 2) / 2, YAZI_MIN, taban); foreach (var y in l) if (Mathf.Abs(y.resolvedStyle.fontSize - boy) > .3f) y.style.fontSize = boy;
+            if (en <= 0) return; if (simge && en * YAZI_MIN / taban > w - 36) { simge = false; for (int i = 1; i < 4; i++) { var im = slSeg[i].Q<Image>(); if (im != null) im.style.display = DisplayStyle.None; } }
+            float boy = Mathf.Clamp(Mathf.Floor(taban * (w - 14 - (simge ? 22 : 0)) / en * 2) / 2, YAZI_MIN, taban); foreach (var y in l) if (Mathf.Abs(y.resolvedStyle.fontSize - boy) > .3f) y.style.fontSize = boy;
         }
         void SalonSekme(int i)
         {
@@ -246,10 +247,10 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             else
             {
                 if (ugsListe == null && !ugsListeYukleniyor && !ugsListeYok && !TaniSalon) UgsListeYukle();
-                var ks = new VisualElement(); ks.AddToClassList("salon-karolar"); slPanel.Add(ks);
-                ks.Add(SalonKaro(Ikonlar.SekmeKupa, new Color(.84f, .89f, 1), L.T("Sıralama"), SalonSiram(), () => { slSiraAcik = true; SalonYenile(); }));
-                ks.Add(SalonKaro(Ikonlar.Tuy, ALTIN, L.T("Sezon {0}", Sezon.Gorunen(System.DateTime.UtcNow)), L.T("{0} Tüy", Derece.SezonOdulu > 0 ? Derece.SezonOdulu : Sezon.ODUL[0]), () => { slSezonAcik = true; SalonYenile(); }));
-                var bl = Yazi(L.T("11 sayı · Ekipmanlar eşit · Kazanınca kupa ve Tüy"), 13, "salon-alt-not"); slPanel.Add(bl);
+                var ks = new VisualElement(); ks.AddToClassList("salon-karolar"); slPanel.Add(ks); bool sg = !(Dar && K <= 1.35f);   // 320 pt: iki karoda simge yazının yerini alıyordu ("Leaderboar-d")
+                ks.Add(SalonKaro(Ikonlar.SekmeKupa, new Color(.84f, .89f, 1), L.T("Sıralama"), SalonSiram(), () => { slSiraAcik = true; SalonYenile(); }, sg));
+                ks.Add(SalonKaro(Ikonlar.Tuy, ALTIN, L.T("Sezon {0}", Sezon.Gorunen(System.DateTime.UtcNow)), L.T("{0} Tüy", Derece.SezonOdulu > 0 ? Derece.SezonOdulu : Sezon.ODUL[0]), () => { slSezonAcik = true; SalonYenile(); }, sg));
+                var bl = Yazi(L.T("11 sayı · Ekipmanlar eşit · Kazanınca kupa ve Tüy"), 13, "salon-alt-not"); SatirSigdir(bl, .8f); slPanel.Add(bl);
             }
             SalonAna(L.T("Rakip bul"), SalonAraBasla);
         }
@@ -261,10 +262,10 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         }
         void SalonNot(string t) { var n = Bilgi(t); n.AddToClassList("salon-uyari"); slPanel.Add(n); }
         VisualElement SalonCubuk(float o) { var iz = new VisualElement { pickingMode = PickingMode.Ignore }; iz.AddToClassList("salon-cubuk"); var d = new VisualElement(); d.AddToClassList("salon-cubuk-dolu"); d.style.width = Length.Percent(Mathf.Clamp01(o) * 100); iz.Add(d); return iz; }
-        VisualElement SalonKaro(Texture2D ik, Color renk, string ad, string deger, System.Action a)
+        VisualElement SalonKaro(Texture2D ik, Color renk, string ad, string deger, System.Action a, bool simge = true)
         {
-            var k = new VisualElement(); k.AddToClassList("salon-karo"); k.AddToClassList("basilir"); k.Add(Ikon(ik, 20, renk)); var y = new VisualElement { pickingMode = PickingMode.Ignore }; y.AddToClassList("salon-karo-yazi"); k.Add(y);
-            y.Add(Yazi(ad, 12, "soluk")); var dg = Yazi(deger, 16, "kalin"); if (K <= 1.35f) SatirSigdir(dg, .8f); y.Add(dg); if (a != null) { k.Add(Ikon(Ikonlar.Ileri, 14, new Color(.84f, .89f, 1))); k.AddManipulator(new Clickable(() => { Tik(k); a(); })); } Erisim.Etiket(k, ad + ", " + deger, a != null ? "dugme" : "metin"); return k;
+            var k = new VisualElement(); k.AddToClassList("salon-karo"); k.AddToClassList("basilir"); if (simge) k.Add(Ikon(ik, 20, renk)); var y = new VisualElement { pickingMode = PickingMode.Ignore }; y.AddToClassList("salon-karo-yazi"); k.Add(y);
+            var bs = Yazi(ad, 12, "soluk"); SozcukSigdir(bs); y.Add(bs); var dg = Yazi(deger, 16, "kalin"); if (K <= 1.35f) SatirSigdir(dg, .8f); y.Add(dg); if (a != null) { k.Add(Ikon(Ikonlar.Ileri, 14, new Color(.84f, .89f, 1))); k.AddManipulator(new Clickable(() => { Tik(k); a(); })); } Erisim.Etiket(k, ad + ", " + deger, a != null ? "dugme" : "metin"); return k;
         }
         // Bot teklifi: ne kazanılıp ne kazanılmadığı düğmenin üstünde (GameRoot.BotBaslat)
         void SalonBot() { var k = SalonKaro(Ikonlar.Raket, ALTIN, L.T("Kupa değişmez, Tüy ve XP kazanırsın"), L.T("Botla oyna"), () => root.BotBaslat()); k.AddToClassList("salon-karo--tam"); k.Q(null, "salon-karo-yazi").style.flexDirection = FlexDirection.ColumnReverse; slPanel.Add(k); }

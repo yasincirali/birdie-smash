@@ -2183,6 +2183,10 @@
 .salon-lig-yazi { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .salon-lig-ust { flex-direction: row; align-items: center; }
 .salon-lig-ust > .kalin { flex-shrink: 1; min-width: 0; }
+.buyuk-yazi .salon-lig-ust { flex-wrap: wrap; }
+.buyuk-yazi .salon-lig-ust > .kalin { flex-shrink: 0; max-width: 100%; }
+.buyuk-yazi.kisa .salon-alt { max-height: 76%; }
+.buyuk-yazi.kisa .salon-sahne { min-height: 140px; }
 .salon-lig-ust > .salon-sayi { margin-left: 8px; flex-shrink: 0; }
 .salon-lig-ust > .soluk { margin-left: 4px; flex-shrink: 0; }
 .salon-cubuk { height: 8px; border-radius: 4px; background-color: var(--navy3); overflow: hidden; margin: 6px 0; }
