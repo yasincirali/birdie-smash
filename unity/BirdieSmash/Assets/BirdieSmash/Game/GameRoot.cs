@@ -203,6 +203,7 @@ namespace BirdieSmash.Game
         public bool Hazir() { return sfx.Hazir; }   // perde ancak vuruş sesleri hazırlanınca açılır (HTML perde o.hazir)
         // Menüdeki "Temel ders" (ve Ayarlar'daki "Hızımı ölç"): ilk açılışın vuruşları + drop, çünkü hız ölçümü yavaş ve hızlı kaydırmayı
         // birlikte ister (Core/HizOlcek). Bitince ilk maç yerine sayfaya dönülür (GameRootRehber).
+        public void NisanOlc() { hud.Perde(() => DersBaslat(new[] { Rehber.NISAN.id }, null)); }
         public void Antrenman() { hud.Perde(() => DersBaslat(Rehber.TEMEL, null)); }
         bool dersBitti;
 
@@ -259,7 +260,7 @@ namespace BirdieSmash.Game
             // Usta daveti bayrağı burada TÜKETİLİR: Günün maçı/Usta yolu/görev StartMatch'e uğramadan Secenek çağırır, bayrak sızmasın.
             bool ud = ustaDeneBu && !ogr; ustaDeneBu = false; ustaDeneMac = ud;
             // 2026-11-14: Zor daveti de yalnız rakibi Zor'a alır; oyuncunun hareket ayarı (Ayar.hareket) olduğu gibi kalır.
-            return new MatchOptions { easy = Ayar.easy, solak = Ayar.solak, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, hizK = Ayar.HizK, yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
+            return new MatchOptions { easy = Ayar.easy, solak = Ayar.solak, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, hizK = Ayar.HizK, nisanDers = Ayar.denemeNisan, yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
         }
         // Maç kurulumunun ortak kuyruğu (2026-10-26: dört mod aynı yoldan; davranış eski StartMatch'le birebir).
         [System.NonSerialized] public int ekranMekan = -1;
@@ -1201,7 +1202,7 @@ namespace BirdieSmash.Game
             if (jx.Length < n) { int m = Mathf.NextPowerOfTwo(n); jx = new float[m]; jy = new float[m]; jt = new float[m]; }
             float[] xs = jx, ys = jy, ts = jt;
             for (int i = 0; i < n; i++) { xs[i] = tr[i].x; ys[i] = tr[i].y; ts[i] = tr[i].z; }
-            Aldatma.JestOku(xs, ys, ts, n, input.p0.x, input.p0.y, input.t0, ref si); if (GecOku.Acik) { int m = IzDizi(input.tam); if (input.tam[0].z <= input.t0 + 1) GecOku.Jest(ox, oy, ot, m, ref si); } return Yonlu(si);
+            Aldatma.JestOku(xs, ys, ts, n, input.p0.x, input.p0.y, input.t0, ref si); if (GecOku.Acik) { int m = IzDizi(input.tam); if (input.tam[0].z <= input.t0 + 1) GecOku.Jest(ox, oy, ot, m, ref si); } NisanOrnekle(si); return Yonlu(si);
         }
         // Kort yönü (2026-11-22, yasin: "nereye yapıldıysa vuruş o directiona"): kaydırma ekranda, hedef kortta. Topun zemindeki
         // izdüşümünden parmak yönünde 8% ekran boyu ilerideki noktanın kort karşılığı alınır; perspektif bu yüzden hesaba girer
@@ -1211,9 +1212,10 @@ namespace BirdieSmash.Game
             var M = match; float l = Mathf.Sqrt(si.dx * si.dx + si.dy * si.dy); if (M.s == null || si.dy > -1 || l < 1) return si;
             var g = cam.WorldToScreenPoint(Kit.W(M.s.x, M.s.y, 0)); if (g.z <= 0) return si;
             float k = Screen.height * .08f / l; Vector2 c;   // ref y aşağı artar, ekran y yukarı: dy işaret değiştirir
-            if (!CourtPoint(new Vector2(g.x + si.dx * k, g.y - si.dy * k), out c)) return si;
+            float dx = si.dx, dy = si.dy; var no = NisanBu; if (no.var) NisanDondur(ref dx, ref dy, -no.b);
+            if (!CourtPoint(new Vector2(g.x + dx * k, g.y - dy * k), out c)) return si;
             float ileri = M.s.y - c.y; if (ileri < .05f) return si;
-            si.kortR = (c.x - M.s.x) / ileri; si.kortVar = true; return si;
+            si.kortR = (c.x - M.s.x) / ileri; si.kortVar = true; if (no.var && no.w > 0) NisanToptan(ref si, dx, dy, no.w); return si;
         }
         bool Curved()
         {
