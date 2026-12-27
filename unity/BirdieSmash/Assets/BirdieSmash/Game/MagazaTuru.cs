@@ -40,14 +40,7 @@ namespace BirdieSmash.Game
             foreach (var dil in MagazaDiller())
             {
                 Ayar.dil = dil; if (root.ui != null) root.ui.Kirlet();
-                yield return MgSmac(dil + "_01_smac");
-                yield return MgRalli(dil + "_02_ralli");
-                yield return MgKariyer(dil + "_03_kariyer");
-                yield return MgKarakter(dil + "_04_karakter");
-                Ayar.saha = "turnuva"; root.SahaDegisti();
-                yield return MgImza(dil + "_05_imza", KariyerVeri.Global(1, 5));
-                yield return MgSekme(dil + "_06_oyna", Sekme.Oyna);
-                yield return MgSekme(dil + "_07_atolye", Sekme.Atolye);
+                yield return MgKarakter(dil + "_04_karakter");   // GEÇİCİ çekim dalı: yalnız Dolap karesi
                 root.AnaMenu(); yield return Bekle(10);
             }
             Guvenli.test = false; Ayar.wins = wins0; Ayar.kosIpucu = kos0; Ayar.fps = fps0; Ayar.dil = d0; Ayar.saha = "salon"; root.SahaDegisti();
