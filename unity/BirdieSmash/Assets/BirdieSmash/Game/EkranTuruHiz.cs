@@ -201,7 +201,7 @@ namespace BirdieSmash.Game
             // Sızıntı: maç aç, menüye dön. İkinci turdan son tura bellek ve nesne sayısı artmamalı (uzun oturumda çökmenin ilk nedeni bellek).
             for (int d = 1; d <= 6; d++) { adim = "sizinti " + d; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(12); botAcik = false; root.AnaMenu(); yield return Bekle(6); if (d == 2 || d == 6) yield return HzBellek("tur" + d); }
             adim = "kart"; yield return HzKart(Ayar.dil); yield return HzKart("ja"); yield return HzKart("th");
-            SabitDt = 0; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; Ayar.target = tg0; Hz("olcek.son", HzOlcek(), "ms"); Hz("bellek.tepe", HzRss("VmHWM"), "MB"); Hz("hata", hzHata, "adet"); Hz("tur_suresi", Time.realtimeSinceStartup - t0, "sn"); Application.logMessageReceived -= HzGunluk; foreach (var k in pfK) if (k.Valid) k.Dispose(); rap.AppendLine("hiz_bitti"); HzYaz();
+            SabitDt = 0; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; Ayar.target = tg0; Hz("olcek.son", HzOlcek(), "ms"); foreach (var so in Sfx.Olc) Hz("sesolc." + so.Key, so.Value, so.Key.EndsWith("adet") ? "adet" : "ms"); Hz("bellek.tepe", HzRss("VmHWM"), "MB"); Hz("hata", hzHata, "adet"); Hz("tur_suresi", Time.realtimeSinceStartup - t0, "sn"); Application.logMessageReceived -= HzGunluk; foreach (var k in pfK) if (k.Valid) k.Dispose(); rap.AppendLine("hiz_bitti"); HzYaz();
         }
     }
 }
