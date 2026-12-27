@@ -72,7 +72,7 @@ namespace BirdieSmash.Game
             if (kip == "tekrar") { yield return TekrarTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: görsel sonuç kartı, anlık tekrar, patron girişi (Game/EkranTuruTekrar.cs)
             if (kip == "spin") { yield return SpinTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: üç file vuruşu maç içinden (Game/EkranTuruSpin.cs)
             if (kip == "akis" || kip == "akisek" || kip == "sahne" || kip == "sahneek") { yield return AkisTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-25: sevinç ve tekrar akışı (EkranTuruAkis.cs)
-            if (kip == "vurus" || kip == "vurussol") { yield return VurusTuru(kip == "vurussol"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-26: vuruş seçimi ve servis duruşu (Game/EkranTuruVurus.cs)
+            if (kip == "vurus" || kip == "vurussol" || kip == "vurusservis") { yield return VurusTuru(kip == "vurussol", kip == "vurusservis"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-26: vuruş seçimi ve servis duruşu (Game/EkranTuruVurus.cs)
             if (kip == "efekt" || kip == "efektsol") { yield return EfektTuru(kip == "efektsol"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-24: vuruş efektleri ağır çekim (Game/EkranTuruEfekt.cs)
             if (kip == "kolbel") { yield return KolBelTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: kol ve bel eşyaları (Game/EkranTuruSirt.cs)
             if (kip == "sapka") { yield return SapkaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23: şapkalar (Game/EkranTuruSirt.cs)
@@ -1129,11 +1129,11 @@ namespace BirdieSmash.Game
             else root.EkranBitir(false);
             float t0 = Time.realtimeSinceStartup;
             if (ad == "sonuc_galibiyet" || ad == "sonuc_tr_galibiyet")   // 2026-10-29 uçan tüyler (Hud.TuyUcus): yolda iki an
-                foreach (var an in new[] { 1.0f, 1.35f }) { while (Time.realtimeSinceStartup - t0 < an) yield return null; yield return Cek(ad + "_tuy_" + an.ToString("F2").Replace(",", ".")); }
+                foreach (var an in new[] { .8f, 1.1f }) { while (Time.realtimeSinceStartup - t0 < an) yield return null; yield return Cek(ad + "_tuy_" + an.ToString("F2").Replace(",", ".")); }
             // 2026-12-13 ödül sırası (Hud.SahneSonT): XP çubuğu Tüy bittikten sonra dolar. sonuc_galibiyet'te dolarken bir an (XP yarıda,
-            // Tüy son değerinde); sonuc_tr_galibiyet'te 1,5 sn'de dokunuşla atlama (Hud.SonucAtla): kare son hâli göstermeli.
-            if (ad == "sonuc_galibiyet") { while (Time.realtimeSinceStartup - t0 < 2.8f) yield return null; yield return Cek(ad + "_xp_2.80"); }
-            if (ad == "sonuc_tr_galibiyet" && root.HudKatman != null) { while (Time.realtimeSinceStartup - t0 < 1.5f) yield return null; root.HudKatman.SonucAtla(); yield return Bekle(3); yield return Cek(ad + "_atla"); }
+            // Tüy son değerinde); sonuc_tr_galibiyet'te 1 sn'de dokunuşla atlama (Hud.SonucAtla): kare son hâli göstermeli.
+            if (ad == "sonuc_galibiyet") { while (Time.realtimeSinceStartup - t0 < 1.65f) yield return null; yield return Cek(ad + "_xp_1.65"); }
+            if (ad == "sonuc_tr_galibiyet" && root.HudKatman != null) { while (Time.realtimeSinceStartup - t0 < 1f) yield return null; root.HudKatman.SonucAtla(); yield return Bekle(3); yield return Cek(ad + "_atla"); }
             while (Time.realtimeSinceStartup - t0 < 4.2f) yield return null;   // 3,5 → 4,2: sıralı sahne en uzun ~3,5 sn (3 yeni yıldız + seviye)
             yield return Cek(ad);
             Ayar.ilerleme = eski; Ayar.reduce = r0; Ayar.kariyerModu = km; Ayar.kariyerSecim = -1; Ayar.yazi = y0; Ayar.dil = d0;
