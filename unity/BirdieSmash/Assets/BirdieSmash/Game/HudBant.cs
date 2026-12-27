@@ -172,10 +172,10 @@ namespace BirdieSmash.Game
         // Kayıpta senin oyuncun (Konsept 03, 22 Ara: eller dizde soluklanma): kısılmış kortun önünde, kartın hemen üstünde.
         void KayipSahne(float yz, float s, float g, bool rm, float al)
         {
-            float a = rm ? al : g, ko = root.RakipZafer ? .97f : kayipPoz != null ? .84f : .5f;   // oyuncunun resmi varsa kort yalnız zemin olur (arkadaki rakiple karışmasın)
+            float a = rm ? al : Mathf.Clamp01(g / .55f), oy = rm ? al : Mathf.SmoothStep(0, 1, (g - .45f) / .55f), ko = root.RakipZafer ? .97f : kayipPoz != null ? .92f : .5f;   // oyuncunun resmi varsa önce kort kararır, sonra resim gelir (arkadaki rakiple karışmasın)
             Fill(new Rect(-W, 0, W * 3, H), new Color(A_INK.r, A_INK.g, A_INK.b, ko * a));
             if (kayipPoz == null || heroUst <= 0) return; float ust = heroUst * H + 6 * s, h = Mathf.Min(yz - ust + 22 * s, 270 * s); if (h < 110 * s) return; float w = h * Kahraman.EN / Kahraman.BOY;
-            var o = GUI.color; GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(W / 2 - w / 2, yz + 14 * s - h + (rm ? 0 : (1 - g) * 14 * s), w, h), kayipPoz, ScaleMode.ScaleToFit, true); GUI.color = o;
+            var o = GUI.color; GUI.color = new Color(1, 1, 1, oy); GUI.DrawTexture(new Rect(W / 2 - w / 2, yz + 14 * s - h + (rm ? 0 : (1 - oy) * 14 * s), w, h), kayipPoz, ScaleMode.ScaleToFit, true); GUI.color = o;
         }
 
         // ---- sahnedeki başlık ----
