@@ -1323,14 +1323,15 @@ namespace BirdieSmash.Game
         void ReadInput()
         {
             bool down, held, up; Vector2 pos;
-            if (Input.touchCount > 0)
+            if (taniParmak != null) { pos = taniParmak.yer; down = taniParmak.basti; up = taniParmak.kalkti; held = taniParmak.basili && !down && !up; }   // yalnız ekran turu (EkranTuruOkuma)
+            else if (Input.touchCount > 0)
             {
                 Touch t;
                 if (AktifDokunus(out t)) { pos = t.position; down = t.phase == TouchPhase.Began; up = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled; held = !down && !up; }
                 else { pos = Input.GetTouch(0).position; down = false; up = false; held = false; }
             }
             else { pos = Input.mousePosition; down = Input.GetMouseButtonDown(0); up = Input.GetMouseButtonUp(0); held = Input.GetMouseButton(0) && !down; }
-            float now = Time.unscaledTime * 1000; var q = RefPos(pos); var M = match;
+            float now = DokunMs; var q = RefPos(pos); var M = match;
             if (erkenT > 0)
             {
                 if (now - erkenT > (M.easy ? ERKEN_MS_KOLAY : ERKEN_MS_USTA) || M.s != erkenTop || M.s == null || M.s.dead || input.hit) erkenT = 0;
