@@ -626,6 +626,31 @@ static class BotMac
         if (I.target != 5) Fail("ilk maç 5 sayı değil");
         Console.WriteLine("antrenman: " + string.Join(" → ", adlar) + ", " + M.realClock.ToString("0") + " s; ilk maç " + I.target + " sayı " + (I.easy ? "Kolay" : "Usta"));
     }
+    // Oyun gösterim için donukken düğmeler: görevde "Bitir" (donuk topta ve gösterimden önce), derste "Geç" ve "Göster".
+    static void DonukDugme()
+    {
+        int gorev = 0, ders = 0; Action<Match, int> ilerle = (M, n) => { for (int i = 0; i < n; i++) { M.Update(1f / 60f); M.events.Clear(); } };
+        foreach (var d in Dril.Liste)
+        {
+            Func<Match> kur = () => new Match(35, new MatchOptions { easy = true, ogr = true, dril = d, target = 5 });
+            var M = kur(); for (int i = 0; i < 60 * 20 && !M.ogr.dur; i++) ilerle(M, 1); if (!M.ogr.dur) continue;   // gösterimi olmayan görev (servis, split, çeşit)
+            gorev++; ilerle(M, 30); if (!M.ogr.dur) Fail(d.id + ": gösterim kendiliğinden çözüldü");
+            M.DrilBitir(); ilerle(M, 150); if (!M.ogr.macaGec) Fail(d.id + ": gösterim donukken Bitir görevi bitirmedi");
+            M = kur(); ilerle(M, 30); if (M.ogr.dur) continue; M.DrilBitir(); ilerle(M, 150); if (!M.ogr.macaGec) Fail(d.id + ": ilk toptan önce Bitir görevi bitirmedi");
+        }
+        foreach (var v in Rehber.LISTE)
+        {
+            Func<int, Match> kur = asama => { var M = new Match(36, new MatchOptions { ogr = true, ders = new[] { v.id, "clear" } }); if (asama == 1) M.DersDokun(); for (int i = 0; i < 60 * 20 && !M.ogr.dur; i++) ilerle(M, 1); return M; };
+            for (int asama = 0; asama < 2; asama++)
+            {
+                var M = kur(asama); if (!M.ogr.dur) continue; ders++;
+                M.DersGec(); ilerle(M, 1); if (M.ogr.i != 1 || M.ogr.dur) Fail(v.id + ": donukken Geç sonraki vuruşa geçmedi (basamak " + asama + ")");
+                M = kur(asama); M.DersIzle(); ilerle(M, 1); if (M.ogr.i != 0 || M.ogr.asama != 0 || M.ogr.dur) Fail(v.id + ": donukken Göster baştan göstermedi (basamak " + asama + ")");
+            }
+        }
+        if (gorev < 5 || ders < 40) Fail("donuk düğme denetimi az örnek gördü: " + gorev + " görev, " + ders + " ders");
+        Console.WriteLine("Donukken düğmeler: " + gorev + " görevde Bitir, " + ders + " ders anında Geç ve Göster çalışıyor");
+    }
     // Dersi gösterileni aynen taklit eden bir oyuncuyla oynar. Dönen: vuruş vuruş ne çıktığı.
     static string DersOyna(Match M, bool sesli = false)
     {
@@ -1199,6 +1224,7 @@ static class BotMac
         // "Görevi bitir": o ana kadarki isabetle biter
         var B = new Match(32, new MatchOptions { easy = true, ogr = true, dril = D, target = 5 }); for (int i = 0; i < 120; i++) { B.Update(1f / 60f); B.events.Clear(); }
         B.DrilBitir(); for (int i = 0; i < 300 && !B.ogr.bitti; i++) { B.Update(1f / 60f); B.events.Clear(); } if (!B.ogr.bitti) Fail("görevi bitir çalışmadı");
+        DonukDugme();
         // kayıt ve ödül
         var p = new Ilerleme();
         if (p.DrilKaydet("derin", 2) != 2 || p.DrilKaydet("derin", 1) != 0 || p.DrilYildiz("derin") != 2 || p.DrilKaydet("derin", 3) != 1 || p.AntrenmanYildiz != 3) Fail("görev yıldızı en iyi sonuç olmalı, geri alınmamalı");

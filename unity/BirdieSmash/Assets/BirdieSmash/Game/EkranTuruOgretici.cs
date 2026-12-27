@@ -3,6 +3,7 @@
 //   ekran/kisa-ogretici-boy1-*, boy2 : on üç boy ikiye bölünür; sayfa (üst, liste, dip), Antrenman, dersin dört anı, maç içi koç; 320 ve 402'de ×2 yazı.
 //   ekran/kisa-ogretici-dil-*   : dokuz dil, 320×568 ve 402×874.
 //   ekran/kisa-ogretici-hep-*   : 35 vuruşun her biri sayfada, parmak topun üstündeyken; sonra solak oyuncuyla altısı.
+//   ekran/kisa-ogretici-dugme-* : gösterim donukken düğmeler: görevde Bitir, derste duraklat, Göster, Geç ve Bitir (402×874; birkaç kare).
 // Menü karelerinde TasmaDenetimi satırı rapora yazılır; sonda "ogretici özet · N kare · M sorun".
 using System.Collections;
 using System.IO;
@@ -22,6 +23,7 @@ namespace BirdieSmash.Game
             Guvenli.sol = Guvenli.sag = 0; SabitDt = HudDt = Time.captureDeltaTime = 1f / 30;
             if (kip == "ogretici-video") yield return OgVideo(ui);
             else if (kip == "ogretici-hep") yield return OgHep(ui);
+            else if (kip == "ogretici-dugme") yield return OgDugme();
             else if (kip == "ogretici-dil") { foreach (int i in new[] { 0, 5 }) { yield return OgBoy(i); foreach (var d in L.DILLER) { Ayar.dil = d; ui.Kirlet(); yield return Bekle(4); yield return OgSet(ui, "od_" + RB_AD[i] + "_" + d + "_", false, false); } } Ayar.dil = "tr"; }
             else for (int i = 0; i < RB_AD.Length; i++)
                 {
@@ -68,6 +70,23 @@ namespace BirdieSmash.Game
         {
             yield return OgBoy(5); foreach (var v in Rehber.LISTE) { root.ui.RehberAc(v.id, null); yield return OgParmak(); yield return OgSayfa(ui, "oh_" + v.grup + "_" + v.id); if (v.id == "h_arkadan" || v.id == "rth" || v.id == "bh_smac") for (int f = 0; f < 10; f++) { yield return Bekle(2); yield return Cek("oh_ag_" + v.id + "_" + f); } }
             Ayar.solak = true; root.GorunumDegisti(); root.AnaMenu(); foreach (var id in new[] { "slice", "capraz_drop", "smac", "bh_clear", "h_cevirme", "h_arkadan" }) { ui.RehberAc(id, null); root.SahneKapat(); yield return OgParmak(); yield return OgSayfa(ui, "oh_solak_" + id); } Ayar.solak = false; root.GorunumDegisti();
+        }
+        void OgBak(string ad, bool iyi) { rap.AppendLine("düğme " + ad + (iyi ? " · çalıştı" : " · çalışmadı SORUN")); if (!iyi) ogSorun++; }
+        IEnumerator OgBekle(int kare, System.Func<bool> oldu) { for (int i = 0; i < kare && !oldu(); i++) yield return null; }
+        // Düğmelerin çağırdığı yolun kendisi (Hud: root.OgrGec, M.DersGec, M.DersIzle, root.Duraklat); süreler oyun karesiyle (30 kare/sn).
+        IEnumerator OgDugme()
+        {
+            yield return OgBoy(5); foreach (var id in new[] { "drop", "duz_smac", "file_dibi" })
+            {
+                root.DrilBaslat(id); root.geriT = 0; var G = root.match; yield return OgBekle(600, () => G.ogr.dur); yield return Bekle(20); yield return Cek("ob_donuk_" + id); ogKare++; OgBak(id + ": gösterim dondu", G.ogr.dur);
+                root.OgrGec(); yield return OgBekle(120, () => root.ekran == Ekran.Bitti); OgBak(id + ": donukken Bitir", root.ekran == Ekran.Bitti); yield return Bekle(20); yield return Cek("ob_bitti_" + id); ogKare++; root.AnaMenu(); yield return Bekle(3);
+                root.DrilBaslat(id); root.geriT = 0; yield return Bekle(20); root.OgrGec(); yield return OgBekle(120, () => root.ekran == Ekran.Bitti); OgBak(id + ": ilk toptan önce Bitir", root.ekran == Ekran.Bitti); root.AnaMenu(); yield return Bekle(3);
+            }
+            root.DersBaslat(new[] { "smac", "drop" }, "arka"); root.geriT = 0; var M = root.match; M.DersDokun(); yield return OgBekle(600, () => M.ogr.dur); OgBak("ders: top durdu", M.ogr.dur && M.ogr.asama == 1);
+            root.Duraklat(); yield return Bekle(5); yield return Cek("ob_ders_duraklat"); ogKare++; bool durdu = root.paused; root.Devam(); yield return Bekle(5); OgBak("ders: donukken duraklat ve devam", durdu && !root.paused && M.ogr.dur);
+            M.DersIzle(); yield return Bekle(3); OgBak("ders: donukken Göster", M.ogr.i == 0 && M.ogr.asama == 0 && !M.ogr.dur);
+            M.DersDokun(); yield return OgBekle(600, () => M.ogr.dur); M.DersGec(); yield return Bekle(3); OgBak("ders: donukken Geç", M.ogr.i == 1 && !M.ogr.dur);
+            M.DersDokun(); yield return OgBekle(600, () => M.ogr.dur); OgBak("ders: son vuruşta top durdu", M.ogr.dur); root.OgrGec(); yield return OgBekle(120, () => root.ekran == Ekran.Menu); OgBak("ders: donukken Bitir", root.ekran == Ekran.Menu); yield return Bekle(20); yield return Cek("ob_ders_bitti"); ogKare++;
         }
         IEnumerator OgKare(string ad)
         {
