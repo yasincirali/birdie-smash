@@ -31,7 +31,8 @@ namespace BirdieSmash.Core
         // geriye). Match.AyakIsi yazar, PlayerView uygular; kural okumaz. donSektor: 0 öne, 1 sağ/geri-sağ, −1 sol/geri-sol.
         // donusAyak: leğen ve bacakların yaw'ı (ayak işi klibi bu çerçevede seçilir); hazırlıkta gövde fileye dönerken bacaklar
         // gidişte kalır, fark (en çok DON_KALCA) PlayerView'da leğene verilip omurgada geri alınır.
-        public float donus, donusAyak, servisDon; public int donSektor;   // servisDon: servis duruşunda çapraz kutuya dönük açı (°, + = raket tarafı; Match.ServisDonusu)
+        public float donus, donusAyak, servisHedef; public bool servisKarsila; public int donSektor;   // servisHedef: serviste bakılacak yer (servisçide çapraz kutu, karşılayanda servisçi; °, + = raket tarafı; Match.ServisDonusu)
+        public float servisDon { get { return VurusSecim.ServisDon(servisHedef, servisKarsila ? null : svClip); } }   // figürün döneceği açı: klibin kendi dönüklüğü düşülür
         // Raket eli (2026-12-24, yasin: "raket elini seçebilmeli sağlak mı solak mı"): 1 sağlak, −1 solak. Yan hesaplar (forehand/
         // backhand tarafı, round-the-head, gövde dönüşü, yan adım) raket tarafına göredir: Match.YanK. Klip adları raket tarafından
         // okunur (chasse_r = raket tarafına), PlayerView solakta pozu aynalar. Erişim, hız, süre ve isabet iki elde aynıdır.
@@ -1609,7 +1610,7 @@ namespace BirdieSmash.Core
             for (int oi = 0; oi < 2; oi++) { var o = oi == 0 ? me : op; if (o.svAnim != null) { o.svAnim.t += d; if (o.svAnim.t >= o.svAnim.d) { o.svAnim = null; var f = svPending; svPending = null; if (f != null) f(); } } }   // ayırmasız (yukarıdaki not)
             if (wait > 0) { wait -= d; if (wait <= 0 && server == "op" && s == null && !between && svPending == null) { wait = 0; if (uzak == null) OpServe(); } }
             if (uzak != null) { UzakTick(d); if (UzakServisSaati(dt)) return; }
-            if (s != null) { if (me.sw <= 0) me.servisDon = 0; if (op.sw <= 0) op.servisDon = 0; }   // servis çıktı: gövde fileye döner
+            if (s != null) { if (me.sw <= 0) me.servisHedef = 0; if (op.sw <= 0) op.servisHedef = 0; }   // servis çıktı: gövde fileye döner
             RunMe(d); Prep(me, "me", dt); Prep(op, "op", dt);
             if (s == null) return;
             if (s.dead) { s.yerT += d; return; }   // yerdeki top: sekme + devrilme süresi (Shuttle.YerPoz)

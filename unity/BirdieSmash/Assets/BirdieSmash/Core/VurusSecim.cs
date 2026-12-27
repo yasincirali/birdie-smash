@@ -37,6 +37,16 @@ namespace BirdieSmash.Core
             return yan < ALCAK_YAN + h ? "back" : "fore";
         }
 
+        // Servis klipleri gövdeyi zaten bir yana çevirir (temasta göğüs ile kalçanın ortası, °, + = raket tarafı; ölçü): backhand servis
+        // boştaki omuza 14,5°, forehand servis dik. Dönüş bunun üstüne binince sağ kutuda göğüs 19° yerine 43° çaprazdaydı (2026-12-27, yasin:
+        // "Çift sayılarda sağdan kullanılan serviste çok çapraz duruyor"). Figür, klip dahil toplamı hedefe bakacak kadar döner.
+        public const float SERVIS_BH = -14.5f, SERVIS_FH = 2f, SERVIS_DON_MAX = 25f;   // MAX: sonsuz rallide oyuncular yerinde kalır, açı yana kaçabilir
+        public static float ServisDon(float hedef, string klip)
+        {
+            if (hedef == 0) return 0; float d = hedef - (klip == null ? 0 : klip == "serve_bh" || klip == "serve_flick" ? SERVIS_BH : SERVIS_FH);
+            return Math.Max(-SERVIS_DON_MAX, Math.Min(SERVIS_DON_MAX, d));
+        }
+
         public static string Aile(string klip)
         {
             if (klip == null || !Match.CLIP_HIT.ContainsKey(klip) || klip.StartsWith("serve")) return null;
@@ -71,13 +81,12 @@ namespace BirdieSmash.Core
 
         // Servis duruşu (yasin: "hangi sahaya atması gerekiyorsa ona uygun bir duruşta durmalı"): servis çaprazdaki kutuya atılır; servisçi
         // ayakları, kalçası ve omuzlarıyla o kutunun ortasına, karşılayan da servisçiye döner. Eskiden iki kutuda da dümdüz fileye
-        // bakıyorlardı. Açı geometriden (~26°); yalnız görünüm, servis yeri ve topun çıkışı aynı.
+        // bakıyorlardı. Açı düz geometriden (~19°); yalnız görünüm, servis yeri ve topun çıkışı aynı.
         void ServisDonusu(string sv, float[] rb, float[] sb)
         {
             var a = sv == "me" ? me : op; var k = sv == "me" ? op : me; float ry = sv == "me" ? Court.NET - 4.3f : Court.NET + 4.3f;   // kutunun ortası (servis çizgisi ile dip arası)
-            a.servisDon = Aci(a, sv, (rb[0] + rb[1]) / 2, ry); k.servisDon = Aci(k, sv == "me" ? "op" : "me", a.x, a.y);
+            a.servisHedef = Aci(a, sv, (rb[0] + rb[1]) / 2, ry); k.servisHedef = Aci(k, sv == "me" ? "op" : "me", a.x, a.y); a.servisKarsila = false; k.servisKarsila = true;
         }
-        const float SERVIS_DON_K = 1.35f, SERVIS_DON_MAX = 32f;   // K: maç kamerası tepeden baktığından düz geometri (~19°) zor okunuyordu (r1175), gerçekte de servisçi kutudan biraz fazla döner; MAX: sonsuz rallide oyuncular yerinde kalır, açı yana kaçabilir
-        static float Aci(Athlete o, string who, float x, float y) { return Clamp(SERVIS_DON_K * (float)(Math.Atan2((x - o.x) * YanK(o, who), Math.Abs(y - o.y)) * 180 / Math.PI), -SERVIS_DON_MAX, SERVIS_DON_MAX); }
+        static float Aci(Athlete o, string who, float x, float y) { return (float)(Math.Atan2((x - o.x) * YanK(o, who), Math.Abs(y - o.y)) * 180 / Math.PI); }
     }
 }
