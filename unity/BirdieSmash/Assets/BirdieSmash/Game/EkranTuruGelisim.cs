@@ -41,6 +41,14 @@ namespace BirdieSmash.Game
             GtGonder(p, TouchPhase.Ended, yer, fare); yield return null; yield return null;
         }
         string GtUst(VisualElement e) { var p = e.panel; if (p == null) return "panelde değil"; var u = p.Pick(e.worldBound.center); string s = ""; for (var v = u; v != null && s.Length < 160; v = v.hierarchy.parent) s += (s == "" ? "" : " < ") + (string.IsNullOrEmpty(v.name) ? string.Join(".", v.GetClasses()) : v.name); return s; }
+        // Düğmeye gelen olaylar: basılamayan düğmede dokunuşu neyin kestiği görünsün.
+        readonly List<string> gtOlay = new List<string>(); readonly HashSet<VisualElement> gtDinlenen = new HashSet<VisualElement>();
+        void GtDinle(VisualElement b)
+        {
+            gtOlay.Clear(); if (!gtDinlenen.Add(b)) return;
+            b.RegisterCallback<PointerDownEvent>(e => gtOlay.Add("indi")); b.RegisterCallback<PointerUpEvent>(e => gtOlay.Add("kalktı")); b.RegisterCallback<PointerLeaveEvent>(e => gtOlay.Add("ayrıldı")); b.RegisterCallback<PointerEnterEvent>(e => gtOlay.Add("girdi"));
+            b.RegisterCallback<PointerCancelEvent>(e => gtOlay.Add("iptal")); b.RegisterCallback<PointerCaptureOutEvent>(e => gtOlay.Add("tutuş_bitti")); b.RegisterCallback<DetachFromPanelEvent>(e => gtOlay.Add("söküldü"));
+        }
         // Sınıfla bulunan görünür öğeye dokunur.
         IEnumerator GtDokun(string cls, System.Action<bool> sonuc)
         {
@@ -58,10 +66,10 @@ namespace BirdieSmash.Game
                 var b = u.GelTaniDugme(d, arti); int once = Ayar.gelisim[d]; string et = ad + (fare ? " fare " : " parmak ") + Gelisim.AD[d] + (arti ? " +" : " −");
                 if (b == null) { gtHata++; rap.AppendLine("gelisim " + et + " · DÜĞME YOK"); continue; }
                 var sv = b.GetFirstAncestorOfType<ScrollView>(); if (sv != null) { sv.ScrollTo(b); yield return Bekle(3); }
-                string ust = GtUst(b); bool pasif = b.ClassListContains("gel-dugme--pasif"); var tutan = b.panel != null ? b.panel.GetCapturingElement(PointerId.touchPointerIdBase) as VisualElement : null; gtBasilan++;
+                string ust = GtUst(b); bool pasif = b.ClassListContains("gel-dugme--pasif"); var tutan = b.panel != null ? b.panel.GetCapturingElement(PointerId.touchPointerIdBase) as VisualElement : null; gtBasilan++; GtDinle(b);
                 yield return GtBas(b.panel, b.worldBound.center, .09f, fare);
                 int n = Ayar.gelisim[d]; if (u.GelTaniSayfa != s0) { yenilenen++; s0 = u.GelTaniSayfa; }
-                if (n != once + (arti ? 1 : -1)) { gtHata++; rap.AppendLine("gelisim " + et + " · OLMADI " + once + " → " + n + (pasif ? " · pasif" : "") + " · boş " + Ayar.GelisimBos + " · üstte " + ust + " · tutan " + (tutan != null ? string.Join(".", tutan.GetClasses()) : "-") + " · katman " + u.GelTaniKat()); }
+                if (n != once + (arti ? 1 : -1)) { gtHata++; rap.AppendLine("gelisim " + et + " · OLMADI " + once + " → " + n + (pasif ? " · pasif" : "") + " · boş " + Ayar.GelisimBos + " · üstte " + ust + " · tutan " + (tutan != null ? string.Join(".", tutan.GetClasses()) : "-") + " · olaylar " + string.Join(" ", gtOlay) + " · katman " + u.GelTaniKat()); }
             }
             // Basılı tutma: birden çok puan verir ve geri alır.
             { int d = Gelisim.GUC, once = Ayar.gelisim[d], bek = Mathf.Min(3, Mathf.Min(Ayar.GelisimBos, Gelisim.TAVAN - once)); var b = u.GelTaniDugme(d, true); b.GetFirstAncestorOfType<ScrollView>().ScrollTo(b); yield return Bekle(3); yield return GtBas(b.panel, b.worldBound.center, 1.3f, fare); int n = Ayar.gelisim[d]; if (n < once + bek) { gtHata++; rap.AppendLine("gelisim " + ad + " basılı tutma + · OLMADI " + once + " → " + n); }
@@ -74,9 +82,10 @@ namespace BirdieSmash.Game
         {
             for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null; Application.logMessageReceived += HzGunluk;
             var u = root.ui; Ayar.antrenman = true; Ayar.wins = 5; Ayar.dil = "tr"; Ayar.reduceSecim = false; Ayar.SistemOku(); botAcik = false; root.AnaMenu(); u.Kirlet(); yield return Bekle(60);
-            foreach (int sv in new[] { 3, 28 }) foreach (var yol in new[] { "profil", "oyna", "seviye_ani", "ani_tamam_oyna", "erken_oyna", "durgun_oyna" }) foreach (bool fare in new[] { false, true })
+            foreach (int sv in new[] { 3, 28 }) foreach (var yol in new[] { "profil", "oyna", "seviye_ani", "ani_tamam_oyna", "erken_oyna", "durgun_oyna" }) foreach (int kipi in new[] { 0, 1, 2 })
             {
-                string ad = "sv" + sv + " " + yol; int xp = 5; for (int l = 1; l < sv; l++) xp += Gear.SvEsik(l);
+                bool fare = kipi == 1, kar = kipi == 2; u.KarDene(kar);   // 2: yılbaşı karı (20 Aralık – 7 Ocak, yalnız Oyna'da her karede kayar)
+                string ad = "sv" + sv + " " + yol + (kar ? " kar" : ""); int xp = 5; for (int l = 1; l < sv; l++) xp += Gear.SvEsik(l);
                 // Bir önceki seviyede maça girer, maçta seviye atlar, menüye oyuncunun yolundan döner.
                 u.TekTikTemizle(); Ayar.gear.eko.xp = xp - 10; Ayar.gelisim = new int[Gelisim.DAL]; if (sv > 20) { Ayar.gelisim[Gelisim.GUC] = 6; Ayar.gelisim[Gelisim.CABUK] = 5; }
                 UiKok.OdulAnlariKapali = false; UiKok.GelTaniGorulen(Ayar.gear.Seviye()); root.StartMatch(false, false, false); yield return Bekle(20); for (int i = 0; i < 600 && root.HudKatman.PerdeVar; i++) yield return null;
@@ -101,7 +110,7 @@ namespace BirdieSmash.Game
                 yield return new WaitForSecondsRealtime(yol == "durgun_oyna" ? 4 : .5f); if (!fare) yield return Cek("gl_" + ad.Replace(' ', '_') + "_sayfa");
                 yield return GtDene(ad, fare); u.Geri(); yield return Bekle(5); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             }
-            UiKok.OdulAnlariKapali = true; Application.logMessageReceived -= HzGunluk;
+            UiKok.OdulAnlariKapali = true; u.KarDene(false); Application.logMessageReceived -= HzGunluk;
             rap.AppendLine("gelisim_sonuc " + (gtHata == 0 && gtBasilan > 0 ? "GEÇTİ" : "GEÇMEDİ") + " · basılan " + gtBasilan + " · hata " + gtHata + " · yerleşim döngüsü " + hzDongu + " · günlük hatası " + hzHata);
         }
     }
