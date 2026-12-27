@@ -70,6 +70,8 @@ namespace BirdieSmash.Core
 
         bool OgrDurdur(float dt)
         {
+            // Bitiş sayacı OgrTick'te, oyun saatinde akar: bitirilen görevde gösterim ne sürer ne başlar, yoksa "Bitir" donuk topta takılırdı (2026-12-27).
+            if (ogr.bitisT > 0 || ogr.bitti) { ogr.dur = false; return false; }
             var a = OgrA(); if (a == null) return false; if (a.v != null) return DersDurdur(dt); if (ogr.dur) return true;
             // 2026-10-30: s/ogr.top denetimi bir birleştirmede yorumun içinde kalmıştı (1afe7e2a); geri alındı.
             if (a.servis != null || a.bilgi != null || a.drill) return false; if (s == null || s.dead || s.from != "op" || ogr.top == s) return false;
