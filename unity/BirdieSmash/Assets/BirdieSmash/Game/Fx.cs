@@ -104,7 +104,7 @@ namespace BirdieSmash.Game
         // Vuruş penceresi (Hud.Halo'dan taşındı, 2026-12-26; kural ve boy aynı: Match.ReachInfo, GameRoot.HitR). hitR: vuruş yarıçapı, metre.
         void Pencere(Match M, bool oyun, float hitR)
         {
-            Reach I = default(Reach); bool on = oyun && hitR > 0 && M != null && M.s != null && M.ReachInfo(out I); if (!on) { kume.Pencere(false, 0, 0, 0, 0, 0, 0); return; }
+            Reach I = default(Reach); bool on = oyun && hitR > 0 && M != null && M.s != null && (M.DersV == null || M.ogr.asama == 2) && M.ReachInfo(out I); if (!on) { kume.Pencere(false, 0, 0, 0, 0, 0, 0); return; }
             Hazir(); var w = Kit.W(M.s.x, M.s.y, M.s.z); kume.Pencere(true, w.x, w.y, w.z, hitR, I.kill ? 2 : I.lunge || I.uzan ? 1 : 0, Mathf.Sin(Time.unscaledTime * 1000 / 60));
         }
         public void Tick(Match M, float dt, bool oyun, Vector3 ben, Vector3 rakip, float hitR = 0)
