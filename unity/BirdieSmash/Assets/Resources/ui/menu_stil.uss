@@ -2126,3 +2126,5 @@
 .liste-grup > .rehber-satir { padding-left: 24px; background-color: rgba(9, 31, 74, 0.28); }
 .liste-grup > .rehber-satir--secili { background-color: rgba(201, 238, 75, 0.14); }
 .liste-grup > .rehber-grup > .ikon { margin-left: 8px; }
+/* Büyük yazıda açık bölümün dönen oku satırın kenarına değmesin (r1274). */
+.buyuk-yazi .liste-grup > .rehber-grup { padding-right: 16px; }
