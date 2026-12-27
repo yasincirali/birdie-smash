@@ -224,7 +224,7 @@ namespace BirdieSmash.Game
         string dkAd, dkNasil, dkDil, dkBolum, dkSon, dkIpucu; Vurus dkV; int dkNo = -1, dkI = -1; float dkT = -9; bool dkOk; float dkSp = -1, dkIzHiz; Rehber.Iz dkIz;
         float DersKart(Match M, float y)
         {
-            DersYuzey(); y = top + BH + 6 * u; var o = M.ogr; var v = M.DersV; float w = ColW, x = ColX, pay = 16 * u, iw = w - 2 * pay, simdi = DersSaat;
+            DersYuzey(); y = top + BH + 8 * u; var o = M.ogr; var v = M.DersV; float w = ColW, x = ColX, pay = 16 * u, iw = w - 2 * pay, simdi = DersSaat;
             if (dkM != M) { dkM = M; dkV = null; dkOk = false; dkT = dkBitT = dkMesajT = -9; }   // yeni ders: eski dersin sonucu ve sözü kalmasın
             if (dkV != v || dkDil != L.Dil || dkI != o.i)
             {
@@ -233,8 +233,8 @@ namespace BirdieSmash.Game
             }
             if (dkNo != M.dersNo) { dkNo = M.dersNo; if (M.dersSonuc != null && o.asama > 0) { dkT = simdi; dkOk = M.dersTuttu; dkSp = M.dersSonuc.tap || M.dersSonuc.tip == "block" ? -1 : M.dersSonuc.sp; dkSon = (dkOk ? "✓ " : "✗ ") + L.T(dkOk ? v.ad : Rehber.Cikan(M.dersSonuc)); dkIpucu = M.dersIpucu != null ? L.T(M.dersIpucu) : null; } }
             bool sonuc = o.asama > 0 && simdi - dkT < 2.6f, bit = !sonuc && o.asama == 0 && simdi - dkBitT < 1.5f;
-            var bs = Stil(leftB, Mathf.RoundToInt(19 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(14 * fu)), TextAnchor.UpperLeft); var cs = Stil(left, Mathf.RoundToInt(12 * fu));
-            string ikinci = bit ? L.T("Öğrendin") : simdi - dkMesajT < 2.4f ? dkMesaj : sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; float b = Mathf.Max(1, fu / u), h1 = 26 * u * b, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 22 * u * b : 0, h = 8 * u + h1 + h2 + hb + 9 * u;
+            var bs = Stil(leftB, Mathf.RoundToInt(17 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(15 * fu)), TextAnchor.UpperLeft); var cs = Stil(left, Mathf.RoundToInt(13 * fu));
+            string ikinci = bit ? L.T("Öğrendin") : simdi - dkMesajT < 2.4f ? dkMesaj : sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; float b = Mathf.Max(1, fu / u), h1 = 26 * u * b, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 22 * u * b : 0, h = 8 * u + h1 + h2 + hb + 8 * u;
             var r = new Rect(x, y, w, h); Boya(r, dersKutu, Color.white); blocks.Add(r);
             float yy = y + 8 * u; string sag = dkBolum; float sw = sag != null ? cs.CalcSize(Ic(sag)).x + 2 : 0; if (sag != null && sw > iw * .5f - 8 * u || sag != null && bs.CalcSize(Ic(dkAd)).x > iw - sw - 10 * u) { sag = dkSayi; sw = cs.CalcSize(Ic(sag)).x + 2; }
             if (bit) SimgeliYaz(new Rect(x + pay, yy, iw, h1), dkBit, Sigdir(bs, dkBit, iw - 26 * u), DERS_LIMON);
@@ -242,7 +242,7 @@ namespace BirdieSmash.Game
             else
             {
                 Etk(new Rect(x + pay, yy, iw - sw - 8 * u, h1), dkAd, Sigdir(bs, dkAd, iw - sw - 10 * u));
-                if (sag != null) { GUI.color = DERS_SOLUK; Etk(new Rect(x + w - pay - sw, yy + 6 * u * b, sw, h1), sag, cs); GUI.color = Color.white; }
+                if (sag != null) { GUI.color = DERS_SOLUK; Etk(new Rect(x + w - pay - sw, yy + 4 * u * b, sw, h1), sag, cs); GUI.color = Color.white; }
             }
             yy += h1; GUI.Label(new Rect(x + pay, yy, iw, h2), ikinci, ys); yy += h2;
             if (hb > 0) DersHiz(M, v, x + pay, yy + 4 * u, iw, hb - 4 * u, sonuc);
@@ -265,7 +265,7 @@ namespace BirdieSmash.Game
         void HizRay(float a, float b, float[] sinir, float igne, float bx, float y, float bw, float sh)
         {
             // Hedefin adı rayın sağında: üç ad ayrı satır tutmasın, kart kısa kalsın ve rakibin başı görünsün. Yer en uzun ada göre, ders içinde kıpırdamaz.
-            float h = 8 * u, mx = Match.OGR_MAX; b = Mathf.Min(b, mx); var st = Stil(leftB, Mathf.RoundToInt(12 * fu)); if (hizDil != L.Dil || hizFu != fu) { hizDil = L.Dil; hizFu = fu; hizW = 0; foreach (var s in HIZ_AD) hizW = Mathf.Max(hizW, st.CalcSize(Ic(L.T(s))).x + 2); }
+            float h = 8 * u, mx = Match.OGR_MAX; b = Mathf.Min(b, mx); var st = Stil(leftB, Mathf.RoundToInt(13 * fu)); if (hizDil != L.Dil || hizFu != fu) { hizDil = L.Dil; hizFu = fu; hizW = 0; foreach (var s in HIZ_AD) hizW = Mathf.Max(hizW, st.CalcSize(Ic(L.T(s))).x + 2); }
             float lw = Mathf.Min(hizW, bw * .4f), tam = bw; bw -= lw + 12 * u; float hd = (a + b) / 2; int no = 0; while (no < sinir.Length && hd > sinir[no]) no++; string ad = L.T(HIZ_AD[sinir.Length == 1 && no == 1 ? 2 : no]);
             float ly = st.CalcSize(Ic(ad)).y; GUI.color = DERS_LIMON; Etk(new Rect(bx + tam - lw, y + (sh - ly) / 2, lw, ly), ad, Sigdir(st, ad, lw)); GUI.color = Color.white; y += (sh - h) / 2;
             Boya(new Rect(bx, y, bw, h), dersBant, new Color(1, 1, 1, .18f)); float a0 = bx + bw * a / mx, a1 = bx + bw * b / mx; Boya(new Rect(a0, y, a1 - a0, h), dersBant, DERS_LIMON);

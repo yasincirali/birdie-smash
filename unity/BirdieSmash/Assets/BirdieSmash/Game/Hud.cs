@@ -1258,10 +1258,10 @@ namespace BirdieSmash.Game
             }
             float t = DersSaat - vkT; if (t > 3.5f) return;
             float a = Ayar.reduce ? 1 : Mathf.Clamp01(Mathf.Min(t / .15f, (3.5f - t) / .4f));
-            float w = rx - lx, iw = w - 32 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var s2 = Sigdir(Stil(left, Mathf.RoundToInt(12 * fu)), vk2, iw);
+            float w = rx - lx, iw = w - 32 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var s2 = Sigdir(Stil(left, Mathf.RoundToInt(13 * fu)), vk2, iw);
             float h1 = s1.CalcSize(Ic(vk1)).y, h2 = s2.CalcSize(Ic(vk2)).y, h = h1 + h2 + 16 * u; var r = new Rect(lx, alt - h, w, h);
             DersYuzey(); Boya(r, dersKutu, new Color(1, 1, 1, a));   // 2026-12-27: üstteki kartla aynı yüzey; durum ✓/✗ ve renkte
-            SimgeliYaz(new Rect(r.x + 16 * u, r.y + 7 * u, iw, h1), vk1, Sigdir(leftB, vk1, iw), o.hedef ? new Color(.788f, .933f, .294f, a) : new Color(.976f, .824f, .447f, a));   // ✓/✗ çizilmiş simge (2026-12-19)
+            SimgeliYaz(new Rect(r.x + 16 * u, r.y + 8 * u, iw, h1), vk1, Sigdir(leftB, vk1, iw), o.hedef ? new Color(.788f, .933f, .294f, a) : new Color(.976f, .824f, .447f, a));   // ✓/✗ çizilmiş simge (2026-12-19)
             GUI.color = new Color(.839f, .886f, 1, a); GUI.Label(new Rect(r.x + 16 * u, r.y + 8 * u + h1, iw, h2), vk2, s2); GUI.color = Color.white;
         }
         void Cizgi(Vector2 a, Vector2 b, float w, Color c)
@@ -1471,10 +1471,10 @@ namespace BirdieSmash.Game
         float OgrKart(Match M, float y)
         {
             var o = M.ogr; var a = M.OgrA(); if (a == null) return y; if (a.v != null) return DersKart(M, y);   // 2026-12-26 dersler: HudDers.cs
-            DersYuzey(); y = top + BH + 6 * u; float w = ColW, x = ColX, pay = 16 * u, iw = w - 2 * pay; string adimDril = a.dril != null ? a.dril.id : "";
+            DersYuzey(); y = top + BH + 8 * u; float w = ColW, x = ColX, pay = 16 * u, iw = w - 2 * pay; string adimDril = a.dril != null ? a.dril.id : "";
             if (o.i != ogrAdimI || !ReferenceEquals(adimDril, ogrAdimDril)) { ogrAdimI = o.i; ogrAdimDril = adimDril; ogrDetay = false; }
             bool kenarda = a.bilgi == null && (a.dril == Sonsuz.Tanim || a.dril == Sonsuz.SerbestTanim ? !ogrDetay : OgrGizli);
-            if (kenarda) { if (KenarBilgi(rx - BH, y)) { if (a.dril == Sonsuz.Tanim || a.dril == Sonsuz.SerbestTanim) ogrDetay = true; else OgrGizli = false; } return y + BH + 6 * u; }
+            if (kenarda) { if (KenarBilgi(rx - BH, y)) { if (a.dril == Sonsuz.Tanim || a.dril == Sonsuz.SerbestTanim) ogrDetay = true; else OgrGizli = false; } return y + BH + 8 * u; }
             OgrYazi(o, a); int? hb = M.OgrHedefBolge(a);
             // canlı okuma: parmak ekrandayken "şu an bıraksan ne çıkar", sonra 2,2 sn "Çıkan"
             string tip; float sp; root.CanliOkuma(out tip, out sp); bool canliVar = root.Parmak && (tip != null || sp > 0); string canli = null; bool ok = false; float igne = -1;
@@ -1489,19 +1489,19 @@ namespace BirdieSmash.Game
             bool ilkTop = a.dril != null || a.drill ? o.dene == 0 : o.n == 0 && o.miss == 0, tam = a.bilgi != null || ogrDetay;
             // Dar kartta satırın boyu canlı okumaya göre değişmez: parmak değince kart kıpırdamasın.
             float b = Mathf.Max(1, fu / u), h1 = Mathf.Max(26 * u * b, 32 * u), hr = hb.HasValue ? 22 * u * b : 0, dug = a.bilgi != null ? 0 : tam ? 40 * u : 40 * u + BH;
-            var bs = Stil(leftB, Mathf.RoundToInt(19 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(14 * fu)), TextAnchor.UpperLeft); var cs = SarStil(Stil(left, Mathf.RoundToInt(12 * fu)), TextAnchor.UpperLeft);
+            var bs = Stil(leftB, Mathf.RoundToInt(17 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(15 * fu)), TextAnchor.UpperLeft); var cs = SarStil(Stil(left, Mathf.RoundToInt(13 * fu)), TextAnchor.UpperLeft);   // yazı rolleri: §3 (17 · 15 · 13)
             string ad = L.T(a.bas), kisa = L.T(a.neden), met = tam ? ogrMet : ogrTek ?? (ilkTop ? ogrMet : kisa); float h2 = ys.CalcHeight(Ic(met), iw), sh = ys.lineHeight;
             float hs = tam && a.bilgi == null ? cs.CalcHeight(Ic(ogrSay), iw) + 4 * u : 0, hk = tam ? cs.CalcHeight(Ic(kisa), iw) + 4 * u : 0, hc = tam && canli != null ? sh + 4 * u : 0, hd = a.bilgi != null ? BH + 10 * u : 0;
-            float h = 8 * u + h1 + 2 * u + h2 + hs + hk + hc + hr + hd + 9 * u; var r = new Rect(x, y, w, h); Boya(r, dersKutu, Color.white); blocks.Add(r); float yy = y + 8 * u;
+            float h = 8 * u + h1 + 2 * u + h2 + hs + hk + hc + hr + hd + 8 * u; var r = new Rect(x, y, w, h); Boya(r, dersKutu, Color.white); blocks.Add(r); float yy = y + 8 * u;
             Etk(new Rect(x + pay, yy, iw - dug, h1), ad, OrtaSol(Sigdir(bs, ad, iw - dug)));
             if (tam) { if (a.bilgi == null && KartDugme(new Vector2(x + w - pay - 11 * u, yy + h1 / 2), "–", "−")) ogrDetay = false; }
             else { if (KartDugme(new Vector2(x + w - pay - 11 * u - BH, yy + h1 / 2), "?", "?")) ogrDetay = true; if (KartDugme(new Vector2(x + w - pay - 11 * u, yy + h1 / 2), "i", "i")) OgrGizli = true; }
             yy += h1 + 2 * u;
-            if (canli != null && !tam) SimgeliYaz(new Rect(x + pay, yy, iw, sh), canli, Sigdir(Stil(leftB, Mathf.RoundToInt(14 * fu)), canli, iw - 22 * u), CanliRenk(canli)); else GUI.Label(new Rect(x + pay, yy, iw, h2), met, ys);
+            if (canli != null && !tam) SimgeliYaz(new Rect(x + pay, yy, iw, sh), canli, Sigdir(Stil(leftB, Mathf.RoundToInt(15 * fu)), canli, iw - 22 * u), CanliRenk(canli)); else GUI.Label(new Rect(x + pay, yy, iw, h2), met, ys);
             yy += h2; GUI.color = DERS_SOLUK;
             if (hk > 0) { GUI.Label(new Rect(x + pay, yy + 4 * u, iw, hk), kisa, cs); yy += hk; }
             if (hs > 0) { GUI.Label(new Rect(x + pay, yy + 4 * u, iw, hs), ogrSay, cs); yy += hs; }
-            GUI.color = Color.white; if (hc > 0) { SimgeliYaz(new Rect(x + pay, yy + 4 * u, iw, sh), canli, Sigdir(Stil(leftB, Mathf.RoundToInt(14 * fu)), canli, iw - 22 * u), CanliRenk(canli)); yy += hc; }
+            GUI.color = Color.white; if (hc > 0) { SimgeliYaz(new Rect(x + pay, yy + 4 * u, iw, sh), canli, Sigdir(Stil(leftB, Mathf.RoundToInt(15 * fu)), canli, iw - 22 * u), CanliRenk(canli)); yy += hc; }
             if (hb.HasValue) { var sn = Match.OgrBolgeSinir(a); int z = hb.Value; HizRay(z == 0 ? 0 : sn[z - 1], z < sn.Length ? sn[z] : Match.OGR_MAX, sn, igne, x + pay, yy + 4 * u, iw, hr - 4 * u); yy += hr; }
             if (a.bilgi != null && Button(new Rect(x + pay, yy + 10 * u, iw, BH), "Anladım, devam", true)) M.OgrBilgiGec();
             return y + h + 8 * u;

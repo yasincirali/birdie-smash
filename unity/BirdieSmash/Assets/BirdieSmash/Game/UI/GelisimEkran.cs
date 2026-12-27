@@ -35,8 +35,8 @@ namespace BirdieSmash.Game
             // 2026-11-15 (inceleme, fikir 22:05 #5): iki varyantlı uzun paragraf her açılışta aynı kuralı tekrar ediyor, beş dal
             // kartını ilk ekranın altına itiyordu (büyük yazıda iki dal görünürdü). Tek kısa satır; Sv 1'de üst satır yeter.
             // 2026-11-27 inceleme (fikir 12:06 #4, §10.2): "en çok 10" her kartın "n/10"unu tekrar ediyordu; yeni bilgi yalnız geri alınabilmesi.
-            if (top > 0) { var ac = Yazi(L.T("Puanları istediğin an geri alabilirsin."), 12, "soluk"); ac.style.whiteSpace = WhiteSpace.Normal; ac.style.marginTop = 4; ac.style.marginBottom = 6; c.Add(ac); }
-            if (Ayar.gear.eko.esit && !Ayar.kariyerModu) { var es = Yazi(L.T("Eşit şartlar açık: gelişim bu maçlarda sayılmaz."), 12, "ipucu"); es.style.whiteSpace = WhiteSpace.Normal; es.style.marginBottom = 6; c.Add(es); }
+            if (top > 0) { var ac = Yazi(L.T("Puanları istediğin an geri alabilirsin."), 15, "soluk"); ac.style.whiteSpace = WhiteSpace.Normal; ac.style.marginTop = 4; ac.style.marginBottom = 8; c.Add(ac); }
+            if (Ayar.gear.eko.esit && !Ayar.kariyerModu) { var es = Yazi(L.T("Eşit şartlar açık: gelişim bu maçlarda sayılmaz."), 15, "ipucu"); es.style.whiteSpace = WhiteSpace.Normal; es.style.marginBottom = 8; c.Add(es); }
             if (top > 0) c.Add(GelRadarKur(p)); else gelRadar = null;
             foreach (var i in Gelisim.GORUNEN) c.Add(GelisimDal(i, p[i], bos > 0, top > 0));   // 2026-11-26: üç dal (Core/Gelisim)
         }

@@ -87,19 +87,19 @@ namespace BirdieSmash.Game
             }
             // 2026-12-14 sezon (Core/Sezon): başlıkta kalan süre; geçen sezonun sonucu bir kez, sonra bu sezonun ödülü tek satır.
             ly.Add(Yazi(L.T("Sezon {0} · {1} kaldı", BirdieSmash.Core.Sezon.Gorunen(System.DateTime.UtcNow), Derece.SezonKalan()), 12, "soluk"));
-            var ac = Bilgi(L.T("Puanına yakın biriyle 11 sayılık maç. Kazanınca kupa ve Tüy kazanırsın, kaybedince kupa gider. İlk 5 maç yerleşme.")); ac.style.marginTop = 6; lk.Add(ac);
+            var ac = Bilgi(L.T("Puanına yakın biriyle 11 sayılık maç. Kazanınca kupa ve Tüy kazanırsın, kaybedince kupa gider. İlk 5 maç yerleşme.")); ac.style.marginTop = 8; lk.Add(ac);
             // 2026-12-14 bekleyen yenilgi (Derece.YarimNot): yarıda bırakılan maçın sonucu bir kez söylenir.
             string yn = Derece.YarimNot();
-            if (yn != null) { var yb = Bilgi(yn); yb.style.marginTop = 6; lk.Add(yb); Derece.YarimNotGoruldu(); }
+            if (yn != null) { var yb = Bilgi(yn); yb.style.marginTop = 8; lk.Add(yb); Derece.YarimNotGoruldu(); }
             string snLig; int snTuy;
             if (Derece.SezonNotu(out snLig, out snTuy))
             {
                 var sn = Bilgi(snTuy > 0 ? L.T("Sezon bitti. En yüksek ligin {0} oldu: +{1} Tüy eklendi.", L.T(snLig), snTuy) : L.T("Yeni sezon başladı. Kupaların sezon sonunda azaldı, ligin tabanı korunur."));
-                sn.style.marginTop = 6; lk.Add(sn); Derece.SezonNotuGoruldu();
+                sn.style.marginTop = 8; lk.Add(sn); Derece.SezonNotuGoruldu();
             }
             else if (Derece.SezonOdulu > 0)
             {
-                var so = Bilgi(L.T("Sezon sonu ödülün şu an {0} Tüy. Daha yüksek lige çıkarsan artar.", Derece.SezonOdulu)); so.style.marginTop = 6; lk.Add(so);
+                var so = Bilgi(L.T("Sezon sonu ödülün şu an {0} Tüy. Daha yüksek lige çıkarsan artar.", Derece.SezonOdulu)); so.style.marginTop = 8; lk.Add(so);
             }
             SezonKatlaDugme(lk, UgsKur);   // 2026-12-14 reklam paketi 3: sezon ödülünü bir kez katla (ReklamYerleri.cs)
             if (UgsAg.Aktif && !UgsEsles.Araniyor) { ugsKab.Add(Bilgi(L.T("Açık bir odan var. Dereceli aramak için Oda sekmesinden iptal et."))); }
@@ -127,7 +127,7 @@ namespace BirdieSmash.Game
                 var no = Yazi("#" + sr.sira, 12, "soluk"); no.style.width = 46f; no.style.flexShrink = 0f; rw.Add(no);
                 var ad = Yazi(sr.ad + (sr.ben ? " · " + L.T("sen") : ""), 16, sr.ben ? "kalin" : null); ad.style.flexGrow = 1f; ad.style.flexShrink = 1f; ad.style.minWidth = 0f; rw.Add(ad);
                 // 2026-12-19: kupanın solunda o kupanın lig amblemi (sıralamada kimin hangi ligde olduğu tek bakışta)
-                var la = Ikon(LigAmblem.Doku(BirdieSmash.Core.Lig.LigNo(sr.kupa)), 22, Color.white); la.style.marginRight = 6; la.style.flexShrink = 0f; rw.Add(la);
+                var la = Ikon(LigAmblem.Doku(BirdieSmash.Core.Lig.LigNo(sr.kupa)), 22, Color.white); la.style.marginRight = 8; la.style.flexShrink = 0f; rw.Add(la);
                 var kp = Yazi(sr.kupa.ToString(), 16, "kalin"); kp.style.flexShrink = 0f; rw.Add(kp);
                 ugsKab.Add(rw);
             }
@@ -136,7 +136,7 @@ namespace BirdieSmash.Game
         // Bot rakip teklifi (GameRoot.BotBaslat; 2026-12-14, profil değerlendirmesi C4): neyin değişmediği düğmenin üstünde yazılı.
         void BotTeklif(string aciklama)
         {
-            var b = Bilgi(aciklama); b.style.marginTop = 10; ugsKab.Add(b);
+            var b = Bilgi(aciklama); b.style.marginTop = 8; ugsKab.Add(b);
             var d = Dugme(L.T("Botla oyna"), () => root.BotBaslat(), null, null, 14); d.style.marginTop = 4; ugsKab.Add(d);
         }
 
@@ -159,7 +159,7 @@ namespace BirdieSmash.Game
                         // Kurucu: büyük kod + paylaş + rakip bekleniyor. Katılan taraf (kod yok) yalnız "bağlanıyor…" görür.
                         string k = UgsAg.kod;
                         ok.Add(Yazi(L.T("Oda kodun"), 12, "soluk"));
-                        var kod = Yazi(string.Join(" ", k.ToCharArray()), 28, "kalin"); kod.style.unityTextAlign = TextAnchor.MiddleCenter; kod.style.marginTop = 2; ok.Add(kod);
+                        var kod = Yazi(string.Join(" ", k.ToCharArray()), 28, "kalin"); kod.style.unityTextAlign = TextAnchor.MiddleCenter; kod.style.marginTop = 4; ok.Add(kod);
                         Erisim.Etiket(kod, L.T("Oda kodun: {0}", string.Join(" ", k.ToCharArray())), "metin");
                         if (Yerel.PaylasVar)
                         {
@@ -169,7 +169,7 @@ namespace BirdieSmash.Game
                         ok.Add(Bilgi(L.T("Arkadaşın bu kodu yazınca maç başlar. Uygulamayı açık tut.")));
                     }
                     else ok.Add(BeklemeSatir(L.T("Odaya bağlanıyor…")));
-                    var ip = Dugme(L.T("Odayı kapat"), () => { Online.Kapat(); UgsKur(); }, null, null, 14); ip.style.marginTop = 6; ugsKab.Add(ip);
+                    var ip = Dugme(L.T("Odayı kapat"), () => { Online.Kapat(); UgsKur(); }, null, null, 14); ip.style.marginTop = 8; ugsKab.Add(ip);
                     return;
             }
             ugsKab.Add(Grup(L.T("Arkadaşının kodunu yaz")));
@@ -208,7 +208,7 @@ namespace BirdieSmash.Game
                                                  : L.T("Çevrimiçi oda şu an kurulamadı. Arkadaşlar sekmesinden Game Center ile çağırabilirsin.")));
             var yd = new VisualElement(); yd.AddToClassList("oda-yada"); yd.pickingMode = PickingMode.Ignore; ugsKab.Add(yd);
             { var c1 = new VisualElement(); c1.AddToClassList("oda-yada-cizgi"); yd.Add(c1); yd.Add(Yazi(L.T("ya da"), 12, "soluk")); var c2 = new VisualElement(); c2.AddToClassList("oda-yada-cizgi"); yd.Add(c2); }
-            { var oz = Bilgi(L.T("Özel maç, kupa değişmez.")); oz.style.unityTextAlign = TextAnchor.MiddleCenter; oz.style.marginTop = 6; ugsKab.Add(oz); }
+            { var oz = Bilgi(L.T("Özel maç, kupa değişmez.")); oz.style.unityTextAlign = TextAnchor.MiddleCenter; oz.style.marginTop = 8; ugsKab.Add(oz); }
         }
 
         // Sıralama sekme açılınca bir kez yüklenir; sayfa her açılışta tazeler (ArkadasAc ugsListe'yi sıfırlar).
