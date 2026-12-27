@@ -84,6 +84,7 @@ Düğme yazısı tek satır. Sığmazsa önce kısa metin aranır; kırılırsa 
 ### 6.3 Çipler ve seçim
 
 - Çip (`.cip`) ≥ 44 yükseklik, köşe 12, aralık 8. Seçili: sarı dolgu + mürekkep 2 pt kontur ve yazı + ✓ simgesi (§3: anlam yalnız renkle verilmez).
+- Dolap yuvası (`.dolap-yuva`) seçiliyken çip gibi dolu sarı, mürekkep yazı, beyaz ✓ rozeti. Sahnenin üstünde duran hiçbir seçili zemin saydam olmaz: oda açık renkli olunca yazı kayboluyordu (27 Aralık).
 - Bir sırada 2–4 çip, eşit genişlik (§2.4). 5 ve üstü ise yatay kaydırma değil, iki satır ya da alt sayfa.
 
 ### 6.4 Listeler
