@@ -1224,7 +1224,13 @@
 .dolap.dolap--tam .dolap-yuvalar, .buyuk-yazi .dolap .dolap-yuvalar, .kisa .dolap.dolap--yuva8 .dolap-yuvalar, .vitrin-alan--genis .dolap-yuvalar { display: none; }
 .dolap-yuva { width: 64px; min-height: 48px; padding: 4px; margin: 4px 0; border-radius: 16px; align-items: center; justify-content: center; background-color: rgba(23, 63, 152, 0.88); }   /* kontur ve kalın alt kenar ortak .dugme'den (Stadyum Pop: her basılan) */
 .dolap-yuva:active { background-color: rgba(30, 77, 179, 0.95); }
-.dolap-yuva--secili, .dolap-yuva--secili:active { background-color: rgba(255, 201, 60, 0.22); border-color: var(--sun); border-top-color: var(--sun); border-bottom-color: var(--sun); }
+/* 2026-12-27: seçili yuva çip ve alt sekmeyle aynı dil (dolu sarı, mürekkep yazı, ✓). Saydam sarı odanın açık yerine (havlu rafı) denk gelince beyaz yazı
+   okunmuyordu. Rozet beyaz ve mürekkep çerçeveli: sarının üstünde de seçiliyor. */
+.dolap-yuva--secili, .dolap-yuva--secili:active { background-color: var(--sun); border-color: var(--sun); border-top-color: rgb(255, 224, 140); border-bottom-color: rgb(214, 150, 20); }
+.dolap-yuva--secili .dolap-yuva-yazi { color: var(--cta-ink); }
+.dolap-yuva--secili .dolap-yuva-resim { background-color: rgba(27, 35, 64, 0.16); }
+.dolap-yuva--secili .dolap-yuva-tik { width: 20px; height: 20px; border-radius: 10px; background-color: #FFFFFF; border-width: 2px; border-color: var(--cta-ink); }
+.dolap-yuva--secili .dolap-yuva-deneme { background-color: var(--cta-ink); color: var(--sun); }
 .dolap-yuva--hareket { width: auto; min-width: 64px; margin: 0; padding: 4px 12px; }
 .dolap-yuva-yazi { color: var(--tx); -unity-text-align: middle-center; white-space: normal; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
 .dolap-yuva-tik { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 9px; background-color: var(--sun); align-items: center; justify-content: center; }
