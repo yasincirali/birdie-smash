@@ -913,10 +913,10 @@ namespace BirdieSmash.Game
                     // Yalnız ızgara .12 sn opacity ile belirir (yerleşim yok, kademe yok); Hareketi azaltta solgun sınıfı hiç eklenmez (eklenirse ızgara bir kare boş kalırdı).
                     var yeni = c.Q(className: "koz-izgara"); if (yeni != null && !Ayar.reduce) { yeni.AddToClassList("koz-solgun"); yeni.schedule.Execute(() => yeni.RemoveFromClassList("koz-solgun")).StartingIn(16); }
                 };
-                var hc = Cip(L.T("Hepsi"), su == null, () => { if (su == null) return; kozSet.Remove(kat); yenile(); }); cs.Add(hc); if (su == null) csSec = hc;
+                var hc = Cip(L.T("Hepsi"), su == null, () => { if (su == null) return; kozSet.Remove(kat); yenile(); }); hc.AddToClassList("cip--serbest"); cs.Add(hc); if (su == null) csSec = hc;
                 if (senN >= 1 && senN < tum.Length)
                 {
-                    var sn = Cip(L.T("Senin") + " " + senN, su == SENIN, () => { if (su == SENIN) return; kozSet[kat] = SENIN; yenile(); }); cs.Add(sn); if (su == SENIN) csSec = sn;
+                    var sn = Cip(L.T("Senin") + " " + senN, su == SENIN, () => { if (su == SENIN) return; kozSet[kat] = SENIN; yenile(); }); sn.AddToClassList("cip--serbest"); cs.Add(sn); if (su == SENIN) csSec = sn;
                     var eb = sn.userData as ErisimBilgi; if (eb != null) eb.etiket = L.T("Senin") + ", " + L.T("{0} eşya", senN);
                 }
                 for (int si = 0; si < SET_ID.Length && setVar; si++)
@@ -925,7 +925,7 @@ namespace BirdieSmash.Game
                     // kartlarını gösterdiği için sayı gördüğün kartlarla aynıdır. Tamamlanınca ödül, rozet, süre yok (ekonomi geliştirme thread'inin).
                     string sid = SET_ID[si]; int sh = 0, ts = 0; foreach (var o in tum) if (o.koleksiyon == sid) { ts++; if (Kozmetik.Sahip(gr, kat, o.id)) sh++; }
                     if (ts == 0) continue; string ad = L.T(SET_AD[si]);
-                    var sc = Cip(ad + " " + sh + "/" + ts, su == sid, () => { if (su == sid) return; kozSet[kat] = sid; yenile(); }); cs.Add(sc); if (su == sid) csSec = sc;
+                    var sc = Cip(ad + " " + sh + "/" + ts, su == sid, () => { if (su == sid) return; kozSet[kat] = sid; yenile(); }); sc.AddToClassList("cip--serbest"); cs.Add(sc); if (su == sid) csSec = sc;
                     var eb = sc.userData as ErisimBilgi; if (eb != null) eb.etiket = ad + ", " + L.T("{0} eşyadan {1} tanesi senin", ts, sh);
                 }
                 if (csSec != null && su != null) OrtayaKaydir(csk, csSec);
