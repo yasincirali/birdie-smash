@@ -1161,7 +1161,7 @@ namespace BirdieSmash.Game
         int izNo = -1; float izT = -9; string izAd; int izSinif; Vector2 izYer;
         void Iz(Match M)
         {
-            var tr = root.ParmakIzi; bool hit = root.ParmakVurdu; float nowS = Time.unscaledTime;
+            var tr = root.ParmakIzi; bool hit = root.ParmakVurdu; float nowS = root.DokunMs / 1000;
             if (hit && M.vurusNo != izNo && tr.Count > 0)
             {
                 izNo = M.vurusNo; izT = nowS; izSinif = IzSinif(M.sonTip, M.sonSlice); var q = tr[tr.Count - 1]; izYer = new Vector2(q.x * RefK, q.y * RefK);

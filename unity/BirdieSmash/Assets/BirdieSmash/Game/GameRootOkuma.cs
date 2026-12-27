@@ -8,6 +8,10 @@ namespace BirdieSmash.Game
 {
     public partial class GameRoot
     {
+        // Ekran turunun yapay parmağı: gerçek girdi yolunun kendisi sınanır (EkranTuruOkuma). Oyunda hep null.
+        public class TaniParmak { public bool basili, basti, kalkti; public Vector2 yer; public float ms; }
+        public static TaniParmak taniParmak;
+        public float DokunMs { get { return taniParmak != null ? taniParmak.ms : Time.unscaledTime * 1000; } }
         float[] ox = new float[96], oy = new float[96], ot = new float[96]; float hamleBitti;   // tampon bir kez ayrılır, iz uzunsa büyür
         int IzDizi(List<Vector3> iz)
         {
@@ -25,7 +29,7 @@ namespace BirdieSmash.Game
             var M = match; var g = input.gec; if (!g.bekliyor && (d <= R || belirgin)) g.Basla(now, d <= R ? d : R * 1.5f, R, yan);
             if (!g.bekliyor) return; float dx, dy, sp; OkuVec(out dx, out dy, out sp);
             // bir sonraki kareye kadar geçecek oyun süresi, yarım kare payla (kare atlaması); online'da ağır çekim yok, pencereK 1'dir
-            if (g.Vur(now, far, hamleBitti, GecOku.Donuyor(ox, oy, IzDizi(input.tam)), false, M.BeklemeBiter(Mathf.Min(.05f, Time.unscaledDeltaTime) * 1.5f * M.pencereK, far >= GecOku.KIPIRTI))) GecVur(far);
+            if (g.Vur(now, far, hamleBitti, GecOku.Donuyor(ox, oy, IzDizi(input.tam)), false, M.BeklemeBiter(Mathf.Min(.05f, taniParmak != null && EkranTuru.SabitDt > 0 ? EkranTuru.SabitDt : Time.unscaledDeltaTime) * 1.5f * M.pencereK, far >= GecOku.KIPIRTI))) GecVur(far);
         }
         void GecVur(float far)
         {

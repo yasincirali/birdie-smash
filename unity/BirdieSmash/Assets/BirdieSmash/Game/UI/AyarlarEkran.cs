@@ -95,7 +95,7 @@ namespace BirdieSmash.Game
             // Kişiye göre nişan (2026-12-27, Core/Nisan): hız ölçüsünün eşi. Deneme anahtarı kapalıyken görünmez.
             if (Ayar.denemeNisan)
             {
-                bool nv = Ayar.NisanK.var; var nsA = Yazi(L.T(nv ? "Kaydırmanın yönü senin nişanına göre okunuyor" : "Altı topla nişanını ölç: top, elinle gösterdiğin yere daha iyi gitsin"), 12, "soluk"); nsA.style.marginTop = 10; c.Add(nsA);
+                bool nv = Ayar.NisanK.var; var nsA = Yazi(L.T(nv ? "Kaydırmanın yönü senin nişanına göre okunuyor" : "Altı topla nişanını ölç: top, elinle gösterdiğin yere daha iyi gitsin"), 12, "soluk"); nsA.style.marginTop = 10; c.Add(nsA); ayarNisan = nsA;
                 c.Add(Dugme(L.T(nv ? "Nişanımı yeniden ölç" : "Nişanımı ölç"), () => { gez.Kok(); Uygula(gez.sekme, false); root.NisanOlc(); }, "dugme--hayalet"));
                 if (nv) { VisualElement ns = null; ns = Dugme(L.T("Nişan ayarını sıfırla"), () => { Ayar.NisanYaz(new NisanOlcu()); nsA.text = L.T("Altı topla nişanını ölç: top, elinle gösterdiğin yere daha iyi gitsin"); ns.style.display = DisplayStyle.None; }, "dugme--hayalet"); c.Add(ns); }
             }
@@ -243,6 +243,7 @@ namespace BirdieSmash.Game
         }
         // Dil değişince Update tüm menüyü yeniden kurar (sonDil); Ayarlar sayfası açık kalır.
 
+        VisualElement ayarNisan;   // ekran turu (UiKok.AyarNisanaKaydir)
         void Antrenmana() { var once = gez.sekme; gez.Kok(); Uygula(once, false); root.Antrenman(); }
 
         static readonly string[] HIZ_ACIK = { "Kaydırma hızın Temel derste ya da ilk maçlarında ölçülür, drop ve smaç eşikleri sana göre ayarlanır", "Drop ve smaç eşikleri senin kaydırma hızına göre ayarlı",
