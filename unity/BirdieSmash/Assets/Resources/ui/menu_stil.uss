@@ -2120,7 +2120,7 @@
 /* ===== 2026-12-27 Çevrimiçi "Salon" (UI/SalonEkran.cs): üstte sahne, altta üç iş ve tek sarı eylem. Hareket yalnız opaklık, kayma, dönme, ölçek. ===== */
 .salon { flex-grow: 1; flex-shrink: 1; }
 .salon-basi { position: absolute; left: 0; right: 0; top: 0; background-color: rgba(0, 0, 0, 0); border-bottom-width: 0; }
-.salon-sahne { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 172px; }
+.salon-sahne { flex-grow: 1; flex-shrink: 0; flex-basis: 0; min-height: 200px; }
 .kisa .salon-sahne { min-height: 172px; }
 .buyuk-yazi .salon-sahne { min-height: 150px; }
 .salon-kat { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
@@ -2156,9 +2156,9 @@
 .salon-plaka--rakip .salon-plaka-arma { margin-left: 8px; }
 .salon-plaka .yazi { overflow: hidden; text-overflow: ellipsis; }
 
-.salon-alt { flex-shrink: 0; max-height: 68%; padding: 12px 16px 0 16px; background-color: var(--ust); }
-.kisa .salon-alt { max-height: 74%; padding-top: 8px; }
-.buyuk-yazi .salon-alt { max-height: 80%; }
+.salon-alt { flex-shrink: 1; min-height: 0; max-height: 68%; padding: 12px 16px 0 16px; background-color: var(--ust); }
+.kisa .salon-alt { max-height: 68%; padding-top: 8px; }
+.buyuk-yazi .salon-alt { max-height: 78%; }
 .genis .salon-alt { border-top-left-radius: 20px; border-top-right-radius: 20px; }
 .salon-kaydir { flex-grow: 0; flex-shrink: 1; }
 .salon-panel { padding: 12px 0 4px 0; }
@@ -2185,7 +2185,7 @@
 .salon-lig-ust > .kalin { flex-shrink: 1; min-width: 0; }
 .buyuk-yazi .salon-lig-ust { flex-wrap: wrap; }
 .buyuk-yazi .salon-lig-ust > .kalin { flex-shrink: 0; max-width: 100%; }
-.buyuk-yazi.kisa .salon-alt { max-height: 76%; }
+.buyuk-yazi.kisa .salon-alt { max-height: 74%; }
 .buyuk-yazi.kisa .salon-sahne { min-height: 140px; }
 .salon-lig-ust > .salon-sayi { margin-left: 8px; flex-shrink: 0; }
 .salon-lig-ust > .soluk { margin-left: 4px; flex-shrink: 0; }
@@ -2227,6 +2227,7 @@
 .salon-kiyas-ben { color: var(--lime); }
 .salon-kiyas-rakip { color: var(--coral); }
 .salon-sonuc { flex-grow: 1; flex-basis: 0; margin: 0 4px; padding: 8px; border-radius: 14px; align-items: center; background-color: var(--navy2); border-width: 1px; border-color: var(--cam-kenar); }
+.salon-sonuc > .salon-sayi { align-self: stretch; -unity-text-align: middle-center; }
 .salon-sonuc--iyi { border-color: var(--lime); }
 .salon-sonuc--iyi > .salon-sayi { color: var(--lime); }
 .salon-geri { width: 62%; align-self: center; margin: 8px 0 4px 0; }

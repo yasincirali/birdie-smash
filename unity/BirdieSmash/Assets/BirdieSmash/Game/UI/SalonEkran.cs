@@ -92,9 +92,17 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             p.generateVisualContent += ctx => SalonPlakaCiz(ctx, ben);
             arma = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; arma.AddToClassList("salon-plaka-arma"); p.Add(arma);
             var y = new VisualElement { pickingMode = PickingMode.Ignore }; y.AddToClassList("salon-plaka-yazi"); p.Add(y);
-            ad = Yazi("", 17, "kalin"); alt = Yazi("", 13, "soluk"); YaziTavan(ad, 23); YaziTavan(alt, 17); p.style.height = SL_PLAKA; foreach (var l in new[] { ad, alt }) { l.style.whiteSpace = WhiteSpace.NoWrap; l.style.unityTextAlign = ben ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight; y.Add(l); SatirSigdir(l, .6f); }
+            ad = Yazi("", 17, "kalin"); alt = Yazi("", 13, "soluk"); YaziTavan(ad, 23); YaziTavan(alt, 17); p.style.height = SL_PLAKA; foreach (var l in new[] { ad, alt }) { l.style.whiteSpace = WhiteSpace.NoWrap; l.style.unityTextAlign = ben ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight; y.Add(l); float tb = l.style.fontSize.value.value; l.RegisterCallback<GeometryChangedEvent>(e => PlakaBoy(l, tb)); l.userData = tb; }
             return p;
         }
+        // Banttaki satırın boyu bandın eninden: 11'e kadar küçülür, sonra "…". Metin değişince de ölçülür (r1343: uzun addan sonra gelen kısa ad 8,5'te kalıyordu).
+        void PlakaBoy(Label l, float taban)
+        {
+            float w = l.contentRect.width, f = l.resolvedStyle.fontSize; if (!(w > 8) || !(f > 0) || string.IsNullOrEmpty(l.text)) return;
+            float gen = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x * taban / f; if (!(gen > 0)) return;
+            float boy = Mathf.Clamp(Mathf.Floor(taban * (w - 2) / gen * 2) / 2, YAZI_MIN, taban); if (BoyDegis(boy, f)) l.style.fontSize = boy;
+        }
+        void PlakaBoylari() { foreach (var l in new[] { slBenAd, slBenAlt, slAd, slAlt }) if (l != null && l.userData is float) PlakaBoy(l, (float)l.userData); }
         // Yayın bandı: ortaya bakan kenarı eğik, üstünde tarafın renginde ince çizgi. Ölçü değişince bir kez çizilir.
         static readonly Color SL_BANT = new Color(.031f, .082f, .25f, .95f);
         static void SalonPlakaCiz(MeshGenerationContext ctx, bool ben)
@@ -124,7 +132,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             float pb = h * buy, py = ustPay + ayak - Afis.AYAK_CIZGI * pb; Yer(slKoyu, cx - rw * buy / 2, py - SL_UST * pb, rw * buy, (1 + SL_UST) * pb);
             Yer(slAcik, cx + SL_RAKIP.x * pb, py + SL_RAKIP.y * pb, SL_RAKIP.width * pb, SL_RAKIP.height * pb); Yer(slGolge, cx + SL_GOLGE.x * h, y0 + SL_GOLGE.y * h, SL_GOLGE.width * h, SL_GOLGE.height * h);
             slPano.style.visibility = py + SL_PANO.y * pb < ustPay + bas - 6 ? Visibility.Hidden : Visibility.Visible;   // kısa sahnede büyük ekran başlığın arkasında kalır: yazısı başlıkla çakışmasın
-            Yer(slPano, cx + SL_PANO.x * pb, py + SL_PANO.y * pb, SL_PANO.width * pb, SL_PANO.height * pb); slPanoYazi.style.fontSize = Mathf.Round(SL_PANO.height * pb * .74f); Yer(slVs, cx - .25f * pb, py + (SL_PANO.y - SL_PANO.height * .25f) * pb, .5f * pb, SL_PANO.height * 1.5f * pb); slVs.style.fontSize = Mathf.Round(SL_PANO.height * pb * .92f);
+            Yer(slPano, cx + SL_PANO.x * pb, py + SL_PANO.y * pb, SL_PANO.width * pb, SL_PANO.height * pb); slVs.style.visibility = py + SL_PANO.y * pb < ustPay - 4 ? Visibility.Hidden : Visibility.Visible; slPanoYazi.style.fontSize = Mathf.Round(SL_PANO.height * pb * .74f); Yer(slVs, cx - .25f * pb, py + (SL_PANO.y - SL_PANO.height * .25f) * pb, .5f * pb, SL_PANO.height * 1.5f * pb); slVs.style.fontSize = Mathf.Round(SL_PANO.height * pb * .92f);
             for (int i = 0; i < slIsik.childCount; i++) Yer(slIsik[i], cx + (i - 1.5f) * .24f * pb - .11f * pb, py - .06f * pb, .22f * pb, .95f * pb);
             if (root.afis != null)
             {
@@ -215,7 +223,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             if (onlineSekme == 0) { SalonRak(L.T("Rakibin"), L.T("Puanına yakın biri")); if (slSiraAcik) SalonSira(); else if (slSezonAcik) SalonSezon(); else SalonDereceli(); }
             else if (onlineSekme == 1) SalonOda(); else SalonArkadas();
         }
-        void SalonRak(string ad, string alt) { slAd.text = ad; slAlt.text = alt; Erisim.Etiket(slPlakaRak, ad + ", " + alt, "metin"); Erisim.Etiket(slPlakaBen, slBenAd.text + ", " + slBenAlt.text, "metin"); }
+        void SalonRak(string ad, string alt) { slAd.text = ad; slAlt.text = alt; PlakaBoylari(); Erisim.Etiket(slPlakaRak, ad + ", " + alt, "metin"); Erisim.Etiket(slPlakaBen, slBenAd.text + ", " + slBenAlt.text, "metin"); }
         static Texture2D LigDoku(int kupa) { return LigAmblem.Buyuk(kupa < 0 ? -1 : Lig.LigNo(kupa)); }
         static void SlArma(Image im, int kupa) { bool var = kupa > -2; im.style.display = var ? DisplayStyle.Flex : DisplayStyle.None; if (var) im.image = LigDoku(kupa); }
         void SalonPano(string yazi) { bool y = yazi != null; slPanoYazi.text = yazi ?? ""; slPanoYazi.style.display = y ? DisplayStyle.Flex : DisplayStyle.None; slPanoArma.style.display = y ? DisplayStyle.None : DisplayStyle.Flex; if (!y) slPanoArma.image = LigDoku(Derece.Kupa); }
@@ -241,7 +249,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
                 var bs = new VisualElement { pickingMode = PickingMode.Ignore }; bs.AddToClassList("salon-basamaklar"); y.Add(bs); for (int i = 0; i < Lig.YERLESTIRME; i++) { var b = new VisualElement(); b.AddToClassList("salon-basamak"); if (i < Derece.Ben.mac) b.AddToClassList("salon-basamak--dolu"); bs.Add(b); }
                 alt = L.T("{0} maç sonra ligin belli olur", Lig.YERLESTIRME - Derece.Ben.mac);
             }
-            y.Add(Yazi(alt, 14, "soluk")); Erisim.Etiket(sat, Derece.LigAdi + (kupa >= 0 ? ", " + kupa + " " + L.T("kupa") : "") + ". " + alt, "metin");
+            var al = Yazi(alt, 14, "soluk"); if (K <= 1.35f) SatirSigdir(al, .8f); y.Add(al); Erisim.Etiket(sat, Derece.LigAdi + (kupa >= 0 ? ", " + kupa + " " + L.T("kupa") : "") + ". " + alt, "metin");
             // tek seferlik notlar (yarıda kalan maç, biten sezon): eski sayfadaki cümleler
             string yn = Derece.YarimNot(); if (yn != null) { SalonNot(yn); Derece.YarimNotGoruldu(); }
             string snLig; int snTuy; if (Derece.SezonNotu(out snLig, out snTuy)) { SalonNot(snTuy > 0 ? L.T("Sezon bitti. En yüksek ligin {0} oldu: +{1} Tüy eklendi.", L.T(snLig), snTuy) : L.T("Yeni sezon başladı. Kupaların sezon sonunda azaldı, ligin tabanı korunur.")); Derece.SezonNotuGoruldu(); }
@@ -411,7 +419,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             var w = new VisualElement { pickingMode = PickingMode.Ignore }; w.AddToClassList("salon-kiyas"); slPanel.Add(w); var x = Yazi(a, 18, "salon-kiyas-ben"); var o = Yazi(ad, 14, "soluk"); var y = Yazi(b, 18, "salon-kiyas-rakip"); foreach (var l in new[] { x, y }) { l.style.flexGrow = 1; l.style.flexBasis = 0; l.style.whiteSpace = WhiteSpace.NoWrap; SatirSigdir(l, .6f); }
             y.style.unityTextAlign = TextAnchor.MiddleRight; w.Add(x); w.Add(o); w.Add(y); Erisim.Etiket(w, ad + ": " + L.T("Sen") + " " + a + ", " + L.T("Rakip") + " " + b, "metin");
         }
-        VisualElement SalonSonuc(string ad, string v, bool iyi) { var k = new VisualElement { pickingMode = PickingMode.Ignore }; k.AddToClassList("salon-sonuc"); if (iyi) k.AddToClassList("salon-sonuc--iyi"); k.Add(Yazi(ad, 14, "soluk")); k.Add(Yazi(v + " " + L.T("kupa"), 24, "salon-sayi")); Erisim.Etiket(k, ad + ": " + v + " " + L.T("kupa"), "metin"); return k; }
+        VisualElement SalonSonuc(string ad, string v, bool iyi) { var k = new VisualElement { pickingMode = PickingMode.Ignore }; k.AddToClassList("salon-sonuc"); if (iyi) k.AddToClassList("salon-sonuc--iyi"); k.Add(Yazi(ad, 14, "soluk")); var sy = Yazi(v + " " + L.T("kupa"), 24, "salon-sayi"); if (K <= 1.35f) SatirSigdir(sy, .6f); k.Add(sy); Erisim.Etiket(k, ad + ": " + v + " " + L.T("kupa"), "metin"); return k; }
         void SalonBulunduAdim()
         {
             if (TaniSalon) return;
