@@ -1,5 +1,4 @@
 // Konsept 03 faz 4 (2026-12-22, yasin: menüler konsept görsellerinin havasında; konsept 03 "Rekabet ve rakipler"):
-//   · Çevrimiçi sayfasının üç sekmesinde görsel bant (Dereceli: ligin adı ve sezon; Oda: özel oda; Arkadaşlar: Game Center).
 //   · Rakip Defteri (Gezinti.DEFTER, Diğer modlar'dan): oyundaki her oyun tarzının kartı. Karşılaştığın (Hızlı maç havuzundaki:
 //     ilk üç tarz + kariyerde yendiklerin) tarzda rakibin yüzü, adı, tarzı, oyundaki ipucu (stil.json "ipucu", zaten 9 dilde),
 //     karnen ve "Bu rakiple oyna" (Hızlı maç'ı o rakiple açar). Henüz karşılaşmadığın tarz kilitli satır: ne zaman açılacağını söyler.
@@ -13,16 +12,6 @@ namespace BirdieSmash.Game
 {
     public partial class UiKok
     {
-        // Çevrimiçi bantı: sekmeye göre.
-        VisualElement OnlineBant(int sekme)
-        {
-            VisualElement b;
-            if (sekme == 0) b = GorselBant("k3_arena", L.T("Dereceli lig"), Derece.LigAdi, Derece.Ben.mac > 0 ? L.T("Sezon: {0}", Derece.SezonKalan()) : L.T("Çevrimiçi maçlarda ekipmanlar eşit"), Ikonlar.Kupa);   // r498: figürle "PLACEMENT MATCHES 0/5" 208 px'e sığmadı; lig bandı figürsüz
-            else if (sekme == 1) b = GorselBant("k3_sonsuz", L.T("Oda"), L.T("Özel oda"), L.T("Kodu arkadaşına gönder"));
-            else b = GorselBant("k3_arena", "Game Center", L.T("Arkadaşlar"), null, Ikonlar.Arkadas, true);   // 2026-12-22 bitiş: arkadaş bandında senin karakterin
-            b.AddToClassList("k3-bant--sayfa"); return b;
-        }
-
         public void DefterAc() { var once = gez.sekme; if (gez.sekme != Sekme.Oyna) gez.SekmeSec(Sekme.Oyna); gez.Ac(Gezinti.DEFTER); Uygula(once, true); }
 
         void DefterKur(VisualElement p)

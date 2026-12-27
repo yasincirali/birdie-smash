@@ -84,6 +84,7 @@ Düğme yazısı tek satır. Sığmazsa önce kısa metin aranır; kırılırsa 
 ### 6.3 Çipler ve seçim
 
 - Çip (`.cip`) ≥ 44 yükseklik, köşe 12, aralık 8. Seçili: sarı dolgu + mürekkep 2 pt kontur ve yazı + ✓ simgesi (§3: anlam yalnız renkle verilmez).
+- Dolap yuvası (`.dolap-yuva`) seçiliyken çip gibi dolu sarı, mürekkep yazı, beyaz ✓ rozeti. Sahnenin üstünde duran hiçbir seçili zemin saydam olmaz: oda açık renkli olunca yazı kayboluyordu (27 Aralık).
 - Bir sırada 2–4 çip, eşit genişlik (§2.4). 5 ve üstü ise yatay kaydırma değil, iki satır ya da alt sayfa.
 
 ### 6.4 Listeler
@@ -129,7 +130,7 @@ Kaynak: yasin 15 Kasım 2026. Amaç: oyuncu bir menüyü ilk açışta 3 saniyed
 2. **Tek birincil eylem** (§6.2): sarı dolgu ekranda bir kez. Göz önce ona gider; diğer her şey lacivert ikincil ya da metin bağlantısı.
 3. **Görünür öğe bütçesi**: ilk ekranda (kaydırmadan) en fazla 1 birincil eylem, 3–4 kart ya da liste grubu, 7 ± 2 dokunulabilir öğe. Fazlası kaydırmanın altına ya da alt sayfaya.
 4. **Kademeli açma** (progressive disclosure): ayrıntı (stat tablosu, kural açıklaması, uzun liste) varsayılan olarak kapalı; tek satır özet + `›` ile açılır. Kural metni her açılışta tekrar edilmez (bir kez gösterilir ya da tek kısa satıra iner).
-5. **Metin**: başlık 1–3 kelime, açıklama tek satır, cümle düzeni (Baloo başlık hariç büyük harf yok). Düğme yazısı fiil ("Oyna", "Giy", "Yükselt"), tek kelime tercih. "Tamam/Evet" yerine eylemin adı. Aynı şey her ekranda aynı adla anılır (Tüy, Sv, Dolap, Atölye).
+5. **Metin**: başlık 1–3 kelime, açıklama tek satır, cümle düzeni (Baloo başlık hariç büyük harf yok; kişi adı hiçbir yerde büyük harfe çevrilmez: "Mika", "RÖVANŞ · Mika"). Düğme yazısı fiil ("Oyna", "Giy", "Yükselt"), tek kelime tercih. "Tamam/Evet" yerine eylemin adı. Aynı şey her ekranda aynı adla anılır (Tüy, Sv, Dolap, Atölye).
 6. **Durum hep görünür**: seçili, kilitli, yeni açılan ve yetersiz Tüy durumları ikon + yazıyla aynı yerde ve aynı biçimde. Kilitte "neden" ve "ne zaman" (Sv 10 ile açılır) birlikte.
 7. **Geri dönüş ve güven**: geri alınamayan işte (satın alma, sıfırlama) onay; her şey geri alınabiliyorsa onay yok, anında uygulanır. Deneme (vitrinde giy) satın almadan ayrı ve açıkça "deneme" diye yazar.
 8. **Dokunuşta anında karşılık**: her dokunuş 100 ms içinde görünür tepki (basılı durum, seçim, ses/hap). Ağır iş (kayıt, figür kurulumu) perde arkasına (`Ayar.KaydetSonra`, CLAUDE.md "takılma yok").
@@ -290,3 +291,12 @@ Kaynak: yasin'in beş "Konsept 03" menü görseli (`/mnt/project-files/birdie/ko
 - Antrenman görevleri aynı dilde (27 Aralık): üstte sayaç ve Bitir'i taşıyan ray, altında kısa kart (ad, `?`, `i`, tek satır, hız rayı). Tek satır ilk topta talimat, sonra kısa ipucu, parmak değince canlı okuma; kart boyu parmakla değişmez. Bitir altta durmaz: kaydıran başparmağın yolunda yanlışlıkla basılır. Sonsuz ve Serbest'te kart baştan kapalı, yalnız kenarda `i`.
 - Antrenmanda duraklat maç gibi konuşmaz: skor ve rakip yerine ders ya da görev, "Devam et" ve "Baştan başlat".
 - Derste "Tam orta" yazısı ve AKIŞ'ın altın kort çizgileri yok: sonucu yalnız kart söyler. Vuruş halkası yalnız "Maçtaki gibi" basamağında (görevde gösterim bitince) ve maçtakinin aynısı.
+
+## 14. Çevrimiçi "Salon" (yasin, 27 Aralık 2026: "atmosferi daha profesyonel ve rekabetçi hale getirmeliyiz göz alıcı da olmalı"; ışık seçimi "Mavi final")
+- Çevrimiçi tam sayfadır (`Game/UI/SalonEkran.cs`): üstte sahne, altta üç iş (Dereceli · Oda · Arkadaşlar) ve tek sarı eylem. Faz 4'ün görsel bandı ve arama kartı kalktı.
+- Sahne tek pişmiş resimdir (`tool/gorsel/salon`: `oyun.py` çizer, `doku.py` keser). Rakibin köşesinin ışığı ayrı parçadır ve yalnız opaklıkla açılır; oyunda ek ışık, bloom ya da her karede çalışan kod yok. Dokular maç başlarken bırakılır.
+- Solda oyuncunun kendi karakteri (Afis, Oyna sahnesiyle aynı kamera). Sağda kim olduğu bilinmezken karanlık beden: yüz, ad, lig uydurulmaz. Rakip bulununca gerçek kartındaki görünüş, ad, lig ve kupa gelir.
+- Sen limon, rakip orkide: plaka çizgisi, kürsü, karşılaştırma satırı. Sarı yalnız eylem.
+- Rakip bulundu 2,6 sn sürer ve kendiliğinden maça geçer; kazanınca ve kaybedince yazan kupa `Core/Lig` hesabıdır, reklam sözü değildir.
+- Lig armaları (`LigAmblem.Buyuk`, `k3_lig_*`): süs ligle artar, renk tek başına anlam taşımaz.
+- Kısa ekranda büyük ekranın yazısı başlığın arkasına düşecekse gizlenir; figürler, plakalar ve eylem her boyda görünür.

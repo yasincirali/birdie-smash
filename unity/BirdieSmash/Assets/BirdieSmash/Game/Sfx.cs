@@ -169,6 +169,7 @@ namespace BirdieSmash.Game
             var ks = Kayit("seyirci");
             crowd = gameObject.AddComponent<AudioSource>(); crowd.clip = ks != null ? ks[0] : sy.Clip("seyirci", 3); crowd.loop = true; crowd.volume = 0; crowd.playOnAwake = false; crowd.Play();
             var sg = new GameObject("ugultu"); sg.transform.SetParent(transform, false); swo = sg.AddComponent<Swoosh>();
+            foreach (var ad in KAYIT_ADLARI) if (ad.StartsWith("vurus_")) Kayit(ad);   // 18 kısa klip perde altında yüklenir: ilk vuruş yükleme beklemez (2026-12-27)
             Isit();   // açılış perdesi bu sıra bitene kadar kapalı kalır (Hazir)
             muzikIstek = Resources.LoadAsync<AudioClip>("ses/menu_muzik");
         }
@@ -374,7 +375,7 @@ namespace BirdieSmash.Game
             // Sıçrayarak smaçın kendi kaydı var (yasin 2026-11-21: eski drive kesimi "sıçrayarak smaça daha uygun"); yoksa smaç kaydı.
             string t = Tur(type), kayitAd = serve ? "vurus_servis" : type == "jump" && Kayit("vurus_jump") != null ? "vurus_jump" : "vurus_" + t;
             var kv = Kayit(kayitAd + "_" + q) ?? Kayit(kayitAd);
-            if (kv != null) { var c = kv[rnd.Next(kv.Length)]; if (mine) VurusCal(c, kaz, perde); else { opSrc.pitch = perde; opSrc.panStereo = pan; opSrc.PlayOneShot(c, .5f * kaz); } }
+            if (kv != null) { var c = Sec(kv); if (mine) VurusCal(c, kaz, perde); else { opSrc.pitch = perde; opSrc.panStereo = pan; opSrc.PlayOneShot(c, .5f * kaz); } }
             else if (mine) VurusCal(Vurus(type, q, slice, super_, serve, false), kaz, perde);
             else { var k = Kaynak(); k.pitch = perde; k.panStereo = pan; k.PlayOneShot(Vurus(type, q, slice, super_, serve, true), kaz); }
             if (mine && !serve && (type == "smash" || type == "jump" || type == "kill")) Govde(.5f + .5f * p * (super_ ? 1.3f : 1));
@@ -721,6 +722,14 @@ namespace BirdieSmash.Game
             var l = new List<AudioClip>(); var c = Resources.Load<AudioClip>("ses/" + ad); if (c != null) l.Add(c);
             for (int i = 1; i <= 8; i++) { var ci = Resources.Load<AudioClip>("ses/" + ad + "_" + i); if (ci == null) break; l.Add(ci); }
             v = l.Count > 0 ? l.ToArray() : null; kayit[ad] = v; return v;
+        }
+        // Vuruşta aynı klip iki kez üst üste gelmez (2026-12-27): son çalan dışındakilerden biri. Kümenin son sırası sözlükte.
+        readonly Dictionary<AudioClip[], int> sonKlip = new Dictionary<AudioClip[], int>();
+        AudioClip Sec(AudioClip[] v)
+        {
+            if (v.Length == 1) return v[0];
+            int s, i; if (!sonKlip.TryGetValue(v, out s)) i = rnd.Next(v.Length); else { i = rnd.Next(v.Length - 1); if (i >= s) i++; }
+            sonKlip[v] = i; return v[i];
         }
         bool Kayitli(string ad, float kaz = 1, AudioSource k = null) { var v = Kayit(ad); if (v == null) return false; (k ?? src).PlayOneShot(v[rnd.Next(v.Length)], Mathf.Min(1.5f, kaz)); return true; }
 

@@ -84,6 +84,8 @@ namespace BirdieSmash.EditorTools
             // kırpıldı (1536×366; ikisi de 6'ya bölünür, ASTC blokları tam): görsel başına ~250 KB, eskisi ~311 KB. Oyna salonu
             // 1536×1024'te ~700 KB (+390 KB); sekiz mekânın kazancı (~490 KB) bunu karşılar, uygulama boyutu büyümez.
             // 2026-12-22 Konsept 03: görsel bantları (k3_arena, k3_sonsuz, k3_tur_N; 1152×768, 6'ya bölünür) aynı sınıf.
+            // 2026-12-27 Çevrimiçi "Salon": lig armaları sıralama satırında 22 pt'ye kadar iner, mip ister; salon dokuları k3_ sınıfında.
+            if (ad.StartsWith("k3_lig_")) return new Hedef { sinif = "illustrasyon", bicim = TextureImporterFormat.ASTC_5x5, boy = 256, mip = true, suzme = FilterMode.Trilinear, aniso = 1, npotYok = true };
             if (p.Contains("Resources/ui/mekan_") || p.Contains("Resources/ui/k3_") || ad == "oyna_gunduz_salon") return new Hedef { sinif = "illustrasyon", bicim = TextureImporterFormat.ASTC_6x6, boy = 2048, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
             return new Hedef { sinif = "arayuz", bicim = TextureImporterFormat.ASTC_4x4, boy = 1024, mip = false, suzme = FilterMode.Bilinear, npotYok = true };
         }

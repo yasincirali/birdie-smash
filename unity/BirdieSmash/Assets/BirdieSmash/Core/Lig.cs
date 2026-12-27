@@ -40,6 +40,14 @@ namespace BirdieSmash.Core
         }
         public static string Ad(int kupa) { var L = LIGLER[LigNo(kupa)]; int k = Kademe(kupa); return L.kademe == 1 ? L.ad : L.ad + " " + (k == 3 ? "III" : k == 2 ? "II" : "I"); }
 
+        // Bir sonraki basamağın (kademe ya da lig) kupa eşiği ve bu basamağın başı; Şampiyon'da false (üstü yok). Kademe ile aynı bölme.
+        public static bool Basamak(int kupa, out int bas, out int son)
+        {
+            int i = LigNo(kupa); bas = son = LIGLER[i].taban; if (i + 1 >= LIGLER.Length) return false;
+            int t = LIGLER[i].taban, boy = LIGLER[i + 1].taban - t, k = LIGLER[i].kademe, j = k == 1 ? 0 : 3 - Kademe(kupa);
+            bas = t + (boy * j + k - 1) / k; son = t + (boy * (j + 1) + k - 1) / k; return true;
+        }
+
         // Beklenen kazanma olasılığı (Glicko-2 E), rakibin belirsizliği hesaba katılarak.
         public static double Beklenen(LigDurum a, LigDurum b)
         {

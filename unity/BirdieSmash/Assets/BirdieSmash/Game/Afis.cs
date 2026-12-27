@@ -124,6 +124,9 @@ namespace BirdieSmash.Game
         // Üst şeridin alt kenarı, RT görüş alanında (0 alt – 1 üst; Duyarli.AfisYerlestir). Raket ucu bunun altında kalır
         // (PlayerView.RaketAlan): kalkan raketin başı şeridin arkasında kesiliyordu.
         public float UstSinir = 1;
+        // 2026-12-27 Çevrimiçi "Salon" (UI/SalonEkran.cs): rakip henüz yokken de sen kendi köşende, karşıya dönük durursun (Oyna'da rakipsiz
+        // figür ortadadır). Tüy top çizilmez: orada büyük ekran var.
+        public bool Salon;
         public bool Acik { get { return gameObject.activeSelf; } }
         public bool Ciziyor { get { return Acik && kam != null && kam.enabled; } }
         public PlayerView Ben { get { return ben; } }   // ekran turu: oyun ışığında yakın yüz karesi (mimik)
@@ -158,7 +161,7 @@ namespace BirdieSmash.Game
                 if (rakipSt != null) { rakip = PlayerView.Build(transform, PlayerView.ModelAd(rg), false, rakipForma, false, rg); GolgeKapat(rakip); rakip.RekabetGolge = Ek(GOLGE_KAY); if (ikiz) rakip.MaskotAyir(rakipForma); } TaniGor = rg != null ? PlayerView.GorOzet(rg, ikiz) : null;
                 rakipAnah = rk; yeniFig = true;
             }
-            if (top == null && rakip != null) top = AfisTop.Build(transform); if (top != null) top.gameObject.SetActive(rakip != null);
+            if (top == null && rakip != null) top = AfisTop.Build(transform); if (top != null) top.gameObject.SetActive(rakip != null && !Salon);
             durgun = 0;   // figür değişmiş olabilir: yeniden çiz
             if (yeniFig) { adimBen = ben != null ? ben.RekabetAdimPay() : 1; adimRak = rakip != null ? rakip.RekabetAdimPay() : 1; if (ben != null) ben.RekabetOteki = rakip; if (rakip != null) rakip.RekabetOteki = ben; rek.Basla(rakipId); if (rakip != null) rakip.RekabetBasti = Basti; if (ben != null) ben.RekabetBasti = Basti; }
             rek.Tepin = Tepin; rek.Zipla = Zipla; donukCizildi = false; if (yeniFig) { uzakTaban = Mathf.Clamp(Mathf.Max(ben != null ? ben.RekabetTepe : 0, rakip != null ? rakip.RekabetTepe : 0) / 1.66f, 1, 1.3f); uzak = uzakTaban; Ciz(0, true); if (ben != null) ben.RekabetTepeOlc(); if (rakip != null) rakip.RekabetTepeOlc(); Ciz(0, true); }   // ilk karede ikisi de ötekinin gerçek baş yerine baksın
@@ -232,7 +235,7 @@ namespace BirdieSmash.Game
             // Görünür alan (üst şeridin altı, yan kenarlar): raket ucu bunun içinde tutulur (PlayerView.RaketAlan).
             Vector3 bd = Ek(BAKIS) - Ek(KAMERA), kd = YER + (Ek(BAKIS) - bd * Mathf.Lerp(1, .92f, yakin)) * uzak; float t0 = Mathf.Tan(ACI * .5f * Mathf.Deg2Rad), us = Mathf.Tan(Mathf.Atan2(bd.y, -bd.z) + Mathf.Atan(t0 * ((1 + ekUst) * UstSinir * 2 - 1))), yn = rt != null && rt.height > 0 ? t0 * (1 + ekUst) * kutuAsp : 1;
             if (ben != null) ben.RekabetAlan(kd, us, yn); if (rakip != null) rakip.RekabetAlan(kd, us, yn);
-            ac = rakip == null ? 0 : Mathf.Clamp(yn * (KAMERA.z - BAKIS.z) - YAN_PAY, RAKIP.x, ARALIK_EN) - RAKIP.x; Vector3 acB = Ek(new Vector3(-ac, 0, 0)), acR = Ek(new Vector3(ac, 0, 0));
+            bool cift = rakip != null || Salon; ac = !cift || Salon ? 0 : Mathf.Clamp(yn * (KAMERA.z - BAKIS.z) - YAN_PAY, RAKIP.x, ARALIK_EN) - RAKIP.x; Vector3 acB = Ek(new Vector3(-ac, 0, 0)), acR = Ek(new Vector3(ac, 0, 0));
             if (ben != null) ben.RekabetYakin = -acB * adimBen; if (rakip != null) rakip.RekabetYakin = -acR * adimRak;
             if (top != null && rakip != null)
             {   // üst şeride değmesin: topun tepesi görünür alanın üst kenarının altında (küçük ekranda biraz iner)
@@ -241,7 +244,7 @@ namespace BirdieSmash.Game
             }
             Vector3 rb = rakip != null ? rakip.RekabetBas : YER + Ek(RAKIP) + Vector3.up * 1.4f, bb = ben != null ? ben.RekabetBas : YER + Ek(BEN) + Vector3.up * 1.4f, kp = YER + Ek(KAMERA);
             // Tiyatro hilesi: bakış rakibin yüzüne ama kameraya doğru biraz açık; tam profilde yüzün yarısı ve mimik kayboluyordu.
-            if (ben != null) { ben.RekabetPoz(YER + Ek(rakip != null ? BEN : Vector3.zero) + acB, rakip != null ? -BEN_YON : -18, rek.BenDurus, rek.benEk, TopBak(rek.BenDurus, Vector3.Lerp(rb, kp, Mathf.Lerp(BAKIS_ACIK, .82f, rek.BenDurus.acik))), h, ph, donuk, donuk ? null : rek.YuzTepki(true)); ben.RekabetSevinc(benT >= 0 ? benAks : null, benT, Agirlik(benT, benSure)); }
+            if (ben != null) { ben.RekabetPoz(YER + Ek(cift ? BEN : Vector3.zero) + acB, cift ? -BEN_YON : -18, rek.BenDurus, rek.benEk, TopBak(rek.BenDurus, Vector3.Lerp(rb, kp, Mathf.Lerp(BAKIS_ACIK, .82f, rek.BenDurus.acik))), h, ph, donuk, donuk ? null : rek.YuzTepki(true)); ben.RekabetSevinc(benT >= 0 ? benAks : null, benT, Agirlik(benT, benSure)); }
             if (rakip != null) rakip.RekabetPoz(YER + Ek(RAKIP) + acR, -RAKIP_YON, rek.RakipDurus, rek.rakipEk, TopBak(rek.RakipDurus, Vector3.Lerp(bb, kp, Mathf.Lerp(RAKIP_ACIK, .82f, rek.RakipDurus.acik))), h, ph + .37f, donuk, donuk ? null : rek.YuzTepki(false));
             if (top != null && rakip != null && !donuk) { if (ben != null) TopaDeg(ben, rek.BenDurus, ref benKafa, h); TopaDeg(rakip, rek.RakipDurus, ref rakKafa, h); }
             // 2026-12-23 (yasin: başlığın altında kesilen raket ve top): kamera, başın (saç, şapka, kulak) ve raketin tepesi üst şeridin altında

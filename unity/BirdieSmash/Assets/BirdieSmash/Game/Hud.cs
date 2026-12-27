@@ -1905,7 +1905,7 @@ namespace BirdieSmash.Game
                 var c = new Vector2(W / 2, y + 120 * s); float sz = 900 * s;
                 Tex(new Rect(c.x - sz / 2, c.y - sz / 2, sz, sz), Ikonlar.Isinlar, new Color(A_ALTIN.r, A_ALTIN.g, A_ALTIN.b, .10f * Mathf.Clamp01(t / .4f)));
             }
-            if (!string.IsNullOrEmpty(R.bittiUst)) { string us = BuyukO(R.bittiUst); float uh = aUst.CalcHeight(Ic(us), w); Yaz(new Rect(x, y, w, uh), us, aUst, A_SOLUK, ualp); y += uh + 4 * s; }
+            if (!string.IsNullOrEmpty(R.bittiUst)) { string us = R.bittiUst; float uh = aUst.CalcHeight(Ic(us), w); Yaz(new Rect(x, y, w, uh), us, aUst, A_SOLUK, ualp); y += uh + 4 * s; }
             // başlık: bandın etiketi sönünce yukarıda belirir (hafif yükselerek); hareketi azaltta yalnız solma. Kahraman düzeninde oyuncunun arkasında (HudBant).
             float yBas = y;
             {
@@ -2381,11 +2381,17 @@ namespace BirdieSmash.Game
             if (buyukOnb.Count > 64) buyukOnb.Clear();   // shortcut: kaba sınır, rakip adı/başlık çeşidi küçük; büyürse LRU
             b = UiKok.Buyuk(s); buyukOnb[s] = b; return b;
         }
+        // Ana düğme büyük harfle, içindeki kişi adı olduğu gibi: "RÖVANŞ · Mika".
+        string BuyukAd(string t, string ad)
+        {
+            int i = string.IsNullOrEmpty(t) || string.IsNullOrEmpty(ad) ? -1 : t.LastIndexOf("· " + ad, System.StringComparison.Ordinal); if (i >= 0) i += 2;
+            return i < 0 ? BuyukO(t) : BuyukO(t.Substring(0, i)) + ad + BuyukO(t.Substring(i + ad.Length));
+        }
         string ctaGir, ctaAltGir, ctaCik;
         string SonucCta(GameRoot R)
         {
             if (!ReferenceEquals(R.bittiDugme, ctaGir) || !ReferenceEquals(R.bittiDugmeAlt, ctaAltGir) || ctaCik == null)
-            { ctaGir = R.bittiDugme; ctaAltGir = R.bittiDugmeAlt; ctaCik = BuyukO(CtaBaslik(ctaGir, ctaAltGir)); }
+            { ctaGir = R.bittiDugme; ctaAltGir = R.bittiDugmeAlt; ctaCik = BuyukAd(CtaBaslik(ctaGir, ctaAltGir), R.match != null && R.match.stil != null ? R.match.RakipAd(false) : null); }
             return ctaCik;
         }
         // 2026-11-23 inceleme (fikir 22:06 #2): son sayıdaki servis/ralli dokunuşu açılan kartın "Sıradaki maç"ına ya da ödüllü

@@ -3292,6 +3292,8 @@ static class BotMac
         var y = new LigDurum(); for (int i = 0; i < 4; i++) if (Lig.Sonuc(y, new LigDurum(), true) != 0 || y.Yerlesti) Fail("yerleştirmede kupa farkı gösterildi");
         Lig.Sonuc(y, new LigDurum(), true); if (!y.Yerlesti || y.kupa <= 0) Fail("yerleştirme sonrası başlangıç kupası yok");
         // Kademe ve ad
+        // 2026-12-27 lig ilerleme çubuğu (Çevrimiçi "Salon"): her kupada bas <= kupa < son, son bir sonraki basamağın adı; Şampiyon'da üstü yok
+        for (int kk = 0; kk <= 3000; kk++) { int lb, ls; bool lv = Lig.Basamak(kk, out lb, out ls); if (lv ? kk < lb || kk >= ls || Lig.Ad(ls) == Lig.Ad(kk) || Lig.Ad(ls - 1) != Lig.Ad(kk) || Lig.Ad(lb) != Lig.Ad(kk) : Lig.LigNo(kk) != Lig.LIGLER.Length - 1) { Fail("lig basamağı " + kk + ": " + lb + "–" + ls + " " + Lig.Ad(kk)); break; } }
         if (Lig.Ad(0) != "Bronz III" || Lig.Ad(299) != "Bronz I" || Lig.Ad(300) != "Gümüş III" || Lig.Ad(2600) != "Şampiyon") Fail("lig adları: " + Lig.Ad(0) + ", " + Lig.Ad(299) + ", " + Lig.Ad(300) + ", " + Lig.Ad(2600));
         // Sezon sonu: %60, rozet döner
         var z = new LigDurum { mac = 20, kupa = 1900, taban = 1800, enYuksekLig = 4 }; int rozet = Lig.SezonBitir(z);
