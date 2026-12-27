@@ -1418,7 +1418,10 @@ namespace BirdieSmash.Core
                 // döngü tavanına (3,6/sn) dayanıp kayıyordu. Anlık hız ivme sınırlı ve pürüzsüz; histerezis yine bantta.
                 if ((aday == "chasse_r" || aday == "chasse_l") && geriYon && HasClip("geri_r")) aday = aday == "chasse_r" ? "geri_r" : "geri_l";
                 else if (aday == "fwd" && q.vAn > (kosu ? KOSU_CIK : KOSU_GIR) && HasClip("run")) aday = "run";
-                else if ((aday == "chasse_r" || aday == "chasse_l") && q.vAn > (kros ? KROS_CIK : KROS_GIR) && HasClip("kros_r")) aday = aday == "chasse_r" ? "kros_r" : "kros_l";
+                // Servis takibinde kros yok (2026-12-28, yasin: "benim oyuncumun kısa servis animasyonunda bir sorun var, rakibinkinde görmedim"):
+                // servisten sonra tabana dönen oyuncu rakipten hızlı kalkar (3+ m/s'ye 0,15 sn), takip bitmeden kros'a geçiyordu; kros leğeni 50°
+                // çevirir, üst beden servis klibinde olduğundan gövde ve raket sola savruluyordu. Takip chassé ile biter, kros sonra gelir.
+                else if ((aday == "chasse_r" || aday == "chasse_l") && q.vAn > (kros ? KROS_CIK : KROS_GIR) && !(q.sw > 0 && q.clip != null && q.clip.StartsWith("serve", StringComparison.Ordinal)) && HasClip("kros_r")) aday = aday == "chasse_r" ? "kros_r" : "kros_l";
                 if (q.ayakKlip == null) q.ayakKlip = aday;
                 // Aynı yönün hız bandı değişimi (fwd↔run, chassé↔kros) beklemesiz: faz sürer, histerezis titremeyi zaten keser;
                 // 180 ms bekleme yavaşlarken kros'u 1,5 m/s'ye kadar (0,9 döngü/sn) uzatıyordu.
