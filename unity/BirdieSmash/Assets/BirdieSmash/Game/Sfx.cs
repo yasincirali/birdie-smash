@@ -175,6 +175,9 @@ namespace BirdieSmash.Game
             var ks = Kayit("seyirci");
             crowd = gameObject.AddComponent<AudioSource>(); crowd.clip = ks != null ? ks[0] : sy.Clip("seyirci", 3); crowd.loop = true; crowd.volume = 0; crowd.playOnAwake = false; crowd.Play();
             var sg = new GameObject("ugultu"); sg.transform.SetParent(transform, false); swo = sg.AddComponent<Swoosh>();
+            // Kayıtların hepsi burada, müzik ve menü dokularının LoadAsync'i başlamadan: karelere yayılınca bir yükleme süren istekleri
+            // bekleyip açılış perdesini 1,2 sn donduruyordu (r1245). Hepsi birlikte ~17 ms (bulut).
+            foreach (var ad in KAYIT_ADLARI) Kayit(ad);
             Isit();   // açılış perdesi bu sıra bitene kadar kapalı kalır (Hazir)
             muzikIstek = Resources.LoadAsync<AudioClip>("ses/menu_muzik");
         }
@@ -191,7 +194,6 @@ namespace BirdieSmash.Game
         public void Isit()
         {
             isitSira.Clear();   // tel/raket değişip yeniden istenirse sıra ikilenmesin
-            foreach (var ad in KAYIT_ADLARI) { string aa = ad; if (!kayit.ContainsKey(aa)) isitSira.Enqueue(() => Kayit(aa)); }   // dosyadan yükleme ilk vuruş karesine kalmasın
             foreach (var u in UI_TURLER) { string uu = u; isitSira.Enqueue(() => UiIsit(uu)); }   // 2026-11-22: ilk menü dokunuşunda sentez takılması olmasın
             isitSira.Enqueue(SentezSira);   // kayıtlar yüklendikten sonra: yalnız kaydı olmayan vuruşların sentezi sıraya girer
             ArtKur();
