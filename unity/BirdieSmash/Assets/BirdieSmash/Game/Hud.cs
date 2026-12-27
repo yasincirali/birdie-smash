@@ -678,11 +678,11 @@ namespace BirdieSmash.Game
         void Play(Match M)
         {
             var gs = Ayar.GS; bool ogr = M.ogr != null;
-            if (M.DersV == null || M.ogr.asama == 2) Halo(M);   // derste izlerken ve duran topta büyük vuruş halkası yok: el, top ve raket açık görünsün
+            if (VurusHalkasi(M)) Halo(M);   // derste izlerken ve gösterim donukken büyük vuruş halkası yok: el, top ve raket açık görünsün
             GucYayi(M); Kuyruk(M); Iz(M); TopIzi(M); if (ogr) OgrIz(M); HedefYazi(M);
             if (M.uzak != null) OnlineBekleme(M);
             // skor kutusu: sayı alınca büyür (HTML pop: 24·(1+.5·sin(pop·π)))
-            float cx = W / 2, sy = top; var kr = new Rect(cx - 62 * u, sy, 124 * u, 34 * u); bool ders = M.DersV != null; if (!ders) Boya(kr, hudKutu, Color.white);
+            float cx = W / 2, sy = top; var kr = new Rect(cx - 62 * u, sy, 124 * u, 34 * u); bool ders = M.DersV != null; if (!ogr) Boya(kr, hudKutu, Color.white);
             if (!ogr)
             {
                 // Maç sayısı nabzı (2026-11-06 ek tur fikir 4): maç sayısındaki tarafın sayısı 1,1 Hz yavaş nabız (±7 %); hareketi azaltta yok.
@@ -742,14 +742,11 @@ namespace BirdieSmash.Game
                     if (rz.Length > 0) { GUI.color = new Color(.976f, .824f, .447f, .9f); Etk(new Rect(cx - 90 * u, sy + 36 * u, 180 * u, 18 * u), rz, Stil(mid, Mathf.RoundToInt(11 * fu), FontStyle.Bold)); GUI.color = Color.white; }
                 }
             }
-            // 2026-12-24 (antrenman_izi r1032): büyük yazıda 124 birimlik kutuda "Antrenman" sözcük ortasından sarıyordu ("Antrenma-n").
-            // Tek satıra sığana kadar küçülür (Sigdir, en çok %55'e).
-            else if (ders) DersRay(M);
-            else { string at = L.T("Antrenman"); Shadowed(kr, at, Sigdir(mid, at, kr.width - 12 * u), Color.white); }
+            else if (ders) DersRay(M); else GorevRay(M);   // antrenmanda skor kutusunun yerinde (HudDers.cs)
             // tribün flaşları
             foreach (var c in cams) { if (c.z < 0) continue; float a = 1 - c.z / .5f; Tex(new Rect(c.x * W - 10 * RefK, H - (H - (top + c.y * RefK)) - 10 * RefK, 20 * RefK, 20 * RefK), glow, new Color(1, 1, 1, a)); }
             if (hawk != null) HawkCiz(M);
-            if (root.ekran == Ekran.Oyun && !root.paused && root.mod != Mod.Online && DuraklatDugme(new Rect(rx - BH, top, BH, BH), ders)) root.Duraklat();   // Duraklat
+            if (root.ekran == Ekran.Oyun && !root.paused && root.mod != Mod.Online && DuraklatDugme(new Rect(rx - BH, top, BH, BH), ogr)) root.Duraklat();   // Duraklat
             // Online'da duraklat yerine "Maçtan çık" (2026-12-14, profil değerlendirmesi C5): eskiden çıkışın tek yolu uygulamayı
             // kapatmaktı. Onay kartı sonucu söyler (yenilgi); maç durmaz, kart açıkken de sürer (iki telefonun saati birlikte akar).
             if (root.ekran == Ekran.Oyun && root.mod == Mod.Online && M.uzak != null && !M.over && !cikSor && CikDugme(new Rect(rx - BH, top, BH, BH))) cikSor = true;
@@ -1239,28 +1236,30 @@ namespace BirdieSmash.Game
         }
         // Vuruş sonuç kartı: her topun ardından 3,5 sn; ilk satır ✓/✗ ve vuruşun adı, ikinci satır ölçüler (file payı, çizgiye
         // uzaklık, hız). Durum yalnız renkle değil işaretle de okunur; satırlar Sigdir ile sığar (Dynamic Type).
-        int vkNo = -1; float vkT; string vk1, vk2;
+        int vkNo = -1; Match vkM; float vkT; string vk1, vk2;
+        GUIStyle vkTek, vkTaban; string vk3;
         void VurusKart(Match M, float alt)
         {
             var o = M.drOlcum; if (o == null) return;
-            if (M.drOlcumNo != vkNo)
+            if (M.drOlcumNo != vkNo || vkM != M)
             {
-                vkNo = M.drOlcumNo; vkT = Time.unscaledTime;
+                vkM = M; vkNo = M.drOlcumNo; vkT = DersSaat;
                 vk1 = (o.hedef ? "✓ " : "✗ ") + L.T(o.ad) + " · " + (o.hedef ? L.T("hedefte") : L.T(o.neden ?? "Alana düşmedi"));
                 var p = new List<string>();
                 if (!o.file && !float.IsNaN(o.gec)) p.Add(L.T("Fileyi {0} cm geçti", Mathf.Max(0, Mathf.RoundToInt(o.gec * 100))));
                 if (!o.file && !o.disari) p.Add(L.T(o.dip ? "Dip çizgiye {0} m" : "Fileye {0} m", o.mesafe.ToString("0.0", L.Kultur)));
                 p.Add(L.T("{0} km/s", Mathf.RoundToInt(o.hiz)));
-                vk2 = string.Join(" · ", p.ToArray());
+                vk2 = string.Join(" · ", p.ToArray()); vk3 = p.Count < 2 ? vk2 : p[0] + "\n" + string.Join(" · ", p.GetRange(1, p.Count - 1).ToArray());
             }
-            float t = Time.unscaledTime - vkT; if (t > 3.5f) return;
+            float t = DersSaat - vkT; if (t > 3.5f) return;
             float a = Ayar.reduce ? 1 : Mathf.Clamp01(Mathf.Min(t / .15f, (3.5f - t) / .4f));
-            float w = rx - lx, iw = w - 24 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var s2 = Sigdir(Stil(left, Mathf.RoundToInt(12 * fu)), vk2, iw);
-            float h1 = s1.CalcSize(Ic(vk1)).y, h2 = s2.CalcSize(Ic(vk2)).y, h = h1 + h2 + 16 * u; var r = new Rect(lx, alt - h, w, h);
-            Fill(r, new Color(27 / 255f, 35 / 255f, 64 / 255f, .72f * a));
-            Fill(new Rect(r.x, r.y, 4 * u, h), o.hedef ? new Color(.788f, .933f, .294f, a) : new Color(.976f, .824f, .447f, a));
-            SimgeliYaz(new Rect(r.x + 14 * u, r.y + 7 * u, iw, h1), vk1, Sigdir(leftB, vk1, iw), o.hedef ? new Color(.788f, .933f, .294f, a) : new Color(.976f, .824f, .447f, a));   // ✓/✗ çizilmiş simge (2026-12-19)
-            GUI.color = new Color(.839f, .886f, 1, a); GUI.Label(new Rect(r.x + 14 * u, r.y + 8 * u + h1, iw, h2), vk2, s2); GUI.color = Color.white;
+            float w = rx - lx, iw = w - 32 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var t13 = Stil(left, Mathf.RoundToInt(13 * fu)); if (vkTaban != t13) { vkTaban = t13; vkTek = new GUIStyle(t13) { wordWrap = false }; }
+            // Ölçüm satırı 13, sığmazsa 11'e kadar küçülür; uzun dilde (en, ms, ja, 320) ölçülerin arasından ikiye bölünür: "km/h" tek başına kalmasın (r1311)
+            string m2 = vk2; var s2 = vkTek; if (s2.CalcSize(Ic(m2)).x > iw - 4 * u) { s2 = Stil(vkTek, Mathf.RoundToInt(11 * fu)); if (s2.CalcSize(Ic(m2)).x > iw - 4 * u) { m2 = vk3; s2 = Sigdir(vkTek, m2, iw - 4 * u); } }
+            float h1 = s1.CalcSize(Ic(vk1)).y, h2 = s2.CalcSize(Ic(m2)).y, h = h1 + h2 + 16 * u; var r = new Rect(lx, alt - h, w, h);
+            DersYuzey(); Boya(r, dersKutu, new Color(1, 1, 1, a));   // 2026-12-27: üstteki kartla aynı yüzey; durum ✓/✗ ve renkte
+            SimgeliYaz(new Rect(r.x + 16 * u, r.y + 8 * u, iw, h1), vk1, Sigdir(leftB, vk1, iw), o.hedef ? new Color(.788f, .933f, .294f, a) : new Color(.976f, .824f, .447f, a));   // ✓/✗ çizilmiş simge (2026-12-19)
+            GUI.color = new Color(.839f, .886f, 1, a); GUI.Label(new Rect(r.x + 16 * u, r.y + 8 * u + h1, iw, h2), m2, s2); GUI.color = Color.white;
         }
         void Cizgi(Vector2 a, Vector2 b, float w, Color c)
         {
@@ -1292,18 +1291,8 @@ namespace BirdieSmash.Game
                 SkorCiz(new Rect(lx, yy - 24 * K, rx - lx, 40 * K), UiKok.Buyuk(L.T(Match.OGR_AD[o.cagri])) + "!", Stil(big, Mathf.RoundToInt(30 * fu)), Kit.Hex("#C9EE4B"), b);   // büyüme ölçekle, boyla değil (2026-11-12, atlas)
                 return;
             }
-            // görev: yolun kendisi sahnenin içinde, derslerle aynı iz (HudDers.DrilIz, 2026-12-27); burada yalnız yanındaki cümle ve el
+            // görev: yolun kendisi sahnenin içinde, derslerle aynı iz (HudDers.DrilIz); "Böyle kaydır, sonra sen dene" rayda (GorevRay), burada yalnız el
             if (!drilVar) return;
-            if (a.dril != null)
-            {
-                // 2026-12-19 kalite turu: plakalı yazı kaydırma çizgisinin üstüne kaymasın (önce sağa 200 birim sığmayınca sola itiliyor,
-                // gösterim çizgisini örtüyordu). Çizginin hangi yanında yer çoksa oraya, gerekirse iki satıra sararak yazılır.
-                float cx0 = drilKutu.xMin, cx1 = drilKutu.xMax, solW = cx0 - 24 * K - lx, sagW = rx - (cx1 + 24 * K);
-                bool sagda = sagW >= solW; float bw2 = Mathf.Clamp(sagda ? sagW : solW, 90 * K, 200 * K);
-                var bs = Stil(small, Mathf.RoundToInt(13 * fu), FontStyle.Bold); bs = SarStil(bs, sagda ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
-                string bt = L.T("Böyle kaydır, sonra sen dene");
-                Plakali(new Rect(sagda ? cx1 + 24 * K : cx0 - 24 * K - bw2, drilKutu.center.y - 20 * K, bw2, 40 * K), bt, bs, Kit.Hex("#C9EE4B"));
-            }
             DersElCiz();
         }
         void Ok(Vector2 a, Vector2 b, Color c, bool kisa)
@@ -1450,67 +1439,40 @@ namespace BirdieSmash.Game
         // top akışının olduğu Sonsuz rallide GC kaynaklı uzun kare tam topun geldiği ana denk gelebiliyordu. Ralli yazısıyla aynı
         // kalıp: yazılar yalnız adım/sayaç/rekor/dil değişince bir kez kurulur, OnGUI okur. Sonsuz için iki biçim (Duraklat'ta
         // Hız'lı, kartta kısa) bilerek ayrı kalır (6 Kas kararı: rallide tek soru "kaçtayım").
-        string ogrSay, ogrSayac, ogrMet; Training ogrYO; OgrAdim ogrYA; int ogrYI = -1, ogrYN, ogrYDene, ogrYIsabet, ogrYRekor; string ogrYEn; bool ogrYIz, ogrYDur;
+        string ogrSay, ogrSayac, ogrMet, ogrTek; Training ogrYO; OgrAdim ogrYA; int ogrYI = -1, ogrYN, ogrYDene, ogrYIsabet, ogrYRekor; string ogrYEn; bool ogrYIz, ogrYDur;
         bool OgrYaziGuncel(Training o, OgrAdim a)
         {
             int rk = GameRoot.SonsuzRekor; string en = L.Dil; bool iz = o.izsiz;
             if (o == ogrYO && a == ogrYA && o.i == ogrYI && o.n == ogrYN && o.dene == ogrYDene && o.isabet == ogrYIsabet && rk == ogrYRekor && en == ogrYEn && iz == ogrYIz && o.dur == ogrYDur) return true;
             ogrYO = o; ogrYA = a; ogrYI = o.i; ogrYN = o.n; ogrYDene = o.dene; ogrYIsabet = o.isabet; ogrYRekor = rk; ogrYEn = en; ogrYIz = iz; ogrYDur = o.dur; return false;
         }
+        void OgrYazi(Training o, OgrAdim a)
+        {
+            if (OgrYaziGuncel(o, a)) return;
+            string ilr = a.drill ? L.T(" · Top {0}/{1} · Doğru {2}", o.dene, Match.OGR_CAGRI, o.isabet) : a.bilgi != null ? "" : " · " + new string('●', o.n) + new string('○', Match.OGR_TEKRAR - o.n) + " " + o.n + "/" + Match.OGR_TEKRAR;
+            ogrSay = L.T("Antrenman {0}/{1}{2}", o.i + 1, o.liste.Count, ilr);
+            // 2026-10-26 antrenman görevi: sayaç top/isabet ve yıldız eşikleri (sayıyla; yıldız simgesi tek başına okunmaz)
+            if (a.dril == Sonsuz.Tanim) ogrSay = SonsuzSayacKisa(o);
+            else if (a.dril == Sonsuz.SerbestTanim) ogrSay = L.T("Sayı yok, top hiç bitmez");   // serbest antrenman: sayaç yok
+            else if (a.dril != null) ogrSay = L.T("Görev · Top {0}/{1} · Hedefte {2} · Yıldız eşikleri {3}", Mathf.Min(o.dene, a.dril.top), a.dril.top, o.isabet, string.Join("/", System.Array.ConvertAll(a.dril.esik, e => e.ToString())));
+            ogrSayac = a.dril == Sonsuz.Tanim ? SonsuzSayacKisa(o) : a.dril == Sonsuz.SerbestTanim ? ogrSay : a.dril != null ? L.T("Top {0}/{1} · Hedefte {2}", Mathf.Min(o.dene, a.dril.top), a.dril.top, o.isabet) : a.drill ? L.T("Top {0}/{1} · Doğru {2}", o.dene, Match.OGR_CAGRI, o.isabet) : o.n + "/" + Match.OGR_TEKRAR;
+            string tek = a.dril != null ? Rehber.GorevNasil(a.dril.id) : null; ogrTek = tek != null ? L.T(tek) : null;
+            ogrMet = (o.izsiz ? L.T("Bir daha, bu sefer iz yok. ") : "") + (a.servis == null && a.bilgi == null && !a.drill && a.dril == null && !o.dur ? L.T("Top sana gelince oyun duracak. ") : "") + L.T(a.met);
+        }
+        // Antrenman görevi kartı (2026-12-27, yasin: "burada öğretici kılavuz çizgileri info alanı kısımlarını da modern tasarıma
+        // kavuşturalım"): derslerle aynı yüzey, yazı ve hız rayı (HudDers.cs). Sayaç ve Bitir üstteki rayda (GorevRay).
+        // Oynarken [ad · ? · i], altında tek satır (canlı okuma ya da kısa ipucu; ilk topta talimatın kendisi) ve hız rayı.
+        // "?" açıklamalı kartı açar; "i" kartı sağ kenarda tek düğmeye indirir (yasin 13 Kas: "i butonuyla hide edilebilir, kenarda yer
+        // kaplamayan şekilde durabilir"; tercih kalıcı, tuytop_ogr_gizli). Bilgi adımları (oyun duruyor) gizlenemez. Sonsuz rallide ve
+        // serbest antrenmanda kart baştan kapalıdır (yasin 27 Kas: "info butonu kenarda dursun görüşümüzü kapatmasın").
         float OgrKart(Match M, float y)
         {
             var o = M.ogr; var a = M.OgrA(); if (a == null) return y; if (a.v != null) return DersKart(M, y);   // 2026-12-26 dersler: HudDers.cs
-            float w = ColW, x = ColX, iw = w - 24 * u;
-            // Gizlenen kart (yasin 13 Kas: "antrenman modunda yazı büyük alan kaplıyor; i butonuyla hide edilebilir, kenarda yer
-            // kaplamayan şekilde durabilir"): kartın "i" düğmesi kartı sağ kenarda tek bir 44 pt yuvarlak "i" düğmesine indirir,
-            // ona dokununca kart geri gelir. Tercih kalıcı (tuytop_ogr_gizli): oyuncu bir kez kapattıysa sonraki adımlarda da kapalı
-            // kalır. Bilgi adımları (oyun duruyor, "Anladım, devam" bekliyor) gizlenemez; görev sonucu kendi ekranında.
-            // 2026-11-27 (yasin, Sonsuz ralli videosu: "info butonu kenarda dursun görüşümüzü kapatmasın"): dar kart bile tam sütun
-            // genişliğinde rakip sahasının dip çizgisini örtüyordu. Sonsuz rallide kart yok: sağ üst kenarda tek kapsül [vuruş sayısı][i].
-            // "i" açıklamalı tam kartı açar ("−" geri kenara indirir; Görevi bitir orada). Rekor geçilince sayı yeşil ve "↑" ile (yalnız
-            // renk değil). Sayı yazısı yalnız isabet değişince kurulur (kart GC kuralı, OgrYaziGuncel).
-            if (a.dril == Sonsuz.Tanim && a.bilgi == null && !ogrDetay)
-            {
-                int rk = GameRoot.SonsuzRekor; bool yeni = rk > 0 && o.isabet > rk;
-                if (o.isabet != snKenarN || yeni != snKenarYeni) { snKenarN = o.isabet; snKenarYeni = yeni; snKenarYazi = (yeni ? "↑ " : "") + o.isabet; }
-                var ks = Stil(leftB, Mathf.RoundToInt(16 * fu)); float nw = Mathf.Max(BH * .7f, ks.CalcSize(Ic(snKenarYazi)).x + 14 * u);
-                var kr = new Rect(x + w - BH - nw, y, nw + BH, BH); blocks.Add(kr); Fill(kr, new Color(27 / 255f, 35 / 255f, 64 / 255f, .55f));
-                if (yeni) GUI.color = Kit.Hex("#C9EE4B"); Etk(new Rect(kr.x + 8 * u, y, nw - 8 * u, BH), snKenarYazi, ks); GUI.color = Color.white;
-                if (Button(new Rect(x + w - BH, y, BH, BH), "i")) ogrDetay = true;
-                return y + BH + 6 * u;
-            }
-            // 2026-11-29 Serbest antrenman (yasin: "Sayı sayılmaz sadece vuruşlara odaklanılır"): aynı kenar kapsülü, sayı yerine
-            // doğrudan Bitir (sessiz çıkış, GameRoot.SerbestCik) ve "i". Sayaç, rekor, "Hızlanıyor" yok; vuruşun adı/kaçış nedeni
-            // sayı yazısında (Core DrilTop) kalır. Bitir eni OgrKartDar'daki gibi düğmenin kendi yazı stiliyle ölçülür (44 pt taban).
-            if (a.dril == Sonsuz.SerbestTanim && a.bilgi == null && !ogrDetay)
-            {
-                float sbW = Mathf.Max(BH, btn.CalcSize(Ic(L.T("Bitir"))).x + 24 * u);
-                blocks.Add(new Rect(x + w - BH - sbW - 6 * u, y, sbW + 6 * u + BH, BH));
-                if (Button(new Rect(x + w - BH - sbW - 6 * u, y, sbW, BH), "Bitir")) root.OgrGec();
-                if (Button(new Rect(x + w - BH, y, BH, BH), "i")) ogrDetay = true;
-                return y + BH + 6 * u;
-            }
-            if (OgrGizli && a.bilgi == null)
-            {
-                var b = new Rect(x + w - BH, y, BH, BH);
-                if (Button(b, "i")) OgrGizli = false;
-                return y + BH + 6 * u;
-            }
-            if (!OgrYaziGuncel(o, a))
-            {
-                string ilr = a.drill ? L.T(" · Top {0}/{1} · Doğru {2}", o.dene, Match.OGR_CAGRI, o.isabet) : a.bilgi != null ? "" : " · " + new string('●', o.n) + new string('○', Match.OGR_TEKRAR - o.n) + " " + o.n + "/" + Match.OGR_TEKRAR;
-                ogrSay = L.T("Antrenman {0}/{1}{2}", o.i + 1, o.liste.Count, ilr);
-                // 2026-10-26 antrenman görevi: sayaç top/isabet ve yıldız eşikleri (sayıyla; yıldız simgesi tek başına okunmaz)
-                if (a.dril == Sonsuz.Tanim) ogrSay = SonsuzSayacKisa(o);
-                else if (a.dril == Sonsuz.SerbestTanim) ogrSay = L.T("Sayı yok, top hiç bitmez");   // serbest antrenman: sayaç yok
-                else if (a.dril != null) ogrSay = L.T("Görev · Top {0}/{1} · Hedefte {2} · Yıldız eşikleri {3}", Mathf.Min(o.dene, a.dril.top), a.dril.top, o.isabet, string.Join("/", System.Array.ConvertAll(a.dril.esik, e => e.ToString())));
-                ogrSayac = a.dril == Sonsuz.Tanim ? SonsuzSayacKisa(o) : a.dril == Sonsuz.SerbestTanim ? ogrSay : a.dril != null ? L.T("Top {0}/{1} · Hedefte {2}", Mathf.Min(o.dene, a.dril.top), a.dril.top, o.isabet) : a.drill ? L.T("Top {0}/{1} · Doğru {2}", o.dene, Match.OGR_CAGRI, o.isabet) : o.n + "/" + Match.OGR_TEKRAR;
-                ogrMet = (o.izsiz ? L.T("Bir daha, bu sefer iz yok. ") : "") + (a.servis == null && a.bilgi == null && !a.drill && a.dril == null && !o.dur ? L.T("Top sana gelince oyun duracak. ") : "") + L.T(a.met);
-            }
-            string say = ogrSay, met = ogrMet;
-            if (leftWrap == null || leftWrapTaban != left) { leftWrap = new GUIStyle(left) { wordWrap = true }; leftWrapTaban = left; } var ws = leftWrap; var ns = Stil(ws, Mathf.RoundToInt(11 * fu));
-            float h1 = ws.CalcHeight(Ic(met), iw), h2 = ns.CalcHeight(Ic(L.T(a.neden)), iw);
-            int? hb = M.OgrHedefBolge(a); bool bant = hb.HasValue;
+            DersYuzey(); y = top + BH + 8 * u; float w = ColW, x = ColX, pay = 16 * u, iw = w - 2 * pay; string adimDril = a.dril != null ? a.dril.id : "";
+            if (o.i != ogrAdimI || !ReferenceEquals(adimDril, ogrAdimDril)) { ogrAdimI = o.i; ogrAdimDril = adimDril; ogrDetay = false; }
+            bool kenarda = a.bilgi == null && (a.dril == Sonsuz.Tanim || a.dril == Sonsuz.SerbestTanim ? !ogrDetay : OgrGizli);
+            if (kenarda) { if (KenarBilgi(rx - BH, y)) { if (a.dril == Sonsuz.Tanim || a.dril == Sonsuz.SerbestTanim) ogrDetay = true; else OgrGizli = false; } return y + BH + 8 * u; }
+            OgrYazi(o, a); int? hb = M.OgrHedefBolge(a);
             // canlı okuma: parmak ekrandayken "şu an bıraksan ne çıkar", sonra 2,2 sn "Çıkan"
             string tip; float sp; root.CanliOkuma(out tip, out sp); bool canliVar = root.Parmak && (tip != null || sp > 0); string canli = null; bool ok = false; float igne = -1;
             if (a.bilgi == null && !(a.dril != null && a.dril.olcu == "split"))   // split görevinde vuruş türü ölçülmez: canlı okuma yanıltır
@@ -1521,39 +1483,33 @@ namespace BirdieSmash.Game
                 else if (o.sonSp >= 0 && M.realClock - o.sonT < 2.2f) { ok = M.OgrUygunCanli(a, o.sonTip, o.sonSlice); igne = o.sonSp; canli = CanliYazi(2, ok, o.sonTip, o.sonSlice); }
                 else if (a.drill && o.cagri != null && M.s != null && M.s.from == "op") canli = CanliYazi(3, false, o.cagri, false);
             }
-            // Dar kart (2026-10-29, yasin: "antrenman kısmında instructionlar ekranı kaplıyor hiç bir şey görünmüyor"): tam kart
-            // ekranın üst yarısını, yani hedef köşelerin ve rakip sahasının olduğu yeri örtüyordu. Talimat yalnız adımın ilk topundan
-            // önce ya da "?" ile açılır; oynarken tek satır başlık + sayaç, hız bandı ve canlı okuma kalır (asıl geri bildirim).
-            // Bilgi adımları (Anladım, devam) oyun durduğu için tam kalır.
-            // 2026-12-05 (stabilite/performans turu): adım anahtarı her OnGUI çağrısında (karede 2+) dize birleştirmesiyle kuruluyordu;
-            // aynı karşılaştırma sayı + başvuruyla, ayırmasız.
-            string adimDril = a.dril != null ? a.dril.id : "";
-            if (o.i != ogrAdimI || !ReferenceEquals(adimDril, ogrAdimDril)) { ogrAdimI = o.i; ogrAdimDril = adimDril; ogrDetay = false; }
-            bool ilkTop = a.dril != null || a.drill ? o.dene == 0 : o.n == 0 && o.miss == 0;
-            // 2026-10-30 (yasin: "ilk vuruşta da yazılar çok yer kaplıyor"): ilk top da dar karttır; tam kartın sayaç satırı,
-            // "neden" paragrafı ve ayrı Görevi bitir satırı yerine başlık satırının altında yalnız talimat (met) durur. Neden ve
-            // yıldız eşikleri "?" ile açılan tam kartta kalır.
-            bool kompakt = a.bilgi == null && !ogrDetay;
-            if (kompakt) return OgrKartDar(M, a, y, x, w, iw, bant, hb, canli, igne, ilkTop ? met : null);
-            float h = 12 * u + 18 * u + 24 * u + h1 + 6 * u + h2 + (bant ? 34 * u : 0) + (canli != null ? 22 * u : 0) + 10 * u + BH + (a.bilgi != null ? BH + 8 * u : 0) + 10 * u;
-            var r = new Rect(x, y, w, h); blocks.Add(r); GUI.Box(r, GUIContent.none, card);
-            if (a.bilgi == null && Button(new Rect(x + w - 12 * u - BH, y + 6 * u, BH, BH), "−")) ogrDetay = false;
-            float yy = y + 10 * u;
-            Etk(new Rect(x + 12 * u, yy, iw, 18 * u), say, Stil(left, Mathf.RoundToInt(11 * fu))); yy += 18 * u;
-            Etk(new Rect(x + 12 * u, yy, iw, 24 * u), L.T(a.bas), leftB); yy += 24 * u;
-            GUI.Label(new Rect(x + 12 * u, yy, iw, h1), met, ws); yy += h1 + 6 * u;
-            var nc = GUI.color; GUI.color = new Color(1, 1, 1, .7f); GUI.Label(new Rect(x + 12 * u, yy, iw, h2), L.T(a.neden), ns); GUI.color = nc; yy += h2;
-            if (bant) { yy += 6 * u; HizBandi(a, hb.Value, igne, x + 12 * u, yy, iw); yy += 28 * u; }
-            if (canli != null) { SimgeliYaz(new Rect(x + 12 * u, yy + 2 * u, iw, 20 * u), canli, leftB, CanliRenk(canli)); yy += 22 * u; }
-            yy += 10 * u;
-            if (a.bilgi != null) { if (Button(new Rect(x + 12 * u, yy, iw, BH), "Anladım, devam", true)) M.OgrBilgiGec(); yy += BH + 8 * u; }
-            if (Button(new Rect(x + 12 * u, yy, iw, BH), a.dril == Sonsuz.SerbestTanim ? "Bitir" : a.dril != null ? "Görevi bitir" : "Antrenmanı geç")) root.OgrGec();
+            bool ilkTop = a.dril != null || a.drill ? o.dene == 0 : o.n == 0 && o.miss == 0, tam = a.bilgi != null || ogrDetay;
+            // Dar kartta satırın boyu canlı okumaya göre değişmez: parmak değince kart kıpırdamasın.
+            float b = Mathf.Max(1, fu / u), h1 = Mathf.Max(26 * u * b, 32 * u), hr = hb.HasValue ? 22 * u * b : 0, dug = a.bilgi != null ? 0 : tam ? 40 * u : 40 * u + BH;
+            var bs = Stil(leftB, Mathf.RoundToInt(17 * fu)); var cs = SarStil(Stil(left, Mathf.RoundToInt(13 * fu)), TextAnchor.UpperLeft);   // yazı rolleri: §3 (17 · 15 · 13)
+            string ad = L.T(a.bas), kisa = L.T(a.neden), met = tam ? ogrMet : ogrTek ?? (ilkTop ? ogrMet : kisa); var ys = KartYazi(met, iw); float h2 = ys.CalcHeight(Ic(met), iw), sh = ys.lineHeight;
+            float hs = tam && a.bilgi == null ? cs.CalcHeight(Ic(ogrSay), iw) + 4 * u : 0, hk = tam ? cs.CalcHeight(Ic(kisa), iw) + 4 * u : 0, hc = tam && canli != null ? sh + 4 * u : 0, hd = a.bilgi != null ? BH + 10 * u : 0;
+            float h = 8 * u + h1 + 2 * u + h2 + hs + hk + hc + hr + hd + 8 * u; var r = new Rect(x, y, w, h); Boya(r, dersKutu, Color.white); blocks.Add(r); float yy = y + 8 * u;
+            Etk(new Rect(x + pay, yy, iw - dug, h1), ad, OrtaSol(Sigdir(bs, ad, iw - dug)));
+            if (tam) { if (a.bilgi == null && KartDugme(new Vector2(x + w - pay - 11 * u, yy + h1 / 2), "–", "−")) ogrDetay = false; }
+            else { if (KartDugme(new Vector2(x + w - pay - 11 * u - BH, yy + h1 / 2), "?", "?")) ogrDetay = true; if (KartDugme(new Vector2(x + w - pay - 11 * u, yy + h1 / 2), "i", "i")) OgrGizli = true; }
+            yy += h1 + 2 * u;
+            if (canli != null && !tam) SimgeliYaz(new Rect(x + pay, yy, iw, sh), canli, Sigdir(Stil(leftB, Mathf.RoundToInt(15 * fu)), canli, iw - 22 * u), CanliRenk(canli)); else GUI.Label(new Rect(x + pay, yy, iw, h2), met, ys);
+            yy += h2; GUI.color = DERS_SOLUK;
+            if (hk > 0) { GUI.Label(new Rect(x + pay, yy + 4 * u, iw, hk), kisa, cs); yy += hk; }
+            if (hs > 0) { GUI.Label(new Rect(x + pay, yy + 4 * u, iw, hs), ogrSay, cs); yy += hs; }
+            GUI.color = Color.white; if (hc > 0) { SimgeliYaz(new Rect(x + pay, yy + 4 * u, iw, sh), canli, Sigdir(Stil(leftB, Mathf.RoundToInt(15 * fu)), canli, iw - 22 * u), CanliRenk(canli)); yy += hc; }
+            if (hb.HasValue) { var sn = Match.OgrBolgeSinir(a); int z = hb.Value; HizRay(z == 0 ? 0 : sn[z - 1], z < sn.Length ? sn[z] : Match.OGR_MAX, sn, igne, x + pay, yy + 4 * u, iw, hr - 4 * u); yy += hr; }
+            if (a.bilgi != null && Button(new Rect(x + pay, yy + 10 * u, iw, BH), "Anladım, devam", true)) M.OgrBilgiGec();
             return y + h + 8 * u;
         }
+        // Kart başlığı düğmelerin hizasında: sola yaslı, dikeyde ortalı kopya (stil başına bir kez).
+        static readonly Dictionary<GUIStyle, GUIStyle> ortaSol = new Dictionary<GUIStyle, GUIStyle>();
+        static GUIStyle OrtaSol(GUIStyle s) { GUIStyle k; if (!ortaSol.TryGetValue(s, out k)) { if (ortaSol.Count > 64) ortaSol.Clear(); ortaSol[s] = k = new GUIStyle(s) { alignment = TextAnchor.MiddleLeft }; } return k; }
 
         // canlı okuma rengi: ✓ limon (senin isabetin), ✗ altın (eski turuncu yerine, Stadyum Pop'ta uyarı rengi yok), bilgi soluk
         static Color CanliRenk(string t) { return t.StartsWith("✓") ? Kit.Hex("#C9EE4B") : t.StartsWith("✗") ? Kit.Hex("#F9D272") : Kit.Hex("#D6E2FF"); }
-        int ogrAdimI = -1; string ogrAdimDril; bool ogrDetay;
+        int ogrAdimI = -1; string ogrAdimDril; bool ogrDetay; public void OgrKartTur(bool detay, bool gizli) { ogrDetay = detay; ogrGizliK = gizli ? 1 : 0; }   // ekran turu: "?" ve "i" (kayıt yazmaz)
         string canliYazi, canliTip; int canliKip; bool canliOk, canliSlice; string canliEn;
         string CanliYazi(int kip, bool ok, string tip, bool slice)
         {
@@ -1563,48 +1519,11 @@ namespace BirdieSmash.Game
             string ad = tip == null ? (kip == 1 ? L.T("Yukarı kaydır") : "") : kip == 2 && slice ? "Slice" : L.T(Match.OGR_AD.ContainsKey(tip) ? Match.OGR_AD[tip] : tip);
             return canliYazi = (ok ? "✓ " : "✗ ") + L.T(kip == 1 ? "Şu an" : "Çıkan") + ": " + ad;
         }
-        int snKenarN = -1; bool snKenarYeni; string snKenarYazi;
         static int ogrGizliK = -1;
         static bool OgrGizli
         {
             get { if (ogrGizliK < 0) { try { ogrGizliK = PlayerPrefs.GetInt("tuytop_ogr_gizli", 0); } catch { ogrGizliK = 0; } } return ogrGizliK == 1; }
             set { ogrGizliK = value ? 1 : 0; PlayerPrefs.SetInt("tuytop_ogr_gizli", ogrGizliK); Ayar.KaydetSonra(); }
-        }
-        // hız bandı: bölgeler oyunun kendi eşikleri; hedef bölge ▸ ile ve çerçeveyle (yalnız renkle değil)
-        void HizBandi(OgrAdim a, int hb, float igne, float bx, float yy, float bwid)
-        {
-            var sinir = Match.OgrBolgeSinir(a); var adlar = Match.OgrBolgeAd(a); float b0 = 0;
-            for (int i = 0; i < adlar.Length; i++)
-            {
-                float b1 = i < sinir.Length ? sinir[i] : Match.OGR_MAX; var zr = new Rect(bx + bwid * b0 / Match.OGR_MAX, yy, bwid * (b1 - b0) / Match.OGR_MAX - 2 * u, 22 * u); bool hed = i == hb;
-                // 2026-12-19 kalite turu: hedef bölge eski ince limon çerçeve + "›" yazı glifiydi; artık limon dolgu + mürekkep yazı +
-                // çizilmiş ok simgesi (yalnız renkle değil, dolgu ve simgeyle de okunur; §8 limon = senin hedefin).
-                Fill(zr, hed ? new Color(.788f, .933f, .294f, .95f) : new Color(1, 1, 1, .08f));
-                string ad = L.T(adlar[i]); var zs = Glif(Sigdir(Stil(tiny, -1, hed ? FontStyle.Bold : FontStyle.Normal), ad, zr.width - (hed ? 16 * u : 2)), ad);
-                if (hed) SimgeliYaz(zr, ad, zs, A_CTA_MUREKKEP, Ikonlar.Ileri); else GUI.Label(zr, ad, zs); b0 = b1;
-            }
-            if (igne >= 0) { float ix = bx + bwid * Mathf.Min(igne, Match.OGR_MAX) / Match.OGR_MAX; Fill(new Rect(ix - 1.5f * u, yy - 4 * u, 3 * u, 30 * u), Color.white); }
-        }
-        // Dar antrenman kartı: [başlık · sayaç] [?] [Bitir] tek satır (44 pt düğmeler), altında hız bandı ve canlı okuma.
-        float OgrKartDar(Match M, OgrAdim a, float y, float x, float w, float iw, bool bant, int? hb, string canli, float igne, string met = null)
-        {
-            var o = M.ogr; float bw = BH, bitW = Mathf.Max(BH, btn.CalcSize(Ic(L.T("Bitir"))).x + 24 * u);   // düğmenin kendi yazı stiliyle (small ile ölçünce "Finis h" kırılıyordu)
-            var ms = met != null && leftWrap != null ? Stil(leftWrap, Mathf.RoundToInt(12 * fu)) : null;   // leftWrap: çağıran OgrKart kurar (sarmalı)
-            float hm = ms != null ? ms.CalcHeight(Ic(met), iw) + 4 * u : 0;
-            float h = 8 * u + BH + hm + (bant ? 30 * u : 0) + (canli != null ? 22 * u : 0) + 8 * u;
-            var r = new Rect(x, y, w, h); blocks.Add(r); Fill(r, new Color(27 / 255f, 35 / 255f, 64 / 255f, .62f));
-            float yy = y + 8 * u, tw = iw - bw * 2 - bitW - 18 * u;
-            string sayac = ogrSayac;   // OgrKart bu karede kurdu/önbellekten verdi (OgrYaziGuncel)
-            string bas = L.T(a.bas); var bs = Sigdir(leftB, bas, tw); Etk(new Rect(x + 12 * u, yy, tw, BH * .58f), bas, bs);
-            var ss = Sigdir(Stil(left, Mathf.RoundToInt(11 * fu)), sayac, tw); Etk(new Rect(x + 12 * u, yy + BH * .55f, tw, BH * .45f), sayac, ss);
-            if (Button(new Rect(x + w - 12 * u - bitW - bw * 2 - 12 * u, yy, bw, BH), "i")) OgrGizli = true;
-            if (Button(new Rect(x + w - 12 * u - bitW - bw - 6 * u, yy, bw, BH), "?")) ogrDetay = true;
-            if (Button(new Rect(x + w - 12 * u - bitW, yy, bitW, BH), "Bitir")) root.OgrGec();
-            yy += BH;
-            if (ms != null) { GUI.Label(new Rect(x + 12 * u, yy + 2 * u, iw, hm), met, ms); yy += hm; }
-            if (bant) { yy += 6 * u; HizBandi(a, hb.Value, igne, x + 12 * u, yy, iw); yy += 24 * u; }
-            if (canli != null) SimgeliYaz(new Rect(x + 12 * u, yy + 2 * u, iw, 20 * u), canli, Sigdir(leftB, canli, iw), CanliRenk(canli));
-            return y + h + 8 * u;
         }
 
         // Duraklat (2026-10-30 Ar-Ge #1, yasin "yap"): maç sonu ekranının Tüycükler dili. Eskisi Unity'nin varsayılan yazısı ve
@@ -1678,9 +1597,9 @@ namespace BirdieSmash.Game
             // "Emin misin? Bir kez daha dokun" yazısına çevirir (renk + yazı, yalnız renk değil); 2,5 sn içinde ikinci dokunuş
             // başlatır, süre geçerse düğme eski hâline döner. 0–0'da onay yok (kaybedilecek bir şey yok). Simge sırası önerisi
             // reddedildi: yazılı üç satır her dilde daha okunur.
-            bool ilerledi = M.Dril != null ? M.ogr != null && M.ogr.dene > 0 : M.sc[0] + M.sc[1] > 0, onay = bastanOnayT >= 0 && Time.unscaledTime - bastanOnayT < 2.5f;
+            bool ilerledi = M.Dril != null ? M.ogr != null && M.ogr.dene > 0 : M.ogr != null ? M.ogr.i > 0 : M.sc[0] + M.sc[1] > 0, onay = bastanOnayT >= 0 && Time.unscaledTime - bastanOnayT < 2.5f;
             var rb = new Rect(x, y, w, bh);
-            bool bastan = ADugme(rb, L.T(onay ? "Emin misin? Bir kez daha dokun" : "Maçı baştan başlat"), fa);
+            bool bastan = ADugme(rb, L.T(onay ? "Emin misin? Bir kez daha dokun" : M.ogr != null ? "Baştan başlat" : "Maçı baştan başlat"), fa);
             if (onay) KutuCiz(rb, aKutuLimon, fa);   // lacivert kutunun üstüne turuncu çerçeve
             if (bastan)
             {
@@ -1705,20 +1624,21 @@ namespace BirdieSmash.Game
             string bilgi;
             if (M.Dril == Sonsuz.Tanim) bilgi = L.T(M.Dril.ad) + " · " + SonsuzSayac(M.ogr);
             else if (M.Dril == Sonsuz.SerbestTanim) bilgi = L.T(M.Dril.ad) + " · " + L.T(Ayar.ZORLUK_AD[Sonsuz.zorluk]) + (M.YarimSaha ? " · " + L.T("Yarım saha") : "");   // serbest: sayı yok
+            else if (M.ogr != null && M.Dril == null) bilgi = DersYeri(M);   // ders: vuruş, bölüm ve basamak (maç skoru ve rakip değil)
             else if (M.Dril != null) bilgi = L.T(M.Dril.ad) + " · " + L.T("Top {0}/{1} · Hedefte {2}", Mathf.Min(M.ogr.dene, M.Dril.top), M.Dril.top, M.ogr.isabet);
             // 2026-11-14 inceleme (fikir 07:05 #6): kariyer yeri (şehir) kalktı; maç içinde hiçbir kararı etkilemiyor, maç kartında
             // ve kariyer sayfasında yazıyor. Büyük yazıda satır ikiye iniyordu.
             else bilgi = L.T("{0} sayı", M.target) + " · " + L.T("Rakip") + " " + M.RakipAd(false)
                 + (M.degistirici != null && Gunluk.Deg(M.degistirici) != null ? " · " + L.T(Gunluk.Deg(M.degistirici).ad) : "");   // kural maçında kuralın adı (2026-11-08)
             pzBilgi = bilgi;
-            pzSkorA = M.Dril != null ? null : Sayi(M.sc[0]); pzSkorB = M.Dril != null ? null : " – " + Sayi(M.sc[1]);
+            pzSkorA = M.ogr != null ? null : Sayi(M.sc[0]); pzSkorB = M.ogr != null ? null : " – " + Sayi(M.sc[1]);
             // 2026-11-23 inceleme (fikir 17:06 #3): patron maçında zorlanıp duraklatan oyuncu imza vuruşunun cevabını maç kartında
             // görmüştü, maç içinde göremiyordu; ders maç sonuna (Ozet.Ipucu) kalıyordu. Kartla aynı satır, soluk. Zorluk değişmez.
-            var im = M.Dril == null && M.stil != null && M.stil.patron ? KariyerVeri.Imza(M.stil.imza) : null;
+            var im = M.ogr == null && M.stil != null && M.stil.patron ? KariyerVeri.Imza(M.stil.imza) : null;
             pzImza = im != null && !string.IsNullOrEmpty(im.cevap) ? L.T(im.ad) + ": " + L.T(im.cevap) : null;
             pzBhY = bst.CalcHeight(Ic(bas), w); pzSh = pzSkorA == null ? 0 : aSkor.CalcHeight(Ic(pzSkorA + pzSkorB), w); pzIh = aIpucu.CalcHeight(Ic(bilgi), w);
             pzImH = pzImza == null ? 0 : aIpucu.CalcHeight(Ic(pzImza), w);
-            pzCt = UiKok.Buyuk(L.T("Maça devam et")); float cth = SigdirSar(aCta, pzCt, w - CtaPay(s)).CalcHeight(Ic(pzCt), w - CtaPay(s)); pzCtaH = Mathf.Max(80 * s, cth + 22 * s);
+            pzCt = UiKok.Buyuk(L.T(M.ogr != null ? "Devam et" : "Maça devam et")); float cth = SigdirSar(aCta, pzCt, w - CtaPay(s)).CalcHeight(Ic(pzCt), w - CtaPay(s)); pzCtaH = Mathf.Max(80 * s, cth + 22 * s);
             float blok = pzBhY + 6 * s + pzSh + pzIh + 22 * s + pzCtaH + 12 * s + 4 * bh + 3 * gap + (M.ogr != null ? bh + gap : 0), sig = H - top - bot - BH - 8 * s;
             // İmza satırı sığmazsa (büyük yazı, kısa ekran) düşer; görevler aşağıda kendi sığma döngüsüyle ondan önce düşer.
             if (pzImza != null) { if (blok + pzImH > sig) { pzImza = null; pzImH = 0; } else blok += pzImH; }
@@ -1726,7 +1646,7 @@ namespace BirdieSmash.Game
             // "hangi yıldızı kovalıyordum" sorusunun cevabını burada okur. Simge + yazı (yalnız renk değil): ○ kalan + sayaç, ✓ biten
             // soluk. Antrenman/Sonsuz rallide yok (M.Dril). Büyük yazıda blok sığmazsa yalnız kalanlar, o da sığmazsa hiç.
             string[] gs = null; float gh = 0;
-            if (M.Dril == null && M.gorevler != null && M.gorevler.Count > 0)
+            if (M.ogr == null && M.gorevler != null && M.gorevler.Count > 0)
             {
                 for (int tur = 0; tur < 2 && (gs == null || blok + gh > sig); tur++)
                 {
