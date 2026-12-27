@@ -177,7 +177,7 @@ namespace BirdieSmash.Game
             var sg = new GameObject("ugultu"); sg.transform.SetParent(transform, false); swo = sg.AddComponent<Swoosh>();
             // Kayıtların hepsi burada, müzik ve menü dokularının LoadAsync'i başlamadan: karelere yayılınca bir yükleme süren istekleri
             // bekleyip açılış perdesini 1,2 sn donduruyordu (r1245). Hepsi birlikte ~17 ms (bulut).
-            foreach (var ad in KAYIT_ADLARI) Kayit(ad);
+            { var olY = System.Diagnostics.Stopwatch.StartNew(); foreach (var ad in KAYIT_ADLARI) Kayit(ad); OlcEkle("kayit", (float)olY.Elapsed.TotalMilliseconds); }
             Isit();   // açılış perdesi bu sıra bitene kadar kapalı kalır (Hazir)
             muzikIstek = Resources.LoadAsync<AudioClip>("ses/menu_muzik");
         }
@@ -191,6 +191,8 @@ namespace BirdieSmash.Game
         // Sıra boşalana kadar perde kapalı kalır (Hud: dönen tüy top + "Hazırlanıyor…").
         readonly Queue<System.Action> isitSira = new Queue<System.Action>(); public System.Func<bool> sakin;
         public bool Hazir { get { return isitSira.Count == 0; } }
+        public static readonly Dictionary<string, float> Olc = new Dictionary<string, float>();
+        static void OlcEkle(string k, float ms) { float v; Olc.TryGetValue(k + ".toplam", out v); Olc[k + ".toplam"] = v + ms; Olc.TryGetValue(k + ".en", out v); Olc[k + ".en"] = Mathf.Max(v, ms); Olc.TryGetValue(k + ".adet", out v); Olc[k + ".adet"] = v + 1; }
         public void Isit()
         {
             isitSira.Clear();   // tel/raket değişip yeniden istenirse sıra ikilenmesin
@@ -282,10 +284,10 @@ namespace BirdieSmash.Game
             if (isitSira.Count == 0)
             {
                 if (artSira.Count > 0 && derinSakin != null && derinSakin())
-                    for (int i = 0; i < 4 && artSira.Count > 0; i++) { var g = artSira.Dequeue(); try { g(); } catch (System.Exception) { } }
+                    for (int i = 0; i < 4 && artSira.Count > 0; i++) { var g = artSira.Dequeue(); var olK = System.Diagnostics.Stopwatch.StartNew(); try { g(); } catch (System.Exception) { } OlcEkle("art", (float)olK.Elapsed.TotalMilliseconds); }
                 return;
             }
-            for (int i = 0; i < 2 && isitSira.Count > 0; i++) { var f = isitSira.Dequeue(); try { f(); } catch (System.Exception) { } }
+            for (int i = 0; i < 2 && isitSira.Count > 0; i++) { var f = isitSira.Dequeue(); var olK = System.Diagnostics.Stopwatch.StartNew(); try { f(); } catch (System.Exception) { } OlcEkle("isit", (float)olK.Elapsed.TotalMilliseconds); if (olK.Elapsed.TotalMilliseconds > 60) Olc["olAd." + f.Method.Name + ".kare" + Time.frameCount] = (float)olK.Elapsed.TotalMilliseconds; }
         }
         // İnceleme 2026-11-16 12:05 #2: rövanşta tel/raket aynıysa 52 işin hepsi önbellekten dönüyordu ama sıra karede ikişer
         // işlendiği için perde ~26 kare (60 Hz'de ~0,43 sn) boşuna kapalı kalıyordu. Önbellekte olan sıraya girmez; ilk maç ve
