@@ -360,6 +360,13 @@ namespace BirdieSmash.Game
         // kariyer, Hızlı maç, Günün maçı, Usta yolu) ya da Game Center arkadaş maçında arkadaş karnesi ("Bu sezon 2–1 · toplam 5–3").
         // İlk karşılaşmada satır yok (karne boş). Dereceli, oda ve bot maçında yok. Yazı maç başında bir kez kurulur (OnGUI okur).
         public string kartKarne; string onlineRakipId;
+        // Online rakip insan (2026-12-27): maç başı kartında tabandaki bot tarzı ("Smaşçı. Her baş üstü topu smaçlar…") yazılmaz. Derecelide ligi ve
+        // kupası (yerleşmemişse "Yerleşme maçları"), oda ve arkadaş maçında seviyesi; kartı gelmediyse yalnız adı (null).
+        public string OnlineKartAlt()
+        {
+            var k = match != null && match.stil != null ? match.stil.kart : null; if (k == null) return null;
+            return onlineYol == OnlineYol.Dereceli ? (k.kupa >= 0 ? L.T(Lig.Ad(k.kupa)) + " · " + k.kupa.ToString(L.Kultur) : L.T("Yerleşme maçları")) : L.T("Seviye {0}", k.seviye);
+        }
         string KartKarneKur(MatchOptions o)
         {
             if (o.ogr || o.dril != null || o.stil == null || mod == Mod.Bot || mod == Mod.Dril) return null;
