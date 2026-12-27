@@ -2109,20 +2109,20 @@
 .rehber-ust { justify-content: space-between; align-items: center; flex-wrap: nowrap; margin: 0; }
 .buyuk-yazi .rehber-ust { flex-wrap: wrap; }
 .rehber-baslik { flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: normal; }
-.rehber-hiz { margin: 14px 0 2px 0; align-self: stretch; }
+.rehber-hiz { margin: 16px 0 4px 0; align-self: stretch; }
 .rehber-hiz-ray { height: 8px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.18); }
 .rehber-hiz-hedef { position: absolute; top: 0; bottom: 0; border-radius: 4px; background-color: var(--lime); }
 .rehber-hiz-adlar { flex-direction: row; flex-wrap: nowrap; margin-top: 4px; }
 .rehber-hiz-ad { color: var(--mu); -unity-text-align: middle-center; white-space: nowrap; }
 .rehber-hiz-ad--hedef { color: var(--lime); }
-.rehber-ucus { margin-top: 10px; margin-bottom: 6px; }
-.rehber-ucus-ad { position: absolute; top: 3px; color: var(--mu); }
+.rehber-ucus { margin-top: 8px; margin-bottom: 8px; }
+.rehber-ucus-ad { position: absolute; top: 4px; color: var(--mu); }
 .rehber-ucus-ad--sen { left: 8px; }
 .rehber-ucus-ad--rakip { right: 8px; }
-.rehber-ucus-ciz { height: 60px; border-radius: 10px; background-color: rgba(9, 31, 74, 0.45); overflow: hidden; }
+.rehber-ucus-ciz { height: 60px; border-radius: 8px; background-color: rgba(9, 31, 74, 0.45); overflow: hidden; }
 .rehber-yazi { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 12px; }
 .rehber-yazi > .yazi { white-space: normal; }
 .jest-simge { margin-right: 12px; }
-.liste-grup > .rehber-satir { padding-left: 20px; background-color: rgba(9, 31, 74, 0.28); }
+.liste-grup > .rehber-satir { padding-left: 24px; background-color: rgba(9, 31, 74, 0.28); }
 .liste-grup > .rehber-satir--secili { background-color: rgba(201, 238, 75, 0.14); }
-.liste-grup > .rehber-grup > .ikon { margin-left: 10px; }
+.liste-grup > .rehber-grup > .ikon { margin-left: 8px; }
