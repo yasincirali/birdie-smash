@@ -78,6 +78,7 @@ namespace BirdieSmash.EditorTools
             mi.useFileScale = true; mi.globalScale = 1;
             mi.importBlendShapes = true; mi.importBlendShapeNormals = ModelImporterNormals.None; mi.importCameras = false; mi.importLights = false;
             mi.meshCompression = ModelImporterMeshCompression.Low;
+            mi.isReadable = true;   // tanıtım dalı: figür dökümü (EkranTuruTanitim.TnDok) bütün ağları okur
             if (Path.GetFileNameWithoutExtension(assetPath) == "tuycuk") mi.isReadable = true;   // tepe tüyü kapalı şapkada çalışma anında ayıklanır (SapkaAg.Tuysuz)
             var meta = MetaOku(); if (meta != null && PaylasilanKlip(meta)) mi.importAnimation = false;
         }

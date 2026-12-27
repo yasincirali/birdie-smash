@@ -1,0 +1,98 @@
+name: Tanıtım filmi çekimleri
+# 2026-12-27 (yasin: "bana cool ve kaliteli tanıtım videosu da çek"). Yalnız `video/tanitim-*` deneme dalları. Oyuncu bir kez derlenir
+# (tool/tanitim/oyuncu_run.txt'de koşu numarası varsa o koşunun derlemesi indirilir), her tool/tanitim/is_*.txt ayrı işte çekilir.
+on:
+  push:
+    branches: ['video/tanitim-*']
+concurrency:
+  group: tanitim-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      isler: ${{ steps.m.outputs.isler }}
+      run: ${{ steps.m.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          echo "isler=$(ls tool/tanitim/is_*.txt | xargs -n1 basename | sed 's/\.txt$//' | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().split()))')" >> "$GITHUB_OUTPUT"
+          echo "run=$(cat tool/tanitim/oyuncu_run.txt 2>/dev/null | tr -dc 0-9)" >> "$GITHUB_OUTPUT"
+  derle:
+    needs: plan
+    if: needs.plan.outputs.run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+      - uses: actions/cache/restore@v4
+        with:
+          path: unity/BirdieSmash/Library
+          key: unity-library-linux-v2-${{ hashFiles('unity/BirdieSmash/Assets/**', 'unity/BirdieSmash/Packages/**') }}
+          restore-keys: |
+            unity-library-linux-v2-
+      - uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          targetPlatform: StandaloneLinux64
+          projectPath: unity/BirdieSmash
+          buildMethod: BirdieSmash.EditorTools.CiBuild.Linux
+          buildName: BirdieSmash
+          versioning: None
+      - run: sudo tar -C build -czf oyuncu.tgz StandaloneLinux64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oyuncu
+          path: oyuncu.tgz
+          retention-days: 5
+  cek:
+    needs: [plan, derle]
+    if: always() && needs.plan.result == 'success' && (needs.derle.result == 'success' || needs.derle.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        is: ${{ fromJson(needs.plan.outputs.isler) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: oyuncu
+          run-id: ${{ needs.plan.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Çekim
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa ffmpeg > /dev/null
+          tar -xzf oyuncu.tgz && chmod -R a+rwX StandaloneLinux64
+          EXE=$(ls StandaloneLinux64/BirdieSmash* | grep -v '_Data' | head -1); O="$RUNNER_TEMP/v"; mkdir -p "$O"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 6600 xvfb-run -a -s "-screen 0 2000x2000x24" "$EXE" -screen-width 1080 -screen-height 1920 -screen-fullscreen 0 -force-glcore \
+            -logFile "$O/player.log" -bsekran "$O" -bskip tanitim -bstsatir "$PWD/tool/tanitim/${{ matrix.is }}.txt" || echo "çıkış $?"
+          cat "$O/rapor.txt" || true; grep -E "Exception|Error" "$O/player.log" | grep -v ALSA | sort | uniq -c | sort -rn | head -20 || true
+      - name: MP4
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/v"; for d in kl_*/; do [ -f "$d/00000.jpg" ] || continue; d=${d%/}; ffmpeg -loglevel error -y -framerate 60 -i "$d/%05d.jpg" -c:v libx264 -preset medium -crf 14 -pix_fmt yuv420p -color_range tv -vf scale=out_color_matrix=bt709:out_range=tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 "${d#kl_}.mp4"; rm -rf "$d"; done
+          gzip -9 dk_*.ag dk_*.hrk 2>/dev/null || true; tail -c 300000 player.log > player_son.log; rm -f player.log; ls -la
+      - name: tanitim-sonuc dalına yaz
+        if: always()
+        run: |
+          git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"; W="$RUNNER_TEMP/sonuc"; D="r${{ github.run_number }}/${{ matrix.is }}"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/v/." "$W/$D/"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/sonuc.index"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            rm -f "$GIT_INDEX_FILE"; P=""
+            if git fetch -q --no-tags --depth=1 --filter=blob:none origin tanitim-sonuc 2>/dev/null; then UC=$(git rev-parse FETCH_HEAD); git read-tree "$UC"; P="-p $UC"; else git read-tree --empty; fi
+            git --work-tree="$W" add -f -A -- ":/$D"; C=$(git commit-tree "$(git write-tree --missing-ok)" $P -m "tanitim $D")
+            git push -q origin "$C:refs/heads/tanitim-sonuc" && exit 0; sleep $((i * 3 + RANDOM % 6))
+          done; exit 1
