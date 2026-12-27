@@ -1577,21 +1577,9 @@
    noktasıyla aynı biçim (mercan, açık halka); köşenin dışına 3 birim taşar ki kartın ilk satırına (çubuk, başlık) binmesin. Dokunuş almaz. */
 .hazir-nokta { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 5px; background-color: #E8505B; border-width: 2px; border-color: #FFFFFF; }
 
-/* 2026-12-20 bekleme anları (öneri belgesi #8, UiKok Bekleme.cs): dönen tüy satırı ve dereceli eşleşme kartı. */
+/* 2026-12-20 bekleme anları (öneri belgesi #8, UiKok Bekleme.cs): dönen tüy satırı (dereceli eşleşme kartının yerini 27 Aralık'ta Salon aldı). */
 .bekleme-satir { flex-direction: row; align-items: center; margin-top: 8px; }
 .tuy-don { overflow: visible; }
-.eslesme-kart { padding: 12px 12px; }
-.eslesme-satir { flex-direction: row; align-items: center; justify-content: center; }
-.eslesme-taraf { flex-grow: 1; flex-basis: 0; flex-shrink: 1; align-items: center; min-width: 0; }
-.eslesme-yuva { width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: var(--cta-ink); overflow: hidden; align-items: center; justify-content: center; }
-.eslesme-yuva--rakip { background-color: var(--cta-ink); }
-/* kart yuvanın içinde büyüyerek yerine oturur (ölçek + opaklık; yuvadan dışarı taşmaz, r454'te kayan kartın "?"si alttaki yazıyla çakışıyordu) */
-.eslesme-kartcik { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; scale: 1 1; opacity: 1;
-    transition-property: scale, opacity; transition-duration: 0.24s, 0.16s; transition-timing-function: ease-out-back, ease-out; }
-.eslesme-kartcik--gir { scale: 0.6 0.6; opacity: 0.2; transition-duration: 0s, 0s; }
-.az-hareket .eslesme-kartcik { transition-duration: 0s, 0s; }
-.eslesme-soru { position: absolute; right: 8px; bottom: 6px; color: #FFFFFF; -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); }
-.eslesme-vs { color: var(--sun); -unity-font-definition: resource("fonts/Baloo2-ExtraBold"); margin: 0 8px 24px 8px; flex-shrink: 0; }
 /* 2026-12-20 görev sandığı (Game/UI/SandikEkran.cs): Oyna satırı sv-hedef kalıbı + solda sandık simgesi; dolunca kenar güneş
    sarısı (sv-hedef--gelisim ile aynı dil, nokta/nabız yok). Açılış anı seviye anının iskeleti (seviye-ani). */
 .sandik-satir-simge { margin-right: 8px; }
@@ -2128,3 +2116,119 @@
 .liste-grup > .rehber-grup > .ikon { margin-left: 8px; }
 /* Büyük yazıda açık bölümün dönen oku satırın kenarına değmesin (r1274). */
 .buyuk-yazi .liste-grup > .rehber-grup { padding-right: 16px; }
+
+/* ===== 2026-12-27 Çevrimiçi "Salon" (UI/SalonEkran.cs): üstte sahne, altta üç iş ve tek sarı eylem. Hareket yalnız opaklık, kayma, dönme, ölçek. ===== */
+.salon { flex-grow: 1; flex-shrink: 1; }
+.salon-basi { position: absolute; left: 0; right: 0; top: 0; background-color: rgba(0, 0, 0, 0); border-bottom-width: 0; }
+.salon-basi .geri-simge { background-color: rgba(9, 24, 66, 0.62); border-top-left-radius: 22px; border-top-right-radius: 22px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
+.salon-sahne { flex-grow: 1; flex-shrink: 0; flex-basis: 0; min-height: 200px; }
+.kisa .salon-sahne { min-height: 172px; }
+.buyuk-yazi .salon-sahne { min-height: 150px; }
+.salon-kat { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.salon-resim, .salon-pano { position: absolute; }
+.salon-ust-golge { position: absolute; left: 0; right: 0; top: -60px; height: 150px; rotate: 180deg; opacity: 0.8; }
+/* ışıklar: kimse yokken rakibin köşesi az aydınlık, aramada sönük, rakip bulununca tam açık */
+.salon-acik { opacity: 0.3; transition-property: opacity; transition-duration: 0.28s; transition-timing-function: ease-out; }
+.salon--ara .salon-acik { opacity: 0; }
+.salon--yok .salon-acik { opacity: 0; }
+.salon--bulundu .salon-acik { opacity: 1; }
+.salon-golge { transition-property: opacity; transition-duration: 0.22s; }
+.salon--yok .salon-golge { opacity: 0.55; }
+.salon--bulundu .salon-golge { opacity: 0; }
+.salon-isiklar { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none; }
+.salon--ara .salon-isiklar { display: flex; }
+.salon-isik { opacity: 0.5; transform-origin: 50% 0; transition-property: rotate; transition-duration: 1.35s; transition-timing-function: ease-in-out-sine; }
+.az-hareket .salon-isik, .az-hareket .salon-acik, .az-hareket .salon-golge { transition-duration: 0s; }
+.salon-pano { align-items: center; justify-content: center; overflow: hidden; }
+.salon-pano-arma { width: 100%; height: 92%; }
+.salon--yok .salon-pano-arma { opacity: 0.35; }
+.salon-pano-yazi, .salon-sayi, .salon-bulundu { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); }
+.salon-pano-yazi { -unity-text-align: middle-center; white-space: nowrap; }
+.salon-vs { position: absolute; color: #FFFFFF; -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(9, 24, 66, 0.9); opacity: 0; scale: 1.7 1.7; transition-property: opacity, scale; transition-duration: 0.16s, 0.3s; transition-timing-function: ease-out, ease-out; }
+.salon--bulundu .salon-vs { opacity: 1; scale: 1 1; }
+.az-hareket .salon-vs { transition-duration: 0s, 0s; }
+/* yayın bandı: zemini ve eğik kenarı kod çizer (SalonPlakaCiz) */
+.salon-plaka { position: absolute; bottom: 0; width: 49%; height: 52px; flex-direction: row; align-items: center; }
+.salon-plaka--ben { left: 0; padding: 2px 22px 0 16px; }
+.salon-plaka--rakip { right: 0; padding: 2px 16px 0 22px; flex-direction: row-reverse; }
+.salon-plaka-yazi { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.salon-plaka-arma { width: 34px; height: 34px; flex-shrink: 0; }
+.salon-plaka--ben .salon-plaka-arma { margin-right: 8px; }
+.salon-plaka--rakip .salon-plaka-arma { margin-left: 8px; }
+.salon-plaka .yazi { overflow: hidden; text-overflow: ellipsis; }
+
+.salon-alt { flex-shrink: 1; min-height: 0; max-height: 68%; padding: 12px 16px 0 16px; background-color: var(--ust); }
+.kisa .salon-alt { max-height: 68%; padding-top: 8px; }
+.buyuk-yazi .salon-alt { max-height: 78%; }
+.genis .salon-alt { border-top-left-radius: 20px; border-top-right-radius: 20px; }
+.salon-kaydir { flex-grow: 0; flex-shrink: 1; }
+.salon-panel { padding: 12px 0 4px 0; }
+.kisa .salon-panel { padding-top: 8px; }
+.salon-eylem { flex-shrink: 0; }
+.salon-orta { -unity-text-align: middle-center; margin-top: 4px; }
+.salon-orta.kalin { margin-top: 12px; }
+.salon-uyari { margin: 8px 0 0 0; }
+
+.salon-seg { flex-direction: row; min-height: 48px; padding: 2px; border-radius: 16px; background-color: var(--navy); border-width: 1px; border-color: var(--cam-kenar); flex-shrink: 0; }
+.salon-seg-secili { position: absolute; left: 0; top: 2px; bottom: 2px; width: 33.333%; border-radius: 13px; background-color: #FFFFFF; transition-property: translate; transition-duration: 0.2s; transition-timing-function: ease-out; }
+.az-hareket .salon-seg-secili { transition-duration: 0s; }
+.salon-seg-oge { flex-grow: 1; flex-basis: 0; flex-shrink: 1; min-width: 0; min-height: 44px; flex-direction: row; align-items: center; justify-content: center; padding: 0 6px; }
+.salon-seg-oge > .ikon { margin-right: 6px; }
+.salon-seg-oge > .yazi { color: var(--mu); flex-shrink: 0; }
+.salon-seg-oge--secili > .yazi { color: var(--cta-ink); }
+.buyuk-yazi .salon-seg-oge > .ikon { display: none; }
+
+.salon-lig { flex-direction: row; align-items: center; }
+.salon-lig-arma { width: 72px; height: 72px; margin-right: 12px; flex-shrink: 0; }
+.kisa .salon-lig-arma, .buyuk-yazi .salon-lig-arma { width: 56px; height: 56px; }
+.salon-lig-yazi { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.salon-lig-ust { flex-direction: row; align-items: center; }
+.salon-lig-ust > .kalin { flex-shrink: 1; min-width: 0; }
+.buyuk-yazi .salon-lig-ust { flex-wrap: wrap; }
+.buyuk-yazi .salon-lig-ust > .kalin { flex-shrink: 0; max-width: 100%; }
+.buyuk-yazi.kisa .salon-alt { max-height: 74%; }
+.buyuk-yazi.kisa .salon-sahne { min-height: 140px; }
+.salon-lig-ust > .salon-sayi { margin-left: 8px; flex-shrink: 0; }
+.salon-lig-ust > .soluk { margin-left: 4px; flex-shrink: 0; }
+.salon-cubuk { height: 8px; border-radius: 4px; background-color: var(--navy3); overflow: hidden; margin: 6px 0; }
+.salon-cubuk-dolu { height: 100%; border-radius: 4px; background-color: var(--lime); }
+.salon-basamaklar { flex-direction: row; margin: 6px 0; }
+.salon-basamak { flex-grow: 1; height: 8px; border-radius: 4px; background-color: var(--navy3); margin-right: 4px; }
+.salon-basamak--dolu { background-color: var(--lime); }
+
+.salon-karolar { flex-direction: row; margin: 12px -4px 0 -4px; }
+.kisa .salon-karolar { margin-top: 8px; }
+.salon-karo { flex-grow: 1; flex-basis: 0; flex-shrink: 1; min-width: 0; min-height: 56px; margin: 0 4px; padding: 8px 10px; border-radius: 14px; flex-direction: row; align-items: center; background-color: var(--navy2); border-width: 1px; border-color: var(--cam-kenar); }
+.salon-karo--tam { flex-grow: 0; flex-basis: auto; margin: 12px 0 0 0; }
+.salon-karo-yazi { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 8px; }
+.buyuk-yazi .salon-karolar { flex-direction: column; }
+.buyuk-yazi .salon-karolar > .salon-karo, .buyuk-yazi .salon-karolar > .salon-sonuc { flex-basis: auto; margin-bottom: 8px; }
+.salon-yari { flex-grow: 1; flex-basis: 0; margin: 0 4px; }
+.buyuk-yazi .salon-yari { flex-basis: auto; margin-bottom: 8px; }
+.salon-alt-not { color: var(--mu); -unity-text-align: middle-center; margin-top: 10px; }
+.kisa .salon-alt-not { margin-top: 6px; }
+
+.salon-sira { flex-direction: row; align-items: center; min-height: 44px; padding: 4px 12px; margin-top: 4px; border-radius: 12px; background-color: var(--navy); }
+.salon-sira--ben { background-color: rgba(201, 238, 75, 0.16); border-width: 1px; border-color: var(--lime); }
+.salon-sira-no { width: 34px; flex-shrink: 0; color: var(--mu); }
+.buyuk-yazi .salon-sira-no { width: 60px; }
+.salon-sira-arma { width: 32px; height: 32px; margin-right: 10px; flex-shrink: 0; }
+
+.salon-halka { width: 104px; height: 104px; align-self: center; align-items: center; justify-content: center; }
+.kisa .salon-halka { width: 84px; height: 84px; }
+.buyuk-yazi .salon-halka { width: 132px; height: 132px; }
+.salon-kutu--dolu { background-color: #FFFFFF; border-color: #FFFFFF; }
+.salon-kutu--dolu > .yazi { color: var(--cta-ink); }
+
+.salon-bulundu { -unity-text-align: middle-center; color: var(--tx); margin-bottom: 4px; }
+.salon-kiyas { flex-direction: row; align-items: center; min-height: 38px; padding: 2px 14px; margin-top: 4px; border-radius: 10px; background-color: var(--navy); }
+.kisa .salon-kiyas { min-height: 32px; }
+.salon-kiyas > .soluk { flex-shrink: 0; margin: 0 8px; -unity-text-align: middle-center; }
+.salon-kiyas-ben, .salon-kiyas-rakip { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
+.salon-kiyas-ben { color: var(--lime); }
+.salon-kiyas-rakip { color: var(--coral); }
+.salon-sonuc { flex-grow: 1; flex-basis: 0; margin: 0 4px; padding: 8px; border-radius: 14px; align-items: center; background-color: var(--navy2); border-width: 1px; border-color: var(--cam-kenar); }
+.salon-sonuc > .salon-sayi { align-self: stretch; -unity-text-align: middle-center; }
+.salon-sonuc--iyi { border-color: var(--lime); }
+.salon-sonuc--iyi > .salon-sayi { color: var(--lime); }
+.salon-geri { width: 62%; align-self: center; margin: 8px 0 4px 0; }

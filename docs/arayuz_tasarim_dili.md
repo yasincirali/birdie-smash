@@ -290,3 +290,12 @@ Kaynak: yasin'in beş "Konsept 03" menü görseli (`/mnt/project-files/birdie/ko
 - Antrenman görevleri aynı dilde (27 Aralık): üstte sayaç ve Bitir'i taşıyan ray, altında kısa kart (ad, `?`, `i`, tek satır, hız rayı). Tek satır ilk topta talimat, sonra kısa ipucu, parmak değince canlı okuma; kart boyu parmakla değişmez. Bitir altta durmaz: kaydıran başparmağın yolunda yanlışlıkla basılır. Sonsuz ve Serbest'te kart baştan kapalı, yalnız kenarda `i`.
 - Antrenmanda duraklat maç gibi konuşmaz: skor ve rakip yerine ders ya da görev, "Devam et" ve "Baştan başlat".
 - Derste "Tam orta" yazısı ve AKIŞ'ın altın kort çizgileri yok: sonucu yalnız kart söyler. Vuruş halkası yalnız "Maçtaki gibi" basamağında (görevde gösterim bitince) ve maçtakinin aynısı.
+
+## 14. Çevrimiçi "Salon" (yasin, 27 Aralık 2026: "atmosferi daha profesyonel ve rekabetçi hale getirmeliyiz göz alıcı da olmalı"; ışık seçimi "Mavi final")
+- Çevrimiçi tam sayfadır (`Game/UI/SalonEkran.cs`): üstte sahne, altta üç iş (Dereceli · Oda · Arkadaşlar) ve tek sarı eylem. Faz 4'ün görsel bandı ve arama kartı kalktı.
+- Sahne tek pişmiş resimdir (`tool/gorsel/salon`: `oyun.py` çizer, `doku.py` keser). Rakibin köşesinin ışığı ayrı parçadır ve yalnız opaklıkla açılır; oyunda ek ışık, bloom ya da her karede çalışan kod yok. Dokular maç başlarken bırakılır.
+- Solda oyuncunun kendi karakteri (Afis, Oyna sahnesiyle aynı kamera). Sağda kim olduğu bilinmezken karanlık beden: yüz, ad, lig uydurulmaz. Rakip bulununca gerçek kartındaki görünüş, ad, lig ve kupa gelir.
+- Sen limon, rakip orkide: plaka çizgisi, kürsü, karşılaştırma satırı. Sarı yalnız eylem.
+- Rakip bulundu 2,6 sn sürer ve kendiliğinden maça geçer; kazanınca ve kaybedince yazan kupa `Core/Lig` hesabıdır, reklam sözü değildir.
+- Lig armaları (`LigAmblem.Buyuk`, `k3_lig_*`): süs ligle artar, renk tek başına anlam taşımaz.
+- Kısa ekranda büyük ekranın yazısı başlığın arkasına düşecekse gizlenir; figürler, plakalar ve eylem her boyda görünür.

@@ -39,6 +39,15 @@ namespace BirdieSmash.Game
             t.SetPixels32(px); t.Apply(false, true); doku[lig] = t; return t;
         }
 
+        // 2026-12-27 Çevrimiçi "Salon": Blender'da çizilmiş 3B arma (k3_lig_*, 252²; aynı aile ve aynı süs sırası: düz kalkan → şerit → kanat → taş → taç).
+        // lig −1: yerleşme maçları (ligi henüz belli değil). Dosya yoksa koddan çizilen amblem.
+        static readonly Texture2D[] buyuk = new Texture2D[7];
+        public static Texture2D Buyuk(int lig)
+        {
+            lig = Mathf.Clamp(lig, -1, 5); if (buyuk[lig + 1] == null) buyuk[lig + 1] = Resources.Load<Texture2D>("ui/k3_lig_" + (lig < 0 ? "y" : lig.ToString()));
+            return buyuk[lig + 1] != null ? buyuk[lig + 1] : Doku(Mathf.Max(0, lig));
+        }
+
         // Kalkan: üst düz (yuvarlak köşe), yanlar ortadan sonra kavisle sivri alta iner. k: ölçek (1 dış kontur).
         static bool Kalkan(float x, float y, float k)
         {
