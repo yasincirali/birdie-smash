@@ -1,0 +1,73 @@
+name: Tanıtım filmi sahneleri
+# 2026-12-27 (yasin: "bana cool ve kaliteli tanıtım videosu da çek"). Yalnız `video/film-*` deneme dalları: Blender sahneleri parça parça çizilir,
+# kareler neredeyse kayıpsız mp4 (renk + figür maskesi) olarak film-sonuc dalına yazılır.
+on:
+  push:
+    branches: ['video/film-*']
+concurrency:
+  group: film-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      p: ${{ steps.m.outputs.p }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tool/tanitim
+      - id: m
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json
+          L=[]
+          for s in open('tool/tanitim/film_liste.txt'):
+              s=s.split('#')[0].split()
+              if not s: continue
+              ad,a,b,n=s[0],int(s[1]),int(s[2]),int(s[3])
+              for i in range(a,b+1,n): L.append('%s %d %d'%(ad,i,min(b,i+n-1)))
+          print('p='+json.dumps(L))
+          P
+  ciz:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        p: ${{ fromJson(needs.plan.outputs.p) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tool/tanitim
+            unity/BirdieSmash/Assets/Resources/karakter
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Çiz
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 ffmpeg > /dev/null
+          pip install -q bpy==5.2.2 && pip install -q numpy pillow
+          mkdir -p /tmp/w/dk /tmp/w/kf /tmp/w/out /tmp/w/v; ln -s "$PWD/tool/tanitim/bl" /tmp/w/bl; sudo mkdir -p /home/claude && sudo ln -s "$PWD" /home/claude/birdie-smash
+          D=$(tr -d ' \n' < tool/tanitim/dokum.txt)
+          if [ -n "$D" ]; then git fetch -q --depth=1 --filter=blob:none origin tanitim-sonuc; for f in $(git ls-tree --name-only FETCH_HEAD "$D/"); do case "$f" in */dk*) git show "FETCH_HEAD:$f" > "/tmp/w/dk/$(basename "$f")";; esac; done; ls /tmp/w/dk | wc -l; fi
+          read -r S A B <<< "${{ matrix.p }}"; export SPP=$(cat tool/tanitim/spp.txt 2>/dev/null || echo 32)
+          python3 /tmp/w/bl/film.py "$S" "$A-$B" ikisi 2>&1 | grep -E "KARE|rror|File" 
+          cd /tmp/w; python3 bl/birles.py "kf/$S"; N=$(printf %s_%04d "$S" "$A")
+          R="-colorspace bt709 -color_primaries bt709 -color_trc bt709"
+          ffmpeg -loglevel error -y -framerate 60 -start_number "$A" -i "kf/$S/%04d.jpg" -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv444p -c:v libx264 -preset slow -crf 8 $R "v/$N.mp4"
+          ffmpeg -loglevel error -y -framerate 60 -start_number "$A" -i "kf/$S/%04d_o.png" -vf alphaextract,format=gray,format=yuv420p -c:v libx264 -preset slow -crf 14 "v/${N}_m.mp4"; ls -la v
+      - name: film-sonuc dalına yaz
+        run: |
+          git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"; W=/tmp/w/sonuc; D="f${{ github.run_number }}"; mkdir -p "$W/$D"; cp /tmp/w/v/*.mp4 "$W/$D/"
+          export GIT_INDEX_FILE=/tmp/w/sonuc.index
+          for i in $(seq 1 15); do
+            rm -f "$GIT_INDEX_FILE"; P=""
+            if git fetch -q --no-tags --depth=1 --filter=blob:none origin film-sonuc 2>/dev/null; then UC=$(git rev-parse FETCH_HEAD); git read-tree "$UC"; P="-p $UC"; else git read-tree --empty; fi
+            git --work-tree="$W" add -f -A -- ":/$D"; C=$(git commit-tree "$(git write-tree --missing-ok)" $P -m "film $D")
+            git push -q origin "$C:refs/heads/film-sonuc" && exit 0; sleep $((i * 2 + RANDOM % 8))
+          done; exit 1
