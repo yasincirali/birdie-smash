@@ -276,27 +276,55 @@ namespace BirdieSmash.Game
             Ayar.ilerleme = eski; ui.Kirlet(); ui.KariyerTurSec(-1); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
 
-        // K08: Çevrimiçi › Dereceli (lig kartı). Oyuncu adı örnek profildeki "Birdie" (gerçek hesap yok).
-        IEnumerator VOnline(string ad)
+        // Giyimli karakter (2026-12-27, App Store mağaza görseliyle aynı: atlet beden, Sprint saç, Tüy Tacı, raket çantası, ter havlusu,
+        // yüksek bilekli ayakkabı; Sv 27). Eşyalar geçici sahip olunmuş ve takılı sayılır; VGiyimGeri eski hâle döndürür.
+        static readonly string[,] V_KIYAFET = { { Kozmetik.TIP, "atlet" }, { Kozmetik.SAC, "sprint" }, { Kozmetik.SAPKA, "cp_tuytaci" },
+            { Kozmetik.SIRT, "raket_canta" }, { Kozmetik.BEL, "havlu" }, { Kozmetik.AYAK, "yuksek_bilek" } };
+        System.Collections.Generic.HashSet<string> vAcik0; System.Collections.Generic.Dictionary<string, string> vKoz0; int vXp0; Ilerleme vIl0;
+        void VGiyin()
         {
-            root.AnaMenu(); yield return Bekle(10); var ui = root.ui; if (ui == null) yield break;
-            // Örnek lig durumu (Altın II, yerleşmiş): kayıttan sonra geri konur, kaydedilmez.
-            var L = Derece.Ben; int k0 = L.kupa, t0 = L.taban, m0 = L.mac, e0 = L.enYuksekLig; L.kupa = 880; L.taban = 700; L.mac = 23; L.enYuksekLig = 2;
-            ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); bool a1 = false;
-            yield return Kaydet(ad, 4, null, t => { if (!a1 && t > .5f) { a1 = true; ui.OnlineSekmeAc(0); ui.ArkadasAc(); } });
-            ui.Geri(); L.kupa = k0; L.taban = t0; L.mac = m0; L.enYuksekLig = e0; yield return Bekle(10);
+            var g = Ayar.gear; vAcik0 = new System.Collections.Generic.HashSet<string>(g.eko.acik); vXp0 = g.eko.xp; vIl0 = Ayar.ilerleme;
+            vKoz0 = new System.Collections.Generic.Dictionary<string, string>(Ayar.KOZ);
+            Ayar.ilerleme = IleriOyuncu(); g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L);
+            for (int i = 0; i < V_KIYAFET.GetLength(0); i++)
+            {
+                string kat = V_KIYAFET[i, 0], id = V_KIYAFET[i, 1];
+                if (kat != Kozmetik.TIP && Kozmetik.Bul(kat, id) == null) { Debug.Log("video giyim: eşya yok " + kat + ":" + id); continue; }
+                g.eko.acik.Add(kat + ":" + id); Ayar.KOZ[kat] = id;
+            }
+            root.GorunumDegisti(); if (root.ui != null) root.ui.Kirlet();
+        }
+        void VGiyimGeri()
+        {
+            var g = Ayar.gear; if (vAcik0 == null) return; g.eko.acik.Clear(); foreach (var x in vAcik0) g.eko.acik.Add(x); g.eko.xp = vXp0; Ayar.ilerleme = vIl0;
+            foreach (var kv in vKoz0) Ayar.KOZ[kv.Key] = kv.Value; vAcik0 = null; root.GorunumDegisti(); if (root.ui != null) root.ui.Kirlet();
         }
 
-        // K09: Dolap › Kıyafet, kırmızı forma + yılbaşı kazağı deseni, vitrin tam tur döner (4 sn'de 360°).
+        // K08: Çevrimiçi "Salon" (#411): dereceli sayfa, sonra rakip bulundu anı; rakibin köşesinin ışığı açılır. Ağ yok: hâller
+        // EkranTuruSalon'daki gibi elle kurulur (örnek lig 912 kupa, rakip Robi). Işık ve süre çubuğu kare saatine bağlı (TaniSalonAn),
+        // UI geçişleri gerçek saatle aktığı için kapalı. 0–1,2 sn dereceli · 1,2 sn rakip bulundu (ışık 0,28 sn'de açılır) · 5 sn.
+        IEnumerator VOnline(string ad)
+        {
+            root.AnaMenu(); yield return Bekle(10); var ui = root.ui; if (ui == null || root.afis == null) yield break;
+            VGiyin(); int k0 = Derece.Ben.kupa, mc0 = Derece.Ben.mac, en0 = Derece.Ben.enYuksekLig; bool der0 = Online.dereceli; UiKok.TaniSalon = true;
+            yield return SaAc(ui); SaKur(ui, "dereceli"); yield return Bekle(30); bool bulundu = false;
+            yield return Kaydet(ad, 5f, null, t =>
+            {
+                if (!bulundu && t >= 1.2f) { bulundu = true; SaTemiz(ui); SaLig(912, 23); Online.dereceli = true; ui.SalonBulundu(SaRakip("robot", "Robi", 946, 14), null); }
+                float b = bulundu ? Mathf.Clamp01((t - 1.2f) / .28f) : 0;
+                ui.TaniSalonAn(bulundu ? b : .3f, bulundu ? 1 - b : 1, t, bulundu ? 1 - Mathf.Clamp01((t - 1.2f) / 2.6f) : 1);
+            });
+            SaTemiz(ui); UiKok.TaniSalon = false; Online.dereceli = der0; SaLig(k0, mc0); Derece.Ben.enYuksekLig = en0; ui.Geri(); VGiyimGeri(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(10);
+        }
+
+        // K09: Dolap › Forma, giyimli karakter (mağaza görseliyle aynı), vitrin tam tur döner (4 sn'de 360°). Seçili "Forma" yuvası #414'ten beri okunur.
         IEnumerator VKazak(string ad)
         {
             root.AnaMenu(); yield return Bekle(10); var ui = root.ui; if (ui == null || root.vitrin == null) yield break;
-            string d0 = Ayar.GORUNUM["desen"], r0 = Ayar.gear.renk;
-            Ayar.gear.renk = "kirmizi"; Ayar.GearHesap(); Ayar.GORUNUM["desen"] = "kazak"; root.GorunumDegisti();
+            VGiyin();
             ui.SekmeAc(Sekme.Soyunma); yield return Bekle(20); ui.KarakterAc(UiKok.KAR_KIYAFET); yield return Bekle(30); root.vitrin.Yenile(); yield return Bekle(20);
             yield return Kaydet(ad, 5.5f, null, t => { float u = Mathf.Clamp01((t - .6f) / 4f); root.vitrin.AciKoy(20 + Mathf.SmoothStep(0, 1, u) * 360); });
-            Ayar.GORUNUM["desen"] = d0; Ayar.gear.renk = r0; Ayar.GearHesap(); root.GorunumDegisti(); root.vitrin.Yenile();
-            ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+            VGiyimGeri(); root.vitrin.Yenile(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
 
         // K10–K12: Dolap › Sevinç vitrini, kırmızı yılbaşı kazağıyla; hareket iki kez oynar (vitrin tüm boy), arada hafif dönüş.
