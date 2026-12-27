@@ -18,6 +18,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   plan:
@@ -35,49 +36,8 @@ jobs:
           print('matris=' + json.dumps({'include': m}))
           PY
 
-  derle:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - name: Disk aç
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-      - name: Unity Library önbelleği (geri yükle)
-        uses: actions/cache/restore@v4
-        with:
-          path: unity/BirdieSmash/Library
-          key: unity-library-linux-v2-${{ hashFiles('unity/BirdieSmash/Assets/**', 'unity/BirdieSmash/Packages/**') }}
-          restore-keys: |
-            unity-library-linux-v2-
-      - name: Unity Linux oyuncusu
-        uses: game-ci/unity-builder@v4.8.2
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          unityVersion: 6000.0.58f2
-          targetPlatform: StandaloneLinux64
-          projectPath: unity/BirdieSmash
-          buildMethod: BirdieSmash.EditorTools.CiBuild.Linux
-          buildName: BirdieSmash
-          versioning: None
-      - name: Unity Library önbelleği (kaydet)
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: unity/BirdieSmash/Library
-          key: unity-library-linux-v2-${{ hashFiles('unity/BirdieSmash/Assets/**', 'unity/BirdieSmash/Packages/**') }}
-      - name: Oyuncuyu paketle
-        run: sudo tar -C build -czf oyuncu.tgz StandaloneLinux64
-      - uses: actions/upload-artifact@v4
-        with:
-          name: oyuncu
-          path: oyuncu.tgz
-          retention-days: 2
-
   kayit:
-    needs: [plan, derle]
+    needs: [plan]
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -88,6 +48,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: oyuncu
+          run-id: 52027462788
+          github-token: ${{ github.token }}
       - name: Araçlar
         run: |
           sudo apt-get update -qq
@@ -123,11 +85,17 @@ jobs:
         if: always()
         run: |
           git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"
-          git fetch origin ekran-sonuc
-          W="$RUNNER_TEMP/sonuc"; git worktree add -B ekran-sonuc "$W" origin/ekran-sonuc
-          D="r${{ github.run_number }}-video/${{ matrix.ad }}"; mkdir -p "$W/$D"
-          cp -r "$RUNNER_TEMP/v/." "$W/$D/" || true; rm -f "$W/$D/player.log"
+          D="r${{ github.run_number }}-video/${{ matrix.ad }}"; W="$RUNNER_TEMP/sonuc"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/v/." "$W/$D/" || true; rm -f "$W/$D/player.log"
           tail -c 200000 "$RUNNER_TEMP/v/player.log" > "$W/$D/player_son.log" 2>/dev/null || true
           echo "${{ github.sha }}" > "$W/$D/sha.txt"
-          cd "$W" && git add "$D" && git commit -qm "video $D (${{ github.sha }})"
-          for i in 1 2 3 4 5 6 7 8; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc; done
+          export GIT_INDEX_FILE="$RUNNER_TEMP/sonuc.index"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git fetch -q --no-tags --depth=1 --filter=blob:none origin ekran-sonuc; then
+              UC=$(git rev-parse FETCH_HEAD); rm -f "$GIT_INDEX_FILE"; git read-tree "$UC"
+              git --work-tree="$W" add -f -A -- ":/$D"
+              C=$(git commit-tree "$(git write-tree --missing-ok)" -p "$UC" -m "video $D (${{ github.sha }})")
+              if git push -q origin "$C:refs/heads/ekran-sonuc"; then echo "yazıldı (deneme $i)"; exit 0; fi
+            fi
+            sleep $((i * 3 + RANDOM % 5))
+          done
+          exit 1
