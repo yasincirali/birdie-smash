@@ -182,8 +182,9 @@ namespace BirdieSmash.Core
             // 2026-12-14 (profil değerlendirmesi "eşit şartlar tam değil", yasin: "Bu eksiklerimi hepsini düzeltelim"): online'da
             // ekipman nötr ama seviye kapısı duruyordu; aynı kupadaki Sv 30 oyuncunun Sv 3 oyuncuda olmayan vuruşları vardı. Uzak
             // maçta seviye kapısı yok; ekipman kapısı (GS = Notr, herkes için aynı) kalır.
-            if (uzak == null && oyuncuSv < t.sv) { D.neden = "seviye"; return D; }
-            if (!Aldatma.Ekipman(t, GS)) { D.neden = "ekipman"; return D; }
+            bool derste = DersV != null && DersV.hile == t.id;   // 2026-12-26: derste seviye ve raket şartı aranmaz (Core/Rehber), maçta aranır
+            if (uzak == null && !derste && oyuncuSv < t.sv) { D.neden = "seviye"; return D; }
+            if (!derste && !Aldatma.Ekipman(t, GS)) { D.neden = "ekipman"; return D; }
             Reach I; if (s == null || s.dead || s.from != "op" || !ReachInfo(out I)) { D.neden = "baglam"; return D; }
             string el = HandOf(me, "me", s.x, s.z);
             bool bag = t.baglam == "file" ? !I.over && !I.kill : t.baglam == "ust" ? I.over && el == "fore" : el == "back";
@@ -257,8 +258,8 @@ namespace BirdieSmash.Core
         // Var olan slice aldatması (deceive) bu vuruşta yerini vuruşun kendi etkisine bırakır (iki kez sayılmasın).
         void HileUygula(HileDenetim D, ref string q, ref bool slice, ref float sig)
         {
-            var t = D.t; sonHile = t.id; hileler++;
-            if (R01() < Aldatma.HataP(t, D.pay)) q = "poor";
+            var t = D.t; sonHile = t.id; hileYapilan = t.id; hileler++;
+            if (R01() < Aldatma.HataP(t, D.pay) && DersV == null) q = "poor";
             sig *= Aldatma.Sapma(t, D.pay); if (q == "poor") sig = Math.Max(sig, .9f / GS.kontrol);
             bool yeni = t.slice && q != "poor"; if (slice && !yeni) slices--; else if (!slice && yeni) slices++; slice = yeni; deceive = false;
             if (t.vNefes > 0) Yor(t.vNefes);

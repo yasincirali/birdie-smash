@@ -264,13 +264,9 @@ namespace BirdieSmash.Game
             {"Çubuklar ve tarz","Atölye'de takımının 5 çubuğu var (50 nötr); her modelin kartı artısını ve eksisini tek cümleyle yazar, en iyi parça yok. Gelişim puanların çubuğun ucuna ayrı renkle ve +n yazısıyla eklenir. Tarzın bir artısı ve bir eksisi var, en iyi tarz yok; fark yarattığı an kortta adıyla yazılır. Ücretsiz, istediğin an değiştir"}};
         // NASIL satırlarının karşılık görevi (veri/antrenman.json id'leri; null = görev yok). Sıra NASIL ile aynı.
         static readonly string[] NASIL_GOREV = { "split", "drive", "drop", null, "derin", null, null, null };
-        void NasilKur(VisualElement p)
+        // 2026-12-26: Nasıl oynanır sayfası RehberEkran.cs'te (canlı sahne + 35 vuruş); bu liste sayfanın dibindeki "Bilmen iyi olur" bölümü.
+        void BilgiListe(VisualElement c)
         {
-            SayfaBasi(p, "Nasıl oynanır");
-            var sv = Kaydirma(p); sv.AddToClassList("govde-kaydir"); var c = sv.contentContainer; c.AddToClassList("sekme-icerik");
-            // 2026-11-22 inceleme (fikir 17:06 #6): düğmenin altında ayrı bir kart "…; aşağıdakileri öğretmez." diyordu (neyin
-            // olmadığını söyleyen cümle, "o hâlde neden ders?"). Kontrolün tek cümlesi birincil düğmenin alt satırına indi.
-            c.Add(Dugme(L.T("Temel dersi oyna"), Antrenmana, "dugme--birincil", L.T("Kaydır = vur, hız = güç.")));
             var k = Kart(); c.Add(k);
             // 2026-11-12 (inceleme 00:05 #5, sadeleştirme): yedi başlık açık metin olarak diziliyordu, okuyan oyuncu uzun metni
             // geçiyordu. Başlıklar tek satır (≥44 pt, › ile, açıkken döner; yalnız renkle değil), dokununca açılır, aynı anda bir tane açık.
@@ -309,7 +305,6 @@ namespace BirdieSmash.Game
                     }
                 }));
             }
-            c.Add(Bosluk(24));
         }
 
         void LisansKur(VisualElement p)

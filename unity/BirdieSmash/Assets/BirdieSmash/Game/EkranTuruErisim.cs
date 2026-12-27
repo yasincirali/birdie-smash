@@ -21,7 +21,7 @@ namespace BirdieSmash.Game
             var u = root.ui; UiKok.ErisimZorla = true; Ayar.antrenman = true; Ayar.wins = 5; root.AnaMenu(); u.Kirlet(); yield return Bekle(60);
             var sayfalar = new (string ad, Action ac)[] {
                 ("Oyna", () => u.SekmeAc(Sekme.Oyna)), ("Kariyer", () => u.SekmeAc(Sekme.Kariyer)), ("Dolap", () => u.SekmeAc(Sekme.Soyunma)), ("Atolye", () => u.SekmeAc(Sekme.Atolye)), ("Profil", () => u.SekmeAc(Sekme.Profil)),
-                ("Ayarlar", u.AyarlarAc), ("Dukkan", u.DukkanAc), ("Hizli", u.HizliMacAc), ("MacKart", () => { u.SekmeAc(Sekme.Kariyer); u.MacKartAc(0); }), ("Gunluk", u.GunlukAc), ("Antrenman", u.AntrenmanAc), ("Gelisim", u.GelisimAc),
+                ("Ayarlar", u.AyarlarAc), ("Dukkan", u.DukkanAc), ("Hizli", u.HizliMacAc), ("MacKart", () => { u.SekmeAc(Sekme.Kariyer); u.MacKartAc(0); }), ("Gunluk", u.GunlukAc), ("Antrenman", u.AntrenmanAc), ("Nasil", () => u.RehberAc("smac", null)), ("Gelisim", u.GelisimAc),
                 ("Seviye", u.SeviyeYoluAc), ("Arkadas", u.ArkadasAc), ("Hareket", u.HareketSecAc), ("Kupa", u.KupaVitrinAc), ("DigerModlar", u.DigerModlarAc), ("Defter", u.DefterAc), ("Raket", () => { u.SekmeAc(Sekme.Atolye); u.YuvaAc("raket"); }) };
             int adsiz = 0, eksik = 0, bos = 0, basHata = 0;
             foreach (var dil in new[] { "tr", "en" })
