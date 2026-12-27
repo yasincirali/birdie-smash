@@ -1913,9 +1913,9 @@ namespace BirdieSmash.Game
             overAcik = b;
             // Zafer kamerasının bandı (GameRoot.ZaferCekim): kart gelmeden bu oturumun son ölçümü (yoksa tahmin), kart ölçülünce gerçek yeri; aradaki
             // fark kartın kayışıyla birlikte erir (2026-12-25: portre artık kartla aynı karede başlar, eskiden kart iki kare ölçülüp sonra kesiliyordu).
-            bool ol = b && overHazir && heroUst > 0 && heroAlt > 0; if (ol) { sonUst = heroUst; sonAlt = heroAlt; }
+            bool ol = b && overHazir && root.ZaferVar && heroUst > 0 && heroAlt > 0; if (ol) { sonUst = heroUst; sonAlt = heroAlt; }
             float hu = sonUst > 0 ? sonUst : ZAFER_UST0, ha = sonAlt > 0 ? sonAlt : ZAFER_ALT0, dz = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 12);
-            if (!root.ZaferVar) { zaferUst = hu; zaferAlt = ha; heroUst = heroAlt = heroH = -1; }
+            if (!b && !root.ZaferVar) heroUst = heroAlt = heroH = -1; if (!root.ZaferVar) { zaferUst = hu; zaferAlt = ha; }
             else if (Ayar.reduce || root.ZaferCekimNo < 2) { zaferUst = hu; zaferAlt = ha; }   // 2026-12-22: bant çekimi başlamadan bant yerine oturur, kart gelirken kadraj kaymaz
             else { zaferUst = Mathf.Lerp(zaferUst, hu, dz); zaferAlt = Mathf.Lerp(zaferAlt, ha, dz); }
             if (!b) return;
@@ -2217,10 +2217,10 @@ namespace BirdieSmash.Game
         // anda doluyordu), seviye atladıysan şerit XP dolunca.
         bool basarimCaldi = true;
         object odulOnb; int odulOnbRek; string odulOnbEn; int onbL0, onbKalan0, onbGerek0; string onbAlt, onbHSol, onbHSag, odulOnbHedef, onbSag; int onbSagK = -1;   // OdulCiz metin önbelleği
-        readonly List<string> onbKisa = new List<string>(); string onbKisaYazi; GUIStyle onbKisaSt; bool onbDar;
+        readonly List<string> onbKisa = new List<string>(); string onbKisaYazi; GUIStyle onbKisaSt;
         string KisaNot(float w)
         {
-            if (onbKisaSt == aIpucu) return onbKisaYazi; onbKisaSt = aIpucu; onbKisaYazi = onbKisa[0]; var st = SarStil(aIpucu, TextAnchor.UpperCenter); st = new GUIStyle(st) { wordWrap = false };
+            if (onbKisaSt == aIpucu) return onbKisaYazi; onbKisaSt = aIpucu; onbKisaYazi = onbKisa[0]; var st = new GUIStyle(aIpucu) { wordWrap = false };
             for (int i = 1; i < onbKisa.Count; i++) { string y = onbKisaYazi + " · " + onbKisa[i]; if (st.CalcSize(Ic(y)).x <= w) onbKisaYazi = y; }
             return onbKisaYazi;
         }
@@ -2272,7 +2272,7 @@ namespace BirdieSmash.Game
             }
             if (!basarimCaldi && Event.current.type == EventType.Repaint && t > SahneSonT(od) + .1f) {   // 2026-12-13: sahnenin sonunda (eskiden t1 + 1, XP dolarken)
                 basarimCaldi = true; root.sfx.Gorev(); Yerel.Hap("ralli"); }
-            int kalan0 = onbKalan0, gerek0 = onbGerek0; string alt = dar && onbKisa.Count > 0 ? KisaNot(w - 2 * p) : onbAlt; onbDar = dar && onbKisa.Count > 0; float ah = aIpucu.CalcHeight(Ic(alt), w - 2 * p);
+            int kalan0 = onbKalan0, gerek0 = onbGerek0; string alt = dar && onbKisa.Count > 0 ? KisaNot(w - 2 * p) : onbAlt; float ah = aIpucu.CalcHeight(Ic(alt), w - 2 * p);
             float lvH = lv ? 48 * s : 0;
             // Hedef eşya satırı (2026-11-02, Core/Hedef): "Hedef: Yıldız pelerini · 640 Tüy kaldı" + ince çubuk; çubuk ve kalan sayı
             // uçan tüylerle birlikte ilerler (Tüy sayacıyla aynı kaz). Yalnız renkle değil: kalan sayı ya da "Hazır" yazar.
