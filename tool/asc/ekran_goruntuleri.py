@@ -156,7 +156,9 @@ def main():
     eslenen = set()
     ozet = []
     sadece = {x.strip() for x in os.environ.get("SADECE", "").split(",") if x.strip()}
-    kare = os.environ.get("SADECE_KARE", "").strip()   # örn. "5": yalnız o sıradaki kareyi değiştir
+    # örn. "5" ya da "1,6": yalnız o sıralardaki kareler değişir (2026-12-27: virgüllü liste), diğerleri ve sıra aynı kalır
+    kareler = [x.strip() for x in os.environ.get("SADECE_KARE", "").split(",") if x.strip()]
+    kare = ",".join(kareler)
     hata_kare = []
     for loc, lok in sorted(asc_diller.items()):
         if sadece and loc not in sadece:
@@ -184,37 +186,41 @@ def main():
             s = setler.get(tip)
             eski = asc.hepsi(f"/v1/appScreenshotSets/{s['id']}/appScreenshots?limit=50") if s else []
             if kare:
-                # 2026-12-18 (yasin: "9 dilde yükle"): yalnız bu sıradaki kare değişir, diğerleri ve sıra aynı kalır.
-                i = int(kare) - 1
-                if (len(eski) == 8 and (eski[7]["attributes"].get("fileName") or "").startswith(kare.zfill(2))
-                        and (eski[i]["attributes"].get("fileName") or "").startswith(kare.zfill(2))):
-                    # Yarıda kalan önceki koşudan sona eklenmiş kare: sil, sonra normal yola devam et
-                    print(f"  {loc} <- {d}/{boy} ({tip}): önceki koşudan sonda kalan kare bulundu"
-                          + (" (silinecek)" if a.kuru else ", siliniyor"))
-                    if not a.kuru:
-                        asc.istek("DELETE", f"/v1/appScreenshots/{eski[7]['id']}")
-                    eski = eski[:7]
-                if len(eski) != 7:
-                    print(f"  {loc} <- {d}/{boy} ({tip}): sette {len(eski)} kare var, 7 bekleniyordu, ATLANDI")
-                    hata_kare.append(f"{loc}/{boy}")
+                for kare in kareler:
+                    eski = asc.hepsi(f"/v1/appScreenshotSets/{s['id']}/appScreenshots?limit=50") if s else []
+                    # 2026-12-18 (yasin: "9 dilde yükle"): yalnız bu sıradaki kare değişir, diğerleri ve sıra aynı kalır.
+                    i = int(kare) - 1
+                    if (len(eski) == 8 and (eski[7]["attributes"].get("fileName") or "").startswith(kare.zfill(2))
+                            and (eski[i]["attributes"].get("fileName") or "").startswith(kare.zfill(2))):
+                        # Yarıda kalan önceki koşudan sona eklenmiş kare: sil, sonra normal yola devam et
+                        print(f"  {loc} <- {d}/{boy} ({tip}): önceki koşudan sonda kalan kare bulundu"
+                              + (" (silinecek)" if a.kuru else ", siliniyor"))
+                        if not a.kuru:
+                            asc.istek("DELETE", f"/v1/appScreenshots/{eski[7]['id']}")
+                        eski = eski[:7]
+                    if len(eski) != 7:
+                        print(f"  {loc} <- {d}/{boy} ({tip}): sette {len(eski)} kare var, 7 bekleniyordu, ATLANDI")
+                        hata_kare.append(f"{loc}/{boy}")
+                        continue
+                    ad = eski[i]["attributes"].get("fileName") or ""
+                    if not ad.startswith(kare.zfill(2)) or not yerel[(d, boy)][i].name.startswith(kare.zfill(2)):
+                        print(f"  {loc} <- {d}/{boy} ({tip}): {kare}. sıradaki kare '{ad}', beklenen değil, ATLANDI")
+                        hata_kare.append(f"{loc}/{boy}")
+                        continue
+                    print(f"  {loc} <- {d}/{boy} ({tip}): {kare}. kare değişecek "
+                          f"(eski {eski[i]['attributes'].get('fileName')} -> {yerel[(d, boy)][i].name})")
+                    if a.kuru:
+                        continue
+                    yeni = yukle(asc, s["id"], yerel[(d, boy)][i])
+                    # Sıralama isteği setteki kareleri ekleyip çıkaramaz (409): önce 8 kareyi yeni sırasıyla diz
+                    # (yeni kare i. sırada, eskisi en sonda), sonra eskisini sil.
+                    idler = [e["id"] for e in eski]
+                    idler = idler[:i] + [yeni] + idler[i + 1:] + [idler[i]]
+                    asc.istek("PATCH", f"/v1/appScreenshotSets/{s['id']}/relationships/appScreenshots",
+                              {"data": [{"type": "appScreenshots", "id": x} for x in idler]})
+                    asc.istek("DELETE", f"/v1/appScreenshots/{eski[i]['id']}")
                     continue
-                ad = eski[i]["attributes"].get("fileName") or ""
-                if not ad.startswith(kare.zfill(2)) or not yerel[(d, boy)][i].name.startswith(kare.zfill(2)):
-                    print(f"  {loc} <- {d}/{boy} ({tip}): {kare}. sıradaki kare '{ad}', beklenen değil, ATLANDI")
-                    hata_kare.append(f"{loc}/{boy}")
-                    continue
-                print(f"  {loc} <- {d}/{boy} ({tip}): {kare}. kare değişecek "
-                      f"(eski {eski[i]['attributes'].get('fileName')} -> {yerel[(d, boy)][i].name})")
-                if a.kuru:
-                    continue
-                yeni = yukle(asc, s["id"], yerel[(d, boy)][i])
-                # Sıralama isteği setteki kareleri ekleyip çıkaramaz (409): önce 8 kareyi yeni sırasıyla diz
-                # (yeni kare i. sırada, eskisi en sonda), sonra eskisini sil.
-                idler = [e["id"] for e in eski]
-                idler = idler[:i] + [yeni] + idler[i + 1:] + [idler[i]]
-                asc.istek("PATCH", f"/v1/appScreenshotSets/{s['id']}/relationships/appScreenshots",
-                          {"data": [{"type": "appScreenshots", "id": x} for x in idler]})
-                asc.istek("DELETE", f"/v1/appScreenshots/{eski[i]['id']}")
+                kare = ",".join(kareler)
                 continue
             print(f"  {loc} <- {d}/{boy} ({tip}): eski {len(eski)} silinecek, 7 yüklenecek")
             if a.kuru:
