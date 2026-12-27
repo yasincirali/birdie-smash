@@ -67,8 +67,8 @@ namespace BirdieSmash.Game
             Yaz(ar, a, ss, A_LIMON, al); GUI.matrix = m; cx += aw; Yaz(new Rect(cx, y, dw, sh), "–", ss, A_SOLUK, al); cx += dw;
             Yaz(new Rect(cx, y, bw, sh), b, ss, A_YAZI, al); cx += bw + gp; Yuz(new Rect(cx, y + (sh - f) / 2, f, f), A_MERCAN, al, true);
             float nx0 = W / 2 - tw / 2, ah = sa.CalcHeight(Ic("S"), 100);
-            Yaz(new Rect(nx0 - 20 * s, y + sh + 3 * s, f + 40 * s, ah), BuyukO(L.T("Sen")), sa, A_LIMON, al);
-            Yaz(new Rect(cx - 30 * s, y + sh + 3 * s, f + 60 * s, ah), BuyukO(M.RakipAd(false)), sa, A_SOLUK, al);
+            Yaz(new Rect(nx0 - 20 * s, y + sh + 3 * s, f + 40 * s, ah), L.T("Sen"), sa, A_LIMON, al);   // kişi adı büyük harfe çevrilmez ("Mika" → "MİKA" yanlış okunuyordu); "Sen" de yanında aynı yazılır
+            Yaz(new Rect(cx - 30 * s, y + sh + 3 * s, f + 60 * s, ah), M.RakipAd(false), sa, A_SOLUK, al);
             return sh + ah;
         }
         // Maç bitti, kart daha gelmedi: bant. Ölçü ve harfler yakın çekime kesilen karede hazırlanır (bant kayarken iş kalmasın).
