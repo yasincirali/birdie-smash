@@ -153,8 +153,8 @@ namespace BirdieSmash.Game
         }
 
         // Karakter odası (2026-12-27, yasin: "karakterimiz falan da değişmişti onu da yeni modelle çek"): bugünkü varsayılan karakter
-        // (atlet beden, Sprint saç) oyunda satılan bir kıyafetle giyinmiş, Dolap › Forma sayfasında. Eşyalar geçici olarak sahip olunmuş
-        // ve takılı sayılır (deneme değil: "Deneme" rozeti çıkmaz); oyuncu ilerlemiş (Sv 27), seçenekler kilitsiz görünür. Kıyafet hep
+        // (atlet beden, Sprint saç) oyunda satılan bir kıyafetle giyinmiş, Dolap › Beden sayfasında. Eşyalar geçici olarak sahip olunmuş
+        // ve takılı sayılır (deneme değil: "Deneme" rozeti çıkmaz); oyuncu ilerlemiş (Sv 27), seçenekler kilitsiz görünür; Beden sayfası. Kıyafet hep
         // oyunda olan eşyalardan: Tüy Tacı (Court Pop), raket çantası ve ter havlusu (Kort seti), yüksek bilekli ayakkabı görünüşü.
         // Kayıt, sahiplik, Tüy ve XP sahne bitince eski hâline döner. Önceki hâl (2026-11-15): Beden sayfasında Güçlü tipi denemesi.
         static readonly string[,] MG_KIYAFET = { { Kozmetik.TIP, "atlet" }, { Kozmetik.SAC, "sprint" }, { Kozmetik.SAPKA, "cp_tuytaci" },
@@ -173,7 +173,9 @@ namespace BirdieSmash.Game
             }
             root.GorunumDegisti(); ui.Kirlet();
             ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(UiKok.SEG_KARAKTER); yield return Bekle(30);
-            ui.KategoriGec(UiKok.KAR_KIYAFET); yield return Bekle(40); yield return Cek(ad);
+            // Beden sayfası: seçili yuva solda dolap kapaklarının önünde (Forma yuvası 6,9"te havlu rafının önüne geliyor, yarı saydam
+            // seçili zeminde yazı okunmuyordu, 2026-12-27); kamera tüm boy.
+            ui.KategoriGec(UiKok.KAR_TIP); yield return Bekle(40); yield return Cek(ad);
             int n; rap.AppendLine("magaza " + ad + " · " + ui.TasmaDenetimi(ad, out n));
             ui.SoyunmaSegment(0); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
             g.eko.acik.Clear(); foreach (var x in acik0) g.eko.acik.Add(x); g.eko.xp = xp0; Ayar.ilerleme = p0;
