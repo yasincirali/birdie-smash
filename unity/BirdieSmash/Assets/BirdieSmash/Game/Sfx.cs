@@ -29,6 +29,12 @@
 // yükselir). Ayrı "Müzik" çipi (tuytop_muzik, varsayılan açık); başka uygulama ses çalıyorsa başlamaz (iOS
 // secondaryAudioShouldBeSilencedHint). Hareketi azalt müziği etkilemez (hareket değil ses). 2026-12-22: kodla üretilen "Tüy Pop"
 // (yasin: "berbat") kalktı, yerine kayıt parça geldi: Resources/ses/menu_muzik.wav, 142 sn dikişsiz döngü (tool/ses/muzik_dongu.py).
+// 2026-12-27 gerçek kayıt (yasin: "freesounddan vuruş efektleri ve sfx efektleri arayabilir misin vuruşlarda kayıt kalite farklarımız var gibi"):
+//  - Maçın bütün vuruşları, raket savurması, yer, file, bant, ayak, düşen gövde ve seyirci Freesound'daki açık lisanslı kayıtlardan; hepsi
+//    tek araçtan geçer (tool/ses/vurus_uret.py): aynı ton eğrisi, aynı sönüm, temas ilk 2 ms'de. Eski dokuz dosya kalktı (üç ayrı ortam,
+//    temas 4–24 ms geç, sıçrayarak smaç 10 dB daha uğultulu). Lisanslar: tool/ses/README.md ve Ayarlar > Lisanslar.
+//  - Tel gerginliği kayıtta da duyulur (TelPerde), sıyırma kendi kaydını çalar (vurus_siyrik), aynı klip art arda gelmez (Sec).
+//  - Kayıtlar perde altında yüklenir (Isit); kaydı olan sesin sentezi artık hiç üretilmez, yalnız kayıt yoksa yedektir.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -169,6 +175,9 @@ namespace BirdieSmash.Game
             var ks = Kayit("seyirci");
             crowd = gameObject.AddComponent<AudioSource>(); crowd.clip = ks != null ? ks[0] : sy.Clip("seyirci", 3); crowd.loop = true; crowd.volume = 0; crowd.playOnAwake = false; crowd.Play();
             var sg = new GameObject("ugultu"); sg.transform.SetParent(transform, false); swo = sg.AddComponent<Swoosh>();
+            // Kayıtların hepsi burada, müzik ve menü dokularının LoadAsync'i başlamadan: karelere yayılınca bir yükleme süren istekleri
+            // bekleyip açılış perdesini 1,2 sn donduruyordu (r1245). Hepsi birlikte ~7 ms (bulut, r1253).
+            foreach (var ad in KAYIT_ADLARI) Kayit(ad); NotaVar();
             Isit();   // açılış perdesi bu sıra bitene kadar kapalı kalır (Hazir)
             muzikIstek = Resources.LoadAsync<AudioClip>("ses/menu_muzik");
         }
@@ -186,6 +195,11 @@ namespace BirdieSmash.Game
         {
             isitSira.Clear();   // tel/raket değişip yeniden istenirse sıra ikilenmesin
             foreach (var u in UI_TURLER) { string uu = u; isitSira.Enqueue(() => UiIsit(uu)); }   // 2026-11-22: ilk menü dokunuşunda sentez takılması olmasın
+            isitSira.Enqueue(SentezSira);   // kayıtlar yüklendikten sonra: yalnız kaydı olmayan vuruşların sentezi sıraya girer
+            ArtKur();
+        }
+        void SentezSira()
+        {
             Sira("clear", "good", false, false, true, false); Sira("drop", "good", false, false, true, false);
             foreach (var t in HITMIX.Keys) foreach (var q in new[] { "good", "perfect", "poor" }) { string tt = t, qq = q; Sira(tt, qq, false, false, false, false); }
             Sira("smash", "perfect", false, true, false, false); Sira("smash", "good", false, true, false, false);
@@ -200,7 +214,6 @@ namespace BirdieSmash.Game
             { string tt = t, qq = q; bool oo = op; Sira(tt, qq, true, false, false, oo); }
             Sira("smash", "perfect", false, true, false, true); Sira("smash", "good", false, true, false, true);
             Sira("jump", "perfect", false, false, false, true);
-            ArtKur();
         }
         // Ralli sesleri (İnceleme turu 2026-11-10 17:08 #4): ralli notası (15 basamak × 3 renk) ve perfect serisi tonları (13)
         // ralli ortasında ilk kez sentezleniyordu: en heyecanlı anda ana iş parçacığında tampon. Ayrı, düşük öncelikli sıra:
@@ -210,22 +223,23 @@ namespace BirdieSmash.Game
         void ArtKur()
         {
             if (artKuruldu) return; artKuruldu = true;
-            for (int i = 0; i < 15; i++) { int n = i; artSira.Enqueue(() => RallyKlip(n, true, true)); artSira.Enqueue(() => RallyKlip(n, true, false)); artSira.Enqueue(() => RallyKlip(n, false, false)); }
+            System.Action<string, System.Action> yedek = (ad, f) => artSira.Enqueue(() => { if (Kayit(ad) == null) f(); });   // kaydı varsa sentezi kurulmaz
+            for (int i = 0; i < 15; i++) { int n = i; yedek("vurus_clear", () => { RallyKlip(n, true, true); RallyKlip(n, true, false); RallyKlip(n, false, false); }); }
             for (int i = 0; i <= 12; i++) { int n = i; artSira.Enqueue(() => PerfectKlip(n)); }
-            artSira.Enqueue(() => KickKlip());
+            yedek("govde", () => KickKlip());
             // Sayı ve maç sonu sesleri (2026-11-12, yasin: "sayı sonrası animasyonda kasma, maç sonu sevinçte donma"): coşku (1,2 sn
             // süzgeçli gürültü), iç çekiş, alkış ve sayı arpeji ilk kez tam sayı ya da maç sonu anında sentezleniyordu; her biri
             // ana iş parçacığında birkaç ms tampon + AudioClip.SetData, sevinç ve sayı yazısıyla aynı karede. Kayıtlı ses varsa
             // (Kayit) sentez hiç çağrılmaz; kayıtsız yolun klipleri burada, aynı anahtarlarla önceden kurulur. Dans motifleri de.
-            foreach (var v in new[] { .14f, .18f, .24f }) { float vv = v; artSira.Enqueue(() => CheerKlip(vv)); }
-            foreach (var v in new[] { .06f, .07f, .08f, .09f }) { float vv = v; artSira.Enqueue(() => GaspKlip(vv, 0)); }
-            artSira.Enqueue(() => GaspKlip(.07f, .38f));
-            for (int c = 0; c < 2; c++) { int cc = c; artSira.Enqueue(() => AlkisKlip(false, cc)); artSira.Enqueue(() => AlkisKlip(true, cc)); }
-            artSira.Enqueue(() => ArpejKlip(523, SAYI_ARPEJ, .18f, .08f, .07f)); artSira.Enqueue(() => TonKlip(220, .25f, "sawtooth", .05f));
+            foreach (var v in new[] { .14f, .18f, .24f }) { float vv = v; yedek("cosku", () => CheerKlip(vv)); }
+            foreach (var v in new[] { .06f, .07f, .08f, .09f }) { float vv = v; yedek("ic_cekis", () => GaspKlip(vv, 0)); }
+            yedek("ic_cekis", () => GaspKlip(.07f, .38f));
+            for (int c = 0; c < 2; c++) { int cc = c; yedek("alkis", () => AlkisKlip(false, cc)); yedek("alkis_uzun", () => AlkisKlip(true, cc)); }
+            artSira.Enqueue(() => NotalarKlip(523, SAYI_ARPEJ, .18f, .08f, .07f)); artSira.Enqueue(() => KayipKlip()); ImzaIsit();
             // 2026-12-25 (r1051 ölçümü): topun yere düşüşü (yankılı, 390 KB), çizgi kamerası, tekrar geçişi, görev, Akış ve okuma arpejleri hâlâ
             // ilk kez maçın içinde üretiliyordu; düşüş ve çizgi kamerası tam sayı karesinde. Anahtar çalanla aynı: o an önbellekten döner.
-            foreach (var b in new[] { false, true }) { bool bb = b; artSira.Enqueue(() => YerKlip(bb)); artSira.Enqueue(() => HawkKlip(bb)); }
-            artSira.Enqueue(() => DavulKlip()); artSira.Enqueue(() => SilmeKlip()); artSira.Enqueue(() => GovdeKlip()); artSira.Enqueue(() => GicirtiKlip()); artSira.Enqueue(() => AkisKlip()); artSira.Enqueue(() => AkisSonduKlip()); artSira.Enqueue(() => GorevKlip()); artSira.Enqueue(() => OkudunKlip()); artSira.Enqueue(() => GurultuKlip(.25f, "lowpass", 300, .08f));
+            foreach (var b in new[] { false, true }) { bool bb = b; yedek("yer", () => YerKlip(bb)); artSira.Enqueue(() => HawkKlip(bb)); }
+            artSira.Enqueue(() => DavulKlip()); yedek("silme", () => SilmeKlip()); yedek("govde", () => GovdeKlip()); yedek("gicirti", () => GicirtiKlip()); artSira.Enqueue(() => AkisKlip()); artSira.Enqueue(() => AkisSonduKlip()); artSira.Enqueue(() => GorevKlip()); artSira.Enqueue(() => OkudunKlip()); artSira.Enqueue(() => GurultuKlip(.25f, "lowpass", 300, .08f));
             foreach (var d in PlayerView.DANSLAR) { string dd = d; artSira.Enqueue(() => DansIsit(dd)); }
         }
         static readonly int[] SAYI_ARPEJ = { 0, 4, 7, 12 };
@@ -278,7 +292,7 @@ namespace BirdieSmash.Game
         // tel değişimi bugünkü gibi. Anahtar tek fonksiyondan (Vurus da aynısını kullanır), ikisi ayrışamaz.
         void Sira(string type, string q, bool slice, bool super_, bool serve, bool op)
         {
-            if (vses.ContainsKey(VurusAnahtar(type, q, slice, super_, serve, op))) return;
+            if (VurusKayit(type, q, serve) != null || vses.ContainsKey(VurusAnahtar(type, q, slice, super_, serve, op))) return;
             isitSira.Enqueue(() => Vurus(type, q, slice, super_, serve, op));
         }
         static string VurusAnahtar(string type, string q, bool slice, bool super_, bool serve, bool op)
@@ -368,13 +382,15 @@ namespace BirdieSmash.Game
         public void Hit(string type, string q, bool slice, bool super_, bool serve, bool mine, int rally, bool flow, float hiz = 0)
         {
             float p = hiz > 0 ? Mathf.Clamp01((hiz - 12) / 48f) : .5f, kaz = .8f + .35f * p, perde = 1.03f - .06f * p + (float)(rnd.NextDouble() - .5) * .02f;
-            // Ses eşlemesi (yasin 2026-11-21: "sesler karışmış, hangi ses hangi durumda netleştirelim"): kayıt vuruş TÜRÜNE göre seçilir.
-            // Kesik (slice) kendi kaydını seçmiyor: vurus_slice drop kaydının aynı kesimiydi, kesik clear/drive de yumuşak drop sesi
-            // çalıyordu. Kesik vuruş kendi türünün kaydını çalar; kesik his tüyün yolunda ve sentez yedeğinde kalır.
-            // Sıçrayarak smaçın kendi kaydı var (yasin 2026-11-21: eski drive kesimi "sıçrayarak smaça daha uygun"); yoksa smaç kaydı.
-            string t = Tur(type), kayitAd = serve ? "vurus_servis" : type == "jump" && Kayit("vurus_jump") != null ? "vurus_jump" : "vurus_" + t;
-            var kv = Kayit(kayitAd + "_" + q) ?? Kayit(kayitAd);
-            if (kv != null) { var c = kv[rnd.Next(kv.Length)]; if (mine) VurusCal(c, kaz, perde); else { opSrc.pitch = perde; opSrc.panStereo = pan; opSrc.PlayOneShot(c, .5f * kaz); } }
+            // Ses eşlemesi (yasin 2026-11-21: "sesler karışmış, hangi ses hangi durumda netleştirelim"): kayıt vuruş TÜRÜNE göre seçilir;
+            // kesik vuruş kendi türünün kaydını çalar. Sıyırma (poor) bütün türlerde kendi tok kaydını çalar, tam isabet bir tık parlak ve dolu.
+            var kv = VurusKayit(type, q, serve);
+            if (kv != null)
+            {
+                if (q == "perfect") { kaz *= 1.08f; perde *= 1.012f; } else if (q == "poor" && Tur(type) == "drop") kaz *= .7f;   // yumuşak vuruşun sıyırması da yumuşak
+                kaz = Mathf.Min(kaz, 1.2f); var c = Sec(kv);   // 1,2: en gür klip (−3 dBFS) ve altındaki gövde birlikte taşmasın
+                if (mine) VurusCal(c, kaz, perde * TelPerde()); else { opSrc.pitch = perde; opSrc.panStereo = pan; opSrc.PlayOneShot(c, .5f * kaz); }
+            }
             else if (mine) VurusCal(Vurus(type, q, slice, super_, serve, false), kaz, perde);
             else { var k = Kaynak(); k.pitch = perde; k.panStereo = pan; k.PlayOneShot(Vurus(type, q, slice, super_, serve, true), kaz); }
             if (mine && !serve && (type == "smash" || type == "jump" || type == "kill")) Govde(.5f + .5f * p * (super_ ? 1.3f : 1));
@@ -387,6 +403,15 @@ namespace BirdieSmash.Game
             if (Tur(type) == "smash" && (type == "smash" || type == "jump")) Whistle();
             if (rally > 2 && rally % 5 == 0) Ton(523 * Mathf.Pow(2, Mathf.Min(rally, 30) / 24f), .2f, "triangle", .07f);
         }
+        // Vuruşun kaydı: servis ve sıyırma kendi kümesinden, sıçrayarak smaç kendi kümesinden (yoksa smaç), gerisi türün kümesinden.
+        AudioClip[] VurusKayit(string type, string q, bool serve)
+        {
+            string t = Tur(type), ad = serve ? "vurus_servis" : t == "clear" ? "vurus_clear" : t == "drive" ? "vurus_drive" : t == "drop" ? "vurus_drop" : "vurus_smash";
+            return (!serve && q == "poor" ? Kayit("vurus_siyrik") : null) ?? (!serve && type == "jump" ? Kayit("vurus_jump") : null) ?? Kayit(ad);
+        }
+        // Tel gerginliği kayıtta da perdedir: 18 lbs −1,8, 26 lbs 0, 32 lbs +1 yarım ses (ton = √(T/26)). Üs .55: gerçek kaydın gövdesi
+        // bozulmadan duyulan en geniş aralık.
+        static float TelPerde() { return Mathf.Clamp(Mathf.Pow(Ayar.GS.ton, .55f), .88f, 1.08f); }
         AudioSource Kaynak() { var k = vurusSrc[vurusSira]; vurusSira = (vurusSira + 1) % vurusSrc.Length; return k; }
         void VurusCal(AudioClip c, float kaz, float perde) { var k = Kaynak(); k.pitch = perde; k.panStereo = pan; k.PlayOneShot(c, kaz); }
         // Gövde darbesi: alçak sinüs süpürmesi, iki düzeyde önbellekte (kazanç oynatmada).
@@ -427,7 +452,12 @@ namespace BirdieSmash.Game
             }, sure + .1f);
         }
         // Ekipman ekranında rakete/tele dokununca o takımın smaç sesi (HTML racketHit({type:'smash',q:'perfect'})).
-        public void Deneme() { if (Izle != null) Izle("deneme"); src.PlayOneShot(Vurus("smash", "perfect", false, false, false, false)); }
+        public void Deneme()
+        {
+            var kv = VurusKayit("smash", "perfect", false); if (kv != null) { pan = 0; if (Izle != null) Izle("deneme"); VurusCal(Sec(kv), 1.1f, TelPerde()); return; }   // gerginliğin farkı burada da maçtaki kayıttan duyulur
+            DenemeSentez();
+        }
+        void DenemeSentez() { if (Izle != null) Izle("deneme"); src.PlayOneShot(Vurus("smash", "perfect", false, false, false, false)); }
         void RallyNote(int n, bool mine, bool harm) { src.PlayOneShot(RallyKlip(n, mine, harm)); }
         AudioClip RallyKlip(int n, bool mine, bool harm)
         {
@@ -441,11 +471,11 @@ namespace BirdieSmash.Game
         AudioClip KickKlip() { return Bir("k", s => s.Sweep(0, .25f, "sine", t => 130 * Mathf.Pow(42f / 130, Mathf.Min(1, t / .14f)), t => KICK_V * Mathf.Pow(.0001f / KICK_V, Mathf.Min(1, t / .22f))), .26f); }
         void Kick(float v) { src.PlayOneShot(KickKlip(), Mathf.Clamp01(v / KICK_V)); }
         void Whistle() { if (Kayitli("duduk", .6f)) return; src.PlayOneShot(Bir("duduk", s => s.Sweep(0, .52f, "sine", t => 2600 * Mathf.Pow(700f / 2600, Mathf.Min(1, t / .45f)), t => .025f * Mathf.Pow(.004f, Mathf.Min(1, t / .5f))), .53f)); }
-        public void Squeak() { if (Kayitli("gicirti", .8f)) return; src.PlayOneShot(GicirtiKlip()); }
+        public void Squeak() { if (Kayitli("gicirti")) return; src.PlayOneShot(GicirtiKlip()); }
         AudioClip GicirtiKlip() { return Bir("gicirti", s => s.Sweep(0, .13f, "sine", t => t < .06f ? Mathf.Lerp(2300, 3400, t / .06f) : Mathf.Lerp(3400, 2800, Mathf.Min(1, (t - .06f) / .04f)), t => .025f * Mathf.Pow(.004f, Mathf.Min(1, t / .12f))), .14f); }
         // Yer (2026-11-05): eski 50 ms boğuk gürültü yerine mantarın tıkırtısı + gövde, tüy topun sekip ikinci/üçüncü
         // küçük vuruşu (125 ve 220 ms) ve tüylerin yere yatma hışırtısı; kayıttaki gibi enerji 0,5–1 kHz'te.
-        public void Floor(bool big) { yerSrc.panStereo = pan; if (Kayitli(big ? "yer_sert" : "yer", big ? 1 : .7f, yerSrc)) { if (big) Kick(.18f); return; } yerSrc.PlayOneShot(YerKlip(big), big ? .8f : .6f); if (big) Kick(.18f); }
+        public void Floor(bool big) { yerSrc.panStereo = pan; if (Kayitli(big ? "yer_sert" : "yer", 1, yerSrc)) { if (big) Govde(.7f); return; } yerSrc.PlayOneShot(YerKlip(big), big ? .8f : .6f); if (big) Kick(.18f); }
         AudioClip YerKlip(bool big) { return Bir(big ? "yer_s" : "yer_y", sy => YerCal(sy, big), .5f); }
         static void YerCal(Synth A, bool big)
         {
@@ -473,19 +503,20 @@ namespace BirdieSmash.Game
                 if (tape) s.Tone(0, 1500, .09f, "triangle", .06f);
             }, .5f));
         }
-        public void Bant() { if (Kayitli("bant", .7f)) return; Ton(1900, .05f, "triangle", .05f); }
+        public void Bant() { if (Kayitli("bant")) return; Ton(1900, .05f, "triangle", .05f); }
         public void Hawk(bool icerde)
         {
             if (Kayitli(icerde ? "hawk_ici" : "hawk_disari")) { Gasp(.07f, .38f); return; }
             src.PlayOneShot(DavulKlip()); src.PlayOneShot(HawkKlip(icerde)); Gasp(.07f, .38f);
         }
         AudioClip DavulKlip() { return Bir("davul", s => { for (int k = 0; k < 9; k++) s.Burst(k * .038f, .03f, "bandpass", 300, .06f + k * .008f, 1.5f, 4); }, .4f); }
-        AudioClip HawkKlip(bool icerde) { return Bir("hawk" + icerde, s => s.Tone(.38f, icerde ? 880 : 330, .3f, "triangle", .07f), .75f); }
+        AudioClip HawkKlip(bool icerde) { return NotaKlip(icerde ? 880 : 330, .3f, "triangle", .07f, .38f); }
         public void Gasp(float v, float delay = 0)
         {
-            if (delay == 0 && Kayitli("ic_cekis", v / .09f, trb)) return;
+            if (Kayit("ic_cekis") != null) { if (delay > 0) StartCoroutine(NefesSonra(v, delay)); else Kayitli("ic_cekis", v / .09f, trb); return; }
             trb.PlayOneShot(GaspKlip(v, delay));
         }
+        System.Collections.IEnumerator NefesSonra(float v, float sn) { float t = Time.unscaledTime + sn; while (Time.unscaledTime < t) yield return null; Kayitli("ic_cekis", v / .09f, trb); }
         AudioClip GaspKlip(float v, float delay) { return Bir("ic" + v + delay, s => s.NoiseSweep(delay, .8f, 380, 900, 2, v, false, u => u < .1875f ? u / .1875f : Mathf.Pow(.0001f, (u - .1875f) / .8125f)), delay + .85f); }
         public void Cheer(float v)
         {
@@ -504,31 +535,32 @@ namespace BirdieSmash.Game
             if (ralli >= 10) Alkis(ralli > BirdieSmash.Core.Match.UZUN_RALLI);
             if (mine && Kayitli("sayi_ben")) { if (smacSayisi) Gasp(.09f); return; }
             if (!mine && Kayitli("sayi_rakip")) return;
-            if (mine) { if (ralli < 10) Cheer(.14f); Arpej(523, SAYI_ARPEJ, .18f, .08f, .07f); if (smacSayisi) Gasp(.09f); }
-            else Ton(220, .25f, "sawtooth", .05f);
+            if (mine) { if (ralli < 10) Cheer(.14f); src.PlayOneShot(NotalarKlip(523, SAYI_ARPEJ, .18f, .08f, .07f)); if (smacSayisi) Gasp(.09f); }
+            else src.PlayOneShot(KayipKlip());
         }
         // İmza vuruşu hazırlığı (2026-10-26, Core/Imza): kare + üçgen iki ton, perde imzaya göre (ses de imzayı tanıtır,
         // yalnız ışığa güvenilmez); okunan imza: kısa yükselen arpej (görev arpejinden bir oktav yukarıda başlar).
-        public void Imza(string id) { float f = id == "yildirim" ? 440 : id == "duvarblok" ? 330 : id == "tuldrop" ? 587 : id == "mermi" ? 392 : 494; Ton(f, .14f, "square", .035f); Ton(f * 1.5f, .2f, "triangle", .05f, .1f); }
-        public void Okudun() { src.PlayOneShot(OkudunKlip()); } AudioClip OkudunKlip() { return ArpejKlip(784, new[] { 0, 4, 7, 12 }, .12f, .05f, .05f); }
-        public void Aldat() { Ton(740, .1f, "triangle", .06f); Ton(988, .12f, "triangle", .06f, .08f); }
-        public void Split() { Ton(1200, .04f, "square", .03f); }
+        static float ImzaHz(string id) { return id == "yildirim" ? 440 : id == "duvarblok" ? 330 : id == "tuldrop" ? 587 : id == "mermi" ? 392 : 494; }
+        public void Imza(string id) { float f = ImzaHz(id); NotaCal(f, .14f, "square", .035f); NotaCal(f * 1.5f, .2f, "triangle", .05f, .1f); }
+        public void Okudun() { src.PlayOneShot(OkudunKlip()); } AudioClip OkudunKlip() { return NotalarKlip(784, new[] { 0, 4, 7, 12 }, .12f, .05f, .05f); }
+        public void Aldat() { NotaCal(740, .1f, "triangle", .06f); NotaCal(988, .12f, "triangle", .06f, .08f); }
+        public void Split() { NotaCal(1200, .04f, "square", .03f); }
         public void Perfect(int pstreak) { src.PlayOneShot(PerfectKlip(pstreak)); }
-        AudioClip PerfectKlip(int pstreak) { return TonKlip(660 * Mathf.Pow(2, Mathf.Min(Mathf.Max(0, pstreak), 12) / 12f), .12f, "sine", .06f, .02f); }
-        public void Akis() { src.PlayOneShot(AkisKlip()); } AudioClip AkisKlip() { return ArpejKlip(523, new[] { 0, 2, 4, 7, 9, 12 }, .25f, .05f, .06f); }
+        AudioClip PerfectKlip(int pstreak) { return NotaKlip(660 * Mathf.Pow(2, Mathf.Min(Mathf.Max(0, pstreak), 12) / 12f), .12f, "sine", .06f, .02f); }
+        public void Akis() { src.PlayOneShot(AkisKlip()); } AudioClip AkisKlip() { return NotalarKlip(523, new[] { 0, 2, 4, 7, 9, 12 }, .25f, .05f, .06f); }
         // Sonsuz ralli (2026-11-06 Ar-Ge 22:03 #2): rekoru geçtiğin an yükselen iki nota; kademe atlayınca kısa yükselen tık.
-        public void Rekor() { Ton(880, .1f, "triangle", .05f); Ton(1320, .18f, "triangle", .055f, .08f); }
-        public void Hizlandi() { Ton(990, .04f, "square", .025f); Ton(1320, .05f, "square", .025f, .05f); }
-        public void AkisSondu() { src.PlayOneShot(AkisSonduKlip()); } AudioClip AkisSonduKlip() { return ArpejKlip(784, new[] { 0, -5 }, .16f, .028f, .09f); }   // Akış arpejinin tersi, kısık: ceza değil, "söndü" (2026-11-06)
-        public void Gorev() { src.PlayOneShot(GorevKlip()); } AudioClip GorevKlip() { return ArpejKlip(660, new[] { 0, 4, 7, 12, 16 }, .18f, .05f, .07f); }
-        public void OgrTamam() { Arpej(660, new[] { 0, 4, 7 }, .14f, .05f, .06f); }
+        public void Rekor() { NotaCal(880, .1f, "triangle", .05f); NotaCal(1320, .18f, "triangle", .055f, .08f); }
+        public void Hizlandi() { NotaCal(990, .04f, "square", .025f); NotaCal(1320, .05f, "square", .025f, .05f); }
+        public void AkisSondu() { src.PlayOneShot(AkisSonduKlip()); } AudioClip AkisSonduKlip() { return NotalarKlip(784, new[] { 0, -5 }, .16f, .028f, .09f); }   // Akış arpejinin tersi, kısık: ceza değil, "söndü" (2026-11-06)
+        public void Gorev() { src.PlayOneShot(GorevKlip()); } AudioClip GorevKlip() { return NotalarKlip(660, new[] { 0, 4, 7, 12, 16 }, .18f, .05f, .07f); }
+        public void OgrTamam() { src.PlayOneShot(NotalarKlip(660, new[] { 0, 4, 7 }, .14f, .05f, .06f)); }
         public void Yukselt() { if (UiYeni("al") != null) { UiSes("al"); return; } if (Izle != null) Izle("al"); Arpej(523, new[] { 0, 4, 7, 12 }, .14f, .05f, .06f); }
         // Tekrar kurgusu (2026-12-22): silme geçişinin hışırtısı ve temasın yavaşlatılmış (kalın) vuruş sesi. Vuruş aynı kayıttan çalar.
-        public void TekrarGecis() { src.PlayOneShot(SilmeKlip()); } AudioClip SilmeKlip() { return Bir("silme", s => s.NoiseSweep(0, .34f, 500, 2600, 1.1f, .11f, true, u => Mathf.Sin(Mathf.PI * u)), .36f); }
+        public void TekrarGecis() { if (Kayitli("silme")) return; src.PlayOneShot(SilmeKlip()); } AudioClip SilmeKlip() { return Bir("silme", s => s.NoiseSweep(0, .34f, 500, 2600, 1.1f, .11f, true, u => Mathf.Sin(Mathf.PI * u)), .36f); }
         public void TekrarVurus(string type)
         {
-            string t = Tur(type ?? "clear"); var kv = Kayit(type == "jump" && Kayit("vurus_jump") != null ? "vurus_jump" : "vurus_" + t);
-            VurusCal(kv != null ? kv[rnd.Next(kv.Length)] : Vurus(type ?? "clear", "good", false, false, false, false), .75f, .62f);
+            var kv = VurusKayit(type ?? "clear", "good", false);
+            VurusCal(kv != null ? Sec(kv) : Vurus(type ?? "clear", "good", false, false, false, false), .75f, .62f);
         }
         public void Tik(float f = 880) { if (Izle != null) Izle("ton"); Ton(f, .05f, "triangle", .04f); }
         public void MenuTik(float f) { if (!DokunusCaldi) Tik(f); }   // sayfa açılışındaki kutlama tıkı: dokunuşun kendi sesi varsa susar
@@ -667,7 +699,7 @@ namespace BirdieSmash.Game
         // 32 lbs tiz). Gerçek oyuncu gerginliği sesinden tanır. 15 ayrı perde: klipler Bir() önbelleğinde kalır.
         public void TelTik(float lbs) { float k = Mathf.Clamp01((lbs - 18) / 14f); Ton(Mathf.Round(520 * Mathf.Pow(2, k)), .04f, "triangle", .028f); }
         // Smaç hazır (2026-11-11): iki kısa yükselen ton (E6 → A6), perfect tonundan tiz ve kısa; vuruş sesinin altında kalmasın diye hafif.
-        public void SmacHazir() { Ton(1319, .06f, "sine", .05f); Ton(1760, .09f, "sine", .05f, .06f); }
+        public void SmacHazir() { NotaCal(1319, .06f, "sine", .05f); NotaCal(1760, .09f, "sine", .05f, .06f); }
         // Dans imzaları (2026-11-12 inceleme, fikir 12:05 #1): #88'in altı dansı yalnız görüntüydü; "her olay üç kanal" kuralının dışında kalan tek
         // kozmetik ailesi, Dolap'taki alım kararı da sessiz önizlemeye bakıyordu. Her dansa kendi sentezimizle (kayıt yok, CC0 kuralı) 1–2 vuruşluk motif;
         // seçildiğinde bir kez (döngü her turda tekrar etmez, sinir etmesin) ve maç sonu zirvesinde bir kez. Sayı arası sevinçlerinde çalmaz (sayı arası kısa).
@@ -702,17 +734,25 @@ namespace BirdieSmash.Game
                 case "fisek": Arpej(784, new[] { 0, 4, 7, 12, 16 }, .05f, .025f, .04f); Gurultu(.2f, "lowpass", 600, .07f, 1, .3f); Gurultu(.25f, "highpass", 5000, .022f, 1, .36f); break;   // yükselen ıslık, gümbürtü, çıtırtı
             }
         }
-        public void Iyi() { Ton(784, .12f, "triangle", .05f); }
-        public void Hedefte() { Ton(1320, .1f, "triangle", .05f); }
-        public void Iska() { if (Kayitli("iska", .6f)) return; Gurultu(.05f, "highpass", 1200, .05f); }
+        public void Iyi() { NotaCal(784, .12f, "triangle", .05f); }
+        public void Hedefte() { NotaCal(1320, .1f, "triangle", .05f); }
+        public void Iska() { if (Kayitli("iska", .7f)) return; Gurultu(.05f, "highpass", 1200, .05f); }
         public void MacSonu(bool won) { crowdHedef = 0; SuAlti(false); if (won) Cheer(.18f); }
         // Vuruş penceresi: ses su altındaymış gibi boğulur (lowpass 750 Hz), vuruşla açılır; girişte alçak bir "vuuu".
         public void SuAlti(bool on) { if (on && suHedef > 1000) Gurultu(.25f, "lowpass", 300, .08f); suHedef = on ? 750 : 22000; }
-        public void Ugultu(bool on, float sp) { swo.Ayarla(on, sp); }
+        // 2026-12-27: canlı üretilen gürültü yerine badminton raketinin gerçek savurması, parmak hızlanınca bir kez (en sık .45 sn'de bir).
+        float savT;
+        public void Ugultu(bool on, float sp)
+        {
+            var k = Kayit("savurma"); if (k == null) { swo.Ayarla(on, sp); return; }
+            if (!on || sp < SAVURMA_HIZ || !Ayar.ses || Time.unscaledTime < savT) return;
+            savT = Time.unscaledTime + .45f; src.PlayOneShot(Sec(k), Mathf.Min(1.3f, .7f + .2f * (sp - SAVURMA_HIZ)));
+        }
+        const float SAVURMA_HIZ = 1.1f;
 
         // ---- kayıtlı ses kancası (yukarıdaki başlık notu) ----
-        public static readonly string[] KAYIT_ADLARI = { "vurus_smash", "vurus_jump", "vurus_clear", "vurus_drive", "vurus_drop", "vurus_servis", "govde", "file", "file_bant", "bant", "yer", "yer_sert",
-            "seyirci", "ooo", "alkis", "alkis_uzun", "cosku", "ic_cekis", "duduk", "gicirti", "hawk_ici", "hawk_disari", "sayi_ben", "sayi_rakip", "iska" };
+        public static readonly string[] KAYIT_ADLARI = { "vurus_smash", "vurus_jump", "vurus_clear", "vurus_drive", "vurus_drop", "vurus_servis", "vurus_siyrik", "govde", "dusus", "savurma", "iska", "file", "file_bant", "bant",
+            "yer", "yer_sert", "gicirti", "silme", "seyirci", "ooo", "alkis", "alkis_uzun", "cosku", "ic_cekis", "duduk", "hawk_ici", "hawk_disari", "sayi_ben", "sayi_rakip" };
         readonly Dictionary<string, AudioClip[]> kayit = new Dictionary<string, AudioClip[]>();
         // Yoksa null (sonuç önbellekte: Resources.Load ad başına bir kez sorulur).
         AudioClip[] Kayit(string ad)
@@ -722,7 +762,53 @@ namespace BirdieSmash.Game
             for (int i = 1; i <= 8; i++) { var ci = Resources.Load<AudioClip>("ses/" + ad + "_" + i); if (ci == null) break; l.Add(ci); }
             v = l.Count > 0 ? l.ToArray() : null; kayit[ad] = v; return v;
         }
-        bool Kayitli(string ad, float kaz = 1, AudioSource k = null) { var v = Kayit(ad); if (v == null) return false; (k ?? src).PlayOneShot(v[rnd.Next(v.Length)], Mathf.Min(1.5f, kaz)); return true; }
+        bool Kayitli(string ad, float kaz = 1, AudioSource k = null) { var v = Kayit(ad); if (v == null) return false; (k ?? src).PlayOneShot(Sec(v), Mathf.Min(1.5f, kaz)); return true; }
+        // Aynı klip iki kez üst üste gelmez: son çalan dışındakilerden biri. Kümenin son sırası sözlükte (yalnız ilk çalışta ayırır).
+        readonly Dictionary<AudioClip[], int> sonKlip = new Dictionary<AudioClip[], int>();
+        AudioClip Sec(AudioClip[] v)
+        {
+            if (v.Length == 1) return v[0];
+            int s, i; if (!sonKlip.TryGetValue(v, out s)) i = rnd.Next(v.Length); else { i = rnd.Next(v.Length - 1); if (i >= s) i++; }
+            sonKlip[v] = i; return v[i];
+        }
+
+        // ---- maç içi işaretler: gerçek vibrafon (Resources/ses/nota_<Hz>.wav, VCSL, CC0) ----
+        // Mükemmel, akış, görev, sayı gibi işaretler kod üretimi üçgen dalgaydı; gerçek kayıtların yanında oyuncak gibi kalıyordu. Notaları,
+        // zamanı ve düzeyi aynı; yalnız tını değişti. Klip bir kez kurulur (Bir), dosya yoksa eski dalga çalar.
+        static readonly int[] NOTA_HZ = { 330, 698, 1319 }; float[][] notaX; int notaSR;
+        bool NotaVar()
+        {
+            if (notaX != null) return notaX.Length > 0;
+            var l = new List<float[]>();
+            foreach (int hz in NOTA_HZ) { var c = Resources.Load<AudioClip>("ses/nota_" + hz); if (c == null || c.channels != 1) break; var x = new float[c.samples]; if (!c.GetData(x, 0)) break; notaSR = c.frequency; l.Add(x); Resources.UnloadAsset(c); }
+            notaX = l.Count == NOTA_HZ.Length ? l.ToArray() : new float[0][]; return notaX.Length > 0;
+        }
+        void Nota(Synth s, float t, float f, float d, float v)
+        {
+            int k = 0; for (int i = 1; i < NOTA_HZ.Length; i++) if (Mathf.Abs(Mathf.Log(f / NOTA_HZ[i])) < Mathf.Abs(Mathf.Log(f / NOTA_HZ[k]))) k = i;
+            float adim = f / NOTA_HZ[k] * notaSR / Synth.SR, tut = d * 1.6f; var x = notaX[k]; int s0 = (int)(t * Synth.SR), n = (int)((tut + .25f) * Synth.SR);
+            for (int i = 0; i < n && s0 + i < s.buf.Length; i++)
+            {
+                float p = i * adim; int j = (int)p; if (j + 1 >= x.Length) break; float tt = i / (float)Synth.SR;
+                float g = tt < tut ? 1 : Mathf.Exp(-(tt - tut) / .05f); s.buf[s0 + i] += Mathf.Lerp(x[j], x[j + 1], p - j) * 2 * v * g;   // dosya yarı genlikte
+            }
+        }
+        AudioClip NotaKlip(float f, float d, string yedekDalga, float v, float gecikme = 0)
+        {
+            return NotaVar() ? Bir("v" + f + d + v + gecikme, s => Nota(s, gecikme, f, d, v), gecikme + d * 1.6f + .26f) : TonKlip(f, d, yedekDalga, v, gecikme);
+        }
+        AudioClip NotalarKlip(float f0, int[] semi, float d, float v, float ara)
+        {
+            return NotaVar() ? Bir("va" + f0 + string.Join(",", semi) + d + v + ara, s => { for (int i = 0; i < semi.Length; i++) Nota(s, i * ara, f0 * Mathf.Pow(2, semi[i] / 12f), d, v); }, semi.Length * ara + d * 1.6f + .26f) : ArpejKlip(f0, semi, d, v, ara);
+        }
+        void NotaCal(float f, float d, string yedekDalga, float v, float gecikme = 0) { src.PlayOneShot(NotaKlip(f, d, yedekDalga, v, gecikme)); }
+        AudioClip KayipKlip() { return NotaVar() ? NotalarKlip(294, new[] { 0, -4 }, .16f, .07f, .1f) : TonKlip(220, .25f, "sawtooth", .05f); }   // sayı rakibin: inen iki kısık nota
+        // İlk çalışları vuruş ya da sayı karesine denk gelen tek notalar perde altında kurulur.
+        void ImzaIsit()
+        {
+            foreach (var id in new[] { "yildirim", "duvarblok", "tuldrop", "mermi", "" }) { float f = ImzaHz(id); artSira.Enqueue(() => { NotaKlip(f, .14f, "square", .035f); NotaKlip(f * 1.5f, .2f, "triangle", .05f, .1f); }); }   // tek işte hepsi 34 ms tutuyordu
+            artSira.Enqueue(() => { NotaKlip(1319, .06f, "sine", .05f); NotaKlip(1760, .09f, "sine", .05f, .06f); NotaKlip(740, .1f, "triangle", .06f); }); artSira.Enqueue(() => { NotaKlip(988, .12f, "triangle", .06f, .08f); NotaKlip(1200, .04f, "square", .03f); NotaKlip(784, .12f, "triangle", .05f); NotaKlip(1320, .1f, "triangle", .05f); });
+        }
 
         void Update()
         {
@@ -774,10 +860,11 @@ namespace BirdieSmash.Game
         public void CrowdSus() { crowdHedef = 0; macSayisi = true; }
         // Rakibin balıklamayla kurtarışı (Ev.Kurtaris): parkeye düşen gövdenin kısık "küt"ü + tribün nefesi. Anın tek sessiz
         // büyük hareketiydi (2026-11-11 inceleme #4). Titreşim yok: rakibin hareketi elde hissedilmez.
-        public void Kurtaris() { Govde(.35f); Gasp(.06f); }
+        public void Kurtaris() { Dusus(.45f, .35f); Gasp(.06f); }
         // Oyuncunun kendi balıklaması (2026-11-13 inceleme, fikir #1): rakibinki üç kanallıydı, en zor savunma hareketin
         // sessizdi. Gövdenin hafif "küt"ü + ayakkabı sürtmesi; tribün nefesi yok (o rakibin anı, ayrışsın).
-        public void Uzan() { Govde(.22f); Squeak(); }
+        public void Uzan() { Dusus(.6f, .22f); Squeak(); }
+        void Dusus(float v, float sentez) { if (!Kayitli("dusus", v)) Govde(sentez); }   // parkeye düşen gövde kendi kaydından; smaçın alt gövdesi (govde) ayrı
 
         // Titreşim deseni (HTML hapHit): süre vuruşun gücü, gerginlik dokusu. Yerel.Vurus çalar.
         public static readonly Dictionary<string, int> HIT_MS = new Dictionary<string, int> { { "smash", 44 }, { "jump", 62 }, { "kill", 26 }, { "drive", 28 }, { "clear", 32 }, { "drop", 9 }, { "lift", 24 }, { "block", 12 }, { "push", 16 } };
