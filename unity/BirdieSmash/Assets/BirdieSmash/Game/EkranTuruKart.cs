@@ -43,7 +43,7 @@ namespace BirdieSmash.Game
             }
             Guvenli.ust = 47; Guvenli.alt = 34; yield return Boyut(390, 844);
             root.AnaMenu(); yield return Bekle(10); root.StartMatch(false, false, false); yield return Bekle(10); root.rakipKartT = 1.2f; yield return Cek("kt_hizli_mac"); rap.AppendLine("hızlı maç · tarz " + root.match.stil.ad);
-            root.AnaMenu(); yield return Bekle(10); root.BotBaslat(); yield return Bekle(10); root.rakipKartT = 1.2f; yield return Cek("kt_bot_mac"); rap.AppendLine("bot maçı · tarz " + root.match.stil.ad + " · kupa değişimi " + (Derece.Kupa - kupa0));
+            root.AnaMenu(); yield return Bekle(10); root.BotBaslat(); yield return Bekle(10); for (int i = 0; i < 300 && root.HudKatman.PerdeVar; i++) yield return null; root.rakipKartT = 1.2f; yield return Bekle(3); root.rakipKartT = 1.2f; yield return Cek("kt_bot_mac"); rap.AppendLine("bot maçı · tarz " + root.match.stil.ad + " · kupa değişimi " + (Derece.Kupa - kupa0));
             root.AnaMenu(); Guvenli.test = false;
         }
     }
