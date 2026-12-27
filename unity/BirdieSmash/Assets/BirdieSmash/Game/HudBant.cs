@@ -45,7 +45,7 @@ namespace BirdieSmash.Game
             GUI.DrawTextureWithTexCoords(new Rect(x0, y0, eg, y1 - y0), t, new Rect(0, 0, 1, 1)); GUI.DrawTextureWithTexCoords(new Rect(x1 - eg, y0, eg, y1 - y0), t, new Rect(1, 1, -1, -1));
             GUI.color = o; Fill(new Rect(x0 + eg, y0, x1 - x0 - 2 * eg, y1 - y0), c);
         }
-        Color BantRenk(bool won) { return !won ? A_MERCAN : root.bittiSampiyon || root.ekran != Ekran.Bitti && root.SonSampiyon ? A_ALTIN : A_LIMON; }
+        Color BantRenk(bool won) { return !won ? A_MERCAN : (root.ekran == Ekran.Bitti ? root.bittiSampiyon : root.SonSampiyon) ? A_ALTIN : A_LIMON; }
         void BantOlc(Match M)
         {
             float s = Mathf.Min(W / 390f, H / 844f), kt = W / H < .62f ? Mathf.Max(s, 11f / 12f * W / 375f) : s, k = kt * Ayar.YaziK; bS = s;
@@ -55,8 +55,9 @@ namespace BirdieSmash.Game
             }
             float h = Mathf.Max(36 * s, bSkor.CalcHeight(Ic("0"), 200)) + 3 * s + bAd.CalcHeight(Ic("S"), 100), pay = 6 * s, bw = Mathf.Min(rx - lx + 4 * u, 420 * s); bEg = 23 * s;
             bAlt = Mathf.Round(Mathf.Min(H * .926f, H - bot - 8 * s)); bTop = Mathf.Round(bAlt - h - 2 * pay); bSkY = bTop + pay; bX0 = (W - bw) / 2; bX1 = bX0 + bw;
-            EgikKenar(Mathf.Max(4, Mathf.RoundToInt(bEg)), Mathf.Max(8, Mathf.RoundToInt(bAlt - bTop)));
+            BantUst = (bTop - 3 * s - 37 * s) / H; EgikKenar(Mathf.Max(4, Mathf.RoundToInt(bEg)), Mathf.Max(8, Mathf.RoundToInt(bAlt - bTop)));
         }
+        public float BantUst { get; private set; }   // ad etiketinin üst kenarı, ekranın üstünden oran (GameRoot.ZaferKamera; 0: daha ölçülmedi)
         // Skor satırı: halka + sayı – sayı + halka, adlar altında. Bantta ve kartta aynı çizim. pop: soldaki sayının büyümesi. Dönen: satırın boyu.
         float SkorSatir(Match M, int ben, float y, float s, float f, GUIStyle ss, GUIStyle sa, float al, float pop)
         {
@@ -75,8 +76,8 @@ namespace BirdieSmash.Game
         {
             float t = root.SonT; if (t < 0) { bantAcik = bantIsindi = false; return; }
             bool won = M.sc[0] > M.sc[1]; float t0 = Ayar.reduce ? ZaferKurgu.KES : won || root.RakipZafer ? BANT_T : BANT_T_KAYIP;
-            if (t < ZaferKurgu.KES) { bantAcik = false; return; }
-            BantOlc(M); if (!bantIsindi && Event.current.type == EventType.Repaint)
+            if (t > .1f) BantOlc(M); if (t < ZaferKurgu.KES) { bantAcik = false; return; }   // ölçü kesmeden önce hazır: kamera ayakları bandın üstüne koyar (BantUst)
+            if (!bantIsindi && Event.current.type == EventType.Repaint)
             {
                 bantIsindi = true; if (portreBen == null) portreBen = Portre.BenimHazir(); if (portreRk == null) portreRk = Portre.RakipMacHazir(M.stil);
                 var gm = GUI.matrix; GUI.matrix = Matrix4x4.Translate(new Vector3(0, H * 3, 0)) * gm; BantCiz(M, won, 9, 1); GUI.matrix = gm; if (won) BaslikIsit(BuyukO(root.SonBaslik(true)));
@@ -99,16 +100,16 @@ namespace BirdieSmash.Game
             EgikBant(bX0, bX1, bTop, bAlt, bEg, new Color(A_INK.r, A_INK.g, A_INK.b, .95f * al)); BantCizgi(bX0, bX1, bTop, bEg, new Color(rk.r, rk.g, rk.b, al));
             bool sayi = !won || rm || v >= BANT_SAYI; float vp = v - BANT_SAYI;
             SkorSatir(M, sayi ? M.sc[0] : Mathf.Max(0, M.sc[0] - 1), bSkY, bS, 36 * bS, bSkor, bAd, al, won && !rm && vp > 0 && vp < .8f ? .3f * Mathf.Exp(-9 * vp) : 0);
-            GUI.matrix = m; BantSekme(BuyukO(root.ekran == Ekran.Bitti ? root.bittiBas : root.SonBaslik(won)), rk, v, al);
+            GUI.matrix = m; BantSekme(BuyukO(root.ekran == Ekran.Bitti ? root.bittiBas : root.SonBaslik(won)), rk, v, al, bTop);
             if (Event.current.type == EventType.Repaint && m.isIdentity) { if (won && !rm && sayi && !bantSayi) Yerel.Hap("tick"); bantSayi = sayi; }
         }
         static float BantYer(bool won, float v) { return Ayar.reduce ? 1 : won ? Mathf.Min(1.012f, Yay(v, 2.4f, .8f)) : Bes(v / BANT_GEL); }
         void BantCizgi(float x0, float x1, float y, float eg, Color c) { float h = Mathf.Max(2, Mathf.Round(3 * bS)); Fill(new Rect(Mathf.Round(x0 + eg), y - h, Mathf.Round(x1 - x0 - eg), h), c); }
         // Bandın üstündeki ad etiketi: bandın renginde, ondan biraz sonra gelir.
-        void BantSekme(string ad, Color rk, float v, float al)
+        void BantSekme(string ad, Color rk, float v, float al, float yu)
         {
             v -= .12f; if (string.IsNullOrEmpty(ad) || al <= 0 || v <= 0 && !Ayar.reduce) return; float q = Ayar.reduce ? 1 : Bes(v / .42f), h = 37 * bS, eg = h * .3f; var st = Sigdir(bSek, ad, bX1 - bX0 - 96 * bS); float tw = st.CalcSize(Ic(ad)).x;
-            float x = bX0 + bEg - 3 * bS - (1 - q) * (tw + bX0 + 80 * bS), y1 = bTop - Mathf.Max(2, Mathf.Round(3 * bS)), w = tw + 34 * bS + eg; EgikBant(x, x + w, y1 - h, y1, eg, new Color(rk.r, rk.g, rk.b, al));
+            float x = bX0 + bEg - 3 * bS - (1 - q) * (tw + bX0 + 80 * bS), y1 = yu - Mathf.Max(2, Mathf.Round(3 * bS)), w = tw + 34 * bS + eg; EgikBant(x, x + w, y1 - h, y1, eg, new Color(rk.r, rk.g, rk.b, al));
             Yaz(new Rect(x + eg / 2, y1 - h, w - eg, h), ad, st, BANT_YAZI, al);
         }
 
@@ -124,7 +125,7 @@ namespace BirdieSmash.Game
             if (!bnt) { GUI.DrawTexture(new Rect(-W, y - 1, W * 3, H - y + 3), Texture2D.whiteTexture); GUI.color = o; return; }
             GUI.color = o; float v = bantV0 + t, dx = (1 - BantYer(won, v)) * -(bX1 + 20 * bS), eg = bEg * (1 - g), x0 = Mathf.Lerp(bX0, -4, g) + dx, x1 = Mathf.Lerp(bX1, W + 4, g) + dx, alt = Mathf.Lerp(bAlt, H + 3, ZaferKurgu.Gecis(t * 1.7f)); var rk = BantRenk(won);
             EgikBant(x0, x1, y, alt, eg, new Color(A_INK.r, A_INK.g, A_INK.b, Mathf.Lerp(.95f, A, g))); BantCizgi(x0, x1, y, eg, new Color(rk.r, rk.g, rk.b, 1 - g));
-            BantSekme(BuyukO(root.bittiBas), rk, v, 1 - Mathf.Clamp01(t / .12f));
+            BantSekme(BuyukO(root.bittiBas), rk, v, 1 - Mathf.Clamp01(t / .12f), y);
         }
         // Skor satırının kartın içine oturuşu: bandın yerinden ve boyundan kesintisiz.
         void SkorOtur(Match M, float y, float t, float g, bool rm)
@@ -171,7 +172,8 @@ namespace BirdieSmash.Game
         // Kayıpta senin oyuncun (Konsept 03, 22 Ara: eller dizde soluklanma): kısılmış kortun önünde, kartın hemen üstünde.
         void KayipSahne(float yz, float s, float g, bool rm, float al)
         {
-            float a = rm ? al : g, ko = root.RakipZafer ? .97f : .6f; Fill(new Rect(-W, 0, W * 3, H), new Color(A_INK.r, A_INK.g, A_INK.b, ko * a));
+            float a = rm ? al : g, ko = root.RakipZafer ? .97f : kayipPoz != null ? .84f : .5f;   // oyuncunun resmi varsa kort yalnız zemin olur (arkadaki rakiple karışmasın)
+            Fill(new Rect(-W, 0, W * 3, H), new Color(A_INK.r, A_INK.g, A_INK.b, ko * a));
             if (kayipPoz == null || heroUst <= 0) return; float ust = heroUst * H + 6 * s, h = Mathf.Min(yz - ust + 22 * s, 270 * s); if (h < 110 * s) return; float w = h * Kahraman.EN / Kahraman.BOY;
             var o = GUI.color; GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(W / 2 - w / 2, yz + 14 * s - h + (rm ? 0 : (1 - g) * 14 * s), w, h), kayipPoz, ScaleMode.ScaleToFit, true); GUI.color = o;
         }
@@ -182,7 +184,7 @@ namespace BirdieSmash.Game
         bool BaslikVar()
         {
             if (bslDenendi) return bslKok != null; bslDenendi = true; var sh = Resources.Load<Shader>("shader/BirdieSahneYazi"); if (sh == null || !sh.isSupported) return false;
-            bslKok = new GameObject("mac_sonu_baslik"); bslMat = new Material(sh); bslGolMat = new Material(sh); bslZemMat = new Material(sh) { mainTexture = ZeminGecis() }; bslZemMat.renderQueue = bslMat.renderQueue - 2; bslGolMat.renderQueue = bslMat.renderQueue - 1;
+            bslKok = new GameObject("mac_sonu_baslik"); bslMat = new Material(sh); bslGolMat = new Material(sh); bslZemMat = new Material(sh) { mainTexture = ZeminGecis() };
             bslYaz = BaslikYazi("yazi", bslMat); bslGolge = BaslikYazi("golge", bslGolMat);
             var z = new GameObject("zemin"); z.transform.SetParent(bslKok.transform, false); bslZem = z.transform; var ag = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f) }, uv = new[] { new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 0), new Vector2(1, 0) }, triangles = new[] { 0, 2, 1, 1, 2, 3 } };
             z.AddComponent<MeshFilter>().sharedMesh = ag; BaslikCizer(z.AddComponent<MeshRenderer>(), bslZemMat); bslKok.SetActive(false); return true;
@@ -211,9 +213,9 @@ namespace BirdieSmash.Game
         {
             if (bslKok == null) return; bool ac = bslAcik && root.ekran == Ekran.Bitti && overHazir && root.ZaferVar; if (bslKok.activeSelf != ac) bslKok.SetActive(ac); if (!ac) { if (root.ekran != Ekran.Bitti) bslAcik = false; return; }
             var ct = cam.transform; float z = Mathf.Max(1, Vector3.Dot(oyuncu - ct.position, ct.forward) + .95f), px = 2 * z / (cam.projectionMatrix.m11 * Screen.height); int hh = Screen.height;   // px: o uzaklıkta bir ekran pikseli (m)
-            var q = ct.rotation; bslYaz.transform.SetPositionAndRotation(cam.ScreenToWorldPoint(new Vector3(bslYer.x, hh - bslYer.y, z)), q); bslGolge.transform.SetPositionAndRotation(cam.ScreenToWorldPoint(new Vector3(bslYer.x, hh - bslYer.y - 5 * bslS, z + .01f)), q);
+            var q = ct.rotation; bslYaz.transform.SetPositionAndRotation(cam.ScreenToWorldPoint(new Vector3(bslYer.x, hh - bslYer.y, z)), q); bslGolge.transform.SetPositionAndRotation(cam.ScreenToWorldPoint(new Vector3(bslYer.x, hh - bslYer.y - 5 * bslS, z + .1f)), q);
             bslYaz.transform.localScale = bslGolge.transform.localScale = Vector3.one * px * 10;   // TextMesh: characterSize 1'de 10 piksel = 1 birim
-            float zh = hh * .24f; bslZem.SetPositionAndRotation(cam.ScreenToWorldPoint(new Vector3(Screen.width / 2f, hh - zh / 2 + 2, z + .05f)), q); bslZem.localScale = new Vector3(Screen.width * 1.1f * px, (zh + 4) * px, 1);
+            float zh = hh * .24f; bslZem.SetPositionAndRotation(cam.ScreenToWorldPoint(new Vector3(Screen.width / 2f, hh - zh / 2 + 2, z + .25f)), q); float pz = px * (z + .25f) / z; bslZem.localScale = new Vector3(Screen.width * 1.1f * pz, (zh + 4) * pz, 1);
             bslMat.SetColor(ID_RENK, new Color(bslRenk.r, bslRenk.g, bslRenk.b, bslA)); bslGolMat.SetColor(ID_RENK, new Color(0, 0, 0, .45f * bslA)); bslZemMat.SetColor(ID_RENK, new Color(A_INK.r, A_INK.g, A_INK.b, .6f * bslA));
         }
 

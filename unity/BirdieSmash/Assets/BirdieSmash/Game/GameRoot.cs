@@ -1704,8 +1704,8 @@ namespace BirdieSmash.Game
         {
             bool rakip = RakipZafer; if (zaferCekim == 0 || !ZaferVar && !rakip) return;
             // Yakın çekim (ve rakibinki hep) tam kadraj; kart gelince kendi zaferimde kartın üstündeki bant (Hud ölçer).
-            bool tam = rakip || hud == null; float ust = tam ? ZaferKurgu.UST1 : hud.zaferUst, alt = tam ? ZaferKurgu.ALT1 : hud.zaferAlt - .02f;   // kartın üstündeki zemin geçişi ayakkabının üstüne binmesin (r510)
-            TekrarKurgu.V kp, kb; ZaferKurgu.Kamera(ZaferAyak(rakip), rakip ? -1 : 1, zaferCekim, zaferT2, zaferYakin, !rakip && ZaferSampiyon, Ayar.reduce, ust, alt, EkranOran, out kp, out kb, out tv, out kay);
+            bool tam = rakip || hud == null; float ust = tam ? ZaferKurgu.UST1 : hud.zaferUst, alt1 = hud != null && hud.BantUst > 0 && !Ayar.reduce ? Mathf.Min(ZaferKurgu.ALT1, hud.BantUst + .03f) : ZaferKurgu.ALT1, alt = tam ? alt1 : hud.zaferAlt - .02f;   // kartın üstündeki zemin geçişi ayakkabının üstüne binmesin (r510)
+            TekrarKurgu.V kp, kb; ZaferKurgu.Kamera(ZaferAyak(rakip), rakip ? -1 : 1, zaferCekim, zaferT2, zaferYakin, !rakip && ZaferSampiyon, Ayar.reduce, ust, alt, EkranOran, out kp, out kb, out tv, out kay, alt1);
             p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); cekimde = true;
         }
         TekrarKurgu.V ZaferAyak(bool rakip) { return K(rakip ? Kit.W(match.op.x, match.op.y, 0) : Kit.W(match.me.x, match.me.y, 0)); }
