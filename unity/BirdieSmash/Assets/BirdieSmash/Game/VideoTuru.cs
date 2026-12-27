@@ -55,8 +55,8 @@ namespace BirdieSmash.Game
             yield return new WaitForSecondsRealtime(20); root.AnaMenu(); yield return Bekle(10);
 
             System.Func<string, bool> Sec = k => sadece == null || sadece.Contains("," + k + ",");
-            if (Sec("K20")) yield return VSes("K20_ses", 8, 3, 21);
-            if (Sec("K21")) yield return VSes("K21_ses", 5, 5, 34);
+            if (Sec("K20")) yield return VSes("K20_ses", 8, 3, 21, 2);
+            if (Sec("K21")) yield return VSes("K21_ses", 5, 5, 34, 0);
             if (Sec("K13")) yield return VLogo("K13_logo");
             if (Sec("K02")) yield return VRalli("K01_K02_turnuva_ralli", "turnuva", 16, true);
             if (Sec("K03")) yield return VAkis("K03_akis");
@@ -240,6 +240,8 @@ namespace BirdieSmash.Game
             Reach R; if (M.s == null || M.s.from != "op" || !M.ReachInfo(out R)) { vErisim = 0; return; }
             vErisim += dt; root.sfx.Ugultu(true, vErisim > .05f ? 1.6f : 0); if (vErisim < .16f) return; vErisim = 0; root.sfx.Ugultu(false, 0);   // parmağın kaydırma sesi de duyulsun
             var sw = new SwipeInput { R = 40, dist = vSira % 7 == 5 ? 46 : vSira % 3 == 1 ? 24 : 4, side = vSira % 2 == 0 ? 1 : -1, dx = -60 + vSira * 47 % 120 };
+            // smaç ve sıçrayarak smaç yalnız top üstten gelirse denenir: gelmediyse yüksek clear atılır, sıra bekler
+            if ((vSira % 6 == 3 || vSira % 6 == 5) && (!R.over || R.lunge)) { sw.dy = -210; sw.speed = 1.2f; sw.dist = 4; M.SwipeShot(sw); return; }
             switch (vSira++ % 6)
             {
                 case 0: sw.dy = -210; sw.speed = 1.2f; break;                                        // clear
@@ -251,9 +253,9 @@ namespace BirdieSmash.Game
             }
             M.SwipeShot(sw);
         }
-        IEnumerator VSes(string ad, int ben, int rakip, int tohum)
+        IEnumerator VSes(string ad, int ben, int rakip, int tohum, int sira)
         {
-            root.AnaMenu(); yield return Bekle(10); GameRoot.TurTohum = tohum; MacKur("turnuva"); var M = root.match; M.sc[0] = ben; M.sc[1] = rakip; vSira = 0; yield return Bekle(20); vNo = M.vurusNo;
+            root.AnaMenu(); yield return Bekle(10); GameRoot.TurTohum = tohum; MacKur("turnuva"); var M = root.match; M.sc[0] = ben; M.sc[1] = rakip; vSira = sira; yield return Bekle(20); vNo = M.vurusNo;
             yield return Kaydet(ad, 32, null, t =>
             {
                 VSesBot(); if (M.vurusNo != vNo) { vNo = M.vurusNo; vOlay.AppendLine(ad + " " + t.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + " VURUS " + M.sonTip + " " + M.sonQ + (M.sonSlice ? " kesik" : "")); }
