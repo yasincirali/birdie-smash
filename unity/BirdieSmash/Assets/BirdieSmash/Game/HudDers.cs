@@ -192,6 +192,12 @@ namespace BirdieSmash.Game
         }
         // Büyük vuruş halkası gösterimde yok: el, top ve raket açık görünsün. Derste yalnız "Maçtaki gibi", görevde gösterim bitince.
         public static bool VurusHalkasi(Match M) { return M.ogr == null || (M.DersV != null ? M.ogr.asama == 2 : !M.ogr.dur); }
+        // Kartın tarif satırı 15 (açıklama rolü). Tek kelime alt satıra düşecekse 14'te tek satırda kalır; ona da sığmayan 15'te sarar.
+        GUIStyle KartYazi(string t, float w)
+        {
+            var b15 = Stil(left, Mathf.RoundToInt(15 * fu)); if (b15.CalcSize(Ic(t)).x > w) { var b14 = Stil(left, Mathf.RoundToInt(14 * fu)); if (b14.CalcSize(Ic(t)).x <= w) return SarStil(b14, TextAnchor.UpperLeft); }
+            return SarStil(b15, TextAnchor.UpperLeft);
+        }
         // Kart içi yuvarlak düğme: görünen disk 30 birim, dokunma alanı BH (≥ 44 pt).
         bool KartDugme(Vector2 c, string t, string ad)
         {
@@ -233,8 +239,8 @@ namespace BirdieSmash.Game
             }
             if (dkNo != M.dersNo) { dkNo = M.dersNo; if (M.dersSonuc != null && o.asama > 0) { dkT = simdi; dkOk = M.dersTuttu; dkSp = M.dersSonuc.tap || M.dersSonuc.tip == "block" ? -1 : M.dersSonuc.sp; dkSon = (dkOk ? "✓ " : "✗ ") + L.T(dkOk ? v.ad : Rehber.Cikan(M.dersSonuc)); dkIpucu = M.dersIpucu != null ? L.T(M.dersIpucu) : null; } }
             bool sonuc = o.asama > 0 && simdi - dkT < 2.6f, bit = !sonuc && o.asama == 0 && simdi - dkBitT < 1.5f;
-            var bs = Stil(leftB, Mathf.RoundToInt(17 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(15 * fu)), TextAnchor.UpperLeft); var cs = Stil(left, Mathf.RoundToInt(13 * fu));
-            string ikinci = bit ? L.T("Öğrendin") : simdi - dkMesajT < 2.4f ? dkMesaj : sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; float b = Mathf.Max(1, fu / u), h1 = 26 * u * b, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 22 * u * b : 0, h = 8 * u + h1 + h2 + hb + 8 * u;
+            var bs = Stil(leftB, Mathf.RoundToInt(17 * fu)); var cs = Stil(left, Mathf.RoundToInt(13 * fu));
+            string ikinci = bit ? L.T("Öğrendin") : simdi - dkMesajT < 2.4f ? dkMesaj : sonuc ? dkIpucu ?? L.T(o.asama == 2 || M.dersTuttu ? "Tam istenen vuruş" : v.nasil) : dkNasil; var ys = KartYazi(ikinci, iw); float b = Mathf.Max(1, fu / u), h1 = 26 * u * b, h2 = ys.CalcHeight(Ic(ikinci), iw), hb = Rehber.HizAralik(v) != null ? 22 * u * b : 0, h = 8 * u + h1 + h2 + hb + 8 * u;
             var r = new Rect(x, y, w, h); Boya(r, dersKutu, Color.white); blocks.Add(r);
             float yy = y + 8 * u; string sag = dkBolum; float sw = sag != null ? cs.CalcSize(Ic(sag)).x + 2 : 0; if (sag != null && sw > iw * .5f - 8 * u || sag != null && bs.CalcSize(Ic(dkAd)).x > iw - sw - 10 * u) { sag = dkSayi; sw = cs.CalcSize(Ic(sag)).x + 2; }
             if (bit) SimgeliYaz(new Rect(x + pay, yy, iw, h1), dkBit, Sigdir(bs, dkBit, iw - 26 * u), DERS_LIMON);

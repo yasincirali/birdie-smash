@@ -1489,8 +1489,8 @@ namespace BirdieSmash.Game
             bool ilkTop = a.dril != null || a.drill ? o.dene == 0 : o.n == 0 && o.miss == 0, tam = a.bilgi != null || ogrDetay;
             // Dar kartta satırın boyu canlı okumaya göre değişmez: parmak değince kart kıpırdamasın.
             float b = Mathf.Max(1, fu / u), h1 = Mathf.Max(26 * u * b, 32 * u), hr = hb.HasValue ? 22 * u * b : 0, dug = a.bilgi != null ? 0 : tam ? 40 * u : 40 * u + BH;
-            var bs = Stil(leftB, Mathf.RoundToInt(17 * fu)); var ys = SarStil(Stil(left, Mathf.RoundToInt(15 * fu)), TextAnchor.UpperLeft); var cs = SarStil(Stil(left, Mathf.RoundToInt(13 * fu)), TextAnchor.UpperLeft);   // yazı rolleri: §3 (17 · 15 · 13)
-            string ad = L.T(a.bas), kisa = L.T(a.neden), met = tam ? ogrMet : ogrTek ?? (ilkTop ? ogrMet : kisa); float h2 = ys.CalcHeight(Ic(met), iw), sh = ys.lineHeight;
+            var bs = Stil(leftB, Mathf.RoundToInt(17 * fu)); var cs = SarStil(Stil(left, Mathf.RoundToInt(13 * fu)), TextAnchor.UpperLeft);   // yazı rolleri: §3 (17 · 15 · 13)
+            string ad = L.T(a.bas), kisa = L.T(a.neden), met = tam ? ogrMet : ogrTek ?? (ilkTop ? ogrMet : kisa); var ys = KartYazi(met, iw); float h2 = ys.CalcHeight(Ic(met), iw), sh = ys.lineHeight;
             float hs = tam && a.bilgi == null ? cs.CalcHeight(Ic(ogrSay), iw) + 4 * u : 0, hk = tam ? cs.CalcHeight(Ic(kisa), iw) + 4 * u : 0, hc = tam && canli != null ? sh + 4 * u : 0, hd = a.bilgi != null ? BH + 10 * u : 0;
             float h = 8 * u + h1 + 2 * u + h2 + hs + hk + hc + hr + hd + 8 * u; var r = new Rect(x, y, w, h); Boya(r, dersKutu, Color.white); blocks.Add(r); float yy = y + 8 * u;
             Etk(new Rect(x + pay, yy, iw - dug, h1), ad, OrtaSol(Sigdir(bs, ad, iw - dug)));
