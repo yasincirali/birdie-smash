@@ -157,7 +157,7 @@ namespace BirdieSmash.Game
                     // 2026-12-20 arkadaş karnesi: adın altında bu sezonun karnesi (yoksa toplam); hiç oynanmadıysa satır yok.
                     var kr = Ayar.ArkKarne(id); string ks = kr == null ? null : kr.SezonMac > 0 ? L.T("Bu sezon {0}–{1}", kr.sg, kr.sy) : kr.tg + kr.ty > 0 ? Buyuk1(L.T("toplam {0}–{1}", kr.tg, kr.ty)) : null;
                     var adk = new VisualElement(); adk.pickingMode = PickingMode.Ignore; adk.style.flexShrink = 1f; adk.style.minWidth = 0f; sol.Add(adk);
-                    var at = Yazi(ad, 16, "kalin"); at.style.flexShrink = 1f; at.style.minWidth = 0f; adk.Add(at);
+                    var at = Yazi(ad, 16, "kalin"); YaziTavan(at, 22); at.style.flexShrink = 1f; at.style.minWidth = 0f; adk.Add(at);
                     if (ks != null) { var kl = Yazi(ks, 12, "etiket"); kl.style.whiteSpace = WhiteSpace.Normal; adk.Add(kl); }
                     var dv = Dugme(L.T("Davet et"), () => Online.Davet(id, L.T("Birdie Smash'te bir maça ne dersin?")), null, null, 14);
                     dv.AddToClassList("kucuk-dugme"); dv.style.flexShrink = 0f; r.Add(dv);
@@ -196,7 +196,7 @@ namespace BirdieSmash.Game
                 string ad; if (!adlar.TryGetValue(k.id, out ad) || string.IsNullOrEmpty(ad)) ad = k.ad;
                 var r = Kart("arkadas-satir"); r.pickingMode = PickingMode.Ignore; var sol = new VisualElement(); sol.AddToClassList("esnek-yatay"); sol.pickingMode = PickingMode.Ignore; r.Add(sol);
                 var no = Yazi(sira.ToString(), 15, "kalin"); no.style.minWidth = 22; no.style.unityTextAlign = TextAnchor.MiddleCenter; no.style.marginRight = 8; sol.Add(no);
-                var at = Yazi(ad, 16, "kalin"); at.style.flexShrink = 1f; at.style.minWidth = 0f; sol.Add(at);
+                var at = Yazi(ad, 16, "kalin"); YaziTavan(at, 22); at.style.flexShrink = 1f; at.style.minWidth = 0f; sol.Add(at);
                 var kr = Yazi(k.sg + "–" + k.sy, 16, "kalin"); kr.style.flexShrink = 0f; r.Add(kr);
                 Erisim.Etiket(r, sira + ". " + ad + ", " + L.T("Bu sezon {0}–{1}", k.sg, k.sy), "metin");
                 arkListe.Add(r); son = r;

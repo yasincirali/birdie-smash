@@ -22,7 +22,7 @@ namespace BirdieSmash.Game
     {
         // ---- sahnenin ölçüleri (tool/gorsel/salon/oyun.py aynı sayılarla çizer, doku.py keser) ----
         // SL_H: Afis ölçek kutusunun yüksekliği = 1. Resim bu kutunun üstünde SL_UST kadar daha uzar (uzun ekranda tavan), eni SL_EN.
-        const float SL_EN = 1.6f, SL_UST = .25f, SL_PLAKA = 52, BULUNDU_SN = 2.6f;
+        const float SL_EN = 1.6f, SL_UST = .25f, BULUNDU_SN = 2.6f; float SL_PLAKA { get { return K > 1.15f ? 64 : 52; } }   // büyük yazıda isim bandı bir boy yükselir
 static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büyük ekranın içi: x ortadan, y kutunun tepesinden (kutu yüksekliği = 1)
         static readonly Rect SL_RAKIP = new Rect(-.13f, -.25f, .93f, 1.25f), SL_GOLGE = new Rect(-.125f, .27f, .475f, .585f);   // sağ köşenin ışıklı parçası ve karanlıktaki beden (doku.py yazar)
         VisualElement slSahne, slKat, slPano, slPanel, slEylem, slSeg, slIsik; Image slKoyu, slAcik, slGolge, slFigur; Label slPanoYazi, slVs; Image slPanoArma; VisualElement slBasi;
@@ -92,7 +92,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             p.generateVisualContent += ctx => SalonPlakaCiz(ctx, ben);
             arma = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; arma.AddToClassList("salon-plaka-arma"); p.Add(arma);
             var y = new VisualElement { pickingMode = PickingMode.Ignore }; y.AddToClassList("salon-plaka-yazi"); p.Add(y);
-            ad = Yazi("", 17, "kalin"); alt = Yazi("", 13, "soluk"); foreach (var l in new[] { ad, alt }) { l.style.whiteSpace = WhiteSpace.NoWrap; l.style.unityTextAlign = ben ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight; y.Add(l); SatirSigdir(l, .6f); }
+            ad = Yazi("", 17, "kalin"); alt = Yazi("", 13, "soluk"); YaziTavan(ad, 23); YaziTavan(alt, 17); p.style.height = SL_PLAKA; foreach (var l in new[] { ad, alt }) { l.style.whiteSpace = WhiteSpace.NoWrap; l.style.unityTextAlign = ben ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight; y.Add(l); SatirSigdir(l, .6f); }
             return p;
         }
         // Yayın bandı: ortaya bakan kenarı eğik, üstünde tarafın renginde ince çizgi. Ölçü değişince bir kez çizilir.
@@ -127,6 +127,8 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
                 root.afis.UstPay(ek / h); root.afis.UstSinir = 1; root.afis.Cozunurluk((h + ek) * pp, W / (h + ek)); if (slFigur.image != root.afis.rt) slFigur.image = root.afis.rt;
             }
         }
+        // Boyu sabit kutudaki yazı (isim bandı, kod haneleri): "çok büyük yazı" ayarında kutunun dışına taşmasın (r1316).
+        static void YaziTavan(Label l, float px) { if (l.style.fontSize.value.value > px) l.style.fontSize = px; }
         static void Yer(VisualElement v, float x, float y, float w, float h) { v.style.left = x; v.style.top = y; v.style.width = w; v.style.height = h; }
 
         // Figürler: Oyna sahnesinin kamerası. Rakip yalnız gerçekten bağlanınca (kartıyla) kurulur.
@@ -262,7 +264,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         VisualElement SalonKaro(Texture2D ik, Color renk, string ad, string deger, System.Action a)
         {
             var k = new VisualElement(); k.AddToClassList("salon-karo"); k.AddToClassList("basilir"); k.Add(Ikon(ik, 20, renk)); var y = new VisualElement { pickingMode = PickingMode.Ignore }; y.AddToClassList("salon-karo-yazi"); k.Add(y);
-            y.Add(Yazi(ad, 12, "soluk")); y.Add(Yazi(deger, 16, "kalin")); if (a != null) { k.Add(Ikon(Ikonlar.Ileri, 14, new Color(.84f, .89f, 1))); k.AddManipulator(new Clickable(() => { Tik(k); a(); })); } Erisim.Etiket(k, ad + ", " + deger, a != null ? "dugme" : "metin"); return k;
+            y.Add(Yazi(ad, 12, "soluk")); var dg = Yazi(deger, 16, "kalin"); if (K <= 1.35f) SatirSigdir(dg, .8f); y.Add(dg); if (a != null) { k.Add(Ikon(Ikonlar.Ileri, 14, new Color(.84f, .89f, 1))); k.AddManipulator(new Clickable(() => { Tik(k); a(); })); } Erisim.Etiket(k, ad + ", " + deger, a != null ? "dugme" : "metin"); return k;
         }
         // Bot teklifi: ne kazanılıp ne kazanılmadığı düğmenin üstünde (GameRoot.BotBaslat)
         void SalonBot() { var k = SalonKaro(Ikonlar.Raket, ALTIN, L.T("Kupa değişmez, Tüy ve XP kazanırsın"), L.T("Botla oyna"), () => root.BotBaslat()); k.AddToClassList("salon-karo--tam"); k.Q(null, "salon-karo-yazi").style.flexDirection = FlexDirection.ColumnReverse; slPanel.Add(k); }
@@ -361,7 +363,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         }
         VisualElement SalonKutular(string k, bool dolu)
         {
-            var s = new VisualElement(); s.AddToClassList("oda-kod"); for (int i = 0; i < 6; i++) { var kt = new VisualElement { pickingMode = PickingMode.Ignore }; kt.AddToClassList("oda-kutu"); if (i == 5) kt.AddToClassList("oda-kutu--son"); if (dolu) kt.AddToClassList("salon-kutu--dolu"); var y = Yazi(k != null && i < k.Length ? k[i].ToString() : "", 28, "salon-sayi"); kt.Add(y); s.Add(kt); } return s;
+            var s = new VisualElement(); s.AddToClassList("oda-kod"); for (int i = 0; i < 6; i++) { var kt = new VisualElement { pickingMode = PickingMode.Ignore }; kt.AddToClassList("oda-kutu"); if (i == 5) kt.AddToClassList("oda-kutu--son"); if (dolu) kt.AddToClassList("salon-kutu--dolu"); var y = Yazi(k != null && i < k.Length ? k[i].ToString() : "", 28, "salon-sayi"); YaziTavan(y, 36); kt.Add(y); s.Add(kt); } return s;
         }
 
         // Arkadaşlar: Game Center listesi (satırdaki düğme davet eder); kart ve karne ArkadasEkran'daki kurallar.
