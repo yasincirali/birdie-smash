@@ -252,7 +252,7 @@ namespace BirdieSmash.Game
             if (bp == null) { bool isitti = false; av.schedule.Execute(() => { if (isitti || !IsitmaSirasi()) return; isitti = true; var t = Portre.Benim(); if (t != null) { av.Clear(); AvatarIc(av, t, 20); } }).Every(300).Until(() => isitti || av.panel == null); }
             var bt = Yazi(Buyuk(L.T("Atölye")), 30, "sekme-baslik"); Erisim.Etiket(bt, L.T("Atölye"), "baslik"); bsol.Add(bt);   // 2026-12-22 Konsept 03: dar italik BÜYÜK başlık
             // 2026-11-23 (Atölye A): başlığın sağındaki raket adı kalktı; ad hemen altta raket vitrininde büyük yazıyor (iki kez söylenmez).
-            EkipmanGovde(c); c.Add(Bosluk(20));
+            EkipmanGovde(c); c.Add(Bosluk(24));
             if (of.y > 0) { atolyeKaydir.scrollOffset = of; var sk = atolyeKaydir; sk.schedule.Execute(() => sk.scrollOffset = of).StartingIn(33); }
         }
 
@@ -356,7 +356,7 @@ namespace BirdieSmash.Game
             VitrinYaziKur(); YuvalarTazele();
             var c = soyunmaGovde; c.Clear();
             if (sol && !Ayar.reduce) { var ic = new VisualElement(); ic.AddToClassList("ant-liste"); ic.AddToClassList("koz-solgun"); ic.schedule.Execute(() => ic.RemoveFromClassList("koz-solgun")).StartingIn(16); c.Add(ic); c = ic; }
-            KarakterGovde(c); IlkBaslik(c); c.Add(Bosluk(20));
+            KarakterGovde(c); IlkBaslik(c); c.Add(Bosluk(24));
             DenemeCubukKur();
             if (of.y > 0) { soyunmaKaydir.scrollOffset = of; var sk = soyunmaKaydir; sk.schedule.Execute(() => sk.scrollOffset = of).StartingIn(33); }
             // 2026-11-08 (yasin TF: Sırt, Ayakkabı, Forma, Sevinç çipine dokununca boş sayfa): yer korunmayan yenilemede (kategori,
@@ -506,7 +506,7 @@ namespace BirdieSmash.Game
             }
             k.Add(bilgi); yaz(); kurulu = true;
             // Model ve gerginlik değişikliği raket yuvasının işi (teknik sayfa da orada); tek ikincil eylem.
-            var d = Dugme(L.T("Raketi değiştir") + "  ›", () => YuvaAc("raket"), "dugme--hayalet"); d.style.marginTop = 10; k.Add(d);
+            var d = Dugme(L.T("Raketi değiştir") + "  ›", () => YuvaAc("raket"), "dugme--hayalet"); d.style.marginTop = 8; k.Add(d);
         }
         // Vitrin raketi (2026-11-23, r265 karesi): kafa şekli simgesi (RaketSekil.Ikon, 96 px, ince kontur + çubuk) 88 pt'de büyüteç
         // gibi okunuyordu; yerine 256 px'lik beyaz siluet geldi. 2026-11-26 (yasin: "raket görseli daha gerçekçi olmalı", karar
@@ -557,7 +557,7 @@ namespace BirdieSmash.Game
             // Boş durum tasarlanır (§10.3): tek cümle; 50 çizgisinin ne olduğu her durumda alt satırda.
             // 2026-11-26 inceleme (fikir 02:06 #5b): boş kutu iki açıklama cümlesiyle doluydu; boşken tek cümle (ne yapınca dolacağı),
             // "50 ortalama" dipnotu yalnız çubuk varken (çizginin ne olduğunu çubuk görünce sorar).
-            if (n == 0) { k.Add(Yazi(L.T("Raket ya da gelişim değişince fark burada görünür."), 12, "soluk")); return; }
+            if (n == 0) { k.Add(Yazi(L.T("Raket ya da gelişim değişince fark burada görünür."), 15, "soluk")); return; }
             var dn = Yazi(L.T("50 ortalama. Ekipman ve gelişimden gelir; tarz ve görünüm değiştirmez."), 12, "soluk"); dn.style.marginTop = 8; k.Add(dn);
         }
 
@@ -587,7 +587,7 @@ namespace BirdieSmash.Game
             // tarz + ›; bütün satır dokunma alanı (≥ 56 pt), açılınca sağdaki yazı "Kapat" olur. Yerinde açılan seçici aynı.
             var d = new VisualElement(); d.AddToClassList("liste-satir"); d.AddToClassList("anahtar-satir"); d.AddToClassList("atl-tarz");
             var yz = new VisualElement(); yz.AddToClassList("anahtar-yazilar"); yz.pickingMode = PickingMode.Ignore; d.Add(yz);
-            yz.Add(Yazi(L.T("Tarz"), 16, "dugme-yazi"));
+            var ta = Yazi(L.T("Tarz"), 16, "dugme-yazi"); ta.style.whiteSpace = WhiteSpace.NoWrap; yz.Add(ta);
             var dg = Yazi((atlTarzAcik ? L.T("Kapat") : ad) + "  ›", 16, "dugme-alt"); dg.AddToClassList("deger-yazi"); dg.pickingMode = PickingMode.Ignore; d.Add(dg);
             d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() =>
             {
@@ -607,7 +607,7 @@ namespace BirdieSmash.Game
         void SapSecici(VisualElement k)
         {
             var gr = Ayar.gear;
-            var bas = Satir("arali"); bas.style.marginTop = 10; k.Add(bas); bas.Add(Yazi(L.T("Sap ölçüsü"), 14, "kalin")); bas.Add(Yazi(Gear.SapMm(gr.sap, L.T("inç")), 12, "soluk"));
+            var bas = Satir("arali"); bas.style.marginTop = 8; k.Add(bas); bas.Add(Yazi(L.T("Sap ölçüsü"), 14, "kalin")); bas.Add(Yazi(Gear.SapMm(gr.sap, L.T("inç")), 12, "soluk"));
             // 2026-11-08 (yasin: "butonlarda taşan"): etki çip alt yazısıydı ("Bilek ve drive +3 · kontrol −3", 154 pt > 77 pt çip).
             // Çipte yalnız ölçü ve kısa ad; seçilenin etkisi altında tek satır, tarz haplarıyla aynı dil (▲ limon, ▼ soluk).
             var r = Satir("secim"); k.Add(r);
@@ -664,7 +664,7 @@ namespace BirdieSmash.Game
             var s = Satir("arali"); s.style.marginTop = 4; s.style.minHeight = 44; k.Add(s); s.Add(Yazi(L.T(ad), 14, "kalin"));
             var sag = Satir("rakip-satir"); sag.style.marginTop = 0; sag.style.flexShrink = 0f; sag.pickingMode = PickingMode.Ignore; s.Add(sag);
             var v = Yazi(deger, 14, "rakam"); sag.Add(v);
-            var ok = Ikon(Ikonlar.Asagi, 12, SOLUK); ok.style.marginLeft = 6; ok.AddToClassList("teknik-ok"); sag.Add(ok);
+            var ok = Ikon(Ikonlar.Asagi, 12, SOLUK); ok.style.marginLeft = 8; ok.AddToClassList("teknik-ok"); sag.Add(ok);
             if (fark != null) { var f = Yazi(fark, 12, "rakam"); f.AddToClassList("soluk"); f.style.alignSelf = Align.FlexEnd; f.style.whiteSpace = WhiteSpace.Normal; f.style.unityTextAlign = TextAnchor.MiddleRight; k.Add(f); }
             var a = Yazi(L.T(anlam), 12, "soluk"); a.style.whiteSpace = WhiteSpace.Normal; a.style.display = DisplayStyle.None; a.AddToClassList("ant-liste"); if (!Ayar.reduce) a.AddToClassList("koz-solgun"); k.Add(a);
             string et = L.T(ad) + ", " + deger + (fark != null ? ", " + fark : "") + ", " + L.T(anlam);
@@ -700,7 +700,7 @@ namespace BirdieSmash.Game
             var alt = Satir("rakip-satir"); alt.pickingMode = PickingMode.Ignore; kart.Add(alt); alt.Add(Yazi(L.T("Kademe {0}/10", sv), 12, "soluk"));
             // 2026-12-23 (13 boylu tur, Atölye: "Hazır" kartın sağından 10 pt taşıyordu): kademe ve "↑ Hazır" sığmazsa alt satıra iner.
             if (hazir) { alt.style.flexWrap = Wrap.Wrap; var hg = Satir(); hg.pickingMode = PickingMode.Ignore; hg.style.flexShrink = 0; hg.style.alignItems = Align.Center; hg.style.marginLeft = 0; hg.style.marginRight = 0;
-                var h = Ikon(Ikonlar.Yukari, 12, TURUNCU); h.style.marginLeft = 6; hg.Add(h); var hy = Yazi(L.T("Hazır"), 12, "durum-gecti"); hy.style.marginLeft = 2; hg.Add(hy); alt.Add(hg); }
+                var h = Ikon(Ikonlar.Yukari, 12, TURUNCU); h.style.marginLeft = 8; hg.Add(h); var hy = Yazi(L.T("Hazır"), 12, "durum-gecti"); hy.style.marginLeft = 4; hg.Add(hy); alt.Add(hg); }
             kart.AddManipulator(new Clickable(() => { Tik(); YuvaAc(Y.k); }));
             Erisim.Etiket(kart, L.T(Y.ad) + ", " + L.T(m.ad) + ", " + L.T("Kademe {0}/10", sv) + (hazir ? ", " + L.T("yükseltme ya da yeni model hazır") : ""), "dugme");
             return kart;
@@ -763,7 +763,7 @@ namespace BirdieSmash.Game
             c.Add(Grup(L.T("Modeller")));
             foreach (var m in Gear.GEAR[Y.m].Values) ModelKart(c, Y, m);
             c.Add(denemeKap); DenemeBolumKur(denemeKap, Y);
-            if (gr.eko.esit) c.Add(Yazi(L.T("Eşit şartlar açık: serbest maçta sayılmaz, kariyerde sayılır"), 12, "soluk"));
+            if (gr.eko.esit) c.Add(Yazi(L.T("Eşit şartlar açık: serbest maçta sayılmaz, kariyerde sayılır"), 15, "soluk"));
         }
 
         VisualElement denemeKap; readonly Dictionary<string, VisualElement> denemeKart = new Dictionary<string, VisualElement>(); readonly Dictionary<string, string> denemeEtiket = new Dictionary<string, string>(); readonly Dictionary<string, Label> denemeFark = new Dictionary<string, Label>();
@@ -777,7 +777,7 @@ namespace BirdieSmash.Game
                 string eski = gr0.raket; gr0.raket = dr_; GearStats dgs; try { dgs = gr0.Hesap(); } finally { gr0.raket = eski; }
                 c.Add(Grup(L.T("Takımın") + " · " + L.T(Gear.GEAR["raket"][dr_].ad) + " " + L.T("(deneniyor)")));
                 var kc = Kart("cubuk-kart"); kc.AddToClassList("denenen"); c.Add(kc); CubukKart(kc, Gear.Cubuklar(dgs), Gear.Cubuklar(Ayar.GSE), false, null, Ayar.GelisimCubuk());
-                kc.Add(Yazi(L.T("Oklar seçili raketine göre. Karta yeniden dokununca deneme kapanır."), 12, "soluk"));
+                kc.Add(Yazi(L.T("Oklar seçili raketine göre. Karta yeniden dokununca deneme kapanır."), 15, "soluk"));
             }
         }
 
@@ -810,7 +810,7 @@ namespace BirdieSmash.Game
                 // 2026-12-04 inceleme (fikir 12:06 #1): denemenin sonucu (Takımın kartı ▲/▼) listenin altında, görünmeyen yerde
                 // değişiyordu; dokunulan kartta "ne değişti" yoktu. Denenen kartta tek satır: en büyük artı ve en büyük eksi (işaret +
                 // yazı, renk tek başına değil). Satır kurulumda gizli durur, dokunuşta yalnız metin ve görünürlük yazılır.
-                var fark = Yazi("", 12, "kalin"); fark.pickingMode = PickingMode.Ignore; fark.style.marginTop = 6; kart.Add(fark); denemeFark[id] = fark;
+                var fark = Yazi("", 12, "kalin"); fark.pickingMode = PickingMode.Ignore; fark.style.marginTop = 8; kart.Add(fark); denemeFark[id] = fark;
                 DenemeFarkYaz(id);
             }
             if (du == ModelDurum.Acik) kart.Add(Y.m == "raket" || Y.m == "kordaj" ? Sesli(Dugme(L.T("Seç"), () => ModelSec(Y, id), "model-dugme"), SES_KENDI) : Dugme(L.T("Seç"), () => ModelSec(Y, id), "model-dugme"));   // raket/kordaj kendi vuruş sesini çalar
@@ -903,7 +903,7 @@ namespace BirdieSmash.Game
                     Degisti(); if (gez.Ust != null) SoyunmaGovdeKur(true);
                     var sk = sekmeKok[(int)gez.sekme]; if (sk != null && sk.panel != null) sk.schedule.Execute(() => Ayar.Kaydet()).StartingIn(0); else Ayar.Kaydet();
                 }
-            }, "dugme--birincil"); if (!(tam || kilit || az)) dg.AddToClassList(SES_AL);
+            }, "dugme--birincil", null, 15); if (!(tam || kilit || az)) dg.AddToClassList(SES_AL);
             dg.AddToClassList("yuva-dugme"); r.Add(dg); { var dy = dg.Q<Label>(null, "dugme-yazi"); if (dy != null) SozcukSigdir(dy); }   // 2026-12-22 (r506 büyük: "Upgrad/e · 50 Feathe/rs")
             Erisim.Etiket(kart, L.T(Y.ad) + ", " + sv + "/10", "metin");
             if (!tam) Onizle(kart, Y.k);
@@ -932,7 +932,7 @@ namespace BirdieSmash.Game
                 Erisim.Etiket(r, L.T(Gear.ETKI_AD[a]) + " +" + Mathf.Max(1, Mathf.RoundToInt(d * 100)) + "%", "metin");
             }
             if (yukK == k) { yukK = null; yukOnce = null; }
-            if (var_ && gr.eko.esit) kart.Add(Yazi(L.T("Eşit şartlar açık: serbest maçta sayılmaz, kariyerde sayılır"), 12, "soluk"));
+            if (var_ && gr.eko.esit) kart.Add(Yazi(L.T("Eşit şartlar açık: serbest maçta sayılmaz, kariyerde sayılır"), 15, "soluk"));
         }
 
         void TelKur(VisualElement c)

@@ -130,7 +130,7 @@ namespace BirdieSmash.Game
                 var d2 = GameRoot.RekDurum(); OdulluReklam.Izlendi(d2, GameRoot.RekGun(), OdulluReklam.Yer.Sezon); GameRoot.RekYaz(d2);
                 Derece.SezonKatlandi(); int once = Ayar.gear.eko.tuy; Ayar.gear.ReklamOduluSabit(t2); RekTuyUcur(once, b);
             }, yenile, OdulluReklam.Yer.Sezon), null, L.T("Sezon ödülünü bir kez daha al"), 14);
-            b.style.marginTop = 6; c.Add(b);
+            b.style.marginTop = 8; c.Add(b);
         }
 
         // ---- Dükkân "Bedava Tüy" (Tüy dükkânı, paketlerin üstünde) ----
@@ -147,7 +147,7 @@ namespace BirdieSmash.Game
             var ry = new VisualElement(); ry.AddToClassList("dukkan-rk-yazi"); ry.pickingMode = PickingMode.Ignore; sat.Add(ry);
             var bs = Satir(null); bs.pickingMode = PickingMode.Ignore; bs.style.alignItems = Align.Center; ry.Add(bs);
             bs.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); { var by = Yazi(L.T("Bedava Tüy"), 16, "kalin"); by.style.marginLeft = 4; bs.Add(by); }
-            { var a = Yazi(L.T("Kısa bir reklam izle, cüzdanına +{0} Tüy gelir. Günde {1} kez.", t, OdulluReklam.DUKKAN_GUNLUK), 12, "soluk"); a.style.whiteSpace = WhiteSpace.Normal; ry.Add(a); }
+            { var a = Yazi(L.T("Kısa bir reklam izle, cüzdanına +{0} Tüy gelir. Günde {1} kez.", t, OdulluReklam.DUKKAN_GUNLUK), 15, "soluk"); a.style.whiteSpace = WhiteSpace.Normal; ry.Add(a); }
             VisualElement b = null;
             b = Dugme(L.T("İzle · +{0}", t), () => RekGoster(() =>
             {

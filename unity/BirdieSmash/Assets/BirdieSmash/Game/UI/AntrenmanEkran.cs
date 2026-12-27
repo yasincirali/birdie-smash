@@ -87,7 +87,7 @@ namespace BirdieSmash.Game
             {
                 int v = i;
                 var cp = Cip(L.T(Ayar.ZORLUK_AD[i]), Sonsuz.zorluk == v, () => { if (Sonsuz.zorluk == v) return; GameRoot.SonsuzZorlukSec(v); yaz(); kartYaz(); });
-                if (K <= 1.35f) { cp.style.flexGrow = 1f; cp.style.flexBasis = 0f; }
+                if (K <= 1.35f) { cp.style.flexGrow = 1f; cp.style.flexBasis = 0f; cp.style.paddingLeft = cp.style.paddingRight = 4; }   // dört eşit çip, 320'de Malayca ve Japonca "Orta" 8 payla sığmıyordu (r1275)
                 sz.Add(cp); zc[i] = cp;
             }
             // Ekran turu r306: zorlukların yanında beşinci eşit çip "Yarım saha"yı 39 px'e kesti (TR/EN). Kendi satırında, doğal genişlikte.
@@ -125,7 +125,7 @@ namespace BirdieSmash.Game
             for (int g = 0; g < Dril.GRUP.Length; g++)
             {
                 int gg = g; int y = 0, n = 0; foreach (var d in Dril.Liste) if (d.grup == Dril.GRUP[g]) { n++; y += pr.DrilYildiz(d.id); }
-                var cp = Cip(L.T(Dril.GRUP_AD[g]), antSaha == g, () => { if (antSaha == gg) return; AntrenmanGrup(Dril.GRUP[gg]); AntGrupGoster(cipler, liste, true); }, y + "/" + n * Dril.YILDIZ);
+                var cp = Cip(L.T(Dril.GRUP_AD[g]), antSaha == g, () => { if (antSaha == gg) return; AntrenmanGrup(Dril.GRUP[gg]); AntGrupGoster(cipler, liste, true); }, y + "/" + n * Dril.YILDIZ, K <= 1.35f);   // iki sözcüklü ad (Endonezyaca "Tengah lapangan") iki satıra iner
                 cp.AddToClassList("segment-cip"); var eb = cp.userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; seg.Add(cp); cipler[g] = cp;
             }
             c.Add(liste); AntGrupGoster(cipler, liste, false);

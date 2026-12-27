@@ -257,7 +257,7 @@ namespace BirdieSmash.Game
             {
                 string gid = g.id; int n = GameRoot.OgrenilenSay(gid), m = Rehber.Gruptan(gid).Count; bool bitti = n >= m, sira = !bitti && !siraVar; siraVar |= sira;
                 var s = new VisualElement(); s.AddToClassList("liste-satir"); s.AddToClassList("rehber-grup"); s.AddToClassList("basilir"); s.EnableInClassList("rehber-satir--secili", sira); var yz = new VisualElement(); yz.AddToClassList("rehber-yazi"); yz.pickingMode = PickingMode.Ignore; s.Add(yz);
-                yz.Add(Yazi(L.T(g.ad), 16, "kalin")); yz.Add(Yazi((sira ? L.T("Sıradaki") + " · " : "") + L.T(g.alt), 12, "soluk")); var ck = Cubuk(n / (float)m, LIMON, 4); ck.style.marginTop = 6; yz.Add(ck);
+                yz.Add(Yazi(L.T(g.ad), 16, "kalin")); yz.Add(Yazi((sira ? L.T("Sıradaki") + " · " : "") + L.T(g.alt), 12, "soluk")); var ck = Cubuk(n / (float)m, LIMON, 4); ck.style.marginTop = 8; yz.Add(ck);
                 if (bitti) s.Add(Ikon(Ikonlar.Tik, 18, LIMON)); else s.Add(Sayac(n, m)); s.Add(Ikon(Ikonlar.Oyna, 16, YAZI));
                 s.AddManipulator(new Clickable(() => { Tik(); root.DersOyna(gid); })); Erisim.Etiket(s, (sira ? L.T("Sıradaki") + ", " : "") + L.T("Ders") + ", " + L.T(g.ad) + ", " + L.T(g.alt) + ", " + n + "/" + m, "dugme"); l.Add(s);
             }

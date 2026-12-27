@@ -50,7 +50,7 @@ namespace BirdieSmash.Game
                 }, "kucuk-dugme");
                 kk.Add(td);
             }
-            var dn = Yazi(L.T("Tam orta vuruşların sayılır. Altın kademe unvan verir, güç vermez."), 12, "soluk"); dn.style.whiteSpace = WhiteSpace.Normal; dn.style.marginTop = 6; kk.Add(dn);
+            var dn = Yazi(L.T("Tam orta vuruşların sayılır. Altın kademe unvan verir, güç vermez."), 15, "soluk"); dn.style.whiteSpace = WhiteSpace.Normal; dn.style.marginTop = 8; kk.Add(dn);
         }
 
         void UstalikSatir(VisualElement kk, int i, Ilerleme p)
@@ -75,7 +75,7 @@ namespace BirdieSmash.Game
                 alt = kad != null ? kad + " · " + sn : sn;
                 etk = L.T(Ustalik.AD[i]) + ", " + (kad ?? L.T("Kademe yok")) + ", " + sn;
             }
-            var ay = Yazi(alt, 12, "soluk"); ay.style.whiteSpace = WhiteSpace.Normal; ay.style.marginTop = 2; sol.Add(ay);
+            var ay = Yazi(alt, 12, "soluk"); ay.style.whiteSpace = WhiteSpace.Normal; ay.style.marginTop = 4; sol.Add(ay);
             if (k < Ustalik.KADEME) { var cb = Cubuk(Ustalik.Oran(i, n), LIMON, 4); cb.style.marginTop = 4; sol.Add(cb); }
             Erisim.Etiket(sr, etk, "metin");
         }

@@ -95,10 +95,10 @@ namespace BirdieSmash.Game
             // 2026-11-26 inceleme (fikir 07:06 #2): Oyna doğrudan maça gidiyor, kademe yalnız maç kartındaydı; oyuncu Usta'da kaybedip
             // "kariyer çok zor" sanabiliyordu. "Sen"in altında bugünkü kademe (rakibin altındaki tarz satırıyla simetrik); satır yüzlerle
             // aynı dokunuş, maç kartında değişir. Yeni düğme yok.
-            var zk = Yazi(L.T(Ayar.ZorlukAd), 12, "soluk"); SozcukSigdir(zk); sa.Add(zk);
+            var zk = Yazi(L.T(Ayar.ZorlukAd), 13, "soluk"); SatirSigdir(zk, .85f); sa.Add(zk);
             var v = Yazi("VS", 20, "kar-vs-yazi"); vs.Add(v);   // 2026-12-02: 12/14/16 basamağı dışında kalan tek boy; iki harfli ayraç glifi, anlam adlarda. r260: ortak .vs sınıfı mutlak konumlu (Oyna sahnesi) ve büyük yazıda gizli; burada akışta kendi sınıfı
             var ra = new VisualElement(); ra.AddToClassList("kar-vs-ad"); ra.AddToClassList("kar-vs-ad--rakip"); ra.pickingMode = PickingMode.Ignore; vs.Add(ra);
-            var rn = Yazi(st.isim, 16, "kalin"); SozcukSigdir(rn); ra.Add(rn); var rt = Yazi(L.T(st.ad), 12, "soluk"); SozcukSigdir(rt); ra.Add(rt);
+            var rn = Yazi(st.isim, 16, "kalin"); SozcukSigdir(rn); ra.Add(rn); var rt = Yazi(L.T(st.ad), 13, "soluk"); SatirSigdir(rt, .85f); ra.Add(rt);
             var rav = new VisualElement(); rav.AddToClassList("kar-yuz"); rav.AddToClassList("kar-yuz--rakip"); rav.style.backgroundColor = PlayerView.RakipForma(st); rav.pickingMode = PickingMode.Ignore; vs.Add(rav);
             RakipAvatarIc(rav, st, 26, 20);
             vs.AddManipulator(new Clickable(() => { Tik(vs); MacKartAc(sira); }));
