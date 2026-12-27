@@ -147,9 +147,10 @@ namespace BirdieSmash.Game
             var ui = root.ui; int w0 = Screen.width, h0 = Screen.height; var say = new Dictionary<VisualElement, int>(); EventCallback<GeometryChangedEvent> cb = e => { var v = e.currentTarget as VisualElement; int c; say.TryGetValue(v, out c); say[v] = c + 1; };
             var l = new List<KeyValuePair<string, System.Action>> {
                 new KeyValuePair<string, System.Action>("oyna", () => ui.SekmeAc(Sekme.Oyna)), new KeyValuePair<string, System.Action>("kariyer", () => ui.SekmeAc(Sekme.Kariyer)), new KeyValuePair<string, System.Action>("soyunma", () => ui.SekmeAc(Sekme.Soyunma)), new KeyValuePair<string, System.Action>("profil", () => ui.SekmeAc(Sekme.Profil)),
-                new KeyValuePair<string, System.Action>("diger_modlar", ui.DigerModlarAc), new KeyValuePair<string, System.Action>("gunun_maci", ui.GunlukAc), new KeyValuePair<string, System.Action>("arkadas", ui.ArkadasAc), new KeyValuePair<string, System.Action>("kupa_vitrini", ui.KupaVitrinAc) };
-            // Malayca da (2026-12-26): uzun adlar Türkçede dönmeyen döngüyü çıkardı (r1185 Profil 390 ve 393).
-            int hep = hzDongu; string dil0 = Ayar.dil; foreach (var dl in new[] { dil0, "ms" }) foreach (var b in dl == dil0 ? HZ_BOY : HZ_BOY_MS)
+                new KeyValuePair<string, System.Action>("diger_modlar", ui.DigerModlarAc), new KeyValuePair<string, System.Action>("gunun_maci", ui.GunlukAc), new KeyValuePair<string, System.Action>("arkadas", ui.ArkadasAc), new KeyValuePair<string, System.Action>("kupa_vitrini", ui.KupaVitrinAc),
+                new KeyValuePair<string, System.Action>("dolap_gorunum", () => { ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(2); }), new KeyValuePair<string, System.Action>("dolap_sac", () => ui.KarakterAc(UiKok.KAR_SAC)), new KeyValuePair<string, System.Action>("dolap_ayk", () => ui.KarakterAc(UiKok.KAR_AYK)) };
+            // Malayca da (2026-12-26): uzun adlar Türkçede dönmeyen döngüyü çıkardı (r1185 Profil 390 ve 393). Tayca da (r1278 Dolap: yüksek satırlar).
+            int hep = hzDongu; string dil0 = Ayar.dil; foreach (var dl in new[] { dil0, "ms", "th" }) foreach (var b in dl == dil0 ? HZ_BOY : HZ_BOY_MS)
             {
                 Ayar.dil = dl; string ek = dl == dil0 ? "" : "." + dl;
                 yield return Boyut(b[0], b[1]); ui.Kirlet(); foreach (var s in l)
