@@ -1,6 +1,6 @@
 # Film sahneleri. python3 film.py <sahne> <kare listesi a-b[:adım]> <arka|on|ikisi> [ölçek]   → /tmp/w/kf/<sahne>/<kare>_{a,o}.png
 import sys,os,time; sys.path.insert(0,'/tmp/w/bl'); from fin import *; import fin; from dok import Figur; from mathutils import Euler
-OUT=os.environ.get('KF','/tmp/w/kf/'); SPP=int(os.environ.get('SPP','32')); W,H=1080,1920
+OUT=os.environ.get('KF','/tmp/w/kf/'); SPP=int(os.environ.get('SPP','24')); W,H=1080,1920
 hv=dict(HAVA['a']); hv['kalabalik']=.19
 def yum(u): u=max(0,min(1,u)); return u*u*(3-2*u)
 def cik(u): u=max(0,min(1,u)); return 1-(1-u)**3
@@ -46,7 +46,7 @@ def tanim():
 if __name__=='__main__':
     tanim(); ad,kl,gec=sys.argv[1:4]; ol=float(sys.argv[4]) if len(sys.argv)>4 else 1; s=S[ad]; a,b=kl.split('-'); b,_,ad_=b.partition(':'); KR=range(int(a),int(b)+1,int(ad_ or 1)); os.makedirs(OUT+ad,exist_ok=True)
     for g in (('arka','on') if gec=='ikisi' else (gec,)):
-        temiz(); import dok; dok._mc.clear(); on=g=='on'; o2=ol*(1 if on else .5); ayar(int(W*o2),int(H*o2),SPP if on else max(12,SPP//2),on,hv['dunya'],hv['dg']*(5 if on else 1),th=os.cpu_count()); c=bpy.context.scene.cycles; c.max_bounces=5; c.transparent_max_bounces=16; c.use_adaptive_sampling=True; c.adaptive_threshold=.03 if on else .05; bpy.context.scene.render.use_persistent_data=True; bpy.context.scene.render.image_settings.compression=30
+        temiz(); import dok; dok._mc.clear(); on=g=='on'; o2=ol*(1 if on else .5); ayar(int(W*o2),int(H*o2),SPP if on else int(os.environ.get('ASPP','10')),on,hv['dunya'],hv['dg']*(5 if on else 1),th=os.cpu_count()); c=bpy.context.scene.cycles; c.max_bounces=int(os.environ.get('MB','3')); c.transparent_max_bounces=int(os.environ.get('TB','16')); c.use_adaptive_sampling=True; c.adaptive_threshold=.03 if on else .05; bpy.context.scene.render.use_persistent_data=True; bpy.context.scene.render.image_settings.compression=30
         if not on: zemin2(hv,LIGR[2]); salon2(hv,LIGR[2],'a',True)
         else: bpy.data.materials.new('makas')
         s.kur(); s.k=kamera(); bpy.context.scene.camera=s.k

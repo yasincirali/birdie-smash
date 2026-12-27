@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 8
       matrix:
         p: ${{ fromJson(needs.plan.outputs.p) }}
     steps:
@@ -55,7 +55,7 @@ jobs:
           mkdir -p /tmp/w/dk /tmp/w/kf /tmp/w/out /tmp/w/v; ln -s "$PWD/tool/tanitim/bl" /tmp/w/bl; sudo mkdir -p /home/claude && sudo ln -s "$PWD" /home/claude/birdie-smash
           D=$(tr -d ' \n' < tool/tanitim/dokum.txt)
           if [ -n "$D" ]; then git fetch -q --depth=1 --filter=blob:none origin tanitim-sonuc; for f in $(git ls-tree --name-only FETCH_HEAD "$D/"); do case "$f" in */dk*) git show "FETCH_HEAD:$f" > "/tmp/w/dk/$(basename "$f")";; esac; done; ls /tmp/w/dk | wc -l; fi
-          read -r S A B <<< "${{ matrix.p }}"; export SPP=$(cat tool/tanitim/spp.txt 2>/dev/null || echo 32)
+          read -r S A B <<< "${{ matrix.p }}"; export SPP=$(cat tool/tanitim/spp.txt 2>/dev/null || echo 24)
           python3 /tmp/w/bl/film.py "$S" "$A-$B" ikisi 2>&1 | grep -E "KARE|rror|File" 
           cd /tmp/w; python3 bl/birles.py "kf/$S"; N=$(printf %s_%04d "$S" "$A")
           R="-colorspace bt709 -color_primaries bt709 -color_trc bt709"
@@ -68,6 +68,6 @@ jobs:
           for i in $(seq 1 15); do
             rm -f "$GIT_INDEX_FILE"; P=""
             if git fetch -q --no-tags --depth=1 --filter=blob:none origin film-sonuc 2>/dev/null; then UC=$(git rev-parse FETCH_HEAD); git read-tree "$UC"; P="-p $UC"; else git read-tree --empty; fi
-            git --work-tree="$W" add -f -A -- ":/$D"; C=$(git commit-tree "$(git write-tree --missing-ok)" $P -m "film $D")
+            git --work-tree="$W" add -f -A --sparse -- ":/$D"; C=$(git commit-tree "$(git write-tree --missing-ok)" $P -m "film $D")
             git push -q origin "$C:refs/heads/film-sonuc" && exit 0; sleep $((i * 2 + RANDOM % 8))
           done; exit 1
