@@ -1,0 +1,611 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/Managed'
+Mono config path = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 1300x2700 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 1300 x 2700 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 261617728
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.067 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+UnloadTime: 0.372503 ms
+Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=-449246684 rules=1321 complexSelectors=1537 m_Rules=1321 m_ComplexSelectors=1537 imports=0
+EkranTuru başladı: /home/runner/work/_temp/ekran
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+menü müziği hazır: 142.2 sn, 44100 Hz, 2 kanal, Streaming
+EkranTuru GameRoot True
+EkranTuru kare 2 t=12.6 → 00_ilk_kare
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3 adım 00_ilk_kare
+EkranTuru bekçi: kare 9 adım 00_ilk_kare
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 869 unused Assets to reduce memory usage. Loaded Objects now: 5205.
+Total: 7.604463 ms (FindLiveObjects: 0.322118 ms CreateObjectMapping: 0.050966 ms MarkObjects: 6.794260 ms  DeleteObjects: 0.436929 ms)
+
+EkranTuru bekçi: kare 76 adım boy_320x568_sevinc
+EkranTuru kare 368 t=41.1 → boy_320x568_sevinc_c1
+EkranTuru kare 416 t=42.0 → boy_320x568_sevinc_c2
+EkranTuru kare 476 t=43.0 → boy_320x568_sevinc_c3
+EkranTuru kare 508 t=43.6 → boy_320x568_sevinc_k1
+EkranTuru kare 516 t=43.9 → boy_320x568_sevinc_k2
+EkranTuru bekçi: kare 523 adım boy_320x568_sevinc_k2
+EkranTuru kare 538 t=44.3 → boy_320x568_sevinc_k3
+EkranTuru kare 682 t=46.7 → boy_320x568_sevinc_k4
+EkranTuru bekçi: kare 708 adım boy_320x568_sevinc_k4
+Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+- Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+- If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 542 unused Assets to reduce memory usage. Loaded Objects now: 5510.
+Total: 12.332103 ms (FindLiveObjects: 0.331793 ms CreateObjectMapping: 0.046399 ms MarkObjects: 11.717951 ms  DeleteObjects: 0.235790 ms)
+
+EkranTuru bekçi: kare 795 adım boy_320x568_kayip
+EkranTuru kare 939 t=67.2 → boy_320x568_kayip_k1
+EkranTuru kare 947 t=67.5 → boy_320x568_kayip_k2
+EkranTuru kare 969 t=67.9 → boy_320x568_kayip_k3
+EkranTuru kare 1113 t=70.4 → boy_320x568_kayip_k4
+EkranTuru bekçi: kare 1139 adım boy_320x568_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 371 unused Assets to reduce memory usage. Loaded Objects now: 5711.
+Total: 12.659670 ms (FindLiveObjects: 0.528966 ms CreateObjectMapping: 0.073379 ms MarkObjects: 11.846632 ms  DeleteObjects: 0.210373 ms)
+
+EkranTuru bekçi: kare 1222 adım boy_320x568_sampiyon
+EkranTuru kare 1483 t=89.3 → boy_320x568_sampiyon_c1
+EkranTuru kare 1531 t=90.2 → boy_320x568_sampiyon_c2
+EkranTuru kare 1591 t=91.2 → boy_320x568_sampiyon_c3
+EkranTuru kare 1653 t=92.3 → boy_320x568_sampiyon_k1
+EkranTuru kare 1661 t=92.5 → boy_320x568_sampiyon_k2
+EkranTuru kare 1683 t=92.9 → boy_320x568_sampiyon_k3
+EkranTuru bekçi: kare 1749 adım boy_320x568_sampiyon_k3
+EkranTuru kare 1827 t=95.3 → boy_320x568_sampiyon_k4
+Birdie Smash: paylaşılan klip tuycuk · 47 klip
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1862 adım boy_320x568_sampiyon_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1190 unused Assets to reduce memory usage. Loaded Objects now: 5567.
+Total: 12.298633 ms (FindLiveObjects: 0.582214 ms CreateObjectMapping: 0.215220 ms MarkObjects: 10.962199 ms  DeleteObjects: 0.538810 ms)
+
+EkranTuru bekçi: kare 1951 adım boy_375x667_sevinc
+EkranTuru kare 2205 t=119.1 → boy_375x667_sevinc_c1
+EkranTuru kare 2253 t=119.9 → boy_375x667_sevinc_c2
+EkranTuru kare 2313 t=121.0 → boy_375x667_sevinc_c3
+EkranTuru kare 2345 t=121.6 → boy_375x667_sevinc_k1
+EkranTuru kare 2353 t=121.8 → boy_375x667_sevinc_k2
+EkranTuru kare 2375 t=122.2 → boy_375x667_sevinc_k3
+EkranTuru bekçi: kare 2483 adım boy_375x667_sevinc_k3
+EkranTuru kare 2519 t=124.7 → boy_375x667_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 274 unused Assets to reduce memory usage. Loaded Objects now: 5582.
+Total: 14.150744 ms (FindLiveObjects: 0.375918 ms CreateObjectMapping: 0.080920 ms MarkObjects: 13.544514 ms  DeleteObjects: 0.148962 ms)
+
+EkranTuru bekçi: kare 2597 adım boy_375x667_kayip
+EkranTuru kare 2773 t=139.5 → boy_375x667_kayip_k1
+EkranTuru kare 2781 t=139.7 → boy_375x667_kayip_k2
+EkranTuru kare 2803 t=140.2 → boy_375x667_kayip_k3
+EkranTuru kare 2947 t=142.6 → boy_375x667_kayip_k4
+EkranTuru bekçi: kare 2970 adım boy_375x667_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 483 unused Assets to reduce memory usage. Loaded Objects now: 5771.
+Total: 14.048282 ms (FindLiveObjects: 0.544719 ms CreateObjectMapping: 0.088682 ms MarkObjects: 13.040345 ms  DeleteObjects: 0.374206 ms)
+
+EkranTuru bekçi: kare 3044 adım boy_375x667_sampiyon
+EkranTuru kare 3313 t=160.2 → boy_375x667_sampiyon_c1
+EkranTuru kare 3361 t=161.0 → boy_375x667_sampiyon_c2
+EkranTuru kare 3421 t=162.1 → boy_375x667_sampiyon_c3
+EkranTuru kare 3483 t=163.2 → boy_375x667_sampiyon_k1
+EkranTuru kare 3491 t=163.4 → boy_375x667_sampiyon_k2
+EkranTuru kare 3513 t=163.8 → boy_375x667_sampiyon_k3
+EkranTuru bekçi: kare 3526 adım boy_375x667_sampiyon_k3
+EkranTuru kare 3657 t=166.2 → boy_375x667_sampiyon_k4
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3694 adım boy_375x667_sampiyon_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 715 unused Assets to reduce memory usage. Loaded Objects now: 5489.
+Total: 15.401932 ms (FindLiveObjects: 0.556417 ms CreateObjectMapping: 0.075952 ms MarkObjects: 14.266255 ms  DeleteObjects: 0.502887 ms)
+
+EkranTuru bekçi: kare 3792 adım boy_375x812_sevinc
+EkranTuru kare 4032 t=188.2 → boy_375x812_sevinc_c1
+EkranTuru kare 4080 t=189.0 → boy_375x812_sevinc_c2
+EkranTuru kare 4140 t=190.1 → boy_375x812_sevinc_c3
+EkranTuru kare 4172 t=190.7 → boy_375x812_sevinc_k1
+EkranTuru kare 4180 t=190.9 → boy_375x812_sevinc_k2
+EkranTuru kare 4202 t=191.3 → boy_375x812_sevinc_k3
+EkranTuru kare 4346 t=193.8 → boy_375x812_sevinc_k4
+EkranTuru bekçi: kare 4357 adım boy_375x812_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 274 unused Assets to reduce memory usage. Loaded Objects now: 5596.
+Total: 16.961187 ms (FindLiveObjects: 0.371452 ms CreateObjectMapping: 0.081240 ms MarkObjects: 16.360496 ms  DeleteObjects: 0.147669 ms)
+
+EkranTuru bekçi: kare 4431 adım boy_375x812_kayip
+EkranTuru kare 4597 t=208.9 → boy_375x812_kayip_k1
+EkranTuru kare 4605 t=209.1 → boy_375x812_kayip_k2
+EkranTuru kare 4627 t=209.6 → boy_375x812_kayip_k3
+EkranTuru kare 4771 t=212.1 → boy_375x812_kayip_k4
+EkranTuru bekçi: kare 4795 adım boy_375x812_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 489 unused Assets to reduce memory usage. Loaded Objects now: 5833.
+Total: 14.462327 ms (FindLiveObjects: 0.580963 ms CreateObjectMapping: 0.076984 ms MarkObjects: 13.435872 ms  DeleteObjects: 0.368117 ms)
+
+EkranTuru bekçi: kare 4879 adım boy_375x812_sampiyon
+EkranTuru kare 5134 t=229.2 → boy_375x812_sampiyon_c1
+EkranTuru kare 5182 t=230.0 → boy_375x812_sampiyon_c2
+EkranTuru kare 5242 t=231.1 → boy_375x812_sampiyon_c3
+EkranTuru kare 5304 t=232.2 → boy_375x812_sampiyon_k1
+EkranTuru kare 5312 t=232.4 → boy_375x812_sampiyon_k2
+EkranTuru kare 5334 t=232.8 → boy_375x812_sampiyon_k3
+EkranTuru bekçi: kare 5403 adım boy_375x812_sampiyon_k3
+EkranTuru kare 5478 t=235.3 → boy_375x812_sampiyon_k4
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5517 adım boy_375x812_sampiyon_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 970 unused Assets to reduce memory usage. Loaded Objects now: 5623.
+Total: 12.715572 ms (FindLiveObjects: 0.629515 ms CreateObjectMapping: 0.168710 ms MarkObjects: 11.194424 ms  DeleteObjects: 0.722563 ms)
+
+EkranTuru bekçi: kare 5644 adım boy_390x844_sevinc
+EkranTuru kare 5852 t=257.5 → boy_390x844_sevinc_c1
+EkranTuru kare 5900 t=258.4 → boy_390x844_sevinc_c2
+EkranTuru kare 5960 t=259.5 → boy_390x844_sevinc_c3
+EkranTuru kare 5992 t=260.1 → boy_390x844_sevinc_k1
+EkranTuru kare 6000 t=260.3 → boy_390x844_sevinc_k2
+EkranTuru kare 6022 t=260.7 → boy_390x844_sevinc_k3
+EkranTuru kare 6166 t=263.2 → boy_390x844_sevinc_k4
+EkranTuru bekçi: kare 6188 adım boy_390x844_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 391 unused Assets to reduce memory usage. Loaded Objects now: 5532.
+Total: 16.314156 ms (FindLiveObjects: 0.340746 ms CreateObjectMapping: 0.045708 ms MarkObjects: 15.635508 ms  DeleteObjects: 0.291703 ms)
+
+EkranTuru bekçi: kare 6256 adım boy_390x844_kayip
+EkranTuru kare 6415 t=278.7 → boy_390x844_kayip_k1
+EkranTuru kare 6423 t=278.9 → boy_390x844_kayip_k2
+EkranTuru kare 6445 t=279.3 → boy_390x844_kayip_k3
+EkranTuru kare 6589 t=281.8 → boy_390x844_kayip_k4
+EkranTuru bekçi: kare 6613 adım boy_390x844_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 363 unused Assets to reduce memory usage. Loaded Objects now: 5833.
+Total: 17.930437 ms (FindLiveObjects: 0.453043 ms CreateObjectMapping: 0.049133 ms MarkObjects: 17.167234 ms  DeleteObjects: 0.260617 ms)
+
+EkranTuru bekçi: kare 6698 adım boy_390x844_sampiyon
+EkranTuru kare 6951 t=299.1 → boy_390x844_sampiyon_c1
+EkranTuru kare 6999 t=299.9 → boy_390x844_sampiyon_c2
+EkranTuru kare 7059 t=301.0 → boy_390x844_sampiyon_c3
+EkranTuru kare 7121 t=302.1 → boy_390x844_sampiyon_k1
+EkranTuru kare 7129 t=302.3 → boy_390x844_sampiyon_k2
+EkranTuru kare 7151 t=302.8 → boy_390x844_sampiyon_k3
+EkranTuru bekçi: kare 7226 adım boy_390x844_sampiyon_k3
+EkranTuru kare 7295 t=305.2 → boy_390x844_sampiyon_k4
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7334 adım boy_390x844_sampiyon_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 715 unused Assets to reduce memory usage. Loaded Objects now: 5557.
+Total: 22.729974 ms (FindLiveObjects: 0.562435 ms CreateObjectMapping: 0.077345 ms MarkObjects: 21.530493 ms  DeleteObjects: 0.559391 ms)
+
+EkranTuru bekçi: kare 7451 adım boy_393x852_sevinc
+EkranTuru kare 7669 t=327.7 → boy_393x852_sevinc_c1
+EkranTuru kare 7717 t=328.6 → boy_393x852_sevinc_c2
+EkranTuru kare 7777 t=329.6 → boy_393x852_sevinc_c3
+EkranTuru kare 7809 t=330.2 → boy_393x852_sevinc_k1
+EkranTuru kare 7817 t=330.4 → boy_393x852_sevinc_k2
+EkranTuru kare 7839 t=330.9 → boy_393x852_sevinc_k3
+EkranTuru kare 7983 t=333.4 → boy_393x852_sevinc_k4
+EkranTuru bekçi: kare 8004 adım boy_393x852_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 277 unused Assets to reduce memory usage. Loaded Objects now: 5683.
+Total: 13.413669 ms (FindLiveObjects: 0.378372 ms CreateObjectMapping: 0.046699 ms MarkObjects: 12.840218 ms  DeleteObjects: 0.147980 ms)
+
+EkranTuru bekçi: kare 8070 adım boy_393x852_kayip
+EkranTuru kare 8233 t=348.9 → boy_393x852_kayip_k1
+EkranTuru kare 8241 t=349.1 → boy_393x852_kayip_k2
+EkranTuru kare 8263 t=349.5 → boy_393x852_kayip_k3
+EkranTuru kare 8407 t=352.0 → boy_393x852_kayip_k4
+EkranTuru bekçi: kare 8431 adım boy_393x852_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 370 unused Assets to reduce memory usage. Loaded Objects now: 5874.
+Total: 16.908509 ms (FindLiveObjects: 0.628072 ms CreateObjectMapping: 0.225015 ms MarkObjects: 15.794765 ms  DeleteObjects: 0.260137 ms)
+
+EkranTuru bekçi: kare 8509 adım boy_393x852_sampiyon
+EkranTuru kare 8769 t=369.7 → boy_393x852_sampiyon_c1
+EkranTuru kare 8817 t=370.5 → boy_393x852_sampiyon_c2
+EkranTuru kare 8877 t=371.6 → boy_393x852_sampiyon_c3
+EkranTuru kare 8939 t=372.7 → boy_393x852_sampiyon_k1
+EkranTuru kare 8947 t=373.0 → boy_393x852_sampiyon_k2
+EkranTuru kare 8969 t=373.5 → boy_393x852_sampiyon_k3
+EkranTuru bekçi: kare 8997 adım boy_393x852_sampiyon_k3
+EkranTuru kare 9113 t=376.0 → boy_393x852_sampiyon_k4
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9150 adım boy_393x852_sampiyon_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 966 unused Assets to reduce memory usage. Loaded Objects now: 5664.
+Total: 17.600237 ms (FindLiveObjects: 0.671457 ms CreateObjectMapping: 0.292275 ms MarkObjects: 15.819822 ms  DeleteObjects: 0.816122 ms)
+
+EkranTuru bekçi: kare 9237 adım boy_402x874_sevinc
+EkranTuru kare 9485 t=398.8 → boy_402x874_sevinc_c1
+EkranTuru kare 9533 t=399.7 → boy_402x874_sevinc_c2
+EkranTuru kare 9593 t=400.7 → boy_402x874_sevinc_c3
+EkranTuru kare 9625 t=401.4 → boy_402x874_sevinc_k1
+EkranTuru kare 9633 t=401.6 → boy_402x874_sevinc_k2
+EkranTuru kare 9655 t=402.0 → boy_402x874_sevinc_k3
+EkranTuru bekçi: kare 9774 adım boy_402x874_sevinc_k3
+EkranTuru kare 9799 t=404.5 → boy_402x874_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 274 unused Assets to reduce memory usage. Loaded Objects now: 5672.
+Total: 16.844924 ms (FindLiveObjects: 0.375487 ms CreateObjectMapping: 0.053369 ms MarkObjects: 16.210904 ms  DeleteObjects: 0.204644 ms)
+
+EkranTuru bekçi: kare 9866 adım boy_402x874_kayip
+EkranTuru kare 10047 t=420.4 → boy_402x874_kayip_k1
+EkranTuru kare 10055 t=420.6 → boy_402x874_kayip_k2
+EkranTuru kare 10077 t=421.1 → boy_402x874_kayip_k3
+EkranTuru kare 10221 t=423.5 → boy_402x874_kayip_k4
+EkranTuru bekçi: kare 10242 adım boy_402x874_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 483 unused Assets to reduce memory usage. Loaded Objects now: 5888.
+Total: 18.580332 ms (FindLiveObjects: 0.573081 ms CreateObjectMapping: 0.076614 ms MarkObjects: 17.531635 ms  DeleteObjects: 0.398762 ms)
+
+EkranTuru bekçi: kare 10303 adım boy_402x874_sampiyon
+EkranTuru kare 10582 t=441.1 → boy_402x874_sampiyon_c1
+EkranTuru kare 10630 t=442.0 → boy_402x874_sampiyon_c2
+EkranTuru kare 10690 t=443.1 → boy_402x874_sampiyon_c3
+EkranTuru bekçi: kare 10747 adım boy_402x874_sampiyon_c3
+EkranTuru kare 10752 t=444.2 → boy_402x874_sampiyon_k1
+EkranTuru kare 10760 t=444.4 → boy_402x874_sampiyon_k2
+EkranTuru kare 10782 t=444.8 → boy_402x874_sampiyon_k3
+EkranTuru kare 10926 t=447.3 → boy_402x874_sampiyon_k4
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10960 adım boy_402x874_sampiyon_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 848 unused Assets to reduce memory usage. Loaded Objects now: 5716.
+Total: 22.784295 ms (FindLiveObjects: 0.606501 ms CreateObjectMapping: 0.161700 ms MarkObjects: 21.480419 ms  DeleteObjects: 0.535245 ms)
+
+EkranTuru bekçi: kare 11031 adım boy_430x932_sevinc
+EkranTuru kare 11295 t=470.1 → boy_430x932_sevinc_c1
+EkranTuru kare 11343 t=471.0 → boy_430x932_sevinc_c2
+EkranTuru kare 11403 t=472.1 → boy_430x932_sevinc_c3
+EkranTuru kare 11435 t=472.7 → boy_430x932_sevinc_k1
+EkranTuru kare 11443 t=472.9 → boy_430x932_sevinc_k2
+EkranTuru kare 11465 t=473.4 → boy_430x932_sevinc_k3
+EkranTuru bekçi: kare 11502 adım boy_430x932_sevinc_k3
+EkranTuru kare 11609 t=475.8 → boy_430x932_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 394 unused Assets to reduce memory usage. Loaded Objects now: 5608.
+Total: 20.501394 ms (FindLiveObjects: 0.410810 ms CreateObjectMapping: 0.092267 ms MarkObjects: 19.701236 ms  DeleteObjects: 0.296660 ms)
+
+EkranTuru bekçi: kare 11663 adım boy_430x932_kayip
+EkranTuru kare 11856 t=491.5 → boy_430x932_kayip_k1
+EkranTuru kare 11864 t=491.8 → boy_430x932_kayip_k2
+EkranTuru kare 11886 t=492.2 → boy_430x932_kayip_k3
+EkranTuru bekçi: kare 11991 adım boy_430x932_kayip_k3
+EkranTuru kare 12030 t=494.7 → boy_430x932_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 366 unused Assets to reduce memory usage. Loaded Objects now: 5911.
+Total: 17.417635 ms (FindLiveObjects: 0.545570 ms CreateObjectMapping: 0.072238 ms MarkObjects: 16.567893 ms  DeleteObjects: 0.231644 ms)
+
+EkranTuru bekçi: kare 12098 adım boy_430x932_sampiyon
+EkranTuru kare 12390 t=512.3 → boy_430x932_sampiyon_c1
+EkranTuru kare 12438 t=513.2 → boy_430x932_sampiyon_c2
+EkranTuru bekçi: kare 12485 adım boy_430x932_sampiyon_c2
+EkranTuru kare 12498 t=514.3 → boy_430x932_sampiyon_c3
+EkranTuru kare 12560 t=515.4 → boy_430x932_sampiyon_k1
+EkranTuru kare 12568 t=515.6 → boy_430x932_sampiyon_k2
+EkranTuru kare 12590 t=516.1 → boy_430x932_sampiyon_k3
+EkranTuru kare 12734 t=518.5 → boy_430x932_sampiyon_k4
+EkranTuru bekçi: kare 12766 adım boy_430x932_sampiyon_k4
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 718 unused Assets to reduce memory usage. Loaded Objects now: 5617.
+Total: 15.613857 ms (FindLiveObjects: 0.560091 ms CreateObjectMapping: 0.079368 ms MarkObjects: 14.425012 ms  DeleteObjects: 0.549205 ms)
+
+EkranTuru bekçi: kare 12828 adım boy_440x956_sevinc
+EkranTuru kare 13105 t=541.2 → boy_440x956_sevinc_c1
+EkranTuru kare 13153 t=542.1 → boy_440x956_sevinc_c2
+EkranTuru kare 13213 t=543.2 → boy_440x956_sevinc_c3
+EkranTuru kare 13245 t=543.8 → boy_440x956_sevinc_k1
+EkranTuru kare 13253 t=544.0 → boy_440x956_sevinc_k2
+EkranTuru bekçi: kare 13253 adım boy_440x956_sevinc_k2
+EkranTuru kare 13275 t=544.5 → boy_440x956_sevinc_k3
+EkranTuru kare 13419 t=547.0 → boy_440x956_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 274 unused Assets to reduce memory usage. Loaded Objects now: 5730.
+Total: 21.816072 ms (FindLiveObjects: 0.366665 ms CreateObjectMapping: 0.121971 ms MarkObjects: 21.203732 ms  DeleteObjects: 0.123313 ms)
+
+EkranTuru bekçi: kare 13459 adım boy_440x956_kayip
+EkranTuru kare 13666 t=562.9 → boy_440x956_kayip_k1
+EkranTuru kare 13674 t=563.1 → boy_440x956_kayip_k2
+EkranTuru kare 13696 t=563.6 → boy_440x956_kayip_k3
+EkranTuru bekçi: kare 13718 adım boy_440x956_kayip_k3
+EkranTuru kare 13840 t=566.1 → boy_440x956_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 483 unused Assets to reduce memory usage. Loaded Objects now: 5926.
+Total: 18.119668 ms (FindLiveObjects: 0.585680 ms CreateObjectMapping: 0.157173 ms MarkObjects: 16.912225 ms  DeleteObjects: 0.464290 ms)
+
+EkranTuru bekçi: kare 13890 adım boy_440x956_sampiyon
+EkranTuru kare 14199 t=583.9 → boy_440x956_sampiyon_c1
+EkranTuru bekçi: kare 14205 adım boy_440x956_sampiyon_c1
+EkranTuru kare 14247 t=584.8 → boy_440x956_sampiyon_c2
+EkranTuru kare 14307 t=585.9 → boy_440x956_sampiyon_c3
+EkranTuru kare 14369 t=587.0 → boy_440x956_sampiyon_k1
+EkranTuru kare 14377 t=587.2 → boy_440x956_sampiyon_k2
+EkranTuru kare 14399 t=587.7 → boy_440x956_sampiyon_k3
+EkranTuru kare 14543 t=590.1 → boy_440x956_sampiyon_k4
+EkranTuru bekçi: kare 14572 adım boy_440x956_sampiyon_k4
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 967 unused Assets to reduce memory usage. Loaded Objects now: 5738.
+Total: 16.037465 ms (FindLiveObjects: 0.598689 ms CreateObjectMapping: 0.210562 ms MarkObjects: 14.649004 ms  DeleteObjects: 0.578900 ms)
+
+EkranTuru bekçi: kare 14602 adım boy_744x1133_sevinc
+EkranTuru bekçi: kare 14746 adım boy_744x1133_sevinc
+EkranTuru kare 14902 t=616.7 → boy_744x1133_sevinc_c1
+EkranTuru kare 14950 t=617.7 → boy_744x1133_sevinc_c2
+EkranTuru kare 15010 t=618.8 → boy_744x1133_sevinc_c3
+EkranTuru kare 15042 t=619.5 → boy_744x1133_sevinc_k1
+EkranTuru kare 15050 t=619.8 → boy_744x1133_sevinc_k2
+EkranTuru kare 15072 t=620.4 → boy_744x1133_sevinc_k3
+EkranTuru kare 15216 t=623.4 → boy_744x1133_sevinc_k4
+EkranTuru bekçi: kare 15237 adım boy_744x1133_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 393 unused Assets to reduce memory usage. Loaded Objects now: 5770.
+Total: 12.875690 ms (FindLiveObjects: 0.649955 ms CreateObjectMapping: 0.096223 ms MarkObjects: 11.834034 ms  DeleteObjects: 0.295288 ms)
+
+EkranTuru bekçi: kare 15276 adım boy_744x1133_kayip
+EkranTuru kare 15451 t=643.1 → boy_744x1133_kayip_k1
+EkranTuru kare 15459 t=643.5 → boy_744x1133_kayip_k2
+EkranTuru bekçi: kare 15476 adım boy_744x1133_kayip_k2
+EkranTuru kare 15481 t=644.2 → boy_744x1133_kayip_k3
+EkranTuru kare 15625 t=648.2 → boy_744x1133_kayip_k4
+EkranTuru bekçi: kare 15657 adım boy_744x1133_sampiyon
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 486 unused Assets to reduce memory usage. Loaded Objects now: 5838.
+Total: 14.661913 ms (FindLiveObjects: 0.574754 ms CreateObjectMapping: 0.078346 ms MarkObjects: 13.551624 ms  DeleteObjects: 0.456878 ms)
+
+EkranTuru bekçi: kare 15721 adım boy_744x1133_sampiyon
+EkranTuru kare 15973 t=670.2 → boy_744x1133_sampiyon_c1
+EkranTuru kare 16021 t=671.2 → boy_744x1133_sampiyon_c2
+EkranTuru kare 16081 t=672.4 → boy_744x1133_sampiyon_c3
+EkranTuru kare 16143 t=673.6 → boy_744x1133_sampiyon_k1
+EkranTuru kare 16151 t=673.9 → boy_744x1133_sampiyon_k2
+EkranTuru bekçi: kare 16152 adım boy_744x1133_sampiyon_k2
+EkranTuru kare 16173 t=674.5 → boy_744x1133_sampiyon_k3
+EkranTuru kare 16317 t=677.9 → boy_744x1133_sampiyon_k4
+requesting resize 768 x 1024
+EkranTuru bekçi: kare 16349 adım boy_744x1133_sampiyon_k4
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 848 unused Assets to reduce memory usage. Loaded Objects now: 5774.
+Total: 14.414706 ms (FindLiveObjects: 0.586391 ms CreateObjectMapping: 0.208620 ms MarkObjects: 13.148555 ms  DeleteObjects: 0.470819 ms)
+
+EkranTuru bekçi: kare 16379 adım boy_768x1024_sevinc
+EkranTuru bekçi: kare 16557 adım boy_768x1024_sevinc
+EkranTuru kare 16676 t=706.1 → boy_768x1024_sevinc_c1
+EkranTuru kare 16724 t=707.0 → boy_768x1024_sevinc_c2
+EkranTuru kare 16784 t=708.2 → boy_768x1024_sevinc_c3
+EkranTuru kare 16816 t=708.9 → boy_768x1024_sevinc_k1
+EkranTuru kare 16824 t=709.2 → boy_768x1024_sevinc_k2
+EkranTuru kare 16846 t=709.7 → boy_768x1024_sevinc_k3
+EkranTuru kare 16990 t=712.5 → boy_768x1024_sevinc_k4
+EkranTuru bekçi: kare 17013 adım boy_768x1024_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 393 unused Assets to reduce memory usage. Loaded Objects now: 5805.
+Total: 15.171510 ms (FindLiveObjects: 0.397981 ms CreateObjectMapping: 0.109132 ms MarkObjects: 14.367376 ms  DeleteObjects: 0.296630 ms)
+
+EkranTuru bekçi: kare 17057 adım boy_768x1024_kayip
+EkranTuru kare 17225 t=732.0 → boy_768x1024_kayip_k1
+EkranTuru kare 17233 t=732.4 → boy_768x1024_kayip_k2
+EkranTuru kare 17255 t=733.1 → boy_768x1024_kayip_k3
+EkranTuru bekçi: kare 17291 adım boy_768x1024_kayip_k3
+EkranTuru kare 17399 t=736.6 → boy_768x1024_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 489 unused Assets to reduce memory usage. Loaded Objects now: 5961.
+Total: 17.708887 ms (FindLiveObjects: 0.609906 ms CreateObjectMapping: 0.200307 ms MarkObjects: 16.460955 ms  DeleteObjects: 0.437389 ms)
+
+EkranTuru bekçi: kare 17437 adım boy_768x1024_sampiyon
+EkranTuru bekçi: kare 17508 adım boy_768x1024_sampiyon
+EkranTuru kare 17747 t=758.2 → boy_768x1024_sampiyon_c1
+EkranTuru kare 17795 t=759.1 → boy_768x1024_sampiyon_c2
+EkranTuru kare 17855 t=760.2 → boy_768x1024_sampiyon_c3
+EkranTuru kare 17917 t=761.4 → boy_768x1024_sampiyon_k1
+EkranTuru kare 17925 t=761.7 → boy_768x1024_sampiyon_k2
+EkranTuru kare 17947 t=762.2 → boy_768x1024_sampiyon_k3
+EkranTuru bekçi: kare 18039 adım boy_768x1024_sampiyon_k3
+EkranTuru kare 18091 t=765.1 → boy_768x1024_sampiyon_k4
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18127 adım boy_768x1024_sampiyon_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 964 unused Assets to reduce memory usage. Loaded Objects now: 5783.
+Total: 17.869276 ms (FindLiveObjects: 0.621774 ms CreateObjectMapping: 0.230792 ms MarkObjects: 16.424640 ms  DeleteObjects: 0.591869 ms)
+
+EkranTuru bekçi: kare 18172 adım boy_820x1180_sevinc
+EkranTuru bekçi: kare 18413 adım boy_820x1180_sevinc
+EkranTuru kare 18449 t=794.9 → boy_820x1180_sevinc_c1
+EkranTuru kare 18497 t=795.9 → boy_820x1180_sevinc_c2
+EkranTuru kare 18557 t=797.3 → boy_820x1180_sevinc_c3
+EkranTuru kare 18589 t=798.1 → boy_820x1180_sevinc_k1
+EkranTuru kare 18597 t=798.4 → boy_820x1180_sevinc_k2
+EkranTuru kare 18619 t=799.1 → boy_820x1180_sevinc_k3
+EkranTuru kare 18763 t=802.7 → boy_820x1180_sevinc_k4
+EkranTuru bekçi: kare 18785 adım boy_820x1180_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 274 unused Assets to reduce memory usage. Loaded Objects now: 5767.
+Total: 17.130614 ms (FindLiveObjects: 0.380625 ms CreateObjectMapping: 0.089163 ms MarkObjects: 16.485346 ms  DeleteObjects: 0.175180 ms)
+
+EkranTuru bekçi: kare 18823 adım boy_820x1180_kayip
+EkranTuru kare 18996 t=823.8 → boy_820x1180_kayip_k1
+EkranTuru bekçi: kare 18998 adım boy_820x1180_kayip_k1
+EkranTuru kare 19004 t=824.2 → boy_820x1180_kayip_k2
+EkranTuru kare 19026 t=825.0 → boy_820x1180_kayip_k3
+EkranTuru kare 19170 t=829.4 → boy_820x1180_kayip_k4
+EkranTuru bekçi: kare 19199 adım boy_820x1180_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 367 unused Assets to reduce memory usage. Loaded Objects now: 5974.
+Total: 14.495801 ms (FindLiveObjects: 0.601263 ms CreateObjectMapping: 0.201349 ms MarkObjects: 13.418071 ms  DeleteObjects: 0.274668 ms)
+
+EkranTuru bekçi: kare 19250 adım boy_820x1180_sampiyon
+EkranTuru kare 19516 t=852.9 → boy_820x1180_sampiyon_c1
+EkranTuru kare 19564 t=854.0 → boy_820x1180_sampiyon_c2
+EkranTuru bekçi: kare 19564 adım boy_820x1180_sampiyon_c2
+EkranTuru kare 19624 t=855.2 → boy_820x1180_sampiyon_c3
+EkranTuru kare 19686 t=856.6 → boy_820x1180_sampiyon_k1
+EkranTuru kare 19694 t=856.9 → boy_820x1180_sampiyon_k2
+EkranTuru kare 19716 t=857.6 → boy_820x1180_sampiyon_k3
+EkranTuru kare 19860 t=861.0 → boy_820x1180_sampiyon_k4
+EkranTuru bekçi: kare 19886 adım boy_820x1180_sampiyon_k4
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+EkranTuru bekçi: kare 19905 adım boy_1024x1366_sevinc
+Unloading 715 unused Assets to reduce memory usage. Loaded Objects now: 5683.
+Total: 16.185556 ms (FindLiveObjects: 0.576867 ms CreateObjectMapping: 0.205005 ms MarkObjects: 14.865545 ms  DeleteObjects: 0.537839 ms)
+
+EkranTuru bekçi: kare 19947 adım boy_1024x1366_sevinc
+EkranTuru bekçi: kare 20135 adım boy_1024x1366_sevinc
+EkranTuru kare 20214 t=896.3 → boy_1024x1366_sevinc_c1
+EkranTuru kare 20262 t=897.7 → boy_1024x1366_sevinc_c2
+EkranTuru kare 20322 t=899.5 → boy_1024x1366_sevinc_c3
+EkranTuru kare 20354 t=900.6 → boy_1024x1366_sevinc_k1
+EkranTuru kare 20362 t=901.1 → boy_1024x1366_sevinc_k2
+EkranTuru kare 20384 t=902.0 → boy_1024x1366_sevinc_k3
+EkranTuru bekçi: kare 20443 adım boy_1024x1366_sevinc_k3
+EkranTuru kare 20528 t=906.8 → boy_1024x1366_sevinc_k4
+EkranTuru bekçi: kare 20561 adım boy_1024x1366_kayip
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 275 unused Assets to reduce memory usage. Loaded Objects now: 5697.
+Total: 17.956836 ms (FindLiveObjects: 0.555685 ms CreateObjectMapping: 0.199116 ms MarkObjects: 17.051191 ms  DeleteObjects: 0.150373 ms)
+
+EkranTuru bekçi: kare 20607 adım boy_1024x1366_kayip
+EkranTuru kare 20758 t=932.7 → boy_1024x1366_kayip_k1
+EkranTuru kare 20766 t=933.2 → boy_1024x1366_kayip_k2
+EkranTuru bekçi: kare 20782 adım boy_1024x1366_kayip_k2
+EkranTuru kare 20788 t=934.3 → boy_1024x1366_kayip_k3
+EkranTuru kare 20932 t=940.3 → boy_1024x1366_kayip_k4
+EkranTuru bekçi: kare 20958 adım boy_1024x1366_kayip_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 370 unused Assets to reduce memory usage. Loaded Objects now: 6015.
+Total: 28.366434 ms (FindLiveObjects: 0.600342 ms CreateObjectMapping: 0.134059 ms MarkObjects: 27.342924 ms  DeleteObjects: 0.288899 ms)
+
+EkranTuru bekçi: kare 20994 adım boy_1024x1366_sampiyon
+EkranTuru bekçi: kare 21088 adım boy_1024x1366_sampiyon
+EkranTuru kare 21274 t=969.1 → boy_1024x1366_sampiyon_c1
+EkranTuru kare 21322 t=970.6 → boy_1024x1366_sampiyon_c2
+EkranTuru kare 21382 t=972.4 → boy_1024x1366_sampiyon_c3
+EkranTuru bekçi: kare 21438 adım boy_1024x1366_sampiyon_c3
+EkranTuru kare 21444 t=974.3 → boy_1024x1366_sampiyon_k1
+EkranTuru kare 21452 t=974.7 → boy_1024x1366_sampiyon_k2
+EkranTuru kare 21474 t=975.6 → boy_1024x1366_sampiyon_k3
+EkranTuru kare 21618 t=980.6 → boy_1024x1366_sampiyon_k4
+EkranTuru bekçi: kare 21644 adım boy_1024x1366_sampiyon_k4
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 851 unused Assets to reduce memory usage. Loaded Objects now: 5823.
+Total: 16.560087 ms (FindLiveObjects: 0.599781 ms CreateObjectMapping: 0.103433 ms MarkObjects: 15.374517 ms  DeleteObjects: 0.481936 ms)
+
+EkranTuru bekçi: kare 21673 adım boy_390x845_sevinc
+EkranTuru kare 21991 t=1003.9 → boy_390x845_sevinc_c1
+EkranTuru bekçi: kare 21996 adım boy_390x845_sevinc_c1
+EkranTuru kare 22039 t=1004.8 → boy_390x845_sevinc_c2
+EkranTuru kare 22099 t=1005.9 → boy_390x845_sevinc_c3
+EkranTuru kare 22131 t=1006.5 → boy_390x845_sevinc_k1
+EkranTuru kare 22139 t=1006.7 → boy_390x845_sevinc_k2
+EkranTuru kare 22161 t=1007.1 → boy_390x845_sevinc_k3
+EkranTuru kare 22305 t=1009.6 → boy_390x845_sevinc_k4
+EkranTuru bekçi: kare 22334 adım boy_390x845_sevinc_k4
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 396 unused Assets to reduce memory usage. Loaded Objects now: 5811.
+Total: 20.852326 ms (FindLiveObjects: 0.584608 ms CreateObjectMapping: 0.080830 ms MarkObjects: 19.903898 ms  DeleteObjects: 0.282570 ms)
+
+EkranTuru bekçi: kare 22501 adım boy_390x845_kayip
+EkranTuru kare 22555 t=1025.0 → boy_390x845_kayip_k1
+EkranTuru kare 22563 t=1025.2 → boy_390x845_kayip_k2
+EkranTuru kare 22585 t=1025.7 → boy_390x845_kayip_k3
+EkranTuru kare 22729 t=1028.1 → boy_390x845_kayip_k4
+EkranTuru bekçi: kare 22761 adım boy_390x845_sampiyon
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 483 unused Assets to reduce memory usage. Loaded Objects now: 6009.
+Total: 17.678132 ms (FindLiveObjects: 0.566542 ms CreateObjectMapping: 0.076574 ms MarkObjects: 16.693429 ms  DeleteObjects: 0.341367 ms)
+
+EkranTuru bekçi: kare 23004 adım boy_390x845_sampiyon
+EkranTuru kare 23091 t=1045.5 → boy_390x845_sampiyon_c1
+EkranTuru kare 23139 t=1046.4 → boy_390x845_sampiyon_c2
+EkranTuru kare 23199 t=1047.5 → boy_390x845_sampiyon_c3
+EkranTuru kare 23261 t=1048.6 → boy_390x845_sampiyon_k1
+EkranTuru kare 23269 t=1048.8 → boy_390x845_sampiyon_k2
+EkranTuru kare 23291 t=1049.2 → boy_390x845_sampiyon_k3
+EkranTuru kare 23435 t=1051.7 → boy_390x845_sampiyon_k4
+EkranTuru bekçi: kare 23460 adım boy_390x845_sampiyon_k4
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
