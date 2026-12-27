@@ -1522,7 +1522,7 @@ namespace BirdieSmash.Game
                 }
                 enerjiDolu = dl;
             }
-            fx.Tick(match, paused || geriT > 0 ? 0 : TekrarAktif ? dt * SirtAg.Hiz : dt, ekran == Ekran.Oyun, me != null ? me.transform.position : Vector3.zero, op != null ? op.transform.position : Vector3.zero);   // tekrarda efekt de ağır çekimde akar
+            fx.Tick(match, paused || geriT > 0 ? 0 : TekrarAktif ? dt * SirtAg.Hiz : dt, ekran == Ekran.Oyun, me != null ? me.transform.position : Vector3.zero, op != null ? op.transform.position : Vector3.zero, match != null && match.s != null ? HitR() / Mathf.Max(1, shuttle.PxPerM(Kit.W(match.s.x, match.s.y, match.s.z))) : 0);   // tekrarda efekt de ağır çekimde akar; son değer vuruş halkasının yarıçapı (m)
             SalonCanli(paused || geriT > 0 ? 0 : dt);
             if (akisR != null)
             {   // Akış sönüşü (2026-11-06 inceleme #4): bitiş de üç kanalda; çizgiler .3 sn'de söner, inen iki nota, tek tık. Kural Core'da aynı.
