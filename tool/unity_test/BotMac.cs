@@ -318,7 +318,7 @@ static class BotMac
     static int Main()
     {
         if (Environment.GetEnvironmentVariable("BOT_EMEKLI") != null) { Emekliler(); Koleksiyonlar(); GorevSandiklari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails; }
-        if (Environment.GetEnvironmentVariable("BOT_OKUMA") != null) { GecOkumalar(); Nisanlar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız parmak okuması
+        if (Environment.GetEnvironmentVariable("BOT_OKUMA") != null) { GecOkumalar(); Nisanlar(); CizgiPaylari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız parmak okuması
         if (Environment.GetEnvironmentVariable("BOT_REHBER") != null) { Rehberim(); Antrenman(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız vuruş rehberi
         if (Environment.GetEnvironmentVariable("BOT_USTALIK") != null) { Ustaliklar(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız vuruş ustalığı
         if (Environment.GetEnvironmentVariable("BOT_FILE") != null) { FileVuruslari(); Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails); return fails == 0 ? 0 : 1; }   // yalnız file vuruşu ölçümü (hızlı deneme)
@@ -408,7 +408,7 @@ static class BotMac
         Baskilar();   // 2026-10-29 baskı, drive düellosu, file önü kill (ayrı satır)
         Yardimlar();   // 2026-10-29 kayıpta rakip yumuşar (ayrı satır)
         Console.WriteLine("görev tamamlandı: " + gorevN + " kez");
-        Antrenman(); Rehberim(); GecOkumalar(); Nisanlar(); Kariyer(); Ekipman(); Devirler(); Ozetler(); RakipKarneleri(); YenilgiIpuclari(); Gezintiler(); Veri(); Ilerlemeler(); Imzalar(); EkipmanV2(); Tarzlar();
+        Antrenman(); Rehberim(); Kariyer(); Ekipman(); Devirler(); Ozetler(); RakipKarneleri(); YenilgiIpuclari(); Gezintiler(); Veri(); Ilerlemeler(); Imzalar(); EkipmanV2(); Tarzlar();
         Turlar34(); Drillar(); MacSayisilari(); MacHikayeleri(); Gunlukler(); UstaYollari(); Karakterler(); HedefEsya(); DolapSayim(); Gelisimler(); Efsaneler(); SmacHareketleri(); KozmetikGosterim(); Aldatmalar(); Pencereler(); FizikOlcumleri(); AyakIsleri();
         KosuYonleri();   // 2026-10-27 ekran/kosu (ayrı satır)
         VurusTutarliligi();   // 2026-10-27 ekran/kosu
@@ -440,6 +440,7 @@ static class BotMac
         Ustaliklar();     // 2026-12-20 vuruş ustalığı (Core/Ustalik)
         Cesitlilik();     // 2026-12-17 mola, rakip taktiği, uzun ralli Tüy'ü, kritik sayı (Core/Mola)
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
+        GecOkumalar(); Nisanlar(); CizgiPaylari();   // 2026-12-27 parmak okuması (en sonda: ortak rastgele sırayı kaydırmasın)
         Console.WriteLine("en hızlı sayı smacı " + smacHizMax + " km/s");
         Console.WriteLine(fails == 0 ? "TAMAM" : "HATA " + fails);
         return fails == 0 ? 0 : 1;
@@ -773,6 +774,19 @@ static class BotMac
         }
         { var a = new Match(3, new MatchOptions { ogr = true, ogrKisa = true }); var b = new Match(3, new MatchOptions { ogr = true, ogrKisa = true, nisanDers = true }); if (a.ogr.liste.Count != Rehber.ILK.Length || b.ogr.liste.Count != Rehber.ILK.Length + 1 || !b.ogr.liste[b.ogr.liste.Count - 1].v.nisan) Fail("ilk açılış dersinde nişan adımı"); }
         Console.WriteLine("nişan: yerden nişanlayanda pay " + wy.ToString("0.00") + ", topu görüntüsünden nişanlayanda " + wt.ToString("0.00") + ", 5° kaymada " + by.ToString("0.0") + "°");
+    }
+
+    // Yan çizgi payı (2026-12-27, Match.CizgiPay): kapalıyken hedef birebir eski; açıkken orta aynen, sıra korunur, en uç kaydırma çizginin
+    // en çok 15 cm dışında, rakibin vuruşuna dokunmaz ve online'da kapalı kalır.
+    static void CizgiPaylari()
+    {
+        float once = -9; for (float x = -3.12f; x <= 3.12f; x += .02f) { float y = Match.CizgiPay(Court.MID + x) - Court.MID; if (Math.Abs(x) <= Match.PAY_BAS && Math.Abs(y - x) > 1e-4f || y <= once || Math.Abs(y) > Court.SR - Court.MID + .15f || Math.Abs(y) > Math.Abs(x) + 1e-4f) { Fail("çizgi payı " + x + " → " + y); break; } once = y; }
+        var ac = new Match(4, new MatchOptions { cizgiPay = true }); var on = new Match(4, new MatchOptions { cizgiPay = true, uzak = true }); if (!ac.cizgiPay || on.cizgiPay || new Match(4, new MatchOptions()).cizgiPay) Fail("çizgi payı anahtarı");
+        int guard = 0; while (!(ac.HitWindow()) && guard++ < 60 * 60) { if (ac.s == null && ac.server == "me" && ac.wait <= 0 && !ac.between && ac.svPending == null) ac.SwipeServe(0, -200, 1.8f); ac.Update(1f / 60f); ac.events.Clear(); }
+        Reach R; if (!ac.ReachInfo(out R)) { Fail("çizgi payı: pencere açılmadı"); return; }
+        var sw = new SwipeInput { dx = 60, dy = -150, speed = 1.1f, R = 40, kortVar = true, kortR = 1.2f }; float a1 = ac.ShotPlan(sw, R, true).tx; ac.cizgiPay = false; float a0 = ac.ShotPlan(sw, R, true).tx; if (Math.Abs(a1 - Match.CizgiPay(a0)) > 1e-4f || a0 - Court.MID < 2f) Fail("çizgi payı plana girmedi: " + a0 + " → " + a1);
+        sw.dy = 120; if (ac.ShotPlan(sw, R, true).type == "block") { float b0 = ac.ShotPlan(sw, R, true).tx; ac.cizgiPay = true; if (ac.ShotPlan(sw, R, true).tx != b0) Fail("çizgi payı bloğu değiştirdi"); }
+        Console.WriteLine("çizgi payı: ±2,2 → " + (Match.CizgiPay(Court.MID + 2.2f) - Court.MID).ToString("0.00") + ", ±2,6 → " + (Match.CizgiPay(Court.MID + 2.6f) - Court.MID).ToString("0.00") + ", ±3,12 → " + (Match.CizgiPay(Court.MID + 3.12f) - Court.MID).ToString("0.00"));
     }
 
     // Kariyer: kazanınca "Sıradaki: {yer}", kaybedince "Tekrar dene", serbest maçta "Bir maç daha".

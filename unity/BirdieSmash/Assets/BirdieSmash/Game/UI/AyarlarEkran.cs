@@ -225,11 +225,12 @@ namespace BirdieSmash.Game
             }
             // Kontrol denemesi (2026-12-27, Ayar.denemeGec notu): yalnız deneyen görür, çeviriye girmez. Bir okuma açıksa kare sayacı
             // kapatılsa da görünür ki açık kaldığı unutulmasın. Değişince sıradaki kaydırmadan itibaren geçerli.
-            if (Ayar.fps || Ayar.denemeGec || Ayar.denemeNisan)
+            if (Ayar.fps || Ayar.denemeGec || Ayar.denemeNisan || Ayar.denemeCizgi)
             {
                 c.Add(GrupK3("Kontrol denemesi"));
                 c.Add(ListeGrup(AnahtarSatir("Geç okuma", Ayar.denemeGec, () => { Ayar.denemeGec = !Ayar.denemeGec; Ayar.DenemeYaz(); }, "Vuruş, parmağın hareketi biraz daha görülünce olur"),
-                    AnahtarSatir("Kişisel nişan", Ayar.denemeNisan, () => { Ayar.denemeNisan = !Ayar.denemeNisan; Ayar.DenemeYaz(); DegistiSonra(); }, "Yön, altı topla ölçülen kendi nişanına göre okunur")));
+                    AnahtarSatir("Kişisel nişan", Ayar.denemeNisan, () => { Ayar.denemeNisan = !Ayar.denemeNisan; Ayar.DenemeYaz(); DegistiSonra(); }, "Yön, altı topla ölçülen kendi nişanına göre okunur"),
+                    AnahtarSatir("Yan çizgi payı", Ayar.denemeCizgi, () => { Ayar.denemeCizgi = !Ayar.denemeCizgi; Ayar.DenemeYaz(); }, "Çizgiye çok yakın hedef biraz içeri alınır; sonraki maçtan başlar, online'da yok")));
             }
             if (Ayar.fps && Cokme.Son != null)
             {
