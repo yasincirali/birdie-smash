@@ -225,7 +225,7 @@ namespace BirdieSmash.Game
             }
             // Kontrol denemesi (2026-12-27, Ayar.denemeGec notu): yalnız deneyen görür, çeviriye girmez. Bir okuma açıksa kare sayacı
             // kapatılsa da görünür ki açık kaldığı unutulmasın. Değişince sıradaki kaydırmadan itibaren geçerli.
-            if (Ayar.fps || Ayar.denemeGec || Ayar.denemeNisan || Ayar.denemeCizgi)
+            // deneme derlemesi: grup hep görünür
             {
                 c.Add(GrupK3("Kontrol denemesi"));
                 c.Add(ListeGrup(AnahtarSatir("Geç okuma", Ayar.denemeGec, () => { Ayar.denemeGec = !Ayar.denemeGec; Ayar.DenemeYaz(); }, "Vuruş, parmağın hareketi biraz daha görülünce olur"),
