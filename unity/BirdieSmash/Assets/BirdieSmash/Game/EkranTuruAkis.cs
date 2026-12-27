@@ -19,7 +19,7 @@ namespace BirdieSmash.Game
     public partial class EkranTuru
     {
         readonly StringBuilder ak = new StringBuilder(); bool akKor; int akNo; double akT; static readonly FieldInfo AK_YAW = typeof(PlayerView).GetField("yaw", EF_OZEL);
-        class AkOlay { public string ad, besle; public SwipeInput sw; public bool sicra, son, samp, kayip, online; }
+        class AkOlay { public string ad, besle; public SwipeInput sw; public bool ilk, sicra, son, samp, kayip, online; }
         static readonly AkOlay AK_SEVINC = new AkOlay { ad = "sevinc", besle = "ust", sw = EfSw(-200, 2.3f, 24), son = true }, AK_SAMP = new AkOlay { ad = "sampiyon", besle = "ust", sw = EfSw(-200, 2.3f, 24), son = true, samp = true },
             AK_KAYIP = new AkOlay { ad = "kayip", son = true, kayip = true },   // maçı rakip bitirir: kayıp kartı
             AK_RAKIP = new AkOlay { ad = "online_rakip", son = true, kayip = true, online = true },   // online kaybeden kazananın dansını izler (GameRoot.RakipZafer)
@@ -33,14 +33,16 @@ namespace BirdieSmash.Game
             ak.AppendLine("ad gecis kip no ms kod gc ekran cekim tekrar silme kx ky kz yaw pitch tv kay govde ust alt sevT");
             if (kip == "sahne" || kip == "sahneek") { Olcum = false; yield return Boyut(780, 1690); var kos = SahneTuru(kip == "sahneek"); while (kos.MoveNext()) yield return kos.Current; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; yield break; }
             if (kip == "akisek") { Olcum = false; yield return Boyut(780, 1690); var kos = AkisEk(); while (kos.MoveNext()) yield return kos.Current; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; yield break; }
-            // Oyuncu ilk maçtan önce menüde birkaç saniye durur: ek ses (ve varsa harf) sıraları orada boşalır. Beklenmezse ilk maçın sesi son sayıda üretiliyor görünür (r1074).
-            { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 120 && (Time.realtimeSinceStartup - t < 3 || AkSira("sfx", "artSira") + AkSira("hud", "harfSira") > 0)) { HzKor(); yield return null; } rap.AppendLine("menüde bekleme " + (Time.realtimeSinceStartup - t).ToString("F1") + " sn · kalan ses " + AkSira("sfx", "artSira") + " · kalan harf " + AkSira("hud", "harfSira")); }
-            foreach (var kor in new[] { true, false }) for (int g = 0; g < 2; g++)
+            Olcum = false; foreach (var b in new[] { new[] { 320, 568 }, new[] { 390, 844 }, new[] { 768, 1024 } })
+            {
+                yield return Boyut(b[0], b[1]);
+                foreach (var gorev in new[] { "drop", Sonsuz.ID })
                 {
-                    akKor = kor; string kip = kor ? "kor" : "gor"; foreach (var o in new[] { AK_SEVINC, AK_SMAC }) { adim = "akis " + kip + g + " " + o.ad; yield return AkisOlay(o, o.ad + " " + g + " " + kip, false); }
+                    root.DrilBaslat(gorev); yield return Bekle(60); var M = root.match; M.ogr.isabet = 9; M.ogr.dene = 11; SabitDt = HudDt = Time.captureDeltaTime = 1f / 60; M.ogr.dur = false; root.DrilBitir(); int g = 0; while (g++ < 900 && root.ekran != Ekran.Bitti) yield return null;
+                    string on = "dril_" + b[0] + "_" + (gorev == "drop" ? "gorev" : "sonsuz") + "_"; for (int i = 0; i <= 200; i++) { if (i == 6 || i == 14 || i == 24 || i == 40 || i == 80 || i == 200) yield return Cek(on + i.ToString("000")); else yield return null; }
+                    rap.AppendLine(on + " · ekran " + root.ekran + " · SonT " + root.SonT); SabitDt = HudDt = 0; Time.captureDeltaTime = 0; root.AnaMenu(); yield return Bekle(12);
                 }
-            akKor = false; Olcum = false; yield return Boyut(780, 1690);
-            foreach (var o in new[] { AK_SEVINC, AK_SMAC, AK_RALLI, AK_FILE, AK_SAMP, AK_SICRA }) { adim = "akis video " + o.ad; yield return AkisOlay(o, o.ad + " 9 video", true); }
+            }
             GameRoot.TurTohum = 0; Rakipler.Tohum = rt0;
         }
         // Sinematik tekrar sahneleri (2026-12-25, Core/TekrarSahne): `ekran/kisa-sahne-*` aynı sayıyı eski kurguyla ve yeni sahneyle çeker (yan yana video);
@@ -93,7 +95,7 @@ namespace BirdieSmash.Game
         IEnumerator AkisOlay(AkOlay o, string on, bool video)
         {
             var eski = Ayar.ilerleme; if (o.samp) { var q = new Ilerleme(); for (int b = 0; b < 5; b++) q.tur[0][b] = 1; Ayar.ilerleme = q; Ayar.kariyerModu = true; Ayar.kariyerSecim = KariyerVeri.Global(0, 5); } else { Ayar.kariyerModu = false; Ayar.kariyerSecim = -1; }
-            SabitDt = HudDt = 0; Time.captureDeltaTime = 0; botAcik = false; GameRoot.TekrarZorla = !o.son; root.Oyna(); yield return null;   // gerçek perde: arkasındaki ısıtmalar da çalışır
+            SabitDt = HudDt = 0; Time.captureDeltaTime = 0; botAcik = false; GameRoot.TekrarZorla = !o.son; if (o.ilk) root.StartMatch(false, false, true); else root.Oyna(); yield return null;   // gerçek perde: arkasındaki ısıtmalar da çalışır
             { float t = Time.realtimeSinceStartup; while (root.HudKatman.PerdeVar && Time.realtimeSinceStartup - t < 60) yield return null; rap.AppendLine(on + " · perde " + (Time.realtimeSinceStartup - t).ToString("F1") + " sn"); }
             root.GirisAtla(); yield return Bekle(20); var M = root.match; if (M == null) { rap.AppendLine(on + ": maç yok"); yield break; }
             float N = Court.NET, O = Court.MID; Random.InitState(7); SabitDt = HudDt = Time.captureDeltaTime = 1f / 60;
