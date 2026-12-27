@@ -33,7 +33,9 @@ namespace BirdieSmash.Game
             ak.AppendLine("ad gecis kip no ms kod gc ekran cekim tekrar silme kx ky kz yaw pitch tv kay govde ust alt sevT");
             if (kip == "sahne" || kip == "sahneek") { Olcum = false; yield return Boyut(780, 1690); var kos = SahneTuru(kip == "sahneek"); while (kos.MoveNext()) yield return kos.Current; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; yield break; }
             if (kip == "akisek") { Olcum = false; yield return Boyut(780, 1690); var kos = AkisEk(); while (kos.MoveNext()) yield return kos.Current; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; yield break; }
-            Olcum = false; foreach (var b in EF_BOY) { yield return Boyut(b[0], b[1]); akBoy = "boy_" + b[0] + "x" + b[1] + "_"; foreach (var o in new[] { AK_SEVINC, AK_KAYIP, AK_SAMP }) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); } } akBoy = null;
+            Olcum = false; foreach (var d in new[] { "en", "ja", "ko", "zh", "th", "id", "ms", "da" }) { Ayar.dil = d; yield return Boyut(375, 812); akBoy = "dil_" + d + "_"; foreach (var o in new[] { AK_SEVINC, AK_KAYIP, AK_SAMP }) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); } }
+            string yz = Ayar.yazi; foreach (var d in new[] { "tr", "en" }) foreach (var b in new[] { new[] { 320, 568 }, new[] { 390, 844 } }) { Ayar.dil = d; Ayar.yazi = "buyuk"; yield return Boyut(b[0], b[1]); akBoy = "buyuk_" + d + b[0] + "_"; foreach (var o in new[] { AK_SEVINC, AK_KAYIP, AK_SAMP }) { adim = akBoy + o.ad; akAn.Clear(); yield return AkisOlay(o, akBoy + o.ad + " 9 boy", false); } }
+            Ayar.yazi = yz; Ayar.dil = "tr"; Ayar.reduce = true; foreach (var o in new[] { AK_SEVINC, AK_KAYIP }) { yield return Boyut(390, 844); akBoy = "azalt_"; akAn.Clear(); yield return AkisOlay(o, "azalt_" + o.ad + " 9 boy", false); } akBoy = null; Ayar.reduce = false;
             GameRoot.TurTohum = 0; Rakipler.Tohum = rt0;
         }
         // Sinematik tekrar sahneleri (2026-12-25, Core/TekrarSahne): `ekran/kisa-sahne-*` aynı sayıyı eski kurguyla ve yeni sahneyle çeker (yan yana video);
