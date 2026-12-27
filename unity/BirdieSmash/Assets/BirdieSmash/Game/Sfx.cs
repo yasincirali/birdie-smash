@@ -175,6 +175,9 @@ namespace BirdieSmash.Game
             var ks = Kayit("seyirci");
             crowd = gameObject.AddComponent<AudioSource>(); crowd.clip = ks != null ? ks[0] : sy.Clip("seyirci", 3); crowd.loop = true; crowd.volume = 0; crowd.playOnAwake = false; crowd.Play();
             var sg = new GameObject("ugultu"); sg.transform.SetParent(transform, false); swo = sg.AddComponent<Swoosh>();
+            // Kayıtların hepsi burada, müzik ve menü dokularının LoadAsync'i başlamadan: karelere yayılınca bir yükleme süren istekleri
+            // bekleyip açılış perdesini 1,2 sn donduruyordu (r1245). Hepsi birlikte ~7 ms (bulut, r1253).
+            foreach (var ad in KAYIT_ADLARI) Kayit(ad); NotaVar();
             Isit();   // açılış perdesi bu sıra bitene kadar kapalı kalır (Hazir)
             muzikIstek = Resources.LoadAsync<AudioClip>("ses/menu_muzik");
         }
@@ -191,7 +194,6 @@ namespace BirdieSmash.Game
         public void Isit()
         {
             isitSira.Clear();   // tel/raket değişip yeniden istenirse sıra ikilenmesin
-            foreach (var ad in KAYIT_ADLARI) { string aa = ad; if (!kayit.ContainsKey(aa)) isitSira.Enqueue(() => Kayit(aa)); }   // dosyadan yükleme ilk vuruş karesine kalmasın
             foreach (var u in UI_TURLER) { string uu = u; isitSira.Enqueue(() => UiIsit(uu)); }   // 2026-11-22: ilk menü dokunuşunda sentez takılması olmasın
             isitSira.Enqueue(SentezSira);   // kayıtlar yüklendikten sonra: yalnız kaydı olmayan vuruşların sentezi sıraya girer
             ArtKur();
@@ -233,7 +235,7 @@ namespace BirdieSmash.Game
             foreach (var v in new[] { .06f, .07f, .08f, .09f }) { float vv = v; yedek("ic_cekis", () => GaspKlip(vv, 0)); }
             yedek("ic_cekis", () => GaspKlip(.07f, .38f));
             for (int c = 0; c < 2; c++) { int cc = c; yedek("alkis", () => AlkisKlip(false, cc)); yedek("alkis_uzun", () => AlkisKlip(true, cc)); }
-            artSira.Enqueue(() => NotalarKlip(523, SAYI_ARPEJ, .18f, .08f, .07f)); artSira.Enqueue(() => KayipKlip()); artSira.Enqueue(() => ImzaIsit());
+            artSira.Enqueue(() => NotalarKlip(523, SAYI_ARPEJ, .18f, .08f, .07f)); artSira.Enqueue(() => KayipKlip()); ImzaIsit();
             // 2026-12-25 (r1051 ölçümü): topun yere düşüşü (yankılı, 390 KB), çizgi kamerası, tekrar geçişi, görev, Akış ve okuma arpejleri hâlâ
             // ilk kez maçın içinde üretiliyordu; düşüş ve çizgi kamerası tam sayı karesinde. Anahtar çalanla aynı: o an önbellekten döner.
             foreach (var b in new[] { false, true }) { bool bb = b; yedek("yer", () => YerKlip(bb)); artSira.Enqueue(() => HawkKlip(bb)); }
@@ -802,7 +804,11 @@ namespace BirdieSmash.Game
         void NotaCal(float f, float d, string yedekDalga, float v, float gecikme = 0) { src.PlayOneShot(NotaKlip(f, d, yedekDalga, v, gecikme)); }
         AudioClip KayipKlip() { return NotaVar() ? NotalarKlip(294, new[] { 0, -4 }, .16f, .07f, .1f) : TonKlip(220, .25f, "sawtooth", .05f); }   // sayı rakibin: inen iki kısık nota
         // İlk çalışları vuruş ya da sayı karesine denk gelen tek notalar perde altında kurulur.
-        void ImzaIsit() { foreach (var id in new[] { "yildirim", "duvarblok", "tuldrop", "mermi", "" }) { float f = ImzaHz(id); NotaKlip(f, .14f, "square", .035f); NotaKlip(f * 1.5f, .2f, "triangle", .05f, .1f); } NotaKlip(1319, .06f, "sine", .05f); NotaKlip(1760, .09f, "sine", .05f, .06f); NotaKlip(740, .1f, "triangle", .06f); NotaKlip(988, .12f, "triangle", .06f, .08f); NotaKlip(1200, .04f, "square", .03f); NotaKlip(784, .12f, "triangle", .05f); NotaKlip(1320, .1f, "triangle", .05f); }
+        void ImzaIsit()
+        {
+            foreach (var id in new[] { "yildirim", "duvarblok", "tuldrop", "mermi", "" }) { float f = ImzaHz(id); artSira.Enqueue(() => { NotaKlip(f, .14f, "square", .035f); NotaKlip(f * 1.5f, .2f, "triangle", .05f, .1f); }); }   // tek işte hepsi 34 ms tutuyordu
+            artSira.Enqueue(() => { NotaKlip(1319, .06f, "sine", .05f); NotaKlip(1760, .09f, "sine", .05f, .06f); NotaKlip(740, .1f, "triangle", .06f); }); artSira.Enqueue(() => { NotaKlip(988, .12f, "triangle", .06f, .08f); NotaKlip(1200, .04f, "square", .03f); NotaKlip(784, .12f, "triangle", .05f); NotaKlip(1320, .1f, "triangle", .05f); });
+        }
 
         void Update()
         {
