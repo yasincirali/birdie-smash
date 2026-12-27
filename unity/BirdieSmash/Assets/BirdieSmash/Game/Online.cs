@@ -1,7 +1,7 @@
 // Online arkadaş maçı, taşıma ucu (2026-11-20): Core/Oturum'un baytlarını Game Center (GKMatch) ile taşır. Köprü
 // Plugins/iOS/BirdieOnline.mm; iOS dışında ve Editor'de hiçbir şey çağrılmaz (Ara hemen "bitti" olur).
 // 2026-11-21 (yasin, TestFlight'ta denedikten sonra: "arkadaşınla oynayı test ettim, burası default olarak açık gelsin"):
-// herkese açık; tanı katmanı şartı kalktı. Arkadaş listesi, arkadaşa davet ve arkadaş ekleme aynı köprüde (UiKok.ArkadasKur).
+// herkese açık; tanı katmanı şartı kalktı. Arkadaş listesi, arkadaşa davet ve arkadaş ekleme aynı köprüde (UiKok.SalonArkadas).
 // Giriş Unity'nin Social API'siyle (Basarim ile aynı Game Center oturumu); eşleştirme ve davet Apple'ın sayfasında.
 using System;
 using UnityEngine;
