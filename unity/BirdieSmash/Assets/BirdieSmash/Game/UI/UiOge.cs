@@ -109,20 +109,21 @@ namespace BirdieSmash.Game
         }
         // Kısa tek satır (fiyat): boy tutuyorsa ya da 11'e kadar küçülünce sığıyorsa hiç sarmaz, tutmuyorsa sözcük arasından iki satır.
         // Sarma serbestken tam sınırdaki yazı (320×568 "750 Feathers", 78 birimlik kart) bir satırlık yer alıp iki satır çiziliyordu
-        // (r1376, r1377). Kabın genişliği yazıdan bağımsız olmalı (flexGrow 1), yoksa ölçü kendini kovalar.
+        // (r1376, r1377). Yazı kabının bütün genişliğini alır (width %100; kap da kartın genişliğinde olmalı): genişlik yazıdan gelirse
+        // her küçülme kabı da daraltıp ölçüyü kovalıyordu (r1378). Yazının eni yalnız taban boyda ölçülür, sonuç yalnız kaba bağlıdır.
         void TekSatirYaDaSar(Label l)
         {
-            float taban = l.style.fontSize.value.value;
+            float taban = l.style.fontSize.value.value, gen = 0; l.style.width = Length.Percent(100);
             l.RegisterCallback<GeometryChangedEvent>(e =>
             {
                 float w = l.contentRect.width; if (float.IsNaN(w) || w <= 1 || taban <= 0 || string.IsNullOrEmpty(l.text)) return;
                 float simdi = l.resolvedStyle.fontSize; if (float.IsNaN(simdi) || simdi <= 0) return;
-                var o = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
-                float gen = o.x * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
+                if (gen <= 0 || Mathf.Abs(simdi - taban) < .1f) { var o = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); gen = o.x * taban / simdi; }
+                if (float.IsNaN(gen) || gen <= 0) { gen = 0; return; }
                 float hedef = Mathf.Min(taban, Mathf.Floor(taban * (w - 1) / gen * 2) / 2);
-                bool tek = hedef >= Mathf.Min(taban, Mathf.Max(YAZI_MIN, taban * .9f)); if (!tek) hedef = taban;
-                var ws = tek ? WhiteSpace.NoWrap : WhiteSpace.Normal; if (l.resolvedStyle.whiteSpace != ws) l.style.whiteSpace = ws;
-                if (BoyDegis(hedef, simdi)) l.style.fontSize = hedef;
+                bool tek = hedef >= Mathf.Min(taban, Mathf.Max(YAZI_MIN, taban * .9f)); var ws = tek ? WhiteSpace.NoWrap : WhiteSpace.Normal;
+                if (l.resolvedStyle.whiteSpace != ws) l.style.whiteSpace = ws;
+                if (!tek) KelimeOlc(l, taban, .6f); else if (BoyDegis(hedef, simdi)) l.style.fontSize = hedef;
             });
         }
         static void KelimeOlc(Label l, float taban, float minOran)
