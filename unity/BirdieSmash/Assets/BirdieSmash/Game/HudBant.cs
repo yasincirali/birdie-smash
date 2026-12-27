@@ -221,7 +221,8 @@ namespace BirdieSmash.Game
         // Kart IMGUI; öğeleri yalnız okuyucu açıkken (OkuAcik) Repaint'te toplanır. Çift dokunuş OkuBas ile aynı düğme yolundan geçer (IgTik).
         public struct OkuOge { public string ad, anahtar; public bool dugme; public Rect yer; }
         public bool OkuAcik; public readonly List<OkuOge> SonucOku = new List<OkuOge>(16); string okuBas; int okuBasKare;
-        void Oku(Rect r, string ad, bool dugme = false, string ek = null) { if (!OkuAcik || !overAcik || Event.current.type != EventType.Repaint || !overHazir || string.IsNullOrEmpty(ad)) return; SonucOku.Add(new OkuOge { ad = (string.IsNullOrEmpty(ek) ? ad : ad + ", " + ek).Replace('\n', ' ').Replace("\u200B", ""), anahtar = ad, dugme = dugme, yer = r }); }
+        void Oku(Rect r, string ad, bool dugme = false, string ek = null) { if (!OkuAcik || !overAcik || Event.current.type != EventType.Repaint || !overHazir || string.IsNullOrEmpty(ad)) return; int i = SonucOku.Count; while (!dugme && i > 0 && SonucOku[i - 1].dugme) i--;   // önce yazılar (sonuç, skor, ödül), sonra düğmeler
+            SonucOku.Insert(i, new OkuOge { ad = (string.IsNullOrEmpty(ek) ? ad : ad + ", " + ek).Replace('\n', ' ').Replace("\u200B", ""), anahtar = ad, dugme = dugme, yer = r }); }
         public void OkuBas(string ad) { okuBas = ad; okuBasKare = Time.frameCount; }
         bool OkuBasildi(string ad) { if (okuBas == null || ad == null || Event.current.type != EventType.Repaint) return false; if (Time.frameCount - okuBasKare > 30) { okuBas = null; return false; } if (okuBas != ad) return false; okuBas = null; return true; }
         void OkuMetin(Match M, OdulSonuc od, float x, float w, float yB, float yS, float yO, float yY)
