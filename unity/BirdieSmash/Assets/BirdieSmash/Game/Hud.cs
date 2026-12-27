@@ -1243,6 +1243,7 @@ namespace BirdieSmash.Game
         // Vuruş sonuç kartı: her topun ardından 3,5 sn; ilk satır ✓/✗ ve vuruşun adı, ikinci satır ölçüler (file payı, çizgiye
         // uzaklık, hız). Durum yalnız renkle değil işaretle de okunur; satırlar Sigdir ile sığar (Dynamic Type).
         int vkNo = -1; Match vkM; float vkT; string vk1, vk2;
+        GUIStyle vkTek, vkTaban; string vk3;
         void VurusKart(Match M, float alt)
         {
             var o = M.drOlcum; if (o == null) return;
@@ -1254,15 +1255,17 @@ namespace BirdieSmash.Game
                 if (!o.file && !float.IsNaN(o.gec)) p.Add(L.T("Fileyi {0} cm geçti", Mathf.Max(0, Mathf.RoundToInt(o.gec * 100))));
                 if (!o.file && !o.disari) p.Add(L.T(o.dip ? "Dip çizgiye {0} m" : "Fileye {0} m", o.mesafe.ToString("0.0", L.Kultur)));
                 p.Add(L.T("{0} km/s", Mathf.RoundToInt(o.hiz)));
-                vk2 = string.Join(" · ", p.ToArray());
+                vk2 = string.Join(" · ", p.ToArray()); vk3 = p.Count < 2 ? vk2 : p[0] + "\n" + string.Join(" · ", p.GetRange(1, p.Count - 1).ToArray());
             }
             float t = DersSaat - vkT; if (t > 3.5f) return;
             float a = Ayar.reduce ? 1 : Mathf.Clamp01(Mathf.Min(t / .15f, (3.5f - t) / .4f));
-            float w = rx - lx, iw = w - 32 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var s2 = Sigdir(Stil(left, Mathf.RoundToInt(13 * fu)), vk2, iw - 4 * u);   // pay: tam sınırda ölçü sığıyor deyip çizerken son sözcük ("km/h") alta düşüyordu (r1300)
-            float h1 = s1.CalcSize(Ic(vk1)).y, h2 = s2.CalcHeight(Ic(vk2), iw), h = h1 + h2 + 16 * u; var r = new Rect(lx, alt - h, w, h);
+            float w = rx - lx, iw = w - 32 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var t13 = Stil(left, Mathf.RoundToInt(13 * fu)); if (vkTaban != t13) { vkTaban = t13; vkTek = new GUIStyle(t13) { wordWrap = false }; }
+            // Ölçüm satırı 13, sığmazsa 11'e kadar küçülür; uzun dilde (en, ms, ja, 320) ölçülerin arasından ikiye bölünür: "km/h" tek başına kalmasın (r1311)
+            string m2 = vk2; var s2 = vkTek; if (s2.CalcSize(Ic(m2)).x > iw - 4 * u) { s2 = Stil(vkTek, Mathf.RoundToInt(11 * fu)); if (s2.CalcSize(Ic(m2)).x > iw - 4 * u) { m2 = vk3; s2 = Sigdir(vkTek, m2, iw - 4 * u); } }
+            float h1 = s1.CalcSize(Ic(vk1)).y, h2 = s2.CalcSize(Ic(m2)).y, h = h1 + h2 + 16 * u; var r = new Rect(lx, alt - h, w, h);
             DersYuzey(); Boya(r, dersKutu, new Color(1, 1, 1, a));   // 2026-12-27: üstteki kartla aynı yüzey; durum ✓/✗ ve renkte
             SimgeliYaz(new Rect(r.x + 16 * u, r.y + 8 * u, iw, h1), vk1, Sigdir(leftB, vk1, iw), o.hedef ? new Color(.788f, .933f, .294f, a) : new Color(.976f, .824f, .447f, a));   // ✓/✗ çizilmiş simge (2026-12-19)
-            GUI.color = new Color(.839f, .886f, 1, a); GUI.Label(new Rect(r.x + 16 * u, r.y + 8 * u + h1, iw, h2), vk2, s2); GUI.color = Color.white;
+            GUI.color = new Color(.839f, .886f, 1, a); GUI.Label(new Rect(r.x + 16 * u, r.y + 8 * u + h1, iw, h2), m2, s2); GUI.color = Color.white;
         }
         void Cizgi(Vector2 a, Vector2 b, float w, Color c)
         {
