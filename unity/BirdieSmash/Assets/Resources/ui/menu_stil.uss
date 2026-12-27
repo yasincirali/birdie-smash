@@ -2120,6 +2120,7 @@
 /* ===== 2026-12-27 Çevrimiçi "Salon" (UI/SalonEkran.cs): üstte sahne, altta üç iş ve tek sarı eylem. Hareket yalnız opaklık, kayma, dönme, ölçek. ===== */
 .salon { flex-grow: 1; flex-shrink: 1; }
 .salon-basi { position: absolute; left: 0; right: 0; top: 0; background-color: rgba(0, 0, 0, 0); border-bottom-width: 0; }
+.salon-basi .geri-simge { background-color: rgba(9, 24, 66, 0.62); border-top-left-radius: 22px; border-top-right-radius: 22px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
 .salon-sahne { flex-grow: 1; flex-shrink: 0; flex-basis: 0; min-height: 200px; }
 .kisa .salon-sahne { min-height: 172px; }
 .buyuk-yazi .salon-sahne { min-height: 150px; }
