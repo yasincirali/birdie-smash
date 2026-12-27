@@ -107,7 +107,7 @@ namespace BirdieSmash.Game
             // ok
             Cizgi(o + new Vector2(0, k * .55f), o + new Vector2(0, -k * 1.25f), lw, c);
             Cizgi(o + new Vector2(0, -k * 1.25f), o + new Vector2(-k * .45f, -k * .8f), lw, c); Cizgi(o + new Vector2(0, -k * 1.25f), o + new Vector2(k * .45f, -k * .8f), lw, c);
-            GUI.matrix = m; bool b = IgTik(r, "pop") && hazir; if (b) Olcum.Dugme(L.Kaynak(L.T("Sonucu paylaş")), null); return b;
+            string oad = L.T("Sonucu paylaş"); Oku(r, oad, true); GUI.matrix = m; bool b = IgTik(r, "pop", oad) && hazir; if (b) Olcum.Dugme(L.Kaynak(L.T("Sonucu paylaş")), null); return b;
         }
     }
 }
