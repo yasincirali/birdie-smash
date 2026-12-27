@@ -1211,7 +1211,7 @@ namespace BirdieSmash.Game
         // (hamle, sıçrama, servis, split, yorgun) kapalı, istisnalar orada. Kemikler bulunamazsa kurulmaz: eski davranış birebir. HTML'de karşılığı yok (sprite tek
         // parça); bu yalnız görünüm, oyun kuralı değil.
         static readonly string[] AYAK_KLIP = { "chasse_r", "chasse_l", "fwd", "back_r", "back_l", "run", "kros_r", "kros_l", "geri_r", "geri_l" };   // run/kros_*: 2026-10-26 hız bantları
-        bool altVar; float altW, altPh; string altKlip;
+        bool altVar; float altW, altPh, altG = 1; string altKlip, altOnce; const float ALT_GECIS = .1f;
         void AltKatmanKur()
         {
             if (anim == null || kHip == null || kThigh.Count < 2) return;
@@ -1247,7 +1247,7 @@ namespace BirdieSmash.Game
         }
         int ornekNo;   // her Sample'da artar: ShowSit "pozum hâlâ benim" diye bakar
         // c (prev2): harmanlama sürerken gelen değişimde sönen üçüncü poz; eski karışımın (1 − w) payının cPay kadarı (Show notu).
-        void Sample(string a, float pa, string b, float pb, float w, string alt = null, float aPh = 0, float aW = 0, string c = null, float pc = 0, float cPay = 0)
+        void Sample(string a, float pa, string b, float pb, float w, string alt = null, float aPh = 0, float aW = 0, string c = null, float pc = 0, float cPay = 0, string altB = null, float altPay = 1)
         {
             if (anim == null) return;
             ornekNo++; var tum = Durumlar(); for (int i = 0; i < tum.Length; i++) tum[i].enabled = false;
@@ -1263,7 +1263,12 @@ namespace BirdieSmash.Game
                     B.enabled = true; B.weight = wb; B.normalizedTime = ClipTime(b, pb);
                 }
             }
-            if (alt != null && aW > .01f) { var C = D(AltAd(alt)); if (C != null) { C.enabled = true; C.weight = aW; C.normalizedTime = ClipTime(alt, aPh); } }
+            if (alt != null && aW > .01f)
+            {
+                var C = D(AltAd(alt)); var CB = altB != null && altB != alt && altPay < 1 ? D(AltAd(altB)) : null;
+                if (C != null) { C.enabled = true; C.weight = CB != null ? aW * altPay : aW; C.normalizedTime = ClipTime(alt, aPh); }
+                if (CB != null) { CB.enabled = true; CB.weight = aW * (1 - altPay); CB.normalizedTime = ClipTime(altB, aPh); }
+            }
             anim.Sample();
             for (int i = 0; i < tum.Length; i++) tum[i].enabled = false;
             if (!ServisKlibi(a) && (w >= 1 || !ServisKlibi(b) && (cPay <= .001f || !ServisKlibi(c)))) ServisTopuGizle();   // b geçiş bitince de dolu kalır (w = 1): yalnız ağırlığı olan klip sayılır
@@ -1795,12 +1800,18 @@ namespace BirdieSmash.Game
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
-                if (o.yuru && o.ayakKlip != null) { altKlip = o.ayakKlip; altPh = o.runPh; }
+                if (o.yuru && o.ayakKlip != null)
+                {   // servisten dönüşte katmanın kendi klip geçişi (2026-12-28): bacaklar chassé → kros'a tek karede geçiyor, leğen 50° atlıyordu; ALT_GECIS sn'de
+                    // karışır (faz ortak). Yalnız servis takibinde: rallide ters yönlü adımlar karışınca basan ayak kayıyor (yerde ayak hızı 0,60 → 0,69 m/s).
+                    if (altKlip != null && altKlip != o.ayakKlip) { altOnce = altKlip; altG = altW > .01f && (ServisKlibi(cur) || blend < 1 && ServisKlibi(prev)) ? 0 : 1; }
+                    altKlip = o.ayakKlip; altPh = o.runPh;
+                }
+                altG = Mathf.Min(1, altG + dt / ALT_GECIS);
                 float hedef = altVar && altKlip != null ? Match.AltHedef(o, cur) : 0;
                 altW += (hedef - altW) * (1 - Mathf.Exp(-dt * Match.ALT_HIZ)); if (altW < .01f && hedef == 0) altW = 0;   // üstel: 60/120 Hz aynı eğri
             }
             hazirKafa = UzanHazir(o, M) ? KafaVurusta(cur) : null;   // ana örneklemeden önce: önbellekte yoksa vuruş karesi örneklenir
-            Sample(cur, ph, prev, prevPh, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend), altKlip, altPh, altW, prev2, prev2Ph, prev2Pay);   // smoothstep (2026-10-26): doğrusal ağırlık geçişin başında ve sonunda hız kırığı veriyordu
+            Sample(cur, ph, prev, prevPh, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend), altKlip, altPh, altW, prev2, prev2Ph, prev2Pay, altOnce, Mathf.SmoothStep(0, 1, altG));   // smoothstep (2026-10-26): doğrusal ağırlık geçişin başında ve sonunda hız kırığı veriyordu
             UstKol(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // üstten vuruşta kol başın üstünde (uzanmadan önce: uzanma bu pozdan ölçer)
             VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
