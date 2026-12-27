@@ -61,6 +61,7 @@ def main():
                     if r.ok:
                         (kl / f"{i:02d}_{ad}").write_bytes(r.content)
             oz.append(f"{loc} {tip}: {len(kar)} kare {[k['attributes'].get('fileName') for k in kar]}")
+            oz.append(f"{loc} {tip} md5: {[(k['attributes'].get('sourceFileChecksum') or '')[:12] for k in kar]}")
         for s in asc.hepsi(f"/v1/appStoreVersionLocalizations/{lok['id']}/appPreviewSets?limit=50"):
             on = asc.hepsi(f"/v1/appPreviewSets/{s['id']}/appPreviews?limit=50")
             oz.append(f"{loc} önizleme {s['attributes']['previewType']}: {[p['attributes'].get('fileName') for p in on]}")
