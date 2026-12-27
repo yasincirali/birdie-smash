@@ -364,8 +364,12 @@ namespace BirdieSmash.Game
             // Grup ölçüsü (2026-11-14 inceleme, fikir 02:05 #1; r168 İngilizce "Tournament" öbür üç saha adından küçüktü): satır
             // "sigdir-grup" ise her çip kendi hedefini etikete yazar, satırdaki ana yazılar hedeflerin en küçüğünü alır. Eşit
             // seçenek eşit görünür. Her çipin kendi hedefi taban boyuttan hesaplandığı için en küçük sabit kalır, döngü kurmaz.
-            if (d.parent != null && d.parent.ClassListContains("sigdir-grup") && l.ClassListContains("dugme-yazi"))
+            // Yarım puntoluk ileri geri (2026-12-27, r1285 Tayca Dolap ve ayakkabı: duran sayfa her karede yeniden yerleşiyordu): BoyDegis kuralı burada da.
+            bool grup = d.parent != null && d.parent.ClassListContains("sigdir-grup") && l.ClassListContains("dugme-yazi");
+            if (!grup && !BoyDegis(hedef, simdi)) hedef = simdi;
+            if (grup)
             {
+                if (l.userData is float && hedef > (float)l.userData && hedef <= (float)l.userData + .75f) hedef = (float)l.userData;
                 l.userData = hedef; float enK = hedef;
                 foreach (var kd in d.parent.Children()) { var kl = kd.Q<Label>(null, "dugme-yazi"); if (kl != null && kl.userData is float) enK = Mathf.Min(enK, (float)kl.userData); }
                 foreach (var kd in d.parent.Children()) { var kl = kd.Q<Label>(null, "dugme-yazi"); if (kl != null && kl != l && kl.userData is float && Mathf.Abs(kl.resolvedStyle.fontSize - enK) > .25f) kl.style.fontSize = enK; }
