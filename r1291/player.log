@@ -1,0 +1,902 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/Managed'
+Mono config path = '/home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 1300x2700 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 1300 x 2700 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/birdie-smash/birdie-smash/build/StandaloneLinux64/BirdieSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 509855440
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.067 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+UnloadTime: 0.464088 ms
+Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=-449246684 rules=1321 complexSelectors=1537 m_Rules=1321 m_ComplexSelectors=1537 imports=0
+EkranTuru başladı: /home/runner/work/_temp/ekran
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+menü müziği hazır: 142.2 sn, 44100 Hz, 2 kanal, Streaming
+EkranTuru GameRoot True
+EkranTuru kare 2 t=13.4 → 00_ilk_kare
+EkranTuru bekçi: kare 2 adım 00_ilk_kare
+EkranTuru bekçi: kare 9 adım 00_ilk_kare
+EkranTuru bekçi: kare 17 adım 00_ilk_kare
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24 adım 00_ilk_kare
+EkranTuru bekçi: kare 30 adım 00_ilk_kare
+Assertion failed
+EkranTuru bekçi: kare 38 adım 00_ilk_kare
+EkranTuru bekçi: kare 56 adım 00_ilk_kare
+EkranTuru kare 58 t=75.0 → mn_oyna_320x568
+EkranTuru kare 109 t=79.4 → mn_kariyer_320x568
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 120 adım mn_kariyer_320x568
+EkranTuru kare 135 t=87.9 → mn_soyunma_320x568
+EkranTuru kare 187 t=90.6 → mn_atolye_320x568
+EkranTuru kare 239 t=92.8 → mn_profil_320x568
+EkranTuru bekçi: kare 246 adım mn_profil_320x568
+EkranTuru kare 269 t=102.8 → mn_dolap_yuz_320x568
+EkranTuru bekçi: kare 274 adım mn_dolap_yuz_320x568
+EkranTuru kare 296 t=104.7 → mn_profil_kol_320x568
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 316 adım mn_profil_kol_320x568
+EkranTuru bekçi: kare 340 adım mn_profil_kol_320x568
+EkranTuru kare 343 t=125.2 → mn_oyna_375x667
+EkranTuru kare 395 t=127.0 → mn_kariyer_375x667
+EkranTuru kare 447 t=131.8 → mn_soyunma_375x667
+EkranTuru kare 499 t=132.7 → mn_atolye_375x667
+EkranTuru kare 550 t=133.6 → mn_profil_375x667
+EkranTuru bekçi: kare 554 adım mn_profil_375x667
+EkranTuru kare 580 t=138.9 → mn_dolap_yuz_375x667
+EkranTuru kare 607 t=140.2 → mn_profil_kol_375x667
+EkranTuru bekçi: kare 617 adım mn_profil_kol_375x667
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 636 adım mn_profil_kol_375x667
+EkranTuru kare 653 t=162.1 → mn_oyna_375x812
+EkranTuru bekçi: kare 702 adım mn_oyna_375x812
+EkranTuru kare 705 t=164.1 → mn_kariyer_375x812
+EkranTuru kare 756 t=169.1 → mn_soyunma_375x812
+EkranTuru kare 808 t=170.0 → mn_atolye_375x812
+EkranTuru kare 860 t=170.9 → mn_profil_375x812
+EkranTuru bekçi: kare 874 adım mn_profil_375x812
+EkranTuru kare 890 t=176.6 → mn_dolap_yuz_375x812
+EkranTuru kare 917 t=178.2 → mn_profil_kol_375x812
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 931 adım mn_profil_kol_375x812
+EkranTuru bekçi: kare 952 adım mn_profil_kol_375x812
+EkranTuru kare 963 t=199.1 → mn_oyna_390x844
+EkranTuru kare 1015 t=200.9 → mn_kariyer_390x844
+EkranTuru kare 1067 t=203.9 → mn_soyunma_390x844
+EkranTuru bekçi: kare 1074 adım mn_soyunma_390x844
+EkranTuru kare 1119 t=204.8 → mn_atolye_390x844
+EkranTuru kare 1171 t=205.7 → mn_profil_390x844
+EkranTuru kare 1201 t=210.9 → mn_dolap_yuz_390x844
+EkranTuru kare 1228 t=212.3 → mn_profil_kol_390x844
+EkranTuru bekçi: kare 1233 adım mn_profil_kol_390x844
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1255 adım mn_profil_kol_390x844
+EkranTuru kare 1274 t=233.0 → mn_oyna_390x845
+EkranTuru bekçi: kare 1282 adım mn_oyna_390x845
+EkranTuru kare 1325 t=234.8 → mn_kariyer_390x845
+EkranTuru kare 1377 t=238.3 → mn_soyunma_390x845
+EkranTuru kare 1428 t=239.2 → mn_atolye_390x845
+EkranTuru kare 1479 t=240.0 → mn_profil_390x845
+EkranTuru bekçi: kare 1500 adım mn_profil_390x845
+EkranTuru kare 1509 t=245.5 → mn_dolap_yuz_390x845
+EkranTuru kare 1536 t=246.9 → mn_profil_kol_390x845
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1553 adım mn_profil_kol_390x845
+EkranTuru bekçi: kare 1574 adım mn_profil_kol_390x845
+EkranTuru kare 1582 t=267.6 → mn_oyna_393x852
+EkranTuru kare 1633 t=269.4 → mn_kariyer_393x852
+EkranTuru kare 1685 t=272.8 → mn_soyunma_393x852
+EkranTuru kare 1737 t=273.7 → mn_atolye_393x852
+EkranTuru bekçi: kare 1758 adım mn_atolye_393x852
+EkranTuru kare 1789 t=274.6 → mn_profil_393x852
+EkranTuru kare 1819 t=279.9 → mn_dolap_yuz_393x852
+EkranTuru kare 1846 t=281.3 → mn_profil_kol_393x852
+EkranTuru bekçi: kare 1853 adım mn_profil_kol_393x852
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1874 adım mn_profil_kol_393x852
+EkranTuru kare 1892 t=302.0 → mn_oyna_402x874
+EkranTuru kare 1943 t=303.8 → mn_kariyer_402x874
+EkranTuru bekçi: kare 1945 adım mn_kariyer_402x874
+EkranTuru kare 1995 t=306.8 → mn_soyunma_402x874
+EkranTuru kare 2047 t=307.7 → mn_atolye_402x874
+EkranTuru kare 2098 t=308.6 → mn_profil_402x874
+EkranTuru kare 2128 t=313.9 → mn_dolap_yuz_402x874
+EkranTuru bekçi: kare 2128 adım mn_dolap_yuz_402x874
+EkranTuru kare 2155 t=315.3 → mn_profil_kol_402x874
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2176 adım mn_profil_kol_402x874
+EkranTuru bekçi: kare 2199 adım mn_profil_kol_402x874
+EkranTuru kare 2202 t=335.2 → mn_oyna_430x932
+EkranTuru kare 2253 t=337.0 → mn_kariyer_430x932
+EkranTuru kare 2305 t=340.1 → mn_soyunma_430x932
+EkranTuru kare 2356 t=341.0 → mn_atolye_430x932
+EkranTuru kare 2407 t=341.8 → mn_profil_430x932
+EkranTuru bekçi: kare 2418 adım mn_profil_430x932
+EkranTuru kare 2437 t=347.4 → mn_dolap_yuz_430x932
+EkranTuru kare 2464 t=348.8 → mn_profil_kol_430x932
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2477 adım mn_profil_kol_430x932
+EkranTuru bekçi: kare 2500 adım mn_profil_kol_430x932
+EkranTuru kare 2511 t=368.6 → mn_oyna_440x956
+EkranTuru kare 2562 t=370.3 → mn_kariyer_440x956
+EkranTuru kare 2613 t=373.5 → mn_soyunma_440x956
+EkranTuru bekçi: kare 2647 adım mn_soyunma_440x956
+EkranTuru kare 2664 t=374.4 → mn_atolye_440x956
+EkranTuru kare 2715 t=375.2 → mn_profil_440x956
+EkranTuru kare 2745 t=380.8 → mn_dolap_yuz_440x956
+EkranTuru kare 2772 t=382.3 → mn_profil_kol_440x956
+EkranTuru bekçi: kare 2778 adım mn_profil_kol_440x956
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2799 adım mn_profil_kol_440x956
+EkranTuru kare 2818 t=403.1 → mn_oyna_744x1133
+EkranTuru bekçi: kare 2820 adım mn_oyna_744x1133
+EkranTuru kare 2863 t=405.1 → mn_kariyer_744x1133
+EkranTuru kare 2903 t=411.0 → mn_soyunma_744x1133
+EkranTuru kare 2946 t=412.1 → mn_atolye_744x1133
+EkranTuru kare 2992 t=413.1 → mn_profil_744x1133
+EkranTuru bekçi: kare 2997 adım mn_profil_744x1133
+EkranTuru kare 3022 t=421.3 → mn_dolap_yuz_744x1133
+EkranTuru kare 3049 t=423.2 → mn_profil_kol_744x1133
+EkranTuru bekçi: kare 3052 adım mn_profil_kol_744x1133
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3074 adım mn_profil_kol_744x1133
+EkranTuru kare 3095 t=443.8 → mn_oyna_768x1024
+EkranTuru bekçi: kare 3095 adım mn_oyna_768x1024
+EkranTuru kare 3141 t=445.6 → mn_kariyer_768x1024
+EkranTuru kare 3183 t=450.1 → mn_soyunma_768x1024
+EkranTuru kare 3228 t=451.1 → mn_atolye_768x1024
+EkranTuru kare 3275 t=452.1 → mn_profil_768x1024
+EkranTuru bekçi: kare 3284 adım mn_profil_768x1024
+EkranTuru kare 3305 t=459.5 → mn_dolap_yuz_768x1024
+EkranTuru kare 3332 t=461.3 → mn_profil_kol_768x1024
+EkranTuru bekçi: kare 3339 adım mn_profil_kol_768x1024
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3361 adım mn_profil_kol_768x1024
+EkranTuru kare 3378 t=482.2 → mn_oyna_820x1180
+EkranTuru bekçi: kare 3417 adım mn_oyna_820x1180
+EkranTuru kare 3421 t=484.2 → mn_kariyer_820x1180
+EkranTuru kare 3460 t=489.0 → mn_soyunma_820x1180
+EkranTuru kare 3502 t=490.2 → mn_atolye_820x1180
+EkranTuru kare 3545 t=491.3 → mn_profil_820x1180
+EkranTuru bekçi: kare 3556 adım mn_profil_820x1180
+EkranTuru kare 3575 t=499.4 → mn_dolap_yuz_820x1180
+EkranTuru kare 3602 t=501.4 → mn_profil_kol_820x1180
+EkranTuru bekçi: kare 3609 adım mn_profil_kol_820x1180
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3629 adım mn_profil_kol_820x1180
+EkranTuru kare 3648 t=523.9 → mn_oyna_1024x1366
+EkranTuru bekçi: kare 3648 adım mn_oyna_1024x1366
+EkranTuru kare 3686 t=526.2 → mn_kariyer_1024x1366
+EkranTuru kare 3721 t=530.5 → mn_soyunma_1024x1366
+EkranTuru kare 3758 t=531.9 → mn_atolye_1024x1366
+EkranTuru kare 3796 t=533.2 → mn_profil_1024x1366
+EkranTuru bekçi: kare 3800 adım mn_profil_1024x1366
+EkranTuru kare 3826 t=542.2 → mn_dolap_yuz_1024x1366
+EkranTuru bekçi: kare 3838 adım mn_dolap_yuz_1024x1366
+EkranTuru kare 3853 t=544.6 → mn_profil_kol_1024x1366
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3872 adım mn_profil_kol_1024x1366
+EkranTuru bekçi: kare 3892 adım mn_profil_kol_1024x1366
+EkranTuru kare 3899 t=567.7 → mn_oyna_320x568_ms
+EkranTuru kare 3951 t=569.6 → mn_kariyer_320x568_ms
+EkranTuru kare 4003 t=573.9 → mn_soyunma_320x568_ms
+EkranTuru bekçi: kare 4005 adım mn_soyunma_320x568_ms
+EkranTuru kare 4054 t=575.0 → mn_atolye_320x568_ms
+EkranTuru kare 4105 t=575.8 → mn_profil_320x568_ms
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4124 adım mn_profil_320x568_ms
+EkranTuru bekçi: kare 4149 adım mn_profil_320x568_ms
+EkranTuru kare 4152 t=595.0 → mn_oyna_375x667_ms
+EkranTuru kare 4203 t=596.6 → mn_kariyer_375x667_ms
+EkranTuru kare 4255 t=601.4 → mn_soyunma_375x667_ms
+EkranTuru kare 4306 t=602.3 → mn_atolye_375x667_ms
+EkranTuru kare 4357 t=603.2 → mn_profil_375x667_ms
+EkranTuru bekçi: kare 4361 adım mn_profil_375x667_ms
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4385 adım mn_profil_375x667_ms
+EkranTuru kare 4404 t=622.3 → mn_oyna_375x812_ms
+EkranTuru bekçi: kare 4454 adım mn_oyna_375x812_ms
+EkranTuru kare 4455 t=624.1 → mn_kariyer_375x812_ms
+EkranTuru kare 4507 t=628.3 → mn_soyunma_375x812_ms
+EkranTuru kare 4558 t=629.2 → mn_atolye_375x812_ms
+EkranTuru kare 4609 t=630.1 → mn_profil_375x812_ms
+EkranTuru bekçi: kare 4619 adım mn_profil_375x812_ms
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4642 adım mn_profil_375x812_ms
+EkranTuru kare 4655 t=649.8 → mn_oyna_390x844_ms
+EkranTuru kare 4706 t=651.5 → mn_kariyer_390x844_ms
+EkranTuru bekçi: kare 4731 adım mn_kariyer_390x844_ms
+EkranTuru kare 4757 t=654.5 → mn_soyunma_390x844_ms
+EkranTuru kare 4809 t=655.4 → mn_atolye_390x844_ms
+EkranTuru kare 4861 t=656.3 → mn_profil_390x844_ms
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4880 adım mn_profil_390x844_ms
+EkranTuru bekçi: kare 4901 adım mn_profil_390x844_ms
+EkranTuru kare 4907 t=676.6 → mn_oyna_390x845_ms
+EkranTuru kare 4958 t=678.4 → mn_kariyer_390x845_ms
+EkranTuru kare 5010 t=681.8 → mn_soyunma_390x845_ms
+EkranTuru kare 5061 t=682.7 → mn_atolye_390x845_ms
+EkranTuru kare 5113 t=683.6 → mn_profil_390x845_ms
+EkranTuru bekçi: kare 5116 adım mn_profil_390x845_ms
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5137 adım mn_profil_390x845_ms
+EkranTuru kare 5159 t=703.9 → mn_oyna_393x852_ms
+EkranTuru bekçi: kare 5159 adım mn_oyna_393x852_ms
+EkranTuru kare 5211 t=705.7 → mn_kariyer_393x852_ms
+EkranTuru kare 5263 t=709.1 → mn_soyunma_393x852_ms
+EkranTuru kare 5315 t=710.0 → mn_atolye_393x852_ms
+EkranTuru kare 5367 t=710.9 → mn_profil_393x852_ms
+EkranTuru bekçi: kare 5375 adım mn_profil_393x852_ms
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5397 adım mn_profil_393x852_ms
+EkranTuru kare 5414 t=731.6 → mn_oyna_402x874_ms
+EkranTuru kare 5465 t=733.4 → mn_kariyer_402x874_ms
+EkranTuru bekçi: kare 5470 adım mn_kariyer_402x874_ms
+EkranTuru kare 5516 t=736.4 → mn_soyunma_402x874_ms
+EkranTuru kare 5567 t=737.3 → mn_atolye_402x874_ms
+EkranTuru kare 5618 t=738.1 → mn_profil_402x874_ms
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5633 adım mn_profil_402x874_ms
+EkranTuru bekçi: kare 5657 adım mn_profil_402x874_ms
+EkranTuru kare 5665 t=757.1 → mn_oyna_430x932_ms
+EkranTuru kare 5716 t=758.8 → mn_kariyer_430x932_ms
+EkranTuru kare 5767 t=761.9 → mn_soyunma_430x932_ms
+EkranTuru kare 5819 t=762.8 → mn_atolye_430x932_ms
+EkranTuru kare 5870 t=763.7 → mn_profil_430x932_ms
+EkranTuru bekçi: kare 5872 adım mn_profil_430x932_ms
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5895 adım mn_profil_430x932_ms
+EkranTuru kare 5916 t=783.4 → mn_oyna_440x956_ms
+EkranTuru bekçi: kare 5916 adım mn_oyna_440x956_ms
+EkranTuru kare 5967 t=785.2 → mn_kariyer_440x956_ms
+EkranTuru kare 6018 t=788.4 → mn_soyunma_440x956_ms
+EkranTuru kare 6070 t=789.2 → mn_atolye_440x956_ms
+EkranTuru kare 6122 t=790.1 → mn_profil_440x956_ms
+EkranTuru bekçi: kare 6132 adım mn_profil_440x956_ms
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6153 adım mn_profil_440x956_ms
+EkranTuru kare 6168 t=810.6 → mn_oyna_744x1133_ms
+EkranTuru kare 6212 t=812.5 → mn_kariyer_744x1133_ms
+EkranTuru bekçi: kare 6219 adım mn_kariyer_744x1133_ms
+EkranTuru kare 6253 t=818.5 → mn_soyunma_744x1133_ms
+EkranTuru kare 6297 t=819.6 → mn_atolye_744x1133_ms
+EkranTuru kare 6343 t=820.6 → mn_profil_744x1133_ms
+EkranTuru bekçi: kare 6352 adım mn_profil_744x1133_ms
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6373 adım mn_profil_744x1133_ms
+EkranTuru kare 6390 t=841.5 → mn_oyna_768x1024_ms
+EkranTuru kare 6436 t=843.4 → mn_kariyer_768x1024_ms
+EkranTuru bekçi: kare 6440 adım mn_kariyer_768x1024_ms
+EkranTuru kare 6478 t=847.8 → mn_soyunma_768x1024_ms
+EkranTuru kare 6523 t=848.8 → mn_atolye_768x1024_ms
+EkranTuru kare 6570 t=849.8 → mn_profil_768x1024_ms
+requesting resize 820 x 1180
+EkranTuru bekçi: kare 6580 adım mn_profil_768x1024_ms
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6602 adım mn_profil_768x1024_ms
+EkranTuru kare 6616 t=870.8 → mn_oyna_820x1180_ms
+EkranTuru kare 6658 t=872.9 → mn_kariyer_820x1180_ms
+EkranTuru bekçi: kare 6664 adım mn_kariyer_820x1180_ms
+EkranTuru kare 6697 t=877.7 → mn_soyunma_820x1180_ms
+EkranTuru kare 6739 t=878.9 → mn_atolye_820x1180_ms
+EkranTuru kare 6783 t=880.0 → mn_profil_820x1180_ms
+EkranTuru bekçi: kare 6793 adım mn_profil_820x1180_ms
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6812 adım mn_profil_820x1180_ms
+EkranTuru kare 6829 t=903.0 → mn_oyna_1024x1366_ms
+EkranTuru bekçi: kare 6832 adım mn_oyna_1024x1366_ms
+EkranTuru kare 6867 t=905.3 → mn_kariyer_1024x1366_ms
+EkranTuru kare 6902 t=909.6 → mn_soyunma_1024x1366_ms
+EkranTuru kare 6939 t=911.0 → mn_atolye_1024x1366_ms
+EkranTuru kare 6978 t=912.3 → mn_profil_1024x1366_ms
+EkranTuru bekçi: kare 6983 adım mn_profil_1024x1366_ms
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6998 adım mn_profil_1024x1366_ms
+EkranTuru bekçi: kare 7018 adım mn_profil_1024x1366_ms
+EkranTuru kare 7024 t=937.2 → mn_oyna_320x568_ileri
+EkranTuru kare 7076 t=939.4 → mn_kariyer_320x568_ileri
+EkranTuru kare 7127 t=943.7 → mn_soyunma_320x568_ileri
+EkranTuru bekçi: kare 7151 adım mn_soyunma_320x568_ileri
+EkranTuru kare 7179 t=944.6 → mn_atolye_320x568_ileri
+EkranTuru kare 7230 t=945.4 → mn_profil_320x568_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7250 adım mn_profil_320x568_ileri
+EkranTuru bekçi: kare 7273 adım mn_profil_320x568_ileri
+EkranTuru kare 7277 t=965.6 → mn_oyna_375x667_ileri
+EkranTuru kare 7329 t=967.3 → mn_kariyer_375x667_ileri
+EkranTuru kare 7380 t=972.0 → mn_soyunma_375x667_ileri
+EkranTuru kare 7431 t=972.9 → mn_atolye_375x667_ileri
+EkranTuru kare 7482 t=973.8 → mn_profil_375x667_ileri
+EkranTuru bekçi: kare 7484 adım mn_profil_375x667_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7507 adım mn_profil_375x667_ileri
+EkranTuru kare 7528 t=993.7 → mn_oyna_375x812_ileri
+EkranTuru bekçi: kare 7528 adım mn_oyna_375x812_ileri
+EkranTuru kare 7579 t=995.7 → mn_kariyer_375x812_ileri
+EkranTuru kare 7630 t=999.9 → mn_soyunma_375x812_ileri
+EkranTuru kare 7681 t=1000.8 → mn_atolye_375x812_ileri
+EkranTuru kare 7732 t=1001.7 → mn_profil_375x812_ileri
+EkranTuru bekçi: kare 7739 adım mn_profil_375x812_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7760 adım mn_profil_375x812_ileri
+EkranTuru kare 7778 t=1022.2 → mn_oyna_390x844_ileri
+EkranTuru kare 7829 t=1024.0 → mn_kariyer_390x844_ileri
+EkranTuru bekçi: kare 7831 adım mn_kariyer_390x844_ileri
+EkranTuru kare 7881 t=1027.0 → mn_soyunma_390x844_ileri
+EkranTuru kare 7933 t=1027.9 → mn_atolye_390x844_ileri
+EkranTuru kare 7984 t=1028.8 → mn_profil_390x844_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7997 adım mn_profil_390x844_ileri
+EkranTuru bekçi: kare 8018 adım mn_profil_390x844_ileri
+EkranTuru kare 8030 t=1049.6 → mn_oyna_390x845_ileri
+EkranTuru kare 8081 t=1051.4 → mn_kariyer_390x845_ileri
+EkranTuru bekçi: kare 8095 adım mn_kariyer_390x845_ileri
+EkranTuru kare 8133 t=1054.9 → mn_soyunma_390x845_ileri
+EkranTuru kare 8184 t=1055.8 → mn_atolye_390x845_ileri
+EkranTuru kare 8235 t=1056.6 → mn_profil_390x845_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8252 adım mn_profil_390x845_ileri
+EkranTuru bekçi: kare 8273 adım mn_profil_390x845_ileri
+EkranTuru kare 8281 t=1077.8 → mn_oyna_393x852_ileri
+EkranTuru kare 8333 t=1079.6 → mn_kariyer_393x852_ileri
+EkranTuru kare 8385 t=1083.0 → mn_soyunma_393x852_ileri
+EkranTuru kare 8437 t=1083.9 → mn_atolye_393x852_ileri
+EkranTuru bekçi: kare 8447 adım mn_atolye_393x852_ileri
+EkranTuru kare 8488 t=1084.8 → mn_profil_393x852_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8509 adım mn_profil_393x852_ileri
+EkranTuru bekçi: kare 8529 adım mn_profil_393x852_ileri
+EkranTuru kare 8534 t=1106.4 → mn_oyna_402x874_ileri
+EkranTuru kare 8586 t=1108.3 → mn_kariyer_402x874_ileri
+EkranTuru kare 8638 t=1111.4 → mn_soyunma_402x874_ileri
+EkranTuru kare 8690 t=1112.3 → mn_atolye_402x874_ileri
+EkranTuru kare 8742 t=1113.1 → mn_profil_402x874_ileri
+EkranTuru bekçi: kare 8745 adım mn_profil_402x874_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8767 adım mn_profil_402x874_ileri
+EkranTuru kare 8789 t=1133.8 → mn_oyna_430x932_ileri
+EkranTuru bekçi: kare 8789 adım mn_oyna_430x932_ileri
+EkranTuru kare 8841 t=1135.6 → mn_kariyer_430x932_ileri
+EkranTuru kare 8893 t=1138.8 → mn_soyunma_430x932_ileri
+EkranTuru kare 8945 t=1139.7 → mn_atolye_430x932_ileri
+EkranTuru kare 8997 t=1140.5 → mn_profil_430x932_ileri
+EkranTuru bekçi: kare 9006 adım mn_profil_430x932_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9028 adım mn_profil_430x932_ileri
+EkranTuru kare 9043 t=1160.5 → mn_oyna_440x956_ileri
+EkranTuru kare 9095 t=1162.2 → mn_kariyer_440x956_ileri
+EkranTuru bekçi: kare 9105 adım mn_kariyer_440x956_ileri
+EkranTuru kare 9147 t=1165.4 → mn_soyunma_440x956_ileri
+EkranTuru kare 9199 t=1166.3 → mn_atolye_440x956_ileri
+EkranTuru kare 9251 t=1167.2 → mn_profil_440x956_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9267 adım mn_profil_440x956_ileri
+EkranTuru bekçi: kare 9287 adım mn_profil_440x956_ileri
+EkranTuru kare 9297 t=1188.9 → mn_oyna_744x1133_ileri
+EkranTuru kare 9341 t=1190.9 → mn_kariyer_744x1133_ileri
+EkranTuru bekçi: kare 9354 adım mn_kariyer_744x1133_ileri
+EkranTuru kare 9381 t=1196.8 → mn_soyunma_744x1133_ileri
+EkranTuru kare 9425 t=1197.9 → mn_atolye_744x1133_ileri
+EkranTuru kare 9471 t=1199.0 → mn_profil_744x1133_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9483 adım mn_profil_744x1133_ileri
+EkranTuru bekçi: kare 9503 adım mn_profil_744x1133_ileri
+EkranTuru kare 9517 t=1220.8 → mn_oyna_768x1024_ileri
+EkranTuru kare 9564 t=1222.7 → mn_kariyer_768x1024_ileri
+EkranTuru bekçi: kare 9571 adım mn_kariyer_768x1024_ileri
+EkranTuru kare 9606 t=1227.2 → mn_soyunma_768x1024_ileri
+EkranTuru kare 9651 t=1228.2 → mn_atolye_768x1024_ileri
+EkranTuru kare 9699 t=1229.2 → mn_profil_768x1024_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9711 adım mn_profil_768x1024_ileri
+EkranTuru bekçi: kare 9730 adım mn_profil_768x1024_ileri
+EkranTuru kare 9745 t=1251.8 → mn_oyna_820x1180_ileri
+EkranTuru kare 9787 t=1254.0 → mn_kariyer_820x1180_ileri
+EkranTuru bekçi: kare 9789 adım mn_kariyer_820x1180_ileri
+EkranTuru kare 9826 t=1258.8 → mn_soyunma_820x1180_ileri
+EkranTuru kare 9867 t=1260.0 → mn_atolye_820x1180_ileri
+EkranTuru kare 9910 t=1261.1 → mn_profil_820x1180_ileri
+EkranTuru bekçi: kare 9917 adım mn_profil_820x1180_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9934 adım mn_profil_820x1180_ileri
+EkranTuru bekçi: kare 9952 adım mn_profil_820x1180_ileri
+EkranTuru kare 9956 t=1286.0 → mn_oyna_1024x1366_ileri
+EkranTuru kare 9994 t=1288.3 → mn_kariyer_1024x1366_ileri
+EkranTuru kare 10029 t=1292.7 → mn_soyunma_1024x1366_ileri
+EkranTuru kare 10066 t=1294.1 → mn_atolye_1024x1366_ileri
+EkranTuru bekçi: kare 10066 adım mn_atolye_1024x1366_ileri
+EkranTuru kare 10105 t=1295.4 → mn_profil_1024x1366_ileri
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10123 adım mn_profil_1024x1366_ileri
+EkranTuru bekçi: kare 10144 adım mn_profil_1024x1366_ileri
+EkranTuru kare 10151 t=1317.3 → mn_oyna_320x568_ileri_ms
+EkranTuru kare 10202 t=1319.1 → mn_kariyer_320x568_ileri_ms
+EkranTuru kare 10253 t=1323.4 → mn_soyunma_320x568_ileri_ms
+EkranTuru bekçi: kare 10294 adım mn_soyunma_320x568_ileri_ms
+EkranTuru kare 10305 t=1324.3 → mn_atolye_320x568_ileri_ms
+EkranTuru kare 10356 t=1325.2 → mn_profil_320x568_ileri_ms
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10376 adım mn_profil_320x568_ileri_ms
+EkranTuru bekçi: kare 10399 adım mn_profil_320x568_ileri_ms
+EkranTuru kare 10403 t=1345.7 → mn_oyna_375x667_ileri_ms
+EkranTuru kare 10455 t=1347.4 → mn_kariyer_375x667_ileri_ms
+EkranTuru kare 10507 t=1352.1 → mn_soyunma_375x667_ileri_ms
+EkranTuru kare 10558 t=1353.0 → mn_atolye_375x667_ileri_ms
+EkranTuru kare 10609 t=1353.9 → mn_profil_375x667_ileri_ms
+EkranTuru bekçi: kare 10611 adım mn_profil_375x667_ileri_ms
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10634 adım mn_profil_375x667_ileri_ms
+EkranTuru kare 10656 t=1373.4 → mn_oyna_375x812_ileri_ms
+EkranTuru bekçi: kare 10656 adım mn_oyna_375x812_ileri_ms
+EkranTuru kare 10708 t=1375.1 → mn_kariyer_375x812_ileri_ms
+EkranTuru kare 10760 t=1379.3 → mn_soyunma_375x812_ileri_ms
+EkranTuru kare 10812 t=1380.2 → mn_atolye_375x812_ileri_ms
+EkranTuru kare 10864 t=1381.1 → mn_profil_375x812_ileri_ms
+EkranTuru bekçi: kare 10873 adım mn_profil_375x812_ileri_ms
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10896 adım mn_profil_375x812_ileri_ms
+EkranTuru kare 10911 t=1400.4 → mn_oyna_390x844_ileri_ms
+EkranTuru kare 10962 t=1402.1 → mn_kariyer_390x844_ileri_ms
+EkranTuru bekçi: kare 10973 adım mn_kariyer_390x844_ileri_ms
+EkranTuru kare 11013 t=1405.1 → mn_soyunma_390x844_ileri_ms
+EkranTuru kare 11064 t=1406.0 → mn_atolye_390x844_ileri_ms
+EkranTuru kare 11116 t=1406.9 → mn_profil_390x844_ileri_ms
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11134 adım mn_profil_390x844_ileri_ms
+EkranTuru bekçi: kare 11155 adım mn_profil_390x844_ileri_ms
+EkranTuru kare 11162 t=1427.2 → mn_oyna_390x845_ileri_ms
+EkranTuru kare 11214 t=1429.0 → mn_kariyer_390x845_ileri_ms
+EkranTuru kare 11265 t=1432.5 → mn_soyunma_390x845_ileri_ms
+EkranTuru kare 11317 t=1433.3 → mn_atolye_390x845_ileri_ms
+EkranTuru bekçi: kare 11363 adım mn_atolye_390x845_ileri_ms
+EkranTuru kare 11368 t=1434.2 → mn_profil_390x845_ileri_ms
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11391 adım mn_profil_390x845_ileri_ms
+EkranTuru bekçi: kare 11413 adım mn_profil_390x845_ileri_ms
+EkranTuru kare 11415 t=1454.6 → mn_oyna_393x852_ileri_ms
+EkranTuru kare 11467 t=1456.3 → mn_kariyer_393x852_ileri_ms
+EkranTuru kare 11519 t=1459.8 → mn_soyunma_393x852_ileri_ms
+EkranTuru kare 11570 t=1460.7 → mn_atolye_393x852_ileri_ms
+EkranTuru kare 11622 t=1461.6 → mn_profil_393x852_ileri_ms
+EkranTuru bekçi: kare 11629 adım mn_profil_393x852_ileri_ms
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11652 adım mn_profil_393x852_ileri_ms
+EkranTuru kare 11669 t=1481.7 → mn_oyna_402x874_ileri_ms
+EkranTuru kare 11720 t=1483.5 → mn_kariyer_402x874_ileri_ms
+EkranTuru bekçi: kare 11724 adım mn_kariyer_402x874_ileri_ms
+EkranTuru kare 11772 t=1486.5 → mn_soyunma_402x874_ileri_ms
+EkranTuru kare 11823 t=1487.4 → mn_atolye_402x874_ileri_ms
+EkranTuru kare 11875 t=1488.2 → mn_profil_402x874_ileri_ms
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11889 adım mn_profil_402x874_ileri_ms
+EkranTuru bekçi: kare 11911 adım mn_profil_402x874_ileri_ms
+EkranTuru kare 11922 t=1508.7 → mn_oyna_430x932_ileri_ms
+EkranTuru kare 11974 t=1510.5 → mn_kariyer_430x932_ileri_ms
+EkranTuru kare 12026 t=1513.6 → mn_soyunma_430x932_ileri_ms
+EkranTuru bekçi: kare 12055 adım mn_soyunma_430x932_ileri_ms
+EkranTuru kare 12077 t=1514.5 → mn_atolye_430x932_ileri_ms
+EkranTuru kare 12129 t=1515.4 → mn_profil_430x932_ileri_ms
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12149 adım mn_profil_430x932_ileri_ms
+EkranTuru bekçi: kare 12171 adım mn_profil_430x932_ileri_ms
+EkranTuru kare 12176 t=1536.0 → mn_oyna_440x956_ileri_ms
+EkranTuru kare 12227 t=1537.8 → mn_kariyer_440x956_ileri_ms
+EkranTuru kare 12279 t=1541.0 → mn_soyunma_440x956_ileri_ms
+EkranTuru kare 12330 t=1541.8 → mn_atolye_440x956_ileri_ms
+EkranTuru kare 12382 t=1542.7 → mn_profil_440x956_ileri_ms
+EkranTuru bekçi: kare 12387 adım mn_profil_440x956_ileri_ms
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12407 adım mn_profil_440x956_ileri_ms
+EkranTuru bekçi: kare 12427 adım mn_profil_440x956_ileri_ms
+EkranTuru kare 12428 t=1564.2 → mn_oyna_744x1133_ileri_ms
+EkranTuru kare 12473 t=1566.2 → mn_kariyer_744x1133_ileri_ms
+EkranTuru kare 12513 t=1572.2 → mn_soyunma_744x1133_ileri_ms
+EkranTuru kare 12556 t=1573.3 → mn_atolye_744x1133_ileri_ms
+EkranTuru bekçi: kare 12594 adım mn_atolye_744x1133_ileri_ms
+EkranTuru kare 12601 t=1574.3 → mn_profil_744x1133_ileri_ms
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12621 adım mn_profil_744x1133_ileri_ms
+EkranTuru bekçi: kare 12642 adım mn_profil_744x1133_ileri_ms
+EkranTuru kare 12647 t=1596.5 → mn_oyna_768x1024_ileri_ms
+EkranTuru kare 12693 t=1598.5 → mn_kariyer_768x1024_ileri_ms
+EkranTuru kare 12735 t=1602.9 → mn_soyunma_768x1024_ileri_ms
+EkranTuru kare 12780 t=1603.9 → mn_atolye_768x1024_ileri_ms
+EkranTuru bekçi: kare 12788 adım mn_atolye_768x1024_ileri_ms
+EkranTuru kare 12828 t=1604.9 → mn_profil_768x1024_ileri_ms
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12847 adım mn_profil_768x1024_ileri_ms
+EkranTuru bekçi: kare 12866 adım mn_profil_768x1024_ileri_ms
+EkranTuru kare 12874 t=1628.0 → mn_oyna_820x1180_ileri_ms
+EkranTuru kare 12916 t=1630.1 → mn_kariyer_820x1180_ileri_ms
+EkranTuru bekçi: kare 12932 adım mn_kariyer_820x1180_ileri_ms
+EkranTuru kare 12955 t=1635.0 → mn_soyunma_820x1180_ileri_ms
+EkranTuru kare 12996 t=1636.1 → mn_atolye_820x1180_ileri_ms
+EkranTuru kare 13039 t=1637.2 → mn_profil_820x1180_ileri_ms
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13053 adım mn_profil_820x1180_ileri_ms
+EkranTuru bekçi: kare 13070 adım mn_profil_820x1180_ileri_ms
+EkranTuru kare 13085 t=1662.1 → mn_oyna_1024x1366_ileri_ms
+EkranTuru bekçi: kare 13104 adım mn_oyna_1024x1366_ileri_ms
+EkranTuru kare 13123 t=1664.8 → mn_kariyer_1024x1366_ileri_ms
+EkranTuru kare 13158 t=1669.4 → mn_soyunma_1024x1366_ileri_ms
+EkranTuru kare 13195 t=1670.8 → mn_atolye_1024x1366_ileri_ms
+EkranTuru kare 13234 t=1672.1 → mn_profil_1024x1366_ileri_ms
+EkranTuru bekçi: kare 13239 adım mn_profil_1024x1366_ileri_ms
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 13307 t=1681.8 → mn_oyna_320x568_x2_ileri
+EkranTuru kare 13359 t=1682.9 → mn_kariyer_320x568_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:320.00, height:568.00) world rect: (x:0.00, y:0.00, width:320.00, height:568.00)
+EkranTuru bekçi: kare 13365 adım mn_kariyer_320x568_x2_ileri
+EkranTuru kare 13411 t=1688.1 → mn_soyunma_320x568_x2_ileri
+EkranTuru kare 13463 t=1689.0 → mn_atolye_320x568_x2_ileri
+EkranTuru kare 13514 t=1690.1 → mn_profil_320x568_x2_ileri
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 13577 t=1692.2 → mn_oyna_375x667_x2_ileri
+EkranTuru kare 13629 t=1693.1 → mn_kariyer_375x667_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:667.00) world rect: (x:0.00, y:0.00, width:375.00, height:667.00)
+EkranTuru bekçi: kare 13634 adım mn_kariyer_375x667_x2_ileri
+EkranTuru kare 13680 t=1696.9 → mn_soyunma_375x667_x2_ileri
+EkranTuru kare 13731 t=1697.8 → mn_atolye_375x667_x2_ileri
+EkranTuru kare 13783 t=1698.7 → mn_profil_375x667_x2_ileri
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 13845 t=1702.0 → mn_oyna_375x812_x2_ileri
+EkranTuru kare 13896 t=1703.1 → mn_kariyer_375x812_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.00) world rect: (x:0.00, y:0.00, width:375.00, height:812.00)
+EkranTuru bekçi: kare 13901 adım mn_kariyer_375x812_x2_ileri
+EkranTuru kare 13947 t=1708.2 → mn_soyunma_375x812_x2_ileri
+EkranTuru kare 13999 t=1709.3 → mn_atolye_375x812_x2_ileri
+EkranTuru kare 14050 t=1711.1 → mn_profil_375x812_x2_ileri
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14076 adım mn_profil_375x812_x2_ileri
+EkranTuru kare 14113 t=1714.8 → mn_oyna_390x844_x2_ileri
+EkranTuru kare 14165 t=1715.6 → mn_kariyer_390x844_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+EkranTuru kare 14216 t=1719.5 → mn_soyunma_390x844_x2_ileri
+EkranTuru kare 14267 t=1720.6 → mn_atolye_390x844_x2_ileri
+EkranTuru kare 14319 t=1722.0 → mn_profil_390x844_x2_ileri
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14359 adım mn_profil_390x844_x2_ileri
+EkranTuru kare 14381 t=1724.5 → mn_oyna_390x845_x2_ileri
+EkranTuru kare 14433 t=1725.4 → mn_kariyer_390x845_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru kare 14484 t=1729.5 → mn_soyunma_390x845_x2_ileri
+EkranTuru kare 14536 t=1730.7 → mn_atolye_390x845_x2_ileri
+EkranTuru kare 14587 t=1731.5 → mn_profil_390x845_x2_ileri
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 14650 t=1733.6 → mn_oyna_393x852_x2_ileri
+EkranTuru bekçi: kare 14665 adım mn_oyna_393x852_x2_ileri
+EkranTuru kare 14702 t=1734.8 → mn_kariyer_393x852_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+EkranTuru kare 14754 t=1739.6 → mn_soyunma_393x852_x2_ileri
+EkranTuru kare 14805 t=1740.4 → mn_atolye_393x852_x2_ileri
+EkranTuru kare 14857 t=1741.3 → mn_profil_393x852_x2_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 14920 t=1743.7 → mn_oyna_402x874_x2_ileri
+EkranTuru bekçi: kare 14946 adım mn_oyna_402x874_x2_ileri
+EkranTuru kare 14972 t=1744.6 → mn_kariyer_402x874_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+EkranTuru kare 15024 t=1748.1 → mn_soyunma_402x874_x2_ileri
+EkranTuru kare 15075 t=1749.0 → mn_atolye_402x874_x2_ileri
+EkranTuru kare 15127 t=1749.9 → mn_profil_402x874_x2_ileri
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 15189 t=1751.9 → mn_oyna_430x932_x2_ileri
+EkranTuru kare 15241 t=1752.8 → mn_kariyer_430x932_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.79) world rect: (x:0.00, y:0.00, width:375.00, height:812.79)
+EkranTuru bekçi: kare 15247 adım mn_kariyer_430x932_x2_ileri
+EkranTuru kare 15293 t=1757.2 → mn_soyunma_430x932_x2_ileri
+EkranTuru kare 15344 t=1758.1 → mn_atolye_430x932_x2_ileri
+EkranTuru kare 15396 t=1759.0 → mn_profil_430x932_x2_ileri
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 15459 t=1761.1 → mn_oyna_440x956_x2_ileri
+EkranTuru kare 15511 t=1762.0 → mn_kariyer_440x956_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+EkranTuru bekçi: kare 15522 adım mn_kariyer_440x956_x2_ileri
+EkranTuru kare 15562 t=1765.1 → mn_soyunma_440x956_x2_ileri
+EkranTuru kare 15613 t=1765.9 → mn_atolye_440x956_x2_ileri
+EkranTuru kare 15664 t=1766.8 → mn_profil_440x956_x2_ileri
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15685 adım mn_profil_440x956_x2_ileri
+EkranTuru kare 15701 t=1781.0 → mn_oyna_744x1133_x2_ileri
+EkranTuru kare 15743 t=1783.7 → mn_kariyer_744x1133_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+EkranTuru bekçi: kare 15745 adım mn_kariyer_744x1133_x2_ileri
+EkranTuru kare 15784 t=1790.5 → mn_soyunma_744x1133_x2_ileri
+EkranTuru kare 15825 t=1792.1 → mn_atolye_744x1133_x2_ileri
+EkranTuru kare 15870 t=1793.2 → mn_profil_744x1133_x2_ileri
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15882 adım mn_profil_744x1133_x2_ileri
+EkranTuru bekçi: kare 15904 adım mn_profil_744x1133_x2_ileri
+EkranTuru kare 15906 t=1804.8 → mn_oyna_768x1024_x2_ileri
+EkranTuru kare 15951 t=1806.7 → mn_kariyer_768x1024_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:609.00, height:812.00) world rect: (x:0.00, y:0.00, width:609.00, height:812.00)
+EkranTuru kare 15993 t=1811.1 → mn_soyunma_768x1024_x2_ileri
+EkranTuru kare 16036 t=1812.2 → mn_atolye_768x1024_x2_ileri
+EkranTuru kare 16083 t=1813.2 → mn_profil_768x1024_x2_ileri
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16096 adım mn_profil_768x1024_x2_ileri
+EkranTuru bekçi: kare 16117 adım mn_profil_768x1024_x2_ileri
+EkranTuru kare 16119 t=1825.0 → mn_oyna_820x1180_x2_ileri
+EkranTuru kare 16160 t=1827.1 → mn_kariyer_820x1180_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:564.27, height:812.00) world rect: (x:0.00, y:0.00, width:564.27, height:812.00)
+EkranTuru kare 16199 t=1831.9 → mn_soyunma_820x1180_x2_ileri
+EkranTuru kare 16239 t=1833.1 → mn_atolye_820x1180_x2_ileri
+EkranTuru bekçi: kare 16278 adım mn_atolye_820x1180_x2_ileri
+EkranTuru kare 16282 t=1834.3 → mn_profil_820x1180_x2_ileri
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16313 adım mn_profil_820x1180_x2_ileri
+EkranTuru kare 16318 t=1846.6 → mn_oyna_1024x1366_x2_ileri
+EkranTuru kare 16355 t=1848.9 → mn_kariyer_1024x1366_x2_ileri
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:608.70, height:812.00) world rect: (x:0.00, y:0.00, width:608.70, height:812.00)
+EkranTuru kare 16390 t=1853.3 → mn_soyunma_1024x1366_x2_ileri
+EkranTuru bekçi: kare 16411 adım mn_soyunma_1024x1366_x2_ileri
+EkranTuru kare 16426 t=1854.7 → mn_atolye_1024x1366_x2_ileri
+EkranTuru kare 16464 t=1856.0 → mn_profil_1024x1366_x2_ileri
+requesting resize 1206 x 2622
+resizing window to 1206 x 2622
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16485 adım mn_profil_1024x1366_x2_ileri
+EkranTuru kare 16500 t=1873.8 → mn_oyna_402x874_3x
+EkranTuru bekçi: kare 16500 adım mn_oyna_402x874_3x
+EkranTuru kare 16530 t=1877.7 → mn_kariyer_402x874_3x
+EkranTuru bekçi: kare 16540 adım mn_kariyer_402x874_3x
+EkranTuru kare 16555 t=1894.1 → mn_oyna_402x874_3x_ileri
+EkranTuru bekçi: kare 16555 adım mn_oyna_402x874_3x_ileri
+EkranTuru kare 16585 t=1897.7 → mn_kariyer_402x874_3x_ileri
+EkranTuru bekçi: kare 16601 adım mn_kariyer_402x874_3x_ileri
+EkranTuru kare 16614 t=1907.4 → mn_soyunma_402x874_3x_ileri
+EkranTuru kare 16644 t=1910.0 → mn_atolye_402x874_3x_ileri
+EkranTuru kare 16675 t=1912.3 → mn_profil_402x874_3x_ileri
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16689 adım mn_profil_402x874_3x_ileri
+EkranTuru kare 16726 t=1919.9 → mn_saritus_ayar_en
+EkranTuru kare 16741 t=1920.2 → mn_saritus_kariyer_en
+EkranTuru bekçi: kare 16784 adım mn_saritus_kariyer_en
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16805 adım mn_saritus_kariyer_en
+EkranTuru bekçi: kare 16826 adım mn_saritus_kariyer_en
+EkranTuru kare 16827 t=1944.5 → mn_oyna_en
+EkranTuru kare 16878 t=1946.3 → mn_atolye_en
+EkranTuru kare 16930 t=1949.8 → mn_soyunma_en
+EkranTuru bekçi: kare 16939 adım mn_soyunma_en
+EkranTuru kare 16955 t=1961.1 → mn_oyna_ja
+EkranTuru kare 17006 t=1964.1 → mn_atolye_ja
+EkranTuru bekçi: kare 17008 adım mn_atolye_ja
+EkranTuru kare 17057 t=1968.2 → mn_soyunma_ja
+EkranTuru bekçi: kare 17071 adım mn_soyunma_ja
+EkranTuru kare 17082 t=1978.8 → mn_oyna_th
+EkranTuru kare 17134 t=1981.2 → mn_atolye_th
+EkranTuru bekçi: kare 17147 adım mn_atolye_th
+EkranTuru kare 17185 t=1984.9 → mn_soyunma_th
+EkranTuru bekçi: kare 17206 adım mn_soyunma_th
+EkranTuru kare 17210 t=1995.7 → mn_oyna_da
+EkranTuru kare 17261 t=1997.5 → mn_atolye_da
+EkranTuru kare 17313 t=2000.6 → mn_soyunma_da
+EkranTuru kare 17365 t=2003.2 → mn_oyna_x2_en
+EkranTuru kare 17416 t=2004.0 → mn_profil_x2_en
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17422 adım mn_profil_x2_en
+EkranTuru bekçi: kare 17446 adım mn_profil_x2_en
+EkranTuru kare 17452 t=2016.9 → mn_oyna_320
+EkranTuru kare 17503 t=2019.0 → mn_atolye_320
+EkranTuru kare 17554 t=2020.4 → mn_atolye_320_ja
+EkranTuru bekçi: kare 17572 adım mn_atolye_320_ja
+EkranTuru kare 17606 t=2025.6 → mn_soyunma_320_el_tr
+EkranTuru kare 17658 t=2029.0 → mn_soyunma_320_el_en
+EkranTuru kare 17710 t=2032.4 → mn_soyunma_320_el_da
+EkranTuru bekçi: kare 17718 adım mn_soyunma_320_el_da
+EkranTuru kare 17762 t=2035.8 → mn_soyunma_320_el_id
+EkranTuru kare 17814 t=2039.6 → mn_soyunma_320_el_ja
+EkranTuru kare 17865 t=2043.3 → mn_soyunma_320_el_ko
+EkranTuru bekçi: kare 17870 adım mn_soyunma_320_el_ko
+EkranTuru kare 17917 t=2046.6 → mn_soyunma_320_el_ms
+EkranTuru kare 17969 t=2050.0 → mn_soyunma_320_el_th
+EkranTuru bekçi: kare 18010 adım mn_soyunma_320_el_th
+EkranTuru kare 18021 t=2054.3 → mn_soyunma_320_el_zh
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18042 adım mn_soyunma_320_el_zh
+[UgsSira] LeaderboardsException: Leaderboard config could not be found
+EkranTuru kare 18072 t=2068.0 → mn_eslesme_0
+EkranTuru kare 18086 t=2068.3 → mn_eslesme_1
+EkranTuru kare 18101 t=2068.6 → mn_eslesme_2
+EkranTuru kare 18136 t=2070.5 → mn_eslesme_azalt
+EkranTuru kare 18156 t=2071.8 → mn_eslesme_en
+EkranTuru kare 18176 t=2073.3 → mn_oda_kuruluyor
+EkranTuru bekçi: kare 18179 adım mn_oda_kuruluyor
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18199 adım mn_oda_kuruluyor
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
