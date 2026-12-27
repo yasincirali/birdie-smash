@@ -26,14 +26,14 @@ namespace BirdieSmash.Game
             int topW = 0, topO = 0; float enOran = 0; string enAd = "-";
             foreach (var km in GameRoot.KAMERA_SIRA)
             {
-                foreach (var durum in new[] { "smac_rakip", "smac_ben", "sevinc_rakip" })
+                foreach (var durum in new[] { "smac_ben", "smac_rakip" })
                 {
                     Ayar.kamera = km; root.KameraDegisti(); root.StartMatch(false, false, false); botAcik = true;
                     yield return Bekle(90);
                     bool ben = durum == "smac_ben", ayak = durum == "sevinc_rakip"; Athlete a = null; bool sert = false;
                     // salınım ortası: önce sert vuruş (smaç/zıplama/kill) 25 sn, yoksa herhangi bir vuruş 15 sn daha
                     float t0 = Time.realtimeSinceStartup;
-                    while (Time.realtimeSinceStartup - t0 < 40)
+                    while (Time.realtimeSinceStartup - t0 < 90)
                     {
                         yield return null; var M = root.match; if (M == null || root.ekran != Ekran.Oyun) break;
                         var o = ben ? M.me : M.op; if (o == null || o.sw < .35f || o.sw > .75f) continue;
