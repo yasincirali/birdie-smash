@@ -361,6 +361,7 @@
 /* 2026-12-27 (iPad Dolap › Raket: "Sv 12" iki satıra kırılıp ◆ işaretinin altına giriyordu): seviye tek satır, kilitle arası dar; geniş ekranda karo üçlü. */
 .renk-kilit-hap .renk-kilit-yazi { white-space: nowrap; flex-shrink: 0; margin-left: 3px; }
 .renk-kilit-hap > .ikon { margin-right: 0; }
+.renk--yuvarlak .renk-kilit-hap { left: 0; right: 0; }
 .renk--isin { border-width: 2px; border-color: rgba(255, 255, 255, 0.85); }
 .renk--isin.renk--secili { border-width: 3px; border-color: var(--sun); }
 .renk-isin-isaret { position: absolute; top: 1px; right: 3px; -unity-font-definition: resource("fonts/Nunito-ExtraBold"); }
@@ -2023,6 +2024,9 @@
    bölünüyordu. iPad'de kart ızgarası eskisi gibi iki sütun; kartlar geniş, adlar tam sözcük. */
 .genis .dolap .izgara > .koz-kart { flex-basis: 45%; }
 .genis .dolap .renk--genis { flex-basis: 28%; }
+/* 2026-12-27: uzun tek sözcüklü adlar ("Shuttlecock" 62>56 iPad, "Membungkuk" 71>65 en küçük telefon) ortadan bölünüyordu; kart içi yan boşluk daraldı. */
+.genis .dolap .izgara > .sac-kare { padding-left: 1px; padding-right: 1px; margin-left: 3px; margin-right: 3px; }
+.kisa .dolap .koz-izgara > .koz-kart { padding-left: 4px; padding-right: 4px; }
 /* 2026-12-23 (r909 ×2): büyük yazıda üst şerit sarar; seviye bloğu sıkışmaz, Tüy hapı ve dişli alt satırda sağa yaslı. */
 .ust-serit--sar { flex-wrap: wrap; }
 .ust-serit--sar .ust-sol { flex-shrink: 0; flex-grow: 1; }

@@ -1147,7 +1147,7 @@ namespace BirdieSmash.Game
             {
                 var hp = new VisualElement(); hp.AddToClassList("renk-kilit-hap"); hp.pickingMode = PickingMode.Ignore; d.Add(hp);
                 // 2026-12-27: dairede uzun kısaltma (Danca "Niv. 16") kilitle birlikte sığmıyor; hap ve seviye kilidi zaten anlatır.
-                if (!(d.ClassListContains("renk--yuvarlak") && o.kisa != null && o.kisa.Length > 5)) hp.Add(Ikon(Ikonlar.Kilit, 10, Color.white)); if (!string.IsNullOrEmpty(o.kisa)) { var sy = Yazi(o.kisa, 10, "renk-kilit-yazi"); sy.style.color = Color.white; hp.Add(sy); }
+                bool dar = d.ClassListContains("renk--yuvarlak") && o.kisa != null && o.kisa.Length > 5; if (!dar) hp.Add(Ikon(Ikonlar.Kilit, 10, Color.white)); if (!string.IsNullOrEmpty(o.kisa)) { var sy = Yazi(o.kisa, 10, "renk-kilit-yazi"); sy.style.color = Color.white; if (dar) sy.style.marginLeft = 0; hp.Add(sy); }
             }
             else if (o.renk == null) d.Add(Ikon(Ikonlar.Kisi, 18, SOLUK));
             if (o.parla) { d.AddToClassList("renk--isin"); var pz = Yazi("◆", 11, "renk-isin-isaret"); pz.style.color = ik; d.Add(pz); }
