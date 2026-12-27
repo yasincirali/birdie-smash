@@ -69,7 +69,7 @@ namespace BirdieSmash.Game
         public static void YarimNotGoruldu() { yarimFark = int.MinValue; }
 
         // Geçen sezonun sonucu: lig adı (rozet yoksa null) ve Tüy. Goruldu() kalıcı notu siler ama bu oturumda Çevrimiçi sayfası
-        // yeniden kurulsa da (UgsKur sık çağrılır) not durur; gorulenDahil false iken (Oyna çipi) yalnız görülmemiş not sayılır.
+        // yeniden kurulsa da (SalonYenile sık çağrılır) not durur; gorulenDahil false iken (Oyna çipi) yalnız görülmemiş not sayılır.
         static string oturumNot;
         public static bool SezonNotu(out string lig, out int tuy, bool gorulenDahil = true)
         {
@@ -104,6 +104,14 @@ namespace BirdieSmash.Game
             var r = new LigDurum();
             if (k != null && k.kupa >= 0) { r.r = 1200 + k.kupa / 1.2; r.rd = 120; }
             return r;
+        }
+
+        // Maçtan önce: bu rakibe karşı kazanınca eklenecek, kaybedince gidecek kupa (Uygula ile aynı hesap; lig tabanının altına inilmez).
+        // Yerleşme maçında kupa yazılmadığı için false.
+        public static bool Beklenen(OyuncuKarti rakip, out int kazanc, out int kayip)
+        {
+            kazanc = kayip = 0; if (!Ben.Yerlesti) return false; var r = Rakip(rakip);
+            kazanc = Lig.KupaFarki(Ben, r, true); kayip = Ben.kupa - System.Math.Max(Ben.taban, Ben.kupa + Lig.KupaFarki(Ben, r, false)); return true;
         }
 
         // Maç bitti: sonucu işler, görünen kupa farkını döner (yerleşmede 0).
