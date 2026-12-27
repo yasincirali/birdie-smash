@@ -335,7 +335,7 @@ namespace BirdieSmash.Game
                 string dr = !mac ? L.T("Kilitli") : mh >= 2 ? L.T("Altın") : mh == 1 ? L.T("Bronz") + " · " + ys + "/18" : ys + "/18";
                 var sag = Satir(null); sag.pickingMode = PickingMode.Ignore; sag.style.alignItems = Align.Center; mr.Add(sag);
                 var dy = Yazi(dr, 14, mh > 0 ? "durum-gecti" : "soluk"); dy.pickingMode = PickingMode.Ignore; sag.Add(dy);
-                if (mac) { var ok = Yazi("›", 16, "soluk"); ok.pickingMode = PickingMode.Ignore; ok.style.marginLeft = 6; sag.Add(ok); }
+                if (mac) { var ok = Yazi("›", 16, "soluk"); ok.pickingMode = PickingMode.Ignore; ok.style.marginLeft = 8; sag.Add(ok); }
                 Erisim.Etiket(mr, L.T(TurAd(mt)) + ", " + (!mac ? L.T("Kilitli") : (mh >= 2 ? L.T("Altın tur mührü") : mh == 1 ? L.T("Bronz tur mührü") : L.T("{0}/{1} yıldız", ys, 18)) + ", " + (eG >= 0 ? L.T("Eksik yıldız: {0} maç", eN) : L.T("Kariyer'de aç"))), mac ? "dugme" : "metin");
             }
             if (kilitliN > 0)
@@ -365,12 +365,12 @@ namespace BirdieSmash.Game
             Deger(iz, L.T("Antrenman yıldızı"), p.AntrenmanYildiz + "/" + Dril.ToplamYildiz);
             Deger(iz, L.T("Günün maçı"), p.GunlukSay.ToString());
             if (p.UstaAcik) Deger(iz, L.T(Ayar.YolAd), p.Usta.ToString());
-            if (p.Mac == 0 && Ayar.wins > 0) c.Add(Yazi(L.T("Maç ve smaç sayısı bu sürümden sonra oynanan maçları sayar."), 12, "soluk"));
+            if (p.Mac == 0 && Ayar.wins > 0) c.Add(Yazi(L.T("Maç ve smaç sayısı bu sürümden sonra oynanan maçları sayar."), 15, "soluk"));
 
             c.Add(Grup(L.T("Başarımlar")));
             // Game Center listenin sonundan başlığın altına (2026-11-07 inceleme, fikir 20:09 #3): Ayarlar'daki kopya kalktı, tek yer
             // burası; uzun listenin dibinde aranmasın. Metin aynı anahtar ("Game Center'da aç" yeni çeviri isterdi).
-            if (Basarim.acik) { c.Add(Dugme(L.T("Game Center · Başarımlar") + "  ›", () => { Basarim.Goster(); })); c.Add(Bosluk(6)); }
+            if (Basarim.acik) { c.Add(Dugme(L.T("Game Center · Başarımlar") + "  ›", () => { Basarim.Goster(); })); c.Add(Bosluk(8)); }
             // 2026-11-11 inceleme (fikir 19:05 #7): 23–25 satır alt alta, çoğu kilit + "Henüz değil"; sayfanın yarısı kilit duvarıydı.
             // Kapalıyken: sıradaki 3 kilitli hedef + kazanılanlar (gurur) + "Tümünü göster (n)" (sıra 2026-12-05). Açınca eski tam liste.
             var ids = new System.Collections.Generic.List<string>();
@@ -422,7 +422,7 @@ namespace BirdieSmash.Game
             // 2026-11-30 inceleme (fikir 12:06 #7): satır + ayrı soluk açıklama yerine Ayarlar'ın "Nasıl oynanır" kalıbı: tek düğme,
             // açıklama alt satırda ve dokunma alanının içinde.
             c.Add(Dugme(L.T("Tüy dükkânı · Reklamsız") + "  ›", DukkanAc, null, L.T("Tüy paketleri, reklamsız sürüm, satın alımları geri yükle")));
-            c.Add(Bosluk(20));
+            c.Add(Bosluk(24));
         }
 
         // 2026-11-29 (fikir 17:06 #2, #7): Profil geçiş listeleri bir kez kurulur (GelisimEkran G_* kalıbı; dokunuşta liste ayrılmaz).

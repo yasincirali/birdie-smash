@@ -18,7 +18,7 @@ namespace BirdieSmash.Game
             c.Add(Grup(L.T("Aldatıcı vuruşlar")));
             // 2026-11-15 inceleme #4: giriş üç fikirli 3 satırdı; tek cümle. "Bonus yok, tutmazsa normal vuruş" kartlarda zaten okunuyor.
             // 2026-12-03 inceleme (fikir 22:06 #4): giriş 13 → 12 (§10.3 basamağı).
-            var ac = Yazi(L.T("Seviye, ekipman ve pozisyon tutunca maçta ◆ ile görünür."), 12, "soluk"); Erisim.Etiket(ac, ac.text, "metin"); c.Add(ac);
+            var ac = Yazi(L.T("Seviye, ekipman ve pozisyon tutunca maçta ◆ ile görünür."), 15, "soluk"); Erisim.Etiket(ac, ac.text, "metin"); c.Add(ac);
             int sv = Ayar.gear != null ? Ayar.gear.Seviye() : 1; var gs = Ayar.GS;
             // 2026-12-03 inceleme (fikir 22:06 #2): altı kilit aynı ağırlıktaydı ("Sv 15" ile "Sv 25" aynı uzaklıkta). Yalnız sıradaki
             // açılış "n seviye kaldı" der (Clash/Brawl yol ekranı kalıbı), ötekiler "Sv n" kalır; olgu, baskı değil.

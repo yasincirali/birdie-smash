@@ -111,6 +111,7 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-tektik-*) KIP="-bskip tektik";; ekran/kisa-tektikb-*) KIP="-bskip tektikb";; ekran/kisa-tektikc-*) KIP="-bskip tektikc";; ekran/kisa-tektikm-*) KIP="-bskip tektikm";; esac   # 2026-12-23: bir dokunuş bir ses (EkranTuruTekTik.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-erisim-*) KIP="-bskip erisim";; esac   # 2026-12-26: ekran okuyucu ağacı (EkranTuruErisim.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-hiz-*) KIP="-bskip hiz";; esac   # 2026-12-23: hız denetimi (EkranTuruHiz.cs, docs/performans.md)
+          case "$GITHUB_REF_NAME" in ekran/kisa-hizyer-*) KIP="-bskip hizyer";; esac   # 2026-12-26: yalnız yerleşim döngüsü
           case "$GITHUB_REF_NAME" in ekran/kisa-hiz-solak-*) KIP="$KIP -bssolak";; esac   # 2026-12-24: hız turu solak oyuncuyla
           case "$GITHUB_REF_NAME" in ekran/kisa-uzakurun-*) KIP="-bskip uzakurun";; esac   # 2026-12-23: ürünlerin sade eşleri (EkranTuruPerf.cs)
             case "$GITHUB_REF_NAME" in ekran/kisa-uzak-*) KIP="-bskip uzak";; esac   # 2026-12-22: uzak model tam/sade (EkranTuruPerf.cs)

@@ -41,12 +41,20 @@ namespace BirdieSmash.Game
             if (portre == null) { av.Add(Ikon(Ikonlar.Kisi, ikonPx, KOYU)); return; }
             av.AddToClassList("avatar--portre"); var im = new Image { image = portre, scaleMode = ScaleMode.ScaleAndCrop }; im.AddToClassList("avatar-resim"); im.pickingMode = PickingMode.Ignore; av.Add(im);
         }
+        // Yazı rolleri (2026-12-26, tasarım şartnamesi): menüde yalnız 11 · 13 · 15 · 17 · 22 · 28 · 34 boyları vardır (sekme, dipnot, açıklama,
+        // gövde/düğme, başlık 2, başlık 1, büyük başlık). Çağrı yerindeki ara boylar burada en yakın üst role oturur; tek kapı burasıdır.
+        // 11'in altı (ölçeğe ters bölünmüş vitrin yazısı) ve 36'nın üstü (skor, seviye sayısı gibi gösteri sayıları) olduğu gibi kalır.
+        static float Rol(float px)
+        {
+            if (px <= 11f || px > 36f) return px;
+            return px < 14f ? 13f : px < 16f ? 15f : px < 20f ? 17f : px < 26f ? 22f : px < 31f ? 28f : 34f;
+        }
         Label Yazi(string t, float px, string cls = null)
         {
             var l = new Label(t); l.AddToClassList("yazi"); if (cls != null) l.AddToClassList(cls);
             // 2026-10-27 (duyarlı yerleşim): taban ne olursa olsun en az 11 birim (panel birimi telefonda ≥ 1 pt; Apple HIG en küçük
             // okunur boy 11 pt). Eskiden kilit rozetleri 10, "Sistem" ×0,9'da 11'lik etiketler 10 çıkıyordu.
-            l.style.fontSize = Mathf.Max(YAZI_MIN, Mathf.Round(px * K)); l.pickingMode = PickingMode.Ignore;
+            l.style.fontSize = Mathf.Max(YAZI_MIN, Mathf.Round(Rol(px) * K)); l.pickingMode = PickingMode.Ignore;
             if (SembolVar(t)) { l.AddToClassList("sembol"); if (temaFontVar) l.style.unityFontDefinition = temaFont; }
             return l;
         }
@@ -96,7 +104,7 @@ namespace BirdieSmash.Game
                 float gen = o.x * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
                 float hedef = Mathf.Min(taban, Mathf.Floor(taban * (w - 2) / gen * 2) / 2);
                 if (hedef < taban * minOran) { KelimeOlc(l, taban, .6f); return; }
-                if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
+                if (BoyDegis(hedef, simdi)) l.style.fontSize = hedef;
             });
         }
         static void KelimeOlc(Label l, float taban, float minOran)
@@ -106,8 +114,11 @@ namespace BirdieSmash.Game
             float en = 0; foreach (var k in SozcukParca(l.text)) { var o = l.MeasureTextSize(k, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); if (o.x > en) en = o.x; }
             float gen = en * taban / simdi; if (float.IsNaN(gen) || gen <= 0) return;
             float hedef = Mathf.Clamp(Mathf.Floor(taban * Mathf.Min(1, (w - 2) / gen) * 2) / 2, Mathf.Min(taban, Mathf.Max(YAZI_MIN, Mathf.Round(taban * minOran))), taban);   // 2026-10-27: küçülme de 11'in altına inmez
-            if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
+            if (BoyDegis(hedef, simdi)) l.style.fontSize = hedef;
         }
+        // Yazı ölçüsü boyla tam orantılı değil: 15'te "14,5" çıkan hedef 14,5'te "15" çıkabiliyor ve sayfa her karede yeniden yerleşiyordu
+        // (2026-12-26, r1185). Yarım puntoluk büyüme yapılmaz; küçülme ve gerçek büyüme (kap genişleyince) eskisi gibi.
+        static bool BoyDegis(float hedef, float simdi) { return hedef < simdi - .25f || hedef > simdi + .75f; }
         // Dokulu öğe (eğik plaka, gradyan): arka plan dokusu koddan, dilim değerleri USS'te (sınıf).
         static void Doku(VisualElement v, Texture2D t) { if (t != null) v.style.backgroundImage = new StyleBackground(t); }
         // Ana düğme biçimi: üst satır kalın, isteğe bağlı alt satır küçük.
@@ -312,12 +323,12 @@ namespace BirdieSmash.Game
             // büyümesi, zorluk satırı açılınca) metni Split ile bölüp ölçüyordu (her seferinde dizi + dizgiler). Genişlik, metin ve
             // çözülmüş boyut aynıysa sonuç da aynı: atla. En uzun sözcük metin değişince bir kez bulunur. Boyut değişince bir tur
             // daha koşar (eski davranıştaki doğrulama turu).
-            float sonW = -1, sonBoy = -1; string sonMetin = null, uzun = "";
+            float sonW = -1, sonBoy = -1; string sonMetin = null, uzun = ""; int degisim = 0;
             l.RegisterCallback<GeometryChangedEvent>(e =>
             {
                 float w = l.contentRect.width, simdi = l.resolvedStyle.fontSize; if (float.IsNaN(w) || w <= 1 || float.IsNaN(simdi) || simdi <= 0) return;
                 if (Mathf.Abs(w - sonW) < .5f && simdi == sonBoy && ReferenceEquals(l.text, sonMetin)) return;
-                if (!ReferenceEquals(l.text, sonMetin)) { uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz; }
+                if (!ReferenceEquals(l.text, sonMetin)) { degisim = 0; uzun = ""; foreach (var sz in SozcukParca(l.text)) if (sz.Length > uzun.Length) uzun = sz; }
                 sonW = w; sonBoy = simdi; sonMetin = l.text; if (uzun.Length < 2) return;
                 float gen = l.MeasureTextSize(uzun, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x * taban / simdi; if (gen <= 0) return;
                 float hedef = Mathf.Clamp(Mathf.Floor(taban * Mathf.Min(1, (w - 2) / gen) * 2) / 2, Mathf.Min(taban, YAZI_MIN), taban);
@@ -325,7 +336,12 @@ namespace BirdieSmash.Game
                 // oran hep 1'in az altında kalıp her GeometryChanged'de yarım punto indiriyordu (19 → 11, 16 yerleşim turu). Sözcük
                 // şimdiki boyutta zaten sığıyorsa küçültme yok; büyüme (kap genişleyince) serbest.
                 if (hedef < simdi && gen * simdi / taban <= w) return;
-                if (Mathf.Abs(hedef - simdi) > .25f) l.style.fontSize = hedef;
+                // 2026-12-26 (r1147 Koleksiyon "Kort", Dolap "Panda" kardeşlerinden küçüktü): etiketin genişliği yazının kendisiyken piksele
+                // yuvarlama yarım birim eksik bırakıyor, her turda yarım punto iniyordu. Eksik bir birimden azsa yazı küçülmez, kutu bir birim genişler.
+                float eksik = gen * simdi / taban - w; if (hedef < simdi && eksik < 1f) { l.style.minWidth = Mathf.Ceil(gen * simdi / taban) + 1; return; }
+                // Büyüyüp küçülme döngüsü (2026-12-26, r1185 Malayca Profil: duran sayfa her karede yeniden yerleşiyordu): genişliği yazıya bağlı
+                // satırda yazı büyüyünce yeri daralıyor, küçülünce açılıyor. Dört değişimden sonra yalnız küçülür, böylece durur.
+                if (Mathf.Abs(hedef - simdi) > .25f && (hedef < simdi || degisim < 4)) { degisim++; l.style.fontSize = hedef; }
             });
         }
         static void SigdirOlc(VisualElement d, Label l, float taban, float minOran)
@@ -348,8 +364,12 @@ namespace BirdieSmash.Game
             // Grup ölçüsü (2026-11-14 inceleme, fikir 02:05 #1; r168 İngilizce "Tournament" öbür üç saha adından küçüktü): satır
             // "sigdir-grup" ise her çip kendi hedefini etikete yazar, satırdaki ana yazılar hedeflerin en küçüğünü alır. Eşit
             // seçenek eşit görünür. Her çipin kendi hedefi taban boyuttan hesaplandığı için en küçük sabit kalır, döngü kurmaz.
-            if (d.parent != null && d.parent.ClassListContains("sigdir-grup") && l.ClassListContains("dugme-yazi"))
+            // Yarım puntoluk ileri geri (2026-12-27, r1285 Tayca Dolap ve ayakkabı: duran sayfa her karede yeniden yerleşiyordu): BoyDegis kuralı burada da.
+            bool grup = d.parent != null && d.parent.ClassListContains("sigdir-grup") && l.ClassListContains("dugme-yazi");
+            if (!grup && !BoyDegis(hedef, simdi)) hedef = simdi;
+            if (grup)
             {
+                if (l.userData is float && hedef > (float)l.userData && hedef <= (float)l.userData + .75f) hedef = (float)l.userData;
                 l.userData = hedef; float enK = hedef;
                 foreach (var kd in d.parent.Children()) { var kl = kd.Q<Label>(null, "dugme-yazi"); if (kl != null && kl.userData is float) enK = Mathf.Min(enK, (float)kl.userData); }
                 foreach (var kd in d.parent.Children()) { var kl = kd.Q<Label>(null, "dugme-yazi"); if (kl != null && kl != l && kl.userData is float && Mathf.Abs(kl.resolvedStyle.fontSize - enK) > .25f) kl.style.fontSize = enK; }
