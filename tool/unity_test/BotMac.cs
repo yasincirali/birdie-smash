@@ -2531,19 +2531,20 @@ static class BotMac
     //  - rakibin alçak vuruşlarında forehand payı (önce %11: HitSide işaret hatası, Match rakip koşusu);
     //  - her vuruş × taraf klibi en az bir kez görülür (ekran turu şeritleri bunları gösterir).
     // Servis duruşu (2026-12-26): servisçi çapraz kutuya, karşılayan servisçiye dönük; iki kutu ayna, solakta raket yanına göre ters; top çıkınca fileye.
+    // 2026-12-27: ölçülen açı figürün gördüğü TOPLAM (klibin kendi dönüklüğü + servisDon): sağ kutuda klip aynı yana baktığından toplam 43°'yi buluyordu.
     static void ServisDonusuDene()
     {
-        foreach (var solak in new[] { false, true }) foreach (var kim in new[] { "me", "op" })
+        foreach (var solak in new[] { false, true }) foreach (var kim in new[] { "me", "op" }) foreach (var klip in new[] { "serve_bh", "serve_flick", "serve", "serve_gec" })
         {
-            var a = new float[2];
+            var a = new float[2]; float kd = klip == "serve_bh" || klip == "serve_flick" ? VurusSecim.SERVIS_BH : VurusSecim.SERVIS_FH;
             for (int cift = 0; cift < 2; cift++)
             {
                 var M = new Match(5 + cift, new MatchOptions { easy = true, target = 11, solak = solak }); M.server = kim; M.sc[kim == "me" ? 0 : 1] = cift;
                 typeof(Match).GetMethod("SetupServe", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(M, null);
-                var o = kim == "me" ? M.me : M.op; var r = kim == "me" ? M.op : M.me; a[cift] = o.servisDon;
-                float dunya = o.servisDon * (kim == "me" ? o.el : -o.el), hedef = (M.serveBox.x0 + M.serveBox.x1) / 2 - o.x;
-                if (dunya * hedef <= 0 || Math.Abs(o.servisDon) < 12 || Math.Abs(o.servisDon) > 35) Fail("servis: " + kim + " çapraz kutuya dönük değil " + o.servisDon);
-                if (Math.Abs(r.servisDon) < 12 || Math.Abs(r.servisDon) > 45) Fail("servis: karşılayan servisçiye dönük değil " + r.servisDon);
+                var o = kim == "me" ? M.me : M.op; var r = kim == "me" ? M.op : M.me; o.svClip = klip; a[cift] = o.servisHedef; float top = o.servisDon + kd, yan = kim == "me" ? o.el : -o.el;
+                float hedef = (M.serveBox.x0 + M.serveBox.x1) / 2 - o.x, yer = (float)(Math.Atan2(hedef * yan, Math.Abs((M.serveBox.y0 + M.serveBox.y1) / 2 - o.y)) * 180 / Math.PI);
+                if (top * yer <= 0 || Math.Abs(top) < 9 || Math.Abs(top) > Math.Abs(yer) + 3) Fail("servis: " + kim + " " + klip + " çapraz kutuya dönük değil " + top + " / " + yer);
+                if (Math.Abs(r.servisDon) < 12 || Math.Abs(r.servisDon) > VurusSecim.SERVIS_DON_MAX) Fail("servis: karşılayan servisçiye dönük değil " + r.servisDon);
                 for (int i = 0; i < 40; i++) M.Update(1 / 60f);
                 if (M.s == null && Math.Abs(o.donus - o.servisDon) > 3) Fail("servis: gövde dönmedi " + o.donus + "/" + o.servisDon);
             }
