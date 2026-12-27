@@ -152,19 +152,32 @@ namespace BirdieSmash.Game
             Ayar.ilerleme = eski; ui.Kirlet(); ui.KariyerTurSec(-1); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
         }
 
-        // Karakter odası: Soyunma › Karakter (vitrin figürü + seçenekler), oyuncunun kendi kaydıyla; Kedi tipi (yoksa afro saç) denemesi vitrinde
-        // (alınmamış öğe kayda yazılmaz).
+        // Karakter odası (2026-12-27, yasin: "karakterimiz falan da değişmişti onu da yeni modelle çek"): bugünkü varsayılan karakter
+        // (atlet beden, Sprint saç) oyunda satılan bir kıyafetle giyinmiş, Dolap › Forma sayfasında. Eşyalar geçici olarak sahip olunmuş
+        // ve takılı sayılır (deneme değil: "Deneme" rozeti çıkmaz); oyuncu ilerlemiş (Sv 27), seçenekler kilitsiz görünür. Kıyafet hep
+        // oyunda olan eşyalardan: Tüy Tacı (Court Pop), raket çantası ve ter havlusu (Kort seti), yüksek bilekli ayakkabı görünüşü.
+        // Kayıt, sahiplik, Tüy ve XP sahne bitince eski hâline döner. Önceki hâl (2026-11-15): Beden sayfasında Güçlü tipi denemesi.
+        static readonly string[,] MG_KIYAFET = { { Kozmetik.TIP, "atlet" }, { Kozmetik.SAC, "sprint" }, { Kozmetik.SAPKA, "cp_tuytaci" },
+            { Kozmetik.SIRT, "raket_canta" }, { Kozmetik.BEL, "havlu" }, { Kozmetik.AYAK, "yuksek_bilek" } };
         IEnumerator MgKarakter(string ad)
         {
             var ui = root.ui; if (ui == null) yield break;
+            var g = Ayar.gear; var acik0 = new System.Collections.Generic.HashSet<string>(g.eko.acik); int xp0 = g.eko.xp; var p0 = Ayar.ilerleme;
+            var koz0 = new System.Collections.Generic.Dictionary<string, string>(Ayar.KOZ);
+            Ayar.ilerleme = IleriOyuncu(); g.eko.xp = 300; for (int L = 1; L < 27; L++) g.eko.xp += Gear.SvEsik(L);
+            for (int i = 0; i < MG_KIYAFET.GetLength(0); i++)
+            {
+                string kat = MG_KIYAFET[i, 0], id = MG_KIYAFET[i, 1];
+                if (kat != Kozmetik.TIP && Kozmetik.Bul(kat, id) == null) { rap.AppendLine("magaza " + ad + " · eşya yok: " + kat + ":" + id); continue; }
+                g.eko.acik.Add(kat + ":" + id); Ayar.KOZ[kat] = id;
+            }
+            root.GorunumDegisti(); ui.Kirlet();
             ui.SekmeAc(Sekme.Soyunma); ui.SoyunmaSegment(UiKok.SEG_KARAKTER); yield return Bekle(30);
-            // 2026-11-15 inceleme #6: en ayırt edici yeni içerik (hayvan/robot tipleri) mağazada görünmüyordu. Tip seçilebilen modelde
-            // Beden sayfası açılır ve Kedi denenir (kart ızgarası insan/hayvan/robot çeşitliliğini de gösterir); başlık metni aynı kalır.
-            if (Ayar.VaryantGorunur) { ui.KategoriGec(UiKok.KAR_TIP); yield return Bekle(10); ui.KarakterDene(Kozmetik.TIP, "guclu"); }
-            else ui.KarakterDene(Kozmetik.SAC, "afro");
-            yield return Bekle(40); yield return Cek(ad);
+            ui.KategoriGec(UiKok.KAR_KIYAFET); yield return Bekle(40); yield return Cek(ad);
             int n; rap.AppendLine("magaza " + ad + " · " + ui.TasmaDenetimi(ad, out n));
             ui.SoyunmaSegment(0); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+            g.eko.acik.Clear(); foreach (var x in acik0) g.eko.acik.Add(x); g.eko.xp = xp0; Ayar.ilerleme = p0;
+            foreach (var kv in koz0) Ayar.KOZ[kv.Key] = kv.Value; root.GorunumDegisti(); ui.Kirlet();
         }
     }
 }
