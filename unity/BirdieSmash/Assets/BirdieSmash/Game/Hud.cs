@@ -1258,8 +1258,8 @@ namespace BirdieSmash.Game
             }
             float t = DersSaat - vkT; if (t > 3.5f) return;
             float a = Ayar.reduce ? 1 : Mathf.Clamp01(Mathf.Min(t / .15f, (3.5f - t) / .4f));
-            float w = rx - lx, iw = w - 32 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var s2 = Sigdir(Stil(left, Mathf.RoundToInt(13 * fu)), vk2, iw);
-            float h1 = s1.CalcSize(Ic(vk1)).y, h2 = s2.CalcSize(Ic(vk2)).y, h = h1 + h2 + 16 * u; var r = new Rect(lx, alt - h, w, h);
+            float w = rx - lx, iw = w - 32 * u; var s1 = Glif(Sigdir(leftB, vk1, iw), vk1); var s2 = Sigdir(Stil(left, Mathf.RoundToInt(13 * fu)), vk2, iw - 4 * u);   // pay: tam sınırda ölçü sığıyor deyip çizerken son sözcük ("km/h") alta düşüyordu (r1300)
+            float h1 = s1.CalcSize(Ic(vk1)).y, h2 = s2.CalcHeight(Ic(vk2), iw), h = h1 + h2 + 16 * u; var r = new Rect(lx, alt - h, w, h);
             DersYuzey(); Boya(r, dersKutu, new Color(1, 1, 1, a));   // 2026-12-27: üstteki kartla aynı yüzey; durum ✓/✗ ve renkte
             SimgeliYaz(new Rect(r.x + 16 * u, r.y + 8 * u, iw, h1), vk1, Sigdir(leftB, vk1, iw), o.hedef ? new Color(.788f, .933f, .294f, a) : new Color(.976f, .824f, .447f, a));   // ✓/✗ çizilmiş simge (2026-12-19)
             GUI.color = new Color(.839f, .886f, 1, a); GUI.Label(new Rect(r.x + 16 * u, r.y + 8 * u + h1, iw, h2), vk2, s2); GUI.color = Color.white;

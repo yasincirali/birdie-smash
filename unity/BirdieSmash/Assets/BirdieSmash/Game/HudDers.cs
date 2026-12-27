@@ -195,7 +195,7 @@ namespace BirdieSmash.Game
         // Kartın tarif satırı 15 (açıklama rolü). Tek kelime alt satıra düşecekse 14'te tek satırda kalır; ona da sığmayan 15'te sarar.
         GUIStyle KartYazi(string t, float w)
         {
-            var b15 = Stil(left, Mathf.RoundToInt(15 * fu)); if (b15.CalcSize(Ic(t)).x > w) { var b14 = Stil(left, Mathf.RoundToInt(14 * fu)); if (b14.CalcSize(Ic(t)).x <= w) return SarStil(b14, TextAnchor.UpperLeft); }
+            var b15 = Stil(left, Mathf.RoundToInt(15 * fu)); if (b15.CalcSize(Ic(t)).x > w - 4 * u) { var b14 = Stil(left, Mathf.RoundToInt(14 * fu)); if (b14.CalcSize(Ic(t)).x <= w - 4 * u) return SarStil(b14, TextAnchor.UpperLeft); }
             return SarStil(b15, TextAnchor.UpperLeft);
         }
         // Kart içi yuvarlak düğme: görünen disk 30 birim, dokunma alanı BH (≥ 44 pt).
