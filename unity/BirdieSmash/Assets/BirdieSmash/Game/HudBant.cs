@@ -82,7 +82,14 @@ namespace BirdieSmash.Game
                 var gm = GUI.matrix; GUI.matrix = Matrix4x4.Translate(new Vector3(0, H * 3, 0)) * gm; BantCiz(M, won, 9, 1); GUI.matrix = gm; if (won) BaslikIsit(BuyukO(root.SonBaslik(true)));
             }
             bantV = t - t0; if (bantV < 0) { bantAcik = false; return; }
-            bantAcik = true; BantCiz(M, won, bantV, 1);
+            bantAcik = true; BantCiz(M, won, bantV, 1); if (root.DansGecAcik) DansGecYaz();
+        }
+        // 2026-12-01 (yasin: "kaybeden geçebilmeli 1 2 sn sonra"): online maç sonunda rakibin dansı izlenirken, 1,5 sn sonra. Bandın etiketinin üstünde,
+        // koşu ipucuyla aynı kutu; dokunma alanı tüm ekran.
+        void DansGecYaz()
+        {
+            string gp = L.T("Geçmek için dokun"); var gst = Sigdir(Stil(small, Mathf.RoundToInt(12 * fu), FontStyle.Bold), gp, rx - lx); var gsz = gst.CalcSize(Ic(gp)); float gw = Mathf.Min(rx - lx, gsz.x + 20 * u), y = bTop - 40 * bS - gsz.y - 16 * u; if (hudKutu == null) HudKutular();
+            Boya(new Rect((lx + rx - gw) / 2, y, gw, gsz.y + 8 * u), hudKutu, Color.white); Shadowed(new Rect(lx, y + 3 * u, rx - lx, gsz.y + 2 * u), gp, gst, Color.white);
         }
         bool bantSayi;
         void BantCiz(Match M, bool won, float v, float al)
@@ -186,17 +193,18 @@ namespace BirdieSmash.Game
             var g = new GameObject(ad); g.transform.SetParent(bslKok.transform, false); var r = g.AddComponent<MeshRenderer>(); var t = g.AddComponent<TextMesh>(); BaslikCizer(r, m);
             t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.characterSize = 1; t.richText = false; return t;
         }
+        string bslMetin; Font bslF; int bslPx = -1;
+        bool BaslikSigar(string bs, int px, float w) { var st = Sigdir(Stil(aBas, px), bs, w); return st.font != null && st.CalcSize(Ic(bs)).x <= w + 1; }
         void BaslikYaz(string bs, Font f, int px)
         {
-            foreach (var t in new[] { bslYaz, bslGolge }) { if (t.font != f) t.font = f; if (t.fontSize != px) t.fontSize = px; if (t.text != bs) t.text = bs; }
+            if (bslMetin != bs || bslF != f || bslPx != px) { bslMetin = bs; bslF = f; bslPx = px; bslYaz.font = bslGolge.font = f; bslYaz.fontSize = bslGolge.fontSize = px; bslYaz.text = bslGolge.text = bs; }
             if (bslMat.mainTexture != f.material.mainTexture) bslMat.mainTexture = bslGolMat.mainTexture = f.material.mainTexture;
         }
         // Kart gelmeden harfler son boylarında hazırlanır (kartın açıldığı karede yazı tipi atlası dolmasın).
         void BaslikIsit(string bs) { if (!BaslikVar() || string.IsNullOrEmpty(bs)) return; float w = Mathf.Min(rx - lx, 420 * bS); var st = Sigdir(Stil(bSek, Mathf.RoundToInt(56 * bStK)), bs, w); st.font.RequestCharactersInTexture(bs, st.fontSize); BaslikYaz(bs, st.font, st.fontSize); }
         // Over'dan (Repaint): başlığın ekrandaki yeri. Sahneye GameRoot kamerayı kurduktan sonra yerleşir; aynı karede çizilir, kayma olmaz.
-        bool BaslikSahne(string bs, GUIStyle st, Rect r, Color c, float a, float dy, float s, float w)
+        bool BaslikSahne(string bs, GUIStyle st, Rect r, Color c, float a, float dy, float s)
         {
-            if (!BaslikVar() || st.font == null || st.CalcSize(Ic(bs)).x > w + 1) { bslAcik = false; return false; }
             if (Event.current.type == EventType.Repaint) { BaslikYaz(bs, st.font, st.fontSize); bslYer = new Vector2(r.center.x, r.center.y + dy); bslRenk = c; bslA = a; bslS = s; bslAcik = overHazir; } return true;
         }
         public void BaslikYerlestir(Camera cam, Vector3 oyuncu)

@@ -157,7 +157,7 @@ namespace BirdieSmash.Game
         int erSonIm;
         void ErisimSonuc(Hud hd)
         {
-            var l = hd.SonucOku; int im = 23; foreach (var o in l) unchecked { im = im * 31 + o.ad.GetHashCode() + (o.dugme ? 7 : 0); im = im * 31 + Mathf.RoundToInt(o.yer.y / 4); } if (im == 0) im = 1; if (im == erSonIm && AssistiveSupport.activeHierarchy == erAgac) return;
+            var l = hd.SonucOku; int im = 23; foreach (var o in l) unchecked { im = im * 31 + o.ad.GetHashCode() + (o.dugme ? 7 : 0); im = im * 31 + Mathf.RoundToInt(o.yer.y / 4); } if (im == 0) im = 1; if (erAgac != null && im == erSonIm && AssistiveSupport.activeHierarchy == erAgac) return;
             bool ilk = erSonIm == 0; erSonIm = im; var h = new AccessibilityHierarchy(); erDugum.Clear(); erOdak = null; erSayfa = null; AccessibilityNode bas = null;
             foreach (var o in l)
             {
@@ -178,7 +178,7 @@ namespace BirdieSmash.Game
             n.frameGetter = () => new Rect(0, 0, Screen.width, Screen.height);
             erAgac = h; erMac = true; h.RefreshNodeFrames(); AssistiveSupport.activeHierarchy = h; AssistiveSupport.notificationDispatcher.SendScreenChanged(n);
         }
-        void ErisimSil() { if (AssistiveSupport.activeHierarchy == erAgac) AssistiveSupport.activeHierarchy = null; erAgac = null; erImza = 0; erMac = false; erDugum.Clear(); erOdak = null; erSayfa = null; }
+        void ErisimSil() { erSonIm = 0; if (AssistiveSupport.activeHierarchy == erAgac) AssistiveSupport.activeHierarchy = null; erAgac = null; erImza = 0; erMac = false; erDugum.Clear(); erOdak = null; erSayfa = null; }
 #else
         public int ErisimDugumSay { get { return 0; } }
         void ErisimAdim(bool menu) { }
