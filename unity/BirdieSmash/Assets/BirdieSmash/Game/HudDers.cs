@@ -188,7 +188,7 @@ namespace BirdieSmash.Game
             }
             bool goster = drilVar && a != null && a.dril != null, rekor = a != null && a.dril == Sonsuz.Tanim && GameRoot.SonsuzRekor > 0 && o.isabet > GameRoot.SonsuzRekor; if (a != null) OgrYazi(o, a);
             string t = goster ? L.T("Böyle kaydır, sonra sen dene") : a == null || a.bilgi != null ? L.T("Antrenman") : a.dril == Sonsuz.SerbestTanim ? L.T(a.bas) : ogrSayac; var yr = new Rect(x + 14 * u, top + p, w - tw - 24 * u, BH - 2 * p);
-            GUI.color = goster ? DERS_GOK : rekor ? DERS_LIMON : Color.white; Etk(yr, t, Sigdir(st, t, yr.width)); GUI.color = Color.white;
+            GUI.color = goster ? DERS_GOK : rekor ? DERS_LIMON : Color.white; Etk(yr, t, SigdirSar(st, t, yr.width)); GUI.color = Color.white;   // uzun dilde (ms, 320) iki satır, kesilmez
         }
         // Büyük vuruş halkası gösterimde yok: el, top ve raket açık görünsün. Derste yalnız "Maçtaki gibi", görevde gösterim bitince.
         public static bool VurusHalkasi(Match M) { return M.ogr == null || (M.DersV != null ? M.ogr.asama == 2 : !M.ogr.dur); }
