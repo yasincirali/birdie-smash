@@ -758,7 +758,7 @@ namespace BirdieSmash.Game
             if (!ogr && root.ekran == Ekran.Oyun) y = UstaKart(M, y);   // görev sonuç ekranında kart kalkar (Over üstüne binmesin)
             if (!ogr && root.ekran == Ekran.Oyun && M.mola) y = MolaKart(M, y);   // 2026-12-17 maç ortası mola (Core/Mola)
             if (!ogr && root.ekran == Ekran.Oyun) { KritikSerit(M); if (!root.paused) KocCiz(M); }   // koç: yeni oyuncunun ilk maçları (HudDers.cs)
-            shzRect = Rect.zero; if (root.ekran == Ekran.Oyun && !(M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim)) SmacHizi(M, y);   // ölçüm kartlı antrenmanda hız kartta yazıyor
+            shzRect = Rect.zero; if (root.ekran == Ekran.Oyun && !ders && !(M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim)) SmacHizi(M, y);   // ölçüm kartlı antrenmanda hız kartta yazıyor; derste kart ve hız rayı söyler (2026-12-27)
             // smaç gücü çubuğu
             {
                 bool dol = M.energy >= 1; string lab = L.T(dol ? "Smaç hazır" : "Smaç gücü"); var ls = Stil(leftB, Mathf.RoundToInt(14 * fu));   // 2026-11-07 (AD5): 12 → 14; oyunun ana arcade göstergesi en sönük öğeydi
