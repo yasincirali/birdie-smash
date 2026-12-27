@@ -216,6 +216,13 @@ namespace BirdieSmash.Game
                 if (Ikonlar.HazirlaMs >= 0f) c.Add(Yazi(L.T("Simgeler: {0} ms", Mathf.RoundToInt(Ikonlar.HazirlaMs)), 12, "soluk"));
                 { var ky = KurEnYavas(); if (ky != null) c.Add(Yazi(L.T("En yavaş kurulum: {0}", ky), 12, "soluk")); }   // 2026-12-02 (fikir 12:06 #5)
             }
+            // Kontrol denemesi (2026-12-27, Ayar.denemeGec notu): yalnız deneyen görür, çeviriye girmez. Bir okuma açıksa kare sayacı
+            // kapatılsa da görünür ki açık kaldığı unutulmasın. Değişince sıradaki kaydırmadan itibaren geçerli.
+            if (Ayar.fps || Ayar.denemeGec)
+            {
+                c.Add(GrupK3("Kontrol denemesi"));
+                c.Add(ListeGrup(AnahtarSatir("Geç okuma", Ayar.denemeGec, () => { Ayar.denemeGec = !Ayar.denemeGec; Ayar.DenemeYaz(); }, "Vuruş, parmağın hareketi biraz daha görülünce olur")));
+            }
             if (Ayar.fps && Cokme.Son != null)
             {
                 string ilk = Cokme.Son.Length > 160 ? Cokme.Son.Substring(0, 160) + "…" : Cokme.Son;

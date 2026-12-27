@@ -105,6 +105,11 @@ namespace BirdieSmash.Game
         public static int hizDurum = 0;
         public static readonly System.Collections.Generic.List<float> hizPasif = new System.Collections.Generic.List<float>();
         public static bool HizTopla => hizOlcek <= 0 && hizDurum != 3 && antrenman;
+        // Kontrol denemesi (2026-12-27, yasin "İlk üçünü hazırla"): üç okuma ayrı ayrı açılır, hepsi kapalı gelir; kapalıyken oyun birebir
+        // eskidir. Ayarlar'ın gizli Tanı bölümünden (başlığa 5 dokunuş). Anahtar tuytop_deneme: açık olanların harfleri (g geç okuma).
+        public static bool denemeGec;
+        public static void DenemeYaz() { PlayerPrefs.SetString("tuytop_deneme", denemeGec ? "g" : ""); PlayerPrefs.Save(); DenemeUygula(); }
+        public static void DenemeUygula() { GecOku.Acik = denemeGec; }
         public static float SeyirciK { get { return seyirci <= 0 ? 0 : seyirci == 1 ? .4f : 1; } }
         public static bool reduce, reduceSecim, reduceSistem, ses = true, muzik = true, muzikAz, titresim = true, kariyerModu, antrenman, sampiyon, fps, kosIpucu;
         public static int target = 5, kariyer, bestRally, wins, gorev, puan; public static int devirSayisi = -1;
@@ -311,6 +316,7 @@ namespace BirdieSmash.Game
             kamera = Str("tuytop_kamera", "yayin"); if (System.Array.IndexOf(GameRoot.KAMERA_SIRA, kamera) < 0) kamera = "yayin";
             reduceSecim = EskiInt("tuytop_reduce", 0) == 1; ses = EskiInt("tuytop_ses", 1) == 1; muzik = EskiInt("tuytop_muzik", 1) == 1; muzikAz = PlayerPrefs.GetInt("tuytop_muzik_az", 0) == 1; titresim = EskiInt("tuytop_titresim", 1) == 1; seyirci = Mathf.Clamp(EskiInt("tuytop_seyirci", 2), 0, 2); dugmeSes = Mathf.Clamp(EskiInt("tuytop_dugme_ses", 0), 0, 5); SistemOku();
             kaydirma = Mathf.Clamp(EskiInt("tuytop_kaydirma", 1), 0, 2);
+            { string dn = Str("tuytop_deneme", ""); denemeGec = dn.IndexOf('g') >= 0; DenemeUygula(); }
             float hk; hizOlcek = float.TryParse(Str("tuytop_hiz_olcek", "0"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hk) && hk >= HizOlcek.EN_AZ_K && hk <= HizOlcek.EN_COK_K ? hk : 0;
             hizDurum = Mathf.Clamp(EskiInt("tuytop_hiz_durum", hizOlcek > 0 ? 1 : 0), 0, 3); if (hizOlcek > 0 && (hizDurum == 0 || hizDurum == 3)) hizDurum = 1;
             hizPasif.Clear(); foreach (var ps in Str("tuytop_hiz_pasif", "").Split(',')) { float pv; if (float.TryParse(ps, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pv) && pv > 0 && hizPasif.Count < HizOlcek.PASIF_TAVAN) hizPasif.Add(pv); }

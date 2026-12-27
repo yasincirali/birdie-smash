@@ -216,6 +216,7 @@ namespace BirdieSmash.Core
                 sw.curved = da > .8 && Hyp(xs[m - 1] - xs[h], ys[m - 1] - ys[h]) > 25 || Aldatma.Kavis(z.x, z.y, 0, n) != 0;
             }
             Aldatma.JestOku(xs, ys, ts, m, z.x[0], z.y[0], z.t[0], ref sw);
+            if (GecOku.Acik) { int yon; GecOku.Kiris(xs, ys, ts, m, out sw.dx, out sw.dy, out sw.speed); sw.curved = GecOku.Kavisli(z.x, z.y, z.t, n, out yon); GecOku.Jest(z.x, z.y, z.t, n, ref sw); }   // geç okuma (Core/Okuma): GameRoot.OkuVec
             if (sw.dy < -1) { sw.kortVar = true; sw.kortR = kortR; }
             return sw;
         }
