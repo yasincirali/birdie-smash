@@ -31,7 +31,8 @@ namespace BirdieSmash.Core
         // geriye). Match.AyakIsi yazar, PlayerView uygular; kural okumaz. donSektor: 0 öne, 1 sağ/geri-sağ, −1 sol/geri-sol.
         // donusAyak: leğen ve bacakların yaw'ı (ayak işi klibi bu çerçevede seçilir); hazırlıkta gövde fileye dönerken bacaklar
         // gidişte kalır, fark (en çok DON_KALCA) PlayerView'da leğene verilip omurgada geri alınır.
-        public float donus, donusAyak; public int donSektor;
+        public float donus, donusAyak, servisHedef; public bool servisKarsila; public int donSektor;   // servisHedef: serviste bakılacak yer (servisçide çapraz kutu, karşılayanda servisçi; °, + = raket tarafı; Match.ServisDonusu)
+        public float servisDon { get { return VurusSecim.ServisDon(servisHedef, servisKarsila ? null : svClip); } }   // figürün döneceği açı: klibin kendi dönüklüğü düşülür
         // Raket eli (2026-12-24, yasin: "raket elini seçebilmeli sağlak mı solak mı"): 1 sağlak, −1 solak. Yan hesaplar (forehand/
         // backhand tarafı, round-the-head, gövde dönüşü, yan adım) raket tarafına göredir: Match.YanK. Klip adları raket tarafından
         // okunur (chasse_r = raket tarafına), PlayerView solakta pozu aynalar. Erişim, hız, süre ve isabet iki elde aynıdır.
@@ -126,6 +127,8 @@ namespace BirdieSmash.Core
         public GearStats gs;   // ekipman çarpanları (Gear.Hesap); null = nötr (bot testleri, eski imza)
         // 2026-10-26: Günün maçı değiştiricisi (Core/Gunluk; null = yok) ve antrenman görevi (Core/Dril; ogr ile birlikte).
         public string degistirici; public DrilTanim dril;
+        // 2026-12-26 ders (Core/Rehber, Core/Ders): oynanacak adımlar (null = ilk açılış), bölüm kimliği, dongu = Nasıl oynanır sahnesi (hep gösterir).
+        public string[] ders; public string dersBolum; public bool dersDongu;
         // 2026-11-07 online (Core/Uzak.cs): uzak = rakip karşı telefondan gelir; uzakServis = ilk servis kimde ("me"/"op").
         public bool uzak; public string uzakServis;
         public int yardim;   // 2026-10-29: Ilerleme.Yardim kademesi (0 = yok); Usta yolu ve antrenmanda uygulanmaz
@@ -212,7 +215,6 @@ namespace BirdieSmash.Core
         public static readonly Dictionary<string, float> SALINIM = new Dictionary<string, float> {
             {"jump",.28f},{"smash",.16f},{"rth",.16f},{"clear",.16f},{"drop",.16f},{"bh_over",.13f},{"bh_drop",.13f},{"bh_arka_clear",.15f},{"bh_arka_smash",.14f},{"bh_arka_drop",.16f}};
         public const float SALINIM_JUMP = .28f, SALINIM_V = .1f;
-        const float GOVDE_X = .25f;   // m: temas noktasının oyuncu ekseninden yatay uzaklığı (gövde bloğu)
         public static bool HasClip(string c) { return CLIP_N.ContainsKey(c); }
         public const float JUMP_HIZ = 1f / .53f;   // sıçrama 0,53 sn: kalkıştan 0,28 sn sonra tepe
         // Ayak işi adım boyu (fb1b245): m / döngü; chassé ~0,7 m taşır, eskiden hepsi 1,5 m'de bir dönüp ayak kayıyordu.
@@ -250,7 +252,7 @@ namespace BirdieSmash.Core
             yarimAcik = o.ogr && o.dril != null && o.dril.olcu == Sonsuz.ID && Sonsuz.yarim;   // Sonsuz ralli yarım saha (maç başında sabitlenir)
             if (!o.ogr) gorevler = GorevSec();
             me.x = Court.MID; me.y = Court.L - 2.2f; op.x = Court.MID; op.y = 2.2f;
-            if (o.ogr) OgrKur(o.ogrKisa);
+            dersListe = o.ders; dersBolum = o.dersBolum; dersDongu = o.dersDongu; if (o.ogr) OgrKur(o.ogrKisa);
             if (!o.ogr) DegistiriciKur(o.degistirici);
             UstaGucu(); YardimUygula(o.yardim); ZorlukRakip(o.rakipK);
             // Online'da eşit güç (yasin kararı 2026-11-07, karar kartı "Dereceli online maçta ekipman gücü sayılsın mı?" →
@@ -354,10 +356,12 @@ namespace BirdieSmash.Core
             if (ogr != null) op.svTur = "yuksek";
             op.svClip = SERVIS[op.svTur].klip; me.svClip = "serve_bh";
             if (IlkSayi && ogr == null) serveMsg = "Rakip: " + RakipAd(true);
+            if (DersV != null) DersTopBasi();
             if (Dril != null) { DrilTopBasi(); if (sv == "op") wait = Dril.olcu == Sonsuz.ID ? .25f : .9f; }
             // Karşılıklı Sonsuz ralli: oyuncu ve antrenör ışınlanmaz; antrenör balıklamadan kalkar (.6 sn, dive .67 sn'de söner,
             // sayı arası .2 ile toplam ~.8) ve elindeki toplardan yenisini bulunduğu yerden besler.
             if (koru) { me.x = kmx; me.y = kmy; op.x = kox; op.y = Math.Min(koy, Court.NET - .9f); if (sv == "op") wait = .6f; }   // sonsuz ralli: antrenör durmadan besler (13:40 inceleme: .45 → .25)   // görev: antrenör yerini alır, top elle gelir
+            ServisDonusu(sv, rb, sb);
             Emit(Ev.Serve, sv);
         }
 
@@ -525,7 +529,7 @@ namespace BirdieSmash.Core
             bool solOn = !I.overhead && topOn < BH_ON_Y && sol, asiri = I.overhead && oyOn < BH_ONDE && topOn - oyOn > BH_ASIRI && sol;
             I.side = I.el != null ? (I.el == "back" ? bh : fh) : ((solOn || asiri) && dB <= dF + BH_PAY && dB <= spd * tt) || (dF > spd * tt && dB < dF - .3f) ? bh : fh;
             // Baş üstünde backhand tarafı: topun arkasına geçecek vakit yoksa (RTH_GERI daha koşu) geç kalınmıştır, sırt fileye backhand.
-            I.gec = I.overhead && I.side == bh && !(I.z > RTH_Z && HasClip("rth") && dB + RTH_GERI <= spd * tt);
+            I.gec = I.overhead && I.side == bh && dersEl != null && who == "me" ? DersV != null && DersV.bh : I.overhead && I.side == bh && !(I.z > RTH_Z && HasClip("rth") && dB + RTH_GERI <= spd * tt);
             return I.side;
         }
 
@@ -560,11 +564,11 @@ namespace BirdieSmash.Core
             string vk = s.vurus == "block" || from == "op" && type == "drop" && SmacaKarsi(onceki) ? "block" : type;
             string c = isServe ? (h.svClip ?? "serve") : h.shot == "lunge" ? "lunge" : h.shot == "over" ? (type == "jump" || h.jump > 0 ? "jump" : type == "smash" ? "smash" : type == "drop" && HasClip("drop") ? "drop" : "clear") : h.shot == "drive" ? "drive" : h.shot == "kill" ? "kill" : vk == "block" ? "block" : type == "drop" && HasClip("net") ? "net" : "low";
             h.clip = RthKlip(ClipHand(c, h.hand, h, h.prepClip), h, from, hx, hy, hz);
-            // 2026-11-20 teknik vuruş klipleri (yalnız görünüş; uçuş ve sayı aynı): gövdeye gelen smacın bloğu gövdenin önünde.
+            // 2026-12-26: gösterilen vuruş topun gövdeye göre yerinden (Core/VurusSecim); hız ve etiket h.hand'de, değişmez.
+            if (!isServe) h.clip = GosterKlip(c, h.clip, h.shot, h, (hx - h.x) * YanK(h, from), Arkada(h, from, hy), hz, onceki, h.prepA > .5f ? h.prepClip : null);
             // 2026-12-20 (Core/FileVurus): file vuruşunun klibi artık vuruşun kendisinden (düz / spin / çapraz). Eskiden fileye 1 m'den
             // yakın her forehand net vuruşu spin klibiyle oynuyordu, spinsiz düz file hiç görünmüyordu.
             if (s.fileTur != null) h.clip = FileKlip(h.clip, s.fileTur, s.spinYon * h.el);   // spinYon dünyada; klip raket tarafına göre
-            else if (h.clip == "block" && Math.Abs(hx - h.x) < GOVDE_X) h.clip = "block_govde";
             // Takip vuruşa göre (fb1b245, denetim #5/#16): smaç/clear 300 ms, drop 200, drive 180, file öldürme 150,
             // net vuruşu 120, blok 100, lift 250; hamle toparlanması 300 ms. Eskiden hepsi 250 ms'ydi.
             h.swHiz = 1 / (isServe ? .25f : h.shot == "lunge" ? .3f : vk == "block" ? .1f : h.shot == "over" ? (type == "drop" ? .2f : .3f) : h.shot == "drive" ? .18f : h.shot == "kill" ? .15f : type == "drop" ? .12f : .25f);
@@ -658,7 +662,7 @@ namespace BirdieSmash.Core
             // Aynı topa yeniden plan (split step): el kararı korunur. Bölge kuralı oyuncunun yerine bakar; split'ten sonra yeniden
             // karar verince hazırlık backhand'de başlayıp temasta forehand'e (ya da tersi) sıçrıyordu (2026-12-14, BotMac temasEl).
             string oncekiEl = icpt != null && icpt.who == recv && !float.IsNaN(icpt.side) ? (icpt.side * YanK(recv == "me" ? me : op, recv) < 0 ? "back" : "fore") : null;
-            icpt = pick == null ? null : new Intercept { t = pick.t, x = pick.x, y = pick.y, z = pick.z, who = recv, overhead = overhead, kill = kill, lunge = lunge, el = oncekiEl };
+            icpt = pick == null ? null : new Intercept { t = pick.t, x = pick.x, y = pick.y, z = pick.z, who = recv, overhead = overhead, kill = kill, lunge = lunge, el = oncekiEl ?? (recv == "me" ? dersEl : null) };   // dersEl: backhand dersinde antrenör topu öbür yana atar (Core/Ders)
             // Baskı payı = topun yolundaki EN rahat noktanın payı (vuruş anı − gereken an). Seçilen nokta çoğu kez "yetişilen ilk
             // nokta"dır, payı tanımı gereği ~0; rahatlığı o değil yolun en iyi noktası söyler.
             float enRahat = -9; foreach (var p in cands) enRahat = Math.Max(enRahat, p.t - need(p, lunge ? 2.1f * GS.uzanma * GS.erisim : 1.15f));
@@ -677,7 +681,7 @@ namespace BirdieSmash.Core
                 if (blokla && !icpt.leave) { icpt.imza = "duvarblok"; icpt.imzaBasladi = true; icpt.opType = "drop"; }
                 else ImzaPlanla(t0, cands, need);
                 if (!blokla) RakipHilePlanla(t0);   // Tur 3+ rakibin aldatıcı vuruşu (Core/Aldatma; imzalı topta denemez)
-                if (Dril != null && !SonsuzKarsi) icpt.leave = true;   // görev: antrenör geri oynamaz, her top tek vuruş (Sonsuz ralli hariç: karşılıklı, Core/Dril)
+                if ((Dril != null || DersV != null) && !SonsuzKarsi) icpt.leave = true;   // görev: antrenör geri oynamaz, her top tek vuruş (Sonsuz ralli hariç: karşılıklı, Core/Dril)
             }
         }
 
@@ -838,7 +842,7 @@ namespace BirdieSmash.Core
             if (q == "perfect")
             {
                 perfects++; pstreak++; Emit(Ev.Perfect, "me", type, hx, hy, hz, pstreak); energy = Math.Min(1, energy + .34f * GS.enerji * GS.sicrama); enerjiTaban = Math.Min(1, enerjiTaban + .34f); if (!reduce) freeze = Math.Max(freeze, .06f);
-                if (pstreak == GS.akis && !flow) { flow = true; Say(null, "flow", Court.MID, Court.NET, 2, "AKIŞ", 3); Emit(Ev.Flow, "me"); }
+                if (pstreak == GS.akis && !flow && DersV == null) { flow = true; Say(null, "flow", Court.MID, Court.NET, 2, "AKIŞ", 3); Emit(Ev.Flow, "me"); }
                 // Smaç hızı (2026-11-07 inceleme, fikir 02:06 #3): mükemmel smaç etiketi çıkış hızını da söyler ("SMAÇ! · 187 km/s").
                 // Yeni yazı yok, var olan etikete ek; birim Dril ile aynı (v0 m/s × 3,6). Raket gücü, sıçrama ve tepeden vuruş sayıya yansır.
                 // 2026-12-19: hız eki kalktı; her smacın hızını artık HUD'un smaç hızı kartı gösterir (Hud.SmacHizi, gelişim belgesi #9),
@@ -896,6 +900,7 @@ namespace BirdieSmash.Core
             if (HD != null) HileSonra(HD);
             if (!sw.tap && OgrA() != null && OgrA().servis == null) OgrHiz(OgrIstenen(OgrA()), sw.speed);   // ham hız: kişiye göre eşik ölçümü (HizOlcek)
             if (!sw.tap && ogr == null && hamHiz != null && hamHiz.Count < HizOlcek.PASIF_TAVAN) hamHiz.Add(sw.speed);   // 2026-12-14 (B4): ders atlandıysa ya da ölçüm sonuç vermediyse maç içi ham hız (HizOlcek.Pasif)
+            if (DersV != null) DersOlay(type, null, slice, PL.over, swN.speed, bh, PL.rth, sw.tap, sw.bekle);
             OgrOlay(type, null, slice, PL.over, swN.speed);
             return true;
         }
@@ -944,7 +949,7 @@ namespace BirdieSmash.Core
             float cx = (serveBox.x0 + serveBox.x1) / 2, r = Clamp(dx / Math.Max(50, Math.Abs(dy)), -1.3f, 1.3f);
             float sn = speed / hizK; string tur = ServisTuru(dx, dy, sn); float d = tur == "kisa" ? Court.SSL + .45f : tur == "flick" ? 6.0f : 6.2f;
             OgrHiz(OgrA() != null ? OgrA().servis : null, speed);
-            ServisAt("me", tur, cx + r * 1.5f, Court.NET - d); OgrOlay(null, tur, false, false, sn); otoServis = 0; return true;
+            ServisAt("me", tur, cx + r * 1.5f, Court.NET - d); if (DersV != null) DersOlay(null, tur, false, false, sn, false, false, false, 0); OgrOlay(null, tur, false, false, sn); otoServis = 0; return true;
         }
 
         // Usta modu: dokunulan kort noktasına koş.
@@ -1094,6 +1099,7 @@ namespace BirdieSmash.Core
 
         void OpServe()
         {
+            if (DersV != null) { DersBesle(); return; }
             if (Dril != null) { DrilBesle(); return; }   // görev: antrenör topu elle besler (Core/Dril)
             var b = serveBox; string tur = op.svTur ?? "kisa";
             float tx = b.x0 + .3f + R01() * (b.x1 - b.x0 - .6f), ty = tur == "kisa" ? b.y0 + .5f : b.y1 - .6f; ServisAt("op", tur, tx, ty);
@@ -1106,6 +1112,7 @@ namespace BirdieSmash.Core
             int mpOnce = MacSayisiDurum();   // kritik sayı: sayıdan önce kimin maç sayısıydı (Core/Mola)
             if (winner == "me" && tarzHile && ogr == null) TarzAn(); tarzHile = false;   // Aldatıcı: aldatılan rakip topu döndüremedi
             if (uzak != null) UzakSayiGonder(winner, why);   // online: hakemi bensem karşıya bildir (uygulanan karar geri gönderilmez)
+            if (DersV != null) why = DersTopBitti(winner, why);   // ders: basamak ilerler (Core/Ders)
             if (Dril != null) why = DrilTop(winner, why);   // görev: top sayılır, yazı topun sonucu
             if (ogr != null && ogr.cagri != null && winner == "op" && s != null && s.from == "op" && OgrA() != null && OgrA().drill) { ogr.cagri = null; ogr.dene++; OgrCagriBitti(); }   // son adım: çağrılan topu kaçırmak da bir deneme
             hakemT = hakemT0 = 1.4f; hakemYon = winner; hakemSO = ogr == null && winner != server;   // servis el değişti mi: baş hakem o zaman yeni servisçinin tarafını gösterir
@@ -1150,7 +1157,7 @@ namespace BirdieSmash.Core
                 // sayısıdır; rekor rallisi gibi uzun beklemeyi (1,3 sn) alır, kazanan sevincini/dansını tam yapar (PlayerView.SEVINC_UZUN).
                 sovSayi = ogr == null && Dril == null && s != null && s.from == winner && s.type == "jump";
                 bool kisa = ogr == null && !rekor && !sovSayi; kisaBekle = kisa; if (kisa) hakemT = hakemT0 = 1.0f;
-                betweenT = kisa ? .7f : Dril != null ? (Dril.olcu == Sonsuz.ID ? .2f : .9f) : 1.3f;
+                betweenT = kisa ? .7f : Dril != null ? (Dril.olcu == Sonsuz.ID ? .2f : .9f) : DersV != null ? (dersVurdu && !dersOk ? 1.3f : .8f) : 1.3f;   // derste tutmayan vuruşun düzeltmesi okunsun
                 CesitliSayi(winner, mpOnce);   // 2026-12-17 mola, taktik, kritik sayı (Core/Mola)
             }
         }
@@ -1183,7 +1190,7 @@ namespace BirdieSmash.Core
             if (outp && hitter == "me" && !s.serve) KacanSay(s);
             if (ogr != null && s.ogrHedef != null && hitter == "me" && !outp && s.y >= s.ogrHedef[0] && s.y <= s.ogrHedef[1]) { ogr.yildiz++; Say("me", null, s.x, s.y, 0, "Hedefte! ★", 2); }
             if (outp) { if (other == "me") outsLeft++; else if (!s.serve) outsBen++; Point(other, s.serve ? (hitter == "me" ? "Servis hatası" : "Rakip servis hatası") : (hitter == "me" ? "Dışarı" : "Dışarı! Bıraktın, sayı senin"), s.x, s.y); }
-            else { if (s.type == "smash" && hitter == "me" && Dril == null) { op.dive = 1; op.yat = true; } if (hitter == "me" && s.yetisemedi) yetisSayi++; Point(hitter, hitter == "me" ? SayiYazisi() : "Kaçtı", s.x, s.y); }
+            else { if (s.type == "smash" && hitter == "me" && Dril == null && DersV == null) { op.dive = 1; op.yat = true; } if (hitter == "me" && s.yetisemedi) yetisSayi++; Point(hitter, hitter == "me" ? SayiYazisi() : "Kaçtı", s.x, s.y); }
         }
 
         void KacanSay(Shuttle t) { string k = Ozet.KacanTur(t); if (k == null) return; int v; kacan.TryGetValue(k, out v); kacan[k] = v + 1; }
@@ -1377,8 +1384,8 @@ namespace BirdieSmash.Core
                 }
                 else if (!q.yuru) q.donSektor = 0;
                 float e = 1 - (float)Math.Exp(-dt * DON_HIZ), dm = DON_AZAMI * dt;
-                q.donus += Math.Max(-dm, Math.Min(dm, (hedef * k - q.donus) * e));
-                q.donusAyak += Math.Max(-dm, Math.Min(dm, (hedef - q.donusAyak) * e));
+                q.donus += Math.Max(-dm, Math.Min(dm, (hedef * k + q.servisDon - q.donus) * e));
+                q.donusAyak += Math.Max(-dm, Math.Min(dm, (hedef + (q.yuru ? 0 : q.servisDon) - q.donusAyak) * e));
                 q.donusAyak = Math.Max(q.donus - DON_KALCA, Math.Min(q.donus + DON_KALCA, q.donusAyak));
                 donuyor = Math.Abs(hedef - q.donusAyak) > 10;
             }
@@ -1445,7 +1452,9 @@ namespace BirdieSmash.Core
             {
                 tg = 1; o.prepT = I.t - s.t; o.prepShot = I.lunge ? "lunge" : ShotClass(who == "op" ? (I.opType ?? "") : "", I.z, I.y);
                 o.prepHand = PrepEl(o, who, I.x, I.z, I);
-                o.prepClip = PlanRthKlip(ClipHand(o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot, o.prepHand, o, eskiKlip), o, who, I, PlanVar(o, who, I));
+                string pk = o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot;
+                bool plan = PlanVar(o, who, I); float vx = o.x, vy = o.y; if (plan) TemasYeri(o, who, I, out vx, out vy);
+                o.prepClip = GosterKlip(pk, PlanRthKlip(ClipHand(pk, o.prepHand, o, eskiKlip), o, who, I, plan), o.prepShot, o, (I.x - vx) * YanK(o, who), (I.y - vy) * (who == "me" ? 1 : -1), I.z, s, eskiKlip);
             }
             else if (s == null && server == who && !matchDone) { tg = .6f; o.prepShot = "low"; o.prepClip = "serve"; }   // servisçi topu elinde tutar (maç bittiyse servis yok: sevinç servis duruşunun üstünde oynuyordu, r559)
             if (who == "me" && s != null && !s.dead && s.from == "op")
@@ -1456,7 +1465,13 @@ namespace BirdieSmash.Core
                     tg = 1; o.prepShot = has && ri.lunge ? "lunge" : ShotClass(s.type == "smash" && s.z <= .8f ? "block" : "", s.z, s.y);
                     if (o.prepShot == "low" && s.type == "smash") o.prepShot = "block";
                     o.prepHand = PrepEl(o, "me", s.x, s.z, I);
-                    { string pc = ClipHand(o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, o.prepHand, o, eskiKlip); o.prepClip = PlanVar(o, "me", I) ? PlanRthKlip(pc, o, "me", I, true) : RthKlip(pc, o, "me", s.x, s.y, s.z); }   // 2026-12-14: RTH hazırlığı da (eskiden temasta rth'ye sıçrıyordu)
+                    {   // 2026-12-14: RTH hazırlığı da (eskiden temasta rth'ye sıçrıyordu). 2026-12-26: top erişimdeyse gerçek yeri, değilse HAZIR_ONCE sn sonrası.
+                        string pk = o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, pc = ClipHand(pk, o.prepHand, o, eskiKlip);
+                        bool plan = PlanVar(o, "me", I); pc = plan ? PlanRthKlip(pc, o, "me", I, true) : RthKlip(pc, o, "me", s.x, s.y, s.z);
+                        float once = has ? 0 : HAZIR_ONCE, vx = o.x + o.svx * once, vy = o.y + o.svy * once, tx = s.x + s.vx * once, ty = s.y + s.vy * once;   // top yakında: birazdan vurulacağı yer
+                        if (plan && !has && o.prepShot == "over") { TemasYeri(o, "me", I, out vx, out vy); tx = I.x; ty = I.y; }   // baş üstü topta koşu daha sürüyor: planın varacağı yer (baş arkası ↔ clear gidip gelmesin)
+                        o.prepClip = GosterKlip(pk, pc, o.prepShot, o, (tx - vx) * YanK(o, "me"), ty - vy, s.z, s, eskiKlip);
+                    }
                 }
             }
             // Online rakibin hazırlığı (2026-12-10, yasin: "online oynarken animasyonlar offline oynandığından farklı akışkanlıkta"):
@@ -1466,7 +1481,8 @@ namespace BirdieSmash.Core
             if (uzak != null && who == "op" && s != null && !s.dead && s.from == "me" && s.y < Court.NET && Hyp(s.x - o.x, s.y - o.y) < 2.6f)
             {
                 tg = 1; o.prepShot = ShotClass("", s.z, s.y); o.prepHand = HandOf(o, "op", s.x, s.z);
-                o.prepClip = RthKlip(ClipHand(o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot, o.prepHand, o, eskiKlip), o, who, s.x, s.y, s.z);
+                string pk = o.prepShot == "over" ? "clear" : o.prepShot == "low" ? AlcakKlip(null) : o.prepShot;
+                o.prepClip = GosterKlip(pk, RthKlip(ClipHand(pk, o.prepHand, o, eskiKlip), o, who, s.x, s.y, s.z), o.prepShot, o, (s.x - o.x) * YanK(o, who), Arkada(o, who, s.y), s.z, s, eskiKlip);
             }
             // İmza hazırlığı (Core/Imza): rakip imza pozunu tutar (yıldırımda sıçrama, tülde file bileği, mermide eğik drive,
             // gölge flick'te drop duruşu: aldatma budur); duvar blokta top karşıdayken blok duruşu.
@@ -1571,7 +1587,7 @@ namespace BirdieSmash.Core
             float pk = PencereAdim(dt, PencereYakin());
             if (uzak != null) { pk = 1; freeze = 0; if (!matchDone) { slow = 1; slowT = 0; } }   // online: yerel saat bükülmez (Core/Uzak başı); maç bittiyse kazananın ağır çekimi kalır
             if (freeze > 0) { freeze -= dt; return; }
-            if (ogr != null && OgrDurdur()) return;   // antrenman: top vuruş yerine gelince oyun durur, parmak hareketi gösterilir
+            if (ogr != null && OgrDurdur(dt)) return;   // antrenman: top vuruş yerine gelince oyun durur, parmak hareketi gösterilir
             if (slowT > 0) { slowT -= dt; if (slowT <= 0) slow = 1; }
             float d = dt * slow * pk;
             if (hakemT > 0) hakemT -= dt;
@@ -1594,6 +1610,7 @@ namespace BirdieSmash.Core
             for (int oi = 0; oi < 2; oi++) { var o = oi == 0 ? me : op; if (o.svAnim != null) { o.svAnim.t += d; if (o.svAnim.t >= o.svAnim.d) { o.svAnim = null; var f = svPending; svPending = null; if (f != null) f(); } } }   // ayırmasız (yukarıdaki not)
             if (wait > 0) { wait -= d; if (wait <= 0 && server == "op" && s == null && !between && svPending == null) { wait = 0; if (uzak == null) OpServe(); } }
             if (uzak != null) { UzakTick(d); if (UzakServisSaati(dt)) return; }
+            if (s != null) { if (me.sw <= 0) me.servisHedef = 0; if (op.sw <= 0) op.servisHedef = 0; }   // servis çıktı: gövde fileye döner
             RunMe(d); Prep(me, "me", dt); Prep(op, "op", dt);
             if (s == null) return;
             if (s.dead) { s.yerT += d; return; }   // yerdeki top: sekme + devrilme süresi (Shuttle.YerPoz)
@@ -1674,7 +1691,7 @@ namespace BirdieSmash.Core
                         OpHit(); return;
                     }
                 }
-                else if (Dril != null) { if (op.fakeUntil > clock) MoveAcc(op, op.fakeX, op.y, 1.6f, d); }   // görev: antrenör topu oynamaz, aldatılınca ters adım
+                else if (Dril != null || DersV != null) { if (op.fakeUntil > clock) MoveAcc(op, op.fakeX, op.y, 1.6f, d); }   // görev: antrenör topu oynamaz, aldatılınca ters adım
                 else
                 {
                     MoveAcc(op, s.landPred.x, s.landPred.y - .4f, 2.2f, d);

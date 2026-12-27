@@ -10,7 +10,7 @@ Kural ihlali bir tasarım tercihi değil, hatadır. Bir kuraldan bilerek sapıl�
 
 1. İki yazı, ya da bir yazı ile bir çubuk, simge, rozet veya düğme kenarı, hiçbir dilde (TR, EN) ve hiçbir yazı boyunda (×1, ×2) kesişmez.
 2. **Etiket + değer satırı** (`Satir("arali")`): soldaki etiket daralmaz ve kırılmaz (`flexShrink 0`, `white-space: nowrap`). Sağdaki değer daralır ve gerekirse kendi içinde sağa yaslı kırılır (`minWidth 0`). Satırın yüksekliği içerikten gelir; sabit `height` verilmez.
-3. **Yazı + çubuk**: çubuk yazının altında, kendi satırında başlar ve aralarında en az 6 pt boşluk olur. Çubuk yazı satırının içine `position: absolute` ile konmaz.
+3. **Yazı + çubuk**: çubuk yazının altında, kendi satırında başlar ve aralarında en az 8 pt boşluk olur. Çubuk yazı satırının içine `position: absolute` ile konmaz.
 4. **Yüzen yazılar (HUD)**: aynı anda en fazla 2 yazı görünür (`YAZI_EN_COK`). Her karede yerleşim yapılır (`Hud.YerBul`): önce önemli olan yerleşir, çakışan yazı onun altına, yer yoksa üstüne kayar.
 5. **Kart ve banner yazıları**: tek satır olması gerekiyorsa `Sigdir` ile küçülür. Boyun alt sınırı 11 pt (`YAZI_MIN`); daha da sığmıyorsa metin kısaltılır, iki satıra kırılıp başka öğenin üstüne taşmaz.
 6. **Çeviri payı**: İngilizce metin Türkçeden %30 uzun olabilir; yerleşim buna göre kurulur. Yeni metinler iki dilde de en dar ekranda (375 pt) denenir.
@@ -27,9 +27,11 @@ Kural ihlali bir tasarım tercihi değil, hatadır. Bir kuraldan bilerek sapıl�
 
 ## 3. Boyut, boşluk, renk
 
-- **Dokunma alanı** ≥ 44 × 44 pt (HUD `BH`, menü `.dugme` en az 44). Komşu dokunma alanları arasında ≥ 6 pt boşluk.
-- **Boşluk ölçeği**: 4, 6, 8, 12, 16, 24 pt. Ara değer yalnız gerekçeli (karar yorumu).
+- **Dokunma alanı** ≥ 44 × 44 pt (HUD `BH`, menü `.dugme` en az 44). Komşu dokunma alanları arasında 12 pt, en az 8 pt boşluk.
+- **Boşluk ölçeği** (26 Aralık 2026, tasarım şartnamesi: "farklı aralık ölçeklerini bir arada kullanmayın"): 4, 8, 12, 16, 24, 32, 48 pt. İç ve dış boşluğun tamamı bu yedi değerden biridir. Ölçeğin dışında kalanlar: 1 ve 2 pt'lik çizgi payları (`-orta` işaretleri, `.gel-basamak`, `.ustalik-nokta`, anahtar ve kapsülün iç payı), alttaki tuş çubuğunun dokusuna bağlı payları, dar telefonda (`.dar`) tuş payı ve bir öğeye yer ayıran 40 pt üstü değerler.
+- **Yazı rolleri**: 34 / 28 / 22 (başlıklar), 17 (gövde, düğme), 15 (açıklama cümlesi), 13 (dipnot, etiket, sayaç), 11 (yalnız sekme adı ve rozet). Boylar `Yazi(...)` içinde role oturur (`UiOge.Rol`); 36'nın üstündeki skor ve seviye sayıları ayrıdır. Bir sayfanın ya da kartın ne yaptığını anlatan cümle 15, bir listenin ya da denetimin altındaki kısa not 13'tür.
 - **Palet**: "Gün Batımı" sabit (`menu_stil.uss` `:root`). Turuncu `--sun` = seçili/birincil eylem, limon `--lime` = sen, orkide `--coral` = rakip. Yeni ham renk yazılmaz.
+- **Ekran okuyucu**: her düğme, çip, sekme ve kaydırıcı `Erisim.Etiket` ile adını, rolünü ve seçili durumunu taşır; `ErisimKopru.cs` bunu VoiceOver'a verir. Yalnız simgeden oluşan düğme etiketsiz bırakılmaz. Denetim: `ekran/kisa-erisim-*` (adsız düğme 0).
 - **Anlam yalnız renkle verilmez**: seçili durumda ✓ ya da çerçeve; kilitte kilit simgesi ve "Sv 10 ile açılır" yazısı.
 - **Kontrast**: gövde yazısı zemine karşı ≥ 4,5:1, büyük kalın yazı ≥ 3:1.
 
@@ -93,25 +95,25 @@ Standart liste satırı (`.liste-satir`):
                 [ alt satır (soluk, ≤2)   ]
 ```
 
-- Satır en az 56 yükseklik, iç boşluk 10 × 14; satırın tamamı dokunulabilir.
+- Satır en az 56 yükseklik, iç boşluk 8 × 12; satırın tamamı dokunulabilir.
 - Simge kutusu 28 × 28, solda, dikey ortada. Simgesiz satırda başlık aynı sol kenardan başlar (16).
 - Metin sütunu daralır (`minWidth 0`), sağ sütun daralmaz. Sağda yalnız bir şey: değer, ✓, kilit ya da ›.
 - Satırlar bir cam kartın içinde gruplanır. Aralarında 1 pt ayırıcı (`.liste-ayirac`), simgenin sağından başlar (inset 54). Grubun son satırında ayırıcı yok.
-- Grup başlığı (`.bolum-baslik`): kartın dışında, üstte, soluk kalın küçük yazı. Üstte 18, altta 6 boşluk.
+- Grup başlığı (`.bolum-baslik`): kartın dışında, üstte, soluk kalın küçük yazı. Üstte 24, altta 8 boşluk.
 - Uzun liste (> 8 satır) alt sayfa ya da ayrı sayfadır. Ana sekmenin içine sonsuz liste konmaz.
 
 ### 6.5 Sayfa iskeleti
 
 1. Üst şerit: solda seviye hapı, sağda Tüy hapı + ayarlar simge düğmesi; yükseklik 44, yan boşluk 16.
 2. Sayfa başlığı (`.sayfa-baslik`, Baloo): üst şeridin altında, solda.
-3. İçerik: kartlar arası 12, kart içi 14. Ana eylem (birincil düğme) içeriğin sonunda ya da sekme çubuğunun hemen üstünde, tek.
-4. Sekme çubuğu: 5 sekme, beyaz çubuk; seçili sekme sarı hap + mürekkep simge ve yazı (22 Kas Stadyum Pop).
+3. İçerik: kartlar arası 16, kart içi 16. Ana eylem (birincil düğme) içeriğin sonunda ya da sekme çubuğunun hemen üstünde, tek.
+4. Sekme çubuğu: sekmede nokta yalnız alınacak bir ödül varken çıkar (günlük hediye, set ödülü, görev sandığı; 26 Aralık 2026). Yeni eşya ve yükseltilebilir ekipman sayfanın kendi içinde işaretlenir. 5 sekme, beyaz çubuk; seçili sekme sarı hap + mürekkep simge ve yazı (22 Kas Stadyum Pop).
 5. Alt sayfa: tutamak + başlık + içerik + (varsa) tek birincil eylem; aşağı kaydırarak ya da dışına dokunarak kapanır.
 
 ### 6.6 Köşe ve boşluk ölçeği
 
-- Köşe: 8 (rozet, küçük hap), 12 (düğme, çip, liste satırı), 16 (kart, birincil düğme), 20 (alt sayfa), 22 (yuvarlak hap / simge düğme). Ara değer yazılmaz.
-- Boşluk: §3 ölçeği (4, 6, 8, 12, 16, 24). Kartlar arası 12, ekran yan boşluğu 16.
+- Köşe: 8 (rozet, küçük hap), 12 (düğme, çip, liste satırı), 16 (kart, birincil düğme), 24 (alt sayfa, Dolap çekmecesi, vitrin), tam (yuvarlak hap, avatar, simge düğme). Birincil düğmenin 14'ü dokusundan gelir. Ara değer yazılmaz.
+- Boşluk: §3 ölçeği (4, 8, 12, 16, 24, 32, 48). Kartlar arası 16, ekran yan boşluğu 16.
 
 ### 6.7 Değişiklik süreci
 
@@ -127,7 +129,7 @@ Kaynak: yasin 15 Kasım 2026. Amaç: oyuncu bir menüyü ilk açışta 3 saniyed
 2. **Tek birincil eylem** (§6.2): sarı dolgu ekranda bir kez. Göz önce ona gider; diğer her şey lacivert ikincil ya da metin bağlantısı.
 3. **Görünür öğe bütçesi**: ilk ekranda (kaydırmadan) en fazla 1 birincil eylem, 3–4 kart ya da liste grubu, 7 ± 2 dokunulabilir öğe. Fazlası kaydırmanın altına ya da alt sayfaya.
 4. **Kademeli açma** (progressive disclosure): ayrıntı (stat tablosu, kural açıklaması, uzun liste) varsayılan olarak kapalı; tek satır özet + `›` ile açılır. Kural metni her açılışta tekrar edilmez (bir kez gösterilir ya da tek kısa satıra iner).
-5. **Metin**: başlık 1–3 kelime, açıklama tek satır, cümle düzeni (Baloo başlık hariç büyük harf yok). Düğme yazısı fiil ("Oyna", "Giy", "Yükselt"), tek kelime tercih. "Tamam/Evet" yerine eylemin adı. Aynı şey her ekranda aynı adla anılır (Tüy, Sv, Dolap, Atölye).
+5. **Metin**: başlık 1–3 kelime, açıklama tek satır, cümle düzeni (Baloo başlık hariç büyük harf yok; kişi adı hiçbir yerde büyük harfe çevrilmez: "Mika", "RÖVANŞ · Mika"). Düğme yazısı fiil ("Oyna", "Giy", "Yükselt"), tek kelime tercih. "Tamam/Evet" yerine eylemin adı. Aynı şey her ekranda aynı adla anılır (Tüy, Sv, Dolap, Atölye).
 6. **Durum hep görünür**: seçili, kilitli, yeni açılan ve yetersiz Tüy durumları ikon + yazıyla aynı yerde ve aynı biçimde. Kilitte "neden" ve "ne zaman" (Sv 10 ile açılır) birlikte.
 7. **Geri dönüş ve güven**: geri alınamayan işte (satın alma, sıfırlama) onay; her şey geri alınabiliyorsa onay yok, anında uygulanır. Deneme (vitrinde giy) satın almadan ayrı ve açıkça "deneme" diye yazar.
 8. **Dokunuşta anında karşılık**: her dokunuş 100 ms içinde görünür tepki (basılı durum, seçim, ses/hap). Ağır iş (kayıt, figür kurulumu) perde arkasına (`Ayar.KaydetSonra`, CLAUDE.md "takılma yok").
@@ -266,11 +268,25 @@ Kaynak: yasin'in beş "Konsept 03" menü görseli (`/mnt/project-files/birdie/ko
 - **Gerçeğe uymayan mock-up iddiaları uygulanmaz**: uydurma rakip adı ("Nora"), gruplu Asya Turu, Günün maçı serisi, "Sıralama henüz hazır değil" kartı, Ayarlar'da "Tamam" düğmesi. Oyunun gerçek verisi gösterilir.
 - **Kontrast (hesap)**: beyaz zeminde ~11:1, kartta ~9:1; `--mu` #D6E2FF zeminde ~8,4:1; orkide zeminde ~5,4:1 (artık zemine de yazılabilir); mürekkep sarıda ~10:1.
 - **Görsel bant ve görsel kart (faz 1, `Game/UI/K3.cs`)**: illüstrasyon + alta doğru zemine koyulaşan gölge (`Ikonlar.BantGolge`) + küçük limon BÜYÜK etiket + dar italik başlık + tek satır. Bant dokunulmaz; kart basılabilir, sağ altta ok. Görseller `Resources/ui/k3_*.jpg` (1152×768, yasin'in GPT çizimleri). Oyna'da dört mod çipi yerine iki büyük kart (Hızlı maç, Çevrimiçi) ve tek "Diğer modlar" satırı; Günün maçı, Sonsuz ralli ve Antrenman "Diğer modlar" sayfasında.
-- **Kariyer (faz 2, `Game/UI/K3Kariyer.cs`)**: seçili turun görsel bandı (TUR 02 / 08, tur adı, kazanılan maç, sağda turun kupası), altında "Maç programı" (altı satır: numara, aşama, rakip; geçilen ✓, şimdiki koyu zemin + limon sol çizgi + "Şimdi", gelecek "—", final kupa). Sıradaki maç kartı (sen–VS–rakip + Oyna) programın altında, tur kutuları en altta. **Kupa vitrini**: sekiz tur kupası (`Resources/ui/k3_kupa_N.png`), kazanılmayan koyu siluet; Kariyer bandındaki kupadan ve Profil'in Kupalar başlığından açılır.
+- **Kariyer (faz 2, `Game/UI/K3Kariyer.cs`)**: seçili turun görsel bandı (TUR 02 / 08, tur adı, kazanılan maç, sağda turun kupası), altında "Maç programı" (altı satır: numara, yer, altında rakip ve tarzı; geçilen ✓, şimdiki koyu zemin + limon sol çizgi + "Şimdi", final kupa. Sıranın nasıl açıldığı listenin altında bir kez yazar, her satırda tekrar etmez; 26 Aralık 2026). Sıradaki maç kartı (sen–VS–rakip + Oyna) programın altında, tur kutuları en altta. **Kupa vitrini**: sekiz tur kupası (`Resources/ui/k3_kupa_N.png`), kazanılmayan koyu siluet; Kariyer bandındaki kupadan ve Profil'in Kupalar başlığından açılır.
 - **Maç sonu ve Tüy dükkânı (faz 3)**: maç sonu kartı IMGUI'de kaldı (UI Toolkit'e taşımak maç akışına dokunur, ayrı iş); renkleri menüyle aynı (zemin #123576, kart #1E4699, ikincil düğme #2B58AE), başlık ve skor dar italik, büyük düğme düz sarı + `//` + mürekkep ok. Tüy dükkânının cüzdan kartı bant gibi: "TÜY BAKİYEN" etiketi, dar italik büyük sayı, sağda büyük altın tüy.
+- **Maç sonu yayın bandı (27 Aralık 2026, `Game/HudBant.cs`; yasin: "Yayın bandı olsun")**: sevinç sürerken skor alt bantta soldan gelir (eğik kenar 23 pt, #123576, üst çizgi ve ad etiketi: galibiyet limon, tur şampiyonluğu altın, kayıp orkide; etiket yazısı mürekkep). Sonuç kartı aynı banttan açılır, skor kesilmeden kendi satırına oturur; satırlar 0,28–0,46 sn arasında sırayla açılır. Başlık oyuncunun arkasında durur (sahnede, derinlik sınamalı). Büyük düğme koyu sarı gelir, ödüllerle parlar; 0,6 sn sonra basılır (seviye ya da lig atlandıysa önce o an gösterilir). Kayıp kartı aynı düzende ve sakin: yaylanma yok, kort kısılır, oyuncunun kendisi soluklanır. Hareketi azaltta kayma yok, 0,2 sn solma. Kart ekran okuyucuyla okunur.
 - **Çevrimiçi ve Rakip Defteri (faz 4, `Game/UI/K3Defter.cs`)**: Çevrimiçi'nin üç sekmesi alt çizgili şerit, altında sekmenin görsel bandı (Dereceli: lig adı ve sezon; Oda; Arkadaşlar). Rakip Defteri "Diğer modlar"dan açılır: her oyun tarzı bir kart (rakibin yüzü, tarz etiketi, dar italik ad, oyunun kendi ipucu limon çizgili kutuda, karne, "Bu rakiple oyna" Hızlı maç'ı o rakiple açar). Karşılaşılmayan tarz kilitli satır ve ne zaman açılacağı.
 - **Profil ve Ayarlar (faz 5, `Game/UI/K3Profil.cs`)**: Profil'de "Kariyerim" yol listesi (Kupa vitrini, Rakip Defteri, Çevrimiçi, Tüy dükkânı, Ayarlar; küçük görsel + ad + tek satır + ›). Ayarlar grup başlıkları küçük BÜYÜK harf soluk; açık anahtar limon ray + beyaz top + mürekkep ✓. Dolap vitrininin arka planı kart laciverti #1E4699.
 - **Düğme kutusu kuralı (kalite turu, 22 Ara; yasin TF 289: "butonlarda sorun var")**: düğme ve çip yüzeyleri 9 dilimli dokudur, köşeyi doku yuvarlar; öğenin kendi kutusu kare kalır (`border-radius: 0`). Bu kutuya `background-color`, kenar (`border-*`) ya da yarıçap verilmez: kare kutu yuvarlak yüzeyin köşelerinde görünür. Kenar, dudak ve gölge gerekiyorsa dokuya çizilir (`UiOge.Duz` kenar, `UiOge.Dudakli`). Faz 0'da çip zeminine ve ikincil kenara verilen renk bu yüzden Dolap ızgarasında, Hızlı maç rakiplerinde ve Tüy dükkânı fiyatlarında kare çerçeve çiziyordu.
 - **Tüy simgesi**: iki boy (`Ikonlar.Tuy` 96 px ≤26 pt; `Ikonlar.TuyBuyuk` 256 px, dükkân başlığı ve paket demetleri). Büyük çizilen simge kendi boyunda dokudan çizilir, küçük dokuyu büyütmek basamaklı kenar verir.
 - **Düğme sistemi (Konsept 03 bitiş, 22 Ara; yasin: "buton komponent iyileştirmeleri de bitirilmeli")**: bütün düğmeler `UiOge.Dugme`'den üç yüzeyle gelir: birincil (sarı, dudaklı doku, 56 pt), ikincil (lacivert düz doku, 48 pt; küçük ve simge düğmesi 44 pt) ve pasif (soluk doku, basılmaz, yazı %55). Hayalet, "Denemeyi bırak", model "Seç" ve simge düğmeleri (ok, büyüt, tel ±) artık ikincil yüzeyde; ayrı CSS kutusu kalmadı. Elle kurulan simge düğmesi `IkincilYuzey()` ile aynı dokuyu alır. Basılı hâl birincil ve ikincilde aynı (2 pt aşağı, hafif ezilme; hareketi azaltta yok). Son söz `menu_stil.uss` sonundaki "DÜĞME SİSTEMİ" bloğunda.
 - **Bitiş sayfaları (22 Ara)**: Sonsuz ralli kendi alt sayfası (Diğer modlar'dan; bant + rakip zorluğu + yarım saha + Oyna). Kariyer'de Turlar | Şampiyon yolu şeridi; Şampiyon yolu bandında basamağın şehri. Antrenman bandı Antrenman'ın kendisi, altında Smaç · Drop · Slice · Clear seçimi. Atölye'de takılı raket görsel bantta. Dolap vitrininin arkasında soyunma odası görseli (vitrin kamerası saydam temizler). Rakip Defteri kartında rakibin 3B figürü ve ipucundaki karşılığın drili. Bantlarda oyuncunun kendi karakteri (Kahraman): Sonsuz ralli, Günün maçı, Antrenman, Arkadaşlar, Şampiyon yolu; uzun başlıklı lig bandında yok.
+
+## 13. Öğretici dili (yasin, 26 Aralık 2026: "her vuruşun nasıl yapılacağı eksiksiz öğrenilebilmeli")
+- Bir vuruşun adı, hareketi ve ne zaman işe yaradığı yalnız `Core/Rehber.cs`'te yazılır; Nasıl oynanır, dersler, ilk oynanış ve maç içi koç satırı oradan okur. Yeni vuruş türü rehbere girmezse `BotMac` düşer.
+- Gösterim dürüst: parmak, oyunun o vuruşu gerçekten okuduğu hız ve yolla kayar (`Rehber.Yol`). Figür oyuncunun kendi karakteri, solakta ayna.
+- Üç basamak: İzle (gök) · Şimdi sen (limon) · Maçtaki gibi (beyaz). Yanlış vuruşta iki satır: ne çıktı, tek düzeltme (altın + ✗). Doğruda limon + ✓.
+- Tek yüzey (27 Aralık, yasin: "kılavuz çizgileri, info alanı ... modern tasarıma kavuşturalım"): ray, kart, duraklat ve Göster/Geç dolu lacivert (#1B2340 %95), %12 beyaz ince kenar; kart köşesi 16, öbürleri tam yuvarlak. Arkadan kort çizgisi ve tribün okunmaz.
+- Üç basamak en üstte, duraklatla aynı boyda ray: şimdiki dolu hap ve mürekkep yazı, öbürleri %68 beyaz. Oyuncunun ne yapacağı ilk okunan şey; kartta tekrar yazılmaz.
+- Ders kartı tribün bandında durur; oyuncuların ayakları, raket ve topun düştüğü yer örtülmez. Yazı rolleri menüyle aynı (§3): ad 17 kalın (sağda bölüm · sıra, 13), nasıl 15 (yalnız bir punto küçülünce tek satıra sığıyorsa 14), hız rayı (hedefin adı rayın sağında). Sayının sözü kartın ikinci satırında; kortun üstünde büyük yazı yok.
+- Parmağın yolu (`Game/KilavuzIz.cs`) tek parça yumuşak şerit, sahnenin içinde ve oyuncunun gerisinde: gövde, raket ve ayak hep önde. Durağan yol ince beyaz, ucu aynı şeritten; üstünden limon ışık akar, boyu parmağın hızı. Oyuncunun yanlış yolu altın. El yalnız basmadan önce görünür.
+- Hız rayı: 8 kalınlıkta ince ray, hedef bölge dolu limon (öbürü %18 beyaz: parlaklıkla da ayrılır), beyaz topuz ölçülen hız; adlar rayın altında, hedefin adı limon.
+- Antrenman görevleri aynı dilde (27 Aralık): üstte sayaç ve Bitir'i taşıyan ray, altında kısa kart (ad, `?`, `i`, tek satır, hız rayı). Tek satır ilk topta talimat, sonra kısa ipucu, parmak değince canlı okuma; kart boyu parmakla değişmez. Bitir altta durmaz: kaydıran başparmağın yolunda yanlışlıkla basılır. Sonsuz ve Serbest'te kart baştan kapalı, yalnız kenarda `i`.
+- Antrenmanda duraklat maç gibi konuşmaz: skor ve rakip yerine ders ya da görev, "Devam et" ve "Baştan başlat".
+- Derste "Tam orta" yazısı ve AKIŞ'ın altın kort çizgileri yok: sonucu yalnız kart söyler. Vuruş halkası yalnız "Maçtaki gibi" basamağında (görevde gösterim bitince) ve maçtakinin aynısı.

@@ -138,7 +138,7 @@ namespace BirdieSmash.Game
         {
             if (root == null) return; if (!kuruldu) { if (doc != null && doc.rootVisualElement != null) Iskelet(); return; }
             DokunusIzle();
-            bool gor = root.ekran == Ekran.Menu;
+            bool gor = root.ekran == Ekran.Menu; ErisimAdim(gor && sonGorunur);
             if (gor != sonGorunur)
             {
                 sonGorunur = gor; kok.style.display = gor ? DisplayStyle.Flex : DisplayStyle.None;
@@ -154,6 +154,7 @@ namespace BirdieSmash.Game
             if (Mathf.Abs(o - sonOrtu) > .01f || (o == 0 && sonOrtu != 0)) { sonOrtu = o; kok.style.opacity = 1 - o; }
             PerdeKaymaUygula(hud);   // 2026-10-27 perde v2: içerik solarken 12 pt aşağı (yalnız translate)
             if (pv != kalkanAcik) { kalkanAcik = pv; kalkan.style.display = pv ? DisplayStyle.Flex : DisplayStyle.None; if (!pv) salonKirli = true; }   // perde kalkınca fon bir kez daha (açılışta sahne perde altında kuruluyor olabilir)
+            RehberTik();   // Nasıl oynanır sahnesi (RehberEkran.cs)
             SahneCiz(pv || o > 0, true);   // perde açılırken/kapanırken menü solar: altında maç sahnesi görünmeli
             ReklamSeritYeri(pv, o);
             if (Input.GetKeyDown(KeyCode.Escape) && !pv) Geri();   // Android geri tuşu
@@ -801,7 +802,7 @@ namespace BirdieSmash.Game
             // r147 büyük yazı: mühür yıldızı 56 → 40 (metne yer), satır tam genişlik (USS), metin sütunu kalan yeri alır ve sarar.
             var mi = Ikon(m1 >= 2 ? Ikonlar.YildizDolu : m1 == 1 ? Ikonlar.YildizBos : Ikonlar.YildizBos, K >= 1.35f ? 40 : 56, m1 >= 2 ? ALTIN : m1 == 1 ? BRONZ : SOLUK); mi.style.flexShrink = 0; mr.Add(mi);
             if (yeniMuhur) MuhurDamga(mi);
-            var my = new VisualElement(); my.pickingMode = PickingMode.Ignore; my.style.marginLeft = 10; my.style.flexShrink = 1; my.style.minWidth = 0f; mr.Add(my);   // r137 büyük yazı: alt satır kartın sağından taşıyordu
+            var my = new VisualElement(); my.pickingMode = PickingMode.Ignore; my.style.marginLeft = 8; my.style.flexShrink = 1; my.style.minWidth = 0f; mr.Add(my);   // r137 büyük yazı: alt satır kartın sağından taşıyordu
             if (K >= 1.35f) { my.style.flexGrow = 1; my.style.flexBasis = 0; }
             my.Add(Yazi(L.T("{0}/{1} yıldız", ys, 18), 20, "rakam"));
             string alt = m1 >= 2 ? muhurAd : m1 == 1 ? muhurAd + " · " + L.T("altın için {0} yıldız", Ilerleme.MUHUR_ALTIN - ys) : L.T("bronz mühür için {0} yıldız", Ilerleme.MUHUR_BRONZ - ys);
@@ -1113,7 +1114,7 @@ namespace BirdieSmash.Game
                 salonGorsel.usageHints = UsageHints.DynamicTransform; var gu = gs.name == "k3_arena" ? K3Gorsel("k3_arena_ust") : null;
                 if (gu != null)
                 {
-                    var tv = new Image { image = gu, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; tv.style.position = Position.Absolute; tv.style.left = 0; tv.style.right = 0; tv.style.bottom = Length.Percent(100); float bo = 100f * gu.height * gs.width / (gu.width * (float)gs.height); tv.style.height = Length.Percent(bo); tv.style.marginBottom = -1; salonGorsel.Add(tv);
+                    var tv = new Image { image = gu, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; tv.style.position = Position.Absolute; tv.style.left = 0; tv.style.right = 0; tv.style.bottom = Length.Percent(100); float bo = 100f * gu.height * gs.width / (gu.width * (float)gs.height); tv.style.height = Length.Percent(bo); tv.style.marginBottom = 0; salonGorsel.Add(tv);
                     var kr = new VisualElement { pickingMode = PickingMode.Ignore }; kr.style.position = Position.Absolute; kr.style.left = 0; kr.style.right = 0; kr.style.bottom = Length.Percent(99 + bo); kr.style.height = Length.Percent(200); kr.style.backgroundColor = new Color(2 / 255f, 10 / 255f, 32 / 255f); salonGorsel.Insert(0, kr);
                 } }
             if (salonGorsel == null) { kortZemin = new VisualElement(); kortZemin.AddToClassList("kort-zemin"); kortZemin.pickingMode = PickingMode.Ignore; kortZemin.generateVisualContent += KortCiz; zemin.Add(kortZemin); }
@@ -1578,20 +1579,15 @@ namespace BirdieSmash.Game
         bool gostergeOlay;
         // 2026-11-23 alt bant detayları 2-4 (yasin: "zekice düşünülmüş detaylar", detay sayfası Sn5jD8h6dR7U8MAR8DGoik). Yalnız gerçek
         // veriden, sayı yok, baskı dili yok:
-        //  - Atölye noktası: Tüy'ün ve seviyenin yettiği bir yükseltme ya da alınabilir model varsa (GameRoot.YukseltAlinir, maç
-        //    sonu kartının "hazır" kararıyla aynı hesap). Profil'de "yeni" kaydı tutulmadığı için nokta yok (uydurma yok); Dolap noktası 2026-12-05'ten beri kayıtla (dolapNokta).
         //  - Kariyer halkası: kupa simgesinin çevresinde bu turun durak ilerlemesi (Durak n/6), Kariyer tamamsa yok.
         //  - Yarım maç: bitmemiş maç (root.bekleyen) varsa Oyna simgesinde küçük duraklat işareti.
         // Sekme değişince ve çubuk kurulunca hesaplanır (karede değil); öğeler simge kabının çocuğu, dokunuş almaz.
-        VisualElement atolyeNokta, devamIsaret, dolapNokta;
-        // 2026-12-05 inceleme (fikir 17:09 #5): seviye atlayınca açılan görünüm eşyasının (forma/saç/ten rengi, tip, tarz, ayakkabı…;
-        // Atölye'nin raket modelleri sayılmaz) Dolap'a yolu yalnız maç sonu ve Profil satırındaydı. Kayıt artık var
-        // (tuytop_dolap_gorulen_sv = Dolap'a son girişteki seviye), nokta uydurma değil: aradaki seviyelerde görünüm eşyası açıldıysa
-        // Dolap simgesinde Atölye'nin yazısız noktası; Dolap açılınca söner. Mevcut oyuncuda ilk okumada kayıt bugünkü seviye (eski
-        // seviyeler için nokta yok). Sayı, "YENİ" yazısı, kart rozeti yok. Tarama yalnız seviye aralığı değişince.
-        const string DOLAP_SV = "tuytop_dolap_gorulen_sv";
-        int dolapGorSv = int.MinValue, dolapHesapA = -1, dolapHesapB = -1; bool dolapYeni;
-        // 2026-12-20 (öneri belgesi #3): her sekmenin simge kabında bir nokta (Atölye ve Dolap'ın eski noktaları dahil); hangi olayın
+        VisualElement devamIsaret;
+        // 2026-12-26 tasarım şartnamesi (yasin; bulgu "bildirim noktası çok sekmede birden yanıyor", çoğu ekranda iki üç sekme): sekme
+        // noktası yalnız alınabilecek ödül için yanar (günlük hediye, görev sandığı, set ödülü; HazirNokta.cs). Atölye'nin "yükseltme
+        // alınabilir", Dolap'ın "yeni eşya açıldı", Profil'in gelişim puanı ve sezon rozeti noktaları kalktı: bunlar maç sonu kartında,
+        // Profil'in seviye satırında ve ilgili kartın kendi köşesinde zaten yazıyor.
+        // 2026-12-20 (öneri belgesi #3): her sekmenin simge kabında bir nokta; hangi olayın
         // noktası olduğu HazirNokta.cs'de. Yarım maç işareti Oyna'da aynı köşede, varken Oyna noktası gizli.
         readonly VisualElement[] sekmeNokta = new VisualElement[SEKME_N];
         readonly List<string> hazirErisim = new List<string>();
@@ -1604,7 +1600,6 @@ namespace BirdieSmash.Game
                 sekmeNokta[i] = null; var ka = Kap((Sekme)i); if (ka == null) continue;
                 var n = new VisualElement(); n.AddToClassList("sekme-nokta"); n.pickingMode = PickingMode.Ignore; n.style.display = DisplayStyle.None; ka.Add(n); sekmeNokta[i] = n;
             }
-            atolyeNokta = sekmeNokta[(int)Sekme.Atolye]; dolapNokta = sekmeNokta[(int)Sekme.Soyunma];
             // 2026-11-26 inceleme (fikir 02:06 #4): Kariyer simgesinin arkasındaki ilerleme halkası kalktı. Yeni oyuncuda yalnız gri iz
             // çiziliyordu (beyaz bantta "kilitli/basılı sekme" gibi okundu), dolgusu §8 rol tablosunda olmayan yeşildi; Kariyer A'da
             // ilerlemenin tek ölçüsü sayfanın içindeki duraklar. Alınacak bir şey olursa Atölye'nin tek nokta kalıbı (sekme-nokta).
@@ -1616,22 +1611,11 @@ namespace BirdieSmash.Game
         }
         void IsaretGuncelle()
         {
-            int sv = Ayar.gear.Seviye();
-            if (dolapGorSv == int.MinValue) { dolapGorSv = PlayerPrefs.GetInt(DOLAP_SV, -1); if (dolapGorSv < 0) dolapGorSv = -2; }
-            if (dolapGorSv == -2 || (gez.sekme == Sekme.Soyunma && dolapGorSv != sv)) { dolapGorSv = sv; PlayerPrefs.SetInt(DOLAP_SV, sv); Ayar.KaydetSonra(); }
-            if (dolapHesapA != dolapGorSv || dolapHesapB != sv)
-            {
-                dolapHesapA = dolapGorSv; dolapHesapB = sv; dolapYeni = false;
-                for (int s2 = dolapGorSv + 1; s2 <= sv && !dolapYeni; s2++) foreach (var a in Karakter.AcilanlarTurlu(s2)) if (a[0] != null && a[0] != "Unvan") { dolapYeni = true; break; }
-            }
-            if (gez.sekme == Sekme.Profil && gez.Ust == null) RozetGoruldu();   // Profil görüldü: yeni sezon rozeti noktası söner
             bool yarim = root != null && root.BekleyenVar;
             for (int i = 0; i < SEKME_N; i++)
             {
                 var s = (Sekme)i; hazirErisim.Clear();
                 bool v = HazirVar(s, hazirErisim);
-                if (s == Sekme.Atolye && root != null && root.YukseltAlinir(sv)) v = true;
-                if (s == Sekme.Soyunma && dolapYeni) { v = true; hazirErisim.Insert(0, L.T("Yeni açılan eşya var")); }
                 if (s == Sekme.Oyna && yarim) { v = false; hazirErisim.Clear(); hazirErisim.Add(L.T("Yarım kalan maç var")); }
                 // Açık sekmede nokta yok: o sayfa bekleyen şeyi kendisi gösterir (satır, kart köşesi); nokta başka sekmedeyken yol gösterir.
                 bool acikSekme = s == gez.sekme && !(gez.Acik(Gezinti.DUKKAN) || gez.Acik(Gezinti.AYAR));
@@ -1693,8 +1677,5 @@ namespace BirdieSmash.Game
         }
         // Ekran turu: Oyna sekmesindeki büyük düğmeyi kaynak yap (yoksa Hud alt ortayı kullanır).
         public void PerdeKaynakCta() { if (sekmeKok[0] != null) PerdeKaynakYaz(sekmeKok[0].Q<VisualElement>(null, "cta")); }
-
-        // Ekran okuyucu köprüsü için (Erisilebilirlik.cs TODO): görünür etiketli öğeler.
-        public void ErisimAgaci(List<Erisim.Dugum> liste) { liste.Clear(); Erisim.Topla(kok, liste); }
     }
 }

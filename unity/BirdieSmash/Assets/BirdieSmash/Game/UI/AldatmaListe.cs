@@ -18,7 +18,7 @@ namespace BirdieSmash.Game
             c.Add(Grup(L.T("Aldatıcı vuruşlar")));
             // 2026-11-15 inceleme #4: giriş üç fikirli 3 satırdı; tek cümle. "Bonus yok, tutmazsa normal vuruş" kartlarda zaten okunuyor.
             // 2026-12-03 inceleme (fikir 22:06 #4): giriş 13 → 12 (§10.3 basamağı).
-            var ac = Yazi(L.T("Seviye, ekipman ve pozisyon tutunca maçta ◆ ile görünür."), 12, "soluk"); Erisim.Etiket(ac, ac.text, "metin"); c.Add(ac);
+            var ac = Yazi(L.T("Seviye, ekipman ve pozisyon tutunca maçta ◆ ile görünür."), 15, "soluk"); Erisim.Etiket(ac, ac.text, "metin"); c.Add(ac);
             int sv = Ayar.gear != null ? Ayar.gear.Seviye() : 1; var gs = Ayar.GS;
             // 2026-12-03 inceleme (fikir 22:06 #2): altı kilit aynı ağırlıktaydı ("Sv 15" ile "Sv 25" aynı uzaklıkta). Yalnız sıradaki
             // açılış "n seviye kaldı" der (Clash/Brawl yol ekranı kalıbı), ötekiler "Sv n" kalır; olgu, baskı değil.
@@ -44,12 +44,13 @@ namespace BirdieSmash.Game
             var kart = new VisualElement(); kart.AddToClassList("liste-satir"); kart.AddToClassList("aldatma-satir"); if (!svOk) kart.style.opacity = .85f;
             var r = Satir("basamak-satir"); r.pickingMode = PickingMode.Ignore; kart.Add(r);
             var orta = new VisualElement(); orta.AddToClassList("basamak-orta"); orta.pickingMode = PickingMode.Ignore; r.Add(orta);
-            orta.Add(Yazi(L.T(t.ad), 16, "kalin"));
+            var dk = K > 1.35f ? orta : r;   // büyük yazıda durum adın ve açıklamanın altında: metin sütunu 66 noktaya düşüp sözcük bölünüyordu
+            var ay = Yazi(L.T(t.ad), 16, "kalin"); SozcukSigdir(ay); orta.Add(ay);
             orta.Add(Yazi(L.T(t.kisa), 14, "soluk"));   // 13 → 14 (§10.3, fikir 22:06 #4)
             string durum = acik ? L.T("Açık") : !svOk ? (sirada ? (t.sv - sv == 1 ? L.T("1 seviye kaldı") : L.T("{0} seviye kaldı", t.sv - sv)) : L.T("Sv {0}", t.sv)) : L.T("Ekipman gerekli");
             if (!svOk) { var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexShrink = 0f;   // kilit + "Lv 15" daralmasın (2026-10-30 dil turu: İngilizce kabından taşıyordu)
-                dr.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); var dy = Yazi(durum, 12, "durum-kilit"); dy.style.marginLeft = 4; dr.Add(dy); r.Add(dr); }
-            else r.Add(acik ? IkonYazi(true, durum, 12, "durum-gecti", SOLUK) : Yazi(durum, 12, "durum-kilit"));
+                dr.Add(Ikon(Ikonlar.Kilit, 14, SOLUK)); var dy = Yazi(durum, 12, "durum-kilit"); dy.style.marginLeft = 4; dr.Add(dy); dk.Add(dr); }
+            else dk.Add(acik ? IkonYazi(true, durum, 12, "durum-gecti", SOLUK) : Yazi(durum, 12, "durum-kilit"));
             // 2026-11-20 (fikir 17:06 #2): ✓/✗ öneki metinden kalktı (yazı tipi düşmesi); kapı satırında işaret ikon, okuyucuya söz.
             string s1 = L.T("Seviye") + ": " + (svOk ? L.T("Sv {0}", t.sv) : L.T("Sv {0} gerekli", t.sv));
             string s2 = L.T("Ekipman") + ": " + L.T(t.ekAd);

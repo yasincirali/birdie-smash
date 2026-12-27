@@ -234,7 +234,7 @@ namespace BirdieSmash.Game
                 : L.T("Arkadaşların yükleniyor…");
             arkListe.Add(d == Online.ARK_IZIN_YOK || d == Online.ARK_YOK ? (VisualElement)Bilgi(m) : BeklemeSatir(m));   // 2026-12-20 yüklenirken dönen tüy (Bekleme.cs)
         }
-        Label Bilgi(string m) { var y = Yazi(m, 12, "etiket"); y.style.whiteSpace = WhiteSpace.Normal; return y; }
+        Label Bilgi(string m) { var y = Yazi(m, 15, "etiket"); y.style.whiteSpace = WhiteSpace.Normal; return y; }
         static string Buyuk1(string t) { return string.IsNullOrEmpty(t) ? t : char.ToUpper(t[0]) + t.Substring(1); }
 
         // Sezonluk arkadaş karnesi (2026-12-20, yasin "Hepsine başla"; öneri belgesi #12, Core/RakipKarne): bu sezon Game Center'da

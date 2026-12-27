@@ -559,17 +559,17 @@ namespace BirdieSmash.Game
             if (gerek <= 0 && ef)
             {
                 // Sv 30: liste boş kalırdı; sayfa Efsane kademesini anlatır (tek kart, sabit ödül, rastgelelik yok).
-                var cb = Cubuk(ek_ / (float)Gear.EFSANE_XP, ALTIN, 8); cb.style.marginTop = 6; cb.style.marginBottom = 4; c.Add(cb);
+                var cb = Cubuk(ek_ / (float)Gear.EFSANE_XP, ALTIN, 8); cb.style.marginTop = 8; cb.style.marginBottom = 4; c.Add(cb);
                 var k = new VisualElement(); k.AddToClassList("sv-yol"); k.AddToClassList("sv-yol--buyuk"); k.AddToClassList("sv-yol--siradaki");
                 var no = Yazi((en + 1).ToString(), 24, "kalin"); no.AddToClassList("sv-yol-no"); k.Add(no);
                 var or2 = new VisualElement(); or2.AddToClassList("esnek-yatay"); k.Add(or2);
                 or2.Add(Yazi(L.T("Efsane {0} · {1} XP kaldı", en + 1, Sayi(Gear.EFSANE_XP - ek_)), 14, "kalin"));
                 var sg = Satir(); sg.Add(Ikon(Ikonlar.Tuy, 16, ALTIN)); sg.Add(Yazi("+" + Gear.EFSANE_TUY, 16, "rakam")); k.Add(sg);
                 Erisim.Etiket(k, L.T("Efsane {0} · {1} XP kaldı", en + 1, Sayi(Gear.EFSANE_XP - ek_)) + ", " + L.T("+{0} Tüy", Gear.EFSANE_TUY), "metin");
-                var ea = Yazi(L.T("Sv 30'dan sonra her {0} XP bir Efsane kademesi ve {1} Tüy verir. Kademe yalnız gösteriştir: güç ya da kapı açmaz.", Sayi(Gear.EFSANE_XP), Gear.EFSANE_TUY), 12, "soluk"); ea.style.whiteSpace = WhiteSpace.Normal; ea.style.marginBottom = 6;
+                var ea = Yazi(L.T("Sv 30'dan sonra her {0} XP bir Efsane kademesi ve {1} Tüy verir. Kademe yalnız gösteriştir: güç ya da kapı açmaz.", Sayi(Gear.EFSANE_XP), Gear.EFSANE_TUY), 15, "soluk"); ea.style.whiteSpace = WhiteSpace.Normal; ea.style.marginBottom = 8;
                 c.Add(ea); c.Add(k); return;
             }
-            var acik = Yazi(L.T("Her seviye Tüy ve bir gelişim puanı verir, 5'in katları büyük ödül. Açılanlar Dolap ve Atölye'de seni bekler."), 12, "soluk"); acik.style.whiteSpace = WhiteSpace.Normal; acik.style.marginBottom = 6; c.Add(acik);
+            var acik = Yazi(L.T("Her seviye Tüy ve bir gelişim puanı verir, 5'in katları büyük ödül. Açılanlar Dolap ve Atölye'de seni bekler."), 15, "soluk"); acik.style.whiteSpace = WhiteSpace.Normal; acik.style.marginBottom = 8; c.Add(acik);
             // 2026-11-26 inceleme (fikir 22:06 #3, §7.4 kademeli açma): Sv 1'deki oyuncu 29 eşit kartı alt alta kaydırıyordu; asıl
             // soru "sıradaki ne, büyük ödül ne zaman". Sıradaki 5 seviye görünür, altında tek satır "Sv n–30'u
             // göster ›": dokununca satır kalkar, kalan kartlar sırayla aynı sayfaya eklenir (yeni sayfa yok). Kurulumda 29 yerine 5 kart.
@@ -700,7 +700,7 @@ namespace BirdieSmash.Game
             }
             // 2026-11-14 inceleme (fikir 02:05 #4): not havuz tamken de yazıyordu; yalnız kariyerde yenilmemiş rakip kaldıysa.
             // 2026-12-03 (fikir 17:06 #2): 13 → 12 soluk (§10 basamağı).
-            if (KariyerVeri.HizliHavuzEksik(Ayar.ilerleme)) { var n = Yazi(L.T("Kariyerde yendiğin rakipler buraya eklenir."), 12, "soluk"); n.style.whiteSpace = WhiteSpace.Normal; c.Add(n); }
+            if (KariyerVeri.HizliHavuzEksik(Ayar.ilerleme)) { var n = Yazi(L.T("Kariyerde yendiğin rakipler buraya eklenir."), 15, "soluk"); n.style.whiteSpace = WhiteSpace.Normal; c.Add(n); }
         }
         static readonly string[] BOS_AD = new string[0];
 

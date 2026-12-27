@@ -52,12 +52,12 @@ namespace BirdieSmash.Game
         // Dereceli arama kartı. Sayaç etiketi çağırana döner (UgsYenile yerinde günceller, kart yeniden kurulmaz).
         Label EslesmeKart(VisualElement kab)
         {
-            var k = Kart("eslesme-kart"); k.style.marginTop = 10; kab.Add(k);
+            var k = Kart("eslesme-kart"); k.style.marginTop = 8; kab.Add(k);
             var sat = new VisualElement(); sat.AddToClassList("eslesme-satir"); sat.pickingMode = PickingMode.Ignore; k.Add(sat);
             // sen
             var sen = new VisualElement(); sen.AddToClassList("eslesme-taraf"); sen.pickingMode = PickingMode.Ignore; sat.Add(sen);
             var av = new VisualElement(); av.AddToClassList("avatar"); av.AddToClassList("eslesme-yuva"); av.pickingMode = PickingMode.Ignore; av.style.backgroundColor = Kit.Hex(Ayar.FORMA); BenAvatar(av, 56); sen.Add(av);
-            var sy = Yazi(L.T("Sen"), 14, "kalin"); sy.style.marginTop = 6; sen.Add(sy);
+            var sy = Yazi(L.T("Sen"), 14, "kalin"); sy.style.marginTop = 8; sen.Add(sy);
             var ly = Yazi(Derece.Kupa >= 0 ? Derece.Kupa + " " + L.T("kupa") : Derece.LigAdi, 12, "soluk"); ly.style.whiteSpace = WhiteSpace.Normal; ly.style.unityTextAlign = TextAnchor.MiddleCenter; sen.Add(ly);
             // VS
             var vs = Yazi("VS", 24, "eslesme-vs"); vs.pickingMode = PickingMode.Ignore; sat.Add(vs);
@@ -67,10 +67,10 @@ namespace BirdieSmash.Game
             var kart = new VisualElement(); kart.AddToClassList("eslesme-kartcik"); kart.pickingMode = PickingMode.Ignore; yuva.Add(kart);
             kart.Add(Ikon(Ikonlar.SekmeKisi, 34, new Color(1, 1, 1, .9f)));
             var soru = Yazi("?", 18, "eslesme-soru"); soru.pickingMode = PickingMode.Ignore; kart.Add(soru);
-            var ry = Yazi(L.T("Rakip"), 14, "kalin"); ry.style.marginTop = 6; rk.Add(ry);
+            var ry = Yazi(L.T("Rakip"), 14, "kalin"); ry.style.marginTop = 8; rk.Add(ry);
             var py = Yazi(L.T("Puanına yakın biri"), 12, "soluk"); py.style.whiteSpace = WhiteSpace.Normal; py.style.unityTextAlign = TextAnchor.MiddleCenter; rk.Add(py);
             // sayaç
-            var sc = Yazi(UgsSayacMetni(), 14, "kalin"); sc.style.whiteSpace = WhiteSpace.Normal; sc.style.marginTop = 10; sc.style.unityTextAlign = TextAnchor.MiddleCenter; k.Add(sc);
+            var sc = Yazi(UgsSayacMetni(), 14, "kalin"); sc.style.whiteSpace = WhiteSpace.Normal; sc.style.marginTop = 8; sc.style.unityTextAlign = TextAnchor.MiddleCenter; k.Add(sc);
             Erisim.Etiket(sat, L.T("Sen") + ", " + L.T("Rakip") + ": " + L.T("Puanına yakın biri"), "metin");
             var renk = KarismaRenkleri(); kart.style.backgroundColor = renk[0];
             if (!Ayar.reduce)

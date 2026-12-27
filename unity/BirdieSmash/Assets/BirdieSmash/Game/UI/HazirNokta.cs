@@ -1,12 +1,12 @@
 // "Hazır" noktaları (2026-12-20, öneri belgesi #3; yasin "Hepsine başla"). Geri dönen oyuncu ilk bakışta seni bekleyen şeyi görsün:
 // alt çubukta ilgili sekmenin simgesinde sade nokta, sayfanın içinde ilgili kutucuğun köşesinde aynı nokta. Kural (§8, §10):
-//   · Yalnız gerçek, süresiz bekleyen şey: alınmamış ödül, harcanmamış puan, görülmemiş yeni şey. Teklif, reklam ya da "kaçırma"
-//     dili yok; sayı, "YENİ" yazısı, titreşen nokta yok. Nokta işi yapılınca (ödül alınınca, puan dağıtılınca, sayfa görülünce) söner.
+//   · Sekmede yalnız alınabilecek ödül (2026-12-26 tasarım şartnamesi: nokta iki üç sekmede birden yanınca "buraya bak" demiyordu).
+//     Harcanmamış puan, yeni eşya, yeni rozet ve alınabilir yükseltme sekmeyi yakmaz; kendi kartında durur. Teklif, reklam ya da
+//     "kaçırma" dili yok; sayı, "YENİ" yazısı, titreşen nokta yok. Ödül alınınca söner.
 //   · Hepsi aynı nokta (.sekme-nokta / .hazir-nokta: 8 pt, beyaz halkalı). Ekran okuyucu sekmede neyin beklediğini duyar
 //     (ErisimBilgi.deger), yalnız renge kalmaz.
 // Yerleşik kaynaklar (sekme → olay): Oyna = bugünkü bedava günlük hediye (reklamlı ikinci hediye teklif olduğu için sayılmaz);
-// Profil = alınmamış set ödülü, dağıtılmamış gelişim puanı, görülmemiş sezon rozeti; Atölye ve Dolap = eski noktalar (UiKok
-// IsaretGuncelle). Kariyer'de nokta yok (26 Kas incelemesi: ilerleme sayfanın içindeki duraklarda).
+// Profil = alınmamış set ödülü; görev sandığı kendi dosyasından kaydolur. Kariyer, Atölye ve Dolap'ta nokta yok.
 // Kanca (öteki işler için: ustalık kademesi, rakip karnesi, görev sandığı…): UiKok.HazirKaydet("kimlik", Sekme.Profil,
 // () => koşul, "Ekran okuyucu cümlesi") bir kez (aynı kimlik yerini alır); durum değişince UiKok.HazirYenile(); sayfa içinde
 // kutucuğa UiKok.HazirNoktaEkle(kutucuk, koşul). Koşul sekme değişiminde ve menüye dönüşte okunur (karede değil): ucuz olmalı.
@@ -63,23 +63,6 @@ namespace BirdieSmash.Game
             sonKok = this; if (yerlesikKuruldu) return; yerlesikKuruldu = true;
             HazirKaydet("gunluk_hediye", Sekme.Oyna, () => sonKok != null && sonKok.root != null && !sonKok.root.bekleyen && OdulluReklam.HediyeAsama(GameRoot.RekDurum(), GameRoot.RekGun()) == 0, "Günlük hediye hazır");
             HazirKaydet("set_odulu", Sekme.Profil, () => Ayar.gear != null && Koleksiyon.Bekleyen(Ayar.gear) > 0, "Alınacak set ödülü var");
-            HazirKaydet("gelisim_puani", Sekme.Profil, () => Ayar.GelisimBos > 0, "Dağıtılacak gelişim puanı var");
-            HazirKaydet("sezon_rozeti", Sekme.Profil, RozetYeni, "Yeni sezon rozeti var");
-        }
-
-        // Sezon rozeti "yeni": son Profil ziyaretinde görülen rozet sayısından fazlası. Kayıt yoksa (mevcut oyuncu) bugünkü sayı
-        // görülmüş sayılır: eski rozetler için nokta yok (Dolap kaydıyla aynı kalıp). Profil açılınca görülmüş olur (RozetGoruldu).
-        const string ROZET_GOR = "tuytop_rozet_gorulen";
-        static bool RozetYeni()
-        {
-            if (Ayar.gear == null) return false; int n = Koleksiyon.Rozetler(Ayar.gear).Count, g = PlayerPrefs.GetInt(ROZET_GOR, -1);
-            if (g < 0) { PlayerPrefs.SetInt(ROZET_GOR, n); Ayar.KaydetSonra(); return false; }
-            return n > g;
-        }
-        static void RozetGoruldu()
-        {
-            if (Ayar.gear == null) return; int n = Koleksiyon.Rozetler(Ayar.gear).Count;
-            if (PlayerPrefs.GetInt(ROZET_GOR, -1) != n) { PlayerPrefs.SetInt(ROZET_GOR, n); Ayar.KaydetSonra(); }
         }
     }
 }

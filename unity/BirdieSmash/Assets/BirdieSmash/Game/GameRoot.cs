@@ -61,9 +61,9 @@ namespace BirdieSmash.Game
         // Eski alanlar (bittiBaslik, bittiYildiz) yazılmaya devam eder: başka okuyan yoksa da ekran turu raporu ve geri dönüş için.
         public bool bittiKazandi; public int bittiMaske = -1, bittiYeniMaske, bittiYildizN = 3, bittiG = -1;
         public int bittiYeniG = -1;   // bu maçta ilk kez kazanılan kariyer basamağı (maç sonu şeridi onu doldurur, 2026-11-12)
-        public string bittiBas, bittiUst, bittiAltNot, bittiAcilan, bittiDugmeAlt; public string[] bittiKosul;
+        public bool bittiSampiyon; public string bittiBas, bittiUst, bittiAltNot, bittiAcilan, bittiDugmeAlt; public string[] bittiKosul;
         public LigAni dereceAni;   // 2026-12-19 dereceli maç sonu kutusu (Game/HudDerece.cs); yalnız dereceli maçta dolu
-        void BittiSifirla() { bittiYeniG = -1; bittiKazandi = false; bittiMaske = -1; bittiYeniMaske = 0; bittiYildizN = 3; bittiG = -1; bittiBas = bittiUst = bittiAltNot = bittiAcilan = bittiDugmeAlt = null; bittiKosul = null; dereceAni = null; }
+        void BittiSifirla() { bittiSampiyon = false; bittiYeniG = -1; bittiKazandi = false; bittiMaske = -1; bittiYeniMaske = 0; bittiYildizN = 3; bittiG = -1; bittiBas = bittiUst = bittiAltNot = bittiAcilan = bittiDugmeAlt = null; bittiKosul = null; dereceAni = null; }
         // Basamak görevinin yıldız yazısı (2026-11-05, Ar-Ge 11:40 #1): bitmediyse bu maçtaki sayısı da yazılır ("3 smaçı karşıla ·
         // 2/3"). Eskiden yenilgide yalnız "✕ 3 smaçı karşıla" görünüyordu; sayaç (Gorev.say) hazırdı, oyuncu "bir tane kalmıştı"yı
         // göremiyordu. Bittiyse ad yalın (tik zaten söyler).
@@ -201,7 +201,10 @@ namespace BirdieSmash.Game
         // karesinde yapıyordu; artık KaydetSonra ile kirli bırakır, perde ekranı örtünce (maç kurulumuyla aynı gizli karede) yazılır.
         public void Oyna() { hud.Perde(() => { if (Ayar.KayitKirli) Ayar.Kaydet(); if (!Ayar.antrenman) StartMatch(true, true, false); else StartMatch(false, false, false); }); }
         public bool Hazir() { return sfx.Hazir; }   // perde ancak vuruş sesleri hazırlanınca açılır (HTML perde o.hazir)
-        public void Antrenman() { hud.Perde(() => StartMatch(true, false, false)); }
+        // Menüdeki "Temel ders" (ve Ayarlar'daki "Hızımı ölç"): ilk açılışın vuruşları + drop, çünkü hız ölçümü yavaş ve hızlı kaydırmayı
+        // birlikte ister (Core/HizOlcek). Bitince ilk maç yerine sayfaya dönülür (GameRootRehber).
+        public void Antrenman() { hud.Perde(() => DersBaslat(Rehber.TEMEL, null)); }
+        bool dersBitti;
 
         public void StartMatch(bool ogr, bool kisa, bool ilk)
         {
@@ -599,6 +602,7 @@ namespace BirdieSmash.Game
             if (match.ogr == null) return;
             if (mod != Mod.Dril) { Olcum.Huni("ders_atlandi"); OlcumUnity.MacBirakildi(this); }
             if (match.ogr.dril == Sonsuz.SerbestTanim) { SerbestCik(); return; }   // serbest antrenman: Bitir = sessiz çıkış (sonuç yok)
+            if (DersMi) { DersBit(false); return; }   // 2026-12-26: menüden açılan ders bırakılınca maça değil, Nasıl oynanır'a döner
             if (match.ogr.dril != null) { match.DrilBitir(); return; }   // görevde "geç" = görevi bitir (o ana kadarki isabetle)
             Ayar.antrenman = true; Ayar.Kaydet(); bool kisa = match.ogr.kisa;
             if (kisa) StartMatch(false, false, true); else StartMatch(false, false, false);
@@ -812,12 +816,11 @@ namespace BirdieSmash.Game
             bittiBaslik = L.T(won ? "Kazandın" : "Bu sefer rakip aldı") + (kNot != "" ? " · " + L.Cumle(kNot) : "");
             // "Galibiyet" anahtarı tr_en.json'da istatistik etiketi ("Wins"); başlıkta "Victory" olmalı (r16), sözlük HTML'in
             // birebir kopyası olduğu için orada değiştirilmez.
-            int hik = won ? M.MacHikaye() : 0;
-            bittiBas = hik == 1 ? L.T("Geri dönüş") : hik == 2 ? L.T("Kıl payı") : won ? (L.Tr ? "Galibiyet" : L.T("@Galibiyet")) : L.T("Bu sefer rakip aldı");
+            int hik = won ? M.MacHikaye() : 0; bittiSampiyon = won && ZaferSampiyon; bittiBas = SonBaslik(won);   // bandın etiketiyle aynı ad (2026-12-27)
             // Yakın kayıp (2026-12-20, öneri belgesi #5): en çok 2 sayı farkla yenilgide başlık "Çok yakındı", alt notun başında fark;
             // ana düğme aşağıda Rövanş olur. Suçlayıcı söz yok; ipucu satırı (Ozet.Ipucu) tek çareyi ayrıca söyler.
             int yakin = Ozet.YakinKayip(M, won);
-            if (yakin > 0) { bittiBas = L.T("Çok yakındı"); bittiAltNot = L.T(yakin == 1 ? "Fark yalnız 1 sayı." : "Fark yalnız 2 sayı."); }
+            if (yakin > 0) { bittiAltNot = L.T(yakin == 1 ? "Fark yalnız 1 sayı." : "Fark yalnız 2 sayı."); }
             if (kNot != "") { if (kariyerIlk) bittiAcilan = L.Cumle(kNot) + dunyaEk; else bittiAltNot = L.Cumle(kNot); }
             if (hik == 1) bittiAltNot = (bittiAltNot != null ? bittiAltNot + " " : "") + L.T("{0}–{1} gerideyken döndün.", M.geriBen, M.geriRakip);
             if (yumusadi && Ayar.zorluk <= 1) bittiAltNot = (bittiAltNot != null ? bittiAltNot + " " : "") + L.T("Sıradaki maçta rakip biraz yavaşlayacak.");
@@ -1046,7 +1049,7 @@ namespace BirdieSmash.Game
             if (m == Mod.Gunluk && gunlukSonraOyna) m = Mod.Normal;   // kazanılmış Günün maçı: düğme Oyna'nın maçını söyledi
             var rv = m == Mod.Normal && !ustaDeneSonraki ? rovansStil : null;
             string tk = m == Mod.Normal && !ustaDeneSonraki && rv == null && !Ayar.kariyerModu && sonHizliStil != null ? sonHizliStil.id : null;   // Usta daveti (UstaDene) de buradan geçer; rövanşı taşımaz
-            hud.Perde(() => { if (m == Mod.Dril) DrilBaslat(drilId); else if (m == Mod.Gunluk) GunlukBaslat(); else if (m == Mod.Usta) UstaBaslat(); else { rovansSiradaki = rv; tekrarId = tk; StartMatch(false, false, false); } });
+            hud.Perde(() => { if (DersMi && dersIds != null) DersBaslat(dersIds, dersBolum); else if (m == Mod.Dril) DrilBaslat(drilId); else if (m == Mod.Gunluk) GunlukBaslat(); else if (m == Mod.Usta) UstaBaslat(); else { rovansSiradaki = rv; tekrarId = tk; StartMatch(false, false, false); } });
         }
         // Mağaza puanı (Ar-Ge 23 Eki #1): sonuç ekranından 1,5 sn sonra, oyuncu hâlâ oradaysa; yalnız sistem penceresi.
         // İstenmediyse sayılmaz. Apple ayrıca yılda 3 ile sınırlar; TestFlight'ta pencere hiç çıkmaz. Android hattı yok.
@@ -1325,7 +1328,7 @@ namespace BirdieSmash.Game
                 if (M.ogr != null && BilgiDokun(pos)) return;   // antrenman bilgi adımı: işaretli alana dokun
                 if (rakipKartT > 0) { rakipKartT = 0; }
                 if (M.mola) { M.MolaGec(); return; }   // 2026-12-17 mola kartı: dokunuş molayı geçer, kaydırma sayılmaz
-                input.Reset(); input.on = true; input.p0 = q; input.t0 = now; input.tr.Add(new Vector3(q.x, q.y, now)); input.tam.Add(new Vector3(q.x, q.y, now)); M.OnTouchDown(); sfx.Ugultu(true, 0);
+                input.Reset(); input.on = true; input.p0 = q; input.t0 = now; input.tr.Add(new Vector3(q.x, q.y, now)); input.tam.Add(new Vector3(q.x, q.y, now)); M.OnTouchDown(); if (M.ogr != null) { M.DersDokun(); M.DersSplitDokun(); } sfx.Ugultu(true, 0);
                 // Usta koşusu (2026-10-31 U2): vuruş penceresinde de koşu emri alınır, yeter ki dokunuş topun yakınında olmasın
                 // (topun yanındaki dokunuş vuruş kaydırmasının başıdır). Eskiden pencere açılınca hareket kilitleniyordu; araştırılan
                 // raket oyunlarının hiçbiri vuruş anında hareketi kilitlemiyor. Hedef zaten varana dek sürer (Usta'da manualT
@@ -1484,23 +1487,24 @@ namespace BirdieSmash.Game
                 Gicirti(dt);
                 Cokme.asama = 3; foreach (var e in match.events) OnEvent(e); match.events.Clear();
                 if (match.bestRally > Ayar.bestRally) { Ayar.bestRally = match.bestRally; kaydetBekle = true; }   // rekor ralli: tam kayıt sayı anında değil, ertelenen kayıtta (2026-11-12)
-                var o = match.ogr;
+                var o = match.ogr; DersTik(); KocTik(dt);
                 if (o != null && o.dril != null) { if (o.macaGec && !ogrKayit) { ogrKayit = true; DrilSonu(); } }   // görev: "Görev bitti" yazısından sonra sonuç ekranı, maça geçmez
                 else
                 {
-                    if (o != null && o.bitti && !ogrKayit) { ogrKayit = true; Ayar.antrenman = true; if (o.hizSonuc > 0) { Ayar.hizOlcek = o.hizSonuc; Ayar.hizDurum = 1; Ayar.hizPasif.Clear(); } Ayar.Kaydet(); if (!o.kisa) Basarim.Ver(Basarim.ANTRENMAN); }   // geçilen antrenman sayılmaz
-                    if (o != null && o.macaGec) StartMatch(false, false, o.kisa);
+                    if (o != null && o.bitti && !ogrKayit) { ogrKayit = true; if (o.kisa || o.liste.Count >= Rehber.ILK.Length) Ayar.antrenman = true; if (o.hizSonuc > 0) { Ayar.hizOlcek = o.hizSonuc; Ayar.hizDurum = 1; Ayar.hizPasif.Clear(); } Ayar.Kaydet(); }   // geçilen antrenman sayılmaz
+                    if (o != null && o.macaGec) { if (!o.kisa) { if (!dersBitti) { dersBitti = true; DersBit(true); } } else StartMatch(false, false, true); } else dersBitti = false;
                 }
             }
             shuttle.reduce = Ayar.reduce;
             // 2026-11-19 (yasin: "Maçın anını kaldır"): maç sonu tekrar izleme kaldırıldı; her karedeki görünüş kaydı da gitti.
             // 2026-12-20: anlık tekrar oynarken figürler ve top kayıttan (GameRootTekrar); canlı görünüm her karede kayda geçer.
             // Patron girişinde rakip sahaya yürürken op.Show yerine yürüyüş pozu (PatronYuru).
-            ZaferCekimSec(dt);   // çekim figürlerden ÖNCE seçilir: gövde kesmeyle aynı karede yeni kameraya döner (2026-12-25)
+            SonSay(dt); ZaferCekimSec(dt);   // çekim figürlerden ÖNCE seçilir: gövde kesmeyle aynı karede yeni kameraya döner (2026-12-25)
             if (!TekrarOynat(dt))
             {
-                me.Show(match.me, match, dt); if (PatronYuruyor) PatronYuru(dt); else op.Show(match.op, match, dt);
-                shuttle.Show(match, ekran == Ekran.Menu ? null : match.s, paused || geriT > 0 ? 0 : dt, previewOn && input.on && !input.hit, previewAt);
+                SahneTik(dt); var gm = GorunenMac;   // Nasıl oynanır sayfasının canlı gösterimi (GameRootRehber); sahne kapalıyken maçın kendisi
+                me.Show(gm.me, gm, dt); if (PatronYuruyor) PatronYuru(dt); else op.Show(gm.op, gm, dt);
+                shuttle.Show(gm, ekran == Ekran.Menu && Sahne == null ? null : gm.s, paused || geriT > 0 ? 0 : dt, previewOn && input.on && !input.hit, previewAt);
                 TekrarKaydet(dt);
             }
             // Usta duruş işareti yazıyla da (P3): maçın ilk iki varışında "Yerindesin"; sonra yalnız ayak izinin dolması (sessiz HUD).
@@ -1523,7 +1527,7 @@ namespace BirdieSmash.Game
                 }
                 enerjiDolu = dl;
             }
-            fx.Tick(match, paused || geriT > 0 ? 0 : TekrarAktif ? dt * SirtAg.Hiz : dt, ekran == Ekran.Oyun, me != null ? me.transform.position : Vector3.zero, op != null ? op.transform.position : Vector3.zero);   // tekrarda efekt de ağır çekimde akar
+            fx.Tick(match, paused || geriT > 0 ? 0 : TekrarAktif ? dt * SirtAg.Hiz : dt, ekran == Ekran.Oyun, me != null ? me.transform.position : Vector3.zero, op != null ? op.transform.position : Vector3.zero, match != null && match.s != null ? HitR() / Mathf.Max(1, shuttle.PxPerM(Kit.W(match.s.x, match.s.y, match.s.z))) : 0);   // tekrarda efekt de ağır çekimde akar; son değer vuruş halkasının yarıçapı (m)
             SalonCanli(paused || geriT > 0 ? 0 : dt);
             if (akisR != null)
             {   // Akış sönüşü (2026-11-06 inceleme #4): bitiş de üç kanalda; çizgiler .3 sn'de söner, inen iki nota, tek tık. Kural Core'da aynı.
@@ -1549,7 +1553,8 @@ namespace BirdieSmash.Game
             KadrajTakip(); var kp = camBase + camRot * j; var kq = camRot * Quaternion.Euler(0, 0, roll); float ktv = camTv * kadrajGenis;
             GirisKamera(ref kp, ref kq, ref ktv); UzunRalliKamera(dt, ref ktv); float kkay = camK; bool cekimde = false;
             ZaferKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); TekrarKamera(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SahneIsit(ref kp, ref kq, ref ktv, ref kkay, ref cekimde); SilmeYurut(dt); CekimIsigi(cekimde, kq.eulerAngles.y);
-            cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay); UzakModel(cekimde);   // karenin kendi kamerasıyla
+            cam.transform.SetPositionAndRotation(kp, kq); Projeksiyon(cekimde ? 1 : punch, ktv, kkay); UzakModel(cekimde); if (hud != null && me != null) hud.BaslikYerlestir(cam, me.transform.position);   // karenin kendi kamerasıyla
+            KilavuzCiz();   // parmağın yolu: kamera yerleştikten sonra (GameRootRehber)
         }
 
         // ---- Canlı salon (2026-11-06 ek tur, yasin "10 yaratıcı fikir"; fikir 2, 3, 4) ----
@@ -1626,6 +1631,20 @@ namespace BirdieSmash.Game
         public bool ZaferVar { get { var M = match; return M != null && M.ogr == null && M.matchDone && M.sc[0] > M.sc[1] && (ekran == Ekran.Oyun || ekran == Ekran.Bitti); } }
         float zaferT, zaferT2, zaferYakin = -1, bittiSure; int zaferCekim; bool zaferGecildi;   // zaferT: son sayıdan beri (sn); zaferCekim 0 ana kamera, 1 yakın, 2 kartın bandı; zaferT2: çekimin başından; zaferYakin: kart gelene dek yakın çekimin süresi (yoksa -1); bittiSure: maç sonu kartı açılalı (sn)
         public int ZaferCekimNo { get { return zaferCekim; } }
+        // Yayın bandı (2026-12-27, HudBant.cs): son sayıdan beri geçen süre (sn; duraklatmada durur; maç bitmediyse, antrenmanda, hükmende -1) ve sonucun adı.
+        float sonT = -1; public float SonT { get { return sonT; } } public bool SonSampiyon { get { return match != null && match.sc[0] > match.sc[1] && ZaferSampiyon; } }
+        void SonSay(float dt)
+        {
+            var M = match; if (M == null || !M.matchDone || M.hukmen || M.ogr != null || M.Dril != null || M.sc[0] == M.sc[1] || ekran != Ekran.Oyun && ekran != Ekran.Bitti) { sonT = -1; return; }
+            if (sonT < 0) sonT = 0; else if (!paused && !TekrarAktif) sonT += dt;
+        }
+        // Tur finali şampiyonluk; öbür maçlarda hikâyesi olan galibiyet kendi adıyla (Match.MacHikaye). Online'da sade.
+        public string SonBaslik(bool won)
+        {
+            var M = match; if (!won) return L.T(mod != Mod.Online && Ozet.YakinKayip(M, false) > 0 ? "Çok yakındı" : "Bu sefer rakip aldı");
+            if (ZaferSampiyon) return L.T("Şampiyon"); int hik = mod == Mod.Online ? 0 : M.MacHikaye();
+            return hik == 1 ? L.T("Geri dönüş") : hik == 2 ? L.T("Kıl payı") : L.Tr ? "Galibiyet" : L.T("@Galibiyet");
+        }
         bool ZaferSampiyon { get { var M = match; return mod == Mod.Normal && M != null && M.stil != null && KariyerVeri.Var(M.stil.kariyer) && KariyerVeri.Final(M.stil.kariyer); } }
         // ---- Online maç sonu: iki taraf da kazananın dansını izler (2026-12-01, yasin: "tüm online maç sonunda kazanan tarafın
         // dansını abartı olmayacak kadar izlemesi lazım", "kaybeden geçebilmeli 1 2 sn sonra") ----
@@ -1691,8 +1710,8 @@ namespace BirdieSmash.Game
         {
             bool rakip = RakipZafer; if (zaferCekim == 0 || !ZaferVar && !rakip) return;
             // Yakın çekim (ve rakibinki hep) tam kadraj; kart gelince kendi zaferimde kartın üstündeki bant (Hud ölçer).
-            bool tam = rakip || hud == null; float ust = tam ? ZaferKurgu.UST1 : hud.zaferUst, alt = tam ? ZaferKurgu.ALT1 : hud.zaferAlt - .02f;   // kartın üstündeki zemin geçişi ayakkabının üstüne binmesin (r510)
-            TekrarKurgu.V kp, kb; ZaferKurgu.Kamera(ZaferAyak(rakip), rakip ? -1 : 1, zaferCekim, zaferT2, zaferYakin, !rakip && ZaferSampiyon, Ayar.reduce, ust, alt, EkranOran, out kp, out kb, out tv, out kay);
+            bool tam = rakip || hud == null; float ust = tam ? ZaferKurgu.UST1 : hud.zaferUst, alt1 = hud != null && hud.BantUst > 0 && !Ayar.reduce ? Mathf.Min(ZaferKurgu.ALT1, hud.BantUst + .03f) : ZaferKurgu.ALT1, alt = tam ? alt1 : hud.zaferAlt - .02f;   // kartın üstündeki zemin geçişi ayakkabının üstüne binmesin (r510)
+            TekrarKurgu.V kp, kb; ZaferKurgu.Kamera(ZaferAyak(rakip), rakip ? -1 : 1, zaferCekim, zaferT2, zaferYakin, !rakip && ZaferSampiyon, Ayar.reduce, ust, alt, EkranOran, out kp, out kb, out tv, out kay, alt1);
             p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); cekimde = true;
         }
         TekrarKurgu.V ZaferAyak(bool rakip) { return K(rakip ? Kit.W(match.op.x, match.op.y, 0) : Kit.W(match.me.x, match.me.y, 0)); }
@@ -1825,12 +1844,16 @@ namespace BirdieSmash.Game
                         if (mine && e.big && M.ogr == null) Basarim.Ver(Basarim.SICRAMA);   // sıçrayarak smaçla alınan sayı
                         if (smac && !rm) shake = Mathf.Max(shake, 10);
                         if (mine && (e.k >= 8 || e.type == "smash")) hud.Kamera();
+                        if (M.DersV != null) { hud.DersMesaj(e.text); break; }   // derste söz kartta: kortun üstünde büyük yazı yok (2026-12-27)
+                        if (M.Dril != null && M.Dril != Sonsuz.Tanim && M.Dril != Sonsuz.SerbestTanim && M.drOlcum != null && !M.drOlcum.hedef && M.drOlcum.neden == e.text) break;   // görev: ıskanın nedeni alttaki sonuç kartında
                         hud.Say(L.Cumle(e.text), Kit.W(Court.MID, mine ? Court.NET - 2 : Court.NET + 2, 1.5f), mine ? limon : Kit.Hex(Hud.RAKIP_HUD), mine ? 1.6f : 1.4f, true);
                         if (M.ogr != null && M.s != null && M.s.ogrHedef != null) { }
                         break;
                     }
                 case Ev.Text:
                     {
+                        if (M.DersV != null || M.ogr != null && M.ogr.dril == null && e.text != null && e.text.StartsWith("Tamam:")) break;   // derste sonucu kart söyler: "Tam orta ×3" gibi yazılar oyuncunun üstünde vuruşu örtmesin (2026-12-27)
+                        if (M.Dril != null && e.who == "me" && e.text != null && e.text.IndexOf("am orta", System.StringComparison.Ordinal) >= 0) break;   // görevde de: vuruşun sonucu kartta
                         Color c = e.type == "jump" ? Kit.Hex("#ff8a3c") : e.who == "me" && (e.type == "smash" || e.type == "kill" || e.onem >= 2) ? limon : e.type == "flow" ? Kit.Hex("#ffd23a") : e.type == "split" ? Kit.Hex("#7ad7ff") : e.who == "op" || e.who == null && e.onem >= 2 ? Kit.Hex("#ffd27a") : Color.white;
                         if (e.text == "Aldattın!") c = Kit.Hex("#7ad7ff");
                         if (e.text != null && e.text.StartsWith("Hedefte")) sfx.Hedefte();
