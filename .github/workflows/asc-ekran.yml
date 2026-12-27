@@ -54,7 +54,7 @@ jobs:
           SURUM: ${{ github.event_name == 'workflow_dispatch' && inputs.surum || '' }}
           KURU: ${{ (github.event_name == 'workflow_dispatch' && inputs.kuru) || startsWith(github.ref_name, 'asc-ss/kuru') }}
           DAL: ${{ github.ref_name }}
-          # 2026-12-27 (yasin "Evet, yenile"): 9 dilde yalnız 1. (smaç) ve 6. (Dolap) kare, main 5a2bf7d koduyla (r1326, r1327)
+          # 2026-12-27 (yasin "Evet, yenile" + "karakterimiz ... yeni modelle çek"): 9 dilde yalnız 1. (smaç, 5a2bf7d, r1326/r1327) ve 6. (Dolap, yeni karakter, Beden sayfası, 7ce163f + magaza/dolap-kostum, r1351/r1352) kare
           SADECE: tr,en-US,da,id,ja,ko,ms,th,zh-Hant
           SADECE_KARE: "1,6"
         run: |
