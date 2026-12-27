@@ -10,10 +10,10 @@ namespace BirdieSmash.Game
 {
     public partial class UiKok
     {
-        // Soyunma sayfasında, metni verilen ilk etiketi görünen alanın ortasına getirir. false: etiket yok.
+        // Soyunma sayfasında, metni böyle başlayan ilk etiketi görünen alanın ortasına getirir. false: etiket yok.
         public bool TaniDolapKaydir(string metin)
         {
-            Label l = null; sekmeKok[(int)Sekme.Soyunma].Query<Label>().ForEach(x => { if (l == null && x.text == metin && x.panel != null) l = x; }); if (l == null) return false;
+            Label l = null; sekmeKok[(int)Sekme.Soyunma].Query<Label>().ForEach(x => { if (l == null && x.text.StartsWith(metin) && x.panel != null) l = x; }); if (l == null) return false;
             var sv = l.GetFirstAncestorOfType<ScrollView>(); if (sv == null) return false; float ust = l.worldBound.center.y - sv.contentViewport.worldBound.center.y;
             sv.scrollOffset = new Vector2(sv.scrollOffset.x, Mathf.Max(0, sv.scrollOffset.y + ust)); return true;
         }
@@ -26,6 +26,7 @@ namespace BirdieSmash.Game
         {
             ui.KarakterAc(sayfa); yield return Bekle(kare ? 14 : 6); if (kare) yield return Cek(ad);
             int n; string s = ui.TasmaDenetimi(ad, out n); dyOlcu++; if (n > 0) dySorun++; if (n > 0 || kare) rap.AppendLine(s);
+            if (kare && (sayfa == UiKok.KAR_RAKET || sayfa == UiKok.KAR_KIYAFET) && ui.TaniDolapKaydir(L.T(sayfa == UiKok.KAR_RAKET ? "Şaft" : "Şort rengi") + " · ")) { yield return Bekle(8); yield return Cek(ad + "_alt"); }
             if (!kare || sayfa != UiKok.KAR_AYK) yield break;
             if (ui.TaniDolapKaydir(L.T("Tabanla aynı"))) { yield return Bekle(8); yield return Cek(ad + "_cip"); } else rap.AppendLine(ad + " · model çipleri yok");
         }
