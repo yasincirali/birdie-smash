@@ -180,7 +180,7 @@ namespace BirdieSmash.Game
             if (v.Count == 0) return null;
             var m = new Mesh { name = "raket_kordaj_serit" }; m.SetVertices(v); m.SetUVs(1, yon); m.SetUVs(2, yan); m.SetTriangles(t, 0);
             // şeritler gölgelendiricide birkaç piksel açılır: sınırı tel yarıçapı ve boru payı kadar büyüt (kesme yanlış atmasın)
-            var bb = m.bounds; bb.Expand(c.r * 4); m.bounds = bb; m.UploadMeshData(true);
+            var bb = m.bounds; bb.Expand(c.r * 4); m.bounds = bb; m.UploadMeshData(false);
             return m;
         }
 
@@ -196,7 +196,7 @@ namespace BirdieSmash.Game
             var v = new List<Vector3> { c.P(m0, 0) }; var t = new List<int>();
             foreach (var q in egri) v.Add(c.P(q, 0));
             for (int i = 0; i < egri.Count; i++) { t.Add(0); t.Add(1 + i); t.Add(1 + (i + 1) % egri.Count); }
-            var m = new Mesh { name = "raket_kafa_maske" }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateBounds(); m.UploadMeshData(true);
+            var m = new Mesh { name = "raket_kafa_maske" }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateBounds(); m.UploadMeshData(false);
             return m;
         }
 
@@ -220,7 +220,7 @@ namespace BirdieSmash.Game
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>(); int K = ic.Count;
             for (int i = 0; i < K; i++) { v.Add(c.P(ic[i], 0)); v.Add(c.P(dis[i], 0)); uv.Add(new Vector2(i / (float)K, 0)); uv.Add(new Vector2(i / (float)K, 1)); }
             for (int i = 0; i < K; i++) { int a = 2 * i, b = 2 * ((i + 1) % K); t.Add(a); t.Add(a + 1); t.Add(b); t.Add(b); t.Add(a + 1); t.Add(b + 1); }
-            var m = new Mesh { name = "raket_aldatma_halka" }; m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateBounds(); m.UploadMeshData(true);
+            var m = new Mesh { name = "raket_aldatma_halka" }; m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateBounds(); m.UploadMeshData(false);
             return m;
         }
 
