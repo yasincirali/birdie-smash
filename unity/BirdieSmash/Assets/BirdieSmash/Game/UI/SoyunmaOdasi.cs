@@ -1117,7 +1117,7 @@ namespace BirdieSmash.Game
             var g = Grup(baslik + " · " + sad); c.Add(g); var s = Satir("renkler"); c.Add(s);
             foreach (var o in l)
             {
-                var d = new VisualElement(); d.AddToClassList("renk"); if (yuvarlak) d.AddToClassList("renk--yuvarlak"); if (!o.acik) d.AddToClassList("renk--kilit");
+                var d = new VisualElement(); d.AddToClassList("renk"); d.AddToClassList(yuvarlak ? "renk--yuvarlak" : o.doku == null ? "renk--genis" : "renk--forma"); if (!o.acik) d.AddToClassList("renk--kilit");
                 d.style.backgroundColor = o.renk != null ? Kit.Hex(o.renk) : Kit.Hex("#22343a");
                 if (o.doku != null) { d.style.backgroundImage = new StyleBackground(o.doku); d.style.backgroundColor = Kit.Hex("#22343a"); d.AddToClassList("renk--forma"); }   // 2026-12-22: karo formanın önden resmi, koyu zeminde, oranı bozulmadan
                 OrnekIc(d, o, o.id == secili, baslik);
@@ -1126,11 +1126,16 @@ namespace BirdieSmash.Game
                 else { var oo = o; var dd = d; d.AddManipulator(new Clickable(() => KilitDokun(g, dd, oo, baslik))); }
                 s.Add(d);
             }
-            // 2026-12-23: forma karoları satırı doldurmak için büyür; son satırda tek kalan karo ötekilerden geniş duruyordu. Görünmez, yüksekliği
-            // sıfır dolgu öğeleri son satırı tamamlar (en çok dört sütun). Karolardan sonra eklenir: OrnekDokun sırayla (s[i] ↔ l[i]) eşler.
-            if (l.Count > 0 && l[l.Count - 1].doku != null) for (int i = 0; i < 3; i++)
+            if (!yuvarlak) SonSiraDolgu(s, l.Count > 0 && l[l.Count - 1].doku != null ? "renk--forma" : "renk--genis");
+        }
+        // 2026-12-23: karolar satırı doldurmak için büyür; son satırda tek kalan karo ötekilerden geniş duruyordu. Görünmez, yüksekliği sıfır dolgu
+        // öğeleri son satırı tamamlar (en çok beş sütun). Karolardan sonra eklenir: OrnekDokun sırayla (s[i] ↔ l[i]) eşler.
+        // 2026-12-27: yalnız forma deseninde değil, renk satırlarının hepsinde (iPad'de "Sv 20" ve "Sv 30" yarım satır genişliğindeydi).
+        void SonSiraDolgu(VisualElement s, string sinif)
+        {
+            for (int i = 0; i < 4; i++)
             {
-                var b = new VisualElement(); b.AddToClassList("renk"); b.AddToClassList("renk--forma"); b.pickingMode = PickingMode.Ignore; b.style.visibility = Visibility.Hidden;
+                var b = new VisualElement(); b.AddToClassList("renk"); b.AddToClassList(sinif); b.pickingMode = PickingMode.Ignore; b.style.visibility = Visibility.Hidden;
                 b.style.height = 0; b.style.minHeight = 0; b.style.marginTop = 0; b.style.marginBottom = 0; b.style.borderTopWidth = 0; b.style.borderBottomWidth = 0; s.Add(b);
             }
         }
@@ -1146,7 +1151,8 @@ namespace BirdieSmash.Game
             else if (!o.acik)
             {
                 var hp = new VisualElement(); hp.AddToClassList("renk-kilit-hap"); hp.pickingMode = PickingMode.Ignore; d.Add(hp);
-                hp.Add(Ikon(Ikonlar.Kilit, 10, Color.white)); if (!string.IsNullOrEmpty(o.kisa)) { var sy = Yazi(o.kisa, 10, "renk-kilit-yazi"); sy.style.color = Color.white; hp.Add(sy); }
+                // 2026-12-27: dairede uzun kısaltma (Danca "Niv. 16") kilitle birlikte sığmıyor; hap ve seviye kilidi zaten anlatır.
+                bool dar = d.ClassListContains("renk--yuvarlak") && o.kisa != null && o.kisa.Length > 5; if (!dar) hp.Add(Ikon(Ikonlar.Kilit, 10, Color.white)); if (!string.IsNullOrEmpty(o.kisa)) { var sy = Yazi(o.kisa, 10, "renk-kilit-yazi"); sy.style.color = Color.white; if (dar) sy.style.marginLeft = 0; hp.Add(sy); }
             }
             else if (o.renk == null) d.Add(Ikon(Ikonlar.Kisi, 18, SOLUK));
             if (o.parla) { d.AddToClassList("renk--isin"); var pz = Yazi("◆", 11, "renk-isin-isaret"); pz.style.color = ik; d.Add(pz); }
@@ -1189,11 +1195,12 @@ namespace BirdieSmash.Game
             foreach (var id in Vitrin.RAK_SIRA)
             {
                 string rid = id;
-                var d = new VisualElement(); d.AddToClassList("renk"); d.style.backgroundColor = Kit.Hex(Vitrin.RAK_RENK[id]);
+                var d = new VisualElement(); d.AddToClassList("renk"); d.AddToClassList("renk--genis"); d.style.backgroundColor = Kit.Hex(Vitrin.RAK_RENK[id]);
                 RenkIc(d, ad, id, Ayar.RGOR[k] == id);
                 var dd = d; d.AddToClassList("basilir"); d.AddManipulator(new Clickable(() => RenkDokun(s, g, ad, k, rid, dd)));
                 s.Add(d);
             }
+            SonSiraDolgu(s, "renk--genis");
         }
         void RenkIc(VisualElement d, string ad, string id, bool on)
         {

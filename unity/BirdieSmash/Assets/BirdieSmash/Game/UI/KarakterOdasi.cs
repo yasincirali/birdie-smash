@@ -335,8 +335,8 @@ namespace BirdieSmash.Game
             {
                 RenkSira(c, "Kordaj", "tel");
                 c.Add(Grup(L.T("Desen"))); var ds = Satir(); c.Add(ds);
-                ds.Add(Cip(L.T("Tek renk"), Ayar.RGOR["desen"] == "tek", () => { Ayar.RGOR["desen"] = "tek"; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }));
-                ds.Add(Cip(L.T("Ana ve çapraz ayrı"), Ayar.RGOR["desen"] == "iki", () => { Ayar.RGOR["desen"] = "iki"; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }));
+                ds.Add(Cip(L.T("Tek renk"), Ayar.RGOR["desen"] == "tek", () => { Ayar.RGOR["desen"] = "tek"; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }, null, true));
+                ds.Add(Cip(L.T("Ana ve çapraz ayrı"), Ayar.RGOR["desen"] == "iki", () => { Ayar.RGOR["desen"] = "iki"; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }, null, true));
                 if (Ayar.RGOR["desen"] == "iki") RenkSira(c, "Çapraz teller", "tel2");
             }
             // Yönlendirme sayfanın sonunda: görünüş sayfasının ilk satırı teknik olmasın (ilk tur karesi, 28 Kas).
@@ -685,7 +685,7 @@ namespace BirdieSmash.Game
                 if (sacGizli) k.style.opacity = .6f;
                 { var ay = Yazi(L.T(o.ad), 12, "kalin"); SozcukSigdir(ay); k.Add(ay); } KucukResim(k, Kozmetik.SAC, id, ks++, 72);   // 2026-12-22 (r506): üçlü ızgara, uzun ad küçülür, harf ortasından bölünmez
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 11, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }   // r55: " · deneniyor" dar kartta alta sarar
-                dr.Add(Yazi(du == ModelDurum.Kilitli ? L.T("Sv {0}", o.sv) : durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"));
+                { var sy = Yazi(du == ModelDurum.Kilitli ? L.T("Sv {0}", o.sv) : durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); if (du == ModelDurum.Kilitli) sy.style.whiteSpace = WhiteSpace.NoWrap; dr.Add(sy); }   // 2026-12-27: "Lv 12" iki satıra bölünüyordu
                 k.AddManipulator(new Clickable(() => KozDokun(Kozmetik.SAC, id)));
                 Erisim.Etiket(k, L.T("Saç modeli") + ", " + L.T(o.ad) + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);
                 iz.Add(k);
@@ -752,25 +752,28 @@ namespace BirdieSmash.Game
             if (Aksesuar.Var(takili))
             {
                 c.Add(Yazi(L.T("Yalnız görünüş: hız ve uzanma tabandaki ayakkabıdan. Model ve renk \"Görünüm yok\" seçilince görünür."), 12, "soluk"));
-                c.Add(Dugme(L.T("Ayakkabı tabanı · Oyun"), () => { Tik(); SoyunmaSegment(0); }, null, L.T("Güç, fiyat ve çubuklar orada"), 14));
+                c.Add(TekSatir(Dugme(L.T("Ayakkabı tabanı · Oyun"), () => { Tik(); SoyunmaSegment(0); }, null, L.T("Güç, fiyat ve çubuklar orada"), 14)));
                 return;
             }
             // 2026-11-20 inceleme (fikir 07:06 #6, §7 sadelik): "güç değişmez" üç kez söyleniyordu (iki paragraf + düğme); tek soluk
             // satır kaldı (görünüm takılıyken kullanılan cümle), yol düğmede.
             c.Add(Yazi(L.T("Yalnız görünüş: hız ve uzanma tabandaki ayakkabıdan. Model ve renk \"Görünüm yok\" seçilince görünür."), 12, "soluk"));
             c.Add(Grup(L.T("Ayakkabı modeli · {0}", L.T(Gear.GEAR["ayakkabi"][gor].ad))));
-            var cp = Satir("secim"); cp.style.flexWrap = Wrap.Wrap; c.Add(cp);
-            cp.Add(Cip(L.T("Tabanla aynı"), Ayar.AYK_GOR == "taban", () => { Ayar.AYK_GOR = "taban"; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }));
+            var cp = Satir("secim"); c.Add(cp);   // sarma USS'te: .satir sarar, büyük yazıda .secim tek sütun (satır içi sarma ikinci sütunu ekranın dışına atıyordu)
+            // 2026-12-27: sekiz çip tek satıra sıkışıyordu ("Klasik kort" 54>35, "Atölye'de" ortadan bölünüyordu; esas genişlik 0 olunca sarma hiç devreye
+            // girmiyor). Üçlü, dar sütunda ikili ızgara; ad sözcük arasından iki satıra iner.
+            System.Action<VisualElement> koy = d => { d.AddToClassList("cip--model"); cp.Add(d); };
+            koy(Cip(L.T("Tabanla aynı"), Ayar.AYK_GOR == "taban", () => { Ayar.AYK_GOR = "taban"; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }, null, true));
             foreach (var a in Gear.GEAR["ayakkabi"].Values)
             {
                 string id = a.id; bool sahip = gr.Sahip("ayakkabi", id), sec = Ayar.AYK_GOR != "taban" && gor == id;
-                if (sahip) cp.Add(Cip(L.T(a.ad), sec, () => { Ayar.AYK_GOR = id; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }));
+                if (sahip) koy(Cip(L.T(a.ad), sec, () => { Ayar.AYK_GOR = id; Ayar.KaydetSonra(); root.vitrin.Yenile(); SoyunmaGovdeKur(true); }, null, true));
                 // 2026-11-21 inceleme (fikir 12:06 #1): alınmamış model hiç görünmüyordu; sayfanın "önce gör" kuralının tek istisnasıydı.
                 // Şimdi çip "Atölye'de" alt yazısıyla durur; dokunuş Atölye'deki tabanda figürde dener (güç ve fiyat orada, satın alma
                 // da orada: 15 Kas kararı, güç taşıyan yuva Dolap'ta alınmaz). Dolap'ta deneAyk kurulmaz, alt çubuk satın alma önermez.
-                else cp.Add(Cip(L.T(a.ad), false, () => { SoyunmaSegment(0); Dene("ayakkabi", id); }, L.T("Atölye'de")));
+                else koy(Cip(L.T(a.ad), false, () => { SoyunmaSegment(0); Dene("ayakkabi", id); }, L.T("Atölye'de"), true));
             }
-            c.Add(Dugme(L.T("Ayakkabı tabanı · Oyun"), () => { Tik(); SoyunmaSegment(0); }, null, L.T("Güç, fiyat ve çubuklar orada"), 14));
+            c.Add(TekSatir(Dugme(L.T("Ayakkabı tabanı · Oyun"), () => { Tik(); SoyunmaSegment(0); }, null, L.T("Güç, fiyat ve çubuklar orada"), 14)));
             var l = new List<Ornek>(); foreach (var o in Karakter.Gorunum("ayakkabi")) l.Add(new Ornek { id = o.id, ad = o.ad, renk = o.renk, acik = sv >= o.sv, neden = L.T("Sv {0} gerekli", o.sv), kisa = L.T("Sv {0}", o.sv) });
             OrnekSira(c, L.T("Ayakkabı rengi"), l, Ayar.GORUNUM["ayakkabi"], id => { Ayar.GORUNUM["ayakkabi"] = id; Ayar.KaydetSonra(); }, true, false);
         }
@@ -940,8 +943,13 @@ namespace BirdieSmash.Game
                 { var ay = Yazi(L.T(o.ad), 14, "kalin"); SozcukSigdir(ay); k.Add(ay); } if (resim) KucukResim(k, kat, id, ks++, 72);   // 2026-12-22 (r506 th "ไม่ใส่เครื่องประดับ")
                 string nd = NadirAd(o.nadir); if (nd != null) k.Add(Yazi(nd, 12, "koz-nadir koz-nadir--" + o.nadir));
                 var dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.flexWrap = Wrap.Wrap; k.Add(dr); if (ik != null) { var i = Ikon(ik, 13, du == ModelDurum.Secili ? TURUNCU : SOLUK); i.style.marginRight = 4; dr.Add(i); }
-                { var dyz = Yazi(durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dyz.style.whiteSpace = WhiteSpace.Normal; dyz.style.flexShrink = 1f; dyz.style.maxWidth = Length.Percent(100); SozcukSigdir(dyz); dr.Add(dyz); }   // 2026-12-25 (r1089 iPad kilitli: "Sv 8 gerekli" karttan taşıyordu) sözcük arasından sarar; 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
-                if (dn == o.id && du != ModelDurum.Secili) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi"));
+                // 2026-12-27 (Malayca "Lv 5 · 250 Bulu" iki satıra kırılıp ikincisi kesiliyordu, 36>18): kilitli ve fiyatlı üründe seviye kilidin yanında,
+                // fiyat kendi satırında. Kilit zaten tek başına bir satır tutuyordu, kart uzamaz. Erişim etiketi tam cümle kalır. Fiyat satırı bütün genişliği
+                // alır ve tek satırda kalır (TekSatirYaDaSar).
+                bool ikili = du == ModelDurum.Kilitli && o.fiyat > 0;
+                if (ikili) { var sy = Yazi(L.T("Sv {0}", o.sv), 12, "durum-kilit"); sy.style.whiteSpace = WhiteSpace.NoWrap; dr.Add(sy); if (dn == o.id) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi")); dr = Satir("rakip-satir"); dr.pickingMode = PickingMode.Ignore; dr.style.alignSelf = Align.Stretch; dr.style.marginTop = 0; k.Add(dr); }
+                { var dyz = Yazi(ikili ? o.fiyat + " " + L.T("Tüy") : durum, 12, du == ModelDurum.Secili ? "durum-gecti" : "durum-kilit"); dyz.style.minWidth = 28; dyz.style.whiteSpace = WhiteSpace.Normal; dyz.style.flexShrink = 1f; dyz.style.maxWidth = Length.Percent(100); if (ikili) TekSatirYaDaSar(dyz); else SozcukSigdir(dyz); dr.Add(dyz); }   // 2026-12-25 (r1089 iPad kilitli: "Sv 8 gerekli" karttan taşıyordu) sözcük arasından sarar; 2026-12-24: dar kartta Tayca "ฟรี" 15 birime inip harf harf diziliyordu
+                if (dn == o.id && du != ModelDurum.Secili && !ikili) dr.Add(Yazi(" · " + L.T("deneniyor"), 12, "durum-simdi"));   // fiyatlı kilitlide seviyenin yanında
                 k.AddManipulator(new Clickable(() => KozDokun(kat, id)));
                 Erisim.Etiket(k, L.T(baslik) + ", " + L.T(o.ad) + (nd != null ? ", " + nd : "") + ", " + durum + (dn == o.id ? ", " + L.T("deneniyor") : ""), "dugme", du == ModelDurum.Secili);
                 iz.Add(k);
@@ -1043,6 +1051,9 @@ namespace BirdieSmash.Game
             KiyafetSatir(c, "bileklik", L.T("Raket kolunun bileğinde görünür."));
             c.Add(Yazi(L.T("Raketin görünüşü Raket kategorisinde."), 12, "soluk"));
         }
+        // 2026-12-27 (Japonca "ヘッドバンド · 工房" 44>22, İngilizce "Shoe sole · Game" 35>18): ortalı düğmede yazı kendi ölçülen genişliğinde yarım
+        // birimle ikinci satıra düşüp kesiliyordu. Kısa düğme yazısı tek satır; büyük yazıda sarma kalır.
+        VisualElement TekSatir(VisualElement d) { if (K <= 1.35f) { var y = d.Q<Label>(className: "dugme-yazi"); if (y != null) y.style.whiteSpace = WhiteSpace.NoWrap; } return d; }
         // Ekipman yuvasının takılı modeli: ad + görünüş notu + yuva sayfasına geçiş (44 pt düğme; durum yazıyla, renkle değil).
         void KiyafetSatir(VisualElement c, string yk, string not)
         {
@@ -1051,7 +1062,7 @@ namespace BirdieSmash.Game
             var k = Kart("ayk-satir"); c.Add(k);
             var b = Satir("arali"); b.pickingMode = PickingMode.Ignore; k.Add(b); b.Add(Yazi(L.T(Y.ad), 16, "kalin")); b.Add(Yazi(yok ? L.T("Takılı değil") : ad, 12, yok ? "durum-kilit" : "durum-gecti"));
             k.Add(Yazi(yok ? L.T("Atölye'den takınca figürde görünür.") : not, 12, "ipucu"));
-            k.Add(Dugme(L.T("{0} · Atölye", L.T(Y.ad)), () => { Tik(); YuvaAc(Y.k); }, null, null, 14));
+            k.Add(TekSatir(Dugme(L.T("{0} · Atölye", L.T(Y.ad)), () => { Tik(); YuvaAc(Y.k); }, null, null, 14)));
             Erisim.Etiket(k, L.T(Y.ad) + ", " + (yok ? L.T("Takılı değil") : ad) + ", " + (yok ? L.T("Atölye'den takınca figürde görünür.") : not), "metin");
         }
     }
