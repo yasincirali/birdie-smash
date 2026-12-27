@@ -40,7 +40,7 @@ class Final(Sahne):   # kapanış: takım, önde atlet zafer
 TC=4*60/130   # temas filmin 4. vuruşunda
 def tau(T): return -(.10*(TC-T)+.435*(1-T/TC)**2) if T<TC else .10*(T-TC)+.40*(T-TC)**2
 class Smac(Sahne):   # kanca: aynı smaç, vuruş başına başka karakter; zaman ve kamera filmin saatinde (T) kesintisiz
-    def __init__(s,dok,b0,renk,kd=1.0): s.__dict__.update(locals())
+    def __init__(s,dok,b0,renk,kd=1.0,km='2'): s.__dict__.update(locals())
     def kur(s):
         s.f=Figur(s.dok); s.figs=[p['o'] for p in s.f.p]; s.f.kok.scale=(s.kd,)*3; s.f.kok.rotation_euler=(0,0,math.pi)
         s.tc=.585; s.f.koy(s.tc*s.f.hz); g=[p['o'] for p in s.f.p if 'raket_tel__' in p['o'].name][0]; v=np.empty(len(g.data.vertices)*3,np.float32); g.data.vertices.foreach_get('co',v); v=v.reshape(-1,3); m=(v.min(0)+v.max(0))/2; s.C=V((-m[0],-m[1],m[2]))*s.kd; print('TEMAS',s.C,flush=True)
@@ -51,8 +51,9 @@ class Smac(Sahne):   # kanca: aynı smaç, vuruş başına başka karakter; zama
         if q<0: s.top.location=C+V((.05*q,-1.6*q,-4.6*q)); yn=V((0,-.35,-1))
         else: s.top.location=C+V((.02,-1,-.20))*(26*q); yn=V((0,-1,-.20))
         s.top.rotation_mode='QUATERNION'; s.top.rotation_quaternion=V((0,0,-1)).rotation_difference(yn.normalized())
-        u=T/(TC*1.25); KM=os.environ.get('KM','2')
+        u=T/(TC*1.25); KM=os.environ.get('KM',s.km)
         if KM=='0': a=math.radians(-30+45*u); r=3.0-.5*u; bak(s.k,(r*math.sin(a),-r*math.cos(a),2.55-.1*u),(.12,0,1.55+.12*u),47-3*u,-8+10*u,odak=r-.1,f=2.2)
+        elif KM=='3': a=math.radians(44-46*u); r=2.75-.35*u; bak(s.k,(r*math.sin(a),-r*math.cos(a),1.7+.85*u),(.05,0,1.30+.34*u),50-2*u,8-9*u,odak=r-.1,f=2.2)
         elif KM=='1': a=math.radians(-55+35*u); r=2.7-.4*u; bak(s.k,(r*math.sin(a),-r*math.cos(a),1.5),(.12,0,1.5+.15*u),50-3*u,-8+10*u,odak=r-.1,f=2.2)
         else: a=math.radians(-46+50*u); r=2.75-.35*u; bak(s.k,(r*math.sin(a),-r*math.cos(a),1.9+.75*u),(.05,0,1.28+.36*u),50-2*u,-8+10*u,odak=r-.1,f=2.2)
 S={}
@@ -63,6 +64,7 @@ def tanim():
     for i,(d,c) in enumerate((('robot_robot',(ORK,LIMON)),('hamam_gitar',('#FFC53A','#5FA8FF')),('panda_twist',('#FF5A6E',LIMON)),('tavsan_tavuk',('#FF8FD0','#6FC8FF')),('kedi_disko',(LIMON,ORK)),('kadin_helikopter',('#5FA8FF','#FF5A6E')))): S['dans_'+d.split('_')[0]]=Dans(d,a0=(-16,14)[i%2],a1=(10,-12)[i%2],renk=c,**T0.get(d,{}))
     for i,(d,c) in enumerate((('viking_yildiz',('#FF8A3C','#5FA8FF')),('cicek_dalga',('#FF8FD0',LIMON)),('sombrero_ucak',(LIMON,'#FFC53A')),('ordek_fiskiye',('#FFC53A','#6FC8FF')))): S['kos_'+d.split('_')[0]]=Dans(d,a0=(12,-12)[i%2],a1=(-8,8)[i%2],renk=c,**T0.get(d,{}))
     for b,(d,c) in enumerate((('hamam_smac',('#FFC53A','#5FA8FF')),('kedi_smac',(LIMON,ORK)),('robot_smac',(ORK,LIMON)),('panda_smac',('#FF5A6E',LIMON)),('atlet_smac',(LIMON,ORK)))): S['kanca%d'%b]=Smac(d,b,c)
+    S['mac']=Smac('kadin_smac',2,('#5FA8FF','#FF5A6E'),km='3')
     S['vs']=Vs(); S['final']=Final()
 if __name__=='__main__':
     tanim(); ad,kl,gec=sys.argv[1:4]
