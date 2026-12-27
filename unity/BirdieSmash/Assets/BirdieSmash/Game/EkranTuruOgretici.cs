@@ -60,7 +60,7 @@ namespace BirdieSmash.Game
             yield return Bekle(4); yield return Cek(on + "ders_dogru"); ogKare++; if (!bas) { rap.AppendLine(on + "ders: doğru vuruş yapılamadı SORUN"); ogSorun++; }
             if (koc)
             {
-                root.AnaMenu(); yield return Bekle(3); root.StartMatch(false, false, false); root.geriT = 0; root.GirisAtla(); botAcik = true; yield return AiVurus(12); root.Koc = Rehber.Bul("capraz_drop"); root.KocT = 3; yield return Bekle(3); yield return Cek(on + "koc"); ogKare++; botAcik = false; root.Koc = null;
+                root.AnaMenu(); yield return Bekle(3); root.StartMatch(false, false, false); root.geriT = 0; root.GirisAtla(); botAcik = true; yield return AiVurus(12); for (int i = 0; i < 400 && (root.match.s == null || root.match.s.serve); i++) yield return null; root.Koc = Rehber.Bul("capraz_drop"); root.KocT = 3; yield return Bekle(3); yield return Cek(on + "koc"); ogKare++; botAcik = false; root.Koc = null;
             }
             root.AnaMenu(); yield return Bekle(3);
         }

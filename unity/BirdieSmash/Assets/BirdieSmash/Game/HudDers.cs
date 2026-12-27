@@ -241,7 +241,7 @@ namespace BirdieSmash.Game
         string kocYazi, kocDil; Vurus kocV; Rehber.Iz kocZ;
         void KocCiz(Match M)
         {
-            var v = root.Koc; if (v == null || M.ogr != null) return; if (kocV != v || kocDil != L.Dil) { kocV = v; kocDil = L.Dil; bool ay = M.me.el < 0; kocZ = Rehber.Yol(v.jest, 1, ay); if (v.capraz) Rehber.Egik(kocZ, ay ? 35 : -35); kocYazi = L.T(v.ad) + ": " + L.T(v.nasil); }
+            var v = root.Koc; if (v == null || M.ogr != null) return; if (M.s == null && !M.between && M.svPending == null) return;   /* servis şeridi aynı yerde */ if (kocV != v || kocDil != L.Dil) { kocV = v; kocDil = L.Dil; bool ay = M.me.el < 0; kocZ = Rehber.Yol(v.jest, 1, ay); if (v.capraz) Rehber.Egik(kocZ, ay ? 35 : -35); kocYazi = L.T(v.ad) + ": " + L.T(v.nasil); }
             float a = Mathf.Clamp01(Mathf.Min((3.2f - root.KocT) / .15f, root.KocT / .3f)), ik = 34 * u, w = rx - lx, tw = w - ik - 30 * u; var st = SarStil(Stil(left, Mathf.RoundToInt(13 * fu), FontStyle.Bold), TextAnchor.MiddleLeft); float th = st.CalcHeight(Ic(kocYazi), tw), h = Mathf.Max(ik + 8 * u, th + 12 * u);
             var r = new Rect(lx, H - bot - 34 * u - 14 * u * nefesA - h, w, h); DersYuzey(); Boya(r, dersKutu, new Color(1, 1, 1, a));
             JestCiz(kocZ, new Rect(r.x + 8 * u, r.center.y - ik / 2, ik, ik), new Color(DERS_LIMON.r, DERS_LIMON.g, DERS_LIMON.b, a));
