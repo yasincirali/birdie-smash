@@ -242,12 +242,14 @@ namespace BirdieSmash.Game
         // bacaklar geri geri koşuyor, birbirinin içinden geçiyordu. Poz kesmenin altında değişir, harman yok.
         public void DansaKes(Athlete o)
         {
-            if (dansO != null || o == null || anim == null || hakem) return; dansO = o.Dansci(DANS_PAY); zaferGeri = 0; AyakBirak(); kaySonX = float.NaN; kayT = KAY_SURE; jGor = 0; cur = "idle"; prev = prev2 = null; blend = 1; altW = 0; altKlip = altOnce = null;
+            if (dansO != null || o == null || anim == null || hakem) return; dansO = o.Dansci(DANS_PAY); zaferGeri = 0; if (sevT >= 0) sevW = 1; AyakBirak(); kaySonX = float.NaN; kayT = KAY_SURE; jGor = 0; cur = "idle"; prev = prev2 = null; blend = 1; altW = 0; altKlip = altOnce = null; if (akisJ != null) { akisTaban.Sifirla(); akisSon.Sifirla(); }
         }
         // Figürün göründüğü yer (kamera, halka, kıvılcım buraya bakar).
         public Vector3 DansYeri(Athlete o, float y) { if (dansO != null) o = dansO; return Kit.W(o.x, o.y + (isMe ? 1 : -1) * zaferGeri, y); }
         // Show'un sonunda: sevinç sürüyorsa korumaları ve elindeki eşyası. false: sevinç yok.
         bool SevincKoruEsya(Match M) { if (sevT < 0) return false; katiFile = true; SevincKoru(sevId, sevW); katiFile = false; SevincEsya(sevId, sevT, sevW, M.reduce); return true; }
+        // Fileye yakın bitende kollar, figür fileden açılana dek (kesme ya da sekmenin yarısı) vuruşun sonunda kalır.
+        bool FiledeBekle() { return sevDongu && dansO == null && sevAth != null && Mathf.Abs(sevAth.y - Court.NET) < SEKME_PAY && (zaferBak != null || sevT < .1f + SEKME * .5f); }
         void AyakBirak() { for (int i = 0; i < 2; i++) { kilitli[i] = false; kilitO[i] = Vector3.zero; } }
         float FiledenGeri(Athlete o, float dt, ref float j)
         {

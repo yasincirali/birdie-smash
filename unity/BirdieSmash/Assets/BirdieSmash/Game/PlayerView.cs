@@ -1800,7 +1800,7 @@ namespace BirdieSmash.Game
             // Boşta duruşun genliği nefese bağlı (B4; hız Match.IdleIlerle'de): nefes %70'in altına inince yorgun klibi
             // (eller dizde) %35'e kadar karışır, beden soluklanır. Harmanlama bitmeden karıştırılmaz.
             if (cur == "idle" && blend >= 1 && o.nefes < .7f && D("yorgun") != null)
-            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); SevincKoruEsya(M); SacEz(dt); TopuElle(); Yuz(o, M, dt, cur); return; }
+            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(o, dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); SevincKoruEsya(M); AkisSon(o, dt); SacEz(dt); TopuElle(); Yuz(o, M, dt, cur); return; }
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
@@ -1816,6 +1816,7 @@ namespace BirdieSmash.Game
             }
             hazirKafa = UzanHazir(o, M) ? KafaVurusta(cur) : null;   // ana örneklemeden önce: önbellekte yoksa vuruş karesi örneklenir
             Sample(cur, ph, prev, prevPh, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend), altKlip, altPh, altW, prev2, prev2Ph, prev2Pay, altOnce, Mathf.SmoothStep(0, 1, altG));   // smoothstep (2026-10-26): doğrusal ağırlık geçişin başında ve sonunda hız kırığı veriyordu
+            AkisTaban(o, dt);   // atlayan eklem burada yakalanır (PlayerViewAkis)
             UstKol(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // üstten vuruşta kol başın üstünde (uzanmadan önce: uzanma bu pozdan ölçer)
             VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
@@ -1825,6 +1826,7 @@ namespace BirdieSmash.Game
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); if (!SevincKoruEsya(M)) { GirmeKoru(); BilekAnatomi(); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
+            AkisSon(o, dt);   // düzeltme katmanı açılıp kapanınca eklem atlamaz
             SacEz(dt); TopuElle(); Yuz(o, M, dt, clip);
         }
 
@@ -1934,7 +1936,7 @@ namespace BirdieSmash.Game
             bool bekleme = Bekleme(sevId);
             bool surer = sevDongu ? M.matchDone : sevT < sevSure && (M.between || (bekleme && M.s == null && M.rally == 0 && !M.matchDone));
             if (sevId == "tuy" && sevAth != null && sevAth.svAnim != null) surer = false;
-            float hedef = surer ? 1 : 0; sevW = Mathf.MoveTowards(sevW, hedef, dt / (surer ? .15f : .15f));
+            float hedef = surer && !FiledeBekle() ? 1 : 0; sevW = Mathf.MoveTowards(sevW, hedef, dt / (surer ? .15f : .15f));
             if (!surer && sevW <= 0) { sevT = -1; return; }
             // 2026-11-04 (yasin: "galibiyet sevinci kısmı çok dandik duruyor"): zafer kamerası yan-önden (70°) geliyor, oyuncu ise
             // fileye bakmaya devam ediyordu; sevinç profilden, yüz görünmeden okunuyordu. Maç sonu sevincinde gövde kameraya
@@ -3299,7 +3301,12 @@ namespace BirdieSmash.Game
         // Bileğin dünya dönüşü animasyondaki gibi kalır (taban açısı klipten). Yerde sayılma: bilek, boşta pozundaki
         // yüksekliğinin KILIT_Y kadar üstüne kadar. Havadayken (sıçrama, split hop) bilek yükseldiği için kendiliğinden kapalı.
         // Oyun kuralı değil; vuruş menzili Core'da. Kemikler bulunamazsa hiçbir şey yapılmaz.
-        const float KILIT_Y = .025f, KILIT_MAX = .28f, KILIT_BIRAK = 18f;
+        // Bırakılış (2026-12-28, yasin: "akıcılık"): fark üstel sönüyordu, yani en hızlı ilk karede; gerilmiş bacakta diz bir karede ~40° kırılıp ayak 10 cm
+        // atlıyordu (iki oyuncuda dakikada ~35). Fark artık KILIT_SURE içinde yumuşak başlar, yumuşak biter; bacak boyunu aşan kilit de beklemeden
+        // bırakılır, tam gerilmeye yaklaşan bacak son %6'yı yavaşlayarak açar (BacakBoy): diz kilitlenip geri fırlamaz.
+        const float KILIT_Y = .025f, KILIT_MAX = .28f, KILIT_SURE = .12f, BACAK_YUM = .94f;
+        readonly Vector3[] kilitB = new Vector3[2]; readonly float[] kilitU = { 1, 1 };
+        static Vector3 BacakBoy(Vector3 kalca, Vector3 hedef, float boy) { Vector3 d = hedef - kalca; float n = d.magnitude, q = n / Mathf.Max(1e-3f, boy); if (q <= BACAK_YUM) return hedef; const float k = .995f - BACAK_YUM; return kalca + d * ((BACAK_YUM + k * (1 - Mathf.Exp(-(q - BACAK_YUM) / k))) * boy / n); }
         float[] bilek0; readonly Vector3[] kilitP = new Vector3[2], kilitO = new Vector3[2]; readonly bool[] kilitli = new bool[2];
         void AyakKilit(float dt)
         {
@@ -3309,7 +3316,7 @@ namespace BirdieSmash.Game
             for (int i = 0; i < 2; i++)
             {
                 Transform th = kBacak[i * 3], kn = kBacak[i * 3 + 1], ft = kBacak[i * 3 + 2]; if (th == null || kn == null || ft == null) continue;
-                Vector3 A = ft.position - kalcaKay; bool yerde = A.y < bilek0[i] + KILIT_Y;   // A: kalça kaymasından önceki (klibin) ayak yeri
+                float boy = (kn.position - th.position).magnitude + (ft.position - kn.position).magnitude; Vector3 A = ft.position - kalcaKay; bool yerde = A.y < bilek0[i] + KILIT_Y;   // A: kalça kaymasından önceki (klibin) ayak yeri
                 if (yerde && !kilitli[i] && kilitO[i].sqrMagnitude < 1e-6f) { kilitli[i] = true; kilitP[i] = A; }
                 else if (yerde && !kilitli[i]) { kilitli[i] = true; kilitP[i] = A + kilitO[i]; }   // bırakılış sönmeden yeniden bastı: kaldığı yerden
                 Vector3 O = Vector3.zero;
@@ -3317,13 +3324,14 @@ namespace BirdieSmash.Game
                 {
                     O = new Vector3(kilitP[i].x - A.x, 0, kilitP[i].z - A.z);
                     // Gerilince bırakılır, fark söner; yarım metreden büyükse gövde ışınlandı (servis dizilişi): ayak hemen yerine.
-                    if (!yerde || O.magnitude > KILIT_MAX) { kilitli[i] = false; kilitO[i] = O.magnitude > .5f ? Vector3.zero : O; O = kilitO[i]; }
+                    if (!yerde || O.magnitude > KILIT_MAX || (A + O - th.position).magnitude > boy * 1.03f && O.magnitude > .02f) { kilitli[i] = false; kilitO[i] = O.magnitude > .5f ? Vector3.zero : O; kilitB[i] = O = kilitO[i]; kilitU[i] = 0; }
                     else kilitO[i] = O;
                 }
-                else if (!kilitli[i]) { kilitO[i] *= Mathf.Exp(-dt * KILIT_BIRAK); if (kilitO[i].sqrMagnitude < 1e-6f) kilitO[i] = Vector3.zero; O = kilitO[i]; }
-                if (O.sqrMagnitude < 1e-8f && kalcaKay.sqrMagnitude < 1e-8f) continue;
+                else { float u = kilitU[i] = Mathf.Min(1, kilitU[i] + dt / KILIT_SURE); O = kilitO[i] = kilitB[i] * (1 - u * u * (3 - 2 * u)); }
+                Vector3 B = BacakBoy(th.position, A + O, boy);
+                if (O.sqrMagnitude < 1e-8f && kalcaKay.sqrMagnitude < 1e-8f && (B - A).sqrMagnitude < 1e-8f) continue;
                 var rot = ft.rotation; Vector3 kutup = kn.position - (th.position + A) * .5f;
-                IK(th, kn, ft, A + O, kutup.sqrMagnitude > 1e-6f ? kutup : yaw.forward);
+                IK(th, kn, ft, B, kutup.sqrMagnitude > 1e-6f ? kutup : yaw.forward);
                 ft.rotation = rot;
             }
         }

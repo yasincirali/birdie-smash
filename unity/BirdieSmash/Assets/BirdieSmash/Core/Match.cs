@@ -1778,7 +1778,7 @@ namespace BirdieSmash.Core
                 if (!PREP_KARE.TryGetValue(clip, out hold) || !CLIP_N.TryGetValue(clip, out n)) ph = hit * .9f * Math.Min(1, o.prepA);
                 else
                 {
-                    int hitF = (int)Math.Floor(hit * n); float sal; bool ust = SALINIM.TryGetValue(clip, out sal); if (!ust) sal = SALINIM_V; float f = Math.Min(1, o.prepA) * hold;
+                    int hitF = (int)Math.Floor(hit * n); float sal; if (!SALINIM.TryGetValue(clip, out sal)) sal = SALINIM_V; float f = Math.Min(1, o.prepA) * hold;
                     // Hızlı vuruşta sürekli ileri salınım (2026-12-14, yasin "hızlı vuruş kliplerini sıklaştır"; ölçüm
                     // /mnt/project-files/birdie/hizli_vurus_olcum.md): tam kare kuralı kill/bh_kill/blokta (hitF − 1 = hold) ileri
                     // salınımı hiç göstermiyordu; raket kupa pozunda 0,1 sn durup temas karesinde tek karede ~0,55 m sıçrıyordu
@@ -1786,12 +1786,11 @@ namespace BirdieSmash.Core
                     // üstten olmayan kliplerde faz tutuştan temas fazına (hit, o.sw dalının ilk değeri) sürekli ilerler, temasta
                     // sıçrama kalmaz. Üstten vuruşlar (SALINIM listesi: raket düşüşü) eskisi gibi tam karede. Klip ve boyut aynı.
                     // Hedef temas karesinin hemen önü (hitF − 0,01): temas karesi yine ancak gerçek temasta gelir (BotMac prepEarly), kalan adım < 1 kare.
-                    if (!ust && !float.IsNaN(o.prepT) && o.prepT < sal) { float p0 = ((float)Math.Floor(Math.Min(hold, f)) + .5f) / n, son = Math.Max(p0, (hitF - .01f) / n); ph = p0 + (son - p0) * Math.Max(0, Math.Min(1, 1 - o.prepT / sal)); }
-                    else
-                    {
-                        if (!float.IsNaN(o.prepT) && o.prepT < sal) f = hold + (hitF - hold) * (1 - o.prepT / sal);
-                        ph = (Math.Min(hitF - 1, (float)Math.Floor(f)) + .5f) / n;   // tam kare (46943a8): komşu kare karışmaz   // temas karesi ancak gerçek temasta (o.sw dalı) gelir
-                    }
+                    // 2026-12-28 (yasin: "akıcılık, animasyonlarda sıkıcılık, performans konusunda sorun olmaması gerekiyor"): hazırlık ve üstten vuruşun
+                    // ileri salınımı tam karelerde duruyordu (46943a8, HTML'in kare kare çizimi); 60 Hz'de kol iki poz arasını tek karede 30–90° atlıyordu
+                    // (dakikada ~100 atlama, iki oyuncuda). FBX pozların arasını da pişmiş taşır (poz başına 3 kare): faz artık her yerde sürekli.
+                    float p0 = (Math.Min(hold, f) + .5f) / n; ph = p0;
+                    if (!float.IsNaN(o.prepT) && o.prepT < sal) ph = p0 + (Math.Max(p0, (hitF - .01f) / n) - p0) * Math.Max(0, Math.Min(1, 1 - o.prepT / sal));
                 }
             }
             // Split yalnız yerindeyken (2026-10-26): eşik 1,5 m/s'ydi; split pozu ayakları yerinde tutar, gövde 1,5 m/s'ye kadar
