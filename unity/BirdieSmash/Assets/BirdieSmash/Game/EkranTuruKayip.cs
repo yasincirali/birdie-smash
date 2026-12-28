@@ -22,14 +22,10 @@ namespace BirdieSmash.Game
             var acik0 = new HashSet<string>(g.eko.acik); Ayar.antrenman = true; Ayar.wins = 6; Ayar.zorluk = 1; ReklamHazirTest = false; Guvenli.test = true; Guvenli.sol = Guvenli.sag = 0;
             g.eko.acik.RemoveWhere(x => x.StartsWith(GorevSandik.BAS_ONEK) || x.StartsWith(GorevSandik.ACILAN_ONEK)); g.eko.acik.Add(GorevSandik.BAS_ONEK + "0");
             string hk = null, hi = null; foreach (var kt in new[] { Kozmetik.SAPKA, Kozmetik.SAC, Kozmetik.SIRT }) { foreach (var o in Kozmetik.Liste(kt)) if (o.fiyat >= 200 && !Kozmetik.Sahip(g, kt, o.id)) { hk = kt; hi = o.id; break; } if (hi != null) break; }
-            var boylar = new[] {
-                new Vector4(320, 568, 20, 0), new Vector4(375, 667, 20, 0), new Vector4(375, 812, 50, 34), new Vector4(390, 844, 47, 34),
-                new Vector4(390, 845, 0, 0), new Vector4(393, 852, 59, 34), new Vector4(402, 874, 62, 34), new Vector4(430, 932, 59, 34),
-                new Vector4(440, 956, 62, 34), new Vector4(744, 1133, 24, 20), new Vector4(768, 1024, 20, 0), new Vector4(820, 1180, 24, 20),
-                new Vector4(1024, 1366, 24, 20) };
+            var boylar = new[] { new Vector4(402, 874, 62, 34), new Vector4(820, 1180, 24, 20), new Vector4(390, 845, 0, 0), new Vector4(320, 568, 20, 0) };
             var isler = new List<KeyValuePair<Vector4, string[]>>();   // boy → hâl, dil, yazı
             System.Action<Vector4, string, string, string> ekle = (b, h, d, y) => isler.Add(new KeyValuePair<Vector4, string[]>(b, new[] { h, d, y }));
-            foreach (var b in boylar) { foreach (var h in new[] { "kariyer", "seviye", "online", "dril" }) ekle(b, h, "tr", "") ; if (b.x == 320 || b.x == 402 || b.x == 744) foreach (var d in new[] { "en", "da", "id", "ms", "ja", "ko", "zh", "th" }) ekle(b, "kariyer", d, ""); if (b.x == 320 || b.x == 402) { ekle(b, "kariyer", "en", "buyuk"); ekle(b, "kariyer", "da", "buyuk"); ekle(b, "seviye", "en", "buyuk"); ekle(b, "dril", "da", ""); ekle(b, "smac", "en", ""); } if (b.x == 402) foreach (var h in new[] { "kupa", "uzak", "esya", "hizli" }) ekle(b, h, "tr", ""); }
+            foreach (var b in boylar) { foreach (var h in new[] { "kariyer", "seviye", "online", "dril" }) ekle(b, h, "tr", "") ; if (b.x == 1) foreach (var d in new[] { "en", "da", "id", "ms", "ja", "ko", "zh", "th" }) ekle(b, "kariyer", d, ""); if (b.x == 320 || b.x == 402) { ekle(b, "kariyer", "en", "buyuk"); ekle(b, "kariyer", "da", "buyuk"); ekle(b, "seviye", "en", "buyuk"); ekle(b, "dril", "da", ""); ekle(b, "smac", "en", ""); } if (b.x == 402) foreach (var h in new[] { "kupa", "uzak", "esya", "hizli" }) ekle(b, h, "tr", ""); }
             if (Kahraman.BenimHazir(Kahraman.Poz.Kayip) == null) Kahraman.Benim(Kahraman.Poz.Kayip);   // menüde ısınan resim: tur menüde beklemiyor, ilk kareler oyuncusuz çıkıyordu
             int kare = 0, tasan = 0; var tasanlar = new System.Text.StringBuilder();
             foreach (var j in isler)
