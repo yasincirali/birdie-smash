@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 9
+      max-parallel: 14
       matrix:
         p: ${{ fromJson(needs.plan.outputs.p) }}
     steps:
@@ -56,14 +56,12 @@ jobs:
           git fetch -q --depth=1 --filter=blob:none origin tanitim-sonuc
           while read -r D; do [ -z "$D" ] && continue; for f in $(git ls-tree --name-only FETCH_HEAD "$D/"); do case "$f" in */dk*) git show "FETCH_HEAD:$f" > "/tmp/w/dk/$(basename "$f")";; esac; done; done < tool/tanitim/dokum.txt; ls /tmp/w/dk | wc -l
           read -r S A B <<< "${{ matrix.p }}"; export SPP=$(cat tool/tanitim/spp.txt 2>/dev/null || echo 24)
-          python3 /tmp/w/bl/film.py "$S" "$A-$B" ikisi 2>&1 | grep -E "KARE|rror|File" 
-          cd /tmp/w; python3 bl/birles.py "kf/$S"; N=$(printf %s_%04d "$S" "$A")
-          R="-colorspace bt709 -color_primaries bt709 -color_trc bt709"
-          ffmpeg -loglevel error -y -framerate 60 -start_number "$A" -i "kf/$S/%04d.jpg" -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv444p -c:v libx264 -preset slow -crf 8 $R "v/$N.mp4"
-          ffmpeg -loglevel error -y -framerate 60 -start_number "$A" -i "kf/$S/%04d_o.png" -vf alphaextract,format=gray,format=yuv420p -c:v libx264 -preset slow -crf 14 "v/${N}_m.mp4"; ls -la v
+          G=a,o; [ "$S" = telA ] && G=a,o,t
+          python3 /tmp/w/bl/film2.py "$S" "$A-$B" "$G" 2>&1 | grep -E "KARE|rror|File"
+          N=$(printf %s_%04d "$S" "$A"); python3 /tmp/w/bl/paket2.py "$S" "$A" "$N"; ls -la /tmp/w/v
       - name: film-sonuc dalına yaz
         run: |
-          git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"; W=/tmp/w/sonuc; D="f${{ github.run_number }}"; mkdir -p "$W/$D"; cp /tmp/w/v/*.mp4 "$W/$D/"
+          git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"; W=/tmp/w/sonuc; D="g${{ github.run_number }}/$(ls /tmp/w/v | head -1 | sed s/.mp4// )"; mkdir -p "$W/$D"; cp /tmp/w/v/* "$W/$D/"
           export GIT_INDEX_FILE=/tmp/w/sonuc.index
           for i in $(seq 1 15); do
             rm -f "$GIT_INDEX_FILE"; P=""

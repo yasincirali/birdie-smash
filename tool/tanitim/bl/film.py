@@ -63,7 +63,7 @@ class Smac(Sahne):   # kanca: aynı smaç, vuruş başına başka karakter; zama
         else: a=math.radians(-46+50*u); r=2.75-.35*u; bak(s.k,(r*math.sin(a),-r*math.cos(a),1.9+.75*u),(.05,0,1.28+.36*u),50-2*u,-8+10*u,odak=r-.1,f=2.2)
 S={}
 def KLP(k): i=k.index("-",1); return k[:i],k[i+1:]
-T0=dict(robot_robot=dict(t0=1.48),kedi_disko=dict(t0=1.06,hiz=1.15),hamam_gitar=dict(t0=.02,hiz=1.35),panda_twist=dict(t0=.02,hiz=1.4),tavsan_tavuk=dict(t0=.02,hiz=1.3),kadin_helikopter=dict(t0=.02,hiz=1.2),sombrero_ucak=dict(t0=1.45),viking_yildiz=dict(t0=.29),cicek_dalga=dict(t0=.02,hiz=1.15),ordek_fiskiye=dict(t0=.02,hiz=1.1))
+T0=dict(robot_robot=dict(t0=1.48),kedi_disko=dict(t0=1.06,hiz=1.15),hamam_gitar=dict(t0=.02,hiz=1.35),panda_twist=dict(t0=.02,hiz=1.4),tavsan_tavuk=dict(t0=.02,hiz=1.3),kadin_helikopter=dict(t0=.02,hiz=1.2),sombrero_ucak=dict(t0=float(os.environ.get("ST","2.0"))),viking_yildiz=dict(t0=.29),cicek_dalga=dict(t0=.02,hiz=1.15),ordek_fiskiye=dict(t0=.02,hiz=1.1))
 def tanim():
     B=60/130
     for i,(d,c) in enumerate((('robot_robot',(ORK,LIMON)),('hamam_gitar',('#FFC53A','#5FA8FF')),('panda_twist',('#FF5A6E',LIMON)),('tavsan_tavuk',('#FF8FD0','#6FC8FF')),('kedi_disko',(LIMON,ORK)),('kadin_helikopter',('#5FA8FF','#FF5A6E')))): S['dans_'+d.split('_')[0]]=Dans(d,a0=(-16,14)[i%2],a1=(10,-12)[i%2],renk=c,**T0.get(d,{}))

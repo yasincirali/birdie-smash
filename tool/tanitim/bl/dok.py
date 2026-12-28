@@ -67,11 +67,20 @@ class Figur:
         i=s.dugum('head')[0]; H=W[i].copy(); o=H[:,3].copy(); a=math.radians(der); ax=np.array(s.bas_eks,float); ax/=np.linalg.norm(ax); K_=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); R=np.eye(3)+math.sin(a)*K_+(1-math.cos(a))*K_@K_
         yak=[j for j,n in enumerate(s.J['dugum']) if n=='head' or n in('sac',) or (n=='aks' and np.linalg.norm(W[j][:,3]-o)<.75 and W[j][1,3]>o[1]-.05)]
         for j in yak: W[j][:,:3]=R@W[j][:,:3]; W[j][:,3]=o+R@(W[j][:,3]-o)
+    dizsin=None
+    def diz(s,W):   # diz bükülmesini sınırla: baldır, ayak ve parmak ucu diz çevresinde geri açılır (aşırı bükülmede diz derisi yırtılıyor)
+        for y in 'lr':
+            t,c,f,b=[s.J['dugum'].index(n+y) for n in ('thigh_','calf_','foot_','ball_')]; H,D,A=(W[i][:,3].copy() for i in (t,c,f)); u=(D-H)/np.linalg.norm(D-H); v=(A-D)/np.linalg.norm(A-D); aci=math.degrees(math.acos(max(-1,min(1,float(u@v))))); 
+            if aci<=s.dizsin-14: continue
+            x=aci-(s.dizsin-14); yeni=s.dizsin-14+14*(1-math.exp(-x/14)); ax=np.cross(u,v); n=np.linalg.norm(ax)
+            if n<1e-6: continue
+            ax/=n; a=math.radians(yeni-aci); K_=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); R=np.eye(3)+math.sin(a)*K_+(1-math.cos(a))*K_@K_
+            for j in (c,f,b): W[j][:,:3]=R@W[j][:,:3]; W[j][:,3]=D+R@(W[j][:,3]-D)
     bas_eks=(1,0,0); egim=0
     def koy(s,f):
         W=s.mat(f).astype(np.float64).copy()
         if s.egim: s.basegim(W,s.egim)
-        if True:pass
+        if s.dizsin: s.diz(W)
         a=int(min(max(round(f),0),s.K-1))
         for d in s.p:
             on=bool(s.acik[a,d['i']]); d['o'].hide_render=not on
