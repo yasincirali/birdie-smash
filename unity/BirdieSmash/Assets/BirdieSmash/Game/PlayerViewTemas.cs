@@ -17,16 +17,15 @@ namespace BirdieSmash.Game
         // Yer açma: raket (el → kafa ~1 m) koldan uzun olduğundan .25 m öndeki topa kırılmadan yetişemez; gerçek oyuncu son adımını topun
         // gerisinde bırakır. Figür hazırlıkta klibin temas uzaklığının YER_PAY'ı kadar geride kalır (en çok YER_MAX, YER_HIZ m/sn ile; ayak
         // kilidi adımı yere basar), vuruştan sonra yerine döner. Yalnız görünüm: Core'daki konum, menzil ve koşu aynı. yerAc: geriye, yerYan: raket yanına (m).
-        const float YER_PAY = .8f, YER_MAX = .5f, YER_HIZ = 1.6f, YER_SERVIS = 2.1f, YER_DON = .35f, YER_ONCE = .45f, YER_BOL = .15f, RTH_ALTINA = .45f; float yerAc, yerYan;
+        const float YER_PAY = .8f, YER_MAX = .5f, YER_HIZ = 1.6f, YER_DON = .35f, YER_ONCE = .45f, YER_BOL = .15f, RTH_ALTINA = .45f; float yerAc, yerYan;
         void YerAc(Athlete o, Match M, float dt)
         {
             string clip = o.prepA > .08f ? o.prepClip : null;
             float istek = 0, yan = 0; if (hakem || kafa == null || dt <= 0) return;
-            if (o.sw > 0) { if (o.sw > .5f) { istek = yerAc; yan = yerYan; } }
+            if (o.sw > 0) { if (o.sw > (sdVar ? SD_BIRAK : .5f)) { istek = yerAc; yan = yerYan; } }
             else if (o.svAnim != null || M.s == null && !M.between && M.server == Kim && o.svClip != null)
-            {   // servis: top gövdenin baktığı yönde önünde kalır (çapraz kutuya dönünce omuzun yanına kaçıyordu); backhand serviste biraz solda
-                bool bh = o.svClip == "serve_bh" || o.svClip == "serve_flick"; float a = o.servisDon * Mathf.Deg2Rad, y = bh ? SERVIS_BH_YAN : -SERVIS_YAN, z = bh ? SERVIS_BH_ON : SERVIS_ON;
-                istek = z * Mathf.Cos(a) + y * Mathf.Sin(a) - .45f; yan = -z * Mathf.Sin(a) + y * Mathf.Cos(a);
+            {   // servis: bütün servisler aynı yerden (PlayerViewServis)
+                ServisYeri(o, out istek, out yan);
             }
             else if (clip != null && Match.CLIP_HIT.ContainsKey(clip) && !UstVurus(clip) && !Match.BhUst(clip) && !clip.StartsWith("serve") && M.s != null && !M.s.dead && M.s.from != Kim)
             {
@@ -50,7 +49,7 @@ namespace BirdieSmash.Game
             {   // clear: top omuzun hemen üstünde, raket hafif geriye yatık (gerçekte ~105°; ISBS ölçümü)
                 float m = isMe ? 1 : -1, on = o.prepT > 0 && !isMe ? (o.y + o.svy * o.prepT * .5f - M.icpt.y) * m : (o.y - M.s.y) * m; istek = Mathf.Clamp(CLEAR_ON - on, -.25f, 0);
             }
-            float hiz = dt * (istek == 0 && yan == 0 ? YER_DON : o.svAnim != null && !ElSirti(o.svClip) ? YER_SERVIS : YER_HIZ); yerAc = Mathf.MoveTowards(yerAc, istek, hiz); yerYan = Mathf.MoveTowards(yerYan, yan, hiz);
+            float hiz = dt * (istek == 0 && yan == 0 ? YER_DON : YER_HIZ); yerAc = Mathf.MoveTowards(yerAc, istek, hiz); yerYan = Mathf.MoveTowards(yerYan, yan, hiz);
         }
 
         // Kayma yalnız gereken kadar: istenen yere YER_BOL yakınsa gövde yerinde kalır (ayak kaymasın).
@@ -64,8 +63,8 @@ namespace BirdieSmash.Game
             yan = bh ? -.9f : .9f; on = bh ? .4f : .8f; return true;
         }
         // Servis teması: top elden çıktığı yerden (Core/ServisAt) raketle buluşur; eskiden raket kafası topun .8 m solundaydı.
-        const float CLEAR_ON = .1f, SERVIS_BH_ON = .45f, SERVIS_BH_YAN = .55f;
-        const float SERVIS_ON = .9f, SERVIS_YAN = .75f, SERVIS_GIR = .16f, SERVIS_ALT = 0;
+        const float CLEAR_ON = .1f;
+        const float SERVIS_GIR = .16f, SERVIS_ALT = 0;
         Vector3 ServisTemasi(Athlete o) { float z = o.svClip == "serve_bh" ? Match.SERVIS["kisa"].z : o.svClip == "serve_flick" ? Match.SERVIS["flick"].z : Match.SERVIS["yuksek"].z + SERVIS_ALT; return KW(o.x, o.y + (isMe ? -.45f : .45f), z - SERVIS_ALT); }
 
         // Boyun sınırı: baş gövdeye göre en çok BOYUN_MAX° yatar (insan boynu geriye ~60–70°, yana ~45°). Baş üstü backhand kliplerinde baş
@@ -92,6 +91,7 @@ namespace BirdieSmash.Game
 
         void AltTemas()
         {
+            Quaternion tutus = kafa.parent.localRotation; if (uzanKavis) KavisTutus(tutus, 1);   // çözüm hep aynı tutuşla
             Transform S = kKol[3], E = kKol[4], H = kKol[5]; float w = uzanW; Vector3 T = uzanHedef, up = yaw.up, ri = yaw.right, fw = yaw.forward;
             float la = (E.position - S.position).magnitude, lb = (H.position - E.position).magnitude, A = la + lb, L = (kafa.position - H.position).magnitude; if (L < 1e-4f) return;
             if (kOmurga.Count > 0)
@@ -122,7 +122,7 @@ namespace BirdieSmash.Game
                 if (servisBh) c0 += Mathf.Max(0, h.y - elUst) * 14 + Mathf.Max(0, .16f - onde) * 8;   // el göğüs hizasında ve önde
                 if (servisOn) c0 += Mathf.Max(0, h.y - elUst + .12f) * 14;   // forehand servis: el göğsün altında, raket kafası aşağıdan gelir
                 if (yuksek > 0) c0 += Mathf.Max(0, h.y - T.y + .25f) * yuksek;   // omuzdan yüksek top: el topun altında, raket kafası yukarıda
-                if (altVar2) c0 += (h - s0 - onceEl).magnitude * (yakin ? 1.4f : .8f);   // önceki karenin çözümüne yakın kal
+                if (altVar2) c0 += (h - s0 - onceEl).magnitude * (uzanKavis ? SV_YAKIN : yakin ? 1.4f : .8f);   // önceki karenin çözümüne yakın kal
                 if (c0 >= enk) return;
                 c0 += 10 * (GovdeGir(h, ga, gb, ALT_GOVDE + .04f) + GovdeGir(h + hr * (L * .35f), ga, gb, ALT_GOVDE) + GovdeGir(h + hr * (L * .65f), ga, gb, ALT_GOVDE)
                     + Mathf.Max(0, R + .06f - (h - mc).magnitude) + Mathf.Max(0, R + .04f - (h + hr * (L * .35f) - mc).magnitude));
@@ -134,13 +134,14 @@ namespace BirdieSmash.Game
                     if (Vector3.Dot(on, hr) > .2f) return;
                 }
             }
-            if (n0 < (A + L) * .985f)
+            bool tut = uzanKavis && kavisK <= 0 && kavisX < 0 && altVar2; if (tut) { eniyi = s0 + yaw.rotation * kavisEl; enF = yaw.rotation * kavisF; enK = yaw.rotation * kavisKut; }   // takip: temas çözümü gövdeyle sürer
+            else if (n0 < (A + L) * .985f)
             {   // önce seyrek tarama, sonra en iyinin çevresinde iki kat ince
                 for (int i = 0; i < 10; i += 2) for (int j = 0; j < 20; j += 2) Dene(i, j);
                 for (float ad = 1; ad > .4f; ad *= .5f) { float ci = enI, cj = enJ; for (int m = 0; m < 9; m++) if (m != 4) Dene(Mathf.Clamp(ci + (m % 3 - 1) * ad, 0, 9), cj + (m / 3 - 1) * ad); }
             }
-            Vector3 hd = Vector3.Lerp(h0, eniyi, w), rd = (T - eniyi).normalized; var rot = H.rotation;
-            if (uzanKavis) KavisUygula(eniyi, enK, rd, enF, w); else {
+            Vector3 hd = Vector3.Lerp(h0, eniyi, w), rd = tut ? yaw.rotation * kavisSap : (T - eniyi).normalized; if (uzanKavis && !tut) { kavisEl = YawYerel(eniyi - s0); kavisF = YawYerel(enF); kavisKut = YawYerel(enK); kavisSap = YawYerel(rd); } var rot = H.rotation;
+            if (uzanKavis) { KavisTutus(tutus, w); KavisUygula(eniyi, enK, rd, enF, w); } else {
             IK(S, E, H, hd, Vector3.Slerp(kut0, enK, w));
             // sap klipteki yönden çözüme en kısa yoldan gider, kendi ekseninde dönme ayrı yayılır (tek dönüşe karıştırınca raket gövdenin arkasından dolanıyordu)
             Vector3 fs = Quaternion.FromToRotation(r0, rd) * (rot * elF), ff = Vector3.ProjectOnPlane(enF, rd).normalized, sd = Vector3.Slerp(r0, rd, w).normalized;
@@ -148,7 +149,7 @@ namespace BirdieSmash.Game
             H.rotation = Quaternion.AngleAxis(don * w, sd) * Quaternion.FromToRotation(r0, sd) * rot;
             if (w < .999f && BilekAsim(1) > .5f)
             {   // ara karede bilek sınırı aşılıyorsa en yakın sınır içi dönme: yoksa BilekAnatomi eli çevirip raketi yolundan çıkarır
-                Vector3 f, fy = H.rotation * elF, yz = yuzD; float ta = elTaraf; elTaraf = 0; yuzD = fy; ElCoz((H.position - E.position).normalized, (S.position - E.position).normalized, sd, fy, .5f, float.MaxValue, out f); yuzD = yz; elTaraf = ta; H.rotation = ElDon(sd, f);
+                Vector3 f, fy = H.rotation * elF, yz = yuzD; float ta = elTaraf; elTaraf = servisBh ? 1 : 0; yuzD = fy; ElCoz((H.position - E.position).normalized, (S.position - E.position).normalized, sd, fy, .5f, float.MaxValue, out f); yuzD = yz; elTaraf = ta; H.rotation = ElDon(sd, f);
             }
             OnKolPay(rot); }
             TaniYol = BilekAsim(1); altF = YawYerel(enF);
