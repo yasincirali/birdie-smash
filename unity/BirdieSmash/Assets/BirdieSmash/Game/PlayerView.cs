@@ -1804,7 +1804,7 @@ namespace BirdieSmash.Game
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
-                if (o.yuru && o.ayakKlip != null)
+                if (o.yuru && o.ayakKlip != null && !SmacKlipDonuk(o))
                 {   // servisten dönüşte katmanın kendi klip geçişi (2026-12-28): bacaklar chassé → kros'a tek karede geçiyor, leğen 50° atlıyordu; ALT_GECIS sn'de
                     // karışır (faz ortak). Yalnız servis takibinde: rallide ters yönlü adımlar karışınca basan ayak kayıyor (yerde ayak hızı 0,60 → 0,69 m/s).
                     if (altKlip != null && altKlip != o.ayakKlip) { altOnce = altKlip; altG = altW > .01f && (ServisKlibi(cur) || blend < 1 && ServisKlibi(prev)) ? 0 : 1; }
