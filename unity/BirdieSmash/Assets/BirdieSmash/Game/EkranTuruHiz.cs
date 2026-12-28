@@ -164,10 +164,32 @@ namespace BirdieSmash.Game
             }
             Ayar.dil = dil0; Hz("yerlesim_dongu", hzDongu - hep, "adet"); yield return Boyut(w0, h0); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(6);
         }
+        // Süreç belleğinin adres haritası, en sonda bir kez: artış Mono yığınında mı, yazılım çizicisinde mi, dosyalarda mı (yalnız ölçüm dalı).
+        void HzHarita()
+        {
+            try
+            {
+                var top = new Dictionary<string, double>(); string ad = "?"; double boy = 0;
+                foreach (var l in File.ReadLines("/proc/self/smaps"))
+                {
+                    var p = l.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries); if (p.Length == 0) continue;
+                    if (!p[0].EndsWith(":"))
+                    {
+                        var u = p[0].Split('-'); boy = (System.Convert.ToInt64(u[1], 16) - System.Convert.ToInt64(u[0], 16)) / 1048576.0;
+                        ad = p.Length > 5 ? Path.GetFileName(p[5]) : "anonim " + p[1] + (boy < 1 ? " <1" : boy < 8 ? " 1-8" : boy < 64 ? " 8-64" : " 64+");
+                    }
+                    else if (p[0] == "Rss:") { double v; top.TryGetValue(ad, out v); top[ad] = v + double.Parse(p[1]) / 1024; }
+                }
+                var sira = new List<KeyValuePair<string, double>>(top); sira.Sort((x, y) => y.Value.CompareTo(x.Value)); string sat = "hiz_bilgi bellek haritası";
+                for (int i = 0; i < sira.Count && i < 18; i++) sat += " · " + sira[i].Key + " " + sira[i].Value.ToString("F0"); rap.AppendLine(sat);
+            }
+            catch (System.Exception e) { rap.AppendLine("hiz_bilgi bellek haritası okunamadı " + e.Message); }
+        }
         IEnumerator HzBellek(string ad)
         {
             yield return Resources.UnloadUnusedAssets(); System.GC.Collect(); yield return null; int doku = 0, agN = 0, mal = 0; foreach (var t in Resources.FindObjectsOfTypeAll<Texture>()) if (t != null) doku++; foreach (var t in Resources.FindObjectsOfTypeAll<Mesh>()) if (t != null) agN++; foreach (var t in Resources.FindObjectsOfTypeAll<Material>()) if (t != null) mal++;
-            Hz("bellek." + ad + ".ayrilan", Profiler.GetTotalAllocatedMemoryLong() / 1048576.0, "MB"); Hz("bellek." + ad + ".islem", HzRss("VmRSS"), "MB"); Hz("bellek." + ad + ".mono", Profiler.GetMonoUsedSizeLong() / 1048576.0, "MB"); Hz("bellek." + ad + ".doku", doku, "adet"); Hz("bellek." + ad + ".ag", agN, "adet"); Hz("bellek." + ad + ".malzeme", mal, "adet"); HzYaz();
+            Hz("bellek." + ad + ".ayrilan", Profiler.GetTotalAllocatedMemoryLong() / 1048576.0, "MB"); Hz("bellek." + ad + ".islem", HzRss("VmRSS"), "MB"); Hz("bellek." + ad + ".mono", Profiler.GetMonoUsedSizeLong() / 1048576.0, "MB"); Hz("bellek." + ad + ".doku", doku, "adet"); Hz("bellek." + ad + ".ag", agN, "adet"); Hz("bellek." + ad + ".malzeme", mal, "adet");
+            rap.AppendLine("hiz_bilgi bellek dökümü " + ad + " · mono yığın " + (Profiler.GetMonoHeapSizeLong() / 1048576.0).ToString("F0") + " · mono kullanılan " + (Profiler.GetMonoUsedSizeLong() / 1048576.0).ToString("F0") + " · ayrılmış " + (Profiler.GetTotalReservedMemoryLong() / 1048576.0).ToString("F0") + " · çizim sürücüsü " + (Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576.0).ToString("F0") + " · anonim " + HzRss("RssAnon").ToString("F0") + " · dosya " + HzRss("RssFile").ToString("F0") + " · paylaşılan " + HzRss("RssShmem").ToString("F0") + " · tepe " + HzRss("VmHWM").ToString("F0")); HzYaz();
         }
         IEnumerator HizTuru()
         {
@@ -201,7 +223,7 @@ namespace BirdieSmash.Game
             // Sızıntı: maç aç, menüye dön. İkinci turdan son tura bellek ve nesne sayısı artmamalı (uzun oturumda çökmenin ilk nedeni bellek).
             for (int d = 1; d <= 6; d++) { adim = "sizinti " + d; root.StartMatch(false, false, false); botAcik = true; yield return Bekle(12); botAcik = false; root.AnaMenu(); yield return Bekle(6); if (d == 2 || d == 6) yield return HzBellek("tur" + d); }
             adim = "kart"; yield return HzKart(Ayar.dil); yield return HzKart("ja"); yield return HzKart("th");
-            SabitDt = 0; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; Ayar.target = tg0; Hz("olcek.son", HzOlcek(), "ms"); Hz("bellek.tepe", HzRss("VmHWM"), "MB"); Hz("hata", hzHata, "adet"); Hz("tur_suresi", Time.realtimeSinceStartup - t0, "sn"); Application.logMessageReceived -= HzGunluk; foreach (var k in pfK) if (k.Valid) k.Dispose(); rap.AppendLine("hiz_bitti"); HzYaz();
+            SabitDt = 0; GameRoot.TurTohum = 0; Rakipler.Tohum = rt0; Ayar.target = tg0; Hz("olcek.son", HzOlcek(), "ms"); Hz("bellek.tepe", HzRss("VmHWM"), "MB"); HzHarita(); Hz("hata", hzHata, "adet"); Hz("tur_suresi", Time.realtimeSinceStartup - t0, "sn"); Application.logMessageReceived -= HzGunluk; foreach (var k in pfK) if (k.Valid) k.Dispose(); rap.AppendLine("hiz_bitti"); HzYaz();
         }
     }
 }
