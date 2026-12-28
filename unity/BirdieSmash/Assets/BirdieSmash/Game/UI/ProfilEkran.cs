@@ -87,7 +87,7 @@ namespace BirdieSmash.Game
             tf.RegisterCallback<FocusOutEvent>(e => adKip(false));
             var unY = Yazi(L.T(un.ad) + Karakter.KademeEki(un, p), 14, "kalin"); ad.Add(unY); SozcukSigdir(unY);   // 2026-11-07: ×2'de "Neighbourhoo/d" bölünüyordu
             // 2026-11-22 inceleme (fikir 02:06 #5): "Dengeli · Denge" kekeme okunuyordu, hangisinin tarz hangisinin raket olduğu söylenmiyordu.
-            var tzY = Yazi(L.T("{0} tarz · {1} raketi", L.T(tz.ad), L.T(Gear.GEAR["raket"][gr.raket].ad)), 12); ad.Add(tzY); SozcukSigdir(tzY);   // 2026-12-28 (r1432, 320 pt ×1,12 Danca): "Nybegynder-ketsjer" harften bölünüyordu
+            ad.Add(Yazi(L.T("{0} tarz · {1} raketi", L.T(tz.ad), L.T(Gear.GEAR["raket"][gr.raket].ad)), 12));
             // 2026-11-28 inceleme (fikir 02:06 #3, §10.3): Profil'de dokuz yazı boyu vardı (12–26); ad 22 ile dünya sırası 26 yan yana
             // farklı boydaydı. Dört basamak: 24 başlık/ad/rakam, 16 satır adı, 14 ikincil, 12 sayaç ve dipnot.
             int ds = Hikaye.OyuncuSira(Hikaye.Galibiyet(p));

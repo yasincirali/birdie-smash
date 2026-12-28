@@ -72,8 +72,9 @@ namespace BirdieSmash.Game
 
         // 2026-12-28 (r1428, 320 pt + Büyük yazı ×1,3: "Oyunc/u", "Neighbourho/od"): Profil kartının yan yana düzeni yalnız yazı ölçeğine
         // (K ≥ 1,35) bakıyordu; dar telefonda ad sütunu ×1,3'te 34 birime düşüp sözcükleri harften bölüyordu. Yazıya kalan yer (panel eni / K)
-        // 280 birimin altındaysa kart alt alta dizilir: 320'de ×1,15'ten, 360'ta ×1,29'dan sonra; 375 ve üstünde eşik aynı (1,35).
-        const float PROFIL_YAN_EN = 280;
+        // 287 birimin altındaysa kart alt alta dizilir: 320'de iOS'un ilk büyük basamağından (×1,12; r1439 Danca "Nybegynde/r"), 360'ta
+        // ×1,26'dan sonra. 375 ve üstünde eşik aynı (1,35): Büyük (×1,3) 288,5 ile yan yana kalır.
+        const float PROFIL_YAN_EN = 287;
         bool ProfilKartDikey { get { float pw, ph; PanelBoyu(out pw, out ph); return K >= 1.35f || pw / K < PROFIL_YAN_EN; } }
 
         // Ekran ya da güvenli alan değiştiyse eşleme ve boyut sınıfı. Dönüş: sınıf değişti (menü yeniden kurulmalı).
