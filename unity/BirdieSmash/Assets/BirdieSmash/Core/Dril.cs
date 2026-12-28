@@ -87,10 +87,9 @@ namespace BirdieSmash.Core
             if (neden == Ozet.NEDEN_DISARI) aday.Add("derin");
             else if (neden == Ozet.NEDEN_RAKIP_SMAC) { aday.Add("savunma"); aday.Add("blok"); }
             else if (neden == Ozet.NEDEN_RAKIP_FILE) { aday.Add("file_dibi"); aday.Add("lift"); }
-            if (M.stil != null && M.stil.id == "smasci" || M.smacKarsila == 0 && M.smashes == 0) aday.Add("savunma");
-            if (M.kills == 0 && wins >= 3) aday.Add("kill");
-            if (M.deceives == 0 && wins >= 3) aday.Add("aldat");
-            if (M.splits == 0) aday.Add("split");
+            else if (neden == Ozet.NEDEN_YER) aday.Add("split");
+            // 2026-12-28 (yasin: "Kaybetme kısmı da tekrar oynatmaya isteklenfşrmeli."): yazıyla ilgisi olmayan yedekler (savunma, aldatma…) kalktı.
+            // Kart "dışarı gidecek topu bırak" derken düğme "Savunma" diyordu. Nedeni çalıştıran ders yoksa düğme çıkmaz, göz Rövanş'ta kalır.
             foreach (var id in aday) if (Bul(id) != null && (p == null || p.DrilYildiz(id) < YILDIZ)) return id;
             return null;
         }

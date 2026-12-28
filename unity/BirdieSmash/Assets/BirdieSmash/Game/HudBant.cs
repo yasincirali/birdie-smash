@@ -232,6 +232,7 @@ namespace BirdieSmash.Game
             if (!OkuAcik || Event.current.type != EventType.Repaint) return; var R = root;
             Oku(new Rect(x, top, w, Mathf.Max(20, yB - top)), (R.bittiBas ?? "") + (string.IsNullOrEmpty(R.bittiUst) ? "" : ", " + R.bittiUst) + (string.IsNullOrEmpty(R.bittiAltNot) ? "" : ", " + R.bittiAltNot));
             Oku(new Rect(x, yS, w, 60 * aS), R.bittiSkor ?? L.T("Sen") + " " + M.sc[0] + ", " + M.RakipAd(false) + " " + M.sc[1]);
+            if (R.bittiNeden != null && !ayrinti) Oku(new Rect(x, yS + 60 * aS, w, 40 * aS), R.bittiNeden + (string.IsNullOrEmpty(R.bittiCare) ? "" : ". " + R.bittiCare));   // çarenin tamamı, ekranda kısalsa da
             if (ayrinti) { Oku(new Rect(x, yO, w, Mathf.Max(20, yY - yO)), R.bittiBilgi); return; }
             if (R.bittiMaske >= 0 && R.bittiKosul != null) { string ys = ""; int n = Mathf.Min(Mathf.Clamp(R.bittiYildizN, 1, 3), R.bittiKosul.Length), k = 0; for (int i = 0; i < n; i++) { bool v = (R.bittiMaske & (1 << i)) != 0; if (v) k++; ys += ", " + (v ? "✓ " : "✗ ") + R.bittiKosul[i]; } Oku(new Rect(x, yO, w, 26 * aS), L.T("{0}/3 yıldız", k).Replace("/3", "/" + n) + ys); }
             if (od != null) Oku(new Rect(x, yO, w, Mathf.Max(20, yY - yO)), L.T("Tüy") + " +" + od.tuy + ", " + L.T("Toplam {0}", Ayar.gear.eko.tuy) + ", XP +" + od.xp + (od.sonra > od.once ? ", " + L.T("Seviye atladın") + " " + L.T("Sv {0}", od.sonra) : "") + (string.IsNullOrEmpty(onbAlt) ? "" : ", " + onbAlt));

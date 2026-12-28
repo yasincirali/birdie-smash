@@ -162,7 +162,7 @@ namespace BirdieSmash.Core
         public bool easy = true, reduce, ilk, between, split, splitPending, over, matchDone, deceive, kisaBekle, flow;
         public Action svPending;
         // maç sonu istatistiği (HTML oInfo)
-        public float enHizliSmac; public int smashes, kills, perfects, deceives, splits, tepeden, saves, outsLeft, slices, smacSayi, outsBen, smacKarsila, dropSayi, rakipSmacSayi, rakipFileSayi;   // smacKarsila: karşılanan rakip smacı; dropSayi: drop ile alınan sayı (kariyer görevleri)   // outsBen: dışarı giden kendi vuruşum (servis hariç), maç sonu ipucu   // rakipSmac/FileSayi: rakibin kendi vuruşuyla aldığı sayı (Ozet.Ipucu, 2026-11-07)
+        public float enHizliSmac; public int smashes, kills, perfects, deceives, splits, tepeden, saves, outsLeft, slices, smacSayi, outsBen, smacKarsila, dropSayi, rakipSmacSayi, rakipFileSayi, rakipYerSayi;   // smacKarsila: karşılanan rakip smacı; dropSayi: drop ile alınan sayı (kariyer görevleri)   // outsBen: dışarı giden kendi vuruşum (servis hariç), maç sonu ipucu   // rakipSmac/FileSayi: rakibin kendi vuruşuyla aldığı sayı (Ozet.Ipucu, 2026-11-07)
         // 2026-12-20 en çok kaçan vuruş (Ozet.EnCokKacan, yasin "Hepsine başla"; öneri belgesi #5): kendi topumun fileye takıldığı ya da
         // dışarı gittiği vuruş türüne göre (servis hariç). Yenilgi ipucu ve ders kısayolu bu sayaçtan seçer. Anahtar Ozet.KacanTur.
         public readonly Dictionary<string, int> kacan = new Dictionary<string, int>();
@@ -1153,7 +1153,7 @@ namespace BirdieSmash.Core
             // Yenilgi ipucu için rakibin sayıyı nasıl aldığı (2026-11-07 inceleme, fikir 00:03 #2 küçültülmüş: iki kova, imza ayrı sayılmaz;
             // imza vuruşları da smaç/drop türüyle düşer). s.from == "op" = rakibin topu kortuma düştü (dışarı ya da benim hatam sayılmaz).
             if (winner == "op" && s != null && s.from == "op" && !s.serve)
-            { if (s.type == "smash" || s.type == "jump" || s.type == "kill") rakipSmacSayi++; else if (s.type == "drop" || s.type == "block" || s.type == "push") rakipFileSayi++; }
+            { if (s.type == "smash" || s.type == "jump" || s.type == "kill") rakipSmacSayi++; else if (s.type == "drop" || s.type == "block" || s.type == "push") rakipFileSayi++; rakipYerSayi++; }   // rakipYerSayi: hangi vuruş olursa olsun kortuma düşen rakip topu (Ozet.NEDEN_YER)
             ImzaSifirla();
             GorevKontrol();
             Emit(Ev.Point, winner, s != null ? s.type : null, x, y, 0, rally, why, null, s != null && s.super);

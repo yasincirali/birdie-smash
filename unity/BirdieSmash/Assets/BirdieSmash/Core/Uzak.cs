@@ -223,6 +223,9 @@ namespace BirdieSmash.Core
                 if (p.sira > rally) return 0;
                 uzakBekle = false; uzakSayiUyguluyor = true;
                 float x = s != null ? s.x : Court.MID, y = s != null ? s.y : Court.NET;
+                // 2026-12-28 kendi topumun kararı rakipten gelir: kaybın nedeni (Ozet.Neden) online'da da benim sayaçlarımdan okunsun.
+                if (p.benKazandim && s != null && s.from == "me" && !s.serve && p.neden != null)
+                { bool dis = p.neden.StartsWith("Dışarı", StringComparison.Ordinal); if (dis) outsBen++; if (dis || p.neden == "Rakip fileye taktı") KacanSay(s); }
                 Point(p.benKazandim ? "op" : "me", p.neden ?? "", x, y);
                 uzakSayiUyguluyor = false;
                 return 1;
