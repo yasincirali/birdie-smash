@@ -70,14 +70,14 @@ namespace BirdieSmash.Core
     public partial class Match
     {
         // Sayaçlar tek listede: yazan da okuyan da bu sırayı kullanır (alan eklenince buraya da eklenir).
-        static readonly string[] YARIM_SAYAC = { "smashes", "kills", "perfects", "deceives", "splits", "tepeden", "saves", "outsLeft", "slices", "smacSayi", "outsBen", "smacKarsila", "dropSayi", "rakipSmacSayi", "rakipFileSayi", "maxRally", "okudun", "hileler", "hileOkunan", "imzaSay", "enBuyukGeri", "geriBen", "geriRakip", "sayiNo", "molaOldu", "taktik", "uzunRalli" };
+        static readonly string[] YARIM_SAYAC = { "smashes", "kills", "perfects", "deceives", "splits", "tepeden", "saves", "outsLeft", "slices", "smacSayi", "outsBen", "smacKarsila", "dropSayi", "rakipSmacSayi", "rakipFileSayi", "rakipYerSayi", "maxRally", "okudun", "hileler", "hileOkunan", "imzaSay", "enBuyukGeri", "geriBen", "geriRakip", "sayiNo", "molaOldu", "taktik", "uzunRalli" };
         int YarimAl(string k)
         {
             switch (k)
             {
                 case "smashes": return smashes; case "kills": return kills; case "perfects": return perfects; case "deceives": return deceives; case "splits": return splits;
                 case "tepeden": return tepeden; case "saves": return saves; case "outsLeft": return outsLeft; case "slices": return slices; case "smacSayi": return smacSayi;
-                case "outsBen": return outsBen; case "smacKarsila": return smacKarsila; case "dropSayi": return dropSayi; case "rakipSmacSayi": return rakipSmacSayi; case "rakipFileSayi": return rakipFileSayi;
+                case "outsBen": return outsBen; case "smacKarsila": return smacKarsila; case "dropSayi": return dropSayi; case "rakipSmacSayi": return rakipSmacSayi; case "rakipFileSayi": return rakipFileSayi; case "rakipYerSayi": return rakipYerSayi;
                 case "maxRally": return maxRally; case "okudun": return okudun; case "hileler": return hileler; case "hileOkunan": return hileOkunan; case "imzaSay": return imzaSay;
                 case "enBuyukGeri": return enBuyukGeri; case "geriBen": return geriBen; case "geriRakip": return geriRakip; case "sayiNo": return sayiNo;
                 case "molaOldu": return molaOldu ? 1 : 0; case "taktik": return taktik; case "uzunRalli": return uzunRalli;   // 2026-12-17 Core/Mola
@@ -90,7 +90,7 @@ namespace BirdieSmash.Core
             {
                 case "smashes": smashes = v; break; case "kills": kills = v; break; case "perfects": perfects = v; break; case "deceives": deceives = v; break; case "splits": splits = v; break;
                 case "tepeden": tepeden = v; break; case "saves": saves = v; break; case "outsLeft": outsLeft = v; break; case "slices": slices = v; break; case "smacSayi": smacSayi = v; break;
-                case "outsBen": outsBen = v; break; case "smacKarsila": smacKarsila = v; break; case "dropSayi": dropSayi = v; break; case "rakipSmacSayi": rakipSmacSayi = v; break; case "rakipFileSayi": rakipFileSayi = v; break;
+                case "outsBen": outsBen = v; break; case "smacKarsila": smacKarsila = v; break; case "dropSayi": dropSayi = v; break; case "rakipSmacSayi": rakipSmacSayi = v; break; case "rakipFileSayi": rakipFileSayi = v; break; case "rakipYerSayi": rakipYerSayi = v; break;
                 case "maxRally": maxRally = v; break; case "okudun": okudun = v; break; case "hileler": hileler = v; break; case "hileOkunan": hileOkunan = v; break; case "imzaSay": imzaSay = v; break;
                 case "enBuyukGeri": enBuyukGeri = v; break; case "geriBen": geriBen = v; break; case "geriRakip": geriRakip = v; break; case "sayiNo": sayiNo = v; break;
                 case "molaOldu": molaOldu = v > 0; break; case "taktik": taktik = v >= TAKTIK_FILE && v <= TAKTIK_DERIN ? v : TAKTIK_YOK; break; case "uzunRalli": uzunRalli = Math.Min(UZUN_AZAMI, v); break;
