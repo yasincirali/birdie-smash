@@ -286,7 +286,7 @@ namespace BirdieSmash.Game
         // (240 kare = 1 sn @ 120 Hz + pay; RemoveAt(0) kaydırması yoktu), stil tiny değişince bir kez kurulur (her OnGUI olayında
         // new GUIStyle idi), yazı 500 ms'de bir. Takılmanın nedeni ayrışsın diye GC sayısı (10 sn pencere) ve yönetilen yığın eklendi.
         const int FPS_HALKA = 240; readonly Vector2[] fpsK = new Vector2[FPS_HALKA]; int fpsBas, fpsSay; GUIStyle fpsSt, fpsStKaynak;
-        int gcSon = -1; float gcT0; int gcPencere; string fpsEk = "", fpsYazi = ""; int fpsN, fpsTak; float fpsT, fpsEn, fpsYaz;
+        int gcSon = -1; float gcT0; int gcPencere; string fpsEk = "", fpsYazi = ""; int fpsN, fpsTak; float fpsT, fpsEn, fpsYaz; bool macBitti = true; int macN, macTak, macYavas; float macT, macEn;
         string FpsEkran()
         {
             if (perdeEvre > 0) return "Perde"; if (root.ekran == Ekran.Bitti) return "Maç sonu"; if (root.ekran == Ekran.Oyun) return root.paused ? "Duraklatma" : "Maç";
@@ -295,6 +295,10 @@ namespace BirdieSmash.Game
         void FpsOlc()
         {
             float now = Time.realtimeSinceStartup * 1000, d = Time.unscaledDeltaTime * 1000; string ek = FpsEkran();
+            // 2026-12-28 telefonda kısa ölçüm: bölüm sayaçları duraklatınca ve maç bitince sıfırlanıyordu, maçın sayıları maç sürerken fotoğraflanmadıkça kayboluyordu.
+            // "Son maç" maç boyunca birikir (duraklatma ve perde sayılmaz) ve yeni maça kadar ekranda kalır: maçtan sonra tek ekran görüntüsü yeter.
+            bool macta = perdeEvre == 0 && root.ekran == Ekran.Oyun && !root.paused; if (macta && macBitti) { macBitti = false; macN = macTak = macYavas = 0; macT = macEn = 0; } if (root.ekran != Ekran.Oyun) macBitti = true;
+            if (macta && d > 0 && d < 1000) { macN++; macT += d; if (d > 50) macTak++; if (d > 25) macYavas++; if (d > macEn) macEn = d; }
             if (ek != fpsEk) { fpsEk = ek; fpsN = fpsTak = 0; fpsT = fpsEn = 0; }
             if (d > 0 && d < 1000) { if (fpsSay == FPS_HALKA) { fpsBas = (fpsBas + 1) % FPS_HALKA; fpsSay--; } fpsK[(fpsBas + fpsSay++) % FPS_HALKA] = new Vector2(now, d); fpsN++; fpsT += d; if (d > 50) fpsTak++; if (d > fpsEn) fpsEn = d; }
             while (fpsSay > 0 && fpsK[fpsBas].x < now - 1000) { fpsBas = (fpsBas + 1) % FPS_HALKA; fpsSay--; }
@@ -305,6 +309,7 @@ namespace BirdieSmash.Game
                 fpsYazi = fpsSay + " fps · en uzun " + Mathf.RoundToInt(en) + " ms · takılma " + tak + "\n" + ek + ": ort " + (fpsT > 0 ? Mathf.RoundToInt(fpsN / (fpsT / 1000)) : 0) + " fps · en uzun " + Mathf.RoundToInt(fpsEn) + " ms · takılma " + fpsTak + " · " + Mathf.RoundToInt(fpsT / 1000) + " sn"
                     + "\nGC " + gcPencere + "/10 sn · yığın " + (System.GC.GetTotalMemory(false) >> 20) + " MB";
                 if (root.ekran == Ekran.Oyun || root.ekran == Ekran.Bitti) fpsYazi += "\n" + GameRoot.KaydirmaOlc.Ozet() + " · font atlası " + atlasN + " · ısı " + Kalite.Isil;
+                if (macT > 5000) fpsYazi += "\nSon maç: ort " + Mathf.RoundToInt(macN / (macT / 1000)) + " fps · en uzun " + Mathf.RoundToInt(macEn) + " ms · " + Mathf.RoundToInt(macT / 1000) + " sn\n25 ms üstü " + macYavas + " · takılma " + macTak + " · ısı " + Kalite.Isil;
                 // 2026-11-08 (inceleme turu): açılış süresi yalnız CI ekran turunda (Linux yazılım render'ı) ölçülüyordu; iPhone'daki
                 // gerçek değer FPS ekran görüntüsüyle gelsin. İlk sayı motor başlangıcından menünün tam açılmasına (realtimeSinceStartup),
                 // parantez içi Unity perdesinin kapalı kaldığı süre. 3 sn üstündeyse hakem/vitrin modellerini ertelemek ayrı iş.
@@ -390,7 +395,15 @@ namespace BirdieSmash.Game
             "Duvar uzanışı!", "Zor kurtardı", "Sıyırdın", "Rakip yoruldu!", "Kurtardın!", "Geri döndün!", "Yerindesin", "Koşu yardımı", "Smaç hazır!", "Yeni rekor!", "Çift sayı!", "Smaç", "Sen", "Rakip",
             "TEKRAR", "{0} vuruşluk ralli", "Geçmek için dokun", "@Galibiyet", "Geri dönüş", "Kıl payı", "Bu sefer rakip aldı", "Çok yakındı", "Fark yalnız 1 sayı.", "Fark yalnız 2 sayı.", "Kazan", "Rakip ≤ {0}",
             "Seviye atladın", "Sv {0}", "Ayrıntılar", "Ana menü", "Sıradaki", "Tekrar dene", "Rövanş", "Bir maç daha", "Hızlı maç", "Günün maçı", "Tüy", "Toplam {0}", "Reklam ödülü", "Seviye ödülü +{0} Tüy", "Açıldı: {0}", "Başarım: {0}",
-            "En uzun ralli", "Mükemmel", "Rakip yetişemedi", "Aldatma", "File vuruşu", "Uzanma", "Tepeden", "Split step" };
+            "En uzun ralli", "Mükemmel", "Rakip yetişemedi", "Aldatma", "File vuruşu", "Uzanma", "Tepeden", "Split step",
+            // 2026-12-28 (yasin: "Akıcılık … performans konusunda dorun olmaması gerekşyor"): sonradan eklenen sayı, uyarı ve derece yazıları listede yoktu;
+            // Japonca, Korece, Çince ve Taycada ilk görünüşlerinde harf tablosu maçın ortasında dolup tek karede ~0,9 MB ayırıyordu (r1401).
+            // Maçta ya da maç sonunda çıkan YENİ yazı buraya da eklenir. Sona eklenir: sıra kısa kalırsa sık görülenler önce hazır olur.
+            "SMAÇ SAYISI", "SIÇRAYARAK SMAÇ SAYISI", "DROP SAYISI", "FİLE ÖNÜ SAYISI", "Son sayı kazanır", "Uzatma: 2 fark gerekiyor", "Kıl payı!", "Karşıladın", "Hedefte! ★",
+            "Geç kaldın: topun altına gir", "Tüy hâlâ dönüyordu: durulunca vur", "Nefes al: clear at", "3 smaçı karşıla", "Patron provası", "{0}/3 yıldız", "Hedefin hazır", "Nefes", "Yorgun",
+            "Sonucu paylaş", "İmza vuruşu", "Yerleşme maçı {0}/{1}", "Ligin belli oldu: {0}", "Ligin {0} maç sonra belli olur", "{0} ligine {1} kupa", "{0} kademesine çıktın", "Terfi", "En üst lig", "kupa",
+            "Yukarı kaydır: yavaş kısa · hızlı uzun", "Dokun: oraya koş · Top parlayınca kaydır", "baş üstü: hızlı kaydır = smaç", "file üstü: hızlı kaydır", "Süre dolunca servis kendiliğinden atılır",
+            "Antrenör: ", "En hızlı smaç", "Fileyi {0} cm geçti", "Dip çizgiye {0} m", "Ayrıntıları gizle", "Antrenman: {0}" };
         // Isınan harfler yazı tipi başına tutulur: ikinci maçta yalnız yeni harf (rakibin adı gibi) kalır. Sıra menü durağanken karede bir parça
         // işlenir; kalan varsa perdenin altında, karede ISIT_MS kadar. Perde sıra bitince açılır. CalcSize çizmez ama metni üretir: harf
         // atlasa ve harf aralığı tablosuna o anda girer, ekranda hiçbir şey görünmez.
