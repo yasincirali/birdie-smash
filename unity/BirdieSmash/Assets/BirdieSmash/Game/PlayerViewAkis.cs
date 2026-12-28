@@ -1,8 +1,10 @@
-// Poz sürekliliği (2026-12-28, yasin: "akıcılık, animasyonlarda sıkıcılık, performans konusunda sorun olmaması gerekiyor"): oyunun kendi maçı kare
-// kare ölçüldüğünde eklemler bir karede 20–120° atlıyordu; klip aynı kalırken ayak işi katmanı değişince, düzeltme katmanı (üst kol, uzanma, ayak
-// kilidi) açılıp kapanınca. Çözüm animasyonda bilinen "eylemsizlik": atlayan eklemin eski yönü kaybolmaz, aradaki fark SURE içinde söner. Süren
-// hareket (salınım, adım) gecikmez: yalnız önceki karelerin hızına göre beklenmedik sıçrama tutulur. Kare başına ayırma yok; Core'a dokunmaz.
+// Poz sürekliliği (2026-12-28, yasin: "akıcılık, animasyonlarda sıkıcılık, performans konusunda sorun olmaması gerekiyor"): maç kare kare ölçüldüğünde
+// eklemler bir karede 20–120° atlıyordu; klip aynı kalırken ayak işi katmanı değişince, düzeltme katmanı (üst kol, uzanma, ayak kilidi) açılıp
+// kapanınca. Çözüm animasyonda bilinen "eylemsizlik": atlayan kemiğin eski yönü kaybolmaz, aradaki fark SURE içinde söner. Süren hareket (salınım,
+// adım) gecikmez: yalnız önceki karelerin hızına göre beklenmedik sıçrama tutulur. Yönler figürün köküne göre okunur, üst kemikten alta yazılır: üst
+// kol kendi ekseninde dönüp ön kol geri alınca (görünmeyen dönüş) el ve raket yerinde kalır. Kare başına ayırma yok; Core'a dokunmaz.
 using UnityEngine;
+using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
 {
@@ -11,36 +13,31 @@ namespace BirdieSmash.Game
         sealed class Eylem
         {
             const float SURE = .13f, EN_AZ = 7f, HIZ = 480f, ORAN = 2.2f;   // sn; ° + °/sn·dt: bir karede olağan sayılan dönüş; önceki kareye oran
-            readonly Quaternion[] hedef, fark; readonly float[] adim, sure; readonly bool[] acik; int dolu;
+            readonly Quaternion[] hedef, fark, yeni; readonly float[] adim, sure; readonly bool[] acik; int dolu;
+            public readonly float[] Kalan;   // farkın ne kadarı gösterilsin (temasta raket kolu 0: raket topu bulur; basan bacak 0)
             public int TaniSay;
-            public Eylem(int n) { hedef = new Quaternion[n]; fark = new Quaternion[n]; adim = new float[n]; sure = new float[n]; acik = new bool[n]; }
+            public Eylem(int n) { hedef = new Quaternion[n]; fark = new Quaternion[n]; yeni = new Quaternion[n]; adim = new float[n]; sure = new float[n]; acik = new bool[n]; Kalan = new float[n]; }
             public void Sifirla() { dolu = 0; for (int i = 0; i < acik.Length; i++) acik[i] = false; }
-            // kalan: farkın en çok ne kadarı gösterilsin (temasa yaklaşırken 0'a iner: raket topu bulur)
-            public void Uygula(Transform[] j, int bas, int son, float dt, float kalan = 1)
+            public void Uygula(Transform[] j, Quaternion kok, float dt)
             {
-                float sinir = EN_AZ + HIZ * dt;
-                for (int i = bas; i < son; i++)
+                float sinir = EN_AZ + HIZ * dt; Quaternion ters = Quaternion.Inverse(kok); int ilk = -1;
+                for (int i = 0; i < j.Length; i++)
                 {
-                    var t = j[i]; if (t == null) continue;
-                    Quaternion h = t.localRotation;
-                    if (dolu > 1)
-                    {
-                        float a = Quaternion.Angle(hedef[i], h);
-                        if (a > sinir && a > adim[i] * ORAN && kalan > .01f)
-                        {   // sıçrama: gösterilen yön kaldığı yerden sürer
-                            Quaternion gor = acik[i] ? hedef[i] * Quaternion.Slerp(Quaternion.identity, fark[i], Pay(sure[i])) : hedef[i];
-                            fark[i] = Quaternion.Inverse(h) * gor; sure[i] = 0; acik[i] = true; a = adim[i]; TaniSay++;
-                        }
-                        adim[i] = Mathf.Max(a, adim[i] * .5f);
+                    if (j[i] == null) continue;
+                    Quaternion h = ters * j[i].rotation; float a = dolu > 0 ? Quaternion.Angle(hedef[i], h) : 0;
+                    if (dolu > 1 && a > sinir && a > adim[i] * ORAN && Kalan[i] > .99f)
+                    {   // sıçrama: gösterilen yön kaldığı yerden sürer
+                        Quaternion gor = acik[i] ? hedef[i] * Quaternion.Slerp(Quaternion.identity, fark[i], Pay(sure[i])) : hedef[i];
+                        fark[i] = Quaternion.Inverse(h) * gor; sure[i] = 0; acik[i] = true; a = adim[i]; TaniSay++;
                     }
-                    else adim[i] = 0;
-                    hedef[i] = h;
+                    adim[i] = Mathf.Max(a, adim[i] * .5f); hedef[i] = h; yeni[i] = h;
                     if (!acik[i]) continue;
                     sure[i] += dt / SURE; if (sure[i] >= 1) { acik[i] = false; continue; }
-                    t.localRotation = h * Quaternion.Slerp(Quaternion.identity, fark[i], Pay(sure[i]) * kalan);
+                    if (ilk < 0) ilk = i; yeni[i] = h * Quaternion.Slerp(Quaternion.identity, fark[i], Pay(sure[i]) * Kalan[i]);
                 }
+                if (dolu < 2) dolu++;
+                if (ilk >= 0) for (int i = ilk; i < j.Length; i++) if (j[i] != null) j[i].rotation = kok * yeni[i];
             }
-            public void Bitir() { if (dolu < 2) dolu++; }
             static float Pay(float u) { return 1 - u * u * (3 - 2 * u); }
         }
         Transform[] akisJ; int akisAlt, akisUst; Eylem akisTaban, akisSon;   // sıra: leğen, omurga.., baş | sol kol | sağ kol | bacaklar
@@ -53,19 +50,18 @@ namespace BirdieSmash.Game
         // Örneklenen poz: ayak işi katmanı ya da klip bir karede değişince gövde sürer. Temas ve kilit katmanları bunun üstüne çözer, raket topu yine bulur.
         void AkisTaban(float dt)
         {
-            if (hakem || model == null || kHip == null) return; if (akisJ == null) AkisKur();
+            if (hakem || model == null || kHip == null) return; if (akisJ == null || akisJ[0] != kHip) AkisKur();
             if (dt > .1f) { akisTaban.Sifirla(); akisSon.Sifirla(); } if (dt <= 0) return;
-            akisTaban.Uygula(akisJ, 0, akisUst, dt);
-            for (int i = 0; i < 2; i++) akisTaban.Uygula(akisJ, akisUst + i * 3, akisUst + i * 3 + 3, dt, kilitli[i] ? 0 : 1);   // basan ayak klipteki yerinde kalır (kayma ölçümü)
-            akisTaban.Bitir();
+            var k = akisTaban.Kalan; for (int i = 0; i < k.Length; i++) k[i] = i < akisUst || !kilitli[(i - akisUst) / 3] ? 1 : 0;   // basan ayak klipteki yerinde kalır
+            akisTaban.Uygula(akisJ, yaw.rotation, dt);
         }
-        // Bütün düzeltmelerden sonra: açılıp kapanan katmanın farkı. Raket kolu ve gövde vuruşta (temasa .1 sn kala ve takibin başında) serbesttir.
-        void AkisSon(float dt, bool vurus, float kalan)
+        // Bütün düzeltmelerden sonra: açılıp kapanan katmanın farkı. Temasa .1 sn kala ve takibin başında gövde ile raket kolu çözümün kendisidir.
+        void AkisSon(Athlete o, float dt)
         {
             if (hakem || akisJ == null || dt <= 0) return;
-            int sag = akisAlt + 3;
-            akisSon.Uygula(akisJ, 0, akisAlt, dt, vurus ? kalan : 1); akisSon.Uygula(akisJ, akisAlt, sag, dt); akisSon.Uygula(akisJ, sag, akisUst, dt, vurus ? kalan : 1);
-            akisSon.Bitir();   // bacaklar burada yumuşatılmaz: basan ayağı kilit (AyakKilit) yerinde tutar
+            float w = o.sw > 0 ? Mathf.Clamp01((.6f - o.sw) / .25f) : o.svAnim != null ? Mathf.Clamp01((o.svAnim.d - o.svAnim.t - .02f) / .1f) : float.IsNaN(o.prepT) ? 1 : Mathf.Clamp01((o.prepT - .02f) / .1f);
+            var k = akisSon.Kalan; for (int i = 0; i < k.Length; i++) k[i] = i >= akisUst ? 0 : i >= akisAlt && i < akisAlt + 3 ? 1 : w;   // bacaklar burada yumuşatılmaz: basan ayağı kilit (AyakKilit) yerinde tutar
+            akisSon.Uygula(akisJ, yaw.rotation, dt);
         }
         public int TaniAkis { get { return akisSon == null ? 0 : akisTaban.TaniSay + akisSon.TaniSay; } }
     }

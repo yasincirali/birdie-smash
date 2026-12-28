@@ -1796,7 +1796,7 @@ namespace BirdieSmash.Game
             // Boşta duruşun genliği nefese bağlı (B4; hız Match.IdleIlerle'de): nefes %70'in altına inince yorgun klibi
             // (eller dizde) %35'e kadar karışır, beden soluklanır. Harmanlama bitmeden karıştırılmaz.
             if (cur == "idle" && blend >= 1 && o.nefes < .7f && D("yorgun") != null)
-            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); AkisSon(dt, false, 1); SacEz(dt); TopuElle(); Yuz(o, M, dt, cur); return; }
+            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); AkisSon(o, dt); SacEz(dt); TopuElle(); Yuz(o, M, dt, cur); return; }
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
@@ -1822,8 +1822,7 @@ namespace BirdieSmash.Game
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); if (sevT >= 0) GovdeKoru(sevW); GirmeKoru(); BilekAnatomi(); if (sevT >= 0) { RaketKoru(sevId, sevW); SevincEsya(sevId, sevT, sevW, M.reduce); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
-            float akK = o.sw > 0 ? Mathf.Clamp01((.6f - o.sw) / .25f) : o.svAnim != null ? Mathf.Clamp01((o.svAnim.d - o.svAnim.t - .02f) / .1f) : float.IsNaN(o.prepT) ? 1 : Mathf.Clamp01((o.prepT - .02f) / .1f);
-            AkisSon(dt, akK < 1, akK);   // düzeltme katmanı açılıp kapanınca eklem atlamaz; temasta gövde ve raket kolu çözümün kendisi
+            AkisSon(o, dt);   // düzeltme katmanı açılıp kapanınca eklem atlamaz
             SacEz(dt); TopuElle(); Yuz(o, M, dt, clip);
         }
 
