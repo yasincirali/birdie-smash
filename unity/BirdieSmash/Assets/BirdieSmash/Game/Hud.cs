@@ -403,7 +403,17 @@ namespace BirdieSmash.Game
             "Geç kaldın: topun altına gir", "Tüy hâlâ dönüyordu: durulunca vur", "Nefes al: clear at", "3 smaçı karşıla", "Patron provası", "{0}/3 yıldız", "Hedefin hazır", "Nefes", "Yorgun",
             "Sonucu paylaş", "İmza vuruşu", "Yerleşme maçı {0}/{1}", "Ligin belli oldu: {0}", "Ligin {0} maç sonra belli olur", "{0} ligine {1} kupa", "{0} kademesine çıktın", "Terfi", "En üst lig", "kupa",
             "Yukarı kaydır: yavaş kısa · hızlı uzun", "Dokun: oraya koş · Top parlayınca kaydır", "baş üstü: hızlı kaydır = smaç", "file üstü: hızlı kaydır", "Süre dolunca servis kendiliğinden atılır",
-            "Antrenör: ", "En hızlı smaç", "Fileyi {0} cm geçti", "Dip çizgiye {0} m", "Ayrıntıları gizle", "Antrenman: {0}" };
+            "Antrenör: ", "En hızlı smaç", "Fileyi {0} cm geçti", "Dip çizgiye {0} m", "Ayrıntıları gizle", "Antrenman: {0}",
+            // kayıp kartı (#426): neden ve çare cümleleri (Ozet.Ipucu), ilerleme ve hedef satırları
+            "Rövanşa dön", "Rövanşa dön · {0}", "Geçen sefer {0}, bu sefer {1}.", "Kupaya 1 galibiyet kaldı", "Kupaya {0} galibiyet kaldı", "Açılacak görev sandığı var", "Görev sandığı", "Hedef: {0}", "Maç sayısı", "Rakibin maç sayısı", "{0} ligine indin", "{0} kademesine indin · lig tabanın korunur",
+            "Smaç {0} kez fileye ya da dışarı gitti: topu önünde ve yüksekte karşıla, çizginin biraz içine vur.", "Clear {0} kez fileye ya da dışarı gitti: yüksek vur, dip çizginin biraz önüne düşür.",
+            "Drop {0} kez fileye ya da dışarı gitti: yavaş vur, file bandını rahat aşsın.", "File öldürme {0} kez fileye ya da dışarı gitti: topu bandın üstündeyken kısa ve aşağı vur.",
+            "Drive {0} kez fileye ya da dışarı gitti: omuz hizasında düz vur, kenar çizginin içine yönel.", "Lift {0} kez fileye ya da dışarı gitti: alttan yüksek kaldır, dip çizginin önüne düşür.",
+            "Push {0} kez fileye ya da dışarı gitti: yumuşak it, orta sahaya düşür.", "Blok {0} kez fileye ya da dışarı gitti: raketi sabit tut, topu file önüne bırak.",
+            "İmza vuruşu {0}: {1}.", "{0} vuruşun dışarı gitti: çizgiden biraz içeriye nişan al.",
+            "{0} smaçla sayı topladı: biraz geride bekle, smaçı karşılamaya hazır ol.", "{0} file önüne bıraktı: vurduktan sonra ortaya dön, öne erken çık.",
+            "Dışarı gidecek topu bırak: sayı senin olur.", "Top parlayınca topun tam üstünden geç: mükemmel vuruş gelir.",
+            "Uzun rallide nefesini clear ile topla.", "Rakibin {0} topu kortuna düştü: vurduktan sonra ortaya dön, topu erken karşıla." };
         // Isınan harfler yazı tipi başına tutulur: ikinci maçta yalnız yeni harf (rakibin adı gibi) kalır. Sıra menü durağanken karede bir parça
         // işlenir; kalan varsa perdenin altında, karede ISIT_MS kadar. Perde sıra bitince açılır. CalcSize çizmez ama metni üretir: harf
         // atlasa ve harf aralığı tablosuna o anda girer, ekranda hiçbir şey görünmez.
@@ -412,7 +422,7 @@ namespace BirdieSmash.Game
         int harfN, harfKare; float harfTop, harfEn;
         void HarfSirala()
         {
-            harfDil = Ayar.dil; var sb = new System.Text.StringBuilder(ISIT_HARF); foreach (var s in ISIT_SOZ) sb.Append(L.T(s)); sb.Append(root.IsitSoz()); var t = new System.Text.StringBuilder();
+            harfDil = Ayar.dil; var sb = new System.Text.StringBuilder(ISIT_HARF); foreach (var s in ISIT_SOZ) sb.Append(L.T(s)); foreach (var s in Ustalik.AD) sb.Append(L.T(s)); foreach (var s in Ustalik.KADEME_AD) sb.Append(L.T(s)); sb.Append(root.IsitSoz()); var t = new System.Text.StringBuilder();
             foreach (var f in new[] { fSiyah, fKalin, fYari, fBaslik })
             {
                 if (f == null) continue; HashSet<char> var_; if (!isinan.TryGetValue(f, out var_)) isinan[f] = var_ = new HashSet<char>(); t.Length = 0;
