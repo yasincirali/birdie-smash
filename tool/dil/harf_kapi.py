@@ -7,8 +7,9 @@
   · Asya dilleri (ja, ko, zh, th): sözlükteki her harf dilin KENDİ Noto kopyasında olmalı. Maç içi yazının (IMGUI) yedek
     listesi yok; menüde de Çince bir harfin Japonca kopyadan gelmesi yanlış biçim demek.
   · Öteki diller ve koddaki sabit yazılar: harf Nunito'da ya da menünün yedek listesinde (Lang.YedekKur) olmalı.
-  · CIZILEN: hiçbir yazı tipinde olmayan ama koda bilerek konan işaretler; Hud bunları simge olarak ya da varsayılan yazı
-    tipiyle çizer (Hud.OnekSimge, Hud.Glif). Yeni bir işaret eklemeden önce nasıl çizildiğine bak.
+  · CIZILEN: menünün yazı tiplerinde olmayan ama koda bilerek konan maç içi işaretler. ✗ ○ ● ▸ ▶ simge olarak ya da
+    varsayılan yazı tipiyle çizilir (Hud.OnekSimge, Hud.Glif); ☆ yalnız rapor metninde; ▲ ▼ (dereceli maç sonu) yedekten
+    geliyor, ekran turunda kutu çıkmadı (r1411, dört dil, üç boy). Yeni bir işaret eklemeden önce nasıl çizildiğine bak.
 
 Ek paket istemez (cmap burada okunur). Kullanım: python3 tool/dil/harf_kapi.py
 Kırmızıysa: çeviriyi düzelt; harf doğruysa tool/dil/font_kirp.py ile yazı tipini yeniden üret.

@@ -1,6 +1,6 @@
 // Ekran turu: yazı tipinde olmayan harfler (2026-12-28). `ekran/kisa-harf-*` → `-bskip harf`.
 //   · Çince: Kariyer sekmeleri, Ayarlar (oyun istatistikleri), Dolap › Saç ("Geriye taralı"); Tayca: Kariyer ve Dolap. Dört boy.
-//   · Maç içi yazı (IMGUI): dereceli maç sonunda ▲ ▼ (tr, en, zh, th) ve antrenmandaki "Hedefte! ★" (zh, th).
+//   · Maç içi yazı (IMGUI): dereceli maç sonunda ▲ ▼ (tr, en, zh, th); bunlar yazı tiplerinin çoğunda yok, yedekten çiziliyor.
 //   Harfin yazı tipinde olduğunu tool/dil/harf_kapi.py denetler; bu tur ekranda kutu çıkmadığını gösterir.
 using System.Collections;
 using UnityEngine;
@@ -47,9 +47,6 @@ namespace BirdieSmash.Game
                     if (i != 3 && dl != "th" && dl != "tr") continue; string on = "hf_" + RB_AD[i] + "_" + dl; Ayar.dil = dl;
                     yield return DereceKare(on + "_terfi", true, LigAni.Kur(true, 1182, new LigDurum { kupa = 1206, taban = 1200, mac = 20 }, 24), false);
                     yield return DereceKare(on + "_kademe_alt", false, LigAni.Kur(true, 875, new LigDurum { kupa = 861, taban = 700, mac = 20 }, -14), false);
-                    if (dl != "zh" && dl != "th") continue;
-                    root.StartMatch(false, false, false); botAcik = false; { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 4) yield return null; }
-                    root.HudKatman.Say(L.Cumle("Hedefte! ★ 5/8"), new Vector3(0, 1.6f, -3), Kit.Hex("#C9EE4B"), 1.2f, true); yield return Bekle(14); yield return Cek(on + "_hedefte"); root.AnaMenu(); yield return Bekle(5);
                 }
             }
             Ayar.dil = d0; Guvenli.test = false; yield return Boyut(yw, yh);
