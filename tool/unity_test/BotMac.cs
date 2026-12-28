@@ -534,6 +534,14 @@ static class BotMac
             if (p.stil.hiz <= p0.stil.hiz || p.stil.hiz / p0.stil.hiz >= Match.RAKIP_HIZ - .05f) Fail("kendi koşan oyuncuda rakip payı daha küçük olmalı");
             var u = kur(new MatchOptions { easy = true, kontrol = true, uzak = true, uzakServis = "me" }); var g = kur(new MatchOptions { easy = true, kontrol = true, ogr = true }); if (u.stil.hiz != d.stil.hiz || g.stil.hiz != kur(new MatchOptions { easy = true, ogr = true }).stil.hiz) Fail("online ve ders rakibi değişmemeli");
             var il = new MatchOptions { ilk = true, kontrol = true }; IlkMac.Uygula(il); if (il.kontrol) Fail("ilk maçta rakip güçlenmemeli");
+            // 2026-12-28 payı (Ilerleme.KontrolPay): kayıptan sonraki maçta ek güç yok ve rakip bir öncekinden yavaş (karttaki söz doğru); Zor, Usta ve Usta yolu değişmez.
+            if (Ilerleme.KontrolPay(0, 0) != 1 || Ilerleme.KontrolPay(1, 0) != 1 || Ilerleme.KontrolPay(0, 1) != 0 || Ilerleme.KontrolPay(1, 4) != 0 || Ilerleme.KontrolPay(2, 3) != 1 || Ilerleme.KontrolPay(3, 0) != 1) Fail("rakip payı: kademe");
+            for (int yd = 0; yd < Ilerleme.YARDIM_AZAMI; yd++)
+            {
+                var on_ = kur(new MatchOptions { easy = true, kontrol = true, yardim = yd, kontrolPay = Ilerleme.KontrolPay(1, yd) }); var so_ = kur(new MatchOptions { easy = true, kontrol = true, yardim = yd + 1, kontrolPay = Ilerleme.KontrolPay(1, yd + 1) });
+                if (so_.stil.hiz >= on_.stil.hiz - 1e-4f || so_.stil.tepki < on_.stil.tepki - 1e-4f || so_.stil.hucum > on_.stil.hucum + 1e-4f) Fail("kayıptan sonra rakip yavaşlamalı: yardım " + yd);
+            }
+            { var ur = UstaYolu.Rakip(0); var u1 = new Match(3, new MatchOptions { easy = true, stil = ur, target = 5, kontrol = true, kontrolPay = 0 }); var u2 = new Match(3, new MatchOptions { easy = true, stil = ur, target = 5, kontrol = true }); if (u1.stil.hiz != u2.stil.hiz) Fail("Usta yolunda rakip payı azalmaz"); }
             for (int i = 0; i < KariyerVeri.TUR * KariyerVeri.BASAMAK; i++) { var c = Match.KariyerRakip(i); if (c == null) continue; var M = new Match(5, new MatchOptions { easy = true, stil = c, target = 21, rakipK = 1.15f, sert = true, kontrol = true }); M.sc[0] = M.sc[1] = 20; if (M.OpSpd() > Match.KOSU_TAVAN + 1e-4) Fail("rakip koşu tavanını aştı: basamak " + i + " " + M.OpSpd()); }
         }
         // 2026-11-11 lastik bant kademeye bağlı: 6 geride rakip Kolay'da yavaşlar, Usta'da (lastik 0) hızı skordan bağımsız.

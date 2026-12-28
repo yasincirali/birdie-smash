@@ -89,6 +89,12 @@ namespace BirdieSmash.Core
         public int Yardim { get { return Math.Max(0, Math.Min(YARDIM_AZAMI, N("yardim"))); } }
         public void YardimIsle(bool won) { diger["yardim"] = (double)Math.Max(0, Math.Min(YARDIM_AZAMI, Yardim + (won ? -1 : 1))); }
         public static float YardimK(int y) { return 1 - .1f * Math.Max(0, Math.Min(YARDIM_AZAMI, y)); }
+        // Geç okumanın rakibe eklediği gücün payı (2026-12-28, yasin: "Kaybetme kısmı da tekrar oynatmaya isteklenfşrmeli."; Match.KontrolRakip).
+        // Yardım açıkken (kayıptan sonra) 0, yoksa 1. Yalnız Kolay ve Orta; Zor, Usta, Usta yolu ve çevrimiçi hep 1. Gizli değil: kayıp kartı
+        // "Sıradaki maçta rakip biraz yavaşlayacak." der; ek güç yavaşlamayı yutuyordu. Benzetim (yapay parmak, kariyerde 25 maç, kazanma;
+        // #418 öncesi → #418 → bu): yeni başlayan Kolay %44 → 35 → 45, Orta %37 → 27 → 40; orta
+        // oyuncu %53 → 50 → 57 ve %46 → 44 → 52; iyi oyuncu %74 → 81 → 82 ve %65 → 72 → 76. Beş maç üst üste kaybeden yeni başlayan (Orta): %51 → 79 → 33.
+        public static float KontrolPay(int zorluk, int yardim) { return zorluk < 2 && yardim > 0 ? 0 : 1; }
         // Antrenman sahası (adım 7) gelene kadar 0; unvan koşulu ("Antrenör") buradan okur.
         public int AntrenmanYildiz { get { var o = diger.ContainsKey("antrenman") ? Json.Obj(diger["antrenman"]) : null; int n = 0; if (o != null) foreach (var kv in o) if (kv.Value is double) n += (int)(double)kv.Value; return n; } }
 
