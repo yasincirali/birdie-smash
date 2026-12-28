@@ -2489,10 +2489,10 @@ namespace BirdieSmash.Game
                       RaketDik(SH, up + ri * .5f - fw * .2f); } break;
                 case "kivir":   // yumruklar göğüs önünde birbirinin çevresinde döner (çark), çark kalçayı geriden izler; baş en son gelir
                     { float f = t * KIVIR_W, c = Mathf.Cos(t * 10) * salla, d = Mathf.Sin(t * 10) * salla;
-                      float iri = Mathf.Clamp01((BasR() / L - .45f) * 4); Vector3 g = (sR + sL) * .5f + fw * L * (.66f + .1f * iri) - up * L * (.2f + .2f * iri) + ri * L * .1f * Mathf.Sin(f - .8f) * salla, cark = (up * c + fw * d) * L * .1f;
-                      IK(SU, SE, SH, g + ri * L * .24f + cark, ri - up * .6f);   // 2026-12-28: yumruklar ve sap başın dışında döner
+                      float iri = BasR() > 0 ? Mathf.Clamp01((BasR() / L - .45f) * 4) : 1; Vector3 g = (sR + sL) * .5f + fw * L * (.66f + .1f * iri) - up * L * (.2f + .2f * iri) + ri * L * .1f * Mathf.Sin(f - .8f) * salla, cark = (up * c + fw * d) * L * .1f;
+                      IK(SU, SE, SH, g + ri * L * .24f + cark, ri * .4f - up);   // 2026-12-28: yumruklar ve sap başın dışında döner
                       IK(LU, LE, LH, g - ri * L * .2f - cark, -ri - up * .6f);
-                      RaketDik(SH, up * (.95f + .1f * c) + ri * .8f + fw * .4f);
+                      RaketDik(SH, up * (.95f + .1f * c) + ri * (.8f - .2f * iri) + fw * (.4f + .8f * iri));
                       if (kHead != null) kHead.rotation = Quaternion.AngleAxis(6 * Mathf.Sin(f - 1.4f) * salla * w, fw) * kHead.rotation; } break;
                 case "disko":   // sol el sağ alttan sol üste yay çizerek işaret eder, kalça ters yana çıkar, baş eli geriden izler; raketli el belde
                     { float a = rm ? 1 : DiskoA(t), ag = rm ? 1 : DiskoA(t - BAS_GECIKME);
@@ -2511,7 +2511,7 @@ namespace BirdieSmash.Game
                       float ac = hr > 0 ? Mathf.Max(L * .44f, hr * 1.32f) : L * .46f;
                       IK(SU, SE, SH, g + ri * ac + up * L * .05f * c, ri - fw * .25f + up * .1f);
                       IK(LU, LE, LH, g - ri * ac - up * L * .05f * c, -ri - fw * .25f + up * .1f);
-                      RaketDik(SH, up * (1.1f + .2f * c) + ri * .4f + fw * .3f); } break;   // 2026-12-28: raket yana yatınca el bilekte 149° burkuluyordu
+                      RaketDik(SH, up * (1.1f + .2f * c) + ri * .1f + fw * .6f); } break;   // 2026-12-28: raket yana yatınca el bilekte 149° burkuluyordu
                 case "gelgel":  // sol kol rakibe uzanır, ön kol kendine çağırır (yay); çene her çağrıda kalkar; raket omuzda
                     { float c = rm ? .3f : GelC(t), cg = rm ? .3f : GelC(t - BAS_GECIKME);
                       Vector3 yon = Vector3.Slerp((fw + up * .05f - ri * .08f).normalized, (fw * .55f + up * .8f - ri * .05f).normalized, c);
