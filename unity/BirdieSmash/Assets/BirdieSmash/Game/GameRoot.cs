@@ -1731,7 +1731,7 @@ namespace BirdieSmash.Game
             // Sıra: ana kamera (son top yerde) → KES → yakın çekim → kartla aynı karede, kesmesiz bant (bandı Hud son ölçümden bilir). Hareketi
             // azaltta yakın çekim atlanır; o zaman ve kart yakın çekimden önce geldiyse banda kesilir.
             int c = !kart && zaferT < ZaferKurgu.KES ? zaferCekim : kart || Ayar.reduce ? 2 : 1;
-            if (c > zaferCekim) { bool surer = c == 2 && zaferCekim == 1; zaferYakin = surer ? zaferT2 : -1; zaferCekim = c; zaferT2 = 0; CourtView.YakinUc(true); if (!surer) SirtAg.Kesme++; }
+            if (c > zaferCekim) { bool surer = c == 2 && zaferCekim == 1; zaferYakin = surer ? zaferT2 : -1; zaferCekim = c; zaferT2 = 0; CourtView.YakinUc(true); if (!surer) { SirtAg.Kesme++; var pv = rakip ? op : me; if (pv != null) pv.DansaKes(rakip ? match.op : match.me); } }   // 2026-12-28: dans fileden geçmesin, figür kesmenin altında geri alınır
             ZaferInis(rakip);
         }
         void ZaferKamera(ref Vector3 p, ref Quaternion q, ref float tv, ref float kay, ref bool cekimde)
@@ -1742,7 +1742,8 @@ namespace BirdieSmash.Game
             TekrarKurgu.V kp, kb; ZaferKurgu.Kamera(ZaferAyak(rakip), rakip ? -1 : 1, zaferCekim, zaferT2, zaferYakin, !rakip && ZaferSampiyon, Ayar.reduce, ust, alt, EkranOran, out kp, out kb, out tv, out kay, alt1);
             p = U(kp); q = Quaternion.LookRotation(U(kb) - p, Vector3.up); cekimde = true;
         }
-        TekrarKurgu.V ZaferAyak(bool rakip) { return K(rakip ? Kit.W(match.op.x, match.op.y, 0) : Kit.W(match.me.x, match.me.y, 0)); }
+        TekrarKurgu.V ZaferAyak(bool rakip) { return K(ZaferYer(rakip, 0)); }
+        Vector3 ZaferYer(bool rakip, float y) { var o = rakip ? match.op : match.me; var pv = rakip ? op : me; return pv != null ? pv.DansYeri(o, y) : Kit.W(o.x, o.y, y); }   // figürün göründüğü yer
         // 2026-11-04 (yasin: "galibiyet sevinci kısmı çok dandik"): sevincin zirvesinde (zafer: sıçrayıştan iniş) ayak dibinde altın
         // halka ve limon/altın kıvılcım; oyuncu kameraya döner (PlayerView.Sevinc, zaferBak). Konfeti kart gelince (MatchEnd) ayrıca.
         float zaferAn0 = -1;
@@ -1753,7 +1754,7 @@ namespace BirdieSmash.Game
             float an = pv.MacSonuAn, z = PlayerView.SevincZirve(pv.MacSonuId);
             if (an >= z && zaferAn0 >= 0 && zaferAn0 < z)
             {
-                var ayak = rakip ? Kit.W(match.op.x, match.op.y, .02f) : Kit.W(match.me.x, match.me.y, .02f);
+                var ayak = ZaferYer(rakip, .02f);
                 fx.YerHalka(ayak, .3f, 1.25f, .5f, rakip ? EfektKume.LILA : EfektKume.ALTIN);
                 if (!rakip)
                 {   // ikinci kıvılcım ve iniş tıkı yalnız kendi zaferimde (rakibin dansı izlenir, kutlanmaz; 2026-12-01)
