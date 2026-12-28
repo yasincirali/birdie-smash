@@ -15,7 +15,7 @@ Kaynak: yasin, 23 Aralık 2026: "Oyun içi olarak da bir performans kaygımız v
 
 Telefon yetişemezse oyun kendisi kaliteyi düşürür (`Game/Kalite.cs`: 3 sn ortalaması 20 ms'yi aşınca bir basamak). Bu bir emniyettir, bütçe değildir: "zaten düşürüyor" diye ağır iş girmez.
 
-Bakma yolu: Ayarlar başlığına 5 kez dokun. Hız göstergesi (kare/sn, en uzun kare, takılma sayısı, çöp, bellek, ısı) ve Ayarlar'ın sonunda Tanı bölümü açılır.
+Bakma yolu: Ayarlar başlığına 5 kez dokun. Hız göstergesi (kare/sn, en uzun kare, takılma sayısı, çöp, bellek, ısı) ve Ayarlar'ın sonunda Tanı bölümü açılır. "Son maç" satırları maç boyunca birikir ve maçtan sonra da ekranda kalır: bir maç oynayıp maç sonu kartının ekran görüntüsünü göndermek yeter.
 
 ## 2. Ölçülen değerler ve sınırlar
 
