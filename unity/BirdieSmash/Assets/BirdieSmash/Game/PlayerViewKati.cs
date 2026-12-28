@@ -16,7 +16,7 @@ namespace BirdieSmash.Game
 {
     public partial class PlayerView
     {
-        class KatiVeri { public Vector3 c; public bool basVar; public float[] bas, gov; public Vector3[] k = new Vector3[7]; public float[] ua = new float[2], fa = new float[2], th = new float[2], ca = new float[2]; public Vector4[] el = new Vector4[4]; public Vector4[] ayak; }
+        class KatiVeri { public Vector3 c; public bool basVar; public float[] bas, sac, gov; public Vector3[] k = new Vector3[7]; public float[] ua = new float[2], fa = new float[2], th = new float[2], ca = new float[2]; public Vector4[] el = new Vector4[4]; public Vector4[] ayak; }
         static Dictionary<string, KatiVeri> katiHep; static int kPO, kAZ, kGA, kARA, kUC;
         static KatiVeri KatiBul(string ad)
         {
@@ -25,12 +25,12 @@ namespace BirdieSmash.Game
                 katiHep = new Dictionary<string, KatiVeri>(); var ta = Resources.Load<TextAsset>("karakter/kati"); if (ta == null) return null;
                 using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(ta.bytes)))
                 {
-                    if (new string(r.ReadChars(4)) != "KTI2") return null; int n = r.ReadByte(); kPO = r.ReadByte(); kAZ = r.ReadByte(); kGA = r.ReadByte(); kARA = r.ReadByte(); kUC = r.ReadByte(); r.ReadUInt16();
+                    if (new string(r.ReadChars(4)) != "KTI3") return null; int n = r.ReadByte(); kPO = r.ReadByte(); kAZ = r.ReadByte(); kGA = r.ReadByte(); kARA = r.ReadByte(); kUC = r.ReadByte(); r.ReadUInt16();
                     System.Func<float> f = () => r.ReadInt16() / 2048f; System.Func<Vector3> v3 = () => { float x = f(), y = f(); return new Vector3(x, y, f()); };
                     for (int i = 0; i < n; i++)
                     {
-                        string a = System.Text.Encoding.ASCII.GetString(r.ReadBytes(20)).TrimEnd('\0'); var d = new KatiVeri { bas = new float[kPO * kAZ], gov = new float[(6 * kARA + 1) * kGA], ayak = new Vector4[2 * kUC] };
-                        d.c = v3(); for (int k = 0; k < d.bas.Length; k++) { d.bas[k] = f(); d.basVar |= d.bas[k] > 0; }
+                        string a = System.Text.Encoding.ASCII.GetString(r.ReadBytes(20)).TrimEnd('\0'); var d = new KatiVeri { bas = new float[kPO * kAZ], sac = new float[kPO * kAZ], gov = new float[(6 * kARA + 1) * kGA], ayak = new Vector4[2 * kUC] };
+                        d.c = v3(); for (int k = 0; k < d.bas.Length; k++) { d.bas[k] = f(); d.basVar |= d.bas[k] > 0; } for (int k = 0; k < d.sac.Length; k++) d.sac[k] = f();
                         for (int k = 0; k < 7; k++) d.k[k] = v3(); for (int k = 0; k < d.gov.Length; k++) d.gov[k] = f();
                         for (int s = 0; s < 2; s++) { d.ua[s] = f(); d.fa[s] = f(); for (int k = 0; k < 2; k++) { var c = v3(); d.el[s * 2 + k] = new Vector4(c.x, c.y, c.z, f()); } }
                         for (int s = 0; s < 2; s++) { d.th[s] = f(); d.ca[s] = f(); for (int k = 0; k < kUC; k++) { var c = v3(); d.ayak[s * kUC + k] = new Vector4(c.x, c.y, c.z, f()); } }
@@ -83,7 +83,9 @@ namespace BirdieSmash.Game
                 }
             }
             for (int s = 0; s < 2; s++) KolEsyaKur(s);
-            if (!kv.basVar) return; Matrix4x4 H = kHead.worldToLocalMatrix; float iL = katiOlc / katiL;   // kemik yereli → L
+            if (!kv.basVar) return;
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>()) if (r.enabled && r.name.StartsWith("sac_")) { for (int k = 0; k < kBas.Length; k++) { int j = k % kAZ; kBas[k] = Mathf.Max(kBas[k], kv.sac[solak ? k - j + (kAZ - j) % kAZ : k]); } break; }   // modelin kendi saçı
+            Matrix4x4 H = kHead.worldToLocalMatrix; float iL = katiOlc / katiL;   // kemik yereli → L
             foreach (var mf in kHead.GetComponentsInChildren<MeshFilter>())
             {
                 var ag = mf.sharedMesh; var r = mf.GetComponent<Renderer>(); if (ag == null || r == null || !r.enabled || !ag.isReadable || ag.vertexCount > 30000) continue;
@@ -305,10 +307,11 @@ namespace BirdieSmash.Game
             for (int d = 0; d < 4; d++)
             {
                 if (d > 0) { kW[1] += kalan; KolBoy(1); }
-                KolCoz(1, 5, true); KolYaz(1, true); KolOku(1); KolEsyaIt(1);
+                KolCoz(1, 8, true); KolYaz(1, true); KolOku(1); KolEsyaIt(1);
                 float k = 0; kalan = Vector3.zero; if (rBoyY > 0) k = RaketCoz(6, solRakette, out kalan);
                 if (solRakette) { kW[0] = SH.TransformPoint(solYer); KolBoy(0); }
-                KolCoz(0, 5, false); KolYaz(0, false); if (d == 0) { KolOku(0); KolEsyaCevir(0); } KolOku(0); KolEsyaIt(0); if (solRakette) LH.rotation = SH.rotation * solDon;
+                if (d == 0) { KolYaz(0, false); KolOku(0); KolEsyaCevir(0); KolOku(0); }
+                KolCoz(0, 8, false); KolYaz(0, false); KolOku(0); KolEsyaIt(0); if (solRakette) LH.rotation = SH.rotation * solDon;
                 BilekAnatomi(); KolOku(0); KolOku(1);
                 if (rBoyY > 0) { k = RaketKalan(out kalan); TaniKatiKal = k; if (k < .003f) break; } else break;
             }

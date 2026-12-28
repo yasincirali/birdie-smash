@@ -32,14 +32,14 @@ for dosya in sorted(os.listdir(R)):
     arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; J = lambda n: np.array(arm.matrix_world @ arm.pose.bones[n].head)
     hd, nk = J('head'), J('neck_01'); u = hd - nk; L = np.linalg.norm(u); u /= L; s = J('clavicle_r') - J('clavicle_l'); s -= u * s.dot(u); s /= np.linalg.norm(s); f = np.cross(u, s); Q = np.stack([s, u, f])
     Y = lambda p: (np.asarray(p) - hd) @ Q.T / L   # baş eklemine göre L çerçevesi
-    V, B, T, AD = [], [], [], []
+    V, B, T, AD, SC = [], [], [], [], []
     for o in bpy.data.objects:
-        if o.type != 'MESH' or not o.vertex_groups or o.name.startswith(('raket', 'sac_', 'Cone', 'Sphere')) or '__isaret' in o.name or o.name.endswith(('__bant', '__bilek')) or (o.name.startswith('ayk_') and 'klasik' not in o.name): continue
+        if o.type != 'MESH' or not o.vertex_groups or o.name.startswith(('raket', 'Cone', 'Sphere')) or '__isaret' in o.name or o.name.endswith(('__bant', '__bilek')) or (o.name.startswith('ayk_') and 'klasik' not in o.name): continue
         g = {x.index: x.name for x in o.vertex_groups}; e = o.evaluated_get(dg); m = e.to_mesh(); m.calc_loop_triangles(); n = len(V)
-        for v in m.vertices: V.append(list(e.matrix_world @ v.co)); B.append(g.get(max((x.weight, x.group) for x in v.groups)[1], '') if v.groups else ''); AD.append(o.name.startswith('ayk_'))
+        for v in m.vertices: V.append(list(e.matrix_world @ v.co)); B.append(g.get(max((x.weight, x.group) for x in v.groups)[1], '') if v.groups else ''); AD.append(o.name.startswith('ayk_')); SC.append(o.name.startswith('sac_'))
         for t in m.loop_triangles: T.append([n + i for i in t.vertices])
         e.to_mesh_clear()
-    V = Y(V); B = np.array(B); AD = np.array(AD); T = np.array(T); TB = B[T[:, 0]]
+    V = Y(V); B = np.array(B); AD = np.array(AD); T = np.array(T); TB = B[T[:, 0]]; SC = np.array(SC); TB = np.where(SC[T[:, 0]], 'sac', TB); B = np.where(SC, 'sac', B)
     ucg = lambda mask: (V[T[mask, 0]], V[T[mask, 1]] - V[T[mask, 0]], V[T[mask, 2]] - V[T[mask, 0]])
     veri = []
     c = np.array(CA[ad]['bas'][:3] if 'bas' in CA[ad] else [0, 0, 0], float); bas = np.zeros((PO, AZ))
@@ -51,7 +51,13 @@ for dosya in sorted(os.listdir(R)):
             bas[i] = doldur(bas[i])
         for i in range(PO):
             if bas[i].max() == 0: bas[i] = bas[i - 1] if i else 0   # boyun ağzı
-    veri += list(c) + list(bas.ravel())
+    sac = np.zeros((PO, AZ))   # modelin kendi saçı (Sprint): yalnız görünürken baş haritasına eklenir
+    if (TB == 'sac').any():
+        uc = ucg(TB == 'sac'); a = 2 * np.pi * np.arange(AZ) / AZ
+        for i in range(PO):
+            p = np.pi * i / (PO - 1); sac[i] = isin(c, np.stack([np.sin(p) * np.sin(a), np.full(AZ, np.cos(p)), np.sin(p) * np.cos(a)], 1), *uc)
+            if i in (0, PO - 1): sac[i] = sac[i].max()
+    veri += list(c) + list(bas.ravel()) + list(sac.ravel())
     # gövde kesitleri: eklem + kesit elipsinin merkez kayması
     k5 = np.array([Y(J(n)) + np.array([CA[ad]['govde'][i * 5], 0, CA[ad]['govde'][i * 5 + 2]]) for i, n in enumerate(KES)]); gm = np.isin(TB, GOVDE) | (np.char.startswith(TB.astype(str), 'thigh'))
     if 'bas' not in CA[ad]: gm |= TB == 'head'; tepe = V[np.isin(B, GOVDE + ['head'])][:, 1].max()
@@ -71,5 +77,5 @@ for dosya in sorted(os.listdir(R)):
         sec = AD & np.array([b in ('foot_' + y, 'ball_' + y, 'calf_' + y) for b in B]); P = V[sec]; top = B[sec] == 'ball_' + y; bl = Y(J('ball_' + y)); yn = [[x, -1, z] for x in (-1, 0, 1) for z in (-1, 0, 1)] + [[x, -.35, z] for x in (-1, 0, 1) for z in (-1, 0, 1) if x or z][:UC - 9]
         for v in yn: i = np.argmax(P @ np.array(v, float)); veri += list(P[i] - (bl if top[i] else ft)) + [float(top[i])]   # parmak ucu kendi kemiğiyle bükülür
     v16 = np.round(np.array(veri) * 2048); assert np.abs(v16).max() < 32767, ad
-    cikti.append(ad.encode().ljust(20, b'\0') + v16.astype('<i2').tobytes()); print(ad, 'L', round(L, 4), 'veri', len(veri), 'baş', bas.min().round(2), bas.max().round(2), 'gövde', gov.min().round(2), gov.max().round(2), 'kol', [round(x, 2) for x in veri[-2 * (2 + UC * 4) - 20:-2 * (2 + UC * 4)]])
-open(os.path.join(R, 'kati.bytes'), 'wb').write(b'KTI2' + struct.pack('<BBBBBBH', len(cikti), PO, AZ, GA, ARA, UC, len(veri)) + b''.join(cikti))
+    cikti.append(ad.encode().ljust(20, b'\0') + v16.astype('<i2').tobytes()); print(ad, 'saç', sac.max().round(2), 'L', round(L, 4), 'veri', len(veri), 'baş', bas.min().round(2), bas.max().round(2), 'gövde', gov.min().round(2), gov.max().round(2), 'kol', [round(x, 2) for x in veri[-2 * (2 + UC * 4) - 20:-2 * (2 + UC * 4)]])
+open(os.path.join(R, 'kati.bytes'), 'wb').write(b'KTI3' + struct.pack('<BBBBBBH', len(cikti), PO, AZ, GA, ARA, UC, len(veri)) + b''.join(cikti))
