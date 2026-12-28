@@ -725,6 +725,7 @@ namespace BirdieSmash.Game
             if (puanVar && ilkGrup != null && gy != null)
             {
                 gy.text += " · " + L.T("Dağıt") + " ›"; gy.AddToClassList("seviye-gelisim--dokun");
+                gy.pickingMode = PickingMode.Position;   // 2026-12-28: Yazi() yazıyı dokunuşa kapatır; "Dağıt ›" satırı görünüyor ama basılmıyordu (r1389)
                 gy.AddToClassList("basilir"); gy.AddManipulator(new Clickable(() => { Tik(gy); kapat(); GelisimAc(); }));
                 Erisim.Etiket(gy, L.T("+{0} gelişim puanı", System.Math.Min(sv - once, Ayar.GelisimBos)) + ", " + L.T("Puanı dağıt"), "dugme");
             }
