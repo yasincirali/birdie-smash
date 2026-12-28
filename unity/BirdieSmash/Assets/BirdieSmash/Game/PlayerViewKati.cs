@@ -235,8 +235,8 @@ namespace BirdieSmash.Game
         const int RAK_N = 15;
         // ---- File (2026-12-28) ----
         // Kazananların ~%40'ı fileye 1,3 m'den yakın bitiriyor; dans ederken kol, raket ve ayak fileden geçiyordu. (1) Yakın çekime kesmede figür
-        // fileden DANS_PAY uzağa alınır (GameRoot.ZaferCekimSec → DansaKes, kesmenin altında; kamera, gölge ve halka da oraya bakar). (2) Yakın çekimi olmayan
-        // figür (çevrimdışı kayıpta kazanan rakip, "iyi oyun" diyen kaybeden) geriye bir sekmeyle çıkar: ayaklar yerde kaymaz. (3) O ana kadar ve
+        // fileden DANS_PAY uzağa alınır (GameRoot.ZaferCekimSec → DansaKes, kesmenin altında; kamera, gölge ve halka da oraya bakar). (2) Kesmeye kadar, ve yakın çekimi olmayan
+        // figürde (çevrimdışı kayıpta kazanan rakip, "iyi oyun" diyen kaybeden) geriye bir sekmeyle çıkar: ayaklar yerde kaymaz. (3) O ana kadar ve
         // sayı arası sevinçlerde kol ve raket için file düzlemi bandın altında duvardır. Core'daki yer ve skor değişmez.
         const float DANS_PAY = 1.5f, SEKME_PAY = 1.25f, SELAM_PAY = 1.05f, SEKME = .46f, FILE_UST = 1.58f;
         bool katiFile; float zaferGeri; Athlete dansO;
@@ -248,17 +248,16 @@ namespace BirdieSmash.Game
         }
         // Figürün göründüğü yer (kamera, halka, kıvılcım buraya bakar).
         public Vector3 DansYeri(Athlete o, float y) { if (dansO != null) o = dansO; return Kit.W(o.x, o.y + (isMe ? 1 : -1) * zaferGeri, y); }
-        // Show'un sonunda: sevinç sürüyorsa korumaları ve elindeki eşyası. false: sevinç yok.
-        bool SevincKoruEsya(Match M) { if (sevT < 0) return false; katiFile = true; SevincKoru(sevId, sevW); katiFile = false; SevincEsya(sevId, sevT, sevW, M.reduce); return true; }
+        // Show'un sonunda: sevinç sürüyorsa korumaları (maç bitince kollar kesmeyi beklerken de) ve elindeki eşyası. false: sevinç yok.
+        bool SevincKoruEsya(Match M) { if (sevT < 0) return false; katiFile = true; SevincKoru(sevId, sevDongu && M.matchDone ? Mathf.Max(sevW, Mathf.Clamp01(sevT / .2f)) : sevW); katiFile = false; SevincEsya(sevId, sevT, sevW, M.reduce); return true; }
         // Fileye yakın bitende kollar, figür fileden açılana dek (kesme ya da sekmenin yarısı) vuruşun sonunda kalır.
         bool FiledeBekle() { return sevDongu && dansO == null && sevAth != null && Mathf.Abs(sevAth.y - Court.NET) < SEKME_PAY && (zaferBak != null || sevT < .1f + SEKME * .5f); }
         void AyakBirak() { for (int i = 0; i < 2; i++) { kilitli[i] = false; kilitO[i] = Vector3.zero; } }
         float FiledenGeri(Athlete o, float dt, ref float j)
         {
             if (!sevDongu || sevT < 0 || dansO != null) { if (zaferGeri != 0) { zaferGeri = 0; AyakBirak(); } return 0; }
-            if (zaferBak == null)
             {
-                float t = sevT + dt, hed = Mathf.Max(0, (sevId == "iyi_oyun" ? SELAM_PAY : SEKME_PAY) - Mathf.Abs(o.y - Court.NET)), u = Mathf.Clamp01((t - .1f) / SEKME);
+                float t = sevT + dt, hed = Mathf.Max(0, (sevId == "iyi_oyun" ? SELAM_PAY : SEKME_PAY) - Mathf.Abs(o.y - Court.NET)), u = Mathf.Clamp01(zaferBak != null ? t / (SEKME * .8f) : (t - .1f) / SEKME);
                 if (hed > .02f && u > 0 && u < 1) { zaferGeri = hed * Mathf.SmoothStep(0, 1, u); if (!Ayar.reduce) j += (.05f + .11f * hed) * 4 * u * (1 - u); AyakBirak(); } else if (u >= 1 && zaferGeri != hed) { zaferGeri = hed; AyakBirak(); }
             }
             return (isMe ? 1 : -1) * zaferGeri;
