@@ -257,7 +257,7 @@ namespace BirdieSmash.Core
             me.x = Court.MID; me.y = Court.L - 2.2f; op.x = Court.MID; op.y = 2.2f;
             dersListe = o.ders; dersBolum = o.dersBolum; dersDongu = o.dersDongu; if (o.ogr) { if (o.ogrKisa && o.nisanDers && dersListe == null) { dersListe = new string[Rehber.ILK.Length + 1]; Rehber.ILK.CopyTo(dersListe, 0); dersListe[Rehber.ILK.Length] = Rehber.NISAN.id; } OgrKur(o.ogrKisa); }
             if (!o.ogr) DegistiriciKur(o.degistirici);
-            UstaGucu(); YardimUygula(o.yardim); ZorlukRakip(o.rakipK); if (o.kontrol && !o.uzak) KontrolRakip((easy ? 1 : KENDI_KOSAN) * (stil.usta >= 0 ? 1 : o.kontrolPay));
+            UstaGucu(); YardimUygula(o.yardim); ZorlukRakip(o.rakipK); kontrolPay = o.kontrolPay; if (o.kontrol && !o.uzak) KontrolRakip((easy ? 1 : KENDI_KOSAN) * (stil.usta >= 0 ? 1 : o.kontrolPay));
             // Online'da eşit güç (yasin kararı 2026-11-07, karar kartı "Dereceli online maçta ekipman gücü sayılsın mı?" →
             // "Eşit güç, ekipman yalnız görünüş"): ekipman ve tarz çarpanları nötr; raket/ayakkabı oyuncu kartında görünüşle gider.
             // Neden online'ın tamamı (yalnız dereceli değil): arkadaş maçı da iki insanın kıyası; güç farkı orada da "parayla
@@ -299,7 +299,7 @@ namespace BirdieSmash.Core
             stil = stil.Clone(); stil.hiz *= 1 + (RAKIP_HIZ - 1) * g; stil.hucum *= 1 + (RAKIP_HUCUM - 1) * g; stil.tepki = Math.Min(stil.tepki, Math.Max(TEPKI_TABAN, stil.tepki * (1 - (1 - RAKIP_TEPKI) * g)));
         }
         // Yardım kademesi (Ilerleme.Yardim notu): Usta çarpanıyla aynı ölçek, onun üstüne. Kaynak tarz değişmez (Clone).
-        public int yardim;
+        public int yardim; public float kontrolPay = 1;   // uygulanan yardım kademesi ve geç okuma payı (ekran turu okur)
         void YardimUygula(int y)
         {
             if (y <= 0 || ogr != null || stil.usta >= 0) return; yardim = Math.Min(y, Ilerleme.YARDIM_AZAMI); float k = Ilerleme.YardimK(y);

@@ -572,6 +572,16 @@ static class BotMac
         p.YardimIsle(true); if (p.Yardim != Ilerleme.YARDIM_AZAMI - 1) Fail("galibiyet bir kademe geri almalı");
         var q = Ilerleme.Oku(p.Yaz(), 0, false); if (q.Yardim != p.Yardim) Fail("yardım kayda yazılmıyor");
         for (int i = 0; i < 9; i++) q.YardimIsle(true); if (q.Yardim != 0) Fail("yardım tabanı 0");
+        // 2026-12-28 yumuşak iniş: ilk maçtan sonra üç kademe, üç galibiyette biter, kayda yazılır; eski oyuncuda hiç başlamaz
+        if (new Ilerleme().Iniste || new Ilerleme().InisBitti()) Fail("eski oyuncuda iniş olmamalı");
+        foreach (bool ilkSonuc in new[] { true, false })
+        {
+            var yi = new Ilerleme(); yi.YardimIsle(ilkSonuc); yi.InisBasla(); if (yi.Yardim != IlkMac.YARDIM || !yi.Iniste) Fail("ilk maçtan sonra yardım ikinci maça geçmeli: " + yi.Yardim);
+            yi = Ilerleme.Oku(yi.Yaz(), 0, false); if (!yi.Iniste) Fail("iniş kayda yazılmıyor");
+            for (int i = 1; i <= 3; i++) { yi.YardimIsle(true); bool bt = yi.InisBitti(); if (bt != (i == 3) || yi.Yardim != 3 - i) Fail("iniş üç galibiyette bitmeli: " + i + " / " + yi.Yardim); }
+            if (yi.Iniste || yi.InisBitti()) Fail("iniş bir kez bitmeli");
+            yi.YardimIsle(false); yi.YardimIsle(true); if (yi.InisBitti()) Fail("biten iniş kayıptan sonra dönmemeli");
+        }
         var st = Match.KariyerRakip(0); float k = Ilerleme.YardimK(3);
         var m3 = new Match(5, new MatchOptions { easy = true, stil = st, target = 5, yardim = 3 });
         var mu = new Match(5, new MatchOptions { easy = false, stil = UstaYolu.Rakip(0), target = 5, yardim = 3 });
