@@ -219,6 +219,7 @@ namespace BirdieSmash.Game
             if (kip == "perf") { yield return AkiciTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 akıcılık denetimi (EkranTuruPerf.cs)
             if (kip != null && kip.StartsWith("tektik")) { yield return TekTikTuru(kip); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-23 bir dokunuş bir ses (EkranTuruTekTik.cs)
             if (kip == "erisim") { yield return ErisimTuru(); Application.Quit(0); yield break; }   // 2026-12-26 ekran okuyucu ağacı (EkranTuruErisim.cs)
+            if (kip == "gelisim") { yield return GelisimTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-28 gelişim puanı her girişten verilir ve geri alınır (EkranTuruGelisim.cs)
             if (kip == "uzakurun") { for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null; yield return PfUzakUrun(); HzYaz(); Application.Quit(0); yield break; }   // 2026-12-23 ürünlerin sade eşleri (EkranTuruPerf.cs)
             if (kip == "hizyer") { Application.logMessageReceived += HzGunluk; root.AnaMenu(); yield return Bekle(60); yield return HzYerlesim(); HzYaz(); Application.Quit(0); yield break; }   // 2026-12-26 yalnız yerleşim döngüsü (kısa)
             if (kip == "hiz") { yield return HizTuru(); HzYaz(); Application.Quit(0); yield break; }   // 2026-12-23 hız denetimi (EkranTuruHiz.cs, docs/performans.md)
