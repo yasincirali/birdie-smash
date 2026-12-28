@@ -46,6 +46,13 @@ namespace BirdieSmash.Core
         // StartFlight yazar, kural okumaz. Raket kafası temas karesinde buraya oturtulur.
         public float tmX, tmY, tmZ; public int tmN;
         public bool HasTarget { get { return !float.IsNaN(tx); } }
+        // Maç sonu dansının sporcusu (yalnız görünüm, 2026-12-28): aynı yerde duran, soluklanmış, fileden en az pay (m) uzakta bir kopya.
+        public Athlete Dansci(float pay)
+        {
+            var o = (Athlete)MemberwiseClone(); float d = y - Court.NET; o.y = Court.NET + (d < 0 ? -1 : 1) * Math.Max(Math.Abs(d), pay);
+            o.vx = o.vy = o.svx = o.svy = o.mvx = o.mvy = o.sw = o.dive = o.jump = o.hop = o.stun = o.prepA = o.donus = o.donusAyak = o.servisHedef = o.imzaT = o.vAn = 0; o.nefes = 1; o.tx = o.prepT = float.NaN;
+            o.clip = "idle"; o.prepClip = o.svClip = o.ayakKlip = null; o.svAnim = null; o.yuru = o.yat = o.hamleGor = false; return o;
+        }
     }
 
     public class Intercept
