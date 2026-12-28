@@ -82,7 +82,9 @@ def main():
     else:
         at_ = rd["attributes"]; n = at_.get("notes") or ""
         print(f"İnceleme notu: {len(n)} karakter, ek {'zaten var' if ek in n else 'yok'}")
-        if ek not in n:
+        if ek not in n and os.environ.get("INCELEME_EK") != "1":
+            print("  İnceleme notuna dokunulmuyor (INCELEME_EK yok): ek eksik olsa da yazılmaz")
+        elif ek not in n:
             yeni_n = n.rstrip() + "\n\n" + ek
             print(f"  Ek girilecek ({len(n)} -> {len(yeni_n)} karakter)")
             if not a.kuru:
