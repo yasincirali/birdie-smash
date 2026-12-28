@@ -35,7 +35,7 @@ namespace BirdieSmash.Core
         // Kaybın tek nedeni (2026-11-08 inceleme, fikir 07:05 #1): ipucu yazısı ile önerilen ders düğmesi ayrı kurallarla seçiliyordu
         // (rakip 4 kez file önüne bıraktı → yazı "öne erken çık", düğme "Savunma"). İkisi bu sırayı okur: kendi dışarılarım >
         // rakibin sayı kaynağı (≥3) > genel. Böylece kayıp kartı tek bir "neden + ne yap" söyler.
-        public const int NEDEN_GENEL = 0, NEDEN_DISARI = 1, NEDEN_RAKIP_SMAC = 2, NEDEN_RAKIP_FILE = 3, NEDEN_VURUS = 4;
+        public const int NEDEN_GENEL = 0, NEDEN_DISARI = 1, NEDEN_RAKIP_SMAC = 2, NEDEN_RAKIP_FILE = 3, NEDEN_VURUS = 4, NEDEN_YER = 5;
         // 2026-12-20 en çok kaçan vuruş (yasin "Hepsine başla", öneri belgesi #5 "Yakın kayıp ve koç notu"): kendi topumun fileye
         // takıldığı ya da dışarı gittiği vuruşlar türüne göre sayılır (Match.kacan, servis hariç). Bir tür en az 2 kez kaçtıysa ve
         // en çok kaçan oysa kaybın tek nedeni o: ipucu o vuruşun adıyla tek çare söyler, ders düğmesi o vuruşun dersini açar
@@ -73,9 +73,11 @@ namespace BirdieSmash.Core
             if (M.outsBen >= 2) return NEDEN_DISARI;
             int rs = M.rakipSmacSayi, rf = M.rakipFileSayi;
             if (System.Math.Max(rs, rf) >= 3) return rs >= rf ? NEDEN_RAKIP_SMAC : NEDEN_RAKIP_FILE;
+            if (M.rakipYerSayi >= 3) return NEDEN_YER;   // 2026-12-28: tek bir vuruş öne çıkmıyor ama toplar kortuma düştü (eskiden genel cümle)
             return NEDEN_GENEL;
         }
         // Dönüş: Türkçe kalıp + yer tutucu değeri (çeviri görünümde L.T ile; Core dil bilmez).
+        public const string YER_IPUCU = "Rakibin {0} topu kortuna düştü: vurduktan sonra ortaya dön, topu erken karşıla.";
         public const string IMZA_IPUCU = "İmza vuruşu {0}: {1}.";
         // Kayıpta imza ipucu koşulu (Ipucu ve Dril.Oner aynı yerden sorar: yazı ve ders düğmesi aynı vuruştan bahseder).
         public static ImzaBilgi ImzaKaybi(Match M)
@@ -96,7 +98,8 @@ namespace BirdieSmash.Core
             // Rakibe özel ipucu (2026-11-07 inceleme, fikir 00:03 #2): genel cümle üçüncü kayıptan sonra okunmuyor; rakibin sayı
             // kaynağı ≥3 ise adıyla tek çare. Kendi dışarılarım önce gelir (kendi hatam daha kolay düzelir). Oyuncuyu suçlamaz.
             int rs = M.rakipSmacSayi, rf = M.rakipFileSayi;
-            if (Neden(M) >= NEDEN_RAKIP_SMAC) { arg = M.RakipAd(false); return rs >= rf ? "{0} smaçla sayı topladı: biraz geride bekle, smaçı karşılamaya hazır ol." : "{0} file önüne bıraktı: vurduktan sonra ortaya dön, öne erken çık."; }
+            int nd = Neden(M); if (nd == NEDEN_YER) { arg = M.rakipYerSayi; return YER_IPUCU; }
+            if (nd >= NEDEN_RAKIP_SMAC) { arg = M.RakipAd(false); return rs >= rf ? "{0} smaçla sayı topladı: biraz geride bekle, smaçı karşılamaya hazır ol." : "{0} file önüne bıraktı: vurduktan sonra ortaya dön, öne erken çık."; }
             if (M.outsLeft == 0) return "Dışarı gidecek topu bırak: sayı senin olur.";
             if (M.perfects == 0) return "Top parlayınca topun tam üstünden geç: mükemmel vuruş gelir.";
             return "Uzun rallide nefesini clear ile topla.";
