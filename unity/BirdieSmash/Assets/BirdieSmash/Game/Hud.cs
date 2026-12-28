@@ -1861,6 +1861,7 @@ namespace BirdieSmash.Game
             if (overHazir || Event.current.type != EventType.Repaint) return;
             if (++overKare >= 2 && sigK == k0 && Mathf.Abs(heroH - h0) < 1 || overKare >= KART_OLC) { overHazir = true; if (olc) overT0 = Time.unscaledTime; }
         }
+        static readonly Color NOT_GOLGE = new Color(.03f, .06f, .16f, .5f);
         Texture2D zeminGecis;
         Texture2D ZeminGecis()
         {   // üstte saydam, altta tam: kartın üst kenarındaki geçiş (karakterin ayakları yumuşakça kartın altına girer)
@@ -1923,7 +1924,9 @@ namespace BirdieSmash.Game
                 y += th + 2 * s;
             }
             if (!sahneBas && Event.current.type == EventType.Repaint) bslAcik = false;
-            if (!string.IsNullOrEmpty(R.bittiAltNot)) { float nh = aIpucu.CalcHeight(Ic(R.bittiAltNot), w); Yaz(new Rect(x, y, w, nh), R.bittiAltNot, aIpucu, A_SOLUK, ualp); y += nh + 6 * s; }
+            if (!string.IsNullOrEmpty(R.bittiAltNot)) { float nh = aIpucu.CalcHeight(Ic(R.bittiAltNot), w); bool sahne = hero && R.ZaferVar;   // 2026-12-28 (r1431): galibiyette not salonun lambaları üstüne geliyordu; koyu gölge ve tam parlak yazı
+                if (sahne) for (int i = 0; i < 4; i++) Yaz(new Rect(x + (i < 2 ? 1.5f : -1.5f) * s, y + (i % 2 == 0 ? 1.5f : -1f) * s, w, nh), R.bittiAltNot, aIpucu, NOT_GOLGE, ualp);
+                Yaz(new Rect(x, y, w, nh), R.bittiAltNot, aIpucu, sahne ? A_YAZI : A_SOLUK, ualp); y += nh + 6 * s; }
             // 2026-12-22 Konsept 03 bitiş (plan "Maç sonucu: mağlubiyette senin oyuncun"): kayıpta kamera yayın açısında kalır (kaybı
             // yakından izletme kuralı, GameRoot.ZaferVar); karakter kartın içinde, başlığın altında durağan bir resim: oyunun kendi
             // "nefes" klibi (eller dizde soluklanma), eklemler klibin kendi sınırında. Yalnız uzun ekranda ve normal yazıda (SE ya da
@@ -1959,7 +1962,7 @@ namespace BirdieSmash.Game
                 // harcıyordu; koşul yazısı (görev sayısıyla) aynı boyda kalır, kart ve düğme yukarı gelir. Galibiyet bugünkü gibi.
                 al = SatirAc(m0, t, SATIR_KUTU + (kayipD ? .07f : 0), y, s, rm, al0); y = DereceCiz(x, y, w, s, t, rm, al);   // 2026-12-19 dereceli maç sonu: kupa, lig çubuğu, terfi (HudDerece.cs; kutu yoksa y aynı)
                 al = SatirAc(m0, t, SATIR_YILDIZ, y, s, rm, al0); if (R.bittiMaske >= 0 && !(hero && YildizSatir(x, ref y, w, s, t, rm, al))) y = YildizCiz(x, y, w, s, t, rm, al, hero ? .5f : R.bittiKazandi ? 1 : .6f);
-                al = SatirAc(m0, t, SATIR_KUTU + (kayipD ? .07f : 0), y, s, rm, al0); if (od != null) y = OdulCiz(od, x, y, w, s, t, rm, al, hero);
+                al = SatirAc(m0, t, SATIR_KUTU + (kayipD ? .07f : 0), y, s, rm, al0); if (od != null) y = OdulCiz(od, x, y, w, s, t, rm, al, hero || sigK < .8f);   // 2026-12-28 (r1423): ilk galibiyet + seviye atlama 375×667'de taşıyordu; çok daralan tam kartta da tek satır not
                 else if (R.rekKazanc > 0) y = RekKartCiz(x, y, w, s, rm, al);   // 2026-12-17: ödül kartı olmayan online maçta reklam ödülü
                 // Kahraman düzeninde açılan basamak kartı yok: büyük düğmenin alt satırı aynı şeyi söyler ("Sıradaki · İl şampiyonası")
                 // 2026-11-07 (r127 sonuc_se_buyuk: SE + büyük yazıda düğmeler ekranın 100 pt altına itiliyordu, kartın altı yazıların
