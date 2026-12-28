@@ -287,6 +287,20 @@ namespace BirdieSmash.Game
             b.schedule.Execute(() => { b.style.transitionDuration = G_T18; b.style.transitionTimingFunction = G_E_OUT; b.style.scale = new Scale(Vector3.one); Kalite.Hareket(); }).StartingIn(16);
         }
 
+        // 2026-12-28 (yasin: "level atlamalarda skilllere gelişim dağıtma ekranı ana sayfadayken girip de ekleme çıkarma yaptırtmadı, profilden
+        // girince yapabildim"). Bekleyen dokunuş PointerLeave ile iptal ediliyordu. UI Toolkit parmakla basılı öğeye, panelde HERHANGİ bir öğe
+        // kıpırdayınca (parmak yerinde dursa da) PointerLeave yolluyor. Oyna'da yılbaşı karı her karede kayıyor (Profil'de yok): her dokunuş
+        // daha parmak kalkmadan iptal oluyordu. Profil'de de + dan hemen sonra basılan −, kartın parlaması sürerken aynı yoldan kayboluyordu.
+        // Farede olmaz, ekran turu da karsız koşar; o yüzden görülmedi (r1389). Artık parmağın gerçek yeri kökten izlenir: 8 birimden fazla
+        // kayarsa, düğmenin dışında kalkarsa ya da sistem dokunuşu alırsa iptal. PointerLeave'e bakılmaz.
+        bool gelIzle; int gelPid = -1;
+        void GelParmakIzle()
+        {
+            if (gelIzle || kok == null) return; gelIzle = true;
+            kok.RegisterCallback<PointerMoveEvent>(e => { if (gelBekle && e.pointerId == gelPid && (e.position - gelBasP).sqrMagnitude > 64f) GelTekrarDur(); }, TrickleDown.TrickleDown);
+            kok.RegisterCallback<PointerUpEvent>(e => { if (gelBekle && e.pointerId == gelPid && e.target != gelSahip) GelTekrarDur(); }, TrickleDown.TrickleDown);
+            kok.RegisterCallback<PointerCancelEvent>(e => { if (gelBekle && e.pointerId == gelPid) GelTekrarDur(); }, TrickleDown.TrickleDown);
+        }
         VisualElement GelisimDugme(string isaret, bool etkin, int dal, bool arti, string etiket)
         {
             var d = new VisualElement(); d.AddToClassList("dugme"); d.AddToClassList("gel-dugme"); if (arti) d.AddToClassList("gel-dugme--arti"); if (!etkin) d.AddToClassList("gel-dugme--pasif");
@@ -300,10 +314,11 @@ namespace BirdieSmash.Game
             // ve ScrollView sürüklemeyi hiç almıyordu. Artık basışta hiçbir şey olmaz: tek dokunuş adımı parmak kalkınca verilir;
             // 0,4 sn tutunca ilk adım + bugünkü tekrar başlar ve işaretçi ancak o an bağlanır. Parmak 8 birimden fazla kayarsa ya da
             // işaretçiyi başka öğe (ScrollView) alırsa dokunuş iptal olur, kaydırma sayfanındır. Basılma görseli (:active) aynı.
+            GelParmakIzle();
             d.RegisterCallback<PointerDownEvent>(e =>
             {
                 if (d.ClassListContains("gel-dugme--pasif")) return;
-                GelTekrarDur(); gelAdim = 0; gelBasT = Time.unscaledTime; gelBasP = e.position; gelBekle = true; gelSahip = d; int pid = e.pointerId;
+                GelTekrarDur(); gelAdim = 0; gelBasT = Time.unscaledTime; gelBasP = e.position; gelBekle = true; gelSahip = d; int pid = gelPid = e.pointerId;
                 gelTekrar = d.schedule.Execute(() =>
                 {
                     if (gelBekle)
@@ -320,14 +335,12 @@ namespace BirdieSmash.Game
                     if (!GelisimAdim(dal, arti)) GelTekrarDur();   // tavan/sıfır: durur (son adımın sesi + hap GelisimAdim'de)
                 }).Every(70);
             });
-            d.RegisterCallback<PointerMoveEvent>(e => { if (gelBekle && gelSahip == d && (e.position - gelBasP).sqrMagnitude > 64f) GelTekrarDur(); });
             d.RegisterCallback<PointerUpEvent>(e =>
             {
                 bool tek = gelBekle && gelSahip == d; if (gelSahip == d) GelTekrarDur();   // ikinci parmak başka düğmeyi tutuyorsa onu bozma
                 if (d.HasPointerCapture(e.pointerId)) d.ReleasePointer(e.pointerId);
                 if (tek && !d.ClassListContains("gel-dugme--pasif")) { gelAdim = 0; GelisimAdim(dal, arti); }
             });
-            d.RegisterCallback<PointerLeaveEvent>(e => { if (gelBekle && gelSahip == d) GelTekrarDur(); });
             d.RegisterCallback<PointerCancelEvent>(e => GelTekrarDur());
             d.RegisterCallback<PointerCaptureOutEvent>(e => GelTekrarDur());
             d.RegisterCallback<DetachFromPanelEvent>(e => GelTekrarDur());
