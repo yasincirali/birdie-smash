@@ -503,11 +503,10 @@ namespace BirdieSmash.Game
         static readonly Dictionary<GUIStyle, GUIStyle> glifSt = new Dictionary<GUIStyle, GUIStyle>();
         static GUIStyle Glif(GUIStyle s, string t)
         {
-            if (s.font == null || t == null || t.IndexOfAny(GLIF) < 0) return s; if (t.IndexOfAny(GLIF_NOTO) < 0 && s.font == L.DilFont()) return s; GUIStyle g;
+            if (s.font == null || t == null || t.IndexOfAny(GLIF) < 0) return s; GUIStyle g;
             if (!glifSt.TryGetValue(s, out g)) { g = new GUIStyle(s) { font = null, fontStyle = FontStyle.Bold }; glifSt[s] = g; } return g;
         }
         static readonly char[] GLIF = { '✓', '✗', '●', '○', '◆', '▸', '★', '▶' };
-        static readonly char[] GLIF_NOTO = { '✗', '●', '○', '▸', '▶' };   // 2026-12-28: ✓ ◆ ★ Asya dillerinin Noto kopyasında var (tool/dil/harf_kapi.py), yazı tipi değişmez
         static void Etk(Rect r, string t, GUIStyle s) { s = Glif(s, t); GUI.Label(Sigdir(r, t, s), t, s); }   // sabit boylu etiket, aynı kural
         // Simgeli yazı (2026-12-19, gelişim belgesi #1: "✓ ★ yazı glifleri"): ✓ ✗ ○ önekli satırlar Nunito'da olmayan glifi varsayılan
         // yazı tipinden çiziyordu (kalınlığı ve boyu yazıyla uyuşmuyordu). Önek, menüdeki gibi çizilmiş simgeye döner (Ikonlar.Tik,
@@ -518,7 +517,7 @@ namespace BirdieSmash.Game
         static Texture2D OnekSimge(string t)
         {
             if (t == null || t.Length < 2 || t[1] != ' ') return null;
-            switch (t[0]) { case '✓': return Ikonlar.Tik; case '✗': return Ikonlar.Carpi; case '○': return Ikonlar.Halka; case '▲': return Ikonlar.Yukari; case '▼': return Ikonlar.Asagi; default: return null; }
+            switch (t[0]) { case '✓': return Ikonlar.Tik; case '✗': return Ikonlar.Carpi; case '○': return Ikonlar.Halka; default: return null; }
         }
         static string OnekSiz(string t)
         {
@@ -534,7 +533,7 @@ namespace BirdieSmash.Game
             GUIStyle sl; if (!solStil.TryGetValue(st, out sl)) { sl = new GUIStyle(st) { padding = new RectOffset(0, 0, st.padding.top, st.padding.bottom) }; sl.alignment = st.alignment == TextAnchor.UpperCenter || st.alignment == TextAnchor.UpperLeft || st.alignment == TextAnchor.UpperRight ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft; sl.normal.background = sl.hover.background = sl.active.background = sl.focused.background = sl.onNormal.background = sl.onHover.background = sl.onActive.background = null; solStil[st] = sl; }
             float ikb = Mathf.Round(st.fontSize * .82f), ara = Mathf.Round(st.fontSize * .32f), satir = sl.lineHeight;
             bool orta = st.alignment == TextAnchor.MiddleCenter || st.alignment == TextAnchor.UpperCenter || st.alignment == TextAnchor.LowerCenter;
-            float tw = Mathf.Min(sl.CalcSize(Ic(m)).x, r.width - ikb - ara), x0 = orta ? r.center.x - (ikb + ara + tw) / 2 : st.alignment == TextAnchor.MiddleRight ? r.xMax - st.padding.right - (ikb + ara + tw) : r.x + st.padding.left;
+            float tw = Mathf.Min(sl.CalcSize(Ic(m)).x, r.width - ikb - ara), x0 = orta ? r.center.x - (ikb + ara + tw) / 2 : r.x + st.padding.left;
             bool ust = sl.alignment == TextAnchor.UpperLeft; float iy = ust ? r.y + sl.padding.top + (satir - ikb) / 2 : r.y + (r.height + sl.padding.top - sl.padding.bottom) / 2 - ikb / 2;
             Tex(new Rect(x0, iy, ikb, ikb), ik, c);
             var lr = new Rect(x0 + ikb + ara, r.y, Mathf.Max(1, r.xMax - (x0 + ikb + ara)), r.height); GUI.color = c; GUI.Label(Sigdir(lr, m, sl), m, sl); GUI.color = g;
