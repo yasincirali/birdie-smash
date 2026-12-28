@@ -437,6 +437,7 @@ static class BotMac
         IlkOturum();      // 2026-12-14 ilk oturum: ilk maç kolay (Core/IlkMac), dersi geçenin hızı maçlardan (HizOlcek.Pasif)
         Olcumler();       // 2026-12-14 analitik katmanı (Core/Olcum): rıza kuyruğu, ekran süresi, huni bir kez, ad temizliği, teklif yok nedeni
         FileVuruslari();  // 2026-12-20 üç file vuruşu: düz / spin / çapraz (Core/FileVurus)
+        KayipKartlari();  // 2026-12-28 kayıp kartının sözleri (Core/KayipKart), genel ders yok (Dril.Oner), online neden sayacı
         Ustaliklar();     // 2026-12-20 vuruş ustalığı (Core/Ustalik)
         Cesitlilik();     // 2026-12-17 mola, rakip taktiği, uzun ralli Tüy'ü, kritik sayı (Core/Mola)
         AdimTipleri();   // 2026-10-27 birleşik dal incelemesi: figürün kendi adım boyu (ekran/model) × işaretli faz (ekran/kosu)
@@ -869,6 +870,42 @@ static class BotMac
         Console.WriteLine("devir: 5 HTML anahtarı kabul, bayrak, ikinci açılış dokunmadı");
     }
     // Maç sonu özeti ve puan koşulu (HTML ozetKart/ozetIpucu/puanBak ile aynı kural).
+    // 2026-12-28 (yasin: "Kaybetme kısmı da tekrar oynatmaya isteklenfşrmeli."): neden/çare ayrımı, geçen sefere göre ilerleme, en
+    // yakın gerçek hedef. Kural: kötüleşme söylenmez, yarısı bitmemiş hedef "yakın" sayılmaz, yazı ile ders aynı şeyi söyler.
+    static void KayipKartlari()
+    {
+        string n, c; KayipKart.Ayir("3 vuruşun dışarı gitti: çizgiden biraz içeriye nişan al.", true, out n, out c);
+        if (n != "3 vuruşun dışarı gitti" || c != "Çizgiden biraz içeriye nişan al.") Fail("neden/çare ayrımı: " + n + " | " + c);
+        KayipKart.Ayir("Drop: iki adım", true, out n, out c); if (n != "Drop" || c != "İki adım") Fail("Türkçe i büyütme: " + c);
+        KayipKart.Ayir("擊球後：早點迎球。", false, out n, out c); if (n != "擊球後" || c != "早點迎球。") Fail("geniş iki nokta: " + n + " | " + c);
+        KayipKart.Ayir("Uzun rallide nefesini clear ile topla.", true, out n, out c); if (n == null || c != null) Fail("iki noktasız cümle tek satır kalmalı");
+        KayipKart.Ayir(null, true, out n, out c); if (n != null || c != null) Fail("ipucu yoksa satır yok");
+        if (KayipKart.Kisa("Vurduktan sonra ortaya dön, topu erken karşıla.") != "Vurduktan sonra ortaya dön.") Fail("kısa çare");
+        // ilerleme: yalnız daha çok sayı ve daha az fark, aynı uzunluk, iki maç da kayıp
+        if (!KayipKart.Ilerledi(4, 11, 8, 11) || !KayipKart.Ilerledi(1, 5, 3, 5) || !KayipKart.Ilerledi(6, 11, 11, 13)) Fail("ilerleme görülmeli");
+        if (KayipKart.Ilerledi(8, 11, 4, 11) || KayipKart.Ilerledi(8, 11, 8, 11) || KayipKart.Ilerledi(11, 8, 9, 11) || KayipKart.Ilerledi(2, 5, 6, 11)) Fail("ilerleme sayılmamalı");
+        // hedef
+        Func<int, int> bos = i => 0; var h = KayipKart.Sec(5, 12, false, bos, -1); if (h.tur != KayipKart.Tur.Yok) Fail("yarısı bitmemiş sandık yakın hedef sayıldı");
+        h = KayipKart.Sec(9, 12, false, bos, -1); if (h.tur != KayipKart.Tur.Sandik || h.Kalan != 3) Fail("sandık hedefi");
+        h = KayipKart.Sec(9, 12, false, bos, 5); if (h.tur != KayipKart.Tur.Kupa || h.Kalan != 1) Fail("finalde kaybeden: kupaya 1 galibiyet");
+        h = KayipKart.Sec(9, 12, false, bos, 1); if (h.tur != KayipKart.Tur.Sandik) Fail("turun başındaki kupa yakın değil");
+        int e0 = Ustalik.SonrakiEsik(0, 0); h = KayipKart.Sec(9, 12, false, i => i == 0 ? e0 - 1 : 0, 3); if (h.tur != KayipKart.Tur.Ustalik || h.cizgi != 0 || h.kademe != 0 || h.Kalan != 1) Fail("ustalık hedefi");
+        if (KayipKart.Sec(0, 12, true, bos, 5).tur != KayipKart.Tur.SandikHazir) Fail("hazır sandık önce");
+        if (KayipKart.Sec(0, 12, false, i => 100000, -1).tur != KayipKart.Tur.Yok) Fail("biten ustalık hedef olmamalı");
+        // genel neden: yazı "topu bırak" derken ders "Savunma" önerilmez; kortuma düşen toplar ayrı neden
+        object a; var G = new Match(61, new MatchOptions { easy = true, target = 5 }); if (Dril.Oner(G, false, new Ilerleme()) != null) Fail("genel ipucuna ilgisiz ders: " + Dril.Oner(G, false, new Ilerleme()));
+        G.rakipYerSayi = 4; if (Ozet.Ipucu(G, false, out a) != Ozet.YER_IPUCU || (int)a != 4 || Dril.Oner(G, false, new Ilerleme()) != "split") Fail("kortuma düşen toplar: neden ve ders");
+        G.rakipFileSayi = 3; if (Ozet.Neden(G) != Ozet.NEDEN_RAKIP_FILE) Fail("belirli neden kortuma düşenden önce");
+        // gerçek maçlar: kayıpların kaçında somut neden var (genel cümle seyrek kalmalı) ve her ders var olan bir görev
+        int kayip = 0, somut = 0; for (int t = 0; t < 60; t++)
+        {
+            var M = new Match(1300 + t, new MatchOptions { easy = t % 2 == 0, stil = Match.KariyerRakip(1 + t % 3), target = 11 }); int gd = 0; while (!M.over && gd++ < 60 * 60 * 40) { Bot(M, 1f / 60f, .2); M.Update(1f / 60f); M.events.Clear(); } if (!M.over || M.sc[0] >= M.sc[1]) continue; kayip++;
+            if (Ozet.Neden(M) != Ozet.NEDEN_GENEL) somut++; var d = Dril.Oner(M, false, new Ilerleme()); if (d != null && Dril.Bul(d) == null) Fail("ders yok: " + d);
+        }
+        if (kayip < 5 || somut * 10 < kayip * 8) Fail("kayıpların en az %80'inde somut neden: " + somut + "/" + kayip);
+        Console.WriteLine("kayıp kartı: " + kayip + " kayıp, " + somut + " somut neden");
+    }
+
     // 2026-11-07 rakibe özel yenilgi ipucu (Ozet.Ipucu): kova ≥3 ise rakip adıyla tek çare, kendi dışarılarım önce gelir;
     // gerçek yenilgilerde ipucu dağılımı ölçülür: tek cümle %85'i geçmesin (yoksa her kayıpta aynı cümle okunur).
     static void YenilgiIpuclari()
