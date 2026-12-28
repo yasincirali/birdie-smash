@@ -14,7 +14,7 @@ namespace BirdieSmash.Game
     public partial class EkranTuru
     {
         // kim: vuran. besle: topu gönderen vuruş; bx, by: vuranın durduğu yer (orta çizgiden raket yanına ve fileden m); tx, ty: topun hedefi (aynı çerçevede). gec: plandan bu kadar sn sonra vur. kal: kendiliğinden koşu kapalı (top bedene gelir).
-        class VsDeneme { public string ad, kim = "me", besle, servis; public bool kal; public float bx, by = 3.4f, tx, ty, v = 1, gec; public int cift, kare = 64; public SwipeInput sw; }
+        class VsDeneme { public string ad, kim = "me", besle, servis; public bool kal; public float bx, by = 3.4f, tx, ty, v = 1, gec; public int cift, kare = 64; public float once = .45f, enerji = .2f, aci = 55; public SwipeInput sw; }
         static readonly VsDeneme[] VS = {
             new VsDeneme { ad = "govdeye_drive", besle = "drive", tx = 0, ty = 5.2f, v = 30, gec = .05f, kal = true, sw = EfSw(-150, 2.2f, 24) },
             new VsDeneme { ad = "sola_drive", besle = "drive", tx = -.7f, ty = 5.2f, v = 30, gec = .05f, kal = true, sw = EfSw(-150, 2.2f, 24) },
@@ -31,6 +31,27 @@ namespace BirdieSmash.Game
             new VsDeneme { ad = "servis_sag_yuksek", servis = "yuksek", cift = 0, kare = 84 }, new VsDeneme { ad = "servis_sol_yuksek", servis = "yuksek", cift = 1, kare = 84 },
             new VsDeneme { ad = "rakip_servis_sag", kim = "op", servis = "kisa", cift = 0, kare = 96 }, new VsDeneme { ad = "rakip_servis_sol", kim = "op", servis = "yuksek", cift = 1, kare = 110 } };
         static readonly string[] VS_SOL = { "govdeye_drive", "sola_drive", "sol_arka", "servis_sag_kisa", "servis_sol_yuksek", "rakip_govdeye" }, VS_BOY = { "govdeye_drive", "servis_sag_kisa", "servis_sol_kisa", "rakip_servis_sag" };
+        // Smaç adımları (2026-12-29, yasin: "backcourt ve normal smaçlarda garip bir adımlama mı yapıyor"): yaklaşma, kalkış, vuruş ve iniş tam yandan.
+        static readonly VsDeneme[] VSM = {
+            new VsDeneme { ad = "smac_normal", besle = "clear", by = 3.6f, tx = .3f, ty = 4.9f, v = .95f, once = .8f, aci = 88, kare = 110, sw = EfSw(-150, 2.2f, 24) },
+            new VsDeneme { ad = "smac_sicra", besle = "clear", by = 3.6f, tx = .3f, ty = 5.2f, v = .95f, once = .8f, enerji = 1, aci = 88, kare = 116, sw = EfSw(-200, 2.3f, 3) },
+            new VsDeneme { ad = "smac_arka_sag", besle = "clear", by = 2.6f, tx = 1.7f, ty = 6.1f, v = .8f, once = 1.1f, aci = 88, kare = 130, sw = EfSw(-150, 2.2f, 24) },
+            new VsDeneme { ad = "smac_arka_sicra", besle = "clear", by = 2.6f, tx = .9f, ty = 6.1f, v = .8f, once = 1.1f, enerji = 1, aci = 88, kare = 136, sw = EfSw(-200, 2.3f, 3) },
+            new VsDeneme { ad = "smac_arka_sol", besle = "clear", by = 2.6f, tx = -1.7f, ty = 6.1f, v = .8f, once = 1.1f, aci = 88, kare = 130, sw = EfSw(-150, 2.2f, 24) },
+            new VsDeneme { ad = "smac_rakip", kim = "op", besle = "clear", by = 2.6f, tx = .9f, ty = 6.0f, v = .8f, once = 1.1f, aci = 88, kare = 130 } };
+        IEnumerator SmacTuru()
+        {
+            yield return Cek("00_ilk_kare"); Ayar.solak = false; Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; Ayar.target = 21; GameRoot.TurTohum = 4242; Rakipler.Tohum = 77; Ayar.saha = "salon"; root.SahaDegisti(); root.GorunumDegisti();
+            yield return Boyut(780, 1690); yield return VsMac(); foreach (var d in VSM) { yield return VsVurus(d); VsYaz(); }
+            root.AnaMenu(); yield return Bekle(5); vsBoy = true; Guvenli.test = true; Guvenli.sol = Guvenli.sag = 0;   // on üç boyda arka köşe smacının vuruş anı
+            for (int i = 0; i < RB_AD.Length; i++)
+            {
+                var wh = RB_AD[i].Split('x'); Guvenli.ust = RB_UST[i]; Guvenli.alt = RB_ALT[i]; yield return Boyut(int.Parse(wh[0]), int.Parse(wh[1])); vsOn = "boy_" + RB_AD[i] + "_"; yield return VsMac();
+                foreach (var d in VSM) if (d.ad == "smac_arka_sag" || d.ad == "smac_arka_sicra") yield return VsVurus(d);
+                root.AnaMenu(); VsYaz(); yield return Bekle(5);
+            }
+            Guvenli.test = false; vsBoy = false; vsOn = ""; GameRoot.TurTohum = 0; yield return Boyut(390, 845);
+        }
         bool vsBoy; string vsOn = "";
 
         IEnumerator VurusTuru(bool sol, bool yalnizServis)   // yalnizServis (2026-12-27): altı servis sahnesi, sonra solakta dördü
@@ -75,7 +96,7 @@ namespace BirdieSmash.Game
             var M = root.match; if (M == null) { rap.AppendLine(d.ad + ": maç yok"); yield break; }
             float N = Court.NET, O = Court.MID; bool ben = d.kim == "me"; adim = vsOn + d.ad; Random.InitState(7); SabitDt = HudDt = Time.captureDeltaTime = 1f / 60;
             M.s = null; M.icpt = null; M.between = false; M.matchDone = false; M.sc[0] = M.sc[1] = 2 + d.cift; M.wait = 999; M.freeze = 0; root.fx.Temizle(); yield return Bekle(60);
-            M.s = null; M.between = false; M.wait = 999; M.energy = .2f; M.me.nefes = M.op.nefes = 1; M.me.stun = M.op.stun = 0; M.flow = false; M.events.Clear();
+            M.s = null; M.between = false; M.wait = 999; M.energy = d.enerji; M.me.nefes = M.op.nefes = 1; M.me.stun = M.op.stun = 0; M.flow = false; M.events.Clear();
             var o = ben ? M.me : M.op; var k = ben ? M.op : M.me; int tm0 = o.tmN, n = 0, bekle = 0, sonra = 0; bool vurdu = false; Shuttle top = null; float yon = ben ? 1 : -1, yan = yon * o.el, basla = 0;
             if (d.servis != null)
             {
@@ -88,7 +109,7 @@ namespace BirdieSmash.Game
                 float hz = d.besle == "smash" ? 2.5f : d.besle == "clear" ? 2.3f : d.besle == "drop" ? .95f : 1.5f, hy = N - (d.besle == "drop" ? 1.3f : d.besle == "clear" ? 5.2f : d.besle == "smash" ? 3.8f : 3f) * yon;
                 EfUcur(M, ben ? "op" : "me", d.besle, O, hy, hz, O + d.tx * yan, N + d.ty * yon, d.besle == "drop" || d.besle == "clear", d.v); top = M.s; tm0 = o.tmN;
                 var I = M.icpt; if (I == null || I.who != d.kim) { rap.AppendLine(vsOn + d.ad + ": plan yok"); yield break; }
-                if (!ben) { I.leave = false; I.imza = null; } basla = I.t - .45f;
+                if (!ben) { I.leave = false; I.imza = null; } basla = I.t - d.once;
             }
             float t0 = Time.realtimeSinceStartup;
             while (n < d.kare && ++bekle < 500 && Time.realtimeSinceStartup - t0 < 300)
@@ -103,20 +124,20 @@ namespace BirdieSmash.Game
                 yield return null; if (top != null && M.s == top && top.t < basla) continue;
                 yield return new WaitForEndOfFrame();
                 if (vsBoy) { if (d.servis != null ? n == 20 : sonra == 1) { VsKare(vsOn + d.ad + ".jpg", null); break; } n++; continue; }
-                string no = "_" + n.ToString("000") + ".jpg"; VsKare("ak_" + vsOn + d.ad + no, null); VsKare("ak_" + vsOn + d.ad + "_yakin" + no, o); n++;
+                string no = "_" + n.ToString("000") + ".jpg"; VsKare("ak_" + vsOn + d.ad + no, null); VsKare("ak_" + vsOn + d.ad + "_yakin" + no, o, d.aci); n++;
             }
             rap.AppendLine(vsOn + d.ad + " · " + n + " kare · " + (Time.realtimeSinceStartup - t0).ToString("F0") + " sn");
             if (vsBoy) Time.captureDeltaTime = 0;
         }
         // o == null: ekranın kendisi; değilse aynı an o oyuncunun raket yanından ve hafif arkasından.
-        void VsKare(string ad, Athlete o)
+        void VsKare(string ad, Athlete o, float aci = 55)
         {
             if (o == null)
             {
                 var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); RenderTexture.active = null; t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply(); File.WriteAllBytes(Path.Combine(dir, ad), t.EncodeToJPG(92)); Destroy(t); return;
             }
             var c = root.cam; var p0 = c.transform.position; var r0 = c.transform.rotation; var m0 = c.projectionMatrix; bool ben = o == root.match.me;
-            Vector3 m = Kit.W(o.x, o.y, 1.15f), d = Quaternion.Euler(0, (ben ? 180 : 0) - 55 * o.el, 0) * Vector3.forward; c.transform.position = m + d * 4.2f + Vector3.up * .7f; c.transform.rotation = Quaternion.LookRotation(m - c.transform.position);
+            Vector3 m = Kit.W(o.x, o.y, 1.15f), d = Quaternion.Euler(0, (ben ? 180 : 0) - aci * o.el, 0) * Vector3.forward; c.transform.position = m + d * 4.2f + Vector3.up * .7f; c.transform.rotation = Quaternion.LookRotation(m - c.transform.position);
             c.projectionMatrix = Matrix4x4.Perspective(40, 1, .1f, 80); var px = Ciz(c, 640, 640); c.transform.position = p0; c.transform.rotation = r0; c.projectionMatrix = m0;
             var g = new Texture2D(640, 640, TextureFormat.RGB24, false); g.SetPixels32(px); g.Apply(); File.WriteAllBytes(Path.Combine(dir, ad), g.EncodeToJPG(92)); Destroy(g);
         }
