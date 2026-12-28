@@ -35,10 +35,10 @@ namespace BirdieSmash.Game
         static readonly VsDeneme[] VSM = {
             new VsDeneme { ad = "smac_normal", besle = "clear", by = 3.6f, tx = .3f, ty = 4.9f, v = .95f, once = .8f, aci = 88, kare = 110, sw = EfSw(-150, 2.2f, 24) },
             new VsDeneme { ad = "smac_sicra", besle = "clear", by = 3.6f, tx = .3f, ty = 5.2f, v = .95f, once = .8f, enerji = 1, aci = 88, kare = 116, sw = EfSw(-200, 2.3f, 3) },
-            new VsDeneme { ad = "smac_arka_sag", besle = "clear", by = 2.6f, tx = 1.7f, ty = 6.1f, v = .8f, once = 1.1f, aci = 88, kare = 130, sw = EfSw(-150, 2.2f, 24) },
-            new VsDeneme { ad = "smac_arka_sicra", besle = "clear", by = 2.6f, tx = .9f, ty = 6.1f, v = .8f, once = 1.1f, enerji = 1, aci = 88, kare = 136, sw = EfSw(-200, 2.3f, 3) },
-            new VsDeneme { ad = "smac_arka_sol", besle = "clear", by = 2.6f, tx = -1.7f, ty = 6.1f, v = .8f, once = 1.1f, aci = 88, kare = 130, sw = EfSw(-150, 2.2f, 24) },
-            new VsDeneme { ad = "smac_rakip", kim = "op", besle = "clear", by = 2.6f, tx = .9f, ty = 6.0f, v = .8f, once = 1.1f, aci = 88, kare = 130 } };
+            new VsDeneme { ad = "smac_arka_sag", besle = "clear", by = 2f, tx = 1.7f, ty = 6.1f, v = .8f, once = 9, aci = 88, kare = 200, sw = EfSw(-150, 2.2f, 24) },
+            new VsDeneme { ad = "smac_arka_sicra", besle = "clear", by = 2f, tx = .9f, ty = 6.1f, v = .8f, once = 9, enerji = 1, aci = 88, kare = 206, sw = EfSw(-200, 2.3f, 3) },
+            new VsDeneme { ad = "smac_arka_sol", besle = "clear", by = 2f, tx = -1.7f, ty = 6.1f, v = .8f, once = 9, aci = 88, kare = 200, sw = EfSw(-150, 2.2f, 24) },
+            new VsDeneme { ad = "smac_rakip", kim = "op", besle = "clear", by = 2f, tx = .9f, ty = 6.0f, v = .8f, once = 9, aci = 88, kare = 200 } };
         IEnumerator SmacTuru()
         {
             yield return Cek("00_ilk_kare"); Ayar.solak = false; Ayar.model = "oyuncak"; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; Ayar.target = 21; GameRoot.TurTohum = 4242; Rakipler.Tohum = 77; Ayar.saha = "salon"; root.SahaDegisti(); root.GorunumDegisti();
