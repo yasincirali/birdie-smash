@@ -1959,7 +1959,7 @@ namespace BirdieSmash.Game
                 // harcıyordu; koşul yazısı (görev sayısıyla) aynı boyda kalır, kart ve düğme yukarı gelir. Galibiyet bugünkü gibi.
                 al = SatirAc(m0, t, SATIR_KUTU + (kayipD ? .07f : 0), y, s, rm, al0); y = DereceCiz(x, y, w, s, t, rm, al);   // 2026-12-19 dereceli maç sonu: kupa, lig çubuğu, terfi (HudDerece.cs; kutu yoksa y aynı)
                 al = SatirAc(m0, t, SATIR_YILDIZ, y, s, rm, al0); if (R.bittiMaske >= 0 && !(hero && YildizSatir(x, ref y, w, s, t, rm, al))) y = YildizCiz(x, y, w, s, t, rm, al, hero ? .5f : R.bittiKazandi ? 1 : .6f);
-                al = SatirAc(m0, t, SATIR_KUTU + (kayipD ? .07f : 0), y, s, rm, al0); if (od != null) y = OdulCiz(od, x, y, w, s, t, rm, al, hero);
+                al = SatirAc(m0, t, SATIR_KUTU + (kayipD ? .07f : 0), y, s, rm, al0); if (od != null) y = OdulCiz(od, x, y, w, s, t, rm, al, hero || sigK < .8f);   // 2026-12-28 (r1423): ilk galibiyet + seviye atlama 375×667'de taşıyordu; çok daralan tam kartta da tek satır not
                 else if (R.rekKazanc > 0) y = RekKartCiz(x, y, w, s, rm, al);   // 2026-12-17: ödül kartı olmayan online maçta reklam ödülü
                 // Kahraman düzeninde açılan basamak kartı yok: büyük düğmenin alt satırı aynı şeyi söyler ("Sıradaki · İl şampiyonası")
                 // 2026-11-07 (r127 sonuc_se_buyuk: SE + büyük yazıda düğmeler ekranın 100 pt altına itiliyordu, kartın altı yazıların
