@@ -260,7 +260,7 @@ namespace BirdieSmash.Game
             // Usta daveti bayrağı burada TÜKETİLİR: Günün maçı/Usta yolu/görev StartMatch'e uğramadan Secenek çağırır, bayrak sızmasın.
             bool ud = ustaDeneBu && !ogr; ustaDeneBu = false; ustaDeneMac = ud;
             // 2026-11-14: Zor daveti de yalnız rakibi Zor'a alır; oyuncunun hareket ayarı (Ayar.hareket) olduğu gibi kalır.
-            return new MatchOptions { easy = Ayar.easy, solak = Ayar.solak, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, hizK = Ayar.HizK, nisanDers = true, kontrol = true, yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
+            return new MatchOptions { easy = Ayar.easy, solak = Ayar.solak, kosuYardim = Ayar.kosuYardim, rakipK = ud ? Ayar.ZORLUK_RAKIP[2] : Ayar.RakipK, sert = ud || Ayar.zorluk >= 2, lastik = ud ? Ayar.ZORLUK_LASTIK[2] : Ayar.Lastik, target = Ayar.target, reduce = Ayar.reduce, ogr = ogr, bestRally = Ayar.bestRally, saha = Ayar.saha, gs = Ayar.GS, formaRenk = Ayar.FORMA, hizK = Ayar.HizK, nisanDers = true, kontrol = true, kontrolPay = Ilerleme.KontrolPay(ud ? 2 : Ayar.zorluk, Ayar.ilerleme != null ? Ayar.ilerleme.Yardim : 0), yardim = Ayar.ilerleme != null && Ayar.zorluk <= 1 ? Ayar.ilerleme.Yardim : 0 };   // yardım kademesi zorluğa bağlı (Kolay/Orta), koşuya değil
         }
         // Maç kurulumunun ortak kuyruğu (2026-10-26: dört mod aynı yoldan; davranış eski StartMatch'le birebir).
         [System.NonSerialized] public int ekranMekan = -1;
@@ -396,7 +396,7 @@ namespace BirdieSmash.Game
             hud.Perde(() =>
             {
                 var o = Secenek(false);
-                o.target = 11; o.gs = GearStats.Notr; o.yardim = 0; o.lastik = 0; o.sert = false;
+                o.target = 11; o.gs = GearStats.Notr; o.yardim = 0; o.lastik = 0; o.sert = false; o.kontrolPay = 1;   // çevrimiçi bot olduğu gibi (2026-12-28)
                 var st = KariyerVeri.Serbest(KariyerVeri.HizliSec(Ayar.ilerleme, sonHizliStil != null ? sonHizliStil.id : null, rnd), Ayar.ilerleme);
                 st.isim = L.T("Bot"); o.stil = st;
                 rovansSiradaki = null; rovansStil = null; tekrarId = null;

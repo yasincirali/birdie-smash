@@ -130,6 +130,7 @@ namespace BirdieSmash.Core
         // 2026-12-26 ders (Core/Rehber, Core/Ders): oynanacak adımlar (null = ilk açılış), bölüm kimliği, dongu = Nasıl oynanır sahnesi (hep gösterir).
         public string[] ders; public string dersBolum; public bool dersDongu;
         public bool kontrol;   // 2026-12-28 geç okumanın dengesi (Match.KontrolRakip); false = eski rakip (bot testleri, ilk maç, online)
+        public float kontrolPay = 1;   // 2026-12-28 o gücün payı (Ilerleme.KontrolPay): kayıptan sonra 0
         public bool nisanDers;   // 2026-12-27 ilk açılış dersinin sonunda nişan ölçülür (Core/Nisan)
         // 2026-11-07 online (Core/Uzak.cs): uzak = rakip karşı telefondan gelir; uzakServis = ilk servis kimde ("me"/"op").
         public bool uzak; public string uzakServis;
@@ -256,7 +257,7 @@ namespace BirdieSmash.Core
             me.x = Court.MID; me.y = Court.L - 2.2f; op.x = Court.MID; op.y = 2.2f;
             dersListe = o.ders; dersBolum = o.dersBolum; dersDongu = o.dersDongu; if (o.ogr) { if (o.ogrKisa && o.nisanDers && dersListe == null) { dersListe = new string[Rehber.ILK.Length + 1]; Rehber.ILK.CopyTo(dersListe, 0); dersListe[Rehber.ILK.Length] = Rehber.NISAN.id; } OgrKur(o.ogrKisa); }
             if (!o.ogr) DegistiriciKur(o.degistirici);
-            UstaGucu(); YardimUygula(o.yardim); ZorlukRakip(o.rakipK); if (o.kontrol && !o.uzak) KontrolRakip(easy ? 1 : KENDI_KOSAN);
+            UstaGucu(); YardimUygula(o.yardim); ZorlukRakip(o.rakipK); if (o.kontrol && !o.uzak) KontrolRakip((easy ? 1 : KENDI_KOSAN) * (stil.usta >= 0 ? 1 : o.kontrolPay));
             // Online'da eşit güç (yasin kararı 2026-11-07, karar kartı "Dereceli online maçta ekipman gücü sayılsın mı?" →
             // "Eşit güç, ekipman yalnız görünüş"): ekipman ve tarz çarpanları nötr; raket/ayakkabı oyuncu kartında görünüşle gider.
             // Neden online'ın tamamı (yalnız dereceli değil): arkadaş maçı da iki insanın kıyası; güç farkı orada da "parayla
@@ -287,12 +288,14 @@ namespace BirdieSmash.Core
         // oranı. Benzetim (gerçek girdi yolu, orta beceride başparmak, 11 sayı, oyuncunun sayı payı; önce → yalnız geç okuma → bu ayar):
         // Kolay %43 → 53 → 42, Orta %39 → 47 → 38, Zor %39 → 50 → 39, Usta %35 → 45 → 34. Eli çok isabetli oyuncu 7-10 puan önde kalır.
         // Usta yolunda da geçerli (orada da aynı parmak); antrenör, ilk maç ve online rakip değişmez.
+        // Kolay ve Orta'da payı kayıptan sonra kalkar (Ilerleme.KontrolPay): yukarıdaki ölçüm orta becerideydi, yeni
+        // başlayan geç okumadan daha az kazanıp aynı güçlü rakibi alıyordu.
         public const float RAKIP_HIZ = 1.25f, RAKIP_TEPKI = .75f, RAKIP_HUCUM = 1.2f, TEPKI_TABAN = .12f;
         // Kendi koşan oyuncuda (Yarı yardımlı, Pro) sayıyı koşu belirliyor, geç okumanın payı küçük: rakip de o kadar az güçlenir (.45).
         public const float KENDI_KOSAN = .45f;
         void KontrolRakip(float g)
         {
-            if (ogr != null) return;
+            if (ogr != null || g <= 0) return;
             stil = stil.Clone(); stil.hiz *= 1 + (RAKIP_HIZ - 1) * g; stil.hucum *= 1 + (RAKIP_HUCUM - 1) * g; stil.tepki = Math.Min(stil.tepki, Math.Max(TEPKI_TABAN, stil.tepki * (1 - (1 - RAKIP_TEPKI) * g)));
         }
         // Yardım kademesi (Ilerleme.Yardim notu): Usta çarpanıyla aynı ölçek, onun üstüne. Kaynak tarz değişmez (Clone).
