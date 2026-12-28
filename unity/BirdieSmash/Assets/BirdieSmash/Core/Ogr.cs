@@ -28,6 +28,8 @@ namespace BirdieSmash.Core
         public DrilTanim dril;   // antrenman görevi (Core/Dril); null = Temel ders
         // Kişiye göre hız (Core/HizOlcek): Temel derste yavaş/hızlı istenen kaydırmaların ham hızı; ders bitince hizSonuc (0 = sonuç yok).
         public readonly List<float> hizYavas = new List<float>(), hizHizli = new List<float>(); public float hizSonuc;
+        // Kişiye göre nişan (Core/Nisan): Game her tutan vuruşta ekrandan okur; altıncıda nisanBitti, nisanSonuc.var = ölçülebildi.
+        public readonly List<NisanOrnek> nisan = new List<NisanOrnek>(); public bool nisanBitti; public NisanOlcu nisanSonuc;
         public bool izsiz { get { var a = i < liste.Count ? liste[i] : null; return a != null && a.bilgi == null && !a.drill && n >= 1 && miss < 2; } }
     }
 
@@ -184,9 +186,9 @@ namespace BirdieSmash.Core
         public bool OgrBilgiGec() { var a = OgrA(); if (a == null || a.bilgi == null) return false; OgrIlerle(a); return true; }
         void OgrIlerle(OgrAdim a, bool tamam = true)
         {
-            ogr.dur = false; ogr.i++; ogr.n = 0; ogr.miss = 0; ogr.asama = 0; ogr.son = null; ogr.sonSp = -1; if (a.bilgi == "nefes") me.nefes = 1;
+            ogr.dur = false; ogr.i++; ogr.n = 0; ogr.miss = 0; ogr.asama = NisanAdim ? 1 : 0; ogr.son = null; ogr.sonSp = -1; if (a.bilgi == "nefes") me.nefes = 1;
             if (tamam) { Say(null, "ogr", Court.MID, Court.NET + (a.v != null ? -.2f : 2), 1, "Tamam: " + a.bas, 3); Emit(Ev.Gorev, "ogr", "tamam"); }
-            if (tamam && a.v != null) ogr.ogrenilen.Add(a.v.id);
+            if (tamam && a.v != null && !a.v.nisan) ogr.ogrenilen.Add(a.v.id);
             var b = OgrA();
             if (b == null) ogr.bitisT = 1.4f;
             else { if (b.bilgi == "nefes") me.nefes = .55f; if (b.bilgi == "guc" || b.guc) energy = 1; if (b.bilgi != null) ogr.dur = true; }

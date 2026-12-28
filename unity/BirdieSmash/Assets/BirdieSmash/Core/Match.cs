@@ -129,6 +129,8 @@ namespace BirdieSmash.Core
         public string degistirici; public DrilTanim dril;
         // 2026-12-26 ders (Core/Rehber, Core/Ders): oynanacak adımlar (null = ilk açılış), bölüm kimliği, dongu = Nasıl oynanır sahnesi (hep gösterir).
         public string[] ders; public string dersBolum; public bool dersDongu;
+        public bool kontrol;   // 2026-12-28 geç okumanın dengesi (Match.KontrolRakip); false = eski rakip (bot testleri, ilk maç, online)
+        public bool nisanDers;   // 2026-12-27 ilk açılış dersinin sonunda nişan ölçülür (Core/Nisan)
         // 2026-11-07 online (Core/Uzak.cs): uzak = rakip karşı telefondan gelir; uzakServis = ilk servis kimde ("me"/"op").
         public bool uzak; public string uzakServis;
         public int yardim;   // 2026-10-29: Ilerleme.Yardim kademesi (0 = yok); Usta yolu ve antrenmanda uygulanmaz
@@ -252,9 +254,9 @@ namespace BirdieSmash.Core
             yarimAcik = o.ogr && o.dril != null && o.dril.olcu == Sonsuz.ID && Sonsuz.yarim;   // Sonsuz ralli yarım saha (maç başında sabitlenir)
             if (!o.ogr) gorevler = GorevSec();
             me.x = Court.MID; me.y = Court.L - 2.2f; op.x = Court.MID; op.y = 2.2f;
-            dersListe = o.ders; dersBolum = o.dersBolum; dersDongu = o.dersDongu; if (o.ogr) OgrKur(o.ogrKisa);
+            dersListe = o.ders; dersBolum = o.dersBolum; dersDongu = o.dersDongu; if (o.ogr) { if (o.ogrKisa && o.nisanDers && dersListe == null) { dersListe = new string[Rehber.ILK.Length + 1]; Rehber.ILK.CopyTo(dersListe, 0); dersListe[Rehber.ILK.Length] = Rehber.NISAN.id; } OgrKur(o.ogrKisa); }
             if (!o.ogr) DegistiriciKur(o.degistirici);
-            UstaGucu(); YardimUygula(o.yardim); ZorlukRakip(o.rakipK);
+            UstaGucu(); YardimUygula(o.yardim); ZorlukRakip(o.rakipK); if (o.kontrol && !o.uzak) KontrolRakip(easy ? 1 : KENDI_KOSAN);
             // Online'da eşit güç (yasin kararı 2026-11-07, karar kartı "Dereceli online maçta ekipman gücü sayılsın mı?" →
             // "Eşit güç, ekipman yalnız görünüş"): ekipman ve tarz çarpanları nötr; raket/ayakkabı oyuncu kartında görünüşle gider.
             // Neden online'ın tamamı (yalnız dereceli değil): arkadaş maçı da iki insanın kıyası; güç farkı orada da "parayla
@@ -278,6 +280,20 @@ namespace BirdieSmash.Core
         {
             if (k == 1 || ogr != null || stil.usta >= 0) return;
             stil = stil.Clone(); stil.hiz *= k; stil.hata /= k;
+        }
+        // Geç okumanın dengesi (2026-12-28, yasin: "Rakibi de buna göre güçlendireyim mi?" → "Evet"): kaydırma daha isabetli okununca
+        // maçlar kolaylaşıyordu. Rakip %25 hızlı koşar (tavan KOSU_TAVAN, oyuncunun hızı), topa %25 erken çıkar (en az TEPKI_TABAN sn) ve
+        // %20 daha çok hücum eder. Hatası değişmez: ölçümde etkisi yok, yalnız daha donuk oynuyordu. Hedef her zorlukta eski kazanma
+        // oranı. Benzetim (gerçek girdi yolu, orta beceride başparmak, 11 sayı, oyuncunun sayı payı; önce → yalnız geç okuma → bu ayar):
+        // Kolay %43 → 53 → 42, Orta %39 → 47 → 38, Zor %39 → 50 → 39, Usta %35 → 45 → 34. Eli çok isabetli oyuncu 7-10 puan önde kalır.
+        // Usta yolunda da geçerli (orada da aynı parmak); antrenör, ilk maç ve online rakip değişmez.
+        public const float RAKIP_HIZ = 1.25f, RAKIP_TEPKI = .75f, RAKIP_HUCUM = 1.2f, TEPKI_TABAN = .12f;
+        // Kendi koşan oyuncuda (Yarı yardımlı, Pro) sayıyı koşu belirliyor, geç okumanın payı küçük: rakip de o kadar az güçlenir (.45).
+        public const float KENDI_KOSAN = .45f;
+        void KontrolRakip(float g)
+        {
+            if (ogr != null) return;
+            stil = stil.Clone(); stil.hiz *= 1 + (RAKIP_HIZ - 1) * g; stil.hucum *= 1 + (RAKIP_HUCUM - 1) * g; stil.tepki = Math.Min(stil.tepki, Math.Max(TEPKI_TABAN, stil.tepki * (1 - (1 - RAKIP_TEPKI) * g)));
         }
         // Yardım kademesi (Ilerleme.Yardim notu): Usta çarpanıyla aynı ölçek, onun üstüne. Kaynak tarz değişmez (Clone).
         public int yardim;
@@ -427,7 +443,9 @@ namespace BirdieSmash.Core
         // hiç uygulanmıyor: rakip yalnız smaçla yoruluyor. Demo HTML'in bugünkü davranışını taşır; düzeltme kararı yasin'de.
         public static bool OP_KOSU_YORAR = false;
         float opRunX = float.NaN, opRunY;
-        public float OpSpd() { return (GS.rakip * stil.hiz * (sert ? 3.6f : 3.2f) + Math.Min(.55f, (sc[0] + sc[1]) * .02f)) * OpNefesF() - Math.Min(.8f, Lastik() * .12f); }
+        // KOSU_TAVAN: rakip oyuncunun kendi koşusundan (5,2 m/s) hızlı koşmaz; koşu klipleri de bu hıza kadar ölçüldü.
+        public const float KOSU_TAVAN = 5.2f;
+        public float OpSpd() { return Math.Min(KOSU_TAVAN, (GS.rakip * stil.hiz * (sert ? 3.6f : 3.2f) + Math.Min(.55f, (sc[0] + sc[1]) * .02f)) * OpNefesF()) - Math.Min(.8f, Lastik() * .12f); }
 
         // Round-the-head (stüdyo incelemesi 2026-11-05, oyun tasarımı 2): baş üstü top sol omuzun üstündeyse (backhand tarafı ama
         // gövdeden en çok RTH_ERIS uzakta, ve top RTH_Z'den yüksekte: daha alçak baş üstü topa raket başın arkasından dolanamaz) gerçek oyuncu backhand'e dönmez, raketi başın arkasından dolar: smaç mümkün, bedeli
