@@ -1796,7 +1796,7 @@ namespace BirdieSmash.Game
             // Boşta duruşun genliği nefese bağlı (B4; hız Match.IdleIlerle'de): nefes %70'in altına inince yorgun klibi
             // (eller dizde) %35'e kadar karışır, beden soluklanır. Harmanlama bitmeden karıştırılmaz.
             if (cur == "idle" && blend >= 1 && o.nefes < .7f && D("yorgun") != null)
-            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); AkisSon(o, dt); SacEz(dt); TopuElle(); Yuz(o, M, dt, cur); return; }
+            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(o, dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); AkisSon(o, dt); SacEz(dt); TopuElle(); Yuz(o, M, dt, cur); return; }
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
@@ -1812,7 +1812,7 @@ namespace BirdieSmash.Game
             }
             hazirKafa = UzanHazir(o, M) ? KafaVurusta(cur) : null;   // ana örneklemeden önce: önbellekte yoksa vuruş karesi örneklenir
             Sample(cur, ph, prev, prevPh, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend), altKlip, altPh, altW, prev2, prev2Ph, prev2Pay, altOnce, Mathf.SmoothStep(0, 1, altG));   // smoothstep (2026-10-26): doğrusal ağırlık geçişin başında ve sonunda hız kırığı veriyordu
-            AkisTaban(dt);   // atlayan eklem burada yakalanır (PlayerViewAkis)
+            AkisTaban(o, dt);   // atlayan eklem burada yakalanır (PlayerViewAkis)
             UstKol(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // üstten vuruşta kol başın üstünde (uzanmadan önce: uzanma bu pozdan ölçer)
             VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce

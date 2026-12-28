@@ -30,7 +30,8 @@ namespace BirdieSmash.Game
                         Quaternion gor = acik[i] ? hedef[i] * Quaternion.Slerp(Quaternion.identity, fark[i], Pay(sure[i])) : hedef[i];
                         fark[i] = Quaternion.Inverse(h) * gor; sure[i] = 0; acik[i] = true; a = adim[i]; TaniSay++;
                     }
-                    adim[i] = Mathf.Max(a, adim[i] * .5f); hedef[i] = h; yeni[i] = h;
+                    if (a > .01f) adim[i] = Mathf.Max(a, adim[i] * .5f);   // vuruş duraklaması (aynı kare birkaç kez) hızı unutturmaz
+                    hedef[i] = h; yeni[i] = h;
                     if (!acik[i]) continue;
                     sure[i] += dt / SURE; if (sure[i] >= 1) { acik[i] = false; continue; }
                     if (ilk < 0) ilk = i; yeni[i] = h * Quaternion.Slerp(Quaternion.identity, fark[i], Pay(sure[i]) * Kalan[i]);
@@ -48,11 +49,12 @@ namespace BirdieSmash.Game
             akisJ = l.ToArray(); akisTaban = new Eylem(akisJ.Length); akisSon = new Eylem(akisJ.Length);
         }
         // Örneklenen poz: ayak işi katmanı ya da klip bir karede değişince gövde sürer. Temas ve kilit katmanları bunun üstüne çözer, raket topu yine bulur.
-        void AkisTaban(float dt)
+        void AkisTaban(Athlete o, float dt)
         {
             if (hakem || model == null || kHip == null) return; if (akisJ == null || akisJ[0] != kHip) AkisKur();
             if (dt > .1f) { akisTaban.Sifirla(); akisSon.Sifirla(); } if (dt <= 0) return;
-            var k = akisTaban.Kalan; for (int i = 0; i < k.Length; i++) k[i] = i < akisUst || !kilitli[(i - akisUst) / 3] ? 1 : 0;   // basan ayak klipteki yerinde kalır
+            bool salinim = o.sw > .3f || o.sw <= 0 && o.prepT < .1f;   // salınımda ve takipte gövde ile kollar klibin kendi hızında: vuruş yumuşamaz
+            var k = akisTaban.Kalan; for (int i = 0; i < k.Length; i++) k[i] = i >= akisUst ? kilitli[(i - akisUst) / 3] ? 0 : 1 : salinim && i > 0 ? 0 : 1;   // basan ayak klipteki yerinde kalır
             akisTaban.Uygula(akisJ, yaw.rotation, dt);
         }
         // Bütün düzeltmelerden sonra: açılıp kapanan katmanın farkı. Temasa .1 sn kala ve takibin başında gövde ile raket kolu çözümün kendisidir.
