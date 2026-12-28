@@ -1278,7 +1278,7 @@ namespace BirdieSmash.Game
         // eğrisini atıyor, boşta klibi topu küçültemiyordu. Servis atılmadan duruştan çıkınca (rakip ayrıldı, maç servis beklerken bitti)
         // top yanağın yanında havada kalıyordu (r521/r534 sevinç kareleri). Servis klibi başlayınca ölçeği yine klip yazar.
         static bool ServisKlibi(string k) { return k != null && k.StartsWith("serve", System.StringComparison.Ordinal); }
-        List<Transform> ServisTopu() { if (!tuyTopuBulundu && model != null) { tuyTopuBulundu = true; foreach (Transform c in model) if (c.name.StartsWith("Cone__") || c.name.StartsWith("Sphere__mantar")) tuyTopu.Add(c); } return tuyTopu; }
+        List<Transform> ServisTopu() { if (!tuyTopuBulundu && model != null) { tuyTopuBulundu = true; foreach (var c in model.GetComponentsInChildren<Transform>(true)) if (c.name.StartsWith("Cone__", System.StringComparison.Ordinal) || c.name.StartsWith("Sphere__mantar", System.StringComparison.Ordinal)) tuyTopu.Add(c); } return tuyTopu; }
         void ServisTopuGizle() { var l = ServisTopu(); for (int i = 0; i < l.Count; i++) if (l[i].localScale.x > .001f) l[i].localScale = Vector3.one * .0001f; }
 
         // Hakem: oturur (BWF: baş hakem file hizasında yüksek sandalyede, servis hakemi karşıda normal sandalyede; yasin build
@@ -1739,7 +1739,7 @@ namespace BirdieSmash.Game
             float donR = o.donus * Mathf.Deg2Rad, yanK = (isMe ? o.svx : -o.svx) * Yan, ileriK = isMe ? -o.svy : o.svy;
             float lean = Mathf.Clamp((yanK * Mathf.Cos(donR) - ileriK * Mathf.Sin(donR)) * .02f, -.08f, .08f);
             float dive = (o.yat ? o.dive : 0) * (o.x < Court.MID ? -1 : 1) * .26f * (isMe ? 1 : -1) * Yan;
-            yaw.localRotation = Quaternion.Euler(0, (isMe ? 0 : 180) + o.donus, 0) * Quaternion.Euler(0, 0, -(dive + lean) * Mathf.Rad2Deg) * calib;
+            yaw.localRotation = Quaternion.Euler(0, (isMe ? 0 : 180) + ServisDonus(o, M, dt), 0) * Quaternion.Euler(0, 0, -(dive + lean) * Mathf.Rad2Deg) * calib;
             float gx = o.x + yerYan * (isMe ? o.el : -o.el), gy = o.y + yerAc * (isMe ? 1 : -1) + geri;   // gölge ve disk ayakların altında: figür topa yer açarken (YerAc) geride kalmasın
             shadow.position = KW(gx, gy, .003f); shadow.localScale = Vector3.one * (.9f - j * .8f);
             // Takım diski (stüdyo incelemesi 2026-11-05, sanat 1): yüksek kameradan oyuncak figürün büyük başı gövdeyi örtüyor,
@@ -1816,18 +1816,19 @@ namespace BirdieSmash.Game
             }
             hazirKafa = UzanHazir(o, M) ? KafaVurusta(cur) : null;   // ana örneklemeden önce: önbellekte yoksa vuruş karesi örneklenir
             Sample(cur, ph, prev, prevPh, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend), altKlip, altPh, altW, prev2, prev2Ph, prev2Pay, altOnce, Mathf.SmoothStep(0, 1, altG));   // smoothstep (2026-10-26): doğrusal ağırlık geçişin başında ve sonunda hız kırığı veriyordu
+            ServisTopAl();
             AkisTaban(o, dt);   // atlayan eklem burada yakalanır (PlayerViewAkis)
             UstKol(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // üstten vuruşta kol başın üstünde (uzanmadan önce: uzanma bu pozdan ölçer)
             VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
-            FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
+            ServisAgirlik(); FileItin(); AyakKilit(dt); ServisAyak(dt); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); ServisKolu(o); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
             // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); if (!SevincKoruEsya(M)) { GirmeKoru(); BilekAnatomi(); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
             AkisSon(o, dt);   // düzeltme katmanı açılıp kapanınca eklem atlamaz
-            SacEz(dt); TopuElle(); Yuz(o, M, dt, clip);
+            SacEz(dt); TopuElle(); ServisTop(o, M); Yuz(o, M, dt, clip);
         }
 
         // ---- Sevinç (2026-11-01, Ar-Ge K3; yasin "maç sonunda da sevinç kategorisi kısmını gönder") ----
@@ -2974,7 +2975,7 @@ namespace BirdieSmash.Game
                 if (o.tmN != uzanN) { uzanN = o.tmN; uzanS0 = sig; uzanD = hedef - kafa.position; TaniUzanOnce = uzanD.magnitude; if (M.s != null && M.s.from == Kim) yuzD = (HizW(M.s) - topHiz).normalized; }
                 else if (sig - uzanS0 < 1e-4f) uzanD = hedef - kafa.position;   // vuruş donması: klip geçişi sürerken poz değişir, kayma her karede yeniden ölçülür (raket donmada toptan ~0,9 m kayıyordu)
                 if (UstVurus(cur)) { float x = Mathf.Clamp01((sig - uzanS0) / UST_CIK); x = (1 - x) * Mathf.Sqrt(1 - x); uzanGeri = 0; UstHedef(hedef, x, x); return; }
-                if (servis && !ElSirti(o.clip)) { ServisKavis(hedef, -(sig - uzanS0), 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / SV_CIK)); return; }
+                if (servis && !ElSirti(o.clip)) { ServisKavis(hedef, -(sig - uzanS0), 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / SV_CIK)); kavisAn = sig - uzanS0; return; }
                 if (servis) { float iv, ig; Itis(o.clip, out iv, out ig); temasIt = Mathf.Min(ig, iv * (sig - uzanS0)); } else temasIt = Mathf.Min(GERI_AL, GERI_HIZ * (sig - uzanS0));
                 w = 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_CIK); D = uzanD;
                 float ark = Vector3.Dot(D, yaw.forward); if (ark < 0) D -= yaw.forward * ark * Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_ARK);   // geriye çeken pay erken söner: el takipte yüze gelmesin
@@ -2985,6 +2986,7 @@ namespace BirdieSmash.Game
                 Itis(o.svClip, out iv, out ig); temasIt = -Mathf.Min(ig, iv * kl);
                 hedef = ServisTemasi(o); w = Mathf.SmoothStep(0, 1, 1 - kl / SERVIS_GIR); D = hedef - kafa.position;
             }
+            else if (KavisSurer(o)) return;
             else if (hazirKafa.HasValue && UzanHazir(o, M))
             {
                 float tau = o.prepT; var I = M.icpt; hedef = KW(I.x, I.y, I.z); if (M.s != null && M.s.from != Kim) topHiz = HizW(M.s); yuzD = (BeklenenHiz(cur) - topHiz).normalized;
