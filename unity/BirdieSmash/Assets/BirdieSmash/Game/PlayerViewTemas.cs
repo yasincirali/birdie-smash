@@ -17,7 +17,7 @@ namespace BirdieSmash.Game
         // Yer açma: raket (el → kafa ~1 m) koldan uzun olduğundan .25 m öndeki topa kırılmadan yetişemez; gerçek oyuncu son adımını topun
         // gerisinde bırakır. Figür hazırlıkta klibin temas uzaklığının YER_PAY'ı kadar geride kalır (en çok YER_MAX, YER_HIZ m/sn ile; ayak
         // kilidi adımı yere basar), vuruştan sonra yerine döner. Yalnız görünüm: Core'daki konum, menzil ve koşu aynı. yerAc: geriye, yerYan: raket yanına (m).
-        const float YER_PAY = .8f, YER_MAX = .5f, YER_HIZ = 1.6f, YER_DON = .35f, YER_ONCE = .45f, YER_BOL = .15f, RTH_ALTINA = .45f; float yerAc, yerYan;
+        const float YER_PAY = .8f, YER_MAX = .5f, YER_HIZ = 1.6f, YER_SERVIS = 2.1f, YER_DON = .35f, YER_ONCE = .45f, YER_BOL = .15f, RTH_ALTINA = .45f; float yerAc, yerYan;
         void YerAc(Athlete o, Match M, float dt)
         {
             string clip = o.prepA > .08f ? o.prepClip : null;
@@ -50,7 +50,7 @@ namespace BirdieSmash.Game
             {   // clear: top omuzun hemen üstünde, raket hafif geriye yatık (gerçekte ~105°; ISBS ölçümü)
                 float m = isMe ? 1 : -1, on = o.prepT > 0 && !isMe ? (o.y + o.svy * o.prepT * .5f - M.icpt.y) * m : (o.y - M.s.y) * m; istek = Mathf.Clamp(CLEAR_ON - on, -.25f, 0);
             }
-            float hiz = dt * (istek == 0 && yan == 0 ? YER_DON : YER_HIZ); yerAc = Mathf.MoveTowards(yerAc, istek, hiz); yerYan = Mathf.MoveTowards(yerYan, yan, hiz);
+            float hiz = dt * (istek == 0 && yan == 0 ? YER_DON : o.svAnim != null && !ElSirti(o.svClip) ? YER_SERVIS : YER_HIZ); yerAc = Mathf.MoveTowards(yerAc, istek, hiz); yerYan = Mathf.MoveTowards(yerYan, yan, hiz);
         }
 
         // Kayma yalnız gereken kadar: istenen yere YER_BOL yakınsa gövde yerinde kalır (ayak kaymasın).
@@ -65,7 +65,7 @@ namespace BirdieSmash.Game
         }
         // Servis teması: top elden çıktığı yerden (Core/ServisAt) raketle buluşur; eskiden raket kafası topun .8 m solundaydı.
         const float CLEAR_ON = .1f, SERVIS_BH_ON = .45f, SERVIS_BH_YAN = .55f;
-        const float SERVIS_ON = .7f, SERVIS_YAN = .45f, SERVIS_GIR = .16f, SERVIS_ALT = 0;
+        const float SERVIS_ON = .9f, SERVIS_YAN = .75f, SERVIS_GIR = .16f, SERVIS_ALT = 0;
         Vector3 ServisTemasi(Athlete o) { float z = o.svClip == "serve_bh" ? Match.SERVIS["kisa"].z : o.svClip == "serve_flick" ? Match.SERVIS["flick"].z : Match.SERVIS["yuksek"].z + SERVIS_ALT; return KW(o.x, o.y + (isMe ? -.45f : .45f), z - SERVIS_ALT); }
 
         // Boyun sınırı: baş gövdeye göre en çok BOYUN_MAX° yatar (insan boynu geriye ~60–70°, yana ~45°). Baş üstü backhand kliplerinde baş
@@ -117,7 +117,7 @@ namespace BirdieSmash.Game
             void Dene(float i, float j)
             {   // i: kolun açıklığı, j: elin omuz–top ekseni çevresindeki yeri
                 float a = A * (.985f - .065f * i), x = (n0 * n0 + a * a - L * L) / (2 * n0), y2 = a * a - x * x; if (y2 < 0) return; float y = Mathf.Sqrt(y2), fi = j * Mathf.PI / 10;
-                Vector3 h = s0 + u * x + (e1 * Mathf.Cos(fi) + e2 * Mathf.Sin(fi)) * y, hr = (T - h) / L; float onde = Vector3.Dot(h - ga, fw), c0 = (uzanKavis ? 0 : (1 - Vector3.Dot(hr, r0)) * .2f + (h - h0).magnitude * .45f)
+                Vector3 h = s0 + u * x + (e1 * Mathf.Cos(fi) + e2 * Mathf.Sin(fi)) * y, hr = (T - h) / L; float onde = Vector3.Dot(h - ga, fw), c0 = (uzanKavis ? i * SV_ACIK : (1 - Vector3.Dot(hr, r0)) * .2f + (h - h0).magnitude * .45f)
                     + Mathf.Max(0, yer + .3f - h.y) * 6 + Mathf.Max(0, -onde) * 2;   // el yere ve gövdenin arkasına inmez
                 if (servisBh) c0 += Mathf.Max(0, h.y - elUst) * 14 + Mathf.Max(0, .16f - onde) * 8;   // el göğüs hizasında ve önde
                 if (servisOn) c0 += Mathf.Max(0, h.y - elUst + .12f) * 14;   // forehand servis: el göğsün altında, raket kafası aşağıdan gelir
