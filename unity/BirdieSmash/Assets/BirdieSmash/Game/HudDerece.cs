@@ -82,7 +82,7 @@ namespace BirdieSmash.Game
                 {
                     bool art = a.fark >= 0; string fs = (art ? "▲ +" : "▼ −") + Mathf.Abs(Mathf.RoundToInt(a.fark * es));
                     var fst = Stil(dSag, Mathf.RoundToInt(13 * aK));
-                    Yaz(new Rect(rx - sw - 40 * s, yy + rh + 4 * s, sw + 40 * s, rh - 6 * s), fs, fst, art ? A_LIMON : A_SOLUK, al);
+                    { var fc = art ? A_LIMON : A_SOLUK; fc.a *= al; SimgeliYaz(new Rect(rx - sw - 40 * s, yy + rh + 4 * s, sw + 40 * s, rh - 6 * s), fs, fst, fc); }   // 2026-12-28: ▲ ▼ yazı tiplerinde yok, çizilmiş ok
                 }
                 else { var fst = Stil(dSag, Mathf.RoundToInt(12 * aK)); Yaz(new Rect(rx - sw - 40 * s, yy + rh + 4 * s, sw + 40 * s, rh - 6 * s), L.T("kupa"), fst, A_SOLUK, al); }
             }
@@ -139,7 +139,7 @@ namespace BirdieSmash.Game
                 var sr = new Rect(x + p, yy, w - 2 * p, srH); var m1 = GUI.matrix; GUIUtility.ScaleAroundPivot(new Vector2(ssc, ssc), sr.center);
                 if (iyi) KutuCiz(sr, aKutuSen, sa);
                 var sst = Sigdir(Stil(aLv, Mathf.RoundToInt((iyi ? 15 : 13) * aK)), sm, sr.width - 16 * s);
-                Yaz(new Rect(sr.x + 8 * s, sr.y, sr.width - 16 * s, srH), sm, sst, iyi ? A_LIMON : A_SOLUK, sa);
+                { var sc = iyi ? A_LIMON : A_SOLUK; sc.a *= sa; SimgeliYaz(new Rect(sr.x + 8 * s, sr.y, sr.width - 16 * s, srH), sm, sst, sc); }
                 GUI.matrix = m1;
             }
             return y + h + 10 * s;
