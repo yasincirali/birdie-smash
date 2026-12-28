@@ -2923,7 +2923,7 @@ namespace BirdieSmash.Game
         bool uzanVar; float uzanW, temasIt; Vector3 uzanHedef, uzanKafaHedef, kalcaKay;
         void Uzan(Athlete o, Match M, float j)
         {
-            uzanVar = uzanUst = false; kalcaKay = Vector3.zero;
+            uzanVar = uzanUst = uzanKavis = false; kalcaKay = Vector3.zero;
             TaniUzanW = 0; TaniUzanOnce = TaniUzanSonra = -1; TaniDirsek = 0; TaniUzanPay = 0;
             if (hakem || kafa == null || model == null) return;
             if (kKol == null) ZincirKur();
@@ -2936,13 +2936,15 @@ namespace BirdieSmash.Game
                 if (o.tmN != uzanN) { uzanN = o.tmN; uzanS0 = sig; uzanD = hedef - kafa.position; TaniUzanOnce = uzanD.magnitude; if (M.s != null && M.s.from == Kim) yuzD = (HizW(M.s) - topHiz).normalized; }
                 else if (sig - uzanS0 < 1e-4f) uzanD = hedef - kafa.position;   // vuruş donması: klip geçişi sürerken poz değişir, kayma her karede yeniden ölçülür (raket donmada toptan ~0,9 m kayıyordu)
                 if (UstVurus(cur)) { float x = Mathf.Clamp01((sig - uzanS0) / UST_CIK); x = (1 - x) * Mathf.Sqrt(1 - x); uzanGeri = 0; UstHedef(hedef, x, x); return; }
+                if (servis && !ElSirti(o.clip)) { ServisKavis(hedef, -(sig - uzanS0), 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / SV_CIK)); return; }
                 if (servis) { float iv, ig; Itis(o.clip, out iv, out ig); temasIt = Mathf.Min(ig, iv * (sig - uzanS0)); } else temasIt = Mathf.Min(GERI_AL, GERI_HIZ * (sig - uzanS0));
                 w = 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_CIK); D = uzanD;
                 float ark = Vector3.Dot(D, yaw.forward); if (ark < 0) D -= yaw.forward * ark * Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_ARK);   // geriye çeken pay erken söner: el takipte yüze gelmesin
             }
             else if (o.svAnim != null)
             {
-                yuzD = ServisYonu(o, M); topHiz = Vector3.zero; float iv, ig, kl = o.svAnim.d - o.svAnim.t; Itis(o.svClip, out iv, out ig); temasIt = -Mathf.Min(ig, iv * kl);
+                yuzD = ServisYonu(o, M); topHiz = Vector3.zero; float iv, ig, kl = o.svAnim.d - o.svAnim.t; if (!ElSirti(o.svClip)) { ServisKavis(ServisTemasi(o), kl, Mathf.Sin(Mathf.Clamp01((SV_GIR - kl) / (SV_GIR - SV_TAM)) * Mathf.PI / 2)); return; }
+                Itis(o.svClip, out iv, out ig); temasIt = -Mathf.Min(ig, iv * kl);
                 hedef = ServisTemasi(o); w = Mathf.SmoothStep(0, 1, 1 - kl / SERVIS_GIR); D = hedef - kafa.position;
             }
             else if (hazirKafa.HasValue && UzanHazir(o, M))
@@ -2980,7 +2982,7 @@ namespace BirdieSmash.Game
         // Yalnız eli ötelemek yetmiyor, el başa giriyor. Burada el ile raket yönü birlikte çözülür: kafa merkezi topa oturur, kol
         // olabildiğince açık, el başın dışında ve önünde, ön kolla raket arası küçük. Top alçaksa (geç kaydırma) sıçrayış alçalır,
         // yüksekse yerdeki oyuncu küçük makas sıçrayışıyla uzanır. Kurallar ve topun yolu Core'da, değişmez.
-        const float UST_GIR = .2f, UST_GEC = .3f, UST_CIK = .12f, UST_HOP = .58f, UST_TAVAN = .62f, UST_EN_AZ = 1.95f, UST_ARKA = .16f, UST_SAVUR = .04f, UST_KUR = 75f, UST_EL = .4f, UST_DON = 700f, UST_DONV = 3000f;
+        const float UST_GIR = .2f, UST_GEC = .3f, UST_CIK = .12f, UST_HOP = .68f, UST_TAVAN = .7f, UST_EN_AZ = 1.95f, UST_ARKA = .16f, UST_SAVUR = .04f, UST_KUR = 75f, UST_EL = .4f, UST_DON = 700f, UST_DONV = 3000f;
         readonly Dictionary<string, Vector4> vurusOmuz = new Dictionary<string, Vector4>(); float ustDj; bool uzanUst, ustVar; float uzanR, uzanGeri, ustGeri, ustDt, ustJ; Vector3 ustEl, ustF; public float TaniUstDj;
         bool UstGec(Match M) { return M.s != null && M.s.z > UST_EN_AZ; }
         // Temastan önceki hedef: tahmin; oyuncu geç kaydırıyorsa düşen top izlenir, raket hemen arkasında bekler.
@@ -3014,7 +3016,7 @@ namespace BirdieSmash.Game
                 else if (o.sw <= 0 && !float.IsNaN(o.prepT) && o.prepT < UST_GIR && o.prepT > -UST_GEC && M.icpt != null && M.icpt.who == Kim && M.s != null && !M.s.dead && M.s.from != Kim) { T = UstBekle(o, M); w = UstOnAgirlik(o, M); }
                 if (w > 0)
                 {
-                    Vector3 om = yaw.TransformPoint(new Vector3(v.x, v.y, v.z)) - transform.position, kok = KW(o.x, o.y + yerAc * (isMe ? 1 : -1), 0); float yx = T.x - kok.x - om.x, yz = T.z - kok.z - om.z, r = v.w * (o.jump > 0 ? .9f : .955f), h = T.y - om.y - Mathf.Sqrt(Mathf.Max(.2f, r * r - yx * yx - yz * yz));
+                    Vector3 om = yaw.TransformPoint(new Vector3(v.x, v.y, v.z)) - transform.position, kok = KW(o.x, o.y + yerAc * (isMe ? 1 : -1), 0); float yx = T.x - kok.x - om.x, yz = T.z - kok.z - om.z, r = v.w * .88f, h = T.y - om.y - Mathf.Sqrt(Mathf.Max(.2f, r * r - yx * yx - yz * yz));
                     h = Mathf.Clamp(h, 0, o.jump > 0 ? UST_TAVAN : UST_HOP) - 4.9f * t * t; istek = (Mathf.Max(0, h) - j) * w;
                 }
             }
