@@ -2281,15 +2281,21 @@ namespace BirdieSmash.Game
                         Vector3 rH, lH;
                         if (rm) { rH = rUst; lH = lUst; }
                         else if (t < Z_HAZIR) { float a = Mathf.SmoothStep(0, 1, t / Z_HAZIR); rH = Vector3.Lerp(sR + up * L * .1f + ri * L * .3f + fw * L * .2f, rAlt, a); lH = Vector3.Lerp(sL + up * L * .1f - ri * L * .3f + fw * L * .2f, lAlt, a); }
-                        else if (t < Z_DONGU) { float a = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - Z_HAZIR) / .2f)); rH = Vector3.Lerp(rAlt, rUst, a); lH = Vector3.Lerp(lAlt, lUst, a); }
+                        else if (t < Z_DONGU)
+                        {   // eller yukarı önden yay çizerek çıkar: düz yol omzun dibinden geçiyordu, dirsek tek karede ters dönüyordu
+                            float a = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - Z_HAZIR) / .2f)); Vector3 yay = (fw * .5f) * L * Mathf.Sin(a * Mathf.PI);
+                            rH = Vector3.Lerp(rAlt, rUst, a) + yay + ri * L * .15f * Mathf.Sin(a * Mathf.PI); lH = Vector3.Lerp(lAlt, lUst, a) + yay - ri * L * .15f * Mathf.Sin(a * Mathf.PI);
+                        }
                         else
                         {
                             float p = Mathf.Sin((t - Z_DONGU) * Mathf.PI * 2 * Z_POMPA * .5f);
                             rH = sR + up * L * (.78f + .17f * Mathf.Max(0, p)) + ri * L * .26f + fw * L * .06f;
                             lH = sL + up * L * (.5f + .38f * Mathf.Max(0, -p)) - ri * L * .3f + fw * L * (.22f - .14f * Mathf.Max(0, -p));
+                            float gir = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - Z_DONGU) / .22f)); rH = Vector3.Lerp(rUst, rH, gir); lH = Vector3.Lerp(lUst, lH, gir);   // kollar yukarıdan pompaya akar (sol el tek karede iniyordu)
                         }
                         IK(SU, SE, SH, rH, ri - fw * .3f); IK(LU, LE, LH, lH, -ri - fw * .3f);
-                        if (rm || t >= Z_HAZIR) RaketDik(SH, up + ri * .12f);
+                        // 2026-12-28 (yasin: "Akıcılık animasyonlarda …"): raket t = Z_HAZIR karesinde klipteki yönünden dikine tek karede dönüyordu (kafa 1,4 m atlıyordu).
+                        float rk = rm ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - Z_HAZIR * .6f) / .2f)); if (rk > 0 && kafa != null && SH != null) RaketDik(SH, Vector3.Slerp((kafa.position - SH.position).normalized, (up + ri * .12f).normalized, rk));
                     } break;
                 case "kollar": case "zipla":   // iki kol tam açık V (2026-11-06: eller başın yanında kalıyordu; hedef kol boyunun %96'sı yukarı)
                     IK(SU, SE, SH, sR + up * L * .9f + ri * L * .34f + fw * L * .06f, ri - fw * .3f);
@@ -2317,11 +2323,11 @@ namespace BirdieSmash.Game
                       IK(SU, SE, SH, sR + ri * L * .5f + fw * L * .12f + up * L * .42f * k, ri - fw * .2f);
                       IK(LU, LE, LH, sL - ri * L * .5f + fw * L * .12f - up * L * .42f * k, -ri - fw * .2f);
                       RaketDik(SH, Vector3.Slerp(fw + up * .2f, up, (k + 1) * .5f)); } break;
-                case "tavuk":   // eller koltuk altında, dirsekler kanat gibi çırpar; raket kuyruk gibi yana-geri
+                case "tavuk":   // eller koltuk altında, dirsekler kanat gibi çırpar
                     { float f = Mathf.Sin(t * 12) * salla;
                       IK(SU, SE, SH, sR + fw * L * .22f - up * L * .2f + ri * L * .1f, ri + up * (.1f + .7f * f) - fw * .2f);
                       IK(LU, LE, LH, sL + fw * L * .22f - up * L * .2f - ri * L * .1f, -ri + up * (.1f + .7f * f) - fw * .2f);
-                      RaketDik(SH, ri * .8f + up * .3f - fw * .2f); } break;
+                      RaketDik(SH, fw - up * .25f); } break;   // 2026-12-28: raket önde. Eski yön (yana) ön kolun tam tersiydi, bilek sınırı her çırpışta raketi 180° atlatıyordu
                 case "twist":   // bel sağa sola burulurken bükük kollar ters yöne gider
                     { float q = Mathf.Sin(t * 9) * salla;
                       IK(SU, SE, SH, sR + fw * L * (.35f + .25f * q) - up * L * .45f + ri * L * .25f, ri - fw * .5f);
