@@ -22,6 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ekran_goruntuleri import Asc, durum_of, DUZENLENEBILIR  # noqa: E402
 
 TIP = "IPHONE_67"
+# 2026-12-28 (yasin: "Değiştir", v3 yeni müzikli kurgu): eski = A_<dil>_bulut.mp4, yeni = A_<dil>_v3.mp4
+ESKI = os.environ.get("ESKI_EK", "")
+YENI = os.environ.get("YENI_EK", "_bulut")
 KOD = {"tr": "tr", "en-US": "en", "da": "da", "id": "id", "ja": "ja", "ko": "ko", "ms": "ms", "th": "th", "zh-Hant": "zh-Hant"}
 
 
@@ -61,7 +64,7 @@ def main():
     klasor = Path(os.environ["ONIZLEME_KLASOR"]); poster = os.environ.get("POSTER", "00:00:00:18")
     sadece = [x.strip() for x in os.environ.get("SADECE", "").split(",") if x.strip()]
     for loc in sadece:
-        assert (klasor / f"A_{KOD[loc]}_bulut.mp4").is_file(), f"A_{KOD[loc]}_bulut.mp4 yok"
+        assert (klasor / f"A_{KOD[loc]}{YENI}.mp4").is_file(), f"A_{KOD[loc]}{YENI}.mp4 yok"
     print(f"Yerel: {len(sadece)} yeni video bulundu")
 
     asc = Asc()
@@ -83,7 +86,7 @@ def main():
             print(f"  {loc}: {TIP} seti yok, ATLANDI"); continue
         var = asc.hepsi(f"/v1/appPreviewSets/{s['id']}/appPreviews?limit=50")
         print(f"  {loc}: {TIP}: {[ad_of(p) + ' ' + durum(p) for p in var]}")
-        eski_ad, yeni_ad = f"A_{KOD[loc]}.mp4", f"A_{KOD[loc]}_bulut.mp4"
+        eski_ad, yeni_ad = f"A_{KOD[loc]}{ESKI}.mp4", f"A_{KOD[loc]}{YENI}.mp4"
         eski = [i for i, p in enumerate(var) if ad_of(p) == eski_ad]
         yeni = [p for p in var if ad_of(p) == yeni_ad]
         sira = eski[0] if eski else len(var)

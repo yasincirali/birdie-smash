@@ -4,6 +4,7 @@ name: ASC — App Store önizleme videoları
 # iPhone 6.9" önizleme setine eklenir (tool/asc/onizleme.py). Var olanlar silinmez, incelemeye gönderilmez.
 # Videolar bu dalda store_listing/onizleme/A_<dil>.mp4 (yasin 2026-12-19 "repo ile gönder").
 # 2026-12-20 (yasin: "Değiştir"): iPhone kurgusu A_<dil>.mp4 yerine bulut kaydı A_<dil>_bulut.mp4 (tool/asc/onizleme_degistir.py).
+# 2026-12-28 (yasin: "Değiştir"): bulut kaydı A_<dil>_bulut.mp4 yerine yeni müzikli v3 kurgusu A_<dil>_v3.mp4.
 # asc-onizleme/kuru-<sürüm> yalnız okur, asc-onizleme/uygula-<sürüm> yükler.
 on:
   push:
@@ -32,6 +33,8 @@ jobs:
           KURU: ${{ startsWith(github.ref_name, 'asc-onizleme/kuru') }}
           SADECE: tr,en-US,da,id,ja,ko,ms,th,zh-Hant
           ONIZLEME_KLASOR: store_listing/onizleme
+          ESKI_EK: _bulut
+          YENI_EK: _v3
         run: |
           SURUM="${DAL##*-}"; export SURUM
           case "$SURUM" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "Sürüm dal adından okunamadı: $DAL"; exit 1;; esac
