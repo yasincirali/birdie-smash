@@ -49,32 +49,33 @@ namespace BirdieSmash.Game
         }
 
         // Forehand (uzun) servis: kol ve raket omuzdan sarkaç gibi arkadan aşağı, aşağıdan topa gelir ve yukarı devam eder. Temas pozu çözülür,
-        // savurma ondan geriye kurulur: omuz geri, dirsek açık, bilek geride bekler ve temasta kapanır. Klip raketi elin sırtıyla getiriyordu.
+        // savurma ondan geriye kurulur: omuz geri, kol yana açık, dirsek biraz kırık bekler; raket yere yakın geçip topa aşağıdan gelir, temasta açılır. Klip raketi elin sırtıyla getiriyordu.
         // dt: temasa kalan süre (temastan sonra eksi), sn; açılar °.
-        const float SV_GIR = .4f, SV_TAM = .18f, SV_CIK = .4f, SV_SURE = .3f, SV_TAKIP = .22f, SV_OMUZ = 50f, SV_DIRSEK = 30f, SV_BILEK = 25f, SV_OMUZI = 70f, SV_DIRSEKI = 20f, SV_YERDEN = .2f, SV_YANA = 25f, SV_KARSI = 100f, SV_ACIK = .04f; static readonly Vector3 KAVIS_DIRSEK = new Vector3(.4f, -.45f, -.8f); Vector3 yuzTemas; bool uzanKavis; float kavisX, kavisK; Vector3 kavisT; Quaternion kavisS, kavisE, kavisH; bool kavisVar;
+        const float SV_GIR = .4f, SV_TAM = .18f, SV_CIK = .4f, SV_SURE = .42f, SV_TAKIP = .22f, SV_OMUZ = 75f, SV_DIRSEK = -24f, SV_BILEK = 5f, SV_OMUZI = 70f, SV_DIRSEKI = 20f, SV_YERDEN = .2f, SV_YANA = 36f, SV_YANX = .87f, SV_KARSI = 100f, SV_ACIK = .02f, SV_ACMA = .74f, SV_ACHIZ = 700f, SV_YAKIN = 3f; float kavisAcl; static readonly Vector3 KAVIS_DIRSEK = new Vector3(.4f, -.45f, -.8f); Vector3 yuzTemas; bool uzanKavis; float kavisX, kavisK; Vector3 kavisT, kavisSon; Quaternion kavisS, kavisE, kavisH; bool kavisVar;
         void ServisKavis(Vector3 hedef, float dt, float w)
         {
             if (dt >= 0 || yuzTemas == Vector3.zero) yuzTemas = yuzD; yuzD = yuzTemas; if (w <= 1e-3f) return;
-            kavisK = dt < 0 ? 0 : 1 - Mathf.Clamp01(dt / .1f); if (dt > 0) kavisT = new Vector3(.34f, -.12f, .77f); else if (dt == 0) kavisK = 1;
+            kavisK = dt < 0 ? 0 : 1 - Mathf.Clamp01(dt / .1f); if (dt > 0) kavisT = SdKavis; else if (dt == 0) kavisK = 1; else kavisT = kavisSon;
             kavisX = dt >= 0 ? Mathf.Sin(Mathf.Min(1, dt / SV_SURE) * Mathf.PI / 2) : -Mathf.Sin(Mathf.Min(1, -dt / SV_TAKIP) * Mathf.PI / 2);
-            uzanVar = uzanKavis = true; uzanW = w; uzanHedef = hedef - yuzD * MANTAR; uzanKafaHedef = Vector3.Lerp(kafa.position, hedef, w); if (kHip != null) { kalcaKay = AltKalca(hedef, w); kHip.position += kalcaKay; }
+            uzanVar = uzanKavis = true; uzanW = w; uzanHedef = hedef - yuzD * MANTAR; yuzD = Quaternion.Euler(0, Mathf.DeltaAngle(sdHedef + SD_VUR, sdSimdi) * (1 - Mathf.SmoothStep(0, 1, kavisK)), 0) * yuzD;   // çözüm gövdeyle döner: temas pozu gövdeye göre hep aynı
+            uzanKafaHedef = Vector3.Lerp(kafa.position, hedef, w); if (kHip != null && !kavisSur) { kalcaKay = AltKalca(hedef, w); kHip.position += kalcaKay; }
         }
         // Savurma boyunca top yerine omza göre sabit bir nokta çözülür (kol+raket boyunun oranı, temastaki yeri): gövde dönerken çözüm yer
         // değiştirmesin. Temasa .1 sn kala gerçek topa geçer; temastan sonra o anki yerinde kalır.
         Vector3 KavisHedef(Vector3 T, Vector3 omuz, float boy)
         {
-            Vector3 v = (T - omuz) / boy; if (kavisK >= 1) kavisT = new Vector3(Vector3.Dot(v, yaw.right), Vector3.Dot(v, yaw.up), Vector3.Dot(v, yaw.forward));
+            Vector3 v = (T - omuz) / boy; if (kavisK > 0) kavisSon = new Vector3(Vector3.Dot(v, yaw.right), Vector3.Dot(v, yaw.up), Vector3.Dot(v, yaw.forward));
             return Vector3.Lerp(omuz + (yaw.right * kavisT.x + yaw.up * kavisT.y + yaw.forward * kavisT.z) * boy, T, Mathf.SmoothStep(0, 1, kavisK));
         }
         // Temas pozundan savurma anına, sonra klibin pozuyla eklem eklem karışım (yerel dönüşler: her eklem kendi sınırları arasında kalır).
         void KavisUygula(Vector3 el, Vector3 kut, Vector3 rd, Vector3 f, float w)
         {
             Transform S = kKol[3], E = kKol[4], H = kKol[5]; Quaternion s = S.localRotation, e = E.localRotation, h = H.localRotation, h0 = h;
-            if (kavisX > 0) { if (!kavisVar || !altVar2) { kavisS = s; kavisE = e; kavisH = h; kavisVar = true; } s = kavisS; e = kavisE; h = kavisH; } else kavisVar = false;   // savurmaya klibin girişteki pozundan geçilir: klip bu arada bileği ters çeviriyor
+            if (kavisX > 0) { if (!kavisVar || !altVar2) { kavisS = s; kavisE = e; kavisH = h; kavisVar = true; } s = kavisS; e = kavisE; h = kavisH; } else kavisVar = false; if (!altVar2) kavisAcl = 0;   // savurmaya klibin girişteki pozundan geçilir: klip bu arada bileği ters çeviriyor
             IK(S, E, H, el, kut); H.rotation = ElDon(rd, Vector3.ProjectOnPlane(f, rd).normalized);
             Vector3 d = new Vector3(yuzTemas.x, 0, yuzTemas.z).normalized, ek = Vector3.Cross(Vector3.up, d); float x = kavisX;
             S.rotation = Quaternion.AngleAxis(x * (x > 0 ? SV_OMUZ : SV_OMUZI), ek) * S.rotation; Vector3 yn = Vector3.ProjectOnPlane(yaw.right, d).normalized;
-            S.rotation = x > 0 ? Quaternion.AngleAxis(x * SV_YANA, Vector3.Cross(Vector3.down, yn)) * S.rotation : Quaternion.AngleAxis(-x * SV_KARSI, Vector3.Cross(d, -yn)) * S.rotation;   // geride kol yana açık, vuruştan sonra karşı omza doğru
+            S.rotation = x > 0 ? Quaternion.AngleAxis(Mathf.SmoothStep(0, 1, x / SV_YANX) * SV_YANA, Vector3.Cross(Vector3.down, yn)) * S.rotation : Quaternion.AngleAxis(-x * SV_KARSI, Vector3.Cross(d, -yn)) * S.rotation;   // geride kol yana açık, vuruştan sonra karşı omza doğru
             Vector3 ua = (E.position - S.position).normalized, on = (H.position - E.position).normalized; float ac = Vector3.Angle(on, ua), don = x > 0 ? Mathf.Min(x * SV_DIRSEK, Mathf.Max(0, ac - 12)) : x * SV_DIRSEKI; Vector3 me = Vector3.Cross(on, ua);
             if (me.sqrMagnitude > 1e-6f) E.rotation = Quaternion.AngleAxis(don, me.normalized) * E.rotation;
             H.rotation = Quaternion.AngleAxis(x * SV_BILEK, ek) * H.rotation;
@@ -84,7 +85,11 @@ namespace BirdieSmash.Game
             H.localRotation = Quaternion.Slerp(Quaternion.identity, fark * Quaternion.AngleAxis(-t, a), w) * Quaternion.AngleAxis(t * w, a) * h; altDon = t;
             // kol + raket yerden omza olan boydan uzun: raket kafası yere yaklaşınca kol yana açılır (gerçekte de raket bacağın dışından geçer)
             Vector3 v = kafa.position - S.position; float en = transform.position.y + SV_YERDEN - S.position.y, vy = Vector3.Dot(v, yn), m = Mathf.Sqrt(v.y * v.y + vy * vy);
-            if (v.y < en && m > -en) S.rotation = Quaternion.FromToRotation(yn * vy + Vector3.up * v.y, yn * Mathf.Sqrt(m * m - en * en) + Vector3.up * en) * S.rotation;
+            float acl = 0, tav = 90 * Mathf.SmoothStep(0, 1, Mathf.Abs(x) / SV_ACMA);
+            if (v.y < en && m > -en)
+                acl = Vector3.Angle(yn * vy + Vector3.up * v.y, yn * Mathf.Sqrt(m * m - en * en) + Vector3.up * en);
+            // pay temasa doğru yavaşça söner: raket son karelerde yandan topun altına bir anda atlamasın
+            kavisAcl = Mathf.Min(Mathf.Max(acl, kavisAcl - SV_ACHIZ * sdDt), tav); if (kavisAcl > 0) S.rotation = Quaternion.AngleAxis(kavisAcl, Vector3.Cross(Vector3.down, yn)) * S.rotation;
             OnKolPay(E.rotation * h0);
         }
 
@@ -93,14 +98,14 @@ namespace BirdieSmash.Game
         // El çözümü (pozu değiştirmeden, yalnız vektör): sap hr yönündeyken raketin kendi ekseninde en iyi dönüşü. Ceza: yüz açısı, bileğin ve ön
         // kolun insan sınırını aşması, önceki kareden uzaklık. on: dirsek → el, ust: dirsek → omuz (birim); f: tel normalinin yönü.
         Vector3 elR, elF, elDh, elK, elN; bool elParmak; float elRk, elRn, elRd, elFk, elFn, elFd, elGk, elGn, elGd;
-        const int EL_ADIM = 24; float elTaraf;   // topa bakan yüz: + avuç (forehand), − el sırtı (backhand); 0 = fark etmez
+        const int EL_ADIM = 24; const float YUZ_PAY = .02f; float yuzPay = YUZ_PAY, elTaraf;   // topa bakan yüz: + avuç (forehand), − el sırtı (backhand); 0 = fark etmez
         static readonly float GERI_T = Mathf.Tan((-BILEK_GERI + 4) * Mathf.Deg2Rad), BUK_T = Mathf.Tan((BILEK_BUK - 4) * Mathf.Deg2Rad), ULN_T = Mathf.Tan((-BILEK_ULN + 3) * Mathf.Deg2Rad), RAD_T = Mathf.Tan((BILEK_RAD - 3) * Mathf.Deg2Rad);
         static readonly float[] EL_C = new float[EL_ADIM], EL_S = new float[EL_ADIM];
         // Backhand vuruşta top elin sırtı yönündeki yüzle, forehandde avuç içi yönündekiyle karşılanır.
         static bool ElSirti(string c) { return c != null && (c.StartsWith("bh_") || c == "serve_bh" || c == "serve_flick" || c == "block_govde"); }
         void ElKur()
         {
-            if (!parmakKuruldu) ParmakKur(); if (EL_C[0] == 0) for (int i = 0; i < EL_ADIM; i++) { float a = i * 2 * Mathf.PI / EL_ADIM; EL_C[i] = Mathf.Cos(a); EL_S[i] = Mathf.Sin(a); }
+            yuzPay = cur == "serve_bh" || cur == "serve_flick" ? SD_YUZK : cur != null && cur.StartsWith("serve") ? SD_YUZU : YUZ_PAY; if (!parmakKuruldu) ParmakKur(); if (EL_C[0] == 0) for (int i = 0; i < EL_ADIM; i++) { float a = i * 2 * Mathf.PI / EL_ADIM; EL_C[i] = Mathf.Cos(a); EL_S[i] = Mathf.Sin(a); }
             Transform h = kKol[5]; var q = Quaternion.Inverse(h.rotation); elR = (q * (kafa.position - h.position)).normalized; elF = Vector3.ProjectOnPlane(q * YuzNormal(), elR).normalized; elTaraf = 0;
             Transform ix = kParmak[4], pk = kParmak[5], md = kParmak[6], m3 = kParmak[7]; elParmak = ix != null && pk != null && md != null && m3 != null; if (!elParmak) return;
             elDh = (q * (md.position - h.position)).normalized; elK = Vector3.ProjectOnPlane(q * (ix.position - pk.position), elDh).normalized; elN = Vector3.Cross(elDh, elK); if (Vector3.Dot(q * (m3.position - md.position), elN) < 0) elN = -elN;
@@ -114,7 +119,7 @@ namespace BirdieSmash.Game
             Vector3 u = ust - on * Vector3.Dot(ust, on); float ul = u.magnitude, onMax = ONKOL_MAX + 70 * (1 - ul); f = p; bool oldu = false; float a0 = Vector3.Dot(on, hr);
             for (int i = 0; i < EL_ADIM; i++)
             {
-                Vector3 fw = p * EL_C[i] + q * EL_S[i]; float ku = EL_C[i] * pl, c = Mathf.Acos(Mathf.Clamp(elTaraf == 0 ? Mathf.Abs(ku) : ku * elTaraf, -1, 1)) * 57.3f * .02f + surek * (1 - Vector3.Dot(fw, fOnce)); if (c >= en) continue;
+                Vector3 fw = p * EL_C[i] + q * EL_S[i]; float ku = EL_C[i] * pl, c = Mathf.Acos(Mathf.Clamp(elTaraf == 0 ? Mathf.Abs(ku) : ku * elTaraf, -1, 1)) * 57.3f * yuzPay + surek * (1 - Vector3.Dot(fw, fOnce)); if (c >= en) continue;
                 if (elParmak)
                 {
                     Vector3 gw = Vector3.Cross(hr, fw); float b0 = Vector3.Dot(on, fw), c0 = Vector3.Dot(on, gw), x = a0 * elRk + b0 * elFk + c0 * elGk, y = a0 * elRn + b0 * elFn + c0 * elGn, z = a0 * elRd + b0 * elFd + c0 * elGd;
