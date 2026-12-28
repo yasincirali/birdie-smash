@@ -12,7 +12,7 @@ namespace BirdieSmash.Game
     public partial class PlayerView
     {
         const float ALT_KALCA = .24f, ALT_DIZ = .45f, ALT_ACIK = .86f, ALT_GOVDE = .2f, ALT_EGIM = 34f;   // m, kol+raket boyunun oranı, gövde yarıçapı (m), °
-        Vector3 altEl, altF; bool altVar2;
+        Vector3 altEl, altF; bool altVar2; float altDon; public float TaniYol;
 
         // Yer açma: raket (el → kafa ~1 m) koldan uzun olduğundan .25 m öndeki topa kırılmadan yetişemez; gerçek oyuncu son adımını topun
         // gerisinde bırakır. Figür hazırlıkta klibin temas uzaklığının YER_PAY'ı kadar geride kalır (en çok YER_MAX, YER_HIZ m/sn ile; ayak
@@ -139,7 +139,16 @@ namespace BirdieSmash.Game
                 for (float ad = 1; ad > .4f; ad *= .5f) { float ci = enI, cj = enJ; for (int m = 0; m < 9; m++) if (m != 4) Dene(Mathf.Clamp(ci + (m % 3 - 1) * ad, 0, 9), cj + (m / 3 - 1) * ad); }
             }
             Vector3 hd = Vector3.Lerp(h0, eniyi, w), rd = (T - eniyi).normalized; var rot = H.rotation;
-            IK(S, E, H, hd, Vector3.Slerp(kut0, enK, w)); H.rotation = Quaternion.Slerp(rot, ElDon(rd, Vector3.ProjectOnPlane(enF, rd).normalized), w); OnKolPay(rot); altF = YawYerel(enF);   // ağırlık bütün çözüme: dönme sönerken bilek tek karede dönmesin
+            IK(S, E, H, hd, Vector3.Slerp(kut0, enK, w));
+            // sap klipteki yönden çözüme en kısa yoldan gider, kendi ekseninde dönme ayrı yayılır (tek dönüşe karıştırınca raket gövdenin arkasından dolanıyordu)
+            Vector3 fs = Quaternion.FromToRotation(r0, rd) * (rot * elF), ff = Vector3.ProjectOnPlane(enF, rd).normalized, sd = Vector3.Slerp(r0, rd, w).normalized;
+            float don = Mathf.Atan2(Vector3.Dot(Vector3.Cross(fs, ff), rd), Vector3.Dot(fs, ff)) * Mathf.Rad2Deg; if (altVar2) { if (don - altDon > 180) don -= 360; else if (don - altDon < -180) don += 360; } altDon = don;
+            H.rotation = Quaternion.AngleAxis(don * w, sd) * Quaternion.FromToRotation(r0, sd) * rot;
+            if (w < .999f && BilekAsim(1) > .5f)
+            {   // ara karede bilek sınırı aşılıyorsa en yakın sınır içi dönme: yoksa BilekAnatomi eli çevirip raketi yolundan çıkarır
+                Vector3 f, fy = H.rotation * elF, yz = yuzD; yuzD = fy; ElCoz((H.position - E.position).normalized, (S.position - E.position).normalized, sd, fy, .5f, float.MaxValue, out f); yuzD = yz; H.rotation = ElDon(sd, f);
+            }
+            TaniYol = BilekAsim(1); OnKolPay(rot); altF = YawYerel(enF);
             Vector3 es = eniyi - s0; altEl = new Vector3(Vector3.Dot(es, ri), Vector3.Dot(es, up), Vector3.Dot(es, fw)); altVar2 = true;
             TaniUzanW = w; TaniBilek = Vector3.Angle(H.position - E.position, rd); TaniUzanSonra = (uzanHedef - kafa.position).magnitude;
         }
