@@ -1727,7 +1727,7 @@ namespace BirdieSmash.Game
             }
             else kayT = KAY_SURE;
             kaySonX = cx; kaySonY = cy; kayT = Mathf.Min(KAY_SURE, kayT + dt);
-            j += UstYukselt(o, M, clip, j, dt);   // üstten vuruşta sıçrayış topun yüksekliğine uyar
+            j = Dusus(o, j + UstYukselt(o, M, clip, j, dt), dt);   // üstten vuruşta sıçrayış topun yüksekliğine uyar; düşüş yer çekimi hızını aşmaz
             float kk = KayK(); YerAc(o, M, dt); transform.position = KW(cx + kayX * kk + yerYan * (isMe ? o.el : -o.el), cy + kayY * kk + yerAc * (isMe ? 1 : -1), 0) + Vector3.up * j;
             // Gövde dik (ce47f5c): hamlede yatma yok; yalnız kıl payı kurtarışta (yat) en çok 15°. Koşu eğimi ±0,08 rad (~4,6°;
             // Ar-Ge 23 Eki B3: render edilmiş figürü düz resim gibi yatırmak sahte görünür, ayaklar yerden kalkar).
@@ -1808,7 +1808,7 @@ namespace BirdieSmash.Game
                     altKlip = o.ayakKlip; altPh = o.runPh;
                 }
                 altG = Mathf.Min(1, altG + dt / ALT_GECIS);
-                float hedef = altVar && altKlip != null ? Match.AltHedef(o, cur) : 0;
+                float hedef = altVar && altKlip != null ? SmacTabanHazir && o.yuru ? 1 : Match.AltHedef(o, cur) : 0;   // inişe yakın leğen koşuyu devralır (PlayerViewSmac)
                 altW += (hedef - altW) * (1 - Mathf.Exp(-dt * Match.ALT_HIZ)); if (altW < .01f && hedef == 0) altW = 0;   // üstel: 60/120 Hz aynı eğri
             }
             hazirKafa = UzanHazir(o, M) ? KafaVurusta(cur) : null;   // ana örneklemeden önce: önbellekte yoksa vuruş karesi örneklenir
@@ -1818,9 +1818,9 @@ namespace BirdieSmash.Game
             VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
-            FileItin(); AyakKilit(dt); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
-            // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
+            SmacYuklen(o, M, dt); FileItin(); AyakKilit(dt); SmacAyak(o, M, dt, smId != null && smId != "duz" && o.jump > 0 && !M.reduce); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
+            // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); if (sevT >= 0) GovdeKoru(sevW); GirmeKoru(); BilekAnatomi(); if (sevT >= 0) { RaketKoru(sevId, sevW); SevincEsya(sevId, sevT, sevW, M.reduce); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
             AkisSon(o, dt);   // düzeltme katmanı açılıp kapanınca eklem atlamaz
