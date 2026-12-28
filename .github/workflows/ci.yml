@@ -25,6 +25,9 @@ jobs:
       # Çeviri sözlüğünde yinelenen anahtar oyunu açılışta düşürür; derleme yakalamaz.
       - name: Çeviri anahtarları tek
         run: node tool/lang_tekrar.js
+      # 2026-12-28: Çincede sadeleştirilmiş harfler boş kutu çıkıyordu; yazı tipinde olmayan harf burada kırmızı.
+      - name: Yazı tipinde olmayan harf
+        run: python3 tool/dil/harf_kapi.py
       # 2026-12-14: rakip raketinin "içi beyaz" görünmesi üçüncü kez geri geldi; kordaj, salınım izi ve eklemeli renk kuralları.
       - name: Rakip raketi kordaj kapısı
         run: python3 tool/kordaj_kapi.py

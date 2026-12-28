@@ -167,7 +167,7 @@ namespace BirdieSmash.Game
                 var sa = Yazi(ilkPuan ? L.T("{0}. seviyede {1} yeni eşya ve ilk gelişim puanın açılır", s2, parca.Count) : parca.Count > 2 ? L.T("{0}. seviyede {1} yeni eşya açılır", s2, parca.Count) : tam, dok ? 14 : 12, "soluk"); sa.style.marginTop = 8; sa.style.whiteSpace = WhiteSpace.Normal;
                 if (dok)
                 {
-                    sa.text += " ›"; sa.AddToClassList("dokunulur"); sa.AddToClassList("profil-acilis"); string dn_ = dn, yv_ = yv;
+                    sa.text += " ›"; sa.AddToClassList("dokunulur"); sa.AddToClassList("profil-acilis"); sa.pickingMode = PickingMode.Position; string dn_ = dn, yv_ = yv;   // 2026-12-28: Yazi() yazıyı dokunuşa kapatır, bağlantı hiç basılmıyordu
                     sa.AddManipulator(new Clickable(() => { Tik(); if (dn_ != null) { SekmeAc(Sekme.Soyunma); SeviyeDene(dn_); } else if (yv_ != null) YuvaAc(yv_); else SekmeAc(Sekme.Atolye); }));
                     Erisim.Etiket(sa, tam + " · " + L.T(dn != null ? "Dolap'ta dene" : "Atölye'de gör"), "dugme");
                 }

@@ -57,6 +57,7 @@ namespace BirdieSmash.Game
             var r = new VisualElement(); r.AddToClassList("gel-radar"); r.pickingMode = PickingMode.Ignore; kap.Add(r); gelRadar = r;
             for (int i = 0; i < RN; i++) { int d = Gelisim.GORUNEN[i]; gelRGor[i] = gelRHedef[i] = p[d] / (float)Gelisim.TAVAN; var l = Yazi(L.T(Gelisim.AD[d]), 12, "gel-radar-ad"); l.AddToClassList("dokunulur"); kap.Add(l); gelREt[i] = l;   // 2026-11-27: 12 pt alt sınır (fikir 12:06 #3)
                 // 2026-11-28 inceleme: 27 Kas'taki yorum satırın sonuna eklenince kap.Add/gelREt yorumun içinde kalmıştı; dal adları radarda hiç görünmüyordu.
+                l.pickingMode = PickingMode.Position;   // 2026-12-28: Yazi() yazıyı dokunuşa kapatır; ad 26 Kasım'dan beri dokunulur sanılıyordu, hiç basılmıyordu
                 l.AddManipulator(new Clickable(() => GelDalaGit(d))); Erisim.Etiket(l, L.T("{0} dalına git", L.T(Gelisim.AD[d])), "dugme"); }
             r.generateVisualContent += GelRadarCiz;
             kap.RegisterCallback<GeometryChangedEvent>(e => GelRadarEtiket(kap));
@@ -68,9 +69,10 @@ namespace BirdieSmash.Game
         // hiçbir şey olmuyordu. Ad dokunulur (44 pt görünmez alan USS'te, tek yay basış ölçeği): o dalın kartına .25 sn kayar ve kart
         // bir kez parlar. Hareketi azaltta kaydırma anında, parlama yok. Ayırma yok (kart dizisi kurulumda dolar).
         readonly VisualElement[] gelKart = new VisualElement[Gelisim.DAL];
+        int gelSonGit = -1;   // son gidilen dal (ekran turu okur)
         void GelDalaGit(int dal)
         {
-            var k = gelKart[dal]; if (k == null || k.panel == null) return; Tik();
+            var k = gelKart[dal]; if (k == null || k.panel == null) return; Tik(); gelSonGit = dal;
             var sv = k.GetFirstAncestorOfType<ScrollView>(); if (sv != null) YumusakKaydir(sv, k);
             if (!Ayar.reduce) KartParla(k);
         }
