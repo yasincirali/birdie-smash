@@ -435,6 +435,7 @@ namespace BirdieSmash.Game
                     ZincirKur(); bilek0 = new float[2];
                     for (int i = 0; i < 2; i++) bilek0[i] = kBacak[i * 3 + 2] != null ? Mathf.Max(.02f, yaw.InverseTransformPoint(kBacak[i * 3 + 2].position).y) : -1;
                     for (int i = 0; i < 2; i++) if (kBacak[i * 3 + 2] != null) ayakBurun[i] = Quaternion.Inverse(kBacak[i * 3 + 2].rotation) * (yaw.rotation * (Quaternion.Inverse(calib) * Vector3.forward));   // ayak kemiğinin yerelinde burun yönü (AyakBurun)
+                    SmacKur();
                 }
             }
             else Fallback(gor.forma);

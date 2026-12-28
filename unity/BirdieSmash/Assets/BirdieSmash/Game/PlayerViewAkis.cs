@@ -54,7 +54,7 @@ namespace BirdieSmash.Game
             if (hakem || model == null || kHip == null) return; if (akisJ == null || akisJ[0] != kHip) AkisKur();
             if (dt > .1f) { akisTaban.Sifirla(); akisSon.Sifirla(); } if (dt <= 0) return;
             bool salinim = o.sw > .3f || o.sw <= 0 && o.prepT < .1f;   // salınımda ve takipte gövde ile kollar klibin kendi hızında: vuruş yumuşamaz
-            for (int i = 0; i < akisJ.Length; i++) { akisTaban.Kalan[i] = 1; akisTaban.Tut[i] = i >= akisUst ? smE == 0 && !kilitli[(i - akisUst) / 3] : i == 0 || !salinim; }   // basan ayak klipteki yerinde kalır
+            for (int i = 0; i < akisJ.Length; i++) { akisTaban.Kalan[i] = 1; akisTaban.Tut[i] = i >= akisUst ? smE == 0 : i == 0 || !salinim; }   // basan ayak klipteki yerinde kalır
             akisTaban.Uygula(akisJ, yaw.rotation, dt);
         }
         // Bütün düzeltmelerden sonra: açılıp kapanan katmanın farkı. Temasa .1 sn kala ve takibin başında gövde ile raket kolu çözümün kendisidir.

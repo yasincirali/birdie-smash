@@ -16,7 +16,7 @@ namespace BirdieSmash.Game
         // Oranlar bacak boyuna göre (11 modelde aynı kural). COK: yüklenmede kalçanın inişi (diz ~135° → ~105°); YUK: yüklenme süresi (sn).
         const float SM_COK = .15f, SM_YUK = .16f, SM_ESNE = .06f, SM_TOPLA = .13f, SM_MAKAS = .17f, SM_AYAK = .2f, SM_BURUN = 38f, SM_GERGIN = .985f, SM_IN = .16f;
         const float SM_FAZ = .94f, SM_FAZ_KOSU = .77f;   // öne adım / koşu döngüsünde "sol geride basıyor, sağ öne basmak üzere" anı (klipten ölçüldü: sol bilek leğenin .16 m gerisinde; 0 = sağ basış)
-        int smE; float smT, smQ, smCok, smTepe, smJ, smSw, smBoy, smAmp, smTemasT; int smTm = -1; bool smVurdu, inTaban;   // smE: 0 yerde · 1 kalkış (ayak basılı) · 2 havada · 3 indi
+        int smE; float smT, smInJ, smQ, smCok, smTepe, smJ, smSw, smBoy, smAmp, smTemasT; int smTm = -1; bool smVurdu, inTaban;   // smE: 0 yerde · 1 kalkış (ayak basılı) · 2 havada · 3 indi
         readonly Vector3[] smP = new Vector3[2], smL = new Vector3[2], smO = new Vector3[2]; readonly float[] smB = new float[2];
         public int TaniSmac { get { return smE; } }
         // Vuruştan sonra havadayken bacaklar bu katmanda: alttaki ayak işi klibi leğeni şimdiden devralır, inişte sıçrama kalmaz.
@@ -51,7 +51,7 @@ namespace BirdieSmash.Game
             if (smTm < 0) smTm = o.tmN; if (o.tmN != smTm) { smTm = o.tmN; if (smE > 0) { smVurdu = true; smTemasT = 0; } }
             if (smE == 0)
             {
-                bool ust = UstVurus(o.sw > 0 ? cur : o.prepA > .08f ? o.prepClip : null); if (!ust || j < .015f) { SmacBirak(0, dt); SmacBirak(1, dt); return; }
+                bool ust = UstVurus(o.sw > 0 ? cur : o.prepA > .08f ? o.prepClip : null); if (!ust || j < .015f || dusuyor) { SmacBirak(0, dt); SmacBirak(1, dt); return; }
                 smE = 1; smT = smQ = smTemasT = 0; smTepe = j; smVurdu = o.sw > 0;
                 for (int i = 0; i < 2; i++) { smP[i] = kBacak[i * 3 + 2].position; smP[i].y = Mathf.Max(bilek0[i], smP[i].y - j); smB[i] = 0; smR0[i] = kBacak[i * 3 + 2].rotation; } smYaw0 = yaw.rotation;
             }
@@ -91,14 +91,42 @@ namespace BirdieSmash.Game
                 if (indi || dusuyor && j < .012f || j <= 0) SmacIn(o, true);
                 return;
             }
-            // İndi: sol ayak AyakKilit'te basılı kalır, gövde üstünden geçer; sağ ayak havadan öne basar ve o da kilide geçer (yerde sürünme yok).
+            // İndi: sol ayak bastığı yerde kalır (gövde üstünden geçerken topuk kalkar), sağ ayak havadan öne basar. Alttaki koşu o ayağı aynı yerde
+            // basınca AyakKilit'e geçer; kaldırınca ya da bacak açılınca ayak adım atarak alttaki klibe katılır (yerde sürünme, tek karede atlama yok).
+            if (inTaban) { inTaban = false; smM[0] = 1; smM[1] = 2; smP[0].y = bilek0[0]; smU[0] = smU[1] = 0; for (int i = 0; i < 2; i++) { smB0[i] = kBacak[i * 3 + 2].position; smO[i] = smP[i] - AyakHedef(i, O, fw, ri, j); } }
+            bool bitti = true;
+            for (int i = 0; i < 2; i++)
             {
-                Vector3 B = kBacak[5].position; if (inTaban) { inTaban = false; smO[1] = smP[1] - B; smP[0] = B; } float u = smT / SM_IN, bv = Yatay(B - smP[0]) / dt; smP[0] = B;
-                bool basti = u > .25f && B.y - bilek0[1] < .06f && bv < 1.5f || u >= 1.4f;   // alttaki koşu da sağ ayağını bastı
-                Vector3 p = B + smO[1] * (1 - Yum(u)); p.y = Mathf.Max(p.y, bilek0[1]) + .045f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(u)) * Mathf.Clamp01((B.y - bilek0[1]) / .08f); if (basti) p.y = Mathf.Max(bilek0[1], Mathf.Min(p.y, B.y));
-                SmacBirak(0, dt); SmacBas(1, p, 0, 0, 0, true, fw, ri, 14, dt);
-                if (basti || j > .05f) { if (basti) Kilitle(1, p); smE = 0; }
+                if (smM[i] == 0) { SmacBirak(i, dt); continue; }
+                kilitli[i] = false; kilitO[i] = kilitB[i] = Vector3.zero; kilitU[i] = 1;
+                Vector3 B0 = kBacak[i * 3 + 2].position, B = AyakHedef(i, O, fw, ri, j); float bv = Yatay(B0 - smB0[i]) / dt; float by = smB0[i].y; smB0[i] = B0; bool asili = smAsili, atladi = Mathf.Max(bv, Mathf.Abs(B0.y - by) / dt) > 11;
+                if (smM[i] == 1)
+                {
+                    float fazla = (smP[i] - kBacak[i * 3].position).magnitude - smBoy * SM_GERGIN, topuk = SM_AYAK * smBoy * Mathf.Sin(SM_BURUN * Mathf.Deg2Rad);
+                    if (!asili && B.y - bilek0[i] < KILIT_Y && Yatay(smP[i] - B) < .18f && smT > .04f) { SmacBas(i, smP[i], 0, 0, 0, true, fw, ri, 14, dt); smM[i] = 0; Kilitle(i, smP[i]); continue; }
+                    if (fazla < topuk && !(!asili && smT > .05f && B.y - bilek0[i] > .04f && bv > 1))
+                    {
+                        float y = Mathf.Clamp(fazla * 1.1f, 0, topuk); smB[i] = Mathf.MoveTowards(smB[i], Mathf.Asin(Mathf.Clamp01(y / (SM_AYAK * smBoy))) * Mathf.Rad2Deg, 300 * dt);
+                        SmacBas(i, smP[i] + up * y, smB[i], i == 0 ? -12 - 26 * smAmp : 10, 1, false, fw, ri, 18, dt); bitti = false; continue;
+                    }
+                    smM[i] = 2; smU[i] = 0; smO[i] = smP[i] + up * Mathf.Clamp(fazla * 1.1f, 0, topuk) - B;
+                }
+                else if (atladi) { smU[i] = 0; smO[i] = smP[i] - B; }   // alttaki klip değişti: ayak olduğu yerden yeni hedefe gider
+                bitti = false; smU[i] += dt; float u = smU[i] / SM_IN;
+                Vector3 p = B + smO[i] * (1 - Yum(u)); bool basti = asili ? u >= 1 : u > .25f && B.y - bilek0[i] < .06f && bv < 1.5f && Yatay(p - B) < .15f || u >= 1.4f;   // alttaki koşu da bu ayağını bastı
+                p.y = Mathf.Max(p.y, bilek0[i]) + .045f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(u)) * Mathf.Clamp01(Mathf.Max(B0.y - bilek0[i], Yatay(smO[i]) * .25f) / .08f); if (basti) p.y = Mathf.Max(bilek0[i], Mathf.Min(p.y, B.y));
+                SmacBas(i, p, 0, 0, 0, true, fw, ri, 14, dt); smP[i] = p;
+                if (basti) { if (asili) { smM[i] = 1; smB[i] = 0; } else { smM[i] = 0; if (B.y - bilek0[i] < .06f) Kilitle(i, p); } }
             }
+            smInJ = Mathf.Min(smInJ, j); if (bitti || j > smInJ + .05f) { smE = 0; smM[0] = smM[1] = 0; }
+        }
+        // İnen ayağın gideceği yer: alttaki klibin ayağı. Vuruş klibi havadaki pozda bekliyorsa (sıçradı, indi, daha vurmadı) o ayak yerden 20 cm yukarıda
+        // asılı kalıyordu: o zaman kalçanın altına, yere basar.
+        readonly int[] smM = new int[2]; readonly float[] smU = new float[2]; readonly Vector3[] smB0 = new Vector3[2]; bool smAsili;   // smM: 0 klipte · 1 basılı · 2 adımda
+        Vector3 AyakHedef(int i, Vector3 O, Vector3 fw, Vector3 ri, float j)
+        {
+            Vector3 b = kBacak[i * 3 + 2].position; smAsili = altW < .5f && kBacak[2].position.y - bilek0[0] - j > .07f && kBacak[5].position.y - bilek0[1] - j > .07f; if (!smAsili) return b;
+            b = O + (i == 0 ? ri * -.17f + fw * -.2f : ri * .17f + fw * .22f) * smBoy; b.y = bilek0[i]; return b;
         }
         void Kilitle(int i, Vector3 p) { kilitli[i] = true; kilitP[i] = new Vector3(p.x, bilek0[i], p.z); kilitO[i] = Vector3.zero; }
         // Düşüş: yükseklik katmanları (Core'un sıçrama yayı, topa göre yükselme) ayrı ayrı kapanınca figür havada bir an asılı kalıp son iki karede
@@ -117,13 +145,25 @@ namespace BirdieSmash.Game
         Vector3 Yerel(Vector3 d, Vector3 fw, Vector3 ri) { return new Vector3(Vector3.Dot(d, ri), d.y, Vector3.Dot(d, fw)) / smBoy; }
         void SmacIn(Athlete o, bool hava)
         {
-            smE = 3; smT = 0; if (!hava) smAmp = .3f;
-            Kilitle(0, kBacak[2].position); kilitli[1] = false; kilitO[1] = Vector3.zero; smO[1] = smP[1] = kBacak[5].position; smB[1] = hava ? 8 : 0; inTaban = true;
+            smE = 3; smT = 0; smInJ = smJ; if (!hava) smAmp = .3f;
+            smP[0] = kBacak[2].position; smP[1] = kBacak[5].position; smB[1] = 0; inTaban = true;
             if (hava && o.yuru && o.ayakKlip != null) o.runPh = o.ayakKlip.EndsWith("_l", System.StringComparison.Ordinal) ? 0 : o.ayakKlip == "run" ? SM_FAZ_KOSU : SM_FAZ;   // koşu inen adımdan sürer (yalnız görünüm fazı; kural okumaz)
         }
         // Ayağı p'ye basar: burun = ayak ucu aşağı (°), disa = ayak ucunun fileden sapması (°, + sağa). hiz: ayağın ve dizin yeni yöne dönüş hızı (1/sn).
         readonly Quaternion[] smR0 = new Quaternion[2], smRot = new Quaternion[2], smUyl = new Quaternion[2], smBal = new Quaternion[2]; readonly Vector3[] smKut = new Vector3[2]; readonly float[] smBir = new float[2]; readonly bool[] smDev = new bool[2]; Quaternion smYaw0;
-        Vector3 DizYonu(int i) { Transform th = kBacak[i * 3], kn = kBacak[i * 3 + 1], ft = kBacak[i * 3 + 2]; Vector3 k = kn.position - (th.position + ft.position) * .5f; return k.sqrMagnitude > 1e-6f ? k.normalized : yaw.forward; }
+// Uyluk ve baldırın kendi ekseninde dönüşü tek kuraldan: menteşe boştaki duruşta (diz kırık) ölçülür, sonra bükülme hep diz yönünden kurulur.
+        // Diz yönü de kemikten okunur; bacak düzken geometriden okununca yön ters çıkıp uyluk bir karede yarım tur dönüyordu.
+        void SmacKur()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                Transform th = kBacak[i * 3], kn = kBacak[i * 3 + 1], ft = kBacak[i * 3 + 2]; if (th == null || kn == null || ft == null) return;
+                Vector3 k = kn.position - (th.position + ft.position) * .5f; if (k.sqrMagnitude < 1e-5f) k = ft.rotation * ayakBurun[i];
+                k = Vector3.Cross(ft.position - th.position, k);   // diz menteşesi: uyluk da baldır da buna dik, diz tam bükülünce de yön belirsizleşmez
+                smUyl[i] = Quaternion.Inverse(Quaternion.LookRotation(kn.position - th.position, k)) * th.rotation; smBal[i] = Quaternion.Inverse(Quaternion.LookRotation(ft.position - kn.position, k)) * kn.rotation;
+            }
+        }
+        Vector3 DizYonu(int i) { return Vector3.Cross(kBacak[i * 3].rotation * Quaternion.Inverse(smUyl[i]) * Vector3.up, (kBacak[i * 3 + 2].position - kBacak[i * 3].position).normalized); }
         void SmacBas(int i, Vector3 p, float burun, float disa, float yonW, bool klipten, Vector3 fw, Vector3 ri, float hiz, float dt)
         {
             Transform th = kBacak[i * 3], kn = kBacak[i * 3 + 1], ft = kBacak[i * 3 + 2]; Vector3 k0 = DizYonu(i);
@@ -134,17 +174,14 @@ namespace BirdieSmash.Game
             }
             if (burun != 0) { Vector3 b = r * ayakBurun[i]; b.y = 0; r = Quaternion.AngleAxis(burun, b.sqrMagnitude > 1e-5f ? Vector3.Cross(Vector3.up, b.normalized) : ri) * r; }
             if (!smDev[i])
-            {   // uyluk ve baldırın kendi ekseninde dönüşü diz yönüne bağlanır: alttaki klip değişince bacak burulmasın
-                smDev[i] = true; smRot[i] = ft.rotation; smKut[i] = k0;
-                smUyl[i] = Quaternion.Inverse(Quaternion.LookRotation(kn.position - th.position, k0)) * th.rotation; smBal[i] = Quaternion.Inverse(Quaternion.LookRotation(ft.position - kn.position, k0)) * kn.rotation;
-            }
+                { smDev[i] = true; smRot[i] = ft.rotation; smKut[i] = k0; }
             float e = 1 - Mathf.Exp(-dt * hiz); smRot[i] = Quaternion.Slerp(smRot[i], r, e); smKut[i] = Vector3.Slerp(smKut[i], klipten ? k0 : (fw + ri * (i == 0 ? -.22f : .22f)).normalized, e * .7f);
-            IK(th, kn, ft, BacakBoy(th.position, p, smBoy), smKut[i]); SmacBurgu(i, 1); ft.rotation = smRot[i]; smBir[i] = 1;
+            IK(th, kn, ft, BacakBoy(th.position, p, smBoy), smKut[i]); smBir[i] = Mathf.Min(1, smBir[i] + dt / .08f); SmacBurgu(i, Yum(smBir[i])); ft.rotation = smRot[i];
         }
         void SmacBurgu(int i, float w)
         {
-            Transform th = kBacak[i * 3], kn = kBacak[i * 3 + 1], ft = kBacak[i * 3 + 2]; Vector3 a = kn.position - th.position, b = ft.position - kn.position;
-            Quaternion kr = Quaternion.LookRotation(b, smKut[i]) * smBal[i], k1 = kn.rotation; th.rotation = Quaternion.Slerp(th.rotation, Quaternion.LookRotation(a, smKut[i]) * smUyl[i], w); kn.rotation = Quaternion.Slerp(k1, kr, w);
+            Transform th = kBacak[i * 3], kn = kBacak[i * 3 + 1], ft = kBacak[i * 3 + 2]; Vector3 a = kn.position - th.position, b = ft.position - kn.position, h = Vector3.Cross(ft.position - th.position, smKut[i]); if (h.sqrMagnitude < 1e-8f) return;
+            Quaternion kr = Quaternion.LookRotation(b, h) * smBal[i], k1 = kn.rotation; th.rotation = Quaternion.Slerp(th.rotation, Quaternion.LookRotation(a, h) * smUyl[i], w); kn.rotation = Quaternion.Slerp(k1, kr, w);
         }
         // Bacak alttaki adıma dönerken ayağın ve dizin yönü .12 sn'de karışır (yer zaten AyakKilit'te).
         void SmacBirak(int i, float dt)
