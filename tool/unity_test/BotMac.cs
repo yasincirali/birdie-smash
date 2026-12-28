@@ -534,6 +534,14 @@ static class BotMac
             if (p.stil.hiz <= p0.stil.hiz || p.stil.hiz / p0.stil.hiz >= Match.RAKIP_HIZ - .05f) Fail("kendi koşan oyuncuda rakip payı daha küçük olmalı");
             var u = kur(new MatchOptions { easy = true, kontrol = true, uzak = true, uzakServis = "me" }); var g = kur(new MatchOptions { easy = true, kontrol = true, ogr = true }); if (u.stil.hiz != d.stil.hiz || g.stil.hiz != kur(new MatchOptions { easy = true, ogr = true }).stil.hiz) Fail("online ve ders rakibi değişmemeli");
             var il = new MatchOptions { ilk = true, kontrol = true }; IlkMac.Uygula(il); if (il.kontrol) Fail("ilk maçta rakip güçlenmemeli");
+            // 2026-12-28 payı (Ilerleme.KontrolPay): kayıptan sonraki maçta ek güç yok ve rakip bir öncekinden yavaş (karttaki söz doğru); Zor, Usta ve Usta yolu değişmez.
+            if (Ilerleme.KontrolPay(0, 0) != 1 || Ilerleme.KontrolPay(1, 0) != 1 || Ilerleme.KontrolPay(0, 1) != 0 || Ilerleme.KontrolPay(1, 4) != 0 || Ilerleme.KontrolPay(2, 3) != 1 || Ilerleme.KontrolPay(3, 0) != 1) Fail("rakip payı: kademe");
+            for (int yd = 0; yd < Ilerleme.YARDIM_AZAMI; yd++)
+            {
+                var on_ = kur(new MatchOptions { easy = true, kontrol = true, yardim = yd, kontrolPay = Ilerleme.KontrolPay(1, yd) }); var so_ = kur(new MatchOptions { easy = true, kontrol = true, yardim = yd + 1, kontrolPay = Ilerleme.KontrolPay(1, yd + 1) });
+                if (so_.stil.hiz >= on_.stil.hiz - 1e-4f || so_.stil.tepki < on_.stil.tepki - 1e-4f || so_.stil.hucum > on_.stil.hucum + 1e-4f) Fail("kayıptan sonra rakip yavaşlamalı: yardım " + yd);
+            }
+            { var ur = UstaYolu.Rakip(0); var u1 = new Match(3, new MatchOptions { easy = true, stil = ur, target = 5, kontrol = true, kontrolPay = 0 }); var u2 = new Match(3, new MatchOptions { easy = true, stil = ur, target = 5, kontrol = true }); if (u1.stil.hiz != u2.stil.hiz) Fail("Usta yolunda rakip payı azalmaz"); }
             for (int i = 0; i < KariyerVeri.TUR * KariyerVeri.BASAMAK; i++) { var c = Match.KariyerRakip(i); if (c == null) continue; var M = new Match(5, new MatchOptions { easy = true, stil = c, target = 21, rakipK = 1.15f, sert = true, kontrol = true }); M.sc[0] = M.sc[1] = 20; if (M.OpSpd() > Match.KOSU_TAVAN + 1e-4) Fail("rakip koşu tavanını aştı: basamak " + i + " " + M.OpSpd()); }
         }
         // 2026-11-11 lastik bant kademeye bağlı: 6 geride rakip Kolay'da yavaşlar, Usta'da (lastik 0) hızı skordan bağımsız.
@@ -564,6 +572,16 @@ static class BotMac
         p.YardimIsle(true); if (p.Yardim != Ilerleme.YARDIM_AZAMI - 1) Fail("galibiyet bir kademe geri almalı");
         var q = Ilerleme.Oku(p.Yaz(), 0, false); if (q.Yardim != p.Yardim) Fail("yardım kayda yazılmıyor");
         for (int i = 0; i < 9; i++) q.YardimIsle(true); if (q.Yardim != 0) Fail("yardım tabanı 0");
+        // 2026-12-28 yumuşak iniş: ilk maçtan sonra üç kademe, üç galibiyette biter, kayda yazılır; eski oyuncuda hiç başlamaz
+        if (new Ilerleme().Iniste || new Ilerleme().InisBitti()) Fail("eski oyuncuda iniş olmamalı");
+        foreach (bool ilkSonuc in new[] { true, false })
+        {
+            var yi = new Ilerleme(); yi.YardimIsle(ilkSonuc); yi.InisBasla(); if (yi.Yardim != IlkMac.YARDIM || !yi.Iniste) Fail("ilk maçtan sonra yardım ikinci maça geçmeli: " + yi.Yardim);
+            yi = Ilerleme.Oku(yi.Yaz(), 0, false); if (!yi.Iniste) Fail("iniş kayda yazılmıyor");
+            for (int i = 1; i <= 3; i++) { yi.YardimIsle(true); bool bt = yi.InisBitti(); if (bt != (i == 3) || yi.Yardim != 3 - i) Fail("iniş üç galibiyette bitmeli: " + i + " / " + yi.Yardim); }
+            if (yi.Iniste || yi.InisBitti()) Fail("iniş bir kez bitmeli");
+            yi.YardimIsle(false); yi.YardimIsle(true); if (yi.InisBitti()) Fail("biten iniş kayıptan sonra dönmemeli");
+        }
         var st = Match.KariyerRakip(0); float k = Ilerleme.YardimK(3);
         var m3 = new Match(5, new MatchOptions { easy = true, stil = st, target = 5, yardim = 3 });
         var mu = new Match(5, new MatchOptions { easy = false, stil = UstaYolu.Rakip(0), target = 5, yardim = 3 });

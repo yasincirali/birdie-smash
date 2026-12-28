@@ -89,6 +89,22 @@ namespace BirdieSmash.Core
         public int Yardim { get { return Math.Max(0, Math.Min(YARDIM_AZAMI, N("yardim"))); } }
         public void YardimIsle(bool won) { diger["yardim"] = (double)Math.Max(0, Math.Min(YARDIM_AZAMI, Yardim + (won ? -1 : 1))); }
         public static float YardimK(int y) { return 1 - .1f * Math.Max(0, Math.Min(YARDIM_AZAMI, y)); }
+        // Geç okumanın rakibe eklediği gücün payı (2026-12-28, yasin: "Kaybetme kısmı da tekrar oynatmaya isteklenfşrmeli."; Match.KontrolRakip).
+        // Yardım açıkken (kayıptan sonra) 0, yoksa 1. Yalnız Kolay ve Orta; Zor, Usta, Usta yolu ve çevrimiçi hep 1. Gizli değil: kayıp kartı
+        // "Sıradaki maçta rakip biraz yavaşlayacak." der; ek güç yavaşlamayı yutuyordu. Benzetim (yapay parmak, kariyerde 25 maç, kazanma;
+        // #418 öncesi → #418 → bu): yeni başlayan Kolay %44 → 35 → 45, Orta %37 → 27 → 40; orta
+        // oyuncu %53 → 50 → 57 ve %46 → 44 → 52; iyi oyuncu %74 → 81 → 82 ve %65 → 72 → 76. Beş maç üst üste kaybeden yeni başlayan (Orta): %51 → 79 → 33.
+        public static float KontrolPay(int zorluk, int yardim) { return zorluk < 2 && yardim > 0 ? 0 : 1; }
+        // Yumuşak iniş (2026-12-28, yasin "Evet, girsin"; yol haritası 1. aşama): ilk maçın yardımı (IlkMac.YARDIM) sonraki maçlara geçer, her
+        // galibiyette bir kademe azalır, üç galibiyette biter; kayıpta kademe eskisi gibi artar. Kart bunu açıkça söyler (GameRoot.EndMatch):
+        // sürerken "Rakip şimdilik yavaş, sen kazandıkça hızlanacak.", bitince "Rakip artık kendi hızında.". İlk maçın sonucu fark etmez.
+        // Yalnız yeni oyuncuda (ilk maç bir kez oynanır), Kolay ve Orta'da işler; Zor ve Usta'da yardım zaten uygulanmaz.
+        // Benzetim (yapay parmak, Orta, ilk maçtan sonraki dört maçı kazanma; yalnız denge → inişle): yeni başlayan %33 45 45 43 → 83 68 52 47,
+        // orta oyuncu %67 60 54 49 → 97 91 78 64. #418'le yeni başlayan %28 31 33 27 idi. Bedeli: iyi oyuncu ilk dört maçı neredeyse hep kazanır.
+        public bool Iniste { get { return N("inis") > 0; } }
+        public void InisBasla() { diger["yardim"] = (double)Math.Max(Yardim, IlkMac.YARDIM); diger["inis"] = 1.0; }
+        // Yardim'dan sonra çağrılır: kademe sıfıra indiyse iniş biter (true: bu maçta bitti).
+        public bool InisBitti() { if (!Iniste || Yardim > 0) return false; diger["inis"] = 0.0; return true; }
         // Antrenman sahası (adım 7) gelene kadar 0; unvan koşulu ("Antrenör") buradan okur.
         public int AntrenmanYildiz { get { var o = diger.ContainsKey("antrenman") ? Json.Obj(diger["antrenman"]) : null; int n = 0; if (o != null) foreach (var kv in o) if (kv.Value is double) n += (int)(double)kv.Value; return n; } }
 
