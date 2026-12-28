@@ -107,6 +107,18 @@ namespace BirdieSmash.Game
                 if (BoyDegis(hedef, simdi)) l.style.fontSize = hedef;
             });
         }
+        // Yanında ok duran kısa yazı (2026-12-28, 320x568 Profil "Görünümünü değiştir"): kutu tam yazı kadar olunca yuvarlama payı yüzünden
+        // bir satırlık yer alıp iki satır çiziliyor, ikinci satır kartın altından taşıyordu. Satıra sığıyorsa sarma kapanır (boy aynı kalır);
+        // sığmıyorsa (büyük yazı) eskisi gibi sözcük arasından sarar ve kart uzar.
+        static void SigarsaTekSatir(Label l, VisualElement satir, VisualElement yan)
+        {
+            satir.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                float yer = satir.contentRect.width - yan.layout.width - yan.resolvedStyle.marginLeft - yan.resolvedStyle.marginRight; if (float.IsNaN(yer) || yer <= 1 || string.IsNullOrEmpty(l.text)) return;
+                float gen = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x; if (float.IsNaN(gen) || gen <= 0) return;
+                var ws = gen <= yer - 1 ? WhiteSpace.NoWrap : WhiteSpace.Normal; if (l.resolvedStyle.whiteSpace != ws) l.style.whiteSpace = ws;
+            });
+        }
         // Kısa tek satır (fiyat): boy tutuyorsa ya da 11'e kadar küçülünce sığıyorsa hiç sarmaz, tutmuyorsa sözcük arasından iki satır.
         // Sarma serbestken tam sınırdaki yazı (320×568 "750 Feathers", 78 birimlik kart) bir satırlık yer alıp iki satır çiziliyordu
         // (r1376, r1377). Yazı kabının bütün genişliğini alır (width %100; kap da kartın genişliğinde olmalı): genişlik yazıdan gelirse

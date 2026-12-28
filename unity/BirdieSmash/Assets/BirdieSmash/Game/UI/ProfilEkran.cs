@@ -105,7 +105,7 @@ namespace BirdieSmash.Game
             // 2026-12-04 inceleme (fikir 17:09 #4, §10.3): ok metne iki boşlukla ekliydi, EN ve ×2'de kayıyordu; ayrı öğe, metin daralır.
             var dgS = new VisualElement(); dgS.pickingMode = PickingMode.Ignore; dgS.style.flexDirection = FlexDirection.Row; dgS.style.alignItems = Align.Center; kart.Add(dgS);
             var dg = Yazi(L.T("Görünümünü değiştir"), 14); dg.pickingMode = PickingMode.Ignore; dg.style.flexShrink = 1; dgS.Add(dg);
-            var dgOk = Yazi("›", 14, "nasil-ok"); dgOk.pickingMode = PickingMode.Ignore; dgS.Add(dgOk);
+            var dgOk = Yazi("›", 14, "nasil-ok"); dgOk.pickingMode = PickingMode.Ignore; dgOk.style.flexShrink = 0; dgS.Add(dgOk); SigarsaTekSatir(dg, dgS, dgOk); dgS.AddToClassList("profil-degistir");
             System.Action<UnvanBilgi> kartEtiket = u0 => Erisim.Etiket(kart, (p.Ad ?? L.T("Oyuncu")) + ", " + L.T(u0.ad) + Karakter.KademeEki(u0, p) + ", " + svY + ", " + L.T("Dünya sıralaman: {0}", SiraYaz(ds)) + ", " + L.T("Tarz") + " " + L.T(tz.ad) + ", " + L.T("{0} raketi", L.T(Gear.GEAR["raket"][gr.raket].ad)) + ". " + L.T("Görünümünü Dolap'ta değiştir"), "dugme");
             kartEtiket(un);
             ProfilCerceve(kart);   // 2026-12-19 set ödülü kart çerçevesi (KoleksiyonEkran.cs; seçili değilse yok)
