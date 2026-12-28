@@ -15,7 +15,7 @@ namespace BirdieSmash.Game
             const float SURE = .13f, EN_AZ = 7f, HIZ = 480f, ORAN = 2.2f;   // sn; ° + °/sn·dt: bir karede olağan sayılan dönüş; önceki kareye oran
             readonly Quaternion[] hedef, fark, yeni; readonly float[] adim, sure; readonly bool[] acik; int dolu;
             public readonly float[] Kalan;   // farkın ne kadarı gösterilsin (temasta raket kolu 0: raket topu bulur; basan bacak 0)
-            public int TaniSay;
+            public int TaniSay; public bool Suruyor;   // son karede söndürülen fark var
             public Eylem(int n) { hedef = new Quaternion[n]; fark = new Quaternion[n]; yeni = new Quaternion[n]; adim = new float[n]; sure = new float[n]; acik = new bool[n]; Kalan = new float[n]; }
             public void Sifirla() { dolu = 0; for (int i = 0; i < acik.Length; i++) acik[i] = false; }
             public void Uygula(Transform[] j, Quaternion kok, float dt)
@@ -37,7 +37,7 @@ namespace BirdieSmash.Game
                     if (ilk < 0) ilk = i; yeni[i] = h * Quaternion.Slerp(Quaternion.identity, fark[i], Pay(sure[i]) * Kalan[i]);
                 }
                 if (dolu < 2) dolu++;
-                if (ilk >= 0) for (int i = ilk; i < j.Length; i++) if (j[i] != null) j[i].rotation = kok * yeni[i];
+                Suruyor = ilk >= 0; if (Suruyor) for (int i = ilk; i < j.Length; i++) if (j[i] != null) j[i].rotation = kok * yeni[i];
             }
             static float Pay(float u) { return 1 - u * u * (3 - 2 * u); }
         }
@@ -63,7 +63,7 @@ namespace BirdieSmash.Game
             if (hakem || akisJ == null || dt <= 0) return;
             float w = o.sw > 0 ? Mathf.Clamp01((.6f - o.sw) / .25f) : o.svAnim != null ? Mathf.Clamp01((o.svAnim.d - o.svAnim.t - .02f) / .1f) : float.IsNaN(o.prepT) ? 1 : Mathf.Clamp01((o.prepT - .02f) / .1f);
             var k = akisSon.Kalan; for (int i = 0; i < k.Length; i++) k[i] = i >= akisUst ? 0 : i >= akisAlt && i < akisAlt + 3 ? 1 : w;   // bacaklar burada yumuşatılmaz: basan ayağı kilit (AyakKilit) yerinde tutar
-            akisSon.Uygula(akisJ, yaw.rotation, dt);
+            akisSon.Uygula(akisJ, yaw.rotation, dt); if (akisSon.Suruyor) BilekAnatomi();   // ara karede de bilek insan sınırında
         }
         public int TaniAkis { get { return akisSon == null ? 0 : akisTaban.TaniSay + akisSon.TaniSay; } }
     }
