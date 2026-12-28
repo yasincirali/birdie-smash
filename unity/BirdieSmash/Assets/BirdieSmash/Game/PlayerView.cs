@@ -2144,9 +2144,9 @@ namespace BirdieSmash.Game
             for (int i = 0; i < 2; i++)
             {
                 Transform th = kBacak[i * 3], kn = kBacak[i * 3 + 1], ft = kBacak[i * 3 + 2]; if (th == null || kn == null || ft == null) continue;
-                float f = t / UCAK_P + i * .5f, n = Mathf.Floor(f), u = f - n, s = Mathf.SmoothStep(0, 1, Mathf.Clamp01((u - .58f) / .42f)), a0 = Mathf.Max(0, (n + .29f - i * .5f) * UCAK_P), a1 = (n + 1.29f - i * .5f) * UCAK_P;
+                float f = t / UCAK_P + i * .5f, n = Mathf.Floor(f), u = f - n, v = Mathf.Clamp01((u - .58f) / .42f), s = Mathf.SmoothStep(0, 1, v), a0 = Mathf.Max(0, (n + .29f - i * .5f) * UCAK_P), a1 = (n + 1.29f - i * .5f) * UCAK_P;
                 Vector3 o = ft.position - kok; Quaternion q = ft.rotation, d0 = Quaternion.AngleAxis((t - a0) * UCAK_W * Mathf.Rad2Deg, up), d1 = Quaternion.AngleAxis((t - a1) * UCAK_W * Mathf.Rad2Deg, up);
-                Vector3 yer = Vector3.Lerp(d0 * o + D(a0), d1 * o + D(a1), s) - D(t) + kok + up * (.1f * Mathf.Sin(s * Mathf.PI));
+                Vector3 yer = Vector3.Lerp(d0 * o + D(a0), d1 * o + D(a1), s) - D(t) + kok + up * (.1f * Mathf.Sin(v * Mathf.PI));
                 IK(th, kn, ft, Vector3.Lerp(ft.position, yer, w), fw + up * .2f); ft.rotation = Quaternion.Slerp(q, Quaternion.Slerp(d0, d1, s) * q, w);
             }
         }
