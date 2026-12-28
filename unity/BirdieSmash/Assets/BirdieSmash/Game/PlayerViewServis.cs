@@ -10,15 +10,16 @@ namespace BirdieSmash.Game
     {
         // SD_ON, SD_YAN: topun köke göre yeri (m, öne ve boştaki yana, bekleyiş dönüklüğünde); SD_DON: bekleyişte hedefin raket yanına dönüklük (°),
         // SD_VUR: uzun serviste temasta, SD_TAKIP: takip sonunda; SD_ACI: ayak çizgisinin hedeften açısı; SD_ADIM: ayak arasının yarısı (m).
-        const float SD_ON = .46f, SD_YAN = .83f, SD_DON = 30f, SD_VUR = -34f, SD_TAKIP = -50f, SD_GERI = 6f, SD_SURE = .3f, SD_ACI = 43f, SD_ADIM = .2f;
-        const float SD_AGIR0 = -.06f, SD_AGIR1 = .04f, SD_KISA = 9f, SD_AGIRK = 0f, SD_KISA_SN = .2f, SD_KALCA = 19f, SD_YANU = .026f, SD_YANK = .11f, SD_ILERK = .12f, SD_YUZK = .034f, SD_YUZU = .021f, SD_TOPUK = 28f, SD_BURUN = .13f, SD_KALK = .07f, SD_BIRAK = .55f, SD_ADIM_SN = .16f, SD_CUK = .12f;
+        const float SD_ON = 1.017f, SD_YAN = .732f, SD_DON = 30f, SD_VUR = -32f, SD_TAKIP = -50f, SD_GERI = 6f, SD_SURE = .3f, SD_ACI = 43f, SD_ADIM = .204f;
+        const float SD_AGIR0 = -.06f, SD_AGIR1 = .027f, SD_KISA = -10f, SD_AGIRK = .008f, SD_KISA_SN = .2f, SD_KALCA = 24f, SD_YANU = .035f, SD_YANK = .25f, SD_ILERK = .206f, SD_YUZK = .046f, SD_YUZU = .018f, SD_TOPUK = 28f, SD_BURUN = .13f, SD_KALK = .07f, SD_BIRAK = .55f, SD_ADIM_SN = .16f, SD_CUK = .12f;
+        const float SD_EGK = 16f, SD_EYK = 15f, SD_EGU = -10f, SD_EYU = -10f;   // kısa ve uzun serviste gövdenin öne ve raket yanına eğilmesi (°)
         const float SD_BURUN_ON = 8f, SD_BURUN_ARKA = 52f;   // ayak uçlarının hedeften raket yanına açısı (°)
         float kavisAn = -1; bool kavisSur; Vector3 kavisEl, kavisF, kavisKut, kavisSap;   // temastan beri geçen süre (sn); temas çözümü (gövdeye göre)
         float sdDt, sdW, sdSimdi, sdYon, sdHedef, sdIlerle, sdKisa;   // sdIlerle, sdKisa: uzun ve kısa serviste savurmanın payı, 0 → temasta 1
         readonly float[] sdAyak = new float[2]; bool sdVar; readonly Vector3[] sdYer = new Vector3[2]; readonly Quaternion[] sdBas = new Quaternion[2]; readonly float[] sdBasYon = { float.NaN, float.NaN };
 
         // Uzun servisin savurması boyunca çözülen hedefin omza göre yeri (kol+raket boyunun oranı: raket yanına, yukarı, öne); bedene göre. Son .1 sn'de gerçek topa geçer (KavisHedef).
-        static readonly Vector3 SD_KAVIS = new Vector3(-.06f, -.09f, .77f), SD_KAVIS_GUCLU = new Vector3(-.13f, -.05f, .76f), SD_KAVIS_UZUN = new Vector3(-.03f, -.21f, .73f);
+        static readonly Vector3 SD_KAVIS = new Vector3(.20f, -.16f, .83f), SD_KAVIS_GUCLU = new Vector3(.14f, -.15f, .84f), SD_KAVIS_UZUN = new Vector3(.23f, -.24f, .81f);
         Vector3 SdKavis { get { return modelAdi == "oyuncak_guclu" ? SD_KAVIS_GUCLU : modelAdi == "oyuncak_uzun" ? SD_KAVIS_UZUN : SD_KAVIS; } }
 
         // Forehand tutuş: serviste raket elde kıpırdamaz; klip onu savurma boyunca elin içinde döndürüyor, çözüm kareler arasında sıçrıyordu.
@@ -65,6 +66,8 @@ namespace BirdieSmash.Game
         void ServisAgirlik()
         {
             if (sdW <= 0 || kHip == null) return; Vector3 k = SdYon(-SD_ACI) * Vector3.forward * ((SD_AGIR0 + (SD_AGIR1 - SD_AGIR0) * sdIlerle + (SD_AGIRK - SD_AGIR0) * sdKisa) * Mathf.SmoothStep(0, 1, sdW)) + SdYon(0) * new Vector3((SD_YANU * sdIlerle + SD_YANK * sdKisa) * sdW, 0, SD_ILERK * sdKisa * sdW); kHip.position += k; kalcaKay += k;
+            float eo = (SD_EGK * sdKisa + SD_EGU * sdIlerle) * sdW, ey = (SD_EYK * sdKisa + SD_EYU * sdIlerle) * sdW;
+            if ((eo != 0 || ey != 0) && kOmurga.Count > 1) for (int i = 0; i < 2; i++) kOmurga[i].rotation = Quaternion.AngleAxis(eo / 2, SdYon(0) * Vector3.right) * Quaternion.AngleAxis(-ey / 2, SdYon(0) * Vector3.forward) * kOmurga[i].rotation;
             if (sdIlerle > 0 && kOmurga.Count > 1 && kOmurga[0].IsChildOf(kHip))
             {   // klipte leğen göğsün önünde dönüyor (20°): ayaklar yerdeyken leğen göğüsle birlikte hedefe baksın
                 float d = SD_KALCA * sdIlerle * sdW; kHip.rotation = Quaternion.AngleAxis(d, Vector3.up) * kHip.rotation; for (int i = 0; i < 2; i++) kOmurga[i].rotation = Quaternion.AngleAxis(-d / 2, Vector3.up) * kOmurga[i].rotation;
@@ -87,6 +90,12 @@ namespace BirdieSmash.Game
                 cuk = Mathf.Max(cuk, (d.y - Mathf.Sqrt(L * L - r2)) * Mathf.SmoothStep(0, 1, sdAyak[i]));
             }
             if (cuk > 0) { Vector3 k = Vector3.down * Mathf.Min(cuk, SD_CUK); kHip.position += k; kalcaKay += k; }
+            for (int n = 0; n < 4; n++)
+            {   // kısa bacaklı bedende çömelmek yetmezse leğen ayağa doğru geri gelir
+                int i = n & 1; if (sdAyak[i] <= 0) continue; Transform th = kBacak[i * 3], kn = kBacak[i * 3 + 1], ft = kBacak[i * 3 + 2]; if (th == null || kn == null || ft == null) continue;
+                float w = Mathf.SmoothStep(0, 1, sdAyak[i]), L = ((kn.position - th.position).magnitude + (ft.position - kn.position).magnitude) * .985f; Vector3 d = SdBilek(i, w, out _, out _) - th.position; float m = d.magnitude; if (m <= L) continue;
+                Vector3 k = d * ((m - L) / m * w); kHip.position += k; kalcaKay += k;
+            }
         }
         // Ayaklar: duruş boyunca dünyada sabit; bırakınca önce arka, sonra ön ayak klibin yerine kısa bir adımla geçer.
         void ServisAyak(float dt)
@@ -106,6 +115,38 @@ namespace BirdieSmash.Game
                 IK(th, kn, ft, A, b); ft.rotation = q;
                 kilitli[i] = false; kilitO[i] = Vector3.zero;
             }
+        }
+
+        // Servis topu bırakılana kadar boştaki elde durur, sonra düşerek tam temas anında temas yerine varır. Klipte ele bağlı değildi: el
+        // gövdeyle kayınca top havada kalıyor, uzun serviste vuruştan .13 sn önce de kayboluyordu. Yalnız görünüm: topun çıkışı Core'da.
+        const float ST_DUS = .28f, ST_DUSK = .1f, ST_KOL = .16f, ST_ACIK = .94f;   // düşme süresi (uzun; kısa ve alçak hızlı), kolun uzanma süresi (sn); boştaki kolun en çok açıklığı
+        Pose stKlip; bool stVar, stBirak; float stKol; readonly Pose[] stTop = new Pose[2];
+        void ServisTopAl()
+        {
+            stVar = !hakem && ServisKlibi(cur) && kHip != null; if (!stVar) return; if (kKol == null) ZincirKur(); if (!parmakKuruldu) ParmakKur();
+            stVar = kKol[0] != null && kKol[2] != null && kParmak[3] != null && ServisTopu().Count == 2; if (stVar) stKlip = new Pose(kKol[2].position, kKol[2].rotation);
+        }
+        // Tüyün elde durduğu yer (parmak ucu; bilekten, dünya yönünde): klipteki yönde, elin boyu kadar uzakta.
+        Vector3 TopEli() { Transform h = kKol[2]; return h.rotation * (Quaternion.Inverse(stKlip.rotation) * (ServisTopu()[0].position - stKlip.position).normalized) * ((kParmak[3].position - h.position).magnitude + .03f); }
+        // Boştaki kol topu temas yerine (uzun serviste düşeceği yerin üstüne) uzatır.
+        void ServisKolu(Athlete o)
+        {
+            bool uzun = !ElSirti(cur); float kl = o.svAnim != null ? o.svAnim.d - o.svAnim.t : -1; stKol = !stVar ? 0 : Mathf.MoveTowards(stKol, kl > (uzun ? ST_DUS : 0) ? 1 : 0, sdDt / ST_KOL); if (stKol <= 0) return;
+            Transform S = kKol[0], E = kKol[1], H = kKol[2]; Vector3 A = ServisTemasi(o) + Vector3.up * (uzun ? 4.9f * ST_DUS * ST_DUS : 0) - TopEli() - S.position; float L = ((E.position - S.position).magnitude + (H.position - E.position).magnitude) * ST_ACIK;
+            Vector3 kut = E.position - (S.position + H.position) * .5f; var q = H.rotation; if (A.magnitude > L) A = A.normalized * L;
+            IK(S, E, H, Vector3.Lerp(H.position, S.position + A, Mathf.SmoothStep(0, 1, stKol)), kut.sqrMagnitude > 1e-6f ? kut : Vector3.down); H.rotation = q;
+        }
+        void ServisTop(Athlete o, Match M)
+        {
+            if (!stVar) { stBirak = false; return; } var l = ServisTopu(); if (o.svAnim == null && (o.sw > 0 || M.s != null)) { ServisTopuGizle(); stBirak = false; return; }
+            float dus = ElSirti(cur) ? ST_DUSK : ST_DUS, x = o.svAnim != null ? Mathf.Clamp01(1 - (o.svAnim.d - o.svAnim.t) / dus) : 0;
+            if (x <= 0 || !stBirak)
+            {
+                var H = kKol[2]; Quaternion dq = H.rotation * Quaternion.Inverse(stKlip.rotation); Vector3 k = H.position + TopEli() - l[0].position; Vector3 c = l[0].position;
+                for (int i = 0; i < 2; i++) stTop[i] = new Pose(c + k + dq * (l[i].position - c), dq * l[i].rotation); stBirak = true;
+            }
+            Vector3 d = ServisTemasi(o) - stTop[1].position; d = new Vector3(d.x * x, d.y * x * x, d.z * x);
+            for (int i = 0; i < 2; i++) { var t = l[i]; t.position = stTop[i].position + d; t.rotation = stTop[i].rotation; t.localScale = Vector3.one; if (vekilVar) vekilSon[t] = new Pose(t.localPosition, t.localRotation); }
         }
     }
 }

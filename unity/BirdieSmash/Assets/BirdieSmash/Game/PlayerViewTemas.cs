@@ -149,7 +149,7 @@ namespace BirdieSmash.Game
             H.rotation = Quaternion.AngleAxis(don * w, sd) * Quaternion.FromToRotation(r0, sd) * rot;
             if (w < .999f && BilekAsim(1) > .5f)
             {   // ara karede bilek sınırı aşılıyorsa en yakın sınır içi dönme: yoksa BilekAnatomi eli çevirip raketi yolundan çıkarır
-                Vector3 f, fy = H.rotation * elF, yz = yuzD; float ta = elTaraf; elTaraf = 0; yuzD = fy; ElCoz((H.position - E.position).normalized, (S.position - E.position).normalized, sd, fy, .5f, float.MaxValue, out f); yuzD = yz; elTaraf = ta; H.rotation = ElDon(sd, f);
+                Vector3 f, fy = H.rotation * elF, yz = yuzD; float ta = elTaraf; elTaraf = servisBh ? 1 : 0; yuzD = fy; ElCoz((H.position - E.position).normalized, (S.position - E.position).normalized, sd, fy, .5f, float.MaxValue, out f); yuzD = yz; elTaraf = ta; H.rotation = ElDon(sd, f);
             }
             OnKolPay(rot); }
             TaniYol = BilekAsim(1); altF = YawYerel(enF);

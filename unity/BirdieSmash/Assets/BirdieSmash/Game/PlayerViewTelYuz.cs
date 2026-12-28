@@ -51,7 +51,7 @@ namespace BirdieSmash.Game
         // Forehand (uzun) servis: kol ve raket omuzdan sarkaç gibi arkadan aşağı, aşağıdan topa gelir ve yukarı devam eder. Temas pozu çözülür,
         // savurma ondan geriye kurulur: omuz geri, kol yana açık, dirsek biraz kırık bekler; raket yere yakın geçip topa aşağıdan gelir, temasta açılır. Klip raketi elin sırtıyla getiriyordu.
         // dt: temasa kalan süre (temastan sonra eksi), sn; açılar °.
-        const float SV_GIR = .4f, SV_TAM = .18f, SV_CIK = .4f, SV_SURE = .42f, SV_TAKIP = .22f, SV_OMUZ = 75f, SV_DIRSEK = -24f, SV_BILEK = 5f, SV_OMUZI = 70f, SV_DIRSEKI = 20f, SV_YERDEN = .2f, SV_YANA = 36f, SV_YANX = .87f, SV_KARSI = 100f, SV_ACIK = .02f, SV_ACMA = .74f, SV_ACHIZ = 700f, SV_YAKIN = 3f; float kavisAcl; static readonly Vector3 KAVIS_DIRSEK = new Vector3(.4f, -.45f, -.8f); Vector3 yuzTemas; bool uzanKavis; float kavisX, kavisK; Vector3 kavisT, kavisSon; Quaternion kavisS, kavisE, kavisH; bool kavisVar;
+        const float SV_GIR = .4f, SV_TAM = .18f, SV_CIK = .4f, SV_SURE = .42f, SV_TAKIP = .22f, SV_OMUZ = 75f, SV_DIRSEK = -24f, SV_BILEK = 5f, SV_OMUZI = 70f, SV_DIRSEKI = 20f, SV_YERDEN = .2f, SV_YANA = 51f, SV_YANX = .87f, SV_KARSI = 100f, SV_ACIK = .068f, SV_ACMA = .811f, SV_ACHIZ = 700f, SV_YAKIN = 3f; float kavisAcl; static readonly Vector3 KAVIS_DIRSEK = new Vector3(.4f, -.45f, -.8f); Vector3 yuzTemas; bool uzanKavis; float kavisX, kavisK; Vector3 kavisT, kavisSon; Quaternion kavisS, kavisE, kavisH; bool kavisVar;
         void ServisKavis(Vector3 hedef, float dt, float w)
         {
             if (dt >= 0 || yuzTemas == Vector3.zero) yuzTemas = yuzD; yuzD = yuzTemas; if (w <= 1e-3f) return;
