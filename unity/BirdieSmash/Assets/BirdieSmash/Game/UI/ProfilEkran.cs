@@ -59,7 +59,7 @@ namespace BirdieSmash.Game
             // okunmaz (1,3:1); mürekkep (10:1).
             // Taslaktaki "Güç 87" yerine dünya sırası: oyuncunun tek sayılık gücü yok (Hikaye.Guc yalnız rakip merdiveni);
             // uydurma sayı yazılmaz. Dünya sırası Kariyer hikâyesindeki gerçek sayı (kazanılan basamaktan).
-            var kart = Kart("profil-kart"); kart.AddToClassList("dokunulur"); if (K >= 1.35f) kart.AddToClassList("profil-kart--dikey"); c.Add(kart);
+            var kart = Kart("profil-kart"); kart.AddToClassList("dokunulur"); if (ProfilKartDikey) kart.AddToClassList("profil-kart--dikey"); c.Add(kart);
             bool[] kartAdDuzen = { false };   // ad düzenlenirken kart Dolap'a gitmez (aşağıda adKip yazar)
             kart.AddManipulator(new Clickable(() => { if (kartAdDuzen[0]) return; Tik(); SekmeAc(Sekme.Soyunma); }));
             var r = Satir("profil-ust"); r.pickingMode = PickingMode.Ignore; kart.Add(r);
