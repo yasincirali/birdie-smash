@@ -51,7 +51,7 @@ namespace BirdieSmash.Game
             // Karşılığın drili (plan: "Düğme o karşılığın drilini açar"): ipucunun söylediği vuruşun görev kartı; kilitliyse kart söyler.
             string dk; DrilTanim dt; if (KARSILIK.TryGetValue(id, out dk) && (dt = Dril.Bul(dk)) != null)
             {
-                string dId = dt.id; var dr = Yazi(L.T("Antrenman") + ": " + L.T(dt.ad) + "  ›", 14, "k3-defter-dril"); dr.AddToClassList("dokunulur");
+                string dId = dt.id; var dr = Yazi(L.T("Antrenman") + ": " + L.T(dt.ad) + "  ›", 14, "k3-defter-dril"); dr.AddToClassList("dokunulur"); dr.pickingMode = PickingMode.Position;   // 2026-12-28: Yazi() yazıyı dokunuşa kapatır, bağlantı hiç basılmıyordu
                 dr.AddManipulator(new Clickable(() => { Tik(); AntrenmanAc(); DrilKartAc(dId); })); Erisim.Etiket(dr, L.T("Antrenman") + ", " + L.T(dt.ad), "dugme"); k.Add(dr);
             }
             var alt = new VisualElement(); alt.AddToClassList("k3-defter-alt"); k.Add(alt);

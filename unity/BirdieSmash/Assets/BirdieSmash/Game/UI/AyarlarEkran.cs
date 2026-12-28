@@ -296,7 +296,7 @@ namespace BirdieSmash.Game
                 {
                     // 2026-12-03 inceleme (fikir 17:06 #3/#4): 15 → 14 (§10 basamağı, akordeon başlığı 16 ile yarışmasın); limon "senin ilerlemen"
                     // demek (§8), eylem metni metin renginde + chevron (Profil "Görünümünü değiştir ›" kalıbı). dokunulur = %95 basma dili.
-                    var dene = Yazi(L.T("Görevde dene ›"), 14, "kalin"); dene.AddToClassList("nasil-dene"); dene.AddToClassList("dokunulur"); Erisim.Etiket(dene, L.T("Görevde dene"), "dugme");
+                    var dene = Yazi(L.T("Görevde dene ›"), 14, "kalin"); dene.AddToClassList("nasil-dene"); dene.AddToClassList("dokunulur"); dene.pickingMode = PickingMode.Position; Erisim.Etiket(dene, L.T("Görevde dene"), "dugme");   // 2026-12-28: Yazi() yazıyı dokunuşa kapatır, bağlantı hiç basılmıyordu
                     dene.AddManipulator(new Clickable(() => { Tik(); DrilKartAc(gid); })); g.Add(dene);
                 }
                 sr.AddToClassList("basilir"); sr.AddManipulator(new Clickable(() =>

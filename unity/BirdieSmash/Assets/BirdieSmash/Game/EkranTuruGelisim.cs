@@ -57,6 +57,10 @@ namespace BirdieSmash.Game
         {
             VisualElement e = null; root.ui.KokEleman.Query<VisualElement>(null, cls).ForEach(v => { if (e == null && v.panel != null && v.worldBound.width > 2 && root.ui.TekTikOge().Contains(v)) e = v; });
             if (e == null) { sonuc(false); yield break; }
+            yield return GtDokunOge(e, cls, sonuc);
+        }
+        IEnumerator GtDokunOge(VisualElement e, string cls, System.Action<bool> sonuc)
+        {
             var sv = e.GetFirstAncestorOfType<ScrollView>(); if (sv != null) { sv.ScrollTo(e); yield return Bekle(3); }
             Vector2 yer; if (!TtNokta(e, out yer)) { rap.AppendLine("gelisim · " + cls + " basılamıyor · üstte " + GtUst(e)); sonuc(false); yield break; }
             yield return GtBas(e.panel, yer, .08f, false); sonuc(true);
