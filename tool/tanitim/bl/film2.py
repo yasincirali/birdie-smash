@@ -120,7 +120,22 @@ class Final2(S2):   # kapanış: takım orta bantta; üstte ad, altta indirme d�
     def kare(s,t):
         for i,f in enumerate(s.f): f.koy(min(t+.25,2.35)*f.hz if i==0 else pp(t+f.t0,f))
         u=cik(t/6.5); bak(s.k,(.35-.35*u,-6.9+.6*u,1.55-.05*u),(0,.3,.62),45,1.5-1.5*u,odak=6.2,f=3.2)
-S=dict(telA=TelA(),kahraman=Kahraman(),orbit=Orbit(),gecit=Gecit(),dolap=TelTek(-2.4,24,12,6,x1=-.36,z=1.24,r0=4.5,r1=4.0),salonT=TelTek(2.4,-18,-2,6),final2=Final2())
+class Dolap2(S2):   # solda telefon (Dolap ekranı), sağda her vuruşta kıyafet değişen oyuncu
+    GI=(('viking_yildiz',.29,0),('cicek_dalga',.02,0),('sombrero_ucak',2.0,0),('sovalye_zafer',.45,0),('ordek_fiskiye',.02,0),('atlet_zafer',.55,0))
+    def kur(s):
+        s.T=Telefon('T'); s.tels=[s.T]; s.f=[]; s.figs=list(s.T.o); s.on_ozel=[]; s.golgeli=True
+        for ad,t0,d in s.GI: f=Figur(ad); f.t0=t0; s.f.append(f); f.o=[p['o'] for p in f.p]; s.on_ozel+=f.o
+        z=1.0; isik('anaS','AREA',(-1.2,-3.8,3.2),(.3,0,z),190,hv['ana'],1.3); isik('kenS','AREA',(-2.4,1.6,2.4),(.2,0,z),520,LIMON,1.2); isik('kenR','AREA',(2.6,1.4,2.4),(.4,0,z),800,ORK,1.2); isik('dol','AREA',(2.4,-2.8,1.3),(.4,0,z),70,'#8FB0FF',1.6); isik('tepe','AREA',(0,1.4,4.0),(.3,0,z),260,'#DCE8FF',1.0)
+    def kare(s,t):
+        T=t/B_; g=1-expo_(T/.9); j=min(int(T),len(s.f)-1); u=t-j*B_
+        s.T.koy((-.40-2.2*g,.42,1.30+.015*math.sin(t*2.4)),yaw=17-1.2*T-50*g,egim=1.4*math.sin(t*1.5),yat=-5*g)
+        for i,f in enumerate(s.f):
+            if i!=j:
+                for o in f.o: o.hide_render=True
+                continue
+            f.koy(pp(u*1.05+f.t0,f)); k=1.02*(.90+.10*geri_(min(1,u/.16),2.2)); f.kok.scale=(k,k,k*(1+.05*math.exp(-u/.05))); f.kok.location=(.37,-.62,0); f.kok.rotation_euler=(0,0,math.pi+math.radians(-10+16*math.exp(-u/.09)))
+        v=yum(T/6); bak(s.k,(-.10+.22*v,-5.1+.35*v,.92),(.02,0,1.10),39,-1+2*v,odak=4.4-.35*v,f=5.0)
+S=dict(dolap2=Dolap2(),telA=TelA(),kahraman=Kahraman(),orbit=Orbit(),gecit=Gecit(),dolap=TelTek(-2.4,24,12,6,x1=-.36,z=1.24,r0=4.5,r1=4.0),salonT=TelTek(2.4,-18,-2,6),final2=Final2())
 if __name__=='__main__':
     ad,kl,gec=sys.argv[1:4]; ol=float(sys.argv[4]) if len(sys.argv)>4 else 1; s=S[ad]; a,b=KLP(kl); b,_,ad_=b.partition(':'); KR=range(int(a),int(b)+1,int(ad_ or 1)); os.makedirs(OUT+ad,exist_ok=True)
     for g in gec.split(','):
@@ -130,9 +145,11 @@ if __name__=='__main__':
         s.kur(); s.k=kamera(); bpy.context.scene.camera=s.k; goster=s.figs if g=='o' else s.on_ozel
         if on:
             for o in list(bpy.data.objects):
-                if o.type=='MESH' and o not in goster: o.hide_render=True
+                if o.type=='MESH' and o not in goster: (setattr(o,'visible_camera',False) if g=='x' else setattr(o,'hide_render',True))
         else:
-            for o in s.on_ozel: o.hide_render=True
+            for o in s.on_ozel:
+                if getattr(s,'golgeli',0): o.visible_camera=False
+                else: o.hide_render=True
         for o in s.figs: o.visible_camera=on
         for o in bpy.data.objects:
             if o.type=='LIGHT':
@@ -142,7 +159,9 @@ if __name__=='__main__':
         J=OUT+'yer_%s_%s.json'%(ad,a); yer={}
         for k in KR:
             y=OUT+ad+'/%04d_%s.png'%(k,g); t=time.time(); s.kare(k/60)
-            if g=='t' and s.on_ozel: s.k.data.dof.focus_distance=max(.4,(s.top.location-s.k.location).length); s.k.data.dof.aperture_fstop=8; bpy.data.objects['anaS'].data.energy=420; bpy.data.objects['dol'].data.energy=170
+            if g=='t' and s.on_ozel and isinstance(s,TelA): s.k.data.dof.focus_distance=max(.4,(s.top.location-s.k.location).length); s.k.data.dof.aperture_fstop=8; bpy.data.objects['anaS'].data.energy=420; bpy.data.objects['dol'].data.energy=170
+            if g=='o' and getattr(s,'golgeli',0):
+                for o in s.on_ozel: o.hide_render=True
             if s.tels: yer[k]=[q.kose(s.k) for q in s.tels]
             if not os.path.exists(y): ciz(y); print('KARE',ad,g,k,round(time.time()-t,1),flush=True)
         if yer: json.dump(yer,open(J,'w'))
