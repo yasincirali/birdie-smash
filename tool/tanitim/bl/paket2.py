@@ -5,7 +5,8 @@ def ff(ad,gri,crf):
     c=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','gray' if gri else 'rgb24','-s','1080x1920','-r','60','-i','-']
     c+=(['-vf','format=yuv420p','-c:v','libx264','-preset','slow','-crf',str(crf)] if gri else ['-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv444p','-c:v','libx264','-preset','slow','-crf',str(crf)]+R)
     return subprocess.Popen(c+[ad],stdin=subprocess.PIPE)
-f=sorted(glob.glob(D+'/*_o.png')); T=os.path.exists(f[0].replace('_o','_t')); def arka(o):   # ara kare arka planı: iki komşu anahtar karenin karışımı
+f=sorted(glob.glob(D+'/*_o.png')); T=os.path.exists(f[0].replace('_o','_t'))
+def arka(o):   # ara kare arka planı: iki komşu anahtar karenin karışımı
     k=int(os.path.basename(o)[:4]); y=lambda q:D+'/%04d_a.png'%q
     if os.path.exists(y(k)): return Image.open(y(k)).convert('RGB').resize((1080,1920),Image.LANCZOS)
     a=k; b=k
