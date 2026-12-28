@@ -139,7 +139,7 @@ S=dict(dolap2=Dolap2(),telA=TelA(),kahraman=Kahraman(),orbit=Orbit(),gecit=Gecit
 if __name__=='__main__':
     ad,kl,gec=sys.argv[1:4]; ol=float(sys.argv[4]) if len(sys.argv)>4 else 1; s=S[ad]; a,b=KLP(kl); b,_,ad_=b.partition(':'); KR=range(int(a),int(b)+1,int(ad_ or 1)); os.makedirs(OUT+ad,exist_ok=True)
     for g in gec.split(','):
-        temiz(); import dok; dok._mc.clear(); on=g!='a'; o2=ol*(1 if on else .5); ayar(int(W*o2),int(H*o2),SPP if on else int(os.environ.get('ASPP','10')),on,hv['dunya'],hv['dg']*(5 if on else 1),th=os.cpu_count()); c=bpy.context.scene.cycles; c.max_bounces=3; c.transparent_max_bounces=16; c.use_adaptive_sampling=True; c.adaptive_threshold=.03 if on else .05; bpy.context.scene.render.use_persistent_data=True; bpy.context.scene.render.image_settings.compression=30
+        AO,AD=dict(telA=(.5,1),orbit=(.36,1),gecit=(.36,1),kahraman=(.5,2),dolap2=(.5,4),salonT=(.42,4),final2=(.5,4)).get(ad,(.5,1)); temiz(); import dok; dok._mc.clear(); on=g!='a'; o2=ol*(1 if on else AO); ayar(int(W*o2),int(H*o2),SPP if on else int(os.environ.get('ASPP','10')),on,hv['dunya'],hv['dg']*(5 if on else 1),th=os.cpu_count()); c=bpy.context.scene.cycles; c.max_bounces=3; c.transparent_max_bounces=16; c.use_adaptive_sampling=True; c.adaptive_threshold=.03 if on else .05; bpy.context.scene.render.use_persistent_data=True; bpy.context.scene.render.image_settings.compression=30
         if not on: zemin2(hv,LIGR[2]); salon2(hv,LIGR[2],'a',True)
         else: bpy.data.materials.new('makas')
         s.kur(); s.k=kamera(); bpy.context.scene.camera=s.k; goster=s.figs if g=='o' else s.on_ozel
@@ -157,8 +157,15 @@ if __name__=='__main__':
                 if on and o.name=='ekrI': o.hide_render=True
                 if on and s.tels and o.name in('anaS','tepe','dol'): o.visible_glossy=False
         J=OUT+'yer_%s_%s.json'%(ad,a); yer={}
-        for k in KR:
-            y=OUT+ad+'/%04d_%s.png'%(k,g); t=time.time(); s.kare(k/60)
+        KS=KR if on or AD==1 or KR.step>1 else sorted({q for k in KR for q in (k//AD*AD,-(-k//AD)*AD)})
+        for k in KS:
+            y=OUT+ad+'/%04d_%s.png'%(k,g); t=time.time()
+            if g=='a' and getattr(s,'don',None):   # salon dönmez, geri kalan her şey ters döner (sahne eşitlemesi ucuzlar)
+                for o,m in getattr(s,'_m0',{}).items(): o.matrix_world=m
+                s.kare(k/60); guncel(); R=Matrix.Rotation(-s.don.rotation_euler.z,4,'Z'); s.don.rotation_euler=(0,0,0); s._m0={o:o.matrix_world.copy() for o in bpy.data.objects if o.parent is None and o is not s.don}
+                for o,m in s._m0.items(): o.rotation_mode='QUATERNION'; o.matrix_world=R@m
+                guncel()
+            else: s.kare(k/60)
             if g=='t' and s.on_ozel and isinstance(s,TelA): s.k.data.dof.focus_distance=max(.4,(s.top.location-s.k.location).length); s.k.data.dof.aperture_fstop=8; bpy.data.objects['anaS'].data.energy=420; bpy.data.objects['dol'].data.energy=170
             if g=='o' and getattr(s,'golgeli',0):
                 for o in s.on_ozel: o.hide_render=True

@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 6
       matrix:
         p: ${{ fromJson(needs.plan.outputs.p) }}
     steps:
@@ -55,7 +55,7 @@ jobs:
           mkdir -p /tmp/w/dk /tmp/w/kf /tmp/w/out /tmp/w/v; ln -s "$PWD/tool/tanitim/bl" /tmp/w/bl; sudo mkdir -p /home/claude && sudo ln -s "$PWD" /home/claude/birdie-smash
           git fetch -q --depth=1 --filter=blob:none origin tanitim-sonuc
           while read -r D; do [ -z "$D" ] && continue; for f in $(git ls-tree --name-only FETCH_HEAD "$D/"); do case "$f" in */dk*) git show "FETCH_HEAD:$f" > "/tmp/w/dk/$(basename "$f")";; esac; done; done < tool/tanitim/dokum.txt; ls /tmp/w/dk | wc -l
-          read -r S A B <<< "${{ matrix.p }}"; export SPP=$(cat tool/tanitim/spp.txt 2>/dev/null || echo 24)
+          read -r S A B <<< "${{ matrix.p }}"; export ASPP=8; export SPP=$(cat tool/tanitim/spp.txt 2>/dev/null || echo 24)
           G=a,o; case "$S" in telA|dolap2) G=a,o,t;; esac
           python3 /tmp/w/bl/film2.py "$S" "$A-$B" "$G" 2>&1 | grep -E "KARE|rror|File"
           N=$(printf %s_%04d "$S" "$A"); python3 /tmp/w/bl/paket2.py "$S" "$A" "$N"; ls -la /tmp/w/v
