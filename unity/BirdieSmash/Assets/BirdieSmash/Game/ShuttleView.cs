@@ -41,16 +41,30 @@ namespace BirdieSmash.Game
             var g = new GameObject("tuytop"); g.transform.SetParent(root, false); var sv = g.AddComponent<ShuttleView>(); sv.Init(); return sv;
         }
 
+        // Topun ağı ve boyası tek: elde bekleyen servis topu da (PlayerViewServis) bunu çizer, vuruşta top görünüş ve boy değiştirmez.
+        static Mesh agTuy, agMantar; static Material[] mTuy, mMantar;
+        static void AgKur()
+        {
+            if (agTuy != null && mTuy[0] != null) return; agTuy = Feathers(); agMantar = Cork();
+            mTuy = new[] { Kit.Lit(new Color(.97f, .97f, .955f), .12f), Kit.Lit(new Color(.74f, .75f, .76f), .05f), Kit.Lit(new Color(.98f, .97f, .93f), .2f) };
+            mMantar = new[] { Kit.Lit(Kit.Hex("#f1dcb4"), .35f), Kit.Lit(new Color(.2f, .27f, .5f), .3f) };
+        }
+        public static void Giydir(Transform tuy, Transform mantar)
+        {
+            AgKur(); var r = new[] { tuy.GetComponent<MeshRenderer>(), mantar.GetComponent<MeshRenderer>() }; if (r[0] == null || r[1] == null) return;
+            tuy.GetComponent<MeshFilter>().sharedMesh = agTuy; mantar.GetComponent<MeshFilter>().sharedMesh = agMantar; r[0].sharedMaterials = mTuy; r[1].sharedMaterials = mMantar;
+            foreach (var x in r) { x.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; x.receiveShadows = true; }
+        }
+
         void Init()
         {
             body = new GameObject("govde").transform; body.SetParent(transform, false);
-            var tuy = Kit.Lit(new Color(.97f, .97f, .955f), .12f); var ic = Kit.Lit(new Color(.74f, .75f, .76f), .05f); var sap = Kit.Lit(new Color(.98f, .97f, .93f), .2f);
-            var mantar = Kit.Lit(Kit.Hex("#f1dcb4"), .35f); var serit = Kit.Lit(new Color(.2f, .27f, .5f), .3f);
+            AgKur();
             // Gölge tek (yasin 13 Kas: "topun 2 adet gölgesi oluyor gibi"): top gövdesi gerçek zamanlı gölge DÜŞÜRMEZ.
             // Işık eğik geldiği için o gölge blob'dan kayık ikinci bir leke çiziyordu; yükseklik okumasını blob (topun tam
             // altı) veriyor, oyuncu iniş yerini ondan okur. Oyuncular gerçek gölgeyi korur (büyük, yere basan gövde).
-            var go = Kit.MeshObj("tuyler", body, Feathers(), tuy); go.GetComponent<MeshRenderer>().sharedMaterials = new[] { tuy, ic, sap };
-            var co = Kit.MeshObj("mantar", body, Cork(), mantar); co.GetComponent<MeshRenderer>().sharedMaterials = new[] { mantar, serit };
+            var go = Kit.MeshObj("tuyler", body, agTuy, mTuy[0]); go.GetComponent<MeshRenderer>().sharedMaterials = mTuy;
+            var co = Kit.MeshObj("mantar", body, agMantar, mMantar[0]); co.GetComponent<MeshRenderer>().sharedMaterials = mMantar;
             lines = Kit.MeshObj("cizgiler", body, Lines(), Kit.Unlit(new Color(.33f, .37f, .40f)));
             var combined = Combined();
             for (int i = 0; i < 3; i++)
@@ -204,7 +218,7 @@ namespace BirdieSmash.Game
         // M: maç (iniş halkası, akış), preview: parmak ekrandayken tahmini düşüş (null = yok)
         public void Show(Match M, Shuttle s, float dt, bool previewOn, Vector2 previewAt)
         {
-            if (s == null) { Gizle(); last = null; trailPts.Clear(); trailT.Clear(); return; }
+            if (s == null) { Gizle(); last = null; d = Vector3.down; trailPts.Clear(); trailT.Clear(); return; }   // servis topu mantarı aşağıda gelir (PlayerViewServis)
             float sp = Mathf.Max(1e-6f, s.Speed);
             // --- yön: etek hızın tersine (mantar önde); yeni vuruşta salınım ---
             bool flip = !s.dead && (last != s || lvx * s.vx + lvy * s.vy + lvz * s.vz < 0);   // yerde salınım yok
