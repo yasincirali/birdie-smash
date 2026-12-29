@@ -435,6 +435,7 @@ namespace BirdieSmash.Game
                     ZincirKur(); bilek0 = new float[2];
                     for (int i = 0; i < 2; i++) bilek0[i] = kBacak[i * 3 + 2] != null ? Mathf.Max(.02f, yaw.InverseTransformPoint(kBacak[i * 3 + 2].position).y) : -1;
                     for (int i = 0; i < 2; i++) if (kBacak[i * 3 + 2] != null) ayakBurun[i] = Quaternion.Inverse(kBacak[i * 3 + 2].rotation) * (yaw.rotation * (Quaternion.Inverse(calib) * Vector3.forward));   // ayak kemiğinin yerelinde burun yönü (AyakBurun)
+                    SmacKur();
                 }
             }
             else Fallback(gor.forma);
@@ -1730,7 +1731,7 @@ namespace BirdieSmash.Game
             }
             else kayT = KAY_SURE;
             kaySonX = cx; kaySonY = cy; kayT = Mathf.Min(KAY_SURE, kayT + dt);
-            j += UstYukselt(o, M, clip, j, dt);   // üstten vuruşta sıçrayış topun yüksekliğine uyar
+            j = Dusus(o, j + UstYukselt(o, M, clip, j, dt), dt);   // üstten vuruşta sıçrayış topun yüksekliğine uyar; düşüş yer çekimi hızını aşmaz
             if (!katiEsya) KatiEsya();   // perde kapalıyken, ilk sevinçte değil
             float geri = FiledenGeri(o, dt, ref j);
             float kk = KayK(); YerAc(o, M, dt); transform.position = KW(cx + kayX * kk + yerYan * (isMe ? o.el : -o.el), cy + kayY * kk + yerAc * (isMe ? 1 : -1) + geri, 0) + Vector3.up * j;
@@ -1806,14 +1807,14 @@ namespace BirdieSmash.Game
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
-                if (o.yuru && o.ayakKlip != null)
+                if (o.yuru && o.ayakKlip != null && !SmacKlipDonuk(o))
                 {   // servisten dönüşte katmanın kendi klip geçişi (2026-12-28): bacaklar chassé → kros'a tek karede geçiyor, leğen 50° atlıyordu; ALT_GECIS sn'de
                     // karışır (faz ortak). Yalnız servis takibinde: rallide ters yönlü adımlar karışınca basan ayak kayıyor (yerde ayak hızı 0,60 → 0,69 m/s).
                     if (altKlip != null && altKlip != o.ayakKlip) { altOnce = altKlip; altG = altW > .01f && (ServisKlibi(cur) || blend < 1 && ServisKlibi(prev)) ? 0 : 1; }
                     altKlip = o.ayakKlip; altPh = o.runPh;
                 }
                 altG = Mathf.Min(1, altG + dt / ALT_GECIS);
-                float hedef = altVar && altKlip != null ? Match.AltHedef(o, cur) : 0;
+                float hedef = altVar && altKlip != null ? SmacTabanHazir && o.yuru ? 1 : Match.AltHedef(o, cur) : 0;   // inişe yakın leğen koşuyu devralır (PlayerViewSmac)
                 altW += (hedef - altW) * (1 - Mathf.Exp(-dt * Match.ALT_HIZ)); if (altW < .01f && hedef == 0) altW = 0;   // üstel: 60/120 Hz aynı eğri
             }
             hazirKafa = UzanHazir(o, M) ? KafaVurusta(cur) : null;   // ana örneklemeden önce: önbellekte yoksa vuruş karesi örneklenir
@@ -1824,9 +1825,9 @@ namespace BirdieSmash.Game
             VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
-            ServisAgirlik(); FileItin(); AyakKilit(dt); ServisAyak(dt); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); ServisKolu(o); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
-            // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
+            ServisAgirlik(); SmacYuklen(o, M, dt); FileItin(); AyakKilit(dt); ServisAyak(dt); SmacAyak(o, M, dt, smId != null && smId != "duz" && o.jump > 0 && !M.reduce); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); ServisKolu(o); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
+            // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); if (!SevincKoruEsya(M)) { GirmeKoru(); BilekAnatomi(); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
             AkisSon(o, dt);   // düzeltme katmanı açılıp kapanınca eklem atlamaz

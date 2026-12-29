@@ -31,7 +31,7 @@ namespace BirdieSmash.Core
         // geriye). Match.AyakIsi yazar, PlayerView uygular; kural okumaz. donSektor: 0 öne, 1 sağ/geri-sağ, −1 sol/geri-sol.
         // donusAyak: leğen ve bacakların yaw'ı (ayak işi klibi bu çerçevede seçilir); hazırlıkta gövde fileye dönerken bacaklar
         // gidişte kalır, fark (en çok DON_KALCA) PlayerView'da leğene verilip omurgada geri alınır.
-        public float donus, donusAyak, servisHedef; public bool servisKarsila; public int donSektor;   // servisHedef: serviste bakılacak yer (servisçide çapraz kutu, karşılayanda servisçi; °, + = raket tarafı; Match.ServisDonusu)
+        public float donus, donusAyak, servisHedef; public bool servisKarsila; public int donSektor; public bool ustGeri;   // ustGeri: baş üstü forehand/baş arkası topa gidiyor (AyakIsi: raket omzu geriye). servisHedef: serviste bakılacak yer (servisçide çapraz kutu, karşılayanda servisçi; °, + = raket tarafı; Match.ServisDonusu)
         public float servisDon { get { return VurusSecim.ServisDon(servisHedef, servisKarsila ? null : svClip); } }   // figürün döneceği açı: klibin kendi dönüklüğü düşülür
         // Raket eli (2026-12-24, yasin: "raket elini seçebilmeli sağlak mı solak mı"): 1 sağlak, −1 solak. Yan hesaplar (forehand/
         // backhand tarafı, round-the-head, gövde dönüşü, yan adım) raket tarafına göredir: Match.YanK. Klip adları raket tarafından
@@ -526,6 +526,15 @@ namespace BirdieSmash.Core
             // diyecek, el değişimi hazırlıkta (yumuşak) olsun, temas karesinde sıçramasın (2026-12-14, BotMac temasEl).
             if (e == "fore" && s != null && I.t - s.t < GEC_DONUS && HandOf(o, who, sx, sz) == "back") e = "back";
             return e;
+        }
+        // Elle koşuda gösterilen hazırlığın eli: topun o anki yanından değil, oyuncunun temasta olacağı yerden (2026-12-28). Sol arka köşeye koşan
+        // oyuncu top daha uzaktayken backhand'e, sonra yine baş arkasına dönüyordu. Yalnız görünüm: prepHand (vuruşun kuralı) eskisi gibi.
+        string VarisEli(Athlete o, Intercept I, out float vx, out float vy)
+        {
+            float kal = Math.Max(0, I.t - s.t); vx = o.x; vy = o.y; if (!o.HasTarget && kal > .3f) { vx = I.x - .1f * YanK(o, "me"); vy = I.y; return "fore"; }   // daha koşmadı: vakit varken forehand kurulur
+            if (o.HasTarget) { float dx = o.tx - o.x, dy = o.ty - o.y, d = Hyp(dx, dy), yol = MeSpd() * YonK(dx, dy, true) * kal, k = d <= yol || d < 1e-3f ? 1 : yol / d; vx += dx * k; vy += dy * k; }
+            float yan = (I.x - vx) * YanK(o, "me");
+            return yan < -RTH_ERIS || yan < -.6f && I.y - vy > BH_GERI ? "back" : "fore";
         }
         public const float GEC_DONUS = .2f;   // sn: temasa bu kadar kala hazırlık eli gerçek yana döner
         // Temas eli: hazırlıkta backhand gösterildiyse ve top iki elin de doğru sayıldığı aradaysa (gövdenin en çok .1 m sağı)
@@ -1342,7 +1351,7 @@ namespace BirdieSmash.Core
         // Ölçülen (BotMac KosuYonleri, 6 maç; KosuOlc 12 maç, ben/rakip, 60 Hz): vektör kayma ort 1,92/1,02 → 0,27/0,17 m/s,
         // > 0,3 m/s %87/%75 → %22/%18, ters adım 6786/7505 → 0, geri çekilmede yan dönük %0 → %86/%88, fileye bakıp geri geri
         // %82/%85 → %3/%1, temasta gövde dönüşü p90 ≤ 1°. 120 Hz aynı.
-        public const float DON_ON = 60, DON_PAY = 8, DON_ARKA = 35, DON_V0 = .9f, DON_V1 = 1.8f, DON_HIZ = 18, DON_AZAMI = 900, DON_TEMAS0 = .2f, DON_TEMAS1 = .45f, DON_KALCA = 60, TERS_V = 1.5f;
+        public const float DON_ON = 60, DON_PAY = 8, DON_ARKA = 35, DON_V0 = .9f, DON_V1 = 1.8f, DON_HIZ = 18, DON_AZAMI = 900, DON_TEMAS0 = .2f, DON_TEMAS1 = .45f, DON_KALCA = 60, TERS_V = 1.5f, DON_UST = 125, DON_AYAK_MAX = 130;
         static float Smooth(float u) { u = Math.Max(0, Math.Min(1, u)); return u * u * (3 - 2 * u); }
         // Klibin gövde çerçevesindeki gidiş ekseni (yan, ileri); ayak işi klibi değilse (0, 0).
         public static void KlipEkseni(string c, out float yan, out float ileri)
@@ -1366,10 +1375,21 @@ namespace BirdieSmash.Core
             if (s == 0) { if (a > DON_ON + DON_PAY) s = yon; }
             else if (a < DON_ON - DON_PAY) s = 0;
             else if (a < 180 - DON_ARKA) s = yon;   // yan/geri: taraf yalnız düz arka bandın dışında değişir
+            // Baş üstü topa geri giderken raket omzu geriye (2026-12-28, yasin: "backcourt ve normal smaçlarda garip bir adımlama mı yapıyor"): gidiş sola
+            // çaprazsa gövde sola, yani backhand'e dönüyor, temastan .2 sn önce ters yöne savruluyordu (ölçüm: rakibin baş üstü forehand'e geri gidişinin
+            // %53–65'i). Gerçekte sol arka köşeye de raket bacağı geri atılıp yan dönülerek gidilir; backhand dönüşü yalnız gerçek backhand'de.
+            if (q.ustGeri && a > DON_UST - (q.donSektor > 0 ? DON_PAY : 0) || q.donSektor == 0 && s != 0 && a > 180 - DON_ARKA) s = 1;
             q.donSektor = s;
             if (s == 0) return th;
             float h = s > 0 ? th - 90 : th + 90; if (h > 180) h -= 360; else if (h < -180) h += 360;
-            return Math.Max(-90, Math.Min(90, h));
+            return s > 0 && th < 0 && h < 0 ? DON_AYAK_MAX : Math.Max(-90, Math.Min(q.ustGeri ? DON_AYAK_MAX : 90, h));
+        }
+        // Plan baş üstü forehand ya da baş arkası mı (backhand planı ve backhand dersi hariç); yalnız görünüm.
+        bool UstGeri(Athlete o, string who)
+        {
+            var I = icpt; if (I == null || I.who != who || !I.overhead || s == null || s.dead || s.from == who || o.fakeUntil > clock) return false;
+            if (who == "me" && dersEl == "back" && DersV != null && DersV.bh) return false;
+            return float.IsNaN(I.side) || I.side * YanK(o, who) >= 0 || !I.gec && I.z > RTH_Z && HasClip("rth");
         }
         public static void AyakIsi(Athlete q, float dt, bool isMe)
         {
@@ -1412,7 +1432,7 @@ namespace BirdieSmash.Core
                 }
                 else if (!q.yuru) q.donSektor = 0;
                 float e = 1 - (float)Math.Exp(-dt * DON_HIZ), dm = DON_AZAMI * dt;
-                q.donus += Math.Max(-dm, Math.Min(dm, (hedef * k + q.servisDon - q.donus) * e));
+                q.donus += Math.Max(-dm, Math.Min(dm, (Math.Min(90, hedef) * k + q.servisDon - q.donus) * e));
                 q.donusAyak += Math.Max(-dm, Math.Min(dm, (hedef + (q.yuru ? 0 : q.servisDon) - q.donusAyak) * e));
                 q.donusAyak = Math.Max(q.donus - DON_KALCA, Math.Min(q.donus + DON_KALCA, q.donusAyak));
                 donuyor = Math.Abs(hedef - q.donusAyak) > 10;
@@ -1435,6 +1455,7 @@ namespace BirdieSmash.Core
                 // back_r↔fwd titremesi maç başına ~7 artıyordu (AnimOlc).
                 bool ters = q.ayakKlip != null && yol < -.3f * q.vAn && q.vAn > TERS_V;
                 if (ters) aday = YonKlibi(gy, gi);
+                if (q.ustGeri && q.donSektor > 0 && (aday == "back_l" || aday == "back_r")) aday = sy > .45f * Math.Abs(si) ? "chasse_r" : "back_r";   // baş üstüne geri gidişte ilk ve son adım da raket tarafında
                 bool kosu = q.ayakKlip == "run", kros = q.ayakKlip == "kros_r" || q.ayakKlip == "kros_l", geri = q.ayakKlip == "geri_r" || q.ayakKlip == "geri_l";
                 // Geri çekilme (2026-11-05, yasin: "geri geri koşarken sporun doğasına uygun değil"): gövde yan çizgiye dönmüş ve
                 // gidiş arka çizgiye doğruysa (kendi çerçevede gidiş açısı ≳ 115°, histerezisle ≳ 105°'de kalır) yan klip
@@ -1485,7 +1506,8 @@ namespace BirdieSmash.Core
                 o.prepHand = PrepEl(o, who, I.x, I.z, I);
                 string pk = o.prepShot == "over" ? (who == "op" && I.opType == "smash" && o.prepHand != "back" ? "jump" : who == "op" && I.opType == "drop" && HasClip("drop") ? "drop" : "clear") : o.prepShot == "low" && who == "op" ? AlcakKlip(I.opType == "drop" && SmacaKarsi(s) ? "block" : I.opType) : o.prepShot;
                 bool plan = PlanVar(o, who, I); float vx = o.x, vy = o.y; if (plan) TemasYeri(o, who, I, out vx, out vy);
-                o.prepClip = GosterKlip(pk, PlanRthKlip(ClipHand(pk, o.prepHand, o, eskiKlip), o, who, I, plan), o.prepShot, o, (I.x - vx) * YanK(o, who), (I.y - vy) * (who == "me" ? 1 : -1), I.z, s, eskiKlip);
+                string gosEl = !plan && who == "me" && o.prepShot == "over" ? VarisEli(o, I, out vx, out vy) : o.prepHand;
+                o.prepClip = GosterKlip(pk, PlanRthKlip(ClipHand(pk, gosEl, o, eskiKlip), o, who, I, plan), o.prepShot, o, (I.x - vx) * YanK(o, who), (I.y - vy) * (who == "me" ? 1 : -1), I.z, s, eskiKlip);
             }
             else if (s == null && server == who && !matchDone) { tg = .6f; o.prepShot = "low"; o.prepClip = "serve"; }   // servisçi topu elinde tutar (maç bittiyse servis yok: sevinç servis duruşunun üstünde oynuyordu, r559)
             if (who == "me" && s != null && !s.dead && s.from == "op")
@@ -1497,7 +1519,7 @@ namespace BirdieSmash.Core
                     if (o.prepShot == "low" && s.type == "smash") o.prepShot = "block";
                     o.prepHand = PrepEl(o, "me", s.x, s.z, I);
                     {   // 2026-12-14: RTH hazırlığı da (eskiden temasta rth'ye sıçrıyordu). 2026-12-26: top erişimdeyse gerçek yeri, değilse HAZIR_ONCE sn sonrası.
-                        string pk = o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, pc = ClipHand(pk, o.prepHand, o, eskiKlip);
+                        string pk = o.prepShot == "over" ? (energy >= 1 && o.prepHand != "back" ? "jump" : "clear") : o.prepShot, pc = ClipHand(pk, !has && o.prepShot == "over" && I != null && I.who == "me" && I.overhead && !PlanVar(o, "me", I) ? VarisEli(o, I, out _, out _) : o.prepHand, o, eskiKlip);
                         bool plan = PlanVar(o, "me", I); pc = plan ? PlanRthKlip(pc, o, "me", I, true) : RthKlip(pc, o, "me", s.x, s.y, s.z);
                         float once = has ? 0 : HAZIR_ONCE, vx = o.x + o.svx * once, vy = o.y + o.svy * once, tx = s.x + s.vx * once, ty = s.y + s.vy * once;   // top yakında: birazdan vurulacağı yer
                         if (plan && !has && o.prepShot == "over") { TemasYeri(o, "me", I, out vx, out vy); tx = I.x; ty = I.y; }   // baş üstü topta koşu daha sürüyor: planın varacağı yer (baş arkası ↔ clear gidip gelmesin)
@@ -1607,7 +1629,7 @@ namespace BirdieSmash.Core
             Adim(dt);
             // 2026-10-27 performans turu 2: foreach (new[] { me, op }) her karede iki dizi ayırıyordu (karede 96 B, 120 Hz'de ~11 KB/sn;
             // mono ölçümü scratchpad AyirmaOlc). Sıra aynı (önce ben, sonra rakip): davranış birebir.
-            if (!donuk) for (int i = 0; i < 2; i++) { var q = i == 0 ? me : op; AyakIsi(q, dt, q == me); q.splitT = Math.Max(0, q.splitT - dt); if (q.splitT <= 0) q.splitCik = 0; }
+            if (!donuk) for (int i = 0; i < 2; i++) { var q = i == 0 ? me : op; q.ustGeri = UstGeri(q, i == 0 ? "me" : "op"); AyakIsi(q, dt, q == me); q.splitT = Math.Max(0, q.splitT - dt); if (q.splitT <= 0) q.splitCik = 0; }
         }
         void Adim(float dt)
         {
