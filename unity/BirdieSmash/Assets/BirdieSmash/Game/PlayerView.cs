@@ -435,6 +435,7 @@ namespace BirdieSmash.Game
                     ZincirKur(); bilek0 = new float[2];
                     for (int i = 0; i < 2; i++) bilek0[i] = kBacak[i * 3 + 2] != null ? Mathf.Max(.02f, yaw.InverseTransformPoint(kBacak[i * 3 + 2].position).y) : -1;
                     for (int i = 0; i < 2; i++) if (kBacak[i * 3 + 2] != null) ayakBurun[i] = Quaternion.Inverse(kBacak[i * 3 + 2].rotation) * (yaw.rotation * (Quaternion.Inverse(calib) * Vector3.forward));   // ayak kemiğinin yerelinde burun yönü (AyakBurun)
+                    SmacKur();
                 }
             }
             else Fallback(gor.forma);
@@ -1278,8 +1279,10 @@ namespace BirdieSmash.Game
         // eğrisini atıyor, boşta klibi topu küçültemiyordu. Servis atılmadan duruştan çıkınca (rakip ayrıldı, maç servis beklerken bitti)
         // top yanağın yanında havada kalıyordu (r521/r534 sevinç kareleri). Servis klibi başlayınca ölçeği yine klip yazar.
         static bool ServisKlibi(string k) { return k != null && k.StartsWith("serve", System.StringComparison.Ordinal); }
-        List<Transform> ServisTopu() { if (!tuyTopuBulundu && model != null) { tuyTopuBulundu = true; foreach (var c in model.GetComponentsInChildren<Transform>(true)) if (c.name.StartsWith("Cone__", System.StringComparison.Ordinal) || c.name.StartsWith("Sphere__mantar", System.StringComparison.Ordinal)) tuyTopu.Add(c); } return tuyTopu; }
-        void ServisTopuGizle() { var l = ServisTopu(); for (int i = 0; i < l.Count; i++) if (l[i].localScale.x > .001f) l[i].localScale = Vector3.one * .0001f; }
+        List<Transform> ServisTopu() { if (!tuyTopuBulundu && model != null) { tuyTopuBulundu = true; foreach (var c in model.GetComponentsInChildren<Transform>(true)) if (c.name.StartsWith("Cone__", System.StringComparison.Ordinal) || c.name.StartsWith("Sphere__mantar", System.StringComparison.Ordinal)) tuyTopu.Add(c); if (tuyTopu.Count == 2) { bool k = tuyTopu[0].name[0] == 'C'; if (!k) tuyTopu.Reverse(); ShuttleView.Giydir(tuyTopu[0], tuyTopu[1]); } } return tuyTopu; }
+        void ServisTopuGizle() { var l = ServisTopu(); for (int i = 0; i < l.Count; i++) if (l[i].localScale.x > .001f) l[i].localScale = Vector3.one * .0001f; ServisTopuGoster(false); }
+        // Elde değilken hiç çizilmez (sıfır boyda beklerken de çizim çağrısı yapıyordu).
+        void ServisTopuGoster(bool ac) { if (tuyTopuAcik == ac) return; tuyTopuAcik = ac; foreach (var t in ServisTopu()) { var r = t.GetComponent<Renderer>(); if (r != null) r.enabled = ac; } }
 
         // Hakem: oturur (BWF: baş hakem file hizasında yüksek sandalyede, servis hakemi karşıda normal sandalyede; yasin build
         // 38 "hakemler yok": eskiden ayaklığın üstünde ayakta, sırtı korta dönüktü).
@@ -1728,7 +1731,7 @@ namespace BirdieSmash.Game
             }
             else kayT = KAY_SURE;
             kaySonX = cx; kaySonY = cy; kayT = Mathf.Min(KAY_SURE, kayT + dt);
-            j += UstYukselt(o, M, clip, j, dt);   // üstten vuruşta sıçrayış topun yüksekliğine uyar
+            j = Dusus(o, j + UstYukselt(o, M, clip, j, dt), dt);   // üstten vuruşta sıçrayış topun yüksekliğine uyar; düşüş yer çekimi hızını aşmaz
             if (!katiEsya) KatiEsya();   // perde kapalıyken, ilk sevinçte değil
             float geri = FiledenGeri(o, dt, ref j);
             float kk = KayK(); YerAc(o, M, dt); transform.position = KW(cx + kayX * kk + yerYan * (isMe ? o.el : -o.el), cy + kayY * kk + yerAc * (isMe ? 1 : -1) + geri, 0) + Vector3.up * j;
@@ -1800,18 +1803,18 @@ namespace BirdieSmash.Game
             // Boşta duruşun genliği nefese bağlı (B4; hız Match.IdleIlerle'de): nefes %70'in altına inince yorgun klibi
             // (eller dizde) %35'e kadar karışır, beden soluklanır. Harmanlama bitmeden karıştırılmaz.
             if (cur == "idle" && blend >= 1 && o.nefes < .7f && D("yorgun") != null)
-            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(o, dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); SevincKoruEsya(M); AkisSon(o, dt); SacEz(dt); TopuElle(); Yuz(o, M, dt, cur); return; }
+            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(o, dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); SevincKoruEsya(M); AkisSon(o, dt); SacEz(dt); Yuz(o, M, dt, cur); return; }
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
-                if (o.yuru && o.ayakKlip != null)
+                if (o.yuru && o.ayakKlip != null && !SmacKlipDonuk(o))
                 {   // servisten dönüşte katmanın kendi klip geçişi (2026-12-28): bacaklar chassé → kros'a tek karede geçiyor, leğen 50° atlıyordu; ALT_GECIS sn'de
                     // karışır (faz ortak). Yalnız servis takibinde: rallide ters yönlü adımlar karışınca basan ayak kayıyor (yerde ayak hızı 0,60 → 0,69 m/s).
                     if (altKlip != null && altKlip != o.ayakKlip) { altOnce = altKlip; altG = altW > .01f && (ServisKlibi(cur) || blend < 1 && ServisKlibi(prev)) ? 0 : 1; }
                     altKlip = o.ayakKlip; altPh = o.runPh;
                 }
                 altG = Mathf.Min(1, altG + dt / ALT_GECIS);
-                float hedef = altVar && altKlip != null ? Match.AltHedef(o, cur) : 0;
+                float hedef = altVar && altKlip != null ? SmacTabanHazir && o.yuru ? 1 : Match.AltHedef(o, cur) : 0;   // inişe yakın leğen koşuyu devralır (PlayerViewSmac)
                 altW += (hedef - altW) * (1 - Mathf.Exp(-dt * Match.ALT_HIZ)); if (altW < .01f && hedef == 0) altW = 0;   // üstel: 60/120 Hz aynı eğri
             }
             hazirKafa = UzanHazir(o, M) ? KafaVurusta(cur) : null;   // ana örneklemeden önce: önbellekte yoksa vuruş karesi örneklenir
@@ -1822,13 +1825,13 @@ namespace BirdieSmash.Game
             VurusYolu(cur, ph, prev == null ? 1 : Mathf.SmoothStep(0, 1, blend));   // raket ve el başın dışından dolanır (temas karesinde sıfır)
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
-            ServisAgirlik(); FileItin(); AyakKilit(dt); ServisAyak(dt); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); ServisKolu(o); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
-            // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
+            ServisAgirlik(); SmacYuklen(o, M, dt); FileItin(); AyakKilit(dt); ServisAyak(dt); SmacAyak(o, M, dt, smId != null && smId != "duz" && o.jump > 0 && !M.reduce); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); ServisKolu(o); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
+            // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); if (!SevincKoruEsya(M)) { GirmeKoru(); BilekAnatomi(); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
             AkisSon(o, dt);   // düzeltme katmanı açılıp kapanınca eklem atlamaz
-            SacEz(dt); TopuElle(); ServisTop(o, M); Yuz(o, M, dt, clip);
+            SacEz(dt); ServisTop(o, M); Yuz(o, M, dt, clip);
         }
 
         // ---- Sevinç (2026-11-01, Ar-Ge K3; yasin "maç sonunda da sevinç kategorisi kısmını gönder") ----
@@ -1952,7 +1955,6 @@ namespace BirdieSmash.Game
                     yaw.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(fw0, kb, Vector3.up) * .85f * k, Vector3.up) * yaw.rotation;
                 }
             }
-            tuyEl = sevId == "tuy" && kKol != null && kKol[2] != null; if (tuyEl) tuyLh0 = new Pose(kKol[2].position, kKol[2].rotation);
             SevincPoz(sevId, sevT, sevW, M.reduce); if (!sevDongu || sevT < 6) Kalite.Canli();   // 2026-11-19: sevinç sürerken ekran hızı yüksek; maç sonu döngüsünde ilk 6 sn (pil: kart açık kalabilir)
         }
         // Rakibin kaybedince tepkisi (Style.kayipUzun/kayipOrta, Core'da doğrulanmış); yoksa null = varsayılan.
@@ -1965,19 +1967,7 @@ namespace BirdieSmash.Game
         static bool Bekleme(string id) { return id == "ter" || id == "tel" || id == "raket_vur" || id == "bas_salla" || id == "nefes" || id == "parmak_ucu" || id == "cevir" || id == "tuy"; }
         static readonly string[] BEKLEME_SIRA = { "tel", "parmak_ucu", "cevir" };
         const float TUY_BEKLE = 2.2f, TUY_SURE = 1.45f;
-        Athlete sevAth; float tuyBek; int tuyTop = -1; bool tuyEl; Pose tuyLh0; readonly List<Transform> tuyTopu = new List<Transform>(); bool tuyTopuBulundu;
-        // Tüy düzeltmede servis topu (FBX vekili: Cone__tuy, Sphere__mantar; servis klibinin anahtarlarıyla durur, ele bağlı değil) sol
-        // elin bu karedeki yer değiştirmesiyle taşınır. Vekil düzeltmesi aynı değeri ikinci kez çevirmesin diye son yazılan değer kaydedilir.
-        void TopuElle()
-        {
-            if (!tuyEl || kKol == null || kKol[2] == null || model == null) return; tuyEl = false;
-            ServisTopu(); var H = kKol[2]; Quaternion dq = H.rotation * Quaternion.Inverse(tuyLh0.rotation);
-            foreach (var t in tuyTopu)
-            {
-                t.position = H.position + dq * (t.position - tuyLh0.position); t.rotation = dq * t.rotation;
-                if (vekilVar) vekilSon[t] = new Pose(t.localPosition, t.localRotation);
-            }
-        }
+        Athlete sevAth; float tuyBek; int tuyTop = -1; readonly List<Transform> tuyTopu = new List<Transform>(); bool tuyTopuBulundu, tuyTopuAcik = true;
         // Zafer kamerasının varacağı yer (GameRoot.ZaferKamera her kare yazar; zafer yoksa null).
         [System.NonSerialized] public Vector3? zaferBak;
         // Maç sonu sevincinin saati (yoksa -1): GameRoot iniş anında halka ve kıvılcım patlatır.
