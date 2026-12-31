@@ -4,6 +4,10 @@
 // Kurallar (değişmez kararlar): seri yok, kaçırma cezası yok, süreli/kaçırılabilir özel ödül yok, geri sayım yok. Ödül
 // günde bir kez, kazanınca (+100 Tüy, +30 XP; 2026-12-14 öncesi +40, maç her gün 5 sayı); kaybetmek normal maç ödülünü verir, bugünün ödülü açık kalır. Dün
 // oynanmadıysa hiçbir şey kaybolmaz; ekranda "yarın yenisi" yazar, saat yazmaz.
+// 2026-12-31 (yasin: "sen araştır best-practiceler nasılsa öyle olsun ... kazanma kaybetme satın alma hissi olumlu değişmeli"; üç
+// oyunun ortak kuralı): günlük ödüller en çok BIRIK (3) güne kadar oyuncuyu bekler. Hediye tek dokunuşta hepsi, ilk galibiyet
+// ödülü galibiyet başına biri, Günün maçı son üç günün oynanmamışı. Ekran kaçanı saymaz, yalnız bekleyeni gösterir. Her gün
+// giren oyuncunun kazancı değişmez.
 // Neden kendi karma fonksiyonu: System.Random'ın tohumlu algoritması .NET sürümleri arasında aynı kalacağının sözü yok;
 // "herkes aynı maç" ancak bu dosyanın sabit aritmetiğiyle garanti. Değiştirici ve rakip 6 günlük karışık bloklarla döner:
 // her blokta her biri bir kez, iki blok arasında da arka arkaya aynısı gelmez (BotMac 60 günü doğrular).
@@ -26,6 +30,7 @@ namespace BirdieSmash.Core
     {
         static string[] rakipler, sahalar; static GunlukDeg[] degler, senaryolar; static float g0 = .95f, g1 = 1.15f;
         public static int OdulTuy = 100, OdulXp = 30;
+        public const int BIRIK = 3;
         public static readonly DateTime BAS = new DateTime(2026, 1, 1);
         public static void Sifirla() { rakipler = null; }
         public static GunlukDeg[] Degistiriciler { get { Yukle(); return degler; } }
@@ -55,6 +60,22 @@ namespace BirdieSmash.Core
         // Yerel gün "YYYY-AA-GG" (kayıt ve karşılaştırma; kültürden bağımsız).
         public static string Tarih(DateTime d) { return d.Year.ToString("0000") + "-" + d.Month.ToString("00") + "-" + d.Day.ToString("00"); }
         public static int GunNo(DateTime d) { return (int)Math.Floor((d.Date - BAS).TotalDays); }
+
+        // İki yerel gün arasındaki fark ("Y-A-G", sıfır dolgulu ya da değil). Okunamayan tarih: 0.
+        public static int Fark(string eski, string yeni) { DateTime a, b; return Oku(eski, out a) && Oku(yeni, out b) ? (int)Math.Round((b - a).TotalDays) : 0; }
+        public static bool Oku(string s, out DateTime d)
+        {
+            d = BAS; if (string.IsNullOrEmpty(s)) return false; var p = s.Split('-'); int y, a, g;
+            if (p.Length != 3 || !int.TryParse(p[0], out y) || !int.TryParse(p[1], out a) || !int.TryParse(p[2], out g) || y < 2000 || y > 9000 || a < 1 || a > 12 || g < 1 || g > DateTime.DaysInMonth(y, a)) return false;
+            d = new DateTime(y, a, g); return true;
+        }
+        // Oynanacak Günün maçı: bugünkü; ödülü alındıysa son BIRIK günün bekleyen maçlarından en yenisi; o da yoksa yine bugünkü.
+        public static GunlukMac Siradaki(DateTime d, Ilerleme p)
+        {
+            var m = Bugun(d); if (p == null) return m; p.GunlukSaat(m.tarih); if (!p.GunlukAlindi(m.tarih)) return m;
+            for (int i = 1; i < BIRIK; i++) if (!p.GunlukAlindi(Tarih(d.AddDays(-i)))) return Bugun(d.AddDays(-i));
+            return m;
+        }
 
         // lowbias32 (Chris Wellons): az işlemle iyi dağılan tamsayı karması. uint taşması bilinçli (unchecked).
         public static uint Karma(uint x) { unchecked { x ^= x >> 16; x *= 0x7feb352dU; x ^= x >> 15; x *= 0x846ca68bU; x ^= x >> 16; return x; } }

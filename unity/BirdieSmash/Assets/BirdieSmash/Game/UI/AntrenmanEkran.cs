@@ -217,15 +217,17 @@ namespace BirdieSmash.Game
         }
 
         // ---- Günün maçı ----
-        GunlukMac Bugun() { return Gunluk.Bugun(System.DateTime.Now); }
+        GunlukMac Bugun() { return Gunluk.Siradaki(System.DateTime.Now, Ayar.ilerleme); }   // bugünkü maç; o alındıysa son üç günden bekleyen
+        static bool GunuGecti(GunlukMac g) { return g.tarih != Gunluk.Tarih(System.DateTime.Now); }
+        static string GunEtiket(GunlukMac g) { return L.T(GunuGecti(g) ? "Seni bekliyor" : "Bugün"); }
 
         void GunlukKartKur()
         {
             var g = Bugun(); var st = Match.STIL[g.stil]; bool alindi = Ayar.ilerleme.GunlukAlindi(g.tarih);
             var c = AltSayfaKur(L.T("Günün maçı"));
             // 2026-12-22 Konsept 03 faz 1 (konsept 02 "Günün maçı"): tepede günün görseli, BUGÜN etiketi, kuralın adı ve saha.
-            { var bnt = GorselBant(K3Tur(Mathf.Abs(g.gun) % 8), L.T("Bugün"), L.T(g.deg.ad), L.T(CourtView.SAHA[g.saha].ad), Ikonlar.Gunes, true); bnt.AddToClassList("k3-bant--sayfa"); c.Add(bnt); }
-            c.Add(Yazi(L.T("Bugün herkes aynı maçı oynar."), 12, "etiket"));
+            { var bnt = GorselBant(K3Tur(Mathf.Abs(g.gun) % 8), GunEtiket(g), L.T(g.deg.ad), L.T(CourtView.SAHA[g.saha].ad), Ikonlar.Gunes, true); bnt.AddToClassList("k3-bant--sayfa"); c.Add(bnt); }
+            c.Add(Yazi(L.T(GunuGecti(g) ? "Ödülü hâlâ açık." : "Bugün herkes aynı maçı oynar."), 12, "etiket"));
             var rr = Satir("profil-ust"); c.Add(rr);
             var av = new VisualElement(); av.AddToClassList("avatar"); av.style.backgroundColor = PlayerView.RakipForma(st); RakipAvatarIc(av, st, 30, 22); rr.Add(av);   // 2026-11-22 (fikir 07:06 #3): açılış karesinde FBX çizimi yok
             var ra = new VisualElement(); ra.AddToClassList("esnek-yatay"); rr.Add(ra);
@@ -246,7 +248,7 @@ namespace BirdieSmash.Game
             if (alindi) { odM = L.T("Bugünün ödülü alındı. Yarın yenisi."); od = IkonYazi(true, odM, 14, "durum-gecti", SOLUK); }
             else
             {
-                string odul = L.T("Kazanınca bir kez +{0} Tüy, +{1} XP", Gunluk.OdulTuy, Gunluk.OdulXp), kayip = L.T("Kaybedersen normal maç ödülünü alırsın, bu ödül bugün açık kalır.");
+                string odul = L.T("Kazanınca bir kez +{0} Tüy, +{1} XP", Gunluk.OdulTuy, Gunluk.OdulXp), kayip = L.T(GunuGecti(g) ? "Kaybedersen normal maç ödülünü alırsın, yeniden deneyebilirsin." : "Kaybedersen normal maç ödülünü alırsın, bu ödül bugün açık kalır.");
                 odM = odul + ". " + kayip; od = new VisualElement();
                 var ors = Satir(null); ors.Add(Ikon(Ikonlar.Tuy, 14, ALTIN)); var oy = Yazi(odul, 14, "altin"); oy.style.marginLeft = 4; oy.style.flexShrink = 1; oy.style.whiteSpace = WhiteSpace.Normal; ors.Add(oy); od.Add(ors);
                 od.Add(Yazi(kayip, 14, "ipucu"));

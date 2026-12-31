@@ -70,8 +70,8 @@ namespace BirdieSmash.Game
         {
             var d = GameRoot.RekDurum(); string gun = GameRoot.RekGun(); int a = OdulluReklam.HediyeAsama(d, gun);
             if (a >= 2 || a == 1 && !YerUygun(OdulluReklam.Yer.Hediye, d, gun)) return null;
-            int t = a == 0 ? OdulluReklam.HEDIYE_TUY : OdulluReklam.HEDIYE_REKLAM_TUY;
-            string bas = a == 0 ? L.T("Günlük hediye") : L.T("Bir hediye daha"), alt = a == 0 ? L.T("Bugünkü hediyen hazır, dokun al") : L.T("Reklam izle, al");
+            int adet = d.HediyeSayi(gun), t = a == 0 ? OdulluReklam.HEDIYE_TUY * adet : OdulluReklam.HEDIYE_REKLAM_TUY;   // 2026-12-31: bekleyen hediyeler tek dokunuşta
+            string bas = a == 0 ? L.T("Günlük hediye") : L.T("Bir hediye daha"), alt = a == 0 ? L.T(adet > 1 ? "Bekleyen hediyelerin hazır, dokun al" : "Bugünkü hediyen hazır, dokun al") : L.T("Reklam izle, al");
             var r = new VisualElement(); r.AddToClassList("sv-hedef");
             var sol = new VisualElement(); sol.AddToClassList("sv-hedef-sol"); sol.pickingMode = PickingMode.Ignore; r.Add(sol);
             sol.Add(Yazi(bas, 14, "kalin")); sol.Add(Yazi(alt, 12, "soluk"));
@@ -83,7 +83,7 @@ namespace BirdieSmash.Game
                 var d2 = GameRoot.RekDurum(); string g2 = GameRoot.RekGun();
                 if (a == 0)
                 {
-                    if (!OdulluReklam.HediyeAl(d2, g2)) return;
+                    t = OdulluReklam.HEDIYE_TUY * d2.HediyeSayi(g2); if (!OdulluReklam.HediyeAl(d2, g2)) return;
                     // 2026-12-19 (yasin: gelişim listesi #2): bedava hediye yalnız ses çalıyordu, üst şerit eski Tüy'de kalıyordu
                     // (OynaKur yalnız sayfayı kurar, şeridi değil). Reklamlı hediyeyle aynı uçuş: satırdan şeride, sayarak.
                     int once0 = Ayar.gear.eko.tuy;

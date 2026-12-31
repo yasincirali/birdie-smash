@@ -45,7 +45,7 @@ namespace BirdieSmash.Core
             if (y.mod != "kariyer" && y.mod != "hizli" && y.mod != "gunluk" && y.mod != "usta") return null;
             if (y.target <= 0 || string.IsNullOrEmpty(y.durum)) return null;
             if (y.zaman <= 0 || (simdiUtc - new DateTime(y.zaman, DateTimeKind.Utc)).TotalHours > OMUR_SAAT || y.zaman > simdiUtc.Ticks + TimeSpan.TicksPerHour) return null;
-            if (y.mod == "gunluk" && y.tarih != bugun) return null;   // Günün maçı yalnız kendi gününde sürer
+            if (y.mod == "gunluk") { int f = Gunluk.Fark(y.tarih, bugun); if (y.tarih != bugun && (f <= 0 || f >= Gunluk.BIRIK)) return null; }   // Günün maçı beklediği sürece sürer (2026-12-31: üç gün)
             if (y.mod == "hizli" && string.IsNullOrEmpty(y.stil)) return null;
             return y;
         }

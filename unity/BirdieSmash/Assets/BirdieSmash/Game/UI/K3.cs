@@ -136,7 +136,7 @@ namespace BirdieSmash.Game
             var sv = Kaydirma(p); sv.AddToClassList("govde-kaydir"); var c = sv.contentContainer; c.AddToClassList("sekme-icerik"); c.AddToClassList("k3-liste");
             var g = Bugun(); bool alindi = Ayar.ilerleme.GunlukAlindi(g.tarih);
             string gs = alindi ? L.T("Bugünün ödülü alındı. Yarın yenisi.") : L.T(g.deg.ad) + " · " + L.T("+{0} Tüy", Gunluk.OdulTuy);
-            c.Add(GorselKart(K3Tur(Mathf.Abs(g.gun) % 8), L.T("Bugün"), L.T("Günün maçı"), gs, GunlukAc, L.T("Günün maçı") + ", " + gs));
+            c.Add(GorselKart(K3Tur(Mathf.Abs(g.gun) % 8), GunEtiket(g), L.T("Günün maçı"), gs, GunlukAc, L.T("Günün maçı") + ", " + gs));
             int rk = GameRoot.SonsuzRekor; string ss = rk > 0 ? L.T("Rekorun {0} vuruş", rk) : L.T("Kaçırana kadar, her 5 vuruşta hızlanır");
             c.Add(GorselKart("k3_sonsuz", L.T("Dayanıklılık"), L.T("Sonsuz ralli"), ss, SonsuzAc, L.T("Sonsuz ralli") + ", " + ss));
             var pr = Ayar.ilerleme; string as_ = L.T("{0}/{1} yıldız", pr.AntrenmanYildiz, Dril.ToplamYildiz);
