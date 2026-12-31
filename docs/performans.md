@@ -59,6 +59,7 @@ Sayı tekrarı en ağır takımla baştan sona ölçülür: üçgen ana sürümd
 6. **Doku ve müzik:** `Editor/DokuAyar.cs` sınıfları geçerlidir (karakter rengi en çok 1024, normal haritası 512); daha büyüğü ya da sınıf dışı doku PR'da gerekçe ister. Müzik belleğe bütün açılmaz.
 7. **Kurulan her şey toplanır:** kodla üretilen Mesh, Texture, Material ve RenderTexture'ın `Destroy` edildiği yer aynı PR'da görünür.
 8. Yeni hareket ve efekt ayak işini ve vuruşu örtmez; `reduce` açıkken durur.
+9. **Kimsenin görmediği sahne çizilmez.** Açılış perdesi kapalıyken maç sahnesi yalnız ilk dört karede çizilir (gölgelendiriciler ve dokular yüklensin diye), sonra perde açılana dek ana kamera yalnız temizler (`Hud.SahneOrtuk`, `UiKok.SahneCiz`). Eskiden 32 karenin hepsinde çiziliyordu; #436'nın servis duruşu figürü orta lambanın altına alınca (bir ek çizim) açılış da uzadı. Aynı makinede (r1522): #436 öncesi 38, sonrası 47, düzeltmeyle 20 sn.
 
 ## 4. Birleşmeden önce (her PR)
 
