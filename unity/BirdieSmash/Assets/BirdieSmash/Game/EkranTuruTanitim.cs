@@ -213,7 +213,7 @@ namespace BirdieSmash.Game
         // ---- kart: kayıp kartı (gerçek maç sonu akışı) ----
         IEnumerator TnKart(string ad, Dictionary<string, string> d)
         {
-            yield return TnMacKur(d); var M = root.match; if (d.ContainsKey("hedef")) M.target = (int)TnF(d["hedef"]); M.sc[0] = (int)TnF(TnAl(d, "ben"), 14); M.sc[1] = (int)TnF(TnAl(d, "rakip"), 15); ReklamHazirTest = false; bool won = M.sc[0] > M.sc[1];
+            yield return TnMacKur(d); var M = root.match; if (d.ContainsKey("hedef")) M.target = (int)TnF(d["hedef"]); M.sc[0] = (int)TnF(TnAl(d, "ben"), 14); M.sc[1] = (int)TnF(TnAl(d, "rakip"), 15); if (d.ContainsKey("kacan")) M.kacan[d["kacan"]] = (int)TnF(TnAl(d, "kacanSay"), 3); ReklamHazirTest = false; bool won = M.sc[0] > M.sc[1];
             root.EkranBitir(won); int n = 0; float t0 = Time.realtimeSinceStartup; float sure = TnF(TnAl(d, "sure"), 6);
             while (Time.realtimeSinceStartup - t0 < sure) { if (n % 2 == 0) tnLog.AppendLine(ad + " kare " + (n / 2) + " t " + (Time.realtimeSinceStartup - t0).ToString("F3", TK)); if (n % 2 == 0) yield return TnYaz(ad, n / 2); n++; yield return null; }
             yield return Cek("kart_" + ad); rap.AppendLine(ad + " · " + (root.HudKatman != null ? root.HudKatman.SonucTani : "") + " · düğme " + root.bittiDugme + " · alt " + root.bittiAltNot); File.WriteAllText(Path.Combine(dir, "olaylar.txt"), tnLog.ToString()); GameRoot.TurTohum = 0;
