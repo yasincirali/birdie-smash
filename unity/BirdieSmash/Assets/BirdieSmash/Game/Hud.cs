@@ -240,7 +240,8 @@ namespace BirdieSmash.Game
         // gölgelendiriciler ve dokular yüklensin, perde açılırken takılma olmasın. Sonraki karelerde sesler ve harfler hazırlanır, sahneyi kimse görmez.
         // Eskiden her karede çiziliyordu (2026-12-31 bulut ölçümü: açılışın yarısından çoğu). Perde açılmaya başlayınca sahne yine çizilir.
         const int ACILIS_CIZIM = 4; int acilisCizim;
-        public bool SahneOrtuk() { return perdeAcilis && perdeEvre == 2 && perdeSabit < 0 && ++acilisCizim > ACILIS_CIZIM; }   // karede bir kez (UiKok.Update)
+        public int DeneEvre { get { return perdeEvre; } } static readonly bool eskiPerde = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-bseski") >= 0;
+        public bool SahneOrtuk() { return !eskiPerde && perdeAcilis && perdeEvre == 2 && perdeSabit < 0 && ++acilisCizim > ACILIS_CIZIM; }   // karede bir kez (UiKok.Update)
         // UI Toolkit menüsü için (UiKok): perde var mı, ne kadar örtüyor (0..1; menü 1 − örtü opaklıkla solar), dokunuşla
         // beklemeyi kısalt. Perdenin çizimiyle aynı eğriler.
         public bool PerdeVar { get { return perdeEvre > 0; } }
@@ -332,7 +333,7 @@ namespace BirdieSmash.Game
         }
         void PerdeTick(float d)
         {
-            if (perdeEvre == 0) return;
+            if (perdeEvre == 0) return; if (perdeAcilis && perdeEvre == 3) d = 1 / 30f;
             Kalite.Hareket();   // perde ve açılış süresince menü tarafında da yüksek kare hızı (Kalite)
             if (perdeSabit >= 0) { perdeT = perdeSabit; TopPozYaz(); return; }   // ekran turu: kare dondurulmuş (PerdeKare)
             perdeT += d; perdeAci += d * 1.2f;
