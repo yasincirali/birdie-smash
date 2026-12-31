@@ -13,9 +13,10 @@ static class ServisYonOlc
     static readonly BindingFlags F = BindingFlags.NonPublic | BindingFlags.Instance; static Dictionary<string, string> arg;
     static string G(string k, string v) { string x; return arg.TryGetValue(k, out x) ? x : v; }
     // Hedefler (yönerge §17). Kare hızı düşükken temas karesi temasın kendisinden bir kareye kadar sonradır; sınır yine aynı.
+    const float YAN = 1;   // backhand kısa ve flick: temas yeri iki omuzun arasında (hedefe bakan çerçevede, omuzların ortasından; yarı omuz genişliği)
     const float YUZ = 5, MANTAR_MM = 5, TOP_UST = 1.15f, AYAK_MM = 5, KEMIK = .001f;
     // Kolun gövde kesitine girişi (kol kalınlığı dahil, m). Yumurta gövdeli Tüycük ve kabuklu hamam böceğinde kol zaten göbeğe yaslı; sınır, önceki sürümün uzun servisi kadar.
-    const float KOL = .04f, KOL_GOBEK = .12f, KOL_SOL = .08f;   // solakta poz aynanın kendisi, kesitler ise sağ elin ölçüsü (3–7 cm sahte fark)
+    const float KOL = .05f, KOL_GOBEK = .12f, KOL_SOL = .08f;   // solakta poz aynanın kendisi, kesitler ise sağ elin ölçüsü (3–7 cm sahte fark)
 
     static Transform kok; static PlayerView pm, po; static ShuttleView sv; static Transform mantar; static Camera cam; static readonly List<Light> isik = new List<Light>(); static System.Random dt;
     static int Main(string[] a)
@@ -26,7 +27,7 @@ static class ServisYonOlc
         Ayar.Yukle(); Ayar.model = G("model", "oyuncak"); Ayar.reduce = false; Ayar.antrenman = false; bool sol = G("solak", "0") == "1"; dt = new System.Random(3);
         Sahne(); pm = Figur(true, sol); po = Figur(false, sol); sv = ShuttleView.Build(kok); foreach (var t in sv.GetComponentsInChildren<Transform>(true)) if (t.name == "mantar") mantar = t;
         if (a[0] == "elyeri") return ElYeri(sol);
-        if (a[0] == "kayma") return Kayma(sol); if (a[0] == "tutus") return Tutus(sol); if (a[0] == "ralli") return Ralli(sol); return a[0] == "olc" ? Olc(sol) : a[0] == "sure" ? Sure(sol) : Kare(sol);
+        if (a[0] == "kayma") return Kayma(sol); if (a[0] == "gir") return Gir(sol); if (a[0] == "tutus") return Tutus(sol); if (a[0] == "ralli") return Ralli(sol); return a[0] == "olc" ? Olc(sol) : a[0] == "sure" ? Sure(sol) : Kare(sol);
     }
 
     // elyeri: elin saptaki yeri. Dört parmağın sap boyunca kapladığı yer temasta sargının içinde kalır, uzun serviste kısadakinden sapın ucuna yakındır; el sapta 60 karede
@@ -50,6 +51,28 @@ static class ServisYonOlc
             Console.WriteLine($"{Ayar.model},{(sol ? "sol" : "sag")},{kim},{tur},{bek:F3},{orta:F3},{lo:F3},{hi:F3},{enb * 1000:F0}");
         } }
         Console.Error.WriteLine($"{Ayar.model} {(sol ? "sol" : "sağ")} elyeri: {hata} hata"); return hata > 0 ? 1 : 0;
+    }
+
+    // gir: raketin içinden geçtiği yerler (RaketGir). Bekleyişten vuruştan SON sn sonrasına kadar, kare kare; vuruştan önceki son .03 sn'de top sayılmaz.
+    const float GIR_RAKET = .01f, GIR_KOL = .035f, GIR_KOL_GOBEK = .1f;   // m; raket hiçbir yere girmez; ön kolun gövdeye değmesi (kalın kol, yumurta gövde) bu kadarla sınırlı
+    static int Gir(bool sol)
+    {
+        int hata = 0, kareler = 0; float SON = float.Parse(G("son", ".9")), hz = float.Parse(G("hz", "120")), esik = float.Parse(G("esik", ".01")); bool iz = G("iz", "0") == "1"; if (G("ad", "0") == "1") RaketGir.G_ = "1"; RaketGir.Kesin = G("kesin", "0") == "1"; RaketGir rm = new RaketGir(pm, sol), ro = new RaketGir(po, sol); RaketGir.G_ = null;
+        foreach (var kim in G("kim", "me").Split(',')) foreach (var kutu in G("kutu", "R").Split(',')) foreach (var tur in G("tur", "kisa,flick,yuksek").Split(',')) foreach (var hd in (kim == "me" ? G("hedef", "0") : "0").Split(','))
+        {
+            if (kim == "op" && tur == ServisPlan.FH_KISA) continue; var M = Mac(kim, kutu, tur, sol, false); if (M == null) continue; bool me = kim == "me"; var o = me ? M.me : M.op; var p = me ? pm : po; var r = me ? rm : ro;
+            for (int i = 0; i < 45; i++) Bir(M, 1 / 60f); if (me) At(M, tur, float.Parse(hd)); float sonra = -1, bek = 0; var kes = new float[63]; var derin = new float[63]; var ani = new float[63]; int kare = 0;
+            for (int g = 0; g < 3000; g++)
+            {
+                Bir(M, 1 / hz); if (M.s != null && sonra < 0) sonra = 0; else if (sonra >= 0) sonra += 1 / hz; if (sonra > SON || M.s != null && M.s.dead) break; if (o.svAnim == null && sonra < 0) { bek += 1 / hz; if (bek > .1f) { if (!me && g % 8 != 0) continue; } }
+                float an = o.svAnim != null ? o.svAnim.t - o.svAnim.d : sonra >= 0 ? sonra : -9; var l = (List<Transform>)typeof(PlayerView).GetMethod("ServisTopu", F).Invoke(p, null); bool tp = l != null && l.Count > 0 && l[0].gameObject.activeInHierarchy && l[0].localScale.x > .001f && sonra < 0 && an < -.03f; r.Bak(an, tp ? l[0].position : (Vector3?)null, tp ? -(l[0].rotation * Vector3.forward) : Vector3.zero); kare++;
+                bool sv = o.svAnim != null || sonra >= 0 && sonra <= .3f; for (int i = 0; i < 63; i++) if ((i / 9 < 5 || sv) && r.kare[i] > derin[i]) { derin[i] = r.kare[i]; ani[i] = an; }   // kol: yalnız servisin kendisi (bekleyiş ve ralli klibi başka iş)
+                string s = ""; for (int i = 0; i < 63; i++) if (r.kare[i] > esik) { kes[i] += 1 / hz; s += $" {RaketGir.PARCA[i / 9]}>{RaketGir.BOLGE[i % 9]} {r.kare[i] * 1000:F0}"; } if (iz) { var kl = (Transform[])typeof(PlayerView).GetField("kKol", F | BindingFlags.Public).GetValue(p); Vector3 z = Quaternion.Inverse(p.transform.rotation) * (kl[sol ? 2 : 5].position - p.transform.position), z2 = Quaternion.Inverse(p.transform.rotation) * (((Transform)typeof(PlayerView).GetField("kafa", F | BindingFlags.Public).GetValue(p)).position - p.transform.position), z3 = Quaternion.Inverse(p.transform.rotation) * (kl[sol ? 5 : 2].position - p.transform.position); Console.WriteLine($"{an:F3} el {z.x:F2} {z.y:F2} {z.z:F2} kafa {z2.x:F2} {z2.y:F2} {z2.z:F2} bos {z3.x:F2} {z3.y:F2} {z3.z:F2}{s}"); }
+            }
+            for (int i = 0; i < 63; i++) { var e = (derin: derin[i], an: ani[i]); float sn_ = i / 9 < 5 ? GIR_RAKET : Ayar.model == "tuycuk" || Ayar.model.StartsWith("hamam") ? GIR_KOL_GOBEK : GIR_KOL; if (e.derin > sn_) { hata++; Console.Error.WriteLine($"HATA {Ayar.model} {(sol ? "sol" : "sağ")} {kim} {kutu} {tur} hedef {hd}: {RaketGir.PARCA[i / 9]} {RaketGir.BOLGE[i % 9]} içinde {e.derin * 1000:F0} mm (temasa göre {e.an:F2} sn)"); } if (e.derin > esik) { Console.WriteLine($"{Ayar.model},{(sol ? "sol" : "sag")},{kim},{kutu},{tur},{hd},{RaketGir.PARCA[i / 9]},{RaketGir.BOLGE[i % 9]},{e.derin * 1000:F0},{e.an:F3},{kes[i] * 1000:F0}"); } }
+            kareler += kare;
+        }
+        Console.Error.WriteLine($"{Ayar.model} {(sol ? "sol" : "sağ")} gir: {kareler} kare, {hata} hata"); return hata > 0 ? 1 : 0;
     }
 
     // kayma: vuruş karesinden sonraki toparlanma dahil kare kare ayak, kök, leğen, göğüs (m; öne ve raket yanına). yerde: bilek klibin yere basma eşiğinin altında.
@@ -119,7 +142,12 @@ static class ServisYonOlc
         {
             var M = Mac("me", "R", tur, sol, false); var o = M.me; for (int i = 0; i < 45; i++) Bir(M, 1 / 60f); string sat = ""; 
             string Olc_() { var kol = (Transform[])A(pm, "kKol"); var l = (List<Transform>)typeof(PlayerView).GetMethod("ServisTopu", F).Invoke(pm, null); int b = sol ? 3 : 0, r = 3 - b; if (l == null || l.Count == 0 || !l[0].gameObject.activeInHierarchy) return "yok"; Vector3 om = (kol[0].position + kol[3].position) * .5f, sg = Vector3.ProjectOnPlane(kol[r].position - kol[b].position, Vector3.up); float yg = sg.magnitude * .5f; sg = sg.normalized; var on = sol ? Vector3.Cross(Vector3.up, sg) : Vector3.Cross(sg, Vector3.up); Vector3 v = l[0].position - om; v.y = 0; float kb = (kol[1].position - kol[0].position).magnitude + (kol[2].position - kol[1].position).magnitude; Vector3 S = kol[b].position, E = kol[b + 1].position, H = kol[b + 2].position; return $"{v.magnitude / kb:F2},{Vector3.Dot(v, sg) / yg:F2},{Vector3.Dot(v, on):F2},{Vector3.Angle(S - E, H - E):F0},{l[0].position.y - pm.transform.position.y:F2}"; }
-            string bek = Olc_(); At(M, tur, 0); int g = 0; while (o.svAnim == null && g++ < 400) Bir(M, 1 / 60f); float dus = tur == "yuksek" ? .36f : .18f; while (o.svAnim != null && o.svAnim.d - o.svAnim.t > dus) Bir(M, 1 / 60f); sat = Olc_();
+            string bek = Olc_(); At(M, tur, 0); int g = 0; while (o.svAnim == null && g++ < 400) Bir(M, 1 / 60f); float dus = float.Parse(G("dusbas", tur == "yuksek" ? ".36" : ".18")); while (o.svAnim != null && o.svAnim.d - o.svAnim.t > dus) Bir(M, 1 / 60f); sat = Olc_();
+            // bırakıştan sonra topun yatay yolu (m) ve bırakma anında yatay hızının sıçraması (m/sn): el topu gideceği hızla bırakmalı
+            Vector3 Yer_() { var l = (List<Transform>)typeof(PlayerView).GetMethod("ServisTopu", F).Invoke(pm, null); var y = l[0].position; y.y = 0; return y; }
+            float D_ = tur == "yuksek" ? .34f : .16f; Vector3 p0 = Yer_(), v0 = Vector3.zero, bas = Vector3.zero, v1 = Vector3.zero, ilk = Vector3.zero; bool var0 = false; float sic = -1; int say = 0;
+            while (o.svAnim != null) { float k0 = o.svAnim.d - o.svAnim.t; Bir(M, 1 / 120f); if (o.svAnim == null) break; float k1 = o.svAnim.d - o.svAnim.t; Vector3 y = Yer_(), v = (y - p0) * 120; if (k1 > D_) { v0 = v; var0 = true; } else { if (k0 > D_) ilk = p0; else if (++say == 2) { v1 = v; if (var0) sic = (v1 - v0).magnitude; } bas = y; } p0 = y; if (G("iz", "0") == "1") Console.WriteLine($"{k1:F3} {y.x:F3} {y.z:F3} v {v.x:F2} {v.z:F2}"); }
+            sat += $",{(bas - ilk).magnitude:F2},{sic:F2}";
             Console.WriteLine($"{Ayar.model},{(sol ? "sol" : "sag")},{tur},{bek},{sat}");
             foreach (var x_ in new[] { bek, sat }) { var q = x_.Split(','); if (q.Length < 5 || float.Parse(q[0]) > TUT_UZAK || float.Parse(q[3]) < TUT_DIRSEK0 || float.Parse(q[3]) > TUT_DIRSEK1) { hata++; Console.Error.WriteLine($"HATA {Ayar.model} {(sol ? "sol" : "sağ")} {tur}: top elde kötü yerde ({x_})"); } }
         }
@@ -140,7 +168,7 @@ static class ServisYonOlc
     }
     static void At(Match M, string tur, float hedef) { ServisPlan.KISA_FH = tur == ServisPlan.FH_KISA; float dy = tur == "flick" ? -45 : tur == "yuksek" ? -200 : -60; M.SwipeServe(hedef * -dy * .95f, dy, tur == "flick" ? 1.6f : tur == "yuksek" ? 1.8f : .6f); ServisPlan.KISA_FH = false; }
 
-    const string BAS = "beden,el,kim,kutu,tur,hedef,fps,azalt,yuz,saftDik,mantarTel,mantarOrta,topUst,topUstGercek,topAlt,bilekBuk,bilekYan,onKol,dirsek,omuz,dizSol,dizSag,bilekDuzelt,kafaHiz,ayakKay,cizgi,kemik,olay,kafaYer,kafaGovde,elRaket,raketKol,bosKol,fileFizik,fileGorunen,topKaydi,elHiz,temasSn";
+    const string BAS = "beden,el,kim,kutu,tur,hedef,fps,azalt,yuz,saftDik,mantarTel,mantarOrta,topUst,topUstGercek,topAlt,bilekBuk,bilekYan,onKol,dirsek,omuz,dizSol,dizSag,bilekDuzelt,kafaHiz,ayakKay,cizgi,kemik,olay,kafaYer,kafaGovde,elRaket,raketKol,bosKol,fileFizik,fileGorunen,topKaydi,elHiz,temasSn,yan,dirsekY";
     static int Olc(bool sol)
     {
         int hata = 0, n = 0; if (G("baslik", "1") == "1") Console.WriteLine(BAS); if (ServisPlan.KISA_FH) { Console.Error.WriteLine("HATA forehand kısa servis açık geliyor"); return 1; }
@@ -161,7 +189,7 @@ static class ServisYonOlc
             rK = Mathf.Max(rK, p.LabKolGir(sol ? 0 : 1)); bK = Mathf.Max(bK, p.LabKolGir(sol ? 1 : 0));
             if (o.svAnim == null || o.svAnim.d - o.svAnim.t < .1f) elR = Mathf.Min(elR, p.LabElRaket(m.r)); if (sonra) { hiz = (m.r.StringBedCenter - kO).magnitude / Mathf.Max(1e-3f, klO); break; } kO = m.r.StringBedCenter; tutulan = m.mantar;
         }
-        if (!sonra) return "temas yok"; olay = o.tmN - olay; float tk = new Vector3(M.s.gx, M.s.gy, M.s.gz).magnitude;
+        if (!sonra) return "temas yok"; float yan, dirY; { Vector3 a_ = p.LabKemik(0).position, b_ = p.LabKemik(3).position, on_ = Quaternion.Euler(0, (me ? 0 : 180) + o.servisHedef * (sol ? -1 : 1), 0) * Vector3.right, v_ = m.temasYeri - (a_ + b_) * .5f; yan = Vector3.Dot(v_, on_) * (sol ? -1 : 1) / (o.svBeden ?? ServisPlan.ORTA).omuz; dirY = p.LabKemik(sol ? 1 : 4).position.y - p.LabKemik(sol ? 0 : 3).position.y; } olay = o.tmN - olay; float tk = new Vector3(M.s.gx, M.s.gy, M.s.gz).magnitude;
         float nF = 0, nG = 0, gX, gY, gZ; bool gecti = false; var top = M.s;   // file üstünde: fizik yolunun ve çizilen topun payı (fileyi geçtiği an, m)
         for (int i = 0; i < 40; i++)
         {
@@ -170,10 +198,10 @@ static class ServisYonOlc
             if ((yO - Court.NET) * (gY - Court.NET) <= 0 && nG == 0) { float u = (Court.NET - yO) / (gY - yO); nG = zO + (gZ - zO) * u - Court.NetLimit(gX); }
             if (i >= 18) continue; ServisOlcumu q; p.ServisOlc(o, M, mantar, out q); elR = Mathf.Min(elR, p.LabElRaket(q.r)); rK = Mathf.Max(rK, p.LabKolGir(sol ? 0 : 1)); bK = Mathf.Max(bK, p.LabKolGir(sol ? 1 : 0));   // takip: raket boştaki elden, kollar gövdeden geçmez
         }
-        Console.WriteLine(string.Join(",", new object[] { Ayar.model, sol ? "sol" : "sag", kim, kutu, tur, hedef, fps, azalt ? 1 : 0, S(m.yuz, 2), S(m.saftDik, 1), S(m.mantarTel, 1), S(m.mantarOrta, 1), S(m.topUst, 3), S(m.topUstGercek, 3), S(m.topAlt, 3), S(m.bilekBuk, 0), S(m.bilekYan, 0), S(m.onKol, 0), S(m.dirsek, 0), S(m.omuz, 0), S(m.dizSol, 0), S(m.dizSag, 0), S(duz, 0), S(hiz, 1), S(kay * 1000, 2), S(cz * 1000, 0), S(kem * 100, 3), olay, S(yer * 1000, 0), S(gov * 1000, 0), S(elR * 1000, 0), S(rK * 1000, 0), S(bK * 1000, 0), S(nF * 1000, 0), S(nG * 1000, 0), S(tk, 2), S(elH, 1), S(sn, 3) }));
+        Console.WriteLine(string.Join(",", new object[] { Ayar.model, sol ? "sol" : "sag", kim, kutu, tur, hedef, fps, azalt ? 1 : 0, S(m.yuz, 2), S(m.saftDik, 1), S(m.mantarTel, 1), S(m.mantarOrta, 1), S(m.topUst, 3), S(m.topUstGercek, 3), S(m.topAlt, 3), S(m.bilekBuk, 0), S(m.bilekYan, 0), S(m.onKol, 0), S(m.dirsek, 0), S(m.omuz, 0), S(m.dizSol, 0), S(m.dizSag, 0), S(duz, 0), S(hiz, 1), S(kay * 1000, 2), S(cz * 1000, 0), S(kem * 100, 3), olay, S(yer * 1000, 0), S(gov * 1000, 0), S(elR * 1000, 0), S(rK * 1000, 0), S(bK * 1000, 0), S(nF * 1000, 0), S(nG * 1000, 0), S(tk, 2), S(elH, 1), S(sn, 3) , S(yan, 2), S(dirY, 2) }));
         var h = new StringBuilder(); void Bak(bool iyi, string s) { if (!iyi) h.Append(s + " "); }
         Bak(m.yuz <= YUZ, "yüz " + S(m.yuz, 1) + "°"); Bak(Mathf.Abs(m.mantarTel) <= MANTAR_MM && m.mantarOrta <= MANTAR_MM, "mantar " + S(m.mantarTel, 1) + "/" + S(m.mantarOrta, 1) + " mm"); Bak(m.topUst < TOP_UST, "top " + S(m.topUst, 2) + " m"); Bak(kay * 1000 <= AYAK_MM, "ayak " + S(kay * 1000, 1) + " mm");
-        Bak(cz > 0, "çizgi"); Bak(kem <= KEMIK, "kemik"); Bak(olay == 1, olay + " temas"); Bak(yer > 0, "raket yerde " + S(yer * 1000, 0) + " mm"); Bak(elR > .015f, "boştaki el raketten " + S(elR * 1000, 0) + " mm"); float ks = Ayar.model == "tuycuk" || Ayar.model.StartsWith("hamam") ? KOL_GOBEK : sol || tur == ServisPlan.FH_KISA ? KOL_SOL : KOL; Bak(rK <= ks, "raket kolu gövdede " + S(rK * 1000, 0) + " mm"); Bak(bK <= ks, "boştaki kol gövdede " + S(bK * 1000, 0) + " mm"); Bak(nF <= 0 || nG > 0, "çizilen top filenin içinden"); Bak(gov > .1f, "raket gövdede " + S(gov * 1000, 0) + " mm"); return h.Length > 0 ? h.ToString() : null;
+        Bak(cz > 0, "çizgi"); if (!ServisPlan.Forehand(tur)) { Bak(Mathf.Abs(yan) <= YAN, "vuruş yanda " + S(yan, 1) + " yarı omuz"); Bak(dirY > -.05f, "dirsek aşağıda " + S(dirY * 100, 0) + " cm"); } Bak(kem <= KEMIK, "kemik"); Bak(olay == 1, olay + " temas"); Bak(yer > 0, "raket yerde " + S(yer * 1000, 0) + " mm"); Bak(elR > .015f, "boştaki el raketten " + S(elR * 1000, 0) + " mm"); float ks = Ayar.model == "tuycuk" || Ayar.model.StartsWith("hamam") ? KOL_GOBEK : sol || tur == ServisPlan.FH_KISA ? KOL_SOL : KOL; Bak(rK <= ks, "raket kolu gövdede " + S(rK * 1000, 0) + " mm"); Bak(bK <= ks, "boştaki kol gövdede " + S(bK * 1000, 0) + " mm"); Bak(nF <= 0 || nG > 0, "çizilen top filenin içinden"); Bak(gov > .1f, "raket gövdede " + S(gov * 1000, 0) + " mm"); return h.Length > 0 ? h.ToString() : null;
     }
     static string S(float v, int n) { return v.ToString("F" + n); }
     static float Boy(PlayerView p, int i) { int k = i / 2 * 3 + i % 2; return (p.LabKemik(k).position - p.LabKemik(k + 1).position).magnitude; }

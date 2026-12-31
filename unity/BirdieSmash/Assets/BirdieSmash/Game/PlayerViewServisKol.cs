@@ -74,10 +74,10 @@ namespace BirdieSmash.Game
         // ---- Kol ----
         // SK_ILERI*: ileri salınımın süresi (sn), SK_US*: hızlanmanın üssü (temastaki hız = üs × yol / süre), SK_GERI: backhand'de raketin geri çekilişi (°)
         float skW, skAn = -1, skFh; Vector3 skN, skYerT, skYerN; bool skTemas, skKisa; public float TaniServisKol;
-        const float SK_BTETA = 12.227f, SK_FTETA = 32.005f, SK_BEKLE = 9, SK_GERI = 22, SK_ILERIB = .13f, SK_USK = 2.238f, SK_USF = 5.15f, SK_ELG = .041f;
-        const float SK_ILERIF = .218f, SK_USY = 1.621f, SK_FBEK = 1.7f, SK_KFTETA = 27.884f, SK_KFYAV = .063f, SK_KFHIZ = 2.281f;   // SK_KF*: kapalı forehand kısa: sapın açısı, yavaşlamanın süresi (sn), temastaki hız (anahtar/sn)
-        const float SK_UZB = -.034f, SK_UZF = .03f, SK_BSAP = 60.034f, SK_BYUV = -60, SK_FSAP = 74, SK_FYUV = 48.914f;   // tutuş (B backhand, F forehand): tutulan yerin sap ortasından uzaklığı (m, − kafaya yakın), sapın elle açısı ve sap çevresinde dönüş (°)
-        const float SK_BKX = .509f, SK_BKY = -.321f, SK_BKZ = -.282f, SK_FKX = -.713f, SK_FKY = -.28f, SK_FKZ = -.771f, SK_KFKX = -.981f, SK_KFKY = .06f, SK_KFKZ = .27f; float SdVur { get { return skKisa ? SD_KFVUR : SD_VUR; } }
+        const float SK_BTETA = 39.222f, SK_FTETA = 32.005f, SK_BEKLE = 9, SK_GERI = 17.5f, SK_ILERIB = .13f, SK_USK = 2.94f, SK_USF = 6.74f, SK_ELG = .041f;
+        const float SK_ILERIF = .218f, SK_USY = 1.621f, SK_FBEK = 1.757f, SK_KFTETA = 27.884f, SK_KFYAV = .061f, SK_KFHIZ = 3.009f;   // SK_KF*: kapalı forehand kısa: sapın açısı, yavaşlamanın süresi (sn), temastaki hız (anahtar/sn)
+        const float SK_UZB = -.034f, SK_UZF = .03f, SK_BSAP = 81.261f, SK_BYUV = -46.237f, SK_FSAP = 74, SK_FYUV = 26.351f;   // tutuş (B backhand, F forehand): tutulan yerin sap ortasından uzaklığı (m, − kafaya yakın), sapın elle açısı ve sap çevresinde dönüş (°)
+        const float SK_BKX = .144f, SK_BKY = 1.127f, SK_BKZ = -.682f, SK_FKX = -.558f, SK_FKY = -.201f, SK_FKZ = -.796f, SK_KFKX = -.879f, SK_KFKY = -.349f, SK_KFKZ = .138f; float SdVur { get { return skKisa ? SD_KFVUR : SD_VUR; } }
         const float SK_GIR = .16f, SK_CIK = .24f, SK_DON = .15f, SK_TUT = .24f;   // SK_TUT: beklerken kısa servis tutuşunda duran elin uzun serviste sapın ucuna kayması (sn)
 
         // Topun görünen çıkış yönü (dünya): planlıysa gerçek hız, beklerken kutunun ortası.
@@ -117,9 +117,9 @@ namespace BirdieSmash.Game
         }
         // Forehand savurma: 6 anahtar poz arası Catmull–Rom. 0 bekleyiş (backhand tutuşu), 1 raket yukarıdan raket yanına, 2 geride, 3 en alçak (raket bacağın
         // dışından), 4 temas (hesaplanır), 5–6 takip (boştaki omza). el: omuzdan (kol boyu birimi), sap ve avuç: gövdenin çerçevesinde yönler.
-        static readonly Vector3[] SV_EL = { Vector3.zero, new Vector3(.649f, .12f, .016f), new Vector3(.904f, -1, .438f), new Vector3(.554f, -.997f, .994f), Vector3.zero, new Vector3(1, .607f, .962f), new Vector3(.964f, .613f, .449f) };
-        static readonly Vector3[] SV_SAP = { Vector3.zero, new Vector3(-1.188f, 1.4f, 1.306f), new Vector3(1.155f, .86f, -.219f), new Vector3(1.196f, -1.028f, -1.252f), Vector3.zero, new Vector3(-.02f, .403f, .339f), new Vector3(-1.117f, -.955f, 1.167f) };
-        static readonly Vector3[] SV_AVUC = { Vector3.zero, new Vector3(.609f, .637f, .645f), new Vector3(.712f, .966f, .126f), new Vector3(.992f, .897f, -.555f), Vector3.zero, new Vector3(-.975f, -.03f, -.089f), new Vector3(.919f, -.783f, -.608f) };
+        static readonly Vector3[] SV_EL = { Vector3.zero, new Vector3(.741f, .463f, .194f), new Vector3(.673f, -.299f, .435f), new Vector3(.51f, -1, 1), Vector3.zero, new Vector3(.848f, .608f, .717f), new Vector3(.964f, .395f, .881f) };
+        static readonly Vector3[] SV_SAP = { Vector3.zero, new Vector3(.511f, -.786f, .774f), new Vector3(.611f, -.285f, -.295f), new Vector3(1.264f, -1.067f, -1.252f), Vector3.zero, new Vector3(-.519f, .67f, .463f), new Vector3(-1.297f, -.248f, .687f) };
+        static readonly Vector3[] SV_AVUC = { Vector3.zero, new Vector3(1, -.862f, -.032f), new Vector3(.565f, .94f, .745f), new Vector3(1, .504f, -.565f), Vector3.zero, new Vector3(-.811f, .036f, .41f), new Vector3(.318f, -1, -.318f) };
         readonly Vector3[] svE = new Vector3[7], svL = new Vector3[7], svF = new Vector3[7];
         // p: anahtar sırası (0–6); T, n: temas yeri ve yönü (dünya); fh: tutuş payı.
         void KolFh(Athlete o, Match M, Vector3 T, Vector3 n, float p, float fh)
@@ -127,7 +127,11 @@ namespace BirdieSmash.Game
             Vector3 om = kKol[3].position, l, el; Quaternion q; float kol = (kKol[4].position - om).magnitude + (kKol[5].position - kKol[4].position).magnitude; var y = SdYon(sdSimdi - sdHedef);
             for (int i = 1; i < 7; i++) if (i != 4) { svE[i] = om + y * SV_EL[i] * kol; svL[i] = y * SV_SAP[i].normalized; svF[i] = y * SV_AVUC[i].normalized; }
             if (svOlcu != null) svE[3] += Vector3.up * (.035f + 3 * Mathf.Max(0, ServisPlan.ORTA.omuzY - svOlcu.omuzY));   // omzu alçak bedende en alçak poz yere göre aynı yükseklikte: raket zemine girmez
-            if (p < 2) { Vector3 nb = ServisYonu(o, M); SapYonu(nb, SK_BTETA, false, out l); ElBul(tutBh, BhTemasi(o) - nb * MANTAR, l, nb, out el, out q); svE[0] = el; svL[0] = l; svF[0] = -nb; }
+            if (p < 2)
+            {   // bekleyişteki kısa servis duruşunun kendisi (KolBh): geçiş oradan başlar, ilk karede sıçramaz
+                Vector3 nb = Dik(Vector3.ProjectOnPlane(ServisYonu(o, M), Vector3.up).normalized, Match.SERVIS["kisa"].aci); SapYonu(nb, SK_BTETA, false, out l); ElBul(tutBh, BhTemasi(o) - nb * MANTAR, l, nb, out el, out q);
+                var don = Quaternion.AngleAxis(-SK_BEKLE, Vector3.Cross(l, nb)); svE[0] = el - nb * (SK_ELG * SK_BEKLE / SK_GERI); svL[0] = don * l; svF[0] = don * -nb;
+            }
             // temas pozu gövdeyle birlikte döner
             var g = Quaternion.AngleAxis(Mathf.DeltaAngle(sdHedef + SdVur + sdFark, sdSimdi), Vector3.up); SapYonu(n, skKisa ? SK_KFTETA : SK_FTETA, true, out l); ElBul(tutFh, T - n * MANTAR, l, n, out el, out q);
             var kok = new Vector3(sdKok.x, 0, sdKok.z); svE[4] = kok + g * (el - kok); svL[4] = g * l; svF[4] = g * n;
@@ -154,7 +158,7 @@ namespace BirdieSmash.Game
             float bit = skFh > .5f ? .3f : .14f; bool acik = sira || skAn >= 0 && skAn < bit; if (skAn >= bit + SK_CIK) { skAn = -1; skTemas = false; }
             skW = M.reduce && dt > .1f ? acik ? 1 : 0 : Mathf.MoveTowards(skW, acik ? 1 : 0, dt / (acik ? SK_GIR : SK_CIK)); if (o.svAnim != null && o.svAnim.d - o.svAnim.t < .08f || skAn == 0) skW = 1; if (skW <= 0) { tutAcik = false; return; }
             float w = Mathf.SmoothStep(0, 1, skW); Transform S = kKol[3], E = kKol[4], H = kKol[5]; Quaternion s0 = S.localRotation, e0 = E.localRotation, h0 = H.localRotation;
-            bool fh = !ElSirti(o.svClip); Vector3 T = ServisTemasi(o), n = skAn >= 0 && skN != Vector3.zero ? skN : ServisCikis(o, M); float kl = o.svAnim != null ? o.svAnim.d - o.svAnim.t : 0, d = o.svAnim != null ? o.svAnim.d : 1, bas;
+            bool fh = !ElSirti(o.svClip); Vector3 T = fh ? ServisTemasi(o) : TemasSimdi(o), n = skAn >= 0 && skN != Vector3.zero ? skN : ServisCikis(o, M); float kl = o.svAnim != null ? o.svAnim.d - o.svAnim.t : 0, d = o.svAnim != null ? o.svAnim.d : 1, bas;
             if (!fh)
             {
                 skFh = Mathf.MoveTowards(skFh, 0, dt / .15f); bool flick = o.svClip == "serve_flick"; float us = flick ? SK_USF : SK_USK, a, ileri = Mathf.Min(SK_ILERIB, d * .45f);

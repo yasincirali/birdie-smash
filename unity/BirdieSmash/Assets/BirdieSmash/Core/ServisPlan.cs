@@ -25,7 +25,7 @@ namespace BirdieSmash.Core
         // önünden kol boyu, BH_Z: omuzdan aşağı kol boyu. FH, KF: raket sapın ucundan tutulur, uzaklığın çoğu her bedende aynı boydaki raketin payı: omzun
         // dışından, göğsün önünden ve omuzdan aşağı yarım kol boyu (KOLP) + sabit (m). Kaynakta yer tarifi var, sayı yok (docs/servis.md): ayar değeri.
         public const float KOK_YAN = .2f, KOK_ON = 0, KOK_GOBEK = .25f;   // GOBEK: göğsün .17 m'den kalın kısmının ne kadarı temas yerini öne iter
-        public const float BH_YAN = -1.732f, BH_ON = .834f, BH_Z = .82f, FH_YAN = .424f, FH_ON = .293f, FH_Z = .132f, KF_YAN = .444f, KF_ON = .189f, KF_Z = .313f, KOLP = .5f, FH_GENIS = 1;   // GENIS: geniş omuzlu bedende kol göğsün önünden geçsin diye temas yeri öne
+        public const float BH_YAN = -.038f, BH_ON = .892f, BH_Z = .882f, FH_YAN = .39f, FH_ON = .34f, FH_Z = .139f, KF_YAN = .442f, KF_ON = .21f, KF_Z = .376f, KOLP = .5f, FH_GENIS = 1, BH_GENIS = .6f;   // GENIS: geniş omuzlu bedende kol göğsün önünden geçsin diye temas yeri öne
         public const float SURE_KISA = .3f, SURE_FLICK = .3f, SURE_YUKSEK = .7f;
 
         // Forehand kısa servis (yönerge §3 D): oyunda KAPALI. Açıkken benim kısa servisim forehand görünümle atılır; kaydırma, hedef, çıkış hızı, paket ve ölçüm
@@ -56,7 +56,7 @@ namespace BirdieSmash.Core
         {
             bool f = Forehand(tur), k = tur == FH_KISA; b = b ?? ORTA; 
             if (f) { yan = b.omuz + (k ? KF_YAN : FH_YAN); on = On(b) + b.kol * KOLP + (k ? KF_ON : FH_ON) + (b.omuz - .273f) * FH_GENIS; z = b.omuzY - b.kol * KOLP - (k ? KF_Z : FH_Z); }
-            else { yan = b.omuz * BH_YAN; on = On(b) + b.kol * BH_ON; z = b.omuzY - b.kol * BH_Z; }
+            else { yan = b.omuz * BH_YAN; on = On(b) + b.kol * BH_ON + (b.omuz - .273f) * BH_GENIS; z = b.omuzY - b.kol * BH_Z; }
         }
         // Temas yerinin fizik çıkışından kayması (kort koordinatı).
         public static void Yer(string tur, bool ben, int el, float aci, float fark, float hz, ServisBeden b, out float gx, out float gy, out float gz, out float gT)

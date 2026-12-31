@@ -13,7 +13,7 @@ P="$CIKTI/bin/servis_yon_olc"; V="repo=$REPO veri=$CIKTI/veri"
 case "${1:-hepsi}" in
   hepsi|kisa)
     rm -rf "$CIKTI/olc"; mkdir -p "$CIKTI/olc"; if [ "${1:-hepsi}" = kisa ]; then BEDEN="oyuncak oyuncak_guclu oyuncak_uzun"; EK="fps=60"; else EK="fps=30,60,90,120,deg azalt=0,1"; fi
-    is() { for b in $BEDEN; do for s in 0 1; do echo "olc $V model=$b solak=$s $EK"; done; done; for s in 0 1; do echo "olc $V model=oyuncak solak=$s tur=kisa_fh kim=me fps=60"; done; for b in $BEDEN; do echo "elyeri $V model=$b"; for s in 0 1; do echo "tutus $V model=$b solak=$s"; echo "kayma $V model=$b solak=$s kim=me,op son=.4"; done; done; }
+    is() { for b in $BEDEN; do for s in 0 1; do echo "olc $V model=$b solak=$s $EK"; done; done; for s in 0 1; do echo "olc $V model=oyuncak solak=$s tur=kisa_fh kim=me fps=60"; done; for b in $BEDEN; do echo "elyeri $V model=$b"; for s in 0 1; do echo "tutus $V model=$b solak=$s"; echo "gir $V model=$b solak=$s kutu=R,L hedef=-1,0,1 hz=60"; echo "gir $V model=$b solak=$s kim=op kutu=R,L hz=60"; echo "kayma $V model=$b solak=$s kim=me,op son=.4"; done; done; }
     is | awk '{print NR, $0}' | xargs -P "$(nproc)" -L1 sh -c 'n=$1; shift; "$0" "$@" > '"$CIKTI"'/olc/$n.csv 2> '"$CIKTI"'/olc/$n.txt || true' "$P"
     cat "$CIKTI"/olc/*.txt | grep -v '^HATA' | sort > "$CIKTI/sayim.txt"; python3 ozet.py "$CIKTI/olc"; h=$(cat "$CIKTI"/olc/*.txt | grep -c '^HATA' || true); cat "$CIKTI"/olc/*.txt | grep '^HATA' | head -20 || true
     [ "$(wc -l < "$CIKTI/sayim.txt")" -eq "$(is | wc -l)" ] || { echo "Servis kapısı: eksik koşu"; exit 1; }
