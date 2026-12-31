@@ -113,9 +113,21 @@ namespace BirdieSmash.Game
             try { t = Ciz(g, ben, boy, arka, kol, ayak, ikiz); } catch (System.Exception e) { Debug.LogWarning("Birdie Smash portre çizilemedi: " + e.Message); return null; }
             if (t == null) return null; if (!ben) t.name = PlayerView.GorOzet(g, ikiz);   // ekran turu (kip "portre") resmin hangi görünüşle çizildiğini buradan okur
             on[anahtar] = t; sr.Remove(anahtar); sr.Add(anahtar);
-            while (sr.Count > sinir) { int ei = sr[0] == benSon && sr.Count > 1 ? 1 : 0; var e = sr[ei]; sr.RemoveAt(ei); RenderTexture o; if (on.TryGetValue(e, out o) && o != null) { o.Release(); Object.Destroy(o); } on.Remove(e); }
-            return t;
+            Buda(on, sr, sinir); return t;
         }
+        static void Buda(Dictionary<string, RenderTexture> on, List<string> sr, int sinir)
+        {
+            while (sr.Count > sinir)
+            {
+                int ei = 0; while (ei < sr.Count && (sr[ei] == benSon || tutulan.ContainsKey(sr[ei]))) ei++; if (ei == sr.Count) break;
+                var e = sr[ei]; sr.RemoveAt(ei); RenderTexture o; if (on.TryGetValue(e, out o) && o != null) { o.Release(); Object.Destroy(o); } on.Remove(e);
+            }
+        }
+        // Ekranda duran rakip yüzü atılmaz (2027-01-01): Oyna'daki Şampiyon yolu kartı kurulu kalırken başka sayfalarda sekiz yüz daha çizilince
+        // kartın yüzü yok ediliyor, yerinde beyaz daire kalıyordu. Sayfa yüzü RakipTut ile tutar, kapanınca RakipSal ile bırakır (UiKok.RakipAvatarIc).
+        static readonly Dictionary<string, int> tutulan = new Dictionary<string, int>();
+        public static string RakipTut(Style st) { if (st == null) return null; var g = PlayerView.RakipMenu(st); string a = RakipAnahtar(st, g, PlayerView.RakipIkiz(g)); int n; tutulan.TryGetValue(a, out n); tutulan[a] = n + 1; return a; }
+        public static void RakipSal(string a) { int n; if (a == null || !tutulan.TryGetValue(a, out n)) return; if (n > 1) tutulan[a] = n - 1; else { tutulan.Remove(a); Buda(rt, sira, SINIR); } }
 
         // Tam boy (2026-12-20, görsel sonuç kartı: SonucKarti): Dolap'ta kurulan kıyafetin tamamı (ayakkabıdan şapkaya, raket sağ
         // elde) paylaşım kartına girsin diye ayaktan tepeye kadraj. Önbelleğe girmez: kart çizilince çağıran yok eder (en ×1,5 boy).

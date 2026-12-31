@@ -224,6 +224,8 @@ namespace BirdieSmash.Game
         }
         void RakipAvatarIc(VisualElement av, Style st, int ikonPx, float harfPx)
         {
+            string tut = null; if (av.panel != null) tut = Portre.RakipTut(st);   // kart ekrandayken yüzü önbellekten atılmaz (Portre.RakipTut)
+            av.RegisterCallback<AttachToPanelEvent>(e => { if (tut == null) tut = Portre.RakipTut(st); }); av.RegisterCallback<DetachFromPanelEvent>(e => { Portre.RakipSal(tut); tut = null; });
             var rp = Portre.RakipHazir(st);
             if (rp != null) { AvatarIc(av, rp, ikonPx); return; }
             if (st != null && !string.IsNullOrEmpty(st.isim)) { var bh = Yazi(st.isim.Substring(0, 1), harfPx, "kalin"); bh.style.color = KOYU; bh.style.fontSize = harfPx; av.Add(bh); }
