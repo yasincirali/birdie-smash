@@ -64,6 +64,18 @@ class Figur:
             if P['deri']:
                 B=np.zeros((len(bp),4,4)); B[:,:3]=bp; B[:,3,3]=1; d.update(B=B,km=np.array(P['kemik'][:len(bp)]),bi=np.minimum(bi,len(bp)-1),bw=bw/np.maximum(1e-6,bw.sum(1,keepdims=True)))
             s.p.append(d)
+    def yumusat(s,adlar,sv=2):   # yakın plan: az köşeli ağ kaynaklanır, yüzey bölünür (siluet yuvarlanır); renk parça başına sabit uv
+        import bmesh
+        for d in s.p:
+            if not any(a in d['o'].name for a in adlar): continue
+            v=d['h'][:,:3]; anah=np.round(v,5) if not d['deri'] else np.c_[np.round(v,5),d['km'][d['bi'][:,0]]]; _,ilk,w=np.unique(anah,axis=0,return_index=True,return_inverse=True); w=w.ravel(); T=w[d['T']]; o=d['o']; e=o.data
+            n=len(d['T']); mi=np.empty(n,np.int32); e.polygons.foreach_get('material_index',mi); U=[]
+            for l in e.uv_layers: q=np.empty(n*6,np.float32); l.data.foreach_get('uv',q); U.append((l.name,q.reshape(n,3,2)))
+            iyi=(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,0]!=T[:,2]); T=T[iyi]; mi=mi[iyi]; me=bpy.data.meshes.new(e.name+'_y'); me.from_pydata(v[ilk][:,[0,2,1]].tolist(),[],T.tolist())
+            for m in e.materials: me.materials.append(m)
+            me.polygons.foreach_set('material_index',mi); me.polygons.foreach_set('use_smooth',np.ones(len(T),bool))
+            for ad,q in U: me.uv_layers.new(name=ad).data.foreach_set('uv',q[iyi].astype(np.float32).ravel())
+            b=bmesh.new(); b.from_mesh(me); bmesh.ops.join_triangles(b,faces=b.faces[:],angle_face_threshold=math.radians(50),angle_shape_threshold=math.radians(50),cmp_uvs=True,cmp_materials=True); b.to_mesh(me); b.free(); o.data=me; m=o.modifiers.new('alt','SUBSURF'); m.levels=m.render_levels=sv; d['wf']=ilk
     def dugum(s,ad): return [i for i,n in enumerate(s.J['dugum']) if n==ad or n.startswith(ad)]
     def mat(s,f,i=None):   # ara değerli dünya matrisleri
         f=min(max(f,0),s.K-1.0001) if s.K>1 else 0; a=int(f); u=f-a; W=s.W[a] if u<1e-4 or s.K<2 else s.W[a]*(1-u)+s.W[a+1]*u; return W if i is None else W[i]
@@ -98,9 +110,12 @@ class Figur:
                 for j,(pi,dv,dn,tam,_) in enumerate(s.sek):
                     if pi==d['i'] and abs(yw[j])>.01: d['h'][:,:3]+=dv*(yw[j]/tam); d['nr']+=dn*(yw[j]/tam)
             if getattr(s,'agiz',None) and d['o'].name.split('.')[0].endswith('sp_yuz__deri'): d['h']=s.agiz(d,d['h'])
+            if getattr(s,'hb',None) and 'hb_govde' in d['o'].name: d['h']=s.hb(d,d['h0'] if 'h0' in d else d['h'])
             if d['deri']:
                 S=np.einsum('bij,bjk->bik',W[d['km']],d['B']); M=np.einsum('vk,vkij->vij',d['bw'],S[d['bi']]); P=np.einsum('vij,vj->vi',M,d['h']); Nn=np.einsum('vij,vj->vi',M[:,:,:3],d['nr'])
             else: M=W[d['dug']]; P=d['h']@M.T; Nn=d['nr']@M[:,:3].T
-            me=d['o'].data; me.vertices.foreach_set('co',P[:,[0,2,1]].astype(np.float32).ravel()); Nn=Nn[:,[0,2,1]]; Nn/=np.maximum(1e-9,np.linalg.norm(Nn,axis=1,keepdims=True)); me.normals_split_custom_set_from_vertices(Nn.tolist()); me.update()
+            me=d['o'].data
+            if 'wf' in d: me.vertices.foreach_set('co',P[d['wf']][:,[0,2,1]].astype(np.float32).ravel()); me.update(); continue
+            me.vertices.foreach_set('co',P[:,[0,2,1]].astype(np.float32).ravel()); Nn=Nn[:,[0,2,1]]; Nn/=np.maximum(1e-9,np.linalg.norm(Nn,axis=1,keepdims=True)); me.normals_split_custom_set_from_vertices(Nn.tolist()); me.update()
     def yer(s,f,ad):   # düğümün dünya yeri (kökün yerelinde, Blender ekseni)
         w=s.mat(f)[s.dugum(ad)[0]]; return np.array((w[0,3],w[2,3],w[1,3]))
