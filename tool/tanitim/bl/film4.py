@@ -10,13 +10,15 @@ def bocek(f,gul=1.,kas=0.,orta=0.):
     """böceğin ağız çizgisi (hb_govde'de ayrı parça): kavis çevrilir → sırıtış; kas>0 kaşların iç ucu iner (öfke)"""
     def yuz(x,z): q=1-(x/.082)**2-((z-.80)/.052)**2; return .135+.054*np.sqrt(np.clip(q,.02,1))
     def hb(d,h):
-        if 'hb0' not in d: d['hb0']=h.copy(); v=h[:,:3]; d['hbm']=(abs(v[:,0])<.0385)&(v[:,1]>.1799)&(v[:,2]>.7775)&(v[:,2]<.7975); d['hbk']=[(v[:,0]*y>.0595)&(v[:,0]*y<.146)&(v[:,1]>.1405)&(v[:,1]<.1625)&(v[:,2]>.9695)&(v[:,2]<1.0) for y in(1,-1)]
+        if 'hb0' not in d: d['hb0']=h.copy(); v=h[:,:3]; d['hbm']=(abs(v[:,0])<.0385)&(v[:,1]>.1799)&(v[:,2]>.7775)&(v[:,2]<.7975); d['hbk']=[(abs(d['uv'][:,0]-.31)<.03)&(v[:,2]>.96)&(v[:,0]*y>.05) for y in(1,-1)]
         h=d['hb0'].copy(); m=d['hbm']; x,y,z=h[m,0].copy(),h[m,1].copy(),h[m,2].copy(); fz=yuz(x,z)
         if gul>0: X=x*(1+.45*gul); Z=.7875-(z-.7875)*(-1+2*gul)*(1+.5*gul); 
         else: X=x*(1-.25*gul); Z=.7875+(z-.7875)*(1-.6*gul)
         h[m,0]=X; h[m,2]=Z; h[m,1]=y+yuz(X,Z)-fz
         if kas:
             for k in d['hbk']: u=(abs(h[k,0])-.06)/.085; h[k,2]-=kas*(.055*(1-u)+.012); h[k,1]+=kas*(.030*(1-u)+.012)
+        if kas<0:   # öfkede tek kaş: oyunun atışma kaşı (rk_kas) kalır, kabuk üstündeki kahverengi kaş gövdeye gömülür
+            for k in d['hbk']: h[k,1]-=.09; h[k,2]-=.05
         if orta:   # raket elde beldeyken sapı orta bacağa değiyordu: o yanın orta bacağı kökünden biraz geri kayar
             q=(h[:,0]*ORT_Y>.112)&(h[:,2]>.34)&(h[:,2]<.645)&(h[:,0]*ORT_Y<.35)&(h[:,1]>-.03); u=np.clip((abs(h[q,0])-.13)/.09,0,1); h[q,1]-=orta*u; h[q,2]-=.4*orta*u
         return h
@@ -35,14 +37,14 @@ class NanG(NanA): T0=-2.
 class Karsi(S2):   # öndeki yenilen (kameraya bakar), arkada filenin ardında kazanan dans eder
     ON=('atlet_bak','ofke'); AR=('hamam_kivir','hamam_twist'); ONY=(-.11,-1.05); ARY=(.56,1.9); D0=2.75; HZ=1.
     def kur(s):
-        s.f=Figur(FIG(*s.ON)); s.g=Figur(FIG(*s.AR)); [(bocek(q,*g_),q.yumusat(('hb_',))) for q,a,g_ in((s.f,s.ON[0],(-.6,0.)),(s.g,s.AR[0],(1.,0.))) if a.startswith('hamam')]; s.f.kok.location=(*s.ONY,0); s.f.kok.rotation_euler=(0,0,math.pi-.10); s.g.kok.location=(*s.ARY,0); s.g.kok.rotation_euler=(0,0,math.pi+.12); s.figs=[p['o'] for q in(s.f,s.g) for p in q.p]; s.figs+=ag(y=.55,ust=1.24); isiklar(1.3,-1.0)
+        s.f=Figur(FIG(*s.ON)); s.g=Figur(FIG(*s.AR)); [(bocek(q,*g_),q.yumusat(('hb_',))) for q,a,g_ in((s.f,s.ON[0],(-.6,-1.)),(s.g,s.AR[0],(1.,0.))) if a.startswith('hamam')]; s.f.kok.location=(*s.ONY,0); s.f.kok.rotation_euler=(0,0,math.pi-.10); s.g.kok.location=(*s.ARY,0); s.g.kok.rotation_euler=(0,0,math.pi+.12); s.figs=[p['o'] for q in(s.f,s.g) for p in q.p]; s.figs+=ag(y=.55,ust=1.24); isiklar(1.3,-1.0)
         isik('ark','AREA',(1.6,.2,3.0),(.4,1.9,1.0),190,hv['ana'],1.0)
         if s.ON[0].startswith('atlet'): s.f.agiz=lambda d,h:agiz.yap(d,h,1.,0.); s.f.yuz=dict(dis_sik=90,dudak_buk=0,sasir=0,bagir=0); s.f.yuzg=1.
     def kare(s,t):
         T=t/B_; s.f.koy(min(s.f.K-2,(s.D0+t*s.HZ)*s.f.hz)); s.g.koy(dongu(s.g,t*HZ2) if 'nanik' in s.AR[0] else (.30+t*HZ2)*s.g.hz); u=yum(T/4); C=V((.16-.12*u,-3.10+.12*u,1.86)); o=yum((T-1.1)/.5)
         yk=(V((s.ONY[0],s.ONY[1]-.2,1.5))-C).length; ya=(V((*s.ARY,1.2))-C).length; bak(s.k,C,(.05,0,1.30),46,-2+4*u,odak=yk+(ya-yk)*o*.55,f=3.2)
 class Karsi2(Karsi):
-    ON=('hamam_ofke','hamam_gul'); AR=('atlet_nanik','atlet_zafer'); D0=1.9; ONY=(.24,-1.10); ARY=(-.58,1.8)
+    ON=('hamam_ofke','hamam_gul'); AR=('atlet_nanik','atlet_zafer'); D0=1.9; ONY=(.21,-1.10); ARY=(-.64,1.8)
 class Tek(S2):   # tek dansçı: alçak kamera, vuruşta küçük itme
     def __init__(s,ad,yed,yon=1,t0=.5,hiz=1.,renk=(LIMON,ORK),z=1.02,r=(3.5,3.1),olc=1.0): s.__dict__.update(locals())
     def kur(s):

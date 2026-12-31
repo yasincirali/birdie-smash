@@ -60,7 +60,7 @@ class Figur:
             me.polygons.foreach_set('material_index',np.minimum(mi,max(0,len(P['mat'])-1)).astype(np.int32)); me.polygons.foreach_set('use_smooth',np.ones(len(T),bool))
             for ad2,U in (('uv',uv),('uv2',u2)): l=me.uv_layers.new(name=ad2); l.data.foreach_set('uv',U[T.reshape(-1)].astype(np.float32).ravel())
             ob=bpy.data.objects.new(ad+'_'+P['ad'],me); bpy.context.scene.collection.objects.link(ob); ob.parent=s.kok
-            h=np.c_[v,np.ones(n)].astype(np.float64); d=dict(o=ob,i=i,h=h,nr=nr,T=T,dug=P['dugum'],deri=P['deri'],fark=len(np.unique(np.round(v,5),axis=0))<n)
+            h=np.c_[v,np.ones(n)].astype(np.float64); d=dict(o=ob,i=i,h=h,nr=nr,T=T,uv=uv,dug=P['dugum'],deri=P['deri'],fark=len(np.unique(np.round(v,5),axis=0))<n)
             if P['deri']:
                 B=np.zeros((len(bp),4,4)); B[:,:3]=bp; B[:,3,3]=1; d.update(B=B,km=np.array(P['kemik'][:len(bp)]),bi=np.minimum(bi,len(bp)-1),bw=bw/np.maximum(1e-6,bw.sum(1,keepdims=True)))
             s.p.append(d)
