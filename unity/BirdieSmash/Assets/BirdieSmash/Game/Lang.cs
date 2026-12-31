@@ -19,6 +19,8 @@ namespace BirdieSmash.Game
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
             // 2026-12-31 paketten gelen Tüy yalnız görünüm içindir (Core/Gear Ekonomi.satin)
             {"{0} kazanılmış Tüy gerekli","{0} earned Feathers needed"},{"Paketten gelen {0} Tüy'ün ekipmanda geçmez.","{0} of your Feathers came from a pack and can't buy gear."},{"Paketten gelen Tüy yalnız görünüm içindir. Ekipmanı oynayarak kazandığın Tüy'le alırsın.","Feathers from packs are for looks only. You get gear with Feathers you earn by playing."},
+            // 2026-12-31 günlük ödüller üç güne kadar bekler (Core/Gunluk.BIRIK)
+            {"Seni bekliyor","Waiting for you"},{"Ödülü hâlâ açık.","Its reward is still open."},{"Kaybedersen normal maç ödülünü alırsın, yeniden deneyebilirsin.","If you lose you get the normal match reward, and you can try again."},{"Bekleyen hediyelerin hazır, dokun al","Your waiting gifts are ready, tap to collect"},{"biriken galibiyet ödülü +50","saved win bonus +50"},
             // 2026-12-26 vuruş rehberi, dersler ve Nasıl oynanır (Core/Rehber, Core/Ders, Game/HudDers, Game/UI/RehberEkran)
             {"Ralliyi sen başlatırsın","You start the rally"},{"Top başının üstünde","Shuttle above your head"},{"Filenin dibinde kısa oyun","Short play right at the net"},{"Savunma ve hız","Defense and speed"},
             {"Smaç ve düz toplar","Smashes and flat shuttles"},{"Raketin öbür yanına gelen top","Shuttles to your other side"},{"Rakibi ters yöne gönder","Send your opponent the wrong way"},{"Yukarı doğru yavaş it.","Push up slowly."},

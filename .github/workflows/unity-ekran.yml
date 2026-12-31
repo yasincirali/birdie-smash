@@ -90,6 +90,7 @@ jobs:
           case "$GITHUB_REF_NAME" in ekran/kisa-kart-*) KIP="-bskip kart";; esac   # 2026-12-27: online maçın başındaki rakip kartı on üç boyda (EkranTuruKart.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-paket-*) KIP="-bskip paket";; esac   # 2026-12-31: paketten gelen Tüy yalnız görünüm (EkranTuruPaket.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-yuva-*) KIP="-bskip yuva";; esac   # 2026-12-27: Dolap'ta seçili yuva on üç boyda (EkranTuruYuva.cs)
+          case "$GITHUB_REF_NAME" in ekran/kisa-birikim-*) KIP="-bskip birikim";; esac   # 2026-12-31: günlük ödüller üç gün bekler (EkranTuruBirikim.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-harf-*) KIP="-bskip harf";; esac   # 2026-12-28: yazı tipinde olmayan harf, dört boy (EkranTuruHarf.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-dolapyazi-*) KIP="-bskip dolapyazi";; esac   # 2026-12-27: Dolap yazıları sığıyor mu, on üç boy × dokuz dil (EkranTuruDolapYazi.cs)
           case "$GITHUB_REF_NAME" in ekran/kisa-salonvideo-*) KIP="-bskip salonvideo";; ekran/kisa-salonboy-*) KIP="-bskip salonboy";; ekran/kisa-salondil-*) KIP="-bskip salondil";; ekran/kisa-salonkar-*) KIP="-bskip salonkar";; esac   # 2026-12-27: Çevrimiçi "Salon" (EkranTuruSalon.cs)
