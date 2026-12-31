@@ -4,8 +4,8 @@ from kedi_agiz import KediAgiz
 EG=float(os.environ.get('EG','26')); NY=-.30; NU=1.24   # file yeri ve üst kenarı (böcek sahnesindeki ölçü)
 class SmT(Orbit):   # sıçrayış smacı havada donar: raket kalkık, top tepede
     T0=0.
-    Q=[(-2,-.40),(-1.0,-.20),(0,-.095),(2,-.070),(4.4,-.035)]
-    KA=[(-2,-66),(0,-30),(4.4,26)]; KR=[(-2,5.0),(0,4.10),(4.4,3.62)]; KH=[(-2,1.1),(0,1.95),(4.4,2.25)]; KZ=[(-2,.92),(0,1.17),(4.4,1.24)]
+    Q=[(-2,-.36),(-1.0,-.17),(0,-.0495),(2,-.043),(4.4,-.028)]
+    KA=[(-2,-60),(0,-18),(4.4,30)]; KR=[(-2,5.0),(0,4.15),(4.4,3.90)]; KH=[(-2,1.1),(0,1.95),(4.4,2.25)]; KZ=[(-2,.86),(0,1.10),(4.4,1.17)]
     def kare(s,t):
         T=t/B_+s.T0; q=crv(T,s.Q); s.f.egim=30*yum((q+.42)/.16); s.f.koy((s.tc+q)*s.f.hz); C=s.C; s.top.location=C+V((.05*q,-1.6*q,-3.4*q)); s.top.rotation_mode='QUATERNION'; s.top.rotation_quaternion=V((0,0,-1)).rotation_difference(V((0,-.35,-1)).normalized())@Quaternion((0,0,1),.35*T)
         A=math.radians(crv(T,s.KA)); r=crv(T,s.KR); s.don.rotation_euler=(0,0,A*.80); R=Matrix.Rotation(A*.55,4,'Z')
