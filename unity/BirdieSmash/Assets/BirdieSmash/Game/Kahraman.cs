@@ -113,11 +113,11 @@ namespace BirdieSmash.Game
         }
         public static Texture RakipHazir(Style st) { if (st == null) return null; Texture2D t; return Var(RakipAnahtar(st, RakipGor(st)), out t) ? t : null; }
 
-        // Düşük bellek (Cokme.DusukBellek): güncel "ben" pozları dışında hepsi bırakılır.
+        // Düşük bellek (Cokme.DusukBellek): güncel "ben" pozları ve ekranda duran rakipler dışında hepsi bırakılır.
         public static void Bosalt()
         {
             IsBirak(); tampon = null; maske = null;
-            for (int i = sira.Count - 1; i >= 0; i--) { var e = sira[i]; if (System.Array.IndexOf(benSon, e) >= 0) continue; Birak(e); sira.RemoveAt(i); }
+            for (int i = sira.Count - 1; i >= 0; i--) { var e = sira[i]; if (Atilmaz(e)) continue; Birak(e); sira.RemoveAt(i); }
         }
 
         // Ekran turu (EkranTuruKahraman): önbelleğe girmeyen, okunabilir tek çizim; çağıran yok eder.
@@ -152,14 +152,23 @@ namespace BirdieSmash.Game
         static Texture Ekle(string a, Texture2D t)
         {
             Birak(a); if (t == null) return null;
-            on[a] = t; sira.Remove(a); sira.Add(a);
-            while (sira.Count > SINIR)
-            {
-                int ei = -1; for (int i = 0; i < sira.Count; i++) if (System.Array.IndexOf(benSon, sira[i]) < 0) { ei = i; break; }
-                if (ei < 0) break; Birak(sira[ei]); sira.RemoveAt(ei);
-            }
+            on[a] = t; sira.Remove(a); sira.Add(a); Buda();
             return t;
         }
+        static void Buda()
+        {
+            while (sira.Count > SINIR)
+            {
+                int ei = -1; for (int i = 0; i < sira.Count; i++) if (!Atilmaz(sira[i])) { ei = i; break; }
+                if (ei < 0) break; Birak(sira[ei]); sira.RemoveAt(ei);
+            }
+        }
+        // Ekranda duran rakip resmi atılmaz (2027-01-01): Rakip Defteri'nde dördüncü rakip açılınca önbellek doluyor, sayfada duran ilk resimler yok
+        // ediliyor ve yerlerinde beyaz kutu kalıyordu. Sayfa resmi RakipTut ile tutar, kapanınca RakipSal ile bırakır ve önbellek yine SINIR'a iner (sayfa açıkken en çok 9).
+        static readonly Dictionary<string, int> tutulan = new Dictionary<string, int>();
+        static bool Atilmaz(string a) { return System.Array.IndexOf(benSon, a) >= 0 || tutulan.ContainsKey(a); }
+        public static string RakipTut(Style st) { if (st == null) return null; string a = RakipAnahtar(st, RakipGor(st)); int n; tutulan.TryGetValue(a, out n); tutulan[a] = n + 1; return a; }
+        public static void RakipSal(string a) { int n; if (a == null || !tutulan.TryGetValue(a, out n)) return; if (n > 1) tutulan[a] = n - 1; else { tutulan.Remove(a); Buda(); } }
 
         static void Kur()
         {
