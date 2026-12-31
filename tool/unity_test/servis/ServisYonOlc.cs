@@ -27,6 +27,7 @@ static class ServisYonOlc
         Ayar.Yukle(); Ayar.model = G("model", "oyuncak"); Ayar.reduce = false; Ayar.antrenman = false; bool sol = G("solak", "0") == "1"; dt = new System.Random(3);
         Sahne(); pm = Figur(true, sol); po = Figur(false, sol); sv = ShuttleView.Build(kok); foreach (var t in sv.GetComponentsInChildren<Transform>(true)) if (t.name == "mantar") mantar = t;
         if (a[0] == "elyeri") return ElYeri(sol);
+        if (a[0] == "gorun") return Gorun(sol);
         if (a[0] == "kayma") return Kayma(sol); if (a[0] == "gir") return Gir(sol); if (a[0] == "tutus") return Tutus(sol); if (a[0] == "ralli") return Ralli(sol); return a[0] == "olc" ? Olc(sol) : a[0] == "sure" ? Sure(sol) : Kare(sol);
     }
 
@@ -252,6 +253,22 @@ static class ServisYonOlc
             default: yer = g + Quaternion.Euler(0, float.Parse(k.Substring(6)), 0) * -on * 3.2f + Vector3.up * .6f; break;
         }
         cam.transform.position = yer; cam.transform.rotation = Quaternion.LookRotation(bak - yer, k == "Top" ? on : Vector3.up); float t = Mathf.Tan(fov * .5f * Mathf.Deg2Rad); cam.projectionMatrix = Matrix4x4.Frustum(-t * asp, t * asp, -t, t, 1, 80);
+    }
+    // gorun: servis beklerken eldeki topun oyun kamerasında görünen payı (0–1). Top boştaki elin yanında, başın arkasında kalmayan kutuda (sağlakta sağ) en az
+    // GORUN'u görünür; öbür kutuda iri başlı bedenlerde figür başıyla örter (önceki sürümde de öyleydi), yalnız yazılır.
+    const float GORUN = .6f;
+    static int Say(int W, int H, List<Transform> k) { var r = Cizici.Cerceve(cam, k, isik, W, H, (x, y) => Vector3.zero); int n = 0; for (int i = 0; i < W * H; i++) if (r[i * 3] > .9f && r[i * 3 + 1] < .1f && r[i * 3 + 2] > .9f) n++; return n; }
+    static int Gorun(bool sol)
+    {
+        int W = 390, H = 844; var mor = Kit.Unlit(new Color(1, 0, 1)); var top = (List<Transform>)typeof(PlayerView).GetMethod("ServisTopu", F).Invoke(pm, null);
+        foreach (var t in top) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) { r.mpb = null; for (int i = 0; i < r.mat.Length; i++) r.mat[i] = mor; }
+        string satir = ""; bool hata = false; foreach (var kutu in new[] { "R", "L" })
+        {
+            var M = Mac("me", kutu, "kisa", sol, false); for (int i = 0; i < 45; i++) Bir(M, 1 / 60f); ServisOlcumu m; pm.ServisOlc(M.me, M, null, out m); Kamera("Mac", pm, true, sol, m, (float)W / H); int g = Say(W, H, new List<Transform> { kok }), tam = Say(W, H, top); float pay = tam > 0 ? (float)g / tam : 0;
+            hata |= kutu == "R" != sol && pay < GORUN; satir += $" {kutu} {pay:F2}";
+        }
+        Console.Error.WriteLine($"{(hata ? "HATA " : "")}gorun {G("model", "oyuncak")} solak={sol}: beklerken eldeki topun görünen payı{satir}");
+        return 0;
     }
     static Vector3 kokG, temasYeri;
     // ekran=en,boy (nokta): maç kamerası o telefonun kadrajıyla

@@ -167,9 +167,14 @@ namespace BirdieSmash.Game
         Vector3 TemasSimdi(Athlete o) { Vector3 T = ServisTemasi(o), k = new Vector3(sdKok.x, 0, sdKok.z); return sdFarkSimdi == sdFark ? T : k + Quaternion.AngleAxis(sdFarkSimdi - sdFark, Vector3.up) * (T - k); }
         const float ST_BX = -.286f, ST_BO = .83f, ST_FX = 1.592f, ST_FO = .622f;
         const float ST_GEC0 = .134f, ST_GEC1 = .667f;   // kısa duruştan uzun servise: top raket önünden çekildikten sonra raket yanına geçer (bırakmaya kadarki sürenin payı)
+        // Bekleyişte iri başlı bedende (panda, robot, kedi, tavşan, hamam böcekleri) top oyun kamerasında başın arkasında kalıyordu: el topu beklerken boştaki yana
+        // SB_DIS (m) kadar açık tutar, kaydırınca SB_SN sn'de vuruşun yerine getirir. Top bırakılmadan biter:
+        // bırakış ve vuruş aynı. Yalnız çaprazı boştaki yanda olan kutuda (sağlakta sağ); öbür kutuda top başın önünde kalır, yana açmak göstermez.
+        const float SB_BAS = .24f, SB_DIS = .12f, SB_SN = .12f;
         Vector3 TopTutma(Athlete o, bool uzun)
         {
             Vector3 T = TemasSimdi(o) + Vector3.up * (uzun ? ST_G * ST_DUS * ST_DUS : ShuttleView.L * 1.05f); if (svOlcu == null) return T; float x, on, z, x2, on2, z2; ServisPlan.Beden(o.svAnim != null && o.svAnim.plan != null ? o.svAnim.plan.tur : uzun ? "yuksek" : "kisa", svOlcu, out x, out on, out z); ServisPlan.Beden(uzun ? "yuksek" : "kisa", svOlcu, out x2, out on2, out z2); T.y += z2 - z;   // uzun kısa: top uzun servisteki yerinde tutulur
+            if (!uzun && isMe && sdHedef < 0 && basKuruldu && kHead != null && basR * kHead.lossyScale.x > SB_BAS) T -= SdYon(0) * Vector3.right * (SB_DIS * (o.svAnim != null ? 1 - Mathf.SmoothStep(0, 1, o.svAnim.t / SB_SN) : 1));
             return T + SdYon(sdFarkSimdi) * new Vector3(svOlcu.omuz * (uzun ? ST_FX : ST_BX) - x, 0, ServisPlan.On(svOlcu) + svOlcu.kol * (uzun ? ST_FO : ST_BO) - on);
         }
         // Bırakış: bırakılan topa yalnız yerçekimi etki eder. Raket kola göre uzun olduğundan temas yeri elin yetiştiği yerin ötesinde kalır; aradaki yatay yolu topa
