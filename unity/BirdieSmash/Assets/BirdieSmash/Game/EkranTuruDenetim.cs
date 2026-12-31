@@ -79,6 +79,15 @@ namespace BirdieSmash.Game
                 Ayar.dil = "tr"; Ayar.yaziTest = 2; yield return Bekle(20); yield return DnGercek(4); yield return DnCek(e + "_x2", 5); say(e + "_x2"); Ayar.yaziTest = 0; ui.Geri(); yield return Bekle(10);
             }
             rap.AppendLine("defter özet · boş resim " + beyaz);
+            // Oyna'daki Şampiyon yolu kartı kurulu dururken on iki rakibin maç kartı açılır (sekizlik yüz önbelleği döner), sonra Oyna'ya bakılır.
+            int bosYuz = 0;
+            foreach (var bi in new[] { 0, 6, 12 })
+            {
+                yield return DnCihaz(DN_BOY[bi]); string e = "dn_" + DN_BOY[bi].x + "x" + DN_BOY[bi].y + "_yuz"; ui.Kirlet(); ui.SekmeAc(Sekme.Kariyer); ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); yield return DnGercek(4); yield return DnCek(e + "_1", 5);
+                for (int g = 0; g < 12; g++) { ui.MacKartAc(KariyerVeri.Global(g / 6 + 1, g % 6)); yield return Bekle(10); yield return DnGercek(1.5f); if (g == 11) yield return DnCek(e + "_kart", 5); ui.Geri(); yield return Bekle(6); }
+                yield return DnGercek(2); yield return DnCek(e + "_2", 5); int bos = 0, dolu = 0; ui.KokEleman.Query<UnityEngine.UIElements.Image>(className: "avatar-resim").ForEach(i => { if (i.image == null) bos++; else dolu++; }); bosYuz += bos; rap.AppendLine(e + " · yüz " + dolu + " · boş " + bos);
+            }
+            rap.AppendLine("yüz özet · boş yüz " + bosYuz);
         }
         IEnumerator DnMac(Vector4 b)
         {
