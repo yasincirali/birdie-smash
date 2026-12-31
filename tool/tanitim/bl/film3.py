@@ -20,7 +20,7 @@ def lerpk(T,L):
 FY,FZ=-1.62,1.53   # filenin yeri (figür 0'da, y ileri -) ve bandın üst kenarı
 def ag(y=FY,ust=FZ,x0=-3.1,x1=3.1):
     """gerçek file: örgülü ip (2 cm göz), iki yana katlanan bant, dikişler"""
-    ip=mat('agip',None,'#2A1C16',.85); bn=mat('agb',None,'#F7F9FF',.62); dk_=mat('agd',None,'#B9C2D8',.8); o=[]
+    ip=mat('agip',None,'#2A1C16',.85); bn=mat('agb',None,'#B9C0D2',.7); dk_=mat('agd',None,'#7F8AA8',.8); o=[]
     cu=bpy.data.curves.new('ag','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.0011; cu.bevel_resolution=1; g=.021
     def c(p): s=cu.splines.new('POLY'); s.points.add(len(p)-1); s.points.foreach_set('co',[v for q in p for v in (*q,1)])
     n=int((x1-x0)/g)
@@ -33,11 +33,11 @@ def ag(y=FY,ust=FZ,x0=-3.1,x1=3.1):
         for z in (ust-.062,ust-.054): 
             for i in range(int((x1-x0)/.016)): s=cu.splines.new('POLY'); s.points.add(1); x=x0+i*.016; s.points.foreach_set('co',(x,yy,z,1,x+.009,yy,z,1))
     d=bpy.data.objects.new('dik',cu); bpy.context.scene.collection.objects.link(d); cu.materials.append(dk_); o.append(d); return o
-FX,FG=.20,-.42   # figürün yeri
-TX=.0   # topun banttaki yeri
+FX,FG=.27,-.42   # figürün yeri
+TX=.07   # topun banttaki yeri
 TO=.125   # top ölçeği
 def topla(sahne):
-    once=set(bpy.data.objects); t=tuytop((0,0,0),1); t.scale=(TO,)*3; t.rotation_mode='QUATERNION'; sahne.figs+=[o for o in bpy.data.objects if o not in once and o.type=='MESH']; return t
+    once=set(bpy.data.objects); t=tuytop((0,0,0),1,tuy='#C3C6D2',mantar='#D8CDB4',bant='#A9CC36'); t.scale=(TO,)*3; t.rotation_mode='QUATERNION'; sahne.figs+=[o for o in bpy.data.objects if o not in once and o.type=='MESH']; return t
 def bantta(top,egik,kay=0,yaw=0,z=0,roll=0):
     """top bandın üstünde yan yatar: ekseni y boyunca, mantar figüre (+y) bakar. egik: ° (+ mantar aşağı, figür tarafı). kay: m (+y)"""
     # koni yan çizgisi: mantar r=.29@z-.5, etek .70@z.85 → yarım açı
@@ -72,7 +72,7 @@ class BantA(S2):   # top bandın üstünde salınır → bizim yana düşer → 
         if 0<q<1.0: sr=V((.018*math.sin(q*71),0,.022*math.sin(q*83+1)))*math.exp(-2.2*q)
         q=(T-7)*B_
         if 0<q<.4: sr+=V((0,0,.020*math.cos(q*60)))*math.exp(-9*q)
-        bak(s.k,C+sr,V(l)+sr*.6,fv,-3+3*yum(T/4)-4*yum((T-7.8)/.4),odak=o,f=(1.6 if T<4.6 else 2.4))
+        bak(s.k,C+sr,V(l)+sr*.6,fv,-3+3*yum(T/4)-4*yum((T-7.8)/.4),odak=o,f=2.3)
         for o_ in s.net: o_.hide_render=T>5.2
         r=yum((T-6.4)/1.4); g=1+.35*math.sin(t*22)*yum((T-8)/.2)
         for k in ('kir0','kir1'): bpy.data.objects[k].data.energy=max(.01,95*r*g)
@@ -88,7 +88,7 @@ class BantB(BantA):   # rövanş: aynı an, top karşı yana (kameraya) düşer,
     def kare(s,t):
         T=t/B_; s.topk(T,-1); s.g.koy(max(0,T*B_+float(os.environ.get('UB','.85')))*s.g.hz)
         if T>=s.TD: q=(T-s.TD)*B_; s.top.location=s.P1+V((.03*q,-1.15*q,.10*q-2.2*q*q))   # kameranın altından geçer
-        C=V(crv(T,s.KP)); l=V(crv(T,s.KL)); yk=(s.top.location-C).length; yf=(V((FX,FG-.20,1.45))-C).length; bak(s.k,C,l,lerpk(T,s.FV),-2+3*yum(T/4),odak=max(.3,yk+(yf-yk)*yum((T-2.45)/.5)),f=1.6 if T<2.6 else 2.8)
+        C=V(crv(T,s.KP)); l=V(crv(T,s.KL)); yk=(s.top.location-C).length; yf=(V((FX,FG-.20,1.45))-C).length; bak(s.k,C,l,lerpk(T,s.FV),-2+3*yum(T/4),odak=max(.3,yk+(yf-yk)*yum((T-2.45)/.5)),f=2.3)
 class Gul(S2):   # rakip filenin ardında güler, sonra "gözüm üstünde"
     def kur(s): s.f=Figur(FIG('kadin_gul','kadin_helikopter')); s.figs=[p['o'] for p in s.f.p]; s.f.kok.rotation_euler=(0,0,math.pi+.10); s.f.kok.location=(0,-.55,0); s.figs+=ag(ust=1.40); isiklar()
     def kare(s,t): T=t/B_; s.f.koy((t+.45)*s.f.hz); u=T/2.2; bak(s.k,(-.45+.30*u,-2.55+.30*u,1.62-.05*u),(.0,-.55,1.36-.02*u),41,4-5*u,odak=1.95-.28*u,f=2.4)
