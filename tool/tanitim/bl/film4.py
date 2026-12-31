@@ -6,7 +6,7 @@ def dongu(f,x,t0=.30,per=2*math.pi/8): return (t0+x%per)*f.hz   # nanik/kıvır 
 HZ2=2*math.pi/8/(2*B_)   # bir salınım = 2 vuruş
 def pp2(t,f,L=1.95,t0=.18):   # öbür danslar: döngü ekine girmeden ileri geri
     u=t%(2*L); u=u if u<L else 2*L-u; e=.22; u=(u*u/(2*e)+e/2 if u<e else u) if u<L/2 else L-((L-u)**2/(2*e)+e/2 if L-u<e else L-u); return (t0+u)*f.hz
-def bocek(f,gul=1.,kas=0.):
+def bocek(f,gul=1.,kas=0.,orta=0.):
     """böceğin ağız çizgisi (hb_govde'de ayrı parça): kavis çevrilir → sırıtış; kas>0 kaşların iç ucu iner (öfke)"""
     def yuz(x,z): q=1-(x/.082)**2-((z-.80)/.052)**2; return .135+.054*np.sqrt(np.clip(q,.02,1))
     def hb(d,h):
@@ -17,8 +17,11 @@ def bocek(f,gul=1.,kas=0.):
         h[m,0]=X; h[m,2]=Z; h[m,1]=y+yuz(X,Z)-fz
         if kas:
             for k in d['hbk']: u=(abs(h[k,0])-.06)/.085; h[k,2]-=kas*(.055*(1-u)+.012); h[k,1]+=kas*(.030*(1-u)+.012)
+        if orta:   # raket elde beldeyken sapı orta bacağa değiyordu: o yanın orta bacağı kökünden biraz geri kayar
+            q=(h[:,0]*ORT_Y>.112)&(h[:,2]>.34)&(h[:,2]<.645)&(h[:,0]*ORT_Y<.35)&(h[:,1]>-.03); u=np.clip((abs(h[q,0])-.13)/.09,0,1); h[q,1]-=orta*u; h[q,2]-=.4*orta*u
         return h
     f.hb=hb
+ORT_Y=float(os.environ.get('ORT_Y','-1'))
 class NanA(S2):   # böceğin dili dışarıda, yüzüne dayanmış kamera
     AD='hamam_nanik'; YED='hamam_gul'; T0=0.
     KP=[(-2,(.95,-4.2,1.95)),(-1.0,(.50,-3.0,1.80)),(0,(.08,-2.56,1.52)),(2,(-.03,-2.44,1.51)),(4.5,(-.14,-2.28,1.49))]
@@ -43,7 +46,7 @@ class Karsi2(Karsi):
 class Tek(S2):   # tek dansçı: alçak kamera, vuruşta küçük itme
     def __init__(s,ad,yed,yon=1,t0=.5,hiz=1.,renk=(LIMON,ORK),z=1.02,r=(3.5,3.1),olc=1.0): s.__dict__.update(locals())
     def kur(s):
-        s.f=Figur(FIG(s.ad,s.yed)); s.ad.startswith('hamam') and (bocek(s.f,-.5 if 'aglak' in s.ad else 1.),s.f.yumusat(('hb_',))); s.figs=[p['o'] for p in s.f.p]; s.f.kok.rotation_euler=(0,0,math.pi); s.f.kok.scale=(s.olc,)*3
+        s.f=Figur(FIG(s.ad,s.yed)); s.ad.startswith('hamam') and (bocek(s.f,-.5 if 'aglak' in s.ad else 1.,0.,.06),s.f.yumusat(('hb_',))); s.figs=[p['o'] for p in s.f.p]; s.f.kok.rotation_euler=(0,0,math.pi); s.f.kok.scale=(s.olc,)*3
         isik('anaS','AREA',(-1.7,-3.4,3.0),(0,0,1),165,hv['ana'],1.1); isik('kenS','AREA',(-2.0,1.5,2.2),(0,0,1),480,s.renk[0],1); isik('kenR','AREA',(2.0,1.5,2.2),(0,0,1),680,s.renk[1],1); isik('dol','AREA',(1.8,-3.0,1.2),(0,0,.9),56,'#8FB0FF',2); isik('tepe','AREA',(0,1.6,3.6),(0,0,1.2),200,'#DCE8FF',.8)
     def kare(s,t):
         T=t/B_; s.f.koy(min(s.f.K-2,(s.t0+t*s.hiz)*s.f.hz)); u=cik(T/1.6); a=math.radians(s.yon*(-20+26*u)); r=s.r[0]+(s.r[1]-s.r[0])*u; bak(s.k,(r*math.sin(a),-r*math.cos(a),.62),(0,0,s.z),44,s.yon*(-5+6*u),odak=r-.15,f=2.6)
