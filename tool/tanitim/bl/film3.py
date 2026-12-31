@@ -70,7 +70,7 @@ class BantA(S2):   # top bandın üstünde salınır → bizim yana düşer → 
     def bas(s,T):   # başın dünyadaki yeri, ±.16 vuruş yumuşatılmış
         i=s.f.dugum('head')[0]; P=[s.f.mat(max(0,lerpk(T+d,s.DM))*s.f.hz,i)[:,3] for d in (-.32,-.16,0,.16,.32)]; p=sum(P)/len(P); return V((FX-p[0],FG-p[2],p[1]))
     def kare(s,t):
-        T=t/B_-float(os.environ.get('T_ON','0'))+getattr(s,'T0',0); s.topk(T); s.f.yuz=dict(zip(('kisik~50','dis_sik','bagir','kas_cat'),(78,34,82,135))); s.f.yuzg=yum((T-7.75)/.35); s.f.agiz=(lambda d,h,g=yum((T-6.05)/.35),b=yum((T-7.72)/.30):agiz.yap(d,h,g,b)); s.f.koy(max(0,lerpk(T,s.DM) if s.f.K>10 else 0)*s.f.hz)
+        T=t/B_-float(os.environ.get('T_ON','0'))+getattr(s,'T0',0); s.topk(T); erken=T<7.4; s.f.yuz=dict(dis_sik=90,dudak_buk=0,sasir=0,bagir=0) if erken else dict(zip(('kisik~50','dis_sik','bagir','kas_cat'),(78,34,82,135))); s.f.yuzg=(1. if T>5.7 else 0.) if erken else yum((T-7.75)/.35); s.f.agiz=(lambda d,h,g=(1. if T>5.7 else 0.),b=yum((T-7.72)/.30):agiz.yap(d,h,g,b)); s.f.koy(max(0,lerpk(T,s.DM) if s.f.K>10 else 0)*s.f.hz)
         c=crv(T,s.KP); w=yum((T-6.0)/1.2); l=V(crv(T,s.KL)).lerp(s.bas(T)+V((0,-.05,.10-.13*yum((T-7.6)/.8))),w) if w>0 else crv(T,s.KL); fv=lerpk(T,s.FV); C=V(c); yk=(s.top.location-C).length; yf=(V((FX,FG-.20,1.45))-C).length; o=yk+(yf-yk)*yum((T-5.3)/.7) if T<5.95 else yf; sr=V((0,0,0)); q=(T-8)*B_
         if 0<q<1.0: sr=V((.018*math.sin(q*71),0,.022*math.sin(q*83+1)))*math.exp(-2.2*q)
         q=(T-7)*B_
