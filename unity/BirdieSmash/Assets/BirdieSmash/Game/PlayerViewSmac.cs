@@ -39,7 +39,7 @@ namespace BirdieSmash.Game
                 h = Yum((SM_YUK + (o.prepClip == "jump" ? Match.SALINIM_JUMP : UST_GIR - .03f) - o.prepT) / SM_YUK);
             smCok = Mathf.Lerp(smCok, h, 1 - Mathf.Exp(-dt * (h > smCok ? 30 : 22))); if (smCok < .002f && h == 0) smCok = 0;
             float in_ = smE == 3 ? smAmp * SM_ESNE * Yum(smT / .07f) * (1 - Yum((smT - .07f) / .2f)) : 0;
-            float d = (SM_COK * smCok + in_) * smBoy; if (d <= 1e-4f) return;
+            float d = (SM_COK * smCok + in_) * smBoy + AdimCokmesi(); if (d <= 1e-4f) return;
             kHip.position -= Vector3.up * d; kalcaKay -= Vector3.up * d;
         }
 
