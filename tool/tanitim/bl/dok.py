@@ -88,7 +88,7 @@ class Figur:
         if s.dizsin: s.diz(W)
         a=int(min(max(round(f),0),s.K-1))
         yw=None
-        if s.sagr is not None: q=min(max(f,0),s.K-1.001); i0=int(q); yw=s.sagr[i0]*(1-q+i0)+s.sagr[min(i0+1,s.K-1)]*(q-i0)
+        if s.sagr is not None: q=min(max(f,0),s.K-1.001); i0=int(q); yw=s.sagr[i0]*(1-q+i0)+s.sagr[min(i0+1,s.K-1)]*(q-i0); yw=np.array([yw[j]*(1-getattr(s,'yuzg',0))+getattr(s,'yuzg',0)*getattr(s,'yuz',{}).get(k[4],yw[j]) for j,k in enumerate(s.sek)])
         for d in s.p:
             on=bool(s.acik[a,d['i']]); d['o'].hide_render=not on
             if not on: continue
