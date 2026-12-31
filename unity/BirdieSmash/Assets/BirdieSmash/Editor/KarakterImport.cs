@@ -52,7 +52,7 @@ namespace BirdieSmash.EditorTools
         // 45 (2026-12-24): kedi, panda, robot, tavsan.fbx: boyun yakayı doldurur (43 anatomi, 44 yüz).
         // 46 (2026-12-24): insan bedenlerinin FBX'i kol_dikis.py'den geçti (koltuk altı ve sırt dikişi).
         // 47 (2026-12-24): Güçlü ve Uzun yüzü: kırpma zamanı (goz_insan), saç kenarı (sac_sakak), yuvarlak yanak şişirme (yanak_sis).
-        public override uint GetVersion() { return 47; }
+        public override uint GetVersion() { return 48047; }
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -78,6 +78,7 @@ namespace BirdieSmash.EditorTools
             mi.useFileScale = true; mi.globalScale = 1;
             mi.importBlendShapes = true; mi.importBlendShapeNormals = ModelImporterNormals.None; mi.importCameras = false; mi.importLights = false;
             mi.meshCompression = ModelImporterMeshCompression.Low;
+            mi.isReadable = true;   // tanıtım dalı: figür dökümü (EkranTuruTanitim.TnDok) bütün ağları okur
             if (Path.GetFileNameWithoutExtension(assetPath) == "tuycuk") mi.isReadable = true;   // tepe tüyü kapalı şapkada çalışma anında ayıklanır (SapkaAg.Tuysuz)
             var meta = MetaOku(); if (meta != null && PaylasilanKlip(meta)) mi.importAnimation = false;
         }
