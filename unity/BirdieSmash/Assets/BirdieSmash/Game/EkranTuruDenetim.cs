@@ -6,6 +6,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 using BirdieSmash.Core;
 
 namespace BirdieSmash.Game
@@ -36,6 +37,7 @@ namespace BirdieSmash.Game
             }
             else if (kip.StartsWith("denetim-sayfa")) { DnIleri(); ui.Kirlet(); bool ilk = kip.EndsWith("1"); for (int i = ilk ? 0 : 7; i < (ilk ? 7 : 13); i++) yield return DnSayfalar(ui, DN_BOY[i]); }
             else if (kip.StartsWith("denetim-mac")) { DnIleri(); ui.Kirlet(); bool ilk = kip.EndsWith("1"); for (int i = ilk ? 0 : 7; i < (ilk ? 7 : 13); i++) yield return DnMac(DN_BOY[i]); }
+            else if (kip == "denetim-defter") { DnIleri(); ui.Kirlet(); yield return DnDefter(ui); }
             else if (kip == "denetim-el") { DnIleri(); ui.Kirlet(); yield return DnEl(ui); }
             rap.AppendLine("denetim özet " + kip + " · " + dnKare + " kare · " + dnSorun + " sorun"); Guvenli.test = false;
         }
@@ -63,6 +65,20 @@ namespace BirdieSmash.Game
             ui.OyuncuSecAc(); yield return DnCek(e + "oyuncu_sec"); ui.Geri(); yield return Bekle(5);
             ui.SekmeAc(Sekme.Profil); yield return DnCek(e + "profil"); ui.SayfaSonaKaydir(); yield return DnCek(e + "profil_alt", 10);
             ui.SeviyeAniTur(26, 27); yield return DnCek(e + "seviye_ani", 40); ui.SeviyeAniKapat(); ui.TurTorenTur(1, true, 1, 2); yield return DnCek(e + "tur_toren", 40); ui.SeviyeAniKapat(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(5);
+        }
+        // Rakip Defteri: altı rakip açık. Üst ve dip, kapatıp yeniden açınca, sayfa açıkken bellek boşaltılınca, büyük yazı ve uzun diller.
+        IEnumerator DnDefter(UiKok ui)
+        {
+            int beyaz = 0; System.Action<string> say = ad => { int n = 0, var = 0; ui.KokEleman.Query<UnityEngine.UIElements.Image>(className: "k3-defter-figur").ForEach(i => { if (i.image == null) n++; else var++; }); beyaz += n; rap.AppendLine(ad + " · resim " + var + " · boş " + n); };
+            foreach (var b in DN_BOY)
+            {
+                yield return DnCihaz(b); string e = "dn_" + b.x + "x" + b.y + "_defter"; ui.SekmeAc(Sekme.Oyna); ui.DefterAc(); yield return Bekle(20); yield return DnGercek(5); yield return DnCek(e, 5); say(e);
+                ui.SayfaSonaKaydir(); yield return DnCek(e + "_alt", 10); ui.Geri(); yield return Bekle(20); yield return DnGercek(.5f); if (b.x != 320 && b.x != 402 && b.x != 1024) continue;
+                ui.DefterAc(); yield return Bekle(20); yield return DnGercek(5); yield return DnCek(e + "_yeniden", 5); say(e + "_yeniden"); Kahraman.Bosalt(); yield return Resources.UnloadUnusedAssets(); yield return DnCek(e + "_bellek", 10); say(e + "_bellek");
+                foreach (var d in new[] { "en", "ms", "ja", "th", "da" }) { Ayar.dil = d; yield return Bekle(20); yield return DnGercek(4); yield return DnCek(e + "_" + d, 5); say(e + "_" + d); }
+                Ayar.dil = "tr"; Ayar.yaziTest = 2; yield return Bekle(20); yield return DnGercek(4); yield return DnCek(e + "_x2", 5); say(e + "_x2"); Ayar.yaziTest = 0; ui.Geri(); yield return Bekle(10);
+            }
+            rap.AppendLine("defter özet · boş resim " + beyaz);
         }
         IEnumerator DnMac(Vector4 b)
         {
