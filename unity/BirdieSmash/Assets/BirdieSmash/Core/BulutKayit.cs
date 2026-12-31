@@ -68,10 +68,10 @@ namespace BirdieSmash.Core
         public static string[] SatinBirlestir(string yerelEko, string yerelDefter, string bulut)
         {
             var y = TuyDukkan.Defter.Oku(yerelDefter); var bd = BulutDefter(bulut);
-            int fark = System.Math.Max(0, bd.toplam - y.toplam);
-            foreach (var x in bd.islem) y.islem.Add(x); y.toplam = System.Math.Max(y.toplam, bd.toplam); y.reklamsiz |= bd.reklamsiz;   // Reklamsız başka cihazda alındıysa da gelir (2026-11-08)
+            int fark = System.Math.Max(0, bd.toplam - y.toplam), gor = System.Math.Min(fark, System.Math.Max(0, bd.gorunum - y.gorunum));   // 2026-12-31 gor: görünüm Tüy'ü olarak gelen kısım
+            foreach (var x in bd.islem) y.islem.Add(x); y.toplam = System.Math.Max(y.toplam, bd.toplam); y.gorunum = System.Math.Max(y.gorunum, bd.gorunum); y.reklamsiz |= bd.reklamsiz;   // Reklamsız başka cihazda alındıysa da gelir (2026-11-08)
             var e = Json.Obj(Json.Parse(yerelEko)) ?? new Dictionary<string, object>();
-            e["tuy"] = Json.Num(e, "tuy", 0) + fark;
+            e["tuy"] = Json.Num(e, "tuy", 0) + fark; if (gor > 0) e["satin"] = Json.Num(e, "satin", 0) + gor;
             return new[] { Json.Write(e), y.Yaz() };
         }
 

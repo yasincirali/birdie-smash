@@ -164,7 +164,7 @@ namespace BirdieSmash.Core
         public static bool Al(Gear g, string kat, string id, string secili)
         {
             if (!AlOlur(g, kat, id, secili)) return false; var o = Bul(kat, id);
-            g.eko.tuy -= o.fiyat; if (o.fiyat > 0) g.eko.acik.Add(kat + ":" + id); g.EkoYaz(); return true;
+            g.eko.Harca(o.fiyat); if (o.fiyat > 0) g.eko.acik.Add(kat + ":" + id); g.EkoYaz(); return true;
         }
         // Kayıttaki seçim: bilinmeyen kimlik varsayılana düşer; bilinen kimlik sahip sayılır (fiyat/seviye sonradan değişse de).
         public static string Koru(Gear g, string kat, string id)

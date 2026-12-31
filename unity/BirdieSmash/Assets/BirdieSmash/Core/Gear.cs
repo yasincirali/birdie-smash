@@ -63,6 +63,13 @@ namespace BirdieSmash.Core
     public class Ekonomi
     {
         public int tuy, xp; public string gun = ""; public bool esit;
+        // 2026-12-31 satın alınan Tüy güç almaz (üç oyunun manifestosu, yasin: "satın alma hissi olumlu değişmeli"): paketten gelip
+        // henüz harcanmamış Tüy. tuy'un içindedir, oyuncu tek bakiye görür. Görünüm alırken önce bu harcanır (Harca), ekipman
+        // modeli ve yuva kademesi yalnız GucTuy'e bakar (Tennis Core/Paket.cs ile aynı kural). Alan yoksa 0: bu sürümden önce
+        // alınmış Tüy ve onunla yapılmış yükseltmeler olduğu gibi kalır.
+        public int satin;
+        public int GucTuy { get { return Math.Max(0, tuy - Math.Max(0, satin)); } }
+        public void Harca(int f) { tuy -= f; satin = Math.Max(0, satin - f); }   // yalnız görünüm
         // 2026-10-26 ekipman v2 (Ek A.6): Tüy ile alınmış ya da v1'den taşınmış modeller, "yuva:id" (raket ve bileklikte
         // ikisi de "agir" kimliğini taşıdığı için yuva önekli). Fiyatı 0 olan model seviye gelince listeye girmeden açıktır.
         public readonly HashSet<string> acik = new HashSet<string>();
@@ -195,7 +202,7 @@ namespace BirdieSmash.Core
             var e = Json.Obj(Json.Parse(es));
             if (e != null)
             {
-                eko.tuy = (int)Json.Num(e, "tuy", 0); eko.xp = (int)Json.Num(e, "xp", 0); eko.gun = Json.Str(e, "gun", ""); eko.esit = Json.Bool(e, "esit", false);
+                eko.tuy = (int)Json.Num(e, "tuy", 0); eko.satin = Math.Max(0, Math.Min(eko.tuy, (int)Json.Num(e, "satin", 0))); eko.xp = (int)Json.Num(e, "xp", 0); eko.gun = Json.Str(e, "gun", ""); eko.esit = Json.Bool(e, "esit", false);
                 var sv = Json.Obj(e.ContainsKey("sv") ? e["sv"] : null);
                 foreach (var y in YUVA) eko.sv[y.k] = (int)Json.Num(sv, y.k, 1);
                 var al = e.ContainsKey("acik") ? e["acik"] as List<object> : null; if (al != null) foreach (var x in al) if (x is string) eko.acik.Add((string)x);
@@ -230,7 +237,9 @@ namespace BirdieSmash.Core
         {
             var sv = new Dictionary<string, object>(); foreach (var kv in eko.sv) sv[kv.Key] = (double)kv.Value;
             var al = new List<object>(); foreach (var x in eko.acik) al.Add(x); al.Sort((p, q) => string.CompareOrdinal((string)p, (string)q));
-            kayit.Set("tuytop_ekonomi", Json.Write(new Dictionary<string, object> { { "tuy", (double)eko.tuy }, { "xp", (double)eko.xp }, { "sv", sv }, { "gun", eko.gun }, { "esit", eko.esit }, { "acik", al } }));
+            var o = new Dictionary<string, object> { { "tuy", (double)eko.tuy }, { "xp", (double)eko.xp }, { "sv", sv }, { "gun", eko.gun }, { "esit", eko.esit }, { "acik", al } };
+            if (eko.satin > 0) o["satin"] = (double)eko.satin;   // yalnız varsa: paket almamış oyuncunun kaydı eski biçimde kalır
+            kayit.Set("tuytop_ekonomi", Json.Write(o));
         }
 
         // ---- model açılışı ve Tüy ile alma (tasarım §4.3: seviye gelince açılır, 300–1.200 Tüy ile alınır) ----
@@ -247,7 +256,7 @@ namespace BirdieSmash.Core
             if (Sahip(yuva, id)) return ModelDurum.Acik;
             return Seviye() >= GEAR[yuva][id].sv ? ModelDurum.Alinir : ModelDurum.Kilitli;
         }
-        public bool AlOlur(string yuva, string id) { return Durum(yuva, id) == ModelDurum.Alinir && eko.tuy >= GEAR[yuva][id].fiyat; }
+        public bool AlOlur(string yuva, string id) { return Durum(yuva, id) == ModelDurum.Alinir && eko.GucTuy >= GEAR[yuva][id].fiyat; }
         public bool Al(string yuva, string id)
         {
             if (!AlOlur(yuva, id)) return false; eko.tuy -= GEAR[yuva][id].fiyat; eko.acik.Add(yuva + ":" + id); EkoYaz(); return true;
@@ -379,7 +388,7 @@ namespace BirdieSmash.Core
         public bool YukseltOlur(string k, out int fiyat, out int kapi)
         {
             int sv = eko.sv[k]; fiyat = 0; kapi = 0; if (sv >= 10) return false;
-            fiyat = YUK_FIYAT[sv - 1]; kapi = YUK_SV[sv - 1]; return eko.tuy >= fiyat && Seviye() >= kapi;
+            fiyat = YUK_FIYAT[sv - 1]; kapi = YUK_SV[sv - 1]; return eko.GucTuy >= fiyat && Seviye() >= kapi;
         }
         public bool Yukselt(string k)
         {

@@ -17,6 +17,8 @@ namespace BirdieSmash.Game
         // Sıralama anahtarı: sabit yazı uzunluğu × 100 − yer tutucu sayısı (büyük olan önce).
         static long KalipSira(string k) { int yt = Regex.Matches(k, @"\{\d+\}").Count; int sabit = Regex.Replace(k, @"\{\d+\}", "").Length; return sabit * 100L - yt; }
         static readonly Dictionary<string, string> UNITY_EK = new Dictionary<string, string> {
+            // 2026-12-31 paketten gelen Tüy yalnız görünüm içindir (Core/Gear Ekonomi.satin)
+            {"{0} kazanılmış Tüy gerekli","{0} earned Feathers needed"},{"Paketten gelen {0} Tüy'ün ekipmanda geçmez.","{0} of your Feathers came from a pack and can't buy gear."},{"Paketten gelen Tüy yalnız görünüm içindir. Ekipmanı oynayarak kazandığın Tüy'le alırsın.","Feathers from packs are for looks only. You get gear with Feathers you earn by playing."},
             // 2026-12-26 vuruş rehberi, dersler ve Nasıl oynanır (Core/Rehber, Core/Ders, Game/HudDers, Game/UI/RehberEkran)
             {"Ralliyi sen başlatırsın","You start the rally"},{"Top başının üstünde","Shuttle above your head"},{"Filenin dibinde kısa oyun","Short play right at the net"},{"Savunma ve hız","Defense and speed"},
             {"Smaç ve düz toplar","Smashes and flat shuttles"},{"Raketin öbür yanına gelen top","Shuttles to your other side"},{"Rakibi ters yöne gönder","Send your opponent the wrong way"},{"Yukarı doğru yavaş it.","Push up slowly."},
