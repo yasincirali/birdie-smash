@@ -52,16 +52,17 @@ namespace BirdieSmash.Game
         void AkisTaban(Athlete o, float dt)
         {
             if (hakem || model == null || kHip == null) return; if (akisJ == null || akisJ[0] != kHip) AkisKur();
-            if (dt > .1f) { akisTaban.Sifirla(); akisSon.Sifirla(); } if (dt <= 0) return;
+            if (dt > .1f || o.sw >= 1 && ServisKlibi(cur)) { akisTaban.Sifirla(); akisSon.Sifirla(); } if (dt <= 0) return;   // servisin temas karesi: poz çözümün kendisi (takılan karede de raket topta)
             bool salinim = o.sw > .3f || o.sw <= 0 && o.prepT < .1f;   // salınımda ve takipte gövde ile kollar klibin kendi hızında: vuruş yumuşamaz
             for (int i = 0; i < akisJ.Length; i++) { akisTaban.Kalan[i] = 1; akisTaban.Tut[i] = i >= akisUst ? smE == 0 : i == 0 || !salinim; }   // basan ayak klipteki yerinde kalır
             akisTaban.Uygula(akisJ, yaw.rotation, dt);
         }
-        // Bütün düzeltmelerden sonra: açılıp kapanan katmanın farkı. Temasa .1 sn kala ve takibin başında gövde ile raket kolu çözümün kendisidir.
+        // Bütün düzeltmelerden sonra: açılıp kapanan katmanın farkı. Temasa .1 sn kala, takibin başında ve servis salınımında gövde ile raket kolu çözümün
+        // kendisidir (hareketi azaltta hızlı salınımı düzeltirken kolu omzun içinden geçiriyordu).
         void AkisSon(Athlete o, float dt)
         {
             if (hakem || akisJ == null || dt <= 0) return;
-            float w = o.sw > 0 ? Mathf.Clamp01((.6f - o.sw) / .25f) : o.svAnim != null ? Mathf.Clamp01((o.svAnim.d - o.svAnim.t - .02f) / .1f) : float.IsNaN(o.prepT) ? 1 : Mathf.Clamp01((o.prepT - .02f) / .1f);
+            float w = o.sw > 0 ? Mathf.Clamp01((.6f - o.sw) / .25f) : o.svAnim != null ? Mathf.Clamp01(1 - o.svAnim.t / .08f) : float.IsNaN(o.prepT) ? 1 : Mathf.Clamp01((o.prepT - .02f) / .1f);
             for (int i = 0; i < akisJ.Length; i++) { float k = i >= akisUst ? 0 : i >= akisAlt && i < akisAlt + 3 ? 1 : w; akisSon.Kalan[i] = k; akisSon.Tut[i] = k > .99f; }   // bacaklar burada yumuşatılmaz: basan ayağı kilit (AyakKilit) yerinde tutar
             akisSon.Uygula(akisJ, yaw.rotation, dt); if (akisSon.Suruyor) BilekAnatomi();   // ara karede de bilek insan sınırında
         }

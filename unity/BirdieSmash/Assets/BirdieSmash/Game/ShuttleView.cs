@@ -227,7 +227,7 @@ namespace BirdieSmash.Game
             if (flip && last != null) wv = (s.spin > 0 ? s.spinYon : Random.value < .5f ? -1 : 1) * (takla ? 22 : 14);
             if (last != s) { trailPts.Clear(); trailT.Clear(); }
             last = s; lvx = s.vx; lvy = s.vy; lvz = s.vz;
-            var tgt = new Vector3(s.vx, s.vz, -s.vy) / sp;   // mantar yönü (dünya)
+            float gx, gy, gz; s.GorHiz(out gx, out gy, out gz); var tgt = new Vector3(gx, gz, -gy).normalized; s.Gor(out gx, out gy, out gz);   // mantar yönü (dünya); g*: görünen yer (serviste raketten çıkar, Core/ServisPlan)
             float k = reduce ? 1 : 1 - Mathf.Exp(-dt / .02f); d = (d + (tgt - d) * k).normalized; if (d.sqrMagnitude < .5f) d = tgt;
             wv += (-wob * 260 - wv * (takla ? 9 : 18)) * dt; wob += wv * dt; if (reduce) wob = 0;
             // Spin file taklası: tüy kendi ekseninde fırça yönünde hızlı döner (gerçekte ~120 tur/sn; ekranda en çok 60 rad/s ki
@@ -254,7 +254,7 @@ namespace BirdieSmash.Game
             }
             var rot = Quaternion.LookRotation(dd, up) * Quaternion.Euler(0, 0, phi * Mathf.Rad2Deg);
             // Mantar merkezi yerden Rc'den aşağı inmez (eskiden Rc*.6: top yere gömülüyordu).
-            var pos = Kit.W(s.x, s.y, Mathf.Max(Rc, s.z));
+            var pos = Kit.W(gx, gy, Mathf.Max(Rc, gz));
             if (s.dead)
             {
                 // Yere iniş (2026-10-26, "top yerde gerçek gibi"): gerçek top mantarı üstüne düşer, küçük bir sekme yapar,
@@ -322,9 +322,9 @@ namespace BirdieSmash.Game
             // --- gölge + yükseklik çizgisi ---
             // Yerdeki top (s.dead): gölge küçük temas lekesine iner. Eskiden uçuştaki boyutta (0,43 m) kalıyordu; yatan
             // topun yanında koyu bir disk "top gitti, gölge kaldı" gibi okunuyordu (yasin 13 Kas).
-            float zz = Mathf.Max(0, s.z); shadow.gameObject.SetActive(true); shadow.position = Kit.W(s.x, s.y, .005f);
+            float zz = Mathf.Max(0, gz); shadow.gameObject.SetActive(true); shadow.position = Kit.W(gx, gy, .005f);
             float sh = 5f / 28 * (s.dead ? .55f : 1 + zz * .3f); shadow.localScale = new Vector3(sh * 2.4f, sh * 2.4f, 1); shadowM.color = new Color(0, 0, 0, .4f / (1 + zz * .35f) * 1.4f);
-            hLine.enabled = zz > .25f; if (hLine.enabled) { hLine.positionCount = 2; hLine.SetPosition(0, Kit.W(s.x, s.y, 0)); hLine.SetPosition(1, pos); }
+            hLine.enabled = zz > .25f; if (hLine.enabled) { hLine.positionCount = 2; hLine.SetPosition(0, Kit.W(gx, gy, 0)); hLine.SetPosition(1, pos); }
             // --- yer çizgisi: rakip topu, file bu yanında, inişe 1,1 sn'den az ---
             float remL = s.landPred != null && s.from == "op" ? s.landPred.t - s.t : 9;
             gLine.enabled = !s.dead && s.from == "op" && s.y > Court.NET - 1 && remL < 1.1f;
