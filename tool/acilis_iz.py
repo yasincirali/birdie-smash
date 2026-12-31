@@ -10,7 +10,7 @@ d('GameRoot.cs','        void Awake()\n','        void Awake() { AcilisIz.Not("A
 d('PlayerView.cs','public void Show(Athlete o, Match M, float dt) {','public void Show(Athlete o, Match M, float dt) { AcilisIz.Bas(2); Show0(o, M, dt); AcilisIz.Bit(2); }\n        void Show0(Athlete o, Match M, float dt) {')
 d('Hud.cs','        void Update()\n','        void Update() { AcilisIz.Bas(3); Update0(); AcilisIz.Bit(3); }\n        void Update0()\n')
 d('Vitrin.cs','        void Update()\n','        void Update() { AcilisIz.Bas(4); Update0(); AcilisIz.Bit(4); }\n        void Update0()\n')
-d('EkranTuru.cs','            if (kip == "kordaj") {','            if (kip == "acilis") { for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null; AcilisIz.Not("perde acildi"); for (int i = 0; i < 12; i++) yield return null; File.WriteAllText(Path.Combine(dir, "acilis.csv"), AcilisIz.Yaz()); Application.Quit(0); yield break; }\n            if (kip == "kordaj") {')
+d('EkranTuru.cs','            if (kip == "kordaj") {','            if (kip == "acilis") { for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null; AcilisIz.Not("perde acildi"); for (int i = 0; i < 12; i++) yield return null; File.WriteAllText(Path.Combine(dir, "acilis.csv"), AcilisIz.Yaz()); yield return AcilisDene(); Application.Quit(0); yield break; }\n            if (kip == "kordaj") {')
 open(S+'AcilisIz.cs','w').write('''using UnityEngine; using System.Collections; using System.Collections.Generic; using System.Text; using Unity.Profiling;
 namespace BirdieSmash.Game
 {
@@ -34,6 +34,36 @@ namespace BirdieSmash.Game
         public static string Yaz() { return not.ToString() + sb.ToString(); }
         public static void Gec() { geç = Ms; }
     }
-    [DefaultExecutionOrder(32000)] public class AcilisIzSon : MonoBehaviour { void LateUpdate() { AcilisIz.Gec(); } }
+    [DefaultExecutionOrder(32000)] public class AcilisIzSon : MonoBehaviour { public static Camera zor; void LateUpdate() { if (zor != null) zor.cullingMask = ~0; AcilisIz.Gec(); } }
 }
 ''')
+
+open(S+'EkranTuruAcilisDene.cs','w').write("""using UnityEngine; using System.IO; using System.Text; using System.Reflection; using System.Collections; using System.Collections.Generic; using BirdieSmash.Core;
+namespace BirdieSmash.Game
+{
+    public partial class EkranTuru
+    {
+        StringBuilder ad = new StringBuilder(); Component AdAl(string n) { return (Component)typeof(GameRoot).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(root); }
+        IEnumerator AdOlc(string ad0) { yield return null; yield return null; float t = Time.realtimeSinceStartup; for (int i = 0; i < 3; i++) yield return null; ad.AppendLine(ad0 + ";" + ((Time.realtimeSinceStartup - t) * 1000 / 3).ToString("0")); File.WriteAllText(Path.Combine(dir, "dene.csv"), ad.ToString()); }
+        IEnumerator AdGizle(string isim, System.Func<Renderer, bool> f, params string[] kim)
+        {
+            var l = new List<Renderer>(); foreach (var k in kim) { var c = AdAl(k); if (c != null) foreach (var r in c.GetComponentsInChildren<Renderer>(true)) if (r.enabled && (f == null || f(r))) { r.enabled = false; l.Add(r); } }
+            yield return AdOlc(isim + "(" + l.Count + ")"); foreach (var r in l) if (r != null) r.enabled = true;
+        }
+        void AdDok(string on)
+        {
+            foreach (var k in new[] { "me", "op", "shuttle", "hk1", "hk2" }) { var c = AdAl(k); if (c == null) continue; ad.AppendLine("# " + on + " " + k + " yer " + c.transform.position.ToString("F2")); foreach (var r in c.GetComponentsInChildren<Renderer>(true)) { var m = r is SkinnedMeshRenderer ? ((SkinnedMeshRenderer)r).sharedMesh : r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null; long u = 0; if (m != null) for (int i = 0; i < m.subMeshCount; i++) u += m.GetIndexCount(i) / 3; if (r.gameObject.activeInHierarchy && r.enabled) ad.AppendLine("  " + r.name + ";gor " + (r.isVisible ? 1 : 0) + ";ucgen " + u + ";orta " + r.bounds.center.ToString("F2") + ";boy " + r.bounds.size.ToString("F2") + ";" + (r.sharedMaterial != null ? r.sharedMaterial.shader.name + "/" + r.sharedMaterial.renderQueue : "-")); } }
+            var cam = root.cam; ad.AppendLine("# " + on + " kamera " + cam.transform.position.ToString("F2") + " " + cam.transform.eulerAngles.ToString("F1")); var rt = new RenderTexture(390, 845, 24); var h = cam.targetTexture; int ms = cam.cullingMask; cam.cullingMask = ~0; cam.targetTexture = rt; cam.Render(); cam.targetTexture = h; cam.cullingMask = ms; var e = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(390, 845, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 390, 845), 0, 0); t.Apply(); RenderTexture.active = e; File.WriteAllBytes(Path.Combine(dir, on + ".png"), t.EncodeToPNG()); Destroy(rt);
+        }
+        IEnumerator AcilisDene()
+        {
+            AcilisIzSon.zor = root.cam; yield return AdOlc("menu hepsi"); AdDok("menu"); yield return AdGizle("menu ben gizli", null, "me"); yield return AdGizle("menu ben raket gizli", r => r.name.Contains("raket") || r.name.Contains("tel") || r.name.Contains("sap"), "me"); yield return AdGizle("menu rakip gizli", null, "op"); yield return AdGizle("menu top gizli", null, "shuttle"); yield return AdGizle("menu hakem gizli", null, "hk1", "hk2"); yield return AdGizle("menu figurler gizli", null, "me", "op", "hk1", "hk2", "shuttle"); yield return AdOlc("menu hepsi 2"); AcilisIzSon.zor = null;
+            root.StartMatch(false, false, false); botAcik = false; for (int i = 0; i < 80; i++) yield return null; var M = root.match; ad.AppendLine("# mac servis " + M.server + " s " + (M.s != null) + " klip " + M.me.svClip); yield return AdOlc("servis bekle"); AdDok("servis"); yield return AdGizle("servis ben gizli", null, "me"); yield return AdGizle("servis ben raket gizli", r => r.name.Contains("raket") || r.name.Contains("tel") || r.name.Contains("sap"), "me"); yield return AdGizle("servis rakip gizli", null, "op"); yield return AdGizle("servis top gizli", null, "shuttle"); yield return AdOlc("servis bekle 2");
+            File.WriteAllText(Path.Combine(dir, "dene.csv"), ad.ToString());
+        }
+    }
+}
+""")
+if len(sys.argv)>2 and sys.argv[2]=='duz':
+    d('Hud.cs','        public bool PerdeKapali {','        public static bool Duz = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-bsduz") >= 0; int acilisCizim; public bool AcilisOrtuk { get { return Duz && perdeAcilis && perdeEvre == 2 && ++acilisCizim > 4; } }\n        public bool PerdeKapali {')
+    d('UI/UiKok.cs','SahneCiz(pv || o > 0, true);','SahneCiz((pv || o > 0) && !(hud != null && hud.AcilisOrtuk), true);')
