@@ -28,7 +28,7 @@ namespace BirdieSmash.Game
             new VsDeneme { ad = "rakip_alcak", kim = "op", besle = "drop", tx = 1.2f, ty = 1.4f, v = 1.1f },
             new VsDeneme { ad = "rakip_sol_arka", kim = "op", besle = "clear", by = 2.6f, tx = -1.9f, ty = 6.1f, v = .8f },
             new VsDeneme { ad = "servis_sag_kisa", servis = "kisa", cift = 0, kare = 76 }, new VsDeneme { ad = "servis_sol_kisa", servis = "kisa", cift = 1, kare = 76 },
-            new VsDeneme { ad = "servis_sag_yuksek", servis = "yuksek", cift = 0, kare = 84 }, new VsDeneme { ad = "servis_sol_yuksek", servis = "yuksek", cift = 1, kare = 84 },
+            new VsDeneme { ad = "servis_sag_yuksek", servis = "yuksek", cift = 0, kare = 84 }, new VsDeneme { ad = "servis_sol_yuksek", servis = "yuksek", cift = 1, kare = 84 }, new VsDeneme { ad = "servis_sag_flick", servis = "flick", cift = 0, kare = 80 },
             new VsDeneme { ad = "rakip_servis_sag", kim = "op", servis = "kisa", cift = 0, kare = 96 }, new VsDeneme { ad = "rakip_servis_sol", kim = "op", servis = "yuksek", cift = 1, kare = 110 } };
         static readonly string[] VS_SOL = { "govdeye_drive", "sola_drive", "sol_arka", "servis_sag_kisa", "servis_sol_yuksek", "rakip_govdeye" }, VS_BOY = { "govdeye_drive", "servis_sag_kisa", "servis_sol_kisa", "rakip_servis_sag" };
         // Smaç adımları (2026-12-29, yasin: "backcourt ve normal smaçlarda garip bir adımlama mı yapıyor"): yaklaşma, kalkış, vuruş ve iniş tam yandan.
@@ -75,6 +75,32 @@ namespace BirdieSmash.Game
             }
             Guvenli.test = false; vsBoy = false; Ayar.solak = s0; GameRoot.TurTohum = 0; yield return Boyut(390, 845);
         }
+        // Deneme (31 Aralık): servisler öbür bedenlerde, iki açıdan video; sonra dört boyda bekleyiş, yol ve vuruş anı.
+        bool vsAn, vsOnden;
+        static readonly string[] VS_BEDEN = { "oyuncak", "tuycuk", "panda", "hamambocegi", "robot" }, VS_BEDEN_AD = { "servis_sag_kisa", "servis_sag_flick", "servis_sag_yuksek", "servis_sol_yuksek" }, VS_4BOY = { "320x568", "393x852", "440x956", "1024x1366" };
+        IEnumerator VsBedenler()
+        {
+            yield return Cek("00_ilk_kare"); bool s0 = Ayar.solak; Ayar.solak = false; string m0 = Ayar.model; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; Ayar.target = 21; GameRoot.TurTohum = 4242; Rakipler.Tohum = 77; Ayar.saha = "salon"; root.SahaDegisti(); yield return Boyut(780, 1690); vsOnden = true;
+            foreach (var m in VS_BEDEN)
+            {
+                if (!Ayar.ModelVar(m)) { rap.AppendLine("beden yok " + m); continue; }
+                root.AnaMenu(); yield return Bekle(5); Ayar.model = m; root.GorunumDegisti(); yield return VsMac(); vsOn = "b_" + m + "_";
+                foreach (var d in VS) if (System.Array.IndexOf(VS_BEDEN_AD, d.ad) >= 0) { yield return VsVurus(d); VsYaz(); }
+            }
+            vsOnden = false; vsBoy = vsAn = true; Guvenli.test = true; Guvenli.sol = Guvenli.sag = 0;
+            for (int i = 0; i < RB_AD.Length; i++)
+            {
+                bool dort = System.Array.IndexOf(VS_4BOY, RB_AD[i]) >= 0; var wh = RB_AD[i].Split('x'); Guvenli.ust = RB_UST[i]; Guvenli.alt = RB_ALT[i]; root.AnaMenu(); yield return Bekle(5); yield return Boyut(int.Parse(wh[0]), int.Parse(wh[1]));
+                foreach (var m in VS_BEDEN)
+                {
+                    if (!Ayar.ModelVar(m) || !dort && m != "oyuncak") continue;
+                    root.AnaMenu(); yield return Bekle(5); Ayar.model = m; root.GorunumDegisti(); yield return VsMac(); vsOn = "an_" + RB_AD[i] + "_" + m + "_";
+                    foreach (var d in VS) if (System.Array.IndexOf(VS_BEDEN_AD, d.ad) >= 0) yield return VsVurus(d);
+                    VsYaz();
+                }
+            }
+            vsBoy = vsAn = false; Guvenli.test = false; vsOn = ""; root.AnaMenu(); yield return Bekle(5); Ayar.model = m0; Ayar.solak = s0; GameRoot.TurTohum = 0; root.GorunumDegisti(); yield return Boyut(390, 845);
+        }
         void VsYaz() { Time.captureDeltaTime = 0; SabitDt = HudDt = 0; File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
         IEnumerator VsMac() { root.StartMatch(false, false, false); root.GirisAtla(); botAcik = false; QualitySettings.antiAliasing = 0; root.cam.allowMSAA = false; yield return Bekle(40); }
 
@@ -117,14 +143,15 @@ namespace BirdieSmash.Game
                 if (d.kal && !vurdu) M.me.manualT = 1;
                 if (ben && !vurdu)
                 {
-                    if (d.servis != null) { if (n >= 24) vurdu = M.SwipeServe(0, d.servis == "kisa" ? -60 : -200, d.servis == "kisa" ? .6f : 1.8f); }
+                    if (d.servis != null) { if (n >= 24) vurdu = M.SwipeServe(0, d.servis == "yuksek" ? -200 : -60, d.servis == "kisa" ? .6f : 1.8f); }
                     else if (M.s == top && M.icpt != null && top.t >= M.icpt.t + d.gec - .004f) { vurdu = M.SwipeShot(d.sw); if (!vurdu && top.t > M.icpt.t + d.gec + .3f) { rap.AppendLine(vsOn + d.ad + ": vuruş kabul edilmedi · z " + top.z.ToString("F2")); break; } }
                 }
                 if (o.tmN != tm0 && sonra++ == 0) rap.AppendLine(vsOn + d.ad + ": " + (M.s != null ? M.s.vurus : "-") + " · klip " + o.clip + " · el " + o.hand + " · yan " + ((o.tmX - o.x) * yan).ToString("F2") + " · ön " + ((o.y - o.tmY) * yon).ToString("F2") + " · z " + o.tmZ.ToString("F2") + " · gövde " + o.donus.ToString("F0"));
                 yield return null; if (top != null && M.s == top && top.t < basla) continue;
                 yield return new WaitForEndOfFrame();
+                if (vsAn) { bool son = sonra >= 1; if (n == 20 || n == 34 || son) VsKare(vsOn + d.ad + (son ? "_3vurus" : n == 20 ? "_1bekle" : "_2yol") + ".jpg", null); if (son) break; n++; continue; }
                 if (vsBoy) { if (d.servis != null ? n == 20 : sonra == 1) { VsKare(vsOn + d.ad + ".jpg", null); break; } n++; continue; }
-                string no = "_" + n.ToString("000") + ".jpg"; VsKare("ak_" + vsOn + d.ad + no, null); VsKare("ak_" + vsOn + d.ad + "_yakin" + no, o, d.aci); n++;
+                string no = "_" + n.ToString("000") + ".jpg"; VsKare("ak_" + vsOn + d.ad + no, null); VsKare("ak_" + vsOn + d.ad + "_yakin" + no, o, d.aci); if (vsOnden) VsKare("ak_" + vsOn + d.ad + "_onden" + no, o, 150); n++;
             }
             rap.AppendLine(vsOn + d.ad + " · " + n + " kare · " + (Time.realtimeSinceStartup - t0).ToString("F0") + " sn");
             if (vsBoy) Time.captureDeltaTime = 0;
