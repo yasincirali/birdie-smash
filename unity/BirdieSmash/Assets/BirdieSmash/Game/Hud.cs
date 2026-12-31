@@ -236,6 +236,11 @@ namespace BirdieSmash.Game
         // hazırken dokunuş beklemeyi kısaltır.
         public void Acilis() { perdeEvre = 2; perdeT = 0; hazirT = -1; acilisIyi = 0; perdeIs = null; perdeMin = .6f; perdeAtla = false; perdeAcilis = true; acilisBek = 0; perdeAci = 0; acilisSpin = 0; acilisT0 = Time.realtimeSinceStartup; acilisAcT = acilisSonT = -1; if (root != null && root.fx != null) root.fx.Isit(); }
         public bool PerdeKapali { get { return perdeEvre == 1 || perdeEvre == 2; } }
+        // Açılış perdesi kapalıyken (disk bütün ekranı örter, iOS'ta üstünde yerel perde de var) arkadaki maç sahnesi ilk ACILIS_CIZIM karede çizilir:
+        // gölgelendiriciler ve dokular yüklensin, perde açılırken takılma olmasın. Sonraki karelerde sesler ve harfler hazırlanır, sahneyi kimse görmez.
+        // Eskiden her karede çiziliyordu (2026-12-31 bulut ölçümü: açılışın yaklaşık yarısı). Perde açılmaya başlayınca sahne yine çizilir.
+        const int ACILIS_CIZIM = 4; int acilisCizim;
+        public bool SahneOrtuk() { return perdeAcilis && perdeEvre == 2 && perdeSabit < 0 && ++acilisCizim > ACILIS_CIZIM; }   // karede bir kez (UiKok.Update)
         // UI Toolkit menüsü için (UiKok): perde var mı, ne kadar örtüyor (0..1; menü 1 − örtü opaklıkla solar), dokunuşla
         // beklemeyi kısalt. Perdenin çizimiyle aynı eğriler.
         public bool PerdeVar { get { return perdeEvre > 0; } }
