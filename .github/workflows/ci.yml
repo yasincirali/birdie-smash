@@ -46,3 +46,6 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: bash tool/unity_test/derleme/derle.sh
+      # 2026-12-31: serviste raketin yüzü, topun teldeki yeri, ayaklar, kural yüksekliği, kolların gövdeden geçmemesi (docs/servis.md)
+      - name: Servis kapısı
+        run: python3 -c 'import numpy' || python3 -m pip install -q --break-system-packages numpy; bash tool/unity_test/servis/servis_olc.sh kisa

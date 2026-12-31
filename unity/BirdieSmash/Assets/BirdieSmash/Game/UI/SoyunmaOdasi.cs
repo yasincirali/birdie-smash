@@ -817,7 +817,7 @@ namespace BirdieSmash.Game
             else if (du == ModelDurum.Alinir)
             {
                 if (gr.AlOlur(Y.m, id)) kart.Add(Sesli(Dugme(L.T("Al · {0}", m.fiyat + " " + L.T("Tüy")), () => { if (gr.Al(Y.m, id)) { root.sfx.Yukselt(); Yerel.Hap("flow"); ModelSec(Y, id, true); } }, "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16), SES_AL));
-                else kart.Add(HedefDugme(Y.m, id, m.fiyat - gr.eko.tuy, L.T("{0} Tüy · {1} eksik", m.fiyat, m.fiyat - gr.eko.tuy), Degisti));   // 2026-11-02 hedef eşya
+                else kart.Add(HedefDugme(Y.m, id, m.fiyat - gr.eko.GucTuy, gr.eko.satin > 0 ? GucEksik(m.fiyat - gr.eko.GucTuy) : L.T("{0} Tüy · {1} eksik", m.fiyat, m.fiyat - gr.eko.GucTuy), Degisti));   // 2026-11-02 hedef eşya
             }
             // 2026-11-30 inceleme (fikir 12:06 #4, §7.3): kilitli kartın dibindeki "Sv N gerekli" pasif kutusu kalktı; başlıktaki kilit +
             // "Sv N · K seviye kaldı" aynı bilgiyi veriyor (erişim etiketi durum'la söyler), kategori sayfası 3–4 ölü kutu kısaldı.
@@ -872,7 +872,7 @@ namespace BirdieSmash.Game
         void YuvaKur(VisualElement c, Yuva Y, int L_)
         {
             var gr = Ayar.gear; int sv = gr.eko.sv[Y.k]; bool tam = sv >= 10; int f = tam ? 0 : Gear.YUK_FIYAT[sv - 1], gk = tam ? 0 : Gear.YUK_SV[sv - 1];
-            bool kilit = !tam && L_ < gk, az = !tam && gr.eko.tuy < f;
+            bool kilit = !tam && L_ < gk, az = !tam && gr.eko.GucTuy < f;
             var kart = Kart("yuva"); c.Add(kart);
             var r = Satir("yuva-satir"); kart.Add(r);
             var sol = new VisualElement(); sol.AddToClassList("yuva-sol"); sol.pickingMode = PickingMode.Ignore; r.Add(sol);
@@ -885,7 +885,7 @@ namespace BirdieSmash.Game
                 // çubuk kayması). Bölme 1,25'ten 1'e iner (0,18 sn, yalnız scale: yerleşim yok); az-harekette sınıf hiç eklenmez.
                 if (i == sv - 1 && yukK == Y.k && !Ayar.reduce) { b.AddToClassList("bolme--yeni"); b.schedule.Execute(() => b.RemoveFromClassList("bolme--yeni")).StartingIn(33); }
             }
-            string ne = tam ? L.T("Tam") : kilit ? L.T("Sv {0} gerekli", gk) : az ? L.T("{0} Tüy daha gerekli", f - gr.eko.tuy) : L.T("Yükselt · {0}", f + " " + L.T("Tüy"));
+            string ne = tam ? L.T("Tam") : kilit ? L.T("Sv {0} gerekli", gk) : az ? GucEksik(f - gr.eko.GucTuy) : L.T("Yükselt · {0}", f + " " + L.T("Tüy"));
             VisualElement dg;
             if (tam || kilit || az) dg = Pasif(ne);   // kapı varsa nedeni yazar, düğme pasif ama okunur (§2.3)
             else dg = Dugme(ne, () =>
@@ -906,8 +906,12 @@ namespace BirdieSmash.Game
             }, "dugme--birincil", null, 15); if (!(tam || kilit || az)) dg.AddToClassList(SES_AL);
             dg.AddToClassList("yuva-dugme"); r.Add(dg); { var dy = dg.Q<Label>(null, "dugme-yazi"); if (dy != null) SozcukSigdir(dy); }   // 2026-12-22 (r506 büyük: "Upgrad/e · 50 Feathe/rs")
             Erisim.Etiket(kart, L.T(Y.ad) + ", " + sv + "/10", "metin");
+            if (gr.eko.satin > 0 && !tam) { var pn = Yazi(L.T("Paketten gelen {0} Tüy'ün ekipmanda geçmez.", Sayi(gr.eko.satin)), 12, "soluk"); pn.style.whiteSpace = WhiteSpace.Normal; pn.style.marginTop = 8; kart.Add(pn); }
             if (!tam) Onizle(kart, Y.k);
         }
+        // 2026-12-31: cüzdanında paketten gelen Tüy olan oyuncu üstte 4.000 görüp "300 Tüy daha gerekli" okuyunca hata sanır; hangi
+        // Tüy'ün gerektiği yazılır. Paket almamış oyuncu eski cümleyi görür.
+        string GucEksik(int eksik) { return Ayar.gear.eko.satin > 0 ? L.T("{0} kazanılmış Tüy gerekli", eksik) : L.T("{0} Tüy daha gerekli", eksik); }
 
         // Yükseltme önizlemesi (HTML yukOnizle): çubuk 1. seviyeden 10. seviyeye; gri = şimdi, yeşil uç = yükseltince.
         void Onizle(VisualElement kart, string k)

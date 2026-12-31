@@ -88,6 +88,10 @@ namespace BirdieSmash.Core
         // 2026-10-30 vuruş laboratuvarı (Core/Dril): vuruş noktası, çıkış hızı (m/s), uçuşun tepe yüksekliği (m) ve servis türü
         // (kisa / flick / yuksek; servis değilse null). Sonuç kartı ve görev koşulları bunları okur; uçuşu değiştirmez.
         public float hx, hy, hz, v0, zTepe; public string servisTur;
+        // Servisin görünen yeri (Core/ServisPlan): çizim temas anında raketteki yerden başlar, gT içinde fizik yoluna döner. Kurallar okumaz.
+        public float gx, gy, gz, gT;
+        public void Gor(out float X, out float Y, out float Z) { float d, k = dead ? 0 : ServisPlan.Pay(t, gT, out d); X = x + gx * k; Y = y + gy * k; Z = z + gz * k; }
+        public void GorHiz(out float X, out float Y, out float Z) { float d = 0; if (!dead) ServisPlan.Pay(t, gT, out d); X = vx + gx * d; Y = vy + gy * d; Z = vz + gz * d; }
         public float netK;
         public NetPass netPred;   // tahmin edilen file geçişi (canlı uçuş aynı karara varsın)
         public SimResult landPred;

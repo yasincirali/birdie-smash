@@ -236,6 +236,11 @@ namespace BirdieSmash.Game
         // hazırken dokunuş beklemeyi kısaltır.
         public void Acilis() { perdeEvre = 2; perdeT = 0; hazirT = -1; acilisIyi = 0; perdeIs = null; perdeMin = .6f; perdeAtla = false; perdeAcilis = true; acilisBek = 0; perdeAci = 0; acilisSpin = 0; acilisT0 = Time.realtimeSinceStartup; acilisAcT = acilisSonT = -1; if (root != null && root.fx != null) root.fx.Isit(); }
         public bool PerdeKapali { get { return perdeEvre == 1 || perdeEvre == 2; } }
+        // Açılış perdesi kapalıyken (disk bütün ekranı örter, iOS'ta üstünde yerel perde de var) arkadaki maç sahnesi ilk ACILIS_CIZIM karede çizilir:
+        // gölgelendiriciler ve dokular yüklensin, perde açılırken takılma olmasın. Sonraki karelerde sesler ve harfler hazırlanır, sahneyi kimse görmez.
+        // Eskiden her karede çiziliyordu (2026-12-31 bulut ölçümü: açılışın yarısından çoğu). Perde açılmaya başlayınca sahne yine çizilir.
+        const int ACILIS_CIZIM = 4; int acilisCizim;
+        public bool SahneOrtuk() { return perdeAcilis && perdeEvre == 2 && perdeSabit < 0 && ++acilisCizim > ACILIS_CIZIM; }   // karede bir kez (UiKok.Update)
         // UI Toolkit menüsü için (UiKok): perde var mı, ne kadar örtüyor (0..1; menü 1 − örtü opaklıkla solar), dokunuşla
         // beklemeyi kısalt. Perdenin çizimiyle aynı eğriler.
         public bool PerdeVar { get { return perdeEvre > 0; } }
@@ -2236,7 +2241,7 @@ namespace BirdieSmash.Game
             // göstermeyi sürdürür). Seviye atlandıysa asıl haber odur, hedef yazılmaz.
             onbHedefli = !lv && root.bittiHedef != null; if (onbHedefli) onbAlt = root.bittiHedef + (bsY != null ? "\n" + bsY : "") + (ek != null ? "\n" + ek : "");
             onbHSol = null;
-            if (root.hedef.gecerli) { var hd0 = root.hedef; onbHSol = L.T("Hedef: {0}", L.T(hd0.ad)); int hm = Hedef.MacTahmini(Hedef.Kalan(hd0.fiyat, Ayar.gear.eko.tuy), PlayerPrefs.GetString(Hedef.SON_ANAHTAR, "")); if (hm > 0) onbHSol += " · " + L.T("≈ {0} maç", hm); onbHSag = L.T("{0} Tüy kaldı", 99999); }   // 2026-11-07 GD6
+            if (root.hedef.gecerli) { var hd0 = root.hedef; onbHSol = L.T("Hedef: {0}", L.T(hd0.ad)); int hm = Hedef.MacTahmini(Hedef.Kalan(hd0.fiyat, Hedef.Cuzdan(Ayar.gear, hd0.model)), PlayerPrefs.GetString(Hedef.SON_ANAHTAR, "")); if (hm > 0) onbHSol += " · " + L.T("≈ {0} maç", hm); onbHSag = L.T("{0} Tüy kaldı", 99999); }   // 2026-11-07 GD6
             }
             if (!basarimCaldi && Event.current.type == EventType.Repaint && t > SahneSonT(od) + .1f) {   // 2026-12-13: sahnenin sonunda (eskiden t1 + 1, XP dolarken)
                 basarimCaldi = true; root.sfx.Gorev(); Yerel.Hap("ralli"); }
@@ -2294,7 +2299,8 @@ namespace BirdieSmash.Game
             }
             if (hd.gecerli)
             {
-                int hKalan = Hedef.Kalan(hd.fiyat, topN); float hOnce = Hedef.Oran(hd.fiyat, onceTuy), hSimdi = Hedef.Oran(hd.fiyat, topN);
+                int hP = Ayar.gear.eko.tuy - Hedef.Cuzdan(Ayar.gear, hd.model);   // 2026-12-31: ekipman hedefinde paketten gelen Tüy sayılmaz
+                int hKalan = Hedef.Kalan(hd.fiyat, topN - hP); float hOnce = Hedef.Oran(hd.fiyat, onceTuy - hP), hSimdi = Hedef.Oran(hd.fiyat, topN - hP);
                 if (hKalan != onbSagK || onbSag == null) { onbSagK = hKalan; onbSag = hKalan > 0 ? L.T("{0} Tüy kaldı", hKalan) : L.T("Hazır"); }   // yalnız sayı değişince
                 string sag = onbSag; float ty = yy + 8 * s;
                 Yaz(new Rect(x + p, ty, w - 2 * p - hSw - 8 * s, hTh), hSol, aHedefSol, A_YAZI, al);

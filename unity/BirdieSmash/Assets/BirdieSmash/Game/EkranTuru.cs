@@ -234,6 +234,7 @@ namespace BirdieSmash.Game
             if (kip == "ten") { yield return Cek("00_ilk_kare"); yield return TenTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 ten tonları, dört beden: Dolap ve kort (EkranTuruTen.cs)
             if (kip == "courtpop") { yield return Cek("00_ilk_kare"); yield return CourtPopTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22 Court Pop parçaları (EkranTuruCourtPop.cs)
             if (kip == "kart") { yield return Cek("00_ilk_kare"); yield return KartTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-27 online rakip kartı (EkranTuruKart.cs)
+            if (kip == "paket") { yield return Cek("00_ilk_kare"); yield return PaketTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }
             if (kip == "yuva") { yield return Cek("00_ilk_kare"); yield return YuvaTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-27 Dolap'ta seçili yuva, on üç boy (EkranTuruYuva.cs)
             if (kip == "harf") { yield return Cek("00_ilk_kare"); yield return HarfTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-28 yazı tipinde olmayan harfler (EkranTuruHarf.cs)
             if (kip == "dolapyazi") { yield return Cek("00_ilk_kare"); yield return DolapYaziTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-27 Dolap yazıları, on üç boy × dokuz dil (EkranTuruDolapYazi.cs)
@@ -1572,7 +1573,7 @@ namespace BirdieSmash.Game
                 Ayar.KOZ[Kozmetik.TIP] = tip; Ayar.KOZ[Kozmetik.SAC] = sac; Ayar.gear.ayakkabi = ayk;
                 root.StartMatch(false, false, false); botAcik = false; yield return Bekle(45);
                 yield return Yakin("model_mac_" + tip, root.match.me, true);
-                { var bv = Ben(); if (bv != null) rap.AppendLine("servis eli " + tip + " · klip " + bv.TaniKlip + " · inme " + bv.TaniServisIn.ToString("0.000") + " m"); }
+                { var bv = Ben(); if (bv != null) rap.AppendLine("servis eli " + tip + " · klip " + bv.TaniKlip + " · servis kolu " + bv.TaniServisKol.ToString("0.00")); }
                 var ka = Gear.GEAR["ayakkabi"][ayk];
                 VaryantSatir("maç tip=" + tip + " sac=" + sac + " ayk=" + ayk, Ben(), PlayerView.ModelYolu("oyuncak", tip), SacBekle(Kozmetik.Bul(Kozmetik.SAC, sac)), ka.varlik ?? ka.id, ref t);
             }

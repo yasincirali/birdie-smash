@@ -630,14 +630,15 @@ namespace BirdieSmash.Game
             // 2026-10-31 (K4): Dolap'ta satın alma düğmesi alttaki sabit çubukta (Kombin.cs DenemeCubukKur); kart bilgi ve geri
             // alma için. Atölye'nin taban bölümünde alt çubuk yok, düğme kartta kalır.
             string cta = L.T("{0} · {1} Tüy ile al", L.T(ad), fiyat);
+            bool guc = Hedef.ModelYuva(kat); int eksik = fiyat - Hedef.Cuzdan(Ayar.gear, guc); string eksikYazi = guc ? GucEksik(eksik) : L.T("{0} Tüy daha gerekli", eksik);
             if (gez.sekme == Sekme.Soyunma)
             {
                 if (du == ModelDurum.Kilitli) kart.Add(Yazi(L.T("Sv {0}'da açılır · seviye atladıkça", sv), 12, "ipucu"));
-                else if (!alOlur) kart.Add(Yazi(L.T("{0} Tüy daha gerekli", fiyat - Ayar.gear.eko.tuy), 12, "ipucu"));
+                else if (!alOlur) kart.Add(Yazi(eksikYazi, 12, "ipucu"));
             }
             else if (du == ModelDurum.Kilitli) kart.Add(Pasif(cta, L.T("Sv {0}'da açılır · seviye atladıkça", sv)));
             else if (alOlur) kart.Add(Sesli(Dugme(cta, () => KozAl(kat, id), "dugme--birincil", L.T("Bir kez alınır, hep senin"), 16), SES_AL));
-            else kart.Add(HedefDugme(kat, id, fiyat - Ayar.gear.eko.tuy, L.T("{0} Tüy daha gerekli", fiyat - Ayar.gear.eko.tuy), Degisti));
+            else kart.Add(HedefDugme(kat, id, eksik, eksikYazi, Degisti));
             ReklamDenemeDugme(kart, kat, id, du);   // 2026-12-14 reklam paketi 3: "Bir maç giy · reklam izle" (ReklamYerleri.cs)
             kart.Add(Dugme(L.T("Denemeyi bırak"), () => DenemeBirak(kat), "deneme-birak"));
         }

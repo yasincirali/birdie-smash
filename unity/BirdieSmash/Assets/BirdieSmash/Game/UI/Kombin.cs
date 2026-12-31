@@ -234,15 +234,17 @@ namespace BirdieSmash.Game
             // altına itiyordu. Orada ad düğmeden düşer (ad listenin başlığında ve vitrinde; ekran okuyucu alt satırla okur).
             bool sikis = UstSinif(denemeCubuk, "kisa") || UstSinif(denemeCubuk, "buyuk-yazi");
             string cta = alinir == 1 && l.Count == 1 ? (sikis ? L.T("Al · {0} Tüy", top) : L.T("{0} · {1} Tüy ile al", L.T(l[0].ad), top)) : L.T("Hepsini al · {0} Tüy", top);
-            int eksik = top - Ayar.gear.eko.tuy; Denenen tek = default(Denenen); foreach (var d in l) if (d.du != ModelDurum.Kilitli) tek = d;
+            int eksik = top - Ayar.gear.eko.tuy, gucTop = 0; foreach (var d in l) if (d.du != ModelDurum.Kilitli && Hedef.ModelYuva(d.kat)) gucTop += d.fiyat;
+            bool gucAz = gucTop > 0 && gucTop - Ayar.gear.eko.GucTuy > eksik; if (gucAz) eksik = gucTop - Ayar.gear.eko.GucTuy;   // 2026-12-31: ayakkabı ekipmandır, paketten gelen Tüy geçmez
+            string eksikYazi = gucAz ? GucEksik(eksik) : L.T("{0} Tüy daha gerekli", eksik); Denenen tek = default(Denenen); foreach (var d in l) if (d.du != ModelDurum.Kilitli) tek = d;
             // r100: hepsi kilitliyken "Hepsini al · 0 Tüy" yazıyordu; artık ne zaman açılacağını söyler.
             // 2026-11-02 hedef eşya: Tüy yetmeyen tek eşya denenirken pasif düğme yerine "Hedef yap" (birden çok eşyada pasif kalır:
             // hedef tektir, hangisi olduğu belirsiz olurdu).
             // 2026-11-30 inceleme (fikir 02:06 #4, r330): hepsi kilitliyken çubuğun üçte ikisi dokunulamayan "Henüz alınamaz" kutusuydu
             // (çıkmaz sokak). Artık düğme taklidi yok: ne zaman açılacağını söyleyen düz satır, yanında tek eylem Bırak.
             VisualElement al = alinir == 0 ? Yazi(kilitNot ?? L.T("Sv {0}'da açılır · seviye atladıkça", enAzSv), 14, "deneme-kilit-not")
-                : eksik > 0 && alinir == 1 ? HedefDugme(tek.kat, tek.id, eksik, ne + " · " + L.T("{0} Tüy daha gerekli", eksik), DenemeCubukKur)
-                : eksik > 0 ? Pasif(cta, ne + " · " + L.T("{0} Tüy daha gerekli", eksik))
+                : eksik > 0 && alinir == 1 ? HedefDugme(tek.kat, tek.id, eksik, ne + " · " + eksikYazi, DenemeCubukKur)
+                : eksik > 0 ? Pasif(cta, ne + " · " + eksikYazi)
                 : Sesli(Dugme(cta, () => DenemeHepsiniAl(), "dugme--birincil", kilitNot != null ? ne + " · " + kilitNot : ne, 16), SES_AL);   // 2026-11-29 (fikir 22:06 #4, §10.3): 15 basamak dışıydı; tek birincil eylem 16
             al.AddToClassList("deneme-cubuk-al"); s.Add(al);
             var b = Dugme(L.T("Bırak"), () => { DenemeSil(); root.vitrin.Yenile(); Tik(); SoyunmaGovdeKur(true); }, "deneme-birak", null, 14); s.Add(b);
