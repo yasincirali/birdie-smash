@@ -16,7 +16,7 @@ namespace BirdieSmash.Game
             var z = System.DateTime.Now; var p = new Ilerleme(); p.Ad = "Yasin"; for (int i = 0; i < 12; i++) p.MacSay(3);
             p.GunlukKazan(Gunluk.Tarih(z.AddDays(donen ? -4 : -1))); if (donen) p.GunlukKazan(Gunluk.Tarih(z)); Ayar.ilerleme = p;
             var d = new OdulluReklam.Durum(); OdulluReklam.HediyeAl(d, OdulluReklam.Gun(z.AddDays(donen ? -4 : -1))); PlayerPrefs.SetString(OdulluReklam.ANAHTAR, d.Yaz());
-            ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); yield return RyCek(ui, on + "oyna");
+            ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return Bekle(20); yield return RyCek(ui, on + "oyna"); RyDibe(ui); yield return Bekle(5); yield return RyCek(ui, on + "hediye");
             ui.DigerModlarAc(); yield return Bekle(25); yield return RyCek(ui, on + "diger"); ui.Geri(); yield return Bekle(8);
             ui.GunlukAc(); yield return Bekle(25); yield return RyCek(ui, on + "gunun_maci"); ui.Geri(); yield return Bekle(8);
         }
