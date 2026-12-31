@@ -435,7 +435,7 @@ namespace BirdieSmash.Game
                     ZincirKur(); bilek0 = new float[2];
                     for (int i = 0; i < 2; i++) bilek0[i] = kBacak[i * 3 + 2] != null ? Mathf.Max(.02f, yaw.InverseTransformPoint(kBacak[i * 3 + 2].position).y) : -1;
                     for (int i = 0; i < 2; i++) if (kBacak[i * 3 + 2] != null) ayakBurun[i] = Quaternion.Inverse(kBacak[i * 3 + 2].rotation) * (yaw.rotation * (Quaternion.Inverse(calib) * Vector3.forward));   // ayak kemiğinin yerelinde burun yönü (AyakBurun)
-                    SmacKur();
+                    SmacKur(); AdimKur();
                 }
             }
             else Fallback(gor.forma);
@@ -1703,7 +1703,7 @@ namespace BirdieSmash.Game
         float jGor;
         const float KAY_SURE = .30f; float kaySonX = float.NaN, kaySonY, kayX, kayY, kayT = KAY_SURE;
         float KayK() { float u = 1 - kayT / KAY_SURE; return u * u * u; }   // kalan ofset payı: 1 → 0, kübik ease-out
-        public void Show(Athlete o, Match M, float dt) { o.svBeden = svOlcu; ServisDonusGir(o, M, dt); AynaAc(); ShowIc(o, M, dt); AynaKapat(); ServisDonusCik(o); }
+        public void Show(Athlete o, Match M, float dt) { o.svBeden = svOlcu; YerGir(o, M, dt); ServisDonusGir(o, M, dt); AynaAc(); ShowIc(o, M, dt); AynaKapat(); ServisDonusCik(o); YerCik(o); }
         void ShowIc(Athlete o, Match M, float dt)
         {
             if (!isMe && !hakem && M != null && (M.Dril == Sonsuz.Tanim || M.Dril == Sonsuz.SerbestTanim)) yiginKare = Time.frameCount;   // antrenör top yığını (TopYigini); serbest antrenmanda da (2026-11-29)
@@ -1804,7 +1804,7 @@ namespace BirdieSmash.Game
             // Boşta duruşun genliği nefese bağlı (B4; hız Match.IdleIlerle'de): nefes %70'in altına inince yorgun klibi
             // (eller dizde) %35'e kadar karışır, beden soluklanır. Harmanlama bitmeden karıştırılmaz.
             if (cur == "idle" && blend >= 1 && o.nefes < .7f && D("yorgun") != null)
-            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(o, dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); SevincKoruEsya(M); AkisSon(o, dt); SacEz(dt); Yuz(o, M, dt, cur); return; }
+            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(o, dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); SevincKoruEsya(M); AkisSon(o, dt); AdimBas(o, M, dt); SacEz(dt); Yuz(o, M, dt, cur); return; }
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
@@ -1832,6 +1832,7 @@ namespace BirdieSmash.Game
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); if (!SevincKoruEsya(M)) { GirmeKoru(); BilekAnatomi(); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
             AkisSon(o, dt);   // düzeltme katmanı açılıp kapanınca eklem atlamaz
+            AdimBas(o, M, dt);   // en son bacaklar: basan ayak yerinde, yer değiştiren ayak kalkarak adım atar (PlayerViewAdim)
             SacEz(dt); ServisTop(o, M); Yuz(o, M, dt, clip);
         }
 
