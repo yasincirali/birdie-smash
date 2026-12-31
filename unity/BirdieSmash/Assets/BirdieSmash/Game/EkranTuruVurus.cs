@@ -77,7 +77,7 @@ namespace BirdieSmash.Game
         }
         // Deneme (31 Aralık): servisler öbür bedenlerde, iki açıdan video; sonra dört boyda bekleyiş, yol ve vuruş anı.
         bool vsAn, vsOnden;
-        static readonly string[] VS_BEDEN = { "oyuncak", "tuycuk", "panda", "hamambocegi", "robot" }, VS_BEDEN_AD = { "servis_sag_kisa", "servis_sag_flick", "servis_sag_yuksek", "servis_sol_yuksek" }, VS_4BOY = { "320x568", "393x852", "440x956", "1024x1366" };
+        static readonly string[] VS_BEDEN = { "panda", "robot", "kedi", "tavsan", "hamambocegi", "hamambocegi_erkek" }, VS_BEDEN_AD = { "servis_sag_kisa", "servis_sol_kisa", "servis_sag_yuksek" }, VS_4BOY = { "320x568", "393x852", "440x956", "1024x1366" };
         IEnumerator VsBedenler()
         {
             yield return Cek("00_ilk_kare"); bool s0 = Ayar.solak; Ayar.solak = false; string m0 = Ayar.model; Ayar.antrenman = true; Ayar.reduce = false; Ayar.kariyerModu = false; Ayar.target = 21; GameRoot.TurTohum = 4242; Rakipler.Tohum = 77; Ayar.saha = "salon"; root.SahaDegisti(); yield return Boyut(780, 1690); vsOnden = true;
