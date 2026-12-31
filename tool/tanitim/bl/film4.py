@@ -30,7 +30,7 @@ class NanA(S2):   # böceğin dili dışarıda, yüzüne dayanmış kamera
         T=t/B_+s.T0; s.poz(T); vr=math.exp(-((T%1)*B_)/.09); bak(s.k,V(crv(T,s.KP))+V((0,-.035*vr,0)),crv(T,s.KL),lerpk(T,s.FV),4*math.sin(math.pi*T/2)*yum((T+1)/1),odak=(V(crv(T,s.KP))-V((0,-.42,1.35))).length,f=2.8)
 class NanG(NanA): T0=-2.
 class Karsi(S2):   # öndeki yenilen (kameraya bakar), arkada filenin ardında kazanan dans eder
-    ON=('atlet_bak','ofke'); AR=('hamam_kivir','hamam_twist'); ONY=(-.11,-1.05); ARY=(.56,1.9); D0=2.35; HZ=1.
+    ON=('atlet_bak','ofke'); AR=('hamam_kivir','hamam_twist'); ONY=(-.11,-1.05); ARY=(.56,1.9); D0=2.75; HZ=1.
     def kur(s):
         s.f=Figur(FIG(*s.ON)); s.g=Figur(FIG(*s.AR)); [(bocek(q,*g_),q.yumusat(('hb_',))) for q,a,g_ in((s.f,s.ON[0],(-.6,0.)),(s.g,s.AR[0],(1.,0.))) if a.startswith('hamam')]; s.f.kok.location=(*s.ONY,0); s.f.kok.rotation_euler=(0,0,math.pi-.10); s.g.kok.location=(*s.ARY,0); s.g.kok.rotation_euler=(0,0,math.pi+.12); s.figs=[p['o'] for q in(s.f,s.g) for p in q.p]; s.figs+=ag(y=.55,ust=1.24); isiklar(1.3,-1.0)
         isik('ark','AREA',(1.6,.2,3.0),(.4,1.9,1.0),190,hv['ana'],1.0)
