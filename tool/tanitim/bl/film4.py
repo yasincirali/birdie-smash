@@ -62,4 +62,4 @@ class Final4(Final2):   # takım; ortada böcek ve sen aynı dansı yapıyorsunu
 S.update(nanA=NanA(),nanG=NanG(),karsi=Karsi(),karsi2=Karsi2(),final4=Final4(),
  hDisko=Tek('hamam_disko','hamam_gul',1,.3,1.3),hKulak=Tek('hamam_kulak','hamam_gul',-1,.5,1.,(ORK,LIMON)),hCik=Tek('hamam_cikcik','hamam_gul',1,.4,1.2,('#FF8FD0','#6FC8FF')),hAglak=Tek('hamam_aglak','hamam_gul',-1,.4,1.1,('#5FA8FF','#FF5A6E')),
  mKedi=Tek('kedi_kivir','kedi_disko',1,.3,1.15),mPanda=Tek('panda_disko','panda_twist',-1,.3,1.3,('#FF5A6E',LIMON)),mTavsan=Tek('tavsan_dalga','tavsan_tavuk',1,.3,1.3,('#FF8FD0','#6FC8FF')),mRobot=Tek('robot_robot','robot_robot',-1,1.30,1.0,(ORK,LIMON)),mKadin=Tek('kadin_twist','kadin_helikopter',1,.3,1.3,('#5FA8FF','#FF5A6E'),z=1.1))
-AOL.update({k:(.36,2) for k in('nanA','nanG','karsi','karsi2')},final4=(.5,4),**{k:(.4,2) for k in S if k[0] in 'hm' and k[1:2].isupper()})
+AOL.update({k:(.36,2) for k in('karsi','karsi2')},nanA=(.36,1),nanG=(.36,1),final4=(.5,4),**{k:(.4,1) for k in S if k[0] in 'hm' and k[1:2].isupper()})
