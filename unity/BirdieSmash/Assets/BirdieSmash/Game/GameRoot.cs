@@ -104,7 +104,13 @@ namespace BirdieSmash.Game
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("BirdieSmash").AddComponent<GameRoot>(); }
+        static void Boot()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (ServisLab.Istek) return;   // servis laboratuvarı açılacak: oyun kurulmaz
+#endif
+            if (FindFirstObjectByType<GameRoot>() == null) new GameObject("BirdieSmash").AddComponent<GameRoot>();
+        }
 
         void Awake()
         {
@@ -1847,7 +1853,8 @@ namespace BirdieSmash.Game
 
         void OnEvent(GameEvent e)
         {
-            var at = Kit.W(e.x, e.y, e.z); bool mine = e.who == "me"; bool rm = Ayar.reduce; var M = match;
+            var at = Kit.W(e.x, e.y, e.z); if (e.kind == Ev.Hit && e.serve && match.s != null) { float gx, gy, gz; match.s.Gor(out gx, out gy, out gz); at = Kit.W(gx, gy, gz); }   // servis efekti topun göründüğü yerde
+            bool mine = e.who == "me"; bool rm = Ayar.reduce; var M = match;
             // Konum panı (Sfx.pan notu): ekrandaki yatay konum, kamera her ekranda farklı çözüldüğü için görüntü noktasından.
             if (sfx != null && cam != null) sfx.pan = Mathf.Clamp((cam.WorldToViewportPoint(at).x - .5f) * 2 * Sfx.PAN_AZAMI, -Sfx.PAN_AZAMI, Sfx.PAN_AZAMI);
             Color limon = Kit.Hex("#d8ff5a");

@@ -155,7 +155,7 @@ namespace BirdieSmash.Game
             PerdeKaymaUygula(hud);   // 2026-10-27 perde v2: içerik solarken 12 pt aşağı (yalnız translate)
             if (pv != kalkanAcik) { kalkanAcik = pv; kalkan.style.display = pv ? DisplayStyle.Flex : DisplayStyle.None; if (!pv) salonKirli = true; }   // perde kalkınca fon bir kez daha (açılışta sahne perde altında kuruluyor olabilir)
             RehberTik();   // Nasıl oynanır sahnesi (RehberEkran.cs)
-            SahneCiz(pv || o > 0, true);   // perde açılırken/kapanırken menü solar: altında maç sahnesi görünmeli
+            SahneCiz((pv || o > 0) && !(hud != null && hud.SahneOrtuk()), true);   // perde açılırken/kapanırken menü solar: altında maç sahnesi görünmeli; açılış perdesi kapalıyken görünmez (Hud.SahneOrtuk)
             ReklamSeritYeri(pv, o);
             if (Input.GetKeyDown(KeyCode.Escape) && !pv) Geri();   // Android geri tuşu
         }

@@ -14,6 +14,8 @@ if [ ! -d ue_dll/lib/net35 ]; then
 fi
 { echo '<Project><ItemGroup>'; for f in ue_dll/lib/net35/*.dll; do n=$(basename "$f" .dll); echo "<Reference Include=\"$n\"><HintPath>$PWD/$f</HintPath><Private>false</Private></Reference>"; done; echo '</ItemGroup></Project>'; } > ue_dll/basvuru.props
 dotnet build -nologo -v q "-clp:NoSummary;ForceNoAlign" Derleme.csproj > /tmp/derleme.log 2>&1 || true
+# Geliştirme kodu (servis laboratuvarı, UNITY_EDITOR || DEVELOPMENT_BUILD): TestFlight'ı da Editor derler, hatası yapıyı kırar.
+dotnet build -nologo -v q "-clp:NoSummary;ForceNoAlign" -p:DefineConstants=DEVELOPMENT_BUILD Derleme.csproj >> /tmp/derleme.log 2>&1 || true
 grep -E ': error ' /tmp/derleme.log | sed -E 's#^.*/Assets/BirdieSmash/##; s/\([0-9]+,[0-9]+\)//; s/ \[[^]]*\]$//' | sort -u > /tmp/derleme_hata.txt
 if [ "${1:-}" = "--taban" ]; then cp /tmp/derleme_hata.txt derleme_taban.txt; echo "taban: $(wc -l < derleme_taban.txt) satır"; exit 0; fi
 yeni=$(comm -23 /tmp/derleme_hata.txt <(sort -u derleme_taban.txt) || true)

@@ -435,7 +435,7 @@ namespace BirdieSmash.Game
                     ZincirKur(); bilek0 = new float[2];
                     for (int i = 0; i < 2; i++) bilek0[i] = kBacak[i * 3 + 2] != null ? Mathf.Max(.02f, yaw.InverseTransformPoint(kBacak[i * 3 + 2].position).y) : -1;
                     for (int i = 0; i < 2; i++) if (kBacak[i * 3 + 2] != null) ayakBurun[i] = Quaternion.Inverse(kBacak[i * 3 + 2].rotation) * (yaw.rotation * (Quaternion.Inverse(calib) * Vector3.forward));   // ayak kemiğinin yerelinde burun yönü (AyakBurun)
-                    SmacKur();
+                    SmacKur(); AdimKur();
                 }
             }
             else Fallback(gor.forma);
@@ -1331,6 +1331,7 @@ namespace BirdieSmash.Game
         // yanına 20°, serçe yanına 30°. Parmak kemikleri olmayan modelde (Rocketbox/Sade) çalışmaz.
         public const float BILEK_BUK = 80f, BILEK_GERI = 70f, BILEK_RAD = 20f, BILEK_ULN = 30f;
         Transform[] kParmak; bool parmakKuruldu;
+        public readonly float[] TaniBilekEl = new float[2];   // aynısı el el (0 boştaki, 1 raket)
         public float TaniBilekAsim;   // son karede düzeltilen en büyük bilek aşımı (°), ekran turu için
         void ParmakKur()
         {
@@ -1356,7 +1357,7 @@ namespace BirdieSmash.Game
         }
         void BilekAnatomi()
         {
-            if (!parmakKuruldu) ParmakKur(); if (kKol == null || kParmak == null) return; TaniBilekAsim = 0;
+            if (!parmakKuruldu) ParmakKur(); if (kKol == null || kParmak == null) return; TaniBilekAsim = TaniBilekEl[0] = TaniBilekEl[1] = 0;
             for (int s = 0; s < 2; s++)
             {
                 Transform fa = kKol[s * 3 + 1], h = kKol[s * 3 + 2], ix = kParmak[s * 4], pk = kParmak[s * 4 + 1], md = kParmak[s * 4 + 2], m3 = kParmak[s * 4 + 3];
@@ -1369,7 +1370,7 @@ namespace BirdieSmash.Game
                 float fl = Mathf.Atan2(-y, z) * Mathf.Rad2Deg, rd = Mathf.Atan2(-x, z) * Mathf.Rad2Deg;   // + avuca bükme, + başparmak yanı
                 float flc = Mathf.Clamp(fl, -BILEK_GERI, BILEK_BUK), rdc = Mathf.Clamp(rd, -BILEK_ULN, BILEK_RAD);
                 float asim = Mathf.Abs(fl - flc) + Mathf.Abs(rd - rdc); if (asim < .5f) continue;
-                TaniBilekAsim = Mathf.Max(TaniBilekAsim, asim);
+                TaniBilekAsim = Mathf.Max(TaniBilekAsim, asim); TaniBilekEl[s] = asim;
                 Vector3 vh = new Vector3(-Mathf.Tan(rdc * Mathf.Deg2Rad), -Mathf.Tan(flc * Mathf.Deg2Rad), 1).normalized;
                 Vector3 dc = (k * vh.x + n * vh.y + dh * vh.z).normalized;   // sınırdaki ön kol yönü, elin çerçevesinde
                 h.rotation = Quaternion.FromToRotation(dc, df) * h.rotation;   // el bilekten döner: ön kol koninin kenarına oturur
@@ -1413,7 +1414,7 @@ namespace BirdieSmash.Game
         void BasKur()
         {
             basKuruldu = true; basR = 0; if (kHead == null) return; if (kKol == null) ZincirKur();
-            GovdeKur(); KatiKur();   // Tüycük'ün baş küresi yok (baş gövdeyle tek parça) ama gövde kesitleri var
+            GovdeKur(); KatiKur(); ServisBedeni();   // Tüycük'ün baş küresi yok (baş gövdeyle tek parça) ama gövde kesitleri var
             var c = CarpismaBul(PrefabAdi); Transform boyun = kHead.parent, kl = kKol[0] != null ? kKol[0].parent : null, kr = kKol[3] != null ? kKol[3].parent : null;
             if (c == null || boyun == null || kl == null || kr == null || kKol[1] == null || kKol[2] == null) return;
             Vector3 u = kHead.position - boyun.position; float L = u.magnitude; if (L < 1e-4f) return; u /= L;
@@ -1702,7 +1703,7 @@ namespace BirdieSmash.Game
         float jGor;
         const float KAY_SURE = .30f; float kaySonX = float.NaN, kaySonY, kayX, kayY, kayT = KAY_SURE;
         float KayK() { float u = 1 - kayT / KAY_SURE; return u * u * u; }   // kalan ofset payı: 1 → 0, kübik ease-out
-        public void Show(Athlete o, Match M, float dt) { AynaAc(); ShowIc(o, M, dt); AynaKapat(); }
+        public void Show(Athlete o, Match M, float dt) { o.svBeden = svOlcu; YerGir(o, M, dt); ServisDonusGir(o, M, dt); AynaAc(); ShowIc(o, M, dt); AynaKapat(); ServisDonusCik(o); YerCik(o); }
         void ShowIc(Athlete o, Match M, float dt)
         {
             if (!isMe && !hakem && M != null && (M.Dril == Sonsuz.Tanim || M.Dril == Sonsuz.SerbestTanim)) yiginKare = Time.frameCount;   // antrenör top yığını (TopYigini); serbest antrenmanda da (2026-11-29)
@@ -1715,7 +1716,7 @@ namespace BirdieSmash.Game
             { float ch; o.adimBoy = adimBoy.Count > 0 ? adimBoy : null; o.ayakTurMax = adimBoy.TryGetValue("chasse_r", out ch) && ch > .05f ? Mathf.Clamp(Match.AYAK_TUR_MAX * .99f / ch, Match.AYAK_TUR_MAX, 6f) : float.NaN; }
             // Sıçrama: sin(jump·π) (tepe temasta), split step küçük hop (%20). 0,5 m ≈ HTML'deki 16 px/28 px-m ölçeği.
             if (dansO != null) { if (M.matchDone && sevDongu) { dansO.idlePh = Mathf.Repeat(dansO.idlePh + dt * .8f, 1); o = dansO; } else dansO = null; }   // yakın çekimde oyuncu kesmedeki yerinde dans eder
-            sevAth = o; string clip; float ph; M.PickClip(o, isMe, out clip, out ph);   // önce: split klibi kendi hop'unu taşır (Match.JumpH hopsuz)
+            sevAth = o; string clip; float ph; M.PickClip(o, isMe, out clip, out ph); if (clip == "serve_flick") clip = "serve_bh";   // önce: split klibi kendi hop'unu taşır (Match.JumpH hopsuz)
             float j = Match.JumpH(o, clip == "split" && anim != null && D("split") != null) * .5f;
             jGor = j > jGor ? Mathf.MoveTowards(jGor, j, Match.GORSEL_YUKSELIS * dt) : j; j = jGor;   // yükseliş tavanı: ışınlanma yok
             // Sayı arası dönüş (2026-11-11 inceleme, fikir 21:05 #1): SetupServe iki oyuncuyu servis karesine tek karede yazıyor;
@@ -1803,7 +1804,7 @@ namespace BirdieSmash.Game
             // Boşta duruşun genliği nefese bağlı (B4; hız Match.IdleIlerle'de): nefes %70'in altına inince yorgun klibi
             // (eller dizde) %35'e kadar karışır, beden soluklanır. Harmanlama bitmeden karıştırılmaz.
             if (cur == "idle" && blend >= 1 && o.nefes < .7f && D("yorgun") != null)
-            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(o, dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); SevincKoruEsya(M); AkisSon(o, dt); SacEz(dt); Yuz(o, M, dt, cur); return; }
+            { Sample("idle", ph, "yorgun", ph, 1 - .35f * Mathf.Clamp01((.7f - o.nefes) / .7f)); AkisTaban(o, dt); uzanVar = false; kalcaKay = Vector3.zero; FileItin(); AyakKilit(dt); Bakis(o, M, dt); Sevinc(M, dt); SevincKoruEsya(M); AkisSon(o, dt); AdimBas(o, M, dt); SacEz(dt); Yuz(o, M, dt, cur); return; }
             {   // alt beden katmanı: vuruş/hazırlık klibinde koşarken bacaklar ayak işinden. Hangi klipte ve ne ağırlıkla:
                 // Match.AltHedef (hamle yaklaşırken, servis temastan sonra, sıçrama yerdeyken; anlık hızla). 2026-10-26 gece Core'a
                 // taşındı: ölçüm aracı (tool/unity_test/AnimOlc) aynı kuralı okur.
@@ -1814,7 +1815,7 @@ namespace BirdieSmash.Game
                     altKlip = o.ayakKlip; altPh = o.runPh;
                 }
                 altG = Mathf.Min(1, altG + dt / ALT_GECIS);
-                float hedef = altVar && altKlip != null ? SmacTabanHazir && o.yuru ? 1 : Match.AltHedef(o, cur) : 0;   // inişe yakın leğen koşuyu devralır (PlayerViewSmac)
+                float hedef = altVar && altKlip != null && !(o.sw >= 1 && ServisKlibi(cur)) ? SmacTabanHazir && o.yuru ? 1 : Match.AltHedef(o, cur) : 0;   // inişe yakın leğen koşuyu devralır (PlayerViewSmac); servisin temas karesinde adım yok (takılan karede gövde temastan önce yürüyordu)
                 altW += (hedef - altW) * (1 - Mathf.Exp(-dt * Match.ALT_HIZ)); if (altW < .01f && hedef == 0) altW = 0;   // üstel: 60/120 Hz aynı eğri
             }
             hazirKafa = UzanHazir(o, M) ? KafaVurusta(cur) : null;   // ana örneklemeden önce: önbellekte yoksa vuruş karesi örneklenir
@@ -1826,11 +1827,12 @@ namespace BirdieSmash.Game
             KalcaDonus(o);   // ana örneklemeden hemen sonra: uzanma kalçayı kaydırmadan, ayak kilidi IK'dan önce
             Uzan(o, M, j);   // kayma ve kalça: ayak kilidinden önce (kilit kalça kaymasını ayakta geri alır)
             string smId = isMe ? Secim(Kozmetik.SMAC) : RakipSmac(M);
-            ServisAgirlik(); SmacYuklen(o, M, dt); FileItin(); AyakKilit(dt); ServisAyak(dt); SmacAyak(o, M, dt, smId != null && smId != "duz" && o.jump > 0 && !M.reduce); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisEller(); ServisKolu(o); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
+            ServisAgirlik(o); SmacYuklen(o, M, dt); FileItin(); AyakKilit(dt); ServisAyak(dt); SmacAyak(o, M, dt, smId != null && smId != "duz" && o.jump > 0 && !M.reduce); HazirNefes(o, M); UzanKol(); TakipYolu(o); ServisKol(o, M, dt); ServisKolu(o, M); Quaternion basKlip = kHead != null ? kHead.rotation : Quaternion.identity; Bakis(o, M, dt); BoyunSinir(); BasCekil(o, ph, basKlip); HizliGovde(o);
             // 2026-11-30: online rakip de kartındaki smaç hareketini yapar (çevrimdışı rakipte kart yok, eskisi gibi düz smaç).
             if (smId != null && !hakem && o.jump > 0 && (cur == "jump" || o.prepClip == "jump")) SmacHareket(smId, 1 - o.jump, M.reduce);
             Sevinc(M, dt); if (!SevincKoruEsya(M)) { GirmeKoru(); BilekAnatomi(); }   // en son: sevinç ve uzanma katmanları da kolu başa sokabilir
             AkisSon(o, dt);   // düzeltme katmanı açılıp kapanınca eklem atlamaz
+            AdimBas(o, M, dt);   // en son bacaklar: basan ayak yerinde, yer değiştiren ayak kalkarak adım atar (PlayerViewAdim)
             SacEz(dt); ServisTop(o, M); Yuz(o, M, dt, clip);
         }
 
@@ -2952,7 +2954,7 @@ namespace BirdieSmash.Game
         bool uzanVar; float uzanW, temasIt; Vector3 uzanHedef, uzanKafaHedef, kalcaKay;
         void Uzan(Athlete o, Match M, float j)
         {
-            uzanVar = uzanUst = uzanKavis = false; kalcaKay = Vector3.zero;
+            uzanVar = uzanUst = false; kalcaKay = Vector3.zero;
             TaniUzanW = 0; TaniUzanOnce = TaniUzanSonra = -1; TaniDirsek = 0; TaniUzanPay = 0;
             if (hakem || kafa == null || model == null) return;
             if (kKol == null) ZincirKur();
@@ -2964,19 +2966,13 @@ namespace BirdieSmash.Game
                 float sig = (1 - o.sw) / Mathf.Max(.01f, o.swHiz); hedef = servis ? ServisTemasi(o) : KW(o.tmX, o.tmY, o.tmZ);
                 if (o.tmN != uzanN) { uzanN = o.tmN; uzanS0 = sig; uzanD = hedef - kafa.position; TaniUzanOnce = uzanD.magnitude; if (M.s != null && M.s.from == Kim) yuzD = (HizW(M.s) - topHiz).normalized; }
                 else if (sig - uzanS0 < 1e-4f) uzanD = hedef - kafa.position;   // vuruş donması: klip geçişi sürerken poz değişir, kayma her karede yeniden ölçülür (raket donmada toptan ~0,9 m kayıyordu)
+                if (servis) return;   // servis kolu: PlayerViewServisKol
                 if (UstVurus(cur)) { float x = Mathf.Clamp01((sig - uzanS0) / UST_CIK); x = (1 - x) * Mathf.Sqrt(1 - x); uzanGeri = 0; UstHedef(hedef, x, x); return; }
-                if (servis && !ElSirti(o.clip)) { ServisKavis(hedef, -(sig - uzanS0), 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / SV_CIK)); kavisAn = sig - uzanS0; return; }
-                if (servis) { float iv, ig; Itis(o.clip, out iv, out ig); temasIt = Mathf.Min(ig, iv * (sig - uzanS0)); } else temasIt = Mathf.Min(GERI_AL, GERI_HIZ * (sig - uzanS0));
+                temasIt = Mathf.Min(GERI_AL, GERI_HIZ * (sig - uzanS0));
                 w = 1 - Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_CIK); D = uzanD;
                 float ark = Vector3.Dot(D, yaw.forward); if (ark < 0) D -= yaw.forward * ark * Mathf.SmoothStep(0, 1, (sig - uzanS0) / UZAN_ARK);   // geriye çeken pay erken söner: el takipte yüze gelmesin
             }
-            else if (o.svAnim != null)
-            {
-                yuzD = ServisYonu(o, M); topHiz = Vector3.zero; float iv, ig, kl = o.svAnim.d - o.svAnim.t; if (!ElSirti(o.svClip)) { ServisKavis(ServisTemasi(o), kl, Mathf.Sin(Mathf.Clamp01((SV_GIR - kl) / (SV_GIR - SV_TAM)) * Mathf.PI / 2)); return; }
-                Itis(o.svClip, out iv, out ig); temasIt = -Mathf.Min(ig, iv * kl);
-                hedef = ServisTemasi(o); w = Mathf.SmoothStep(0, 1, 1 - kl / SERVIS_GIR); D = hedef - kafa.position;
-            }
-            else if (KavisSurer(o)) return;
+            else if (o.svAnim != null) return;
             else if (hazirKafa.HasValue && UzanHazir(o, M))
             {
                 float tau = o.prepT; var I = M.icpt; hedef = KW(I.x, I.y, I.z); if (M.s != null && M.s.from != Kim) topHiz = HizW(M.s); yuzD = (BeklenenHiz(cur) - topHiz).normalized;
@@ -3188,28 +3184,6 @@ namespace BirdieSmash.Game
                 float g = w * (1 - Mathf.SmoothStep(0, 1, (ph - (hit - .12f)) / .14f));
                 if (g > .01f) IK(LU, LE, LH, Vector3.Lerp(LH.position, LU.position + up * L * .62f + fw * L * .5f - ri * L * .08f, g), -ri - fw * .2f);
             }
-        }
-
-        // Kısa/flick servis duruşunda eller çeneden aşağıda (2026-10-28, ekran turu r44 model_mac_*): klipler ortak iskelette
-        // göğüs hizasında tutuşla pişirilir; tıknaz oyuncakta (kısa gövde, büyük baş) aynı açılar sağ eli çeneye, raket sapını
-        // yüzün önüne getiriyordu. El, sağ omuzdan SERVIS_EL_PAY (dünya m) aşağıya inene kadar iki el birlikte (tüy sol elde,
-        // raket–top ilişkisi korunur) iki kemik IK ile indirilir; el dünya dönüşleri korunur. Gerçekçi ve Sade'de el zaten
-        // aşağıda (inme 0). Yalnız görünüm: servis temas noktası ve süresi Core'da.
-        const float SERVIS_EL_PAY = .12f; public float TaniServisIn;
-        void ServisEller()
-        {
-            TaniServisIn = 0;
-            if (hakem || kKol == null || (cur != "serve_bh" && cur != "serve_flick")) return;
-            Transform rS = kKol[3], rE = kKol[4], rH = kKol[5]; if (rS == null || rE == null || rH == null) return;
-            float d = rH.position.y - (rS.position.y - SERVIS_EL_PAY); if (d <= 1e-3f) return;
-            Vector3 asagi = -yaw.up * (d * (1 - (uzanVar ? uzanW : 0)));   // temasta raket topa gider (AltTemas)
-            for (int s = 1; s >= 0; s--)
-            {
-                Transform S = kKol[s * 3], E = kKol[s * 3 + 1], H = kKol[s * 3 + 2]; if (S == null || E == null || H == null) continue;
-                Vector3 orta = (S.position + H.position) * .5f, kutup = E.position - orta; var rot = H.rotation;
-                IK(S, E, H, H.position + asagi, kutup.sqrMagnitude > 1e-6f ? kutup : -yaw.up); H.rotation = rot;
-            }
-            TaniServisIn = d;
         }
 
         // İmza vuruşu hazırlığı (2026-10-26, Core/Imza; tasarım §3.3 kural 1): raket kafasında imzanın renginde ışık küresi +

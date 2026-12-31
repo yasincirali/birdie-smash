@@ -9,7 +9,7 @@ using System.Collections.Generic;
 
 namespace BirdieSmash.Core
 {
-    public class SvAnim { public string clip; public float t, d; }
+    public class SvAnim { public string clip; public float t, d; public ServisPlan plan; }
 
     public class Athlete
     {
@@ -31,6 +31,7 @@ namespace BirdieSmash.Core
         // geriye). Match.AyakIsi yazar, PlayerView uygular; kural okumaz. donSektor: 0 öne, 1 sağ/geri-sağ, −1 sol/geri-sol.
         // donusAyak: leğen ve bacakların yaw'ı (ayak işi klibi bu çerçevede seçilir); hazırlıkta gövde fileye dönerken bacaklar
         // gidişte kalır, fark (en çok DON_KALCA) PlayerView'da leğene verilip omurgada geri alınır.
+        public ServisBeden svBeden;   // figürün ölçüleri (yalnız servisin görüntüsü için; PlayerView yazar)
         public float donus, donusAyak, servisHedef; public bool servisKarsila; public int donSektor; public bool ustGeri;   // ustGeri: baş üstü forehand/baş arkası topa gidiyor (AyakIsi: raket omzu geriye). servisHedef: serviste bakılacak yer (servisçide çapraz kutu, karşılayanda servisçi; °, + = raket tarafı; Match.ServisDonusu)
         public float servisDon { get { return VurusSecim.ServisDon(servisHedef, servisKarsila ? null : svClip); } }   // figürün döneceği açı: klibin kendi dönüklüğü düşülür
         // Raket eli (2026-12-24, yasin: "raket elini seçebilmeli sağlak mı solak mı"): 1 sağlak, −1 solak. Yan hesaplar (forehand/
@@ -570,12 +571,17 @@ namespace BirdieSmash.Core
             return I.side;
         }
 
+        void ServisGorunum(Shuttle s, string from, float hz)
+        {
+            var p = servisPlani; servisPlani = null; if (p != null) { s.gx = p.gx; s.gy = p.gy; s.gz = p.gz; s.gT = p.gT; return; }
+            var o = from == "me" ? me : op; ServisPlan.Kayma(s.servisTur, from == "me", o.el, o.servisHedef, s.vx, s.vy, hz, o.svBeden, out s.gx, out s.gy, out s.gz, out s.gT);
+        }
         float SliceKd(string from, bool slice) { return slice ? Shuttle.KD * (1 + .35f * (from == "me" ? GS.slice : 1)) : Shuttle.KD; }
         void StartFlight(string from, float vx, float vy, float vz, float hx, float hy, float hz, bool isServe, string type, bool isSuper, string q, bool slice = false)
         {
             string oncekiVurus = s != null ? s.vurus : null; var onceki = s;
             s = new Shuttle { x = hx, y = hy, z = hz, vx = vx, vy = vy, vz = vz, from = from, serve = isServe, type = type, super = isSuper, kd = SliceKd(from, slice), slice = slice, vurus = vurusAdi ?? type,
-                hx = hx, hy = hy, hz = hz, zTepe = hz, v0 = (float)Math.Sqrt(vx * vx + vy * vy + vz * vz), servisTur = isServe ? servisTurSon : null }; vurusAdi = null; FileUygula(s, isServe, slice);   // 2026-10-26: Kesici raket / Aldatıcı tarzı slice sapmasını büyütür (GS.slice, nötr 1)
+                hx = hx, hy = hy, hz = hz, zTepe = hz, v0 = (float)Math.Sqrt(vx * vx + vy * vy + vz * vz), servisTur = isServe ? servisTurSon : null }; vurusAdi = null; if (isServe) ServisGorunum(s, from, hz); FileUygula(s, isServe, slice);   // 2026-10-26: Kesici raket / Aldatıcı tarzı slice sapmasını büyütür (GS.slice, nötr 1)
             rally++; maxRally = Math.Max(maxRally, rally);
             if (uzak != null && from == "me") UzakVurusGonder(q);   // online: vuruşum karşıya (Core/Uzak)
             driveSeri = s.vurus == "drive" && oncekiVurus == "drive" ? driveSeri + 1 : 0;
@@ -947,6 +953,7 @@ namespace BirdieSmash.Core
         // duruş, uzun salınım). Kural (BWF Law 9): temas 1,15 m altında. Servis klibi temas anına kadar oynar, top temas
         // karesinde çıkar. Hareket: yavaş = kısa, kısa ve sert fiske = flick, uzun ve hızlı = yüksek.
         public class Servis { public string klip; public float sure, z, aci; }
+        ServisPlan servisPlani;   // StartFlight'a giden servisin planı (bir kez kullanılır; online rakibin servisinde yok)
         string servisTurSon;   // StartFlight'a giden servis türü (Shuttle.servisTur)
         int flickSeri, flickBekledim, flickOkudum;   // ardışık flick servisim; "Bekliyordum!" ve rakip flick'ini okuma yazısı sayıları (maç başına)
         // "Flick servis!" maç başına ilk 2 (inceleme 2026-11-11 17:05): oyuncu duruşu okumayı öğrenince yazı tekrarı değer kaybeder,
@@ -956,13 +963,14 @@ namespace BirdieSmash.Core
             {"kisa", new Servis{klip="serve_bh",sure=.32f,z=1.0f,aci=.36f}}, {"flick", new Servis{klip="serve_flick",sure=.32f,z=1.02f,aci=.52f}}, {"yuksek", new Servis{klip="serve",sure=.56f,z=.82f,aci=1.0f}}};
         void ServisAt(string who, string tur, float tx, float ty)
         {
-            var o = who == "me" ? me : op; var S = SERVIS[tur]; float dir = who == "me" ? -1 : 1, hx = o.x, hy = o.y + dir * .45f, hz = S.z;
+            var o = who == "me" ? me : op; var S = SERVIS[tur];
             // Ben kısa servis duruşunda beklerim; uzun serviste duruştan forehand'e geçiş klibi oynar (+0,1 sn).
-            bool gec = who == "me" && S.klip == "serve"; string klip = gec ? "serve_gec" : S.klip; float sure = S.sure + (gec ? .1f : 0);
-            o.svClip = klip; o.svAnim = new SvAnim { clip = klip, t = 0, d = reduce ? sure * .6f : sure };
+            bool kf = ServisPlan.KISA_FH && who == "me" && tur == "kisa", gec = kf || who == "me" && S.klip == "serve"; string klip = gec ? "serve_gec" : S.klip; float sure = (kf ? SERVIS["yuksek"] : S).sure + (gec ? .1f : 0);   // kapalı forehand kısa uzun servis gibi başlar (aldatma): aynı süre
+            o.svClip = klip; var plan = ServisPlan.Kur(o, who == "me", kf ? ServisPlan.FH_KISA : tur, S.z, S.aci, tx, ty);   // çıkış tek yerden: salınım ve uçuş aynı planı okur
+            o.svAnim = new SvAnim { clip = klip, t = 0, d = reduce ? sure * .6f : sure, plan = plan };
             svPending = () =>
             {
-                float vx, vy, vz; Shuttle.Aim(hx, hy, hz, tx, ty, true, S.aci, out vx, out vy, out vz); servisTurSon = tur;
+                servisTurSon = tur; servisPlani = plan;
                 // Ardışık flick (İnceleme turu 2026-11-10 17:08 #1): flick'in işe yaraması kısa servisle karışmasından gelir; eskiden
                 // her flick %75 aldatıyordu, öğrenen oyuncu her servisi flick atıp rakibi "kukla" yapıyordu. Rakip ardışık flick'e
                 // alışır: 1. %75, 2. %50, 3. ve sonrası %25 (easy'de düşüş yarım: %75/%62,5/%50). Kısa/yüksek servis sayacı
@@ -975,7 +983,7 @@ namespace BirdieSmash.Core
                 }
                 else if (tur == "flick") deceive = false;
                 else if (who == "me") flickSeri = 0;
-                StartFlight(who, vx, vy, vz, hx, hy, hz, true, tur == "kisa" ? "drop" : "clear", false, "good");
+                StartFlight(who, plan.vx, plan.vy, plan.vz, plan.hx, plan.hy, plan.hz, true, tur == "kisa" ? "drop" : "clear", false, "good");
                 if (tur == "flick" && who == "op" && flickYazi < 2) { flickYazi++; Say("me", null, me.x, me.y, 0, "Flick servis!", 2); }
             };
         }
