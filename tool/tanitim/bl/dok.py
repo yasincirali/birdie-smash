@@ -97,6 +97,7 @@ class Figur:
                 d['h']=d['h0'].copy(); d['nr']=d['nr0'].copy()
                 for j,(pi,dv,dn,tam,_) in enumerate(s.sek):
                     if pi==d['i'] and abs(yw[j])>.01: d['h'][:,:3]+=dv*(yw[j]/tam); d['nr']+=dn*(yw[j]/tam)
+            if getattr(s,'agiz',None) and d['o'].name.split('.')[0].endswith('sp_yuz__deri'): d['h']=s.agiz(d,d['h'])
             if d['deri']:
                 S=np.einsum('bij,bjk->bik',W[d['km']],d['B']); M=np.einsum('vk,vkij->vij',d['bw'],S[d['bi']]); P=np.einsum('vij,vj->vi',M,d['h']); Nn=np.einsum('vij,vj->vi',M[:,:,:3],d['nr'])
             else: M=W[d['dug']]; P=d['h']@M.T; Nn=d['nr']@M[:,:3].T

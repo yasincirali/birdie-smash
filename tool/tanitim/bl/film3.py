@@ -1,5 +1,5 @@
 # 3. film: özellik serisi. python3 film3.py <sahne> a-b <a,o[,t]> [ölçek]. Sahneler film2'nin ana döngüsüyle çizilir.
-from film2 import *; import film2
+from film2 import *; import agiz,film2
 def crv(T,L):
     if not isinstance(L[0][1],tuple): return crv_(T,[(a,(b,)) for a,b in L])[0]
     return crv_(T,L)
@@ -70,7 +70,7 @@ class BantA(S2):   # top bandın üstünde salınır → bizim yana düşer → 
     def bas(s,T):   # başın dünyadaki yeri, ±.16 vuruş yumuşatılmış
         i=s.f.dugum('head')[0]; P=[s.f.mat(max(0,lerpk(T+d,s.DM))*s.f.hz,i)[:,3] for d in (-.32,-.16,0,.16,.32)]; p=sum(P)/len(P); return V((FX-p[0],FG-p[2],p[1]))
     def kare(s,t):
-        T=t/B_-float(os.environ.get('T_ON','0'))+getattr(s,'T0',0); s.topk(T); s.f.yuz=dict(zip(('kisik~50','dis_sik','bagir','kas_cat'),(78,34,82,135))); s.f.yuzg=yum((T-7.75)/.35); s.f.koy(max(0,lerpk(T,s.DM) if s.f.K>10 else 0)*s.f.hz)
+        T=t/B_-float(os.environ.get('T_ON','0'))+getattr(s,'T0',0); s.topk(T); s.f.yuz=dict(zip(('kisik~50','dis_sik','bagir','kas_cat'),(78,34,82,135))); s.f.yuzg=yum((T-7.75)/.35); s.f.agiz=(lambda d,h,g=yum((T-6.05)/.35),b=yum((T-7.72)/.30):agiz.yap(d,h,g,b)); s.f.koy(max(0,lerpk(T,s.DM) if s.f.K>10 else 0)*s.f.hz)
         c=crv(T,s.KP); w=yum((T-6.0)/1.2); l=V(crv(T,s.KL)).lerp(s.bas(T)+V((0,-.05,.10-.13*yum((T-7.6)/.8))),w) if w>0 else crv(T,s.KL); fv=lerpk(T,s.FV); C=V(c); yk=(s.top.location-C).length; yf=(V((FX,FG-.20,1.45))-C).length; o=yk+(yf-yk)*yum((T-5.3)/.7) if T<5.95 else yf; sr=V((0,0,0)); q=(T-8)*B_
         if 0<q<1.0: sr=V((.018*math.sin(q*71),0,.022*math.sin(q*83+1)))*math.exp(-2.2*q)
         q=(T-7)*B_
@@ -92,8 +92,14 @@ class BantB(BantA):   # rövanş: aynı an, top karşı yana (kameraya) düşer,
         T=t/B_; s.topk(T,-1); x=max(0,T*B_+.85); s.g.koy((x if x<2.6 else 2.6+(x-2.6)*.55)*s.g.hz)
         if T>=s.TD: q=(T-s.TD)*B_; s.top.location=s.P1+V((.03*q,-1.15*q,.10*q-2.2*q*q))   # kameranın altından geçer
         C=V(crv(T,s.KP)); l=V(crv(T,s.KL)); yk=(s.top.location-C).length; yf=(V((FX,FG-.20,1.45))-C).length; bak(s.k,C,l,lerpk(T,s.FV),-2+3*yum(T/4),odak=max(.3,yk+(yf-yk)*yum((T-2.45)/.5)),f=2.3)
+def yumus(f,J):   # gülerken bir karelik omuz düşüşü birkaç kareye yayılır (yalnız sıçrama çevresi)
+    W=f.W; K=len(W); Y=W.copy()
+    for i in range(K):
+        d=min(abs(i-j) for j in J); g=1-yum((d-5)/5)
+        if g>0: a,b=max(0,i-5),min(K,i+6); Y[i]=W[i]*(1-g)+W[a:b].mean(0)*g
+    f.W=Y
 class Gul(S2):   # rakip filenin ardında güler, sonra "gözüm üstünde"
-    def kur(s): s.f=Figur(FIG('kadin_gul','kadin_helikopter')); s.figs=[p['o'] for p in s.f.p]; s.f.kok.rotation_euler=(0,0,math.pi+.10); s.f.kok.location=(0,-.55,0); s.figs+=ag(ust=1.40); isiklar()
+    def kur(s): s.f=Figur(FIG('kadin_gul','kadin_helikopter')); yumus(s.f,(79.5,135.5,163.5)); s.figs=[p['o'] for p in s.f.p]; s.f.kok.rotation_euler=(0,0,math.pi+.10); s.f.kok.location=(0,-.55,0); s.figs+=ag(ust=1.40); isiklar()
     def kare(s,t): T=t/B_; s.f.koy((t+.45)*s.f.hz); u=T/2.2; bak(s.k,(-.40+.26*u,-2.45+.30*u,2.02-.06*u),(.02,-.55,1.15+.03*u),41,4-5*u,odak=1.95-.28*u,f=2.8)
 class TelR(S2):   # fırlatılacak telefon: kırbaçla girer, sinirden titrer, "fırlatma" sözüyle durur, düğmeye basılınca ekrana dalınır
     def kur(s): s.T=Telefon('T'); s.tels=[s.T]; s.figs=list(s.T.o); z=1.1; isik('anaS','AREA',(-2.2,-3.4,3.2),(0,0,z),170,hv['ana'],1.2); isik('kenS','AREA',(-2.2,1.4,2.2),(0,0,z),520,LIMON,1.2); isik('kenR','AREA',(2.2,1.4,2.2),(0,0,z),760,ORK,1.2); isik('dol','AREA',(2.4,-2.2,1.6),(0,0,z),60,'#8FB0FF',.7); isik('tepe','AREA',(0,1.2,4.0),(0,0,z),260,'#DCE8FF',1.0); s.parlama((0,-.3,1.0))
