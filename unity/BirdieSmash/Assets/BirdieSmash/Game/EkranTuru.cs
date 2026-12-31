@@ -66,8 +66,9 @@ namespace BirdieSmash.Game
             Debug.Log("EkranTuru başladı: " + dir);
             // Bekçi: ana döngü takılırsa nerede takıldığını günlükten görmek için 10 sn'de bir kare sayısı ve son adım.
             var bekci = new System.Threading.Thread(() => { for (int i = 0; i < 300; i++) { System.Threading.Thread.Sleep(10000); Debug.Log("EkranTuru bekçi: kare " + kare + " adım " + adim); } }); bekci.IsBackground = true; bekci.Start();
-            GameRoot.geriKapali = true; UiKok.OdulAnlariKapali = true; L.EksikTopla = true; yield return null; root = FindFirstObjectByType<GameRoot>(); Debug.Log("EkranTuru GameRoot " + (root != null));
+            GameRoot.geriKapali = true; UiKok.OdulAnlariKapali = true; L.EksikTopla = true; yield return null; root = FindFirstObjectByType<GameRoot>(); Debug.Log("EkranTuru GameRoot " + (root != null)); MenuDt = 0; UiKok.TaniKar = 5; Random.InitState(4242); Rakipler.Tohum = 7; GameRoot.TurTohum = 4242;
             if (kip == "kordaj") { yield return KordajTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-14: rakip raketi ölçümü (Game/EkranTuruKordaj.cs)
+            if (kip != null && kip.StartsWith("denetim-")) { yield return Cek("00_ilk_kare"); yield return DenetimTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // EkranTuruDenetim.cs
             if (kip == "muzik") { yield return Cek("00_ilk_kare"); yield return MuzikTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-22: menü müziği (Game/EkranTuruMuzik.cs)
             if (kip == "tekrar") { yield return TekrarTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: görsel sonuç kartı, anlık tekrar, patron girişi (Game/EkranTuruTekrar.cs)
             if (kip == "spin") { yield return SpinTuru(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break; }   // 2026-12-20: üç file vuruşu maç içinden (Game/EkranTuruSpin.cs)
@@ -1893,7 +1894,8 @@ namespace BirdieSmash.Game
             }
             rap.AppendLine("varyant " + ad + " · " + oz + fark + (sorun.Length > 0 ? " ·" + sorun : " · tamam"));
         }
-        IEnumerator Bekle(int kare) { for (int i = 0; i < kare; i++) yield return null; }
+        IEnumerator Bekle(int kare) { MenuDt = .05f; for (int i = 0; i < kare; i++) yield return null; MenuDt = 0; }
+        public static float MenuDt = -1;   // menü denetimi: Oyna ve Dolap sahnesi yalnız Bekle içinde, sabit adımla ilerler
         // 2026-12-18: Hızlı maç › Saha çipleri açık (yedi küçük kort, BWF çizgileri), Türkçe; sayfa aşağı kaydırılır ki çipler görünsün.
         IEnumerator HizliSahaKare()
         {

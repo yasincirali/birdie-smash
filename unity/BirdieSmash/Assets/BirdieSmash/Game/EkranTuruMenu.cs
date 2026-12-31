@@ -254,7 +254,7 @@ namespace BirdieSmash.Game
         }
         IEnumerator SekmeKare(string ad, UiKok ui, Sekme s)
         {
-            if (s != Sekme.Oyna) ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(s); yield return Bekle(24);   // sekme genişliği geçişi (,24 sn) otursun
+            Random.InitState(4242); if (s != Sekme.Oyna) ui.SekmeAc(Sekme.Oyna); ui.SekmeAc(s); yield return Bekle(24);   // sekme genişliği geçişi (,24 sn) otursun
             { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < .45f) yield return null; }
             yield return Cek(ad); rap.AppendLine(ad + " · gösterge " + ui.GostergeTani);
         }
