@@ -82,7 +82,7 @@ class Figur:
     bas=None   # (düğüm adları, derece fn): baş öne eğme (tekerlek ekseni figürün x'i), boyun ekleminden
     def basegim(s,W,der):
         i=s.dugum('head')[0]; H=W[i].copy(); o=H[:,3].copy(); a=math.radians(der); ax=np.array(s.bas_eks,float); ax/=np.linalg.norm(ax); K_=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); R=np.eye(3)+math.sin(a)*K_+(1-math.cos(a))*K_@K_
-        yak=[j for j,n in enumerate(s.J['dugum']) if n=='head' or n in('sac',) or (n=='aks' and np.linalg.norm(W[j][:,3]-o)<.75 and W[j][1,3]>o[1]-.05)]
+        yak=[j for j,n in enumerate(s.J['dugum']) if n=='head' or n in('sac',) or (n in('aks','rk_kas') and np.linalg.norm(W[j][:,3]-o)<.75 and W[j][1,3]>o[1]-.05)]
         for j in yak: W[j][:,:3]=R@W[j][:,:3]; W[j][:,3]=o+R@(W[j][:,3]-o)
     dizsin=None
     def diz(s,W):   # diz bükülmesini sınırla: baldır, ayak ve parmak ucu diz çevresinde geri açılır (aşırı bükülmede diz derisi yırtılıyor)
