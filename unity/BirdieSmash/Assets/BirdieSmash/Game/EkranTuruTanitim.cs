@@ -50,7 +50,7 @@ namespace BirdieSmash.Game
                 var bo = TnAl(d, "boy", "1080x1920").Split('x'); int W = int.Parse(bo[0]), H = int.Parse(bo[1]);
                 if (tur != "dok") { if (Screen.width != W || Screen.height != H) yield return Boyut(W, H); if (tnTex == null || tnTex.width != Screen.width || tnTex.height != Screen.height) { if (tnTex != null) Destroy(tnTex); tnTex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); } }
                 Guvenli.test = true; Guvenli.ust = H * .079f; Guvenli.alt = H * .043f; Guvenli.sol = Guvenli.sag = 0; Ayar.dil = TnAl(d, "dil", "tr"); if (root.ui != null) root.ui.Kirlet();
-                IEnumerator k = tur == "dok" ? TnDok(ad, d) : tur == "mac" ? TnMac(ad, d) : tur == "kart" ? TnKart(ad, d) : TnOlay(ad, d);
+                IEnumerator k = tur == "dok" ? TnDok(ad, d) : tur == "mac" ? TnMac(ad, d) : tur == "kart" ? TnKart(ad, d) : tur == "giris" ? TnGiris(ad, d) : TnOlay(ad, d);
                 while (true) { bool devam; try { devam = k.MoveNext(); } catch (System.Exception x) { rap.AppendLine(ad + " HATA " + x); break; } if (!devam) break; yield return k.Current; }
                 tnKam.her = null; TnSade(true); root.HudKatman.enabled = true; SabitDt = HudDt = 0; Time.captureDeltaTime = 0; root.ekranMekan = -1; root.AnaMenu(); yield return Bekle(8);
                 rap.AppendLine(ad + " · " + tur + " · " + (Time.realtimeSinceStartup - t0).ToString("F0") + " sn"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
@@ -168,7 +168,7 @@ namespace BirdieSmash.Game
         }
 
         // ---- mac (HUD'lu gerçek oyun) ----
-        float tnEr, tnSv; bool tnSmac; float[] tnJest;
+        float tnEr, tnSv; bool tnSmac, tnBlok; float[] tnJest; string tnDuvar;
         void TnBot(Match M, int smacRalli, StringBuilder sb, int n)
         {
             bool jv = tnJest != null;
@@ -176,40 +176,59 @@ namespace BirdieSmash.Game
             if (M.s == null && M.server == "me" && M.wait <= 0 && !M.between && M.svPending == null) { tnSv += dt; if (tnSv < .35f) return; tnSv = 0; M.SwipeServe(18, -70, 1.6f); sb.AppendLine("KAYDIR " + n + " 18 -70 1.6 servis"); return; }
             Reach R; if (M.s == null || M.s.from != "op" || !M.ReachInfo(out R)) { tnEr = 0; return; }
             tnEr += dt; if (tnEr < .10f) return; var sw = new SwipeInput { R = 40, dist = 4, side = 1 }; tnEr = 0;
-            if (R.over && M.rally >= smacRalli && Mathf.Abs(M.me.y - Court.NET) > 2.6f) { M.energy = 1; sw.dx = 26; sw.dy = -230; sw.speed = 2.4f; if (jv) { sw.dx = tnJest[0]; sw.dy = tnJest[1]; sw.speed = tnJest[2]; sw.bekle = tnJest[3]; } tnSmac = true; }
+            if (tnDuvar != null)
+            {   // duvar blok provası: duruş yokken clear, duruş açıkken smaç (bloklanır) ya da drop (okunur)
+                bool acik = M.op.imzaT > 0 && M.op.imzaId == "duvarblok";
+                if (acik && !R.over && M.s.z > 1.1f) { tnEr = .10f; return; }
+                if (acik && R.over) { M.energy = 1; if (tnDuvar == "smac") { sw.dx = 26; sw.dy = -230; sw.speed = 2.4f; tnBlok = true; } else { sw.dx = 12; sw.dy = -110; sw.speed = .5f; tnSmac = true; } }
+                else { sw.dx = (float)(rng.NextDouble() * 60 - 30); sw.dy = -200; sw.speed = 1.2f; M.energy = Mathf.Min(M.energy, .9f); }
+            }
+            else if (R.over && M.rally >= smacRalli && Mathf.Abs(M.me.y - Court.NET) > 2.6f) { M.energy = 1; sw.dx = 26; sw.dy = -230; sw.speed = 2.4f; if (jv) { sw.dx = tnJest[0]; sw.dy = tnJest[1]; sw.speed = tnJest[2]; sw.bekle = tnJest[3]; } tnSmac = true; }
             else { double k = rng.NextDouble(); if (R.over || k < .5) { sw.dx = (float)(rng.NextDouble() * 140 - 70); sw.dy = -200; sw.speed = 1.2f; } else if (k < .75) { sw.dx = (float)(rng.NextDouble() * 80 - 40); sw.dy = -120; sw.speed = .5f; } else { sw.dx = (float)(rng.NextDouble() * 180 - 90); sw.dy = -160; sw.speed = 1.8f; } M.energy = Mathf.Min(M.energy, .9f); }
             bool ok = M.SwipeShot(sw); sb.AppendLine("KAYDIR " + n + " " + sw.dx.ToString("F0", TK) + " " + sw.dy.ToString("F0", TK) + " " + sw.speed.ToString("F1", TK) + " " + (ok ? M.sonTip : "red"));
         }
         IEnumerator TnMac(string ad, Dictionary<string, string> d)
         {
-            int denN = (int)TnF(TnAl(d, "dene"), 5); string kos = TnAl(d, "kos", "smac"); bool serbest = TnAl(d, "serbest", "0") == "1"; tnJest = null; if (d.ContainsKey("jest")) { tnJest = new float[4]; var jp = d["jest"].Split(','); for (int i = 0; i < jp.Length && i < 4; i++) tnJest[i] = TnF(jp[i]); }
+            int denN = (int)TnF(TnAl(d, "dene"), 5); string kos = TnAl(d, "kos", "smac"); bool serbest = TnAl(d, "serbest", "0") == "1"; tnDuvar = TnAl(d, "duvar"); tnJest = null; if (d.ContainsKey("jest")) { tnJest = new float[4]; var jp = d["jest"].Split(','); for (int i = 0; i < jp.Length && i < 4; i++) tnJest[i] = TnF(jp[i]); }
             for (int dene = 0; dene < denN; dene++)
             {
                 d["bot"] = ((int)TnF(TnAl(d, "bot0"), 11) + dene).ToString(); d["tohum"] = ((int)TnF(TnAl(d, "tohum0"), 4242) + dene * 31).ToString(); yield return TnMacKur(d); var M = root.match; M.gorevler.Clear(); var sb = new StringBuilder(); int smR = (int)TnF(TnAl(d, "smacralli"), 5); float enCok = TnF(TnAl(d, "sure"), 12);
                 M.sc[0] = (int)TnF(TnAl(d, "ben"), 9); M.sc[1] = (int)TnF(TnAl(d, "rakip"), 7); bool son = TnAl(d, "son", "0") == "1"; if (son && !d.ContainsKey("ben")) { M.sc[0] = M.target - 1; M.sc[1] = M.target - 3; }
                 if (d.ContainsKey("hedef")) M.target = (int)TnF(d["hedef"]);
-                M.server = "me"; M.wait = 0; typeof(Match).GetMethod("SetupServe", EF_OZEL).Invoke(M, null); SabitDt = HudDt = Time.captureDeltaTime = 1f / 60; tnSmac = false; tnEr = tnSv = 0; for (int i = 0; i < 30; i++) { HzKor(); yield return null; }
+                M.server = "me"; M.wait = 0; typeof(Match).GetMethod("SetupServe", EF_OZEL).Invoke(M, null); SabitDt = HudDt = Time.captureDeltaTime = 1f / 60; tnSmac = tnBlok = false; tnEr = tnSv = 0; for (int i = 0; i < 30; i++) { HzKor(); yield return null; }
                 tnF = Kit.W(M.me.x, M.me.y, 0); if (d.ContainsKey("kam")) { var kam = TnKamera(d["kam"]); bool sade = TnAl(d, "sade", "1") == "1"; tnKam.her = c => { TnKamKoy(c, kam); if (sade) TnSade(false); }; root.HudKatman.enabled = false; }
-                bool online = TnAl(d, "online", "0") == "1"; int birak = (int)TnF(TnAl(d, "birak"), 0), sonN = 0; root.EkranOnlineDans(online); int n = 0, s0 = M.sc[0], s1 = M.sc[1], ben = M.me.tmN, op = M.op.tmN, bitK = -1; bool kazandi = false, olu = false, akis = false; float sonra = TnF(TnAl(d, "sonra"), 1.6f);
+                bool online = TnAl(d, "online", "0") == "1"; int birak = (int)TnF(TnAl(d, "birak"), 0), sonN = 0; root.EkranOnlineDans(online); string imz = null; int okN = 0; int n = 0, s0 = M.sc[0], s1 = M.sc[1], ben = M.me.tmN, op = M.op.tmN, bitK = -1; bool kazandi = false, olu = false, akis = false; float sonra = TnF(TnAl(d, "sonra"), 1.6f);
                 while (n < enCok * 60)
                 {
                     tnT = n / 60f; if (tnKam.her != null) { M.freeze = 0; CourtView.YakinUc(true); } bool birakti = birak > 0 && M.rally >= birak && M.s != null && M.s.from == "op"; if (birakti) M.me.stun = Mathf.Max(M.me.stun, .3f); else TnBot(M, smR, sb, n);
                     if (online && M.matchDone) { sonN++; if (root.RakipZafer && TN_T0.GetValue(root) is float ts0 && ts0 >= 0) TN_T0.SetValue(root, Time.unscaledTime - sonN / 60f); if (sonN == 168) AK_GEC.SetValue(root, true); }   // turun kareleri yavaş: süre kareyle sayılır (gerçekte 2,8 sn)
+                    if (tnBlok && !M.between && M.s != null && M.s.from == "op") M.me.stun = Mathf.Max(M.me.stun, .3f);
                     if (!serbest && tnSmac && !M.between && M.s != null && M.s.from == "me") { M.op.stun = 1; if (M.icpt != null && M.icpt.who == "op") M.icpt.leave = true; }
                     yield return null; yield return TnYaz(ad, n);
                     var c = root.cam; var b = root.shuttle.BodyPos; var q = c.WorldToViewportPoint(b); var m = c.WorldToViewportPoint(Kit.W(M.me.x, M.me.y, .9f)); sb.AppendLine("K " + n + " " + q.x.ToString("F4", TK) + " " + q.y.ToString("F4", TK) + " " + m.x.ToString("F4", TK) + " " + m.y.ToString("F4", TK) + " " + M.clock.ToString("F3", TK));
                     if (M.me.tmN != ben) { ben = M.me.tmN; sb.AppendLine("VUR " + n + " me " + (M.s != null ? M.s.type : "-") + " " + (M.s != null ? M.s.Speed.ToString("F1", TK) : "0")); }
                     if (M.op.tmN != op) { op = M.op.tmN; sb.AppendLine("VUR " + n + " op " + (M.s != null ? M.s.type : "-") + " " + (M.s != null ? M.s.Speed.ToString("F1", TK) : "0")); }
+                    { string im = M.op.imzaT > 0 ? M.op.imzaId : null; if (im != imz) { imz = im; sb.AppendLine("IMZA " + n + " " + (im ?? "-")); } if (M.okudun != okN) { okN = M.okudun; sb.AppendLine("OKUDUN " + n); } }
                     if (M.s != null && M.s.dead != olu) { olu = M.s.dead; if (olu) sb.AppendLine("YER " + n); } if (M.flow != akis) { akis = M.flow; sb.AppendLine("AKIS " + n + " " + akis); }
-                    if (bitK < 0 && (M.sc[0] != s0 || M.sc[1] != s1)) { bitK = n; kazandi = M.sc[0] != s0; sb.AppendLine("SAYI " + n + " " + (kazandi ? "ben" : "rakip")); if (!kazandi && kos != "kayip") break; }
+                    if (bitK < 0 && (M.sc[0] != s0 || M.sc[1] != s1)) { bitK = n; kazandi = M.sc[0] != s0; sb.AppendLine("SAYI " + n + " " + (kazandi ? "ben" : "rakip")); if (!kazandi && kos != "kayip" && kos != "blok" && kos != "imza") break; }
                     n++; if (bitK >= 0 && n > bitK + sonra * 60) break;
                 }
                 rap.AppendLine(ad + " deneme " + dene + " · " + n + " kare · kazandı " + kazandi + " · smaç " + tnSmac); SabitDt = HudDt = 0; Time.captureDeltaTime = 0;
-                bool tuttu = kos == "hile" ? kazandi && M.hileler > 0 && M.sonHile != null : kos == "imza" ? bitK >= 0 && M.imzaSay > 0 : kos == "kayip" ? bitK >= 0 && !kazandi : kazandi && tnSmac; rap.AppendLine("   hile " + M.hileler + " " + M.sonHile + " imza " + M.imzaSay + " okudun " + M.okudun + " karşı " + (M.stil != null ? M.stil.isim : "-"));
+                bool tuttu = kos == "hile" ? kazandi && M.hileler > 0 && M.sonHile != null : kos == "imza" ? bitK >= 0 && M.imzaSay > 0 : kos == "blok" ? bitK >= 0 && !kazandi && tnBlok : kos == "oku" ? kazandi && M.okudun > 0 : kos == "kayip" ? bitK >= 0 && !kazandi : kazandi && tnSmac; rap.AppendLine("   hile " + M.hileler + " " + M.sonHile + " imza " + M.imzaSay + " okudun " + M.okudun + " karşı " + (M.stil != null ? M.stil.isim : "-"));
                 if (tuttu) { File.WriteAllText(Path.Combine(dir, "mac_" + ad + ".txt"), sb.ToString()); break; }
                 var k = Path.Combine(dir, "kl_" + ad); if (dene < denN - 1 && Directory.Exists(k)) Directory.Delete(k, true); else File.WriteAllText(Path.Combine(dir, "mac_" + ad + ".txt"), sb.ToString()); tnKam.her = null; root.AnaMenu(); yield return Bekle(6);
             }
             GameRoot.TurTohum = 0; root.EkranOnlineDans(false);
+        }
+        // ---- giris: tur finali girişi (yürüyüş + VS kartı), gerçek akış ----
+        IEnumerator TnGiris(string ad, Dictionary<string, string> d)
+        {
+            yield return TnMacKur(d); root.AnaMenu(); yield return Bekle(8); string gor = PlayerPrefs.GetString("tuytop_rakip_giris", ""); PlayerPrefs.DeleteKey("tuytop_rakip_giris");
+            Ayar.kariyerModu = true; Ayar.kariyerSecim = (int)TnF(TnAl(d, "kariyer"), 5); GameRoot.TurTohum = (int)TnF(TnAl(d, "tohum"), 4242); root.ekranMekan = (int)TnF(TnAl(d, "mekan"), 0) - 1;
+            GameRoot.geriKapali = false; SabitDt = HudDt = Time.captureDeltaTime = 1f / 60; root.StartMatch(false, false, false); GameRoot.geriKapali = true; botAcik = false; int n = 0, enCok = (int)(TnF(TnAl(d, "sure"), 6) * 60);
+            rap.AppendLine(ad + ": giriş " + root.GirisSure.ToString("F2", TK) + " sn · yürüyüş " + root.PatronYuruyor + " · final " + root.PatronFinal);
+            while (n < enCok && root.girisT > 0) { yield return null; yield return TnYaz(ad, n); n++; }
+            rap.AppendLine(ad + ": " + n + " kare · " + root.HudKatman.VsTani); PlayerPrefs.SetString("tuytop_rakip_giris", gor); root.GirisAtla(); SabitDt = HudDt = 0; Time.captureDeltaTime = 0; GameRoot.TurTohum = 0;
         }
         static readonly FieldInfo TN_T0 = typeof(GameRoot).GetField("dansT0", EF_OZEL);
 
