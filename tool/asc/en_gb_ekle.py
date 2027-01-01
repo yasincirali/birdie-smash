@@ -156,6 +156,14 @@ def calis(asc, uyg, surum, kuru):
     print("en-US önizleme:", us_ad, "| başlık/arama:", sorted(t for t, _ in us_yer))
     print(f"en-GB: bilgi {'VAR' if YENI in bl else 'yok'}, sürüm {'VAR' if YENI in vl else 'yok'}")
     if kuru:
+        for loc in (YENI, KAYNAK):   # yalnız okur: kare ve videoların işlenme hâli
+            if loc in vl:
+                for t, ss in setler(asc, vl[loc]["id"], "appScreenshotSets", "screenshotDisplayType").items():
+                    print(f"  {loc} {t}:", [(k["attributes"].get("assetDeliveryState") or {}).get("state") for k in kareler(asc, ss["id"])])
+                for t, ss in setler(asc, vl[loc]["id"], "appPreviewSets", "previewType").items():
+                    for q in onizlemeler(asc, ss["id"]):
+                        a = q["attributes"]
+                        print(f"  {loc} {t} {a.get('fileName')}: video {a.get('videoDeliveryState')} dosya {a.get('assetDeliveryState')} kare {a.get('previewFrameTimeCode')}")
         print("KURU: hiçbir şey değişmedi. İncelemeye GÖNDERİLMEDİ.")
         return 0
 
