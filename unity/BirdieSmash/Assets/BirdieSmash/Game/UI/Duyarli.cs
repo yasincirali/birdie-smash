@@ -310,7 +310,7 @@ namespace BirdieSmash.Game
         void Topla_(VisualElement v, List<VisualElement> oge, List<ScrollView> svl, bool altAcik)
         {
             if (v == null) return; var rs = v.resolvedStyle;
-            if (rs.display == DisplayStyle.None || rs.visibility == Visibility.Hidden || rs.opacity <= .01f) return;
+            if (rs.display == DisplayStyle.None || rs.visibility == Visibility.Hidden || rs.opacity <= .01f || v is Katman && ((Katman)v).Kapali) return;
             if (v == zemin || v == kalkan || (!altAcik && v == altKatman)) return;
             var sv = v as ScrollView; if (sv != null) svl.Add(sv);
             var l = v as Label; var b = v.userData as ErisimBilgi;

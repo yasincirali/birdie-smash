@@ -40,7 +40,7 @@ namespace BirdieSmash.Game
         }
         void ErisimTopla(VisualElement e, string okunan)
         {
-            if (e == null || e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden || e.resolvedStyle.opacity < .05f) return;
+            if (e == null || e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden || e.resolvedStyle.opacity < .05f || e is Katman && ((Katman)e).Kapali) return;   // Kapali: geçişte giden ekran
             var b = e.userData as ErisimBilgi; bool dolu = b != null && !string.IsNullOrEmpty(b.etiket); string rol = dolu ? b.rol : null;
             bool bas = rol == "dugme" || rol == "sekme" || rol == "kaydirici" || !dolu && Basilir(e) == e;
             if (dolu || bas || okunan == null && e is Label)

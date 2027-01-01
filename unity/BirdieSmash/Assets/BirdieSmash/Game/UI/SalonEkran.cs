@@ -253,7 +253,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             IVisualElementScheduledItem iz = null; int isikN = 0;
             iz = s.schedule.Execute(() =>
             {
-                if (s.panel == null) { iz.Pause(); return; }
+                if (s.panel == null) { iz.Pause(); return; } if (sayfaGiden != null && s.parent == sayfaGiden) return;   // çıkıyor: kamera artık öteki ekranın
                 if (slFigur.image != (root.afis != null ? root.afis.rt : null)) SalonYerlestir();
                 if (slBulundu) { SalonBulunduAdim(); return; }
                 bool ag = AgYok(); if (ag != slAgYok) { slAgYok = ag; if (!ag && ugsListeYok) { ugsListe = null; ugsListeYok = false; } SalonYenile(); return; }
