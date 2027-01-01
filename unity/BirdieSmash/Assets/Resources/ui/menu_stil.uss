@@ -1964,7 +1964,7 @@
 .buyuk-yazi .cip--sar .dugme-yazi, .buyuk-yazi .cip--sar .dugme-alt { align-self: stretch; }
 .cip--sar .cip-tik { margin-right: 4px; }
 /* 2027-01-01 menü denetimi (r1526 iPad): seçili "Hamamböceği" ✓ ile 72 birime düşüp "Hamamböceğ/i" bölünüyordu (11 pt'de 75 gerekir). */
-.genis .cip.cip--sar { padding-left: 2px; padding-right: 2px; }
+.genis .cip.cip--sar.cip--secili { padding-left: 2px; padding-right: 2px; }
 .genis .cip--sar .cip-tik { margin-right: 2px; }
 /* 2026-12-23 Dolap deneme şeridi dar çekmecede (iPad yan paneli, 320 pt): satın alma düğmesi tam genişlik, Bırak altında tam genişlik.
    ".satir.arali.deneme-cubuk-dugmeler" üç sınıflı kurallar (büyük yazı) gibi yazıldı, yoksa ".satir.arali" yön kuralı ezer. */
