@@ -17,6 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import derleme_ve_not as dn  # noqa: E402
 from derleme_ve_not import gb, tuy  # noqa: E402
 
+ESKI_DIL = "It is available in English and Turkish; the language follows the device setting."
+YENI_DIL = ("It is available in 9 languages (English, Turkish, Indonesian, Malay, Danish, Japanese, Korean, Traditional Chinese and Thai); "
+            "the language follows the device setting.")
 KAPALI = ("COMPLETE", "CANCELING", "COMPLETING")
 
 
@@ -98,6 +101,12 @@ def calis(asc, uyg, surum, no, kuru):
             paket[p] = t[0]["id"]
         else:
             sorun.append(p)
+    nt = rd["attributes"].get("notes") or ""
+    ekler = asc.hepsi(f"/v1/appStoreReviewDetails/{rd['id']}/appStoreReviewAttachments?limit=10")
+    print(f"İnceleme notu: {len(nt)} karakter, eski dil cümlesi {nt.count(ESKI_DIL)}, yenisi {nt.count(YENI_DIL)} kez; Tüy cümlesi {nt.count(dn.YENI_CUMLE)}; "
+          f"ek dosya {[(e['attributes'].get('fileName', '').rsplit('.', 1)[-1], (e['attributes'].get('assetDeliveryState') or {}).get('state')) for e in ekler]}")
+    if nt.count(ESKI_DIL) + nt.count(YENI_DIL) != 1 or nt.count(dn.YENI_CUMLE) != 1:
+        sorun.append("inceleme notu")
     print("Engel:", sorun or "yok")
     if kuru:
         print("NOT-SIFRELI " + sifrele(rd["attributes"].get("notes") or ""))
@@ -105,6 +114,17 @@ def calis(asc, uyg, surum, no, kuru):
         return 0
     if sorun:
         raise SystemExit("Gönderilmedi.")
+
+    if ESKI_DIL in nt:   # "açıklamaları güncel gir": oyun 9 dilde
+        hedef = nt.replace(ESKI_DIL, YENI_DIL)
+        assert len(hedef) <= 4000
+        asc.istek("PATCH", f"/v1/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["id"], "attributes": {"notes": hedef}}})
+        if dn.inceleme(asc, v["id"])["attributes"].get("notes") != hedef:
+            raise SystemExit("İnceleme notu geri okunamadı; gönderilmedi.")
+        print("İnceleme notu: dil cümlesi 9 dile güncellendi, geri okundu ok")
+        sonra = dn.hepsi(asc, uyg, surum, bilgi)[4]
+        if tuy.fark(once, sonra):
+            raise SystemExit(f"Beklenmeyen fark {tuy.fark(once, sonra)}; gönderilmedi.")
 
     gid = asc.istek("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
                     "relationships": {"app": {"data": {"type": "apps", "id": uyg}}}}})["data"]["id"]
