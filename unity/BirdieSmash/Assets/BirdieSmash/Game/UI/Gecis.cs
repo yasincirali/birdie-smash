@@ -5,7 +5,8 @@
 //   3 tam sayfa → sekme  sayfa geldiği yöne söner, altındaki ekran ilk karede yerinde
 //   4, 5 sayfadan sayfaya ileri ve geri: iki sayfa katmanı sırayla kullanılır
 // Gezinme beklemez: yeni bir dokunuş süren geçişi bitirir. Yalnız opaklık ve kayma oynar; duran
-// ekranın boyu sabitlenir, yerleşim yeniden hesaplanmaz. Hareketi azaltta hiçbiri çalışmaz. Süreler USS'te (.giris, .cikis).
+// ekranın boyu sabitlenir, yerleşim yeniden hesaplanmaz. Hareketi azaltta hiçbiri çalışmaz. Katmanların hareketi satır içi stille yazılır
+// (KatmanGir, KatmanCik): kökte bir sınıf değişirse o ekranın bütün öğelerinin stili baştan hesaplanır. Küçük parçalar USS'te (.giris, .cikis).
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -19,7 +20,7 @@ namespace BirdieSmash.Game
         // ekran okuyucu ve taşma denetimi onu saymaz.
         sealed class Katman : VisualElement
         {
-            public bool Kapali;
+            public bool Kapali; public int Sira;   // Sira: bekleyen adım eskidiyse çalışmaz
             public Katman() { RegisterCallback<PointerDownEvent>(e => { if (!Kapali) return; for (var v = e.target as VisualElement; v != null && v != this; v = v.parent) if (v.ClassListContains("geri-simge")) return; e.StopImmediatePropagation(); }, UnityEngine.UIElements.TrickleDown.TrickleDown); }
         }
 
@@ -51,6 +52,7 @@ namespace BirdieSmash.Game
         {
             if (uygVar && uygTam == tam && uygSekme == s) return GC_AYNI;
             bool sekmeDon = gecisVar && gcTur == GC_SEKME && gcSekme == (int)s && tam == null;   // sönmekte olan sekmeye geri dönüldü: baştan girmez, kaldığı yerden belirir
+            float donus = sekmeDon ? sekmeKok[(int)s].resolvedStyle.opacity : 0, giden = gecisVar ? (uygTam == null ? sekmeKok[(int)uygSekme] : sayfa).resolvedStyle.opacity : 1;   // yarım kalan geçiş bulunduğu yerden sürer
             GecisBitir(); bool olur = GecisOlur && anim; string eTam = uygTam; Sekme eS = uygSekme; int eDer = uygDer; bool vardi = uygVar;
             uygVar = true; uygTam = tam; uygSekme = s; uygDer = gez.Derinlik - (gez.AcikAltSayfa != null ? 1 : 0); gcSekmeDon = vardi && eTam != null && tam == null && s == eS;
             // Sayfanın altında açılan sayfadan dönünce kaydırma yeri kalır.
@@ -60,13 +62,13 @@ namespace BirdieSmash.Game
             if (gcTur == GC_SEKME || gcTur == GC_AC)
             {
                 gcSekme = (int)eS; var k = sekmeKok[gcSekme]; BoyTut(k); gcZemin = eS == Sekme.Oyna; gcUst = gcTur == GC_AC;
-                if (gcTur == GC_SEKME) { k.AddToClassList("cikis"); if (gcZemin) zemin.AddToClassList("cikis"); else if (s == Sekme.Oyna && !sekmeDon) Giris(zemin); }
+                if (gcTur == GC_SEKME) { KatmanCik(k, CIK_SEKME, CIK_DUZ, 0, giden); if (sekmeDon) KatmanGir(sekmeKok[(int)s], donus); if (gcZemin) zemin.AddToClassList("cikis"); else if (s == Sekme.Oyna && !sekmeDon) Giris(zemin); }
                 else if (gcZemin && tam == Gezinti.ARKADAS) Dondur(afisImg);
             }
             else
             {
                 sayfaGiden = (Katman)sayfa; sayfa = sayfaGiden == sayfaA ? sayfaB : sayfaA; BoyTut(sayfaGiden);
-                if (gcTur == GC_ILERI) sayfa.PlaceInFront(sayfaGiden); else { sayfa.PlaceBehind(sayfaGiden); sayfaGiden.AddToClassList("cikis"); }   // yer değiştiren hep boş katman
+                if (gcTur == GC_ILERI) sayfa.PlaceInFront(sayfaGiden); else { sayfa.PlaceBehind(sayfaGiden); KatmanCik(sayfaGiden, CIK_SAYFA, CIK_YUMUSAK, 24, giden); }   // yer değiştiren hep boş katman
                 if (eTam == Gezinti.ARKADAS && tam == null && s == Sekme.Oyna) Dondur(slFigur);
             }
             gcGiris = !sekmeDon; gecisIs = kok.schedule.Execute(GecisBitir).StartingIn(gcTur == GC_AC || gcTur == GC_ILERI ? GC_UZUN : GC_KISA); return gcTur;
@@ -76,12 +78,29 @@ namespace BirdieSmash.Game
         void GecisBitir()
         {
             if (gecisIs != null) { gecisIs.Pause(); gecisIs = null; } if (!gecisVar) return; gecisVar = false; bool oyna = uygTam == null && uygSekme == Sekme.Oyna;
-            if (gcSekme >= 0) { var k = sekmeKok[gcSekme]; k.RemoveFromClassList("cikis"); BoyBirak(k); k.style.display = uygTam == null && (int)uygSekme == gcSekme ? DisplayStyle.Flex : DisplayStyle.None; gcSekme = -1; }
+            if (gcSekme >= 0) { var k = sekmeKok[gcSekme]; KatmanBirak(k); BoyBirak(k); k.style.display = uygTam == null && (int)uygSekme == gcSekme ? DisplayStyle.Flex : DisplayStyle.None; gcSekme = -1; }
+            if (uygTam == null) KatmanBirak(sekmeKok[(int)uygSekme]); else KatmanBirak(sayfa);
             if (gcZemin) { gcZemin = false; zemin.RemoveFromClassList("cikis"); if (!oyna) { kok.EnableInClassList("koyu", true); if (afisImg != null) afisImg.style.display = DisplayStyle.None; if (afisZemin != null) afisZemin.style.display = DisplayStyle.None; } }
             if (gcUst) { gcUst = false; ust.style.display = uygTam == null ? DisplayStyle.Flex : DisplayStyle.None; }
             if (gcCubuk) { gcCubuk = false; sekmeCubugu.RemoveFromClassList("cikis"); sekmeCubugu.style.position = StyleKeyword.Null; sekmeCubugu.style.left = sekmeCubugu.style.right = sekmeCubugu.style.bottom = StyleKeyword.Null; SekmeCubuguGorunur(); }
-            if (sayfaGiden != null) { var g = sayfaGiden; sayfaGiden = null; g.style.display = DisplayStyle.None; g.Clear(); g.RemoveFromClassList("cikis"); g.RemoveFromClassList("giris"); BoyBirak(g); }
+            if (sayfaGiden != null) { var g = sayfaGiden; sayfaGiden = null; g.style.display = DisplayStyle.None; g.Clear(); KatmanBirak(g); BoyBirak(g); }
             if (gcKopya != null) { if (gcDonuk != null) gcDonuk.image = gcDonuk == afisImg ? root.afis.rt : null; gcDonuk = null; RenderTexture.ReleaseTemporary(gcKopya); gcKopya = null; }
+        }
+        // Giren katman iki kare başlangıç hâlinde durur, sonra USS'teki süreyle oturur. Satır içi değerleri GecisBitir kaldırır.
+        void KatmanGir(VisualElement v, float bas = 0)
+        {
+            bool kay = v == sayfaA || v == sayfaB; int no = ++((Katman)v).Sira; v.style.transitionDuration = SURE_SIFIR; v.style.opacity = bas; if (kay) v.style.translate = new Translate(24, 0, 0);
+            v.schedule.Execute(() => { if (((Katman)v).Sira != no) return; v.style.transitionDuration = StyleKeyword.Null; v.style.opacity = 1f; if (kay) v.style.translate = new Translate(0, 0, 0); }).StartingIn(33);
+        }
+        static readonly List<TimeValue> CIK_SEKME = new List<TimeValue> { new TimeValue(.12f, TimeUnit.Second) }, CIK_SAYFA = new List<TimeValue> { new TimeValue(.17f, TimeUnit.Second) }, CIK_ICERIK = new List<TimeValue> { new TimeValue(.1f, TimeUnit.Second) };
+        static readonly List<EasingFunction> CIK_DUZ = new List<EasingFunction> { new EasingFunction(EasingMode.Linear) }, CIK_YUMUSAK = new List<EasingFunction> { new EasingFunction(EasingMode.EaseInOut) };
+        static void KatmanCik(VisualElement v, List<TimeValue> sure, List<EasingFunction> egri, float kay, float bas = 1)
+        {
+            ((Katman)v).Sira++; if (bas < .99f) { v.style.transitionDuration = SURE_SIFIR; v.style.opacity = bas; } v.style.transitionDuration = sure; if (egri != null) v.style.transitionTimingFunction = egri; v.style.opacity = 0f; if (kay != 0) v.style.translate = new Translate(kay, 0, 0);
+        }
+        static void KatmanBirak(VisualElement v)
+        {
+            ((Katman)v).Sira++; v.style.transitionDuration = StyleKeyword.Null; v.style.transitionTimingFunction = StyleKeyword.Null; v.style.opacity = StyleKeyword.Null; v.style.translate = StyleKeyword.Null;
         }
         static void BoyTut(VisualElement v) { float h = v.layout.height; if (h > 1) { v.style.bottom = StyleKeyword.Auto; v.style.height = h; } ((Katman)v).Kapali = true; }
         static void BoyBirak(VisualElement v) { v.style.bottom = StyleKeyword.Null; v.style.height = StyleKeyword.Null; ((Katman)v).Kapali = false; }
@@ -121,8 +140,8 @@ namespace BirdieSmash.Game
         {
             if (eski == null || eski.parent == null) return; if (Ayar.reduce) { eski.RemoveFromHierarchy(); return; }
             foreach (var o in new List<VisualElement>(eski.parent.Children())) if (o != eski && o != yeni && o.ClassListContains("icerik-degisen")) o.RemoveFromHierarchy();   // önceki geçişten kalan
-            var l = eski.layout; eski.Kapali = true; eski.style.position = Position.Absolute; eski.style.left = l.x; eski.style.top = l.y; eski.style.width = l.width; eski.style.height = l.height; eski.AddToClassList("cikis"); Giris(yeni);
-            yeni.schedule.Execute(() => eski.RemoveFromHierarchy()).StartingIn(GC_KISA);
+            var l = eski.layout; eski.Kapali = true; eski.style.position = Position.Absolute; eski.style.left = l.x; eski.style.top = l.y; eski.style.width = l.width; eski.style.height = l.height; KatmanCik(eski, CIK_ICERIK, null, 0); KatmanGir(yeni);
+            int no = yeni.Sira; yeni.schedule.Execute(() => { eski.RemoveFromHierarchy(); if (yeni.Sira == no) KatmanBirak(yeni); }).StartingIn(GC_KISA);
         }
     }
 }

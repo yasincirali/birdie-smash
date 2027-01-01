@@ -405,7 +405,7 @@ namespace BirdieSmash.Game
             {   // aynı sayfa yeniden kuruluyorsa (üstünde alt sayfa açıldı, kapandı ya da bir değer değişti) yerinde kalır: giriş yok, kaydırma yeri korunur
                 float y = tur == GC_AYNI ? SayfaKaydirma() : kayHedef; if (tam == Gezinti.DUKKAN) dukkanY = Mathf.Max(dukkanY, y);
                 KurBasla(); SayfaKur(tam); KurOlc(tam); sayfa.style.display = DisplayStyle.Flex; if (y > 0 && tam != Gezinti.DUKKAN && tam != Gezinti.ARKADAS) KaydirmaGeri(sayfa, new Vector2(0, y));
-                if (tur == GC_AC || tur == GC_ILERI) Giris(sayfa);
+                if (tur == GC_AC || tur == GC_ILERI) KatmanGir(sayfa);
             }
             else { sayfa.style.display = DisplayStyle.None; sayfa.Clear(); }
             string altS = gez.AcikAltSayfa; bool altGiris = altS != null && !altVar && anim && GecisOlur; altVar = altS != null;
@@ -431,7 +431,7 @@ namespace BirdieSmash.Game
             // Oyna ve Kariyer'deki kart resmi eski renkte kalıp sahneyle ayrışmasın.
             string ra = Ayar.model + Ayar.FORMA; if (rakipAnah != ra) { if (rakipAnah != null) OyunSecimKirlet(); rakipAnah = ra; }
             if (tam == null && kirli[(int)s]) { KurBasla(); if (gcSekmeDon) SekmeYerindeKur(s); else SekmeKur(s); KurOlc(SEKME_KOD[(int)s]); }   // sayfadan aynı sekmeye dönüş: kaydırma yeri kalır
-            if (tur == GC_SEKME && gcGiris) Giris(sekmeKok[(int)s], System.Array.IndexOf(SEKME_SIRA, s) < System.Array.IndexOf(SEKME_SIRA, once));
+            if (tur == GC_SEKME && gcGiris) KatmanGir(sekmeKok[(int)s]);
             // portre: Dolap'ta görünüm değişince üst çubuğun avatarı da yenilensin (sekme değişiminde yoklanır)
             string pa = Ayar.model + PlayerView.Benim().Anahtar(); if (pa != portreAnah) { portreAnah = pa; ustKirli = true; kirli[(int)Sekme.Profil] = true; }
             if (ustKirli) UstKur();

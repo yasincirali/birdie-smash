@@ -58,7 +58,7 @@ namespace BirdieSmash.Game
         public string TaniGecisArtik()
         {
             var b = new System.Text.StringBuilder(); int n = 0; if (gecisVar) b.Append(" geçiş bitmedi"); if (gcKopya != null) b.Append(" kopya duruyor");
-            foreach (var k in sekmeKok) { if (k.resolvedStyle.display != DisplayStyle.None) n++; if (((Katman)k).Kapali || k.ClassListContains("cikis") || k.ClassListContains("giris")) b.Append(" sekme temizlenmedi"); }
+            foreach (var k in sekmeKok) { if (k.resolvedStyle.display != DisplayStyle.None) n++; if (((Katman)k).Kapali || k.style.opacity.keyword != StyleKeyword.Null) b.Append(" sekme temizlenmedi"); }
             bool sekmede = gez.Derinlik - (gez.AcikAltSayfa != null ? 1 : 0) == 0; if (n != (sekmede ? 1 : 0)) b.Append(" " + n + " sekme açık");
             var oteki = sayfa == sayfaA ? sayfaB : sayfaA; if (oteki.childCount > 0 || oteki.resolvedStyle.display != DisplayStyle.None) b.Append(" öteki sayfa dolu");
             if (sekmeCubugu.ClassListContains("cikis") || sekmeCubugu.ClassListContains("giris") || Mathf.Abs(alan.resolvedStyle.translate.y) > .1f) b.Append(" çubuk ya da alan oturmadı"); return b.ToString();
