@@ -1,0 +1,36 @@
+name: ASC — derleme ve sürüm notu
+
+# 2027-01-01 (yasin: "çıkan sonraki bir versiyonu da App Store Connect'e bağlayıp"): 344 yerine 1.0.2 (360), main 0b6b7ac.
+# asc-baglama/kuru-<derleme> yalnız okur, asc-baglama/uygula-<derleme> yazar ve geri okur. İncelemeye göndermez.
+on:
+  push:
+    branches: ['asc-baglama/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asc-baglama
+
+jobs:
+  bagla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests pillow
+      - name: Bağla ve not gir
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          ASC_APP_ID: "6824684283"
+          SURUM: "1.0.2"
+          DAL: ${{ github.ref_name }}
+        run: |
+          DERLEME="${DAL##*-}"; export DERLEME
+          case "$DERLEME" in ''|*[!0-9]*) echo "Derleme dal adından okunamadı: $DAL"; exit 1;; esac
+          case "$DAL" in asc-baglama/uygula-*) python tool/asc/derleme_ve_not.py;; *) python tool/asc/derleme_ve_not.py --kuru;; esac
