@@ -175,7 +175,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         void SalonYerlestir()
         {
             if (slSahne == null || slSahne.panel == null) return; float W = slSahne.layout.width, H = slSahne.layout.height; if (float.IsNaN(W) || W < 2 || H < 2) return;
-            float yan = slSahne.parent != null && Genis ? slSahne.worldBound.xMin : 0, ustPay = guvPay.x; if (float.IsNaN(yan)) yan = 0;
+            float yan = 0, ustPay = guvPay.x; if (Genis) for (VisualElement v = slSahne; v != null; v = v.hierarchy.parent) yan += v.layout.x; if (float.IsNaN(yan)) yan = 0;   // yerleşimden: worldBound açılış kaymasını (24 pt) da sayıyordu
             float bas = 44, ayak = H - SL_PLAKA - 2, h = Mathf.Min(W / .92f, (ayak - bas * .45f) / .60f); slOlcek = h = Mathf.Max(h, 120);
             if (Mathf.Abs(W - slOnceW) + Mathf.Abs(H - slOnceH) + Mathf.Abs(slKat.style.top.value.value + ustPay) < .5f && slFigur.image == (root.afis != null ? root.afis.rt : null)) return; slOnceW = W; slOnceH = H;
             if (Genis)   // iPad: isim bantları ve alt panel sahne gibi ekranın kenarına kadar; içindekiler sütunda kalır
