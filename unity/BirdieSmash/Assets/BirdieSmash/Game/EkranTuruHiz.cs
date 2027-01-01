@@ -123,6 +123,14 @@ namespace BirdieSmash.Game
             }
             Destroy(kok); Hz("urun_sayisi", n, "adet"); Hz("urun_kurulum_ort", kurTop / System.Math.Max(1, n), "ms"); Hz("urun_kurulum_en", kurEn, "ms"); kur2.Sort(); Hz("urun_yukleme_ort", yukTop / System.Math.Max(1, n), "ms"); Hz("urun_kurulum_ikinci", kur2.Count > 0 ? kur2[kur2.Count / 2] : 0, "ms"); kurL.Sort((a, b) => b.Key.CompareTo(a.Key)); string yv = ""; for (int i = 0; i < 8 && i < kurL.Count; i++) yv += " " + kurL[i].Value + "=" + kurL[i].Key.ToString("0"); rap.AppendLine("hiz_bilgi en yavaş kurulan ürünler (ms, ilk kez)" + yv); yield return Resources.UnloadUnusedAssets();
         }
+        IEnumerator HizSayfaTuru()
+        {
+            var ui = root.ui; for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null; Ayar.antrenman = true; Hz("olcek.bas", HzOlcek(), "ms");
+            for (int t = 1; t < 300; t++) { Rakipler.Tohum = t; var rk = PlayerView.Rakip(Match.KariyerRakip(Ayar.ilerleme.Siradaki()), Color.white); if (rk != null && rk.model == null) break; }
+            root.AnaMenu(); ui.Kirlet(); ui.SekmeAc(Sekme.Oyna); yield return PfSure(12);
+            foreach (var g in new[] { "1", "2", "3", "4", "5" }) { yield return HzSayfalar(g); yield return PfSure(4); }
+            Hz("olcek.son", HzOlcek(), "ms");
+        }
         IEnumerator HzSayfalar(string on)
         {
             var ui = root.ui; var l = new List<KeyValuePair<string, System.Action>> {
@@ -131,8 +139,9 @@ namespace BirdieSmash.Game
                 new KeyValuePair<string, System.Action>("soyunma", () => ui.SekmeAc(Sekme.Soyunma)), new KeyValuePair<string, System.Action>("oyna", () => ui.SekmeAc(Sekme.Oyna)) };
             foreach (var s in l)
             {
-                yield return Bekle(15); float son = Time.realtimeSinceStartup, bas = son, en = 0; s.Value(); float senk = (Time.realtimeSinceStartup - bas) * 1000;
-                for (int i = 0; i < 25; i++) { yield return null; float a = Time.realtimeSinceStartup; en = Mathf.Max(en, (a - son) * 1000); son = a; }
+                yield return Bekle(15); float son = Time.realtimeSinceStartup, bas = son, en = 0; string iz = ""; s.Value(); float senk = (Time.realtimeSinceStartup - bas) * 1000;
+                for (int i = 0; i < 25; i++) { yield return null; float a = Time.realtimeSinceStartup; en = Mathf.Max(en, (a - son) * 1000); if (i < 8) iz += " " + ((a - son) * 1000).ToString("0"); son = a; }
+                rap.AppendLine("kareler " + on + "." + s.Key + iz);
                 Hz(on + "." + s.Key + ".cagri", senk, "ms"); Hz(on + "." + s.Key + ".en", en, "ms"); if (s.Key == "diger_modlar" || s.Key == "gunun_maci" || s.Key == "arkadas" || s.Key == "kupa_vitrini") ui.Geri();
             }
             HzYaz();
