@@ -1,0 +1,801 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/birdie-smash/birdie-smash/StandaloneLinux64/BirdieSmash_Data/Managed'
+Mono config path = '/home/runner/work/birdie-smash/birdie-smash/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 1300x2700 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 1300 x 2700 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/birdie-smash/birdie-smash/StandaloneLinux64/BirdieSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 431846336
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.055 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+UnloadTime: 0.475995 ms
+Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=-1115784650 rules=1438 complexSelectors=1662 m_Rules=1438 m_ComplexSelectors=1662 imports=0
+EkranTuru başladı: /home/runner/work/_temp/ekran
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+menü müziği hazır: 142.2 sn, 44100 Hz, 2 kanal, Streaming
+EkranTuru GameRoot True
+EkranTuru bekçi: kare 3 adım başlangıç
+requesting resize 320 x 568
+EkranTuru bekçi: kare 22 adım başlangıç
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+Assertion failed
+EkranTuru bekçi: kare 38 adım başlangıç
+EkranTuru bekçi: kare 60 adım başlangıç
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 177 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 278 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 505 adım başlangıç
+EkranTuru bekçi: kare 636 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 781 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1000 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1230 adım başlangıç
+EkranTuru bekçi: kare 1314 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1493 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1725 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 1957 adım başlangıç
+EkranTuru bekçi: kare 2042 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2218 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2423 adım başlangıç
+EkranTuru bekçi: kare 2502 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2673 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 2868 adım başlangıç
+EkranTuru bekçi: kare 2900 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3089 adım başlangıç
+EkranTuru bekçi: kare 3170 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3351 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3580 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 3811 adım başlangıç
+EkranTuru bekçi: kare 3894 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4070 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4300 adım başlangıç
+EkranTuru bekçi: kare 4451 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4562 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 4793 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5025 adım başlangıç
+EkranTuru bekçi: kare 5109 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5285 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5491 adım başlangıç
+EkranTuru bekçi: kare 5571 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5736 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 5931 adım başlangıç
+EkranTuru bekçi: kare 5961 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6137 adım başlangıç
+EkranTuru bekçi: kare 6245 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6397 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6628 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 6859 adım başlangıç
+EkranTuru bekçi: kare 6942 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7120 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7350 adım başlangıç
+EkranTuru bekçi: kare 7470 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7608 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 7839 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8060 adım başlangıç
+EkranTuru bekçi: kare 8148 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8327 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8533 adım başlangıç
+EkranTuru bekçi: kare 8609 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8776 adım başlangıç
+EkranTuru bekçi: kare 8941 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 8999 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9176 adım başlangıç
+EkranTuru bekçi: kare 9254 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9430 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9657 adım başlangıç
+EkranTuru bekçi: kare 9736 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 9907 adım başlangıç
+EkranTuru bekçi: kare 10037 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10167 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10394 adım başlangıç
+EkranTuru bekçi: kare 10589 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10702 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 10885 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11114 adım başlangıç
+EkranTuru bekçi: kare 11194 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11369 adım başlangıç
+EkranTuru bekçi: kare 11528 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11599 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 11810 adım başlangıç
+EkranTuru bekçi: kare 11901 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12029 adım başlangıç
+requesting resize 320 x 568
+EkranTuru bekçi: kare 12195 adım başlangıç
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12230 adım başlangıç
+EkranTuru bekçi: kare 12432 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12521 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12704 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 12932 adım başlangıç
+EkranTuru bekçi: kare 13010 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13188 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13417 adım başlangıç
+EkranTuru bekçi: kare 13496 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13673 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 13903 adım başlangıç
+EkranTuru bekçi: kare 13986 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14162 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14389 adım başlangıç
+EkranTuru bekçi: kare 14465 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14617 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 14826 adım başlangıç
+EkranTuru bekçi: kare 14897 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15046 adım başlangıç
+EkranTuru bekçi: kare 15158 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15250 adım başlangıç
+EkranTuru bekçi: kare 15445 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15499 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15726 adım başlangıç
+EkranTuru bekçi: kare 15846 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 15981 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16209 adım başlangıç
+EkranTuru bekçi: kare 16336 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16466 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 16698 adım başlangıç
+EkranTuru bekçi: kare 16906 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17010 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17191 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17421 adım başlangıç
+EkranTuru bekçi: kare 17498 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17656 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 17865 adım başlangıç
+EkranTuru bekçi: kare 17938 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18087 adım başlangıç
+EkranTuru bekçi: kare 18226 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18284 adım başlangıç
+EkranTuru bekçi: kare 18357 adım başlangıç
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18527 adım başlangıç
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 18757 adım başlangıç
+EkranTuru bekçi: kare 18799 adım başlangıç
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19012 adım başlangıç
+EkranTuru bekçi: kare 19220 adım başlangıç
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19269 adım başlangıç
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19496 adım başlangıç
+EkranTuru bekçi: kare 19694 adım başlangıç
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19806 adım başlangıç
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 19987 adım başlangıç
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20217 adım başlangıç
+EkranTuru bekçi: kare 20308 adım başlangıç
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20475 adım başlangıç
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20678 adım başlangıç
+EkranTuru bekçi: kare 20756 adım başlangıç
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 20916 adım başlangıç
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 21107 adım başlangıç
+EkranTuru bekçi: kare 21136 adım başlangıç
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 21317 adım başlangıç
+EkranTuru kare 21338 t=1428.2 → mn_dolap_deneme_acik_320x568_tr
+EkranTuru bekçi: kare 21363 adım mn_dolap_deneme_acik_320x568_tr
+EkranTuru kare 21376 t=1435.5 → mn_dolap_deneme_yeten_320x568_tr
+EkranTuru kare 21414 t=1442.7 → mn_dolap_deneme_yetmeyen_320x568_tr
+EkranTuru bekçi: kare 21421 adım mn_dolap_deneme_yetmeyen_320x568_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 21452 t=1450.2 → mn_dolap_deneme_kilitli_320x568_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 21469 adım mn_dolap_deneme_kilitli_320x568_tr
+EkranTuru kare 21490 t=1458.6 → mn_dolap_deneme_yetmeyen_320x568_en
+EkranTuru bekçi: kare 21511 adım mn_dolap_deneme_yetmeyen_320x568_en
+EkranTuru kare 21528 t=1466.6 → mn_dolap_deneme_yetmeyen_320x568_da
+EkranTuru kare 21566 t=1473.6 → mn_dolap_deneme_yetmeyen_320x568_id
+EkranTuru bekçi: kare 21568 adım mn_dolap_deneme_yetmeyen_320x568_id
+EkranTuru kare 21604 t=1481.7 → mn_dolap_deneme_yetmeyen_320x568_ja
+EkranTuru bekçi: kare 21612 adım mn_dolap_deneme_yetmeyen_320x568_ja
+EkranTuru kare 21642 t=1489.7 → mn_dolap_deneme_yetmeyen_320x568_ko
+EkranTuru bekçi: kare 21661 adım mn_dolap_deneme_yetmeyen_320x568_ko
+EkranTuru kare 21680 t=1497.0 → mn_dolap_deneme_yetmeyen_320x568_ms
+EkranTuru bekçi: kare 21711 adım mn_dolap_deneme_yetmeyen_320x568_ms
+EkranTuru kare 21718 t=1504.3 → mn_dolap_deneme_yetmeyen_320x568_th
+EkranTuru kare 21756 t=1512.4 → mn_dolap_deneme_yetmeyen_320x568_zh
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:320.00, height:568.00) world rect: (x:0.00, y:0.00, width:320.00, height:568.00)
+EkranTuru bekçi: kare 21764 adım mn_dolap_deneme_yetmeyen_320x568_zh
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:320.00, height:568.00) world rect: (x:0.00, y:0.00, width:320.00, height:568.00)
+EkranTuru kare 21794 t=1519.7 → mn_dolap_deneme_x2_320x568
+requesting resize 375 x 667
+resizing window to 375 x 667
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 21817 adım mn_dolap_deneme_x2_320x568
+EkranTuru kare 21843 t=1527.1 → mn_dolap_deneme_acik_375x667_tr
+EkranTuru kare 21881 t=1532.7 → mn_dolap_deneme_yeten_375x667_tr
+EkranTuru bekçi: kare 21889 adım mn_dolap_deneme_yeten_375x667_tr
+EkranTuru kare 21919 t=1538.1 → mn_dolap_deneme_yetmeyen_375x667_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 21957 t=1543.2 → mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 21962 adım mn_dolap_deneme_kilitli_375x667_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 22027 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 22097 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 22163 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru bekçi: kare 22232 adım mn_dolap_deneme_kilitli_375x667_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:667.00) world rect: (x:0.00, y:0.00, width:375.00, height:667.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:667.00) world rect: (x:0.00, y:0.00, width:375.00, height:667.00)
+EkranTuru bekçi: kare 22289 adım mn_dolap_deneme_kilitli_375x667_tr
+EkranTuru kare 22299 t=1594.9 → mn_dolap_deneme_x2_375x667
+requesting resize 375 x 812
+resizing window to 375 x 812
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 22348 t=1601.8 → mn_dolap_deneme_acik_375x812_tr
+EkranTuru bekçi: kare 22361 adım mn_dolap_deneme_acik_375x812_tr
+EkranTuru kare 22386 t=1606.9 → mn_dolap_deneme_yeten_375x812_tr
+EkranTuru kare 22424 t=1611.9 → mn_dolap_deneme_yetmeyen_375x812_tr
+EkranTuru bekçi: kare 22436 adım mn_dolap_deneme_yetmeyen_375x812_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 22462 t=1616.9 → mn_dolap_deneme_kilitli_375x812_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 22514 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru bekçi: kare 22589 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru bekçi: kare 22659 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru bekçi: kare 22731 adım mn_dolap_deneme_kilitli_375x812_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.00) world rect: (x:0.00, y:0.00, width:375.00, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.00) world rect: (x:0.00, y:0.00, width:375.00, height:812.00)
+EkranTuru bekçi: kare 22793 adım mn_dolap_deneme_kilitli_375x812_tr
+EkranTuru kare 22804 t=1665.4 → mn_dolap_deneme_x2_375x812
+requesting resize 390 x 844
+resizing window to 390 x 844
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 22853 t=1671.8 → mn_dolap_deneme_acik_390x844_tr
+EkranTuru bekçi: kare 22866 adım mn_dolap_deneme_acik_390x844_tr
+EkranTuru kare 22891 t=1677.1 → mn_dolap_deneme_yeten_390x844_tr
+EkranTuru kare 22929 t=1682.3 → mn_dolap_deneme_yetmeyen_390x844_tr
+EkranTuru bekçi: kare 22939 adım mn_dolap_deneme_yetmeyen_390x844_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 22967 t=1687.1 → mn_dolap_deneme_kilitli_390x844_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23017 adım mn_dolap_deneme_kilitli_390x844_tr
+EkranTuru bekçi: kare 23093 adım mn_dolap_deneme_kilitli_390x844_tr
+EkranTuru bekçi: kare 23167 adım mn_dolap_deneme_kilitli_390x844_tr
+EkranTuru bekçi: kare 23241 adım mn_dolap_deneme_kilitli_390x844_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:811.54) world rect: (x:0.00, y:0.00, width:375.00, height:811.54)
+EkranTuru kare 23309 t=1733.8 → mn_dolap_deneme_x2_390x844
+EkranTuru bekçi: kare 23311 adım mn_dolap_deneme_x2_390x844
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 23358 t=1740.5 → mn_dolap_deneme_acik_390x845_tr
+EkranTuru bekçi: kare 23379 adım mn_dolap_deneme_acik_390x845_tr
+EkranTuru kare 23396 t=1745.9 → mn_dolap_deneme_yeten_390x845_tr
+EkranTuru kare 23434 t=1751.3 → mn_dolap_deneme_yetmeyen_390x845_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23450 adım mn_dolap_deneme_yetmeyen_390x845_tr
+EkranTuru kare 23472 t=1756.4 → mn_dolap_deneme_kilitli_390x845_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23524 adım mn_dolap_deneme_kilitli_390x845_tr
+EkranTuru bekçi: kare 23596 adım mn_dolap_deneme_kilitli_390x845_tr
+EkranTuru bekçi: kare 23666 adım mn_dolap_deneme_kilitli_390x845_tr
+EkranTuru bekçi: kare 23740 adım mn_dolap_deneme_kilitli_390x845_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.50) world rect: (x:0.00, y:0.00, width:375.00, height:812.50)
+EkranTuru bekçi: kare 23806 adım mn_dolap_deneme_kilitli_390x845_tr
+EkranTuru kare 23814 t=1804.5 → mn_dolap_deneme_x2_390x845
+requesting resize 393 x 852
+resizing window to 393 x 852
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 23863 t=1810.9 → mn_dolap_deneme_acik_393x852_tr
+EkranTuru bekçi: kare 23881 adım mn_dolap_deneme_acik_393x852_tr
+EkranTuru kare 23901 t=1816.1 → mn_dolap_deneme_yeten_393x852_tr
+EkranTuru kare 23939 t=1821.4 → mn_dolap_deneme_yetmeyen_393x852_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 23954 adım mn_dolap_deneme_yetmeyen_393x852_tr
+EkranTuru kare 23977 t=1826.3 → mn_dolap_deneme_kilitli_393x852_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 24032 adım mn_dolap_deneme_kilitli_393x852_tr
+EkranTuru bekçi: kare 24107 adım mn_dolap_deneme_kilitli_393x852_tr
+EkranTuru bekçi: kare 24181 adım mn_dolap_deneme_kilitli_393x852_tr
+EkranTuru bekçi: kare 24256 adım mn_dolap_deneme_kilitli_393x852_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.98) world rect: (x:0.00, y:0.00, width:375.00, height:812.98)
+EkranTuru kare 24319 t=1872.2 → mn_dolap_deneme_x2_393x852
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24330 adım mn_dolap_deneme_x2_393x852
+EkranTuru kare 24368 t=1878.7 → mn_dolap_deneme_acik_402x874_tr
+EkranTuru kare 24406 t=1883.8 → mn_dolap_deneme_yeten_402x874_tr
+EkranTuru bekçi: kare 24408 adım mn_dolap_deneme_yeten_402x874_tr
+EkranTuru kare 24444 t=1888.9 → mn_dolap_deneme_yetmeyen_402x874_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 24482 t=1893.7 → mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru bekçi: kare 24484 adım mn_dolap_deneme_kilitli_402x874_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 24561 adım mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru bekçi: kare 24630 adım mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru bekçi: kare 24705 adım mn_dolap_deneme_kilitli_402x874_tr
+EkranTuru bekçi: kare 24780 adım mn_dolap_deneme_kilitli_402x874_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:815.30) world rect: (x:0.00, y:0.00, width:375.00, height:815.30)
+EkranTuru kare 24824 t=1939.0 → mn_dolap_deneme_x2_402x874
+requesting resize 430 x 932
+resizing window to 430 x 932
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 24857 adım mn_dolap_deneme_x2_402x874
+EkranTuru kare 24873 t=1945.7 → mn_dolap_deneme_acik_430x932_tr
+EkranTuru kare 24911 t=1951.2 → mn_dolap_deneme_yeten_430x932_tr
+EkranTuru bekçi: kare 24927 adım mn_dolap_deneme_yeten_430x932_tr
+EkranTuru kare 24949 t=1956.8 → mn_dolap_deneme_yetmeyen_430x932_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 24987 t=1962.0 → mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 25000 adım mn_dolap_deneme_kilitli_430x932_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 25070 adım mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 25133 adım mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 25202 adım mn_dolap_deneme_kilitli_430x932_tr
+EkranTuru bekçi: kare 25273 adım mn_dolap_deneme_kilitli_430x932_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.79) world rect: (x:0.00, y:0.00, width:375.00, height:812.79)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:812.79) world rect: (x:0.00, y:0.00, width:375.00, height:812.79)
+EkranTuru kare 25329 t=2011.8 → mn_dolap_deneme_x2_430x932
+requesting resize 440 x 956
+resizing window to 440 x 956
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 25342 adım mn_dolap_deneme_x2_430x932
+EkranTuru kare 25378 t=2018.5 → mn_dolap_deneme_acik_440x956_tr
+EkranTuru bekçi: kare 25411 adım mn_dolap_deneme_acik_440x956_tr
+EkranTuru kare 25416 t=2024.1 → mn_dolap_deneme_yeten_440x956_tr
+EkranTuru kare 25454 t=2029.6 → mn_dolap_deneme_yetmeyen_440x956_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 25484 adım mn_dolap_deneme_yetmeyen_440x956_tr
+EkranTuru kare 25492 t=2034.5 → mn_dolap_deneme_kilitli_440x956_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 25530 t=2039.9 → mn_dolap_deneme_yetmeyen_440x956_en
+EkranTuru bekçi: kare 25555 adım mn_dolap_deneme_yetmeyen_440x956_en
+EkranTuru kare 25568 t=2045.3 → mn_dolap_deneme_yetmeyen_440x956_da
+EkranTuru kare 25606 t=2050.6 → mn_dolap_deneme_yetmeyen_440x956_id
+EkranTuru bekçi: kare 25626 adım mn_dolap_deneme_yetmeyen_440x956_id
+EkranTuru kare 25644 t=2056.0 → mn_dolap_deneme_yetmeyen_440x956_ja
+EkranTuru kare 25682 t=2061.4 → mn_dolap_deneme_yetmeyen_440x956_ko
+EkranTuru bekçi: kare 25697 adım mn_dolap_deneme_yetmeyen_440x956_ko
+EkranTuru kare 25720 t=2066.9 → mn_dolap_deneme_yetmeyen_440x956_ms
+EkranTuru kare 25758 t=2072.4 → mn_dolap_deneme_yetmeyen_440x956_th
+EkranTuru bekçi: kare 25768 adım mn_dolap_deneme_yetmeyen_440x956_th
+EkranTuru kare 25796 t=2078.0 → mn_dolap_deneme_yetmeyen_440x956_zh
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:375.00, height:814.77) world rect: (x:0.00, y:0.00, width:375.00, height:814.77)
+EkranTuru bekçi: kare 25827 adım mn_dolap_deneme_yetmeyen_440x956_zh
+EkranTuru kare 25834 t=2084.4 → mn_dolap_deneme_x2_440x956
+requesting resize 744 x 1133
+resizing window to 744 x 1133
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 25878 adım mn_dolap_deneme_x2_440x956
+EkranTuru kare 25883 t=2094.4 → mn_dolap_deneme_acik_744x1133_tr
+EkranTuru kare 25921 t=2101.9 → mn_dolap_deneme_yeten_744x1133_tr
+EkranTuru bekçi: kare 25931 adım mn_dolap_deneme_yeten_744x1133_tr
+EkranTuru kare 25959 t=2109.4 → mn_dolap_deneme_yetmeyen_744x1133_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 25981 adım mn_dolap_deneme_yetmeyen_744x1133_tr
+EkranTuru kare 25997 t=2116.6 → mn_dolap_deneme_kilitli_744x1133_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 26037 adım mn_dolap_deneme_kilitli_744x1133_tr
+EkranTuru bekçi: kare 26088 adım mn_dolap_deneme_kilitli_744x1133_tr
+EkranTuru bekçi: kare 26136 adım mn_dolap_deneme_kilitli_744x1133_tr
+EkranTuru bekçi: kare 26190 adım mn_dolap_deneme_kilitli_744x1133_tr
+EkranTuru bekçi: kare 26240 adım mn_dolap_deneme_kilitli_744x1133_tr
+EkranTuru bekçi: kare 26291 adım mn_dolap_deneme_kilitli_744x1133_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:533.21, height:812.00) world rect: (x:0.00, y:0.00, width:533.21, height:812.00)
+EkranTuru kare 26339 t=2182.8 → mn_dolap_deneme_x2_744x1133
+requesting resize 768 x 1024
+resizing window to 768 x 1024
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 26345 adım mn_dolap_deneme_x2_744x1133
+EkranTuru kare 26388 t=2190.7 → mn_dolap_deneme_acik_768x1024_tr
+EkranTuru bekçi: kare 26405 adım mn_dolap_deneme_acik_768x1024_tr
+EkranTuru kare 26426 t=2197.6 → mn_dolap_deneme_yeten_768x1024_tr
+EkranTuru bekçi: kare 26458 adım mn_dolap_deneme_yeten_768x1024_tr
+EkranTuru kare 26464 t=2204.5 → mn_dolap_deneme_yetmeyen_768x1024_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 26502 t=2211.1 → mn_dolap_deneme_kilitli_768x1024_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 26518 adım mn_dolap_deneme_kilitli_768x1024_tr
+EkranTuru bekçi: kare 26571 adım mn_dolap_deneme_kilitli_768x1024_tr
+EkranTuru bekçi: kare 26627 adım mn_dolap_deneme_kilitli_768x1024_tr
+EkranTuru bekçi: kare 26679 adım mn_dolap_deneme_kilitli_768x1024_tr
+EkranTuru bekçi: kare 26734 adım mn_dolap_deneme_kilitli_768x1024_tr
+EkranTuru bekçi: kare 26787 adım mn_dolap_deneme_kilitli_768x1024_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:609.00, height:812.00) world rect: (x:0.00, y:0.00, width:609.00, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:609.00, height:812.00) world rect: (x:0.00, y:0.00, width:609.00, height:812.00)
+EkranTuru bekçi: kare 26839 adım mn_dolap_deneme_kilitli_768x1024_tr
+EkranTuru kare 26844 t=2274.3 → mn_dolap_deneme_x2_768x1024
+requesting resize 820 x 1180
+resizing window to 820 x 1180
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru kare 26893 t=2283.7 → mn_dolap_deneme_acik_820x1180_tr
+EkranTuru bekçi: kare 26895 adım mn_dolap_deneme_acik_820x1180_tr
+EkranTuru kare 26931 t=2291.4 → mn_dolap_deneme_yeten_820x1180_tr
+EkranTuru bekçi: kare 26943 adım mn_dolap_deneme_yeten_820x1180_tr
+EkranTuru kare 26969 t=2299.1 → mn_dolap_deneme_yetmeyen_820x1180_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 26992 adım mn_dolap_deneme_yetmeyen_820x1180_tr
+EkranTuru kare 27007 t=2306.5 → mn_dolap_deneme_kilitli_820x1180_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 27045 adım mn_dolap_deneme_kilitli_820x1180_tr
+EkranTuru bekçi: kare 27094 adım mn_dolap_deneme_kilitli_820x1180_tr
+EkranTuru bekçi: kare 27142 adım mn_dolap_deneme_kilitli_820x1180_tr
+EkranTuru bekçi: kare 27190 adım mn_dolap_deneme_kilitli_820x1180_tr
+EkranTuru bekçi: kare 27242 adım mn_dolap_deneme_kilitli_820x1180_tr
+EkranTuru bekçi: kare 27291 adım mn_dolap_deneme_kilitli_820x1180_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:564.27, height:812.00) world rect: (x:0.00, y:0.00, width:564.27, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:564.27, height:812.00) world rect: (x:0.00, y:0.00, width:564.27, height:812.00)
+EkranTuru bekçi: kare 27339 adım mn_dolap_deneme_kilitli_820x1180_tr
+EkranTuru kare 27349 t=2375.6 → mn_dolap_deneme_x2_820x1180
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 27389 adım mn_dolap_deneme_x2_820x1180
+EkranTuru kare 27398 t=2385.3 → mn_dolap_deneme_acik_1024x1366_tr
+EkranTuru kare 27436 t=2393.6 → mn_dolap_deneme_yeten_1024x1366_tr
+EkranTuru bekçi: kare 27438 adım mn_dolap_deneme_yeten_1024x1366_tr
+EkranTuru kare 27474 t=2401.8 → mn_dolap_deneme_yetmeyen_1024x1366_tr
+EkranTuru bekçi: kare 27484 adım mn_dolap_deneme_yetmeyen_1024x1366_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 27512 t=2409.7 → mn_dolap_deneme_kilitli_1024x1366_tr
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 27532 adım mn_dolap_deneme_kilitli_1024x1366_tr
+EkranTuru bekçi: kare 27577 adım mn_dolap_deneme_kilitli_1024x1366_tr
+EkranTuru bekçi: kare 27621 adım mn_dolap_deneme_kilitli_1024x1366_tr
+EkranTuru bekçi: kare 27670 adım mn_dolap_deneme_kilitli_1024x1366_tr
+EkranTuru bekçi: kare 27716 adım mn_dolap_deneme_kilitli_1024x1366_tr
+EkranTuru bekçi: kare 27760 adım mn_dolap_deneme_kilitli_1024x1366_tr
+EkranTuru bekçi: kare 27805 adım mn_dolap_deneme_kilitli_1024x1366_tr
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:608.70, height:812.00) world rect: (x:0.00, y:0.00, width:608.70, height:812.00)
+Layout update is struggling to process current layout (consider simplifying to avoid recursive layout): PanelRootElement PanelSettings (x:0.00, y:0.00, width:608.70, height:812.00) world rect: (x:0.00, y:0.00, width:608.70, height:812.00)
+EkranTuru bekçi: kare 27850 adım mn_dolap_deneme_kilitli_1024x1366_tr
+EkranTuru kare 27854 t=2484.1 → mn_dolap_deneme_x2_1024x1366
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 27879 adım mn_dolap_deneme_x2_1024x1366
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
