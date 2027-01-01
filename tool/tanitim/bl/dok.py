@@ -4,14 +4,16 @@ from mathutils import Matrix
 DK=os.environ.get('DK','/tmp/w/dk/')
 def srgb(c): return tuple((x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4) for x in c[:3])
 _mc={}
+_KIM=[None]   # figür adı: aynı adlı ama ten rengi farklı dokular (ov_<figür>__<doku>)
 def malzeme(m,ten=None):
-    anahtar=json.dumps(m,sort_keys=True)
+    kim=_KIM[0]; ov=lambda ad:os.path.join(os.path.dirname(os.path.abspath(__file__)),'ov_%s__%s'%(kim,ad))
+    anahtar=json.dumps(m,sort_keys=True)+(kim if kim and any(isinstance(v,str) and os.path.exists(ov(v)) for v in m.values()) else '')
     if anahtar in _mc: return _mc[anahtar]
     b=bpy.data.materials.new(m.get('ad','x')); b.use_nodes=True; nt=b.node_tree; p=nt.nodes['Principled BSDF']; col=m.get('_Color',[1,1,1,1]); c=srgb(col); sh=m.get('golge','')
     p.inputs['Roughness'].default_value=max(.28,1-m.get('_Glossiness',.25)*.85); p.inputs['Metallic'].default_value=min(.6,m.get('_Metallic',0)); p.inputs['Specular IOR Level'].default_value=.4; p.inputs['Base Color'].default_value=(*c,1)
     N=nt.nodes.new; L=nt.links.new
     def res(ad,renk=True):
-        yol=DK+ad
+        yol=ov(ad) if kim and os.path.exists(ov(ad)) else DK+ad
         if not os.path.exists(yol): return None
         im=bpy.data.images.load(yol,check_existing=True); im.colorspace_settings.name='sRGB' if renk else 'Non-Color'; return im
     if 'Forma' in sh and m.get('_MainTex'):
@@ -35,6 +37,7 @@ def malzeme(m,ten=None):
     _mc[anahtar]=b; return b
 class Figur:
     def __init__(s,ad,atla=()):
+        _KIM[0]=ad.split('_')[0]
         s.J=J=json.load(open(DK+f'dk_{ad}.json')); ag=gzip.open(DK+f'dk_{ad}.ag.gz').read(); hr=np.frombuffer(gzip.open(DK+f'dk_{ad}.hrk.gz').read(),dtype=np.uint8)
         nd=len(J['dugum']); np_=len(J['parcalar']); K=J['kare']; kb=nd*48+np_; hr=hr[:K*kb].reshape(K,kb); s.K=K; s.hz=J['hz']; s.W=hr[:,:nd*48].copy().view('<f4').reshape(K,nd,3,4); s.acik=hr[:,nd*48:]
         s.sek=[]; s.sagr=None   # yüz şekilleri (köşe + normal farkı) ve kare başına ağırlık
