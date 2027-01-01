@@ -2301,3 +2301,6 @@
 .icerik-degisen.giris { opacity: 0; translate: 0 0; }
 .icerik-degisen.cikis { opacity: 0; transition-duration: 0.1s; }
 .az-hareket #zemin, .az-hareket .afis, .az-hareket .afis-zemin, .az-hareket .sekme-cubugu, .az-hareket .alan, .az-hareket .alt-katman, .az-hareket .icerik-degisen { transition-duration: 0s; }
+/* Başlangıç hâli geçişsiz konur: süre kalınca gelen ekran ilk karede tam görünüp sönüyor, sonra yeniden beliriyordu (bir karelik parlama, r1537). */
+.sayfa.giris, .alt-sayfa.giris, #zemin.giris, .afis.giris, .afis-zemin.giris, .sekme-cubugu.giris, .alt-katman.giris, .icerik-degisen.giris { transition-duration: 0s; }
+.sekme-kok.giris { transition-duration: 0s, 0s, 0s; }
