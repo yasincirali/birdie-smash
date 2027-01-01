@@ -159,7 +159,7 @@ namespace BirdieSmash.Game
         {
             while (sira.Count > SINIR)
             {
-                int ei = -1; for (int i = 0; i < sira.Count; i++) if (!Atilmaz(sira[i])) { ei = i; break; }
+                int ei = -1; for (int i = 0; i < sira.Count - 1; i++) if (!Atilmaz(sira[i])) { ei = i; break; }   // son eklenen atılmaz: çağıran onu birazdan gösterecek
                 if (ei < 0) break; Birak(sira[ei]); sira.RemoveAt(ei);
             }
         }
