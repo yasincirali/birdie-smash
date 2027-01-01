@@ -7,7 +7,7 @@ on:
     branches: ['asc-yedek/**']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   yedek:
@@ -27,13 +27,4 @@ jobs:
           ASC_APP_ID: "6824684283"
           SURUM: "1.0.2"
           YEDEK_KLASOR: ${{ runner.temp }}/yedek/r${{ github.run_number }}
-        run: python tool/asc/yedek.py
-      - name: asc-yedek-sonuc dalına yaz
-        run: |
-          git config user.name "birdie-yedek"; git config user.email "yedek@users.noreply.github.com"
-          W="$RUNNER_TEMP/yedek"; D="r${{ github.run_number }}"
-          export GIT_INDEX_FILE="$RUNNER_TEMP/y.index"; rm -f "$GIT_INDEX_FILE"
-          if git fetch -q --depth=1 origin asc-yedek-sonuc 2>/dev/null; then P="-p FETCH_HEAD"; git read-tree FETCH_HEAD; else P=""; fi
-          git --work-tree="$W" add -f -A -- ":/$D"
-          C=$(git commit-tree "$(git write-tree)" $P -m "asc yedek $D")
-          git push -q origin "$C:refs/heads/asc-yedek-sonuc"; echo "asc-yedek-sonuc/$D yazıldı"
+        run: python tool/asc/iap_oku.py
