@@ -1740,6 +1740,9 @@ static class BotMac
         if (BulutKayit.Karsilastir(ca.Get("tuytop_ekonomi"), bg2(cb), ca.Get(TuyDukkan.ANAHTAR)) != BulutKayit.Karar.Birlestir) Fail("bulut: iki cihazda alım birleşmeli");
         var r3 = BulutKayit.SatinBirlestir(ca.Get("tuytop_ekonomi"), ca.Get(TuyDukkan.ANAHTAR), bg2(cb)); ca.Set("tuytop_ekonomi", r3[0]); ca.Set(TuyDukkan.ANAHTAR, r3[1]); ga = new Gear(ca, 0);
         if (ga.eko.tuy != 2000 || ga.eko.satin != 2000 || TuyDukkan.Toplam(r3[1]) != 2000) Fail("bulut: iki cihazda ayrı alınan paketlerin ikisi de kalmalı: " + ga.eko.tuy);
+        // hiç alım yapmamış ama daha çok oynanmış cihazın görüntüsü yüklenince bu cihazın paketi yeni cüzdana eklenir
+        string bos = BulutKayit.Goruntu(k => k == "tuytop_ekonomi" ? "{\"tuy\":70,\"xp\":900}" : null, k => null); var r5 = BulutKayit.YukleSonrasiBirlestir("{\"tuy\":70,\"xp\":900}", BulutKayit.BulutDefterMetni(bos), ca.Get(TuyDukkan.ANAHTAR));
+        if (r5 == null || Json.Num(Json.Obj(Json.Parse(r5[0])), "tuy", 0) != 2070) Fail("bulut: alımsız görüntü yüklenince yerel paket kaybolmamalı");
         var r4 = BulutKayit.SatinBirlestir(cb.Get("tuytop_ekonomi"), cb.Get(TuyDukkan.ANAHTAR), bg2(ca)); if (Json.Num(Json.Obj(Json.Parse(r4[0])), "tuy", 0) != 2000 || BulutKayit.Eksik(r4[1], bg2(ca)).Count != 0) Fail("bulut: öbür cihaz da iki paketi görmeli, ikinci kez saymamalı");
     }
 

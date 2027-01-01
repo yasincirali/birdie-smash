@@ -57,6 +57,9 @@ namespace BirdieSmash.Core
             var b = Json.Obj(Json.Parse(bulut)); var m = b != null ? Json.Obj(b.ContainsKey("m") ? b["m"] : null) : null;
             return TuyDukkan.Defter.Oku(m != null ? Json.Str(m, TuyDukkan.ANAHTAR, null) : null);
         }
+        // Görüntünün taşıdığı defter (yoksa boş defter). Ac görüntüde olmayan anahtarı yerelde bırakır: hiç alım yapmamış cihazın görüntüsü
+        // yüklenince yerel defter "bunlar zaten cüzdanda" der, oysa cüzdan değişmiştir. YukleSonrasiBirlestir bununla çağrılır (2027-01-01).
+        public static string BulutDefterMetni(string bulut) { return BulutDefter(bulut).Yaz(); }
         // Bulutta olup yerel defterde olmayan işlem kimlikleri.
         public static List<string> Eksik(string yerelDefter, string bulut)
         {
