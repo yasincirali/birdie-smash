@@ -131,8 +131,9 @@ namespace BirdieSmash.Game
                 new KeyValuePair<string, System.Action>("soyunma", () => ui.SekmeAc(Sekme.Soyunma)), new KeyValuePair<string, System.Action>("oyna", () => ui.SekmeAc(Sekme.Oyna)) };
             foreach (var s in l)
             {
-                yield return Bekle(15); float son = Time.realtimeSinceStartup, bas = son, en = 0; s.Value(); float senk = (Time.realtimeSinceStartup - bas) * 1000;
-                for (int i = 0; i < 25; i++) { yield return null; float a = Time.realtimeSinceStartup; en = Mathf.Max(en, (a - son) * 1000); son = a; }
+                yield return Bekle(15); float son = Time.realtimeSinceStartup, bas = son, en = 0; string iz = ""; UiKok.taniIz = ""; int gc0 = System.GC.CollectionCount(0); s.Value(); float senk = (Time.realtimeSinceStartup - bas) * 1000;
+                for (int i = 0; i < 25; i++) { yield return null; float a = Time.realtimeSinceStartup; en = Mathf.Max(en, (a - son) * 1000); iz += " " + ((a - son) * 1000).ToString("0") + UiKok.taniIz + (System.GC.CollectionCount(0) > gc0 ? "[gc]" : ""); gc0 = System.GC.CollectionCount(0); UiKok.taniIz = ""; son = a; }
+                rap.AppendLine("hiz_bilgi kareler " + on + "." + s.Key + iz);
                 Hz(on + "." + s.Key + ".cagri", senk, "ms"); Hz(on + "." + s.Key + ".en", en, "ms"); if (s.Key == "diger_modlar" || s.Key == "gunun_maci" || s.Key == "arkadas" || s.Key == "kupa_vitrini") ui.Geri();
             }
             HzYaz();
