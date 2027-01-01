@@ -41,7 +41,7 @@ namespace BirdieSmash.Game
             {
                 string eskiDefter = Metin(TuyDukkan.ANAHTAR);   // bu cihazın buluta yazılmamış satın almaları (BulutKayit.YukleSonrasiBirlestir)
                 BulutKayit.Ac(b, (k, v) => PlayerPrefs.SetString(k, v), (k, v) => PlayerPrefs.SetInt(k, v)); sonYazilan = b;
-                var r = BulutKayit.YukleSonrasiBirlestir(Metin("tuytop_ekonomi"), Metin(TuyDukkan.ANAHTAR), eskiDefter);
+                var r = BulutKayit.YukleSonrasiBirlestir(Metin("tuytop_ekonomi"), BulutKayit.BulutDefterMetni(b), eskiDefter);
                 if (r != null) { PlayerPrefs.SetString("tuytop_ekonomi", r[0]); PlayerPrefs.SetString(TuyDukkan.ANAHTAR, r[1]); }
                 bool ligYerel = LigYerlestir(lig);
                 PlayerPrefs.Save(); if (r != null || ligYerel) Yaz();

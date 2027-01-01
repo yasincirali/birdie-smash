@@ -971,12 +971,12 @@ namespace BirdieSmash.Game
         // Hedef eşya (2026-11-02, Core/Hedef): maç sonunda bir kez çözülür (kart her karede PlayerPrefs okumasın). Ödül yoksa satır yok.
         void HedefHesapla()
         {
-            hedef = odul != null ? Ayar.HedefBilgi() : new Hedef.Bilgi(); int t1 = Ayar.gear.eko.tuy;
+            hedef = odul != null ? Ayar.HedefBilgi() : new Hedef.Bilgi(); int t1 = Hedef.Cuzdan(Ayar.gear, hedef.model);
             hedefHazir = hedef.gecerli && Hedef.YeniHazir(hedef.fiyat, t1 - odul.tuy, t1);
         }
         public bool YukseltAlinir(int seviye)
         {
-            foreach (var y in Gear.YUVA) { int sv = Ayar.gear.eko.sv[y.k]; if (sv < 10 && Ayar.gear.eko.tuy >= Gear.YUK_FIYAT[sv - 1] && seviye >= Gear.YUK_SV[sv - 1] || Ayar.gear.AlinabilirVar(y.m)) return true; }
+            foreach (var y in Gear.YUVA) { int sv = Ayar.gear.eko.sv[y.k]; if (sv < 10 && Ayar.gear.eko.GucTuy >= Gear.YUK_FIYAT[sv - 1] && seviye >= Gear.YUK_SV[sv - 1] || Ayar.gear.AlinabilirVar(y.m)) return true; }
             return false;
         }
         // Yalnız ekran turu (EkranTuru, -bsekran) için: sonuç ekranını maçı sonuna kadar oynatmadan görmek (2026-10-26, yön A

@@ -57,6 +57,9 @@ namespace BirdieSmash.Core
             var b = Json.Obj(Json.Parse(bulut)); var m = b != null ? Json.Obj(b.ContainsKey("m") ? b["m"] : null) : null;
             return TuyDukkan.Defter.Oku(m != null ? Json.Str(m, TuyDukkan.ANAHTAR, null) : null);
         }
+        // Görüntünün taşıdığı defter (yoksa boş defter). Ac görüntüde olmayan anahtarı yerelde bırakır: hiç alım yapmamış cihazın görüntüsü
+        // yüklenince yerel defter "bunlar zaten cüzdanda" der, oysa cüzdan değişmiştir. YukleSonrasiBirlestir bununla çağrılır (2027-01-01).
+        public static string BulutDefterMetni(string bulut) { return BulutDefter(bulut).Yaz(); }
         // Bulutta olup yerel defterde olmayan işlem kimlikleri.
         public static List<string> Eksik(string yerelDefter, string bulut)
         {
@@ -64,14 +67,17 @@ namespace BirdieSmash.Core
             foreach (var x in BulutDefter(bulut).islem) if (!y.islem.Contains(x)) l.Add(x);
             return l;
         }
-        // Birlestir: eksik işlemlerin Tüy'ü (bulut toplamı − yerel toplam, en az 0) cüzdana eklenir; dönüş {yeni ekonomi, yeni defter}.
+        // Birlestir: eksik işlemlerin Tüy'ü cüzdana eklenir; dönüş {yeni ekonomi, yeni defter}. Miktarı bilinen eksik işlemler (Defter.mik,
+        // 2027-01-01) tek tek toplanır; eski defterde miktar yok, orada toplamların farkı geçer. İkisinden büyüğü: hiçbir alım yutulmaz,
+        // eksik işlemlerin gerçek toplamı da aşılmaz.
         public static string[] SatinBirlestir(string yerelEko, string yerelDefter, string bulut)
         {
             var y = TuyDukkan.Defter.Oku(yerelDefter); var bd = BulutDefter(bulut);
-            int fark = System.Math.Max(0, bd.toplam - y.toplam);
-            foreach (var x in bd.islem) y.islem.Add(x); y.toplam = System.Math.Max(y.toplam, bd.toplam); y.reklamsiz |= bd.reklamsiz;   // Reklamsız başka cihazda alındıysa da gelir (2026-11-08)
+            int bilinen = 0; foreach (var kv in bd.mik) if (!y.islem.Contains(kv.Key)) { bilinen += kv.Value; y.mik[kv.Key] = kv.Value; }
+            int fark = System.Math.Max(bilinen, bd.toplam - y.toplam), gor = System.Math.Min(fark, System.Math.Max(bilinen, bd.gorunum - y.gorunum));   // 2026-12-31 gor: görünüm Tüy'ü olarak gelen kısım
+            foreach (var x in bd.islem) y.islem.Add(x); y.toplam += fark; y.gorunum += gor; y.reklamsiz |= bd.reklamsiz;   // Reklamsız başka cihazda alındıysa da gelir (2026-11-08)
             var e = Json.Obj(Json.Parse(yerelEko)) ?? new Dictionary<string, object>();
-            e["tuy"] = Json.Num(e, "tuy", 0) + fark;
+            e["tuy"] = Json.Num(e, "tuy", 0) + fark; if (gor > 0) e["satin"] = Json.Num(e, "satin", 0) + gor;
             return new[] { Json.Write(e), y.Yaz() };
         }
 

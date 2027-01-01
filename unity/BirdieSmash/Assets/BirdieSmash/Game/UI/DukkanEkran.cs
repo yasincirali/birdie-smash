@@ -56,8 +56,8 @@ namespace BirdieSmash.Game
                 // 2026-11-23 inceleme (fikir 12:06 #4): alım hedef eşyayı karşılayınca hedef satırı kalkıyor, parayı verme nedeni hiç
                 // anılmıyordu; oyuncu eşyayı Dolap/Atölye'de kendisi arıyordu. Bu alım eksiği kapattıysa not hedefi söyler ve tek
                 // birincil düğme hedefin sayfasını açar (HedefeGit, maç sonu "Hedefin hazır" yolu). Eşyayı oyuncu orada görüp kendisi alır.
-                var hd = Ayar.HedefBilgi(); int tuyS = Ayar.gear.eko.tuy;
-                dukkanHedefHazir = n > 0 && hd.gecerli && Hedef.Kalan(hd.fiyat, tuyS) == 0 && Hedef.Kalan(hd.fiyat, tuyS - n) > 0;
+                var hd = Ayar.HedefBilgi(); int tuyS = Hedef.Cuzdan(Ayar.gear, hd.model);
+                dukkanHedefHazir = n > 0 && hd.gecerli && !hd.model && Hedef.Kalan(hd.fiyat, tuyS) == 0 && Hedef.Kalan(hd.fiyat, tuyS - n) > 0;
                 if (dukkanHedefHazir) dukkanNot = L.T("Hedefin {0} için Tüy'ün yetiyor.", L.T(hd.ad));
                 if (n > 0)
                 {
@@ -112,7 +112,7 @@ namespace BirdieSmash.Game
             Erisim.Etiket(ust, L.T("Cüzdanında {0} Tüy", tuy), "metin");
             // 2026-11-12 inceleme (#1): satın almanın nedeni (Dolap/Atölye'deki hedef eşya) dükkânda görünmüyordu, oyuncu kafasında
             // hesap yapıyordu. Hedef varsa tek satır; "≈ N maç" aynı satırda oynayarak kazanma yolunu da gösterir (baskı yok).
-            var hd = Ayar.HedefBilgi(); int eksik = hd.gecerli ? Hedef.Kalan(hd.fiyat, tuy) : 0;
+            var hd = Ayar.HedefBilgi(); int eksik = hd.gecerli ? Hedef.Kalan(hd.fiyat, Hedef.Cuzdan(Ayar.gear, hd.model)) : 0;
             if (eksik > 0)
             {
                 int mt = Hedef.MacTahmini(eksik, PlayerPrefs.GetString(Hedef.SON_ANAHTAR, ""));
@@ -122,7 +122,7 @@ namespace BirdieSmash.Game
                 // Artık 44 pt dokunulur satır, sonda "›": hedefin sayfasını açar (almadan çıkış yolu, baskısız). Dolgu yok, › yeter.
                 var hs = new VisualElement(); hs.AddToClassList("satir"); hs.AddToClassList("dukkan-hedef"); ust.Add(hs);
                 hs.Add(Ikon(Ikonlar.Tuy, 14, ALTIN));
-                string hy0 = L.T("Hedef: {0}", L.T(hd.ad)) + " · " + L.T("{0} Tüy eksik", UiKok.Sayi(eksik)) + (mt > 0 ? " · " + L.T("≈ {0} maç", mt) : "");
+                string hy0 = L.T("Hedef: {0}", L.T(hd.ad)) + " · " + (hd.model && Ayar.gear.eko.satin > 0 ? GucEksik(eksik) : L.T("{0} Tüy eksik", UiKok.Sayi(eksik))) + (mt > 0 ? " · " + L.T("≈ {0} maç", mt) : "");
                 // 2026-12-01 inceleme (fikir 17:06 #6): 44 pt dokunulur eylem açıklama boyunda (12) kalmıştı; not/eylem basamağı 14.
                 var hy = Yazi(hy0 + "\u00A0\u00A0›", 14); hy.style.flexShrink = 1; hy.style.whiteSpace = WhiteSpace.Normal; hy.pickingMode = PickingMode.Ignore; hs.Add(hy);
                 string hgk = hd.kat, hgi = hd.id;
@@ -188,7 +188,10 @@ namespace BirdieSmash.Game
 
             // Hedefi karşılayan en küçük paket (#1b); hedef yoksa ya da hiçbiri yetmiyorsa -1.
             int yeter = -1;
-            if (eksik > 0) for (int i = 0; i < TuyDukkan.PAKETLER.Length; i++) if (TuyDukkan.PAKETLER[i].tuy >= eksik) { yeter = i; break; }
+            if (eksik > 0 && !hd.model) for (int i = 0; i < TuyDukkan.PAKETLER.Length; i++) if (TuyDukkan.PAKETLER[i].tuy >= eksik) { yeter = i; break; }
+
+            // 2026-12-31 (üç oyunun manifestosu: para güç almaz, ne aldığın parayı vermeden önce yazar): paketlerin hemen üstünde, her hâlde.
+            { var pn = Yazi(L.T("Paketten gelen Tüy yalnız görünüm içindir. Ekipmanı oynayarak kazandığın Tüy'le alırsın."), 14, "soluk"); pn.style.whiteSpace = WhiteSpace.Normal; pn.style.marginBottom = 8; c.Add(pn); }
 
             var iz = new VisualElement(); iz.AddToClassList("dukkan-izgara"); c.Add(iz);
             VisualElement alinanKart = null;

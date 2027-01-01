@@ -1712,6 +1712,40 @@ static class BotMac
     }
     static Ilerleme Tamam() { var p = Ilerleme.Oku(null, 6, true); for (int g = 6; g < KariyerVeri.TUR * KariyerVeri.BASAMAK; g++) p.Isle(g, true, false, 5, 4, 5); return p; }
 
+    // 2026-12-31 paketten gelen Tüy güç almaz (Ekonomi.satin): ekipman modeli ve yuva kademesi yalnız kazanılmış Tüy'e bakar,
+    // görünüm önce paketten geleni harcar, kayıt taşır; eski kayıt ve eski defter olduğu gibi her yerde geçer.
+    static void SatinGucAlmaz()
+    {
+        var bk = new BellekKayit(); var bg = SvGear(30, 0); TuyDukkan.Teslim(bg, bk, TuyDukkan.PAKETLER[3].id, "G1"); int f, kp;
+        foreach (var y in Gear.YUVA) if (bg.YukseltOlur(y.k, out f, out kp) || bg.Yukselt(y.k)) Fail("satın alınan Tüy yuva kademesi almamalı: " + y.k);
+        foreach (var y in Gear.MODEL_YUVA) foreach (var m in Gear.GEAR[y].Values) if (m.fiyat > 0 && (bg.AlOlur(y, m.id) || bg.Al(y, m.id))) Fail("satın alınan Tüy ekipman almamalı: " + y + ":" + m.id);
+        if (bg.eko.tuy != 20000) Fail("satın alınan Tüy: reddedilen alım bakiyeye dokunmamalı");
+        KozmetikOge ko = null; foreach (var x in Kozmetik.Liste(Kozmetik.SAPKA)) if (x.fiyat > 0 && x.fiyat < 20000 && x.sv <= 30) { ko = x; break; }
+        if (ko == null || !Kozmetik.Al(bg, Kozmetik.SAPKA, ko.id, null) || bg.eko.satin != 20000 - ko.fiyat || bg.eko.GucTuy != 0) Fail("görünüm önce paketten gelen Tüy'ü harcamalı");
+        bg.eko.tuy += 5000; if (!bg.Yukselt(Gear.YUVA[0].k) || bg.eko.satin != 20000 - ko.fiyat || bg.eko.GucTuy != 5000 - Gear.YUK_FIYAT[0]) Fail("kazanılmış Tüy yuva kademesi almalı, paketten gelene dokunmamalı");
+        if (Hedef.Cuzdan(bg, true) != bg.eko.GucTuy || Hedef.Cuzdan(bg, false) != bg.eko.tuy) Fail("hedef: ekipmanda kazanılmış Tüy, kozmetikte bakiye");
+        var ek = new BellekKayit(); ek.Set("tuytop_ekonomi", "{\"tuy\":9000,\"xp\":90000,\"sv\":{\"raket\":4}}"); var eg = new Gear(ek, 0);
+        if (eg.eko.satin != 0 || eg.eko.GucTuy != 9000 || eg.eko.sv["raket"] != 4) Fail("eski kayıt: alınmış Tüy ve yükseltme olduğu gibi kalmalı");
+        eg.EkoYaz(); if (ek.Get("tuytop_ekonomi").Contains("satin")) Fail("paket almamış oyuncunun kaydına alan eklenmemeli");
+        eg.eko.satin = 700; eg.EkoYaz(); if (new Gear(ek, 0).eko.satin != 700) Fail("görünüm Tüy'ü kayıttan geri gelmeli");
+        // bulut: eski defterden (gorunum alanı yok) gelen Tüy her yerde geçer, yeni defterden gelen yalnız görünümde
+        Func<string, string> bl = df => BulutKayit.Goruntu(k => k == TuyDukkan.ANAHTAR ? df : k == "tuytop_ekonomi" ? "{\"tuy\":1,\"xp\":50}" : null, k => null);
+        var b1 = Json.Obj(Json.Parse(BulutKayit.SatinBirlestir("{\"tuy\":10,\"xp\":80}", null, bl("{\"toplam\":3500,\"islem\":[\"E1\"]}"))[0]));
+        var r2 = BulutKayit.SatinBirlestir("{\"tuy\":10,\"xp\":80}", null, bl("{\"toplam\":4500,\"gorunum\":1000,\"islem\":[\"E1\",\"Y1\"]}")); var b2 = Json.Obj(Json.Parse(r2[0]));
+        if (Json.Num(b1, "tuy", 0) != 3510 || Json.Num(b1, "satin", 0) != 0) Fail("bulut: eski alım güç kısıtı almamalı");
+        if (Json.Num(b2, "tuy", 0) != 4510 || Json.Num(b2, "satin", 0) != 1000 || TuyDukkan.Defter.Oku(r2[1]).gorunum != 1000) Fail("bulut: yeni alım görünüm Tüy'ü olarak gelmeli");
+        // 2027-01-01 iki cihaz birbirinden habersiz aynı büyüklükte paket aldı: ikisi de sayılır, yeniden birleşince çoğalmaz
+        var ca = new BellekKayit(); var cb = new BellekKayit(); var ga = new Gear(ca, 0); var gb = new Gear(cb, 0); TuyDukkan.Teslim(ga, ca, TuyDukkan.PAKETLER[0].id, "A1"); TuyDukkan.Teslim(gb, cb, TuyDukkan.PAKETLER[0].id, "B1");
+        Func<IKayit, string> bg2 = kk => BulutKayit.Goruntu(k => k == TuyDukkan.ANAHTAR || k == "tuytop_ekonomi" ? kk.Get(k) : null, k => null);
+        if (BulutKayit.Karsilastir(ca.Get("tuytop_ekonomi"), bg2(cb), ca.Get(TuyDukkan.ANAHTAR)) != BulutKayit.Karar.Birlestir) Fail("bulut: iki cihazda alım birleşmeli");
+        var r3 = BulutKayit.SatinBirlestir(ca.Get("tuytop_ekonomi"), ca.Get(TuyDukkan.ANAHTAR), bg2(cb)); ca.Set("tuytop_ekonomi", r3[0]); ca.Set(TuyDukkan.ANAHTAR, r3[1]); ga = new Gear(ca, 0);
+        if (ga.eko.tuy != 2000 || ga.eko.satin != 2000 || TuyDukkan.Toplam(r3[1]) != 2000) Fail("bulut: iki cihazda ayrı alınan paketlerin ikisi de kalmalı: " + ga.eko.tuy);
+        // hiç alım yapmamış ama daha çok oynanmış cihazın görüntüsü yüklenince bu cihazın paketi yeni cüzdana eklenir
+        string bos = BulutKayit.Goruntu(k => k == "tuytop_ekonomi" ? "{\"tuy\":70,\"xp\":900}" : null, k => null); var r5 = BulutKayit.YukleSonrasiBirlestir("{\"tuy\":70,\"xp\":900}", BulutKayit.BulutDefterMetni(bos), ca.Get(TuyDukkan.ANAHTAR));
+        if (r5 == null || Json.Num(Json.Obj(Json.Parse(r5[0])), "tuy", 0) != 2070) Fail("bulut: alımsız görüntü yüklenince yerel paket kaybolmamalı");
+        var r4 = BulutKayit.SatinBirlestir(cb.Get("tuytop_ekonomi"), cb.Get(TuyDukkan.ANAHTAR), bg2(ca)); if (Json.Num(Json.Obj(Json.Parse(r4[0])), "tuy", 0) != 2000 || BulutKayit.Eksik(r4[1], bg2(ca)).Count != 0) Fail("bulut: öbür cihaz da iki paketi görmeli, ikinci kez saymamalı");
+    }
+
     // ---- 2026-10-26 karakter tasarımı (tip, saç biçimi, ayakkabı modeli) ----
     static Gear SvGear(int sv, int tuy) { var g = new Gear(new BellekKayit(), 0); g.eko.xp = 0; for (int L = 1; L < sv; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = tuy; return g; }
     static void Karakterler()
@@ -1812,6 +1846,8 @@ static class BotMac
             if (TuyDukkan.Teslim(gd, dk, p0, "T1") != 3500 || gd.eko.tuy != 3600) Fail("dükkân: teslim Tüy vermeli");
             if (TuyDukkan.Teslim(gd, dk, p0, "T1") != 0 || gd.eko.tuy != 3600) Fail("dükkân: aynı işlem ikinci kez Tüy vermemeli");
             if (TuyDukkan.Teslim(gd, dk, "yok.boyle", "T2") != 0) Fail("dükkân: bilinmeyen ürün");
+            if (gd.eko.satin != 3500 || gd.eko.GucTuy != 100) Fail("satın alınan Tüy: teslim görünüm Tüy'ü sayılmalı");
+            SatinGucAlmaz();
             string bul = BulutKayit.Goruntu(k => k == TuyDukkan.ANAHTAR ? dk.Get(k) : k == "tuytop_ekonomi" ? "{\"tuy\":3600,\"xp\":50}" : null, k => null);
             if (BulutKayit.Karsilastir("{\"tuy\":10,\"xp\":80}", bul, null) != BulutKayit.Karar.Birlestir) Fail("bulut: başka cihazdaki satın alma birleşmeli");
             var r = BulutKayit.SatinBirlestir("{\"tuy\":10,\"xp\":80}", null, bul);

@@ -2241,7 +2241,7 @@ namespace BirdieSmash.Game
             // göstermeyi sürdürür). Seviye atlandıysa asıl haber odur, hedef yazılmaz.
             onbHedefli = !lv && root.bittiHedef != null; if (onbHedefli) onbAlt = root.bittiHedef + (bsY != null ? "\n" + bsY : "") + (ek != null ? "\n" + ek : "");
             onbHSol = null;
-            if (root.hedef.gecerli) { var hd0 = root.hedef; onbHSol = L.T("Hedef: {0}", L.T(hd0.ad)); int hm = Hedef.MacTahmini(Hedef.Kalan(hd0.fiyat, Ayar.gear.eko.tuy), PlayerPrefs.GetString(Hedef.SON_ANAHTAR, "")); if (hm > 0) onbHSol += " · " + L.T("≈ {0} maç", hm); onbHSag = L.T("{0} Tüy kaldı", 99999); }   // 2026-11-07 GD6
+            if (root.hedef.gecerli) { var hd0 = root.hedef; onbHSol = L.T("Hedef: {0}", L.T(hd0.ad)); int hm = Hedef.MacTahmini(Hedef.Kalan(hd0.fiyat, Hedef.Cuzdan(Ayar.gear, hd0.model)), PlayerPrefs.GetString(Hedef.SON_ANAHTAR, "")); if (hm > 0) onbHSol += " · " + L.T("≈ {0} maç", hm); onbHSag = L.T("{0} Tüy kaldı", 99999); }   // 2026-11-07 GD6
             }
             if (!basarimCaldi && Event.current.type == EventType.Repaint && t > SahneSonT(od) + .1f) {   // 2026-12-13: sahnenin sonunda (eskiden t1 + 1, XP dolarken)
                 basarimCaldi = true; root.sfx.Gorev(); Yerel.Hap("ralli"); }
@@ -2299,7 +2299,8 @@ namespace BirdieSmash.Game
             }
             if (hd.gecerli)
             {
-                int hKalan = Hedef.Kalan(hd.fiyat, topN); float hOnce = Hedef.Oran(hd.fiyat, onceTuy), hSimdi = Hedef.Oran(hd.fiyat, topN);
+                int hP = Ayar.gear.eko.tuy - Hedef.Cuzdan(Ayar.gear, hd.model);   // 2026-12-31: ekipman hedefinde paketten gelen Tüy sayılmaz
+                int hKalan = Hedef.Kalan(hd.fiyat, topN - hP); float hOnce = Hedef.Oran(hd.fiyat, onceTuy - hP), hSimdi = Hedef.Oran(hd.fiyat, topN - hP);
                 if (hKalan != onbSagK || onbSag == null) { onbSagK = hKalan; onbSag = hKalan > 0 ? L.T("{0} Tüy kaldı", hKalan) : L.T("Hazır"); }   // yalnız sayı değişince
                 string sag = onbSag; float ty = yy + 8 * s;
                 Yaz(new Rect(x + p, ty, w - 2 * p - hSw - 8 * s, hTh), hSol, aHedefSol, A_YAZI, al);

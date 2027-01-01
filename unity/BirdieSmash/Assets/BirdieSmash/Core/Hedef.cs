@@ -54,6 +54,8 @@ namespace BirdieSmash.Core
             return b;
         }
 
+        // 2026-12-31: ekipman modeli hedefse paketten gelen Tüy sayılmaz (Ekonomi.GucTuy); kozmetikte bakiyenin tamamı geçer.
+        public static int Cuzdan(Gear g, bool model) { return model ? g.eko.GucTuy : g.eko.tuy; }
         public static int Kalan(int fiyat, int tuy) { return Math.Max(0, fiyat - tuy); }
 
         // "≈ N maç" (2026-11-07 stüdyo GD6): Tüy sayısı oyuncuya kaç maç demiyordu. Son 5 maçın Tüy ödülü (SON_ANAHTAR, "a,b,c")
