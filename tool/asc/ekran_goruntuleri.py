@@ -70,7 +70,7 @@ class Asc:
                 continue
             break
         if r.status_code not in izin:
-            raise SystemExit(f"{yontem} {yol} -> {r.status_code}\n{r.text[:2000]}")
+            raise SystemExit(f"{yontem} {yol} -> {r.status_code}\n{r.text[:20000]}")
         return r.json() if r.content else {}
 
     def hepsi(self, yol):

@@ -99,7 +99,8 @@ def calis(asc, uyg, surum, no, kuru):
     acik = [g for g in gonderimler(asc, uyg) if g["attributes"].get("state") not in KAPALI]
     for g in acik:
         print("  açık gönderim:", g["attributes"].get("state"), [(t, s) for t, _, s, _ in ogeler(asc, g["id"])])
-    if acik:
+    bos = acik[0]["id"] if len(acik) == 1 and not ogeler(asc, acik[0]["id"]) else None   # önceki denemeden kalan boş gönderim yeniden kullanılır
+    if acik and not bos:
         sorun.append("açık gönderim var")
     urun = {u["attributes"]["productId"].split(".")[-1]: u for u in asc.hepsi(f"/v1/apps/{uyg}/inAppPurchasesV2?limit=50")}
     paket = {}
@@ -117,6 +118,10 @@ def calis(asc, uyg, surum, no, kuru):
     print("Apple'daki son derlemeler:", son[:4])
     if not son or son[0][0] != int(no):
         sorun.append("daha yeni derleme var")
+    for l, x in sorted(gb.bilgi_dilleri(asc, bilgi).items()):
+        k = x["attributes"]
+        print(f"  gizlilik {l} ({x['id'][:8]}): url {k.get('privacyPolicyUrl')} | text {k.get('privacyPolicyText')!r} | choices {k.get('privacyChoicesUrl')}")
+    print("  platformlar:", sorted({(s["attributes"]["platform"], s["attributes"]["versionString"], s["attributes"].get("appVersionState")) for s in asc.hepsi(f"/v1/apps/{uyg}/appStoreVersions?limit=50")}))
     nt = rd["attributes"].get("notes") or ""
     hedef = not_guncelle(nt)
     ekler = asc.hepsi(f"/v1/appStoreReviewDetails/{rd['id']}/appStoreReviewAttachments?limit=10")
@@ -141,7 +146,7 @@ def calis(asc, uyg, surum, no, kuru):
         if tuy.fark(once, sonra):
             raise SystemExit(f"Beklenmeyen fark {tuy.fark(once, sonra)}; gönderilmedi.")
 
-    gid = asc.istek("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+    gid = bos or asc.istek("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
                     "relationships": {"app": {"data": {"type": "apps", "id": uyg}}}}})["data"]["id"]
     istenen = [("appStoreVersion", "appStoreVersions", v["id"])] + [("inAppPurchaseVersion", "inAppPurchaseVersions", i) for i in paket.values()]
     hata = None
