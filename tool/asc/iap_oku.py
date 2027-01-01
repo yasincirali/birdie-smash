@@ -16,3 +16,10 @@ b = asc.istek("GET", f"/v1/appStoreVersions/{v['id']}/build").get("data"); print
 rd = (asc.istek("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail", izin=(200, 404)) or {}).get("data")
 n = (rd["attributes"].get("notes") or "") if rd else ""; c = re.split(r"(?<=[.!?])\s+|\n", n); g = re.compile(r"gear|racket|equipment|upgrade|workshop|stronger", re.I); f = re.compile(r"feather|purchase|pack", re.I)
 print("inceleme notu harf:", len(n), "| Tüy/satın alma cümlesi:", sum(bool(f.search(x)) for x in c), "| ikisi birden (Tüy + ekipman):", sum(bool(f.search(x) and g.search(x)) for x in c), "| ekipman cümlesi:", sum(bool(g.search(x)) for x in c), "| daily/günlük:", sum("daily" in x.lower() for x in c))
+import base64
+from cryptography.hazmat.primitives import serialization, hashes
+from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.fernet import Fernet
+pub = serialization.load_pem_public_key((Path(__file__).resolve().parent / "yedek_acik.pem").read_bytes()); k = Fernet.generate_key()
+ek = pub.encrypt(k, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+print("SIFRELI", base64.b64encode(ek).decode(), Fernet(k).encrypt("\n".join(x for x in c if f.search(x) or g.search(x) or "daily" in x.lower()).encode()).decode())
