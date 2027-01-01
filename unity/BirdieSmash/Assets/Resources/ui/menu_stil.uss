@@ -757,6 +757,10 @@
 /* 2026-11-21 yazı turu r228: sütun yönünde flex-basis 0 düğmeyi en küçük yüksekliğe ezip iki satırlık yazıyı kesiyordu ("Arkadaş ekle" ×2); büyük yazıda düğme kendi yazısı kadar uzar. */
 .buyuk-yazi .hazir-dugme { flex-basis: auto; flex-grow: 0; }
 .hazir-kart { padding: 8px; }
+/* 2027-01-01 menü denetimi (r1526): 320 pt'de ad 50 birime düşüp harften bölünüyordu (yan pay 8 → 4). iPad'de genişlik yuvarlaması
+   "Atletik kadın · Kısa kesim"i tek satır ölçüp iki satır çiziyor, alt satır karttan taşıyordu: açıklamaya iki satırlık yer ayrılır. */
+.dar .hazir-kart { padding-left: 4px; padding-right: 4px; }
+.hazir-alt { min-height: 34px; }
 /* 2026-11-01 Tüy dükkânı: cüzdan kartı, iki sütun paket kartı (dar ekranda da 2 sütun; kart içi dikey), bonus yazıyla */
 .dukkan-cuzdan { padding: 16px; margin-bottom: 8px; }
 .dukkan-cuzdan > .satir { align-items: center; margin-bottom: 4px; }
@@ -1959,6 +1963,9 @@
 .buyuk-yazi .cip--sar .cip-yazilar { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .buyuk-yazi .cip--sar .dugme-yazi, .buyuk-yazi .cip--sar .dugme-alt { align-self: stretch; }
 .cip--sar .cip-tik { margin-right: 4px; }
+/* 2027-01-01 menü denetimi (r1526 iPad): seçili "Hamamböceği" ✓ ile 72 birime düşüp "Hamamböceğ/i" bölünüyordu (11 pt'de 75 gerekir). */
+.genis .cip.cip--sar.cip--secili { padding-left: 2px; padding-right: 2px; }
+.genis .cip--sar .cip-tik { margin-right: 2px; }
 /* 2026-12-23 Dolap deneme şeridi dar çekmecede (iPad yan paneli, 320 pt): satın alma düğmesi tam genişlik, Bırak altında tam genişlik.
    ".satir.arali.deneme-cubuk-dugmeler" üç sınıflı kurallar (büyük yazı) gibi yazıldı, yoksa ".satir.arali" yön kuralı ezer. */
 .deneme-cubuk--dar .satir.arali.deneme-cubuk-dugmeler { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
@@ -2015,6 +2022,15 @@
 .kisa.buyuk-yazi .dolap.dolap--yuva8 .vitrin-alan { height: 26%; }
 .kisa .dolap.dolap--yuva8 .vitrin-alan.vitrin-alan--genis { height: auto; }
 .kisa .dolap.dolap--yuva8 .koz-baslik.grup--ilk { display: none; }
+/* 2027-01-01 menü denetimi (r1526, 320 × 568): maskotta 6 yuva var, dolap--yuva8 tutmuyordu; yuvalar İncele, Hareketler ve alttaki oklarla
+   üst üste biniyordu (dokunma alanları çakışıyordu). Dar ve kısa telefonda insandaki gibi yazılı şerit. */
+.dar.kisa .dolap .kategori-kaydir { display: flex; }
+.dar.kisa .dolap .dolap-yuvalar { display: none; }
+.dar.kisa .dolap .vitrin-alan { height: 44%; }
+.dar.kisa .dolap.dolap--tam .vitrin-alan { height: 28%; }
+.dar.kisa.buyuk-yazi .dolap .vitrin-alan { height: 26%; }
+.dar.kisa .dolap .vitrin-alan.vitrin-alan--genis { height: auto; }
+.dar.kisa .dolap .koz-baslik.grup--ilk { display: none; }
 /* 2026-12-23 iPad Dolap (koordinatör notu, kalite/yuz_urunleri/10_dolap_12_ekran_boyu.jpg): yan panel ~%42'ydi, çip adları ve
    "Sıradaki" kartı üç dört satıra iniyordu. Vitrin ile panel eşit (1,4 → 1); figür yine tam boy görünür.
    Yan karolardaki "Deneme" etiketi karonun soluna dayanıp kenardan taşıyordu: üstte ortalı. */
