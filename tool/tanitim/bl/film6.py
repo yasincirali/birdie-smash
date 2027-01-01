@@ -50,6 +50,7 @@ class DuvA(S2):   # Rocco kolları bağlı durur; smaçlar arkasındaki duvardan
         if v<0: k=1+v/(.42*B_); P=P0.lerp(P1,max(0,k)); topyol(s,P,P1-P0)
         else:   # sekme: kameraya doğru, yukarı kavisli, takla
             son=i==len(s.H)-1; hz=V((-x*1.5,-6.2 if not son else -7.2,1.6)); 
+            hz.x=.9 if h==2. else hz.x   # raketin yanından dışa seker, kasnağa değmez
             if son: C=V(crv(T,s.KP)); hz=(C+V((.02,0,.10))-P1)/(.36)
             P=P1+hz*v+V((0,0,-2.2*v*v if not son else 0)); topyol(s,P,V((math.sin(v*16),-math.cos(v*16),.3)),v*9)
         s.top.hide_render=False
