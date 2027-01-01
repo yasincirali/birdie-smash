@@ -134,9 +134,38 @@ namespace BirdieSmash.Core
         // gunluk: {son: "YYYY-AA-GG" (ödülü alınan son gün), say: toplam kazanılan Günün maçı}. Seri tutulmaz (kural: seri yok).
         public string GunlukSon { get { var o = diger.ContainsKey("gunluk") ? Json.Obj(diger["gunluk"]) : null; object v; return o != null && o.TryGetValue("son", out v) ? v as string : null; } }
         public int GunlukSay { get { var o = diger.ContainsKey("gunluk") ? Json.Obj(diger["gunluk"]) : null; object v; return o != null && o.TryGetValue("say", out v) && v is double ? (int)(double)v : 0; } }
-        public bool GunlukAlindi(string tarih) { return GunlukSon == tarih; }
+        // atla (2026-12-31): son'dan önceki günlerden ödülü alınmamış olanlar (en çok BIRIK - 1 gün geriye). Alan yoksa son'dan önceki her
+        // gün kapalı sayılır: eski kayıt ve yeni oyuncu geçmiş gün borcu görmez.
+        List<object> GunlukAtla { get { var o = diger.ContainsKey("gunluk") ? Json.Obj(diger["gunluk"]) : null; object v; return o != null && o.TryGetValue("atla", out v) ? v as List<object> : null; } }
+        public bool GunlukAlindi(string tarih)
+        {
+            string son = GunlukSon; if (son == null || string.CompareOrdinal(tarih, son) > 0) return false;
+            var a = GunlukAtla; return a == null || !a.Contains(tarih);
+        }
+        // Telefon saati ileri alınıp geri getirildiyse son gelecekte kalır; bugünün maçı eskisi gibi yine açık olsun.
+        public void GunlukSaat(string bugun)
+        {
+            string son = GunlukSon; DateTime b; if (son == null || string.CompareOrdinal(son, bugun) <= 0 || !Gunluk.Oku(bugun, out b)) return;
+            var o = Alt("gunluk"); o["son"] = Gunluk.Tarih(b.AddDays(-1)); o.Remove("atla");
+        }
         // Bugünün ödülü ilk kez mi alındı (true → +40 Tüy, +30 XP). Saat geri alınırsa da aynı gün iki kez sayılmaz.
-        public bool GunlukKazan(string tarih) { if (GunlukAlindi(tarih)) return false; var o = Alt("gunluk"); o["son"] = tarih; o["say"] = (double)(GunlukSay + 1); return true; }
+        public bool GunlukKazan(string tarih) 
+        {
+            if (GunlukAlindi(tarih)) return false;
+            string son = GunlukSon; var a = new List<object>(); var eski = GunlukAtla; if (eski != null) foreach (var x in eski) if ((x as string) != tarih) a.Add(x);
+            var o = Alt("gunluk"); DateTime t;
+            if (son == null || string.CompareOrdinal(tarih, son) > 0)
+            {
+                if (Gunluk.Oku(tarih, out t))
+                {
+                    string enEski = Gunluk.Tarih(t.AddDays(1 - Gunluk.BIRIK)); a.RemoveAll(x => string.CompareOrdinal(x as string, enEski) < 0);
+                    if (son != null) for (int i = Gunluk.BIRIK - 1; i > 0; i--) { string g = Gunluk.Tarih(t.AddDays(-i)); if (string.CompareOrdinal(g, son) > 0) a.Add(g); }
+                }
+                o["son"] = tarih;
+            }
+            if (a.Count > 0) o["atla"] = a; else o.Remove("atla");
+            o["say"] = (double)(GunlukSay + 1); return true;
+        }
         // usta: kazanılan Usta yolu basamağı sayısı (= sıradaki basamağın sırası). Kayıpta azalmaz.
         public int Usta { get { return N("usta"); } }
         public void UstaIlerle() { diger["usta"] = (double)(Usta + 1); }

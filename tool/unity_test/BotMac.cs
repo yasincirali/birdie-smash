@@ -1746,6 +1746,32 @@ static class BotMac
         var r4 = BulutKayit.SatinBirlestir(cb.Get("tuytop_ekonomi"), cb.Get(TuyDukkan.ANAHTAR), bg2(ca)); if (Json.Num(Json.Obj(Json.Parse(r4[0])), "tuy", 0) != 2000 || BulutKayit.Eksik(r4[1], bg2(ca)).Count != 0) Fail("bulut: öbür cihaz da iki paketi görmeli, ikinci kez saymamalı");
     }
 
+    // 2026-12-31 günlük ödüller en çok üç gün bekler (Gunluk.BIRIK); her gün giren oyuncuda hiçbir şey değişmez.
+    static void Birikir()
+    {
+        Func<int, DateTime> G = i => new DateTime(2026, 12, 28, 9, 0, 0).AddDays(i); Func<int, string> gs = i => OdulluReklam.Gun(G(i)), gt = i => Gunluk.Tarih(G(i));   // ay ve yıl sınırı içinde
+        // hediye: yeni oyuncu 1; her gün alan hep 1; 1 gün ara 2; 2 ve 10 gün ara 3; hepsi tek seferde; kayıt taşır; eski kayıt okunur
+        var d = new OdulluReklam.Durum(); if (d.HediyeSayi(gs(0)) != 1) Fail("birikim: yeni oyuncunun hediyesi 1");
+        for (int i = 0; i < 6; i++) { if (d.HediyeSayi(gs(i)) != 1 || !OdulluReklam.HediyeAl(d, gs(i)) || d.HediyeSayi(gs(i)) != 0) Fail("birikim: her gün alan 1 alır " + i); if (d.Yaz().Split('|').Length != 10) Fail("birikim: kayıt eski biçimde kalmalı"); }
+        if (d.HediyeSayi(gs(7)) != 2 || d.HediyeSayi(gs(8)) != 3 || d.HediyeSayi(gs(15)) != 3) Fail("birikim: hediye üç güne kadar bekler");
+        d.Gunle(gs(8)); d = OdulluReklam.Durum.Oku(d.Yaz()); if (d.HediyeSayi(gs(8)) != 3) Fail("birikim: bekleyen hediye kayıttan gelmeli"); if (d.HediyeSayi(gs(9)) != 3) Fail("birikim: hediye tavanı 3");
+        if (!OdulluReklam.HediyeAl(d, gs(8)) || d.HediyeSayi(gs(8)) != 0 || OdulluReklam.HediyeAl(d, gs(8)) || d.HediyeSayi(gs(9)) != 1) Fail("birikim: hediyeler tek dokunuşta ve bir kez");
+        if (OdulluReklam.Durum.Oku(gs(0) + "|1|0|0|0|1|0|1|0|0").HediyeSayi(gs(3)) != 3 || OdulluReklam.Durum.Oku("bozuk|1|0|0").HediyeSayi(gs(3)) != 2) Fail("birikim: eski kayıt");
+        // günün ilk galibiyeti: galibiyet başına biri; kayıpta yok
+        var k = new BellekKayit(); var g = new Gear(k, 0); Func<int, bool, int> mac = (i, w) => { int t0 = g.eko.tuy; var o = g.Odul(w, false, 5, true, 0, 0, G(i)); return o.tuy - (w ? 40 : 15); };
+        for (int i = 0; i < 4; i++) if (mac(i, true) != 50 || mac(i, true) != 0) Fail("birikim: her gün oynayan günde bir ilk galibiyet ödülü alır");
+        if (k.Get("tuytop_ekonomi").Contains("galStok")) Fail("birikim: her gün oynayanın kaydı eski biçimde kalmalı");
+        if (mac(14, false) != 0 || mac(14, true) != 50) Fail("birikim: ilk galibiyet"); g = new Gear(k, 0); if (g.eko.galStok != 2 || mac(14, true) != 50 || mac(15, true) != 50 || mac(15, true) != 50 || mac(15, true) != 0) Fail("birikim: bekleyen ödülü her galibiyet birer öder, kayıttan sürer");
+        // Günün maçı: dönen oyuncu bugünkünü, sonra son iki günü oynar; eski kayıtta ve yeni oyuncuda geçmiş gün yok
+        var p = new Ilerleme(); if (Gunluk.Siradaki(G(5), p).tarih != gt(5) || !p.GunlukKazan(gt(5)) || Gunluk.Siradaki(G(5), p).tarih != gt(5)) Fail("birikim: yeni oyuncuya geçmiş gün gösterilmez");
+        foreach (int i in new[] { 15, 14, 13 }) { var m = Gunluk.Siradaki(G(15), p); if (m.tarih != gt(i) || m.tohum != Gunluk.Bugun(G(i)).tohum || p.GunlukAlindi(m.tarih) || !p.GunlukKazan(m.tarih) || p.GunlukKazan(m.tarih)) Fail("birikim: bekleyen maç sırası " + i + " " + m.tarih); p = Ilerleme.Oku(p.Yaz(), 0, false); }
+        if (Gunluk.Siradaki(G(15), p).tarih != gt(15) || p.GunlukSay != 4 || !p.GunlukAlindi(gt(12))) Fail("birikim: üç maçtan sonra bugünkü maç, daha eskisi yok");
+        if (p.Yaz().Contains("atla")) Fail("birikim: bekleyen kalmayınca kayıt sade");
+        p.GunlukKazan(gt(30)); if (Gunluk.Siradaki(G(20), p).tarih != gt(20) || p.GunlukAlindi(gt(20)) || !p.GunlukAlindi(gt(19))) Fail("birikim: saat geri gelince bugünkü maç açık");
+        // yarım kalan bekleyen maç üç gün içinde sürer
+        var y = new YarimMac { mod = "gunluk", tarih = gt(1), g = -1, tohum = 1, target = 5, durum = "x", zaman = G(2).Ticks };
+        if (YarimMac.Oku(y.Yaz(), G(2), gt(2)) == null || YarimMac.Oku(y.Yaz(), G(2), gt(4)) != null || YarimMac.Oku(y.Yaz(), G(2), gt(0)) != null) Fail("birikim: yarım kalan bekleyen maç");
+    }
     // ---- 2026-10-26 karakter tasarımı (tip, saç biçimi, ayakkabı modeli) ----
     static Gear SvGear(int sv, int tuy) { var g = new Gear(new BellekKayit(), 0); g.eko.xp = 0; for (int L = 1; L < sv; L++) g.eko.xp += Gear.SvEsik(L); g.eko.tuy = tuy; return g; }
     static void Karakterler()
@@ -1997,6 +2023,7 @@ static class BotMac
                 if (OdulluReklam.HediyeAsama(dh, g1) != 2 || OdulluReklam.Uygun(OdulluReklam.Yer.Hediye, dh, g1, 9, 0, false, false, true)) Fail("hediye: reklamlı da günde bir kez");
                 string g2 = OdulluReklam.Gun(new DateTime(2026, 12, 15, 8, 0, 0));
                 if (OdulluReklam.HediyeAsama(dh, g2) != 0) Fail("hediye: yeni gün baştan");
+                Birikir();
                 // kostüm denemesi günde 2
                 var dd = new OdulluReklam.Durum(); var D = OdulluReklam.Yer.Deneme;
                 for (int i = 0; i < OdulluReklam.DENEME_GUNLUK; i++) { if (!OdulluReklam.Uygun(D, dd, g1, 9, 0, false, false, true)) Fail("deneme: hakkı olmalı " + i); OdulluReklam.Izlendi(dd, g1, D); }

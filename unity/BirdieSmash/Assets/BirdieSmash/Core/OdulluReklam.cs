@@ -65,6 +65,7 @@ namespace BirdieSmash.Core
             // 2026-12-14: online (bugünkü online izleme), toplam (bugün tüm yerler), deneme (kostüm denemesi),
             // hediye (bugün: 0 alınmadı, 1 bedava alındı, 2 reklamlı da alındı).
             public int online, toplam, deneme, hediye;
+            public int birik;   // 2026-12-31: önceki günlerden bekleyen bedava hediye (Gunluk.BIRIK), bugününki ayrı
             public int dukkan, eksik;   // 2026-12-24: bugünkü Dükkân "Bedava Tüy" ve "Eksiği tamamla" izlemeleri
             public static Durum Oku(string s)
             {
@@ -77,11 +78,12 @@ namespace BirdieSmash.Core
                 if (p.Length > 7 && int.TryParse(p[7], out n)) d.hediye = n;
                 if (p.Length > 8 && int.TryParse(p[8], out n)) d.dukkan = n;
                 if (p.Length > 9 && int.TryParse(p[9], out n)) d.eksik = n;
+                if (p.Length > 10 && int.TryParse(p[10], out n)) d.birik = Math.Max(0, Math.Min(Gunluk.BIRIK - 1, n));
                 // eski kayıt: toplam yazılmamışsa o günün normal izlemeleri sayılır
                 if (p.Length <= 5) d.toplam = d.bugun;
                 return d;
             }
-            public string Yaz() { return gun + "|" + bugun + "|" + ret + "|" + sus + "|" + online + "|" + toplam + "|" + deneme + "|" + hediye + "|" + dukkan + "|" + eksik; }
+            public string Yaz() { return gun + "|" + bugun + "|" + ret + "|" + sus + "|" + online + "|" + toplam + "|" + deneme + "|" + hediye + "|" + dukkan + "|" + eksik + (birik > 0 ? "|" + birik : ""); }
             public int Bugun(string g) { return gun == g ? bugun : 0; }
             public int Online(string g) { return gun == g ? online : 0; }
             public int Toplam(string g) { return gun == g ? toplam : 0; }
@@ -89,7 +91,10 @@ namespace BirdieSmash.Core
             public int Hediye(string g) { return gun == g ? hediye : 0; }
             public int Dukkan(string g) { return gun == g ? dukkan : 0; }
             public int Eksik(string g) { return gun == g ? eksik : 0; }
-            public void Gunle(string g) { if (gun == g) return; gun = g; bugun = online = toplam = deneme = hediye = dukkan = eksik = 0; }
+            // g gününde alınabilecek bedava hediye: alınmadıysa bugünkü + önceki günlerden bekleyenler, toplam en çok BIRIK.
+            public int HediyeSayi(string g) { return gun == g ? (hediye == 0 ? 1 + birik : 0) : 1 + Devreden(g); }
+            int Devreden(string g) { return gun == "" ? 0 : Math.Min(Gunluk.BIRIK - 1, birik + (hediye == 0 ? 1 : 0) + Math.Max(0, Gunluk.Fark(gun, g) - 1)); }
+            public void Gunle(string g) { if (gun == g) return; birik = Devreden(g); gun = g; bugun = online = toplam = deneme = hediye = dukkan = eksik = 0; }
         }
 
         public static string Gun(DateTime t) { return t.Year + "-" + t.Month + "-" + t.Day; }
@@ -141,7 +146,7 @@ namespace BirdieSmash.Core
         public static bool HediyeAl(Durum d, string gun)
         {
             if (d.Hediye(gun) != 0) return false;
-            d.Gunle(gun); d.hediye = 1; return true;
+            d.Gunle(gun); d.hediye = 1; d.birik = 0; return true;
         }
 
         // İzlendi, ödül hak edildi: günlük sayaç artar, ret serisi sıfırlanır.

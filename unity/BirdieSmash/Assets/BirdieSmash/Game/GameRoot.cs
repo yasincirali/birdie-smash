@@ -620,9 +620,10 @@ namespace BirdieSmash.Game
         // ---- 2026-10-26 Günün maçı (adım 8) ----
         // Tarih başlangıç anında alınır: gece yarısını geçen maç başladığı günün maçıdır (ödül o güne yazılır).
         public void GunlukOyna() { hud.Perde(GunlukBaslat); }
-        public void GunlukBaslat()
+        public void GunlukBaslat() { GunlukKur(Gunluk.Siradaki(System.DateTime.Now, Ayar.ilerleme)); }   // bugünkü, o alındıysa bekleyen
+        void GunlukKur(GunlukMac g)
         {
-            var g = Gunluk.Bugun(System.DateTime.Now); var o = Secenek(false);
+            var o = Secenek(false);
             o.stil = Gunluk.Rakip(g); o.saha = g.saha; o.target = g.uzunluk; o.degistirici = g.deg.id;
             // 2026-11-08 inceleme: "Usta günü" Kolay/Orta oyuncusunu yardımsız Usta'ya atıyordu (Match.DegistiriciKur yalnız easy=false;
             // kosuYardim kendi kademesinden false gelir). Usta yolunu açmamış oyuncu o gün Zor oynar: koşu sende, geç kalırsan yardım.
@@ -694,10 +695,10 @@ namespace BirdieSmash.Game
         // Günün maçı, Usta basamağı), MacKur kayıtlı tohumu ve puan durumunu uygular. Basamak kapandıysa ya da veri değiştiyse menüye döner.
         void YarimDevam()
         {
-            var y = yarim; yarim = null; if (y == null) return; yarimUygula = y;
+            var y = yarim; yarim = null; if (y == null) return; yarimUygula = y; System.DateTime yg;
             if (y.mod == "kariyer" && y.g >= 0 && Ayar.ilerleme.Acik(y.g)) { Ayar.kariyerModu = true; Ayar.kariyerSecim = y.g; StartMatch(false, false, false); }
             else if (y.mod == "hizli" && KariyerVeri.Stil.ContainsKey(y.stil)) { Ayar.kariyerModu = false; rovansSiradaki = null; tekrarId = y.stil; StartMatch(false, false, false); }
-            else if (y.mod == "gunluk" && y.tarih == Gunluk.Tarih(System.DateTime.Now)) GunlukBaslat();
+            else if (y.mod == "gunluk" && Gunluk.Oku(y.tarih, out yg)) GunlukKur(Gunluk.Bugun(yg));   // kaydedildiği günün maçı (Oku süresini denetledi)
             else if (y.mod == "usta" && UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.Usta == y.g) UstaBaslat();
             else { yarimUygula = null; if (PlayerPrefs.HasKey(YarimMac.ANAHTAR)) PlayerPrefs.DeleteKey(YarimMac.ANAHTAR); AnaMenu(); }
         }

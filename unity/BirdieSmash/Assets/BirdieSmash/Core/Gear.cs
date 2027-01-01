@@ -62,7 +62,7 @@ namespace BirdieSmash.Core
 
     public class Ekonomi
     {
-        public int tuy, xp; public string gun = ""; public bool esit;
+        public int tuy, xp, galStok; public string gun = ""; public bool esit;
         // 2026-12-31 satın alınan Tüy güç almaz (üç oyunun manifestosu, yasin: "satın alma hissi olumlu değişmeli"): paketten gelip
         // henüz harcanmamış Tüy. tuy'un içindedir, oyuncu tek bakiye görür. Görünüm alırken önce bu harcanır (Harca), ekipman
         // modeli ve yuva kademesi yalnız GucTuy'e bakar (Tennis Core/Paket.cs ile aynı kural). Alan yoksa 0: bu sürümden önce
@@ -202,7 +202,7 @@ namespace BirdieSmash.Core
             var e = Json.Obj(Json.Parse(es));
             if (e != null)
             {
-                eko.tuy = (int)Json.Num(e, "tuy", 0); eko.satin = Math.Max(0, Math.Min(eko.tuy, (int)Json.Num(e, "satin", 0))); eko.xp = (int)Json.Num(e, "xp", 0); eko.gun = Json.Str(e, "gun", ""); eko.esit = Json.Bool(e, "esit", false);
+                eko.tuy = (int)Json.Num(e, "tuy", 0); eko.satin = Math.Max(0, Math.Min(eko.tuy, (int)Json.Num(e, "satin", 0))); eko.xp = (int)Json.Num(e, "xp", 0); eko.gun = Json.Str(e, "gun", ""); eko.galStok = Math.Max(0, Math.Min(Gunluk.BIRIK - 1, (int)Json.Num(e, "galStok", 0))); eko.esit = Json.Bool(e, "esit", false);
                 var sv = Json.Obj(e.ContainsKey("sv") ? e["sv"] : null);
                 foreach (var y in YUVA) eko.sv[y.k] = (int)Json.Num(sv, y.k, 1);
                 var al = e.ContainsKey("acik") ? e["acik"] as List<object> : null; if (al != null) foreach (var x in al) if (x is string) eko.acik.Add((string)x);
@@ -239,6 +239,7 @@ namespace BirdieSmash.Core
             var al = new List<object>(); foreach (var x in eko.acik) al.Add(x); al.Sort((p, q) => string.CompareOrdinal((string)p, (string)q));
             var o = new Dictionary<string, object> { { "tuy", (double)eko.tuy }, { "xp", (double)eko.xp }, { "sv", sv }, { "gun", eko.gun }, { "esit", eko.esit }, { "acik", al } };
             if (eko.satin > 0) o["satin"] = (double)eko.satin;   // yalnız varsa: paket almamış oyuncunun kaydı eski biçimde kalır
+            if (eko.galStok > 0) o["galStok"] = (double)eko.galStok;   // yalnız varsa: her gün oynayanın kaydı eski biçimde kalır
             kayit.Set("tuytop_ekonomi", Json.Write(o));
         }
 
@@ -404,6 +405,15 @@ namespace BirdieSmash.Core
         // her imza vuruşu +5 XP (§3.3). İkisi de isteğe bağlı parametre: eski çağrılar ve testler aynı sonucu verir.
         // 2026-12-17: 7 ve 15 sayılık maç (kariyer tur/final). Sayı başına eğri eskisinin arası: 5 ×1, 7 ×1,35, 11 ×2, 15 ×2,6, 21 ×3,5.
         public static float OdulCarpan(int target) { return target >= 21 ? 3.5f : target >= 15 ? 2.6f : target >= 11 ? 2 : target >= 7 ? 1.35f : 1; }
+        // Günün ilk galibiyeti (+50): 2026-12-31'den beri en çok Gunluk.BIRIK gün bekler. Bekleyenler toplu verilmez, her galibiyet birini
+        // öder: dönen oyuncu üst üste üç galibiyette sevinir. eko.gun son ödenen gün, galStok o günden sonra hâlâ bekleyen sayı.
+        public const int GUN_ILK = 50;
+        void GunIlk(OdulSonuc o, string gun)
+        {
+            bool yeni = eko.gun != gun; int var_ = !yeni ? eko.galStok : eko.gun == "" ? 1 : Math.Min(Gunluk.BIRIK, 1 + eko.galStok + Math.Max(0, Gunluk.Fark(eko.gun, gun) - 1));
+            if (var_ <= 0) return;
+            eko.gun = gun; eko.galStok = var_ - 1; o.tuy += GUN_ILK; o.ek.Add(yeni ? "günün ilk galibiyeti +50" : "biriken galibiyet ödülü +50");
+        }
         public OdulSonuc Odul(bool won, bool kariyerIlk, int target, bool easy, int gorevBitti, int perfects, DateTime bugun, int yeniYildiz = 0, int okudun = 0, int ekTuy = 0, int ekXp = 0, string ekAd = null, int ralliTuy = 0)
         {
             float f = OdulCarpan(target), zor = easy ? 1 : ZOR_CARPAN; int mk = Math.Min(10, perfects);
@@ -411,7 +421,7 @@ namespace BirdieSmash.Core
             o.tuy = (int)JsRound(((won ? 40 : 15) * f + gorevBitti * 15 + (gorevBitti == 3 ? 20 : 0) + mk) * zor);
             o.xp = (int)JsRound(((won ? 50 : 20) * f + gorevBitti * 15 + mk * 2) * zor);
             string gun = bugun.Year + "-" + bugun.Month + "-" + bugun.Day;
-            if (won && eko.gun != gun) { eko.gun = gun; o.tuy += 50; o.ek.Add("günün ilk galibiyeti +50"); }
+            if (won) GunIlk(o, gun);
             if (kariyerIlk) { o.tuy += 60; o.xp += 40; o.ek.Add("yeni basamak +60"); }
             if (yeniYildiz > 0) { o.tuy += 20 * yeniYildiz; o.ek.Add("yeni yıldız +" + 20 * yeniYildiz); }
             if (okudun > 0) o.xp += 5 * okudun;
@@ -439,7 +449,7 @@ namespace BirdieSmash.Core
             bool tam = won && (!hukmen || toplamSayi >= DER_HUKMEN_TAM);
             o.tuy = tam ? DER_TUY_G : DER_TUY_M; o.xp = tam ? DER_XP_G : DER_XP_M;
             string gun = bugun.Year + "-" + bugun.Month + "-" + bugun.Day;
-            if (tam && eko.gun != gun) { eko.gun = gun; o.tuy += 50; o.ek.Add("günün ilk galibiyeti +50"); }
+            if (tam) GunIlk(o, gun);
             eko.tuy += o.tuy; eko.xp += o.xp; SvOdulVer(o); EkoYaz();
             return o;
         }
