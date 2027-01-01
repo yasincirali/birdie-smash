@@ -1,0 +1,704 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/birdie-smash/birdie-smash/StandaloneLinux64/BirdieSmash_Data/Managed'
+Mono config path = '/home/runner/work/birdie-smash/birdie-smash/StandaloneLinux64/BirdieSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 1300x2700 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 1300 x 2700 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/birdie-smash/birdie-smash/StandaloneLinux64/BirdieSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 934968224
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.059 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+UnloadTime: 0.548101 ms
+Birdie Smash: menü biçimi menu_stil importedWithErrors=False importedWithWarnings=True contentHash=1476859935 rules=1438 complexSelectors=1662 m_Rules=1438 m_ComplexSelectors=1662 imports=0
+EkranTuru başladı: /home/runner/work/_temp/ekran
+requesting resize 390 x 845
+resizing window to 390 x 845
+Desktop is 1300 x 2700 @ 0 Hz
+menü müziği hazır: 142.2 sn, 44100 Hz, 2 kanal, Streaming
+EkranTuru GameRoot True
+EkranTuru kare 2 t=12.5 → 00_ilk_kare
+EkranTuru bekçi: kare 4 adım 00_ilk_kare
+requesting resize 402 x 874
+resizing window to 402 x 874
+Desktop is 1300 x 2700 @ 0 Hz
+EkranTuru bekçi: kare 62 adım 00_ilk_kare
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 74 adım 00_ilk_kare
+EkranTuru bekçi: kare 97 adım 00_ilk_kare
+EkranTuru kare 103 t=46.5 → de_402_oyuncak_sag_oyna
+EkranTuru bekçi: kare 130 adım de_402_oyuncak_sag_oyna
+EkranTuru kare 146 t=56.8 → de_402_oyuncak_sag_dolap
+EkranTuru kare 216 t=62.2 → de_402_oyuncak_sag_dolap_sirt
+EkranTuru bekçi: kare 219 adım de_402_oyuncak_sag_dolap_sirt
+EkranTuru kare 286 t=66.9 → de_402_oyuncak_sag_tutus_fh
+EkranTuru kare 356 t=71.0 → de_402_oyuncak_sag_tutus_bh
+EkranTuru bekçi: kare 372 adım de_402_oyuncak_sag_tutus_bh
+EkranTuru kare 379 t=75.2 → de_402_oyuncak_sag_sevinc_kollar
+EkranTuru kare 402 t=80.1 → de_402_oyuncak_sag_sevinc_robot
+EkranTuru bekçi: kare 421 adım de_402_oyuncak_sag_sevinc_robot
+EkranTuru kare 425 t=84.7 → de_402_oyuncak_sag_sevinc_helikopter
+EkranTuru kare 440 t=87.9 → de_402_oyuncak_sag_smac_once
+EkranTuru kare 455 t=91.3 → de_402_oyuncak_sag_smac_sonra
+EkranTuru kare 525 t=93.9 → de_402_oyuncak_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 526 adım de_402_oyuncak_sag_profil
+EkranTuru bekçi: kare 548 adım de_402_oyuncak_sag_profil
+EkranTuru kare 557 t=107.5 → de_402_oyuncak_sol_oyna
+EkranTuru kare 627 t=111.1 → de_402_oyuncak_sol_dolap
+EkranTuru kare 697 t=112.7 → de_402_oyuncak_sol_dolap_sirt
+EkranTuru bekçi: kare 704 adım de_402_oyuncak_sol_dolap_sirt
+EkranTuru kare 748 t=118.4 → de_402_oyuncak_sol_tutus_fh
+EkranTuru bekçi: kare 780 adım de_402_oyuncak_sol_tutus_fh
+EkranTuru kare 791 t=125.9 → de_402_oyuncak_sol_tutus_bh
+EkranTuru kare 814 t=130.0 → de_402_oyuncak_sol_sevinc_kollar
+EkranTuru bekçi: kare 833 adım de_402_oyuncak_sol_sevinc_kollar
+EkranTuru kare 837 t=134.6 → de_402_oyuncak_sol_sevinc_robot
+EkranTuru kare 860 t=139.2 → de_402_oyuncak_sol_sevinc_helikopter
+EkranTuru kare 875 t=142.5 → de_402_oyuncak_sol_smac_once
+EkranTuru bekçi: kare 881 adım de_402_oyuncak_sol_smac_once
+EkranTuru kare 890 t=145.9 → de_402_oyuncak_sol_smac_sonra
+EkranTuru kare 961 t=147.5 → de_402_oyuncak_sol_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 976 adım de_402_oyuncak_sol_profil
+EkranTuru kare 993 t=160.4 → de_402_kadin_sag_oyna
+EkranTuru bekçi: kare 1004 adım de_402_kadin_sag_oyna
+EkranTuru kare 1063 t=164.9 → de_402_kadin_sag_dolap
+EkranTuru kare 1133 t=167.2 → de_402_kadin_sag_dolap_sirt
+EkranTuru kare 1203 t=170.6 → de_402_kadin_sag_tutus_fh
+EkranTuru bekçi: kare 1228 adım de_402_kadin_sag_tutus_fh
+EkranTuru kare 1273 t=174.7 → de_402_kadin_sag_tutus_bh
+EkranTuru kare 1296 t=178.9 → de_402_kadin_sag_sevinc_kollar
+EkranTuru kare 1319 t=183.8 → de_402_kadin_sag_sevinc_robot
+EkranTuru bekçi: kare 1319 adım de_402_kadin_sag_sevinc_robot
+EkranTuru kare 1342 t=188.4 → de_402_kadin_sag_sevinc_helikopter
+EkranTuru kare 1357 t=191.7 → de_402_kadin_sag_smac_once
+EkranTuru bekçi: kare 1366 adım de_402_kadin_sag_smac_once
+EkranTuru kare 1372 t=195.0 → de_402_kadin_sag_smac_sonra
+EkranTuru kare 1442 t=197.1 → de_402_kadin_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 1458 adım de_402_kadin_sag_profil
+EkranTuru kare 1474 t=209.7 → de_402_kadin_sol_oyna
+EkranTuru kare 1544 t=213.1 → de_402_kadin_sol_dolap
+EkranTuru bekçi: kare 1573 adım de_402_kadin_sol_dolap
+EkranTuru kare 1615 t=214.6 → de_402_kadin_sol_dolap_sirt
+EkranTuru kare 1667 t=220.1 → de_402_kadin_sol_tutus_fh
+EkranTuru bekçi: kare 1689 adım de_402_kadin_sol_tutus_fh
+EkranTuru kare 1710 t=227.7 → de_402_kadin_sol_tutus_bh
+EkranTuru kare 1733 t=231.9 → de_402_kadin_sol_sevinc_kollar
+EkranTuru bekçi: kare 1743 adım de_402_kadin_sol_sevinc_kollar
+EkranTuru kare 1756 t=236.6 → de_402_kadin_sol_sevinc_robot
+EkranTuru kare 1779 t=241.3 → de_402_kadin_sol_sevinc_helikopter
+EkranTuru bekçi: kare 1790 adım de_402_kadin_sol_sevinc_helikopter
+EkranTuru kare 1794 t=244.7 → de_402_kadin_sol_smac_once
+EkranTuru kare 1809 t=248.0 → de_402_kadin_sol_smac_sonra
+EkranTuru kare 1879 t=249.6 → de_402_kadin_sol_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 1889 adım de_402_kadin_sol_profil
+EkranTuru kare 1911 t=261.8 → de_402_uzun_sag_oyna
+EkranTuru bekçi: kare 1919 adım de_402_uzun_sag_oyna
+EkranTuru kare 1981 t=265.4 → de_402_uzun_sag_dolap
+EkranTuru kare 2051 t=267.5 → de_402_uzun_sag_dolap_sirt
+EkranTuru kare 2121 t=270.7 → de_402_uzun_sag_tutus_fh
+EkranTuru bekçi: kare 2190 adım de_402_uzun_sag_tutus_fh
+EkranTuru kare 2191 t=273.9 → de_402_uzun_sag_tutus_bh
+EkranTuru kare 2215 t=277.3 → de_402_uzun_sag_sevinc_kollar
+EkranTuru kare 2239 t=281.2 → de_402_uzun_sag_sevinc_robot
+EkranTuru bekçi: kare 2256 adım de_402_uzun_sag_sevinc_robot
+EkranTuru kare 2263 t=284.9 → de_402_uzun_sag_sevinc_helikopter
+EkranTuru kare 2278 t=287.5 → de_402_uzun_sag_smac_once
+EkranTuru kare 2293 t=290.2 → de_402_uzun_sag_smac_sonra
+EkranTuru kare 2363 t=291.7 → de_402_uzun_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2369 adım de_402_uzun_sag_profil
+EkranTuru kare 2395 t=303.5 → de_402_uzun_sol_oyna
+EkranTuru bekçi: kare 2397 adım de_402_uzun_sol_oyna
+EkranTuru kare 2465 t=306.4 → de_402_uzun_sol_dolap
+EkranTuru kare 2535 t=307.8 → de_402_uzun_sol_dolap_sirt
+EkranTuru kare 2591 t=312.4 → de_402_uzun_sol_tutus_fh
+EkranTuru bekçi: kare 2604 adım de_402_uzun_sol_tutus_fh
+EkranTuru kare 2641 t=318.0 → de_402_uzun_sol_tutus_bh
+EkranTuru kare 2665 t=321.4 → de_402_uzun_sol_sevinc_kollar
+EkranTuru bekçi: kare 2682 adım de_402_uzun_sol_sevinc_kollar
+EkranTuru kare 2689 t=325.0 → de_402_uzun_sol_sevinc_robot
+EkranTuru kare 2713 t=328.7 → de_402_uzun_sol_sevinc_helikopter
+EkranTuru kare 2728 t=331.4 → de_402_uzun_sol_smac_once
+EkranTuru bekçi: kare 2742 adım de_402_uzun_sol_smac_once
+EkranTuru kare 2743 t=334.0 → de_402_uzun_sol_smac_sonra
+EkranTuru kare 2813 t=335.5 → de_402_uzun_sol_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 2835 adım de_402_uzun_sol_profil
+EkranTuru kare 2845 t=347.6 → de_402_guclu_sag_oyna
+EkranTuru kare 2915 t=350.9 → de_402_guclu_sag_dolap
+EkranTuru kare 2985 t=353.0 → de_402_guclu_sag_dolap_sirt
+EkranTuru bekçi: kare 2994 adım de_402_guclu_sag_dolap_sirt
+EkranTuru kare 3055 t=355.6 → de_402_guclu_sag_tutus_fh
+EkranTuru kare 3125 t=359.3 → de_402_guclu_sag_tutus_bh
+EkranTuru kare 3149 t=362.8 → de_402_guclu_sag_sevinc_kollar
+EkranTuru bekçi: kare 3156 adım de_402_guclu_sag_sevinc_kollar
+EkranTuru kare 3173 t=366.6 → de_402_guclu_sag_sevinc_robot
+EkranTuru kare 3197 t=370.4 → de_402_guclu_sag_sevinc_helikopter
+EkranTuru kare 3212 t=373.3 → de_402_guclu_sag_smac_once
+EkranTuru bekçi: kare 3215 adım de_402_guclu_sag_smac_once
+EkranTuru kare 3227 t=376.0 → de_402_guclu_sag_smac_sonra
+EkranTuru kare 3297 t=377.5 → de_402_guclu_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 3315 adım de_402_guclu_sag_profil
+EkranTuru kare 3329 t=388.6 → de_402_guclu_sol_oyna
+EkranTuru kare 3400 t=391.5 → de_402_guclu_sol_dolap
+EkranTuru kare 3470 t=393.0 → de_402_guclu_sol_dolap_sirt
+EkranTuru bekçi: kare 3479 adım de_402_guclu_sol_dolap_sirt
+EkranTuru kare 3529 t=396.9 → de_402_guclu_sol_tutus_fh
+EkranTuru kare 3575 t=403.1 → de_402_guclu_sol_tutus_bh
+EkranTuru bekçi: kare 3582 adım de_402_guclu_sol_tutus_bh
+EkranTuru kare 3599 t=406.5 → de_402_guclu_sol_sevinc_kollar
+EkranTuru kare 3623 t=410.4 → de_402_guclu_sol_sevinc_robot
+EkranTuru bekçi: kare 3644 adım de_402_guclu_sol_sevinc_robot
+EkranTuru kare 3647 t=414.3 → de_402_guclu_sol_sevinc_helikopter
+EkranTuru kare 3662 t=417.2 → de_402_guclu_sol_smac_once
+EkranTuru kare 3677 t=420.0 → de_402_guclu_sol_smac_sonra
+EkranTuru kare 3747 t=421.5 → de_402_guclu_sol_profil
+Birdie Smash: paylaşılan klip tuycuk · 47 klip
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 3758 adım de_402_guclu_sol_profil
+EkranTuru kare 3794 t=426.1 → de_402_panda_sag_oyna
+EkranTuru kare 3864 t=427.9 → de_402_panda_sag_dolap
+EkranTuru kare 3934 t=430.3 → de_402_panda_sag_dolap_sirt
+EkranTuru kare 4004 t=432.2 → de_402_panda_sag_tutus_fh
+EkranTuru bekçi: kare 4069 adım de_402_panda_sag_tutus_fh
+EkranTuru kare 4074 t=434.0 → de_402_panda_sag_tutus_bh
+EkranTuru kare 4105 t=435.7 → de_402_panda_sag_sevinc_kollar
+EkranTuru kare 4135 t=437.2 → de_402_panda_sag_sevinc_robot
+EkranTuru kare 4166 t=438.7 → de_402_panda_sag_sevinc_helikopter
+EkranTuru kare 4189 t=439.9 → de_402_panda_sag_smac_once
+EkranTuru kare 4211 t=441.0 → de_402_panda_sag_smac_sonra
+EkranTuru kare 4281 t=442.3 → de_402_panda_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 4297 adım de_402_panda_sag_profil
+EkranTuru kare 4328 t=445.7 → de_402_panda_sol_oyna
+EkranTuru kare 4398 t=447.1 → de_402_panda_sol_dolap
+EkranTuru kare 4468 t=448.9 → de_402_panda_sol_dolap_sirt
+EkranTuru kare 4534 t=450.9 → de_402_panda_sol_tutus_fh
+EkranTuru kare 4598 t=453.5 → de_402_panda_sol_tutus_bh
+EkranTuru bekçi: kare 4608 adım de_402_panda_sol_tutus_bh
+EkranTuru kare 4629 t=454.9 → de_402_panda_sol_sevinc_kollar
+EkranTuru kare 4659 t=456.4 → de_402_panda_sol_sevinc_robot
+EkranTuru kare 4690 t=457.9 → de_402_panda_sol_sevinc_helikopter
+EkranTuru kare 4713 t=459.1 → de_402_panda_sol_smac_once
+EkranTuru kare 4735 t=460.2 → de_402_panda_sol_smac_sonra
+EkranTuru kare 4805 t=461.5 → de_402_panda_sol_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 4829 adım de_402_panda_sol_profil
+EkranTuru kare 4852 t=465.0 → de_402_kedi_sag_oyna
+EkranTuru kare 4922 t=466.5 → de_402_kedi_sag_dolap
+EkranTuru kare 4992 t=468.3 → de_402_kedi_sag_dolap_sirt
+EkranTuru kare 5062 t=469.9 → de_402_kedi_sag_tutus_fh
+EkranTuru kare 5132 t=471.7 → de_402_kedi_sag_tutus_bh
+EkranTuru kare 5163 t=473.2 → de_402_kedi_sag_sevinc_kollar
+EkranTuru bekçi: kare 5176 adım de_402_kedi_sag_sevinc_kollar
+EkranTuru kare 5193 t=474.8 → de_402_kedi_sag_sevinc_robot
+EkranTuru kare 5224 t=476.3 → de_402_kedi_sag_sevinc_helikopter
+EkranTuru kare 5247 t=477.5 → de_402_kedi_sag_smac_once
+EkranTuru kare 5269 t=478.7 → de_402_kedi_sag_smac_sonra
+EkranTuru kare 5339 t=480.0 → de_402_kedi_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 5386 t=483.4 → de_402_kedi_sol_oyna
+EkranTuru bekçi: kare 5400 adım de_402_kedi_sol_oyna
+EkranTuru kare 5456 t=484.9 → de_402_kedi_sol_dolap
+EkranTuru kare 5526 t=486.7 → de_402_kedi_sol_dolap_sirt
+EkranTuru kare 5592 t=488.8 → de_402_kedi_sol_tutus_fh
+EkranTuru kare 5656 t=491.4 → de_402_kedi_sol_tutus_bh
+EkranTuru kare 5687 t=492.8 → de_402_kedi_sol_sevinc_kollar
+EkranTuru bekçi: kare 5707 adım de_402_kedi_sol_sevinc_kollar
+EkranTuru kare 5717 t=494.4 → de_402_kedi_sol_sevinc_robot
+EkranTuru kare 5748 t=495.9 → de_402_kedi_sol_sevinc_helikopter
+EkranTuru kare 5770 t=497.0 → de_402_kedi_sol_smac_once
+EkranTuru kare 5792 t=498.2 → de_402_kedi_sol_smac_sonra
+EkranTuru kare 5863 t=499.5 → de_402_kedi_sol_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 5910 t=502.9 → de_402_tavsan_sag_oyna
+EkranTuru bekçi: kare 5955 adım de_402_tavsan_sag_oyna
+EkranTuru kare 5980 t=504.4 → de_402_tavsan_sag_dolap
+EkranTuru kare 6050 t=506.1 → de_402_tavsan_sag_dolap_sirt
+EkranTuru kare 6120 t=507.8 → de_402_tavsan_sag_tutus_fh
+EkranTuru kare 6190 t=509.6 → de_402_tavsan_sag_tutus_bh
+EkranTuru kare 6221 t=511.1 → de_402_tavsan_sag_sevinc_kollar
+EkranTuru kare 6251 t=512.6 → de_402_tavsan_sag_sevinc_robot
+EkranTuru bekçi: kare 6278 adım de_402_tavsan_sag_sevinc_robot
+EkranTuru kare 6282 t=514.1 → de_402_tavsan_sag_sevinc_helikopter
+EkranTuru kare 6305 t=515.3 → de_402_tavsan_sag_smac_once
+EkranTuru kare 6327 t=516.4 → de_402_tavsan_sag_smac_sonra
+EkranTuru kare 6397 t=517.7 → de_402_tavsan_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 6444 t=521.1 → de_402_tavsan_sol_oyna
+EkranTuru kare 6514 t=522.5 → de_402_tavsan_sol_dolap
+EkranTuru bekçi: kare 6562 adım de_402_tavsan_sol_dolap
+EkranTuru kare 6584 t=524.3 → de_402_tavsan_sol_dolap_sirt
+EkranTuru kare 6650 t=526.4 → de_402_tavsan_sol_tutus_fh
+EkranTuru kare 6714 t=528.9 → de_402_tavsan_sol_tutus_bh
+EkranTuru kare 6745 t=530.4 → de_402_tavsan_sol_sevinc_kollar
+EkranTuru kare 6775 t=531.9 → de_402_tavsan_sol_sevinc_robot
+EkranTuru kare 6806 t=533.4 → de_402_tavsan_sol_sevinc_helikopter
+EkranTuru bekçi: kare 6815 adım de_402_tavsan_sol_sevinc_helikopter
+EkranTuru kare 6829 t=534.6 → de_402_tavsan_sol_smac_once
+EkranTuru kare 6851 t=535.7 → de_402_tavsan_sol_smac_sonra
+EkranTuru kare 6921 t=537.0 → de_402_tavsan_sol_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 6967 t=540.5 → de_402_robot_sag_oyna
+EkranTuru kare 7037 t=542.0 → de_402_robot_sag_dolap
+EkranTuru kare 7107 t=543.9 → de_402_robot_sag_dolap_sirt
+EkranTuru bekçi: kare 7109 adım de_402_robot_sag_dolap_sirt
+EkranTuru kare 7177 t=545.8 → de_402_robot_sag_tutus_fh
+EkranTuru kare 7247 t=547.7 → de_402_robot_sag_tutus_bh
+EkranTuru kare 7277 t=549.2 → de_402_robot_sag_sevinc_kollar
+EkranTuru kare 7307 t=550.9 → de_402_robot_sag_sevinc_robot
+EkranTuru kare 7337 t=552.4 → de_402_robot_sag_sevinc_helikopter
+EkranTuru kare 7359 t=553.6 → de_402_robot_sag_smac_once
+EkranTuru bekçi: kare 7364 adım de_402_robot_sag_smac_once
+EkranTuru kare 7381 t=554.8 → de_402_robot_sag_smac_sonra
+EkranTuru kare 7451 t=556.1 → de_402_robot_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 7497 t=559.6 → de_402_robot_sol_oyna
+EkranTuru kare 7567 t=561.0 → de_402_robot_sol_dolap
+EkranTuru kare 7637 t=562.9 → de_402_robot_sol_dolap_sirt
+EkranTuru bekçi: kare 7661 adım de_402_robot_sol_dolap_sirt
+EkranTuru kare 7703 t=565.1 → de_402_robot_sol_tutus_fh
+EkranTuru kare 7766 t=567.9 → de_402_robot_sol_tutus_bh
+EkranTuru kare 7796 t=569.4 → de_402_robot_sol_sevinc_kollar
+EkranTuru kare 7826 t=571.1 → de_402_robot_sol_sevinc_robot
+EkranTuru kare 7856 t=572.6 → de_402_robot_sol_sevinc_helikopter
+EkranTuru kare 7878 t=573.8 → de_402_robot_sol_smac_once
+EkranTuru bekçi: kare 7878 adım de_402_robot_sol_smac_once
+EkranTuru kare 7899 t=575.0 → de_402_robot_sol_smac_sonra
+EkranTuru kare 7969 t=576.3 → de_402_robot_sol_profil
+Assertion failed
+EkranTuru kare 8016 t=579.7 → de_402_tuycuk_sag_oyna
+EkranTuru kare 8086 t=581.2 → de_402_tuycuk_sag_dolap
+EkranTuru kare 8156 t=582.9 → de_402_tuycuk_sag_dolap_sirt
+EkranTuru bekçi: kare 8181 adım de_402_tuycuk_sag_dolap_sirt
+EkranTuru kare 8226 t=584.7 → de_402_tuycuk_sag_tutus_fh
+EkranTuru kare 8296 t=586.6 → de_402_tuycuk_sag_tutus_bh
+EkranTuru kare 8327 t=588.1 → de_402_tuycuk_sag_sevinc_kollar
+EkranTuru kare 8357 t=589.7 → de_402_tuycuk_sag_sevinc_robot
+EkranTuru kare 8387 t=591.3 → de_402_tuycuk_sag_sevinc_helikopter
+EkranTuru kare 8409 t=592.5 → de_402_tuycuk_sag_smac_once
+EkranTuru kare 8430 t=593.7 → de_402_tuycuk_sag_smac_sonra
+EkranTuru bekçi: kare 8437 adım de_402_tuycuk_sag_smac_sonra
+EkranTuru kare 8500 t=595.0 → de_402_tuycuk_sag_profil
+EkranTuru kare 8547 t=598.4 → de_402_tuycuk_sol_oyna
+EkranTuru kare 8617 t=599.8 → de_402_tuycuk_sol_dolap
+EkranTuru kare 8687 t=601.6 → de_402_tuycuk_sol_dolap_sirt
+EkranTuru kare 8753 t=603.9 → de_402_tuycuk_sol_tutus_fh
+EkranTuru bekçi: kare 8754 adım de_402_tuycuk_sol_tutus_fh
+EkranTuru kare 8816 t=606.6 → de_402_tuycuk_sol_tutus_bh
+EkranTuru kare 8847 t=608.1 → de_402_tuycuk_sol_sevinc_kollar
+EkranTuru kare 8877 t=609.7 → de_402_tuycuk_sol_sevinc_robot
+EkranTuru kare 8907 t=611.2 → de_402_tuycuk_sol_sevinc_helikopter
+EkranTuru kare 8929 t=612.4 → de_402_tuycuk_sol_smac_once
+EkranTuru kare 8950 t=613.7 → de_402_tuycuk_sol_smac_sonra
+EkranTuru bekçi: kare 8958 adım de_402_tuycuk_sol_smac_sonra
+EkranTuru kare 9020 t=615.0 → de_402_tuycuk_sol_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 9057 t=620.0 → de_402_hamambocegi_sag_oyna
+EkranTuru kare 9127 t=621.5 → de_402_hamambocegi_sag_dolap
+EkranTuru bekçi: kare 9175 adım de_402_hamambocegi_sag_dolap
+EkranTuru kare 9197 t=624.3 → de_402_hamambocegi_sag_dolap_sirt
+EkranTuru kare 9267 t=626.1 → de_402_hamambocegi_sag_tutus_fh
+EkranTuru kare 9337 t=628.1 → de_402_hamambocegi_sag_tutus_bh
+EkranTuru kare 9366 t=629.7 → de_402_hamambocegi_sag_sevinc_kollar
+EkranTuru kare 9395 t=631.5 → de_402_hamambocegi_sag_sevinc_robot
+EkranTuru kare 9425 t=633.2 → de_402_hamambocegi_sag_sevinc_helikopter
+EkranTuru bekçi: kare 9433 adım de_402_hamambocegi_sag_sevinc_helikopter
+EkranTuru kare 9443 t=634.7 → de_402_hamambocegi_sag_smac_once
+EkranTuru kare 9464 t=636.1 → de_402_hamambocegi_sag_smac_sonra
+EkranTuru kare 9534 t=637.4 → de_402_hamambocegi_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 9568 t=642.7 → de_402_hamambocegi_sol_oyna
+EkranTuru bekçi: kare 9620 adım de_402_hamambocegi_sol_oyna
+EkranTuru kare 9638 t=644.2 → de_402_hamambocegi_sol_dolap
+EkranTuru kare 9708 t=646.9 → de_402_hamambocegi_sol_dolap_sirt
+EkranTuru kare 9773 t=649.2 → de_402_hamambocegi_sol_tutus_fh
+EkranTuru kare 9836 t=652.0 → de_402_hamambocegi_sol_tutus_bh
+EkranTuru kare 9865 t=653.7 → de_402_hamambocegi_sol_sevinc_kollar
+EkranTuru bekçi: kare 9869 adım de_402_hamambocegi_sol_sevinc_kollar
+EkranTuru kare 9894 t=655.5 → de_402_hamambocegi_sol_sevinc_robot
+EkranTuru kare 9923 t=657.2 → de_402_hamambocegi_sol_sevinc_helikopter
+EkranTuru kare 9941 t=658.7 → de_402_hamambocegi_sol_smac_once
+EkranTuru kare 9962 t=660.0 → de_402_hamambocegi_sol_smac_sonra
+EkranTuru kare 10032 t=661.3 → de_402_hamambocegi_sol_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 10049 adım de_402_hamambocegi_sol_profil
+EkranTuru kare 10068 t=666.4 → de_402_hamambocegi_erkek_sag_oyna
+EkranTuru kare 10138 t=668.0 → de_402_hamambocegi_erkek_sag_dolap
+EkranTuru kare 10209 t=670.8 → de_402_hamambocegi_erkek_sag_dolap_sirt
+EkranTuru kare 10279 t=672.7 → de_402_hamambocegi_erkek_sag_tutus_fh
+EkranTuru bekçi: kare 10306 adım de_402_hamambocegi_erkek_sag_tutus_fh
+EkranTuru kare 10349 t=674.7 → de_402_hamambocegi_erkek_sag_tutus_bh
+EkranTuru kare 10378 t=676.3 → de_402_hamambocegi_erkek_sag_sevinc_kollar
+EkranTuru kare 10406 t=678.2 → de_402_hamambocegi_erkek_sag_sevinc_robot
+EkranTuru kare 10435 t=679.9 → de_402_hamambocegi_erkek_sag_sevinc_helikopter
+EkranTuru kare 10453 t=681.4 → de_402_hamambocegi_erkek_sag_smac_once
+EkranTuru kare 10473 t=682.7 → de_402_hamambocegi_erkek_sag_smac_sonra
+EkranTuru bekçi: kare 10537 adım de_402_hamambocegi_erkek_sag_smac_sonra
+EkranTuru kare 10543 t=684.0 → de_402_hamambocegi_erkek_sag_profil
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru kare 10577 t=689.5 → de_402_hamambocegi_erkek_sol_oyna
+EkranTuru kare 10648 t=691.1 → de_402_hamambocegi_erkek_sol_dolap
+EkranTuru kare 10718 t=693.8 → de_402_hamambocegi_erkek_sol_dolap_sirt
+EkranTuru bekçi: kare 10721 adım de_402_hamambocegi_erkek_sol_dolap_sirt
+EkranTuru kare 10783 t=696.3 → de_402_hamambocegi_erkek_sol_tutus_fh
+EkranTuru kare 10845 t=699.1 → de_402_hamambocegi_erkek_sol_tutus_bh
+EkranTuru kare 10874 t=700.8 → de_402_hamambocegi_erkek_sol_sevinc_kollar
+EkranTuru kare 10902 t=702.6 → de_402_hamambocegi_erkek_sol_sevinc_robot
+EkranTuru bekçi: kare 10924 adım de_402_hamambocegi_erkek_sol_sevinc_robot
+EkranTuru kare 10931 t=704.3 → de_402_hamambocegi_erkek_sol_sevinc_helikopter
+EkranTuru kare 10949 t=705.8 → de_402_hamambocegi_erkek_sol_smac_once
+EkranTuru kare 10969 t=707.1 → de_402_hamambocegi_erkek_sol_smac_sonra
+EkranTuru kare 11039 t=708.4 → de_402_hamambocegi_erkek_sol_profil
+requesting resize 320 x 568
+resizing window to 320 x 568
+Desktop is 1300 x 2700 @ 0 Hz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 11058 adım de_402_hamambocegi_erkek_sol_profil
+EkranTuru bekçi: kare 11078 adım de_402_hamambocegi_erkek_sol_profil
+EkranTuru kare 11081 t=725.3 → de_320_oyuncak_sag_oyna
+EkranTuru bekçi: kare 11116 adım de_320_oyuncak_sag_oyna
+EkranTuru kare 11151 t=734.5 → de_320_oyuncak_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 11170 adım de_320_oyuncak_sag_dolap
+EkranTuru kare 11183 t=750.0 → de_320_oyuncak_sol_oyna
+EkranTuru kare 11253 t=753.3 → de_320_oyuncak_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 11255 adım de_320_oyuncak_sol_dolap
+Assertion failed
+EkranTuru bekçi: kare 11277 adım de_320_oyuncak_sol_dolap
+EkranTuru kare 11285 t=767.1 → de_320_kadin_sag_oyna
+EkranTuru kare 11355 t=770.8 → de_320_kadin_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 11362 adım de_320_kadin_sag_dolap
+EkranTuru kare 11387 t=783.6 → de_320_kadin_sol_oyna
+EkranTuru bekçi: kare 11387 adım de_320_kadin_sol_oyna
+EkranTuru kare 11457 t=786.8 → de_320_kadin_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 11475 adım de_320_kadin_sol_dolap
+EkranTuru kare 11489 t=799.0 → de_320_uzun_sag_oyna
+EkranTuru kare 11559 t=802.4 → de_320_uzun_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 11564 adım de_320_uzun_sag_dolap
+EkranTuru bekçi: kare 11588 adım de_320_uzun_sag_dolap
+EkranTuru kare 11591 t=814.8 → de_320_uzun_sol_oyna
+EkranTuru kare 11661 t=817.8 → de_320_uzun_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 11677 adım de_320_uzun_sol_dolap
+EkranTuru kare 11693 t=829.9 → de_320_guclu_sag_oyna
+EkranTuru kare 11763 t=833.2 → de_320_guclu_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 11766 adım de_320_guclu_sag_dolap
+Assertion failed
+EkranTuru bekçi: kare 11793 adım de_320_guclu_sag_dolap
+EkranTuru kare 11795 t=844.6 → de_320_guclu_sol_oyna
+EkranTuru kare 11865 t=847.6 → de_320_guclu_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 11914 t=851.0 → de_320_panda_sag_oyna
+EkranTuru kare 11984 t=852.7 → de_320_panda_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 11998 adım de_320_panda_sag_dolap
+EkranTuru kare 12033 t=855.8 → de_320_panda_sol_oyna
+EkranTuru kare 12103 t=857.2 → de_320_panda_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 12152 t=860.3 → de_320_kedi_sag_oyna
+EkranTuru kare 12222 t=861.7 → de_320_kedi_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 12248 adım de_320_kedi_sag_dolap
+EkranTuru kare 12270 t=864.7 → de_320_kedi_sol_oyna
+EkranTuru kare 12340 t=866.1 → de_320_kedi_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 12389 t=869.2 → de_320_tavsan_sag_oyna
+EkranTuru kare 12459 t=870.6 → de_320_tavsan_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 12508 t=873.7 → de_320_tavsan_sol_oyna
+EkranTuru bekçi: kare 12517 adım de_320_tavsan_sol_oyna
+EkranTuru kare 12578 t=875.0 → de_320_tavsan_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 12626 t=878.2 → de_320_robot_sag_oyna
+EkranTuru kare 12696 t=879.6 → de_320_robot_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 12744 t=882.7 → de_320_robot_sol_oyna
+EkranTuru bekçi: kare 12803 adım de_320_robot_sol_oyna
+EkranTuru kare 12814 t=884.1 → de_320_robot_sol_dolap
+Assertion failed
+EkranTuru kare 12862 t=887.3 → de_320_tuycuk_sag_oyna
+EkranTuru kare 12932 t=888.7 → de_320_tuycuk_sag_dolap
+Assertion failed
+EkranTuru kare 12981 t=891.8 → de_320_tuycuk_sol_oyna
+EkranTuru kare 13051 t=893.1 → de_320_tuycuk_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 13058 adım de_320_tuycuk_sol_dolap
+EkranTuru kare 13091 t=897.7 → de_320_hamambocegi_sag_oyna
+EkranTuru kare 13161 t=899.1 → de_320_hamambocegi_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 13201 t=903.6 → de_320_hamambocegi_sol_oyna
+EkranTuru bekçi: kare 13209 adım de_320_hamambocegi_sol_oyna
+EkranTuru kare 13271 t=905.1 → de_320_hamambocegi_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 13310 t=909.7 → de_320_hamambocegi_erkek_sag_oyna
+EkranTuru kare 13380 t=911.2 → de_320_hamambocegi_erkek_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 13400 adım de_320_hamambocegi_erkek_sag_dolap
+EkranTuru kare 13420 t=915.7 → de_320_hamambocegi_erkek_sol_oyna
+EkranTuru kare 13490 t=917.2 → de_320_hamambocegi_erkek_sol_dolap
+requesting resize 1024 x 1366
+resizing window to 1024 x 1366
+Desktop is 1300 x 2700 @ 0 Hz
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 13508 adım de_320_hamambocegi_erkek_sol_dolap
+EkranTuru bekçi: kare 13528 adım de_320_hamambocegi_erkek_sol_dolap
+EkranTuru kare 13533 t=936.2 → de_1024_oyuncak_sag_oyna
+EkranTuru kare 13586 t=941.8 → de_1024_oyuncak_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 13591 adım de_1024_oyuncak_sag_dolap
+EkranTuru bekçi: kare 13610 adım de_1024_oyuncak_sag_dolap
+EkranTuru kare 13618 t=957.4 → de_1024_oyuncak_sol_oyna
+EkranTuru kare 13671 t=962.7 → de_1024_oyuncak_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 13675 adım de_1024_oyuncak_sol_dolap
+EkranTuru bekçi: kare 13694 adım de_1024_oyuncak_sol_dolap
+EkranTuru kare 13703 t=977.9 → de_1024_kadin_sag_oyna
+EkranTuru kare 13756 t=983.6 → de_1024_kadin_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 13758 adım de_1024_kadin_sag_dolap
+Assertion failed
+EkranTuru bekçi: kare 13777 adım de_1024_kadin_sag_dolap
+EkranTuru kare 13788 t=998.9 → de_1024_kadin_sol_oyna
+EkranTuru bekçi: kare 13830 adım de_1024_kadin_sol_oyna
+EkranTuru kare 13841 t=1004.4 → de_1024_kadin_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 13864 adım de_1024_kadin_sol_dolap
+EkranTuru kare 13873 t=1017.6 → de_1024_uzun_sag_oyna
+EkranTuru kare 13926 t=1022.7 → de_1024_uzun_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 13930 adım de_1024_uzun_sag_dolap
+EkranTuru bekçi: kare 13952 adım de_1024_uzun_sag_dolap
+EkranTuru kare 13958 t=1036.4 → de_1024_uzun_sol_oyna
+EkranTuru kare 14011 t=1041.3 → de_1024_uzun_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 14017 adım de_1024_uzun_sol_dolap
+EkranTuru bekçi: kare 14040 adım de_1024_uzun_sol_dolap
+EkranTuru kare 14043 t=1054.9 → de_1024_guclu_sag_oyna
+EkranTuru kare 14096 t=1060.0 → de_1024_guclu_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 14105 adım de_1024_guclu_sag_dolap
+EkranTuru kare 14128 t=1073.8 → de_1024_guclu_sol_oyna
+EkranTuru bekçi: kare 14128 adım de_1024_guclu_sol_oyna
+EkranTuru kare 14181 t=1078.7 → de_1024_guclu_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 14213 adım de_1024_guclu_sol_dolap
+EkranTuru kare 14215 t=1084.1 → de_1024_panda_sag_oyna
+EkranTuru kare 14268 t=1087.2 → de_1024_panda_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 14302 t=1092.5 → de_1024_panda_sol_oyna
+EkranTuru bekçi: kare 14315 adım de_1024_panda_sol_oyna
+EkranTuru kare 14355 t=1095.5 → de_1024_panda_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 14389 t=1101.1 → de_1024_kedi_sag_oyna
+EkranTuru bekçi: kare 14439 adım de_1024_kedi_sag_oyna
+EkranTuru kare 14443 t=1104.1 → de_1024_kedi_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 14477 t=1109.4 → de_1024_kedi_sol_oyna
+EkranTuru kare 14531 t=1112.5 → de_1024_kedi_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 14540 adım de_1024_kedi_sol_dolap
+EkranTuru kare 14565 t=1117.9 → de_1024_tavsan_sag_oyna
+EkranTuru kare 14618 t=1120.9 → de_1024_tavsan_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 14637 adım de_1024_tavsan_sag_dolap
+EkranTuru kare 14652 t=1126.2 → de_1024_tavsan_sol_oyna
+EkranTuru kare 14705 t=1129.2 → de_1024_tavsan_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 14733 adım de_1024_tavsan_sol_dolap
+EkranTuru kare 14739 t=1134.8 → de_1024_robot_sag_oyna
+EkranTuru kare 14793 t=1137.9 → de_1024_robot_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru kare 14827 t=1143.3 → de_1024_robot_sol_oyna
+EkranTuru bekçi: kare 14832 adım de_1024_robot_sol_oyna
+EkranTuru kare 14880 t=1146.4 → de_1024_robot_sol_dolap
+Assertion failed
+EkranTuru kare 14914 t=1151.6 → de_1024_tuycuk_sag_oyna
+EkranTuru bekçi: kare 14950 adım de_1024_tuycuk_sag_oyna
+EkranTuru kare 14968 t=1154.6 → de_1024_tuycuk_sag_dolap
+Assertion failed
+EkranTuru kare 15002 t=1159.7 → de_1024_tuycuk_sol_oyna
+EkranTuru kare 15055 t=1162.6 → de_1024_tuycuk_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 15062 adım de_1024_tuycuk_sol_dolap
+EkranTuru kare 15088 t=1169.6 → de_1024_hamambocegi_sag_oyna
+EkranTuru kare 15142 t=1172.7 → de_1024_hamambocegi_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+Assertion failed
+EkranTuru bekçi: kare 15148 adım de_1024_hamambocegi_sag_dolap
+EkranTuru kare 15175 t=1179.9 → de_1024_hamambocegi_sol_oyna
+EkranTuru kare 15228 t=1182.9 → de_1024_hamambocegi_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 15233 adım de_1024_hamambocegi_sol_dolap
+EkranTuru kare 15261 t=1190.2 → de_1024_hamambocegi_erkek_sag_oyna
+EkranTuru kare 15315 t=1193.3 → de_1024_hamambocegi_erkek_sag_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 15319 adım de_1024_hamambocegi_erkek_sag_dolap
+EkranTuru kare 15348 t=1200.5 → de_1024_hamambocegi_erkek_sol_oyna
+EkranTuru kare 15402 t=1203.6 → de_1024_hamambocegi_erkek_sol_dolap
+Not allowed to access vertices on mesh 'raket_tel2__tel2' (isReadable is false; Read/Write must be enabled in import settings)
+Not allowed to access vertices on mesh 'raket_tel__tel' (isReadable is false; Read/Write must be enabled in import settings)
+EkranTuru bekçi: kare 15404 adım de_1024_hamambocegi_erkek_sol_dolap
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
