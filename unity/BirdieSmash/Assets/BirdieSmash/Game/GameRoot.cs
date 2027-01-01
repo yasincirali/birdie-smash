@@ -46,6 +46,27 @@ namespace BirdieSmash.Game
         public bool bildirimSor;   // 2026-12-14 Günün maçı bildirimi (Game/Bildirim): Oyna bir kez sorar, Günün maçı galibiyetinden sonra
         public bool BekleyenVar { get { return bekleyen || yarim != null; } }
         public string BekleyenSkor { get { return bekleyen && match != null ? match.sc[0] + "–" + match.sc[1] : yarim != null ? yarim.Sc0 + "–" + yarim.Sc1 : ""; } }
+        // 2027-01-01 yarım maç kartı (UI/YarimMacKart): bekleyen maçın sayıları, rakibi ve kariyer dışıysa modunun adı.
+        public int BekleyenSayi(int i) { return bekleyen && match != null ? match.sc[i] : yarim != null ? (i == 0 ? yarim.Sc0 : yarim.Sc1) : 0; }
+        public Style BekleyenRakip
+        {
+            get
+            {
+                if (bekleyen && match != null) return match.stil; var y = yarim; if (y == null) return null;
+                if (y.mod == "kariyer" && y.g >= 0) return Match.KariyerRakip(y.g);
+                if (y.mod == "usta") return UstaYolu.Rakip(Ayar.ilerleme.Usta);
+                if (y.mod == "gunluk") return Gunluk.Rakip(Gunluk.Bugun(System.DateTime.Now));
+                return y.stil != null && KariyerVeri.Stil.ContainsKey(y.stil) ? KariyerVeri.Stil[y.stil] : null;
+            }
+        }
+        public string BekleyenMod
+        {
+            get
+            {
+                string m = bekleyen ? (mod == Mod.Gunluk ? "gunluk" : mod == Mod.Usta ? "usta" : mod == Mod.Normal && !Ayar.kariyerModu ? "hizli" : null) : yarim != null ? yarim.mod : null;
+                return m == "gunluk" ? "Günün maçı" : m == "usta" ? "Şampiyon yolu" : m == "hizli" ? "Hızlı maç" : null;
+            }
+        }
         // Menü kabuğu (2026-10-26, UI Toolkit; Game/UI/UiKok). Hud maç içi + perde için kalır; menü perdeyi buradan okur.
         public UiKok ui; public Hud HudKatman { get { return hud; } }
         GameObject court; Renderer akisR; string courtId, modelId, gorunumId;
@@ -673,6 +694,14 @@ namespace BirdieSmash.Game
             if (mod == Mod.Online && ekran != Ekran.Menu) { Online.Kapat(); onlineOturum = null; }   // maçtan/sonuçtan çıkış bağlantıyı kapatır; menüdeyken kurulan yeni oturuma dokunmaz
  donus = null; bekleyen = mod != Mod.Online && ekran == Ekran.Oyun && paused && match != null && match.ogr == null; ekran = Ekran.Menu; paused = false; KadrajSifirla(); Uyanik(false); var ds = donSekme; donSekme = Sekme.Oyna; if (ui != null) ui.MenuyeDon(ds); sfx.SuAlti(false); sfx.Ugultu(false, 0); sfx.CrowdSus(); AudioListener.pause = false; }
         public void MacaDon() { if (!bekleyen) { if (yarim != null) hud.Perde(YarimDevam); return; } bekleyen = false; ekran = Ekran.Oyun; paused = true; Devam(); }
+        // 2027-01-01: oyuncu yarım maçı bırakır (Oyna'daki kart, onaydan sonra). Yeni maç başlamaz; menü bekleyen maç yokkenki hâline döner.
+        // Maçta giyilen kostüm denemesi de maçla biter (AnaMenu'deki kural).
+        public void YarimBirak()
+        {
+            if (ekran != Ekran.Menu || !BekleyenVar) return; bool bellekte = bekleyen; bekleyen = false; yarim = null;
+            if (PlayerPrefs.HasKey(YarimMac.ANAHTAR)) PlayerPrefs.DeleteKey(YarimMac.ANAHTAR); Ayar.KaydetSonra();
+            if (bellekte && Ayar.DenemeMacBitti()) GorunumDegisti();
+        }
         // Yarım maçı diske yaz ya da sil (arka plana geçiş ve çıkış; Core/YarimMac notu). Oynanan ya da menüde bekleyen maç
         // saklanır; Günün maçı, Usta yolu, kariyer ve kayıtlı rakipli hızlı maç. Online, antrenman, dril, Zor daveti maçı ve
         // üretilen rakip saklanmaz. Henüz sürdürülmemiş disk kaydı (yarim) menüdeyken silinmez.
@@ -996,7 +1025,7 @@ namespace BirdieSmash.Game
             bittiKart = Ozet.Kartlar(match); bittiBilgi = ""; bittiIpucu = null; hud.ayrinti = false; KayipSozleri(match, won, false); bittiDugme = L.T("Bir dereceli daha");
             if (won) hud.Konfeti();
         }
-        // "Bir maç daha" / "Yeni maç başlat" da smaç perdesiyle (HTML start()).
+        // "Bir maç daha" da smaç perdesiyle (HTML start()).
         // Meydan okuma (2026-11-05): Günün maçı herkese aynı rakip ve sahayla gelir; sonuç sistem paylaş sayfasına iki satır metin.
         // 2026-12-20: yazı yerine görsel sonuç kartı (GameRootTekrar.SonucPaylas; aynı iki satır resmin yanında gider).
         public void GunlukPaylas() { SonucPaylas(); }
