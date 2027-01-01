@@ -91,7 +91,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             if (!gecis || eski.panel == null) { eski.RemoveFromHierarchy(); return; }
             slGiden = eski; eski.pickingMode = PickingMode.Ignore; eski.Query<VisualElement>().ForEach(v => v.pickingMode = PickingMode.Ignore); eski.AddToClassList("salon-sayfa--giden");
             s.AddToClassList("salon-sayfa--gelen"); if (yon != 0) s.AddToClassList(yon > 0 ? "salon-sayfa--sag" : "salon-sayfa--sol");
-            int f0 = Time.frameCount; s.schedule.Execute(() => { if (Time.frameCount <= f0) return; s.RemoveFromClassList("salon-sayfa--gelen"); s.RemoveFromClassList("salon-sayfa--sag"); s.RemoveFromClassList("salon-sayfa--sol"); }).Every(0).Until(() => Time.frameCount > f0);   // başlangıç hâli bir kez çizilmeden kalkarsa geçiş hiç oynamaz
+            int f0 = Time.frameCount, tik = 0; s.schedule.Execute(() => { if (++tik < 2 || Time.frameCount <= f0) return; s.RemoveFromClassList("salon-sayfa--gelen"); s.RemoveFromClassList("salon-sayfa--sag"); s.RemoveFromClassList("salon-sayfa--sol"); }).Every(0).Until(() => tik >= 2 && Time.frameCount > f0);   // başlangıç hâli bir kez çizilmeden kalkarsa geçiş hiç oynamaz
             slGov.schedule.Execute(() => { if (slGiden == eski) { eski.RemoveFromHierarchy(); slGiden = null; } }).StartingIn(SL_GECIS);
         }
         // Sayfanın kimliği: değişirse geçiş, aynıysa (liste geldi, sayaç, hata notu) yerinde yenileme. Sondaki "+": boyu belirsiz liste, panel içinde kayar.
