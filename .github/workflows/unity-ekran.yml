@@ -1,10 +1,6 @@
 name: Unity — ekran görüntüleri
 
-# Gerçek Unity render'ı (2026-10-25, yasin build 38 incelemesi: "her turda düzelt ss al"). Bulutta Unity Editor'ü ve
-# cihaz yok; bu iş aynı sahneyi Linux oyuncusu olarak derler, xvfb + Mesa (yazılım GL) altında `-bsekran` ile koşar
-# (Game/EkranTuru.cs) ve PNG'leri + rapor.txt'yi `ekran-sonuc` dalına run numarasıyla yazar. TestFlight'a dokunmaz.
-# Tetik: `ekran/**` dallarına push (main'e değil: main push'u TestFlight build'i demek).
-
+# Yalnız deneme dalı (menü denetimi, 2027-01-01): tek derleme, sonra her kip ayrı işte aynı oyuncuyu koşar. Main'e girmez.
 on:
   push:
     branches: ['ekran/**']
@@ -19,37 +15,24 @@ permissions:
   contents: write
 
 jobs:
-  ekran:
+  derle:
     runs-on: ubuntu-latest
-    timeout-minutes: 120  # 2026-10-29: mağaza kareleri ayrı oyuncu çalıştırması (~10-20 dk eklenir). 2026-12-17: kordaj turu üç kamera + halka fazıyla 90 dk'yı aştı (r403 kesildi)
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-
       - name: Disk aç
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          df -h /
-
-      # Menü tıklama sesleri (2026-12-23): Pixabay lisansı sesin tek başına dağıtılmasını yasaklıyor, depo herkese açık; dosyalar
-      # UI_SES_PAKETI sırrından açılır. Sır yoksa adım boş geçer, menü eski sentez sesiyle derlenir. Önbellek anahtarından önce.
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
       - name: Menü tıklama sesi (sır varsa)
         env:
           UI_SES_PAKETI: ${{ secrets.UI_SES_PAKETI }}
         run: bash tool/ses/ui_ses_ac.sh unity/BirdieSmash/Assets/Resources/ses
-
-      # restore/save ayrı: sonraki adım kırılsa da (ilk derleme ~33 dk) önbellek kaydedilsin.
-      - name: Unity Library önbelleği (geri yükle)
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: unity/BirdieSmash/Library
-          # 2026-10-26 gece (ekran/menu): r24'ten beri birçok dalda menü USS'siz çıktı (kod değişmeyen dallarda da); önbellek
-          # şüphesi: v2 öneki temiz Library ile başlar.
           key: unity-library-linux-v2-${{ hashFiles('unity/BirdieSmash/Assets/**', 'unity/BirdieSmash/Packages/**') }}
           restore-keys: |
             unity-library-linux-v2-
-
-      - name: Unity Linux oyuncusu
-        uses: game-ci/unity-builder@v4.8.2
+      - uses: game-ci/unity-builder@v4.8.2
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -61,180 +44,62 @@ jobs:
           buildMethod: BirdieSmash.EditorTools.CiBuild.Linux
           buildName: BirdieSmash
           versioning: None
-
-      - name: Unity Library önbelleği (kaydet)
+      - uses: actions/cache/save@v4
         if: always()
-        uses: actions/cache/save@v4
+        continue-on-error: true
         with:
           path: unity/BirdieSmash/Library
           key: unity-library-linux-v2-${{ hashFiles('unity/BirdieSmash/Assets/**', 'unity/BirdieSmash/Packages/**') }}
-
-      # 2026-12-14 mağaza sayfası: `ekran/magaza-a-*` / `ekran/magaza-b-*` dalları yalnız mağaza karelerini çeker (tam tur yok),
-      # dokuz dil iki koşuya bölünür (a: tr,en,id,ms,da · b: ja,ko,zh,th) ki 90 dk iş sınırı aşılmasın.
-      - name: xvfb altında ekran turu
-        if: "!startsWith(github.ref_name, 'ekran/magaza-')"
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa > /dev/null
-          ls -la build/StandaloneLinux64 || true
-          EXE=$(ls build/StandaloneLinux64/BirdieSmash* | grep -v '_Data' | head -1)
-          sudo chmod -R a+rwX build
-          mkdir -p "$RUNNER_TEMP/ekran"
-          export LIBGL_ALWAYS_SOFTWARE=1
-          sudo apt-get install -y -qq gdb > /dev/null || true
-          # 2026-10-27 (duyarlı yerleşim): ekran 800 genişlik; EkranTuru.DuyarliTuru 768×1024 (iPad) pencere açar, 600 dar kalıyordu.
-          # 2026-10-27 ikinci tur: altı dal yeni kare ekledi (r42 832 sn); sınır 1500 → 2400 sn, iş sınırı 60 dk.
-          # 2026-11-12: tur r151'de 1875 sn sürdü; r152 ve r154 2400 sn sınırında kesildi (son bölümler ve perf satırları yazılmadı). Sınır 3300 sn.
-          # 2026-11-12 kısa tur: `ekran/kisa-*` dalı yalnız Dolap vitrinini çeker (EkranTuru kip "dolap"); tam tur 90 dk iş sınırını aşıyordu.
-          # 2026-11-13 görsel kısa tur: `ekran/kisa-gorsel-*` klip şeritleri (oyuncak), file çarpması ve Oyna afişi (EkranTuru kip "gorsel").
-          KIP=""; case "$GITHUB_REF_NAME" in ekran/kisa-yazi-*) KIP="-bskip yazi";; ekran/kisa-gorsel-*) KIP="-bskip gorsel";; ekran/kisa-saha-*) KIP="-bskip saha";; ekran/kisa-reklam-*) KIP="-bskip reklam";; ekran/kisa-sonsuz-*) KIP="-bskip sonsuz";; ekran/kisa-kordaj-*) KIP="-bskip kordaj";; ekran/kisa-koleksiyon-*) KIP="-bskip koleksiyon";; ekran/kisa-sandik-*) KIP="-bskip sandik";; ekran/kisa-ustalik-*) KIP="-bskip ustalik";; ekran/kisa-karne-*) KIP="-bskip karne";; ekran/kisa-sonislem-*) KIP="-bskip sonislem";; ekran/kisa-hud-*) KIP="-bskip hud";; ekran/kisa-dalga-*) KIP="-bskip dalga";; ekran/kisa-yuz-*) KIP="-bskip yuz";; ekran/kisa-spin-*) KIP="-bskip spin";; ekran/kisa-tekrar-*) KIP="-bskip tekrar";; ekran/kisa-menudil-*) KIP="-bskip menudil";; ekran/kisa-menu-*) KIP="-bskip menu";; ekran/kisa-kahraman-*) KIP="-bskip kahraman";; ekran/kisa-perf-*) KIP="-bskip perf";; ekran/kisa-sac-*) KIP="-bskip sac";; ekran/kisa-courtpop-*) KIP="-bskip courtpop";; ekran/kisa-rekabet-*) KIP="-bskip rekabet";; ekran/kisa-rekabetvideo-*) KIP="-bskip rekabetvideo";; ekran/kisa-ten-*) KIP="-bskip ten";; ekran/kisa-kahu-*) KIP="-bskip kahu";; ekran/kisa-titreme-*) KIP="-bskip titreme";; ekran/kisa-muzik-*) KIP="-bskip muzik";; ekran/kisa-isik-*) KIP="-bskip isik";; ekran/kisa-*) KIP="-bskip dolap";; esac
-          case "$GITHUB_REF_NAME" in ekran/kisa-kart-*) KIP="-bskip kart";; esac   # 2026-12-27: online maçın başındaki rakip kartı on üç boyda (EkranTuruKart.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-yuva-*) KIP="-bskip yuva";; esac   # 2026-12-27: Dolap'ta seçili yuva on üç boyda (EkranTuruYuva.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-harf-*) KIP="-bskip harf";; esac   # 2026-12-28: yazı tipinde olmayan harf, dört boy (EkranTuruHarf.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-dolapyazi-*) KIP="-bskip dolapyazi";; esac   # 2026-12-27: Dolap yazıları sığıyor mu, on üç boy × dokuz dil (EkranTuruDolapYazi.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-salonvideo-*) KIP="-bskip salonvideo";; ekran/kisa-salonboy-*) KIP="-bskip salonboy";; ekran/kisa-salondil-*) KIP="-bskip salondil";; ekran/kisa-salonkar-*) KIP="-bskip salonkar";; esac   # 2026-12-27: Çevrimiçi "Salon" (EkranTuruSalon.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-gecissalon-*) KIP="-bskip gecissalon";; esac   # 2027-01-01: menü geçişleri (EkranTuruGecis.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-gecis-*) KIP="-bskip gecis";; esac   # 2027-01-01: bütün ekran geçişleri (EkranTuruGecis.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-oynahal-*) KIP="-bskip oynahal";; esac   # 2026-12-23: Oyna'nın bütün hâlleri on üç boyda (EkranTuruOynaHal.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-antiz-iki-*) KIP="-bskip antiziki";; ekran/kisa-antiz-*) KIP="-bskip antiz";; esac   # 2026-12-24: antrenmanda topun izi açık/kapalı, on üç boy (EkranTuruAntIz.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-ogretici-video-*) KIP="-bskip ogretici-video";; ekran/kisa-ogretici-boy1-*) KIP="-bskip ogretici-boy1";; ekran/kisa-ogretici-boy2-*) KIP="-bskip ogretici-boy2";; ekran/kisa-ogretici-dil-*) KIP="-bskip ogretici-dil";; ekran/kisa-ogretici-hep-*) KIP="-bskip ogretici-hep";; ekran/kisa-ogretici-dugme-*) KIP="-bskip ogretici-dugme";; ekran/kisa-ogretici-gorev1-*) KIP="-bskip ogretici-gorev1";; ekran/kisa-ogretici-gorev2-*) KIP="-bskip ogretici-gorev2";; ekran/kisa-ogretici-gorevdil-*) KIP="-bskip ogretici-gorevdil";; esac   # 2026-12-26: Nasıl oynanır, dersler, ilk oynanış (EkranTuruOgretici.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-okuma-video-*) KIP="-bskip okuma-video";; ekran/kisa-okuma-olc-*) KIP="-bskip okuma-olc";; ekran/kisa-okuma-boy-*) KIP="-bskip okuma-boy";; esac   # 2026-12-27: parmağın okunuşu, nişan dersi (EkranTuruOkuma.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-kaydirma-*) KIP="-bskip kaydirma";; esac   # 2026-12-25: Oyna kaydırılırken sahne tek parça mı (EkranTuruKaydirma.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-portre-*) KIP="-bskip portre";; esac   # 2026-12-24: rakibin kart resmi sahnedeki figürle aynı mı (EkranTuruPortre.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-reklamyer-*) KIP="-bskip reklamyer";; esac
-          case "$GITHUB_REF_NAME" in ekran/kisa-reklamsonuc-*) KIP="-bskip reklamsonuc";; esac   # 2026-12-24: maç sonu teklifi on üç boyda (EkranTuruReklamYer.cs)   # 2026-12-24: yeni reklam yerleri on üç boyda (EkranTuruReklamYer.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-rekabetboy-*) KIP="-bskip rekabetboy";; esac   # 2026-12-23: Oyna sahnesi on üç boyda (EkranTuruRekabet.cs)
-          # 2026-12-17: kordaj turu 8 faz (takip üç kamerada + halka), 3300 sn sınırına dayanıyordu; sınır 4200 sn.
-          case "$GITHUB_REF_NAME" in ekran/kisa-yuzurun-*) KIP="-bskip yuzurun";; esac   # 2026-12-22: bıyık, sakal, gözlük, boya (EkranTuruYuzUrun.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-kolbel-*) KIP="-bskip kolbel";; esac   # 2026-12-23: kol ve bel eşyaları (EkranTuruSirt.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-sapka-*) KIP="-bskip sapka";; esac   # 2026-12-23: şapkalar (EkranTuruSirt.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-msapka-*) KIP="-bskip msapka";; esac   # 2026-12-23: bütün şapkalar yedi maskotta (EkranTuruSirt.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-utablo-*) KIP="-bskip utablo";; esac   # 2026-12-23: sırt, kol ve bel ürünleri 11 bedende (EkranTuruSirt.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-kalan49-*) KIP="-bskip kalan49";; esac   # 2026-12-23: son 49 ürün yedi ekran boyunda ve maçta (EkranTuruSirt.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-urunboy-*) KIP="-bskip urunboy";; esac   # 2026-12-23: ürünler altı ekran boyunda, Oyna ve Dolap (EkranTuruSirt.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-ayk-*) KIP="-bskip ayk";; esac   # 2026-12-23: ayakkabılar (EkranTuruSirt.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-sirt-*) KIP="-bskip sirt";; esac   # 2026-12-22: pelerin, kanat, sırt eşyaları (EkranTuruSirt.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-raketelib-*) KIP="-bskip raketelib";; esac   # 2026-12-24: insan bedenleri ve çöp A/B (EkranTuruRaketEli.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-raketeli-*) KIP="-bskip raketeli";; esac   # 2026-12-24: sağlak / solak (EkranTuruRaketEli.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-anatomi-*) KIP="-bskip anatomi";; esac   # 2026-12-22: uçlar, boyunlar, ayakkabılar (EkranTuruAnatomi.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-tektik-*) KIP="-bskip tektik";; ekran/kisa-tektikb-*) KIP="-bskip tektikb";; ekran/kisa-tektikc-*) KIP="-bskip tektikc";; ekran/kisa-tektikm-*) KIP="-bskip tektikm";; esac   # 2026-12-23: bir dokunuş bir ses (EkranTuruTekTik.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-profilkart-*) KIP="-bskip profilkart";; esac   # 2026-12-28: Profil kartının yazıları kartın içinde mi (EkranTuruProfilKart.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-yazibas-*) KIP="-bskip yazibas";; esac   # 2026-12-28: dokunulur yazılar basılıyor mu (EkranTuruYaziBas.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-inis-*) KIP="-bskip inis";; esac   # 2026-12-28: yumuşak iniş cümlesi on üç boyda (EkranTuruInis.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-kayip-*) KIP="-bskip kayip";; esac   # 2026-12-28: kayıp kartı on üç boyda (EkranTuruKayip.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-gelisim-*) KIP="-bskip gelisim";; esac   # 2026-12-28: gelişim puanı her girişten verilir (EkranTuruGelisim.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-erisim-*) KIP="-bskip erisim";; esac   # 2026-12-26: ekran okuyucu ağacı (EkranTuruErisim.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-hiz-*) KIP="-bskip hiz";; esac   # 2026-12-23: hız denetimi (EkranTuruHiz.cs, docs/performans.md)
-          case "$GITHUB_REF_NAME" in ekran/kisa-hizyer-*) KIP="-bskip hizyer";; esac   # 2026-12-26: yalnız yerleşim döngüsü
-          case "$GITHUB_REF_NAME" in ekran/kisa-hiz-solak-*) KIP="$KIP -bssolak";; esac   # 2026-12-24: hız turu solak oyuncuyla
-          case "$GITHUB_REF_NAME" in ekran/kisa-uzakurun-*) KIP="-bskip uzakurun";; esac   # 2026-12-23: ürünlerin sade eşleri (EkranTuruPerf.cs)
-            case "$GITHUB_REF_NAME" in ekran/kisa-uzak-*) KIP="-bskip uzak";; esac   # 2026-12-22: uzak model tam/sade (EkranTuruPerf.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-efekt-*) KIP="-bskip efekt";; esac   # 2026-12-24: vuruş efektleri ağır çekim (EkranTuruEfekt.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-akis-*) KIP="-bskip akis";; ekran/kisa-akisek-*) KIP="-bskip akisek";; ekran/kisa-kati-*) KIP="-bskip kati";; ekran/kisa-kati26-*) KIP="-bskip kati26";; ekran/kisa-sahne-*) KIP="-bskip sahne";; ekran/kisa-sahneek-*) KIP="-bskip sahneek";; esac   # 2026-12-25: sevinç ve tekrar akışı (EkranTuruAkis.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-vurus-*) KIP="-bskip vurus";; ekran/kisa-vurussol-*) KIP="-bskip vurussol";; ekran/kisa-vurusservis-*) KIP="-bskip vurusservis";; ekran/kisa-vurussmac-*) KIP="-bskip vurussmac";; esac   # 2026-12-26: vuruş seçimi ve servis duruşu (EkranTuruVurus.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-efektsol-*) KIP="-bskip efektsol";; esac   # solak oyuncuda smaç, backhand ve sayı tekrarı
-          XS="800x1300"; case "$GITHUB_REF_NAME" in ekran/kisa-akis-*|ekran/kisa-akisek-*|ekran/kisa-kati-*|ekran/kisa-kati26-*|ekran/kisa-sahne-*|ekran/kisa-sahneek-*|ekran/kisa-efekt-*|ekran/kisa-efektsol-*|ekran/kisa-titreme-*|ekran/kisa-menu-*|ekran/kisa-menudil-*|ekran/kisa-muzik-*|ekran/kisa-desen-*|ekran/kisa-urunboy-*|ekran/kisa-kalan49-*|ekran/kisa-raketeli-*) XS="1300x2700";; ekran/kisa-hiz-*|ekran/kisa-yuzurun-*) XS="1100x1400";; esac
-          case "$GITHUB_REF_NAME" in ekran/kisa-desen-*) KIP="-bskip desen";; esac   # 2026-12-22: forma desenleri (EkranTuruDesen.cs)
-          case "$GITHUB_REF_NAME" in ekran/kisa-vurus*|ekran/kisa-gecis*|ekran/kisa-salonboy-*|ekran/kisa-gelisim-*|ekran/kisa-yazibas-*|ekran/kisa-profilkart-*|ekran/kisa-harf-*|ekran/kisa-dolapyazi-*|ekran/kisa-kart-*|ekran/kisa-yuva-*|ekran/kisa-rekabetboy-*|ekran/kisa-oynahal-*|ekran/kisa-antiz-*|ekran/kisa-reklamyer-*|ekran/kisa-reklamsonuc-*|ekran/kisa-kaydirma-*|ekran/kisa-okuma-*|ekran/kisa-ogretici-*) XS="1300x2700";; esac   # iPad Pro ve telefon pikseli penceresi sığsın
-          timeout 4200 xvfb-run -a -s "-screen 0 ${XS}x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -bsekran "$RUNNER_TEMP/ekran" $KIP &
-          # Takılma tanısı: 150 sn sonra hâlâ ilk karelerdeyse yığın dökümü (gdb, tüm iş parçacıkları).
-          sleep 150
-          P=$(pgrep -x BirdieSmash | head -1)
-          if [ -n "$P" ]; then sudo gdb -p "$P" -batch -ex "thread apply all bt 25" > "$RUNNER_TEMP/ekran/yigin.txt" 2>&1 || true; fi
-          wait || echo "oyuncu çıkış kodu $?"
-          ls -la "$RUNNER_TEMP/ekran"
-          grep -E "EkranTuru|Exception|Error" "$RUNNER_TEMP/ekran/player.log" | grep -v ALSA | tail -60 || true
-
-      # 2026-12-24: efekt turunun kareleri vuruş başına videoya çevrilir (1500+ jpg dala yazılmasın); saniyede 15 kare = dört kat ağır çekim.
-      - name: efekt karelerini videoya çevir
-        if: always() && (startsWith(github.ref_name, 'ekran/kisa-efekt-') || startsWith(github.ref_name, 'ekran/kisa-efektsol-'))
-        run: |
-          command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
-          cd "$RUNNER_TEMP/ekran"
-          for f in *_000.jpg; do a="${f%_000.jpg}"; ffmpeg -v error -y -framerate 15 -i "${a}_%03d.jpg" -c:v libx264 -crf 13 -pix_fmt yuv420p "$a.mp4" && rm -f "$a"_[0-9][0-9][0-9].jpg; done
-          ls -la
-
-      # 2026-12-25: kaydırma turunun video kareleri (30 kare/sn, gerçek hız) dala tek dosya olarak yazılır.
-      - name: kaydırma karelerini videoya çevir
-        if: always() && startsWith(github.ref_name, 'ekran/kisa-kaydirma-')
-        run: |
-          command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
-          cd "$RUNNER_TEMP/ekran"
-          if [ -f kv_000.jpg ]; then ffmpeg -v error -y -framerate 30 -i kv_%03d.jpg -c:v libx264 -crf 14 -pix_fmt yuv420p kaydirma.mp4 && rm -f kv_[0-9][0-9][0-9].jpg; fi
-
-      # 2026-12-26: öğretici turunun video kareleri (og_<ad>_NNN.jpg, 30 kare/sn, gerçek hız).
-      - name: öğretici karelerini videoya çevir
-        if: always() && (startsWith(github.ref_name, 'ekran/kisa-ogretici') || startsWith(github.ref_name, 'ekran/kisa-okuma'))
-        run: |
-          command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
-          cd "$RUNNER_TEMP/ekran"
-          for f in og_*_000.jpg; do [ -f "$f" ] || continue; a="${f%_000.jpg}"; ffmpeg -v error -y -framerate 30 -i "${a}_%03d.jpg" -c:v libx264 -crf 17 -pix_fmt yuv420p "$a.mp4" && rm -f "$a"_[0-9][0-9][0-9].jpg; done
-          ls -la
-
-      # 2026-12-25: akış turunun kareleri gerçek hızda (saniyede 60) videoya çevrilir.
-      - name: akış karelerini videoya çevir
-        if: always() && (startsWith(github.ref_name, 'ekran/kisa-akis') || startsWith(github.ref_name, 'ekran/kisa-kati') || startsWith(github.ref_name, 'ekran/kisa-sahne') || startsWith(github.ref_name, 'ekran/kisa-vurus'))
-        run: |
-          command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
-          cd "$RUNNER_TEMP/ekran"
-          for f in ak_*_000.jpg; do a="${f%_000.jpg}"; ffmpeg -v error -y -framerate 60 -i "${a}_%03d.jpg" -c:v libx264 -crf 16 -pix_fmt yuv420p "$a.mp4" && rm -f "$a"_[0-9][0-9][0-9].jpg; done
-          for f in ak_s26_*.mp4; do [ -f "$f" ] || continue; ffmpeg -v error -y -r 30 -i "$f" -c:v libx264 -crf 15 -pix_fmt yuv420p y.mp4 && mv y.mp4 "$f"; done   # kati26 saniyede 30 kare çekilir
-          for f in ak_*_0000.jpg; do [ -f "$f" ] || continue; a="${f%_0000.jpg}"; ffmpeg -v error -y -framerate 60 -i "${a}_%04d.jpg" -c:v libx264 -crf 18 -pix_fmt yuv420p "$a.mp4" && rm -f "$a"_[0-9][0-9][0-9][0-9].jpg; done
-          ls -la
-
-      # Mağaza görselleri adım 1 (2026-10-29, Game/MagazaTuru.cs): ayrı oyuncu çalıştırması, 6,9" boyunda (1320×2868)
-      # pencere; xvfb ekranı ondan büyük açılır. Kareler ekran/magaza/ altına; 6,5" ve başlık yazısı tool/magaza_gorsel.py.
-      - name: mağaza kareleri
-        if: always() && !startsWith(github.ref_name, 'ekran/kisa-')
-        run: |
-          EXE=$(ls build/StandaloneLinux64/BirdieSmash* | grep -v '_Data' | head -1)
-          [ -n "$EXE" ] || { echo "oyuncu yok"; exit 0; }
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa > /dev/null
-          sudo chmod -R a+rwX build
-          mkdir -p "$RUNNER_TEMP/ekran/magaza"
-          export LIBGL_ALWAYS_SOFTWARE=1
-          MDIL="tr,en"; case "$GITHUB_REF_NAME" in ekran/magaza-a-*) MDIL="tr,en,id,ms,da";; ekran/magaza-b-*) MDIL="ja,ko,zh,th";; esac
-          timeout 3600 xvfb-run -a -s "-screen 0 1400x3000x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/magaza/player.log" -bsekran "$RUNNER_TEMP/ekran/magaza" -bskip magaza -bsmagazadil "$MDIL" || echo "mağaza oyuncusu çıkış kodu $?"
-          ls -la "$RUNNER_TEMP/ekran/magaza"
-          grep -E "EkranTuru|Exception|Error" "$RUNNER_TEMP/ekran/magaza/player.log" | grep -v ALSA | tail -30 || true
-
+      - run: sudo chmod -R a+rwX build && tar -C build -czf oyuncu.tgz StandaloneLinux64 && ls -la oyuncu.tgz
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: unity-ekran
-          path: ${{ runner.temp }}/ekran
-          retention-days: 5
+          name: oyuncu
+          path: oyuncu.tgz
+          retention-days: 2
+          compression-level: 0
 
-      # Sonuçlar ayrı dala (bulut oturumu artifact indiremiyor, dalı çekebiliyor): ekran-sonuc/<run>/
+  ekran:
+    needs: derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        kip: [gecisyuk, hiz, gecis3]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: oyuncu
+      - name: xvfb altında ekran turu
+        run: |
+          tar xzf oyuncu.tgz && rm oyuncu.tgz
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa > /dev/null
+          EXE=$(ls StandaloneLinux64/BirdieSmash* -d | grep -v '_Data' | head -1); chmod +x "$EXE"
+          mkdir -p "$RUNNER_TEMP/ekran"; export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 4200 xvfb-run -a -s "-screen 0 $([ '${{ matrix.kip }}' = hiz ] && echo 800x1300 || echo 1300x2700)x24" "./$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -bsekran "$RUNNER_TEMP/ekran" -bskip ${{ matrix.kip }} || echo "oyuncu çıkış kodu $?"
+          cd "$RUNNER_TEMP/ekran"; find . -name 'c_[0-9]*.jpg' -delete; find . -name 'v_[0-9]*.jpg' -delete
+          ls | wc -l; tail -5 rapor.txt || true
+          grep -E "Exception|Error" player.log | grep -v ALSA | tail -30 || true
       - name: ekran-sonuc dalına yaz
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"
-          # 2026-12-23: dalın bütün geçmişi ve eski kareleri indirilip çalışma ağacına açılıyordu (7-12 dk). Artık yalnız son commit'in
-          # klasör listesi çekilir (sığ, kareler hariç); kendi rN klasörü ayrı bir index'te eklenip üstüne commit edilir. Eski klasörler
-          # ve geçmiş aynen kalır: zorla itme yok, itme yalnız ileri sarar.
-          # Aynı anda biten turlar (2026-11-21, r227/r229): itme reddedilirse güncel uç yeniden çekilir, aynı klasör onun üstüne yazılır.
-          D="r${{ github.run_number }}"; W="$RUNNER_TEMP/sonuc"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
+          D="r${{ github.run_number }}/${{ matrix.kip }}"; W="$RUNNER_TEMP/sonuc"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
           echo "${{ github.sha }}" > "$W/$D/sha.txt"
+          mkdir -p "$RUNNER_TEMP/depo"; cd "$RUNNER_TEMP/depo"; git init -q .; git config user.name "birdie-ekran"; git config user.email "ekran@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
+          git config remote.origin.promisor true; git config remote.origin.partialclonefilter blob:none
           export GIT_INDEX_FILE="$RUNNER_TEMP/sonuc.index"
-          for i in 1 2 3 4 5 6 7 8; do
+          for i in $(seq 1 25); do
             if git fetch -q --no-tags --depth=1 --filter=blob:none origin ekran-sonuc; then
               UC=$(git rev-parse FETCH_HEAD); rm -f "$GIT_INDEX_FILE"; git read-tree "$UC"
               git --work-tree="$W" add -f -A -- ":/$D"
               C=$(git commit-tree "$(git write-tree --missing-ok)" -p "$UC" -m "ekran $D (${{ github.sha }})")
               if git push -q origin "$C:refs/heads/ekran-sonuc"; then echo "ekran-sonuc/$D yazıldı (deneme $i)"; exit 0; fi
             fi
-            sleep $((i * 3 + RANDOM % 5))
+            sleep $((RANDOM % 12 + 3))
           done
           echo "::error::ekran-sonuc/$D yazılamadı"; exit 1
-
-      # 2026-11-10 yazı taşma kapısı (tool/yazi_tasma_kapi.py): sonuçlar dala yazıldıktan sonra; sayı tavanı geçerse iş kırmızı.
-      - name: yazı taşma kapısı
-        if: "!startsWith(github.ref_name, 'ekran/magaza-')"
-        run: python3 tool/yazi_tasma_kapi.py "$RUNNER_TEMP/ekran/yazi_tasma.txt" tool/unity_test/yazi_tasma_tavan.txt
-
-      # 2026-12-14 kordaj kapısı (tool/kordaj_kapi.py --olcum): rakip raketi kafa içinin beyaz örnek oranı, üç çözünürlükte.
-      - name: kordaj kapısı
-        if: startsWith(github.ref_name, 'ekran/kisa-kordaj-')
-        run: python3 tool/kordaj_kapi.py --olcum "$RUNNER_TEMP/ekran/kordaj.txt"
