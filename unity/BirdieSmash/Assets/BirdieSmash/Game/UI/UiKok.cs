@@ -1354,10 +1354,8 @@ namespace BirdieSmash.Game
             bool goster = gerek && Ayar.antrenman;
             if (afisImg != null) afisImg.style.display = goster ? DisplayStyle.Flex : DisplayStyle.None;
             if (!goster) { if (a.Acik) a.Kapat(); if (afisZemin != null) afisZemin.style.display = DisplayStyle.None; return; }
-            Style st = null;
-            if (root.bekleyen && root.match != null) st = root.match.stil;
-            else if (Ayar.antrenman && UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.HepsiBitti) st = UstaYolu.Rakip(Ayar.ilerleme.Usta);
-            else if (Ayar.antrenman) st = Match.KariyerRakip(Ayar.ilerleme.Siradaki());
+            Style st = root.BekleyenVar ? root.BekleyenRakip : null;   // 2027-01-01: açılışta diskten gelen yarım maçta da o maçın rakibi (önce kariyerin sıradaki rakibi duruyordu)
+            if (st == null && Ayar.antrenman) st = UstaYolu.Acik(Ayar.ilerleme) && Ayar.ilerleme.HepsiBitti ? UstaYolu.Rakip(Ayar.ilerleme.Usta) : Match.KariyerRakip(Ayar.ilerleme.Siradaki());
             a.Ac(st, st != null ? Kit.Hex(Match.OpRenk(st, Ayar.FORMA)) : Color.white);
             if (afisZemin != null) afisZemin.style.display = DisplayStyle.Flex;
         }

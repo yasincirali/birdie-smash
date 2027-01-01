@@ -2304,3 +2304,31 @@
 /* Başlangıç hâli geçişsiz konur: süre kalınca gelen ekran ilk karede tam görünüp sönüyor, sonra yeniden beliriyordu (bir karelik parlama, r1537). */
 .sayfa.giris, .alt-sayfa.giris, #zemin.giris, .afis.giris, .afis-zemin.giris, .sekme-cubugu.giris, .alt-katman.giris, .icerik-degisen.giris { transition-duration: 0s; }
 .sekme-kok.giris { transition-duration: 0s, 0s, 0s; }
+
+/* ===== 2027-01-01 Oyna, yarım maç kartı (UI/YarimMacKart.cs): büyük düğmenin yerinde skor tabelası + eşit iki düğme. Tire kartın tam
+   ortasında (iki yan flex-basis 0). Onay sorusu tabelanın üstünde aynı kutuda durur; kartın boyu iki hâlde aynı. */
+.yarim-kart { flex-shrink: 0; margin: 4px 0 12px 0; padding: 12px; border-radius: 16px; background-color: var(--derin); border-width: 1px; border-color: rgba(255, 255, 255, 0.10); }
+.yarim-ust { justify-content: center; }
+.yarim-etiket { -unity-font-definition: resource("fonts/Nunito-Bold"); color: var(--mu); -unity-text-align: middle-center; white-space: nowrap; }
+.yarim-skor { flex-direction: row; align-items: center; }
+.yarim-taraf { flex-direction: row; align-items: center; justify-content: flex-end; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.yarim-taraf--sag { justify-content: flex-start; }
+.yarim-ad { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); margin: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.yarim-sayi { -unity-font-definition: resource("fonts/BarlowCondensed-ExtraBoldItalic"); white-space: nowrap; flex-shrink: 0; }
+.yarim-sayi--sen { color: var(--lime); }
+.yarim-sayi--rakip { color: var(--coral); }
+.yarim-tire { margin: 0 8px; color: var(--mu); }
+.yarim-soru-kap { position: absolute; left: 0; right: 0; top: 0; bottom: 0; justify-content: center; }
+.yarim-soru { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); -unity-text-align: middle-center; flex-shrink: 0; }
+.yarim-dugmeler { flex-direction: row; margin: 8px -4px 0 -4px; }
+.yarim-dugmeler .dugme { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 52px; margin: 0 4px; }
+.yarim-dugmeler .dugme--k3ok, .kisa .yarim-dugmeler .dugme--k3ok { padding-left: 12px; padding-right: 12px; }
+.yarim-dugmeler .dugme--k3ok .dugme-ic { align-items: center; }
+.yarim-dugmeler .dugme .dugme-yazi { -unity-font-definition: resource("fonts/Nunito-ExtraBold"); -unity-text-align: middle-center; letter-spacing: 0; white-space: nowrap; }
+.yarim-dugmeler .k3-cizgi, .yarim-dugmeler .k3-ok { display: none; }
+.kisa .yarim-kart { padding: 8px 12px; margin-bottom: 8px; }
+.kisa .yarim-dugmeler { margin-top: 4px; }
+.kisa .yarim-dugmeler .dugme { min-height: 48px; }
+.buyuk-yazi .yarim-etiket, .buyuk-yazi .yarim-dugmeler .dugme .dugme-yazi { white-space: normal; }
+.buyuk-yazi .yarim-dugmeler { flex-direction: column-reverse; margin-left: 0; margin-right: 0; }
+.buyuk-yazi .yarim-dugmeler .dugme { flex-basis: auto; flex-grow: 0; flex-shrink: 0; margin: 4px 0; }
