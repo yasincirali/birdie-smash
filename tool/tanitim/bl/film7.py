@@ -56,14 +56,14 @@ class TelD(S2):   # gerçek Dolap ekranı oynayan telefon; yanda yok, üstte yaz
         s.T.koy((-2.4*g,0,.90+.012*math.sin(t*2.4)),yaw=-50*g+9*math.sin(t*1.25-.5),egim=-2+1.4*math.sin(t*1.5),yat=-6*g+1.5*math.sin(t*1.1))
         r=3.55-.12*yum(T/4)-.05*it; bak(s.k,(0,-r,1.10),(0,0,1.24),40,0,odak=r-.05,f=5.6)
 class Teslim(S2):   # Blaze pes eder: o da ördek kılığında, suratı asık; yanında sen dans ediyorsun
-    def kur(s): s.figs=[]; s.b=koyf(s,'blord2_poz','ordek_fiskiye',(.36,-.62),-.10); s.o=koyf(s,'ordek_tavuk','tavsan_tavuk',(-.62,.18),.14); isikO()
+    def kur(s): s.figs=[]; s.b=koyf(s,'blord3_poz','ordek_fiskiye',(.36,-.62),-.10); s.o=koyf(s,'ordek_tavuk','tavsan_tavuk',(-.62,.18),.14); isikO()
     def kare(s,t):
-        T=t/B_; gercek=os.path.exists(DK_+'dk_blord2_poz.json'); s.b.yuz=dict(dudak_buk=90,kas_cat=40,gulumse=0,sirit_sol=0); s.b.yuzg=.9
+        T=t/B_; gercek=os.path.exists(DK_+'dk_blord3_poz.json'); s.b.yuz={'dudak_buk':130,'kas_cat':95,'kisik~50':70,'gulumse':0,'sirit_sol':0}; s.b.yuzg=1.15
         s.b.koy(min(s.b.K-2,((float(os.environ.get('TS','3.06'))+t*.46) if gercek else .05)*s.b.hz)); s.o.koy(pp2(t*1.05+.2,s.o))
         u=yum(T/1.6); v=yum((T-2.2)/1.6); C=V((.95-.75*u-.10*v,-2.35-2.15*u-.20*v,1.10-.30*u)); bak(s.k,C,V((.30-.32*u,-.3,1.24-.12*u)),45,4-5*u,odak=(C-V((.36,-.62,1.2))).length-.05,f=2.8)
 class Final7(Final2):
-    TK=(('ordek_poz',0,-1.15,0,1.0,5.75),('blord2_tavuk',-.90,-.15,14,1.0,.2),('viking_yildiz',.94,-.10,-14,1.0,.29),('uzay_dalga',-1.55,1.15,18,1.0,.2),('dondurma_helikopter',1.58,1.20,-18,1.0,.2),('ejder_robot',-.58,1.50,6,1.02,.4),('hayalet_disko',.60,1.55,-6,1.02,.2))
-    YD=dict(ordek_poz='ordek_fiskiye',blord2_tavuk='atlet_zafer',viking_yildiz='viking_yildiz',uzay_dalga='cicek_dalga',dondurma_helikopter='sombrero_ucak',ejder_robot='sovalye_zafer',hayalet_disko='panda_disko')
+    TK=(('ordek_poz',0,-1.15,0,1.0,5.75),('blord3_tavuk',-.90,-.15,14,1.0,.2),('viking_yildiz',.94,-.10,-14,1.0,.29),('uzay_dalga',-1.55,1.15,18,1.0,.2),('dondurma_helikopter',1.58,1.20,-18,1.0,.2),('ejder_robot',-.58,1.50,6,1.02,.4),('hayalet_disko',.60,1.55,-6,1.02,.2))
+    YD=dict(ordek_poz='ordek_fiskiye',blord3_tavuk='atlet_zafer',viking_yildiz='viking_yildiz',uzay_dalga='cicek_dalga',dondurma_helikopter='sombrero_ucak',ejder_robot='sovalye_zafer',hayalet_disko='panda_disko')
     def kur(s): s.TK=tuple((yek(q[0],s.YD.get(q[0],q[0])),)+q[1:] for q in s.TK); Final2.kur(s)
     def kare(s,t):
         for f,q in zip(s.f,s.TK):
