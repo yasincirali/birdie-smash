@@ -119,7 +119,7 @@ namespace BirdieSmash.Game
         {
             while (sr.Count > sinir)
             {
-                int ei = 0; while (ei < sr.Count && (sr[ei] == benSon || tutulan.ContainsKey(sr[ei]))) ei++; if (ei == sr.Count) break;
+                int ei = 0; while (ei < sr.Count - 1 && (sr[ei] == benSon || tutulan.ContainsKey(sr[ei]))) ei++; if (ei == sr.Count - 1) break;   // son eklenen atılmaz: çağıran onu birazdan gösterecek
                 var e = sr[ei]; sr.RemoveAt(ei); RenderTexture o; if (on.TryGetValue(e, out o) && o != null) { o.Release(); Object.Destroy(o); } on.Remove(e);
             }
         }
