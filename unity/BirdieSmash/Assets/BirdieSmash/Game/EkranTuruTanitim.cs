@@ -50,7 +50,7 @@ namespace BirdieSmash.Game
                 var bo = TnAl(d, "boy", "1080x1920").Split('x'); int W = int.Parse(bo[0]), H = int.Parse(bo[1]);
                 if (tur != "dok") { if (Screen.width != W || Screen.height != H) yield return Boyut(W, H); if (tnTex == null || tnTex.width != Screen.width || tnTex.height != Screen.height) { if (tnTex != null) Destroy(tnTex); tnTex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); } }
                 Guvenli.test = true; Guvenli.ust = H * .079f; Guvenli.alt = H * .043f; Guvenli.sol = Guvenli.sag = 0; Ayar.dil = TnAl(d, "dil", "tr"); if (root.ui != null) root.ui.Kirlet();
-                IEnumerator k = tur == "dok" ? TnDok(ad, d) : tur == "mac" ? TnMac(ad, d) : tur == "kart" ? TnKart(ad, d) : tur == "giris" ? TnGiris(ad, d) : TnOlay(ad, d);
+                IEnumerator k = tur == "dok" ? TnDok(ad, d) : tur == "mac" ? TnMac(ad, d) : tur == "kart" ? TnKart(ad, d) : tur == "giris" ? TnGiris(ad, d) : tur == "dolap" ? TnDolap(ad, d) : TnOlay(ad, d);
                 while (true) { bool devam; try { devam = k.MoveNext(); } catch (System.Exception x) { rap.AppendLine(ad + " HATA " + x); break; } if (!devam) break; yield return k.Current; }
                 tnKam.her = null; TnSade(true); root.HudKatman.enabled = true; SabitDt = HudDt = 0; Time.captureDeltaTime = 0; root.ekranMekan = -1; root.AnaMenu(); yield return Bekle(8);
                 rap.AppendLine(ad + " · " + tur + " · " + (Time.realtimeSinceStartup - t0).ToString("F0") + " sn"); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
@@ -229,6 +229,26 @@ namespace BirdieSmash.Game
             rap.AppendLine(ad + ": giriş " + root.GirisSure.ToString("F2", TK) + " sn · yürüyüş " + root.PatronYuruyor + " · final " + root.PatronFinal);
             while (n < enCok && root.girisT > 0) { yield return null; yield return TnYaz(ad, n); n++; }
             rap.AppendLine(ad + ": " + n + " kare · " + root.HudKatman.VsTani); PlayerPrefs.SetString("tuytop_rakip_giris", gor); root.GirisAtla(); SabitDt = HudDt = 0; Time.captureDeltaTime = 0; GameRoot.TurTohum = 0;
+        }
+        // ---- dolap: gerçek Dolap sayfasında parça deneme (dizi: "sn:sayfa=5; sn:sapka=viking; sn:aci=25; sn:hiz=40") ----
+        IEnumerator TnDolap(string ad, Dictionary<string, string> d)
+        {
+            TnGiyin(TnAl(d, "me")); root.AnaMenu(); root.ModelDegisti(); root.GorunumDegisti(); yield return Bekle(20); var ui = root.ui; bool r0 = Ayar.reduce, rs0 = Ayar.reduceSecim; if (TnAl(d, "sade", "1") == "1") Ayar.reduce = Ayar.reduceSecim = true;
+            ui.Kirlet(); ui.SekmeAc(Sekme.Soyunma); yield return Bekle(30); var l = new List<KeyValuePair<float, string>>(); foreach (var q in TnAl(d, "dizi", "").Split(';')) { var p = q.Trim().Split(':'); if (p.Length == 2) l.Add(new KeyValuePair<float, string>(TnF(p[0]), p[1])); }
+            int i = 0, n = 0, K = (int)(TnF(TnAl(d, "sure"), 5) * 60); float aci = root.vitrin.a, hiz = 0;
+            System.Action<string> yap = x =>
+            {
+                int e = x.IndexOf('='); if (e < 0) return; string k = x.Substring(0, e), v = x.Substring(e + 1);
+                if (k == "sayfa") ui.KarakterAc((int)TnF(v)); else if (k == "gec") ui.KategoriGec((int)TnF(v)); else if (k == "aci") aci = TnF(v); else if (k == "hiz") hiz = TnF(v); else if (k == "tak") { var t = v.Split('/'); if (t.Length == 2) { Ayar.KOZ[t[0]] = t[1]; root.GorunumDegisti(); ui.Kirlet(); } } else ui.KarakterDene(k, v);
+            };
+            while (i < l.Count && l[i].Key < 0) { yap(l[i++].Value); yield return Bekle(40); }
+            SabitDt = HudDt = Time.captureDeltaTime = 1f / 60;
+            while (n < K)
+            {
+                while (i < l.Count && l[i].Key <= n / 60f) { yap(l[i].Value); rap.AppendLine(ad + " kare " + n + " " + l[i].Value + " · " + ui.DolapTani); i++; }
+                aci += hiz / 60f; root.vitrin.a = aci; yield return null; yield return TnYaz(ad, n); n++;
+            }
+            SabitDt = HudDt = 0; Time.captureDeltaTime = 0; yield return Cek("dolap_" + ad); Ayar.reduce = r0; Ayar.reduceSecim = rs0; ui.Kirlet();
         }
         static readonly FieldInfo TN_T0 = typeof(GameRoot).GetField("dansT0", EF_OZEL);
 
