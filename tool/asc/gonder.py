@@ -9,6 +9,7 @@ Apple bir öğeyi kabul etmezse (eksik beyan, soru) cevaplamaz: eklenen öğeler
 import argparse
 import base64
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -20,7 +21,17 @@ from derleme_ve_not import gb, tuy  # noqa: E402
 ESKI_DIL = "It is available in English and Turkish; the language follows the device setting."
 YENI_DIL = ("It is available in 9 languages (English, Turkish, Indonesian, Malay, Danish, Japanese, Korean, Traditional Chinese and Thai); "
             "the language follows the device setting.")
+KAYIT = re.compile(r"Screen recording Attached\..*?(?=The app has no account registration)", re.S)   # ekte kayıt yok
+HIZMET = "\nUnity Gaming Services ("
+OLCUM = ("\nGameAnalytics: anonymous gameplay statistics (screens, buttons, match results, ad and shop steps); "
+         "the player can turn it off in Settings > Share game statistics.")
 KAPALI = ("COMPLETE", "CANCELING", "COMPLETING")
+
+
+def not_guncelle(nt):
+    """Yalnız eskimiş cümleler: dil sayısı, ekte olmayan ekran kaydı, hizmet listesinde eksik GameAnalytics. İkinci kez koşarsa değişmez."""
+    nt = KAYIT.sub("", nt.replace(ESKI_DIL, YENI_DIL), count=1)
+    return nt if OLCUM in nt else nt.replace(HIZMET, OLCUM + HIZMET, 1)
 
 
 def sifrele(metin):
@@ -101,27 +112,31 @@ def calis(asc, uyg, surum, no, kuru):
             paket[p] = t[0]["id"]
         else:
             sorun.append(p)
+    yapilar = asc.hepsi(f"/v1/builds?filter[app]={uyg}&filter[preReleaseVersion.version]={surum}&sort=-uploadedDate&limit=10")
+    son = sorted(((int(b["attributes"]["version"]), b["attributes"].get("processingState")) for b in yapilar), reverse=True)
+    print("Apple'daki son derlemeler:", son[:4])
+    if not son or son[0][0] != int(no):
+        sorun.append("daha yeni derleme var")
     nt = rd["attributes"].get("notes") or ""
+    hedef = not_guncelle(nt)
     ekler = asc.hepsi(f"/v1/appStoreReviewDetails/{rd['id']}/appStoreReviewAttachments?limit=10")
     print(f"İnceleme notu: {len(nt)} karakter, eski dil cümlesi {nt.count(ESKI_DIL)}, yenisi {nt.count(YENI_DIL)} kez; Tüy cümlesi {nt.count(dn.YENI_CUMLE)}; "
           f"ek dosya {[(e['attributes'].get('fileName', '').rsplit('.', 1)[-1], (e['attributes'].get('assetDeliveryState') or {}).get('state')) for e in ekler]}")
-    if nt.count(ESKI_DIL) + nt.count(YENI_DIL) != 1 or nt.count(dn.YENI_CUMLE) != 1:
+    if hedef.count(YENI_DIL) != 1 or hedef.count(OLCUM) != 1 or "recording" in hedef.lower() or hedef.count(dn.YENI_CUMLE) != 1 or len(hedef) > 4000:
         sorun.append("inceleme notu")
     print("Engel:", sorun or "yok")
     if kuru:
-        print("NOT-SIFRELI " + sifrele(rd["attributes"].get("notes") or ""))
+        print("NOT-SIFRELI " + sifrele(hedef))
         print("KURU: hiçbir şey değişmedi, gönderilmedi.")
         return 0
     if sorun:
         raise SystemExit("Gönderilmedi.")
 
-    if ESKI_DIL in nt:   # "açıklamaları güncel gir": oyun 9 dilde
-        hedef = nt.replace(ESKI_DIL, YENI_DIL)
-        assert len(hedef) <= 4000
+    if hedef != nt:   # "açıklamaları güncel gir"
         asc.istek("PATCH", f"/v1/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["id"], "attributes": {"notes": hedef}}})
         if dn.inceleme(asc, v["id"])["attributes"].get("notes") != hedef:
             raise SystemExit("İnceleme notu geri okunamadı; gönderilmedi.")
-        print("İnceleme notu: dil cümlesi 9 dile güncellendi, geri okundu ok")
+        print("İnceleme notu: dil sayısı, ekran kaydı ve ölçüm satırı güncellendi, geri okundu ok")
         sonra = dn.hepsi(asc, uyg, surum, bilgi)[4]
         if tuy.fark(once, sonra):
             raise SystemExit(f"Beklenmeyen fark {tuy.fark(once, sonra)}; gönderilmedi.")
