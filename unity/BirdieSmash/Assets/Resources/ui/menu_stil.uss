@@ -2214,6 +2214,8 @@
 .salon-orta { -unity-text-align: middle-center; margin-top: 4px; }
 .salon-orta.kalin { margin-top: 12px; }
 .salon-uyari { margin: 8px 0 0 0; }
+.salon-sayfa--sik .salon-uyari { margin-top: 4px; }
+.salon-sayfa--sik .oda-yada { margin-top: 0; }
 
 .salon-seg { flex-direction: row; min-height: 48px; padding: 2px; border-radius: 16px; background-color: var(--navy); border-width: 1px; border-color: var(--cam-kenar); flex-shrink: 0; transition-property: opacity; transition-duration: 0.12s; }
 .salon-seg--gizli { opacity: 0; }
