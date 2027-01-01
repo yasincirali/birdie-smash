@@ -3,9 +3,13 @@
 //   · gecissalon: Çevrimiçi'nde üç sekme arasında gidip gelme, art arda hızlı dokunuş, arama ve rakip bulundu; on üç boyda. Her karede sahnenin
 //     parçaları yerinde mi, figürün dokusu aynı mı, panelde en çok iki sayfa mı; bitince panel tek sayfa mı. Üç karede bir ekrandan okunur: sahnenin
 //     (isim bandının üstü) tek pikseli bile değişmemeli. Figür donuk (Afis.TaniDt 0). Sonda "geçiş salon özet · N boy · M sorun".
+//   · gecis, gecis1–3: bütün ekran geçişleri (sekmeler, tam sayfa açma ve geri, sayfadan sayfaya, alt sayfa, kenardan kaydırma, reklam bandı, art arda
+//     dokunuş); gecis1–3 on üç boyu üç işe böler. Her karede ekran seyrek örneklenir: içerik iki uçtakinin yarısının altına düşmemeli (boş kare), tek
+//     bir adım toplam değişimin yüzde 45'inden büyük olmamalı (kesme), bitince ekran baştan kurulan hâliyle aynı olmalı (artık yok).
 // Bulutta bir kare yüzlerce ms sürer, geçiş bir karede biterdi: panelin saati turda kare başına 16 ms ilerletilir (PanelSaat; yansımayla, yalnız tur).
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -50,6 +54,20 @@ namespace BirdieSmash.Game
         public bool TaniSalonGecis { get { return slGiden != null; } }
         public float TaniSalonBant { get { return slPlakaBen != null ? slPlakaBen.worldBound.yMin : 0; } }
         public float TaniSalonFazla { get { return slPanel != null && slSayfa != null ? slPanel.layout.height + slEylem.layout.height - slSayfa.layout.height : 0; } }
+        // gecis turu: bitince artık kaldı mı; alt sayfa, kenar ve reklam bandı elle sürülür.
+        public string TaniGecisArtik()
+        {
+            var b = new System.Text.StringBuilder(); int n = 0; if (gecisVar) b.Append(" geçiş bitmedi"); if (gcKopya != null) b.Append(" kopya duruyor");
+            foreach (var k in sekmeKok) { if (k.resolvedStyle.display != DisplayStyle.None) n++; if (((Katman)k).Kapali || k.ClassListContains("cikis") || k.ClassListContains("giris")) b.Append(" sekme temizlenmedi"); }
+            bool sekmede = gez.Derinlik - (gez.AcikAltSayfa != null ? 1 : 0) == 0; if (n != (sekmede ? 1 : 0)) b.Append(" " + n + " sekme açık");
+            var oteki = sayfa == sayfaA ? sayfaB : sayfaA; if (oteki.childCount > 0 || oteki.resolvedStyle.display != DisplayStyle.None) b.Append(" öteki sayfa dolu");
+            if (sekmeCubugu.ClassListContains("cikis") || sekmeCubugu.ClassListContains("giris") || Mathf.Abs(alan.resolvedStyle.translate.y) > .1f) b.Append(" çubuk ya da alan oturmadı"); return b.ToString();
+        }
+        public void TaniAltKapat() { AltKapatKay(); }
+        public void TaniSayfa(string s) { SayfaAc(s); }
+        public void TaniKenar(float x) { if (x == 0) { kenarX = 0; kenarDx = 0; kenarHiz = 0; kenarT = Time.realtimeSinceStartup; kenarSurukle = false; } else if (x < 0) KenarBirak(); else KenarSurukle(x); }
+        public void TaniBant(bool ac) { seritAcildi = ac; if (reklamEl != null) reklamEl.style.height = ac ? Bant : 0f; }
+        public bool TaniBas(string etiket) { var d = ErisimListe().Find(x => x.etiket != null && x.etiket.StartsWith(etiket)); return d.oge != null && ErisimBas(d.oge); }
     }
 
     public partial class EkranTuru
@@ -97,6 +115,74 @@ namespace BirdieSmash.Game
             }
             rap.AppendLine("geçiş salon özet · " + boy + " boy · " + top + " sorun");
             Online.TurArkadas = null; UiKok.TaniSalon = false; SaLig(k0, mc0); Derece.Ben.enYuksekLig = en0; Ayar.dil = d0; Ayar.antrenman = an0; Ayar.reduce = r0; Guvenli.test = false; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
+        }
+
+        // ---- bütün ekran geçişleri ----
+        const int GE_N = 96; static readonly Color32 GE_ZEMIN = new Color32(0x12, 0x35, 0x76, 255);
+        // Ekranın seyrek örneği: GE_N sütun, en boya göre satır; her nokta 2×2 pikselin ortalaması.
+        Color32[] GeOrnek(out float dolu, Texture2D[] serit, int sx, int sy)
+        {
+            int w, h; var p = GeOku(out w, out h); int sut = GE_N, sat = Mathf.RoundToInt(GE_N * (float)h / w); var o = new Color32[sut * sat]; int n = 0;
+            for (int y = 0; y < sat; y++) for (int x = 0; x < sut; x++)
+            {
+                int px = Mathf.Min(w - 2, (int)((x + .5f) * w / sut)), py = Mathf.Min(h - 2, (int)((y + .5f) * h / sat)); Color32 a = p[py * w + px], b = p[py * w + px + 1], c = p[(py + 1) * w + px], d = p[(py + 1) * w + px + 1];
+                var k = o[y * sut + x] = new Color32((byte)((a.r + b.r + c.r + d.r) / 4), (byte)((a.g + b.g + c.g + d.g) / 4), (byte)((a.b + b.b + c.b + d.b) / 4), 255); if (Mathf.Abs(k.r - GE_ZEMIN.r) + Mathf.Abs(k.g - GE_ZEMIN.g) + Mathf.Abs(k.b - GE_ZEMIN.b) > 40) n++;
+            }
+            dolu = n / (float)o.Length; if (serit != null && serit[0] != null) { var im = serit[0]; int G = im.width / 10, H = Mathf.Min(G * h / w, GE_H); for (int y = 0; y < H; y++) for (int x = 0; x < G - 4; x++) im.SetPixel(sx * G + x, im.height - 1 - (sy * GE_H + H - 1 - y), p[Mathf.Min(h - 1, y * h / H) * w + Mathf.Min(w - 1, x * w / (G - 4))]); } return o;
+        }
+        const int GE_H = 340;
+        static float GeFark(Color32[] a, Color32[] b) { if (a.Length != b.Length) return 999; double t = 0; for (int i = 0; i < a.Length; i++) t += Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b); return (float)(t / a.Length / 3); }
+        IEnumerator GeIlerle(int n) { for (int i = 0; i < n; i++) { PanelSaat.Ilerle(16); yield return null; } }
+        IEnumerator GecisTuru()
+        {
+            var ui = root != null ? root.ui : null; if (ui == null || root.afis == null) { rap.AppendLine("geçiş: menü ya da afiş yok"); yield break; }
+            for (int i = 0; i < 900 && root.HudKatman.PerdeVar; i++) yield return null;
+            var af = root.afis; int yw = Screen.width, yh = Screen.height, bol = kip.Length > 5 ? kip[5] - '0' : 0, boy = 0, top = 0; bool an0 = Ayar.antrenman, r0 = Ayar.reduce; string d0 = Ayar.dil; int w0 = Ayar.wins; var p0 = Ayar.ilerleme;
+            Ayar.antrenman = true; Ayar.reduce = false; Ayar.dil = "tr"; Ayar.wins = 10; Ayar.ilerleme = IleriOyuncu(); Guvenli.test = true; Guvenli.sol = Guvenli.sag = 0; UiKok.TaniSalon = true;
+            for (int i = 0; i < RB_AD.Length; i++)
+            {
+                if (bol > 0 && i % 3 != bol - 1) continue; yield return SaBoy(i); if (!saBoyOldu) continue; bool resim = RB_AD[i] == "320x568" || RB_AD[i] == "402x874" || RB_AD[i] == "820x1180"; geSorun = 0; geIlk = null; af.TaniDt = 0;
+                ui.Kirlet(); root.AnaMenu(); float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 1.2f) yield return null; bool saat = PanelSaat.Kur(ui.TaniPanel);
+                // Dolap'ın vitrini ilk girişte döner: bir kez gezilir ki ölçüde yalnız geçiş kalsın
+                foreach (var q in new[] { Sekme.Soyunma, Sekme.Kariyer, Sekme.Atolye, Sekme.Profil, Sekme.Oyna }) { ui.SekmeAc(q); yield return GeIlerle(20); }
+                var ad = new List<string>(); var is_ = new List<System.Action>(); System.Action<string, System.Action> ek = (a, b) => { ad.Add(a); is_.Add(b); };
+                ek("oyna>kariyer", () => ui.SekmeAc(Sekme.Kariyer)); ek("kariyer>şampiyon", () => { if (!ui.TaniBas(L.T(Ayar.YolAd))) GeHata("şampiyon yolu düğmesi bulunamadı"); }); ek("şampiyon>turlar", () => { if (!ui.TaniBas(L.T("Turlar"))) GeHata("turlar düğmesi bulunamadı"); });
+                ek("kariyer>dolap", () => ui.SekmeAc(Sekme.Soyunma)); ek("dolap>atölye", () => ui.SekmeAc(Sekme.Atolye)); ek("atölye>profil", () => ui.SekmeAc(Sekme.Profil)); ek("profil>dükkân", () => ui.DukkanAc()); ek("dükkân>geri", () => ui.Geri()); ek("profil>oyna", () => ui.SekmeAc(Sekme.Oyna));
+                ek("oyna>ayarlar", () => ui.AyarlarAc()); ek("ayarlar>lisanslar", () => ui.TaniSayfa(Gezinti.LISANS)); ek("lisanslar>geri", () => ui.Geri()); ek("ayarlar>geri", () => ui.Geri());
+                ek("oyna>çevrimiçi", () => { ui.OnlineSekmeAc(0); ui.ArkadasAc(); }); ek("çevrimiçi>geri", () => ui.Geri()); ek("oyna>hızlı maç", () => ui.HizliMacAc()); ek("hızlı maç>kapat", () => ui.TaniAltKapat());
+                ek("bant: oyna>kariyer", () => ui.SekmeAc(Sekme.Kariyer)); ek("bant: kariyer>oyna", () => ui.SekmeAc(Sekme.Oyna)); ek("bant: oyna>ayarlar", () => ui.AyarlarAc()); ek("bant: ayarlar>geri", () => ui.Geri());
+                Texture2D[] sr = { resim ? new Texture2D(1500, GE_H * ad.Count, TextureFormat.RGB24, false) : null }; var satir = new System.Text.StringBuilder(); float enAdim = 0, enBos = 1, enArtik = 0;
+                for (int g = 0; g < ad.Count; g++)
+                {
+                    bool bant = ad[g].StartsWith("bant"); ui.TaniBant(bant); if (bant && !ad[g - 1].StartsWith("bant")) yield return GeIlerle(24);
+                    yield return new WaitForEndOfFrame(); float d0_, d1 = 1, dk = 1; var a = GeOrnek(out d0_, sr, 0, g); var kare = new List<Color32[]> { a }; var dl = new List<float> { d0_ }; is_[g]();
+                    for (int k = 0; k < 24; k++) { PanelSaat.Ilerle(16); yield return null; yield return new WaitForEndOfFrame(); float d; bool al = k % 3 == 1 && k < 24; kare.Add(GeOrnek(out d, al ? sr : null, 1 + k / 3, g)); dl.Add(d); }
+                    string artik = ui.TaniGecisArtik(); if (artik != "") GeHata(ad[g] + ":" + artik); yield return GeIlerle(6); float ts = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - ts < .4f) yield return null;
+                    yield return new WaitForEndOfFrame(); var son = GeOrnek(out d1, sr, 9, g); kare.Add(son); float toplam = Mathf.Max(1f, GeFark(a, son)), adim = 0; int adimK = 0; for (int k = 1; k < kare.Count; k++) { float f = GeFark(kare[k], kare[k - 1]) / toplam; if (f > adim) { adim = f; adimK = k; } }
+                    int bosK = 0; for (int k = 1; k < dl.Count; k++) if (dl[k] < dk * Mathf.Min(d0_, d1)) { dk = dl[k] / Mathf.Max(.001f, Mathf.Min(d0_, d1)); bosK = k; }
+                    ui.Kirlet(); yield return GeIlerle(20); ts = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - ts < .5f) yield return null; yield return new WaitForEndOfFrame(); float bosver; float fk = GeFark(son, GeOrnek(out bosver, null, 0, 0));
+                    enAdim = Mathf.Max(enAdim, adim); enBos = Mathf.Min(enBos, dk); enArtik = Mathf.Max(enArtik, fk);
+                    if (adim > .45f) GeHata(ad[g] + ": kesme, kare " + adimK + " toplamın %" + (adim * 100).ToString("F0")); if (dk < .5f) GeHata(ad[g] + ": boş kare " + bosK + " içerik %" + (dk * 100).ToString("F0")); if (fk > 2.5f) GeHata(ad[g] + ": bitiş kurulu hâlden farklı " + fk.ToString("F1"));
+                    satir.Append(" | " + ad[g] + " adım %" + (adim * 100).ToString("F0") + "@" + adimK + " içerik %" + (dk * 100).ToString("F0") + " son " + fk.ToString("F1"));
+                }
+                ui.TaniBant(false); yield return GeIlerle(20);
+                // kenardan kaydırıp geri: bırakınca alttaki ekran yerinde mi (Ayarlar ve Çevrimiçi, ikisi de Oyna'nın üstünde)
+                foreach (var hedef in new[] { "ayarlar", "çevrimiçi" })
+                {
+                    if (hedef == "ayarlar") ui.AyarlarAc(); else { ui.OnlineSekmeAc(0); ui.ArkadasAc(); } yield return GeIlerle(30); float pw = ui.TaniPanel.visualTree.layout.width; ui.TaniKenar(0); Color32[] onc = null; float bv, kes = 0;
+                    for (int k = 1; k <= 8; k++) { ui.TaniKenar(pw * .1f * k); yield return GeIlerle(1); } ui.TaniKenar(-1);
+                    for (int k = 0; k < 30; k++) { PanelSaat.Ilerle(16); yield return null; yield return new WaitForEndOfFrame(); var o = GeOrnek(out bv, null, 0, 0); if (onc != null && k > 2) kes = Mathf.Max(kes, GeFark(o, onc)); onc = o; }
+                    string artik = ui.TaniGecisArtik(); if (artik != "") GeHata("kenar " + hedef + ":" + artik); satir.Append(" | kenar " + hedef + " en büyük kare farkı " + kes.ToString("F1")); if (kes > 14) GeHata("kenar " + hedef + ": sıçrama " + kes.ToString("F1"));
+                }
+                // art arda dokunuş: her biri bir öncekinin geçişi bitmeden
+                foreach (var hz in new System.Action[] { () => ui.SekmeAc(Sekme.Kariyer), () => ui.SekmeAc(Sekme.Oyna), () => ui.SekmeAc(Sekme.Soyunma), () => ui.SekmeAc(Sekme.Oyna), () => ui.AyarlarAc(), () => ui.TaniSayfa(Gezinti.LISANS), () => ui.Geri(), () => ui.Geri(), () => ui.ArkadasAc(), () => ui.Geri(), () => ui.ArkadasAc(), () => ui.OnlineSekmeAc(2), () => ui.Geri(), () => ui.SekmeAc(Sekme.Profil), () => ui.SekmeAc(Sekme.Atolye), () => ui.HizliMacAc(), () => ui.Geri(), () => ui.SekmeAc(Sekme.Oyna) }) { hz(); yield return GeIlerle(3); }
+                yield return GeIlerle(30); { string artik = ui.TaniGecisArtik(); if (artik != "") GeHata("art arda dokunuş:" + artik); float bv; yield return new WaitForEndOfFrame(); var x1 = GeOrnek(out bv, null, 0, 0); ui.Kirlet(); yield return GeIlerle(20); float ts = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - ts < .5f) yield return null; yield return new WaitForEndOfFrame(); float f = GeFark(x1, GeOrnek(out bv, null, 0, 0)); satir.Append(" | art arda son " + f.ToString("F1")); if (f > 2.5f) GeHata("art arda dokunuş: bitiş farklı " + f.ToString("F1")); }
+                if (saat) PanelSaat.Birak(ui.TaniPanel); if (sr[0] != null) { sr[0].Apply(); File.WriteAllBytes(Path.Combine(dir, "gecis_" + RB_AD[i] + ".png"), sr[0].EncodeToPNG()); Destroy(sr[0]); }
+                rap.AppendLine("geçiş " + RB_AD[i] + " · saat " + (saat ? "16 ms" : "gerçek") + " · en büyük adım %" + (enAdim * 100).ToString("F0") + " · en az içerik %" + (enBos * 100).ToString("F0") + " · bitiş farkı " + enArtik.ToString("F1") + " · " + geSorun + " sorun" + (geIlk != null ? " · ilk: " + geIlk : "") + satir); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+                boy++; top += geSorun; af.TaniDt = -1;
+            }
+            rap.AppendLine("geçiş özet · " + boy + " boy · " + top + " sorun");
+            UiKok.TaniSalon = false; Ayar.dil = d0; Ayar.antrenman = an0; Ayar.reduce = r0; Ayar.wins = w0; Ayar.ilerleme = p0; Guvenli.test = false; yield return Boyut(yw, yh); ui.Kirlet(); root.AnaMenu(); yield return Bekle(5);
         }
     }
 }
