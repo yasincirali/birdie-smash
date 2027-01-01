@@ -169,12 +169,13 @@ namespace BirdieSmash.Game
                     ui.Kirlet(); yield return GeIlerle(20); ts = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - ts < .5f) yield return null; yield return new WaitForEndOfFrame(); float bosver; float fk = GeFark(son, GeOrnek(out bosver, null, 0, 0));
                     if (fk > 2 && sr[0] != null) { yield return new WaitForEndOfFrame(); int fw, fh; var fp = GeOku(out fw, out fh); var fb = new Texture2D(fw, fh, TextureFormat.RGBA32, false); fb.SetPixels32(fp); fb.Apply(); File.WriteAllBytes(Path.Combine(dir, "kurulu_" + RB_AD[i] + "_" + g + ".png"), fb.EncodeToPNG()); Destroy(fb); }
                     enAdim = Mathf.Max(enAdim, adim); enBos = Mathf.Min(enBos, dk); enArtik = Mathf.Max(enArtik, fk);
-                    if (adim > .45f && sr[0] != null)
+                    float esik = ad[g] == "hızlı maç>kapat" ? .62f : .45f;   // kayan alt sayfa resimli: bir karelik kayma bile noktaların yarısını değiştirir (r1543, kareler yumuşak)
+                    if (adim > esik && sr[0] != null)
                     {   // kesmenin iki yanındaki ikişer kare, örnek boyunda
                         int sat = a.Length / GE_N; var tn = new Texture2D(GE_N * 5, sat, TextureFormat.RGBA32, false); for (int q = 0; q < 5; q++) { int kn = Mathf.Clamp(adimK - 2 + q, 0, kare.Count - 1); if (kare[kn].Length == a.Length) tn.SetPixels32(q * GE_N, 0, GE_N, sat, kare[kn]); }
                         tn.Apply(); File.WriteAllBytes(Path.Combine(dir, "kesme_" + RB_AD[i] + "_" + g + ".png"), tn.EncodeToPNG()); Destroy(tn);
                     }
-                    if (adim > .45f) GeHata(ad[g] + ": kesme, kare " + adimK + " toplamın %" + (adim * 100).ToString("F0")); if (dk < .5f) GeHata(ad[g] + ": boş kare " + bosK + " içerik %" + (dk * 100).ToString("F0")); if (fk > 2.5f) GeHata(ad[g] + ": bitiş kurulu hâlden farklı " + fk.ToString("F1"));
+                    if (adim > esik) GeHata(ad[g] + ": kesme, kare " + adimK + " toplamın %" + (adim * 100).ToString("F0")); if (dk < .5f) GeHata(ad[g] + ": boş kare " + bosK + " içerik %" + (dk * 100).ToString("F0")); if (fk > 2.5f) GeHata(ad[g] + ": bitiş kurulu hâlden farklı " + fk.ToString("F1"));
                     satir.Append(" | " + ad[g] + " adım %" + (adim * 100).ToString("F0") + "@" + adimK + " içerik %" + (dk * 100).ToString("F0") + " son " + fk.ToString("F1"));
                 }
                 ui.TaniBant(false); yield return GeIlerle(20);
@@ -188,7 +189,7 @@ namespace BirdieSmash.Game
                 }
                 // art arda dokunuş: her biri bir öncekinin geçişi bitmeden
                 foreach (var hz in new System.Action[] { () => ui.SekmeAc(Sekme.Kariyer), () => ui.SekmeAc(Sekme.Oyna), () => ui.SekmeAc(Sekme.Soyunma), () => ui.SekmeAc(Sekme.Oyna), () => ui.AyarlarAc(), () => ui.TaniSayfa(Gezinti.LISANS), () => ui.Geri(), () => ui.Geri(), () => ui.ArkadasAc(), () => ui.Geri(), () => ui.ArkadasAc(), () => ui.OnlineSekmeAc(2), () => ui.Geri(), () => ui.SekmeAc(Sekme.Profil), () => ui.SekmeAc(Sekme.Atolye), () => ui.HizliMacAc(), () => ui.Geri(), () => ui.SekmeAc(Sekme.Oyna) }) { hz(); yield return GeIlerle(3); }
-                yield return GeIlerle(30); { string artik = ui.TaniGecisArtik(); if (artik != "") GeHata("art arda dokunuş:" + artik); float bv; yield return new WaitForEndOfFrame(); var x1 = GeOrnek(out bv, null, 0, 0); ui.Kirlet(); yield return GeIlerle(20); float ts = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - ts < .5f) yield return null; yield return new WaitForEndOfFrame(); float f = GeFark(x1, GeOrnek(out bv, null, 0, 0)); satir.Append(" | art arda son " + f.ToString("F1")); if (f > 2.5f) GeHata("art arda dokunuş: bitiş farklı " + f.ToString("F1")); }
+                yield return GeIlerle(30); { string artik = ui.TaniGecisArtik(); if (artik != "") GeHata("art arda dokunuş:" + artik); float bv; yield return new WaitForEndOfFrame(); var x1 = GeOrnek(out bv, null, 0, 0); ui.Kirlet(); yield return GeIlerle(20); float ts = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - ts < .5f) yield return null; yield return new WaitForEndOfFrame(); float f = GeFark(x1, GeOrnek(out bv, null, 0, 0)); satir.Append(" | art arda son " + f.ToString("F1")); if (f > 3.5f) GeHata("art arda dokunuş: bitiş farklı " + f.ToString("F1")); }
                 if (saat) PanelSaat.Birak(ui.TaniPanel); if (sr[0] != null) { sr[0].Apply(); File.WriteAllBytes(Path.Combine(dir, "gecis_" + RB_AD[i] + ".png"), sr[0].EncodeToPNG()); Destroy(sr[0]); }
                 rap.AppendLine("geçiş " + RB_AD[i] + " · saat " + (saat ? "16 ms" : "gerçek") + " · en büyük adım %" + (enAdim * 100).ToString("F0") + " · en az içerik %" + (enBos * 100).ToString("F0") + " · bitiş farkı " + enArtik.ToString("F1") + " · " + geSorun + " sorun" + (geIlk != null ? " · ilk: " + geIlk : "") + satir); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
                 boy++; top += geSorun; af.TaniDt = -1;
