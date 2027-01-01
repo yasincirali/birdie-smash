@@ -2281,3 +2281,26 @@
 .salon-sonuc--iyi { border-color: var(--lime); }
 .salon-sonuc--iyi > .salon-sayi { color: var(--lime); }
 .salon-geri { width: 62%; align-self: center; margin: 8px 0 4px 0; }
+
+/* ---- Menü geçişleri (2027-01-01, UiKok Gecis.cs) ----
+   .giris: gelen ekranın ilk hâli (iki kare sonra kalkar). .cikis: giden ekranın son hâli; eskiden giden ekran tek karede yok oluyordu.
+   Sekme: yerinde, kayma yok. Tam sayfa geldiği yöne söner. Hareketi azaltta kod bu sınıfları hiç vermez. */
+.sekme-kok.cikis { opacity: 0; transition-duration: 0.12s, 0s, 0s; transition-timing-function: linear, linear, linear; }
+.sayfa.cikis { opacity: 0; translate: 24px 0; transition-duration: 0.17s; transition-timing-function: ease-in-out; }
+#zemin { transition-property: opacity; transition-duration: 0.16s; transition-timing-function: ease-out; }
+#zemin.giris { opacity: 0; translate: 0 0; }
+#zemin.cikis { opacity: 0; transition-duration: 0.12s; transition-timing-function: linear; }
+.afis, .afis-zemin { transition-property: opacity; transition-duration: 0.16s; transition-timing-function: ease-out; }
+.sekme-cubugu { transition-property: opacity; transition-duration: 0.16s; transition-timing-function: ease-out; }
+.sekme-cubugu.giris { opacity: 0; translate: 0 0; }
+.sekme-cubugu.cikis { opacity: 0; }
+.alan { transition-property: translate; transition-duration: 0.2s; transition-timing-function: ease-out; }
+.alt-katman { transition-property: background-color; transition-duration: 0.2s; transition-timing-function: ease-out; }
+.alt-katman.giris { opacity: 1; translate: 0 0; background-color: rgba(4, 12, 36, 0); }
+.icerik-degisen { flex-shrink: 0; transition-property: opacity; transition-duration: 0.14s; transition-timing-function: ease-out; }
+.icerik-degisen.giris { opacity: 0; translate: 0 0; }
+.icerik-degisen.cikis { opacity: 0; transition-duration: 0.1s; }
+.az-hareket #zemin, .az-hareket .afis, .az-hareket .afis-zemin, .az-hareket .sekme-cubugu, .az-hareket .alan, .az-hareket .alt-katman, .az-hareket .icerik-degisen { transition-duration: 0s; }
+/* Başlangıç hâli geçişsiz konur: süre kalınca gelen ekran ilk karede tam görünüp sönüyor, sonra yeniden beliriyordu (bir karelik parlama, r1537). */
+.sayfa.giris, .alt-sayfa.giris, #zemin.giris, .afis.giris, .afis-zemin.giris, .sekme-cubugu.giris, .alt-katman.giris, .icerik-degisen.giris { transition-duration: 0s; }
+.sekme-kok.giris { transition-duration: 0s, 0s, 0s; }

@@ -55,10 +55,17 @@ namespace BirdieSmash.Game
                 string[] AD = { L.T("Turlar"), L.T(Ayar.YolAd) };
                 for (int i = 0; i < 2; i++)
                 {
-                    bool u = i == 1; var cp = Cip(AD[i], kariyerUsta == u, () => { if (kariyerUsta == u) return; kariyerUsta = u; Tik(); KariyerKur(k); }, null, true);   // 2026-12-24 ×2: "Şampiyon y…" kesiliyordu; sözcük arasından iki satıra iner
+                    bool u = i == 1; var cp = Cip(AD[i], kariyerUsta == u, () => { if (kariyerUsta == u) return; kariyerUsta = u; Tik(); basAniDen = basAniA = -1; CipDurum(seg[0], !u); CipDurum(seg[1], u); var eski = kariyerGov; KariyerGovKur(c); IcerikGecis(eski, kariyerGov); }, null, true);   // 2026-12-24 ×2: "Şampiyon y…" kesiliyordu; sözcük arasından iki satıra iner
                     cp.AddToClassList("segment-cip"); var eb = cp.userData as ErisimBilgi; if (eb != null) eb.rol = "sekme"; seg.Add(cp);
                 }
             }
+            KariyerGovKur(c);
+        }
+        // Şeridin altı ayrı kap (2027-01-01): Turlar | Şampiyon yolu dokunuşu sayfayı baştan kurup yukarı atıyordu; artık yalnız bu kap yumuşakça değişir.
+        Katman kariyerGov;
+        void KariyerGovKur(VisualElement c0)
+        {
+            var p = Ayar.ilerleme; int sira = p.Siradaki(); VisualElement c = kariyerGov = new Katman(); c.AddToClassList("icerik-degisen"); c0.Add(c);
             if (kariyerUsta) { turAltKap = null; turKutular = null; c.Add(UstaBant(p)); c.Add(UstaKart()); return; }
             turAltKap = new VisualElement(); c.Add(turAltKap); TurAltKur(turAltKap, kariyerTur, sira);
             c.Add(KariyerSiradaki(p, sira));

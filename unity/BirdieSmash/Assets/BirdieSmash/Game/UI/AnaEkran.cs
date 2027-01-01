@@ -967,6 +967,8 @@ namespace BirdieSmash.Game
         {
             if (v == null || of.y <= 0) return; var sv = v.Q<ScrollView>(null, "govde-kaydir") ?? v.Q<ScrollView>(); if (sv == null) return;
             sv.scrollOffset = of; sv.schedule.Execute(() => sv.scrollOffset = of).StartingIn(33);
+            // 2027-01-01: 33 ms beklerken içerik bir an baştan görünüyordu; yer artık ilk yerleşimde, çizimden önce konur.
+            var ic = sv.contentContainer; EventCallback<GeometryChangedEvent> yer = null; yer = e => { ic.UnregisterCallback(yer); sv.scrollOffset = of; }; ic.RegisterCallback(yer);
         }
     }
 }
