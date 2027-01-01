@@ -38,6 +38,7 @@ Kural ihlali bir tasarım tercihi değil, hatadır. Bir kuraldan bilerek sapıl�
 ## 4. Hareket
 
 - Menü geçişleri 150–300 ms. Hareketi azalt açıkken kayma ve ölçek yok, yalnız solma.
+- Ekran değişiminde giden ekran, yenisi yerini alana kadar durur (`UI/Gecis.cs`): boş kare, tek karede kesme ve yerinden oynayan sahne yok. Sekme yerinde, tam sayfa sağdan gelir ve aynı yöne söner, alt sayfa aşağıdan gelir. Gezinme geçişi beklemez. Denetim: `ekran/kisa-gecis-*`, `ekran/kisa-gecissalon-*`.
 - Döndürme ve takla gibi süs hareketi yok. Bir hareket bir anlam taşır (geldi, seçildi, kazandın).
 
 ## 5. Doğrulama (her UI PR'ında)
