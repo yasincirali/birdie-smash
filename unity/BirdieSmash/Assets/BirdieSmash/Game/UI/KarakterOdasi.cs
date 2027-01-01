@@ -816,7 +816,7 @@ namespace BirdieSmash.Game
             // SoyunmaOdasi'ndaki iki kanca, yeni kart gelince KucukSiraya yeniden başlatır.
             // 2026-12-05 inceleme (fikir 02:09 #4): seviye yolu gibi alt sayfalar .22 sn translate ile girerken kuyruktaki 4-5 figür
             // çizimi tam o kayışa düşüyordu. Alt sayfa son .3 sn içinde açıldıysa çizim bekler (tek float karşılaştırması).
-            bool bekle = simdi - sonKucuk < .045f || simdi - altAcildi < .3f || Kayiyor(simdi), cizdi = false;
+            bool bekle = simdi - sonKucuk < .045f || gecisVar || simdi - altAcildi < .3f || Kayiyor(simdi), cizdi = false;
             if (!bekle)
                 for (int i = 0; i < kucukKuyruk.Count; i++)
                 {
