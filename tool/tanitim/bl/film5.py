@@ -48,7 +48,7 @@ class KedO(S2):   # kedi anlar ve kudurur: tepinir, bağırır
         for k in ('kir0','kir1'): bpy.data.objects[k].data.energy=max(.01,55*yum((T-1.6)/.5))
         u=yum(T/2.6); bak(s.k,V((.55-.45*u,-3.0+.85*u,.95+.18*u))+sr,V((0,0,.98+.10*u))+sr*.6,44,5-6*u,odak=2.75-.8*u,f=2.6)
 class Final5(Final4):
-    TK=(('atlet_vitrin',.60,-1.12,-6,1.0,.3),('kedi_kandi',-.62,-.45,8,1.0,.3),('hamam_nanik',-1.42,.35,16,1.0,.2),('panda_disko',1.46,.40,-16,1.06,.2),('robot_robot',0,1.15,0,1.05,1.48),('kadin_twist',-1.05,1.95,6,1.06,.2),('tavsan_dalga',1.10,1.95,-6,1.10,.2))
+    TK=(('atlet_vitrin',.60,-1.12,-6,1.0,.3),('kedi_kandi',-0.62,-0.45,8.73,1.0,.3),('hamam_nanik',-1.42,0.3,13.29,1.0,.2),('panda_disko',1.46,.40,-16,1.06,.2),('robot_robot',0.02,1.46,10.83,1.05,1.48),('kadin_twist',-1.10,2.70,5.49,1.06,.2),('tavsan_dalga',1.1,1.93,-1.99,1.10,.2))
     YD=dict(Final4.YD,atlet_vitrin='atlet_zafer',kedi_kandi='kedi_disko')
     def kur(s):
         Final4.kur(s); s.ka=KediAgiz(s.f[1]); s.figs+=s.ka.objs

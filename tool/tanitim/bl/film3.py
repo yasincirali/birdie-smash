@@ -108,7 +108,7 @@ class TelR(S2):   # fırlatılacak telefon: kırbaçla girer, sinirden titrer, "
         s.T.koy((2.4*g+f(47,.030,0)+f(31,.022,2),.2*g+f(39,.04,1),1.12+f(53,.030,1)+.012*math.sin(t*2.4)+.10*h),yaw=-14+12*yum(T/2.5)-55*g+f(43,5,.5),egim=-13*h+1.2*math.sin(t*1.6)+f(37,5,1.5),yat=7*g+f(41,6,2.2)-9*h)
         d=yum((T-3.35)/.75)**1.5; r=3.22-.24*yum(T/3); r=r-d*(r-.98); u=.70; bak(s.k,(0,-r,1.04+.06*d),(0,0,1.10),40,0,odak=max(.6,r-.05),f=5.6)
 class Final3(Final2):   # aynı takım, daha hızlı kamera
-    TK=(('atlet_zafer',0,-.80,0,1.0,0),('kedi_disko',-1.02,.12,16,1.0,1.06),('robot_robot',1.03,.16,-16,1.05,1.48),('hamam_gitar',-1.62,1.45,16,1.05,.02),('panda_twist',1.66,1.55,-16,1.08,.02),('kadin_helikopter',-.50,1.75,6,1.08,.02),('tavsan_tavuk',.58,1.85,-6,1.10,.02))
+    TK=(('atlet_zafer',0,-.80,0,1.0,0),('kedi_disko',-1.02,.12,16,1.0,1.06),('robot_robot',1.28,-0.48,-8.41,1.05,1.48),('hamam_gitar',-1.62,1.45,16,1.05,.02),('panda_twist',1.66,1.55,-15.53,1.08,.02),('kadin_helikopter',-0.5,1.75,2.98,1.08,.02),('tavsan_tavuk',0.58,2.09,-8.3,1.10,.02))
     def kare(s,t):
         for i,f in enumerate(s.f): f.koy(min(t+.35,2.35)*f.hz if i==0 else pp(t+f.t0,f))
         u=cik(t/2.8); bak(s.k,(.45-.45*u,-7.3+1.0*u,1.55-.05*u),(0,.3,.62),45,2-2*u,odak=6.2,f=3.2)

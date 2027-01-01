@@ -53,7 +53,7 @@ class Tek(S2):   # tek dansçı: alçak kamera, vuruşta küçük itme
     def kare(s,t):
         T=t/B_; s.f.koy(min(s.f.K-2,(s.t0+t*s.hiz)*s.f.hz)); u=cik(T/1.6); a=math.radians(s.yon*(-20+26*u)); r=s.r[0]+(s.r[1]-s.r[0])*u; bak(s.k,(r*math.sin(a),-r*math.cos(a),.62),(0,0,s.z),44,s.yon*(-5+6*u),odak=r-.15,f=2.6)
 class Final4(Final2):   # takım; ortada böcek ve sen aynı dansı yapıyorsunuz
-    TK=(('atlet_nanik',-.60,-.80,6,1.0,.3),('hamam_nanik',.60,-.80,-6,1.0,.3),('kedi_kivir',-1.42,.35,16,1.0,.2),('panda_disko',1.46,.40,-16,1.06,.2),('robot_robot',0,1.15,0,1.05,1.48),('kadin_twist',-1.05,1.95,6,1.06,.2),('tavsan_dalga',1.10,1.95,-6,1.10,.2))
+    TK=(('atlet_nanik',-.60,-.80,6,1.0,.3),('hamam_nanik',.60,-.80,-6,1.0,.3),('kedi_kivir',-1.42,0.04,10.19,1.0,.2),('panda_disko',1.46,.40,-16,1.06,.2),('robot_robot',0,1.15,2.6,1.05,1.48),('kadin_twist',-1.04,1.64,9.56,1.06,.2),('tavsan_dalga',1.1,1.98,-10.2,1.10,.2))
     YD=dict(atlet_nanik='atlet_zafer',hamam_nanik='hamam_twist',hamam_kivir='hamam_twist',kedi_kivir='kedi_disko',panda_disko='panda_twist',kadin_twist='kadin_helikopter',tavsan_dalga='tavsan_tavuk',robot_robot='robot_robot')
     def kur(s): s.TK=tuple((FIG(q[0],s.YD[q[0]]),)+q[1:] for q in s.TK); Final2.kur(s); [(bocek(f),f.yumusat(('hb_',))) for f,q in zip(s.f,s.TK) if q[0].startswith('hamam')]
     def kare(s,t):

@@ -124,7 +124,7 @@ class Patron(Tek):   # sıradaki patronlar: imza renginde ışık
     def kare(s,t):
         T=t/B_; s.f.koy(min(s.f.K-2,(s.t0+t*s.hiz)*s.f.hz)); u=cik(T/1.4); a=math.radians(s.yon*(-24+26*u)); r=3.75-.55*u; bak(s.k,(r*math.sin(a),-r*math.cos(a),.50),(0,0,1.10),46,s.yon*(-6+7*u),odak=r-.15,f=2.6)
 class Final6(Final2):
-    TK=(('atlet_vitrin',0,-1.15,0,1.0,.3),('rocco_poz',-.92,-.15,14,1.0,4.97),('nova_poz',.92,-.15,-14,1.0,4.97),('blaze_poz',-1.45,1.25,18,1.0,4.97),('vexa_poz',1.45,1.25,-18,1.0,4.97),('mika_poz',-.52,1.5,6,1.0,4.97),('ariaa_poz',.52,1.5,-6,1.0,4.97))
+    TK=(('atlet_vitrin',0,-1.15,0,1.0,.3),('rocco_poz',-.92,-.15,14,1.0,4.97),('nova_poz',.92,-.15,-14,1.0,4.97),('blaze_poz',-1.45,1.25,18,1.0,4.97),('vexa_poz',1.45,1.25,-18,1.0,4.97),('mika_poz',-.52,1.5,6,1.0,4.97),('ariaa_poz',0.52,1.39,-9.87,1.0,4.97))
     YD=dict(atlet_vitrin='atlet_zafer',rocco_poz='panda_disko',nova_poz='kadin_twist',blaze_poz='kedi_kandi',vexa_poz='robot_robot',mika_poz='tavsan_dalga',ariaa_poz='hamam_disko')
     def kur(s): s.TK=tuple((FIG(q[0],s.YD[q[0]]),)+q[1:] for q in s.TK); Final2.kur(s)
     def kare(s,t):
