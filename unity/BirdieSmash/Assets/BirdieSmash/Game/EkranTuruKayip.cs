@@ -51,7 +51,7 @@ namespace BirdieSmash.Game
                     yield return Bekle(30); root.SendMessage("KayipDril", "drop", SendMessageOptions.DontRequireReceiver); { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 30 && (root.ekran != Ekran.Oyun || root.HudKatman.PerdeKapali)) yield return null; }
                     yield return Bekle(20); if (root.mod == Mod.Dril) { root.match.ogr.isabet = 7; root.match.ogr.dene = 12; root.DrilBitir(); float t2 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t2 < 30 && root.ekran != Ekran.Bitti) yield return null; }
                 }
-                { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 5f) yield return null; }
+                { float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 16f) yield return null; }
                 string ad = "kayip_" + h + "_" + bw + "x" + bh + "_" + dl + (yz != "" ? "_" + yz : ""), tani = root.HudKatman != null ? root.HudKatman.SonucTani ?? "" : "hud yok"; yield return Cek(ad); kare++;
                 if (tani.Contains("TAŞIYOR")) { tasan++; tasanlar.Append(" " + ad); }
                 rap.AppendLine(ad + " · " + tani + " · neden: " + KpAlan(root, "bittiNeden") + " · çare: " + KpAlan(root, "bittiCare") + " · hedef: " + KpAlan(root, "bittiHedef") + " · alt not: " + (root.bittiAltNot ?? "yok") + " · ders: " + (root.bittiDril ?? "yok") + " · düğme: " + root.bittiDugme);
