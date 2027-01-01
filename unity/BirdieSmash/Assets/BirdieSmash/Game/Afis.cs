@@ -95,11 +95,14 @@ namespace BirdieSmash.Game
             RtKur(w, h);
         }
         float kutuAsp = 640f / 748f, istT; int istW, istH; bool kuruldu, yerYeni;
+        public System.Action Yenilendi;   // doku yeniden kuruldu (UiKok.AfisDoku)
         void RtTazele() { if (istH > 0 && Time.realtimeSinceStartup - istT > .25f) RtKur(istW, istH); }
         void RtKur(int w, int h)
         {
             istH = 0; kuruldu = true; durgun = 0; donukCizildi = false;
-            var eski = rt; rt = YeniRt(w, h); kam.targetTexture = rt;
+            // 2027-01-01 (yasin: Çevrimiçi'nde "arena görseli ... tekrar yükleniyor"): eski doku yok edilirken sayfa onu bir süre daha gösteriyor,
+            // figür kaybolup geri geliyordu. Sayfa yeni dokuyu aynı karede alır; duran sahnede kapalı olan kamera da o karede çizer.
+            var eski = rt; rt = YeniRt(w, h); kam.targetTexture = rt; if (Yenilendi != null) Yenilendi(); if (gameObject.activeSelf && !TaniKapali) kam.enabled = true;
             if (eski != null) { eski.Release(); Destroy(eski); }
             Projeksiyon();
         }

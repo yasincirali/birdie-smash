@@ -40,8 +40,15 @@ namespace BirdieSmash.Game
             // tek figür (IsitmaSirasi) ve yumuşak beliriş. Figür gelene kadar yer boş kalır (yazı sütunu zaten daralmış).
             k.AddToClassList("k3-defter--figur");
             var fg = new Image { scaleMode = ScaleMode.ScaleToFit }; fg.AddToClassList("k3-defter-figur"); fg.pickingMode = PickingMode.Ignore; k.Add(fg);
-            { var rt = Kahraman.RakipHazir(st); if (rt != null) fg.image = rt; else { fg.style.opacity = 0; bool bitti = false;
-                fg.schedule.Execute(() => { if (bitti || !IsitmaSirasi()) return; bitti = true; var t = Kahraman.Rakip(st); if (t == null) return; fg.image = t; fg.AddToClassList("k3-kahraman--belir"); fg.style.opacity = 1; }).Every(300).Until(() => bitti || fg.panel == null); } }
+            // Kart ekrandayken resmi önbellekten atılmaz (RakipTut); sayfa yeniden bağlanırsa ve resim bu arada atıldıysa baştan istenir.
+            { string tut = null; fg.RegisterCallback<DetachFromPanelEvent>(e => { Kahraman.RakipSal(tut); tut = null; });
+              fg.RegisterCallback<AttachToPanelEvent>(e =>
+              {
+                if (tut == null) tut = Kahraman.RakipTut(st); if (fg.image != null) return;
+                var rt = Kahraman.RakipHazir(st); if (rt != null) { fg.image = rt; fg.style.opacity = 1; return; }
+                fg.style.opacity = 0; bool bitti = false;
+                fg.schedule.Execute(() => { if (bitti || !IsitmaSirasi()) return; bitti = true; var t = Kahraman.Rakip(st); if (t == null) return; fg.image = t; fg.AddToClassList("k3-kahraman--belir"); fg.style.opacity = 1; }).Every(300).Until(() => bitti || fg.panel == null);
+              }); }
             var yz = new VisualElement(); yz.AddToClassList("k3-defter-yazilar"); ust.Add(yz);
             var et = Yazi(Buyuk(L.T(st.ad)), 12, "k3-etiket"); yz.Add(et);
             var ad = Yazi(st.isim, 28, "k3-baslik");   // 2026-12-26: kişi adı büyük harfe çevrilmez ("Mika" → "MİKA" yanlış okunuyordu)
