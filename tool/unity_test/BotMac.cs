@@ -1734,6 +1734,13 @@ static class BotMac
         var r2 = BulutKayit.SatinBirlestir("{\"tuy\":10,\"xp\":80}", null, bl("{\"toplam\":4500,\"gorunum\":1000,\"islem\":[\"E1\",\"Y1\"]}")); var b2 = Json.Obj(Json.Parse(r2[0]));
         if (Json.Num(b1, "tuy", 0) != 3510 || Json.Num(b1, "satin", 0) != 0) Fail("bulut: eski alım güç kısıtı almamalı");
         if (Json.Num(b2, "tuy", 0) != 4510 || Json.Num(b2, "satin", 0) != 1000 || TuyDukkan.Defter.Oku(r2[1]).gorunum != 1000) Fail("bulut: yeni alım görünüm Tüy'ü olarak gelmeli");
+        // 2027-01-01 iki cihaz birbirinden habersiz aynı büyüklükte paket aldı: ikisi de sayılır, yeniden birleşince çoğalmaz
+        var ca = new BellekKayit(); var cb = new BellekKayit(); var ga = new Gear(ca, 0); var gb = new Gear(cb, 0); TuyDukkan.Teslim(ga, ca, TuyDukkan.PAKETLER[0].id, "A1"); TuyDukkan.Teslim(gb, cb, TuyDukkan.PAKETLER[0].id, "B1");
+        Func<IKayit, string> bg2 = kk => BulutKayit.Goruntu(k => k == TuyDukkan.ANAHTAR || k == "tuytop_ekonomi" ? kk.Get(k) : null, k => null);
+        if (BulutKayit.Karsilastir(ca.Get("tuytop_ekonomi"), bg2(cb), ca.Get(TuyDukkan.ANAHTAR)) != BulutKayit.Karar.Birlestir) Fail("bulut: iki cihazda alım birleşmeli");
+        var r3 = BulutKayit.SatinBirlestir(ca.Get("tuytop_ekonomi"), ca.Get(TuyDukkan.ANAHTAR), bg2(cb)); ca.Set("tuytop_ekonomi", r3[0]); ca.Set(TuyDukkan.ANAHTAR, r3[1]); ga = new Gear(ca, 0);
+        if (ga.eko.tuy != 2000 || ga.eko.satin != 2000 || TuyDukkan.Toplam(r3[1]) != 2000) Fail("bulut: iki cihazda ayrı alınan paketlerin ikisi de kalmalı: " + ga.eko.tuy);
+        var r4 = BulutKayit.SatinBirlestir(cb.Get("tuytop_ekonomi"), cb.Get(TuyDukkan.ANAHTAR), bg2(ca)); if (Json.Num(Json.Obj(Json.Parse(r4[0])), "tuy", 0) != 2000 || BulutKayit.Eksik(r4[1], bg2(ca)).Count != 0) Fail("bulut: öbür cihaz da iki paketi görmeli, ikinci kez saymamalı");
     }
 
     // 2026-12-31 günlük ödüller en çok üç gün bekler (Gunluk.BIRIK); her gün giren oyuncuda hiçbir şey değişmez.
