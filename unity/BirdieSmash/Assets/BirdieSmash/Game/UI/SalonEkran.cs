@@ -9,6 +9,10 @@
 //   · Rakip bulundu: ışık onun köşesine vurur, rakibin GERÇEK kartındaki görünüşü (Style.kart → PlayerView.RakipMenu) kürsüye çıkar; lig, kupa
 //     ve seviye karşılaştırılır, dereceli maçta kazanınca/kaybedince değişecek kupa Core/Lig'den hesaplanır. BULUNDU_SN sonra maça geçilir.
 //     Maç paketleri bu sırada kaybolmaz: Core/Oturum maç kurulana kadar gelenleri tutar (erken).
+// 2027-01-01 (yasin: "Dereceli oda ve arkadaşlara tıklayınca üstteki arena görseli resize olup tekrar yükleniyor ... smooth bir deneyim sunalım"):
+// alt panel içeriği kadardı, sahne kalan yeri alıyordu: her sekmede başka boy, her değişimde bütün sahne yeniden ölçekleniyor ve figürün dokusu
+// yeniden kuruluyordu. Artık panelin boyu sayfa açılırken bir kez belli olur (SalonBoyKur: en uzun hâller), sekme ve durum değişince yalnız
+// alttaki sayfa kısa bir çapraz geçişle değişir (SalonSayfaAc); uzun listeler o boyun içinde kayar.
 // Akıcılık: sahnede her karede çalışan kod yok. Hareket yalnız opaklık, kayma, dönme ve ölçek geçişleri (USS); canlı figür Oyna sahnesiyle
 // aynı kamera, aynı doku, aynı basamak bütçesi ve ikisi hiçbir zaman birlikte çizmez. Hareketi azaltta ışıklar kıpırdamaz, figür durur.
 using System.Collections.Generic;
@@ -25,7 +29,7 @@ namespace BirdieSmash.Game
         const float SL_EN = 1.6f, SL_UST = .25f, BULUNDU_SN = 2.6f; float SL_PLAKA { get { return K > 1.15f ? 64 : 52; } }   // büyük yazıda isim bandı bir boy yükselir
 static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büyük ekranın içi: x ortadan, y kutunun tepesinden (kutu yüksekliği = 1)
         static readonly Rect SL_RAKIP = new Rect(-.13f, -.25f, .93f, 1.25f), SL_GOLGE = new Rect(-.125f, .27f, .475f, .585f);   // sağ köşenin ışıklı parçası ve karanlıktaki beden (doku.py yazar)
-        VisualElement slSahne, slKat, slPano, slPanel, slEylem, slSeg, slIsik; Image slKoyu, slAcik, slGolge, slFigur; Label slPanoYazi, slVs; Image slPanoArma; VisualElement slBasi;
+        VisualElement slSahne, slKat, slPano, slPanel, slEylem, slSeg, slIsik, slAltKat, slIc, slGov, slSayfa, slGiden; Image slKoyu, slAcik, slGolge, slFigur; Label slPanoYazi, slVs; Image slPanoArma; VisualElement slBasi;
         VisualElement slPlakaBen, slPlakaRak; Label slAd, slAlt, slBenAd, slBenAlt; Image slRakArma, slBenArma;
         bool slBulundu, slAgYok; float slBulunduT; System.Action slBasla; Oturum slOturum; string slNot; bool slSiraAcik, slSezonAcik;
         static readonly Dictionary<string, Texture2D> slDoku = new Dictionary<string, Texture2D>();
@@ -38,12 +42,66 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             var s = new VisualElement(); s.AddToClassList("salon"); p.Add(s);
             SalonSahneKur(s);
             SayfaBasi(s, "Çevrimiçi"); { var b = s.Q(null, "sayfa-basi"); slBasi = b; if (b != null) b.AddToClassList("salon-basi"); }
-            var alt = new VisualElement(); alt.AddToClassList("salon-alt"); s.Add(alt); alt.style.paddingBottom = altBosluk + (Kisa ? 8 : 16);
-            slSeg = null; if (Ugs.Bayrak) SalonSekmeKur(alt);
-            var sv = Kaydirma(alt); sv.AddToClassList("salon-kaydir"); slPanel = new VisualElement(); slPanel.AddToClassList("salon-panel"); sv.Add(slPanel);
-            slEylem = new VisualElement(); slEylem.AddToClassList("salon-eylem"); if (K > 1.35f && Kisa) sv.Add(slEylem); else alt.Add(slEylem);   // kısa ekranda çok büyük yazı: sabit düğme bilgiye yer bırakmıyordu (r1329), hepsi birlikte kayar
+            var alt = slAltKat = new VisualElement(); alt.AddToClassList("salon-alt"); s.Add(alt); alt.style.paddingBottom = altBosluk + (Kisa ? 8 : 16);
+            slIc = new VisualElement(); slIc.AddToClassList("salon-ic"); alt.Add(slIc); slSeg = null; if (Ugs.Bayrak) SalonSekmeKur(slIc);
+            slGov = new VisualElement(); slGov.AddToClassList("salon-gov"); slIc.Add(slGov); slSayfa = slGiden = null; slHal = null; if (slSeg != null) SalonBoyKur();
             slAgYok = AgYok(); SalonYenile(); SalonIzle(s);
         }
+        // ---- alt panel: sabit boy, içinde değişen sayfa ----
+        // Boy: listesi olmayan hâllerin en uzunu. Görünmeyen örnekleri bir kez akışa konur, yerleşim en uzununu kendisi bulur; boy öğrenilince örnekler
+        // kalkar ve aynı ekran/dil/yazı için saklanır. Yalnız bir sekme varsa (Ugs kapalı) panel eskisi gibi içeriği kadardır.
+        static string slBoyAnah; static float slBoy; int slOlc; string slHal;   // slOlc: 0 gerçek sayfa; 1 dereceli, 2 oda, 3 oda açık, 4 rakip bulunamadı (örnek)
+        void SalonBoyKur()
+        {
+            float pw, ph; PanelBoyu(out pw, out ph); string anah = pw.ToString("F0") + "x" + ph.ToString("F0") + "|" + K.ToString("F2") + "|" + Ayar.dil + "|" + Kisa + Yerel.PaylasVar;
+            if (anah == slBoyAnah) { slGov.style.height = slBoy; return; }
+            var p0 = slPanel; var e0 = slEylem; var a0 = onlineAlt; var gov = slGov; int n = Kisa ? 3 : 4;   // kısa ekranda "bulunamadı" kendi sırasında yer açar (SalonBuyut): sahne onun için hep küçük durmasın
+            for (int h = 1; h <= n; h++)
+            {
+                var g = new VisualElement { pickingMode = PickingMode.Ignore }; g.AddToClassList("salon-olcu"); gov.Add(g); slPanel = new VisualElement(); slPanel.AddToClassList("salon-panel"); g.Add(slPanel); slEylem = new VisualElement(); slEylem.AddToClassList("salon-eylem"); g.Add(slEylem);
+                slOlc = h; try { if (h == 2 || h == 3) SalonOda(); else SalonDereceli(); } finally { slOlc = 0; }
+            }
+            slPanel = p0; slEylem = e0; onlineAlt = a0;
+            gov.schedule.Execute(() =>
+            {
+                if (gov.panel == null || gov != slGov) return; float boy = 0; var l = new List<VisualElement>(); foreach (var g in gov.Children()) if (g.ClassListContains("salon-olcu")) { l.Add(g); boy = Mathf.Max(boy, g.layout.height); }
+                if (!(boy > 1)) return; slBoyAnah = anah; slBoy = boy; if (gov.style.height.keyword != StyleKeyword.Undefined) gov.style.height = boy; foreach (var g in l) g.RemoveFromHierarchy();
+            }).StartingIn(400);
+        }
+        // Panele sığmayan kısa hâl (liste değil): yer bir kez açılır ve sayfa kapanana kadar öyle kalır, sonraki sekmelerde geri oynamaz.
+        void SalonBuyut(VisualElement sayfa_)
+        {
+            if (slSeg == null || sayfa_ != slSayfa || slPanel == null || slSayfa.panel == null || slHal == null || slHal.EndsWith("+")) return;
+            float g = slPanel.layout.height + slEylem.layout.height - slSayfa.layout.height; if (!(g > 1)) return;
+            float boy = slGov.layout.height + g; if (slGov.style.height.keyword == StyleKeyword.Undefined && Mathf.Abs(slGov.style.height.value.value - boy) < 1) return; slGov.style.height = boy;
+        }
+        // Yeni sayfa eskisinin üstüne gelir: yazılar kısa bir çapraz geçişle değişir, ana düğme yeni düğme tam görünene kadar altta durur (sarı hiç sönmez).
+        // Art arda dokunuşta bekleyen geçiş birikmez: giden en çok bir sayfadır. yon: sekme sağdaysa +1, soldaysa −1, sekme değişmediyse 0.
+        const int SL_GECIS = 260;   // ms (USS .salon-sayfa--giden ile birlikte)
+        void SalonSayfaAc(bool tam, bool ortala, bool gecis, int yon)
+        {
+            if (slGiden != null) { slGiden.RemoveFromHierarchy(); slGiden = null; }
+            var eski = slSayfa; var s = slSayfa = new VisualElement(); s.AddToClassList("salon-sayfa"); if (slSeg == null) s.AddToClassList("salon-sayfa--akis"); (tam && slSeg != null ? slIc : slGov).Add(s);
+            if (tam && slSeg != null && slBoy > 1 && slGov.style.height.keyword == StyleKeyword.Undefined && slGov.style.height.value.value > slBoy + 1) slGov.style.height = slBoy;   // SalonBuyut'un açtığı yer aramada geri verilir: rakip bulununca arena küçük kalmasın (320x568)
+            var sv = Kaydirma(s, ortala); sv.AddToClassList("salon-kaydir"); if (ortala) sv.contentContainer.style.justifyContent = Justify.Center; slPanel = new VisualElement(); slPanel.AddToClassList("salon-panel"); sv.Add(slPanel);
+            slEylem = new VisualElement(); slEylem.AddToClassList("salon-eylem"); if (K > 1.35f && Kisa) sv.Add(slEylem); else s.Add(slEylem);   // kısa ekranda çok büyük yazı: sabit düğme bilgiye yer bırakmıyordu (r1329), hepsi birlikte kayar
+            slPanel.RegisterCallback<GeometryChangedEvent>(e => SalonBuyut(s)); slEylem.RegisterCallback<GeometryChangedEvent>(e => SalonBuyut(s));
+            if (eski == null) return;
+            var od = eski.panel != null ? eski.panel.focusController.focusedElement as VisualElement : null; if (od != null && eski.Contains(od)) od.Blur();   // kod alanının klavyesi sayfayla birlikte kapanır
+            if (!gecis || eski.panel == null) { eski.RemoveFromHierarchy(); return; }
+            slGiden = eski; eski.pickingMode = PickingMode.Ignore; eski.Query<VisualElement>().ForEach(v => v.pickingMode = PickingMode.Ignore); eski.AddToClassList("salon-sayfa--giden");
+            s.AddToClassList("salon-sayfa--gelen"); if (yon != 0) s.AddToClassList(yon > 0 ? "salon-sayfa--sag" : "salon-sayfa--sol");
+            int f0 = Time.frameCount, tik = 0; s.schedule.Execute(() => { if (++tik < 2 || Time.frameCount <= f0) return; s.RemoveFromClassList("salon-sayfa--gelen"); s.RemoveFromClassList("salon-sayfa--sag"); s.RemoveFromClassList("salon-sayfa--sol"); }).Every(0).Until(() => tik >= 2 && Time.frameCount > f0);   // başlangıç hâli bir kez çizilmeden kalkarsa geçiş hiç oynamaz
+            slGov.schedule.Execute(() => { if (slGiden == eski) { eski.RemoveFromHierarchy(); slGiden = null; } }).StartingIn(SL_GECIS);
+        }
+        // Sayfanın kimliği: değişirse geçiş, aynıysa (liste geldi, sayaç, hata notu) yerinde yenileme. Sondaki "+": boyu belirsiz liste, panel içinde kayar.
+        string SalonHalAd(bool ara)
+        {
+            if (slBulundu) return "bulundu"; if (slAgYok) return "agyok" + ara; if (ara) return "ara";
+            if (onlineSekme == 1) { var h = UgsAg.hal; return h == UgsAg.Hal.Kuruyor ? "oda_kur" : h == UgsAg.Hal.Bekliyor || h == UgsAg.Hal.Bagli ? string.IsNullOrEmpty(UgsAg.kod) ? "oda_bag" : "oda_kod" : "oda"; }
+            return onlineSekme == 2 ? "arkadas+" : slSiraAcik ? "sira+" : slSezonAcik ? "sezon+" : UgsEsles.hal == UgsEsles.Hal.Bulunamadi ? "bulunamadi" : "dereceli";
+        }
+
         static bool AgYok() { return !EkranTuru.Acik ? Application.internetReachability == NetworkReachability.NotReachable : TaniAgYok; }
         public static bool TaniAgYok;   // ekran turu: bağlantı yok hâli
 
@@ -118,12 +176,12 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         void SalonYerlestir()
         {
             if (slSahne == null || slSahne.panel == null) return; float W = slSahne.layout.width, H = slSahne.layout.height; if (float.IsNaN(W) || W < 2 || H < 2) return;
-            float yan = slSahne.parent != null && Genis ? slSahne.worldBound.xMin : 0, ustPay = guvPay.x; if (float.IsNaN(yan)) yan = 0;
+            float yan = 0, ustPay = guvPay.x; if (Genis) for (VisualElement v = slSahne; v != null; v = v.hierarchy.parent) yan += v.layout.x; if (float.IsNaN(yan)) yan = 0;   // yerleşimden: worldBound açılış kaymasını (24 pt) da sayıyordu
             float bas = 44, ayak = H - SL_PLAKA - 2, h = Mathf.Min(W / .92f, (ayak - bas * .45f) / .60f); slOlcek = h = Mathf.Max(h, 120);
             if (Mathf.Abs(W - slOnceW) + Mathf.Abs(H - slOnceH) + Mathf.Abs(slKat.style.top.value.value + ustPay) < .5f && slFigur.image == (root.afis != null ? root.afis.rt : null)) return; slOnceW = W; slOnceH = H;
             if (Genis)   // iPad: isim bantları ve alt panel sahne gibi ekranın kenarına kadar; içindekiler sütunda kalır
             {
-                var alt = slEylem.parent; while (alt != null && !alt.ClassListContains("salon-alt")) alt = alt.parent; if (alt != null) { alt.style.marginLeft = alt.style.marginRight = -yan; alt.style.paddingLeft = alt.style.paddingRight = 16 + yan; }
+                var alt = slAltKat; if (alt != null) { alt.style.marginLeft = alt.style.marginRight = -yan; alt.style.paddingLeft = alt.style.paddingRight = 16 + yan; }
                 slPlakaBen.style.left = -yan; slPlakaBen.style.paddingLeft = 16 + yan; slPlakaRak.style.right = -yan; slPlakaRak.style.paddingRight = 16 + yan; slPlakaBen.style.width = slPlakaRak.style.width = W * .49f + yan;
             }
             slKat.style.top = -ustPay; slKat.style.left = -yan; slKat.style.right = -yan; float katW = W + 2 * yan, cx = katW / 2, y0 = ustPay + ayak - Afis.AYAK_CIZGI * h;
@@ -180,9 +238,10 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             if (en <= 0) return; if (simge && en * YAZI_MIN / taban > w - 36) { simge = false; for (int i = 1; i < 4; i++) { var im = slSeg[i].Q<Image>(); if (im != null) im.style.display = DisplayStyle.None; } }
             float boy = Mathf.Clamp(Mathf.Floor(taban * (w - 14 - (simge ? 22 : 0)) / en * 2) / 2, YAZI_MIN, taban); foreach (var y in l) if (Mathf.Abs(y.resolvedStyle.fontSize - boy) > .3f) y.style.fontSize = boy;
         }
+        int slYon;
         void SalonSekme(int i)
         {
-            onlineSekme = i; slSiraAcik = slSezonAcik = false; ugsYaziyor = false; if (slSeg != null) { slSeg[0].style.translate = new Translate(Length.Percent(i * 100), 0); SalonSekmeBoya(); } SalonYenile();
+            slYon = i == onlineSekme ? 0 : i > onlineSekme ? 1 : -1; onlineSekme = i; slSiraAcik = slSezonAcik = false; ugsYaziyor = false; if (slSeg != null) { slSeg[0].style.translate = new Translate(Length.Percent(i * 100), 0); SalonSekmeBoya(); } SalonYenile();
         }
         void SalonSekmeBoya()
         {
@@ -209,8 +268,10 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         // ---- durum → ekran ----
         void SalonYenile()
         {
-            if (slPanel == null) return; slPanel.Clear(); slEylem.Clear(); ugsKab = slPanel; ugsGorulen = UgsSurum(); ugsYapiGorulen = UgsYapi(); ugsSayac = null; arkListe = null;
-            bool ara = UgsEsles.Araniyor && !slBulundu; if (slSeg != null) slSeg.style.display = ara || slBulundu ? DisplayStyle.None : DisplayStyle.Flex;
+            if (slGov == null) return; bool ara = UgsEsles.Araniyor && !slBulundu, tam = ara || slBulundu; string hal = SalonHalAd(ara); int yon = slYon; slYon = 0;
+            if (slSayfa == null || hal != slHal) SalonSayfaAc(tam, slSeg != null && ara && !slAgYok, slHal != null && !Ayar.reduce, yon); else { slPanel.Clear(); slEylem.Clear(); } slHal = hal;
+            ugsKab = slPanel; ugsGorulen = UgsSurum(); ugsYapiGorulen = UgsYapi(); ugsSayac = null; arkListe = null;
+            if (slSeg != null) slSeg.EnableInClassList("salon-seg--gizli", tam);   // gizliyken yerini tam sayfa kullanır (arama ve "rakip bulundu" panelin tepesinden başlar)
             slSahne.EnableInClassList("salon--ara", ara); slSahne.EnableInClassList("salon--bulundu", slBulundu); slSahne.EnableInClassList("salon--yok", slAgYok && !slBulundu);
             if (ara) SalonTara(); if (slBasi != null) slBasi.style.display = slBulundu ? DisplayStyle.None : DisplayStyle.Flex;   // bu iki buçuk saniyede geri yok; başlık raketlerin üstüne binmesin
             string ben = Derece.Kupa >= 0 ? Derece.LigAdi + " · " + Derece.Kupa : Derece.LigAdi;
@@ -223,7 +284,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             if (onlineSekme == 0) { SalonRak(L.T("Rakibin"), L.T("Puanına yakın biri")); if (slSiraAcik) SalonSira(); else if (slSezonAcik) SalonSezon(); else SalonDereceli(); }
             else if (onlineSekme == 1) SalonOda(); else SalonArkadas();
         }
-        void SalonRak(string ad, string alt) { slAd.text = ad; slAlt.text = alt; PlakaBoylari(); Erisim.Etiket(slPlakaRak, ad + ", " + alt, "metin"); Erisim.Etiket(slPlakaBen, slBenAd.text + ", " + slBenAlt.text, "metin"); }
+        void SalonRak(string ad, string alt) { if (slOlc > 0) return; slAd.text = ad; slAlt.text = alt; PlakaBoylari(); Erisim.Etiket(slPlakaRak, ad + ", " + alt, "metin"); Erisim.Etiket(slPlakaBen, slBenAd.text + ", " + slBenAlt.text, "metin"); }
         static Texture2D LigDoku(int kupa) { return LigAmblem.Buyuk(kupa < 0 ? -1 : Lig.LigNo(kupa)); }
         static void SlArma(Image im, int kupa) { bool var = kupa > -2; im.style.display = var ? DisplayStyle.Flex : DisplayStyle.None; if (var) im.image = LigDoku(kupa); }
         void SalonPano(string yazi) { bool y = yazi != null; slPanoYazi.text = yazi ?? ""; slPanoYazi.style.display = y ? DisplayStyle.Flex : DisplayStyle.None; slPanoArma.style.display = y ? DisplayStyle.None : DisplayStyle.Flex; if (!y) slPanoArma.image = LigDoku(Derece.Kupa); }
@@ -251,15 +312,15 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             }
             var al = Yazi(alt, 14, "soluk"); if (K <= 1.35f) SatirSigdir(al, .8f); y.Add(al); Erisim.Etiket(sat, Derece.LigAdi + (kupa >= 0 ? ", " + kupa + " " + L.T("kupa") : "") + ". " + alt, "metin");
             // tek seferlik notlar (yarıda kalan maç, biten sezon): eski sayfadaki cümleler
-            string yn = Derece.YarimNot(); if (yn != null) { SalonNot(yn); Derece.YarimNotGoruldu(); }
-            string snLig; int snTuy; if (Derece.SezonNotu(out snLig, out snTuy)) { SalonNot(snTuy > 0 ? L.T("Sezon bitti. En yüksek ligin {0} oldu: +{1} Tüy eklendi.", L.T(snLig), snTuy) : L.T("Yeni sezon başladı. Kupaların sezon sonunda azaldı, ligin tabanı korunur.")); Derece.SezonNotuGoruldu(); }
-            SezonKatlaDugme(slPanel, SalonYenile);
-            if (UgsAg.Aktif) SalonNot(L.T("Açık bir odan var. Dereceli aramak için Oda sekmesinden iptal et."));
-            if (UgsEsles.hal == UgsEsles.Hal.Bulunamadi) { SalonNot(L.T("Şu an uygun rakip bulunamadı. Biraz sonra dene ya da Oda sekmesinden arkadaşınla oyna.")); SalonBot(); }
-            else if (UgsEsles.hal == UgsEsles.Hal.Hata) SalonNot(L.T("Dereceli arama şu an çalışmıyor. Arkadaşlar sekmesinden Game Center ile oynayabilirsin."));
+            bool olc = slOlc > 0; string yn = olc ? null : Derece.YarimNot(); if (yn != null) { SalonNot(yn); Derece.YarimNotGoruldu(); }
+            string snLig; int snTuy; if (!olc && Derece.SezonNotu(out snLig, out snTuy)) { SalonNot(snTuy > 0 ? L.T("Sezon bitti. En yüksek ligin {0} oldu: +{1} Tüy eklendi.", L.T(snLig), snTuy) : L.T("Yeni sezon başladı. Kupaların sezon sonunda azaldı, ligin tabanı korunur.")); Derece.SezonNotuGoruldu(); }
+            if (!olc) SezonKatlaDugme(slPanel, SalonYenile);
+            if (UgsAg.Aktif && !olc) SalonNot(L.T("Açık bir odan var. Dereceli aramak için Oda sekmesinden iptal et."));
+            if (olc ? slOlc == 4 : UgsEsles.hal == UgsEsles.Hal.Bulunamadi) { SalonNot(L.T("Şu an uygun rakip bulunamadı. Biraz sonra dene ya da Oda sekmesinden arkadaşınla oyna.")); SalonBot(); }
+            else if (!olc && UgsEsles.hal == UgsEsles.Hal.Hata) SalonNot(L.T("Dereceli arama şu an çalışmıyor. Arkadaşlar sekmesinden Game Center ile oynayabilirsin."));
             else
             {
-                if (ugsListe == null && !ugsListeYukleniyor && !ugsListeYok && !TaniSalon) UgsListeYukle();
+                if (!olc && ugsListe == null && !ugsListeYukleniyor && !ugsListeYok && !TaniSalon) UgsListeYukle();
                 var ks = new VisualElement(); ks.AddToClassList("salon-karolar"); slPanel.Add(ks); bool sg = !(Dar && K <= 1.35f);   // 320 pt: iki karoda simge yazının yerini alıyordu ("Leaderboar-d")
                 ks.Add(SalonKaro(Ikonlar.SekmeKupa, new Color(.84f, .89f, 1), L.T("Sıralama"), SalonSiram(), () => { slSiraAcik = true; SalonYenile(); }, sg));
                 ks.Add(SalonKaro(Ikonlar.Tuy, ALTIN, L.T("Sezon {0}", Sezon.Gorunen(System.DateTime.UtcNow)), L.T("{0} Tüy", Derece.SezonOdulu > 0 ? Derece.SezonOdulu : Sezon.ODUL[0]), () => { slSezonAcik = true; SalonYenile(); }, sg));
@@ -270,7 +331,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         void SalonAraBasla() { if (UgsEsles.Araniyor || UgsAg.Aktif) return; Online.DereceliAra(); SalonYenile(); }
         string SalonSiram()
         {
-            if (ugsListeYukleniyor) return L.T("Yükleniyor…"); if (ugsListe == null || ugsListeYok) return L.T("Henüz hazır değil");
+            if (slOlc > 0) return L.T("Henüz hazır değil"); if (ugsListeYukleniyor) return L.T("Yükleniyor…"); if (ugsListe == null || ugsListeYok) return L.T("Henüz hazır değil");
             foreach (var r in ugsListe) if (r.ben) return L.T("{0}. sıra", r.sira); return L.T("İlk maçınla açılır");
         }
         void SalonNot(string t) { var n = Bilgi(t); n.AddToClassList("salon-uyari"); slPanel.Add(n); }
@@ -343,10 +404,11 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         // Oda: boşta kod alanı (altıncı harfte kendiliğinden katılır) ve "Oda kur"; açıkken büyük kod, gönder, kopyala, kapat.
         void SalonOda()
         {
-            if (UgsAg.hal == UgsAg.Hal.Kuruyor) { SalonRak(L.T("Arkadaşın"), L.T("Kodla gelir")); slPanel.Add(BeklemeSatir(L.T("Oda hazırlanıyor…"))); return; }
-            if (UgsAg.hal == UgsAg.Hal.Bekliyor || UgsAg.hal == UgsAg.Hal.Bagli)
+            bool olc = slOlc > 0; if (!olc) slSayfa.EnableInClassList("salon-sayfa--sik", UgsAg.hal == UgsAg.Hal.Hata);   // iki satırlık hata yazısı boşluktan yer alır, arena yerinde kalır
+            if (!olc && UgsAg.hal == UgsAg.Hal.Kuruyor) { SalonRak(L.T("Arkadaşın"), L.T("Kodla gelir")); slPanel.Add(BeklemeSatir(L.T("Oda hazırlanıyor…"))); return; }
+            if (olc ? slOlc == 3 : UgsAg.hal == UgsAg.Hal.Bekliyor || UgsAg.hal == UgsAg.Hal.Bagli)
             {
-                SalonRak(L.T("Arkadaşın"), L.T("Bekleniyor…")); string k = UgsAg.kod;
+                SalonRak(L.T("Arkadaşın"), L.T("Bekleniyor…")); string k = olc ? "MMMMMM" : UgsAg.kod;
                 if (string.IsNullOrEmpty(k)) { slPanel.Add(BeklemeSatir(L.T("Odaya bağlanıyor…"))); SalonIkinci(L.T("Odayı kapat"), () => { Online.Kapat(); SalonYenile(); }); return; }
                 var b = Yazi(L.T("Oda kodun"), 15, "soluk"); b.AddToClassList("salon-orta"); slPanel.Add(b); var kb = SalonKutular(k, true); slPanel.Add(kb); Erisim.Etiket(kb, L.T("Oda kodun: {0}", string.Join(" ", k.ToCharArray())), "metin");
                 var ks = new VisualElement(); ks.AddToClassList("salon-karolar"); slPanel.Add(ks); VisualElement kd = null;
@@ -362,9 +424,9 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
             System.Action yaz = () => { string g = Kod(alan.value); for (int i = 0; i < 6; i++) { ((Label)sat[i][0]).text = i < g.Length ? g[i].ToString() : ""; sat[i].EnableInClassList("oda-kutu--sira", ugsYaziyor && i == g.Length); } };
             tf.RegisterValueChangedCallback(e => { ugsGirdi = Kod(e.newValue); yaz(); if (ugsGirdi.Length == 6 && !UgsAg.Aktif) { ugsYaziyor = false; alan.Blur(); UgsKatil(); } });
             tf.RegisterCallback<FocusInEvent>(e => { ugsYaziyor = true; yaz(); }); tf.RegisterCallback<FocusOutEvent>(e => { ugsYaziyor = false; yaz(); }); yaz();
-            if (UgsAg.hal == UgsAg.Hal.Hata) SalonNot(UgsAg.kodYanlis ? L.T("Bu kodla oda bulunamadı. Kodu kontrol et ya da arkadaşından yenisini iste.") : L.T("Çevrimiçi oda şu an kurulamadı. Arkadaşlar sekmesinden Game Center ile çağırabilirsin."));
+            if (!olc && UgsAg.hal == UgsAg.Hal.Hata) SalonNot(UgsAg.kodYanlis ? L.T("Bu kodla oda bulunamadı. Kodu kontrol et ya da arkadaşından yenisini iste.") : L.T("Çevrimiçi oda şu an kurulamadı. Arkadaşlar sekmesinden Game Center ile çağırabilirsin."));
             else { var n = Yazi(L.T("Altıncı harfte kendiliğinden katılırsın"), 14, "salon-alt-not"); slPanel.Add(n); }
-            if (UgsEsles.Araniyor) return;
+            if (UgsEsles.Araniyor && !olc) return;
             var yd = new VisualElement { pickingMode = PickingMode.Ignore }; yd.AddToClassList("oda-yada"); slEylem.Add(yd); { var c1 = new VisualElement(); c1.AddToClassList("oda-yada-cizgi"); yd.Add(c1); yd.Add(Yazi(L.T("ya da"), 13, "soluk")); var c2 = new VisualElement(); c2.AddToClassList("oda-yada-cizgi"); yd.Add(c2); }   // çizgi düğmenin hemen üstünde: ikisi bir arada okunur
             SalonAna(L.T("Oda kur"), UgsOdaKur, L.T("Özel maç, kupa değişmez."));
         }
