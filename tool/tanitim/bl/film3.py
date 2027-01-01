@@ -115,4 +115,4 @@ class Final3(Final2):   # aynı takım, daha hızlı kamera
 S.clear(); S.update(bantA=BantA(),bantG=BantGir(),bantB=BantB(),gul=Gul(),telR=TelR(),final3=Final3())
 AOL=dict(bantA=(.36,2),bantG=(.36,2),bantB=(.36,2),gul=(.36,2),telR=(.42,4),final3=(.5,4))
 if __name__=='__main__':
-    sys.modules['film3']=sys.modules['__main__']; import film4,film5,film6; film2.AO_EK=AOL; ana()
+    sys.modules['film3']=sys.modules['__main__']; import film4,film5,film6,film7; film2.AO_EK=AOL; ana()
