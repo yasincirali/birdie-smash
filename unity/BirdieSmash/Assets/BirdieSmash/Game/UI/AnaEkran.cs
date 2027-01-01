@@ -6,7 +6,7 @@
 // sayfasındaki düğme serbest maçı başlatır; ikisi de Ayar.kariyerModu'nu yazar (eşit şartlar ve maç sonu "Bir maç daha"
 // bu moda bakmayı sürdürür). İlk açılışta (antrenman görülmedi) mod değiştirilmez: Oyna önce 3 adımlık antrenmanı, sonra
 // 5 sayılık Kolay ilk maçı açar (bugünkü akış birebir).
-// Bekleyen maç (HTML ekran()): birincil düğme "Maça devam et", ikincil "Yeni maç başlat" (mod değişmez).
+// Bekleyen maç: büyük düğmenin yerinde skor tabelası kartı, "Maçı bırak" ve "Devam et" (YarimMacKart.cs).
 // Logo ve slogan yalnız ilk açılışta (antrenman görülmeden) üstte; sonra kort ve oyuncu görünür kalır (§2.3).
 // Zorluk ve uzunluk kariyer maçına da uygulandığı için Ayarlar › Oyun'da da durur; saha yalnız serbest maçta anlamlı
 // (kariyerde basamaktan gelir), bu yüzden yalnız burada.
@@ -26,7 +26,6 @@ namespace BirdieSmash.Game
         // Antrenman. Davranış eskisiyle aynı: plakaya dokunmak Kariyer'i, OYNA kariyerin sıradakini (ilk açılışta antrenmanı),
         // kutucuklar eskiden kartların açtığı sayfaları açar. Eski "Sıradaki: …" alt satırı kalktı (plaka zaten söylüyor);
         // yerine maçın şartı: "11 sayı · Turnuva sahası · Kolay". Büyük yazıda kutucuklar alt alta.
-        bool yeniMacOnay;   // bekleyen maçta "Yeni maç başlat" onay adımında mı (oturum içi, kaydedilmez)
         void OynaKur(VisualElement k)
         {
             k.Clear(); var sv = Kaydirma(k, true); var c = sv.contentContainer; c.AddToClassList("oyna-icerik");
@@ -79,23 +78,8 @@ namespace BirdieSmash.Game
             // 2026-11-23 Oyna B (yasin seçti, menu-ux-ui-2026-11-23/secim.md): zorluk şeridi Oyna'dan kalktı; seçim Ayarlar › Oyun'da ve
             // Kariyer'in maç kartında sürer (aynı tuytop_zorluk), Oyna düğmesinin alt satırı kademeyi söylemeye devam eder. Kazanılan
             // satır sahneye (afiş) gider: ekranın yarısı mekân ve iki oyuncu, altında tek Oyna.
-            // 2026-11-30 inceleme (fikir 07:06 #1, §7.7 "geri alınamayan işte onay"): "Yeni maç başlat" yarım maçı (ör. kariyer
-            // finali 18–19) tek dokunuşla siliyordu ve "Maça devam et" hangi maçın beklediğini söylemiyordu. Devam düğmesinin alt
-            // satırı skoru yazar; yeni maç iki adımlı ama diyalogsuz (Kombin "Vazgeç" kalıbı): ilk dokunuş düğmenin yerine uyarı
-            // satırı + "Yeni maça başla" + "Vazgeç" koyar. Yalnız yıkıcı yol bir dokunuş uzar; sayfa dokunuşta yeniden kurulur, karede iş yok.
-            if (!root.BekleyenVar) yeniMacOnay = false;
-            if (root.BekleyenVar)
-            {
-                string skor = root.BekleyenSkor;   // 2026-12-14: bellekteki ya da diskten gelen yarım maç (GameRoot.BekleyenVar)
-                c.Add(BuyukDugme(L.T("Maça devam et"), L.T("Skor {0}", skor), () => { yeniMacOnay = false; root.MacaDon(); }));
-                if (!yeniMacOnay) c.Add(Dugme(L.T("Yeni maç başlat"), () => { yeniMacOnay = true; k.schedule.Execute(() => OynaKur(k)); }));
-                else
-                {
-                    c.Add(Yazi(L.T("Yarım maç ({0}) silinir.", skor), 14, "soluk"));
-                    c.Add(Dugme(L.T("Yeni maça başla"), () => { yeniMacOnay = false; root.Oyna(); }));
-                    c.Add(Dugme(L.T("Vazgeç"), () => { yeniMacOnay = false; k.schedule.Execute(() => OynaKur(k)); }));
-                }
-            }
+            // Yarım maç: kendi kartı (UI/YarimMacKart.cs; 2027-01-01). Eskiden üst üste iki tam genişlik düğmeydi.
+            if (root.BekleyenVar) c.Add(YarimKart(k));
             else if (!usta)
             {
                 // 2026-10-26 (yasin onayı, inceleme 2026-10-26 §2): "Sıradaki: {yer}" alt yazısı kalktı; yer hemen üstteki plakada
