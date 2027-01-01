@@ -798,7 +798,7 @@ namespace BirdieSmash.Game
         void KucukSiraya(Image im, string kat, string id)
         {
             kucukKuyruk.Add(new KucukIs { im = im, kat = kat, id = id });
-            if (kucukZaman == null) kucukZaman = kok.schedule.Execute(KucukTara).Every(50); else kucukZaman.Resume();
+            if (kucukZaman == null) kucukZaman = kok.schedule.Execute(() => { float t = Time.realtimeSinceStartup; KucukTara(); Tani("kucuk", t); }).Every(50); else kucukZaman.Resume();
         }
         struct KucukIs { public Image im; public string kat, id; }
         readonly List<KucukIs> kucukKuyruk = new List<KucukIs>();

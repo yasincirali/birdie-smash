@@ -97,7 +97,7 @@ namespace BirdieSmash.Game
             BasisSesiKur();
             kok.RegisterCallback<TransitionRunEvent>(e => Kalite.Hareket(), TrickleDown.TrickleDown);
             zemin = kok.Q<VisualElement>("zemin"); alan = kok.Q<VisualElement>("alan"); ust = kok.Q<VisualElement>("ust"); icerik = kok.Q<VisualElement>("icerik");
-            ust.schedule.Execute(PortreIsit).Every(300);   // Dolap açıkken bugünkü portreyi durgun anda ısıtır (aşağıda)
+            ust.schedule.Execute(() => { float t = Time.realtimeSinceStartup; bool d = Kalite.MenuDurgun; PortreIsit(); Tani("bosta" + (d ? "+" : "-"), t); }).Every(300);   // Dolap açıkken bugünkü portreyi durgun anda ısıtır (aşağıda)
             sayfa = kok.Q<VisualElement>("sayfa"); sekmeCubugu = kok.Q<VisualElement>("sekmeler"); CubukBoyIzle(); ReklamKur(kok.Q<VisualElement>("reklam")); altKatman = kok.Q<VisualElement>("alt-katman"); kalkan = kok.Q<VisualElement>("kalkan");
             // 2026-10-26 Yayın Gecesi: gövde yazı tipi (2026-10-29 Tüycükler: Nunito; eskisi Barlow; Resources/fonts, OFL). Sınıf kuralları (menu_stil.uss) kalın ve başlık
             // dosyalarını seçer; kökteki satır içi değer, USS çözülemezse ya da tema yoksa da gövde yazısına düşülsün diye.
@@ -453,6 +453,7 @@ namespace BirdieSmash.Game
             var t = Portre.BenimHazir() as RenderTexture; AvatarIc(av, t, px);
             benAvlar.Add(new BenAv { av = av, t = t, px = px }); benPortreDeneme = 0;
         }
+        public static string taniIz = ""; public static void Tani(string ad, float t) { float ms = (Time.realtimeSinceStartup - t) * 1000; if (ms > 20) taniIz += "[" + ad + " " + ms.ToString("0") + "]"; }
         void PortreIsit()
         {
             K3Isit();   // 2026-12-22: arka planda, menü durgunluğu beklemez (ana iş parçacığına yalnız istek düşer)
