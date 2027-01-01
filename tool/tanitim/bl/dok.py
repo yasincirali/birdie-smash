@@ -31,6 +31,8 @@ def malzeme(m,ten=None):
             u=N('ShaderNodeUVMap'); u.uv_map='uv'; t=N('ShaderNodeTexImage'); t.image=im; mp=N('ShaderNodeMapping'); st=m.get('st',[1,1,0,0]); mp.inputs['Scale'].default_value=(st[0],st[1],1); mp.inputs['Location'].default_value=(st[2],st[3],0); L(u.outputs[0],mp.inputs[0]); L(mp.outputs[0],t.inputs[0])
             x=N('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs[0].default_value=1; L(t.outputs[0],x.inputs[6]); x.inputs[7].default_value=(*c,1); L(x.outputs[2],p.inputs['Base Color'])
             if 'Kordaj' in sh or m.get('kuyruk',2000)>=2450: L(t.outputs[1],p.inputs['Alpha'])
+            elif 'boya' in m['_MainTex']:
+                gm=N('ShaderNodeNewGeometry'); ic=N('ShaderNodeVectorMath'); ic.operation='DOT_PRODUCT'; L(gm.outputs['Normal'],ic.inputs[0]); L(gm.outputs['True Normal'],ic.inputs[1]); es=N('ShaderNodeMath'); es.operation='GREATER_THAN'; es.inputs[1].default_value=-.05; L(ic.outputs['Value'],es.inputs[0]); L(es.outputs[0],p.inputs['Alpha'])   # kıvrımda ters dönen üçgen (normal çelişkisi) siyah delik gibi görünmesin: altındaki düzgün yüz görünür
     if m.get('kuyruk',2000)>=2900 and not m.get('_MainTex'): p.inputs['Alpha'].default_value=max(.05,col[3])
     e=m.get('_EmissionColor')
     if e and sum(e[:3])>.02: p.inputs['Emission Color'].default_value=(*srgb(e),1); p.inputs['Emission Strength'].default_value=1
