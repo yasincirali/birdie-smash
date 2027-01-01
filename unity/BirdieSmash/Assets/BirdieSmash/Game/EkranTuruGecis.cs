@@ -91,7 +91,7 @@ namespace BirdieSmash.Game
                 if (enSayfa > 2) GeHata("aynı anda " + enSayfa + " sayfa"); if (ui.TaniSalonSayfa != 1) GeHata("geçiş bitti, " + ui.TaniSalonSayfa + " sayfa kaldı");
                 if (saat) PanelSaat.Birak(ui.TaniPanel);
                 // arama, rakip bulundu, oda kodu: sahne aynı yerde mi (kısa ekranda sığmayan hâl yer açabilir: yazılır, sorun sayılmaz)
-                string hal = ""; foreach (var hh in new[] { "ara", "ara_bot", "bulunamadi", "oda_kod", "agyok", "bulundu" }) { SaKur(ui, hh); yield return Bekle(6); for (int q = 0; q < 60 && ui.TaniSalonGecis; q++) yield return null; yield return Bekle(3); var y = ui.TaniSalonYer(); hal += " " + hh + " " + (y[0].height - ilk[0].height).ToString("F0") + "/" + ui.TaniSalonFazla.ToString("F0"); }
+                string hal = ""; foreach (var hh in new[] { "ara", "ara_bot", "bulunamadi", "oda_kod", "oda_hata", "agyok", "bulundu" }) { SaKur(ui, hh); yield return Bekle(6); for (int q = 0; q < 60 && ui.TaniSalonGecis; q++) yield return null; yield return Bekle(3); var y = ui.TaniSalonYer(); hal += " " + hh + " " + (y[0].height - ilk[0].height).ToString("F0") + "/" + ui.TaniSalonFazla.ToString("F0"); }
                 rap.AppendLine("geçiş salon " + RB_AD[i] + " · " + kare + " kare · saat " + (saat ? "16 ms" : "gerçek") + " · sahne " + ilk[0].height.ToString("F0") + " · en büyük oynama " + enFark.ToString("F2") + " · en çok " + enSayfa + " sayfa · en az alt içerik %" + (enBos * 100).ToString("F0") + " · hâller (sahne farkı/taşan)" + hal + " · " + geSorun + " sorun" + (geIlk != null ? " · ilk: " + geIlk : ""));
                 boy++; top += geSorun; af.TaniDt = -1; SaTemiz(ui);
             }

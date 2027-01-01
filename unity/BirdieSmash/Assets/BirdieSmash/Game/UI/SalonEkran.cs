@@ -404,7 +404,8 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         // Oda: boşta kod alanı (altıncı harfte kendiliğinden katılır) ve "Oda kur"; açıkken büyük kod, gönder, kopyala, kapat.
         void SalonOda()
         {
-            bool olc = slOlc > 0; if (!olc && UgsAg.hal == UgsAg.Hal.Kuruyor) { SalonRak(L.T("Arkadaşın"), L.T("Kodla gelir")); slPanel.Add(BeklemeSatir(L.T("Oda hazırlanıyor…"))); return; }
+            bool olc = slOlc > 0; if (!olc) slSayfa.EnableInClassList("salon-sayfa--sik", UgsAg.hal == UgsAg.Hal.Hata);   // iki satırlık hata yazısı boşluktan yer alır, arena yerinde kalır
+            if (!olc && UgsAg.hal == UgsAg.Hal.Kuruyor) { SalonRak(L.T("Arkadaşın"), L.T("Kodla gelir")); slPanel.Add(BeklemeSatir(L.T("Oda hazırlanıyor…"))); return; }
             if (olc ? slOlc == 3 : UgsAg.hal == UgsAg.Hal.Bekliyor || UgsAg.hal == UgsAg.Hal.Bagli)
             {
                 SalonRak(L.T("Arkadaşın"), L.T("Bekleniyor…")); string k = olc ? "MMMMMM" : UgsAg.kod;
