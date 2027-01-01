@@ -90,17 +90,17 @@ class Yik(S2):   # drop duvara "pıt" değer; duvar çöker, Rocco kalakalır
         s.f.koy((2.0 if False else (3.0 if T<s.TV+.35 else min(5.6,4.42+(T-s.TV-.35)*B_*.9)))*s.f.hz if s.f.K>600 else t*60)
         q=t-tv-.25; a=.022*math.exp(-max(0,q)/.5)*math.sin(q*70)*(q>0); u=yum(T/3.2); C=V((-.55+.40*u,-3.35-.55*u,1.30-.30*u)); bak(s.k,C+V((a,0,a*.8)),V((.10-.06*u,.35,1.28-.08*u))+V((a*.6,0,a*.5)),50,-3+4*u,odak=(C-V((0,0,1.2))).length-.1,f=3.4)
 class Patron(Tek):   # sıradaki patronlar: imza renginde ışık
-    def kur(s): Tek.kur(s); s.f.kok.rotation_euler=(0,0,math.pi+(-.55 if 'mika' in s.ad else 0))
+    def kur(s): Tek.kur(s); s.f.kok.rotation_euler=(0,0,math.pi+(-.28 if 'mika' in s.ad else 0))
     def kare(s,t):
         T=t/B_; s.f.koy(min(s.f.K-2,(s.t0+t*s.hiz)*s.f.hz)); u=cik(T/1.4); a=math.radians(s.yon*(-24+26*u)); r=3.75-.55*u; bak(s.k,(r*math.sin(a),-r*math.cos(a),.50),(0,0,1.10),46,s.yon*(-6+7*u),odak=r-.15,f=2.6)
 class Final6(Final2):
-    TK=(('atlet_vitrin',0,-1.15,0,1.0,.3),('rocco_poz',-.98,-.15,14,1.0,1.35),('nova_poz',.98,-.15,-14,1.0,4.97),('blaze_poz',-1.68,1.05,18,1.0,4.97),('vex_poz',1.70,1.05,-18,1.0,4.97),('mika_poz',-.60,1.45,6,1.0,4.97),('aria_poz',.62,1.50,-6,1.0,4.97))
-    YD=dict(atlet_vitrin='atlet_zafer',rocco_poz='panda_disko',nova_poz='kadin_twist',blaze_poz='kedi_kandi',vex_poz='robot_robot',mika_poz='tavsan_dalga',aria_poz='hamam_disko')
+    TK=(('atlet_vitrin',0,-1.15,0,1.0,.3),('rocco_poz',-.92,-.15,14,1.0,4.97),('nova_poz',.92,-.15,-14,1.0,4.97),('blaze_poz',-1.45,1.25,18,1.0,4.97),('vexa_poz',1.45,1.25,-18,1.0,4.97),('mika_poz',-.52,1.5,6,1.0,4.97),('ariaa_poz',.52,1.5,-6,1.0,4.97))
+    YD=dict(atlet_vitrin='atlet_zafer',rocco_poz='panda_disko',nova_poz='kadin_twist',blaze_poz='kedi_kandi',vexa_poz='robot_robot',mika_poz='tavsan_dalga',ariaa_poz='hamam_disko')
     def kur(s): s.TK=tuple((FIG(q[0],s.YD[q[0]]),)+q[1:] for q in s.TK); Final2.kur(s)
     def kare(s,t):
         for f in s.f: f.koy(min(f.K-2,(f.t0+t*.30)*f.hz))
         u=cik(t/2.8); bak(s.k,(.45-.45*u,-7.5+1.0*u,1.55-.05*u),(0,.3,.62),45,2-2*u,odak=5.6,f=3.2)
-S.update(duvA=DuvA(),duvG=DuvG(),kudur=Kudur(),yik=Yik(),final6=Final6(),pNova=Patron('nova_poz','kadin_twist',1,.42,1.,('#C9A0FF',ORK)),pVex=Patron('vex_poz','robot_robot',-1,.30,1.,('#5CF0C8','#6FC8FF')),pBlaze=Patron('blaze_poz','kedi_kandi',1,.42,1.,('#FF8A3C','#FF5A3C')),pMika=Patron('mika_poz','tavsan_dalga',-1,5.05,1.,('#FF8FC8','#C9A0FF')),pAria=Patron('aria_poz','kadin_twist',1,5.0,1.,('#FFFFFF','#8FB0FF')))
+S.update(duvA=DuvA(),duvG=DuvG(),kudur=Kudur(),yik=Yik(),final6=Final6(),pNova=Patron('nova_poz','kadin_twist',1,.42,1.,('#C9A0FF',ORK)),pVex=Patron('vexa_poz','robot_robot',-1,.30,1.,('#5CF0C8','#6FC8FF')),pBlaze=Patron('blaze_poz','kedi_kandi',1,.42,1.,('#FF8A3C','#FF5A3C')),pMika=Patron('mika_poz','tavsan_dalga',-1,5.05,1.,('#FF8FC8','#C9A0FF')),pAria=Patron('ariaa_poz','kadin_twist',1,5.0,1.,('#FFFFFF','#8FB0FF')))
 AOL.update({k:(.36,1) for k in('duvA','duvG','kudur','yik')},final6=(.5,4),**{k:(.4,1) for k in S if k[0]=='p' and k[1:2].isupper()})
 
 class Tst2(Patron):
