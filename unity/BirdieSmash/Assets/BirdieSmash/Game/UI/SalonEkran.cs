@@ -82,6 +82,7 @@ static readonly Rect SL_PANO = new Rect(-.166f, .231f, .332f, .164f);   // büy�
         {
             if (slGiden != null) { slGiden.RemoveFromHierarchy(); slGiden = null; }
             var eski = slSayfa; var s = slSayfa = new VisualElement(); s.AddToClassList("salon-sayfa"); if (slSeg == null) s.AddToClassList("salon-sayfa--akis"); (tam && slSeg != null ? slIc : slGov).Add(s);
+            if (tam && slSeg != null && slBoy > 1 && slGov.style.height.keyword == StyleKeyword.Undefined && slGov.style.height.value.value > slBoy + 1) slGov.style.height = slBoy;   // SalonBuyut'un açtığı yer aramada geri verilir: rakip bulununca arena küçük kalmasın (320x568)
             var sv = Kaydirma(s, ortala); sv.AddToClassList("salon-kaydir"); if (ortala) sv.contentContainer.style.justifyContent = Justify.Center; slPanel = new VisualElement(); slPanel.AddToClassList("salon-panel"); sv.Add(slPanel);
             slEylem = new VisualElement(); slEylem.AddToClassList("salon-eylem"); if (K > 1.35f && Kisa) sv.Add(slEylem); else s.Add(slEylem);   // kısa ekranda çok büyük yazı: sabit düğme bilgiye yer bırakmıyordu (r1329), hepsi birlikte kayar
             slPanel.RegisterCallback<GeometryChangedEvent>(e => SalonBuyut(s)); slEylem.RegisterCallback<GeometryChangedEvent>(e => SalonBuyut(s));
