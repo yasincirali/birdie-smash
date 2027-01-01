@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><AssemblyName>eski</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>disable</ImplicitUsings><InvariantGlobalization>true</InvariantGlobalization><TreatWarningsAsErrors>false</TreatWarningsAsErrors><NoWarn>$(NoWarn);CS0649;CS0169;CS0414;CS0168;CS0219</NoWarn></PropertyGroup>
+<ItemGroup><Compile Include="Cihaz.cs;$(CORE_eski)/*.cs" /><ProjectReference Include="../ortak/ortak.csproj" /></ItemGroup></Project>

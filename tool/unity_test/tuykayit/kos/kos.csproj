@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>disable</ImplicitUsings><InvariantGlobalization>true</InvariantGlobalization></PropertyGroup>
+<ItemGroup><ProjectReference Include="../ortak/ortak.csproj" /><ProjectReference Include="../eski/eski.csproj" Aliases="e" /><ProjectReference Include="../yeni/yeni.csproj" Aliases="y" /></ItemGroup></Project>
