@@ -13,7 +13,7 @@ namespace Yeni
             if (kr == BulutKayit.Karar.Yukle)
             {
                 string eski = M(TuyDukkan.ANAHTAR); BulutKayit.Ac(b, (a, v) => k.Set(a, v), (a, v) => { });
-                var r = BulutKayit.YukleSonrasiBirlestir(M("tuytop_ekonomi"), M(TuyDukkan.ANAHTAR), eski);
+                var r = BulutKayit.YukleSonrasiBirlestir(M("tuytop_ekonomi"), BulutKayit.BulutDefterMetni(b), eski);
                 if (r != null) { k.Set("tuytop_ekonomi", r[0]); k.Set(TuyDukkan.ANAHTAR, r[1]); Yaz(); }
             }
             else if (kr == BulutKayit.Karar.Birlestir) { var r = BulutKayit.SatinBirlestir(M("tuytop_ekonomi"), M(TuyDukkan.ANAHTAR), b); k.Set("tuytop_ekonomi", r[0]); k.Set(TuyDukkan.ANAHTAR, r[1]); Yaz(); }
