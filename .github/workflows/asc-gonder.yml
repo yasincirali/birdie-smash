@@ -33,4 +33,4 @@ jobs:
         run: |
           DERLEME="${DAL##*-}"; export DERLEME
           case "$DERLEME" in ''|*[!0-9]*) echo "Derleme dal adından okunamadı: $DAL"; exit 1;; esac
-          case "$DAL" in asc-gonder/uygula-*) python tool/asc/gonder.py;; *) python tool/asc/gonder.py --kuru;; esac
+          case "$DAL" in asc-gonder/uygula-*) python tool/asc/gonder.py;; asc-gonder/dene-*) python tool/asc/gonder.py --dene;; *) python tool/asc/gonder.py --kuru;; esac

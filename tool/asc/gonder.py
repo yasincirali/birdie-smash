@@ -75,7 +75,29 @@ def dene(asc, *a, **k):
         return None, str(e)
 
 
-def calis(asc, uyg, surum, no, kuru):
+def tv_eksik(asc, bilgi):
+    """Apple TV gizlilik metni boş diller: uygulamada tvOS kaydı olduğu için Apple her dilde ister."""
+    return {l: (x["id"], (dn.KOK / "appletv_gizlilik" / f"{l}.txt").read_text(encoding="utf-8").strip())
+            for l, x in sorted(gb.bilgi_dilleri(asc, bilgi).items()) if not x["attributes"].get("privacyPolicyText")}
+
+
+def deneme(asc, gid, istenen):
+    """Öğeleri taslak gönderime ekleyip Apple'ın bütün eksik listesini yazar, sonra hepsini çıkarır. Göndermez."""
+    for ilk, tip, i in istenen:
+        _, h = dene(asc, "POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": gid}}, ilk: {"data": {"type": tip, "id": i}}}}})
+        print(f"  DENE {ilk}: {'eklenebiliyor' if not h else 'eklenemiyor'}")
+        if h:
+            print("    eksikler:", sorted(set(re.findall(r'"detail" : "([^"]+)"', h))))
+            print("    yerler:", sorted(set(re.findall(r'"/v1/(\w+/\S{8})', h))))
+    for _, _, _, oid in ogeler(asc, gid):
+        _, h = dene(asc, "DELETE", f"/v1/reviewSubmissionItems/{oid}")
+        print("  çıkarıldı" if not h else "  çıkarılamadı " + h[:300])
+    print("  kalan öğe:", len(ogeler(asc, gid)))
+    return 0
+
+
+def calis(asc, uyg, surum, no, kuru, dener=False):
     bilgi = [i for i in asc.hepsi(f"/v1/apps/{uyg}/appInfos")
              if (i["attributes"].get("state") or i["attributes"].get("appStoreState")) in gb.DUZENLENEBILIR][0]
     v, derleme, notlar, rd, once = dn.hepsi(asc, uyg, surum, bilgi)
@@ -137,6 +159,17 @@ def calis(asc, uyg, surum, no, kuru):
     if sorun:
         raise SystemExit("Gönderilmedi.")
 
+    if dener:
+        if not bos:
+            raise SystemExit("Boş taslak gönderim yok, denenmedi.")
+        return deneme(asc, bos, [("appStoreVersion", "appStoreVersions", v["id"])] + [("inAppPurchaseVersion", "inAppPurchaseVersions", i) for i in paket.values()])
+    for l, (lid, metin) in tv_eksik(asc, bilgi).items():
+        asc.istek("PATCH", f"/v1/appInfoLocalizations/{lid}", {"data": {"type": "appInfoLocalizations", "id": lid, "attributes": {"privacyPolicyText": metin}}})
+        print(f"  Apple TV gizlilik metni {l}: yazıldı")
+    if tv_eksik(asc, bilgi):
+        raise SystemExit("Apple TV gizlilik metni geri okunamadı; gönderilmedi.")
+    once = dn.hepsi(asc, uyg, surum, bilgi)[4]
+
     if hedef != nt:   # "açıklamaları güncel gir"
         asc.istek("PATCH", f"/v1/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["id"], "attributes": {"notes": hedef}}})
         if dn.inceleme(asc, v["id"])["attributes"].get("notes") != hedef:
@@ -186,4 +219,6 @@ def calis(asc, uyg, surum, no, kuru):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--kuru", action="store_true")
-    sys.exit(calis(gb.Asc(), os.environ["ASC_APP_ID"], os.environ["SURUM"], os.environ["DERLEME"], ap.parse_args().kuru))
+    ap.add_argument("--dene", action="store_true")
+    a = ap.parse_args()
+    sys.exit(calis(gb.Asc(), os.environ["ASC_APP_ID"], os.environ["SURUM"], os.environ["DERLEME"], a.kuru, a.dene))
