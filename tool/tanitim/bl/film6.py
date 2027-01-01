@@ -3,6 +3,7 @@ from film5 import *
 import random as _r, agiz as _ag
 BW,BH,BD,BG=.46,.215,.23,.014   # tuğla eni, boyu, derinliği, derz
 MAVI='#7AD7FF'
+VB_=1/(60*B_)   # bir karenin vuruş karşılığı
 def tugla(s,y=.78,nx=8,nz=14,zem=0.,sek=4):
     """Rocco'nun duvarı: şaşırtmalı tuğlalar, üç ton koyu mavi, pahlı köşe; arkada derz levhası."""
     ms=[mat('tg%d'%i,None,c,.78) for i,c in enumerate(('#C25A3C','#A94A30','#D06A48','#98402B'))]; ml=mat('tgd',None,'#3A2420',.95); R=_r.Random(sek); s.tg=[]; me={}
@@ -64,6 +65,29 @@ class Kudur(S2):   # önde sen tepinip bağırırsın, arkada Rocco duvarının 
         if 0<q<.9: sr=V((.020*math.sin(q*71),0,.022*math.sin(q*83+1)))*math.exp(-2.3*q)
         for k in('kir0','kir1'): bpy.data.objects[k].data.energy=max(.01,60*yum((T-1.8)/.5))
         u=yum(T/2.4); bak(s.k,V((.36-.22*u,-3.9+.66*u,1.20+.10*u))+sr,V((.10-.12*u,-.6,1.02+.16*u))+sr*.6,46,4-6*u,odak=2.9-.75*u,f=2.4)
+def harman(F,fa,fb,w):   # iki duruş arası eklem eklem geçiş (kol boyu bozulmaz); kemik olmayan düğüm en katı bağlı olduğu kemiği izler
+    from mathutils import Matrix as M_
+    D=F.J['dugum']; A,B=F.mat0(fa),F.mat0(fb); g=lambda W,i:M_([list(map(float,r)) for r in W[i]]+[[0,0,0,1]])
+    at=dict(pelvis='root',spine_01='pelvis',spine_02='spine_01',spine_03='spine_02',neck_01='spine_03',head='neck_01'); ix={n:i for i,n in enumerate(D) if D.count(n)==1}
+    for y in 'rl':
+        at.update({'clavicle_'+y:'spine_03','upperarm_'+y:'clavicle_'+y,'lowerarm_'+y:'upperarm_'+y,'hand_'+y:'lowerarm_'+y,'thigh_'+y:'pelvis','calf_'+y:'thigh_'+y,'foot_'+y:'calf_'+y,'ball_'+y:'foot_'+y})
+        for p in('thumb','index','middle','ring','pinky'): at.update({'%s_01_%s'%(p,y):'hand_'+y,'%s_02_%s'%(p,y):'%s_01_%s'%(p,y),'%s_03_%s'%(p,y):'%s_02_%s'%(p,y)})
+    R={}; kar=lambda a,b:(lambda p,q:M_.LocRotScale(p[0].lerp(q[0],w),p[1].slerp(q[1],w),p[2].lerp(q[2],w)))(a.decompose(),b.decompose())
+    def c(n):
+        i=ix[n]
+        if i not in R:
+            u=at.get(n); R[i]=kar(g(A,i),g(B,i)) if u is None else c(u)@kar(g(A,ix[u]).inverted()@g(A,i),g(B,ix[u]).inverted()@g(B,i))
+        return R[i]
+    kem=['root']+list(at); [c(n) for n in kem]; KA={n:g(A,ix[n]) for n in kem}; KB={n:g(B,ix[n]) for n in kem}
+    if not hasattr(F,'_bagli'): F._bagli={}
+    for i in range(len(D)):
+        if i in R: continue
+        try:
+            a,b=g(A,i),g(B,i)
+            if i not in F._bagli: F._bagli[i]=min(kem,key=lambda n:sum(abs(x-y) for p,q in zip(KA[n].inverted()@a,KB[n].inverted()@b) for x,y in zip(p,q)))
+            n=F._bagli[i]; R[i]=c(n)@kar(KA[n].inverted()@a,KB[n].inverted()@b)
+        except Exception: R[i]=g(B if w>.5 else A,i)
+    return np.array([[list(r) for r in list(R[i])[:3]] for i in range(len(D))])
 class Yik(S2):   # drop duvara "pıt" değer; duvar çöker, Rocco kalakalır
     TV=1.0; XV,ZV=.86,1.42
     def kur(s):
@@ -87,7 +111,10 @@ class Yik(S2):   # drop duvara "pıt" değer; duvar çöker, Rocco kalakalır
         if T<s.TV: k=T/s.TV; P0=V((.25,-2.0,1.95)); P1=V((s.XV,.80,s.ZV)); P=P0.lerp(P1,k)+V((0,0,.30*math.sin(math.pi*k))); d=(P1-P0)/tv+V((0,0,.30*math.pi*math.cos(math.pi*k)/tv)); topyol(s,P,d,T)
         else: v=t-tv; h=max(.075,s.ZV-.5*g*.8*v*v); topyol(s,V((s.XV-.05*min(v,.6),.80-.55*min(v,.62),h)),V((-.5*yum(v/.4),-.5,-1+.7*yum((v-.45)/.2))),1+v*2*(v<.6)+1.2*(v>=.6))
         sk=yum((T-s.TV-.35)/.25); s.f.yuz={'sasir':100,'gozler_iri':100,'kas_kalk_sol':100,'kas_kalk_sag':100,'gulumse':0,'sirit_sol':0,'kas_cat':0,'kisik':0,'kisik~50':0}; s.f.yuzg=sk
-        s.f.koy((2.0 if False else (3.0 if T<s.TV+.35 else min(5.6,4.42+(T-s.TV-.35)*B_*.9)))*s.f.hz if s.f.K>600 else t*60)
+        F=s.f; k=T/VB_; x=min(1,max(0,(k-37.4)/9.6)); es=min(5.6,4.42+(T-s.TV-.35)*B_*.9); fa=(2.90+min(k,37.4)/60*.98)*F.hz; fb=max(4.62,es)*F.hz
+        if not hasattr(F,'mat0'): F.mat0=F.mat
+        F.mat=(lambda f,i=None:(lambda W:W if i is None else W[i])(harman(F,fa,fb,1-(1-x)**2.2))) if 0<x<1 else F.mat0
+        F.koy(fa if x<=0 else fb)   # gülüş sürer, duvar çatlayınca 10 karede irkilir
         q=t-tv-.25; a=.022*math.exp(-max(0,q)/.5)*math.sin(q*70)*(q>0); u=yum(T/3.2); C=V((-.55+.40*u,-3.35-.55*u,1.30-.30*u)); bak(s.k,C+V((a,0,a*.8)),V((.10-.06*u,.35,1.28-.08*u))+V((a*.6,0,a*.5)),50,-3+4*u,odak=(C-V((0,0,1.2))).length-.1,f=3.4)
 class Patron(Tek):   # sıradaki patronlar: imza renginde ışık
     def kur(s): Tek.kur(s); s.f.kok.rotation_euler=(0,0,math.pi+(-.28 if 'mika' in s.ad else 0))
