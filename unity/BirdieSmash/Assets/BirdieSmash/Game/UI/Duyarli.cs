@@ -184,6 +184,7 @@ namespace BirdieSmash.Game
         bool AfisDisarida { get { return afisYok || afisImg != null && !float.IsNaN(ayUst) && ayAlt + ayKay < ayUst; } }
         void AfisYerlestir()
         {
+            if (SalonAcik) return;   // kamera ve doku o sırada Çevrimiçi'nin: altta sönen Oyna onu kendi kadrajına çekmesin (dönüşte AfisIzle yerleştirir)
             var sahne = oynaSahne; if (afisImg == null || sahne == null || sahne.panel == null || zemin == null) return; SahneBoyu(sahne);
             float en = zemin.layout.width, ustAlt, plaka; if (float.IsNaN(en) || en <= 1 || !AfisSinir(sahne, out ustAlt, out plaka)) return;
             var sv = sahne.GetFirstAncestorOfType<ScrollView>(); aySahne = sahne; ayUst = ustAlt; ayAlt = plaka; ayV = sv != null ? sv.contentViewport.layout.height : 0; ayEn = en; AfisKay();

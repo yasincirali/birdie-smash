@@ -169,6 +169,11 @@ namespace BirdieSmash.Game
                     ui.Kirlet(); yield return GeIlerle(20); ts = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - ts < .5f) yield return null; yield return new WaitForEndOfFrame(); float bosver; float fk = GeFark(son, GeOrnek(out bosver, null, 0, 0));
                     if (fk > 2 && sr[0] != null) { yield return new WaitForEndOfFrame(); int fw, fh; var fp = GeOku(out fw, out fh); var fb = new Texture2D(fw, fh, TextureFormat.RGBA32, false); fb.SetPixels32(fp); fb.Apply(); File.WriteAllBytes(Path.Combine(dir, "kurulu_" + RB_AD[i] + "_" + g + ".png"), fb.EncodeToPNG()); Destroy(fb); }
                     enAdim = Mathf.Max(enAdim, adim); enBos = Mathf.Min(enBos, dk); enArtik = Mathf.Max(enArtik, fk);
+                    if (adim > .45f && sr[0] != null)
+                    {   // kesmenin iki yanındaki ikişer kare, örnek boyunda
+                        int sat = a.Length / GE_N; var tn = new Texture2D(GE_N * 5, sat, TextureFormat.RGBA32, false); for (int q = 0; q < 5; q++) { int kn = Mathf.Clamp(adimK - 2 + q, 0, kare.Count - 1); if (kare[kn].Length == a.Length) tn.SetPixels32(q * GE_N, 0, GE_N, sat, kare[kn]); }
+                        tn.Apply(); File.WriteAllBytes(Path.Combine(dir, "kesme_" + RB_AD[i] + "_" + g + ".png"), tn.EncodeToPNG()); Destroy(tn);
+                    }
                     if (adim > .45f) GeHata(ad[g] + ": kesme, kare " + adimK + " toplamın %" + (adim * 100).ToString("F0")); if (dk < .5f) GeHata(ad[g] + ": boş kare " + bosK + " içerik %" + (dk * 100).ToString("F0")); if (fk > 2.5f) GeHata(ad[g] + ": bitiş kurulu hâlden farklı " + fk.ToString("F1"));
                     satir.Append(" | " + ad[g] + " adım %" + (adim * 100).ToString("F0") + "@" + adimK + " içerik %" + (dk * 100).ToString("F0") + " son " + fk.ToString("F1"));
                 }
