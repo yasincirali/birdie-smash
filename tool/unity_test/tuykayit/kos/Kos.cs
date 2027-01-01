@@ -39,25 +39,33 @@ static class Kos
             if (dp.acik) { dp.cevrimici = true; c = C(true, d, dp); c.Ac(); int t1 = c.Tuy; string s1 = c.Sahip; var dp2 = new Depo { s = dp.s }; var c2 = C(true, new Dictionary<string,string>(), dp2); c2.Ac(); if (c2.Tuy != t1 || c2.Sahip != s1 || c2.Satin != c.Satin) H("yeniden kurma: " + tohum + " " + t1 + "→" + c2.Tuy); }
         }
         Console.WriteLine("tek cihaz bitti, hata " + hata);
-        // 3) birden çok cihaz; kip 0: hepsi yeni · 1: karışık · 2: hepsi eski (bugünkü oyun, kıyas). Yalnız alım, aralıklı çevrimdışı.
-        for (int kip = 0; kip < 3; kip++) for (int oyun = 0; oyun < 2; oyun++)
+        // 3) iki/üç telefon; kip 0 hepsi yeni · 1 karışık, sonunda hepsi güncellenir · 2 hepsi eski · 3 karışık kalır. oyun: 0 yalnız alım, 1 maçlı; gy: aynı alımın öbür telefonda ya da aynısında yeniden teslimi + geri yükle
+        // yogun: çok sık çevrimdışı alım (en kötü hâl); değilse gerçeğe yakın: en çok iki alım, çoğu zaman çevrimiçi
+        for (int yogun = 1; yogun >= 0; yogun--) for (int gy = 0; gy < 2; gy++) for (int kip = 0; kip < 4; kip++) for (int oyun = 0; oyun < 2; oyun++)
         {
-            int kayip = 0, fazla = 0, N = 4000; long ky = 0;
+            int kayip = 0, fazla = 0, N = 2500; long ky = 0, fz = 0;
             for (int tohum = 0; tohum < N; tohum++)
             {
-                var r = new Random(tohum * 7 + kip); var sv = new Sunucu(); int n = 2 + r.Next(2), alinan = 0, no = 0; var cs = new ICihaz[n]; var ds = new Depo[n]; var vs = new Dictionary<string,string>[n]; var yn = new bool[n];
-                for (int i = 0; i < n; i++) { ds[i] = new Depo { s = sv }; vs[i] = new Dictionary<string,string>(); yn[i] = kip == 0 || kip == 1 && r.Next(2) == 0; cs[i] = C(yn[i], vs[i], ds[i]); cs[i].Ac(); }
+                var r = new Random(tohum * 7 + kip); var sv = new Sunucu(); int n = 2 + r.Next(2), alinan = 0, no = 0, macTuy = 0; var ids = new List<int>(); var cs = new ICihaz[n]; var ds = new Depo[n]; var vs = new Dictionary<string,string>[n]; var yn = new bool[n];
+                for (int i = 0; i < n; i++) { ds[i] = new Depo { s = sv }; vs[i] = new Dictionary<string,string>(); yn[i] = kip == 0 || kip % 2 == 1 && (i == 0 || i > 1 && r.Next(2) == 0); cs[i] = C(yn[i], vs[i], ds[i]); cs[i].Ac(); }
                 for (int a = 0; a < 25; a++)
                 {
-                    int i = r.Next(n); ds[i].cevrimici = r.Next(3) != 0;
-                    switch (r.Next(oyun == 1 ? 4 : 3)) { case 0: { int p = r.Next(4); cs[i].Al(p, "T" + no++); alinan += PK[p]; break; } case 1: cs[i].Ac(); break; case 2: cs[i] = C(yn[i], vs[i], ds[i]); cs[i].Ac(); break; case 3: cs[i].Oyna(r.Next(2) == 0, T0.AddDays(a)); break; }
+                    int i = r.Next(n); ds[i].cevrimici = r.Next(yogun == 1 ? 3 : 10) != 0;
+                    switch (r.Next(5))
+                    {
+                        case 0: if (yogun == 1 || no < 2) { int p = r.Next(4); cs[i].Al(p, "T" + no++); ids.Add(p); alinan += PK[p]; } break;
+                        case 1: cs[i].Ac(); break; case 2: cs[i] = C(yn[i], vs[i], ds[i]); cs[i].Ac(); break;
+                        case 3: if (oyun == 1) macTuy += cs[i].Oyna(r.Next(2) == 0, T0.AddDays(a)); break;
+                        case 4: if (gy == 1) { if (no > 0) { int q = r.Next(no); cs[i].Al(ids[q], "T" + q); } cs[i].Ac(); } break;
+                    }
                 }
-                for (int i = 0; i < n; i++) ds[i].cevrimici = true; for (int tur = 0; tur < 4; tur++) for (int i = 0; i < n; i++) cs[i].Ac();
+                if (kip == 1) for (int i = 0; i < n; i++) yn[i] = true;
+                for (int i = 0; i < n; i++) { ds[i].cevrimici = true; cs[i] = C(yn[i], vs[i], ds[i]); } for (int tur = 0; tur < 4; tur++) for (int i = 0; i < n; i++) cs[i].Ac();
                 int enAz = int.MaxValue, enCok = 0; foreach (var c in cs) { enAz = Math.Min(enAz, c.Tuy); enCok = Math.Max(enCok, c.Tuy); }
                 if (enAz < alinan) { kayip++; ky += alinan - enAz; if (kip == 0) H("çok cihaz kayıp: " + tohum + " " + enAz + "<" + alinan); }
-                if (oyun == 0 && enCok > alinan) { fazla++; if (kip == 0) H("çok cihaz fazla: " + tohum + " " + enCok + ">" + alinan); }
+                if (enCok > alinan + macTuy) { fazla++; fz += enCok - alinan - macTuy; if (kip == 0) H("çok cihaz fazla: gy" + gy + " oyun" + oyun + " " + tohum + " " + enCok + ">" + (alinan + macTuy)); }
             }
-            Console.WriteLine("çok cihaz · " + (kip == 0 ? "hepsi yeni" : kip == 1 ? "karışık" : "hepsi eski") + (oyun == 1 ? " + maç" : "") + ": " + N + " deneme, kayıp " + kayip + " (" + ky + " Tüy), fazla " + fazla);
+            Console.WriteLine("çok cihaz · " + (yogun == 1 ? "yoğun · " : "olağan · ") + new[] { "hepsi yeni", "karışık sonra güncel", "hepsi eski", "karışık kalır" }[kip] + (oyun == 1 ? " + maç" : "") + (gy == 1 ? " + yeniden teslim/geri yükle" : "") + ": " + N + " deneme, kayıp " + kayip + " (" + ky + "), fazla " + fazla + " (" + fz + ")");
         }
         foreach (var kv in say) Console.WriteLine(kv.Key + ": " + kv.Value); Console.WriteLine(hata == 0 ? "TÜY KAYIT TAMAM" : "TÜY KAYIT HATA " + hata); return hata == 0 ? 0 : 1;
     }
