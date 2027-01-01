@@ -95,6 +95,8 @@ class Yik(S2):   # drop duvara "pıt" değer; duvar çöker, Rocco kalakalır
         s.figs=[]; tugla(s,y=.95); tirnak(s,10); rocco(s); topu(s); isikR(); s.catl=[]
         for q in s.tg:
             u=math.hypot(q['p'].x-s.XV,(q['p'].z-s.ZV)); q['t0']=.16+.20*u+.05*q['r']+(.10 if q['j']<3 else 0); ic=abs(q['p'].x)<.75 and q['p'].z<1.95; yv=(1.1+1.8*q['r2']) if ic else -(.5+2.3*q['r2'])*(1 if q['r3']<.62 else -.8); q['v']=V((q['p'].x*(.35+.55*q['r3'])+(q['r']-.5)*.7,yv,.15+1.0*q['r']*(q['p'].z/2.6))); q['w_']=V((q['r']-.5,q['r2']-.5,q['r3']-.5)).normalized(); q['hz']=2.0+6*q['r3']
+        for q in s.tg:
+            if q['o'].name in('tugla.080','tugla.105'): q['v'].y=1.5+q['r2']; q['v'].x*=.6   # kolun ve raketin içinden geçmesin: arkaya düşer
     def kare(s,t):
         T=t/B_; tv=s.TV*B_; g=9.8
         for q in s.tg:
