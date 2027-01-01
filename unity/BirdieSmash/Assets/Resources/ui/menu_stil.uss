@@ -2192,17 +2192,33 @@
 .kisa .salon-alt { max-height: 68%; padding-top: 8px; }
 .buyuk-yazi .salon-alt { max-height: 78%; }
 .genis .salon-alt { border-top-left-radius: 20px; border-top-right-radius: 20px; }
-.salon-kaydir { flex-grow: 0; flex-shrink: 1; }
+/* 2027-01-01 sabit panel (UiKok.SalonBoyKur, SalonSayfaAc): boy sayfa açılırken belli olur, sekme ve durum değişince yalnız içindeki sayfa değişir;
+   sahne yerinden oynamaz. Ölçü örnekleri görünmez, tek satırda durur: satırın boyu en uzunudur. */
+.salon-ic { flex-shrink: 1; min-height: 0; }
+.salon-gov { flex-direction: row; align-items: flex-start; flex-shrink: 1; min-height: 0; }
+.salon-olcu { width: 100%; flex-shrink: 0; visibility: hidden; }
+.salon-sayfa { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.salon-sayfa--akis { position: relative; flex-grow: 1; flex-shrink: 1; max-height: 100%; }
+.salon-kaydir { flex-grow: 1; flex-shrink: 1; transition-property: opacity, translate; transition-duration: 0.18s, 0.18s; transition-timing-function: ease-out, ease-out; }
+.salon-sayfa--gelen .salon-kaydir { opacity: 0; }
+.salon-sayfa--sag .salon-kaydir { translate: 14px 0; }
+.salon-sayfa--sol .salon-kaydir { translate: -14px 0; }
+.salon-sayfa--giden .salon-kaydir { opacity: 0; transition-duration: 0.09s, 0s; }
+.salon-sayfa--gelen .salon-eylem { opacity: 0; }
+.salon-sayfa--giden .salon-eylem { opacity: 0; transition-delay: 0.14s; transition-duration: 0.07s; }
+.salon-sayfa--giden .oda-yada { opacity: 0; }
+.salon-sayfa .oda-yada { transition-property: opacity; transition-duration: 0.09s; }
 .salon-panel { padding: 12px 0 4px 0; }
 .kisa .salon-panel { padding-top: 8px; }
-.salon-eylem { flex-shrink: 0; }
+.salon-eylem { flex-shrink: 0; transition-property: opacity; transition-duration: 0.14s; transition-timing-function: ease-out; }
 .salon-orta { -unity-text-align: middle-center; margin-top: 4px; }
 .salon-orta.kalin { margin-top: 12px; }
 .salon-uyari { margin: 8px 0 0 0; }
 
-.salon-seg { flex-direction: row; min-height: 48px; padding: 2px; border-radius: 16px; background-color: var(--navy); border-width: 1px; border-color: var(--cam-kenar); flex-shrink: 0; }
+.salon-seg { flex-direction: row; min-height: 48px; padding: 2px; border-radius: 16px; background-color: var(--navy); border-width: 1px; border-color: var(--cam-kenar); flex-shrink: 0; transition-property: opacity; transition-duration: 0.12s; }
+.salon-seg--gizli { opacity: 0; }
 .salon-seg-secili { position: absolute; left: 0; top: 2px; bottom: 2px; width: 33.333%; border-radius: 13px; background-color: #FFFFFF; transition-property: translate; transition-duration: 0.2s; transition-timing-function: ease-out; }
-.az-hareket .salon-seg-secili { transition-duration: 0s; }
+.az-hareket .salon-seg-secili, .az-hareket .salon-seg { transition-duration: 0s; }
 .salon-seg-oge { flex-grow: 1; flex-basis: 0; flex-shrink: 1; min-width: 0; min-height: 44px; flex-direction: row; align-items: center; justify-content: center; padding: 0 6px; }
 .salon-seg-oge > .ikon { margin-right: 6px; }
 .salon-seg-oge > .yazi { color: var(--mu); flex-shrink: 0; }

@@ -1087,6 +1087,7 @@ namespace BirdieSmash.Game
         // alttaki plaka okunsun, ortada salon görünsün), VS afişi (Afis RT; ScaleAndCrop: her en-boyda kırpılır, esnemez) ve
         // "VS". Zemin yalnız Oyna'da görünür (.kok.koyu #zemin gizli). Büyük yazıda afiş soluklaşır (dekor; içerik kayar).
         Image afisImg; VisualElement afisZemin;
+        void AfisDoku() { var t = root.afis.rt; if (afisImg != null) afisImg.image = t; if (slFigur != null) slFigur.image = t; }   // doku yenilendiği karede iki sayfa da yenisini gösterir (Afis.Yenilendi)
         void ZeminKur()
         {
             // 2026-10-29 (yasin: "menüler düzeltilecek, uygulama içi sanat tasarımı splashteki loading'i örnek alacak"): bulanık
@@ -1128,7 +1129,7 @@ namespace BirdieSmash.Game
             // 2026-12-22 rekabet sahnesi: arkadan öne iki renkli zemin (senin limonun, rakibin orkidesi), figürler.
             // 2026-12-23 (yasin): VS yazısının yerinde ağır dönen 3B tüy top; figürlerle aynı dokuda çizilir (Game/AfisTop.cs).
             afisZemin = new VisualElement(); afisZemin.AddToClassList("afis-zemin"); afisZemin.pickingMode = PickingMode.Ignore; afisZemin.generateVisualContent += RekabetZeminCiz; zemin.Add(afisZemin); UfoKur();
-            afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.StretchToFill, usageHints = UsageHints.DynamicTransform }; afisImg.AddToClassList("afis"); afisZemin.usageHints = UsageHints.DynamicTransform; ayUst = float.NaN; ayKay = 0; afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg);
+            afisImg = new Image { image = root.afis.rt, scaleMode = ScaleMode.StretchToFill, usageHints = UsageHints.DynamicTransform }; afisImg.AddToClassList("afis"); afisZemin.usageHints = UsageHints.DynamicTransform; ayUst = float.NaN; ayKay = 0; afisImg.pickingMode = PickingMode.Ignore; zemin.Add(afisImg); root.afis.Yenilendi = AfisDoku;
             // 2026-11-07 stüdyo incelemesi (AD3): koyu sekmelerde (Kariyer, Dolap, Atölye, Profil, tam sayfalar) dünya hiç yoktu,
             // şablon hissinin ana kaynağıydı. Oyna'nın güneşinin soluk bir kesiti üst şeridin arkasından batar: aynı doku, sabit
             // (dönmez, hareket yok), %20 opak; yazılar sekme başlığından sonra başladığı için kontrast değişmez. Yeni asset yok.
