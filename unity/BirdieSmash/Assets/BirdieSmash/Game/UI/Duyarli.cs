@@ -184,6 +184,7 @@ namespace BirdieSmash.Game
         bool AfisDisarida { get { return afisYok || afisImg != null && !float.IsNaN(ayUst) && ayAlt + ayKay < ayUst; } }
         void AfisYerlestir()
         {
+            if (SalonAcik) return;   // kamera ve doku o sırada Çevrimiçi'nin: altta sönen Oyna onu kendi kadrajına çekmesin (dönüşte AfisIzle yerleştirir)
             var sahne = oynaSahne; if (afisImg == null || sahne == null || sahne.panel == null || zemin == null) return; SahneBoyu(sahne);
             float en = zemin.layout.width, ustAlt, plaka; if (float.IsNaN(en) || en <= 1 || !AfisSinir(sahne, out ustAlt, out plaka)) return;
             var sv = sahne.GetFirstAncestorOfType<ScrollView>(); aySahne = sahne; ayUst = ustAlt; ayAlt = plaka; ayV = sv != null ? sv.contentViewport.layout.height : 0; ayEn = en; AfisKay();
@@ -310,7 +311,7 @@ namespace BirdieSmash.Game
         void Topla_(VisualElement v, List<VisualElement> oge, List<ScrollView> svl, bool altAcik)
         {
             if (v == null) return; var rs = v.resolvedStyle;
-            if (rs.display == DisplayStyle.None || rs.visibility == Visibility.Hidden || rs.opacity <= .01f) return;
+            if (rs.display == DisplayStyle.None || rs.visibility == Visibility.Hidden || rs.opacity <= .01f || v is Katman && ((Katman)v).Kapali) return;
             if (v == zemin || v == kalkan || (!altAcik && v == altKatman)) return;
             var sv = v as ScrollView; if (sv != null) svl.Add(sv);
             var l = v as Label; var b = v.userData as ErisimBilgi;

@@ -64,17 +64,17 @@ namespace BirdieSmash.Game
                 int ii = i; var h = HAZIR[i]; bool on = oyuncuSecSecili == i;
                 var k = Kart("hazir-kart"); k.AddToClassList("dugme"); if (on) k.AddToClassList("secili");
                 var ust = Satir("rakip-satir"); ust.pickingMode = PickingMode.Ignore; k.Add(ust);
-                { var ik = Ikon(Ikonlar.Tik, 14, TURUNCU); ik.AddToClassList("hareket-tik"); ik.style.marginRight = 4; ust.Add(ik); }   // 2026-12-02 inceleme (fikir 12:06 #3): display açıp kapamak seçimde adı 18 pt sağa itiyordu; ✓ yerini hep tutar.
+                { var ik = Ikon(Ikonlar.Tik, 14, TURUNCU); ik.AddToClassList("hareket-tik"); ik.style.marginRight = Dar ? 0 : 4; ust.Add(ik); }   // 2026-12-02 inceleme (fikir 12:06 #3): display açıp kapamak seçimde adı 18 pt sağa itiyordu; ✓ yerini hep tutar.
                 // 2026-12-05 inceleme (fikir 17:09 #1): KOYU ✓ mavi kartta ≈2,1:1 görünmüyordu ve tek karede atlıyordu; kontrol seçimiyle (#248)
                 // aynı kalıp: TURUNCU ✓, görünürlük .secili sınıfından (uss .hazir-kart.secili .hareket-tik), satır içi stil yazımı yok.
-                ust.Add(Yazi(L.T(h[0]), 16, "kalin"));
+                var adY = Yazi(L.T(h[0]), 16, "kalin"); SozcukSigdir(adY); ust.Add(adY);   // 2027-01-01 (r1526, 320 pt: "Şimşe/k", "Rüzgâ/r"): ad harf ortasından bölünmez (dar kart payı USS .dar .hazir-kart)
                 // Üç renk noktası (forma, ten, saç) + yazıyla beden/saç: kart yalnız renkle ayırt edilmez.
                 var nk = Satir("rakip-satir"); nk.pickingMode = PickingMode.Ignore; k.Add(nk);
                 GearModel fm; if (Gear.RENK.TryGetValue(h[5], out fm) && fm.renk != null) nk.Add(Nokta(fm.renk));
                 var tn = Karakter.Oge("ten", h[4]); if (tn != null && tn.renk != null) nk.Add(Nokta(tn.renk));
                 var sc = Karakter.Oge("sac", h[3]); if (sc != null && sc.renk != null) nk.Add(Nokta(sc.renk));
                 string alt = L.T(Kozmetik.Oge(Kozmetik.TIP, h[1]).ad) + " · " + L.T(Kozmetik.Oge(Kozmetik.SAC, h[2]).ad);
-                k.Add(Yazi(alt, 12, "ipucu"));
+                var altY = Yazi(alt, 12, "ipucu"); altY.AddToClassList("hazir-alt"); k.Add(altY);
                 k.AddManipulator(new Clickable(() => { HazirSecGoster(ii); HazirUygula(HAZIR[ii]); root.vitrin.Oturt(); Tik(); }));
                 Erisim.Etiket(k, L.T(h[0]) + ", " + alt, "dugme", on); iz.Add(k); hazirKart.Add(k);
             }

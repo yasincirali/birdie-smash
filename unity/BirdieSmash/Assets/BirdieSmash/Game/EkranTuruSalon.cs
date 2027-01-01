@@ -34,6 +34,7 @@ namespace BirdieSmash.Game
         int saKare, saSorun; readonly System.Text.StringBuilder saSorunlu = new System.Text.StringBuilder();
         IEnumerator SaCek(UiKok ui, string ad, bool olc = false)
         {
+            for (int q = 0; q < 90 && ui.TaniSalonGecis; q++) yield return null; yield return Bekle(2);   // giden sayfa kalksın (2027-01-01 çapraz geçiş)
             yield return Cek(ad); int n; rap.AppendLine(ui.TasmaDenetimi(ad, out n) + (olc ? " · " + ui.TaniSalonOlcu() : "")); saKare++; if (n > 0) { saSorun++; saSorunlu.Append(" " + ad + ":" + n); }
         }
         static void SaLig(int kupa, int mac) { Derece.Ben.kupa = kupa; Derece.Ben.mac = mac; Derece.Ben.enYuksekLig = mac >= Lig.YERLESTIRME ? Lig.LigNo(kupa) : -1; }
