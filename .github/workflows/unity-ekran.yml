@@ -66,7 +66,7 @@ jobs:
       fail-fast: false
       max-parallel: 9
       matrix:
-        kip: [gecissalon]
+        kip: [gecissalon, salonboy, salondil]
     steps:
       - uses: actions/download-artifact@v4
         with:
